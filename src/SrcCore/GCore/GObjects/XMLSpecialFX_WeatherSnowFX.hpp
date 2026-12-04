@@ -3,11 +3,33 @@
 
 #include "XMLSpecialFXObjects.h"
 
-struct TWeatherSnowFX : public TXMLSpecialFX
-{
-	virtual const char* XML_GetInstName() const;
-	static const char* XML_GetName();
-	TWeatherSnowFX();
+struct TWeatherSnowFX : public TXMLSpecialFX /* +0x0 */ {
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x1036b100
+	static const char* XML_GetName() { return "WeatherSnow"; }
+
+	TWeatherSnowFX() // STUB: SHH 0x1036af30
+		: TXMLSpecialFX(XML_SFX_WEATHER_SNOW),
+		  m_enableFog(false),
+		  m_intensity(0.0f),
+		  m_intensityMin(0.0f),
+		  m_changeTimeMin(0.0f),
+		  m_changeTimeMax(0.0f),
+		  m_windDirection(0.0f),
+		  m_windMagnitude(0.2f),
+		  m_windChangeMin(0.0f),
+		  m_windChangeMax(0.0f),
+		  m_weatherFogIntensity(0.0f),
+		  m_snowSizeMin(1.5f),
+		  m_snowSizeMax(3.5f),
+		  m_snowLifeSpanMin(6.5f),
+		  m_snowLifeSpanMax(7.8f),
+		  m_snowGravityMin(0.2f),
+		  m_snowGravityMax(0.25f),
+		  m_snowDensityMin(0.75f),
+		  m_snowDensityMax(1.0f),
+		  m_blockableByGeometry(true)
+	{}
+
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
 	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio);
@@ -16,25 +38,26 @@ struct TWeatherSnowFX : public TXMLSpecialFX
 	virtual void Release(TRndVFX* pFX);
 	virtual TXMLSpecialFX* CreateCopy();
 	virtual TXMLSpecialFX& operator=(const TXMLSpecialFX& otherEffect);
-	bool m_enableFog;
-	float m_intensity;
-	float m_intensityMin;
-	float m_changeTimeMin;
-	float m_changeTimeMax;
-	float m_windDirection;
-	float m_windMagnitude;
-	float m_windChangeMin;
-	float m_windChangeMax;
-	float m_weatherFogIntensity;
-	float m_snowSizeMin;
-	float m_snowSizeMax;
-	float m_snowLifeSpanMin;
-	float m_snowLifeSpanMax;
-	float m_snowGravityMin;
-	float m_snowGravityMax;
-	float m_snowDensityMin;
-	float m_snowDensityMax;
-	bool m_blockableByGeometry;
-};
+
+	bool m_enableFog; /* +0x014 */
+	float m_intensity; /* +0x018 */
+	float m_intensityMin; /* +0x01C */
+	float m_changeTimeMin; /* +0x020 */
+	float m_changeTimeMax; /* +0x024 */
+	float m_windDirection; /* +0x028 */
+	float m_windMagnitude; /* +0x02C */
+	float m_windChangeMin; /* +0x030 */
+	float m_windChangeMax; /* +0x034 */
+	float m_weatherFogIntensity; /* +0x038 */
+	float m_snowSizeMin; /* +0x03C */
+	float m_snowSizeMax; /* +0x040 */
+	float m_snowLifeSpanMin; /* +0x044 */
+	float m_snowLifeSpanMax; /* +0x048 */
+	float m_snowGravityMin; /* +0x04C */
+	float m_snowGravityMax; /* +0x050 */
+	float m_snowDensityMin; /* +0x054 */
+	float m_snowDensityMax; /* +0x058 */
+	bool m_blockableByGeometry; /* +0x05C */
+}; // sizeof 0x60
 
 #endif

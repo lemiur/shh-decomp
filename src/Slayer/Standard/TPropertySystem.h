@@ -117,8 +117,8 @@ public:
 	virtual TProperty* Prop_ControllerList_Begin_(const char* pFieldName, TArray<TControllerInterface<int,void> >& field, short nMaxItems, unsigned short flags, const char* pFile, int line); // vtbl slot 90, tpropertysystem.cpp:1111
 	template <class T> TProperty* Prop_AddData(const char* pFieldName, T& field, unsigned short flags);
 protected:
-		template <class T, class TPropSystem>
-	TProperty* Prop_AddGrpList__(const char* pFieldName, TArray<T>& field, short nMaxItems, unsigned short flags, const char* pFile, int line);
+	template <class T, class TPropSystem> TProperty* Prop_AddGrp__(const char* pFieldName, T& field, unsigned short flags, const char* pFile, int line);
+	template <class T, class TPropSystem> TProperty* Prop_AddGrpList__(const char* pFieldName, TArray<T>& field, short nMaxItems, unsigned short flags, const char* pFile, int line);
 	template <class T, class TPropSystem>
 	TProperty* Prop_Controller_Add__(const char* pszDesc, T& field, void* (*aConstructor)(), void (*aDestructor)(void*), const char* pFile, int line);
 	virtual TProperty* Prop_Group_Init__(void* aPropertyDataPtr, const char* pFieldName, unsigned short flags, const char* pFile, int line, bool& bShared); // vtbl slot 91, tpropertysystem.cpp:1062
@@ -194,19 +194,19 @@ TProperty* TPropertySystem::Prop_AddData(const char* pFieldName, T& field, unsig
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T, class TPropSystem>
+inline TProperty* TPropertySystem::Prop_AddGrp__(const char* pFieldName, T& field, unsigned short flags, const char* pFile, int line)
+{
+	bool bShared = true;
+	TProperty* pProperty = Prop_Group_Init__(&field, pFieldName, flags, pFile, line, bShared);
+	if (!bShared)
+	{
+		Prop_Group_Begin__(pProperty);
+		field.Prop_Serialize(static_cast<TPropSystem*>(this));
+		Prop_Group_End__();
+	}
+	return pProperty;
+}
 
 
 

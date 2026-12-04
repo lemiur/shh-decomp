@@ -33,9 +33,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_OnBack_Idle) // FUNCTION: SHH 0x10b9b8a0
 
 	SCRIPT_SEQUENCE_EVENT(seq_OnBack_Idle, char_script_Human, TFrameRangeCondition condition(0, 0, 0), ) // FUNCTION: SHH 0x10b9baa0
 	SCRIPT_SEQUENCE_EVENT(seq_OnBack_Idle, char_script_Human, TFrameRangeCondition condition(0, 1, 65), ) SCRIPT_SEQUENCE_EVENT(seq_OnBack_Idle, char_script_Human, TFrameRangeCondition condition(1, 1, 0), ) // FUNCTION: SHH 0x10b9bac0 // FUNCTION: SHH 0x10b9bae0
-SCRIPT_SEQUENCE_TICK(seq_OnBack_Idle, char_script_Human) // STUB: SHH 0x10b9bb00 // seqgen: tick statement
-
-
+SCRIPT_SEQUENCE_TICK(seq_OnBack_Idle, char_script_Human) // FUNCTION: SHH 0x10b9bb00
+	c.Melee_HandleGetUpSpeed();
+	if (c.Player_Controlled()) { c.AI_Blend(c.gbCommand_WasOn(34, 10, 0, 2) || c.gbCommand_WasOn(6, 10, 0, 2) || c.gbCommand_WasOn(5, 10, 0, 2) || c.gbCommand_WasOn(4, 10, 0, 2) || c.gbCommand_WasOn(24, 10, 0, 2) || c.gbCommand_WasOn(63, 10, 0, 2) || c.gbCommand_WasOn(7, 10, 0, 2) || !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min), sq_idx_OnBack_GetUp, 0, 10, false, 24); }
 
 SCRIPT_SEQUENCE_INSTANCE(seq_OnBack_Idle)
 
@@ -59,9 +59,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_OnFront_Idle) // FUNCTION: SHH 0x10b9bcb0
 
 	SCRIPT_SEQUENCE_EVENT(seq_OnFront_Idle, char_script_Human, TFrameRangeCondition condition(0, 0, 0), ) // FUNCTION: SHH 0x10b9beb0
 	SCRIPT_SEQUENCE_EVENT(seq_OnFront_Idle, char_script_Human, TFrameRangeCondition condition(0, 1, 65), ) SCRIPT_SEQUENCE_EVENT(seq_OnFront_Idle, char_script_Human, TFrameRangeCondition condition(1, 1, 0), ) // FUNCTION: SHH 0x10b9bed0 // FUNCTION: SHH 0x10b9bef0
-SCRIPT_SEQUENCE_TICK(seq_OnFront_Idle, char_script_Human) // STUB: SHH 0x10b9bf10 // seqgen: tick statement
-
-
+SCRIPT_SEQUENCE_TICK(seq_OnFront_Idle, char_script_Human) // FUNCTION: SHH 0x10b9bf10
+	c.Melee_HandleGetUpSpeed();
+	if (c.Player_Controlled()) { c.AI_Blend(c.gbCommand_WasOn(34, 10, 0, 2) || c.gbCommand_WasOn(6, 10, 0, 2) || c.gbCommand_WasOn(5, 10, 0, 2) || c.gbCommand_WasOn(4, 10, 0, 2) || c.gbCommand_WasOn(24, 10, 0, 2) || c.gbCommand_WasOn(63, 10, 0, 2) || c.gbCommand_WasOn(7, 10, 0, 2) || !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min), sq_idx_OnFront_GetUp, 0, 10, false, 24); }
 
 SCRIPT_SEQUENCE_INSTANCE(seq_OnFront_Idle)
 
@@ -251,7 +251,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_R_OnBack) // FUNCTION: SHH 0x10b9ce20
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_R_OnBack, char_script_Human, TFrameRangeCondition condition(0, 10, -1), ) // FUNCTION: SHH 0x10b9d0f0
-	SCRIPT_SEQUENCE_EVENT(seq_R_OnBack, char_script_Human, TFrameRangeCondition condition(11, 11, 0), ) // STUB: SHH 0x10b9d110 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_R_OnBack, char_script_Human, TFrameRangeCondition condition(11, 11, 0), if (c.GetCharacterClass(0) == 5 && !(c.Health_GetPoints() > 0.0f)) { int iCameraPath = 0; if (c.Target_Distance(-1, 0.0f, 0.0f, 0.0f) >= 130.0) { iCameraPath = 2; } c.nLastCameraPath = c.AnimCam_PreferLastPath(c.ALX_OnBack_Death_CAM, iCameraPath, 0.0f, 0.0f, false, ITP_NONE, false); c.nLastCameraID = c.ALX_OnBack_Death_CAM; }) // FUNCTION: SHH 0x10b9d110
 
 
 
@@ -396,8 +396,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_OnBack_GetUp) // FUNCTION: SHH 0x10b9da60
 		c.SetSqCat(14, false);) // FUNCTION: SHH 0x10b9ddd0
 	SCRIPT_SEQUENCE_EVENT(seq_OnBack_GetUp, char_script_Human, TFrameRangeCondition condition(81, -1, -1), c.Melee_OfferDefenses();) // FUNCTION: SHH 0x10b9de10
 
-SCRIPT_SEQUENCE_TICK(seq_OnBack_GetUp, char_script_Human) // STUB: SHH 0x10b9de40
-	if (c.Sequence_GetTick(0) >= 0 && c.Sequence_GetTick(0) < 58) { c.Melee_HandleGetUpSpeed(); } else { c.Anim_SetSpeed(1.1f, 0); }
+SCRIPT_SEQUENCE_TICK(seq_OnBack_GetUp, char_script_Human) // FUNCTION: SHH 0x10b9de40
+	int iSeqTick = c.Sequence_GetTick(0); if (iSeqTick >= 0 && iSeqTick < 58) { c.Melee_HandleGetUpSpeed(); } else { c.Anim_SetSpeed(1.1f, 0); }
 
 
 

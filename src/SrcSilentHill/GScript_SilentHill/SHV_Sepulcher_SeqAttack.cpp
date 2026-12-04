@@ -2,11 +2,11 @@
 #include "SHV_SepulcherCharacter.h"
 #include "SHV_SequenceCategories.h"
 #include "AutoGenCharSeq.h"
+// flags: /D GCORE_IMPORT
+#include "IWoundManager.h"
+#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 
-
-
-
-
+static TIDString s_HitWithSlam = TIDStringLiteral("HitWithSlam");
 
 
 
@@ -303,15 +303,15 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_GlassAttack) // FUNCTION: SHH 0x10a6cbb0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TFrameRangeCondition condition(0, 53, -1), ) // FUNCTION: SHH 0x10a6ce90
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TFrameRangeCondition condition(54, 54, 0), ) // STUB: SHH 0x10a6ceb0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TFrameRangeCondition condition(54, 54, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("GlassLeftHand"), TIDStringLiteral("bind_leftHandThumb2")); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("GlassRightHand"), TIDStringLiteral("bind_rightHandThumb2"));) // FUNCTION: SHH 0x10a6ceb0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TFrameRangeCondition condition(55, 55, 0), ) // STUB: SHH 0x10a6d050 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TFrameRangeCondition condition(55, 55, 0), c.FX_ScreenShake(0, 0.5f, 15.0f, 100.0f, 0.4f); c.FX_CreateDecal("EarthDecal01", TAttachmentInfo(c.GetMyID(), TIDString("bind_leftHandIndex1")), TXYZ(0.0f, -5.0f, 0.0f), 300.0f); c.FX_CreateDecal("EarthDecal01", TAttachmentInfo(c.GetMyID(), TIDString("bind_rightHandIndex1")), TXYZ(0.0f, -5.0f, 0.0f), 300.0f);) // STUB: SHH 0x10a6d050
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TFrameRangeCondition condition(56, 59, -1), ) // FUNCTION: SHH 0x10a6d3a0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a6d3c0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TFrameRangeCondition condition(60, 60, 0), TVector pos; c.GetPositionOfTarget(c.stalkTarget, &pos); pos.y += 120.0f; c.Sepulcher_AlertMeatSacks(360.0f, 0, 600.0f); c.Sepulcher_SpawnGlassAttack(pos, 24.0f, c.stalkTarget); c.SoundPlay(c.sfxSepulcherGlass, 1.0f);) // FUNCTION: SHH 0x10a6d3c0
 
 
 
@@ -554,17 +554,17 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_LeftSlam) // FUNCTION: SHH 0x10a6ff80
 
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_LeftSlam) // FUNCTION: SHH 0x10a6ffd0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a70340
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a70360 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), c.ScriptOnHit(s_HitWithSlam, c.stalkTarget);) // FUNCTION: SHH 0x10a70360
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a70390
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ResetTargetingBone(-1);) // FUNCTION: SHH 0x10a703c0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(0, 37, -1), ) // FUNCTION: SHH 0x10a703e0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(38, 38, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHand, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHandIndex1, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearmRoll1, 2.0f, 1.0f);) // FUNCTION: SHH 0x10a70400
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(39, 39, 0), ) // FUNCTION: SHH 0x10a704c0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x10a704e0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(40, 40, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("SmashImpact"), TIDStringLiteral("bind_leftHandThumb2")); c.SetTargetingBone("bind_leftForearmRoll1", -1);) // FUNCTION: SHH 0x10a704e0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(41, 41, 0), ) // FUNCTION: SHH 0x10a705e0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(42, 42, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, false);) // FUNCTION: SHH 0x10a70600
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(43, 210, -1), ) // FUNCTION: SHH 0x10a70660
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(211, 211, 0), ) // STUB: SHH 0x10a70680 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(211, 211, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("SmashPullout"), TIDStringLiteral("bind_leftHandThumb2")); c.ResetTargetingBone(-1);) // FUNCTION: SHH 0x10a70680
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, TFrameRangeCondition condition(212, -1, -1), ) // FUNCTION: SHH 0x10a70780
 
 
@@ -593,17 +593,17 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_RightSlam) // FUNCTION: SHH 0x10a70830
 
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_RightSlam) // FUNCTION: SHH 0x10a70880
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a70bf0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a70c10 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), c.ScriptOnHit(s_HitWithSlam, c.stalkTarget);) // FUNCTION: SHH 0x10a70c10
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a70c40
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ResetTargetingBone(-1);) // FUNCTION: SHH 0x10a70c70
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(0, 37, -1), ) // FUNCTION: SHH 0x10a70c90
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(38, 38, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHandIndex1, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearmRoll1, 2.0f, 1.0f);) // FUNCTION: SHH 0x10a70cb0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(39, 39, 0), ) // FUNCTION: SHH 0x10a70d70
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x10a70d90 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(40, 40, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("SmashImpact"), TIDStringLiteral("bind_rightHandThumb2")); c.SetTargetingBone("bind_rightForearmRoll1", -1);) // FUNCTION: SHH 0x10a70d90
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(41, 41, 0), ) // FUNCTION: SHH 0x10a70e90
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(42, 42, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, false);) // FUNCTION: SHH 0x10a70eb0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(43, 210, -1), ) // FUNCTION: SHH 0x10a70f10
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(211, 211, 0), ) // STUB: SHH 0x10a70f30 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(211, 211, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("SmashPullout"), TIDStringLiteral("bind_rightHandThumb2")); c.ResetTargetingBone(-1);) // FUNCTION: SHH 0x10a70f30
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, TFrameRangeCondition condition(212, -1, -1), ) // FUNCTION: SHH 0x10a71030
 
 
@@ -632,17 +632,17 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_LeftSmash) // FUNCTION: SHH 0x10a710e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_LeftSmash) // FUNCTION: SHH 0x10a71130
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a714a0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a714c0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), c.ScriptOnHit(s_HitWithSlam, c.stalkTarget);) // FUNCTION: SHH 0x10a714c0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a714f0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ResetTargetingBone(-1);) // FUNCTION: SHH 0x10a71520
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(0, 37, -1), ) // FUNCTION: SHH 0x10a71540
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(38, 38, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHand, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHandIndex1, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearmRoll1, 2.0f, 1.0f);) // FUNCTION: SHH 0x10a71560
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(39, 39, 0), ) // FUNCTION: SHH 0x10a71620
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x10a71640 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(40, 40, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("SlamImpact"), TIDStringLiteral("bind_leftHandThumb2")); c.SetTargetingBone("bind_leftForearmRoll1", -1);) // FUNCTION: SHH 0x10a71640
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(41, 41, 0), ) // FUNCTION: SHH 0x10a71740
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(42, 42, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearmRoll1, false);) // FUNCTION: SHH 0x10a71760
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(43, 210, -1), ) // FUNCTION: SHH 0x10a717c0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(211, 211, 0), ) // STUB: SHH 0x10a717e0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(211, 211, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("SlamPullout"), TIDStringLiteral("bind_leftHandThumb2")); c.ResetTargetingBone(-1);) // FUNCTION: SHH 0x10a717e0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, TFrameRangeCondition condition(212, -1, -1), ) // FUNCTION: SHH 0x10a718e0
 
 
@@ -671,17 +671,17 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_RightSmash) // FUNCTION: SHH 0x10a71990
 
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_RightSmash) // FUNCTION: SHH 0x10a719e0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a71d50
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a71d70 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), c.ScriptOnHit(s_HitWithSlam, c.stalkTarget);) // FUNCTION: SHH 0x10a71d70
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a71da0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ResetTargetingBone(-1);) // FUNCTION: SHH 0x10a71dd0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(0, 37, -1), ) // FUNCTION: SHH 0x10a71df0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(38, 38, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHandIndex1, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearmRoll1, 2.0f, 1.0f);) // FUNCTION: SHH 0x10a71e10
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(39, 39, 0), ) // FUNCTION: SHH 0x10a71ed0
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x10a71ef0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(40, 40, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("SlamImpact"), TIDStringLiteral("bind_rightHandThumb2")); c.SetTargetingBone("bind_rightForearmRoll1", -1);) // FUNCTION: SHH 0x10a71ef0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(41, 41, 0), ) // FUNCTION: SHH 0x10a71ff0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(42, 42, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHandIndex1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearmRoll1, false);) // FUNCTION: SHH 0x10a72010
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(43, 210, -1), ) // FUNCTION: SHH 0x10a72070
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(211, 211, 0), ) // STUB: SHH 0x10a72090 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(211, 211, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("SlamPullout"), TIDStringLiteral("bind_rightHandThumb2")); c.ResetTargetingBone(-1);) // FUNCTION: SHH 0x10a72090
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, TFrameRangeCondition condition(212, -1, -1), ) // FUNCTION: SHH 0x10a72190
 
 

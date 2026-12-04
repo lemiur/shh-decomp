@@ -11,7 +11,7 @@
 
 struct TXMLStateManager
 {
-	TXMLStateManager() // STUB: SHH 0x1081ae00
+	TXMLStateManager() // FUNCTION: SHH 0x1081ae00
 		: m_DepthOfField(m_RND_DepthOfField),
 		  m_Fog(m_RND_Fog),
 		  m_CinemaFilterTint(m_RND_CinemaFilters),
@@ -149,25 +149,25 @@ void TXMLStateManager::Init(const TXMLSpecialFX* effect) // STUB: SHH 0x10817b90
 	GetDisplayObjectByEffectType(type).Init(effect);
 }
 
-void TXMLStateManager::Reset() // STUB: SHH 0x10817c30
+void TXMLStateManager::Reset() // FUNCTION: SHH 0x10817c30
 {
 	for (int i = XML_SFX_FIRST; i < XML_SFX_COUNT; ++i)
 		GetDisplayObjectByEffectType(static_cast<XMLSpecialFXType>(i)).Reset();
 }
 
-void TXMLStateManager::ReleaseAll() // STUB: SHH 0x10817c80
+void TXMLStateManager::ReleaseAll() // FUNCTION: SHH 0x10817c80
 {
 	for (int i = XML_SFX_FIRST; i < XML_SFX_COUNT; ++i)
 		GetDisplayObjectByEffectType(static_cast<XMLSpecialFXType>(i)).Release();
 }
 
-void TXMLStateManager::HandleMapUnload() // STUB: SHH 0x10817cd0
+void TXMLStateManager::HandleMapUnload() // FUNCTION: SHH 0x10817cd0
 {
 	for (int i = XML_SFX_FIRST; i < XML_SFX_COUNT; ++i)
 		GetDisplayObjectByEffectType(static_cast<XMLSpecialFXType>(i)).OnMapUnload();
 }
 
-void TXMLStateManager::PreCache(const TXMLSpecialFX* effect) // STUB: SHH 0x10817d20
+void TXMLStateManager::PreCache(const TXMLSpecialFX* effect) // FUNCTION: SHH 0x10817d20
 {
 	if (!IsValidXMLSpecialFXType(effect->GetType()))
 		return;
@@ -191,13 +191,13 @@ bool TXMLStateManager::IsCurrentTarget(const TXMLSpecialFX* effect) // STUB: SHH
 	return GetDisplayObjectByEffectType(type).IsCurrentTarget(effect);
 }
 
-void TXMLStateManager::ClearChannel(int channel) // STUB: SHH 0x10817ed0
+void TXMLStateManager::ClearChannel(int channel) // FUNCTION: SHH 0x10817ed0
 {
 	for (int i = XML_SFX_FIRST; i < XML_SFX_COUNT; ++i)
 		ClearChannel(static_cast<XMLSpecialFXType>(i), channel);
 }
 
-void TXMLStateManager::ClearChannel(XMLSpecialFXType type, int channel) // STUB: SHH 0x10817f10
+void TXMLStateManager::ClearChannel(XMLSpecialFXType type, int channel) // FUNCTION: SHH 0x10817f10
 {
 	if (channel == 0)
 	{
@@ -208,14 +208,14 @@ void TXMLStateManager::ClearChannel(XMLSpecialFXType type, int channel) // STUB:
 	GetDisplayObjectByEffectType(type).ClearChannel(channel);
 }
 
-void TXMLStateManager::ClearEffectToGlobal(XMLSpecialFXType type) // STUB: SHH 0x10817fc0
+void TXMLStateManager::ClearEffectToGlobal(XMLSpecialFXType type) // FUNCTION: SHH 0x10817fc0
 {
 	IDisplayObject& displayObj = GetDisplayObjectByEffectType(type);
 	for (int i = 1; i < XMLSpecialFXConstants::NUMBER_OF_CHANNELS; ++i)
 		displayObj.ClearChannel(i);
 }
 
-void TXMLStateManager::Tick(float elapsed) // STUB: SHH 0x10818010
+void TXMLStateManager::Tick(float elapsed) // FUNCTION: SHH 0x10818010
 {
 	for (int i = XML_SFX_FIRST; i < XML_SFX_COUNT; ++i)
 		GetDisplayObjectByEffectType(static_cast<XMLSpecialFXType>(i)).Tick(elapsed);

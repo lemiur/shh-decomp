@@ -1,8 +1,9 @@
 // SHV_Amnion_SeqGrapple.cpp
+// flags: /D GCORE_IMPORT
 #include "SHV_AmnionCharacter.h"
 #include "SHV_SequenceCategories.h"
-
-
+#include "AutoGenCharSeq.h"
+#include "GO.h"
 
 
 
@@ -115,7 +116,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_Throw_GA) // FUNCTION: SHH 0x10aa23d0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_Throw_GA, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Grapple_Release();) // FUNCTION: SHH 0x10aa2530
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_Throw_GA, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10aa2550 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_Throw_GA, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.rBFThrowHappenedTimer = TGO::GetTotalElapsedGameTime() + 10.0f; c.Blend(sq_idx_Amnion_BF_Taunt, 0, 10, false);) // FUNCTION: SHH 0x10aa2550
 
 
 

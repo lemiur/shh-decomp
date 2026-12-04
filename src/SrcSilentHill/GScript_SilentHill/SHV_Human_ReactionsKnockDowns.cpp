@@ -1,8 +1,8 @@
 // SHV_Human_ReactionsKnockDowns.cpp
 #include "SHV_HumanCharacter.h"
 #include "AutoGenCharSeq.h"
-
-
+// flags: /D GCORE_IMPORT
+#include "IWoundManager.h"
 
 
 
@@ -52,7 +52,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_R4_Hit_High_Front) // FUNCTION: SHH 0x10b9ff30
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_R4_Hit_High_Front, char_script_Human, TFrameRangeCondition condition(2, 8, -1), ) // FUNCTION: SHH 0x10ba0500
-	SCRIPT_SEQUENCE_EVENT(seq_R4_Hit_High_Front, char_script_Human, TFrameRangeCondition condition(9, 9, 0), ) // STUB: SHH 0x10ba0520 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_R4_Hit_High_Front, char_script_Human, TFrameRangeCondition condition(9, 9, 0), if (c.GetCharacterClass(0) == 5 && !(c.Health_GetPoints() > 0.0f)) { c.bDoNotPlayDeathDialog = true; int iCameraPath = 1; if (c.Target_Distance(-1, 0.0f, 0.0f, 0.0f) >= 130.0) { iCameraPath = 2; } c.nLastCameraPath = c.AnimCam_PreferLastPath(c.ALX_R4_High_Front_CAM, iCameraPath, 0.0f, 0.0f, false, ITP_NONE, false); }) // FUNCTION: SHH 0x10ba0520
 
 
 
@@ -581,11 +581,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_R4_ElectricFence_Front) // FUNCTION: SHH 0x10ba4350
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_R4_ElectricFence_Front, char_script_Human, TFrameRangeCondition condition(0, 0, 0), ) // FUNCTION: SHH 0x10ba4890
-	SCRIPT_SEQUENCE_EVENT(seq_R4_ElectricFence_Front, char_script_Human, TFrameRangeCondition condition(1, 1, 0), ) // STUB: SHH 0x10ba48b0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_R4_ElectricFence_Front, char_script_Human, TFrameRangeCondition condition(1, 1, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("ElectricFence"), TIDStringLiteral("bind_spine4")); c.PlayRumble("ElectricFence", 0.0f, 0.0f, 0.0f, false, 60.0f);) // FUNCTION: SHH 0x10ba48b0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_R4_ElectricFence_Front, char_script_Human, TFrameRangeCondition condition(2, 8, -1), ) // FUNCTION: SHH 0x10ba49d0
-	SCRIPT_SEQUENCE_EVENT(seq_R4_ElectricFence_Front, char_script_Human, TFrameRangeCondition condition(9, 9, 0), ) // STUB: SHH 0x10ba49f0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_R4_ElectricFence_Front, char_script_Human, TFrameRangeCondition condition(9, 9, 0), if (c.GetCharacterClass(0) == 5 && !(c.Health_GetPoints() > 0.0f)) { c.bDoNotPlayDeathDialog = true; int iCameraPath = 1; if (c.Target_Distance(-1, 0.0f, 0.0f, 0.0f) >= 130.0) { iCameraPath = 2; } c.nLastCameraPath = c.AnimCam_PreferLastPath(c.ALX_R4_High_Front_CAM, iCameraPath, 0.0f, 0.0f, false, ITP_NONE, false); }) // FUNCTION: SHH 0x10ba49f0
 
 
 

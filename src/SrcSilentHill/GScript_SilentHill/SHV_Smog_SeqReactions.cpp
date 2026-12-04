@@ -1,8 +1,8 @@
 // SHV_Smog_SeqReactions.cpp
 #include "SHV_SmogCharacter.h"
 #include "AutoGenCharSeq.h"
-
-
+// flags: /D GCORE_IMPORT
+#include "IWoundManager.h"
 
 
 
@@ -652,13 +652,13 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Smog_Knife_GR) // FUNCTION: SHH 0x109ee
 
 		c.Death_KillCharacter(false);) // FUNCTION: SHH 0x109ee560
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TFrameRangeCondition condition(0, 56, -1), ) // FUNCTION: SHH 0x109ee5a0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TFrameRangeCondition condition(57, 57, 0), ) // STUB: SHH 0x109ee5c0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TFrameRangeCondition condition(57, 57, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("KnifeKillStart"), TIDStringLiteral("bind_LLung"));) // FUNCTION: SHH 0x109ee5c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TFrameRangeCondition condition(58, 79, -1), ) // FUNCTION: SHH 0x109ee6b0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TFrameRangeCondition condition(80, 80, 0), ) // STUB: SHH 0x109ee6d0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TFrameRangeCondition condition(80, 80, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("KnifeKillHold"), TIDStringLiteral("bind_LLung"));) // FUNCTION: SHH 0x109ee6d0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TFrameRangeCondition condition(81, 99, -1), ) // FUNCTION: SHH 0x109ee7c0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TFrameRangeCondition condition(100, 100, 0), ) // STUB: SHH 0x109ee7e0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TFrameRangeCondition condition(100, 100, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("KnifeKillFinish"), TIDStringLiteral("bind_LLung"));) // FUNCTION: SHH 0x109ee7e0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, TFrameRangeCondition condition(101, -1, -1), ) // FUNCTION: SHH 0x109ee8d0
 SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog) // FUNCTION: SHH 0x109ee8f0
@@ -694,13 +694,13 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Smog_Pipe_GR) // FUNCTION: SHH 0x109ee9
 
 		c.Death_KillCharacter(false);) // FUNCTION: SHH 0x109eed40
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TFrameRangeCondition condition(0, 46, -1), ) // FUNCTION: SHH 0x109eed80
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TFrameRangeCondition condition(47, 47, 0), ) // STUB: SHH 0x109eeda0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TFrameRangeCondition condition(47, 47, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("PipeKillStart"), TIDStringLiteral("bind_LLung"));) // FUNCTION: SHH 0x109eeda0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TFrameRangeCondition condition(48, 99, -1), ) // FUNCTION: SHH 0x109eee90
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TFrameRangeCondition condition(100, 100, 0), ) // STUB: SHH 0x109eeeb0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TFrameRangeCondition condition(100, 100, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("PipeKillHold"), TIDStringLiteral("bind_LLung"));) // FUNCTION: SHH 0x109eeeb0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TFrameRangeCondition condition(101, 199, -1), ) // FUNCTION: SHH 0x109eefa0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TFrameRangeCondition condition(200, 200, 0), ) // STUB: SHH 0x109eefc0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TFrameRangeCondition condition(200, 200, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("PipeKillFinish"), TIDStringLiteral("bind_LLung"));) // FUNCTION: SHH 0x109eefc0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, TFrameRangeCondition condition(201, -1, -1), ) // FUNCTION: SHH 0x109ef0b0
@@ -737,10 +737,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Smog_Axe_GR) // FUNCTION: SHH 0x109ef1b
 
 		c.Death_KillCharacter(false);) // FUNCTION: SHH 0x109ef470
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TFrameRangeCondition condition(0, 41, -1), ) // FUNCTION: SHH 0x109ef4b0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TFrameRangeCondition condition(42, 42, 0), ) // STUB: SHH 0x109ef4d0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TFrameRangeCondition condition(42, 42, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("AxeKillStart"), TIDStringLiteral("bind_LLung"));) // FUNCTION: SHH 0x109ef4d0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TFrameRangeCondition condition(43, 134, -1), ) // FUNCTION: SHH 0x109ef5c0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TFrameRangeCondition condition(135, 135, 0), ) // STUB: SHH 0x109ef5e0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TFrameRangeCondition condition(135, 135, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("AxeKillFinish"), TIDStringLiteral("bind_LLung"));) // FUNCTION: SHH 0x109ef5e0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, TFrameRangeCondition condition(136, -1, -1), ) // FUNCTION: SHH 0x109ef6d0
 SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog) // FUNCTION: SHH 0x109ef6f0
@@ -762,7 +762,7 @@ SCRIPT_SEQUENCE_INIT(seq_Saw_HeavyEnder_Smog_GR) // FUNCTION: SHH 0x109ef770
 
 SCRIPT_SEQUENCE_EVENTS(seq_Saw_HeavyEnder_Smog_GR) // FUNCTION: SHH 0x109ef7c0
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Smog_GR, char_script_Smog, TDummyCondition condition, ) // FUNCTION: SHH 0x109ef8a0
-	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Smog_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x109ef8c0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Smog_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.AI_GetTargetCharClass() == 1) { GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("SawEnderLoop_Player_Start"), TIDStringLiteral("bind_spine2")); } else { GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("SawEnderLoop_Start"), TIDStringLiteral("bind_spine2")); } c.Immunity(100, 0.0f, 0.0f, 0, false, 0x20000000);) // FUNCTION: SHH 0x109ef8c0
 
 
 
@@ -772,7 +772,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Saw_HeavyEnder_Smog_GR) // FUNCTION: SHH 0x109ef7c0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Smog_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109efaa0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Smog_GR, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("SawEnderLoop_End"), TIDStringLiteral("bind_spine2")); c.Damage_Kill();) // FUNCTION: SHH 0x109efaa0
 
 
 

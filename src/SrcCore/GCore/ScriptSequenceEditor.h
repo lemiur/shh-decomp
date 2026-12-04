@@ -459,7 +459,7 @@ struct TInGameCreateTickEventGroup : public TInGameSequenceEditorBaseGroup
 {
 	TInGameCreateTickEventGroup(TInGameSequenceEditor* pMasterDisplay); // scriptsequenceeditor.cpp:2421
 	virtual ~TInGameCreateTickEventGroup(); // override, scriptsequenceeditor.cpp:2427
-	RTTI_DECLARE_NO_ID(TInGameCreateTickEventGroup, TInGameSequenceEditorBaseGroup) // STUB: SHH 0x1086c760 // STUB: SHH 0x1086c790 // STUB: SHH 0x1086c810 // STUB: SHH 0x1086c840 // Verify the tick-event RTTI macro family and vtable.
+	RTTI_DECLARE_NO_ID(TInGameCreateTickEventGroup, TInGameSequenceEditorBaseGroup) // FUNCTION: SHH 0x1086c760 // FUNCTION: SHH 0x1086c790 // FUNCTION: SHH 0x1086c810 // FUNCTION: SHH 0x1086c840 // Verify the tick-event RTTI macro family and vtable.
 	virtual bool Init(); // override, scriptsequenceeditor.cpp:2439
 	bool StartUp(); // scriptsequenceeditor.cpp:2462
 	bool EventCreationDone(); // scriptsequenceeditor.cpp:2467
@@ -482,7 +482,7 @@ struct TInGameCreateLoadEventGroup : public TInGameSequenceEditorBaseGroup
 {
 	TInGameCreateLoadEventGroup(TInGameSequenceEditor* pMasterDisplay); // scriptsequenceeditor.cpp:2620
 	virtual ~TInGameCreateLoadEventGroup(); // override, scriptsequenceeditor.cpp:2626
-	RTTI_DECLARE_NO_ID(TInGameCreateLoadEventGroup, TInGameSequenceEditorBaseGroup) // STUB: SHH 0x1086c8a0 // STUB: SHH 0x1086c8d0 // STUB: SHH 0x1086c950 // STUB: SHH 0x1086c980 // Verify the load-event RTTI macro family and vtable.
+	RTTI_DECLARE_NO_ID(TInGameCreateLoadEventGroup, TInGameSequenceEditorBaseGroup) // FUNCTION: SHH 0x1086c8a0 // FUNCTION: SHH 0x1086c8d0 // FUNCTION: SHH 0x1086c950 // FUNCTION: SHH 0x1086c980 // Verify the load-event RTTI macro family and vtable.
 	virtual bool Init(); // override, scriptsequenceeditor.cpp:2638
 	bool StartUp(); // scriptsequenceeditor.cpp:2661
 	bool EventCreationDone(); // scriptsequenceeditor.cpp:2666

@@ -275,6 +275,7 @@ public:
 	}
 	float GetSequenceTime(int slot) const { return m_frameManagers[slot].GetTime(); }
 	float GetSequenceLength(int slot) const { return m_frameManagers[slot].GetDuration(); }
+	int GetSequenceTick(int slot) const { return (int)m_frameManagers[slot].GetFrame(); }
 	int Anim_GetFirstFrame(int slot);
 	int Anim_GetLastFrame(int slot);
 	int GetAnimationLastFrame(int seqIndex);

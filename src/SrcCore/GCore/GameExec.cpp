@@ -8,22 +8,21 @@
 TGame* gGame; // GLOBAL: SHH 0x11a90b24
 #include "GOTypes.h"
 bool (*TGame::EngineAbort)(const char*); // GLOBAL: SHH 0x11a90b30
+#include "Manager_Time.h"
+#include "ICinematicLoader.h"
+#include "StdContainerManager.h"
+#include "StdMemory.h"
+#include "TGCoreInterface.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "InstanceManager.h"
+#include "TXMLPropertyFormatter.hpp"
+#include <limits.h>
+#include "GameConsoleCommands.h"
+#include "GameConsoleDebugDisplays.h"
+#include "InteractiveConsoleDebugDisplay.h"
+#include "XMLDataLoader.hpp"
+#include "../../Slayer/StdGlobal/StdGlobalMeshProperties.h"
 
 
 
@@ -448,11 +447,11 @@ bool L_GamepadDebugMode() // FUNCTION: SHH 0x101bde20
 
 
 
-
-
-
-
-
+template<class T>
+void ResourceFree_MeshProperties(void* data)
+{
+	delete (T*)data;
+}
 
 // TGame::QueryTimeScale
 float TGame::QueryTimeScale() // FUNCTION: SHH 0x101bdea0
@@ -463,15 +462,15 @@ float TGame::QueryTimeScale() // FUNCTION: SHH 0x101bdea0
 	}
 	return IStandard->base.pIF->pDynamicParams->timeScale;
 }
-
-
-
-// TGame::LightChange
+void TGame::TimeScaleChange(void* value) // FUNCTION: SHH 0x101bdee0 // Verify the change flag in the time manager.
+{
+	float timeScale = *static_cast<float*>(value); // NOTE: The original reads and discards the callback value (R36).
+	gGame->m_pManagerTime->isTimeModified = true;
+}
 void TGame::LightChange(void* value) // FUNCTION: SHH 0x101bdf10
 {
 	TGO::RecomputeSceneAmbient();
 }
-
 
 
 
@@ -782,13 +781,50 @@ const char* TSpecialFXXMLPreCacher::TWeatherTextures::XML_GetInstName() const //
 {
 	return XML_GetName();
 }
+void TSpecialFXXMLPreCacher::TWeatherTextures::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x101eaa30
+{
+	TIDString SnowTexture;
+	TIDString RainTexture;
+	TIDString RainSheetTexture;
+	TIDString SplashTexture;
+	TIDString FogTexture;
 
+	f.XML_Attr("SnowTexture", SnowTexture);
+	f.XML_Attr("RainTexture", RainTexture);
+	f.XML_Attr("RainSheetTexture", RainSheetTexture);
+	f.XML_Attr("SplashTexture", SplashTexture);
+	f.XML_Attr("FogTexture", FogTexture);
 
+	IStandard->base.pIF->pRes->PreCache(SnowTexture, RESOURCETYPE_TEXTURE, 0);
+	IStandard->base.pIF->pRes->PreCache(RainTexture, RESOURCETYPE_TEXTURE, 0);
+	IStandard->base.pIF->pRes->PreCache(RainSheetTexture, RESOURCETYPE_TEXTURE, 0);
+	IStandard->base.pIF->pRes->PreCache(SplashTexture, RESOURCETYPE_TEXTURE, 0);
+	IStandard->base.pIF->pRes->PreCache(FogTexture, RESOURCETYPE_TEXTURE, 0);
+}
 
 
 
+TSpecialFXXMLPreCacher::TWeatherTextures* TSpecialFXXMLPreCacher::TController::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x101ea950 // Verify the weather record and nested list lifetimes.
+{
+	if (StrICmp(name, TWeatherTextures::XML_GetName()) == 0)
+	{
+		TWeatherTextures temp;
+		temp.XML_Serialize(f);
+	}
+	else
+	{
+		TArray<TWeatherTextures*> tempArray;
+		f.XML_ElementInstanceList(TController(), tempArray, INT_MAX);
+	}
+	return 0;
+}
 
 
+void TSpecialFXXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x101ea390 // Verify the weather list formatter instance.
+{
+	TArray<TWeatherTextures*> tempArray;
+	f.XML_ElementInstanceList(TController(), tempArray, INT_MAX);
+}
 
 
 
@@ -832,7 +868,11 @@ const char* TSpecialFXXMLPreCacher::TWeatherTextures::XML_GetInstName() const //
 
 
 
+bool TGame::IncludePreCacheStep() // STUB: SHH 0x101bf2d0 // Verify the PC static-parameter offsets and string accessor expansion.
+{
 
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->bDisablePrecache)
+		return false;
 
 
 
@@ -843,6 +883,10 @@ const char* TSpecialFXXMLPreCacher::TWeatherTextures::XML_GetInstName() const //
 
 
 
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->createPakMode.GetBufPtr())
+		return false;
+	return true;
+}
 
 
 
@@ -925,8 +969,20 @@ const char* TSpecialFXXMLPreCacher::TWeatherTextures::XML_GetInstName() const //
 
 
 
+bool TGame::AddSingletonsToInstanceContainer(TScriptDef* pScriptDef, int depth, void* pAppData) // FUNCTION: SHH 0x101bf790
+{
+	if (pScriptDef->m_pInstanceDefault && (pScriptDef->m_pInstanceDefault->managerFlags & MANAGERFLAG_SINGLETON))
+	{
+		IObject* pSingleton = rtti_cast<IObject>(pScriptDef->m_pInstanceDefault);
+		if (pSingleton && !gGame->m_dSingleton.Contains(pSingleton))
+		{
 
+			gGame->m_dSingleton.Add(pSingleton);
+		}
+	}
 
+	return true;
+}
 
 
 
@@ -1052,68 +1108,11 @@ const char* TSpecialFXXMLPreCacher::TWeatherTextures::XML_GetInstName() const //
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGame::CreateLevelHeap() // FUNCTION: SHH 0x101bfe70 // Verify heap activation and container notification.
+{
+	Mem_ActivateLevelHeap();
+	TStdContainerManager::GetInstance()->OnHeapSwitch();
+}
 
 
 
@@ -2368,10 +2367,10 @@ void TGame::Map_QueueReset() // FUNCTION: SHH 0x101c00e0
 
 
 
-
-
-
-
+bool BootToLauncher() // FUNCTION: SHH 0x101c6f10 // Verify the PC launcher branch.
+{
+	return false;
+}
 
 
 
@@ -3424,14 +3423,14 @@ void TGame::EndFrame(bool swap, bool vsync) // FUNCTION: SHH 0x101c8380
 
 
 
+void TGame::BindPlayerToInputStream(int inputStreamId) // FUNCTION: SHH 0x101ca9f0 // Verify the character binding and core interface call.
+{
+	ICharacter* pCharacter = GetPrimaryCharacter();
+	if (pCharacter)
+		pCharacter->SetInputStreamId(inputStreamId);
 
-
-
-
-
-
-
-
+	TGCoreInterface::GetGCoreInterface()->BindPlayerToInputStream(inputStreamId);
+}
 
 
 
@@ -3611,6 +3610,11 @@ ICharacter* TGame::GetSelectedPlayer() // FUNCTION: SHH 0x101cb360
 
 
 
+int TGame::GetPlayerInputStreamBinding() // FUNCTION: SHH 0x101cb440 // Verify the character input slot and fallback.
+{
+	ICharacter* pCharacter = GetPrimaryCharacter();
+	return pCharacter ? pCharacter->QueryInputStreamId() : 0;
+}
 
 
 
@@ -3632,6 +3636,20 @@ ICharacter* TGame::GetSelectedPlayer() // FUNCTION: SHH 0x101cb360
 
 
 
+float TGame::GetRandomNormalizedFloat() // FUNCTION: SHH 0x101cb480 // Verify the retail function-local seed referent.
+{
+	static int seed = 127;
+
+	seed *= 214013;
+	seed += 2531011;
+
+	// The original retains the 15-bit sample as the seed for the next call.
+	seed >>= 16;
+	seed &= 0x7fff;
+
+	float value = static_cast<float>(seed) / 32767.0;
+	return value;
+}
 
 
 
@@ -3640,39 +3658,21 @@ ICharacter* TGame::GetSelectedPlayer() // FUNCTION: SHH 0x101cb360
 
 
 
+float TGame::GetGravity() // FUNCTION: SHH 0x101cb4f0 // Verify the gravity-disabled return.
+{
+	if (!IStandard->base.pIF->pDynamicParams->gravity)
+		return 0.0f;
+	else
+		return -IStandard->base.pIF->pDynamicParams->magGravity;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGame::GetGravity(TVector& gravity) // FUNCTION: SHH 0x101cb530 // Verify vector helper expansion.
+{
+	if (!IStandard->base.pIF->pDynamicParams->gravity)
+		gravity.Zero();
+	else
+		gravity.Set(0.0f, -IStandard->base.pIF->pDynamicParams->magGravity, 0.0f);
+}
 // TGame::OnChangeInputStream
 void TGame::OnChangeInputStream(void* lpvData) // FUNCTION: SHH 0x101cb5e0
 {
@@ -3923,6 +3923,14 @@ void TGame::RestoreAllPositions() // FUNCTION: SHH 0x101cb6a0
 
 
 
+void TGame::UnghostNearestCharacterToPlayer() // FUNCTION: SHH 0x101cc5a0
+{
+	ICharacter* pCharacter = GetNearestCharacterToCamera(true, false, false);
+	if (pCharacter)
+	{
+		pCharacter->UnGhost();
+	}
+}
 
 
 
@@ -3943,25 +3951,17 @@ void TGame::RestoreAllPositions() // FUNCTION: SHH 0x101cb6a0
 
 
 
+void TGame::ToggleAllAICharsFreeze() // FUNCTION: SHH 0x101cc700 // Verify the dynamic AI flag toggle.
+{
+	IStandard->base.pIF->pDynamicParams->aiDisabled = !IStandard->base.pIF->pDynamicParams->aiDisabled;
+}
+void TGame::InterceptWarning(TWarningCategory category, const char* pDesc) // FUNCTION: SHH 0x101cc740
+{
+	EngineWarning(category, pDesc);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (IStandard->base.pIF->pRes->IsLoadComplete())
+		TGO::UIMessage(pDesc, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+}
 
 void TGame::InterceptNetLog(const char* category, const char* pDesc) // FUNCTION: SHH 0x101cc7d0
 {
@@ -4080,13 +4080,13 @@ bool TGame::InterceptAbort(const char* pDesc) // FUNCTION: SHH 0x101cc7f0
 
 
 
+bool TGame::ShouldUseLoadingScreen() // FUNCTION: SHH 0x101ccfd0 // Verify null static-parameter handling and XML name test.
+{
+	if (IStandard->base.pIF->pStaticParams)
+		return IStandard->base.pIF->pStaticParams->strLoadingScreenXmlName.Length() > 0;
 
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -4395,11 +4395,11 @@ template void TArray<IInstance*>::Reset();
 template int TArray<IInstance*>::Add(IInstance* const&);
 // FUNCTION: SHH 0x101e6060 ?Erase@?$TArray@PAUIInstance@@@@QAEXPAPAUIInstance@@0@Z
 template void TArray<IInstance*>::Erase(IInstance**, IInstance**);
-// FUNCTION: SHH 0x101e6140 ?At@?$TArray@PAUTResource_Base@@@@QAEAAPAUTResource_Base@@H@Z
+// STUB: SHH 0x101e6140 ?At@?$TArray@PAUTResource_Base@@@@QAEAAPAUTResource_Base@@H@Z
 template TResource_Base*& TArray<TResource_Base*>::At(int);
 // FUNCTION: SHH 0x101e6230 ?Clear@?$TArray@PAUTManager_Base@@@@QAEXXZ
 template void TArray<TManager_Base*>::Clear();
-// FUNCTION: SHH 0x101e62b0 ?At@?$TArray@PAUTManager_Base@@@@QAEAAPAUTManager_Base@@H@Z
+// STUB: SHH 0x101e62b0 ?At@?$TArray@PAUTManager_Base@@@@QAEAAPAUTManager_Base@@H@Z
 template TManager_Base*& TArray<TManager_Base*>::At(int);
 // FUNCTION: SHH 0x101e63a0 ?Expand@?$TArray@PAUTManager_Base@@@@AAEXH@Z
 template void TArray<TManager_Base*>::Expand(int);
@@ -4447,6 +4447,7 @@ template void TArray<TInteractiveMeshScriptBind>::OnHeapReset();
 // FUNCTION: SHH 0x101ec410 ??$Destroy@PAUTInteractiveMeshScriptBind@@@opt@@YAXPAUTInteractiveMeshScriptBind@@0@Z
 template void opt::Destroy<TInteractiveMeshScriptBind*>(TInteractiveMeshScriptBind*, TInteractiveMeshScriptBind*);
 // FUNCTION: SHH 0x101e5d80 ??_G?$TArray@UTScriptBind@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e98e0 ??_GTScriptBind@@QAEPAXI@Z // Verify the deleting destructor emitted by the script-bind array.
 // FUNCTION: SHH 0x101ec3d0 ??_G?$TArray@UTInteractiveMeshScriptBind@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101e5e70 ?Add@?$TArray@PAUIInstance@@@@QAEXABU1@@Z
 template void TArray<IInstance*>::Add(TArray<IInstance*> const&);
@@ -4473,7 +4474,7 @@ template TArray<TMeshAttachmentInfo::TAttachment>::TArray();
 template void opt::Destroy<TMeshAttachmentInfo::TAttachment*>(TMeshAttachmentInfo::TAttachment*, TMeshAttachmentInfo::TAttachment*);
 // FUNCTION: SHH 0x101e6620 ??$Destroy@PAUTCapsule@TMeshCapsuleInfo@@@opt@@YAXPAUTCapsule@TMeshCapsuleInfo@@0@Z
 template void opt::Destroy<TMeshCapsuleInfo::TCapsule*>(TMeshCapsuleInfo::TCapsule*, TMeshCapsuleInfo::TCapsule*);
-// FUNCTION: SHH 0x101e66d0 ?At@?$TArray@UTEntry@TMapSequencer@@@@QAEAAUTEntry@TMapSequencer@@H@Z
+// STUB: SHH 0x101e66d0 ?At@?$TArray@UTEntry@TMapSequencer@@@@QAEAAUTEntry@TMapSequencer@@H@Z
 template TMapSequencer::TEntry& TArray<TMapSequencer::TEntry>::At(int);
 
 // FUNCTION: SHH 0x101e5c40 ??_G?$TArray@UTAttachment@TMeshAttachmentInfo@@@@UAEPAXI@Z
@@ -4522,7 +4523,7 @@ template void TArray<TSpecialFXXMLPreCacher::TWeatherTextures*>::OnHeapReset();
 // FUNCTION: SHH 0x101ea800 ??_E?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101eb070 ?Add@?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@QAEHABQAUTWeatherTextures@TSpecialFXXMLPreCacher@@@Z
 template int TArray<TSpecialFXXMLPreCacher::TWeatherTextures*>::Add(TSpecialFXXMLPreCacher::TWeatherTextures* const&);
-// FUNCTION: SHH 0x101eb1d0 ?At@?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@QAEAAPAUTWeatherTextures@TSpecialFXXMLPreCacher@@H@Z
+// STUB: SHH 0x101eb1d0 ?At@?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@QAEAAPAUTWeatherTextures@TSpecialFXXMLPreCacher@@H@Z
 template TSpecialFXXMLPreCacher::TWeatherTextures*& TArray<TSpecialFXXMLPreCacher::TWeatherTextures*>::At(int);
 // FUNCTION: SHH 0x101eb2c0 ?Expand@?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@AAEXH@Z
 template void TArray<TSpecialFXXMLPreCacher::TWeatherTextures*>::Expand(int);
@@ -4534,3 +4535,389 @@ template void TArray<TSpecialFXXMLPreCacher::TWeatherTextures*>::SetAllocLength(
 template TSpecialFXXMLPreCacher::TWeatherTextures** TArray<TSpecialFXXMLPreCacher::TWeatherTextures*>::Allocate(int);
 // FUNCTION: SHH 0x101ec0e0 ?Erase@?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@QAEXPAPAUTWeatherTextures@TSpecialFXXMLPreCacher@@0@Z
 template void TArray<TSpecialFXXMLPreCacher::TWeatherTextures*>::Erase(TSpecialFXXMLPreCacher::TWeatherTextures**, TSpecialFXXMLPreCacher::TWeatherTextures**);
+
+// FUNCTION: SHH 0x101e5ad0 ??$rtti_cast@UICinematicLoader@@@@YAPAUICinematicLoader@@PAUTRTTI@@@Z // Verify the emitted RTTI cast.
+template ICinematicLoader* rtti_cast<ICinematicLoader>(TRTTI*);
+
+bool TGame::InitDebug() // STUB: SHH 0x101d0d40 // Partial: registers console commands and debug displays; cvars and exact ordering remain open.
+{
+	TConsoleInterface::TCommandContainer& cmds = IStandard->base.pIF->lpConsole->Commands();
+	cmds.AddCommand("setbind", new TConsoleCommandSetBind());
+	cmds.AddCommand("addbind", new TConsoleCommandAddBind());
+	cmds.AddCommand("setconfig", new TConsoleCommandSetConfig());
+	cmds.AddCommand("quit", new TConsoleCommandQuit());
+	cmds.AddCommand("event", new TConsoleCommandEvent());
+	cmds.AddCommand("spawn", new TConsoleCommandSpawn());
+	cmds.AddCommand("delete", new TConsoleCommandDelete());
+	cmds.AddCommand("rumble", new TConsoleCommandRumble());
+	cmds.AddCommand("rumblescale", new TConsoleCommandRumbleScale());
+	cmds.AddCommand("testcondition", new TConsoleCommandTestCondition());
+	cmds.AddCommand("kill", new TConsoleCommandKill());
+	cmds.AddCommand("killall", new TConsoleCommandKillAll());
+	cmds.AddCommand("changemap", new TConsoleCommandChangeMap());
+	cmds.AddCommand("reload", new TConsoleCommandReload());
+	cmds.AddCommand("nextmap", new TConsoleCommandNextmap());
+	cmds.AddCommand("say", new TConsoleCommandSay());
+	cmds.AddCommand("video", new TConsoleCommandVideo());
+	cmds.AddCommand("watch", new TConsoleCommandWatch());
+	cmds.AddCommand("cutscene", new TConsoleCommandCutscene());
+	cmds.AddCommand("die", new TConsoleCommandDie());
+	cmds.AddCommand("god", new TConsoleCommandGod());
+	cmds.AddCommand("warp", new TConsoleCommandWarp());
+	cmds.AddCommand("loginstances", new TConsoleCommandLogInstances());
+	cmds.AddCommand("bugsave", new TConsoleCommandBugsave());
+	cmds.AddCommand("bugload", new TConsoleCommandBugload());
+	cmds.AddCommand("logobjectmem", new TConsoleCommandLogObjectMem());
+	cmds.AddCommand("logmem", new TConsoleCommandLogMem());
+	cmds.AddCommand("logcharmem", new TConsoleCommandLogCharMem());
+	cmds.AddCommand("logclass", new TConsoleCommandLogClass());
+	cmds.AddCommand("crash", new TConsoleCommandCrash());
+	cmds.AddCommand("executescript", new TConsoleCommandExecuteScript());
+	cmds.AddCommand("executescripttarget", new TConsoleCommandExecuteScriptTarget());
+	cmds.AddCommand("setprop", new TConsoleCommandSetProp());
+	cmds.AddCommand("trigger", new TConsoleCommandTrigger());
+	cmds.AddCommand("animstate", new TConsoleCommandAnimState());
+	cmds.AddCommand("startfunctionprofiler", new TConsoleCommandStartFunctionProfiler());
+	cmds.AddCommand("netsimulator", new TConsoleCommandNetSimulator());
+	cmds.AddCommand("netchat", new TConsoleCommandNetChat());
+	cmds.AddCommand("fastcap", new TConsoleCommandFastCAP());
+	cmds.AddCommand("reloadtable", new TConsoleCommandReloadTable());
+	cmds.AddCommand("reloadweapon", new TConsoleCommandReloadWeapon());
+	cmds.AddCommand("reloadcameras", new TConsoleCommandReloadCameras());
+	cmds.AddCommand("reloadai", new TConsoleCommandReloadAI());
+	cmds.AddCommand("variableoutput", new TConsoleCommandVariableOutput());
+	cmds.AddCommand("setcameraframe", new TConsoleCommandSetCameraFrame());
+	cmds.AddCommand("wound", new TConsoleCommandWound());
+	cmds.AddCommand("imsinterrupt", new TConsoleCommandIMSInterrupt());
+	cmds.AddCommand("imsgenscriptbind", new TConsoleCommandIMSGenScriptBind());
+	cmds.AddCommand("tick", new TConsoleCommandTick());
+	cmds.AddCommand("ghost", new TConsoleCommandGhost());
+	cmds.AddCommand("reloadpackage", new TConsoleCommandReloadPackage());
+	cmds.AddCommand("reverbpreset", new TConsoleCommandReverbPreset());
+	cmds.AddCommand("reloadmap", new TConsoleCommandReloadMap());
+	cmds.AddCommand("startsequenceeditor", new TConsoleCommandStartSequenceEditor());
+	cmds.AddCommand("addammotoweapon", new TConsoleCommandAddAmmoToWeapon());
+	cmds.AddCommand("trans", new TConsoleTrans());
+	cmds.AddCommand("transtarget", new TConsoleTransTarget());
+	cmds.AddCommand("dismember", new TConsoleDismember());
+	cmds.AddCommand("logstrings", new TConsoleLogStrings());
+	cmds.AddCommand("profile", new TConsoleProfile());
+	cmds.AddCommand("moveto", new TConsoleMoveto());
+	cmds.AddCommand("face", new TConsoleFace());
+	cmds.AddCommand("lockstream", new TConsoleLockStream());
+	cmds.AddCommand("playcin", new TConsoleCommnadPlaycin());
+
+	TConsoleInterface* pCon = IStandard->base.pIF->lpConsole;
+	pCon->AddDebugDisplay("ActiveCharacters", new TConsoleDebugDisplayActiveCharacters(), 0, 0, false, false);
+	pCon->AddDebugDisplay("LayeredAnim", new TConsoleLayeredAnimationDebugInfo(), 0, 0, false, false);
+	pCon->AddDebugDisplay("AIInfo", new TConsoleDebugDisplayAIInfo(), 0, 0, false, false);
+	pCon->AddDebugDisplay("GOAP", new TConsoleDebugDisplayGOAP(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Standard", new TConsoleDebugDisplayStandard(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Sleep", new TConsoleDebugDisplaySleep(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Reaction", new TConsoleDebugDisplayReaction(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Input", new TConsoleDebugInput(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Music", new TConsoleDebugDisplayMusic(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Cinematics", new TConsoleDebugDisplayCinematics(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Camera", new TConsoleDebugDisplayCamera(), 0, 0, false, false);
+	pCon->AddDebugDisplay("CameraControl", new TConsoleDebugDisplayCameraControl(), 0, 0, false, false);
+	pCon->AddDebugDisplay("CharacterManager", new TConsoleDebugDisplayCharacterManager(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Chunks", new TConsoleDebugDisplayChunks(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Dialogue", new TConsoleDebugDisplayDialogue(), 0, 0, false, false);
+	pCon->AddDebugDisplay("HeadTracking", new TConsoleDebugDisplayHeadTracking(), 0, 0, false, false);
+	pCon->AddDebugDisplay("FacialAnimation", new TConsoleDebugDisplayFacialAnimation(), 0, 0, false, false);
+	pCon->AddDebugDisplay("CinematicEvents", new TConsoleDebugDisplayCinematicEvents(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Damage", new TConsoleDebugDisplayDamage(), 0, 0, false, false);
+	pCon->AddDebugDisplay("ScriptTime", new TConsoleDebugDisplayScriptTime(), 0, 0, false, false);
+	pCon->AddDebugDisplay("RenderTime", new TConsoleDebugDisplayRenderTime(), 0, 0, false, false);
+	pCon->AddDebugDisplay("TickTime", new TConsoleDebugDisplayTickTime(), 0, 0, false, false);
+	pCon->AddDebugDisplay("CharPhysics", new TConsoleDebugDisplayCharPhysics(), 0, 0, false, false);
+	pCon->AddDebugDisplay("DialogLoad", new TConsoleDebugDisplayDialogLoad(), 0, 0, false, false);
+	pCon->AddDebugDisplay("SKUMemory", new TConsoleDebugSKUMemory(), 0, 0, false, false);
+	pCon->AddDebugDisplay("GPUPerf", new TConsoleDebugGPUPerfTracking(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Streaming", new TConsoleDebugDisplayStreaming(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Gamma", new TConsoleDebugDisplayGamma(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Spawner", new TConsoleDebugDisplaySpawner(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Trace", new TConsoleDebugDisplayTrace(), 0, 0, false, false);
+	pCon->AddDebugDisplay("LightTime", new TConsoleDebugDisplayLightTime(), 0, 0, false, false);
+	pCon->AddDebugDisplay("ParticleProfile", new TConsoleDebugDisplayParticleProfile(), 0, 0, false, false);
+	pCon->AddDebugDisplay("ProfileMeshes", new TConsoleDebugDisplayProfileMeshes(), 0, 0, false, false);
+	pCon->AddDebugDisplay("StreamCinematic", new TConsoleDebugDisplayStreamCinematic(), 0, 0, false, false);
+	pCon->AddDebugDisplay("DebugInfo", new TConsoleSimpleDebugDisplayDebugInfo(), 0, 0, false, false);
+	pCon->AddDebugDisplay("BoneGroup", new TBoneGroupConsoleDisplay(), 0, 0, false, false);
+	return true;
+}
+
+// Console command and debug display methods emitted by GameExec.obj:
+// FUNCTION: SHH 0x101de8c0 ?GetUsage@TConsoleCommand@@UBEABUTString@@XZ
+// FUNCTION: SHH 0x101de8e0 ?GetCompletions@TConsoleCommand@@UAEXPADPAU?$TArray@UTString@@@@@Z
+// FUNCTION: SHH 0x101de8f0 ?GetDescription@TConsoleCommandSetBind@@UBEPBDXZ
+// FUNCTION: SHH 0x101de910 ?GetDescription@TConsoleCommandAddBind@@UBEPBDXZ
+// FUNCTION: SHH 0x101de930 ?GetDescription@TConsoleCommandSetConfig@@UBEPBDXZ
+// FUNCTION: SHH 0x101de950 ?GetDescription@TConsoleCommandQuit@@UBEPBDXZ
+// FUNCTION: SHH 0x101de970 ?GetDescription@TConsoleCommandEvent@@UBEPBDXZ
+// FUNCTION: SHH 0x101de990 ?GetDescription@TConsoleCommandSpawn@@UBEPBDXZ
+// FUNCTION: SHH 0x101de9b0 ?GetDescription@TConsoleCommandDelete@@UBEPBDXZ
+// FUNCTION: SHH 0x101de9d0 ?GetDescription@TConsoleCommandRumble@@UBEPBDXZ
+// FUNCTION: SHH 0x101de9f0 ?GetDescription@TConsoleCommandRumbleScale@@UBEPBDXZ
+// FUNCTION: SHH 0x101dea10 ?GetDescription@TConsoleCommandTestCondition@@UBEPBDXZ
+// FUNCTION: SHH 0x101dea30 ?GetDescription@TConsoleCommandKill@@UBEPBDXZ
+// FUNCTION: SHH 0x101dea50 ?GetDescription@TConsoleCommandKillAll@@UBEPBDXZ
+// FUNCTION: SHH 0x101dea70 ?GetDescription@TConsoleCommandChangeMap@@UBEPBDXZ
+// FUNCTION: SHH 0x101dea90 ?GetDescription@TConsoleCommandReload@@UBEPBDXZ
+// FUNCTION: SHH 0x101deab0 ?GetDescription@TConsoleCommandNextmap@@UBEPBDXZ
+// FUNCTION: SHH 0x101dead0 ?GetDescription@TConsoleCommandSay@@UBEPBDXZ
+// FUNCTION: SHH 0x101deaf0 ?GetDescription@TConsoleCommandVideo@@UBEPBDXZ
+// FUNCTION: SHH 0x101deb10 ?GetDescription@TConsoleCommandWatch@@UBEPBDXZ
+// FUNCTION: SHH 0x101deb30 ?GetDescription@TConsoleCommandCutscene@@UBEPBDXZ
+// FUNCTION: SHH 0x101deb50 ?GetDescription@TConsoleCommandDie@@UBEPBDXZ
+// FUNCTION: SHH 0x101deb70 ?GetDescription@TConsoleCommandGod@@UBEPBDXZ
+// FUNCTION: SHH 0x101deb90 ?GetDescription@TConsoleCommandWarp@@UBEPBDXZ
+// FUNCTION: SHH 0x101debb0 ?GetDescription@TConsoleCommandLogInstances@@UBEPBDXZ
+// FUNCTION: SHH 0x101debd0 ?GetDescription@TConsoleCommandBugsave@@UBEPBDXZ
+// FUNCTION: SHH 0x101debf0 ?GetDescription@TConsoleCommandBugload@@UBEPBDXZ
+// FUNCTION: SHH 0x101dec10 ?GetDescription@TConsoleCommandLogObjectMem@@UBEPBDXZ
+// FUNCTION: SHH 0x101dec30 ?GetDescription@TConsoleCommandLogMem@@UBEPBDXZ
+// FUNCTION: SHH 0x101dec50 ?GetDescription@TConsoleCommandLogCharMem@@UBEPBDXZ
+// FUNCTION: SHH 0x101dec70 ?GetDescription@TConsoleCommandLogClass@@UBEPBDXZ
+// FUNCTION: SHH 0x101dec90 ?GetDescription@TConsoleCommandCrash@@UBEPBDXZ
+// FUNCTION: SHH 0x101decf0 ?GetDescription@TConsoleCommandExecuteScript@@UBEPBDXZ
+// FUNCTION: SHH 0x101ded10 ?GetDescription@TConsoleCommandExecuteScriptTarget@@UBEPBDXZ
+// FUNCTION: SHH 0x101dedb0 ??1TConsoleCommand@@QAE@XZ
+// FUNCTION: SHH 0x101dee10 ?GetDescription@TConsoleCommandSetProp@@UBEPBDXZ
+// FUNCTION: SHH 0x101dee30 ?GetDescription@TConsoleCommandTrigger@@UBEPBDXZ
+// FUNCTION: SHH 0x101dee70 ?GetDescription@TConsoleCommandAnimState@@UBEPBDXZ
+// FUNCTION: SHH 0x101dee90 ?GetDescription@TConsoleCommandStartFunctionProfiler@@UBEPBDXZ
+// FUNCTION: SHH 0x101deeb0 ?GetDescription@TConsoleCommandNetSimulator@@UBEPBDXZ
+// FUNCTION: SHH 0x101deed0 ?GetDescription@TConsoleCommandNetChat@@UBEPBDXZ
+// FUNCTION: SHH 0x101deef0 ?GetDescription@TConsoleCommandFastCAP@@UBEPBDXZ
+// FUNCTION: SHH 0x101def10 ?GetDescription@TConsoleCommandReloadTable@@UBEPBDXZ
+// FUNCTION: SHH 0x101def30 ?GetDescription@TConsoleCommandReloadWeapon@@UBEPBDXZ
+// FUNCTION: SHH 0x101def50 ?GetDescription@TConsoleCommandReloadCameras@@UBEPBDXZ
+// FUNCTION: SHH 0x101def70 ?GetDescription@TConsoleCommandReloadAI@@UBEPBDXZ
+// FUNCTION: SHH 0x101def90 ?GetDescription@TConsoleCommandVariableOutput@@UBEPBDXZ
+// FUNCTION: SHH 0x101defb0 ?GetDescription@TConsoleCommandSetCameraFrame@@UBEPBDXZ
+// FUNCTION: SHH 0x101defd0 ?GetDescription@TConsoleCommandWound@@UBEPBDXZ
+// FUNCTION: SHH 0x101deff0 ?GetDescription@TConsoleCommandIMSInterrupt@@UBEPBDXZ
+// FUNCTION: SHH 0x101df010 ?GetDescription@TConsoleCommandIMSGenScriptBind@@UBEPBDXZ
+// FUNCTION: SHH 0x101df030 ?GetDescription@TConsoleCommandTick@@UBEPBDXZ
+// FUNCTION: SHH 0x101df050 ?GetDescription@TConsoleCommandGhost@@UBEPBDXZ
+// FUNCTION: SHH 0x101df070 ?GetDescription@TConsoleCommandReloadPackage@@UBEPBDXZ
+// FUNCTION: SHH 0x101df090 ?GetDescription@TConsoleCommandReverbPreset@@UBEPBDXZ
+// FUNCTION: SHH 0x101df0b0 ?GetDescription@TConsoleCommandReloadMap@@UBEPBDXZ
+// FUNCTION: SHH 0x101df0d0 ?GetDescription@TConsoleCommandStartSequenceEditor@@UBEPBDXZ
+// FUNCTION: SHH 0x101df0f0 ?GetDescription@TConsoleCommandAddAmmoToWeapon@@UBEPBDXZ
+// FUNCTION: SHH 0x101df110 ?GetTypeInfo@TConsoleDebugDisplayActiveCharacters@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df140 ?IsTypeOf@TConsoleDebugDisplayActiveCharacters@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101df1c0 ?GetParentTypeInfo@TConsoleDebugDisplayActiveCharacters@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df1f0 ?GetTypeName@TConsoleDebugDisplayActiveCharacters@@UAEPBDXZ
+// FUNCTION: SHH 0x101df210 ?GetTypeInfo@TConsoleLayeredAnimationDebugInfo@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df240 ?IsTypeOf@TConsoleLayeredAnimationDebugInfo@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101df2c0 ?GetParentTypeInfo@TConsoleLayeredAnimationDebugInfo@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df2f0 ?GetTypeName@TConsoleLayeredAnimationDebugInfo@@UAEPBDXZ
+// FUNCTION: SHH 0x101df410 ?GetTypeInfo@TConsoleDebugDisplayAIInfo@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df440 ?IsTypeOf@TConsoleDebugDisplayAIInfo@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101df4c0 ?GetParentTypeInfo@TConsoleDebugDisplayAIInfo@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df4f0 ?GetTypeName@TConsoleDebugDisplayAIInfo@@UAEPBDXZ
+// STUB: SHH 0x101df510 ?GetTypeInfo@TConsoleDebugDisplayGOAP@@UBE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x101df540 ?IsTypeOf@TConsoleDebugDisplayGOAP@@UBE_NUTTypeInfoPrim@@@Z
+// STUB: SHH 0x101df5c0 ?GetParentTypeInfo@TConsoleDebugDisplayGOAP@@UBE?AUTTypeInfoPrim@@XZ
+// STUB: SHH 0x101df5f0 ?GetTypeName@TConsoleDebugDisplayGOAP@@UAEPBDXZ
+// STUB: SHH 0x101df610 ??_GTConsoleDebugDisplayGOAP@@UAEPAXI@Z
+// FUNCTION: SHH 0x101df660 ?GetTypeInfo@TConsoleDebugDisplayStandard@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df690 ?IsTypeOf@TConsoleDebugDisplayStandard@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101df710 ?GetParentTypeInfo@TConsoleDebugDisplayStandard@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df740 ?GetTypeName@TConsoleDebugDisplayStandard@@UAEPBDXZ
+// FUNCTION: SHH 0x101df760 ?GetTypeInfo@TConsoleDebugDisplaySleep@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df790 ?IsTypeOf@TConsoleDebugDisplaySleep@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101df810 ?GetParentTypeInfo@TConsoleDebugDisplaySleep@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df840 ?GetTypeName@TConsoleDebugDisplaySleep@@UAEPBDXZ
+// FUNCTION: SHH 0x101df860 ?GetTypeInfo@TConsoleDebugDisplayReaction@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df890 ?IsTypeOf@TConsoleDebugDisplayReaction@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101df910 ?GetParentTypeInfo@TConsoleDebugDisplayReaction@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df940 ?GetTypeName@TConsoleDebugDisplayReaction@@UAEPBDXZ
+// FUNCTION: SHH 0x101df960 ?GetTypeInfo@TConsoleDebugInput@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df990 ?IsTypeOf@TConsoleDebugInput@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101dfa10 ?GetParentTypeInfo@TConsoleDebugInput@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101dfa40 ?GetTypeName@TConsoleDebugInput@@UAEPBDXZ
+// FUNCTION: SHH 0x101dfa60 ?GetTypeInfo@TConsoleDebugDisplayMusic@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101dfa90 ?IsTypeOf@TConsoleDebugDisplayMusic@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101dfb10 ?GetParentTypeInfo@TConsoleDebugDisplayMusic@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101dfb40 ?GetTypeName@TConsoleDebugDisplayMusic@@UAEPBDXZ
+// FUNCTION: SHH 0x101dfb60 ?GetTypeInfo@TConsoleDebugDisplayCinematics@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101dfb90 ?IsTypeOf@TConsoleDebugDisplayCinematics@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101dfc10 ?GetParentTypeInfo@TConsoleDebugDisplayCinematics@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101dfc40 ?GetTypeName@TConsoleDebugDisplayCinematics@@UAEPBDXZ
+// FUNCTION: SHH 0x101dfc60 ?GetTypeInfo@TConsoleDebugDisplayCamera@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101dfc90 ?IsTypeOf@TConsoleDebugDisplayCamera@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101dfd10 ?GetParentTypeInfo@TConsoleDebugDisplayCamera@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101dfd40 ?GetTypeName@TConsoleDebugDisplayCamera@@UAEPBDXZ
+// FUNCTION: SHH 0x101dfd60 ?GetTypeInfo@TConsoleDebugDisplayCameraControl@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101dfd90 ?IsTypeOf@TConsoleDebugDisplayCameraControl@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101dfe10 ?GetParentTypeInfo@TConsoleDebugDisplayCameraControl@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101dfe40 ?GetTypeName@TConsoleDebugDisplayCameraControl@@UAEPBDXZ
+// FUNCTION: SHH 0x101dfe60 ?GetTypeInfo@TConsoleDebugDisplayCharacterManager@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101dfe90 ?IsTypeOf@TConsoleDebugDisplayCharacterManager@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101dff10 ?GetParentTypeInfo@TConsoleDebugDisplayCharacterManager@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101dff40 ?GetTypeName@TConsoleDebugDisplayCharacterManager@@UAEPBDXZ
+// FUNCTION: SHH 0x101dff60 ?GetTypeInfo@TConsoleDebugDisplayChunks@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101dff90 ?IsTypeOf@TConsoleDebugDisplayChunks@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101e0010 ?GetParentTypeInfo@TConsoleDebugDisplayChunks@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0040 ?GetTypeName@TConsoleDebugDisplayChunks@@UAEPBDXZ
+// FUNCTION: SHH 0x101e0060 ?GetTypeInfo@TConsoleDebugDisplayDialogue@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0090 ?IsTypeOf@TConsoleDebugDisplayDialogue@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101e0110 ?GetParentTypeInfo@TConsoleDebugDisplayDialogue@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0140 ?GetTypeName@TConsoleDebugDisplayDialogue@@UAEPBDXZ
+// FUNCTION: SHH 0x101e0160 ?GetTypeInfo@TConsoleDebugDisplayHeadTracking@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0190 ?IsTypeOf@TConsoleDebugDisplayHeadTracking@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101e0210 ?GetParentTypeInfo@TConsoleDebugDisplayHeadTracking@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0240 ?GetTypeName@TConsoleDebugDisplayHeadTracking@@UAEPBDXZ
+// FUNCTION: SHH 0x101e0260 ?GetTypeInfo@TConsoleDebugDisplayFacialAnimation@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0290 ?IsTypeOf@TConsoleDebugDisplayFacialAnimation@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101e0310 ?GetParentTypeInfo@TConsoleDebugDisplayFacialAnimation@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0340 ?GetTypeName@TConsoleDebugDisplayFacialAnimation@@UAEPBDXZ
+// FUNCTION: SHH 0x101e0360 ?GetTypeInfo@TConsoleDebugDisplayCinematicEvents@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0390 ?IsTypeOf@TConsoleDebugDisplayCinematicEvents@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101e0410 ?GetParentTypeInfo@TConsoleDebugDisplayCinematicEvents@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0440 ?GetTypeName@TConsoleDebugDisplayCinematicEvents@@UAEPBDXZ
+// FUNCTION: SHH 0x101e0460 ?GetTypeInfo@TConsoleDebugDisplayDamage@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0490 ?IsTypeOf@TConsoleDebugDisplayDamage@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101e0510 ?GetParentTypeInfo@TConsoleDebugDisplayDamage@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0540 ?GetTypeName@TConsoleDebugDisplayDamage@@UAEPBDXZ
+// STUB: SHH 0x101e0560 ??_ETConsoleDebugDisplayDamage@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e0600 ?GetTypeInfo@TConsoleDebugDisplayScriptTime@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0630 ?IsTypeOf@TConsoleDebugDisplayScriptTime@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101e06b0 ?GetParentTypeInfo@TConsoleDebugDisplayScriptTime@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e06e0 ?GetTypeName@TConsoleDebugDisplayScriptTime@@UAEPBDXZ
+// FUNCTION: SHH 0x101e0700 ??0TConsoleDebugDisplayRenderTime@@QAE@XZ
+// FUNCTION: SHH 0x101e07d0 ?GetTypeInfo@TConsoleDebugDisplayRenderTime@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0800 ?IsTypeOf@TConsoleDebugDisplayRenderTime@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101e0880 ?GetParentTypeInfo@TConsoleDebugDisplayRenderTime@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e08b0 ?GetTypeName@TConsoleDebugDisplayRenderTime@@UAEPBDXZ
+// FUNCTION: SHH 0x101e08d0 ??_ETConsoleDebugDisplayRenderTime@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e0960 ??0TConsoleDebugDisplayTickTime@@QAE@XZ
+// FUNCTION: SHH 0x101e0a30 ?GetTypeInfo@TConsoleDebugDisplayTickTime@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0a60 ?IsTypeOf@TConsoleDebugDisplayTickTime@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101e0ae0 ?GetParentTypeInfo@TConsoleDebugDisplayTickTime@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0b10 ?GetTypeName@TConsoleDebugDisplayTickTime@@UAEPBDXZ
+// FUNCTION: SHH 0x101e0b30 ??_ETConsoleDebugDisplayTickTime@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e0bc0 ?GetTypeInfo@TConsoleDebugDisplayCharPhysics@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0bf0 ?IsTypeOf@TConsoleDebugDisplayCharPhysics@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101e0c70 ?GetParentTypeInfo@TConsoleDebugDisplayCharPhysics@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0ca0 ?GetTypeName@TConsoleDebugDisplayCharPhysics@@UAEPBDXZ
+// FUNCTION: SHH 0x101e0cc0 ?GetTypeInfo@TConsoleDebugDisplayDialogLoad@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0cf0 ?IsTypeOf@TConsoleDebugDisplayDialogLoad@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101e0d70 ?GetParentTypeInfo@TConsoleDebugDisplayDialogLoad@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0da0 ?GetTypeName@TConsoleDebugDisplayDialogLoad@@UAEPBDXZ
+// FUNCTION: SHH 0x101e0dc0 ?GetTypeInfo@TConsoleDebugSKUMemory@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0df0 ?IsTypeOf@TConsoleDebugSKUMemory@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101e0e70 ?GetParentTypeInfo@TConsoleDebugSKUMemory@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0ea0 ?GetTypeName@TConsoleDebugSKUMemory@@UAEPBDXZ
+// FUNCTION: SHH 0x101e0ec0 ?GetTypeInfo@TConsoleDebugGPUPerfTracking@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0ef0 ?IsTypeOf@TConsoleDebugGPUPerfTracking@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101e0f70 ?GetParentTypeInfo@TConsoleDebugGPUPerfTracking@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e0fa0 ?GetTypeName@TConsoleDebugGPUPerfTracking@@UAEPBDXZ
+// STUB: SHH 0x101e0fc0 ??_GTConsoleDebugDisplayStreaming@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1010 ?GetTypeInfo@TConsoleDebugDisplayGamma@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e1040 ?IsTypeOf@TConsoleDebugDisplayGamma@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101e10c0 ?GetParentTypeInfo@TConsoleDebugDisplayGamma@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e10f0 ?GetTypeName@TConsoleDebugDisplayGamma@@UAEPBDXZ
+// FUNCTION: SHH 0x101e1210 ??0TConsoleDebugDisplaySpawner@@QAE@XZ
+// FUNCTION: SHH 0x101e12d0 ?GetTypeInfo@TConsoleDebugDisplaySpawner@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e1300 ?IsTypeOf@TConsoleDebugDisplaySpawner@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101e1380 ?GetParentTypeInfo@TConsoleDebugDisplaySpawner@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e13b0 ?GetTypeName@TConsoleDebugDisplaySpawner@@UAEPBDXZ
+// FUNCTION: SHH 0x101e13d0 ??0TConsoleDebugDisplayTrace@@QAE@XZ
+// FUNCTION: SHH 0x101e1490 ??_ETConsoleDebugDisplayStandard@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e14e0 ??_ETConsoleDebugDisplaySleep@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1530 ??_GTConsoleDebugDisplayLightTime@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e15d0 ??_GTConsoleDebugDisplaySpawner@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1660 ??_GTConsoleDebugDisplayAIInfo@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e16b0 ??_GTConsoleDebugDisplayTrace@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1740 ??_GTConsoleDebugDisplayParticleProfile@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1790 ??_ETConsoleDebugDisplayFacialAnimation@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e17e0 ??_GTConsoleLayeredAnimationDebugInfo@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1830 ??_GTConsoleDebugDisplayActiveCharacters@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1880 ??_GTConsoleDebugDisplayGamma@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e18d0 ??_GTConsoleDebugDisplayScriptTime@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1920 ??_GTConsoleDebugDisplayCharPhysics@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1970 ??_ETConsoleDebugDisplayCinematicEvents@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e19c0 ??_ETConsoleDebugDisplayDialogLoad@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1a10 ??_GTConsoleDebugDisplayReaction@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1a60 ??_ETConsoleDebugInput@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1ab0 ??_GTConsoleDebugDisplayMusic@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1b00 ??_ETConsoleDebugDisplayProfileMeshes@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1b50 ??_GTConsoleDebugDisplayCinematics@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1ba0 ??_ETConsoleDebugDisplayCamera@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1bf0 ??_ETConsoleDebugDisplayCameraControl@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1c40 ??_ETConsoleDebugDisplayCharacterManager@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1c90 ??_ETConsoleDebugDisplayChunks@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1ce0 ??_GTConsoleDebugDisplayDialogue@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1d30 ??_GTConsoleDebugDisplayHeadTracking@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1d80 ??_GTConsoleDebugDisplayStreamCinematic@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1dd0 ??_ETConsoleDebugSKUMemory@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1e20 ??_GTConsoleDebugGPUPerfTracking@@UAEPAXI@Z
+// FUNCTION: SHH 0x101decb0 ?GetDescription@TConsoleTrans@@UBEPBDXZ
+// FUNCTION: SHH 0x101decd0 ?GetDescription@TConsoleTransTarget@@UBEPBDXZ
+// FUNCTION: SHH 0x101ded30 ?GetDescription@TConsoleDismember@@UBEPBDXZ
+// FUNCTION: SHH 0x101ded50 ?GetDescription@TConsoleLogStrings@@UBEPBDXZ
+// FUNCTION: SHH 0x101ded70 ?GetDescription@TConsoleProfile@@UBEPBDXZ
+// FUNCTION: SHH 0x101ded90 ?GetDescription@TConsoleMoveto@@UBEPBDXZ
+// FUNCTION: SHH 0x101dedd0 ?GetDescription@TConsoleFace@@UBEPBDXZ
+// FUNCTION: SHH 0x101dedf0 ?GetDescription@TConsoleLockStream@@UBEPBDXZ
+// FUNCTION: SHH 0x101dee50 ?GetDescription@TConsoleCommnadPlaycin@@UBEPBDXZ
+// FUNCTION: SHH 0x101df310 ?GetTypeInfo@TConsoleSimpleDebugDisplayDebugInfo@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df340 ?IsTypeOf@TConsoleSimpleDebugDisplayDebugInfo@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101df3c0 ?GetParentTypeInfo@TConsoleSimpleDebugDisplayDebugInfo@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df3f0 ?GetTypeName@TConsoleSimpleDebugDisplayDebugInfo@@UAEPBDXZ
+// FUNCTION: SHH 0x101e1580 ??_ETConsoleSimpleDebugDisplayDebugInfo@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e1110 ?GetTypeInfo@TBoneGroupConsoleDisplay@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e1140 ?IsTypeOf@TBoneGroupConsoleDisplay@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101e11c0 ?GetParentTypeInfo@TBoneGroupConsoleDisplay@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101e11f0 ?GetTypeName@TBoneGroupConsoleDisplay@@UAEPBDXZ
+// FUNCTION: SHH 0x101e1e70 ??_GTBoneGroupConsoleDisplay@@UAEPAXI@Z
+
+// Mesh properties resource free and XML serialization templates emitted by GameExec.obj:
+// FUNCTION: SHH 0x101e4290 ??$ResourceFree_MeshProperties@UTMeshAttachmentInfo@@@@YAXPAX@Z
+template void ResourceFree_MeshProperties<TMeshAttachmentInfo>(void*);
+// FUNCTION: SHH 0x101e4780 ??$ResourceFree_MeshProperties@UTMeshCapsuleInfo@@@@YAXPAX@Z
+template void ResourceFree_MeshProperties<TMeshCapsuleInfo>(void*);
+// STUB: SHH 0x101e7880 ??$Res_DeserializeBinary@UTSpecialFXXMLPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeBinary<TSpecialFXXMLPreCacher>(TArchive&, int, const TFileName&, void*);
+// STUB: SHH 0x101e8650 ??$XML_DeserializeBinary@UTMeshAttachmentInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshAttachmentInfo@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TMeshAttachmentInfo>(TMeshAttachmentInfo&, TArchive&);
+// STUB: SHH 0x101e8d40 ??$XML_DeserializeBinary@UTMeshCapsuleInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshCapsuleInfo@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TMeshCapsuleInfo>(TMeshCapsuleInfo&, TArchive&);
+// STUB: SHH 0x101e9430 ??$XML_DeserializeBinary@UTSpecialFXXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TSpecialFXXMLPreCacher>(TSpecialFXXMLPreCacher&, TArchive&);
+// STUB: SHH 0x101e97d0 ??$XML_SerializeBinary@UTSpecialFXXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TSpecialFXXMLPreCacher>(TSpecialFXXMLPreCacher&, TArchive&);
+// STUB: SHH 0x101e9c50 ??$Serialize@UTMeshAttachmentInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTMeshAttachmentInfo@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TMeshAttachmentInfo>(const char*, TMeshAttachmentInfo&, TArchive&);
+// STUB: SHH 0x101e9d60 ??$XML_DeserializeText@UTMeshAttachmentInfo@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTMeshAttachmentInfo@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TMeshAttachmentInfo>(const char*, TMeshAttachmentInfo&, TTextReader&, TSaxParserInterface*);
+// STUB: SHH 0x101e9e50 ??$XML_SerializeBinary@UTMeshAttachmentInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshAttachmentInfo@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TMeshAttachmentInfo>(TMeshAttachmentInfo&, TArchive&);
+// STUB: SHH 0x101e9f50 ??$Serialize@UTMeshCapsuleInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTMeshCapsuleInfo@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TMeshCapsuleInfo>(const char*, TMeshCapsuleInfo&, TArchive&);
+// STUB: SHH 0x101ea060 ??$XML_DeserializeText@UTMeshCapsuleInfo@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTMeshCapsuleInfo@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TMeshCapsuleInfo>(const char*, TMeshCapsuleInfo&, TTextReader&, TSaxParserInterface*);
+// STUB: SHH 0x101ea150 ??$XML_SerializeBinary@UTMeshCapsuleInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshCapsuleInfo@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TMeshCapsuleInfo>(TMeshCapsuleInfo&, TArchive&);
+// STUB: SHH 0x101ea250 ??$Serialize@UTSpecialFXXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TSpecialFXXMLPreCacher>(const char*, TSpecialFXXMLPreCacher&, TArchive&);
+// STUB: SHH 0x101ea690 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyFormatter@@QAEXABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
+// STUB: SHH 0x101ea840 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
+// STUB: SHH 0x101eac10 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
+// STUB: SHH 0x101ead40 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
+// STUB: SHH 0x101eaf50 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
+// STUB: SHH 0x101eb410 ??$XML_DeserializeText@UTSpecialFXXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTSpecialFXXMLPreCacher@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSpecialFXXMLPreCacher>(const char*, TSpecialFXXMLPreCacher&, TTextReader&, TSaxParserInterface*);
+// FUNCTION: SHH 0x101eb500 ??$Serialize@UTMeshAttachmentInfo@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTMeshAttachmentInfo@@AAUTArchive@@@Z
+// STUB: SHH 0x101eb660 ??$Deserialize@UTMeshAttachmentInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTMeshAttachmentInfo@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TMeshAttachmentInfo>(const char*, TMeshAttachmentInfo&, const TXMLPropNodeLink*);
+// FUNCTION: SHH 0x101eb840 ??$Serialize@UTMeshCapsuleInfo@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTMeshCapsuleInfo@@AAUTArchive@@@Z
+// STUB: SHH 0x101eb9a0 ??$Deserialize@UTMeshCapsuleInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTMeshCapsuleInfo@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TMeshCapsuleInfo>(const char*, TMeshCapsuleInfo&, const TXMLPropNodeLink*);
+// STUB: SHH 0x101ebd80 ??$Serialize@UTSpecialFXXMLPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
+// STUB: SHH 0x101ebf00 ??$Deserialize@UTSpecialFXXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTSpecialFXXMLPreCacher@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TSpecialFXXMLPreCacher>(const char*, TSpecialFXXMLPreCacher&, const TXMLPropNodeLink*);

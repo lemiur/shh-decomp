@@ -100,7 +100,7 @@ struct TXMLEffectsGroupManager
 }; // sizeof 0x20
 
 struct TXMLSpecialFXManager : public IObject /* +0x0 */ {
-	INSTANCE_DECLARE(TXMLSpecialFXManager, IObject, true) // STUB: SHH 0x1081ab70 // STUB: SHH 0x1081aba0 // STUB: SHH 0x1081ac20 // STUB: SHH 0x1081ac50 // STUB: SHH 0x1081ac70
+	INSTANCE_DECLARE(TXMLSpecialFXManager, IObject, true) // FUNCTION: SHH 0x1081ab70 // FUNCTION: SHH 0x1081aba0 // FUNCTION: SHH 0x1081ac20 // FUNCTION: SHH 0x1081ac50 // FUNCTION: SHH 0x1081ac70
 	typedef IObject Parent;
 	TXMLSpecialFXManager(); // xmlspecialfxmanager.cpp:45
 	virtual ~TXMLSpecialFXManager(); // override, xmlspecialfxmanager.cpp:52

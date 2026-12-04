@@ -19,7 +19,7 @@ SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_Idle) // FUNCTION: SHH 0x10a75750
 
 SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_Idle) // FUNCTION: SHH 0x10a75780
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_Idle, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a75820
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_Idle, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a75840 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_Idle, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), int iRandomSound = c.giRandom(0, 9); switch (iRandomSound) { case 5: c.SoundPlay(c.sfxSepulVocal01, 1.0f); break; case 6: c.SoundPlay(c.sfxSepulVocal06, 1.0f); break; case 7: c.SoundPlay(c.sfxSepulVocal16, 1.0f); break; case 8: c.SoundPlay(c.sfxSepulVocal18, 1.0f); break; case 9: c.SoundPlay(c.sfxSepulVocal20, 1.0f); break; }) // FUNCTION: SHH 0x10a75840
 
 
 

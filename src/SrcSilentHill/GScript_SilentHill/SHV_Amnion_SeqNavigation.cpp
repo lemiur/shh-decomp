@@ -683,8 +683,8 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_WalkB) // FUNCTION: SHH 0x10aae140
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_WalkB) // FUNCTION: SHH 0x10aae190
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_WalkB, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10aae210
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_WalkB, char_script_Amnion, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10aae230
-SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_WalkB, char_script_Amnion) // STUB: SHH 0x10aae250
-	TBitField<96> cats; cats.Set(_sqcat_knockdown); cats.Set(_sqcat_knockedfacedown); if (!c.Target_IsSqCat(cats, 0)) { c.Blend(sq_idx_Amnion_BF_Taunt, 0, 10, false); } c.Rotate_FacePlayer(350.0f, 0, 0.0f);
+SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_WalkB, char_script_Amnion) // FUNCTION: SHH 0x10aae250
+	if (!c.Target_IsSqCat(TBitField<96>(_sqcat_knockdown, _sqcat_knockedfacedown), 0)) { c.Blend(sq_idx_Amnion_BF_Taunt, 0, 10, false); } c.Rotate_FacePlayer(350.0f, 0, 0.0f);
 
 
 

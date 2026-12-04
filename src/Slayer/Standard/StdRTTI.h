@@ -59,14 +59,14 @@ inline T* rtti_cast(TRTTI* pData)
 	return (pData && pData->IsTypeOf(T::GetRTTI())) ? static_cast<T*>(pData) : 0;
 }
 
+template <class T>
+inline T* rtti_cast(const TRTTI* pData)
+{
+	return (pData && pData->IsTypeOf(T::GetRTTI())) ? static_cast<T*>(pData) : 0;
+}
+
 struct TArchive;
 TArchive& operator<<(TArchive& aArchive, TTypeInfoPrim& aTypeInfo);
-
-
-
-
-
-
 
 
 

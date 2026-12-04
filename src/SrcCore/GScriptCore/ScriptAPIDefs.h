@@ -4,6 +4,17 @@
 #include "StdIDString.hpp"
 #include "StdMathVector.h"
 
+struct TXYZ
+{
+	float x;
+	float y;
+	float z;
+	TXYZ(const TVector& v) : x(v.x), y(v.y), z(v.z) {}
+	TXYZ(float fx, float fy, float fz) : x(fx), y(fy), z(fz) {}
+	TXYZ() {}
+	void Set(float fx, float fy, float fz) { x = fx; y = fy; z = fz; }
+};
+
 struct TAttachmentInfo
 {
 	enum EAttachType
@@ -11,22 +22,34 @@ struct TAttachmentInfo
 		AT_None = 0,
 		AT_Root = 1,
 		AT_Bone = 2,
-		AT_Att = 3
+		AT_Att = 3,
 	};
 
-	TAttachmentInfo(int nObjID, float fOffsetX, float fOffsetY, float fOffsetZ);
-	TAttachmentInfo(int nObjID, const TIDString& strBoneName, float fOffsetX, float fOffsetY, float fOffsetZ);
-	TAttachmentInfo(int nObjID, const TIDString& strBoneName);
-
-	void Reset() // STUB: SHH 0x104be290 // The inline body still needs a caller that emits the retail out-of-line copy.
+	TAttachmentInfo(int objectID, const TIDString& boneName)
 	{
-		m_eType = AT_None;
-		m_szBoneName = TIDString();
-		m_nObjectID = 0;
+		Reset();
+		m_nObjectID = objectID;
+		m_szBoneName = boneName;
 		m_vOffset.Set(0.0f, 0.0f, 0.0f);
+		m_eType = AT_Bone;
 	}
-
-	void SetBoneName(const TIDString& strBoneName);
+	TAttachmentInfo(int objectID, const TIDString& boneName, float ox, float oy, float oz)
+	{
+		Reset();
+		m_nObjectID = objectID;
+		m_szBoneName = boneName;
+		m_vOffset.Set(ox, oy, oz);
+		m_eType = AT_Bone;
+	}
+	TAttachmentInfo(int objectID, float ox, float oy, float oz)
+	{
+		Reset();
+		m_nObjectID = objectID;
+		m_vOffset.Set(ox, oy, oz);
+		m_eType = AT_Root;
+	}
+	void Reset();
+	void SetBoneName(const TIDString& boneName);
 	EAttachType GetType() const { return m_eType; }
 	TVector GetOffset() const { return m_vOffset; }
 	int GetObjectID() const { return m_nObjectID; }
@@ -38,5 +61,9 @@ protected:
 	TIDString m_szBoneName;
 	TVector m_vOffset;
 };
+
+struct TGMAttachment;
+
+#include "ProjectileMacro.h"
 
 #endif

@@ -1,11 +1,11 @@
 // SHV_BloodBoss_SeqReaction.cpp
 #include "SHV_BloodBossCharacter.h"
 #include "AutoGenCharSeq.h"
-
-
-
-
-
+// flags: /D GCORE_IMPORT
+// include: c:\slayer\PC\SrcCore\GCore\GObjects
+#include "IWoundManager.h"
+#include "GO.h"
+#include "ICameraAnim.h"
 
 
 
@@ -168,7 +168,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_TransToStun) // FUNCTION: SHH 0x10957be0
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_TransToStun) // FUNCTION: SHH 0x10957c10
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10957d90
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10957db0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), int ctr = 0; bool bArmsBroken = false; for (int i = 4; i <= 7; i++) { if (c.BiBodyPartsBroken[i]) { ctr++; } } if (ctr == 4) { bArmsBroken = true; } ctr = 0; bool bLegsBroken = false; for (int i = 0; i <= 3; i++) { if (c.BiBodyPartsBroken[i]) { ctr++; } } if (ctr == 4) { bLegsBroken = true; } if ((bLegsBroken && bArmsBroken) || (bArmsBroken && c.bChestFBroke)) { TAnimatedCameraPotentialPathSet pathSet(c.Bi_TransToStunShowBack_CAM); c.AnimCam_FillInPathSetBasedOnQuadrant(pathSet, 0.0f, 0.0f, false, ITP_LINEAR); c.AnimCam_Play(pathSet); } c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000);) // FUNCTION: SHH 0x10957db0
 
 
 
@@ -209,7 +209,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_TransToStun) // FUNCTION: SHH 0x10957c10
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10957f30 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), c.AnimCam_Stop(); c.ClearImmunity(0); c.Immunity(99, 0.0f, 0.0f, 0, true, 0x10000000); int ctr = 0; int iNumBrokeNeeded = 8; for (int i = 0; i < iNumBrokeNeeded; i++) { if (c.BiBodyPartsBroken[i]) { ctr++; } } if (ctr >= iNumBrokeNeeded) { c.ResetCamera(0.0f); }) // FUNCTION: SHH 0x10957f30
 
 
 
@@ -230,12 +230,12 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_TransToStun) // FUNCTION: SHH 0x10957c10
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10957fe0 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.rStartStunTime = TGO::GetTotalElapsedGameTime(); c.Blend(sq_idx_BloodBoss_Bi_Stunned, 0, 10, false);) // FUNCTION: SHH 0x10957fe0
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, TFrameRangeCondition condition(0, 30, -1), ) // FUNCTION: SHH 0x10958020
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, TFrameRangeCondition condition(31, 31, 0), ) // STUB: SHH 0x10958040 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_TransToStun, char_script_BloodBoss, TFrameRangeCondition condition(31, 31, 0), if (!c.BiBodyPartsBroken[0]) { c.BiBodyPartsBroken[0] = true; GetWoundManager()->WoundCharacter(c.GetOwner(), 0x100000, TIDStringLiteral("PipeDamage"), TIDStringLiteral("bind_leftUpLeg")); } if (!c.BiBodyPartsBroken[1]) { c.BiBodyPartsBroken[1] = true; GetWoundManager()->WoundCharacter(c.GetOwner(), 0x200000, TIDStringLiteral("PipeDamage"), TIDStringLiteral("bind_leftLeg")); } if (!c.BiBodyPartsBroken[2]) { c.BiBodyPartsBroken[2] = true; GetWoundManager()->WoundCharacter(c.GetOwner(), 0x10000, TIDStringLiteral("PipeDamage"), TIDStringLiteral("bind_rightUpLeg")); } if (!c.BiBodyPartsBroken[3]) { c.BiBodyPartsBroken[3] = true; GetWoundManager()->WoundCharacter(c.GetOwner(), 0x20000, TIDStringLiteral("PipeDamage"), TIDStringLiteral("bind_rightLeg")); } c.CurSequence_SetCategory(_sqcat_low, true, -1);) // FUNCTION: SHH 0x10958040
 
 
 
@@ -748,7 +748,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingFallToStun) // FUNCTION: SHH 0x
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingFallToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1095ad40 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingFallToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.rStartStunTime = TGO::GetTotalElapsedGameTime(); c.Blend(sq_idx_BloodBoss_Quad_Stunned, 0, 10, false);) // FUNCTION: SHH 0x1095ad40
 
 
 
@@ -778,7 +778,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingSteamFall) // FUNCTION: SHH 0x1
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingSteamFall, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1095b0c0 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingSteamFall, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.rStartStunTime = TGO::GetTotalElapsedGameTime(); c.Blend(sq_idx_BloodBoss_Quad_Stunned, 0, 10, false); c.SwitchState(11, true);) // FUNCTION: SHH 0x1095b0c0
 
 
 
@@ -835,7 +835,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_TransToStun) // FUNCTION: SHH 0x1095b4
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x1095b5e0 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_TransToStun, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.rStartStunTime = TGO::GetTotalElapsedGameTime(); c.Blend(sq_idx_BloodBoss_Quad_Stunned, 0, 10, false);) // FUNCTION: SHH 0x1095b5e0
 
 
 
@@ -857,7 +857,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_Stunned) // FUNCTION: SHH 0x1095b6c0
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_Stunned) // FUNCTION: SHH 0x1095b720
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Stunned, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1095b7c0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Stunned, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1095b7e0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Stunned, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), TScriptCharacter* pPlayer = c.GetScriptCharacter(c.Get_PlayerID()); if (pPlayer != 0) { pPlayer->Target_FindProspects(); pPlayer->Target_FindCharacterProspects(); pPlayer->stalkTarget = c.GetMyID(); }) // FUNCTION: SHH 0x1095b7e0
 
 
 

@@ -365,7 +365,7 @@ SCRIPT_SEQUENCE_INIT(seq_Human_Stunned_Base) // FUNCTION: SHH 0x10bb0f80
 
 SCRIPT_SEQUENCE_EVENTS(seq_Human_Stunned_Base) // FUNCTION: SHH 0x10bb1070
 	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_Base, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb1110
-	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_Base, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.giRandom(1, 4) == 2) { c.Blend(sq_idx_Human_Stunned_2, 0, 10, false); } else { if (c.giRandom(1, 4) == 3) { c.Blend(sq_idx_Human_Stunned_3, 0, 10, false); } else { if (c.giRandom(1, 4) == 4) { c.Blend(sq_idx_Human_Stunned_4, 0, 10, false); } else { c.iTimeSpentInSeq = 0; } } }) // STUB: SHH 0x10bb1130
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_Base, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), const int iRand = c.giRandom(1, 4); if (iRand == 2) { c.Blend(sq_idx_Human_Stunned_2, 0, 10, false); } else if (iRand == 3) { c.Blend(sq_idx_Human_Stunned_3, 0, 10, false); } else if (iRand == 4) { c.Blend(sq_idx_Human_Stunned_4, 0, 10, false); } else { c.iTimeSpentInSeq = 0; }) // FUNCTION: SHH 0x10bb1130
 
 
 
@@ -377,8 +377,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Human_Stunned_Base) // FUNCTION: SHH 0x10bb1070
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_Base, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bb11c0
-SCRIPT_SEQUENCE_TICK(seq_Human_Stunned_Base, char_script_Human) // STUB: SHH 0x10bb11e0
-	c.iTimeSpentInSeq = c.iTimeSpentInSeq + 1; if (c.iTimeSpentInSeq > 200 && !c.bPermanentStun) { c.Stun_Change(10.0f); if (c.giRandom(1, 3) == 1) { c.Blend(sq_idx_Human_StunRecover_1, 0, 10, false); } else { if (c.giRandom(1, 3) == 2) { c.Blend(sq_idx_Human_StunRecover_2, 0, 10, false); } else { if (c.giRandom(1, 3) == 3) { c.Blend(sq_idx_Human_StunRecover_3, 0, 10, false); } } } }
+SCRIPT_SEQUENCE_TICK(seq_Human_Stunned_Base, char_script_Human) // FUNCTION: SHH 0x10bb11e0
+	c.iTimeSpentInSeq = c.iTimeSpentInSeq + 1; if (c.iTimeSpentInSeq > 200 && !c.bPermanentStun) { c.Stun_Change(10.0f); const int iRand = c.giRandom(1, 3); if (iRand == 1) { c.Blend(sq_idx_Human_StunRecover_1, 0, 10, false); } else if (iRand == 2) { c.Blend(sq_idx_Human_StunRecover_2, 0, 10, false); } else if (iRand == 3) { c.Blend(sq_idx_Human_StunRecover_3, 0, 10, false); } }
 
 
 
@@ -416,8 +416,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Human_Stunned_2) // FUNCTION: SHH 0x10bb1400
 
 		c.iTimeSpentInSeq = 0;) // FUNCTION: SHH 0x10bb14c0
 	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_2, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bb14f0
-SCRIPT_SEQUENCE_TICK(seq_Human_Stunned_2, char_script_Human) // STUB: SHH 0x10bb1510
-	c.iTimeSpentInSeq = c.iTimeSpentInSeq + 1; if (c.iTimeSpentInSeq > 200 && !c.bPermanentStun) { c.Stun_Change(10.0f); if (c.giRandom(1, 3) == 1) { c.Blend(sq_idx_Human_StunRecover_1, 0, 10, false); } else { if (c.giRandom(1, 3) == 2) { c.Blend(sq_idx_Human_StunRecover_2, 0, 10, false); } else { if (c.giRandom(1, 3) == 3) { c.Blend(sq_idx_Human_StunRecover_3, 0, 10, false); } } } }
+SCRIPT_SEQUENCE_TICK(seq_Human_Stunned_2, char_script_Human) // FUNCTION: SHH 0x10bb1510
+	c.iTimeSpentInSeq = c.iTimeSpentInSeq + 1; if (c.iTimeSpentInSeq > 200 && !c.bPermanentStun) { c.Stun_Change(10.0f); const int iRand = c.giRandom(1, 3); if (iRand == 1) { c.Blend(sq_idx_Human_StunRecover_1, 0, 10, false); } else if (iRand == 2) { c.Blend(sq_idx_Human_StunRecover_2, 0, 10, false); } else if (iRand == 3) { c.Blend(sq_idx_Human_StunRecover_3, 0, 10, false); } }
 
 
 
@@ -455,8 +455,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Human_Stunned_3) // FUNCTION: SHH 0x10bb1730
 
 		c.iTimeSpentInSeq = 0;) // FUNCTION: SHH 0x10bb17f0
 	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_3, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bb1820
-SCRIPT_SEQUENCE_TICK(seq_Human_Stunned_3, char_script_Human) // STUB: SHH 0x10bb1840
-	c.iTimeSpentInSeq = c.iTimeSpentInSeq + 1; if (c.iTimeSpentInSeq > 200 && !c.bPermanentStun) { c.Stun_Change(10.0f); if (c.giRandom(1, 3) == 1) { c.Blend(sq_idx_Human_StunRecover_1, 0, 10, false); } else { if (c.giRandom(1, 3) == 2) { c.Blend(sq_idx_Human_StunRecover_2, 0, 10, false); } else { if (c.giRandom(1, 3) == 3) { c.Blend(sq_idx_Human_StunRecover_3, 0, 10, false); } } } }
+SCRIPT_SEQUENCE_TICK(seq_Human_Stunned_3, char_script_Human) // FUNCTION: SHH 0x10bb1840
+	c.iTimeSpentInSeq = c.iTimeSpentInSeq + 1; if (c.iTimeSpentInSeq > 200 && !c.bPermanentStun) { c.Stun_Change(10.0f); const int iRand = c.giRandom(1, 3); if (iRand == 1) { c.Blend(sq_idx_Human_StunRecover_1, 0, 10, false); } else if (iRand == 2) { c.Blend(sq_idx_Human_StunRecover_2, 0, 10, false); } else if (iRand == 3) { c.Blend(sq_idx_Human_StunRecover_3, 0, 10, false); } }
 
 
 
@@ -494,8 +494,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Human_Stunned_4) // FUNCTION: SHH 0x10bb1a60
 
 		c.iTimeSpentInSeq = 0;) // FUNCTION: SHH 0x10bb1b20
 	SCRIPT_SEQUENCE_EVENT(seq_Human_Stunned_4, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bb1b50
-SCRIPT_SEQUENCE_TICK(seq_Human_Stunned_4, char_script_Human) // STUB: SHH 0x10bb1b70
-	c.iTimeSpentInSeq = c.iTimeSpentInSeq + 1; if (c.iTimeSpentInSeq > 200 && !c.bPermanentStun) { c.Stun_Change(10.0f); if (c.giRandom(1, 3) == 1) { c.Blend(sq_idx_Human_StunRecover_1, 0, 10, false); } else { if (c.giRandom(1, 3) == 2) { c.Blend(sq_idx_Human_StunRecover_2, 0, 10, false); } else { if (c.giRandom(1, 3) == 3) { c.Blend(sq_idx_Human_StunRecover_3, 0, 10, false); } } } }
+SCRIPT_SEQUENCE_TICK(seq_Human_Stunned_4, char_script_Human) // FUNCTION: SHH 0x10bb1b70
+	c.iTimeSpentInSeq = c.iTimeSpentInSeq + 1; if (c.iTimeSpentInSeq > 200 && !c.bPermanentStun) { c.Stun_Change(10.0f); const int iRand = c.giRandom(1, 3); if (iRand == 1) { c.Blend(sq_idx_Human_StunRecover_1, 0, 10, false); } else if (iRand == 2) { c.Blend(sq_idx_Human_StunRecover_2, 0, 10, false); } else if (iRand == 3) { c.Blend(sq_idx_Human_StunRecover_3, 0, 10, false); } }
 
 
 
@@ -584,7 +584,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Human_StunRecover_3) // FUNCTION: SHH 0x10bb2290
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Human_StunRecover_3, char_script_Human, TFrameRangeCondition condition(0, 50, -1), ) // FUNCTION: SHH 0x10bb23c0
-	SCRIPT_SEQUENCE_EVENT(seq_Human_StunRecover_3, char_script_Human, TFrameRangeCondition condition(51, -1, -1), ) // STUB: SHH 0x10bb23e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Human_StunRecover_3, char_script_Human, TFrameRangeCondition condition(51, -1, -1), c.AI_Blend(c.gbCommand_WasOn(6, 0, 0, 2) && (true ? !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : !(c.replicatedControls.ctrlCameraSpeed <= 0.1f)) && c.Control_DetermineStickInput(true, -90.0f, 90.0f), sq_idx_DodgeRoll_Left, 0, 10, false, 24); c.AI_Blend(c.gbCommand_WasOn(6, 0, 0, 2) && (true ? !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : !(c.replicatedControls.ctrlCameraSpeed <= 0.1f)) && c.Control_DetermineStickInput(true, 90.0f, 90.0f), sq_idx_DodgeRoll_Right, 0, 10, false, 24);) // FUNCTION: SHH 0x10bb23e0
 
 
 SCRIPT_SEQUENCE_TICK(seq_Human_StunRecover_3, char_script_Human) // FUNCTION: SHH 0x10bb25b0

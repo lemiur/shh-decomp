@@ -29,11 +29,11 @@ struct TCharEvent_TickEvent : public TCharEventNode
 	unsigned short GetTick() const { return m_tick; }
 	unsigned char GetFlags() const { return m_flags; }
 private:
+	friend struct TTimeScrubberSequenceEventBase;
 	void SetTick(unsigned short tick) { m_tick = tick; }
 	unsigned short m_tick;
 	unsigned char m_flags;
 };
-
 struct TCharEvent_AINotifySound : public TCharEvent_TickEvent, public TCharEventPool<TCharEvent_AINotifySound>
 {
 	RTTI_DECLARE_NO_ID(TCharEvent_AINotifySound, TCharEvent_TickEvent) // FUNCTION: SHH 0x107284a0 ?GetTypeInfo@TCharEvent_AINotifySound@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x107284d0 ?IsTypeOf@TCharEvent_AINotifySound@@UBE_NUTTypeInfoPrim@@@Z // FUNCTION: SHH 0x10728550 ?GetParentTypeInfo@TCharEvent_AINotifySound@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x10728580 ?GetTypeName@TCharEvent_AINotifySound@@UAEPBDXZ

@@ -1,8 +1,8 @@
 // SHV_Feral_SeqGrapple.cpp
 #include "SHV_FeralCharacter.h"
 #include "AutoGenCharSeq.h"
-
-
+// flags: /D GCORE_IMPORT
+#include "IWoundManager.h"
 
 
 
@@ -131,7 +131,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_React_GA) // FUNCTION: SHH 0x1096b680
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_React_GA) // FUNCTION: SHH 0x1096b6d0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096b830
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096b850 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iButtonPressCounter = 0; c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_ArmMaul_ShakeHit_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("NeckStab"), TIDStringLiteral("pect_L")); if (c.Item_IsWeaponInHand(2, c.stalkTarget) || c.Item_IsWeaponInHand(8, c.stalkTarget)) { c.Target_Trans("Feral_ArmMaul_Knife_Hit_GR", 0, 0, false, 0, 0.0f, false, 0); } else { if (c.Item_IsWeaponInHand(4, c.stalkTarget) || c.Item_IsWeaponInHand(5, c.stalkTarget) || c.Item_IsWeaponInHand(7, c.stalkTarget)) { c.Target_Trans("Feral_ArmMaul_Pipe_Hit_GR", 0, 0, false, 0, 0.0f, false, 0); } else { if (c.Item_IsWeaponInHand(10, c.stalkTarget) || c.Item_IsWeaponInHand(9, c.stalkTarget)) { c.Target_Trans("Feral_ArmMaul_Shotgun_Hit_GR", 0, 0, false, 0, 0.0f, false, 0); } else { c.Target_Trans("Feral_ArmMaul_Knife_Hit_GR", 0, 0, false, 0, 0.0f, false, 0); } } }) // FUNCTION: SHH 0x1096b850
 
 
 
@@ -164,7 +164,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_React_GA) // FUNCTION: SHH 0x1096b6d0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React_GA, char_script_Feral, TFrameRangeCondition condition(0, 14, -1), ) // FUNCTION: SHH 0x1096bb30
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React_GA, char_script_Feral, TFrameRangeCondition condition(15, 15, 0), ) // STUB: SHH 0x1096bb50 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React_GA, char_script_Feral, TFrameRangeCondition condition(15, 15, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("NeckStab"), TIDStringLiteral("pect_L"));) // FUNCTION: SHH 0x1096bb50
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React_GA, char_script_Feral, TFrameRangeCondition condition(16, 43, -1), ) // FUNCTION: SHH 0x1096bc40
 SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_React_GA, char_script_Feral) // FUNCTION: SHH 0x1096bc60
@@ -222,7 +222,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_React2_GA) // FUNCTION: SHH 0x1096bd70
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React2_GA, char_script_Feral, TFrameRangeCondition condition(0, 14, -1), ) // FUNCTION: SHH 0x1096c0f0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React2_GA, char_script_Feral, TFrameRangeCondition condition(15, 15, 0), ) // STUB: SHH 0x1096c110 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React2_GA, char_script_Feral, TFrameRangeCondition condition(15, 15, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("NeckStab"), TIDStringLiteral("pect_L"));) // FUNCTION: SHH 0x1096c110
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React2_GA, char_script_Feral, TFrameRangeCondition condition(16, 43, -1), ) // FUNCTION: SHH 0x1096c200
 SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_React2_GA, char_script_Feral) // FUNCTION: SHH 0x1096c220
@@ -247,7 +247,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_ArmMaul_React3_GA) // FUNCTION: SHH 0x1096c2e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_React3_GA) // FUNCTION: SHH 0x1096c330
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React3_GA, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1096c490
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React3_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1096c4b0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React3_GA, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iButtonPressCounter = 0; c.nLastCameraPath = c.AnimCam_RandomPlay(c.GA_FRL_ArmMaul_ShakeHit_CAM, 0.0f, 0.0f, false, ITP_LINEAR, false); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("NeckStab"), TIDStringLiteral("pect_L")); if (c.Item_IsWeaponInHand(2, c.stalkTarget) || c.Item_IsWeaponInHand(8, c.stalkTarget)) { c.Target_Trans("Feral_ArmMaul_Knife_Hit3_GR", 0, 12, false, 0, 0.0f, false, 0); } else { if (c.Item_IsWeaponInHand(4, c.stalkTarget) || c.Item_IsWeaponInHand(5, c.stalkTarget) || c.Item_IsWeaponInHand(7, c.stalkTarget)) { c.Target_Trans("Feral_ArmMaul_Pipe_Hit3_GR", 0, 12, false, 0, 0.0f, false, 0); } else { if (c.Item_IsWeaponInHand(10, c.stalkTarget) || c.Item_IsWeaponInHand(9, c.stalkTarget)) { c.Target_Trans("Feral_ArmMaul_Shotgun_Hit3_GR", 0, 12, false, 0, 0.0f, false, 0); } else { c.Target_Trans("Feral_ArmMaul_Knife_Hit3_GR", 0, 12, false, 0, 0.0f, false, 0); } } }) // FUNCTION: SHH 0x1096c4b0
 
 
 
@@ -277,7 +277,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_React3_GA) // FUNCTION: SHH 0x1096c330
 
 		c.Blend(sq_idx_Feral_ArmMaul_Knockoff_GA, 0, 0, false);) // FUNCTION: SHH 0x1096c720
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React3_GA, char_script_Feral, TFrameRangeCondition condition(0, 14, -1), ) // FUNCTION: SHH 0x1096c760
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React3_GA, char_script_Feral, TFrameRangeCondition condition(15, 15, 0), ) // STUB: SHH 0x1096c780 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React3_GA, char_script_Feral, TFrameRangeCondition condition(15, 15, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("NeckStab"), TIDStringLiteral("pect_L"));) // FUNCTION: SHH 0x1096c780
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_React3_GA, char_script_Feral, TFrameRangeCondition condition(16, 43, -1), ) // FUNCTION: SHH 0x1096c870

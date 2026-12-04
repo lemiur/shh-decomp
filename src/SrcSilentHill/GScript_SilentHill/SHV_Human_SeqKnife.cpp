@@ -2,7 +2,7 @@
 #include "SHV_HumanCharacter.h"
 #include "SHV_SequenceCategories.h"
 #include "AutoGenCharSeq.h"
-
+#include "StdDynArray.hpp"
 
 
 
@@ -49,7 +49,7 @@ SCRIPT_SEQUENCE_INIT(seq_Knife_Idle_Look) // FUNCTION: SHH 0x10b34f60
 	m_animName = "ALX_Knife_Look";
 
 SCRIPT_SEQUENCE_EVENTS(seq_Knife_Idle_Look) // FUNCTION: SHH 0x10b34f90
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdle_ForceLook = false;) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b35070 // STUB: SHH 0x10b35090 // seqgen: functor call arguments // FUNCTION: SHH 0x10b350f0 // STUB: SHH 0x10b35110 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdle_ForceLook = true; c.Anim_SetSpeed((float)c.giRandom(0, 3) * 0.1f + 0.5f, 0);) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdle_ForceLook = false;) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.sIdle, 0, 10, false);) // FUNCTION: SHH 0x10b35070 // FUNCTION: SHH 0x10b35090 // FUNCTION: SHH 0x10b350f0 // FUNCTION: SHH 0x10b35110
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_Look, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b35140
 SCRIPT_SEQUENCE_TICK(seq_Knife_Idle_Look, char_script_Human) // FUNCTION: SHH 0x10b35160
 
@@ -68,7 +68,7 @@ SCRIPT_SEQUENCE_INIT(seq_Knife_Idle_ToStalk) // FUNCTION: SHH 0x10b351e0
 	m_speed = 1.25f;
 
 SCRIPT_SEQUENCE_EVENTS(seq_Knife_Idle_ToStalk) // FUNCTION: SHH 0x10b35220
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdleStalkTransition = true;) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdleStalkTransition = false;) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b35300 // FUNCTION: SHH 0x10b35320 // FUNCTION: SHH 0x10b35340 // STUB: SHH 0x10b35360 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdleStalkTransition = true;) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdleStalkTransition = false;) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.sOmni_Stalk, 0, 10, false); c.Nav_UpdateOmniBlend();) // FUNCTION: SHH 0x10b35300 // FUNCTION: SHH 0x10b35320 // FUNCTION: SHH 0x10b35340 // FUNCTION: SHH 0x10b35360
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_ToStalk, char_script_Human, TFrameRangeCondition condition(0, -1, -1), if (c.stalkTarget != 0 && c.GetTurnSpeed() > 0.0f) { c.Rotate_FaceTarget(c.stalkTarget, c.GetTurnSpeed(), 0, 0.0f); }) // FUNCTION: SHH 0x10b353a0
 SCRIPT_SEQUENCE_TICK(seq_Knife_Idle_ToStalk, char_script_Human) // FUNCTION: SHH 0x10b35400
 
@@ -86,7 +86,7 @@ SCRIPT_SEQUENCE_INIT(seq_Knife_Idle_FromStalk) // FUNCTION: SHH 0x10b35480
 	m_speed = 1.25f;
 
 SCRIPT_SEQUENCE_EVENTS(seq_Knife_Idle_FromStalk) // FUNCTION: SHH 0x10b354c0
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdleStalkTransition = true;) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdleStalkTransition = false;) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b355a0 // FUNCTION: SHH 0x10b355c0 // FUNCTION: SHH 0x10b355e0 // STUB: SHH 0x10b35600 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdleStalkTransition = true;) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdleStalkTransition = false;) SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.sIdle, 0, 10, false);) // FUNCTION: SHH 0x10b355a0 // FUNCTION: SHH 0x10b355c0 // FUNCTION: SHH 0x10b355e0 // FUNCTION: SHH 0x10b35600
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Idle_FromStalk, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b35630
 SCRIPT_SEQUENCE_TICK(seq_Knife_Idle_FromStalk, char_script_Human) // FUNCTION: SHH 0x10b35650
 
@@ -721,7 +721,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Knife_Ender1) // FUNCTION: SHH 0x10b39770
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Ender1, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b39890
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Ender1, char_script_Human, TFrameRangeCondition condition(0, -1, -1), c.Melee_ChargeUpAttack("Charged_Knife_Ender", 6, 16, 45, 0.075f, 1.1f, 0.1f); int i = c.Sequence_GetTick(0); switch (i) { case 17: if (c.giRandom(1, 10) <= 5) { c.PlayDialogLine("ATL", 0, true, true, 0); } break; case 18: c.Inventory_EnableOffensive(true, false); c.Inventory_CapsuleScale(2.0f, 2.0f); break; case 26: c.Inventory_EnableOffensive(false, false); c.Inventory_CapsuleScale(1.0f, 1.0f); break; } if (c.Sequence_GetTick(0) >= 25 && c.Sequence_GetTick(0) <= 29) { c.Anim_SetSpeed(0.35f, 0); } else { if (c.Sequence_GetTick(0) == 30) { c.Anim_SetSpeed(1.1f, 0); } }) // STUB: SHH 0x10b398c0
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Ender1, char_script_Human, TFrameRangeCondition condition(0, -1, -1), c.Melee_ChargeUpAttack("Charged_Knife_Ender", 6, 16, 45, 0.075f, 1.1f, 0.1f); int i = c.Sequence_GetTick(0); switch (i) { case 17: if (c.giRandom(1, 10) <= 5) { c.PlayDialogLine("ATL", 0, true, true, 0); } break; case 18: c.Inventory_EnableOffensive(true, false); c.Inventory_CapsuleScale(2.0f, 2.0f); break; case 26: c.Inventory_EnableOffensive(false, false); c.Inventory_CapsuleScale(1.0f, 1.0f); break; } if (i >= 25 && i <= 29) { c.Anim_SetSpeed(0.35f, 0); } else if (i == 30) { c.Anim_SetSpeed(1.1f, 0); }) // FUNCTION: SHH 0x10b398c0
 
 
 
@@ -955,10 +955,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Knife_Dodge_Duck) // FUNCTION: SHH 0x10b3a6b0
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Duck, char_script_Human, TFrameRangeCondition condition(26, 26, 0), c.CurSequence_SetCategory(37, false, -1);) // FUNCTION: SHH 0x10b3aa50
 
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Duck, char_script_Human, TFrameRangeCondition condition(27, 39, -1), ) // FUNCTION: SHH 0x10b3aa80
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Duck, char_script_Human, TFrameRangeCondition condition(40, -1, -1), if (c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() != 8) { c.BlendFromCommittedState(-1, 20); } c.BlendFromCommittedState(-1, 20);) // STUB: SHH 0x10b3aaa0
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Duck, char_script_Human, TFrameRangeCondition condition(40, -1, -1), if (c.GetCurrentState() == 0 || c.GetCurrentState()->GetScore() != 8) { c.BlendFromCommittedState(-1, 20); }) // FUNCTION: SHH 0x10b3aaa0
 
 
-SCRIPT_SEQUENCE_TICK(seq_Knife_Dodge_Duck, char_script_Human) // STUB: SHH 0x10b3ab40
+SCRIPT_SEQUENCE_TICK(seq_Knife_Dodge_Duck, char_script_Human) // FUNCTION: SHH 0x10b3ab40
 	c.Melee_DefenseOfferAttacks(15, 45, 4);
 	c.Melee_DefenseOfferEarlyExit(-1);
 	if (c.stalkTarget != 0 && c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() == 8)
@@ -983,7 +983,7 @@ SCRIPT_SEQUENCE_INIT(seq_Knife_Dodge_Omni) // FUNCTION: SHH 0x10b3ac80
 
 SCRIPT_SEQUENCE_EVENTS(seq_Knife_Dodge_Omni) // FUNCTION: SHH 0x10b3ace0
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Omni, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b3ae00
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Omni, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.rDodgeNavAngle = 0.0f; c.bDirTransFromOmniDodge = (c.Melee_SelectDodgeDirection() != 1); if (c.bDirTransFromOmniDodge) { if (c.Melee_SelectDodgeDirection() == 2) { c.Blend(sq_idx_Knife_Dodge_Back, 0, 10, false); } else { if (c.Melee_SelectDodgeDirection() == 3) { c.Blend(sq_idx_Knife_Dodge_Left, 0, 10, false); } else { c.Blend(sq_idx_Knife_Dodge_Right, 0, 10, false); } } }) // STUB: SHH 0x10b3ae20
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Omni, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.rDodgeNavAngle = 0.0f; const int iDodgeDir = c.Melee_SelectDodgeDirection(); c.bDirTransFromOmniDodge = (iDodgeDir != 1); if (c.bDirTransFromOmniDodge) { if (iDodgeDir == 2) { c.Blend(sq_idx_Knife_Dodge_Back, 0, 10, false); } else if (iDodgeDir == 3) { c.Blend(sq_idx_Knife_Dodge_Left, 0, 10, false); } else { c.Blend(sq_idx_Knife_Dodge_Right, 0, 10, false); } }) // FUNCTION: SHH 0x10b3ae20
 
 
 
@@ -1006,7 +1006,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Knife_Dodge_Omni) // FUNCTION: SHH 0x10b3ace0
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Omni, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b3af10
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Omni, char_script_Human, TFrameRangeCondition condition(0, 9, -1), c.Phys_Nudge(0.0f, 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0f));) // FUNCTION: SHH 0x10b3af40
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Omni, char_script_Human, TFrameRangeCondition condition(0, 9, -1), c.Phys_Nudge(0.0f, 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0));) // FUNCTION: SHH 0x10b3af40
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Omni, char_script_Human, TFrameRangeCondition condition(10, -1, -1), ) // FUNCTION: SHH 0x10b3afc0
@@ -1047,7 +1047,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Knife_Dodge_Left) // FUNCTION: SHH 0x10b3b0e0
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b3b3c0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Left, char_script_Human, TFrameRangeCondition condition(0, 15, -1), c.Phys_Nudge(-((((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0f)), 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0 && 1) ? 1.0f : 0.0f) + 0.0));) // FUNCTION: SHH 0x10b3b3f0
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Left, char_script_Human, TFrameRangeCondition condition(0, 15, -1), c.Phys_Nudge(-((((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0)), 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0 && 1) ? 1.0f : 0.0f) + 0.0));) // FUNCTION: SHH 0x10b3b3f0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Left, char_script_Human, TFrameRangeCondition condition(16, 16, 0), c.CurSequence_SetCategory(4, false, -1);) // FUNCTION: SHH 0x10b3b4d0
 
@@ -1091,7 +1091,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Knife_Dodge_Right) // FUNCTION: SHH 0x10b3b670
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b3b950
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Right, char_script_Human, TFrameRangeCondition condition(0, 15, -1), c.Phys_Nudge((((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0f), 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0 && 1) ? 1.0f : 0.0f) + 0.0));) // FUNCTION: SHH 0x10b3b980
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Right, char_script_Human, TFrameRangeCondition condition(0, 15, -1), c.Phys_Nudge((((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0), 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0 && 1) ? 1.0f : 0.0f) + 0.0));) // FUNCTION: SHH 0x10b3b980
 
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Right, char_script_Human, TFrameRangeCondition condition(16, 16, 0), c.CurSequence_SetCategory(4, false, -1);) // FUNCTION: SHH 0x10b3ba50
 
@@ -1136,7 +1136,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Knife_Dodge_Forward) // FUNCTION: SHH 0x10b3bbf0
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Forward, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b3bf30
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Forward, char_script_Human, TFrameRangeCondition condition(0, 9, -1), c.Phys_Nudge(0.0f, 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0f));) // FUNCTION: SHH 0x10b3bf60
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Forward, char_script_Human, TFrameRangeCondition condition(0, 9, -1), c.Phys_Nudge(0.0f, 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0));) // FUNCTION: SHH 0x10b3bf60
 
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Forward, char_script_Human, TFrameRangeCondition condition(10, 15, -1), ) // FUNCTION: SHH 0x10b3bfe0
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Forward, char_script_Human, TFrameRangeCondition condition(16, 16, 0), c.CurSequence_SetCategory(4, false, -1);) // FUNCTION: SHH 0x10b3c000
@@ -1181,7 +1181,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Knife_Dodge_Back) // FUNCTION: SHH 0x10b3c1a0
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b3c480
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Back, char_script_Human, TFrameRangeCondition condition(0, 15, -1), c.Phys_Nudge(0.0f, 0.0f, -((((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0f)));) // FUNCTION: SHH 0x10b3c4b0
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Back, char_script_Human, TFrameRangeCondition condition(0, 15, -1), c.Phys_Nudge(0.0f, 0.0f, -((((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0)));) // FUNCTION: SHH 0x10b3c4b0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Dodge_Back, char_script_Human, TFrameRangeCondition condition(16, 16, 0), c.CurSequence_SetCategory(4, false, -1);) // FUNCTION: SHH 0x10b3c540
 
@@ -1218,7 +1218,7 @@ SCRIPT_SEQUENCE_INIT(seq_Knife_Counter_Up) // FUNCTION: SHH 0x10b3c680
 
 SCRIPT_SEQUENCE_EVENTS(seq_Knife_Counter_Up) // FUNCTION: SHH 0x10b3c6e0
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Counter_Up, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b3c9b0
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Counter_Up, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() != 8) { c.SwitchState(8, false); } c.SwitchState(8, false);) // STUB: SHH 0x10b3c9d0
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Counter_Up, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.GetCurrentState() == 0 || c.GetCurrentState()->GetScore() != 8) { c.SwitchState(8, false); }) // FUNCTION: SHH 0x10b3c9d0
 
 
 
@@ -1263,7 +1263,7 @@ SCRIPT_SEQUENCE_INIT(seq_Knife_Counter_Down) // FUNCTION: SHH 0x10b3cce0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Knife_Counter_Down) // FUNCTION: SHH 0x10b3cd40
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Counter_Down, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b3d010
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Counter_Down, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() != 8) { c.SwitchState(8, false); } c.SwitchState(8, false);) // STUB: SHH 0x10b3d030
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Counter_Down, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.GetCurrentState() == 0 || c.GetCurrentState()->GetScore() != 8) { c.SwitchState(8, false); }) // FUNCTION: SHH 0x10b3d030
 
 
 
@@ -1308,7 +1308,7 @@ SCRIPT_SEQUENCE_INIT(seq_Knife_Counter_Left) // FUNCTION: SHH 0x10b3d340
 
 SCRIPT_SEQUENCE_EVENTS(seq_Knife_Counter_Left) // FUNCTION: SHH 0x10b3d3a0
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Counter_Left, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b3d670
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Counter_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() != 8) { c.SwitchState(8, false); } c.SwitchState(8, false);) // STUB: SHH 0x10b3d690
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Counter_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.GetCurrentState() == 0 || c.GetCurrentState()->GetScore() != 8) { c.SwitchState(8, false); }) // FUNCTION: SHH 0x10b3d690
 
 
 
@@ -1353,7 +1353,7 @@ SCRIPT_SEQUENCE_INIT(seq_Knife_Counter_Right) // FUNCTION: SHH 0x10b3d9a0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Knife_Counter_Right) // FUNCTION: SHH 0x10b3da00
 	SCRIPT_SEQUENCE_EVENT(seq_Knife_Counter_Right, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b3dcd0
-	SCRIPT_SEQUENCE_EVENT(seq_Knife_Counter_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() != 8) { c.SwitchState(8, false); } c.SwitchState(8, false);) // STUB: SHH 0x10b3dcf0
+	SCRIPT_SEQUENCE_EVENT(seq_Knife_Counter_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.GetCurrentState() == 0 || c.GetCurrentState()->GetScore() != 8) { c.SwitchState(8, false); }) // FUNCTION: SHH 0x10b3dcf0
 
 
 

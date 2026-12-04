@@ -1,8 +1,8 @@
 // SHV_Sepulcher_SeqReaction.cpp
 #include "SHV_SepulcherCharacter.h"
 #include "AutoGenCharSeq.h"
-
-
+// flags: /D GCORE_IMPORT
+#include "IWoundManager.h"
 
 
 
@@ -191,7 +191,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_R3_Collapse) // FUNCTION: SHH 0x10a77e40
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_R3_Collapse, char_script_Sepulcher, TFrameRangeCondition condition(0, 51, -1), ) // FUNCTION: SHH 0x10a78070
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_R3_Collapse, char_script_Sepulcher, TFrameRangeCondition condition(52, 52, 0), ) // STUB: SHH 0x10a78090 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_R3_Collapse, char_script_Sepulcher, TFrameRangeCondition condition(52, 52, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("Collapsed"), TIDStringLiteral("bind_head")); c.SetTargetingBone("bind_head", -1); c.AddBoundToWorld(c.headBound);) // FUNCTION: SHH 0x10a78090
 
 
 
@@ -298,7 +298,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Upr_Collapse_R1) // FUNCTION: SHH 0x10a78950
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Collapse_R1, char_script_Sepulcher, TDummyCondition condition, ) // FUNCTION: SHH 0x10a78a10
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Collapse_R1, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::Enter), c.nHitsWhileStunned = c.nHitsWhileStunned + 1;) // FUNCTION: SHH 0x10a78a30
 
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Collapse_R1, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a78a60 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Upr_Collapse_R1, char_script_Sepulcher, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.bIsFinishable) { c.Blend(sq_idx_Sepul_Upr_Finishable, 0, 10, false); } else if (c.nHitsWhileStunned >= 4 || (c.nHitsWhileStunned >= 2 && c.GetLastReactionPowerLevel() > 2)) { c.Blend(sq_idx_Sepul_Upr_Collapse_Recover, 0, 10, false); } else { c.Blend(sq_idx_Sepul_Upr_Collapse_Loop, 0, 10, false); }) // FUNCTION: SHH 0x10a78a60
 
 
 

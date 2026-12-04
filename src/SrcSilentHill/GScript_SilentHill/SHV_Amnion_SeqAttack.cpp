@@ -2,10 +2,10 @@
 #include "SHV_AmnionCharacter.h"
 #include "SHV_SequenceCategories.h"
 #include "AutoGenCharSeq.h"
-
-
-
-
+// flags: /D GCORE_IMPORT
+#include "IWoundManager.h"
+#include "GO.h"
+#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 
 
 
@@ -164,7 +164,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_AcidSpit) // FUNCTION: SHH 0x10a8f640
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_AcidSpit, char_script_Amnion, TFrameRangeCondition condition(52, 60, -1), ) // FUNCTION: SHH 0x10a8ff80
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_AcidSpit, char_script_Amnion, TFrameRangeCondition condition(61, 61, 0), ) // STUB: SHH 0x10a8ffa0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_AcidSpit, char_script_Amnion, TFrameRangeCondition condition(61, 61, 0), c.bAllowAcidProjectile = true; c.rAcidSpitTimer = TGO::GetTotalElapsedGameTime(); c.FX_SpawnTransient(c.fxAmnHFAcid, TIDStringLiteral("IDS_FX_AMN_HF_ACID")); c.FX_AttachBone(c.fxAmnHFAcid, TIDStringLiteral("ambilicalUpper9"), false, 0); c.FX_SendEvent(c.fxAmnHFAcid, PEM_TRIGGER);) // FUNCTION: SHH 0x10a8ffa0
 
 
 
@@ -176,46 +176,46 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_AcidSpit) // FUNCTION: SHH 0x10a8f640
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_AcidSpit, char_script_Amnion, TFrameRangeCondition condition(115, 115, 0), c.Anim_SetSpeed(0.4f, 0);) // FUNCTION: SHH 0x10a90100
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_AcidSpit, char_script_Amnion, TFrameRangeCondition condition(116, -1, -1), ) // FUNCTION: SHH 0x10a90130
-SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_AcidSpit, char_script_Amnion) // STUB: SHH 0x10a90150 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_AcidSpit, char_script_Amnion) // FUNCTION: SHH 0x10a90150
+	TVector vToTarget;
+	c.AI_GetFacingToObjectByID(c.Get_PlayerID(), vToTarget);
+	float fDegsToFacing = c.AI_GetAngleToFacing(vToTarget);
+	if (fDegsToFacing > 0.0f)
+	{
+		c.Melee_OfferPerfectDefense("DodgeRoll_L", 54, 54, 25);
+	}
+	else
+	{
+		c.Melee_OfferPerfectDefense("DodgeRoll_R", 54, 54, 25);
+	}
+	int t = c.Anim_GetTick(0);
+	if (t < 40)
+	{
+		c.Rotate_FacePlayer(100.0f, 0, 0.0f);
+	}
+	else
+	{
+		c.CancelHoming(0);
+	}
+	if (t >= 29 && t <= 54 && c.Target_IsSqCat(_sqcat_perfectDefense, -1))
+	{
+		c.RemoveBoundFromWorld(c.m_HFFrontLDLeg);
+		c.RemoveBoundFromWorld(c.m_HFFrontLULeg);
+		c.RemoveBoundFromWorld(c.m_HFFrontRDLeg);
+		c.RemoveBoundFromWorld(c.m_HFFrontRULeg);
+	}
+	float time = TGO::GetTotalElapsedGameTime();
+	if (t > 61 && t < 106 && c.bAllowAcidProjectile && time > c.rAcidSpitTimer)
+	{
+		c.rAcidSpitTimer = time + 0.15f;
+		int iProjType = 9;
+		if (!c.bFirstAcidProjFired)
+		{
+			iProjType = 6;
+			c.bFirstAcidProjFired = true;
+		}
+		c.Projectile(iProjType, TProjectileInfo(TIDString("ambilicalUpper9"), 0.0f, 0.0f, 0.0f), TProjectileInfo(0.0f, 0.0f), 0);
+	}
 
 
 
@@ -320,7 +320,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_HF_LArmImpale_ComboEnder) // FUNCTION: SHH 0x10a
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_LArmImpale_ComboEnder) // FUNCTION: SHH 0x10a910b0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_LArmImpale_ComboEnder, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10a915a0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_LArmImpale_ComboEnder, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a915c0 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_LArmImpale_ComboEnder, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), c.rAttackTimer = TGO::GetTotalElapsedGameTime() + 1.5; c.AddBoundToWorld(c.m_HFFrontLDLeg);) // FUNCTION: SHH 0x10a915c0
 
 
 
@@ -382,7 +382,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_RArmImpale_ComboEnder) // FUNCTION: SHH 0x1
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale_ComboEnder, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), c.ScriptOnHit(TIDString("AmnionHasHit"), 0);) // FUNCTION: SHH 0x10a920b0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale_ComboEnder, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a92120 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_RArmImpale_ComboEnder, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), c.rAttackTimer = TGO::GetTotalElapsedGameTime() + 1.5; c.bHFImpaleHit = false; c.AddBoundToWorld(c.m_HFFrontRDLeg);) // FUNCTION: SHH 0x10a92120
 
 
 
@@ -589,7 +589,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_ClearOut) // FUNCTION: SHH 0x10a93680
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_ClearOut, char_script_Amnion, TFrameRangeCondition condition(100, 101, -1), ) // FUNCTION: SHH 0x10a93e50
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_ClearOut, char_script_Amnion, TFrameRangeCondition condition(102, 102, 0), ) // STUB: SHH 0x10a93e70 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_HF_ClearOut, char_script_Amnion, TFrameRangeCondition condition(102, 102, 0), c.FX_SpawnTransient(c.fxAmnHFClearOutDust, TIDStringLiteral("IDS_FX_AMN_HF_BODYLANDIMPACT")); c.FX_AttachBone(c.fxAmnHFClearOutDust, TIDStringLiteral("origin"), false, 0); c.FX_SendEvent(c.fxAmnHFClearOutDust, PEM_TRIGGER); c.FX_ScreenShake(0, 1.0f, 20.0f, 150.0f, 0.1f); GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftTopHandEnd")); GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftCenterHandEnd")); GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftBottomHandEnd")); GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightTopHandEnd")); GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightCenterHandEnd")); GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightBottomHandEnd"));) // FUNCTION: SHH 0x10a93e70
 
 
 
@@ -702,10 +702,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_LArmSwipe) // FUNCTION: SHH 0x10a94950
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(0, 18, -1), ) // FUNCTION: SHH 0x10a94e10
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(19, 19, 0), ) // STUB: SHH 0x10a94e30 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(19, 19, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftCenterHandEnd"));) // FUNCTION: SHH 0x10a94e30
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(20, 31, -1), ) // FUNCTION: SHH 0x10a94f20
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(32, 32, 0), ) // STUB: SHH 0x10a94f40 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(32, 32, 0), c.Anim_SetSpeed(1.0f, 0); c.Coll_EnableOffensive(c.m_capsule_DleftBottomHand, true); c.Coll_EnableOffensive(c.m_capsule_DleftBottomForearm2, true); c.Coll_EnableOffensive(c.m_capsule_DleftBottomForearm1, true); GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightCenterHandEnd"));) // FUNCTION: SHH 0x10a94f40
 
 
 
@@ -714,10 +714,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_LArmSwipe) // FUNCTION: SHH 0x10a94950
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(33, 46, -1), ) // FUNCTION: SHH 0x10a95080
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(47, 47, 0), ) // STUB: SHH 0x10a950a0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(47, 47, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftCenterHandEnd"));) // FUNCTION: SHH 0x10a950a0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(48, 52, -1), ) // FUNCTION: SHH 0x10a95190
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(53, 53, 0), ) // STUB: SHH 0x10a951b0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(53, 53, 0), c.Coll_EnableOffensive(c.m_capsule_DleftBottomHand, false); c.Coll_EnableOffensive(c.m_capsule_DleftBottomForearm2, false); c.Coll_EnableOffensive(c.m_capsule_DleftBottomForearm1, false); GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rleftTopHandEnd"));) // FUNCTION: SHH 0x10a951b0
 
 
 
@@ -728,7 +728,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_LArmSwipe) // FUNCTION: SHH 0x10a94950
 		c.AI_Blend(true, sq_idx_Amnion_BF_LBackHand, 0, 0, false, 24);
 		c.AI_Blend(true, sq_idx_Amnion_BF_LBackHandTurn, 0, 0, false, 24);) // FUNCTION: SHH 0x10a95300
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(59, 86, -1), ) // FUNCTION: SHH 0x10a95350
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(87, 87, 0), ) // STUB: SHH 0x10a95370 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(87, 87, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightCenterHandEnd"));) // FUNCTION: SHH 0x10a95370
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSwipe, char_script_Amnion, TFrameRangeCondition condition(88, -1, -1), ) // FUNCTION: SHH 0x10a95460
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LArmSwipe, char_script_Amnion) // FUNCTION: SHH 0x10a95480
@@ -753,10 +753,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_RArmSwipe) // FUNCTION: SHH 0x10a95570
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(0, 18, -1), ) // FUNCTION: SHH 0x10a95ae0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(19, 19, 0), ) // STUB: SHH 0x10a95b00 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(19, 19, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightCenterHandEnd"));) // FUNCTION: SHH 0x10a95b00
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(20, 30, -1), ) // FUNCTION: SHH 0x10a95bf0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(31, 31, 0), ) // STUB: SHH 0x10a95c10 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(31, 31, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftCenterHandEnd"));) // FUNCTION: SHH 0x10a95c10
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(32, 32, 0), c.Anim_SetSpeed(1.0f, 0); c.Coll_EnableOffensive(c.m_capsule_DrightBottomHand, true); c.Coll_EnableOffensive(c.m_capsule_DrightBottomForearm2, true); c.Coll_EnableOffensive(c.m_capsule_DrightBottomForearm1, true); c.Coll_CapsuleScale(c.m_capsule_DrightBottomHand, 2.0f, 2.0f);) // FUNCTION: SHH 0x10a95d00
 
@@ -766,10 +766,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_RArmSwipe) // FUNCTION: SHH 0x10a95570
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(33, 40, -1), ) // FUNCTION: SHH 0x10a95d90
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(41, 41, 0), ) // STUB: SHH 0x10a95db0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(41, 41, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightCenterHandEnd"));) // FUNCTION: SHH 0x10a95db0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(42, 50, -1), ) // FUNCTION: SHH 0x10a95ea0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(51, 51, 0), ) // STUB: SHH 0x10a95ec0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(51, 51, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightTopHandEnd"));) // FUNCTION: SHH 0x10a95ec0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(52, 52, 0), ) // FUNCTION: SHH 0x10a95fb0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(53, 53, 0), c.Coll_EnableOffensive(c.m_capsule_DrightBottomHand, false); c.Coll_EnableOffensive(c.m_capsule_DrightBottomForearm2, false); c.Coll_EnableOffensive(c.m_capsule_DrightBottomForearm1, false); c.Coll_CapsuleScaleReset(c.m_capsule_DrightBottomHand);) // FUNCTION: SHH 0x10a95fd0
@@ -781,7 +781,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_RArmSwipe) // FUNCTION: SHH 0x10a95570
 		c.AI_Blend(true, sq_idx_Amnion_BF_RBackHand, 0, 0, false, 24);
 		c.AI_Blend(true, sq_idx_Amnion_BF_RBackHandTurn, 0, 0, false, 24);) // FUNCTION: SHH 0x10a96040
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(55, 84, -1), ) // FUNCTION: SHH 0x10a96090
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(85, 85, 0), ) // STUB: SHH 0x10a960b0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(85, 85, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftCenterHandEnd"));) // FUNCTION: SHH 0x10a960b0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSwipe, char_script_Amnion, TFrameRangeCondition condition(86, -1, -1), ) // FUNCTION: SHH 0x10a961a0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RArmSwipe, char_script_Amnion) // FUNCTION: SHH 0x10a961c0
@@ -801,7 +801,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_LBackHand) // FUNCTION: SHH 0x10a96250
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_LBackHand) // FUNCTION: SHH 0x10a962a0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10a96790
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a967b0 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), c.rAttackTimer = TGO::GetTotalElapsedGameTime() + 1.5;) // FUNCTION: SHH 0x10a967b0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a967e0
@@ -814,7 +814,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_LBackHand) // FUNCTION: SHH 0x10a962a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(34, 37, -1), ) // FUNCTION: SHH 0x10a968b0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(38, 38, 0), ) // STUB: SHH 0x10a968d0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(38, 38, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftCenterHandEnd"));) // FUNCTION: SHH 0x10a968d0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(39, 44, -1), ) // FUNCTION: SHH 0x10a969c0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(45, 45, 0), c.Coll_EnableOffensive(c.m_capsule_DleftBottomHand, false); c.Coll_EnableOffensive(c.m_capsule_DleftBottomForearm2, false); c.Coll_EnableOffensive(c.m_capsule_DleftBottomForearm1, false); c.Coll_CapsuleScaleReset(c.m_capsule_DleftBottomHand);) // FUNCTION: SHH 0x10a969e0
@@ -822,16 +822,16 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_LBackHand) // FUNCTION: SHH 0x10a962a0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(46, 46, 0), ) // STUB: SHH 0x10a96a50 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(46, 46, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightCenterHandEnd"));) // FUNCTION: SHH 0x10a96a50
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(47, 69, -1), ) // FUNCTION: SHH 0x10a96b40
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(70, 70, 0), c.Anim_SetSpeed(0.7f, 0);) // FUNCTION: SHH 0x10a96b60
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(71, 74, -1), ) // FUNCTION: SHH 0x10a96b90
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(75, 75, 0), ) // STUB: SHH 0x10a96bb0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(75, 75, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftCenterHandEnd"));) // FUNCTION: SHH 0x10a96bb0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(76, 98, -1), ) // FUNCTION: SHH 0x10a96ca0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(99, 99, 0), ) // STUB: SHH 0x10a96cc0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(99, 99, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftTopHandEnd"));) // FUNCTION: SHH 0x10a96cc0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHand, char_script_Amnion, TFrameRangeCondition condition(100, -1, -1), ) // FUNCTION: SHH 0x10a96db0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LBackHand, char_script_Amnion) // FUNCTION: SHH 0x10a96dd0
@@ -851,14 +851,14 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_LBackHandTurn) // FUNCTION: SHH 0x10a96e60
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_LBackHandTurn) // FUNCTION: SHH 0x10a96eb0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10a975e0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a97600 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), c.rAttackTimer = TGO::GetTotalElapsedGameTime() + 1.5;) // FUNCTION: SHH 0x10a97600
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a97630
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(0, 30, -1), ) // FUNCTION: SHH 0x10a97660
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(31, 31, 0), ) // STUB: SHH 0x10a97680 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(31, 31, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftTopHandEnd"));) // FUNCTION: SHH 0x10a97680
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(32, 33, -1), ) // FUNCTION: SHH 0x10a97770
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(34, 34, 0), c.Coll_EnableOffensive(c.m_capsule_DleftBottomHand, true); c.Coll_EnableOffensive(c.m_capsule_DleftBottomForearm2, true); c.Coll_EnableOffensive(c.m_capsule_DleftBottomForearm1, true); c.Coll_CapsuleScale(c.m_capsule_DleftBottomHand, 2.0f, 2.0f);) // FUNCTION: SHH 0x10a97790
@@ -867,7 +867,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_LBackHandTurn) // FUNCTION: SHH 0x10a96eb0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(35, 36, -1), ) // FUNCTION: SHH 0x10a97810
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(37, 37, 0), ) // STUB: SHH 0x10a97830 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(37, 37, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftCenterHandEnd"));) // FUNCTION: SHH 0x10a97830
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(38, 41, -1), ) // FUNCTION: SHH 0x10a97920
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(42, 42, 0), c.Coll_EnableOffensive(c.m_capsule_DleftBottomHand, false); c.Coll_EnableOffensive(c.m_capsule_DleftBottomForearm2, false); c.Coll_EnableOffensive(c.m_capsule_DleftBottomForearm1, false); c.Coll_CapsuleScaleReset(c.m_capsule_DleftBottomHand);) // FUNCTION: SHH 0x10a97940
@@ -876,38 +876,38 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_LBackHandTurn) // FUNCTION: SHH 0x10a96eb0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(43, 45, -1), ) // FUNCTION: SHH 0x10a979b0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(46, 46, 0), ) // STUB: SHH 0x10a979d0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(46, 46, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightCenterHandEnd"));) // FUNCTION: SHH 0x10a979d0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(47, 49, -1), ) // FUNCTION: SHH 0x10a97ac0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10a97ae0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(50, 50, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightTopHandEnd"));) // FUNCTION: SHH 0x10a97ae0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(51, 55, -1), ) // FUNCTION: SHH 0x10a97bd0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(56, 56, 0), ) // STUB: SHH 0x10a97bf0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(56, 56, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftTopHandEnd"));) // FUNCTION: SHH 0x10a97bf0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(57, 64, -1), ) // FUNCTION: SHH 0x10a97ce0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(65, 65, 0), c.Anim_SetSpeed(0.7f, 0);) // FUNCTION: SHH 0x10a97d00
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(66, 66, 0), ) // FUNCTION: SHH 0x10a97d30
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(67, 67, 0), ) // STUB: SHH 0x10a97d50 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(67, 67, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightCenterHandEnd"));) // FUNCTION: SHH 0x10a97d50
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(68, 79, -1), ) // FUNCTION: SHH 0x10a97e40
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(80, 80, 0), ) // STUB: SHH 0x10a97e60 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(80, 80, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftCenterHandEnd"));) // FUNCTION: SHH 0x10a97e60
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(81, -1, -1), ) // FUNCTION: SHH 0x10a97f50
-SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LBackHandTurn, char_script_Amnion) // FUNCTION: SHH 0x10a97f70
-
-	int t = c.Anim_GetTick(0);
-	if (t > 57)
-	{
-		c.Rotate_FacePlayer(200.0f, 0, 0.0f);
-	}
-	else if (t > 90)
-	{
-		c.CancelHoming(0);
-	}
+SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LBackHandTurn, char_script_Amnion) // STUB: SHH 0x10a97f70
 
 
-	c.Melee_OfferPerfectDefense("Dodge_L_Amn", 31, 31, 17);
+
+
+
+
+
+
+
+
+
+
+
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_LBackHandTurn)
 
@@ -923,7 +923,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_RBackHand) // FUNCTION: SHH 0x10a98040
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_RBackHand) // FUNCTION: SHH 0x10a98090
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10a98620
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a98640 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), c.rAttackTimer = TGO::GetTotalElapsedGameTime() + 1.5;) // FUNCTION: SHH 0x10a98640
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a98670
@@ -936,7 +936,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_RBackHand) // FUNCTION: SHH 0x10a98090
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(34, 40, -1), ) // FUNCTION: SHH 0x10a98740
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(41, 41, 0), ) // STUB: SHH 0x10a98760 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(41, 41, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightCenterHandEnd"));) // FUNCTION: SHH 0x10a98760
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(42, 44, -1), ) // FUNCTION: SHH 0x10a98850
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(45, 45, 0), c.Coll_EnableOffensive(c.m_capsule_DrightBottomHand, false); c.Coll_EnableOffensive(c.m_capsule_DrightBottomForearm2, false); c.Coll_EnableOffensive(c.m_capsule_DrightBottomForearm1, false); c.Coll_CapsuleScaleReset(c.m_capsule_DrightBottomHand);) // FUNCTION: SHH 0x10a98870
@@ -944,19 +944,19 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_RBackHand) // FUNCTION: SHH 0x10a98090
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(46, 46, 0), ) // STUB: SHH 0x10a988e0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(46, 46, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightTopHandEnd"));) // FUNCTION: SHH 0x10a988e0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(47, 48, -1), ) // FUNCTION: SHH 0x10a989d0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(49, 49, 0), ) // STUB: SHH 0x10a989f0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(49, 49, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftCenterHandEnd"));) // FUNCTION: SHH 0x10a989f0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(50, 69, -1), ) // FUNCTION: SHH 0x10a98ae0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(70, 70, 0), c.Anim_SetSpeed(0.7f, 0);) // FUNCTION: SHH 0x10a98b00
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(71, 74, -1), ) // FUNCTION: SHH 0x10a98b30
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(75, 75, 0), ) // STUB: SHH 0x10a98b50 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(75, 75, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightCenterHandEnd"));) // FUNCTION: SHH 0x10a98b50
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(76, 90, -1), ) // FUNCTION: SHH 0x10a98c40
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(91, 91, 0), ) // STUB: SHH 0x10a98c60 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(91, 91, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightTopHandEnd"));) // FUNCTION: SHH 0x10a98c60
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHand, char_script_Amnion, TFrameRangeCondition condition(92, -1, -1), ) // FUNCTION: SHH 0x10a98d50
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RBackHand, char_script_Amnion) // FUNCTION: SHH 0x10a98d70
@@ -976,14 +976,14 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_RBackHandTurn) // FUNCTION: SHH 0x10a98e00
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_RBackHandTurn) // FUNCTION: SHH 0x10a98e50
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10a99430
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a99450 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Exit), c.rAttackTimer = TGO::GetTotalElapsedGameTime() + 1.5;) // FUNCTION: SHH 0x10a99450
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a99480
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(0, 29, -1), ) // FUNCTION: SHH 0x10a994b0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(30, 30, 0), ) // STUB: SHH 0x10a994d0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(30, 30, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightTopHandEnd"));) // FUNCTION: SHH 0x10a994d0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(31, 31, 0), ) // FUNCTION: SHH 0x10a995c0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(32, 32, 0), c.Coll_EnableOffensive(c.m_capsule_DrightBottomHand, true); c.Coll_EnableOffensive(c.m_capsule_DrightBottomForearm2, true); c.Coll_EnableOffensive(c.m_capsule_DrightBottomForearm1, true); c.Coll_CapsuleScale(c.m_capsule_DrightBottomHand, 2.0f, 2.0f);) // FUNCTION: SHH 0x10a995e0
@@ -992,7 +992,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_RBackHandTurn) // FUNCTION: SHH 0x10a98e50
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(33, 35, -1), ) // FUNCTION: SHH 0x10a99660
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(36, 36, 0), ) // STUB: SHH 0x10a99680 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(36, 36, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightCenterHandEnd"));) // FUNCTION: SHH 0x10a99680
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(37, 41, -1), ) // FUNCTION: SHH 0x10a99770
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(42, 42, 0), c.Coll_EnableOffensive(c.m_capsule_DrightBottomHand, false); c.Coll_EnableOffensive(c.m_capsule_DrightBottomForearm2, false); c.Coll_EnableOffensive(c.m_capsule_DrightBottomForearm1, false); c.Coll_CapsuleScaleReset(c.m_capsule_DrightBottomHand);) // FUNCTION: SHH 0x10a99790
@@ -1001,32 +1001,32 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_RBackHandTurn) // FUNCTION: SHH 0x10a98e50
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(43, 48, -1), ) // FUNCTION: SHH 0x10a99800
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(49, 49, 0), ) // STUB: SHH 0x10a99820 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(49, 49, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftCenterHandEnd"));) // FUNCTION: SHH 0x10a99820
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(50, 56, -1), ) // FUNCTION: SHH 0x10a99910
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(57, 57, 0), ) // STUB: SHH 0x10a99930 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(57, 57, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftTopHandEnd"));) // FUNCTION: SHH 0x10a99930
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(58, 64, -1), ) // FUNCTION: SHH 0x10a99a20
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(65, 65, 0), c.Anim_SetSpeed(0.7f, 0);) // FUNCTION: SHH 0x10a99a40
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(66, 75, -1), ) // FUNCTION: SHH 0x10a99a70
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(77, 77, 0), ) // STUB: SHH 0x10a99a90 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(77, 77, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightCenterHandEnd"));) // FUNCTION: SHH 0x10a99a90
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, TFrameRangeCondition condition(78, -1, -1), ) // FUNCTION: SHH 0x10a99b80
-SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RBackHandTurn, char_script_Amnion) // FUNCTION: SHH 0x10a99ba0
-
-	int t = c.Anim_GetTick(0);
-	if (t > 57)
-	{
-		c.Rotate_FacePlayer(200.0f, 0, 0.0f);
-	}
-	else if (t > 90)
-	{
-		c.CancelHoming(0);
-	}
+SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RBackHandTurn, char_script_Amnion) // STUB: SHH 0x10a99ba0
 
 
-	c.Melee_OfferPerfectDefense("Dodge_R_Amn", 29, 29, 17);
+
+
+
+
+
+
+
+
+
+
+
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_RBackHandTurn)
 
@@ -1049,7 +1049,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_LArmSnap) // FUNCTION: SHH 0x10a99cc0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSnap, char_script_Amnion, TFrameRangeCondition condition(11, 11, 0), c.Anim_SetSpeed(0.8f, 0);) // FUNCTION: SHH 0x10a9a100
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSnap, char_script_Amnion, TFrameRangeCondition condition(12, 16, -1), ) // FUNCTION: SHH 0x10a9a130
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSnap, char_script_Amnion, TFrameRangeCondition condition(17, 17, 0), ) // STUB: SHH 0x10a9a150 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSnap, char_script_Amnion, TFrameRangeCondition condition(17, 17, 0), c.Anim_SetSpeed(0.8f, 0); c.Coll_EnableOffensive(c.m_capsule_DleftBottomHand, true); c.Coll_EnableOffensive(c.m_capsule_DleftBottomForearm2, true); GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftCenterHandEnd"));) // FUNCTION: SHH 0x10a9a150
 
 
 
@@ -1065,7 +1065,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_LArmSnap) // FUNCTION: SHH 0x10a99cc0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSnap, char_script_Amnion, TFrameRangeCondition condition(43, 49, -1), ) // FUNCTION: SHH 0x10a9a340
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSnap, char_script_Amnion, TFrameRangeCondition condition(50, 50, 0), ) // STUB: SHH 0x10a9a360 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSnap, char_script_Amnion, TFrameRangeCondition condition(50, 50, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("leftCenterHandEnd"));) // FUNCTION: SHH 0x10a9a360
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_LArmSnap, char_script_Amnion, TFrameRangeCondition condition(51, -1, -1), ) // FUNCTION: SHH 0x10a9a450
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LArmSnap, char_script_Amnion) // FUNCTION: SHH 0x10a9a470
@@ -1096,7 +1096,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_RArmSnap) // FUNCTION: SHH 0x10a9a550
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSnap, char_script_Amnion, TFrameRangeCondition condition(18, 19, -1), ) // FUNCTION: SHH 0x10a9aac0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSnap, char_script_Amnion, TFrameRangeCondition condition(20, 20, 0), ) // STUB: SHH 0x10a9aae0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSnap, char_script_Amnion, TFrameRangeCondition condition(20, 20, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightCenterHandEnd"));) // FUNCTION: SHH 0x10a9aae0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSnap, char_script_Amnion, TFrameRangeCondition condition(21, 30, -1), ) // FUNCTION: SHH 0x10a9abd0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSnap, char_script_Amnion, TFrameRangeCondition condition(31, 31, 0), c.Coll_EnableOffensive(c.m_capsule_DrightBottomHand, false); c.Coll_EnableOffensive(c.m_capsule_DrightBottomForearm2, false);) // FUNCTION: SHH 0x10a9abf0
@@ -1108,7 +1108,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_RArmSnap) // FUNCTION: SHH 0x10a9a550
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSnap, char_script_Amnion, TFrameRangeCondition condition(43, 51, -1), ) // FUNCTION: SHH 0x10a9ac90
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSnap, char_script_Amnion, TFrameRangeCondition condition(52, 52, 0), ) // STUB: SHH 0x10a9acb0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSnap, char_script_Amnion, TFrameRangeCondition condition(52, 52, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0, TIDStringLiteral("FootStepSpark"), TIDStringLiteral("rightCenterHandEnd"));) // FUNCTION: SHH 0x10a9acb0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_RArmSnap, char_script_Amnion, TFrameRangeCondition condition(53, -1, -1), ) // FUNCTION: SHH 0x10a9ada0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RArmSnap, char_script_Amnion) // FUNCTION: SHH 0x10a9adc0
@@ -1153,7 +1153,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_AcidSpit) // FUNCTION: SHH 0x10a9aea0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TFrameRangeCondition condition(31, 55, -1), ) // FUNCTION: SHH 0x10a9b5f0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TFrameRangeCondition condition(45, 47, -1), ) // FUNCTION: SHH 0x10a9b610
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x10a9b630 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TFrameRangeCondition condition(48, 48, 0), c.bAllowAcidProjectile = true; c.rAcidSpitTimer = TGO::GetTotalElapsedGameTime();) // FUNCTION: SHH 0x10a9b630
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TFrameRangeCondition condition(49, 55, -1), ) // FUNCTION: SHH 0x10a9b660
@@ -1166,35 +1166,36 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_AcidSpit) // FUNCTION: SHH 0x10a9aea0
 		c.CurSequence_SetCategory(41, false, -1);
 		c.CurSequence_SetCategory(65, true, -1);) // FUNCTION: SHH 0x10a9b700
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TFrameRangeCondition condition(69, -1, -1), ) // FUNCTION: SHH 0x10a9b740
-SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_AcidSpit, char_script_Amnion) // STUB: SHH 0x10a9b760 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_AcidSpit, char_script_Amnion) // STUB: SHH 0x10a9b760
+	float time = TGO::GetTotalElapsedGameTime();
+	if (c.bAllowAcidProjectile && time > c.rAcidSpitTimer)
+	{
+		c.rAcidSpitTimer = time + 0.2f;
+		int iProjType = 10;
+		if (!c.bFirstAcidProjFired)
+		{
+			iProjType = 7;
+			c.bFirstAcidProjFired = true;
+		}
+		int i = c.giRandom(-25, 25);
+		c.Projectile(iProjType, TProjectileInfo(TIDString("ambilicalUpper9"), 0.0f, (float)(i * 2) - 200.0f, 25.0f), TProjectileInfo(0.0f, -66.0f), 0);
+		i = c.giRandom(-25, 25);
+		c.Projectile(iProjType, TProjectileInfo(TIDString("ambilicalUpper9"), 25.0f, (float)(i * 2) - 200.0f, 25.0f), TProjectileInfo(33.0f, -66.0f), 0);
+		i = c.giRandom(-25, 25);
+		c.Projectile(iProjType, TProjectileInfo(TIDString("ambilicalUpper9"), -25.0f, (float)(i * 2) - 200.0f, 25.0f), TProjectileInfo(-33.0f, -66.0f), 0);
+		i = c.giRandom(0, 25);
+		c.Projectile(iProjType, TProjectileInfo(TIDString("ambilicalUpper9"), 0.0f, (float)i - 250.0f, 37.5f), TProjectileInfo(0.0f, -50.0f), 0);
+		i = c.giRandom(0, 25);
+		c.Projectile(iProjType, TProjectileInfo(TIDString("ambilicalUpper9"), 0.0f, (float)(-150.0 - i), 18.75f), TProjectileInfo(0.0f, -80.0f), 0);
+	}
+	if (c.Target_IsSqCat(_sqcat_stalk, -1))
+	{
+		c.AddBoundToWorld(c.m_OriginBound);
+	}
+	else
+	{
+		c.RemoveBoundFromWorld(c.m_OriginBound);
+	}
 
 
 
@@ -1246,7 +1247,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_TwoArmSmash) // FUNCTION: SHH 0x10a9c1e0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a9c5d0 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.rStartStunTime = TGO::GetTotalElapsedGameTime(); c.Blend(sq_idx_Amnion_BF_TwoArmsStuck, 0, 10, false); c.bBFImpaleHit = false; c.rBFStuckMinHealth = c.Health_GetPoints() - 100.0;) // FUNCTION: SHH 0x10a9c5d0
 
 
 
@@ -1270,7 +1271,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_TwoArmSmash) // FUNCTION: SHH 0x10a9c1e0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(45, 45, 0), ) // STUB: SHH 0x10a9c730 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(45, 45, 0), c.FX_ScreenShake(0, 1.0f, 20.0f, 100.0f, 0.2f); c.FX_SpawnTransient(c.fxAmnFootDust, TIDStringLiteral("IDS_FX_AMN_HF_FOOTSTOMP")); c.FX_AttachBone(c.fxAmnFootDust, TIDStringLiteral("leftBottomHand_pullerMain4"), false, 0); c.FX_SendEvent(c.fxAmnFootDust, PEM_TRIGGER); c.FX_CreateDecal("AmnionDecal", TAttachmentInfo(c.GetMyID(), TIDString("leftBottomHand_pullerMain4"), 0.0f, 0.0f, 19.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) // FUNCTION: SHH 0x10a9c730
 
 
 
@@ -1279,7 +1280,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_TwoArmSmash) // FUNCTION: SHH 0x10a9c1e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(46, 47, -1), ) // FUNCTION: SHH 0x10a9c9e0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x10a9ca00 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(48, 48, 0), c.FX_ScreenShake(0, 1.0f, 20.0f, 100.0f, 0.2f); c.FX_SpawnTransient(c.fxAmnFootDust, TIDStringLiteral("IDS_FX_AMN_HF_FOOTSTOMP")); c.FX_AttachBone(c.fxAmnFootDust, TIDStringLiteral("rightBottomHand_pullerMain4"), false, 0); c.FX_SendEvent(c.fxAmnFootDust, PEM_TRIGGER); c.FX_CreateDecal("AmnionDecal", TAttachmentInfo(c.GetMyID(), TIDString("rightBottomHand_pullerMain4")), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) // STUB: SHH 0x10a9ca00
 
 
 
@@ -1294,9 +1295,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_TwoArmSmash) // FUNCTION: SHH 0x10a9c1e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(50, -1, -1), ) // FUNCTION: SHH 0x10a9cd20
-SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_TwoArmSmash, char_script_Amnion) // STUB: SHH 0x10a9cd40
+SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_TwoArmSmash, char_script_Amnion) // FUNCTION: SHH 0x10a9cd40
 	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 31, 31, 18);
-	if (c.Anim_GetTick(0) < 27)
+	int t = c.Anim_GetTick(0);
+	if (t < 27)
 	{
 		c.Rotate_FacePlayer(200.0f, 0, 0.0f);
 	}
@@ -1304,7 +1306,6 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_TwoArmSmash, char_script_Amnion) // STUB: SHH
 	{
 		c.CancelHoming(0);
 	}
-
 
 
 
@@ -1324,7 +1325,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_GroundTwoArmSmash) // FUNCTION: SHH 0x10a9ce1
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_GroundTwoArmSmash) // FUNCTION: SHH 0x10a9ce70
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_GroundTwoArmSmash, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10a9d1a0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_GroundTwoArmSmash, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a9d1c0 // seqgen: functor call
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_GroundTwoArmSmash, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.rStartStunTime = TGO::GetTotalElapsedGameTime(); c.Blend(sq_idx_Amnion_BF_TwoArmsStuck, 0, 10, false); c.bBFImpaleHit = false; c.rBFStuckMinHealth = c.Health_GetPoints() - 100.0;) // FUNCTION: SHH 0x10a9d1c0
 
 
 
@@ -1340,7 +1341,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_GroundTwoArmSmash) // FUNCTION: SHH 0x10a9c
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_GroundTwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(45, 45, 0), ) // STUB: SHH 0x10a9d320 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_GroundTwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(45, 45, 0), c.FX_ScreenShake(0, 1.0f, 20.0f, 100.0f, 0.2f); c.FX_SpawnTransient(c.fxAmnFootDust, TIDStringLiteral("IDS_FX_AMN_HF_FOOTSTOMP")); c.FX_AttachBone(c.fxAmnFootDust, TIDStringLiteral("leftBottomHand_pullerMain4"), false, 0); c.FX_SendEvent(c.fxAmnFootDust, PEM_TRIGGER); c.FX_CreateDecal("AmnionDecal", TAttachmentInfo(c.GetMyID(), TIDString("leftBottomHand_pullerMain4"), 0.0f, 0.0f, 19.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) // FUNCTION: SHH 0x10a9d320
 
 
 
@@ -1349,7 +1350,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_GroundTwoArmSmash) // FUNCTION: SHH 0x10a9c
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_GroundTwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(46, 47, -1), ) // FUNCTION: SHH 0x10a9d5d0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_GroundTwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x10a9d5f0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_GroundTwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(48, 48, 0), c.FX_ScreenShake(0, 1.0f, 20.0f, 100.0f, 0.2f); c.FX_SpawnTransient(c.fxAmnFootDust, TIDStringLiteral("IDS_FX_AMN_HF_FOOTSTOMP")); c.FX_AttachBone(c.fxAmnFootDust, TIDStringLiteral("rightBottomHand_pullerMain4"), false, 0); c.FX_SendEvent(c.fxAmnFootDust, PEM_TRIGGER); c.FX_CreateDecal("AmnionDecal", TAttachmentInfo(c.GetMyID(), TIDString("rightBottomHand_pullerMain4")), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) // STUB: SHH 0x10a9d5f0
 
 
 
@@ -1364,9 +1365,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_GroundTwoArmSmash) // FUNCTION: SHH 0x10a9c
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_GroundTwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(50, -1, -1), ) // FUNCTION: SHH 0x10a9d910
-SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_GroundTwoArmSmash, char_script_Amnion) // STUB: SHH 0x10a9d930
+SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_GroundTwoArmSmash, char_script_Amnion) // FUNCTION: SHH 0x10a9d930
 	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 31, 31, 18);
-	if (c.Anim_GetTick(0) < 27)
+	int t = c.Anim_GetTick(0);
+	if (t < 27)
 	{
 		c.Rotate_FacePlayer(200.0f, 0, 0.0f);
 	}
@@ -1374,7 +1376,6 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_GroundTwoArmSmash, char_script_Amnion) // STU
 	{
 		c.CancelHoming(0);
 	}
-
 
 
 

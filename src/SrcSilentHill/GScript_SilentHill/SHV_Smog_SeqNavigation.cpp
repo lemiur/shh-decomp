@@ -193,9 +193,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_Smog_Blister_Layer) // FUNCTION: SHH 0x109e3170
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_Blister_Layer, char_script_Smog, TFrameRangeCondition condition(5, 178, -1), ) // FUNCTION: SHH 0x109e3270
-SCRIPT_SEQUENCE_TICK(seq_Smog_Blister_Layer, char_script_Smog) // STUB: SHH 0x109e3290
-	TBitField<96> cats; cats.Set(_sqcat_reaction); cats.Set(_sqcat_grabreact); if (c.IsSqCat(cats, -1)) { c.PlayLayeredSequence(sq_idx_Smog_Blister_Layer_Reaction, 23, 10, 10, 5, 1.0f, true); }
-
+SCRIPT_SEQUENCE_TICK(seq_Smog_Blister_Layer, char_script_Smog) // FUNCTION: SHH 0x109e3290
+	if (c.IsSqCat(TBitField<96>(_sqcat_reaction, _sqcat_grabreact), -1))
+		c.PlayLayeredSequence(sq_idx_Smog_Blister_Layer_Reaction, 23, 10, 10, 5, 1.0f, true);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Blister_Layer)
 

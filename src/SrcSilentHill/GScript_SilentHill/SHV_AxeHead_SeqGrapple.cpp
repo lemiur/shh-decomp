@@ -1,8 +1,8 @@
 // SHV_AxeHead_SeqGrapple.cpp
 #include "SHV_AxeHeadCharacter.h"
 #include "AutoGenCharSeq.h"
-
-
+// flags: /D GCORE_IMPORT
+#include "IWoundManager.h"
 
 short sq_idx_AxeHead_Suspend_Grab_GA;
 SCRIPT_SEQUENCE(seq_AxeHead_Suspend_Grab_GA, char_script_AxeHead, "AxeHead_Suspend_Grab_GA", sq_idx_AxeHead_Suspend_Grab_GA) // FUNCTION: SHH 0x10996c40
@@ -63,7 +63,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_Release_GA) // FUNCTION: SHH 0x109971
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GA, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10997410
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GA, char_script_AxeHead, TFrameRangeCondition condition(0, 47, -1), ) // FUNCTION: SHH 0x10997440
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GA, char_script_AxeHead, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x10997460 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GA, char_script_AxeHead, TFrameRangeCondition condition(48, 48, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("SuspendReleaseKick"), TIDStringLiteral("bind_rightAxe2")); c.PlayDialogLine("PGH", 0, true, true, 0);) // FUNCTION: SHH 0x10997460
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_Release_GA, char_script_AxeHead, TFrameRangeCondition condition(49, -1, -1), ) // FUNCTION: SHH 0x10997560
 SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_Release_GA, char_script_AxeHead) // FUNCTION: SHH 0x10997580

@@ -5,11 +5,20 @@
 
 struct TRndVFXHeatHaze;
 
-struct THeatHazeFX : public TXMLSpecialFX
-{
-	virtual const char* XML_GetInstName() const;
-	static const char* XML_GetName();
-	THeatHazeFX();
+struct THeatHazeFX : public TXMLSpecialFX /* +0x0 */ {
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x1036c240
+	static const char* XML_GetName() { return "HeatHaze"; }
+
+	THeatHazeFX() // STUB: SHH 0x1036c160
+		: TXMLSpecialFX(XML_SFX_HEAT_HAZE),
+		  m_pHeatHazeEffect(0),
+		  m_distanceFalloffExponent(1.6f),
+		  m_pixelDistortionRange(5.0f),
+		  m_speedMultiplier(10.0f),
+		  m_perlinUVScale(2.0f),
+		  m_skyboxBlendFactor(1.0f)
+	{}
+
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
 	virtual TXMLSpecialFX* CreateCopy();
@@ -20,12 +29,13 @@ struct THeatHazeFX : public TXMLSpecialFX
 	virtual TXMLSpecialFX& operator=(const TXMLSpecialFX& otherEffect);
 	virtual void PreCacheResources();
 	virtual void LockResources();
-	TRndVFXHeatHaze* m_pHeatHazeEffect;
-	float m_distanceFalloffExponent;
-	float m_pixelDistortionRange;
-	float m_speedMultiplier;
-	float m_perlinUVScale;
-	float m_skyboxBlendFactor;
-};
+
+	TRndVFXHeatHaze* m_pHeatHazeEffect; /* +0x014 */
+	float m_distanceFalloffExponent; /* +0x018 */
+	float m_pixelDistortionRange; /* +0x01C */
+	float m_speedMultiplier; /* +0x020 */
+	float m_perlinUVScale; /* +0x024 */
+	float m_skyboxBlendFactor; /* +0x028 */
+}; // sizeof 0x2C
 
 #endif

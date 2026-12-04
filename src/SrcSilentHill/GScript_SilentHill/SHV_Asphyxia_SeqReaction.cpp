@@ -282,8 +282,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_Stunned_Loop) // FUNCTION: SHH 0x10a86350
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Stunned_Loop, char_script_Asphyxia, TFrameRangeCondition condition(0, 4, -1), ) // FUNCTION: SHH 0x10a86550
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Stunned_Loop, char_script_Asphyxia, TFrameRangeCondition condition(5, 5, 0), ) // FUNCTION: SHH 0x10a86570
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Stunned_Loop, char_script_Asphyxia, TFrameRangeCondition condition(6, -1, -1), ) // FUNCTION: SHH 0x10a86590
-SCRIPT_SEQUENCE_TICK(seq_Asph_Stunned_Loop, char_script_Asphyxia) // STUB: SHH 0x10a865b0
-	if (c.hitsToTail > 4 || c.Health_Critical() || c.iTotalFaceHits >= 6) { if (c.Target_Distance(-1, 0.0f, 0.0f, 0.0f) <= 200.0f) { c.Hud_TriggerStrugglePrompt(4); c.bFinishAsphyxia = true; } else { c.Hud_UntriggerStrugglePrompt(); c.bFinishAsphyxia = false; } } else { c.Hud_UntriggerStrugglePrompt(); c.bFinishAsphyxia = false; } c.tTicksSpentInSeq++; if ((c.tTicksSpentInSeq > 400)) { c.Blend(sq_idx_Asph_Taunt2, 20, 20, false); }
+SCRIPT_SEQUENCE_TICK(seq_Asph_Stunned_Loop, char_script_Asphyxia) // FUNCTION: SHH 0x10a865b0
+	if ((c.hitsToTail > 4 || c.Health_Critical() || c.iTotalFaceHits >= 6) && c.Target_Distance(-1, 0.0f, 0.0f, 0.0f) <= 200.0f) { c.Hud_TriggerStrugglePrompt(4); c.bFinishAsphyxia = true; } else { c.Hud_UntriggerStrugglePrompt(); c.bFinishAsphyxia = false; } c.tTicksSpentInSeq++; if ((c.tTicksSpentInSeq > 400)) { c.Blend(sq_idx_Asph_Taunt2, 20, 20, false); }
 
 
 

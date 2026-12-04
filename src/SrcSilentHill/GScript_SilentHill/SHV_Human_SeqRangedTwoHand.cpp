@@ -1,7 +1,7 @@
 // SHV_Human_SeqRangedTwoHand.cpp
 #include "SHV_HumanCharacter.h"
 #include "SHV_SequenceCategories.h"
-
+#include "StdDynArray.hpp"
 
 
 
@@ -50,7 +50,7 @@ SCRIPT_SEQUENCE_INIT(seq_Shotgun_Idle_Look) // FUNCTION: SHH 0x10b594f0
 
 
 SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Idle_Look) // FUNCTION: SHH 0x10b59620
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdle_ForceLook = false;) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b59700 // STUB: SHH 0x10b59720 // seqgen: functor call arguments // FUNCTION: SHH 0x10b59780 // STUB: SHH 0x10b597a0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdle_ForceLook = true; c.Anim_SetSpeed((float)c.giRandom(0, 3) * 0.1f + 0.5f, 0);) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdle_ForceLook = false;) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.sIdle, 0, 10, false);) // FUNCTION: SHH 0x10b59700 // FUNCTION: SHH 0x10b59720 // FUNCTION: SHH 0x10b59780 // FUNCTION: SHH 0x10b597a0
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_Look, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b597d0
 SCRIPT_SEQUENCE_TICK(seq_Shotgun_Idle_Look, char_script_Human) // FUNCTION: SHH 0x10b597f0
 
@@ -76,7 +76,7 @@ SCRIPT_SEQUENCE_INIT(seq_Shotgun_Idle_ToStalk) // FUNCTION: SHH 0x10b59870
 
 
 SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Idle_ToStalk) // FUNCTION: SHH 0x10b599c0
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdleStalkTransition = true;) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdleStalkTransition = false;) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b59aa0 // FUNCTION: SHH 0x10b59ac0 // FUNCTION: SHH 0x10b59ae0 // STUB: SHH 0x10b59b00 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdleStalkTransition = true;) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdleStalkTransition = false;) SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.sOmni_Stalk, 0, 10, false); c.Nav_UpdateOmniBlend();) // FUNCTION: SHH 0x10b59aa0 // FUNCTION: SHH 0x10b59ac0 // FUNCTION: SHH 0x10b59ae0 // FUNCTION: SHH 0x10b59b00
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Idle_ToStalk, char_script_Human, TFrameRangeCondition condition(0, -1, -1), if (c.stalkTarget != 0 && c.GetTurnSpeed() > 0.0f) { c.Rotate_FaceTarget(c.stalkTarget, c.GetTurnSpeed(), 0, 0.0f); }) // FUNCTION: SHH 0x10b59b40
 SCRIPT_SEQUENCE_TICK(seq_Shotgun_Idle_ToStalk, char_script_Human) // FUNCTION: SHH 0x10b59ba0
 
@@ -615,7 +615,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Reload_3rd) // FUNCTION: SHH 0x10b5ddc0
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
 		c.TwoHandWeaponIK_Enable(false);
 		c.Inventory_PlayAnimation("Shotgun_Stalk_Idle_Reload", c.IV.Current_PickupID, 0.0f, 0, false, 1.0f);) // FUNCTION: SHH 0x10b5df90
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.SoundIsPlaying(c.sfxShotgunReload)) { c.SoundStop(c.sfxShotgunReload); } if (c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() == 6) { c.TwoHandWeaponIK_Enable(true); }) // STUB: SHH 0x10b5dfe0
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.SoundIsPlaying(c.sfxShotgunReload)) { c.SoundStop(c.sfxShotgunReload); } if (c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() == 6) { c.TwoHandWeaponIK_Enable(true); }) // FUNCTION: SHH 0x10b5dfe0
 
 
 
@@ -645,7 +645,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Shotgun_Reload_1st) // FUNCTION: SHH 0x10b5e290
 	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
 		c.TwoHandWeaponIK_Enable(false);
 		c.Inventory_PlayAnimation("Shotgun_Stalk_Idle_Reload", c.IV.Current_PickupID, 0.0f, 0, false, 1.0f);) // FUNCTION: SHH 0x10b5e460
-	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.SoundIsPlaying(c.sfxShotgunReload)) { c.SoundStop(c.sfxShotgunReload); } if (c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() == 6) { c.TwoHandWeaponIK_Enable(true); }) // STUB: SHH 0x10b5e4b0
+	SCRIPT_SEQUENCE_EVENT(seq_Shotgun_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.SoundIsPlaying(c.sfxShotgunReload)) { c.SoundStop(c.sfxShotgunReload); } if (c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() == 6) { c.TwoHandWeaponIK_Enable(true); }) // FUNCTION: SHH 0x10b5e4b0
 
 
 
@@ -679,7 +679,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Rifle_Reload_3rd) // FUNCTION: SHH 0x10b5e770
 	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
 		c.TwoHandWeaponIK_Enable(false);
 		c.Inventory_PlayAnimation("Rifle_Idle_Reload", c.IV.Current_PickupID, 0.0f, 0, false, 1.0f);) // FUNCTION: SHH 0x10b5e8f0
-	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() == 6) { c.TwoHandWeaponIK_Enable(true); }) // STUB: SHH 0x10b5e940
+	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_3rd, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() == 6) { c.TwoHandWeaponIK_Enable(true); }) // FUNCTION: SHH 0x10b5e940
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_3rd, char_script_Human, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x10b5e9e0
@@ -705,7 +705,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Rifle_Reload_1st) // FUNCTION: SHH 0x10b5eb90
 	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
 		c.TwoHandWeaponIK_Enable(false);
 		c.Inventory_PlayAnimation("Rifle_Stalk_Idle_Reload", c.IV.Current_PickupID, 0.0f, 0, false, 1.0f);) // FUNCTION: SHH 0x10b5ed10
-	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() == 6) { c.TwoHandWeaponIK_Enable(true); }) // STUB: SHH 0x10b5ed60
+	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_1st, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.GetCurrentState() != 0 && c.GetCurrentState()->GetScore() == 6) { c.TwoHandWeaponIK_Enable(true); }) // FUNCTION: SHH 0x10b5ed60
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Rifle_Reload_1st, char_script_Human, TFrameRangeCondition condition(0, 49, -1), ) // FUNCTION: SHH 0x10b5ee00

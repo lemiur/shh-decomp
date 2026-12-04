@@ -649,5 +649,5 @@ template TPropertyDef<TCine_LocalRotation, TCine_Orientation>::~TPropertyDef();
 // FUNCTION: SHH 0x107b3e40 ??$ClearAndDelete@UTCinematicList@@@@YAXAAUTCinematicList@@@Z
 template void ClearAndDelete<TCinematicList>(TCinematicList&);
 
-// STUB: SHH 0x107b44c0 ??$WriteArrayHeader@PAUTCinematic@@@detail@@YAXAAUTArchive@@ABU?$TArray@PAUTCinematic@@@@@Z // Verify the array header's assert path and line.
+// FUNCTION: SHH 0x107b44c0 ??$WriteArrayHeader@PAUTCinematic@@@detail@@YAXAAUTArchive@@ABU?$TArray@PAUTCinematic@@@@@Z
 template void detail::WriteArrayHeader<TCinematic*>(TArchive&, const TArray<TCinematic*>&);

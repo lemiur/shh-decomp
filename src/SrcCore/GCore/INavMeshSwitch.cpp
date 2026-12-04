@@ -494,6 +494,6 @@ template INavMeshSwitch::TNavMeshSwitchEvent* TArray<INavMeshSwitch::TNavMeshSwi
 template IInstance* TScriptDefTemplate<INavMeshSwitch>::CreateInstance();
 // FUNCTION: SHH 0x106c8a90 ?GetTypeInfo@?$TScriptDefTemplate@UINavMeshSwitch@@@@UAE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim TScriptDefTemplate<INavMeshSwitch>::GetTypeInfo();
-// STUB: SHH 0x106c8ac0 ?CreateDefaultInstance@?$TScriptDefTemplate@UINavMeshSwitch@@@@MAEPAUIInstance@@XZ // The incomplete IAIHint base changes the default allocation size.
+// FUNCTION: SHH 0x106c8ac0 ?CreateDefaultInstance@?$TScriptDefTemplate@UINavMeshSwitch@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<INavMeshSwitch>::CreateDefaultInstance();
 // FUNCTION: SHH 0x106c8c60 ??_G?$TScriptDefTemplate@UINavMeshSwitch@@@@UAEPAXI@Z

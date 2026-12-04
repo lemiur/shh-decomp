@@ -312,8 +312,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Female_OnBack_Idle) // FUNCTION: SHH 0x10bbd000
 	SCRIPT_SEQUENCE_EVENT(seq_Female_OnBack_Idle, char_script_Human, TFrameRangeCondition condition(0, 0, 0), ) // FUNCTION: SHH 0x10bbd200
 	SCRIPT_SEQUENCE_EVENT(seq_Female_OnBack_Idle, char_script_Human, TFrameRangeCondition condition(0, 1, 65), ) // FUNCTION: SHH 0x10bbd220
 	SCRIPT_SEQUENCE_EVENT(seq_Female_OnBack_Idle, char_script_Human, TFrameRangeCondition condition(1, 1, 0), ) // FUNCTION: SHH 0x10bbd240
-SCRIPT_SEQUENCE_TICK(seq_Female_OnBack_Idle, char_script_Human) // STUB: SHH 0x10bbd260 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Female_OnBack_Idle, char_script_Human) // FUNCTION: SHH 0x10bbd260
+	if (c.Player_Controlled()) { c.AI_Blend(c.gbCommand_WasOn(34, 10, 0, 2) || c.gbCommand_WasOn(6, 10, 0, 2) || c.gbCommand_WasOn(5, 10, 0, 2) || c.gbCommand_WasOn(4, 10, 0, 2) || c.gbCommand_WasOn(24, 10, 0, 2) || c.gbCommand_WasOn(63, 10, 0, 2) || c.gbCommand_WasOn(7, 10, 0, 2) || !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min), sq_idx_Female_OnBack_GetUp, 0, 10, false, 24); }
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Female_OnBack_Idle)
@@ -344,8 +344,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Female_OnFront_Idle) // FUNCTION: SHH 0x10bbd470
 	SCRIPT_SEQUENCE_EVENT(seq_Female_OnFront_Idle, char_script_Human, TFrameRangeCondition condition(0, 0, 0), ) // FUNCTION: SHH 0x10bbd670
 	SCRIPT_SEQUENCE_EVENT(seq_Female_OnFront_Idle, char_script_Human, TFrameRangeCondition condition(0, 1, 65), ) // FUNCTION: SHH 0x10bbd690
 	SCRIPT_SEQUENCE_EVENT(seq_Female_OnFront_Idle, char_script_Human, TFrameRangeCondition condition(1, 1, 0), ) // FUNCTION: SHH 0x10bbd6b0
-SCRIPT_SEQUENCE_TICK(seq_Female_OnFront_Idle, char_script_Human) // STUB: SHH 0x10bbd6d0 // seqgen: tick statement
-
+SCRIPT_SEQUENCE_TICK(seq_Female_OnFront_Idle, char_script_Human) // FUNCTION: SHH 0x10bbd6d0
+	if (c.Player_Controlled()) { c.AI_Blend(c.gbCommand_WasOn(34, 10, 0, 2) || c.gbCommand_WasOn(6, 10, 0, 2) || c.gbCommand_WasOn(5, 10, 0, 2) || c.gbCommand_WasOn(4, 10, 0, 2) || c.gbCommand_WasOn(24, 10, 0, 2) || c.gbCommand_WasOn(63, 10, 0, 2) || c.gbCommand_WasOn(7, 10, 0, 2) || !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min), sq_idx_Female_OnFront_GetUp, 0, 10, false, 24); }
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Female_OnFront_Idle)

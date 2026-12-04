@@ -1,8 +1,8 @@
 // SHV_Human_ReactionsGrapple.cpp
 #include "SHV_HumanCharacter.h"
 #include "AutoGenCharSeq.h"
-
-
+// flags: /D GCORE_IMPORT
+#include "IWoundManager.h"
 
 
 
@@ -191,10 +191,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Shake_Knife_GR) // FUNCTION: SHH 0x10b8
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(0, 1, -1), ) // FUNCTION: SHH 0x10b8d8a0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(2, 2, 0), ) // STUB: SHH 0x10b8d8c0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(2, 2, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x10000000, TIDStringLiteral("ArmTear"), TIDStringLiteral("bind_leftforearmroll"));) // FUNCTION: SHH 0x10b8d8c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(3, 40, -1), ) // FUNCTION: SHH 0x10b8d9b0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(41, 41, 0), ) // STUB: SHH 0x10b8d9d0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(41, 41, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x10000000, TIDStringLiteral("ArmTear"), TIDStringLiteral("bind_leftforearmroll"));) // FUNCTION: SHH 0x10b8d9d0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(42, -1, -1), ) // FUNCTION: SHH 0x10b8dac0
 SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human) // FUNCTION: SHH 0x10b8dae0
@@ -534,7 +534,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_ArmMaul_Finisher_Knife_GR) // FUNCTION: SHH 0x1
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Hud_DisableInventoryWheel(false);) // FUNCTION: SHH 0x10b8f980
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TFrameRangeCondition condition(0, 59, -1), ) // FUNCTION: SHH 0x10b8f9a0
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TFrameRangeCondition condition(60, 60, 0), ) SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TFrameRangeCondition condition(61, 125, -1), ) // STUB: SHH 0x10b8f9c0 // FUNCTION: SHH 0x10b8fac0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TFrameRangeCondition condition(60, 60, 0), c.Hud_DisableInventoryWheel(true); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("Throat_Tear"), TIDStringLiteral("bind_neck1"));) SCRIPT_SEQUENCE_EVENT(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, TFrameRangeCondition condition(61, 125, -1), ) // FUNCTION: SHH 0x10b8f9c0 // FUNCTION: SHH 0x10b8fac0
 SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human) // FUNCTION: SHH 0x10b8fae0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Finisher_Knife_GR)
@@ -611,12 +611,12 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Shake_Knife_GR) // FUNCTION: SHH 0x10b90
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Shake_Knife_GR) // FUNCTION: SHH 0x10b900e0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b90220
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b90240 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), char_script_BaseCharacter::iButtonPressCounter = 0; GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("NeckSpurt"), TIDStringLiteral("bind_neck1"));) // FUNCTION: SHH 0x10b90240
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(0, 39, -1), ) // FUNCTION: SHH 0x10b90340
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x10b90360 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(40, 40, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("NeckSpurt"), TIDStringLiteral("bind_neck1"));) // FUNCTION: SHH 0x10b90360
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human, TFrameRangeCondition condition(41, -1, -1), ) // FUNCTION: SHH 0x10b90450
@@ -700,11 +700,11 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Shake_Pipe_GR) // FUNCTION: SHH 0x10b90a
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Shake_Pipe_GR) // FUNCTION: SHH 0x10b90b60
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b90ca0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b90cc0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("NeckSpurt"), TIDStringLiteral("bind_neck1"));) // FUNCTION: SHH 0x10b90cc0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human, TFrameRangeCondition condition(0, 39, -1), ) // FUNCTION: SHH 0x10b90db0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x10b90dd0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human, TFrameRangeCondition condition(40, 40, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("NeckSpurt"), TIDStringLiteral("bind_neck1"));) // FUNCTION: SHH 0x10b90dd0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human, TFrameRangeCondition condition(41, -1, -1), ) // FUNCTION: SHH 0x10b90ec0
@@ -788,11 +788,11 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_FaceMaul_Shake_Shotgun_GR) // FUNCTION: SHH 0x10b
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Shake_Shotgun_GR) // FUNCTION: SHH 0x10b915d0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b91710
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b91730 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("NeckSpurt"), TIDStringLiteral("bind_neck1"));) // FUNCTION: SHH 0x10b91730
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human, TFrameRangeCondition condition(0, 39, -1), ) // FUNCTION: SHH 0x10b91820
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x10b91840 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human, TFrameRangeCondition condition(40, 40, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("NeckSpurt"), TIDStringLiteral("bind_neck1"));) // FUNCTION: SHH 0x10b91840
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human, TFrameRangeCondition condition(41, -1, -1), ) // FUNCTION: SHH 0x10b91930
@@ -855,7 +855,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Finisher_GR_Knife) // FUNCTION: SHH 0x
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Knife, char_script_Human, TFrameRangeCondition condition(0, 47, -1), ) // FUNCTION: SHH 0x10b91f30
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Knife, char_script_Human, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x10b91f50 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Knife, char_script_Human, TFrameRangeCondition condition(48, 48, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("Throat_Tear"), TIDStringLiteral("bind_neck1")); c.Grapple_Release();) // FUNCTION: SHH 0x10b91f50
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Knife, char_script_Human, TFrameRangeCondition condition(49, 127, -1), ) // FUNCTION: SHH 0x10b92050
@@ -884,7 +884,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Finisher_GR_Pipe) // FUNCTION: SHH 0x1
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Pipe, char_script_Human, TFrameRangeCondition condition(0, 47, -1), ) // FUNCTION: SHH 0x10b92340
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Pipe, char_script_Human, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x10b92360 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Pipe, char_script_Human, TFrameRangeCondition condition(48, 48, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("Throat_Tear"), TIDStringLiteral("bind_neck1")); c.Grapple_Release();) // FUNCTION: SHH 0x10b92360
 
 
 
@@ -914,7 +914,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_FaceMaul_Finisher_GR_Shotgun) // FUNCTION: SHH 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Shotgun, char_script_Human, TFrameRangeCondition condition(0, 47, -1), ) // FUNCTION: SHH 0x10b92750
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Shotgun, char_script_Human, TFrameRangeCondition condition(48, 48, 0), ) // STUB: SHH 0x10b92770 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_FaceMaul_Finisher_GR_Shotgun, char_script_Human, TFrameRangeCondition condition(48, 48, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("Throat_Tear"), TIDStringLiteral("bind_neck1")); c.Grapple_Release();) // FUNCTION: SHH 0x10b92770
 
 
 
@@ -988,7 +988,7 @@ SCRIPT_SEQUENCE_INIT(seq_Feral_Back_Shake_GR) // FUNCTION: SHH 0x10b92dc0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Feral_Back_Shake_GR) // FUNCTION: SHH 0x10b92e80
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Shake_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b92f40
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Shake_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b92f60 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Shake_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("Shoulder"), TIDStringLiteral("neck1"));) // FUNCTION: SHH 0x10b92f60
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Back_Shake_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_OnFront_GetUp, 10, 0, false);) // FUNCTION: SHH 0x10b93050
@@ -1185,7 +1185,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_FinisherA_GR) // FUNCTION: SHH 0x10b9
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherA_GR, char_script_Human, TFrameRangeCondition condition(0, 100, -1), ) // FUNCTION: SHH 0x10b945f0
-	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherA_GR, char_script_Human, TFrameRangeCondition condition(101, 101, 0), ) // STUB: SHH 0x10b94610 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_AxeHead_Suspend_FinisherA_GR, char_script_Human, TFrameRangeCondition condition(101, 101, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("SplitBody"), TIDStringLiteral("bind_spine3")); c.bDoNotPlayDeathDialog = true; GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("GushSpine3"), TIDStringLiteral("bind_spine3")); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("GushSpine4"), TIDStringLiteral("bind_spine4")); int tbTorsoBound = c.CreateBoundToBoneCharacterProxyBoundCapsule(true, 5.0f, TVector(0.0f, -10.0f, 2.0f), TVector(0.0f, 10.0f, 2.0f), TIDStringLiteral("bind_spine4"), TVector::ZERO); c.AddBoundToWorld(tbTorsoBound); c.Health_SetAmount(1.0f); c.Hud_DisableInventoryWheel(true);) // FUNCTION: SHH 0x10b94610
 
 
 
@@ -1291,43 +1291,46 @@ SCRIPT_SEQUENCE_EVENTS(seq_GR_NDL_Grab_Struggle) // FUNCTION: SHH 0x10b95100
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Struggle, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b95350
-SCRIPT_SEQUENCE_TICK(seq_GR_NDL_Grab_Struggle, char_script_Human) // STUB: SHH 0x10b95370 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-SCRIPT_SEQUENCE_INSTANCE(seq_GR_NDL_Grab_Struggle)
+SCRIPT_SEQUENCE_TICK(seq_GR_NDL_Grab_Struggle, char_script_Human) // FUNCTION: SHH 0x10b95370
+	c.tTicksSpentInSeq++;
+	c.tTicksUntilNextSeqEvent++;
+	if (!c.Player_Controlled() || c.GetID() != c.GetPlayerID() || (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && c.gbCommand_WasOn(char_script_BaseCharacter::iButtonPressID, 0, 0, 2)))
+	{
+		c.rHumanGrapplePowerPool += 1.0f;
+	}
+	if (c.bInitialSeqValues)
+	{
+		c.rEnemyGrapplePower = -0.075f;
+	}
+	if (c.tTicksUntilNextSeqEvent > 60)
+	{
+		c.bInitialSeqValues = false;
+		c.tTicksUntilNextSeqEvent = 0;
+		int iRandomMultiplier = c.giRandom(1, 4);
+		c.rEnemyGrapplePower = (float)((float)iRandomMultiplier * -0.022f);
+	}
+	c.rHumanGrapplePowerPool += c.rEnemyGrapplePower;
+	float rMaxHumanPool = 5.0f;
+	if (c.rHumanGrapplePowerPool < rMaxHumanPool && c.rHumanGrapplePowerPool > 0.0)
+	{
+		c.rIntendedGrappleSpeed = c.rHumanGrapplePowerPool / rMaxHumanPool;
+	}
+	else if (c.rHumanGrapplePowerPool <= 0.0)
+	{
+		c.rIntendedGrappleSpeed = 0.1f;
+	}
+	else
+	{
+		c.rIntendedGrappleSpeed = 1.3f;
+	}
+	if (c.tTicksSpentInSeq < 200)
+	{
+		c.Anim_SetSpeed(c.rIntendedGrappleSpeed, 0);
+	}
+	else
+	{
+		c.Anim_SetSpeed(1.0f, 0);
+	}SCRIPT_SEQUENCE_INSTANCE(seq_GR_NDL_Grab_Struggle)
 
 
 
@@ -1390,11 +1393,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_GR_NDL_Grab_Win) // FUNCTION: SHH 0x10b95af0
 	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(40, 40, 0), c.Anim_SetSpeed(0.8f, 0);) // FUNCTION: SHH 0x10b95fa0
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(41, 43, -1), ) // FUNCTION: SHH 0x10b95fd0
-	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(44, 44, 0), ) // STUB: SHH 0x10b95ff0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(44, 44, 0), c.Damage(40.0f, 0); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("GushSpine3"), TIDStringLiteral("bind_spine3"));) // FUNCTION: SHH 0x10b95ff0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(45, 88, -1), ) // FUNCTION: SHH 0x10b960f0
-	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(89, 89, 0), ) // STUB: SHH 0x10b96110 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(89, 89, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("Rifle"), TIDStringLiteral("bind_spine4"));) // FUNCTION: SHH 0x10b96110
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(90, 94, -1), ) // FUNCTION: SHH 0x10b96200
 	SCRIPT_SEQUENCE_EVENT(seq_GR_NDL_Grab_Win, char_script_Human, TFrameRangeCondition condition(95, 95, 0), c.Grapple_Release(); if (c.gbCommand_WasOn(34, 10, 0, 2) || c.gbCommand_WasOn(6, 10, 0, 2) || c.gbCommand_WasOn(5, 10, 0, 2) || c.gbCommand_WasOn(4, 10, 0, 2) || c.gbCommand_WasOn(24, 10, 0, 2) || c.gbCommand_WasOn(63, 10, 0, 2) || c.gbCommand_WasOn(7, 10, 0, 2)) { c.bGetUp_InputInvalid = true; }) // FUNCTION: SHH 0x10b96220
@@ -1451,10 +1454,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Order_Knife_GR) // FUNCTION: SHH 0x10b9
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TFrameRangeCondition condition(0, 84, -1), ) // FUNCTION: SHH 0x10b96910
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TFrameRangeCondition condition(85, 85, 0), ) // STUB: SHH 0x10b96930 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TFrameRangeCondition condition(85, 85, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("Neckblood"), TIDStringLiteral("bind_neck1"));) // FUNCTION: SHH 0x10b96930
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TFrameRangeCondition condition(86, 114, -1), ) // FUNCTION: SHH 0x10b96a20
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TFrameRangeCondition condition(115, 115, 0), ) // STUB: SHH 0x10b96a40 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TFrameRangeCondition condition(115, 115, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("NeckFinish"), TIDStringLiteral("bind_neck1"));) // FUNCTION: SHH 0x10b96a40
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, TFrameRangeCondition condition(116, -1, -1), ) // FUNCTION: SHH 0x10b96b30
 SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Order_Knife_GR, char_script_Human) // FUNCTION: SHH 0x10b96b50
 
@@ -1497,10 +1500,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Order_Pipe_GR) // FUNCTION: SHH 0x10b96
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TFrameRangeCondition condition(0, 36, -1), ) // FUNCTION: SHH 0x10b97020
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TFrameRangeCondition condition(37, 37, 0), ) // STUB: SHH 0x10b97040 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TFrameRangeCondition condition(37, 37, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("PipeToKnee"), TIDStringLiteral("bind_rightUpLeg"));) // FUNCTION: SHH 0x10b97040
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TFrameRangeCondition condition(38, 86, -1), ) // FUNCTION: SHH 0x10b97130
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TFrameRangeCondition condition(87, 87, 0), ) // STUB: SHH 0x10b97150 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TFrameRangeCondition condition(87, 87, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("PipeFinisherBlood"), TIDStringLiteral("bind_head"));) // FUNCTION: SHH 0x10b97150
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, TFrameRangeCondition condition(88, -1, -1), ) // FUNCTION: SHH 0x10b97240
 SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human) // FUNCTION: SHH 0x10b97260
@@ -1543,7 +1546,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Order_Axe_GR) // FUNCTION: SHH 0x10b973
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Axe_GR, char_script_Human, TFrameRangeCondition condition(0, 53, -1), ) // FUNCTION: SHH 0x10b97690
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Axe_GR, char_script_Human, TFrameRangeCondition condition(54, 54, 0), ) // STUB: SHH 0x10b976b0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Axe_GR, char_script_Human, TFrameRangeCondition condition(54, 54, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("AxeFinisherBlood"), TIDStringLiteral("bind_head"));) // FUNCTION: SHH 0x10b976b0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Order_Axe_GR, char_script_Human, TFrameRangeCondition condition(55, -1, -1), ) // FUNCTION: SHH 0x10b977a0
 SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Order_Axe_GR, char_script_Human) // FUNCTION: SHH 0x10b977c0
@@ -1566,7 +1569,7 @@ SCRIPT_SEQUENCE_INIT(seq_Saw_HeavyEnder_GR) // FUNCTION: SHH 0x10b97840
 
 SCRIPT_SEQUENCE_EVENTS(seq_Saw_HeavyEnder_GR) // FUNCTION: SHH 0x10b97890
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b97970
-	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b97990 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 0x20000000); if ((c.Player_Controlled() && c.GetID() == c.GetPlayerID()) || c.AI_GetTargetCharClass() == 1) { GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("SawEnderLoop_Player_Start"), TIDStringLiteral("bind_spine2")); } else { GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("SawEnderLoop_Start"), TIDStringLiteral("bind_spine2")); } c.bDoNotPlayDeathDialog = true; c.PlayDialogLine("EFL", 0, true, true, 0);) // FUNCTION: SHH 0x10b97990
 
 
 
@@ -1582,7 +1585,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Saw_HeavyEnder_GR) // FUNCTION: SHH 0x10b97890
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10b97bb0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("SawEnderLoop_End"), TIDStringLiteral("bind_spine2")); c.Damage(999.0f, 0);) // FUNCTION: SHH 0x10b97bb0
 
 
 
@@ -1620,16 +1623,16 @@ SCRIPT_SEQUENCE_INIT(seq_Nurse_Grapple_GR) // FUNCTION: SHH 0x10b97dc0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Nurse_Grapple_GR) // FUNCTION: SHH 0x10b97e70
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Grapple_GR, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b97f30
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Grapple_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10b97f50 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Grapple_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("ShoulderStab"), TIDStringLiteral("bind_rightShoulder")); c.Damage(15.0f, 0);) // FUNCTION: SHH 0x10b97f50
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Grapple_GR, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b98050
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_Grapple_GR, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b98080
-SCRIPT_SEQUENCE_TICK(seq_Nurse_Grapple_GR, char_script_Human) // STUB: SHH 0x10b980a0 // seqgen: tick unexpected prologue
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Nurse_Grapple_GR, char_script_Human) // FUNCTION: SHH 0x10b980a0
+	if (c.Sequence_GetTick(0) == 45)
+	{
+		GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("Stab"), TIDStringLiteral("bind_rightShoulder"));
+	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Grapple_GR)

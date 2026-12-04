@@ -399,7 +399,7 @@ int TSwarmAttachmentManager::GetNextAttachment(bool available, int startingSwarm
 
 
 
-void TSwarmAttachmentManager::StopFlying() // STUB: SHH 0x10cea230 // The character lookup, assertion and physics-controller removal await byte verification.
+void TSwarmAttachmentManager::StopFlying() // FUNCTION: SHH 0x10cea230
 {
 	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
 	ASSERT(pMe);
@@ -545,7 +545,7 @@ void TSwarmAttachmentManager::StopFlying() // STUB: SHH 0x10cea230 // The charac
 
 
 
-const char* TSwarmAttachmentManager::GetDetachSequence(int attachID) const // STUB: SHH 0x10cea9c0 // Attachment bounds and occupancy asserts await byte verification.
+const char* TSwarmAttachmentManager::GetDetachSequence(int attachID) const // FUNCTION: SHH 0x10cea9c0
 {
 	ASSERTMSG(attachID >= 0 && attachID < sm_bones.Length(), "invalid bone id in TSwarmAttachmentManager::GetDetachSequence");
 	if (attachID < 0 || attachID >= sm_bones.Length())
@@ -592,7 +592,7 @@ const char* TSwarmAttachmentManager::GetDetachSequence(int attachID) const // ST
 
 
 
-short TSwarmAttachmentManager::GetAttachSequence(int attachID) const // STUB: SHH 0x10ceac90 // Attachment bounds and claim asserts await byte verification.
+short TSwarmAttachmentManager::GetAttachSequence(int attachID) const // FUNCTION: SHH 0x10ceac90
 {
 	ASSERTMSG(attachID >= 0 && attachID < sm_bones.Length(), "invalid bone id in TSwarmAttachmentManager::GetAttachSequence");
 	if (attachID < 0 || attachID >= sm_bones.Length())
@@ -605,7 +605,7 @@ short TSwarmAttachmentManager::GetAttachSequence(int attachID) const // STUB: SH
 
 
 
-int TSwarmAttachmentManager::GetBugOnAttachment(int attachmentID) const // STUB: SHH 0x10ceadc0 // Attachment bounds and occupancy asserts await byte verification.
+int TSwarmAttachmentManager::GetBugOnAttachment(int attachmentID) const // FUNCTION: SHH 0x10ceadc0
 {
 	ASSERTMSG(sm_bones.Length() == 0 || (attachmentID >= 0 && attachmentID < sm_bones.Length()), "invalid bone id in TSwarmAttachmentManager::GetBugOnAttachment");
 	if (sm_bones.Length() == 0 || attachmentID < 0 || attachmentID >= sm_bones.Length())

@@ -3,7 +3,7 @@
 #include "SHV_SequenceCategories.h"
 #include "AutoGenCharSeq.h"
 #include "../../Slayer/Standard/StdMathTrig.h"
-
+#include "../../SrcCore/GCore/AIBrain.h"
 
 
 
@@ -133,7 +133,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Dazed_Idle) // FUNCTION: SHH 0x109745d0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Dazed_Idle, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.FX_SpawnTransient(c.fxFeralDrool, TIDStringLiteral("IDS_FX_FERAL_DROOL01")); c.FX_AttachBone(c.fxFeralDrool, TIDStringLiteral("snarl"), false, 0); c.FX_SendEvent(c.fxFeralDrool, PEM_TRIGGER);) // FUNCTION: SHH 0x109746d0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Dazed_Idle, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x109747b0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Dazed_Idle, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.FX_SendEvent(c.fxFeralDrool, PEM_UNTRIGGER); if (c.IsNextSequence(sq_idx_Feral_Dazed_Idle)) { c.iTimeSpentInSeq++; } else { c.iTimeSpentInSeq = 0; }) // STUB: SHH 0x109747b0
 
 
 
@@ -465,16 +465,16 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnL) // FUNCTION: SHH 0x10976570
 
 		c.Blend(sq_idx_Feral_Idle, 0, 10, false);) // FUNCTION: SHH 0x109766f0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10976740
-SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL, char_script_Feral) // STUB: SHH 0x10976760 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL, char_script_Feral) // STUB: SHH 0x10976760
+	TVector vFaceDir = c.AI_GetBrain().Get_MoveDir();
+	if (vFaceDir.IsZero()) { c.AI_GetFacingDirWorld(vFaceDir, 0); }
+	bool bRotated = false;
+	if (!vFaceDir.IsZero())
+	{
+		float ang = c.AI_GetAngleToFacing(vFaceDir);
+		if (MAbs(ang) > 15.0) { c.Rotate_TowardsFacing(vFaceDir, 200.0f, false, false); bRotated = true; }
+	}
+	if (!bRotated) { c.BlendFromCommittedState(-1, -1); }
 
 
 
@@ -518,16 +518,16 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR) // FUNCTION: SHH 0x109769b0
 
 		c.Blend(sq_idx_Feral_Idle, 0, 10, false);) // FUNCTION: SHH 0x10976b30
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10976b80
-SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR, char_script_Feral) // STUB: SHH 0x10976ba0 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR, char_script_Feral) // STUB: SHH 0x10976ba0
+	TVector vFaceDir = c.AI_GetBrain().Get_MoveDir();
+	if (vFaceDir.IsZero()) { c.AI_GetFacingDirWorld(vFaceDir, 0); }
+	bool bRotated = false;
+	if (!vFaceDir.IsZero())
+	{
+		float ang = c.AI_GetAngleToFacing(vFaceDir);
+		if (MAbs(ang) > 15.0) { c.Rotate_TowardsFacing(vFaceDir, 200.0f, false, false); bRotated = true; }
+	}
+	if (!bRotated) { c.BlendFromCommittedState(-1, -1); }
 
 
 
@@ -571,10 +571,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnL_Stalk) // FUNCTION: SHH 0x10976df0
 
 		c.Blend(sq_idx_Feral_IdleL, 0, 0, false);) // FUNCTION: SHH 0x10977030
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_Stalk, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10977080
-SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_Stalk, char_script_Feral) // STUB: SHH 0x109770a0 // seqgen: tick unexpected prologue
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_Stalk, char_script_Feral) // FUNCTION: SHH 0x109770a0
+	TVector vFacing;
+	c.AI_GetFacingToTarget(vFacing);
+	if (!vFacing.IsZero()) { c.Rotate_TowardsFacing(vFacing, 250.0f, false, false); }
 
 
 
@@ -609,10 +609,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_Stalk) // FUNCTION: SHH 0x109771d0
 
 		c.Blend(sq_idx_Feral_IdleR, 0, 0, false);) // FUNCTION: SHH 0x10977410
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_Stalk, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10977460
-SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_Stalk, char_script_Feral) // STUB: SHH 0x10977480 // seqgen: tick unexpected prologue
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_Stalk, char_script_Feral) // FUNCTION: SHH 0x10977480
+	TVector vFacing;
+	c.AI_GetFacingToTarget(vFacing);
+	if (!vFacing.IsZero()) { c.Rotate_TowardsFacing(vFacing, 250.0f, false, false); }
 
 
 
@@ -877,7 +877,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleF_Turn_IdleR) // FUNCTION: SHH 0x10978d10
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Turn_IdleR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10978fb0
 SCRIPT_SEQUENCE_TICK(seq_Feral_IdleF_Turn_IdleR, char_script_Feral) // FUNCTION: SHH 0x10978fd0
-	if (c.stalkTarget && c.Sequence_GetTick(0) >= 40 && MAbs(c.Target_Angle(0)) > 15.0f)
+	if (c.stalkTarget && c.Sequence_GetTick(0) >= 40 && MAbs(c.Target_Angle(0)) > 15.0)
 	{
 		c.Anim_Translate(false, false, true);
 		c.Rotate_FaceTarget(c.stalkTarget, 800.0f, 0, 0.0f);
@@ -920,7 +920,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleF_Turn_IdleL) // FUNCTION: SHH 0x10979120
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Turn_IdleL, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109793c0
 SCRIPT_SEQUENCE_TICK(seq_Feral_IdleF_Turn_IdleL, char_script_Feral) // FUNCTION: SHH 0x109793e0
-	if (c.stalkTarget && c.Sequence_GetTick(0) >= 40 && MAbs(c.Target_Angle(0)) > 15.0f)
+	if (c.stalkTarget && c.Sequence_GetTick(0) >= 40 && MAbs(c.Target_Angle(0)) > 15.0)
 	{
 		c.Anim_Translate(false, false, true);
 		c.Rotate_FaceTarget(c.stalkTarget, 800.0f, 0, 0.0f);
@@ -1128,10 +1128,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnL_180) // FUNCTION: SHH 0x1097a500
 
 		c.Blend(sq_idx_Feral_Idle, 0, 10, false);) // FUNCTION: SHH 0x1097a660
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097a6b0
-SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_180, char_script_Feral) // STUB: SHH 0x1097a6d0 // seqgen: tick unexpected prologue
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_180, char_script_Feral) // FUNCTION: SHH 0x1097a6d0
+	TVector vFacing;
+	c.AI_GetFacingToTarget(vFacing);
+	if (!vFacing.IsZero()) { c.Rotate_TowardsFacing(vFacing, 250.0f, false, false); }
 
 
 
@@ -1164,16 +1164,16 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_180_Nav) // FUNCTION: SHH 0x1097a800
 
 		c.Blend(sq_idx_Feral_Idle, 0, 10, false);) // FUNCTION: SHH 0x1097a960
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Nav, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097a9b0
-SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_180_Nav, char_script_Feral) // STUB: SHH 0x1097a9d0 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_180_Nav, char_script_Feral) // STUB: SHH 0x1097a9d0
+	TVector vFaceDir = c.AI_GetBrain().Get_MoveDir();
+	if (vFaceDir.IsZero()) { c.AI_GetFacingDirWorld(vFaceDir, 0); }
+	bool bRotated = false;
+	if (!vFaceDir.IsZero())
+	{
+		float ang = c.AI_GetAngleToFacing(vFaceDir);
+		if (MAbs(ang) > 15.0) { c.Rotate_TowardsFacing(vFaceDir, 200.0f, false, false); bRotated = true; }
+	}
+	if (!bRotated) { c.BlendFromCommittedState(-1, -1); }
 
 
 
@@ -1214,16 +1214,16 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnL_180_Nav) // FUNCTION: SHH 0x1097ac20
 
 		c.Blend(sq_idx_Feral_Idle, 0, 10, false);) // FUNCTION: SHH 0x1097ad80
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_180_Nav, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097add0
-SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_180_Nav, char_script_Feral) // STUB: SHH 0x1097adf0 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_180_Nav, char_script_Feral) // STUB: SHH 0x1097adf0
+	TVector vFaceDir = c.AI_GetBrain().Get_MoveDir();
+	if (vFaceDir.IsZero()) { c.AI_GetFacingDirWorld(vFaceDir, 0); }
+	bool bRotated = false;
+	if (!vFaceDir.IsZero())
+	{
+		float ang = c.AI_GetAngleToFacing(vFaceDir);
+		if (MAbs(ang) > 15.0) { c.Rotate_TowardsFacing(vFaceDir, 200.0f, false, false); bRotated = true; }
+	}
+	if (!bRotated) { c.BlendFromCommittedState(-1, -1); }
 
 
 
@@ -1265,10 +1265,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_180) // FUNCTION: SHH 0x1097b040
 
 		c.Blend(sq_idx_Feral_Idle, 0, 10, false);) // FUNCTION: SHH 0x1097b1a0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1097b1f0
-SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_180, char_script_Feral) // STUB: SHH 0x1097b210 // seqgen: tick unexpected prologue
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_180, char_script_Feral) // FUNCTION: SHH 0x1097b210
+	TVector vFacing;
+	c.AI_GetFacingToTarget(vFacing);
+	if (!vFacing.IsZero()) { c.Rotate_TowardsFacing(vFacing, 250.0f, false, false); }
 
 
 
@@ -1306,13 +1306,13 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_180_Hop) // FUNCTION: SHH 0x1097b340
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TFrameRangeCondition condition(16, 16, 0), bRotating = true;) // FUNCTION: SHH 0x1097b5c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TFrameRangeCondition condition(17, -1, -1), ) // FUNCTION: SHH 0x1097b5e0
-SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_180_Hop, char_script_Feral) // STUB: SHH 0x1097b600 // seqgen: tick unexpected prologue
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_180_Hop, char_script_Feral) // FUNCTION: SHH 0x1097b600
+	if (bRotating)
+	{
+		TVector vFacing;
+		c.AI_GetFacingToTarget(vFacing);
+		if (!vFacing.IsZero()) { c.Rotate_TowardsFacing(vFacing, 200.0f, false, false); }
+	}
 
 
 
@@ -1353,16 +1353,16 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_90_Hop) // FUNCTION: SHH 0x1097b740
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TFrameRangeCondition condition(16, 16, 0), bRotating = true;) // FUNCTION: SHH 0x1097b9c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TFrameRangeCondition condition(17, -1, -1), ) // FUNCTION: SHH 0x1097b9e0
-SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_90_Hop, char_script_Feral) // STUB: SHH 0x1097ba00 // seqgen: tick statement
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_90_Hop, char_script_Feral) // STUB: SHH 0x1097ba00
+	if (bRotating)
+	{
+		const TVector& vMoveDir = c.AI_GetBrain().Get_MoveDir();
+		if (!vMoveDir.IsZero())
+		{
+			float ang = c.AI_GetAngleToFacing(vMoveDir);
+			if (MAbs(ang) > 1.0) { c.Rotate_TowardsFacing(vMoveDir, 250.0f, false, false); }
+		}
+	}
 
 
 
@@ -1430,16 +1430,16 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnL_90_Hop) // FUNCTION: SHH 0x1097be10
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TFrameRangeCondition condition(16, 16, 0), bRotating = true;) // FUNCTION: SHH 0x1097c080
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TFrameRangeCondition condition(17, -1, -1), ) // FUNCTION: SHH 0x1097c0a0
-SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_90_Hop, char_script_Feral) // STUB: SHH 0x1097c0c0 // seqgen: tick statement
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_90_Hop, char_script_Feral) // STUB: SHH 0x1097c0c0
+	if (bRotating)
+	{
+		const TVector& vMoveDir = c.AI_GetBrain().Get_MoveDir();
+		if (!vMoveDir.IsZero())
+		{
+			float ang = c.AI_GetAngleToFacing(vMoveDir);
+			if (MAbs(ang) > 1.0) { c.Rotate_TowardsFacing(vMoveDir, 250.0f, false, false); }
+		}
+	}
 
 
 

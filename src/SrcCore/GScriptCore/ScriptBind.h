@@ -31,9 +31,19 @@ struct TAnimBind {
 	TAnimBind(); // scriptbind.cpp:236
 }; // sizeof 0x10
 
+enum GlobalScriptBindTypes
+{
+	ScriptBindType_Level = 0,
+	ScriptBindType_Character = 1,
+	ScriptBindType_IMS = 2,
+	ScriptBindType_Weapon = 3,
+	GlobalScriptBindType_Count = 4
+};
+
 struct TScriptBindList
 {
 	TArray<TScriptBind> m_Binds;
+
 	void XML_Serialize(TXMLPropertyFormatter& formatter);
 	const TScriptBind* FindScriptBind(const char* pszBindName) const;
 };
@@ -41,33 +51,10 @@ struct TScriptBindList
 struct TInteractiveMeshScriptBindsXML
 {
 	TArray<TInteractiveMeshScriptBind> m_dBind;
+
 	TInteractiveMeshScriptBindsXML();
 	void XML_Serialize(TXMLPropertyFormatter& f);
 	TInteractiveMeshScriptBind* FindScriptBind(const TIDString& idsSequence);
-};
-
-struct TScriptBindInstanceCounter;
-namespace scripting { struct TSequence; }
-
-struct TScriptBindSystem
-{
-	TScriptBindList m_BindList;
-	TInteractiveMeshScriptBindsXML m_bindsXML;
-	TInteractiveMeshScriptBind* GetIMSScriptBind(const TIDString& idsSequenceName);
-	void Deserialize();
-	void XML_Serialize(TXMLPropertyFormatter& formatter);
-	void LevelInit();
-	void ExcludeSequences(TArray<unsigned int>* pCategoryArray);
-	void ExcludeAllScriptBindSequences();
-	static TScriptBindSystem* GetSingleton();
-	void SetInstanceCounter(TScriptBindInstanceCounter* pCounter) { m_pInstanceCounter = pCounter; }
-	TScriptBindInstanceCounter* GetInstanceCounter();
-
-private:
-	TScriptBindSystem();
-	void LevelInitScriptBind(TScriptBind& rBind);
-	bool CheckScriptBind(scripting::TSequence* pSequence);
-	TScriptBindInstanceCounter* m_pInstanceCounter;
 };
 
 struct TScriptBindNameList
@@ -88,6 +75,33 @@ struct TScriptBindNameIDList
 
 private:
 	TArray<TIDString> m_NameList;
+};
+
+struct TScriptBindInstanceCounter;
+namespace scripting { struct TSequence; }
+
+struct TScriptBindSystem
+{
+	TScriptBindList m_BindList;
+	TInteractiveMeshScriptBindsXML m_bindsXML;
+
+	TInteractiveMeshScriptBind* GetIMSScriptBind(const TIDString& idsSequenceName);
+	void Deserialize();
+	void XML_Serialize(TXMLPropertyFormatter& formatter);
+	void LevelInit();
+	void FlagScriptBoundResources();
+	void ExcludeSequences(TArray<unsigned int>* pCategoryArray);
+	void ExcludeAllScriptBindSequences();
+	static TScriptBindSystem* GetSingleton();
+	void SetInstanceCounter(TScriptBindInstanceCounter* pCounter) { m_pInstanceCounter = pCounter; }
+	TScriptBindInstanceCounter* GetInstanceCounter();
+
+private:
+	TScriptBindSystem();
+	void LevelInitScriptBind(TScriptBind& rBind);
+	bool CheckScriptBind(scripting::TSequence* pSequence);
+
+	TScriptBindInstanceCounter* m_pInstanceCounter;
 };
 
 struct TScriptBindInstanceCounter

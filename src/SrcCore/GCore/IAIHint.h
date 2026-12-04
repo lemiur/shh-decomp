@@ -113,6 +113,15 @@ enum EAITacticsStrictnessLevel {
 	TACTICS_Strict = 2,
 };
 
+
+
+
+
+
+
+
+
+// Member offsets in the comments are PC (X360 + 0x10 from IInstance).
 struct IAIHint : public IEntity /* +0x0 */ {
 	INSTANCE_DECLARE(IAIHint, IEntity, false) // iaihint.h:212
 	IAIHint(); // iaihint.cpp:85
@@ -126,11 +135,11 @@ struct IAIHint : public IEntity /* +0x0 */ {
 	virtual void HandleDeparture(TAI* pAI); // vtbl slot 153, iaihint.cpp:514
 	virtual void HandleUseBegin(TAI* pAI); // vtbl slot 154, iaihint.cpp:395
 	virtual void HandleUseComplete(TAI* pAI); // vtbl slot 155, iaihint.cpp:400
-	virtual bool CanHintMove() { return true; } // vtbl slot 156, iaihint.h:229 // STUB: SHH 0x106b4230
+	virtual bool CanHintMove() { return true; } // vtbl slot 156, iaihint.h:229 // FUNCTION: SHH 0x106b4230
 	virtual void Tick(const TGTickParams& params); // override, iaihint.cpp:128
 	virtual void RenderDebug(); // vtbl slot 157, iaihint.cpp:925
 	virtual const TVector& GetHintUsePosition(TAI* pAI); // vtbl slot 158, iaihint.cpp:448
-	virtual IAIHint* SelectDelegateHint(TAI* pAI, const TVector* pAttractPos, const TVector* pRepelPos, bool bClaimAutomatically) { return 0; } // vtbl slot 159, iaihint.h:239 // STUB: SHH 0x106b4240
+	virtual IAIHint* SelectDelegateHint(TAI* pAI, const TVector* pAttractPos, const TVector* pRepelPos, bool bClaimAutomatically) { return 0; } // vtbl slot 159, iaihint.h:239 // FUNCTION: SHH 0x106b4240
 	bool VariableConditionsMet(TAI* pAI); // iaihint.cpp:557
 	bool SatisfiesVariables(TAI* pAI); // iaihint.cpp:580
 	bool DisatisfiesVariables(TAI* pAI); // iaihint.cpp:585
@@ -138,20 +147,42 @@ struct IAIHint : public IEntity /* +0x0 */ {
 	virtual bool GetUsageParams(TAI* pAI, const THintUsageRequest& request, THintUsageResponse& response); // vtbl slot 161, iaihint.cpp:347
 	virtual void Trigger(); // override, iaihint.cpp:956
 	virtual void UnTrigger(); // override, iaihint.cpp:1004
-	virtual void TriggerCharacter(ICharacter* pCharacter); // vtbl slot 143, iaihint.cpp:984
-	virtual void UnTriggerCharacter(ICharacter* pCharacter); // vtbl slot 144, iaihint.cpp:1025
-	virtual bool ValidForCharacter(ICharacter* pCharacter); // vtbl slot 145, iaihint.cpp:599
-	bool IsCombatHint();
-	EAIHintType GetHintType() const { return m_eHintType; }
-	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList);
-	virtual const char* SlayEd_QueryDrawSpriteID();
-	virtual void SlayEd_Init();
-	virtual void SlayEd_Select(bool bSelected);
-	virtual bool IsExportable() const;
+	virtual void TriggerCharacter(ICharacter* pCharacter); // vtbl slot 162, iaihint.cpp:984
+	virtual void UnTriggerCharacter(ICharacter* pCharacter); // vtbl slot 163, iaihint.cpp:1025
+	const TVector& Facing() const; // iaihint.cpp:227
+	virtual bool ValidForCharacter(ICharacter* pCharacter); // vtbl slot 164, iaihint.cpp:599
+	bool IsCombatHint(); // iaihint.cpp:1157
+	bool RequiresArmedWeapon() const { return m_bRequiresArmedWeapon; } // iaihint.h:262
+	bool MustObeyFacing() const { return m_bObeyFacing; } // iaihint.h:263
+	bool OneAtATime() const { return m_bOneAtATime; } // iaihint.h:264
+	bool AllCharactersAllowed() const { return m_bAllCharacters; } // iaihint.h:265
+	float GetOffset() const { return m_fOffset; } // iaihint.h:266
+	EAIHintType GetHintType() const { return m_eHintType; } // iaihint.h:267
+	EAIMoveUrgency GetMoveUrgency() const { return (EAIMoveUrgency)m_eUrgency; } // iaihint.h:268
+	bool CanAttackDuringTask() const { return (m_taskFlags & TASKFLAG_AllowAttacking) != 0; } // iaihint.h:269
+	bool AllowFormationsDuringTask() const { return (m_taskFlags & TASKFLAG_DisallowFormation) == 0; } // iaihint.h:270
+	bool CancelIfAttacked() const { return (m_taskFlags & TASKFLAG_CancelIfAttacked) != 0; } // iaihint.h:271
+	bool CancelIfEnemySpotted() const { return (m_taskFlags & TASKFLAG_CancelIfEnemySpotted) != 0; } // iaihint.h:272
+	bool CancelIfEnemyDetected() const { return (m_taskFlags & TASKFLAG_CancelIfEnemyDetected) != 0; } // iaihint.h:273
+	bool CancelIfSquadMemberDies() const { return (m_taskFlags & TASKFLAG_CancelIfSquadMemberDies) != 0; } // iaihint.h:274
+	bool CancelIfEnemyHeard() const { return (m_taskFlags & TASKFLAG_CancelIfEnemyHeard) != 0; } // iaihint.h:275
+	bool CanUseAutonomously() const { return m_bUseAutonomously; } // iaihint.h:276
+	const TArray<TAIHintDependency>& GetDependencies() { return m_dDependencies; } // iaihint.h:278
+	bool IsEnabled() { return m_bEnabled; } // iaihint.h:280
+	void Enable(bool bEnabled) { m_bEnabled = bEnabled; } // iaihint.h:281
+	static bool IsPointTacticallyValid(const IAIHint* pHint, float fSafetyRadius, float fHintFOV, TAI* pAI, const TVector& vPos, EAITacticsStrictnessLevel eStrictness); // iaihint.cpp:1051
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList); // override on PC, iaihint.cpp:873
+	virtual const char* SlayEd_QueryDrawSpriteID(); // override on PC, iaihint.cpp:911
+	virtual void SlayEd_Init(); // override on PC, iaihint.cpp:807
+	virtual void SlayEd_Select(bool bSelected); // override on PC, iaihint.cpp:814
 	virtual void SerializeProperties(TArchive& aArchive); // override, iaihint.cpp:711
 	virtual void Prop_Serialize(); // override, iaihint.cpp:716
 	virtual void Script_Setup(); // override, iaihint.cpp:780
+	virtual bool IsExportable() const { return true; } // override on PC // FUNCTION: SHH 0x106b4260
+	void SlayEdRefresh(); // iaihint.cpp:822
 protected:
+	bool VerifyLiveObjects(); // iaihint.cpp:297
+	bool ValidForClass(EAICharClass eClass); // iaihint.cpp:691
 	TArray<TAIHintDependency> m_dDependencies; /* +0x220 */
 	TArray<TAIConditionProps> m_dConditions; /* +0x240 */
 	bool m_bAlignToGround; /* +0x260 */
@@ -164,8 +195,7 @@ protected:
 	bool m_bRequiresArmedWeapon; /* +0x26F */
 	bool m_bUseAutonomously; /* +0x270 */
 	unsigned int m_eUrgency; /* +0x274 */
-	enum EHintTaskFlags
-	{
+	enum EHintTaskFlags {
 		TASKFLAG_None = 0,
 		TASKFLAG_AllowAttacking = 1,
 		TASKFLAG_CancelIfAttacked = 2,
@@ -173,8 +203,8 @@ protected:
 		TASKFLAG_CancelIfEnemySpotted = 8,
 		TASKFLAG_CancelIfEnemyHeard = 16,
 		TASKFLAG_CancelIfSquadMemberDies = 32,
-		TASKFLAG_DisallowFormation = 64
-	};
+		TASKFLAG_DisallowFormation = 64,
+	}; // sizeof 0x4
 	unsigned int m_taskFlags; /* +0x278 */
 	TArray<IInstancePtr<ICharacter> > m_dTaskCharacters; /* +0x27C */
 	TArray<IInstancePtr<IObject> > m_dTriggerOnComplete; /* +0x29C */
@@ -188,6 +218,8 @@ protected:
 	float m_fProhibitTimeAfterCompletionMe; /* +0x360 */
 	float m_fDisabledUntil; /* +0x364 */
 public:
+	// The PDB lists this struct under protected. Its explicit instantiations of TProperty_GroupList and TArray name it
+	// from file scope, which VC8 rejects for a protected name, so it is public here (the bytes do not record access).
 	struct TLiveObjectData {
 		TLiveObjectData() : m_pLiveObject(0), m_fMinHealth(1.0f) {} // iaihint.h:356
 		IInstancePtr<IMesh> m_pLiveObject; /* +0x000 */
@@ -195,7 +227,7 @@ public:
 		void Prop_Serialize(TScriptDef* pScriptDef); // iaihint.cpp:766
 	}; // sizeof 0x8
 protected:
-	TArray<TLiveObjectData> m_dLiveObjects; /* +0x368 */
+	TArray<IAIHint::TLiveObjectData> m_dLiveObjects; /* +0x368 */
 }; // sizeof 0x390 (X360: 0x380)
 
 #endif

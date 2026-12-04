@@ -1,9 +1,9 @@
 // SHV_Asphyxia_SeqGrapple.cpp
 #include "SHV_AsphyxiaCharacter.h"
 #include "AutoGenCharSeq.h"
-
-
-
+// flags: /D GCORE_IMPORT
+#include "IWoundManager.h"
+#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 
 
 
@@ -43,7 +43,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_Grab_Attempt) // FUNCTION: SHH 0x10a80350
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Grab_Attempt, char_script_Asphyxia, TFrameRangeCondition condition(59, 60, -1), ) // FUNCTION: SHH 0x10a80830
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_Grab_Attempt, char_script_Asphyxia, TFrameRangeCondition condition(61, 61, 0), ) // STUB: SHH 0x10a80850 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_Grab_Attempt, char_script_Asphyxia, TFrameRangeCondition condition(61, 61, 0), c.Coll_EnableOffensive(c.m_capsule_DrightForearm_A, false); c.Coll_EnableOffensive(c.m_capsule_DleftForearm_A, false); c.Coll_CapsuleScale(c.m_capsule_DrightForearm_A, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_DleftForearm_A, 1.0f, 1.0f); c.FX_SpawnTransient(c.fxAsphAttackEvent, TIDStringLiteral("IDS_FX_ASPHYXIA_BODYFALL")); c.FX_AttachBone(c.fxAsphAttackEvent, TIDStringLiteral("jaw"), false, 0); c.FX_SetOffset(c.fxAsphAttackEvent, 0.0f, -15.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1); c.FX_SendEvent(c.fxAsphAttackEvent, PEM_TRIGGER); c.FX_CreateDecal("BloodDecal", TAttachmentInfo(c.GetMyID(), TIDString("jaw")), TXYZ(0.0f, -1.0f, 0.0f), 300.0f); c.ClearImmunity(0);) // STUB: SHH 0x10a80850
 
 
 
@@ -170,7 +170,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_GA_Asph_Strug_Win) // FUNCTION: SHH 0x10a815b0
 
 		c.Blend(sq_idx_Asph_Taunt2, 10, 0, false);) // FUNCTION: SHH 0x10a81790
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Win, char_script_Asphyxia, TFrameRangeCondition condition(0, 18, -1), ) // FUNCTION: SHH 0x10a817d0
-	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Win, char_script_Asphyxia, TFrameRangeCondition condition(19, 19, 0), ) // STUB: SHH 0x10a817f0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Win, char_script_Asphyxia, TFrameRangeCondition condition(19, 19, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("PipeBlood"), TIDStringLiteral("leftBreast_A"));) // FUNCTION: SHH 0x10a817f0
 	SCRIPT_SEQUENCE_EVENT(seq_GA_Asph_Strug_Win, char_script_Asphyxia, TFrameRangeCondition condition(20, -1, -1), ) // FUNCTION: SHH 0x10a818e0
 SCRIPT_SEQUENCE_TICK(seq_GA_Asph_Strug_Win, char_script_Asphyxia) // FUNCTION: SHH 0x10a81900
 

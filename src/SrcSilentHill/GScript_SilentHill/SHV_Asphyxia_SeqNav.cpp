@@ -1,7 +1,7 @@
 // SHV_Asphyxia_SeqNav.cpp
 #include "SHV_AsphyxiaCharacter.h"
 #include "AutoGenCharSeq.h"
-
+#include "StdMathTrig.h"
 
 
 
@@ -195,7 +195,7 @@ SCRIPT_SEQUENCE_INIT(seq_Asph_TurnL) // FUNCTION: SHH 0x10a82ec0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Asph_TurnL) // FUNCTION: SHH 0x10a82f00
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_TurnL, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a82fc0
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_TurnL, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a82fe0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_TurnL, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), TVector vFacing; c.AI_GetFacingToTarget(vFacing); c.fTurnOffset = MAbs(c.AI_GetAngleToFacing(vFacing));) // FUNCTION: SHH 0x10a82fe0
 
 
 
@@ -224,7 +224,7 @@ SCRIPT_SEQUENCE_INIT(seq_Asph_TurnR) // FUNCTION: SHH 0x10a83170
 
 SCRIPT_SEQUENCE_EVENTS(seq_Asph_TurnR) // FUNCTION: SHH 0x10a831b0
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_TurnR, char_script_Asphyxia, TDummyCondition condition, ) // FUNCTION: SHH 0x10a83270
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_TurnR, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a83290 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_TurnR, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::Enter), TVector vFacing; c.AI_GetFacingToTarget(vFacing); c.fTurnOffset = MAbs(c.AI_GetAngleToFacing(vFacing));) // FUNCTION: SHH 0x10a83290
 
 
 

@@ -1,8 +1,8 @@
 // SHV_Siam_SeqReaction.cpp
 #include "SHV_SiamCharacter.h"
 #include "AutoGenCharSeq.h"
-
-
+// flags: /D GCORE_IMPORT
+#include "IWoundManager.h"
 
 
 
@@ -122,13 +122,13 @@ SCRIPT_SEQUENCE_EVENTS(seq_GR_SAM_Knife_Finish) // FUNCTION: SHH 0x10a59570
 	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Knife_Finish, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10a598c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Knife_Finish, char_script_Siam, TFrameRangeCondition condition(0, 54, -1), ) // FUNCTION: SHH 0x10a59900
-	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Knife_Finish, char_script_Siam, TFrameRangeCondition condition(55, 55, 0), ) // STUB: SHH 0x10a59920 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Knife_Finish, char_script_Siam, TFrameRangeCondition condition(55, 55, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0xf000, TIDStringLiteral("KnifeKillStart"), TIDStringLiteral("bind_femSpine1"));) // FUNCTION: SHH 0x10a59920
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Knife_Finish, char_script_Siam, TFrameRangeCondition condition(56, 93, -1), ) // FUNCTION: SHH 0x10a59a10
-	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Knife_Finish, char_script_Siam, TFrameRangeCondition condition(94, 94, 0), ) // STUB: SHH 0x10a59a30 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Knife_Finish, char_script_Siam, TFrameRangeCondition condition(94, 94, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0xf000, TIDStringLiteral("KnifeKillHold"), TIDStringLiteral("bind_femSpine1"));) // FUNCTION: SHH 0x10a59a30
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Knife_Finish, char_script_Siam, TFrameRangeCondition condition(95, 177, -1), ) // FUNCTION: SHH 0x10a59b20
-	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Knife_Finish, char_script_Siam, TFrameRangeCondition condition(178, 178, 0), ) // STUB: SHH 0x10a59b40 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Knife_Finish, char_script_Siam, TFrameRangeCondition condition(178, 178, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0xf000, TIDStringLiteral("KnifeKillFinish"), TIDStringLiteral("bind_femSpine1"));) // FUNCTION: SHH 0x10a59b40
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Knife_Finish, char_script_Siam, TFrameRangeCondition condition(179, 243, -1), ) // FUNCTION: SHH 0x10a59c30
 	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Knife_Finish, char_script_Siam, TFrameRangeCondition condition(244, 244, 0),
@@ -159,10 +159,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_GR_SAM_Pipe_Finish) // FUNCTION: SHH 0x10a59d90
 	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Pipe_Finish, char_script_Siam, TFrameRangeCondition condition(40, 40, 0), c.FX_SpawnTransient(c.fxSiamArmImpact1, TIDStringLiteral("IDS_FX_BLOOD_SIAM_ARM_KNOCK")); c.FX_AttachBone(c.fxSiamArmImpact1, TIDStringLiteral("leftSquashA_9"), false, 0); c.FX_SendEvent(c.fxSiamArmImpact1, PEM_TRIGGER);) // FUNCTION: SHH 0x10a5a140
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Pipe_Finish, char_script_Siam, TFrameRangeCondition condition(41, 129, -1), ) // FUNCTION: SHH 0x10a5a220
-	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Pipe_Finish, char_script_Siam, TFrameRangeCondition condition(130, 130, 0), ) // STUB: SHH 0x10a5a240 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Pipe_Finish, char_script_Siam, TFrameRangeCondition condition(130, 130, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0xf000, TIDStringLiteral("PipeKillStart"), TIDStringLiteral("bind_femHips"));) // FUNCTION: SHH 0x10a5a240
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Pipe_Finish, char_script_Siam, TFrameRangeCondition condition(131, 262, -1), ) // FUNCTION: SHH 0x10a5a330
-	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Pipe_Finish, char_script_Siam, TFrameRangeCondition condition(263, 263, 0), ) // STUB: SHH 0x10a5a350 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Pipe_Finish, char_script_Siam, TFrameRangeCondition condition(263, 263, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0xf000, TIDStringLiteral("PipeKillFinish"), TIDStringLiteral("bind_femHips"));) // FUNCTION: SHH 0x10a5a350
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Pipe_Finish, char_script_Siam, TFrameRangeCondition condition(264, 339, -1), ) // FUNCTION: SHH 0x10a5a440
 	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Pipe_Finish, char_script_Siam, TFrameRangeCondition condition(340, 340, 0),
@@ -190,7 +190,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_GR_SAM_Axe_Finish) // FUNCTION: SHH 0x10a5a5b0
 	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Axe_Finish, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 536870912);) // FUNCTION: SHH 0x10a5a7b0
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Axe_Finish, char_script_Siam, TFrameRangeCondition condition(0, 60, -1), ) // FUNCTION: SHH 0x10a5a7f0
-	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Axe_Finish, char_script_Siam, TFrameRangeCondition condition(61, 61, 0), ) // STUB: SHH 0x10a5a810 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Axe_Finish, char_script_Siam, TFrameRangeCondition condition(61, 61, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0xf000, TIDStringLiteral("Decap"), TIDStringLiteral("bind_neck1"));) // FUNCTION: SHH 0x10a5a810
 
 	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Axe_Finish, char_script_Siam, TFrameRangeCondition condition(62, 191, -1), ) // FUNCTION: SHH 0x10a5a900
 	SCRIPT_SEQUENCE_EVENT(seq_GR_SAM_Axe_Finish, char_script_Siam, TFrameRangeCondition condition(192, 192, 0),
@@ -343,7 +343,7 @@ SCRIPT_SEQUENCE_INIT(seq_Saw_HeavyEnder_Siam_GR) // FUNCTION: SHH 0x10a5beb0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Saw_HeavyEnder_Siam_GR) // FUNCTION: SHH 0x10a5bf00
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Siam_GR, char_script_Siam, TDummyCondition condition, ) // FUNCTION: SHH 0x10a5bfe0
-	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Siam_GR, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a5c000 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Siam_GR, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.AI_GetTargetCharClass() == 1) { GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("SawEnderLoop_Player_Start"), TIDStringLiteral("bind_spine2")); } else { GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("SawEnderLoop_Start"), TIDStringLiteral("bind_spine2")); } c.Immunity(100, 0.0f, 0.0f, 0, false, 0x20000000);) // FUNCTION: SHH 0x10a5c000
 
 
 
@@ -353,7 +353,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Saw_HeavyEnder_Siam_GR) // FUNCTION: SHH 0x10a5bf00
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Siam_GR, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10a5c1e0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Siam_GR, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("SawEnderLoop_End"), TIDStringLiteral("bind_spine2")); c.ClearImmunity(0); c.Damage(999.0f, 0);) // FUNCTION: SHH 0x10a5c1e0
 
 
 

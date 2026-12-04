@@ -2,8 +2,8 @@
 #include "SHV_FeralCharacter.h"
 #include "AutoGenCharSeq.h"
 #include "SHV_SequenceCategories.h"
-
-
+// flags: /D GCORE_IMPORT
+#include "IWoundManager.h"
 
 
 
@@ -1360,7 +1360,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_R4_ElectricFence) // FUNCTION: SHH 0x1098c510
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TFrameRangeCondition condition(0, 0, 0), ) // FUNCTION: SHH 0x1098c8a0
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TFrameRangeCondition condition(1, 1, 0), ) // STUB: SHH 0x1098c8c0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TFrameRangeCondition condition(1, 1, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("ElectricFence"), TIDStringLiteral("spine4"));) // FUNCTION: SHH 0x1098c8c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TFrameRangeCondition condition(2, 4, -1), ) // FUNCTION: SHH 0x1098c9b0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_R4_ElectricFence, char_script_Feral, TFrameRangeCondition condition(5, 5, 0), if (c.Health_GetPoints() <= 0.0f) { c.bPlayOnGroundDeath = true; }) // FUNCTION: SHH 0x1098c9d0

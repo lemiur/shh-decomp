@@ -1,15 +1,10 @@
 #include "StdDynArray.hpp"
 #include "IInstancePtr.hpp"
 #include "ICharacter.h"
-struct ICharacter;
 #include "IAIHint.h"
-// FUNCTION: SHH 0x106b4860 ?FindItem@?$TArray@I@@QBE_NABIAAH@Z
-
-template bool TArray<unsigned int>::FindItem(unsigned int const&, int&)const ;
-
-#include "IInstancePtr.hpp"
-#include "StdDynArray.hpp"
-#include "IAIHint.h"
+#include "AIConditionMgr.h"
+#include "GObjects/GO.h"
+#include "GObjects/IMesh.h"
 #include "TProperty.h"
 #include "StdRTTI.h"
 #include "InstanceManager.h"
@@ -19,6 +14,259 @@ struct TAIHintDependency;
 struct TArchive;
 struct TProperty;
 struct TRTTI;
+
+// FUNCTION: SHH 0x106b4860 ?FindItem@?$TArray@I@@QBE_NABIAAH@Z
+template bool TArray<unsigned int>::FindItem(unsigned int const&, int&)const ;
+
+INSTANCE_IMPLEMENT(IAIHint, IEntity) // FUNCTION: SHH 0x106add00 // FUNCTION: SHH 0x106add10 // FUNCTION: SHH 0x106add20 // FUNCTION: SHH 0x106add30 // FUNCTION: SHH 0x106add40
+
+IAIHint::IAIHint() // FUNCTION: SHH 0x106add80
+	: m_bAlignToGround(true)
+	, m_bEnabled(true)
+	, m_eHintType(HINTTYPE_INVALID)
+	, m_fOffset(12.0f)
+	, m_bAllCharacters(true)
+	, m_bOneAtATime(true)
+	, m_bObeyFacing(true)
+	, m_bRequiresArmedWeapon(false)
+	, m_bUseAutonomously(true)
+	, m_eUrgency(1)
+	, m_taskFlags(TASKFLAG_None)
+	, m_bTriggerOnce(false)
+	, m_bTriggered(false)
+	, m_fProhibitTimeAfterCompletionAll(0.0f)
+	, m_fProhibitTimeAfterCompletionMe(0.0f)
+	, m_fDisabledUntil(0.0f)
+{
+}
+
+IAIHint::~IAIHint() // FUNCTION: SHH 0x106adf40
+{
+}
+
+bool IAIHint::Init() // FUNCTION: SHH 0x106ae040
+{
+	if (!IObject::Init())
+		return false;
+
+	if (m_driveVars.ShouldTick())
+		SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+
+	return true;
+}
+
+const TVector& IAIHint::Facing() const // FUNCTION: SHH 0x106aea80
+{
+	return Mtx_GetWorld().rz;
+}
+
+void IAIHint::HandleUseBegin(TAI* pAI) // FUNCTION: SHH 0x106aeed0
+{
+}
+
+const TVector& IAIHint::GetHintUsePosition(TAI* pAI) // FUNCTION: SHH 0x106af0d0
+{
+	return Mtx_GetPosition();
+}
+
+bool IAIHint::VariableConditionsMet(TAI* pAI) // STUB: SHH 0x106af560 // The condition loop reserves four fewer stack bytes than retail.
+{
+	if (!m_driveVars.VariableConditionsMet(pAI))
+		return false;
+
+	for (unsigned int i = 0; i < (unsigned int)m_dConditions.Length(); ++i)
+	{
+		TAIConditionProps& rCond = m_dConditions[i];
+		if (!TAIConditionMgr::GetInstance()->EvaluateCondition(pAI, &rCond))
+			return false;
+	}
+
+	return true;
+}
+
+bool IAIHint::SatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106af5f0
+{
+	return m_driveVars.SatisfiesVariables(pAI);
+}
+
+bool IAIHint::DisatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106af610
+{
+	return m_driveVars.DisatisfiesVariables(pAI);
+}
+
+bool IAIHint::ValidForClass(EAICharClass eClass) // FUNCTION: SHH 0x106afb20
+{
+	if (AllCharactersAllowed())
+		return true;
+	return false;
+}
+
+void IAIHint::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x106afb50
+{
+	IObject::SerializeProperties(aArchive);
+}
+
+void IAIHint::TLiveObjectData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b02d0 // The property registration and its cleanup need original-path comparison.
+{
+	TArray<TTypeInfoPrim> dTypes;
+	dTypes.Add(IMesh::GetRTTI());
+	pScriptDef->Prop_AddInstPtr("Object", m_pLiveObject, 0)->SetHelpText("Must be multi-stage breakable.  If object's health falls below 'Min Health', hint will be invalid.");
+	pScriptDef->Prop_AddFlt("Min. Health", m_fMinHealth, 0, 0.0f, 100.0f)->SetHelpText("If object's health is below this value, the hint will be invalid.");
+}
+
+void IAIHint::Script_Setup() // FUNCTION: SHH 0x106b03a0
+{
+}
+
+void IAIHint::SlayEd_Init() // FUNCTION: SHH 0x106b03b0
+{
+	SlayEdRefresh();
+}
+
+void IAIHint::SlayEd_Select(bool bSelected) // FUNCTION: SHH 0x106b03d0
+{
+	if (bSelected)
+		SlayEdRefresh();
+}
+
+const char* IAIHint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106b1020
+{
+	return "Cover";
+}
+
+bool IAIHint::IsCombatHint() // FUNCTION: SHH 0x106b1770
+{
+	if (m_eHintType == HINTTYPE_CoverPoint ||
+		m_eHintType == HINTTYPE_CoverRegion ||
+		m_eHintType == HINTTYPE_AmbushPoint)
+	{
+		return true;
+	}
+	return false;
+}
+
+// TAIHintDependency::TAIHintDependency (retail 0x106b17b0) is left out: TProperty.h's TControllerInterface() writes -1
+// into an enum trait, which VC8 rejects. Retail stores 0xFFFFFFFF there, then SetTrait(HINTDEP_None).
+
+TAIHintDependency::~TAIHintDependency() // FUNCTION: SHH 0x106b1830
+{
+	SetTrait(HINTDEP_None);
+}
+
+void TAIHintDependency::SetTrait(EAIHintDependencyType eTrait) // FUNCTION: SHH 0x106b1aa0
+{
+	switch (m_nTrait)
+	{
+	case HINTDEP_None:
+		m_pData = 0;
+		break;
+	case HINTDEP_PlaySequence:
+		TAIHintDependencyInfo_PlaySequence::Destructor(m_pData);
+		m_pData = 0;
+		break;
+	case HINTDEP_Pause:
+		TAIHintDependencyInfo_Pause::Destructor(m_pData);
+		m_pData = 0;
+		break;
+	case HINTDEP_Interact:
+		TAIHintDependencyInfo_Interact::Destructor(m_pData);
+		m_pData = 0;
+		break;
+	default:
+		m_pData = 0;
+		break;
+	}
+
+	m_nTrait = eTrait;
+	switch (m_nTrait)
+	{
+	case HINTDEP_None:
+		m_pData = 0;
+		break;
+	case HINTDEP_PlaySequence:
+		m_pData = TAIHintDependencyInfo_PlaySequence::Constructor();
+		break;
+	case HINTDEP_Pause:
+		m_pData = TAIHintDependencyInfo_Pause::Constructor();
+		break;
+	case HINTDEP_Interact:
+		m_pData = TAIHintDependencyInfo_Interact::Constructor();
+		break;
+	default:
+		m_pData = 0;
+		break;
+	}
+}
+
+void TAIHintDependency::UpdateProperties() // FUNCTION: SHH 0x106b1bf0
+{
+	if (GetData())
+	{
+		GetData()->UpdateProperties();
+	}
+}
+
+// GLOBAL: SHH 0x118e7778
+static const char* s_playModeValues[] = {
+	"Once",
+	"Until Notified By Script"
+};
+
+void TAIHintDependency::TAIHintDependencyInfo_PlaySequence::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b1c30 // The play-mode table's data relocation needs verification.
+{
+	m_seqController.Prop_SerializeSequenceController(pScriptDef, "Animation", "controller");
+	pScriptDef->Prop_AddDrp("Play Mode", m_ePlayMode, 0, s_playModeValues, 2);
+}
+
+void TAIHintDependency::TAIHintDependencyInfo_PlaySequence::UpdateProperties() // FUNCTION: SHH 0x106b1e50
+{
+	m_seqController.Serialize();
+}
+
+void TAIHintDependency::TAIHintDependencyInfo_Interact::UpdateProperties() // FUNCTION: SHH 0x106b1e70
+{
+	if (TGO::RunningEditor())
+	{
+		if (m_pPreviousMesh != m_pInteractiveMesh || m_dStates.Length() <= 1)
+		{
+			UpdateStates();
+			m_pPreviousMesh = m_pInteractiveMesh;
+		}
+	}
+}
+
+bool TDriveVariables::ShouldTick() // FUNCTION: SHH 0x106b2bc0
+{
+	if (m_fAlphaChangeRate > 0.0f || m_fBetaChangeRate > 0.0f || m_fGammaChangeRate > 0.0f)
+		return true;
+	return false;
+}
+
+// Header-owned and compiler-generated functions in IAIHint.obj:
+// FUNCTION: SHH 0x106b3fd0 ??0TDriveVariables@@QAE@XZ
+// FUNCTION: SHH 0x106b4110 ?GetTypeInfo@IAIHint@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x106b4140 ?IsTypeOf@IAIHint@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x106b41d0 ?GetParentTypeInfo@IAIHint@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x106b4200 ?GetTypeName@IAIHint@@UAEPBDXZ
+// FUNCTION: SHH 0x106b4220 ?IsEditorType@IAIHint@@UBE_NXZ
+// FUNCTION: SHH 0x106b4270 ??_EIAIHint@@UAEPAXI@Z
+// FUNCTION: SHH 0x106b42b0 ??_ETAIHintDependency@@UAEPAXI@Z
+// FUNCTION: SHH 0x106b42f0 ?Prop_Serialize@TAIHintDependencyInfo@@UAEXPAUTScriptDef@@@Z
+// FUNCTION: SHH 0x106b4300 ?UpdateProperties@TAIHintDependencyInfo@@UAEXXZ
+// FUNCTION: SHH 0x106b4310 ??0TAIHintDependencyInfo_Interact@TAIHintDependency@@QAE@XZ
+// FUNCTION: SHH 0x106b4400 ??1TAIHintDependencyInfo_PlaySequence@TAIHintDependency@@QAE@XZ
+// STUB: SHH 0x106b4490 ??1TAIHintDependencyInfo_Interact@TAIHintDependency@@QAE@XZ // The object lacks an out-of-line destructor.
+// FUNCTION: SHH 0x106b4510 ??1?$TControllerInterface@W4EAIHintDependencyType@@UTAIHintDependencyInfo@@@@QAE@XZ
+// FUNCTION: SHH 0x106b4520 ?Constructor@?$TControllerItemInterface@UTAIHintDependencyInfo_PlaySequence@TAIHintDependency@@@@SAPAUTAIHintDependencyInfo_PlaySequence@TAIHintDependency@@XZ
+// FUNCTION: SHH 0x106b45e0 ?Destructor@?$TControllerItemInterface@UTAIHintDependencyInfo_PlaySequence@TAIHintDependency@@@@SAXPAX@Z
+// FUNCTION: SHH 0x106b4640 ?Constructor@?$TControllerItemInterface@UTAIHintDependencyInfo_Pause@TAIHintDependency@@@@SAPAUTAIHintDependencyInfo_Pause@TAIHintDependency@@XZ
+// FUNCTION: SHH 0x106b46d0 ?Destructor@?$TControllerItemInterface@UTAIHintDependencyInfo_Pause@TAIHintDependency@@@@SAXPAX@Z // The explicit controller destructor instance needs original-path comparison.
+template void TControllerItemInterface<TAIHintDependency::TAIHintDependencyInfo_Pause>::Destructor(void*);
+// FUNCTION: SHH 0x106b46f0 ?Constructor@?$TControllerItemInterface@UTAIHintDependencyInfo_Interact@TAIHintDependency@@@@SAPAUTAIHintDependencyInfo_Interact@TAIHintDependency@@XZ
+// FUNCTION: SHH 0x106b4780 ?Destructor@?$TControllerItemInterface@UTAIHintDependencyInfo_Interact@TAIHintDependency@@@@SAXPAX@Z // The explicit controller destructor instance needs original-path comparison.
+template void TControllerItemInterface<TAIHintDependency::TAIHintDependencyInfo_Interact>::Destructor(void*);
+// FUNCTION: SHH 0x106b47c0 ??_GTAIHintDependencyInfo_Interact@TAIHintDependency@@QAEPAXI@Z
+// FUNCTION: SHH 0x106b89b0 ??_E?$TScriptDefTemplate@UIAIHint@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x106b48d0 ?Contains@?$TArray@U?$IInstancePtr@UICharacter@@@@@@QBE_NABU?$IInstancePtr@UICharacter@@@@@Z
 template bool TArray<IInstancePtr<ICharacter> >::Contains(IInstancePtr<ICharacter> const&)const ;
@@ -176,3 +424,848 @@ template IInstance* TScriptDefTemplate<IAIHint>::CreateDefaultInstance();
 // FUNCTION: SHH 0x106b4f80 ??_G?$TArray@UTLiveObjectData@IAIHint@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x106b6d20 ??_E?$TProperty_GroupList@UTAIHintDependency@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x106b6d60 ??_E?$TProperty_GroupList@UTLiveObjectData@IAIHint@@@@UAEPAXI@Z
+// Header-owned RTTI and compiler-generated functions in IAIHint.obj:
+// FUNCTION: SHH 0x106b57b0 ??1TLiveObjectData@IAIHint@@QAE@XZ
+
+// FUNCTION: SHH 0x106b6da0 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAIHintDependency@@@@UTAIHintDependency@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x106b6de0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLiveObjectData@IAIHint@@@@UTLiveObjectData@IAIHint@@UTProperty_GroupInterface@@PAU23@@@UAEPAXI@Z
+// FUNCTION: SHH 0x106b83c0 ??$UninitializedCopy@PAUTLiveObjectData@IAIHint@@PAU12@@opt@@YAXPAUTLiveObjectData@IAIHint@@00@Z
+// FUNCTION: SHH 0x106b8460 ??$Move@PAUTAIHintDependency@@PAU1@@opt@@YAXPAUTAIHintDependency@@00@Z
+// FUNCTION: SHH 0x106b84e0 ??$Move@PAUTLiveObjectData@IAIHint@@PAU12@@opt@@YAXPAUTLiveObjectData@IAIHint@@00@Z
+// FUNCTION: SHH 0x106b8590 ??$placement_new@UTAIHintDependency@@U1@@@YAPAUTAIHintDependency@@PAXABU0@@Z
+
+// FUNCTION: SHH 0x106b4fc0 ?PropConstructor@?$TControllerItemInterface@UTAIHintDependencyInfo_PlaySequence@TAIHintDependency@@@@SAPAXXZ
+template void* TControllerItemInterface<TAIHintDependency::TAIHintDependencyInfo_PlaySequence>::PropConstructor();
+// FUNCTION: SHH 0x106b4fe0 ?PropConstructor@?$TControllerItemInterface@UTAIHintDependencyInfo_Pause@TAIHintDependency@@@@SAPAXXZ
+template void* TControllerItemInterface<TAIHintDependency::TAIHintDependencyInfo_Pause>::PropConstructor();
+// FUNCTION: SHH 0x106b5000 ?PropConstructor@?$TControllerItemInterface@UTAIHintDependencyInfo_Interact@TAIHintDependency@@@@SAPAXXZ
+template void* TControllerItemInterface<TAIHintDependency::TAIHintDependencyInfo_Interact>::PropConstructor();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TAIHintDependency::TAIHintDependencyInfo_Pause::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b1c80
+{
+	pScriptDef->Prop_AddFlt("Pause Time Min", m_fPauseTimeMin, 0, 0.0f, 1.0e38f)
+		->SetHelpText("Actual pause time will be random, but between these min and max values.");
+	pScriptDef->Prop_AddFlt("Pause Time Max", m_fPauseTimeMax, 0, 0.0f, 1.0e38f);
+}
