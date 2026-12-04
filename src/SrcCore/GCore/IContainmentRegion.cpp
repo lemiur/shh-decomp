@@ -6,6 +6,7 @@
 #include "AIBrain.h"
 #include "GObjects/AI.h"
 #include "StdArchive.h"
+#include "AIAttributes.h"
 
 // macro expansion (lines 28-28): IContainmentRegion::GetClassScriptDef, IContainmentRegion::GetScriptDef, IContainmentRegion::GetScriptSize, IContainmentRegion::GetScriptName, IContainmentRegion::GetSingleton
 INSTANCE_IMPLEMENT(IContainmentRegion, IAIHintRegion) // FUNCTION: SHH 0x106bf020 // FUNCTION: SHH 0x106bf030 // FUNCTION: SHH 0x106bf040 // FUNCTION: SHH 0x106bf050 // FUNCTION: SHH 0x106bf060
@@ -103,8 +104,21 @@ void IContainmentRegion::UnclaimHint(TAI* pAI) // FUNCTION: SHH 0x106bf5f0
 {
 }
 
-void IContainmentRegion::SetEnabledForCharacters(bool bEnabled) // STUB: SHH 0x106bf600
+void IContainmentRegion::SetEnabledForCharacters(bool bEnabled) // FUNCTION: SHH 0x106bf600
 {
+	for (int i = m_dCharactersUsingNode.Length() - 1; i >= 0; i--)
+	{
+		ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_dCharactersUsingNode[i], false);
+		if (!pCharacter || !pCharacter->GetAI() || !pCharacter->GetAI()->GetBrain())
+		{
+			m_dCharactersUsingNode.Remove(i);
+			continue;
+		}
+		if (bEnabled)
+			pCharacter->GetAI()->GetBrain()->Set_ContainmentRegion(this);
+		else
+			pCharacter->GetAI()->GetBrain()->Set_ContainmentRegion(0);
+	}
 }
 
 bool IContainmentRegion::ValidForCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106bf700
@@ -112,21 +126,66 @@ bool IContainmentRegion::ValidForCharacter(ICharacter* pCharacter) // FUNCTION: 
 	return Parent::ValidForCharacter(pCharacter);
 }
 
-void IContainmentRegion::NotifyAIInCombat(TAI* pAI) // STUB: SHH 0x106bf720
+void IContainmentRegion::NotifyAIInCombat(TAI* pAI) // FUNCTION: SHH 0x106bf720
 {
+	if (!pAI)
+		return;
+	if (pAI->GetAttributes()->Get_BreakFromRegionAfterCombat() || m_bIgnoreAfterCombat)
+	{
+		int index = 0;
+		for (unsigned int* it = m_dCharactersUsingNode.Begin(); it != m_dCharactersUsingNode.End(); it++)
+		{
+			ICharacter* pCharacter = (ICharacter*)TGO::GetObject(*it, false);
+			if (pCharacter && pCharacter->GetAI() == pAI)
+			{
+				pAI->GetBrain()->Set_ContainmentRegion(0);
+				m_dCharactersUsingNode.Erase(it);
+				return;
+			}
+		}
+	}
 }
 
-void IContainmentRegion::ShuffleHintList() // STUB: SHH 0x106bf810
+void IContainmentRegion::ShuffleHintList() // FUNCTION: SHH 0x106bf810
 {
+	TArray<THintSortInfo> dSortList;
+	for (unsigned int i = 0, count = m_dHintList.Length(); i < count; i++)
+	{
+		THintSortInfo info;
+		info.fRandValue = TGO::Rand(1.0f);
+		info.pHint = m_dHintList[i];
+		dSortList.Add(info);
+	}
+	dSortList.Sort(ShuffleHints);
+	m_dHintList.Clear();
+	for (unsigned int j = 0, count = dSortList.Length(); j < count; j++)
+		m_dHintList.Add(dSortList[j].pHint);
 }
 
-IAIHint* IContainmentRegion::GetCurrentlySelectedDelegate(TAI* pAI) // STUB: SHH 0x106bf990
+IAIHint* IContainmentRegion::GetCurrentlySelectedDelegate(TAI* pAI) // FUNCTION: SHH 0x106bf990
 {
+	IAIHint* pDelegate = pAI->GetBrain()->Get_DestinationHint();
+	if (!pDelegate)
+		pDelegate = pAI->GetCurrentHint(false);
+	bool bInList = m_dHintList.Contains(pDelegate);
+	if (bInList)
+		return pDelegate;
 	return 0;
 }
 
-IAIHint* IContainmentRegion::GetFirstValidDelegate(TAI* pAI, bool bClaimAutomatically) // STUB: SHH 0x106bfa50
+IAIHint* IContainmentRegion::GetFirstValidDelegate(TAI* pAI, bool bClaimAutomatically) // FUNCTION: SHH 0x106bfa50
 {
+	TArray<IInstancePtr<IAIHint> >& dHints = m_dHintList;
+	for (unsigned int i = 0; i < dHints.Length(); i++)
+	{
+		IAIHint* pHint = dHints[i];
+		if (pHint && PointInRegion(pHint->GetHintUsePosition(pAI), 6.0f) && pHint->IsTacticallyValid(pAI, 0, 0, TACTICS_Standard))
+		{
+			if (bClaimAutomatically && !pHint->ClaimHint(pAI))
+				continue;
+			return pHint;
+		}
+	}
 	return 0;
 }
 

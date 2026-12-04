@@ -178,7 +178,7 @@ struct TAIAttributes
 	void Set_SuppressionTime(float);
 	bool Get_CanBeSuppressed(); // aiattributes.h:289
 	void Set_CanBeSuppressed(bool);
-	bool Get_BreakFromRegionAfterCombat(); // aiattributes.h:292
+	bool Get_BreakFromRegionAfterCombat() { return m_Data.m_bBreakFromContainmentAfterCombat; } // aiattributes.h:292
 	void Set_BreakFromRegionAfterCombat(bool);
 	bool Get_AttacksRequireWalkable(); // aiattributes.h:295
 	void Set_AttacksRequireWalkable(bool);
