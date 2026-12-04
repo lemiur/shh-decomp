@@ -4,10 +4,10 @@
 #include "XMLSpecialFXObjects.h"
 
 struct TCinemaFilterDepthOfFieldFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10364480
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10364480
 	static const char* XML_GetName() { return "CinemaFilterDepthOfField"; }
 
-	TCinemaFilterDepthOfFieldFX() // STUB: SHH 0x103643f0
+	TCinemaFilterDepthOfFieldFX() // FUNCTION: SHH 0x103643f0
 		: TXMLSpecialFX(XML_SFX_CINEMAFILTERDEPTHOFFIELD),
 		  m_near(0.0f),
 		  m_far(0.0f)

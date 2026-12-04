@@ -101,4 +101,9 @@ protected:
 	bool m_bIsLoading; /* +0x054 */
 }; // sizeof 0x58
 
+inline IPickup* TCharacterInventory::HeldItem() const
+{
+	return m_pHeldItem;
+}
+
 #endif

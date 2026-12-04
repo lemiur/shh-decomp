@@ -5,10 +5,10 @@
 #include "StdColor.h"
 
 struct TCinemaFilterTintFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x103655c0
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x103655c0
 	static const char* XML_GetName() { return "CinemaFilterTint"; }
 
-	TCinemaFilterTintFX() // STUB: SHH 0x103654f0
+	TCinemaFilterTintFX() // FUNCTION: SHH 0x103654f0
 		: TXMLSpecialFX(XML_SFX_CINEMAFILTERTINT),
 		  m_tintAmount(0.0f),
 		  m_tintColor(0.0f, 0.0f, 0.0f)
