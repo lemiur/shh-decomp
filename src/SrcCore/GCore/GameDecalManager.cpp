@@ -1,4 +1,4 @@
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../Slayer/Engine/eGraphics/material/RndMaterial.h"
 #include "StdDynArray.hpp"
 #include "IInstancePtr.hpp"
@@ -26,7 +26,7 @@
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "GO.h"
 #include "StdMathTransform.h"
-
+// include: c:\slayer\pc\slayer\stdglobal
 
 
 
@@ -64,12 +64,12 @@ TDecalSurfaceParams::~TDecalSurfaceParams() // STUB: SHH 0x101ac5b0
 
 
 
-void TDecalSurfaceParams::Precache() // STUB: SHH 0x101ac6d0
+void TDecalSurfaceParams::Precache() // STUB: SHH 0x101ac6d0 // Retail places the filename temporary two bytes above the local object.
 {
-	for (TString* pFilename = m_materialFilenames.Begin(); pFilename != m_materialFilenames.End(); ++pFilename)
+	for (TString* iter = m_materialFilenames.Begin(); iter != m_materialFilenames.End(); ++iter)
 	{
-		pFilename->Path_GetFullName();
-		TFileName materialPath(*pFilename, LOWERCASE);
+		iter->Path_GetFullName();
+		TFileName materialPath(*iter, LOWERCASE);
 		IStandard->base.pIF->pRes->PreCache(materialPath, RESOURCETYPE_MATERIAL, 0);
 	}
 
@@ -122,13 +122,13 @@ TDecalTemplate::TDecalTemplate() // FUNCTION: SHH 0x101aca30
 {
 }
 
-TDecalTemplate::~TDecalTemplate() // STUB: SHH 0x101acaa0
+TDecalTemplate::~TDecalTemplate() // FUNCTION: SHH 0x101acaa0
 {
-	for (unsigned int i = 0, nParams = m_SurfaceParams.Length(); i < nParams; ++i)
+	for (unsigned int i = 0, numi = m_SurfaceParams.Length(); i < numi; ++i)
 	{
-		TDecalSurfaceParams* pParams = m_SurfaceParams.At(i);
-		if (pParams && pParams != &m_DefaultSurfaceParams)
-			delete pParams;
+		TDecalSurfaceParams* p = m_SurfaceParams.At(i);
+		if (p && p != &m_DefaultSurfaceParams)
+			delete p;
 	}
 }
 
@@ -155,11 +155,11 @@ TDecalSurfaceParams* TDecalSurfaceParamsController::operator()(TXMLPropertyForma
 }
 
 
-void TDecalTemplate::PreCache() // STUB: SHH 0x101acbb0
+void TDecalTemplate::PreCache() // FUNCTION: SHH 0x101acbb0
 {
 	m_DefaultSurfaceParams.Precache();
 
-	for (unsigned int i = 0, nParams = m_SurfaceParams.Length(); i < nParams; ++i)
+	for (unsigned int i = 0, numi = m_SurfaceParams.Length(); i < numi; ++i)
 	{
 		if (m_SurfaceParams[i])
 			m_SurfaceParams[i]->Precache();
@@ -186,11 +186,11 @@ const TDecalSurfaceParams* TDecalTemplate::GetDecalSurfaceParamsBasedOnMaterial(
 
 	return &m_DefaultSurfaceParams;
 }
-bool TDecalTemplate::Init() // STUB: SHH 0x101acd20
+bool TDecalTemplate::Init() // FUNCTION: SHH 0x101acd20
 {
 	m_DefaultSurfaceParams.Init();
 
-	for (unsigned int i = 0, nParams = m_SurfaceParams.Length(); i < nParams; i++)
+	for (unsigned int i = 0, numi = m_SurfaceParams.Length(); i < numi; i++)
 	{
 		if (m_SurfaceParams[i])
 			m_SurfaceParams[i]->Init();
@@ -1151,3 +1151,6 @@ template IInstance* TScriptDefTemplate<IGameDecalManager>::CreateDefaultInstance
 // FUNCTION: SHH 0x101b0000 static ValidateName
 // FUNCTION: SHH 0x101bd180 ??$UninitializedCopy@PAUTLightEffectInfo@@PAU1@@opt@@YAXPAUTLightEffectInfo@@00@Z
 // FUNCTION: SHH 0x101bd320 ??$Move@PAUTLightEffectInfo@@PAU1@@opt@@YAXPAUTLightEffectInfo@@00@Z
+
+// FUNCTION: SHH 0x101b1950 ??C?$TResource@UTRndMaterial@@@@QAEPAUTRndMaterial@@XZ
+template TRndMaterial* TResource<TRndMaterial>::operator->();

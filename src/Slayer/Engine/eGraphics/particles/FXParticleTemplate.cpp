@@ -819,10 +819,10 @@ void TFXParticleTemplate::Resource_GetDependencies(TArchiveReadFile& archive, TA
 
 // STUB: SHH 0x11018fb0 (no PDB evidence: ?GetParticleOptions@TFXParticleTemplate@@UAEXAAUTOptionsList@@@Z) // The particle editor group still needs the canonical TOptionsList operation signatures.
 
-void TFXParticleTemplate::SwapVelocity() // STUB: SHH 0x1101a3c0 // The velocity transfer is recovered and the bit-test control flow still differs.
+void TFXParticleTemplate::SwapVelocity() // FUNCTION: SHH 0x1101a3c0
 {
 	enum { USE_CREATION_VELOCITY = 2 };
-	if (m_ParticleParams.m_Flags & USE_CREATION_VELOCITY)
+	if ((m_ParticleParams.m_Flags & USE_CREATION_VELOCITY) > 0)
 	{
 		m_ParticleParams.m_Velocity = m_CreationParams.m_Velocity;
 	}

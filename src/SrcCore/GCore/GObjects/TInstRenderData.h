@@ -193,4 +193,60 @@ inline TInstRenderDataHandler::~TInstRenderDataHandler()
 	}
 }
 
+struct TLightFan;
+struct TLensFlare;
+struct TGlow;
+
+struct TInstRenderDataLightFan : public TInstRenderData
+{
+	RTTI_DECLARE(TInstRenderDataLightFan, TInstRenderData) // FUNCTION: SHH 0x107c1770 // FUNCTION: SHH 0x107c17a0 // FUNCTION: SHH 0x107c1820 // FUNCTION: SHH 0x107c1850
+	TLightFan* m_pLightFan;
+
+	TInstRenderDataLightFan(TLightFan* pLightFan)
+		: TInstRenderData(RENDER_DEFAULT), m_pLightFan(pLightFan)
+	{
+	}
+
+
+};
+
+struct TInstRenderDataLensFlare : public TInstRenderData
+{
+	RTTI_DECLARE(TInstRenderDataLensFlare, TInstRenderData) // FUNCTION: SHH 0x1073acb0 // FUNCTION: SHH 0x1073ace0 // FUNCTION: SHH 0x1073ad60 // FUNCTION: SHH 0x1073ad90
+	enum { erLensFlare, erLensGlow } m_aRenderMode;
+	TLensFlare* m_pLensFlare;
+	TGlow* m_pLensGlow;
+	int m_nGlowCount;
+	float m_fGlowDistance;
+	bool m_bEndValues;
+	float m_fEndSize;
+	float m_fEndAlpha;
+	bool m_bShowDistanceMarker;
+
+	TInstRenderDataLensFlare(TLensFlare* pLensFlare)
+		: TInstRenderData(RENDER_DEFAULT), m_pLensFlare(pLensFlare)
+	{
+		m_aRenderMode = erLensFlare;
+	}
+
+	TInstRenderDataLensFlare(TGlow* pLensGlow, int nCount, float fDistance, float fEndAlpha, float fEndSize, bool bShowDistance)
+		: TInstRenderData(RENDER_DEFAULT), m_pLensGlow(pLensGlow), m_nGlowCount(nCount), m_fGlowDistance(fDistance),
+		  m_bShowDistanceMarker(bShowDistance)
+	{
+		m_bEndValues = true;
+		m_fEndSize = fEndSize;
+		m_fEndAlpha = fEndAlpha;
+		m_aRenderMode = erLensGlow;
+	}
+
+	TInstRenderDataLensFlare(TGlow* pLensGlow, int nCount, float fDistance, bool bShowDistance)
+		: TInstRenderData(RENDER_DEFAULT), m_pLensGlow(pLensGlow), m_nGlowCount(nCount), m_fGlowDistance(fDistance),
+		  m_bShowDistanceMarker(bShowDistance)
+	{
+		m_bEndValues = false;
+		m_aRenderMode = erLensGlow;
+	}
+	virtual ~TInstRenderDataLensFlare() {}
+};
+
 #endif
