@@ -1580,7 +1580,7 @@ void TRndSector::PrepareRender() // FUNCTION: SHH 0x110fca80
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x110fca90 ??_GTRndSector@@UAEPAXI@Z
 // STUB: SHH 0x110fcad0 ??_ETRndPortal@@QAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
-// STUB: SHH 0x110fcc10 ??_ETRndConvexHull@@QAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
+// FUNCTION: SHH 0x110fcc10 ??_ETRndConvexHull@@QAEPAXI@Z
 // STUB: SHH 0x110fcca0 ??_ETRndReflectionPlane@@QAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
 // STUB: SHH 0x110fd870 ??_ETRndVolumetric@@UAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
 // STUB: SHH 0x110fe8d0 ??_ETRndProjectorLight@@UAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.

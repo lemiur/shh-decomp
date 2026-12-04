@@ -445,7 +445,7 @@ void TRndLight::LoadFromArchive(TArchive& archive) // STUB: SHH 0x110e91e0 // Th
 
 
 
-void TRndVertexLight::Constructor(TRndLightType ltype) // STUB: SHH 0x110e96a0 // The vertex-light angle setters and frustum initialization reserve a different inline frame.
+void TRndVertexLight::Constructor(TRndLightType ltype) // FUNCTION: SHH 0x110e96a0
 {
 	m_technique = RND_LIGHT_TECHNIQUE_PERVERTEX;
 	m_type = ltype;
