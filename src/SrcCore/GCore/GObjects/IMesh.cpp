@@ -10,11 +10,25 @@
 #include "../../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "GO.h"
+#include "../../GMesh/GMMesh.h"
 INSTANCE_IMPLEMENT(IMesh, IEntity) // FUNCTION: SHH 0x104185c0 // FUNCTION: SHH 0x104185d0 // FUNCTION: SHH 0x104185e0 // FUNCTION: SHH 0x104185f0 // FUNCTION: SHH 0x10418600
 
 bool IMesh::UsesPropertyType(mesh::TPropertiesBaseContainer* container) const // FUNCTION: SHH 0x1041a0c0
 {
 	return StrICmp(container->GetTypeName(), "TPropertiesBaseContainer") == 0;
+}
+
+IMesh::~IMesh() // STUB: SHH 0x1041a180
+{
+	if (IStandard->base.pIF->pStreamMgr)
+	{
+		IStandard->base.pIF->pStreamMgr->RemoveInstanceCallbacks(this);
+	}
+	DeleteMeshes();
+	delete m_pMesh;
+	m_pMesh = 0;
+	Mem_Free(m_pInitFailMessage);
+	m_pInitFailMessage = 0;
 }
 
 TGMMesh* IMesh::Mesh() // FUNCTION: SHH 0x1041a340
@@ -114,10 +128,10 @@ bool IMesh::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x1041e180
 	return IObject::Cine_IsEventTypeSupported(nType) || nType == 0x3ef;
 }
 
-// STUB: SHH 0x104221b0 ?GetTypeInfo@IMesh@@UBE?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x104221e0 ?GetParentTypeInfo@IMesh@@UBE?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x10422210 ?GetTypeName@IMesh@@UAEPBDXZ
-// STUB: SHH 0x10422230 ?IsEditorType@IMesh@@UBE_NXZ
+// FUNCTION: SHH 0x104221b0 ?GetTypeInfo@IMesh@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x104221e0 ?GetParentTypeInfo@IMesh@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10422210 ?GetTypeName@IMesh@@UAEPBDXZ
+// FUNCTION: SHH 0x10422230 ?IsEditorType@IMesh@@UBE_NXZ
 bool IMesh::Breakable() // STUB: SHH 0x1041e2f0
 {
 	return m_breakController.Breakable() && m_bAllowBreak;

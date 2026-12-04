@@ -328,14 +328,17 @@ const char* IObject::Cine_GetScriptName() // FUNCTION: SHH 0x10340a00
 	return "";
 }
 
-bool IObject::Mtx_GetKeyframeLocal(TMatrix4& output) const // STUB: SHH 0x10340a10
+bool IObject::Mtx_GetKeyframeLocal(TMatrix4& output) const // FUNCTION: SHH 0x10340a10
 {
 	if (m_pCinematics)
 	{
 		output = m_pCinematics->Mtx_GetLocal(m_pCinematics->GetTime());
-		return true;
 	}
-	return false;
+	else
+	{
+		return false;
+	}
+	return true;
 }
 
 void IObject::SetAverageVelocity(const TVector& v) // STUB: SHH 0x10341330 // Retail reserves eight additional bytes in the stack frame.
