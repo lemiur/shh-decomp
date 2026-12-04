@@ -87,334 +87,14 @@ TRegisterCapsule* TCapsuleRef::Find(ICharacter* pCharacter, const TIDString& nam
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TCharScript_LocalHealth::HPGroup::ResetToInitalState() // FUNCTION: SHH 0x10589310
+TRule_PickupRule* TCharScript_Navigation::GetPickupRule(TTypeInfoPrim typeInfo) // FUNCTION: SHH 0x10588c50
 {
-	m_HitPoints = m_InitHitPoints;
-	m_partState = m_HitPoints <= 0.0f ? PART_DESTROYED : PART_ACTIVE;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-float TCharScript_LocalHealth::GetHitPoints(const TIDString& pGroupName) // FUNCTION: SHH 0x10589830
-{
-	HPGroup* pGroup = FindGroup(pGroupName);
-	if (pGroup)
-		return pGroup->m_HitPoints;
-	else
-		return 0.0f;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool TCharScript_LocalHealth::BlockPartDestruction(const TIDString& groupName) // FUNCTION: SHH 0x10589bc0
-{
-	HPGroup* pGroup = FindGroup(groupName);
-	if (pGroup)
+	for (int i = 0; i < dPickupRules.Length(); ++i)
 	{
-		switch (pGroup->m_partState)
-		{
-		case HPGroup::PART_ACTIVE:
-			pGroup->m_partState = HPGroup::PART_BLOCKED;
-			return true;
-		case HPGroup::PART_BLOCKED:
-			return true;
-		}
+		if (dPickupRules[i].m_typeInfo == typeInfo)
+			return &dPickupRules[i];
 	}
-	return false;
-}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-TCharScript_LocalHealth::HPGroup* TCharScript_LocalHealth::FindGroup(const TIDString& pGroupName) // FUNCTION: SHH 0x10589cf0
-{
-	for (int i = 0; i < m_dHPGroups.Length(); ++i)
-	{
-		if (m_dHPGroups[i]->m_GroupName == pGroupName)
-			return m_dHPGroups.At(i);
-	}
 	return 0;
 }
 
@@ -514,14 +194,23 @@ TCharScript_LocalHealth::HPGroup* TCharScript_LocalHealth::FindGroup(const TIDSt
 
 
 
-
-
-bool TCharScript_Render::AddMaterialToGroup(const char* pMaterial) // FUNCTION: SHH 0x1058a330
+TCharScript_LocalHealth::TCharScript_LocalHealth() // FUNCTION: SHH 0x10589220
 {
-	if (!m_pCurrent)
-		return false;
-	m_pCurrent->m_dMaterialName.Add(pMaterial);
-	return true;
+	m_pEventHandler = 0;
+	m_dHPGroups.Reset();
+	m_pCurrentGroup = 0;
+}
+
+
+
+TCharScript_LocalHealth::HPGroup::HPGroup() : m_HitPoints(0.0f), m_InitHitPoints(0.0f), m_partState(PART_DESTROYED) // FUNCTION: SHH 0x10589290
+{
+}
+
+void TCharScript_LocalHealth::HPGroup::ResetToInitalState() // FUNCTION: SHH 0x10589310
+{
+	m_HitPoints = m_InitHitPoints;
+	m_partState = m_HitPoints <= 0.0f ? PART_DESTROYED : PART_ACTIVE;
 }
 
 
@@ -531,6 +220,317 @@ bool TCharScript_Render::AddMaterialToGroup(const char* pMaterial) // FUNCTION: 
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TCharScript_LocalHealth::~TCharScript_LocalHealth() // FUNCTION: SHH 0x10589490
+{
+	ClearAndDelete(m_dHPGroups);
+	delete m_pEventHandler;
+	m_pEventHandler = 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+float TCharScript_LocalHealth::GetHitPoints(const TIDString& pGroupName) // FUNCTION: SHH 0x10589830
+{
+	HPGroup* pGroup = FindGroup(pGroupName);
+	if (pGroup)
+		return pGroup->m_HitPoints;
+	else
+		return 0.0f;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCharScript_LocalHealth::NotifyEventHandler(const TIDString& groupName, const TIDString& boneName) // FUNCTION: SHH 0x10589b20
+{
+	HPGroup* pGroup = FindGroup(groupName);
+	if (m_pEventHandler && pGroup->m_partState != HPGroup::PART_DESTROYED)
+	{
+		if (pGroup->m_HitPoints > 0.0)
+			m_pEventHandler->Event_GroupHitPointModified(groupName, boneName);
+		else if (pGroup->m_partState != HPGroup::PART_BLOCKED)
+		{
+			m_pEventHandler->Event_GroupDestroyed(groupName, boneName);
+			if (pGroup->m_partState != HPGroup::PART_BLOCKED)
+				pGroup->m_partState = HPGroup::PART_DESTROYED;
+		}
+	}
+}
+
+
+
+
+
+
+
+
+bool TCharScript_LocalHealth::BlockPartDestruction(const TIDString& groupName) // FUNCTION: SHH 0x10589bc0
+{
+	HPGroup* pGroup = FindGroup(groupName);
+	if (pGroup)
+	{
+		switch (pGroup->m_partState)
+		{
+		case HPGroup::PART_ACTIVE:
+			pGroup->m_partState = HPGroup::PART_BLOCKED;
+			return true;
+		case HPGroup::PART_BLOCKED:
+			return true;
+		}
+	}
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TCharScript_LocalHealth::HPGroup* TCharScript_LocalHealth::FindGroup(const TIDString& pGroupName) // FUNCTION: SHH 0x10589cf0
+{
+	for (int i = 0; i < m_dHPGroups.Length(); ++i)
+	{
+		if (m_dHPGroups[i]->m_GroupName == pGroupName)
+			return m_dHPGroups.At(i);
+	}
+	return 0;
+}
+
+
+bool TCharScript_LocalHealth::RemoveGroup(const TIDString& pGroupName) // FUNCTION: SHH 0x10589d70
+{
+	for (int i = 0; i < m_dHPGroups.Length(); ++i)
+	{
+		if (m_dHPGroups[i]->m_GroupName == pGroupName)
+		{
+			m_dHPGroups.Remove(i);
+			return true;
+		}
+	}
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TCharScript_Render::~TCharScript_Render() // FUNCTION: SHH 0x1058a200
+{
+	ClearAndDelete(m_dGroup);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TCharScript_Render::AddMaterialToGroup(const char* pMaterial) // FUNCTION: SHH 0x1058a330
+{
+	if (!m_pCurrent)
+		return false;
+	m_pCurrent->m_dMaterialName.Add(pMaterial);
+	return true;
+}
+bool TCharScript_Render::SetChunksFilename(ICharacter* pCharacter, const char* pName) // FUNCTION: SHH 0x1058a360
+{
+	m_chunksAssignedName = pName;
+	m_chunksFilename.SetPath(pCharacter->m_meshSpec.m_file.GetPath());
+	m_chunksFilename.SetFile(pCharacter->m_meshSpec.m_file.GetFile(REMOVE_EXT));
+	m_chunksFilename.SetFile(pName);
+	return true;
+}
 
 
 
@@ -661,15 +661,15 @@ bool TCharScript_Render::DisableMaterialGroup(const TIDString& pGroupName, IChar
 
 
 
-
-
-
-
-
-
-
-
-
+TCharScript_Render::TGroup* TCharScript_Render::FindGroup(const TIDString& pName) // FUNCTION: SHH 0x1058afb0
+{
+	for (int i = 0; i < m_dGroup.Length(); ++i)
+	{
+		if (m_dGroup[i]->m_name == pName)
+			return m_dGroup[i];
+	}
+	return 0;
+}
 bool TCharScript_Render::AddBoneToGroup(const TCapsuleRef& capsule) // FUNCTION: SHH 0x1058b030
 {
 	m_pCurrent->m_dBones.Add(capsule);

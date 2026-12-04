@@ -860,3 +860,16 @@ template void TXMLPropertyTextStreamWriter::Serialize<TCharEventTree>(TXMLProper
 // STUB: SHH 0x107204c0 ?AllocNode@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@IAEPAUTHashNode@1@XZ // The shared template body still emits different instructions or referents.
 // FUNCTION: SHH 0x10721b00 ??$UninitializedCopy@PAUTLoadedSoundInfo@@PAU1@@opt@@YAXPAUTLoadedSoundInfo@@00@Z
 // FUNCTION: SHH 0x10722d80 ??$MoveOpt@PAUTLoadedSoundInfo@@PAU1@@detail@opt@@YAXPAUTLoadedSoundInfo@@00U?$IsPODTag@$0A@@01@@Z
+
+// FUNCTION: SHH 0x10717360 ??0?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@QAE@XZ
+template TCharEventManager::THashTemplate<TCharEvent_Sequence*>::THashTemplate();
+// FUNCTION: SHH 0x10717440 ??1?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@QAE@XZ
+template TCharEventManager::THashTemplate<TCharEvent_Sequence*>::~THashTemplate();
+// FUNCTION: SHH 0x10717620 ??0?$THashTemplate@PAUGSound@@@TCharEventManager@@QAE@XZ
+template TCharEventManager::THashTemplate<GSound*>::THashTemplate();
+// FUNCTION: SHH 0x10717700 ??1?$THashTemplate@PAUGSound@@@TCharEventManager@@QAE@XZ
+template TCharEventManager::THashTemplate<GSound*>::~THashTemplate();
+// FUNCTION: SHH 0x10717a30 ??0?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@QAE@XZ
+template TCharEventManager::THashTemplate<TFXHandle*>::THashTemplate();
+// FUNCTION: SHH 0x10717b10 ??1?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@QAE@XZ
+template TCharEventManager::THashTemplate<TFXHandle*>::~THashTemplate();
