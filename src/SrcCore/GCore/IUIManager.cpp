@@ -1292,10 +1292,10 @@ void _UI::IUIManager::SetInputEnabled(bool bEnabled) // FUNCTION: SHH 0x107cf2b0
 {
 	TUIControllerInputListener::DisableInput(!bEnabled);
 }
-
-
-
-
+bool _UI::IUIManager::IsInputEnabled() const // FUNCTION: SHH 0x107cf2d0
+{
+	return !TUIControllerInputListener::IsInputDisabled();
+}
 void _UI::IUIManager::PreCache() // FUNCTION: SHH 0x107cf300
 {
 	CreateUIStreamingBucket();
@@ -1342,12 +1342,22 @@ void _UI::IUIManager::InitInLevel() // FUNCTION: SHH 0x107cf3c0
 	static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->ResetPosition();
 }
 
+void _UI::IUIManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107cf410
+{
+	IEntity::Tick(params);
 
 
+	if (IStandard->base.pIF->pDynamicParams->drawHUD == 0.0)
+		return;
 
+	if (!IsManagerEnabled())
+		return;
 
 
+	if (params.elapsed == 0.0)
+		return;
 
+	m_pUICamera->Tick(params.elapsed);
 
 
 
@@ -1397,20 +1407,10 @@ void _UI::IUIManager::InitInLevel() // FUNCTION: SHH 0x107cf3c0
 
 
 
+	m_pScreenList->Tick(params.elapsed);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	HandleEvent(UIEvent_Tick);
+}
 
 void _UI::IUIManager::RenderSetup(const TGTickParams& params) // STUB: SHH 0x107cf4c0
 {
@@ -1441,13 +1441,13 @@ void _UI::IUIManager::HandleEvent(UIEventType eEventType) // FUNCTION: SHH 0x107
 	if (m_pScriptInterface)
 		m_pScriptInterface->ReceiveEvent(eEventType);
 }
+bool _UI::IUIManager::TriggerScript(TIDString scriptName, TIDString scriptMessage) // FUNCTION: SHH 0x107cf590
+{
+	if (m_pScriptInterface)
+		return m_pScriptInterface->CallScript(scriptName, scriptMessage);
 
-
-
-
-
-
-
+	return false;
+}
 bool _UI::IUIManager::TriggerUIController(TIDString) // STUB: SHH 0x107cf660
 {
 
@@ -1797,11 +1797,11 @@ void _UI::IUIManager::RenderTexture(_UI::TUIAdvancedRenderParameters& params) //
 
 
 
-
-
-
-
-
+void _UI::IUIManager::DisableCursor() // FUNCTION: SHH 0x107d29f0
+{
+	GetController(TIDStringLiteral("HideCursor"))->Trigger(0);
+	static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->EnableCursor(false);
+}
 
 
 
@@ -2271,7 +2271,7 @@ void _UI::ILoadingScreenManager::LoadingScreen_Destroy() // STUB: SHH 0x107d34a0
 	// statement
 }
 
-int _UI::ILoadingScreenManager::Get2DRenderList(bool bPost3D) // STUB: SHH 0x107d35a0
+int _UI::ILoadingScreenManager::Get2DRenderList(bool bPost3D) // FUNCTION: SHH 0x107d35a0
 {
 	return TRndScene::GetLoadingScreenListID();
 }
