@@ -2,9 +2,9 @@
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
 #include "AIDatabase.h"
-
-
-
+#include "AIBrain.h"
+#include "AISensorMgr.h"
+#include "AISensorSeeCharacter.h"
 
 
 
@@ -183,22 +183,22 @@ void TAIActionPeekFromHint::ActivateAction(TAI* pAI, TAIWorldState& worldState) 
 {
 
 
-	// Recover the activation and state-machine calls.
+	RefreshHintFlags(pAI);
+
+
+
+	pAI->SetState(STATE_Sequence);
 
 
 
 
+	TAISensorSeeCharacter* pSensor = static_cast<TAISensorSeeCharacter*>(pAI->GetSensorMgr()->FindSensor(SENSORTYPE_SeeCharacter));
+	if (pSensor)
+	{
+		pSensor->SetForceNoCacheObject(pAI->GetBrain()->Get_TargetObject());
+	}
 
-
-
-
-
-
-
-
-
-
-
+	Parent::ActivateAction(pAI, worldState);
 }
 
 
@@ -211,16 +211,16 @@ void TAIActionPeekFromHint::ActivateAction(TAI* pAI, TAIWorldState& worldState) 
 
 void TAIActionPeekFromHint::DeactivateAction(TAI* pAI) // STUB: SHH 0x1067e4a0
 {
-	// Recover the activation and state-machine calls.
+	Parent::DeactivateAction(pAI);
 
 
 
 
-
-
-
-
-
+	TAISensorSeeCharacter* pSensor = static_cast<TAISensorSeeCharacter*>(pAI->GetSensorMgr()->FindSensor(SENSORTYPE_SeeCharacter));
+	if (pSensor)
+	{
+		pSensor->SetForceNoCacheObject(0);
+	}
 }
 
 

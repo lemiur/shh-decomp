@@ -108,23 +108,23 @@ void TAIActionLookAtDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldSt
 
 
 	unsigned int hDisturbance = 0;
-
+	TAIWMFact* pDisturbanceFact;
 	if (pAI->GetBrain()->Get_TargetType() == TARGET_Disturbance)
 	{
 		hDisturbance = pAI->GetBrain()->Get_TargetObject();
 	}
 	else
 	{
-		TAIWMFact* pFact = pAI->GetWorkingMemory()->FindFactDisturbanceMax();
+		pDisturbanceFact = pAI->GetWorkingMemory()->FindFactDisturbanceMax();
 
 
 
-		if (!pFact)
+		if (!pDisturbanceFact)
 			return;
 
 
 
-		hDisturbance = pFact->GetTargetObject();
+		hDisturbance = pDisturbanceFact->GetTargetObject();
 	}
 
 	pAI->SetState(STATE_Sequence);
@@ -141,8 +141,8 @@ void TAIActionLookAtDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldSt
 	pAI->GetBrain()->Set_FaceObject(0);
 	pAI->GetBrain()->Set_FaceType(FACETYPE_None);
 
-	TAIStateBase* pState = pAI->GetActiveState(STATE_Goto);
-	if (!pState || pState->GetStatus() != STATESTATUS_Ready)
+	TAIStateBase* pActiveState = pAI->GetActiveState(STATE_Goto);
+	if (!pActiveState || pActiveState->GetStatus() != STATESTATUS_Ready)
 	{
 		pAI->GetBrain()->Set_FaceObject(hDisturbance);
 		pAI->GetBrain()->Set_FaceType(FACETYPE_Object);

@@ -3,8 +3,8 @@
 #include "AIStateBase.h"
 #include "AIBrain.h"
 #include "AITools.h"
-
-
+#include "AISensorMgr.h"
+#include "AISensorSeeCharacter.h"
 
 
 
@@ -203,12 +203,12 @@ void TAIActionSearchFromCover::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x106
 void TAIActionSearchFromCover::SetSearchTarget(TAI* pAI, unsigned int hTarget) // STUB: SHH 0x10680070
 {
 
-	// Recover the retail control flow and call sites.
+	TAISensorSeeCharacter* pSensor = static_cast<TAISensorSeeCharacter*>(pAI->GetSensorMgr()->FindSensor(SENSORTYPE_SeeCharacter));
 
-
-
-
-
+	if (pSensor)
+	{
+		pSensor->SetForceNoCacheObject(hTarget);
+	}
 }
 
 

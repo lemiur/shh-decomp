@@ -685,14 +685,14 @@ bool TAIDatabaseMgr::LoadGoalData(const char* filename) // STUB: SHH 0x1062cdc0 
 	{
 		for (int i = 0; i < goalList.dGoals.Length(); i++)
 		{
-			TAIXMLGoal& xmlData = goalList.dGoals.At(i);
+			TAIXMLGoal& xmlRecord = goalList.dGoals.At(i);
 
 
 
 
 
 
-			TAIDB_GoalRecord* pNewRec = new TAIDB_GoalRecord(xmlData);
+			TAIDB_GoalRecord* pNewRec = new TAIDB_GoalRecord(xmlRecord);
 			ASSERTMSG(pNewRec, "AI: The goal record could not be allocated.");
 
 			TAIDB_GoalRecord* pOldRec;
@@ -894,7 +894,7 @@ bool TAIDatabaseMgr::LoadSensorData(const char* filename) // STUB: SHH 0x1062d8c
 			TAIDB_SensorRecord* pNewRec = new TAIDB_SensorRecord(xmlData);
 			ASSERTMSG(pNewRec, "AI: The sensor record could not be allocated.");
 
-			TAIDB_SensorRecord* pOldRec;
+			TAIDB_SensorRecord* pOldRec = 0;
 			if (!m_dSensorRecords.Find(pOldRec, pNewRec->eSensorType))
 				m_dSensorRecords.Insert(pNewRec->eSensorType, pNewRec);
 			else

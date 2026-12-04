@@ -4,10 +4,10 @@
 #include "AIBrain.h"
 #include "AITools.h"
 #include "AIWeaponTools.h"
-
-
-
-
+#include "AIStateGoto.h"
+#include "AISensorMgr.h"
+#include "AISensorSeeCharacter.h"
+#include "GObjects/ICharacter.h"
 
 
 
@@ -102,7 +102,31 @@ void TAIActionFindSquadTarget::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState
 
 void TAIActionFindSquadTarget::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x1067ae60
 {
-	// Recover the activation and state-machine calls.
+	Parent::ActivateAction(pAI, worldState);
+
+
+
+	pAI->SetState(STATE_Goto);
+	TAIStateGoto* pGoto = static_cast<TAIStateGoto*>(pAI->GetActiveState(STATE_Goto));
+
+	if (m_hCachedPartner && pGoto)
+	{
+		pGoto->SetDestObject(m_hCachedPartner, TVector::ZERO);
+
+		pGoto->SetDistanceThreshold(80.0f);
+		pAI->GetBrain()->Set_MovementUrgency(MOVEURGENCY_Run);
+
+		pAI->GetBrain()->Set_HeadTrackTarget(true);
+		TAISensorSeeCharacter* pSensor = static_cast<TAISensorSeeCharacter*>(pAI->GetSensorMgr()->FindSensor(SENSORTYPE_SeeCharacter));
+
+
+		if (pSensor)
+		{
+			ICharacter* pPartner = TAITools::GetCharacterObject(m_hCachedPartner);
+
+			pSensor->SetForceNoCacheObject(pPartner->GetAI()->GetBrain()->Get_TargetObject());
+		}
+	}
 
 
 
@@ -112,34 +136,10 @@ void TAIActionFindSquadTarget::ActivateAction(TAI* pAI, TAIWorldState& worldStat
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	else if (pGoto)
+	{
+		pGoto->ForceFail();
+	}
 }
 
 
@@ -287,22 +287,22 @@ bool TAIActionFindSquadTarget::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x106
 
 void TAIActionFindSquadTarget::DeactivateAction(TAI* pAI) // STUB: SHH 0x1067b220
 {
-	// Recover the activation and state-machine calls.
+	Parent::DeactivateAction(pAI);
+
+	if (!pAI) return;
 
 
 
 
+	pAI->GetBrain()->Set_HeadTrackTarget(false);
 
 
+	TAISensorSeeCharacter* pSensor = static_cast<TAISensorSeeCharacter*>(pAI->GetSensorMgr()->FindSensor(SENSORTYPE_SeeCharacter));
 
-
-
-
-
-
-
-
-
+	if (pSensor)
+	{
+		pSensor->SetForceNoCacheObject(0);
+	}
 }
 
 

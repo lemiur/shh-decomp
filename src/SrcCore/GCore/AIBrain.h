@@ -327,12 +327,12 @@ public:
 	unsigned int Get_PrimaryPartner() const { return m_hPrimaryPartner; }
 	float Get_DistanceToDest() const { return m_fDistanceToDest; }
 	float Get_LastHintUseTime() const { return m_fHintUseTime; }
+	void Set_GuardErosionTimer(float time) { m_fGuardErosionTimer = time; }
+	void Set_HitsBlocked(int hits) { m_nHitsBlocked = hits; }
+	void Set_HitCountBeforeBlocking(int count) { m_nHitCountBeforeBlocking = count; }
+	void Set_BlockCount(int count) { m_nBlockCount = count; }
+	void Set_HitCountBeforeBlowback(int count) { m_nHitCountBeforeBlowback = count; }
 }; // sizeof 0x2C0
-
-
-
-
-
 
 
 
