@@ -15,4 +15,10 @@ struct TFloatMessage : public TScriptMessage
 	TFloatMessage(int MessageId, float Value) : TScriptMessage(MessageId, sizeof(TFloatMessage)), m_Value(Value) {}
 };
 
+struct TBoolMessage : public TScriptMessage
+{
+	bool m_Value;
+	TBoolMessage(int MessageId, bool Value) : TScriptMessage(MessageId, sizeof(TBoolMessage)), m_Value(Value) {}
+};
+
 #endif

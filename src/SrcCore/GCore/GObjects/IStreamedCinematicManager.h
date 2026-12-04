@@ -140,7 +140,7 @@ struct IStreamedCinematicManager : public IEntity
 	bool ContainsCameraData();
 	int GetCineSize();
 	int GetCurrentTick() const;
-	float GetTickCount() const;
+	float GetTickCount() const { return m_iTime; }
 protected:
 	virtual void UpdateStreamCheck(float fElapsed);
 	virtual void OnStreamsBegin();
@@ -164,7 +164,7 @@ public:
 	static void ClearDeletableMeshes();
 	void StopControllingCamera();
 	float GetLastFOV();
-	int GetCinematicOrder() const;
+	int GetCinematicOrder() const { return m_cinematicOrder; }
 	bool IsAssetDataValid() const;
 protected:
 	float m_LastFOV;

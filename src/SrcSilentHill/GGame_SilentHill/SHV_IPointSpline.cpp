@@ -387,12 +387,12 @@ void ISplineManager::Prop_Serialize() // STUB: SHH 0x10eabe10
 	GetClassScriptDef()->Prop_AddGrpList_("MGR_StrippedIPointSplines", m_dSlayEdControlPoints, 1000, 6, __FILE__, __LINE__);
 }
 
-void ISplineManager::Event_Delete() // STUB: SHH 0x10eac6e0
+void ISplineManager::Event_Delete() // STUB: SHH 0x10eac6e0 // The delete expansion and frame still differ from retail.
 {
-	for (unsigned int i = 0; i < (unsigned int)m_dpSplines.Length(); ++i)
+	for (unsigned int i = 0, count = m_dpSplines.Length(); i < count; ++i)
 	{
-		delete m_dpSplines[i];
-		m_dpSplines[i] = 0;
+		delete m_dpSplines.At(i);
+		m_dpSplines.At(i) = 0;
 	}
 }
 
@@ -417,7 +417,7 @@ int ISplineManager::AddSpline(TSplineCR* pSpline) // FUNCTION: SHH 0x10eac9d0
 	return pSpline->m_id;
 }
 
-TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, const TVector& up, bool bLinear, float DeviationRight, float DeviationLeft, float DeviationUp, float DeviationDown) // STUB: SHH 0x10eaca50 // Recover the combined-segment assignment after ComputeArcLengths.
+TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, const TVector& up, bool bLinear, float DeviationRight, float DeviationLeft, float DeviationUp, float DeviationDown) // FUNCTION: SHH 0x10eaca50
 {
 	if (dControlPoints.Length() < 2)
 		return 0;
@@ -427,6 +427,7 @@ TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, const T
 		AddSpline(pSpline);
 		pSpline->Init();
 		pSpline->ComputeArcLengths();
+		pSpline->m_numCombinedSegments = pSpline->NumCombinedSegments(); // NOTE: The original writes back the cached segment count.
 	}
 	else
 	{
@@ -434,7 +435,6 @@ TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, const T
 	}
 	return pSpline;
 }
-
 TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, TArray<TVector>& dControlUp, bool bLinear, float DeviationRight, float DeviationLeft, float DeviationUp, float DeviationDown) // FUNCTION: SHH 0x10eacb50
 {
 	if (dControlPoints.Length() < 2)

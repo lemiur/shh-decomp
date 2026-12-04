@@ -478,17 +478,17 @@ void TCinEvent_PlaySound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: S
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+void TCinEvent_TriggerFX::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b810
+{
+	for (int i = 0; PARTICLE_EVENT_NAMES[i]; ++i)
+	{
+		if (StrICmp(PARTICLE_EVENT_NAMES[i], *m_eventName) == 0)
+		{
+			m_event = static_cast<EParticleEventMsg>(i);
+			break;
+		}
+	}
+}
 
 
 
@@ -1347,7 +1347,7 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 
 // STUB: SHH 0x1074b610 ?Init@TCinEvent_PlaySound@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
-// STUB: SHH 0x1074b810 ?Init@TCinEvent_TriggerFX@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
+
 // STUB: SHH 0x1074b870 ?Event_Trigger@TCinEvent_TriggerFX@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
 

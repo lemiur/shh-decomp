@@ -3001,12 +3001,12 @@ bool ICameraControlHelper::Init() // FUNCTION: SHH 0x1049a9f0
     return IObject::Init();
 }
 
+void ICameraControlHelper::Prop_Serialize() // FUNCTION: SHH 0x1049aa20
+{
+	GetClassScriptDef()->Prop_AddGrp_("Helper Bound", m_helperBound, 0, __FILE__, __LINE__);
 
-
-
-
-
-
+	IObject::Prop_Serialize();
+}
 
 
 
@@ -3366,3 +3366,13 @@ template void* TControllerItemInterface<TCamComOmniNavigation>::PropConstructor(
 // FUNCTION: SHH 0x104a9f70 ??$Move@PAUTEnemyFocus@@PAU1@@opt@@YAXPAUTEnemyFocus@@00@Z
 // FUNCTION: SHH 0x104aa030 ??$Serialize@UICameraControl@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUICameraControl@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<ICameraControl>(TXMLPropertyFormatter&, const char*, ICameraControl&, TArchive&);
+
+
+#include "TInstRenderData.h"
+
+void ICameraControlHelper::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1049aae0
+{
+	dList.Add(new TInstRenderDataSprite("target", 32.0f));
+	m_helperBound.SlayEd_QueryDrawInfo(dList, 0);
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}

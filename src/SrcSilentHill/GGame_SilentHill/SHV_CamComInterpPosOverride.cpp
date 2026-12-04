@@ -32,11 +32,11 @@ TCamComInterpPosOverride::~TCamComInterpPosOverride() // FUNCTION: SHH 0x10d28ec
 
 
 
-// STUB: SHH 0x10d28ee0 ?Prop_Serialize@TCamComInterpPosOverride@@UAEXPAUTScriptDef@@@Z // Property or editor behavior needs reconstruction.
 
-
-
-
+void TCamComInterpPosOverride::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d28ee0
+{
+	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
+}
 
 
 
@@ -63,12 +63,12 @@ void TCamComInterpPosOverride::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 
 
 
-// STUB: SHH 0x10d28fd0 ?SetStartPosAndFoc@TCamComInterpPosOverride@@UAEXABUTVector@@0@Z // Retail body needs reconstruction.
 
-
-
-
-
+void TCamComInterpPosOverride::SetStartPosAndFoc(const TVector& startPos, const TVector& startFoc) // FUNCTION: SHH 0x10d28fd0
+{
+	m_startPos = startPos;
+	m_startFoc = startFoc;
+}
 
 
 

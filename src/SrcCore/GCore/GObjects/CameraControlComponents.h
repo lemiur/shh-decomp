@@ -185,8 +185,8 @@ struct THelperBound {
         HB_PLANE = 4,
     } m_type; /* +0x010 */
     IObject* m_pOwner; /* +0x014 */
-}; // sizeof 0x18
-
+    void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, unsigned int flags);
+}; // sizeof 0x18 on PC and Xbox 360
 
 
 
