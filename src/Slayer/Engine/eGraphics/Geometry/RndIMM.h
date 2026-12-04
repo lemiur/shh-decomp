@@ -46,7 +46,6 @@ struct TRndImmStreamAPI : public TRndImmPlatformStream
 	void SetColor(const TColor& color);
 	void SetColor(unsigned int r, unsigned int g, unsigned int b, unsigned int a);
 	void Next();
-	void NextAndBreakStrip();
 	void BreakStrip();
 	void NextAndBreakStrip(); void SetData(void* pData);
 protected:

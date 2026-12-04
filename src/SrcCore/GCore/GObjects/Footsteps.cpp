@@ -567,8 +567,6 @@ template void TXMLPropertyTextStreamWriter::Serialize<TFootstepManager::TFootste
 
 // FUNCTION: SHH 0x10596530 ??$XML_ElementList@UTRule@TRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRule@TRuleSet@TFootstepRules@TFootstepManager@@@@H@Z
 // FUNCTION: SHH 0x10596730 ??$XML_ElementList@UTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@@@H@Z
-// STUB: SHH 0x10596530 ??$XML_ElementList@UTRule@TRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRule@TRuleSet@TFootstepRules@TFootstepManager@@@@H@Z // The shared XML list formatter emits a shorter serialization path.
-// STUB: SHH 0x10596730 ??$XML_ElementList@UTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@@@H@Z // The shared XML list formatter emits a shorter serialization path.
 // STUB: SHH 0x10598f90 ??$XML_DeserializeBinary@UTFootstepRules@TFootstepManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTFootstepRules@TFootstepManager@@AAUTArchive@@@Z
 #include "XMLDataLoader.hpp"
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TFootstepManager::TFootstepRules>(TFootstepManager::TFootstepRules&, TArchive&);

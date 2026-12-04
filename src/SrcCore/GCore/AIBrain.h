@@ -400,17 +400,5 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 inline void TAIBrain::Set_DestPos(const TVector& vDest) { ASSERTMSG(vDest.ValidNumbers(), "Destination is invalid!"); m_vDest = vDest; } // STUB: SHH 0x106d6dd0 // The native assertion and assignment are recovered. The original frame reserves another 0x28 bytes.
 #endif

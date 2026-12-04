@@ -104,9 +104,6 @@ struct IInvestigation : public ITriggerBound /* +0x0 */ {
 	void PlayerInput_Back(); // shv_iinvestigation.cpp:1383
 	void SystemInput_Interrupt(); // shv_iinvestigation.cpp:1514
 	bool InvitationActive() { return m_eState == INVESTIGATION_STATE_INVITATION_STANDS; } // shv_iinvestigation.h:89
-	bool PreInvitationActive(); // shv_iinvestigation.h:90
-	bool IsInviting() { return m_eState == INVESTIGATION_STATE_INVITE; } // shv_iinvestigation.h:91
-	bool InvitingOrOff(); // shv_iinvestigation.h:92
 	bool PreInvitationActive() { return m_eState == INVESTIGATION_STATE_INVITE; } // shv_iinvestigation.h:90
 	bool IsInviting() { return InvitationActive() || PreInvitationActive(); } // shv_iinvestigation.h:91
 	bool InvitingOrOff() { return IsInviting() || m_eState == INVESTIGATION_STATE_OFF || m_eState == INVESTIGATION_STATE_EXIT; } // shv_iinvestigation.h:92 // FUNCTION: SHH 0x10d8c480

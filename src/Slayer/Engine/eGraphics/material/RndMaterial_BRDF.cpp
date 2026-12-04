@@ -187,7 +187,7 @@ void TRndMaterial_BRDF::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1
 	ResetDebugHints(pRenderable);
 }
 
-// STUB: SHH 0x1107f410 ?Enable@TRndMaterial_BRDF@@UAEXXZ // EnableCommon and the inline state setters need their retail public declarations.
+
 // FUNCTION: SHH 0x1107ff40 ??_ETRndMaterial_BRDF@@UAEPAXI@Z
 // STUB: SHH 0x1107ff80 ?PrepareForShadowMappingRender@TRndMaterial@@QAEXIIIII@Z // The base declaration in RndMaterial.h has different access from the retail symbol.
 
