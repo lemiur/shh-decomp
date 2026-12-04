@@ -773,6 +773,7 @@ template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(T
 // FUNCTION: SHH 0x10368310 ??_GTWeatherFogFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x10368c60 ??_ETWeatherFXTextures@@UAEPAXI@Z
 // FUNCTION: SHH 0x10369cb0 ??_ETWeatherParticleFogFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x10369d90 ??0TParams@TRndWeatherParticleFog@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x1036ad20 ??_GTWeatherRainFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x1036ba60 ??_GTWeatherSnowFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x1036c0a0 ??_GTMotionBlurFX@@UAEPAXI@Z
@@ -791,10 +792,16 @@ template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(T
 // FUNCTION: SHH 0x1036ce60 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TCinemaFilterGrainFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
 // STUB: SHH 0x1036cf60 ??$XML_SerializeCommon@UTXMLPropertyFormatter@@@TCinemaFilterTintFX@@QAEXAAUTXMLPropertyFormatter@@@Z // The XML formatter calls reserve different temporary stack slots.
 // FUNCTION: SHH 0x1036d130 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TCinemaFilterTintFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
+// FUNCTION: SHH 0x1036d300 ??$XML_SerializeCommon@UTXMLPropertyFormatter@@@TCinemaFilterToneMapFX@@QAEXAAUTXMLPropertyFormatter@@@Z
+// FUNCTION: SHH 0x1036d560 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TCinemaFilterToneMapFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
 // STUB: SHH 0x1036d9a0 ??$XML_SerializeCommon@UTXMLPropertyFormatter@@@TFogFX@@QAEXAAUTXMLPropertyFormatter@@@Z // The formatter reserves a different frame around the tint element and attributes.
 // FUNCTION: SHH 0x1036da40 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TFogFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
+// FUNCTION: SHH 0x1036db00 ??$Serialize@UTXMLPropertyFormatter@@@TWeatherFogFX@@QAEXAAUTXMLPropertyFormatter@@@Z
+// FUNCTION: SHH 0x1036df20 ??$Serialize@UTDbgXmlPropertyReader@@@TWeatherFogFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
 // STUB: SHH 0x1036e710 ??$CommonSerialize@UTXMLPropertyFormatter@@@TWeatherFXTextures@@QAEXAAUTXMLPropertyFormatter@@@Z // The XML string-attribute expansion reserves a different frame.
 // FUNCTION: SHH 0x1036e7f0 ??$CommonSerialize@UTDbgXmlPropertyReader@@@TWeatherFXTextures@@QAEXAAUTDbgXmlPropertyReader@@@Z
+// STUB: SHH 0x1036e8d0 ??$CommonSerialize@UTXMLPropertyFormatter@@@TWeatherParticleFogFX@@QAEXAAUTXMLPropertyFormatter@@@Z // The formatter expansion reserves 0x4C bytes of stack, retail reserves 0x48.
+// FUNCTION: SHH 0x1036ed40 ??$CommonSerialize@UTDbgXmlPropertyReader@@@TWeatherParticleFogFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
 // FUNCTION: SHH 0x1036f570 ??$SerializeCommon@UTXMLPropertyFormatter@@@TWeatherRainFX@@QAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x1036f880 ??$SerializeCommon@UTDbgXmlPropertyReader@@@TWeatherRainFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
 // FUNCTION: SHH 0x1036fd10 ??$CommonSerialize@UTXMLPropertyFormatter@@@TWeatherSnowFX@@QAEXAAUTXMLPropertyFormatter@@@Z

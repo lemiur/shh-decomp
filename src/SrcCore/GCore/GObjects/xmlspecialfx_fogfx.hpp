@@ -87,4 +87,20 @@ inline void TFogFX::InitRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10366db0
 	TRndVFXFog* pThisFX = static_cast<TRndVFXFog*>(pFX);
 }
 
+#include "ICameraControl.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
+
+inline void TFogFX::SetCameraAttributes(ICameraControlManager* pMCam) // FUNCTION: SHH 0x10366f60
+{
+	if (pMCam)
+	{
+		TRndCamera* rndCamera = pMCam->GetRenderCamera();
+		if (rndCamera)
+		{
+			rndCamera->SetClearColor(TColor(255, static_cast<unsigned char>(m_tint.r),
+				static_cast<unsigned char>(m_tint.g), static_cast<unsigned char>(m_tint.b)));
+		}
+	}
+}
+
 #endif

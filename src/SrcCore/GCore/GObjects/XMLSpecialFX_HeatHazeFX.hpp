@@ -103,4 +103,18 @@ inline void THeatHazeFX::LockResources() // FUNCTION: SHH 0x1036c800
 		m_pHeatHazeEffect->Initialize();
 }
 
+inline bool THeatHazeFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x1036c650
+{
+	if (MixRatio > 1.0)
+	{
+		*this = *pTargetFXState;
+		return false;
+	}
+
+	// RULE-EXCEPTION: R17, the original retains the typed endpoints without interpolating their fields.
+	THeatHazeFX* pTarget = static_cast<THeatHazeFX*>(pTargetFXState);
+	THeatHazeFX* pPrev = static_cast<THeatHazeFX*>(pPrevEntry);
+	return true;
+}
+
 #endif

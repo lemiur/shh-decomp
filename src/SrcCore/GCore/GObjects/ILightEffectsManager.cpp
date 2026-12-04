@@ -31,7 +31,7 @@ bool TLightEffectTemplate::Init() // FUNCTION: SHH 0x107ba4a0
 #include "TInstRenderData.h"
 #include "../../GMesh/GMAttachment.h"
 #include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
-
+#include "StdTimer.h"
 TLightFanFlare* TLightEffectTemplate::GetLightEffect() // FUNCTION: SHH 0x107ba610
 {
 	return &m_aLightEffect;
@@ -876,27 +876,27 @@ void ILightEffectsManager::InitInLevel() // FUNCTION: SHH 0x107bd5f0
 
 
 
+void ILightEffectsManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107bd880
+{
+	TScopeTimer st_ILightEffectsManager(__FILE__, __LINE__, "ILightEffectsManager");
 
+	IObject::Tick(params);
 
+	for (TLightEffectInstance* itor = m_dLightEffectInstances.Begin(), *iEnd = m_dLightEffectInstances.End(); itor != iEnd;)
+	{
+		if (itor->m_instanceID == INVALID_LIGHT_EFFECT_ID)
+		{
+			itor->Event_Delete();
+			m_dLightEffectInstances.Erase(itor, itor + 1);
 
+			iEnd = m_dLightEffectInstances.End();
+			itor = m_dLightEffectInstances.Begin();
+		}
+		else
+			++itor;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1663,7 +1663,7 @@ template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
 
 
 // STUB: SHH 0x107bd730 ?Prop_Serialize@ILightEffectsManager@@UAEXXZ // The native property registrations and their group-list call boundaries are open.
-// STUB: SHH 0x107bd880 ?Tick@ILightEffectsManager@@UAEXABUTGTickParams@@@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
+
 // STUB: SHH 0x107bd9b0 ?RenderSetup@ILightEffectsManager@@UAEXABUTGTickParams@@@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
 // STUB: SHH 0x107bee50 ?AddInstanceToAttachment@ILightEffectsManager@@UAE_NPAUIObject@@ABUTIDString@@ABUTString@@AAI@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
 // STUB: SHH 0x107bf130 ?AddInstanceToBone@ILightEffectsManager@@UAE_NPAUIObject@@ABUTIDString@@ABUTString@@AAI@Z // The native light-effect lifecycle or renderer body has not been reconstructed.

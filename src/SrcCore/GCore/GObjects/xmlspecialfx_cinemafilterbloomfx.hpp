@@ -59,4 +59,33 @@ inline TXMLSpecialFX* TCinemaFilterBloomFX::CreateCopy() // FUNCTION: SHH 0x1036
 	return pNewFx;
 }
 
+inline void TCinemaFilterBloomFX::SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10363690
+{
+	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
+	pCF->SetBloomBand1(m_bloomBand1ID, m_bloomBand1Intensity);
+	pCF->SetBloomBand2(m_bloomBand2ID, m_bloomBand2Intensity);
+	pCF->SetBloomLuminanceThreshold(m_bloomLuminanceThreshold);
+	pCF->SetActiveBloom(m_enable);
+}
+
+inline bool TCinemaFilterBloomFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x10363820
+{
+	if (MixRatio > 1.0)
+	{
+		*this = *pTargetFXState;
+		return false;
+	}
+
+	TCinemaFilterBloomFX* pTarget = static_cast<TCinemaFilterBloomFX*>(pTargetFXState);
+	TCinemaFilterBloomFX* pPrev = static_cast<TCinemaFilterBloomFX*>(pPrevEntry);
+
+	m_bloomBand1ID = InterpolateValue(pPrev->m_bloomBand1ID, pTarget->m_bloomBand1ID, MixRatio);
+	m_bloomBand1Intensity = InterpolateValue(pPrev->m_bloomBand1Intensity, pTarget->m_bloomBand1Intensity, MixRatio);
+	m_bloomBand2ID = InterpolateValue(pPrev->m_bloomBand2ID, pTarget->m_bloomBand2ID, MixRatio);
+	m_bloomBand2Intensity = InterpolateValue(pPrev->m_bloomBand2Intensity, pTarget->m_bloomBand2Intensity, MixRatio);
+	m_bloomLuminanceThreshold = InterpolateValue(pPrev->m_bloomLuminanceThreshold, pTarget->m_bloomLuminanceThreshold, MixRatio);
+	m_enable = pPrev->m_enable || pTarget->m_enable;
+	return true;
+}
+
 #endif
