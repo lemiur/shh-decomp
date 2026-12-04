@@ -4,7 +4,7 @@
 #include "GObjects/AI.h"
 #include "AIBrain.h"
 #include "AIDatabase.h"
-
+#include "AIWorkingMemory.h"
 
 
 
@@ -136,28 +136,28 @@ bool TAIGoalInvestigate::ReplanRequired() // STUB: SHH 0x10687780
 
 
 
-void TAIGoalInvestigate::ActivateGoal() // STUB: SHH 0x10687a80
+void TAIGoalInvestigate::ActivateGoal() // FUNCTION: SHH 0x10687a80
 {
-	// Recover the activation and state-machine calls.
+	Parent::ActivateGoal();
+
+	m_hTarget = m_pAI->GetBrain()->Get_TargetObject();
 
 
 
 
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Disturbance, 1.0f);
+	factQuery.SetTargetObject(m_hTarget, 1.0f);
+	TAIWMFact* pFact = m_pAI->GetWorkingMemory()->FindWMFact(factQuery);
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+	m_vDisturbancePos.Set(0.0f, 0.0f, 0.0f);
+	if (pFact && pFact->IsSet(TAIWMFact::FACTMASK_Position))
+	{
+		m_vDisturbancePos = pFact->GetPos();
+	}
 }
 
 
