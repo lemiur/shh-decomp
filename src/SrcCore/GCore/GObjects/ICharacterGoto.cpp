@@ -153,7 +153,7 @@ const char* ICharacterGoto::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10754a
 {
 	return "CharacterGoto";
 }
-bool ICharacterGoto::Init() // STUB: SHH 0x10754a10
+bool ICharacterGoto::Init() // FUNCTION: SHH 0x10754a10
 {
 	if (!Parent::Init())
 		return false;
@@ -325,7 +325,7 @@ void ICharacterGoto::UnTrigger() // FUNCTION: SHH 0x10754fd0
 
 
 
-TMatrix4 ICharacterGoto::SkipLocation(ICharacter* pCharacter) // STUB: SHH 0x10755200
+TMatrix4 ICharacterGoto::SkipLocation(ICharacter* pCharacter) // FUNCTION: SHH 0x10755200
 {
 	ASSERTMSG(pCharacter, "Invalid Character! Do not call Skip Location. Internal Error - Tell Michel.");
 
@@ -525,7 +525,7 @@ void ICharacterGoto::OnSkip(ICharacter* pCharacter) // FUNCTION: SHH 0x107558c0
 	}
 }
 
-bool ICharacterGoto::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // STUB: SHH 0x10755980
+bool ICharacterGoto::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x10755980
 {
 	IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
 	for (int i = 0; i < m_dMovingCharacters.Length(); ++i)
@@ -541,7 +541,7 @@ bool ICharacterGoto::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int m
 	}
 	return true;
 }
-void ICharacterGoto::GatherSequences(TSequenceUsageTracker* pTracker) // STUB: SHH 0x10755ab0
+void ICharacterGoto::GatherSequences(TSequenceUsageTracker* pTracker) // FUNCTION: SHH 0x10755ab0
 {
 	TArray<ICharacter*> dCharacters;
 	TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dCharacters), TProximity(), ICharacter::GetClassScriptDef(), true, -1, true);
