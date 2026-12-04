@@ -1,6 +1,6 @@
 #include "StdDynArray.hpp"
 #include "StdSimple.h"
-#include "StdAssert.h"
+// include: c:\slayer\PC
 #include "GObjects/ICinematicsManager.h"
 #include "StdColor.h"
 #include "StdFuncProfiler.h"
@@ -11650,10 +11650,10 @@ template void opt::detail::MoveOpt<TNetworkInfo*, TNetworkInfo*>(TNetworkInfo*, 
 #include "AIBrain.h"
 #include "../GMesh/GMAnimMesh.h"
 #include "AIPathFinder.h"
-
-// STUB: SHH 0x1019ae30 ?IsSet@?$TBitField@$0BD@@@QBE_NI@Z // Verify the emitted template instance.
+#include "Slayer/standard/StdBitField.h"
+// FUNCTION: SHH 0x1019ae30 ?IsSet@?$TBitField@$0BD@@@QBE_NI@Z
 template bool TBitField<19>::IsSet(unsigned int) const;
-// STUB: SHH 0x1019aeb0 ?Set@?$TBitField@$0EB@@@QAEXI@Z // Verify the emitted template instance.
+// FUNCTION: SHH 0x1019aeb0 ?Set@?$TBitField@$0EB@@@QAEXI@Z
 template void TBitField<65>::Set(unsigned int);
 // FUNCTION: SHH 0x101a2320 ?At@?$TArray@UTDebugLine@TAIBrain@@@@QAEAAUTDebugLine@TAIBrain@@H@Z
 template TAIBrain::TDebugLine& TArray<TAIBrain::TDebugLine>::At(int);
