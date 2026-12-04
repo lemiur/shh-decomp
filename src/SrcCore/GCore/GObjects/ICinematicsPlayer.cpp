@@ -5,7 +5,7 @@
 #include "TCinematics.h"
 
 #include "../SequenceUsageTracker.h"
-
+#include "../TGCoreInterface.h"
 
 INSTANCE_IMPLEMENT(ICinematicsPlayer, IEntity) // FUNCTION: SHH 0x1075cfe0 // FUNCTION: SHH 0x1075cff0 // FUNCTION: SHH 0x1075d000 // FUNCTION: SHH 0x1075d010 // FUNCTION: SHH 0x1075d020
 
@@ -155,17 +155,17 @@ void ICinematicsPlayer::GatherSequences(TSequenceUsageTracker* pSequences) // FU
 
 
 
-void ICinematicsPlayer::Prop_Serialize() // STUB: SHH 0x1075d720 // Needs the preview render, player state, or sequence metadata.
+void ICinematicsPlayer::Prop_Serialize() // STUB: SHH 0x1075d720
 {
+	IObject::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddBool("Apply min anim tween?", m_applyAutoMinTween, 0);
 
-
-
-
-
-
-
-
-
+	if (TGO::RunningEditor())
+	{
+		TString script;
+		if (TGCoreInterface::GetGCoreInterface()->GetDefaultPlayerScript(script))
+			m_animPreview.Prop_Serialize(GetClassScriptDef(), script);
+	}
 
 }
 
