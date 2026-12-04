@@ -30,32 +30,32 @@ struct TRTTI;
 
 
 
-// macro expansion (lines 33-76): char_script_Alex::SetupClassInfo, char_script_Alex::InitClassInfo // STUB: SHH 0x108c2e70 // STUB: SHH 0x108c2ef0
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_CHARACTER_CLASS_INFO(char_script_Alex) // FUNCTION: SHH 0x108c2e70 // FUNCTION: SHH 0x108c2ef0
+	m_classInfo->m_attackTable.Add("a_Human");
+	m_classInfo->m_reactionTable.Add("r_Human");
+	m_classInfo->m_reactionTable.Add("r_projectile");
+	m_classInfo->m_dodgeTable.Add("d_Human");
+	m_classInfo->m_bodyTable = "b_Human";
+	m_classInfo->m_soundTable = "s_Human";
+	m_classInfo->m_attackTable.Add("a_Alex");
+	m_classInfo->m_charType2 = "Alex";
+	m_classInfo->m_categories.Add("HumanMale");
+	RegisterBoneGroup(1, "upperBody");
+	RegisterBoneGroup(2, "lowerBody");
+	RegisterBoneGroup(14, "face_head");
+	RegisterBoneGroup(3, "lArm");
+	RegisterBoneGroup(4, "rArm");
+	RegisterBoneGroup(5, "lHand");
+	RegisterBoneGroup(6, "rHand");
+	RegisterBoneGroup(7, "fullBody");
+	RegisterBoneGroup(10, "face_eyeballs");
+	RegisterBoneGroup(11, "face_brows");
+	RegisterBoneGroup(12, "face_eyelids");
+	RegisterBoneGroup(13, "face_mouth");
+	RegisterBoneGroup(22, "inv_arm");
+	FacialAnimation_Setup("Alex_MeshAnim_EyeBalls", "Alex_MeshAnim_EyeBrows", "Alex_MeshAnim_Eyes", "Alex_MeshAnim_Mouth", "Alex_MeshAnim_Head");
+	FacialAnimation_SetupHeadTracking("bind_spine4", "bind_head", "bind_leftShoulder", "bind_rightShoulder");
+}
 
 
 

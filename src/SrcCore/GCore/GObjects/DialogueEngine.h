@@ -759,15 +759,15 @@ inline TArchive& operator<<(TArchive& aArchive, TDialogueType& DT) // FUNCTION: 
 
 
 
+struct TDialogueCharTable
+{
+	bool m_bBlocked;
+	float m_lastTimeAttempted;
+	float m_lastTimeSpoken;
+	int m_lastLineSpoken;
 
-
-
-
-
-
-
-
-
+	TDialogueCharTable() : m_bBlocked(false), m_lastTimeAttempted(0.0f), m_lastTimeSpoken(0.0f), m_lastLineSpoken(-1) {}
+};
 
 
 

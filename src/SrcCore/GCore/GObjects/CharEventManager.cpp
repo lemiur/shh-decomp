@@ -702,7 +702,7 @@ template void TArray<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>:
 template int TArray<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::Add(TArray<TCharEventManager::THashTemplate<GSound*>::TPair>* const&);
 // FUNCTION: SHH 0x1071b790 ??0?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAE@I@Z
 template THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::THash(unsigned int);
-// STUB: SHH 0x1071b810 ?Insert@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAE_NIPAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@Z
+// FUNCTION: SHH 0x1071b810 ?Insert@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAE_NIPAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@Z
 template bool THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::Insert(unsigned int, TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*);
 // FUNCTION: SHH 0x1071b930 ??0iterator@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAE@PBU1@@Z
 template THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::iterator::iterator(THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*> const*);
@@ -857,7 +857,7 @@ template void TXMLPropertyTextStreamWriter::Serialize<TCharEventTree>(TXMLProper
 // FUNCTION: SHH 0x1071e5e0 ??$XML_ElementInstanceList@UTCharEventNode@@UTCharEventController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCharEventController@@AAU?$TArray@PAUTCharEventNode@@@@H@Z
 // STUB: SHH 0x1071e700 ??$XML_ElementInstanceList@UTCharEventNode@@UTCharEventController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCharEventController@@AAU?$TArray@PAUTCharEventNode@@@@H@Z // The shared template body still emits different instructions or referents.
 // STUB: SHH 0x1071e900 ??$XML_ElementInstanceList@UTCharEventNode@@UTCharEventController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCharEventController@@AAU?$TArray@PAUTCharEventNode@@@@H@Z // The shared template body still emits different instructions or referents.
-// STUB: SHH 0x107204c0 ?AllocNode@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@IAEPAUTHashNode@1@XZ // The shared template body still emits different instructions or referents.
+// FUNCTION: SHH 0x107204c0 ?AllocNode@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@IAEPAUTHashNode@1@XZ
 // FUNCTION: SHH 0x10721b00 ??$UninitializedCopy@PAUTLoadedSoundInfo@@PAU1@@opt@@YAXPAUTLoadedSoundInfo@@00@Z
 // FUNCTION: SHH 0x10722d80 ??$MoveOpt@PAUTLoadedSoundInfo@@PAU1@@detail@opt@@YAXPAUTLoadedSoundInfo@@00U?$IsPODTag@$0A@@01@@Z
 

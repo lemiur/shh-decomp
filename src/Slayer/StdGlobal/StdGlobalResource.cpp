@@ -715,7 +715,7 @@ void TResourceManager::BeginPreCaching() // FUNCTION: SHH 0x10f12940
 
 
 
-void TResourceManager::AddResourceBatch(TArray<TResource_Base>& dBatchResources) // STUB: SHH 0x10f13350 // Open. The batch copy and hash operations agree, and the reference and hash temporaries still produce different stack slots.
+void TResourceManager::AddResourceBatch(TArray<TResource_Base>& dBatchResources) // FUNCTION: SHH 0x10f13350
 {
 	if (m_numResources + dBatchResources.Length() >= MAX_RESOURCES)
 	{
@@ -5567,7 +5567,7 @@ void TResourceManager::RegisterGameTitleMemoryBudget(float* pBudget) // FUNCTION
 // STUB: SHH 0x10f270b0 ?SwapEndian@TSYTImageHeader@@QAEXXZ // Open. Retail repeats a scalar byte-swap expansion with one scratch byte, while the shared helper uses two.
 // FUNCTION: SHH 0x10f27680 ??1?$THash@PAUTResource_Base@@@@QAE@XZ
 // FUNCTION: SHH 0x10f276d0 ?SetDivisor@?$THash@PAUTResource_Base@@@@QAEXI@Z
-// STUB: SHH 0x10f278b0 ?Insert@?$THash@PAUTResource_Base@@@@QAE_NIPAUTResource_Base@@@Z // Open. The shared hash operation emits different stack slots or helper expansion.
+// FUNCTION: SHH 0x10f278b0 ?Insert@?$THash@PAUTResource_Base@@@@QAE_NIPAUTResource_Base@@@Z
 // STUB: SHH 0x10f27940 ?Find@?$THash@PAUTResource_Base@@@@QAEPAUTResource_Base@@I@Z // Open. The shared hash iterator construction and return temporaries differ.
 // FUNCTION: SHH 0x10f279d0 ?Remove@?$THash@PAUTResource_Base@@@@QAE_NI@Z
 // FUNCTION: SHH 0x10f27a90 ??0?$TArray@UTMemoryRefinement@TResourceManager@@@@QAE@XZ
@@ -5588,8 +5588,8 @@ void TResourceManager::RegisterGameTitleMemoryBudget(float* pBudget) // FUNCTION
 // FUNCTION: SHH 0x10f28ac0 ??0iterator@?$THash@PAUTResource_Base@@@@QAE@PBU1@@Z
 // FUNCTION: SHH 0x10f28b10 ??Eiterator@?$THash@PAUTResource_Base@@@@QAE?AU01@H@Z
 // FUNCTION: SHH 0x10f28b80 ??Eiterator@?$THash@PAUTResource_Base@@@@QAEAAU01@XZ
-// STUB: SHH 0x10f28c50 ?FindItem@?$THash@PAUTResource_Base@@@@QBE?AUiterator@1@I@Z // Open. The shared hash iterator construction and return temporaries differ.
-// STUB: SHH 0x10f28d10 ?AllocNode@?$THash@PAUTResource_Base@@@@IAEPAUTHashNode@1@XZ // Open. The shared hash node allocator has a different allocation and local initialization path.
+// FUNCTION: SHH 0x10f28c50 ?FindItem@?$THash@PAUTResource_Base@@@@QBE?AUiterator@1@I@Z
+// FUNCTION: SHH 0x10f28d10 ?AllocNode@?$THash@PAUTResource_Base@@@@IAEPAUTHashNode@1@XZ
 // FUNCTION: SHH 0x10f28d90 ?FreeNode@?$THash@PAUTResource_Base@@@@IAEXPAUTHashNode@1@@Z
 // FUNCTION: SHH 0x10f28e20 ?At@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEAAUTMemoryRefinement@TResourceManager@@H@Z
 // FUNCTION: SHH 0x10f28f10 ?Erase@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEXPAUTMemoryRefinement@TResourceManager@@0@Z

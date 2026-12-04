@@ -131,11 +131,11 @@ ILevelProperties::~ILevelProperties() // FUNCTION: SHH 0x1035c7d0
 
 
 
-void ILevelProperties::PreCache() // STUB: SHH 0x1035c900 // The temporary filename and resource accessor expand differently.
+void ILevelProperties::PreCache() // STUB: SHH 0x1035c900 // Retail saves the engine interface and loads its resource manager after setting up the precache arguments.
 {
-	IStandard->base.pIF->Res()->PreCache(TFileName("r_environment", LOWERCASE), RESOURCETYPE_CSVFILE, 0);
-	IStandard->base.pIF->Res()->PreCache(TFileName("R_Projectile", LOWERCASE), RESOURCETYPE_CSVFILE, 0);
-	IStandard->base.pIF->Res()->PreCache(TFileName("R_Weapon", LOWERCASE), RESOURCETYPE_CSVFILE, 0);
+	IStandard->base.pIF->Res()->PreCache(static_cast<const TFileName&>("r_environment"), RESOURCETYPE_CSVFILE, 0);
+	IStandard->base.pIF->Res()->PreCache(static_cast<const TFileName&>("R_Projectile"), RESOURCETYPE_CSVFILE, 0);
+	IStandard->base.pIF->Res()->PreCache(static_cast<const TFileName&>("R_Weapon"), RESOURCETYPE_CSVFILE, 0);
 }
 
 

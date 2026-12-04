@@ -112,21 +112,22 @@ struct TXMLSpecialFX {
 	XMLSpecialFXType GetType() const { return m_type; } // xmlspecialfxobjects.h:118
 	const char* GetTypeName() const;
 	bool IsType(XMLSpecialFXType type) const { return type == m_type; }
+
+
+
+
+
+
 	bool AssertType(XMLSpecialFXType type) const { ASSERT(type == m_type); return type == m_type; }
 	bool m_enable; /* +0x004 */
 	bool m_inited; /* +0x005 */
 	TString m_name; /* +0x008 */
 protected:
 	float m_rampTime; /* +0x00C */
-
-
-
-
 	float InterpolateValue(float x, float y, float amount)
 	{
 		return x + (y - x) * amount;
 	}
-
 	TRGB InterpolateValue(TRGB& x, TRGB& y, float amount) // FUNCTION: SHH 0x10365910
 	{
 		TRGB ret;
@@ -135,7 +136,6 @@ protected:
 		ret.b = InterpolateValue(x.b, y.b, amount);
 		return ret;
 	}
-
 	TVector InterpolateValue(TVector& x, TVector& y, float amount) // STUB: SHH 0x10367f40
 	{
 		TVector ret;

@@ -529,8 +529,8 @@ void TRndShaderPak::WriteShaderPak(const char* sourcePath, const char* pakPath, 
 
 // Out-of-line instances owned by this object.
 // FUNCTION: SHH 0x11157830 ?SetDivisor@?$THash@UTPakFileEntry@TRndShaderPak@@@@QAEXI@Z
-// STUB: SHH 0x11157a10 ?Insert@?$THash@UTPakFileEntry@TRndShaderPak@@@@QAE_NIUTPakFileEntry@TRndShaderPak@@@Z // The shared hash template emits different node handling or working locals for this entry type.
-// STUB: SHH 0x11157ab0 ?Find@?$THash@UTPakFileEntry@TRndShaderPak@@@@QAE_NAAUTPakFileEntry@TRndShaderPak@@I@Z // The shared hash template emits different node handling or working locals for this entry type.
+// FUNCTION: SHH 0x11157a10 ?Insert@?$THash@UTPakFileEntry@TRndShaderPak@@@@QAE_NIUTPakFileEntry@TRndShaderPak@@@Z
+// FUNCTION: SHH 0x11157ab0 ?Find@?$THash@UTPakFileEntry@TRndShaderPak@@@@QAE_NAAUTPakFileEntry@TRndShaderPak@@I@Z
 // FUNCTION: SHH 0x11157b50 ?Clear@?$THash@UTPakFileEntry@TRndShaderPak@@@@QAEXXZ
 // FUNCTION: SHH 0x11157bf0 ?Clear@?$TArray@PAUTRndPShader@@@@QAEXXZ
 // FUNCTION: SHH 0x11157c70 ?Add@?$TArray@PAUTRndPShader@@@@QAEHABQAUTRndPShader@@@Z
@@ -539,8 +539,8 @@ void TRndShaderPak::WriteShaderPak(const char* sourcePath, const char* pakPath, 
 // FUNCTION: SHH 0x111584b0 ??0iterator@?$THash@UTPakFileEntry@TRndShaderPak@@@@QAE@PBU1@@Z
 // FUNCTION: SHH 0x11158500 ??Eiterator@?$THash@UTPakFileEntry@TRndShaderPak@@@@QAE?AU01@H@Z
 // FUNCTION: SHH 0x11158570 ??Eiterator@?$THash@UTPakFileEntry@TRndShaderPak@@@@QAEAAU01@XZ
-// STUB: SHH 0x11158640 ?FindItem@?$THash@UTPakFileEntry@TRndShaderPak@@@@QBE?AUiterator@1@I@Z // The shared hash template emits different node handling or working locals for this entry type.
-// STUB: SHH 0x11158700 ?AllocNode@?$THash@UTPakFileEntry@TRndShaderPak@@@@IAEPAUTHashNode@1@XZ // The shared hash template emits different node handling or working locals for this entry type.
+// FUNCTION: SHH 0x11158640 ?FindItem@?$THash@UTPakFileEntry@TRndShaderPak@@@@QBE?AUiterator@1@I@Z
+// FUNCTION: SHH 0x11158700 ?AllocNode@?$THash@UTPakFileEntry@TRndShaderPak@@@@IAEPAUTHashNode@1@XZ
 // FUNCTION: SHH 0x11158780 ?FreeNode@?$THash@UTPakFileEntry@TRndShaderPak@@@@IAEXPAUTHashNode@1@@Z
 // FUNCTION: SHH 0x11158810 ?At@?$TArray@PAUTRndPShader@@@@QAEAAPAUTRndPShader@@H@Z
 // FUNCTION: SHH 0x11158900 ?Expand@?$TArray@PAUTRndPShader@@@@AAEXH@Z

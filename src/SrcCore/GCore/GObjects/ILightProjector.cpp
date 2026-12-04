@@ -73,14 +73,14 @@ ILightProjector::ILightProjector() // FUNCTION: SHH 0x104ad590
 	ASSERT(m_pLight);
 }
 
-void ILightProjector::PreCache() // STUB: SHH 0x104ad690 // The texture filename local occupies a different stack slot.
+void ILightProjector::PreCache() // FUNCTION: SHH 0x104ad690
 {
 
 
 	if (m_aProjProps.m_bUseCustomTexture && m_aProjProps.m_strCustomTexture.Length() > 0)
 	{
-		TFileName fileName(m_aProjProps.m_strCustomTexture, LOWERCASE);
-		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_TEXTURE, 0);
+
+		IStandard->base.pIF->pRes->PreCache(static_cast<const TFileName&>(m_aProjProps.m_strCustomTexture), RESOURCETYPE_TEXTURE, 0);
 	}
 }
 bool ILightProjector::Init() // FUNCTION: SHH 0x104ad720

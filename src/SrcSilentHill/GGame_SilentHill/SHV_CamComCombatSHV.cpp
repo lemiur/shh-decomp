@@ -8,10 +8,10 @@
 #include "StdMathTrig.h"
 // include: c:\slayer\PC
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
-
-
-
-
+#undef GetObject
+#include "GO.h"
+#include "ICharacter.h"
+#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
 
 
 
@@ -209,17 +209,17 @@ float TCamComCombatSHV::TSHVCamComCombatPath::GetLocationInRangeByPathPointIndex
 	return m_dPath.At(index).m_locationInRange;
 }
 
-int TCamComCombatSHV::TSHVCamComCombatPath::GetStartPointIndexByTValue(float t) // STUB: SHH 0x10d0e090 // Verify the range arithmetic and array accessor expansion.
+int TCamComCombatSHV::TSHVCamComCombatPath::GetStartPointIndexByTValue(float t) // FUNCTION: SHH 0x10d0e090
 {
 
-	float location = t * (m_rangeMax - m_rangeMin);
-	if (m_dPath[0].m_locationInRange > location)
+	float pathLocation = t * GetPathLength();
+	if (pathLocation < m_dPath[0].m_locationInRange)
 		return 0;
 
 
-	for (int i = 1, count = m_dPath.Length(); i < count; ++i)
+	for (int i = 1, pathPointCount = m_dPath.Length(); i < pathPointCount; ++i)
 	{
-		if (m_dPath[i].m_locationInRange > location)
+		if (pathLocation < m_dPath[i].m_locationInRange)
 		{
 			return i - 1;
 		}
@@ -382,29 +382,29 @@ TCamComCombatSHV::TSHVCamComCombatPathSet::TSHVCamComCombatPathSet() : m_name(TI
 
 
 
-float TCamComCombatSHV::TSHVCamComCombatPathSet::GetPathLength(TArray<TSHVCamComCombatPath>& dPaths) // STUB: SHH 0x10d0edf0 // Verify the weighted lengths and the path-set assertion.
+float TCamComCombatSHV::TSHVCamComCombatPathSet::GetPathLength(TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0edf0
 {
 
+
 	ASSERT(m_bPathSetValid);
-	const TSHVCamComCombatPath& farPath = dPaths[m_dPaths[m_farPathIndex].m_pathIndex];
-	const TSHVCamComCombatPath& nearPath = dPaths[m_dPaths[m_nearPathIndex].m_pathIndex];
-	return m_t * (farPath.m_rangeMax - farPath.m_rangeMin) + (1.0f - m_t) * (nearPath.m_rangeMax - nearPath.m_rangeMin);
+	return TGO::Interpolate(dPaths[m_dPaths[m_nearPathIndex].m_pathIndex].GetPathLength(),
+		dPaths[m_dPaths[m_farPathIndex].m_pathIndex].GetPathLength(), m_t);
 }
-float TCamComCombatSHV::TSHVCamComCombatPathSet::GetLocationInRangeByPathPointIndex(int index, TArray<TSHVCamComCombatPath>& dPaths) // STUB: SHH 0x10d0ef00 // Verify the lookup order and interpolation temporaries.
+float TCamComCombatSHV::TSHVCamComCombatPathSet::GetLocationInRangeByPathPointIndex(int index, TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0ef00
 {
 
+
 	ASSERT(m_bPathSetValid);
-	TSHVCamComCombatPath& farPath = dPaths[m_dPaths[m_farPathIndex].m_pathIndex];
-	TSHVCamComCombatPath& nearPath = dPaths[m_dPaths[m_nearPathIndex].m_pathIndex];
-	return m_t * farPath.GetLocationInRangeByPathPointIndex(index) + (1.0f - m_t) * nearPath.GetLocationInRangeByPathPointIndex(index);
+	return TGO::Interpolate(dPaths[m_dPaths[m_nearPathIndex].m_pathIndex].GetLocationInRangeByPathPointIndex(index),
+		dPaths[m_dPaths[m_farPathIndex].m_pathIndex].GetLocationInRangeByPathPointIndex(index), m_t);
 }
-int TCamComCombatSHV::TSHVCamComCombatPathSet::GetStartPointIndexByTValue(float t, TArray<TSHVCamComCombatPath>& dPaths) // STUB: SHH 0x10d0eff0 // Verify the converted indices and the interpolation evaluation order.
+int TCamComCombatSHV::TSHVCamComCombatPathSet::GetStartPointIndexByTValue(float t, TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0eff0
 {
 
+
 	ASSERT(m_bPathSetValid);
-	TSHVCamComCombatPath& farPath = dPaths[m_dPaths[m_farPathIndex].m_pathIndex];
-	TSHVCamComCombatPath& nearPath = dPaths[m_dPaths[m_nearPathIndex].m_pathIndex];
-	return static_cast<int>(m_t * farPath.GetStartPointIndexByTValue(t) + (1.0f - m_t) * nearPath.GetStartPointIndexByTValue(t));
+	return (int)TGO::Interpolate((float)dPaths[m_dPaths[m_nearPathIndex].m_pathIndex].GetStartPointIndexByTValue(t),
+		(float)dPaths[m_dPaths[m_farPathIndex].m_pathIndex].GetStartPointIndexByTValue(t), m_t);
 }
 // STUB: SHH 0x10d0f110 ?UpdateSetTAndIndices@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAEXAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
 
@@ -971,22 +971,22 @@ void TCamComCombatSHV::Trigger() // FUNCTION: SHH 0x10d11730
 
 
 
-// STUB: SHH 0x10d12ff0 ?UpdateTargetAndPathInfo@TCamComCombatSHV@@IAEXXZ // Retail body needs reconstruction.
+void TCamComCombatSHV::UpdateTargetAndPathInfo() // FUNCTION: SHH 0x10d12ff0
+{
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pPlayer)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(pPlayer->m_script->stalkTarget, false));
+	if (!pTarget)
+		SetUsePath(m_defualtPath);
+	else
+	{
+		SetTarget(pPlayer, pTarget);
+		if (m_currentPathIndex >= 0)
+			m_dPathSets[m_currentPathIndex].UpdateSetTAndIndices(m_dPaths);
+	}
+}
 
 
 

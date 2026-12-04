@@ -1752,7 +1752,7 @@ template int TArray<IVerminSystem::TVerminTemplate>::Add(IVerminSystem::TVerminT
 template bool TArray<IVerminSystem::TVerminTemplate>::Remove(int);
 // FUNCTION: SHH 0x10ed4be0 ?Expand@?$TArray@UTVermin@IVerminSystem@@@@AAEXH@Z
 template void TArray<IVerminSystem::TVermin>::Expand(int);
-// STUB: SHH 0x10ed4c80 ?MoveToNewBuffer@?$TArray@UTVermin@IVerminSystem@@@@AAEXXZ
+// FUNCTION: SHH 0x10ed4c80 ?MoveToNewBuffer@?$TArray@UTVermin@IVerminSystem@@@@AAEXXZ
 template void TArray<IVerminSystem::TVermin>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10ed5250 ??$rtti_cast@U?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@@@YAPAU?$TProperty_GroupList@UTVerminTemplate@IVerminSystem@@@@PAUTRTTI@@@Z
 template TProperty_GroupList<IVerminSystem::TVerminTemplate>* rtti_cast<TProperty_GroupList<IVerminSystem::TVerminTemplate> >(TRTTI*);
@@ -1855,8 +1855,8 @@ template TProperty* TScriptDef::Prop_AddInstPtrList<IBound>(const char*, TArray<
 // STUB: SHH 0x10ece240 ??$XML_ElementList@UTMesh@TVermin@IVerminManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMesh@TVermin@IVerminManager@@@@H@Z // Verify the formatter dispatch and temporary frame.
 // STUB: SHH 0x10ece440 ??$XML_ElementList@UTState@TVermin@IVerminManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTState@TVermin@IVerminManager@@@@H@Z // Verify the formatter dispatch and temporary frame.
 // STUB: SHH 0x10ecf400 ??$XML_ElementList@UTVermin@IVerminManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTVermin@IVerminManager@@@@H@Z // Verify the formatter dispatch and temporary frame.
-// STUB: SHH 0x10ed0960 ??$UninitializedCopy@PAUTVermin@IVerminSystem@@PAU12@@opt@@YAXPAUTVermin@IVerminSystem@@00@Z // Verify the typed container copy or move.
-// STUB: SHH 0x10ed26e0 ??0TVermin@IVerminSystem@@QAE@ABU01@@Z // Verify the compiler-generated body and its member lifetimes.
+// FUNCTION: SHH 0x10ed0960 ??$UninitializedCopy@PAUTVermin@IVerminSystem@@PAU12@@opt@@YAXPAUTVermin@IVerminSystem@@00@Z
+// FUNCTION: SHH 0x10ed26e0 ??0TVermin@IVerminSystem@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x10ed2a20 ??4TVermin@IVerminSystem@@QAEAAU01@ABU01@@Z // Verify the compiler-generated body and its member lifetimes.
 // FUNCTION: SHH 0x10ed2d00 ??1TMesh@TVermin@IVerminManager@@QAE@XZ // Verify the compiler-generated body and its member lifetimes.
 // FUNCTION: SHH 0x10ed2d90 ??1TState@TVermin@IVerminManager@@QAE@XZ // Verify the compiler-generated body and its member lifetimes.

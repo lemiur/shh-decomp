@@ -4,11 +4,11 @@
 #include "InstanceManager.h"
 
 #include <limits.h>
-
-
-
-
-
+#include "GO.h"
+#include "ICharacter.h"
+#include "../GScript_SilentHill/SHV_AlexCharacter.h"
+#include "SHV_IAlex.h"
+#include "IPoint.h"
 TSHVCamComFlashlight::TSHVCamComFlashlight() : m_pointSource(0), m_pointTarget(0) // FUNCTION: SHH 0x10d233e0
 {
 }
@@ -19,30 +19,30 @@ TSHVCamComFlashlight::~TSHVCamComFlashlight() // FUNCTION: SHH 0x10d23430
 }
 
 
-// STUB: SHH 0x10d23450 ?Trigger@TSHVCamComFlashlight@@UAEXXZ // Retail body needs reconstruction.
+void TSHVCamComFlashlight::Trigger() // FUNCTION: SHH 0x10d23450
+{
+	IAlex* pAlex = rtti_cast<IAlex>(TGO::GetPlayer());
+	if (!pAlex)
+		return;
+
+	TFlashlight* pFlashlight = &pAlex->m_LightFlashlight;
+	if (m_pointSource)
+		pFlashlight->SetSourceTrackObject(m_pointSource, TVector::ZERO);
+
+	if (m_pointTarget)
+	{
+		pFlashlight->SetInterpTargetMode(false);
+		// The original checks the target point and then passes the source point.
+		pFlashlight->SetTargetTrackObject(m_pointSource, TVector::ZERO);
+	}
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d234f0 ?UnTrigger@TSHVCamComFlashlight@@UAEXXZ // Retail body needs reconstruction.
-
-
-
-
+void TSHVCamComFlashlight::UnTrigger() // FUNCTION: SHH 0x10d234f0
+{
+	char_script_Alex* pAlexScript = static_cast<char_script_Alex*>(static_cast<ICharacter*>(TGO::GetPlayer())->m_script);
+	pAlexScript->Flashlight_SetSourceAndTargetToDefault();
+}
 
 
 
@@ -67,10 +67,10 @@ void TSHVCamComFlashlight::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 }
 
 
-// STUB: SHH 0x10d23840 ?GetDebugStrings@TSHVCamComFlashlight@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
+void TSHVCamComFlashlight::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d23840
+{
+	dStrings.Add(TColorString(g_colorCyan, "    << Flashlight >>"));
+}
 
 
 

@@ -78,7 +78,7 @@ inline TXMLSpecialFX* TCinemaFilterBrightnessFX::CreateCopy() // FUNCTION: SHH 0
 	return pNewFx;
 }
 
-inline TXMLSpecialFX& TCinemaFilterBrightnessFX::operator=(const TXMLSpecialFX& otherEffect) // STUB: SHH 0x10364250 // The shared AssertType expansion uses header line 115, retail uses line 121.
+inline TXMLSpecialFX& TCinemaFilterBrightnessFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x10364250
 {
 	AssertType(otherEffect.GetType());
 	TXMLSpecialFX::operator=(otherEffect);

@@ -341,11 +341,11 @@ public:
 		m_quad.m128_f32[2] = c;
 		m_quad.m128_f32[3] = d;
 	}
-	float& operator()(int i) { return m_quad.m128_f32[i]; }
+	float& operator()(int i) { return m_quad.m128_f32[i]; } const float& operator()(int i) const;
 	__m128 m_quad;
 	inline void set(float a, float b, float c, float d = 0.0f) { m_quad = _mm_set_ps(d, c, b, a); }
 };
-
+inline const float& hkVector4::operator()(int i) const { return m_quad.m128_f32[i]; }
 class hkMatrix3
 {
 public:

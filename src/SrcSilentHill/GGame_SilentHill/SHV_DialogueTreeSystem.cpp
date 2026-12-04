@@ -476,9 +476,9 @@ void TDialogueTreeTopic::ClearUserInterface() // FUNCTION: SHH 0x10d40d00
 
 
 
-TDialogueTreeResponse* TDialogueTreeTopic::GetResponse(TIDString name) const // STUB: SHH 0x10d40f70 // The name comparison and iteration produce a different temporary or stack layout.
+TDialogueTreeResponse* TDialogueTreeTopic::GetResponse(TIDString name) const // FUNCTION: SHH 0x10d40f70
 {
-	for (int i = 0, count = m_dResponseList.Length(); i < count; ++i)
+	for (int i = 0, maxLength = m_dResponseList.Length(); i < maxLength; ++i)
 	{
 		if (m_dResponseList[i]->GetResponseName() == name)
 			return m_dResponseList[i];
@@ -772,22 +772,22 @@ void TDialogueTreeData::SetActiveTopic(TIDString name) // FUNCTION: SHH 0x10d41c
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TDialogueTreeData::SetActiveTopic(TDialogueTreeTopic* pTopic) // FUNCTION: SHH 0x10d41d30
+{
+	ASSERT(pTopic);
+	if (pTopic->HasAvailableNonExitResponse())
+	{
+		m_pActiveTopic = pTopic;
+		m_pActiveTopic->Activate();
+	}
+	else
+	{
+		if (IDialogueTreeManager::Instance()->GetActiveTree())
+		{
+			IObject::GlobalSendTrigger(IDialogueTreeManager::Instance()->GetActiveTree(), true, 0, false, 0, false);
+		}
+	}
+}
 
 
 
@@ -823,9 +823,9 @@ bool TDialogueTreeData::ScanTreeInput() // FUNCTION: SHH 0x10d41f70
 		return true;
 	return false;
 }
-TDialogueTreeTopic* TDialogueTreeData::GetTopic(TIDString name) const // STUB: SHH 0x10d41fb0 // The name comparison and iteration produce a different temporary or stack layout.
+TDialogueTreeTopic* TDialogueTreeData::GetTopic(TIDString name) const // FUNCTION: SHH 0x10d41fb0
 {
-	for (int i = 0, count = m_dTopicList.Length(); i < count; ++i)
+	for (int i = 0, maxLength = m_dTopicList.Length(); i < maxLength; ++i)
 	{
 		if (m_dTopicList[i]->GetTopicName() == name)
 			return m_dTopicList[i];
@@ -833,9 +833,9 @@ TDialogueTreeTopic* TDialogueTreeData::GetTopic(TIDString name) const // STUB: S
 	return 0;
 }
 
-TDialogueTreeConversation* TDialogueTreeData::GetConversation(TIDString name) const // STUB: SHH 0x10d42100 // The name comparison and iteration produce a different temporary or stack layout.
+TDialogueTreeConversation* TDialogueTreeData::GetConversation(TIDString name) const // FUNCTION: SHH 0x10d42100
 {
-	for (int i = 0, count = m_dConversationList.Length(); i < count; ++i)
+	for (int i = 0, maxLength = m_dConversationList.Length(); i < maxLength; ++i)
 	{
 		if (m_dConversationList[i]->GetConversationName() == name)
 			return m_dConversationList[i];

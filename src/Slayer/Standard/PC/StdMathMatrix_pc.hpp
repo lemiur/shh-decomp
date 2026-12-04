@@ -7,23 +7,23 @@
 #include "../Standard.h"
 #include <xmmintrin.h>
 
-inline TMatrix3::TMatrix3()
-{
-}
 
-inline TMatrix3::TMatrix3(const TVector& p1, const TVector& p2, const TVector& p3)
-{
-	rx = p1;
-	ry = p2;
-	rz = p3;
-}
 
-inline TMatrix3::TMatrix3(const TMatrix3& pMat)
-{
-	rx = pMat.rx;
-	ry = pMat.ry;
-	rz = pMat.rz;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 inline void TMatrix3::Multiply(const TMatrix3& pMat1, const TMatrix3& pMat2)
 {
@@ -52,9 +52,9 @@ inline void TMatrix4::Set(const TVector& p1, const TVector& p2, const TVector& p
 	rl = p4;
 }
 
-inline TMatrix4::TMatrix4(const TMatrix4& src) : rx(src.rx), ry(src.ry), rz(src.rz), rl(src.rl)
-{
-}
+
+
+
 
 inline TVector& TVector::operator*=(float pMul)
 {

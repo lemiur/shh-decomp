@@ -28,15 +28,15 @@
 
 
 
-// TWeaponComponentAttach::TWeaponComponentAttach() // STUB: SHH 0x1045ac80 // Needs the retail control flow and member operations.
-// {
+TWeaponComponentAttach::TWeaponComponentAttach() : m_pAttachTo(0) // FUNCTION: SHH 0x1045ac80
+{
+	SetType(WEAPON_COMPONENT_ATTACH);
+	m_idsAttachPntName = TIDStringLiteral("[not attached]");
+}
 
-
-// }
-
-// TWeaponComponentAttach::~TWeaponComponentAttach() // STUB: SHH 0x1045ad30 // Needs the retail control flow and member operations.
-// {
-// }
+TWeaponComponentAttach::~TWeaponComponentAttach() // FUNCTION: SHH 0x1045ad30
+{
+}
 
 
 
@@ -72,21 +72,21 @@
 // }
 
 
-// bool TWeaponComponentAttach::EndAction(const int actionToFinish) // STUB: SHH 0x1045aed0 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentAttach::EndAction(const int actionToFinish) // FUNCTION: SHH 0x1045aed0
+{
+	if (actionToFinish == WEAPON_ACTION_ATTACH)
+	{
+		if (GetInUse())
+		{
+			m_pAttachTo = 0;
+			m_idsAttachPntName = TIDStringLiteral("[not attached]");
+			SetInUse(false);
+		}
+		return true;
+	}
+	return true; // NOTE: The original reports success for other actions as well.
 
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 void TWeaponComponentAttach::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x1045af70

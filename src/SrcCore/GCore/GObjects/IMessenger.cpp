@@ -86,15 +86,15 @@ IMessenger::~IMessenger() // FUNCTION: SHH 0x10372530
 
 
 
-void IMessenger::Prop_Serialize() // STUB: SHH 0x103729f0 // The property serializer differs in setup and property registrations.
+void IMessenger::Prop_Serialize() // FUNCTION: SHH 0x103729f0 // The property serializer differs in setup and property registrations.
 {
 	IObject::Prop_Serialize();
 
 
-	GetClassScriptDef()->Prop_AddStr("Editable Message", m_EditableMessage, 0)->SetHelpText("If set this property will take precedence over \"Message Tag\".");
+	TProperty* pProperty = GetClassScriptDef()->Prop_AddStr("Editable Message", m_EditableMessage, 0);
+	pProperty->SetHelpText("If set this property will take precedence over \"Message Tag\".");
 
-
-	GetClassScriptDef()->Prop_AddDynDrpStr("Message Tag", m_tag, 0, m_dMessageTags);
+	GetClassScriptDef()->Prop_AddDataDrpStr("Message Tag", m_tag, 0, m_dMessageTags);
 
 
 	GetClassScriptDef()->Prop_AddInstPtrList("Receivers", m_dReceivers, 16, 0)->nSlayEdPropType = 2;
