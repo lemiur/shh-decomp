@@ -230,7 +230,8 @@ bool TAIAStarGoalPlanner::IsSearchFinished(TAIAStarNodePlanner* pAStarNode) // F
 
 
 
-bool TAIAStarGoalPlanner::IsPlanValid(TAIAStarNodePlanner* pAStarNode) // STUB: SHH 0x105df990
+
+bool TAIAStarGoalPlanner::IsPlanValid(TAIAStarNodePlanner* pAStarNode) // FUNCTION: SHH 0x105df990
 {
 
 
@@ -280,14 +281,12 @@ bool TAIAStarGoalPlanner::IsPlanValid(TAIAStarNodePlanner* pAStarNode) // STUB: 
 
 
 
-
 		if (pAction->GetActionProbability(m_pAI) < 1.0f && pAction->GetActionProbability(m_pAI) < TGO::RandInRange(0.0f, 1.0f))
 		{
 			AI_DEBUG_MSG(8, m_pAI, "Planner", TString("Probability failed: %s", TAITools::ActionNameFromEnum(pAction->GetActionRecord()->eActionType)));
 			pAction->FailActionProbability(m_pAI);
 			return false;
 		}
-
 
 
 
@@ -306,7 +305,6 @@ bool TAIAStarGoalPlanner::IsPlanValid(TAIAStarNodePlanner* pAStarNode) // STUB: 
 
 
 
-
 	if (m_pAIGoal && pNodeParent)
 	{
 		if (pNodeParent->m_worldStateGoal.GetNumUnsatisfiedWorldStateProps(worldState) > 0)
@@ -320,6 +318,8 @@ bool TAIAStarGoalPlanner::IsPlanValid(TAIAStarNodePlanner* pAStarNode) // STUB: 
 
 	return false;
 }
+
+
 
 
 

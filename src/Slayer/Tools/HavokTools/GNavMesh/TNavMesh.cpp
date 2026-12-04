@@ -749,9 +749,9 @@ unsigned int TNavMesh::GetTotalEdges() // FUNCTION: SHH 0x108a9020
 
 void TNavMesh::SetFlagNames(TArray<TSurfaceOptions>& surfaceOptions, TArray<TEdgeOptions>& edgeOptions) // STUB: SHH 0x108a9080 // The surface and edge option pointers occupy the opposite stack slots.
 {
-	TEdgeOptions* pEdgeOptions;
 	TSurfaceOptions* pSurfaceOptions = &surfaceOptions.At(0);
-	pEdgeOptions = &edgeOptions.At(0);
+	TEdgeOptions* pEdgeOptions = &edgeOptions.At(0);
+
 	pSurfaceOptions->GetNavMeshSurfaceFlagNames(m_faceFlagNames.m_dFlagName);
 	pEdgeOptions->GetNavMeshEdgeFlagNames(m_edgeFlagNames.m_dFlagName);
 }

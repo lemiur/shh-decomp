@@ -210,26 +210,39 @@ void TNMPathNodeManager::GetPathNodeIdx(TNMFaceLocater areaface, TArray<unsigned
 	pathnodeidx.Add(m_dPathNodeAreaBaseIdx[areaIdx] + edge2);
 }
 
-// STUB: SHH 0x10075230 ??3@YAXPAX0@Z // The throwing placement-new cleanup site in the path-node build remains open.
+// FUNCTION: SHH 0x10075230 ??3@YAXPAX0@Z
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10075240 ??0TNM_PathNode@@QAE@ABU0@@Z // The original path-node insertion site that emits the copy constructor remains open.
+// FUNCTION: SHH 0x10075240 ??0TNM_PathNode@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10075df0 ??_E?$TArray@UTNM_PathNode@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10074f50 ?Clear@?$TArray@UTNM_PathNode@@@@QAEXXZ
-// STUB: SHH 0x10074ff0 ?Add@?$TArray@UTNM_PathNode@@@@QAEHABUTNM_PathNode@@@Z // The path-node insertion loop has yet to instantiate this array append.
-// STUB: SHH 0x10075320 ?At@?$TArray@UTNM_PathNode@@@@QAEAAUTNM_PathNode@@H@Z // The adjacency-building pass has yet to instantiate mutable path-node indexing.
-// STUB: SHH 0x10075410 ?SetAllocLength@?$TArray@UTNM_PathNode@@@@QAEXH@Z // The path-node insertion loop has yet to instantiate buffer resizing.
-// STUB: SHH 0x10075570 ?Expand@?$TArray@UTNM_PathNode@@@@AAEXH@Z // The path-node insertion loop has yet to instantiate capacity expansion.
-// STUB: SHH 0x10075610 ?MoveToNewBuffer@?$TArray@UTNM_PathNode@@@@AAEXXZ // The path-node insertion loop has yet to instantiate the buffer move.
-// STUB: SHH 0x10075690 ?At@?$TArray@UTNMFace@@@@QAEAAUTNMFace@@H@Z // The adjacency-building pass has yet to instantiate mutable face indexing.
-// STUB: SHH 0x10075780 ?At@?$TArray@UTNMEdgeAtr@@@@QAEAAUTNMEdgeAtr@@H@Z // The adjacency-building pass has yet to instantiate mutable edge-attribute indexing.
-// STUB: SHH 0x10075870 ?At@?$TArray@UTNMArea@@@@QAEAAUTNMArea@@H@Z // The adjacency-building pass has yet to instantiate mutable area indexing.
-// STUB: SHH 0x10075970 ?Erase@?$TArray@UTNM_PathNode@@@@QAEXPAUTNM_PathNode@@0@Z // The PC adjacency cleanup loop that erases path nodes remains open.
-// STUB: SHH 0x10075a80 ?Allocate@?$TArray@UTNM_PathNode@@@@CAPAUTNM_PathNode@@H@Z // The path-node insertion loop has yet to instantiate allocation.
-// STUB: SHH 0x10075ad0 ??$UninitializedCopy@PAUTNM_PathNode@@PAU1@@opt@@YAXPAUTNM_PathNode@@00@Z // The original array buffer growth has yet to emit the path-node copy algorithm.
-// STUB: SHH 0x10075b90 ??$Move@PAUTNM_PathNode@@PAU1@@opt@@YAXPAUTNM_PathNode@@00@Z // The original adjacency cleanup has yet to emit the path-node move algorithm.
+// FUNCTION: SHH 0x10074ff0 ?Add@?$TArray@UTNM_PathNode@@@@QAEHABUTNM_PathNode@@@Z
+// FUNCTION: SHH 0x10075320 ?At@?$TArray@UTNM_PathNode@@@@QAEAAUTNM_PathNode@@H@Z
+// FUNCTION: SHH 0x10075410 ?SetAllocLength@?$TArray@UTNM_PathNode@@@@QAEXH@Z
+// FUNCTION: SHH 0x10075570 ?Expand@?$TArray@UTNM_PathNode@@@@AAEXH@Z
+// FUNCTION: SHH 0x10075610 ?MoveToNewBuffer@?$TArray@UTNM_PathNode@@@@AAEXXZ
+// FUNCTION: SHH 0x10075690 ?At@?$TArray@UTNMFace@@@@QAEAAUTNMFace@@H@Z
+// FUNCTION: SHH 0x10075780 ?At@?$TArray@UTNMEdgeAtr@@@@QAEAAUTNMEdgeAtr@@H@Z
+// FUNCTION: SHH 0x10075870 ?At@?$TArray@UTNMArea@@@@QAEAAUTNMArea@@H@Z
+// FUNCTION: SHH 0x10075970 ?Erase@?$TArray@UTNM_PathNode@@@@QAEXPAUTNM_PathNode@@0@Z
+// FUNCTION: SHH 0x10075a80 ?Allocate@?$TArray@UTNM_PathNode@@@@CAPAUTNM_PathNode@@H@Z
+// FUNCTION: SHH 0x10075ad0 ??$UninitializedCopy@PAUTNM_PathNode@@PAU1@@opt@@YAXPAUTNM_PathNode@@00@Z
+// FUNCTION: SHH 0x10075b90 ??$Move@PAUTNM_PathNode@@PAU1@@opt@@YAXPAUTNM_PathNode@@00@Z
 // FUNCTION: SHH 0x10075c50 ??0?$TArray@UTNM_PathNode@@@@QAE@XZ
 // FUNCTION: SHH 0x10075cd0 ?OnHeapSwitch@?$TArray@UTNM_PathNode@@@@UAEXXZ
 // FUNCTION: SHH 0x10075d10 ?OnHeapReset@?$TArray@UTNM_PathNode@@@@UAEXXZ
 // FUNCTION: SHH 0x10075e30 ??1?$TArray@UTNM_PathNode@@@@UAE@XZ
+
+template int TArray<TNM_PathNode>::Add(TNM_PathNode const&);
+template TNM_PathNode& TArray<TNM_PathNode>::At(int);
+template void TArray<TNM_PathNode>::SetAllocLength(int);
+template void TArray<TNM_PathNode>::Expand(int);
+template void TArray<TNM_PathNode>::MoveToNewBuffer();
+template void TArray<TNM_PathNode>::Erase(TNM_PathNode*, TNM_PathNode*);
+template TNM_PathNode* TArray<TNM_PathNode>::Allocate(int);
+template void opt::UninitializedCopy<TNM_PathNode*, TNM_PathNode*>(TNM_PathNode*, TNM_PathNode*, TNM_PathNode*);
+template void opt::Move<TNM_PathNode*, TNM_PathNode*>(TNM_PathNode*, TNM_PathNode*, TNM_PathNode*);
+template TNMFace& TArray<TNMFace>::At(int);
+template TNMEdgeAtr& TArray<TNMEdgeAtr>::At(int);
+template TNMArea& TArray<TNMArea>::At(int);

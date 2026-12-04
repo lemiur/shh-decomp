@@ -236,12 +236,12 @@ void TAIAStarMapNavMesh::UpdatePathData(bool bResetAll) // FUNCTION: SHH 0x105d9
 
 
 
-int TAIAStarMapNavMesh::GetNumAStarNeighbors(TAI* pAI, TAIAStarNodeNavMesh* pNode) // STUB: SHH 0x105d9680
+int TAIAStarMapNavMesh::GetNumAStarNeighbors(TAI* pAI, TAIAStarNodeNavMesh* pNode) // FUNCTION: SHH 0x105d9680
 {
 
 
-
-	return pNode->m_pPathNode->m_nNumConnections;
+	TNM_PathNode* unk1 = pNode->m_pPathNode;
+	return unk1->m_nNumConnections;
 }
 
 
