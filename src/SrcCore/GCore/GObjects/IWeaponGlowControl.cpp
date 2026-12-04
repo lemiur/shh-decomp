@@ -11,15 +11,14 @@ IWeaponGlowControl::IWeaponGlowControl() // FUNCTION: SHH 0x1044da80
 }
 
 
-void IWeaponGlowControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x1044db00
+void IWeaponGlowControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1044db00
 {
 	dList.Add(new TInstRenderDataSprite("InterestPoints", 32.0f));
 	if (m_dPickups.Length())
 	{
 		for (int i = 0; i < m_dPickups.Length(); ++i)
 		{
-			// The retail link uses the engine's g_colorBlue.
-			dList.Add(new TInstRenderDataLink(this, m_dPickups[i], TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+			dList.Add(new TInstRenderDataLink(this, m_dPickups[i], g_colorBlue, true, 1.0f, false));
 		}
 	}
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -36,38 +35,38 @@ void IWeaponGlowControl::Prop_Serialize() // FUNCTION: SHH 0x1044dd80
 }
 
 
-void IWeaponGlowControl::Trigger() // STUB: SHH 0x1044ddd0
+void IWeaponGlowControl::Trigger() // FUNCTION: SHH 0x1044ddd0
 {
-	// Requires the IWeapon blocking-glow accessors and effect virtuals.
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_dPickups.Length())
+	{
+		m_dSaveBlockingState.Clear();
+		for (int i = 0; i < m_dPickups.Length(); ++i)
+		{
+			m_dSaveBlockingState.Add(m_dPickups[i]->GlowDisabled());
+			if (m_dPickups[i]->Weapon_GeneralComponentQuestion(WEAPON_QUESTION_SUPPORTS_GLOW, 0))
+			{
+				m_dPickups[i]->GlowDisabled(false);
+				m_dPickups[i]->BeginAction(WEAPON_ACTION_GLOW_TOGGLE, 0);
+			}
+		}
+	}
 }
 
 
-void IWeaponGlowControl::UnTrigger() // STUB: SHH 0x1044df30
+void IWeaponGlowControl::UnTrigger() // FUNCTION: SHH 0x1044df30
 {
-	// Requires the IWeapon blocking-glow accessors and effect virtuals.
-
-
-
-
-
-
-
-
-
-
-
+	if (m_dPickups.Length())
+	{
+		for (int i = 0; i < m_dPickups.Length(); ++i)
+		{
+			if (m_dPickups[i]->Weapon_GeneralComponentQuestion(WEAPON_QUESTION_SUPPORTS_GLOW, 0))
+			{
+				m_dPickups[i]->GlowDisabled(m_dSaveBlockingState[i]);
+				m_dPickups[i]->EndAction(WEAPON_ACTION_GLOW_TOGGLE);
+			}
+		}
+		m_dSaveBlockingState.Clear();
+	}
 }
 
 
@@ -78,7 +77,7 @@ void IWeaponGlowControl::UnTrigger() // STUB: SHH 0x1044df30
 // FUNCTION: SHH 0x1044e8b0 ??_G?$TArray@U?$IInstancePtr@UIWeapon@@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1044ed30 ??_E?$TScriptDefTemplate@UIWeaponGlowControl@@@@UAEPAXI@Z
 
-// STUB: SHH 0x1044e3c0 ?Clear@?$TArray@_N@@QAEXXZ
+// FUNCTION: SHH 0x1044e3c0 ?Clear@?$TArray@_N@@QAEXXZ
 // FUNCTION: SHH 0x1044e440 ??0?$TArray@U?$IInstancePtr@UIWeapon@@@@@@QAE@XZ
 // FUNCTION: SHH 0x1044e4c0 ??1?$TArray@U?$IInstancePtr@UIWeapon@@@@@@UAE@XZ
 // FUNCTION: SHH 0x1044e5f0 ?Clear@?$TArray@U?$IInstancePtr@UIWeapon@@@@@@QAEXXZ

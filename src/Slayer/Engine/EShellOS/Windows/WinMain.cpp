@@ -330,13 +330,13 @@ void TShellImplementation::Message(const TString& name) // FUNCTION: SHH 0x1118c
 	MessageBoxA(0, name.GetBufPtr(), "Message", MB_OK);
 }
 
-void CrashLog_GetString(char* pBuffer) // STUB: SHH 0x1118c600 // The recovered body still needs a completed retail byte comparison.
+void CrashLog_GetString(char* pBuffer) // FUNCTION: SHH 0x1118c600
 {
 	if (!IStandard->base.pIF->context.m_pCrashData)
 		StrCpy(pBuffer, "[no game crash info]\n");
 	else
 	{
-		const TEInterface* pInterface = IStandard->base.pIF;
-		sprintf(pBuffer, "[%d, %s, 0x%08X]\r\n", pInterface->context.m_crashArea, pInterface->context.m_pCrashData, pInterface->context.m_crashId);
+		sprintf(pBuffer, "[%d, %s, 0x%08X]\r\n",
+			IStandard->base.pIF->context.m_crashArea, IStandard->base.pIF->context.m_pCrashData, IStandard->base.pIF->context.m_crashId);
 	}
 }

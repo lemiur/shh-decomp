@@ -660,3 +660,5 @@ template void TArray<TMaterialBlendMesh>::MoveToNewBuffer();
 template void opt::UninitializedCopy(TMaterialBlendMesh*, TMaterialBlendMesh*, TMaterialBlendMesh*);
 // FUNCTION: SHH 0x102afb30 ??$MoveOpt@PAUTMaterialBlendMesh@@PAU1@@detail@opt@@YAXPAUTMaterialBlendMesh@@00U?$IsPODTag@$0A@@01@@Z
 template void opt::detail::MoveOpt(TMaterialBlendMesh*, TMaterialBlendMesh*, TMaterialBlendMesh*, opt::detail::IsPODTag<false>);
+
+// FUNCTION: SHH 0x102ae850 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMaterialBlendMesh@@@@UTMaterialBlendMesh@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z

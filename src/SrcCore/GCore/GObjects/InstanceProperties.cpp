@@ -1,8 +1,67 @@
 #include "StdDynArray.hpp"
 #include "InstanceProperties.h"
 
-namespace InstanceTemplates { struct TXMLPropertyBase; }
-namespace InstanceTemplates { struct TXMLPropertyTemplate; }
+#include "TXMLPropertyFormatter.hpp"
+#include "IInstance.h"
+#include "TProperty.h"
+
+namespace InstanceTemplates
+{
+TXMLPropertyFormatter* TXMLPropertyTemplate::m_formatter; // GLOBAL: SHH 0x11a93294
+
+void TXMLPropertyTemplate::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102b1100
+{
+	f.XML_Attr("Name", m_name);
+	f.XML_Attr("Inherits", m_inherits);
+	m_formatter = &f;
+	m_instance->XML_Serialize(*this);
+	m_formatter = 0;
+}
+
+
+void TXMLPropertyTemplate::SetData(void* const dataPtr) const // FUNCTION: SHH 0x102b1170
+{
+	if (m_parent)
+		m_parent->SetData(dataPtr);
+	for (int i = 0; i < m_props.Length(); ++i)
+		m_props[i]->SetData(dataPtr);
+}
+
+
+void TXMLPropertyTemplate::SetDefault(void* const dataPtr, void* const defaultPtr) const // FUNCTION: SHH 0x102b11f0
+{
+	if (m_parent)
+		m_parent->SetDefault(dataPtr, defaultPtr);
+	for (int i = 0; i < m_props.Length(); ++i)
+		m_props[i]->SetDefault(dataPtr, defaultPtr);
+}
+
+
+bool TXMLPropertyTemplate::IsDefaultProperty(const TProperty* prop, void* const dataPtr) const // FUNCTION: SHH 0x102b1270
+{
+	short offset = prop->offset;
+	for (int i = 0; i < m_props.Length(); ++i)
+		if (m_props[i]->GetOffset() == offset)
+			return m_props[i]->IsEqual(dataPtr);
+
+	return false;
+}
+
+
+void TXMLPropertyTemplateContainer::SetDefaults(void* const dataPtr, void* const defaultPtr) const // FUNCTION: SHH 0x102b1310
+{
+	for (int i = 0; i < m_templates.Length(); ++i)
+		m_templates.At(i).SetDefault(dataPtr, defaultPtr);
+}
+
+const TXMLPropertyTemplate* TXMLPropertyTemplateContainer::FindTemplate(const TIDString& name) const // FUNCTION: SHH 0x102b1b10
+{
+	for (int i = 0; i < m_templates.Length(); ++i)
+		if (m_templates[i].GetName() == name)
+			return &m_templates.At(i);
+	return 0;
+}
+}
 
 // FUNCTION: SHH 0x102b1ba0 ??0?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@QAE@XZ
 // FUNCTION: SHH 0x102b1c20 ??1?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@UAE@XZ
@@ -56,3 +115,10 @@ template InstanceTemplates::TXMLPropertyBase** TArray<InstanceTemplates::TXMLPro
 template void TArray<InstanceTemplates::TXMLPropertyBase*>::Add(TArray<InstanceTemplates::TXMLPropertyBase*> const&);
 // FUNCTION: SHH 0x102b3290 ??4?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@QAEAAU0@ABU0@@Z
 template TArray<InstanceTemplates::TXMLPropertyBase*>& TArray<InstanceTemplates::TXMLPropertyBase*>::operator=(TArray<InstanceTemplates::TXMLPropertyBase*> const&);
+
+// FUNCTION: SHH 0x102b1a90 ??1TXMLPropertyTemplate@InstanceTemplates@@QAE@XZ
+// FUNCTION: SHH 0x102b2a60 ??0TXMLPropertyTemplate@InstanceTemplates@@QAE@ABU01@@Z
+// FUNCTION: SHH 0x102b2c40 ??_GTXMLPropertyTemplate@InstanceTemplates@@QAEPAXI@Z
+// FUNCTION: SHH 0x102b3030 ??4TXMLPropertyTemplate@InstanceTemplates@@QAEAAU01@ABU01@@Z
+// FUNCTION: SHH 0x102b3100 ??$UninitializedCopy@PAUTXMLPropertyTemplate@InstanceTemplates@@PAU12@@opt@@YAXPAUTXMLPropertyTemplate@InstanceTemplates@@00@Z
+// FUNCTION: SHH 0x102b31c0 ??$Move@PAUTXMLPropertyTemplate@InstanceTemplates@@PAU12@@opt@@YAXPAUTXMLPropertyTemplate@InstanceTemplates@@00@Z

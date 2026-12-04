@@ -11,7 +11,7 @@ struct TBoundBox
 {
 	TVectorP m_vMin;
 	TVectorP m_vMax;
-
+	bool IsValid() const;
 	TBoundBox();
 	bool operator==(const TBoundBox& other);
 	TBoundBox(const TBoundBox& bb);
@@ -24,7 +24,7 @@ struct TBoundBox
 	void ToSphere(TBoundSphere& sphere) const;
 	void FromBoxes(TBoundBox* boxes, unsigned int numBoxes);
 	void SplitQuad(TBoundBox* box) const;
-
+	bool CollidesWith(const TBoundBox& other, float fExtend) const;
 	void GeneratePlanes(TPlane* pDst) const;
 	void AddPoint(const TVector& vPoint);
 	void Add(const TBoundBox& bb);
@@ -166,6 +166,11 @@ inline void TBoundSphere::ToBoundBox(TBoundBox& retVal) const // FUNCTION: SHH 0
 inline bool TBoundBox::operator==(const TBoundBox& bb) // FUNCTION: SHH 0x10072280
 {
 	return m_vMin == bb.m_vMin && m_vMax == bb.m_vMax;
+}
+
+inline bool TBoundBox::IsValid() const // FUNCTION: SHH 0x106e2f10
+{
+	return m_vMin.x <= m_vMax.x && m_vMin.y <= m_vMax.y && m_vMin.z <= m_vMax.z;
 }
 
 #endif

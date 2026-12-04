@@ -51,7 +51,7 @@ struct TStack : private TArray<T>
 	}
 
 	bool IsEmpty() const { return TArray<T>::IsEmpty(); }
-	unsigned int Length() const;
+	unsigned int Length() const { return m_nItems; }
 
 	void Push(const T& value)
 	{

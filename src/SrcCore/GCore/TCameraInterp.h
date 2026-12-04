@@ -44,7 +44,7 @@ struct TInterpTime {
 
     TInterpTime() : m_type(ITP_SLOWFASTSLOW), m_duration(1.0f) {} // tcamerainterp.h:45
     ~TInterpTime() {} // tcamerainterp.h:46
-    void Set(TINTERPTYPE type, float duration); // tcamerainterp.h:48
+    void Set(TINTERPTYPE type, float duration) { m_type = type; m_duration = duration; } // tcamerainterp.h:48
     float Get(float elapsedTime) const; // tcamerainterp.cpp:50
     TINTERPTYPE GetType() const { return m_type; } // tcamerainterp.h:50
     float GetDuration() const { return m_duration; } // tcamerainterp.h:51
@@ -191,4 +191,39 @@ struct TCameraInterpPFFR {
     TCameraPFFR m_start; /* +0x010 */ // check alignment
     TCameraPFFR m_end; /* +0x050 */ // check alignment
 }; // sizeof 0x90
+#include "StdMathMatrix.h"
+
+struct TCameraMat
+{
+	TCameraMat() : m_fov(45.0f) {}
+	~TCameraMat() {}
+	void Set(const TMatrix4&, float);
+	void Interp(const TCameraMat& to, float t, TCameraMat& out) const;
+	void GetMat(TMatrix4& out) const { out = m_mat; }
+	float GetFov() const;
+
+	TMatrix4 m_mat;
+	float m_fov;
+};
+
+struct TCameraInterpMat
+{
+	TCameraInterpMat();
+	~TCameraInterpMat();
+	void Init(TCameraMat& start, TCameraMat& end, TINTERPTYPE type, float duration);
+	void SetEnd(TCameraMat&);
+	void SetStart(TCameraMat&);
+	void SetEndMat(const TMatrix4&);
+	void Tick(float);
+	float GetInterp() const;
+	void Get(TCameraMat& out) const;
+	void GetMat(TMatrix4& out) const;
+	TINTERPTYPE GetType() const;
+
+	float m_elapsed;
+	TInterpTime m_interp;
+	TCameraMat m_start;
+	TCameraMat m_end;
+};
+
 #endif

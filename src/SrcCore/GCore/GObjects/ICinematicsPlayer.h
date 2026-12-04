@@ -9,7 +9,7 @@ struct ICharacter;
 
 struct ICinematicsPlayer : public IEntity
 {
-	INSTANCE_DECLARE(ICinematicsPlayer, IEntity, true)
+	INSTANCE_DECLARE(ICinematicsPlayer, IEntity, true) // FUNCTION: SHH 0x1075da20 // FUNCTION: SHH 0x1075da50 // FUNCTION: SHH 0x1075dae0 // FUNCTION: SHH 0x1075db10 // FUNCTION: SHH 0x1075db30
 	ICinematicsPlayer();
 	virtual ~ICinematicsPlayer();
 	virtual bool Init();
@@ -26,6 +26,9 @@ protected:
 	TAnimPreview m_animPreview;
 	bool m_applyAutoMinTween;
 	bool m_saveMinTween;
+public:
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList);
+	virtual int SlayEd_Tick(float fElapsed);
 };
 
 #endif

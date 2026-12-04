@@ -34,6 +34,7 @@ namespace TAnimationAPI { struct TSkeletonState; }
 namespace HavokAnimationAPI
 {
 void OnMapUnload();
+void SlayerTM2MayaTM(TMatrix4& transform);
 struct THavokTrackMask
 {
 	THavokTrackMask(int numTracks, unsigned char weight);
@@ -44,13 +45,12 @@ struct THavokTrackMask
 	TArray<unsigned char> m_TrackWeights;
 };
 
-
 struct THavokSkeletonData
 {
 	THavokSkeletonData();
 	THavokSkeletonData(const TString&, hkaSkeleton*, char*, int);
 	~THavokSkeletonData();
-	bool IsMapped() const;
+	bool IsMapped() const { return m_mapped; }
 	int GetNumBones() const { return m_numBones; }
 	unsigned short GetMappedId(int) const;
 	const TString& GetModelName() const { return m_skeletonName; }
@@ -225,6 +225,52 @@ private:
 	char* m_pContainerBuffer; 
 	int m_ContainerBufferSize; 
 };
+
+inline TResource<THavokSkeletonData> THavokSkeletonInst::GetSkeletonData() const
+{
+	return m_pSkeletonData;
+}
+
+void Init();
+void Shutdown();
+}
+
+class hkaBoneAttachment;
+class hkaMeshBinding;
+struct hkInternalClassMember;
+
+class hkaAnimationContainer
+{
+public:
+	static void* operator new(unsigned int);
+	static void* operator new(unsigned int, void*);
+	static void operator delete(void*);
+	static void operator delete(void*, void*);
+	static void* operator new[](unsigned int);
+	static void* operator new[](unsigned int, void*);
+	static void operator delete[](void*);
+	static void operator delete[](void*, void*);
+
+	static const hkInternalClassMember Members[];
+
+	hkaSkeleton** m_skeletons;
+	int m_numSkeletons;
+	hkaSkeletalAnimation** m_animations;
+	int m_numAnimations;
+	hkaAnimationBinding** m_bindings;
+	int m_numBindings;
+	hkaBoneAttachment** m_attachments;
+	int m_numAttachments;
+	hkaMeshBinding** m_skins;
+	int m_numSkins;
+
+	hkaSkeleton* findSkeletonByName(const char* name) const;
+	hkaBoneAttachment* findBoneAttachmentByName(const char* name) const;
+};
+
+inline int HavokAnimationAPI::THavokAnimData::GetNumAnimations() const
+{
+	return m_pHKAnimContainer->m_numAnimations;
 }
 
 #endif

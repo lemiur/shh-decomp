@@ -42,7 +42,7 @@ struct IContainmentRegion : public IAIHintRegion /* +0x0 */ {
 	virtual IAIHint* SelectDelegateHint(TAI* pAI, const TVector* pAttractPos, const TVector* pRepelPos, bool bClaimAutomatically); // override, icontainmentregion.cpp:387
 	void NotifyAIInCombat(TAI* pAI); // icontainmentregion.cpp:256
 	void AssignCharacter(ICharacter* pCharacter); // icontainmentregion.cpp:189
-	bool SelectHintRandomly() const; // icontainmentregion.h:69
+	bool SelectHintRandomly() const { return m_bSelectRandomHint; } // icontainmentregion.h:69
 	TArray<IInstancePtr<IAIHint> >& GetHintList(); // icontainmentregion.h:70
 	bool ContainsSenses() const; // icontainmentregion.h:71
 protected:

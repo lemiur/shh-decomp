@@ -6,10 +6,10 @@
 #include "StdTimer.h"
 #include "StdSimple.h"
 #include "../../GScriptCore/ScriptAPIDefs.h"
-
-
-
-
+#include "TWeaponProjectile.h"
+#include "XMLDataLoader.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -256,14 +256,14 @@ bool TProjectileManager::Init() // FUNCTION: SHH 0x104bb910
 
 
 
-
-
-
-
-
-
-
-
+void TProjectileManager::Render_Debug() // FUNCTION: SHH 0x104bc2f0
+{
+	if (IStandard->base.pIF->pDynamicParams->drawProjectiles)
+	{
+		for (int i = 0; i < m_dpProjectiles.Length(); ++i)
+			m_dpProjectiles[i]->Render_Debug();
+	}
+}
 
 
 
@@ -277,11 +277,11 @@ void TProjectileManager::LoadTemplates() // FUNCTION: SHH 0x104bc370
 }
 
 
-
-
-
-
-
+void TProjectileManager::LoadProjectileXML() // FUNCTION: SHH 0x104bc3a0
+{
+	TFileName xmlfile("gameinfo\\weapons\\projectiles.xml", LOWERCASE);
+	TXMLDataLoader::XML_Deserialize("Projectiles", *this, xmlfile, true);
+}
 
 
 
@@ -526,15 +526,15 @@ TProjectileTemplate* TProjectileManager::GetProjectileId(const char* ProjectileN
 
 
 
-
-
-
-
-
-
-
-
-
+void TProjectileManager::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x104bd730
+{
+	int i = params.m_handle;
+	if (i >= 0)
+	{
+		if (!m_dpProjectiles[i]->m_bDeleteMe)
+			m_dpProjectiles[i]->Event_Touch(params);
+	}
+}
 unsigned int TProjectileManager::GetTemplateId(TString& name) // FUNCTION: SHH 0x104bd7a0
 {
 	if (name.IsEmpty())
@@ -652,3 +652,17 @@ template TTypeInfoPrim TScriptDefTemplate<TProjectileManager>::GetTypeInfo();
 // FUNCTION: SHH 0x104c2cd0 ?CreateDefaultInstance@?$TScriptDefTemplate@UTProjectileManager@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<TProjectileManager>::CreateDefaultInstance();
 // FUNCTION: SHH 0x104c2e70 ??_G?$TScriptDefTemplate@UTProjectileManager@@@@UAEPAXI@Z
+
+#include "TWeaponProjectile.h"
+#include "TXMLPropertyFormatter.hpp"
+
+// FUNCTION: SHH 0x104bee40 ??$ClearAndDelete@U?$TArray@PAUTWeaponProjectile@@@@@@YAXAAU?$TArray@PAUTWeaponProjectile@@@@@Z
+template void ClearAndDelete<TArray<TWeaponProjectile*> >(TArray<TWeaponProjectile*>&);
+// FUNCTION: SHH 0x104c27e0 ??$Serialize@UTProjectileManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTProjectileManager@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TProjectileManager>(TXMLPropertyFormatter&, char const*, TProjectileManager&, TArchive&);
+
+void TProjectileManager::CleanupSingleton() // FUNCTION: SHH 0x104bb760
+{
+	ClearAndDelete(m_dpProjectiles);
+	ClearAndDelete(m_dpDeadProjectiles);
+}

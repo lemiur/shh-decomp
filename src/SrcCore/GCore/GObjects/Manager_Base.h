@@ -92,4 +92,15 @@ protected:
 	static TStandardPersistent* s_pPersistent;
 }; // sizeof 0x8
 
+struct IInstance;
+struct TMapSetParameters
+{
+	const char* pMapName;
+	const char* pPreviousMapName;
+	TArray<IInstance*> dObject;
+	bool applySpawnPoint;
+
+	TMapSetParameters();
+};
+
 #endif

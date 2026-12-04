@@ -1254,3 +1254,23 @@ template void TArray<scripting::TStickyCapsule>::SetAllocLength(int);
 // FUNCTION: SHH 0x111a33d0 ?Allocate@?$TArray@UTSecondaryAnim@TScriptCharacter@scripting@@@@CAPAUTSecondaryAnim@TScriptCharacter@scripting@@H@Z // Its original caller must emit the private TSecondaryAnim return type.
 
 // FUNCTION: SHH 0x1119d740 ??_GTScriptCharacter@scripting@@UAEPAXI@Z
+
+void scripting::TScriptCharacterDef::ConstructAll(TArray<TScriptCharacter*>& dCharacters) // FUNCTION: SHH 0x11198aa0
+{
+	for (TScriptCharacterDef* pDef = m_scriptDefList; pDef; pDef = pDef->m_nextDef)
+		dCharacters.Add(pDef->Construct());
+}
+
+void scripting::TScriptCharacterDef::GetAllNames(TArray<const char*>& dCharacterNames) // FUNCTION: SHH 0x11198ae0
+{
+	for (TScriptCharacterDef* pDef = m_scriptDefList; pDef; pDef = pDef->m_nextDef)
+		dCharacterNames.Add(pDef->m_scriptName);
+}
+
+void scripting::TScriptCharacter::GetHierarchyNames(TArray<const char*>& names) // FUNCTION: SHH 0x1119d6a0
+{
+	names.Add("base");
+}
+
+// STUB: SHH 0x1119d780 ??1TSequenceMapping@scripting@@QAE@XZ // Needs the sequence-mapping caller that emits the implicit destructor.
+// FUNCTION: SHH 0x1119d7a0 ??1TCollisionDef@scripting@@QAE@XZ

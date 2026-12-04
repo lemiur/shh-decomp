@@ -12,7 +12,7 @@ struct TVector;
 
 // Member offsets in the comments are PC (X360 + 0x10 from IInstance).
 struct IStripFX : public IEntity /* +0x0 */ {
-	INSTANCE_DECLARE(IStripFX, IEntity, false)
+	INSTANCE_DECLARE(IStripFX, IEntity, false) // FUNCTION: SHH 0x1073bc50 // FUNCTION: SHH 0x1073bc80 // FUNCTION: SHH 0x1073bcb0 // FUNCTION: SHH 0x1073bcd0
 	IStripFX(); // istripfx.cpp:23
 	virtual ~IStripFX(); // override, istripfx.cpp:38
 	virtual void Event_Delete(); // override, istripfx.cpp:45

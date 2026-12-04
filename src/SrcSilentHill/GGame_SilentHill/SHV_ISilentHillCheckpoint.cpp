@@ -4,8 +4,8 @@
 #include "InstanceManager.h"
 #include "StdArchive.h"
 #include "StdIDString.hpp"
-
-
+#include "GOTypes.h"
+#include "GO.h"
 
 
 
@@ -81,29 +81,29 @@ void ISilentHillCheckpoint::Trigger() // FUNCTION: SHH 0x10e328f0
 	SaveCheckpoint();
 }
 
-void ISilentHillCheckpoint::Event_Touch(const TEventParams_Touch& params) // STUB: SHH 0x10e32940
+void ISilentHillCheckpoint::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10e32940
 {
+	if (Ghosted())
+		return;
+	if (params.m_pObject != TGO::GetPlayer())
+		return;
+	if (IgnoreBound())
+		return;
+	if (m_bSpawningPlayer)
+	{
+		m_bSpawningPlayer = false;
+		return;
+	}
+	if (!AutoActivate())
+		return;
+	Trigger();
 
 
-	// blocked: body not recovered; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h)
 
 
-	// statement
 
 
-	// statement
 
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
 }
 
 bool ISilentHillCheckpoint::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e329d0
@@ -248,30 +248,30 @@ void ISilentHillSavePoint::Tick(const TGTickParams& params) // STUB: SHH 0x10e32
 
 }
 
-void ISilentHillSavePoint::Event_Touch(const TEventParams_Touch& params) // STUB: SHH 0x10e33110
+void ISilentHillSavePoint::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10e33110
 {
-	// blocked: body not recovered; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h)
+	Parent::Event_Touch(params);
+	if (Ghosted())
+		return;
+	if (params.m_pObject != TGO::GetPlayer())
+		return;
+	if (IgnoreBound())
+		return;
+	Activate();
 
-	// statement
 
 
-	// statement
 
-
-	// statement
-
-
-	// statement
 }
 
-void ISilentHillSavePoint::Event_UnTouch(const TEventParams_UnTouch& params) // STUB: SHH 0x10e33170
+void ISilentHillSavePoint::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x10e33170
 {
+	if (params.m_pObject != TGO::GetPlayer())
+		return;
+	Deactivate();
 
 
-	// blocked: body not recovered; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h)
 
-
-	// statement
 }
 
 void ISilentHillSavePoint::Activate() // FUNCTION: SHH 0x10e331a0

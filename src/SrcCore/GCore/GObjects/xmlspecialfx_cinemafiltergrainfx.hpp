@@ -4,14 +4,14 @@
 #include "XMLSpecialFXObjects.h"
 #include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-
+#include "../../../Slayer/Engine/eGraphics/ViewportFX/RndVFXCinemaFilters.h"
 struct TRndTexture;
 
 struct TCinemaFilterGrainFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10364ae0
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10364ae0
 	static const char* XML_GetName() { return "CinemaFilterGrain"; }
 
-	TCinemaFilterGrainFX() // STUB: SHH 0x103649c0
+	TCinemaFilterGrainFX() // FUNCTION: SHH 0x103649c0
 		: TXMLSpecialFX(XML_SFX_CINEMAFILTERGRAIN),
 		  m_noiseIntensity(0.0f),
 		  m_noiseWidthScale(1.0f),
@@ -55,5 +55,32 @@ private:
 	float m_noiseHeightScale; /* +0x024 */
 	float m_framesPerSecond; /* +0x028 */
 }; // sizeof 0x2C
+
+inline void TCinemaFilterGrainFX::InitRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10364b60
+{
+	if (m_inited)
+		return;
+	m_inited = true;
+
+	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
+	pCF->Init();
+}
+
+inline void TCinemaFilterGrainFX::Release(TRndVFX* pFX) // FUNCTION: SHH 0x10364ba0
+{
+	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
+	pCF->Release();
+}
+
+#include "StdMem_Track.h"
+
+inline TXMLSpecialFX* TCinemaFilterGrainFX::CreateCopy() // FUNCTION: SHH 0x10365170
+{
+	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
+	TCinemaFilterGrainFX* pNewFx = new TCinemaFilterGrainFX;
+	*pNewFx = *this;
+	Mem_PopCategory("XML SFXManager Data");
+	return pNewFx;
+}
 
 #endif

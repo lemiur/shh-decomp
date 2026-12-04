@@ -29,4 +29,9 @@ struct TPropertyHandler : public TDataInterface /* +0x0 */ {
 	virtual TProperty* Prop_FindProperty(const char*) = 0; // vtbl slot 15
 }; // sizeof 0x4
 
+inline bool TPropertyHandler::IsDefaultTemplateProperty(const TProperty* prop)
+{
+	return false;
+}
+
 #endif
