@@ -125,11 +125,11 @@ void TOptionsList::StoreToString(TString& result, TOptionsList& defaults, bool b
 }
 
 
-void TOptionsList::LoadFromHexDump(const TString& hexDump) // STUB: SHH 0x100bfa00 // Resolve decoded-string lifetime and unwind cleanup.
+void TOptionsList::LoadFromHexDump(const TString& hexDump) // STUB: SHH 0x100bfa00 // Lock-free SAME; awaiting a match run
 {
 	CRASH_TRACE();
-	TString str = hexDump.FromHexDump();
-	LoadFromString(str);
+	TString strDecoded = hexDump.FromHexDump();
+	LoadFromString(strDecoded);
 }
 
 
@@ -141,10 +141,10 @@ void TOptionsList::StoreToHexDump(TString& result, TOptionsList& options, bool b
 }
 
 
-TOption* TOptionsList::FindOption(const TString& name, bool bCaseSensitive, int index) // STUB: SHH 0x100bfb60 // Resolve the candidate name and iterator local placement.
+TOption* TOptionsList::FindOption(const TString& name, bool bCaseSensitive, int index) // STUB: SHH 0x100bfb60 // Lock-free SAME; awaiting a match run
 {
-	CRASH_TRACE();
-	CRASH_TRACE_LABEL(*name);
+	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
+
 	TOption* pResult = 0;
 	TString strName(name);
 
@@ -238,19 +238,19 @@ TOption_GroupPop* TOptionsList::Opt_AddGroupPop(TString name, int flags) // FUNC
 }
 
 
-TOption_FilterGroupPush* TOptionsList::Opt_AddFilterGroupPush(TString name, TString& data, TArray<TString>& aDropStringArray, int flags) // STUB: SHH 0x100c0210 // Resolve factory allocation local placement and unwind cleanup.
+TOption_FilterGroupPush* TOptionsList::Opt_AddFilterGroupPush(TString name, TString& data, TArray<TString>& aDropStringArray, int flags) // STUB: SHH 0x100c0210 // Lock-free SAME; awaiting a match run
 {
-	CRASH_TRACE();
-	CRASH_TRACE_LABEL(*name);
+	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
-	TOption_FilterGroupPush* pOption = new TOption_FilterGroupPush(aDropStringArray);
-	pOption->m_strDescription = name;
-	pOption->m_nFlags = flags;
-	pOption->m_pData = &data;
-	pOption->InitData();
-	pOption->ResetDefault();
-	Add(pOption);
-	return pOption;
+
+	TOption_FilterGroupPush* pFilterGroupPush = new TOption_FilterGroupPush(aDropStringArray);
+	pFilterGroupPush->m_strDescription = name;
+	pFilterGroupPush->m_nFlags = flags;
+	pFilterGroupPush->m_pData = &data;
+	pFilterGroupPush->InitData();
+	pFilterGroupPush->ResetDefault();
+	Add(pFilterGroupPush);
+	return pFilterGroupPush;
 }
 TOption_IntFilterGroupPush* TOptionsList::Opt_AddIntFilterGroupPush(TString name, int& data, TArray<TString>& aDropStringArray, int flags) // FUNCTION: SHH 0x100c0370
 {
@@ -266,19 +266,19 @@ TOption_IntFilterGroupPush* TOptionsList::Opt_AddIntFilterGroupPush(TString name
 	Add(pOption);
 	return pOption;
 }
-TOption_Bool* TOptionsList::Opt_AddBool(TString name, bool& data, int flags) // STUB: SHH 0x100c04d0 // Resolve factory allocation local placement and unwind cleanup.
+TOption_Bool* TOptionsList::Opt_AddBool(TString name, bool& data, int flags) // STUB: SHH 0x100c04d0 // Lock-free SAME; awaiting a match run
 {
-	CRASH_TRACE();
-	CRASH_TRACE_LABEL(*name);
+	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
-	TOption_Bool* pOption = new TOption_Bool;
-	pOption->m_strDescription = name;
-	pOption->m_nFlags = flags;
-	pOption->m_pData = &data;
-	pOption->InitData();
-	pOption->ResetDefault();
-	Add(pOption);
-	return pOption;
+
+	TOption_Bool* pNewOption = new TOption_Bool;
+	pNewOption->m_strDescription = name;
+	pNewOption->m_nFlags = flags;
+	pNewOption->m_pData = &data;
+	pNewOption->InitData();
+	pNewOption->ResetDefault();
+	Add(pNewOption);
+	return pNewOption;
 }
 TOption_Integer* TOptionsList::Opt_AddInteger(TString name, int& data, int minValue, int maxValue, int flags) // FUNCTION: SHH 0x100c0640
 {
@@ -322,33 +322,33 @@ TOption_Double* TOptionsList::Opt_AddDouble(TString name, double& data, double m
 	Add(pDoubleOption);
 	return pDoubleOption;
 }
-TOption_Color* TOptionsList::Opt_AddColor(TString name, TColor& data, int flags) // STUB: SHH 0x100c0ab0 // Resolve factory allocation local placement and unwind cleanup.
+TOption_Color* TOptionsList::Opt_AddColor(TString name, TColor& data, int flags) // STUB: SHH 0x100c0ab0 // Lock-free SAME; awaiting a match run
 {
-	CRASH_TRACE();
-	CRASH_TRACE_LABEL(*name);
+	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
-	TOption_Color* pOption = new TOption_Color;
-	pOption->m_strDescription = name;
-	pOption->m_nFlags = flags;
-	pOption->m_pData = &data;
-	pOption->InitData();
-	pOption->ResetDefault();
-	Add(pOption);
-	return pOption;
+
+	TOption_Color* pColorOption = new TOption_Color;
+	pColorOption->m_strDescription = name;
+	pColorOption->m_nFlags = flags;
+	pColorOption->m_pData = &data;
+	pColorOption->InitData();
+	pColorOption->ResetDefault();
+	Add(pColorOption);
+	return pColorOption;
 }
-TOption_RGB* TOptionsList::Opt_AddColor(TString name, TRGB& data, int flags) // STUB: SHH 0x100c0c20 // Resolve factory allocation local placement and unwind cleanup.
+TOption_RGB* TOptionsList::Opt_AddColor(TString name, TRGB& data, int flags) // STUB: SHH 0x100c0c20 // Lock-free SAME; awaiting a match run
 {
-	CRASH_TRACE();
-	CRASH_TRACE_LABEL(*name);
+	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
-	TOption_RGB* pOption = new TOption_RGB;
-	pOption->m_strDescription = name;
-	pOption->m_nFlags = flags;
-	pOption->m_pData = &data;
-	pOption->InitData();
-	pOption->ResetDefault();
-	Add(pOption);
-	return pOption;
+
+	TOption_RGB* pColorOption = new TOption_RGB;
+	pColorOption->m_strDescription = name;
+	pColorOption->m_nFlags = flags;
+	pColorOption->m_pData = &data;
+	pColorOption->InitData();
+	pColorOption->ResetDefault();
+	Add(pColorOption);
+	return pColorOption;
 }
 TOption_RGBA* TOptionsList::Opt_AddRGBA(TString name, TRGBA& data, int flags) // FUNCTION: SHH 0x100c0d80
 {
@@ -378,19 +378,19 @@ TOption_RGBI* TOptionsList::Opt_AddRGBI(TString name, TRGBA& data, int flags) //
 	Add(pRGBI);
 	return pRGBI;
 }
-TOption_RGBAI* TOptionsList::Opt_AddRGBAI(TString name, TRGBAI& data, int flags) // STUB: SHH 0x100c1060 // Resolve factory allocation local placement and unwind cleanup.
+TOption_RGBAI* TOptionsList::Opt_AddRGBAI(TString name, TRGBAI& data, int flags) // STUB: SHH 0x100c1060 // Lock-free SAME; awaiting a match run
 {
-	CRASH_TRACE();
-	CRASH_TRACE_LABEL(*name);
+	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
-	TOption_RGBAI* pOption = new TOption_RGBAI;
-	pOption->m_strDescription = name;
-	pOption->m_nFlags = flags;
-	pOption->m_pData = &data;
-	pOption->InitData();
-	pOption->ResetDefault();
-	Add(pOption);
-	return pOption;
+
+	TOption_RGBAI* pNewOption = new TOption_RGBAI;
+	pNewOption->m_strDescription = name;
+	pNewOption->m_nFlags = flags;
+	pNewOption->m_pData = &data;
+	pNewOption->InitData();
+	pNewOption->ResetDefault();
+	Add(pNewOption);
+	return pNewOption;
 }
 TOption_String* TOptionsList::Opt_AddString(TString name, TString& data, int flags) // FUNCTION: SHH 0x100c11d0
 {
@@ -406,19 +406,19 @@ TOption_String* TOptionsList::Opt_AddString(TString name, TString& data, int fla
 	Add(pNewString);
 	return pNewString;
 }
-TOption_IDString* TOptionsList::Opt_AddIDString(TString name, TIDString& data, int flags) // STUB: SHH 0x100c1350 // Resolve factory allocation local placement and unwind cleanup.
+TOption_IDString* TOptionsList::Opt_AddIDString(TString name, TIDString& data, int flags) // STUB: SHH 0x100c1350 // Lock-free SAME; awaiting a match run
 {
-	CRASH_TRACE();
-	CRASH_TRACE_LABEL(*name);
+	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
-	TOption_IDString* pOption = new TOption_IDString;
-	pOption->m_strDescription = name;
-	pOption->m_nFlags = flags;
-	pOption->m_pData = &data;
-	pOption->InitData();
-	pOption->ResetDefault();
-	Add(pOption);
-	return pOption;
+
+	TOption_IDString* pNewOption = new TOption_IDString;
+	pNewOption->m_strDescription = name;
+	pNewOption->m_nFlags = flags;
+	pNewOption->m_pData = &data;
+	pNewOption->InitData();
+	pNewOption->ResetDefault();
+	Add(pNewOption);
+	return pNewOption;
 }
 TOption_StringArray* TOptionsList::Opt_AddStringArray(TString name, TArray<TString>& data, int flags) // FUNCTION: SHH 0x100c14d0
 {
@@ -434,33 +434,33 @@ TOption_StringArray* TOptionsList::Opt_AddStringArray(TString name, TArray<TStri
 	Add(pOption);
 	return pOption;
 }
-TOption_IDStringArray* TOptionsList::Opt_AddIDStringArray(TString name, TArray<TIDString>& data, int flags) // STUB: SHH 0x100c1650 // Resolve factory allocation local placement and unwind cleanup.
+TOption_IDStringArray* TOptionsList::Opt_AddIDStringArray(TString name, TArray<TIDString>& data, int flags) // STUB: SHH 0x100c1650 // Lock-free SAME; awaiting a match run
 {
-	CRASH_TRACE();
-	CRASH_TRACE_LABEL(*name);
+	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
-	TOption_IDStringArray* pOption = new TOption_IDStringArray;
-	pOption->m_strDescription = name;
-	pOption->m_nFlags = flags;
-	pOption->m_pData = &data;
-	pOption->InitData();
-	pOption->ResetDefault();
-	Add(pOption);
-	return pOption;
+
+	TOption_IDStringArray* pNewOption = new TOption_IDStringArray;
+	pNewOption->m_strDescription = name;
+	pNewOption->m_nFlags = flags;
+	pNewOption->m_pData = &data;
+	pNewOption->InitData();
+	pNewOption->ResetDefault();
+	Add(pNewOption);
+	return pNewOption;
 }
-TOption_Password* TOptionsList::Opt_AddPassword(TString name, TString& data, int flags) // STUB: SHH 0x100c17d0 // Resolve factory allocation local placement and unwind cleanup.
+TOption_Password* TOptionsList::Opt_AddPassword(TString name, TString& data, int flags) // STUB: SHH 0x100c17d0 // Lock-free SAME; awaiting a match run
 {
-	CRASH_TRACE();
-	CRASH_TRACE_LABEL(*name);
+	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
-	TOption_Password* pOption = new TOption_Password;
-	pOption->m_strDescription = name;
-	pOption->m_nFlags = flags;
-	pOption->m_pData = &data;
-	pOption->InitData();
-	pOption->ResetDefault();
-	Add(pOption);
-	return pOption;
+
+	TOption_Password* pNewOption = new TOption_Password;
+	pNewOption->m_strDescription = name;
+	pNewOption->m_nFlags = flags;
+	pNewOption->m_pData = &data;
+	pNewOption->InitData();
+	pNewOption->ResetDefault();
+	Add(pNewOption);
+	return pNewOption;
 }
 TOption_DropList* TOptionsList::Opt_AddDropList(TString name, TString& data, TArray<TString>& aDropStringArray, int flags) // FUNCTION: SHH 0x100c1950
 {
@@ -502,19 +502,19 @@ TOption_IntDropList* TOptionsList::Opt_AddIntDropList(TString name, int& data, c
 }
 
 
-TOption_NamedValueDropList* TOptionsList::Opt_AddNamedValueDropList(TString name, unsigned int& data, const TArray<TString>& aDropStringArray, const TArray<unsigned int>& aValueArray, int flags) // STUB: SHH 0x100c1d00 // Resolve factory allocation local placement and unwind cleanup.
+TOption_NamedValueDropList* TOptionsList::Opt_AddNamedValueDropList(TString name, unsigned int& data, const TArray<TString>& aDropStringArray, const TArray<unsigned int>& aValueArray, int flags) // STUB: SHH 0x100c1d00 // Lock-free SAME; awaiting a match run
 {
-	CRASH_TRACE();
-	CRASH_TRACE_LABEL(*name);
+	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
-	TOption_NamedValueDropList* pOption = new TOption_NamedValueDropList(aDropStringArray, aValueArray);
-	pOption->m_strDescription = name;
-	pOption->m_nFlags = flags;
-	pOption->m_pData = &data;
-	pOption->InitData();
-	pOption->ResetDefault();
-	Add(pOption);
-	return pOption;
+
+	TOption_NamedValueDropList* pNewOption = new TOption_NamedValueDropList(aDropStringArray, aValueArray);
+	pNewOption->m_strDescription = name;
+	pNewOption->m_nFlags = flags;
+	pNewOption->m_pData = &data;
+	pNewOption->InitData();
+	pNewOption->ResetDefault();
+	Add(pNewOption);
+	return pNewOption;
 }
 
 TOption_NamedValueDropList* TOptionsList::Opt_AddNamedValueDropList(TString name, unsigned int& data, const char* const* names, const unsigned int* values, int flags) // STUB: SHH 0x100c1e60 // Recover string-and-value array population and overload forwarding.
@@ -531,33 +531,33 @@ TOption_NamedValueDropList* TOptionsList::Opt_AddNamedValueDropList(TString name
 
 
 
-TOption_File* TOptionsList::Opt_AddFile(TString name, TString& data, TString extension, TString filter, TString path, int flags) // STUB: SHH 0x100c1f90 // Resolve factory allocation local placement and unwind cleanup.
+TOption_File* TOptionsList::Opt_AddFile(TString name, TString& data, TString extension, TString filter, TString path, int flags) // STUB: SHH 0x100c1f90 // Lock-free SAME; awaiting a match run
 {
-	CRASH_TRACE();
-	CRASH_TRACE_LABEL(*name);
+	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
-	TOption_File* pOption = new TOption_File(extension, filter, path);
-	pOption->m_strDescription = name;
-	pOption->m_nFlags = flags;
-	pOption->m_pData = &data;
-	pOption->InitData();
-	pOption->ResetDefault();
-	Add(pOption);
-	return pOption;
+
+	TOption_File* pNewOption = new TOption_File(extension, filter, path);
+	pNewOption->m_strDescription = name;
+	pNewOption->m_nFlags = flags;
+	pNewOption->m_pData = &data;
+	pNewOption->InitData();
+	pNewOption->ResetDefault();
+	Add(pNewOption);
+	return pNewOption;
 }
-TOption_Folder* TOptionsList::Opt_AddFolder(TString name, TString& data, int flags) // STUB: SHH 0x100c2160 // Resolve factory allocation local placement and unwind cleanup.
+TOption_Folder* TOptionsList::Opt_AddFolder(TString name, TString& data, int flags) // STUB: SHH 0x100c2160 // Lock-free SAME; awaiting a match run
 {
-	CRASH_TRACE();
-	CRASH_TRACE_LABEL(*name);
+	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
 
-	TOption_Folder* pOption = new TOption_Folder;
-	pOption->m_strDescription = name;
-	pOption->m_nFlags = flags;
-	pOption->m_pData = &data;
-	pOption->InitData();
-	pOption->ResetDefault();
-	Add(pOption);
-	return pOption;
+
+	TOption_Folder* pNewOption = new TOption_Folder;
+	pNewOption->m_strDescription = name;
+	pNewOption->m_nFlags = flags;
+	pNewOption->m_pData = &data;
+	pNewOption->InitData();
+	pNewOption->ResetDefault();
+	Add(pNewOption);
+	return pNewOption;
 }
 TOption_Image* TOptionsList::Opt_AddImage(TString name, TString& data, TString path, int flags) // FUNCTION: SHH 0x100c22e0
 {
@@ -573,18 +573,18 @@ TOption_Image* TOptionsList::Opt_AddImage(TString name, TString& data, TString p
 	Add(pImageOption);
 	return pImageOption;
 }
-TOption* TOptionsList::Opt_AddMod(TString name, TMinMax& data, float minValue, float maxValue, TString format, int nFlags) // STUB: SHH 0x100c2460 // Resolve modulator group locals and unwind cleanup.
+TOption* TOptionsList::Opt_AddMod(TString name, TMinMax& data, float minValue, float maxValue, TString format, int nFlags) // STUB: SHH 0x100c2460 // Lock-free SAME; awaiting a match run
 {
 	ASSERT(!(nFlags & OPTION_FLAG_USETEMPDATA));
-	CRASH_TRACE();
-	CRASH_TRACE_LABEL(*name);
+	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
+
 
 	TOption_GroupPush* pGroup = Opt_AddGroupPush(name, nFlags | TOption::OPTION_MODULATOR);
 	TMinMax* pMod = &data;
-	pGroup->m_nOptionData = reinterpret_cast<unsigned int>(pMod);
-	Opt_AddFloat(TString("Minimum"), data.m_fMinimum, minValue, maxValue, format, nFlags | TOption::OPTION_MODULATOR)->m_nOptionData = reinterpret_cast<unsigned int>(pMod);
-	Opt_AddFloat(TString("Maximum"), data.m_fMaximum, minValue, maxValue, format, nFlags | TOption::OPTION_MODULATOR)->m_nOptionData = reinterpret_cast<unsigned int>(pMod);
-	Opt_AddGroupPop(name, nFlags | TOption::OPTION_MODULATOR)->m_nOptionData = reinterpret_cast<unsigned int>(pMod);
+	pGroup->m_nInternalData = reinterpret_cast<unsigned int>(pMod);
+	Opt_AddFloat(TString("Minimum"), data.m_fMinimum, minValue, maxValue, format, nFlags | TOption::OPTION_MODULATOR)->m_nInternalData = reinterpret_cast<unsigned int>(pMod);
+	Opt_AddFloat(TString("Maximum"), data.m_fMaximum, minValue, maxValue, format, nFlags | TOption::OPTION_MODULATOR)->m_nInternalData = reinterpret_cast<unsigned int>(pMod);
+	Opt_AddGroupPop(name, nFlags | TOption::OPTION_MODULATOR)->m_nInternalData = reinterpret_cast<unsigned int>(pMod);
 	return pGroup;
 }
 
@@ -607,19 +607,19 @@ TOption_FlagBit* TOptionsList::Opt_AddFlagBit(TString name, unsigned int& data, 
 }
 
 
-TOption_AspectRatio* TOptionsList::Opt_AddAspectRatioMod(TString name, TMinMax& data, int flags) // STUB: SHH 0x100c2800 // Recover aspect-ratio flags and the factory return sequence.
+TOption_AspectRatio* TOptionsList::Opt_AddAspectRatioMod(TString name, TMinMax& data, int flags) // STUB: SHH 0x100c2800 // Lock-free SAME; awaiting a match run
 {
-	TOption_AspectRatio* pOption = new TOption_AspectRatio;
-	pOption->m_strDescription = name;
-	pOption->m_nFlags = flags;
-	pOption->m_pData = &data;
-	pOption->InitData();
-	pOption->ResetDefault();
-	pOption->m_nOptionData = reinterpret_cast<unsigned int>(&data);
-	Add(pOption);
-	return pOption;
+	TOption_AspectRatio* pAspectRatio = new TOption_AspectRatio;
+	pAspectRatio->m_strDescription = name;
+	pAspectRatio->m_nFlags = flags | TOption::OPTION_MODULATOR;
+	pAspectRatio->m_pData = &data;
+	pAspectRatio->InitData();
+	pAspectRatio->ResetDefault();
+	TMinMax* pMod = &data;
+	pAspectRatio->m_nInternalData = reinterpret_cast<unsigned int>(pMod);
+	Add(pAspectRatio);
+	return pAspectRatio;
 }
-
 TOption_SpinOffset* TOptionsList::Opt_AddSpinOffset(TString name, TVector& data, float* pMin, float* pMax, int flags) // FUNCTION: SHH 0x100c28f0
 {
 	TOption_SpinOffset* pOption = new TOption_SpinOffset;

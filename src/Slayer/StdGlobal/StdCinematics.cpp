@@ -400,7 +400,7 @@ void TAnimatedCinematicData::Resource_Unload(void* pData) // FUNCTION: SHH 0x10e
 	delete pCinematic;
 }
 
-void TAnimatedCinematicData::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x10eecfe0 // pNextShot and dependency slots are swapped; only guessed names reorder them
+void TAnimatedCinematicData::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x10eecfe0 // Lock-free SAME; awaiting a match run
 {
 	TTextReader reader(archive, archive.Length(), TTextReaderParams(" ", "'\"", " \t", "#"));
 	TString filename(archive.GetName());
@@ -413,11 +413,11 @@ void TAnimatedCinematicData::Resource_GetDependencies(TArchiveReadFile& archive,
 
 	if (S_IsNext(filename, "Nextsegment", reader, scanIndex))
 	{
-		const char* pNextShot = S_GetNext_String(filename, reader, scanIndex);
-		TFileDependency& dependency = fileDependencies.AddAndGet(TFileDependency());
-		dependency.m_strFileName = TIDString(pNextShot);
-		dependency.m_iFileType = RESOURCETYPE_CINEMATIC;
-		dependency.m_iStreamGroup = IStandard->base.pIF->pRes->QueryStreamingGroup();
+		const char* pNextShotName = S_GetNext_String(filename, reader, scanIndex);
+		TFileDependency& fileDep = fileDependencies.AddAndGet(TFileDependency());
+		fileDep.m_strFileName = TIDString(pNextShotName);
+		fileDep.m_iFileType = RESOURCETYPE_CINEMATIC;
+		fileDep.m_iStreamGroup = IStandard->base.pIF->pRes->QueryStreamingGroup();
 	}
 
 	for (;;)
@@ -429,11 +429,11 @@ void TAnimatedCinematicData::Resource_GetDependencies(TArchiveReadFile& archive,
 
 		if (strAnim.Length())
 		{
-			TFileDependency& dependency = fileDependencies.AddAndGet(TFileDependency());
+			TFileDependency& fileDep = fileDependencies.AddAndGet(TFileDependency());
 			strAnim.Path_StripExt();
-			dependency.m_strFileName = TIDString(strAnim);
-			dependency.m_iFileType = RESOURCETYPE_SKELETON_ANIM;
-			dependency.m_iStreamGroup = IStandard->base.pIF->pRes->QueryStreamingGroup();
+			fileDep.m_strFileName = TIDString(strAnim);
+			fileDep.m_iFileType = RESOURCETYPE_SKELETON_ANIM;
+			fileDep.m_iStreamGroup = IStandard->base.pIF->pRes->QueryStreamingGroup();
 		}
 
 		S_GetNext(filename, ":", reader, scanIndex);
