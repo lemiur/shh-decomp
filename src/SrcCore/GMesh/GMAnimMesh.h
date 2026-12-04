@@ -177,5 +177,5 @@ inline void* TGMAnimMesh::GetSkelInst() const
 {
 	return m_pSkeletonState ? m_pSkeletonState->GetInstanceData() : 0;
 }
-
+extern bool g_bHackForceProceduralFacial;
 #endif

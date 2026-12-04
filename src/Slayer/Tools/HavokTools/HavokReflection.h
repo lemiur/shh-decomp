@@ -43,7 +43,7 @@ public:
 	hkBool() {}
 	hkBool(bool value) : m_bool(value) {}
 	operator bool() const { return m_bool != 0; }
-
+	hkBool& operator=(bool value) { m_bool = value; return *this; }
 private:
 	char m_bool;
 };

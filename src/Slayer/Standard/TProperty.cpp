@@ -1,6 +1,6 @@
 // flags: /O2 /Ob2
 
-#include "TProperty.h"
+#include <TProperty.h>
 #include "TPropertySystem.h"
 #include "StdDynArray.hpp"
 #include "StdSimple.h"
@@ -645,11 +645,11 @@ TProperty* TProperty::SetHelpText(const char* pHelpText) // FUNCTION: SHH 0x100c
 	return this;
 }
 
-inline int TProperty::AddItem(void* const, void* const) // STUB: SHH 0x100c79b0 // The exact assertion belongs to the original header location.
-{
-	ASSERTMSG(false, TString("TProperty - not a list!"));
-	return -1;
-}
+
+
+
+
+
 
 inline void TProperty::RemoveItem(void* const, short) {} // FUNCTION: SHH 0x100c7a90
 
