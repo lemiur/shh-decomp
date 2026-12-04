@@ -17,6 +17,8 @@
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
 
 #include "TargetFinder.h"
+#include "IProjectileManager.h"
+#include "../../GScriptCore/ProjectileMacro.h"
 
 INSTANCE_IMPLEMENT(IMesh, IEntity) // FUNCTION: SHH 0x104185c0 // FUNCTION: SHH 0x104185d0 // FUNCTION: SHH 0x104185e0 // FUNCTION: SHH 0x104185f0 // FUNCTION: SHH 0x10418600
 
@@ -121,7 +123,7 @@ void IMesh::PostLoadMesh() // FUNCTION: SHH 0x1041aae0
 {
 }
 
-void IMesh::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // STUB: SHH 0x1041aaf0 // Retail reserves two unused dwords ahead of this (frame 0xC); no declaration here explains them yet.
+void IMesh::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // FUNCTION: SHH 0x1041aaf0
 {
 	IObject::GetAsTarget(aProspect, pTriggerer, aTransform);
 
@@ -244,19 +246,16 @@ TRGB IMesh::QueryWireColor() const // FUNCTION: SHH 0x1041d5a0
 	return TRGB(0.8f, 0.8f, 0.8f);
 }
 
-void IMesh::Event_TakeDamage(TEventParams_TakeDamage& params) // STUB: SHH 0x1041db50 // Retail reserves two more dwords, as in GetAsTarget: both call TBreakController::Breakable, whose inline shape is not recovered.
+void IMesh::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x1041db50
 {
-	if (m_bAllowBreak && m_breakController.Breakable())
+	if (m_bAllowBreak && m_breakController.Breakable() && params.m_pDamage->damage >= m_breakController.GetDamageThreshold())
 	{
-		if (params.m_pDamage->damage >= m_breakController.GetDamageThreshold())
-		{
-			params.m_healthAfter->current += m_breakController.GetDamageThreshold();
+		params.m_healthAfter->current += m_breakController.GetDamageThreshold();
 
-			if (params.m_healthAfter->current > 0.0f)
-			{
-				params.m_healthAfter->isDead = false;
-				params.m_bDestroyObject = false;
-			}
+		if (params.m_healthAfter->current > 0.0f)
+		{
+			params.m_healthAfter->isDead = false;
+			params.m_bDestroyObject = false;
 		}
 	}
 	else
@@ -301,11 +300,19 @@ bool IMesh::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x1041e180
 	return IObject::Cine_IsEventTypeSupported(nType) || nType == 0x3ef;
 }
 
+void IMesh::SpawnExplosion(unsigned int eExplosion) // FUNCTION: SHH 0x1041e1c0
+{
+	if (TProjectileManager::GetInstance())
+	{
+		TProjectileManager::GetInstance()->Spawn(eExplosion, this, TProjectileInfo(0.0f, 0.0f, 0.0f, 0), this, TProjectileInfo(0.0f, 0.0f, 0.0f, 0), 1, 0, 0);
+	}
+}
+
 // FUNCTION: SHH 0x104221b0 ?GetTypeInfo@IMesh@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x104221e0 ?GetParentTypeInfo@IMesh@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10422210 ?GetTypeName@IMesh@@UAEPBDXZ
 // FUNCTION: SHH 0x10422230 ?IsEditorType@IMesh@@UBE_NXZ
-bool IMesh::Breakable() // STUB: SHH 0x1041e2f0
+bool IMesh::Breakable() // FUNCTION: SHH 0x1041e2f0
 {
 	return m_breakController.Breakable() && m_bAllowBreak;
 }
@@ -408,6 +415,11 @@ bool IMeshVariationManager::Init() // FUNCTION: SHH 0x1041f120
 
 void IMeshVariationManager::SlayEd_SetVariation(IMesh* pIMesh, TInstRenderDataMesh* pMesh, TIDString variationName) // FUNCTION: SHH 0x1041fa50
 {
+}
+
+void IMesh::Teleport(const TMatrix4& mWorld) // FUNCTION: SHH 0x10420110
+{
+	Mtx_SetWorld(mWorld, true);
 }
 
 // FUNCTION: SHH 0x10422680 ?GetTypeInfo@IMeshVariationManager@@UBE?AUTTypeInfoPrim@@XZ
