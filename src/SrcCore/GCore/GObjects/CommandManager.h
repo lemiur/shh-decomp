@@ -399,7 +399,7 @@ public:
 	void UpdateBufferedCommands(float elapsed); // commandmanager.cpp:237
 	unsigned int GetSector(float rAngle); // commandmanager.cpp:2082
 	bool GenericTrigger(TInputStream* pStream, TCommandBinding& CommandBinding, TCommandState* pCommandState, float elapsed); // commandmanager.cpp:687
-	TInputStream* GetInputStream(unsigned char stream); // commandmanager.h:549
+	TInputStream* GetInputStream(unsigned char stream) { return m_InputStream[stream]; } // commandmanager.h:549
 	unsigned int GetInputFrame() const; // commandmanager.h:550
 	void SetSaturationZone(float SaturationZone); // commandmanager.cpp:2512
 	static void SetSaturationZone(void* pFloat); // commandmanager.cpp:2540

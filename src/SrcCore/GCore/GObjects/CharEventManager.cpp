@@ -16,12 +16,12 @@ struct TCharEventTree;
 #include <limits.h>
 #include "StdMem_Track.h"
 #include "../../GScriptCore/Scripting.h"
-
-
-
-
-
-
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+// GLOBAL: SHH 0x11aa0364
+TArray<TCharEventTree*> TCharEventTreeSerializer::m_treeCache;
+#include "XMLDataLoader.h"
+#include "StdFileName.h"
 
 
 
@@ -102,24 +102,45 @@ TString TCharEventTree::GetSourceName() const // FUNCTION: SHH 0x10715420
 	return m_name;
 }
 
+bool TCharEventTree::SerializeToXML() // STUB: SHH 0x10715460 // Retail reserves a larger frame around the filename and serializer call.
+{
+	if (!m_bUpdated)
+		return true;
 
+	const bool bSaved = TXMLDataLoader::XML_Serialize("AnimEventTree", *this, TFileName(m_name, LOWERCASE));
 
-
-
-
-
-
-
-
-
-
-
-
-
+	if (bSaved)
+	{
+		m_bUpdated = false;
+		return true;
+	}
+	return false;
+}
 void TCharEventTree::AddEvent(TCharEventNode* pNode) // FUNCTION: SHH 0x10715500
 {
 	m_events.Add(pNode);
 	SetUpdated();
+}
+
+
+
+
+
+
+
+
+void TCharEventTreeSerializer::OnMapUnload() // FUNCTION: SHH 0x10715530
+{
+	int i = m_treeCache.Length();
+	while (i--)
+	{
+		TCharEventTree* pTree = m_treeCache.At(i);
+		if (!Mem_DataIsInGlobalHeap(pTree))
+		{
+			delete pTree;
+			m_treeCache.Remove(i);
+		}
+	}
 }
 
 
@@ -149,7 +170,14 @@ void TCharEventTree::AddEvent(TCharEventNode* pNode) // FUNCTION: SHH 0x10715500
 
 
 
+bool TCharEventTreeSerializer::SerializeTreesToXML() // FUNCTION: SHH 0x107157c0
+{
+	bool bSuccess = true;
+	for (int i = m_treeCache.Length() - 1; i >= 0; --i)
+		bSuccess &= m_treeCache[i]->SerializeToXML();
 
+	return bSuccess;
+}
 
 
 
@@ -164,57 +192,29 @@ void TCharEventTree::AddEvent(TCharEventNode* pNode) // FUNCTION: SHH 0x10715500
 
 
 
+bool TCharEventTreeSerializer::SerializeTreeToXML(const TString& fileName) // STUB: SHH 0x107158f0 // The inline string comparison and returned name use different stack slots.
+{
+	for (int i = m_treeCache.Length() - 1; i >= 0; --i)
+	{
+		const bool bSameName = m_treeCache[i]->GetSourceName() == fileName;
+		if (bSameName)
+			return m_treeCache[i]->SerializeToXML();
+	}
+	return false;
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCharEventManager::PreCache(const TFileName& resource) // FUNCTION: SHH 0x107159c0
+{
+	Mem_PushCategory("CharEventSystem", MEMORYGROUP_PROGRAMMING);
+	IStandard->base.pIF->pRes->Push_DepartmentWarningCategory(WARNING_Scripting);
+	TCharEventTreeSerializer::Lock(resource);
+	IStandard->base.pIF->pRes->Pop_DepartmentWarningCategory();
+	Mem_PopCategory("CharEventSystem");
+}
 
 
 

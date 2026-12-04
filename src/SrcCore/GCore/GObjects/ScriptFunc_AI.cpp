@@ -12,7 +12,7 @@
 #include "../AIActionBase.h"
 #include "CharScriptImplement.h"
 #include "TargetFinder.h"
-
+#include "../AIAttackMgr.h"
 
 
 
@@ -1015,13 +1015,13 @@ void scripting::TScriptCharacter::AI_GetAngleToTarget(float& angleDegs) // FUNCT
 
 
 
-// STUB: SHH 0x1059ec00 ?AI_ResetGuardVars@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::AI_ResetGuardVars() // FUNCTION: SHH 0x1059ec00 ?AI_ResetGuardVars@TScriptCharacter@scripting@@QAEXXZ
+{
+	TAI* unk1 = m_owner->GetAI();
 
+	if (unk1) unk1->GetAttackMgr()->ResetAutoBlockVars();
 
-
-
-
-
+}
 
 
 

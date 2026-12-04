@@ -47,4 +47,16 @@ protected:
 	int m_nInitIndex;
 };
 
+template <class T, class TInitAfter>
+struct TSystemsManagerItem : public TSystemsManagerItemBase
+{
+	TSystemsManagerItem(ESystemManagerType eSystemManagerType) : TSystemsManagerItemBase(eSystemManagerType) {}
+
+	virtual void SystemInit() { T::Init(); }
+	virtual void SystemDeinit() { T::Deinit(); }
+
+protected:
+	virtual TSystemsManagerItemBase* GetInitAfter() { return TInitAfter::GetSystemsManagerItemBase(); }
+};
+
 #endif

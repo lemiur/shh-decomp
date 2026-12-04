@@ -52,23 +52,23 @@ TAIActivityBrawl::~TAIActivityBrawl() // FUNCTION: SHH 0x106dd740
 
 }
 
-void TAIActivityBrawl::ResetBrawlInfo() // STUB: SHH 0x106dd7a0 // Needs the squad participant and fight-owner policy.
+void TAIActivityBrawl::ResetBrawlInfo() // FUNCTION: SHH 0x106dd7a0
 {
+	for (unsigned int i = 0; i < sizeof(m_aBrawlTargets) / sizeof(m_aBrawlTargets[0]); ++i)
+	{
+		if (m_aBrawlTargets[i].pOwner && m_aBrawlTargets[i].pOwner->GetBrain())
+		{
 
 
+			m_aBrawlTargets[i].pOwner->GetBrain()->Set_CanAttackMelee(true);
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
+		m_aBrawlTargets[i].hTarget = 0;
+		m_aBrawlTargets[i].pOwner = 0;
+	}
+	m_nBrawlTargets = 0;
+	m_fNewFightOwnerTime = 0.0f;
+	m_dBrawlingAIs.Clear();
 }
 
 
@@ -288,42 +288,42 @@ bool TAIActivityBrawl::Update() // STUB: SHH 0x106ddc50 // Needs the activity st
 
 }
 
-bool TAIActivityBrawl::ForceFightOwner(TAI* pOwner, IObject* pTarget) // STUB: SHH 0x106ddd00 // Needs the ownership validation and owner notification branch.
+bool TAIActivityBrawl::ForceFightOwner(TAI* pOwner, IObject* pTarget) // FUNCTION: SHH 0x106ddd00
 {
-	// Needs the ownership validation and owner notification branch.
+	unsigned int hTarget = pTarget->GetID();
+	for (unsigned int i = 0; i < sizeof(m_aBrawlTargets) / sizeof(m_aBrawlTargets[0]); ++i)
+	{
+		if (m_aBrawlTargets[i].hTarget == hTarget && ValidateOwnership(pOwner, pTarget))
+
+		{
+
+			m_aBrawlTargets[i].pOwner = pOwner;
+			NotifyFightOwners();
+			pOwner->GetBrain()->Set_SelectAction(true);
+
+			return true;
+		}
+	}
+
+
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 }
 
-bool TAIActivityBrawl::InvalidateFightOwner(IObject* pTarget) // STUB: SHH 0x106ddd90 // Needs fight owner reassignment.
+bool TAIActivityBrawl::InvalidateFightOwner(IObject* pTarget) // FUNCTION: SHH 0x106ddd90
 {
-	// Needs fight owner reassignment.
+	unsigned int hTarget = pTarget->GetID();
+	for (unsigned int i = 0; i < sizeof(m_aBrawlTargets) / sizeof(m_aBrawlTargets[0]); ++i)
+	{
+		if (m_aBrawlTargets[i].hTarget == hTarget)
+		{
+			FindNewFightOwner(i);
+
+			return true;
+		}
+	}
+
 	return false;
-
-
-
-
-
-
-
-
-
-
 
 }
 
@@ -403,21 +403,21 @@ unsigned int TAIActivityBrawl::ClearInvalidMembers() // STUB: SHH 0x106ddef0 // 
 
 
 
-void TAIActivityBrawl::IgnoreMember(TAI* pAI) // STUB: SHH 0x106ddfa0 // Needs the squad participant and fight-owner policy.
+void TAIActivityBrawl::IgnoreMember(TAI* pAI) // FUNCTION: SHH 0x106ddfa0
 {
 	Parent::IgnoreMember(pAI);
 	ClearOwner(pAI);
-	int iIndex = -1;
-	if (m_dBrawlingAIs.FindItem(pAI, iIndex))
-		m_dBrawlingAIs.Erase(m_dBrawlingAIs.Begin() + iIndex, m_dBrawlingAIs.Begin() + iIndex + 1);
+
+	int iAt = -1;
 
 
 
 
+	if (m_dBrawlingAIs.FindItem(pAI, iAt))
+	{
+		m_dBrawlingAIs.Erase(m_dBrawlingAIs.Begin() + iAt);
 
-
-
-
+	}
 }
 
 

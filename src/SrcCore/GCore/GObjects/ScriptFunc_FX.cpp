@@ -3,7 +3,7 @@
 #include "IFXHandleManager.h"
 #include "CharScriptImplement.h"
 namespace scripting { TFXHandle* GetFXHandle(unsigned int& fx); }
-
+#include "GameCharState.h"
 
 
 
@@ -100,31 +100,31 @@ void scripting::TScriptCharacter::FX_ScreenShake_directional(float duration, flo
 	FX_ScreenShake_common(duration, strength, radius, fallOff, true, characterRelativeDirectionalBias, characterRelativeDirectionalMagnitude);
 }
 
-// STUB: SHH 0x105b6150 ?FX_ScreenMotionBlur@TScriptCharacter@scripting@@QAEXM_N@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::FX_ScreenMotionBlur(float mag, bool instant) // FUNCTION: SHH 0x105b6150 ?FX_ScreenMotionBlur@TScriptCharacter@scripting@@QAEXM_N@Z
+{
+	ScriptFunc_GetStreamMode(); // the retail body only makes this call; mag and instant are unused
+}
 
 
 
+void scripting::TScriptCharacter::FX_ScreenFocusBlur(float mag, bool instant) // FUNCTION: SHH 0x105b6170 ?FX_ScreenFocusBlur@TScriptCharacter@scripting@@QAEXM_N@Z
+{
+	ScriptFunc_GetStreamMode(); // the retail body only makes this call; mag and instant are unused
+}
 
 
 
-// STUB: SHH 0x105b6170 ?FX_ScreenFocusBlur@TScriptCharacter@scripting@@QAEXM_N@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::FX_PushScreenLightBloom(float r, float g, float b, bool applyFullScreenBlooming, bool applyHighScaleBlooming, bool applyLuminosityCutoff, float luminosityCutoff, float tweenTime, float lifetime) // FUNCTION: SHH 0x105b6190 ?FX_PushScreenLightBloom@TScriptCharacter@scripting@@QAEXMMM_N00MMM@Z
+{
+	ScriptFunc_GetStreamMode(); // the retail body only makes this call; the parameters are unused
+}
 
 
 
-
-
-
-// STUB: SHH 0x105b6190 ?FX_PushScreenLightBloom@TScriptCharacter@scripting@@QAEXMMM_N00MMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x105b61b0 ?FX_PopScreenLightBloom@TScriptCharacter@scripting@@QAEXM@Z // Retail body remains to be reconstructed.
-
-
-
+void scripting::TScriptCharacter::FX_PopScreenLightBloom(float tweenTime) // FUNCTION: SHH 0x105b61b0 ?FX_PopScreenLightBloom@TScriptCharacter@scripting@@QAEXM@Z
+{
+	ScriptFunc_GetStreamMode(); // the retail body only makes this call; tweenTime is unused
+}
 
 
 

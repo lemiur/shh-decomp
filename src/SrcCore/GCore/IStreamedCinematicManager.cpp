@@ -1,3 +1,5 @@
+// include: c:\slayer\pc
+#include <slayer\stdglobal\StdGlobalResource.h>
 // IStreamedCinematicManager.cpp -- streamed cinematic playback
 #include "GObjects/IStreamedCinematicManager.h"
 #include "StdDynArray.hpp"
@@ -16,8 +18,6 @@ TArray<TGMMesh*> IStreamedCinematicManager::s_dpMeshesToDelete; // GLOBAL: SHH 0
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "StdMathTrig.h"
-
-
 
 
 
@@ -2182,7 +2182,7 @@ template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, I
 // STUB: SHH 0x10770430 ?Init@TCineMusic@@QAEXPAUIStreamedCinematicManager@@PBD_N@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x107706c0 ?AdjustElapsed@TCineMusic@@QAEXMAAM0@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // FUNCTION: SHH 0x10772b40 ??_GIStreamedCinematicManager@@UAEPAXI@Z
-// STUB: SHH 0x10772c00 ??C?$TResource@UTAnimatedCinematicData@@@@QAEPAUTAnimatedCinematicData@@XZ // Needs the streaming, asset, or audio state updates and their original calls.
+// FUNCTION: SHH 0x10772c00 ??C?$TResource@UTAnimatedCinematicData@@@@QAEPAUTAnimatedCinematicData@@XZ
 // FUNCTION: SHH 0x10775b40 ??$UninitializedCopy@PAUTStreamedCinematicObject@@PAU1@@opt@@YAXPAUTStreamedCinematicObject@@00@Z
 // FUNCTION: SHH 0x10775f30 ??$UninitializedCopy@PAUTFXRecord@@PAU1@@opt@@YAXPAUTFXRecord@@00@Z
 // FUNCTION: SHH 0x10776640 ??$MoveOpt@PAUTStreamedCinematicObject@@PAU1@@detail@opt@@YAXPAUTStreamedCinematicObject@@00U?$IsPODTag@$0A@@01@@Z

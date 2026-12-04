@@ -45,6 +45,7 @@ struct char_script_Sheriff : public char_script_Human
 	virtual void ExecuteConditionalScripts(float elapsed);
 	virtual bool Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData);
 	static bool m_unDeadStripped;
+	bool m_bFacePlayerWithoutTarget;
 };
 
 #endif

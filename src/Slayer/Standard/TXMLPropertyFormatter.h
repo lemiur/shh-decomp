@@ -23,7 +23,7 @@ struct TXMLPropertyFormatter
 
 	template <class T> bool XML_Attr(const char* name, T& value);
 	template <class T> bool XML_EnumAttr(const char* name, T& value, const char* const* names);
-	template <class T> void XML_Element(const char* name, T& value, const char* attrName, const char* attrValue);
+	template <class T> void XML_Element(const char* name, T& value, const char* attrName = 0, const char* attrValue = "id");
 	template <class T> void XML_ChildValue(const char* name, T& value);
 	template <class T> void XML_ChildValueList(const char* name, TArray<T>& values);
 	template <class T> void XML_ElementList(const char* name, TArray<T>& values, int limit);

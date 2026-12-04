@@ -225,7 +225,7 @@ bool TAIPlan::PlanStepIsInterruptible() // FUNCTION: SHH 0x106079a0
 
 
 
-bool TAIPlan::UpdatePlan(float fElapsed) // STUB: SHH 0x10607a20
+bool TAIPlan::UpdatePlan(float fElapsed) // FUNCTION: SHH 0x10607a20
 {
 
 

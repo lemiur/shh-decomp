@@ -32,7 +32,7 @@ TAnimCamTraceCollPt TConsoleDebugDisplayAnimatedCamera::m_dummyPt;
 bool TConsoleDebugDisplayAnimatedCamera::m_isShown;
 bool TConsoleDebugDisplayAnimatedCamera::m_isForcingPlay;
 int TConsoleDebugDisplayAnimatedCamera::m_curAttempt;
-
+void Mem_QueryAllocations(unsigned int* pNews, unsigned int* pDeletes);
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 #include "../../Slayer/Engine/eGraphics/system/RndDisplayManager.h"
@@ -11325,7 +11325,14 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 // STUB: SHH 0x1017b6b0 ?DrawDebugInfo@TConsoleDebugDisplayParticleProfile@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
-// STUB: SHH 0x1017ce10 ?Show@TConsoleDebugDisplayMemory@@UAEXXZ // Needs the retail display formatting, renderer calls, or branch structure.
+void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
+{
+	m_alloc_count = 0;
+	m_alloc_queue = 0;
+	Mem_QueryAllocations(&news, &deletes);
+	int nString;
+	IStandard->base.QueryStringAllocs(nString, true);
+}
 // STUB: SHH 0x1017ce70 ?Report@TConsoleDebugDisplayMemory@@SAXP6AXPBD_N1@ZH@Z // Needs reconstruction of the retail body and its call sites.
 // STUB: SHH 0x1017d9c0 ?ReportLog@TConsoleDebugDisplayMemory@@SAXPBD_N1@Z // Needs reconstruction of the retail body and its call sites.
 // STUB: SHH 0x1017daf0 ?Tick@TConsoleDebugDisplayMemory@@SAXM@Z // Needs the retail frame update and state changes.
@@ -11415,7 +11422,18 @@ void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
 // STUB: SHH 0x10188970 ?OnDecrement@TSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@UAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
 // STUB: SHH 0x10188a80 ?OnSelectedItemNotVisible@TSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@UAEX_N@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
 // STUB: SHH 0x10188b00 ?Draw@TSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@UAEX_NABUTVector2@@1AAH22AAU3@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
-// STUB: SHH 0x10188bf0 ?OnDecrement@TSoundDebugCollapsibleGroupElement@TConsoleDebugDisplaySound@@UAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
+void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::OnDecrement() // STUB: SHH 0x10188bf0
+{
+	if (m_nCurrentElement == 0)
+	{
+		TSoundDebugTextElement* unk1 = m_ElementList.At(0);
+		unk1->OnDeselected();
+		m_nCurrentElement = -1;
+		TSoundDebugTextElement::OnSelected(false);
+	}
+	else
+		TSoundDebugGroupElement::OnDecrement();
+}
 // STUB: SHH 0x10188c50 ?OnSelected@TSoundDebugCollapsibleGroupElement@TConsoleDebugDisplaySound@@UAEX_N@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
 // STUB: SHH 0x10188cd0 ?ProcessInput@TSoundDebugCollapsibleGroupElement@TConsoleDebugDisplaySound@@UAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
 // STUB: SHH 0x10188e60 ?Draw@TSoundDebugCollapsibleGroupElement@TConsoleDebugDisplaySound@@UAEX_NABUTVector2@@1AAH22AAU3@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
@@ -11425,7 +11443,12 @@ void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
 // STUB: SHH 0x101890b0 ?DrawVU@TSoundDebugVUMeterElement@TConsoleDebugDisplaySound@@MAEXMMABUTRGBA@@0MABUTString@@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
 // STUB: SHH 0x10189650 ?DrawFullCircle@TSoundDebugVUMeterElement@TConsoleDebugDisplaySound@@MAEXABUTVector2@@MMHABUTRGBA@@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
 // STUB: SHH 0x101897c0 ?DrawLevels@TSoundDebugVUMeterElement@TConsoleDebugDisplaySound@@MAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
-// STUB: SHH 0x1018a970 ?Draw@TSoundDebugVUMeterElement@TConsoleDebugDisplaySound@@UAEX_NABUTVector2@@1AAH22AAU3@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
+void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x1018a970
+{
+	TSoundDebugTextElement::Draw(bActive, vPosition, vTextExtents, nSkipLines, nMaxLines, nProcessedLines, vDrawExtents);
+	if (m_pInstance && m_bShowMeters == true)
+		DrawLevels();
+}
 
 
 

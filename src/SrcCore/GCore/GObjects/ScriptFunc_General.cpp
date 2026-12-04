@@ -10,7 +10,7 @@
 #include "../VariableSystem.h"
 #include "ICameraControl.h"
 #include "AI.h"
-
+#include "../AIBrain.h"
 
 
 
@@ -640,11 +640,11 @@ void scripting::TScriptCharacter::PopCamera() // FUNCTION: SHH 0x105b9410
 
 
 
-// STUB: SHH 0x105b9550 ?SetCameraLocked@TScriptCharacter@scripting@@QAEX_N@Z // Retail body remains to be reconstructed.
-
-
-
-
+void scripting::TScriptCharacter::SetCameraLocked(bool bCameraLocked) // FUNCTION: SHH 0x105b9550 ?SetCameraLocked@TScriptCharacter@scripting@@QAEX_N@Z
+{
+	ASSERT(TGO::Interface_MasterCamera());
+	TGO::Interface_MasterCamera()->SetCameraLocked(bCameraLocked);
+}
 
 
 
@@ -662,11 +662,11 @@ bool scripting::TScriptCharacter::InThreat() // FUNCTION: SHH 0x105b95a0
 
 
 
-// STUB: SHH 0x105b95b0 ?TimeSinceLostEnemy@TScriptCharacter@scripting@@QAEMXZ // Blocked: TAIBrain::m_fTargetLastVisibleTime is protected (AI planning lane).
-
-
-
-
+float scripting::TScriptCharacter::TimeSinceLostEnemy() // FUNCTION: SHH 0x105b95b0 ?TimeSinceLostEnemy@TScriptCharacter@scripting@@QAEMXZ
+{
+	TAI* unk2 = m_owner->GetAI(); TAIBrain* unk1 = unk2->GetBrain();
+	return TAITools::GetElapsedTime() - unk1->Get_TargetLastVisibleTime();
+}
 // STUB: SHH 0x105b9600 ?SendMessageToCharacter@TScriptCharacter@scripting@@QAEXPAUTScriptMessage@@@Z // Retail body remains to be reconstructed.
 
 

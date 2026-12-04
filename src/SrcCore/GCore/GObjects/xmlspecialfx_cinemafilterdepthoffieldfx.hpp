@@ -12,7 +12,7 @@ struct TCinemaFilterDepthOfFieldFX : public TXMLSpecialFX /* +0x0 */ {
 		  m_near(0.0f),
 		  m_far(0.0f)
 	{}
-
+	template <class T> void XML_SerializeCommon(T& f);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
 	virtual void InitRnDEffect(TRndVFX* pFX);
@@ -67,6 +67,32 @@ inline bool TCinemaFilterDepthOfFieldFX::Interpolate(TXMLSpecialFX* pTargetFXSta
 	m_far = InterpolateValue(pPrev->m_far, pTarget->m_far, MixRatio);
 	m_enable = pPrev->m_enable || pTarget->m_enable;
 	return true;
+}
+
+template <class T>
+void TCinemaFilterDepthOfFieldFX::XML_SerializeCommon(T& f)
+{
+	f.XML_Attr("Near", m_near);
+	f.XML_Attr("Far", m_far);
+}
+
+inline void TCinemaFilterDepthOfFieldFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x103644a0 // Retail expands the near and far attributes within the formatter wrapper.
+{
+	TXMLSpecialFX::XML_Serialize(f);
+	XML_SerializeCommon(f);
+}
+
+inline void TCinemaFilterDepthOfFieldFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x10364500
+{
+	TXMLSpecialFX::Dbg_Serialize(f);
+	XML_SerializeCommon(f);
+}
+
+inline void TCinemaFilterDepthOfFieldFX::SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10364570
+{
+	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
+	pCF->SetActiveDepthOfField(m_enable);
+	pCF->SetDOFNearFarPlane(m_near, m_far);
 }
 
 #endif

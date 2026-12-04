@@ -71,4 +71,10 @@ struct TMotionBlurFX : public TXMLSpecialFX /* +0x0 */ {
 	float m_CameraMultiplier; /* +0x014 */
 }; // sizeof 0x18
 
+inline void TMotionBlurFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x1036bd20
+{
+	TXMLSpecialFX::Dbg_Serialize(f);
+	f.XML_Attr("CameraMultiplier", m_CameraMultiplier);
+}
+
 #endif

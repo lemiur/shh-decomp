@@ -1,4 +1,5 @@
 #include "WpnComEquip.h"
+#include "TXMLPropertyFormatter.hpp"
 
 
 
@@ -27,14 +28,13 @@
 
 
 
+TWeaponComponentEquip::TWeaponComponentEquip() : m_handedness(0), m_CharacterLocked(false), m_MainHandAttachment(0), m_UseSecondary(false), m_bHeldPositionUpdated(false) // FUNCTION: SHH 0x1045cb90
+{
+}
 
-// TWeaponComponentEquip::TWeaponComponentEquip() // STUB: SHH 0x1045cb90 // Needs the retail control flow and member operations.
-// {
-// }
-
-// TWeaponComponentEquip::~TWeaponComponentEquip() // STUB: SHH 0x1045cbe0 // Needs the retail control flow and member operations.
-// {
-// }
+TWeaponComponentEquip::~TWeaponComponentEquip() // FUNCTION: SHH 0x1045cbe0
+{
+}
 
 
 
@@ -204,13 +204,13 @@
 // }
 
 
-// bool TWeaponComponentEquip::HasActionAvailable(const int actionToFulfill, void* actionData) // STUB: SHH 0x1045d9f0 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentEquip::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1045d9f0
+{
+	if (actionToFulfill == WEAPON_ACTION_EQUIP)
+		return true;
+	return false;
 
-
-
-
-// }
+}
 
 
 // bool TWeaponComponentEquip::Init(IWeapon* owner) // STUB: SHH 0x1045da10 // Needs the retail control flow and member operations.
@@ -350,10 +350,10 @@ void TWeaponComponentEquip::WeaponStateEntering(const eWeaponStates) // FUNCTION
 // }
 
 
-// void TWeaponComponentEquip::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1045e430 // Needs the retail control flow and member operations.
-// {
-
-
-// }
+void TWeaponComponentEquip::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1045e430
+{
+	f.XML_Attr("Handedness", m_handedness);
+	f.XML_Attr("LockCharacter", m_CharacterLocked);
+}
 // STUB: SHH 0x1045ec20 ?GetRightWeaponAttachment@ICharacter@@QAE?AUTIDString@@XZ // Needs the corresponding declaration, inline body or caller.
 // STUB: SHH 0x1045ecc0 ?GetLeftWeaponAttachment@ICharacter@@QAE?AUTIDString@@XZ // Needs the corresponding declaration, inline body or caller.

@@ -460,7 +460,7 @@ TRndCameraCache* TRndReflectionAgent::InsertReflectionCameras(TRndCameraCache* p
 
 
 
-void TRndReflectionAgent::CleanupData(TRndCameraCache* pCameraCache, TRndReflectionPlaneSectorInfo** ppReflectionPlaneSectorInfo) // STUB: SHH 0x11126460 // Camera cache and reflection sector info ownership need reconstruction.
+void TRndReflectionAgent::CleanupData(TRndCameraCache* pCameraCache, TRndReflectionPlaneSectorInfo** ppReflectionPlaneSectorInfo) // FUNCTION: SHH 0x11126460
 {
 	TRndCameraCache* pCameraCacheRunner = pCameraCache;
 	while (pCameraCacheRunner)
@@ -648,7 +648,7 @@ void TRndRenderable::PatchReflectionPlanePointer() // FUNCTION: SHH 0x11126a30 /
 // STUB: SHH 0x11127320 // Near and far clipping need the PC camera base layout.
 
 
-// STUB: SHH 0x111273f0 // The compiler-generated array deleting destructor reserves a different stack frame.
+// FUNCTION: SHH 0x111273f0
 
 // STUB: SHH 0x11127480 // Reflection sector info needs its complete owning declaration.
 
