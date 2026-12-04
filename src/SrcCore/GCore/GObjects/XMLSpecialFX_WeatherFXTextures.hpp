@@ -8,10 +8,10 @@
 struct TRndTexture;
 
 struct TWeatherFXTextures : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10368550
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10368550
 	static const char* XML_GetName() { return "WeatherTextures"; }
 
-	TWeatherFXTextures() // STUB: SHH 0x103683e0
+	TWeatherFXTextures() // FUNCTION: SHH 0x103683e0
 		: TXMLSpecialFX(XML_SFX_WEATHER_TEXTURES)
 	{}
 
@@ -41,7 +41,7 @@ struct TWeatherFXTextures : public TXMLSpecialFX /* +0x0 */ {
 		}
 	}
 
-	void ToAllTextures(void (*func)(TResource<TRndTexture>&, TString&)) // STUB: SHH 0x103689e0
+	void ToAllTextures(void (*func)(TResource<TRndTexture>&, TString&)) // FUNCTION: SHH 0x103689e0
 	{
 		func(m_SnowTexture, m_SnowName);
 		func(m_RainDiffuseTexture, m_RainName);

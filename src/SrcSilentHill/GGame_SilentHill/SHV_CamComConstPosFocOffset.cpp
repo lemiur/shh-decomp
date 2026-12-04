@@ -1,10 +1,10 @@
+#include <TXMLPropertyFormatter.h>
+// include: c:\slayer\PC\Slayer\standard
 #include "SHV_CamComConstPosFocOffset.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
+#include <TXMLPropertyFormatter.hpp>
 #include "InstanceManager.h"
-
 #include <limits.h>
-
 
 
 
@@ -89,4 +89,4 @@ void TCamComConstPosFocOffset::XML_Serialize(TXMLPropertyFormatter& f) // STUB: 
 
 // FUNCTION: SHH 0x10d233a0 ??_GTCamComConstPosFocOffset@@UAEPAXI@Z // Body requires reconstruction. 
 
-// STUB: SHH 0x10d22f50 static ValidateName // Assertion file-path spelling differs from retail.
+// FUNCTION: SHH 0x10d22f50 static ValidateName

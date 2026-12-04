@@ -2,7 +2,7 @@
 #include "StdDynArray.hpp"
 #include "StdHash.h"
 #include "GPhysicsData.h"
-
+#include "HavokPhantom.h"
 namespace physics
 {
 
@@ -733,3 +733,6 @@ template physics::TRenderPrim* TArray<physics::TRenderPrim>::Allocate(int);
 // FUNCTION: SHH 0x10f8d0b0 ?Erase@?$TArray@UTRenderPrim@physics@@@@QAEXPAUTRenderPrim@physics@@0@Z
 template void TArray<physics::TRenderPrim>::Erase(physics::TRenderPrim*, physics::TRenderPrim*);
 // FUNCTION: SHH 0x10f8c700 ??_G?$TArray@UTRenderPrim@physics@@@@UAEPAXI@Z
+
+// STUB: SHH 0x10f8c3f0 ??$rtti_cast@$$CBUTPhantom@physics@@@@YAPBUTPhantom@physics@@PBUTRTTI@@@Z // Retail TPhantom RTTI uses a null ID; the current declaration supplies a string ID.
+template const physics::TPhantom* rtti_cast<const physics::TPhantom>(const TRTTI*);

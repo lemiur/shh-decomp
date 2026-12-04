@@ -62,9 +62,9 @@ void char_script_PyramidHead::InitCollision() // STUB: SHH 0x10a5f500
 	// statement
 
 }
-void char_script_PyramidHead::PreCache() // STUB: SHH 0x10a5f680
+void char_script_PyramidHead::PreCache() // FUNCTION: SHH 0x10a5f680
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_PyramidHead);
-	SoundPreCache("pyramidhead");
+	c.SoundPreCache("pyramidhead");
 }
 void char_script_PyramidHead::InitScript() // STUB: SHH 0x10a5f6b0
 {

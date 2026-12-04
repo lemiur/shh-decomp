@@ -99,7 +99,7 @@ public:
 	void InGameSequenceEditorAddEvent(TCharEvent_TickEvent* pNewEvent);
 	void InGameSequenceEditorDeleteEvent(TCharEvent_TickEvent* pOldEvent);
 	void InGameSequenceEditorRequestReSort();
-	void SetUpdated();
+	void SetUpdated() { m_pParent->SetUpdated(); }
 private:
 	friend struct TCharEventManager;
 	void SetParent(TCharEventTree* pParent) { m_pParent = pParent; }

@@ -65,7 +65,7 @@ IPointWarp* IPointWarp::First() // FUNCTION: SHH 0x1046c1a0 // Awaiting comparis
 	return dList[0].pData;
 }
 
-void IPointWarp::WarpTo(IPointWarp* pTarget) // STUB: SHH 0x1046c6a0 // The trigger-loop locals occupy different stack slots.
+void IPointWarp::WarpTo(IPointWarp* pTarget) // FUNCTION: SHH 0x1046c6a0 // The trigger-loop locals occupy different stack slots.
 {
 	if (!pTarget)
 	{
@@ -79,9 +79,9 @@ void IPointWarp::WarpTo(IPointWarp* pTarget) // STUB: SHH 0x1046c6a0 // The trig
 	}
 
 	pPlayer->Teleport(pTarget->Mtx_GetWorld(), true, true, true, false, true, true);
-	for (int i = 0, nTriggers = pTarget->m_dTriggerList.Length(); i < nTriggers; ++i)
+	for (int iTrigger = 0, count = pTarget->m_dTriggerList.Length(); iTrigger < count; ++iTrigger)
 	{
-		pTarget->SendTrigger(pTarget->m_dTriggerList[i], false);
+		pTarget->SendTrigger(pTarget->m_dTriggerList[iTrigger], false);
 	}
 }
 
@@ -93,6 +93,20 @@ IPointSpawnPlayer::IPointSpawnPlayer() // FUNCTION: SHH 0x1046c7e0
 	m_pPlayerDeathTrigger = 0;
 	m_pPlayer = 0;
 	managerFlags |= MANAGERFLAG_UNK80;
+}
+
+bool IPointSpawnPlayer::Init() // FUNCTION: SHH 0x1046c940
+{
+	if (!IObject::Init())
+		return false;
+
+	if (Ghosted())
+		UnGhost();
+
+	if (ShouldSpawnPlayer())
+		SpawnPlayer(GetPlayerToSpawn());
+
+	return true;
 }
 
 ICharacter* IPointSpawnPlayer::GetPlayerToSpawn() const // FUNCTION: SHH 0x1046cbb0

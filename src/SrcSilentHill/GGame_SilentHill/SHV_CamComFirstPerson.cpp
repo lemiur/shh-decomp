@@ -1,10 +1,10 @@
+#include <TXMLPropertyFormatter.h>
+// include: c:\slayer\PC\Slayer\standard
 #include "SHV_CamComFirstPerson.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
+#include <TXMLPropertyFormatter.hpp>
 #include "InstanceManager.h"
-
 #include <limits.h>
-
 
 
 
@@ -312,4 +312,4 @@ void TSHVCamComFirstPerson::BlendFinal(bool BlendingIn) // FUNCTION: SHH 0x10edd
 
 // FUNCTION: SHH 0x10ede870 ??_ETSHVCamComFirstPerson@@UAEPAXI@Z // Body requires reconstruction. 
 
-// STUB: SHH 0x10ede110 static ValidateName // Assertion file-path spelling differs from retail.
+// FUNCTION: SHH 0x10ede110 static ValidateName

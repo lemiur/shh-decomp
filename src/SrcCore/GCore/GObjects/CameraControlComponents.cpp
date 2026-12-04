@@ -568,10 +568,10 @@ void TCamComConstrainDistance::XML_Serialize(TXMLPropertyFormatter& formatter) /
 
 
 
-TCamComConstrainPosition::TCamComConstrainPosition() // STUB: SHH 0x10473c20 // Open. The retail constructor stores a helper pointer through IInstancePtr with an exception state; the one body statement is not recovered.
+TCamComConstrainPosition::TCamComConstrainPosition() // FUNCTION: SHH 0x10473c20
 {
+	m_helper = static_cast<ICameraControlHelper*>(0);
 }
-
 
 TCamComConstrainPosition::~TCamComConstrainPosition() // FUNCTION: SHH 0x10473cc0
 {

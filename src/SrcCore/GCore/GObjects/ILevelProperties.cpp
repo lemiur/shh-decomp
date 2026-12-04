@@ -28,8 +28,8 @@ struct TXMLEffectsGroup;
 #include "CommandManager.h"
 #include "StdTimer.h"
 #include <limits.h>
-
-
+#include "ICameraControl.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
 
 
 
@@ -131,7 +131,7 @@ ILevelProperties::~ILevelProperties() // FUNCTION: SHH 0x1035c7d0
 
 
 
-void ILevelProperties::PreCache() // STUB: SHH 0x1035c900
+void ILevelProperties::PreCache() // STUB: SHH 0x1035c900 // The temporary filename and resource accessor expand differently.
 {
 	IStandard->base.pIF->Res()->PreCache(TFileName("r_environment", LOWERCASE), RESOURCETYPE_CSVFILE, 0);
 	IStandard->base.pIF->Res()->PreCache(TFileName("R_Projectile", LOWERCASE), RESOURCETYPE_CSVFILE, 0);
@@ -148,37 +148,37 @@ void ILevelProperties::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 
 	}
 	IInstance::SerializeProperties(aArchive);
 }
+bool ILevelProperties::Init() // STUB: SHH 0x1035ca60 // Retail reserves an extra stack word around the camera and timer calls.
+{
+	Mem_PushCategory("Global reaction tables", MEMORYGROUP_PROGRAMMING);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "LoadLevelReactionTables");
 
+	m_pReactionTable = TReactionTable::Cache("r_environment", 2);
+	m_pProjectileTable = TReactionTable::Cache("R_Projectile", 0);
+	m_pWeaponTable = TReactionTable::Cache("R_Weapon", 0);
 
+	if (m_pWeaponTable)
 
+		m_pWeaponTable->InitAfterLoad();
+	if (m_pProjectileTable)
+		m_pProjectileTable->InitAfterLoad();
+	if (m_pReactionTable)
+		m_pReactionTable->InitAfterLoad();
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	Mem_PopCategory("Global reaction tables");
 
+	TGO::RecomputeSceneAmbient();
 
+	ICameraControlManager* pCamera = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+	if (pCamera)
+	{
+		TRndCamera* pRndCamera = pCamera->GetRenderCamera();
+		if (pRndCamera)
+			pRndCamera->SetFarClip(clipDepth);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -218,21 +218,21 @@ void ILevelProperties::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 
 
 void ParseXMLFile(TString filename, TArray<TString>& effects);
 
-void ILevelProperties::SlayEd_Init() // STUB: SHH 0x1035cf90
+void ILevelProperties::SlayEd_Init() // FUNCTION: SHH 0x1035cf90
 {
 	s_globalInstance = this;
 	TPersistentData<TLevelPropertiesPersistent>::Get_(__FILE__, __LINE__).m_xmlEffectsList.Clear();
 	ParseXMLFile("Levels\\SFX\\Global_sfx.xml", TPersistentData<TLevelPropertiesPersistent>::Get_(__FILE__, __LINE__).m_xmlEffectsList);
 	ParseXMLFile(m_xmlSpecialFXFile, TPersistentData<TLevelPropertiesPersistent>::Get_(__FILE__, __LINE__).m_xmlEffectsList);
-	TString& globalHierarchy = TGameInfoManager::GetSingleton()->Audio.GlobalHierarchyXML;
-	if (!globalHierarchy.IsEmpty())
-		TSoundAPI::GetSingleton()->LoadGlobalHierarchy(globalHierarchy);
+	TString& globalHierarchyXML = TGameInfoManager::GetSingleton()->Audio.GlobalHierarchyXML;
+	if (!globalHierarchyXML.IsEmpty())
+		TSoundAPI::GetSingleton()->LoadGlobalHierarchy(globalHierarchyXML);
 	TSoundAPI::GetSingleton()->UnloadConfigurations();
 	TSoundAPI::GetSingleton()->LoadConfiguration(TGameInfoManager::GetSingleton()->Audio.GlobalConfigSAC);
-	TString levelConfig(m_soundLevelConfigFile);
-	levelConfig.Path_GetName();
-	if (!levelConfig.IsEmpty())
-		TSoundAPI::GetSingleton()->LoadConfiguration(levelConfig);
+	TString soundLevelConfig(m_soundLevelConfigFile);
+	soundLevelConfig.Path_GetName();
+	if (!soundLevelConfig.IsEmpty())
+		TSoundAPI::GetSingleton()->LoadConfiguration(soundLevelConfig);
 }
 
 
@@ -242,7 +242,7 @@ void ILevelProperties::SlayEd_Init() // STUB: SHH 0x1035cf90
 
 
 
-void ILevelProperties::GetSoundCategory(TString& soundBank, TString& cue, TString& category) // STUB: SHH 0x1035d150
+void ILevelProperties::GetSoundCategory(TString& soundBank, TString& cue, TString& category) // FUNCTION: SHH 0x1035d150
 {
 	if (!soundBank.IsEmpty() && !cue.IsEmpty())
 	{
@@ -258,20 +258,20 @@ void ILevelProperties::GetSoundCategory(TString& soundBank, TString& cue, TStrin
 		if (pReader)
 		{
 			pReader->GetCategory(soundBank, cue, cat);
-			TString music("Music");
-			TString sfx("SFX");
-			TString def("Default");
-			TString ambient("Ambient");
-			while (cat != music && cat != sfx && cat != def && cat != ambient)
+			TString musicCategory("Music");
+			TString strSfxCategory("SFX");
+			TString strDefaultCategory("Default");
+			TString strAmbient("Ambient");
+			while (cat != musicCategory && cat != strSfxCategory && cat != strDefaultCategory && cat != strAmbient)
 			{
 				pReader->GetParentCategory(cat);
 			}
-			if (cat == music)
+			if (cat == musicCategory)
 			{
 				category.Set("music");
 				return;
 			}
-			else if (cat == ambient)
+			else if (cat == strAmbient)
 			{
 				category.Set("musicambient");
 				return;
@@ -751,3 +751,27 @@ void ILevelProperties::GetScriptDefNames(TArray<TString>& nameArray, TScriptDef*
 		TScriptDef::ForEachScriptDef(ScriptDefCallback, &nameArray, 0, 0);
 	}
 }
+
+// STUB: SHH 0x103719e0 ??$Serialize@UTXMLEffectsGroupManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLEffectsGroupManager@@AAUTArchive@@@Z // The manager serialization expands a different set of helpers.
+template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(TXMLPropertyFormatter&, char const*, TXMLEffectsGroupManager&, TArchive&);
+
+// FUNCTION: SHH 0x10363200 ??_ETXMLSpecialFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x10363c50 ??_ETCinemaFilterBloomFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x10363dd0 ??0TXMLSpecialFX@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10364320 ??_GTCinemaFilterBrightnessFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x103648f0 ??_GTCinemaFilterDepthOfFieldFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x10365c10 ??_ETCinemaFilterTintFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x10366370 ??_ETCinemaFilterToneMapFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x10366ae0 ??_GTDepthOfFieldFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x10366b30 ??4TDepthOfFieldFX@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10366bd0 ??0TDepthOfFieldFX@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x103673a0 ??_GTFogFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x10368310 ??_GTWeatherFogFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x1036ad20 ??_GTWeatherRainFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x1036ba60 ??_GTWeatherSnowFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x1036c0a0 ??_GTMotionBlurFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x1036c0f0 ??4TMotionBlurFX@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1036c830 ??_GTHeatHazeFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x1036c9d0 ??$XML_Serialize_Common@UTXMLPropertyFormatter@@@TXMLSpecialFX@@AAEXAAUTXMLPropertyFormatter@@@Z
+// FUNCTION: SHH 0x1036d840 ??$XML_SerializeCommon@UTXMLPropertyFormatter@@@TDepthOfFieldFX@@QAEXAAUTXMLPropertyFormatter@@@Z
+// FUNCTION: SHH 0x10370680 ??$XML_ElementInstanceList@UTXMLSpecialFX@@UTXMLSpecialFXGroupList@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLSpecialFXGroupList@@AAU?$TArray@PAUTXMLSpecialFX@@@@H@Z

@@ -325,4 +325,9 @@ private:
 	static TFontManager* m_spFontManager;
 }; // sizeof 0x1
 
+inline TParticlePool<TFXParticleBasic>* TGO::ParticlePool()
+{
+	return &s_MasterParticleList;
+}
+
 #endif

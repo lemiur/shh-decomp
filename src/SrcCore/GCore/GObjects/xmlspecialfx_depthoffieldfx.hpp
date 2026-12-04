@@ -6,10 +6,10 @@
 #include "../../../Slayer/Engine/eGraphics/ViewportFX/RndVFXDepthOfField.h"
 
 struct TDepthOfFieldFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10366530
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10366530
 	static const char* XML_GetName() { return "DepthOfField"; }
 
-	TDepthOfFieldFX() // STUB: SHH 0x10366470
+	TDepthOfFieldFX() // FUNCTION: SHH 0x10366470
 		: TXMLSpecialFX(XML_SFX_DEPTH_OF_FIELD),
 		  m_Near(1.0f),
 		  m_FocusPoint(20.0f),
@@ -26,7 +26,7 @@ struct TDepthOfFieldFX : public TXMLSpecialFX /* +0x0 */ {
 		f.XML_Attr("Power", m_Power);
 	}
 
-	virtual void XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10366550
+	virtual void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10366550
 	{
 		TXMLSpecialFX::XML_Serialize(f);
 		XML_SerializeCommon(f);
@@ -34,7 +34,7 @@ struct TDepthOfFieldFX : public TXMLSpecialFX /* +0x0 */ {
 
 	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
 
-	virtual TXMLSpecialFX* CreateCopy() // STUB: SHH 0x103665b0
+	virtual TXMLSpecialFX* CreateCopy() // FUNCTION: SHH 0x103665b0
 	{
 		Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
 		TDepthOfFieldFX* copy = new TDepthOfFieldFX;
@@ -43,26 +43,26 @@ struct TDepthOfFieldFX : public TXMLSpecialFX /* +0x0 */ {
 		return copy;
 	}
 
-	virtual void SetRnDEffect(TRndVFX* pFX) // STUB: SHH 0x10366680
+	virtual void SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10366680
 	{
 		TRndVFXDepthOfField* pDOF = static_cast<TRndVFXDepthOfField*>(pFX);
 		pDOF->SetActive(m_enable);
 		pDOF->SetParams(m_Power, m_Near, m_FocusPoint, m_Far);
 	}
 
-	virtual void InitRnDEffect(TRndVFX* pFX) // STUB: SHH 0x103666f0
+	virtual void InitRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x103666f0
 	{
 		TRndVFXDepthOfField* pDOF = static_cast<TRndVFXDepthOfField*>(pFX);
 		pDOF->Init();
 	}
 
-	virtual void Release(TRndVFX* pFX) // STUB: SHH 0x10366710
+	virtual void Release(TRndVFX* pFX) // FUNCTION: SHH 0x10366710
 	{
 		TRndVFXDepthOfField* pDOF = static_cast<TRndVFXDepthOfField*>(pFX);
 		pDOF->Release();
 	}
 
-	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // STUB: SHH 0x10366740
+	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x10366740
 	{
 		if (MixRatio > 1.0f)
 		{
@@ -72,11 +72,11 @@ struct TDepthOfFieldFX : public TXMLSpecialFX /* +0x0 */ {
 		TDepthOfFieldFX* pTarget = static_cast<TDepthOfFieldFX*>(pTargetFXState);
 		TDepthOfFieldFX* pPrev = static_cast<TDepthOfFieldFX*>(pPrevEntry);
 
-		float ratio = MixRatio * MixRatio;
-		m_Power = InterpolateValue(pPrev->m_Power, pTarget->m_Power, ratio);
-		m_Near = InterpolateValue(pPrev->m_Near, pTarget->m_Near, ratio);
-		m_FocusPoint = InterpolateValue(pPrev->m_FocusPoint, pTarget->m_FocusPoint, ratio);
-		m_Far = InterpolateValue(pPrev->m_Far, pTarget->m_Far, ratio);
+		float MixRatioSqr = MixRatio * MixRatio;
+		m_Power = InterpolateValue(pPrev->m_Power, pTarget->m_Power, MixRatioSqr);
+		m_Near = InterpolateValue(pPrev->m_Near, pTarget->m_Near, MixRatioSqr);
+		m_FocusPoint = InterpolateValue(pPrev->m_FocusPoint, pTarget->m_FocusPoint, MixRatioSqr);
+		m_Far = InterpolateValue(pPrev->m_Far, pTarget->m_Far, MixRatioSqr);
 
 		if (m_Far < m_Near)
 			m_Far = m_Near;

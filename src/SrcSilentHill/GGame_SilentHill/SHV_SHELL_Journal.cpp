@@ -1,9 +1,507 @@
 #include "StdDynArray.hpp"
-#include "SHV_ObjectiveSystem.h"
-#include "SHV_JournalSystem.h"
+#include "SHV_SHELL_Journal.h"
+#include "../../SrcCore/GCore/UIScreenItems.h"
+#include "../../SrcCore/GCore/UIControllers.h"
 
-namespace _UI { struct TUITextScreenItem; }
-namespace _UI { struct TUIWordWrappedTextScreenItem; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_UI::TUIObjectiveScript::TUIObjectiveScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10d91210
+	: TUISilentHillScript(pMasterScript), m_bActive(false)
+{
+}
+
+_UI::TUIObjectiveScript::~TUIObjectiveScript() // FUNCTION: SHH 0x10d91280
+{
+}
+
+
+int _UI::TUIObjectiveScript::GetEntriesPerPage() const // FUNCTION: SHH 0x10d912f0
+{
+	TArray<TUITextScreenItem*> dObjectiveScreenItemList;
+	GetObjectiveScreenItemList(dObjectiveScreenItemList);
+	return dObjectiveScreenItemList.Length();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_UI::TUIScreenItem* _UI::TUIObjectiveScript::GetObjectiveListScreenItem() const // FUNCTION: SHH 0x10d91b80
+{
+	return rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetScreenItem("ObjectiveList"));
+}
+
+
+
+
+
+
+
+_UI::TUIJournalScript::TUIJournalScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10d91c30
+	: TUISilentHillScript(pMasterScript), m_pCurrentPhoto(0), m_countdownUntilNextInput(0.0f), m_bActive(false)
+{
+}
+
+_UI::TUIJournalScript::~TUIJournalScript() // FUNCTION: SHH 0x10d91cc0
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::TUIJournalScript::OnMapUnload() // FUNCTION: SHH 0x10d92260
+{
+	if (IsActive())
+		Deactivate();
+}
+
+
+
+void _UI::TUIJournalScript::Activate(EJournalEntryType eJournalEntryType) // FUNCTION: SHH 0x10d92290
+{
+	m_bActive = true;
+	m_currentPage = 0;
+	m_dPageList.Clear();
+
+	PopulateLocalJournalEntryList(eJournalEntryType);
+	UpdateJournalEntryScreenItems();
+	UpdateArrows();
+	UpdateEmptyText(eJournalEntryType);
+}
+
+void _UI::TUIJournalScript::Deactivate() // FUNCTION: SHH 0x10d922f0
+{
+	if (!IsActive())
+		return;
+
+	m_bActive = false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::TUIJournalScript::CreatePage() // FUNCTION: SHH 0x10d92910
+{
+	if (m_dPageList.Length() < 1)
+		m_dPageList.Add(TJournalPage(0, 0));
+	else
+		m_dPageList.Add(TJournalPage(m_dPageList[m_currentPage - 1].lastEntry + 1, 0));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::TUIJournalScript::ClearPhoto() // FUNCTION: SHH 0x10d92b80
+{
+	if (!m_pCurrentPhoto)
+		return;
+
+	TUIControllerStreamGroup* pStreamGroup = m_pCurrentPhoto->GetStreamGroup();
+	if (!pStreamGroup)
+		return;
+	pStreamGroup->Untrigger();
+	m_pCurrentPhoto->SetVisible(false);
+	m_pCurrentPhoto = 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_UI::TUIScreenItem* _UI::TUIJournalScript::GetJournalTextContainer() const // FUNCTION: SHH 0x10d93450
+{
+	return rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("JournalScreen"))->GetScreenItem("Journal_Text_Container"));
+}
+
+_UI::TUIController* _UI::TUIJournalScript::GetJournalIncrementController() const // FUNCTION: SHH 0x10d93500
+{
+	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("JournalScreen"))->GetController("IncrementJournal"));
+}
+
+_UI::TUIController* _UI::TUIJournalScript::GetJournalDecrementController() const // FUNCTION: SHH 0x10d935b0
+{
+	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("JournalScreen"))->GetController("DecrementJournal"));
+}
+
+
+
 
 // FUNCTION: SHH 0x10d948e0 ??0?$TArray@PAUTUITextScreenItem@_UI@@@@QAE@XZ
 // FUNCTION: SHH 0x10d94960 ??1?$TArray@PAUTUITextScreenItem@_UI@@@@UAE@XZ
@@ -55,3 +553,31 @@ template void TArray<_UI::TUIWordWrappedTextScreenItem*>::Erase(_UI::TUIWordWrap
 template void TArray<TSilentHillObjective>::Clear();
 // FUNCTION: SHH 0x10d943a0 ?Clear@?$TArray@UTSilentHillJournalEntry@@@@QAEXXZ
 template void TArray<TSilentHillJournalEntry>::Clear();
+
+// FUNCTION: SHH 0x10d940b0 ??_GTUIObjectiveScript@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d94280 ??_ETUIJournalScript@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d94430 ??0?$TArray@UTJournalPage@_UI@@@@QAE@XZ
+template TArray<_UI::TJournalPage>::TArray();
+// FUNCTION: SHH 0x10d944b0 ??1?$TArray@UTJournalPage@_UI@@@@UAE@XZ
+template TArray<_UI::TJournalPage>::~TArray();
+// FUNCTION: SHH 0x10d945c0 ?Clear@?$TArray@UTJournalPage@_UI@@@@QAEXXZ
+template void TArray<_UI::TJournalPage>::Clear();
+// FUNCTION: SHH 0x10d94660 ?OnHeapSwitch@?$TArray@UTJournalPage@_UI@@@@UAEXXZ
+template void TArray<_UI::TJournalPage>::OnHeapSwitch();
+// FUNCTION: SHH 0x10d946a0 ?OnHeapReset@?$TArray@UTJournalPage@_UI@@@@UAEXXZ
+template void TArray<_UI::TJournalPage>::OnHeapReset();
+// FUNCTION: SHH 0x10d94780 ?Add@?$TArray@UTJournalPage@_UI@@@@QAEHABUTJournalPage@_UI@@@Z
+template int TArray<_UI::TJournalPage>::Add(_UI::TJournalPage const&);
+// FUNCTION: SHH 0x10d950c0 ?At@?$TArray@UTJournalPage@_UI@@@@QAEAAUTJournalPage@_UI@@H@Z
+template _UI::TJournalPage& TArray<_UI::TJournalPage>::At(int);
+// FUNCTION: SHH 0x10d951b0 ?Expand@?$TArray@UTJournalPage@_UI@@@@AAEXH@Z
+template void TArray<_UI::TJournalPage>::Expand(int);
+// FUNCTION: SHH 0x10d95250 ?MoveToNewBuffer@?$TArray@UTJournalPage@_UI@@@@AAEXXZ
+template void TArray<_UI::TJournalPage>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10d957b0 ?SetAllocLength@?$TArray@UTJournalPage@_UI@@@@QAEXH@Z
+template void TArray<_UI::TJournalPage>::SetAllocLength(int);
+// FUNCTION: SHH 0x10d959e0 ?Allocate@?$TArray@UTJournalPage@_UI@@@@CAPAUTJournalPage@_UI@@H@Z
+template _UI::TJournalPage* TArray<_UI::TJournalPage>::Allocate(int);
+// FUNCTION: SHH 0x10d95e30 ?Erase@?$TArray@UTJournalPage@_UI@@@@QAEXPAUTJournalPage@_UI@@0@Z
+template void TArray<_UI::TJournalPage>::Erase(_UI::TJournalPage*, _UI::TJournalPage*);
+// FUNCTION: SHH 0x10d95000 ??_G?$TArray@UTJournalPage@_UI@@@@UAEPAXI@Z

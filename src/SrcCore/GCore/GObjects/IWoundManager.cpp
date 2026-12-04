@@ -20,7 +20,7 @@ struct TRTTI;
 #include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "IFXHandleManager.h"
 #include "../../../Slayer/Engine/eGraphics/material/RndDynamicTexture.h"
-
+#include "../../../Slayer/Engine/eGraphics/material/RndTexture.h"
 
 
 
@@ -5485,3 +5485,8 @@ template void TArray<IWoundManager::TWoundXML::TKillGroup>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10307300 ??$placement_new@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@U1234@@@YAPAUTRenderTarget@TCharacter@TWoundXML@IWoundManager@@PAXABU0123@@Z
 // FUNCTION: SHH 0x103073b0 ??$placement_new@UTDamagablePart@TWoundXML@IWoundManager@@U123@@@YAPAUTDamagablePart@TWoundXML@IWoundManager@@PAXABU012@@Z
 // STUB: SHH 0x10307460 ??$placement_new@UTFX@TWoundXML@IWoundManager@@U123@@@YAPAUTFX@TWoundXML@IWoundManager@@PAXABU012@@Z // The emitted function needs a retail comparison.
+
+// STUB: SHH 0x102e28a0 ??C?$TResource@UTRndTexture@@@@QAEPAUTRndTexture@@XZ // The resource assertion resolves to a different header path.
+template TRndTexture* TResource<TRndTexture>::operator->();
+// FUNCTION: SHH 0x10302620 ??$Serialize@UTWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTWoundXML@IWoundManager@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<IWoundManager::TWoundXML>(TXMLPropertyFormatter&, char const*, IWoundManager::TWoundXML&, TArchive&);

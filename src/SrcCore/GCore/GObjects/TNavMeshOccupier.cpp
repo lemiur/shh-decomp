@@ -1,5 +1,7 @@
 #include "../../../Slayer/Tools/HavokTools/GNavMesh/nm_types.h"
 #include "StdDynArray.hpp"
+#include "IInteractiveMesh.h"
+#include "StdRTTI.h"
 
 struct TNMFaceLocater;
 struct TNMEdge;
@@ -55,3 +57,6 @@ template void TArray<TNMEdge*>::SetAllocLength(int);
 template TNMEdge** TArray<TNMEdge*>::Allocate(int);
 template void TArray<TNMFaceLocater>::Erase(TNMFaceLocater*, TNMFaceLocater*);
 template void TArray<TNMEdge*>::Erase(TNMEdge**, TNMEdge**);
+
+// FUNCTION: SHH 0x103332d0 ??$rtti_cast@UIInteractiveMesh@@@@YAPAUIInteractiveMesh@@PAUTRTTI@@@Z
+template IInteractiveMesh* rtti_cast<IInteractiveMesh>(TRTTI*);

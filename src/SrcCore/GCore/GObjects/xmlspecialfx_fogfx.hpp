@@ -5,10 +5,10 @@
 #include "StdColor.h"
 
 struct TFogFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10366d30
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10366d30
 	static const char* XML_GetName() { return "Fog"; }
 
-	TFogFX() // STUB: SHH 0x10366c40
+	TFogFX() // FUNCTION: SHH 0x10366c40
 		: TXMLSpecialFX(XML_SFX_FOG),
 		  m_tint(1.0f, 1.0f, 1.0f),
 		  m_nearDistance(10.0f),
