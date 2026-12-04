@@ -67,6 +67,30 @@ enum EAIMemoryFactKnowledgeSHV
 	KNOWLEDGE_EnvironmentalLight = 25,
 	KNOWLEDGE_FlashLight = 26,
 	KNOWLEDGE_MAX_SHV = 27,
+enum EAIGoalTypeSHV
+	GOALTYPE__Head = 23,
+	GOALTYPE_DestroyBreakable = 24,
+	GOALTYPE_Follow = 25,
+	GOALTYPE_DodgeGunfire = 26,
+	GOALTYPE_MAX_SHV = 27,
+};
+enum EAISensorTypeSHV
+	SENSORTYPE__Head = 17,
+	SENSORTYPE_Breakables = 18,
+	SENSORTYPE_PartnerPosition = 19,
+	SENSORTYPE_NurseHearDisturbance = 20,
+	SENSORTYPE_NurseSeeCharacter = 21,
+	SENSORTYPE_ApproachingCharacter = 22,
+	SENSORTYPE_EnemyVisiblePosition = 23,
+	SENSORTYPE_SafeFirePosition = 24,
+	SENSORTYPE_Lights = 25,
+	SENSORTYPE_NeedlerFleshSack = 26,
+	SENSORTYPE_PartnerIsInCombat = 27,
+	SENSORTYPE_NeedlerRetreatPosition = 28,
+	SENSORTYPE_MAX_SHV = 29,
+};
+enum EAIStimTypeSHV
+	STIMTYPE_MeleeImpactSound = 8192,
 };
 
 #endif

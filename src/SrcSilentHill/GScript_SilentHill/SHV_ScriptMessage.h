@@ -22,6 +22,12 @@ struct TDualUlongMessage : public TScriptMessage
 	TDualUlongMessage(int MessageId, unsigned int Value1, unsigned int Value2) : TScriptMessage(MessageId, sizeof(TDualUlongMessage)), m_Value1(Value1), m_Value2(Value2) {}
 };
 
+struct TSlongMessage : public TScriptMessage
+{
+	int m_Value;
+	TSlongMessage(int MessageId, int Value) : TScriptMessage(MessageId, sizeof(TSlongMessage)), m_Value(Value) {}
+};
+
 enum SCRIPT_MESSAGES
 {
 	SCRIPT_MESSAGES_LAST = 2,

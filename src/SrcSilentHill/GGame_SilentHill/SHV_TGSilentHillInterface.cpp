@@ -22,6 +22,8 @@
 #include "SHV_UIScript.h"
 #undef GetObject
 #include "SHV_IMasterCameraSilentHill.h"
+#include "SHV_AIEnumStringsSHV.h"
+#include "SHV_AIEnumValues.h"
 struct TResource_Base;
 void GameManager_CreateSilentHill(float& elapse, unsigned int& flags);
 void* SlayEdScene_Serialize(TArchive& archive, int resourceType, const TFileName& name, void* data);
@@ -45,38 +47,36 @@ static const char* s_shvCharClassNames[] =
 	"BloodBoss", "Asphyxia", "Amnion", 0
 };
 
-// GLOBAL: SHH 0x118faee0
-static const char* s_shvActionNames[] =
-{
-	"DestroyBreakables", "Follow", "DodgeStrafe", "EvadeBackpedal",
-	"GotoEnemyVisiblePosition", "RushPosition", "GotoRetreatPosition", "NeedlerCeilingJump", 0
-};
 
-// GLOBAL: SHH 0x118faed0
-static const char* s_shvGoalNames[] = { "DestroyBreakable", "Follow", "DodgeGunfire", 0 };
 
-// GLOBAL: SHH 0x118faf04
-static const char* s_shvSensorNames[] =
-{
-	"Breakables", "PartnerPosition", "NurseHearDisturbance", "NurseSeeCharacter",
-	"ApproachingCharacter", "EnemyVisiblePosition", "SafeFirePosition", "Lights",
-	"NeedlerFleshSack", "PartnerIsInCombat", "NeedlerRetreatPosition", 0
-};
 
-// GLOBAL: SHH 0x118faec8
-static const char* s_shvStimTypeNames[] = { "MeleeImpactSound", 0 };
 
-// GLOBAL: SHH 0x118faf34
-static const char* s_shvMovementControllerNames[] = { "FormationScript", "Melee", 0 };
 
-enum
-{
-	ACTIONTYPE_MAX_SHV = ACTIONTYPE_MAX_CORE + sizeof(s_shvActionNames) / sizeof(s_shvActionNames[0]) - 1,
-	GOALTYPE_MAX_SHV = GOALTYPE_MAX_CORE + sizeof(s_shvGoalNames) / sizeof(s_shvGoalNames[0]) - 1,
-	SENSORTYPE_MAX_SHV = SENSORTYPE_MAX_CORE + sizeof(s_shvSensorNames) / sizeof(s_shvSensorNames[0]) - 1,
-	CHARCLASS_MAX_SHV = CHARCLASS_MAX_CORE + sizeof(s_shvCharClassNames) / sizeof(s_shvCharClassNames[0]) - 1,
-	MOVEMENTCONTROLLER_MAX_SHV = MOVEMENTCONTROLLER_MAX_CORE + sizeof(s_shvMovementControllerNames) / sizeof(s_shvMovementControllerNames[0]) - 1
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static const int SHV_FIRST_STIMULUS_BIT = 13;
 
