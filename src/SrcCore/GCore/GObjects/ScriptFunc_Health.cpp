@@ -23,20 +23,20 @@
 
 
 
-// STUB: SHH 0x105bbe90 ?Health_SetCritical@TScriptCharacter@scripting@@QAEXM@Z // The PC ICharacter layout is needed for the critical-health member.
-
-
-
+void scripting::TScriptCharacter::Health_SetCritical(float critical) // FUNCTION: SHH 0x105bbe90
+{
+	m_owner->m_fCriticalHealth = critical;
+}
 
 // STUB: SHH 0x105bbeb0 ?Health_Critical@TScriptCharacter@scripting@@QAE_NXZ // The health comparison needs the PC ICharacter member layout and verification of the retail receiver.
 
 
 
 
-// STUB: SHH 0x105bbf00 ?Health_GetCriticalPoints@TScriptCharacter@scripting@@QAEMXZ // The PC ICharacter layout is needed for the critical-health member.
-
-
-
+float scripting::TScriptCharacter::Health_GetCriticalPoints() // FUNCTION: SHH 0x105bbf00
+{
+	return m_owner->m_fCriticalHealth;
+}
 
 // STUB: SHH 0x105bbf20 ?Target_IsDeathInitiated@TScriptCharacter@scripting@@QAE_NXZ // The target-finder call and PC death-state accessor are unresolved.
 
@@ -60,10 +60,10 @@ void scripting::TScriptCharacter::Health_InitialSetup(float health) // FUNCTION:
 }
 
 
-// STUB: SHH 0x105bc010 ?Health_InitialSetup@TScriptCharacter@scripting@@QAEXMM@Z // The PC ICharacter vtable declaration is needed for the two-argument Health_InitialSetup.
-
-
-
+void scripting::TScriptCharacter::Health_InitialSetup(float health, float max) // FUNCTION: SHH 0x105bc010
+{
+	m_owner->Health_InitialSetup(health, max);
+}
 
 float scripting::TScriptCharacter::Health_GetPercentage() // FUNCTION: SHH 0x105bc050
 {
@@ -85,16 +85,16 @@ void scripting::TScriptCharacter::Health_SetAmount(float amount) // FUNCTION: SH
 	m_owner->Health_SetAmount(amount);
 }
 
-// STUB: SHH 0x105bc0f0 ?Health_RestorePoints@TScriptCharacter@scripting@@QAEXM@Z // The PC ICharacter vtable declaration is needed for Health_Change.
+void scripting::TScriptCharacter::Health_RestorePoints(float amount) // FUNCTION: SHH 0x105bc0f0
+{
+	m_owner->Health_Change(amount, false, 0);
+}
 
-
-
-
-// STUB: SHH 0x105bc120 ?Health_RestorePercentage@TScriptCharacter@scripting@@QAEXM@Z // The PC ICharacter vtable declaration is needed for Health_Change.
-
-
-
-
+void scripting::TScriptCharacter::Health_RestorePercentage(float amount) // FUNCTION: SHH 0x105bc120
+{
+	m_owner->Health_Change(
+		m_owner->Health_GetMax() * amount / 100.0, false, 0);
+}
 // STUB: SHH 0x105bc170 ?TargetHealth_GetPercentage@TScriptCharacter@scripting@@QAEMXZ // The target-finder call and target health calculation need reconstruction.
 
 

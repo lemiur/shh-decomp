@@ -10,7 +10,7 @@ enum TRndPixelFormat;
 struct TArchive;
 struct TArchiveReadFile;
 struct TFileName;
-
+struct TRectangle;
 enum
 {
 	RND_TEXTUREUSAGE_TEXTURE = 0x1,
@@ -75,9 +75,12 @@ struct TRndTexture
 	TRndTexture* GetSharedDepthTexture() const { return m_pSharedDepth; }
 	unsigned int GetUsageFlags() const { return m_flags; }
 	TImageCompressionType GetCompressionType() { return m_compressionType; }
-
+	void CopyBuffer(TRndTexture* pBuffer, TRectangle* pSrcArea, TRectangle* pDestArea);
+	void SetAutoFlush(const bool isEnabled);
+	static void CreateVolumeFromAssets(TArray<TString>& fileNames, TRndTexture* pVolumeTexture);
+	static void RawCopyTextureToVolumeSlice(const TRndTexture* pSourceTexture, TRndTexture* pDestTexture, unsigned short slice);
 private:
-	friend struct TRndPlatformDriver;
+	friend struct TRndPlatformDriver; friend struct TRndMoviePlayerPlatformSpecificData;
 
 	char m_pName[32];
 	unsigned int m_flags;
@@ -116,6 +119,15 @@ inline TRndPixelFormat TRndTexture::PixelFormat() const
 inline void TRndTexture::SetDiscardFlag()
 {
 	m_flags |= RND_TEXTUREUSAGE_DISCARD;
+}
+
+inline void TRndTexture::SetAutoFlush(const bool isEnabled)
+{
+	enum { DISABLE_AUTO_FLUSH = 0x1000 };
+	if (isEnabled)
+		m_flags &= ~DISABLE_AUTO_FLUSH;
+	else
+		m_flags |= DISABLE_AUTO_FLUSH;
 }
 
 #endif

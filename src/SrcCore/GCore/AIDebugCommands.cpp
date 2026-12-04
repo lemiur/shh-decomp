@@ -1,0 +1,522 @@
+#include "AIDebugCommands.h"
+#include "StdMem_Helper.h"
+#include "StdDynArray.hpp"
+#include "StdMemory.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TAIDebugCommandMgr::TAIDebugCommandMgr() // FUNCTION: SHH 0x10670610
+{
+	for (unsigned int i = 0; i < sizeof(m_pPrims) / sizeof(m_pPrims[0]); ++i)
+		m_pPrims[i] = 0;
+
+
+}
+
+int TAIDebugCommandMgr::AddPrim_Sphere(const TVector& vPos, float fRadius, TRGBA& color, const TString& label, int hAttachedTo) // FUNCTION: SHH 0x10670650
+{
+	int id = GetNextAvailableID();
+	int index = id - 1;
+	if (index >= 0)
+	{
+		TAIDebugPrim_Sphere* pPrim = new TAIDebugPrim_Sphere;
+		pPrim->m_color = color;
+		pPrim->m_id = id;
+		pPrim->m_label = label;
+		pPrim->m_fRadius = fRadius;
+		pPrim->m_pos = vPos;
+		pPrim->m_hAttachedTo = hAttachedTo;
+		m_pPrims[index] = pPrim;
+	}
+	return id;
+
+
+}
+
+int TAIDebugCommandMgr::AddPrim_Line(const TVector& vStart, const TVector& vEnd, TRGBA& color, const TString& label, int hAttachedToStart) // STUB: SHH 0x10670790 // Resolve the allocated line primitive constructor and debug field setup.
+{
+	int id = GetNextAvailableID();
+	int iEmptyIndex = id - 1;
+	if (iEmptyIndex >= 0)
+	{
+		TAIDebugPrim_Line* pLine = new TAIDebugPrim_Line;
+		pLine->m_color = color;
+		pLine->m_id = id;
+		pLine->m_label = label;
+		pLine->m_pos = vStart;
+		pLine->m_end = vEnd;
+		pLine->m_hAttachedTo = hAttachedToStart;
+		m_pPrims[iEmptyIndex] = pLine;
+	}
+	return id;
+
+
+}
+
+void TAIDebugCommandMgr::RemovePrimitive(int id) // FUNCTION: SHH 0x106708b0
+{
+	// R36: The original accepts ID zero even though primitive IDs start at one.
+	if (id >= 0 && id <= (int)(sizeof(m_pPrims) / sizeof(m_pPrims[0])))
+	{
+		int index = id - 1;
+		if (m_pPrims[index])
+		{
+			delete m_pPrims[index];
+			m_pPrims[index] = 0;
+		}
+	}
+}
+void TAIDebugCommandMgr::ClearPrimitives() // FUNCTION: SHH 0x10670940
+{
+	for (unsigned int i = 0; i < sizeof(m_pPrims) / sizeof(m_pPrims[0]); ++i)
+	{
+		if (m_pPrims[i])
+		{
+			delete m_pPrims[i];
+			m_pPrims[i] = 0;
+		}
+	}
+}
+
+int TAIDebugCommandMgr::GetNextAvailableID() // FUNCTION: SHH 0x106709d0
+{
+	for (unsigned int i = 0; i < sizeof(m_pPrims) / sizeof(m_pPrims[0]); ++i)
+	{
+		if (!m_pPrims[i])
+			return i + 1;
+	}
+	return -1;
+
+}
+
+void TAIDebugCommandMgr::RenderPrimitives() // FUNCTION: SHH 0x10670a10
+{
+	for (unsigned int i = 0; i < sizeof(m_pPrims) / sizeof(m_pPrims[0]); ++i)
+	{
+		if (m_pPrims[i])
+			m_pPrims[i]->RenderIMM();
+	}
+
+
+}
+
+void TAIDebugCommandMgr::TAIDebugPrim_Sphere::RenderIMM() // STUB: SHH 0x10670a60
+{
+	// Recover the sphere display and attachment transform.
+
+
+
+
+
+
+
+
+}
+
+void TAIDebugCommandMgr::TAIDebugPrim_Line::RenderIMM() // STUB: SHH 0x10670b80
+{
+	// Recover the line display and attachment transform.
+
+
+
+
+
+
+
+
+
+}
+
+void TAIDebugCommandMgr::TAIDebugPrim::RenderText(const TVector& vPos, const char* szText) // STUB: SHH 0x10670cb0
+{
+	// Recover camera projection and text display.
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TConsoleCommandAIDebug::TConsoleCommandAIDebug() // FUNCTION: SHH 0x10670d30
+{
+	m_strUsage.Set("For Help, type 'aidebugcmd help'");
+}
+
+void TConsoleCommandAIDebug::PrintUsage(const char* szMsg) // STUB: SHH 0x10670da0
+{
+	// Recover the console help and command registration strings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+bool TConsoleCommandAIDebug::UseDefaultArgValue(const TString& arg) // FUNCTION: SHH 0x10671230
+{
+	if (StrICmp(*arg, "def") == 0)
+		return true;
+	return false;
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+bool TConsoleCommandAIDebug::Execute(const TArray<TString>& dArgs) // STUB: SHH 0x10671260
+{
+	// Recover the command table dispatch.
+
+	return false;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+bool TConsoleCommandAIDebug::ExecuteCommand_AddPrim(const TArray<TString>& dArgs) // STUB: SHH 0x10671370
+{
+	// Recover argument parsing and primitive dispatch.
+
+	return false;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+bool TConsoleCommandAIDebug::ExecuteCommand_ClearPrim(const TArray<TString>& dArgs) // STUB: SHH 0x10671ab0
+{
+	// Recover primitive identifier parsing and clearing.
+	return false;
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+bool TConsoleCommandAIDebug::ExecuteCommand_WarpCam(const TArray<TString>& dArgs) // STUB: SHH 0x10671b40
+{
+	// Recover camera placement and console coordinate parsing.
+	return false;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+bool TConsoleCommandAIDebug::ExecuteCommand_TriggerHint(const TArray<TString>& dArgs) // STUB: SHH 0x10671c20
+{
+	// Recover hint lookup and trigger dispatch.
+
+	return false;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+bool TConsoleCommandAIDebug::ParsePosition(const TString& arg, TVector& vPos, int& hAttachTo) // STUB: SHH 0x10671d10
+{
+
+	// Recover coordinate and instance argument parsing.
+	return false;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}

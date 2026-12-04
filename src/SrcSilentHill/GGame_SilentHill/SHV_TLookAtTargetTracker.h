@@ -5,7 +5,7 @@
 #include "StdMathVector.h"
 #include "../../SrcCore/GCore/GObjects/TTargetConditionBase.h"
 #include "SHV_TBlurJitter.h"
-
+#include "StdDynArray.h"
 struct IObject;
 struct IMesh;
 struct ICharacter;
@@ -23,7 +23,7 @@ struct TObjectTrackingInfo
 	bool m_bTestLineOfSight;
 	TVector m_offset;
 
-	TObjectTrackingInfo()
+	TObjectTrackingInfo() // FUNCTION: SHH 0x10df33d0
 		: m_fDelayBeforeLook(0.0f), m_fMinStareTime(3.0f), m_fLookDuration(-1.0f),
 		  m_bTrackGhosted(false), m_fFOV(115.0f), m_pTarget(0), m_pBlurTarget(0),
 		  m_fTrackingDistSq(0.0f), m_bTestLineOfSight(true), m_offset(0.0f, 0.0f, 0.0f),
@@ -35,9 +35,9 @@ struct TObjectTrackingInfo
 
 	bool IsActive() const;
 	void Activate();
-	void Deactivate();
-	void ResetTimeAsCurrent();
-	void ResetTimeAsActive();
+	void Deactivate() { m_bActive = false; }
+	void ResetTimeAsCurrent() { m_fTimeAsCurrent = 0.0f; }
+	void ResetTimeAsActive() { m_fTimeActive = 0.0f; }
 	void AgeActiveTimer(float val);
 	void AgeCurrentTimer(float val);
 	const TVector& Offset() const;
@@ -53,9 +53,9 @@ struct TObjectTrackingInfo
 	void InRange(bool val);
 	bool HasLineOfSight() const;
 	void HasLineOfSight(bool val);
-	float AngleToChar() const;
+	float AngleToChar() const { return m_fAngleToChar; }
 	void AngleToChar(float val);
-	float RangeToChar() const;
+	float RangeToChar() const { return m_fRangeToChar; }
 	void RangeToChar(float val);
 	bool IsVisible();
 	bool IsSelf(ICharacter* pSelf);
@@ -74,7 +74,7 @@ private:
 };
 
 struct TLookAtTargetTracker : public TTargetConditionBase {
-	RTTI_DECLARE(TLookAtTargetTracker, TTargetConditionBase)
+	RTTI_DECLARE_NO_ID(TLookAtTargetTracker, TTargetConditionBase) // FUNCTION: SHH 0x10df3530 // FUNCTION: SHH 0x10df3560 // FUNCTION: SHH 0x10df3600 // FUNCTION: SHH 0x10df3630
 	TLookAtTargetTracker(); // shv_tlookattargettracker.cpp:36
 	virtual void Reset(); // override, shv_tlookattargettracker.cpp:42
 	virtual void UpdateCondition(ICharacter* pChar, float elapsed); // override, shv_tlookattargettracker.cpp:55

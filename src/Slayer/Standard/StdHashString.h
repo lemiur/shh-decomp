@@ -100,8 +100,8 @@ struct THashString
 	const TNode* operator[](int iIndex) const;
 	void Insert(const char* lpszKey, T lpData);
 	void Clear();
+	void OnMapUnload();
 };
-
 template<class T>
 inline THashAllocator<T>::THashAllocator(int preallocCount)
 	: m_preallocCount(0), m_nAllocated(0)
@@ -583,6 +583,59 @@ inline void THashString<T, N>::ClearAndDelete()
 		}
 		m_rglpNodes[i] = 0;
 	}
+}
+
+template <class T, int N>
+inline void THashString<T, N>::OnMapUnload()
+{
+	for (unsigned int i = 0; i < N; ++i)
+	{
+		TNode* pNode = m_rglpNodes[i];
+		TNode* pPrev = 0;
+		while (pNode)
+		{
+			TNode* pNext = pNode->m_lpNext;
+			if (!Mem_DataIsInGlobalHeap(pNode))
+			{
+				if (pNode == m_rglpNodes[i])
+				{
+					m_rglpNodes[i] = pNext;
+					if (pNext)
+						pNext->m_lpPrev = 0;
+				}
+				else
+				{
+					if (pNode->m_lpPrev)
+						pNode->m_lpPrev->m_lpNext = pNext;
+					if (pNext)
+						pNext->m_lpPrev = pNode->m_lpPrev;
+				}
+				if (m_copyStrings)
+					delete[] pNode->m_lpszKey;
+				delete pNode;
+			}
+			else
+			{
+				// The original records the last retained node without reading it back.
+				pPrev = pNode;
+			}
+			pNode = pNext;
+		}
+	}
+}
+
+template<class T, int N>
+THashString<T, N>::THashString(bool copyStrings, int preallocate)
+{
+	m_iSize = N;
+	m_copyStrings = copyStrings;
+	MemSet(m_rglpNodes, 0, sizeof(m_rglpNodes));
+	if (preallocate == 0)
+		m_pAllocator = 0;
+	else
+		m_pAllocator = new THashAllocator<T>(preallocate);
+	m_bDeleteAllocator = true;
+	m_hashPointersOnly = false;
 }
 
 #endif

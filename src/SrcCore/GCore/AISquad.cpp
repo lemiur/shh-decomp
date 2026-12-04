@@ -1,6 +1,463 @@
+#include "AISquad.h"
+#include "AIActivity.h"
 #include "StdDynArray.hpp"
+#include "GObjects/AI.h"
 
-struct TAIActivity;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TAISquad::CompareActivities(const TAIActivity** ppActivity1, const TAIActivity** ppActivity2) // FUNCTION: SHH 0x106e2060
+{
+	int iPriority1 = (*ppActivity1)->GetPriority();
+	int iPriority2 = (*ppActivity2)->GetPriority();
+	if (iPriority1 <= iPriority2)
+		return 1;
+
+	return -1;
+}
+
+
+
+
+
+
+
+
+
+bool TAISquad::Initialize(unsigned int squadID, EAICharClass eCharClass) // STUB: SHH 0x106e20a0
+{
+	m_squadID = squadID;
+	m_eCharClass = eCharClass;
+	m_bTestedAllActivities = true;
+	m_pCurrentActivity = 0;
+	m_iNextActivityToTest = 0;
+	ClearMembers();
+	for (int unk1 = 0; unk1 < m_dActivityList.Length(); unk1++)
+	{
+		m_dActivityList.At(unk1)->SetParentSquad(this);
+	}
+	return true;
+}
+
+
+
+
+
+
+void TAISquad::SetSquadID(unsigned int squadID) // FUNCTION: SHH 0x106e2130
+{
+	m_squadID = squadID;
+}
+
+void TAISquad::SetCharClass(EAICharClass eCharClass) // FUNCTION: SHH 0x106e2150
+{
+	m_eCharClass = eCharClass;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TAISquad::ClearMembers() // FUNCTION: SHH 0x106e2340
+{
+	ClearSquadLeader();
+	m_dSquadMembers.Clear();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TAISquad::InitActivities() // FUNCTION: SHH 0x106e2410
+{
+	for (int unk1 = 0; unk1 < m_dActivityList.Length(); unk1++)
+	{
+		TAIActivity* unk2 = m_dActivityList.At(unk1);
+		if (unk2)
+		{
+			unk2->InitializeSquad();
+		}
+	}
+}
+
+
+
+void TAISquad::Reset() // FUNCTION: SHH 0x106e2470
+{
+	m_squadID = ~0u;
+	ClearMembers();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TAISquad::HasTarget(EAITargetType eTargetType) // FUNCTION: SHH 0x106e2790
+{
+	for (unsigned int unk1 = 0; unk1 < m_dSquadMembers.Length(); unk1++)
+	{
+		TAI* unk2 = m_dSquadMembers.At(unk1);
+		if (unk2->GetBrain()->Get_TargetType() & eTargetType)
+		{
+			if (unk2->GetBrain()->Get_TargetObject())
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+bool TAISquad::SquadCanSeeTarget(EAITargetType eTargetType, unsigned int hTarget) // FUNCTION: SHH 0x106e2820
+{
+	for (unsigned int unk1 = 0; unk1 < m_dSquadMembers.Length(); unk1++)
+	{
+		TAI* unk2 = m_dSquadMembers.At(unk1);
+		if ((unk2->GetBrain()->Get_TargetType() & eTargetType) && unk2->GetBrain()->Get_TargetVisibleFromEye() && (hTarget == 0 || hTarget == unk2->GetBrain()->Get_TargetObject()))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+
+
+bool TAISquad::SquadRecentlySawTarget(EAITargetType eTargetType, unsigned int hTarget) // FUNCTION: SHH 0x106e28d0
+{
+	for (unsigned int unk1 = 0; unk1 < m_dSquadMembers.Length(); unk1++)
+	{
+		TAI* unk2 = m_dSquadMembers.At(unk1);
+		if ((unk2->GetBrain()->Get_TargetType() & eTargetType) && unk2->GetBrain()->Get_TargetVisibleRecently() && (hTarget == 0 || hTarget == unk2->GetBrain()->Get_TargetObject()))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+bool TAISquad::IsSquadEngaged() // FUNCTION: SHH 0x106e2980
+{
+	return m_pCurrentActivity != 0;
+}
+
+
+
+
+
+
+
+
+
+bool TAISquad::OverlapsSquad(TBoundBox& boundBox) // FUNCTION: SHH 0x106e29a0
+{
+	if (!m_squadBound.IsValid())
+		return false;
+
+	return m_squadBound.CollidesWith(boundBox, 0.0f);
+}
 
 // FUNCTION: SHH 0x106e2f90 ??0?$TArray@PAUTAIActivity@@@@QAE@XZ
 // FUNCTION: SHH 0x106e3010 ??1?$TArray@PAUTAIActivity@@@@UAE@XZ

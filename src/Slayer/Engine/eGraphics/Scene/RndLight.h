@@ -167,7 +167,7 @@ public:
 	}
 	void ScaleAtlasToViewport(const TRectangle& viewport, const TRndAtlas& srcAtlas);
 	bool SetResolution(int res);
-	void InvalidateStaticCache();
+	void InvalidateStaticCache() { m_previousResolution = 0xff; }
 	void NewFrame();
 };
 
@@ -266,5 +266,10 @@ public:
 	virtual void MarkForDeletion() {}
 	virtual TRndLightTechnique GetTechnique() = 0;
 };
+
+inline void TRndLight::SetActive(bool active)
+{
+	m_bEnabled[0] = active;
+}
 
 #endif

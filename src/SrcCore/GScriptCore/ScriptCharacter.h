@@ -12,7 +12,7 @@
 #include "../../Slayer/Standard/StdMathVector.h"
 #include "../../Slayer/Standard/StdString.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
-
+#include "../GCore/ScriptSystem.h"
 template <class T> struct TArray;
 struct TScrCollision;
 struct TScrScript;
@@ -70,9 +70,9 @@ struct TSequenceMapping
 	bool IsValid() const { return m_sequence != 0; }
 	TIDString GetName() const { return m_name; } // FUNCTION: SHH 0x105b1fc0 // Verify the copy and return of the mapped name in the animation unit.
 	scripting::TSequence* GetSequence() const { return m_sequence; }
-	void SetSequence(scripting::TSequence* seq);
+	void SetSequence(scripting::TSequence* seq) { m_sequence = seq; }
 	int GetBaseIndex() const;
-	void SetBaseIndex(int index);
+	void SetBaseIndex(int index) { m_baseIndex = index; }
 private:
 	TIDString m_name;
 	scripting::TSequence* m_sequence;
@@ -188,8 +188,8 @@ struct TScriptCharacter : public TRTTI
 	TCharScriptData* m_scriptData;
 	static int s_currentSlot;
 	virtual ~TScriptCharacter();
-protected:
-	virtual void Setup(ICharacter* owner);
+protected: scripting::TStickyCapsule* GetStickyCapDef(const TIDString& name);
+	friend TScriptCharacter* CreateScript(ICharacter* owner); virtual void Setup(ICharacter* owner);
 	virtual void InitCollision();
 	virtual void InitStickyCapsules();
 	virtual void TickScript(float elapsed);
@@ -217,8 +217,8 @@ public:
 	void OverrideSequence(short original, short override);
 	void OverrideSequence(short original, short override, short& overrideVar);
 	short GetSeqIndex(scripting::TSequence* seqPtr) const;
-	scripting::TSequence* FindSequence(const char* seqName) const;
-	int FindSequenceIndex(const char* seqName) const;
+	scripting::TSequence* FindSequence(const char* seqName) const; scripting::TSequence* FindSequence(const TIDString& seqName) const;
+	int FindSequenceIndex(const char* seqName) const; const TCollisionDef* FindCollisionDef(const TIDString& name) const; const TStickyCapsule* FindStickyCapDef(const TIDString& name) const;
 private:
 	bool LoadAnimations();
 	bool LoadScriptBoundAnimations();
@@ -322,7 +322,7 @@ public:
 	float Anim_GetSpeed(int slot);
 	int Sequence_GetTick(int slot);
 	void Grapple_Grab(bool bKeepAtSameHeight, bool bDontAllowAttakerMovement, bool bSetMinimumY);
-	void Grapple_Release();
+	void Grapple_Release(); int Grapple_Target();
 	bool Inventory_EquipID(int PickupId, bool bInstantEquip, const char* meshName, bool secondary);
 	TSequence* CurSequence_Get(int slot);
 	TSequence* GetSeqPtr(short index) const { return index < 0 ? 0 : m_mySequences.At(index).GetSequence(); }
@@ -375,6 +375,34 @@ public:
 	bool IMS_IsUsingIMS(int CharID);
 	void IMS_NotifyCharacterTrans(const char* SequenceName);
 	void IMS_SwitchState(const char* StateName, const char* AttachmentName, bool bSurpressTriggers);
+	void IMS_Activate();
+	void IMS_Deactivate();
+	void IMS_StopStateSounds();
+	void IMS_StopAttachmentSounds();
+	void IMS_StopLinkedMeshSounds();
+	void IMS_StopChangeStateSounds();
+	void IMS_StopAllSounds();
+	void IMS_StopStateFX();
+	void IMS_StopAttachmentFX();
+	void IMS_StopLinkedMeshFX();
+	void IMS_StopChangeStateFX();
+	void IMS_StopAllFX();
+	void IMS_StopStateChunks();
+	void IMS_StopAttachmentChunks();
+	void IMS_StopLinkedMeshChunks();
+	void IMS_StopChangeStateChunks();
+	void IMS_StopAllChunks();
+	void IMS_FinishIMS();
+	void IMS_StopAllScrollingUVs();
+	void IMS_ResetAllUVs();
+	void IMS_SetScrollingUVRate(float xRate, float yRate, int channel);
+	void IMS_SetScrollingUV(float x, float y, int channel);
+	void IMS_EnablePhysics(bool bEnable);
+	bool InFallingDeath();
+	void DisableDialogue(bool bDisable);
+	bool Phys_IsActive();
+	bool IsPlayingDieDialog();
+	bool Inventory_ContainsID(const int PickupId);
 	void Immunity(int powerLevel, float immuneDamagePercent, float immuneMomentumPercent, const char* pScript, bool bPlayReaction, int options);
 	void ShiftAttackPowerLevel(int shift, bool bPermanent);
 	void ShiftDefensePowerLevel(int shift, bool bPermanent);
@@ -498,7 +526,7 @@ public:
 	bool Phys_RestoreCollisions();
 	bool Phys_TurnOffAllCollisions();
 	void RemoveCombatBoundFromWorld();
-	void ResetCamera(float resetTime);
+	void ResetCamera(float resetTime); void SetCameraLocked(bool bCameraLocked);
 	void SetStickToGround(bool enabled);
 	void PhysRagdoll_BoneGroupStart(int bonegroup, int ragdollTicks, int drivetoanimTicks);
 	void PhysRagdoll_BoneGroupStop(int bonegroup, int drivetoanimTicks);
@@ -612,7 +640,7 @@ public:
 	int AI_GetCurrentActionID(int optionalID);
 	int AI_GetCurrentGoalID(int optionalID);
 	EAIHintType AI_GetCurrentHintType();
-	bool AI_DisableDefaultAnim();
+	bool AI_DisableDefaultAnim(); void AI_ResetGuardVars();
 	bool Mesh_Named(const char* name);
 	bool IsExecutingGoto();
 	bool Interact_FindNextNearby();
@@ -623,8 +651,8 @@ public:
 	bool gbCommand_IsHeld(int cmd, int heldTicks);
 	bool gbCommand_WasTapped(int cmd, int backTicks);
 	void FX_ScreenShake_directional(float duration, float strength, float radius, float fallOff, const TVector& characterRelativeDirectionalBias, const TVector& characterRelativeDirectionalMagnitude);
-	void FX_Destroy(unsigned int& fx);
-	void FX_SetProgram(unsigned int& fx, int programIndex, float value);
+	void FX_Destroy(unsigned int& fx); void FX_PushScreenLightBloom(float r, float g, float b, bool applyFullScreenBlooming, bool applyHighScaleBlooming, bool applyLuminosityCutoff, float luminosityCutoff, float tweenTime, float lifetime); void FX_PopScreenLightBloom(float tweenTime);
+	void FX_SetProgram(unsigned int& fx, int programIndex, float value); void FX_ScreenMotionBlur(float mag, bool instant); void FX_ScreenFocusBlur(float mag, bool instant);
 private:
 	void FX_ScreenShake_common(float duration, float strength, float radius, float fallOff, bool useDirectionalBias, const TVector& characterRelativeDirectionalBias, const TVector& characterRelativeDirectionalMagnitude);
 public:
@@ -777,6 +805,12 @@ public:
 	int giCommand_Taps(int Command, int HoldTicks, int ReleaseTicks, int TickBegin, bool CountHeldButton, int FrameOffset);
 	int giStick_Taps(float Angle, float AngleSlop, int HoldTicks, int MaxHoldTicks, int ReleaseTicks, int TickBegin, bool CountHeldButton, int FrameOffset);
 	bool giStick_Taps(int TapAmount, float Angle, float AngleSlop, int HoldTicks, int MaxHoldTicks, int ReleaseTicks, int BackTicks, bool CountHeldButtonAtBegin, bool CountHeldButtonAtEnd, int FrameOffset);
+	void Phys_RemoveController(int PhysicsControllerID);
+	bool Phys_IsControllerActive(int PhysicsControllerID);
+	int Phys_GetControllerType();
+	void Projectile_PreCache(int templateId);
+	void Projectile_Delete(int ProjectileId);
+	bool IsSupported();
 	bool Inventory_Contains(const char* pName);
 };
 } // namespace scripting

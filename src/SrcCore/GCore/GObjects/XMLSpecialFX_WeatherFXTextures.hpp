@@ -8,10 +8,10 @@
 struct TRndTexture;
 
 struct TWeatherFXTextures : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10368550
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10368550
 	static const char* XML_GetName() { return "WeatherTextures"; }
 
-	TWeatherFXTextures() // STUB: SHH 0x103683e0
+	TWeatherFXTextures() // FUNCTION: SHH 0x103683e0
 		: TXMLSpecialFX(XML_SFX_WEATHER_TEXTURES)
 	{}
 
@@ -19,14 +19,14 @@ struct TWeatherFXTextures : public TXMLSpecialFX /* +0x0 */ {
 	{
 		ToAllTextures(Unlock);
 	}
-
+	template <class T> void CommonSerialize(T& f);
 	void FormatFilenameForPlatform(TString& name);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
 	virtual TXMLSpecialFX& operator=(const TXMLSpecialFX& otherEffect);
-	virtual void SetRnDEffect(TRndVFX* pFX);
-	virtual void InitRnDEffect(TRndVFX* pFX);
-	virtual void Release(TRndVFX* pFX);
+	virtual void SetRnDEffect(TRndVFX* pFX) {} // FUNCTION: SHH 0x10368710
+	virtual void InitRnDEffect(TRndVFX* pFX) {} // FUNCTION: SHH 0x10368720
+	virtual void Release(TRndVFX* pFX) { m_enable = false; } // FUNCTION: SHH 0x10368730
 	virtual TXMLSpecialFX* CreateCopy();
 	static void Lock(TResource<TRndTexture>& res, TString& name);
 	static void Precache(TResource<TRndTexture>& res, TString& name);
@@ -41,7 +41,7 @@ struct TWeatherFXTextures : public TXMLSpecialFX /* +0x0 */ {
 		}
 	}
 
-	void ToAllTextures(void (*func)(TResource<TRndTexture>&, TString&)) // STUB: SHH 0x103689e0
+	void ToAllTextures(void (*func)(TResource<TRndTexture>&, TString&)) // FUNCTION: SHH 0x103689e0
 	{
 		func(m_SnowTexture, m_SnowName);
 		func(m_RainDiffuseTexture, m_RainName);
@@ -65,5 +65,44 @@ struct TWeatherFXTextures : public TXMLSpecialFX /* +0x0 */ {
 	TString m_SplashName; /* +0x034 */
 	TString m_FogName; /* +0x038 */
 }; // sizeof 0x3C
+
+#include "StdMem_Track.h"
+
+inline TXMLSpecialFX* TWeatherFXTextures::CreateCopy() // FUNCTION: SHH 0x10368750
+{
+	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
+	TWeatherFXTextures* pNewFx = new TWeatherFXTextures;
+	*pNewFx = *this;
+	Mem_PopCategory("XML SFXManager Data");
+	return pNewFx;
+}
+
+template <class T>
+void TWeatherFXTextures::CommonSerialize(T& f)
+{
+	f.XML_Attr("SnowTexture", m_SnowName);
+	f.XML_Attr("RainTexture", m_RainName);
+	f.XML_Attr("RainNormalTexture", m_RainNormalName);
+	f.XML_Attr("SplashTexture", m_SplashName);
+	f.XML_Attr("FogTexture", m_FogName);
+
+	m_SnowName.Path_StripExt();
+	m_RainName.Path_StripExt();
+	m_RainNormalName.Path_StripExt();
+	m_SplashName.Path_StripExt();
+	m_FogName.Path_StripExt();
+}
+
+inline void TWeatherFXTextures::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10368570 // The inherited formatter call reserves a different frame.
+{
+	TXMLSpecialFX::XML_Serialize(f);
+	CommonSerialize(f);
+}
+
+inline void TWeatherFXTextures::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x103685a0
+{
+	TXMLSpecialFX::Dbg_Serialize(f);
+	CommonSerialize(f);
+}
 
 #endif

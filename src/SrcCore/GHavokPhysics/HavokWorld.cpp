@@ -8,7 +8,7 @@
 #include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 #include <d3d9.h>
-
+#include "HavokRigidBody.h"
 
 
 
@@ -512,11 +512,11 @@ bool physics::debug::DrawWorldCollision() // FUNCTION: SHH 0x10fa23e0
 
 
 
-void physics::TWorld::PreCache(const TString& map) // STUB: SHH 0x10fa2bb0 // Verify the file-name temporary and cleanup.
+void physics::TWorld::PreCache(const TString& map) // STUB: SHH 0x10fa2bb0 // Retail uses a smaller TFileName frame and evaluates the resource manager after the arguments.
 {
-	IStandard->base.pIF->Res()->PreCache(TFileName(map, LOWERCASE), RESOURCETYPE_HAVOK_COLLISION, 0);
+	TFileName filename(map, LOWERCASE);
+	IStandard->base.pIF->Res()->PreCache(filename, RESOURCETYPE_HAVOK_COLLISION, 0);
 }
-
 void physics::TWorld::Cleanup() // FUNCTION: SHH 0x10fa2c20
 {
 	DeallocateWorldCollision();
@@ -656,7 +656,15 @@ bool physics::TWorld::DrawWorldCollision(bool bWireframeOnly) // STUB: SHH 0x10f
 
 
 
-// STUB: SHH 0x10fa3430 // void physics::TWorld::DeallocateWorldCollision(). Body reconstruction is open.
+void physics::TWorld::DeallocateWorldCollision() // FUNCTION: SHH 0x10fa3430
+{
+	for (int i = 0, count = m_worldRenderGeo.Length(); i < count; ++i)
+	{
+		m_worldRenderGeo[i]->MarkForDeletion();
+	}
+
+	m_worldRenderGeo.Clear();
+	m_initializedDebugData = false;
 
 
 
@@ -665,17 +673,9 @@ bool physics::TWorld::DrawWorldCollision(bool bWireframeOnly) // STUB: SHH 0x10f
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+	ClearAndDelete(m_bsp);
+	ClearAndDelete(m_sectorShapes);
+}
 // STUB: SHH 0x10fa34c0 // void physics::TWorld::AllocateWorldCollision(). Body reconstruction is open.
 
 
@@ -802,4 +802,4 @@ template TArray<physics::TRigidBody*>::TArray(int);
 // STUB: SHH 0x10fa4d50 ??3hkpCollisionFilter@@SAXPAX@Z // Requires the Havok world configuration or filter declaration and its original emitting caller.
 // STUB: SHH 0x10fa4e10 ?numShapeKeyHitsLimitBreached@hkpCollisionFilter@@UBEHABUhkpCollisionInput@@ABVhkpCdBody@@1PBVhkpBvTreeShape@@AAVhkAabb@@PAIH@Z // Requires the Havok world configuration or filter declaration and its original emitting caller.
 // STUB: SHH 0x10fa4e30 ?dummyUnused@hkpGroupFilter@@UAEHXZ // Requires the Havok world configuration or filter declaration and its original emitting caller.
-// STUB: SHH 0x10fa4f60 ??$ClearAndDelete@U?$TArray@PAUTRigidBody@physics@@@@@@YAXAAU?$TArray@PAUTRigidBody@physics@@@@@Z // The complete HavokRigidBody.h or HavokCharacterPhysics.h type is pending in the physics-wrapper lane.
+// FUNCTION: SHH 0x10fa4f60 ??$ClearAndDelete@U?$TArray@PAUTRigidBody@physics@@@@@@YAXAAU?$TArray@PAUTRigidBody@physics@@@@@Z

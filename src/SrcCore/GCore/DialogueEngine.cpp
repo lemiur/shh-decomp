@@ -1,3 +1,5 @@
+// include: c:\slayer\pc
+#include <slayer\stdglobal\StdGlobalResource.h>
 #include "DialogueEngine.h"
 #include "DialogueInput.h"
 #include "GOTypes.h"
@@ -16,9 +18,7 @@ struct TTagList
 	unsigned int compare;
 	TArray<ICharacter*> dCharacter;
 };
-
-
-
+#include "StdPack.h"
 
 
 
@@ -1510,23 +1510,23 @@ void TDialogueEngine::ForceNextTickTime(float DeltaTime) // FUNCTION: SHH 0x1012
 
 
 
-// bool TDialogueEngine::IsThreadPlaying(int _Thread) // STUB: SHH 0x10126fa0 // The retail body remains to reconstruct.
+bool TDialogueEngine::IsThreadPlaying(int _Thread) // FUNCTION: SHH 0x10126fa0
+{
+	enum { THREAD_ID_MASK = 0x00ffffff }; // Name inferred from the thread lookup.
+	int Thread = _Thread & THREAD_ID_MASK; // Local name reconstructed from its use.
+	for (int i = 0; i < Playing.Length(); ++i)
+	{
+		if ((Playing[i].Thread & THREAD_ID_MASK) == Thread)
+			return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int j = 0; j < Queued.Length(); ++j)
+	{
+		if ((Queued[j].Thread & THREAD_ID_MASK) == Thread)
+			return true;
+	}
+	return false;
+}
 enum { THREAD_CGC = 0x02000000 }; // Name inferred from IsCGCPlaying.
 bool TDialogueEngine::IsCGCPlaying() const // FUNCTION: SHH 0x10127060
 {
@@ -1686,15 +1686,14 @@ void TDialogueEngine::StopDialogLine(int thread, bool bImmediatelyStopAudio) // 
 	}
 }
 
-// void TDialogueEngine::StopActorThreads(IObject* actor) // STUB: SHH 0x10127850 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
+void TDialogueEngine::StopActorThreads(IObject* actor) // FUNCTION: SHH 0x10127850
+{
+	for (int i = Playing.Length() - 1; i >= 0; --i)
+	{
+		if (Playing[i].Actor == actor)
+			StopDialogLine(Playing[i].Thread, true);
+	}
+}
 
 
 
@@ -1873,14 +1872,14 @@ void TDialogueEngine::StopDialogLine(int thread, bool bImmediatelyStopAudio) // 
 
 
 
-int TDialogueEngine::GetNextThread(int idx) // STUB: SHH 0x101284c0 // Verify the thread counter and HUD flag test.
+int TDialogueEngine::GetNextThread(int idx) // FUNCTION: SHH 0x101284c0
 {
 	enum { THREAD_ID_MASK = 0x00ffffff, THREAD_HUD = 0x08000000 }; // Names inferred from the thread allocation and HUD test.
 	int thread = NextThread & THREAD_ID_MASK;
 	++NextThread;
 	if (!thread)
 		++thread;
-	if (!m_bOverideHudType && StrNCmp(Lines[idx].Name.GetBufPtr(), "HUD", 3) == 0)
+	if (m_bOverideHudType || StrNCmp(Lines[idx].Name.GetBufPtr(), "HUD", 3) == 0)
 		thread |= THREAD_HUD;
 
 	return thread;
@@ -2633,17 +2632,17 @@ void TDialogueEngine::OnMapUnload() // FUNCTION: SHH 0x1012b1c0
 
 
 
-// int TDialogueEngine::GetTypeIndex(const TString& type, int lineNumber) // STUB: SHH 0x1012b810 // The retail body remains to reconstruct.
+int TDialogueEngine::GetTypeIndex(const TString& type, int lineNumber) // FUNCTION: SHH 0x1012b810
+{
 
+	for (int i = 0; i < Types.Length(); ++i)
+	{
+		if (Types[i].m_name == type)
+			return i;
+	}
 
-
-
-
-
-
-
-
-
+	return -1;
+}
 
 
 
@@ -2967,23 +2966,23 @@ void TDialogueEngine::OnMapUnload() // FUNCTION: SHH 0x1012b1c0
 
 
 
-// TPhonemeData* TDialogueEngine::GetPhonemeData(const char* name) // STUB: SHH 0x1012d150 // The retail body remains to reconstruct.
+TPhonemeData* TDialogueEngine::GetPhonemeData(const char* name) // FUNCTION: SHH 0x1012d150
+{
+
+	TPhonemeData* pData = 0; // Local name reconstructed from its use.
+	if (name)
+	{
 
 
+		if (m_genericPhonemeData.IsPtrValid())
+			pData = static_cast<TPhonemeData*>(m_genericPhonemeData->GetData(name));
 
+		if (!pData && m_specificPhonemeData.IsPtrValid())
+			pData = static_cast<TPhonemeData*>(m_specificPhonemeData->GetData(name));
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return pData;
+}
 // TPhonemeData* TDialogueEngine::PlayPhonemeData(IObject* talker, const char* name, GSound* pSound) // STUB: SHH 0x1012d220 // The retail body remains to reconstruct.
 
 
@@ -3037,15 +3036,16 @@ void TDialogueEngine::OnMapUnload() // FUNCTION: SHH 0x1012b1c0
 
 
 
-// void TDialogueEngine::GetExpressionList(TArray<char const *>& names) // STUB: SHH 0x1012d2e0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
+void TDialogueEngine::GetExpressionList(TArray<const char*>& names) // FUNCTION: SHH 0x1012d2e0
+{
+	names.Clear();
+	unsigned int i = 0;
+	for (unsigned int length = Expressions.Length(); i < length; ++i)
+	{
+		const char* name = Expressions[i].Name.GetBufPtr();
+		names.Add(name);
+	}
+}
 const char* TDialogueEngine::GetExpressionName(unsigned int index) // FUNCTION: SHH 0x1012d360 // The emitted instructions still differ from retail.
 {
 	unsigned int count = ExpressionData.Length();
@@ -3899,6 +3899,8 @@ bool TDialogueEngine::IsHudType(int thread) // FUNCTION: SHH 0x1012f6c0
 
 
 
+// FUNCTION: SHH 0x10133830 ??C?$TResource@UTPackFile@@@@QAEPAUTPackFile@@XZ
+template TPackFile* TResource<TPackFile>::operator->();
 // FUNCTION: SHH 0x10133990 ??0?$TArray@PAUIObject@@@@QAE@XZ
 // FUNCTION: SHH 0x10133a10 ??1?$TArray@PAUIObject@@@@UAE@XZ
 // FUNCTION: SHH 0x10133b00 ?Reset@?$TArray@PAUIObject@@@@QAEXXZ
@@ -4396,19 +4398,19 @@ template TArray<TFeedbackEngine::TFeedbackEntry>::~TArray();
 // FUNCTION: SHH 0x1013aa60 ??_E?$TArray@UTAudioDeleteMonitor@TDialogueEngine@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101450f0 ??_E?$TArray@UTFeedbackEntry@TFeedbackEngine@@@@UAEPAXI@Z
 
-// STUB: SHH 0x10139230 ??$?6UTDialogueEventShortcut@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueEventShortcut@@@@@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x10139230 ??$?6UTDialogueEventShortcut@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueEventShortcut@@@@@Z
 template TArchive& operator<< <TDialogueEventShortcut>(TArchive&, TArray<TDialogueEventShortcut>&);
-// STUB: SHH 0x10139410 ??$?6UTDialogueName@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueName@@@@@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x10139410 ??$?6UTDialogueName@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueName@@@@@Z
 template TArchive& operator<< <TDialogueName>(TArchive&, TArray<TDialogueName>&);
-// STUB: SHH 0x101395d0 ??$?6UTDialogueExpression@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueExpression@@@@@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x101395d0 ??$?6UTDialogueExpression@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueExpression@@@@@Z
 template TArchive& operator<< <TDialogueExpression>(TArchive&, TArray<TDialogueExpression>&);
-// STUB: SHH 0x10139770 ??$?6UTDialogueCondition@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueCondition@@@@@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x10139770 ??$?6UTDialogueCondition@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueCondition@@@@@Z
 template TArchive& operator<< <TDialogueCondition>(TArchive&, TArray<TDialogueCondition>&);
-// STUB: SHH 0x10139930 ??$?6UTDialogueType@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueType@@@@@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x10139930 ??$?6UTDialogueType@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueType@@@@@Z
 template TArchive& operator<< <TDialogueType>(TArchive&, TArray<TDialogueType>&);
-// STUB: SHH 0x10139c90 ??$?6UTDialogueLine@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueLine@@@@@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x10139c90 ??$?6UTDialogueLine@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueLine@@@@@Z
 template TArchive& operator<< <TDialogueLine>(TArchive&, TArray<TDialogueLine>&);
-// STUB: SHH 0x1013a400 ??$?6UTDialogueSpeaker@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueSpeaker@@@@@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x1013a400 ??$?6UTDialogueSpeaker@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueSpeaker@@@@@Z
 template TArchive& operator<< <TDialogueSpeaker>(TArchive&, TArray<TDialogueSpeaker>&);
 
 // FUNCTION: SHH 0x10133480 ??1TTagList@@QAE@XZ
@@ -4442,11 +4444,11 @@ template void TArray<TTagList>::Erase(TTagList*, TTagList*);
 
 // FUNCTION: SHH 0x10134d50 ??$?6UTCameraDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTCameraDirection@@@@@Z
 template TArchive& operator<< <TCameraDirection>(TArchive&, TArray<TCameraDirection>&);
-// STUB: SHH 0x101350a0 ??$?6UTAnimationDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTAnimationDirection@@@@@Z
+// FUNCTION: SHH 0x101350a0 ??$?6UTAnimationDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTAnimationDirection@@@@@Z
 template TArchive& operator<< <TAnimationDirection>(TArchive&, TArray<TAnimationDirection>&);
-// STUB: SHH 0x101354b0 ??$?6UTEventDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTEventDirection@@@@@Z
+// FUNCTION: SHH 0x101354b0 ??$?6UTEventDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTEventDirection@@@@@Z
 template TArchive& operator<< <TEventDirection>(TArchive&, TArray<TEventDirection>&);
-// STUB: SHH 0x10135670 ??$?6UTSoundDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTSoundDirection@@@@@Z
+// FUNCTION: SHH 0x10135670 ??$?6UTSoundDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTSoundDirection@@@@@Z
 template TArchive& operator<< <TSoundDirection>(TArchive&, TArray<TSoundDirection>&);
 
 // FUNCTION: SHH 0x1013b8f0 ??$WriteArrayHeader@UTCameraDirection@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTCameraDirection@@@@@Z

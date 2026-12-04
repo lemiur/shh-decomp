@@ -35,7 +35,7 @@ INSTANCE_IMPLEMENT(IInvestigationFocusPoint, IEntity) // FUNCTION: SHH 0x10e5f58
 
 
 
-IInvestigationFocusPoint::IInvestigationFocusPoint() // STUB: SHH 0x10e5f600 // Open. The three inlined puzzle-state constructors place their this temporaries at different frame offsets.
+IInvestigationFocusPoint::IInvestigationFocusPoint() // FUNCTION: SHH 0x10e5f600
 	: m_input(INPUT_NONE), m_eAction(TYPE_EXAMINE), m_bActive(false), m_bSwitchedStates(false),
 	  m_bPerformingAction(false), m_pInvestigationObject(0), m_pStateMachine(0), m_nDisplayCount(0)
 {
@@ -276,72 +276,72 @@ IInvestigationFocusPoint::IInvestigationFocusPoint() // STUB: SHH 0x10e5f600 // 
 
 
 
+void IInvestigationFocusPoint::WakeUp() // FUNCTION: SHH 0x10e602e0
+{
+
+	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+}
+
+void IInvestigationFocusPoint::Sleep() // FUNCTION: SHH 0x10e60300
+{
+
+	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+}
+
+void IInvestigationFocusPoint::PerformAction() // FUNCTION: SHH 0x10e60320
+{
+	m_bSwitchedStates = false;
 
 
 
+	SendActionTriggers();
 
+	if (m_pStateMachine)
+		m_pStateMachine->StartState();
 
+	m_bPerformingAction = true;
+}
 
+bool IInvestigationFocusPoint::IsPreformingAction() // FUNCTION: SHH 0x10e60370
+{
+	if (IsPuzzle())
+	{
+		return !m_pStateMachine->IsDone();
+	}
+	else
+	{
+		if (m_bSwitchedStates)
+		{
+			m_bSwitchedStates = false;
+			return false;
+		}
 
+		return IsActive();
+	}
+}
 
+bool IInvestigationFocusPoint::IsActionDone() // FUNCTION: SHH 0x10e603e0
+{
+	bool result = false;
 
+	if (m_pStateMachine)
+		result = m_pStateMachine->IsDone();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return result;
+}
 
 
 void IInvestigationFocusPoint::CompleteAction() // FUNCTION: SHH 0x10e60420
 {
 	m_bPerformingAction = false;
 }
+bool IInvestigationFocusPoint::CheckForExternalActions() // FUNCTION: SHH 0x10e60440
+{
+	if (m_pStateMachine)
+		return m_pStateMachine->CheckForExternalActions();
 
-
-
-
-
-
-
+	return false;
+}
 
 
 void IInvestigationFocusPoint::Trigger() // FUNCTION: SHH 0x10e60480
@@ -438,16 +438,16 @@ bool IInvestigationFocusPoint::IsPuzzle() // FUNCTION: SHH 0x10e60760
 
 
 
+bool IInvestigationFocusPoint::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e607b0
+{
+
+	if (input == INPUT_BACK)
+		return false;
 
 
 
-
-
-
-
-
-
-
+	return m_pStateMachine->IsThisInputConsumed(input);
+}
 
 
 
@@ -563,10 +563,10 @@ void IInvestigationFocusPoint::SetAction(TIPActionEnum action) // FUNCTION: SHH 
 
 
 
-
-
-
-
+bool IInvestigationFocusPoint::DoesThisInputActivateThisFocusPoint() // FUNCTION: SHH 0x10e60db0
+{
+	return m_pStateMachine->DoesThisInputActivateThisFocusPoint();
+}
 
 
 
@@ -616,19 +616,19 @@ void IInvestigationFocusPoint::RemoveAllMessages() // FUNCTION: SHH 0x10e60e80
 
 
 
-// STUB: SHH 0x10e61aa0 ??_GIInvestigationFocusPoint@@UAEPAXI@Z // Open. The base-state destructor call and its declined inline frame differ from retail.
-// STUB: SHH 0x10e61ed0 ??1IInvestigationFocusPoint@@UAE@XZ // Open. The base-state destructor call and its declined inline frame differ from retail.
+// FUNCTION: SHH 0x10e61aa0 ??_GIInvestigationFocusPoint@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e61ed0 ??1IInvestigationFocusPoint@@UAE@XZ
 
 
-// STUB: SHH 0x10e61ae0 ??1IInvestigationFocusState_Inspect@@QAE@XZ // Open. The base-state destructor call and its declined inline frame differ from retail.
-// STUB: SHH 0x10e61b10 ??1IInvestigationFocusState_Move@@QAE@XZ // Open. The base-state destructor call and its declined inline frame differ from retail.
-// STUB: SHH 0x10e61bb0 ??1IInvestigationFocusState_Take@@QAE@XZ // Open. The base-state destructor call and its declined inline frame differ from retail.
-// STUB: SHH 0x10e61c50 ??1IInvestigationFocusState_Place@@QAE@XZ // Open. The base-state destructor call and its declined inline frame differ from retail.
-// STUB: SHH 0x10e61d80 ??1IInvestigationFocusState_Examine@@QAE@XZ // Open. The base-state destructor call and its declined inline frame differ from retail.
-// STUB: SHH 0x10e61db0 ??1TInvestigationFocusState_PuzzleKeyPad@@QAE@XZ // Open. The base-state destructor call and its declined inline frame differ from retail.
-// STUB: SHH 0x10e61de0 ??1TInvestigationFocusState_PuzzleBlockSlider@@QAE@XZ // Open. The base-state destructor call and its declined inline frame differ from retail.
-// STUB: SHH 0x10e61e10 ??1TInvestigationFocusState_PuzzleDigitLock@@QAE@XZ // Open. The base-state destructor call and its declined inline frame differ from retail.
-// STUB: SHH 0x10e61ea0 ??1TInvestigationFocusState_PuzzleWirePlacement@@QAE@XZ // Open. The base-state destructor call and its declined inline frame differ from retail.
+// FUNCTION: SHH 0x10e61ae0 ??1IInvestigationFocusState_Inspect@@QAE@XZ
+// FUNCTION: SHH 0x10e61b10 ??1IInvestigationFocusState_Move@@QAE@XZ
+// FUNCTION: SHH 0x10e61bb0 ??1IInvestigationFocusState_Take@@QAE@XZ
+// FUNCTION: SHH 0x10e61c50 ??1IInvestigationFocusState_Place@@QAE@XZ
+// FUNCTION: SHH 0x10e61d80 ??1IInvestigationFocusState_Examine@@QAE@XZ
+// FUNCTION: SHH 0x10e61db0 ??1TInvestigationFocusState_PuzzleKeyPad@@QAE@XZ
+// FUNCTION: SHH 0x10e61de0 ??1TInvestigationFocusState_PuzzleBlockSlider@@QAE@XZ
+// FUNCTION: SHH 0x10e61e10 ??1TInvestigationFocusState_PuzzleDigitLock@@QAE@XZ
+// FUNCTION: SHH 0x10e61ea0 ??1TInvestigationFocusState_PuzzleWirePlacement@@QAE@XZ
 
 // FUNCTION: SHH 0x10e62160 ?CreateInstance@?$TScriptDefTemplate@UIInvestigationFocusPoint@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IInvestigationFocusPoint>::CreateInstance();
@@ -636,3 +636,11 @@ template IInstance* TScriptDefTemplate<IInvestigationFocusPoint>::CreateInstance
 template TTypeInfoPrim TScriptDefTemplate<IInvestigationFocusPoint>::GetTypeInfo();
 // FUNCTION: SHH 0x10e62310 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInvestigationFocusPoint@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IInvestigationFocusPoint>::CreateDefaultInstance();
+
+#include "SHV_TBlurJitter.h"
+#include "StdDynArray.hpp"
+
+// FUNCTION: SHH 0x10e620e0 ??0?$TArray@UTBlurJitter@@@@QAE@XZ
+template TArray<TBlurJitter>::TArray();
+
+// FUNCTION: SHH 0x10e624b0 ??_G?$TScriptDefTemplate@UIInvestigationFocusPoint@@@@UAEPAXI@Z

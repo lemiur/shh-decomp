@@ -81,8 +81,8 @@ struct TMatrix3
 	TVector rx;
 	TVector ry;
 	TVector rz;
-
-	TMatrix3();
+	void Identity();
+	TMatrix3(); TMatrix3(bool bIdentity) { if (bIdentity) Identity(); }
 	TMatrix3(const TVector& p1, const TVector& p2, const TVector& p3);
 	TMatrix3(const TMatrix3& pMat);
 	void Multiply(const TMatrix3& pMat1, const TMatrix3& pMat2);
@@ -153,6 +153,24 @@ inline TArchive& TMatrix4::Serialize(TArchive& archive) // FUNCTION: SHH 0x100d0
 inline TArchive& operator<<(TArchive& archive, TMatrix4& matrix) // FUNCTION: SHH 0x100d0ed0
 {
 	return matrix.Serialize(archive);
+}
+
+namespace opt
+{
+	template <> struct IsPOD<TMatrix4> : public detail::IsPODTrue {};
+}
+
+inline bool TMatrix4::operator==(const TMatrix4& src) const
+{
+	if (rx != src.rx)
+		return false;
+	if (ry != src.ry)
+		return false;
+	if (rz != src.rz)
+		return false;
+	if (rl != src.rl)
+		return false;
+	return true;
 }
 
 #endif

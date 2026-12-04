@@ -11,7 +11,7 @@
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 // include: c:\slayer\pc\srccore\gcore
 #include "XMLDataLoader.hpp"
-
+#include "GObjects/ICharacter.h"
 
 
 
@@ -1480,10 +1480,10 @@ bool TInGameSequenceEditor::SelectionDone() // FUNCTION: SHH 0x1085f130 // Verif
 	return GetSoundListGroup()->SelectionDone() || m_exitCommand.On(true);
 }
 
-
-
-
-
+const scripting::TScriptCharacter* TInGameSequenceEditor::GetSelectedCharacterScriptCharacter() // FUNCTION: SHH 0x1085f1e0
+{
+	return GetSelectedCharacter()->m_script;
+}
 
 
 
@@ -2068,7 +2068,7 @@ unsigned short TTimeScrubberSequenceEventBase::GetTick() const // FUNCTION: SHH 
 	return m_pEvent->GetTick();
 }
 
-void TTimeScrubberSequenceEventBase::SetUpdated() // STUB: SHH 0x108617f0
+void TTimeScrubberSequenceEventBase::SetUpdated() // FUNCTION: SHH 0x108617f0
 {
 	m_pParent->SetUpdated();
 }
@@ -2435,21 +2435,21 @@ TInGameCreateTickEventGroup::~TInGameCreateTickEventGroup() // FUNCTION: SHH 0x1
 	m_pLastCreatedEvent = 0;
 }
 
-bool TInGameCreateTickEventGroup::Init() // STUB: SHH 0x10863480 // Verify event-type name storage and the editor-control allocations.
+bool TInGameCreateTickEventGroup::Init() // FUNCTION: SHH 0x10863480
 {
 	if (!TInteractiveConsoleDebugDisplay::Init())
 	{
 		return false;
 	}
 
-	TI_C_D_D_ElementToggleEnum* pTypes = new TI_C_D_D_ElementToggleEnum(this, "Event Types", reinterpret_cast<unsigned int&>(m_eCreateEventType), g_tickEventTypeNames, 0);
-	TI_C_D_D_ElementToggleEnum::SetStandard(pTypes, true);
-	AddElementToMainGroup(pTypes);
+	TI_C_D_D_ElementToggleEnum* pEventType = new TI_C_D_D_ElementToggleEnum(this, TString("Event Types"), reinterpret_cast<unsigned int&>(m_eCreateEventType), g_tickEventTypeNames, 0);
+	TI_C_D_D_ElementToggleEnum::SetStandard(pEventType, true);
+	AddElementToMainGroup(pEventType);
 
-	TI_C_D_D_ElementToggle* pCreate = new TI_C_D_D_ElementToggle(this, "Create Event", m_bCreateEvent);
-	TI_C_D_D_ElementToggle::SetStandard(pCreate, true);
-
-	m_pMainGroup->AddElement(pCreate);
+	TI_C_D_D_ElementToggle* pCreateToggle = new TI_C_D_D_ElementToggle(this, TString("Create Event"), m_bCreateEvent);
+	TI_C_D_D_ElementToggle::SetStandard(pCreateToggle, true);
+	pCreateToggle->SetDisplayFieldValue(false);
+	AddElementToMainGroup(pCreateToggle);
 
 	m_pEventData = new TInGameSequenceEditorEventElement(this, 0);
 	TI_C_D_D_ElementGroup::SetStandard(m_pEventData, true);
@@ -2634,21 +2634,21 @@ TInGameCreateLoadEventGroup::~TInGameCreateLoadEventGroup() // FUNCTION: SHH 0x1
 	m_pLastCreatedEvent = 0;
 }
 
-bool TInGameCreateLoadEventGroup::Init() // STUB: SHH 0x108642d0 // Verify event-type name storage and the editor-control allocations.
+bool TInGameCreateLoadEventGroup::Init() // FUNCTION: SHH 0x108642d0
 {
 	if (!TInteractiveConsoleDebugDisplay::Init())
 	{
 		return false;
 	}
 
-	TI_C_D_D_ElementToggleEnum* pTypes = new TI_C_D_D_ElementToggleEnum(this, "Event Types", reinterpret_cast<unsigned int&>(m_eCreateEventType), g_loadEventTypeNames, 0);
-	TI_C_D_D_ElementToggleEnum::SetStandard(pTypes, true);
-	AddElementToMainGroup(pTypes);
+	TI_C_D_D_ElementToggleEnum* pEventType = new TI_C_D_D_ElementToggleEnum(this, TString("Event Types"), reinterpret_cast<unsigned int&>(m_eCreateEventType), g_loadEventTypeNames, 0);
+	TI_C_D_D_ElementToggleEnum::SetStandard(pEventType, true);
+	AddElementToMainGroup(pEventType);
 
-	TI_C_D_D_ElementToggle* pCreate = new TI_C_D_D_ElementToggle(this, "Create Event", m_bCreateEvent);
-	TI_C_D_D_ElementToggle::SetStandard(pCreate, true);
-
-	m_pMainGroup->AddElement(pCreate);
+	TI_C_D_D_ElementToggle* pCreateToggle = new TI_C_D_D_ElementToggle(this, TString("Create Event"), m_bCreateEvent);
+	TI_C_D_D_ElementToggle::SetStandard(pCreateToggle, true);
+	pCreateToggle->SetDisplayFieldValue(false);
+	AddElementToMainGroup(pCreateToggle);
 
 	m_pEventData = new TInGameSequenceEditorEventElement(this, 0);
 	TI_C_D_D_ElementGroup::SetStandard(m_pEventData, true);
@@ -3255,3 +3255,5 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TInGameSequenceEdi
 // STUB: SHH 0x10870a20 ??$SerializeMain@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyArchiveHandler@@AAE_NPBDAAUTInGameSequenceEditorXMLUserOptions@@ABUTString@@ABUTFileName@@PAUTSaxParserInterface@@@Z
 // FUNCTION: SHH 0x10870c20 ??$Serialize@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInGameSequenceEditorXMLUserOptions@@AAUTArchive@@@Z
 // STUB: SHH 0x10870d80 ??$Deserialize@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyFormatter@@AAEXPBDAAUTInGameSequenceEditorXMLUserOptions@@PBUTXMLPropNodeLink@@@Z
+
+// FUNCTION: SHH 0x1086cb30 ??1TI_C_D_D_FieldTString@@UAE@XZ

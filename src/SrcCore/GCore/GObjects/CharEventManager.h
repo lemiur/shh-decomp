@@ -119,4 +119,23 @@ struct TCharEventController
 	TCharEventNode* operator()(TXMLPropertyFormatter& f, const char* name) const;
 };
 
+struct TXMLPropertyArchiveHandler;
+
+struct TCharEventTreeSerializer
+{
+	friend struct TCharEventManager;
+
+private:
+	static TCharEventTree* Lock(const TFileName& resource);
+	static void CreatePropHandler();
+	static TXMLPropertyArchiveHandler* m_pPropHandler;
+	static TArray<TCharEventTree*> m_treeCache;
+	static bool SerializeTreesToXML();
+	static void GetFileNameList(TArray<TString>& dFileNames);
+	static bool SerializeTreeToXML(const TString& fileName);
+
+public:
+	static void OnMapUnload();
+};
+
 #endif

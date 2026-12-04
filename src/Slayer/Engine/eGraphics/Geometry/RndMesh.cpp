@@ -9,7 +9,7 @@ namespace
 		MESH_HIDE_NORMAL_CAMERAS = 0x8000, MESH_HIDE_REFLECTION_CAMERAS = 0x10000 };
 	enum { HAS_VISUAL_HINTS = 0x200000, MESH_SEPARATE_VISIBILITY = 0x2, PC_CURRENT_CAMERA = 127 };
 }
-
+#include "RndClothMesh.h"
 
 TRndMeshStatic::TRndMeshStatic() // STUB: SHH 0x110495a0 // The existing static-renderable constructor access decorates differently from retail, with a separate exception frame difference.
 {
@@ -263,10 +263,10 @@ const TRndGeometry* TRndMesh::GetGeometry(unsigned short idx) const // FUNCTION:
 
 
 
-// STUB: SHH 0x1104acd0 // The concrete cloth mesh and its interface hierarchy are still incomplete.
-
-
-
+TRndClothMeshInterface* TRndMesh::GetClothMeshInterface() // FUNCTION: SHH 0x1104acd0
+{
+	return m_pClothMesh;
+}
 
 
 
@@ -292,12 +292,12 @@ void TRndMeshDynamic::Render() // FUNCTION: SHH 0x1104ad70 // The material deref
 
 
 
-void TRndMeshRef::Render() // STUB: SHH 0x1104adf0 // The template material and geometry reference accessors change the loop frame.
+void TRndMeshRef::Render() // FUNCTION: SHH 0x1104adf0
 {
-	for (unsigned int i = 0; i < m_pTemplate->GetNumGeometries(); ++i)
+	for (unsigned int i = 0; i < m_pTemplate->m_numGeometries; ++i)
 	{
-		m_pTemplate->GetMaterialList()[i]->Enable();
-		m_pTemplate->GetMaterialList()[i]->Render(&m_pGeometries[i]);
+		m_pTemplate->m_pMaterials[i]->Enable();
+		m_pTemplate->m_pMaterials[i]->Render(&m_pGeometries[i]);
 	}
 }
 
@@ -1517,7 +1517,7 @@ void TRndMeshRef::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1104e1d0
 // STUB: SHH 0x1104f6d0 // The generated deleting destructor still differs in its cleanup path. ??_ETRndMeshDynamic@@UAEPAXI@Z
 // FUNCTION: SHH 0x1104f840 ??_ETRndMeshRef@@UAEPAXI@Z
 // FUNCTION: SHH 0x1104f880 ??_GTRndMesh@@UAEPAXI@Z
-// STUB: SHH 0x1104f970 // The relevant class lifetime path has yet to emit this deleting destructor. ??_ETRndGeometry@@UAEPAXI@Z
+// FUNCTION: SHH 0x1104f970 ??_ETRndGeometry@@UAEPAXI@Z
 // STUB: SHH 0x1104fa30 // The relevant class lifetime path has yet to emit this deleting destructor. ??_ETRndGeometryRef@@UAEPAXI@Z
 // STUB: SHH 0x1104ff30 // The geometry construction or copy path that emits this symbol is incomplete. ??4TRndGeometry@@QAEAAU0@ABU0@@Z
 // STUB: SHH 0x11050150 // The definition or original call that emits this symbol is unrecovered. ??4TRndRenderable@@QAEAAU0@ABU0@@Z
@@ -1525,11 +1525,16 @@ void TRndMeshRef::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1104e1d0
 // FUNCTION: SHH 0x110505a0 ??_ETRndMeshStatic@@WDE@AEPAXI@Z
 // FUNCTION: SHH 0x110505b0 ??_ETRndMeshDynamic@@WEA@AEPAXI@Z
 
-// STUB: SHH 0x1104f4f0 // The mesh initialization path has not emitted the inline hull lifetime method. ??0TRndConvexHull@@QAE@XZ
+
 // STUB: SHH 0x1104f600 // The mesh initialization path has not emitted the inline hull lifetime method. ??1TRndConvexHull@@QAE@XZ
 // STUB: SHH 0x1104f7b0 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?ClearSkinningFlags@TRndRenderable@@QAEXXZ
 // STUB: SHH 0x1104f8c0 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?SetParent@TRndRenderable@@QAEXPBUTRndStaticRenderable@@@Z
 // STUB: SHH 0x1104fa00 // The geometry-reference lifetime path and compiler emission are incomplete. ??1TRndGeometryRef@@UAE@XZ
 // STUB: SHH 0x11050320 // The source allocation site that emits this pool specialization is incomplete. ??$pool_new@UTRndClothMesh@@@@YAPAUTRndClothMesh@@XZ
-// STUB: SHH 0x110503d0 // The source allocation site that emits this pool specialization is incomplete. ??$array_pool_new@UTRndGeometry@@@@YAPAUTRndGeometry@@I@Z
-// STUB: SHH 0x110504e0 // The source allocation site that emits this pool specialization is incomplete. ??$array_pool_new@U?$TResource@UTRndMaterial@@@@@@YAPAU?$TResource@UTRndMaterial@@@@I@Z
+// FUNCTION: SHH 0x110503d0 ??$array_pool_new@UTRndGeometry@@@@YAPAUTRndGeometry@@I@Z
+// FUNCTION: SHH 0x110504e0 ??$array_pool_new@U?$TResource@UTRndMaterial@@@@@@YAPAU?$TResource@UTRndMaterial@@@@I@Z
+
+#include "StdTrivialMemoryPool.h"
+
+template TRndGeometry* array_pool_new<TRndGeometry>(unsigned int);
+template TResource<TRndMaterial>* array_pool_new<TResource<TRndMaterial>>(unsigned int);

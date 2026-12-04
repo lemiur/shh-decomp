@@ -21,26 +21,26 @@ static const unsigned int NUM_PORTAL_HULLS = 256;
 
 
 static bool s_bCacheSunlightSectors = true; // GLOBAL: SHH 0x11900fd5
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static unsigned int s_refCounter; // GLOBAL: SHH 0x11e55ba8
+static TRndSector* s_pDummyDynamicsSector; // GLOBAL: SHH 0x11e55bac
+static TRndProjectorLight* s_pSunLight; // GLOBAL: SHH 0x11e55bb0
+static unsigned int s_impostorableIndex; // GLOBAL: SHH 0x11e55b60
+static TMatrix3 s_orientationMtx[6]; // GLOBAL: SHH 0x11e55bc0
+static TRndStructPool<TRndSceneLinkPair> s_linkPairPool; // GLOBAL: SHH 0x11e55ce0
+static TRndStructPool<TRndSceneLinkManager> s_linkMgrPool; // GLOBAL: SHH 0x11e55d00
+static TRndStructPool<TRndSceneLink> s_linkPool; // GLOBAL: SHH 0x11e55d20
+unsigned int TRndPortalAgent::s_numSkyboxSectors; // GLOBAL: SHH 0x11e55b94
+static const unsigned int MAX_PORTAL_SECTORS = 128;
+static const unsigned int NUM_SCENE_LINKS = 8192;
+static const unsigned int NUM_SCENE_LINK_PAIRS = 512;
+static const unsigned int NUM_SCENE_LINK_MANAGERS = 512;
+static const float PORTAL_PI = 3.14159265358979323846f;
+static const float PORTAL_QUARTER_TURN = 1.57079632679489661923f;
+static const float PORTAL_NEGATIVE_QUARTER_TURN = -1.57079632679489661923f;
+// Visibility bits inferred from the impostor traversal.
+static const unsigned int SECTOR_VISIBILITY_IMPOSTOR_HIDDEN = 0x20, SECTOR_VISIBILITY_NO_IMPOSTOR = 0x40;
+static const unsigned int SECTOR_VISIBILITY_UNTESTED = 0x80, SECTOR_VISIBILITY_ALLOW_IMPOSTORS = 0x200;
+static const unsigned short PORTAL_HIDDEN_BY_IMPOSTOR = 0x10;
 
 struct TRndPortalClone
 {
@@ -122,63 +122,63 @@ struct TRndPortalClone
 
 
 
-
-void TRndPortalAgent::InitStatics() // STUB: SHH 0x1110dc40 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::InitStatics() // FUNCTION: SHH 0x1110dc40
 {
+	if (s_refCounter == 0)
+	{
+		s_pDummyDynamicsSector = new TRndSector;
+		s_pSector = new TRndSector*[MAX_PORTAL_SECTORS];
+		s_sectorCnt = 0;
+		s_impostorableIndex = 0;
+		s_pSunLight = 0;
+		s_numSkyboxSectors = 0;
 
+		s_linkPool.Init(NUM_SCENE_LINKS, 0);
+		s_linkPairPool.Init(NUM_SCENE_LINK_PAIRS, 0);
+		s_linkMgrPool.Init(NUM_SCENE_LINK_MANAGERS, 0);
 
+		s_sectorCacheValid = false;
+		s_bCacheSunlightSectors = true;
 
+		Matrix3Construct(s_orientationMtx[0], 0.0f, 0.0f, 0.0f);
+		Matrix3Construct(s_orientationMtx[1], 0.0f, PORTAL_PI, 0.0f);
+		Matrix3Construct(s_orientationMtx[2], 0.0f, PORTAL_NEGATIVE_QUARTER_TURN, 0.0f);
+		Matrix3Construct(s_orientationMtx[3], 0.0f, PORTAL_QUARTER_TURN, 0.0f);
+		Matrix3Construct(s_orientationMtx[4], PORTAL_QUARTER_TURN, 0.0f, 0.0f);
+		Matrix3Construct(s_orientationMtx[5], PORTAL_NEGATIVE_QUARTER_TURN, 0.0f, 0.0f);
 
+		TRndPortalHull::Init();
+		TRndPortalHull::Reset();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	++s_refCounter;
 }
 
 
-void TRndPortalAgent::DestroyStatics() // STUB: SHH 0x1110de50 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::DestroyStatics() // FUNCTION: SHH 0x1110de50
 {
+	ASSERT(s_refCounter);
+
+	if (--s_refCounter == 0)
+	{
 
 
+		delete s_pDummyDynamicsSector;
+		delete[] s_pSector;
 
+		s_linkPool.Shutdown();
+		s_linkPairPool.Shutdown();
+		s_linkMgrPool.Shutdown();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		s_sectorCnt = 0;
+		s_pSunLight = 0;
+		s_pSector = 0;
+		s_pDummyDynamicsSector = 0;
+		s_sectorCacheValid = false;
+		TRndPortalHull::Destroy();
+	}
 }
+
 
 
 void TRndPortalHull::Init() // FUNCTION: SHH 0x1110df40
@@ -197,46 +197,46 @@ void TRndPortalHull::Destroy() // FUNCTION: SHH 0x1110e020
 }
 
 
-void TRndPortalHull::KnockOutImpostoredSectors(TRndSector* pSector, unsigned int sectorVisibilityFlags) // STUB: SHH 0x1111f0a0 // The portal hull, sector visibility, or traversal path is incomplete.
+inline void TRndPortalHull::KnockOutImpostoredSectors(TRndSector* pSector, unsigned int sectorVisibilityFlags) // FUNCTION: SHH 0x1111f0a0
 {
 
+	pSector->m_smFlags |= sectorVisibilityFlags;
 
+	pSector->m_smFlags &= ~SECTOR_VISIBILITY_UNTESTED;
 
+	if (sectorVisibilityFlags & SECTOR_VISIBILITY_ALLOW_IMPOSTORS)
+	{
+		for (unsigned int i = 0; i < pSector->m_numSectorsToImpostor; ++i)
+		{
+			// NOTE: The original also reads the sector name while visiting its resource.
+			const char* pSectorName = pSector->m_pSectorsToImpostor[i];
 
+			TResource<TRndSector>& impostoredSector = pSector->m_pImpostoredSectors[i];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			if (impostoredSector.IsPtrValid())
+			{
+				if (impostoredSector->m_smFlags & SECTOR_VISIBILITY_NO_IMPOSTOR)
+				{
+					pSector->m_smFlags |= SECTOR_VISIBILITY_IMPOSTOR_HIDDEN;
+				}
+				else
+				{
+					impostoredSector->m_smFlags |= SECTOR_VISIBILITY_IMPOSTOR_HIDDEN;
+					unsigned int numPortals = impostoredSector->m_numPortals;
+					TRndPortal* pPortal = impostoredSector->m_pPortals;
+					while (numPortals--)
+					{
+						pPortal->m_flags |= PORTAL_HIDDEN_BY_IMPOSTOR;
+						++pPortal;
+					}
+				}
+			}
+		}
+	}
 }
 
 
-void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSectors, const unsigned int numPlanes, const unsigned int numPositions, unsigned int sectorVisibilityFlags) // STUB: SHH 0x1111efd0 // The portal hull buffer setup still has a smaller frame from an unrecovered inline helper.
+inline void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSectors, const unsigned int numPlanes, const unsigned int numPositions, unsigned int sectorVisibilityFlags) // FUNCTION: SHH 0x1111efd0
 {
 	m_hull.InitPlanesAndVertices(numPlanes, s_pPlaneStack, numPositions, s_pPositionStack);
 	m_ppSector = ppSector;
@@ -255,22 +255,22 @@ void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSectors, 
 }
 
 
-void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSectors, TRndConvexHull& hull, unsigned int sectorVisibilityFlags) // STUB: SHH 0x1111ee80 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSectors, TRndConvexHull& hull, unsigned int sectorVisibilityFlags) // FUNCTION: SHH 0x1111ee80
 {
 
+	const unsigned int numPlanes = hull.NumPlanes();
+	Init(ppSector, numSectors, numPlanes, hull.m_numVertices, sectorVisibilityFlags);
 
+	for (unsigned int i = 0; i < numPlanes; ++i)
+	{
+		m_hull.Plane(i) = hull.GetPlane(i);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	m_hull.m_name = hull.m_name;
+	m_hull.m_numVertices = hull.m_numVertices;
+	m_hull.m_planeFlags = hull.m_planeFlags;
+	m_hull.m_pVertices = hull.m_pVertices;
+	m_hull.m_bound = hull.m_bound;
 
 
 }
@@ -345,7 +345,7 @@ TRndPortalAgent::TRndPortalAgent() // FUNCTION: SHH 0x1110e0a0
 }
 
 
-TRndPortalAgent::~TRndPortalAgent() // STUB: SHH 0x1110e3e0 // The final destructor cleanup still differs in temporary storage and unwind code.
+TRndPortalAgent::~TRndPortalAgent() // FUNCTION: SHH 0x1110e3e0
 {
 	delete[] m_pHullStack;
 	delete[] m_pAntiHullStack;
@@ -4001,7 +4001,7 @@ void TRndPortalAgent::Execute() // STUB: SHH 0x1111af30 // The portal hull, sect
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1111eab0 ??_ETRndPortalAgent@@UAEPAXI@Z
-// STUB: SHH 0x1111eaf0 ??_ETRndPortalHull@@QAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
+// FUNCTION: SHH 0x1111eaf0 ??_ETRndPortalHull@@QAEPAXI@Z
 
 // Additional functions owned by this object.
 // STUB: SHH 0x1111ed90 ?AddLink@TRndLinkManager@@QAEXPAUTRndLink@@@Z // The PC helper body and its original caller have not both been recovered.
@@ -4009,15 +4009,30 @@ void TRndPortalAgent::Execute() // STUB: SHH 0x1111af30 // The portal hull, sect
 // STUB: SHH 0x1111f3c0 ??0TRndIntFloat@@QAE@XZ // The PC helper body and its original caller have not both been recovered.
 // STUB: SHH 0x1111f3e0 ?Invert@TPlane@@QAEXXZ // The PC helper body and its original caller have not both been recovered.
 // STUB: SHH 0x1111f430 ?GetVolumeHull@TRndPortal@@QAEPAUTRndConvexHull@@XZ // The portal hull, sector visibility, or traversal path is incomplete.
-// STUB: SHH 0x1111f870 ?New@?$TRndStructPool@UTRndSceneLink@@@@QAEPAUTRndSceneLink@@XZ // The container specialization needs its original instantiation path.
-// STUB: SHH 0x1111f940 ?Free@?$TRndStructPool@UTRndSceneLink@@@@QAEXPAUTRndSceneLink@@@Z // The container specialization needs its original instantiation path.
-// STUB: SHH 0x1111fb10 ?Init@?$TRndStructPool@UTRndSceneLink@@@@QAEXII@Z // The container specialization needs its original instantiation path.
-// STUB: SHH 0x1111fc90 ?Shutdown@?$TRndStructPool@UTRndSceneLink@@@@QAEXXZ // The container specialization needs its original instantiation path.
-// STUB: SHH 0x1111fd60 ?New@?$TRndStructPool@UTRndSceneLinkPair@@@@QAEPAUTRndSceneLinkPair@@XZ // The container specialization needs its original instantiation path.
-// STUB: SHH 0x1111fe50 ?Free@?$TRndStructPool@UTRndSceneLinkPair@@@@QAEXPAUTRndSceneLinkPair@@@Z // The container specialization needs its original instantiation path.
-// STUB: SHH 0x11120020 ?Init@?$TRndStructPool@UTRndSceneLinkPair@@@@QAEXII@Z // The container specialization needs its original instantiation path.
-// STUB: SHH 0x111201c0 ?Shutdown@?$TRndStructPool@UTRndSceneLinkPair@@@@QAEXXZ // The container specialization needs its original instantiation path.
-// STUB: SHH 0x11120290 ?New@?$TRndStructPool@UTRndSceneLinkManager@@@@QAEPAUTRndSceneLinkManager@@XZ // The container specialization needs its original instantiation path.
-// STUB: SHH 0x11120370 ?Free@?$TRndStructPool@UTRndSceneLinkManager@@@@QAEXPAUTRndSceneLinkManager@@@Z // The container specialization needs its original instantiation path.
-// STUB: SHH 0x11120530 ?Init@?$TRndStructPool@UTRndSceneLinkManager@@@@QAEXII@Z // The container specialization needs its original instantiation path.
-// STUB: SHH 0x111206c0 ?Shutdown@?$TRndStructPool@UTRndSceneLinkManager@@@@QAEXXZ // The container specialization needs its original instantiation path.
+// FUNCTION: SHH 0x1111f870 ?New@?$TRndStructPool@UTRndSceneLink@@@@QAEPAUTRndSceneLink@@XZ
+// STUB: SHH 0x1111f940 ?Free@?$TRndStructPool@UTRndSceneLink@@@@QAEXPAUTRndSceneLink@@@Z // The shared Free body differs in its assertion conditions and expansion.
+// FUNCTION: SHH 0x1111fb10 ?Init@?$TRndStructPool@UTRndSceneLink@@@@QAEXII@Z
+// FUNCTION: SHH 0x1111fc90 ?Shutdown@?$TRndStructPool@UTRndSceneLink@@@@QAEXXZ
+// FUNCTION: SHH 0x1111fd60 ?New@?$TRndStructPool@UTRndSceneLinkPair@@@@QAEPAUTRndSceneLinkPair@@XZ
+// STUB: SHH 0x1111fe50 ?Free@?$TRndStructPool@UTRndSceneLinkPair@@@@QAEXPAUTRndSceneLinkPair@@@Z // The shared Free body differs in its assertion conditions and expansion.
+// FUNCTION: SHH 0x11120020 ?Init@?$TRndStructPool@UTRndSceneLinkPair@@@@QAEXII@Z
+// FUNCTION: SHH 0x111201c0 ?Shutdown@?$TRndStructPool@UTRndSceneLinkPair@@@@QAEXXZ
+// FUNCTION: SHH 0x11120290 ?New@?$TRndStructPool@UTRndSceneLinkManager@@@@QAEPAUTRndSceneLinkManager@@XZ
+// STUB: SHH 0x11120370 ?Free@?$TRndStructPool@UTRndSceneLinkManager@@@@QAEXPAUTRndSceneLinkManager@@@Z // The shared Free body differs in its assertion conditions and expansion.
+// FUNCTION: SHH 0x11120530 ?Init@?$TRndStructPool@UTRndSceneLinkManager@@@@QAEXII@Z
+// FUNCTION: SHH 0x111206c0 ?Shutdown@?$TRndStructPool@UTRndSceneLinkManager@@@@QAEXXZ
+
+template TRndSceneLink* TRndStructPool<TRndSceneLink>::New();
+template void TRndStructPool<TRndSceneLink>::Free(TRndSceneLink*);
+template void TRndStructPool<TRndSceneLink>::Init(unsigned int, unsigned int);
+template void TRndStructPool<TRndSceneLink>::Shutdown();
+
+template TRndSceneLinkPair* TRndStructPool<TRndSceneLinkPair>::New();
+template void TRndStructPool<TRndSceneLinkPair>::Free(TRndSceneLinkPair*);
+template void TRndStructPool<TRndSceneLinkPair>::Init(unsigned int, unsigned int);
+template void TRndStructPool<TRndSceneLinkPair>::Shutdown();
+
+template TRndSceneLinkManager* TRndStructPool<TRndSceneLinkManager>::New();
+template void TRndStructPool<TRndSceneLinkManager>::Free(TRndSceneLinkManager*);
+template void TRndStructPool<TRndSceneLinkManager>::Init(unsigned int, unsigned int);
+template void TRndStructPool<TRndSceneLinkManager>::Shutdown();

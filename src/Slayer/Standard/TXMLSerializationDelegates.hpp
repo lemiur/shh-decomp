@@ -70,7 +70,7 @@ inline void XML_SerializationDelegate(T& data, TXMLPropertyFormatter& f)
 }
 
 // Specialised out of line further down the original file (TVector at 84, TMatrix4 at 224, TQuat at 349,
-// TAxisAngle at 360, TRGB at 382, TRGBA at 392, TRectangle at 403); their bodies are not reconstructed yet.
+// TAxisAngle at 360, TRGB at 382, TRGBA at 392, TRectangle at 403).
 struct TVector;
 struct TMatrix4;
 struct TQuat;
@@ -122,5 +122,16 @@ struct TBounds
 	TCylinderBound m_cylinder;
 	void XML_Serialize(TXMLPropertyFormatter& f);
 };
+
+#include "StdColor.h"
+#include "TXMLPropertyFormatter.h"
+
+template <>
+inline void XML_SerializationDelegate<TRGB>(TRGB& rgb, TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10370620
+{
+	f.XML_Attr("r", rgb.r);
+	f.XML_Attr("g", rgb.g);
+	f.XML_Attr("b", rgb.b);
+}
 
 #endif

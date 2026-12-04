@@ -5,17 +5,17 @@
 #include "StdColor.h"
 
 struct TFogFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10366d30
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10366d30
 	static const char* XML_GetName() { return "Fog"; }
 
-	TFogFX() // STUB: SHH 0x10366c40
+	TFogFX() // FUNCTION: SHH 0x10366c40
 		: TXMLSpecialFX(XML_SFX_FOG),
 		  m_tint(1.0f, 1.0f, 1.0f),
 		  m_nearDistance(10.0f),
 		  m_farDistance(1200.0f),
 		  m_density(0.8f)
 	{}
-
+	template <class T> void XML_SerializeCommon(T& f);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
 	virtual void InitRnDEffect(TRndVFX* pFX);
@@ -31,5 +31,60 @@ struct TFogFX : public TXMLSpecialFX /* +0x0 */ {
 	float m_farDistance; /* +0x024 */
 	float m_density; /* +0x028 */
 }; // sizeof 0x2C
+
+#include "StdMem_Track.h"
+
+inline TXMLSpecialFX* TFogFX::CreateCopy() // FUNCTION: SHH 0x103671c0
+{
+	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
+	TFogFX* pNewFx = new TFogFX;
+	*pNewFx = *this;
+	Mem_PopCategory("XML SFXManager Data");
+	return pNewFx;
+}
+
+#include "../../../Slayer/Engine/eGraphics/ViewportFX/RndVFXFog.h"
+
+inline void TFogFX::SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10366dd0
+{
+	TRndVFXFog* pfog = static_cast<TRndVFXFog*>(pFX);
+	pfog->SetTint(m_tint / 255.0f);
+	pfog->SetNearFar(m_nearDistance, m_farDistance, -1.0f, -1.0f);
+	pfog->SetScale(m_density);
+	pfog->SetActive(m_enable);
+}
+
+inline void TFogFX::Release(TRndVFX* pFX) // FUNCTION: SHH 0x10366f30
+{
+	TRndVFXFog* pThisFX = static_cast<TRndVFXFog*>(pFX);
+	pThisFX->Release();
+}
+
+template <class T>
+void TFogFX::XML_SerializeCommon(T& f)
+{
+	f.XML_Attr("Near", m_nearDistance);
+	f.XML_Attr("Far", m_farDistance);
+	f.XML_Attr("Density", m_density);
+	f.XML_Element("TintColor", m_tint);
+}
+
+inline void TFogFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10366d50 // The inherited formatter call reserves a different frame.
+{
+	TXMLSpecialFX::XML_Serialize(f);
+	XML_SerializeCommon(f);
+}
+
+inline void TFogFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x10366d80
+{
+	TXMLSpecialFX::Dbg_Serialize(f);
+	XML_SerializeCommon(f);
+}
+
+inline void TFogFX::InitRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10366db0
+{
+	// NOTE: The original binds the fog renderer without initializing it here.
+	TRndVFXFog* pThisFX = static_cast<TRndVFXFog*>(pFX);
+}
 
 #endif

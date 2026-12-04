@@ -20,6 +20,10 @@ struct TAIDebugMgr
 {
 	static unsigned int m_nDebugLevelFlags;
 	static unsigned int m_nRenderDebugFlags;
+	static TMap<TAI*, unsigned int> m_dCloseNodeCounts;
+	static TMap<TAI*, unsigned int> m_dPathCounts;
+	static TMap<TAI*, unsigned int> m_dPlanCounts;
+	static TMap<TAI*, unsigned int> m_dWalkableCounts;
 	static void RegisterDebugRenderObject(TAIObjectBase* pObject);
 	static void RegisterDebugTextObject(TAIObjectBase* pObject);
 	static void UnregisterDebugRenderObject(TAIObjectBase* pObject);
@@ -30,10 +34,32 @@ struct TAIDebugMgr
 	static void IncrementClosestNodesCounter(TAI* pAI);
 	static void IncrementPlanCounter(TAI* pAI);
 	static void IncrementWalkableCounter(TAI* pAI);
+	static unsigned int GetNumClosestNodes(TAI* pAI);
+	static unsigned int GetNumPaths(TAI* pAI);
+	static unsigned int GetNumPlans(TAI* pAI);
+	static unsigned int GetNumWalkable(TAI* pAI);
 };
 
 #define AI_DEBUG_MSG(level, pAI, cat, msg) \
 	if ((TAIDebugMgr::m_nDebugLevelFlags & (level)) > 0) \
 		TAIDebugMgr::AddMessage((level), (pAI), (cat), (msg), __FILE__, __LINE__)
 
+#include "StdString.h"
+
+struct TAIDebugMsg
+{
+	TString m_debugMsg;
+	char* m_fileName;
+	char* m_category;
+	int m_lineNum;
+	int m_debugLevel;
+	TAI* m_pAI;
+	float m_fTime;
+	TAIDebugMsg* m_pNext;
+
+	TAIDebugMsg(int, TAI*, char*, char*, int);
+	TAIDebugMsg(int nDebugLevel, TAI* pAI, char* category, char* msg, char* fileName, int lineNum);
+	TAIDebugMsg(int nDebugLevel, TAI* pAI, char* category, const TString& msg, char* fileName, int lineNum);
+	TAIDebugMsg& operator+(TString&);
+};
 #endif

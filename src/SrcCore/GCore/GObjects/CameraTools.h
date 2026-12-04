@@ -1,6 +1,6 @@
 #ifndef CAMERATOOLS_H
 #define CAMERATOOLS_H
-
+#include "GOTypes.h"
 template <class T> void TemplateZero(T& vel);
 
 template <class T>
@@ -20,36 +20,36 @@ inline T Smooth(const T& from, const T& to, T& vel, float smoothTime, float elap
 }
 
 
+struct TRGBA;
+struct TString;
+struct TVector;
+struct TVector2;
 
+template <> void TemplateZero<TVector>(TVector& vel);
+template <> void TemplateZero<TVector2>(TVector2& vel);
+template <> void TemplateZero<float>(float& vel);
 
+struct TCameraTools
+{
+	static float RadianDiff(const float& A, const float& B);
+	static float RadianAdd(const float& A, const float& B);
+	static float RadianClamp(float A);
+	static float AddRate(float Src, float AddValue, float Rate);
+	static void AddRate(TVector& Result, const TVector& Src, const TVector& AddValue, const TVector& Rate);
+	static void GetYawPitchFromVector(TVector& camVec, TVector& vec, float* yaw, float* pitch, float* angle, float epsilon);
+	static void Parallel(TVector& Dest, const TVector& Delta, const TVector& Normal);
+	static float CameraControlValue(float oldVal);
+};
 
+struct TCameraDebugLogger
+{
+	void Clear();
+	void Add(const TString& str, const TRGBA& color);
+	void Output(TArray<TColorString>& dStrings, int indentLevel);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+protected:
+	TArray<TColorString> m_msgs;
+};
 
 
 

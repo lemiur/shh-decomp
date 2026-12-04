@@ -102,6 +102,8 @@ struct TAIBrain
 		m_fConfidence += fChange;
 		m_fConfidence = MClamp(m_fConfidence, 0.0f, 200.0f);
 	}
+	void Set_InvalidateTarget(bool bInvalidateTarget) { m_bInvalidateTarget = bInvalidateTarget; }
+	TIDString Get_AggressionLevelName();
 	int Get_ScriptedHint() const { return m_nScriptedHint; }
 	EAIAwareness Get_Awareness() const { return m_eAwareness; }
 	void Set_Awareness(EAIAwareness eAwareness) { m_eAwareness = eAwareness; }
@@ -158,7 +160,9 @@ struct TAIBrain
 	void ResetHintUsageInfo() { m_hintUsageInfo.Reset(); }
 	void Set_Leader(unsigned int hLeader) { m_hLeader = hLeader; }
 	void Set_CanAttackMelee(bool bCanAttack) { m_bCanAttackMelee = bCanAttack; }
-
+	static void Script_Setup();
+	bool Get_TargetVisibleRecently() const { return m_bTargetVisibleRecently; }
+	bool Get_TargetVisibleFromWeapon() const { return m_bTargetVisibleFromWeapon; }
 	struct TDebugLine
 	{
 		TRGB color; /* +0x000 */
@@ -166,10 +170,10 @@ struct TAIBrain
 		TVector v2; /* +0x020 */
 		void Set(TRGB, TVector&, TVector&);
 	}; // sizeof 0x30
-
+	bool Get_CanAttackRanged() const { return m_bCanAttackRanged; }
 	TArray<TAIBrain::TDebugLine> dDebugLines; /* +0x010 */
 	virtual void OnMapUnload();
-
+	void Set_ContainmentRegion(IContainmentRegion* pRegion) { m_pContainmentRegion = pRegion; }
 protected:
 	TAI* m_pAI; /* +0x030 */
 	TAIGoalBase* m_pGoalBase; /* +0x034 */
@@ -300,6 +304,7 @@ public:
 	EAITargetType Get_TargetType() const { return m_eTargetType; }
 	void Set_StalkMode(EAIStalkMode eStalkMode) { m_eStalkMode = eStalkMode; }
 	void Set_AttackZoneTarget(EAIAttackQuadrant quadrant, int target) { m_AttackZones[quadrant] = target; }
+	bool Get_TargetVisibleFromEye() const { return m_bTargetVisibleFromEye; }
 	EAIStalkMode Get_StalkMode() const { return m_eStalkMode; }
 	void Set_DestPos(const TVector& vDest);
 

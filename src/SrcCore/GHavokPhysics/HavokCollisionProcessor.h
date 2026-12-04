@@ -45,4 +45,6 @@ private:
 };
 }
 
+inline hkpCollisionListener::~hkpCollisionListener() {}
+
 #endif

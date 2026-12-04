@@ -9,7 +9,7 @@ struct TAIBranch;
 struct TCapsuleRef;
 #include "ICharacter.h"
 #include "ICharacterCapsules.h"
-
+#include "GCharGrappling.h"
 
 
 
@@ -364,6 +364,22 @@ float TCharScript_LocalHealth::GetHitPoints(const TIDString& pGroupName) // FUNC
 
 
 
+bool TCharScript_LocalHealth::BlockPartDestruction(const TIDString& groupName) // FUNCTION: SHH 0x10589bc0
+{
+	HPGroup* pGroup = FindGroup(groupName);
+	if (pGroup)
+	{
+		switch (pGroup->m_partState)
+		{
+		case HPGroup::PART_ACTIVE:
+			pGroup->m_partState = HPGroup::PART_BLOCKED;
+			return true;
+		case HPGroup::PART_BLOCKED:
+			return true;
+		}
+	}
+	return false;
+}
 
 
 
@@ -392,27 +408,11 @@ float TCharScript_LocalHealth::GetHitPoints(const TIDString& pGroupName) // FUNC
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-TCharScript_LocalHealth::HPGroup* TCharScript_LocalHealth::FindGroup(const TIDString& pGroupName) // STUB: SHH 0x10589cf0
+TCharScript_LocalHealth::HPGroup* TCharScript_LocalHealth::FindGroup(const TIDString& pGroupName) // FUNCTION: SHH 0x10589cf0
 {
 	for (int i = 0; i < m_dHPGroups.Length(); ++i)
 	{
-		if (m_dHPGroups.At(i)->m_GroupName == pGroupName)
+		if (m_dHPGroups[i]->m_GroupName == pGroupName)
 			return m_dHPGroups.At(i);
 	}
 	return 0;
@@ -578,17 +578,17 @@ bool TCharScript_Render::AddMaterialToGroup(const char* pMaterial) // FUNCTION: 
 
 
 
+bool TCharScript_Render::AddBodyPartToGroup(int index) // FUNCTION: SHH 0x1058a650
+{
+	if (!m_pCurrent)
+		return false;
 
+	if (index < 0 || index > m_dBoneCreator.Length())
+		return false;
 
-
-
-
-
-
-
-
-
-
+	m_pCurrent->m_dBodyParts.Add(index);
+	return true;
+}
 
 
 
@@ -680,16 +680,16 @@ bool TCharScript_Render::AddBoneToGroup(const TCapsuleRef& capsule) // FUNCTION:
 
 
 
+void TCharScriptData::PreAITick(float elapsed) // FUNCTION: SHH 0x1058b060
+{
+	if (elapsed <= 0.0)
+		return;
 
-
-
-
-
-
-
-
-
-
+	Activate();
+	m_pTargetFinder->Tick(elapsed);
+	m_pTargetHomer->Tick(elapsed);
+	m_grappleManager->Tick();
+}
 
 
 
@@ -1036,3 +1036,8 @@ template void TArray<TCharScript_Render::TGroup*>::Erase(TCharScript_Render::TGr
 // FUNCTION: SHH 0x10590e00 ??_E?$TArray@UTBoneCreator@TCharScript_Render@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10590e40 ??_E?$TArray@PAUHPGroup@TCharScript_LocalHealth@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x105912e0 ??_E?$TArray@UTIKRule@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x1058c4e0 ??4TBoneCreator@TCharScript_Render@@QAEAAU01@ABU01@@Z
+// FUNCTION: SHH 0x1058c610 ??1TBoneCreator@TCharScript_Render@@QAE@XZ
+// FUNCTION: SHH 0x10590ec0 ??1TGroup@TCharScript_Render@@QAE@XZ
+// FUNCTION: SHH 0x10592350 ??$Move@PAUTBoneCreator@TCharScript_Render@@PAU12@@opt@@YAXPAUTBoneCreator@TCharScript_Render@@00@Z

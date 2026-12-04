@@ -8,8 +8,8 @@
 #include "StdAssert.h"
 
 class hkaAnimationBinding;
-struct TMatrix4;
-struct TVector;
+#include "StdMathQuat.h"
+#include "../../../SrcCore/GHavokPhysics/HavokRigidBodyApi.h"
 
 // FUNCTION: SHH 0x10fcb550 ??0?$TArray@PAVhkaAnimationBinding@@@@QAE@XZ
 // FUNCTION: SHH 0x10fcb5d0 ??1?$TArray@PAVhkaAnimationBinding@@@@UAE@XZ
@@ -81,13 +81,13 @@ template void TArray<TAnimCameraInfo>::OnHeapSwitch();
 template void TArray<TAnimCameraInfo>::OnHeapReset();
 // FUNCTION: SHH 0x10fcbcc0 ?Add@?$TArray@UTAnimCameraInfo@@@@QAEHABUTAnimCameraInfo@@@Z
 template int TArray<TAnimCameraInfo>::Add(TAnimCameraInfo const&);
-// STUB: SHH 0x10fcbf30 ??1?$TArray@UTMatrix4@@@@UAE@XZ // Open. The matrix destructor path still emits element cleanup absent from retail.
+// FUNCTION: SHH 0x10fcbf30 ??1?$TArray@UTMatrix4@@@@UAE@XZ
 template TArray<TMatrix4>::~TArray();
-// STUB: SHH 0x10fcc060 ?OnHeapReset@?$TArray@UTMatrix4@@@@UAEXXZ // Open. The matrix heap-reset path still emits element cleanup absent from retail.
+// FUNCTION: SHH 0x10fcc060 ?OnHeapReset@?$TArray@UTMatrix4@@@@UAEXXZ
 template void TArray<TMatrix4>::OnHeapReset();
 // FUNCTION: SHH 0x10fccaf0 ??_G?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fccb70 ??_E?$TArray@UTAnimCameraInfo@@@@UAEPAXI@Z
-// STUB: SHH 0x10fccbb0 ??_E?$TArray@UTMatrix4@@@@UAEPAXI@Z // Open. The matrix deleting destructor inherits the differing matrix array teardown.
+// FUNCTION: SHH 0x10fccbb0 ??_E?$TArray@UTMatrix4@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fcce80 ?At@?$TArray@UTAnimationRep@TAnimationAPI@@@@QBEABUTAnimationRep@TAnimationAPI@@H@Z
 template TAnimationAPI::TAnimationRep const& TArray<TAnimationAPI::TAnimationRep>::At(int)const ;
 // FUNCTION: SHH 0x10fccf70 ?At@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@QAEAAU?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@H@Z
@@ -907,13 +907,13 @@ void TAnimationAPI::Skel_UpdateBoneGroup(void* hAnim, void* hBoneGroup, const fl
 
 
 
+void TAnimationAPI::Skel_UpdateBoneGroup(void* hAnim, void* hBoneGroup, int boneCount, const int* boneIndices, float weight) // FUNCTION: SHH 0x10fbd010
+{
+	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 
-
-
-
-
-
-
+	ASSERT(hInst != NULL);
+	hInst->UpdateTrackMask(hBoneGroup, boneCount, boneIndices, weight);
+}
 
 
 
@@ -1054,11 +1054,11 @@ int Anim_GetNumTracks(TResource<HavokAnimationAPI::THavokAnimData> animHandle) /
 	return animHandle->GetAnimationTrackCount();
 }
 
-
-
-
-
-
+int Anim_GetNumCameraPaths(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // FUNCTION: SHH 0x10fbd760
+{
+	ASSERT(animHandle.IsPtrValid());
+	return animHandle->GetNumAnimations();
+}
 
 const char* Anim_GetTrackName(TResource<HavokAnimationAPI::THavokAnimData> animHandle, int trackIndex) // FUNCTION: SHH 0x10fbd7e0 // Verify the asserted handle and bone-name call.
 {
@@ -1436,18 +1436,20 @@ const char* HavokAnimationAPI::THavokAnimData::GetAnimCameraName(int index) cons
 	return 0;
 }
 
-int HavokAnimationAPI::THavokAnimData::GetAnimCameraDataIndex(const char* name) const // STUB: SHH 0x10fc1c10 // Open. The camera-name search still needs the retail inline string comparison and result placement.
+int HavokAnimationAPI::THavokAnimData::GetAnimCameraDataIndex(const char* name) const // FUNCTION: SHH 0x10fc1c10
 {
+	int result = -1;
 	int numCameras = m_dCameraInfoList.Length();
 	TString cameraName(name);
 	for (int i = 0; i < numCameras; ++i)
 	{
-		if (m_dCameraInfoList.At(i).m_name == cameraName)
+		if (cameraName == m_dCameraInfoList[i].m_name)
 		{
-			return m_dCameraInfoList.At(i).m_dataIndex;
+			result = m_dCameraInfoList.At(i).m_dataIndex;
+			break;
 		}
 	}
-	return -1;
+	return result;
 }
 
 void TAnimationAPI::ReleaseSkeletonInstance(void* hAnim) // FUNCTION: SHH 0x10fbcc60
@@ -1483,4 +1485,316 @@ TString TAnimationAPI::Skel_GetSkelName(void* hAnim) // FUNCTION: SHH 0x10fbccc0
 {
 	const THavokSkeletonInst* instance = static_cast<const THavokSkeletonInst*>(hAnim);
 	return instance->GetModelName();
+}
+
+// FUNCTION: SHH 0x10fca930 ??C?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@QAEPAUTHavokAnimData@HavokAnimationAPI@@XZ
+template HavokAnimationAPI::THavokAnimData* TResource<HavokAnimationAPI::THavokAnimData>::operator->();
+// FUNCTION: SHH 0x10fcae50 ??C?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@QAEPBUTHavokSkeletonData@HavokAnimationAPI@@XZ
+template HavokAnimationAPI::THavokSkeletonData const* TResource<HavokAnimationAPI::THavokSkeletonData const >::operator->();
+
+void TAnimationAPI::AttachBoneGroup(const char* name, void* skeleton, const char* skeletonName) // FUNCTION: SHH 0x10fbf990
+{
+	AttachBoneGroup(TIDString(name), skeleton, TString(skeletonName));
+}
+
+void TAnimationAPI::AttachBoneGroup(const TString& name, void* skeleton, const TString& skeletonName) // FUNCTION: SHH 0x10fbfa20
+{
+	AttachBoneGroup(TIDString(name), skeleton, skeletonName);
+}
+
+bool TAnimationAPI::GetBoneGroupTCBoneAnimTarget(const char* name, void* skeleton, TCBoneAnimTarget& target) // FUNCTION: SHH 0x10fbfaf0
+{
+	return GetBoneGroupTCBoneAnimTarget(TIDString(name), skeleton, target);
+}
+
+bool TAnimationAPI::GetBoneGroupTCBoneAnimTarget(const TString& name, void* skeleton, TCBoneAnimTarget& target) // FUNCTION: SHH 0x10fbfb60
+{
+	return GetBoneGroupTCBoneAnimTarget(TIDString(name), skeleton, target);
+}
+
+bool TAnimationAPI::BoneGroupExists(const char* name, void* skeleton) // FUNCTION: SHH 0x10fbfc30
+{
+	return BoneGroupExists(TIDString(name), skeleton);
+}
+
+bool TAnimationAPI::BoneGroupExists(const TString& name, void* skeleton) // FUNCTION: SHH 0x10fbfca0
+{
+	return BoneGroupExists(TIDString(name), skeleton);
+}
+
+void HavokAnimationAPI::THavokSkeletonData::AttachBoneGroup(const char* name, const char* skeletonName) // FUNCTION: SHH 0x10fc25f0
+{
+	AttachBoneGroup(TIDString(name), TString(skeletonName));
+}
+
+void HavokAnimationAPI::THavokSkeletonData::RegisterSkeletonWithBoneGroupManager(const char* skeletonName) // FUNCTION: SHH 0x10fc2860
+{
+	RegisterSkeletonWithBoneGroupManager(TString(skeletonName));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TAnimationAPI::AttachBoneGroup(const TIDString& name, void* skeleton, const TString& skeletonName) // FUNCTION: SHH 0x10fbfa90
+{
+	ASSERT(skeleton);
+	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(skeleton);
+	instance->GetSkeletonData()->AttachBoneGroup(name, skeletonName);
+}
+
+
+
+
+
+
+
+
+
+
+
+bool TAnimationAPI::GetBoneGroupTCBoneAnimTarget(const TIDString& name, void* skeleton, TCBoneAnimTarget& target) // FUNCTION: SHH 0x10fbfbd0
+{
+	ASSERT(skeleton);
+	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(skeleton);
+	return instance->GetSkeletonData()->GetBoneGroupTCBAnimTarget(name, target);
+}
+
+
+
+
+
+
+
+
+
+
+
+bool TAnimationAPI::BoneGroupExists(const TIDString& name, void* skeleton) // FUNCTION: SHH 0x10fbfd10
+{
+	ASSERT(skeleton);
+	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(skeleton);
+	return TBoneGroupManager::Instance()->GetBoneGroupInstanceHandle(name, instance->GetSkeletonData().GetPtr()) != -1;
+}
+
+const char* HavokAnimationAPI::THavokAnimData::GetBoneName(int boneIndex) const // FUNCTION: SHH 0x10fc1470
+{
+	return GetBoneName(boneIndex, m_pHKAnimContainer->m_animations[0]);
+}
+
+const char* HavokAnimationAPI::THavokAnimData::GetFacialBoneName(int boneIndex) const // FUNCTION: SHH 0x10fc14a0
+{
+	if (m_facialAnimIndex == -1)
+		return 0;
+	return GetBoneName(boneIndex, m_pHKAnimContainer->m_animations[m_facialAnimIndex]);
+}
+
+void HavokAnimationAPI::SlayerTM2MayaTM(TMatrix4& transform) // FUNCTION: SHH 0x10fc0000
+{
+	transform.rx.y *= -1.0;
+	transform.rx.z *= -1.0;
+	transform.ry.x *= -1.0;
+	transform.rz.x *= -1.0;
+}
+
+int HavokAnimationAPI::THavokSkeletonData::GetBoneIndex(const char* boneName) // FUNCTION: SHH 0x10fc23c0
+{
+	for (int boneIndex = 0; boneIndex < m_numBones; ++boneIndex)
+	{
+		if (StrICmp(boneName, m_pHKSkeleton->m_bones[boneIndex]->m_name) == 0)
+			return boneIndex;
+	}
+	return -1;
+}
+
+bool HavokAnimationAPI::THavokSkeletonData::GetBoneGroupTCBAnimTarget(const TIDString& name, TCBoneAnimTarget& target) // STUB: SHH 0x10fc2800 // The retail frame includes temporaries from the TCBoneAnimTarget assignment.
+{
+	const int handle = TBoneGroupManager::Instance()->GetBoneGroupInstanceHandle(name, this);
+	if (handle != -1)
+	{
+		TBoneGroupInstance* instance = TBoneGroupManager::Instance()->GetBoneGroupInstance(handle);
+		target = instance->GetTCBoneAnimTarget();
+		return true;
+	}
+	return false;
+}
+
+// Descriptive name for the file-local Havok matrix conversion.
+static void HavokMatrixToSlayer(const float* matrix, TMatrix4& transform) // FUNCTION: SHH 0x10fbf240 static HavokMatrixToSlayer
+{
+	transform.rx.Set(matrix[0], matrix[1], matrix[2]);
+	transform.ry.Set(matrix[4], matrix[5], matrix[6]);
+	transform.rz.Set(matrix[8], matrix[9], matrix[10]);
+	transform.rl.Set(matrix[12], matrix[13], matrix[14]);
+}
+
+void HavokAnimationAPI::THavokSkeletonData::GetBoneRefPoseS(int boneIndex, TVector& scale) // FUNCTION: SHH 0x10fc3020
+{
+	hkVector4& boneScale = m_pHKSkeleton->m_referencePose[boneIndex].m_scale;
+	scale.Set(boneScale(0), boneScale(1), boneScale(2));
+}
+
+void HavokAnimationAPI::THavokSkeletonData::GetBoneRefPoseR(int boneIndex, TQuat& rotation) // FUNCTION: SHH 0x10fc30b0
+{
+	hkVector4& boneRotation = m_pHKSkeleton->m_referencePose[boneIndex].m_rotation;
+	rotation.Set(boneRotation(0), boneRotation(1), boneRotation(2), -boneRotation(3));
+}
+
+void HavokAnimationAPI::THavokSkeletonData::GetBoneRefPoseT(int boneIndex, TVector& translation) // FUNCTION: SHH 0x10fc3170
+{
+	hkVector4& boneTranslation = m_pHKSkeleton->m_referencePose[boneIndex].m_translation;
+	translation.Set(boneTranslation(0), boneTranslation(1), boneTranslation(2));
+}
+
+void HavokAnimationAPI::THavokSkeletonData::GetBoneRefPoseM(int boneIndex, TMatrix4& transform) // FUNCTION: SHH 0x10fc3200
+{
+	float matrix[16];
+	m_pHKSkeleton->m_referencePose[boneIndex].get4x4ColumnMajor(matrix);
+	HavokMatrixToSlayer(matrix, transform);
+}
+
+void HavokAnimationAPI::THavokSkeletonInst::MapHavokBones(int numBones, const char** boneNames, int numRenderBones, const char** renderBoneNames, const char* modelName, bool forceRemap) // FUNCTION: SHH 0x10fc3690
+{
+	if (forceRemap || !m_pSkeletonData->IsMapped())
+		m_pSkeletonData->MapHavokBones(numBones, boneNames, numRenderBones, renderBoneNames, modelName);
+}
+
+const hkaSkeletalAnimation* HavokAnimationAPI::THavokAnimData::GetHKAnimation(unsigned char index) const // FUNCTION: SHH 0x10fca570
+{
+	// The original checks both bounds even though the index is unsigned.
+	if (index >= 0 && index < m_pHKAnimContainer->m_numAnimations)
+		return m_pHKAnimContainer->m_animations[index];
+	else
+		return 0;
+}
+
+// FUNCTION: SHH 0x10fcc120 ?SetLength@?$TArray@P6AXABUTMatrix4@@AAUTVector@@@Z@@QAEXHABQ6AXABUTMatrix4@@AAUTVector@@@Z@Z
+template void TArray<void (__cdecl*)(const TMatrix4&, TVector&)>::SetLength(int, void (__cdecl* const&)(const TMatrix4&, TVector&));
+
+// FUNCTION: SHH 0x10fcd770 ?At@?$TArray@P6AXABUTMatrix4@@AAUTVector@@@Z@@QAEAAP6AXABUTMatrix4@@AAUTVector@@@ZH@Z
+template void (__cdecl*& TArray<void (__cdecl*)(const TMatrix4&, TVector&)>::At(int))(const TMatrix4&, TVector&);
+
+inline int* HavokAnimationAPI::THavokSkeletonData::GetParentIndices() const
+{
+	// The legacy animation API exposes the Havok short array through an int pointer.
+	return reinterpret_cast<int*>(m_pHKSkeleton->m_parentIndices);
+}
+
+inline int* HavokAnimationAPI::THavokSkeletonInst::GetParentIndices() const
+{
+	return m_pSkeletonData->GetParentIndices();
+}
+
+int* TAnimationAPI::Skel_GetParentIndices(void* hAnim) // FUNCTION: SHH 0x10fbcdf0
+{
+	const THavokSkeletonInst* hInst = static_cast<const THavokSkeletonInst*>(hAnim);
+	return hInst->GetParentIndices();
+}
+
+float HavokAnimationAPI::THavokAnimData::GetAnimationLength() const // FUNCTION: SHH 0x10fc1b30
+{
+	if (m_pHKAnimContainer->m_animations[0])
+		return m_pHKAnimContainer->m_animations[0]->m_duration;
+	return 0.0f;
+}
+
+int HavokAnimationAPI::THavokAnimData::GetAnimationTrackCount() const // FUNCTION: SHH 0x10fc1b60
+{
+	if (m_pHKAnimContainer->m_animations[0])
+		return m_pHKAnimContainer->m_animations[0]->m_numberOfTracks;
+	return 0;
+}
+
+void HavokAnimationAPI::THavokSkeletonInst::UpdateLocalPose() // FUNCTION: SHH 0x10fc41d0
+{
+	m_pHKPose->syncLocalSpace();
+}
+
+void HavokAnimationAPI::THavokSkeletonInst::UpdateModelPose() // FUNCTION: SHH 0x10fc41f0
+{
+	m_pHKPose->syncModelSpace();
+}
+
+hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::AccessBonePoseLocalSpace(int boneIndex) // FUNCTION: SHH 0x10fc68f0
+{
+	return m_pHKPose->accessBoneLocalSpace(boneIndex);
 }

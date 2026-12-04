@@ -13,8 +13,8 @@
 #include "../GMesh/GMMeshSpec.h"
 #include "IFXHandleManager.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
-
-
+#include "IBreakable.h"
+#include "StdRTTI.h"
 
 
 
@@ -2015,3 +2015,5 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TGameDecalsXMLPreC
 // STUB: SHH 0x102058d0 ??$Deserialize@UTProjectilePreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTProjectilePreCacher@@PBUTXMLPropNodeLink@@@Z
 // STUB: SHH 0x10205ab0 ??$Serialize@UTGameDecalsXMLPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTGameDecalsXMLPreCacher@@AAUTArchive@@@Z
 // STUB: SHH 0x10205c40 ??$Deserialize@UTGameDecalsXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTGameDecalsXMLPreCacher@@PBUTXMLPropNodeLink@@@Z
+// FUNCTION: SHH 0x101f65e0 ??$rtti_cast@UIBreakable@@@@YAPAUIBreakable@@PAUTRTTI@@@Z
+template IBreakable* rtti_cast<IBreakable>(TRTTI*);

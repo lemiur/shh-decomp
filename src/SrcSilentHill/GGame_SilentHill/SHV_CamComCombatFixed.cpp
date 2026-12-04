@@ -1,10 +1,10 @@
+#include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "SHV_CamComCombatFixed.h"
 #include "StdDynArray.hpp"
 #include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
-
 #include <limits.h>
-
+// include: c:\slayer\PC
 
 
 
@@ -579,4 +579,4 @@ template void TArray<TCamComCombatFixed::TCombatTarget>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10d0cf50 ??$MoveOpt@PAUTCombatTarget@TCamComCombatFixed@@PAU12@@detail@opt@@YAXPAUTCombatTarget@TCamComCombatFixed@@00U?$IsPODTag@$0A@@01@@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10d0d070 ??$placement_new@UTCombatTargetSequenceCategory@TCamComCombatFixed@@U12@@@YAPAUTCombatTargetSequenceCategory@TCamComCombatFixed@@PAXABU01@@Z // Awaiting the owning inline or template body.
 
-// STUB: SHH 0x10d082a0 static ValidateName // Assertion file-path spelling differs from retail.
+// FUNCTION: SHH 0x10d082a0 static ValidateName

@@ -324,8 +324,8 @@ TRndModel::~TRndModel() // STUB: SHH 0x110507d0 // The memory-image and streamin
 }
 
 
-
-void TRndModel::CleanUpProceduralGeometryData() // STUB: SHH 0x110515a0 // The cloth mesh pre-unload interface and blend-shape cleanup are still open.
+#include "RndClothMesh.h"
+void TRndModel::CleanUpProceduralGeometryData() // FUNCTION: SHH 0x110515a0
 {
 
 
@@ -356,17 +356,17 @@ void TRndModel::CleanUpProceduralGeometryData() // STUB: SHH 0x110515a0 // The c
 
 
 
+	enum { RND_MODEL_MEMORY_IMAGE = 0x80 };
+	for (unsigned int i = 0; i < m_numMeshes; ++i)
+	{
+		m_pMeshes[i].DestroyPlatformSpecificBlendShapeData();
 
-
-
-
-
-
-
-
-
-
-
+		if (m_flags & RND_MODEL_MEMORY_IMAGE)
+		{
+			if (m_pMeshes[i].m_pClothMesh)
+				m_pMeshes[i].m_pClothMesh->MemoryImagePreUnload();
+		}
+	}
 }
 
 
@@ -1819,15 +1819,15 @@ void TRndDynamicRenderable::SetUpMatrix() const // FUNCTION: SHH 0x11055c00
 
 }
 
-bool TRndModel::AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame) // STUB: SHH 0x11055c70 // The scene list insertion API still has different access in the shared scene header.
+bool TRndModel::AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame) // FUNCTION: SHH 0x11055c70
 {
-
-
-
-
+	TRndSceneList* pList = TRndScene::GetSceneList(groupBitVector);
+	if (pList)
+	{
+		pList->AddRenderable(this, addPerFrame);
+		return true;
+	}
 	return false;
-
-
 
 
 
@@ -2230,33 +2230,33 @@ void TRndModel::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMat
 }
 
 
-void TRndModel::MapUnloadCleanup() // STUB: SHH 0x11057120 // The mesh walk and hint cleanup are present. The nested loop locals still differ.
+void TRndModel::MapUnloadCleanup() // FUNCTION: SHH 0x11057120
 {
-	unsigned short remainingMeshes = m_numMeshes;
+	enum { NUM_VISUAL_HINT_MANAGERS = sizeof(m_visualHints) / sizeof(m_visualHints[0]) };
+	unsigned short numMeshes = m_numMeshes;
 	TRndMeshStatic* pMesh = m_pMeshes;
-	int i = 0;
+	const unsigned int threadIdx = 0; // The PC build keeps this initialization while clearing every visual-hint slot.
 
-	while (remainingMeshes--)
+
+	while (numMeshes--)
 	{
 		TRndGeometry* pGeometry = pMesh->m_pGeometries;
 		unsigned int numGeometries = pMesh->m_numGeometries;
+
+
 		while (numGeometries--)
 		{
 			pGeometry->MapUnloadCleanup();
 			++pGeometry;
 		}
+
+
 		pMesh->MapUnloadCleanup();
 		++pMesh;
 	}
-	for (i = 0; i < 1; ++i)
+	for (int i = 0; i < NUM_VISUAL_HINT_MANAGERS; ++i)
 		m_visualHints[i].OnMapUnload();
-
-
-
-
-
 }
-
 
 void TRndModel::MarkForDeletion() // FUNCTION: SHH 0x110571f0
 {

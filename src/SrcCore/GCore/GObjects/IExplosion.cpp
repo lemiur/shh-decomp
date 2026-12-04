@@ -8,9 +8,9 @@
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "StdSimple.h"
 #include "TInstRenderData.h"
-
-
-
+#include "IFXHandleManager.h"
+#include "ReactionSystem.h"
+#include "StdFileName.h"
 
 
 
@@ -39,31 +39,31 @@ TExplosionProperties::TExplosionProperties() // FUNCTION: SHH 0x10357c50
 	  m_explosionForce(6250.0f), m_maxDamage(10.0f), m_minDamage(0.0f), m_lifetime(0.5f),
 	  m_explodeOnce(true), m_hitReactingCharacters(true), m_attenuateDamage(false), m_attenuateForce(false)
 {}
-// STUB: SHH 0x10357db0 // void TExplosionProperties::Init(IObject* pParent). Body reconstruction is open.
+void TExplosionProperties::Init(IObject* pParent) // FUNCTION: SHH 0x10357db0
+{
+	m_pParent = pParent;
+	TReactionTable::Cache("r_projectile", 0);
+	if (!m_fxID.IsEmpty() && !IFXHandleManager::PreCacheEffect(m_fxID))
+		m_fxID = TIDString();
+
+	if (!mSound.IsValid())
+	{
+		mSound.Init();
+		mSound.LinkToObject(pParent->GetID());
+	}
+}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10357eb0 // TExplosionProperties::PreCache requires TReactionTable::Cache from ReactionSystem.h.
-
-
-
-
-
+void TExplosionProperties::PreCache(IObject* pParent) // FUNCTION: SHH 0x10357eb0
+{
+	TReactionTable::Cache("r_projectile", 0);
+	if (!m_fxID.IsEmpty())
+		IFXHandleManager::PreCacheEffect(m_fxID);
+}
 
 
 
@@ -138,11 +138,11 @@ void IExplosion::Prop_Serialize() // FUNCTION: SHH 0x103586b0
 
 
 
-// STUB: SHH 0x103586e0 // IExplosion::PreCache requires IFXHandleManager::GetStringTable and TFXIDStringTable::GetGroupFilePath.
-
-
-
-
+void IExplosion::PreCache() // STUB: SHH 0x103586e0 // The TFileName local is two bytes away from its retail stack slot.
+{
+	TFileName name(IFXHandleManager::GetStringTable()->GetGroupFilePath(m_props.m_fxID), LOWERCASE);
+	IStandard->base.pIF->pRes->PreCache(name, RESOURCETYPE_PARTICLE_GROUP, 0);
+}
 
 
 // STUB: SHH 0x10358760 // bool IExplosion::Init(). Body reconstruction is open.
@@ -291,11 +291,11 @@ void IExplosion::Trigger() // FUNCTION: SHH 0x10358bb0 // Verify the matrix copy
 
 
 
-void IExplosion::RemoveFromVictimList(IObject* pObjToRemove) // STUB: SHH 0x103593d0 // Verify the length reload in the loop condition.
+void IExplosion::RemoveFromVictimList(IObject* pObjToRemove) // FUNCTION: SHH 0x103593d0 // Verify the length reload in the loop condition.
 {
 	int victimID = pObjToRemove->GetID();
 	for (int i = 0; i < m_victimList.Length(); ++i)
-		if (m_victimList[i] == victimID)
+		if (victimID == m_victimList[i])
 			m_victimList[i] = 0;
 }
 
@@ -456,11 +456,11 @@ void IExplosion::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& 
 
 
 
-// STUB: SHH 0x10359fa0 // void IExplosion::Event_TakeDamage(TEventParams_TakeDamage& params). Requires the TEventParams_TakeDamage layout.
-
-
-
-
+void IExplosion::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x10359fa0
+{
+	*params.m_healthAfter = *params.m_healthBefore;
+	params.m_bDestroyObject = false;
+}
 
 // STUB: SHH 0x10358220 (no PDB evidence: ?SlayEd_QueryDrawInfo@TExplosionProperties@@QAEXPAUIObject@@AAU?$TArray@PAUTInstRenderData@@@@@Z)
 
@@ -490,6 +490,9 @@ template IExplosion* rtti_cast<IExplosion>(TRTTI*);
 #include "ICharacterCapsules.h"
 // FUNCTION: SHH 0x1035acb0 ??$rtti_cast@UICharacterCapsules@@@@YAPAUICharacterCapsules@@PAUTRTTI@@@Z
 template ICharacterCapsules* rtti_cast<ICharacterCapsules>(TRTTI*);
-// STUB: SHH 0x1035ad20 ??$rtti_cast@UIChunkSystemManager@ChunkSystem@@@@YAPAUIChunkSystemManager@ChunkSystem@@PAUTRTTI@@@Z // Requires the chunk-system manager type in its owning lane.
-// STUB: SHH 0x1035ad90 ?At@?$TArray@UTRegisterCapsule@@@@QAEAAUTRegisterCapsule@@H@Z // Requires TRegisterCapsule from the character-capsule header in the physics-wrapper lane.
-// STUB: SHH 0x1035ae80 ??$Prop_AddGrp__@UGSound@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUGSound@@G0H@Z // Requires the Prop_AddGrp__ template definition from the property lane.
+#include "ChunkSystem.h"
+// FUNCTION: SHH 0x1035ad20 ??$rtti_cast@UIChunkSystemManager@ChunkSystem@@@@YAPAUIChunkSystemManager@ChunkSystem@@PAUTRTTI@@@Z
+template ChunkSystem::IChunkSystemManager* rtti_cast<ChunkSystem::IChunkSystemManager>(TRTTI*);
+// FUNCTION: SHH 0x1035ad90 ?At@?$TArray@UTRegisterCapsule@@@@QAEAAUTRegisterCapsule@@H@Z
+template TRegisterCapsule& TArray<TRegisterCapsule>::At(int);
+// STUB: SHH 0x1035ae80 ??$Prop_AddGrp__@UGSound@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUGSound@@G0H@Z // The template calls GSound::Prop_Serialize(TScriptDef*), which GSound.h declares with a second argument.

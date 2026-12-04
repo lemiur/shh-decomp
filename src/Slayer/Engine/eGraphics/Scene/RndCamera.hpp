@@ -7,11 +7,11 @@
 #include "../../../Standard/StdMathPlane.h"
 #include "../../../Standard/StdMathHomogeneousMatrix.h"
 #include "../ViewportFX/RndVFXManager.h"
-
-
-
-
-
+inline void TRndCameraBase::SetAspectRatio(const float aspectRatio)
+{
+	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
+	_SetAspectRatio(aspectRatio);
+}
 
 inline void TRndCameraBase::SetFOV(const float fov)
 {
@@ -123,5 +123,92 @@ public:
 	static void SetCurrent(TRndCamera* pCamera);
 	static TRndCamera* GetCurrent() { return s_pCurrentCamera; }
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TRndCamera::AddVisualFX(TRndVFX* pFX, const eFXPassType fxPass)
+{
+	ASSERT(pFX);
+	if (!pFX)
+		return;
+
+	m_vfx[fxPass].AddVisualFX(pFX);
+}
 
 #endif

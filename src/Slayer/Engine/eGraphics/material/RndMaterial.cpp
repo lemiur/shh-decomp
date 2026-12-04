@@ -8,7 +8,7 @@
 #include "StdMem_Track.h"
 #include "StdSimple.h"
 #include "StdAssert.h"
-
+#include "../Geometry/RndRenderable.h"
 
 
 #include "RndMaterial_IMM.h"
@@ -445,13 +445,13 @@ void TRndMaterial::ResetDebugHints(const TRndRenderable* pRenderable) // STUB: S
 
 
 
-void* TRndMaterial::LoadParameterBlockFromArchiveBinary(TArchive& archive) // STUB: SHH 0x1105e200 // The shared binary parameter reader declaration is private and retail emits a public symbol.
+void* TRndMaterial::LoadParameterBlockFromArchiveBinary(TArchive& archive) // FUNCTION: SHH 0x1105e200
 {
 	unsigned int blockSize;
 	archive << blockSize;
-	void* pBlock = operator new(blockSize);
-	archive.Serialize(pBlock, blockSize);
-	return pBlock;
+	unsigned char* block = new unsigned char[blockSize];
+	archive.Serialize(block, blockSize);
+	return block;
 
 
 }
@@ -687,50 +687,50 @@ void TRndMaterial::LoadFromArchiveBinary(TArchive& archive, bool ignoreTextures)
 
 
 
-void TRndMaterial::AttachCommonToRenderable(TRndRenderable* pRenderable) // STUB: SHH 0x1105f3f0 // The common attachment flags still need the renderable helper interface.
+void TRndMaterial::AttachCommonToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1105f3f0
 {
 
+	enum { NO_Z_PREPASS = 0x20000000, OPAQUE_MATERIAL = 0x10000000 };
+	pRenderable->m_stateFlags -= NO_Z_PREPASS;
+	pRenderable->m_stateFlags -= OPAQUE_MATERIAL;
+
+
+
+	if (!m_zTest)
+	{
+		pRenderable->DisableZPrePass();
+	}
+
+
+
+
+	if (!m_zWrite)
+	{
+		pRenderable->DisableZPrePass();
+	}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_finalBlendMode != RND_FINALBLEND_REPLACE)
+	{
+		pRenderable->DisableZPrePass();
+	}
+	if (IsOpaque())
+	{
+		pRenderable->m_stateFlags += OPAQUE_MATERIAL;
+	}
 }
 
 
-
-void TRndMaterial::LoadFromArchiveTextInParsingBuffer(TArchive& archive) // STUB: SHH 0x1105f4d0 // The shared parsing-buffer loader declaration is private and retail emits a public static symbol.
+void TRndMaterial::LoadFromArchiveTextInParsingBuffer(TArchive& archive) // FUNCTION: SHH 0x1105f4d0
 {
-	unsigned int size = archive.Length();
-	char* pBuffer = static_cast<char*>(operator new(size + 1));
-	archive.Serialize(pBuffer, size);
-	pBuffer[size] = 0;
-	TRndParser::SetCurrentBuffer(pBuffer);
+	unsigned int bufferLength = archive.Length();
+	char* buffer = new char[bufferLength + 1];
+	archive.Serialize(buffer, bufferLength);
+	buffer[bufferLength] = 0;
+	TRndParser::SetCurrentBuffer(buffer);
 
 
 }
@@ -1411,55 +1411,55 @@ TRndMaterial* TRndMaterial::CreateMaterialByTypeName(char* pMaterialTypeName) //
 
 
 
-TRndMaterial* TRndMaterial::CreateMaterialFromArchive(TArchive& archive) // STUB: SHH 0x11062e90 // The three parser callees require public PC symbols where the shared declaration gives private access.
+TRndMaterial* TRndMaterial::CreateMaterialFromArchive(TArchive& archive) // FUNCTION: SHH 0x11062e90
 {
+
+
+
+
+
 	LoadFromArchiveTextInParsingBuffer(archive);
 	TRndMaterialType materialType = FindMaterialTypeFromParsingBuffer();
-	TRndMaterial* pMaterial = CreateMaterialByType(materialType);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	TRndMaterial* newMaterial = CreateMaterialByType(materialType);
+
+
+
+
+
+
+
+
+
 	unsigned int sysVersion, classVersion;
 	FindMaterialSysAndClassVersionsFromParsingBuffer(sysVersion, classVersion);
-	pMaterial->LoadFromArchive(archive, false);
-	return pMaterial;
+	newMaterial->LoadFromArchive(archive, false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return newMaterial;
 }
 
 

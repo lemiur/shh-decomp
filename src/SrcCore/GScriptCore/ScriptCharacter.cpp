@@ -314,15 +314,15 @@ void scripting::TScriptCharacter::InitInLevel() // FUNCTION: SHH 0x11199530
 
 
 
-
-
-
-
-
-
-
-
-
+void scripting::TScriptCharacter::Cleanup() // STUB: SHH 0x111998e0 // Retail spills the sequence-data pointer before freeing it.
+{
+	m_classifications.Reset();
+	m_mySequences.Reset();
+	m_remappedAnims.Reset();
+	Mem_Free(m_seqData);
+	m_seqData = 0;
+	ClearAndDelete(m_dCachedSounds);
+}
 
 bool scripting::TScriptCharacter::LoadScriptBoundAnimations() // FUNCTION: SHH 0x11199950
 {
@@ -464,6 +464,13 @@ bool scripting::TScriptCharacter::LoadScriptBoundAnimations() // FUNCTION: SHH 0
 
 
 
+const scripting::TCollisionDef* scripting::TScriptCharacter::FindCollisionDef(const TIDString& name) const // FUNCTION: SHH 0x1119a880
+{
+	for (int i = 0; i < m_collision.Length(); ++i)
+		if (m_collision[i].m_name == name)
+			return &m_collision.At(i);
+	return 0;
+}
 
 
 
@@ -495,7 +502,21 @@ bool scripting::TScriptCharacter::LoadScriptBoundAnimations() // FUNCTION: SHH 0
 
 
 
+const scripting::TStickyCapsule* scripting::TScriptCharacter::FindStickyCapDef(const TIDString& name) const // FUNCTION: SHH 0x1119ab10
+{
+	for (int i = 0; i < m_stickyCaps.Length(); ++i)
+		if (m_stickyCaps[i].m_name == name)
+			return &m_stickyCaps.At(i);
+	return 0;
+}
 
+scripting::TStickyCapsule* scripting::TScriptCharacter::GetStickyCapDef(const TIDString& name) // FUNCTION: SHH 0x1119ab90
+{
+	for (int i = 0; i < m_stickyCaps.Length(); ++i)
+		if (m_stickyCaps[i].m_name == name)
+			return &m_stickyCaps.At(i);
+	return 0;
+}
 
 
 
@@ -515,36 +536,15 @@ bool scripting::TScriptCharacter::LoadScriptBoundAnimations() // FUNCTION: SHH 0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int scripting::TStickyCapsule::GetNextCapsule(unsigned int direction) const // FUNCTION: SHH 0x1119acd0
+{
+	for (int i = 0; i < m_capHierarchy.Length(); ++i)
+	{
+		if (direction == m_capHierarchy[i].direction)
+			return m_capHierarchy.At(i).capIndex;
+	}
+	return -1;
+}
 
 
 
@@ -810,11 +810,11 @@ void scripting::TScriptCharacter::SwitchState(int score, bool setAnim) // FUNCTI
 
 
 
-
-
-
-
-
+void scripting::TScriptCharacter::OverrideSequence(short original, short override) // FUNCTION: SHH 0x1119b990
+{
+	m_mySequences.At(original).SetSequence(m_mySequences.At(override).GetSequence());
+	m_mySequences.At(override).SetBaseIndex(original);
+}
 
 void scripting::TScriptCharacter::OverrideSequence(short original, short override, short& overrideVar) // FUNCTION: SHH 0x1119ba00
 {
@@ -1254,3 +1254,46 @@ template void TArray<scripting::TStickyCapsule>::SetAllocLength(int);
 // FUNCTION: SHH 0x111a33d0 ?Allocate@?$TArray@UTSecondaryAnim@TScriptCharacter@scripting@@@@CAPAUTSecondaryAnim@TScriptCharacter@scripting@@H@Z // Its original caller must emit the private TSecondaryAnim return type.
 
 // FUNCTION: SHH 0x1119d740 ??_GTScriptCharacter@scripting@@UAEPAXI@Z
+
+void scripting::TScriptCharacterDef::ConstructAll(TArray<TScriptCharacter*>& dCharacters) // FUNCTION: SHH 0x11198aa0
+{
+	for (TScriptCharacterDef* pDef = m_scriptDefList; pDef; pDef = pDef->m_nextDef)
+		dCharacters.Add(pDef->Construct());
+}
+
+void scripting::TScriptCharacterDef::GetAllNames(TArray<const char*>& dCharacterNames) // FUNCTION: SHH 0x11198ae0
+{
+	for (TScriptCharacterDef* pDef = m_scriptDefList; pDef; pDef = pDef->m_nextDef)
+		dCharacterNames.Add(pDef->m_scriptName);
+}
+
+void scripting::TScriptCharacter::GetHierarchyNames(TArray<const char*>& names) // FUNCTION: SHH 0x1119d6a0
+{
+	names.Add("base");
+}
+
+// STUB: SHH 0x1119d780 ??1TSequenceMapping@scripting@@QAE@XZ // Needs the sequence-mapping caller that emits the implicit destructor.
+// FUNCTION: SHH 0x1119d7a0 ??1TCollisionDef@scripting@@QAE@XZ
+
+// FUNCTION: SHH 0x1119d7c0 ??1TStickyCapsule@scripting@@QAE@XZ
+// FUNCTION: SHH 0x111a0cf0 ??0TStickyCapsule@scripting@@QAE@ABU01@@Z
+// FUNCTION: SHH 0x111a30e0 ??$UninitializedCopy@PAUTStickyCapsule@scripting@@PAU12@@opt@@YAXPAUTStickyCapsule@scripting@@00@Z
+// FUNCTION: SHH 0x111a3980 ??$Move@PAUTSequenceMapping@scripting@@PAU12@@opt@@YAXPAUTSequenceMapping@scripting@@00@Z
+// FUNCTION: SHH 0x111a3c60 ??$Move@PAUTCollisionDef@scripting@@PAU12@@opt@@YAXPAUTCollisionDef@scripting@@00@Z
+// FUNCTION: SHH 0x111a4790 ??4TStickyCapsule@scripting@@QAEAAU01@ABU01@@Z
+// FUNCTION: SHH 0x111a4940 ??$MoveOpt@PAUTStickyCapsule@scripting@@PAU12@@detail@opt@@YAXPAUTStickyCapsule@scripting@@00U?$IsPODTag@$0A@@01@@Z
+
+scripting::TSequence* scripting::TScriptCharacter::FindSequence(const char* seqName) const // FUNCTION: SHH 0x1119c250
+{
+	return FindSequence(TIDStringLiteral(seqName));
+}
+
+scripting::TSequence* scripting::TScriptCharacter::FindSequence(const TIDString& seqName) const // STUB: SHH 0x1119c2c0 // The return and name-comparison temporaries still differ.
+{
+	for (int i = 0; i < m_mySequences.Length(); ++i)
+	{
+		if (m_mySequences.At(i).IsValid() && m_mySequences.At(i).GetName() == seqName)
+			return m_mySequences.At(i).GetSequence();
+	}
+	return 0;
+}

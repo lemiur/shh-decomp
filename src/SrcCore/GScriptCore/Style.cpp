@@ -23,8 +23,8 @@ float scripting::TStyle::x_5Anim;
 
 // GLOBAL: SHH 0x11eb36d4
 float scripting::TStyle::y_5Anim;
-
-
+#include "StdMathInclude.h"
+#include "../GMesh/GMAnimMesh.h"
 
 
 
@@ -55,12 +55,12 @@ void scripting::TStyle::Reset(bool clearrefs) // FUNCTION: SHH 0x111ad720
 
 
 
-
-
-
-
-
-
+void scripting::TStyle::AddMissingAnim(const char* missing) // FUNCTION: SHH 0x111ad7b0
+{
+	TArray<const char*> arrayOfOne;
+	arrayOfOne.Add(missing);
+	AddMissingAnims(arrayOfOne);
+}
 
 
 
@@ -114,9 +114,9 @@ scripting::TStyle::~TStyle() // FUNCTION: SHH 0x111adac0
 	FreeAnimations(false);
 }
 
-void scripting::TStyle::FreeAnimations(bool Force) // STUB: SHH 0x111adb20 // The unlock loop awaits instruction and stack-slot verification.
+void scripting::TStyle::FreeAnimations(bool Force) // STUB: SHH 0x111adb20 // The length and array access temporaries occupy different frame slots.
 {
-	for (unsigned int i = 0; i < static_cast<unsigned int>(m_animRef.Length()); ++i)
+	for (unsigned int i = 0; i < m_animRef.Length(); ++i)
 	{
 		TResource_Base* pResource = m_animRef.At(i).hAnim.GetResourceBase();
 
@@ -240,6 +240,41 @@ void scripting::TStyle::AddAnimRef(const TAnimRef& animref) // FUNCTION: SHH 0x1
 
 
 
+float scripting::TStyle::GetLength() // FUNCTION: SHH 0x111ae0e0
+{
+	if (m_animIndex >= 0)
+		return TAnimationAPI::Anim_GetLength(m_animRef[0].hAnim);
+	else if (m_children.Length() > 0)
+		return m_children[0].GetLength();
+
+	return -1.0f;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+float scripting::TStyle::GetTime(TAnimPlayState* playstate) // FUNCTION: SHH 0x111ae280
+{
+	if (m_animIndex >= 0)
+		return playstate->m_entries[m_animIndex].m_time;
+
+	return m_children[0].GetTime(playstate);
+}
 
 
 
@@ -260,47 +295,12 @@ void scripting::TStyle::AddAnimRef(const TAnimRef& animref) // FUNCTION: SHH 0x1
 
 
 
+void scripting::TStyle::GenerateNames(const char* name, TArray<TString>& outnames) // FUNCTION: SHH 0x111ae350
+{
+	TString stringNames(name);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	stringNames.GetMultiDelimited(outnames, 3, ", \t", false);
+}
 
 
 
@@ -1029,9 +1029,9 @@ void scripting::TStyle::InitializeStyleNAnim() // FUNCTION: SHH 0x111af3a0
 
 
 
-void scripting::TStyle::SetParams2Anim(float x) // STUB: SHH 0x111b1750 // The shared float min and max helpers emit a different comparison and branch sequence.
+void scripting::TStyle::SetParams2Anim(float x) // STUB: SHH 0x111b1750 // The mixed-precision clamp still writes its result to a different destination.
 {
-	x_2Anim = MMin(MMax(x, 0.0f), 1.0f);
+	x_2Anim = MathMin(MathMax(x, 0.0), 1.0);
 }
 
 
@@ -1082,9 +1082,9 @@ void scripting::TStyle::SetParams1AnimAnd1Additive(float x) // FUNCTION: SHH 0x1
 
 
 
-void scripting::TStyle::SetParams3Anim(float x) // STUB: SHH 0x111b1a60 // The shared float min and max helpers emit a different comparison and branch sequence.
+void scripting::TStyle::SetParams3Anim(float x) // STUB: SHH 0x111b1a60 // The mixed-precision clamp still writes its result to a different destination.
 {
-	x_3Anim = MMin(MMax(x, -1.0f), 1.0f);
+	x_3Anim = MathMin(MathMax(x, -1.0), 1.0);
 }
 
 
@@ -1174,10 +1174,10 @@ void scripting::TStyle::SetParams4Anim(float angle) // FUNCTION: SHH 0x111b1c50
 
 
 
-void scripting::TStyle::SetParams4AnimAndCenter(float x, float y) // STUB: SHH 0x111b1fb0 // The shared float min and max helpers emit a different comparison and branch sequence.
+void scripting::TStyle::SetParams4AnimAndCenter(float x, float y) // STUB: SHH 0x111b1fb0 // The mixed-precision clamp still writes its result to a different destination.
 {
-	x_4AnimAndCenter = MMin(MMax(x, -1.0f), 1.0f);
-	y_4AnimAndCenter = MMin(MMax(y, -1.0f), 1.0f);
+	x_4AnimAndCenter = MathMin(MathMax(x, -1.0), 1.0);
+	y_4AnimAndCenter = MathMin(MathMax(y, -1.0), 1.0);
 }
 
 
@@ -1215,10 +1215,10 @@ void scripting::TStyle::SetParams4AnimAndCenter(float x, float y) // STUB: SHH 0
 
 
 
-void scripting::TStyle::SetParams5Anim(float x, float y) // STUB: SHH 0x111b22b0 // The shared float min and max helpers emit a different comparison and branch sequence.
+void scripting::TStyle::SetParams5Anim(float x, float y) // STUB: SHH 0x111b22b0 // The mixed-precision clamp still writes its result to a different destination.
 {
-	x_5Anim = MMin(MMax(x, -1.0f), 1.0f);
-	y_5Anim = MMin(MMax(y, -1.0f), 1.0f);
+	x_5Anim = MathMin(MathMax(x, -1.0), 1.0);
+	y_5Anim = MathMin(MathMax(y, -1.0), 1.0);
 }
 
 

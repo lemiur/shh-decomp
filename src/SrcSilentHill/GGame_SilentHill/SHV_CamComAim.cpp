@@ -1,10 +1,10 @@
+#include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "SHV_CamComAim.h"
 #include "StdDynArray.hpp"
 #include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
-
 #include <limits.h>
-
+// include: c:\slayer\PC
 
 
 
@@ -1311,4 +1311,4 @@ template void TArray<TCamComAim::TSHVCamComAimPath>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10cf85d0 ??$MoveOpt@PAUTSHVCamComAimPath@TCamComAim@@PAU12@@detail@opt@@YAXPAUTSHVCamComAimPath@TCamComAim@@00U?$IsPODTag@$0A@@01@@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10cf86c0 ??$MoveOpt@PAUTSHVCamComAimWaypoint@TCamComAim@@PAU12@@detail@opt@@YAXPAUTSHVCamComAimWaypoint@TCamComAim@@00U?$IsPODTag@$0A@@01@@Z // Awaiting the owning inline or template body.
 
-// STUB: SHH 0x10cf2bd0 static ValidateName // Assertion file-path spelling differs from retail.
+// FUNCTION: SHH 0x10cf2bd0 static ValidateName

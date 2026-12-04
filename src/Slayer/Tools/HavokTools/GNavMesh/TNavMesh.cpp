@@ -763,12 +763,11 @@ void TNavMesh::AddSceneSectorForExport(const TArray<TVector>& vertices, TArray<T
 	m_AreaList.At(areaidx).BuildArea(areaidx, vertices, surfaceOptions, edgeOptions);
 }
 
-bool TNavMesh::HasValidData() // STUB: SHH 0x108a9170 // The area traversal differs in two instruction bytes.
+bool TNavMesh::HasValidData() // FUNCTION: SHH 0x108a9170
 {
 	for (int i = 0, nAreas = m_AreaList.Length(); i < nAreas; ++i)
-		{
-		TNMArea* pArea = &m_AreaList.At(i);
-		if (pArea->m_FaceList.Length() > 0)
+	{
+		if (m_AreaList[i].m_FaceList.Length() > 0)
 			return true;
 	}
 	return false;
@@ -870,9 +869,9 @@ void TNavMesh::SaveToArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x108abb50 ?OnHeapSwitch@?$TArray@UTNMArea@@@@UAEXXZ
 // FUNCTION: SHH 0x108abb90 ?OnHeapReset@?$TArray@UTNMArea@@@@UAEXXZ
 // FUNCTION: SHH 0x108abc60 ?Add@?$TArray@UTNMArea@@@@QAEHABUTNMArea@@@Z
-// STUB: SHH 0x108abed0 ??$?6UTNMArea@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMArea@@@@@Z // The shared array serializer differs in element and archive helper expansions.
+// FUNCTION: SHH 0x108abed0 ??$?6UTNMArea@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMArea@@@@@Z
 // FUNCTION: SHH 0x108ac090 ?Binary_Serialize@TNMArea@@QAEXAAUTArchive@@@Z
-// STUB: SHH 0x108ac160 ??$?6UTNMEdge@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMEdge@@@@@Z // The shared array serializer differs in element and archive helper expansions.
+// FUNCTION: SHH 0x108ac160 ??$?6UTNMEdge@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMEdge@@@@@Z
 // FUNCTION: SHH 0x108ac290 ??0TNMEdge@@QAE@XZ
 // FUNCTION: SHH 0x108ac310 ?Binary_Serialize@TNMEdge@@QAEXAAUTArchive@@@Z
 // STUB: SHH 0x108ac3e0 ??$?6UTNMFace@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMFace@@@@@Z // The shared array serializer differs in element and archive helper expansions.

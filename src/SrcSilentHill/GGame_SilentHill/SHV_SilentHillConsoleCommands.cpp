@@ -11,3 +11,9 @@ template void TArray<TDialogueTreeResponse*>::Add<TDialogueTreeResponse* const*>
 template void TArray<TDialogueTreeResponse*>::Add(TArray<TDialogueTreeResponse*> const&);
 // FUNCTION: SHH 0x10df7270 ??4?$TArray@PAUTDialogueTreeResponse@@@@QAEAAU0@ABU0@@Z
 template TArray<TDialogueTreeResponse*>& TArray<TDialogueTreeResponse*>::operator=(TArray<TDialogueTreeResponse*> const&);
+
+#include "SHV_DialogueTreeSystem.h"
+#include "StdRTTI.h"
+
+// FUNCTION: SHH 0x10df7350 ??$rtti_cast@UIDialogueTree@@@@YAPAUIDialogueTree@@PAUTRTTI@@@Z
+template IDialogueTree* rtti_cast<IDialogueTree>(TRTTI*);

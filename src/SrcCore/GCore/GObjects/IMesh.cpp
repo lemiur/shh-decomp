@@ -9,7 +9,7 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
-
+#include "GO.h"
 INSTANCE_IMPLEMENT(IMesh, IEntity) // FUNCTION: SHH 0x104185c0 // FUNCTION: SHH 0x104185d0 // FUNCTION: SHH 0x104185e0 // FUNCTION: SHH 0x104185f0 // FUNCTION: SHH 0x10418600
 
 bool IMesh::UsesPropertyType(mesh::TPropertiesBaseContainer* container) const // FUNCTION: SHH 0x1041a0c0
@@ -95,6 +95,12 @@ TRGB IMesh::QueryWireColor() const // FUNCTION: SHH 0x1041d5a0
 	return TRGB(0.8f, 0.8f, 0.8f);
 }
 
+void IMesh::Event_ChunkDamage(ChunkSystem::TChunk* chunk, TEventParams_TakeDamage& params) // FUNCTION: SHH 0x1041de70
+{
+	if (params.m_pDamage)
+		m_breakController.TakeDamage(*params.m_pDamage);
+}
+
 void IMesh::HandleExplosion() // FUNCTION: SHH 0x1041e140
 {
 	if (m_eExplosion != -1)
@@ -112,6 +118,24 @@ bool IMesh::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x1041e180
 // STUB: SHH 0x104221e0 ?GetParentTypeInfo@IMesh@@UBE?AUTTypeInfoPrim@@XZ
 // STUB: SHH 0x10422210 ?GetTypeName@IMesh@@UAEPBDXZ
 // STUB: SHH 0x10422230 ?IsEditorType@IMesh@@UBE_NXZ
+bool IMesh::Breakable() // STUB: SHH 0x1041e2f0
+{
+	return m_breakController.Breakable() && m_bAllowBreak;
+}
+
+void IMesh::Trigger() // FUNCTION: SHH 0x1041e340
+{
+	if (m_breakController.Breakable())
+	{
+		TGDamage damage = m_breakController.CreateBreakDamage(this, 0);
+		TGO::Object_Damage(this, damage);
+	}
+	else
+	{
+		IObject::Trigger();
+	}
+}
+
 // STUB: SHH 0x10422240 ??_EIMesh@@UAEPAXI@Z
 // FUNCTION: SHH 0x10429390 ??_G?$TScriptDefTemplate@UIMesh@@@@UAEPAXI@Z
 
@@ -309,3 +333,7 @@ template TTypeInfoPrim TScriptDefTemplate<IMeshVariationManager>::GetTypeInfo();
 template IInstance* TScriptDefTemplate<IMeshVariationManager>::CreateDefaultInstance();
 // FUNCTION: SHH 0x10424060 ??_G?$TArray@UTMesh@TXML@IMeshVariationManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10424580 ??_E?$TArray@UTVariation@TMesh@TXML@IMeshVariationManager@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10425640 ??1TVariation@TMesh@TXML@IMeshVariationManager@@QAE@XZ
+// STUB: SHH 0x10428460 ??$Serialize@UTXML@IMeshVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXML@IMeshVariationManager@@AAUTArchive@@@Z // The generated serializer has different frame slots for the XML dispatch.
+template void TXMLPropertyTextStreamWriter::Serialize<IMeshVariationManager::TXML>(TXMLPropertyFormatter&, char const*, IMeshVariationManager::TXML&, TArchive&);

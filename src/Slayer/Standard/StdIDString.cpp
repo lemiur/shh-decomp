@@ -68,19 +68,19 @@ namespace
 
 
 
-
-void* TIDStringsRegistry::_NodeAllocCallback(int size) // STUB: SHH 0x10c95460 // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body.
+void* TIDStringsRegistry::_NodeAllocCallback(int nSize) // FUNCTION: SHH 0x10c95460
 {
 	ASSERT(0);
 	return 0;
 }
 
 
-void TIDStringsRegistry::_NodeDeallocCallback(void* pData, int size) // STUB: SHH 0x10c954a0 // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body.
+
+void TIDStringsRegistry::_NodeDeallocCallback(void* p, int nSize) // FUNCTION: SHH 0x10c954a0
 {
-	THashNode* pNode = static_cast<THashNode*>(pData);
-	unsigned int length = StrLen(pNode->object.value);
-	StringsManager::Deallocate(pData, size + length + 1);
+	THashNode* pDestroyNode = static_cast<THashNode*>(p);
+	unsigned int nStringLen = StrLen(pDestroyNode->object.value);
+	StringsManager::Deallocate(p, nSize + nStringLen + 1);
 }
 
 

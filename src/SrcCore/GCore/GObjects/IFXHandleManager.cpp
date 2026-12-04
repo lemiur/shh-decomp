@@ -9,6 +9,7 @@
 #include "StdTimer.h"
 // GLOBAL: SHH 0x11aa0470
 TFXIDStringTable* IFXHandleManager::m_pIDTable;
+#include "IFXGroup.h"
 
 
 
@@ -22,14 +23,13 @@ TFXIDStringTable* IFXHandleManager::m_pIDTable;
 
 
 
-
-
-
-
-
-
-
-
+static void AssertFXGroup(const char* groupName, const char* ownerTypeName, int groupId, int state) // STUB: SHH 0x1072b640 static AssertFXGroup // The warning's variadic boolean arguments still lower differently.
+{
+	bool bGroupFound = rtti_cast<IFXGroup>(TGO::GetObject(groupId, false)) != 0;
+	bool bStateActive = state == FX_STATE_ACTIVE;
+	if (!bGroupFound || !bStateActive)
+		Warning(WARNING_Programming, TString("FXHandle that has been released is being used ('%s', '%s')!. (%d, %d)", groupName, ownerTypeName, bGroupFound, bStateActive));
+}
 
 
 
@@ -322,94 +322,94 @@ TFXHandle::~TFXHandle() // FUNCTION: SHH 0x1072b010
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// TFXHandle::Tick
+void TFXHandle::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1072b4c0
+{
+	if (!m_persistent)
+	{
+		if (!IsEffectActive())
+			m_active = false;
+	}
+	else if (m_pVerificationNode && !m_pVerificationNode->Validated())
+	{
+		m_active = false;
+	}
+}
+
+
+
+
+// TFXHandle::ForceTick
+void TFXHandle::ForceTick() // FUNCTION: SHH 0x1072b520
+{
+	TGTickParams params;
+	params.elapsed = 1.0f / 60.0f;
+	m_pFXGroup->Tick(params);
+}
+
+// TFXHandle::Release
+void TFXHandle::Release() // FUNCTION: SHH 0x1072b580
+{
+	if (m_pFXGroup && !TGO::GameShuttingDown() && !TGO::IsMapUnloading())
+		TGO::Object_Delete(m_pFXGroup);
+	m_active = false;
+	m_ghosted = false;
+	m_persistent = false;
+	m_ownerID = 0;
+	m_pFXGroup = 0;
+	m_pVerificationNode = 0;
+	m_id = 0;
+}
+
+void TFXHandle::Validate() // FUNCTION: SHH 0x1072b600
+{
+	AssertFXGroup(*m_lastFXGroupName, m_ownerTypeName, m_fxGroupID, m_state);
+}
+
+
+
+
+
+
+
+void TFXHandle::SetGhosted(bool ghosted) // FUNCTION: SHH 0x1072b760
+{
+	AssertFXGroup(*m_lastFXGroupName, m_ownerTypeName, m_fxGroupID, m_state);
+	if (ghosted != m_ghosted)
+	{
+		m_ghosted = ghosted;
+		if (m_ghosted)
+			m_pFXGroup->Ghost();
+		else
+			m_pFXGroup->UnGhost();
+	}
+}
+
+
+void TFXHandle::ProcEvent(const TFXEvent& event) // FUNCTION: SHH 0x1072b7f0
+{
+	AssertFXGroup(*m_lastFXGroupName, m_ownerTypeName, m_fxGroupID, m_state);
+	if (m_pFXGroup)
+		m_pFXGroup->SendEvent(event);
+}
+void TFXHandle::SetPosition(const TVector& pos) { if (m_pFXGroup) m_pFXGroup->SetAbsPosition(pos); } // FUNCTION: SHH 0x1072b850
+
+void TFXHandle::SetPosition(const TMatrix4& pos) { if (m_pFXGroup) m_pFXGroup->SetAbsPosition(pos); } // FUNCTION: SHH 0x1072b880
+
+void TFXHandle::UpdatePosition(const TVector& pos) { if (m_pFXGroup) m_pFXGroup->UpdatePosition(pos); } // FUNCTION: SHH 0x1072b8b0
+
+void TFXHandle::UpdatePosition(const TMatrix4& pos) { if (m_pFXGroup) m_pFXGroup->UpdatePosition(pos); } // FUNCTION: SHH 0x1072b8e0
+
+void TFXHandle::SetProgrammableModulator(int programIdx, float val) { if (m_pFXGroup) m_pFXGroup->SetProgrammableModulator(programIdx, val); } // FUNCTION: SHH 0x1072b910
+
+
+bool TFXHandle::IsEffectActive() const // FUNCTION: SHH 0x1072b940
+{
+	AssertFXGroup(*m_lastFXGroupName, m_ownerTypeName, m_fxGroupID, m_state);
+	if (!m_pFXGroup)
+		return false;
+	return m_pFXGroup->IsActive();
+}
 
 
 
@@ -771,24 +771,24 @@ void IFXHandleManager::FreeHandle(TFXHandle* pHandle) // STUB: SHH 0x1072c710
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// TFXHandlePool::Reset
+void TFXHandlePool::Reset() // FUNCTION: SHH 0x1072cc70
+{
+	for (unsigned int i = 0; i < MaxHandles; ++i)
+	{
+		if (m_pool[i].GetFXGroup())
+		{
+			IFXGroup* pFXGroup = m_pool[i].GetFXGroup();
+			pFXGroup->KillParticles();
+			pFXGroup->GetGroupInstance().Clear();
+			pFXGroup->Reset();
+		}
+		m_pool[i].Release();
+		m_pool[i].m_state = FX_STATE_FREE;
+		m_freeList[i] = &m_pool[i];
+	}
+	m_numFree = MaxHandles;
+}
 
 
 
@@ -843,3 +843,6 @@ template TTypeInfoPrim TScriptDefTemplate<IFXHandleManager>::GetTypeInfo();
 // FUNCTION: SHH 0x1072e040 ?CreateDefaultInstance@?$TScriptDefTemplate@UIFXHandleManager@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IFXHandleManager>::CreateDefaultInstance();
 // FUNCTION: SHH 0x1072e1e0 ??_E?$TScriptDefTemplate@UIFXHandleManager@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x1072dcb0 ??$rtti_cast@UIFXGroup@@@@YAPAUIFXGroup@@PAUTRTTI@@@Z
+template IFXGroup* rtti_cast<IFXGroup>(TRTTI*);

@@ -1,3 +1,4 @@
+#include <RndCamera.hpp>
 #include "XMLSpecialFXManager.h"
 #include <XMLSpecialFXStateManager.hpp>
 #include "InstanceManager.h"
@@ -14,8 +15,7 @@ static const char* s_effectNames[XML_SFX_COUNT] =
 	"SFX_CinemaFilterBloom", "SFX_CinemaFilterGrain", "SFX_CinemaFilterDepthOfField", "SFX_MotionBlur", "SFX_HeatHaze"
 };
 INSTANCE_IMPLEMENT(TXMLSpecialFXManager, IObject) // FUNCTION: SHH 0x10818060 // FUNCTION: SHH 0x10818070 // FUNCTION: SHH 0x10818080 // FUNCTION: SHH 0x10818090 // FUNCTION: SHH 0x108180a0
-
-
+// include: c:\slayer\pc\slayer\engine\egraphics\scene
 XMLSpecialFXType GetEffectEnumeration(const char* pEffectTypeName) // FUNCTION: SHH 0x108180e0
 {
 
@@ -26,21 +26,21 @@ XMLSpecialFXType GetEffectEnumeration(const char* pEffectTypeName) // FUNCTION: 
 	return XML_SFX_NONE;
 }
 
-int GetEffectsGroup(const char* pLabel, const TXMLEffectsGroupManager& groupManger) // STUB: SHH 0x10818130
+int GetEffectsGroup(const char* pLabel, const TXMLEffectsGroupManager& groupManger) // FUNCTION: SHH 0x10818130
 {
 
-	int count = groupManger.m_effectsGroup.Length();
-	int index = -1;
+	int numEffectsGroups = groupManger.m_effectsGroup.Length();
+	int groupIdx = -1;
 
-	for (int i = 0; i < count; ++i)
+	for (int i = 0; i < numEffectsGroups; ++i)
 	{
-		if (StrICmp(*groupManger.m_effectsGroup.At(i)->m_name, pLabel) == 0)
+		if (StrICmp(groupManger.m_effectsGroup[i]->m_name.GetBufPtr(), pLabel) == 0)
 		{
-			index = i;
+			groupIdx = i;
 			break;
 		}
 	}
-	return index;
+	return groupIdx;
 }
 TXMLSpecialFXManager::TXMLSpecialFXManager() // FUNCTION: SHH 0x108181a0
 {	TPersistentDataPrim::DebugLog("TPersistentData init", __FILE__, __LINE__); TPersistentData<TXMLStateManager>::Init();
@@ -303,15 +303,15 @@ bool TXMLSpecialFXManager::SetTriggerableEffect(const char* effectTypeName, cons
 
 
 
-bool TXMLSpecialFXManager::SetEffect(const char* groupName, const char* effectTypeName, const char* effectName, int channel) // STUB: SHH 0x10818e60
+bool TXMLSpecialFXManager::SetEffect(const char* groupName, const char* effectTypeName, const char* effectName, int channel) // STUB: SHH 0x10818e60 // The inlined array length and indexed lookup use different stack slots.
 {
-	int groupIdx = GetEffectsGroup(groupName, m_effectsGroupMgr);
-	if (groupIdx == -1)
+	int subGroupID = GetEffectsGroup(groupName, m_effectsGroupMgr);
+	if (subGroupID == -1)
 	{
 		Warning(WARNING_FXArt, TString("Attempting to set an effect from a non existant group.", groupName));
 		return false;
 	}
-	TXMLEffectsGroup* pGroup = m_effectsGroupMgr.m_effectsGroup.At(groupIdx);
+	TXMLEffectsGroup* pGroup = m_effectsGroupMgr.m_effectsGroup.At(subGroupID);
 
 
 	TArray<int> indices;
@@ -430,11 +430,11 @@ void TXMLSpecialFXManager::GetEffectInGroup(TXMLEffectsGroup* pGroup, const char
 }
 
 
-
-
-
-
-
+// TXMLSpecialFXManager::SerializeConsoleDbgInfo
+void TXMLSpecialFXManager::SerializeConsoleDbgInfo(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x10819590
+{
+	f.SerializeFXGroup(&m_effectsGroupMgr);
+}
 
 bool TXMLSpecialFXManager::SetEditorEffect(bool triggerable, const char* groupName, const char* effectName) // STUB: SHH 0x108195b0
 {
@@ -825,19 +825,28 @@ template IInstance* TScriptDefTemplate<TXMLSpecialFXManager>::CreateDefaultInsta
 // FUNCTION: SHH 0x108250a0 ??1?$DisplayObjectBase@UTMotionBlurFX@@@@QAE@XZ
 // FUNCTION: SHH 0x10825230 ?Init@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXDepthOfField@@UTDepthOfFieldFX@@$00@@UAEXPBUTXMLSpecialFX@@@Z
 // FUNCTION: SHH 0x108252b0 ?Release@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXDepthOfField@@UTDepthOfFieldFX@@$00@@UAEXXZ
+// FUNCTION: SHH 0x10825340 ?UpdateEffect@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXDepthOfField@@UTDepthOfFieldFX@@$00@@EAEXXZ
 // FUNCTION: SHH 0x10825480 ?Init@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXFog@@UTFogFX@@$0A@@@UAEXPBUTXMLSpecialFX@@@Z
 // FUNCTION: SHH 0x10825500 ?Release@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXFog@@UTFogFX@@$0A@@@UAEXXZ
+// FUNCTION: SHH 0x10825590 ?UpdateEffect@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXFog@@UTFogFX@@$0A@@@EAEXXZ
 // FUNCTION: SHH 0x108256d0 ?Init@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterTintFX@@$00@@UAEXPBUTXMLSpecialFX@@@Z
 // FUNCTION: SHH 0x10825750 ?Release@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterTintFX@@$00@@UAEXXZ
+// FUNCTION: SHH 0x108257e0 ?UpdateEffect@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterTintFX@@$00@@EAEXXZ
 // FUNCTION: SHH 0x10825920 ?Init@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXHeatHaze@@UTHeatHazeFX@@$00@@UAEXPBUTXMLSpecialFX@@@Z
 // FUNCTION: SHH 0x108259a0 ?Release@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXHeatHaze@@UTHeatHazeFX@@$00@@UAEXXZ
+// FUNCTION: SHH 0x10825a30 ?UpdateEffect@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXHeatHaze@@UTHeatHazeFX@@$00@@EAEXXZ
 // FUNCTION: SHH 0x10825b70 ?Init@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterBrightnessFX@@$00@@UAEXPBUTXMLSpecialFX@@@Z
 // FUNCTION: SHH 0x10825bf0 ?Release@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterBrightnessFX@@$00@@UAEXXZ
+// FUNCTION: SHH 0x10825c80 ?UpdateEffect@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterBrightnessFX@@$00@@EAEXXZ
 // FUNCTION: SHH 0x10825dc0 ?Init@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterToneMapFX@@$00@@UAEXPBUTXMLSpecialFX@@@Z
 // FUNCTION: SHH 0x10825e40 ?Release@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterToneMapFX@@$00@@UAEXXZ
+// FUNCTION: SHH 0x10825ed0 ?UpdateEffect@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterToneMapFX@@$00@@EAEXXZ
 // FUNCTION: SHH 0x10826010 ?Init@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterBloomFX@@$00@@UAEXPBUTXMLSpecialFX@@@Z
 // FUNCTION: SHH 0x10826090 ?Release@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterBloomFX@@$00@@UAEXXZ
+// FUNCTION: SHH 0x10826120 ?UpdateEffect@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterBloomFX@@$00@@EAEXXZ
 // FUNCTION: SHH 0x10826260 ?Init@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterDepthOfFieldFX@@$00@@UAEXPBUTXMLSpecialFX@@@Z
 // FUNCTION: SHH 0x108262e0 ?Release@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterDepthOfFieldFX@@$00@@UAEXXZ
+// FUNCTION: SHH 0x10826370 ?UpdateEffect@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterDepthOfFieldFX@@$00@@EAEXXZ
 // FUNCTION: SHH 0x108264b0 ?Init@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterGrainFX@@$00@@UAEXPBUTXMLSpecialFX@@@Z
 // FUNCTION: SHH 0x10826530 ?Release@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterGrainFX@@$00@@UAEXXZ
+// FUNCTION: SHH 0x108265c0 ?UpdateEffect@?$TXML_SFX_SharedRNDVFX_DisplayObj@UTRndVFXCinemaFilters@@UTCinemaFilterGrainFX@@$00@@EAEXXZ

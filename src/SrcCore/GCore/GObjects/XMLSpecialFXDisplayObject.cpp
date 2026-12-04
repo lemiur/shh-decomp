@@ -349,3 +349,42 @@ bool TXML_SFX_HeatHaze_DisplayObj::Tick(float elapsed) // FUNCTION: SHH 0x108092
 	}
 	return true;
 }
+
+// FUNCTION: SHH 0x10809d50 ?PushNewState@?$DisplayObjectBase@UTWeatherParticleFogFX@@@@UAEXPBUTXMLSpecialFX@@H@Z
+template void DisplayObjectBase<TWeatherParticleFogFX>::PushNewState(TXMLSpecialFX const*, int);
+// FUNCTION: SHH 0x10809f10 ?PushNewState@?$DisplayObjectBase@UTWeatherRainFX@@@@UAEXPBUTXMLSpecialFX@@H@Z
+template void DisplayObjectBase<TWeatherRainFX>::PushNewState(TXMLSpecialFX const*, int);
+// FUNCTION: SHH 0x1080a0c0 ?PushNewState@?$DisplayObjectBase@UTWeatherSnowFX@@@@UAEXPBUTXMLSpecialFX@@H@Z
+template void DisplayObjectBase<TWeatherSnowFX>::PushNewState(TXMLSpecialFX const*, int);
+// FUNCTION: SHH 0x1080a270 ?Tick@?$DisplayObjectBase@UTMotionBlurFX@@@@UAE_NM@Z
+template bool DisplayObjectBase<TMotionBlurFX>::Tick(float);
+// FUNCTION: SHH 0x1080a3c0 ?Tick@?$DisplayObjectBase@UTHeatHazeFX@@@@UAE_NM@Z
+template bool DisplayObjectBase<THeatHazeFX>::Tick(float);
+// FUNCTION: SHH 0x1080a510 ?GetHightestEnabledChannel@?$DisplayObjectBase@UTWeatherParticleFogFX@@@@IAEHXZ
+template int DisplayObjectBase<TWeatherParticleFogFX>::GetHightestEnabledChannel();
+// FUNCTION: SHH 0x1080a5c0 ?EnableChannel@?$DisplayObjectBase@UTWeatherParticleFogFX@@@@IAEXH@Z
+template void DisplayObjectBase<TWeatherParticleFogFX>::EnableChannel(int);
+// FUNCTION: SHH 0x1080a650 ?SetupTransitionToChannel@?$DisplayObjectBase@UTWeatherParticleFogFX@@@@IAEXH@Z
+template void DisplayObjectBase<TWeatherParticleFogFX>::SetupTransitionToChannel(int);
+// FUNCTION: SHH 0x1080a760 ?GetHightestEnabledChannel@?$DisplayObjectBase@UTWeatherRainFX@@@@IAEHXZ
+template int DisplayObjectBase<TWeatherRainFX>::GetHightestEnabledChannel();
+// FUNCTION: SHH 0x1080a810 ?EnableChannel@?$DisplayObjectBase@UTWeatherRainFX@@@@IAEXH@Z
+template void DisplayObjectBase<TWeatherRainFX>::EnableChannel(int);
+// FUNCTION: SHH 0x1080a8a0 ?SetupTransitionToChannel@?$DisplayObjectBase@UTWeatherRainFX@@@@IAEXH@Z
+template void DisplayObjectBase<TWeatherRainFX>::SetupTransitionToChannel(int);
+// FUNCTION: SHH 0x1080a9a0 ?GetHightestEnabledChannel@?$DisplayObjectBase@UTWeatherSnowFX@@@@IAEHXZ
+template int DisplayObjectBase<TWeatherSnowFX>::GetHightestEnabledChannel();
+// FUNCTION: SHH 0x1080aa50 ?EnableChannel@?$DisplayObjectBase@UTWeatherSnowFX@@@@IAEXH@Z
+template void DisplayObjectBase<TWeatherSnowFX>::EnableChannel(int);
+// FUNCTION: SHH 0x1080aae0 ?SetupTransitionToChannel@?$DisplayObjectBase@UTWeatherSnowFX@@@@IAEXH@Z
+template void DisplayObjectBase<TWeatherSnowFX>::SetupTransitionToChannel(int);
+// FUNCTION: SHH 0x1080abe0 ?GetHightestEnabledChannel@?$DisplayObjectBase@UTMotionBlurFX@@@@IAEHXZ
+template int DisplayObjectBase<TMotionBlurFX>::GetHightestEnabledChannel();
+// FUNCTION: SHH 0x1080ac90 ?CalculateNormalizedInterpolant@?$DisplayObjectBase@UTMotionBlurFX@@@@IAEMXZ
+template float DisplayObjectBase<TMotionBlurFX>::CalculateNormalizedInterpolant();
+// FUNCTION: SHH 0x1080adc0 ?GetHightestEnabledChannel@?$DisplayObjectBase@UTHeatHazeFX@@@@IAEHXZ
+template int DisplayObjectBase<THeatHazeFX>::GetHightestEnabledChannel();
+// FUNCTION: SHH 0x1080ae70 ?CalculateNormalizedInterpolant@?$DisplayObjectBase@UTHeatHazeFX@@@@IAEMXZ
+template float DisplayObjectBase<THeatHazeFX>::CalculateNormalizedInterpolant();
+
+// FUNCTION: SHH 0x108097a0 ??0Settings@TRndWeatherFog@@QAE@ABU01@@Z

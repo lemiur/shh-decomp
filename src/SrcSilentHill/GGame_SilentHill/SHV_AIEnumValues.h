@@ -46,4 +46,19 @@ enum EAIActionSHV
 	ACTIONTYPE_MAX_SHV = 62,
 };
 
+enum EAIWorldStatePropKeySHV
+{
+	WSK_BreakableDestroyed = 20,
+	WSK_AtRetreatPosition = 21,
+	WSK_MAX_SHV = 22,
+};
+
+enum EAIMovementControllerSHV
+{
+	MOVEMENTCONTROLLER__Head = 1,
+	MOVEMENTCONTROLLER_FormationScript = 2,
+	MOVEMENTCONTROLLER_Melee = 3,
+	MOVEMENTCONTROLLER_MAX_SHV = 4,
+}; // sizeof 0x4
+
 #endif

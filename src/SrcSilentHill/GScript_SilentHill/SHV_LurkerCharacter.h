@@ -12,7 +12,7 @@ struct GSound;
 struct TString;
 struct char_script_Lurker : public char_script_Nightmare
 {
-	SCRIPT_RTTI_DECLARE(char_script_Lurker, char_script_Nightmare) // FUNCTION: SHH 0x109b09a0 // FUNCTION: SHH 0x109b0a50 // FUNCTION: SHH 0x109b0a80
+	SCRIPT_RTTI_DECLARE(char_script_Lurker, char_script_Nightmare) // FUNCTION: SHH 0x109b09a0 // FUNCTION: SHH 0x109b09d0 // FUNCTION: SHH 0x109b0a50 // FUNCTION: SHH 0x109b0a80
 	typedef char_script_Nightmare parent;
 	char_script_Lurker(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x109b08b0
 	virtual const char* GetScriptName() const { return "Lurker"; } // FUNCTION: SHH 0x109b0aa0

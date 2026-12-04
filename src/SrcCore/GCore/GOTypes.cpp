@@ -5,7 +5,7 @@
 #include "StdDynArray.hpp"
 
 #include "InstanceManager.h"
-struct TInstHandleData;
+#include "../GHavokPhysics/HavokPhantom.h"
 
 
 
@@ -320,19 +320,19 @@ TCollisionBound::TCollisionBound() // FUNCTION: SHH 0x1021e2f0
 
 
 
+bool TCollisionBound::Update() // STUB: SHH 0x1021e720 // Retail expands the TPhantomProps constructor here but calls it in RigidBodyDynamics.
+{
+	if (!m_handle)
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
+	physics::TPhantom* pPhantom = rtti_cast<physics::TPhantom>(m_handle);
+	if (pPhantom)
+	{
+		physics::TPhantomProps props(m_nMyClass);
+		pPhantom->UpdateProps(props);
+	}
+	return true;
+}
 
 void TCollisionBound::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1021e790 // Verify the bounds list and SlayEd property type.
 {	pScriptDef->Prop_AddFlt("Radius", m_radius, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
@@ -499,6 +499,28 @@ int TIgnoreList::Length() const // FUNCTION: SHH 0x1021f440
 // FUNCTION: SHH 0x10222060 ??1?$TArray@PAUTInstRenderData@@@@UAE@XZ
 // FUNCTION: SHH 0x10222150 ?OnHeapSwitch@?$TArray@PAUTInstRenderData@@@@UAEXXZ
 // FUNCTION: SHH 0x10222190 ?OnHeapReset@?$TArray@PAUTInstRenderData@@@@UAEXXZ
+TInstHandleData::~TInstHandleData() // FUNCTION: SHH 0x102212b0
+{
+}
+
+TInstRenderDataHandler::TInstRenderDataHandler() // FUNCTION: SHH 0x10221580
+	: TInstRenderData(RENDER_DEFAULT)
+{
+}
+
+// FUNCTION: SHH 0x10221610 ??1TInstRenderDataHandler@@UAE@XZ
+// FUNCTION: SHH 0x10221190 ?GetTypeInfo@TInstHandleData@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x102211c0 ?IsTypeOf@TInstHandleData@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10221260 ?GetParentTypeInfo@TInstHandleData@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10221290 ?GetTypeName@TInstHandleData@@UAEPBDXZ
+// STUB: SHH 0x102212e0 ??_GTInstHandleData@@UAEPAXI@Z // Retail expands the base destructor inside the deleting destructor.
+// FUNCTION: SHH 0x10221480 ?GetTypeInfo@TInstRenderDataHandler@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x102214b0 ?IsTypeOf@TInstRenderDataHandler@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10221530 ?GetParentTypeInfo@TInstRenderDataHandler@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10221560 ?GetTypeName@TInstRenderDataHandler@@UAEPBDXZ
+// FUNCTION: SHH 0x10221790 ?OnHandleUpdate@TInstRenderDataHandler@@UAE_NPAUTInstHandleData@@@Z
+// FUNCTION: SHH 0x102217b0 ??_ETInstRenderDataHandler@@UAEPAXI@Z
+
 // FUNCTION: SHH 0x10222250 ??0?$TArray@PAUTInstHandleData@@@@QAE@XZ
 // FUNCTION: SHH 0x102222d0 ??1?$TArray@PAUTInstHandleData@@@@UAE@XZ
 // FUNCTION: SHH 0x102223c0 ?OnHeapSwitch@?$TArray@PAUTInstHandleData@@@@UAEXXZ
@@ -546,3 +568,7 @@ template TInstRenderDataCylinder* rtti_cast<TInstRenderDataCylinder>(TRTTI*);
 template TInstRenderDataSphere* rtti_cast<TInstRenderDataSphere>(TRTTI*);
 // FUNCTION: SHH 0x10222770 ??$rtti_cast@UTInstRenderDataBox@@@@YAPAUTInstRenderDataBox@@PAUTRTTI@@@Z
 template TInstRenderDataBox* rtti_cast<TInstRenderDataBox>(TRTTI*);
+
+#include "StdRTTI.h"
+// FUNCTION: SHH 0x102227e0 ??$rtti_cast@UTPhantom@physics@@@@YAPAUTPhantom@physics@@PAUTRTTI@@@Z
+template physics::TPhantom* rtti_cast<physics::TPhantom>(TRTTI*);
