@@ -340,30 +340,30 @@ void ICollisionPrimitive::Event_Bump(const TEventParams_Bump& params, TEventOutp
 
 
 
+void ICollisionPrimitive::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x102815a0
+{
 
 
+	if (m_Invulnerable)
+	{
+		*params.m_healthAfter = *params.m_healthBefore;
+		params.m_bDestroyObject = false;
+	}
+	else
+	{
+		if (params.m_pDamage->damage > 0.0)
+		{
+			if (m_pTriggerWhenHit)
+				SendTrigger(m_pTriggerWhenHit, false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			if (params.m_healthAfter->current <= 0.0)
+			{
+				if (m_pTriggerWhenHit) // R36: the original tests the hit trigger before sending the death trigger.
+					SendTrigger(m_pTriggerWhenDie, false);
+			}
+		}
+	}
+}
 
 
 

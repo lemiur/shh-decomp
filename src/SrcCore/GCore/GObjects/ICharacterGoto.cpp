@@ -5,8 +5,8 @@
 #include "GO.h"
 #include "StdSimple.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-
-
+#include "../AIWorkingMemory.h"
+#include "../AIBrain.h"
 
 
 // GLOBAL: SHH 0x118e89d0
@@ -342,25 +342,25 @@ void ICharacterGoto::UnTrigger() // FUNCTION: SHH 0x10754fd0
 
 
 
+void ICharacterGoto::StopMoving(ICharacter* pCharacter) // FUNCTION: SHH 0x10755370
+{
 
 
+	if (pCharacter)
+	{
+		TAIWMFact fact;
+		fact.SetFactType(FACT_Task, 1.0f);
+		fact.SetTaskType(TASK_UseHint, 1.0f);
+		fact.SetTargetObject(GetID(), 1.0f);
+		pCharacter->GetAI()->GetWorkingMemory()->ClearWMFact(fact);
 
 
+		pCharacter->GetAI()->GetBrain()->Set_SelectAction(true);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Deactivate(pCharacter);
+}
 
 
 void ICharacterGoto::Pausing(ICharacter* pCharacter) // FUNCTION: SHH 0x10755490 // The virtual TriggerWhenReached call awaits matching.
@@ -506,24 +506,24 @@ ICharacter* ICharacterGoto::GetPrimaryCharacter() const // FUNCTION: SHH 0x10755
 
 	return 0;
 }
+void ICharacterGoto::OnSkip(ICharacter* pCharacter) // FUNCTION: SHH 0x107558c0
+{
+	switch (m_nSkipAction)
+	{
+	case SKIP_TELEPORT:
 
+		if (pCharacter)
+			pCharacter->Teleport(SkipLocation(pCharacter), false, true, true, false, true, true);
+		StopMoving(pCharacter);
+		OnReachedGoto(pCharacter);
+		break;
 
+	case SKIP_ABORT:
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		StopMoving(pCharacter);
+		break;
+	}
+}
 
 
 
@@ -571,10 +571,10 @@ ICharacter* ICharacterGoto::GetPrimaryCharacter() const // FUNCTION: SHH 0x10755
 
 // STUB: SHH 0x10755060 ?Tick@ICharacterGoto@@UAEXABUTGTickParams@@@Z // The character-goto behavior, property bindings or generated body needs retail verification.
 // STUB: SHH 0x10755200 ?SkipLocation@ICharacterGoto@@UAE?AUTMatrix4@@PAUICharacter@@@Z // The character-goto behavior, property bindings or generated body needs retail verification.
-// STUB: SHH 0x10755370 ?StopMoving@ICharacterGoto@@UAEXPAUICharacter@@@Z // The character-goto behavior, property bindings or generated body needs retail verification.
+
 
 // STUB: SHH 0x10755630 ?OnReachedGoto@ICharacterGoto@@UAEXPAUICharacter@@@Z // The character-goto behavior, property bindings or generated body needs retail verification.
-// STUB: SHH 0x107558c0 ?OnSkip@ICharacterGoto@@UAEXPAUICharacter@@@Z // The character-goto behavior, property bindings or generated body needs retail verification.
+
 // STUB: SHH 0x10755980 ?GetDebugWatchInfo@ICharacterGoto@@UAE_NAAU?$TArray@UTWatchText@@@@IAAUTVector@@@Z // The character-goto behavior, property bindings or generated body needs retail verification.
 // STUB: SHH 0x10755ab0 ?GatherSequences@ICharacterGoto@@UAEXPAUTSequenceUsageTracker@@@Z // The character-goto behavior, property bindings or generated body needs retail verification.
 // FUNCTION: SHH 0x10756420 ??_EICharacterGoto@@UAEPAXI@Z // The character-goto behavior, property bindings or generated body needs retail verification.

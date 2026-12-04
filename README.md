@@ -160,7 +160,10 @@ The project is set up to be worked on by coding agents as well as people.
 Some units are third-party libraries the studio compiled into the game: Tremor (Xiph's integer Vorbis decoder),
 miniLZO, the Parsifal XML parser and the ubiqx MD4/MD5 code. Those files keep their original authors' copyright
 and licences (miniLZO is GPL v2). The tools vendor capstone 5.0.7 (`tools/c/third_party/capstone`, BSD
-licence). The project's own tools and reconstructed engine source do not yet carry a licence.
+licence). The project's own work (the reconstructed source, the tools, configuration and documentation) is
+dedicated to the public domain under [CC0 1.0](LICENSE); [LICENSE](LICENSE) lists what it does not cover. Source
+files carry no per-file licence header: the units are laid out on the original line numbers, which a header would
+shift.
 
 *Silent Hill* is a trademark of Konami Digital Entertainment. This is an unofficial research and preservation
 project with no affiliation to Konami or Double Helix Games.

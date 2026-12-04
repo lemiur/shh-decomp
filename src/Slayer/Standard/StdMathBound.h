@@ -19,6 +19,7 @@ struct TBoundBox
 	TBoundBox& operator+=(const TBoundBox& bb);
 	TBoundBox operator+(const TBoundBox& bb);
 	bool Contains(const TVector& vPoint, float fExtend) const;
+	bool Contains(const TBoundBox& bb, float fExtend) const;
 	TVector GetCenter() const;
 	float GetMaxRadius() const;
 	void ToSphere(TBoundSphere& sphere) const;
@@ -127,6 +128,12 @@ inline bool TBoundBox::Contains(const TVector& vPoint, float fExtend) const // F
 	return vPoint.x >= m_vMin.x - fExtend && vPoint.x <= m_vMax.x + fExtend
 		&& vPoint.y >= m_vMin.y - fExtend && vPoint.y <= m_vMax.y + fExtend
 		&& vPoint.z >= m_vMin.z - fExtend && vPoint.z <= m_vMax.z + fExtend;
+}
+
+inline bool TBoundBox::Contains(const TBoundBox& bb, float fExtend) const // FUNCTION: SHH 0x100a1020
+{
+	return bb.m_vMin.x >= m_vMin.x - fExtend && bb.m_vMin.y >= m_vMin.y - fExtend && bb.m_vMin.z >= m_vMin.z - fExtend
+		&& bb.m_vMax.x <= m_vMax.x + fExtend && bb.m_vMax.y <= m_vMax.y + fExtend && bb.m_vMax.z <= m_vMax.z + fExtend;
 }
 
 inline TVector TBoundBox::GetCenter() const // FUNCTION: SHH 0x10093680

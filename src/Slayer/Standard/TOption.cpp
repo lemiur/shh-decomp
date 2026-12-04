@@ -1,5 +1,6 @@
 // TOption.cpp -- Values and display behavior for editor options.
 #include <.\TOption.h>
+#include "TOptionHandler.h"
 #include "MXML.h"
 #include "TUUEncoder.h"
 #include <stdio.h>
@@ -287,6 +288,32 @@ TString TOption_Bool::GetConstraints() const // FUNCTION: SHH 0x10ca1ee0
 	return TString("{true or false}");
 }
 
+bool TOption_Bool::ModifyBegin(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca1f10
+{
+	bool bModify = true;
+	if (m_bMultipleValue)
+	{
+		TArray<TString> aStrings;
+		aStrings.Add("true");
+		aStrings.Add("false");
+		pHandler->ShowCombo(aStrings, "* Values");
+		bModify = false;
+	}
+	return bModify;
+}
+
+void TOption_Bool::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca2000
+{
+	if (m_bMultipleValue)
+	{
+		SetDataValue(pHandler->GetComboString());
+	}
+	else
+	{
+		Data() = !Data();
+	}
+}
+
 TOption_Integer::TOption_Integer(int minValue, int maxValue) // FUNCTION: SHH 0x10ca20d0
 {
 	m_min = minValue;
@@ -322,6 +349,17 @@ TString TOption_Integer::GetConstraints() const // FUNCTION: SHH 0x10ca22d0
 bool TOption_Integer::IsOptionANumber() // FUNCTION: SHH 0x10ca2320
 {
 	return true;
+}
+
+bool TOption_Integer::ModifyBegin(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca2330
+{
+	pHandler->ShowNumeric(unk10, Data(), m_min, m_max, "%0.0f");
+	return false;
+}
+
+void TOption_Integer::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca23c0
+{
+	Data() = pHandler->GetNumeric(unk10, Data(), m_min, m_max);
 }
 
 TOption_Float::TOption_Float(TString format, float minValue, float maxValue) // FUNCTION: SHH 0x10ca2490
@@ -366,6 +404,17 @@ bool TOption_Float::IsOptionANumber() // FUNCTION: SHH 0x10ca2850
 	return true;
 }
 
+bool TOption_Float::ModifyBegin(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca2860
+{
+	pHandler->ShowNumeric(unk10, Data(), m_min, m_max, *m_format);
+	return false;
+}
+
+void TOption_Float::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca28f0
+{
+	Data() = pHandler->GetNumeric(unk10, Data(), m_min, m_max);
+}
+
 TOption_Double::TOption_Double(TString format, double minValue, double maxValue) // FUNCTION: SHH 0x10ca29b0
 {
 	m_format = format;
@@ -408,6 +457,17 @@ bool TOption_Double::IsOptionANumber() // FUNCTION: SHH 0x10ca2d60
 	return true;
 }
 
+bool TOption_Double::ModifyBegin(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca2d70
+{
+	pHandler->ShowNumeric(unk10, Data(), m_min, m_max, *m_format);
+	return false;
+}
+
+void TOption_Double::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca2e10
+{
+	Data() = pHandler->GetNumeric(unk10, Data(), m_min, m_max);
+}
+
 TString TOption_Color::GetDataValue() const // STUB: SHH 0x10ca2ee0 // Recover the variadic color component evaluation.
 {
 	return TString("r: %d, g: %d, b: %d", Data().r, Data().g, Data().b);
@@ -432,6 +492,11 @@ int TOption_Color::GetImageIndex() // FUNCTION: SHH 0x10ca3180
 	return 5;
 }
 
+void TOption_Color::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca3190
+{
+	Data() = pHandler->GetColor(Data(), 0);
+}
+
 TString TOption_RGB::GetDataValue() const // FUNCTION: SHH 0x10ca3240
 {
 	return TString("r: %0.3f, g: %0.3f, b: %0.3f", Data().r, Data().g, Data().b);
@@ -450,6 +515,11 @@ TOption* TOption_RGB::NewOption() // FUNCTION: SHH 0x10ca3480
 int TOption_RGB::GetImageIndex() // FUNCTION: SHH 0x10ca3500
 {
 	return 5;
+}
+
+void TOption_RGB::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca3510
+{
+	Data() = pHandler->GetRGB(Data(), 0);
 }
 
 TString TOption_RGBA::GetDataValue() const // FUNCTION: SHH 0x10ca35c0
@@ -472,6 +542,11 @@ int TOption_RGBA::GetImageIndex() // FUNCTION: SHH 0x10ca3920
 	return 5;
 }
 
+void TOption_RGBA::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca3930
+{
+	Data() = pHandler->GetRGBA(Data());
+}
+
 TString TOption_RGBI::GetDataValue() const // FUNCTION: SHH 0x10ca39f0
 {
 	return TString("r: %0.3f, g: %0.3f, b: %0.3f, i: %0.3f", Data().r, Data().g, Data().b, Data().a);
@@ -492,6 +567,11 @@ int TOption_RGBI::GetImageIndex() // FUNCTION: SHH 0x10ca3d50
 	return 5;
 }
 
+void TOption_RGBI::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca3d60
+{
+	Data() = pHandler->GetRGBI(Data());
+}
+
 TString TOption_RGBAI::GetDataValue() const // FUNCTION: SHH 0x10ca3e20
 {
 	return TString("r: %0.3f, g: %0.3f, b: %0.3f, a: %0.3f, i: %0.3f", Data().r, Data().g, Data().b, Data().a, Data().i);
@@ -510,6 +590,11 @@ TOption* TOption_RGBAI::NewOption() // FUNCTION: SHH 0x10ca4170
 int TOption_RGBAI::GetImageIndex() // FUNCTION: SHH 0x10ca4210
 {
 	return 5;
+}
+
+void TOption_RGBAI::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca4220
+{
+	Data() = pHandler->GetRGBAI(Data());
 }
 
 TString TOption_StringArray::GetDataValue() const // FUNCTION: SHH 0x10ca42e0
@@ -540,6 +625,11 @@ TOption* TOption_StringArray::NewOption() // FUNCTION: SHH 0x10ca4550
 int TOption_StringArray::GetImageIndex() // FUNCTION: SHH 0x10ca4600
 {
 	return 11;
+}
+
+void TOption_StringArray::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca4610
+{
+	Data() = pHandler->GetStringArray(Data());
 }
 
 TString TOption_StringArray::GetSerializeValue() // FUNCTION: SHH 0x10ca4700
@@ -614,6 +704,11 @@ int TOption_IDStringArray::GetImageIndex() // FUNCTION: SHH 0x10ca4e00
 	return 14;
 }
 
+void TOption_IDStringArray::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca4e10
+{
+	Data() = pHandler->GetIDStringArray(Data());
+}
+
 TString TOption_IDStringArray::GetSerializeValue() // FUNCTION: SHH 0x10ca4f00
 {
 	TString result;
@@ -676,6 +771,17 @@ int TOption_String::GetImageIndex() // FUNCTION: SHH 0x10ca54c0
 	return 6;
 }
 
+bool TOption_String::ModifyBegin(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca54d0
+{
+	pHandler->ShowString(Data());
+	return false;
+}
+
+void TOption_String::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca5530
+{
+	Data() = pHandler->GetString();
+}
+
 TString TOption_IDString::GetDataValue() const // FUNCTION: SHH 0x10ca55e0
 {
 	return Data().ToString();
@@ -694,6 +800,17 @@ TOption* TOption_IDString::NewOption() // FUNCTION: SHH 0x10ca5700
 int TOption_IDString::GetImageIndex() // FUNCTION: SHH 0x10ca57b0
 {
 	return 6;
+}
+
+bool TOption_IDString::ModifyBegin(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca57c0
+{
+	pHandler->ShowIDString(Data());
+	return false;
+}
+
+void TOption_IDString::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca5820
+{
+	Data() = pHandler->GetIDString();
 }
 
 TOption_DropList::TOption_DropList(TArray<TString>& aDropStringArray) // FUNCTION: SHH 0x10ca58d0
@@ -721,6 +838,17 @@ int TOption_DropList::GetImageIndex() // FUNCTION: SHH 0x10ca5af0
 	return 7;
 }
 
+bool TOption_DropList::ModifyBegin(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca5b00
+{
+	pHandler->ShowCombo(m_aDropStringArray, *Data());
+	return false;
+}
+
+void TOption_DropList::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca5bb0
+{
+	Data() = pHandler->GetComboString();
+}
+
 TOption_IntDropList::TOption_IntDropList(TArray<TString>& aDropStringArray) // FUNCTION: SHH 0x10ca5c60
 {
 	m_aDropStringArray = aDropStringArray;
@@ -731,10 +859,10 @@ TString TOption_IntDropList::GetDataValue() const // FUNCTION: SHH 0x10ca5ce0
 	return m_aDropStringArray[Data()];
 }
 
-void TOption_IntDropList::SetDataValue(TString value) // STUB: SHH 0x10ca5d70 // Resolve lookup loop local placement.
+void TOption_IntDropList::SetDataValue(TString value) // FUNCTION: SHH 0x10ca5d70
 {
 	Data() = 0;
-	for (int i = 0, nLength = m_aDropStringArray.Length(); i < nLength; ++i)
+	for (int i = 0, nCount = m_aDropStringArray.Length(); i < nCount; ++i)
 	{
 		if (value == m_aDropStringArray[i])
 		{
@@ -754,144 +882,16 @@ int TOption_IntDropList::GetImageIndex() // FUNCTION: SHH 0x10ca5f40
 	return 7;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TOption_IntDropList::ModifyBegin(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca5f50
+{
+	pHandler->ShowCombo(m_aDropStringArray, *m_aDropStringArray[Data()]);
+	return false;
+}
+
+void TOption_IntDropList::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca6020
+{
+	Data() = pHandler->GetComboIndex();
+}
 
 
 
@@ -1067,10 +1067,10 @@ TString TOption_NamedValueDropList::GetDataValue() const // FUNCTION: SHH 0x10ca
 	return TString("%d", Data());
 }
 
-void TOption_NamedValueDropList::SetDataValue(TString value) // STUB: SHH 0x10ca6200 // Resolve lookup loop local placement.
+void TOption_NamedValueDropList::SetDataValue(TString value) // FUNCTION: SHH 0x10ca6200
 {
 	Data() = 0;
-	for (int i = 0, nLength = m_aDropStringArray.Length(); i < nLength; ++i)
+	for (int i = 0, nCount = m_aDropStringArray.Length(); i < nCount; ++i)
 	{
 		if (value == m_aDropStringArray[i])
 		{
@@ -1080,9 +1080,9 @@ void TOption_NamedValueDropList::SetDataValue(TString value) // STUB: SHH 0x10ca
 	}
 }
 
-TString TOption_NamedValueDropList::GetDisplayValue() const // STUB: SHH 0x10ca6370 // Resolve display lookup loop local placement and return construction.
+TString TOption_NamedValueDropList::GetDisplayValue() const // FUNCTION: SHH 0x10ca6370
 {
-	for (int i = 0; i < m_aValueArray.Length(); ++i)
+	for (int i = 0, nCount = m_aValueArray.Length(); i < nCount; ++i)
 	{
 		if (Data() == m_aValueArray[i])
 		{
@@ -1100,6 +1100,17 @@ TOption* TOption_NamedValueDropList::NewOption() // FUNCTION: SHH 0x10ca6450
 int TOption_NamedValueDropList::GetImageIndex() // FUNCTION: SHH 0x10ca64e0
 {
 	return 7;
+}
+
+bool TOption_NamedValueDropList::ModifyBegin(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca64f0
+{
+	pHandler->ShowNamedValueCombo(m_aDropStringArray, m_aValueArray, Data());
+	return false;
+}
+
+void TOption_NamedValueDropList::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca6560
+{
+	Data() = pHandler->GetComboValue();
 }
 
 TOption_File::TOption_File(TString extension, TString filter, TString path) // FUNCTION: SHH 0x10ca65c0
@@ -1129,6 +1140,17 @@ int TOption_File::GetImageIndex() // FUNCTION: SHH 0x10ca6890
 	return 8;
 }
 
+bool TOption_File::ModifyBegin(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca68a0
+{
+	pHandler->ShowFile(Data(), m_nFlags, m_extension, m_path, m_filter, m_strDescription, false, false);
+	return false;
+}
+
+void TOption_File::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca6930
+{
+	Data() = pHandler->GetFile();
+}
+
 TString TOption_Folder::GetDataValue() const // FUNCTION: SHH 0x10ca69e0
 {
 	return Data();
@@ -1149,6 +1171,17 @@ int TOption_Folder::GetImageIndex() // FUNCTION: SHH 0x10ca6b90
 	return 9;
 }
 
+bool TOption_Folder::ModifyBegin(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca6ba0
+{
+	pHandler->ShowFolder(Data(), m_strDescription);
+	return false;
+}
+
+void TOption_Folder::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca6c10
+{
+	Data() = pHandler->GetFolder();
+}
+
 TString TOption_Password::GetDataValue() const // FUNCTION: SHH 0x10ca6cc0
 {
 	return Data();
@@ -1159,11 +1192,11 @@ void TOption_Password::SetDataValue(TString value) // FUNCTION: SHH 0x10ca6d30
 	Data() = value;
 }
 
-TString TOption_Password::GetDisplayValue() const // STUB: SHH 0x10ca6dc0 // Resolve masked string cleanup local placement.
+TString TOption_Password::GetDisplayValue() const // FUNCTION: SHH 0x10ca6dc0
 {
-	const TString& password = Data();
+	const TString& strPassword = Data();
 	TString strDisplay;
-	for (int i = 0, count = password.Length(); i < count; ++i)
+	for (int i = 0, count = strPassword.Length(); i < count; ++i)
 	{
 		strDisplay += "*";
 	}
@@ -1175,33 +1208,44 @@ TOption* TOption_Password::NewOption() // FUNCTION: SHH 0x10ca6ec0
 	return new TOption_Password;
 }
 
-TString TOption_Password::GetSerializeValue() // STUB: SHH 0x10ca6f70 // Recover encoding buffer and argument temporary lifetimes.
+TString TOption_Password::GetSerializeValue() // FUNCTION: SHH 0x10ca6f70
 {
 	int length = TUUEncoder::UUEncodeGetRequiredLength(GetDataValue().Length());
-	char* pBuffer = new char[length + 1];
+	char* pEncoded = new char[length + 1];
 	TUUEncoder::UUEncode(reinterpret_cast<const unsigned char*>(*GetDataValue()),
-		GetDataValue().Length(), pBuffer, &length);
-	pBuffer[length] = '\0';
-	TString result(pBuffer);
-	delete[] pBuffer;
-	return result;
+		GetDataValue().Length(), pEncoded, &length);
+	pEncoded[length] = '\0';
+	TString strResult(static_cast<const char*>(pEncoded)); // const char* selects TString(const char*), not the printf-style TString(char*, ...)
+	delete[] pEncoded;
+	return strResult;
 }
 
-void TOption_Password::SetSerializeValue(TString value) // STUB: SHH 0x10ca70e0 // Resolve decoding buffer and length local placement.
+void TOption_Password::SetSerializeValue(TString value) // FUNCTION: SHH 0x10ca70e0
 {
 	// The PC decoder sizes the buffer with the encode length.
 	int length = TUUEncoder::UUEncodeGetRequiredLength(value.Length());
-	unsigned char* pBuffer = new unsigned char[length + 1];
+	unsigned char* pDecoded = new unsigned char[length + 1];
 	TUUEncoder::UUDecode(reinterpret_cast<unsigned char*>(const_cast<char*>(*value)),
-		value.Length(), pBuffer, &length);
-	pBuffer[length] = '\0';
-	SetDataValue(TString(reinterpret_cast<const char*>(pBuffer)));
-	delete[] pBuffer;
+		value.Length(), pDecoded, &length);
+	pDecoded[length] = '\0';
+	SetDataValue(TString(reinterpret_cast<const char*>(pDecoded)));
+	delete[] pDecoded;
 }
 
 int TOption_Password::GetImageIndex() // FUNCTION: SHH 0x10ca71c0
 {
 	return 10;
+}
+
+bool TOption_Password::ModifyBegin(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca71d0
+{
+	pHandler->ShowPassword(*Data());
+	return false;
+}
+
+void TOption_Password::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca7280
+{
+	Data() = pHandler->GetPassword();
 }
 
 TOption_Image::TOption_Image(TString path) : TOption_File("syt", "SYT Image files (*.syt)|*.syt|All files (*.*)|*.*||", path) // FUNCTION: SHH 0x10ca7330
@@ -1224,6 +1268,12 @@ void TOption_Image::SetDataValue(TString value) // FUNCTION: SHH 0x10ca7490
 {
 	value.Path_GetName();
 	Data() = value;
+}
+
+bool TOption_Image::ModifyBegin(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca7530
+{
+	pHandler->ShowFile(Data(), m_nFlags, m_extension, m_path, m_filter, m_strDescription, true, m_bChanged);
+	return false;
 }
 
 TOption_FilterGroupPush::TOption_FilterGroupPush(TArray<TString>& aDropStringArray) : TOption_DropList(aDropStringArray) // FUNCTION: SHH 0x10ca75c0
@@ -1312,6 +1362,40 @@ TString TOption_FlagBit::GetConstraints() const // FUNCTION: SHH 0x10ca7a10
 	return TString("{true or false}");
 }
 
+bool TOption_FlagBit::ModifyBegin(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca7a40
+{
+	bool bModify = true;
+	if (m_bMultipleValue)
+	{
+		TArray<TString> aStrings;
+		aStrings.Add("On");
+		aStrings.Add("Off");
+		pHandler->ShowCombo(aStrings, "* Values");
+		bModify = false;
+	}
+	return bModify;
+}
+
+void TOption_FlagBit::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca7b30
+{
+	if (m_bMultipleValue)
+	{
+		SetDataValue(pHandler->GetComboString());
+	}
+	else
+	{
+		bool bSet = (Data() & m_mask) > 0;
+		if (bSet)
+		{
+			Data() &= ~m_mask;
+		}
+		else
+		{
+			Data() |= m_mask;
+		}
+	}
+}
+
 TOption_AspectRatio::TOption_AspectRatio() // FUNCTION: SHH 0x10ca7c80
 {
 }
@@ -1334,6 +1418,11 @@ TOption* TOption_AspectRatio::NewOption() // FUNCTION: SHH 0x10ca7ea0
 int TOption_AspectRatio::GetImageIndex() // FUNCTION: SHH 0x10ca7f20
 {
 	return 16;
+}
+
+void TOption_AspectRatio::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca7f30
+{
+	Data() = pHandler->GetAspectRatio(Data());
 }
 
 TOption_SpinOffset::TOption_SpinOffset() // FUNCTION: SHH 0x10ca7fe0
@@ -1362,6 +1451,11 @@ int TOption_SpinOffset::GetImageIndex() // FUNCTION: SHH 0x10ca8260
 	return 17;
 }
 
+void TOption_SpinOffset::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca8270
+{
+	Data() = pHandler->GetSpinOffset(Data(), m_pMin, m_pMax);
+}
+
 TOption_ColorGradient::TOption_ColorGradient() // FUNCTION: SHH 0x10ca8340
 {
 	m_pEnabled = 0;
@@ -1387,6 +1481,11 @@ TOption* TOption_ColorGradient::NewOption() // FUNCTION: SHH 0x10ca83f0
 int TOption_ColorGradient::GetImageIndex() // FUNCTION: SHH 0x10ca8470
 {
 	return 15;
+}
+
+void TOption_ColorGradient::ModifyEnd(TOptionHandler* pHandler) // FUNCTION: SHH 0x10ca8480
+{
+	pHandler->ShowColorGradient(m_pColors, m_pColorCount, m_pEnabled, m_pDefaults);
 }
 
 // FUNCTION: SHH 0x10caa1d0 ??_GTOption@@UAEPAXI@Z
@@ -1445,40 +1544,3 @@ int TOption_ColorGradient::GetImageIndex() // FUNCTION: SHH 0x10ca8470
 
 
 
-// STUB: SHH 0x10ca1f10 ?ModifyBegin@TOption_Bool@@UAE_NPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca2000 ?ModifyEnd@TOption_Bool@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca2330 ?ModifyBegin@TOption_Integer@@UAE_NPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca23c0 ?ModifyEnd@TOption_Integer@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca2860 ?ModifyBegin@TOption_Float@@UAE_NPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca28f0 ?ModifyEnd@TOption_Float@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca2d70 ?ModifyBegin@TOption_Double@@UAE_NPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca2e10 ?ModifyEnd@TOption_Double@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca3190 ?ModifyEnd@TOption_Color@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca3510 ?ModifyEnd@TOption_RGB@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca3930 ?ModifyEnd@TOption_RGBA@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca3d60 ?ModifyEnd@TOption_RGBI@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca4220 ?ModifyEnd@TOption_RGBAI@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca4610 ?ModifyEnd@TOption_StringArray@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca4e10 ?ModifyEnd@TOption_IDStringArray@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca54d0 ?ModifyBegin@TOption_String@@UAE_NPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca5530 ?ModifyEnd@TOption_String@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca57c0 ?ModifyBegin@TOption_IDString@@UAE_NPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca5820 ?ModifyEnd@TOption_IDString@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca5b00 ?ModifyBegin@TOption_DropList@@UAE_NPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca5bb0 ?ModifyEnd@TOption_DropList@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca5f50 ?ModifyBegin@TOption_IntDropList@@UAE_NPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca6020 ?ModifyEnd@TOption_IntDropList@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca64f0 ?ModifyBegin@TOption_NamedValueDropList@@UAE_NPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca6560 ?ModifyEnd@TOption_NamedValueDropList@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca68a0 ?ModifyBegin@TOption_File@@UAE_NPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca6930 ?ModifyEnd@TOption_File@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca6ba0 ?ModifyBegin@TOption_Folder@@UAE_NPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca6c10 ?ModifyEnd@TOption_Folder@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca71d0 ?ModifyBegin@TOption_Password@@UAE_NPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca7280 ?ModifyEnd@TOption_Password@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca7530 ?ModifyBegin@TOption_Image@@UAE_NPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca7a40 ?ModifyBegin@TOption_FlagBit@@UAE_NPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca7b30 ?ModifyEnd@TOption_FlagBit@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca7f30 ?ModifyEnd@TOption_AspectRatio@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca8270 ?ModifyEnd@TOption_SpinOffset@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.
-// STUB: SHH 0x10ca8480 ?ModifyEnd@TOption_ColorGradient@@UAEXPAUTOptionHandler@@@Z // The PC TOptionHandler interface declaration is unavailable.

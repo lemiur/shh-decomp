@@ -3806,16 +3806,16 @@ bool TResourceManager::Unlock(void* pData) // FUNCTION: SHH 0x10f1cca0
 
 
 
-void* TResourceManager::_Legacy_FileManualArchive(const TFileName& filename, void*(*callback)(const TFileName&, TArchive&)) // STUB: SHH 0x10f1cd30 // Open. The archive local and exception frame still differ from the PC build.
+void* TResourceManager::_Legacy_FileManualArchive(const TFileName& filename, void*(*callback)(const TFileName&, TArchive&)) // FUNCTION: SHH 0x10f1cd30
 {
-	const TStdFileHandle* pFile = StdFile::Open(ReadAccess, filename.GetFilePath(KEEP_EXT), false);
-	if (StdFile::GetError(pFile))
+	const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, filename.GetFilePath(KEEP_EXT), false);
+	if (StdFile::GetError(fileHandle))
 		Abort(TErrorString("Can't manual archive file %s, as it can't be found on disk!", filename.GetFilePath(KEEP_EXT)));
 
-	TArchiveReadFile archive(pFile, false);
-	void* pResult = callback(filename, archive);
-	StdFile::Close(pFile);
-	return pResult;
+	TArchiveReadFile archiveRead(fileHandle, false);
+	void* pData = callback(filename, archiveRead);
+	StdFile::Close(fileHandle);
+	return pData;
 }
 
 

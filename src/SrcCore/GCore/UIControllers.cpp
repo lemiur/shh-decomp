@@ -91,14 +91,14 @@ _UI::TUIElement* _UI::TUIController::Find(const TIDString& name) // FUNCTION: SH
 	return 0;
 }
 
-void _UI::TUIController::Trigger(_UI::TUIElement* pCaller) // STUB: SHH 0x107e9860
+void _UI::TUIController::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x107e9860
 {
 	for (int i = 0, nChildren = m_dChildren.Length(); i < nChildren; ++i)
 	{
 		m_dChildren[i]->Trigger(this);
 	}
 	
-	for (int i = 0, nAdditionalItems = m_dAdditionalTriggerItemList.Length(); i < nAdditionalItems; ++i)
+	for (int i = 0, nItems = m_dAdditionalTriggerItemList.Length(); i < nItems; ++i)
 	{
 		GetScreen()->GetScreenList()->TriggerController(m_dAdditionalTriggerItemList[i], this);
 	}
@@ -113,14 +113,14 @@ void _UI::TUIController::Trigger(_UI::TUIElement* pCaller) // STUB: SHH 0x107e98
 
 }
 
-void _UI::TUIController::Untrigger() // STUB: SHH 0x107e9920
+void _UI::TUIController::Untrigger() // FUNCTION: SHH 0x107e9920
 {
 	for (int i = 0, nChildren = m_dChildren.Length(); i < nChildren; ++i)
 	{
 		m_dChildren[i]->Untrigger();
 	}
 	
-	for (int i = 0, nAdditionalItems = m_dAdditionalTriggerItemList.Length(); i < nAdditionalItems; ++i)
+	for (int i = 0, nItems = m_dAdditionalTriggerItemList.Length(); i < nItems; ++i)
 	{
 		GetScreen()->GetScreenList()->UntriggerController(m_dAdditionalTriggerItemList[i], this);
 	}
@@ -1175,9 +1175,9 @@ void _UI::TUIControllerInputListener::Tick(float elapsed) // FUNCTION: SHH 0x107
 
 }
 
-void _UI::TUIControllerInputListener::ScanInput() // STUB: SHH 0x107ecf30
+void _UI::TUIControllerInputListener::ScanInput() // FUNCTION: SHH 0x107ecf30
 {
-	if (IsInputDisabled())
+	if (IsInputDisabled() == true)
 		return;
 	if (IsDisabledDuringCinematics() && TGO::Cine_IsCutsceneRunning())
 		return;
@@ -1185,13 +1185,13 @@ void _UI::TUIControllerInputListener::ScanInput() // STUB: SHH 0x107ecf30
 		return;
 	if (m_sTimeUntilNextScan > 0.0f)
 		return;
-	
-	for (int i = 0, count = m_dInputTriggerList.Length(); i < count; ++i)
+	int count = m_dInputTriggerList.Length();
+	for (int i = 0; i < count; ++i)
 	{
 		TUIInputTrigger* pInputTrigger = m_dInputTriggerList[i];
 		if (pInputTrigger->ProcessInput())
 		{
-			if (!OnInputDetected(pInputTrigger))
+			if (OnInputDetected(pInputTrigger) == true)
 			{
 				SetLastValidCommand(pInputTrigger->GetCommand());
 				GetScreen()->GetScreenList()->TriggerController(pInputTrigger->GetTriggerItem(), this);
@@ -1948,7 +1948,7 @@ void _UI::TUIControllerAnimatedTexture::GetOptions(TOptionsList& aOptionsList) /
 	aOptionsList.Opt_AddInteger("FramesPerSecond", m_framesPerSecond, -2147483646, 2147483647, 0);
 }
 
-void _UI::TUIControllerAnimatedTexture::Tick(float elapsed) // STUB: SHH 0x107ef200
+void _UI::TUIControllerAnimatedTexture::Tick(float elapsed) // FUNCTION: SHH 0x107ef200
 {
 	TUIController::Tick(elapsed);
 	if (!m_bTriggered)
@@ -1959,8 +1959,8 @@ void _UI::TUIControllerAnimatedTexture::Tick(float elapsed) // STUB: SHH 0x107ef
 		return;
 	
 	m_elapsedSinceLastFrame += elapsed;
-	float frameTime = 1.0f / m_framesPerSecond;
-	if (m_elapsedSinceLastFrame > frameTime)
+	float timePerFrame = 1.0f / m_framesPerSecond;
+	if (m_elapsedSinceLastFrame > timePerFrame)
 	{
 		m_elapsedSinceLastFrame = 0.0f;
 		++m_currentFrame;

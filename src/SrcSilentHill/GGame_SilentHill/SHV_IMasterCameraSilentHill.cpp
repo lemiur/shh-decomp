@@ -83,54 +83,54 @@ ICameraControlManagerSilentHill::~ICameraControlManagerSilentHill() // FUNCTION:
 
 
 
-// STUB: SHH 0x10d350c0 // The controller registration needs the property lane's Prop_Controller_Add__ template.
+void ICameraControlManagerSilentHill::Prop_SerializeControllerItems(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d350c0
+{
+	ICameraControlManager::Prop_SerializeControllerItems(pScriptDef);
 
+	TCamComFocus tCamComFocus;
+	TCamComBulletCamMode tCamComBulletCamMode;
+	TCamComConstantBlur tCamComConstantBlur;
+	TCamComAlignedMelee tCamComAlignedMelee;
+	TCamComInterpPosOverride tCamComInterpPosOverride;
+	TCamComPlayerOpacity tCamComPlayerOpacity;
+	TCamComAnchor tCamComAnchor;
+	TCamComCockpitHat tCamComCockpitHat;
+	TCamComGrapple tCamComGrapple;
+	TCamComUnroller tCamComUnroller;
+	TCamComRunBob tCamComRunBob;
+	TCamComConstPosFocOffset tCamComConstPosFocOffset;
+	TCamComInvestigation tCamComInvestigation;
+	TCamComNavigationSHV SHVNavigation;
+	TCamComCombatSHV SHVCombat;
+	TCamComAim SHVAim;
+	TCamComAnim SHVAnim;
+	TSHVCamComFirstPerson SHVFirstPerson;
+	TSHVCamComSepulcherBossCam SHVSepulcherBossCam;
+	TSHVCamComFlashlight SHVFlashlight;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// The copy cases repeat the same assertion and typed assignment.
-#define COPY_CAMERA_TRAIT(Id, Component) \
-	case Id: \
-		ASSERT(CopyTraitDst.GetData()); \
-		*static_cast<Component*>(CopyTraitDst.GetData()) = static_cast<const Component&>(CopyTraitSrc); \
-		break;
-
-
-
-
+	pScriptDef->Prop_Controller_Add_("Focus with blending", tCamComFocus, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("Bullet Cam Mode", tCamComBulletCamMode, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("Blur Camera", tCamComConstantBlur, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("Aligned Melee Camera", tCamComAlignedMelee, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("_placeholder_1", tCamComAlignedMelee, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("Anchor", tCamComAnchor, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("SHV Aim", SHVAim, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("SHV Navigation", SHVNavigation, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("SHV Combat", SHVCombat, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("_placeholder_2", tCamComAlignedMelee, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("SHV Anim", SHVAnim, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("InterpPosOverride", tCamComInterpPosOverride, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("PlayerOpacity", tCamComPlayerOpacity, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("CockPitHat", tCamComCockpitHat, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("Grapple", tCamComGrapple, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("Unroller", tCamComUnroller, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("RunBob", tCamComRunBob, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("ConstPosFocOffset", tCamComConstPosFocOffset, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("Investigation", tCamComInvestigation, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("SHV First Person", SHVFirstPerson, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("SHV Sepulcher Boss Cam", SHVSepulcherBossCam, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_Add_("SHV Flashlight", SHVFlashlight, __FILE__, __LINE__);
+}
 
 // The trait switch macros are recovered from the repeated destruction and construction sequences.
 #define DESTROY_CAMERA_TRAIT(Id, Component) case Id: if (TraitDestroy.GetData()) Component::Destructor(TraitDestroy.GetData()); TraitDestroy.SetData(0, 0); break;
@@ -195,8 +195,8 @@ void ICameraControlManagerSilentHill::SetTrait(unsigned int nTrait, TCameraContr
 }
 #undef CONSTRUCT_CAMERA_TRAIT
 #undef DESTROY_CAMERA_TRAIT
-
-
+// The copy cases repeat the same assertion and typed assignment.
+#define COPY_CAMERA_TRAIT(Id, Component) case Id: ASSERT(CopyTraitDst.GetData()); *static_cast<Component*>(CopyTraitDst.GetData()) = static_cast<const Component&>(CopyTraitSrc); break;
 void ICameraControlManagerSilentHill::CopyTrait(const unsigned int Trait, const TCameraControlComponentBase& Src, TCameraControlComponentController& Dst) // STUB: SHH 0x10d369d0 // The component copy dispatch needs its exact retail switch and assignment shape.
 {
 	if (Trait < 18) return ICameraControlManager::CopyTrait(Trait, Src, Dst);
@@ -318,7 +318,7 @@ void ICameraControlManagerSilentHill::Singleton_OnMapEvent(const char* szMapName
 
 
 // FUNCTION: SHH 0x10d38ca0 ??_GICameraControlManagerSilentHill@@UAEPAXI@Z
-// STUB: SHH 0x10d38ce0 ??1TCamComBulletCamMode@@UAE@XZ // The destructor needs emission from controller property registration.
+// FUNCTION: SHH 0x10d38ce0 ??1TCamComBulletCamMode@@UAE@XZ // The destructor needs emission from controller property registration.
 // FUNCTION: SHH 0x10d38d70 ??4TCamComFocus@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10d38ed0 ??4TCamComBulletCamMode@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10d390a0 ??4TCamComConstantBlur@@QAEAAU0@ABU0@@Z
@@ -553,3 +553,23 @@ template TTypeInfoPrim TScriptDefTemplate<ICameraControlManagerSilentHill>::GetT
 // FUNCTION: SHH 0x10d3f270 ?CreateDefaultInstance@?$TScriptDefTemplate@UICameraControlManagerSilentHill@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ICameraControlManagerSilentHill>::CreateDefaultInstance();
 // FUNCTION: SHH 0x10d3f410 ??_E?$TScriptDefTemplate@UICameraControlManagerSilentHill@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d3dcc0 ??$Prop_Controller_Add__@UTCamComFocus@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComFocus@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3ddc0 ??$Prop_Controller_Add__@UTCamComBulletCamMode@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComBulletCamMode@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3dec0 ??$Prop_Controller_Add__@UTCamComConstantBlur@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComConstantBlur@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3dfc0 ??$Prop_Controller_Add__@UTCamComAlignedMelee@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComAlignedMelee@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3e0c0 ??$Prop_Controller_Add__@UTCamComAnchor@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComAnchor@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3e1c0 ??$Prop_Controller_Add__@UTCamComAim@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComAim@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3e2c0 ??$Prop_Controller_Add__@UTCamComNavigationSHV@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComNavigationSHV@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3e3c0 ??$Prop_Controller_Add__@UTCamComCombatSHV@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComCombatSHV@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3e4c0 ??$Prop_Controller_Add__@UTCamComAnim@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComAnim@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3e5c0 ??$Prop_Controller_Add__@UTCamComInterpPosOverride@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComInterpPosOverride@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3e6c0 ??$Prop_Controller_Add__@UTCamComPlayerOpacity@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComPlayerOpacity@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3e7c0 ??$Prop_Controller_Add__@UTCamComCockpitHat@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComCockpitHat@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3e8c0 ??$Prop_Controller_Add__@UTCamComGrapple@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComGrapple@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3e9c0 ??$Prop_Controller_Add__@UTCamComUnroller@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComUnroller@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3eac0 ??$Prop_Controller_Add__@UTCamComRunBob@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComRunBob@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3ebc0 ??$Prop_Controller_Add__@UTCamComConstPosFocOffset@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComConstPosFocOffset@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3ecc0 ??$Prop_Controller_Add__@UTCamComInvestigation@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComInvestigation@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3edc0 ??$Prop_Controller_Add__@UTSHVCamComFirstPerson@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTSHVCamComFirstPerson@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3eec0 ??$Prop_Controller_Add__@UTSHVCamComSepulcherBossCam@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTSHVCamComSepulcherBossCam@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x10d3efc0 ??$Prop_Controller_Add__@UTSHVCamComFlashlight@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTSHVCamComFlashlight@@P6APAXXZP6AXPAX@Z0H@Z

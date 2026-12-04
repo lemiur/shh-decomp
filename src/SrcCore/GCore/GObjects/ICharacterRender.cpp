@@ -7,8 +7,8 @@ static const unsigned int FADE_SEQUENCE_HOLD_FINAL = 0x1;
 
 // The first script interpolation channel scales the render alpha.
 static const int SCRIPT_INTERP_ALPHA = 0;
-
-
+#include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "../../GHavokPhysics/HavokCharacterPhysics.h"
 
 
 
@@ -788,15 +788,15 @@ static void L_Toward0(float& x, float& delta) // static: not in the PC map
 // }
 
 
-// void ICharacter::Mtx_SetWorldNoInterp(const TMatrix4& input, bool UpdateProxy) // STUB: SHH 0x1057c4e0 // Needs the retail control flow and member operations.
-// {
+void ICharacter::Mtx_SetWorldNoInterp(const TMatrix4& input, bool UpdateProxy) // FUNCTION: SHH 0x1057c4e0
+{
+	IObject::Mtx_SetWorld(input, true);
 
-
-
-
-
-
-// }
+	if (UpdateProxy && m_physicsRep && m_physicsRep->GetCharacterProxy())
+	{
+		m_physicsRep->GetCharacterProxy()->UpdatePosition(Mtx_GetPosition());
+	}
+}
 
 
 void ICharacter::Mtx_SnapInterpolation() // FUNCTION: SHH 0x1057c550

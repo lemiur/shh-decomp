@@ -5,6 +5,8 @@
 #include "DialogueEngine.h"
 #include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
 
+#include "CharEventManager.h"
+#include "../ScriptSequenceEditor.h"
 
 
 
@@ -26,12 +28,10 @@
 
 
 
-
-
-// STUB: SHH 0x105cfac0 ?PlayDialogLine@TScriptCharacter@scripting@@QAEHPBD0_N10@Z // The PC ICharacter vtable declaration is needed for PlayDialogLine.
-
-
-
+int scripting::TScriptCharacter::PlayDialogLine(const char* pType, const char* pTag, bool bForce, bool bPlayDuringCine, const char* pConditionOverride) // FUNCTION: SHH 0x105cfac0
+{
+	return m_owner->PlayDialogLine(pType, pTag, bForce, bPlayDuringCine, pConditionOverride);
+}
 
 void scripting::TScriptCharacter::StopDialogLine(int Thread, bool bImmediatelyStopAudio) // FUNCTION: SHH 0x105cfb00
 {
@@ -126,16 +126,16 @@ void scripting::TScriptCharacter::SoundRelease(GSound* pSound) // FUNCTION: SHH 
 	delete pSound;
 }
 
-// STUB: SHH 0x105cfe00 ?SetFootstepState@TScriptCharacter@scripting@@QAEXPBD@Z // The body depends on the sequence editor and ICharacter footstep state.
+void scripting::TScriptCharacter::SetFootstepState(const char* state) // FUNCTION: SHH 0x105cfe00
+{
 
 
+	if (!TInGameSequenceEditor::Instance()->CharacterSelected() || TInGameSequenceEditor::Instance()->GetSelectedCharacterScriptCharacter() != this)
 
 
+		m_owner->m_footstepState.Set(state);
 
-
-
-
-
+}
 void scripting::TScriptCharacter::EnableFootstepsHACK() // FUNCTION: SHH 0x105cfe60
 {
 	m_owner->EnableFootstepsHACK();
@@ -151,4 +151,16 @@ void scripting::TScriptCharacter::SetGlobalPitch(float factor) // FUNCTION: SHH 
 	TString rpcName("GlobalPitch");
 	TSoundAPI::GetSingleton()->SetGlobalRPC(rpcName, factor);
 }
-// STUB: SHH 0x105cff10 ?HackFunctionToStopCharEventSound@TScriptCharacter@scripting@@QAE_NPBD@Z // The character event manager sound lookup needs reconstruction.
+bool scripting::TScriptCharacter::HackFunctionToStopCharEventSound(const char* soundName) // FUNCTION: SHH 0x105cff10
+{
+	for (int i = 0, numEventManagers = m_owner->m_eventManagers.Length(); i < numEventManagers; i++)
+	{
+		GSound* pSound = m_owner->m_eventManagers[i]->GetSound(soundName);
+		if (pSound)
+		{
+			pSound->Stop();
+			return true;
+		}
+	}
+	return false;
+}

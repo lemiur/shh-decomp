@@ -315,7 +315,7 @@ void ILevelProperties::SetActionLevel(bool bOn) // FUNCTION: SHH 0x1035d610
 	((TCommandManager*)TCommandManager::GetSingleton())->LockCommand(0, 5, bOn);
 }
 
-void ILevelProperties::InitLevelLoaded() // STUB: SHH 0x1035d660 // TStaticParams::enableStreaming PC offset (+0x85 vs +0x75)
+void ILevelProperties::InitLevelLoaded() // FUNCTION: SHH 0x1035d660
 {
 	SetActionLevel(m_noActionLevel);
 	if (IStandard->base.pIF->pStaticParams->enableStreaming)

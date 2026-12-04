@@ -46,7 +46,7 @@ struct TStyle
 
 
 
-	TStyle() { Reset(true); } // STUB: SHH 0x111b42a0 // The inline default constructor needs a reconstructed style initialization caller to emit it.
+	TStyle() { Reset(true); } // FUNCTION: SHH 0x111b42a0
 	~TStyle();
 	void Reset(bool clearrefs);
 	void LoadAnimations(const char* names);
@@ -190,7 +190,7 @@ public:
 
 
 
-	void SetType(int t);
+	void SetType(int t) { m_type = t; }
 	int GetType();
 	int m_type;
 	bool m_additive;
@@ -200,5 +200,27 @@ public:
 	int m_animIndex;
 };
 }
+
+enum
+{
+	SEQ_STYLE_NONE = 0,
+	SEQ_STYLE_1ADDITIVE = 1,
+	SEQ_STYLE_2POSE = 2,
+	SEQ_STYLE_1ANIM_AND_1ADDITIVE = 3,
+	SEQ_STYLE_2ANIM = 4,
+	SEQ_STYLE_3ANIM = 5,
+	SEQ_STYLE_4ANIM = 6,
+	SEQ_STYLE_4ANIM_AND_CENTER = 7,
+	SEQ_STYLE_4ANIM_AND_CENTER_ADDITIVE = 8,
+	SEQ_STYLE_5ANIM = 9,
+	SEQ_STYLE_N_ANIM = 10,
+	SEQ_STYLE_8ANIM = 11,
+	SEQ_STYLE_8ANIM_AND_CENTER = 12,
+	SEQ_STYLE_8ANIM_AND_CENTER_ADDITIVE = 13,
+	SEQ_STYLE_15ANIM = 14,
+	SEQ_STYLE_20ANIM = 15,
+	SEQ_STYLE_20ANIM_AND_CENTER = 16,
+	SEQ_STYLE_40ANIM_AND_CENTER = 17,
+};
 
 #endif

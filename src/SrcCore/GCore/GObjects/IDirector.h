@@ -38,7 +38,7 @@ struct TDirectorItem {
 	void Run(float fTime); // idirector.cpp:352
 	void UpdateCinematicTree(); // idirector.cpp:304
 	int ChildIdx(IObject*, const char*);
-protected:
+protected: friend struct IDirector;
 	IInstancePtr<IObject> m_pObject; /* +0x004 */
 	int m_nCinematicIndex; /* +0x008 */
 	TCinematic* m_pCinematic; /* +0x00C */

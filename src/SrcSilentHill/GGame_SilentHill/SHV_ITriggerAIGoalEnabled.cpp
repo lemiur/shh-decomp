@@ -11,8 +11,8 @@ struct TRTTI;
 #include "../../SrcCore/GCore/AITools.h"
 #include "ICharacter.h"
 // include: c:\slayer\PC\Slayer
-
-
+#include "TInstRenderData.h"
+#include "StdMem_Helper.h"
 
 
 // GLOBAL: SHH 0x11dedb60
@@ -48,7 +48,7 @@ void ITriggerAIGoalEnabled::Prop_Serialize() // FUNCTION: SHH 0x10e35740
 
 }
 
-void ITriggerAIGoalEnabled::Trigger() // STUB: SHH 0x10e357f0 // Needs TAIGoalMgr in its owning header for the goal update loop.
+void ITriggerAIGoalEnabled::Trigger() // STUB: SHH 0x10e357f0 // Needs the TAIGoalMgr declaration (AddGoal, RemoveGoal) at its PDB home AIGoalMgr.h.
 {
 	// statement
 
@@ -79,15 +79,15 @@ void ITriggerAIGoalEnabled::SlayEd_Init() // FUNCTION: SHH 0x10e35930
 }
 
 
-void ITriggerAIGoalEnabled::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10e35950
+void ITriggerAIGoalEnabled::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e35950
 {
-
-
-
-
-
-
-
+	Parent::SlayEd_QueryDrawInfo(dList);
+	for (unsigned int i = 0, nCharacters = m_dCharacters.Length(); i < nCharacters; i++)
+	{
+		ICharacter* pCharacter = m_dCharacters.At(i);
+		if (pCharacter)
+			dList.Add(new TInstRenderDataLink(this, pCharacter, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+	}
 
 
 

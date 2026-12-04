@@ -1,6 +1,6 @@
 #ifndef SHV_IINVESTIGATIONPUZZLECONTROLLER_H
 #define SHV_IINVESTIGATIONPUZZLECONTROLLER_H
-
+#include "GO.h"
 #include "SHV_IInvestigationFocusPointGrid.h"
 #include "StdRTTI.h"
 #include "StdMathMatrix.h"
@@ -10,12 +10,12 @@
 
 struct TPuzzleControllerMessage : public TRTTI
 {
-	RTTI_DECLARE_NO_ID(TPuzzleControllerMessage, TRTTI)
+	RTTI_DECLARE_NO_ID(TPuzzleControllerMessage, TRTTI) // FUNCTION: SHH 0x10e64390 // FUNCTION: SHH 0x10e643c0 // FUNCTION: SHH 0x10e64460 // FUNCTION: SHH 0x10e64490
 };
 
 struct TFocusPointGridLocationMessage : public TPuzzleControllerMessage
 {
-	RTTI_DECLARE_NO_ID(TFocusPointGridLocationMessage, TPuzzleControllerMessage)
+	RTTI_DECLARE_NO_ID(TFocusPointGridLocationMessage, TPuzzleControllerMessage) // FUNCTION: SHH 0x10e644b0 // FUNCTION: SHH 0x10e644e0 // FUNCTION: SHH 0x10e64560 // FUNCTION: SHH 0x10e64590
 	TXML2DGridLocation m_location;
 };
 

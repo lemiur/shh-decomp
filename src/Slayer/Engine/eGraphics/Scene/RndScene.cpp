@@ -704,42 +704,42 @@ void TRndScene::SetNumActiveLists(unsigned short numActiveLists) // FUNCTION: SH
 }
 
 
-bool TRndRenderable::RemoveFromAllRenderLists() // STUB: SHH 0x110f4e50 // The per-renderable scene-reference unlinking loop is incomplete.
+bool TRndRenderable::RemoveFromAllRenderLists() // FUNCTION: SHH 0x110f4e50
 {
-	return false;
+	unsigned int persistentMask = m_persistentListFlags.Flags();
+	unsigned int currentListFlags = m_renderListFlags.Flags();
+	unsigned int tempListFlags = ~persistentMask & currentListFlags;
+	unsigned int group = 0;
+	bool bRemovedFromAll = true;
 
+	while (tempListFlags)
+	{
+		if (tempListFlags & 1)
+		{
+			if (TRndScene::IsListOwnedByThisThread(group))
+				TRndScene::GetSceneList(group)->RemoveRenderable(this);
+			else
+				bRemovedFromAll = false;
+		}
+		++group;
+		tempListFlags >>= 1;
+	}
 
+	group = 0;
+	while (persistentMask)
+	{
+		if (persistentMask & 1)
+		{
+			if (TRndScene::IsListOwnedByThisThread(group))
+				TRndScene::GetSceneList(group)->RemoveRenderable(this);
+			else
+				bRemovedFromAll = false;
+		}
+		++group;
+		persistentMask >>= 1;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bRemovedFromAll;
 
 
 

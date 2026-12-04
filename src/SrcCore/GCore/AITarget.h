@@ -27,7 +27,7 @@ struct TAITarget
 	const TVector& GetVisiblePosition() const { return m_vVisiblePosition; }
 	float GetTargetDistanceSq() const { return m_fTargetDistSq; }
 	void DebugText(TArray<TString>& text, TAI* pAI) const; // aitarget.cpp:910
-protected:
+protected: friend struct TAI;
 	void InitializeTarget(TAI* pAI); // aitarget.cpp:101
 	TAI* GetAI() { return m_pAI; }
 	EAIActionType SelectTargetSelectionAction(); // aitarget.cpp:358
