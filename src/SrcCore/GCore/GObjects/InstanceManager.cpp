@@ -391,40 +391,40 @@ void TInstanceManager::ClearDefaultInstances(bool forceDelete) // FUNCTION: SHH 
 		sm_pScriptDefRoot->ClearDefaultInstances(forceDelete);
 	}
 }
+void TInstanceManager::OnMapUnload() // FUNCTION: SHH 0x10311a10
+{
+	if (sm_pScriptDefRoot)
+	{
+		sm_pScriptDefRoot->OnMapUnload(true);
+	}
+	if (sm_property && !Mem_DataIsInGlobalHeap(sm_property))
+	{
+		delete sm_property;
+		sm_property = 0;
+	}
+
+	else if (sm_property)
+	{
+		sm_property->OnMapUnload();
+	}
+
+	if (sm_scriptDefLookup && !Mem_DataIsInGlobalHeap(sm_scriptDefLookup))
+	{
+		delete sm_scriptDefLookup;
+		sm_scriptDefLookup = 0;
+	}
+
+	else if (sm_scriptDefLookup)
+	{
+		sm_scriptDefLookup->OnMapUnload();
+	}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 void TInstanceManager::RemoveNonPersistentData() { // FUNCTION: SHH 0x10311b10
@@ -776,26 +776,26 @@ TScriptDef::~TScriptDef() // FUNCTION: SHH 0x10311f00
 
 
 
+void TScriptDef::RemoveNonPersistentData() // FUNCTION: SHH 0x103131d0
+{
+	if (!m_bIsPersistent)
+
+		ClearProperties(false);
 
 
+	if (m_pScriptDefNextSibling)
+
+		m_pScriptDefNextSibling->RemoveNonPersistentData();
 
 
+	if (m_pScriptDefChild)
+
+		m_pScriptDefChild->RemoveNonPersistentData();
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	delete sm_property;
+	sm_property = 0;
+}
 
 
 
@@ -2098,7 +2098,7 @@ template TInstanceProperty_PathNodeGroups* rtti_cast<TInstanceProperty_PathNodeG
 template TInstanceProperty_Component* rtti_cast<TInstanceProperty_Component>(TRTTI*);
 // STUB: SHH 0x10320580 ?SetAllocLength@?$TArray@UTGMMeshSpec@@@@QAEXH@Z
 template void TArray<TGMMeshSpec>::SetAllocLength(int);
-// STUB: SHH 0x103179f0 ??_G?$THash@PAUTScriptDef@@@@QAEPAXI@Z
+// FUNCTION: SHH 0x103179f0 ??_G?$THash@PAUTScriptDef@@@@QAEPAXI@Z
 
 // FUNCTION: SHH 0x10320320 ??$WriteArrayHeader@UTTypeInfoPrim@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTTypeInfoPrim@@@@@Z
 // FUNCTION: SHH 0x103203e0 ??$WriteArrayHeader@UTGMMeshSpec@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTGMMeshSpec@@@@@Z
