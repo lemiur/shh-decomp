@@ -1946,7 +1946,7 @@ inline typename TSList<T>::iterator TSList<T>::Remove(iterator it)
 		if (pTail == pNode)
 			pTail = pPrev;
 		delete pNode;
-		it = iterator(pNext);
+		it.pNode = pNext;
 	}
 	return it;
 }

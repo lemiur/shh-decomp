@@ -1601,6 +1601,7 @@ void TRndSector::PrepareRender() // FUNCTION: SHH 0x110fca80
 // STUB: SHH 0x110fd9d0 ??D?$TResource@UTRndMaterial@@@@QAEAAUTRndMaterial@@XZ // The typed resource lookup, archive read, or streaming ownership path is incomplete.
 // STUB: SHH 0x110fda80 ?Allocate@?$TResource@UTRndSector@@@@QAE_NPAUTRndSector@@W4RESOURCETYPE@@@Z // The typed resource lookup, archive read, or streaming ownership path is incomplete.
 // STUB: SHH 0x110fdbc0 ?Free@?$TResource@UTRndSector@@@@QAE_N_N@Z // The typed resource lookup, archive read, or streaming ownership path is incomplete.
+template bool TResource<TRndSector>::Free(bool);
 // FUNCTION: SHH 0x110fde60 ??$array_pool_new@UTRndPortal@@@@YAPAUTRndPortal@@I@Z
 // STUB: SHH 0x110fdf70 ??0TRndPortal@@QAE@XZ // The portal hull, sector visibility, or traversal path is incomplete.
 // FUNCTION: SHH 0x110fe190 ??$array_pool_new@UTRndConvexHull@@@@YAPAUTRndConvexHull@@I@Z

@@ -204,4 +204,5 @@ void IStripFX::MoveToNewPositions(const TVector& startPos, const TVector& endPos
 template TFXStripTemplate* TResource<TFXStripTemplate>::operator->();
 
 // STUB: SHH 0x1073be80 ?Free@?$TResource@UTFXStripTemplate@@@@QAE_N_N@Z // Needs the strip resource ownership, tick policy, or instance spawn path.
+template bool TResource<TFXStripTemplate>::Free(bool);
 // STUB: SHH 0x1073c120 ??$rtti_cast@UTFXStripTracer@@@@YAPAUTFXStripTracer@@PAUTRTTI@@@Z // Needs the strip resource ownership, tick policy, or instance spawn path.
