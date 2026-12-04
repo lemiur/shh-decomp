@@ -23,9 +23,9 @@ bool (*TGame::EngineAbort)(const char*); // GLOBAL: SHH 0x11a90b30
 #include "InteractiveConsoleDebugDisplay.h"
 #include "XMLDataLoader.hpp"
 #include "../../Slayer/StdGlobal/StdGlobalMeshProperties.h"
-
-
-
+#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndSector.h"
+#include "../../Slayer/Engine/eGraphics/Scene/rndWorld.h"
 
 
 
@@ -4921,3 +4921,9 @@ template void TXMLPropertyFormatter::Deserialize<TMeshCapsuleInfo>(const char*, 
 // STUB: SHH 0x101ebd80 ??$Serialize@UTSpecialFXXMLPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
 // STUB: SHH 0x101ebf00 ??$Deserialize@UTSpecialFXXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTSpecialFXXMLPreCacher@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TSpecialFXXMLPreCacher>(const char*, TSpecialFXXMLPreCacher&, const TXMLPropNodeLink*);
+// STUB: SHH 0x101e1f60 ??C?$TResource@UTRndModel@@@@QAEPAUTRndModel@@XZ
+template TRndModel* TResource<TRndModel>::operator->();
+// STUB: SHH 0x101e20c0 ??C?$TResource@UTRndSector@@@@QAEPAUTRndSector@@XZ
+template TRndSector* TResource<TRndSector>::operator->();
+// STUB: SHH 0x101e2220 ??C?$TResource@UTRndWorld@@@@QAEPAUTRndWorld@@XZ
+template TRndWorld* TResource<TRndWorld>::operator->();

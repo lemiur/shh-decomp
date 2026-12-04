@@ -3,8 +3,8 @@
 #include "IInteractiveMesh.h"
 #include "ICharacter.h"
 #include "TMeshInfo.h"
-
-
+struct IDynamicMesh;
+#include "../../GMesh/GMAnimMeshAHO.h"
 
 
 
@@ -384,15 +384,15 @@ int scripting::TScriptCharacter::Mesh_Index() // FUNCTION: SHH 0x105c52b0
 
 
 
-// STUB: SHH 0x105c6250 ?IMS_ClearIMS@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
+void scripting::TScriptCharacter::IMS_ClearIMS() // FUNCTION: SHH 0x105c6250 ?IMS_ClearIMS@TScriptCharacter@scripting@@QAEXXZ
+{
+	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
+	if (unk1)
+	{
+		unk1->HandleRequirements();
+		m_owner->Event_IMSEnd();
+	}
+}
 
 // STUB: SHH 0x105c62a0 ?IMS_IsInGrappleOfCharacterInIMS@TScriptCharacter@scripting@@QAE_NAAUTIDString@@@Z // Retail body remains to be reconstructed.
 
@@ -736,11 +736,11 @@ void scripting::TScriptCharacter::IMS_EnablePhysics(bool bEnable) // FUNCTION: S
 
 
 
-// STUB: SHH 0x105c6ff0 ?AHO_StopAlignment@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-struct IDynamicMesh;
-
+void scripting::TScriptCharacter::AHO_StopAlignment() // FUNCTION: SHH 0x105c6ff0 ?AHO_StopAlignment@TScriptCharacter@scripting@@QAEXXZ
+{
+	if (m_owner->m_pMesh->IsAHOActive())
+		m_owner->m_pMesh->StopPositioningUsingAHO();
+}
 // STUB: SHH 0x105c78d0 ?GetCurrentDescription@TCharacterInformation@@QAEPBDH@Z // Retail body remains to be reconstructed.
 // FUNCTION: SHH 0x105c79f0 ??1?$TArray@UIMSChoice@scripting@@@@UAE@XZ
 template TArray<scripting::IMSChoice>::~TArray();
