@@ -111,7 +111,7 @@ struct TCameraPFFR : public TCameraPFF /* +0x0 */ {
 }; // sizeof 0x40
 struct TMatrix4;
 struct TCameraInterpPRF {
-    TCameraInterpPRF(); // tcamerainterp.h:140
+    TCameraInterpPRF() {} // tcamerainterp.h:140 // FUNCTION: SHH 0x10cf3d70
 
 
 

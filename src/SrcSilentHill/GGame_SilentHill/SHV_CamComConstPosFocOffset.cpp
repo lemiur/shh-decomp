@@ -49,12 +49,12 @@ void TCamComConstPosFocOffset::XML_Serialize(TXMLPropertyFormatter& f) // STUB: 
 
 
 
-// STUB: SHH 0x10d22a30 ?Trigger@TCamComConstPosFocOffset@@UAEXXZ // Retail body needs reconstruction.
+void TCamComConstPosFocOffset::Trigger() // FUNCTION: SHH 0x10d22a30
+{
+	m_camRelOffsetVel.Zero();
+	m_curCamRelOffset = IsGunOut() ? m_camRelOffsetGun : m_camRelOffsetNoGun;
 
-
-
-
-
+}
 
 // STUB: SHH 0x10d22ac0 ?ModifyCameraData@TCamComConstPosFocOffset@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
 

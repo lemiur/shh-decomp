@@ -160,9 +160,9 @@ int CompareSHVCamComAimPathEntry(const TCamComAim::TSHVCamComAimPathPoint* path1
 
 
 
-// STUB: SHH 0x10cef0a0 ??0TCamComAim@@QAE@XZ // Not emitted by the reconstructed callers.
-
-
+TCamComAim::TCamComAim() : m_path(0), m_defaultPath(-1), m_pathPointIndex(0), m_bRotatePlayerToFaceCamera(false), m_playerRotationTime(0.0f), m_timer(0.0f), m_scaledRotationTime(10.0f) // FUNCTION: SHH 0x10cef0a0
+{
+}
 
 
 
@@ -1286,7 +1286,7 @@ template TCamComAim::TSHVCamComAimPath* TArray<TCamComAim::TSHVCamComAimPath>::A
 // FUNCTION: SHH 0x10cf8110 ?MoveToNewBuffer@?$TArray@UTSHVCamComAimPath@TCamComAim@@@@AAEXXZ
 template void TArray<TCamComAim::TSHVCamComAimPath>::MoveToNewBuffer();
 
-// STUB: SHH 0x10cf3d70 ??0TCameraInterpPRF@@QAE@XZ // Not emitted by the reconstructed callers.
+
 // STUB: SHH 0x10cf4740 ??$XML_ElementList@UTSHVCamComAimPath@TCamComAim@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComAimPath@TCamComAim@@@@H@Z // XML helper locals, stack layout or inline boundaries differ from retail.
 // STUB: SHH 0x10cf4940 ??$XML_ElementList@UTSHVCamComAimWaypoint@TCamComAim@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@H@Z // XML helper locals, stack layout or inline boundaries differ from retail.
 // STUB: SHH 0x10cf4b40 ??$XML_ElementList@UTSHVCamComAimPathPoint@TCamComAim@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComAimPathPoint@TCamComAim@@@@H@Z // Not emitted by the reconstructed callers.

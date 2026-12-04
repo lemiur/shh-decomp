@@ -654,12 +654,12 @@ void TCamComNavigationSHV::Trigger() // STUB: SHH 0x10d2c8e0 // The angle conver
 
 
 
-// STUB: SHH 0x10d2e8e0 ?Init@TCamComNavigationSHV@@UAEXPAUICameraControl@@@Z // Retail body needs reconstruction.
+void TCamComNavigationSHV::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10d2e8e0
+{
+	TCameraControlComponentBase::Init(pOwner);
 
-
-
-
-
+	SwitchCameraSettings(TIDString("Idle"));
+}
 
 
 

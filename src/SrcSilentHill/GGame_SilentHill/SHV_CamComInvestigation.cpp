@@ -63,22 +63,22 @@ TCamComInvestigation::~TCamComInvestigation() // FUNCTION: SHH 0x10d29640
 }
 
 
-// STUB: SHH 0x10d29730 ?Trigger@TCamComInvestigation@@UAEXXZ // Retail body needs reconstruction.
+void TCamComInvestigation::Trigger() // FUNCTION: SHH 0x10d29730
+{
+	bStateOn = true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!m_bBonesAcquired)
+	{
+		IObject* pPlayer = TGO::GetPlayer();
+		if (pPlayer)
+		{
+			GetBoneIndices(pPlayer);
+			GetMeshPointers(pPlayer);
+		}
+		m_bBonesAcquired = true;
+	}
+	HideMeshes();
+}
 
 
 void TCamComInvestigation::UnTrigger() // FUNCTION: SHH 0x10d29790

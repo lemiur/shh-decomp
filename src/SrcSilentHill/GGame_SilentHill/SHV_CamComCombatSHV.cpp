@@ -5,7 +5,7 @@
 #include "InstanceManager.h"
 #include <limits.h>
 #include "../GScript_SilentHill/SHV_SequenceCategories.h"
-#include "StdMathTrig.h"
+#include "StdMathInclude.h"
 // include: c:\slayer\PC
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
 #undef GetObject
@@ -1204,33 +1204,33 @@ float TCamComCombatSHV::GetCollisionTraceRadius() // FUNCTION: SHH 0x10d14d00
 	return 6.0f;
 }
 
-// STUB: SHH 0x10d14d50 ?GetCurrentStartPathPointPosition@TCamComCombatSHV@@IAE?AUTVector@@XZ // Retail body needs reconstruction.
+TVector TCamComCombatSHV::GetCurrentStartPathPointPosition() // FUNCTION: SHH 0x10d14d50
+{
+	if (m_currentPathIndex >= 0 && m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths) > 0)
+	{
+		int index = m_dPathSets[m_currentPathIndex].GetStartPointIndexByTValue(m_t, m_dPaths);
 
+		if (index >= 0)
+			return m_dPathSets[m_currentPathIndex].GetPositionByPathPointIndex(index, m_dWaypoints, m_dPaths);
 
+		return m_dPathSets[m_currentPathIndex].GetPositionByPathPointIndex(m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths) - 1, m_dWaypoints, m_dPaths);
+	}
+	return TVector::ZERO;
+}
 
+TVector TCamComCombatSHV::GetCurrentEndPathPointPosition() // FUNCTION: SHH 0x10d14ed0
+{
+	if (m_currentPathIndex >= 0 && m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths) > 0)
+	{
+		int index = m_dPathSets[m_currentPathIndex].GetStartPointIndexByTValue(m_t, m_dPaths);
 
+		if (index >= 0)
+			return m_dPathSets[m_currentPathIndex].GetPositionByPathPointIndex(index + 1, m_dWaypoints, m_dPaths);
 
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d14ed0 ?GetCurrentEndPathPointPosition@TCamComCombatSHV@@IAE?AUTVector@@XZ // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
+		return m_dPathSets[m_currentPathIndex].GetPositionByPathPointIndex(m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths) - 1, m_dWaypoints, m_dPaths);
+	}
+	return TVector::ZERO;
+}
 
 // STUB: SHH 0x10d15050 ?GoToNextPathPosition@TCamComCombatSHV@@IAEXXZ // Retail body needs reconstruction.
 
@@ -1307,20 +1307,20 @@ int TCamComCombatSHV::GetCurrentStartPointIndex() // FUNCTION: SHH 0x10d15700
 	return -1;
 }
 
-void TCamComCombatSHV::AddToT(float t) // STUB: SHH 0x10d15790 // Verify the float clamp helper's branches.
+void TCamComCombatSHV::AddToT(float t) // STUB: SHH 0x10d15790 // The min/max branches agree, but their stack temporaries differ.
 {
 	m_t += t;
-	m_t = MClamp(m_t, 0.0f, 1.0f);
+	m_t = MathMin(MathMax(m_t, 0.0f), 1.0f);
 }
 
-// STUB: SHH 0x10d15840 ?GetNumberOfPathPoints@TCamComCombatSHV@@IAEHXZ // Retail body needs reconstruction.
-
-
-
-
-
-
-
+int TCamComCombatSHV::GetNumberOfPathPoints() // FUNCTION: SHH 0x10d15840
+{
+	if (m_currentPathIndex >= 0)
+	{
+		return m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths);
+	}
+	return 0;
+}
 
 
 

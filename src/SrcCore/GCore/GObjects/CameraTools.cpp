@@ -2,13 +2,13 @@
 #include "StdDynArray.hpp"
 #include "StdMathVector.h"
 #include "StdMathTrig.h"
-
-
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 static const double kPi = 3.14159265358979323846f;
 static const double kTwoPi = 6.28318530717958647692f;
 static const double kNegativePi = -3.14159265358979323846f;
-
-
+static const double kControlDeadZone = 0.1f;
+static const double kControlInputRange = 0.8f;
 
 
 
@@ -142,30 +142,30 @@ void TCameraTools::Parallel(TVector& Dest, const TVector& Delta, const TVector& 
 
 
 
+float TCameraTools::CameraControlValue(float oldVal) // STUB: SHH 0x10488290 // The range weight conversion and local stack order still differ.
+{
 
 
+	float value;
 
+	float sign = oldVal < 0.0 ? -1.0f : 1.0f;
 
+	oldVal = (oldVal < 0.0 ? -oldVal : oldVal) - kControlDeadZone;
 
+	if (oldVal > 0.0)
+	{
+		oldVal /= kControlInputRange;
+		float vala = sign * oldVal * oldVal * oldVal;
+		float valb = vala * oldVal;
+		value = sign * kControlDeadZone +
+			(1.0 - IStandard->base.pIF->pDynamicParams->rangedAimWeight) * vala +
+			IStandard->base.pIF->pDynamicParams->rangedAimWeight * valb;
+	}
+	else
+		value = 0.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return value;
+}
 
 
 
@@ -294,25 +294,25 @@ void SpinViewAroundY(const float radians, TVector& v) // FUNCTION: SHH 0x10488a9
 
 
 
+float GetVectorAngleOnPlane(const TVector& _v1, const TVector& _v2, const TVector& n) // FUNCTION: SHH 0x10488b60
+{
+	TVector v1(_v1);
+	TVector v2(_v2);
+
+	v1 -= n * (v1 ^ n);
+	v2 -= n * (v2 ^ n);
 
 
+	if (v1.Normalize() == 0.0 || v2.Normalize() == 0.0)
+		return 0.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	float dot = v1 ^ v2;
+	float angle = MACos(dot);
+	TVector cross = v1 % n;
+	if ((v2 ^ cross) < 0.0)
+		angle *= -1.0;
+	return angle;
+}
 
 
 

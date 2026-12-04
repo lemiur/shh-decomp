@@ -149,7 +149,7 @@ const char* g_pPresetDesc[10] =
 
 
 
-
+#include "GOTypes.h"
 
 ICameraControlManager::ICameraControlManager() // STUB: SHH 0x1048da50 // Constructor unwind funclets differ.
 	: m_CameraMode(0), m_SlayEdCameraSlowMode(false), m_Debug_IsCameraLocked(false),
@@ -1578,23 +1578,23 @@ void ICameraControlManager::RemoveCamera(ICameraControl* pCamera) // FUNCTION: S
 }
 
 
+void ICameraControlManager::Reset(float resetTime) // FUNCTION: SHH 0x10494390
+{
 
+	for (int i = 0, num = m_dActiveCameras.Length(); i < num; ++i)
+		m_dActiveCameras[i].m_camera->Reset(resetTime);
 
+	m_pDefaultCamera->Reset(resetTime);
 
+	if (m_blender.IsActive())
+	{
+		m_blender.m_bActive = false;
+		m_blender.m_from->Event_BlendFinal(false);
+		m_blender.m_to->Event_BlendFinal(true);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_activeScreenShakes.Reset();
+}
 
 
 
@@ -1892,31 +1892,31 @@ void ICameraControlManager::AddDefaultCamera(ICameraControl* pCamera) // FUNCTIO
 
 
 
+void ICameraControlManager::SetDefaultCamera(ICameraControl* newDefault) // FUNCTION: SHH 0x104954c0
+{
+
+	if (!newDefault)
+		return;
 
 
+	if (m_pDefaultCamera)
+	{
+		m_dDefaultCameras.RemoveItem(m_pDefaultCamera);
+
+		if (m_pDefaultCamera == m_blender.m_from)
+		{
+			m_blender.m_from = 0;
+			m_blender.m_bActive = false;
+		}
+
+		TGO::Object_Destroy(m_pDefaultCamera, 0, TGDamage(), false);
+		m_pDefaultCamera = 0;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_pDefaultCamera = newDefault;
+	m_pDefaultCamera->m_priority = CAM_PRIO_NAV;
+}
 
 
 
@@ -2356,24 +2356,24 @@ ICameraControl::ICameraControl() // FUNCTION: SHH 0x104986d0
 	m_timerGroup = 25;
 }
 
+ICameraControl::~ICameraControl() // FUNCTION: SHH 0x104987e0
+{
+	for (int i = m_dComponentList.Length() - 1; i >= 0; --i)
+	{
+		if (m_dComponentList[i].GetData())
+		{
+			ICameraControlManager::GetCameraControlManager()->SetTrait(-1, m_dComponentList[i]);
+		}
+	}
+
+	m_dComponentList.Clear();
 
 
 
 
+	ClearAndDelete(dComponentList);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 // FUNCTION: SHH 0x1049f830 ??_EICameraControl@@UAEPAXI@Z
@@ -2836,13 +2836,13 @@ void ICameraControl::Event_BlendFinal(bool BlendingIn) // FUNCTION: SHH 0x10499e
 
 
 
+TCameraControlComponentBase* ICameraControl::AddComponent(unsigned int trait) // FUNCTION: SHH 0x10499eb0
+{
 
-
-
-
-
-
-
+	m_dComponentList.Add(TCameraControlComponentController());
+	ICameraControlManager::GetCameraControlManager()->SetTrait(trait, m_dComponentList.Back());
+	return m_dComponentList.Back().GetData();
+}
 
 
 void ICameraControl::AddComponent(unsigned int Trait, TCameraControlComponentBase* pComponent) // FUNCTION: SHH 0x10499fa0

@@ -185,13 +185,13 @@ void TCamComAlignedMelee::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SH
 
 
 
-// STUB: SHH 0x10cf91b0 ?Trigger@TCamComAlignedMelee@@UAEXXZ // Retail body needs reconstruction.
+void TCamComAlignedMelee::Trigger() // FUNCTION: SHH 0x10cf91b0
+{
 
-
-
-
-
-
+	m_horzOffsetDeg = m_vertOffsetDeg = 0.0f;
+	m_lastScriptedOffset.Zero();
+	m_lockedTargetID = 0;
+}
 // STUB: SHH 0x10cf9230 ?UnTrigger@TCamComAlignedMelee@@UAEXXZ // Retail body needs reconstruction.
 
 

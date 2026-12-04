@@ -1227,11 +1227,11 @@ void TKBRotSpline::Terminate() // FUNCTION: SHH 0x1008b580
 	rotSplineInfo = 0;
 }
 
-void TKBRotSpline::Interpolation(float u, TRotSegment* segment, TQuat& interpolation) // STUB: SHH 0x1008b5b0 // The nested quaternion calls stage their weights with different floating-point instructions.
+void TKBRotSpline::Interpolation(float u, TRotSegment* segment, TQuat& interpolation) // FUNCTION: SHH 0x1008b5b0
 {
+	float blend = 4.0 * (1.0 - u) * u;
 	interpolation = MQuatSlerp(MQuatSlerp(segment->cvs[0], segment->cvs[3], u, true),
-		MQuatSquad(segment->cvs[0], segment->cvs[1], segment->cvs[2], segment->cvs[3], u),
-		4.0f * (1.0f - u) * u, false);
+		MQuatSquad(segment->cvs[0], segment->cvs[1], segment->cvs[2], segment->cvs[3], u), blend, false);
 }
 
 template TArray<T_Keyframe*>::TArray();

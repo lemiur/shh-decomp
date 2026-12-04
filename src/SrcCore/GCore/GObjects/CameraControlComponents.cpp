@@ -202,10 +202,10 @@ void TCamComPrimaryFocusList::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SH
 
 
 
-
-
-
-
+void TCamComPrimaryFocusList::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x104720b0
+{
+    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+}
 
 
 
@@ -520,10 +520,10 @@ void TCamComConstrainDistance::XML_Serialize(TXMLPropertyFormatter& formatter) /
 }
 
 
-
-
-
-
+void TCamComConstrainDistance::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x104738b0
+{
+    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+}
 
 
 
@@ -1287,15 +1287,15 @@ void TCamComFraming::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION
 
 
 
+void TCamComCollideGeometry::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10476640
+{
+    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+}
 
-
-
-
-
-
-
-
-
+void TCamComSmoothing::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10476c60
+{
+    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+}
 
 
 
@@ -1571,11 +1571,6 @@ void TCamComFirstPerson::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x104784b
 
 
 
-
-
-
-
-
 void TCamComFirstPerson::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x104785a0 // The inline formatter state differs.
 {
     formatter.XML_Element("Focus", m_Focus, 0, "id");
@@ -1588,14 +1583,19 @@ void TCamComFirstPerson::Reset(TCamData& camData, float resetTime) // FUNCTION: 
 }
 
 
-void TCamComPrimaryFocusList::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x104720b0
+void TCamComFirstPerson::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x104785f0
 {
-    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
-}
+	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_FIRSTPERSON_MODIFYCAMERADATA");
 
-void TCamComConstrainDistance::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x104738b0
-{
-    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+	m_Focus.Update(0);
+
+	m_Focus.GetFocalPoint(modified.m_pos);
+
+	IObject* pObject = m_Focus.m_point.GetObject();
+
+	modified.m_foc = modified.m_pos + pObject->Mtx_GetWorld().rz * 5.0f;
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
 void TCamComControlOrientation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x104750c0
@@ -1636,16 +1636,16 @@ void TCamComControlPivot::Reset(TCamData& camData, float resetTime) // FUNCTION:
 	m_PitchSmooth = 0.0f;
 	m_YawSmooth = 0.0f;
 }
-
-void TCamComCollideGeometry::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10476640
+TCamData::TCamData() // FUNCTION: SHH 0x10478870
 {
-    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+	m_pos.Zero();
+	m_foc.Set(0.0f, 0.0f, 1.0f);
+	m_roll = 0.0f;
+	m_fov = 45.0f;
 }
 
-void TCamComSmoothing::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10476c60
-{
-    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
-}
+
+
 
 void TCamComFraming::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10477340
 {
