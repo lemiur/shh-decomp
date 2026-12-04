@@ -1,10 +1,10 @@
 #include "AIActionTargetCharacter.h"
-
-
-
-
-
-
+#include "GObjects/AI.h"
+#include "AIWorkingMemory.h"
+#include "AITools.h"
+#include "AIMgr.h"
+#include "AIPathFinder.h"
+#include "AIBrain.h"
 
 
 
@@ -76,50 +76,50 @@ bool TAIActionTargetCharacter::ValidateContextPreconditions(TAI* pAI, TAIWorldSt
 void TAIActionTargetCharacter::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // STUB: SHH 0x106815c0
 {
 
-	// Recover the activation and state-machine calls.
+	Parent::ActivateAction(pAI, worldStateGoal);
+
+
+
+	if (!pAI)
+		return;
 
 
 
 
 
+	TAIWMFact* pFact = FindValidTarget(pAI);
+	if (!pFact)
+		return;
 
 
 
 
 
+	if (pFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus) == 0.0f)
+	{
+
+		TAIWMFact* pNearest = pAI->GetWorkingMemory()->FindFactCharacterNearest(pAI, pAI->GetPosition(), true, false);
+		if (pNearest)
+		{
+
+
+
+
+			if (TAITools::ShouldAttack(pAI, pFact->GetTargetObject(), true) && TAIMgr::GetPathFinder()->HasPath(pAI, pFact->GetPos(), PATHTYPE_INVALID))
+
+				pFact = pNearest;
+		}
+		else
+		{
+			return;
+		}
+	}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TargetCharacter(pAI, pFact);
 
 }
 
@@ -303,39 +303,39 @@ bool TAIActionTargetCharacter::ValidateAction(TAI* pAI) // STUB: SHH 0x10681ba0
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!pAI)
+	{
+		return false;
+	}
 
 
 
+	if (TAITools::ObjectIsDead(pAI->GetBrain()->Get_TargetObject()))
+	{
+		return false;
+	}
 
 
 
+	if (!TAITools::ShouldAttack(pAI, pAI->GetBrain()->Get_TargetObject(), true))
+	{
+		return false;
+	}
 
 
 
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Character, 1.0f);
+	factQuery.SetTargetObject(pAI->GetBrain()->Get_TargetObject(), 1.0f);
+	TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factQuery);
+	if (!pFact || pFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus) == 0.0f)
+	{
+		return false;
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 
 }
 
