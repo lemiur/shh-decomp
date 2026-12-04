@@ -1,0 +1,346 @@
+#include "SHV_SheriffCharacter.h"
+#include "../../Slayer/Standard/StdDynArray.hpp"
+
+static scripting::TScriptCharacterDefImpl<char_script_Sheriff> tmp_cs_Sheriff_("Sheriff");
+bool char_script_Sheriff::m_unDeadStripped;
+
+
+
+SCRIPT_CHARACTER_CLASS_INFO(char_script_Sheriff) // FUNCTION: SHH 0x109144a0 // STUB: SHH 0x10914520 // Needs the generated class resource and bone group registration.
+	// Needs the generated class resource and bone group registration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void char_script_Sheriff::AddStates() // STUB: SHH 0x109146e0 // Needs the generated character state, script body, or class metadata.
+{
+
+
+
+
+
+
+}
+
+void char_script_Sheriff::PreCache() // FUNCTION: SHH 0x10914830
+{ parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff); }
+void char_script_Sheriff::InitScript() // STUB: SHH 0x10914850 // Needs the generated character state, script body, or class metadata.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+void char_script_Sheriff::InitInLevel() // FUNCTION: SHH 0x109148b0
+{ parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff); }
+void char_script_Sheriff::StartFX() // FUNCTION: SHH 0x109148d0
+{ parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff); }
+void char_script_Sheriff::StopFX() // FUNCTION: SHH 0x109148f0
+{ parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff); }
+
+
+void char_script_Sheriff::TickScript(float elapsed) // FUNCTION: SHH 0x10914910
+{ parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff); }
+bool char_script_Sheriff::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x10914940
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
+	bool pass = true;
+	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun);
+	return pass;
+}
+void char_script_Sheriff::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10914990
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
+	parent::ExecuteCommonMoves(elapsed);
+
+}
+
+
+
+bool char_script_Sheriff::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x109149c0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
+	switch (action)
+	{
+	default:
+		return parent::CheckActionPreconditions(action, Brain);
+	}
+
+
+
+}
+
+void char_script_Sheriff::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // STUB: SHH 0x109149f0 // Needs the generated character state, script body, or class metadata.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+bool char_script_Sheriff::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x10914db0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
+	return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
+}
+void char_script_Sheriff::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10914de0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
+	if (!bHandled)
+		parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
+}
+void char_script_Sheriff::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10914e30
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
+	if (!bHandled)
+		parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
+}
+
+
+
+
+
+
+
+
+void char_script_Sheriff::TickStateManager(float elapsed) // STUB: SHH 0x10914e80 // Needs the generated character state, script body, or class metadata.
+{
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+void char_script_Sheriff::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10914f00
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
+	parent::UpdateVariables(elapsed);
+}
+
+
+
+
+
+
+
+void char_script_Sheriff::ExecuteFirstScriptTick(float elapsed) // STUB: SHH 0x10914f30 // Needs the generated character state, script body, or class metadata.
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+void char_script_Sheriff::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x10915150 // Needs the generated character state, script body, or class metadata.
+{
+	parent::ExecuteConditionalScripts(elapsed);
+	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
+	// The generated script reads health points without using the result.
+	c.Health_GetPoints();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+// Compiler-generated in this object:
+// STUB: SHH 0x109162f0 ??_G?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEPAXI@Z // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x10916330 ??_G?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEPAXI@Z // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x10916370 ??_E?$TScriptStateImpl@Uchar_script_Sheriff@@@scripting@@UAEPAXI@Z // Needs the generated character state, script body, or class metadata.
+// FUNCTION: SHH 0x10916640 ??_Echar_script_Sheriff@@UAEPAXI@Z
+// STUB: SHH 0x109163b0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Sheriff@@@scripting@@UAEPAUTScriptCharacter@2@XZ // Needs the generated character state, script body, or class metadata.
+
+TTypeInfoPrim char_script_Sheriff::GetTypeInfo() const // FUNCTION: SHH 0x10916470
+{
+	return GetRTTI();
+}
+
+bool char_script_Sheriff::IsTypeOf(TTypeInfoPrim aTypeInfo) const // FUNCTION: SHH 0x109164a0
+{
+	return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo);
+}
+
+TTypeInfoPrim char_script_Sheriff::GetParentTypeInfo() const // FUNCTION: SHH 0x10916520
+{
+	return Parent::GetRTTI();
+}
+
+inline const char* char_script_Sheriff::GetRTTIName()
+{
+	return "char_script_Sheriff";
+}
+
+const char* char_script_Sheriff::GetTypeName() // FUNCTION: SHH 0x10916550
+{
+	return GetRTTIName();
+}
+
+
+
+const char* char_script_Sheriff::GetScriptName() const // FUNCTION: SHH 0x10916570
+{
+	return "Sheriff";
+}
+
+void char_script_Sheriff::GetHierarchyNames(TArray<const char*>& names) // FUNCTION: SHH 0x10916590
+{
+	names.Add("Sheriff");
+	names.Add("Human");
+	names.Add("BaseCharacter");
+	names.Add("base");
+}
+
+void char_script_Sheriff::InitLocals() // STUB: SHH 0x10916610 // Needs the PC-only Sheriff local at the end of the script object.
+{
+	parent::InitLocals();
+	// Needs the PC-only Sheriff local at the end of the script object.
+}
+
+// STUB: SHH 0x109154c0 ?Init@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x109154e0 ?Enter@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x10915530 ?Exit@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x10915560 ?SetAnim@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x109155a0 ?ScoreControl@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAE_NXZ // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x109155e0 ?ExecuteNavigation@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXM@Z // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x10915660 ?ExecuteMoves@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXM@Z // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x10915680 ?DuringCommitted@?$TScriptState_wade_nav@Uchar_script_Sheriff@@@@UAEXM@Z // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x109156a0 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Sheriff@@@scripting@@UBE?AUTTypeInfoPrim@@XZ // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x109156d0 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_Sheriff@@@scripting@@UBE_NUTTypeInfoPrim@@@Z // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x10915750 ?GetParentTypeInfo@?$TScriptStateImpl@Uchar_script_Sheriff@@@scripting@@UBE?AUTTypeInfoPrim@@XZ // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x10915780 ?GetTypeName@?$TScriptStateImpl@Uchar_script_Sheriff@@@scripting@@UAEPBDXZ // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x109157a0 ?Init@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x109157c0 ?Enter@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x10915930 ?Exit@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x10915a80 ?SetAnim@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x10915ac0 ?ScoreControl@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAE_NXZ // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x10915ea0 ?ExecuteNavigation@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXM@Z // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x10916220 ?ExecuteMoves@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXM@Z // Needs the generated character state, script body, or class metadata.
+// STUB: SHH 0x10916240 ?DuringCommitted@?$TScriptState_precision@Uchar_script_Sheriff@@@@UAEXM@Z // Needs the generated character state, script body, or class metadata.
