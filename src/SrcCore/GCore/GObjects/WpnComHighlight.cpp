@@ -218,16 +218,16 @@ void TWeaponComponentHighlight::PreCache(TXMLPropertyFormatter& f) // FUNCTION: 
 // }
 
 
-// bool TWeaponComponentHighlight::Question(eWeaponQuestions questionAsked, void* questionData) // STUB: SHH 0x1045f580 // Needs the owning type declarations and the retail body.
-// {
-
-
-
-
-
-
-// }
-
+bool TWeaponComponentHighlight::Question(eWeaponQuestions questionAsked, void* questionData) // STUB: SHH 0x1045f580 // The dispatch still differs in the switch selector slot and default branch.
+{
+	switch (questionAsked)
+	{
+	case WEAPON_QUESTION_SUPPORTS_GLOW:
+		return true;
+	default:
+		return false;
+	}
+}
 
 // void TWeaponComponentHighlight::DisplayHighlight(bool bOneTick) // STUB: SHH 0x1045f5b0 // Needs the owning type declarations and the retail body.
 // {
@@ -322,17 +322,17 @@ void TWeaponComponentHighlight::PreCache(TXMLPropertyFormatter& f) // FUNCTION: 
 
 // }
 
-// void TWeaponComponentHighlight::FadeOn() // STUB: SHH 0x1045fb50 // Needs the owning type declarations and the retail body.
-// {
+void TWeaponComponentHighlight::FadeOn() // FUNCTION: SHH 0x1045fb50
+{
+	m_FadeControl.SetOn();
+	m_fFadeScale = 0.0f;
+}
 
-
-// }
-
-// void TWeaponComponentHighlight::FadeOff() // STUB: SHH 0x1045fb80 // Needs the owning type declarations and the retail body.
-// {
-
-
-// }
+void TWeaponComponentHighlight::FadeOff() // FUNCTION: SHH 0x1045fb80
+{
+	m_FadeControl.SetOff();
+	m_fFadeScale = 1.0f;
+}
 
 // void TWeaponComponentHighlight::TickFade(float elapsed) // STUB: SHH 0x1045fbb0 // Needs the owning type declarations and the retail body.
 // {

@@ -33,8 +33,8 @@
 
 
 
-
-
+template <int N>
+TBitField<N>::TBitField(unsigned int a) { ASSERT(a != 0); MemSet(m_BitArray, 0, sizeof(m_BitArray)); Set(a); }
 
 
 

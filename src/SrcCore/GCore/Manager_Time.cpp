@@ -3,7 +3,7 @@
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "StdSimple.h"
 struct TScriptDef;
-
+#include "StdDynArray.hpp"
 
 
 
@@ -68,7 +68,7 @@ TManager_Time::TManager_Time(TGameStatus* pStatus) : TManager_Base(pStatus) // F
 
 
 }
-TManager_Time::~TManager_Time() // STUB: SHH 0x1024db10 // The generated destructor differs in extent and in the base cleanup sequence.
+TManager_Time::~TManager_Time() // FUNCTION: SHH 0x1024db10
 {
 }
 float TManager_Time::QueryApplyTimescale() // FUNCTION: SHH 0x1024db70
@@ -332,7 +332,7 @@ void TManager_Time::Advance_GameElapsed(float t) // FUNCTION: SHH 0x1024e8b0
 
 }
 
-void TManager_Time::ClearTimedTimeScale() // STUB: SHH 0x1024e8c0 // The timer reset differs in instruction selection and extent.
+void TManager_Time::ClearTimedTimeScale() // FUNCTION: SHH 0x1024e8c0
 {
 	TimeScalePop(m_lastInterpTicks);
 	m_timeToPop = 0.0f;
