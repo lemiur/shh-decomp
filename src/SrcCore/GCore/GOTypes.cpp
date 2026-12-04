@@ -353,49 +353,49 @@ void TCollisionBound::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x
 }
 
 
+// PC only: the editor handler that draws a collision bound's grab handles.
+struct TInstRenderDataCollisionBoundHandler : public TInstRenderDataHandler
+{
+	TInstRenderDataCollisionBoundHandler(TCollisionBound* pCollisionBound);
+	virtual bool OnHandleUpdate(TInstHandleData* pInstHandleData);
 
+	TCollisionBound* m_pCollisionBound;
+};
 
+void TCollisionBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, unsigned int nRenderFilter) // STUB: SHH 0x1021e8c0 // Retail calls the Sphere and Box constructors (COMDAT copies 0x1021fc70, 0x1021fa90) where ours inlines them; the cylinder case matches.
+{
+	dList.Add(new TInstRenderDataCollisionBoundHandler(this));
 
+	ERenderFilter eRenderFilter = static_cast<ERenderFilter>(nRenderFilter);
+	if (eRenderFilter == RENDER_DEFAULT)
+		eRenderFilter = RENDER_BOUND;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	switch (m_type)
+	{
+	case CB_CYLINDER:
+	{
+		TInstRenderDataCylinder* pCylinder = new TInstRenderDataCylinder(TVector(0.0f, 0.0f, 0.0f), TVector(0.0f, m_height, 0.0f), m_radius, 4, false);
+		pCylinder->m_nFilter = eRenderFilter;
+		dList.Add(pCylinder);
+		break;
+	}
+	case CB_SPHERE:
+	{
+		TInstRenderDataSphere* pSphere = new TInstRenderDataSphere(TVector(0.0f, 0.0f, 0.0f), m_radius);
+		pSphere->m_nFilter = eRenderFilter;
+		dList.Add(pSphere);
+		break;
+	}
+	case CB_BOX:
+	{
+		TInstRenderDataBox* pBox = new TInstRenderDataBox(TVector(m_length, m_height, m_width), false, TVector(0.0f, 0.0f, 0.0f));
+		pBox->m_nFilter = eRenderFilter;
+		pBox->originaAtBase = true;
+		dList.Add(pBox);
+		break;
+	}
+	}
+}
 
 bool TCollisionBound::ContainsWorldPoint(const TVector& v) const // FUNCTION: SHH 0x1021edb0 // Verify the transformed-vector copy.
 {	if (m_pOwner)
@@ -572,3 +572,19 @@ template TInstRenderDataBox* rtti_cast<TInstRenderDataBox>(TRTTI*);
 #include "StdRTTI.h"
 // FUNCTION: SHH 0x102227e0 ??$rtti_cast@UTPhantom@physics@@@@YAPAUTPhantom@physics@@PAUTRTTI@@@Z
 template physics::TPhantom* rtti_cast<physics::TPhantom>(TRTTI*);
+
+// FUNCTION: SHH 0x1021fb20 ?GetTypeInfo@TInstRenderDataBox@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1021fb50 ?IsTypeOf@TInstRenderDataBox@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x1021fbd0 ?GetParentTypeInfo@TInstRenderDataBox@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1021fc00 ?GetTypeName@TInstRenderDataBox@@UAEPBDXZ
+// FUNCTION: SHH 0x1021fc20 ??_GTInstRenderDataBox@@UAEPAXI@Z
+// FUNCTION: SHH 0x1021fcf0 ?GetTypeInfo@TInstRenderDataSphere@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1021fd20 ?IsTypeOf@TInstRenderDataSphere@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x1021fda0 ?GetParentTypeInfo@TInstRenderDataSphere@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1021fdd0 ?GetTypeName@TInstRenderDataSphere@@UAEPBDXZ
+// FUNCTION: SHH 0x1021fdf0 ??_GTInstRenderDataSphere@@UAEPAXI@Z
+// FUNCTION: SHH 0x1021fe40 ?GetTypeInfo@TInstRenderDataCylinder@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1021fe70 ?IsTypeOf@TInstRenderDataCylinder@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x1021fef0 ?GetParentTypeInfo@TInstRenderDataCylinder@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1021ff20 ?GetTypeName@TInstRenderDataCylinder@@UAEPBDXZ
+// FUNCTION: SHH 0x1021ff40 ??_ETInstRenderDataCylinder@@UAEPAXI@Z

@@ -1383,7 +1383,7 @@ void TRndSector::SetEnabled(bool isEnabled) // FUNCTION: SHH 0x110fadc0 // The w
 	else
 	{
 		{
-			TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_PROJECTORREGISTRY_PC));
+			TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_PROJECTORREGISTRY));
 			for (unsigned int i = 0; i < m_numProjectorLights; ++i)
 			{
 				TRndPortalAgent::CleanLightCache(&m_pProjectorLights[i]);

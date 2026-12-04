@@ -132,7 +132,7 @@ bool TAIGoalDestroyBreakable::ReplanRequired() // FUNCTION: SHH 0x10e032a0
 	return false;
 }
 
-void TAIGoalDestroyBreakable::GetBreakableFactList(TArray<TAIWMFact *>& dBreakableFactList) // STUB: SHH 0x10e03320 // Retail's TAIWorkingMemory::GetFactList returns *m_pdWMFacts; the header returns m_dWMFacts.
+void TAIGoalDestroyBreakable::GetBreakableFactList(TArray<TAIWMFact *>& dBreakableFactList) // FUNCTION: SHH 0x10e03320
 {
 	const TArray<TAIWMFact *>& dFacts = m_pAI->GetWorkingMemory()->GetFactList();
 

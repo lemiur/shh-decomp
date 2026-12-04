@@ -55,7 +55,7 @@ struct TChunk : public TPhysicsBody
 	void SetForRender(float elapsed);
 	void Kill();
 	void Freeze(bool freeze);
-	bool IsExpired() const;
+	bool IsExpired() const { return (m_flags & 0x20000) != 0; }
 	float GetAlpha() const;
 	float GetLifetime() const;
 	float GetTimeAlive() const;

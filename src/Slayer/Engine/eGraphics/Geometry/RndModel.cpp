@@ -322,8 +322,8 @@ TRndModel::~TRndModel() // STUB: SHH 0x110507d0 // The memory-image and streamin
 
 
 }
-
-
+#include "StdFile.h"
+#include "../../../StdGlobal/EGInterface.h"
 #include "RndClothMesh.h"
 void TRndModel::CleanUpProceduralGeometryData() // FUNCTION: SHH 0x110515a0
 {
@@ -475,25 +475,25 @@ TRndModel* TRndModel::LoadFromFileAndReturnNewModel(const char* name) // STUB: S
 
 
 
-bool TRndModel::LoadFromFileIntoResource(const char* name, TResource<TRndModel>& returnedResource) // STUB: SHH 0x11051af0 // The resource manager load-into-resource call needs the PC IStandard interface layout.
+bool TRndModel::LoadFromFileIntoResource(const char* name, TResource<TRndModel>& returnedResource) // FUNCTION: SHH 0x11051af0
 {
 
+	TRndModel* model = 0;
+	const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, name, false);
+
+	if (!StdFile::GetError(fileHandle))
+	{
+
+		TArchiveReadFile tArchive(fileHandle, false);
+
+		model = LoadFromArchive(tArchive, false);
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+		StdFile::Close(fileHandle);
+		returnedResource.SetPtr(model);
+		return true;
+	}
 
 
 	return false;
@@ -1714,17 +1714,17 @@ void TRndModel::ReleaseStreamingInstance() // STUB: SHH 0x11055480 // Streaming 
 
 
 
-void* TRndModel::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // STUB: SHH 0x110557a0 // Resource memory-category lookup needs the PC IStandard interface layout.
+void* TRndModel::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x110557a0
 {
-
-
-
-
-
-
-	return 0;
+	TMemoryGroup group;
+	bool bHeapPushed = false; // R36: Retail sets this flag for FX/UI resources and never reads it.
+	const bool bPushNewGroup = IStandard->base.pIF->Res()->QueryResourceMemCategory(filename.GetPath(), "Models", group);
+	if (bPushNewGroup) Mem_PushCategory("Models", group);
+	switch (group) { case MEMORYGROUP_FX_UI: bHeapPushed = true; break; }
+	TRndModel* model = LoadFromArchive(archive, false);
+	if (bPushNewGroup) Mem_PopCategory("Models");
+	return model;
 }
-
 
 
 void TRndModel::Resource_Unload(void* pData) // FUNCTION: SHH 0x11055830

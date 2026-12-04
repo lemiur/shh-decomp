@@ -520,12 +520,12 @@ void TDynamicParams::Defaults() // STUB: SHH 0x10f0f3f0 // Open. Retail initiali
 	woundmanager = false;
 	headTracking = true;
 	bTriggerVisibleDebugRender = false;
-	unk1FC = 800;
-	unk200 = 600;
-	unk204 = 60;
-	unk208 = true;
-	unk209 = true;
-	unk20C = 512;
+	ScreenResWidth = 800;
+	ScreenResHeight = 600;
+	ScreenRefresh = 60;
+	FullScreen = true;
+	LowQualityShaders = true;
+	AutoDownResTextures = 512;
 
 
 

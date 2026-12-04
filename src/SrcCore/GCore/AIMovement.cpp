@@ -3,6 +3,7 @@
 #include "GObjects/AI.h"
 #include "GObjects/IObject.h"
 #include "GObjects/GO.h"
+#include "AIDatabase.h"
 
 
 
@@ -95,27 +96,26 @@
 
 
 
+TAIMovement::TAIMovement() : m_pAI(0), m_eState(MOVESTATE_Unset), m_bTrackNodePassing(false), m_bIsOverriden(false), m_bIsDestBypassed(false), m_bInvalidateMovement(false), m_bUsingSpline(false), m_fSpline_DotCompareForTBoost(0.0f), m_fSpline_TBoostBySampleFactor(0.0f), m_fSpline_SampleSizeInchesPerFoot(0.0f), m_fSpline_TanOffsetPerFootPerSecond(0.0f), m_fSpline_EndTangentLengthFraction(0.0f), m_fSpline_StartTangentLengthFraction(0.0f), m_fSpline_MaxTangentDistance(0.0f), m_fStuckTime(0.0f), m_nFramesAboveSplineMax(0) // FUNCTION: SHH 0x10696540
+{
 
+	m_vFaceDir.Zero();
+	m_vDest.Zero();
 
 
+	for (unsigned int i = 0; i < 4; ++i)
+		m_aDirectionCache[i].Zero();
 
+	TAIDatabaseMgr::GetInstance()->RegisterNotifyOnRefresh(this);
 
+}
 
+TAIMovement::~TAIMovement() // FUNCTION: SHH 0x10696800
+{
+	TAIDatabaseMgr::GetInstance()->UnRegisterNotifyOnRefresh(this);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	DeleteMovementControllers();
+}
 
 
 
@@ -829,3 +829,4 @@ template void TArray<TAIMovementControllerBase*>::MoveToNewBuffer();
 template void TArray<TAIMovementControllerBase*>::SetAllocLength(int);
 template TAIMovementControllerBase** TArray<TAIMovementControllerBase*>::Allocate(int);
 template void TArray<TAIMovementControllerBase*>::Erase(TAIMovementControllerBase**, TAIMovementControllerBase**);
+// FUNCTION: SHH 0x1069ae50 ??_ETAIMovement@@UAEPAXI@Z

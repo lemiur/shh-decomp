@@ -1657,39 +1657,39 @@ float TCommandManager::CommandAmount(unsigned char stream, unsigned char command
 
 
 
+bool TCommandManager::PlayRumble(unsigned char stream, TRumble* pRumble) // FUNCTION: SHH 0x1010ca90
+{
+	if (!IStandard->base.pIF->pDynamicParams->rumble || IStandard->base.pIF->pDynamicParams->rumbleScale == 0.0f || stream >= INPUT_STREAM_COUNT)
+		return false;
 
 
+	ASSERT(pRumble);
 
+	unsigned char device = m_InputStream[stream]->m_device;
+	unsigned char bDevID = m_InputStream[stream]->m_bDevID;
 
+	pRumble->m_stream = stream;
+	pRumble->m_device = device;
+	pRumble->m_bDevID = bDevID;
+	pRumble->Init();
 
+	m_dEffects.Add(pRumble);
+	return true;
+}
 
+bool TCommandManager::StopRumble(unsigned char stream, const char* pName) // FUNCTION: SHH 0x1010cb80
+{
+	for (int i = m_dEffects.Length() - 1; i >= 0; --i)
+	{
+		if (!StrICmp(*m_dEffects[i]->m_name, pName))
+		{
+			delete m_dEffects[i];
+			m_dEffects.Remove(i);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -2645,6 +2645,349 @@ const char* IToggleCharacterInputDisable::SlayEd_QueryDrawSpriteID() // FUNCTION
 	return "toggleinput";
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// The eight 45-degree stick sectors GetSector sorts an angle into; sector 0 wraps through zero degrees.
+struct TSector
+{
+	float rAngleMin;
+	float rAngleMax;
+};
+
+// GLOBAL: SHH 0x118e2ef0
+static TSector g_rgSectorTable[8] =
+{
+	{ 337.5f, 22.5f }, { 22.5f, 67.5f }, { 67.5f, 112.5f }, { 112.5f, 157.5f },
+	{ 157.5f, 202.5f }, { 202.5f, 247.5f }, { 247.5f, 292.5f }, { 292.5f, 337.5f },
+};
+
+bool TCommandManager::GetStreamDeviceInfo(unsigned char stream, unsigned char* pDevice, unsigned char* pbDevID) // FUNCTION: SHH 0x1010f150
+{
+	ASSERT(pDevice);
+	ASSERT(pbDevID);
+	ASSERT(stream < INPUT_STREAM_COUNT);
+
+	if (!m_InputStream[stream])
+		return false;
+
+	*pDevice = m_InputStream[stream]->m_device;
+	*pbDevID = m_InputStream[stream]->m_bDevID;
+
+	return true;
+}
+
+unsigned int TCommandManager::GetSector(float rAngle) // FUNCTION: SHH 0x1010f240
+{
+
+	if (rAngle > g_rgSectorTable[0].rAngleMin)
+		return 0;
+
+	for (int i = 0; i < 8; ++i)
+	{
+		if (rAngle <= g_rgSectorTable[i].rAngleMax)
+			return i;
+	}
+
+	// Every angle from 0 to 360 falls in a sector, so only a bad angle gets here.
+
+	ASSERT(0);
+	return 0;
+}
+
+
+// Each binding-name table ends in an invalid entry, which an out-of-range binding reads.
+const char* TCommandManager::GetObjectBindString(unsigned char eObject, unsigned char bBinding) // FUNCTION: SHH 0x1010f3f0
+{
+	if (eObject == INPUT_OBJECT_KEY)
+	{
+		if (bBinding >= 222)
+			return GetBindKeysStringArray()[222];
+		return GetBindKeysStringArray()[bBinding];
+	}
+	else if (eObject == INPUT_OBJECT_AXIS)
+	{
+		if (bBinding >= CONTROLLER_AXES)
+			return GetBindAxesStringArray()[CONTROLLER_AXES];
+		return GetBindAxesStringArray()[bBinding];
+	}
+	else if (eObject == INPUT_OBJECT_BUTTON)
+	{
+		if (bBinding >= CONTROLLER_BUTTONS)
+			return GetBindButtonsStringArray()[CONTROLLER_BUTTONS];
+		return GetBindButtonsStringArray()[bBinding];
+	}
+
+	return 0;
+}
+
+const char* TCommandManager::GetPrettyObjectBindString(unsigned char eObject, unsigned char bBinding) // FUNCTION: SHH 0x1010f490
+{
+	if (eObject == INPUT_OBJECT_KEY)
+	{
+		if (bBinding >= 222)
+			return GetBindPrettyKeysStringArray()[222];
+		return GetBindPrettyKeysStringArray()[bBinding];
+	}
+	else if (eObject == INPUT_OBJECT_AXIS)
+	{
+		if (bBinding >= CONTROLLER_AXES)
+			return GetBindPrettyAxesStringArray()[CONTROLLER_AXES];
+		return GetBindPrettyAxesStringArray()[bBinding];
+	}
+	else if (eObject == INPUT_OBJECT_BUTTON)
+	{
+		if (bBinding >= CONTROLLER_BUTTONS)
+			return GetBindPrettyButtonsStringArray()[CONTROLLER_BUTTONS];
+		return GetBindPrettyButtonsStringArray()[bBinding];
+	}
+
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TRumbleRamp::Init() // FUNCTION: SHH 0x1010f990
+{
+	ASSERT(m_ulDuration);
+	ASSERT(m_ulSamplePeriod);
+
+	TRumble::Init();
+
+
+	m_rForceStep = (m_rEnd - m_rStart) / (static_cast<float>(m_ulDuration) / m_ulSamplePeriod);
+	m_rForce = m_rStart;
+}
+
+
 #include "StdDynArray.hpp"
 #include "IInstance.h"
 #include "IInstancePtr.hpp"
@@ -2878,111 +3221,3 @@ template void TArray<TCommandConfigRecord>::Erase(TCommandConfigRecord*, TComman
 // STUB: SHH 0x10117c20 ?SetPersistent@TScriptDef@@UAEX_N@Z // Retail stores the flag at PC +0x134; the header follows the X360 layout, which puts it at +0x130.
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TRumbleRamp::Init() // FUNCTION: SHH 0x1010f990
-{
-	ASSERT(m_ulDuration);
-	ASSERT(m_ulSamplePeriod);
-
-	TRumble::Init();
-
-
-	m_rForceStep = (m_rEnd - m_rStart) / (static_cast<float>(m_ulDuration) / m_ulSamplePeriod);
-	m_rForce = m_rStart;
-}

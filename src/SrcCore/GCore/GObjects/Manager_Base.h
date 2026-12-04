@@ -48,6 +48,13 @@ struct TGameStatus
 	{
 	}
 }; // sizeof 0x14
+struct TStartupParameters {
+	bool loadMapSequencer; /* +0x000 */
+	bool loadShellMap; /* +0x001 */
+	bool flagLoadComplete; /* +0x002 */
+	const char* pLoadMap; /* +0x004 */
+	TStartupParameters(); // manager_base.h:44
+}; // sizeof 0x8
 struct TStartupParameters;
 struct TMapSetParameters;
 struct TString;
