@@ -1,7 +1,7 @@
 #include "SHV_IInvestigationFocusState_Move.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
-
-
+#include "InstanceManager.h"
+#include "SHV_IInvestigationFocus.h"
 
 
 
@@ -34,39 +34,39 @@ void IInvestigationFocusState_Move::Init() // FUNCTION: SHH 0x10e6ad30
 	}
 }
 
+void IInvestigationFocusState_Move::Prop_Serialize(TScriptDef* pDef) // STUB: SHH 0x10e6ae70 // Retail reserves 0x78 more frame bytes: 24 per Prop_AddInstPtr/List instance, which also differ alone.
+{
+	TProperty* pProp = 0;
+	pDef->Prop_AddFltrGrp_Label("Move Item");
+
+
+	pProp = pDef->Prop_AddIDStr("TID Invitation to Move", m_tidInvitation, 0);
+	pProp->SetHelpText("TID string tag for invitation to this movement point.  This better make sense for offering to move an item here.");
+
+	pProp = pDef->Prop_AddInstPtr("Item to Move", m_pObject, 0);
+	pProp->SetHelpText("Item that is attached here.");
+
+	pProp = pDef->Prop_AddInstPtr("Move target", m_pTargetFP, 0);
+	pProp->SetHelpText("Focus point that the item will move to.  Also attaches to it when movement is done.");
+
+	pProp = pDef->Prop_AddFlt("Movement time", m_fMovementTime, 0, 0.0f, 1e38f);
+	pProp->SetHelpText("Amount of time it takes the item to get to the target focus point");
+
+	pProp = pDef->Prop_AddInstPtrList("Move success activate focus points", m_dSuccessActivateFPList, 256, 0);
+	pProp->SetHelpText("List of focus points to activate upon the items arrival at its movement target.");
+
+	pProp = pDef->Prop_AddInstPtrList("Move success deactivate focus points", m_dSuccessDeactivateFPList, 256, 0);
+	pProp->SetHelpText("List of focus points to deactivate upon the items arrival at its movement target.");
+
+	pProp = pDef->Prop_AddInstPtrList("Move Success Action Triggers", m_dSuccessTriggerList, 256, 0);
+	pProp->SetHelpText("Triggers when the attached item is moved to the target focus point.");
+
+	pProp = pDef->Prop_AddStr("Move Sound", m_movementSound, 0);
+	pProp->SetHelpText("Generic sound triggered with initial movement.");
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 bool IInvestigationFocusState_Move::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e6b030
 {

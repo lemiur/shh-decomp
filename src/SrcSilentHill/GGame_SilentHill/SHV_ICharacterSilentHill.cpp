@@ -716,15 +716,15 @@ void ICharacterSilentHill::Event_CineStart(IStreamedCinematicManager* cine) // F
 
 
 
-void ICharacterSilentHill::Event_CineEnd() // STUB: SHH 0x10cd42e0
+void ICharacterSilentHill::Event_CineEnd() // STUB: SHH 0x10cd42e0 // Lock-free SAME; awaiting a match run.
 {
 	ICharacter::Event_CineEnd();
+
 	if (Inventory() && Inventory()->GetLastHeld() && !Inventory()->HeldItem())
 		Inventory()->ToggleHeld(true);
+
 	EnableFootIK(true);
 }
-
-
 
 
 void ICharacterSilentHill::Event_IMSBegin(IInteractiveMesh* pInteractiveMesh) // FUNCTION: SHH 0x10cd4390
