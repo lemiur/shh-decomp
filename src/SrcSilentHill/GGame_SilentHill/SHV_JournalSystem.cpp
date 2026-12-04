@@ -393,3 +393,5 @@ template IInstance* TScriptDefTemplate<ISilentHillTriggerJournalScreen>::CreateD
 
 // FUNCTION: SHH 0x10d74580 ??$Serialize@UTSilentHillJournalDatabase@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSilentHillJournalDatabase@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TSilentHillJournalDatabase>(TXMLPropertyFormatter&, char const*, TSilentHillJournalDatabase&, TArchive&);
+// FUNCTION: SHH 0x10d74290 ??$UninitializedCopy@PAUTSilentHillJournalEntry@@PAU1@@opt@@YAXPAUTSilentHillJournalEntry@@00@Z
+// FUNCTION: SHH 0x10d748c0 ??$MoveOpt@PAUTSilentHillJournalEntry@@PAU1@@detail@opt@@YAXPAUTSilentHillJournalEntry@@00U?$IsPODTag@$0A@@01@@Z

@@ -311,13 +311,13 @@ bool TWeaponComponentAmmoPool::EndAction(const int actionToFinish) // FUNCTION: 
 // }
 
 
-// bool TWeaponComponentAmmoPool::HasActionAvailable(const int actionToFulfill, void* actionData) // STUB: SHH 0x1045a280 // Needs the owning type declarations and the retail body.
-// {
+bool TWeaponComponentAmmoPool::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1045a280
+{
+	if (actionToFulfill == WEAPON_ACTION_RELOAD)
+		return true;
+	return false;
 
-
-
-
-// }
+}
 
 
 bool TWeaponComponentAmmoPool::Init(IWeapon* owner) // FUNCTION: SHH 0x1045a2a0

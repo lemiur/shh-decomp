@@ -194,7 +194,7 @@ public:
 	bool IsProjector() const { return (m_usageFlags & RND_CAMERA_PROJECTOR) != 0; }
 	bool IsViewportScissored() const;
 	bool Is2D() const;
-	bool IsPointLight() const;
+	bool IsPointLight() const { return (m_usageFlags & RND_CAMERA_POINT_LIGHT) != 0; }
 	bool IsLight() const { return (m_usageFlags & (RND_CAMERA_PROJECTOR | RND_CAMERA_POINT_LIGHT)) != 0; }
 	bool IsReflection() const { return (m_usageFlags & RND_CAMERA_REFLECTION) != 0; }
 	ePlaneClipTest GetSphereVisibility(const TBoundSphere& sphere);

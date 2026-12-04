@@ -1,11 +1,11 @@
 #include "SHV_IScreenFilterMgr.h"
 #include "InstanceManager.h"
 #include "GOTypes.h"
+// include: c:\slayer\PC\SrcCore\GCore\GObjects
 
-
-
-
-
+// The timer group is named for its owner.
+enum { SCREEN_FILTER_TIMER_GROUP = 21 };
+#include "StdAssert.h"
 
 
 
@@ -25,12 +25,12 @@ INSTANCE_IMPLEMENT(IScreenFilterMgr, IObject) // FUNCTION: SHH 0x10edf3f0 // FUN
 
 
 
-IScreenFilterMgr::IScreenFilterMgr() // STUB: SHH 0x10edf470
+IScreenFilterMgr::IScreenFilterMgr() // FUNCTION: SHH 0x10edf470
 {
 	managerFlags |= MANAGERFLAG_SINGLETON;
 	managerFlags |= MANAGERFLAG_UNK8;
 	Sleep_Allow(false);
-	// Pending the render ordering member at the retail PC offset.
+	m_timerGroup = SCREEN_FILTER_TIMER_GROUP;
 }
 
 
@@ -54,29 +54,29 @@ bool IScreenFilterMgr::Init() // FUNCTION: SHH 0x10edf520
 
 
 
-void IScreenFilterMgr::SetScreenFilter(const TRGBA& color, float time_overall_including_in_out, float time_fadein, float time_fadeout) // STUB: SHH 0x10edf570
+void IScreenFilterMgr::SetScreenFilter(const TRGBA& color, float time_overall_including_in_out, float time_fadein, float time_fadeout) // FUNCTION: SHH 0x10edf570
 {
-	// Pending interpolation state for a new screen filter.
+	ASSERT(time_fadein >= 0);
+	ASSERT(time_fadeout >= 0);
+	ASSERT(time_overall_including_in_out >= time_fadein + time_fadeout);
 
+	m_bActive = true;
 
+	if (m_timeRemaining > 0.0f)
+	{
+		m_color_at_start = m_color_lastcomputed;
+	}
+	else
+	{
+		m_color_at_start = color;
+		m_color_at_start.a = 0.0f;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_color_target = color;
+	m_timeRemaining = time_overall_including_in_out;
+	m_timeTotal = time_overall_including_in_out;
+	m_timeFadein = time_fadein;
+	m_timeFadeout = time_fadeout;
 }
 
 
@@ -135,6 +135,6 @@ void IScreenFilterMgr::RenderSetup(const TGTickParams& params) // STUB: SHH 0x10
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10edfd20 ??_GIScreenFilterMgr@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ee00b0 ??_G?$TScriptDefTemplate@UIScreenFilterMgr@@@@UAEPAXI@Z
-// STUB: SHH 0x10edfd60
+// FUNCTION: SHH 0x10edfd60
 // FUNCTION: SHH 0x10edfee0
-// STUB: SHH 0x10edff10
+// FUNCTION: SHH 0x10edff10

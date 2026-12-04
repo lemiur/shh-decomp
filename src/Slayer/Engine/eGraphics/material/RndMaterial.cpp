@@ -9,8 +9,8 @@
 #include "StdSimple.h"
 #include "StdAssert.h"
 #include "../Geometry/RndRenderable.h"
-
-
+#include "StdMemory.h"
+#include "../../../StdGlobal/EGInterface.h"
 #include "RndMaterial_IMM.h"
 #include "RndMaterial_SingleTexture.h"
 #include "RndMaterial_BRDF.h"
@@ -1262,27 +1262,27 @@ void TRndMaterial::FindMaterialSysAndClassVersionsFromParsingBuffer(unsigned int
 
 
 
-void TRndMaterial::LoadFromArchive(TArchive& archive, bool ignoreTextures) // STUB: SHH 0x11061e30 // Material loading still needs the two shader and blend diagnostic checks.
+void TRndMaterial::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x11061e30
 {
 
+	LoadFromArchiveText(archive, ignoreTextures);
 
 
 
 
+	if (m_finalBlendMode == RND_FINALBLEND_REPLACE && !m_zWrite)
+	{
 
 
+		Warning(WARNING_MiscArt, TErrorString("**** Material '%s' has potentially incorrect zWrite mode!!!! ****", archive.GetName()));
+	}
+
+	if (m_finalBlendMode == RND_FINALBLEND_REPLACE && m_alphaTestMode == RND_ALPHATEST_NONE && m_backfaceCull != true)
+	{
 
 
-
-
-
-
-
-
-
-
-
-
+		Warning(WARNING_MiscArt, TErrorString("**** Material '%s' has back-face culling disabled!!!! This will break lighting AND make rendering inefficient! ****", archive.GetName()));
+	}
 }
 
 
@@ -1464,17 +1464,17 @@ TRndMaterial* TRndMaterial::CreateMaterialFromArchive(TArchive& archive) // FUNC
 
 
 
-void* TRndMaterial::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // STUB: SHH 0x11062ef0 // The resource loader still needs its memory-category query and category scope.
+void* TRndMaterial::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x11062ef0
 {
-
-
-
-
-
-
-	return CreateMaterialFromArchive(archive);
+	TMemoryGroup group;
+	bool bHeapPushed = false; // R36: Retail sets this flag for FX/UI resources and never reads it.
+	const bool bPushNewGroup = IStandard->base.pIF->Res()->QueryResourceMemCategory(filename.GetPath(), "Materials", group);
+	if (bPushNewGroup) Mem_PushCategory("Materials", group);
+	switch (group) { case MEMORYGROUP_FX_UI: bHeapPushed = true; break; }
+	TRndMaterial* material = CreateMaterialFromArchive(archive);
+	if (bPushNewGroup) Mem_PopCategory("Materials");
+	return material;
 }
-
 
 
 void TRndMaterial::Resource_Unload(void* pData) // FUNCTION: SHH 0x11062f80

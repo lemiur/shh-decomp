@@ -123,19 +123,19 @@ public:
 	static void SetCurrent(TRndCamera* pCamera);
 	static TRndCamera* GetCurrent() { return s_pCurrentCamera; }
 };
+inline const TMatrix4& TRndCameraBase::GetMatrix() const
+{
+	return m_matrix;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
+inline const TMatrix4& TRndCameraBase::GetViewMatrix()
+{
+	if (m_bIsDirty)
+	{
+		Update();
+	}
+	return m_viewMatrix;
+}
 
 
 

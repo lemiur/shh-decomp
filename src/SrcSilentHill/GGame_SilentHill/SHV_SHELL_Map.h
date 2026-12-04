@@ -62,6 +62,10 @@ private:
 	ICurrentMap* m_pCurrentMapEntity;
 	float m_countdownUntilNextInput;
 	int m_currentIndex;
+	int unk58; // PC-only members: retail reads them as dwords at +0x58 and +0x5C, a float at +0x60, and compares +0x64 with -1
+	int unk5C;
+	float unk60;
+	int unk64;
 	bool m_bZoomedIn;
 	bool m_bActive;
 	bool m_bRenderedLastFrame;

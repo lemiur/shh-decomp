@@ -4,8 +4,8 @@
 #include "TXMLPropertyFormatter.hpp"
 #include "../GCore/TGCoreInterface.h"
 #include <limits.h>
-
-
+#include "Scripting.h"
+#include "XMLDataLoader.hpp"
 
 
 
@@ -349,16 +349,16 @@ void TScriptBindSystem::LevelInit() // FUNCTION: SHH 0x1118f8c0
 
 
 
-
-
-
-
-
-
-
-
-
-
+void TScriptBindSystem::ExcludeAllScriptBindSequences() // FUNCTION: SHH 0x111901d0
+{
+	int numSequences = scripting::TSequenceTable::GetNumSequences();
+	scripting::TSequence** aSequences = scripting::TSequenceTable::GetSequences();
+	for (int i = 0; i < numSequences; ++i)
+	{
+		scripting::TSequence* sequence = aSequences[i];
+		sequence->m_bExcluded = sequence->GetScriptBinds().Length() > 0;
+	}
+}
 
 
 
@@ -747,31 +747,54 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TInteractiveMeshScri
 // STUB: SHH 0x1118ef90 ?Deserialize@TScriptBindSystem@@QAEXXZ // The resource-load, XML, and level binding setup path still needs reconstruction.
 // STUB: SHH 0x1118f940 ?FlagScriptBoundResources@TScriptBindSystem@@QAEXXZ // The bind-type dispatch and resource or sequence call sites still need reconstruction.
 // STUB: SHH 0x1118fb70 ?ExcludeSequences@TScriptBindSystem@@QAEXPAU?$TArray@I@@@Z // The template instantiation still needs a retail comparison.
-// STUB: SHH 0x111901d0 ?ExcludeAllScriptBindSequences@TScriptBindSystem@@QAEXXZ // The sequence table and its exclusion fields still need typed accessors.
+
 // STUB: SHH 0x11190230 ?LevelInitScriptBind@TScriptBindSystem@@AAEXAAUTScriptBind@@@Z // The bind-type dispatch and resource or sequence call sites still need reconstruction.
 // STUB: SHH 0x11190670 ?CheckScriptBind@TScriptBindSystem@@AAE_NPAUTSequence@scripting@@@Z // The bind-type dispatch and resource or sequence call sites still need reconstruction.
-// STUB: SHH 0x11191f10 ??$XML_Deserialize@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@_N@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
-// STUB: SHH 0x11192cd0 ??$XML_Deserialize@UTScriptBindSystem@@@TXMLDataLoader@@SA_NPBDAAUTScriptBindSystem@@ABUTFileName@@_N@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
-// STUB: SHH 0x11193a90 ??$XML_SerializeBinary@UTScriptBindSystem@@@TXMLDataLoader@@SA_NAAUTScriptBindSystem@@ABUTFileName@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
-// STUB: SHH 0x111948e0 ??$Res_DeserializeBinary@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+
+
+
+
 // STUB: SHH 0x11194a80 ??$XML_DeserializeDelegate@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
-// STUB: SHH 0x11194e00 ??$Res_DeserializeText@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+
 // STUB: SHH 0x11194fc0 ??$XML_SerializeBinaryOnlyIfNeeded@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SAXAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@I@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
-// STUB: SHH 0x11195330 ??$Res_DeserializeBinary@UTScriptBindSystem@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The retail body still needs reconstruction.
+
 // STUB: SHH 0x111954d0 ??$XML_DeserializeDelegate@UTScriptBindSystem@@@TXMLDataLoader@@SA_NPBDAAUTScriptBindSystem@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
-// STUB: SHH 0x11195890 ??$Res_DeserializeText@UTScriptBindSystem@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The retail body still needs reconstruction.
+
 // STUB: SHH 0x11195a50 ??$XML_SerializeBinaryOnlyIfNeeded@UTScriptBindSystem@@@TXMLDataLoader@@SAXAAUTScriptBindSystem@@ABUTFileName@@I@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
-// STUB: SHH 0x11195dc0 ??$XML_SerializeBinary@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTScriptBindSystem@@AAUTArchive@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
-// STUB: SHH 0x11196c30 ??$XML_DeserializeBinary@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInteractiveMeshScriptBindsXML@@AAUTArchive@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
-// STUB: SHH 0x11196e80 ??$XML_DeserializeText@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInteractiveMeshScriptBindsXML@@AAUTArchive@@HPAUTSaxParserInterface@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
-// STUB: SHH 0x11196fb0 ??$XML_DeserializeBinary@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTScriptBindSystem@@AAUTArchive@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
-// STUB: SHH 0x11197200 ??$XML_DeserializeText@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTScriptBindSystem@@AAUTArchive@@HPAUTSaxParserInterface@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+
+
+
+
+
 // STUB: SHH 0x11197330 ??$Serialize@UTScriptBindSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTScriptBindSystem@@AAUTArchive@@@Z // The retail body still needs reconstruction.
 // FUNCTION: SHH 0x11197b50 ??$UninitializedCopy@PAUTInteractiveMeshScriptBind@@PAU1@@opt@@YAXPAUTInteractiveMeshScriptBind@@00@Z
-// STUB: SHH 0x11197c40 ??$XML_DeserializeText@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInteractiveMeshScriptBindsXML@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
-// STUB: SHH 0x11197d30 ??$XML_DeserializeText@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTScriptBindSystem@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
-// STUB: SHH 0x11197e20 ??$Serialize@UTScriptBindSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTScriptBindSystem@@AAUTArchive@@@Z // The retail body still needs reconstruction.
+
+
+// FUNCTION: SHH 0x11197e20 ??$Serialize@UTScriptBindSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTScriptBindSystem@@AAUTArchive@@@Z
 // STUB: SHH 0x11198230 ??$Deserialize@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyFormatter@@AAEXPBDAAUTInteractiveMeshScriptBindsXML@@PBUTXMLPropNodeLink@@@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
 // STUB: SHH 0x11198410 ??$Deserialize@UTScriptBindSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTScriptBindSystem@@PBUTXMLPropNodeLink@@@Z // The retail body still needs reconstruction.
 // FUNCTION: SHH 0x111986e0 ??$Move@PAUTAnimBind@@PAU1@@opt@@YAXPAUTAnimBind@@00@Z
 // FUNCTION: SHH 0x111987a0 ??$MoveOpt@PAUTInteractiveMeshScriptBind@@PAU1@@detail@opt@@YAXPAUTInteractiveMeshScriptBind@@00U?$IsPODTag@$0A@@01@@Z
+
+// STUB: SHH 0x11191f10 ??$XML_Deserialize@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@_N@Z // The current XML templates do not emit the retail symbol.
+// STUB: SHH 0x11192cd0 ??$XML_Deserialize@UTScriptBindSystem@@@TXMLDataLoader@@SA_NPBDAAUTScriptBindSystem@@ABUTFileName@@_N@Z // The current XML templates do not emit the retail symbol.
+// STUB: SHH 0x11193a90 ??$XML_SerializeBinary@UTScriptBindSystem@@@TXMLDataLoader@@SA_NAAUTScriptBindSystem@@ABUTFileName@@@Z // The shared XML template still differs in its inlined serialization and frame.
+template bool TXMLDataLoader::XML_SerializeBinary<TScriptBindSystem>(TScriptBindSystem&, const TFileName&);
+// STUB: SHH 0x111948e0 ??$Res_DeserializeBinary@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The shared XML template still differs in its inlined serialization and frame.
+template void* TXMLDataLoader::Res_DeserializeBinary<TInteractiveMeshScriptBindsXML>(TArchive&, int, const TFileName&, void*);
+// STUB: SHH 0x11194e00 ??$Res_DeserializeText@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The current XML templates do not emit the retail symbol.
+// STUB: SHH 0x11195330 ??$Res_DeserializeBinary@UTScriptBindSystem@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The shared XML template still differs in its inlined serialization and frame.
+template void* TXMLDataLoader::Res_DeserializeBinary<TScriptBindSystem>(TArchive&, int, const TFileName&, void*);
+// STUB: SHH 0x11195890 ??$Res_DeserializeText@UTScriptBindSystem@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The current XML templates do not emit the retail symbol.
+// STUB: SHH 0x11195dc0 ??$XML_SerializeBinary@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTScriptBindSystem@@AAUTArchive@@@Z // The shared XML template still differs in its inlined serialization and frame.
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TScriptBindSystem>(TScriptBindSystem&, TArchive&);
+// STUB: SHH 0x11196c30 ??$XML_DeserializeBinary@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInteractiveMeshScriptBindsXML@@AAUTArchive@@@Z // The shared XML template still differs in its inlined serialization and frame.
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TInteractiveMeshScriptBindsXML>(TInteractiveMeshScriptBindsXML&, TArchive&);
+// STUB: SHH 0x11196e80 ??$XML_DeserializeText@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInteractiveMeshScriptBindsXML@@AAUTArchive@@HPAUTSaxParserInterface@@@Z // The current XML templates do not emit the retail symbol.
+// STUB: SHH 0x11196fb0 ??$XML_DeserializeBinary@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTScriptBindSystem@@AAUTArchive@@@Z // The shared XML template still differs in its inlined serialization and frame.
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TScriptBindSystem>(TScriptBindSystem&, TArchive&);
+// STUB: SHH 0x11197200 ??$XML_DeserializeText@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTScriptBindSystem@@AAUTArchive@@HPAUTSaxParserInterface@@@Z // The current XML templates do not emit the retail symbol.
+// STUB: SHH 0x11197c40 ??$XML_DeserializeText@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInteractiveMeshScriptBindsXML@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // The shared XML template still differs in its inlined serialization and frame.
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TInteractiveMeshScriptBindsXML>(const char*, TInteractiveMeshScriptBindsXML&, TTextReader&, TSaxParserInterface*);
+// STUB: SHH 0x11197d30 ??$XML_DeserializeText@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTScriptBindSystem@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // The shared XML template still differs in its inlined serialization and frame.
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TScriptBindSystem>(const char*, TScriptBindSystem&, TTextReader&, TSaxParserInterface*);

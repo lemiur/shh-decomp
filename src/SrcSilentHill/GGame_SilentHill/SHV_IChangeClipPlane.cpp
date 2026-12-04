@@ -18,7 +18,7 @@ IChangeClipPlane::IChangeClipPlane() : m_fNearClipValue(0.0f), m_fFarClipValue(0
 
 void IChangeClipPlane::Trigger() // STUB: SHH 0x10e27f60
 {
-	// Pending the target lookup and trigger effects.
+	// Pending the TRndCamera definition in RndCamera.hpp.
 
 
 
@@ -45,7 +45,7 @@ void IChangeClipPlane::Trigger() // STUB: SHH 0x10e27f60
 
 void IChangeClipPlane::UnTrigger() // STUB: SHH 0x10e28050
 {
-	// Pending restoration of the target state.
+	// Pending the TRndCamera definition in RndCamera.hpp.
 
 
 
@@ -57,15 +57,15 @@ void IChangeClipPlane::UnTrigger() // STUB: SHH 0x10e28050
 
 }
 
-void IChangeClipPlane::Prop_Serialize() // STUB: SHH 0x10e280e0
+void IChangeClipPlane::Prop_Serialize() // FUNCTION: SHH 0x10e280e0
 {
-	// Pending the original property registrations and defaults.
+	Parent::Prop_Serialize();
 
 
+	GetClassScriptDef()->Prop_AddFlt("Near clip value", m_fNearClipValue, 0, -1.0e38f, 1.0e38f)->SetHelpText("If non-zero, the camera's near clip plane will be set to this distance.");
 
 
-
-
+	GetClassScriptDef()->Prop_AddFlt("Far clip value", m_fFarClipValue, 0, -1.0e38f, 1.0e38f)->SetHelpText("If non-zero, the camera's far clip plane will be set to this distance.");
 }
 
 

@@ -235,7 +235,7 @@ public:
 
 template <class T>
 class hkPointerMapBase
-{
+{ public: void clear();
 protected:
 	T* m_elem;
 	int m_numElems;
@@ -244,16 +244,16 @@ protected:
 
 template <class Key, class Value>
 class hkPointerMap
-{
-	hkPointerMapBase<unsigned long> m_map;
+{ public: void clear() { m_map.clear(); }
+private: hkPointerMapBase<unsigned long> m_map;
 };
 
 template <class T>
 class hkArray
 {
-public:
+public: void pushBack(const T& value);
 	T* m_data;
-	int m_size;
+	int m_size; int getSize() const { return m_size; } void popBack() { --m_size; }
 	int m_capacityAndFlags;
 	T* begin() { return m_data; }
 	const T* begin() const { return m_data; }

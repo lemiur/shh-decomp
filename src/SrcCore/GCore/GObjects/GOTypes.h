@@ -326,4 +326,88 @@ struct TEventParams_TakeDamage
 	const TVector* m_vImpactPoint;
 };
 
+struct TGenericTable;
+
+struct TReactionDesc
+{
+	TReactionDesc();
+
+	TString attacker;
+	TString defender;
+	TString hitLocation;
+	TArray<TString> dReactionEntryNames;
+	TString reaction;
+	TString reactionAttacker;
+	int momentumX;
+	int momentumY;
+	int momentumZ;
+	int momentumBlock;
+	float damage;
+	float modifiedDamage;
+	int damageTicks;
+	float stunDamage;
+};
+
+struct TReactionDescDetailed
+{
+	TReactionDescDetailed();
+	void Clear();
+
+	int powerLevel;
+	int rankFlags;
+	int rankLevel;
+	int modifiedPowerLevel;
+	int modifiedRankLevel;
+	int modifiedRankFlags;
+	TArray<TString> moveTypes;
+	TArray<TString> attackerClassTypes;
+	TArray<TString> defenderClassTypes;
+	const TGenericTable* powerLevel_table;
+	float modifiedDamage;
+	float damage;
+	int damageTicks;
+	float stunDamage;
+	const TGenericTable* damage_table;
+	int damageAttacker;
+	const TGenericTable* damageAttacker_table;
+	short lengthMod;
+	const TGenericTable* lengthMod_table;
+	short lengthModBlock;
+	const TGenericTable* lengthModBlock_table;
+	short minRange;
+	short maxRange;
+	const TGenericTable* range_table;
+	TVector modifiedMomentumVector;
+	float modifiedMomentumBlockValue;
+	TVector momentumVector;
+	float momentumBlockValue;
+	bool bHitBlockingCharacter;
+	const TGenericTable* momentum_table;
+	int homingTicks;
+	const TGenericTable* homingTicks_table;
+	int homingOffset;
+	const TGenericTable* homingOffset_table;
+	TString reaction;
+	const TGenericTable* reaction_table;
+	TString reactionAttacker;
+	const TGenericTable* reactionAttacker_table;
+	TString sound;
+	float soundVolume;
+	const TGenericTable* sound_table;
+	TIDString effect;
+	const TGenericTable* effect_table;
+	TIDString woundDamageType;
+	const TGenericTable* effect_woundDamageType;
+	TString strCharacterSkinDamageType;
+	const TGenericTable* characterSkinDamageType_table;
+	int tween;
+	const TGenericTable* tween_table;
+	int skip;
+	const TGenericTable* skip_table;
+	int tweenAttacker;
+	const TGenericTable* tweenAttacker_table;
+	int skipAttacker;
+	const TGenericTable* skipAttacker_table;
+};
+
 #endif

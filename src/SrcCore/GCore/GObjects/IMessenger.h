@@ -14,7 +14,7 @@
 
 struct TTriggerMessage : public TRTTI
 {
-	RTTI_DECLARE(TTriggerMessage, TRTTI)
+	RTTI_DECLARE(TTriggerMessage, TRTTI) // FUNCTION: SHH 0x103731f0 // FUNCTION: SHH 0x10373220 // FUNCTION: SHH 0x103732c0 // FUNCTION: SHH 0x103732f0
 	TIDString m_tag;
 
 
@@ -39,7 +39,7 @@ struct TTriggerMessage : public TRTTI
 
 struct TTriggerMessageBoolean : public TTriggerMessage
 {
-	RTTI_DECLARE(TTriggerMessageBoolean, TTriggerMessage)
+	RTTI_DECLARE(TTriggerMessageBoolean, TTriggerMessage) // FUNCTION: SHH 0x10373390 // FUNCTION: SHH 0x103733c0 // FUNCTION: SHH 0x10373440 // FUNCTION: SHH 0x10373470
 	bool m_bValue;
 	TTriggerMessageBoolean(const TIDString& Tag, bool bValue) : TTriggerMessage(Tag), m_bValue(bValue) {}
 };

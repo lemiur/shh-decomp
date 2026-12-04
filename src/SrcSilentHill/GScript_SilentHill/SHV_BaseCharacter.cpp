@@ -727,11 +727,11 @@ void char_script_BaseCharacter::StopFX() // FUNCTION: SHH 0x10ac28e0
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter); // NOTE: original declares c and never uses it
 }
 
-void char_script_BaseCharacter::TickScript(float elapsed) // STUB: SHH 0x10ac2900
+void char_script_BaseCharacter::TickScript(float elapsed) // FUNCTION: SHH 0x10ac2900
 {
-
-	// statement
-
+	parent::TickScript(elapsed);
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	TickStateManager(elapsed);
 }
 
 bool char_script_BaseCharacter::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // STUB: SHH 0x10ac2940
@@ -745,8 +745,8 @@ bool char_script_BaseCharacter::IsMoveConditionMet(unsigned int moveCondition, f
 
 	return false; // STUB placeholder: the body is not reconstructed yet
 }
-void char_script_BaseCharacter::ExecuteCommonMoves(float elapsed) // STUB: SHH 0x10ac29e0
-{
+void char_script_BaseCharacter::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10ac29e0
+{ SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter); // NOTE: original declares c and never uses it
 }
 
 bool char_script_BaseCharacter::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // STUB: SHH 0x10ac2a00
@@ -1563,10 +1563,10 @@ void char_script_BaseCharacter::Target_SetSqCat(unsigned int category, bool bAdd
 
 
 
-void char_script_BaseCharacter::Target_SetSqCat(const TBitField<96>& categories, bool bAdd) // STUB: SHH 0x10ac9850
+void char_script_BaseCharacter::Target_SetSqCat(const TBitField<96>& categories, bool bAdd) // FUNCTION: SHH 0x10ac9850
 {
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.Target_CurSequence_SetCategories(categories, bAdd, 0, -1);
 }
 
 
@@ -1595,19 +1595,19 @@ short char_script_BaseCharacter::GetBaseSeqIndex() // STUB: SHH 0x10ac9880
 
 
 
-short char_script_BaseCharacter::GetBaseSeqIndex(scripting::TSequence* pSequence) // STUB: SHH 0x10ac98d0
+short char_script_BaseCharacter::GetBaseSeqIndex(scripting::TSequence* pSequence) // FUNCTION: SHH 0x10ac98d0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	short iSeqIndex = c.GetDefaultSeqIndex(pSequence);
+	if (iSeqIndex == -1)
+		iSeqIndex = c.GetSeqIndex(pSequence);
+	return iSeqIndex;
 
 
 
-	// statement
 
 
 
-	// statement
-	// statement
-
-	return 0; // STUB placeholder: the body is not reconstructed yet
 }
 
 
@@ -1635,23 +1635,23 @@ bool char_script_BaseCharacter::AI_ScriptBuddyTrans(float direction, float angle
 
 
 
-bool char_script_BaseCharacter::AI_BuddyTween(float direction, float angle, const char* iSeqName, int iStartFrame, int iTweenFrames, float bias, float distance) // STUB: SHH 0x10ac99a0
+bool char_script_BaseCharacter::AI_BuddyTween(float direction, float angle, const char* iSeqName, int iStartFrame, int iTweenFrames, float bias, float distance) // FUNCTION: SHH 0x10ac99a0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	return c.AI_ScriptBuddyTrans(direction, angle, iSeqName, iStartFrame, iTweenFrames, bias, distance, 0.0f);
 
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
 
 
-bool char_script_BaseCharacter::AI_BuddyBlend(float direction, float angle, const char* iSeqName, int iStartFrame, int iBlendFrames, float bias, float distance) // STUB: SHH 0x10ac99f0
+bool char_script_BaseCharacter::AI_BuddyBlend(float direction, float angle, const char* iSeqName, int iStartFrame, int iBlendFrames, float bias, float distance) // FUNCTION: SHH 0x10ac99f0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	return c.AI_ScriptBuddyTrans(direction, angle, iSeqName, iStartFrame, iBlendFrames, bias, distance, 1.0f);
 
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
@@ -1672,20 +1672,20 @@ bool char_script_BaseCharacter::AI_ScriptTrans(bool bInputCondition, short iSeqI
 
 
 
-bool char_script_BaseCharacter::AI_Tween(bool bInputCondition, short iSeqIndex, int iStartFrame, int iTweenFrames, bool bTestStraightPath, int iTarget) // STUB: SHH 0x10ac9ae0
+bool char_script_BaseCharacter::AI_Tween(bool bInputCondition, short iSeqIndex, int iStartFrame, int iTweenFrames, bool bTestStraightPath, int iTarget) // FUNCTION: SHH 0x10ac9ae0
 {
-
-	return false; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	return c.AI_ScriptTrans(bInputCondition, iSeqIndex, iStartFrame, iTweenFrames, iTarget, 0.0f, bTestStraightPath);
 }
 
 
 
 
 
-bool char_script_BaseCharacter::AI_Blend(bool bInputCondition, short iSeqIndex, int iStartFrame, int iBlendFrames, bool bTestStraightPath, int iTarget) // STUB: SHH 0x10ac9b20
+bool char_script_BaseCharacter::AI_Blend(bool bInputCondition, short iSeqIndex, int iStartFrame, int iBlendFrames, bool bTestStraightPath, int iTarget) // FUNCTION: SHH 0x10ac9b20
 {
-
-	return false; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	return c.AI_ScriptTrans(bInputCondition, iSeqIndex, iStartFrame, iBlendFrames, iTarget, 1.0f, bTestStraightPath);
 }
 
 
@@ -1693,10 +1693,10 @@ bool char_script_BaseCharacter::AI_Blend(bool bInputCondition, short iSeqIndex, 
 
 
 
-void char_script_BaseCharacter::Tween(short iSeqIndex, int iStartFrame, int iTweenFrames, bool bTransToSelf) // STUB: SHH 0x10ac9b60
+void char_script_BaseCharacter::Tween(short iSeqIndex, int iStartFrame, int iTweenFrames, bool bTransToSelf) // FUNCTION: SHH 0x10ac9b60
 {
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.Trans(iSeqIndex, iTweenFrames, iStartFrame, 0.0f, bTransToSelf);
 
 }
 
@@ -1704,22 +1704,11 @@ void char_script_BaseCharacter::Tween(short iSeqIndex, int iStartFrame, int iTwe
 
 
 
-void char_script_BaseCharacter::Blend(short iSeqIndex, int iStartFrame, int iBlendFrames, bool bTransToSelf) // STUB: SHH 0x10ac9ba0
+void char_script_BaseCharacter::Blend(short iSeqIndex, int iStartFrame, int iBlendFrames, bool bTransToSelf) // FUNCTION: SHH 0x10ac9ba0
 {
-
-
-
-	// statement
-
-	// statement
-}
-
-
-
-
-
-void char_script_BaseCharacter::TweenLayer(short iSeqIndex, int iSlot, int iStartFrame, int iTweenInFrames, int iTweenOutFrames, bool bTransToSelf) // STUB: SHH 0x10ac9bf0
-{
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.Trans(iSeqIndex, iBlendFrames, iStartFrame, 1.0f, bTransToSelf);
+	c.rBump_HarmonicDampener = 1.0f;
 
 
 
@@ -1729,10 +1718,21 @@ void char_script_BaseCharacter::TweenLayer(short iSeqIndex, int iSlot, int iStar
 
 
 
-void char_script_BaseCharacter::BlendLayer(short iSeqIndex, int iSlot, int iStartFrame, int iTweenInFrames, int iTweenOutFrames, bool bTransToSelf) // STUB: SHH 0x10ac9c30
+void char_script_BaseCharacter::TweenLayer(short iSeqIndex, int iSlot, int iStartFrame, int iTweenInFrames, int iTweenOutFrames, bool bTransToSelf) // FUNCTION: SHH 0x10ac9bf0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.PlayLayeredSequence(iSeqIndex, iSlot, iTweenInFrames, iTweenOutFrames, iStartFrame, 0.0f, bTransToSelf);
+
+}
 
 
+
+
+
+void char_script_BaseCharacter::BlendLayer(short iSeqIndex, int iSlot, int iStartFrame, int iTweenInFrames, int iTweenOutFrames, bool bTransToSelf) // FUNCTION: SHH 0x10ac9c30
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.PlayLayeredSequence(iSeqIndex, iSlot, iTweenInFrames, iTweenOutFrames, iStartFrame, 1.0f, bTransToSelf);
 
 }
 
@@ -1741,57 +1741,57 @@ void char_script_BaseCharacter::BlendLayer(short iSeqIndex, int iSlot, int iStar
 
 
 
-bool char_script_BaseCharacter::TransTarget(const char* sSequenceName, int iStartFrame, int iTweenFrames, float rTweenAnimSpeed, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf) // STUB: SHH 0x10ac9c70
+bool char_script_BaseCharacter::TransTarget(const char* sSequenceName, int iStartFrame, int iTweenFrames, float rTweenAnimSpeed, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf) // FUNCTION: SHH 0x10ac9c70
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	return c.Target_Trans(sSequenceName, iTweenFrames, iStartFrame, bTargetMustTargetUs, iOptionalTarget, rTweenAnimSpeed, bAllowTransToSelf, 0);
 
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
 
 
-bool char_script_BaseCharacter::TweenTarget(const char* sSequenceName, int iStartFrame, int iTweenFrames, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf) // STUB: SHH 0x10ac9cb0
+bool char_script_BaseCharacter::TweenTarget(const char* sSequenceName, int iStartFrame, int iTweenFrames, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf) // FUNCTION: SHH 0x10ac9cb0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	return c.Target_Trans(sSequenceName, iTweenFrames, iStartFrame, bTargetMustTargetUs, iOptionalTarget, 0.0f, bAllowTransToSelf, 0);
 
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
 
 
-bool char_script_BaseCharacter::BlendTarget(const char* sSequenceName, int iStartFrame, int iBlendFrames, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf) // STUB: SHH 0x10ac9cf0
+bool char_script_BaseCharacter::BlendTarget(const char* sSequenceName, int iStartFrame, int iBlendFrames, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf) // FUNCTION: SHH 0x10ac9cf0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	return c.Target_Trans(sSequenceName, iBlendFrames, iStartFrame, bTargetMustTargetUs, iOptionalTarget, 1.0f, bAllowTransToSelf, 0);
 
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
 
 
 
-bool char_script_BaseCharacter::TweenTargetLayer(const char* sSequenceName, int iSlot, int iStartFrame, int iTweenFrames, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf) // STUB: SHH 0x10ac9d30
+bool char_script_BaseCharacter::TweenTargetLayer(const char* sSequenceName, int iSlot, int iStartFrame, int iTweenFrames, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf) // FUNCTION: SHH 0x10ac9d30
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	return c.Target_Trans(sSequenceName, iTweenFrames, iStartFrame, bTargetMustTargetUs, iOptionalTarget, 0.0f, bAllowTransToSelf, iSlot);
 
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
 
 
-bool char_script_BaseCharacter::BlendTargetLayer(const char* sSequenceName, int iSlot, int iStartFrame, int iBlendFrames, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf) // STUB: SHH 0x10ac9d70
+bool char_script_BaseCharacter::BlendTargetLayer(const char* sSequenceName, int iSlot, int iStartFrame, int iBlendFrames, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf) // FUNCTION: SHH 0x10ac9d70
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	return c.Target_Trans(sSequenceName, iBlendFrames, iStartFrame, bTargetMustTargetUs, iOptionalTarget, 1.0f, bAllowTransToSelf, iSlot);
 
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
@@ -1856,19 +1856,19 @@ void char_script_BaseCharacter::SetState(int nextState, bool setAnim) // STUB: S
 
 
 
-void char_script_BaseCharacter::BlendFromCommittedState(int iPreferredStartFrame, int iPreferredTweenTicks) // STUB: SHH 0x10aca080
-{
-	// statement
+void char_script_BaseCharacter::BlendFromCommittedState(int iPreferredStartFrame, int iPreferredTweenTicks) // FUNCTION: SHH 0x10aca080
+{ ReturnFromCommittedState(iPreferredStartFrame, iPreferredTweenTicks, 1.0f);
+
 }
 
 
 
 
-void char_script_BaseCharacter::ReturnFromCommittedState(int iPreferredStartFrame, int iPreferredTweenTicks, float rPreferredBlendWeight) // STUB: SHH 0x10aca0b0
+void char_script_BaseCharacter::ReturnFromCommittedState(int iPreferredStartFrame, int iPreferredTweenTicks, float rPreferredBlendWeight) // FUNCTION: SHH 0x10aca0b0
 {
+	ForceTransParameters(iPreferredTweenTicks, iPreferredStartFrame, rPreferredBlendWeight);
+	DetermineState(true);
 
-	// statement
-	// statement
 }
 
 
@@ -2052,11 +2052,11 @@ void char_script_BaseCharacter::UpdateVariables(float elapsed) // STUB: SHH 0x10
 
 
 
-void char_script_BaseCharacter::ExecuteFirstScriptTick(float elapsed) // STUB: SHH 0x10aca8e0
+void char_script_BaseCharacter::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x10aca8e0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.bFirstScriptTick = false;
 
-
-	// statement
 
 
 }
@@ -2128,9 +2128,10 @@ void char_script_BaseCharacter::ExecuteConditionalScripts(float elapsed) // STUB
 
 
 
-bool char_script_BaseCharacter::IMS_CheckDisengage() // STUB: SHH 0x10acab90
-{
-	// statement
+bool char_script_BaseCharacter::IMS_CheckDisengage() // FUNCTION: SHH 0x10acab90
+{ if (IMS_IsUsingIMS(0))
+		return true;
+	return false;
 
 
 
@@ -2157,7 +2158,6 @@ bool char_script_BaseCharacter::IMS_CheckDisengage() // STUB: SHH 0x10acab90
 
 
 
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
@@ -2557,29 +2557,29 @@ void char_script_BaseCharacter::React_DetectObstructions() // STUB: SHH 0x10acbc
 
 
 
-void char_script_BaseCharacter::React_OverrideBumpParameters(float rWallDistOverride, float iDirectionOverride) // STUB: SHH 0x10acc9e0
+void char_script_BaseCharacter::React_OverrideBumpParameters(float rWallDistOverride, float iDirectionOverride) // FUNCTION: SHH 0x10acc9e0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.rBump_WallDistOverride = rWallDistOverride;
+	c.rBump_TestDirection_Override = iDirectionOverride;
 
-
-	// statement
-	// statement
 }
 
 
 
 
-void char_script_BaseCharacter::React_ClearBumpParameters() // STUB: SHH 0x10acca20
+void char_script_BaseCharacter::React_ClearBumpParameters() // FUNCTION: SHH 0x10acca20
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.iBump_PowerLevel = 0;
+	c.rBump_WallDistOverride = -1.0f;
+	c.rBump_TestDirection = 1.0e38f;
+	c.rBump_TestDirection_Override = 1.0e38f;
+	c.rBump_TestHeight = 0.0f;
 
 
 
 
-	// statement
-
-	// statement
-
-
-	// statement
 }
 
 
@@ -2794,28 +2794,28 @@ void char_script_BaseCharacter::Nav_UpdateStickControl() // STUB: SHH 0x10acd0b0
 
 
 
-void char_script_BaseCharacter::Nav_ClearDecel() // STUB: SHH 0x10acd880
-{
+void char_script_BaseCharacter::Nav_ClearDecel() // FUNCTION: SHH 0x10acd880
+{ SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.rLastNavZ = 0.0f; c.rLastNavX = 0.0f;
+	c.rCurNavZ = 0.0f; c.rCurNavX = 0.0f;
 
-
-	// statement
 }
 
 
 
 
-void char_script_BaseCharacter::Nav_Reset() // STUB: SHH 0x10acd8e0
+void char_script_BaseCharacter::Nav_Reset() // FUNCTION: SHH 0x10acd8e0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.Nav_ClearDecel();
+	if (c.IsSqCat(_sqcat_fullycommitted, -1))
+	{
+		if (!c.IsSqCat(_sqcat_dodge, -1))
+			c.Anim_SetSpeed(1.0f, 0);
+		c.ResetIntendedFacingDir();
+	}
 
 
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
 
 }
 
@@ -4087,17 +4087,17 @@ void char_script_BaseCharacter::Death_Enter() // STUB: SHH 0x10ad3a40
 
 
 
-void char_script_BaseCharacter::Death_Exit() // STUB: SHH 0x10ad3b50
+void char_script_BaseCharacter::Death_Exit() // FUNCTION: SHH 0x10ad3b50
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.bIsDeathStateAllowed = true;
+	c.bDeathCollisionDisabled = false;
+	c.Coll_EnableAllDefensive(true);
+	c.Phys_RestoreCollisions();
+	c.Phys_ScaleMyGravity(1.0f);
 
 
-	// statement
-	// statement
 
-	// statement
-
-	// statement
-	// statement
 }
 
 
@@ -4206,11 +4206,11 @@ void char_script_BaseCharacter::Death_UpdateState() // STUB: SHH 0x10ad3c60
 
 
 
-void char_script_BaseCharacter::Death_KillCharacter(bool bPlayDeathAnim) // STUB: SHH 0x10ad3e20
+void char_script_BaseCharacter::Death_KillCharacter(bool bPlayDeathAnim) // FUNCTION: SHH 0x10ad3e20
 {
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.bDoNotSetDeathAnimation = !bPlayDeathAnim;
+	c.SwitchState(13, bPlayDeathAnim);
 }
 
 
@@ -4249,30 +4249,30 @@ void char_script_BaseCharacter::UpdateReactionTimer() // STUB: SHH 0x10ad3e60
 
 
 
-bool char_script_BaseCharacter::InReactionForAmountOfTime(float rTime) // STUB: SHH 0x10ad3fa0
+bool char_script_BaseCharacter::InReactionForAmountOfTime(float rTime) // STUB: SHH 0x10ad3fa0 // frame: retail loads the timer through the this copy at [ebp-8]; this unit spills this at [ebp-4]
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	return c.tReactionBuffer.time >= rTime;
 
 
-	// statement
-	// statement
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+
+
 }
 
 
 
-float char_script_BaseCharacter::UrgencyToMagnitude(EAIMoveUrgency eUrgency) // STUB: SHH 0x10ad3fe0
+float char_script_BaseCharacter::UrgencyToMagnitude(EAIMoveUrgency eUrgency) // FUNCTION: SHH 0x10ad3fe0
 {
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	return 0; // STUB placeholder: the body is not reconstructed yet
+	switch (eUrgency)
+	{
+	case MOVEURGENCY_Stopped: return 0.0f;
+	case MOVEURGENCY_None: return 0.4f;
+	case MOVEURGENCY_FastWalk: return 0.7f;
+	case MOVEURGENCY_Jog: return 0.85f;
+	case MOVEURGENCY_Run: return 1.0f;
+	default: return 0.5f;
+	}
 }
 
 
@@ -4395,29 +4395,29 @@ bool char_script_BaseCharacter::IsCharacterRifleOrder() // STUB: SHH 0x10ad4480
 
 
 
-bool char_script_BaseCharacter::IsCharacterBareHandsOrder() // STUB: SHH 0x10ad44e0
+bool char_script_BaseCharacter::IsCharacterBareHandsOrder() // FUNCTION: SHH 0x10ad44e0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (c.GetCharacterClass(0) != 11)
+		return false;
+	return c.Order_WeaponIsNone();
 
 
-	// statement
-	// statement
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
 
 
-bool char_script_BaseCharacter::IsCharacterSawCurtis() // STUB: SHH 0x10ad4510
+bool char_script_BaseCharacter::IsCharacterSawCurtis() // STUB: SHH 0x10ad4510 // frame: retail keeps the this copy at [ebp-8]; this unit swaps the two slots
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	return c.GetCharacterClass(0) == 5 && c.Item_IsWeaponInHand(6, -1);
 
 
-	// statement
-	// statement
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+
+
 }
 
 

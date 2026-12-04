@@ -119,27 +119,27 @@ bool TAIActionFaceTarget::ValidateContextPreconditions(TAI* pAI, TAIWorldState& 
 
 
 
-bool TAIActionFaceTarget::ValidateAction(TAI* pAI) // STUB: SHH 0x1067abf0
+bool TAIActionFaceTarget::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067abf0
 {
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
 
 
+	if (!TAITools::CanAttackMelee(pAI))
+	{
+		return false;
+	}
 
 
 
-
-
-
-
-
-
-
+	if (!(pAI->GetBrain()->Get_TargetType() & TARGET_Character))
+	{
+		return false;
+	}
+	return true;
 
 
 

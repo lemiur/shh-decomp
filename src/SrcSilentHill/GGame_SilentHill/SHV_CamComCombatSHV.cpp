@@ -7,7 +7,7 @@
 #include "../GScript_SilentHill/SHV_SequenceCategories.h"
 #include "StdMathTrig.h"
 // include: c:\slayer\PC
-
+#include "../GScript_SilentHill/SHV_ScriptMessage.h"
 
 
 
@@ -648,21 +648,21 @@ TCamComCombatSHV::~TCamComCombatSHV() // FUNCTION: SHH 0x10d101a0
 }
 
 
-// STUB: SHH 0x10d10250 ?ReceiveMessage@TCamComCombatSHV@@UAEXHPAUTScriptMessage@@@Z // Retail body needs reconstruction.
 
+void TCamComCombatSHV::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10d10250
+{
+	if (pScriptMessage)
+		MessageId = pScriptMessage->m_MessageId;
 
-
-
-
-
-
-
-
-
-
-
-
-
+	enum { MESSAGE_CALCULATE_PLAYER_Z = 7 }; // Name inferred from the field updated by this message.
+	switch (MessageId)
+	{
+		case MESSAGE_CALCULATE_PLAYER_Z:
+			TBoolMessage* pBoolMessage = static_cast<TBoolMessage*>(pScriptMessage);
+			m_bCalculatePlayerZ = pBoolMessage->m_Value;
+			break;
+	}
+}
 void TCamComCombatSHV::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d10290 // Verify the XML list wrappers, clamp expansion, and reverse validation loops.
 {
 	f.XML_ElementList("Waypoint", m_dWaypoints, INT_MAX);

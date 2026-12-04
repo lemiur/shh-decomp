@@ -52,4 +52,35 @@ protected:
 	float m_targetTimeScale; /* +0x080 */
 }; // sizeof 0x88
 
+inline void TManager_Time::TimeScalePop(int nTicks)
+{
+	if (isTimeModified)
+	{
+		if (m_dScales.Length())
+			m_scaleDynamicTarget = m_dScales.Pop();
+
+		if (nTicks)
+		{
+			m_scaleDynamicTicks = nTicks;
+			if (m_scaleDynamicCur == 0.0)
+				m_scaleDynamicCur = 0.1f;
+		}
+		else
+		{
+			m_scaleDynamicTicks = 0;
+			m_scaleDynamicCur = m_scaleDynamicTarget;
+		}
+
+		if (!m_dScales.Length())
+			isTimeModified = false;
+	}
+	else
+	{
+		isTimeModified = false;
+		m_scaleDynamicTarget = 1.0f;
+		m_scaleDynamicCur = 1.0f;
+		m_scaleDynamicTicks = 0;
+	}
+}
+
 #endif

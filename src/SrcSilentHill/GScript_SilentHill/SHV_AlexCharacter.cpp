@@ -841,12 +841,12 @@ bool char_script_Alex::Script_ExecuteScript(const TIDString& ScriptName, void* _
 
 
 
-bool char_script_Alex::ScriptReactToNavigationResults() // STUB: SHH 0x108c6820
+bool char_script_Alex::ScriptReactToNavigationResults() // FUNCTION: SHH 0x108c6820
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
+	return false;
 
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
@@ -1228,12 +1228,12 @@ void char_script_Alex::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x1
 
 
 
-void char_script_Alex::Unlockable_OverrideStatus(bool& bUnlockableFlag, int& iDebugFlag) // STUB: SHH 0x108c7770
+void char_script_Alex::Unlockable_OverrideStatus(bool& bUnlockableFlag, int& iDebugFlag) // FUNCTION: SHH 0x108c7770
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
+	if (iDebugFlag != -1)
+		bUnlockableFlag = (iDebugFlag == 1);
 
-
-	// statement
-	// statement
 }
 
 

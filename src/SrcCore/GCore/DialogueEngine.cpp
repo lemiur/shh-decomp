@@ -20,7 +20,7 @@ struct TTagList
 };
 #include "StdPack.h"
 
-
+#include "IStreamedCinematicManager.h"
 
 
 
@@ -1089,17 +1089,17 @@ void TDialogueEngine::ForceNextTickTime(float DeltaTime) // FUNCTION: SHH 0x1012
 
 
 
-// bool TDialogueEngine::HasCinematicElapsed(float time) // STUB: SHH 0x101252c0 // The retail body remains to reconstruct.
 
-
-
-
-
-
-
-
-
-
+bool TDialogueEngine::HasCinematicElapsed(float time) // FUNCTION: SHH 0x101252c0
+{
+	IStreamedCinematicManager* pCine = IStreamedCinematicManager::IsStreamingCinePlaying();
+	if (pCine && !m_bSkipping)
+	{
+		time -= m_audioLatency + 0.1f;
+		return time <= pCine->GetTickCount();
+	}
+	return true;
+}
 
 
 

@@ -119,51 +119,51 @@ bool IMessenger::Init() // FUNCTION: SHH 0x10372aa0
 }
 
 
-// void IMessenger::Trigger() // STUB: SHH 0x10372b20 // Needs trigger-message receiver dispatch, including the parent fallback.
-// {
+void IMessenger::Trigger() // FUNCTION: SHH 0x10372b20
+{
+	TTriggerMessageBoolean msg(TIDString(m_tag), true);
+	if (m_dReceivers.Length() <= 0)
+	{
+		IObject* pObject = m_pPreviousTrigger; // NOTE: Retail resolves the previous trigger before resolving it again for dispatch.
+		if (m_pPreviousTrigger)
+			m_pPreviousTrigger->ReceiveMessage(&msg);
+	}
+	else
+	{
+		for (int i = 0; i < m_dReceivers.Length(); i++)
+		{
+			m_dReceivers[i]->ReceiveMessage(&msg);
+		}
+	}
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-// void IMessenger::UnTrigger() // STUB: SHH 0x10372c90 // Needs trigger-message receiver dispatch, including the parent fallback.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void IMessenger::UnTrigger() // FUNCTION: SHH 0x10372c90
+{
+	TTriggerMessageBoolean msg(TIDString(m_tag), false);
+	if (m_dReceivers.Length() <= 0)
+	{
+		IObject* pObject = m_pPreviousTrigger; // NOTE: Retail resolves the previous trigger before resolving it again for dispatch.
+		if (m_pPreviousTrigger)
+			m_pPreviousTrigger->ReceiveMessage(&msg);
+	}
+	else
+	{
+		for (int i = 0; i < m_dReceivers.Length(); i++)
+		{
+			m_dReceivers[i]->ReceiveMessage(&msg);
+		}
+	}
+}
 
 // STUB: SHH 0x103725c0 (no PDB evidence: ?SlayEd_QueryDrawInfo@IMessenger@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z)
 
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x103731b0 ??_GIMessenger@@UAEPAXI@Z
-// STUB: SHH 0x10373310 ??_ETTriggerMessage@@UAEPAXI@Z
-// STUB: SHH 0x10373490 ??_ETTriggerMessageBoolean@@UAEPAXI@Z
-// STUB: SHH 0x10373510 ??1TTriggerMessageBoolean@@UAE@XZ
+// FUNCTION: SHH 0x10373310 ??_ETTriggerMessage@@UAEPAXI@Z
+// FUNCTION: SHH 0x10373490 ??_ETTriggerMessageBoolean@@UAEPAXI@Z
+// FUNCTION: SHH 0x10373510 ??1TTriggerMessageBoolean@@UAE@XZ
 // FUNCTION: SHH 0x103738c0 ??_G?$TScriptDefTemplate@UIMessenger@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10373570 ?CreateInstance@?$TScriptDefTemplate@UIMessenger@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IMessenger>::CreateInstance();
@@ -171,11 +171,3 @@ template IInstance* TScriptDefTemplate<IMessenger>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<IMessenger>::GetTypeInfo();
 // FUNCTION: SHH 0x10373720 ?CreateDefaultInstance@?$TScriptDefTemplate@UIMessenger@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IMessenger>::CreateDefaultInstance();
-// STUB: SHH 0x103731f0 ?GetTypeInfo@TTriggerMessage@@UBE?AUTTypeInfoPrim@@XZ // Needs the corresponding inline body or a retail caller that emits it.
-// STUB: SHH 0x10373220 ?IsTypeOf@TTriggerMessage@@UBE_NUTTypeInfoPrim@@@Z // Needs the corresponding inline body or a retail caller that emits it.
-// STUB: SHH 0x103732c0 ?GetParentTypeInfo@TTriggerMessage@@UBE?AUTTypeInfoPrim@@XZ // Needs the corresponding inline body or a retail caller that emits it.
-// STUB: SHH 0x103732f0 ?GetTypeName@TTriggerMessage@@UAEPBDXZ // Needs the corresponding inline body or a retail caller that emits it.
-// STUB: SHH 0x10373390 ?GetTypeInfo@TTriggerMessageBoolean@@UBE?AUTTypeInfoPrim@@XZ // Needs the corresponding inline body or a retail caller that emits it.
-// STUB: SHH 0x103733c0 ?IsTypeOf@TTriggerMessageBoolean@@UBE_NUTTypeInfoPrim@@@Z // Needs the corresponding inline body or a retail caller that emits it.
-// STUB: SHH 0x10373440 ?GetParentTypeInfo@TTriggerMessageBoolean@@UBE?AUTTypeInfoPrim@@XZ // Needs the corresponding inline body or a retail caller that emits it.
-// STUB: SHH 0x10373470 ?GetTypeName@TTriggerMessageBoolean@@UAEPBDXZ // Needs the corresponding inline body or a retail caller that emits it.

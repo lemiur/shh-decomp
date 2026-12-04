@@ -81,11 +81,11 @@
 
 // }
 
-// float ICharacter::Render_ComputeAlphaFadeDistance(const TMatrix4& cameraMatrix) // STUB: SHH 0x105770c0 // Needs the retail control flow and member operations.
-// {
-
-
-// }
+float ICharacter::Render_ComputeAlphaFadeDistance(const TMatrix4& cameraMatrix) // FUNCTION: SHH 0x105770c0
+{
+	const float fadeOpacity = m_fadeOpacity;
+	return fadeOpacity;
+}
 // void ICharacter::Render_InitiateFadeSequence(float from, float to, float duration, unsigned int flags) // STUB: SHH 0x105770e0 // Needs the retail control flow and member operations.
 // {
 
@@ -110,10 +110,10 @@
 
 // }
 
-// TVector ICharacter::Render_GetPosition() // STUB: SHH 0x10577200 // Needs the retail control flow and member operations.
-// {
-
-// }
+TVector ICharacter::Render_GetPosition() // FUNCTION: SHH 0x10577200
+{
+	return Mtx_GetPosition() + Render_GetOffset();
+}
 
 
 
@@ -799,13 +799,13 @@ static void L_Toward0(float& x, float& delta) // static: not in the PC map
 // }
 
 
-// void ICharacter::Mtx_SnapInterpolation() // STUB: SHH 0x1057c550 // Needs the retail control flow and member operations.
-// {
+void ICharacter::Mtx_SnapInterpolation() // FUNCTION: SHH 0x1057c550
+{
+	m_renderOffsetPosition.Set(0.0f, 0.0f, 0.0f);
 
 
 
-
-// }
+}
 
 
 

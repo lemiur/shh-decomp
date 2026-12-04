@@ -1,5 +1,5 @@
 #include "AIActionUseHint.h"
-
+#include "GObjects/AI.h"
 
 
 
@@ -211,12 +211,12 @@ void TAIActionUseHint::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) /
 
 }
 
-void TAIActionUseHint::DeactivateAction(TAI* pAI) // STUB: SHH 0x10683940
+void TAIActionUseHint::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10683940
 {
-	// Recover the activation and state-machine calls.
+	Parent::DeactivateAction(pAI);
 
-
-
+	pAI->GetBrain()->Set_FaceType(FACETYPE_None);
+	pAI->GetBrain()->Set_FaceObject(0);
 }
 
 bool TAIActionUseHint::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10683990

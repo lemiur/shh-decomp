@@ -1,3 +1,4 @@
+#include <standard\TPropertySystem.h>
 #include "SHV_ITriggerAIGoalEnabled.h"
 #include "StdDynArray.hpp"
 #include "TProperty.h"
@@ -6,17 +7,16 @@
 struct TArchive;
 struct TProperty;
 struct TRTTI;
+#include "../../SrcCore/GCore/TGCoreInterface.h"
+#include "../../SrcCore/GCore/AITools.h"
+#include "ICharacter.h"
+// include: c:\slayer\PC\Slayer
 
 
 
 
-
-
-
-
-
-
-
+// GLOBAL: SHH 0x11dedb60
+TArray<const char*> ITriggerAIGoalEnabled::TGoalSwitch::s_dGoalNames;
 INSTANCE_IMPLEMENT(ITriggerAIGoalEnabled, IEntity) // FUNCTION: SHH 0x10e355e0 // FUNCTION: SHH 0x10e355f0 // FUNCTION: SHH 0x10e35600 // FUNCTION: SHH 0x10e35610 // FUNCTION: SHH 0x10e35620
 
 
@@ -31,24 +31,24 @@ ITriggerAIGoalEnabled::~ITriggerAIGoalEnabled() // FUNCTION: SHH 0x10e356d0
 
 }
 
-void ITriggerAIGoalEnabled::Prop_Serialize() // STUB: SHH 0x10e35740
+void ITriggerAIGoalEnabled::Prop_Serialize() // FUNCTION: SHH 0x10e35740
 {
-	// statement
+	IObject::Prop_Serialize();
+	CheckGoalNamesLoaded();
 
 
 
 
 
 
+	GetClassScriptDef()->Prop_AddInstPtrList("Characters", m_dCharacters, 16, 0)->SetHelpText("The characters whose goals will be changed.")->nSlayEdPropType = 2;
 
-	// statement
+	GetClassScriptDef()->Prop_AddGrpList_("Goal Switches", m_dGoalSwitches, 64, 0, __FILE__, __LINE__)->SetHelpText("Specifies the changes to the attached characters goals.")->nSlayEdPropType = 2;
 
 
-
-	// statement
 }
 
-void ITriggerAIGoalEnabled::Trigger() // STUB: SHH 0x10e357f0
+void ITriggerAIGoalEnabled::Trigger() // STUB: SHH 0x10e357f0 // Needs TAIGoalMgr in its owning header for the goal update loop.
 {
 	// statement
 
@@ -95,32 +95,33 @@ void ITriggerAIGoalEnabled::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dLis
 
 }
 
-void ITriggerAIGoalEnabled::TGoalSwitch::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10e35b30
+void ITriggerAIGoalEnabled::TGoalSwitch::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e35b30
 {
 
-	// statement
+	pScriptDef->Prop_AddDrp("Goal Type", m_eGoalType, 0, s_dGoalNames)->SetHelpText("The goal to enable or disable.");
 
-	// statement
+	pScriptDef->Prop_AddBool("Enabled?", m_bEnable, 0)->SetHelpText("Whether the goal should be enabled or disabled on trigger.");
 }
 
-void ITriggerAIGoalEnabled::CheckGoalNamesLoaded() // STUB: SHH 0x10e35b90
+void ITriggerAIGoalEnabled::CheckGoalNamesLoaded() // FUNCTION: SHH 0x10e35b90
 {
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
+	if (TGoalSwitch::s_dGoalNames.Length() == 0)
+	{
+		unsigned int numGoals = TGCoreInterface::GetGCoreInterface()->AI_GetNumberOfGoals();
+		for (unsigned int i = 0; i < numGoals; ++i)
+		{
+			const char* szGoalName = TAITools::GoalTypeNameFromEnum(static_cast<EAIGoalType>(i));
+			TGoalSwitch::s_dGoalNames.Add(szGoalName);
+		}
+	}
 }
 
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10e35eb0 ??_GITriggerAIGoalEnabled@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e361a0 ??_G?$TArray@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UAEPAXI@Z
-// STUB: SHH 0x10e365b0 ??1?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UAE@XZ
+// FUNCTION: SHH 0x10e362d0 ??$Prop_AddGrpList__@UTGoalSwitch@ITriggerAIGoalEnabled@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTGoalSwitch@ITriggerAIGoalEnabled@@@@FG0H@Z
+// FUNCTION: SHH 0x10e365b0 ??1?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UAE@XZ
 // FUNCTION: SHH 0x10e36f50 ??_E?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e36f90 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTGoalSwitch@ITriggerAIGoalEnabled@@@@UTGoalSwitch@ITriggerAIGoalEnabled@@UTProperty_GroupInterface@@PAU23@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e37b70 ??_E?$TScriptDefTemplate@UITriggerAIGoalEnabled@@@@UAEPAXI@Z

@@ -35,10 +35,10 @@
 
 
 
-// TWeaponComponentPickup::TWeaponComponentPickup() // STUB: SHH 0x10466df0 // Needs the retail control flow and member operations.
-// {
-
-// }
+TWeaponComponentPickup::TWeaponComponentPickup() : m_WeaponPickupPowerLevel(0), m_ePickupAction(PICKUP_ACTION_EQUIP), pickupAction(0) // FUNCTION: SHH 0x10466df0
+{
+	SetType(WEAPON_COMPONENT_PICKUP);
+}
 
 TWeaponComponentPickup::~TWeaponComponentPickup() // FUNCTION: SHH 0x10466e40
 {
@@ -47,8 +47,17 @@ TWeaponComponentPickup::~TWeaponComponentPickup() // FUNCTION: SHH 0x10466e40
 
 
 
-// bool TWeaponComponentPickup::BeginAction(const int actionToFulfill, void* actionData) // STUB: SHH 0x10466e60 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentPickup::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10466e60
+{
+	if (actionToFulfill == WEAPON_ACTION_PICKUP)
+	{
+		if (GetOwner()->m_currentState != WEAPONSTATE_EXIST)
+			return false;
+		SetInUse(true);
+		GetOwner()->ChangeState(WEAPONSTATE_READY);
+		return true;
+	}
+	return true;
 
 
 
@@ -78,36 +87,27 @@ TWeaponComponentPickup::~TWeaponComponentPickup() // FUNCTION: SHH 0x10466e40
 
 
 
+}
 
 
+bool TWeaponComponentPickup::EndAction(const int actionToFinish) // FUNCTION: SHH 0x10466ec0
+{
+	if (GetInUse())
+	{
+		SetInUse(false);
+		GetOwner()->ChangeState(WEAPONSTATE_EXIST);
+	}
+	return true;
+}
 
 
+void TWeaponComponentPickup::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x10466f10
+{
+	bool inUse = GetInUse();
+	if (!inUse)
+		IWeapon* pOwner = GetOwner(); // NOTE: The PC bump handler reads the owner without using the result.
 
-
-
-
-
-// }
-
-
-// bool TWeaponComponentPickup::EndAction(const int actionToFinish) // STUB: SHH 0x10466ec0 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-// }
-
-
-// void TWeaponComponentPickup::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // STUB: SHH 0x10466f10 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-// }
+}
 
 
 bool TWeaponComponentPickup::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10466f40
@@ -169,14 +169,14 @@ void TWeaponComponentPickup::WeaponStateEntering(const eWeaponStates) // FUNCTIO
 }
 
 
-// void TWeaponComponentPickup::WeaponStateExiting() // STUB: SHH 0x10466fd0 // Needs the retail control flow and member operations.
-// {
+void TWeaponComponentPickup::WeaponStateExiting() // FUNCTION: SHH 0x10466fd0
+{
+	bool inUse = GetInUse();
+	if (inUse == true)
+		IWeapon* pOwner = GetOwner(); // NOTE: The PC state-exit handler reads the owner without using the result.
 
 
-
-
-
-// }
+}
 
 
 // void TWeaponComponentPickup::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10467000 // Needs the retail control flow and member operations.

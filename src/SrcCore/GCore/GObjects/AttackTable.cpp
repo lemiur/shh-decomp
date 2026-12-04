@@ -1203,3 +1203,4 @@ template void TArray<TAttackEntry>::Erase(TAttackEntry*, TAttackEntry*);
 // FUNCTION: SHH 0x106ffc60 ??$UninitializedCopy@PAUTAttackEntry@@PAU1@@opt@@YAXPAUTAttackEntry@@00@Z
 // FUNCTION: SHH 0x106ffff0 ??4TAttackEntry@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10700360 ??$MoveOpt@PAUTAttackEntry@@PAU1@@detail@opt@@YAXPAUTAttackEntry@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x106fb450 ??_GTGenericTable@@UAEPAXI@Z

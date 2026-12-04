@@ -1,7 +1,7 @@
 #include "AIGoalEscapeDanger.h"
 #include "AIWorldState.h"
 #include "AITools.h"
-
+#include "GObjects/AI.h"
 
 
 
@@ -140,13 +140,13 @@ bool TAIGoalEscapeDanger::ReplanRequired() // FUNCTION: SHH 0x10686e80
 
 
 
-void TAIGoalEscapeDanger::ActivateGoal() // STUB: SHH 0x10686e90
+void TAIGoalEscapeDanger::ActivateGoal() // FUNCTION: SHH 0x10686e90
 {
-	// Recover the activation and state-machine calls.
+	Parent::ActivateGoal();
 
 
 
-
+	m_pAI->GetBrain()->Set_MovementUrgency(MOVEURGENCY_Run);
 
 }
 

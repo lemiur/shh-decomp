@@ -1,5 +1,5 @@
 #include "AIActionUseObject.h"
-
+#include "GObjects/AI.h"
 
 
 
@@ -56,26 +56,26 @@ bool TAIActionUseObject::ValidateContextPreconditions(TAI* pAI, TAIWorldState& w
 
 }
 
-void TAIActionUseObject::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x10683c90
+void TAIActionUseObject::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10683c90
 {
-	// Recover the activation and state-machine calls.
+	Parent::ActivateAction(pAI, worldState);
 
+	pAI->SetState(STATE_Sequence);
 
-
-
-
-
-
-
-
+	TAIWorldStateProperty* pProp = worldState.GetWSProp(WSK_ObjectUsed);
+	if (pProp)
+	{
+		pAI->GetBrain()->Set_FaceType(FACETYPE_Object);
+		pAI->GetBrain()->Set_FaceObject(pProp->m_hWSValue);
+	}
 }
 
-void TAIActionUseObject::DeactivateAction(TAI* pAI) // STUB: SHH 0x10683d00
+void TAIActionUseObject::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10683d00
 {
-	// Recover the activation and state-machine calls.
+	Parent::DeactivateAction(pAI);
 
-
-
+	pAI->GetBrain()->Set_FaceType(FACETYPE_None);
+	pAI->GetBrain()->Set_FaceObject(0);
 }
 
 bool TAIActionUseObject::ValidateAction(TAI* pAI) // STUB: SHH 0x10683d50

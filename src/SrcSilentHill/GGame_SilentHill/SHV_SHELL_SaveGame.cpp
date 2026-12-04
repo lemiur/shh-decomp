@@ -3,7 +3,7 @@
 #include "../../SrcCore/GCore/UIScreenItems.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "../../Slayer/StdOS/StdGlobalSessionStorage.h"
-
+#include "SHV_Main.h"
 namespace
 {
 	const float POPUP_MESSAGE_DURATION = 3.5f;
@@ -212,51 +212,51 @@ void ConvertDateTimeToString(const Sessions::TSessionDateTime& dateTime, TString
 
 
 
+void _UI::TCheatCodeChecker::Update() // STUB: SHH 0x10dc2f00
+{
+	// statement
 
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -345,10 +345,10 @@ _UI::TCheatCodeChecker::TCheatCodeChecker() // FUNCTION: SHH 0x10dc2ea0
 
 
 
-
-
-
-
+bool _UI::TUISaveGameScript::IsShellVersion() const // FUNCTION: SHH 0x10dc3360
+{
+	return TManager_SilentHill::GameMode() == GAMEMODE_Shell;
+}
 
 
 
@@ -540,14 +540,14 @@ void _UI::TUISaveGameScript::OnDeviceSelected() // FUNCTION: SHH 0x10dc33b0
 
 
 
+void _UI::TUISaveGameScript::StartSaveGame() // STUB: SHH 0x10dc4c90
+{
+	// statement
 
+	// statement
 
-
-
-
-
-
-
+	// statement
+}
 
 
 
@@ -659,78 +659,163 @@ void _UI::TUISaveGameScript::OnTryToLoadAgain() // FUNCTION: SHH 0x10dc47b0
 
 
 
+void _UI::TUISaveGameScript::OnLoadGameSuccess() // STUB: SHH 0x10dc6e30
+{
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
 
 
+}
 
+void _UI::TUISaveGameScript::FinishLoadGame() // STUB: SHH 0x10dc74f0
+{
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
 
+}
 
+void _UI::TUISaveGameScript::OnSaveGameFailed(int returnCode) // STUB: SHH 0x10dc7680
+{
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
 
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
 
 
 
+	// statement
 
 
+	// statement
+}
 
+void _UI::TUISaveGameScript::OnSaveGameSuccess() // STUB: SHH 0x10dc7f70
+{
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
+}
 
+void _UI::TUISaveGameScript::GetMapNameToLaunch(int slotIndex, TString& mapToLaunch) // STUB: SHH 0x10dc8210
+{
+	// statement
+	// statement
 
+	// statement
+	// statement
+}
 
+void _UI::TUISaveGameScript::LaunchGame(int slotIndex) // STUB: SHH 0x10dc82a0
+{
+	// statement
 
+	// statement
 
 
 
 
+	// statement
 
+	// statement
 
 
+	// statement
 
 
 
 
+	// statement
+}
 
+bool _UI::TUISaveGameScript::CopyCurrentDataToSlot(int slotIndex, bool bVerifiedOverwrite) // STUB: SHH 0x10dc8610
+{
+	// statement
 
 
 
+	// statement
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
+	return false;
+}
 
+bool _UI::TUISaveGameScript::CopySlotToCurrentData(int slotIndex) // STUB: SHH 0x10dc88b0
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	return false;
+}
 
 
 
@@ -770,15 +855,36 @@ void _UI::TUISaveGameScript::OnTryToLoadAgain() // FUNCTION: SHH 0x10dc47b0
 
 
 
+void _UI::TUISaveGameScript::PopulateSaveGameList() // STUB: SHH 0x10dc8bc0
+{
+	// statement
+	// statement
+	// statement
+	// statement
 
+	// statement
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
+	// statement
 
 
+	// statement
+	// statement
+	// statement
 
+	// statement
+	// statement
 
+	// statement
+	// statement
+}
 
 
 
@@ -788,11 +894,25 @@ void _UI::TUISaveGameScript::OnTryToLoadAgain() // FUNCTION: SHH 0x10dc47b0
 
 
 
+void _UI::TUISaveGameScript::ActivateCorrectInputListener() // STUB: SHH 0x10dc8f60
+{
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
+	// statement
+	// statement
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
+}
 
 
 
@@ -816,12 +936,21 @@ void _UI::TUISaveGameScript::OnTryToLoadAgain() // FUNCTION: SHH 0x10dc47b0
 
 
 
+void _UI::TUISaveGameScript::ParseScriptMessage(TIDString) // STUB: SHH 0x10dc93a0
+{
+	// statement
 
 
+	// statement
+	// statement
 
+	// statement
 
 
+	// statement
+	// statement
 
+	// statement
 
 
 
@@ -873,6 +1002,7 @@ void _UI::TUISaveGameScript::OnTryToLoadAgain() // FUNCTION: SHH 0x10dc47b0
 
 
 
+	// statement
 
 
 
@@ -882,33 +1012,57 @@ void _UI::TUISaveGameScript::OnTryToLoadAgain() // FUNCTION: SHH 0x10dc47b0
 
 
 
+	// statement
 
+	// statement
+	// statement
 
 
+	// statement
 
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
 
 
+	// statement
 
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
+	// statement
 
+	// statement
+	// statement
 
 
 
@@ -918,229 +1072,75 @@ void _UI::TUISaveGameScript::OnTryToLoadAgain() // FUNCTION: SHH 0x10dc47b0
 
 
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
+	// statement
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
