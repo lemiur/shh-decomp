@@ -395,15 +395,15 @@ inline float TInputData::GetControllerButtonValue(int index) const
 
 
 
-
-
 inline int TIF_Input::DebugKeyState(unsigned int key)
 {
 	TInputDevice* pDevice = GetDevice(INPUT_DEVICE_KEYBOARD, 0);
 	if (!pDevice)
 		return 0;
 	TObjectState* pState = pDevice->GetObjectState(INPUT_OBJECT_KEY, key);
-	return pState ? pState->m_lOn : 0;
+	if (pState)
+		return pState->m_lOn;
+	return 0;
 }
 
 inline void TInputData::SetKeyState(const unsigned char keyID, const bool onOff) // FUNCTION: SHH 0x10f4c3b0
