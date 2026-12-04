@@ -3,39 +3,39 @@
 #include "../Geometry/RndMesh.h"
 #include "../material/RndMaterial.h"
 #include <d3d9.h>
+#include <new>
 
+struct TRndSortNode
+{
+	TRndRenderable* m_pRenderable;
+};
 
+struct TRndDepthNode : public TRndSortNode
+{
+	TRndLightBatch* m_pCurrentLightBatch;
+	TRndMaterial* m_pMaterial;
+	TRndDepthNode* m_pNext;
+	TRndSceneList* m_pRenderList;
+};
 
+struct TRndSortBand
+{
+	unsigned int m_bias;
+	TRndDepthNode* m_pNodes;
+	TRndDepthNode** m_ppNodes;
+	void Init(unsigned int numNodes);
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// GLOBAL: SHH 0x11e57c90
+static TRndDepthNode* s_pNode;
+// GLOBAL: SHH 0x11e57c94
+static TRndSortNode* s_pFadeNode;
+// GLOBAL: SHH 0x11e57c9c
+static unsigned int s_refCounter;
+// GLOBAL: SHH 0x11e57ca0
+static TRndSortBand** s_ppNode;
+// GLOBAL: SHH 0x11e57ca4
+static TRndSortBand* s_sortingBands;
 
 
 
@@ -230,15 +230,15 @@ TRndSortingAgent::TRndSortingAgent() // STUB: SHH 0x111393f0 // The original geo
 }
 
 
-TRndSortingAgent::~TRndSortingAgent() // STUB: SHH 0x111397b0 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+TRndSortingAgent::~TRndSortingAgent() // FUNCTION: SHH 0x111397b0
 {
-
-
-
-
-
-
-
+	if (--s_refCounter == 0)
+	{
+		delete[] s_ppNode;
+		delete[] s_sortingBands;
+		delete[] s_pFadeNode;
+		delete[] s_pNode;
+	}
 
 }
 

@@ -469,7 +469,7 @@ void TRndPlaybackInterface::RenderIntoBackBuffer() // FUNCTION: SHH 0x1117b6f0
 // Out-of-line instances owned by this object.
 // FUNCTION: SHH 0x1117b7b0 ??Eiterator@?$THash@PAUTRndPlaybackInterface@@@@QAEAAU01@XZ
 // FUNCTION: SHH 0x1117b880 ??Eiterator@?$THash@PAUTRndPlaybackInterface@@@@QAE?AU01@H@Z
-// STUB: SHH 0x1117b8f0 ??$pool_new@UTRndMovieFile@@@@YAPAUTRndMovieFile@@XZ // The canonical pool_new template belongs with the trivial memory pool helpers.
+// FUNCTION: SHH 0x1117b8f0 ??$pool_new@UTRndMovieFile@@@@YAPAUTRndMovieFile@@XZ
 // FUNCTION: SHH 0x1117b990 ?SetDivisor@?$THash@PAUTRndPlaybackInterface@@@@QAEXI@Z
 // FUNCTION: SHH 0x1117bb70 ?Insert@?$THash@PAUTRndPlaybackInterface@@@@QAE_NIPAUTRndPlaybackInterface@@@Z
 // FUNCTION: SHH 0x1117bc00 ?Contains@?$THash@PAUTRndPlaybackInterface@@@@QAE_NI@Z

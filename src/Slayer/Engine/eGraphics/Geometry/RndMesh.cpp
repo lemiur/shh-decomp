@@ -10,7 +10,7 @@ namespace
 	enum { HAS_VISUAL_HINTS = 0x200000, MESH_SEPARATE_VISIBILITY = 0x2, PC_CURRENT_CAMERA = 127, RND_MESH_FLAG_IS_INSTANCE = 0x1 };
 }
 #include "RndClothMesh.h"
-
+#include <new>
 TRndMeshStatic::TRndMeshStatic() // STUB: SHH 0x110495a0 // The existing static-renderable constructor access decorates differently from retail, with a separate exception frame difference.
 {
 	m_type = RND_RENDERABLE_MESH;
@@ -1222,7 +1222,7 @@ void TRndMeshStatic::SetVisibilityForReflectionCameras(bool bIsVisible) // FUNCT
 
 
 
-bool TRndMeshDynamic::AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame) // STUB: SHH 0x1104da40 // The shared scene-list access decorates differently, and render-list flag inlining still differs.
+bool TRndMeshDynamic::AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame) // FUNCTION: SHH 0x1104da40
 {
 
 	TRndSceneList* pList = TRndScene::GetSceneList(groupBitVector);
@@ -1526,7 +1526,7 @@ void TRndMeshRef::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1104e1d0
 // FUNCTION: SHH 0x110505b0 ??_ETRndMeshDynamic@@WEA@AEPAXI@Z
 
 
-// STUB: SHH 0x1104f600 // The mesh initialization path has not emitted the inline hull lifetime method. ??1TRndConvexHull@@QAE@XZ
+// FUNCTION: SHH 0x1104f600 ??1TRndConvexHull@@QAE@XZ
 // STUB: SHH 0x1104f7b0 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?ClearSkinningFlags@TRndRenderable@@QAEXXZ
 // STUB: SHH 0x1104f8c0 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?SetParent@TRndRenderable@@QAEXPBUTRndStaticRenderable@@@Z
 // STUB: SHH 0x1104fa00 // The geometry-reference lifetime path and compiler emission are incomplete. ??1TRndGeometryRef@@UAE@XZ
