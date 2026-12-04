@@ -4119,7 +4119,7 @@ void TRndShadowMapAgent::Execute() // STUB: SHH 0x11133260 // The shadow-agent e
 
 
 
-// STUB: SHH 0x111370d0 ?Reserve@TRndAtlasOverlay@@QAE_NIIII@Z // Atlas occupancy reservation and its bit-mask boundary checks are incomplete.
+// STUB: SHH 0x111370d0 ?Reserve@TRndAtlasOverlay@@QAE_NIIII@Z // CreateGridPool or PackShadowMaps must emit the inline rectangle reservation.
 // STUB: SHH 0x11137290 ??KTVector4@@QBE?AU0@M@Z // The scalar TVector4 multiply needs its original helper body and a viewport-clipping use.
 // STUB: SHH 0x11137390 ?AddCandidate@TRndPersonalizedProjectorGroup@@QAEXPAUTRndCamera@@PAUTRndModel@@M@Z // The sorted candidate insertion needs its personalized-projector request caller.
 // STUB: SHH 0x11137450 ?ScaleAtlasToViewport@TRndAtlas@@QAEXABUTRectangle@@ABU1@@Z // Atlas viewport scaling needs the personalized projection caller.

@@ -268,4 +268,43 @@ inline TRndAtlasOverlay::TRndAtlasOverlay(unsigned int maxWidth, unsigned int ma
 	Reset(maxWidth, maxHeight, unitSize, xoffset, yoffset);
 }
 
+inline bool TRndAtlasOverlay::Reserve(const unsigned int x, const unsigned int y, const unsigned int width, const unsigned int height)
+{
+	unsigned int xOffset = (x - m_xOffset) >> m_texUnitsShift;
+	unsigned int yOffset = (y - m_yOffset) >> m_texUnitsShift;
+
+	unsigned int widthBits = width >> m_texUnitsShift;
+	unsigned int heightBits = height >> m_texUnitsShift;
+
+	if (!widthBits)
+	{
+		widthBits = 1;
+	}
+	if (!heightBits)
+	{
+		heightBits = 1;
+	}
+
+	unsigned int allocMask = ((1 << widthBits) - 1) << xOffset;
+	if (xOffset + widthBits > m_numTexUnitsX)
+	{
+		return false;
+	}
+	if (yOffset + heightBits > m_numTexUnitsY)
+	{
+		return false;
+	}
+
+	// An occupied row leaves any earlier rows reserved.
+	for (unsigned int yoffset = yOffset; yoffset < yOffset + heightBits; ++yoffset)
+	{
+		if (m_allocFlag[yoffset] & allocMask)
+		{
+			return false;
+		}
+		m_allocFlag[yoffset] |= allocMask;
+	}
+	return true;
+}
+
 #endif
