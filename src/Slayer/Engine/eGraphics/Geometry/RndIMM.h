@@ -44,7 +44,7 @@ struct TRndImmStreamAPI : public TRndImmPlatformStream
 	void SetColor(const TColor& color);
 	void SetColor(unsigned int r, unsigned int g, unsigned int b, unsigned int a);
 	void Next();
-	void NextAndBreakStrip();
+	void NextAndBreakStrip(); void SetData(void* pData);
 protected:
 	TRndImmStreamFormat m_format;
 	unsigned int m_numVertsAllocated;
@@ -158,5 +158,7 @@ public:
 	static void SetMaterial(TResource<TRndTexture> pTexture, unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold);
 	static void EndAndRenderNow();
 };
+
+#include "RndImm.hpp"
 
 #endif
