@@ -862,12 +862,12 @@ void TXMLWirePuzzleMeshData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 	f.XML_Attr("XDifference", m_xDifference);
 }
 
-void TXMLWirePuzzleMeshData::PreCacheDataFromXML() // STUB: SHH 0x10e902d0 // The named filename, calls and frame size agree; retail places the filename two bytes higher.
+void TXMLWirePuzzleMeshData::PreCacheDataFromXML() // STUB: SHH 0x10e902d0 // The filename slot and its unwind funclet differ from retail.
 {
 	TFileName file(m_meshName, LOWERCASE);
 	IStandard->base.pIF->pRes->PreCache(file, RESOURCETYPE_MODEL, 0);
 }
-void TXMLWirePuzzleMeshData::CreateXMLAssets() // STUB: SHH 0x10e90340 // The named filename, calls and frame size agree; retail places the filename two bytes higher.
+void TXMLWirePuzzleMeshData::CreateXMLAssets() // STUB: SHH 0x10e90340 // The filename slot and its unwind funclet differ from retail.
 {
 	m_meshSpec.m_file.Set(m_meshName);
 	TFileName file(m_meshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE);
@@ -924,7 +924,7 @@ TXMLWirePuzzleConnectorData::~TXMLWirePuzzleConnectorData() // FUNCTION: SHH 0x1
 	m_pMesh = 0;
 }
 
-void TXMLWirePuzzleConnectorData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e905f0
+void TXMLWirePuzzleConnectorData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e905f0 // The formatter calls agree. Retail reserves four more bytes for its inline temporaries.
 {
 	f.XML_Attr("MeshName", m_meshName);
 	f.XML_Element("puzzles:Location", m_location, 0, "id");
@@ -1395,6 +1395,53 @@ void IInvestigationPuzzle_WireUnhide::Prop_Serialize() // FUNCTION: SHH 0x10e93f
 	pProp->SetHelpText("Wire Puzzle Controller Object");
 	pProp = pDef->Prop_AddInt("Wire Index", m_nWireIdx, 0, 1, 5);
 	pProp->SetHelpText("Integer value: 1 to 5 corresponds with entries in the puzzle XML file.");
+}
+
+
+
+
+
+
+TXMLWirePuzzleWireData* TXMLWireSwapPuzzleControllerData::GetWire(const TXML2DGridLocation& location) // FUNCTION: SHH 0x10e929a0
+{
+	for (int i = m_wires.Length() - 1; i >= 0; --i)
+	{
+		if (m_wires[i].m_from == location)
+		{
+			return &m_wires.At(i);
+		}
+	}
+	return 0;
+}
+
+TXMLWirePuzzleWireData* TXMLWireSwapPuzzleControllerData::GetWireByToLocation(const TXML2DGridLocation& toLocation) // FUNCTION: SHH 0x10e92a40
+{
+	for (int i = m_wires.Length() - 1; i >= 0; --i)
+	{
+		if (m_wires[i].m_to == toLocation)
+		{
+			return &m_wires.At(i);
+		}
+	}
+	return 0;
+}
+
+TXML2DGridLocation TXMLWireSwapPuzzleControllerData::GetFirstOpenLocation(const TXML2DGridLocation& startLocation) // FUNCTION: SHH 0x10e92ae0
+{
+	TXML2DGridLocation testLoc = startLocation;
+
+	TXMLWirePuzzleWireData* wire;
+
+	for (int x = 0; x < m_wires.Length(); ++x)
+	{
+
+		testLoc.x = x;
+		wire = GetWireByToLocation(testLoc);
+		if (!wire) return testLoc;
+	}
+	testLoc.x = -1;
+	testLoc.y = -1;
+	return testLoc;
 }
 
 // FUNCTION: SHH 0x10e964d0 ?GetTypeInfo@IInvestigationPuzzle_WireSwap@@UBE?AUTTypeInfoPrim@@XZ

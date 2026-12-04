@@ -10,7 +10,7 @@
 #include "../../Slayer/Engine/eGraphics/material/RndTextureProcedureManager.h"
 #include "../../Slayer/Engine/eGraphics/material/RndTextureProcedure_DynamicWater.h"
 #include <math.h>
-
+#include "../../SrcCore/GHavokPhysics/HavokCollisionSystem.h"
 struct TWaterRippleParticleData;
 struct TRTTI;
 
@@ -323,3 +323,58 @@ template TWaterRippleCharacterData* placement_new<TWaterRippleCharacterData, TWa
 // FUNCTION: SHH 0x10e43880 ??$UninitializedCopy@PAUTWaterRippleParticleData@@PAU1@@opt@@YAXPAUTWaterRippleParticleData@@00@Z
 // FUNCTION: SHH 0x10e43a20 ??$MoveOpt@PAUTWaterRippleParticleData@@PAU1@@detail@opt@@YAXPAUTWaterRippleParticleData@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10e43e80 ??_G?$TScriptDefTemplate@UIWaterRippleTrigger@@@@UAEPAXI@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IWaterRippleTrigger::UnTrigger() // FUNCTION: SHH 0x10e3d560
+{
+	GetPhysics()->EnableAllCollision(false);
+	ShutdownSimulation();
+	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+}
