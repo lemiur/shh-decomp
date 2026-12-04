@@ -34,7 +34,7 @@ struct TRndThreadSafeFlags32
 	TRndThreadSafeFlags32& operator&=(const unsigned int val) { m_flags[0] &= val; return *this; }
 	TRndThreadSafeFlags32& operator&=(const TRndThreadSafeFlags32& other);
 	unsigned int operator[](const unsigned int);
-	unsigned int Flags() const;
+	unsigned int Flags() const { return m_flags[0]; }
 	TRndThreadSafeFlags32();
 };
 

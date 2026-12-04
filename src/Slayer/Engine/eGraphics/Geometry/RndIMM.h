@@ -69,6 +69,7 @@ struct TRndImmGeometry : public TRndDynamicRenderable
 {
 private:
 	friend struct TRndInstancedImmGeometry;
+	friend struct TRndImmGeometryBatch;
 	static TRndImmHandleCoordinator s_handleCoordinator[];
 	static TRndImmVtxFormat s_vtxFormats[];
 	static TRndImmMaterial* CreateMaterial(TRndTexture*, unsigned int, TRndFinalBlendType, TRndAlphaTestType, float);
