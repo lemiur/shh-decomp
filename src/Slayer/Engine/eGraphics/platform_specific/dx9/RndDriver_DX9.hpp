@@ -178,7 +178,7 @@ inline void TRndDriver::SetPixelShaderConstant(const unsigned int registerID, co
 	gpD3DDevice->SetPixelShaderConstantF(registerID + registerOffset, pConstantData, registerCount);
 }
 
-inline void TRndDriver::EndScene() // STUB: SHH 0x11145bc0 // Lock-free SAME with the DisableTexture inline; needs a match run.
+inline void TRndDriver::EndScene() // FUNCTION: SHH 0x11145bc0
 {
 	if (--TRndPlatformDriver::m_sceneDepth == 0)
 	{
