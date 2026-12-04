@@ -902,63 +902,63 @@ bool TCine_Scale::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10778
 
 
 
+void TCine_Trigger::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10778a50
+{
+	TCine_Event::Serialize(aArchive);
 
+	if (aArchive.IsReading())
+	{
+		if (aArchive.version >= 0x42001)
+		{
+			int nObjectCount;
+			aArchive << nObjectCount;
+			m_dTriggerObjects.SetLength(nObjectCount, IInstancePtr<IObject>());
 
+			for (int i = 0; i < nObjectCount; ++i)
+			{
+				int nID;
+				aArchive << nID;
+				m_dTriggerObjects[i] = IInstancePtr<IObject>(nID);
+			}
+		}
+		else
+		{
+			int nID;
+			aArchive << nID;
+			m_dTriggerObjects.Add(IInstancePtr<IObject>(nID));
+		}
 
+		m_bObjectArrayContainsIDs = true;
+	}
+	else
+	{
+		int nObjectCount = 0;
+		for (int i = 0; i < m_dTriggerObjects.Length(); ++i)
+		{
+			if (m_dTriggerObjects[i])
+				++nObjectCount;
+		}
 
+		aArchive << nObjectCount;
 
+		for (int i = 0; i < m_dTriggerObjects.Length(); ++i)
+		{
+			if (m_dTriggerObjects[i])
+			{
+				int nID = m_dTriggerObjects[i]->GetID();
+				aArchive << nID;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (aArchive.version > 0x41006)
+		aArchive << m_bUntrigger;
+	if (aArchive.version > 0x51003)
+	{
+		aArchive << m_bDontTriggerWhenSkipping;
+		aArchive << m_bUntriggerAtEndOfCutscene;
+	}
+}
 
 
 
@@ -1651,44 +1651,44 @@ TCine_FacialTriggerExt::TCine_FacialTriggerExt(const TCine_FacialTriggerExt& aCi
 	m_nPriorityMouth = aCineTrigger.m_nPriorityMouth;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCine_FacialTriggerExt::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077af20
+{
+	TCine_Event::Serialize(aArchive);
+	if (aArchive.version > 0x50004)
+	{
+		aArchive << m_strEyes; aArchive << m_strEyebrows;
+		aArchive << m_strEyeballs; aArchive << m_strMouth;
+		aArchive << m_fTweenEyes; aArchive << m_fTweenEyebrows;
+		aArchive << m_fTweenEyeballs; aArchive << m_fTweenMouth;
+	}
+	if (aArchive.version > 0x5200c)
+	{
+		aArchive << m_fHoldEyes; aArchive << m_fHoldEyebrows;
+		aArchive << m_fHoldEyeballs; aArchive << m_fHoldMouth;
+		aArchive << m_fWeightEyes; aArchive << m_fWeightEyebrows;
+		aArchive << m_fWeightEyeballs; aArchive << m_fWeightMouth;
+		if (aArchive.version <= 0x90032)
+		{
+			unsigned char bPriorityEyes = static_cast<unsigned char>(m_nPriorityEyes);
+			unsigned char bPriorityEyebrows = static_cast<unsigned char>(m_nPriorityEyebrows);
+			unsigned char bPriorityEyeballs = static_cast<unsigned char>(m_nPriorityEyeballs);
+			unsigned char bPriorityMouth = static_cast<unsigned char>(m_nPriorityMouth);
+			aArchive << bPriorityEyes; aArchive << bPriorityEyebrows;
+			aArchive << bPriorityEyeballs; aArchive << bPriorityMouth;
+			m_nPriorityEyes = bPriorityEyes;
+			m_nPriorityEyebrows = bPriorityEyebrows;
+			m_nPriorityEyeballs = bPriorityEyeballs;
+			m_nPriorityMouth = bPriorityMouth;
+		}
+		else
+		{
+			aArchive << m_nPriorityEyes;
+			aArchive << m_nPriorityEyebrows;
+			aArchive << m_nPriorityEyeballs;
+			aArchive << m_nPriorityMouth;
+		}
+	}
+}
 
 
 TString TCine_FacialTriggerExt::GetValue() // FUNCTION: SHH 0x1077b1a0

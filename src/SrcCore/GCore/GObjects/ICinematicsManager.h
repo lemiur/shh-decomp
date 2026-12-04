@@ -94,7 +94,7 @@ struct ICinematicsManager : public IEntity
 	virtual unsigned char GetSkipCommand();
 	virtual CM_FADESTATE GetFadeState() { return m_nFadeState; }
 	virtual void ResetFadeState() { m_nFadeState = FS_None; }
-	TFullScreenFade& GetFader();
+	TFullScreenFade& GetFader() { return m_fader; }
 protected:
 	virtual void AddEvent(TCineEventInfo& aEvent);
 	TFullScreenFade m_fader;

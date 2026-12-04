@@ -514,49 +514,49 @@ void TCinematics::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int 
 	}
 }
 
+// FUNCTION: SHH 0x107b3f00 ??$?6PAUTCinematic@@@@YAAAUTArchive@@AAU0@AAU?$TArray@PAUTCinematic@@@@@Z
+void TCinematics::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107b2b80
+{
+	if (aArchive.IsReading())
+	{
+		ClearAndDelete(m_aCinematicList);
+	}
+
+	aArchive << m_aCinematicList;
+
+	if (aArchive.IsReading())
+	{
+		for (int i = 0, nCount = m_aCinematicList.Length(); i < nCount; ++i)
+		{
+			m_aCinematicList[i]->m_pCineEventData = &m_aCineEventData;
+			m_aCinematicList[i]->OnPropChanged();
+		}
+	}
+}
 
 
+TArchive& operator<<(TArchive& aArchive, TCinematics*& pCinematics) // STUB: SHH 0x107b2c60
+{
+	bool bValid = pCinematics;
 
+	if (aArchive.IsReading())
+	{
+		delete pCinematics;
+		pCinematics = 0;
+	}
 
+	aArchive << bValid;
 
+	if (bValid)
+	{
+		if (aArchive.IsReading() && !pCinematics)
+			pCinematics = new TCinematics;
 
+		pCinematics->Serialize(aArchive);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return aArchive;
+}
 
 
 

@@ -427,27 +427,27 @@ TDialogueTreeResponse* TDialogueTreeTopic::GetNextAvailableResponse(TDialogueTre
 	return 0;
 }
 
+void TDialogueTreeTopic::UpdateUserInterface() // FUNCTION: SHH 0x10d40bb0
+{
+	TArray<TDialogueTreeUIData> dResponseList;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < DTC_Count; ++i)
+	{
+		TDialogueTreeUIData newData;
+		if (m_dCurrentResponseList[i])
+		{
+			newData.textTag = m_dCurrentResponseList[i]->GetTextTag();
+			newData.eCommand = m_dCurrentResponseList[i]->GetButton();
+		}
+		else
+		{
+			newData.textTag = TIDStringLiteral("");
+			newData.eCommand = 93;
+		}
+		dResponseList.Add(newData);
+	}
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->DialogueTree_ActivateResponseList(dResponseList);
+}
 
 
 
@@ -848,10 +848,10 @@ TDialogueTreeConversation* TDialogueTreeData::GetConversation(TIDString name) co
 
 INSTANCE_IMPLEMENT(IDialogueTree, IEntity) // FUNCTION: SHH 0x10d42380 // FUNCTION: SHH 0x10d42390 // FUNCTION: SHH 0x10d423a0 // FUNCTION: SHH 0x10d423b0 // FUNCTION: SHH 0x10d423c0
 
-IDialogueTree::IDialogueTree() // STUB: SHH 0x10d42400 // Retail writes the sort byte at +0x155. The shared IObject declaration places managerSortOrder at +0x154.
+IDialogueTree::IDialogueTree() // FUNCTION: SHH 0x10d42400
 	: m_pTree(0)
 {
-	managerSortOrder = 22;
+	m_timerGroup = 22;
 }
 
 IDialogueTree::~IDialogueTree() // FUNCTION: SHH 0x10d424b0
@@ -1101,11 +1101,11 @@ IDialogueTreeManager* IDialogueTreeManager::m_spInstance;
 
 
 
-IDialogueTreeManager::IDialogueTreeManager() // STUB: SHH 0x10d43770 // Retail writes the sort byte at +0x155. The shared IObject declaration places managerSortOrder at +0x154.
+IDialogueTreeManager::IDialogueTreeManager() // FUNCTION: SHH 0x10d43770
 	: m_pCurrentBestMatch(0), m_pActiveTree(0), m_elapsedSinceLastUpdate(0.0f), m_elapsedSinceLastInput(0.0f)
 {
 	managerFlags |= MANAGERFLAG_SINGLETON | MANAGERFLAG_UNK8;
-	managerSortOrder = 22;
+	m_timerGroup = 22;
 }
 
 IDialogueTreeManager::~IDialogueTreeManager() // FUNCTION: SHH 0x10d43830

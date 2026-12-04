@@ -79,7 +79,7 @@ struct TDialogueTreeResponse
 	bool IsGhosted() const { return m_bGhosted; }
 	bool IsExitResponse() const { return m_bIsExitResponse; }
 	TIDString GetResponseName() const { return m_responseName; } // FUNCTION: SHH 0x10d46c10
-	TIDString GetTextTag() const { return m_textTag; } // STUB: SHH 0x10d46ba0 // The getter needs a retail caller that emits the inline body out of line.
+	TIDString GetTextTag() const { return m_textTag; } // FUNCTION: SHH 0x10d46ba0
 	TDialogueTreeCommand GetCommand() const { return m_eCommand; }
 	int GetButton() const; // shv_dialoguetreesystem.cpp:233
 private:

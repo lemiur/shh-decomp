@@ -15,24 +15,24 @@ struct TAnimatedCinematicData
 {
 	TAnimatedCinematicData();
 	~TAnimatedCinematicData();
-	int ObjectCount() const;
+	int ObjectCount() const { return m_dObject.Length(); }
 	const char* ObjectName(int index) const;
 	const char* ObjectDefaultMesh(int index) const;
 	bool ObjectSkinned(int index) const;
-	int GetShotCount() const;
+	int GetShotCount() const { return m_dShot.Length(); }
 	int GetShotIndex(float time) const;
 	TString GetShotName(int index);
-	float GetShotStartTime(int index) const;
+	float GetShotStartTime(int index) const { return m_dShot[index].m_startTime; }
 	float GetShotEndTime(int index) const;
 	bool ContainsCameraData() const { return m_pCamera != 0; }
 	bool ValidCameraShot(int shot) const;
 	bool ValidObjectShot(int objectIndex, int shotIndex) const;
 	TResource<HavokAnimationAPI::THavokAnimData>& GetCameraAnim(int shot) const;
-	TResource<HavokAnimationAPI::THavokAnimData>& GetObjectAnim(int objectIndex, int shotIndex) const;
+	TResource<HavokAnimationAPI::THavokAnimData>& GetObjectAnim(int objectIndex, int shotIndex) const { return m_dObject[objectIndex]->m_dAnimationData[shotIndex]; }
 	bool GetObjectShotStartingPos(int objectIndex, int shotIndex, TVector& position, TQuat& rotation);
 	bool GetObjectShotStartingPos(int objectIndex, int shotIndex, TMatrix4& transform);
 	bool IsObjectVisible(int index, float time) const;
-	float Duration() const;
+	float Duration() const { return m_duration; }
 	bool LoadAnims();
 	void FreeAnims();
 	int GetAnimSize() const;

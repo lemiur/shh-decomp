@@ -12,7 +12,7 @@
 #include "TProperty.h"
 #include "StdRTTI.h"
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
-struct TProperty;
+#include "GObjects/ICinematicsManager.h"
 struct TRTTI;
 struct TMovieMesh;
 // GLOBAL: SHH 0x11a95aac
@@ -232,39 +232,39 @@ bool IMovieTrigger::IsMovieFinished() const // FUNCTION: SHH 0x10375e10
 	return false;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IMovieTrigger::Trigger() // FUNCTION: SHH 0x10374810
+{
+	Parent::Trigger();
+	if (m_bFadeOnStart)
+	{
+		SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+		m_bIsFadingOnStart = true;
+		m_fadingInTicks = m_numHoldFadeInTicks;
+		TRGBA fadeColor(m_startFadeColor);
+		static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().SetUpFade(m_startFadeInTime, fadeColor);
+	}
+	else
+		PlayMovie();
+}
+void IMovieTrigger::UnTrigger() // FUNCTION: SHH 0x103748e0
+{
+	Parent::UnTrigger();
+	if (m_bFadeOnEnd)
+	{
+		SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+		m_bIsFadingOnEnd = true;
+		m_fadingInTicks = m_numHoldFadeOutTicks;
+		TRGBA fadeColor(m_endFadeColor);
+		static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().SetUpFade(m_endFadeInTime, fadeColor);
+	}
+	else
+	{
+		StopMovie();
+		if (m_pTriggerWhenFinished)
+			GlobalSendTrigger(m_pTriggerWhenFinished, false, 0, 0, 0, 0);
+		SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+	}
+}
 
 
 
