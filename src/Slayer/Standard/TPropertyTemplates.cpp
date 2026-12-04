@@ -177,10 +177,10 @@ TString TProperty_Float::GetString(void* const pCurrent, short nArrayIndex) cons
 	return GetValueString(GetValue(pCurrent, nArrayIndex));
 }
 
-TString TProperty_Float::GetConstraintsString() const // STUB: SHH 0x100eb680 // Two argument temporaries take each other's stack slots; the original argument spelling is open.
+TString TProperty_Float::GetConstraintsString() const // FUNCTION: SHH 0x100eb680
 {
 	TString str;
-	str.Set("min: %s, max: %s %s", *GetValueString(fMin), *GetValueString(fMax), TProperty::GetConstraintsString().GetBufPtr());
+	str.Set("min: %s, max: %s %s", *GetValueString(fMin), *GetValueString(fMax), *TProperty::GetConstraintsString());
 	return str;
 }
 
@@ -412,9 +412,9 @@ TString TProperty_IDString::GetString(void* const pCurrent, short nArrayIndex) c
 
 
 
-TString TProperty_IDString::GetConstraintsString() const // STUB: SHH 0x100ec900 // Two argument temporaries take each other's stack slots; the original argument spelling is open.
+TString TProperty_IDString::GetConstraintsString() const // FUNCTION: SHH 0x100ec900
 {
-	return maxLength ? TString("max length: %d %s", maxLength, TProperty::GetConstraintsString().GetBufPtr()) : TProperty::GetConstraintsString();
+	return maxLength ? TString("max length: %d %s", maxLength, *TProperty::GetConstraintsString()) : TProperty::GetConstraintsString();
 }
 
 void TProperty_IDString::ConstrainItemData(void* aPropertyDataPtr, TIDString& strData) // FUNCTION: SHH 0x100eca50
@@ -481,9 +481,9 @@ TString TProperty_LongIDString::GetString(void* const pCurrent, short nArrayInde
 
 
 
-TString TProperty_LongIDString::GetConstraintsString() const // STUB: SHH 0x100ecdf0 // Two argument temporaries take each other's stack slots; the original argument spelling is open.
+TString TProperty_LongIDString::GetConstraintsString() const // FUNCTION: SHH 0x100ecdf0
 {
-	return maxLength ? TString("max length: %d %s", maxLength, TProperty::GetConstraintsString().GetBufPtr()) : TProperty::GetConstraintsString();
+	return maxLength ? TString("max length: %d %s", maxLength, *TProperty::GetConstraintsString()) : TProperty::GetConstraintsString();
 }
 
 void TProperty_LongIDString::ConstrainItemData(void* aPropertyDataPtr, TIDString& strData) // FUNCTION: SHH 0x100ecf40
@@ -2084,9 +2084,9 @@ TString TProperty_Resource::GetString(void* const pCurrent, short nArrayIndex) c
 	return GetValue(pCurrent, nArrayIndex);
 }
 
-TString TProperty_Resource::GetConstraintsString() const // STUB: SHH 0x100f2a70
+TString TProperty_Resource::GetConstraintsString() const // FUNCTION: SHH 0x100f2a70
 {
-	return TString("Path: %s %s", !*pszPath ? "{}" : pszPath, TProperty::GetConstraintsString().GetBufPtr());
+	return TString("Path: %s %s", !*pszPath ? "{}" : pszPath, *TProperty::GetConstraintsString());
 }
 
 

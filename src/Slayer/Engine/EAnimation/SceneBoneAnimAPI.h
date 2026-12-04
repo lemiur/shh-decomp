@@ -285,4 +285,11 @@ void Shutdown();
 }
 namespace TAnimationAPI { void Initialize(); void Shutdown(); }
 
+namespace TAnimationAPI
+{
+void* Resource_LoadSkel(TArchive& archive, int bytes, const TFileName& filename, void* pExtendedData);
+void* CreateNativeSkeletonData(TArchive& archive, int bytes, const TFileName& filename);
+void* CreateNonNativeSkeletonData(TArchive& archive, int bytes, const TFileName& filename);
+}
+
 #endif

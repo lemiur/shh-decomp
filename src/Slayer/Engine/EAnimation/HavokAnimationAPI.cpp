@@ -3494,3 +3494,8 @@ void HavokAnimationAPI::THavokAnimData::GetAHOTransformTM(TMatrix4& transform) /
 		m_pHKAnimContainer->m_skeletons[m_ahoSkelIndex]->m_referencePose[0].get4x4ColumnMajor(matrix);
 	HavokMatrixToSlayer(matrix, transform);
 }
+
+const hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::GetBonePoseModelSpace(int boneIndex) const // FUNCTION: SHH 0x10fc6890
+{
+	return m_pHKPose->getBoneModelSpace(boneIndex);
+}
