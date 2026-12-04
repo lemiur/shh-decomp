@@ -50,7 +50,7 @@ ICharacterParams ICharacter::m_characterParams;
 #include "CharacterInventory.h"
 #include "../../GScriptCore/ScriptBind.h"
 #include "../ScriptSequenceEditor.h"
-
+#include "ICharacterPhysics.h"
 
 
 
@@ -4178,27 +4178,27 @@ void ICharacter::Event_Footstep(unsigned int nType) // FUNCTION: SHH 0x10522e90
 
 
 
+bool ICharacter::Event_Timer(const TEventParams_Timer& params) // FUNCTION: SHH 0x10522ea0
+{
+	switch (params.handle)
+	{
+	case CHARTIMER_TELEPORT_TARGETRELATIVE:
+
+		UnGhost();
+		Teleport_TargetRelative(m_aTeleportTargetRelativeData.nTargetID, m_aTeleportTargetRelativeData.fDistance, m_aTeleportTargetRelativeData.fAngle, m_aTeleportTargetRelativeData.fAngleFOV, 0);
+		m_aTeleportTargetRelativeData.nTargetID = 0;
+		break;
+
+	case CHARTIMER_TELEPORT_TARGETPOINT:
+
+		UnGhost();
+		Teleport_ToTargetPoint(0.0f);
+		break;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -5039,18 +5039,18 @@ void ICharacter::StopRumble(const char* pName) // FUNCTION: SHH 0x10527410
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::Stun_Change(float amount) // FUNCTION: SHH 0x105274e0
+{
+	if (amount < 0.0)
+	{
+		amount *= m_StunDamageMultiplier;
+	}
+	m_StunCurrentPoints += amount;
+	if (m_StunCurrentPoints > m_StunMaxPoints)
+	{
+		m_StunCurrentPoints = m_StunMaxPoints;
+	}
+}
 
 
 
@@ -7348,19 +7348,19 @@ bool ICharacter::Mtx_GetCapsuleMatrix(TMatrix4& world) // FUNCTION: SHH 0x1052f1
 
 
 
+bool ICharacter::BlockVelocityChanges() // FUNCTION: SHH 0x1052f180
+{
+	if (inputId < INPUT_STREAM_COUNT)
+		return false;
 
+	if (!GetAI())
+		return false;
 
+	if (m_pPhysicsControl && m_pPhysicsControl->BlockVelocityChanges())
+		return true;
 
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
