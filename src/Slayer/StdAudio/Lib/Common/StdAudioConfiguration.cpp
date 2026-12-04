@@ -79,25 +79,25 @@ StdAudioConfiguration::~StdAudioConfiguration() // FUNCTION: SHH 0x10c22240
 }
 
 
-bool StdAudioConfiguration::InitializeFileData(StdAudioConfigFile* pConfigFileData) // STUB: SHH 0x10c222a0 // Resolve relative-pointer fixup operand order and loop local placement.
+bool StdAudioConfiguration::InitializeFileData(StdAudioConfigFile* pConfigFileData) // STUB: SHH 0x10c222a0 // Fix-ups use integer offsets as retail does; the child-item loop index and count still take swapped slots.
 {
 	m_pConfigFileData = pConfigFileData;
 	if (pConfigFileData)
 	{
 		char* pFile = reinterpret_cast<char*>(pConfigFileData);
-		const char* pStrings = pFile + pConfigFileData->m_nStringOffset;
+		unsigned long stringBase = reinterpret_cast<unsigned long>(pFile) + pConfigFileData->m_nStringOffset;
 
 		if (pConfigFileData->m_pName)
-			pConfigFileData->m_pName = pStrings + reinterpret_cast<unsigned long>(pConfigFileData->m_pName);
+			pConfigFileData->m_pName = reinterpret_cast<const char*>(reinterpret_cast<unsigned long>(pConfigFileData->m_pName) + stringBase);
 
 		if (pConfigFileData->m_pDataFiles)
 		{
 			pConfigFileData->m_pDataFiles = reinterpret_cast<StdAudioConfigDataFile*>(
 				pFile + reinterpret_cast<unsigned long>(pConfigFileData->m_pDataFiles));
-			const char* pDataFileBase = reinterpret_cast<const char*>(pConfigFileData->m_pDataFiles);
+			unsigned long dataFileBase = reinterpret_cast<unsigned long>(pConfigFileData->m_pDataFiles);
 			StdAudioConfigDataFile* pDataFiles = pConfigFileData->m_pDataFiles;
 			for (int i = 0, nDataFiles = pConfigFileData->m_nNumDataFiles; i < nDataFiles; ++i, ++pDataFiles)
-				pDataFiles->m_pFileName = pDataFileBase + reinterpret_cast<unsigned long>(pDataFiles->m_pFileName);
+				pDataFiles->m_pFileName = reinterpret_cast<const char*>(reinterpret_cast<unsigned long>(pDataFiles->m_pFileName) + dataFileBase);
 		}
 
 		if (pConfigFileData->m_pGlobalItems)
@@ -105,10 +105,10 @@ bool StdAudioConfiguration::InitializeFileData(StdAudioConfigFile* pConfigFileDa
 			pConfigFileData->m_pGlobalItems = reinterpret_cast<StdAudioConfigGlobalItem*>(
 				pFile + reinterpret_cast<unsigned long>(pConfigFileData->m_pGlobalItems));
 			char* pGlobalData = reinterpret_cast<char*>(pConfigFileData->m_pGlobalItems);
-			for (int i = 0, nGlobalItems = pConfigFileData->m_nNumGlobalItems; i < nGlobalItems; ++i)
+			for (int i = 0, nNumGlobalItems = pConfigFileData->m_nNumGlobalItems; i < nNumGlobalItems; ++i)
 			{
 				StdAudioConfigGlobalItem* pGlobalItem = reinterpret_cast<StdAudioConfigGlobalItem*>(pGlobalData);
-				pGlobalItem->m_pName = pStrings + reinterpret_cast<unsigned long>(pGlobalItem->m_pName);
+				pGlobalItem->m_pName = reinterpret_cast<const char*>(reinterpret_cast<unsigned long>(pGlobalItem->m_pName) + stringBase);
 				pGlobalData += pGlobalItem->m_nSize;
 			}
 		}
@@ -121,17 +121,17 @@ bool StdAudioConfiguration::InitializeFileData(StdAudioConfigFile* pConfigFileDa
 			for (int i = 0, nCues = pConfigFileData->m_nNumCues; i < nCues; ++i, ++pCue)
 			{
 				if (pCue->m_pName)
-					pCue->m_pName = pStrings + reinterpret_cast<unsigned long>(pCue->m_pName);
+					pCue->m_pName = reinterpret_cast<const char*>(reinterpret_cast<unsigned long>(pCue->m_pName) + stringBase);
 				if (pCue->m_pChildItems)
 				{
 					pCue->m_pChildItems = reinterpret_cast<StdAudioConfigLocalItem*>(
 						pFile + reinterpret_cast<unsigned long>(pCue->m_pChildItems));
 					char* pChildData = reinterpret_cast<char*>(pCue->m_pChildItems);
-					for (int j = 0, nChildren = pCue->m_nNumChildren; j < nChildren; ++j)
+					for (int j = 0, nNumChildren = pCue->m_nNumChildren; j < nNumChildren; ++j)
 					{
 						StdAudioConfigLocalItem* pChild = reinterpret_cast<StdAudioConfigLocalItem*>(pChildData);
 						if (pChild->m_pName)
-							pChild->m_pName = pStrings + reinterpret_cast<unsigned long>(pChild->m_pName);
+							pChild->m_pName = reinterpret_cast<const char*>(reinterpret_cast<unsigned long>(pChild->m_pName) + stringBase);
 						pChildData += pChild->m_nSize;
 					}
 				}
@@ -153,8 +153,8 @@ bool StdAudioConfiguration::InitializeFileData(StdAudioConfigFile* pConfigFileDa
 					+ reinterpret_cast<unsigned long>(pConfigFileData->m_pReverbPresets->m_ppszPresetNames));
 				const char** ppName = pConfigFileData->m_pReverbPresets->m_ppszPresetNames;
 				for (int i = 0; i < nPresets; ++i, ++ppName)
-					*ppName = reinterpret_cast<const char*>(pConfigFileData->m_pReverbPresets)
-						+ reinterpret_cast<unsigned long>(*ppName);
+					*ppName = reinterpret_cast<const char*>(reinterpret_cast<unsigned long>(*ppName)
+						+ reinterpret_cast<unsigned long>(pConfigFileData->m_pReverbPresets));
 			}
 		}
 		return true;
