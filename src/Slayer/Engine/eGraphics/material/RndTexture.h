@@ -76,6 +76,7 @@ struct TRndTexture
 	unsigned int GetUsageFlags() const { return m_flags; }
 	TImageCompressionType GetCompressionType() { return m_compressionType; }
 	void CopyBuffer(TRndTexture* pBuffer, TRectangle* pSrcArea, TRectangle* pDestArea);
+	void SetAutoFlush(const bool isEnabled);
 private:
 	friend struct TRndPlatformDriver;
 
@@ -116,6 +117,15 @@ inline TRndPixelFormat TRndTexture::PixelFormat() const
 inline void TRndTexture::SetDiscardFlag()
 {
 	m_flags |= RND_TEXTUREUSAGE_DISCARD;
+}
+
+inline void TRndTexture::SetAutoFlush(const bool isEnabled)
+{
+	enum { DISABLE_AUTO_FLUSH = 0x1000 };
+	if (isEnabled)
+		m_flags &= ~DISABLE_AUTO_FLUSH;
+	else
+		m_flags |= DISABLE_AUTO_FLUSH;
 }
 
 #endif
