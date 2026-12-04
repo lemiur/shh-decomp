@@ -7,7 +7,7 @@ namespace
 {
 	enum { MESH_DEFAULT_FLAGS = 0xB38, MESH_VISIBLE = 0x100,
 		MESH_HIDE_NORMAL_CAMERAS = 0x8000, MESH_HIDE_REFLECTION_CAMERAS = 0x10000 };
-	enum { HAS_VISUAL_HINTS = 0x200000, MESH_SEPARATE_VISIBILITY = 0x2, PC_CURRENT_CAMERA = 127 };
+	enum { HAS_VISUAL_HINTS = 0x200000, MESH_SEPARATE_VISIBILITY = 0x2, PC_CURRENT_CAMERA = 127, RND_MESH_FLAG_IS_INSTANCE = 0x1 };
 }
 #include "RndClothMesh.h"
 
@@ -194,27 +194,27 @@ TRndMesh::TRndMesh() // FUNCTION: SHH 0x1104a2d0
 
 
 
-// STUB: SHH 0x1104a360 // Material array ownership and cloth destruction are unrecovered.
+TRndMesh::~TRndMesh() // FUNCTION: SHH 0x1104a360
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pName && !(m_flags & RND_MESH_FLAG_IS_INSTANCE))
+	{
+		delete[] m_pName;
+	}
+	if (m_pGeometries)
+	{
+		delete[] m_pGeometries;
+		m_pGeometries = 0;
+		if (!(m_flags & RND_MESH_FLAG_IS_INSTANCE))
+		{
+			delete[] m_pMaterials;
+		}
+		m_pMaterials = 0;
+	}
+	if (m_pClothMesh)
+		delete m_pClothMesh;
+	DestroyPlatformSpecificBlendShapeData();
+}
 
 
 

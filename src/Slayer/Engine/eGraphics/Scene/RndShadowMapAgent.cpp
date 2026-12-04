@@ -48,58 +48,58 @@ static float s_spotSlopeBias = 4.5f; // GLOBAL: SHH 0x1190107c
 float TRndAtlasClamp::s_gridResTotalWidth; // GLOBAL: SHH 0x11e56294
 float TRndAtlasClamp::s_gridResTotalHeight; // GLOBAL: SHH 0x11e56298
 
+static int s_shadowMapScaleRequested; // GLOBAL: SHH 0x11e56284
+static int s_shadowMapScale = -1; // GLOBAL: SHH 0x1190105c
+static int s_gridResTexStep; // GLOBAL: SHH 0x11e5628c
+static bool s_bGridCreated; // GLOBAL: SHH 0x11e56276
+static TRndShadowMapResource s_gridProjResource; // GLOBAL: SHH 0x11e567d4
 
+enum { SUN_GRID_RESOLUTION = 1024, SUN_ATLAS_BLOCK_SIZE = 128, SUN_ATLAS_INITIAL_SIZE = 3072 };
+static TRndAtlasOverlay s_shadowMapAtlas(SUN_ATLAS_INITIAL_SIZE, SUN_ATLAS_INITIAL_SIZE, SUN_ATLAS_BLOCK_SIZE, 0, 0); // GLOBAL: SHH 0x11e56bf8
+static TRndAtlasOverlay s_staticShadowMapAtlas(SUN_ATLAS_INITIAL_SIZE, SUN_ATLAS_INITIAL_SIZE, SUN_ATLAS_BLOCK_SIZE, 0, 0); // GLOBAL: SHH 0x11e56408
+static TRndAtlasMap s_sunAtlasScalesAndOffset[10]; // GLOBAL: SHH 0x11e568d0
+static TVector4 s_sunAtlasClamp[10]; // GLOBAL: SHH 0x11e564a0
 
+static TRectangle s_sunWorldToAtlasMapper[10] = // GLOBAL: SHH 0x11e56368
+{
+	TRectangle(0, 0, 1, 1),
+	TRectangle(4, 4, 1, 1),
+	TRectangle(4, 3, 2, 1),
+	TRectangle(5, 4, 1, 2),
+	TRectangle(3, 5, 2, 1),
+	TRectangle(3, 3, 1, 2),
+	TRectangle(3, 0, 6, 3),
+	TRectangle(6, 3, 3, 6),
+	TRectangle(0, 6, 6, 3),
+	TRectangle(0, 0, 3, 6)
+};
 
+static TRectangle s_sunAtlasAssignment[10] = // GLOBAL: SHH 0x11e56570
+{
+	TRectangle(0, 0, 2, 2),
+	TRectangle(2, 2, 2, 2),
+	TRectangle(2, 1, 2, 1),
+	TRectangle(4, 2, 1, 2),
+	TRectangle(2, 4, 2, 1),
+	TRectangle(1, 2, 1, 2),
+	TRectangle(2, 0, 2, 1),
+	TRectangle(5, 2, 1, 2),
+	TRectangle(2, 5, 2, 1),
+	TRectangle(0, 2, 1, 2)
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static TVector2 s_sunStaticCacheAssignment[9] = // GLOBAL: SHH 0x11e567f0
+{
+	TVector2(0, 0),
+	TVector2(2, 0),
+	TVector2(2, 2),
+	TVector2(2, 1),
+	TVector2(3, 2),
+	TVector2(0, 2),
+	TVector2(4, 0),
+	TVector2(0, 3),
+	TVector2(4, 2)
+};
 
 
 
@@ -902,14 +902,26 @@ void TRndShadowMapAgent::SynchronizeRegisteredProjectors() // STUB: SHH 0x11128e
 }
 
 
-void TRndShadowMapAgent::ResetEverything() // STUB: SHH 0x11129080 // Sun-grid resets and shadow-atlas resource configuration are incomplete.
+void TRndShadowMapAgent::ResetEverything() // FUNCTION: SHH 0x11129080
 {
+	if (s_shadowMapScaleRequested != s_shadowMapScale)
+	{
 
 
 
 
 
 
+		s_shadowMapScale = s_shadowMapScaleRequested;
+		s_gridResResolution = SUN_GRID_RESOLUTION >> s_shadowMapScale;
+		if (s_gridResResolution < SUN_ATLAS_BLOCK_SIZE)
+			s_gridResResolution = SUN_ATLAS_BLOCK_SIZE;
+		s_gridResTexStep = s_gridResResolution >> 1;
+		const float gridResTexStep = static_cast<float>(s_gridResTexStep);
+		const float gridResTotalWidth = static_cast<float>(s_gridResTexStep) * 4.0;
+		const float gridResTotalHeight = static_cast<float>(s_gridResTexStep) * 4.0;
+		TRndAtlasClamp::s_gridResTotalWidth = gridResTotalWidth;
+		TRndAtlasClamp::s_gridResTotalHeight = gridResTotalHeight;
 
 
 
@@ -930,44 +942,32 @@ void TRndShadowMapAgent::ResetEverything() // STUB: SHH 0x11129080 // Sun-grid r
 
 
 
+		for (unsigned int i = 0; i < sizeof(s_sunAtlasAssignment) / sizeof(s_sunAtlasAssignment[0]); ++i)
+		{
+			s_sunAtlasScalesAndOffset[i] = TRndAtlasMap(s_sunWorldToAtlasMapper[i], s_sunAtlasAssignment[i]);
+			s_sunAtlasClamp[i] = TRndAtlasClamp(s_sunAtlasAssignment[i]);
+		}
 
+		for (unsigned int i = 0; i < sizeof(s_gridData) / sizeof(s_gridData[0]); ++i)
+		{
+			s_gridData[i].SetWorldArea(s_sunWorldToAtlasMapper[i + 1], 9.0f, 9.0f, 700.0f);
+			s_gridData[i].SetAtlasAreas(s_sunStaticCacheAssignment[i], s_sunAtlasAssignment[i + 1], gridResTexStep);
+		}
+		s_shadowMapAtlas.Reset(static_cast<unsigned int>(gridResTotalWidth), static_cast<unsigned int>(gridResTotalHeight), SUN_ATLAS_BLOCK_SIZE, 0, 0);
+		s_staticShadowMapAtlas.Reset(static_cast<unsigned int>(gridResTotalWidth), static_cast<unsigned int>(gridResTotalHeight), SUN_ATLAS_BLOCK_SIZE, 0, 0);
 
+		s_gridProjResource.Create(1, static_cast<unsigned int>(gridResTotalWidth), static_cast<unsigned int>(gridResTotalHeight));
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		s_masterLightViewport.x = 0.0f;
+		s_masterLightViewport.y = 0.0f;
+		s_masterLightViewport.width = static_cast<float>(s_gridResResolution);
+		s_masterLightViewport.height = static_cast<float>(s_gridResResolution);
+		s_bGridCreated = false;
+		TRndShadowMapResource::Init(sizeof(s_gridData) / sizeof(s_gridData[0]), static_cast<unsigned int>(gridResTotalWidth), static_cast<unsigned int>(gridResTotalHeight));
+		TRndShadowMapResource::CreateSunAtlasBufferData(sizeof(s_sunAtlasClamp) / sizeof(s_sunAtlasClamp[0]), s_sunAtlasScalesAndOffset, s_sunAtlasClamp);
+	}
 }
 
 
@@ -1413,7 +1413,7 @@ void TRndShadowMapAgent::UpdateGlobalProjector() // FUNCTION: SHH 0x1112a940
 }
 
 
-void TRndShadowMapAgent::ClearSharedShadowMap() // STUB: SHH 0x1112a950 // Recover the inline frame reserved by the PC framebuffer setup.
+void TRndShadowMapAgent::ClearSharedShadowMap() // STUB: SHH 0x1112a950 // The named framebuffer is recovered. The PC inline setup still reserves a larger frame.
 {
 
 
@@ -1437,8 +1437,8 @@ void TRndShadowMapAgent::ClearSharedShadowMap() // STUB: SHH 0x1112a950 // Recov
 			TRndTexture* pFrameBuffer = frameBuffers[i];
 			pFrameBuffer->SetAutoFlush(false);
 			pFrameBuffer->SetDiscardFlag();
-			TRndCameraState::SetRenderTarget(TRndFrameBuffer(pFrameBuffer, true), true);
-
+			TRndFrameBuffer frameBuffer(pFrameBuffer, true);
+			TRndCameraState::SetRenderTarget(frameBuffer, true);
 			TRndDriver::ColorWrite_Set(0, 0xf);
 			TRndDriver::DepthTest_Set(true, 1);
 			TRndDriver::ClearFrameBuffer(0x31, TColor(255, 255, 255, 255), 1.0f, 0);
@@ -3003,7 +3003,7 @@ void TRndShadowMapAgent::AssignShadowBuffer(TRndProjectorLight* pLight) // STUB:
 
 
 
-TVector4 GetShadowToColorAtlasScales(const TRectangle& shadowViewportTexelSpace, const TRndTexture* pShadowMap, const TRectangle& colvp, const TRndTexture* pColorMap, bool bIsPersonalized) // STUB: SHH 0x11131540 // Texel mapping arithmetic is recovered, but the PC result-vector construction and local layout differ.
+TVector4 GetShadowToColorAtlasScales(const TRectangle& shadowViewportTexelSpace, const TRndTexture* pShadowMap, const TRectangle& colvp, const TRndTexture* pColorMap, bool bIsPersonalized) // FUNCTION: SHH 0x11131540
 {
 	float cxpos = colvp.x;
 	float cypos = colvp.y;
@@ -3027,10 +3027,10 @@ TVector4 GetShadowToColorAtlasScales(const TRectangle& shadowViewportTexelSpace,
 	float offsetTo0y = shadowViewportTexelSpace.y * static_cast<double>(rprojHeight);
 	float offsetx = cxpos * static_cast<double>(rcojWidth);
 	float offsety = cypos * static_cast<double>(rcojHeight);
-	TVector4 scales;
-	scales.Set(offsetx - offsetTo0x * static_cast<double>(scalex),
-		offsety - offsetTo0y * static_cast<double>(scaley), scalex, scaley);
-	return scales;
+
+	return TVector4(offsetx - static_cast<double>(scalex) * offsetTo0x,
+		offsety - static_cast<double>(scaley) * offsetTo0y, scalex, scaley);
+
 
 
 
@@ -3355,7 +3355,7 @@ void TRndShadowMapAgent::DoFullScreenPasses() // FUNCTION: SHH 0x111317c0
 }
 
 
-void TRndShadowMapAgent::TemporarilyDisableShadowCasting(TRndProjectorLight* pProjector) // STUB: SHH 0x111317d0 // The correct atlas and shader calls remain, but their attempted inline expansions reserve a different frame.
+void TRndShadowMapAgent::TemporarilyDisableShadowCasting(TRndProjectorLight* pProjector) // FUNCTION: SHH 0x111317d0
 {
 	pProjector->m_flags &= ~(RND_LIGHT_FLAG_ACTIVELYSHADOWCASTING | RND_LIGHT_FLAG_SM_UPDATESTATIC | RND_LIGHT_FLAG_SM_UPDATEDYNAMIC);
 	BodgeNonShadowCasterAtlas(pProjector);
@@ -4111,15 +4111,15 @@ void TRndShadowMapAgent::Execute() // STUB: SHH 0x11133260 // The shadow-agent e
 // FUNCTION: SHH 0x11137d70 ??1TRndProjListGroup@@QAE@XZ
 // FUNCTION: SHH 0x11138810 ??_G?$TArray@UTRndAtlasCache@@@@UAEPAXI@Z
 
-// STUB: SHH 0x11136620 ?SetWorldArea@TGridData@@QAEXABUTRectangle@@MMM@Z // The grid world-area helper needs a reconstructed grid construction call to emit its COMDAT.
-// STUB: SHH 0x11136740 ?SetAtlasAreas@TGridData@@QAEXABUTVector2@@ABUTRectangle@@M@Z // The grid atlas-area helper needs a reconstructed grid construction call to emit its COMDAT.
-// STUB: SHH 0x11136850 ??0TRndAtlasMap@@QAE@ABUTRectangle@@0@Z // World-to-atlas scale and offset construction and its grid caller are incomplete.
-// STUB: SHH 0x11136a10 ??0TRndAtlasClamp@@QAE@ABUTRectangle@@@Z // The texel inset and clamp construction and its grid caller are incomplete.
-// STUB: SHH 0x11136b70 ?Reset@TRndAtlasOverlay@@QAEXIIIII@Z // Atlas occupancy reset and its line-faithful assertion sites are incomplete.
 
 
 
-// STUB: SHH 0x111370d0 ?Reserve@TRndAtlasOverlay@@QAE_NIIII@Z // Atlas occupancy reservation and its bit-mask boundary checks are incomplete.
+
+// STUB: SHH 0x11136b70 ?Reset@TRndAtlasOverlay@@QAEXIIIII@Z // The assertion call sites still need the original header lines and include path.
+
+
+
+// STUB: SHH 0x111370d0 ?Reserve@TRndAtlasOverlay@@QAE_NIIII@Z // CreateGridPool or PackShadowMaps must emit the inline rectangle reservation.
 // STUB: SHH 0x11137290 ??KTVector4@@QBE?AU0@M@Z // The scalar TVector4 multiply needs its original helper body and a viewport-clipping use.
 // STUB: SHH 0x11137390 ?AddCandidate@TRndPersonalizedProjectorGroup@@QAEXPAUTRndCamera@@PAUTRndModel@@M@Z // The sorted candidate insertion needs its personalized-projector request caller.
 // STUB: SHH 0x11137450 ?ScaleAtlasToViewport@TRndAtlas@@QAEXABUTRectangle@@ABU1@@Z // Atlas viewport scaling needs the personalized projection caller.
