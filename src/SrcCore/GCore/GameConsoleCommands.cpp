@@ -12,11 +12,11 @@
 #include "../../Slayer/Engine/ENet/networkimplement.h"
 #include "IInteractiveMesh.h"
 #include "ScriptSequenceEditor.h"
-
-
-
-
-
+#include "GameMapManager.h"
+#include "ReactionSystem.h"
+#include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
+#include "StdIDString.hpp"
+#include "TWeaponManager.h"
 
 
 
@@ -2290,37 +2290,37 @@ bool TConsoleCommandFastCAP::Execute(const TArray<TString>& args) // FUNCTION: S
 }
 
 
+bool TConsoleCommandReloadTable::Execute(const TArray<TString>& args) // FUNCTION: SHH 0x101535d0
+{
+	if (args.Length() <= 1)
+	{
+		IStandard->base.pIF->lpConsole->printf("reloadtable <tablename>");
+		return false;
+	}
 
+	bool bResult = TReactionTable::ReCache(*args[1]);
 
+	if (!bResult)
+		IStandard->base.pIF->lpConsole->printf("reloadtable failed.  Check to make sure the table exists.");
 
+	return bResult;
+}
 
+bool TConsoleCommandReloadWeapon::Execute(const TArray<TString>& args) // FUNCTION: SHH 0x10153670
+{
+	if (args.Length() <= 1)
+	{
+		IStandard->base.pIF->lpConsole->printf("reloadweapon <all,weaponname>");
+		return false;
+	}
 
+	bool bResult = TWeaponManager::GetInstance()->ReloadWeaponXML(*args[1]);
 
+	if (!bResult)
+		IStandard->base.pIF->lpConsole->printf("reloadweapon failed.  Check to make sure the weapon exists.");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bResult;
+}
 bool TConsoleCommandReloadCameras::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10153710
 {
 	TGO::GetCameraManager()->ReloadDefaultCameras();
@@ -2373,14 +2373,14 @@ bool TConsoleCommandVariableOutput::Execute(const TArray<TString>& dParams) // S
 }
 
 
-
-
-
-
-
-
-
-
+bool TConsoleCommandSetCameraFrame::Execute(const TArray<TString>& dParams) // FUNCTION: SHH 0x10153920
+{
+	if (dParams.Length() < 2)
+		TGO::Interface_GameMapManager()->m_performanceTracker.SetCameraFrame(-1);
+	else
+		TGO::Interface_GameMapManager()->m_performanceTracker.SetCameraFrame(dParams[1].ToInt());
+	return true;
+}
 
 
 
@@ -2542,15 +2542,15 @@ bool TConsoleCommandReloadPackage::Execute(const TArray<TString>& params) // FUN
 
 }
 
-
-
-
-
-
-
-
-
-
+bool TConsoleCommandReverbPreset::Execute(const TArray<TString>& params) // FUNCTION: SHH 0x10154f40
+{
+	if (params.Length() == 2)
+	{
+		TSoundAPI::GetSingleton()->SetReverbPreset(TIDString(params[1]));
+		return true;
+	}
+	return false;
+}
 
 bool TConsoleCommandReloadMap::Execute(const TArray<TString>& params) // STUB: SHH 0x10154fd0 // Retail reserves 0xc bytes of frame (this at [ebp-0xc]); no source local accounts for the 8 unused bytes.
 {
