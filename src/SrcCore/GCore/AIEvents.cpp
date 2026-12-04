@@ -401,13 +401,13 @@ void TAIEventHandler::UpdateProperties() // STUB: SHH 0x105f75b0
 
 }
 
-
-
-
-
-
-
-
+void TAIConditionProps::UpdateProps() // FUNCTION: SHH 0x105f9110
+{
+	if (GetData())
+	{
+		GetData()->UpdateProps();
+	}
+}
 
 void TAIEventHandler::ExecuteIfValid(TAI* pAI) // STUB: SHH 0x105f7610
 {

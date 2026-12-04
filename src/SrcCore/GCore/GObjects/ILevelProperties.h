@@ -80,4 +80,14 @@ protected:
 	static ILevelProperties* s_globalInstance;
 }; // sizeof 0x134 (X360: 0x11C)
 
+#include "StdMemory.h"
+#include "TSystemsManager.h"
+
+struct TLevelPropertiesData : public TPersistentData<TLevelPropertiesPersistent>
+{
+	typedef TLevelPropertiesData IInitAfterType;
+	static TSystemsManagerItemBase* GetSystemsManagerItemBase();
+	static TSystemsManagerItem<TLevelPropertiesData, IInitAfterType> sm_aSystemsManagerItem;
+};
+
 #endif

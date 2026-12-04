@@ -131,7 +131,7 @@ TString Skel_GetSkelName(void* hAnim);
 void* Skel_DefineBoneGroup(void* hAnim, const int* boneIndices, const float* weights);
 void Skel_UpdateBoneGroup(void* hAnim, void* hBoneGroup, const float* weights);
 void ReleaseBoneGroup(void* hBoneGroup);
-
+int* Skel_GetParentIndices(void* hAnim);
 void Skel_Update(TSkeletonState& state);
 void Skel_PostAnimUpdate(TSkeletonState& state);
 void Skel_SetModelToWorldMatrix(void* hAnim, const TMatrix4& transform);

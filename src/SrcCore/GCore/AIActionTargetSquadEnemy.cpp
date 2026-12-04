@@ -51,24 +51,24 @@ TAIActionTargetSquadEnemy::~TAIActionTargetSquadEnemy() // FUNCTION: SHH 0x10682
 
 
 
-bool TAIActionTargetSquadEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x10682bb0
+bool TAIActionTargetSquadEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10682bb0
 {
-	// Recover the condition checks and early returns.
-	return false;
+
+
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
 
 
+	if (!FindSquadTarget(pAI))
+	{
+		return false;
+	}
 
 
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 

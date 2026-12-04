@@ -1,10 +1,10 @@
 #include "AISensorSuppressed.h"
 #include "AIWorldState.h"
 #include <float.h>
-
-
-
-
+#include "GObjects/AI.h"
+#include "AITools.h"
+#include "AIWorkingMemory.h"
+#include "AIStimulusMgr.h"
 
 
 
@@ -129,23 +129,23 @@ bool TAISensorSuppressed::StimulateSensor(TAIStimulusRecord* pStimulusRecord) //
 
 
 
-bool TAISensorSuppressed::IsSuppressorMyTarget(unsigned int hSuppressor) // STUB: SHH 0x10694510
+bool TAISensorSuppressed::IsSuppressorMyTarget(unsigned int hSuppressor) // FUNCTION: SHH 0x10694510
 {
-	// Recover the retail control flow and call sites.
-
+	if (hSuppressor && hSuppressor == m_pAI->GetBrain()->Get_TargetObject())
+	{
+		return true;
+	}
 	return false;
-
-
 
 }
 
-bool TAISensorSuppressed::IsSuppressorMyAlly(unsigned int hSuppressor) // STUB: SHH 0x10694550
+bool TAISensorSuppressed::IsSuppressorMyAlly(unsigned int hSuppressor) // FUNCTION: SHH 0x10694550
 {
-	// Recover the retail control flow and call sites.
+	if (!TAITools::ShouldAttack(m_pAI, hSuppressor, true))
+	{
+		return true;
+	}
 	return false;
-
-
-
 
 }
 
@@ -253,15 +253,15 @@ TAIWMFact* TAISensorSuppressed::CreateWorkingMemoryFact(TAIStimulusRecord* pStim
 
 
 
-void TAISensorSuppressed::SetFactTargetObject(TAIWMFact* pFact, TAIStimulusRecord* pStimRecord) // STUB: SHH 0x10694ae0
+void TAISensorSuppressed::SetFactTargetObject(TAIWMFact* pFact, TAIStimulusRecord* pStimRecord) // FUNCTION: SHH 0x10694ae0
 {
-	// Recover the retail control flow and call sites.
+	if (!pFact || !pStimRecord)
+	{
+		return;
+	}
 
 
-
-
-
-
+	pFact->SetTargetObject(pStimRecord->m_hStimulusSource, 1.0f);
 }
 
 

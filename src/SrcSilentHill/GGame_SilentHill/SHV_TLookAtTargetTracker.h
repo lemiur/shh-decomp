@@ -53,9 +53,9 @@ struct TObjectTrackingInfo
 	void InRange(bool val);
 	bool HasLineOfSight() const;
 	void HasLineOfSight(bool val);
-	float AngleToChar() const;
+	float AngleToChar() const { return m_fAngleToChar; }
 	void AngleToChar(float val);
-	float RangeToChar() const;
+	float RangeToChar() const { return m_fRangeToChar; }
 	void RangeToChar(float val);
 	bool IsVisible();
 	bool IsSelf(ICharacter* pSelf);

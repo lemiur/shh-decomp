@@ -266,8 +266,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioHeart::Start() // FUNCTION: SHH 0x10c40c20
 
 
 
-StdAudio::SA_ERROR StdAudio::StdAudioHeart::Stop() // STUB: SHH 0x10c40e50
-{ // The timer cleanup path has unresolved stack slots.
+StdAudio::SA_ERROR StdAudio::StdAudioHeart::Stop() // FUNCTION: SHH 0x10c40e50
+{
 	Lock();
 	m_bIsDying.Set(true);
 	Unlock();

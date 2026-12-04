@@ -1,5 +1,5 @@
 #include "AIActionLoadWeaponCovered.h"
-
+#include "IAIHint.h"
 
 
 
@@ -45,23 +45,23 @@ TAIActionLoadWeaponCovered::~TAIActionLoadWeaponCovered() // FUNCTION: SHH 0x106
 
 
 
-bool TAIActionLoadWeaponCovered::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067cdb0
+bool TAIActionLoadWeaponCovered::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067cdb0
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
 
 
+	if (!AtValidCoverHint(pAI, 0, true, TACTICS_Standard))
+	{
+		return false;
+	}
 
-
-
-
+	return true;
 }
 
 
@@ -72,24 +72,24 @@ bool TAIActionLoadWeaponCovered::ValidateContextPreconditions(TAI* pAI, TAIWorld
 
 
 
-bool TAIActionLoadWeaponCovered::ValidateAction(TAI* pAI) // STUB: SHH 0x1067ce00
+bool TAIActionLoadWeaponCovered::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067ce00
 {
 
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
 
 
+	if (!AtValidCoverHint(pAI, 0, true, TACTICS_Standard))
+	{
+		return false;
+	}
 
-
-
-
+	return true;
 }
 
 

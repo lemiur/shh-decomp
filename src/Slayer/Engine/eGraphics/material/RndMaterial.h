@@ -156,7 +156,7 @@ private:
 public:
 	TRndMaterial(); // rndmaterial.cpp:239
 	virtual ~TRndMaterial(); // vtbl slot 0, rndmaterial.cpp:280
-private:
+
 	static void LoadFromArchiveTextInParsingBuffer(TArchive& archive); // rndmaterial.cpp:728
 	static TRndMaterialType FindMaterialTypeFromParsingBuffer(); // rndmaterial.cpp:1200
 	static void FindMaterialSysAndClassVersionsFromParsingBuffer(unsigned int& sysVersion, unsigned int& classVersion); // rndmaterial.cpp:1231
@@ -326,7 +326,7 @@ public:
 	const TRndVtxFormat* GetVtxFormatSkinned();
 	TRndFinalBlendType GetFinalBlendMode(); // rndmaterial.h:309
 
-	bool IsOpaque(); // rndmaterial.h:311
+	bool IsOpaque() { return m_finalBlendMode == RND_FINALBLEND_REPLACE; } // rndmaterial.h:311
 	void SetUVVelocity(int, const TVector2&);
 	TVector2 GetUVVelocity(int) const;
 

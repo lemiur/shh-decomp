@@ -2,8 +2,8 @@
 #include "AIWorldState.h"
 #include "AITools.h"
 #include "IAIHint.h"
-
-
+#include "GObjects/AI.h"
+#include "AIWorkingMemory.h"
 
 
 
@@ -90,11 +90,11 @@ void TAIGoalFlee::DeactivateGoal() // FUNCTION: SHH 0x10687350
 	Parent::DeactivateGoal();
 }
 
-void TAIGoalFlee::SetWSSatisfaction(TAIWorldState& worldState) // STUB: SHH 0x10687370 // Resolve the retail stack layout for the flee node property.
+void TAIGoalFlee::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x10687370
 {
 	TAI* pAI = m_pAI;
-	int nObjectID = TAITools::GetAIObjectID(pAI);
-	worldState.SetWSProp(WSK_UsingNode, nObjectID, WST_HObject, m_pFleeHint->id);
+	unsigned int subjectID = TAITools::GetAIObjectID(pAI);
+	worldState.SetWSProp(WSK_UsingNode, subjectID, WST_HObject, m_pFleeHint->id);
 }
 bool TAIGoalFlee::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x106873c0
 {
@@ -110,15 +110,15 @@ bool TAIGoalFlee::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x10
 
 }
 
-IAIHint* TAIGoalFlee::FindValidFleeHint() // STUB: SHH 0x10687410
+IAIHint* TAIGoalFlee::FindValidFleeHint() // FUNCTION: SHH 0x10687410
 {
-	// Recover the retail control flow and call sites.
+	TAIWMFact* pHintFact = m_pAI->GetWorkingMemory()->FindFactHintMax(m_pAI, HINTTYPE_FleeToRegion, 0, TACTICS_Standard, 0);
+	if (pHintFact)
+	{
+		IAIHint* pHint = static_cast<IAIHint*>(TAITools::GetObject(pHintFact->GetTargetObject()));
+		return pHint;
+	}
 	return 0;
-
-
-
-
-
 
 }
 

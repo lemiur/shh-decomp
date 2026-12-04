@@ -374,7 +374,7 @@ template bool TArray<unsigned short>::Remove(int index);
 // FUNCTION: SHH 0x10efef20 ?Add@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAEHABUTFaceInformation@TMeshBoundInfo@@@Z
 // STUB: SHH 0x10eff1b0 ??$XML_ElementList@UTAttachment@TMeshAttachmentInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAttachment@TMeshAttachmentInfo@@@@H@Z // The shared dispatcher emits a different binary writer expansion.
 // STUB: SHH 0x10eff3b0 ??$XML_ElementList@UTCapsule@TMeshCapsuleInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCapsule@TMeshCapsuleInfo@@@@H@Z // The shared dispatcher emits a different binary writer expansion.
-// STUB: SHH 0x10eff5b0 ??$?6G@@YAAAUTArchive@@AAU0@AAU?$TArray@G@@@Z // The shared array serializer differs in element and archive helper expansions.
+// FUNCTION: SHH 0x10eff5b0 ??$?6G@@YAAAUTArchive@@AAU0@AAU?$TArray@G@@@Z
 // STUB: SHH 0x10eff6f0 ??$XML_ElementList@UTSphere@TMeshBoundInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSphere@TMeshBoundInfo@@@@H@Z // The shared dispatcher emits a different binary writer expansion.
 // STUB: SHH 0x10eff8f0 ??$XML_ElementList@UTCylinder@TMeshBoundInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCylinder@TMeshBoundInfo@@@@H@Z // The shared dispatcher emits a different binary writer expansion.
 // STUB: SHH 0x10effaf0 ??$XML_ElementList@UTBox@TMeshBoundInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTBox@TMeshBoundInfo@@@@H@Z // The shared dispatcher emits a different binary writer expansion.

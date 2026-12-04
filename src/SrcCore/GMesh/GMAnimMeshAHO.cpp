@@ -313,13 +313,13 @@ void TGMAnimMeshAHO::UpdateCharacterTarget(const TMatrix4& charMtx) // STUB: SHH
 
 
 
-void TGMAnimMeshAHO::StopPositioningUsingAHO() // STUB: SHH 0x10bfcbe0 // Needs the animated helper transform, tween state or accumulated delta.
+void TGMAnimMeshAHO::StopPositioningUsingAHO() // FUNCTION: SHH 0x10bfcbe0
 {
-
-
-
-
-
+	m_bUseAHO = false;
+	m_bUseIdentityWhenNoAHO = false;
+	m_AHOWorldMtx.Identity();
+	m_GiveUpTimer = 0.0f;
+	m_AHOTweenTime = 0.0f;
 }
 
 
@@ -330,16 +330,16 @@ void TGMAnimMeshAHO::GetAHOWorldMtx(TMatrix4& dest) // FUNCTION: SHH 0x10bfcc40
 }
 
 
-void TGMAnimMeshAHO::GetAHOTargetWorldMtx(TMatrix4& dest) // STUB: SHH 0x10bfcca0 // Needs the animated helper transform, tween state or accumulated delta.
+void TGMAnimMeshAHO::GetAHOTargetWorldMtx(TMatrix4& dest) // FUNCTION: SHH 0x10bfcca0
 {
-
-
-
-
-
-
-
-
+	if (m_AHOTweenTime > 0.0f)
+	{
+		dest = m_AHOWorldMtxFinal;
+	}
+	else
+	{
+		dest = m_AHOWorldMtx;
+	}
 }
 
 
@@ -373,18 +373,18 @@ void TGMAnimMeshAHO::GetAHOWorldFromCharacterMtx(const TMatrix4& charMtx, TMatri
 }
 
 
-bool TGMAnimMeshAHO::IsTweenTimeRemaining() const // STUB: SHH 0x10bfce90 // Needs the tween-time and completion comparison.
+bool TGMAnimMeshAHO::IsTweenTimeRemaining() const // FUNCTION: SHH 0x10bfce90
 {
-	// Needs the tween-time and completion comparison.
-	return false;
+	return m_bUseAHO && m_AHOTweenTime > 0.0f;
+
 
 }
 
 
-bool TGMAnimMeshAHO::IsAHOTweenAtFinalTM() const // STUB: SHH 0x10bfcee0 // Needs the final tween transform and state comparison.
+bool TGMAnimMeshAHO::IsAHOTweenAtFinalTM() const // FUNCTION: SHH 0x10bfcee0
 {
-	// Needs the final tween transform and state comparison.
-	return false;
+	return m_bUseAHO && m_AHOTweenTime == 0.0f && m_bSmallTrans && m_bSmallRot;
+
 
 }
 

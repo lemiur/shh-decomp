@@ -1412,7 +1412,7 @@ void TSoundAPI::Resource_UnloadOggVorbis(void* pvData) // FUNCTION: SHH 0x10c82e
 }
 
 
-bool TSoundAPI::IsSoundPlaying(unsigned int handle) // STUB: SHH 0x10c82e30 // The retail timeline query reserves an additional 16 bytes of stack.
+bool TSoundAPI::IsSoundPlaying(unsigned int handle) // FUNCTION: SHH 0x10c82e30
 {
 	if (!m_pContext)
 		return false;
@@ -1434,7 +1434,7 @@ bool TSoundAPI::IsSoundPlaying(unsigned int handle) // STUB: SHH 0x10c82e30 // T
 }
 
 
-bool TSoundAPI::IsSoundPreparing(unsigned int handle) // STUB: SHH 0x10c82ec0 // The retail timeline query reserves an additional 16 bytes of stack.
+bool TSoundAPI::IsSoundPreparing(unsigned int handle) // FUNCTION: SHH 0x10c82ec0
 {
 	if (!m_pContext)
 		return false;
@@ -1460,7 +1460,7 @@ bool TSoundAPI::IsSoundPreparing(unsigned int handle) // STUB: SHH 0x10c82ec0 //
 
 
 
-bool TSoundAPI::IsSoundStopped(unsigned int handle) // STUB: SHH 0x10c82f50 // The retail timeline query reserves an additional 16 bytes of stack.
+bool TSoundAPI::IsSoundStopped(unsigned int handle) // FUNCTION: SHH 0x10c82f50
 {
 	if (!m_pContext)
 		return false;

@@ -462,62 +462,62 @@ void StdAudioItem::DumpToDebug() // FUNCTION: SHH 0x10c41f60
 }
 
 // FUNCTION: SHH 0x10c42530 ??_GStdAudioItem@StdAudio@@UAEPAXI@Z
-// STUB: SHH 0x10c42570 ??$Lock@UStdAudioGroup@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioGroup@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c42660 ??$Lock@UStdAudioPossessions@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioPossessions@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c42750 ??$Lock@UStdAudioPlug@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioPlug@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c42840 ??$Lock@UStdAudioProcess@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioProcess@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c42930 ??$Lock@UStdAudioEvent@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioEvent@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c42a20 ??$Lock@UStdAudioSample@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioSample@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c42b10 ??$Lock@UStdAudioSamplePlayer@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioSamplePlayer@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c42c00 ??$Lock@UStdAudioStreamPlayer@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioStreamPlayer@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c42cf0 ??$Lock@UStdAudioStream@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioStream@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c42de0 ??$Lock@UStdAudioPatchFloat@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioPatchFloat@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c42ed0 ??$Lock@UStdAudioPatchByte@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioPatchByte@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c42fc0 ??$Lock@UStdAudioDecoder@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioDecoder@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c430b0 ??$Lock@UStdAudioSelector@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioSelector@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c431a0 ??$Lock@UStdAudioSource@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioSource@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c43290 ??$Lock@UStdAudioSpeaker@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioSpeaker@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c43380 ??$Lock@UStdAudioPositioner@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioPositioner@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c43470 ??$Lock@UStdAudioPositionerStripped@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioPositionerStripped@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c43560 ??$Lock@UStdAudioPitchGainStripped@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioPitchGainStripped@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c43650 ??$Lock@UStdAudioTrimmer@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioTrimmer@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c43740 ??$Lock@UStdAudioCurve@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioCurve@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c43830 ??$Lock@UStdAudioFunction@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioFunction@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c43920 ??$Lock@UStdAudioPitchGain@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioPitchGain@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c43a10 ??$Lock@UStdAudioGain@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioGain@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c43b00 ??$Lock@UStdAudioTimeline@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioTimeline@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c43bf0 ??$Lock@UStdAudioCue@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioCue@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c43ce0 ??$Lock@UStdAudioStateVariableFilter@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioStateVariableFilter@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c43dd0 ??$Lock@UStdAudioReverbFree@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioReverbFree@1@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c43ec0 ??$Lock@UStdAudioItem@StdAudio@@@StdAudioItem@StdAudio@@QAEPAU01@H@Z // Resolve the Id mismatch diagnostic frame and typed lock temporaries.
-// STUB: SHH 0x10c43fb0 ??$Lock@UStdAudioGroup@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioGroup@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c441f0 ??$Lock@UStdAudioPossessions@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioPossessions@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c44430 ??$Lock@UStdAudioPlug@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioPlug@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c44670 ??$Lock@UStdAudioProcess@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioProcess@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c448b0 ??$Lock@UStdAudioEvent@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioEvent@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c44af0 ??$Lock@UStdAudioSample@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioSample@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c44d30 ??$Lock@UStdAudioSamplePlayer@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioSamplePlayer@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c44f70 ??$Lock@UStdAudioStreamPlayer@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioStreamPlayer@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c451b0 ??$Lock@UStdAudioStream@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioStream@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c453f0 ??$Lock@UStdAudioPatchFloat@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioPatchFloat@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c45630 ??$Lock@UStdAudioPatchByte@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioPatchByte@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c45870 ??$Lock@UStdAudioDecoder@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioDecoder@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c45ab0 ??$Lock@UStdAudioSelector@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioSelector@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c45cf0 ??$Lock@UStdAudioSource@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioSource@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c45f30 ??$Lock@UStdAudioSpeaker@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioSpeaker@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c46170 ??$Lock@UStdAudioPositioner@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioPositioner@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c463b0 ??$Lock@UStdAudioPositionerStripped@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioPositionerStripped@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c465f0 ??$Lock@UStdAudioPitchGainStripped@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioPitchGainStripped@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c46830 ??$Lock@UStdAudioTrimmer@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioTrimmer@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c46a70 ??$Lock@UStdAudioCurve@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioCurve@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c46cb0 ??$Lock@UStdAudioFunction@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioFunction@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c46ef0 ??$Lock@UStdAudioPitchGain@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioPitchGain@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c47130 ??$Lock@UStdAudioGain@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioGain@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c47370 ??$Lock@UStdAudioTimeline@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioTimeline@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c475b0 ??$Lock@UStdAudioCue@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioCue@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c477f0 ??$Lock@UStdAudioStateVariableFilter@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioStateVariableFilter@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c47a30 ??$Lock@UStdAudioReverbFree@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioReverbFree@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
-// STUB: SHH 0x10c47c70 ??$Lock@UStdAudioItem@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioItem@1@H@Z // Resolve the context-header assert path and inline lock temporaries.
+// FUNCTION: SHH 0x10c42570 ??$Lock@UStdAudioGroup@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioGroup@1@H@Z
+// FUNCTION: SHH 0x10c42660 ??$Lock@UStdAudioPossessions@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioPossessions@1@H@Z
+// FUNCTION: SHH 0x10c42750 ??$Lock@UStdAudioPlug@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioPlug@1@H@Z
+// FUNCTION: SHH 0x10c42840 ??$Lock@UStdAudioProcess@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioProcess@1@H@Z
+// FUNCTION: SHH 0x10c42930 ??$Lock@UStdAudioEvent@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioEvent@1@H@Z
+// FUNCTION: SHH 0x10c42a20 ??$Lock@UStdAudioSample@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioSample@1@H@Z
+// FUNCTION: SHH 0x10c42b10 ??$Lock@UStdAudioSamplePlayer@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioSamplePlayer@1@H@Z
+// FUNCTION: SHH 0x10c42c00 ??$Lock@UStdAudioStreamPlayer@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioStreamPlayer@1@H@Z
+// FUNCTION: SHH 0x10c42cf0 ??$Lock@UStdAudioStream@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioStream@1@H@Z
+// FUNCTION: SHH 0x10c42de0 ??$Lock@UStdAudioPatchFloat@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioPatchFloat@1@H@Z
+// FUNCTION: SHH 0x10c42ed0 ??$Lock@UStdAudioPatchByte@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioPatchByte@1@H@Z
+// FUNCTION: SHH 0x10c42fc0 ??$Lock@UStdAudioDecoder@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioDecoder@1@H@Z
+// FUNCTION: SHH 0x10c430b0 ??$Lock@UStdAudioSelector@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioSelector@1@H@Z
+// FUNCTION: SHH 0x10c431a0 ??$Lock@UStdAudioSource@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioSource@1@H@Z
+// FUNCTION: SHH 0x10c43290 ??$Lock@UStdAudioSpeaker@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioSpeaker@1@H@Z
+// FUNCTION: SHH 0x10c43380 ??$Lock@UStdAudioPositioner@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioPositioner@1@H@Z
+// FUNCTION: SHH 0x10c43470 ??$Lock@UStdAudioPositionerStripped@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioPositionerStripped@1@H@Z
+// FUNCTION: SHH 0x10c43560 ??$Lock@UStdAudioPitchGainStripped@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioPitchGainStripped@1@H@Z
+// FUNCTION: SHH 0x10c43650 ??$Lock@UStdAudioTrimmer@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioTrimmer@1@H@Z
+// FUNCTION: SHH 0x10c43740 ??$Lock@UStdAudioCurve@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioCurve@1@H@Z
+// FUNCTION: SHH 0x10c43830 ??$Lock@UStdAudioFunction@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioFunction@1@H@Z
+// FUNCTION: SHH 0x10c43920 ??$Lock@UStdAudioPitchGain@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioPitchGain@1@H@Z
+// FUNCTION: SHH 0x10c43a10 ??$Lock@UStdAudioGain@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioGain@1@H@Z
+// FUNCTION: SHH 0x10c43b00 ??$Lock@UStdAudioTimeline@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioTimeline@1@H@Z
+// FUNCTION: SHH 0x10c43bf0 ??$Lock@UStdAudioCue@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioCue@1@H@Z
+// FUNCTION: SHH 0x10c43ce0 ??$Lock@UStdAudioStateVariableFilter@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioStateVariableFilter@1@H@Z
+// FUNCTION: SHH 0x10c43dd0 ??$Lock@UStdAudioReverbFree@StdAudio@@@StdAudioItem@StdAudio@@QAEPAUStdAudioReverbFree@1@H@Z
+// FUNCTION: SHH 0x10c43ec0 ??$Lock@UStdAudioItem@StdAudio@@@StdAudioItem@StdAudio@@QAEPAU01@H@Z
+// FUNCTION: SHH 0x10c43fb0 ??$Lock@UStdAudioGroup@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioGroup@1@H@Z
+// FUNCTION: SHH 0x10c441f0 ??$Lock@UStdAudioPossessions@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioPossessions@1@H@Z
+// FUNCTION: SHH 0x10c44430 ??$Lock@UStdAudioPlug@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioPlug@1@H@Z
+// FUNCTION: SHH 0x10c44670 ??$Lock@UStdAudioProcess@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioProcess@1@H@Z
+// FUNCTION: SHH 0x10c448b0 ??$Lock@UStdAudioEvent@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioEvent@1@H@Z
+// FUNCTION: SHH 0x10c44af0 ??$Lock@UStdAudioSample@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioSample@1@H@Z
+// FUNCTION: SHH 0x10c44d30 ??$Lock@UStdAudioSamplePlayer@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioSamplePlayer@1@H@Z
+// FUNCTION: SHH 0x10c44f70 ??$Lock@UStdAudioStreamPlayer@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioStreamPlayer@1@H@Z
+// FUNCTION: SHH 0x10c451b0 ??$Lock@UStdAudioStream@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioStream@1@H@Z
+// FUNCTION: SHH 0x10c453f0 ??$Lock@UStdAudioPatchFloat@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioPatchFloat@1@H@Z
+// FUNCTION: SHH 0x10c45630 ??$Lock@UStdAudioPatchByte@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioPatchByte@1@H@Z
+// FUNCTION: SHH 0x10c45870 ??$Lock@UStdAudioDecoder@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioDecoder@1@H@Z
+// FUNCTION: SHH 0x10c45ab0 ??$Lock@UStdAudioSelector@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioSelector@1@H@Z
+// FUNCTION: SHH 0x10c45cf0 ??$Lock@UStdAudioSource@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioSource@1@H@Z
+// FUNCTION: SHH 0x10c45f30 ??$Lock@UStdAudioSpeaker@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioSpeaker@1@H@Z
+// FUNCTION: SHH 0x10c46170 ??$Lock@UStdAudioPositioner@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioPositioner@1@H@Z
+// FUNCTION: SHH 0x10c463b0 ??$Lock@UStdAudioPositionerStripped@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioPositionerStripped@1@H@Z
+// FUNCTION: SHH 0x10c465f0 ??$Lock@UStdAudioPitchGainStripped@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioPitchGainStripped@1@H@Z
+// FUNCTION: SHH 0x10c46830 ??$Lock@UStdAudioTrimmer@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioTrimmer@1@H@Z
+// FUNCTION: SHH 0x10c46a70 ??$Lock@UStdAudioCurve@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioCurve@1@H@Z
+// FUNCTION: SHH 0x10c46cb0 ??$Lock@UStdAudioFunction@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioFunction@1@H@Z
+// FUNCTION: SHH 0x10c46ef0 ??$Lock@UStdAudioPitchGain@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioPitchGain@1@H@Z
+// FUNCTION: SHH 0x10c47130 ??$Lock@UStdAudioGain@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioGain@1@H@Z
+// FUNCTION: SHH 0x10c47370 ??$Lock@UStdAudioTimeline@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioTimeline@1@H@Z
+// FUNCTION: SHH 0x10c475b0 ??$Lock@UStdAudioCue@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioCue@1@H@Z
+// FUNCTION: SHH 0x10c477f0 ??$Lock@UStdAudioStateVariableFilter@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioStateVariableFilter@1@H@Z
+// FUNCTION: SHH 0x10c47a30 ??$Lock@UStdAudioReverbFree@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioReverbFree@1@H@Z
+// FUNCTION: SHH 0x10c47c70 ??$Lock@UStdAudioItem@StdAudio@@@StdAudioContext@StdAudio@@QAEPAUStdAudioItem@1@H@Z
 
 template StdAudioGroup* StdAudioItem::Lock<StdAudioGroup>(int);
 template StdAudioPossessions* StdAudioItem::Lock<StdAudioPossessions>(int);

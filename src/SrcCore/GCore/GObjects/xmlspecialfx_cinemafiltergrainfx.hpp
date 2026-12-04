@@ -32,7 +32,7 @@ public:
 	virtual void Release(TRndVFX* pFX);
 	virtual void SetRnDEffect(TRndVFX* pFX);
 	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio);
-
+	template <class T> void XML_SerializeCommon(T& f);
 	virtual void UnlockResources() // STUB: SHH 0x10364e20
 	{
 		if (m_noiseTexture.IsPtrValid())
@@ -81,6 +81,36 @@ inline TXMLSpecialFX* TCinemaFilterGrainFX::CreateCopy() // FUNCTION: SHH 0x1036
 	*pNewFx = *this;
 	Mem_PopCategory("XML SFXManager Data");
 	return pNewFx;
+}
+
+template <class T>
+void TCinemaFilterGrainFX::XML_SerializeCommon(T& f)
+{
+	f.XML_Attr("GrainTextureName", m_noiseTextureName);
+	f.XML_Attr("GrainIntensity", m_noiseIntensity);
+	f.XML_Attr("GrainWidthScale", m_noiseWidthScale);
+	f.XML_Attr("GrainHeightScale", m_noiseHeightScale);
+	f.XML_Attr("FramesPerSecond", m_framesPerSecond);
+}
+
+inline void TCinemaFilterGrainFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10364b00 // The inherited formatter call reserves a different frame.
+{
+	TXMLSpecialFX::XML_Serialize(f);
+	XML_SerializeCommon(f);
+}
+
+inline void TCinemaFilterGrainFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x10364b30
+{
+	TXMLSpecialFX::Dbg_Serialize(f);
+	XML_SerializeCommon(f);
+}
+
+inline void TCinemaFilterGrainFX::SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10364bd0
+{
+	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
+	pCF->SetActiveGrain(m_enable);
+	LockResources();
+	pCF->SetFilmGrainParams(m_noiseTexture, m_noiseIntensity, m_noiseWidthScale, m_noiseHeightScale, m_framesPerSecond);
 }
 
 #endif
