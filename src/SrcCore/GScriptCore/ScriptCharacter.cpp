@@ -14,37 +14,37 @@ namespace scripting { struct TSequence; }
 struct TAttackTable;
 struct GSound;
 #include "StdMem_Track.h"
-
+#include <algorithm>
 // GLOBAL: SHH 0x11eb3678
 scripting::TScriptCharacterDef* scripting::TScriptCharacterDef::m_scriptDefList;
+#include "ICharacter.h"
+#include "StdTimer.h"
 
 
 
 
 
+void DeleteSequenceStyles(const char* pName) { // FUNCTION: SHH 0x111988c0
+	int numSequences = scripting::TSequenceTable::GetNumSequences();
+	scripting::TSequence** sequences = scripting::TSequenceTable::GetSequences();
+
+	for (int i = 0; i < numSequences; ++i)
+	{
+		scripting::TSequence* seq = sequences[i];
+		if (!seq->IsExcluded())
+		{
 
 
+			// NOTE: sizeof(pName) is the size of the pointer, not of the name; the original passes 4.
+			if (TTypeInfoPrim(pName, sizeof(pName), (unsigned char*)pName) == seq->GetOwnerType())
+			{
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				seq->Cleanup(true);
+			}
+		}
+	}
+}
 
 
 
@@ -221,6 +221,22 @@ void scripting::TScriptCharacter::InitStates() // FUNCTION: SHH 0x11199340
 
 }
 
+bool scripting::TScriptCharacter::Init() // FUNCTION: SHH 0x111993e0
+{
+	if (!LoadAnimations())
+		return false;
+
+	m_scriptData = m_owner->pScriptData;
+
+	AddStates();
+
+	InitStates();
+
+
+
+
+
+	InitScript();
 
 
 
@@ -228,28 +244,12 @@ void scripting::TScriptCharacter::InitStates() // FUNCTION: SHH 0x11199340
 
 
 
+	FindDefaultSequence();
 
+	m_currentState = m_states.Length() - 1;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -459,9 +459,9 @@ bool scripting::TScriptCharacter::LoadScriptBoundAnimations() // FUNCTION: SHH 0
 
 
 
-
-
-
+int scripting::TScriptCharacter::DefineCollisionCapsule(const char* name, unsigned int zone) { // FUNCTION: SHH 0x1119a7d0
+	return m_collision.Add(TCollisionDef(TIDStringLiteral(name), zone));
+}
 
 
 const scripting::TCollisionDef* scripting::TScriptCharacter::FindCollisionDef(const TIDString& name) const // FUNCTION: SHH 0x1119a880
@@ -737,11 +737,11 @@ void scripting::TScriptCharacter::SwitchState(int score, bool setAnim) // FUNCTI
 {
 }
 
-
-
-
-
-
+bool scripting::TScriptCharacter::ExecuteTransition(short seqIndex, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf) // FUNCTION: SHH 0x1119b4c0
+{
+	TSequence* seq = TSequenceTable::GetSequence(seqIndex); // NOTE: original dead store; the call below takes the mapped sequence instead (R36).
+	return ExecuteTransition(m_mySequences.At(seqIndex).GetSequence(), tweenTicks, skipTicks, slot, defaultTweenOutLength, tweenAnimSpeed, calledFromNetCode, allowTransToSelf);
+}
 
 
 
@@ -857,16 +857,16 @@ void scripting::TScriptCharacter::RestoreOverriddenSequence(short seqIndex) // F
 
 
 
+void scripting::TScriptCharacter::RestoreRemappedSequence(short seqIndex) // FUNCTION: SHH 0x1119bd40
+{
+	if (m_remappedAnims[seqIndex])
+	{
+		m_remappedAnims[seqIndex]->Reset(true);
+		delete m_remappedAnims.At(seqIndex);
+		m_remappedAnims.At(seqIndex) = 0;
+	}
 
-
-
-
-
-
-
-
-
-
+}
 
 short scripting::TScriptCharacter::GetSeqIndex(scripting::TSequence* seqPtr) const // FUNCTION: SHH 0x1119be00
 {
@@ -919,6 +919,19 @@ short scripting::TScriptCharacter::GetSeqIndex(scripting::TSequence* seqPtr) con
 
 
 
+short scripting::TScriptCharacter::GetDefaultSeqIndex(scripting::TSequence* seqPtr) const // FUNCTION: SHH 0x1119bfa0
+{
+
+
+
+	TScopeTimer scopeTimer(__FILE__, __LINE__, "GetDefaultSeqIndex");
+
+
+
+	if (!seqPtr)
+		return -1;
+
+	return m_mySequences.At(seqPtr->GetSeqIndex()).GetBaseIndex();
 
 
 
@@ -936,20 +949,7 @@ short scripting::TScriptCharacter::GetSeqIndex(scripting::TSequence* seqPtr) con
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 void scripting::TScriptCharacter::AddState(scripting::TScriptState* state) // FUNCTION: SHH 0x1119c080
@@ -972,30 +972,30 @@ void scripting::TScriptCharacter::AddState(scripting::TScriptState* state) // FU
 
 
 
+namespace scripting { namespace {
+struct TScoreSort
+{
+	bool operator()(TScriptState*& p1, TScriptState*& p2) { return p1->GetScore() > p2->GetScore(); }
+}; } }
+void scripting::TScriptCharacter::SortStates() { // FUNCTION: SHH 0x1119c0d0
+	std::sort(m_states.Begin(), m_states.End(), TScoreSort());
+}
 
 
+void scripting::TScriptCharacter::GatherMySequences(TArray<scripting::TSequence *>& sequences) // STUB: SHH 0x1119c170 // Retail places the two inline temps at -0x10 and -0x15; ours at -0x18 and -0x11.
+{
+	int numSequences = TSequenceTable::GetNumSequences();
+	TSequence** pTable = TSequenceTable::GetSequences();
+	for (int i = 0; i < numSequences; ++i)
+	{
+		if (!pTable[i]->IsExcluded())
+		{
+			if (IsTypeOf(pTable[i]->GetOwnerType()))
+				sequences.Add(pTable[i]);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 int scripting::TScriptCharacter::FindSequenceIndex(const char* seqName) const // FUNCTION: SHH 0x1119c210
 {
@@ -1297,3 +1297,13 @@ scripting::TSequence* scripting::TScriptCharacter::FindSequence(const TIDString&
 	}
 	return 0;
 }
+// FUNCTION: SHH 0x111a3620 (no PDB evidence: ??$_Sort@PAPAUTScriptState@scripting@@HUTScoreSort@?A0x9d2ab680@2@@std@@YAXPAPAUTScriptState@scripting@@0HUTScoreSort@?A0x9d2ab680@2@@Z)
+// FUNCTION: SHH 0x111a3ff0 (no PDB evidence: ??$_Unguarded_partition@PAPAUTScriptState@scripting@@UTScoreSort@?A0x9d2ab680@2@@std@@YA?AU?$pair@PAPAUTScriptState@scripting@@PAPAU12@@0@PAPAUTScriptState@scripting@@0UTScoreSort@?A0x9d2ab680@3@@Z)
+// FUNCTION: SHH 0x111a44f0 (no PDB evidence: ??$make_heap@PAPAUTScriptState@scripting@@UTScoreSort@?A0x9d2ab680@2@@std@@YAXPAPAUTScriptState@scripting@@0UTScoreSort@?A0x9d2ab680@2@@Z)
+// FUNCTION: SHH 0x111a4580 (no PDB evidence: ??$_Insertion_sort@PAPAUTScriptState@scripting@@UTScoreSort@?A0x9d2ab680@2@@std@@YAXPAPAUTScriptState@scripting@@0UTScoreSort@?A0x9d2ab680@2@@Z)
+// FUNCTION: SHH 0x111a4a30 (no PDB evidence: ??$_Median@PAPAUTScriptState@scripting@@UTScoreSort@?A0x9d2ab680@2@@std@@YAXPAPAUTScriptState@scripting@@00UTScoreSort@?A0x9d2ab680@2@@Z)
+// FUNCTION: SHH 0x111a4c30 (no PDB evidence: ??$_Med3@PAPAUTScriptState@scripting@@UTScoreSort@?A0x9d2ab680@2@@std@@YAXPAPAUTScriptState@scripting@@00UTScoreSort@?A0x9d2ab680@2@@Z)
+// FUNCTION: SHH 0x111a4d40 (no PDB evidence: ??$_Adjust_heap@PAPAUTScriptState@scripting@@HPAU12@UTScoreSort@?A0x9d2ab680@2@@std@@YAXPAPAUTScriptState@scripting@@HHPAU12@UTScoreSort@?A0x9d2ab680@2@@Z)
+// FUNCTION: SHH 0x111a4e40 (no PDB evidence: ??$pop_heap@PAPAUTScriptState@scripting@@UTScoreSort@?A0x9d2ab680@2@@std@@YAXPAPAUTScriptState@scripting@@0UTScoreSort@?A0x9d2ab680@2@@Z)
+// FUNCTION: SHH 0x111a4ec0 (no PDB evidence: ??$_Push_heap@PAPAUTScriptState@scripting@@HPAU12@UTScoreSort@?A0x9d2ab680@2@@std@@YAXPAPAUTScriptState@scripting@@HHPAU12@UTScoreSort@?A0x9d2ab680@2@@Z)
+// FUNCTION: SHH 0x111a4f70 (no PDB evidence: ??$_Rotate@PAPAUTScriptState@scripting@@HPAU12@@std@@YAXPAPAUTScriptState@scripting@@00PAH0@Z)

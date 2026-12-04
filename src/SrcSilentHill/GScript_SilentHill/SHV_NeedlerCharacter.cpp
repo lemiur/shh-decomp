@@ -393,7 +393,7 @@ void char_script_Needler::HandleWoundDamageType(bool& bHandled, EAICharClass& at
 // FUNCTION: SHH 0x109f7750 ?SetAnim@?$TScriptState_needler_idle@Uchar_script_Needler@@@@UAEXXZ
 // FUNCTION: SHH 0x109f7790 ?ScoreControl@?$TScriptState_needler_idle@Uchar_script_Needler@@@@UAE_NXZ
 // FUNCTION: SHH 0x109f77b0 ?ExecuteNavigation@?$TScriptState_needler_idle@Uchar_script_Needler@@@@UAEXM@Z
-// STUB: SHH 0x109f78a0 ?ExecuteMoves@?$TScriptState_needler_idle@Uchar_script_Needler@@@@UAEXM@Z
+// FUNCTION: SHH 0x109f78a0 ?ExecuteMoves@?$TScriptState_needler_idle@Uchar_script_Needler@@@@UAEXM@Z
 // FUNCTION: SHH 0x109f7920 ?DuringCommitted@?$TScriptState_needler_idle@Uchar_script_Needler@@@@UAEXM@Z
 // FUNCTION: SHH 0x109f7950 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Needler@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x109f7980 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_Needler@@@scripting@@UBE_NUTTypeInfoPrim@@@Z
@@ -405,7 +405,7 @@ void char_script_Needler::HandleWoundDamageType(bool& bHandled, EAICharClass& at
 // STUB: SHH 0x109f7af0 ?SetAnim@?$TScriptState_needler_navigation@Uchar_script_Needler@@@@UAEXXZ
 // STUB: SHH 0x109f7bf0 ?ScoreControl@?$TScriptState_needler_navigation@Uchar_script_Needler@@@@UAE_NXZ
 // STUB: SHH 0x109f80a0 ?ExecuteNavigation@?$TScriptState_needler_navigation@Uchar_script_Needler@@@@UAEXM@Z
-// STUB: SHH 0x109f83b0 ?ExecuteMoves@?$TScriptState_needler_navigation@Uchar_script_Needler@@@@UAEXM@Z
+// FUNCTION: SHH 0x109f83b0 ?ExecuteMoves@?$TScriptState_needler_navigation@Uchar_script_Needler@@@@UAEXM@Z
 // FUNCTION: SHH 0x109f8430 ?DuringCommitted@?$TScriptState_needler_navigation@Uchar_script_Needler@@@@UAEXM@Z
 // FUNCTION: SHH 0x109f8460 ?Init@?$TScriptState_needler_stalk@Uchar_script_Needler@@@@UAEXXZ
 // FUNCTION: SHH 0x109f8480 ?Enter@?$TScriptState_needler_stalk@Uchar_script_Needler@@@@UAEXXZ

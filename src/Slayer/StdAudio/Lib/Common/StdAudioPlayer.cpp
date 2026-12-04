@@ -283,7 +283,7 @@ SA_ERROR StdAudioPlayer::CreateDecoder() // FUNCTION: SHH 0x10c4e5c0
 
 
 
-SA_ERROR StdAudioPlayer::Attach() // STUB: SHH 0x10c4e7b0 // The input patch and source output plug occupy different stack slots.
+SA_ERROR StdAudioPlayer::Attach() // FUNCTION: SHH 0x10c4e7b0
 {
 	StdAudioSource* pSource;
 	SA_ERROR eResult;
@@ -320,32 +320,32 @@ SA_ERROR StdAudioPlayer::Attach() // STUB: SHH 0x10c4e7b0 // The input patch and
 	if (!pDecoder->m_OutputPlugs || !pDecoder->m_InputPlugs)
 		pDecoder->CreatePlugs();
 
-	StdAudioPatchByte* pInputPatch = pDecoder->GetInputPatch<StdAudioPatchByte>();
-	if (IsError(pInputPatch))
+	StdAudioPatchByte* pPatch = pDecoder->GetInputPatch<StdAudioPatchByte>();
+	if (IsError(pPatch))
 	{
 		pDecoder->CreatePatches();
-		pInputPatch = pDecoder->GetInputPatch<StdAudioPatchByte>();
-		m_pPatch = pInputPatch;
-		InsertLockless(pInputPatch->m_Id);
+		pPatch = pDecoder->GetInputPatch<StdAudioPatchByte>();
+		m_pPatch = pPatch;
+		InsertLockless(pPatch->m_Id);
 	}
 	else
 	{
-		m_pPatch = pInputPatch;
-		pInputPatch->Unlock();
+		m_pPatch = pPatch;
+		pPatch->Unlock();
 	}
 
-	StdAudioPlug* pOutputPlug = pSource->GetOutputPlug();
-	if (IsError(pOutputPlug))
+	StdAudioPlug* popSource = pSource->GetOutputPlug();
+	if (IsError(popSource))
 		return SA_ERROR_CANNOT_ATTACH;
 
 	pipDecoder = pDecoder->GetInputPlug();
 	if (IsError(pipDecoder))
 	{
-		pOutputPlug->Unlock();
+		popSource->Unlock();
 		return SA_ERROR_CANNOT_ATTACH;
 	}
-	eResult = pOutputPlug->ConnectTo(pipDecoder);
-	pOutputPlug->Unlock();
+	eResult = popSource->ConnectTo(pipDecoder);
+	popSource->Unlock();
 	pipDecoder->Unlock();
 	if (IsError(eResult))
 		return SA_ERROR_CANNOT_ATTACH;

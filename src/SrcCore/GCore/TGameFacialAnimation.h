@@ -82,7 +82,7 @@ struct TGameFacialAnimation
 	void EnableHeadTracking();
 	void DisableHeadTracking();
 	void NoMoreTargets() { m_bHasTarget = false; }
-	bool IsHeadTrackEnabled();
+	bool IsHeadTrackEnabled() { return m_bHeadTrackingEnabled; }
 	bool& GetHeadTrackEnabled();
 	void HeadTrackOn();
 	void HeadTrackOff();
@@ -90,8 +90,8 @@ struct TGameFacialAnimation
 	bool& GetHeadTrackOn() { return m_bHeadTrackingOn; }
 	void SetFaceForwareIfBeyondMaxAngle(bool);
 	void SetHeadTrackBlocked(bool bBlocked);
-	bool IsHeadTrackBlocked();
-	bool HasATarget();
+	bool IsHeadTrackBlocked() { return m_bHeadTrackBlocked; }
+	bool HasATarget() { return m_bHasTarget; }
 	void UpdateHeadBob(float elapsed);
 	void SetWobbleHead(bool);
 	void TickHead(float elapsed);

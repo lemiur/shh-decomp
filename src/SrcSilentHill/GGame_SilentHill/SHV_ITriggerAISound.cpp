@@ -1,11 +1,11 @@
 #include "SHV_ITriggerAISound.h"
 #include "InstanceManager.h"
 #include "GO.h"
-
-
-
-
-
+#include "TInstRenderData.h"
+#include "StdMem_Helper.h"
+#include "../../SrcCore/GCore/AIEnumStrings.h"
+#include "SHV_AIEnumStringsSHV.h"
+#include "StdDynArray.hpp"
 
 
 
@@ -63,30 +63,30 @@ EAIStimulusType ITriggerAISound::GetStimType() // FUNCTION: SHH 0x10e37db0
 
 }
 
-void ITriggerAISound::Prop_Serialize() // STUB: SHH 0x10e37df0
+void ITriggerAISound::Prop_Serialize() // FUNCTION: SHH 0x10e37df0
 {
-	// Pending the original property registrations and defaults.
+	Parent::Prop_Serialize();
 
+	TProperty* pProp = 0;
 
+	LoadStimulusTypes();
 
-
-
-
-
-
-
-
-
+	pProp = GetClassScriptDef()->Prop_AddDrp("Stimulus Type", m_iStimType, 0, sm_dStimTypeNames);
+	pProp->SetHelpText("The type of sound in relation to AI.");
+	pProp = GetClassScriptDef()->Prop_AddFlt("Volume", m_fVolume, 0, -1.0e38f, 1.0e38f);
+	pProp->SetHelpText("The volume of the stimulus.  100 = Default.");
+	pProp = GetClassScriptDef()->Prop_AddInstPtr("Optional Noisemaker", m_pNoiseMaker, 0);
+	pProp->SetHelpText("The assigned object will be the source of the sound, otherwise the player will be.");
 }
 
-void ITriggerAISound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10e37ed0
+void ITriggerAISound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e37ed0
 {
-	// Pending the editor visualization and object references.
+	if (m_pNoiseMaker)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_pNoiseMaker, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+	}
 
-
-
-
-
+	Parent::SlayEd_QueryDrawInfo(dList);
 }
 
 void ITriggerAISound::SlayEd_Select(bool bSelected) // FUNCTION: SHH 0x10e38050
@@ -96,23 +96,23 @@ void ITriggerAISound::SlayEd_Select(bool bSelected) // FUNCTION: SHH 0x10e38050
 }
 
 
-void ITriggerAISound::LoadStimulusTypes() // STUB: SHH 0x10e38070
+void ITriggerAISound::LoadStimulusTypes() // FUNCTION: SHH 0x10e38070
 {
-	// Pending the stimulus-name list construction.
+	if (sm_dStimTypeNames.Length() <= 1)
+	{
+		sm_dStimTypeNames.Clear();
+		sm_dStimTypeNames.Reserve(15);
+		sm_dStimTypeNames.Add("[None]");
 
 
 
+		for (unsigned int i = 0; i < 13; i++)
+			sm_dStimTypeNames.Add(s_stimulusTypesNames[i]);
 
 
-
-
-
-
-
-
-
-
-
+		for (unsigned int i = 0; i < 1; i++)
+			sm_dStimTypeNames.Add(s_shvStimTypeNames[i]);
+	}
 }
 
 

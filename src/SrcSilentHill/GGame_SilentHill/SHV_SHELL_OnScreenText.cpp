@@ -14,7 +14,7 @@
 #include "SHV_ICharacterSilentHill.h"
 #include "CharacterInventory.h"
 #include "IWeapon.h"
-
+#include "SHV_TInspectItem.h"
 
 
 
@@ -196,14 +196,14 @@ void _UI::TUISubtitleScript::StartSubtitle() // STUB: SHH 0x10d9e7a0
 	// statement
 }
 
-void _UI::TUISubtitleScript::EndSubtitle() // STUB: SHH 0x10d9e930
+void _UI::TUISubtitleScript::EndSubtitle() // FUNCTION: SHH 0x10d9e930
 {
-	// statement
+	delete m_pCurrentSubtitle;
+	m_pCurrentSubtitle = 0;
 
+	m_cooldownBetweenSubtitles = 0.5f;
 
-
-
-	// statement
+	DeactivateSubtitleScreenItem();
 }
 
 void _UI::TUISubtitleScript::ActivateSubtitleScreenItem() // FUNCTION: SHH 0x10d9ea00
@@ -444,44 +444,44 @@ void _UI::TUITextMessageScript::RemoveTextMessage(TIDString) // STUB: SHH 0x10d9
 
 }
 
-void _UI::TUITextMessageScript::StartTextMessage() // STUB: SHH 0x10d9fa20
+void _UI::TUITextMessageScript::StartTextMessage() // FUNCTION: SHH 0x10d9fa20
 {
-	// statement
+	TUITextScreenItem* pScreenItem = GetTextMessageScreenItem();
 
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
+	m_pCurrentTextMessage = m_dTextMessageDataList[0];
+	m_dTextMessageDataList.Remove(0);
 
 
-	// statement
 
+	if (pScreenItem)
+	{
+		pScreenItem->SetText(m_pCurrentTextMessage->textTag);
 
-	// statement
+		switch (m_pCurrentTextMessage->eLocation)
+		{
+		case TML_Bottom:	pScreenItem->SetBaseYCoordinate(610.0f); pScreenItem->SetVerticalJustification(Justify_Right); break;
+		case TML_Middle:	pScreenItem->SetBaseYCoordinate(360.0f); pScreenItem->SetVerticalJustification(Justify_Center); break;
+		default:			pScreenItem->SetBaseYCoordinate(610.0f); break;
+		}
+
+		pScreenItem->SetHorizontalJustification(m_pCurrentTextMessage->eJustification);
+	}
+
+	ActivateTextMessageScreenItem();
 }
 
-void _UI::TUITextMessageScript::EndTextMessage() // STUB: SHH 0x10d9fb10
+void _UI::TUITextMessageScript::EndTextMessage() // FUNCTION: SHH 0x10d9fb10
 {
-	// statement
+	if (!m_pCurrentTextMessage)
+		return;
 
+	delete m_pCurrentTextMessage;
+	m_pCurrentTextMessage = 0;
 
-	// statement
-	// statement
+	if (m_dTextMessageDataList.Length())
+		m_cooldownBetweenTextMessages = 0.5f;
 
-	// statement
-	// statement
-
-	// statement
+	DeactivateTextMessageScreenItem();
 }
 
 void _UI::TUITextMessageScript::ActivateTextMessageScreenItem() // FUNCTION: SHH 0x10d9fbe0
@@ -994,12 +994,12 @@ void _UI::TUIAmmoCountScript::DeactivateAmmoCount() // FUNCTION: SHH 0x10da21d0
 }
 
 
-void _UI::TUIAmmoCountScript::TurnOnFireAnimation() // STUB: SHH 0x10da2260
+void _UI::TUIAmmoCountScript::TurnOnFireAnimation() // FUNCTION: SHH 0x10da2260
 {
-	// statement
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("OldAmmoCountAnimation_On"));
 
-	// statement
-	// statement
+	if (pController)
+		pController->Trigger(0);
 }
 
 
@@ -1176,25 +1176,25 @@ void _UI::TUIInspectionScript::Activate(int entityID, bool bPauseGame) // STUB: 
 	// statement
 }
 
-void _UI::TUIInspectionScript::Deactivate() // STUB: SHH 0x10da2d00
+void _UI::TUIInspectionScript::Deactivate() // FUNCTION: SHH 0x10da2d00
 {
-	// statement
+	if (!IsActive())
+		return;
+
+	if (m_bGamePaused == true)
+	{
+		TGO::FreezeGame(false, false, false, false);
+	}
 
 
-	// statement
-
-	// statement
 
 
+	DisableHelpButtons();
+	GetSilentHillScriptInterface()->GetManager()->SetInputEnabled(true);
+	GetSilentHillScriptInterface()->TextMessage_Remove(m_pickupTextTag);
 
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
+	delete m_pInspectItem;
+	m_pInspectItem = 0;
 }
 
 void _UI::TUIInspectionScript::EnableHelpButtons() // FUNCTION: SHH 0x10da2e10
@@ -1252,18 +1252,18 @@ _UI::TUISelectionAnimationScript::~TUISelectionAnimationScript() // FUNCTION: SH
 
 
 
-bool _UI::TUISelectionAnimationScript::Call(TIDString) // STUB: SHH 0x10da3280
+bool _UI::TUISelectionAnimationScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10da3280
 {
-	// statement
+	if (scriptMessage == TIDStringLiteral("Deactivate"))
+	{
+		Deactivate();
+	}
+	else
+	{
+		Activate(scriptMessage);
+	}
 
-	// statement
-
-	// statement
-
-	// statement
-
-
-	return false;
+	return true;
 }
 
 
@@ -1358,33 +1358,33 @@ bool _UI::TUISelectionAnimationScript::IsAnimationPlaying() const // FUNCTION: S
 
 
 
-void _UI::TUISelectionAnimationScript::Tick(float elapsed) // STUB: SHH 0x10da4520
+void _UI::TUISelectionAnimationScript::Tick(float elapsed) // FUNCTION: SHH 0x10da4520
 {
-	// statement
+	if (!IsActive())
+		return;
 
+	if (IsAnimationPlaying())
+		return;
 
-	// statement
+	if (m_cooldownUntilNextAnimation > 0.0f)
+	{
+		m_cooldownUntilNextAnimation -= elapsed;
 
+		if (m_cooldownUntilNextAnimation < 0.0f)
+		{
+			ChangeState();
+		}
 
-	// statement
+		return;
+	}
 
-	// statement
+	if (m_numberOfSteps <= 0)
+	{
+		m_cooldownUntilNextAnimation = TGO::Rand(2.0f) + 2.0f;
+		return;
+	}
 
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
+	PlayAnimation();
 }
 
 void _UI::TUISelectionAnimationScript::ChangeState() // FUNCTION: SHH 0x10da45e0
@@ -1394,39 +1394,39 @@ void _UI::TUISelectionAnimationScript::ChangeState() // FUNCTION: SHH 0x10da45e0
 	m_numberOfSteps = TGO::RandInt(15) + 10;
 }
 
-void _UI::TUISelectionAnimationScript::Activate(TIDString) // STUB: SHH 0x10da4610
+void _UI::TUISelectionAnimationScript::Activate(TIDString screenItemName) // FUNCTION: SHH 0x10da4610
 {
-	// statement
+	if (IsActive())
+	{
+		Deactivate();
+	}
 
-	// statement
+	m_pCurrentScreenItem = GetScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetScreenItem(screenItemName);
 
+	if (!m_pCurrentScreenItem)
+		return;
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
+	m_cooldownUntilNextAnimation = (TGO::Rand(2.0f) + 2.0f) / 2.0f;
 }
 
-void _UI::TUISelectionAnimationScript::Deactivate() // STUB: SHH 0x10da46f0
+void _UI::TUISelectionAnimationScript::Deactivate() // FUNCTION: SHH 0x10da46f0
 {
-	// statement
-	// statement
+	if (m_pMovementTimer_Main && m_pMovementTimer_Main->IsTriggered())
+		m_pMovementTimer_Main->Untrigger();
 
-	// statement
-	// statement
+	if (m_pMovementTimer_Backup && m_pMovementTimer_Backup->IsTriggered())
+		m_pMovementTimer_Backup->Untrigger();
 
-	// statement
-	// statement
+	if (m_pMovementTimer_Backup_2 && m_pMovementTimer_Backup_2->IsTriggered())
+		m_pMovementTimer_Backup_2->Untrigger();
 
-	// statement
-	// statement
+	if (m_pBackupTextScreenItem)
+		m_pBackupTextScreenItem->SetVisible(false);
 
-	// statement
-	// statement
+	if (m_pBackupTextScreenItem_2)
+		m_pBackupTextScreenItem_2->SetVisible(false);
 
-	// statement
+	m_pCurrentScreenItem = 0;
 }
 
 bool _UI::TUISelectionAnimationScript::IsActive() const // FUNCTION: SHH 0x10da47e0
@@ -1453,39 +1453,39 @@ _UI::TUISelectionHighlightScript::~TUISelectionHighlightScript() // FUNCTION: SH
 }
 
 
-void _UI::TUISelectionHighlightScript::Init() // STUB: SHH 0x10da48c0
+void _UI::TUISelectionHighlightScript::Init() // FUNCTION: SHH 0x10da48c0
 {
-	// statement
-	// statement
+	m_pSelectionHighlightOn = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("SelectionHighlightOn"));
+	m_pSelectionHighlightOff = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("SelectionHighlightOff"));
 }
 
-bool _UI::TUISelectionHighlightScript::Call(TIDString) // STUB: SHH 0x10da49e0
+bool _UI::TUISelectionHighlightScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10da49e0
 {
-	// statement
+	if (scriptMessage == TIDStringLiteral("Deactivate"))
+	{
+		Deactivate();
+	}
+	else
+	{
+		Activate(scriptMessage);
+	}
 
-	// statement
-
-	// statement
-
-	// statement
-
-
-	return false;
+	return true;
 }
 
-void _UI::TUISelectionHighlightScript::Activate(TIDString) // STUB: SHH 0x10da4af0
+void _UI::TUISelectionHighlightScript::Activate(TIDString screenItemName) // FUNCTION: SHH 0x10da4af0
 {
-	// statement
+	if (IsActive())
+	{
+		Deactivate();
+	}
 
-	// statement
+	m_pCurrentScreenItem = GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetScreenItem(screenItemName);
 
+	SetTargetScreenItem(m_pSelectionHighlightOn);
 
-	// statement
-
-	// statement
-
-	// statement
-	// statement
+	if (m_pSelectionHighlightOn)
+		m_pSelectionHighlightOn->Trigger(0);
 }
 
 void _UI::TUISelectionHighlightScript::Deactivate() // FUNCTION: SHH 0x10da4bc0
@@ -1498,26 +1498,26 @@ void _UI::TUISelectionHighlightScript::Deactivate() // FUNCTION: SHH 0x10da4bc0
 
 
 
-void _UI::TUISelectionHighlightScript::SetTargetScreenItem(_UI::TUIController* pController) // STUB: SHH 0x10da4c10
+void _UI::TUISelectionHighlightScript::SetTargetScreenItem(_UI::TUIController* pController) // FUNCTION: SHH 0x10da4c10
 {
-	// statement
+	if (!m_pCurrentScreenItem)
+		return;
 
+	if (!pController)
+		return;
 
-	// statement
+	TArray<TUIController*> dChildren;
+	pController->GetChildren(dChildren, false);
 
+	for (int i = 0; i < dChildren.Length(); i++)
+	{
+		TUIControllerScreenItemModifier* pModifier = rtti_cast<TUIControllerScreenItemModifier>(dChildren[i]);
 
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
+		if (pModifier)
+		{
+			pModifier->SetTargetScreenItemName(m_pCurrentScreenItem->GetName());
+		}
+	}
 }
 
 bool _UI::TUISelectionHighlightScript::IsActive() const // FUNCTION: SHH 0x10da4d30
@@ -1543,12 +1543,12 @@ _UI::TUIBurnInTextScript::~TUIBurnInTextScript() // FUNCTION: SHH 0x10da4db0
 }
 
 
-void _UI::TUIBurnInTextScript::Init() // STUB: SHH 0x10da4de0
+void _UI::TUIBurnInTextScript::Init() // FUNCTION: SHH 0x10da4de0
 {
 
 
-	// statement
-	// statement
+	m_pBurnInText_Container = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("BurnInText_Container"));
+	m_pBurnInText_AlphaTimer = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("BurnInText_AlphaTimer"));
 }
 
 bool _UI::TUIBurnInTextScript::Call(TIDString message) // FUNCTION: SHH 0x10da4f00
@@ -1789,3 +1789,4 @@ void _UI::TUIAmmoCountScript::TurnOffInstantly() // FUNCTION: SHH 0x10da2210
 
 // Compiler-generated in this object:
 
+// FUNCTION: SHH 0x10daa6a0 ?Insert@?$TArray@PAUTTextMessageData@_UI@@@@QAEPAPAUTTextMessageData@_UI@@PAPAU23@ABQAU23@@Z

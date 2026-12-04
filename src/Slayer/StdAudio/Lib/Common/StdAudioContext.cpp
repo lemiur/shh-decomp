@@ -637,24 +637,24 @@ StdAudioLock& StdAudioContext::GetEventQueueCreationLock() // FUNCTION: SHH 0x10
 {
 	return m_EventQueueCreationLock;
 }
-int StdAudioContext::Find(const StdAudioString& nameToFind) // STUB: SHH 0x10c2ad30 // Resolve the hash assert path and diagnostic stack slots.
+int StdAudioContext::Find(const StdAudioString& nameToFind) // FUNCTION: SHH 0x10c2ad30
 {
 	if (nameToFind.IsEmpty())
 		return SA_ERROR_NOT_AN_ITEM;
-	StdAudioString name(nameToFind);
-	unsigned int hash = name.GetHash();
+	StdAudioString nonConstName(nameToFind);
+	unsigned int key = nonConstName.GetHash();
 	SA_ERROR status;
 	while ((status = m_HashLock.Lock(m_Id)) == SA_ERROR_CANNOT_LOCK)
 		StdAudioRest::Rest();
 	if (IsError(status))
 		STDAUDIO_DEBUG("Could not lock hash table for find");
 
-	if (!m_NameHash.Contains(hash))
+	if (!m_NameHash.Contains(key))
 	{
 		m_HashLock.Unlock();
 		return SA_ERROR_NOT_FOUND;
 	}
-	int id = m_NameHash.Find(hash)->Get();
+	int id = m_NameHash.Find(key)->Get();
 	m_HashLock.Unlock();
 	return id;
 }
@@ -667,12 +667,12 @@ int StdAudioContext::Find(const StdAudioString& nameToFind) // STUB: SHH 0x10c2a
 
 
 
-SA_ERROR StdAudioContext::FindAll(const StdAudioString& nameToFind, StdAudioArray<int>& idList) // STUB: SHH 0x10c2aeb0 // Resolve the hash assert path and output-array temporaries.
+SA_ERROR StdAudioContext::FindAll(const StdAudioString& nameToFind, StdAudioArray<int>& idList) // FUNCTION: SHH 0x10c2aeb0
 {
 	if (nameToFind.IsEmpty())
 		return SA_ERROR_NOT_AN_ITEM;
-	StdAudioString name(nameToFind);
-	unsigned int hash = name.GetHash();
+	StdAudioString nonConstName(nameToFind);
+	unsigned int key = nonConstName.GetHash();
 	SA_ERROR status;
 	while ((status = m_HashLock.Lock(m_Id)) == SA_ERROR_CANNOT_LOCK)
 		StdAudioRest::Rest();
@@ -681,11 +681,11 @@ SA_ERROR StdAudioContext::FindAll(const StdAudioString& nameToFind, StdAudioArra
 		STDAUDIO_DEBUG("Could not lock hash table for find");
 		return SA_ERROR_CANNOT_LOCK;
 	}
-	THashNodeMulti<int>* pNode = m_NameHash.Find(hash);
+	THashNodeMulti<int>* pNode = m_NameHash.Find(key);
 	while (pNode)
 	{
 		idList.Add(pNode->Get());
-		pNode = pNode->GetNextWithKey(hash);
+		pNode = pNode->GetNextWithKey(key);
 	}
 	m_HashLock.Unlock();
 	return idList.Length() > 0 ? SA_ERROR_OK : SA_ERROR_NOT_FOUND;
@@ -811,11 +811,11 @@ SA_ERROR StdAudioContext::InsertToEventsPending(int id) // FUNCTION: SHH 0x10c2b
 
 
 
-
-SA_ERROR StdAudioContext::RemoveFromEventsPending(int id) // STUB: SHH 0x10c2b330 // Identify pending-event index and scoped lock frame slots.
+SA_ERROR StdAudioContext::RemoveFromEventsPending(int id) // FUNCTION: SHH 0x10c2b330
 {
+	SA_ERROR eResult; // NOTE: The original declares this result and never uses it.
 	{
-		StdAudioLockAuto lock(m_pgHasEventsPending->m_Lock);
+		StdAudioLockAuto autoLock(m_pgHasEventsPending->m_Lock);
 		if (!m_pgHasEventsPending->ContainsLockless(id))
 			return SA_ERROR_OK;
 		m_pgHasEventsPending->RemoveLockless(id);

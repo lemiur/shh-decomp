@@ -388,21 +388,21 @@ TResource<TRndTexture> TRndTexture::CreateFromAsset(const char* assetName) // ST
 
 
 
-TRndTexture* TRndTexture::CreateFromFile(const char* filename) // STUB: SHH 0x110699c0 // The function's VC8 frame slots still differ.
+TRndTexture* TRndTexture::CreateFromFile(const char* filename) // FUNCTION: SHH 0x110699c0
 {
-	TRndTexture* pTexture = new TRndTexture;
+	TRndTexture* pNewTexture = new TRndTexture;
 	bool bSuccess = true; // RULE-EXCEPTION: R36, the shipped function initializes this unused result.
 	TString extension(filename);
-	TString name(filename);
-	name.Path_GetName();
+	TString baseName(filename);
+	baseName.Path_GetName();
 	extension.Path_GetExt();
 	extension.ToLower();
-	if (extension == ".tga" ? !pTexture->LoadFromTGA(filename) : !pTexture->LoadFromFilename(*name))
+	if (extension == ".tga" ? !pNewTexture->LoadFromTGA(filename) : !pNewTexture->LoadFromFilename(*baseName))
 	{
 		Warning(WARNING_MiscArt, TString((char*)"Missing texture: %s", filename));
-		pTexture->LoadFromFilename("__missingTexture");
+		pNewTexture->LoadFromFilename("__missingTexture");
 	}
-	return pTexture;
+	return pNewTexture;
 }
 
 

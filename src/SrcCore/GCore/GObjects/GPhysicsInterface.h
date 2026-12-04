@@ -50,6 +50,7 @@ bool LineTrace(TArray<physics::tests::TWorldTraceOutput>& output, const TVector&
 namespace helpers
 {
 bool GetCharacterAABB(TBoundBox& bound, const ICharacter* character);
+bool GetObjectAABB(TBoundBox& bound, const IObject* pObj); // gphysicsinterface.cpp:315
 }
 }
 

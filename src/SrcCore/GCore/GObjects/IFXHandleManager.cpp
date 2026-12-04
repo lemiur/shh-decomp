@@ -10,8 +10,8 @@
 // GLOBAL: SHH 0x11aa0470
 TFXIDStringTable* IFXHandleManager::m_pIDTable;
 #include "IFXGroup.h"
-
-
+#include "../gameexec.h"
+#include "../Manager_Object.h"
 
 
 
@@ -145,7 +145,7 @@ void TObjectVerificationList::OnMapUnload() // FUNCTION: SHH 0x1072da00
 
 
 
-void TObjectVerificationList::LinkHandle(TFXHandle* pHandle) // FUNCTION: SHH 0x1072d820
+inline void TObjectVerificationList::LinkHandle(TFXHandle* pHandle) // FUNCTION: SHH 0x1072d820
 {
 	if (pHandle->m_ownerID)
 	{
@@ -249,76 +249,76 @@ TFXHandle::~TFXHandle() // FUNCTION: SHH 0x1072b010
 {
 	Release();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TFXHandle::Init(const TIDString& fxID, const char* groupFile, IObject* pOwner, bool persistent) // FUNCTION: SHH 0x1072b060
+{
+	m_active = false;
+	m_ghosted = false;
+	m_persistent = false;
+	m_ownerID = 0;
+	m_pFXGroup = 0;
+	m_pVerificationNode = 0;
+
+	if (pOwner)
+		gGame->m_pManagerObject->Push_Initializing(pOwner);
+	m_pFXGroup = IFXGroup::Alloc(groupFile, fxID);
+	if (pOwner)
+		gGame->m_pManagerObject->Pop_Initializing();
+
+	if (!m_pFXGroup)
+		return false;
+
+	m_lastFXGroupName = m_pFXGroup->GetGroupName();
+	m_active = true;
+	m_persistent = persistent;
+	m_fxGroupID = m_pFXGroup->GetID();
+	if (pOwner)
+	{
+		m_ownerID = pOwner->GetID();
+		m_pFXGroup->SetOwnerNameDebug(pOwner->GetScriptName());
+		m_ownerTypeName = pOwner->GetScriptName();
+	}
+	else
+	{
+		m_ownerID = 0;
+		m_ownerTypeName = 0;
+	}
+
+	TFXEvent createEvent(PEM_CREATION);
+	ProcEvent(createEvent);
+	return true;
+}
+
+bool TFXHandle::Init(IFXGroup* pGroup, IObject* pOwner, bool persistent) // FUNCTION: SHH 0x1072b260
+{
+	ASSERTMSG(pGroup, TString("Attempted to spawn an FX handle with a NULL FX group."));
+	m_active = false;
+	m_ghosted = false;
+	m_persistent = false;
+	m_ownerID = 0;
+	m_pFXGroup = 0;
+	m_pVerificationNode = 0;
+
+	m_pFXGroup = pGroup;
+	m_active = true;
+	m_persistent = persistent;
+	m_fxGroupID = m_pFXGroup->GetID();
+	m_lastFXGroupName = m_pFXGroup->GetGroupName();
+	if (pOwner)
+	{
+		m_ownerID = pOwner->GetID();
+		m_pFXGroup->SetOwnerNameDebug(pOwner->GetScriptName());
+		m_ownerTypeName = pOwner->GetScriptName();
+	}
+	else
+	{
+		m_ownerID = 0;
+		m_ownerTypeName = 0;
+	}
+
+	TFXEvent createEvent(PEM_CREATION);
+	ProcEvent(createEvent);
+	return true;
+}
 
 
 
@@ -553,7 +553,29 @@ TFXHandle* IFXHandleManager::GetHandle(unsigned int id) // STUB: SHH 0x1072bf80
 	return handle;
 }
 
-TFXHandle* IFXHandleManager::SpawnHandleImpl(const TIDString& fxID, const char* groupName, IObject* pOwner) // STUB: SHH 0x1072c210
+TFXHandle* IFXHandleManager::SpawnTransientEffectImpl(const TIDString& fxID, const char* groupName) // FUNCTION: SHH 0x1072c090
+{
+	if (!groupName || !StrLen(groupName))
+		return 0;
+
+	TFXHandle* pHandle = AllocateHandle();
+	if (pHandle)
+	{
+		if (!pHandle->Init(fxID, groupName, 0, false))
+		{
+			Warning(WARNING_FXArt, TString("Init failed on TFXHandle id='%s' file='%s'", fxID.ToCharPtr(), groupName));
+			m_fxHandlePool.Free(pHandle);
+			return 0;
+		}
+		m_activeFX.Add(pHandle);
+		pHandle->GetFXGroup()->SetSleeper(false);
+		pHandle->GetFXGroup()->SetAlwaysTickOffscreen(true);
+		return pHandle;
+	}
+	return 0;
+}
+
+TFXHandle* IFXHandleManager::SpawnHandleImpl(const TIDString& fxID, const char* groupName, IObject* pOwner) // FUNCTION: SHH 0x1072c210
 {
 	if (!groupName || !StrLen(groupName))
 		return 0;
@@ -574,7 +596,7 @@ TFXHandle* IFXHandleManager::SpawnHandleImpl(const TIDString& fxID, const char* 
 	return 0;
 }
 
-TFXHandle* IFXHandleManager::SpawnHandleImpl(IFXGroup* pGroup, IObject* pOwner) // STUB: SHH 0x1072c380 // Retail reserves another 24 bytes around the warning expansion.
+TFXHandle* IFXHandleManager::SpawnHandleImpl(IFXGroup* pGroup, IObject* pOwner) // FUNCTION: SHH 0x1072c380
 {
 	TFXHandle* pHandle = AllocateHandle();
 	if (pHandle)

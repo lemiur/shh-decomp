@@ -1,6 +1,6 @@
 // flags: /O2 /Ob2
-#include "WinMain.h"
-#include "../ShellInclude.h"
+// include: c:\slayer\pc\slayer\engine\eshellos\windows
+#include <WinMain.h>
 #include <float.h>
 #include <direct.h>
 #include <string.h>
@@ -11,6 +11,14 @@
 #include "StdSimple.h"
 #include "../../../StdGlobal/EGInterface.h"
 #include <stdio.h>
+#include "StdMemory.h"
+#include "StdMem_Manager.h"
+#include "StdFile.h"
+#include "StdThreadMgr.h"
+#include "StdDynArray.hpp"
+#include "../../../StdOS/PC/Exceptions.h"
+#include "../../../StdOS/PC/pcStdFile.h"
+#include "../../../../_unplaced/StdRegistry.h"
 
 struct TShellImplementation : public TShellInterface
 {
@@ -41,6 +49,27 @@ struct TShellImplementation : public TShellInterface
 
 // GLOBAL: SHH 0x11df3d64
 TShellInterface* TShellInterface::s_Interface;
+
+// The Windows shell's file statics. The map does not name them, so their names are invented.
+static HWND hWndApp;
+static HINSTANCE hInstance;
+static bool bLostContext;
+static bool bLogDisabled;
+static ShellModeType shellMode;
+static char szLogName[MAX_PATH];
+static int windowWidth = 1280;
+static int windowHeight = 720;
+static bool bQueueWarnings = true;
+static TParameterList launchParameters;
+static TArray<TString> queuedWarnings[WARNING_Count];
+
+LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
+void ShellUserWarning(TWarningCategory category, const char* lpszBuf);
+bool ShellAbort(const char* lpszBuf);
+void ErrorToUser(TErrorToUser errorCode, bool checkStandardFileCodes, const TString& userMessage);
+
+// GLOBAL: SHH 0x11eb1b28
+TShellImplementation* gShell;
 
 enum TGameManagerFlags
 {
@@ -190,6 +219,14 @@ void ShellNetLog(const char* category, const char* log) // FUNCTION: SHH 0x1118c
 {
 }
 
+void ShellBug(const char* lpszBuf, int nID, bool fTerminate) // FUNCTION: SHH 0x1118cac0
+{
+	TString bug("ID[%d]: %s", nID, lpszBuf);
+	if (fTerminate)
+		Abort(bug.GetBufPtr());
+	ShellUserMessage(TString("<Buglog> %s", lpszBuf).GetBufPtr());
+}
+
 namespace
 {
 	struct TStartupData
@@ -270,8 +307,64 @@ bool TShellImplementation::GetMemory(int& allocated, int& available) // FUNCTION
 	return false;
 }
 
+void TShellImplementation::SetTitle(const TString& title) // FUNCTION: SHH 0x1118c7d0
+{
+	Log(TString("Game is set to '%s'", title.GetBufPtr()));
+	TString windowTitle("%s - %s", "Silent Hill: Homecoming", title.GetBufPtr());
+	SetWindowTextA(hWndApp, windowTitle.GetBufPtr());
+}
+
 void TShellImplementation::Relaunch(const TString& parameters) // FUNCTION: SHH 0x1118c8e0
 {
+}
+
+void TShellImplementation::SetLogName(const TString& name, bool clear, bool disable) // FUNCTION: SHH 0x1118c8f0
+{
+	bLogDisabled = disable;
+	if (disable)
+		return;
+	StrCpy(szLogName, name.GetBufPtr());
+	FILE* pFile = fopen(szLogName, clear ? "w" : "a");
+	if (pFile)
+	{
+		fprintf(pFile, "****** INITIALIZING ********************************\n\n");
+		fprintf(pFile, "\n    --- PC BUILD ---\n\n");
+		fclose(pFile);
+	}
+}
+
+void TShellImplementation::GetWindowRectangle(TRectangle& rectangle) // FUNCTION: SHH 0x1118c980
+{
+	RECT rect;
+	GetClientRect(hWndApp, &rect);
+	POINT origin = { 0, 0 };
+	ClientToScreen(hWndApp, &origin);
+	rectangle.Set((float)origin.x, (float)origin.y, (float)rect.right, (float)rect.bottom);
+}
+
+void* TShellImplementation::GetWindowHandle() // FUNCTION: SHH 0x1118ca00
+{
+	return hWndApp;
+}
+
+void* TShellImplementation::GetInstanceHandle() // FUNCTION: SHH 0x1118ca10
+{
+	return hInstance;
+}
+
+void ShellUserMessage(const char* lpszBuf) // FUNCTION: SHH 0x1118ca20
+{
+	if (szLogName[0] && !bLogDisabled)
+	{
+		FILE* pFile = fopen(szLogName, "a");
+		if (pFile)
+		{
+			fprintf(pFile, "%s\n", lpszBuf);
+			fclose(pFile);
+		}
+	}
+	OutputDebugStringA(lpszBuf);
+	OutputDebugStringA("\n");
 }
 
 int g_RelaunchGame; // GLOBAL: SHH 0x11eb1b2c
@@ -279,6 +372,65 @@ int g_RelaunchGame; // GLOBAL: SHH 0x11eb1b2c
 void ShellRelaunch(const TString& parameters) // FUNCTION: SHH 0x1118ce80
 {
 	g_RelaunchGame = 1;
+}
+
+TRectangle TShellImplementation::GetWindowPlacement() // FUNCTION: SHH 0x1118ce90
+{
+	RECT rect;
+	GetClientRect(hWndApp, &rect);
+	POINT origin = { 0, 0 };
+	ClientToScreen(hWndApp, &origin);
+	return TRectangle((float)origin.x, (float)origin.y, (float)rect.right, (float)rect.bottom);
+}
+
+void TShellImplementation::SetWindowSize(int width, int height) // FUNCTION: SHH 0x1118cf60
+{
+	windowWidth = width;
+	windowHeight = height;
+}
+
+void TShellImplementation::RestoreFocus() // FUNCTION: SHH 0x1118cf80
+{
+	SetFocus(hWndApp);
+	SetForegroundWindow(hWndApp);
+}
+
+void TShellImplementation::LostContext() // FUNCTION: SHH 0x1118cfa0
+{
+	bLostContext = true;
+}
+
+void TShellImplementation::Quit() // FUNCTION: SHH 0x1118cfb0
+{
+	PostMessageA(hWndApp, WM_CLOSE, 0, 0);
+}
+
+void TShellImplementation::GetEngineWindowHandle(void* pwnd) // FUNCTION: SHH 0x1118cfd0
+{
+	*static_cast<HWND*>(pwnd) = hWndApp;
+}
+
+void TShellImplementation::SetMode(ShellModeType mode) // FUNCTION: SHH 0x1118cff0
+{
+	shellMode = mode;
+}
+
+void TShellImplementation::GetEngineWindowPos(long& X, long& Y) // FUNCTION: SHH 0x1118d000
+{
+	POINT origin = { 0, 0 };
+	ClientToScreen(hWndApp, &origin);
+	X = origin.x;
+	Y = origin.y;
+}
+
+void TShellImplementation::GetEngineWindowRect(long& X, long& Y, long& width, long& height) // FUNCTION: SHH 0x1118d050
+{
+	RECT rect = { 0, 0, 0, 0 };
+	GetClientRect(hWndApp, &rect);
+	X = rect.left;
+	Y = rect.top;
+	width = rect.right - rect.left;
+	height = rect.bottom - rect.top;
 }
 
 void ShellGetDirectory(char* lpszDir, unsigned int ulDirType) // FUNCTION: SHH 0x1118d400
@@ -311,6 +463,86 @@ void ShellAddPanicCondition(const TString& string) // FUNCTION: SHH 0x1118d4b0
 {
 }
 
+// The style of the game's window when it does not run full screen.
+#define WINDOWED_STYLE (WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX)
+
+RECT ComputeInitialRect(int width, int height) // FUNCTION: SHH 0x1118d4c0
+{
+	RECT rect = { 0, 0, width, height };
+	AdjustWindowRect(&rect, WINDOWED_STYLE, FALSE);
+	rect.right -= rect.left;
+	rect.bottom -= rect.top;
+	int numMonitors = GetSystemMetrics(SM_CMONITORS);
+	int screenWidth = GetSystemMetrics(SM_CXSCREEN);
+	int screenHeight = GetSystemMetrics(SM_CYSCREEN);
+	if ((float)screenWidth / (float)screenHeight > 2.5)
+		screenWidth /= 2;
+	if (screenWidth < rect.right)
+		rect.right = screenWidth;
+	if (screenHeight < rect.bottom)
+		rect.bottom = screenHeight;
+	rect.left = screenWidth / 2 - rect.right / 2;
+	rect.top = screenHeight / 2 - rect.bottom / 2;
+	if (numMonitors > 1)
+	{
+		int virtualWidth = GetSystemMetrics(SM_CXVIRTUALSCREEN);
+		int virtualHeight = GetSystemMetrics(SM_CYVIRTUALSCREEN); // NOTE: the original reads it and never uses it
+		if (virtualWidth == screenWidth)
+		{
+			rect.right -= screenWidth / 2;
+			rect.left -= screenWidth / 2;
+		}
+	}
+	return rect;
+}
+
+void ErrorToUser(TErrorToUser errorCode, bool checkStandardFileCodes, const TString& userMessage) // FUNCTION: SHH 0x1118d610
+{
+	if (!checkStandardFileCodes)
+		IStandard->base.pAbort(TErrorString("Abort: Can't continue executing!!! (%s)", userMessage.GetBufPtr()).GetBuffer());
+}
+
+namespace
+{
+	void ChangeToModuleDirectory() // STUB: SHH 0x1118d6a0 // Retail places the TFileName local two bytes higher in the frame; no spelling found.
+	{
+		char szDrive[_MAX_DRIVE];
+		char szPath[MAX_PATH];
+		GetModuleFileNameA(0, szPath, MAX_PATH);
+		TRegistryEdit::SetModuleShortcut(szPath, "%s map:\"%%1\"", ".sls", "TheCollective.Slayer");
+		char szDir[_MAX_DIR];
+		_splitpath(szPath, szDrive, szDir, 0, 0);
+		_makepath(szPath, szDrive, szDir, 0, 0);
+		char szDirectory[MAX_PATH];
+		StrCpy(szDirectory, szPath);
+		TFileName directory(szDirectory);
+		Dir_Change(directory);
+	}
+
+	void RegisterWindowClass(HINSTANCE hInst) // FUNCTION: SHH 0x1118d770
+	{
+		// Resource ids of the game's icon and cursor.
+		enum
+		{
+			IDC_GAMECURSOR = 101,
+			IDI_GAMEICON = 102
+		};
+
+		WNDCLASSA wc;
+		wc.style = CS_VREDRAW | CS_HREDRAW | CS_OWNDC;
+		wc.lpfnWndProc = WndProc;
+		wc.cbClsExtra = 0;
+		wc.cbWndExtra = 0;
+		wc.hInstance = hInst;
+		wc.hIcon = LoadIconA(hInst, MAKEINTRESOURCEA(IDI_GAMEICON));
+		wc.hCursor = LoadCursorA(hInst, MAKEINTRESOURCEA(IDC_GAMECURSOR));
+		wc.hbrBackground = static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH));
+		wc.lpszMenuName = 0;
+		wc.lpszClassName = "Silent Hill: Homecoming";
+		RegisterClassA(&wc);
+	}
+}
+
 bool Editor_GetMapName(TString& name) // FUNCTION: SHH 0x1118d870
 {
 	return false;
@@ -324,6 +556,11 @@ template TResource<TRndTexture>::TResource(TResource_Base* pData);
 
 // FUNCTION: SHH 0x1118d890 ??0?$TResource@UTRndMaterial@@@@QAE@PAUTResource_Base@@@Z
 template TResource<TRndMaterial>::TResource(TResource_Base* pData);
+
+void ShellSetLaunchParameterList(const TString& params) // FUNCTION: SHH 0x1118db70
+{
+	launchParameters.Set(params.GetBufPtr());
+}
 
 void TShellImplementation::Message(const TString& name) // FUNCTION: SHH 0x1118cf10
 {
@@ -340,3 +577,78 @@ void CrashLog_GetString(char* pBuffer) // FUNCTION: SHH 0x1118c600
 			IStandard->base.pIF->context.m_crashArea, IStandard->base.pIF->context.m_pCrashData, IStandard->base.pIF->context.m_crashId);
 	}
 }
+
+void ShellUserWarning(TWarningCategory category, const char* lpszBuf) // FUNCTION: SHH 0x1118eb40
+{
+	TString message("<WARNING: %s> %s", WARNING_CATEGORY_NAMES[category], lpszBuf);
+	ShellUserMessage(message.GetBufPtr());
+	if (bQueueWarnings)
+		queuedWarnings[category].Add(TString(lpszBuf));
+}
+
+namespace
+{
+	void InitStdInterface() // FUNCTION: SHH 0x1118ec10
+	{
+		TIF_BaseGlobal base;
+		base.pLog = ShellUserMessage;
+		base.pWarning = ShellUserWarning;
+		base.pNetLog = ShellNetLog;
+		base.pAbort = ShellAbort;
+		base.pRelaunch = ShellRelaunch;
+		base.ErrorToUser = ErrorToUser;
+		StdInterfaceAssign(base);
+	}
+}
+
+int ExecuteGame(bool showTitleScreen, HINSTANCE hInst);
+
+bool ExecuteImpl(bool showTitleScreen, startup::win::Data& data, char (&commandLine)[4096]) // FUNCTION: SHH 0x1118ec80
+{
+	bool result = true;
+	Mem_EnableDualHeapScheme();
+	StdMem::MemSystemInit(0x4000000, true, 16);
+	TStdContainerManager::CreateInstance();
+	TSlayerDefaultExceptionHandler::InitDefaultExceptionHandler();
+	TThreadManager::Init();
+	StdFile::Init("");
+
+	// Carries the window handles between the launcher's startup data and the shell's statics.
+	struct PersistentData
+	{
+		startup::win::Data& m_data;
+		PersistentData(startup::win::Data& data) // FUNCTION: SHH 0x1118d800
+			: m_data(data)
+		{
+			hInstance = startup::win::HInstance(data);
+			hWndApp = startup::win::HWndApp(data);
+			TGameManager::m_ScriptExportInterface = startup::win::ScriptCreateFunc(data);
+		}
+		~PersistentData() // FUNCTION: SHH 0x1118d830
+		{
+			startup::win::HInstance(m_data) = hInstance;
+			startup::win::HWndApp(m_data) = hWndApp;
+		}
+	} persistentData(data);
+
+	StdFile::Init("");
+	gShell = new TShellImplementation;
+	if (showTitleScreen)
+	{
+		gShell->SetFloatingPointState();
+		InitStdInterface();
+		ChangeToModuleDirectory();
+		RegisterWindowClass(hInstance);
+	}
+	int exitCode = ExecuteGame(showTitleScreen, hInstance);
+	StdFile::ShutDown();
+	TThreadManager::Shutdown();
+	if (exitCode != 1)
+	{
+		ShellUserMessage("Shutting down\n");
+		result = false;
+	}
+	TSlayerDefaultExceptionHandler::DeinitDefaultExceptionHandler();
+	return result;
+}
+// FUNCTION: SHH 0x1118d850 ??0TShellImplementation@@QAE@XZ

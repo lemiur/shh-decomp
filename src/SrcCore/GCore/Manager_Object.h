@@ -44,6 +44,12 @@ struct TObjectLinkedList
 	int length; /* +0x008 */
 }; // sizeof 0xC
 
+struct TSectorList
+{
+	TObjectLinkedList awake; /* +0x000 */
+	TObjectLinkedList asleep; /* +0x00C */
+}; // sizeof 0x18
+
 template <class T>
 struct T_TriSortList : public TStdContainerManaged
 {

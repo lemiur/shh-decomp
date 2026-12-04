@@ -1,3 +1,5 @@
+#include "StdDynArray.hpp"
+#include <Slayer\standard\TPropertySystem.h>
 #include "BreakProperties.h"
 #include "ChunkMeshTemplate.h"
 #include "StdSequenceOptimizers.hpp"
@@ -7,9 +9,7 @@ using namespace ChunkSystem;
 #include "StdSimple.h"
 #include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-
-
-
+// include: c:\slayer\PC
 
 
 
@@ -443,7 +443,7 @@ template void TArray<ChunkSystem::TChunkMeshTemplate>::SetLength(int, ChunkSyste
 template TControllerInterface<ChunkSystem::TBreakTrait::TType, ChunkSystem::TBreakTrait>::~TControllerInterface();
 // STUB: SHH 0x104fef50 ?Add@?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@QAEHABUTChunkMeshTemplate@ChunkSystem@@@Z // Verify the shared template with this element type.
 template int TArray<ChunkSystem::TChunkMeshTemplate>::Add(ChunkSystem::TChunkMeshTemplate const&);
-// STUB: SHH 0x104ff4c0 ??$Prop_AddGrpList__@UTChunkMeshTemplate@ChunkSystem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@FG0H@Z // Verify the chunk mesh group-list instantiation.
+// FUNCTION: SHH 0x104ff4c0 ??$Prop_AddGrpList__@UTChunkMeshTemplate@ChunkSystem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@FG0H@Z // Verify the chunk mesh group-list instantiation.
 // STUB: SHH 0x10500190 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTChunkMeshTemplate@ChunkSystem@@@@UTChunkMeshTemplate@ChunkSystem@@UTProperty_GroupInterface@@PAU23@@@MBEAAU?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@QAX@Z // Verify the shared template with this element type.
 template TArray<ChunkSystem::TChunkMeshTemplate>& TPropertyTemplateBase<TProperty_GroupList<ChunkSystem::TChunkMeshTemplate>, ChunkSystem::TChunkMeshTemplate, TProperty_GroupInterface, ChunkSystem::TChunkMeshTemplate*>::GetList(void* const)const ;
 // STUB: SHH 0x105001f0 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTChunkMeshTemplate@ChunkSystem@@@@UTChunkMeshTemplate@ChunkSystem@@UTProperty_GroupInterface@@PAU23@@@MBEAAUTChunkMeshTemplate@ChunkSystem@@QAXF@Z // Verify the shared template with this element type.

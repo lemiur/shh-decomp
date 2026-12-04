@@ -117,7 +117,7 @@ struct IStreamedCinematicManager : public IEntity
 	void CinObjects_Elapse(float& startFrameShotElapsed, float thisFrameElapsed, float thisTickOnly);
 	void ElapseCamera(int iShotIndex, float fElapsed);
 	TResource<HavokAnimationAPI::THavokAnimData> QueryObjectTargetMatrix(int iObjectIndex, int iShotIndex, float time, bool isSkinned, TMatrix4& matrix);
-	bool HasCinematic() const;
+	bool HasCinematic() const { return !m_strCinematicStream.IsEmpty(); } // istreamedcinematicmanager.h:124
 	bool IsCinematicLoaded() const;
 	void Pre_ElapseDirector();
 	void InitializeObjects();

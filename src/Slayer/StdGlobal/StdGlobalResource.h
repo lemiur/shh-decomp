@@ -226,7 +226,7 @@ struct TResourceManager
 	TSlayEdStreamingCacheManager* GetSlayEdStreamingCacheManager(); // stdglobalresource.cpp:1039
 	void LoadAllResources(bool bGlobalOnly); // stdglobalresource.cpp:2071
 	void LoadGlobalResources(); // stdglobalresource.cpp:2061
-	bool IsGameReinitializing(); // stdglobalresource.h:232
+	bool IsGameReinitializing() { return m_bGameReinitializing; } // stdglobalresource.h:232
 	void SetGameReinitializing(bool bReInit); // stdglobalresource.h:233
 protected:
 	static TSynchronizationEvent* s_pIOSyncEvent;
@@ -615,7 +615,7 @@ public:
 	T& operator*(); // stdglobalresource.h:560
 
 	TResource_Base* GetResourceBase() { return m_pResBase; } // stdglobalresource.h:562
-	void InvalidateMemory(); // stdglobalresource.h:565
+	void InvalidateMemory() { m_pResBase->m_flags &= ~RESOURCEFLAG_IN_MEMORY; } // stdglobalresource.h:565
 	void SetPtr(T* pData); // stdglobalresource.h:568
 
 	bool Allocate(T* data, RESOURCETYPE resourceType); // stdglobalresource.h:578

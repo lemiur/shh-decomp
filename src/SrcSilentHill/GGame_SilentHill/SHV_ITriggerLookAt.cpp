@@ -1,10 +1,10 @@
 #include "SHV_ITriggerLookAt.h"
 #include "InstanceManager.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
-
-
-
-
+#include <limits.h>
+#include "TProperty.h"
+#include "StdDynArray.hpp"
+#include "ICharacter.h"
 INSTANCE_IMPLEMENT(ITriggerLookAt, IBound) // FUNCTION: SHH 0x10e39550 // FUNCTION: SHH 0x10e39560 // FUNCTION: SHH 0x10e39570 // FUNCTION: SHH 0x10e39580 // FUNCTION: SHH 0x10e39590
 
 
@@ -19,42 +19,42 @@ ITriggerLookAt::ITriggerLookAt() : m_fFOV(115.0f), m_fDelayBeforeLook(0.0f), m_f
 {
 }
 
-void ITriggerLookAt::Prop_Serialize() // STUB: SHH 0x10e39680
+void ITriggerLookAt::Prop_Serialize() // FUNCTION: SHH 0x10e39680
 {
-	// Pending the original property registrations and defaults.
+	Parent::Prop_Serialize();
 
+	TScriptDef* pScriptDef = GetClassScriptDef();
+	TProperty* pProp;
 
+	pProp = pScriptDef->Prop_AddFlt("Char FOV", m_fFOV, 0, -1.0e38f, 1.0e38f);
+	pProp->nSlayEdPropType = 2;
+	pProp->SetHelpText("Angle from character forward to object.  Outside of this angle the character will not look at this trigger.");
 
+	pProp = pScriptDef->Prop_AddFlt("Delay before looking", m_fDelayBeforeLook, 0, -1.0e38f, 1.0e38f);
+	pProp->nSlayEdPropType = 2;
+	pProp->SetHelpText("How long to delay before looking here. Zero (0) or less means instantaneous.");
 
+	pProp = pScriptDef->Prop_AddFlt("Duration of look", m_fLookDuration, 0, -1.0e38f, 1.0e38f);
+	pProp->nSlayEdPropType = 2;
+	pProp->SetHelpText("How long to looking at our objects. Zero (0) or less means continue to look until you exit the bound.");
 
+	pProp = pScriptDef->Prop_AddBool("Track Ghosted", m_bTrackGhosted, 0);
+	pProp->nSlayEdPropType = 2;
+	pProp->SetHelpText("TRUE or (FALSE) - does the character look at our objects if they are ghosted.");
 
+	pProp = pScriptDef->Prop_AddBool("Test line of sight", m_bMustHaveLineOfSight, 0);
+	pProp->nSlayEdPropType = 2;
+	pProp->SetHelpText("TRUE or (FALSE) - is line of sight required for this item.");
 
+	pProp = pScriptDef->Prop_AddInt("Zone Priority", m_nPriority, 0, INT_MIN, INT_MAX);
+	pProp->nSlayEdPropType = 2;
+	pProp->SetHelpText("What is the priority of this zone.  If this zone overlaps another bound zone the one with the higher priority wins.");
 
+	pProp = pScriptDef->Prop_AddInstPtr("Look At Object", m_pLookAtObject, 0);
+	pProp->SetHelpText("If assigned, the character will headtrack this object instead of the ITriggerLookAt.");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pProp = pScriptDef->Prop_AddInstPtr("Blur Object", m_pBlurObject, 0);
+	pProp->SetHelpText("If assigned, the object will motion blur when looked at.");
 }
 
 void ITriggerLookAt::Event_Touch(const TEventParams_Touch& params) // STUB: SHH 0x10e398a0
@@ -158,38 +158,38 @@ ICharHeadTracker::ICharHeadTracker() : m_fFOV(115.0f), m_fLookDuration(-1.0f), m
 {
 }
 
-void ICharHeadTracker::Prop_Serialize() // STUB: SHH 0x10e3a190
+void ICharHeadTracker::Prop_Serialize() // FUNCTION: SHH 0x10e3a190
 {
-	// Pending the original property registrations and defaults.
+	Parent::Prop_Serialize();
 
+	TScriptDef* pScriptDef = GetClassScriptDef();
+	TProperty* pProp;
 
+	pProp = pScriptDef->Prop_AddFlt("Char FOV", m_fFOV, 0, -1.0e38f, 1.0e38f);
+	pProp->nSlayEdPropType = 2;
+	pProp->SetHelpText("Angle from character forward to object.  Outside of this angle the character will not look at the target character.");
 
+	pProp = pScriptDef->Prop_AddFlt("Duration of look", m_fLookDuration, 0, -1.0e38f, 1.0e38f);
+	pProp->nSlayEdPropType = 2;
+	pProp->SetHelpText("How long to looking at the target character. Zero (0) or less means continue to look until untriggered.");
 
+	pProp = pScriptDef->Prop_AddBool("Test line of sight", m_bMustHaveLineOfSight, 0);
+	pProp->nSlayEdPropType = 2;
+	pProp->SetHelpText("TRUE or (FALSE) - TRUE means line of sight is required to maintain looking at the target character.  FALSE means look always.");
 
+	pProp = pScriptDef->Prop_AddFlt("Tracking distance", m_fTrackingDistance, 0, -1.0e38f, 1.0e38f);
+	pProp->nSlayEdPropType = 2;
+	pProp->SetHelpText("Max tracking distance in inches.");
 
+	pProp = pScriptDef->Prop_AddInt("Zone Priority", m_nPriority, 0, INT_MIN, INT_MAX);
+	pProp->nSlayEdPropType = 2;
+	pProp->SetHelpText("What is the priority of this zone.  If this zone overlaps another bound zone the one with the higher priority wins.");
 
+	pProp = pScriptDef->Prop_AddInstPtr("Char doing the looking", m_pTracker, 0);
+	pProp->SetHelpText("This character is the one doing the headtracking.  [none] mean the player character.");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pProp = pScriptDef->Prop_AddInstPtr("Look At Character", m_pTracked, 0);
+	pProp->SetHelpText("This is the character that will be looked at. [none] means the player character.");
 }
 
 void ICharHeadTracker::Trigger() // STUB: SHH 0x10e3a380

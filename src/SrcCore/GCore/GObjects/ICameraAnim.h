@@ -77,7 +77,7 @@ struct TAnimatedCameraPotentialPathSet
 
 	TAnimatedCameraPotentialPath& GetPotentialPath(int ndx) { ASSERT(ndx >= 0 && ndx < m_numPotentialPaths); return m_potentialPaths[ndx]; }
 	int GetRelativeToCharacterID() const;
-	void SetRelativeToCharacterID(int charID) const;
+	void SetRelativeToCharacterID(int charID) const { const_cast<TAnimatedCameraPotentialPathSet*>(this)->m_relativeToCharacterID = charID; }
 protected:
 	float m_obscureCollisionRayLength;
 	bool m_choosingLeastObscuredEnabled;
@@ -89,7 +89,7 @@ protected:
 
 struct TCameraPlaying
 {
-	TCameraPlaying();
+	TCameraPlaying() : m_camAnim(-1), m_path(0), m_totalDuration(0.0f), m_animStartAt(0.0f), m_animEndAt(0.0f), m_tweenInStartAt(0.0f), m_tweenInEndAt(0.0f), m_tweenOutStartAt(0.0f), m_tweenOutEndAt(0.0f), m_interpType(ITP_LINEAR), m_elapsedTime(0.0f), m_relativeToCharacterID(0), m_isRunning(false) {} // icameraanim.h:100
 	ICharacter* GetCharacterYouAreRelativeTo() const;
 	int m_camAnim;
 	TResource<HavokAnimationAPI::THavokAnimData> m_animationHandle;
