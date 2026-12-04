@@ -6,7 +6,7 @@
 #include "MeshProperties.h"
 #include "../../GMesh/GMMeshSpec.h"
 #include "../../../Slayer/Standard/TXMLPropertyFormatter.hpp"
-
+#include "BreakProperties.h"
 struct TGMMesh;
 struct TRndMeshRef;
 namespace physics { struct TRigidBody; }
@@ -74,9 +74,9 @@ public:
 // The members' offsets in the comments are the PC ones (the X360 ones are 0x10 lower).
 struct IMesh : public IEntity /* +0x0 */ {
 	INSTANCE_DECLARE(IMesh, IEntity, false)
-	// ChunkSystem::TBreakController m_breakController (breakproperties.h). Its base TControllerInterface<>
-	// is in TProperty.h, which does not define it yet; its 0x14 bytes are held here until it does.
-	unsigned char unk220[0x14]; /* +0x220 */
+	ChunkSystem::TBreakController m_breakController; /* +0x220 */
+	// The breakable state of a mesh: its trait and damage threshold (breakproperties.h).
+
 	TGMMeshSpec mesh; /* +0x234 */
 	TGMMesh* m_pMesh; /* +0x28C */
 	struct TSubMeshLink {
