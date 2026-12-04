@@ -160,6 +160,7 @@ struct TAIBrain
 	void Set_Leader(unsigned int hLeader) { m_hLeader = hLeader; }
 	void Set_CanAttackMelee(bool bCanAttack) { m_bCanAttackMelee = bCanAttack; }
 	static void Script_Setup();
+	bool Get_TargetVisibleRecently() const { return m_bTargetVisibleRecently; }
 	struct TDebugLine
 	{
 		TRGB color; /* +0x000 */
@@ -301,6 +302,6 @@ public:
 	EAITargetType Get_TargetType() const { return m_eTargetType; }
 	void Set_StalkMode(EAIStalkMode eStalkMode) { m_eStalkMode = eStalkMode; }
 	void Set_AttackZoneTarget(EAIAttackQuadrant quadrant, int target) { m_AttackZones[quadrant] = target; }
+	bool Get_TargetVisibleFromEye() const { return m_bTargetVisibleFromEye; }
 }; // sizeof 0x2C0
-
 #endif
