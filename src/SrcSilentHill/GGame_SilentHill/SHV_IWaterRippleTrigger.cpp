@@ -316,3 +316,10 @@ template void opt::UninitializedCopy<TWaterRippleCharacterData*, TWaterRippleCha
 template void opt::Move<TWaterRippleCharacterData*, TWaterRippleCharacterData*>(TWaterRippleCharacterData*, TWaterRippleCharacterData*, TWaterRippleCharacterData*);
 // FUNCTION: SHH 0x10e43990 ??$placement_new@UTWaterRippleCharacterData@@U1@@@YAPAUTWaterRippleCharacterData@@PAXABU0@@Z
 template TWaterRippleCharacterData* placement_new<TWaterRippleCharacterData, TWaterRippleCharacterData>(void*, const TWaterRippleCharacterData&);
+
+// FUNCTION: SHH 0x10e40ab0 ??_GIWaterRipplePoint@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e40c20 ??_GIWaterRippleTrigger@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e40cd0 ??1TWaterRippleCharacterData@@QAE@XZ
+// FUNCTION: SHH 0x10e43880 ??$UninitializedCopy@PAUTWaterRippleParticleData@@PAU1@@opt@@YAXPAUTWaterRippleParticleData@@00@Z
+// FUNCTION: SHH 0x10e43a20 ??$MoveOpt@PAUTWaterRippleParticleData@@PAU1@@detail@opt@@YAXPAUTWaterRippleParticleData@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10e43e80 ??_G?$TScriptDefTemplate@UIWaterRippleTrigger@@@@UAEPAXI@Z

@@ -450,3 +450,9 @@ template void TArray<TXML2DGridLocation>::Add<TXML2DGridLocation const*>(TXML2DG
 // FUNCTION: SHH 0x10e68360 ??$MoveOpt@PAUTXMLFocusPointref@@PAU1@@detail@opt@@YAXPAUTXMLFocusPointref@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10e68500 ??$UninitializedCopy@PAUTMXLFocusPointBlock@@PAU1@@opt@@YAXPAUTMXLFocusPointBlock@@00@Z
 // FUNCTION: SHH 0x10e686d0 ??$MoveOpt@PAUTMXLFocusPointBlock@@PAU1@@detail@opt@@YAXPAUTMXLFocusPointBlock@@00U?$IsPODTag@$0A@@01@@Z
+
+#include "SHV_IInvestigationFocus.h"
+#include "StdRTTI.h"
+
+// FUNCTION: SHH 0x10e64a90 ??$rtti_cast@UIInvestigationFocusPoint@@@@YAPAUIInvestigationFocusPoint@@PAUTRTTI@@@Z
+template IInvestigationFocusPoint* rtti_cast<IInvestigationFocusPoint>(TRTTI*);

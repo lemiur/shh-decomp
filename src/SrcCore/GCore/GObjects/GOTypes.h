@@ -295,4 +295,13 @@ struct TCollisionResponseParams {
 	TCollisionResponseParams(const TVector&, const TVector&, const TRotation&);
 }; // sizeof 0x80
 
+struct TEventParams_UnTouch
+{
+	IObject* m_pObject;
+	int m_handle;
+	int m_subIndex;
+	const physics::TCollisionRep* m_rep;
+	const physics::TCollisionRep* m_otherRep;
+};
+
 #endif
