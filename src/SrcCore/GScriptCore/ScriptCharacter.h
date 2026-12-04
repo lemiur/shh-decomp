@@ -36,14 +36,14 @@ struct TScrWatch
 	int offset;
 	char* pDesc;
 	TScrWatch();
-	TScrWatch(int _index, TScrWatch::TVarType _type, int _offset, char* _pDesc);
-	static void Internal_AddWatch(int index, void* pStartAddress, bool& variable, char* pDesc, TArray<TScrWatch>& dList);
-	static void Internal_AddWatch(int index, void* pStartAddress, int& variable, char* pDesc, TArray<TScrWatch>& dList);
+	TScrWatch(int _index, TScrWatch::TVarType _type, int _offset, char* _pDesc) : index(_index), type(_type), offset(_offset), pDesc(_pDesc) {}
+	static void Internal_AddWatch(int index, void* pStartAddress, bool& variable, char* pDesc, TArray<TScrWatch>& dList) { dList.Add(TScrWatch(index, type_bool, (char*)&variable - (char*)pStartAddress, pDesc)); }
+	static void Internal_AddWatch(int index, void* pStartAddress, int& variable, char* pDesc, TArray<TScrWatch>& dList) { dList.Add(TScrWatch(index, type_slong, (char*)&variable - (char*)pStartAddress, pDesc)); }
 	static void Internal_AddWatch(int, void*, char*&, char*, TArray<TScrWatch>&);
 	static void Internal_AddWatch(int index, void* pStartAddress, float& variable, char* pDesc, TArray<TScrWatch>& dList);
 	static void Internal_AddWatch(int, void*, TScrCollision*&, char*, TArray<TScrWatch>&);
 	static void Internal_AddWatch(int, void*, TScrScript*&, char*, TArray<TScrWatch>&);
-	static void Internal_AddWatch(int index, void* pStartAddress, ScriptTimer& variable, char* pDesc, TArray<TScrWatch>& dList);
+	static void Internal_AddWatch(int index, void* pStartAddress, ScriptTimer& variable, char* pDesc, TArray<TScrWatch>& dList) { dList.Add(TScrWatch(index, type_timer, (char*)&variable - (char*)pStartAddress, pDesc)); }
 };
 
 namespace scripting { struct TSequence; }
@@ -746,7 +746,7 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	void CombatBound_SetEnabled(bool enable);
 	void AI_NotifySound(int eStimType, float volume, bool bTrackNoisemaker, int* pOptionalID, TVector* pOptionalLocation, bool bRequireLOS);
 	void AI_Log(const TString& str);
-	TAIBrain& AI_GetBrain();
+	TAIBrain& AI_GetBrain(); TAIAttributes& AI_GetAttributes();
 	int AI_GetTargetCharClass();
 	int AI_GetDestinationHint();
 	void AI_GetPositionOfTarget(TVector& position);

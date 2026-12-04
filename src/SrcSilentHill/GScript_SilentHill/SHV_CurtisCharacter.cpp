@@ -67,6 +67,28 @@ void char_script_Curtis::AddStates() // FUNCTION: SHH 0x108fc6e0
 void char_script_Curtis::PreCache() // FUNCTION: SHH 0x108fc790
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); }
 
+void char_script_Curtis::InitScript() // FUNCTION: SHH 0x108fc7b0
+{
+	parent::InitScript();
+	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis);
+	c.Health_InitialSetup(150.0f, 150.0f);
+	c.Health_SetCritical(18.0f);
+	c.iCurrentWatch = 5;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, c.bSawMotorIsOn, "c.bSawMotorIsOn", m_watchList);
+	c.iWatchSeparator = c.iCurrentWatch;
+	c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, c.bSawIdleSoundOn, "c.bSawIdleSoundOn", m_watchList);
+	c.iWatchSeparator = c.iCurrentWatch;
+	c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, c.bSawHeavySoundOn, "c.bSawHeavySoundOn", m_watchList);
+	c.iWatchSeparator = c.iCurrentWatch;
+	c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, c.tTauntCooldown, "c.tTauntCooldown", m_watchList);
+	c.iWatchSeparator = c.iCurrentWatch;
+	c.bLastWatchWasSeparator = false;
+	c.baseGrowingBoundSet = c.GrowingBound_Create(c.CharacterBound_GetRadius() * 3.0, 0.0f, 6, 0.0f);
+}
+
 void char_script_Curtis::InitInLevel() // FUNCTION: SHH 0x108fc9b0
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); }
 

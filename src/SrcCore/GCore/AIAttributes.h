@@ -162,7 +162,7 @@ struct TAIAttributes
 	bool Get_AutoDecayAwareness(); // aiattributes.h:263
 	float Get_AwarenessDecayTimeWhenAlert(); // aiattributes.h:264
 	float Get_AwarenessDecayTimeWhenSuspicious(); // aiattributes.h:265
-	float Get_OuterAttackZoneRadius(); // aiattributes.h:271
+	float Get_OuterAttackZoneRadius() { return m_Data.m_fOuterAttackZoneRadius; } // aiattributes.h:271
 	void Set_OuterAttackZoneRadius(float fRadius); // aiattributes.h:272
 	float Get_InnerAttackZoneRadius(); // aiattributes.h:273
 	void Set_InnerAttackZoneRadius(float fRadius); // aiattributes.h:274
@@ -215,7 +215,7 @@ struct TAIAttributes
 	float Get_MinDistForRangedAttacks(); // aiattributes.h:348
 	void Set_MinDistForRangedAttacks(float);
 	float Get_Accuracy(); // aiattributes.h:351
-	void Set_Accuracy(float fAccuracy); // aiattributes.h:352
+	void Set_Accuracy(float fAccuracy) { m_Data.m_fAccuracy = fAccuracy; } // aiattributes.h:352
 	float Get_SplineGen_TanOffsetInchesPerFootPerSecond(); // aiattributes.h:358
 	void Set_SplineGen_TanOffsetInchesPerFootPerSecond(float);
 	float Get_SplineGen_MaxTanDistance(); // aiattributes.h:360

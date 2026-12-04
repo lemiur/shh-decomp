@@ -183,6 +183,7 @@ extern short sq_idx_GA_Sepul_GrappleStruggleLoop;
 extern short sq_idx_GR_Asph_GrappleP2;
 extern short sq_idx_Human_Cower_Loop;
 extern short sq_idx_Human_R3_Fear_Loop;
+extern short sq_idx_Human_R3_Fear_In;
 extern short sq_idx_JDG_Back_Idle;
 extern short sq_idx_JDG_Front_LookUp_Idle;
 extern short sq_idx_JDG_Front_Read_LeftPage;

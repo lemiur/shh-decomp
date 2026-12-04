@@ -6,43 +6,43 @@ bool char_script_Sheriff::m_unDeadStripped;
 #include "SHV_HumanState_Wade.h"
 #include "SHV_HumanState_Precision.h"
 
-SCRIPT_CHARACTER_CLASS_INFO(char_script_Sheriff) // FUNCTION: SHH 0x109144a0 // STUB: SHH 0x10914520 // Needs the generated class resource and bone group registration.
-	// Needs the generated class resource and bone group registration.
+SCRIPT_CHARACTER_CLASS_INFO(char_script_Sheriff) // FUNCTION: SHH 0x109144a0 // FUNCTION: SHH 0x10914520
+
+	m_classInfo->m_attackTable.Add("a_Human");
+	m_classInfo->m_reactionTable.Add("r_Human");
+	m_classInfo->m_reactionTable.Add("r_projectile");
+	m_classInfo->m_dodgeTable.Add("d_Human");
+	m_classInfo->m_bodyTable = "b_Human";
+	m_classInfo->m_soundTable = "s_Human";
+
+	m_classInfo->m_charType2 = "Sheriff";
+
+	m_classInfo->m_categories.Add("HumanMale");
 
 
 
 
 
 
+	RegisterBoneGroup(1, "upperBody");
+	RegisterBoneGroup(2, "lowerBody");
+	RegisterBoneGroup(14, "face_head");
+	RegisterBoneGroup(3, "lArm");
+	RegisterBoneGroup(4, "rArm");
+	RegisterBoneGroup(5, "lHand");
+	RegisterBoneGroup(6, "rHand");
+	RegisterBoneGroup(7, "fullBody");
 
 
 
 
+	RegisterBoneGroup(10, "face_eyeballs");
+	RegisterBoneGroup(11, "face_brows");
+	RegisterBoneGroup(12, "face_eyelids");
+	RegisterBoneGroup(13, "face_mouth");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	FacialAnimation_Setup("wheeler_MeshAnim_EyeBalls", "wheeler_MeshAnim_EyeBrows", "wheeler_MeshAnim_Eyes", "wheeler_MeshAnim_Mouth", "wheeler_MeshAnim_Head");
+	FacialAnimation_SetupHeadTracking("bind_spine3", "bind_head", "", "");
 
 }
 
@@ -58,11 +58,14 @@ void char_script_Sheriff::AddStates() // FUNCTION: SHH 0x109146e0
 
 void char_script_Sheriff::PreCache() // FUNCTION: SHH 0x10914830
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff); }
-void char_script_Sheriff::InitScript() // STUB: SHH 0x10914850 // Needs the generated character state, script body, or class metadata.
+void char_script_Sheriff::InitScript() // FUNCTION: SHH 0x10914850
 {
 
 
 
+	parent::InitScript();
+	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
+	c.Health_InitialSetup(150.0f, 150.0f);
 
 
 
@@ -71,6 +74,7 @@ void char_script_Sheriff::InitScript() // STUB: SHH 0x10914850 // Needs the gene
 
 
 
+	c.Health_SetCritical(10.0f);
 
 
 
@@ -78,11 +82,7 @@ void char_script_Sheriff::InitScript() // STUB: SHH 0x10914850 // Needs the gene
 
 
 
-
-
-
-
-
+	c.iCurrentWatch = 5;
 }
 
 void char_script_Sheriff::InitInLevel() // FUNCTION: SHH 0x109148b0
@@ -170,17 +170,17 @@ void char_script_Sheriff::HandleWoundDamageType(bool& bHandled, EAICharClass& at
 
 
 
-void char_script_Sheriff::TickStateManager(float elapsed) // STUB: SHH 0x10914e80 // Needs the generated character state, script body, or class metadata.
+void char_script_Sheriff::TickStateManager(float elapsed) // FUNCTION: SHH 0x10914e80
 {
 
+	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
 
+	c.UpdateVariables(elapsed);
 
-
-
-
-
-
-
+	parent::TickStateManager(elapsed);
+	if (c.bFirstScriptTick)
+		c.ExecuteFirstScriptTick(elapsed);
+	c.ExecuteConditionalScripts(elapsed);
 
 }
 
@@ -235,19 +235,19 @@ void char_script_Sheriff::ExecuteFirstScriptTick(float elapsed) // STUB: SHH 0x1
 
 
 
-void char_script_Sheriff::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x10915150 // Needs the generated character state, script body, or class metadata.
+void char_script_Sheriff::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10915150
 {
-	parent::ExecuteConditionalScripts(elapsed);
+
+
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
-	// The generated script reads health points without using the result.
-	c.Health_GetPoints();
 
 
 
 
 
+	parent::ExecuteConditionalScripts(elapsed);
 
-
+	if (c.Health_GetPoints() > 0.0f) { /* No character-specific script in this branch. */ }
 
 
 
