@@ -303,13 +303,13 @@ int TWeaponManager::GetWeaponEquipType(int idx) // FUNCTION: SHH 0x1044fa80
 
 
 
-
-
-
-
-
-
-
+TString TWeaponManager::GetWeaponName(int idx) // FUNCTION: SHH 0x1044fd20
+{
+	TString unk1("");
+	if (idx > -1 && idx < m_CurrentLevelWeapons.Length())
+		unk1 = m_CurrentLevelWeapons.At(idx).m_name;
+	return unk1;
+}
 
 
 

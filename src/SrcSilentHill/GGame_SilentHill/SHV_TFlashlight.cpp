@@ -94,8 +94,14 @@ TFlashlight::TFlashlight() // STUB: SHH 0x10e4bf80 // the EH unwind funclet diff
 	m_dTargetLightEffects.Clear();
 }
 
-TFlashlight::~TFlashlight() // STUB: SHH 0x10e4c1b0
+TFlashlight::~TFlashlight() // STUB: SHH 0x10e4c1b0 // The cleanup calls agree. The frame and first unwind funclet differ from retail.
 {
+	if (m_omniProp.m_pOmniLight)
+		m_omniProp.m_pOmniLight->MarkForDeletion();
+	if (m_pLight)
+		m_pLight->MarkForDeletion();
+	if (m_pSpotLight)
+		m_pSpotLight->MarkForDeletion();
 }
 
 void TFlashlight::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e4c2d0 // the PC frame keeps unused 0x80-byte locals
@@ -324,8 +330,22 @@ void TFlashlight::SetTargetTrackObject(IObject* pObj, const TVector& originoffse
 	}
 }
 
-void TFlashlight::SetLightExclusion(ICharacter* pNewChar) // STUB: SHH 0x10e4e330
+void TFlashlight::SetLightExclusion(ICharacter* pNewChar) // FUNCTION: SHH 0x10e4e330
 {
+	bool m_bRemoveOldExclusion = false; // Original quirk: this flag remains unused.
+	ICharacter* pCurChar = m_SourceMtx.GetCharacter();
+	if (pCurChar != pNewChar)
+	{
+		m_bExcluded = false;
+		if (pCurChar)
+			RemoveLightExclusionsFromCharacter(pCurChar);
+	}
+
+	if (!m_bExcluded)
+	{
+		ExcludeLightsFromCharacter(pNewChar);
+		m_bExcluded = true;
+	}
 }
 
 void TFlashlight::ExcludeLightsFromCharacter(ICharacter* pChar) // FUNCTION: SHH 0x10e4e3a0

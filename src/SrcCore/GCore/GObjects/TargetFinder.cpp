@@ -1,7 +1,7 @@
 #include "TargetFinder.h"
 #include "ICharacter.h"
-
-
+#include "AI.h"
+#include "StdAssert.h"
 
 
 
@@ -170,28 +170,28 @@ void TTargetFinder::FindCharacters() // FUNCTION: SHH 0x106ea7c0
 }
 
 
-bool TTargetFinder::AddCharacterProspect(IObject* pObject, TGTargeterTransform& transform, TArray<TGTargetProspect>& prospectList) // STUB: SHH 0x106ea7e0 // Needs the character prospect transform and filters.
+bool TTargetFinder::AddCharacterProspect(IObject* pObject, TGTargeterTransform& transform, TArray<TGTargetProspect>& prospectList) // FUNCTION: SHH 0x106ea7e0
 {
-	// Needs the character prospect transform and filters.
+	if (pObject)
+	{
+
+
+		TGTargetProspect prospect;
+		prospect.type = GTARGETTYPE_NONE;
+		pObject->GetAsTarget(prospect, m_pMe, transform);
+		ASSERTMSG(prospect.type & GTARGETTYPE_CHARACTER, "Adding a object to the character prospect list which is not a character!");
+
+
+
+		if (prospect.type & GTARGETTYPE_CHARACTER)
+		{
+			prospectList.Add(prospect);
+			return true;
+		}
+	}
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
 
 bool TTargetFinder::AddBreakableProspect(IObject* pObject, TGTargeterTransform& transform, TArray<TGTargetProspect>& prospectList) // STUB: SHH 0x106ea8d0 // Needs the breakable object prospect filters.
 {
@@ -396,16 +396,16 @@ int TTargetFinder::GetTarget() const // STUB: SHH 0x106eb5a0 // Needs the player
 
 }
 
-void TTargetFinder::Tick(float elapsed) // STUB: SHH 0x106eb610 // Needs the PC character AI accessor and target refresh.
+void TTargetFinder::Tick(float elapsed) // FUNCTION: SHH 0x106eb610
 {
-	// Needs the PC character AI accessor and target refresh.
+	if (m_pMe->AI() && m_pMe->GetAI()->GetBrain()->Get_TargetObject() != 0)
+	{
 
-
-
-
-
+		m_idTarget = m_pMe->GetAI()->GetBrain()->Get_TargetObject();
+	}
 
 }
+
 // FUNCTION: SHH 0x106ebca0 ??0?$TArray@UTGTargetProspect@@@@QAE@XZ
 template TArray<TGTargetProspect>::TArray();
 // FUNCTION: SHH 0x106ebd20 ?Clear@?$TArray@UTGTargetProspect@@@@QAEXXZ

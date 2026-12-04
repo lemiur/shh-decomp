@@ -1,4 +1,5 @@
 #include "WpnComPack.h"
+#include "TXMLPropertyFormatter.hpp"
 
 
 
@@ -24,14 +25,13 @@
 
 
 
+TWeaponComponentPack::TWeaponComponentPack() : m_MaxNumberPacked(1), m_MaxPackedIncludesHeld(true), m_WeaponSlot(-1), m_WeaponsPerSlot(-1) // FUNCTION: SHH 0x10466920
+{
+}
 
-// TWeaponComponentPack::TWeaponComponentPack() // STUB: SHH 0x10466920 // Needs the retail control flow and member operations.
-// {
-// }
-
-// TWeaponComponentPack::~TWeaponComponentPack() // STUB: SHH 0x10466970 // Needs the retail control flow and member operations.
-// {
-// }
+TWeaponComponentPack::~TWeaponComponentPack() // FUNCTION: SHH 0x10466970
+{
+}
 
 
 
@@ -83,22 +83,22 @@ void TWeaponComponentPack::Event_Bump(const TEventParams_Bump& params, TEventOut
 }
 
 
-// bool TWeaponComponentPack::HasActionAvailable(const int actionToFulfill, void* actionData) // STUB: SHH 0x10466ad0 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentPack::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10466ad0
+{
+	if (actionToFulfill == WEAPON_ACTION_PACK)
+		return true;
+	return false;
+
+}
 
 
+bool TWeaponComponentPack::Init(IWeapon* owner) // FUNCTION: SHH 0x10466af0
+{
+	TWeaponComponentBase::Init(owner);
+	return true;
 
 
-// }
-
-
-// bool TWeaponComponentPack::Init(IWeapon* owner) // STUB: SHH 0x10466af0 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-// }
+}
 
 void TWeaponComponentPack::InitInLevel() // FUNCTION: SHH 0x10466b10
 {
@@ -141,9 +141,9 @@ void TWeaponComponentPack::WeaponStateExiting() // FUNCTION: SHH 0x10466b70
 }
 
 
-// void TWeaponComponentPack::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10466b80 // Needs the retail control flow and member operations.
-// {
-
-
-
-// }
+void TWeaponComponentPack::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10466b80
+{
+	f.XML_Attr("MaxCanPack", m_MaxNumberPacked);
+	f.XML_Attr("IncludesHeld", m_MaxPackedIncludesHeld);
+	f.XML_Attr("WeaponSlot", m_WeaponSlot);
+}

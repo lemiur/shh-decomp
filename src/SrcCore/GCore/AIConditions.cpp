@@ -113,10 +113,10 @@ void TAIConditionController_Float::Prop_Serialize(TScriptDef* pScriptDef) // STU
 
 
 
-// TAIConditionController_Var: blocked, TAIConditionController_Var needs TTestVariable (variableoperations.h)
-
-
-
+void TAIConditionController_Var::UpdateProps() // FUNCTION: SHH 0x10627060
+{
+	m_variable.UpdateProps();
+}
 
 
 

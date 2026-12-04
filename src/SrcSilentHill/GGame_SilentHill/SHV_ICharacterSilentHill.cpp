@@ -705,7 +705,7 @@ void ICharacterSilentHill::Health_Change(float delta, bool overrideGodMode, IObj
 
 
 
-void ICharacterSilentHill::Event_CineStart(IStreamedCinematicManager* cine) // STUB: SHH 0x10cd4250
+void ICharacterSilentHill::Event_CineStart(IStreamedCinematicManager* cine) // FUNCTION: SHH 0x10cd4250
 {
 	ICharacter::Event_CineStart(cine);
 	if (Inventory() && Inventory()->HeldItem())

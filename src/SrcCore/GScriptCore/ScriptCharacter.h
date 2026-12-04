@@ -12,7 +12,7 @@
 #include "../../Slayer/Standard/StdMathVector.h"
 #include "../../Slayer/Standard/StdString.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
-
+#include "../GCore/ScriptSystem.h"
 template <class T> struct TArray;
 struct TScrCollision;
 struct TScrScript;
@@ -188,8 +188,8 @@ struct TScriptCharacter : public TRTTI
 	TCharScriptData* m_scriptData;
 	static int s_currentSlot;
 	virtual ~TScriptCharacter();
-protected:
-	virtual void Setup(ICharacter* owner);
+protected: scripting::TStickyCapsule* GetStickyCapDef(const TIDString& name);
+	friend TScriptCharacter* CreateScript(ICharacter* owner); virtual void Setup(ICharacter* owner);
 	virtual void InitCollision();
 	virtual void InitStickyCapsules();
 	virtual void TickScript(float elapsed);
@@ -218,7 +218,7 @@ public:
 	void OverrideSequence(short original, short override, short& overrideVar);
 	short GetSeqIndex(scripting::TSequence* seqPtr) const;
 	scripting::TSequence* FindSequence(const char* seqName) const; scripting::TSequence* FindSequence(const TIDString& seqName) const;
-	int FindSequenceIndex(const char* seqName) const;
+	int FindSequenceIndex(const char* seqName) const; const TCollisionDef* FindCollisionDef(const TIDString& name) const; const TStickyCapsule* FindStickyCapDef(const TIDString& name) const;
 private:
 	bool LoadAnimations();
 	bool LoadScriptBoundAnimations();

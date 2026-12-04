@@ -2,7 +2,7 @@
 #include "InstanceManager.h"
 #include "../../../Slayer/Engine/eGraphics/particles/FXStripInstance.h"
 #include "../../../Slayer/Engine/eGraphics/particles/FXStripTemplate.h"
-
+#include "GO.h"
 
 
 
@@ -79,19 +79,19 @@ bool IStripFX::Init() // STUB: SHH 0x1073b4c0 // Needs the FX strip template ins
 
 
 
-void IStripFX::Tick(const TGTickParams& params) // STUB: SHH 0x1073b6a0 // Needs the strip resource ownership, tick policy, or instance spawn path.
+void IStripFX::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1073b6a0
 {
+	Parent::Tick(params);
 
-
-
+	m_pInstance->Tick(params.elapsed, Mtx_GetWorld());
 }
 
 
 
-void IStripFX::RenderSetup(const TGTickParams& params) // STUB: SHH 0x1073b6f0 // Needs the strip resource ownership, tick policy, or instance spawn path.
+void IStripFX::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x1073b6f0
 {
-
-
+	if (m_pInstance)
+		m_pInstance->Render(m4Identity, m4Identity, 0.0f);
 }
 
 
@@ -146,36 +146,36 @@ bool IStripFX::PreCache(const char* texturePath, int frames) // FUNCTION: SHH 0x
 
 
 
-IStripFX* IStripFX::SpawnBegin(TResource<TFXStripTemplate>& pTemplate) // STUB: SHH 0x1073b7b0 // Needs the game instance spawn path.
+IStripFX* IStripFX::SpawnBegin(TResource<TFXStripTemplate>& pTemplate) // FUNCTION: SHH 0x1073b7b0
 {
-	// Needs the game instance spawn path.
-	return 0;
-
-
+	IStripFX* pStrip = static_cast<IStripFX*>(TGO::Object_SpawnBegin(GetClassScriptDef()));
+	pStrip->m_pTemplate = pTemplate;
+	pStrip->m_pInstance = pTemplate->CreateInstance(pTemplate);
+	return pStrip;
 }
 
 
 
-IStripFX* IStripFX::Spawn(TResource<TFXStripTemplate>& pTemplate) // STUB: SHH 0x1073b810 // Needs the post-spawn initialization path.
+IStripFX* IStripFX::Spawn(TResource<TFXStripTemplate>& pTemplate) // FUNCTION: SHH 0x1073b810
 {
-	// Needs the post-spawn initialization path.
+	IStripFX* pStrip = static_cast<IStripFX*>(TGO::Object_SpawnBegin(GetClassScriptDef()));
+	pStrip->m_pTemplate = pTemplate;
+	pStrip->m_pInstance = pTemplate->CreateInstance(pTemplate);
+	if (TGO::Object_SpawnEnd(pStrip, 0, m4Identity, true))
+		return pStrip;
 	return 0;
-
-
-
-
 }
 
 
 
-IStripFX* IStripFX::SpawnCustom(TResource<TFXStripTemplate>& pTemplate, TFXStripInstance* pInstance) // STUB: SHH 0x1073b890 // Needs the custom FX instance ownership path.
+IStripFX* IStripFX::SpawnCustom(TResource<TFXStripTemplate>& pTemplate, TFXStripInstance* pInstance) // FUNCTION: SHH 0x1073b890
 {
-	// Needs the custom FX instance ownership path.
+	IStripFX* pStrip = static_cast<IStripFX*>(TGO::Object_SpawnBegin(GetClassScriptDef()));
+	pStrip->m_pTemplate = pTemplate;
+	pStrip->m_pInstance = pInstance;
+	if (TGO::Object_SpawnEnd(pStrip, 0, m4Identity, true))
+		return pStrip;
 	return 0;
-
-
-
-
 }
 
 
@@ -200,7 +200,7 @@ void IStripFX::MoveToNewPositions(const TVector& startPos, const TVector& endPos
 // FUNCTION: SHH 0x1073c310 ?GetTypeInfo@?$TScriptDefTemplate@UIStripFX@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1073c340 ?CreateDefaultInstance@?$TScriptDefTemplate@UIStripFX@@@@MAEPAUIInstance@@XZ
 
-// STUB: SHH 0x1073bd20 ??C?$TResource@UTFXStripTemplate@@@@QAEPAUTFXStripTemplate@@XZ // Needs the strip resource ownership, tick policy, or instance spawn path.
+// STUB: SHH 0x1073bd20 ??C?$TResource@UTFXStripTemplate@@@@QAEPAUTFXStripTemplate@@XZ // The bytes agree with relocations masked. The resource assertion referent still differs.
 template TFXStripTemplate* TResource<TFXStripTemplate>::operator->();
 
 // STUB: SHH 0x1073be80 ?Free@?$TResource@UTFXStripTemplate@@@@QAE_N_N@Z // Needs the strip resource ownership, tick policy, or instance spawn path.

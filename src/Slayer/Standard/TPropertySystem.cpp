@@ -382,27 +382,27 @@ void TPropertySystem::BuildCurrentNamespace() // FUNCTION: SHH 0x100d3e90
 }
 
 
-const char* TPropertySystem::GetDescription(const char* pszDesc) // STUB: SHH 0x100d9fc0 // Verify the sorted description table and local-static referents.
+const char* TPropertySystem::GetDescription(const char* pszDesc) // STUB: SHH 0x100d9fc0 // The string temporaries use different stack slots, changing the unwind record.
 {
-	const char* pszReturn = pszDesc;
 	TString& strCurrentNamespace = GetCurrentNamespace();
+
 	if (!strCurrentNamespace.IsEmpty())
 	{
 		static TArraySorted<TString, int> s_aSortedArray;
 		TString strName = strCurrentNamespace + TString(pszDesc);
 
-		pszReturn = *strName;
-		unsigned int nKey = reinterpret_cast<unsigned int>(pszReturn);
 
-		if (!s_aSortedArray.Contains(nKey))
+		if (!s_aSortedArray.Contains(reinterpret_cast<int>(*strName)))
 		{
-
-
-			s_aSortedArray.Add(nKey, strName);
+			s_aSortedArray.Add(reinterpret_cast<int>(*strName), strName);
 		}
+
+
+		return *strName;
 	}
-	return pszReturn;
+	return pszDesc;
 }
+
 
 TProperty* TPropertySystem::Prop_AddBool(const char* pFieldName, bool& field, unsigned short flags) // FUNCTION: SHH 0x100e0a60
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1242,7 +1242,7 @@ void TPropertySystem::Prop_AddFltrGrp_End() // FUNCTION: SHH 0x100cb010
 #include "StdMathInclude.h"
 #include "StdColor.h"
 #include "StdIDString.hpp"
-#include "StdMathMatrix.h"
+#include "PC/StdMathMatrix_pc.hpp"
 #include "TColorModel.h"
 
 struct TProperty_FlagBit;
@@ -1328,7 +1328,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100cb700 ??0?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@QAE@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cb720 ??0TRGB@@QAE@XZ // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100cb740 ??0TRGB@@QAE@ABU0@@Z // Supporting template or compiler-generated code is pending.
-// STUB: SHH 0x100cb760 ??8TRGB@@QBE_NABU0@@Z // Supporting template or compiler-generated code is pending.
+// FUNCTION: SHH 0x100cb760 ??8TRGB@@QBE_NABU0@@Z
 // FUNCTION: SHH 0x100cb7e0 ?GetRTTI@TProperty_Color@@SA?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x100cb800 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cb850 ?Serialize@?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
@@ -1410,8 +1410,8 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100ccf60 ?Constrain@?$TPropertyTemplateBase@UTProperty_Vector@@UTVector@@UTProperty@@U2@@@UAEXPAXF@Z
 // FUNCTION: SHH 0x100ccfe0 ?GetList@?$TPropertyTemplateBase@UTProperty_Vector@@UTVector@@UTProperty@@U2@@@MBEAAU?$TArray@UTVector@@@@QAX@Z
 // FUNCTION: SHH 0x100cd030 ??0?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@QAE@XZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100cd050 ??9TVector@@QBE_NABU0@@Z // Supporting template or compiler-generated code is pending.
-// STUB: SHH 0x100cd0d0 ??8TMatrix4@@QBE_NABU0@@Z // Supporting template or compiler-generated code is pending.
+// FUNCTION: SHH 0x100cd050 ??9TVector@@QBE_NABU0@@Z
+// FUNCTION: SHH 0x100cd0d0 ??8TMatrix4@@QBE_NABU0@@Z
 // FUNCTION: SHH 0x100cd280 ?GetRTTI@TProperty_Transform@@SA?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x100cd2a0 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cd2f0 ?Serialize@?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
@@ -1573,10 +1573,10 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100cf110 ?Allocate@?$TArray@M@@CAPAMH@Z // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100cf140 ??$DestroyOpt@PAM@detail@opt@@YAXPAM0U?$IsPODTag@$00@01@@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100cf150 ?Allocate@?$TArray@UTRGB@@@@CAPAUTRGB@@H@Z // Container instantiation or its optimized code shape is pending.
-// STUB: SHH 0x100cf180 ??$DestroyOpt@PAUTRGB@@@detail@opt@@YAXPAUTRGB@@0U?$IsPODTag@$00@01@@Z // Supporting template or compiler-generated code is pending.
+// FUNCTION: SHH 0x100cf180 ??$DestroyOpt@PAUTRGB@@@detail@opt@@YAXPAUTRGB@@0U?$IsPODTag@$00@01@@Z
 // FUNCTION: SHH 0x100cf190 ?Allocate@?$TArray@UTColorModel@@@@CAPAUTColorModel@@H@Z // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100cf1d0 ?Allocate@?$TArray@UTMatrix4@@@@CAPAUTMatrix4@@H@Z // Container instantiation or its optimized code shape is pending.
-// STUB: SHH 0x100cf200 ??$DestroyOpt@PAUTMatrix4@@@detail@opt@@YAXPAUTMatrix4@@0U?$IsPODTag@$00@01@@Z // Supporting template or compiler-generated code is pending.
+// FUNCTION: SHH 0x100cf200 ??$DestroyOpt@PAUTMatrix4@@@detail@opt@@YAXPAUTMatrix4@@0U?$IsPODTag@$00@01@@Z
 // FUNCTION: SHH 0x100cf210 ?Allocate@?$TArray@U?$TControllerInterface@HX@@@@CAPAU?$TControllerInterface@HX@@H@Z // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100cf240 ??_GTIDString@@QAEPAXI@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100cf270 ??_GTColorModel@@QAEPAXI@Z // Supporting template or compiler-generated code is pending.
@@ -1588,8 +1588,8 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100cf380 ??$UninitializedCopyOpt@PA_NPA_N@detail@opt@@YAXPA_N00U?$IsPODTag@$00@01@@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100cf3b0 ??$UninitializedCopyOpt@PAFPAF@detail@opt@@YAXPAF00U?$IsPODTag@$00@01@@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100cf3e0 ??$UninitializedCopyOpt@PAMPAM@detail@opt@@YAXPAM00U?$IsPODTag@$00@01@@Z // Supporting template or compiler-generated code is pending.
-// STUB: SHH 0x100cf410 ??$UninitializedCopyOpt@PAUTRGB@@PAU1@@detail@opt@@YAXPAUTRGB@@00U?$IsPODTag@$00@01@@Z // Supporting template or compiler-generated code is pending.
-// STUB: SHH 0x100cf450 ??$UninitializedCopyOpt@PAUTMatrix4@@PAU1@@detail@opt@@YAXPAUTMatrix4@@00U?$IsPODTag@$00@01@@Z // Supporting template or compiler-generated code is pending.
+// FUNCTION: SHH 0x100cf410 ??$UninitializedCopyOpt@PAUTRGB@@PAU1@@detail@opt@@YAXPAUTRGB@@00U?$IsPODTag@$00@01@@Z
+// FUNCTION: SHH 0x100cf450 ??$UninitializedCopyOpt@PAUTMatrix4@@PAU1@@detail@opt@@YAXPAUTMatrix4@@00U?$IsPODTag@$00@01@@Z
 // FUNCTION: SHH 0x100cf490 ??$MoveOpt@PBD@detail@opt@@YAXPAPBD00U?$IsPODTag@$00@01@@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100cf4c0 ??$placement_new@UTIDString@@U1@@@YAPAUTIDString@@PAXABU0@@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100cf4f0 ??$MoveOpt@H@detail@opt@@YAXPAH00U?$IsPODTag@$00@01@@Z // Supporting template or compiler-generated code is pending.
@@ -1597,14 +1597,14 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100cf550 ??$MoveOpt@_N@detail@opt@@YAXPA_N00U?$IsPODTag@$00@01@@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100cf570 ??$MoveOpt@F@detail@opt@@YAXPAF00U?$IsPODTag@$00@01@@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100cf5a0 ??$MoveOpt@M@detail@opt@@YAXPAM00U?$IsPODTag@$00@01@@Z // Supporting template or compiler-generated code is pending.
-// STUB: SHH 0x100cf5d0 ??$MoveOpt@UTRGB@@@detail@opt@@YAXPAUTRGB@@00U?$IsPODTag@$00@01@@Z // Supporting template or compiler-generated code is pending.
-// STUB: SHH 0x100cf610 ??$MoveOpt@UTMatrix4@@@detail@opt@@YAXPAUTMatrix4@@00U?$IsPODTag@$00@01@@Z // Supporting template or compiler-generated code is pending.
+// FUNCTION: SHH 0x100cf5d0 ??$MoveOpt@UTRGB@@@detail@opt@@YAXPAUTRGB@@00U?$IsPODTag@$00@01@@Z
+// FUNCTION: SHH 0x100cf610 ??$MoveOpt@UTMatrix4@@@detail@opt@@YAXPAUTMatrix4@@00U?$IsPODTag@$00@01@@Z
 // FUNCTION: SHH 0x100cf640 ??$placement_new@U?$TControllerInterface@HX@@U1@@@YAPAU?$TControllerInterface@HX@@PAXABU0@@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cf660 ??$placement_new@UTPropertyInstanceInfo@@U1@@@YAPAUTPropertyInstanceInfo@@PAXABU0@@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cf680 ??DTString@@QBEPBDXZ // Supporting template or compiler-generated code is pending.
 // STUB: SHH 0x100cf690 ??8TString@@QBE_NABU0@@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100cf6c0 ??0?$TPropertySerializeTemplate@UTProperty_Bool@@_NU?$TPropertyTemplateBase@UTProperty_Bool@@_NUTProperty@@_N@@@@QAE@XZ
-// STUB: SHH 0x100cf6e0 ?ReadArrayHeader@detail@@YAHAAUTArchive@@@Z // Supporting template or compiler-generated code is pending.
+// FUNCTION: SHH 0x100cf6e0 ?ReadArrayHeader@detail@@YAHAAUTArchive@@@Z
 // FUNCTION: SHH 0x100cf770 ?ReadArrayFooter@detail@@YAXAAUTArchive@@@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100cf7d0 ?WriteArrayFooter@detail@@YAXAAUTArchive@@@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100cf910 ?Capacity@?$TArray@_N@@QBEHXZ // Container instantiation or its optimized code shape is pending.
@@ -1623,7 +1623,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100cfd10 ??1?$TPropertySerializeTemplate@UTProperty_Float@@MU?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@@@UAE@XZ
 // FUNCTION: SHH 0x100cfd20 ??_E?$TPropertySerializeTemplate@UTProperty_Float@@MU?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x100cfd50 ??0?$TPropertySerializeTemplate@UTProperty_Color@@UTRGB@@U?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@@@QAE@XZ
-// STUB: SHH 0x100cfd70 ??6@YAAAUTArchive@@AAU0@AAUTRGB@@@Z // Supporting template or compiler-generated code is pending.
+// FUNCTION: SHH 0x100cfd70 ??6@YAAAUTArchive@@AAU0@AAUTRGB@@@Z
 // FUNCTION: SHH 0x100cfeb0 ?Capacity@?$TArray@UTRGB@@@@QBEHXZ // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100cfec0 ??1?$TPropertySerializeTemplate@UTProperty_Color@@UTRGB@@U?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@@@UAE@XZ
 // FUNCTION: SHH 0x100cfed0 ??_E?$TPropertySerializeTemplate@UTProperty_Color@@UTRGB@@U?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@@@UAEPAXI@Z
@@ -1686,7 +1686,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100d1440 ?GetListLength@?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@UBEHQAX@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d1460 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@MAE_NPAXPAUTProperty@@00F@Z
 // FUNCTION: SHH 0x100d1510 ?GetListLength@?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@UBEHQAX@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d1530 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100d1530 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
 // FUNCTION: SHH 0x100d1640 ?GetListLength@?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@UBEHQAX@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d1660 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
 // FUNCTION: SHH 0x100d1760 ?GetListLength@?$TPropertyTemplateBase@UTProperty_DropList@@HUTProperty@@H@@UBEHQAX@Z // Property template or concrete property definition is pending.
@@ -1772,9 +1772,9 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100d3010 ??$UninitializedCopy@PA_NPA_N@opt@@YAXPA_N00@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100d3040 ??$UninitializedCopy@PAFPAF@opt@@YAXPAF00@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100d3070 ??$UninitializedCopy@PAMPAM@opt@@YAXPAM00@Z // Supporting template or compiler-generated code is pending.
-// STUB: SHH 0x100d30a0 ??$UninitializedCopy@PAUTRGB@@PAU1@@opt@@YAXPAUTRGB@@00@Z // Supporting template or compiler-generated code is pending.
+// FUNCTION: SHH 0x100d30a0 ??$UninitializedCopy@PAUTRGB@@PAU1@@opt@@YAXPAUTRGB@@00@Z
 // FUNCTION: SHH 0x100d30e0 ??$DestroyOpt@PAUTColorModel@@@detail@opt@@YAXPAUTColorModel@@0U?$IsPODTag@$0A@@01@@Z // Supporting template or compiler-generated code is pending.
-// STUB: SHH 0x100d3110 ??$UninitializedCopy@PAUTMatrix4@@PAU1@@opt@@YAXPAUTMatrix4@@00@Z // Supporting template or compiler-generated code is pending.
+// FUNCTION: SHH 0x100d3110 ??$UninitializedCopy@PAUTMatrix4@@PAU1@@opt@@YAXPAUTMatrix4@@00@Z
 // FUNCTION: SHH 0x100d3150 ??$DestroyOpt@PAU?$TControllerInterface@HX@@@detail@opt@@YAXPAU?$TControllerInterface@HX@@0U?$IsPODTag@$0A@@01@@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d3160 ??$Move@PAPBDPAPBD@opt@@YAXPAPBD00@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100d3190 ??$UninitializedCopyOpt@PAUTIDString@@PAU1@@detail@opt@@YAXPAUTIDString@@00U?$IsPODTag@$0A@@01@@Z // Supporting template or compiler-generated code is pending.
@@ -1784,8 +1784,8 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100d32a0 ??$Move@PA_NPA_N@opt@@YAXPA_N00@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100d32c0 ??$Move@PAFPAF@opt@@YAXPAF00@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100d32f0 ??$Move@PAMPAM@opt@@YAXPAM00@Z // Supporting template or compiler-generated code is pending.
-// STUB: SHH 0x100d3320 ??$Move@PAUTRGB@@PAU1@@opt@@YAXPAUTRGB@@00@Z // Supporting template or compiler-generated code is pending.
-// STUB: SHH 0x100d3360 ??$Move@PAUTMatrix4@@PAU1@@opt@@YAXPAUTMatrix4@@00@Z // Supporting template or compiler-generated code is pending.
+// FUNCTION: SHH 0x100d3320 ??$Move@PAUTRGB@@PAU1@@opt@@YAXPAUTRGB@@00@Z
+// FUNCTION: SHH 0x100d3360 ??$Move@PAUTMatrix4@@PAU1@@opt@@YAXPAUTMatrix4@@00@Z
 // FUNCTION: SHH 0x100d3390 ??$UninitializedCopyOpt@PAU?$TControllerInterface@HX@@PAU1@@detail@opt@@YAXPAU?$TControllerInterface@HX@@00U?$IsPODTag@$0A@@01@@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d33d0 ??$UninitializedCopyOpt@PAUTPropertyInstanceInfo@@PAU1@@detail@opt@@YAXPAUTPropertyInstanceInfo@@00U?$IsPODTag@$0A@@01@@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d3410 ??$MoveOpt@PAUTIDString@@PAU1@@detail@opt@@YAXPAUTIDString@@00U?$IsPODTag@$0A@@01@@Z // Supporting template or compiler-generated code is pending.
@@ -1897,10 +1897,10 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100d5700 ?Erase@?$TArray@M@@QAEXPAM0@Z // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100d5770 ?MoveToNewBuffer@?$TArray@M@@AAEXXZ // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100d57d0 ?Erase@?$TArray@UTRGB@@@@QAEXPAUTRGB@@0@Z // Container instantiation or its optimized code shape is pending.
-// STUB: SHH 0x100d5860 ?MoveToNewBuffer@?$TArray@UTRGB@@@@AAEXXZ // Container instantiation or its optimized code shape is pending.
+// FUNCTION: SHH 0x100d5860 ?MoveToNewBuffer@?$TArray@UTRGB@@@@AAEXXZ
 // FUNCTION: SHH 0x100d58e0 ??$Destroy@PAUTColorModel@@@opt@@YAXPAUTColorModel@@0@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100d5910 ?Erase@?$TArray@UTMatrix4@@@@QAEXPAUTMatrix4@@0@Z // Container instantiation or its optimized code shape is pending.
-// STUB: SHH 0x100d5990 ?MoveToNewBuffer@?$TArray@UTMatrix4@@@@AAEXXZ // Container instantiation or its optimized code shape is pending.
+// FUNCTION: SHH 0x100d5990 ?MoveToNewBuffer@?$TArray@UTMatrix4@@@@AAEXXZ
 // FUNCTION: SHH 0x100d5a10 ??$Destroy@PAU?$TControllerInterface@HX@@@opt@@YAXPAU?$TControllerInterface@HX@@0@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d5a20 ?SetAllocLength@?$TArray@PBD@@QAEXH@Z // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100d5b10 ??$UninitializedCopy@PAUTIDString@@PAU1@@opt@@YAXPAUTIDString@@00@Z // Supporting template or compiler-generated code is pending.
@@ -1908,8 +1908,8 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100d5c30 ?SetAllocLength@?$TArray@PAUTProperty_FlagBit@@@@QAEXH@Z // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100d5d20 ?SetAllocLength@?$TArray@F@@QAEXH@Z // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100d5e00 ?SetAllocLength@?$TArray@M@@QAEXH@Z // Container instantiation or its optimized code shape is pending.
-// STUB: SHH 0x100d5ee0 ?SetAllocLength@?$TArray@UTRGB@@@@QAEXH@Z // Container instantiation or its optimized code shape is pending.
-// STUB: SHH 0x100d5fe0 ?SetAllocLength@?$TArray@UTMatrix4@@@@QAEXH@Z // Container instantiation or its optimized code shape is pending.
+// FUNCTION: SHH 0x100d5ee0 ?SetAllocLength@?$TArray@UTRGB@@@@QAEXH@Z
+// FUNCTION: SHH 0x100d5fe0 ?SetAllocLength@?$TArray@UTMatrix4@@@@QAEXH@Z
 // FUNCTION: SHH 0x100d60c0 ??$UninitializedCopy@PAU?$TControllerInterface@HX@@PAU1@@opt@@YAXPAU?$TControllerInterface@HX@@00@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d6100 ??$UninitializedCopy@PAUTPropertyInstanceInfo@@PAU1@@opt@@YAXPAUTPropertyInstanceInfo@@00@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d6140 ??$UninitializedCopyOpt@PAUTColorModel@@PAU1@@detail@opt@@YAXPAUTColorModel@@00U?$IsPODTag@$0A@@01@@Z // Supporting template or compiler-generated code is pending.
@@ -2150,7 +2150,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100db1d0 ?Add@?$TArray@M@@QAEHABM@Z // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100db2b0 ?Add@?$TArray@UTRGB@@@@QAEHABUTRGB@@@Z // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100db3f0 ?Remove@?$TArray@UTColorModel@@@@QAE_NH@Z // Container instantiation or its optimized code shape is pending.
-// STUB: SHH 0x100db430 ?Add@?$TArray@UTMatrix4@@@@QAEHABUTMatrix4@@@Z // Container instantiation or its optimized code shape is pending.
+// FUNCTION: SHH 0x100db430 ?Add@?$TArray@UTMatrix4@@@@QAEHABUTMatrix4@@@Z
 // FUNCTION: SHH 0x100db5b0 ?Remove@?$TArray@U?$TControllerInterface@HX@@@@QAE_NH@Z // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100db5e0 ?SetLength@?$TArray@I@@QAEXHABI@Z // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100db660 ?SetLength@?$TArray@H@@QAEXHABH@Z // Container instantiation or its optimized code shape is pending.
@@ -2159,7 +2159,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100db7e0 ?SetLength@?$TArray@M@@QAEXHABM@Z // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100db8d0 ?SetLength@?$TArray@UTRGB@@@@QAEXHABUTRGB@@@Z // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100dba30 ?MoveToNewBuffer@?$TArray@UTColorModel@@@@AAEXXZ // Container instantiation or its optimized code shape is pending.
-// STUB: SHH 0x100dbab0 ?SetLength@?$TArray@UTMatrix4@@@@QAEXHABUTMatrix4@@@Z // Container instantiation or its optimized code shape is pending.
+// FUNCTION: SHH 0x100dbab0 ?SetLength@?$TArray@UTMatrix4@@@@QAEXHABUTMatrix4@@@Z
 // FUNCTION: SHH 0x100dbd60 ?SetLength@?$TArray@UTVector@@@@QAEXHABUTVector@@@Z // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100dbec0 ?Expand@?$TArray@U?$TControllerInterface@HX@@@@AAEXH@Z // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100dbf30 ?Expand@?$TArray@UTPropertyInstanceInfo@@@@AAEXH@Z // Container instantiation or its optimized code shape is pending.
@@ -2210,7 +2210,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100dc790 ?GetPropType@TProperty_Float@@UBEIXZ
 // FUNCTION: SHH 0x100dc7a0 ?GetPropTypeName@TProperty_Float@@UBEPBDXZ
 // FUNCTION: SHH 0x100dc7b0 ??$MathRange@MMM@@YAMMMM@Z // Supporting template or compiler-generated code is pending.
-// STUB: SHH 0x100dc810 ?GetUninitValue@TProperty_Float@@UBEMXZ // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100dc810 ?GetUninitValue@TProperty_Float@@UBEMXZ
 // FUNCTION: SHH 0x100dc860 ??1TProperty_Float@@UAE@XZ
 // FUNCTION: SHH 0x100dc870 ??_GTProperty_Float@@UAEPAXI@Z
 // FUNCTION: SHH 0x100dc8a0 ??0TProperty_Color@@QAE@XZ
@@ -2482,7 +2482,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100e71e0 ??$?6H@@YAAAUTArchive@@AAU0@AAU?$TArray@H@@@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100e7340 ??$?6F@@YAAAUTArchive@@AAU0@AAU?$TArray@F@@@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100e74a0 ??$?6M@@YAAAUTArchive@@AAU0@AAU?$TArray@M@@@Z // Supporting template or compiler-generated code is pending.
-// STUB: SHH 0x100e7610 ??$?6UTRGB@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTRGB@@@@@Z // Supporting template or compiler-generated code is pending.
+// FUNCTION: SHH 0x100e7610 ??$?6UTRGB@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTRGB@@@@@Z
 // FUNCTION: SHH 0x100e77d0 ??$?6I@@YAAAUTArchive@@AAU0@AAU?$TArray@I@@@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100e7930 ??$?6UTVector@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTVector@@@@@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100e7ae0 ??$?6UTMatrix4@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTMatrix4@@@@@Z // Supporting template or compiler-generated code is pending.
@@ -3030,7 +3030,7 @@ template void TPropertySerializeTemplate<TProperty_Float, float, TPropertyTempla
 template void TPropertySerializeTemplate<TProperty_Float, float, TPropertyTemplateBase<TProperty_Float, float, TProperty, float> >::SerializeItem(TArchive&, void*, void*, short);
 // FUNCTION: SHH 0x100cfcc0 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_Float@@MU?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@@@MAEXPAXF@Z
 template void TPropertySerializeTemplate<TProperty_Float, float, TPropertyTemplateBase<TProperty_Float, float, TProperty, float> >::ConstrainItem(void*, short);
-// STUB: SHH 0x100cfdb0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_Color@@UTRGB@@U?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTRGB@@@Z // Verify the recovered property-template method on this type.
+// FUNCTION: SHH 0x100cfdb0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_Color@@UTRGB@@U?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTRGB@@@Z
 template void TPropertySerializeTemplate<TProperty_Color, TRGB, TPropertyTemplateBase<TProperty_Color, TRGB, TProperty, TRGB> >::SerializeItem(TArchive&, TRGB&);
 // FUNCTION: SHH 0x100cfdf0 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_Color@@UTRGB@@U?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
 template void TPropertySerializeTemplate<TProperty_Color, TRGB, TPropertyTemplateBase<TProperty_Color, TRGB, TProperty, TRGB> >::SerializeList(TArchive&, void*, void*);
@@ -3208,7 +3208,7 @@ template void TPropertyValueTemplate<TProperty_Vector, TVector, TPropertyTemplat
 template TVector TPropertyValueTemplate<TProperty_Vector, TVector, TPropertyTemplateSerialize<TProperty_Vector, TVector, TProperty, TVector> >::GetValue(void*, short) const;
 // FUNCTION: SHH 0x100d7e40 ?SetValue@?$TPropertyValueTemplate@UTProperty_Transform@@UTMatrix4@@U?$TPropertyTemplateSerialize@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@@@UAEXPAXABUTMatrix4@@F@Z
 template void TPropertyValueTemplate<TProperty_Transform, TMatrix4, TPropertyTemplateSerialize<TProperty_Transform, TMatrix4, TProperty, TMatrix4> >::SetValue(void*, const TMatrix4&, short);
-// STUB: SHH 0x100d7e80 ?GetValue@?$TPropertyValueTemplate@UTProperty_Transform@@UTMatrix4@@U?$TPropertyTemplateSerialize@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@@@UBE?AUTMatrix4@@QAXF@Z // Verify the recovered property-template method on this type.
+// FUNCTION: SHH 0x100d7e80 ?GetValue@?$TPropertyValueTemplate@UTProperty_Transform@@UTMatrix4@@U?$TPropertyTemplateSerialize@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@@@UBE?AUTMatrix4@@QAXF@Z
 template TMatrix4 TPropertyValueTemplate<TProperty_Transform, TMatrix4, TPropertyTemplateSerialize<TProperty_Transform, TMatrix4, TProperty, TMatrix4> >::GetValue(void*, short) const;
 // FUNCTION: SHH 0x100d7fd0 ?GetValue@?$TPropertyValueTemplate@UTProperty_ResourceString@@UTString@@U?$TPropertyTemplateSerialize@UTProperty_ResourceString@@UTString@@UTProperty_Resource@@U2@@@@@UBE?AUTString@@QAXF@Z
 template TString TPropertyValueTemplate<TProperty_ResourceString, TString, TPropertyTemplateSerialize<TProperty_ResourceString, TString, TProperty_Resource, TString> >::GetValue(void*, short) const;
@@ -3319,3 +3319,10 @@ template int MathRange<int, int, int>(int, int, int);
 template short MathMax<short, int>(short, int);
 template short MathMin<short, short>(short, short);
 template short MathRange<short, int, short>(short, int, short);
+
+template void opt::detail::DestroyOpt(TRGB*, TRGB*, opt::detail::IsPODTag<true>);
+template void opt::detail::DestroyOpt(TMatrix4*, TMatrix4*, opt::detail::IsPODTag<true>);
+template void opt::detail::UninitializedCopyOpt(TRGB*, TRGB*, TRGB*, opt::detail::IsPODTag<true>);
+template void opt::detail::UninitializedCopyOpt(TMatrix4*, TMatrix4*, TMatrix4*, opt::detail::IsPODTag<true>);
+template void opt::detail::MoveOpt(TRGB*, TRGB*, TRGB*, opt::detail::IsPODTag<true>);
+template void opt::detail::MoveOpt(TMatrix4*, TMatrix4*, TMatrix4*, opt::detail::IsPODTag<true>);

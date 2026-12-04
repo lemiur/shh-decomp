@@ -1,6 +1,6 @@
 #include "StdDynArray.hpp"
 #include "SHV_Swarm.h"
-
+#include "SHV_IAlex.h"
 struct TRndLight;
 struct IPointSpawnPlayer;
 
@@ -22,3 +22,33 @@ template void TArray<IPointSpawnPlayer*>::OnHeapSwitch();
 template void TArray<IPointSpawnPlayer*>::OnHeapReset();
 template void opt::Destroy<TSwarmAttachmentManager::TSwarmBone*>(TSwarmAttachmentManager::TSwarmBone*, TSwarmAttachmentManager::TSwarmBone*);
 template IPointSpawnPlayer*& TArray<IPointSpawnPlayer*>::At(int);
+
+void IAlex::RenderReticle() // FUNCTION: SHH 0x10ccca90
+{
+}
+
+void IAlex::XML_ConstructDefaults() // FUNCTION: SHH 0x10cd18b0
+{
+}
+
+void IAlex::Replace_Mesh(int meshIndex) // FUNCTION: SHH 0x10cc9940
+{
+}
+
+bool IAlex::Load_Mesh() // FUNCTION: SHH 0x10cc9920
+{
+	bool unk1 = ICharacter::Load_Mesh();
+	return unk1;
+}
+
+bool IAlex::InitFlashlight() // FUNCTION: SHH 0x10ccc700
+{
+	m_LightFlashlight.Init();
+	return true;
+}
+
+bool IAlex::Reaction_Call(const TEventParams_Bump* params, TAttackCollision& data, scripting::TSequence** ppSequence) // FUNCTION: SHH 0x10cce780
+{
+	bool unk1 = ICharacterSilentHill::Reaction_Call(params, data, ppSequence);
+	return unk1;
+}

@@ -524,8 +524,8 @@ TGSilentHillInterface::TGSilentHillInterface() // FUNCTION: SHH 0x10de7600
 	SetGCoreInterface(this);
 	m_pSilentHillOptions = 0;
 }
-
-
+void TGSilentHillInterface::SortSingletonsForInit(TArray<IObject*>& dObject) // FUNCTION: SHH 0x10de7720
+{}
 
 TGSilentHillInterface::~TGSilentHillInterface() // FUNCTION: SHH 0x10de7670
 {

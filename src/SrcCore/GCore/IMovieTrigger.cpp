@@ -1,3 +1,5 @@
+// include: c:\slayer\PC
+#include <Slayer\standard\TPropertySystem.h>
 #include <limits.h>
 #include "../../Slayer/StdGlobal/StdGlobalMovieSubtitles.h"
 #include "StdDynArray.hpp"
@@ -13,10 +15,8 @@ struct TArchive;
 struct TProperty;
 struct TRTTI;
 struct TMovieMesh;
-
 // GLOBAL: SHH 0x11a95aac
 TArray<TString> s_MovieNames;
-
 // FUNCTION: SHH 0x10378050 ??0?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAE@XZ
 // FUNCTION: SHH 0x103780d0 ??1?$TArray@UTLineEntry@TMovieSubtitleManager@@@@UAE@XZ
 // FUNCTION: SHH 0x103781d0 ?Clear@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEXXZ
@@ -772,7 +772,7 @@ const char* IMovieTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10376ac
 // FUNCTION: SHH 0x1037a520 ?GetTypeInfo@?$TScriptDefTemplate@UIMovieTrigger@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1037a550 ?CreateDefaultInstance@?$TScriptDefTemplate@UIMovieTrigger@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x1037a6f0 ??_E?$TScriptDefTemplate@UIMovieTrigger@@@@UAEPAXI@Z
-// STUB: SHH 0x10378930 ??$Prop_AddGrpList__@UTMovieMesh@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTMovieMesh@@@@FG0H@Z
+// FUNCTION: SHH 0x10378930 ??$Prop_AddGrpList__@UTMovieMesh@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTMovieMesh@@@@FG0H@Z
 // FUNCTION: SHH 0x10378c70 ??1TMovieMesh@@QAE@XZ
 // FUNCTION: SHH 0x10379840 ??4TMovieMesh@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x103798d0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z

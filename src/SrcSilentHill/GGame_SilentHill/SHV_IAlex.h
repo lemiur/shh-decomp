@@ -53,8 +53,8 @@ public:
 	virtual void RenderSetup(const TGTickParams& params);
 	virtual void Tick(const TGTickParams& params);
 	virtual void ReceiveMessage(TTriggerMessage* pMessage);
-	void SetInvestigationBound(IInvestigation* pInvestigationBound);
-	IInvestigation* GetInvestigationBound();
+	void SetInvestigationBound(IInvestigation* pInvestigationBound) { m_pInvestigationBound = pInvestigationBound; }
+	IInvestigation* GetInvestigationBound() { return m_pInvestigationBound; }
 	void LoadPickupsFromRelaunch();
 	void UpgradePickupsFromRelaunch();
 	bool PrecachePickupsFromRelaunch();

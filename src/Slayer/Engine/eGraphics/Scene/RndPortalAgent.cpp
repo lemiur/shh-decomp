@@ -37,10 +37,10 @@ static const unsigned int NUM_SCENE_LINK_MANAGERS = 512;
 static const float PORTAL_PI = 3.14159265358979323846f;
 static const float PORTAL_QUARTER_TURN = 1.57079632679489661923f;
 static const float PORTAL_NEGATIVE_QUARTER_TURN = -1.57079632679489661923f;
-
-
-
-
+// Visibility bits inferred from the impostor traversal.
+static const unsigned int SECTOR_VISIBILITY_IMPOSTOR_HIDDEN = 0x20, SECTOR_VISIBILITY_NO_IMPOSTOR = 0x40;
+static const unsigned int SECTOR_VISIBILITY_UNTESTED = 0x80, SECTOR_VISIBILITY_ALLOW_IMPOSTORS = 0x200;
+static const unsigned short PORTAL_HIDDEN_BY_IMPOSTOR = 0x10;
 
 struct TRndPortalClone
 {
@@ -197,46 +197,46 @@ void TRndPortalHull::Destroy() // FUNCTION: SHH 0x1110e020
 }
 
 
-void TRndPortalHull::KnockOutImpostoredSectors(TRndSector* pSector, unsigned int sectorVisibilityFlags) // STUB: SHH 0x1111f0a0 // The portal hull, sector visibility, or traversal path is incomplete.
+inline void TRndPortalHull::KnockOutImpostoredSectors(TRndSector* pSector, unsigned int sectorVisibilityFlags) // FUNCTION: SHH 0x1111f0a0
 {
 
+	pSector->m_smFlags |= sectorVisibilityFlags;
 
+	pSector->m_smFlags &= ~SECTOR_VISIBILITY_UNTESTED;
 
+	if (sectorVisibilityFlags & SECTOR_VISIBILITY_ALLOW_IMPOSTORS)
+	{
+		for (unsigned int i = 0; i < pSector->m_numSectorsToImpostor; ++i)
+		{
+			// NOTE: The original also reads the sector name while visiting its resource.
+			const char* pSectorName = pSector->m_pSectorsToImpostor[i];
 
+			TResource<TRndSector>& impostoredSector = pSector->m_pImpostoredSectors[i];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			if (impostoredSector.IsPtrValid())
+			{
+				if (impostoredSector->m_smFlags & SECTOR_VISIBILITY_NO_IMPOSTOR)
+				{
+					pSector->m_smFlags |= SECTOR_VISIBILITY_IMPOSTOR_HIDDEN;
+				}
+				else
+				{
+					impostoredSector->m_smFlags |= SECTOR_VISIBILITY_IMPOSTOR_HIDDEN;
+					unsigned int numPortals = impostoredSector->m_numPortals;
+					TRndPortal* pPortal = impostoredSector->m_pPortals;
+					while (numPortals--)
+					{
+						pPortal->m_flags |= PORTAL_HIDDEN_BY_IMPOSTOR;
+						++pPortal;
+					}
+				}
+			}
+		}
+	}
 }
 
 
-void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSectors, const unsigned int numPlanes, const unsigned int numPositions, unsigned int sectorVisibilityFlags) // STUB: SHH 0x1111efd0 // The portal hull buffer setup still has a smaller frame from an unrecovered inline helper.
+inline void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSectors, const unsigned int numPlanes, const unsigned int numPositions, unsigned int sectorVisibilityFlags) // FUNCTION: SHH 0x1111efd0
 {
 	m_hull.InitPlanesAndVertices(numPlanes, s_pPlaneStack, numPositions, s_pPositionStack);
 	m_ppSector = ppSector;
@@ -255,7 +255,7 @@ void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSectors, 
 }
 
 
-void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSectors, TRndConvexHull& hull, unsigned int sectorVisibilityFlags) // STUB: SHH 0x1111ee80 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSectors, TRndConvexHull& hull, unsigned int sectorVisibilityFlags) // FUNCTION: SHH 0x1111ee80
 {
 
 	const unsigned int numPlanes = hull.NumPlanes();

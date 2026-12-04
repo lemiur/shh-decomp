@@ -200,7 +200,7 @@ void THashMulti<T>::SetDivisor(unsigned int divisor)
 
 
 template <class T>
-THashNodeMulti<T>* THashMulti<T>::Find(unsigned int key) const
+inline THashNodeMulti<T>* THashMulti<T>::Find(unsigned int key) const
 {
 	ASSERT(m_ppNodes);
 	unsigned int index = key % m_divisor;
