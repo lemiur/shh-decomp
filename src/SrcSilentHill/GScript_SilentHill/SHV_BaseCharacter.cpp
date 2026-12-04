@@ -1574,21 +1574,21 @@ void char_script_BaseCharacter::Target_SetSqCat(const TBitField<96>& categories,
 
 
 
-short char_script_BaseCharacter::GetBaseSeqIndex() // STUB: SHH 0x10ac9880
+short char_script_BaseCharacter::GetBaseSeqIndex() // FUNCTION: SHH 0x10ac9880 // local names invented: the X360 PDB records no locals
 {
 
 
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	scripting::TSequence* pSequence = c.CurSequence_Get(0);
+
+	short sIndex = c.GetDefaultSeqIndex(pSequence);
+	if (sIndex == -1)
+		sIndex = c.GetSeqIndex(pSequence);
+	return sIndex;
 
 
-	// statement
 
 
-
-	// statement
-	// statement
-
-	return 0; // STUB placeholder: the body is not reconstructed yet
 }
 
 
@@ -3804,11 +3804,11 @@ bool char_script_BaseCharacter::Stalk_UpdateAIInput(TAIBrain& Brain) // STUB: SH
 
 
 
-bool char_script_BaseCharacter::InShallowLiquid() // STUB: SHH 0x10ad31a0
+bool char_script_BaseCharacter::InShallowLiquid() // FUNCTION: SHH 0x10ad31a0
 {
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	return c.bInWater_WalkBound || c.bInBlood_WalkBound;
 }
 
 
@@ -3978,22 +3978,22 @@ bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // S
 
 
 
-float char_script_BaseCharacter::Health_RestorePercent_UpToMax(float rRestorePercent) // STUB: SHH 0x10ad38b0
+float char_script_BaseCharacter::Health_RestorePercent_UpToMax(float rRestorePercent) // STUB: SHH 0x10ad38b0 // frame: retail keeps the context copy at [ebp-0x10] and the max at [ebp-0xc]; this unit swaps the two slots
 {
 
 
-	// statement
-	// statement
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	float unk3 = c.Health_GetMax();
+	float unk2 = c.Health_GetPoints();
+	rRestorePercent *= 0.01;
 
-	// statement
-	// statement
-	// statement
+	float unk1 = unk3 * rRestorePercent;
+	if (unk2 + unk1 > unk3)
+		unk1 = unk3 - unk2;
+	c.Health_RestorePoints(unk1);
+	return unk1;
 
-	// statement
 
-	// statement
-	return 0; // STUB placeholder: the body is not reconstructed yet
 }
 
 
@@ -4367,29 +4367,29 @@ bool char_script_BaseCharacter::IsCharacterHuman(int* pOptionalID) // STUB: SHH 
 
 
 
-bool char_script_BaseCharacter::IsCharacterPipeOrder() // STUB: SHH 0x10ad4420
+bool char_script_BaseCharacter::IsCharacterPipeOrder() // FUNCTION: SHH 0x10ad4420
 {
 
 
-	// statement
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (c.GetCharacterClass(0) != 11)
+		return false;
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+	return c.Order_WeaponIsPipe() || c.Item_IsWeaponInHand(4, -1);
 }
 
 
 
 
-bool char_script_BaseCharacter::IsCharacterRifleOrder() // STUB: SHH 0x10ad4480
+bool char_script_BaseCharacter::IsCharacterRifleOrder() // FUNCTION: SHH 0x10ad4480
 {
 
 
-	// statement
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (c.GetCharacterClass(0) != 11)
+		return false;
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+	return c.Order_WeaponIsRifle() || c.Item_IsWeaponInHand(10, -1);
 }
 
 
@@ -4423,53 +4423,53 @@ bool char_script_BaseCharacter::IsCharacterSawCurtis() // STUB: SHH 0x10ad4510 /
 
 
 
-bool char_script_BaseCharacter::IsCharacterSawOrder() // STUB: SHH 0x10ad4550
+bool char_script_BaseCharacter::IsCharacterSawOrder() // FUNCTION: SHH 0x10ad4550
 {
 
 
-	// statement
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (c.GetCharacterClass(0) != 11)
+		return false;
+	TIDString sVariantName = c.GetCharacterVariationName(-1);
 
-	// statement
-	// statement
-	// statement
+	if (sVariantName != TIDStringLiteral("SawOrder"))
+		return false;
+	return true;
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
 
-bool char_script_BaseCharacter::IsCharacterPistolWheeler() // STUB: SHH 0x10ad4680
+bool char_script_BaseCharacter::IsCharacterPistolWheeler() // FUNCTION: SHH 0x10ad4680
 {
 
 
-	// statement
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (c.GetCharacterClass(0) != 3)
+		return false;
+	TIDString sVariantName = c.GetCharacterVariationName(-1);
 
-	// statement
-	// statement
-	// statement
+	if (sVariantName != TIDStringLiteral("PistolWheeler"))
+		return false;
+	return true;
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
 
-bool char_script_BaseCharacter::IsCharacterShotgunWheeler() // STUB: SHH 0x10ad47b0
+bool char_script_BaseCharacter::IsCharacterShotgunWheeler() // FUNCTION: SHH 0x10ad47b0
 {
 
 
-	// statement
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (c.GetCharacterClass(0) != 3)
+		return false;
+	TIDString sVariantName = c.GetCharacterVariationName(-1);
 
-	// statement
-	// statement
-	// statement
+	if (sVariantName != TIDStringLiteral("ShotgunWheeler"))
+		return false;
+	return true;
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
@@ -4516,30 +4516,30 @@ bool char_script_BaseCharacter::GroundEffect(TString, bool, int) // STUB: SHH 0x
 }
 
 
-const char* char_script_BaseCharacter::RandomBloodDecalStringID() // STUB: SHH 0x10ad4d90
+const char* char_script_BaseCharacter::RandomBloodDecalStringID() // FUNCTION: SHH 0x10ad4d90 // local name invented: the X360 PDB records no locals
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
-	// statement
+	int iRandom = c.giRandom(0, 6);
 
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	return 0; // STUB placeholder: the body is not reconstructed yet
+	switch (iRandom)
+	{
+	case 0: return "BloodDecal";
+	case 1: return "BloodDecal02";
+	case 2: return "BloodDecal03";
+	case 3: return "BloodDecal04";
+	case 4: return "BloodDecal05";
+	case 5: return "BloodDecal06";
+	case 6: return "BloodDecal07";
+	}
+	return "BloodDecal";
+	
+	
+	
+	
+	
+	
+	
 }
 
 

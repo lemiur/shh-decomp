@@ -165,12 +165,12 @@ struct TScriptCharacter : public TRTTI
 	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || TRTTI::IsTypeOf(aTypeInfo); }
 	virtual TTypeInfoPrim GetParentTypeInfo() const { return Parent::GetRTTI(); } // FUNCTION: SHH 0x1119d600
 	virtual const char* GetTypeName() { return "TScriptCharacter"; } // FUNCTION: SHH 0x1119d630
-	virtual void InitLevelSpecific();
+	virtual void InitLevelSpecific() {} // FUNCTION: SHH 0x108d0090
 	virtual void OnMapUnload();
 	virtual void InitInLevel();
 	virtual void Tick(float elapsed);
 	virtual void PreCache() {} // FUNCTION: SHH 0x1119d650
-	virtual void PreCacheLevelSpecific();
+	virtual void PreCacheLevelSpecific() {} // FUNCTION: SHH 0x108d00a0
 	virtual void StartFX() {} // FUNCTION: SHH 0x1119d660
 	virtual void StopFX() {} // FUNCTION: SHH 0x1119d670
 	virtual const char* GetScriptName() const { return "base"; } // FUNCTION: SHH 0x1119d680
@@ -190,8 +190,8 @@ struct TScriptCharacter : public TRTTI
 	virtual ~TScriptCharacter();
 protected: scripting::TStickyCapsule* GetStickyCapDef(const TIDString& name);
 	friend TScriptCharacter* CreateScript(ICharacter* owner); virtual void Setup(ICharacter* owner);
-	virtual void InitCollision(); void InitStates();
-	virtual void InitStickyCapsules();
+	virtual void InitCollision() {} void InitStates(); // FUNCTION: SHH 0x108d05b0
+	virtual void InitStickyCapsules() {} // FUNCTION: SHH 0x108cfc40
 	virtual void TickScript(float elapsed);
 	virtual void AddState(scripting::TScriptState* state);
 	virtual void AddStates() {} // FUNCTION: SHH 0x1119d710
@@ -213,7 +213,7 @@ public:
 	virtual void DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& DamageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
 	virtual void HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& DamageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
 	virtual void PreCacheAnimations();
-	void Cleanup();
+	void Cleanup(); TIDString GetCharacterVariationName(int targetID); bool Weapon_CanInHandAutoFire();
 	void OverrideSequence(short original, short override);
 	void OverrideSequence(short original, short override, short& overrideVar); void RestoreOverriddenSequence(short seqIndex);
 	short GetSeqIndex(scripting::TSequence* seqPtr) const;

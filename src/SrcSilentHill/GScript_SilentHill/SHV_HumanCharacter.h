@@ -19,11 +19,11 @@ struct char_script_Human : public char_script_BaseCharacter
 	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo); }
 	virtual TTypeInfoPrim GetParentTypeInfo() const;
 	static const char* GetRTTIName();
-	virtual const char* GetTypeName();
+	virtual const char* GetTypeName() { return "char_script_Human"; } // FUNCTION: SHH 0x108d2790
 	static const char_script_Human* CheckRTTI();
 	typedef char_script_BaseCharacter parent;
 	char_script_Human(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x108cfc50
-	virtual const char* GetScriptName() const;
+	virtual const char* GetScriptName() const { return "Human"; } // FUNCTION: SHH 0x108d27b0
 	virtual void GetHierarchyNames(TArray<char const *>& names);
 	virtual void PreCache();
 	virtual void SetupClassInfo();
@@ -237,7 +237,7 @@ struct char_script_Human : public char_script_BaseCharacter
 	bool Melee_IsMoveUnlocked(int iWeaponType, int iMove);
 	virtual void Melee_OfferAttacks();
 	virtual void Melee_OfferGroundAttacks();
-	virtual void Melee_OfferFinishers();
+	virtual void Melee_OfferFinishers() {} // FUNCTION: SHH 0x108d3db0
 	virtual void Melee_OfferDefenses();
 	void Melee_DefenseRotateScaled(bool bDodgeRoll);
 	void Melee_DefenseOfferAttacks(int iWindowStart, int iWindowEnd, int iImmunityLevel);
@@ -306,25 +306,25 @@ struct char_script_Human : public char_script_BaseCharacter
 	bool Item_IsTempSelected();
 	bool Item_Is1HMeleeInHand();
 	bool Item_Is2HMeleeInHand();
-	virtual bool Item_IsMeleeInHand();
+	virtual bool Item_IsMeleeInHand() { return Item_Is1HMeleeInHand() || Item_Is2HMeleeInHand(); } // FUNCTION: SHH 0x108d3dc0
 	bool Item_Is1HTempInHand();
 	bool Item_Is2HTempInHand();
 	bool Item_IsTempInHand();
 	bool Item_Is1HRangedInHand();
 	bool Item_Is2HRangedInHand();
-	virtual bool Item_IsRangedInHand();
+	virtual bool Item_IsRangedInHand() { return Item_Is1HRangedInHand() || Item_Is2HRangedInHand(); } // FUNCTION: SHH 0x108d3e10
 	virtual bool Item_IsWeaponInHand(int iWeaponType, int iTarget);
 	bool Item_IsShotgunInHand();
 	bool Item_IsFullAutoInHand();
 	void Valve_TurnStruggle();
 	void Valve_TurnStruggleReverse();
 	void PlayBreathingSounds();
-	virtual void InitCharacterSpecific();
-	virtual void Flashlight_Suspend();
-	virtual void Flashlight_Release();
-	virtual void Flashlight_SetTargetToPrecision();
-	virtual void Flashlight_SetSourceAndTargetToDefault();
-	virtual void Flashlight_EnableParticleFogHighlighting(bool b, float f);
+	virtual void InitCharacterSpecific() {} // FUNCTION: SHH 0x108d3e60
+	virtual void Flashlight_Suspend() {} // FUNCTION: SHH 0x108d3e70
+	virtual void Flashlight_Release() {} // FUNCTION: SHH 0x108d3e80
+	virtual void Flashlight_SetTargetToPrecision() {} // FUNCTION: SHH 0x108d3e90
+	virtual void Flashlight_SetSourceAndTargetToDefault() {} // FUNCTION: SHH 0x108d3ea0
+	virtual void Flashlight_EnableParticleFogHighlighting(bool b, float f) {} // FUNCTION: SHH 0x108d3eb0
 	static bool m_unDeadStripped;
 };
 

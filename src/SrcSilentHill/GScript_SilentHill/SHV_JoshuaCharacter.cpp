@@ -91,3 +91,9 @@ bool char_script_Joshua::CheckActionPreconditions(EAIActionType action, TAIBrain
 }
 
 // STUB: SHH 0x10920e90 ??_Gchar_script_Joshua@@UAEPAXI@Z
+
+void char_script_Joshua::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x1091fa00
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
+	parent::ExecuteFirstScriptTick(elapsed);
+}

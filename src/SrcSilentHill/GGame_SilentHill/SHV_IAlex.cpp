@@ -52,3 +52,9 @@ bool IAlex::Reaction_Call(const TEventParams_Bump* params, TAttackCollision& dat
 	bool unk1 = ICharacterSilentHill::Reaction_Call(params, data, ppSequence);
 	return unk1;
 }
+
+void IAlex::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10ccc790
+{
+	ICharacter::RenderSetup(params);
+	RenderReticle();
+}
