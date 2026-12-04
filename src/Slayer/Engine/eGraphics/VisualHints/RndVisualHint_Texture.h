@@ -5,6 +5,7 @@
 #include "../RndColor.h"
 #include "../system/RndMemory.h"
 #include "../../../StdGlobal/StdGlobalResource.h"
+#include "../Geometry/RndRenderable.h"
 
 struct TRndTexture;
 
@@ -23,6 +24,16 @@ protected:
 
 	virtual TRndVisualHint* Duplicate();
 };
+
+inline TRndVisualHintP_Texture::TRndVisualHintP_Texture(TResource<TRndTexture>& pTexture, unsigned int samplerIndex, bool bSetVertexSampler)
+{
+	m_lifespan = RND_VISUALHINTLIFE_PERSISTENT;
+	m_type = RND_VISUALHINT_TEXTURE;
+	m_pTexture = pTexture;
+	m_samplerIndex = samplerIndex;
+	m_bSetVertexSampler = bSetVertexSampler;
+	m_textureReadMask.r = m_textureReadMask.g = m_textureReadMask.b = m_textureReadMask.a = 1.0f;
+}
 
 struct TRndVisualHintT_Texture : public TRndVisualHintP_Texture
 {
@@ -47,6 +58,12 @@ inline void* TRndVisualHintT_Texture::operator new(unsigned int size)
 inline void TRndVisualHintT_Texture::operator delete(void*)
 {
 	// Allocation comes from the renderer's frame stack.
+}
+
+// Retail home is rndrenderable.h; defined here, where the hint type is complete.
+inline void TRndRenderable::VisualHint_Texture(TResource<TRndTexture>& pTexture, const TResource<TRndMaterial>& pMaterial, unsigned int samplerIndex, bool bSetVertexSampler)
+{
+	AddVisualHintToMaterial(pMaterial, new TRndVisualHintT_Texture(pTexture, samplerIndex, bSetVertexSampler));
 }
 
 #endif

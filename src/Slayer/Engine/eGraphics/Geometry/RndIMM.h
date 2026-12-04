@@ -105,7 +105,7 @@ public:
 	virtual void MarkForDeletion();
 	bool IsLightAsStatic();
 	void SetVertexFormat(const TRndVtxFormat* pFormat);
-	unsigned int GetPrimType() { return m_primType; }
+	unsigned int GetPrimType() { return m_primType; } bool SetMaterial(TResource<TRndMaterial> material) { SetMaterial(material, 0); return true; }
 	void AddToRenderList(int renderList, int sortGroup);
 };
 
