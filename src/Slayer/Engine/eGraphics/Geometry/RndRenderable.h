@@ -189,6 +189,18 @@ inline bool TRndRenderable::IsInvisible() const
 	return (m_stateFlags & INVISIBLE_FLAGS) != 0;
 }
 
+inline void TRndRenderable::SetGhostingStateFlag()
+{
+	enum { GHOSTING = 0x4 };
+	m_stateFlags += GHOSTING;
+}
+
+inline void TRndRenderable::ClearGhostingStateFlag()
+{
+	enum { GHOSTING = 0x4 };
+	m_stateFlags -= GHOSTING;
+}
+
 inline unsigned int TRndRenderable::GetBoneGroupID() const { return m_boneGroupID; }
 
 inline bool TRndRenderable::IsStatic() const

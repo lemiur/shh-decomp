@@ -23,8 +23,8 @@
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "GWatchState.h"
 #include "StdMathQuat.h"
-
-
+#include "CharScriptImplement.h"
+#include "ICharacterCapsules.h"
 
 
 
@@ -1886,25 +1886,25 @@ TReactionTable* IPickup::UseReactionTable() // FUNCTION: SHH 0x10430e10
 	return pReactionTable;
 }
 
+void IPickup::Event_HitChar(ICharacterCapsules* pCapsules, int capsuleIndex) // FUNCTION: SHH 0x10430e30
+{
+	ICharacter* pCharacter = pCapsules->m_pOwner;
 
+	ASSERTMSG(pCharacter, "IPickup internal error.");
 
+	if (pCharacter->GetID() == m_owner)
+		return;
 
+	if (Ignores(pCharacter))
+		return;
 
+	PhysicsLog(this, 0, TString("::Event_HitChar : Hit %s.", pCharacter->GetScriptName()));
 
+	Execute_HitChar(pCapsules, capsuleIndex);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_moveMode != 1)
+		Event_Stopped();
+}
 
 void IPickup::AdjustStickPoint(ICharacter* pCharacter, TMatrix4& stickPoint) // FUNCTION: SHH 0x10430fa0
 {
@@ -2680,29 +2680,29 @@ bool IPickup::HandlePickup(IPickup* pickedUpItem) // FUNCTION: SHH 0x10432b70
 	return false;
 }
 
+void IPickup::AttachToCharacter(ICharacter* pCharacter, const TMatrix4& attachLoc, short boneIndex) // FUNCTION: SHH 0x10432b80
+{
 
+	TGMMeshSpec* pMeshSpec;
+	TGMMesh* pMesh;
+	m_attachInv.Identity();
 
+	static TIDString id = TIDStringLiteral("PickupAttachment");
+	if (pCharacter->Mesh_Get(pMeshSpec, pMesh))
+		SetAttachment(pCharacter->Attachment_AddWorld(id, attachLoc, boneIndex));
+	else
+		SetAttachment(pCharacter->Attachment_Add(id, attachLoc));
 
+	SetOwner(pCharacter);
+	SetVelocity(TVector(0.0f, 0.0f, 0.0f));
+	m_moveMode = 2;
 
+	Hier_SetParent(pCharacter);
 
+	ASSERT(!Disabled());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	SetCollision(false, false, true, false);
+}
 
 ICharacter* IPickup::CharacterOwner() const // FUNCTION: SHH 0x10432d40
 {
@@ -2789,6 +2789,9 @@ void IPickup::AttachToObjectAt(IObject* pAttachTo, const TIDString idsAttachPntN
 
 
 
+void IPickup::BePickedUp(ICharacter* pNewOwner) // FUNCTION: SHH 0x104331a0
+{
+	BeOwned(pNewOwner);
 
 
 
@@ -2799,31 +2802,28 @@ void IPickup::AttachToObjectAt(IObject* pAttachTo, const TIDString idsAttachPntN
 
 
 
+	m_spinRotation.angle = 0.0f;
 
 
+	Hier_SetParent(0);
+	TArray<IInstancePtr<IObject> > dChildren;
+	Hier_GetChildren(dChildren);
+
+	for (int i = 0; i < dChildren.Length(); i++)
+		dChildren[i]->Hier_SetParent(0);
 
 
+	if (m_pTriggerWhenPickedUp)
+	{
+		SendTrigger(m_pTriggerWhenPickedUp, false);
 
 
+		if (m_bTriggerWhenPickedUpOnlyOnce)
+			m_pTriggerWhenPickedUp = 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	FadeUp(1.0f, 0);
+}
 
 void IPickup::BeOwned(ICharacter* pCharacter) // FUNCTION: SHH 0x10433320 // Awaiting byte comparison for the virtual owner assignment.
 {
@@ -2854,6 +2854,14 @@ bool IPickup::UseSameWearAttachment(IPickup* pCompare) // FUNCTION: SHH 0x104333
 	return false;
 }
 
+void IPickup::BeHeld(ICharacter* pCharacter, bool bShow) // FUNCTION: SHH 0x10433470
+{
+	Sleep_Allow(false);
+
+	m_pPickupRules = pCharacter ? pCharacter->pScriptData->nav.GetPickupRule(this) : 0;
+
+	if (m_pickupRule == 2 && pCharacter == TGO::GetPlayer())
+		m_pickupRule = 0;
 
 
 
@@ -2864,36 +2872,28 @@ bool IPickup::UseSameWearAttachment(IPickup* pCompare) // FUNCTION: SHH 0x104333
 
 
 
+	m_fadePercent = 0.0f;
+	m_bNoDamage = false;
+	m_bUseWearAttachment = false;
+	UnGhost();
+	m_bHoldPosition = false;
+	ASSERT(!Disabled());
+	SetCollision(false, false, true, false);
 
+	m_attachInv.Identity();
 
+	SetVelocity(TVector(0.0f, 0.0f, 0.0f));
 
+	if (bShow)
+		m_moveMode = 2;
 
+	SetVisible(bShow);
 
+	if (Owner() != pCharacter)
+		BeOwned(pCharacter);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Position();
+}
 
 void IPickup::PlayAnimation(char* pszAnim, bool loop, float speed, short skipTicks, float fTweenTime) // FUNCTION: SHH 0x10433640
 {
@@ -2965,23 +2965,23 @@ void IPickup::LockPosition(bool bLock) // FUNCTION: SHH 0x104337e0
 
 
 
+void IPickup::Attach(const TIDString& boneName, const TMatrix4& offSet) // FUNCTION: SHH 0x10433bd0
+{
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_attachInv.Identity();
+	if (ICharacter* pOwner = CharacterOwner())
+	{
+		static TIDString id = TIDStringLiteral("PickupAttachment");
+		short boneIndex;
+		if (pOwner->GetBoneIndex(boneName, boneIndex))
+			SetAttachment(pOwner->Attachment_AddLocal(id, offSet, boneIndex));
+		else
+			ASSERTMSG(FALSE, TErrorString("Can't find bone %s on owner.", boneName.ToCharPtr()));
+	}
+	else
+		ASSERTMSG(FALSE, "Pickup should have character owner.");
+}
 
 void IPickup::Pack() // FUNCTION: SHH 0x10433d80
 {
