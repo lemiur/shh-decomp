@@ -341,3 +341,6 @@ template TArray<TGMBoneGroupFactory::TBoneGroupsEntry>::~TArray();
 // FUNCTION: SHH 0x10c05730 ??$Move@PAUTBoneRef@TBoneNameSerializer@@PAU12@@opt@@YAXPAUTBoneRef@TBoneNameSerializer@@00@Z
 // FUNCTION: SHH 0x10c05a60 ??$UninitializedCopy@PAUTBoneGroup@TBoneNameSerializer@@PAU12@@opt@@YAXPAUTBoneGroup@TBoneNameSerializer@@00@Z
 // FUNCTION: SHH 0x10c06050 ??$MoveOpt@PAUTBoneGroup@TBoneNameSerializer@@PAU12@@detail@opt@@YAXPAUTBoneGroup@TBoneNameSerializer@@00U?$IsPODTag@$0A@@01@@Z
+
+// FUNCTION: SHH 0x10c05b20 ??$Serialize@UTBoneGroupList@TBoneNameSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTBoneGroupList@TBoneNameSerializer@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TBoneNameSerializer::TBoneGroupList>(TXMLPropertyFormatter&, char const*, TBoneNameSerializer::TBoneGroupList&, TArchive&);

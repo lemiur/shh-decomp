@@ -264,8 +264,8 @@ struct TUILightScreenItem : public TUIScreenItem
 {
 	TUILightScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
 	virtual ~TUILightScreenItem();
-	UI_XML_DECLARE("Light")
-	RTTI_DECLARE(TUILightScreenItem, TUIScreenItem)
+	UI_XML_DECLARE("Light") // FUNCTION: SHH 0x108055f0
+	RTTI_DECLARE(TUILightScreenItem, TUIScreenItem) // FUNCTION: SHH 0x10805610 // FUNCTION: SHH 0x10805640 // FUNCTION: SHH 0x108056c0 // FUNCTION: SHH 0x108056f0
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void GetOptions(TOptionsList& aOptionsList);
 	virtual void Init();
@@ -444,8 +444,8 @@ struct TUIMeshScreenItem : public TUIStreamingScreenItem
 
 
 
-	UI_XML_DECLARE("Mesh")
-	RTTI_DECLARE(TUIMeshScreenItem, TUIStreamingScreenItem)
+	UI_XML_DECLARE("Mesh") // FUNCTION: SHH 0x108057e0
+	RTTI_DECLARE(TUIMeshScreenItem, TUIStreamingScreenItem) // FUNCTION: SHH 0x10805800 // FUNCTION: SHH 0x10805830 // FUNCTION: SHH 0x108058b0 // FUNCTION: SHH 0x108058e0
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void GetOptions(TOptionsList& aOptionsList);
 	virtual void PreCache();

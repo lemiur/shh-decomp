@@ -116,9 +116,9 @@ bool _UI::TUIScriptInterface::IsScreenActive(const char* screenName) const // FU
 }
 
 
-bool _UI::TUIScriptInterface::IsScreenActive(TIDString screenName) const // STUB: SHH 0x10897100 // The screen-list current-screen accessor needs its inline definition in IUIManager.h.
+bool _UI::TUIScriptInterface::IsScreenActive(TIDString screenName) const // FUNCTION: SHH 0x10897100
 {
-	TUIScreen* pScreen = m_pManager->GetScreenList()->GetCurrentScreen();
+	TUIScreen* pScreen = GetManager()->GetScreenList()->GetCurrentScreen();
 
 	if (!pScreen)
 		return false;

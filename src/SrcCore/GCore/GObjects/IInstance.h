@@ -101,4 +101,22 @@ private:
 	TIDString unk28; /* +0x028 */
 }; // sizeof 0x34 (X360: 0x24)
 
+inline void IInstance::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t)
+{
+}
+
+inline void IInstance::Script_Setup()
+{
+}
+
+inline bool IInstance::Init()
+{
+	return true;
+}
+
+inline bool IInstance::IsExportable() const
+{
+	return false;
+}
+
 #endif

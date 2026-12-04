@@ -2,6 +2,7 @@
 #include "../IInstancePtr.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "IDynamicMesh.h"
+#include "ICollisionSoundManager.h"
 #include "InstanceManager.h"
 #include "../../GMesh/GMMesh.h"
 #include "../THavokRagdollManager.h"
@@ -29,6 +30,13 @@ void IDynamicMesh::Prop_Serialize() // FUNCTION: SHH 0x10298b00
 	GetClassScriptDef()->Prop_AddStr("CollisionSoundEntry", m_collisionSoundEntry, 0);
 	GetClassScriptDef()->Prop_AddBool("StartRagdoll", m_bStartRagdoll, 0);
 	GetClassScriptDef()->Prop_AddInstPtrList("Attachment Point", m_dAttachmentPoints, 256, 2);
+}
+
+void IDynamicMesh::PreCache() // FUNCTION: SHH 0x10298b90
+{
+	IMesh::PreCache();
+	if (!m_collisionSoundEntry.IsEmpty())
+		static_cast<ICollisionSoundManager*>(ICollisionSoundManager::GetSingleton())->PreCacheSoundEntry(m_collisionSoundEntry);
 }
 
 void IDynamicMesh::Event_ActivatedByPhysics() // FUNCTION: SHH 0x10299320
@@ -228,3 +236,6 @@ template IInstance* TScriptDefTemplate<IRagdollAttachment>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<IRagdollAttachment>::GetTypeInfo();
 // FUNCTION: SHH 0x1029c040 ?CreateDefaultInstance@?$TScriptDefTemplate@UIRagdollAttachment@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IRagdollAttachment>::CreateDefaultInstance();
+
+// FUNCTION: SHH 0x1029be40 ??_G?$TScriptDefTemplate@UIDynamicMesh@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1029c470 ??_G?$TScriptDefTemplate@UIRagdollAttachment@@@@UAEPAXI@Z

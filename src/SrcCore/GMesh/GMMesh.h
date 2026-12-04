@@ -105,4 +105,20 @@ private:
 	TArray<TMeshConstraintInfo::TBaseConstraint const *> m_meshConstraints; /* +0x0DC */
 }; // sizeof 0xFC
 
+#include "../../Slayer/Standard/StdHashString.h"
+
+template <class T, unsigned int ResourceType, int Flags>
+struct TResourceCache
+{
+	typedef void* unsafe_resource;
+	typedef TResource<T> resource;
+	typedef const T* const_resource;
+	typedef THashString<resource, 37> TCache;
+
+	TCache m_cache;
+
+	resource Lock(const char* fileName);
+	void OnMapUnload();
+};
+
 #endif

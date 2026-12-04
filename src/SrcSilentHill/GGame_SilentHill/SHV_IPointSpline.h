@@ -269,7 +269,7 @@ struct IPointSpline : public IPoint /* +0x0 */ {
 struct ISplineManager : public IObject /* +0x0 */ {
 	static ISplineManager* s_pSplineManager;
 	static ISplineManager* GetSplineManager() { return s_pSplineManager; } // shv_ipointspline.h:354
-	INSTANCE_DECLARE(ISplineManager, IObject, true)
+	INSTANCE_DECLARE(ISplineManager, IObject, false)
 	TArray<TStrippedIPointSpline> m_dSlayEdControlPoints; /* +0x220 */
 	TArray<TSplineCR *> m_dpSplines; /* +0x240 */
 	int m_nextID; /* +0x260 */

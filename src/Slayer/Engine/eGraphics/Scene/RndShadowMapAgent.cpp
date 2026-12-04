@@ -2914,8 +2914,8 @@ inline void TRndShadowMapAgent::BodgeNonShadowCasterAtlas(TRndProjectorLight* pL
 	pLight->m_atlas.m_shadowViewport.y = ypos;
 	pLight->m_atlas.m_shadowViewport.width = width;
 	pLight->m_atlas.m_shadowViewport.height = height;
-
-	TRndTexture* pRenderTarget = s_sharedShadowMap.GetBuffer(RND_SHADOWMAP_STATIC);
+	TRndShadowMapCache& shadowMap = s_sharedShadowMap;
+	TRndTexture* pRenderTarget = shadowMap.GetBuffer(RND_SHADOWMAP_STATIC);
 	float rcpMaxTexelX = 1.0 / static_cast<float>(pRenderTarget->Width());
 	float rcpMaxTexelY = 1.0 / static_cast<float>(pRenderTarget->Height());
 
@@ -2926,11 +2926,11 @@ inline void TRndShadowMapAgent::BodgeNonShadowCasterAtlas(TRndProjectorLight* pL
 	shadowTexelViewport.height -= 1.0;
 	pLight->m_atlas.m_shadowViewportTexelCorrected = shadowTexelViewport;
 
-	TRectangle textureViewport(
-		shadowTexelViewport.x * static_cast<double>(rcpMaxTexelX),
-		shadowTexelViewport.y * static_cast<double>(rcpMaxTexelY),
-		shadowTexelViewport.width * static_cast<double>(rcpMaxTexelX),
-		shadowTexelViewport.height * static_cast<double>(rcpMaxTexelY));
+	TRectangle textureViewport;
+	textureViewport.x = shadowTexelViewport.x * static_cast<double>(rcpMaxTexelX);
+	textureViewport.y = shadowTexelViewport.y * static_cast<double>(rcpMaxTexelY);
+	textureViewport.width = shadowTexelViewport.width * static_cast<double>(rcpMaxTexelX);
+	textureViewport.height = shadowTexelViewport.height * static_cast<double>(rcpMaxTexelY);
 	pLight->TRndCamera::SetTextureViewport(textureViewport);
 
 	pLight->TRndCamera::SetRenderTarget(pRenderTarget);
@@ -4109,7 +4109,7 @@ void TRndShadowMapAgent::Execute() // STUB: SHH 0x11133260 // The shadow-agent e
 // FUNCTION: SHH 0x111365e0 ??_ETRndShadowMapAgent@@UAEPAXI@Z
 // FUNCTION: SHH 0x11137040 ??_ETRndGridProj@@QAEPAXI@Z
 // STUB: SHH 0x11137d70 ??1TRndProjListGroup@@QAE@XZ // The generated destructor needs the original local group in PackShadowMaps to emit it.
-// STUB: SHH 0x11138810 ??_G?$TArray@UTRndAtlasCache@@@@UAEPAXI@Z // The color-atlas packer needs its original local cache to emit this array instance.
+// FUNCTION: SHH 0x11138810 ??_G?$TArray@UTRndAtlasCache@@@@UAEPAXI@Z
 
 // STUB: SHH 0x11136620 ?SetWorldArea@TGridData@@QAEXABUTRectangle@@MMM@Z // The grid world-area helper needs a reconstructed grid construction call to emit its COMDAT.
 // STUB: SHH 0x11136740 ?SetAtlasAreas@TGridData@@QAEXABUTVector2@@ABUTRectangle@@M@Z // The grid atlas-area helper needs a reconstructed grid construction call to emit its COMDAT.
@@ -4135,13 +4135,25 @@ void TRndShadowMapAgent::Execute() // STUB: SHH 0x11133260 // The shadow-agent e
 // STUB: SHH 0x111382f0 ?AddList@TRndProcGeometryAgent@@QAEXPAUTRndSceneList@@@Z // The procedural geometry list-copy body and its projector rendering caller are incomplete.
 // FUNCTION: SHH 0x11138380 ??1?$TRndStructPool@UTRndShadowMap@@@@QAE@XZ
 // STUB: SHH 0x111383a0 ?Shutdown@?$TRndStructPool@UTRndShadowMap@@@@QAEXXZ // The shared pool shutdown still emits a different shadow-map element destruction sequence.
-// STUB: SHH 0x11138480 ??1?$TArray@UTRndAtlasCache@@@@UAE@XZ // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x11138590 ?OnHeapSwitch@?$TArray@UTRndAtlasCache@@@@UAEXXZ // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x111385d0 ?OnHeapReset@?$TArray@UTRndAtlasCache@@@@UAEXXZ // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x111386b0 ?Add@?$TArray@UTRndAtlasCache@@@@QAEHABUTRndAtlasCache@@@Z // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x11138850 ?At@?$TArray@UTRndAtlasCache@@@@QAEAAUTRndAtlasCache@@H@Z // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x11138940 ?SetAllocLength@?$TArray@UTRndAtlasCache@@@@QAEXH@Z // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x11138b70 ?Expand@?$TArray@UTRndAtlasCache@@@@AAEXH@Z // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x11138c10 ?MoveToNewBuffer@?$TArray@UTRndAtlasCache@@@@AAEXXZ // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x11138cf0 ?Erase@?$TArray@UTRndAtlasCache@@@@QAEXPAUTRndAtlasCache@@0@Z // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x11138df0 ?Allocate@?$TArray@UTRndAtlasCache@@@@CAPAUTRndAtlasCache@@H@Z // The color-atlas packer needs its original local cache to emit this array instance.
+// FUNCTION: SHH 0x11138480 ??1?$TArray@UTRndAtlasCache@@@@UAE@XZ
+// FUNCTION: SHH 0x11138590 ?OnHeapSwitch@?$TArray@UTRndAtlasCache@@@@UAEXXZ
+// FUNCTION: SHH 0x111385d0 ?OnHeapReset@?$TArray@UTRndAtlasCache@@@@UAEXXZ
+// FUNCTION: SHH 0x111386b0 ?Add@?$TArray@UTRndAtlasCache@@@@QAEHABUTRndAtlasCache@@@Z
+// FUNCTION: SHH 0x11138850 ?At@?$TArray@UTRndAtlasCache@@@@QAEAAUTRndAtlasCache@@H@Z
+// FUNCTION: SHH 0x11138940 ?SetAllocLength@?$TArray@UTRndAtlasCache@@@@QAEXH@Z
+// FUNCTION: SHH 0x11138b70 ?Expand@?$TArray@UTRndAtlasCache@@@@AAEXH@Z
+// FUNCTION: SHH 0x11138c10 ?MoveToNewBuffer@?$TArray@UTRndAtlasCache@@@@AAEXXZ
+// FUNCTION: SHH 0x11138cf0 ?Erase@?$TArray@UTRndAtlasCache@@@@QAEXPAUTRndAtlasCache@@0@Z
+// FUNCTION: SHH 0x11138df0 ?Allocate@?$TArray@UTRndAtlasCache@@@@CAPAUTRndAtlasCache@@H@Z
+
+
+template TArray<TRndAtlasCache>::~TArray();
+template void TArray<TRndAtlasCache>::OnHeapSwitch();
+template void TArray<TRndAtlasCache>::OnHeapReset();
+template int TArray<TRndAtlasCache>::Add(const TRndAtlasCache&);
+template TRndAtlasCache& TArray<TRndAtlasCache>::At(int);
+template void TArray<TRndAtlasCache>::SetAllocLength(int);
+template void TArray<TRndAtlasCache>::Expand(int);
+template void TArray<TRndAtlasCache>::MoveToNewBuffer();
+template void TArray<TRndAtlasCache>::Erase(TRndAtlasCache*, TRndAtlasCache*);
+template TRndAtlasCache* TArray<TRndAtlasCache>::Allocate(int);

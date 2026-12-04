@@ -652,3 +652,17 @@ template TTypeInfoPrim TScriptDefTemplate<TProjectileManager>::GetTypeInfo();
 // FUNCTION: SHH 0x104c2cd0 ?CreateDefaultInstance@?$TScriptDefTemplate@UTProjectileManager@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<TProjectileManager>::CreateDefaultInstance();
 // FUNCTION: SHH 0x104c2e70 ??_G?$TScriptDefTemplate@UTProjectileManager@@@@UAEPAXI@Z
+
+#include "TWeaponProjectile.h"
+#include "TXMLPropertyFormatter.hpp"
+
+// FUNCTION: SHH 0x104bee40 ??$ClearAndDelete@U?$TArray@PAUTWeaponProjectile@@@@@@YAXAAU?$TArray@PAUTWeaponProjectile@@@@@Z
+template void ClearAndDelete<TArray<TWeaponProjectile*> >(TArray<TWeaponProjectile*>&);
+// FUNCTION: SHH 0x104c27e0 ??$Serialize@UTProjectileManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTProjectileManager@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TProjectileManager>(TXMLPropertyFormatter&, char const*, TProjectileManager&, TArchive&);
+
+void TProjectileManager::CleanupSingleton() // FUNCTION: SHH 0x104bb760
+{
+	ClearAndDelete(m_dpProjectiles);
+	ClearAndDelete(m_dpDeadProjectiles);
+}

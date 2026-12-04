@@ -1,3 +1,4 @@
+#include "StdGlobalResource.h"
 #include "Footsteps.h"
 #include "StdDynArray.hpp"
 #include "StdHash.h"
@@ -10,7 +11,6 @@
 #include "StdFileName.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-
 // The PC platform name is recorded in the data. The pointer's original name is unknown.
 static const char* s_pPlatformName = "PC"; // GLOBAL: SHH 0x118e56bc
 static const char* COMMON_FOOTSTEP_RULE_FILE = "meshes\\chars\\common\\common.fts"; // GLOBAL: SHH 0x118e56c0
@@ -21,7 +21,7 @@ static const char* COMMON_FOOTSTEP_RULE_FILE = "meshes\\chars\\common\\common.ft
 
 
 
-
+// include: c:\slayer\pc\slayer\stdglobal
 void TFootstepManager::TFootstepRules::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10593c10 // The formatter branch and default-rule lookup reserve different temporaries.
 {
 
@@ -559,3 +559,8 @@ template void TArray<TFootstepManager::TFootstepRules::TRuleSet::TMaterial>::Add
 // FUNCTION: SHH 0x1059bc90 ??$UninitializedCopy@PAUTRuleSet@TFootstepRules@TFootstepManager@@PAU123@@opt@@YAXPAUTRuleSet@TFootstepRules@TFootstepManager@@00@Z
 // FUNCTION: SHH 0x1059be70 ??$MoveOpt@PAUTRule@TRuleSet@TFootstepRules@TFootstepManager@@PAU1234@@detail@opt@@YAXPAUTRule@TRuleSet@TFootstepRules@TFootstepManager@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x1059c030 ??$MoveOpt@PAUTRuleSet@TFootstepRules@TFootstepManager@@PAU123@@detail@opt@@YAXPAUTRuleSet@TFootstepRules@TFootstepManager@@00U?$IsPODTag@$0A@@01@@Z
+
+// FUNCTION: SHH 0x10595bc0 ??C?$TResource@UTFootstepRules@TFootstepManager@@@@QAEPAUTFootstepRules@TFootstepManager@@XZ
+template TFootstepManager::TFootstepRules* TResource<TFootstepManager::TFootstepRules>::operator->();
+// FUNCTION: SHH 0x1059b230 ??$Serialize@UTFootstepRules@TFootstepManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTFootstepRules@TFootstepManager@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TFootstepManager::TFootstepRules>(TXMLPropertyFormatter&, char const*, TFootstepManager::TFootstepRules&, TArchive&);

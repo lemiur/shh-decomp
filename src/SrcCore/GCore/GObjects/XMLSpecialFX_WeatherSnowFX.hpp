@@ -4,10 +4,10 @@
 #include "XMLSpecialFXObjects.h"
 
 struct TWeatherSnowFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x1036b100
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x1036b100
 	static const char* XML_GetName() { return "WeatherSnow"; }
 
-	TWeatherSnowFX() // STUB: SHH 0x1036af30
+	TWeatherSnowFX() // FUNCTION: SHH 0x1036af30
 		: TXMLSpecialFX(XML_SFX_WEATHER_SNOW),
 		  m_enableFog(false),
 		  m_intensity(0.0f),

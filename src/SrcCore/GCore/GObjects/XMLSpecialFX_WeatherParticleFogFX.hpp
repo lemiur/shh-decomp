@@ -6,10 +6,10 @@
 #include "../../../Slayer/Engine/eGraphics/Components/rndWeatherParticleFog.h"
 
 struct TWeatherParticleFogFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10368f80
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10368f80
 	static const char* XML_GetName() { return "WeatherParticleFog"; }
 
-	TWeatherParticleFogFX() // STUB: SHH 0x10368ea0
+	TWeatherParticleFogFX() // FUNCTION: SHH 0x10368ea0
 		: TXMLSpecialFX(XML_SFX_WEATHER_PARTICLEFOG)
 	{}
 
