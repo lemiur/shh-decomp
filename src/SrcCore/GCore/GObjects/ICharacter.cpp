@@ -51,7 +51,7 @@ ICharacterParams ICharacter::m_characterParams;
 #include "../../GScriptCore/ScriptBind.h"
 #include "../ScriptSequenceEditor.h"
 #include "ICharacterPhysics.h"
-
+#undef GetClassInfo
 
 
 
@@ -2086,16 +2086,16 @@ bool ICharacter::IsPlayingDieDialog() // FUNCTION: SHH 0x1051b480
 	return IsThreadPlaying(m_lastDieDialogThread);
 }
 
+bool ICharacter::IsMatchForDialogName(const char* pName) // FUNCTION: SHH 0x1051b4a0
+{
+	if (StrICmp(pName, m_script->GetClassInfo()->m_charType1) == 0)
+		return true;
 
+	if (StrICmp(pName, m_script->GetClassInfo()->m_charType2) == 0)
+		return true;
 
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -3381,19 +3381,19 @@ void ICharacter::SetInputStreamId(int id) // FUNCTION: SHH 0x10520070
 
 
 
+void ICharacter::OfferCounterToTarget(const char* key, bool activate, float chanceToCounterOverride, bool failBlockOnCounterRollFail) // FUNCTION: SHH 0x10520530
+{
+	if (!IStandard->base.pIF->pDynamicParams->counters)
+		return;
 
+	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(pScriptData->m_pTargetFinder->GetTarget(), false));
 
+	if (pTarget && pTarget->GetAI())
+	{
 
-
-
-
-
-
-
-
-
-
-
+		pTarget->GetAI()->OfferCounter(this, key, activate, 0, chanceToCounterOverride);
+	}
+}
 
 
 
@@ -3949,6 +3949,17 @@ void ICharacter::KilledByDebugCommand() // FUNCTION: SHH 0x10521ee0
 
 
 
+void ICharacter::Event_Delete() // FUNCTION: SHH 0x10522020
+{
+
+	TAITools::HandleDeadAI(GetAI(), false);
+
+
+
+	if (Inventory())
+		Inventory()->DeleteAll();
+
+	Phys_RemoveController();
 
 
 
@@ -3957,21 +3968,10 @@ void ICharacter::KilledByDebugCommand() // FUNCTION: SHH 0x10521ee0
 
 
 
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->BindToStream(this, 4);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IObject::Event_Delete();
+}
 
 
 
@@ -4878,22 +4878,22 @@ bool ICharacter::IsInSequence(const TIDString name) const // STUB: SHH 0x1052636
 	return pState->IsInSequence(name);
 }
 
+bool ICharacter::TriggerToSequence(IInstance* pCaller, const char* pSequenceName, float tweenTime, unsigned int skip, bool bDelayTransition, float speedScale, bool allowSelfTrans) // FUNCTION: SHH 0x105263d0
+{
+	if (Disabled())
+		return false;
+
+	scripting::TSequence* pSequence = FindSequence(pSequenceName);
+
+	if (!pSequence)
+		return false;
 
 
+	int nTweenTicks = (int)(tweenTime * TTickTime::m_tps);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_script->ExecuteTransition(pSequence, nTweenTicks, skip, 0, 6, 0.0f, false, allowSelfTrans);
+	return true;
+}
 
 
 
@@ -5163,11 +5163,11 @@ void ICharacter::Immunity_Clear(unsigned int options) // FUNCTION: SHH 0x105276e
 
 
 
-
-
-
-
-
+bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION: SHH 0x10527a40
+{
+	dList.Add(m_script->GetClassificationList());
+	return false;
+}
 
 
 
@@ -6949,18 +6949,18 @@ bool ICharacter::GetBoneWorldMatrixByName(const TIDString& pBoneName, TMatrix4& 
 
 
 
+bool ICharacter::CanPlayAmbientDialogue() // FUNCTION: SHH 0x1052e550
+{
+	return !GetEnemy(true) || GetEnemy(true)->m_health.isDead || GetEnemy(true)->IsDeathInitiated();
+}
 
+bool ICharacter::IsCurrentState(const char* pszState) const // FUNCTION: SHH 0x1052e5d0
+{
+	if (!pState)
+		return false;
 
-
-
-
-
-
-
-
-
-
-
+	return StrICmp(m_script->GetCurrentState()->GetName(), pszState) == 0;
+}
 bool ICharacter::Condition_IsValid(const char* val) const // FUNCTION: SHH 0x1052e650
 {
 	return false;
@@ -7566,19 +7566,19 @@ TVector ICharacter::GetAimAtPosition() // FUNCTION: SHH 0x10530060
 
 
 
+void ICharacter::Cinematic_Play(short idxBoneAnim) // FUNCTION: SHH 0x105301c0
+{
 
 
+	TMatrix4 mWorld(true);
 
+	Mtx_SetWorld(mWorld, true);
 
-
-
-
-
-
-
-
-
-
+	pState->m_idxCinematic = idxBoneAnim;
+	pScriptData->flags |= 8;
+	pState->PushRunMode(3);
+	m_applyGravity = false;
+}
 
 
 
