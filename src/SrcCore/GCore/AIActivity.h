@@ -3,6 +3,7 @@
 
 #include "AIDebug.h"
 #include "AIDatabase.h"
+#include "AIEnumValues.h"
 #include "StdDynArray.h"
 
 struct TAIDB_ActivityRecord;
@@ -55,7 +56,11 @@ enum EAIActivityStatus
 struct TAIActivity : public TAIObjectBase
 {
 	typedef TAIObjectBase Parent;
+};
 
+struct TAIActivity : public TAIObjectBase
+{
+	typedef TAIObjectBase Parent;
 	TAIActivity();
 	virtual ~TAIActivity();
 	bool Initialize(TAIDB_ActivityRecord* pRecord);
@@ -71,6 +76,9 @@ struct TAIActivity : public TAIObjectBase
 
 
 	unsigned int GetNumPotentialParticipants() const { return m_dPotentialParticipants.Length(); }
+	void SetParentSquad(TAISquad* pSquad); // aiactivity.h:67
+	virtual void NotifyDatabaseRefreshed();
+	unsigned int GetNumPotentialParticipants() const; // aiactivity.h:73
 	virtual bool IsRelevant();
 	virtual bool FindActivityParticipants();
 	virtual bool Activate();
@@ -100,6 +108,13 @@ struct TAIActivity : public TAIObjectBase
 
 	EAIActivityType m_eActivityType;
 
+	EAIActivityType GetActivityType() const; // aiactivity.h:93
+	int GetPriority() const; // aiactivity.h:94
+	float GetNextUpdateTime() const; // aiactivity.h:95
+	EAIActivityStatus GetStatus() const; // aiactivity.h:97
+	static TAIActivity* AllocateActivity(EAIActivityType eActivityType);
+	static bool IsActivityInActivitySet(EAIActivityType eActivity, TAI* pAI);
+	EAIActivityType m_eActivityType;
 protected:
 	TAIDB_ActivityRecord* m_pActivityRecord;
 	EAIActivityStatus m_eStatus;
@@ -108,6 +123,7 @@ protected:
 	float m_fTimeActivated;
 	float m_fExpirationTime;
 	TArray<TAI*> m_dPotentialParticipants;
+	TArray<TAI *> m_dPotentialParticipants;
 };
 
 #endif
