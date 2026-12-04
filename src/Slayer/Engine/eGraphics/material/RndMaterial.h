@@ -156,7 +156,7 @@ private:
 public:
 	TRndMaterial(); // rndmaterial.cpp:239
 	virtual ~TRndMaterial(); // vtbl slot 0, rndmaterial.cpp:280
-private:
+
 	static void LoadFromArchiveTextInParsingBuffer(TArchive& archive); // rndmaterial.cpp:728
 	static TRndMaterialType FindMaterialTypeFromParsingBuffer(); // rndmaterial.cpp:1200
 	static void FindMaterialSysAndClassVersionsFromParsingBuffer(unsigned int& sysVersion, unsigned int& classVersion); // rndmaterial.cpp:1231

@@ -1413,7 +1413,7 @@ void TRndShadowMapAgent::UpdateGlobalProjector() // FUNCTION: SHH 0x1112a940
 }
 
 
-void TRndShadowMapAgent::ClearSharedShadowMap() // STUB: SHH 0x1112a950 // The three PC target clears are recovered, but the helper expansions still reserve a smaller frame.
+void TRndShadowMapAgent::ClearSharedShadowMap() // STUB: SHH 0x1112a950 // Recover the inline frame reserved by the PC framebuffer setup.
 {
 
 
@@ -1437,8 +1437,8 @@ void TRndShadowMapAgent::ClearSharedShadowMap() // STUB: SHH 0x1112a950 // The t
 			TRndTexture* pFrameBuffer = frameBuffers[i];
 			pFrameBuffer->SetAutoFlush(false);
 			pFrameBuffer->SetDiscardFlag();
-			TRndFrameBuffer frameBuffer(pFrameBuffer, true);
-			TRndCameraState::SetRenderTarget(frameBuffer, true);
+			TRndCameraState::SetRenderTarget(TRndFrameBuffer(pFrameBuffer, true), true);
+
 			TRndDriver::ColorWrite_Set(0, 0xf);
 			TRndDriver::DepthTest_Set(true, 1);
 			TRndDriver::ClearFrameBuffer(0x31, TColor(255, 255, 255, 255), 1.0f, 0);

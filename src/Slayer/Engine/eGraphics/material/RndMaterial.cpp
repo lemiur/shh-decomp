@@ -445,13 +445,13 @@ void TRndMaterial::ResetDebugHints(const TRndRenderable* pRenderable) // STUB: S
 
 
 
-void* TRndMaterial::LoadParameterBlockFromArchiveBinary(TArchive& archive) // STUB: SHH 0x1105e200 // The shared binary parameter reader declaration is private and retail emits a public symbol.
+void* TRndMaterial::LoadParameterBlockFromArchiveBinary(TArchive& archive) // FUNCTION: SHH 0x1105e200
 {
 	unsigned int blockSize;
 	archive << blockSize;
-	void* pBlock = operator new(blockSize);
-	archive.Serialize(pBlock, blockSize);
-	return pBlock;
+	unsigned char* block = new unsigned char[blockSize];
+	archive.Serialize(block, blockSize);
+	return block;
 
 
 }
@@ -724,13 +724,13 @@ void TRndMaterial::AttachCommonToRenderable(TRndRenderable* pRenderable) // FUNC
 }
 
 
-void TRndMaterial::LoadFromArchiveTextInParsingBuffer(TArchive& archive) // STUB: SHH 0x1105f4d0 // The shared parsing-buffer loader declaration is private and retail emits a public static symbol.
+void TRndMaterial::LoadFromArchiveTextInParsingBuffer(TArchive& archive) // FUNCTION: SHH 0x1105f4d0
 {
-	unsigned int size = archive.Length();
-	char* pBuffer = static_cast<char*>(operator new(size + 1));
-	archive.Serialize(pBuffer, size);
-	pBuffer[size] = 0;
-	TRndParser::SetCurrentBuffer(pBuffer);
+	unsigned int bufferLength = archive.Length();
+	char* buffer = new char[bufferLength + 1];
+	archive.Serialize(buffer, bufferLength);
+	buffer[bufferLength] = 0;
+	TRndParser::SetCurrentBuffer(buffer);
 
 
 }
