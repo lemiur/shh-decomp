@@ -92,9 +92,9 @@ template TArray<TCameraControlComponentBase*>& TArray<TCameraControlComponentBas
 // FUNCTION: SHH 0x104a4e30 ??0?$TArray@PBD@@QAE@H@Z
 template TArray<const char*>::TArray(int);
 
-
-
-
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "StdMathInclude.h"
 #include "ICharacter.h"
 #undef GetObject
 #include "GO.h"
@@ -127,20 +127,20 @@ ICameraControlManager* ICameraControlManager::m_pSingleton = 0;
 INSTANCE_IMPLEMENT(ICameraControlManager, IEntity) // FUNCTION: SHH 0x1048d9d0 // FUNCTION: SHH 0x1048d9e0 // FUNCTION: SHH 0x1048d9f0 // FUNCTION: SHH 0x1048da00 // FUNCTION: SHH 0x1048da10
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// GLOBAL: SHH 0x118e4d00
+const char* g_pPresetDesc[10] =
+{
+	"<Custom>",
+	"Point",
+	"Point Tracking",
+	"Horizon Tracking",
+	"Orientation Tracking",
+	"Rail",
+	"Rail Tracking",
+	"Rail Anim",
+	"Rail Anim Tracking",
+	0
+};
 
 
 
@@ -1089,17 +1089,17 @@ void ICameraControlManager::Debug_SetLockDebugCameraChange(bool LockDebugCameraC
 
 
 
+void ICameraControlManager::Debug_UpdateObjectCameraTarget(int& Index) // FUNCTION: SHH 0x10492e40
+{	if (!m_dDebug_FocusObjects.Length())
+	{
+		Index = 0;
+		return;
+	}
 
-
-
-
-
-
-
-
-
-
-
+	Index = MathRange(Index, 0, m_dDebug_FocusObjects.Length() - 1);
+	m_Debug_ObjectCameraFocusId = m_dDebug_FocusObjects[Index]->GetID();
+	Debug_ObjectCameraUpdate_UpdateFocus();
+}
 
 
 
@@ -1277,39 +1277,39 @@ void ICameraControlManager::RemoveScreenShake(IScreenShake* pShake) // FUNCTION:
 
 
 
+void ICameraControlManager::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x104937b0
+{
+
+	if (IStandard->base.pIF->pDynamicParams->drawCameras)
+	{
+		int nCameras = m_dActiveCameras.Length();
+		if (nCameras > 0)
+		{
+			for (int i = 0; i < nCameras; ++i)
+				m_dActiveCameras[i].m_camera->RenderCameraDebug();
+		}
+		else if (m_pDefaultCamera)
+			m_pDefaultCamera->RenderCameraDebug();
+	}
+
+}
 
 
 
 
 
+void ICameraControlManager::GetControlInput() // FUNCTION: SHH 0x10493860
+{	if (m_IsCameraLocked || m_IsCameraInputLocked)
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_controlInput.m_bUsingMouse = false;
+		m_controlInput.m_moveInput.Zero();
+		m_controlInput.m_rotInput.Set(0.0f, 0.0f);
+		m_controlInput.m_fovZoom.Set(0.0f, 0.0f);
+	}
+	else
+		m_controlInput.GetInput(m_inputSmoothing);
+}
 
 
 
@@ -1599,18 +1599,18 @@ void ICameraControlManager::RemoveCamera(ICameraControl* pCamera) // FUNCTION: S
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+void ICameraControlManager::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10494490
+{
+	if (!m_dActiveCameras.IsEmpty())
+	{
+		for (int i = 0, nCameras = m_dActiveCameras.Length(); i < nCameras; ++i)
+			m_dActiveCameras[i].m_camera->GetDebugStrings(dStrings);
+	}
+	else
+	{
+		m_pDefaultCamera->GetDebugStrings(dStrings);
+	}
+}
 
 
 
@@ -2853,13 +2853,13 @@ void ICameraControl::AddComponent(unsigned int Trait, TCameraControlComponentBas
 
 
 
-
-
-
-
-
-
-
+bool ICameraControl::GetComponents(unsigned int trait, TArray<TCameraControlComponentBase*>& dList) // FUNCTION: SHH 0x1049a040
+{
+	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
+		if (m_dComponentList[i].GetTrait() == trait)
+			dList.Add(m_dComponentList[i].GetData());
+	return !dList.IsEmpty();
+}
 
 
 
@@ -2912,16 +2912,16 @@ void ICameraControl::RenderCameraDebug() // FUNCTION: SHH 0x1049a5c0
 
 
 
-
-
-
-
-
-
-
-
-
-
+void ICameraControl::FindBestBlender(ICameraControl* from, ICameraControl* to, int& bestScore, TCameraControlBlenderData** bestBlender) // FUNCTION: SHH 0x1049a630
+{
+	TArray<TCameraControlComponentBase*> dList;
+	GetComponents(13, dList);
+	for (int i = 0, nComponents = dList.Length(); i < nComponents; ++i)
+	{
+		TCamComBlending* pBlender = rtti_cast<TCamComBlending>(dList[i]);
+		pBlender->FindBestBlender(from, to, bestScore, bestBlender);
+	}
+}
 
 
 
@@ -3385,3 +3385,36 @@ void ICameraControlHelper::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
 	m_helperBound.SlayEd_QueryDrawInfo(dList, 0);
 	IEntity::SlayEd_QueryDrawInfo(dList);
 }
+
+// FUNCTION: SHH 0x104a8360 ??$Prop_Controller_Add__@UTCamComPrimaryFocusList@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComPrimaryFocusList@@P6APAXXZP6AXPAX@Z0H@Z
+template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComPrimaryFocusList, TScriptDef>(const char*, TCamComPrimaryFocusList&, void* (*)(), void (*)(void*), const char*, int);
+// FUNCTION: SHH 0x104a8460 ??$Prop_Controller_Add__@UTCamComPositioning@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComPositioning@@P6APAXXZP6AXPAX@Z0H@Z
+template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComPositioning, TScriptDef>(const char*, TCamComPositioning&, void* (*)(), void (*)(void*), const char*, int);
+// FUNCTION: SHH 0x104a8560 ??$Prop_Controller_Add__@UTCamComConstrainDistance@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComConstrainDistance@@P6APAXXZP6AXPAX@Z0H@Z
+template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComConstrainDistance, TScriptDef>(const char*, TCamComConstrainDistance&, void* (*)(), void (*)(void*), const char*, int);
+// FUNCTION: SHH 0x104a8660 ??$Prop_Controller_Add__@UTCamComConstrainPosition@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComConstrainPosition@@P6APAXXZP6AXPAX@Z0H@Z
+template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComConstrainPosition, TScriptDef>(const char*, TCamComConstrainPosition&, void* (*)(), void (*)(void*), const char*, int);
+// FUNCTION: SHH 0x104a8760 ??$Prop_Controller_Add__@UTCamComConstrainRotation@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComConstrainRotation@@P6APAXXZP6AXPAX@Z0H@Z
+template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComConstrainRotation, TScriptDef>(const char*, TCamComConstrainRotation&, void* (*)(), void (*)(void*), const char*, int);
+// FUNCTION: SHH 0x104a8860 ??$Prop_Controller_Add__@UTCamComConstrainFOV@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComConstrainFOV@@P6APAXXZP6AXPAX@Z0H@Z
+template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComConstrainFOV, TScriptDef>(const char*, TCamComConstrainFOV&, void* (*)(), void (*)(void*), const char*, int);
+// FUNCTION: SHH 0x104a8960 ??$Prop_Controller_Add__@UTCamComControlOrientation@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComControlOrientation@@P6APAXXZP6AXPAX@Z0H@Z
+template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComControlOrientation, TScriptDef>(const char*, TCamComControlOrientation&, void* (*)(), void (*)(void*), const char*, int);
+// FUNCTION: SHH 0x104a8a60 ??$Prop_Controller_Add__@UTCamComControlPivot@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComControlPivot@@P6APAXXZP6AXPAX@Z0H@Z
+template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComControlPivot, TScriptDef>(const char*, TCamComControlPivot&, void* (*)(), void (*)(void*), const char*, int);
+// FUNCTION: SHH 0x104a8b60 ??$Prop_Controller_Add__@UTCamComCollideGeometry@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComCollideGeometry@@P6APAXXZP6AXPAX@Z0H@Z
+template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComCollideGeometry, TScriptDef>(const char*, TCamComCollideGeometry&, void* (*)(), void (*)(void*), const char*, int);
+// FUNCTION: SHH 0x104a8c60 ??$Prop_Controller_Add__@UTCamComSmoothing@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComSmoothing@@P6APAXXZP6AXPAX@Z0H@Z
+template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComSmoothing, TScriptDef>(const char*, TCamComSmoothing&, void* (*)(), void (*)(void*), const char*, int);
+// FUNCTION: SHH 0x104a8d60 ??$Prop_Controller_Add__@UTCamComFraming@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComFraming@@P6APAXXZP6AXPAX@Z0H@Z
+template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComFraming, TScriptDef>(const char*, TCamComFraming&, void* (*)(), void (*)(void*), const char*, int);
+// FUNCTION: SHH 0x104a8e60 ??$Prop_Controller_Add__@UTCamComLookAhead@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComLookAhead@@P6APAXXZP6AXPAX@Z0H@Z
+template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComLookAhead, TScriptDef>(const char*, TCamComLookAhead&, void* (*)(), void (*)(void*), const char*, int);
+// FUNCTION: SHH 0x104a8f60 ??$Prop_Controller_Add__@UTCamComBlending@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComBlending@@P6APAXXZP6AXPAX@Z0H@Z
+template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComBlending, TScriptDef>(const char*, TCamComBlending&, void* (*)(), void (*)(void*), const char*, int);
+// FUNCTION: SHH 0x104a9060 ??$Prop_Controller_Add__@UTCamComFirstPerson@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComFirstPerson@@P6APAXXZP6AXPAX@Z0H@Z
+template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComFirstPerson, TScriptDef>(const char*, TCamComFirstPerson&, void* (*)(), void (*)(void*), const char*, int);
+// FUNCTION: SHH 0x104a9160 ??$Prop_Controller_Add__@UTCamComAnimatedCamera@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComAnimatedCamera@@P6APAXXZP6AXPAX@Z0H@Z
+template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComAnimatedCamera, TScriptDef>(const char*, TCamComAnimatedCamera&, void* (*)(), void (*)(void*), const char*, int);
+// FUNCTION: SHH 0x104a9260 ??$Prop_Controller_Add__@UTCamComOmniNavigation@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComOmniNavigation@@P6APAXXZP6AXPAX@Z0H@Z
+template TProperty* TPropertySystem::Prop_Controller_Add__<TCamComOmniNavigation, TScriptDef>(const char*, TCamComOmniNavigation&, void* (*)(), void (*)(void*), const char*, int);
