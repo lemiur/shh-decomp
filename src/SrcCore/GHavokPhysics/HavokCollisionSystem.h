@@ -52,7 +52,7 @@ struct TObjectInterface : public TEntityNode<TObjectInterface>
 	unsigned int AddRigidBody(TRigidBody* body); // havokcollisionsystem.cpp:394
 	unsigned int AddPhantom(TPhantom* phantom); // havokcollisionsystem.cpp:414
 	void SetCharacterProxy(TCharacterProxy* proxy); // havokcollisionsystem.cpp:326
-	void DeactivateRigidBodies();
+
 private:
 	void PreStepSimulation(float invElapsed); // havokcollisionsystem.cpp:424
 	void PostStepSimulation(float elapsed); // havokcollisionsystem.cpp:429

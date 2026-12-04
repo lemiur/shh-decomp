@@ -314,6 +314,8 @@ struct TEventParams_UnTouch
 	int m_subIndex;
 	const physics::TCollisionRep* m_rep;
 	const physics::TCollisionRep* m_otherRep;
+};
+
 struct TEventParams_TakeDamage
 {
 	IObject* m_pAttacker;
