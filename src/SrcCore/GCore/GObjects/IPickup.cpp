@@ -25,7 +25,7 @@
 #include "StdMathQuat.h"
 #include "CharScriptImplement.h"
 #include "ICharacterCapsules.h"
-
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 
 
 
@@ -2388,42 +2388,42 @@ void IPickup::Inventory_UnGhost() // FUNCTION: SHH 0x104326c0
 	s_bInventoryGhosting = false;
 }
 
+void IPickup::Ghost() // STUB: SHH 0x10432710 // Same lock-free (whole unit same); the real match run did not get the lock before the pass ended.
+{
+	if (!s_bInventoryGhosting)
+		m_bGhostedByInventory = false;
+
+	IMesh::Ghost();
+
+	if (m_pUpgrade && !m_bIsUpgraded)
+	{
+		if (m_pUpgrade->m_pFXEvent)
+			m_pUpgrade->m_pFXEvent->SetGhosted(true);
+	}
+	else if (m_pFXEvent)
+
+		m_pFXEvent->SetGhosted(true);
+
+	m_bVisible = false;
+
+	if (m_pOldMesh && !m_bIsUpgraded)
+	{
+		m_pMesh = m_pOldMesh;
+		m_pOldMesh = 0;
+	}
 
 
 
 
 
 
+	if (m_pMesh)
+		m_pMesh->m_pModel->SetVisible(false);
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
