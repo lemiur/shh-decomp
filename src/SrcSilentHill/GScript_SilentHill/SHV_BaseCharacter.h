@@ -3,7 +3,7 @@
 
 #include "../../SrcCore/GScriptCore/ScriptCharacter.h"
 #include "../../SrcCore/GScriptCore/ScriptTimer.h"
-
+#include "../../SrcCore/GCore/TCameraInterp.h"
 #define STICK_IS_ACTIVE(c, bLeftStick) \
 	((bLeftStick) ? !((c).replicatedControls.ctrlSpeed < (c).Walk_Stick_Min) : !((c).replicatedControls.ctrlCameraSpeed <= 0.1f))
 
@@ -817,6 +817,14 @@ struct char_script_BaseCharacter : public scripting::TScriptCharacter
 	int AnimCam_PreferLastPath(int AnimCamID, int nLastPath, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType, bool bPlayerIsGA);
 	void Hud_TurnOffAmmoCountInstantly();
 	static bool m_unDeadStripped;
+
+	void GrappleCam_AddBehavior(float tweenFrames, TINTERPTYPE interpolation, int priority, unsigned int slotFlags, int behaviorType, int objectID, const TIDString& boneName, const TVector& vector, float roll);
+	void GrappleCam_AddBehavior(float tweenFrames, TINTERPTYPE interpolation, int priority, unsigned int slotFlags, int behaviorType, int objectID, const TIDString& boneName, const TVector& vector, float roll, int behaviorType2, int objectID2, const TIDString& boneName2, const TVector& vector2, float roll2);
+	void GrappleCam_AddTranslateBehavior(float deltaX, float deltaY, float deltaZ, int tweenFrames, TINTERPTYPE interpolation, int priority, unsigned int slotFlags);
+	void GrappleCam_AddTranslateToBehavior(const TAttachmentInfo& att, int tweenFrames, TINTERPTYPE interpolation, int priority, unsigned int slotFlags);
+	void GrappleCam_AddFocusToBehavior(const TAttachmentInfo& att, float roll, int tweenFrames, TINTERPTYPE interpolation, int priority, unsigned int slotFlags);
+	void GrappleCam_AddTranslateToFocusToBehavior(const TAttachmentInfo& pos, const TAttachmentInfo& foc, float roll, int tweenFrames, TINTERPTYPE interpolation, int priority, unsigned int slotFlags);
+	void GrappleCam_AddRotateBehavior(float pitch, float yaw, float roll, int tweenFrames, TINTERPTYPE interpolation, int priority, unsigned int slotFlags);
 };
 
 #endif

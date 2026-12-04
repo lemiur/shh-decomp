@@ -57,7 +57,7 @@ template void TArray<IInstancePtr<IInvestigationFocusPoint> >::Expand(int);
 template IInstancePtr<IInvestigationFocusPoint>* TArray<IInstancePtr<IInvestigationFocusPoint> >::Allocate(int);
 // FUNCTION: SHH 0x10e5e930 ?Erase@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@QAEXPAU?$IInstancePtr@UIInvestigationFocusPoint@@@@0@Z
 template void TArray<IInstancePtr<IInvestigationFocusPoint> >::Erase(IInstancePtr<IInvestigationFocusPoint>*, IInstancePtr<IInvestigationFocusPoint>*);
-
+#include "StdMathTrig.h"
 // FUNCTION: SHH 0x10e5bef0 ?Add@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@QAEHABU?$IInstancePtr@UIInvestigationFocusPoint@@@@@Z
 template int TArray<IInstancePtr<IInvestigationFocusPoint> >::Add(IInstancePtr<IInvestigationFocusPoint> const&);
 // FUNCTION: SHH 0x10e5cbc0 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@AAEXXZ
@@ -1179,16 +1179,16 @@ template void TSList<IInvestigation*>::Clear();
 
 
 
+bool IInvestigation::CharWithinAcceptableAngle() // STUB: SHH 0x10e55440 // The retail caller reserves eight extra bytes for inline temporaries.
+{
+	IObject* pPlayer = TGO::GetPlayer();
 
+	float angle = MACos(pPlayer->Mtx_GetWorld().rz ^ Mtx_GetWorld().rz) * static_cast<float>(180.0 / 3.14159265358979323846);
+	if (angle < m_nAcceptanceAngle)
+		return true;
 
-
-
-
-
-
-
-
-
+	return false;
+}
 
 void IInvestigation::Character_InformOfInvitation() // FUNCTION: SHH 0x10e554b0
 {

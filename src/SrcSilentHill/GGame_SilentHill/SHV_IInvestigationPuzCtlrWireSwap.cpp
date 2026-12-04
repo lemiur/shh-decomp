@@ -13,7 +13,7 @@
 #include "StdMathBound.h"
 #include "../../SrcCore/GCore/MouseCursor.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
-
+#include "SHV_IInvestigationFocus.h"
 
 
 
@@ -1488,5 +1488,48 @@ void TXMLWireSwapPuzzleControllerData::HighlightWire(const TXML2DGridLocation& l
 	{
 		// The original performs the fallback lookup and discards its result.
 		pWire = GetWireByToLocation(location);
+	}
+}
+
+void TXMLWireSwapPuzzleControllerData::Clear() // FUNCTION: SHH 0x10e91f80
+{
+	TXMLPuzzleControllerData::Clear();
+
+	m_meshData.Clear();
+
+	for (int i = m_wires.Length() - 1; i >= 0; --i)
+		m_wires[i].Clear();
+	m_wires.Clear();
+
+	for (int i = m_dMeshPool.Length() - 1; i >= 0; --i)
+		ClearAndDelete(m_dMeshPool[i]);
+}
+
+int TXMLWireSwapPuzzleControllerData::GetSolutionCount() // FUNCTION: SHH 0x10e92e60
+{
+	int count = 0;
+	for (int i = m_wires.Length() - 1; i >= 0; --i)
+	{
+		if (m_wires[i].m_to == m_wires[i].m_solution)
+		{
+			++count;
+		}
+	}
+
+	return count;
+}
+
+void TXMLWireSwapPuzzleControllerData::FlipFlopActiveFocusPoints() // STUB: SHH 0x10e92b80 // The retail frame reserves one fewer inline-temporary slot across the focus-point accessors.
+{
+	for (int i = m_focusPointGrid.GetFocusPointRefs().Length() - 1; i >= 0; --i)
+	{
+		if (m_focusPointGrid.GetFocusPointRefs()[i].GetFocusPoint()->IsActive())
+		{
+			m_focusPointGrid.GetFocusPointRefs()[i].GetFocusPoint()->Deactivate();
+		}
+		else
+		{
+			m_focusPointGrid.GetFocusPointRefs()[i].GetFocusPoint()->Activate();
+		}
 	}
 }

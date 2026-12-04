@@ -411,13 +411,13 @@ IInvestigationFocusState_Place::IInvestigationFocusState_Place() // STUB: SHH 0x
 
 
 
-bool IInvestigationFocusState_Place::IsThisInputConsumed(TInvestigationInputEnum input) // STUB: SHH 0x10e6d550 // Open. Retail keeps a local store for the back-input case and the local lifetime is unresolved.
+bool IInvestigationFocusState_Place::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e6d550
 {
 	if (input == INPUT_BACK)
-		input = INPUT_INTERRUPT;
-	if (m_eState != PLACE_AVAILABLE)
-		return true;
-	return false;
+		TInvestigationInputEnum input = INPUT_INTERRUPT; // The original shadows the parameter here.
+	if (m_eState == PLACE_AVAILABLE)
+		return false;
+	return true;
 }
 
 
@@ -425,14 +425,14 @@ bool IInvestigationFocusState_Place::IsThisInputConsumed(TInvestigationInputEnum
 
 
 
+bool IInvestigationFocusState_Place::DoesThisInputActivateThisFocusPoint() // FUNCTION: SHH 0x10e6d580
+{
 
+	if (m_eState == PLACE_OBJECT_WAS_PLACED || m_eState == PLACE_UNACCEPTABLE_ITEM_1 || m_eState == PLACE_OFFER_INVENTORY_2)
+		return true;
 
-
-
-
-
-
-
+	return false;
+}
 
 
 
