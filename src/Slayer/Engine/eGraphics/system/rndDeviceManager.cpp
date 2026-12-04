@@ -95,9 +95,9 @@ static const STD_CRITSEC_CATEGORY STD_CRITSEC_RENDERABLEDEADLIST_PC = static_cas
 #include "../Geometry/RndClothMeshInterface.h"
 #include "../Geometry/RndParticleGeom.h"
 #include "../particles/FXParticleInstance.h"
-
-
-
+#include "../platform_specific/dx9/RndProfile_DX9.hpp"
+// The PC renderer guards the deferred-deletion lists with category 23.
+static const STD_CRITSEC_CATEGORY STD_CRITSEC_DEFERREDDEADLIST_PC = static_cast<STD_CRITSEC_CATEGORY>(23);
 
 
 
@@ -515,25 +515,25 @@ void TRndDeviceManager::DeleteDeadRenderables() // FUNCTION: SHH 0x11147740
 }
 
 
-static void DeleteDeferredDeadRenderables() // static: not in the PC map
+static void DeleteDeferredDeadRenderables() // FUNCTION: SHH 0x11147d70 static DeleteDeferredDeadRenderables
 {
 
+	TArray<TRndRenderable*>& deadList = s_deferredDeadRenderables[(s_deferredDeadRenderableIndex + 1) & (RND_DEFERRED_DEAD_LISTS - 1)];
 
 
 
 
 
+	unsigned int numEntries = deadList.Length();
+	TCriticalSection::StdCriticalSection(STD_CRITSEC_DEFERREDDEADLIST_PC).Enter();
+	for (unsigned int i = 0; i < numEntries; ++i)
+	{
+		delete deadList.At(i);
+	}
 
+	TCriticalSection::StdCriticalSection(STD_CRITSEC_DEFERREDDEADLIST_PC).Exit();
 
-
-
-
-
-
-
-
-
-
+	deadList.Clear();
 }
 
 
@@ -782,26 +782,26 @@ void TRndDeviceManager::RemoveEndFrameCallback(void (*pCallback)()) // FUNCTION:
 	}
 }
 
-bool TRndDeviceManager::EndFrame() // STUB: SHH 0x11147cd0 // Frame teardown still needs synchronization, callback traversal and the frame counter update.
+bool TRndDeviceManager::EndFrame() // FUNCTION: SHH 0x11147cd0
 {
-	return false;
+	Mem_PushCategory("UNKNOWN", MEMORYGROUP_RENDERER_SYSTEM);
+	s_bReadyForRendering = false;
+	DeleteDeferredDeadRenderables();
+	TRndMoviePlayer::DeleteDeferredTextures();
+	TRndProfile::OutputStats();
+	TRndStackPool::Clear();
+	TRndImmGeometry::SwapBuffers();
+	TRndScene::CleanAll();
+	for (int i = 0; i < s_numEndFrameCallbacks; ++i)
+	{
+		if (s_EndFrameCallbacks[i])
+			s_EndFrameCallbacks[i]();
+	}
+	Mem_PopCategory("UNKNOWN");
+	s_renderTargetsWereReset = s_resetRenderTargets;
+	s_resetRenderTargets = false;
+	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

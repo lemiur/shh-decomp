@@ -52,6 +52,7 @@ private:
 	static float s_gammaAdjustment;
 	static float s_lastGammaAdjNeg1To1;
 	static volatile bool s_renderTargetsWereReset; // volatile: retail decorated name (0_NC)
+	static volatile bool s_resetRenderTargets; // volatile: retail decorated name (0_NC)
 	static unsigned int s_renderThreadID;
 	static unsigned int s_ownerThreadID;
 	static bool s_bDoingSafeDelete;
