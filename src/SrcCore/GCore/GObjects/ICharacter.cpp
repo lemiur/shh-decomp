@@ -4307,17 +4307,17 @@ TVector ICharacter::GetTranslation(scripting::TSequence* pSequence) // FUNCTION:
 
 
 
+void ICharacter::Event_CutSceneStart() // FUNCTION: SHH 0x10523440
+{
+	if (pState->IsCurCategory(7))
+		if (!pState->IsCurCategory(2))
+			if (TGO::GetPlayer() != this)
+			{
 
 
-
-
-
-
-
-
-
-
-
+				ExecuteScript(TIDStringLiteral("CallReturnFromCommittedState"), 0.0f, 0);
+			}
+}
 
 
 
@@ -6460,9 +6460,19 @@ void ICharacter::Event_HitByProjectile(IScriptProjectile* pProjectile, TImmunity
 
 
 
+bool ICharacter::Blocking() // FUNCTION: SHH 0x1052cf00
+{
+	if (pState->IsCurCategory(2) && !pState->IsCurCategory(4))
+		return false;
 
+	if (IsAIControlled() && AI() && !AI()->Blocking())
+		return false;
 
+	if (pState->IsCurCategory(4))
+		return true;
 
+	return false;
+}
 
 
 
@@ -6528,29 +6538,19 @@ void ICharacter::Event_HitByProjectile(IScriptProjectile* pProjectile, TImmunity
 
 
 
+int ICharacter::ConvertIncomingNormalToSide(const TVector& n) // FUNCTION: SHH 0x1052d240
+{
 
+	unsigned int side = 0;
+	if (n.z < -0.707f) side |= 0x100;
+	else if (n.z > 0.707f) side |= 0x800;
+	else if (n.x > 0.0f) side |= 0x200;
+	else side |= 0x400;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (n.z < 0.0f) side |= 0x80000;
+	else side |= 0x800000;
+	return side;
+}
 bool ICharacter::QueryReactionClassify(TArray<TString>& dList) const // FUNCTION: SHH 0x1052d300
 {
 	return false;
@@ -7392,23 +7392,23 @@ int ICharacter::FindCapsuleIndex(const TIDString& name) const // FUNCTION: SHH 0
 	}
 	return -1;
 }
+TRegisterCapsule* ICharacter::FindCapsule(const TIDString& name) // FUNCTION: SHH 0x1052f370
+{
+	if (name.IsEmpty())
+		return 0;
 
+	if (!pCapsules)
+		return 0;
 
+	TArray<TRegisterCapsule>& capsules = pCapsules->m_dList;
+	for (int i = 0; i < capsules.Length(); i++)
+	{
+		if (capsules[i].pCreatedFrom->m_name == name)
+			return &capsules.At(i);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 void ICharacter::RegisterBoneGroup(int slot, const char* boneGroupName) // FUNCTION: SHH 0x1052f430
 {
 	m_pMesh->RegisterBoneGroup(slot, boneGroupName);
