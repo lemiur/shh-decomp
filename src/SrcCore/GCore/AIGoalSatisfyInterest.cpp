@@ -1,10 +1,10 @@
 #include "AIGoalSatisfyInterest.h"
 #include "AIWorldState.h"
 #include "AITools.h"
-
-
-
-
+#include "GObjects/AI.h"
+#include "AIBrain.h"
+#include "AIAttributes.h"
+#include "AIDatabase.h"
 
 
 
@@ -50,26 +50,26 @@ TAIGoalSatisfyInterest::~TAIGoalSatisfyInterest() // FUNCTION: SHH 0x10689f40
 
 
 
-void TAIGoalSatisfyInterest::CalculateGoalRelevance() // STUB: SHH 0x10689f60
+void TAIGoalSatisfyInterest::CalculateGoalRelevance() // FUNCTION: SHH 0x10689f60
 {
 
-	// Recover the relevance checks and thresholds.
+	if (m_pAI->GetBrain()->Get_CurrentGoal() == this && m_nBestHintID != -1 && m_nBestHintID != m_pAI->GetWorldState()->GetWSProp(WSK_AtNode)->m_hWSValue)
+	{
+
+		m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_pGoalRecord->eGoalType);
+		return;
+	}
+	m_nBestHintID = -1;
+	if (!FindBestHint())
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+	m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_pGoalRecord->eGoalType);
 }
 
 
