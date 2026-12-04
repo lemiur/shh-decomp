@@ -211,4 +211,17 @@ inline void TRndCamera::AddVisualFX(TRndVFX* pFX, const eFXPassType fxPass)
 	m_vfx[fxPass].AddVisualFX(pFX);
 }
 
+// The retail copies assert on rndcamera.hpp lines 34 and 42; this header keeps struct definitions on those lines.
+inline void TRndCameraBase::SetNearClip(const float innear) // STUB: SHH 0x10297cd0
+{
+	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
+	_SetNearClip(innear);
+}
+
+inline void TRndCameraBase::SetFarClip(const float infar) // STUB: SHH 0x10297a80
+{
+	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
+	_SetFarClip(infar);
+}
+
 #endif
