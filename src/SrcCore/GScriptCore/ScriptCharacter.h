@@ -904,6 +904,11 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	float Target_GetVertDistanceToTarget(int targetId);
 	bool Target_CurSequence_IsSeqIndex(short seqIndex, int optionalID);
 	bool MoveSafe(float x, float z, bool bCheckGround);
+	void TransByName(const char* name, int tween, int skip, float tweenAnimSpeed, bool allowTransToSelf);
+	void Death_Play(int delayTicks);
+	bool IMS_AttemptNav(int idIMS, bool& bAutoStarting, bool& bAlign, float& HorizontalDistToIMS, float& AngleToIMS, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailSequence, float FullSpeedDist, float FullSpeedAngle);
+	float IntendedFacingDirAngle();
+	float WorldFacingAngle();
 private:
 	void FindDefaultSequence();
 	void GatherMySequences(TArray<scripting::TSequence *>& sequences);
