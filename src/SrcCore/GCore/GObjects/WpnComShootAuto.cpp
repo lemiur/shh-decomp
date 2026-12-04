@@ -1,5 +1,5 @@
 #include "WpnComShootAuto.h"
-
+#include "TXMLPropertyFormatter.hpp"
 
 
 
@@ -34,9 +34,9 @@
 // {
 // }
 
-// TWeaponComponentShootAuto::~TWeaponComponentShootAuto() // STUB: SHH 0x1046a0a0 // Needs the retail control flow and member operations.
-// {
-// }
+TWeaponComponentShootAuto::~TWeaponComponentShootAuto() // FUNCTION: SHH 0x1046a0a0
+{
+}
 
 
 
@@ -126,23 +126,23 @@ void TWeaponComponentShootAuto::Event_Bump(const TEventParams_Bump& params, TEve
 }
 
 
-// bool TWeaponComponentShootAuto::HasActionAvailable(const int actionToFulfill, void* actionData) // STUB: SHH 0x1046a430 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentShootAuto::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1046a430
+{
+	if (actionToFulfill == WEAPON_ACTION_SHOOT_AUTO)
+	{
+		if (actionData)
+		{
+			const int fireGroup = *static_cast<const int*>(actionData);
+			if (fireGroup == GetFireGroup())
+				return true;
+			else
+				return false;
+		}
+		return true;
+	}
+	return TWeaponComponentShoot::HasActionAvailable(actionToFulfill, actionData);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
@@ -272,20 +272,20 @@ void TWeaponComponentShootAuto::PreCache(TXMLPropertyFormatter& f) // FUNCTION: 
 
 
 
-// void TWeaponComponentShootAuto::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1046a770 // Needs the retail control flow and member operations.
-// {
+void TWeaponComponentShootAuto::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1046a770
+{
+	f.XML_Attr("WindUpSpeed", m_WindUpSpeed);
+	f.XML_Attr("AccuracyDecrementRate", roundsPerSec);
+	if (f.XML_IsReading())
+	{
+		m_AutomaticFireAccuracyDecrementRate = 1.0f / roundsPerSec;
+	}
+	f.XML_Attr("AccuracyRegenRate", m_AutomaticFireAccuracyRegenRate);
+	f.XML_Attr("MaximumInaccuracy", m_AutomaticMaximumInaccuracy);
+	f.XML_Attr("AccuracyDecrementAmount", m_AutomaticFireAccuracyDecrementAmount);
+	TWeaponComponentShoot::XML_Serialize(f);
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-// }
+}

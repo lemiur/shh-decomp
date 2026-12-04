@@ -1,7 +1,7 @@
 #include "IAudioSetVolume.h"
 #include "GObjects/InstanceManager.h"
-
-
+#include "GObjects/IAudio.h"
+#include "StdDynArray.hpp"
 
 
 
@@ -78,48 +78,48 @@ void IAudioSetVolume::SlayEd_Init() // FUNCTION: SHH 0x104b88e0
 // }
 
 
-// void IAudioSetVolume::SlayEd_Link(IInstance* pInstance) // STUB: SHH 0x104b8cb0 // Needs the owning type declarations and the retail body.
-// {
+void IAudioSetVolume::SlayEd_Link(IInstance* pInstance) // FUNCTION: SHH 0x104b8cb0
+{
+	IAudio* pAudio = rtti_cast<IAudio>(pInstance);
+	if (pAudio)
+	{
+		if (!mSoundList.Contains(pAudio))
+		{
+			mSoundList.Add(pAudio);
+		}
+	}
+
+}
 
 
+void IAudioSetVolume::Trigger() // FUNCTION: SHH 0x104b8db0
+{
+	for (unsigned int i = 0; i < mSoundList.Length(); ++i)
+	{
+		IAudio* pAudio = rtti_cast<IAudio>(mSoundList.At(i).GetPtr());
+		if (pAudio)
+		{
+			pAudio->SetVolume(mfTriggerVolume);
+		}
+	}
+}
 
-
-
-
-
-
-
-// }
-
-
-// void IAudioSetVolume::Trigger() // STUB: SHH 0x104b8db0 // Needs the owning type declarations and the retail body.
-// {
-
-
-
-
-
-
-
-// }
-
-
-// void IAudioSetVolume::UnTrigger() // STUB: SHH 0x104b8e40 // Needs the owning type declarations and the retail body.
-// {
-
-
-
-
-
-
-
-// }
-
+void IAudioSetVolume::UnTrigger() // FUNCTION: SHH 0x104b8e40
+{
+	for (unsigned int i = 0; i < mSoundList.Length(); ++i)
+	{
+		IAudio* pAudio = rtti_cast<IAudio>(mSoundList.At(i).GetPtr());
+		if (pAudio)
+		{
+			pAudio->SetVolume(mfUnTriggerVolume);
+		}
+	}
+}
 // FUNCTION: SHH 0x104b9640 (no PDB evidence: ?SlayEd_IsLinkable@IAudioSetVolume@@UBE_NXZ)
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x104b9650 ??_EIAudioSetVolume@@UAEPAXI@Z // The scalar deleting destructor differs in its emitted extent and the base-destructor call sequence.
+// FUNCTION: SHH 0x104b9650 ??_EIAudioSetVolume@@UAEPAXI@Z // The scalar deleting destructor differs in its emitted extent and the base-destructor call sequence.
 // FUNCTION: SHH 0x104b96e0 ??_G?$TScriptDefTemplate@UIAudioSetVolume@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x104b9100 ?CreateInstance@?$TScriptDefTemplate@UIAudioSetVolume@@@@UAEPAUIInstance@@XZ // Needs the corresponding declaration, inline body or caller.
 // FUNCTION: SHH 0x104b9280 ?GetTypeInfo@?$TScriptDefTemplate@UIAudioSetVolume@@@@UAE?AUTTypeInfoPrim@@XZ // Needs the corresponding declaration, inline body or caller.

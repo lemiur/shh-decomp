@@ -37,13 +37,13 @@
 
 
 
-// TWeaponComponentAmmo::TWeaponComponentAmmo() // STUB: SHH 0x104563a0 // Needs the retail control flow and member operations.
-// {
-// }
+TWeaponComponentAmmo::TWeaponComponentAmmo() : m_projectileTemplateID(-1), m_CurrentAmmoInClip(0), m_AmmoPerClip(0), m_UnloadedAmmo(0), m_MaxUnloadedAmmo(0), m_AmmoToReload(0), m_LoseAmmoLeftInClipOnReload(false), m_debugDrawAmmo(false), m_stimulusGenTime(0.0f), m_pMuzzleAttachment(0) // FUNCTION: SHH 0x104563a0
+{
+}
 
-// TWeaponComponentAmmo::~TWeaponComponentAmmo() // STUB: SHH 0x10456470 // Needs the retail control flow and member operations.
-// {
-// }
+TWeaponComponentAmmo::~TWeaponComponentAmmo() // FUNCTION: SHH 0x10456470
+{
+}
 
 // void TWeaponComponentAmmo::GetFireFromPoint(TMatrix4& firePoint, TVector& projectilePath, TVector& projectileOffset) // STUB: SHH 0x104564e0 // Needs the retail control flow and member operations.
 // {
@@ -446,18 +446,18 @@ bool TWeaponComponentAmmo::HasActionAvailable(const int actionToFulfill, void* a
 }
 
 
-// bool TWeaponComponentAmmo::Init(IWeapon* owner) // STUB: SHH 0x10458240 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentAmmo::Init(IWeapon* owner) // FUNCTION: SHH 0x10458240
+{
+	TWeaponComponentBase::Init(owner);
+	m_CurrentAmmoInClip = m_AmmoPerClip;
+	m_pMuzzleAttachment = GetOwner()->Attachment_Get(m_muzzleAttachmentPointName, true);
+	return true;
 
 
 
 
 
-
-
-
-
-// }
+}
 
 void TWeaponComponentAmmo::InitInLevel() // FUNCTION: SHH 0x104582a0
 {
