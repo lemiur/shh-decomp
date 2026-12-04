@@ -29,3 +29,7 @@ template void TArray<TMessage*>::MoveToNewBuffer();
 template void TArray<TMessage*>::SetAllocLength(int);
 template TMessage** TArray<TMessage*>::Allocate(int);
 template void TArray<TMessage*>::Erase(TMessage**, TMessage**);
+
+#include "TargetFinder.h"
+// FUNCTION: SHH 0x10210b50 ?At@?$TArray@UTGTargetProspect@@@@QBEABUTGTargetProspect@@H@Z
+template TGTargetProspect const& TArray<TGTargetProspect>::At(int)const ;
