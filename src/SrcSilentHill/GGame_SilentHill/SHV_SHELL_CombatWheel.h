@@ -73,7 +73,7 @@ struct TUICombatWheelScript : public TUISilentHillScript
 	bool IsWheelActive() const { return m_bWheelActive; }
 	bool IsWheelDisabled() const;
 	bool ShouldWheelTick() const;
-	bool InInspectionMode() const;
+	bool InInspectionMode() const { return m_pInspectItem != NULL; }
 protected:
 	void TurnOnWheel(bool bLockOn);
 	void TurnOffWheel(bool bEquipSelectedItem);
