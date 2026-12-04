@@ -3,9 +3,9 @@
 #include "SequenceUsageTracker.h"
 #include "StdFileName.h"
 #include "StdAssert.h"
-
-
-
+#include "ICharacter.h"
+#include "TMeshInfo.h"
+#include "StdSimple.h"
 
 
 
@@ -30,29 +30,29 @@ TSequenceUsageTracker::TSequenceUsageTracker() : m_hMesh(false) // FUNCTION: SHH
 
 
 
+void TSequenceUsageTracker::Mesh_Begin(const ICharacter* pCharacter) // STUB: SHH 0x1024f470 // The record setup and assertion temporaries still differ from retail.
+{
+	char scriptName[64];
+	StrCpy(scriptName, pCharacter->pBaseInformation->m_ScriptName);
+	TOpCharArray::ToLower(scriptName);
 
+	char filename[128];
+	StrCpy(filename, "Chars\\");
+	StrCat(filename, pCharacter->pBaseInformation->Get_MeshName(pCharacter->m_MeshIdentifier, false));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_pCurrent = m_hMesh.Find(filename);
+	if (!m_pCurrent)
+	{
+		m_pCurrent = new TSequenceUsageForMesh;
+		m_pCurrent->m_count = 0;
+		StrCpy(m_pCurrent->m_scriptName, scriptName);
+		StrCpy(m_pCurrent->m_filename, filename);
+		m_pCurrent->m_requiresCombat = false;
+		m_hMesh.Insert(m_pCurrent->m_filename, m_pCurrent);
+	}
+	else
+		ASSERTMSG(!StrCmp(m_pCurrent->m_scriptName, scriptName), TErrorString("You are binding the same mesh (%s) to two different scripts (%s and %s)!", filename, scriptName, m_pCurrent->m_scriptName));
+}
 void TSequenceUsageTracker::Mesh_InsertSequence(const char* pName) // FUNCTION: SHH 0x1024f6c0
 {
 	ASSERT(m_pCurrent);
@@ -167,3 +167,6 @@ template void ClearAndDelete<TArray<TSequenceUsageTracker::TSequenceUsageForMesh
 
 // FUNCTION: SHH 0x1024fd00 ?Find@?$THashString@I$0DF@@@QBE_NAAIPBD@Z
 // STUB: SHH 0x1024fdc0 ?Insert@?$THashString@I$0DF@@@QAEXPBDI@Z // The shared hash insertion emits a different call sequence.
+
+// FUNCTION: SHH 0x1024fc70 ??0TSequenceUsageForMesh@TSequenceUsageTracker@@QAE@XZ
+// STUB: SHH 0x102500e0 ?Insert@?$THashString@PAUTSequenceUsageForMesh@TSequenceUsageTracker@@$0BB@@@QAEXPBDPAUTSequenceUsageForMesh@TSequenceUsageTracker@@@Z // The shared hash insert template still differs in the iterator path.

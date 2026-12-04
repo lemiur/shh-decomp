@@ -3,7 +3,7 @@
 #include "InstanceManager.h"
 #include "TProperty.h"
 #include "StdSequenceOptimizers.hpp"
-
+#include "../../../Slayer/Engine/eGraphics/particles/FXParticleTemplate.h"
 
 const unsigned int RENDEROPT_VIEW_ANGLE_FADE = 1;
 const double DEGREES_TO_RADIANS = 0.017453292f;
@@ -883,34 +883,34 @@ void TLensFlare::UpdatePosition(const TMatrix4& tmMatrix) // STUB: SHH 0x1073131
 }
 
 
+void TLensFlare::UpdatePosition(const TVector& vPosition) // FUNCTION: SHH 0x10731360
+{
+	if (m_tmMatrix.GetTranslation() != vPosition)
+	{
+		m_tmMatrix.GetTranslation() = vPosition;
+		m_bIsPositionDirty = true;
+	}
+}
 
 
+void TLensFlare::CountElements() // FUNCTION: SHH 0x10731410
+{
+	TFXParticleBasic* pGlow = m_pGlowList;
+	m_usGlowCount = 0;
+	while (pGlow)
+	{
+		++m_usGlowCount;
+		pGlow = pGlow->Next();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TFXParticleBasic* pRef = m_pReflectionList;
+	m_usReflectCount = 0;
+	while (pRef)
+	{
+		++m_usReflectCount;
+		pRef = pRef->Next();
+	}
+}
 
 
 
@@ -1459,8 +1459,8 @@ template IInstance* TScriptDefTemplate<ILensFlare>::CreateDefaultInstance();
 // STUB: SHH 0x1072fe60 ?CalculateTextureFrameCounts@TLensFlare@@QAEXXZ // The native lens-flare renderer or editor body has not been reconstructed.
 // STUB: SHH 0x10730080 ?Apply_ScreenEdgeFade@TLensFlare@@QAE_NXZ // The native lens-flare renderer or editor body has not been reconstructed.
 // STUB: SHH 0x10730400 ?UpdateLens@TLensFlare@@QAEXMABUTMatrix4@@@Z // The native lens-flare renderer or editor body has not been reconstructed.
-// STUB: SHH 0x10731360 ?UpdatePosition@TLensFlare@@QAEXABUTVector@@@Z // The native lens-flare renderer or editor body has not been reconstructed.
-// STUB: SHH 0x10731410 ?CountElements@TLensFlare@@QAEXXZ // The native lens-flare renderer or editor body has not been reconstructed.
+
+
 // STUB: SHH 0x107314b0 ?GetRenderAttributes_Glow@TLensFlare@@QAEXAAUTParticleRenderAttributes@@@Z // The particle or immediate-stream implementation is needed to recover this renderer operation.
 // STUB: SHH 0x10731580 ?GetRenderAttributes_Reflections@TLensFlare@@QAEXAAUTParticleRenderAttributes@@@Z // The particle or immediate-stream implementation is needed to recover this renderer operation.
 // STUB: SHH 0x10731650 ?Render@TLensFlare@@QAEXABUTMatrix4@@@Z // The native lens-flare renderer or editor body has not been reconstructed.

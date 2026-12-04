@@ -1525,7 +1525,7 @@ void TRndMeshRef::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1104e1d0
 // FUNCTION: SHH 0x110505a0 ??_ETRndMeshStatic@@WDE@AEPAXI@Z
 // FUNCTION: SHH 0x110505b0 ??_ETRndMeshDynamic@@WEA@AEPAXI@Z
 
-// STUB: SHH 0x1104f4f0 // The mesh initialization path has not emitted the inline hull lifetime method. ??0TRndConvexHull@@QAE@XZ
+
 // STUB: SHH 0x1104f600 // The mesh initialization path has not emitted the inline hull lifetime method. ??1TRndConvexHull@@QAE@XZ
 // STUB: SHH 0x1104f7b0 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?ClearSkinningFlags@TRndRenderable@@QAEXXZ
 // STUB: SHH 0x1104f8c0 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?SetParent@TRndRenderable@@QAEXPBUTRndStaticRenderable@@@Z

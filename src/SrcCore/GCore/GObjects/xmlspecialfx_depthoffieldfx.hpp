@@ -32,7 +32,7 @@ struct TDepthOfFieldFX : public TXMLSpecialFX /* +0x0 */ {
 		XML_SerializeCommon(f);
 	}
 
-	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
+	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f) { TXMLSpecialFX::Dbg_Serialize(f); XML_SerializeCommon(f); } // FUNCTION: SHH 0x10366580
 
 	virtual TXMLSpecialFX* CreateCopy() // FUNCTION: SHH 0x103665b0
 	{

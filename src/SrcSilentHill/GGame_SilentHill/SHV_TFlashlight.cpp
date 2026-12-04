@@ -2,6 +2,13 @@
 #include "SHV_TFlashlight.h"
 #include "../../SrcCore/GCore/GObjects/ILightEffectsManager.h"
 #include "../../Slayer/Standard/TXMLPropertyFormatter.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
+#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "ICharacter.h"
+#include "SHV_IInvestigation.h"
+#include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
+#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#undef GetObject
 
 TFlashlightProperties::TFlashlightProperties() // FUNCTION: SHH 0x10e4b760
 	: m_nType(1), m_nAttenuation(1), m_fAttenuationPower(1.0f), m_bIsShadowCaster(true), m_rgbColor(1.0f, 1.0f, 1.0f),
@@ -145,12 +152,30 @@ void TFlashlight::UpdateProjectorProperties() // STUB: SHH 0x10e4d640
 {
 }
 
-void TFlashlight::SetSourceTrackCharacterJoint(ICharacter* pChar, TString& jointname, TVector& jointoffset) // STUB: SHH 0x10e4d9f0
+void TFlashlight::SetSourceTrackCharacterJoint(ICharacter* pChar, TString& jointname, TVector& jointoffset) // FUNCTION: SHH 0x10e4d9f0
 {
+	if (pChar)
+	{
+		int nJointID = TAnimationAPI::Skel_GetBoneIndex(pChar->m_pMesh->GetSkelInst(), TIDStringLiteral(*jointname));
+		SetSourceTrackCharacterJoint(pChar, nJointID, jointoffset);
+	}
 }
 
-void TFlashlight::SetSourceTrackCharacterJoint(ICharacter* pChar, int nJointID, TVector& jointoffset) // STUB: SHH 0x10e4daa0
+void TFlashlight::SetSourceTrackCharacterJoint(ICharacter* pChar, int nJointID, TVector& jointoffset) // FUNCTION: SHH 0x10e4daa0
 {
+	if (pChar)
+	{
+		TMatrix4 mat(true);
+		mat.rl.x = jointoffset.x;
+		mat.rl.y = jointoffset.y;
+		mat.rl.z = jointoffset.z;
+
+		SetLightExclusion(pChar);
+		if (nJointID != -1)
+			m_SourceMtx.StoreAsCharacterJointRelative(mat, pChar, nJointID);
+		else
+			m_SourceMtx.StoreAsCharacterRelative(mat, pChar);
+	}
 }
 
 void TFlashlight::SetSourceTrackWorldPos(TVector& wldpos) // FUNCTION: SHH 0x10e4db40
@@ -181,40 +206,138 @@ void TFlashlight::SetSourceTrackObject(IObject* pObj, const TVector& originoffse
 	}
 }
 
-void TFlashlight::SetTargetTrackCharacterJoint(ICharacter* pChar, TString& jointname, TVector& jointoffset) // STUB: SHH 0x10e4dc30
+void TFlashlight::SetTargetTrackCharacterJoint(ICharacter* pChar, TString& jointname, TVector& jointoffset) // FUNCTION: SHH 0x10e4dc30
 {
+	if (pChar)
+	{
+		int nJointID = TAnimationAPI::Skel_GetBoneIndex(pChar->m_pMesh->GetSkelInst(), TIDStringLiteral(*jointname));
+		SetTargetTrackCharacterJoint(pChar, nJointID, jointoffset);
+	}
 }
 
-void TFlashlight::SetTargetTrackCharacterJoint(ICharacter* pChar, int nJointID, TVector& jointoffset) // STUB: SHH 0x10e4dce0
+void TFlashlight::SetTargetTrackCharacterJoint(ICharacter* pChar, int nJointID, TVector& jointoffset) // FUNCTION: SHH 0x10e4dce0
 {
+	if (pChar)
+	{
+		TMatrix4 mat(true);
+		mat.rl.x = jointoffset.x;
+		mat.rl.y = jointoffset.y;
+		mat.rl.z = jointoffset.z;
+
+		if (nJointID != -1)
+		{
+			if (m_bInterpTarget)
+			{
+				m_TargetMtx.ConvertToCharacterJointRelative(pChar, nJointID);
+				m_IterpConversionMtx.StoreAsCharacterJointRelative(mat, pChar, nJointID);
+				m_IterpMtx.Reset(m_TargetMtx.GetCurrentRelMtx());
+				m_IterpMtx.SetTarget(m_IterpConversionMtx.GetCurrentRelMtx());
+			}
+			else
+				m_TargetMtx.StoreAsCharacterJointRelative(mat, pChar, nJointID);
+		}
+		else
+		{
+			if (m_bInterpTarget)
+			{
+				m_TargetMtx.ConvertToCharacterRelative(pChar);
+				m_IterpConversionMtx.StoreAsCharacterRelative(mat, pChar);
+				m_IterpMtx.Reset(m_TargetMtx.GetCurrentRelMtx());
+				m_IterpMtx.SetTarget(m_IterpConversionMtx.GetCurrentRelMtx());
+			}
+			else
+				m_TargetMtx.StoreAsCharacterRelative(mat, pChar);
+		}
+	}
 }
 
-void TFlashlight::SetTargetTrackWorldPos(TVector& wldpos) // STUB: SHH 0x10e4def0
+void TFlashlight::SetTargetTrackWorldPos(TVector& wldpos) // FUNCTION: SHH 0x10e4def0
 {
+	TMatrix4 mat(true);
+	mat.rl.x = wldpos.x;
+	mat.rl.y = wldpos.y;
+	mat.rl.z = wldpos.z;
+
+	if (m_bInterpTarget)
+	{
+		m_TargetMtx.ConvertToWorldRelative();
+		m_IterpConversionMtx.StoreAsWorldRelative(mat);
+		m_IterpMtx.Reset(m_TargetMtx.GetCurrentRelMtx());
+		m_IterpMtx.SetTarget(m_IterpConversionMtx.GetCurrentRelMtx());
+	}
+	else
+		m_TargetMtx.StoreAsWorldRelative(mat);
 }
 
-void TFlashlight::SetTargetTrackWorldMtx(TMatrix4& wldmtx) // STUB: SHH 0x10e4e000
+void TFlashlight::SetTargetTrackWorldMtx(TMatrix4& wldmtx) // FUNCTION: SHH 0x10e4e000
 {
+	if (m_bInterpTarget)
+	{
+		m_TargetMtx.ConvertToWorldRelative();
+		m_IterpConversionMtx.StoreAsWorldRelative(wldmtx);
+		m_IterpMtx.Reset(m_TargetMtx.GetCurrentRelMtx());
+		m_IterpMtx.SetTarget(m_IterpConversionMtx.GetCurrentRelMtx());
+	}
+	else
+		m_TargetMtx.StoreAsWorldRelative(wldmtx);
 }
 
-void TFlashlight::SetTargetTrackCharRelativeWithCamPitch(ICharacter* pChar, IObject* pCam, TVector& originoffset) // STUB: SHH 0x10e4e0c0
+void TFlashlight::SetTargetTrackCharRelativeWithCamPitch(ICharacter* pChar, IObject* pCam, TVector& originoffset) // FUNCTION: SHH 0x10e4e0c0
 {
+	if (pChar && pCam)
+	{
+		TMatrix4 mat(true);
+		mat.rl.x = originoffset.x;
+		mat.rl.y = originoffset.y;
+		mat.rl.z = originoffset.z;
+
+		if (m_bInterpTarget)
+		{
+			m_TargetMtx.ConvertToCharacterRelativeWithCamPitch(pChar, pCam);
+			m_IterpConversionMtx.StoreAsCharacterRelativeWithCamPitch(mat, pChar, pCam);
+			m_IterpMtx.Reset(m_TargetMtx.GetCurrentRelMtx());
+			m_IterpMtx.SetTarget(m_IterpConversionMtx.GetCurrentRelMtx());
+		}
+		else
+			m_TargetMtx.StoreAsCharacterRelativeWithCamPitch(mat, pChar, pCam);
+	}
 }
 
-void TFlashlight::SetTargetTrackObject(IObject* pObj, const TVector& originoffset) // STUB: SHH 0x10e4e200
+void TFlashlight::SetTargetTrackObject(IObject* pObj, const TVector& originoffset) // FUNCTION: SHH 0x10e4e200
 {
+	if (pObj)
+	{
+		TMatrix4 mat(true);
+		mat.rl.x = originoffset.x;
+		mat.rl.y = originoffset.y;
+		mat.rl.z = originoffset.z;
+
+		if (m_bInterpTarget)
+		{
+			m_TargetMtx.ConvertToObjectRelative(pObj);
+			m_IterpConversionMtx.StoreAsObjectRelative(mat, pObj);
+			m_IterpMtx.Reset(m_TargetMtx.GetCurrentRelMtx());
+			m_IterpMtx.SetTarget(m_IterpConversionMtx.GetCurrentRelMtx());
+		}
+		else
+			m_TargetMtx.StoreAsObjectRelative(mat, pObj);
+	}
 }
 
 void TFlashlight::SetLightExclusion(ICharacter* pNewChar) // STUB: SHH 0x10e4e330
 {
 }
 
-void TFlashlight::ExcludeLightsFromCharacter(ICharacter* pChar) // STUB: SHH 0x10e4e3a0 // needs TRndLight/TRndProjectorLight complete for the base conversion
+void TFlashlight::ExcludeLightsFromCharacter(ICharacter* pChar) // FUNCTION: SHH 0x10e4e3a0
 {
+	pChar->AddLightExclusion(m_pLight);
+	pChar->AddLightExclusion(m_pSpotLight);
 }
 
-void TFlashlight::RemoveLightExclusionsFromCharacter(ICharacter* pChar) // STUB: SHH 0x10e4e3f0 // needs TRndLight/TRndProjectorLight complete for the base conversion
+void TFlashlight::RemoveLightExclusionsFromCharacter(ICharacter* pChar) // FUNCTION: SHH 0x10e4e3f0
 {
+	pChar->RemoveLightExclusion(m_pLight);
+	pChar->RemoveLightExclusion(m_pSpotLight);
 }
 
 void TFlashlight::GetTarget(TVector& vFrom, TVector& vTo) // STUB: SHH 0x10e4e440
@@ -243,28 +366,45 @@ void TFlashlight::SetOmniPosition() // STUB: SHH 0x10e4ed80
 {
 }
 
-void TFlashlight::SetPerPixelSpotPosition() // STUB: SHH 0x10e4f190
+void TFlashlight::SetPerPixelSpotPosition() // STUB: SHH 0x10e4f190 // The position and direction calls agree; the retail frame reserves additional storage.
 {
+	m_pSpotLight->SetPosition(m_CurSourceMtx.rl);
+	m_pSpotLight->SetDirection(m_CurDirection);
 }
 
 void TFlashlight::SetLightEffectsPositions() // STUB: SHH 0x10e4f1d0
 {
 }
 
-void TFlashlight::UpdateLightEffectsStates() // STUB: SHH 0x10e4f2a0
+void TFlashlight::UpdateLightEffectsStates() // FUNCTION: SHH 0x10e4f2a0
 {
+	TLightEffectInfo** ppLightEffect = m_dSourceLightEffects.Begin();
+	IInvestigation* pInvestigation = IInvestigation::GetActiveInvestigation();
+	while (ppLightEffect != m_dSourceLightEffects.End())
+	{
+		if (pInvestigation)
+			(*ppLightEffect)->Enable(false);
+		else
+			(*ppLightEffect)->Enable(m_bOn);
+		++ppLightEffect;
+	}
 }
 
 void TFlashlight::TickOmniFlicker() // STUB: SHH 0x10e4f320
 {
 }
 
-void TFlashlight::SetInterpTargetMode(bool val) // STUB: SHH 0x10e4f4e0
+void TFlashlight::SetInterpTargetMode(bool val) // STUB: SHH 0x10e4f4e0 // Retail computes the reciprocal from the stored end time in the inline TInterpolator helper.
 {
+	m_bInterpTarget = val;
+	m_IterpMtx.SetInterpTime(m_interpTime);
+	m_interpTime = 0.2f;
 }
 
-void TFlashlight::HandleModelDestruction(TRndModel* pModel) // STUB: SHH 0x10e4c7b0 // needs TRndPixelLight complete (renderer light classes not in src)
+void TFlashlight::HandleModelDestruction(TRndModel* pModel) // FUNCTION: SHH 0x10e4c7b0
 {
+	if (m_omniProp.m_pOmniLight)
+		m_omniProp.m_pOmniLight->RemoveFromRenderable(pModel);
 }
 
 void TFlashlight::OnMapUnload() // FUNCTION: SHH 0x10e4c7e0

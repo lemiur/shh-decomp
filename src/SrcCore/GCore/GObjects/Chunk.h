@@ -72,4 +72,11 @@ private:
 };
 }
 
+inline void ChunkSystem::TChunk::Kill()
+{
+	enum { CHUNK_KILLED = 0x20000 };
+	Reset();
+	m_flags |= CHUNK_KILLED;
+}
+
 #endif
