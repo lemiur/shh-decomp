@@ -1,6 +1,6 @@
 #include "AIActionAttackFromCover.h"
-
-
+#include "GObjects/AI.h"
+#include "AIStateBase.h"
 
 
 
@@ -219,24 +219,24 @@ bool TAIActionAttackFromCover::ValidateAction(TAI* pAI) // STUB: SHH 0x106778f0
 
 
 
-bool TAIActionAttackFromCover::IsActionComplete(TAI* pAI) // STUB: SHH 0x10677990
+bool TAIActionAttackFromCover::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10677990
 {
-	// Recover the completion conditions.
+	if (!Parent::IsActionComplete(pAI))
+	{
+		return false;
+	}
+
+
+
+	TAIStateBase* pState = pAI->GetActiveState(STATE_Sequence);
+	if (pState && pState->GetStatus() == STATESTATUS_Complete)
+	{
+
+
+		return true;
+	}
 
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 }
 

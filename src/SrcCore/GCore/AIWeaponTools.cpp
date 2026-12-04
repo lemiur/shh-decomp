@@ -394,11 +394,11 @@ float TAIWeaponTools::GetCurrentWeaponRank(TAI* pAI) // FUNCTION: SHH 0x10619990
 
 TVector TAIWeaponTools::GetWeaponVisiblityPosition(TAI* pAI) // STUB: SHH 0x106199f0 // Resolve the aligned TVector return and the forwarded character pointer.
 {
+
+
+
+
 	return TGO::GetChestLocation(pAI->m_pCharacter);
-
-
-
-
 }
 
 

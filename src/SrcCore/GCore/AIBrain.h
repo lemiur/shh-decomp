@@ -172,6 +172,7 @@ struct TAIBrain
 	TArray<TAIBrain::TDebugLine> dDebugLines; /* +0x010 */
 	virtual void OnMapUnload();
 	void Set_ContainmentRegion(IContainmentRegion* pRegion) { m_pContainmentRegion = pRegion; }
+	bool Get_TargetVisibleFromWeapon() const { return m_bTargetVisibleFromWeapon; }
 protected:
 	TAI* m_pAI; /* +0x030 */
 	TAIGoalBase* m_pGoalBase; /* +0x034 */

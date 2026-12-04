@@ -64,17 +64,17 @@ int TAIDebugCommandMgr::AddPrim_Sphere(const TVector& vPos, float fRadius, TRGBA
 int TAIDebugCommandMgr::AddPrim_Line(const TVector& vStart, const TVector& vEnd, TRGBA& color, const TString& label, int hAttachedToStart) // STUB: SHH 0x10670790 // Resolve the allocated line primitive constructor and debug field setup.
 {
 	int id = GetNextAvailableID();
-	int index = id - 1;
-	if (index >= 0)
+	int iEmptyIndex = id - 1;
+	if (iEmptyIndex >= 0)
 	{
-		TAIDebugPrim_Line* pPrim = new TAIDebugPrim_Line;
-		pPrim->m_color = color;
-		pPrim->m_id = id;
-		pPrim->m_label = label;
-		pPrim->m_pos = vStart;
-		pPrim->m_end = vEnd;
-		pPrim->m_hAttachedTo = hAttachedToStart;
-		m_pPrims[index] = pPrim;
+		TAIDebugPrim_Line* pLine = new TAIDebugPrim_Line;
+		pLine->m_color = color;
+		pLine->m_id = id;
+		pLine->m_label = label;
+		pLine->m_pos = vStart;
+		pLine->m_end = vEnd;
+		pLine->m_hAttachedTo = hAttachedToStart;
+		m_pPrims[iEmptyIndex] = pLine;
 	}
 	return id;
 

@@ -1,5 +1,5 @@
 #include "AIActionGotoDisturbance.h"
-
+#include "GObjects/AI.h"
 
 
 
@@ -136,17 +136,17 @@ void TAIActionGotoDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldStat
 
 }
 
-void TAIActionGotoDisturbance::DeactivateAction(TAI* pAI) // STUB: SHH 0x1067b720
+void TAIActionGotoDisturbance::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067b720
 {
 
 
-	// Recover the activation and state-machine calls.
+	TAIStateBase* pState = pAI->GetActiveState(STATE_Goto);
+	if (pState)
+	{
+		pAI->ClearState(STATE_Goto);
+	}
 
-
-
-
-
-
+	Parent::DeactivateAction(pAI);
 }
 
 
