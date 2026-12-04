@@ -1,7 +1,7 @@
 #include "../../StdAudioGroup.h"
-
-
-
+#include <TXMLPropertyFormatter.hpp>
+#include <StdDynArray.hpp>
+#include "StdAudioFactory.h"
 
 
 
@@ -73,29 +73,29 @@ int StdAudio::StdAudioPossessions::MoveToContext(StdAudio::StdAudioContext& cont
 
 
 
-void StdAudio::StdAudioPossessions::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c535e0
+void StdAudio::StdAudioPossessions::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c535e0 // One unaccessed 4-byte slot after the first copy loop's element temporary; the frame is 4 bytes short.
 {
-	if (m_bSerializeAsGroup)
-		StdAudioGroup::XML_Serialize(f);
-	// The possession list still needs the Standard XML formatter and array API.
+	StdAudioGroup::XML_Serialize(f);
+
+	TArray<StdAudioItem*> itemListTArray;
+
+	StdAudioArray<StdAudioItem*> itemListStdAudioArray;
+	if (!f.XML_IsReading())
+		FillPtrArray(itemListStdAudioArray);
 
 
+	itemListTArray.Reserve(itemListStdAudioArray.Length());
 
+	for (unsigned int i = 0; i < itemListStdAudioArray.Length(); ++i)
+		itemListTArray[i] = itemListStdAudioArray[i];
 
+	f.XML_ElementInstanceList(StdAudioController(), itemListTArray, 0x100000);
 
+	itemListStdAudioArray.Clear();
+	itemListStdAudioArray.Reserve(itemListTArray.Length());
 
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < itemListTArray.Length(); ++i)
+		itemListStdAudioArray[i] = itemListTArray[i];
 }
 
 

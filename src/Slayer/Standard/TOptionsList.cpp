@@ -188,29 +188,29 @@ TOption* TOptionsList::FindOption(const TString& name, bool bCaseSensitive, int 
 
 
 
-void TOptionsList::MergeList(TOptionsList& list) // STUB: SHH 0x100bfdb0 // Resolve the comparison and duplication local placement.
+void TOptionsList::MergeList(TOptionsList& list) // FUNCTION: SHH 0x100bfdb0
 {
 	CRASH_TRACE();
 	for (int i = 0, count = list.Length(); i < count; ++i)
 	{
 		TOption* pSource = list[i];
-		TOption* pOption = FindOption(pSource->m_strDescription, false, i);
-		if (pOption)
+		TOption* pExisting = FindOption(pSource->m_strDescription, false, i);
+		if (pExisting)
 		{
-			bool bDifferent = !(pSource->GetValue() == pOption->GetValue());
+			bool bDifferent = !(pSource->GetValue() == pExisting->GetValue());
 			if (bDifferent)
 			{
-				pOption->SetMultipleValue(true);
+				pExisting->SetMultipleValue(true);
 			}
-			pOption->m_nFlags &= pSource->m_nFlags;
+			pExisting->m_nFlags &= pSource->m_nFlags;
 		}
 		else
 		{
-			TOption* pCopy = pSource->Duplicate();
-			Add(pCopy);
+			Add(pSource->Duplicate());
 		}
 	}
 }
+
 
 TOption_GroupPush* TOptionsList::Opt_AddGroupPush(TString name, int flags) // FUNCTION: SHH 0x100bff60
 {
