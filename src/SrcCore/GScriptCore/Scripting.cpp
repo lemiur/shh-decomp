@@ -2,7 +2,7 @@
 #include "StdDynArray.hpp"
 #include "StdMathTrig.h"
 #include "Style.h"
-#include "../GMesh/GMMesh.h"
+#include "../GMesh/GMAnimMeshAHO.h"
 #include <algorithm>
 #include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 #include "ScriptCharacter.h"
@@ -84,30 +84,30 @@ void TAnimFrameManager::UpdatePrevFrame() // FUNCTION: SHH 0x111a5400
 	m_prevFrame = static_cast<int>(m_currentFrame);
 }
 
+void TAnimFrameManager::Enter(int endFrame, float duration, float tweenLength, int defaultTweenOutLength, int currentFrame, float tweenAnimSpeed, bool looping, float speed) // STUB: SHH 0x111a5420 // Retail evaluates the tween-out division left operand first; every MathMax argument spelling tried evaluates m_tps first, and a named local takes the wrong slot.
+{
 
 
 
+	m_endFrame = endFrame;
+	m_endTime = TTickTime::TicksToTime(m_endFrame);
 
+	m_currentFrame = static_cast<float>(MathMin(MathMax(currentFrame, 0), endFrame));
+	UpdatePrevFrame();
+	m_duration = duration;
+	m_currentTime = TTickTime::TicksToTime(static_cast<int>(m_currentFrame));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_tweenLength = tweenLength;
+	m_tween = 0.0f;
+	m_tweenAnimSpeed = tweenAnimSpeed;
+	m_defaultTweenOutLength = MathMax(0.0001f, static_cast<float>(defaultTweenOutLength) / static_cast<float>(TTickTime::m_tps));
+	m_tweenOutLength = 0.0f;
+	m_tweenOut = 0.0f;
+	m_speed = speed;
+	m_bLooping = looping;
+	m_totalElapsed = 0.0f;
+	m_lastFrameEvent = -1;
+}
 
 
 
@@ -593,14 +593,14 @@ TSequence::TSequence(short& seqIndex, const TTypeInfoPrim& ownerType) // FUNCTIO
 	m_sequenceList = this;
 }
 
-void TSequence::Trans(TAnimFrameManager& frameManager, int tweenTicks, int skipTicks, int defaultTweenOutLength, float tweenAnimSpeed) // STUB: SHH 0x111a6880 // Verify the transition parameters and timing helper expansion.
+void TSequence::Trans(TAnimFrameManager& frameManager, int tweenTicks, int skipTicks, int defaultTweenOutLength, float tweenAnimSpeed) // FUNCTION: SHH 0x111a6880
 {
 	ASSERT(m_frameEvents.Length() > 0);
 
-	int endFrame = m_sequenceTicks;
-	float duration = TTickTime::TicksToTime(endFrame);
+	int ticks = m_sequenceTicks;
+	float duration = TTickTime::TicksToTime(ticks);
 
-	frameManager.Enter(endFrame, duration, TTickTime::TicksToTime(tweenTicks), defaultTweenOutLength, skipTicks, tweenAnimSpeed, m_defaultCategory.IsSet(_sqcat_looped), m_speed);
+	frameManager.Enter(ticks, duration, TTickTime::TicksToTime(tweenTicks), defaultTweenOutLength, skipTicks, tweenAnimSpeed, IsLoopingByDefault(), GetDefaultSpeed());
 }
 template <class T> struct TSortEvents {
 	bool operator()(const T& a, const T& b) const { return a.m_condition.m_animStartFrame < b.m_condition.m_animStartFrame; }
@@ -610,19 +610,19 @@ void TSequence::SortEvents() { // FUNCTION: SHH 0x111a6970 // Verify the VC8 sor
 }
 
 
+void TSequence::Validate() // FUNCTION: SHH 0x111a6a20
+{
 
 
 
+	ASSERTMSG(m_frameEvents.Length() > 0, TString("Sequence %s has no frame list!  Sequences must contain a frame list.", m_name));
+
+
+	ASSERTMSG(GetSequenceDuration() > 0.0f, TString("Sequence %s is of length 0.  This assertion is here to see if this is ever necessary.", m_name));
 
 
 
-
-
-
-
-
-
-
+}
 
 
 
@@ -1365,37 +1365,37 @@ void TSequence::GetAnimTranslationDelta(TVector& translation) const // FUNCTION:
 
 
 
+void TSequence::PrepareMesh(TGMAnimMeshAHO* mesh, int slot, float tweenTicks, float firstFrame, float minFrame, float maxFrame, bool looping, TStyle* overriddenanim) // FUNCTION: SHH 0x111a8320
+{
+	ASSERTMSG((firstFrame >= minFrame) && (firstFrame <= maxFrame), "The skiptick specified is out of bounds of the animation.");
 
 
 
 
+	float firstTime = firstFrame * TTickTime::m_tickTime;
+	float minTime = minFrame * TTickTime::m_tickTime;
+	float maxTime = maxFrame * TTickTime::m_tickTime;
 
 
 
+	mesh->TweenToAnimation(slot, NULL, tweenTicks, firstFrame, minTime, maxTime, looping, 1.0f);
 
 
+	TAnimPlayState& playstate = mesh->GetSlotState(slot).GetPlayState();
 
 
+	if (overriddenanim)
+		overriddenanim->InitializeMesh(&playstate, tweenTicks, firstFrame, minTime, maxTime, looping);
+	else
+		m_styleData->InitializeMesh(&playstate, tweenTicks, firstFrame, minTime, maxTime, looping);
 
 
+	mesh->UpdatePlayState(playstate, 0.0f, 0.0f);
 
+	if (slot == 0)
+		mesh->RefreshAHOTransformMtx();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 void TSequence::AddEvent(int& curSeqFrame, TAnimEventCondition condition, void (*code)(TSequence*, TScriptCharacter*)) // FUNCTION: SHH 0x111a8510 // Verify the inline event construction and array insertion referent.

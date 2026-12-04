@@ -384,14 +384,14 @@ struct TSequence
 	const char* GetAnimName() const { return m_animName; }
 	const TBitField<96>& GetDefaultSequenceCategory() const;
 	TResource<HavokAnimationAPI::THavokAnimData> GetAnim() const { return m_animRef; }
-	float GetDefaultSpeed() const;
+	float GetDefaultSpeed() const { return m_speed; }
 	int GetMinAnimFrame() const { return m_minFrame; }
 	int GetMaxAnimFrame() const { return m_maxFrame; }
 	int GetFirstAnimFrame() const;
 	int GetLastAnimFrame() const;
 	float GetAnimDuration() const { return m_animDuration; }
 	int GetAnimTicks() const;
-	float GetSequenceDuration() const;
+	float GetSequenceDuration() const { return TTickTime::TicksToTime(m_sequenceTicks); }
 	int GetSequenceTicks() const { return m_sequenceTicks; }
 	void GetAnimTranslationDelta(TVector& translation) const;
 	const TTypeInfoPrim& GetOwnerType() const { return m_ownerType; }
