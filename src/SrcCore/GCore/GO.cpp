@@ -90,7 +90,7 @@ void TGO::TimeScaleReset() // FUNCTION: SHH 0x10211c50
 	gGame->m_pManagerTime->ResetTimeScale();
 }
 
-void TGO::TimeScalePop(int nInterpTicks) // STUB: SHH 0x10211d50 // The call sequence agrees, but the retail frame reserves additional storage.
+void TGO::TimeScalePop(int nInterpTicks) // FUNCTION: SHH 0x10211d50
 {
 	gGame->m_pManagerTime->TimeScalePop(nInterpTicks);
 }
