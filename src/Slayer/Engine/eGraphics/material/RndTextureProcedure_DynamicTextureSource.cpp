@@ -1,10 +1,10 @@
-#include "RndTextureProcedure_DynamicTextureSource.h"
+#include <rndtextureprocedure.h>
 #include "../../../Standard/StdDynArray.hpp"
 #include "RndDynamicTexture.h"
 #include "../Geometry/RndRenderable.h"
 #include "../VisualHints/RndVisualHint_Texture.h"
-
-
+#include "RndTextureProcedure_DynamicTextureSource.h"
+// include: c:\slayer\pc\slayer\engine\egraphics\material
 
 
 
@@ -51,8 +51,8 @@ void TRndTextureProcedure_DynamicTextureSource::ExecuteUpdate() // FUNCTION: SHH
 void TRndTextureProcedure_DynamicTextureSource::ExecuteVisible(TRndRenderable* renderable) { // STUB: SHH 0x110794f0 // The inlined TResource::SetPtr and temporary hint construction still differ.
 	TRndDynamicTexture* pTexture = GetInputMapping(0).GetTexture();
 	if (pTexture) {
-		TRndVisualHintT_Texture* pHint = new TRndVisualHintT_Texture(pTexture->GetTextureResourceHandle(), m_SamplerIndex, false);
-		renderable->AddVisualHintToMaterial(m_Material, pHint);
+		renderable->AddVisualHintToMaterial(m_Material,
+			new TRndVisualHintT_Texture(pTexture->GetTextureResourceHandle(), m_SamplerIndex, false));
 	}
 }
 TRndTextureProcedure* TRndTextureProcedure_DynamicTextureSource::CreateInstance() const { // FUNCTION: SHH 0x11079600
