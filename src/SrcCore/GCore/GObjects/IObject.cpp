@@ -1962,7 +1962,7 @@ bool IObject::Cine_IsFinished() // FUNCTION: SHH 0x1033f2c0
 
 
 
-void IObject::Render_DebugAttachments(const TDebugDrawOptions& options) // STUB: SHH 0x1033f8e0
+void IObject::Render_DebugAttachments(const TDebugDrawOptions& options) // FUNCTION: SHH 0x1033f8e0
 {
 
 	TGMMesh* pMesh = Mesh();
