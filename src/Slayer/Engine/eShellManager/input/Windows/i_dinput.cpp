@@ -707,10 +707,10 @@ bool TInputDeviceMouse::CanUnblock(TInputData& data) // FUNCTION: SHH 0x10f4abb0
 	return true;
 }
 
-bool TInputDeviceMouse::Poll() // STUB: SHH 0x10f4abd0 // Verify event initialization and button assembly.
+bool TInputDeviceMouse::Poll() // FUNCTION: SHH 0x10f4abd0
 {
-	DIMOUSESTATE state;
-	MemSet(&state, 0, sizeof(state));
+	DIMOUSESTATE diMouseState;
+	MemSet(&diMouseState, 0, sizeof(diMouseState));
 	if (!TInputDevice_DI::Poll())
 		return false;
 	if (m_lEvents >= MAX_INPUT_FRAMES)
@@ -718,14 +718,14 @@ bool TInputDeviceMouse::Poll() // STUB: SHH 0x10f4abd0 // Verify event initializ
 
 	TInputData* lpData = &m_rgEvents[m_lEvents++];
 	lpData->Clear();
-	m_lpdid->GetDeviceState(sizeof(state), &state);
-	lpData->MOUSE.lAxisX = state.lX;
-	lpData->MOUSE.lAxisY = state.lY;
-	lpData->MOUSE.lAxisZ = state.lZ;
+	m_lpdid->GetDeviceState(sizeof(diMouseState), &diMouseState);
+	lpData->MOUSE.lAxisX = diMouseState.lX;
+	lpData->MOUSE.lAxisY = diMouseState.lY;
+	lpData->MOUSE.lAxisZ = diMouseState.lZ;
 	lpData->MOUSE.ulButtons = 0;
 	for (int i = 0; i < MOUSE_BUTTONS; ++i)
 	{
-		if (state.rgbButtons[i] & BUTTON_PRESSED)
+		if (diMouseState.rgbButtons[i] & BUTTON_PRESSED)
 			lpData->MOUSE.ulButtons |= 1 << i;
 	}
 	return true;
