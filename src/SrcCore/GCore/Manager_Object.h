@@ -231,4 +231,16 @@ protected:
 	TResource<TRndTexture> handle;
 };
 
+template <class T>
+void T_TriSortList<T>::OnHeapSwitch() // FUNCTION: SHH 0x1024aa60
+{
+	nStatic_Persistent = nStatic;
+}
+
+template <class T>
+void T_TriSortList<T>::OnHeapReset() // FUNCTION: SHH 0x1024aa80
+{
+	nStatic = nStatic_Persistent;
+}
+
 #endif

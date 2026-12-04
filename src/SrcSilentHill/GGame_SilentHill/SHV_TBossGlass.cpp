@@ -1,0 +1,152 @@
+#include "SHV_TBossGlass.h"
+#include "InstanceManager.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(TBossGlass, IObject) // FUNCTION: SHH 0x10e4acd0 // FUNCTION: SHH 0x10e4ace0 // FUNCTION: SHH 0x10e4acf0 // FUNCTION: SHH 0x10e4ad00 // FUNCTION: SHH 0x10e4ad10
+
+
+
+
+
+
+
+
+
+
+TBossGlass::TBossGlass() // FUNCTION: SHH 0x10e4ad50
+	: m_pGlassMesh(0), m_projectileRadius(36.0f), m_velocity(0.0f), m_curDuration(0.0f), m_fallDuration(0.0f), m_bHitTarget(false)
+{
+	managerFlags |= MANAGERFLAG_UNK8;
+}
+
+
+void TBossGlass::PreCache() // FUNCTION: SHH 0x10e4adf0
+{
+
+}
+
+
+
+bool TBossGlass::Init() // FUNCTION: SHH 0x10e4ae00
+{
+	if (Parent::Init())
+
+		return true;
+
+
+
+	return false;
+}
+
+
+void TBossGlass::Tick(const TGTickParams& params) // STUB: SHH 0x10e4ae20
+{
+	// Pending the glass flight time and impact update.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+void TBossGlass::Event_Delete() // STUB: SHH 0x10e4af80
+{
+	// Pending the render mesh release and deletion event.
+
+
+
+
+
+
+}
+
+
+
+void TBossGlass::SetDropDirection(const TVector& direction, float velocity) // FUNCTION: SHH 0x10e4aff0
+{
+	m_direction = direction;
+	m_velocity = velocity;
+}
+
+
+
+void TBossGlass::SetTargetPos(const TVector& targetPos) // STUB: SHH 0x10e4b030
+{
+	// Pending the fall-time calculation and target position update.
+
+
+
+
+
+}
+
+
+
+void TBossGlass::SetProjectileRadius(float radius) // FUNCTION: SHH 0x10e4b0f0
+{
+	m_projectileRadius = radius;
+}
+
+
+
+bool TBossGlass::GetHitTarget() const // FUNCTION: SHH 0x10e4b110
+{
+	return m_bHitTarget;
+}
+
+
+
+void TBossGlass::SetHitTarget(bool hit) // FUNCTION: SHH 0x10e4b130
+{
+	m_bHitTarget = hit;
+}
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x10e4b380 ??_ETBossGlass@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e4b710 ??_G?$TScriptDefTemplate@UTBossGlass@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e4b3c0
+// FUNCTION: SHH 0x10e4b540
+// FUNCTION: SHH 0x10e4b570

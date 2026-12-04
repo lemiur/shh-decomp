@@ -18,10 +18,10 @@ TCamComRunBob::~TCamComRunBob() // FUNCTION: SHH 0x10d31a70
 {
 }
 
-// STUB: SHH 0x10d31a90 ?Trigger@TCamComRunBob@@UAEXXZ // Retail body needs reconstruction.
-
-
-
+void TCamComRunBob::Trigger() // FUNCTION: SHH 0x10d31a90
+{
+	m_cumulative = 0.0f;
+}
 
 void TCamComRunBob::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d31ab0 // XML helper locals, stack layout or inline boundaries differ from retail.
 {

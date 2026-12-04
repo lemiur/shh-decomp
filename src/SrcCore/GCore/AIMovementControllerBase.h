@@ -3,11 +3,11 @@
 #include "AIDebug.h"
 #include "AIXML.h"
 #include "StdDynArray.h"
-
+#include "AIDebug.h"
 struct TXMLPropertyFormatter;
 struct TMovementControllerEntry : public TXMLCustomFieldContainer
 {
-	TMovementControllerEntry();
+	TMovementControllerEntry() : m_eController(MOVEMENTCONTROLLER_INVALID), m_eBehavior(CONTROLLERBEHAVIOR_INVALID), m_nBypassWeight(0) {} // FUNCTION: SHH 0x1069ec60
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	EAIMovementController m_eController;
 	EAIMovementControllerBehavior m_eBehavior;
@@ -24,16 +24,17 @@ struct TMovementControllerEntryList {
 struct TAI;
 struct TAIMovement;
 
+struct TAIMovement;
 struct TAIMovementControllerBase : public TAIObjectBase
 {
 	TAIMovementControllerBase();
 	virtual ~TAIMovementControllerBase();
 
 	TMovementControllerEntry& GetXmlData() { return m_xmlData; }
-	EAIMovementControllerBehavior GetBehavior();
+	EAIMovementControllerBehavior GetBehavior() { return m_eControllerBehavior; }
 	virtual bool Initialize(TAI* pAI, const TMovementControllerEntry& xmlData, TAIMovement* pMovement);
 	virtual unsigned int Evaluate(bool bControllersBypassed) = 0;
-	virtual void NotifyBypassed();
+	virtual void NotifyBypassed() {}
 
 protected:
 	EAIMovementControllerBehavior m_eControllerBehavior;

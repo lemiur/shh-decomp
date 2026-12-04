@@ -26,4 +26,15 @@ struct TAIFaceValidator_ValidForStraightPathing
 	static bool Validate(TAI* pAI, const TNMFaceLocater& face, const TVector& vStart, const TVector& vEnd);
 };
 
+struct TAIFaceValidator {};
+struct TAIFaceValidator_MustBeOnPoly : public TAIFaceValidator
+{
+	static bool Validate(TAI* pAI, TNMFaceLocater faceLocator);
+};
+
+struct TAIFaceValidator_NotDisabled
+{
+	static bool Validate(TAI* pAI, const TNMFaceLocater& face, bool bAllowIfCurrentFace);
+};
+
 #endif

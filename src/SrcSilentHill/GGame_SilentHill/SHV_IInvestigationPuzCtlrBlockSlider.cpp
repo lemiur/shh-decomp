@@ -936,21 +936,21 @@ void TXMLBlockSliderPuzzleControllerData::PreCacheDataFromXML() // FUNCTION: SHH
 	}
 }
 
-TXMLBlockSliderPiece* TXMLBlockSliderPuzzleControllerData::GetPiece(const TXML2DGridLocation& location) // STUB: SHH 0x10e7a9d0
+TXMLBlockSliderPiece* TXMLBlockSliderPuzzleControllerData::GetPiece(const TXML2DGridLocation& location) // FUNCTION: SHH 0x10e7a9d0
 {
 	for (int i = m_dPuzzlePieces.Length() - 1; i >= 0; --i)
 	{
-		if (m_dPuzzlePieces.At(i).ThisPieceOccupiesThisPosition(location))
+		if (m_dPuzzlePieces[i].ThisPieceOccupiesThisPosition(location))
 			return &m_dPuzzlePieces.At(i);
 	}
 	return 0;
 }
 
-bool TXMLBlockSliderPuzzleControllerData::TestForSolution() // STUB: SHH 0x10e7aa50
+bool TXMLBlockSliderPuzzleControllerData::TestForSolution() // FUNCTION: SHH 0x10e7aa50
 {
 	for (int i = m_dPuzzlePieces.Length() - 1; i >= 0; --i)
 	{
-		if (!m_dPuzzlePieces.At(i).IsSolved())
+		if (!m_dPuzzlePieces[i].IsSolved())
 			return false;
 	}
 	return true;
@@ -968,3 +968,8 @@ void TXMLBlockSliderPuzzleControllerData::Clear() // FUNCTION: SHH 0x10e7ae90
 
 // FUNCTION: SHH 0x10e7d080 ??_ETXMLBlockSliderPuzzleControllerData@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e7d0c0 ??1TXMLBlockSliderPuzzleControllerData@@UAE@XZ
+
+// FUNCTION: SHH 0x10e7d1c0 ??1TXMLFocusPointGrid@@QAE@XZ
+// STUB: SHH 0x10e7e490 ??$XML_Element@UTRGBA@@@TXMLPropertyFormatter@@QAEXPBDAAUTRGBA@@00@Z // The TRGBA XML element instantiation uses a different formatter expansion.
+// STUB: SHH 0x10e7f500 ??$XML_Element@UTRGBA@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRGBA@@11@Z // The TRGBA text-writer element instantiation uses a different formatter expansion.
+// FUNCTION: SHH 0x10e804e0 ??4TXMLFocusPointGrid@@QAEAAU0@ABU0@@Z

@@ -258,19 +258,19 @@ void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSectors, 
 void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSectors, TRndConvexHull& hull, unsigned int sectorVisibilityFlags) // STUB: SHH 0x1111ee80 // The portal hull, sector visibility, or traversal path is incomplete.
 {
 
+	const unsigned int numPlanes = hull.NumPlanes();
+	Init(ppSector, numSectors, numPlanes, hull.m_numVertices, sectorVisibilityFlags);
 
+	for (unsigned int i = 0; i < numPlanes; ++i)
+	{
+		m_hull.Plane(i) = hull.GetPlane(i);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	m_hull.m_name = hull.m_name;
+	m_hull.m_numVertices = hull.m_numVertices;
+	m_hull.m_planeFlags = hull.m_planeFlags;
+	m_hull.m_pVertices = hull.m_pVertices;
+	m_hull.m_bound = hull.m_bound;
 
 
 }
@@ -345,7 +345,7 @@ TRndPortalAgent::TRndPortalAgent() // FUNCTION: SHH 0x1110e0a0
 }
 
 
-TRndPortalAgent::~TRndPortalAgent() // STUB: SHH 0x1110e3e0 // The final destructor cleanup still differs in temporary storage and unwind code.
+TRndPortalAgent::~TRndPortalAgent() // FUNCTION: SHH 0x1110e3e0
 {
 	delete[] m_pHullStack;
 	delete[] m_pAntiHullStack;
@@ -4001,7 +4001,7 @@ void TRndPortalAgent::Execute() // STUB: SHH 0x1111af30 // The portal hull, sect
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1111eab0 ??_ETRndPortalAgent@@UAEPAXI@Z
-// STUB: SHH 0x1111eaf0 ??_ETRndPortalHull@@QAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
+// FUNCTION: SHH 0x1111eaf0 ??_ETRndPortalHull@@QAEPAXI@Z
 
 // Additional functions owned by this object.
 // STUB: SHH 0x1111ed90 ?AddLink@TRndLinkManager@@QAEXPAUTRndLink@@@Z // The PC helper body and its original caller have not both been recovered.

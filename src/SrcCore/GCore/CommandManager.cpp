@@ -6,8 +6,8 @@
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "bindstrings.h"
 #include "StdSimple.h"
-
-
+#include "CharScriptImplement.h"
+#include "ICharacter.h"
 
 
 
@@ -409,6 +409,18 @@ void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
 
 
 
+bool TCommandManager::IsInputStreamLocked(unsigned char stream) // FUNCTION: SHH 0x10109e70
+{
+	ICharacter* pCharacter = rtti_cast<ICharacter>(m_InputStream[stream]->m_pConsumer);
+
+
+
+	if (pCharacter && pCharacter->pScriptData->lCommandLockCount > 0)
+		return true;
+
+
+	return false;
+}
 
 
 
@@ -425,31 +437,19 @@ void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
 
 
 
+void TCommandManager::ClearLockedInputStream() // FUNCTION: SHH 0x10109fe0
+{
+	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
+	{
+		if (!m_InputStream[i])
+			continue;
 
+		ICharacter* pCharacter = rtti_cast<ICharacter>(m_InputStream[i]->m_pConsumer);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (pCharacter && pCharacter->pScriptData)
+			pCharacter->pScriptData->lCommandLockCount = 0;
+	}
+}
 
 void TCommandManager::Reset() // FUNCTION: SHH 0x1010a060 // Verify the stream reset loop.
 {

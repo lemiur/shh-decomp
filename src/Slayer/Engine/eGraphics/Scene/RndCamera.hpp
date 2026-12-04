@@ -7,11 +7,11 @@
 #include "../../../Standard/StdMathPlane.h"
 #include "../../../Standard/StdMathHomogeneousMatrix.h"
 #include "../ViewportFX/RndVFXManager.h"
-
-
-
-
-
+inline void TRndCameraBase::SetAspectRatio(const float aspectRatio)
+{
+	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
+	_SetAspectRatio(aspectRatio);
+}
 
 inline void TRndCameraBase::SetFOV(const float fov)
 {

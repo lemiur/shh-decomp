@@ -34,6 +34,7 @@ namespace TAnimationAPI { struct TSkeletonState; }
 namespace HavokAnimationAPI
 {
 void OnMapUnload();
+void SlayerTM2MayaTM(TMatrix4& transform);
 struct THavokTrackMask
 {
 	THavokTrackMask(int numTracks, unsigned char weight);
@@ -44,13 +45,12 @@ struct THavokTrackMask
 	TArray<unsigned char> m_TrackWeights;
 };
 
-
 struct THavokSkeletonData
 {
 	THavokSkeletonData();
 	THavokSkeletonData(const TString&, hkaSkeleton*, char*, int);
 	~THavokSkeletonData();
-	bool IsMapped() const;
+	bool IsMapped() const { return m_mapped; }
 	int GetNumBones() const { return m_numBones; }
 	unsigned short GetMappedId(int) const;
 	const TString& GetModelName() const { return m_skeletonName; }

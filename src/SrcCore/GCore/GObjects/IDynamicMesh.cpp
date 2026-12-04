@@ -6,6 +6,7 @@
 #include "InstanceManager.h"
 #include "../../GMesh/GMMesh.h"
 #include "../THavokRagdollManager.h"
+#include "../../GHavokPhysics/HavokCollisionSystem.h"
 
 INSTANCE_IMPLEMENT(IDynamicMesh, IMesh) // FUNCTION: SHH 0x10298970 // FUNCTION: SHH 0x10298980 // FUNCTION: SHH 0x10298990 // FUNCTION: SHH 0x102989a0 // FUNCTION: SHH 0x102989b0
 INSTANCE_IMPLEMENT(IRagdollAttachment, IEntity) // FUNCTION: SHH 0x10299610 // FUNCTION: SHH 0x10299620 // FUNCTION: SHH 0x10299630 // FUNCTION: SHH 0x10299640 // FUNCTION: SHH 0x10299650
@@ -37,6 +38,21 @@ void IDynamicMesh::PreCache() // FUNCTION: SHH 0x10298b90
 	IMesh::PreCache();
 	if (!m_collisionSoundEntry.IsEmpty())
 		static_cast<ICollisionSoundManager*>(ICollisionSoundManager::GetSingleton())->PreCacheSoundEntry(m_collisionSoundEntry);
+}
+
+void IDynamicMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10299290
+{
+	IMesh::Tick(params);
+
+	if (m_fDeactivateTimer > 0.0)
+	{
+		m_fDeactivateTimer -= params.elapsed;
+		if (m_fDeactivateTimer < 0.0)
+		{
+			m_physicsRep->DeactivateRigidBodies();
+			Event_DeactivatedByPhysics();
+		}
+	}
 }
 
 void IDynamicMesh::Event_ActivatedByPhysics() // FUNCTION: SHH 0x10299320

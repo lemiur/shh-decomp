@@ -2435,21 +2435,21 @@ TInGameCreateTickEventGroup::~TInGameCreateTickEventGroup() // FUNCTION: SHH 0x1
 	m_pLastCreatedEvent = 0;
 }
 
-bool TInGameCreateTickEventGroup::Init() // STUB: SHH 0x10863480 // Verify event-type name storage and the editor-control allocations.
+bool TInGameCreateTickEventGroup::Init() // FUNCTION: SHH 0x10863480
 {
 	if (!TInteractiveConsoleDebugDisplay::Init())
 	{
 		return false;
 	}
 
-	TI_C_D_D_ElementToggleEnum* pTypes = new TI_C_D_D_ElementToggleEnum(this, "Event Types", reinterpret_cast<unsigned int&>(m_eCreateEventType), g_tickEventTypeNames, 0);
-	TI_C_D_D_ElementToggleEnum::SetStandard(pTypes, true);
-	AddElementToMainGroup(pTypes);
+	TI_C_D_D_ElementToggleEnum* pEventType = new TI_C_D_D_ElementToggleEnum(this, TString("Event Types"), reinterpret_cast<unsigned int&>(m_eCreateEventType), g_tickEventTypeNames, 0);
+	TI_C_D_D_ElementToggleEnum::SetStandard(pEventType, true);
+	AddElementToMainGroup(pEventType);
 
-	TI_C_D_D_ElementToggle* pCreate = new TI_C_D_D_ElementToggle(this, "Create Event", m_bCreateEvent);
-	TI_C_D_D_ElementToggle::SetStandard(pCreate, true);
-
-	m_pMainGroup->AddElement(pCreate);
+	TI_C_D_D_ElementToggle* pCreateToggle = new TI_C_D_D_ElementToggle(this, TString("Create Event"), m_bCreateEvent);
+	TI_C_D_D_ElementToggle::SetStandard(pCreateToggle, true);
+	pCreateToggle->SetDisplayFieldValue(false);
+	AddElementToMainGroup(pCreateToggle);
 
 	m_pEventData = new TInGameSequenceEditorEventElement(this, 0);
 	TI_C_D_D_ElementGroup::SetStandard(m_pEventData, true);
@@ -2634,21 +2634,21 @@ TInGameCreateLoadEventGroup::~TInGameCreateLoadEventGroup() // FUNCTION: SHH 0x1
 	m_pLastCreatedEvent = 0;
 }
 
-bool TInGameCreateLoadEventGroup::Init() // STUB: SHH 0x108642d0 // Verify event-type name storage and the editor-control allocations.
+bool TInGameCreateLoadEventGroup::Init() // FUNCTION: SHH 0x108642d0
 {
 	if (!TInteractiveConsoleDebugDisplay::Init())
 	{
 		return false;
 	}
 
-	TI_C_D_D_ElementToggleEnum* pTypes = new TI_C_D_D_ElementToggleEnum(this, "Event Types", reinterpret_cast<unsigned int&>(m_eCreateEventType), g_loadEventTypeNames, 0);
-	TI_C_D_D_ElementToggleEnum::SetStandard(pTypes, true);
-	AddElementToMainGroup(pTypes);
+	TI_C_D_D_ElementToggleEnum* pEventType = new TI_C_D_D_ElementToggleEnum(this, TString("Event Types"), reinterpret_cast<unsigned int&>(m_eCreateEventType), g_loadEventTypeNames, 0);
+	TI_C_D_D_ElementToggleEnum::SetStandard(pEventType, true);
+	AddElementToMainGroup(pEventType);
 
-	TI_C_D_D_ElementToggle* pCreate = new TI_C_D_D_ElementToggle(this, "Create Event", m_bCreateEvent);
-	TI_C_D_D_ElementToggle::SetStandard(pCreate, true);
-
-	m_pMainGroup->AddElement(pCreate);
+	TI_C_D_D_ElementToggle* pCreateToggle = new TI_C_D_D_ElementToggle(this, TString("Create Event"), m_bCreateEvent);
+	TI_C_D_D_ElementToggle::SetStandard(pCreateToggle, true);
+	pCreateToggle->SetDisplayFieldValue(false);
+	AddElementToMainGroup(pCreateToggle);
 
 	m_pEventData = new TInGameSequenceEditorEventElement(this, 0);
 	TI_C_D_D_ElementGroup::SetStandard(m_pEventData, true);

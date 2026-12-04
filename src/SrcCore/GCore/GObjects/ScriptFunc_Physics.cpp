@@ -6,12 +6,12 @@
 #include "GO.h"
 #include "StdTime.h"
 #include "GameCharState.h"
+#include "ICharacterPhysics.h"
+#include "IProjectileManager.h"
+#include "TWeaponProjectile.h"
+#include "../../GHavokPhysics/HavokCharacterPhysics.h"
 
 static const double DEGREES_TO_RADIANS = 0.017453292f;
-
-
-
-
 
 
 
@@ -160,35 +160,35 @@ void scripting::TScriptCharacter::Phys_EnableDeathCollision(bool enabled) // FUN
 
 
 
-// STUB: SHH 0x105ca3e0 ?Phys_RemoveController@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
+// Remove the selected controller, or any controller when the ID is -1.
+void scripting::TScriptCharacter::Phys_RemoveController(int PhysicsControllerID) // FUNCTION: SHH 0x105ca3e0
+{
 
 
+	if (m_owner->m_pPhysicsControl)
+	{
+		if (PhysicsControllerID == -1 || PhysicsControllerID == m_owner->m_pPhysicsControl->GetType())
+		{
+			m_owner->Phys_RemoveController();
+		}
+	}
+}
 
+// Phys_IsControllerActive
+bool scripting::TScriptCharacter::Phys_IsControllerActive(int PhysicsControllerID) // FUNCTION: SHH 0x105ca440
+{
+	if (!m_owner->m_pPhysicsControl)
+		return false;
+	return PhysicsControllerID == m_owner->m_pPhysicsControl->GetType();
+}
 
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105ca440 ?Phys_IsControllerActive@TScriptCharacter@scripting@@QAE_NH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-// STUB: SHH 0x105ca490 ?Phys_GetControllerType@TScriptCharacter@scripting@@QAEHXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
+// Phys_GetControllerType
+int scripting::TScriptCharacter::Phys_GetControllerType() // FUNCTION: SHH 0x105ca490
+{
+	if (!m_owner->m_pPhysicsControl)
+		return GCOMMIT_None;
+	return m_owner->m_pPhysicsControl->GetType();
+}
 
 void scripting::TScriptCharacter::Phys_EnableMomentumDistance(bool horiz, bool vert, int ticks, float power, float scale) // FUNCTION: SHH 0x105ca4d0 // Pending comparison with the retail body.
 {
@@ -476,22 +476,22 @@ float scripting::TScriptCharacter::GetLinearDamping() const // FUNCTION: SHH 0x1
 	return m_owner->GetLinearDamping();
 }
 
-// STUB: SHH 0x105cb300 ?Projectile_PreCache@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105cb340 ?Projectile_Delete@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
+// Projectile_PreCache
+void scripting::TScriptCharacter::Projectile_PreCache(int templateId) // FUNCTION: SHH 0x105cb300
+{
+	TProjectileTemplate* pTemplate = TProjectileManager::GetInstance()->GetTemplate(templateId);
+	if (pTemplate)
+	{
+		pTemplate->PreCache();
+	}
+}
+// Projectile_Delete
+void scripting::TScriptCharacter::Projectile_Delete(int ProjectileId) // FUNCTION: SHH 0x105cb340
+{
+	TWeaponProjectile* projectile = TProjectileManager::GetInstance()->FindProjectileById(ProjectileId, false);
+	if (projectile)
+		projectile->m_bDeleteMe = true;
+}
 
 // STUB: SHH 0x105cb380 ?Projectile@TScriptCharacter@scripting@@QAEHIABUTProjectileInfo@@0H@Z // Retail body remains to be reconstructed.
 
@@ -1234,14 +1234,14 @@ bool scripting::TScriptCharacter::IsOnGround() // FUNCTION: SHH 0x105cdbf0 // Pe
 	enum { NAV_ON_GROUND = 0x01 };
 	return (m_owner->pScriptData->flags & NAV_ON_GROUND) != 0;
 }
-// STUB: SHH 0x105cdc20 ?IsSupported@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
+// IsSupported
+bool scripting::TScriptCharacter::IsSupported() // FUNCTION: SHH 0x105cdc20
+{
 
-
-
-
-
-
-
+	if (!m_owner->m_worldCollisionRep)
+		return false;
+	return m_owner->m_worldCollisionRep->IsSupported();
+}
 
 float scripting::TScriptCharacter::DistToCeiling(bool bTraceDebug, int* pOptionalID) // FUNCTION: SHH 0x105cdc60
 {

@@ -672,9 +672,9 @@ template struct TArray<TProperty*>;
 template TProperty_GroupInterface* rtti_cast<TProperty_GroupInterface>(TRTTI*);
 // FUNCTION: SHH 0x100c77f0 ??0TCrashDescriptionHelper@@QAE@PBD_N@Z
 // FUNCTION: SHH 0x100c7820 ?GetRTTI@TProperty_GroupInterface@@SA?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x100c7890 ?GetRTTI@TProperty@@SA?AUTTypeInfoPrim@@XZ // The existing shared RTTI declaration emits a type ID where retail uses a null ID.
-// STUB: SHH 0x100c78b0 ?GetTypeInfo@TProperty@@UBE?AUTTypeInfoPrim@@XZ // The existing shared RTTI declaration emits a type ID where retail uses a null ID.
-// STUB: SHH 0x100c78e0 ?IsTypeOf@TProperty@@UBE_NUTTypeInfoPrim@@@Z // The existing shared RTTI declaration emits a type ID where retail uses a null ID.
+// FUNCTION: SHH 0x100c7890 ?GetRTTI@TProperty@@SA?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x100c78b0 ?GetTypeInfo@TProperty@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x100c78e0 ?IsTypeOf@TProperty@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x100c7970 ?GetParentTypeInfo@TProperty@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x100c79a0 ?GetTypeName@TProperty@@UAEPBDXZ
 // FUNCTION: SHH 0x100c8ae0 ??0?$TArray@PAUTProperty@@@@QAE@XZ

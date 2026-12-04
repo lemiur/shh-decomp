@@ -316,4 +316,14 @@ struct TEventParams_UnTouch
 	const physics::TCollisionRep* m_otherRep;
 };
 
+struct TEventParams_TakeDamage
+{
+	IObject* m_pAttacker;
+	const TGDamage* m_pDamage;
+	const TGHealth* m_healthBefore;
+	TGHealth* m_healthAfter;
+	bool m_bDestroyObject;
+	const TVector* m_vImpactPoint;
+};
+
 #endif

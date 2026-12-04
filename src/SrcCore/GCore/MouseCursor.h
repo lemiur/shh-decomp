@@ -7,7 +7,7 @@ struct TRectangle;
 
 struct IMouseCursor : public IEntity
 {
-	INSTANCE_DECLARE(IMouseCursor, IEntity, false)
+	INSTANCE_DECLARE(IMouseCursor, IEntity, false) // FUNCTION: SHH 0x107e1c90 // FUNCTION: SHH 0x107e1cc0 // FUNCTION: SHH 0x107e1d50 // FUNCTION: SHH 0x107e1d80 // FUNCTION: SHH 0x107e1da0
 	IMouseCursor();
 	virtual ~IMouseCursor();
 	virtual void Tick(const TGTickParams& params);

@@ -25,13 +25,13 @@
 
 
 
-_RTL_CRITICAL_SECTION* GetCriticalSectionData(TCriticalSection* pCriticalSection) // FUNCTION: SHH 0x10cbd100
+inline _RTL_CRITICAL_SECTION* GetCriticalSectionData(TCriticalSection* pCriticalSection) // FUNCTION: SHH 0x10cbd100
 {
 	ASSERTMSG(sizeof(CRITICAL_SECTION) <= sizeof(pCriticalSection->m_bCriticalSectionData), TString("sizeof(CRITICAL_SECTION = %d) is not less than sizeof(pCriticalSection->m_bCriticalSectionData = %d)", sizeof(CRITICAL_SECTION), sizeof(pCriticalSection->m_bCriticalSectionData)));
 	return reinterpret_cast<CRITICAL_SECTION*>(pCriticalSection->m_bCriticalSectionData);
 }
 
-TCriticalSection::TCriticalSection(int spinCount) // STUB: SHH 0x10cbced0 // Open. The initializer call and fields agree, but the retail stack frame is larger.
+TCriticalSection::TCriticalSection(int spinCount) // FUNCTION: SHH 0x10cbced0
 {
 
 
@@ -40,7 +40,7 @@ TCriticalSection::TCriticalSection(int spinCount) // STUB: SHH 0x10cbced0 // Ope
 	InitializeCriticalSectionAndSpinCount(GetCriticalSectionData(this), spinCount);
 }
 
-TCriticalSection::~TCriticalSection() // STUB: SHH 0x10cbcf00 // Open. The destructor call and fields agree, but the retail stack frame is larger.
+TCriticalSection::~TCriticalSection() // FUNCTION: SHH 0x10cbcf00
 {
 	if (m_bValid)
 	{
@@ -49,7 +49,7 @@ TCriticalSection::~TCriticalSection() // STUB: SHH 0x10cbcf00 // Open. The destr
 	}
 }
 
-void TCriticalSection::Enter() // STUB: SHH 0x10cbcf40 // Open. The Win32 call agrees, but the retail stack frame is larger.
+void TCriticalSection::Enter() // FUNCTION: SHH 0x10cbcf40
 {
 	if (m_bValid)
 		EnterCriticalSection(GetCriticalSectionData(this));
@@ -57,12 +57,12 @@ void TCriticalSection::Enter() // STUB: SHH 0x10cbcf40 // Open. The Win32 call a
 
 
 
-int TCriticalSection::TryEnter() // STUB: SHH 0x10cbcf70 // Open. The Win32 call and result agree, but the retail stack frame is larger.
+int TCriticalSection::TryEnter() // FUNCTION: SHH 0x10cbcf70
 {
 	return m_bValid ? TryEnterCriticalSection(GetCriticalSectionData(this)) : -1;
 }
 
-void TCriticalSection::Exit() // STUB: SHH 0x10cbcfb0 // Open. The Win32 call agrees, but the retail stack frame is larger.
+void TCriticalSection::Exit() // FUNCTION: SHH 0x10cbcfb0
 {
 	if (m_bValid)
 		LeaveCriticalSection(GetCriticalSectionData(this));
