@@ -495,3 +495,4 @@ _UI::TUIController* _UI::TUIPopupMessageScript::GetPopupDeactivateController() c
 
 
 // FUNCTION: SHH 0x10db8650 ??_GTUIPopupMessageScript@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x10db90b0 ?Insert@?$TArray@PAUTPopupMessageData@@@@QAEPAPAUTPopupMessageData@@PAPAU2@ABQAU2@@Z

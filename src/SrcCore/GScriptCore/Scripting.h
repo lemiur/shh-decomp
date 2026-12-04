@@ -499,7 +499,7 @@ namespace scripting
 {
 struct TScriptState : public TRTTI
 {
-	SCRIPT_RTTI_DECLARE(TScriptState, TRTTI)
+	SCRIPT_RTTI_DECLARE(TScriptState, TRTTI) // FUNCTION: SHH 0x108cbdf0 // FUNCTION: SHH 0x108cbe20 // FUNCTION: SHH 0x108cbec0 // FUNCTION: SHH 0x108cbef0
 	TScriptState(const char* name, unsigned int stateId, int score)
 		: m_name(name), m_score(score), m_StateId(stateId)
 	{

@@ -162,7 +162,7 @@ struct TScriptCharacter : public TRTTI
 	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("TScriptCharacter", sizeof("TScriptCharacter"), 0); }
 	virtual TTypeInfoPrim GetTypeInfo() const { return GetRTTI(); } // FUNCTION: SHH 0x1119d5d0
 	typedef TRTTI Parent;
-	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || TRTTI::IsTypeOf(aTypeInfo); }
+	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || TRTTI::IsTypeOf(aTypeInfo); } // FUNCTION: SHH 0x108d0670
 	virtual TTypeInfoPrim GetParentTypeInfo() const { return Parent::GetRTTI(); } // FUNCTION: SHH 0x1119d600
 	virtual const char* GetTypeName() { return "TScriptCharacter"; } // FUNCTION: SHH 0x1119d630
 	virtual void InitLevelSpecific() {} // FUNCTION: SHH 0x108d0090
