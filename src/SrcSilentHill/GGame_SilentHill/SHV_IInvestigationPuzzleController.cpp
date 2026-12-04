@@ -689,14 +689,14 @@ template int TArray<IInvestigationPuzzleController::TMeshFadeData>::Add(const II
 template bool TArray<IInvestigationPuzzleController::TMeshFadeData>::Remove(int);
 // FUNCTION: SHH 0x10ea44f0 ??$Prop_AddInstPtr@UIInvestigation@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIInvestigation@@@@G@Z
 template TProperty* TScriptDef::Prop_AddInstPtr<IInvestigation>(const char*, IInstancePtr<IInvestigation>&, unsigned short);
-// STUB: SHH 0x10ea45b0 ??0TMeshMovementData@IInvestigationPuzzleController@@QAE@ABU01@@Z // Open. The TMatrix4 member-copy sequence differs in the generated record constructor.
+// FUNCTION: SHH 0x10ea45b0 ??0TMeshMovementData@IInvestigationPuzzleController@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x10ea4620 ?At@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@QAEAAUTMeshMovementData@IInvestigationPuzzleController@@H@Z
 template IInvestigationPuzzleController::TMeshMovementData& TArray<IInvestigationPuzzleController::TMeshMovementData>::At(int);
 // FUNCTION: SHH 0x10ea4720 ?Erase@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@QAEXPAUTMeshMovementData@IInvestigationPuzzleController@@0@Z
 template void TArray<IInvestigationPuzzleController::TMeshMovementData>::Erase(IInvestigationPuzzleController::TMeshMovementData*, IInvestigationPuzzleController::TMeshMovementData*);
 // FUNCTION: SHH 0x10ea4840 ?Expand@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@AAEXH@Z
 template void TArray<IInvestigationPuzzleController::TMeshMovementData>::Expand(int);
-// STUB: SHH 0x10ea48e0 ?MoveToNewBuffer@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@AAEXXZ // Open. The retail template expansion differs in record copy, allocation or cleanup.
+// FUNCTION: SHH 0x10ea48e0 ?MoveToNewBuffer@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@AAEXXZ
 template void TArray<IInvestigationPuzzleController::TMeshMovementData>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10ea4960 ?At@?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@QAEAAUTMeshFadeData@IInvestigationPuzzleController@@H@Z
 template IInvestigationPuzzleController::TMeshFadeData& TArray<IInvestigationPuzzleController::TMeshFadeData>::At(int);
@@ -710,13 +710,13 @@ template void TArray<IInvestigationPuzzleController::TMeshFadeData>::MoveToNewBu
 template void TArray<IInvestigationPuzzleController::TMeshMovementData>::SetAllocLength(int);
 // FUNCTION: SHH 0x10ea5a00 ?Allocate@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@CAPAUTMeshMovementData@IInvestigationPuzzleController@@H@Z
 template IInvestigationPuzzleController::TMeshMovementData* TArray<IInvestigationPuzzleController::TMeshMovementData>::Allocate(int);
-// STUB: SHH 0x10ea5a50 ??$UninitializedCopy@PAUTMeshMovementData@IInvestigationPuzzleController@@PAU12@@opt@@YAXPAUTMeshMovementData@IInvestigationPuzzleController@@00@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
+// FUNCTION: SHH 0x10ea5a50 ??$UninitializedCopy@PAUTMeshMovementData@IInvestigationPuzzleController@@PAU12@@opt@@YAXPAUTMeshMovementData@IInvestigationPuzzleController@@00@Z
 template void opt::UninitializedCopy<IInvestigationPuzzleController::TMeshMovementData*, IInvestigationPuzzleController::TMeshMovementData*>(IInvestigationPuzzleController::TMeshMovementData*, IInvestigationPuzzleController::TMeshMovementData*, IInvestigationPuzzleController::TMeshMovementData*);
 // FUNCTION: SHH 0x10ea5b20 ?SetAllocLength@?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@QAEXH@Z
 template void TArray<IInvestigationPuzzleController::TMeshFadeData>::SetAllocLength(int);
 // FUNCTION: SHH 0x10ea5d70 ?Allocate@?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@CAPAUTMeshFadeData@IInvestigationPuzzleController@@H@Z
 template IInvestigationPuzzleController::TMeshFadeData* TArray<IInvestigationPuzzleController::TMeshFadeData>::Allocate(int);
-// STUB: SHH 0x10ea6240 ??$Move@PAUTMeshMovementData@IInvestigationPuzzleController@@PAU12@@opt@@YAXPAUTMeshMovementData@IInvestigationPuzzleController@@00@Z // Open. The current body emits different instructions or relocation targets.
+// FUNCTION: SHH 0x10ea6240 ??$Move@PAUTMeshMovementData@IInvestigationPuzzleController@@PAU12@@opt@@YAXPAUTMeshMovementData@IInvestigationPuzzleController@@00@Z
 template void opt::Move<IInvestigationPuzzleController::TMeshMovementData*, IInvestigationPuzzleController::TMeshMovementData*>(IInvestigationPuzzleController::TMeshMovementData*, IInvestigationPuzzleController::TMeshMovementData*, IInvestigationPuzzleController::TMeshMovementData*);
 
 // FUNCTION: SHH 0x10ea6520 ??$Serialize@UTXMLPuzzleControllerData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLPuzzleControllerData@@AAUTArchive@@@Z

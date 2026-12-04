@@ -633,7 +633,7 @@ bool TAIDatabaseMgr::LoadGoalSetData(const char* filename) // STUB: SHH 0x1062c8
 }
 
 
-bool TAIDatabaseMgr::LoadActivityData(const char* filename) // STUB: SHH 0x1062cb50 // The calls and branches agree, but VC8 reserves an extra stack slot.
+bool TAIDatabaseMgr::LoadActivityData(const char* filename) // FUNCTION: SHH 0x1062cb50
 {
 
 
@@ -732,7 +732,7 @@ bool TAIDatabaseMgr::LoadConstantsData(const char* filename) // FUNCTION: SHH 0x
 	return bSuccess;
 }
 
-bool TAIDatabaseMgr::LoadActionData(const char* filename) // STUB: SHH 0x1062d160 // Verify the loader frame, assertions and hash calls.
+bool TAIDatabaseMgr::LoadActionData(const char* filename) // FUNCTION: SHH 0x1062d160
 {
 	TAIXMLActionList actionList;
 	bool bSuccess = DeserializeRecords(filename, "ai\\actions", "ActionList", actionList);
@@ -833,7 +833,7 @@ bool TAIDatabaseMgr::LoadAttributeSetData(const char* filename) // STUB: SHH 0x1
 
 }
 
-bool TAIDatabaseMgr::LoadStimulusData(const char* filename) // STUB: SHH 0x1062d6a0 // Verify the loader frame, assertions and hash calls.
+bool TAIDatabaseMgr::LoadStimulusData(const char* filename) // FUNCTION: SHH 0x1062d6a0
 {
 	TAIXMLStimulusList stimulusList;
 	bool bSuccess = DeserializeRecords(filename, "ai\\stimuli", "StimulusList", stimulusList);
@@ -1011,7 +1011,7 @@ bool TAIDB_NavMeshFlagsRecord::LoadFromGroupList(const TSurfaceEdgePropertyManag
 
 }
 
-TAIDB_StimulusRecord* TAIDatabaseMgr::GetStimulusRecord(EAIStimulusType eStimType) // STUB: SHH 0x1062e560 // The shared THash::Find body leaves a different inliner frame.
+TAIDB_StimulusRecord* TAIDatabaseMgr::GetStimulusRecord(EAIStimulusType eStimType) // FUNCTION: SHH 0x1062e560
 {
 
 
@@ -1026,7 +1026,7 @@ TAIDB_StimulusRecord* TAIDatabaseMgr::GetStimulusRecord(EAIStimulusType eStimTyp
 	return 0;
 }
 
-TAIDB_ActionRecord* TAIDatabaseMgr::GetActionRecord(EAIActionType eAction) // STUB: SHH 0x1062e590 // The shared THash::Find body leaves a different inliner frame.
+TAIDB_ActionRecord* TAIDatabaseMgr::GetActionRecord(EAIActionType eAction) // FUNCTION: SHH 0x1062e590
 {
 
 
@@ -1042,7 +1042,7 @@ TAIDB_ActionRecord* TAIDatabaseMgr::GetActionRecord(EAIActionType eAction) // ST
 }
 
 
-TAIDB_SensorRecord* TAIDatabaseMgr::GetSensorRecord(EAISensorType eSensorType) // STUB: SHH 0x1062e5c0 // The shared THash::Find body leaves a different inliner frame.
+TAIDB_SensorRecord* TAIDatabaseMgr::GetSensorRecord(EAISensorType eSensorType) // FUNCTION: SHH 0x1062e5c0
 {
 
 
@@ -1057,7 +1057,7 @@ TAIDB_SensorRecord* TAIDatabaseMgr::GetSensorRecord(EAISensorType eSensorType) /
 	return 0;
 }
 
-TAIDB_ActionSetRecord* TAIDatabaseMgr::GetActionSetRecord(unsigned int actionSetID) // STUB: SHH 0x1062e5f0 // The shared THash::Find body leaves a different inliner frame.
+TAIDB_ActionSetRecord* TAIDatabaseMgr::GetActionSetRecord(unsigned int actionSetID) // FUNCTION: SHH 0x1062e5f0
 {
 
 
@@ -1072,7 +1072,7 @@ TAIDB_ActionSetRecord* TAIDatabaseMgr::GetActionSetRecord(unsigned int actionSet
 	return 0;
 }
 
-TAIDB_ActivitySetRecord* TAIDatabaseMgr::GetActivitySetRecord(unsigned int activitySetID) // STUB: SHH 0x1062e620 // The shared THash::Find body leaves a different inliner frame.
+TAIDB_ActivitySetRecord* TAIDatabaseMgr::GetActivitySetRecord(unsigned int activitySetID) // FUNCTION: SHH 0x1062e620
 {
 
 
@@ -1088,7 +1088,7 @@ TAIDB_ActivitySetRecord* TAIDatabaseMgr::GetActivitySetRecord(unsigned int activ
 }
 
 
-TAIDB_GoalRecord* TAIDatabaseMgr::GetGoalRecord(EAIGoalType eGoalType) // STUB: SHH 0x1062e660 // The shared THash::Find body leaves a different inliner frame.
+TAIDB_GoalRecord* TAIDatabaseMgr::GetGoalRecord(EAIGoalType eGoalType) // FUNCTION: SHH 0x1062e660
 {
 
 
@@ -1103,7 +1103,7 @@ TAIDB_GoalRecord* TAIDatabaseMgr::GetGoalRecord(EAIGoalType eGoalType) // STUB: 
 	return 0;
 }
 
-TAIDB_ActivityRecord* TAIDatabaseMgr::GetActivityRecord(EAIActivityType eActivityType) // STUB: SHH 0x1062e6a0 // The shared THash::Find body leaves a different inliner frame.
+TAIDB_ActivityRecord* TAIDatabaseMgr::GetActivityRecord(EAIActivityType eActivityType) // FUNCTION: SHH 0x1062e6a0
 {
 
 
@@ -1119,7 +1119,7 @@ TAIDB_ActivityRecord* TAIDatabaseMgr::GetActivityRecord(EAIActivityType eActivit
 }
 
 
-TAIDB_GoalSetRecord* TAIDatabaseMgr::GetGoalSetRecord(unsigned int goalSetID) // STUB: SHH 0x1062e6e0 // The shared THash::Find body leaves a different inliner frame.
+TAIDB_GoalSetRecord* TAIDatabaseMgr::GetGoalSetRecord(unsigned int goalSetID) // FUNCTION: SHH 0x1062e6e0
 {
 
 
@@ -1134,7 +1134,7 @@ TAIDB_GoalSetRecord* TAIDatabaseMgr::GetGoalSetRecord(unsigned int goalSetID) //
 	return 0;
 }
 
-TAIDB_AttributeSetRecord* TAIDatabaseMgr::GetAttributeSetRecord(unsigned int attribSetID) // STUB: SHH 0x1062e720 // The shared THash::Find body leaves a different inliner frame.
+TAIDB_AttributeSetRecord* TAIDatabaseMgr::GetAttributeSetRecord(unsigned int attribSetID) // FUNCTION: SHH 0x1062e720
 {
 
 
@@ -1435,7 +1435,7 @@ template void TArray<TAIXMLActivity>::OnHeapReset();
 template THash<TAIDB_ActionRecord*>::~THash();
 // FUNCTION: SHH 0x10634ac0 ?SetDivisor@?$THash@PAUTAIDB_ActionRecord@@@@QAEXI@Z
 template void THash<TAIDB_ActionRecord*>::SetDivisor(unsigned int);
-// STUB: SHH 0x10634ca0 ?Insert@?$THash@PAUTAIDB_ActionRecord@@@@QAE_NIPAUTAIDB_ActionRecord@@@Z // The shared hash template has different inlining or frame layout for this specialization.
+// FUNCTION: SHH 0x10634ca0 ?Insert@?$THash@PAUTAIDB_ActionRecord@@@@QAE_NIPAUTAIDB_ActionRecord@@@Z
 template bool THash<TAIDB_ActionRecord*>::Insert(unsigned int, TAIDB_ActionRecord*);
 // FUNCTION: SHH 0x10634dc0 ?Clear@?$THash@PAUTAIDB_ActionRecord@@@@QAEXXZ
 template void THash<TAIDB_ActionRecord*>::Clear();
@@ -1443,7 +1443,7 @@ template void THash<TAIDB_ActionRecord*>::Clear();
 template THash<TAIDB_StimulusRecord*>::~THash();
 // FUNCTION: SHH 0x10634eb0 ?SetDivisor@?$THash@PAUTAIDB_StimulusRecord@@@@QAEXI@Z
 template void THash<TAIDB_StimulusRecord*>::SetDivisor(unsigned int);
-// STUB: SHH 0x10635090 ?Insert@?$THash@PAUTAIDB_StimulusRecord@@@@QAE_NIPAUTAIDB_StimulusRecord@@@Z // The shared hash template has different inlining or frame layout for this specialization.
+// FUNCTION: SHH 0x10635090 ?Insert@?$THash@PAUTAIDB_StimulusRecord@@@@QAE_NIPAUTAIDB_StimulusRecord@@@Z
 template bool THash<TAIDB_StimulusRecord*>::Insert(unsigned int, TAIDB_StimulusRecord*);
 // FUNCTION: SHH 0x106351b0 ?Clear@?$THash@PAUTAIDB_StimulusRecord@@@@QAEXXZ
 template void THash<TAIDB_StimulusRecord*>::Clear();
@@ -1451,7 +1451,7 @@ template void THash<TAIDB_StimulusRecord*>::Clear();
 template THash<TAIDB_SensorRecord*>::~THash();
 // FUNCTION: SHH 0x106352a0 ?SetDivisor@?$THash@PAUTAIDB_SensorRecord@@@@QAEXI@Z
 template void THash<TAIDB_SensorRecord*>::SetDivisor(unsigned int);
-// STUB: SHH 0x10635480 ?Insert@?$THash@PAUTAIDB_SensorRecord@@@@QAE_NIPAUTAIDB_SensorRecord@@@Z // The shared hash template has different inlining or frame layout for this specialization.
+// FUNCTION: SHH 0x10635480 ?Insert@?$THash@PAUTAIDB_SensorRecord@@@@QAE_NIPAUTAIDB_SensorRecord@@@Z
 template bool THash<TAIDB_SensorRecord*>::Insert(unsigned int, TAIDB_SensorRecord*);
 // FUNCTION: SHH 0x106355a0 ?Clear@?$THash@PAUTAIDB_SensorRecord@@@@QAEXXZ
 template void THash<TAIDB_SensorRecord*>::Clear();
@@ -1459,7 +1459,7 @@ template void THash<TAIDB_SensorRecord*>::Clear();
 template THash<TAIDB_ActionSetRecord*>::~THash();
 // FUNCTION: SHH 0x10635690 ?SetDivisor@?$THash@PAUTAIDB_ActionSetRecord@@@@QAEXI@Z
 template void THash<TAIDB_ActionSetRecord*>::SetDivisor(unsigned int);
-// STUB: SHH 0x10635870 ?Insert@?$THash@PAUTAIDB_ActionSetRecord@@@@QAE_NIPAUTAIDB_ActionSetRecord@@@Z // The shared hash template has different inlining or frame layout for this specialization.
+// FUNCTION: SHH 0x10635870 ?Insert@?$THash@PAUTAIDB_ActionSetRecord@@@@QAE_NIPAUTAIDB_ActionSetRecord@@@Z
 template bool THash<TAIDB_ActionSetRecord*>::Insert(unsigned int, TAIDB_ActionSetRecord*);
 // FUNCTION: SHH 0x10635990 ?Clear@?$THash@PAUTAIDB_ActionSetRecord@@@@QAEXXZ
 template void THash<TAIDB_ActionSetRecord*>::Clear();
@@ -1467,7 +1467,7 @@ template void THash<TAIDB_ActionSetRecord*>::Clear();
 template THash<TAIDB_GoalRecord*>::~THash();
 // FUNCTION: SHH 0x10635a80 ?SetDivisor@?$THash@PAUTAIDB_GoalRecord@@@@QAEXI@Z
 template void THash<TAIDB_GoalRecord*>::SetDivisor(unsigned int);
-// STUB: SHH 0x10635c60 ?Insert@?$THash@PAUTAIDB_GoalRecord@@@@QAE_NIPAUTAIDB_GoalRecord@@@Z // The shared hash template has different inlining or frame layout for this specialization.
+// FUNCTION: SHH 0x10635c60 ?Insert@?$THash@PAUTAIDB_GoalRecord@@@@QAE_NIPAUTAIDB_GoalRecord@@@Z
 template bool THash<TAIDB_GoalRecord*>::Insert(unsigned int, TAIDB_GoalRecord*);
 // FUNCTION: SHH 0x10635d80 ?Clear@?$THash@PAUTAIDB_GoalRecord@@@@QAEXXZ
 template void THash<TAIDB_GoalRecord*>::Clear();
@@ -1475,7 +1475,7 @@ template void THash<TAIDB_GoalRecord*>::Clear();
 template THash<TAIDB_GoalSetRecord*>::~THash();
 // FUNCTION: SHH 0x10635e70 ?SetDivisor@?$THash@PAUTAIDB_GoalSetRecord@@@@QAEXI@Z
 template void THash<TAIDB_GoalSetRecord*>::SetDivisor(unsigned int);
-// STUB: SHH 0x10636050 ?Insert@?$THash@PAUTAIDB_GoalSetRecord@@@@QAE_NIPAUTAIDB_GoalSetRecord@@@Z // The shared hash template has different inlining or frame layout for this specialization.
+// FUNCTION: SHH 0x10636050 ?Insert@?$THash@PAUTAIDB_GoalSetRecord@@@@QAE_NIPAUTAIDB_GoalSetRecord@@@Z
 template bool THash<TAIDB_GoalSetRecord*>::Insert(unsigned int, TAIDB_GoalSetRecord*);
 // FUNCTION: SHH 0x10636170 ?Clear@?$THash@PAUTAIDB_GoalSetRecord@@@@QAEXXZ
 template void THash<TAIDB_GoalSetRecord*>::Clear();
@@ -1483,7 +1483,7 @@ template void THash<TAIDB_GoalSetRecord*>::Clear();
 template THash<TAIDB_ActivitySetRecord*>::~THash();
 // FUNCTION: SHH 0x10636650 ?SetDivisor@?$THash@PAUTAIDB_ActivitySetRecord@@@@QAEXI@Z
 template void THash<TAIDB_ActivitySetRecord*>::SetDivisor(unsigned int);
-// STUB: SHH 0x10636830 ?Insert@?$THash@PAUTAIDB_ActivitySetRecord@@@@QAE_NIPAUTAIDB_ActivitySetRecord@@@Z // The shared hash template has different inlining or frame layout for this specialization.
+// FUNCTION: SHH 0x10636830 ?Insert@?$THash@PAUTAIDB_ActivitySetRecord@@@@QAE_NIPAUTAIDB_ActivitySetRecord@@@Z
 template bool THash<TAIDB_ActivitySetRecord*>::Insert(unsigned int, TAIDB_ActivitySetRecord*);
 // FUNCTION: SHH 0x10636950 ?Clear@?$THash@PAUTAIDB_ActivitySetRecord@@@@QAEXXZ
 template void THash<TAIDB_ActivitySetRecord*>::Clear();
@@ -1491,7 +1491,7 @@ template void THash<TAIDB_ActivitySetRecord*>::Clear();
 template THash<TAIDB_ActivityRecord*>::~THash();
 // FUNCTION: SHH 0x10636a40 ?SetDivisor@?$THash@PAUTAIDB_ActivityRecord@@@@QAEXI@Z
 template void THash<TAIDB_ActivityRecord*>::SetDivisor(unsigned int);
-// STUB: SHH 0x10636c20 ?Insert@?$THash@PAUTAIDB_ActivityRecord@@@@QAE_NIPAUTAIDB_ActivityRecord@@@Z // The shared hash template has different inlining or frame layout for this specialization.
+// FUNCTION: SHH 0x10636c20 ?Insert@?$THash@PAUTAIDB_ActivityRecord@@@@QAE_NIPAUTAIDB_ActivityRecord@@@Z
 template bool THash<TAIDB_ActivityRecord*>::Insert(unsigned int, TAIDB_ActivityRecord*);
 // FUNCTION: SHH 0x10636d40 ?Clear@?$THash@PAUTAIDB_ActivityRecord@@@@QAEXXZ
 template void THash<TAIDB_ActivityRecord*>::Clear();
@@ -2147,38 +2147,38 @@ template void TArray<TAIXMLActivity>::Add<TAIXMLActivity const*>(TAIXMLActivity 
 // FUNCTION: SHH 0x106346f0 ??1?$TArray@W4EAIActivityType@@@@UAE@XZ
 // FUNCTION: SHH 0x10634800 ?OnHeapSwitch@?$TArray@W4EAIActivityType@@@@UAEXXZ
 // FUNCTION: SHH 0x10634840 ?OnHeapReset@?$TArray@W4EAIActivityType@@@@UAEXXZ
-// STUB: SHH 0x10634d30 ?Find@?$THash@PAUTAIDB_ActionRecord@@@@QAE_NAAPAUTAIDB_ActionRecord@@I@Z // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x10635120 ?Find@?$THash@PAUTAIDB_StimulusRecord@@@@QAE_NAAPAUTAIDB_StimulusRecord@@I@Z // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x10635510 ?Find@?$THash@PAUTAIDB_SensorRecord@@@@QAE_NAAPAUTAIDB_SensorRecord@@I@Z // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x10635900 ?Find@?$THash@PAUTAIDB_ActionSetRecord@@@@QAE_NAAPAUTAIDB_ActionSetRecord@@I@Z // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x10635cf0 ?Find@?$THash@PAUTAIDB_GoalRecord@@@@QAE_NAAPAUTAIDB_GoalRecord@@I@Z // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x106360e0 ?Find@?$THash@PAUTAIDB_GoalSetRecord@@@@QAE_NAAPAUTAIDB_GoalSetRecord@@I@Z // The shared hash template has different inlining or frame layout for this specialization.
+// FUNCTION: SHH 0x10634d30 ?Find@?$THash@PAUTAIDB_ActionRecord@@@@QAE_NAAPAUTAIDB_ActionRecord@@I@Z
+// FUNCTION: SHH 0x10635120 ?Find@?$THash@PAUTAIDB_StimulusRecord@@@@QAE_NAAPAUTAIDB_StimulusRecord@@I@Z
+// FUNCTION: SHH 0x10635510 ?Find@?$THash@PAUTAIDB_SensorRecord@@@@QAE_NAAPAUTAIDB_SensorRecord@@I@Z
+// FUNCTION: SHH 0x10635900 ?Find@?$THash@PAUTAIDB_ActionSetRecord@@@@QAE_NAAPAUTAIDB_ActionSetRecord@@I@Z
+// FUNCTION: SHH 0x10635cf0 ?Find@?$THash@PAUTAIDB_GoalRecord@@@@QAE_NAAPAUTAIDB_GoalRecord@@I@Z
+// FUNCTION: SHH 0x106360e0 ?Find@?$THash@PAUTAIDB_GoalSetRecord@@@@QAE_NAAPAUTAIDB_GoalSetRecord@@I@Z
 // FUNCTION: SHH 0x10636210 ??1?$THash@PAUTAIDB_AttributeSetRecord@@@@QAE@XZ
-// STUB: SHH 0x106364d0 ?Find@?$THash@PAUTAIDB_AttributeSetRecord@@@@QAE_NAAPAUTAIDB_AttributeSetRecord@@I@Z // The shared hash template has different inlining or frame layout for this specialization.
+// FUNCTION: SHH 0x106364d0 ?Find@?$THash@PAUTAIDB_AttributeSetRecord@@@@QAE_NAAPAUTAIDB_AttributeSetRecord@@I@Z
 // FUNCTION: SHH 0x10636560 ?Clear@?$THash@PAUTAIDB_AttributeSetRecord@@@@QAEXXZ
-// STUB: SHH 0x106368c0 ?Find@?$THash@PAUTAIDB_ActivitySetRecord@@@@QAE_NAAPAUTAIDB_ActivitySetRecord@@I@Z // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x10636cb0 ?Find@?$THash@PAUTAIDB_ActivityRecord@@@@QAE_NAAPAUTAIDB_ActivityRecord@@I@Z // The shared hash template has different inlining or frame layout for this specialization.
+// FUNCTION: SHH 0x106368c0 ?Find@?$THash@PAUTAIDB_ActivitySetRecord@@@@QAE_NAAPAUTAIDB_ActivitySetRecord@@I@Z
+// FUNCTION: SHH 0x10636cb0 ?Find@?$THash@PAUTAIDB_ActivityRecord@@@@QAE_NAAPAUTAIDB_ActivityRecord@@I@Z
 // FUNCTION: SHH 0x10638550 ??_G?$TArray@W4EAIGoalType@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10638590 ??_G?$TArray@W4EAIActivityType@@@@UAEPAXI@Z
-// STUB: SHH 0x1063ae10 ?FindItem@?$THash@PAUTAIDB_ActionRecord@@@@QBE?AUiterator@1@I@Z // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x1063aed0 ?AllocNode@?$THash@PAUTAIDB_ActionRecord@@@@IAEPAUTHashNode@1@XZ // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x1063afe0 ?FindItem@?$THash@PAUTAIDB_StimulusRecord@@@@QBE?AUiterator@1@I@Z // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x1063b0a0 ?AllocNode@?$THash@PAUTAIDB_StimulusRecord@@@@IAEPAUTHashNode@1@XZ // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x1063b1b0 ?FindItem@?$THash@PAUTAIDB_SensorRecord@@@@QBE?AUiterator@1@I@Z // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x1063b270 ?AllocNode@?$THash@PAUTAIDB_SensorRecord@@@@IAEPAUTHashNode@1@XZ // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x1063b380 ?FindItem@?$THash@PAUTAIDB_ActionSetRecord@@@@QBE?AUiterator@1@I@Z // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x1063b440 ?AllocNode@?$THash@PAUTAIDB_ActionSetRecord@@@@IAEPAUTHashNode@1@XZ // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x1063b550 ?FindItem@?$THash@PAUTAIDB_GoalRecord@@@@QBE?AUiterator@1@I@Z // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x1063b610 ?AllocNode@?$THash@PAUTAIDB_GoalRecord@@@@IAEPAUTHashNode@1@XZ // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x1063b720 ?FindItem@?$THash@PAUTAIDB_GoalSetRecord@@@@QBE?AUiterator@1@I@Z // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x1063b7e0 ?AllocNode@?$THash@PAUTAIDB_GoalSetRecord@@@@IAEPAUTHashNode@1@XZ // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x1063b8f0 ?FindItem@?$THash@PAUTAIDB_AttributeSetRecord@@@@QBE?AUiterator@1@I@Z // The shared hash template has different inlining or frame layout for this specialization.
+// FUNCTION: SHH 0x1063ae10 ?FindItem@?$THash@PAUTAIDB_ActionRecord@@@@QBE?AUiterator@1@I@Z
+// FUNCTION: SHH 0x1063aed0 ?AllocNode@?$THash@PAUTAIDB_ActionRecord@@@@IAEPAUTHashNode@1@XZ
+// FUNCTION: SHH 0x1063afe0 ?FindItem@?$THash@PAUTAIDB_StimulusRecord@@@@QBE?AUiterator@1@I@Z
+// FUNCTION: SHH 0x1063b0a0 ?AllocNode@?$THash@PAUTAIDB_StimulusRecord@@@@IAEPAUTHashNode@1@XZ
+// FUNCTION: SHH 0x1063b1b0 ?FindItem@?$THash@PAUTAIDB_SensorRecord@@@@QBE?AUiterator@1@I@Z
+// FUNCTION: SHH 0x1063b270 ?AllocNode@?$THash@PAUTAIDB_SensorRecord@@@@IAEPAUTHashNode@1@XZ
+// FUNCTION: SHH 0x1063b380 ?FindItem@?$THash@PAUTAIDB_ActionSetRecord@@@@QBE?AUiterator@1@I@Z
+// FUNCTION: SHH 0x1063b440 ?AllocNode@?$THash@PAUTAIDB_ActionSetRecord@@@@IAEPAUTHashNode@1@XZ
+// FUNCTION: SHH 0x1063b550 ?FindItem@?$THash@PAUTAIDB_GoalRecord@@@@QBE?AUiterator@1@I@Z
+// FUNCTION: SHH 0x1063b610 ?AllocNode@?$THash@PAUTAIDB_GoalRecord@@@@IAEPAUTHashNode@1@XZ
+// FUNCTION: SHH 0x1063b720 ?FindItem@?$THash@PAUTAIDB_GoalSetRecord@@@@QBE?AUiterator@1@I@Z
+// FUNCTION: SHH 0x1063b7e0 ?AllocNode@?$THash@PAUTAIDB_GoalSetRecord@@@@IAEPAUTHashNode@1@XZ
+// FUNCTION: SHH 0x1063b8f0 ?FindItem@?$THash@PAUTAIDB_AttributeSetRecord@@@@QBE?AUiterator@1@I@Z
 // FUNCTION: SHH 0x1063ba30 ?FreeNode@?$THash@PAUTAIDB_AttributeSetRecord@@@@IAEXPAUTHashNode@1@@Z
-// STUB: SHH 0x1063b9b0 ?AllocNode@?$THash@PAUTAIDB_AttributeSetRecord@@@@IAEPAUTHashNode@1@XZ // Verify the attribute-set hash node allocator.
-// STUB: SHH 0x1063bac0 ?FindItem@?$THash@PAUTAIDB_ActivitySetRecord@@@@QBE?AUiterator@1@I@Z // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x1063bb80 ?AllocNode@?$THash@PAUTAIDB_ActivitySetRecord@@@@IAEPAUTHashNode@1@XZ // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x1063bc90 ?FindItem@?$THash@PAUTAIDB_ActivityRecord@@@@QBE?AUiterator@1@I@Z // The shared hash template has different inlining or frame layout for this specialization.
-// STUB: SHH 0x1063bd50 ?AllocNode@?$THash@PAUTAIDB_ActivityRecord@@@@IAEPAUTHashNode@1@XZ // The shared hash template has different inlining or frame layout for this specialization.
+// FUNCTION: SHH 0x1063b9b0 ?AllocNode@?$THash@PAUTAIDB_AttributeSetRecord@@@@IAEPAUTHashNode@1@XZ
+// FUNCTION: SHH 0x1063bac0 ?FindItem@?$THash@PAUTAIDB_ActivitySetRecord@@@@QBE?AUiterator@1@I@Z
+// FUNCTION: SHH 0x1063bb80 ?AllocNode@?$THash@PAUTAIDB_ActivitySetRecord@@@@IAEPAUTHashNode@1@XZ
+// FUNCTION: SHH 0x1063bc90 ?FindItem@?$THash@PAUTAIDB_ActivityRecord@@@@QBE?AUiterator@1@I@Z
+// FUNCTION: SHH 0x1063bd50 ?AllocNode@?$THash@PAUTAIDB_ActivityRecord@@@@IAEPAUTHashNode@1@XZ
 // STUB: SHH 0x106522f0 ??$XML_ElementList@UTXMLCustomField@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLCustomField@@@@H@Z // The generic XML template or its record serializer expands differently.
 // FUNCTION: SHH 0x10657f60 ??$Move@PAUTXMLNavmeshFacePropFlag@@PAU1@@opt@@YAXPAUTXMLNavmeshFacePropFlag@@00@Z
 // FUNCTION: SHH 0x10658160 ??$Move@PAUTXMLNavmeshEdgePropFlag@@PAU1@@opt@@YAXPAUTXMLNavmeshEdgePropFlag@@00@Z
@@ -2256,7 +2256,7 @@ template TArray<EAIActivityType>::TArray();
 template int TArray<EAIActivityType>::Add(EAIActivityType const&);
 // FUNCTION: SHH 0x10636260 ?SetDivisor@?$THash@PAUTAIDB_AttributeSetRecord@@@@QAEXI@Z
 template void THash<TAIDB_AttributeSetRecord*>::SetDivisor(unsigned int);
-// STUB: SHH 0x10636440 ?Insert@?$THash@PAUTAIDB_AttributeSetRecord@@@@QAE_NIPAUTAIDB_AttributeSetRecord@@@Z // The shared hash template has different inlining or frame layout for this specialization.
+// FUNCTION: SHH 0x10636440 ?Insert@?$THash@PAUTAIDB_AttributeSetRecord@@@@QAE_NIPAUTAIDB_AttributeSetRecord@@@Z
 template bool THash<TAIDB_AttributeSetRecord*>::Insert(unsigned int, TAIDB_AttributeSetRecord*);
 // FUNCTION: SHH 0x106384d0 ??_E?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10638510 ??_E?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@UAEPAXI@Z

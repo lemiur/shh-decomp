@@ -52,7 +52,7 @@ struct TCamComCombatSHV : public TCameraControlComponentBase /* +0x0 */, public 
         bool m_bPathValid; /* +0x034 */
         void XML_Serialize(TXMLPropertyFormatter& f); // shv_camcomcombatshv.cpp:107
         bool CheckPath(TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>& dWaypoints); // shv_camcomcombatshv.cpp:117
-        float GetPathLength(); // shv_camcomcombatshv.h:72
+        float GetPathLength() { return m_rangeMax - m_rangeMin; } // shv_camcomcombatshv.h:72
         TVector GetPositionByTValue(float t, TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>& dWaypoint); // shv_camcomcombatshv.cpp:174
         TVector GetTargetPositionByTValue(float t, TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>& dWaypoint); // shv_camcomcombatshv.cpp:155
         int GetNumberOfPathPoints(); // shv_camcomcombatshv.cpp:193

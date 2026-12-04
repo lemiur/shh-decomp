@@ -428,5 +428,4 @@ inline float TCinematic::GetLastEventTime() const
 {
 	return m_lastEventTime;
 }
-
 #endif

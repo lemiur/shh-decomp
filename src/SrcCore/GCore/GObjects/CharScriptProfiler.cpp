@@ -70,7 +70,7 @@ void TCharScriptProfiler::EndProfiler(int idx) // FUNCTION: SHH 0x105931f0
 
 
 
-int TCharScriptProfiler::Find(const char* key, bool insertIfNotFound) // STUB: SHH 0x10593220 // The allocation and hash calls agree. The inline temporaries still enlarge the frame.
+int TCharScriptProfiler::Find(const char* key, bool insertIfNotFound) // FUNCTION: SHH 0x10593220
 {
 	int id = INVALID_HASHID;
 	if (!m_entryIDHash.Find(id, reinterpret_cast<unsigned int>(key)) && insertIfNotFound)
@@ -84,12 +84,12 @@ int TCharScriptProfiler::Find(const char* key, bool insertIfNotFound) // STUB: S
 
 
 // FUNCTION: SHH 0x105933c0 ??0?$THash@H@@QAE@I@Z
-// STUB: SHH 0x10593490 ?Insert@?$THash@H@@QAE_NIH@Z // Compare the shared hash insertion locals.
-// STUB: SHH 0x10593520 ?Find@?$THash@H@@QAE_NAAHI@Z // Recover the shared hash lookup control flow.
+// FUNCTION: SHH 0x10593490 ?Insert@?$THash@H@@QAE_NIH@Z
+// FUNCTION: SHH 0x10593520 ?Find@?$THash@H@@QAE_NAAHI@Z
 // FUNCTION: SHH 0x10593680 ??Eiterator@?$THash@H@@QAE?AU01@H@Z
 // FUNCTION: SHH 0x105937c0 ?SetDivisor@?$THash@H@@QAEXI@Z
-// STUB: SHH 0x105939a0 ?FindItem@?$THash@H@@QBE?AUiterator@1@I@Z // Compare the shared hash lookup stack slots.
-// STUB: SHH 0x10593a60 ?AllocNode@?$THash@H@@IAEPAUTHashNode@1@XZ // Resolve the PC node allocator implementation.
+// FUNCTION: SHH 0x105939a0 ?FindItem@?$THash@H@@QBE?AUiterator@1@I@Z
+// FUNCTION: SHH 0x10593a60 ?AllocNode@?$THash@H@@IAEPAUTHashNode@1@XZ
 template THash<int>::THash(unsigned int);
 template bool THash<int>::Insert(unsigned int, int);
 template bool THash<int>::Find(int&, unsigned int);

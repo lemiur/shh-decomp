@@ -123,7 +123,7 @@ struct IPickup : public IMesh /* +0x0 */ {
 	virtual bool AllowFXImpact() { return true; } // vtbl slot 230, ipickup.h:160 // FUNCTION: SHH 0x10437620
 	virtual void PlayHitEnemyDialog(ICharacter* pEnemy); // vtbl slot 231, ipickup.cpp:1966
 	virtual const char* GetPickupRuleName() const { return GetScriptName() + 1; } // vtbl slot 232, ipickup.h:163 // FUNCTION: SHH 0x10437630
-	virtual TMatrix4 Weapon_GetMuzzle(bool bSecondWeaponMode) { return Mtx_GetWorld(); } // vtbl slot 233, ipickup.h:165 // STUB: SHH 0x10437660 // The matrix copy has a smaller frame than retail.
+	virtual TMatrix4 Weapon_GetMuzzle(bool bSecondWeaponMode) { return Mtx_GetWorld(); } // vtbl slot 233, ipickup.h:165 // FUNCTION: SHH 0x10437660
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList); // override on PC, ipickup.cpp:2324
 	virtual void Render_Debug(const TDebugDrawOptions& options); // override, ipickup.cpp:2487
 	virtual void SetCollision(bool bEnable, bool bIgnoreCharacters, bool bAllowSelfDamage, bool bKeyframe); // vtbl slot 234, ipickup.cpp:1718

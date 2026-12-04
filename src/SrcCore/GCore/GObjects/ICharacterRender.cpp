@@ -2,7 +2,11 @@
 #include "StdDynArray.hpp"
 
 
+// A completed sequence with this flag keeps its final alpha while it is the newest sequence.
+static const unsigned int FADE_SEQUENCE_HOLD_FINAL = 0x1;
 
+// The first script interpolation channel scales the render alpha.
+static const int SCRIPT_INTERP_ALPHA = 0;
 
 
 
@@ -29,73 +33,69 @@
 
 
 
+void ICharacter::ElapseRenderAlpha(float elapsed) // FUNCTION: SHH 0x10576ee0
+{
+	for (int i = m_dFadeSequence.Length() - 1; i >= 0; --i)
+	{
+		TFadeSequence& sequence = m_dFadeSequence.At(i);
+		sequence.elapsed += elapsed;
+		if (sequence.elapsed >= sequence.total)
+		{
+			if (!(sequence.flags & FADE_SEQUENCE_HOLD_FINAL))
+			{
+				m_dFadeSequence.Remove(i);
+				continue;
+			}
+			if (i != m_dFadeSequence.Length() - 1)
+			{
+				m_dFadeSequence.Remove(i);
+				continue;
+			}
+			sequence.elapsed = sequence.total;
+		}
+	}
 
 
+}
+float ICharacter::QueryRenderAlpha(bool applyNearFade) // STUB: SHH 0x10576fc0 // The fade interpolation locals still occupy different stack slots.
+{
+	m_ambient.a = 1.0f;
+	float alpha = IObject::QueryRenderAlpha(applyNearFade);
+	for (int i = m_dFadeSequence.Length() - 1; i >= 0; --i)
+	{
+		const TFadeSequence& sequence = m_dFadeSequence.At(i);
+		float elapsedFraction = sequence.elapsed / sequence.total;
+		float fadeAlpha = sequence.from + (sequence.to - sequence.from) * elapsedFraction;
+		if (fadeAlpha < alpha)
+		{
+			alpha *= fadeAlpha;
+		}
+	}
+	return alpha * m_scriptInterpCurrent[SCRIPT_INTERP_ALPHA];
 
 
-// void ICharacter::ElapseRenderAlpha(float elapsed) // STUB: SHH 0x10576ee0 // Needs the retail control flow and member operations.
-// {
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-// float ICharacter::QueryRenderAlpha(bool applyNearFade) // STUB: SHH 0x10576fc0 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 float ICharacter::Render_ComputeAlphaFadeDistance(const TMatrix4& cameraMatrix) // FUNCTION: SHH 0x105770c0
 {
 	const float fadeOpacity = m_fadeOpacity;
 	return fadeOpacity;
 }
-// void ICharacter::Render_InitiateFadeSequence(float from, float to, float duration, unsigned int flags) // STUB: SHH 0x105770e0 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-
-// }
+void ICharacter::Render_InitiateFadeSequence(float from, float to, float duration, unsigned int flags) // FUNCTION: SHH 0x105770e0
+{
+	TFadeSequence sequence;
+	sequence.elapsed = 0.0f;
+	sequence.total = duration;
+	sequence.from = from;
+	sequence.to = to;
+	sequence.flags = flags;
+	m_dFadeSequence.Add(sequence);
+}
 
 // TVector ICharacter::Render_GetOffset() // STUB: SHH 0x10577140 // Needs the retail control flow and member operations.
 // {
@@ -908,18 +908,18 @@ void ICharacter::Mtx_SnapInterpolation() // FUNCTION: SHH 0x1057c550
 
 
 // }
-// STUB: SHH 0x1057e760 ?Add@?$TArray@UTFadeSequence@ICharacter@@@@QAEHABUTFadeSequence@ICharacter@@@Z // Needs a retail caller with access to the protected TFadeSequence type.
+// FUNCTION: SHH 0x1057e760 ?Add@?$TArray@UTFadeSequence@ICharacter@@@@QAEHABUTFadeSequence@ICharacter@@@Z // Needs a retail caller with access to the protected TFadeSequence type.
 
-// STUB: SHH 0x1057e900 ?Remove@?$TArray@UTFadeSequence@ICharacter@@@@QAE_NH@Z // Needs a retail caller with access to the protected TFadeSequence type.
+// FUNCTION: SHH 0x1057e900 ?Remove@?$TArray@UTFadeSequence@ICharacter@@@@QAE_NH@Z // Needs a retail caller with access to the protected TFadeSequence type.
 
-// STUB: SHH 0x1057e970 ?Erase@?$TArray@UTFadeSequence@ICharacter@@@@QAEXPAUTFadeSequence@ICharacter@@0@Z // Needs a retail caller with access to the protected TFadeSequence type.
+// FUNCTION: SHH 0x1057e970 ?Erase@?$TArray@UTFadeSequence@ICharacter@@@@QAEXPAUTFadeSequence@ICharacter@@0@Z // Needs a retail caller with access to the protected TFadeSequence type.
 
-// STUB: SHH 0x1057ea90 ?Expand@?$TArray@UTFadeSequence@ICharacter@@@@AAEXH@Z // Needs a retail caller with access to the protected TFadeSequence type.
+// FUNCTION: SHH 0x1057ea90 ?Expand@?$TArray@UTFadeSequence@ICharacter@@@@AAEXH@Z // Needs a retail caller with access to the protected TFadeSequence type.
 
-// STUB: SHH 0x1057eb30 ?MoveToNewBuffer@?$TArray@UTFadeSequence@ICharacter@@@@AAEXXZ // Needs a retail caller with access to the protected TFadeSequence type.
+// FUNCTION: SHH 0x1057eb30 ?MoveToNewBuffer@?$TArray@UTFadeSequence@ICharacter@@@@AAEXXZ // Needs a retail caller with access to the protected TFadeSequence type.
 
-// STUB: SHH 0x1057ec20 ?SetAllocLength@?$TArray@UTFadeSequence@ICharacter@@@@QAEXH@Z // Needs a retail caller with access to the protected TFadeSequence type.
+// FUNCTION: SHH 0x1057ec20 ?SetAllocLength@?$TArray@UTFadeSequence@ICharacter@@@@QAEXH@Z // Needs a retail caller with access to the protected TFadeSequence type.
 
-// STUB: SHH 0x1057ee80 ?Allocate@?$TArray@UTFadeSequence@ICharacter@@@@CAPAUTFadeSequence@ICharacter@@H@Z // Needs a retail caller with access to the protected TFadeSequence type.
+// FUNCTION: SHH 0x1057ee80 ?Allocate@?$TArray@UTFadeSequence@ICharacter@@@@CAPAUTFadeSequence@ICharacter@@H@Z // Needs a retail caller with access to the protected TFadeSequence type.
 
 // STUB: SHH 0x1057e730 ??1TActiveProfilerGuard@@QAE@XZ // Needs the corresponding declaration, inline body or caller.

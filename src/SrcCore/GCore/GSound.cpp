@@ -58,24 +58,24 @@ bool GSound::Init(TScriptDef* pObjectScriptDef, const char* szCueName) // FUNCTI
 }
 
 
-// bool GSound::Init(TScriptDef* pObjectScriptDef, const TString& szCueName) // STUB: SHH 0x104b1350 // Needs the retail control flow and member operations.
-// {
+bool GSound::Init(TScriptDef* pObjectScriptDef, const TString& szCueName) // FUNCTION: SHH 0x104b1350
+{
+	if (!pObjectScriptDef || szCueName.IsEmpty())
+		return false;
+	TString szSoundBankName;
+	return Init(*szSoundBankName, *szCueName);
+
+}
 
 
+bool GSound::Init(const TString& szCueName) // FUNCTION: SHH 0x104b1400
+{
+	if (szCueName.IsEmpty())
+		return false;
+	TString szSoundBankName;
+	return Init(*szSoundBankName, *szCueName);
 
-
-
-// }
-
-
-// bool GSound::Init(const TString& szCueName) // STUB: SHH 0x104b1400 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-// }
+}
 
 
 // bool GSound::Init() // STUB: SHH 0x104b14b0 // Needs the retail control flow and member operations.

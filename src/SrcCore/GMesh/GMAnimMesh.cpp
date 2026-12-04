@@ -379,7 +379,7 @@ template void TArray<TAnimSlot>::SetLength(int, TAnimSlot const&);
 template TArray<TAnimationAPI::TAnimationRep>::~TArray();
 // FUNCTION: SHH 0x10bfac90 ?Expand@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@AAEXH@Z
 template void TArray<TGMMesh::TAccumulatedMatrixData>::Expand(int);
-// STUB: SHH 0x10bfad30 ?MoveToNewBuffer@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@AAEXXZ
+// FUNCTION: SHH 0x10bfad30 ?MoveToNewBuffer@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@AAEXXZ
 template void TArray<TGMMesh::TAccumulatedMatrixData>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10bfadb0 ?At@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEAAUTAnimationRep@TAnimationAPI@@H@Z
 template TAnimationAPI::TAnimationRep& TArray<TAnimationAPI::TAnimationRep>::At(int);
@@ -400,7 +400,7 @@ template void TArray<TAnimSlot>::Expand(int);
 template void TArray<TGMMesh::TAccumulatedMatrixData>::SetAllocLength(int);
 // FUNCTION: SHH 0x10bfb650 ?Allocate@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@CAPAUTAccumulatedMatrixData@TGMMesh@@H@Z
 template TGMMesh::TAccumulatedMatrixData* TArray<TGMMesh::TAccumulatedMatrixData>::Allocate(int);
-// STUB: SHH 0x10bfb6a0 ??$UninitializedCopy@PAUTAccumulatedMatrixData@TGMMesh@@PAU12@@opt@@YAXPAUTAccumulatedMatrixData@TGMMesh@@00@Z
+// FUNCTION: SHH 0x10bfb6a0 ??$UninitializedCopy@PAUTAccumulatedMatrixData@TGMMesh@@PAU12@@opt@@YAXPAUTAccumulatedMatrixData@TGMMesh@@00@Z
 // FUNCTION: SHH 0x10bfb770 ?SetAllocLength@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEXH@Z
 template void TArray<TAnimationAPI::TAnimationRep>::SetAllocLength(int);
 // FUNCTION: SHH 0x10bfb950 ?Erase@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEXPAUTAnimationRep@TAnimationAPI@@0@Z
@@ -411,7 +411,7 @@ template TAnimationAPI::TAnimationRep* TArray<TAnimationAPI::TAnimationRep>::All
 template void TArray<TAnimSlot>::SetAllocLength(int);
 // FUNCTION: SHH 0x10bfbce0 ?Erase@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEXPAUTAccumulatedMatrixData@TGMMesh@@0@Z
 template void TArray<TGMMesh::TAccumulatedMatrixData>::Erase(TGMMesh::TAccumulatedMatrixData*, TGMMesh::TAccumulatedMatrixData*);
-// STUB: SHH 0x10bfbdf0 ??$Move@PAUTAccumulatedMatrixData@TGMMesh@@PAU12@@opt@@YAXPAUTAccumulatedMatrixData@TGMMesh@@00@Z
+// FUNCTION: SHH 0x10bfbdf0 ??$Move@PAUTAccumulatedMatrixData@TGMMesh@@PAU12@@opt@@YAXPAUTAccumulatedMatrixData@TGMMesh@@00@Z
 // FUNCTION: SHH 0x10bfbf80 ?Allocate@?$TArray@UTAnimSlot@@@@CAPAUTAnimSlot@@H@Z
 template TAnimSlot* TArray<TAnimSlot>::Allocate(int);
 // FUNCTION: SHH 0x10bfaad0 ??_E?$TArray@UTAnimationRep@TAnimationAPI@@@@UAEPAXI@Z

@@ -6,8 +6,8 @@
 #include "InstanceManager.h"
 #include "GO.h"
 #include <limits.h>
-
-
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/Engine/eGraphics/particles/RndParticleInterface.h"
 
 TCamComConstantBlur::TCamComConstantBlur() // FUNCTION: SHH 0x10d220d0
 {
@@ -40,11 +40,11 @@ void TCamComConstantBlur::XML_Serialize(TXMLPropertyFormatter& formatter) // FUN
 }
 
 
-// STUB: SHH 0x10d222c0 ?Init@TCamComConstantBlur@@UAEXPAUICameraControl@@@Z // Retail body needs reconstruction.
-
-
-
-
+void TCamComConstantBlur::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10d222c0
+{
+	TCameraControlComponentBase::Init(pOwner);
+	m_hTexture = TParticleSynthInterface::GetInterface()->Texture_Precache(*m_textureName, false);
+}
 
 
 
@@ -82,11 +82,12 @@ void TCamComConstantBlur::ModifyCameraData(TCamData& modified, TControlInput& in
 
 
 
-// STUB: SHH 0x10d22360 ?GetDebugStrings@TCamComConstantBlur@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
+void TCamComConstantBlur::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d22360
+{
+	dStrings.Add(TColorString(g_colorCyan, "    << BLUR >>"));
+	TString tStr("      Blur Amount: %0.4f", m_curBlur);
+	dStrings.Add(TColorString(g_colorCyan, tStr));
+}
 
 
 

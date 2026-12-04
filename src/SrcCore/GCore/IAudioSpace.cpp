@@ -51,17 +51,17 @@ IAudioSpace::IAudioSpace() // FUNCTION: SHH 0x104b97b0
 
 // }
 
-// void IAudioSpace::Prop_Serialize() // STUB: SHH 0x104b9a70 // Needs the owning type declarations and the retail body.
-// {
+void IAudioSpace::Prop_Serialize() // FUNCTION: SHH 0x104b9a70
+{
+	IObject::Prop_Serialize();
+
+	GetClassScriptDef()->Prop_AddDataDrpIDStr("Reverb Preset Name", m_ReverbPreset, 0, m_dReverbPresets)->SetHelpText("Reverb Preset")->nSlayEdPropType = 2;
 
 
 
 
 
-
-
-
-// }
+}
 
 void IAudioSpace::Trigger() // FUNCTION: SHH 0x104b9ad0
 {

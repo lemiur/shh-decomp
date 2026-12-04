@@ -259,13 +259,13 @@ void TCharacterInventory::Remove(IPickup* pPickup) // FUNCTION: SHH 0x1050ea60
 
 
 
-
-
-
-
-
-
-
+bool TCharacterInventory::ToHand(IPickup* pPickup) // FUNCTION: SHH 0x1050ed10
+{
+	if (!pPickup->CanPack(m_pCharacter)
+		|| (pPickup->CanEquip() && !pPickup->StraightToInventory(HeldItem())))
+		return true;
+	return false;
+}
 
 
 
@@ -384,20 +384,20 @@ void TCharacterInventory::QuickPack() // FUNCTION: SHH 0x1050f280
 }
 
 
+void TCharacterInventory::PickupDeleted(IPickup* pPickup) // FUNCTION: SHH 0x1050f2a0
+{
+	if (pPickup && m_pHeldItem == pPickup)
+	{
+
+		m_pHeldItem = 0;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+		m_pCharacter->UpdateCarryRule(15, false);
+	}
+	if (m_pPendingItem == pPickup || m_pRestoreItem == pPickup)
+		CancelInteraction();
+	if (m_dItems.Contains(pPickup)) Remove(pPickup);
+}
 
 void TCharacterInventory::StopPendingChanges() // FUNCTION: SHH 0x1050f330
 {
@@ -451,16 +451,16 @@ void TCharacterInventory::CancelInteraction() // FUNCTION: SHH 0x1050f380
 
 
 
+void TCharacterInventory::PackAll(bool bDropUnPackable) // STUB: SHH 0x1050f4d0 // Retail keeps a second held-item check and a 0x18-byte frame; ours is 0x14 with the Pack branch in another order.
+{
+	if (HeldItem())
+	{
 
+		if (bDropUnPackable || HeldItem()->CanPack(m_pCharacter))
 
-
-
-
-
-
-
-
-
+			Pack(HeldItem());
+	}
+}
 
 
 
@@ -936,6 +936,22 @@ void TCharacterInventory::FadeControlled(bool bState) // FUNCTION: SHH 0x1051078
 
 
 
+void TCharacterInventory::InitFadeDown() // FUNCTION: SHH 0x105107a0
+{
+	if (m_bFadeExternalControlled) return;
+
+
+	m_pRestoreItem = HeldItem();
+
+	if (!HeldItem()) return;
+
+
+	HeldItem()->FadeDown(3.0f);
+
+
+	if (HeldItem())
+		HeldItem()->LockPosition(true);
+}
 
 
 
@@ -967,32 +983,16 @@ void TCharacterInventory::FadeControlled(bool bState) // FUNCTION: SHH 0x1051078
 
 
 
+void TCharacterInventory::SetOwner(ICharacter* pCharacter) // STUB: SHH 0x10510900 // Retail reads the array element through a reference temp (0x18-byte frame); ours has one temp (0x14).
+{
+	ASSERT(pCharacter);
 
 
+	m_pCharacter = pCharacter;
 
+	for (int i = 0; i < m_dItems.Length(); i++) m_dItems.At(i)->SetOwner(pCharacter);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 

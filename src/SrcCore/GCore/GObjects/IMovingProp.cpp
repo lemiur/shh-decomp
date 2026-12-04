@@ -340,14 +340,14 @@ void IMovingProp::UnTrigger() // FUNCTION: SHH 0x1042aab0
 	DoAction(m_nUnTriggerAction);
 }
 
-// void IMovingProp::Event_CineStart(IStreamedCinematicManager* cine) // STUB: SHH 0x1042aad0 // Needs cinematic start sound and movement transitions.
-// {
-
-
-
-
-
-// }
+void IMovingProp::Event_CineStart(IStreamedCinematicManager* cine) // FUNCTION: SHH 0x1042aad0
+{
+	IMesh::Event_CineStart(cine);
+	if (mMovingSoundStart.IsValid())
+		mMovingSoundStart.Play();
+	if (mMovingSoundLoop.IsValid())
+		mMovingSoundLoop.Play();
+}
 
 void IMovingProp::Event_CineEnd() // FUNCTION: SHH 0x1042ab30
 {
@@ -476,5 +476,5 @@ template IInstance* TScriptDefTemplate<IMovingProp>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<IMovingProp>::GetTypeInfo();
 // FUNCTION: SHH 0x1042bcd0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIMovingProp@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IMovingProp>::CreateDefaultInstance();
-// STUB: SHH 0x1042b9a0 ?SlayEd_CanBeStreamed@IMovingProp@@UAE_NXZ // Needs the corresponding inline body or a retail caller that emits it.
+// STUB: SHH 0x1042b9a0 ?SlayEd_CanBeStreamed@IMovingProp@@UAE_NXZ // Retail materializes Boolean validity for both stream and sector references before branching.
 // STUB: SHH 0x1042ba60 ??$Prop_AddInstPtr@UISectorInfo@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UISectorInfo@@@@G@Z // Needs the corresponding inline body or a retail caller that emits it.

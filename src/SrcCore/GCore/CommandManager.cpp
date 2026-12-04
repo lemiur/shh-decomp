@@ -2872,10 +2872,10 @@ template void TArray<TCommandConfigRecord>::Erase(TCommandConfigRecord*, TComman
 // FUNCTION: SHH 0x10117710 ??$Move@PAUTTypeInfoPrim@@PAU1@@opt@@YAXPAUTTypeInfoPrim@@00@Z
 // STUB: SHH 0x10117ad0 ?BuildDefaultName@TScriptDef@@UAE?AUTIDString@@H@Z
 // STUB: SHH 0x10117b20 ?BuildName@TInstanceManager@@SA?AUTIDString@@PBDH@Z
-// STUB: SHH 0x10117bc0 ?IsMultiplayerInstance@TScriptDef@@UBE_NXZ
-// STUB: SHH 0x10117be0 ?IsStaticMultiplayerInstance@TScriptDef@@UBE_NXZ
-// STUB: SHH 0x10117c00 ?IsDynamicMultiplayerInstance@TScriptDef@@UBE_NXZ
-// STUB: SHH 0x10117c20 ?SetPersistent@TScriptDef@@UAEX_N@Z
+
+
+
+// STUB: SHH 0x10117c20 ?SetPersistent@TScriptDef@@UAEX_N@Z // Retail stores the flag at PC +0x134; the header follows the X360 layout, which puts it at +0x130.
 
 
 

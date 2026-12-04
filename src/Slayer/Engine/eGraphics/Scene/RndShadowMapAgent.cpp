@@ -1497,24 +1497,24 @@ TRndTexture* TRndShadowMapAgent::GetShadowmapTexture() // FUNCTION: SHH 0x1112ab
 }
 
 
-void TRndShadowMapAgent::SetReservedSunAtlasData(TRndProjectorLight* pSunProjector) // STUB: SHH 0x1112ab60 // The reserved viewport still needs its initialization in ResetEverything and the retail inline expansion.
+void TRndShadowMapAgent::SetReservedSunAtlasData(TRndProjectorLight* pSunProjector) // STUB: SHH 0x1112ab60 // Cache lookup and texture-size conversions still expand differently.
 {
 
 
 
 
-	float xpos = s_masterLightViewport.x;
-	float ypos = s_masterLightViewport.y;
-	float width = s_masterLightViewport.width;
-	float height = s_masterLightViewport.height;
+	const float xpos = s_masterLightViewport.x;
+	const float ypos = s_masterLightViewport.y;
+	const float width = s_masterLightViewport.width;
+	const float height = s_masterLightViewport.height;
 	pSunProjector->TRndCamera::SetViewport(s_masterLightViewport);
 
 
+	pSunProjector->m_atlas.m_shadowViewport.x = xpos;
+	pSunProjector->m_atlas.m_shadowViewport.y = ypos;
+	pSunProjector->m_atlas.m_shadowViewport.width = width;
+	pSunProjector->m_atlas.m_shadowViewport.height = height;
 
-
-
-
-	pSunProjector->m_atlas.m_shadowViewport.Set(xpos, ypos, width, height);
 
 	pSunProjector->m_atlas.m_resolution = 0;
 
@@ -4134,7 +4134,7 @@ void TRndShadowMapAgent::Execute() // STUB: SHH 0x11133260 // The shadow-agent e
 
 
 // FUNCTION: SHH 0x11138380 ??1?$TRndStructPool@UTRndShadowMap@@@@QAE@XZ
-// STUB: SHH 0x111383a0 ?Shutdown@?$TRndStructPool@UTRndShadowMap@@@@QAEXXZ // The shared pool shutdown still emits a different shadow-map element destruction sequence.
+// FUNCTION: SHH 0x111383a0 ?Shutdown@?$TRndStructPool@UTRndShadowMap@@@@QAEXXZ
 // FUNCTION: SHH 0x11138480 ??1?$TArray@UTRndAtlasCache@@@@UAE@XZ
 // FUNCTION: SHH 0x11138590 ?OnHeapSwitch@?$TArray@UTRndAtlasCache@@@@UAEXXZ
 // FUNCTION: SHH 0x111385d0 ?OnHeapReset@?$TArray@UTRndAtlasCache@@@@UAEXXZ

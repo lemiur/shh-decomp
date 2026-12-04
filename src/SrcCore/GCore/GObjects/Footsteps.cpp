@@ -240,7 +240,7 @@ void TFootstepManager::PreCache() // STUB: SHH 0x10594200 // The PC layout place
 
 
 
-TFXHandle* TFootstepManager::CacheFX(TFootstepManager::TFootstepRules::TRuleSet::TRule* pRule, const TIDString& id) // STUB: SHH 0x10594b90 // Hash helper expansion needs byte comparison.
+TFXHandle* TFootstepManager::CacheFX(TFootstepManager::TFootstepRules::TRuleSet::TRule* pRule, const TIDString& id) // FUNCTION: SHH 0x10594b90
 {
 	unsigned int key = static_cast<unsigned int>(id.ToUlong());
 	{
@@ -412,7 +412,7 @@ template void THash<TFXHandle*>::FreeNode(THash<TFXHandle*>::THashNode*);
 template THash<TFXHandle*>::THash(unsigned int);
 
 struct TFXHandle;
-// STUB: SHH 0x105960f0 ?Insert@?$THash@PAUTFXHandle@@@@QAE_NIPAUTFXHandle@@@Z // The shared hash insertion emits different register and stack operands.
+// FUNCTION: SHH 0x105960f0 ?Insert@?$THash@PAUTFXHandle@@@@QAE_NIPAUTFXHandle@@@Z
 template bool THash<TFXHandle*>::Insert(unsigned int, TFXHandle*);
 // STUB: SHH 0x10597d20 ?SetDivisor@?$THash@PAUTFXHandle@@@@QAEXI@Z // The shared hash resize emits different operands.
 template void THash<TFXHandle*>::SetDivisor(unsigned int);
@@ -550,10 +550,10 @@ template void TArray<TFootstepManager::TFootstepRules::TRuleSet::TMaterial>::Add
 // FUNCTION: SHH 0x10599810 ??1TMaterial@TRuleSet@TFootstepRules@TFootstepManager@@QAE@XZ
 // FUNCTION: SHH 0x10599ff0 ??0TRule@TRuleSet@TFootstepRules@TFootstepManager@@QAE@ABU0123@@Z
 
-// STUB: SHH 0x10596180 ?Find@?$THash@PAUTFXHandle@@@@QAE_NAAPAUTFXHandle@@I@Z // The shared hash lookup has a different extent.
+// FUNCTION: SHH 0x10596180 ?Find@?$THash@PAUTFXHandle@@@@QAE_NAAPAUTFXHandle@@I@Z
 // STUB: SHH 0x10596330 ??$XML_ElementList@UTRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRuleSet@TFootstepRules@TFootstepManager@@@@H@Z // The shared XML list helper has a different frame and extent.
-// STUB: SHH 0x10597f00 ?FindItem@?$THash@PAUTFXHandle@@@@QBE?AUiterator@1@I@Z // The shared hash iterator search emits different operands.
-// STUB: SHH 0x10597fc0 ?AllocNode@?$THash@PAUTFXHandle@@@@IAEPAUTHashNode@1@XZ // The shared hash node allocator emits a different allocation sequence.
+// FUNCTION: SHH 0x10597f00 ?FindItem@?$THash@PAUTFXHandle@@@@QBE?AUiterator@1@I@Z
+// FUNCTION: SHH 0x10597fc0 ?AllocNode@?$THash@PAUTFXHandle@@@@IAEPAUTHashNode@1@XZ
 // FUNCTION: SHH 0x1059b7b0 ??$UninitializedCopy@PAUTRule@TRuleSet@TFootstepRules@TFootstepManager@@PAU1234@@opt@@YAXPAUTRule@TRuleSet@TFootstepRules@TFootstepManager@@00@Z
 // FUNCTION: SHH 0x1059bb10 ??$Move@PAUTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@PAU1234@@opt@@YAXPAUTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@00@Z
 // FUNCTION: SHH 0x1059bc90 ??$UninitializedCopy@PAUTRuleSet@TFootstepRules@TFootstepManager@@PAU123@@opt@@YAXPAUTRuleSet@TFootstepRules@TFootstepManager@@00@Z

@@ -4,8 +4,8 @@
 #include "InstanceManager.h"
 
 #include <limits.h>
-
-
+#include "GO.h"
+#include "ICameraControl.h"
 
 
 
@@ -51,17 +51,17 @@ void TCamComInterpPosOverride::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 
 
 
-// STUB: SHH 0x10d28f10 ?ModifyCameraData@TCamComInterpPosOverride@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
+void TCamComInterpPosOverride::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // STUB: SHH 0x10d28f10 // Retail calls TVector::Length out of line here.
+{
+	if (TGO::GetCameraManager()->m_blender.IsActive() && m_pOwner == TGO::GetCameraManager()->m_blender.m_to)
+	{
+		if (m_startPos.Length() != 0.0)
+			modified.m_pos = m_startPos;
 
-
-
-
-
-
-
-
-
-
+		if (m_startFoc.Length() != 0.0)
+			modified.m_foc = m_startFoc;
+	}
+}
 
 
 void TCamComInterpPosOverride::SetStartPosAndFoc(const TVector& startPos, const TVector& startFoc) // FUNCTION: SHH 0x10d28fd0
@@ -86,12 +86,12 @@ void TCamComInterpPosOverride::UnTrigger() // FUNCTION: SHH 0x10d29030
 
 
 
-// STUB: SHH 0x10d290b0 ?GetDebugStrings@TCamComInterpPosOverride@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
+void TCamComInterpPosOverride::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d290b0
+{
+	dStrings.Add(TColorString(g_colorCyan, "    << INTERP POS OVERRIDE >>"));
+	dStrings.Add(TColorString(g_colorWhite, TString("      pos: <%.3f %.3f %.3f> foc: <%.3f %.3f %.3f>",
+		m_startPos.x, m_startPos.y, m_startPos.z, m_startFoc.x, m_startFoc.y, m_startFoc.z)));
+}
 
 
 

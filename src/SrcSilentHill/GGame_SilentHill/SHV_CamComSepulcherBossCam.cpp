@@ -40,14 +40,14 @@ void TSHVCamComSepulcherBossCam::ResetVariables() // FUNCTION: SHH 0x10ede8b0
 
 
 
-// STUB: SHH 0x10edec50 ?XML_Serialize@TSHVCamComSepulcherBossCam@@UAEXAAUTXMLPropertyFormatter@@@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
+void TSHVCamComSepulcherBossCam::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10edec50 // The XML formatter leaves eight more bytes of caller stack storage in retail.
+{
+	f.XML_Element("Center", m_center);
+	f.XML_Element("NearOffset", m_nearOffset);
+	f.XML_Attr("NearDistance", m_nearDistance);
+	f.XML_Element("FarOffset", m_farOffset);
+	f.XML_Attr("FarDistance", m_farDistance);
+}
 
 // STUB: SHH 0x10edece0 ?GetDebugStrings@TSHVCamComSepulcherBossCam@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
 
