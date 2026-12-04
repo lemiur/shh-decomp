@@ -1,7 +1,9 @@
+// flags: /DGCORE_IMPORT
 #include "SHV_CurtisCharacter.h"
 #include "../../SrcCore/GScriptCore/Scripting.h"
 #include "SHV_HumanState_Stalk.h"
 #include "AutoGenCharSeq.h"
+#include "../../SrcCore/GCore/GObjects/GO.h"
 
 // FUNCTION: SHH 0x108fe7d0 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Curtis@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Curtis>::GetTypeInfo() const;
@@ -105,10 +107,75 @@ bool char_script_Curtis::IsMoveConditionMet(unsigned int moveCondition, float da
 { SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); bool pass = true;
 	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun); return pass; }
 
+void char_script_Curtis::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x108fca90
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis);
+	parent::ExecuteCommonMoves(elapsed);
+	if (c.Item_IsWeaponInHand(6, -1) && c.tTauntCooldown <= 0)
+	{
+		if (c.iPrevTauntType != 1)
+			c.AI_Blend(c.bLightAttack && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, -90.0f, 90.0f), sq_idx_Curt_SawTaunt1, 0, 10, false, 24);
+		if (c.iPrevTauntType != 2)
+			c.AI_Blend(c.bLightAttack && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 90.0f, 90.0f), sq_idx_Curt_SawTaunt2, 0, 10, false, 24);
+		if (c.iPrevTauntType != 3)
+			c.AI_Blend(c.bLightAttack && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 180.0f, 90.0f), sq_idx_Curt_SawTaunt3, 0, 10, false, 24);
+	}
+}
+
 bool char_script_Curtis::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x108fcd90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis);
 	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
+}
+
+void char_script_Curtis::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x108fcdc0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis);
+	switch (action)
+	{
+	case ACTIONTYPE_INVALID:
+		switch (event) { default: break; }
+		break;
+	case ACTIONTYPE_EvadeBackpedal:
+		switch (event)
+		{
+		break; // The generated event switch places a break before its first case.
+		case SE_ActionTick:
+			c.stalkTarget = Brain.Get_TargetObject();
+			if (c.Item_IsRangedInHand())
+				c.Ranged_UpdateAIInput(Brain);
+			else
+				c.Idle_UpdateAIInput(Brain, 1.0f);
+			break;
+		}
+		break;
+	case ACTIONTYPE_GotoEnemyVisiblePosition:
+		switch (event)
+		{
+		break; // The generated event switch places a break before its first case.
+		case SE_ActionTick:
+			c.stalkTarget = Brain.Get_TargetObject();
+			if (c.Item_IsRangedInHand())
+				c.Ranged_UpdateAIInput(Brain);
+			else
+				c.Idle_UpdateAIInput(Brain, 1.0f);
+			break;
+		}
+		break;
+	case ACTIONTYPE_RushPosition:
+		switch (event)
+		{
+		break; // The generated event switch places a break before its first case.
+		case SE_ActionTick:
+			c.stalkTarget = 0;
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+			break;
+		}
+		break;
+	default:
+		parent::HandleAction(action, event, timeInAction, elapsedFrame, Brain, interrupted);
+		break;
+	}
 }
 
 bool char_script_Curtis::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x108fcfa0
@@ -153,6 +220,35 @@ void char_script_Curtis::UpdateVariables(float elapsed) // FUNCTION: SHH 0x108fd
 		c.tTauntCooldown--;
 }
 
+void char_script_Curtis::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x108fd190
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis);
+	int iMeleeWeaponID = -1;
+	int iRangedWeaponID = -1;
+	int iStartingSlot = 1;
+	TIDString sVariantName = c.GetCharacterVariationName(-1);
+	if (sVariantName == TIDStringLiteral("Default"))
+	{
+		int iPlayerID = TGO::GetPlayer()->GetID();
+		if (c.Item_IsWeaponInHand(6, iPlayerID))
+			c.SetCharacterVariation(sVariantName = TIDStringLiteral("SawCurtis"), -1);
+		else if (c.Item_IsWeaponInHand(1, iPlayerID))
+			c.SetCharacterVariation(sVariantName = TIDStringLiteral("NoWeapCurtis"), -1);
+		else
+		{
+			int iRand = c.giRandom(0, 1);
+			if (iRand == 0)
+				c.SetCharacterVariation(sVariantName = TIDStringLiteral("SawCurtis"), -1);
+			else
+				c.SetCharacterVariation(sVariantName = TIDStringLiteral("NoWeapCurtis"), -1);
+		}
+	}
+	if (sVariantName == TIDStringLiteral("SawCurtis"))
+		iMeleeWeaponID = c.IV.Saw_ID;
+	c.IV.SetLoadout(iMeleeWeaponID, iRangedWeaponID, -1, iStartingSlot, true);
+	parent::ExecuteFirstScriptTick(elapsed);
+}
+
 void char_script_Curtis::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x108fd5d0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis);
@@ -160,4 +256,4 @@ void char_script_Curtis::ExecuteConditionalScripts(float elapsed) // FUNCTION: S
 	if (c.Health_GetPoints() > 0.0f) { /* No character-specific script in this branch. */ }
 }
 
-// STUB: SHH 0x108fec40 ??_Gchar_script_Curtis@@UAEPAXI@Z
+// FUNCTION: SHH 0x108fec40 ??_Gchar_script_Curtis@@UAEPAXI@Z
