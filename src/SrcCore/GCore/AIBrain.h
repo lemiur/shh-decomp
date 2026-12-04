@@ -305,7 +305,6 @@ public:
 	void Set_StalkMode(EAIStalkMode eStalkMode) { m_eStalkMode = eStalkMode; }
 	void Set_AttackZoneTarget(EAIAttackQuadrant quadrant, int target) { m_AttackZones[quadrant] = target; }
 	bool Get_TargetVisibleFromEye() const { return m_bTargetVisibleFromEye; }
-}; // sizeof 0x2C0
 	EAIStalkMode Get_StalkMode() const { return m_eStalkMode; }
 	void Set_DestPos(const TVector& vDest);
 
