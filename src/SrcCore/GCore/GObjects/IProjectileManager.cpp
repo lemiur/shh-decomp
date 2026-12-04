@@ -13,6 +13,20 @@
 #include "ReactionSystem.h"
 #include "GPhysicsData.h"
 #include "TXMLPropertyFormatter.hpp"
+#include "GObjectBind.h"
+#include "ICharacter.h"
+#include "PC/StdMathMatrix_pc.hpp"
+#include "../GOPhysics.h"
+#include "../../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
+#include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
+#include "IFXHandleManager.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
+
+static const double DEGREES_TO_RADIANS = 0.017453292f;
+const char* BULLET_IMPACT_SOUND_BANK = "Bullets";
+
+
+
 
 
 
@@ -52,8 +66,7 @@ TProjectileTemplate* TProjectileTemplateController::operator()(TXMLPropertyForma
 
 
 TProjectileManager::TProjectileManager() // FUNCTION: SHH 0x104bb530
-	: m_projectileId(0), m_pReactionTable(0), m_CollidingProjectileTemplate(0),
-	  m_CollidingProjectile(0), m_CollidingObject(0), m_bPlayingSounds(false), m_bPlayingFX(false)
+	: m_projectileId(0), m_pReactionTable(0), m_CollidingProjectileTemplate(0), m_CollidingProjectile(0), m_CollidingObject(0), m_bPlayingSounds(false), m_bPlayingFX(false)
 {
 	managerFlags |= MANAGERFLAG_SINGLETON | MANAGERFLAG_UNK8 | MANAGERFLAG_UNK40;
 	m_timerGroup = TIMERCAT_AI;
@@ -70,17 +83,18 @@ TProjectileManager::~TProjectileManager() // FUNCTION: SHH 0x104bb650
 }
 
 
+void TProjectileManager::PreCache() // STUB: SHH 0x104bb790 // Blocked: enableBinaryXML sits at +0x81 in retail (StdGlobalParams.h), and retail passes the literal to PreCache by implicit conversion, which TIDString(const char*) makes ambiguous here.
+{
 
+	bool bBinary = IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists("gameinfo\\weapons\\projectiles.xml", RESOURCETYPE_BINARY_XML);
 
+	if (bBinary)
 
+		IStandard->base.pIF->pRes->PreCache(TFileName("gameinfo\\weapons\\projectiles.xml", LOWERCASE), RESOURCETYPE_BINARY_XML, 0);
+	else
+		IStandard->base.pIF->pRes->PreCache(TFileName("gameinfo\\weapons\\projectiles.xml", LOWERCASE), RESOURCETYPE_XML, 0);
 
-
-
-
-
-
-
-
+}
 
 
 bool TProjectileManager::PreCache(unsigned int ulTemplate) // FUNCTION: SHH 0x104bb8f0
@@ -110,6 +124,7 @@ TProjectileManager* TProjectileManager::GetInstance() // FUNCTION: SHH 0x104bb90
 	return static_cast<TProjectileManager*>(GetSingleton());
 }
 
+
 bool TProjectileManager::Init() // FUNCTION: SHH 0x104bb910
 {
 	Mem_PushCategory("Projectile Manager", MEMORYGROUP_PROGRAMMING);
@@ -125,9 +140,26 @@ bool TProjectileManager::Init() // FUNCTION: SHH 0x104bb910
 
 
 
+void TProjectileManager::GetOrigin(TMatrix4* pmOrigin, IObject* pobjOrigin, const TProjectileInfo& origin) // FUNCTION: SHH 0x104bb960
+{
+	ASSERT(pobjOrigin);
+	ASSERT(pmOrigin);
 
+	*pmOrigin = pobjOrigin->Mtx_GetWorld();
 
+	if (!origin.boneName.IsEmpty())
+	{
+		TAttachmentInfo info(pobjOrigin->GetID(), origin.boneName, origin.offset.x, origin.offset.y, origin.offset.z);
+		if (!TGObjectBind::GetBindPosition(info, pmOrigin->rl))
+			Log(TString("TProjectileManager: Bone name '%s' specified for projectile, but not found in object", origin.boneName.ToCharPtr()));
+	}
+	else if (pobjOrigin->IsTypeOf(ICharacter::GetRTTI()))
+	{
+		ICharacter* pCharacter = static_cast<ICharacter*>(pobjOrigin);
+	}
 
+	pmOrigin->rl += *pmOrigin->Get_Matrix3() * origin.offset;
+}
 
 
 
@@ -135,126 +167,108 @@ bool TProjectileManager::Init() // FUNCTION: SHH 0x104bb910
 
 
 
+void TProjectileManager::GetAxis(TVector* pvAxis, const TMatrix4& mOrigin, IObject* pobjTarget, const TProjectileInfo& target) // FUNCTION: SHH 0x104bbcf0
+{
+	if (target.bAngledShot)
+	{
+		float fPan = target.pan * DEGREES_TO_RADIANS;
+		float fTilt = target.tilt * DEGREES_TO_RADIANS;
 
+		float fCosPan = cosf(fPan);
+		float fSinPan = sinf(fPan);
+		TVector vFlat(fSinPan, 0.0f, fCosPan);
 
+		float fSinTilt = sinf(fTilt);
+		TVector vAxis = vFlat * sqrtf(1.0f - fSinTilt * fSinTilt);
+		vAxis.y = fSinTilt;
 
+		*pvAxis = *mOrigin.Get_Matrix3() * vAxis;
+	}
+	else if (target.bUseDirection)
+	{
+		if (target.m_bWorldDirection)
+			*pvAxis = target.vDirection;
+		else
+			*pvAxis = *mOrigin.Get_Matrix3() * target.vDirection;
+	}
+	else if (pobjTarget)
+	{
+		TMatrix4 mTarget;
+		GetOrigin(&mTarget, pobjTarget, target);
+		*pvAxis = (mTarget.rl - mOrigin.rl).Normal();
+	}
+	else
+		*pvAxis = mOrigin.rz;
+}
 
 
 
 
 
 
+void TProjectileManager::Event_CutsceneStart() // FUNCTION: SHH 0x104bbfd0
+{
 
 
+	int numProjectiles = m_dpProjectiles.Length();
+	for (int i = numProjectiles - 1; i >= 0; --i)
+	{
+		if (m_dpProjectiles[i]->GetCollisionRep())
+			physics::collision::DeletePhysicsEntity(m_dpProjectiles[i]->GetCollisionRep());
+		TWeaponProjectile* pDeleted = m_dpProjectiles[i];
+		pDeleted->Reset();
+		m_dpDeadProjectiles.Add(pDeleted);
+	}
 
 
+	m_dpProjectiles.Clear();
+}
 
+void TProjectileManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104bc0b0
+{
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "LOSProjectiles");
 
 
 
+	int numProjectiles = m_dpProjectiles.Length();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = numProjectiles - 1; i >= 0; --i)
+	{
+		if (m_dpProjectiles[i]->m_bDeleteMe)
+		{
+			if (m_dpProjectiles[i]->IsLightOff())
+			{
+				if (m_dpProjectiles[i]->GetCollisionRep())
+					physics::collision::DeletePhysicsEntity(m_dpProjectiles[i]->GetCollisionRep());
+				TWeaponProjectile* pDeleted = m_dpProjectiles[i];
+				pDeleted->Reset();
+				m_dpProjectiles.Remove(i);
+				m_dpDeadProjectiles.Add(pDeleted);
+				--numProjectiles;
+			}
+			else
+				m_dpProjectiles[i]->FadeLight();
+		}
+	}
+
+	m_dpProjectiles.SetLength(numProjectiles, 0);
+
+	for (int i = 0; i < m_dpProjectiles.Length(); ++i)
+	{
+		if (!m_dpProjectiles[i]->Tick(params.elapsed))
+			m_dpProjectiles[i]->m_bDeleteMe = true;
+	}
+
+	if (m_dpProjectiles.IsEmpty())
+	{
+		m_bPlayingSounds = false;
+		m_bPlayingFX = false;
+	}
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 void TProjectileManager::Render_Debug() // FUNCTION: SHH 0x104bc2f0
 {
@@ -299,140 +313,140 @@ void TProjectileManager::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x
 	}
 }
 
+void TProjectileManager::AddTemplate(unsigned int ulTemplate, TProjectileTemplate* pData) // FUNCTION: SHH 0x104bc4b0
+{
+	ASSERT(pData);
+
+
+	if (m_dpTemplates.Length() <= ulTemplate)
+	{
+
+		int nOldLength = m_dpTemplates.Length();
+		m_dpTemplates.SetLength(ulTemplate + 1, 0);
+
+		m_dpszTemplates.SetLength(ulTemplate + 1, 0);
+
+		for (int i = nOldLength; i < m_dpTemplates.Length(); i++)
+		{
+			m_dpTemplates[i] = 0;
+			m_dpszTemplates[i] = "(Undefined)";
+		}
+	}
+
+	pData->m_TypeId = ulTemplate;
+	m_dpTemplates[ulTemplate] = pData;
+	m_dpszTemplates[ulTemplate] = *pData->m_strName;
+}
+void TProjectileManager::Event_Impact(const TEventParams_ProjImpact& params) // STUB: SHH 0x104bc5f0 // Retail copies the dot product into a second temporary before MAbs (a (float) cast reproduces it); the original form is unknown.
+{
+	const TBaseProperty* pProperty = TSurfaceEdgePropertyManager::GetInstance()->GetBaseProperty(params.impactSurfaceMaterialId);
+
+	if (pProperty && pProperty->GetType() == PROPERTY_FACE_HAVOK && !m_bPlayingSounds && !m_bPlayingFX)
+	{
+		TMatrix4 mImpact(true);
+		mImpact.rz = params.impactNormal;
+		mImpact.rz.Normalize();
+		if (MAbs(mImpact.rz ^ g_vY) > 0.95f)
+			mImpact.rx = mImpact.rz % g_vZ;
+		else
+			mImpact.rx = mImpact.rz % g_vY;
+		mImpact.ry = mImpact.rz % mImpact.rx;
+		mImpact.rl = params.impactLocation;
+
+		const THavokFaceProperty* pHavokProperty = static_cast<const THavokFaceProperty*>(pProperty);
+		const TProjectileTemplate* pTemplate = m_dpTemplates[params.typeId];
+		TFXHandle* pFX = 0;
+
+		if (pTemplate->m_idsName == TIDStringLiteral("PISTOL_BULLET"))
+		{
+			m_bPlayingSounds = TSoundAPI::GetSingleton()->PlayAndForget(BULLET_IMPACT_SOUND_BANK, pHavokProperty->m_bulletImpactSound, 0, &mImpact, 0);
+			pFX = IFXHandleManager::SpawnTransientEffect(pHavokProperty->m_idsBulletImpactVFX);
+		}
+		else if (pTemplate->m_idsName == TIDStringLiteral("SHOTGUN_SHELL"))
+		{
+			m_bPlayingSounds = TSoundAPI::GetSingleton()->PlayAndForget(BULLET_IMPACT_SOUND_BANK, pHavokProperty->m_shotgunImpactSound, 0, &mImpact, 0);
+			pFX = IFXHandleManager::SpawnTransientEffect(pHavokProperty->m_idsShotgunImpactVFX);
+		}
+		else if (pTemplate->m_idsName == TIDStringLiteral("RIFLE_BULLET"))
+		{
+			m_bPlayingSounds = TSoundAPI::GetSingleton()->PlayAndForget(BULLET_IMPACT_SOUND_BANK, pHavokProperty->m_rifleImpactSound, 0, &mImpact, 0);
+			pFX = IFXHandleManager::SpawnTransientEffect(pHavokProperty->m_idsRifleImpactVFX);
+		}
+		else if (pTemplate->m_idsName == TIDStringLiteral("LASER_BLAST"))
+		{
+			m_bPlayingSounds = TSoundAPI::GetSingleton()->PlayAndForget(BULLET_IMPACT_SOUND_BANK, pHavokProperty->m_laserImpactSound, 0, &mImpact, 0);
+			pFX = IFXHandleManager::SpawnTransientEffect(pHavokProperty->m_idsLaserImpactVFX);
+		}
+
+		if (pFX)
+		{
+			m_bPlayingFX = true;
+			pFX->UpdatePosition(mImpact);
+			pFX->ProcEvent(TFXEvent(PEM_TRIGGER));
+		}
+	}
+}
+
+
+
+
+
+
+
+IObject* TProjectileManager::Spawn(unsigned int ulTemplate, IObject* pobjOrigin, const TProjectileInfo& origin, IObject* pTarget, const TProjectileInfo& target, int lFXType, IObject* pobjOwner, IProjectileFX* pExplosion) // FUNCTION: SHH 0x104bcf10
+{
+
+
+	if (!m_pReactionTable)
+	{
+		m_pReactionTable = TReactionTable::Cache("R_Projectile", 0);
+		ASSERT(m_pReactionTable);
+
+		m_pReactionTable->InitAfterLoad();
+	}
+
+	if (ulTemplate >= m_dpTemplates.Length())
+	{
+		Log(TString("TProjectileManager: There is no projectile data with ID %d", ulTemplate));
+		return 0;
+	}
+
+	TProjectileTemplate* pTemplate = m_dpTemplates[ulTemplate];
+
+	if (!pTemplate)
+	{
+		Log(TString("TProjectileManager: There is no projectile data with ID %d", ulTemplate));
+		return 0;
+	}
 
+	if (!pobjOwner)
+		pobjOwner = pobjOrigin;
 
+	pTemplate->Spawn(pobjOrigin, origin, pTarget, target, lFXType, pobjOwner, pExplosion);
+	return this;
+}
 
 
+IObject* TProjectileManager::Spawn(TProjectileTemplate* pTemplate, IObject* pobjOrigin, const TProjectileInfo& origin, IObject* pTarget, const TProjectileInfo& target, int lFXType, IObject* pobjOwner, IProjectileFX* pExplosion) // FUNCTION: SHH 0x104bd130
+{
+	ASSERT(pTemplate);
+	if (!m_pReactionTable)
+	{
 
+		m_pReactionTable = TReactionTable::Cache("R_Projectile", 0);
+		ASSERT(m_pReactionTable);
 
+		m_pReactionTable->InitAfterLoad();
+	}
 
+	if (!pobjOwner)
+		pobjOwner = pobjOrigin;
 
 
+	pTemplate->Spawn(pobjOrigin, origin, pTarget, target, lFXType, pobjOwner, pExplosion);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return this;
+}
 
 TWeaponProjectile* TProjectileManager::GetNewProjectile() // FUNCTION: SHH 0x104bd210
 {
@@ -548,6 +562,31 @@ unsigned int TProjectileManager::GetTemplateId(TString& name) // FUNCTION: SHH 0
 
 	return static_cast<unsigned int>(-1);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
