@@ -15,7 +15,7 @@
 #include "../../StdAudioPlayer.h"
 #include "../../StdAudioPlug.h"
 #include "../../StdAudioPositioner.h"
-
+#include "StdAudioConfigItems.h"
 #include "StdAudioReaper.h"
 #include "StdAudioSpeaker.h"
 #include "../../../StdGlobal/StdGlobalResource.h"
@@ -27,66 +27,6 @@ int StdAudio::s_nLowHungerChokePoint = 86; // GLOBAL: SHH 0x118f3558
 int StdAudio::s_nHighHungerChokePoint = 105; // GLOBAL: SHH 0x118f355c
 float StdAudio::s_fCriticalSlope = (127.0f - 32.0f) / (s_nHighHungerChokePoint - s_nLowHungerChokePoint); // GLOBAL: SHH 0x11b7bf6c
 float StdAudio::s_fYIntercept = 32.0f - s_fCriticalSlope * s_nLowHungerChokePoint; // GLOBAL: SHH 0x11b7bf74
-
-namespace
-{
-// The file format stores the position in this list as the item type.
-#define STDAUDIO_CONFIG_ITEMS(item) \
-	item(StdAudioCollector, StdAudioProcess) \
-	item(StdAudioContext, StdAudioContext) \
-	item(StdAudioCue, StdAudioCue) \
-	item(StdAudioCurve, StdAudioItem) \
-	item(StdAudioDecoderOGG, StdAudioDecoderOGG) \
-	item(StdAudioDecoderWAV, StdAudioDecoderWAV) \
-	item(StdAudioDecoderXMA, StdAudioDecoderXMA) \
-	item(StdAudioEmitter, StdAudioProcess) \
-	item(StdAudioEvent, StdAudioEvent) \
-	item(StdAudioFunction, StdAudioFunction) \
-	item(StdAudioGain, StdAudioGain) \
-	item(StdAudioGroup, StdAudioGroup) \
-	item(StdAudioItem, StdAudioItem) \
-	item(StdAudioKnob, StdAudioKnob) \
-	item(StdAudioKnobInt, StdAudioKnobInt) \
-	item(StdAudioListener, StdAudioListener) \
-	item(StdAudioNoise, StdAudioNoise) \
-	item(StdAudioOscillator, StdAudioOscillator) \
-	item(StdAudioPatchByte, StdAudioPatchByte) \
-	item(StdAudioPatchFloat, StdAudioPatchFloat) \
-	item(StdAudioPatchInt16, StdAudioPatchInt16) \
-	item(StdAudioPipe, StdAudioProcess) \
-	item(StdAudioPitchGain, StdAudioPitchGain) \
-	item(StdAudioPitchGainStripped, StdAudioPitchGainStripped) \
-	item(StdAudioPitchShifter, StdAudioPitchShifter) \
-	item(StdAudioPlayer, StdAudioPlayer) \
-	item(StdAudioPlug, StdAudioPlug) \
-	item(StdAudioPositioner, StdAudioPositioner) \
-	item(StdAudioPositionerManual, StdAudioPositionerManual) \
-	item(StdAudioPositionerStripped, StdAudioPositionerStripped) \
-	item(StdAudioPossessions, StdAudioPossessions) \
-	item(StdAudioProcess, StdAudioProcess) \
-	item(StdAudioRateConverter, StdAudioProcess) \
-	item(StdAudioReaper, StdAudioProcess) \
-	item(StdAudioReverbFree, StdAudioReverbFree) \
-	item(StdAudioReverbSimple, StdAudioReverb) \
-	item(StdAudioSample, StdAudioSample) \
-	item(StdAudioSamplePlayer, StdAudioSamplePlayer) \
-	item(StdAudioSelector, StdAudioSelector) \
-	item(StdAudioStateVariableFilter, StdAudioStateVariableFilter) \
-	item(StdAudioStream, StdAudioStream) \
-	item(StdAudioStreamPlayer, StdAudioStreamPlayer) \
-	item(StdAudioTimeline, StdAudioTimeline) \
-	item(StdAudioTriangle, StdAudioTriangle) \
-	item(StdAudioTrimmer, StdAudioTrimmer)
-
-enum SA_CONFIG_ITEM_TYPE
-{
-#define STDAUDIO_CONFIG_ENUM(Class, XmlName) CONFIG_##Class,
-	STDAUDIO_CONFIG_ITEMS(STDAUDIO_CONFIG_ENUM)
-#undef STDAUDIO_CONFIG_ENUM
-};
-}
-
-
 
 
 
@@ -125,10 +65,12 @@ StdAudioConfiguration::StdAudioConfiguration() // FUNCTION: SHH 0x10c221b0
 {
 }
 
+
 StdAudioConfiguration::StdAudioConfiguration(StdAudioConfigFile* pConfigFileData) // FUNCTION: SHH 0x10c221e0
 {
 	InitializeFileData(pConfigFileData);
 }
+
 
 StdAudioConfiguration::~StdAudioConfiguration() // FUNCTION: SHH 0x10c22240
 {
@@ -137,27 +79,25 @@ StdAudioConfiguration::~StdAudioConfiguration() // FUNCTION: SHH 0x10c22240
 }
 
 
-
-
-bool StdAudioConfiguration::InitializeFileData(StdAudioConfigFile* pConfigFileData) // STUB: SHH 0x10c222a0 // Resolve relative-pointer fixup operand order and loop local placement.
+bool StdAudioConfiguration::InitializeFileData(StdAudioConfigFile* pConfigFileData) // STUB: SHH 0x10c222a0 // Fix-ups use integer offsets as retail does; the child-item loop index and count still take swapped slots.
 {
 	m_pConfigFileData = pConfigFileData;
 	if (pConfigFileData)
 	{
 		char* pFile = reinterpret_cast<char*>(pConfigFileData);
-		const char* pStrings = pFile + pConfigFileData->m_nStringOffset;
+		unsigned long stringBase = reinterpret_cast<unsigned long>(pFile) + pConfigFileData->m_nStringOffset;
 
 		if (pConfigFileData->m_pName)
-			pConfigFileData->m_pName = pStrings + reinterpret_cast<unsigned long>(pConfigFileData->m_pName);
+			pConfigFileData->m_pName = reinterpret_cast<const char*>(reinterpret_cast<unsigned long>(pConfigFileData->m_pName) + stringBase);
 
 		if (pConfigFileData->m_pDataFiles)
 		{
 			pConfigFileData->m_pDataFiles = reinterpret_cast<StdAudioConfigDataFile*>(
 				pFile + reinterpret_cast<unsigned long>(pConfigFileData->m_pDataFiles));
-			const char* pDataFileBase = reinterpret_cast<const char*>(pConfigFileData->m_pDataFiles);
+			unsigned long dataFileBase = reinterpret_cast<unsigned long>(pConfigFileData->m_pDataFiles);
 			StdAudioConfigDataFile* pDataFiles = pConfigFileData->m_pDataFiles;
 			for (int i = 0, nDataFiles = pConfigFileData->m_nNumDataFiles; i < nDataFiles; ++i, ++pDataFiles)
-				pDataFiles->m_pFileName = pDataFileBase + reinterpret_cast<unsigned long>(pDataFiles->m_pFileName);
+				pDataFiles->m_pFileName = reinterpret_cast<const char*>(reinterpret_cast<unsigned long>(pDataFiles->m_pFileName) + dataFileBase);
 		}
 
 		if (pConfigFileData->m_pGlobalItems)
@@ -165,10 +105,10 @@ bool StdAudioConfiguration::InitializeFileData(StdAudioConfigFile* pConfigFileDa
 			pConfigFileData->m_pGlobalItems = reinterpret_cast<StdAudioConfigGlobalItem*>(
 				pFile + reinterpret_cast<unsigned long>(pConfigFileData->m_pGlobalItems));
 			char* pGlobalData = reinterpret_cast<char*>(pConfigFileData->m_pGlobalItems);
-			for (int i = 0, nGlobalItems = pConfigFileData->m_nNumGlobalItems; i < nGlobalItems; ++i)
+			for (int i = 0, nNumGlobalItems = pConfigFileData->m_nNumGlobalItems; i < nNumGlobalItems; ++i)
 			{
 				StdAudioConfigGlobalItem* pGlobalItem = reinterpret_cast<StdAudioConfigGlobalItem*>(pGlobalData);
-				pGlobalItem->m_pName = pStrings + reinterpret_cast<unsigned long>(pGlobalItem->m_pName);
+				pGlobalItem->m_pName = reinterpret_cast<const char*>(reinterpret_cast<unsigned long>(pGlobalItem->m_pName) + stringBase);
 				pGlobalData += pGlobalItem->m_nSize;
 			}
 		}
@@ -181,17 +121,17 @@ bool StdAudioConfiguration::InitializeFileData(StdAudioConfigFile* pConfigFileDa
 			for (int i = 0, nCues = pConfigFileData->m_nNumCues; i < nCues; ++i, ++pCue)
 			{
 				if (pCue->m_pName)
-					pCue->m_pName = pStrings + reinterpret_cast<unsigned long>(pCue->m_pName);
+					pCue->m_pName = reinterpret_cast<const char*>(reinterpret_cast<unsigned long>(pCue->m_pName) + stringBase);
 				if (pCue->m_pChildItems)
 				{
 					pCue->m_pChildItems = reinterpret_cast<StdAudioConfigLocalItem*>(
 						pFile + reinterpret_cast<unsigned long>(pCue->m_pChildItems));
 					char* pChildData = reinterpret_cast<char*>(pCue->m_pChildItems);
-					for (int j = 0, nChildren = pCue->m_nNumChildren; j < nChildren; ++j)
+					for (int j = 0, nNumChildren = pCue->m_nNumChildren; j < nNumChildren; ++j)
 					{
 						StdAudioConfigLocalItem* pChild = reinterpret_cast<StdAudioConfigLocalItem*>(pChildData);
 						if (pChild->m_pName)
-							pChild->m_pName = pStrings + reinterpret_cast<unsigned long>(pChild->m_pName);
+							pChild->m_pName = reinterpret_cast<const char*>(reinterpret_cast<unsigned long>(pChild->m_pName) + stringBase);
 						pChildData += pChild->m_nSize;
 					}
 				}
@@ -213,8 +153,8 @@ bool StdAudioConfiguration::InitializeFileData(StdAudioConfigFile* pConfigFileDa
 					+ reinterpret_cast<unsigned long>(pConfigFileData->m_pReverbPresets->m_ppszPresetNames));
 				const char** ppName = pConfigFileData->m_pReverbPresets->m_ppszPresetNames;
 				for (int i = 0; i < nPresets; ++i, ++ppName)
-					*ppName = reinterpret_cast<const char*>(pConfigFileData->m_pReverbPresets)
-						+ reinterpret_cast<unsigned long>(*ppName);
+					*ppName = reinterpret_cast<const char*>(reinterpret_cast<unsigned long>(*ppName)
+						+ reinterpret_cast<unsigned long>(pConfigFileData->m_pReverbPresets));
 			}
 		}
 		return true;
@@ -223,83 +163,7 @@ bool StdAudioConfiguration::InitializeFileData(StdAudioConfigFile* pConfigFileDa
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void StdAudioConfiguration::Init() // STUB: SHH 0x10c22540 // Resolve the resource query's TFileName temporary and warning scope.
+void StdAudioConfiguration::Init() // FUNCTION: SHH 0x10c22540
 {
 	if (m_pConfigFileData)
 	{
@@ -310,7 +174,7 @@ void StdAudioConfiguration::Init() // STUB: SHH 0x10c22540 // Resolve the resour
 			if (!pDataFile->m_IsStreamed)
 			{
 
-				if (IStandard->base.pIF->pRes && !IStandard->base.pIF->pRes->QueryResourceExists(TFileName(pDataFile->m_pFileName, LOWERCASE), RESOURCETYPE_OGG_VORBIS))
+				if (IStandard->base.pIF->pRes && !IStandard->base.pIF->pRes->QueryResourceExists(pDataFile->m_pFileName, RESOURCETYPE_OGG_VORBIS))
 				{
 					Warning(WARNING_Audio, TErrorString("MISSING resource %s during pack creation. This will cause a crash when running in FINAL!", pDataFile->m_pFileName));
 					continue;
@@ -360,14 +224,14 @@ unsigned long StdAudioConfiguration::GetNumCues() const // FUNCTION: SHH 0x10c22
 	return 0;
 }
 
+
+
 const char* StdAudioConfiguration::GetCueName(unsigned long nIndex) const // FUNCTION: SHH 0x10c22850
 {
 	if (m_pConfigFileData && nIndex < m_pConfigFileData->m_nNumCues)
 		return m_pConfigFileData->m_pCues[nIndex].m_pName;
 	return 0;
 }
-
-
 
 
 
@@ -392,6 +256,8 @@ StdAudioConfigReverbPresets* StdAudioConfiguration::GetReverbPresets() const // 
 		return m_pConfigFileData->m_pReverbPresets;
 	return 0;
 }
+
+
 
 void StdAudioConfiguration::SetLowHungerChoke(void* lpvData) // FUNCTION: SHH 0x10c22940
 {
@@ -421,7 +287,6 @@ bool StdAudioConfiguration::ShouldDropCueAtPriority(unsigned int nPriority) cons
 		return true;
 	return false;
 }
-
 
 
 
@@ -600,11 +465,14 @@ void StdAudioConfiguration::GetCueParams(unsigned long nIndex, StdAudioConfigCue
 		params = m_pConfigFileData->m_pCues[nIndex].m_Params;
 }
 
+
 void StdAudioConfiguration::SetCueParams(unsigned long nIndex, StdAudioConfigCueParams& params) // FUNCTION: SHH 0x10c23180
 {
 	if (nIndex < m_pConfigFileData->m_nNumCues)
 		m_pConfigFileData->m_pCues[nIndex].m_Params = params;
 }
+
+
 
 void StdAudioConfiguration::SetCueProperties(const StdAudioConfigCue* pConfigCue, StdAudioCue* pCue) const // FUNCTION: SHH 0x10c231c0
 {
@@ -617,92 +485,54 @@ void StdAudioConfiguration::SetCueProperties(const StdAudioConfigCue* pConfigCue
 
 
 
-
-
-
-void StdAudioConfiguration::CreateGlobalItems() // STUB: SHH 0x10c23210 // Recover global factory construction, insertion and link passes.
-{
-	// Needs global item initialization and attachment order.
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void StdAudioConfiguration::ConnectDialogToReverb() // STUB: SHH 0x10c23420 // Verify the two inline LockTurn expansions and recover the diagnostic source line.
+void StdAudioConfiguration::CreateGlobalItems() // FUNCTION: SHH 0x10c23210
 {
 	StdAudioContext* pContext = StdAudioContext::GetDefaultContext();
-
-	if (!pContext || IsError(pContext))
-		return;
-
-	int dialogGainId = 0;
-	int reverbId = 0;
-	StdAudioGain* pDialogGain = 0;
-	StdAudioReverbFree* pReverb = 0;
-
-	dialogGainId = pContext->Find(StdAudioString("Dialog Gain"));
-	pDialogGain = pContext->LockTurn<StdAudioGain>(dialogGainId);
-	if (!IsError(pDialogGain))
-		pDialogGain->Unlock();
-
-	reverbId = pContext->Find(StdAudioString("Global Reverb"));
-	pReverb = pContext->LockTurn<StdAudioReverbFree>(reverbId);
-	if (!IsError(pReverb))
-		pReverb->Unlock();
-
-	if (!IsError(pReverb) && !IsError(pDialogGain))
+	if (pContext)
 	{
-		if (IsError(pDialogGain->AttachTo(pReverb->m_Id)))
-			STDAUDIO_DEBUG("Cannot attach dialog gain to global reverb");
+		if (m_pConfigFileData->m_pGlobalItems)
+		{
+			m_GlobalItemList.Clear();
+			m_GlobalItemList.Reserve(m_pConfigFileData->m_nNumGlobalItems);
+			const char* pGlobalData = reinterpret_cast<const char*>(m_pConfigFileData->m_pGlobalItems);
+
+			for (int i = 0, nItems = m_pConfigFileData->m_nNumGlobalItems; i < nItems; ++i)
+			{
+				const StdAudioConfigGlobalItem* pConfigItem = reinterpret_cast<const StdAudioConfigGlobalItem*>(pGlobalData);
+				StdAudioItem* pItem = InstanceConfigItem(pConfigItem->m_nType);
+				if (pItem)
+				{
+					long nPropertySize = pItem->SetProperties(reinterpret_cast<const char*>(pConfigItem + 1));
+					pItem->SetID(pConfigItem->m_Id);
+					if (pConfigItem->m_pName)
+						pItem->SetName(pConfigItem->m_pName);
+
+					if (pItem->m_bIsProcess)
+					{
+						StdAudioProcess* pProcess = static_cast<StdAudioProcess*>(pItem);
+						pProcess->CreatePossessions();
+						pProcess->BecomeBusProcess();
+					}
+					m_GlobalItemList.Add(pItem);
+				}
+				pGlobalData += pConfigItem->m_nSize;
+			}
+
+			int nNumLinks = m_pConfigFileData->m_nNumGlobalLinks;
+			if (nNumLinks > 0)
+			{
+				const StdAudioConfigGlobalLink* pLink = reinterpret_cast<const StdAudioConfigGlobalLink*>(pGlobalData);
+				for (int i = 0; i < nNumLinks; ++i, ++pLink)
+					CreateGlobalLink(pLink, pContext);
+			}
+		}
+
+		for (int i = 0, nItems = m_GlobalItemList.Length(); i < nItems; ++i)
+		{
+			StdAudioItem* pItem = m_GlobalItemList.At(i);
+			if (pItem->m_bIsProcess)
+				pContext->Play(pItem->m_Id);
+		}
 	}
 }
 
@@ -712,42 +542,76 @@ void StdAudioConfiguration::ConnectDialogToReverb() // STUB: SHH 0x10c23420 // V
 
 
 
-
-void StdAudioConfiguration::CreateGlobalLink(const StdAudioConfigGlobalLink* pLink, StdAudioContext* pContext) const // STUB: SHH 0x10c23610 // Recover the source and target patch lookup and error exits.
+void StdAudioConfiguration::ConnectDialogToReverb() // FUNCTION: SHH 0x10c23420
 {
-	// Needs input/output process lookup and lock unwinding.
+	StdAudioContext* pContext = StdAudioContext::GetDefaultContext();
+
+	if (!pContext || IsError(pContext))
+		return;
+
+	int idDialogGain = 0;
+	int idGlobalReverb = 0;
+	StdAudioGain* pDialogGain = 0;
+	StdAudioReverbFree* pGlobalReverb = 0;
+
+
+
+
+	idDialogGain = pContext->Find("Dialog Gain");
+
+	pDialogGain = pContext->LockTurn<StdAudioGain>(idDialogGain);
+
+	if (!IsError(pDialogGain))
+		pDialogGain->Unlock();
+
+	idGlobalReverb = pContext->Find("Global Reverb");
+
+	pGlobalReverb = pContext->LockTurn<StdAudioReverbFree>(idGlobalReverb);
+
+	if (!IsError(pGlobalReverb))
+		pGlobalReverb->Unlock();
+
+	if (!IsError(pGlobalReverb) && !IsError(pDialogGain))
+		if (IsError(pDialogGain->AttachTo(pGlobalReverb->m_Id)))
+			STDAUDIO_DEBUG("Cannot attach dialog gain to global reverb");
+
 }
 
 
+void StdAudioConfiguration::CreateGlobalLink(const StdAudioConfigGlobalLink* pLink, StdAudioContext* pContext) const // FUNCTION: SHH 0x10c23610
+{
+	StdAudioProcess* pOutputProcess = pContext->LockTurn<StdAudioProcess>(pLink->m_OutputProcessId);
+	if (!IsError(pOutputProcess))
+	{
+		pOutputProcess->Unlock();
+
+		StdAudioProcess* pInputProcess = pContext->LockTurn<StdAudioProcess>(pLink->m_InputProcessId);
+		if (!IsError(pInputProcess))
+		{
+			pInputProcess->Unlock();
 
 
 
+			if (pInputProcess->m_Type == SA_ITEM_SPEAKER)
+				pOutputProcess->AttachTo(pInputProcess->m_Id);
+			else
+			{
+				StdAudioPlug* pOutputPlug = pOutputProcess->LockPlug(pOutputProcess->m_OutputPlugs, pLink->m_nOutputPlug);
+				if (!IsError(pOutputPlug))
+				{
+					pOutputPlug->Unlock();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+					StdAudioPlug* pInputPlug = pInputProcess->LockPlug(pInputProcess->m_InputPlugs, pLink->m_nInputPlug);
+					if (!IsError(pInputPlug))
+					{
+						pInputPlug->Unlock();
+						pOutputPlug->ConnectTo(pInputPlug);
+					}
+				}
+			}
+		}
+	}
+}
 
 
 

@@ -483,14 +483,14 @@ void ICinematicsManager::GetEventList(const TArray<TCineEventInfo>*& pdEvent) //
 	pdEvent = &m_dEvent;
 }
 
-void TFullScreenFade::Tick(float elapsed) // STUB: SHH 0x1075a1c0 // The clamp and color-conversion temporaries still occupy different stack slots.
+void TFullScreenFade::Tick(float elapsed) // FUNCTION: SHH 0x1075a1c0
 {
 	if (m_time >= m_fadeTime && m_fadeToColor.a == 0.0)
 		return;
 
-	float ratio = m_time / m_fadeTime;
-	ratio = MathMin(MathMax(ratio, 0.0), 1.0);
-	TRGBA color = m_fadeToColor * ratio + m_fadeFromColor * (1.0 - ratio);
+	float percent = m_time / m_fadeTime;
+	percent = MClamp(percent, 0.0f, 1.0f);
+	TRGBA color = m_fadeToColor * percent + m_fadeFromColor * (1.0 - percent);
 	TRnd2DPrim::FullScreenRectangle(color, true, 0.0f, false, TRndScene::GetDefaultUI2DListID());
 	m_time += elapsed;
 }
@@ -614,7 +614,7 @@ template int TArraySorted<TCinematicInfo, IObject*>::SearchItem(IObject* const&)
 // STUB: SHH 0x10759f20 ?_LogEvent@ICinematicsManager@@UAEXPAUTCine_Event@@PBUTCineElapse@@@Z // Needs the original cutscene transition, logging, or event queue implementation.
 
 
-// STUB: SHH 0x1075af90 ??HTRGBA@@QBE?AU0@ABU0@@Z // Needs the original cutscene transition, logging, or event queue implementation.
+
 // STUB: SHH 0x1075bb40 ?Remove@?$TArray@UTCineEventInfo@@@@QAE_NHH@Z // Needs the original template body or its instantiating caller.
 // FUNCTION: SHH 0x1075c980 ??$UninitializedCopy@PAUTCineEventInfo@@PAU1@@opt@@YAXPAUTCineEventInfo@@00@Z
 // FUNCTION: SHH 0x1075cb50 ??$MoveOpt@PAUTCineEventInfo@@PAU1@@detail@opt@@YAXPAUTCineEventInfo@@00U?$IsPODTag@$0A@@01@@Z

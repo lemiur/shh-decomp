@@ -8,7 +8,7 @@
 #include "IStripFX.h"
 #include "../../GMesh/GMMeshSpec.h"
 #include "../../GScriptCore/ProjectileMacro.h"
-
+#include "../../GHavokPhysics/HavokRigidBody.h"
 struct TXMLPropertyFormatter;
 struct TFXStripTracerTemplate;
 
@@ -290,7 +290,7 @@ public:
 	const TVector& GetSpawnPosition(); // tweaponprojectile.h:508
 	const TVector& GetTargetDirection() const;
 	const TVector& GetDirection() const;
-	physics::TCollisionRep* GetCollisionRep(); // tweaponprojectile.h:511
+	physics::TCollisionRep* GetCollisionRep() { return m_collisionRep; } // tweaponprojectile.h:511
 	const TVector& GetPosition(); // tweaponprojectile.h:512
 	int GetID() { return m_id; } // tweaponprojectile.h:513
 	TRndPixelLight* GetLight(); // tweaponprojectile.h:514

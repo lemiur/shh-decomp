@@ -9,7 +9,7 @@
 #include "StdEmotion.h"
 #include "GObjects/DialogueEngine.h"
 #include "GObjects/GO.h"
-
+#include "../GMesh/GMAnimMesh.h"
 // GLOBAL: SHH 0x11aa4be8
 TEmotionSystem TGameFacialAnimation::m_EmotionSystem;
 enum { FACIAL_GROUP_MOUTH = 3, FACIAL_GROUP_HEAD = 4 };
@@ -803,58 +803,58 @@ bool TGameFacialAnimation::TickWord() // STUB: SHH 0x108752d0 // Open. The timin
 
 
 
+void TGameFacialAnimation::PlayPhonemeData(TPhonemeData* pPhonemeData, GSound* pSound) // FUNCTION: SHH 0x10875390
+{
+	if (m_pFacialAnimation)
+	{
 
 
 
+		m_pPhonemeData = pPhonemeData;
+		m_pSound = pSound;
+
+		m_pFacialAnimation->SetVisemePlaying(3, true);
+		m_pFacialAnimation->SetAEToFAEInterp(3, 1.0f, 0.1f);
 
 
 
+		m_iCurrentPhoneme = -1;
+		m_iCurrentWord = 0;
+		m_fCurrentTime = 0.0f;
+		m_bInDipthong = false;
+		m_fDipthongStart = 0.0f;
 
 
+		if (!m_bInCinematic)
+		{
+			m_CurrentMood.m_bInDialogue = true;
+			m_NextMood.m_bInDialogue = true;
+		}
+		m_owner->SetIsTalking(true);
+	}
+}
 
 
+void TGameFacialAnimation::StopPhonemeData() // FUNCTION: SHH 0x10875480
+{
+	if (m_pFacialAnimation)
+	{
+		m_pSound = 0;
+		m_pPhonemeData = 0;
 
+		m_pFacialAnimation->SetVisemePlaying(3, false);
 
+		m_pFacialAnimation->Set(3, 0, 0.2f, 1.0f, false);
 
+		m_pFacialAnimation->SetAEToFAEInterp(3, 0.0f, 0.1f);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_CurrentMood.m_bInDialogue = false;
+		m_NextMood.m_bInDialogue = false;
+		m_owner->SetIsTalking(false);
+		m_iCurrentPhoneme = -1;
+		m_iLastPhoneme = -1;
+	}
+}
 
 
 
@@ -931,23 +931,23 @@ void TGameFacialAnimation::Set(unsigned int group, unsigned int frame, float int
 
 
 
+bool TGameFacialAnimation::GetDebugStrings(TArray<TString>& strings) // FUNCTION: SHH 0x10875af0
+{
 
+	if (m_pFacialAnimation)
+	{
+		const char* expressionName = "Normal";
 
+		TDialogueEngine* pDialogueEngine = TGO::Interface_DialogueEngine();
+		if (pDialogueEngine && m_expressionIndex > 0)
+			expressionName = pDialogueEngine->GetExpressionName(m_expressionIndex);
+		strings.Add(TString("EXPRESSION: %s", expressionName));
 
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -1657,7 +1657,7 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_Pose>
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_FacialSequence>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialSequence>&, int);
 // STUB: SHH 0x1087f010 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z // Open. The sequence text writer still differs in the inline sequence serialization.
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_FacialSequence>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialSequence>&, int);
-// STUB: SHH 0x1087f230 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z // Open. The binary sequence writer still differs in the inline sequence serialization.
+// FUNCTION: SHH 0x1087f230 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TEmotionSystem_FacialSequence>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialSequence>&, int);
 // STUB: SHH 0x1087f300 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // Open. The mood text reader still differs in the inline mood serialization.
 template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
@@ -1671,7 +1671,7 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_Expre
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
 // STUB: SHH 0x1087fdf0 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // Open. The mood text writer still differs in the inline mood serialization.
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
-// STUB: SHH 0x10880010 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // Open. The binary mood writer still differs in the inline mood serialization.
+// FUNCTION: SHH 0x10880010 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
 // FUNCTION: SHH 0x10881b30 ?SetAllocLength@?$TArray@G@@QAEXH@Z // Open. The unsigned-short array capacity change still expands a trivial element operation differently.
 template void TArray<unsigned short>::SetAllocLength(int);
@@ -1710,8 +1710,27 @@ void TGameFacialAnimation::GetExpressionList(TArray<const char*>& names) // FUNC
 }
 
 // FUNCTION: SHH 0x10879390 ??0TRGBA@@QAE@ABU0@@Z
-// STUB: SHH 0x1087e0d0 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z // The shared template body still emits different instructions or referents.
-// STUB: SHH 0x1087e240 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // The shared template body still emits different instructions or referents.
+// FUNCTION: SHH 0x1087e0d0 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z
+// FUNCTION: SHH 0x1087e240 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z
 // STUB: SHH 0x1087e6e0 ??$XML_ElementList@UTEmotionSystem_Pose@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTEmotionSystem_Pose@@@@H@Z // The shared template body still emits different instructions or referents.
-// STUB: SHH 0x1087f4f0 ??$XML_ElementList@UTEmotionSystem_Expression@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTEmotionSystem_Expression@@@@H@Z // The shared template body still emits different instructions or referents.
+// FUNCTION: SHH 0x1087f4f0 ??$XML_ElementList@UTEmotionSystem_Expression@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTEmotionSystem_Expression@@@@H@Z
 // FUNCTION: SHH 0x108828f0 ??1TEmotionSystem@@QAE@XZ
+// STUB: SHH 0x1087b500 ??$Res_DeserializeBinary@UTEmotionSystem@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+#include "XMLDataLoader.hpp"
+template void* TXMLDataLoader::Res_DeserializeBinary<TEmotionSystem>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x1087ba10 ??$Res_DeserializeText@UTEmotionSystem@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TEmotionSystem>(TArchive&, int, TFileName const&, void*);
+// STUB: SHH 0x1087c340 ??$XML_DeserializeBinary@UTEmotionSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTEmotionSystem@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TEmotionSystem>(TEmotionSystem&, TArchive&);
+// FUNCTION: SHH 0x1087c590 ??$XML_DeserializeText@UTEmotionSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTEmotionSystem@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TEmotionSystem>(char const*, TEmotionSystem&, TArchive&, int, TSaxParserInterface*);
+// STUB: SHH 0x1087c6c0 ??$XML_SerializeBinary@UTEmotionSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTEmotionSystem@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TEmotionSystem>(TEmotionSystem&, TArchive&);
+// STUB: SHH 0x1087df10 ??$Serialize@UTEmotionSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTEmotionSystem@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TEmotionSystem>(char const*, TEmotionSystem&, TArchive&);
+// FUNCTION: SHH 0x10880d20 ??$XML_DeserializeText@UTEmotionSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTEmotionSystem@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TEmotionSystem>(char const*, TEmotionSystem&, TTextReader&, TSaxParserInterface*);
+// FUNCTION: SHH 0x10881740 ??$Deserialize@UTEmotionSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTEmotionSystem@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TEmotionSystem>(char const*, TEmotionSystem&, TXMLPropNodeLink const*);
+// STUB: SHH 0x10881ed0 ??$Deserialize@UTEmotionSystem@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEmotionSystem@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyTextStreamReader::Deserialize<TEmotionSystem>(TXMLPropertyFormatter&, char const*, TEmotionSystem&, TXMLPropNodeLink const*);

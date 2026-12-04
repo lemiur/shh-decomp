@@ -137,7 +137,7 @@ void TCharEvent_LoadFX::InitInLevel(TCharEventManager* pParent) // STUB: SHH 0x1
 
 
 
-void TCharEvent_LoadFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10723610
+void TCharEvent_LoadFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10723610
 {
 	f.XML_Attr("ID", m_fxID);
 	f.XML_Attr("RefID", m_refID);
@@ -872,9 +872,9 @@ template void TArray<TCharEvent_TickEvent*>::SetAllocLength(int);
 // FUNCTION: SHH 0x1072a240 ?Allocate@?$TArray@PAUTCharEvent_TickEvent@@@@CAPAPAUTCharEvent_TickEvent@@H@Z
 template TCharEvent_TickEvent** TArray<TCharEvent_TickEvent*>::Allocate(int);
 
-// STUB: SHH 0x10726ee0 ??$XML_Attr@F@TXMLPropertyFormatter@@QAE_NPBDAAF@Z // The formatter stack frame still differs.
+// FUNCTION: SHH 0x10726ee0 ??$XML_Attr@F@TXMLPropertyFormatter@@QAE_NPBDAAF@Z
 template bool TXMLPropertyFormatter::XML_Attr<short>(char const*, short&);
-// STUB: SHH 0x10729870 ??$XML_Attr@F@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAF@Z // The text reader stack frame still differs.
+// FUNCTION: SHH 0x10729870 ??$XML_Attr@F@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAF@Z
 template bool TXMLPropertyTextStreamReader::XML_Attr<short>(TXMLPropertyFormatter&, char const*, short&);
 
 // STUB: SHH 0x10726d80 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyFormatter@@QAEXABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z // The shared template body still emits different instructions or referents.
@@ -886,3 +886,6 @@ template bool TXMLPropertyTextStreamReader::XML_Attr<short>(TXMLPropertyFormatte
 // FUNCTION: SHH 0x1072a3d0 ??$SerializeAttribute@F@TXMLPropNodeLink@@QAEXPBDABF@Z
 // FUNCTION: SHH 0x1072ac30 ??$UninitializedCopy@PAUTXMLMoveCondition@TCharEvent_AINotifySound@@PAU12@@opt@@YAXPAUTXMLMoveCondition@TCharEvent_AINotifySound@@00@Z
 // FUNCTION: SHH 0x1072acf0 ??$MoveOpt@PAUTXMLMoveCondition@TCharEvent_AINotifySound@@PAU12@@detail@opt@@YAXPAUTXMLMoveCondition@TCharEvent_AINotifySound@@00U?$IsPODTag@$0A@@01@@Z
+// STUB: SHH 0x10727060 ??$XML_ElementList@UTXMLMoveCondition@TCharEvent_AINotifySound@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@H@Z
+#include "XMLDataLoader.hpp"
+template void TXMLPropertyFormatter::XML_ElementList<TCharEvent_AINotifySound::TXMLMoveCondition>(char const*, TArray<TCharEvent_AINotifySound::TXMLMoveCondition>&, int);

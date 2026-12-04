@@ -924,7 +924,7 @@ TXMLWirePuzzleConnectorData::~TXMLWirePuzzleConnectorData() // FUNCTION: SHH 0x1
 	m_pMesh = 0;
 }
 
-void TXMLWirePuzzleConnectorData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e905f0 // The formatter calls agree. Retail reserves four more bytes for its inline temporaries.
+void TXMLWirePuzzleConnectorData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e905f0
 {
 	f.XML_Attr("MeshName", m_meshName);
 	f.XML_Element("puzzles:Location", m_location, 0, "id");
@@ -1533,3 +1533,16 @@ void TXMLWireSwapPuzzleControllerData::FlipFlopActiveFocusPoints() // STUB: SHH 
 		}
 	}
 }
+// STUB: SHH 0x10e98980 ??$XML_ElementList@UTXMLWirePuzzleMeshData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLWirePuzzleMeshData@@@@H@Z
+#include "XMLDataLoader.hpp"
+template void TXMLPropertyFormatter::XML_ElementList<TXMLWirePuzzleMeshData>(char const*, TArray<TXMLWirePuzzleMeshData>&, int);
+// FUNCTION: SHH 0x10e98b80 ??$XML_ElementList@UTXMLWirePuzzleWireData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLWirePuzzleWireData@@@@H@Z
+template void TXMLPropertyFormatter::XML_ElementList<TXMLWirePuzzleWireData>(char const*, TArray<TXMLWirePuzzleWireData>&, int);
+// FUNCTION: SHH 0x10e98d80 ??$XML_ElementList@UTXMLWirePuzzleConnectorData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLWirePuzzleConnectorData@@@@H@Z
+template void TXMLPropertyFormatter::XML_ElementList<TXMLWirePuzzleConnectorData>(char const*, TArray<TXMLWirePuzzleConnectorData>&, int);
+// FUNCTION: SHH 0x10e98f80 ??$XML_ElementList@UTXMLWirePuzzleOnOffData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLWirePuzzleOnOffData@@@@H@Z
+template void TXMLPropertyFormatter::XML_ElementList<TXMLWirePuzzleOnOffData>(char const*, TArray<TXMLWirePuzzleOnOffData>&, int);
+// FUNCTION: SHH 0x10e99180 ??$XML_Element@UTXMLWirePuzzleOnOffData@@@TXMLPropertyFormatter@@QAEXPBDAAUTXMLWirePuzzleOnOffData@@00@Z
+template void TXMLPropertyFormatter::XML_Element<TXMLWirePuzzleOnOffData>(char const*, TXMLWirePuzzleOnOffData&, char const*, char const*);
+// FUNCTION: SHH 0x10e9bb00 ??$XML_Element@UTXMLWirePuzzleOnOffData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLWirePuzzleOnOffData@@11@Z
+template void TXMLPropertyTextStreamWriter::XML_Element<TXMLWirePuzzleOnOffData>(TXMLPropertyFormatter&, char const*, TXMLWirePuzzleOnOffData&, char const*, char const*);

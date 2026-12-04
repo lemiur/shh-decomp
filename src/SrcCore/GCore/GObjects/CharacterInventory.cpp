@@ -111,16 +111,16 @@ IPickup* TCharacterInventory::FindNextOfSameType(IPickup* pPickup) // FUNCTION: 
 
 
 
+IPickup* TCharacterInventory::FindByName(const TString& name) // FUNCTION: SHH 0x1050e3e0
+{
+	for (int i = 0, nItems = m_dItems.Length(); i < nItems; i++)
+	{
+		if (TIDString(m_dItems[i]->GetName()) == TIDString(name))
+			return m_dItems[i];
+	}
 
-
-
-
-
-
-
-
-
-
+	return NULL;
+}
 
 
 
@@ -167,15 +167,15 @@ void TCharacterInventory::UnGhost() // FUNCTION: SHH 0x1050e760
 }
 
 
+void TCharacterInventory::Add(IPickup* pPickup) // FUNCTION: SHH 0x1050e7c0
+{
+	if (m_dItems.Contains(pPickup))
+		return;
+	m_dItems.Add(pPickup);
+	pPickup->BePickedUp(m_pCharacter);
 
-
-
-
-
-
-
-
-
+	ASSERTMSG(m_dItems.Length()< 100, TErrorString("It appears that the inventory is getting filled up with a huge amount of items ( more than 100 ). This is probably a bug."));
+}
 
 
 
@@ -219,44 +219,44 @@ void TCharacterInventory::Remove(IPickup* pPickup) // FUNCTION: SHH 0x1050ea60
 }
 
 
+bool TCharacterInventory::CanAdd(IPickup* pPickup) const // FUNCTION: SHH 0x1050eae0
+{
+	ASSERTMSG(pPickup, TErrorString("pPickup is NULL"));
+
+	if (m_dItems.Contains(pPickup))
+		return false;
+
+	if (!pPickup->CanPickup(m_pCharacter))
+		return false;
+
+	return true;
+}
+
+bool TCharacterInventory::Grab(IPickup* pPickup, bool bMessages, bool UseSecondary) // FUNCTION: SHH 0x1050ebc0
+{
+	ASSERTMSG(pPickup, TErrorString("TCharacterInventory::Grab() - pPickup = NULL"));
 
 
+	if (!CanAdd(pPickup))
+		return false;
 
+	bool bPacked = Pack(pPickup);
 
+	pPickup->Event_Grabbed(m_pCharacter, bMessages);
 
+	if (!bPacked)
+		return false;
 
+	if (ToHand(pPickup))
+	{
+		if (!HeldItem())
+			Equip(pPickup, false, false);
+		else if (UseSecondary)
+			Equip(pPickup, false, true);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 bool TCharacterInventory::ToHand(IPickup* pPickup) // FUNCTION: SHH 0x1050ed10
@@ -267,21 +267,21 @@ bool TCharacterInventory::ToHand(IPickup* pPickup) // FUNCTION: SHH 0x1050ed10
 	return false;
 }
 
+int TCharacterInventory::Count(const IPickup* pPickup) const // FUNCTION: SHH 0x1050ed80
+{
+	ASSERTMSG(pPickup, TErrorString("TCharacterInventory::Count() - pPickup is Null!"));
 
+	int count = 0;
+	for (int i = 0; i < m_dItems.Length(); i++)
+	{
+		const char* pickupName = pPickup->GetName();
+		const char* itemName = m_dItems[i]->GetName();
+		if (pPickup->GetName() == m_dItems[i]->GetName())
+			count++;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return count;
+}
 bool TCharacterInventory::IsHeld(IPickup* pPickup) const // FUNCTION: SHH 0x1050eef0
 {
 	if (pPickup && m_pHeldItem == pPickup)
@@ -422,33 +422,33 @@ void TCharacterInventory::CancelInteraction() // FUNCTION: SHH 0x1050f380
 
 
 
+void TCharacterInventory::ToggleHeld(bool bSnap) // FUNCTION: SHH 0x1050f3c0
+{
 
 
+	m_pPendingItem = NULL;
+
+	IPickup* pLastHeld = (IPickup*)TGO::GetObject(m_lastHeldItem, false);
 
 
+	if (!HeldItem() && !pLastHeld)
+		return;
+	if (HeldItem())
+	{
+		if (bSnap)
+			Pack(HeldItem());
+		else
+			PutAway(HeldItem(), false, NULL);
+	}
+	else if (pLastHeld && m_dItems.Contains(pLastHeld) && pLastHeld->CanEquip())
+	{
+		if (bSnap)
+			Equip(pLastHeld, false, false);
+		else
+			TakeOut(pLastHeld, false, false);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 void TCharacterInventory::PackAll(bool bDropUnPackable) // STUB: SHH 0x1050f4d0 // Retail keeps a second held-item check and a 0x18-byte frame; ours is 0x14 with the Pack branch in another order.
@@ -616,23 +616,23 @@ int TCharacterInventory::HeldHand() const // FUNCTION: SHH 0x1050fba0
 }
 
 
+bool TCharacterInventory::AddUpgrade(int sourceID, int upgradeID) // FUNCTION: SHH 0x1050fbe0
+{
+	IPickup* pSource = Find(sourceID, NULL);
+	IPickup* pUpgrade = Find(upgradeID, NULL);
+
+	if (pSource && pUpgrade)
+	{
+		pUpgrade->Pack();
+
+		ASSERTMSG(pSource->m_pUpgrade == NULL, "Overriding weapon upgrade! Is this what you want?");
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pSource->m_pUpgrade = pUpgrade;
+		return true;
+	}
+	return false;
+}
 
 bool TCharacterInventory::PreventEquip() // FUNCTION: SHH 0x1050fce0
 {
@@ -764,19 +764,19 @@ void TCharacterInventory::FinishTakeOut() // FUNCTION: SHH 0x1050fff0
 
 
 
+IPickup* TCharacterInventory::ItemMatchesWearAttachmentOfWornItem(IPickup* pPickup, IPickup* pIgnoreItem) // FUNCTION: SHH 0x10510040
+{
 
+	for (int i = 0; i < m_dItems.Length(); i++)
+	{
+		if (m_dItems[i] != pPickup &&
+			m_dItems[i] != pIgnoreItem &&
+			m_dItems[i]->UseSameWearAttachment(pPickup))
+			return m_dItems[i];
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	return NULL;
+}
 
 
 
@@ -994,29 +994,29 @@ void TCharacterInventory::SetOwner(ICharacter* pCharacter) // STUB: SHH 0x105109
 
 }
 
+void TCharacterInventory::Tick(float deltaTime) // FUNCTION: SHH 0x105109a0
+{
+	IPickup* pPickup = (IPickup*)TGO::GetObject(m_bufferItem, false);
 
+	if (pPickup)
+	{
+		m_bufferItem = 0;
 
+		switch (m_bufferCommand)
+		{
+		case 2:
+			TakeOut(pPickup, false, false);
+			break;
+		case 1:
+			PutAway(pPickup, false, NULL);
+			break;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!m_activeSequence.IsEmpty())
+	{
+	}
+}
 
 
 
@@ -1189,21 +1189,21 @@ void TCharacterInventory::Execute_PutAway() // FUNCTION: SHH 0x10510db0
 
 
 
+IPickup* TCharacterInventory::FindKey(const TIDString& strKey) // FUNCTION: SHH 0x10511010
+{
 
 
+	for (int i = 0, nItems = m_dItems.Length(); i < nItems; i++)
+	{
+		IPickup* pKey = m_dItems[i];
+		ASSERT(pKey);
 
+		if (pKey->m_instanceName == strKey)
+			return pKey;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	return NULL;
+}
 
 bool TCharacterInventory::IsHeldItem_NeedRemove(IPickup* aboutToEquip) const // FUNCTION: SHH 0x105110b0
 {

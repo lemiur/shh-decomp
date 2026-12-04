@@ -52,10 +52,10 @@ struct TScriptState_wade_nav : public scripting::TScriptStateImpl<T>
 	virtual void ExecuteNavigation(float elapsed)
 	{
 		T& c = *this->m_character;
-		short sTargetSequence = c.sOmni_Wade;
-		c.Idle_SelectTurnSequence(sTargetSequence);
-		if (!c.IsCurSequence(sTargetSequence))
-			c.Blend(sTargetSequence, 0, 10, false);
+		short sNewSequence = c.sOmni_Wade;
+		c.Idle_SelectTurnSequence(sNewSequence);
+		if (!c.IsCurSequence(sNewSequence))
+			c.Blend(sNewSequence, 0, 10, false);
 		c.Nav_UpdateStickControl();
 	}
 

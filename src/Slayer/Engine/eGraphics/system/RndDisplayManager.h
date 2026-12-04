@@ -9,6 +9,7 @@ struct TRndMergeableFlags
 	TRndMergeableFlags() { m_sumFlags = 0; }
 	TRndMergeableFlags& operator+=(const T val) { m_sumFlags |= val; return *this; }
 	TRndMergeableFlags& operator-=(const T val) { m_sumFlags &= ~val; return *this; }
+	TRndMergeableFlags& operator=(const T val) { m_sumFlags = val; return *this; }
 };
 
 template <class T>
@@ -25,6 +26,8 @@ struct TRndThreadSafeMergeableFlags
 
 struct TRndThreadSafeFlags32
 {
+	// The PC renderer has one render thread.
+	enum { NUM_THREAD_BUFFERS = 1 };
 	unsigned int m_flags[1];
 	unsigned int operator&(const unsigned int val) const;
 	bool operator==(const unsigned int val) const;
@@ -35,7 +38,12 @@ struct TRndThreadSafeFlags32
 	TRndThreadSafeFlags32& operator&=(const TRndThreadSafeFlags32& other);
 	unsigned int operator[](const unsigned int);
 	unsigned int Flags() const { return m_flags[0]; }
-	TRndThreadSafeFlags32();
+	TRndThreadSafeFlags32& operator=(const unsigned int val) { m_flags[0] = val; return *this; }
+	TRndThreadSafeFlags32()
+	{
+		for (int iThread = 0; iThread < NUM_THREAD_BUFFERS; iThread++)
+			m_flags[iThread] = 0;
+	}
 };
 
 enum TRndDebugMode
@@ -94,6 +102,7 @@ private:
 	static TRndTexture* m_pBlurredBackBufferBands[1];
 	static bool s_bBlurredBandsDirty;
 	static bool s_bBlurredBandsInitialized;
+	static bool s_bIsRendering;
 	TRndDisplayManager();
 	~TRndDisplayManager();
 
@@ -128,6 +137,7 @@ public:
 	static void SetLightmappingEnabled(bool enabled);
 	static void OnMapUnload();
 	static void EndRendering(void* pHWnd, TRectangle* pSourceRect, TRectangle* pDestRect);
+	static bool IsRendering() { return s_bIsRendering; }
 	static void EnableConditionalNode(TRndConditionalNode* pNode);
 	static void RestoreHiDepthAndStencil();
 	static void EnableDebugRenderMode(TRndDebugMode mode) { m_currentDebugRenderMode += mode; }

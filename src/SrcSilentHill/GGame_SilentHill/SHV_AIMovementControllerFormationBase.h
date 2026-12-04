@@ -69,7 +69,7 @@ struct TAIMovementControllerFormationBase : public TAIMovementControllerBase
 
 
 		TFormationSector();
-		bool IsSet(unsigned int flag) { return (m_flags & flag) != 0; }
+		bool IsSet(unsigned int flag) { return (m_flags & flag) > 0; }
 	};
 
 	TAIMovementControllerFormationBase();

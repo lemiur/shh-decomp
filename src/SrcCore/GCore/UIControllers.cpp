@@ -1124,7 +1124,7 @@ _UI::TUIControllerInputListener::~TUIControllerInputListener() // FUNCTION: SHH 
 	ClearAndDelete(m_dInputTriggerList);
 }
 
-void _UI::TUIControllerInputListener::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ecc80
+void _UI::TUIControllerInputListener::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ecc80
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("OnLostInputFocus", m_triggerOnLostInputFocus);
@@ -1547,7 +1547,7 @@ _UI::TUIControllerStartingLineChanger::TUIControllerStartingLineChanger(_UI::TUI
 {
 }
 
-void _UI::TUIControllerStartingLineChanger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107edf00
+void _UI::TUIControllerStartingLineChanger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107edf00
 {
 	TUIControllerScreenItemModifier::XML_Serialize(f);
 	f.XML_Attr("ChangeAmount", m_startingLineDiff);

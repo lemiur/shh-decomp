@@ -675,7 +675,7 @@ bool TAIDatabaseMgr::LoadActivityData(const char* filename) // FUNCTION: SHH 0x1
 	return bSuccess;
 }
 
-bool TAIDatabaseMgr::LoadGoalData(const char* filename) // STUB: SHH 0x1062cdc0 // Verify the loader frame, assertions and hash calls.
+bool TAIDatabaseMgr::LoadGoalData(const char* filename) // FUNCTION: SHH 0x1062cdc0
 {
 	TAIXMLGoalList goalList;
 	bool bSuccess = DeserializeRecords(filename, "ai\\goals", "GoalList", goalList);
@@ -874,7 +874,7 @@ bool TAIDatabaseMgr::LoadStimulusData(const char* filename) // FUNCTION: SHH 0x1
 
 }
 
-bool TAIDatabaseMgr::LoadSensorData(const char* filename) // STUB: SHH 0x1062d8c0 // Verify the loader frame, assertions and hash calls.
+bool TAIDatabaseMgr::LoadSensorData(const char* filename) // FUNCTION: SHH 0x1062d8c0
 {
 	TAIXMLSensorList sensorList;
 	bool bSuccess = DeserializeRecords(filename, "ai\\sensors", "SensorList", sensorList);
@@ -1715,7 +1715,7 @@ template TXMLCustomField& TArray<TXMLCustomField>::At(int);
 template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLCustomField>(TXMLPropertyFormatter&, char const*, TArray<TXMLCustomField>&, int);
 // FUNCTION: SHH 0x10652ca0 ??$XML_ElementList@UTXMLCustomField@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLCustomField@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLCustomField>(TXMLPropertyFormatter&, char const*, TArray<TXMLCustomField>&, int);
-// STUB: SHH 0x10652e10 ??$XML_ElementList@UTXMLCustomField@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLCustomField@@@@H@Z
+// FUNCTION: SHH 0x10652e10 ??$XML_ElementList@UTXMLCustomField@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLCustomField@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLCustomField>(TXMLPropertyFormatter&, char const*, TArray<TXMLCustomField>&, int);
 // FUNCTION: SHH 0x10653170 ?SetLength@?$TArray@UTXMLCustomField@@@@QAEXHABUTXMLCustomField@@@Z
 template void TArray<TXMLCustomField>::SetLength(int, TXMLCustomField const&);
@@ -1885,15 +1885,15 @@ template TArray<TAIXMLActivitySetEntry>::TArray();
 template void TXMLPropertyTextStreamReader::XML_ElementList<TAIXMLActivitySetEntry>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLActivitySetEntry>&, int);
 // FUNCTION: SHH 0x1065d240 ??$XML_ElementList@UTAIXMLActivitySetEntry@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActivitySetEntry@@@@H@Z // The generic XML template or its record serializer expands differently.
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIXMLActivitySetEntry>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLActivitySetEntry>&, int);
-// STUB: SHH 0x1065d390 ??$XML_ElementList@UTAIXMLActivitySetEntry@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActivitySetEntry@@@@H@Z
+// FUNCTION: SHH 0x1065d390 ??$XML_ElementList@UTAIXMLActivitySetEntry@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActivitySetEntry@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLActivitySetEntry>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLActivitySetEntry>&, int);
 // FUNCTION: SHH 0x1065d560 ??$XML_ElementList@UTAIXMLActivitySetEntry@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActivitySetEntry@@@@H@Z // The generic XML template or its record serializer expands differently.
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TAIXMLActivitySetEntry>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLActivitySetEntry>&, int);
-// STUB: SHH 0x1065d8d0 ??$XML_ElementList@UTAIXMLActivitySet@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActivitySet@@@@H@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x1065d8d0 ??$XML_ElementList@UTAIXMLActivitySet@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActivitySet@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIXMLActivitySet>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLActivitySet>&, int);
-// STUB: SHH 0x1065da90 ??$XML_ElementList@UTAIXMLActivitySet@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActivitySet@@@@H@Z
+// FUNCTION: SHH 0x1065da90 ??$XML_ElementList@UTAIXMLActivitySet@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActivitySet@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLActivitySet>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLActivitySet>&, int);
-// STUB: SHH 0x1065dcb0 ??$XML_ElementList@UTAIXMLActivitySet@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActivitySet@@@@H@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x1065dcb0 ??$XML_ElementList@UTAIXMLActivitySet@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActivitySet@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TAIXMLActivitySet>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLActivitySet>&, int);
 // FUNCTION: SHH 0x1065dd70 ?SetLength@?$TArray@UTAIXMLActivitySetEntry@@@@QAEXHABUTAIXMLActivitySetEntry@@@Z
 template void TArray<TAIXMLActivitySetEntry>::SetLength(int, TAIXMLActivitySetEntry const&);
@@ -1907,15 +1907,15 @@ template TArray<TAIXMLActionSetEntry>::TArray();
 template void TXMLPropertyTextStreamReader::XML_ElementList<TAIXMLActionSetEntry>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLActionSetEntry>&, int);
 // FUNCTION: SHH 0x1065eb80 ??$XML_ElementList@UTAIXMLActionSetEntry@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActionSetEntry@@@@H@Z // The generic XML template or its record serializer expands differently.
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIXMLActionSetEntry>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLActionSetEntry>&, int);
-// STUB: SHH 0x1065ecd0 ??$XML_ElementList@UTAIXMLActionSetEntry@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActionSetEntry@@@@H@Z
+// FUNCTION: SHH 0x1065ecd0 ??$XML_ElementList@UTAIXMLActionSetEntry@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActionSetEntry@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLActionSetEntry>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLActionSetEntry>&, int);
 // FUNCTION: SHH 0x1065eea0 ??$XML_ElementList@UTAIXMLActionSetEntry@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActionSetEntry@@@@H@Z // The generic XML template or its record serializer expands differently.
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TAIXMLActionSetEntry>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLActionSetEntry>&, int);
-// STUB: SHH 0x1065f210 ??$XML_ElementList@UTAIXMLActionSet@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActionSet@@@@H@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x1065f210 ??$XML_ElementList@UTAIXMLActionSet@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActionSet@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIXMLActionSet>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLActionSet>&, int);
-// STUB: SHH 0x1065f3d0 ??$XML_ElementList@UTAIXMLActionSet@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActionSet@@@@H@Z
+// FUNCTION: SHH 0x1065f3d0 ??$XML_ElementList@UTAIXMLActionSet@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActionSet@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLActionSet>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLActionSet>&, int);
-// STUB: SHH 0x1065f5f0 ??$XML_ElementList@UTAIXMLActionSet@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActionSet@@@@H@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x1065f5f0 ??$XML_ElementList@UTAIXMLActionSet@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLActionSet@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TAIXMLActionSet>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLActionSet>&, int);
 // FUNCTION: SHH 0x1065f6b0 ?SetLength@?$TArray@UTAIXMLActionSetEntry@@@@QAEXHABUTAIXMLActionSetEntry@@@Z
 template void TArray<TAIXMLActionSetEntry>::SetLength(int, TAIXMLActionSetEntry const&);
@@ -1929,15 +1929,15 @@ template TArray<TAIXMLGoalSetEntry>::TArray();
 template void TXMLPropertyTextStreamReader::XML_ElementList<TAIXMLGoalSetEntry>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLGoalSetEntry>&, int);
 // FUNCTION: SHH 0x106604c0 ??$XML_ElementList@UTAIXMLGoalSetEntry@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLGoalSetEntry@@@@H@Z // The generic XML template or its record serializer expands differently.
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIXMLGoalSetEntry>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLGoalSetEntry>&, int);
-// STUB: SHH 0x10660610 ??$XML_ElementList@UTAIXMLGoalSetEntry@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLGoalSetEntry@@@@H@Z
+// FUNCTION: SHH 0x10660610 ??$XML_ElementList@UTAIXMLGoalSetEntry@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLGoalSetEntry@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLGoalSetEntry>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLGoalSetEntry>&, int);
 // FUNCTION: SHH 0x106607e0 ??$XML_ElementList@UTAIXMLGoalSetEntry@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLGoalSetEntry@@@@H@Z // The generic XML template or its record serializer expands differently.
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TAIXMLGoalSetEntry>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLGoalSetEntry>&, int);
-// STUB: SHH 0x10660b50 ??$XML_ElementList@UTAIXMLGoalSet@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLGoalSet@@@@H@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x10660b50 ??$XML_ElementList@UTAIXMLGoalSet@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLGoalSet@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIXMLGoalSet>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLGoalSet>&, int);
-// STUB: SHH 0x10660d10 ??$XML_ElementList@UTAIXMLGoalSet@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLGoalSet@@@@H@Z
+// FUNCTION: SHH 0x10660d10 ??$XML_ElementList@UTAIXMLGoalSet@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLGoalSet@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLGoalSet>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLGoalSet>&, int);
-// STUB: SHH 0x10660f30 ??$XML_ElementList@UTAIXMLGoalSet@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLGoalSet@@@@H@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x10660f30 ??$XML_ElementList@UTAIXMLGoalSet@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLGoalSet@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TAIXMLGoalSet>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLGoalSet>&, int);
 // FUNCTION: SHH 0x10660ff0 ?SetLength@?$TArray@UTAIXMLGoalSetEntry@@@@QAEXHABUTAIXMLGoalSetEntry@@@Z
 template void TArray<TAIXMLGoalSetEntry>::SetLength(int, TAIXMLGoalSetEntry const&);
@@ -1957,7 +1957,7 @@ template void TArray<TAIXMLActivity>::SetLength(int, TAIXMLActivity const&);
 template void TXMLPropertyTextStreamReader::XML_ElementList<TAIXMLUseSensor>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLUseSensor>&, int);
 // FUNCTION: SHH 0x10662910 ??$XML_ElementList@UTAIXMLUseSensor@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLUseSensor@@@@H@Z // The generic XML template or its record serializer expands differently.
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIXMLUseSensor>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLUseSensor>&, int);
-// STUB: SHH 0x10662a40 ??$XML_ElementList@UTAIXMLUseSensor@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLUseSensor@@@@H@Z
+// FUNCTION: SHH 0x10662a40 ??$XML_ElementList@UTAIXMLUseSensor@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLUseSensor@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLUseSensor>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLUseSensor>&, int);
 // FUNCTION: SHH 0x10662c10 ??$XML_ElementList@UTAIXMLUseSensor@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLUseSensor@@@@H@Z // The generic XML template or its record serializer expands differently.
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TAIXMLUseSensor>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLUseSensor>&, int);
@@ -1967,7 +1967,7 @@ template void TXMLPropertyTextStreamReader::XML_ElementList<TAIXMLGoal>(TXMLProp
 template TArray<TAIXMLUseSensor>::TArray();
 // FUNCTION: SHH 0x106633a0 ??$XML_ElementList@UTAIXMLGoal@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLGoal@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIXMLGoal>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLGoal>&, int);
-// STUB: SHH 0x10663500 ??$XML_ElementList@UTAIXMLGoal@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLGoal@@@@H@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x10663500 ??$XML_ElementList@UTAIXMLGoal@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLGoal@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLGoal>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLGoal>&, int);
 // FUNCTION: SHH 0x106636d0 ?SetLength@?$TArray@UTAIXMLUseSensor@@@@QAEXHABUTAIXMLUseSensor@@@Z
 template void TArray<TAIXMLUseSensor>::SetLength(int, TAIXMLUseSensor const&);
@@ -1977,7 +1977,7 @@ template void TArray<TAIXMLGoal>::SetLength(int, TAIXMLGoal const&);
 template void TXMLPropertyTextStreamReader::XML_ElementList<TAIXMLAction>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAction>&, int);
 // FUNCTION: SHH 0x106644d0 ??$XML_ElementList@UTAIXMLAction@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAction@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIXMLAction>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAction>&, int);
-// STUB: SHH 0x10664630 ??$XML_ElementList@UTAIXMLAction@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAction@@@@H@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x10664630 ??$XML_ElementList@UTAIXMLAction@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAction@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLAction>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAction>&, int);
 // FUNCTION: SHH 0x10664800 ?SetLength@?$TArray@UTAIXMLAction@@@@QAEXHABUTAIXMLAction@@@Z
 template void TArray<TAIXMLAction>::SetLength(int, TAIXMLAction const&);
@@ -1985,7 +1985,7 @@ template void TArray<TAIXMLAction>::SetLength(int, TAIXMLAction const&);
 template void TXMLPropertyTextStreamReader::XML_ElementList<TAIXMLStimulusType>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLStimulusType>&, int);
 // FUNCTION: SHH 0x10665dc0 ??$XML_ElementList@UTAIXMLStimulusType@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLStimulusType@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIXMLStimulusType>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLStimulusType>&, int);
-// STUB: SHH 0x10665f20 ??$XML_ElementList@UTAIXMLStimulusType@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLStimulusType@@@@H@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x10665f20 ??$XML_ElementList@UTAIXMLStimulusType@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLStimulusType@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLStimulusType>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLStimulusType>&, int);
 // FUNCTION: SHH 0x10666210 ?SetLength@?$TArray@UTAIXMLStimulusType@@@@QAEXHABUTAIXMLStimulusType@@@Z
 template void TArray<TAIXMLStimulusType>::SetLength(int, TAIXMLStimulusType const&);
@@ -1993,17 +1993,17 @@ template void TArray<TAIXMLStimulusType>::SetLength(int, TAIXMLStimulusType cons
 template void TXMLPropertyTextStreamReader::XML_ElementList<TAIXMLSensorStimulusType>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLSensorStimulusType>&, int);
 // FUNCTION: SHH 0x10666d10 ??$XML_ElementList@UTAIXMLSensorStimulusType@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLSensorStimulusType@@@@H@Z // The generic XML template or its record serializer expands differently.
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIXMLSensorStimulusType>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLSensorStimulusType>&, int);
-// STUB: SHH 0x10666e40 ??$XML_ElementList@UTAIXMLSensorStimulusType@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLSensorStimulusType@@@@H@Z
+// FUNCTION: SHH 0x10666e40 ??$XML_ElementList@UTAIXMLSensorStimulusType@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLSensorStimulusType@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLSensorStimulusType>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLSensorStimulusType>&, int);
 // FUNCTION: SHH 0x10667010 ??$XML_ElementList@UTAIXMLSensorStimulusType@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLSensorStimulusType@@@@H@Z // The generic XML template or its record serializer expands differently.
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TAIXMLSensorStimulusType>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLSensorStimulusType>&, int);
-// STUB: SHH 0x10667380 ??$XML_ElementList@UTAIXMLSensor@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLSensor@@@@H@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x10667380 ??$XML_ElementList@UTAIXMLSensor@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLSensor@@@@H@Z
 template void TXMLPropertyTextStreamReader::XML_ElementList<TAIXMLSensor>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLSensor>&, int);
 // FUNCTION: SHH 0x10667650 ??0?$TArray@UTAIXMLSensorStimulusType@@@@QAE@XZ
 template TArray<TAIXMLSensorStimulusType>::TArray();
-// STUB: SHH 0x106676d0 ??$XML_ElementList@UTAIXMLSensor@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLSensor@@@@H@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x106676d0 ??$XML_ElementList@UTAIXMLSensor@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLSensor@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIXMLSensor>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLSensor>&, int);
-// STUB: SHH 0x10667830 ??$XML_ElementList@UTAIXMLSensor@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLSensor@@@@H@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x10667830 ??$XML_ElementList@UTAIXMLSensor@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLSensor@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLSensor>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLSensor>&, int);
 // FUNCTION: SHH 0x10667a00 ?SetLength@?$TArray@UTAIXMLSensorStimulusType@@@@QAEXHABUTAIXMLSensorStimulusType@@@Z
 template void TArray<TAIXMLSensorStimulusType>::SetLength(int, TAIXMLSensorStimulusType const&);
@@ -2013,7 +2013,7 @@ template void TArray<TAIXMLSensor>::SetLength(int, TAIXMLSensor const&);
 template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLNavmeshFacePropFlag>(TXMLPropertyFormatter&, char const*, TArray<TXMLNavmeshFacePropFlag>&, int);
 // FUNCTION: SHH 0x10668980 ??$XML_ElementList@UTXMLNavmeshFacePropFlag@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLNavmeshFacePropFlag@@@@H@Z // The generic XML template or its record serializer expands differently.
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLNavmeshFacePropFlag>(TXMLPropertyFormatter&, char const*, TArray<TXMLNavmeshFacePropFlag>&, int);
-// STUB: SHH 0x10668ab0 ??$XML_ElementList@UTXMLNavmeshFacePropFlag@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLNavmeshFacePropFlag@@@@H@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x10668ab0 ??$XML_ElementList@UTXMLNavmeshFacePropFlag@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLNavmeshFacePropFlag@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLNavmeshFacePropFlag>(TXMLPropertyFormatter&, char const*, TArray<TXMLNavmeshFacePropFlag>&, int);
 // FUNCTION: SHH 0x10668c80 ??$XML_ElementList@UTXMLNavmeshFacePropFlag@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLNavmeshFacePropFlag@@@@H@Z // The generic XML template or its record serializer expands differently.
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TXMLNavmeshFacePropFlag>(TXMLPropertyFormatter&, char const*, TArray<TXMLNavmeshFacePropFlag>&, int);
@@ -2021,7 +2021,7 @@ template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TXMLNavmeshFacePro
 template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLNavmeshEdgePropFlag>(TXMLPropertyFormatter&, char const*, TArray<TXMLNavmeshEdgePropFlag>&, int);
 // FUNCTION: SHH 0x10668eb0 ??$XML_ElementList@UTXMLNavmeshEdgePropFlag@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLNavmeshEdgePropFlag@@@@H@Z // The generic XML template or its record serializer expands differently.
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLNavmeshEdgePropFlag>(TXMLPropertyFormatter&, char const*, TArray<TXMLNavmeshEdgePropFlag>&, int);
-// STUB: SHH 0x10668fe0 ??$XML_ElementList@UTXMLNavmeshEdgePropFlag@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLNavmeshEdgePropFlag@@@@H@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x10668fe0 ??$XML_ElementList@UTXMLNavmeshEdgePropFlag@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLNavmeshEdgePropFlag@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLNavmeshEdgePropFlag>(TXMLPropertyFormatter&, char const*, TArray<TXMLNavmeshEdgePropFlag>&, int);
 // FUNCTION: SHH 0x106691b0 ??$XML_ElementList@UTXMLNavmeshEdgePropFlag@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLNavmeshEdgePropFlag@@@@H@Z // The generic XML template or its record serializer expands differently.
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TXMLNavmeshEdgePropFlag>(TXMLPropertyFormatter&, char const*, TArray<TXMLNavmeshEdgePropFlag>&, int);
@@ -2179,7 +2179,7 @@ template void TArray<TAIXMLActivity>::Add<TAIXMLActivity const*>(TAIXMLActivity 
 // FUNCTION: SHH 0x1063bb80 ?AllocNode@?$THash@PAUTAIDB_ActivitySetRecord@@@@IAEPAUTHashNode@1@XZ
 // FUNCTION: SHH 0x1063bc90 ?FindItem@?$THash@PAUTAIDB_ActivityRecord@@@@QBE?AUiterator@1@I@Z
 // FUNCTION: SHH 0x1063bd50 ?AllocNode@?$THash@PAUTAIDB_ActivityRecord@@@@IAEPAUTHashNode@1@XZ
-// STUB: SHH 0x106522f0 ??$XML_ElementList@UTXMLCustomField@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLCustomField@@@@H@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x106522f0 ??$XML_ElementList@UTXMLCustomField@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLCustomField@@@@H@Z
 // FUNCTION: SHH 0x10657f60 ??$Move@PAUTXMLNavmeshFacePropFlag@@PAU1@@opt@@YAXPAUTXMLNavmeshFacePropFlag@@00@Z
 // FUNCTION: SHH 0x10658160 ??$Move@PAUTXMLNavmeshEdgePropFlag@@PAU1@@opt@@YAXPAUTXMLNavmeshEdgePropFlag@@00@Z
 // FUNCTION: SHH 0x10658440 ??$UninitializedCopy@PAUTAIXMLStimulusType@@PAU1@@opt@@YAXPAUTAIXMLStimulusType@@00@Z
@@ -2199,25 +2199,25 @@ template void TArray<TAIXMLActivity>::Add<TAIXMLActivity const*>(TAIXMLActivity 
 // FUNCTION: SHH 0x1065c380 ??$Move@PAUTDBInterestPointType@TAIDB_ConstantsRecord@@PAU12@@opt@@YAXPAUTDBInterestPointType@TAIDB_ConstantsRecord@@00@Z // Verify the interest-point record move.
 // FUNCTION: SHH 0x1065c670 ??$UninitializedCopy@PAUTDBAggressionLevel@TAIDB_ConstantsRecord@@PAU12@@opt@@YAXPAUTDBAggressionLevel@TAIDB_ConstantsRecord@@00@Z // Verify the aggression-level record copy.
 // FUNCTION: SHH 0x1065c710 ??$Move@PAUTDBAggressionLevel@TAIDB_ConstantsRecord@@PAU12@@opt@@YAXPAUTDBAggressionLevel@TAIDB_ConstantsRecord@@00@Z // Verify the aggression-level record move.
-// STUB: SHH 0x1065cd80 ??$XML_Element@UTAIXMLActivitySetActivityList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLActivitySetActivityList@@00@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x1065cd80 ??$XML_Element@UTAIXMLActivitySetActivityList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLActivitySetActivityList@@00@Z
 // STUB: SHH 0x1065cf20 ??$XML_ElementList@UTAIXMLActivitySetEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActivitySetEntry@@@@H@Z // The generic XML template or its record serializer expands differently.
-// STUB: SHH 0x1065d600 ??$XML_Element@UTAIXMLActivitySetActivityList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActivitySetActivityList@@11@Z // The generic XML template or its record serializer expands differently.
-// STUB: SHH 0x1065e6c0 ??$XML_Element@UTAIXMLActionSetActionList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLActionSetActionList@@00@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x1065d600 ??$XML_Element@UTAIXMLActivitySetActivityList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActivitySetActivityList@@11@Z
+// FUNCTION: SHH 0x1065e6c0 ??$XML_Element@UTAIXMLActionSetActionList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLActionSetActionList@@00@Z
 // STUB: SHH 0x1065e860 ??$XML_ElementList@UTAIXMLActionSetEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActionSetEntry@@@@H@Z // The generic XML template or its record serializer expands differently.
-// STUB: SHH 0x1065ef40 ??$XML_Element@UTAIXMLActionSetActionList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActionSetActionList@@11@Z // The generic XML template or its record serializer expands differently.
-// STUB: SHH 0x10660000 ??$XML_Element@UTAIXMLGoalSetGoalList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLGoalSetGoalList@@00@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x1065ef40 ??$XML_Element@UTAIXMLActionSetActionList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActionSetActionList@@11@Z
+// FUNCTION: SHH 0x10660000 ??$XML_Element@UTAIXMLGoalSetGoalList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLGoalSetGoalList@@00@Z
 // STUB: SHH 0x106601a0 ??$XML_ElementList@UTAIXMLGoalSetEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLGoalSetEntry@@@@H@Z // The generic XML template or its record serializer expands differently.
-// STUB: SHH 0x10660880 ??$XML_Element@UTAIXMLGoalSetGoalList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLGoalSetGoalList@@11@Z // The generic XML template or its record serializer expands differently.
-// STUB: SHH 0x10662470 ??$XML_Element@UTAIXMLUseSensorsList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLUseSensorsList@@00@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x10660880 ??$XML_Element@UTAIXMLGoalSetGoalList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLGoalSetGoalList@@11@Z
+// FUNCTION: SHH 0x10662470 ??$XML_Element@UTAIXMLUseSensorsList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLUseSensorsList@@00@Z
 // STUB: SHH 0x10662610 ??$XML_ElementList@UTAIXMLUseSensor@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLUseSensor@@@@H@Z // The generic XML template or its record serializer expands differently.
-// STUB: SHH 0x10662cb0 ??$XML_Element@UTAIXMLUseSensorsList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLUseSensorsList@@11@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x10662cb0 ??$XML_Element@UTAIXMLUseSensorsList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLUseSensorsList@@11@Z
 // FUNCTION: SHH 0x10665340 ??$GetIntValue@E@@YAXAAEABUTString@@@Z
 template void GetIntValue<unsigned char>(unsigned char&, const TString&);
-// STUB: SHH 0x106653c0 ??$XML_Element@UTAIXMLVector2@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLVector2@@00@Z // The generic XML template or its record serializer expands differently.
-// STUB: SHH 0x10665700 ??$XML_Element@UTAIXMLVector2@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLVector2@@11@Z // The generic XML template or its record serializer expands differently.
-// STUB: SHH 0x10666870 ??$XML_Element@UTAIXMLSensorStimulusTypeList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLSensorStimulusTypeList@@00@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x106653c0 ??$XML_Element@UTAIXMLVector2@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLVector2@@00@Z
+// FUNCTION: SHH 0x10665700 ??$XML_Element@UTAIXMLVector2@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLVector2@@11@Z
+// FUNCTION: SHH 0x10666870 ??$XML_Element@UTAIXMLSensorStimulusTypeList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLSensorStimulusTypeList@@00@Z
 // STUB: SHH 0x10666a10 ??$XML_ElementList@UTAIXMLSensorStimulusType@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLSensorStimulusType@@@@H@Z // The generic XML template or its record serializer expands differently.
-// STUB: SHH 0x106670b0 ??$XML_Element@UTAIXMLSensorStimulusTypeList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLSensorStimulusTypeList@@11@Z // The generic XML template or its record serializer expands differently.
+// FUNCTION: SHH 0x106670b0 ??$XML_Element@UTAIXMLSensorStimulusTypeList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLSensorStimulusTypeList@@11@Z
 // FUNCTION: SHH 0x10669be0 ??$MoveOpt@PAUTAIXMLStimulusType@@PAU1@@detail@opt@@YAXPAUTAIXMLStimulusType@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10669db0 ??$MoveOpt@PAUTAIXMLActionSetEntry@@PAU1@@detail@opt@@YAXPAUTAIXMLActionSetEntry@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10669ec0 ??$MoveOpt@PAUTAIXMLActionSet@@PAU1@@detail@opt@@YAXPAUTAIXMLActionSet@@00U?$IsPODTag@$0A@@01@@Z
@@ -2373,11 +2373,208 @@ template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLSensorList>(TXMLProp
 // STUB: SHH 0x1066cf00 ??$Serialize@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z // The generic text-writer serializer expands differently for this record.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIDB_NavMeshFlagsRecord>(TXMLPropertyFormatter&, char const*, TAIDB_NavMeshFlagsRecord&, TArchive&);
 
-// STUB: SHH 0x1065c940 ??$XML_ElementList@UTAIXMLActivitySet@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActivitySet@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
-// STUB: SHH 0x1065e280 ??$XML_ElementList@UTAIXMLActionSet@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActionSet@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
-// STUB: SHH 0x1065fbc0 ??$XML_ElementList@UTAIXMLGoalSet@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLGoalSet@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
-// STUB: SHH 0x10661500 ??$XML_ElementList@UTAIXMLActivity@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActivity@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
-// STUB: SHH 0x10662090 ??$XML_ElementList@UTAIXMLGoal@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLGoal@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
-// STUB: SHH 0x10663dd0 ??$XML_ElementList@UTAIXMLAction@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLAction@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
+// FUNCTION: SHH 0x1065c940 ??$XML_ElementList@UTAIXMLActivitySet@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActivitySet@@@@H@Z
+// FUNCTION: SHH 0x1065e280 ??$XML_ElementList@UTAIXMLActionSet@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActionSet@@@@H@Z
+// FUNCTION: SHH 0x1065fbc0 ??$XML_ElementList@UTAIXMLGoalSet@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLGoalSet@@@@H@Z
+// FUNCTION: SHH 0x10661500 ??$XML_ElementList@UTAIXMLActivity@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActivity@@@@H@Z
+// FUNCTION: SHH 0x10662090 ??$XML_ElementList@UTAIXMLGoal@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLGoal@@@@H@Z
+// FUNCTION: SHH 0x10663dd0 ??$XML_ElementList@UTAIXMLAction@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLAction@@@@H@Z
 // STUB: SHH 0x10664db0 ??$XML_ElementList@UTAIXMLStimulusType@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLStimulusType@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
-// STUB: SHH 0x106665b0 ??$XML_ElementList@UTAIXMLSensor@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLSensor@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
+// FUNCTION: SHH 0x106665b0 ??$XML_ElementList@UTAIXMLSensor@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLSensor@@@@H@Z
+// STUB: SHH 0x106466e0 ??$Res_DeserializeBinary@UTAIXMLActivitySetList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+#include "XMLDataLoader.hpp"
+template void* TXMLDataLoader::Res_DeserializeBinary<TAIXMLActivitySetList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x10646c00 ??$Res_DeserializeText@UTAIXMLActivitySetList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TAIXMLActivitySetList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x10647130 ??$Res_DeserializeBinary@UTAIXMLActionSetList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeBinary<TAIXMLActionSetList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x10647650 ??$Res_DeserializeText@UTAIXMLActionSetList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TAIXMLActionSetList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x10647b80 ??$Res_DeserializeBinary@UTAIXMLGoalSetList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeBinary<TAIXMLGoalSetList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x106480a0 ??$Res_DeserializeText@UTAIXMLGoalSetList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TAIXMLGoalSetList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x106485d0 ??$Res_DeserializeBinary@UTAIXMLActivityList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeBinary<TAIXMLActivityList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x10648af0 ??$Res_DeserializeText@UTAIXMLActivityList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TAIXMLActivityList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x10649020 ??$Res_DeserializeBinary@UTAIXMLGoalList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeBinary<TAIXMLGoalList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x10649540 ??$Res_DeserializeText@UTAIXMLGoalList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TAIXMLGoalList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x10649a70 ??$Res_DeserializeBinary@UTAIDB_ConstantsRecord@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeBinary<TAIDB_ConstantsRecord>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x10649f80 ??$Res_DeserializeText@UTAIDB_ConstantsRecord@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TAIDB_ConstantsRecord>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x1064a4b0 ??$Res_DeserializeBinary@UTAIXMLActionList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeBinary<TAIXMLActionList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x1064a9d0 ??$Res_DeserializeText@UTAIXMLActionList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TAIXMLActionList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x1064af00 ??$Res_DeserializeBinary@UTAIXMLAttributeSetList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeBinary<TAIXMLAttributeSetList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x1064b400 ??$Res_DeserializeText@UTAIXMLAttributeSetList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TAIXMLAttributeSetList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x1064b930 ??$Res_DeserializeBinary@UTAIXMLStimulusList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeBinary<TAIXMLStimulusList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x1064be50 ??$Res_DeserializeText@UTAIXMLStimulusList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TAIXMLStimulusList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x1064c380 ??$Res_DeserializeBinary@UTAIXMLSensorList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeBinary<TAIXMLSensorList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x1064c8a0 ??$Res_DeserializeText@UTAIXMLSensorList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TAIXMLSensorList>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x1064cdd0 ??$Res_DeserializeBinary@UTAIDB_NavMeshFlagsRecord@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeBinary<TAIDB_NavMeshFlagsRecord>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x1064d2e0 ??$Res_DeserializeText@UTAIDB_NavMeshFlagsRecord@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+template void* TXMLDataLoader::Res_DeserializeText<TAIDB_NavMeshFlagsRecord>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x10652840 ??$XML_ChildValue@H@TXMLPropertyFormatter@@QAEXPBDAAH@Z
+template void TXMLPropertyFormatter::XML_ChildValue<int>(char const*, int&);
+// FUNCTION: SHH 0x10652fe0 ??$XML_ChildValue@H@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAH@Z
+template void TXMLPropertyTextStreamWriter::XML_ChildValue<int>(TXMLPropertyFormatter&, char const*, int&);
+// FUNCTION: SHH 0x10654510 ??$XML_DeserializeBinary@UTAIXMLActivitySetList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLActivitySetList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIXMLActivitySetList>(TAIXMLActivitySetList&, TArchive&);
+// FUNCTION: SHH 0x10654770 ??$XML_DeserializeText@UTAIXMLActivitySetList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLActivitySetList@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLActivitySetList>(char const*, TAIXMLActivitySetList&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x106548a0 ??$XML_SerializeBinary@UTAIXMLActivitySetList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLActivitySetList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIXMLActivitySetList>(TAIXMLActivitySetList&, TArchive&);
+// FUNCTION: SHH 0x106549b0 ??$XML_DeserializeBinary@UTAIXMLActionSetList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLActionSetList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIXMLActionSetList>(TAIXMLActionSetList&, TArchive&);
+// FUNCTION: SHH 0x10654c10 ??$XML_DeserializeText@UTAIXMLActionSetList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLActionSetList@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLActionSetList>(char const*, TAIXMLActionSetList&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x10654d40 ??$XML_SerializeBinary@UTAIXMLActionSetList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLActionSetList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIXMLActionSetList>(TAIXMLActionSetList&, TArchive&);
+// FUNCTION: SHH 0x10654e50 ??$XML_DeserializeBinary@UTAIXMLGoalSetList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLGoalSetList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIXMLGoalSetList>(TAIXMLGoalSetList&, TArchive&);
+// FUNCTION: SHH 0x106550b0 ??$XML_DeserializeText@UTAIXMLGoalSetList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLGoalSetList@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLGoalSetList>(char const*, TAIXMLGoalSetList&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x106551e0 ??$XML_SerializeBinary@UTAIXMLGoalSetList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLGoalSetList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIXMLGoalSetList>(TAIXMLGoalSetList&, TArchive&);
+// FUNCTION: SHH 0x106552f0 ??$XML_DeserializeBinary@UTAIXMLActivityList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLActivityList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIXMLActivityList>(TAIXMLActivityList&, TArchive&);
+// FUNCTION: SHH 0x10655550 ??$XML_DeserializeText@UTAIXMLActivityList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLActivityList@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLActivityList>(char const*, TAIXMLActivityList&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x10655680 ??$XML_SerializeBinary@UTAIXMLActivityList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLActivityList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIXMLActivityList>(TAIXMLActivityList&, TArchive&);
+// FUNCTION: SHH 0x10655790 ??$XML_DeserializeBinary@UTAIXMLGoalList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLGoalList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIXMLGoalList>(TAIXMLGoalList&, TArchive&);
+// FUNCTION: SHH 0x106559f0 ??$XML_DeserializeText@UTAIXMLGoalList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLGoalList@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLGoalList>(char const*, TAIXMLGoalList&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x10655b20 ??$XML_SerializeBinary@UTAIXMLGoalList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLGoalList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIXMLGoalList>(TAIXMLGoalList&, TArchive&);
+// STUB: SHH 0x10655c30 ??$XML_DeserializeBinary@UTAIDB_ConstantsRecord@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIDB_ConstantsRecord@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIDB_ConstantsRecord>(TAIDB_ConstantsRecord&, TArchive&);
+// FUNCTION: SHH 0x10655e80 ??$XML_DeserializeText@UTAIDB_ConstantsRecord@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIDB_ConstantsRecord@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIDB_ConstantsRecord>(char const*, TAIDB_ConstantsRecord&, TArchive&, int, TSaxParserInterface*);
+// STUB: SHH 0x10655fb0 ??$XML_SerializeBinary@UTAIDB_ConstantsRecord@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIDB_ConstantsRecord@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIDB_ConstantsRecord>(TAIDB_ConstantsRecord&, TArchive&);
+// FUNCTION: SHH 0x106560b0 ??$XML_DeserializeBinary@UTAIXMLActionList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLActionList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIXMLActionList>(TAIXMLActionList&, TArchive&);
+// FUNCTION: SHH 0x10656310 ??$XML_DeserializeText@UTAIXMLActionList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLActionList@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLActionList>(char const*, TAIXMLActionList&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x10656440 ??$XML_SerializeBinary@UTAIXMLActionList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLActionList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIXMLActionList>(TAIXMLActionList&, TArchive&);
+// STUB: SHH 0x10656550 ??$XML_DeserializeBinary@UTAIXMLAttributeSetList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLAttributeSetList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIXMLAttributeSetList>(TAIXMLAttributeSetList&, TArchive&);
+// FUNCTION: SHH 0x106567a0 ??$XML_DeserializeText@UTAIXMLAttributeSetList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLAttributeSetList@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLAttributeSetList>(char const*, TAIXMLAttributeSetList&, TArchive&, int, TSaxParserInterface*);
+// STUB: SHH 0x106568d0 ??$XML_SerializeBinary@UTAIXMLAttributeSetList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLAttributeSetList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIXMLAttributeSetList>(TAIXMLAttributeSetList&, TArchive&);
+// FUNCTION: SHH 0x106569d0 ??$XML_DeserializeBinary@UTAIXMLStimulusList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLStimulusList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIXMLStimulusList>(TAIXMLStimulusList&, TArchive&);
+// FUNCTION: SHH 0x10656c30 ??$XML_DeserializeText@UTAIXMLStimulusList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLStimulusList@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLStimulusList>(char const*, TAIXMLStimulusList&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x10656d60 ??$XML_SerializeBinary@UTAIXMLStimulusList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLStimulusList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIXMLStimulusList>(TAIXMLStimulusList&, TArchive&);
+// FUNCTION: SHH 0x10656e70 ??$XML_DeserializeBinary@UTAIXMLSensorList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLSensorList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIXMLSensorList>(TAIXMLSensorList&, TArchive&);
+// FUNCTION: SHH 0x106570d0 ??$XML_DeserializeText@UTAIXMLSensorList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLSensorList@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLSensorList>(char const*, TAIXMLSensorList&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x10657200 ??$XML_SerializeBinary@UTAIXMLSensorList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLSensorList@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIXMLSensorList>(TAIXMLSensorList&, TArchive&);
+// STUB: SHH 0x10657310 ??$XML_DeserializeBinary@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIDB_NavMeshFlagsRecord>(TAIDB_NavMeshFlagsRecord&, TArchive&);
+// FUNCTION: SHH 0x10657570 ??$XML_DeserializeText@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIDB_NavMeshFlagsRecord>(char const*, TAIDB_NavMeshFlagsRecord&, TArchive&, int, TSaxParserInterface*);
+// STUB: SHH 0x106576a0 ??$XML_SerializeBinary@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z
+template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIDB_NavMeshFlagsRecord>(TAIDB_NavMeshFlagsRecord&, TArchive&);
+// FUNCTION: SHH 0x1065c7e0 ??$Serialize@UTAIXMLActivitySetList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLActivitySetList@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TAIXMLActivitySetList>(char const*, TAIXMLActivitySetList&, TArchive&);
+// FUNCTION: SHH 0x1065e030 ??$XML_DeserializeText@UTAIXMLActivitySetList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLActivitySetList@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLActivitySetList>(char const*, TAIXMLActivitySetList&, TTextReader&, TSaxParserInterface*);
+// FUNCTION: SHH 0x1065e120 ??$Serialize@UTAIXMLActionSetList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLActionSetList@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TAIXMLActionSetList>(char const*, TAIXMLActionSetList&, TArchive&);
+// FUNCTION: SHH 0x1065f970 ??$XML_DeserializeText@UTAIXMLActionSetList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLActionSetList@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLActionSetList>(char const*, TAIXMLActionSetList&, TTextReader&, TSaxParserInterface*);
+// FUNCTION: SHH 0x1065fa60 ??$Serialize@UTAIXMLGoalSetList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLGoalSetList@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TAIXMLGoalSetList>(char const*, TAIXMLGoalSetList&, TArchive&);
+// FUNCTION: SHH 0x106612b0 ??$XML_DeserializeText@UTAIXMLGoalSetList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLGoalSetList@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLGoalSetList>(char const*, TAIXMLGoalSetList&, TTextReader&, TSaxParserInterface*);
+// FUNCTION: SHH 0x106613a0 ??$Serialize@UTAIXMLActivityList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLActivityList@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TAIXMLActivityList>(char const*, TAIXMLActivityList&, TArchive&);
+// FUNCTION: SHH 0x10661e40 ??$XML_DeserializeText@UTAIXMLActivityList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLActivityList@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLActivityList>(char const*, TAIXMLActivityList&, TTextReader&, TSaxParserInterface*);
+// FUNCTION: SHH 0x10661f30 ??$Serialize@UTAIXMLGoalList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLGoalList@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TAIXMLGoalList>(char const*, TAIXMLGoalList&, TArchive&);
+// FUNCTION: SHH 0x10663970 ??$XML_DeserializeText@UTAIXMLGoalList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLGoalList@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLGoalList>(char const*, TAIXMLGoalList&, TTextReader&, TSaxParserInterface*);
+// FUNCTION: SHH 0x10663a60 ??$Serialize@UTAIDB_ConstantsRecord@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIDB_ConstantsRecord@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TAIDB_ConstantsRecord>(char const*, TAIDB_ConstantsRecord&, TArchive&);
+// FUNCTION: SHH 0x10663b80 ??$XML_DeserializeText@UTAIDB_ConstantsRecord@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIDB_ConstantsRecord@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIDB_ConstantsRecord>(char const*, TAIDB_ConstantsRecord&, TTextReader&, TSaxParserInterface*);
+// FUNCTION: SHH 0x10663c70 ??$Serialize@UTAIXMLActionList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLActionList@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TAIXMLActionList>(char const*, TAIXMLActionList&, TArchive&);
+// FUNCTION: SHH 0x10664950 ??$XML_DeserializeText@UTAIXMLActionList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLActionList@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLActionList>(char const*, TAIXMLActionList&, TTextReader&, TSaxParserInterface*);
+// FUNCTION: SHH 0x10664a40 ??$Serialize@UTAIXMLAttributeSetList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLAttributeSetList@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TAIXMLAttributeSetList>(char const*, TAIXMLAttributeSetList&, TArchive&);
+// FUNCTION: SHH 0x10664b60 ??$XML_DeserializeText@UTAIXMLAttributeSetList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLAttributeSetList@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLAttributeSetList>(char const*, TAIXMLAttributeSetList&, TTextReader&, TSaxParserInterface*);
+// FUNCTION: SHH 0x10664c50 ??$Serialize@UTAIXMLStimulusList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLStimulusList@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TAIXMLStimulusList>(char const*, TAIXMLStimulusList&, TArchive&);
+// FUNCTION: SHH 0x106651b0 ??$XML_ChildValue@E@TXMLPropertyFormatter@@QAEXPBDAAE@Z
+template void TXMLPropertyFormatter::XML_ChildValue<unsigned char>(char const*, unsigned char&);
+// FUNCTION: SHH 0x10665570 ??$XML_ChildValue@E@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAE@Z
+template void TXMLPropertyTextStreamWriter::XML_ChildValue<unsigned char>(TXMLPropertyFormatter&, char const*, unsigned char&);
+// FUNCTION: SHH 0x10666360 ??$XML_DeserializeText@UTAIXMLStimulusList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLStimulusList@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLStimulusList>(char const*, TAIXMLStimulusList&, TTextReader&, TSaxParserInterface*);
+// FUNCTION: SHH 0x10666450 ??$Serialize@UTAIXMLSensorList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLSensorList@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TAIXMLSensorList>(char const*, TAIXMLSensorList&, TArchive&);
+// FUNCTION: SHH 0x10667ca0 ??$XML_DeserializeText@UTAIXMLSensorList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLSensorList@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLSensorList>(char const*, TAIXMLSensorList&, TTextReader&, TSaxParserInterface*);
+// STUB: SHH 0x10667d90 ??$Serialize@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z
+template void TXMLPropertyFormatter::Serialize<TAIDB_NavMeshFlagsRecord>(char const*, TAIDB_NavMeshFlagsRecord&, TArchive&);
+// FUNCTION: SHH 0x106681d0 ??$XML_Element@UTXMLNavmeshFacePropGroup@@@TXMLPropertyFormatter@@QAEXPBDAAUTXMLNavmeshFacePropGroup@@00@Z
+template void TXMLPropertyFormatter::XML_Element<TXMLNavmeshFacePropGroup>(char const*, TXMLNavmeshFacePropGroup&, char const*, char const*);
+// STUB: SHH 0x10668390 ??$XML_ElementList@UTXMLNavmeshFacePropFlag@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLNavmeshFacePropFlag@@@@H@Z
+template void TXMLPropertyFormatter::XML_ElementList<TXMLNavmeshFacePropFlag>(char const*, TArray<TXMLNavmeshFacePropFlag>&, int);
+// FUNCTION: SHH 0x106684f0 ??$XML_Element@UTXMLNavmeshEdgePropGroup@@@TXMLPropertyFormatter@@QAEXPBDAAUTXMLNavmeshEdgePropGroup@@00@Z
+template void TXMLPropertyFormatter::XML_Element<TXMLNavmeshEdgePropGroup>(char const*, TXMLNavmeshEdgePropGroup&, char const*, char const*);
+// STUB: SHH 0x10668690 ??$XML_ElementList@UTXMLNavmeshEdgePropFlag@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLNavmeshEdgePropFlag@@@@H@Z
+template void TXMLPropertyFormatter::XML_ElementList<TXMLNavmeshEdgePropFlag>(char const*, TArray<TXMLNavmeshEdgePropFlag>&, int);
+// FUNCTION: SHH 0x10669250 ??$XML_Element@UTXMLNavmeshFacePropGroup@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLNavmeshFacePropGroup@@11@Z
+template void TXMLPropertyTextStreamWriter::XML_Element<TXMLNavmeshFacePropGroup>(TXMLPropertyFormatter&, char const*, TXMLNavmeshFacePropGroup&, char const*, char const*);
+// FUNCTION: SHH 0x10669540 ??$XML_Element@UTXMLNavmeshEdgePropGroup@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLNavmeshEdgePropGroup@@11@Z
+template void TXMLPropertyTextStreamWriter::XML_Element<TXMLNavmeshEdgePropGroup>(TXMLPropertyFormatter&, char const*, TXMLNavmeshEdgePropGroup&, char const*, char const*);
+// FUNCTION: SHH 0x10669a30 ??$XML_DeserializeText@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIDB_NavMeshFlagsRecord@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIDB_NavMeshFlagsRecord>(char const*, TAIDB_NavMeshFlagsRecord&, TTextReader&, TSaxParserInterface*);
+// FUNCTION: SHH 0x1066af00 ??$Deserialize@UTAIXMLActivitySetList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLActivitySetList@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TAIXMLActivitySetList>(char const*, TAIXMLActivitySetList&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x1066b260 ??$Deserialize@UTAIXMLActionSetList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLActionSetList@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TAIXMLActionSetList>(char const*, TAIXMLActionSetList&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x1066b5c0 ??$Deserialize@UTAIXMLGoalSetList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLGoalSetList@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TAIXMLGoalSetList>(char const*, TAIXMLGoalSetList&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x1066b920 ??$Deserialize@UTAIXMLActivityList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLActivityList@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TAIXMLActivityList>(char const*, TAIXMLActivityList&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x1066bc80 ??$Deserialize@UTAIXMLGoalList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLGoalList@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TAIXMLGoalList>(char const*, TAIXMLGoalList&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x1066bfc0 ??$Deserialize@UTAIDB_ConstantsRecord@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIDB_ConstantsRecord@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TAIDB_ConstantsRecord>(char const*, TAIDB_ConstantsRecord&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x1066c320 ??$Deserialize@UTAIXMLActionList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLActionList@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TAIXMLActionList>(char const*, TAIXMLActionList&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x1066c660 ??$Deserialize@UTAIXMLAttributeSetList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLAttributeSetList@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TAIXMLAttributeSetList>(char const*, TAIXMLAttributeSetList&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x1066c9c0 ??$Deserialize@UTAIXMLStimulusList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLStimulusList@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TAIXMLStimulusList>(char const*, TAIXMLStimulusList&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x1066cd20 ??$Deserialize@UTAIXMLSensorList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLSensorList@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TAIXMLSensorList>(char const*, TAIXMLSensorList&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x1066d070 ??$Deserialize@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIDB_NavMeshFlagsRecord@@PBUTXMLPropNodeLink@@@Z
+template void TXMLPropertyFormatter::Deserialize<TAIDB_NavMeshFlagsRecord>(char const*, TAIDB_NavMeshFlagsRecord&, TXMLPropNodeLink const*);

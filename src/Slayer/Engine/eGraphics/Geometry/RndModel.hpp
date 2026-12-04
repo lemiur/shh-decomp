@@ -25,11 +25,11 @@ inline TRndMeshStatic* TRndModel::GetMesh(unsigned short meshIdx) const
 
 
 
-
-
-
-
-
+inline void TRndModel::SetVisible(bool bActive)
+{
+	if (bActive) ClearGhostingStateFlag();
+	else SetGhostingStateFlag();
+}
 
 
 

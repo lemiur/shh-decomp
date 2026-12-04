@@ -57,7 +57,7 @@ void ICharacter::ElapseRenderAlpha(float elapsed) // FUNCTION: SHH 0x10576ee0
 
 
 }
-float ICharacter::QueryRenderAlpha(bool applyNearFade) // STUB: SHH 0x10576fc0 // The fade interpolation locals still occupy different stack slots.
+float ICharacter::QueryRenderAlpha(bool applyNearFade) // FUNCTION: SHH 0x10576fc0
 {
 	m_ambient.a = 1.0f;
 	float alpha = IObject::QueryRenderAlpha(applyNearFade);
@@ -65,10 +65,10 @@ float ICharacter::QueryRenderAlpha(bool applyNearFade) // STUB: SHH 0x10576fc0 /
 	{
 		const TFadeSequence& sequence = m_dFadeSequence.At(i);
 		float elapsedFraction = sequence.elapsed / sequence.total;
-		float fadeAlpha = sequence.from + (sequence.to - sequence.from) * elapsedFraction;
-		if (fadeAlpha < alpha)
+		float a = sequence.from + (sequence.to - sequence.from) * elapsedFraction;
+		if (a < alpha)
 		{
-			alpha *= fadeAlpha;
+			alpha *= a;
 		}
 	}
 	return alpha * m_scriptInterpCurrent[SCRIPT_INTERP_ALPHA];

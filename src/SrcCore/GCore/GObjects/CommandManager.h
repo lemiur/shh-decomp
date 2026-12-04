@@ -254,7 +254,7 @@ public:
 	float m_rStart;
 	float m_rEnd;
 
-	TRumbleRamp();
+	TRumbleRamp() : m_rForceStep(0.0f), m_ulSampleTick(0), m_rStart(0.0f), m_rEnd(0.0f) {}
 	virtual void Init();
 	virtual void ComputeForce();
 };
@@ -290,7 +290,7 @@ protected:
 public:
 	unsigned int m_ulPeriod;
 
-	TRumblePeriodic();
+	TRumblePeriodic() : m_rForceStep(0.0f), m_rAngle(0.0f), m_ulPeriodStep(0), m_ulPeriod(0) {}
 	virtual void Init();
 	virtual bool Tick();
 };

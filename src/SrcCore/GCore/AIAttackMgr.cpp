@@ -432,7 +432,7 @@ bool TAIAttackMgr::IsFullyCommitted() // FUNCTION: SHH 0x105e7370 // Compare the
 	return m_pAI->m_pCharacter->pState->IsCurCategory(_sqcat_fullycommitted);
 }
 
-bool TAIAttackMgr::IsAttackValid(scripting::TSequence* pSequence) // STUB: SHH 0x105e73b0
+bool TAIAttackMgr::IsAttackValid(scripting::TSequence* pSequence) // FUNCTION: SHH 0x105e73b0
 {
 	const TArray<TAITrans>& dTransList = GetTransList();
 
@@ -756,7 +756,7 @@ bool TAIAttackMgr::IsAttackValid(scripting::TSequence* pSequence) // STUB: SHH 0
 
 
 
-void TAIAttackMgr::ResetAutoBlockVars() // STUB: SHH 0x105e8ed0
+void TAIAttackMgr::ResetAutoBlockVars() // FUNCTION: SHH 0x105e8ed0
 {
 	m_pAI->GetBrain()->Set_HitsBlocked(0);
 	m_pAI->GetBrain()->Set_BlockCount(0);
@@ -1080,7 +1080,7 @@ bool TAIAttackMgr::IsEnemyDown() // FUNCTION: SHH 0x105e9ca0
 	return m_pAI->IsEnemyDown();
 }
 
-void TAIAttackMgr::ChooseBlockOrAttack() // STUB: SHH 0x105e9cc0
+void TAIAttackMgr::ChooseBlockOrAttack() // FUNCTION: SHH 0x105e9cc0
 {
 
 	ICharacter* pEnemy = GetCurrentEnemy();
@@ -1335,7 +1335,7 @@ void TAIAttackMgr::ClearCounterStatus() // FUNCTION: SHH 0x105ea700
 }
 
 
-void TAIAttackMgr::UpdateCounterStatus(float fElapsed) // STUB: SHH 0x105ea730
+void TAIAttackMgr::UpdateCounterStatus(float fElapsed) // FUNCTION: SHH 0x105ea730
 {
 
 	if (m_hCounterCharacter)

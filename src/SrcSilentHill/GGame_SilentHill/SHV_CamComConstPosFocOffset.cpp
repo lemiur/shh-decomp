@@ -5,10 +5,10 @@
 #include <TXMLPropertyFormatter.hpp>
 #include "InstanceManager.h"
 #include <limits.h>
-
-
-
-
+#include "../../SrcCore/GCore/GObjects/GO.h"
+#include "../../SrcCore/GCore/GObjects/ICharacter.h"
+#include "../../SrcCore/GCore/GObjects/CharacterInventory.h"
+#include "../../SrcCore/GCore/GObjects/IWeapon.h"
 
 
 
@@ -29,26 +29,26 @@ void TCamComConstPosFocOffset::XML_Serialize(TXMLPropertyFormatter& f) // STUB: 
 }
 
 
-// STUB: SHH 0x10d22990 ?IsGunOut@TCamComConstPosFocOffset@@IAE_NXZ // Retail body needs reconstruction.
+bool TCamComConstPosFocOffset::IsGunOut() // FUNCTION: SHH 0x10d22990
+{
+	bool bGunOut = false;
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (pPlayer && pPlayer->Inventory())
+	{
+		IPickup* pItem = pPlayer->Inventory()->HeldItem();
+		if (pItem)
+		{
+			IWeapon* pWeapon = rtti_cast<IWeapon>(pItem);
+			if (pWeapon && pWeapon->Weapon_HasRangedComponent())
+				bGunOut = true;
+		}
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bGunOut;
+}
 void TCamComConstPosFocOffset::Trigger() // FUNCTION: SHH 0x10d22a30
 {
 	m_camRelOffsetVel.Zero();

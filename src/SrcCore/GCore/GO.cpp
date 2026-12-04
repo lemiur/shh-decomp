@@ -1380,25 +1380,25 @@ bool TGO::ParticlesEnabled() // FUNCTION: SHH 0x10214800
 	return IStandard->base.pIF->pDynamicParams->conRenderOptions.particles;
 }
 
-bool TGO::MPServer() // STUB: SHH 0x10214830 // The shared TStaticParams declaration places multiplayerMode eight bytes before the retail field.
+bool TGO::MPServer() // FUNCTION: SHH 0x10214830
 {
 	if (RunningEditor())
 		return false;
 	return (IStandard->base.pIF->pStaticParams->multiplayerMode & MultiplayerServer) != 0;
 }
-bool TGO::MPClient() // STUB: SHH 0x10214860 // The shared TStaticParams declaration places multiplayerMode eight bytes before the retail field.
+bool TGO::MPClient() // FUNCTION: SHH 0x10214860
 {
 	if (RunningEditor())
 		return false;
 	return (IStandard->base.pIF->pStaticParams->multiplayerMode & MultiplayerClient) != 0;
 }
-bool TGO::MPDedicatedClient() // STUB: SHH 0x10214890 // The shared TStaticParams declaration places multiplayerMode eight bytes before the retail field.
+bool TGO::MPDedicatedClient() // FUNCTION: SHH 0x10214890
 {
 	if (RunningEditor())
 		return false;
 	return IStandard->base.pIF->pStaticParams->multiplayerMode == MultiplayerClient;
 }
-bool TGO::MPDedicatedServer() // STUB: SHH 0x102148c0 // The shared TStaticParams declaration places multiplayerMode eight bytes before the retail field.
+bool TGO::MPDedicatedServer() // FUNCTION: SHH 0x102148c0
 {
 	if (RunningEditor())
 		return false;
@@ -1416,13 +1416,13 @@ bool TGO::MPServerAndClient() // FUNCTION: SHH 0x10214940
 		return false;
 	return MPClient() && MPServer();
 }
-bool TGO::DisableDefaultPlayerSpawn() // STUB: SHH 0x10214990 // The shared TStaticParams declaration places disableDefaultPlayerSpawn eight bytes before the retail field.
+bool TGO::DisableDefaultPlayerSpawn() // FUNCTION: SHH 0x10214990
 {
 	if (IStandard->base.pIF->pStaticParams)
 		return IStandard->base.pIF->pStaticParams->disableDefaultPlayerSpawn;
 	return false;
 }
-bool TGO::ShouldLogPackets() // STUB: SHH 0x102149c0 // The shared TStaticParams declaration places logPackets eight bytes before the retail field.
+bool TGO::ShouldLogPackets() // FUNCTION: SHH 0x102149c0
 {
 	if (IStandard->base.pIF->pStaticParams)
 		return IStandard->base.pIF->pStaticParams->logPackets;

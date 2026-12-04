@@ -81,4 +81,14 @@ private:
 	TGameInfoManager(); // gameinfomanager.cpp:46
 }; // sizeof 0x98
 
+inline TString TGlobalAudioCues::GetCue(const TString& Cue) // FUNCTION: SHH 0x10437b80
+{
+	for (int i = 0; i < m_GlobalSounds.Length(); i++)
+	{
+		if (m_GlobalSounds[i].mCue == Cue)
+			return m_GlobalSounds[i].mPath;
+	}
+	return "";
+}
+
 #endif
