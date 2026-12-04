@@ -1,6 +1,6 @@
 // flags: /O2 /Ob2
-#include "WinMain.h"
-#include "../ShellInclude.h"
+// include: c:\slayer\pc\slayer\engine\eshellos\windows
+#include <WinMain.h>
 #include <float.h>
 #include <direct.h>
 #include <string.h>
@@ -60,6 +60,7 @@ static char szLogName[MAX_PATH];
 static int windowWidth = 1280;
 static int windowHeight = 720;
 static bool bQueueWarnings = true;
+static TParameterList launchParameters;
 static TArray<TString> queuedWarnings[WARNING_Count];
 
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
@@ -556,6 +557,11 @@ template TResource<TRndTexture>::TResource(TResource_Base* pData);
 // FUNCTION: SHH 0x1118d890 ??0?$TResource@UTRndMaterial@@@@QAE@PAUTResource_Base@@@Z
 template TResource<TRndMaterial>::TResource(TResource_Base* pData);
 
+void ShellSetLaunchParameterList(const TString& params) // FUNCTION: SHH 0x1118db70
+{
+	launchParameters.Set(params.GetBufPtr());
+}
+
 void TShellImplementation::Message(const TString& name) // FUNCTION: SHH 0x1118cf10
 {
 	MessageBoxA(0, name.GetBufPtr(), "Message", MB_OK);
@@ -645,4 +651,4 @@ bool ExecuteImpl(bool showTitleScreen, startup::win::Data& data, char (&commandL
 	TSlayerDefaultExceptionHandler::DeinitDefaultExceptionHandler();
 	return result;
 }
-// STUB: SHH 0x1118d850 ??0TShellImplementation@@QAE@XZ
+// FUNCTION: SHH 0x1118d850 ??0TShellImplementation@@QAE@XZ
