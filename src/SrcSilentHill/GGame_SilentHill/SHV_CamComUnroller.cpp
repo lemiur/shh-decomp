@@ -32,12 +32,18 @@ void TCamComUnroller::ModifyCameraData(TCamData& modified, TControlInput& input,
 	}
 	m_curRoll = modified.m_roll;
 }
-// STUB: SHH 0x10d326a0 ?GetDebugStrings@TCamComUnroller@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
+void TCamComUnroller::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d326a0
+{
+	dStrings.Add(TColorString(g_colorCyan, "    << UNROLLER >>"));
+	{
+		TString tStr("      Divisor: %.3f", m_divisor);
+		dStrings.Add(TColorString(g_colorWhite, tStr));
+	}
+	{
+		TString tStr("      Current roll: %.3f", m_curRoll);
+		dStrings.Add(TColorString(g_colorWhite, tStr));
+	}
+}
 
 
 

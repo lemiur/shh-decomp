@@ -1,7 +1,7 @@
 // include: c:\slayer\PC
 #include <Slayer\standard\TPropertySystem.h>
 #include "SHV_IPointSpline.h"
-#include "InstanceManager.h"
+#include <SrcCore\GCore\GObjects\InstanceManager.h>
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include <limits.h>
 #include "TProperty.h"
@@ -102,19 +102,19 @@ template void TArray<TControlPoint*>::Add(TArray<TControlPoint*> const&);
 
 INSTANCE_IMPLEMENT(IPointSpline, IPoint) // FUNCTION: SHH 0x10ea8380 // FUNCTION: SHH 0x10ea8390 // FUNCTION: SHH 0x10ea83a0 // FUNCTION: SHH 0x10ea83b0 // FUNCTION: SHH 0x10ea83c0
 
-IPointSpline::IPointSpline() : m_pNextPoint(0) // STUB: SHH 0x10ea8400
+IPointSpline::IPointSpline() // FUNCTION: SHH 0x10ea8400
+	: m_bLinear(false), unk231(false), m_deviationUp(0.0f), m_deviationDown(0.0f),
+	  m_deviationRight(0.0f), m_deviationLeft(0.0f), m_pNextPoint(0)
 {
-	m_bLinear = false;
-	unk231 = false;
-	m_deviationUp = 0.0f;
-	m_deviationDown = 0.0f;
-	m_deviationRight = 0.0f;
-	m_deviationLeft = 0.0f;
 	m_bNextPointIsNewSpline = false;
 	m_bForceDraw = false;
 	m_renderIncrement = 0.25f;
 	managerFlags |= 0x80000;
 }
+
+
+
+
 
 const char* IPointSpline::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10ea87b0
 {
@@ -716,6 +716,57 @@ void TSplineCR::RemoveAll() // FUNCTION: SHH 0x10eafea0
 	m_numCombinedSegments = 0;
 }
 
+float TSplineCR::ArcLength(float Time1, float Time2) // FUNCTION: SHH 0x10eb07d0
+{
+	if (!m_bInited && !Init())
+		return 0.0f;
+
+	if (!m_bArcLengthsCalculated)
+		ComputeArcLengths();
+
+	unsigned int numCombinedSegments = NumCombinedSegments();
+	if (Time1 < 0.0)
+		Time1 = 0.0f;
+	if (Time1 >= numCombinedSegments)
+		Time1 = numCombinedSegments - (double)0.001f;
+	if (Time2 < 0.0)
+		Time2 = 0.0f;
+	if (Time2 >= numCombinedSegments)
+		Time2 = numCombinedSegments - (double)0.001f;
+	return ArcLength(Time2) - ArcLength(Time1);
+}
+
+float TSplineCR::ArcLength(float Time) // FUNCTION: SHH 0x10eb08f0
+{
+	if (!m_bInited && !Init())
+		return 0.0f;
+
+	if (!m_bArcLengthsCalculated)
+		ComputeArcLengths();
+
+	if (Time < 0.0)
+		Time = 0.0f;
+
+	unsigned int numSegments = NumSegments();
+	if (Time >= numSegments)
+	{
+		if (m_pNextSpline)
+			return ArcLength() + m_pNextSpline->ArcLength(Time - numSegments);
+		Time = numSegments - (double)0.001f;
+	}
+
+	unsigned int seg = (unsigned int)Time;
+	float t = Time - seg;
+	float len1 = 0.0f;
+	for (unsigned int i = 0; i < seg; ++i)
+	{
+		len1 += SegmentArcLength(i);
+	}
+	float len2 = SplineCRArcLength(0.0f, t, seg, m_dpControlPoints, 0.001f);
+
+	return len1 + len2;
+}
+
 float TSplineCR::SegmentArcLength(unsigned int seg) // FUNCTION: SHH 0x10eb0aa0
 {
 	if (!m_bInited && !Init())
@@ -776,7 +827,7 @@ unsigned int TSplineCR::CalculateNumCombinedSegments() // FUNCTION: SHH 0x10eb30
 
 TSplineCR::~TSplineCR() // STUB: SHH 0x10eb3ab0 // The control-point cleanup still emits different instructions.
 {
-	for (unsigned int i = 0, nPoints = m_dpControlPoints.Length(); i < nPoints; ++i)
+	for (unsigned int i = 0, num = m_dpControlPoints.Length(); i < num; ++i)
 	{
 		delete m_dpControlPoints.At(i);
 		m_dpControlPoints.At(i) = 0;
@@ -920,11 +971,11 @@ template void TArray<TStrippedIPointSpline>::Erase(TStrippedIPointSpline*, TStri
 // FUNCTION: SHH 0x10ec0330 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTStrippedIPointSpline@@@@UTStrippedIPointSpline@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ec0910 ??$UninitializedCopy@PAUTStrippedIPointSpline@@PAU1@@opt@@YAXPAUTStrippedIPointSpline@@00@Z
 // FUNCTION: SHH 0x10ec0f50 ??$Move@PAUTStrippedIPointSpline@@PAU1@@opt@@YAXPAUTStrippedIPointSpline@@00@Z
-// STUB: SHH 0x10ec10f0 ?CreateInstance@?$TScriptDefTemplate@UIPointSpline@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10ec10f0 ?CreateInstance@?$TScriptDefTemplate@UIPointSpline@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10ec1270 ?GetTypeInfo@?$TScriptDefTemplate@UIPointSpline@@@@UAE?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x10ec12a0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIPointSpline@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10ec12a0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIPointSpline@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10ec1440 ??_G?$TScriptDefTemplate@UIPointSpline@@@@UAEPAXI@Z
-// STUB: SHH 0x10ec1490 ?CreateInstance@?$TScriptDefTemplate@UISplineManager@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10ec1490 ?CreateInstance@?$TScriptDefTemplate@UISplineManager@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10ec1610 ?GetTypeInfo@?$TScriptDefTemplate@UISplineManager@@@@UAE?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x10ec1640 ?CreateDefaultInstance@?$TScriptDefTemplate@UISplineManager@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10ec1640 ?CreateDefaultInstance@?$TScriptDefTemplate@UISplineManager@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10ec17e0 ??_G?$TScriptDefTemplate@UISplineManager@@@@UAEPAXI@Z

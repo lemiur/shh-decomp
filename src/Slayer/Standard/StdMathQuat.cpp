@@ -34,13 +34,13 @@ inline float MACos(float value)
 	return acosf(MClamp(value, -1.0f, 1.0f));
 }
 
-inline float MATan(float x, float y)
-{
-	float angle = atan2f(y, x);
-	if (angle < 0.0f)
-		return angle + (double)kTwoPi;
-	return angle;
-}
+
+
+
+
+
+
+
 
 
 
@@ -348,27 +348,26 @@ TQuat MQuatLogN(const TQuat& q) // STUB: SHH 0x10087a60 // The angle and vector 
 
 
 
-TQuat MQuatExp(const TQuat& q) // STUB: SHH 0x10087bc0 // The cosine, scale and x component use different stack slots.
+TQuat MQuatExp(const TQuat& q) // FUNCTION: SHH 0x10087bc0
 {
-	float length = sqrtf(q.x * q.x + q.y * q.y + q.z * q.z);
-	float cosine = cosf(length);
-	TQuat out;
-	if (length > (double)0.0001f)
+	float theta = sqrtf(q.x * q.x + q.y * q.y + q.z * q.z);
+	float sinAng = sinf(theta);
+	float cosAng = cosf(theta);
+	TQuat qq;
+	if (theta > (double)0.0001f)
 	{
-		float scale = sinf(length) / length;
-		out.Set(q.x * scale, q.y * scale, q.z * scale, cosine);
+		float scale = sinAng / theta;
+		qq.x = scale * q.x;
+		qq.y = scale * q.y;
+		qq.z = scale * q.z;
 	}
 	else
 	{
-		out = q;
-		out.w = cosine;
+		qq = q;
 	}
-	return out;
+	qq.w = cosAng;
+	return qq;
 }
-
-
-
-
 
 
 

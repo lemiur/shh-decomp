@@ -285,4 +285,6 @@ void Shutdown();
 }
 namespace TAnimationAPI { void Initialize(); void Shutdown(); }
 
+namespace TAnimationAPI { int Anim_GetNumCameraPaths(TResource<HavokAnimationAPI::THavokAnimData> animHandle); }
+
 #endif

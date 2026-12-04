@@ -4,11 +4,11 @@
 #include "InstanceManager.h"
 
 #include <limits.h>
-
-
-
-
-
+#include "ICharacter.h"
+#undef GetObject
+#include "GO.h"
+#include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
+#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 
 
 TCamComGrapple::TCamComGrapple() // FUNCTION: SHH 0x10d24d70
@@ -40,6 +40,19 @@ void TCamComGrapple::GetDebugStrings(TArray<TColorString>& strings) // FUNCTION:
 {
 }
 
+static short GetBoneIndex(int objectId, const TIDString& boneName) // FUNCTION: SHH 0x10d24fb0 static GetBoneIndex
+{
+	if (boneName.IsEmpty())
+		return -1;
+
+	ICharacter* c = rtti_cast<ICharacter>(TGO::GetObject(objectId, false));
+	if (c)
+	{
+		int index = TAnimationAPI::Skel_GetBoneIndex(c->m_pMesh->GetSkelInst(), boneName);
+		return static_cast<short>(index);
+	}
+	return -1;
+}
 
 
 
@@ -63,36 +76,23 @@ void TCamComGrapple::GetDebugStrings(TArray<TColorString>& strings) // FUNCTION:
 
 
 
+TCamComGrapple::TBehaviorData::TBehaviorData(TBehaviorType type, int objectId, const TIDString& boneName, const TVector& v) // FUNCTION: SHH 0x10d24f30
+	: m_type(type), m_objectId(objectId), m_vector(v), m_roll(0.0f)
+{
+	m_boneIndex = GetBoneIndex(objectId, boneName);
+}
+TCamComGrapple::TBehaviorData::TBehaviorData(TBehaviorType type, int objectId, const TIDString& boneName, const TVector& v, float roll) // FUNCTION: SHH 0x10d25040
+	: m_type(type), m_objectId(objectId), m_vector(v), m_roll(roll)
+{
+	m_boneIndex = GetBoneIndex(objectId, boneName);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d24f30 ??0TBehaviorData@TCamComGrapple@@QAE@W4TBehaviorType@1@HABUTIDString@@ABUTVector@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-// STUB: SHH 0x10d25040 ??0TBehaviorData@TCamComGrapple@@QAE@W4TBehaviorType@1@HABUTIDString@@ABUTVector@@M@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-// STUB: SHH 0x10d250c0 ?AddBehavior@TCamComGrapple@@QAEXMW4TINTERPTYPE@@HIABUTBehaviorData@1@@Z // Retail body needs reconstruction.
-
-
-
-
-
+void TCamComGrapple::AddBehavior(float tweenTime, TINTERPTYPE interpolation, int priority, unsigned int slotFlags, const TBehaviorData& data1) // FUNCTION: SHH 0x10d250c0
+{
+	TBehaviorData data2;
+	data2.m_type = BEHAVIOR_Undefined;
+	AddBehavior(tweenTime, interpolation, priority, slotFlags, data1, data2);
+}
 
 // STUB: SHH 0x10d25160 ?AddBehavior@TCamComGrapple@@QAEXMW4TINTERPTYPE@@HIABUTBehaviorData@1@1@Z // Retail body needs reconstruction.
 
@@ -114,31 +114,31 @@ void TCamComGrapple::GetDebugStrings(TArray<TColorString>& strings) // FUNCTION:
 
 
 
-// STUB: SHH 0x10d25540 ?AddTranslateBehavior@TCamComGrapple@@QAEXABUTVector@@MW4TINTERPTYPE@@HI@Z // Retail body needs reconstruction.
-
-
-
+void TCamComGrapple::AddTranslateBehavior(const TVector& delta, float tweenTime, TINTERPTYPE interpolation, int priority, unsigned int slotFlags) // FUNCTION: SHH 0x10d25540
+{
+	AddBehavior(tweenTime, interpolation, priority, slotFlags, TBehaviorData(BEHAVIOR_Translate, 0, TIDString(""), delta));
+}
 
 
 void TCamComGrapple::AddTranslateToBehavior(int objectId, const TIDString& boneName, const TVector& boneOffset, float tweenTime, TINTERPTYPE interpolation, int priority, unsigned int slotFlags) // FUNCTION: SHH 0x10d255e0
 {
 	AddBehavior(tweenTime, interpolation, priority, slotFlags, TBehaviorData(BEHAVIOR_TranslateTo, objectId, boneName, boneOffset));
 }
-// STUB: SHH 0x10d25630 ?AddRotateBehavior@TCamComGrapple@@QAEXABUTVector@@MW4TINTERPTYPE@@HI@Z // Retail body needs reconstruction.
-
-
-
+void TCamComGrapple::AddRotateBehavior(const TVector& rotation, float tweenTime, TINTERPTYPE interpolation, int priority, unsigned int slotFlags) // FUNCTION: SHH 0x10d25630
+{
+	AddBehavior(tweenTime, interpolation, priority, slotFlags, TBehaviorData(BEHAVIOR_Rotate, 0, TIDString(""), rotation));
+}
 
 
 void TCamComGrapple::AddFocusToBehavior(int objectId, const TIDString& boneName, const TVector& boneOffset, float roll, float tweenTime, TINTERPTYPE interpolation, int priority, unsigned int slotFlags) // FUNCTION: SHH 0x10d256d0
 {
 	AddBehavior(tweenTime, interpolation, priority, slotFlags, TBehaviorData(BEHAVIOR_FocusTo, objectId, boneName, boneOffset, roll));
 }
-// STUB: SHH 0x10d25720 ?AddTranslateToFocusToBehavior@TCamComGrapple@@QAEXHABUTIDString@@ABUTVector@@H01MMW4TINTERPTYPE@@HI@Z // Retail body needs reconstruction.
-
-
-
-
+void TCamComGrapple::AddTranslateToFocusToBehavior(int posObjectId, const TIDString& posBoneName, const TVector& posBoneOffset, int focObjectId, const TIDString& focBoneName, const TVector& focBoneOffset, float roll, float tweenTime, TINTERPTYPE interpolation, int priority, unsigned int slotFlags) // FUNCTION: SHH 0x10d25720
+{
+	AddBehavior(tweenTime, interpolation, priority, slotFlags, TBehaviorData(BEHAVIOR_TranslateTo, posObjectId, posBoneName, posBoneOffset),
+		TBehaviorData(BEHAVIOR_FocusTo, focObjectId, focBoneName, focBoneOffset, roll));
+}
 // STUB: SHH 0x10d25790 ?ExecuteBestBehavior@TCamComGrapple@@QAE_N_N@Z // Retail body needs reconstruction.
 
 

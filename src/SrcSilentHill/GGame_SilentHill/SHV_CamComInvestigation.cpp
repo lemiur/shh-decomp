@@ -81,12 +81,12 @@ TCamComInvestigation::~TCamComInvestigation() // FUNCTION: SHH 0x10d29640
 
 
 
-// STUB: SHH 0x10d29790 ?UnTrigger@TCamComInvestigation@@UAEXXZ // Retail body needs reconstruction.
-
-
-
-
-
+void TCamComInvestigation::UnTrigger() // FUNCTION: SHH 0x10d29790
+{
+	bStateOn = false;
+	RestoreMeshes();
+	RestoreFlashlight();
+}
 
 
 
@@ -150,10 +150,10 @@ void TCamComInvestigation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: S
 
 
 
-// STUB: SHH 0x10d29b40 ?GetDebugStrings@TCamComInvestigation@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
+void TCamComInvestigation::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d29b40
+{
+	dStrings.Add(TColorString(g_colorCyan, "    << INVESTIGATION >>"));
+}
 
 
 
