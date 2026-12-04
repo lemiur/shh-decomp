@@ -870,6 +870,7 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	bool Target_Health_Critical();
 	void SendMessageToCharacter(TScriptMessage* pMessage);
 	void SendMessageToPhysics(TScriptMessage* pMessage);
+	TIDString IMS_MeshName();
 };
 } // namespace scripting
 struct TAISquad;
