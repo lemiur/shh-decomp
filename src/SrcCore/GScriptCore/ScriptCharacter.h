@@ -263,7 +263,7 @@ public:
 	void PressButton(int cmd);
 	float DistToCeiling(bool bTraceDebug, int* pOptionalID);
 protected:
-	float DownwardCast(unsigned int physClasses, const TVector& vTraceStartPos, float rTraceTopOffset, float rTraceBottomOffset, bool bTraceDebug);
+	float DownwardCast(unsigned int physClasses, const TVector& vTraceStartPos, float rTraceTopOffset, float rTraceBottomOffset, bool bTraceDebug); int DefineCollisionCapsule(const char* name, unsigned int zone);
 public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	void Damage(float amount, int optionalType);
 	float GetAnimTime(int slot) const { return GetSeqPtrAtSlot(slot)->GetRemappedAnimationTime(GetSequenceTime(slot)); }
