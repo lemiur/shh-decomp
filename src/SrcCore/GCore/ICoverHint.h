@@ -17,7 +17,7 @@ struct ICoverHint : public IAIHint
 	virtual void HandleUseComplete(TAI* pAI);
 	virtual bool IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness);
 	virtual bool GetUsageParams(TAI* pAI, const THintUsageRequest& request, THintUsageResponse& response);
-	virtual bool GetAllowsStanding() { return (m_coverFlags & COVERFLAG_Standing) != 0; }
+	virtual bool GetAllowsStanding() { return (m_coverFlags & COVERFLAG_Standing) > 0; }
 	virtual bool GetAllowAsFlank() { return m_bAllowAsFlank; }
 	virtual void Prop_Serialize();
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList);
