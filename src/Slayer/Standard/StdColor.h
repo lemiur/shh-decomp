@@ -99,7 +99,7 @@ struct TRGBA {
 	float r; /* +0x004 */
 	float g; /* +0x008 */
 	float b; /* +0x00C */
-	TRGBA(const TRGB& src); // stdcolor.h:213
+	TRGBA(const TRGB& src) { r = src.r; g = src.g; b = src.b; a = 1.0f; } // stdcolor.h:213
 	TRGBA(float pA, float pR, float pG, float pB) { r = pR; g = pG; b = pB; a = pA; } // stdcolor.h:212
 	TRGBA(const TRGBA& pSrc); // stdcolor.h:211
 	TRGBA(const TColor& pSrc); // stdcolor.h:210

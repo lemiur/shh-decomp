@@ -422,10 +422,11 @@ private:
 	bool m_noScalePresent;
 	float m_firstEventTime;
 	float m_lastEventTime;
+	friend struct TCinematics;
 };
-
 inline float TCinematic::GetLastEventTime() const
 {
 	return m_lastEventTime;
 }
+TArchive& operator<<(TArchive& aArchive, TCinematic*& pCinematic);
 #endif

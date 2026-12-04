@@ -224,7 +224,7 @@ void ICinematicLoader::FinalizeAsyncLoad() // FUNCTION: SHH 0x107574b0
 
 
 // STUB: SHH 0x10757540 ?LoadNext@ICinematicLoader@@QAE_NH_N@Z // Recover the synchronous and asynchronous load paths.
-// STUB: SHH 0x10757770 ?CreateMemoryPool@ICinematicLoader@@AAE_NXZ // Recover the pool allocation and lifetime.
+
 
 // FUNCTION: SHH 0x10757cf0 ?GetTypeInfo@ICinematicLoader@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10757d20 ?IsTypeOf@ICinematicLoader@@UBE_NUTTypeInfoPrim@@@Z
@@ -268,24 +268,24 @@ volatile bool ICinematicLoader::s_bWaitingOnStreamTask; // volatile: The PC map 
 
 
 
+bool ICinematicLoader::CreateMemoryPool() // FUNCTION: SHH 0x10757770
+{
+	if (m_MemoryPool && m_MemoryPool != m_MemoryPool) // BUG: Retail compares the pool member with itself.
+	{
+		TTrivialMemoryPool::Disable();
+	}
 
+	Mem_PushCategory("Cinematic Pool", MEMORYGROUP_CINEMATIC);
+	m_MemoryPool = new TTrivialMemoryPool(reinterpret_cast<int>(this), m_MemorySize, m_MemorySize, PoolUse_GenericBlock);
+	Mem_PopCategory("Cinematic Pool");
 
+	if (!m_MemoryPool)
+		return false;
 
+	m_MemoryPool->Init();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 void ICinematicLoader::CalculatePoolSize() // FUNCTION: SHH 0x10757870
 {

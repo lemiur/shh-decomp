@@ -610,7 +610,7 @@ struct ICameraControlManager : public IEntity {
 	void SetLockedCameraMatrix(const TMatrix4& LockedMatrix); // icameracontrol.cpp:1162
 	float GetLockedFOV() const;
 	void SetLockedFOV(float FOV); // icameracontrol.h:352
-	void SetTempFOV(float FOV); // icameracontrol.h:353
+	void SetTempFOV(float FOV) { m_IsFOVTemp = true; m_LockedCameraFOV = FOV; } // icameracontrol.h:353
 	const TMatrix4& GetCachedCameraMatrix() const; // icameracontrol.h:355
 	TRndCamera* m_pRenderCamera;
 	TArray<IInstancePtr<IScreenShake> > m_activeScreenShakes;

@@ -46,7 +46,7 @@ struct TRndPlaybackInterface
 	bool IsFullScreen();
 	bool IsBehindUI();
 	bool IsSoundEnabled();
-	void SetSoundEnabled(bool enabled);
+	void SetSoundEnabled(bool enabled) { m_bSoundEnabled = enabled; }
 protected:
 	virtual void Open() = 0;
 	virtual void Close() = 0;

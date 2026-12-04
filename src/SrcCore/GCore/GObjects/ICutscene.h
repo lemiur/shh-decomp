@@ -21,7 +21,7 @@ struct ICutscene : public IEntity
 {
 	static void SetLastCutSceneWasSkipped(bool bState);
 	static bool SkipCutscene();
-	static ICutscene* GetCurrent();
+	static ICutscene* GetCurrent() { return s_pCurrent; }
 	static bool IsCurrentSkipping();
 	static bool IsCurrentFastForwarding();
 	static bool WasLastCutsceneSkipped() { return s_bLastCutsceneWasSkipped; }
@@ -57,7 +57,7 @@ public:
 	virtual void SetFlags(unsigned int nFlags) { m_aFlags = nFlags; } // FUNCTION: SHH 0x10761650
 	virtual void Pause();
 	virtual void UnPause();
-	float GetClosePercentage() const;
+	float GetClosePercentage() const { return m_fLetterBoxClosePercentage; }
 protected:
 	virtual void DoStart();
 	virtual void DoStop(bool bStopUnderlyingCinematic);

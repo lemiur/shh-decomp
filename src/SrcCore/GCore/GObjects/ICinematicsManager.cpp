@@ -6,11 +6,11 @@
 #include "InstanceManager.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
-
-
-
-
-
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "StdMathInclude.h"
 
 
 
@@ -463,37 +463,37 @@ bool ICinematicsManager::GetCutsceneList(TArray<ICutscene *>& dCutscene) // FUNC
 
 
 
+void ICinematicsManager::AddEvent(TCineEventInfo& aEvent) // FUNCTION: SHH 0x1075a060
+{
+	enum { MAX_CINEMATIC_EVENTS = 20 };
+	if (IStandard->base.pIF->pStaticParams)
+	{
+		m_dEvent.Add(aEvent);
+		if (m_dEvent.Length() > MAX_CINEMATIC_EVENTS)
+			m_dEvent.Remove(0, m_dEvent.Length() - MAX_CINEMATIC_EVENTS);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (IStandard->base.pIF->pDynamicParams->bLogCinematics)
+		{
+			Log(TString("%.2f @C %s", TGO::TimeGetTotalElapsed(), *aEvent.strDesc));
+		}
+	}
+}
 void ICinematicsManager::GetEventList(const TArray<TCineEventInfo>*& pdEvent) // FUNCTION: SHH 0x1075a1a0
 {
 	pdEvent = &m_dEvent;
 }
 
+void TFullScreenFade::Tick(float elapsed) // STUB: SHH 0x1075a1c0 // The clamp and color-conversion temporaries still occupy different stack slots.
+{
+	if (m_time >= m_fadeTime && m_fadeToColor.a == 0.0)
+		return;
 
-
-
-
-
-
-
-
-
-
-
+	float ratio = m_time / m_fadeTime;
+	ratio = MathMin(MathMax(ratio, 0.0), 1.0);
+	TRGBA color = m_fadeToColor * ratio + m_fadeFromColor * (1.0 - ratio);
+	TRnd2DPrim::FullScreenRectangle(color, true, 0.0f, false, TRndScene::GetDefaultUI2DListID());
+	m_time += elapsed;
+}
 
 void TFullScreenFade::SetUpFade(float fadeTime, const TRGBA& fadeToColor) // FUNCTION: SHH 0x1075a320
 {
@@ -516,8 +516,8 @@ void TFullScreenFade::Reset() // STUB: SHH 0x1075a3c0 // The transparent color a
 {
 	m_time = 0.0f;
 	m_fadeTime = 0.0f;
-	m_fadeToColor = TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f));
 	m_fadeFromColor = TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f));
+	m_fadeToColor = TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f));
 }
 
 // STUB: SHH 0x1075abb0 ??0TFullScreenFade@@QAE@XZ // The transparent color conversion still differs in the temporary layout.
@@ -612,8 +612,8 @@ template int TArraySorted<TCinematicInfo, IObject*>::SearchItem(IObject* const&)
 // STUB: SHH 0x10759bf0 ?CleanupSingleton@ICinematicsManager@@UAEXXZ // Needs the original cutscene transition, logging, or event queue implementation.
 
 // STUB: SHH 0x10759f20 ?_LogEvent@ICinematicsManager@@UAEXPAUTCine_Event@@PBUTCineElapse@@@Z // Needs the original cutscene transition, logging, or event queue implementation.
-// STUB: SHH 0x1075a060 ?AddEvent@ICinematicsManager@@MAEXAAUTCineEventInfo@@@Z // Needs the original cutscene transition, logging, or event queue implementation.
-// STUB: SHH 0x1075a1c0 ?Tick@TFullScreenFade@@QAEXM@Z // Needs the original cutscene transition, logging, or event queue implementation.
+
+
 // STUB: SHH 0x1075af90 ??HTRGBA@@QBE?AU0@ABU0@@Z // Needs the original cutscene transition, logging, or event queue implementation.
 // STUB: SHH 0x1075bb40 ?Remove@?$TArray@UTCineEventInfo@@@@QAE_NHH@Z // Needs the original template body or its instantiating caller.
 // FUNCTION: SHH 0x1075c980 ??$UninitializedCopy@PAUTCineEventInfo@@PAU1@@opt@@YAXPAUTCineEventInfo@@00@Z

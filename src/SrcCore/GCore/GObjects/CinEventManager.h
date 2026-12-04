@@ -62,4 +62,12 @@ private:
 	IStreamedCinematicManager* m_pParent;
 };
 
+struct TCinEventTreeSerializer
+{
+private:
+	static TCinEventTree* Lock(const TFileName& resource);
+	static void Destroy(TCinEventTree*);
+	static void CreatePropHandler();
+};
+
 #endif

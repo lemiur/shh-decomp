@@ -48,8 +48,8 @@ struct TMatrix4 {
 	bool IsEqualTo(const TMatrix4& other, float threshold);
 	TArchive& Serialize(TArchive& archive);
 	static const TMatrix4 IDENTITY;
+	void InsertScale(const TVector& vSrc);
 }; // sizeof 0x40
-
 void Matrix4Transform(TVector* pDst, const TMatrix4* pMtx, const TVector* pSrc);
 void Matrix4Mul(TMatrix4* pResult, const TMatrix4* pLeft, const TMatrix4* pRight);
 void Matrix4Inverse(TMatrix4* pResult, const TMatrix4* pMatrix);
@@ -89,8 +89,8 @@ struct TMatrix3
 	TMatrix3& operator*=(const TMatrix3& p);
 	TVector operator*(const TVector& p) const;
 	void ExtractScale(TVector* pDst);
+	void InsertScale(const TVector& vSrc);
 };
-
 inline TMatrix4::TMatrix4(const TMatrix3& pMat, const TVector& pLoc)
 {
 	*Get_Matrix3() = pMat;
@@ -171,6 +171,18 @@ inline bool TMatrix4::operator==(const TMatrix4& src) const
 	if (rl != src.rl)
 		return false;
 	return true;
+}
+
+inline void TMatrix3::InsertScale(const TVector& vSrc) // FUNCTION: SHH 0x107af350
+{
+	rx *= vSrc.x;
+	ry *= vSrc.y;
+	rz *= vSrc.z;
+}
+
+inline void TMatrix4::InsertScale(const TVector& vSrc)
+{
+	Get_Matrix3()->InsertScale(vSrc);
 }
 
 #endif

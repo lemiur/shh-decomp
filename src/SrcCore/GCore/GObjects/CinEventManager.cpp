@@ -8,7 +8,7 @@
 #include "GO.h"
 #include "../TGCoreInterface.h"
 #include "TXMLPropertyBinaryStream.hpp"
-
+#include "XMLDataLoader.h"
 // The macro expands one event type per line in the controller.
 #define CIN_EVENT(Name) \
 	if (!StrICmp(name, TCinEvent_##Name::XML_GetName())) \
@@ -127,17 +127,17 @@ void TCinEventTree::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH
 
 
 
+TCinEventTree* TCinEventTreeSerializer::Lock(const TFileName& resource) // FUNCTION: SHH 0x10742ba0
+{
+	TCinEventTree* pTree = new TCinEventTree;
+	if (!TXMLDataLoader::XML_Deserialize("AnimEventTree", *pTree, resource, true))
+	{
+		delete pTree;
+		return 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
+	return pTree;
+}
 
 
 
@@ -199,13 +199,13 @@ void TCinEventManager::InitInLevel() // FUNCTION: SHH 0x10742e30
 
 
 
-void TCinEventManager::Tick(float elapsed) // STUB: SHH 0x10742e50 // The reconstructed body still differs from retail in the compiler comparison.
+void TCinEventManager::Tick(float elapsed) // STUB: SHH 0x10742e50 // The tick conversion multiplies and truncates through a different SSE register.
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "CinEventManager");
 	m_elapsed += elapsed;
 
 
-	int tick = static_cast<int>(m_elapsed * static_cast<float>(TTickTime::m_tps));
+	int tick = static_cast<int>(static_cast<float>(TTickTime::m_tps) * m_elapsed);
 	for (int i = m_lastTick + 1; i <= tick; ++i)
 		m_pEventTree->FrameTick(i, m_pParent);
 
@@ -437,7 +437,7 @@ template void opt::Destroy<TCinMeshRenderLink*>(TCinMeshRenderLink*, TCinMeshRen
 // STUB: SHH 0x10747b70 ??$XML_ElementInstanceList@UTCinEventNode@@UTCinEventController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCinEventController@@AAU?$TArray@PAUTCinEventNode@@@@H@Z // Needs the original template body or its instantiating caller.
 // STUB: SHH 0x10747d70 ??$XML_ElementInstanceList@UTCinEventNode@@UTCinEventController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCinEventController@@AAU?$TArray@PAUTCinEventNode@@@@H@Z // Needs the original template body or its instantiating caller.
 
-// STUB: SHH 0x10742ba0 ?Lock@TCinEventTreeSerializer@@CAPAUTCinEventTree@@ABUTFileName@@@Z // Needs the event-tree loading or dispatch implementation.
+
 // STUB: SHH 0x10742c80 ?Create@TCinEventManager@@SAPAU1@ABUTFileName@@PAUIStreamedCinematicManager@@@Z // Needs the event-tree loading or dispatch implementation.
 // FUNCTION: SHH 0x107434b0 ??_ETCinEventTree@@UAEPAXI@Z
 // FUNCTION: SHH 0x107436a0 ??_GTCinEventNode@@UAEPAXI@Z

@@ -13,9 +13,9 @@
 #include "XMLSpecialFXManager.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "ICinematicsPlayer.h"
-
-
-
+#include "ICutscene.h"
+#include "ILetterBox.h"
+#define LETTERBOX_DEFAULT_SIZE 0.217f
 
 
 
@@ -661,21 +661,21 @@ void TCinEvent_LetterBoxControl::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 
 
 
+void TCinEvent_LetterBoxControl::Event_Trigger(IStreamedCinematicManager*) // FUNCTION: SHH 0x1074bfe0
+{
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_Enable)
+	{
+		ICutscene* pCutscene = ICutscene::GetCurrent();
+		if (pCutscene)
+			static_cast<ILetterBox*>(ILetterBox::GetSingleton())->Activate(true, m_Time, pCutscene->GetClosePercentage());
+		else
+			static_cast<ILetterBox*>(ILetterBox::GetSingleton())->Activate(true, m_Time, LETTERBOX_DEFAULT_SIZE);
+	}
+	else
+		static_cast<ILetterBox*>(ILetterBox::GetSingleton())->Activate(false, m_Time, LETTERBOX_DEFAULT_SIZE);
+}
 
 
 
@@ -754,12 +754,12 @@ TCinEvent_TextureSwap::TCinEvent_TextureSwap() : m_TextureNdx(0), m_MaterialNdx(
 
 
 
-
-
-
-
-
-
+void TCinEvent_TextureSwap::PreCache(IStreamedCinematicManager* pCine) // STUB: SHH 0x1074c620 // The resource-manager receiver and filename unwind use different stack slots.
+{
+	TFileName fileName(m_TextureName, LOWERCASE);
+	TResourceManager* pResourceManager = StdGetInterface()->base.pIF->pRes;
+	m_TextureHandle.m_pResBase = pResourceManager->PreCache(TIDString(fileName.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE, 0);
+}
 
 
 
@@ -1353,12 +1353,12 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 
 // STUB: SHH 0x1074bd00 ?Event_Trigger@TCinEvent_GhostLevelObject@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074be20 ?Event_StopPlaying@TCinEvent_GhostLevelObject@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074bfe0 ?Event_Trigger@TCinEvent_LetterBoxControl@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
+
 
 
 // STUB: SHH 0x1074c1c0 ?Event_Trigger@TCinEvent_ShowMaterial@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074c4e0 ?Init@TCinEvent_TextureSwap@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074c620 ?PreCache@TCinEvent_TextureSwap@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
+
 
 // STUB: SHH 0x1074c770 ?Event_Trigger@TCinEvent_TextureSwap@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 

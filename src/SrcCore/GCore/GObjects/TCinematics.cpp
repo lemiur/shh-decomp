@@ -280,32 +280,32 @@ TCinematic* TCinematics::GetCinematic(int nIndex) // FUNCTION: SHH 0x107b1e90
 	return m_aCinematicList[nIndex];
 }
 
+int TCinematics::Find(const char* pszItem) // FUNCTION: SHH 0x107b1ec0
+{
+	int nIndex = -1;
+	const char* pszName = pszItem;
+	if (!StrLen(pszItem))
+	{
+		if (m_aCinematicList.Length() == 1)
+			nIndex = 0;
+		else
+			pszName = "Default";
+	}
 
+	if (nIndex == -1)
+	{
+		for (int i = 0, count = m_aCinematicList.Length(); i < count; ++i)
+		{
+			if (m_aCinematicList[i]->m_strName == pszName)
+			{
+				nIndex = i;
+				break;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return nIndex;
+}
 
 
 
@@ -514,15 +514,49 @@ void TCinematics::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int 
 	}
 }
 
+// FUNCTION: SHH 0x107b3f00 ??$?6PAUTCinematic@@@@YAAAUTArchive@@AAU0@AAU?$TArray@PAUTCinematic@@@@@Z
+void TCinematics::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107b2b80
+{
+	if (aArchive.IsReading())
+	{
+		ClearAndDelete(m_aCinematicList);
+	}
 
+	aArchive << m_aCinematicList;
 
+	if (aArchive.IsReading())
+	{
+		for (int i = 0, nCount = m_aCinematicList.Length(); i < nCount; ++i)
+		{
+			m_aCinematicList[i]->m_pCineEventData = &m_aCineEventData;
+			m_aCinematicList[i]->OnPropChanged();
+		}
+	}
+}
 
 
+TArchive& operator<<(TArchive& aArchive, TCinematics*& pCinematics) // STUB: SHH 0x107b2c60
+{
+	bool bValid = pCinematics;
 
+	if (aArchive.IsReading())
+	{
+		delete pCinematics;
+		pCinematics = 0;
+	}
 
+	aArchive << bValid;
 
+	if (bValid)
+	{
+		if (aArchive.IsReading() && !pCinematics)
+			pCinematics = new TCinematics;
 
+		pCinematics->Serialize(aArchive);
+	}
 
+	return aArchive;
+}
 
 
 
@@ -532,64 +566,30 @@ void TCinematics::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int 
 
 
 
+bool TCinematics::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x107b2da0
+{
+	bool bTag = aArchive.Tag("TCinematics");
+	ASSERTMSG(bTag, "Tag error with TCinematics when serializing save game");
+	if (!bTag)
+		return false;
 
+	aArchive << m_cinematicSpeed;
+	aArchive << m_bPositionLocked;
+	aArchive << m_bOrientationLocked;
+	aArchive << m_nCurrentCinematic;
+	aArchive << m_aCineEventData.m_fLastParentTime;
+	aArchive << m_aCineEventData.m_fTime;
+	aArchive << m_aCineEventData.m_fTimeScale;
+	m_aCineEventData.m_tmInitial.Serialize(aArchive);
 
+	// Keep the reserved vector field in the original save-game layout.
+	TVector dummy(0.0f, 0.0f, 0.0f);
+	aArchive << dummy;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	int id = m_aCineEventData.m_pObject->GetID();
+	aArchive << id;
+	return true;
+}
 
 
 

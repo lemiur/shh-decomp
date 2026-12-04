@@ -124,174 +124,174 @@ bool TCine_Event::IsValidEvent(int nEventType) // FUNCTION: SHH 0x10776e30
 		(nEventType > InstantBegin && nEventType < InstantEnd) ||
 		(nEventType > ScrollingTextureBegin && nEventType < ScrollingTextureEnd);
 }
+TCine_Event* TCine_Event::NewEvent(int nEventType) // STUB: SHH 0x10776ea0 // The switch and assert agree, but retail has a larger frame around the allocation calls.
+{
+	TCine_Event* pEvent = 0;
+	switch (nEventType)
+	{ // Legacy IDs share the same allocation paths.
+	case 1:
+	case 1001:
+		pEvent = TCine_Position::Alloc();
+		break;
 
 
+	case 2:
+	case 1002:
+		pEvent = TCine_Rotation::Alloc();
+		break;
 
 
+	case 9:
+	case 1009:
+		pEvent = TCine_LocalRotation::Alloc();
+		break;
 
 
+	case 8:
+	case 1008:
+		pEvent = TCine_Scale::Alloc();
+		break;
 
 
+	case -1:
+	case 20001:
+		pEvent = TCine_Trigger::Alloc();
+		break;
 
 
+	case -2:
+	case 20002:
+		pEvent = TCine_SequenceTrigger::Alloc();
+		break;
 
 
+	case -3:
+	case 10001:
+		pEvent = TCine_AnimationTrigger::Alloc();
+		break;
 
 
+	case -4:
+	case 20003:
+		pEvent = TCine_FacialTrigger::Alloc();
+		break;
 
 
+	case -7:
+	case 20006:
+		pEvent = TCine_FacialTriggerExt::Alloc();
+		break;
 
 
+	case 3:
+	case 1003:
+		pEvent = TCine_FOV::Alloc();
+		break;
 
 
+	case 6:
+	case 1006:
+		pEvent = TCine_TimeScale::Alloc();
+		break;
 
 
+	case 7:
+	case 1007:
+		pEvent = TCine_Alpha::Alloc();
+		break;
 
 
+	case 4:
+	case 1004:
+		pEvent = TCine_Fade::Alloc();
+		break;
 
 
+	case 5:
+	case 1005:
+		pEvent = TCine_LookAt::Alloc();
+		break;
 
 
+	case -5:
+	case 20004:
+		pEvent = TCine_CharInterpReset::Alloc();
+		break;
 
 
+	case -6:
+	case 20005:
+		pEvent = TCine_Dialog::Alloc();
+		break;
 
 
+	case -8:
+	case 20007:
+		pEvent = TCine_Ghost::Alloc();
+		break;
 
 
+	case 20008:
+		pEvent = TCine_SequenceSwitch::Alloc();
+		break;
 
 
+	default:
+		ASSERTMSG(false, "Invalid cinematic event!");
+		break;
 
 
+	case 30001:
+		pEvent = TCine_DiffusePosition::Alloc();
+		break;
 
+	case 30002:
+		pEvent = TCine_DiffuseRotation::Alloc();
+		break;
 
+	case 30003:
+		pEvent = TCine_DiffuseScale::Alloc();
+		break;
 
+	case 30004:
+		pEvent = TCine_SpecularPosition::Alloc();
+		break;
 
+	case 30005:
+		pEvent = TCine_SpecularRotation::Alloc();
+		break;
 
+	case 30006:
+		pEvent = TCine_SpecularScale::Alloc();
+		break;
 
+	case 30007:
+		pEvent = TCine_NormalPosition::Alloc();
+		break;
 
+	case 30008:
+		pEvent = TCine_NormalRotation::Alloc();
+		break;
 
+	case 30009:
+		pEvent = TCine_NormalScale::Alloc();
+		break;
 
+	case 30010:
+		pEvent = TCine_AlphaPosition::Alloc();
+		break;
 
+	case 30011:
+		pEvent = TCine_AlphaRotation::Alloc();
+		break;
 
+	case 30012:
+		pEvent = TCine_AlphaScale::Alloc();
 
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pEvent;
+}
 
 
 TFactoryBase* TCine_Event::GetFactoryBase() // FUNCTION: SHH 0x10777260
@@ -332,7 +332,7 @@ void TCine_Event::OnMapUnload() // FUNCTION: SHH 0x107772d0
 
 
 
-void TCine_Event::Init() // STUB: SHH 0x10777310
+void TCine_Event::Init() // STUB: SHH 0x10777310 // The persistent-data initialization inlines differently and changes the frame.
 {
 	TPersistentDataPrim::DebugLog("TPersistentData init", __FILE__, __LINE__);
 	if (TPersistentData<TCine_EventPersistent>::Init())
@@ -349,7 +349,7 @@ void TCine_Event::Init() // STUB: SHH 0x10777310
 
 
 
-void TCine_Event::Deinit() // STUB: SHH 0x107773a0
+void TCine_Event::Deinit() // STUB: SHH 0x107773a0 // The retail persistent-data deinitialization reserves a larger frame.
 {
 	TPersistentDataPrim::DebugLog("TPersistentData deinit", __FILE__, __LINE__);
 	TPersistentData<TCine_EventPersistent>::Deinit();
@@ -369,7 +369,7 @@ void TCine_Event::RemoveEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x10777460
 	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Remove(pEvent->GetID());
 }
 
-TCine_Event* TCine_Event::FindEvent(int nID) // STUB: SHH 0x107774b0
+TCine_Event* TCine_Event::FindEvent(int nID) // STUB: SHH 0x107774b0 // The persistent hash lookup reserves additional stack storage in retail.
 {
 	return TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Find(nID);
 }
@@ -902,63 +902,63 @@ bool TCine_Scale::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10778
 
 
 
+void TCine_Trigger::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10778a50
+{
+	TCine_Event::Serialize(aArchive);
 
+	if (aArchive.IsReading())
+	{
+		if (aArchive.version >= 0x42001)
+		{
+			int nObjectCount;
+			aArchive << nObjectCount;
+			m_dTriggerObjects.SetLength(nObjectCount, IInstancePtr<IObject>());
 
+			for (int i = 0; i < nObjectCount; ++i)
+			{
+				int nID;
+				aArchive << nID;
+				m_dTriggerObjects[i] = IInstancePtr<IObject>(nID);
+			}
+		}
+		else
+		{
+			int nID;
+			aArchive << nID;
+			m_dTriggerObjects.Add(IInstancePtr<IObject>(nID));
+		}
 
+		m_bObjectArrayContainsIDs = true;
+	}
+	else
+	{
+		int nObjectCount = 0;
+		for (int i = 0; i < m_dTriggerObjects.Length(); ++i)
+		{
+			if (m_dTriggerObjects[i])
+				++nObjectCount;
+		}
 
+		aArchive << nObjectCount;
 
+		for (int i = 0; i < m_dTriggerObjects.Length(); ++i)
+		{
+			if (m_dTriggerObjects[i])
+			{
+				int nID = m_dTriggerObjects[i]->GetID();
+				aArchive << nID;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (aArchive.version > 0x41006)
+		aArchive << m_bUntrigger;
+	if (aArchive.version > 0x51003)
+	{
+		aArchive << m_bDontTriggerWhenSkipping;
+		aArchive << m_bUntriggerAtEndOfCutscene;
+	}
+}
 
 
 
@@ -1062,15 +1062,21 @@ void TCine_Trigger::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned in
 	}
 }
 
+TString TCine_Trigger::GetValue() // FUNCTION: SHH 0x10779020
+{
 
-
-
-
-
-
-
-
-
+	if (m_dTriggerObjects.Length() > 0)
+	{
+		if (m_dTriggerObjects.Length() == 1)
+		{
+			return TString("%s (%d)%s", m_dTriggerObjects.At(0)->m_instanceName.ToCharPtr(), m_dTriggerObjects.At(0)->GetID(), m_bUntrigger ? " [Untrigger]" : "");
+		}
+		else
+			return TString("[%d objects] %s", m_dTriggerObjects.Length(), m_bUntrigger ? " [Untrigger]" : "");
+	}
+	else
+		return TString("Undefined (-1)");
+}
 
 
 
@@ -1492,16 +1498,16 @@ bool TCine_AnimationTrigger::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: 
 
 
 
-
-
-
-
-
-
-
-
-
-
+void TCine_AnimationTrigger::Prop_Serialize() // FUNCTION: SHH 0x1077a5f0
+{
+	TCine_Event::Prop_Serialize();
+	UpdateAnimationArray(0);
+	Prop_AddDataDrpStr("Animation Name", m_strAnimationName, 0, m_aAnimationArray)->SetHelpText("Name of animimation to play.");
+	Prop_AddFlt("Tween Time", m_fTweenSecs, 0, 0.0f, 100.0f)->SetHelpText("The time in seconds to merge into the next animation.");
+	Prop_AddInt("Skip Frames", m_nSkipFrames, 0, 0, INT_MAX);
+	Prop_AddFlt("Script Speed Scale", m_fScriptSpeedScale, 0, 0.01f, 50.0f);
+	Prop_AddBool("Disable Auto Speed Adjustment", m_bDisableAutomaticPlaybackSpeedAdjustment, 0);
+}
 
 
 void TCine_AnimationTrigger::UpdateAnimationArray(TCinematic* pCinematic) // FUNCTION: SHH 0x1077a720
@@ -1583,25 +1589,25 @@ bool TCine_FacialTrigger::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH
 	return pTrigger ? StrICmp(*pTrigger->m_strFacialName, *m_strFacialName) == 0 && pTrigger->m_fTweenTime == m_fTweenTime && pTrigger->m_fDuration == m_fDuration : false;
 }
 
+void TCine_FacialTrigger::Prop_Serialize() // FUNCTION: SHH 0x1077aa60
+{
+	TCine_Event::Prop_Serialize();
 
+	struct TInline
+	{
+		static int StringCompare(const char* const* pLeft, const char* const* pRight) // FUNCTION: SHH 0x1077ab80
+		{
+			return StrICmp(*pLeft, *pRight);
+		}
+	};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TArray<const char*> names;
+	ICharacter::GetMeshAnimExpressionList(names);
+	names.Sort(TInline::StringCompare);
+	Prop_AddDrpStr("Facial Name", m_strFacialName, 0, names)->SetHelpText("The facial animation to play.");
+	Prop_AddFlt("Tween Time", m_fTweenTime, 0, 0.0f, 100.0f)->SetHelpText("The time in seconds to merge into the next facial animation.");
+	Prop_AddFlt("Duration", m_fDuration, 0, 0.0f, 100000.0f)->SetHelpText("The time in seconds to hold the facial animation.");
+}
 
 
 
@@ -1622,69 +1628,69 @@ TCine_FacialTriggerExt::TCine_FacialTriggerExt() // STUB: SHH 0x1077aba0 // Bloc
 	m_nPriorityEyes = m_nPriorityEyebrows = m_nPriorityEyeballs = m_nPriorityMouth = 5;
 }
 
+TCine_FacialTriggerExt::TCine_FacialTriggerExt(const TCine_FacialTriggerExt& aCineTrigger) // FUNCTION: SHH 0x1077ad60
+	: TPropertyDef<TCine_FacialTriggerExt, TCine_Instant>(aCineTrigger)
+{
+	m_strEyes = aCineTrigger.m_strEyes;
+	m_strEyeballs = aCineTrigger.m_strEyeballs;
+	m_strEyebrows = aCineTrigger.m_strEyebrows;
+	m_strMouth = aCineTrigger.m_strMouth;
+	m_fTweenEyes = aCineTrigger.m_fTweenEyes;
+	m_fTweenEyeballs = aCineTrigger.m_fTweenEyeballs;
+	m_fTweenEyebrows = aCineTrigger.m_fTweenEyebrows;
+	m_fTweenMouth = aCineTrigger.m_fTweenMouth;
+	m_fHoldEyes = aCineTrigger.m_fHoldEyes;
+	m_fHoldEyeballs = aCineTrigger.m_fHoldEyeballs;
+	m_fHoldEyebrows = aCineTrigger.m_fHoldEyebrows;
+	m_fHoldMouth = aCineTrigger.m_fHoldMouth;
+	m_fWeightEyes = aCineTrigger.m_fWeightEyes;
+	m_fWeightEyeballs = aCineTrigger.m_fWeightEyeballs;
+	m_fWeightEyebrows = aCineTrigger.m_fWeightEyebrows;
+	m_fWeightMouth = aCineTrigger.m_fWeightMouth;
+	m_nPriorityEyes = aCineTrigger.m_nPriorityEyes;
+	m_nPriorityEyeballs = aCineTrigger.m_nPriorityEyeballs;
+	m_nPriorityEyebrows = aCineTrigger.m_nPriorityEyebrows;
+	m_nPriorityMouth = aCineTrigger.m_nPriorityMouth;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCine_FacialTriggerExt::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077af20
+{
+	TCine_Event::Serialize(aArchive);
+	if (aArchive.version > 0x50004)
+	{
+		aArchive << m_strEyes; aArchive << m_strEyebrows;
+		aArchive << m_strEyeballs; aArchive << m_strMouth;
+		aArchive << m_fTweenEyes; aArchive << m_fTweenEyebrows;
+		aArchive << m_fTweenEyeballs; aArchive << m_fTweenMouth;
+	}
+	if (aArchive.version > 0x5200c)
+	{
+		aArchive << m_fHoldEyes; aArchive << m_fHoldEyebrows;
+		aArchive << m_fHoldEyeballs; aArchive << m_fHoldMouth;
+		aArchive << m_fWeightEyes; aArchive << m_fWeightEyebrows;
+		aArchive << m_fWeightEyeballs; aArchive << m_fWeightMouth;
+		if (aArchive.version <= 0x90032)
+		{
+			unsigned char bPriorityEyes = static_cast<unsigned char>(m_nPriorityEyes);
+			unsigned char bPriorityEyebrows = static_cast<unsigned char>(m_nPriorityEyebrows);
+			unsigned char bPriorityEyeballs = static_cast<unsigned char>(m_nPriorityEyeballs);
+			unsigned char bPriorityMouth = static_cast<unsigned char>(m_nPriorityMouth);
+			aArchive << bPriorityEyes; aArchive << bPriorityEyebrows;
+			aArchive << bPriorityEyeballs; aArchive << bPriorityMouth;
+			m_nPriorityEyes = bPriorityEyes;
+			m_nPriorityEyebrows = bPriorityEyebrows;
+			m_nPriorityEyeballs = bPriorityEyeballs;
+			m_nPriorityMouth = bPriorityMouth;
+		}
+		else
+		{
+			aArchive << m_nPriorityEyes;
+			aArchive << m_nPriorityEyebrows;
+			aArchive << m_nPriorityEyeballs;
+			aArchive << m_nPriorityMouth;
+		}
+	}
+}
 
 
 TString TCine_FacialTriggerExt::GetValue() // FUNCTION: SHH 0x1077b1a0
@@ -1732,38 +1738,38 @@ bool TCine_FacialTriggerExt::DoEvent(IObject* pOwner, float fBeginTime, float fE
 	return false;
 }
 
+bool TCine_FacialTriggerExt::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077b330
+{
+	bool bEqual = false;
+	TCine_FacialTriggerExt* pTrigger = rtti_cast<TCine_FacialTriggerExt>(pEvent);
 
+	if (pTrigger
+		&& StrICmp(*pTrigger->m_strEyebrows, *m_strEyebrows) == 0
+		&& StrICmp(*pTrigger->m_strEyeballs, *m_strEyeballs) == 0
+		&& StrICmp(*pTrigger->m_strEyes, *m_strEyes) == 0
+		&& StrICmp(*pTrigger->m_strMouth, *m_strMouth) == 0
+		&& pTrigger->m_fTweenEyeballs == m_fTweenEyeballs
+		&& pTrigger->m_fTweenEyebrows == m_fTweenEyebrows
+		&& pTrigger->m_fTweenEyes == m_fTweenEyes
+		&& pTrigger->m_fTweenMouth == m_fTweenMouth
+		&& pTrigger->m_fHoldEyeballs == m_fHoldEyeballs
+		&& pTrigger->m_fHoldEyebrows == m_fHoldEyebrows
+		&& pTrigger->m_fHoldEyes == m_fHoldEyes
+		&& pTrigger->m_fHoldMouth == m_fHoldMouth
+		&& pTrigger->m_fWeightEyeballs == m_fWeightEyeballs
+		&& pTrigger->m_fWeightEyebrows == m_fWeightEyebrows
+		&& pTrigger->m_fWeightEyes == m_fWeightEyes
+		&& pTrigger->m_fWeightMouth == m_fWeightMouth
+		&& pTrigger->m_nPriorityEyeballs == m_nPriorityEyeballs
+		&& pTrigger->m_nPriorityEyebrows == m_nPriorityEyebrows
+		&& pTrigger->m_nPriorityEyes == m_nPriorityEyes
+		&& pTrigger->m_nPriorityMouth == m_nPriorityMouth)
+	{
+		bEqual = true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bEqual;
+}
 
 
 
@@ -1972,10 +1978,6 @@ void TCine_Dialog::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077bb00
 
 
 
-
-
-
-
 	if (aArchive.version > 0x42011)
 	{
 		aArchive << m_strType;
@@ -1989,6 +1991,86 @@ void TCine_Dialog::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077bb00
 		aArchive << m_bUseDialogueEngineCamera;
 	}
 }
+bool TCine_Dialog::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x1077bbc0
+{
+	if (IStandard->base.pIF->pStaticParams && !TGO::Cine_IsCutsceneSkipping())
+	{
+		if (m_nPlayingThread && !TGO::Interface_DialogueEngine()->IsThreadPlaying(m_nPlayingThread))
+			m_nPlayingThread = 0;
+
+		if (!m_nPlayingThread)
+		{
+			TString temp;
+
+			m_nPlayingThread = TGO::Interface_DialogueEngine()->PlayDialog(0, m_strType, m_strLineTag, m_strListenerTag, m_strSpeakerTag, temp);
+
+
+
+
+			if (m_nPlayingThread)
+			{
+				enum { THREAD_FREEZE_CINEMATIC = 0x01000000, THREAD_CGC = 0x02000000 }; // Names inferred from the cinematic fields and IsCGCPlaying.
+				int nFlags = 0;
+				if (m_bFreezeCinematic)
+					nFlags |= THREAD_FREEZE_CINEMATIC;
+				if (m_bUseDialogueEngineCamera)
+					nFlags |= THREAD_CGC;
+				TGO::Interface_DialogueEngine()->SetThreadFlags(m_nPlayingThread, nFlags);
+			}
+		}
+	}
+
+
+
+
+
+
+	return false;
+}
+bool TCine_Dialog::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077bd00
+{
+	TCine_Dialog* pCineDialog = rtti_cast<TCine_Dialog>(pEvent);
+	return pCineDialog ? m_strType == pCineDialog->m_strType && m_strSpeakerTag == pCineDialog->m_strSpeakerTag && m_strListenerTag == pCineDialog->m_strListenerTag && m_strLineTag == pCineDialog->m_strLineTag : false;
+}
+
+
+TString TCine_Dialog::GetValue() // FUNCTION: SHH 0x1077be70
+{
+	TString strReturn;
+
+	if (!m_strType.IsEmpty())
+	{
+		strReturn.Append(TString("[%s] ", *m_strType));
+	}
+
+	if (!m_strSpeakerTag.IsEmpty())
+	{
+		strReturn.Append(TString("Speaker: %s", *m_strSpeakerTag));
+	}
+
+	if (!m_strLineTag.IsEmpty())
+	{
+		if (!strReturn.IsEmpty())
+		{
+			strReturn.Append(", ");
+		}
+		strReturn.Append(TString("Line: %s", *m_strLineTag));
+	}
+
+	if (!m_strListenerTag.IsEmpty())
+	{
+		if (!strReturn.IsEmpty())
+		{
+			strReturn.Append(", ");
+		}
+		strReturn.Append(TString("Listener: %s", *m_strListenerTag));
+	}
+
+
+	return strReturn;
+}
+
+
 
 
 void TCine_SequenceSwitch::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // STUB: SHH 0x1077c520 // Retail retains more stack storage around the hash lookup.
@@ -3589,40 +3671,6 @@ void TCine_Trigger::Prop_Serialize() // FUNCTION: SHH 0x10779350
 	Prop_AddBool("Untrigger", m_bUntrigger, 0)->SetHelpText("True mean it will untrigger.  False means it will trigger.");
 	Prop_AddBool("Don't Trigger When Skipping", m_bDontTriggerWhenSkipping, 0);
 	Prop_AddBool("Untrigger At End Of Cutscene", m_bUntriggerAtEndOfCutscene, 0);
-}
-
-bool TCine_Dialog::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x1077bbc0
-{
-	enum { THREAD_FREEZE_CINEMATIC = 0x01000000, THREAD_CGC = 0x02000000 }; // Names inferred from the corresponding event fields.
-	if (IStandard->base.pIF->pStaticParams && !TGO::Cine_IsCutsceneSkipping())
-	{
-		if (m_nPlayingThread && !TGO::Interface_DialogueEngine()->IsThreadPlaying(m_nPlayingThread))
-			m_nPlayingThread = 0;
-
-		if (!m_nPlayingThread)
-		{
-			TString temp;
-			m_nPlayingThread = TGO::Interface_DialogueEngine()->PlayDialog(0, m_strType, m_strLineTag, m_strListenerTag, m_strSpeakerTag, temp);
-			if (m_nPlayingThread)
-			{
-				int nFlags = 0;
-				if (m_bFreezeCinematic)
-					nFlags |= THREAD_FREEZE_CINEMATIC;
-				if (m_bUseDialogueEngineCamera)
-					nFlags |= THREAD_CGC;
-				TGO::Interface_DialogueEngine()->SetThreadFlags(m_nPlayingThread, nFlags);
-			}
-		}
-	}
-	return false;
-}
-
-bool TCine_Dialog::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077bd00
-{
-	TCine_Dialog* pDialog = rtti_cast<TCine_Dialog>(pEvent);
-
-	return pDialog ? m_strType == pDialog->m_strType && m_strSpeakerTag == pDialog->m_strSpeakerTag &&
-		m_strListenerTag == pDialog->m_strListenerTag && m_strLineTag == pDialog->m_strLineTag : false;
 }
 
 void TCine_Dialog::Prop_Serialize() // FUNCTION: SHH 0x1077c1b0

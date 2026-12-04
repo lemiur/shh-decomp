@@ -84,4 +84,11 @@ inline float MATan(const float pX, const float pY)
 		return angle;
 }
 
+float MathWrapFloat(float fValue, float fTotal);
+
+inline float MathWrapRangeFloat(float fValue, float fBegin, float fEnd)
+{
+	return MathWrapFloat(fValue - fBegin, fEnd - fBegin) + fBegin;
+}
+
 #endif
