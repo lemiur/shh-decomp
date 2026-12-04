@@ -2,7 +2,7 @@
 #include "AIWorldState.h"
 #include "AITools.h"
 #include "GObjects/AI.h"
-
+#include "AIWorkingMemory.h"
 
 
 
@@ -187,17 +187,17 @@ void TAIGoalAmbush::HandleBuildPlanFailure() // FUNCTION: SHH 0x10684e20
 	ClearTasks(true);
 }
 
-void TAIGoalAmbush::ClearTasks(bool bForceClear) // STUB: SHH 0x10684e50
+void TAIGoalAmbush::ClearTasks(bool bForceClear) // FUNCTION: SHH 0x10684e50
 {
 
 
-	// Recover the retail control flow and call sites.
-
-
-
-
-
-
+	if (bForceClear || !m_bScripted)
+	{
+		TAIWMFact factQuery;
+		factQuery.SetFactType(FACT_Task, 1.0f);
+		factQuery.SetTaskType(TASK_Ambush, 1.0f);
+		m_pAI->GetWorkingMemory()->ClearWMFacts(factQuery);
+	}
 }
 
 

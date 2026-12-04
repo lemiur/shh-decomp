@@ -1,10 +1,10 @@
 #include "AIActionMoveInCoverRegion.h"
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
-
-
-
-
+#include "AIStateGoto.h"
+#include "AIWorldState.h"
+#include "AITools.h"
+#include "GObjects/IObject.h"
 
 
 
@@ -107,31 +107,31 @@ bool TAIActionMoveInCoverRegion::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x106
 	return true;
 }
 
-void TAIActionMoveInCoverRegion::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // STUB: SHH 0x1067d3f0
+void TAIActionMoveInCoverRegion::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x1067d3f0
 {
 
-	// Recover the activation and state-machine calls.
+	TAIWorldStateProperty* pProp = pAI->GetWorldState()->GetWSProp(WSK_AtNode);
+
+	if (pProp)
+	{
+
+
+		IObject* pObject = TAITools::GetObject(pProp->m_hWSValue);
+
+		pAI->SetState(STATE_Goto);
+		TAIStateGoto* pState = static_cast<TAIStateGoto*>(pAI->GetActiveState(STATE_Goto));
+		if (pState)
+		{
 
 
 
+			pState->SetDestHintCombat(pObject->id, 0, true);
+		}
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Parent::ActivateAction(pAI, worldStateGoal);
 }
 
 bool TAIActionMoveInCoverRegion::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067d470
