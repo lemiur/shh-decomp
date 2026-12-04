@@ -113,7 +113,6 @@ public:
 
 struct TCamComAnimatedCameraState
 {
-	TCamComAnimatedCameraState();
 	TCamComAnimatedCameraState()
 		: m_state(STATE_IDLE), m_lastPos(0.0f, 0.0f, 0.0f), m_lastFoc(0.0f, 0.0f, 0.0f),
 		  m_lastFOV(60.0f), m_animTotal(0.0f), m_animToDurRatio(0.0f), m_animElapsed(0.0f),

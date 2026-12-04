@@ -428,5 +428,4 @@ inline float TCinematic::GetLastEventTime() const
 {
 	return m_lastEventTime;
 }
-inline IObject* TCinematic::GetOwner() { return m_pCineEventData->m_pObject; }
 #endif

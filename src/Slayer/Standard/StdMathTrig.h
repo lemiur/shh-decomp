@@ -75,7 +75,6 @@ bool MValidFloat(float value);
 
 float MACos(const float value);
 float MASin(const float value);
-float MASin(float value);
 inline float MATan(const float pX, const float pY)
 {
 	float angle = atan2f(pY, pX);
