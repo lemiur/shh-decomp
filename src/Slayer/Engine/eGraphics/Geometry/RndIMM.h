@@ -27,6 +27,13 @@ struct TRndImmStreamFormat
 	void SetStreamFormat(TRndVtxFormat* pVtxFormat, unsigned short streamID);
 };
 
+struct TRndImmVtxFormat
+{
+	TRndVtxFormat* m_pVtxFormat;
+	TRndImmStreamFormat m_streamData;
+	void Destroy() { m_pVtxFormat = 0; }
+};
+
 struct TRndImmStreamAPI : public TRndImmPlatformStream
 {
 	void SetPosition(const TVector& position);
@@ -62,7 +69,9 @@ struct TRndImmGeometry : public TRndDynamicRenderable
 {
 private:
 	friend struct TRndInstancedImmGeometry;
+	friend struct TRndImmGeometryBatch;
 	static TRndImmHandleCoordinator s_handleCoordinator[];
+	static TRndImmVtxFormat s_vtxFormats[];
 	static TRndImmMaterial* CreateMaterial(TRndTexture*, unsigned int, TRndFinalBlendType, TRndAlphaTestType, float);
 	void SetMaterial(const TResource<TRndMaterial>&, TRndImmMaterial*);
 	void FreeMaterial();
