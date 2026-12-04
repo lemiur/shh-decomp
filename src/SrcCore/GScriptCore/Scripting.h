@@ -198,7 +198,7 @@ struct TBitField
 	void Set(unsigned int bit);
 	void Set(unsigned int a, unsigned int b) { Set(a); Set(b); }
 	bool IsSet(unsigned int bit) const;
-	void Clear() { MemSet(m_BitArray, 0, sizeof(m_BitArray)); }
+	void Clear() { MemSet(m_BitArray, 0, sizeof(m_BitArray)); } void SetAll() { MemSet(m_BitArray, -1, sizeof(m_BitArray)); }
 	bool operator==(const TBitField& other) const
 	{
 		bool equal = false;
