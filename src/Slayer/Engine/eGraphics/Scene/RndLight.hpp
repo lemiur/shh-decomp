@@ -166,7 +166,7 @@ public:
 	void SetAttenuationType(TRndLightAttenuationType attenuationType, float power);
 	void SetBiasScale(const float);
 	void SetTexture(TResource<TRndTexture>);
-	TResource<TRndTexture>& GetTexture();
+	TResource<TRndTexture>& GetTexture() { return m_pTexture; }
 	static void ResetProjectors();
 	virtual TRndLightTechnique GetTechnique() { return RND_LIGHT_TECHNIQUE_PROJECTOR; }
 };

@@ -41,7 +41,7 @@ struct ILevelProperties : public IInstance /* +0x0 */ {
 	void Segment_SkipDebugDelay(); // ilevelproperties.cpp:534
 	void QueryStreamInfo(TArray<TString>& dString, TArray<bool>& dActive); // ilevelproperties.cpp:549
 	virtual void SerializeProperties(TArchive& aArchive); // override, ilevelproperties.cpp:143
-	static ILevelProperties* GetGlobalInstance(); // ilevelproperties.h:104
+	static ILevelProperties* GetGlobalInstance() { return s_globalInstance; } // ilevelproperties.h:104
 	static void SetGlobalInstance(ILevelProperties* p); // ilevelproperties.h:105
 	TString m_strMYSFile; /* +0x034 */
 	TString dialogueFile; /* +0x038 */

@@ -1390,87 +1390,87 @@ void TRndPortalAgent::ResetLightAssociations() // FUNCTION: SHH 0x11111750
 }
 
 
-void TRndPortalAgent::CleanLightCache(TRndLight* pLight) // STUB: SHH 0x111117a0 // The light cache and batch association path is incomplete.
+void TRndPortalAgent::CleanLightCache(TRndLight* pLight) // FUNCTION: SHH 0x111117a0
 {
 
 
+	TRndSceneLinkPairManager* pSectorMgr = pLight->m_pSectorCache;
 
+	if (pSectorMgr)
+	{
+		TRndSceneLinkPair* pSectorLink = pSectorMgr->GetHead();
 
 
+		while (pSectorLink)
+		{
+			TRndSceneLinkManager* pLinkMngr = static_cast<TRndSceneLinkManager*>(pSectorLink->m_pData1);
+			TRndSceneLink* pLightLink = static_cast<TRndSceneLink*>(pSectorLink->m_pData2);
 
 
+			pLinkMngr->RemoveLink(pLightLink);
 
 
+			s_linkPool.Free(pLightLink);
 
+			pSectorMgr->RemoveLink(pSectorLink);
+			s_linkPairPool.Free(pSectorLink);
+			pSectorLink = pSectorLink->m_pNext;
+		}
 
 
 
+		pSectorMgr->Clear();
+	}
 
+	else
+	{
+		for (int i = 0; i < s_sectorCnt; ++i)
+		{
 
+			TRndSceneLinkManager& linkMngr = s_pSector[i]->m_smStaticLightList;
+			TRndSceneLink* pLightLink = linkMngr.BeginIterator();
 
 
 
+			while (pLightLink)
+			{
+				TRndLight* pCachedLight = static_cast<TRndLight*>(pLightLink->m_pData);
 
+				if (pLight == pCachedLight)
+				{
+					linkMngr.DeleteElement();
+					s_linkPool.Free(pLightLink);
+				}
 
+				pLightLink = linkMngr.NextElement();
+			}
 
 
 
+			linkMngr.EndIterator();
+		}
+	}
 
 
+	TRndSceneLinkManager* pObjLinkMngr = pLight->m_pStaticCache;
+	if (pObjLinkMngr)
+	{
+		TRndSceneLink* pObjLink = pObjLinkMngr->GetHead();
+		while (pObjLink)
+		{
+			s_linkPool.Free(pObjLink);
+			pObjLink = pObjLink->m_pNext;
+		}
 
 
+		s_linkMgrPool.Free(pObjLinkMngr);
+	}
 
+	pLight->m_pStaticCache = 0;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pLight->m_flags & RND_LIGHT_FLAG_SUNLIGHT)
+		s_pSunLight = 0;
 }
 
 

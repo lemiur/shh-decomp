@@ -36,7 +36,7 @@ struct GSound {
 	void InvalidateHandle(); // gsound.cpp:366
 	bool IsPlaying(); // gsound.cpp:392
 	bool IsPreparing(); // gsound.cpp:398
-	bool Is3D() const; // gsound.h:117
+	bool Is3D() const { return mbIs3D; } // gsound.h:117
 	bool IsPaused(); // gsound.cpp:404
 	bool IsStopped(); // gsound.cpp:410
 	float GetElapsedTimeSincePlay(); // gsound.cpp:372
@@ -46,6 +46,8 @@ struct GSound {
 	TString& GetCueAndSoundBankName();
 	unsigned int GetSoundHandle() const { return mHandle; } // gsound.h:135
 	TString& GetSoundBankName();
+	unsigned int GetSoundHandle() const; // gsound.h:135
+	TString& GetSoundBankName() { return mszSoundBankName; }
 	TString& GetCueName() { return mszCueName; } // gsound.h:140
 	TString& GetSoundName(); // gsound.h:144
 private:

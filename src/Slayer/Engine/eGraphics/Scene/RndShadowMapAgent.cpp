@@ -748,27 +748,52 @@ void TRndShadowMapAgent::UnregisterProjector(TRndProjectorLight* pLight) // FUNC
 }
 
 
-void TRndShadowMapAgent::SynchronizeRegisteredProjectors() // STUB: SHH 0x11128e00 // The two registry lists still need the merge and animated texture update paths.
+void TRndShadowMapAgent::SynchronizeRegisteredProjectors() // STUB: SHH 0x11128e00 // The texture lookup inlines still reserve 0x50 bytes for the frame instead of 0x5c.
 {
 
 
+	// These bits invalidate the merged projector list and the color atlas.
+	enum { REBUILD_PROJECTOR_LIST = 1, REPACK_COLOR_ATLAS = 2, PROJECTOR_TEXTURE_CHANGED = 4 };
+	enum { PROJECTOR_TEXTURE_IN_ATLAS = 0x800, OMNI_PROJECTOR_FACES = 6 };
 
+	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_PROJECTORREGISTRY_PC));
 
 
+	TRndProjectorRegistry& mainThreadRegistry = s_projectorRegistry[0];
+	// R36: The PC build uses the main-thread registry for both input lists.
+	TRndProjectorRegistry& renderThreadRegistry = s_projectorRegistry[0];
+	TRndProjectorRegistry& mergedThreadRegistry = s_projectorRegistry[1];
+	unsigned int mergeState = mainThreadRegistry.m_mergeStateFlags | renderThreadRegistry.m_mergeStateFlags;
+	renderThreadRegistry.m_mergeStateFlags = 0;
+	mainThreadRegistry.m_mergeStateFlags = 0;
 
 
 
+	if (mergeState)
+	{
+		mergedThreadRegistry.m_ppRegisteredProjectors = &mergedThreadRegistry.m_pRegisteredProjectors;
+		mergedThreadRegistry.m_numRegisteredProjectors = 0;
 
 
+		TRndProjectorRegistry& threadRegistry = s_projectorRegistry[0];
+		TRndProjectorLight* pProjector = threadRegistry.m_pRegisteredProjectors;
 
 
+		while (pProjector)
+		{
+			TRndProjectorRegisteryLink& regSrcLink = pProjector->m_registryLink[0];
+			TRndProjectorRegisteryLink& regDestLink = pProjector->m_registryLink[1];
 
 
 
 
 
+			regDestLink.m_ppThis = mergedThreadRegistry.m_ppRegisteredProjectors;
+			regDestLink.m_pNext = 0;
 
 
+			*mergedThreadRegistry.m_ppRegisteredProjectors = pProjector;
+			mergedThreadRegistry.m_ppRegisteredProjectors = &regDestLink.m_pNext;
 
 
 
@@ -776,6 +801,14 @@ void TRndShadowMapAgent::SynchronizeRegisteredProjectors() // STUB: SHH 0x11128e
 
 
 
+			if (pProjector->m_type == RND_LIGHT_OMNI)
+			{
+				mergedThreadRegistry.m_numRegisteredProjectors += OMNI_PROJECTOR_FACES;
+			}
+			else
+			{
+				++mergedThreadRegistry.m_numRegisteredProjectors;
+			}
 
 
 
@@ -786,6 +819,8 @@ void TRndShadowMapAgent::SynchronizeRegisteredProjectors() // STUB: SHH 0x11128e
 
 
 
+			pProjector = regSrcLink.m_pNext;
+		}
 
 
 
@@ -818,86 +853,51 @@ void TRndShadowMapAgent::SynchronizeRegisteredProjectors() // STUB: SHH 0x11128e
 
 
 
+		mergedThreadRegistry.m_mergeStateFlags = REBUILD_PROJECTOR_LIST;
+	}
 
 
 
+	else if (mergedThreadRegistry.m_numRegisteredProjectors)
+	{
+		TRndProjectorLight* pProjector = mergedThreadRegistry.m_pRegisteredProjectors;
 
+		while (pProjector)
+		{
 
 
 
 
 
+			unsigned int numFaces = 1;
+			TRndProjectorLight** ppSubProjector = pProjector->m_pSubLight;
+			unsigned int& synchronizeFlags = pProjector->m_registryLink[1].m_synchronizeFlags;
+			if (pProjector->m_type == RND_LIGHT_OMNI)
+				numFaces = OMNI_PROJECTOR_FACES;
 
+			for (unsigned int i = 0; i < numFaces; ++i)
+			{
+				TRndProjectorLight* pSubProjector = *ppSubProjector++;
+				TRndTexture* pTexture = pSubProjector->GetTexture().GetPtr();
+				if (!pTexture)
+					continue;
 
+				pTexture->CalculateCurrentFrame();
 
 
+				if (pTexture->m_prevFrame != pTexture->m_curFrame)
+				{
+					pTexture->m_flags &= ~PROJECTOR_TEXTURE_IN_ATLAS;
+					synchronizeFlags |= PROJECTOR_TEXTURE_CHANGED;
+					mergedThreadRegistry.m_mergeStateFlags |= REPACK_COLOR_ATLAS;
+				}
+			}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			pProjector = pProjector->m_registryLink[1].m_pNext;
+		}
+	}
 
 }
 

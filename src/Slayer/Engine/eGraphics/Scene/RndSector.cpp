@@ -1,6 +1,6 @@
 #include "RndSector.h"
 #include "RndPortal.h"
-#include "RndConvexHull.h"
+#include "RndVolumetric.h"
 #include "RndReflectionPlane.h"
 #include "RndPortalAgent.h"
 #include "../Geometry/RndModel.h"
@@ -1541,31 +1541,31 @@ void TRndSector::ClearTemporaryFlags() // FUNCTION: SHH 0x110fb1d0 // The model 
 }
 
 
-void TRndSector::ClearSceneManagementFlags() // STUB: SHH 0x110fb230 // The sector data, bounds, or renderer ownership path is incomplete.
+void TRndSector::ClearSceneManagementFlags() // FUNCTION: SHH 0x110fb230
 {
+	unsigned int numModels = m_numModels;
+	TResource<TRndModel>* ppModel = m_pModels;
 
+	while (numModels--)
+	{
+		(*ppModel)->ClearSceneManagementFlags();
+		++ppModel;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// Mask of the sector visibility bits cleared when the scene is reset.
+	for (unsigned int i = 0; i < m_numVolumetrics; ++i)
+	{
+		m_pVolumetrics[i].m_smFlags.SetBits(0);
+	}
+	for (unsigned int i = 0; i < m_numReflectionPlanes; ++i)
+	{
+		m_pReflectionPlanes[i].m_smFlags.SetBits(0);
+	}
+	enum { SECTOR_VISIBILITY_RESET_FLAGS = 0x3e43 };
+	m_smFlags &= ~SECTOR_VISIBILITY_RESET_FLAGS;
+	m_smDynamicLightList.Clear();
+	m_smRenderableList.Clear();
+	m_conditionalRenderID = 0xff;
 }
 
 // FUNCTION: SHH 0x110fe960 ??_FTRndProjectorLight@@QAEXXZ
