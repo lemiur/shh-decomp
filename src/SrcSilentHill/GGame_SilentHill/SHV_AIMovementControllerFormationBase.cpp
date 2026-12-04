@@ -775,70 +775,70 @@ void TAIMovementControllerFormationBase::NotifyBypassed() // FUNCTION: SHH 0x10e
 
 
 
+bool TAIMovementControllerFormationBase::VerifyBestLeader(TAI* pAI) // FUNCTION: SHH 0x10e09390
+{
+	TAISquad* pSquad = pAI->GetCurrentSquad();
+	if (!pSquad)
+	{
+		return false;
+	}
 
 
 
 
 
+	const TArray<TAI*>& dSquadMembers = pSquad->GetSquadMembers();
+	const TVector& vDest = pAI->GetBrain()->Get_DestPos();
+	float fBestDist = FLT_MAX;
 
+	TAI* pBestLeader = NULL;
+	TAI* const* ppMember;
 
 
 
 
+	for (ppMember = dSquadMembers.Begin(); ppMember != dSquadMembers.End(); ++ppMember)
+	{
 
 
 
 
 
+		TAI* pMember = *ppMember;
+		if (!pMember->GetCharacter()->m_hackInitialized)
+			return false;
 
 
 
 
+		if (!IsValidParticipant(pMember, vDest))
+			continue;
+		if (m_dFormationSectors.At(0).IsSet(0x20) && pMember != pSquad->GetSquadLeader()) // NOTE: the flag name is not recorded.
+			continue;
 
 
 
 
 
 
+		float fDist = pMember->GetBrain()->Get_DistanceToDest();
+		if (fDist < fBestDist)
+		{
+			fBestDist = fDist;
+			pBestLeader = pMember;
+		}
 
 
+	}
 
+	if (pBestLeader != pAI)
+		return false;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_hFormationLeader = TAITools::GetAIObjectID(pAI);
+	return true;
+}
 
 
 

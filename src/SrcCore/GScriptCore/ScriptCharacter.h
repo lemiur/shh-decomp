@@ -919,6 +919,10 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 private:
 	void FindDefaultSequence();
 	void GatherMySequences(TArray<scripting::TSequence *>& sequences);
+public:
+	static int GetCurrentlyEvaluatingSlot() { return s_currentSlot; }
+	scripting::TStyle* GetRemappedSequence(short seqIndex) { return m_remappedAnims.At(seqIndex); }
+	float GetLengthModSpeed() { return m_lengthModSpeed; }
 };
 } // namespace scripting
 struct TAISquad;
