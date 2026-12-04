@@ -66,13 +66,13 @@ void char_script_PyramidHead::PreCache() // FUNCTION: SHH 0x10a5f680
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_PyramidHead);
 	c.SoundPreCache("pyramidhead");
 }
-void char_script_PyramidHead::InitScript() // STUB: SHH 0x10a5f6b0
+void char_script_PyramidHead::InitScript() // FUNCTION: SHH 0x10a5f6b0
 {
 	parent::InitScript(); SCRIPT_CHARACTER_CONTEXT(char_script_PyramidHead);
 	c.SoundCache("pyramidhead", -1);
 	c.Health_InitialSetup(100000.0f, 100000.0f);
 	c.Health_SetCritical(10.0f);
-	c.iWatchSeparator = 5;
+	c.iCurrentWatch = 5;
 }
 void char_script_PyramidHead::InitInLevel() // FUNCTION: SHH 0x10a5f720
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_PyramidHead); }

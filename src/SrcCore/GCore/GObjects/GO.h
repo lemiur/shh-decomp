@@ -13,7 +13,7 @@ struct SaveState {
 	bool Sound; /* +0x001 */
 	bool Dialog; /* +0x002 */
 	bool Music; /* +0x003 */
-	SaveState(bool game, bool sound, bool dialog, bool music); // go.h:168
+	SaveState(bool game, bool sound, bool dialog, bool music) : Game(game), Sound(sound), Dialog(dialog), Music(music) {} // go.h:168
 }; // sizeof 0x4
 
 
@@ -90,7 +90,7 @@ namespace physics { namespace tests { struct TWorldTraceOutput; } }
 struct TProximity
 {
 	TProximity() { ignoreProximity = true; } // go.h:108
-	TProximity(const TVector& _location, float _radius); // go.h:110
+	TProximity(const TVector& _location, float _radius) { type = PROX_SPHERE; ignoreProximity = false; location = _location; range.x = _radius; } // go.h:110
 	TProximity(const TVector& _location, float _cylinderRadius, float _cylinderHeight) { type = PROX_CYLINDER; ignoreProximity = false; location = _location; range.x = _cylinderRadius; range.y = _cylinderHeight; } // go.h:112
 	TProximity(const TVector&, float, float, float);
 	bool InProximity(const TVector& pos) const; // go.h:121
@@ -106,7 +106,10 @@ struct TProximity
 	TVector range;
 };
 struct TStreamCinematicStatus;
-struct TGO_Editor;
+struct TGO_Editor
+{
+	virtual IObject* GetObject(int) = 0;
+};
 struct TTriggerInfo;
 struct TFileName;
 struct TSaxXMLHandlerInterface;
@@ -240,7 +243,7 @@ struct TGO {
 	static bool DisableDefaultPlayerSpawn(); // go.cpp:1420
 	static bool ShouldLogPackets(); // go.cpp:1426
 	static TNetworkManager* NetworkManager(); // go.cpp:1432
-	static TFontManager* GetFontManager(); // go.h:488
+	static TFontManager* GetFontManager() { return m_spFontManager; } // go.h:488
 	static bool GetWorldBoundBox(TBoundBox& aWorldBound); // go.cpp:1437
 	static bool InViewFrustum(const TBoundBox& box); // go.cpp:1458
 	static bool InViewFrustum(const TVector& position, float radius); // go.cpp:1446

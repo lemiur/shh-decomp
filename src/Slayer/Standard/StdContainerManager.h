@@ -496,4 +496,10 @@ inline void TStdContainerManager::QSort(void* pData, int left, int numElements, 
 	}
 }
 
+
+inline void TStdContainerManager::CreateInstance() // FUNCTION: SHH 0x1118bb40
+{
+	if (!s_pInstance)
+		s_pInstance = new TStdContainerManager;
+}
 #endif

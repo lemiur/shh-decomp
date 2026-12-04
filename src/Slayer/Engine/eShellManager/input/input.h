@@ -418,5 +418,16 @@ inline void TInputData::SetKeyState(const unsigned char keyID, const bool onOff)
 		KEYBOARD.m_rgcKeys[byteIndex] &= ~(1 << bitIndex);
 }
 
+
+
+inline TInputDevice* TIF_Input::GetDevice(INPUT_DEVICE device, unsigned char bDevID) // FUNCTION: SHH 0x101138f0
+{
+	if (device >= INPUT_DEVICE_COUNT)
+		return 0;
+	if ((unsigned int)m_rgdlpDevices[device].Length() <= bDevID)
+		return 0;
+	return m_rgdlpDevices[device].At(bDevID);
+}
+
 #endif
 

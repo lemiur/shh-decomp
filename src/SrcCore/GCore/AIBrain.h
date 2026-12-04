@@ -102,6 +102,7 @@ struct TAIBrain
 		m_fConfidence += fChange;
 		m_fConfidence = MClamp(m_fConfidence, 0.0f, 200.0f);
 	}
+	void Mult_Confidence(float fMult) { m_fConfidence *= fMult; m_fConfidence = MClamp(m_fConfidence, 0.0f, 200.0f); }
 	void Set_InvalidateTarget(bool bInvalidateTarget) { m_bInvalidateTarget = bInvalidateTarget; }
 	TIDString Get_AggressionLevelName();
 	int Get_ScriptedHint() const { return m_nScriptedHint; }
@@ -125,6 +126,7 @@ struct TAIBrain
 	unsigned int Get_TargetObject() const { return m_hTargetObject; }
 	void Set_TargetObject(unsigned int hObject) { m_hTargetObject = hObject; }
 	unsigned int Get_PreviousTargetObject() const { return m_hPreviousTargetObject; }
+	const TVector& Get_TargetPosition() const { return m_vTargetPos; }
 	float Get_DistanceToEnemy() const { return m_fDistanceToEnemy; }
 	bool Get_IsBlocking() const { return m_bIsBlocking; }
 	void Set_IsBlocking(bool bBlocking) { m_bIsBlocking = bBlocking; }
@@ -137,11 +139,13 @@ struct TAIBrain
 	float Get_LastActionChangeTime() const { return m_fLastActionChangeTime; }
 	void Set_LastActionChangeTime(float fTime) { m_fLastActionChangeTime = fTime; }
 	float Get_OptimizationDelayFactor() const { return m_fOptimizationDelayFactor; }
+	void Set_OptimizationDelayFactor(float fFactor) { m_fOptimizationDelayFactor = fFactor; }
 	float Get_TargetLastVisibleTime() const { return m_fTargetLastVisibleTime; }
 	const TVector& Get_TargetLastVisiblePosition() const { return m_vTargetLastVisiblePosition; }
 	bool Get_OverrideAnims() const { return m_bOverrideAnims; }
 	EAIMemoryFactTaskStatus Get_TaskStatus() const { return m_eTaskStatus; }
 	void Set_TaskStatus(EAIMemoryFactTaskStatus eTaskStatus) { m_eTaskStatus = eTaskStatus; }
+	float Get_Confidence() const { return m_fConfidence; }
 	EAIAggressionLevel Get_AggressionLevel() { return m_eAggressionLevel; }
 	void Set_AggressionLevel(EAIAggressionLevel eAggression) { m_eAggressionLevel = eAggression; }
 	TAIPlan* Get_CurrentPlan() const { return m_pCurrentPlan; }
@@ -160,12 +164,14 @@ struct TAIBrain
 	void Set_AdvancePath(bool bAdvance) { m_bAdvancePath = bAdvance; }
 	void Set_NavMode(EAINavMode eNavMode) { m_eNavMode = eNavMode; }
 	const TNMFaceLocater& Get_NavMeshFace() const { return m_navMeshFace; }
+	void Set_NavMeshFace(const TNMFaceLocater& face) { m_navMeshFace = face; }
 	EAIPathType Get_PathType() const { return m_ePathType; }
 	void Set_PathType(EAIPathType ePathType) { m_ePathType = ePathType; }
 	const THintUsageResponse& Get_HintUsageInfo() const { return m_hintUsageInfo; }
 	void Set_HintUsageInfo(THintUsageResponse& info) { m_hintUsageInfo = info; }
 	void ResetHintUsageInfo() { m_hintUsageInfo.Reset(); }
 	void Set_Leader(unsigned int hLeader) { m_hLeader = hLeader; }
+	void Set_PrimaryPartner(unsigned int hPartner) { m_hPrimaryPartner = hPartner; }
 	void Set_CanAttackMelee(bool bCanAttack) { m_bCanAttackMelee = bCanAttack; }
 	static void Script_Setup();
 	bool Get_TargetVisibleRecently() const { return m_bTargetVisibleRecently; }
@@ -320,8 +326,13 @@ public:
 	void Set_LastAttackTimeRanged(float fTime) { m_fLastAttackTimeRanged = fTime; }
 	void Set_SlideToFinalDest(bool bSlide) { m_bSlideToFinalDest = bSlide; }
 	unsigned int Get_ScriptedTargetObject() const { return m_hScriptedTargetObject; }
+	bool Get_TargetIsWalkable() const { return m_bTargetIsWalkable; }
+	bool Get_CanAttackMelee() const { return m_bCanAttackMelee; }
+	void Set_IgnoreQuadrantToAttack(bool bIgnore) { m_bIgnoreAttackQuadrant = bIgnore; }
+	const TVector& Get_MovementDir() const { return m_vMoveDir; }
+	unsigned int Get_PrimaryPartner() const { return m_hPrimaryPartner; }
+	float Get_DistanceToDest() const { return m_fDistanceToDest; }
 }; // sizeof 0x2C0
-
 
 
 

@@ -317,23 +317,23 @@ void TRndCameraBase::_SetFarClip(const float infar) // FUNCTION: SHH 0x110df060
 }
 
 
-void TRndCameraBase::AllocID() // STUB: SHH 0x110df0b0 // The original PC camera state or lifetime path is incomplete.
+void TRndCameraBase::AllocID() // FUNCTION: SHH 0x110df0b0
 {
+	m_pCamID = s_IDPool.Alloc();
+
+	ASSERTMSG(m_pCamID, "Too many cameras!");
+
+	m_pCamID->m_pCamera = this;
+
+	TRndCameraBase* pOriginal = m_pOwner;
+
+	if (pOriginal)
+	{
+		ASSERT(!pOriginal->m_pCamID);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pOriginal->m_pCamID = m_pCamID;
+	}
 }
 
 

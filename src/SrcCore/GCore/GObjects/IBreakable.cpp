@@ -1,4 +1,5 @@
 #include "StdDynArray.hpp"
+#include <Slayer\standard\TPropertySystem.h>
 #include "IBreakable.h"
 #include "InstanceManager.h"
 #include "StdArchive.h"
@@ -8,8 +9,7 @@
 #include "../../GMesh/GMMesh.h"
 #include "TargetFinder.h"
 
-
-
+// include: c:\slayer\PC
 
 
 
@@ -643,5 +643,5 @@ template void opt::detail::MoveOpt<TBreakableInclusionItem*, TBreakableInclusion
 #include "IProjectileManager.h"
 // FUNCTION: SHH 0x10355d30 ??$rtti_cast@UTProjectileManager@@@@YAPAUTProjectileManager@@PAUTRTTI@@@Z
 template TProjectileManager* rtti_cast<TProjectileManager>(TRTTI*);
-// STUB: SHH 0x10355f70 ??$Prop_AddGrpList__@UTBreakableInclusionItem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTBreakableInclusionItem@@@@FG0H@Z // Bytes match; the referent at +0xca is a __FILE__ string (c:\slayer\pc\srccore\gcore\gobje...) that the unit's path spelling must reproduce.
+// FUNCTION: SHH 0x10355f70 ??$Prop_AddGrpList__@UTBreakableInclusionItem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTBreakableInclusionItem@@@@FG0H@Z // Bytes match; the referent at +0xca is a __FILE__ string (c:\slayer\pc\srccore\gcore\gobje...) that the unit's path spelling must reproduce.
 template TProperty* TPropertySystem::Prop_AddGrpList__<TBreakableInclusionItem, TScriptDef>(const char*, TArray<TBreakableInclusionItem>&, short, unsigned short, const char*, int);

@@ -12,6 +12,7 @@ struct TRndImmHandleCoordinator;
 struct TRndInstancedImmGeometry;
 enum eRndCoordSystem;
 struct TRndVtxFormat;
+enum eIMMStream { IMMSTREAM_VERTEX = 0, IMMSTREAM_CONTROL = 1, IMMSTREAM_MAX = 2 };
 
 struct TRndImmVtxElementData
 {
@@ -25,6 +26,13 @@ struct TRndImmStreamFormat
 	unsigned char m_stride;
 	void Clean();
 	void SetStreamFormat(TRndVtxFormat* pVtxFormat, unsigned short streamID);
+};
+
+struct TRndImmVtxFormat
+{
+	TRndVtxFormat* m_pVtxFormat;
+	TRndImmStreamFormat m_streamData;
+	void Destroy() { m_pVtxFormat = 0; }
 };
 
 struct TRndImmStreamAPI : public TRndImmPlatformStream
@@ -56,13 +64,15 @@ private:
 	static TRndImmBankPool s_bankPool[2][1];
 	static bool s_bDiscardDynamicBuffer[1];
 	friend struct TRndImmGeometry;
-public: bool Lock(int rangeStart, int rangeLength); void Unlock(); void Share(TRndImmStream* pStream);
+public: bool Lock(int rangeStart, int rangeLength); void Unlock(); void Share(TRndImmStream* pStream); void SetElementCount(const unsigned short num); // rndimm.hpp:243
 };
 struct TRndImmGeometry : public TRndDynamicRenderable
 {
 private:
 	friend struct TRndInstancedImmGeometry;
+	friend struct TRndImmGeometryBatch;
 	static TRndImmHandleCoordinator s_handleCoordinator[];
+	static TRndImmVtxFormat s_vtxFormats[];
 	static TRndImmMaterial* CreateMaterial(TRndTexture*, unsigned int, TRndFinalBlendType, TRndAlphaTestType, float);
 	void SetMaterial(const TResource<TRndMaterial>&, TRndImmMaterial*);
 	void FreeMaterial();
@@ -106,6 +116,7 @@ public:
 	bool IsLightAsStatic();
 	void SetVertexFormat(const TRndVtxFormat* pFormat);
 	unsigned int GetPrimType() { return m_primType; }
+	TRndImmStream& GetStream(eIMMStream streamID) { return m_dataStream[m_renderBufferIndex][streamID]; } // rndimm.h:372
 	void AddToRenderList(int renderList, int sortGroup);
 };
 

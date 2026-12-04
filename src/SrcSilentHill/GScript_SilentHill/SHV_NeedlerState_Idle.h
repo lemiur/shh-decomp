@@ -79,7 +79,7 @@ struct TScriptState_needler_idle : public scripting::TScriptStateImpl<T>
 	virtual void ExecuteMoves(float elapsed)
 	{
 		T& c = *this->m_character;
-		if (c.Health_GetPoints() <= 0.0f && !c.bIsDeathStateAllowed && c.bIsUsingCeilingNav)
+		if (!(c.Health_GetPoints() > 0.0f) && !c.bIsDeathStateAllowed && c.bIsUsingCeilingNav)
 			c.Blend(sq_idx_NDL_Ceil_Release, 0, 10, false);
 	}
 

@@ -2,6 +2,8 @@
 #define SHV_CurtisCHARACTER_H
 
 #include "SHV_HumanCharacter.h"
+#include "../GGame_SilentHill/SHV_AIEnumValues.h"
+#include "../../SrcCore/GCore/AIBrain.h"
 
 struct char_script_Curtis : public char_script_Human
 {

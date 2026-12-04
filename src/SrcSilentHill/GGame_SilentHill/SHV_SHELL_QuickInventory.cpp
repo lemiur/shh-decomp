@@ -3,6 +3,8 @@
 #include "IWeapon.h"
 #include "InstanceManager.h"
 #include "../../SrcCore/GCore/UIControllers.h"
+#include "../../SrcCore/GCore/UIScreenItems.h"
+#include "SHV_WpncomSHVInfo.h"
 
 
 
@@ -42,9 +44,7 @@
 
 
 
-
-
-_UI::TInventoryWheelNode::TInventoryWheelNode() // STUB: SHH 0x10db97a0
+_UI::TInventoryWheelNode::TInventoryWheelNode() : m_pWeapon(0), m_pWeaponInfo(0) // FUNCTION: SHH 0x10db97a0
 {
 
 }
@@ -57,67 +57,67 @@ void _UI::TInventoryWheelNode::Setup(const TIDString& screenItemName, const TIDS
 	m_selectControllerName = selectController;
 }
 
-void _UI::TInventoryWheelNode::SetItem(IWeapon* pWeapon, TWeaponComponentSHVInfo* pWeaponInfo) // STUB: SHH 0x10db9880
+void _UI::TInventoryWheelNode::SetItem(IWeapon* pWeapon, TWeaponComponentSHVInfo* pWeaponInfo) // FUNCTION: SHH 0x10db9880
 {
-	// statement
-	// statement
+	m_pWeapon = pWeapon;
+	m_pWeaponInfo = pWeaponInfo;
 
-	// statement
+	TUITextureScreenItem* pScreenItem = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_screenItemName));
 
-	// statement
-
-	// statement
-	// statement
-
+	if (pScreenItem)
+	{
+		pScreenItem->SetVisible(true);
+		pScreenItem->SetTexture(pWeaponInfo->GetSmallIconFileName());
+	}
 }
 
-void _UI::TInventoryWheelNode::Reset() // STUB: SHH 0x10db99b0
+void _UI::TInventoryWheelNode::Reset() // FUNCTION: SHH 0x10db99b0
 {
-	// statement
+	TUITextureScreenItem* pScreenItem = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_screenItemName));
 
-	// statement
+	if (pScreenItem)
+	{
+		pScreenItem->SetVisible(false);
+		pScreenItem->ClearTexture(true);
+	}
 
-	// statement
-	// statement
-
-
-	// statement
-	// statement
+	m_pWeapon = 0;
+	m_pWeaponInfo = 0;
 }
 
-void _UI::TInventoryWheelNode::Clear() // STUB: SHH 0x10db9ab0
+void _UI::TInventoryWheelNode::Clear() // FUNCTION: SHH 0x10db9ab0
 {
-	// statement
+	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_screenItemName));
 
-	// statement
-	// statement
+	if (pScreenItem)
+		pScreenItem->SetVisible(false);
 
-	// statement
-	// statement
+	m_pWeapon = 0;
+	m_pWeaponInfo = 0;
 }
 
-void _UI::TInventoryWheelNode::TurnOn() // STUB: SHH 0x10db9ba0
+void _UI::TInventoryWheelNode::TurnOn() // FUNCTION: SHH 0x10db9ba0
 {
-	// statement
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_turnOnControllerName));
 
-	// statement
-	// statement
+	if (pController)
+		pController->Trigger(0);
 }
 
-void _UI::TInventoryWheelNode::TurnOff() // STUB: SHH 0x10db9c60
+void _UI::TInventoryWheelNode::TurnOff() // FUNCTION: SHH 0x10db9c60
 {
-	// statement
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_turnOffControllerName));
 
-	// statement
-	// statement
+	if (pController)
+		pController->Trigger(0);
 }
 
-void _UI::TInventoryWheelNode::Select() // STUB: SHH 0x10db9d20
+void _UI::TInventoryWheelNode::Select() // FUNCTION: SHH 0x10db9d20
 {
-	// statement
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_selectControllerName));
 
-	// statement
-	// statement
+	if (pController)
+		pController->Trigger(0);
 }
 
 bool _UI::TInventoryWheelNode::IsAvailable() const // FUNCTION: SHH 0x10db9de0
@@ -135,7 +135,7 @@ _UI::TUIScriptInterface* _UI::TInventoryWheelNode::GetScriptInterface() const //
 
 
 
-_UI::TInventoryHealthItem::TInventoryHealthItem() // STUB: SHH 0x10db9e20
+_UI::TInventoryHealthItem::TInventoryHealthItem() : m_pWeapon(0), m_pWeaponInfo(0) // FUNCTION: SHH 0x10db9e20
 {
 
 }
@@ -147,25 +147,25 @@ void _UI::TInventoryHealthItem::Setup(const TString& pickupName, const TIDString
 	m_screenItemName = screenItemName;
 }
 
-void _UI::TInventoryHealthItem::SetItem(IWeapon* pWeapon, TWeaponComponentSHVInfo* pWeaponInfo, int count) // STUB: SHH 0x10db9ed0
+void _UI::TInventoryHealthItem::SetItem(IWeapon* pWeapon, TWeaponComponentSHVInfo* pWeaponInfo, int count) // FUNCTION: SHH 0x10db9ed0
 {
-	// statement
-	// statement
+	m_pWeapon = pWeapon;
+	m_pWeaponInfo = pWeaponInfo;
 
-	// statement
+	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_screenItemName));
 
-	// statement
+	if (pScreenItem)
+	{
+		pScreenItem->SetBaseAlpha(1.0f);
 
-	// statement
+		TUINonLocalizedTextScreenItem* pCountItem = rtti_cast<TUINonLocalizedTextScreenItem>(pScreenItem->GetChild(TIDStringLiteral("Count")));
 
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
+		if (pCountItem)
+		{
+			TString healthCount("%d", count);
+			pCountItem->SetNonLocalizedText(healthCount);
+		}
+	}
 }
 
 void _UI::TInventoryHealthItem::Reset() // FUNCTION: SHH 0x10dba080
@@ -174,25 +174,25 @@ void _UI::TInventoryHealthItem::Reset() // FUNCTION: SHH 0x10dba080
 	m_pWeaponInfo = 0;
 }
 
-void _UI::TInventoryHealthItem::Clear() // STUB: SHH 0x10dba0d0
+void _UI::TInventoryHealthItem::Clear() // FUNCTION: SHH 0x10dba0d0
 {
-	// statement
+	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_screenItemName));
 
-	// statement
+	if (pScreenItem)
+	{
+		pScreenItem->SetBaseAlpha(0.35f);
 
-	// statement
+		TUINonLocalizedTextScreenItem* pCountItem = rtti_cast<TUINonLocalizedTextScreenItem>(pScreenItem->GetChild(TIDStringLiteral("Count")));
 
-	// statement
+		if (pCountItem)
+		{
+			TString healthCount("%d", 0);
+			pCountItem->SetNonLocalizedText(healthCount);
+		}
+	}
 
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
+	m_pWeapon = 0;
+	m_pWeaponInfo = 0;
 }
 
 bool _UI::TInventoryHealthItem::IsAvailable() const // FUNCTION: SHH 0x10dba280
@@ -261,19 +261,19 @@ bool _UI::TUIInventoryWheelScript::ShouldWheelTick() const // STUB: SHH 0x10dba5
 	return 0;
 }
 
-void _UI::TUIInventoryWheelScript::CleanupLevelData() // STUB: SHH 0x10dba7b0
+void _UI::TUIInventoryWheelScript::CleanupLevelData() // FUNCTION: SHH 0x10dba7b0
 {
 
 
-	// statement
+	for (unsigned int i = 0; i < sizeof(m_dNodeList) / sizeof(m_dNodeList[0]); i++)
+	{
+		m_dNodeList[i].Reset();
+	}
 
-	// statement
-
-
-	// statement
-
-	// statement
-
+	for (unsigned int i = 0; i < sizeof(m_dHealthList) / sizeof(m_dHealthList[0]); i++)
+	{
+		m_dHealthList[i].Reset();
+	}
 }
 
 void _UI::TUIInventoryWheelScript::OnMapUnload() // FUNCTION: SHH 0x10dba820

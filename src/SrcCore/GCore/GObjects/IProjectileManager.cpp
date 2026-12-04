@@ -10,9 +10,9 @@
 #include "XMLDataLoader.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-
-
-
+#include "ReactionSystem.h"
+#include "GPhysicsData.h"
+#include "TXMLPropertyFormatter.hpp"
 
 
 
@@ -33,16 +33,16 @@ INSTANCE_IMPLEMENT(TProjectileManager, IObject) // FUNCTION: SHH 0x104bb4b0 // F
 
 
 
-
-
-
-
-
-
-
-
-
-
+TProjectileTemplate* TProjectileTemplateController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x104c1190
+{
+	if (StrICmp(name, "WPTemplate") == 0)
+	{
+		TProjectileTemplate* pTemplate = new TWeaponProjectileTemplate;
+		pTemplate->XML_Serialize(f);
+		return pTemplate;
+	}
+	return 0;
+}
 
 
 
@@ -59,15 +59,15 @@ TProjectileManager::TProjectileManager() // FUNCTION: SHH 0x104bb530
 	m_timerGroup = TIMERCAT_AI;
 	m_bCanSleep = false;
 }
+TProjectileManager::~TProjectileManager() // FUNCTION: SHH 0x104bb650
+{
+	if (m_pReactionTable)
+		TReactionTable::Uncache(m_pReactionTable, true);
+	m_pReactionTable = 0;
 
-
-
-
-
-
-
-
-
+	CleanupSingleton();
+	ClearAndDelete(m_dpTemplates);
+}
 
 
 
@@ -284,236 +284,19 @@ void TProjectileManager::LoadProjectileXML() // FUNCTION: SHH 0x104bc3a0
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-TProjectileTemplate* TProjectileManager::GetProjectileId(const char* ProjectileName) // FUNCTION: SHH 0x104bd650
+void TProjectileManager::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x104bc400 // Retail keeps 0x1c more frame bytes ahead of the loop locals (a declined inline: XML_ElementInstanceList in TXMLPropertyFormatter.hpp?).
 {
-	for (int i = 0; i < m_dpTemplates.Length(); ++i)
+
+
+
+	f.XML_ElementInstanceList(TProjectileTemplateController(), tempProjTemplates, 0x7fffffff);
+	if (f.XML_IsReading())
 	{
-		if (StrCmp(*m_dpTemplates[i]->m_strName, ProjectileName) == 0)
-			return m_dpTemplates[i];
+		for (int i = 0; i < tempProjTemplates.Length(); ++i)
+		{
+			AddTemplate(i, tempProjTemplates[i]);
+		}
 	}
-	return 0;
 }
 
 
@@ -526,6 +309,223 @@ TProjectileTemplate* TProjectileManager::GetProjectileId(const char* ProjectileN
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TWeaponProjectile* TProjectileManager::GetNewProjectile() // FUNCTION: SHH 0x104bd210
+{
+	if (m_dpDeadProjectiles.IsEmpty())
+	{
+		TWeaponProjectile* toReturn = new TWeaponProjectile;
+		toReturn->SetId(m_projectileId++);
+		m_dpProjectiles.Add(toReturn);
+		return toReturn;
+	}
+	else
+	{
+		TWeaponProjectile* toReturn = m_dpDeadProjectiles.Pop();
+		toReturn->m_bDeleteMe = false;
+		m_dpProjectiles.Add(toReturn);
+		return toReturn;
+	}
+}
+
+void TProjectileManager::PopulateDeadPool(int count) // FUNCTION: SHH 0x104bd320
+{
+	if (m_dpDeadProjectiles.Length())
+		return;
+
+
+	m_dpDeadProjectiles.Reserve(count);
+	for (int i = 0; i < count; ++i)
+	{
+		TWeaponProjectile* pProjectileToCreate = new TWeaponProjectile;
+		pProjectileToCreate->SetId(m_projectileId++);
+		pProjectileToCreate->m_bDeleteMe = true;
+		m_dpDeadProjectiles.Add(pProjectileToCreate);
+	}
+}
+
+TWeaponProjectile* TProjectileManager::FindProjectileById(int Id, bool includeDead) // FUNCTION: SHH 0x104bd450
+{
+
+	if (Id < 0 || Id >= m_projectileId)
+		return 0;
+
+	for (int numProjectiles = m_dpProjectiles.Length(), i = 0; i < numProjectiles; ++i)
+	{
+		if (m_dpProjectiles[i]->GetID() == Id)
+		{
+			return m_dpProjectiles[i];
+		}
+	}
+	if (includeDead)
+	{
+		for (int numProjectiles = m_dpDeadProjectiles.Length(), i = 0; i < numProjectiles; ++i)
+		{
+			if (m_dpDeadProjectiles[i]->GetID() == Id)
+			{
+				return m_dpDeadProjectiles[i];
+			}
+		}
+	}
+	return 0;
+}
+TProjectileTemplate* TProjectileManager::GetTemplate(unsigned int ulTemplate) // FUNCTION: SHH 0x104bd550
+{
+	if (ulTemplate >= m_dpTemplates.Length())
+	{
+		if (!IStandard->base.pIF->pRes->IsLoadComplete())
+			Log(TString("TProjectileManager: There is no projectile data with ID %d", ulTemplate));
+		return 0;
+	}
+
+	return m_dpTemplates[ulTemplate];
+}
+
+
+TProjectileTemplate* TProjectileManager::GetProjectileId(const char* ProjectileName) // FUNCTION: SHH 0x104bd650
+{
+	for (int i = 0; i < m_dpTemplates.Length(); ++i)
+	{
+		if (StrCmp(*m_dpTemplates[i]->m_strName, ProjectileName) == 0)
+			return m_dpTemplates[i];
+	}
+	return 0;
+}
+
+void TProjectileManager::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x104bd6e0
+{
+	TProjectile* pProjectile = (TProjectile*)params.m_rep->GetUserData();
+	if (pProjectile)
+	{
+		TWeaponProjectile* pWeaponProjectile = (TWeaponProjectile*)pProjectile;
+		if (!pWeaponProjectile->m_bDeleteMe)
+			pWeaponProjectile->Event_Bump(params, output);
+	}
+}
 void TProjectileManager::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x104bd730
 {
 	int i = params.m_handle;
