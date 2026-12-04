@@ -119,4 +119,6 @@ inline bool IInstance::IsExportable() const
 	return false;
 }
 
+TArchive& operator<<(TArchive& aArchive, IInstance*& pInstance); // iinstance.cpp:429
+
 #endif

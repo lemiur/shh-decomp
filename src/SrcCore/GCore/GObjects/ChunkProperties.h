@@ -43,7 +43,7 @@ struct TSharedPhysicsProperties
 
 struct TChunkEffectProperties
 {
-	TChunkEffectProperties(); // chunkproperties.h:50
+	TChunkEffectProperties() : m_lifetime(0.0f) {} // chunkproperties.h:50
 	void PreCache(); // chunkproperties.cpp:89
 	void Prop_Serialize(TScriptDef* pScriptDef); // chunkproperties.cpp:83
 	TIDString m_fxId;

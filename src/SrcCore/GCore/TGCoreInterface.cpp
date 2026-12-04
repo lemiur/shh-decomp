@@ -26,6 +26,11 @@ static inline TEInterface* IEngine()
 }
 #include "../../Slayer/StdGlobal/StdGlobalLocalizedText.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "ICameraControl.h"
+#include "IUIManager.h"
+#include "ReactionSystem.h"
+#include "AIEnumStrings.h"
+#include "../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
 
 
 
@@ -43,13 +48,8 @@ static inline TEInterface* IEngine()
 
 
 
-
-
-
-
-
-
-
+// GLOBAL: SHH 0x11aa5024
+TGCoreInterface* TGCoreInterface::sm_pGCoreInterface;
 
 void TGCoreInterface::SetGCoreInterface(TGCoreInterface* pGCoreInterface) // FUNCTION: SHH 0x10883040
 {
@@ -63,26 +63,26 @@ void TGCoreInterface::GlobalPreCache() // FUNCTION: SHH 0x10883050
 }
 
 
-
-
-// GLOBAL: SHH 0x11aa5024
-TGCoreInterface* TGCoreInterface::sm_pGCoreInterface;
-
-
+void TGCoreInterface::Init() // FUNCTION: SHH 0x10883070
+{
+	InitPropertyFiles();
 
 
 
+	ICameraControlManager::SetCameraControlManager(GetGCoreInterface()->CreateCameraManager());
 
 
 
+	_AI_DEBUG_ValidateSizes();
 
 
+	for (int i = 0; i < AI_GetNumberOfStates(); i++)
+	{
+		m_dStateCache.Add(TArray<TAIStateBase *>());
+	}
 
-
-
-
-
-
+	AI_PreAllocateStates();
+}
 
 
 void TGCoreInterface::InstanceInit() // FUNCTION: SHH 0x10883140
@@ -91,26 +91,26 @@ void TGCoreInterface::InstanceInit() // FUNCTION: SHH 0x10883140
 }
 
 
+void TGCoreInterface::DeInit() // FUNCTION: SHH 0x10883150
+{
+	for (int i = 0; i < m_dStateCache.Length(); i++)
+	{
+		TArray<TAIStateBase *>& dStates = m_dStateCache.At(i);
 
+		for (int j = 0; j < dStates.Length(); j++)
+		{
+			delete dStates.At(j);
+		}
+	}
 
+	m_dStateCache.Clear();
 
+	TReactionTable::Term();
+	DeInitPropertyFiles();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TWeaponManager::DeleteInstance();
+	TSurfaceEdgePropertyManager::DeleteInstance();
+}
 
 
 void TGCoreInterface::InitPropertyFiles() // FUNCTION: SHH 0x10883220
@@ -123,27 +123,27 @@ void TGCoreInterface::DeInitPropertyFiles() // FUNCTION: SHH 0x10883230
 }
 
 
+void TGCoreInterface::SlayEd_Init() // FUNCTION: SHH 0x10883240
+{
+	InitPropertyFiles();
 
 
 
 
+	ICameraControlManager::SetCameraControlManager(CreateCameraManager());
 
 
-
-
-
-
-
+}
 
 void TGCoreInterface::SlayEd_Deinit() // FUNCTION: SHH 0x10883280
 {
 	DeInitPropertyFiles();
 }
 
-
-
-
-
+ICameraControlManager* TGCoreInterface::CreateCameraManager() // FUNCTION: SHH 0x108832a0
+{
+	return new ICameraControlManager;
+}
 
 void TGCoreInterface::ScriptAllocatorInit(TIF_Standard* pStandard, const TString&) // FUNCTION: SHH 0x10883320
 {
@@ -181,10 +181,10 @@ void TGCoreInterface::GetAllBoneGroups(void* model, TArray<TCBoneAnimTarget>& dG
 	}
 }
 
-
-
-
-
+_UI::ILoadingScreenManager* TGCoreInterface::CreateLoadingScreen() // FUNCTION: SHH 0x10883600
+{
+	return new _UI::ILoadingScreenManager;
+}
 
 
 
@@ -882,12 +882,12 @@ template void TArray<TAIDB_AttributeSetRecord>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10893690 ??4TAIDB_AttributeSetRecord@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x108937a0 ??4TAIEventDef@@QAEAAU0@ABU0@@Z
 
-// STUB: SHH 0x10883070 ?Init@TGCoreInterface@@UAEXXZ // Needs property-reader, camera singleton or AI state-cache lifecycle dependencies.
-// STUB: SHH 0x10883150 ?DeInit@TGCoreInterface@@UAEXXZ // Needs property-reader, camera singleton or AI state-cache lifecycle dependencies.
-// STUB: SHH 0x10883240 ?SlayEd_Init@TGCoreInterface@@UAEXXZ // Needs property-reader, camera singleton or AI state-cache lifecycle dependencies.
-// STUB: SHH 0x108832a0 ?CreateCameraManager@TGCoreInterface@@UAEPAUICameraControlManager@@XZ // Needs the camera lane's camera-manager class and singleton helpers.
 
-// STUB: SHH 0x10883600 ?CreateLoadingScreen@TGCoreInterface@@UAEPAUILoadingScreenManager@_UI@@XZ // Needs the UI class declarations and lifecycle helpers for the retail calls.
+
+
+
+
+
 // STUB: SHH 0x10883680 ?GetRelaunchParameters@TGCoreInterface@@UAEXAAU?$TArray@UTString@@@@0ABUTString@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // STUB: SHH 0x10884110 ?PrecacheCharacters@TGCoreInterface@@UAEXXZ // Needs reconstruction of the retail body and its call sequence.
 

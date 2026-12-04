@@ -687,7 +687,7 @@ struct TUIControllerInputListener : public TUIController
 	static float GetTimeSinceLastScan();
 	static unsigned char GetLastValidCommand();
 
-	static bool IsInputDisabled() { return m_sInputDisableCount != 0; }
+	static bool IsInputDisabled() { return m_sInputDisableCount > 0; }
 
 	static void SetLastValidCommand(unsigned char eCommand) { m_seLastValidCommand = eCommand; }
 	static void DisableInput(bool bDisable);

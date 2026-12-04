@@ -1041,3 +1041,4 @@ template void TArray<TCharScript_Render::TGroup*>::Erase(TCharScript_Render::TGr
 // FUNCTION: SHH 0x1058c610 ??1TBoneCreator@TCharScript_Render@@QAE@XZ
 // FUNCTION: SHH 0x10590ec0 ??1TGroup@TCharScript_Render@@QAE@XZ
 // FUNCTION: SHH 0x10592350 ??$Move@PAUTBoneCreator@TCharScript_Render@@PAU12@@opt@@YAXPAUTBoneCreator@TCharScript_Render@@00@Z
+// FUNCTION: SHH 0x1058c4a0 ??_ETCharScript_LocalHealth@@UAEPAXI@Z

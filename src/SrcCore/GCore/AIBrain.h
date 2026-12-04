@@ -102,6 +102,7 @@ struct TAIBrain
 		m_fConfidence += fChange;
 		m_fConfidence = MClamp(m_fConfidence, 0.0f, 200.0f);
 	}
+	void Mult_Confidence(float fMult) { m_fConfidence *= fMult; m_fConfidence = MClamp(m_fConfidence, 0.0f, 200.0f); }
 	void Set_InvalidateTarget(bool bInvalidateTarget) { m_bInvalidateTarget = bInvalidateTarget; }
 	TIDString Get_AggressionLevelName();
 	int Get_ScriptedHint() const { return m_nScriptedHint; }
@@ -119,6 +120,7 @@ struct TAIBrain
 	unsigned int Get_TargetObject() const { return m_hTargetObject; }
 	void Set_TargetObject(unsigned int hObject) { m_hTargetObject = hObject; }
 	unsigned int Get_PreviousTargetObject() const { return m_hPreviousTargetObject; }
+	const TVector& Get_TargetPosition() const { return m_vTargetPos; }
 	float Get_DistanceToEnemy() const { return m_fDistanceToEnemy; }
 	bool Get_IsBlocking() const { return m_bIsBlocking; }
 	void Set_IsBlocking(bool bBlocking) { m_bIsBlocking = bBlocking; }
@@ -318,10 +320,9 @@ public:
 	void Set_SlideToFinalDest(bool bSlide) { m_bSlideToFinalDest = bSlide; }
 	unsigned int Get_ScriptedTargetObject() const { return m_hScriptedTargetObject; }
 	bool Get_TargetIsWalkable() const { return m_bTargetIsWalkable; }
-	const TVector& Get_TargetPosition() const { return m_vTargetPos; }
 	bool Get_CanAttackMelee() const { return m_bCanAttackMelee; }
+	void Set_IgnoreQuadrantToAttack(bool bIgnore) { m_bIgnoreAttackQuadrant = bIgnore; }
 }; // sizeof 0x2C0
-
 
 
 
