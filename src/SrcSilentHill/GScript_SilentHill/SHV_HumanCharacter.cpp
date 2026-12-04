@@ -714,3 +714,64 @@ void char_script_Human::InitCollision() // FUNCTION: SHH 0x10adab80
 	m_capsule_Dbind_rightForearm = DefineCollisionCapsule("Dbind_rightForearm", 0x1000010);
 	m_capsule_Dbind_rightHand = DefineCollisionCapsule("Dbind_rightHand", 0x4000010);
 }
+
+bool char_script_Human::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // STUB: SHH 0x10adde60
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	bool pass = true;
+	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun);
+	if (moveCondition & 0x1)
+		pass &= Health_Critical();
+	if (moveCondition & 0x2000)
+		pass &= c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max;
+	if (moveCondition & 0x200000)
+		pass &= !c.Target_CurSequence_IsCategory(_sqcat_sawHeld, -1, c.stalkTarget) && !c.Target_CurSequence_IsCategory(_sqcat_blockBreaker, -1, c.stalkTarget);
+	if (moveCondition & 0x100000)
+		pass &= c.tImmuneToSmogProj > 0;
+	if (moveCondition & 0x1000000)
+		pass &= c.tShotgunHitTimer > 0.2f;
+	return pass;
+}
+
+void char_script_Human::Melee_DefenseHandleExit() // STUB: SHH 0x10aea150 // retail tests bInPerfectDefense with jne body; jmp next (shape not found yet)
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	bool bDirTrans = c.bDirTransFromOmniDodge;
+	c.bDirTransFromOmniDodge = false;
+	if (bDirTrans)
+		return;
+	if (c.bInPerfectDefense)
+		c.bInPerfectDefense = false;
+	if (c.bImmunityOn)
+	{
+		c.bImmunityOn = false;
+		c.ClearImmunity(0);
+	}
+	if (c.bTutorial_IsTipOn)
+	{
+		c.bTutorial_IsTipOn = false;
+		c.Hud_UntriggerTextMessage(TIDStringLiteral("IDS_COMBAT_COUNTER"));
+	}
+}
+
+void char_script_Human::Ranged_CalculateStickInaccuracyMod(float& rAccuracyMod, float rStickSpeed) // STUB: SHH 0x10aef420 // draft: local slot order differs
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	float rDiff = rAccuracyMod - rStickSpeed;
+	float rAbsDiff = MAbs(rDiff);
+	if (rAccuracyMod > rStickSpeed)
+	{
+		if (rAbsDiff < 0.1f)
+			rAccuracyMod = rStickSpeed;
+		else
+			rAccuracyMod -= 0.1f;
+	}
+	else
+	{
+		if (rAbsDiff < 0.05f)
+			rAccuracyMod = rStickSpeed;
+		else
+			rAccuracyMod += 0.05f;
+	}
+	rAccuracyMod = MClamp(rAccuracyMod, 0.0f, 0.4f);
+}
