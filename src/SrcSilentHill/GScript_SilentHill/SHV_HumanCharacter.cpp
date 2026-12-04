@@ -319,15 +319,15 @@ void char_script_Human::Melee_ResetAimBlendData() // FUNCTION: SHH 0x10aed3a0
 	c.vTarget_LastPos.Set(0.0f, 0.0f, 0.0f);
 }
 
-void char_script_Human::IMS_LadderSpeedScaler(const float rBonusSpeedMax) // STUB: SHH 0x10ae6e50 // local slot order (c, half, tick, ratio) not reproduced by the names tried
+void char_script_Human::IMS_LadderSpeedScaler(const float rBonusSpeedMax) // STUB: SHH 0x10ae6e50
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
 	int iHalfLength = (int)(c.Sequence_GetLength(0) * 0.5f);
-	int iTick = c.Sequence_GetTick(0);
-	if (iTick > iHalfLength)
-		iTick = iHalfLength - (iTick - iHalfLength);
-	float rRatio = (float)iTick / (float)iHalfLength;
-	c.Anim_SetSpeed(rRatio * rBonusSpeedMax + 1.0, 0);
+	int iCurTick = c.Sequence_GetTick(0);
+	if (iCurTick > iHalfLength)
+		iCurTick = iHalfLength - (iCurTick - iHalfLength);
+	float rProgress = (float)iCurTick / (float)iHalfLength;
+	c.Anim_SetSpeed(rProgress * rBonusSpeedMax + 1.0, 0);
 }
 
 void char_script_Human::PlayBreathingSounds() // FUNCTION: SHH 0x10af3e80
@@ -587,4 +587,131 @@ bool char_script_Human::Melee_ValidatePipeOrderDefense() // FUNCTION: SHH 0x10ae
 		bReturnValue = bIsAttacking && ((bInWindow && bChanceToDefend) || bOffering);
 	}
 	return bReturnValue;
+}
+
+void char_script_Human::Ally_RegenerateHealth() // FUNCTION: SHH 0x10ae6d10
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	if (c.IsSqCat(TBitField<96>(_sqcat_reaction, _sqcat_grabreact), 0))
+		c.tAlly_RegenerationTimer = 300;
+	else if (c.tAlly_RegenerationTimer > 0)
+		c.tAlly_RegenerationTimer--;
+	else if (c.tAlly_RegenerationTimer < 0)
+		c.tAlly_RegenerationTimer = 0;
+	else
+	{
+		float rHealth = c.Health_GetPoints();
+		float rMaxHealth = c.Health_GetMax();
+		if (rHealth < rMaxHealth)
+		{
+			float rMissing = rMaxHealth - rHealth;
+			if (rMissing < 0.025f)
+				c.Health_RestorePoints(rMissing);
+			else
+				c.Health_RestorePoints(0.025f);
+		}
+	}
+}
+
+bool char_script_Human::Ranged_HandleAutomaticFire() // STUB: SHH 0x10aefb90 // retail stores giCommand_On(24, 0) > 0 with test/setg and no xor ecx,ecx; every bool spelling tried emits the xor
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	bool bFired = false;
+	bool bTriggerHeld = c.giCommand_On(24, 0) > 0;
+	bool bHasAmmo = c.Weapon_HasAmmo();
+	bool bFiring = bTriggerHeld && bHasAmmo && !(c.giCommand_On(10, 0) > 0);
+	if (!bTriggerHeld || c.IV.Reloading || c.IV.Packing || c.IV.Equipping)
+		c.IV.AutoFireCounter = 0;
+	else
+		c.IV.AutoFireCounter++;
+	if (bFiring && (!c.Item_IsFullAutoInHand() || c.IV.AutoFireCounter % c.IV.AutomaticFireRate == 1))
+	{
+		c.Ranged_FireWithPlayerEffects();
+		bFired = true;
+	}
+	else if (!bFiring && c.Item_IsFiring())
+	{
+		c.IV.AutoFireCounter = 0;
+		c.StopLayeredSequence(1, 0);
+	}
+	return bFired;
+}
+
+void char_script_Human::Item_SwitchEquipTypeImmediate(int iPickupID) // FUNCTION: SHH 0x10af1c80
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	if (iPickupID == -1)
+		return;
+	if (c.IV.Current_PickupID != iPickupID)
+	{
+		c.Inventory_EquipID(iPickupID, true, 0, false);
+		c.IV.Current_PickupID = iPickupID;
+	}
+	c.IV.SetEquipped(false);
+	if (c.IV.Pickup_IsRanged(iPickupID))
+	{
+		c.IV.SetRanged(iPickupID, true);
+		c.IV.SelectSlot(2);
+	}
+	else if (c.IV.Pickup_IsMelee(iPickupID))
+	{
+		c.IV.SetMelee(iPickupID, true);
+		c.IV.SelectSlot(1);
+	}
+	else
+	{
+		c.IV.SetTemporary(iPickupID, true);
+		c.IV.SelectSlot(3);
+	}
+	c.IV.SetEquipped(true);
+	c.IV.Current_EquipType = -1;
+	c.Item_SwitchEquipType(false);
+	c.IV.ResetEquipData();
+}
+
+void char_script_Human::Melee_UpdateAttackDelay() // FUNCTION: SHH 0x10ae7970
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	if (c.IsCharacterPipeOrder())
+	{
+		if (c.Target_IsSqCat(_sqcat_attack, -1))
+		{
+			c.bMelee_OfferAttack = false;
+			c.tMelee_AttackTimer = 10;
+		}
+		else if (c.IsSqCat(_sqcat_attack, -1))
+			c.tMelee_AttackTimer = 0;
+		else if (c.tMelee_AttackTimer == 0)
+		{
+			c.bMelee_OfferAttack = !c.bMelee_OfferAttack;
+			if (c.bMelee_OfferAttack)
+				c.tMelee_AttackTimer = 10;
+			else
+				c.tMelee_AttackTimer = c.giRandom(50, 100);
+		}
+		else if (c.tMelee_AttackTimer > 0)
+			c.tMelee_AttackTimer--;
+		else
+			c.tMelee_AttackTimer = 0;
+	}
+}
+
+void char_script_Human::InitCollision() // FUNCTION: SHH 0x10adab80
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	m_capsule_Dbind_hips = DefineCollisionCapsule("Dbind_hips", 0x8010);
+	m_capsule_Dbind_rightUpLeg = DefineCollisionCapsule("Dbind_rightUpLeg", 0x10010);
+	m_capsule_Dbind_rightLeg = DefineCollisionCapsule("Dbind_rightLeg", 0x20020);
+	m_capsule_Dbind_rightFoot = DefineCollisionCapsule("Dbind_rightFoot", 0x40020);
+	m_capsule_Dbind_leftUpLeg = DefineCollisionCapsule("Dbind_leftUpLeg", 0x100010);
+	m_capsule_Dbind_leftLeg = DefineCollisionCapsule("Dbind_leftLeg", 0x200020);
+	m_capsule_Dbind_leftFoot = DefineCollisionCapsule("Dbind_leftFoot", 0x400020);
+	m_capsule_Dbind_spine3 = DefineCollisionCapsule("Dbind_spine3", 0xf010);
+	m_capsule_Dbind_neck1 = DefineCollisionCapsule("Dbind_neck1", 0xc0);
+	m_capsule_Dbind_leftArm = DefineCollisionCapsule("Dbind_leftArm", 0x20000010);
+	m_capsule_Dbind_leftForearm = DefineCollisionCapsule("Dbind_leftForearm", 0x10000010);
+	m_capsule_Dbind_leftHand = DefineCollisionCapsule("Dbind_leftHand", 0x40000010);
+	m_capsule_Dbind_rightArm = DefineCollisionCapsule("Dbind_rightArm", 0x2000010);
+	m_capsule_Dbind_rightForearm = DefineCollisionCapsule("Dbind_rightForearm", 0x1000010);
+	m_capsule_Dbind_rightHand = DefineCollisionCapsule("Dbind_rightHand", 0x4000010);
 }
