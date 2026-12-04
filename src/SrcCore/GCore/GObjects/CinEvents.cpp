@@ -16,15 +16,15 @@
 #include "ICutscene.h"
 #include "ILetterBox.h"
 #define LETTERBOX_DEFAULT_SIZE 0.217f
+#include "IPickup.h"
+#include "Footsteps.h"
+#include "../../GMesh/GMMesh.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 
-
-
-
-
-
-
-
-
+static inline TResourceManager* IResource()
+{
+	return StdGetInterface()->base.pIF->pRes;
+}
 
 
 
@@ -49,19 +49,19 @@ void TCinEvent_TickEvent::XML_Serialize(TXMLPropertyFormatter& formatter) // FUN
 
 
 
+void TCinEvent_LoadMesh::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x10749b20
+{
+	if (!m_className.IsEmpty())
+		pCine->LoadMesh(TIDString(m_meshName), *m_className, NULL, NULL, false, m_renderLinks, m_startGhosted, m_startAnimGhosted, m_endGhosted, m_disableFromStreaming, m_DialogueId);
+	else
+		pCine->LoadMesh(TIDString(m_meshName), *m_meshPath, *m_subMesh, *m_textureSuffix, true, m_renderLinks, m_startGhosted, m_startAnimGhosted, m_endGhosted, m_disableFromStreaming, m_DialogueId);
 
-
-
-
-
-
-
-
-
-
-
-
-
+	m_meshName.Empty();
+	m_meshPath.Empty();
+	m_className.Empty();
+	m_subMesh.Empty();
+	m_textureSuffix.Empty();
+}
 
 
 
@@ -151,53 +151,53 @@ TCinEvent_LinkInstance::TCinEvent_LinkInstance() : m_endGhosted(false), m_setPos
 
 
 
+void TCinEvent_LinkInstance::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074a410
+{
+	if (!m_instanceName.IsEmpty())
+	{
+		IObject* pObject = TGO::GetObjectByName(TIDString(m_instanceName));
+		if (pObject && pObject->IsTypeOf(ICinematicsPlayer::GetRTTI()))
+			pObject = TGO::GetPlayer();
+
+		if (pObject)
+		{
+			pObject->managerFlags |= 0x200000;
+
+			if (m_DialogueId.Length())
+			{
+				pObject->m_SpeakerTag = m_DialogueId;
+			}
+		}
+
+		pCine->ReserveMeshInstance(TIDString(m_meshName), m_setPositionAtStartup, m_instanceName);
+	}
+}
 
 
 
+void TCinEvent_LinkInstance::Event_StartPlaying(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074a590
+{
+	if (!m_instanceName.IsEmpty())
+	{
+		IObject* pObject = TGO::GetObjectByName(TIDString(m_instanceName));
+		if (pObject && pObject->IsTypeOf(ICinematicsPlayer::GetRTTI()))
+			pObject = TGO::GetPlayer();
 
+		if (pObject)
+		{
+			if (m_bRestoreOriginalPosition)
+			{
+				m_originalPosition = pObject->Mtx_GetWorld();
+			}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			pCine->AssignMeshInstance(TIDString(m_meshName), pObject, m_endGhosted);
+		}
+		else
+		{
+			Warning(WARNING_Cinematics, TString("Could not find instance named '%s' for object '%s' in CinEvent_LinkInstance.", *m_instanceName, *m_meshName));
+		}
+	}
+}
 
 
 
@@ -279,14 +279,14 @@ void TCinEvent_LoadFX::PreCache(IStreamedCinematicManager* pCine) // FUNCTION: S
 }
 
 
-
-
-
-
-
-
-
-
+void TCinEvent_LoadFX::Event_StartPlaying(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074abd0
+{
+	if (!m_fxID.IsEmpty())
+	{
+		m_pFX = IFXHandleManager::SpawnHandle(m_fxID, pCine);
+		pCine->LoadFX(TIDString(m_meshName), m_pFX, *m_refID, m_offset, m_rotation, m_attachmentName);
+	}
+}
 
 
 
@@ -383,17 +383,17 @@ void TCinEvent_ControlWeapon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 
 
 
+void TCinEvent_ControlWeapon::Event_StopPlaying(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b350
+{
+	TStreamedCinematicObject* pObject = pCine->FindObject(TIDString(m_meshName));
+	IPickup* pWeapon;
+	if (pObject && (pWeapon = rtti_cast<IPickup>(pObject->m_pObject)) != NULL)
+	{
 
-
-
-
-
-
-
-
-
-
-
+		pWeapon->m_moveMode = 2;
+		pWeapon->UnGhost();
+	}
+}
 
 
 
@@ -413,16 +413,16 @@ void TCinEvent_GhostObject::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 
 
 
+void TCinEvent_HideMaterial::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b4c0
+{
+	TStreamedCinematicObject* pObject = pCine->FindObject(TIDString(m_meshName));
+	TGMMesh* pGMMesh;
+	if (pObject && (pGMMesh = pObject->m_pObject->Mesh()) != NULL)
+	{
+		pGMMesh->m_pModel->SetMaterialVisibility(TIDString(*m_materialName), !m_hide);
+	}
 
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -436,19 +436,19 @@ void TCinEvent_HideMaterial::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 
 
 
+void TCinEvent_PlaySound::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b610
+{
+	if (!m_soundFile.IsEmpty())
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
+		if (!mSound.Init(m_soundFile))
+		{
+			Warning(WARNING_Cinematics, TString("[TCinEvent_PlaySound] Could not init specified sound '%s'", *m_soundFile));
+		}
+		else
+			mSound.LinkToObject(pCine->GetID());
+	}
+}
 
 
 
@@ -610,37 +610,37 @@ void TCinEvent_GhostLevelObject::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 
 
 
+void TCinEvent_GhostLevelObject::Event_Trigger(IStreamedCinematicManager* __formal) // FUNCTION: SHH 0x1074bd00
+{
+	IObject* pObject = TGO::GetObjectByName(m_ObjectName);
+	if (!pObject)
+	{
+		Warning(WARNING_Cinematics, TString("CinEvent_GhostLevelObject: object \"%s\" does not exist!", m_ObjectName.ToCharPtr()));
+		return;
+	}
+
+	if (m_GhostObject)
+		pObject->Ghost();
+	else
+		pObject->UnGhost();
+}
 
 
 
+void TCinEvent_GhostLevelObject::Event_StopPlaying(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074be20
+{
+	IObject* pObject = TGO::GetObjectByName(m_ObjectName);
+	if (!pObject)
+	{
+		Warning(WARNING_Cinematics, TString("TCinEvent_GhostLevelObject: object \"%s\" does not exist!", m_ObjectName.ToCharPtr()));
+		return;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_EndGhosted)
+		pObject->Ghost();
+	else
+		pObject->UnGhost();
+}
 
 
 
@@ -709,29 +709,29 @@ void TCinEvent_ShowMaterial::PreCache(IStreamedCinematicManager* pCine) // FUNCT
 
 
 
+void TCinEvent_ShowMaterial::Event_Trigger(IStreamedCinematicManager* __formal) // FUNCTION: SHH 0x1074c1c0
+{
+	IObject* pObject = TGO::GetObjectByName(m_ObjectName);
+	if (!pObject)
+	{
+		Warning(WARNING_Cinematics, TString("CinEvent_ShowMaterial: object \"%s\" does not exist!", m_ObjectName.ToCharPtr()));
+		return;
+	}
+
+	TGMMesh* pMesh = pObject->Mesh();
+	if (!pMesh)
+	{
+		Warning(WARNING_Cinematics, TString("CinEvent_ShowMaterial: object \"%s\" has no mesh!", m_ObjectName.ToCharPtr()));
+		return;
+	}
+
+	bool bSuccess = pMesh->m_pModel->SetMaterialVisibility(m_MaterialName, m_ShowMaterial);
 
 
 
+	ASSERTMSG(bSuccess, TErrorString("CinEvent_ShowMaterial failed matName=\"%s\" objName=\"%s\", probably matName isn't a part of objName's mesh.", m_MaterialName.ToCharPtr(), m_ObjectName.ToCharPtr()));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -742,15 +742,15 @@ TCinEvent_TextureSwap::TCinEvent_TextureSwap() : m_TextureNdx(0), m_MaterialNdx(
 
 
 
-
-
-
-
-
-
-
-
-
+void TCinEvent_TextureSwap::Init(IStreamedCinematicManager* pManager) // FUNCTION: SHH 0x1074c4e0
+{
+	TFileName fileName(m_TextureName);
+	IResource()->Lock(m_TextureHandle.m_pResBase, NULL);
+	if (!m_TextureHandle.IsPtrValid())
+	{
+		Warning(WARNING_Cinematics, TString("TCinEvent_TextureSwap: texture \"%s\" does not exist!", *m_TextureName).GetBufPtr());
+	}
+}
 
 
 
@@ -971,33 +971,33 @@ void TCinEvent_EnableCulling::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 
 
 
+void TCinEvent_EnableCulling::Event_Trigger(IStreamedCinematicManager* __formal) // STUB: SHH 0x1074d5f0 // Retail gives the render-model operator-> temporary a slot above the this spill; ours allocates it last.
+{
+	IObject* pObject = TGO::GetObjectByName(m_ObjectName);
+	if (!pObject)
+	{
+		Warning(WARNING_Cinematics, TString("CinEvent_ShowSubMesh: object \"%s\" does not exist!", m_ObjectName.ToCharPtr()));
+		return;
+	}
 
 
+	TGMMesh* pMesh = pObject->Mesh();
+	if (!pMesh || !pMesh->m_pModel.IsPtrValid())
+	{
+		Warning(WARNING_Cinematics, TString("CinEvent_ShowSubMesh: object \"%s\" has no mesh!", m_ObjectName.ToCharPtr()));
+	}
+	else if (m_EnableCulling)
+	{
+		pMesh->m_StopCulling = false;
+	}
+	else
+	{
+		pMesh->m_StopCulling = true;
+		pMesh->m_pModel->RemoveStateFlag(0x80, 0);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1017,29 +1017,29 @@ void TCinEvent_TriggerFacialSequence::XML_Serialize(TXMLPropertyFormatter& f) //
 
 
 
+void TCinEvent_TriggerFacialSequence::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074d8f0
+{
+	if (!m_strInstanceName.IsEmpty())
+	{
+		IObject* pObject = TGO::GetObjectByName(TIDString(m_strInstanceName));
+		if (pObject && pObject->IsTypeOf(ICinematicsPlayer::GetRTTI()))
+			pObject = TGO::GetPlayer();
 
+		if (pObject)
+		{
+			ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			if (pCharacter)
+			{
+				pCharacter->PlayFacialSequence(*m_strFacialSequence, m_iSpeed);
+			}
+		}
+		else
+		{
+			Warning(WARNING_Cinematics, TString("Could not find instance named '%s' in CinEvent_TriggerFacialSequence.", *m_strInstanceName));
+		}
+	}
+}
 
 
 
@@ -1058,29 +1058,29 @@ void TCinEvent_SetFacialMood::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 
 
 
+void TCinEvent_SetFacialMood::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074db90
+{
+	if (!m_strInstanceName.IsEmpty())
+	{
+		IObject* pObject = TGO::GetObjectByName(TIDString(m_strInstanceName));
+		if (pObject && pObject->IsTypeOf(ICinematicsPlayer::GetRTTI()))
+			pObject = TGO::GetPlayer();
 
+		if (pObject)
+		{
+			ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			if (pCharacter)
+			{
+				pCharacter->SetMood(*m_strFacialMood);
+			}
+		}
+		else
+		{
+			Warning(WARNING_Cinematics, TString("Could not find instance named '%s' in CinEvent_TriggerFacialSequence.", *m_strInstanceName));
+		}
+	}
+}
 
 void TCinEvent_TriggerDepthOfField::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074dd60
 {
@@ -1098,29 +1098,29 @@ void TCinEvent_TriggerDepthOfField::Event_Trigger(IStreamedCinematicManager*) //
 	enum { CINEMATIC_DOF_CHANNEL = 6 };
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SHVDOFHackFunction(m_Near, m_FocusPoint, m_Far, m_Power, m_bEnable, m_rampTime, CINEMATIC_DOF_CHANNEL);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCinEvent_PlayFootStep::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074de60
+{
+	if (m_linkedMeshName.IsEmpty())
+	{
+		Warning(WARNING_Cinematics, TErrorString("Empty mesh name trying to link footsteps"));
+	}
+	m_pObject = pCine->FindObject(TIDString(m_linkedMeshName))->m_pObject;
+	if (!m_pObject)
+	{
+		Warning(WARNING_Cinematics, TErrorString("Mesh Instance %s is not linked cannot associate footsteps", *m_linkedMeshName));
+	}
+	ICharacter* pCharacter = rtti_cast<ICharacter>(m_pObject);
+	if (pCharacter)
+	{
+		m_pFootstepManager = pCharacter->m_pFootstepManager;
+	}
+	else
+	{
+		m_pFootstepManager = new TFootstepManager(m_pObject, TString(""));
+		m_bCreatedFootstepManager = true;
+	}
+	ASSERTMSG(m_pFootstepManager, TErrorString("NULL footstep manager for cinematic character %s talk to Neal", *m_linkedMeshName));
+}
 
 
 
@@ -1190,13 +1190,13 @@ void TCinEvent_PlayFootStep::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 	f.XML_ElementList("Frame", m_dFrames, INT_MAX);
 }
 
-
-
-
-
-
-
-
+TCinEvent_PlayFootStep::~TCinEvent_PlayFootStep() // FUNCTION: SHH 0x1074eab0
+{
+	if (m_bCreatedFootstepManager)
+	{
+		delete m_pFootstepManager;
+	}
+}
 
 void TCinEvent_PlayFootStep::FrameTick(int tick, IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074ebb0
 {
@@ -1329,50 +1329,34 @@ template TCinEvent_PlayFootStep::TFootstepFrame* TArray<TCinEvent_PlayFootStep::
 // FUNCTION: SHH 0x10754010 ?MoveToNewBuffer@?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@AAEXXZ
 template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 
-// STUB: SHH 0x10749b20 ?Init@TCinEvent_LoadMesh@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x10749d10 ?PreCache@TCinEvent_LoadMesh@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
-// STUB: SHH 0x1074a410 ?Init@TCinEvent_LinkInstance@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074a590 ?Event_StartPlaying@TCinEvent_LinkInstance@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074a7b0 ?Event_StopPlaying@TCinEvent_LinkInstance@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
-// STUB: SHH 0x1074abd0 ?Event_StartPlaying@TCinEvent_LoadFX@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
 
 // STUB: SHH 0x1074aef0 ?Event_StartPlaying@TCinEvent_ControlWeapon@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074b350 ?Event_StopPlaying@TCinEvent_ControlWeapon@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-
-
-// STUB: SHH 0x1074b4c0 ?Event_Trigger@TCinEvent_HideMaterial@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-
-// STUB: SHH 0x1074b610 ?Init@TCinEvent_PlaySound@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
 
 
 
 
-// STUB: SHH 0x1074bd00 ?Event_Trigger@TCinEvent_GhostLevelObject@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074be20 ?Event_StopPlaying@TCinEvent_GhostLevelObject@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
 
 
-// STUB: SHH 0x1074c1c0 ?Event_Trigger@TCinEvent_ShowMaterial@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074c4e0 ?Init@TCinEvent_TextureSwap@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
+
+
+
 
 
 // STUB: SHH 0x1074c770 ?Event_Trigger@TCinEvent_TextureSwap@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
 // STUB: SHH 0x1074d110 ?Event_Trigger@TCinEvent_ShowSubMesh@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074d5f0 ?Event_Trigger@TCinEvent_EnableCulling@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
-// STUB: SHH 0x1074d8f0 ?Event_Trigger@TCinEvent_TriggerFacialSequence@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
-// STUB: SHH 0x1074db90 ?Event_Trigger@TCinEvent_SetFacialMood@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
-// STUB: SHH 0x1074de60 ?Init@TCinEvent_PlayFootStep@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074e140 ?Event_Trigger@TCinEvent_PlayFootStep@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 
-// STUB: SHH 0x1074eab0 ??1TCinEvent_PlayFootStep@@UAE@XZ // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
 
 // FUNCTION: SHH 0x10750350 ??_GTCinEvent_LinkInstance@@UAEPAXI@Z
 // FUNCTION: SHH 0x10750540 ??_ETCinEvent_TriggerHUDMesh@@UAEPAXI@Z

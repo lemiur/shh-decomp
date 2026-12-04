@@ -211,7 +211,7 @@ void TCharacterLoadInfo::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x
 	f.XML_ChildValue("BoneInfoFile", m_customBoneInfoFile);
 }
 
-void TCharacterLoadInfo::PreCache() // STUB: SHH 0x10512380 // The PC binary-XML flag offset and filename stack slots still differ.
+void TCharacterLoadInfo::PreCache() // FUNCTION: SHH 0x10512380
 {
 	if (!m_customFootstepRuleFile.IsEmpty())
 	{
