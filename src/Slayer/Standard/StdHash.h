@@ -106,7 +106,7 @@ public:
 	T Find(unsigned int key);
 	iterator FindItem(unsigned int key) const;
 	int Accumulate(TArray<T>& array) const;
-
+	void Purge() { Clear(); delete[] ppNode; ppNode = 0; divisor = 0; }
 	bool Replace(unsigned int key, T object);
 	bool Insert(unsigned int key, T object)
 	{

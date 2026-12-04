@@ -29,7 +29,7 @@ struct TRndThreadSafeFlags32
 	unsigned int operator&(const unsigned int val) const;
 	bool operator==(const unsigned int val) const;
 	bool operator==(const TRndThreadSafeFlags32&) const;
-	TRndThreadSafeFlags32& operator|=(const unsigned int val);
+	TRndThreadSafeFlags32& operator|=(const unsigned int val) { m_flags[0] |= val; return *this; }
 	TRndThreadSafeFlags32& operator|=(const TRndThreadSafeFlags32&);
 	TRndThreadSafeFlags32& operator&=(const unsigned int val) { m_flags[0] &= val; return *this; }
 	TRndThreadSafeFlags32& operator&=(const TRndThreadSafeFlags32& other);
