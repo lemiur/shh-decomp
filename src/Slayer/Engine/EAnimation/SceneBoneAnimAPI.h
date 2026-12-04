@@ -270,4 +270,6 @@ inline TAnimationRep& TSkeletonState::operator[](unsigned int id)
 	return m_dAnimation[id];
 }
 }
+namespace TAnimationAPI { void Initialize(); void Shutdown(); }
+
 #endif

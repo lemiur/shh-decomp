@@ -53,4 +53,6 @@ bool GetCharacterAABB(TBoundBox& bound, const ICharacter* character);
 }
 }
 
+namespace physics { namespace system { void Init(); } }
+
 #endif

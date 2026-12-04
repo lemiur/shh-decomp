@@ -8,8 +8,8 @@ struct TInvitation {
 	TIDString msg; /* +0x000 */
 	float disptime; /* +0x00C */
 	float starttime; /* +0x010 */
-	TInvitation();
-	TInvitation(const TInvitation& copyfrom);
+	TInvitation() : disptime(0.0f), starttime(0.0f) {}
+	TInvitation(const TInvitation& copyfrom) { msg = copyfrom.msg; disptime = copyfrom.disptime; starttime = copyfrom.starttime; }
 }; // sizeof 0x14
 
 struct TInvitationManager {
@@ -17,9 +17,9 @@ struct TInvitationManager {
 	~TInvitationManager();
 	void Push(TIDString, float);
 	void Pop();
+	void RemoveAll();
 private:
 	TStack<TInvitation> m_msgStack; /* +0x000 */
-	void RemoveAll();
 	void RemoveTopItemFromDisplay();
 	void DisplayTopItem();
 	bool PushingTheSameTIDTwice(TIDString);

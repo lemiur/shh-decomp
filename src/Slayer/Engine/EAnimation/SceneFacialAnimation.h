@@ -41,17 +41,17 @@ public:
 	void Set(unsigned int, float, float, bool);
 	void SetAEtoAEFInterp(float, float);
 	void Tick(float);
-	float GetAEtoFAEInterp();
+	float GetAEtoFAEInterp() { return m_currentAEtoFAEInterp; }
 	bool IsDirty() const;
 	void SetIsDirty(bool);
 	short GetAnimationIndex() const;
 	void SetAnimationIndex(short);
-	unsigned int GetOldFrame();
-	unsigned int GetFrame();
-	float GetOldInterp();
-	float GetInterp();
-	float GetOldMaxWeight();
-	void SetVisemePlaying(bool);
+	unsigned int GetOldFrame() { return m_oldFrame; }
+	unsigned int GetFrame() { return m_frame; }
+	float GetOldInterp() { return m_oldInterp; }
+	float GetInterp() { return m_interp; }
+	float GetOldMaxWeight() { return m_fOldMaxWeight; }
+	void SetVisemePlaying(bool playing) { m_bVisemePlaying = playing; }
 };
 
 
@@ -68,7 +68,7 @@ public:
 
 	TFacialAnimation();
 	TFacialAnimationGroup& GetGroup(unsigned int group);
-	virtual bool DoesCurrentAnimationHaveFA() const;
+	virtual bool DoesCurrentAnimationHaveFA() const { return m_DoesCurrentAnimationHaveFA; } // FUNCTION: SHH 0x10fd2e90
 	virtual void Set(unsigned int group, unsigned int frame, float interpTime, float duration, bool bIsViseme);
 	virtual void GetFrameDetails(unsigned int group, unsigned int* oldFrame, unsigned int* frame, float* oldInterp, float* interp);
 	virtual void SetAEToFAEInterp(unsigned int group, float interp, float time);
