@@ -114,7 +114,7 @@ struct TAIAttributes
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList, ICharacter* pChar); // aiattributes.cpp:294
 	void LoadSet(const char* attribSetName); // aiattributes.cpp:259
 	bool Get_AlwaysSeeEnemy(); // aiattributes.h:188
-	void Set_AlwaysSeeEnemy(bool alwaysSee); // aiattributes.h:189
+	void Set_AlwaysSeeEnemy(bool alwaysSee) { m_Data.m_bAlwaysSeeEnemy = alwaysSee; } // aiattributes.h:189
 	const TArray<EAISensorType>& GetDefaultSensorList(); // aiattributes.h:195
 	const TString& Get_GoalSetName(); // aiattributes.h:197
 	const TString& Get_ActionSetName(); // aiattributes.h:198

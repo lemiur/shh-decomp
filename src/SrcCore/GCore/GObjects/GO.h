@@ -90,7 +90,7 @@ namespace physics { namespace tests { struct TWorldTraceOutput; } }
 struct TProximity
 {
 	TProximity() { ignoreProximity = true; } // go.h:108
-	TProximity(const TVector& _location, float _radius); // go.h:110
+	TProximity(const TVector& _location, float _radius) { type = PROX_SPHERE; ignoreProximity = false; location = _location; range.x = _radius; } // go.h:110
 	TProximity(const TVector& _location, float _cylinderRadius, float _cylinderHeight) { type = PROX_CYLINDER; ignoreProximity = false; location = _location; range.x = _cylinderRadius; range.y = _cylinderHeight; } // go.h:112
 	TProximity(const TVector&, float, float, float);
 	bool InProximity(const TVector& pos) const; // go.h:121
