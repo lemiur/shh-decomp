@@ -8,15 +8,15 @@
 #include "GO.h"
 #include "CommandManager.h"
 #include "StdMathTrig.h"
+#include "SHV_IRadio.h"
+#include "ICharacter.h"
+#include "../GScript_SilentHill/SHV_ScriptMessage.h"
 
 namespace
 {
 	const unsigned char COMBATWHEEL_COMMAND_RELOAD = 10;
 	const int COMBATWHEEL_NUM_NODES = 8;
 }
-
-
-
 
 
 
@@ -689,44 +689,44 @@ void _UI::TUICombatWheelScript::UpdateRadio() // STUB: SHH 0x10d87c50
 
 }
 
-void _UI::TUICombatWheelScript::ToggleFlashlight() // STUB: SHH 0x10d87dd0
+void _UI::TUICombatWheelScript::ToggleFlashlight() // FUNCTION: SHH 0x10d87dd0
 {
-	// statement
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
 
-	// statement
-	// statement
+	if (pPlayer)
+		pPlayer->ExecuteScript(TIDStringLiteral("Flashlight_ToggleOnOffState"), 0.0f, 0);
 }
 
-void _UI::TUICombatWheelScript::ToggleRadio() // STUB: SHH 0x10d87e60
+void _UI::TUICombatWheelScript::ToggleRadio() // FUNCTION: SHH 0x10d87e60
 {
-	// statement
+	if (ISilentHillRadio::s_bToggledOn == true) ISilentHillRadio::s_bToggledOn = false; else ISilentHillRadio::s_bToggledOn = true;
 
 
 
 
-	// statement
+	if (IsRadioAvailable())
+	{
+		ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
 
-	// statement
-
-	// statement
-	// statement
-
+		if (pPlayer)
+			pPlayer->ExecuteScript(TIDStringLiteral("Radio_ToggleOnOffState"), 0.0f, 0);
+	}
 
 }
 
-bool _UI::TUICombatWheelScript::IsFlashlightAvailable() // STUB: SHH 0x10d87f20
+bool _UI::TUICombatWheelScript::IsFlashlightAvailable() // FUNCTION: SHH 0x10d87f20
 {
-	// statement
+	TSlongMessage lightMessage(0, 0);
 
-	// statement
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
 
-	// statement
-	// statement
+	if (pPlayer)
+		pPlayer->ExecuteScript(TIDStringLiteral("Flashlight_IsPlayerInputAllowed"), 0.0f, &lightMessage);
+
+	if (lightMessage.m_Value == 1)
+		return true;
 
 	return false;
-
-
-
 }
 
 
