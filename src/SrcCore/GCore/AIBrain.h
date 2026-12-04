@@ -147,7 +147,7 @@ struct TAIBrain
 	TAIGoalBase* Get_CurrentGoal() const { return m_pCurrentGoal; }
 	void Set_CurrentGoal(TAIGoalBase* pGoal) { m_pCurrentGoal = pGoal; }
 	float Get_LastPlanTime() const { return m_fLastPlanTime; }
-	void Set_LastPlanTime(float fTime) { m_fLastPlanTime = fTime; }
+	void Set_LastPlanTime(float fTime) { m_fLastPlanTime = fTime; } void Set_DisallowBrawlOwnerUntil(float fTime) { m_fDisallowBrawlOwnerUntil = fTime; }
 	EAISeqStatus Get_SequenceStatus() const { return m_eSeqStatus; }
 	void Set_SequenceStatus(EAISeqStatus eSeqStatus) { m_eSeqStatus = eSeqStatus; }
 	const TVector& Get_DestPos() const { return m_vDest; }

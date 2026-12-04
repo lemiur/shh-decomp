@@ -313,8 +313,8 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	void Setup3AnimBlend(float ratio);
 	void SetIMSReturnSeq(short retSeq);
 	short GetIMSReturnSeq();
-	int GetAnimTick(int slot) const;
-	int GetTweenTick(int slot) const;
+	int GetAnimTick(int slot) const { return static_cast<int>(GetSeqPtrAtSlot(slot)->GetRemappedAnimationFrame(m_frameManagers[slot].GetFrame())); }
+	int GetTweenTick(int slot) const { if (m_frameManagers[slot].IsTweening() && m_frameManagers[slot].GetTweenAnimSpeed() == 0.0f) return static_cast<int>(static_cast<double>(static_cast<float>(TTickTime::m_tps)) * static_cast<float>(m_frameManagers[slot].GetTween() - m_frameManagers[slot].GetTweenLength())); else return static_cast<int>(m_frameManagers[slot].GetFrame()); }
 	int Sequence_GetTweenTick(int slot);
 	float Sequence_GetTime(int slot);
 	float Sequence_GetTotalElapsed(int slot);
@@ -914,6 +914,27 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	float AngleDifference(float a, float b);
 	void IMS_LinkedMeshAnimation(const char* MountName, bool bPlayBackward);
 	void GetFacingToTarget(int id, TVector* pDir);
+	void RumbleConstant(float rMagnitude, unsigned int ulDuration, float rAttackLevel, unsigned int ulAttackTime, float rFadeLevel, unsigned int ulFadeTime);
+	void RumbleRamp(float rStart, float rEnd, unsigned int ulDuration, unsigned int ulSamplePeriod);
+	void RumblePeriodic(unsigned int ulType, float rMagnitude, unsigned int ulDuration, unsigned int ulPeriod, float rAttackLevel, unsigned int ulAttackTime, float rFadeLevel, unsigned int ulFadeTime);
+	bool AI_IsMovementOverriden();
+	bool AI_HintTasksComplete();
+	bool AI_IsPausedAtHint();
+	bool AI_Counter_Valid();
+	bool AI_EnRouteToCover();
+	void AI_Declare_Branch(scripting::TSequence* pSequence, float weight);
+	float Target_GetDist(int target);
+	void Teleport(const TVector& vPosWorld);
+	const TVector& GetBonePos(TIDString boneID);
+	const TVector& grCtrlFacingDir_CharRel(float X, float Z);
+	const TVector& grCtrlFacingDir_CamRel(float X, float Z);
+	const TVector& grCtrlFacingDir(float X, float Z);
+	const TVector& grCtrlFacingDir2(float X, float Y, float Z);
+	void RotateIntendedFacingDir(float radians);
+	float grFacingAngle(const TVector& facing);
+	float SmoothInput(float input, float desiredInput, float& velocity, float smoothing, float maxSpeed);
+	void Phys_ScaleVeloc(float x, float y, float z);
+	void IMS_GhostLinkedMesh(const char* MountName, bool bGhost);
 private:
 	void FindDefaultSequence();
 	void GatherMySequences(TArray<scripting::TSequence *>& sequences);

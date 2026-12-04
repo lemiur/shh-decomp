@@ -23,7 +23,7 @@
 #include "AttackTable.h"
 #include "../ScriptSequenceEditor.h"
 #include "../TGameFacialAnimation.h"
-
+#include "../../GMesh/GMAnimMeshAHO.h"
 
 
 
@@ -726,7 +726,7 @@ int scripting::TScriptCharacter::Target_Sequence_GetTick(int optionalID, int slo
 }
 
 
-int scripting::TScriptCharacter::Sequence_GetTweenTick(int slot) // STUB: SHH 0x105a4b00 // Open. The tween accessor call agrees. Its original inline body is needed to reproduce the wrapper's reserved frame.
+int scripting::TScriptCharacter::Sequence_GetTweenTick(int slot) // STUB: SHH 0x105a4b00
 {
 	return GetTweenTick(slot);
 }
@@ -763,7 +763,7 @@ int scripting::TScriptCharacter::GetAnimationLastFrame(int seqIndex) // STUB: SH
 
 }
 
-int scripting::TScriptCharacter::Anim_GetTick(int slot) // STUB: SHH 0x105a4ca0 // Open. The animation-tick call agrees. Its original inline body is needed to reproduce the wrapper's reserved frame.
+int scripting::TScriptCharacter::Anim_GetTick(int slot) // STUB: SHH 0x105a4ca0
 {
 	return GetAnimTick(slot);
 }
@@ -951,12 +951,12 @@ float scripting::TScriptCharacter::Anim_GetTime(int slot) // FUNCTION: SHH 0x105
 
 
 
-void scripting::TScriptCharacter::Target_ExecuteScript(const TIDString& script, int delayTicks) // STUB: SHH 0x105a5480 // Verify the sequence data load and delay conversion.
+void scripting::TScriptCharacter::Target_ExecuteScript(const TIDString& script, int delayTicks) // STUB: SHH 0x105a5480
 {
-	TCharScriptData* scriptData = m_scriptData; // RULE-EXCEPTION: R36, the PC build stores the script data pointer without reading it.
+	ICharacter* pTarget;
+	TCharScriptData* pSave = m_scriptData; // RULE-EXCEPTION: R36, the PC build stores the script data pointer without reading it.
 
-
-	ICharacter* pTarget = L_Target();
+	pTarget = L_Target();
 	if (pTarget)
 		pTarget->ExecuteScript(script, TTickTime::TicksToTime(delayTicks), 0);
 }
@@ -1761,7 +1761,7 @@ int scripting::TScriptCharacter::Target_GetID() // FUNCTION: SHH 0x105a7240 // P
 
 
 
-int scripting::TScriptCharacter::GetCharacterTarget(bool indexNext) // STUB: SHH 0x105a78e0 // Pending comparison with the retail body.
+int scripting::TScriptCharacter::GetCharacterTarget(bool indexNext) // STUB: SHH 0x105a78e0
 {
 	int id = m_scriptData->m_pTargetFinder->GetCharacterId(0);
 	m_scriptData->m_pTargetFinder->SetTarget(id);
@@ -1897,7 +1897,6 @@ int scripting::TScriptCharacter::GetMyID() // FUNCTION: SHH 0x105a7d20
 	return m_owner->GetID();
 }
 
-// STUB: SHH 0x105a7d50 ?Target_GetDist@TScriptCharacter@scripting@@QAEMH@Z // The retail branch, member or helper accesses still need reconstruction.
 
 
 
@@ -1927,10 +1926,11 @@ int scripting::TScriptCharacter::GetMyID() // FUNCTION: SHH 0x105a7d20
 
 
 
-
-
-
-
+float scripting::TScriptCharacter::Target_GetDist(int target) // STUB: SHH 0x105a7d50
+{
+	ASSERTMSG(0, "Deprecated. This function was implemented retardedly.");
+	return 0.0f;
+}
 bool scripting::TScriptCharacter::Target_IsInFOV(float fov, int target) // STUB: SHH 0x105a7df0 // Open: retail loads angleError before fov * 0.5f in the final compare; both operand orders here load fov first
 {
 
@@ -3394,23 +3394,23 @@ void scripting::TScriptCharacter::LayerRule(int layerID, const char* pAnimName, 
 
 
 
-// STUB: SHH 0x105ad1b0 ?GetBonePos@TScriptCharacter@scripting@@QAEABUTVector@@UTIDString@@@Z // The retail branch, member or helper accesses still need reconstruction.
+const TVector& scripting::TScriptCharacter::GetBonePos(TIDString boneID) // STUB: SHH 0x105ad1b0 // Open: after GetBoneIndex retail starts the next statement in ecx, ours in eax; same instructions otherwise.
+{
+
+
+	short blendPivotIndex = 0;
+
+	m_owner->GetBoneIndex(boneID, blendPivotIndex);
+
+	TMatrix4 aimBone;
 
 
 
 
+	TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_owner->m_pMesh->GetSkelInst(), blendPivotIndex, aimBone);
 
-
-
-
-
-
-
-
-
-
-
-
+	return aimBone.rl;
+}
 // STUB: SHH 0x105ad260 ?GetBonePosByIndex@TScriptCharacter@scripting@@QAEABUTVector@@FH@Z // The retail branch, member or helper accesses still need reconstruction.
 
 
@@ -3870,13 +3870,12 @@ template void TTargetFinder::SortProspects<TSortProspectsDefault>(TArray<TGTarge
 // FUNCTION: SHH 0x105b5a20 ??$_Adjust_heap@PAUTGTargetProspect@@HU1@UTSortProspectsDefault@@@std@@YAXPAUTGTargetProspect@@HHU1@UTSortProspectsDefault@@@Z // Verify the comparator and VC8 sort expansion.
 // FUNCTION: SHH 0x105b5bc0 ??$_Push_heap@PAUTGTargetProspect@@HU1@UTSortProspectsDefault@@@std@@YAXPAUTGTargetProspect@@HHU1@UTSortProspectsDefault@@@Z // Verify the comparator and VC8 sort expansion.
 
-// STUB: SHH 0x105a8200 ?Teleport@TScriptCharacter@scripting@@QAEXABUTVector@@@Z // The retail branch, member or helper accesses still need reconstruction.
 // STUB: SHH 0x105a8590 ?TargetInFOV@TScriptCharacter@scripting@@QAE_NMH_NH@Z // The retail branch, member or helper accesses still need reconstruction.
 // STUB: SHH 0x105a8a70 ?Target_DistanceSquared@TScriptCharacter@scripting@@QAEMHMMM@Z // The retail branch, member or helper accesses still need reconstruction.
 // STUB: SHH 0x105ac380 ?Setup5AnimBlendLookDir@TScriptCharacter@scripting@@QAEMABUTVector@@AAM1MMMMMM@Z // The animation slot and camera state accesses still need reconstruction.
 // STUB: SHH 0x105ac550 ?Test5AnimBlend@TScriptCharacter@scripting@@QAEMABUTVector@@MMUTIDString@@MPAM2@Z // The animation slot and camera state accesses still need reconstruction.
 
-// STUB: SHH 0x105b1e90 ?GetTweenTick@TScriptCharacter@scripting@@QBEHH@Z // The retail branch, member or helper accesses still need reconstruction.
+// STUB: SHH 0x105b1e90 ?GetTweenTick@TScriptCharacter@scripting@@QBEHH@Z // Inline body in ScriptCharacter.h; the subtraction loads m_tweenLength before m_tween in retail, ours the other way.
 // FUNCTION: SHH 0x105b5cc0 ??$_Rotate@PAUTGTargetProspect@@HU1@@std@@YAXPAUTGTargetProspect@@00PAH0@Z // The VC8 STL instance still needs byte verification.
 
 float scripting::TScriptCharacter::Target_GetVertDistanceToTarget(int targetId) // FUNCTION: SHH 0x105a89b0
@@ -3900,4 +3899,11 @@ void scripting::TScriptCharacter::PlayLayeredSequence(short seqIndex, int boneGr
 {
 	TSequence* seq = GetSeqPtr(seqIndex);
 	ExecuteTransition(seq, tweenTicks, startTick, boneGroup, tweenOutTicks, tweenAnimSpeed, false, allowTransToSelf);
+}
+
+void scripting::TScriptCharacter::Teleport(const TVector& vPosWorld) // STUB: SHH 0x105a8200
+{
+	TMatrix4 mCurrent = m_owner->Mtx_GetWorld();
+	mCurrent.rl = vPosWorld;
+	m_owner->Teleport(mCurrent, true, false, false, false, true, true);
 }

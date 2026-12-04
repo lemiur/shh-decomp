@@ -251,81 +251,81 @@ const TVector& scripting::TScriptCharacter::Phys_GetVelocity() // FUNCTION: SHH 
 	return m_owner->GetVelocity();
 }
 
-// STUB: SHH 0x105ca6d0 ?Phys_SetVeloc@TScriptCharacter@scripting@@QAEXMMM@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::Phys_SetVeloc(float x, float y, float z) // STUB: SHH 0x105ca6d0
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
 
 
 
+	if (m_owner->BlockVelocityChanges())
+		return;
 
+	TVector charSpace(x, y, z);
+	TVector globSpace;
 
+	m_scriptData->ConvertCharToGlob(charSpace, globSpace);
 
+	m_owner->SetVelocity(globSpace);
+	ASSERTMSG((m_owner->GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", m_owner->GetVelocity().x, m_owner->GetVelocity().y, m_owner->GetVelocity().z, __LINE__, __FILE__));
+}
 
+void scripting::TScriptCharacter::Phys_AddVeloc(float x, float y, float z) // STUB: SHH 0x105ca880
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
 
 
 
+	if (m_owner->BlockVelocityChanges())
+		return;
 
+	TVector charSpace(x, y, z);
+	TVector globSpace;
 
+	m_scriptData->ConvertCharToGlob(charSpace, globSpace);
 
+	m_owner->AddVelocity(globSpace);
+	ASSERTMSG((m_owner->GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", m_owner->GetVelocity().x, m_owner->GetVelocity().y, m_owner->GetVelocity().z, __LINE__, __FILE__));
+}
 
+void scripting::TScriptCharacter::Phys_ScaleVeloc(float x, float y, float z) // STUB: SHH 0x105caa30
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
 
 
 
+	if (m_owner->BlockVelocityChanges())
+		return;
 
-// STUB: SHH 0x105ca880 ?Phys_AddVeloc@TScriptCharacter@scripting@@QAEXMMM@Z // Retail body remains to be reconstructed.
+	TVector velocity = m_owner->GetVelocity();
+	TVector charSpace;
+	m_scriptData->ConvertGlobToChar(velocity, charSpace);
 
+	charSpace.x *= x;
+	charSpace.y *= y;
+	charSpace.z *= z;
 
+	m_scriptData->ConvertCharToGlob(charSpace, velocity);
+	m_owner->SetVelocity(velocity);
+	ASSERTMSG((velocity).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", velocity.x, velocity.y, velocity.z, __LINE__, __FILE__));
+}
 
 
+void scripting::TScriptCharacter::Phys_Nudge(float x, float y, float z) // STUB: SHH 0x105cac10
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
 
 
 
+	ASSERTMSG(MAbs(x) < 1000000 && MAbs(y) < 1000000 && MAbs(z) < 1000000, "Huge velocity passed to Phys_Nudge()");
 
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105caa30 ?Phys_ScaleVeloc@TScriptCharacter@scripting@@QAEXMMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105cac10 ?Phys_Nudge@TScriptCharacter@scripting@@QAEXMMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
+	TVector globSpace;
+	m_scriptData->ConvertCharToGlob(TVector(x, y, z), globSpace);
+	m_scriptData->physical.queuedDeltas += globSpace;
+}
 
 void scripting::TScriptCharacter::Coll_CapsuleScale(int capIndex, float relativeRadius, float relativeLength) // FUNCTION: SHH 0x105cae50
 {

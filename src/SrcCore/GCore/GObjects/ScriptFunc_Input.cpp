@@ -4,9 +4,9 @@
 #include "CommandManager.h"
 #include "GO.h"
 #include "AI.h"
-
+#include "../../GScriptCore/ScriptTimer.h"
 #include "IRumbleRecorder.h"
-
+#include "PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -85,14 +85,14 @@ void scripting::TScriptCharacter::ResetIntendedFacingDir() // FUNCTION: SHH 0x10
 	m_owner->m_intendedFacingDir = grCharFacingDir(0);
 }
 
-// STUB: SHH 0x105bca90 ?RotateIntendedFacingDir@TScriptCharacter@scripting@@QAEXM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
+void scripting::TScriptCharacter::RotateIntendedFacingDir(float radians) // STUB: SHH 0x105bca90
+{
+	float cosT = MCos(radians);
+	float sinT = MSin(radians);
+	TVector v = m_owner->m_intendedFacingDir;
+	v.Set(v.x * cosT + v.z * sinT, v.y, v.x * -sinT + v.z * cosT);
+	m_owner->m_intendedFacingDir = v;
+}
 
 
 
@@ -148,53 +148,53 @@ const TVector& scripting::TScriptCharacter::grCharFacingDir(int* pOptionalID) //
 	}
 	return pOwner->Mtx_GetWorld().rz;
 }
-// STUB: SHH 0x105bcf40 ?grCtrlFacingDir_CharRel@TScriptCharacter@scripting@@QAEABUTVector@@MM@Z // Retail body remains to be reconstructed.
+const TVector& scripting::TScriptCharacter::grCtrlFacingDir_CharRel(float X, float Z) // STUB: SHH 0x105bcf40
+{
+	static TVector ctrl;
 
+	ctrl.Set(X, 0.0f, Z);
+	if (ctrl.Normalize() == 0.0f)
+		ctrl.Set(0.0f, 0.0f, 1.0f);
 
+	ctrl = m_scriptData->charMatrix * ctrl;
+	return ctrl;
+}
 
+const TVector& scripting::TScriptCharacter::grCtrlFacingDir_CamRel(float X, float Z) // STUB: SHH 0x105bd060
+{
+	static TVector ctrl;
 
+	ctrl.Set(X, 0.0f, Z);
+	if (ctrl.Normalize() == 0.0f)
+		ctrl.Set(0.0f, 0.0f, 1.0f);
 
+	ctrl = m_scriptData->omniMatrix * ctrl;
+	return ctrl;
+}
 
+const TVector& scripting::TScriptCharacter::grCtrlFacingDir(float X, float Z) // STUB: SHH 0x105bd180
+{
+	static TVector ctrl;
 
+	ctrl.Set(X, 0.0f, Z);
+	if (ctrl.Normalize() == 0.0f)
+		ctrl.Set(0.0f, 0.0f, 1.0f);
 
+	ctrl = m_scriptData->omniMatrix * ctrl;
+	return ctrl;
+}
 
+const TVector& scripting::TScriptCharacter::grCtrlFacingDir2(float X, float Y, float Z) // STUB: SHH 0x105bd2a0
+{
+	static TVector ctrl;
 
+	ctrl.Set(X, Y, Z);
+	if (ctrl.Normalize() == 0.0f)
+		ctrl.Set(0.0f, 0.0f, 1.0f);
 
-// STUB: SHH 0x105bd060 ?grCtrlFacingDir_CamRel@TScriptCharacter@scripting@@QAEABUTVector@@MM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105bd180 ?grCtrlFacingDir@TScriptCharacter@scripting@@QAEABUTVector@@MM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105bd2a0 ?grCtrlFacingDir2@TScriptCharacter@scripting@@QAEABUTVector@@MMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
+	ctrl = m_scriptData->omniMatrix * ctrl;
+	return ctrl;
+}
 
 
 void scripting::TScriptCharacter::Command_FlushStream() // FUNCTION: SHH 0x105bd3b0
@@ -204,24 +204,24 @@ void scripting::TScriptCharacter::Command_FlushStream() // FUNCTION: SHH 0x105bd
 
 
 
-// STUB: SHH 0x105bd420 ?grCtrlAngle@TScriptCharacter@scripting@@QAEMMM@Z // Retail body remains to be reconstructed.
+float scripting::TScriptCharacter::grCtrlAngle(float x, float z) // STUB: SHH 0x105bd420 // Open: retail passes the cross product to operator^ by re-taking the temporary's address (lea), ours pushes eax.
+{
+	TVector vCtrl(x, 0.0f, z);
+	TVector vZ(0.0f, 0.0f, 1.0f);
+	float rAngle;
 
+	if (vCtrl.Normalize() == 0.0f)
+		vCtrl.Set(0.0f, 0.0f, 1.0f);
 
+	rAngle = MACos(vCtrl ^ vZ);
+	if (rAngle != 0.0f)
+	{
+		if ((vZ ^ (vCtrl % TVector(0.0f, 1.0f, 0.0f))) < 0.0f)
+			rAngle = -rAngle;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return rAngle * 57.29578f;
+}
 
 
 
@@ -242,22 +242,22 @@ void scripting::TScriptCharacter::Command_FlushStream() // FUNCTION: SHH 0x105bd
 
 
 
-// STUB: SHH 0x105bd830 ?grFacingAngle@TScriptCharacter@scripting@@QAEMABUTVector@@@Z // Retail body remains to be reconstructed.
+float scripting::TScriptCharacter::grFacingAngle(const TVector& facing) // STUB: SHH 0x105bd830 // Open: retail stores the dot product in a float temporary before passing it to MACos; ours passes it directly.
+{
+	if (facing.IsZero())
+		return 0.0f;
 
+	TVector intended = m_scriptData->charMatrix.rz;
+	TVector UnitFacing = facing.Normal();
+	intended.Normalize();
 
+	float angle = MACos(intended ^ UnitFacing);
+	float sign = intended.x * UnitFacing.z - intended.z * UnitFacing.x;
+	if (angle != 0.0f && sign < 0.0f)
+		angle = -angle;
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return angle * 57.29578f;
+}
 
 
 
@@ -1015,7 +1015,6 @@ void scripting::TScriptCharacter::StopRumble(const char* name) // FUNCTION: SHH 
 	static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->StopRumble(pPlayer->inputId, name);
 }
 
-// STUB: SHH 0x105bfc30 ?RumbleConstant@TScriptCharacter@scripting@@QAEXMIMIMI@Z // Retail body remains to be reconstructed.
 
 
 
@@ -1033,62 +1032,84 @@ void scripting::TScriptCharacter::StopRumble(const char* name) // FUNCTION: SHH 
 
 
 
-// STUB: SHH 0x105bfd50 ?RumbleRamp@TScriptCharacter@scripting@@QAEXMMII@Z // Retail body remains to be reconstructed.
 
 
 
 
+void scripting::TScriptCharacter::RumbleConstant(float rMagnitude, unsigned int ulDuration, float rAttackLevel, unsigned int ulAttackTime, float rFadeLevel, unsigned int ulFadeTime) // FUNCTION: SHH 0x105bfc30
+{
+	// Create a constant force effect.
 
+	TRumbleConstant* lpConstant = new TRumbleConstant;
+	ASSERT(lpConstant);
 
+	lpConstant->m_rMagnitude = rMagnitude;
+	lpConstant->m_ulDuration = ulDuration;
+	lpConstant->m_rAttackLevel = rAttackLevel;
+	lpConstant->m_ulAttackTime = ulAttackTime;
+	lpConstant->m_rFadeLevel = rFadeLevel;
+	lpConstant->m_ulFadeTime = ulFadeTime;
 
+	// Hand it to the command manager.
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->PlayRumble(m_owner->inputId, lpConstant);
+}
 
+void scripting::TScriptCharacter::RumbleRamp(float rStart, float rEnd, unsigned int ulDuration, unsigned int ulSamplePeriod) // FUNCTION: SHH 0x105bfd50
+{
+	// Create a ramp force effect.
 
+	TRumbleRamp* lpRamp = new TRumbleRamp;
+	ASSERT(lpRamp);
 
+	lpRamp->m_rStart = rStart;
+	lpRamp->m_rEnd = rEnd;
+	lpRamp->m_ulDuration = ulDuration;
+	lpRamp->m_ulSamplePeriod = ulSamplePeriod;
 
 
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->PlayRumble(m_owner->inputId, lpRamp);
+}
 
+void scripting::TScriptCharacter::RumblePeriodic(unsigned int ulType, float rMagnitude, unsigned int ulDuration, unsigned int ulPeriod, float rAttackLevel, unsigned int ulAttackTime, float rFadeLevel, unsigned int ulFadeTime) // FUNCTION: SHH 0x105bfe90
+{
+	TRumblePeriodic* lpPeriodic;
 
+	// Create the periodic effect of the requested wave shape.
 
-// STUB: SHH 0x105bfe90 ?RumblePeriodic@TScriptCharacter@scripting@@QAEXIMIIMIMI@Z // Retail body remains to be reconstructed.
+	switch (ulType)
+	{
+	case 0:
+		lpPeriodic = new TRumbleSquare;
+		break;
+	case 1:
+		lpPeriodic = new TRumbleTriangle;
+		break;
+	case 2:
+		lpPeriodic = new TRumbleSawToothUp;
+		break;
+	case 3:
+		lpPeriodic = new TRumbleSawToothDown;
+		break;
+	case 4:
+		lpPeriodic = new TRumbleSine;
+		break;
+	default:
+		return;
+	}
 
+	ASSERT(lpPeriodic);
 
+	lpPeriodic->m_rMagnitude = rMagnitude;
+	lpPeriodic->m_ulDuration = ulDuration;
+	lpPeriodic->m_ulPeriod = ulPeriod;
+	lpPeriodic->m_rAttackLevel = rAttackLevel;
+	lpPeriodic->m_ulAttackTime = ulAttackTime;
+	lpPeriodic->m_rFadeLevel = rFadeLevel;
+	lpPeriodic->m_ulFadeTime = ulFadeTime;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->PlayRumble(m_owner->inputId, lpPeriodic);
+}
 
 
 void scripting::TScriptCharacter::SetRumbleDirect(float motor1, float motor2) // FUNCTION: SHH 0x105c0110
@@ -1105,23 +1126,23 @@ void scripting::TScriptCharacter::EatButtonInput(int buttonToEat) // FUNCTION: S
 }
 
 
-// STUB: SHH 0x105c0190 ?SmoothInput@TScriptCharacter@scripting@@QAEMMMAAMMM@Z // Retail body remains to be reconstructed.
+float scripting::TScriptCharacter::SmoothInput(float input, float desiredInput, float& velocity, float smoothing, float maxSpeed) // STUB: SHH 0x105c0190
+{
+	float omega = 2.0f / smoothing;
+	float elapsed = ScriptTimer::GetElapsed();
+	float x = omega * elapsed;
+	float exponent = 1.0f / (1.0f + x + 0.48f * x * x + 0.235f * x * x * x);
+	float change = input - desiredInput;
+	float maxChange = maxSpeed * smoothing;
 
+	change = MathMin(MathMax(-maxChange, change), maxChange);
 
+	float temp = (velocity + omega * change) * elapsed;
 
+	velocity = (velocity - omega * temp) * exponent;
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return desiredInput + (change + temp) * exponent;
+}
 
 bool scripting::TScriptCharacter::IsExecutingGoto() // FUNCTION: SHH 0x105c0340
 {
@@ -1140,8 +1161,8 @@ bool scripting::TScriptCharacter::Command_MouseMovingRight() // FUNCTION: SHH 0x
 {
 	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsMouseMovingRight();
 }
-// STUB: SHH 0x105c1270 ??0TRumbleSquare@@QAE@XZ // Retail body remains to be reconstructed.
-// STUB: SHH 0x105c12f0 ??0TRumbleTriangle@@QAE@XZ // Retail body remains to be reconstructed.
-// STUB: SHH 0x105c1370 ??0TRumbleSawToothUp@@QAE@XZ // Retail body remains to be reconstructed.
-// STUB: SHH 0x105c13f0 ??0TRumbleSawToothDown@@QAE@XZ // Retail body remains to be reconstructed.
-// STUB: SHH 0x105c1470 ??0TRumbleSine@@QAE@XZ // Retail body remains to be reconstructed.
+// FUNCTION: SHH 0x105c1270 ??0TRumbleSquare@@QAE@XZ // Retail body remains to be reconstructed.
+// FUNCTION: SHH 0x105c12f0 ??0TRumbleTriangle@@QAE@XZ // Retail body remains to be reconstructed.
+// FUNCTION: SHH 0x105c1370 ??0TRumbleSawToothUp@@QAE@XZ // Retail body remains to be reconstructed.
+// FUNCTION: SHH 0x105c13f0 ??0TRumbleSawToothDown@@QAE@XZ // Retail body remains to be reconstructed.
+// FUNCTION: SHH 0x105c1470 ??0TRumbleSine@@QAE@XZ // Retail body remains to be reconstructed.
