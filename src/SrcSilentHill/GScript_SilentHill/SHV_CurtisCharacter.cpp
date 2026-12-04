@@ -22,9 +22,72 @@ template void TScriptState_stalk<char_script_Curtis>::Init();
 template void TScriptState_stalk<char_script_Curtis>::DuringCommitted(float);
 // FUNCTION: SHH 0x108fe8d0 ??_G?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEPAXI@Z
 template TScriptState_stalk<char_script_Curtis>::TScriptState_stalk(char_script_Curtis*);
+// FUNCTION: SHH 0x108fda80 ?Enter@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEXXZ
+template void TScriptState_stalk<char_script_Curtis>::Enter();
+// FUNCTION: SHH 0x108fdb90 ?Exit@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEXXZ
+template void TScriptState_stalk<char_script_Curtis>::Exit();
+// STUB: SHH 0x108fdc30 ?SetAnim@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEXXZ
+template void TScriptState_stalk<char_script_Curtis>::SetAnim();
+// FUNCTION: SHH 0x108fe190 ?ExecuteNavigation@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEXM@Z
+template void TScriptState_stalk<char_script_Curtis>::ExecuteNavigation(float);
+
+static scripting::TScriptCharacterDefImpl<char_script_Curtis> tmp_cs_Curtis_("Curtis");
+bool char_script_Curtis::m_unDeadStripped;
+
+SCRIPT_CHARACTER_CLASS_INFO(char_script_Curtis) // FUNCTION: SHH 0x108fc4c0 // FUNCTION: SHH 0x108fc540
+	m_classInfo->m_attackTable.Add("a_Human");
+	m_classInfo->m_reactionTable.Add("r_Human");
+	m_classInfo->m_reactionTable.Add("r_projectile");
+	m_classInfo->m_dodgeTable.Add("d_Human");
+	m_classInfo->m_bodyTable = "b_Human";
+	m_classInfo->m_soundTable = "s_Human";
+	m_classInfo->m_charType2 = "Curtis";
+	m_classInfo->m_categories.Add("HumanMale");
+	RegisterBoneGroup(1, "upperBody");
+	RegisterBoneGroup(2, "lowerBody");
+	RegisterBoneGroup(14, "head");
+	RegisterBoneGroup(3, "lArm");
+	RegisterBoneGroup(4, "rArm");
+	RegisterBoneGroup(5, "lHand");
+	RegisterBoneGroup(6, "rHand");
+	RegisterBoneGroup(7, "fullBody");
+	RegisterBoneGroup(10, "face_eyeballs");
+	RegisterBoneGroup(11, "face_brows");
+	RegisterBoneGroup(12, "face_eyelids");
+	RegisterBoneGroup(13, "face_mouth");
+	FacialAnimation_Setup("curtisackers_meshanim_eyeballs", "curtisackers_meshanim_eyebrows", "curtisackers_meshanim_eyes", "curtisackers_meshanim_mouth", "Alex_MeshAnim_Head");
+}
+
+void char_script_Curtis::AddStates() // FUNCTION: SHH 0x108fc6e0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); parent::AddStates();
+	TScriptState_stalk<char_script_Curtis>* new_state_stalk = new TScriptState_stalk<char_script_Curtis>(this); AddState(new_state_stalk);
+}
 
 void char_script_Curtis::PreCache() // FUNCTION: SHH 0x108fc790
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); }
+
+void char_script_Curtis::InitScript() // FUNCTION: SHH 0x108fc7b0
+{
+	parent::InitScript();
+	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis);
+	c.Health_InitialSetup(150.0f, 150.0f);
+	c.Health_SetCritical(18.0f);
+	c.iCurrentWatch = 5;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, c.bSawMotorIsOn, "c.bSawMotorIsOn", m_watchList);
+	c.iWatchSeparator = c.iCurrentWatch;
+	c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, c.bSawIdleSoundOn, "c.bSawIdleSoundOn", m_watchList);
+	c.iWatchSeparator = c.iCurrentWatch;
+	c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, c.bSawHeavySoundOn, "c.bSawHeavySoundOn", m_watchList);
+	c.iWatchSeparator = c.iCurrentWatch;
+	c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, c.tTauntCooldown, "c.tTauntCooldown", m_watchList);
+	c.iWatchSeparator = c.iCurrentWatch;
+	c.bLastWatchWasSeparator = false;
+	c.baseGrowingBoundSet = c.GrowingBound_Create(c.CharacterBound_GetRadius() * 3.0, 0.0f, 6, 0.0f);
+}
 
 void char_script_Curtis::InitInLevel() // FUNCTION: SHH 0x108fc9b0
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); }
@@ -74,6 +137,27 @@ void char_script_Curtis::TickStateManager(float elapsed) // FUNCTION: SHH 0x108f
 	if (c.bFirstScriptTick)
 		c.ExecuteFirstScriptTick(elapsed);
 	c.ExecuteConditionalScripts(elapsed);
+}
+
+void char_script_Curtis::UpdateVariables(float elapsed) // FUNCTION: SHH 0x108fd0f0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis);
+	parent::UpdateVariables(elapsed);
+	if (c.Health_Critical() && !c.bPermanentStun)
+	{
+		c.Stun_SetRegenRate(0.0f);
+		c.Stun_Change(-150.0f);
+		c.bPermanentStun = true;
+	}
+	if (c.tTauntCooldown > 0)
+		c.tTauntCooldown--;
+}
+
+void char_script_Curtis::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x108fd5d0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis);
+	parent::ExecuteConditionalScripts(elapsed);
+	if (c.Health_GetPoints() > 0.0f) { /* No character-specific script in this branch. */ }
 }
 
 // STUB: SHH 0x108fec40 ??_Gchar_script_Curtis@@UAEPAXI@Z

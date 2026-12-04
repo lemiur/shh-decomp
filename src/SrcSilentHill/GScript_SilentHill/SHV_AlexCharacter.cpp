@@ -2170,7 +2170,7 @@ template scripting::TScriptStateImpl<char_script_Alex>::TScriptStateImpl(char_sc
 // FUNCTION: SHH 0x108d3ec0 ??_Echar_script_Human@@UAEPAXI@Z
 // FUNCTION: SHH 0x108d3f60 ??1char_script_Human@@UAE@XZ
 // FUNCTION: SHH 0x108d4920 ??_Echar_script_Alex@@UAEPAXI@Z
-// STUB: SHH 0x108d4960 ??1char_script_Alex@@UAE@XZ
+// FUNCTION: SHH 0x108d4960 ??1char_script_Alex@@UAE@XZ
 
 // STUB: SHH 0x108cfa70 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Alex@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Alex>::Construct();

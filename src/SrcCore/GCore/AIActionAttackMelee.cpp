@@ -1,10 +1,10 @@
 #include "AIActionAttackMelee.h"
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
-
-
-
-
+#include "AIStateStalk.h"
+#include "AIBrain.h"
+#include "AIAttributes.h"
+#include "AITools.h"
 
 
 
@@ -78,26 +78,26 @@ void TAIActionAttackMelee::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNC
 
 
 
-void TAIActionAttackMelee::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x10677bb0
+void TAIActionAttackMelee::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10677bb0
 {
-	// Recover the activation and state-machine calls.
+	TAITools::HandleAIInCombat(pAI);
 
 
+	pAI->UpdateStalkTarget(pAI->GetBrain()->Get_TargetObject());
 
+	TAITools::OfferDialog(pAI, "MTN");
 
+	pAI->SetState(STATE_Stalk);
+	TAIStateStalk* pStalk = static_cast<TAIStateStalk*>(pAI->GetActiveState(STATE_Stalk));
 
+	if (pStalk)
+	{
+		pStalk->SetInnerRadius(pAI->GetAttributes()->Get_InnerAttackZoneRadius());
+		pStalk->SetOuterRadius(pAI->GetAttributes()->Get_OuterAttackZoneRadius());
+		pStalk->SetApproachAggression(pAI->GetAttributes()->Get_EncroachmentAggression());
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	Parent::ActivateAction(pAI, worldState);
 
 }
 
@@ -109,57 +109,57 @@ void TAIActionAttackMelee::ActivateAction(TAI* pAI, TAIWorldState& worldState) /
 
 
 
-bool TAIActionAttackMelee::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x10677ca0
+bool TAIActionAttackMelee::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10677ca0
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
 
 
+	if (!TAITools::CanAttackMelee(pAI))
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_TargetObject() || !pAI->GetBrain()->Get_TargetVisibleFromEye())
+	{
+		return false;
+	}
 
 
 
+	if (pAI->GetBrain()->Get_TargetType() != TARGET_Character)
+	{
+		return false;
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!pAI->GetBrain()->Get_CanAttackMelee())
+	{
+		return false;
+	}
 
 
 
 
+	if (pAI->GetAttributes()->Get_AttacksRequireWalkable() && !pAI->GetBrain()->Get_TargetIsWalkable())
+	{
+		return false;
+	}
+
+	if (pAI->GetBrain()->Get_DistanceToEnemy() > pAI->GetAttributes()->Get_OuterAttackZoneRadius())
+		return false;
 
 
 
-
-
-
-
-
-
+	return true;
 
 }
 
@@ -171,45 +171,45 @@ bool TAIActionAttackMelee::ValidateContextPreconditions(TAI* pAI, TAIWorldState&
 
 
 
-bool TAIActionAttackMelee::ValidateAction(TAI* pAI) // STUB: SHH 0x10677e00
+bool TAIActionAttackMelee::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10677e00
 {
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_TargetObject() || !pAI->GetBrain()->Get_TargetVisibleFromEye())
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_CanAttackMelee())
+	{
+		return false;
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pAI->GetBrain()->Get_DistanceToEnemy() > pAI->GetAttributes()->Get_OuterAttackZoneRadius())
+	{
+		return false;
+	}
 
 
 
 
+	if (pAI->GetAttributes()->Get_AttacksRequireWalkable() && !pAI->GetBrain()->Get_TargetIsWalkable())
+	{
+		return false;
+	}
 
 
 
-
-
-
+	return true;
 
 }
 

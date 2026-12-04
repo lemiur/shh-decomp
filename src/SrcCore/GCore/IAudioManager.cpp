@@ -1,3 +1,273 @@
+#include "IAudioManager.h"
+#include "IAudioBound.h"
+#include "GObjects/IAudio.h"
+#include "GObjects/GO.h"
+#include "GObjects/IObject.h"
+#include "GSound.h"
+#include "StdAssert.h"
+#include "StdSimple.h"
+#include "StdDynArray.hpp"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+IAudioManager::IAudioManager() : mTriggeringItem(PLAYER) // FUNCTION: SHH 0x104b6850
+{
+
+}
+
+
+void IAudioManager::Register(IAudio* pSound) // FUNCTION: SHH 0x104b68b0
+{
+	int index;
+
+	if (maSounds.FindItem(pSound, index))
+	{
+		Warning(WARNING_Audio, "ERROR IAudio was already registered\n");
+	}
+	else
+		maSounds.Add(pSound);
+}
+
+
+void IAudioManager::UnRegister(IAudio* pSound) // FUNCTION: SHH 0x104b6960
+{
+	int index;
+
+	if (!maSounds.FindItem(pSound, index))
+	{
+		Warning(WARNING_Audio, "Trying to unregister a IAudio not registered\n");
+		return;
+	}
+	else
+
+		maSounds.Remove(index);
+
+}
+
+
+bool IAudioManager::IsRegistered(IAudio* pSound) // FUNCTION: SHH 0x104b6a10
+{
+	int index;
+	return maSounds.FindItem(pSound, index);
+}
+
+
+void IAudioManager::Register(GSound* pSound) // FUNCTION: SHH 0x104b6a30
+{
+	int index;
+
+	if (maGSounds.FindItem(pSound, index))
+	{
+		Warning(WARNING_Audio, *TString("ERROR GSound: %s was already registered\n", *pSound->GetCueName()));
+	}
+	else
+		maGSounds.Add(pSound);
+}
+
+
+void IAudioManager::UnRegister(GSound* pSound) // FUNCTION: SHH 0x104b6b30
+{
+	int index;
+
+	if (!maGSounds.FindItem(pSound, index))
+	{
+		Warning(WARNING_Audio, "Trying to unregister a GSound not registered\n");
+		return;
+	}
+	else
+
+		maGSounds.Remove(index);
+
+}
+
+
+bool IAudioManager::IsRegistered(GSound* pSound) // FUNCTION: SHH 0x104b6bf0
+{
+	int index;
+	return maGSounds.FindItem(pSound, index);
+}
+
+
+void IAudioManager::Update(float fElapsed) // FUNCTION: SHH 0x104b6c20
+{
+	for (unsigned int i = 0; i < maSounds.Length(); i++)
+		maSounds[i]->UpdateTriggers(fElapsed);
+	for (unsigned int i = 0; i < maGSounds.Length(); i++)
+		maGSounds[i]->Update(fElapsed);
+}
+
+
+void IAudioManager::OnMapLoad() // FUNCTION: SHH 0x104b6cd0
+{
+	for (unsigned int i = 0; i < maGSounds.Length(); i++)
+		maGSounds[i]->InvalidateHandle();
+}
+
+
+void IAudioManager::OnHeapReset() // FUNCTION: SHH 0x104b6d20
+{
+}
+
+
+void IAudioManager::OnMapUnload() // FUNCTION: SHH 0x104b6d30
+{
+
+
+
+	for (int i = maSounds.Length() - 1; i >= 0; i--)
+	{
+		if (maSounds[i] && !Mem_DataIsInGlobalHeap(maSounds[i]))
+		{
+			maSounds.Remove(i);
+		}
+	}
+
+	for (int i = maGSounds.Length() - 1; i >= 0; i--)
+	{
+		if (maGSounds[i] && !Mem_DataIsInGlobalHeap(maGSounds[i]))
+		{
+			maGSounds.Remove(i);
+		}
+	}
+}
+
+
+IAudioManager* IAudioManager::GetSingleton() // FUNCTION: SHH 0x104b6e20
+{
+	static IAudioManager* gpIAudioManager = new IAudioManager;
+	return gpIAudioManager;
+}
+
+bool IAudioManager::IsInBound(const TMatrix4& mat, TCollisionBound& bound) const // FUNCTION: SHH 0x104b6ec0
+{
+	return bound.ContainsWorldPoint(mat.GetTranslation());
+}
+
+
+bool IAudioManager::IsBoundTriggered(IAudioBound* pAudioBound) // FUNCTION: SHH 0x104b6ee0
+{
+	ASSERT(pAudioBound);
+	if (mTriggeringItem == NONE)
+		return false;
+	if (mTriggeringItem == PLAYER)
+		return IsInBound(TGO::GetPlayer()->Mtx_GetWorld(), pAudioBound->GetBound());
+	else
+		return IsInBound(TGO::GetCamera()->Mtx_GetWorld(), pAudioBound->GetBound());
+}
+
+
+void IAudioManager::SetTriggeringItem(IAudioManager::TRIGGERINGITEM item) // FUNCTION: SHH 0x104b6f80
+{
+	mTriggeringItem = item;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IAudioManager::DisplayDebugInfo() // FUNCTION: SHH 0x104b6fa0
+{
+	for (unsigned int i = 0; i < maSounds.Length(); i++)
+
+		maSounds[i]->DisplayDebugInfo();
+
+}
+
 #include "StdDynArray.hpp"
 
 struct IAudio;

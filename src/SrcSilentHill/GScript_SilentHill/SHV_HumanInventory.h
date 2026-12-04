@@ -155,8 +155,8 @@ struct HumanInventoryVariables
 	bool RangedCanUpdate();
 	bool MeleeIsEquipped();
 	bool MeleeCanUpdate();
-	void Precision_Enter();
-	void Precision_Exit();
+	void Precision_Enter() { if (!IsEquipped || Equipping) RecoilTimer = 20; }
+	void Precision_Exit() { ForceFire = false; if (!IsEquipped || Packing) RecoilTimer = 0; }
 };
 
 #endif

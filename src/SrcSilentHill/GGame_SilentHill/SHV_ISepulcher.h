@@ -14,7 +14,7 @@ namespace scripting { struct TSequence; }
 
 struct ISepulcher : public ICharacterSilentHill
 {
-	INSTANCE_DECLARE(ISepulcher, ICharacterSilentHill, true)
+	INSTANCE_DECLARE(ISepulcher, ICharacterSilentHill, true) // FUNCTION: SHH 0x10cd8910 // FUNCTION: SHH 0x10cd8940 // FUNCTION: SHH 0x10cd89e0 // FUNCTION: SHH 0x10cd8a10 // FUNCTION: SHH 0x10cd8a30
 	virtual void DefineControllers();
 
 private:
@@ -45,7 +45,7 @@ public:
 
 struct IMeatsack : public ICharacterSilentHill
 {
-	INSTANCE_DECLARE(IMeatsack, ICharacterSilentHill, true)
+	INSTANCE_DECLARE(IMeatsack, ICharacterSilentHill, true) // FUNCTION: SHH 0x10cd8bf0 // FUNCTION: SHH 0x10cd8c20 // FUNCTION: SHH 0x10cd8cc0 // FUNCTION: SHH 0x10cd8cf0 // FUNCTION: SHH 0x10cd8d10
 	virtual void DefineControllers();
 
 private:
