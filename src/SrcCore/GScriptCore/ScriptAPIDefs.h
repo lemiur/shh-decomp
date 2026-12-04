@@ -66,4 +66,17 @@ struct TGMAttachment;
 
 #include "ProjectileMacro.h"
 
+struct TScriptData_FormationSector
+{
+	unsigned int m_nPositionID;
+	TVector m_vCenter;
+	float m_fWidth;
+	float m_fLength;
+	TIDString m_formationName;
+	unsigned int m_flags;
+	bool m_continue;
+
+	void Continue();
+};
+
 #endif

@@ -1,21 +1,21 @@
 #include "SHV_IRadio.h"
 #include "InstanceManager.h"
+#include "GO.h"
+#include "SHV_IType.h"
+#include "../../SrcCore/GCore/VariableSystem.h"
+#include "StdSimple.h"
+#include "StdMathInclude.h"
+#include "StdTimer.h"
+#include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 
+// Names for the radio proximity and volume constants are inferred from their use.
+static const float RADIO_POLL_INTERVAL = 0.25f;
+enum { RADIO_RADIUS = 1200, RADIO_HEIGHT = 72 };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#define RADIO_MIN_VOLUME 0.05f
+#define RADIO_FADE_IN_RATE 4.0f
+#define RADIO_FADE_OUT_RATE 2.0f
+#define RADIO_MIN_DECIBELS -28.0f
 
 
 
@@ -105,125 +105,126 @@ bool ISilentHillRadio::Init() // FUNCTION: SHH 0x10dd7860
 
 }
 
-void ISilentHillRadio::Tick(const TGTickParams& params) // STUB: SHH 0x10dd7910
+void ISilentHillRadio::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10dd7910
 {
-	// Pending the nightmare-character and radio-control query helpers.
+	TScopeTimer timer(__FILE__, __LINE__, "ISilentHillRadio");
+
+	Parent::Tick(params);
+
+	if (m_countdownUntilNextPoll > 0.0f)
+	{
+
+		m_countdownUntilNextPoll -= params.elapsed;
+		return;
+	}
+	if (!CheckRadioVariable() || !s_bToggledOn)
+	{
+		if (m_radioSound.IsPlaying())
+			m_radioSound.Stop();
+
+		return;
+	}
 
 
 
+	m_countdownUntilNextPoll = RADIO_POLL_INTERVAL;
+
+	TArray<IInstancePtr<IObject> > dNightmareCharacterList;
+	GetNearbyNightmareCharacterList(dNightmareCharacterList);
+	GetNearbyRadioControlList(dNightmareCharacterList);
+	float volume = GetVolumeIntensity(dNightmareCharacterList);
+
+	if (volume > m_currentVolume)
+		m_currentVolume = MathMin(volume, m_currentVolume + params.elapsed * RADIO_FADE_IN_RATE);
+	else if (volume < m_currentVolume)
+		m_currentVolume = MathMax(volume, m_currentVolume - params.elapsed * RADIO_FADE_OUT_RATE);
+
+	if (m_currentVolume < RADIO_MIN_VOLUME && m_radioSound.IsPlaying())
+		m_radioSound.Stop();
+	else if (!m_radioSound.IsPlaying() && m_currentVolume > RADIO_MIN_VOLUME)
+		m_radioSound.Play();
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	const float volumeDB = (1.0f - m_currentVolume) * RADIO_MIN_DECIBELS;
+	TSoundAPI::GetSingleton()->SetSoundRPC(m_radioSound.GetSoundHandle(), "static_volume", volumeDB);
 }
 
-bool ISilentHillRadio::CheckRadioVariable() const // STUB: SHH 0x10dd7c60
+bool ISilentHillRadio::CheckRadioVariable() const // STUB: SHH 0x10dd7c60 // The warning path still differs in its stack frame.
 {
-	// Pending the radio script-variable lookup.
-	return false;
+	TVariableDefinition variableDef;
 
+	if (!TVariableSystem::GetInstance()->GetVariableDefinition(TIDStringLiteral("RadioEnabled"), variableDef))
+	{
+		Warning(WARNING_LevelDesign, TString("The radio enabled variable '%s' was not found in the Variables.xml file.", TIDStringLiteral("RadioEnabled").ToCharPtr()));
+		return false;
+	}
 
-
-
-
-
-
+	return variableDef.m_bValue;
 }
 
-void ISilentHillRadio::GetNearbyNightmareCharacterList(TArray<IInstancePtr<IObject> >& dNightmareCharacterList) const // STUB: SHH 0x10dd7e20
+
+void ISilentHillRadio::GetNearbyNightmareCharacterList(TArray<IInstancePtr<IObject> >& dNightmareCharacterList) const // FUNCTION: SHH 0x10dd7e20
 {
-	// Pending the instance query and nightmare-character filter.
+	IObject* pPlayer = TGO::GetPlayer();
 
+	if (!pPlayer)
+		return;
 
+	TArray<IObject*> dObjectList;
+	TProximity proximity(pPlayer->Mtx_GetPosition(), RADIO_RADIUS, RADIO_HEIGHT);
+	TGO::List_GetNearObject(dObjectList, proximity, INightmareCharacter::GetClassScriptDef(), true, -1, false);
 
+	for (int i = 0; i < dObjectList.Length(); ++i)
+	{
+		IObject* pObject = dObjectList.At(i);
 
+		if (pObject->m_health.isDead || pObject->m_health.current <= 0.0f)
+			continue;
 
-
-
-
-
-
-
-
-
-
-
-
-
+		dNightmareCharacterList.Add(pObject);
+	}
 }
 
-void ISilentHillRadio::GetNearbyRadioControlList(TArray<IInstancePtr<IObject> >& dRadioControlList) const // STUB: SHH 0x10dd7fd0
+void ISilentHillRadio::GetNearbyRadioControlList(TArray<IInstancePtr<IObject> >& dRadioControlList) const // FUNCTION: SHH 0x10dd7fd0
 {
-	// Pending the instance query and radio-control filter.
+	IObject* pPlayer = TGO::GetPlayer();
 
+	if (!pPlayer)
+		return;
 
+	TArray<IObject*> dObjectList;
+	TProximity proximity(pPlayer->Mtx_GetPosition(), RADIO_RADIUS, RADIO_HEIGHT);
+	TGO::List_GetNearObject(dObjectList, proximity, ISilentHillRadioControl::GetClassScriptDef(), true, -1, false);
 
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < dObjectList.Length(); ++i)
+	{
+		IObject* pObject = dObjectList.At(i);
+		dRadioControlList.Add(pObject);
+	}
 }
 
-float ISilentHillRadio::GetVolumeIntensity(const TArray<IInstancePtr<IObject> >& dMonsterList) const // STUB: SHH 0x10dd8150
+float ISilentHillRadio::GetVolumeIntensity(const TArray<IInstancePtr<IObject> >& dMonsterList) const // STUB: SHH 0x10dd8150 // The compiler expands TVector::Length at this call site.
 {
-	// Pending the distance and volume calculations.
-	return 0.0f;
+	IObject* pPlayer = TGO::GetPlayer();
+
+	if (!pPlayer)
+		return 0.0f;
+
+	float volume = 0.0f;
+
+	for (int i = 0; i < dMonsterList.Length(); ++i)
+	{
+		float intensity = 1.0f - (pPlayer->Mtx_GetPosition() - dMonsterList.At(i)->Mtx_GetPosition()).Length() / RADIO_RADIUS + RADIO_MIN_VOLUME;
 
 
+		volume += intensity;
+	}
 
 
+	volume = MathMin(MathMax(volume, 0.0f), 1.0f) * s_globalRadioVolume;
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return volume;
 }
 
 

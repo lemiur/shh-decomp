@@ -1,6 +1,6 @@
 #include "SHV_TBossGlass.h"
 #include "InstanceManager.h"
-
+#include "../../SrcCore/GMesh/GMMesh.h"
 
 
 
@@ -91,15 +91,15 @@ void TBossGlass::Tick(const TGTickParams& params) // STUB: SHH 0x10e4ae20
 
 
 
-void TBossGlass::Event_Delete() // STUB: SHH 0x10e4af80
+void TBossGlass::Event_Delete() // FUNCTION: SHH 0x10e4af80
 {
-	// Pending the render mesh release and deletion event.
+	if (m_pGlassMesh)
+	{
+		delete m_pGlassMesh;
+		m_pGlassMesh = 0;
+	}
 
-
-
-
-
-
+	Parent::Event_Delete();
 }
 
 

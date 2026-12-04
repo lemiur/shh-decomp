@@ -171,6 +171,7 @@ struct TAIBrain
 		void Set(TRGB, TVector&, TVector&);
 	}; // sizeof 0x30
 	bool Get_CanAttackRanged() const { return m_bCanAttackRanged; }
+	void Set_DestIsDynamic(bool bDynamic) { m_bDestIsDynamic = bDynamic; }
 	TArray<TAIBrain::TDebugLine> dDebugLines; /* +0x010 */
 	virtual void OnMapUnload();
 	void Set_ContainmentRegion(IContainmentRegion* pRegion) { m_pContainmentRegion = pRegion; }

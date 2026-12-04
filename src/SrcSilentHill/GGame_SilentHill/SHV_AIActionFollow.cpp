@@ -1,5 +1,5 @@
 #include "SHV_AIActionFollow.h"
-
+#include "AI.h"
 
 
 
@@ -95,11 +95,11 @@ void TAIActionFollow::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STU
 
 
 
-void TAIActionFollow::DeactivateAction(TAI* pAI) // STUB: SHH 0x10e01b10
+void TAIActionFollow::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10e01b10
 {
-	// Pending the state cleanup and movement controls.
+	Parent::DeactivateAction(pAI);
 
-
+	pAI->GetBrain()->Set_DestIsDynamic(false);
 }
 
 
