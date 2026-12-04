@@ -664,13 +664,13 @@ void Mem_PushCategory(const char* pBuffer, TMemoryGroup group) // FUNCTION: SHH 
 
 
 
-void Mem_PopCategory(const char* pBuffer) // STUB: SHH 0x100fe230 // Mismatch reporting, assertion cleanup and optimized branch layout still differ.
+void Mem_PopCategory(const char* pBuffer) // FUNCTION: SHH 0x100fe230
 {
 	TThreadMemCategoryStat* pThreadStats = GetThreadMemCategoryStatsPtr();
 	if (!pThreadStats)
 		return;
 
-	if (pThreadStats->nMemCategoryStack == 0)
+	if (pThreadStats->nMemCategoryStack <= 0)
 	{
 		Log(TErrorString("Memory category stack underflow by %s", pBuffer));
 		Mem_LogCategoryStack();

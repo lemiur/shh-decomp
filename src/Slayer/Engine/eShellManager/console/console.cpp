@@ -920,46 +920,46 @@ bool Vars_Verify() // FUNCTION: SHH 0x10f4ebd0
 
 
 
-// STUB: SHH 0x10f4ece0 ?GetCommandStrings@CommandImpl@TConsole@@UBEXAAU?$TArray@UTString@@@@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TConsole::CommandImpl::GetCompletions(TArray<TString>& outArray) const // STUB: SHH 0x10f4eea0
+void TConsole::CommandImpl::GetCommandStrings(TArray<TString>& outStrings) const // FUNCTION: SHH 0x10f4ece0
 {
-	outArray.Clear();
-
-	for (int i = 0; i < m_Commands.m_iSize; ++i)
+	for (unsigned int i = 0; i < Count(); ++i)
 	{
-		const TCommandNode* lpNode = m_Commands.m_rglpNodes[i];
+
+		TCommandNode* lpNode = m_Commands.m_rglpNodes[i];
+
 		while (lpNode)
 		{
-			const char* lpszCmd = static_cast<TConsole*>(g_lpConsole)->m_szCmd;
-			int iLength = strlen(lpszCmd);
-			if (!StrNICmp(lpNode->m_lpszKey, lpszCmd, iLength))
+			TString cmdHelp("%-18s", lpNode->m_lpszKey);
+			const char* desc = lpNode->m_lpData->GetDescription();
+			const TString& usage = *lpNode->m_lpData->GetUsage();
+			if (desc)
+				cmdHelp.Append(TString(" - %s", desc));
+			if (!usage.IsEmpty())
+				cmdHelp.Append(TString(" : %s", *usage));
+			outStrings.Add(cmdHelp);
+			lpNode = lpNode->m_lpNext;
+		}
+	}
+}
+
+
+
+
+
+
+
+void TConsole::CommandImpl::GetCompletions(TArray<TString>& outArray) const // FUNCTION: SHH 0x10f4eea0
+{
+	outArray.Clear();
+	TCommandNode* lpNode;
+	for (int i = 0; i < m_Commands.m_iSize; ++i)
+	{
+		lpNode = m_Commands.m_rglpNodes[i];
+		while (lpNode)
+		{
+			const char* testString = static_cast<TConsole*>(g_lpConsole)->m_szCmd;
+			unsigned int length = strlen(testString);
+			if (!StrNICmp(lpNode->m_lpszKey, testString, length))
 			{
 				TString str(lpNode->m_lpszKey);
 				outArray.Add(str);
@@ -977,23 +977,23 @@ void TConsole::CommandImpl::GetCompletions(TArray<TString>& outArray) const // S
 
 
 
-// STUB: SHH 0x10f4eff0 ?GetList@VariableImpl@TConsole@@UBEXAAU?$TArray@UTString@@@@@Z
+void TConsole::VariableImpl::GetList(TArray<TString>& outList) const // FUNCTION: SHH 0x10f4eff0
+{
+	outList.Reserve(Count());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0, len = Count(); i < len; ++i)
+	{
+		for (const TVariableNode* walk = m_Variables.m_rglpNodes[i]; walk; walk = walk->m_lpNext)
+		{
+			TString varHelp("%-23s", walk->m_lpszKey);
+			if (const char* type = walk->m_lpData->GetType())
+				varHelp.Append(TString("%-10s", *TString("[%s]", type)));
+			if (const char* desc = walk->m_lpData->m_description)
+				varHelp.Append(TString(" - %s", desc));
+			outList.Add(varHelp);
+		}
+	}
+}
 
 void TConsole::VariableImpl::GetByPattern(const char* const pattern, TArray<TString>& outList) // FUNCTION: SHH 0x10f4f1b0
 {
