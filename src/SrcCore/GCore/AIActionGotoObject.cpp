@@ -1,7 +1,7 @@
 #include "AIActionGotoObject.h"
 #include "GObjects/AI.h"
-
-
+#include "AIStateGoto.h"
+#include "AIBrain.h"
 
 
 
@@ -121,24 +121,24 @@ bool TAIActionGotoObject::ValidateContextPreconditions(TAI* pAI, TAIWorldState& 
 
 
 
-void TAIActionGotoObject::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x1067c660
+void TAIActionGotoObject::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067c660
 {
 
-	// Recover the activation and state-machine calls.
+	unsigned int hObject = GetWorldStateObject(worldState);
 
 
+	if (hObject)
+	{
+		pAI->SetState(STATE_Goto);
 
-
-
-
-
-
-
-
-
-
-
-
+		TAIStateGoto* pGoto = static_cast<TAIStateGoto*>(pAI->GetActiveState(STATE_Goto));
+		if (pGoto)
+		{
+			pGoto->SetDestObject(hObject, TVector::ZERO);
+			pAI->GetBrain()->Set_DestIsDynamic(true);
+		}
+	}
+	Parent::ActivateAction(pAI, worldState);
 }
 
 

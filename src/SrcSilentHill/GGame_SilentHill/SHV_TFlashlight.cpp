@@ -466,3 +466,12 @@ template void TArray<TLightEffectInfo*>::MoveToNewBuffer();
 template void TArray<TLightEffectInfo*>::SetAllocLength(int);
 template TLightEffectInfo** TArray<TLightEffectInfo*>::Allocate(int);
 template void TArray<TLightEffectInfo*>::Erase(TLightEffectInfo**, TLightEffectInfo**);
+// STUB: SHH 0x10e51090 ??$XML_Element@UTFlashlightProperties@@@TXMLPropertyFormatter@@QAEXPBDAAUTFlashlightProperties@@00@Z
+#include "XMLDataLoader.hpp"
+template void TXMLPropertyFormatter::XML_Element<TFlashlightProperties>(char const*, TFlashlightProperties&, char const*, char const*);
+// FUNCTION: SHH 0x10e511d0 ??$XML_Element@UTFlashlightOmniProperties@@@TXMLPropertyFormatter@@QAEXPBDAAUTFlashlightOmniProperties@@00@Z
+template void TXMLPropertyFormatter::XML_Element<TFlashlightOmniProperties>(char const*, TFlashlightOmniProperties&, char const*, char const*);
+// FUNCTION: SHH 0x10e514a0 ??$XML_Element@UTFlashlightProperties@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTFlashlightProperties@@11@Z
+template void TXMLPropertyTextStreamWriter::XML_Element<TFlashlightProperties>(TXMLPropertyFormatter&, char const*, TFlashlightProperties&, char const*, char const*);
+// FUNCTION: SHH 0x10e51740 ??$XML_Element@UTFlashlightOmniProperties@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTFlashlightOmniProperties@@11@Z
+template void TXMLPropertyTextStreamWriter::XML_Element<TFlashlightOmniProperties>(TXMLPropertyFormatter&, char const*, TFlashlightOmniProperties&, char const*, char const*);

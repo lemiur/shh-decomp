@@ -683,33 +683,33 @@ void TRndWeatherParticleFog::TSubEffect::Reset() // FUNCTION: SHH 0x11180980
 
 
 
-void TRndWeatherParticleFog::CreateOffscreenBuffer() // STUB: SHH 0x111809e0 // The offscreen allocation path still needs dynamic texture creation and shader prerequisites.
+
+
+
+
+
+void TRndWeatherParticleFog::CreateOffscreenBuffer() // FUNCTION: SHH 0x111809e0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(!s_pRenderTargetGroup, "We already have a texture group!");
+	s_pRenderTargetGroup = TRndRenderTargetGroup::CreateAndOpen();
+	if (s_pRenderTargetGroup)
+	{
+		m_pOffscreenBuffer = s_pRenderTargetGroup->PreAllocate("PrtFgOffScrnBfr", 160, 90, 1,
+			ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_64BIT_HALF, RND_TEXTUREUSAGE_TEXTURE | RND_TEXTUREUSAGE_RENDERTARGET, 1);
+		m_pPenetrationBuffer = s_pRenderTargetGroup->PreAllocate("PrtFgPentBfr", 640, 360, 1,
+			ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_64BIT_HALF, RND_TEXTUREUSAGE_TEXTURE | RND_TEXTUREUSAGE_RENDERTARGET, 1);
+		s_pRenderTargetGroup->Close();
+	}
 }
+
+
+
+
+
+
+
+
+
 
 void TRndWeatherParticleFog::DestroyOffscreenBuffer() // FUNCTION: SHH 0x11180af0
 {

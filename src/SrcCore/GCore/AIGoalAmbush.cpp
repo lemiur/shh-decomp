@@ -2,9 +2,9 @@
 #include "AIWorldState.h"
 #include "AITools.h"
 #include "GObjects/AI.h"
-
-
-
+#include "AIWorkingMemory.h"
+#include "IAIHint.h"
+#include "AIAttributes.h"
 
 
 
@@ -51,36 +51,36 @@ TAIGoalAmbush::~TAIGoalAmbush() // FUNCTION: SHH 0x10684b30
 
 
 
-void TAIGoalAmbush::CalculateGoalRelevance() // STUB: SHH 0x10684b50
+void TAIGoalAmbush::CalculateGoalRelevance() // FUNCTION: SHH 0x10684b50
 {
 
 
-	// Recover the relevance checks and thresholds.
+	IAIHint* pHint = m_pAI->GetCurrentHint(false);
+	if (pHint && pHint->GetHintType() == HINTTYPE_AmbushPoint)
+	{
+		m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(GetGoalType());
+		m_eAmbushStatus = AMBUSHSTATUS_Waiting;
 
 
 
+		TAIWMFact factQuery;
+		factQuery.SetTaskType(TASK_Ambush, 1.0f);
+		TAIWMFact* pFact = m_pAI->GetWorkingMemory()->FindWMFact(factQuery);
+
+		if (pFact)
+		{
+
+			m_pAmbushFact = pFact;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			m_eAmbushStatus = AMBUSHSTATUS_Attacking;
+		}
+	}
+	else
+	{
+		ClearGoalRelevance();
+	}
 }
-
 
 
 
@@ -187,17 +187,17 @@ void TAIGoalAmbush::HandleBuildPlanFailure() // FUNCTION: SHH 0x10684e20
 	ClearTasks(true);
 }
 
-void TAIGoalAmbush::ClearTasks(bool bForceClear) // STUB: SHH 0x10684e50
+void TAIGoalAmbush::ClearTasks(bool bForceClear) // FUNCTION: SHH 0x10684e50
 {
 
 
-	// Recover the retail control flow and call sites.
-
-
-
-
-
-
+	if (bForceClear || !m_bScripted)
+	{
+		TAIWMFact factQuery;
+		factQuery.SetFactType(FACT_Task, 1.0f);
+		factQuery.SetTaskType(TASK_Ambush, 1.0f);
+		m_pAI->GetWorkingMemory()->ClearWMFacts(factQuery);
+	}
 }
 
 

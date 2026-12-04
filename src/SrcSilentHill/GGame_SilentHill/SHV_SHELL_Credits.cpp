@@ -201,7 +201,7 @@ void _UI::TUICreditsScript::IncrementCreditScreenItemIndex() // FUNCTION: SHH 0x
 			m_currentCreditScreenItemIndex = 0;
 	}
 }
-_UI::TUINonLocalizedTextScreenItem* _UI::TUICreditsScript::GetNextCredit() const // STUB: SHH 0x10d8d8a0 // Retail keeps the TArray::At reference and the index in two temps (frame 0x6c, ours 0x64).
+_UI::TUINonLocalizedTextScreenItem* _UI::TUICreditsScript::GetNextCredit() const // FUNCTION: SHH 0x10d8d8a0
 {
 	TUIScreenItem* pCreditsList = GetCreditsListScreenItem();
 
@@ -211,13 +211,13 @@ _UI::TUINonLocalizedTextScreenItem* _UI::TUICreditsScript::GetNextCredit() const
 		pCreditsList->GetChildren(dChildren, false);
 
 		if (m_currentCreditScreenItemIndex < dChildren.Length())
-			return rtti_cast<TUINonLocalizedTextScreenItem>(dChildren.At(m_currentCreditScreenItemIndex));
+			return rtti_cast<TUINonLocalizedTextScreenItem>(dChildren[m_currentCreditScreenItemIndex]);
 	}
 
 	return 0;
 }
 
-_UI::TUIControllerMovementTimer* _UI::TUICreditsScript::GetNextCreditMover() const // STUB: SHH 0x10d8d960 // Same TArray::At reference temps as GetNextCredit (frame 0x6c, ours 0x64).
+_UI::TUIControllerMovementTimer* _UI::TUICreditsScript::GetNextCreditMover() const // FUNCTION: SHH 0x10d8d960
 {
 	TUIController* pCreditsMoverList = GetCreditsMoverListScreenItem();
 
@@ -227,7 +227,7 @@ _UI::TUIControllerMovementTimer* _UI::TUICreditsScript::GetNextCreditMover() con
 		pCreditsMoverList->GetChildren(dChildren, false);
 
 		if (m_currentCreditScreenItemIndex < dChildren.Length())
-			return rtti_cast<TUIControllerMovementTimer>(dChildren.At(m_currentCreditScreenItemIndex));
+			return rtti_cast<TUIControllerMovementTimer>(dChildren[m_currentCreditScreenItemIndex]);
 	}
 
 	return 0;

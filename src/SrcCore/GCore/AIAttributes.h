@@ -178,7 +178,7 @@ struct TAIAttributes
 	void Set_SuppressionTime(float);
 	bool Get_CanBeSuppressed(); // aiattributes.h:289
 	void Set_CanBeSuppressed(bool);
-	bool Get_BreakFromRegionAfterCombat(); // aiattributes.h:292
+	bool Get_BreakFromRegionAfterCombat() { return m_Data.m_bBreakFromContainmentAfterCombat; } // aiattributes.h:292
 	void Set_BreakFromRegionAfterCombat(bool);
 	bool Get_AttacksRequireWalkable() { return m_Data.m_bAttacksRequireWalkable; } // aiattributes.h:295
 	void Set_AttacksRequireWalkable(bool);
@@ -192,9 +192,9 @@ struct TAIAttributes
 	void Set_StalkAttackIdlePercentage(float);
 	float Get_BlockProbability(); // aiattributes.h:315
 	void Set_BlockProbability(float);
-	int Get_BlockMinCount(); // aiattributes.h:318
+	int Get_BlockMinCount() { return m_Data.m_nBlockMinCount; } // aiattributes.h:318
 	void Set_BlockMinCount(int);
-	int Get_BlockMaxCount(); // aiattributes.h:321
+	int Get_BlockMaxCount() { return m_Data.m_nBlockMaxCount; } // aiattributes.h:321
 	void Set_BlockMaxCount(int);
 	float Get_GuardErosionTime(); // aiattributes.h:324
 	void Set_GuardErosionTime(float);
@@ -204,9 +204,9 @@ struct TAIAttributes
 	void Set_GuardErosionTimeCap(float);
 	TIDString& Get_GuardSequence(); // aiattributes.h:333
 	void Set_GuardSequence(const TIDString&);
-	float Get_HitCountBeforeBlowbackMin(); // aiattributes.h:336
+	float Get_HitCountBeforeBlowbackMin() { return (float)m_Data.m_nHitCountBeforeBlowbackMin; } // aiattributes.h:336
 	void Set_HitCountBeforeBlowbackMin(int);
-	float Get_HitCountBeforeBlowbackMax(); // aiattributes.h:339
+	float Get_HitCountBeforeBlowbackMax() { return (float)m_Data.m_nHitCountBeforeBlowbackMax; } // aiattributes.h:339
 	void Set_HitCountBeforeBlowbackMax(int);
 	TIDString& Get_BlowbackSequence(); // aiattributes.h:342
 	void Set_BlowbackSequence(const TIDString&);

@@ -248,7 +248,7 @@ private:
 void Skel_RegisterCallback(void* pSkelInst, TAnimationCallback* pCallback);
 }
 
-
+namespace TAnimationAPI { void LoadAnimations(const TArray<const char*>& packages, const TArray<const char*>& animNames, const TArray<bool>* pAnimNamesInUse, TArray<TResource<HavokAnimationAPI::THavokAnimData> >& handles, TArray<const char*>& noMatchesOut, bool); }
 
 
 

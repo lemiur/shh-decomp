@@ -18,21 +18,21 @@ namespace
 	const int COMBATWHEEL_NUM_NODES = 8;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "ICinematicsManager.h"
+#include "../../Slayer/Engine/eGraphics/MoviePlayer/RndPlaybackInterface.h"
+#include "SHV_IInvestigation.h"
+#include "IInteractiveMesh.h"
+#include "GameCharState.h"
+#include "CharScriptImplement.h"
+#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "../../SrcCore/GScriptCore/Scripting.h"
+#include "SHV_IAlex.h"
+#include "SHV_TFlashlight.h"
+#include "SHV_TInspectItem.h"
+#include "../GScript_SilentHill/SHV_AlexCharacter.h"
+#include "CharacterInventory.h"
+#include "SHV_WpncomSHVInfo.h"
+#include "../../SrcCore/GCore/VariableSystem.h"
 
 
 
@@ -74,43 +74,43 @@ void _UI::TCombatWheelNode::SetupUpgrade(const TIDString& screenItemName, const 
 }
 
 
-void _UI::TCombatWheelNode::SetItem(IWeapon* pWeapon, TWeaponComponentSHVInfo* pWeaponInfo) // STUB: SHH 0x10d85560
+void _UI::TCombatWheelNode::SetItem(IWeapon* pWeapon, TWeaponComponentSHVInfo* pWeaponInfo) // FUNCTION: SHH 0x10d85560
 {
-	// statement
+	m_pWeapon = pWeapon;
 
 
-	// statement
+	m_pWeaponInfo = pWeaponInfo;
 
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
+	if (IsUpgraded())
+	{
 
 
-	// statement
+
+		TUITextureScreenItem* pScreenItem = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_upgradedScreenItemName));
+		if (pScreenItem)
+			pScreenItem->SetVisible(true);
+	} else {
+		TUITextureScreenItem* pScreenItem = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_screenItemName));
+		if (pScreenItem) pScreenItem->SetVisible(true);
+	}
+
+	UpdateAmmoCount();
 }
 
-void _UI::TCombatWheelNode::Clear() // STUB: SHH 0x10d85700
+void _UI::TCombatWheelNode::Clear() // FUNCTION: SHH 0x10d85700
 {
-	// statement
+	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_screenItemName));
 
-	// statement
-	// statement
+	if (pScreenItem)
+		pScreenItem->SetVisible(false);
 
-	// statement
+	pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_upgradedScreenItemName));
 
-	// statement
-	// statement
+	if (pScreenItem)
+		pScreenItem->SetVisible(false);
 
-	// statement
-	// statement
+	m_pWeapon = NULL;
+	m_pWeaponInfo = NULL;
 }
 void _UI::TCombatWheelNode::TurnOn() // FUNCTION: SHH 0x10d85880
 {
@@ -203,38 +203,38 @@ void _UI::TCombatWheelNode::Select() // FUNCTION: SHH 0x10d85b40
 
 
 
+IInstancePtr<IWeapon> _UI::TCombatWheelNode::GetUpgradedWeapon() const // FUNCTION: SHH 0x10d86060
+{
+	return rtti_cast<IWeapon>(m_pWeapon->m_pUpgrade);
+}
 
+TWeaponComponentSHVInfo* _UI::TCombatWheelNode::GetUpgradedWeaponInfo() const // FUNCTION: SHH 0x10d860e0
+{
+	IInstancePtr<IWeapon> pUpgradedWeapon = GetUpgradedWeapon();
 
+	TArray<TWeaponComponentBase *> dComponentList;
+	pUpgradedWeapon->GetComponents("SHVInfo", dComponentList);
 
-
-
-
-
-
-
-
-
-
+	return rtti_cast<TWeaponComponentSHVInfo>(dComponentList[0]);
+}
 
 bool _UI::TCombatWheelNode::IsAvailable() const // FUNCTION: SHH 0x10d86190
 {
 	return m_pWeapon.GetPtr() != 0;
 }
 
+bool _UI::TCombatWheelNode::IsUpgraded() const // FUNCTION: SHH 0x10d861b0
+{
+	if (m_pWeapon.GetPtr())
+		return m_pWeapon->m_bIsUpgraded;
 
-
-
-
-
-
-
+	return false;
+}
 
 _UI::TUIScriptInterface* _UI::TCombatWheelNode::GetScriptInterface() const // FUNCTION: SHH 0x10d861f0
 {
 	return static_cast<ISilentHillUIManager*>(ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript();
 }
-
-
 
 
 
@@ -251,12 +251,14 @@ _UI::TUICombatWheelScript::TUICombatWheelScript(TUISilentHillScriptInterface* pM
 {
 }
 
-
-
-
-
-
-
+_UI::TUICombatWheelScript::~TUICombatWheelScript() // STUB: SHH 0x10d862e0
+{
+	if (m_pInspectItem)
+	{
+		delete m_pInspectItem;
+		m_pInspectItem = NULL;
+	}
+}
 
 void _UI::TUICombatWheelScript::InitInLevel() // FUNCTION: SHH 0x10d863d0
 {
@@ -272,10 +274,10 @@ void _UI::TUICombatWheelScript::DisableWheel(bool bDisable) // FUNCTION: SHH 0x1
 		--m_wheelDisabledCounter;
 
 	if (m_wheelDisabledCounter < 0)
-	{
 		Log(TString("UIError: Input Disable Count reduced below 0"));
-	}
+
 }
+
 bool _UI::TUICombatWheelScript::IsWheelDisabled() const // FUNCTION: SHH 0x10d864e0
 {
 	return m_wheelDisabledCounter > 0;
@@ -286,53 +288,51 @@ void _UI::TUICombatWheelScript::Activate() // FUNCTION: SHH 0x10d86500
 	TurnOnWheel(true);
 }
 
-
-
-bool _UI::TUICombatWheelScript::ShouldWheelTick() const // STUB: SHH 0x10d86520
+bool _UI::TUICombatWheelScript::ShouldWheelTick() const // FUNCTION: SHH 0x10d86520
 {
-	// statement
-	// statement
+	if (!GetSilentHillScriptInterface()->IsHUDActive())
+		return false;
 
-	// statement
-	// statement
+	if (IsWheelDisabled())
+		return false;
 
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	return false;
+	if (TGO::Cine_IsCutsceneRunning())
+		return false;
 
 
+	if (static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().IsFading())
+		return false;
 
+	if (TRndPlaybackInterface::GetFullscreenPlaybackInterface())
+		return false;
+
+	if (IInvestigation::AnInvestigationIsActive() && !IInvestigation::IsCurrentInvestigationInviting())
+		return false;
+
+	if (IInteractiveMesh::IsPlayerInInteractiveMesh())
+		return false;
+
+	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
+
+	if (!pCharacter)
+		return false;
+
+	if (pCharacter->m_health.isDead || pCharacter->m_health.current <= 0.0f || pCharacter->m_isDeathInitiated)
+		return false;
+
+	if (pCharacter->m_script->m_scriptData->pState->IsCurCategory(_sqcat_fullycommitted))
+		return false;
+
+	if (pCharacter->m_script->GetCurrentState()->GetScore() == 5)
+		return false;
+
+	if (GetSilentHillScriptInterface()->QuickInventory_IsActive())
+		return false;
+
+	if (GetSilentHillScriptInterface()->Reticule_IsActive())
+		return false;
+
+	return true;
 }
 
 
@@ -542,151 +542,151 @@ void _UI::TUICombatWheelScript::OnMapUnload() // FUNCTION: SHH 0x10d87210
 }
 
 
-void _UI::TUICombatWheelScript::EnterInspectionMode() // STUB: SHH 0x10d87250
+void _UI::TUICombatWheelScript::EnterInspectionMode() // FUNCTION: SHH 0x10d87250
 {
-	// statement
+	m_pInspectItem = new TInspectItem;
 
 
 
 
-	// statement
+	IInstancePtr<IWeapon> pWeapon;
+	TWeaponComponentSHVInfo* pWeaponInfo;
+	if (m_dNodeList[m_currentSelectedIndex].IsUpgraded()) {
+		pWeapon = m_dNodeList[m_currentSelectedIndex].GetWeapon();
 
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
+		pWeaponInfo = m_dNodeList[m_currentSelectedIndex].GetUpgradedWeaponInfo();
+	}
+	else {
+		pWeapon = m_dNodeList[m_currentSelectedIndex].GetWeapon();
+		pWeaponInfo = m_dNodeList[m_currentSelectedIndex].GetWeaponInfo();
+	}
 
 
 
-	// statement
-	// statement
+	float inspectionDepth = pWeaponInfo->GetInspectionDepth();
+	float inspectionXRotation = pWeaponInfo->GetInspectionXRotation();
+	float inspectionYRotation = pWeaponInfo->GetInspectionYRotation();
+	float inspectionZRotation = pWeaponInfo->GetInspectionZRotation();
 
-	// statement
-	// statement
+	m_pInspectItem->Init(pWeapon, inspectionDepth, inspectionXRotation, inspectionYRotation, inspectionZRotation, true);
+	m_pInspectItem->StartInspect();
 
-	// statement
-	// statement
+	TUIWordWrappedTextScreenItem* pItemTitle = rtti_cast<TUIWordWrappedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("InspectionText_ItemName"));
+	TUIWordWrappedTextScreenItem* pItemDescription = rtti_cast<TUIWordWrappedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("InspectionText_ItemDescription"));
 
-	// statement
-	// statement
+	if (pItemTitle)
+		pItemTitle->SetText(pWeaponInfo->GetTitleTextTag());
 
-	// statement
+	if (pItemDescription) pItemDescription->SetText(pWeaponInfo->GetDescriptionTextTag());
 
-	// statement
-	// statement
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("InspectionText_TurnOn"));
+	if (pController) pController->Trigger(0);
 }
 
-void _UI::TUICombatWheelScript::ClearInspectionMode() // STUB: SHH 0x10d876e0
+void _UI::TUICombatWheelScript::ClearInspectionMode() // FUNCTION: SHH 0x10d876e0
 {
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
+	if (m_pInspectItem)
+	{
+		m_pInspectItem->PlayerInput_Back();
 
 
-	// statement
-	// statement
+		while (m_pInspectItem->Tick(TGO::Time_GetTrueElapsed()))
+		{
+			m_pInspectItem->PlayerInput_Back();
+		}
 
+		delete m_pInspectItem;
+		m_pInspectItem = NULL;
+	}
 
-	// statement
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("InspectionText_TurnOff"));
 
-	// statement
-	// statement
+	if (pController)
+		pController->Trigger(0);
 }
 
-void _UI::TUICombatWheelScript::UpdateCurrentItemTitle() // STUB: SHH 0x10d87840
+void _UI::TUICombatWheelScript::UpdateCurrentItemTitle() // FUNCTION: SHH 0x10d87840
 {
-	// statement
+	TUITextScreenItem* pTitleScreenItem = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("CombatWheel_CurrentItem_Title"));
 
-	// statement
+	if (pTitleScreenItem)
+	{
+		if (GetNumberOfActiveNodes() == 0)
+		{
+			pTitleScreenItem->SetVisible(true);
+			pTitleScreenItem->SetText(TIDStringLiteral("IDS_SHELL_NO_WEAPONS"));
+		}
+		else if (InInspectionMode())
+		{
+			pTitleScreenItem->SetVisible(false);
+		}
+		else if (m_currentSelectedIndex == -1 || !m_dNodeList[m_currentSelectedIndex].IsAvailable())
+		{
+			pTitleScreenItem->SetVisible(false);
+		}
+		else
+		{
+			pTitleScreenItem->SetVisible(true);
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
+			if (m_dNodeList[m_currentSelectedIndex].IsUpgraded())
+				pTitleScreenItem->SetText(m_dNodeList[m_currentSelectedIndex].GetUpgradedWeaponInfo()->GetTitleTextTag());
+			else
+				pTitleScreenItem->SetText(m_dNodeList[m_currentSelectedIndex].GetWeaponInfo()->GetTitleTextTag());
+		}
+	}
 }
 
-void _UI::TUICombatWheelScript::UpdateFlashlight() // STUB: SHH 0x10d87ac0
+void _UI::TUICombatWheelScript::UpdateFlashlight() // FUNCTION: SHH 0x10d87ac0
 {
-	// statement
+	IAlex* pAlex = rtti_cast<IAlex>(TGO::GetPlayer());
 
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
+	if (!pAlex) return;
 
 
-	// statement
+	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("CombatWheel_Flashlight"));
 
-	// statement
+	if (!IsFlashlightAvailable())
+	{
+		pScreenItem->SetBaseAlpha(0.0f);
+	}
+	else
+	{
+		pScreenItem->SetBaseAlpha(1.0f);
+	}
 
-	// statement
-	// statement
+	pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("CombatWheel_Flashlight_On"));
 
-	// statement
-
+	if (pScreenItem)
+	{
+		if (!TFlashlight::m_bOn || !IsFlashlightAvailable())
+			pScreenItem->SetVisible(false);
+		else
+			pScreenItem->SetVisible(true);
+	}
 }
 
-void _UI::TUICombatWheelScript::UpdateRadio() // STUB: SHH 0x10d87c50
+void _UI::TUICombatWheelScript::UpdateRadio() // FUNCTION: SHH 0x10d87c50
 {
-	// statement
+	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("CombatWheel_Radio"));
 
-	// statement
+	if (!IsRadioAvailable())
+	{
+		pScreenItem->SetBaseAlpha(0.0f);
+	}
+	else
+	{
+		pScreenItem->SetBaseAlpha(1.0f);
+	}
 
-	// statement
+	pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("CombatWheel_Radio_On"));
 
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
+	if (pScreenItem)
+	{
+		if (!ISilentHillRadio::s_bToggledOn || !IsRadioAvailable())
+			pScreenItem->SetVisible(false);
+		else
+			pScreenItem->SetVisible(true);
+	}
 }
 
 void _UI::TUICombatWheelScript::ToggleFlashlight() // FUNCTION: SHH 0x10d87dd0
@@ -729,18 +729,20 @@ bool _UI::TUICombatWheelScript::IsFlashlightAvailable() // FUNCTION: SHH 0x10d87
 	return false;
 }
 
+bool _UI::TUICombatWheelScript::IsRadioAvailable() // STUB: SHH 0x10d87fd0
+{
+	TVariableDefinition variableDef;
 
+	if (!TVariableSystem::GetInstance()->GetVariableDefinition(TIDStringLiteral("RadioEnabled"), variableDef))
+	{
+		Warning(WARNING_LevelDesign, TString("The radio enabled variable '%s' was not found in the Variables.xml file.", TIDStringLiteral("RadioEnabled").ToCharPtr()));
+		return false;
+	}
 
+	return variableDef.m_bValue;
+}
 
-
-
-
-
-
-
-
-
-int _UI::TUICombatWheelScript::GetClosestSelectedIndex(int index) const // STUB: SHH 0x10d88190
+int _UI::TUICombatWheelScript::GetClosestSelectedIndex(int index) const // FUNCTION: SHH 0x10d88190
 {
 	if (m_dNodeList[index].IsAvailable())
 		return index;
@@ -753,17 +755,17 @@ int _UI::TUICombatWheelScript::GetClosestSelectedIndex(int index) const // STUB:
 		if (!m_dNodeList[i].IsAvailable())
 			continue;
 
-		int dist1 = MAbs(index - i);
-		int dist2 = MAbs(index - i - COMBATWHEEL_NUM_NODES);
+		int dist = MAbs(index - i);
+		int wrapDist = MAbs(index - i - COMBATWHEEL_NUM_NODES);
 
-		if (dist1 < minDist)
+		if (dist < minDist)
 		{
-			minDist = dist1;
+			minDist = dist;
 			closestIndex = i;
 		}
-		if (dist2 < minDist)
+		if (wrapDist < minDist)
 		{
-			minDist = dist2;
+			minDist = wrapDist;
 			closestIndex = i;
 		}
 	}
@@ -807,16 +809,14 @@ int _UI::TUICombatWheelScript::GetClosestSelectedIndex(int index) const // STUB:
 
 
 
-
-
-int _UI::TUICombatWheelScript::GetIndexOfWeapon(IInstancePtr<IWeapon> pWeapon) const // STUB: SHH 0x10d88930
+int _UI::TUICombatWheelScript::GetIndexOfWeapon(IInstancePtr<IWeapon> pWeapon) const // FUNCTION: SHH 0x10d88930
 {
 	if (!pWeapon.GetPtr())
 		return -1;
 
 	for (int i = 0; i < COMBATWHEEL_NUM_NODES; ++i)
 	{
-		if (m_dNodeList[i].GetWeapon().GetPtr() == pWeapon.GetPtr())
+		if (m_dNodeList[i].GetWeapon() == pWeapon)
 			return i;
 	}
 
@@ -922,87 +922,87 @@ void _UI::TUICombatWheelScript::AnimateSelectedWeapon(int nodeIndex) // FUNCTION
 
 
 
-void _UI::TUICombatWheelScript::SendEquipMessageToScript(int nodeIndex, bool& bAlreadyEquipped) // STUB: SHH 0x10d88d70
+void _UI::TUICombatWheelScript::SendEquipMessageToScript(int nodeIndex, bool& bAlreadyEquipped) // FUNCTION: SHH 0x10d88d70
 {
-	// statement
+	if (nodeIndex < 0 || !m_dNodeList[nodeIndex].IsAvailable())
+		return;
 
+	TSlongMessage equipMessage(0, m_dNodeList[nodeIndex].GetWeapon()->GetPickupID());
 
-	// statement
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
 
-	// statement
+	if (pPlayer)
+		pPlayer->ExecuteScript(TIDStringLiteral("GUI_EquipEvent"), 0.0f, &equipMessage);
 
-	// statement
-	// statement
+	if (equipMessage.m_Value == -1)
+		bAlreadyEquipped = true;
+	else
+		bAlreadyEquipped = false;
+}
 
-	// statement
+void _UI::TUICombatWheelScript::IncrementCurrentWeapon() // FUNCTION: SHH 0x10d88ea0
+{
+	ClearNodeList();
+	PopulateNodeList();
 
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	bool bDummy = false;
 
+	if (pPlayer)
+	{
+		IAlex* pAlex = rtti_cast<IAlex>(pPlayer);
+		if (pAlex)
+		{
+			char_script_Alex* pAlexScript = rtti_cast<char_script_Alex>(pAlex->m_script);
+			if (pAlexScript && pAlexScript->IV.Reloading) return;
+		}
+		IWeapon* pCurrentWeapon = rtti_cast<IWeapon>(pPlayer->Inventory()->HeldItem());
+		int currentWeaponIndex = GetIndexOfWeapon(pCurrentWeapon);
+		int index = currentWeaponIndex + 1;
+
+		for (int i = 0; i < COMBATWHEEL_NUM_NODES; ++i)
+		{
+			if (index >= COMBATWHEEL_NUM_NODES) index = 0;
+
+			if (m_dNodeList[index].IsAvailable())
+			{ SendEquipMessageToScript(index, bDummy); return; }
+			else
+				++index;
+		}
+	}
 
 }
 
-void _UI::TUICombatWheelScript::IncrementCurrentWeapon() // STUB: SHH 0x10d88ea0
+void _UI::TUICombatWheelScript::DecrementCurrentWeapon() // FUNCTION: SHH 0x10d89010
 {
-	// statement
-	// statement
+	ClearNodeList();
+	PopulateNodeList();
 
-	// statement
-	// statement
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	bool bDummy = false;
 
-	// statement
+	if (pPlayer)
+	{
+		IAlex* pAlex = rtti_cast<IAlex>(pPlayer);
+		if (pAlex)
+		{
+			char_script_Alex* pAlexScript = rtti_cast<char_script_Alex>(pAlex->m_script);
+			if (pAlexScript && pAlexScript->IV.Reloading) return;
+		}
+		IWeapon* pCurrentWeapon = rtti_cast<IWeapon>(pPlayer->Inventory()->HeldItem());
+		int currentWeaponIndex = GetIndexOfWeapon(pCurrentWeapon);
+		int index = currentWeaponIndex - 1;
 
-	// statement
+		for (int i = 0; i < COMBATWHEEL_NUM_NODES; ++i)
+		{
+			if (index < 0) index = COMBATWHEEL_NUM_NODES - 1;
 
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-}
-
-void _UI::TUICombatWheelScript::DecrementCurrentWeapon() // STUB: SHH 0x10d89010
-{
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
+			if (m_dNodeList[index].IsAvailable())
+			{ SendEquipMessageToScript(index, bDummy); return; }
+			else
+				--index;
+		}
+	}
 
 }
 
@@ -1109,4 +1109,7 @@ template _UI::TUINonLocalizedTextScreenItem* rtti_cast<_UI::TUINonLocalizedTextS
 // FUNCTION: SHH 0x10d8c010 ??_ETUISilentHillScript@_UI@@UAEPAXI@Z
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10d8c2f0 ??1IInvestigationFocusState@@QAE@XZ
+// FUNCTION: SHH 0x10d8c2f0 ??1IInvestigationFocusState@@QAE@XZ
+// STUB: SHH 0x10d8c560 ?GetTitleTextTag@TWeaponComponentSHVInfo@@QBE?AUTIDString@@XZ
+// STUB: SHH 0x10d8c5b0 ?GetDescriptionTextTag@TWeaponComponentSHVInfo@@QBE?AUTIDString@@XZ
+// STUB: SHH 0x10d8cb20 ??$rtti_cast@UTWeaponComponentSHVInfo@@@@YAPAUTWeaponComponentSHVInfo@@PAUTRTTI@@@Z

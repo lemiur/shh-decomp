@@ -1,8 +1,8 @@
 #include "AIActionTargetSquadEnemy.h"
 #include "GObjects/AI.h"
 #include "AITools.h"
-
-
+#include "AIBrain.h"
+#include "AIWorkingMemory.h"
 
 
 
@@ -79,38 +79,38 @@ bool TAIActionTargetSquadEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldS
 
 
 
-void TAIActionTargetSquadEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // STUB: SHH 0x10682bf0
+void TAIActionTargetSquadEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10682bf0
 {
 
 
 
-	// Recover the activation and state-machine calls.
+	if (!pAI)
+		return;
 
 
 
 
 
+	TAIWMFact* pFact = FindSquadTarget(pAI);
+	if (!pFact)
+		return;
 
 
 
 
 
+	unsigned int hTarget = pFact->GetTargetObject();
+
+	if (hTarget == pAI->GetBrain()->Get_TargetObject() && pAI->GetBrain()->Get_TargetType() == TARGET_Character)
+		return;
 
 
 
 
 
+	TargetCharacter(pAI, pFact);
 
-
-
-
-
-
-
-
-
-
-
+	Parent::ActivateAction(pAI, worldStateGoal);
 
 }
 

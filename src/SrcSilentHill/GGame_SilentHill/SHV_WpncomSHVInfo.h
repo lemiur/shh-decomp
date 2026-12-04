@@ -59,15 +59,15 @@ public:
 	ePickupType GetPickupType() const;
 	void GetSmallIconTexture(TResource<TRndTexture>& pTexture); // shv_wpncomshvinfo.cpp:83
 	const char* GetSmallIconFileName() const { return *m_smallIconFileName; } // shv_wpncomshvinfo.h:78
-	TIDString GetTitleTextTag() const; // shv_wpncomshvinfo.h:80
-	TIDString GetDescriptionTextTag() const; // shv_wpncomshvinfo.h:81
+	TIDString GetTitleTextTag() const { return m_titleTextTag; } // shv_wpncomshvinfo.h:80
+	TIDString GetDescriptionTextTag() const { return m_descriptionTextTag; } // shv_wpncomshvinfo.h:81
 	TIDString GetPickupTextTag() const; // shv_wpncomshvinfo.h:82
 	TIDString GetScriptFunctionWhenUsed() const; // shv_wpncomshvinfo.h:83
 	TIDString GetScriptFunctionWhenPickedUp() const; // shv_wpncomshvinfo.h:84
-	float GetInspectionDepth() const; // shv_wpncomshvinfo.h:86
-	float GetInspectionXRotation() const; // shv_wpncomshvinfo.h:87
-	float GetInspectionYRotation() const; // shv_wpncomshvinfo.h:88
-	float GetInspectionZRotation() const; // shv_wpncomshvinfo.h:89
+	float GetInspectionDepth() const { return m_inspectionDepth; } // shv_wpncomshvinfo.h:86
+	float GetInspectionXRotation() const { return m_inspectionXRotation; } // shv_wpncomshvinfo.h:87
+	float GetInspectionYRotation() const { return m_inspectionYRotation; } // shv_wpncomshvinfo.h:88
+	float GetInspectionZRotation() const { return m_inspectionZRotation; } // shv_wpncomshvinfo.h:89
 	bool DeleteOnUse() const; // shv_wpncomshvinfo.h:91
 	bool RemoveFromInventoryOnUse() const; // shv_wpncomshvinfo.h:92
 	bool StackItem() const;

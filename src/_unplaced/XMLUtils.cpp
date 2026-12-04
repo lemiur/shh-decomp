@@ -1,18 +1,106 @@
-#include "XMLUtils.h"
+#define _WIN32_WINNT 0x0400
 #include "StdString.h"
+#include "StdSimple.h"
+#include "StdMem_Track.h"
+#include "XMLUtils.h"
 
-// STUB: SHH 0x10899a50 ?CreateDOM@XMLUtils@@YA?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMDocument2@MSXML2@@$1?_GUID_2933bf95_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@XZ // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x10899b90 ?GetAttribute@XMLUtils@@YA?AUTString@@V?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@U2@@Z // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x10899d50 ?GetNodeValue@XMLUtils@@YA?AUTString@@V?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@@Z // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x10899e70 ?GetRestriction@XMLUtils@@YA?AUTString@@V?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@U2@1@Z // Needs the original MSXML type-library bindings and node operations.
+MSXML2::IXMLDOMDocument2Ptr XMLUtils::CreateDOM() // FUNCTION: SHH 0x10899a50
+{
+	CoInitialize(NULL);
+	MSXML2::IXMLDOMDocument2Ptr pDoc;
+	if (FAILED(pDoc.CreateInstance(__uuidof(MSXML2::DOMDocument40))))
+	{
+		TErrorString msg("CreateDOM: Couldn't create XML DOM object, make sure MSXML is installed on your system!");
+		Abort(msg);
+	}
+	else
+		pDoc->async = VARIANT_FALSE;
+	return pDoc;
+}
+
+TString XMLUtils::GetAttribute(MSXML2::IXMLDOMNodePtr pNode, TString attributeName) // FUNCTION: SHH 0x10899b90
+{
+	MSXML2::IXMLDOMNamedNodeMapPtr pAttributeMap;
+	pNode->get_attributes(&pAttributeMap);
+	_bstr_t bstrName(attributeName.GetBufPtr());
+	MSXML2::IXMLDOMNodePtr pItem = pAttributeMap->getNamedItem(bstrName);
+	return GetNodeValue(pItem);
+}
+
+TString XMLUtils::GetNodeValue(MSXML2::IXMLDOMNodePtr pNode) // STUB: SHH 0x10899d50 // retail converts with _bstr_t::operator char* into TString(const char*); with the non-explicit TString(char* fmt, ...) in StdString.h, the char* picks the varargs ctor
+{
+	if (pNode == NULL)
+		return TString("");
+	BSTR text;
+	pNode->get_text(&text);
+	_bstr_t bstrText(text);
+	return (char*)bstrText;
+}
+
+TString XMLUtils::GetRestriction(MSXML2::IXMLDOMNodePtr pNode, TString restrictionName, TString attributeName) // FUNCTION: SHH 0x10899e70
+{
+	TString value;
+	MSXML2::IXMLDOMNodePtr pRestriction;
+	TString query;
+	query.Set("./*[local-name()='restriction']/*[local-name()='%s']", restrictionName);
+	_bstr_t bsQuery(query.GetBufPtr());
+	pRestriction = pNode->selectSingleNode(bsQuery);
+	if (pRestriction != NULL)
+		value = GetAttribute(pRestriction, attributeName);
+	return value;
+}
+
 // STUB: SHH 0x1089a0b0 ?GetChildNodeByName@XMLUtils@@YA_NV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@UTString@@AAV2@@Z // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x1089a360 ?CreateElement@XMLUtils@@YA?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@V?$_com_ptr_t@V?$_com_IIID@UIXMLDOMDocument2@MSXML2@@$1?_GUID_2933bf95_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@V2@UTString@@2@Z // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x1089a5f0 ?FindOrCreateElement@XMLUtils@@YA?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@V?$_com_ptr_t@V?$_com_IIID@UIXMLDOMDocument2@MSXML2@@$1?_GUID_2933bf95_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@V2@UTString@@2@Z // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x1089a7f0 ?AddAttributeToNode@XMLUtils@@YA_NV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMDocument2@MSXML2@@$1?_GUID_2933bf95_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@V?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@UTString@@2@Z // Needs the original MSXML type-library bindings and node operations.
+MSXML2::IXMLDOMNodePtr XMLUtils::CreateElement(MSXML2::IXMLDOMDocument2Ptr pDoc, MSXML2::IXMLDOMNodePtr pParent, TString namespaceURI, TString name) // FUNCTION: SHH 0x1089a360
+{
+	MSXML2::IXMLDOMNodePtr pNewNode;
+	_bstr_t bstrName(name.GetBufPtr());
+	_bstr_t bstrNamespace(namespaceURI.GetBufPtr());
+	pNewNode = pDoc->createNode(MSXML2::NODE_ELEMENT, bstrName, bstrNamespace);
+	if (pParent != NULL)
+		pParent->appendChild(pNewNode);
+	return pNewNode;
+}
+
+MSXML2::IXMLDOMNodePtr XMLUtils::FindOrCreateElement(MSXML2::IXMLDOMDocument2Ptr pDoc, MSXML2::IXMLDOMNodePtr pParent, TString namespaceURI, TString name) // FUNCTION: SHH 0x1089a5f0
+{
+	MSXML2::IXMLDOMNodePtr pChild;
+	if (!GetChildNodeByName(pParent, name, pChild))
+		pChild = CreateElement(pDoc, pParent, namespaceURI, name);
+	return pChild;
+}
+
+bool XMLUtils::AddAttributeToNode(MSXML2::IXMLDOMDocument2Ptr pDoc, MSXML2::IXMLDOMNodePtr pNode, TString name, TString value) // FUNCTION: SHH 0x1089a7f0
+{
+	bool bSuccess = false;
+	_bstr_t bstrName(name.GetBufPtr());
+	_variant_t varValue(value.GetBufPtr());
+	MSXML2::IXMLDOMAttributePtr pNewAttr = pDoc->createAttribute(bstrName);
+	pNewAttr->put_nodeTypedValue(varValue);
+	MSXML2::IXMLDOMNamedNodeMapPtr pAttributeMap;
+	pNode->get_attributes(&pAttributeMap);
+	pAttributeMap->setNamedItem(pNewAttr);
+	bSuccess = true;
+	return bSuccess;
+}
+
 // STUB: SHH 0x1089aa70 ?RemoveEmptyNodesRecursive@XMLUtils@@YAHV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@@Z // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x1089ad80 ?UseXPath@XMLUtils@@YA_NV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMDocument2@MSXML2@@$1?_GUID_2933bf95_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@@Z // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x1089af20 ?UseNewParser@XMLUtils@@YA_NV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMDocument2@MSXML2@@$1?_GUID_2933bf95_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@@Z // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x1089b0b0 ?PreserveWhitespace@XMLUtils@@YA_NV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMDocument2@MSXML2@@$1?_GUID_2933bf95_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@@Z // Needs the original MSXML type-library bindings and node operations.
+bool XMLUtils::UseXPath(MSXML2::IXMLDOMDocument2Ptr pDoc) // FUNCTION: SHH 0x1089ad80
+{
+	_bstr_t name("SelectionLanguage");
+	_variant_t value("XPath");
+	return SUCCEEDED(pDoc->setProperty(name, value));
+}
+
+bool XMLUtils::UseNewParser(MSXML2::IXMLDOMDocument2Ptr pDoc) // FUNCTION: SHH 0x1089af20
+{
+	return SUCCEEDED(pDoc->setProperty("NewParser", VARIANT_TRUE));
+}
+
+bool XMLUtils::PreserveWhitespace(MSXML2::IXMLDOMDocument2Ptr pDoc) // FUNCTION: SHH 0x1089b0b0
+{
+	return SUCCEEDED(pDoc->put_preserveWhiteSpace(VARIANT_TRUE));
+}
 // STUB: SHH 0x1089b140 ?GetDOMChildNode@XMLUtils@@YA?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@V2@UTString@@11@Z // Needs the original MSXML type-library bindings and node operations.
 void XMLUtils::MovePathUpOneNode(TString& path) // FUNCTION: SHH 0x1089b540
 {
@@ -25,9 +113,9 @@ void XMLUtils::MovePathUpOneNode(TString& path) // FUNCTION: SHH 0x1089b540
 		path += '\\';
 }
 
-bool XMLUtils::CanGoUpOneNode(const TString& path) // STUB: SHH 0x1089b5b0 // Needs the MSXML bindings or the original path helper code shape.
+bool XMLUtils::CanGoUpOneNode(const TString& path) // STUB: SHH 0x1089b5b0 // retail returns through a stack bool (mov [ebp-13]) that return true/false does not produce
 {
-	const char* pPath = *path;
+	const char* pPath = path.GetBufPtr();
 	for (int i = 0, nLength = path.Length(); i < nLength; ++i)
 	{
 		if (pPath[i] == '\\')
@@ -36,22 +124,22 @@ bool XMLUtils::CanGoUpOneNode(const TString& path) // STUB: SHH 0x1089b5b0 // Ne
 	return false;
 }
 
-// STUB: SHH 0x1089bd00 ?getNamedItem@IXMLDOMNamedNodeMap@MSXML2@@QAE?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@V_bstr_t@@@Z // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x1089be20 ??0_bstr_t@@QAE@PB_W@Z // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x1089bf20 ??B_bstr_t@@QBEPADXZ // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x1089bf90 ?selectSingleNode@IXMLDOMNode@MSXML2@@QAE?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@V_bstr_t@@@Z // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x1089c0b0 ?appendChild@IXMLDOMNode@MSXML2@@QAE?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@PAU12@@Z // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x1089c160 ?createNode@IXMLDOMDocument@MSXML2@@QAE?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@ABV_variant_t@@V_bstr_t@@1@Z // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x1089c300 ?setNamedItem@IXMLDOMNamedNodeMap@MSXML2@@QAE?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@PAUIXMLDOMNode@2@@Z // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x1089c3b0 ?createAttribute@IXMLDOMDocument@MSXML2@@QAE?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMAttribute@MSXML2@@$1?_GUID_2933bf85_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@V_bstr_t@@@Z // Needs the original MSXML type-library bindings and node operations.
+// FUNCTION: SHH 0x1089bd00 ?getNamedItem@IXMLDOMNamedNodeMap@MSXML2@@QAE?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@V_bstr_t@@@Z
+// FUNCTION: SHH 0x1089be20 ??0_bstr_t@@QAE@PB_W@Z
+// FUNCTION: SHH 0x1089bf20 ??B_bstr_t@@QBEPADXZ
+// FUNCTION: SHH 0x1089bf90 ?selectSingleNode@IXMLDOMNode@MSXML2@@QAE?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@V_bstr_t@@@Z
+// FUNCTION: SHH 0x1089c0b0 ?appendChild@IXMLDOMNode@MSXML2@@QAE?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@PAU12@@Z
+// FUNCTION: SHH 0x1089c160 ?createNode@IXMLDOMDocument@MSXML2@@QAE?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@ABV_variant_t@@V_bstr_t@@1@Z
+// FUNCTION: SHH 0x1089c300 ?setNamedItem@IXMLDOMNamedNodeMap@MSXML2@@QAE?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@PAUIXMLDOMNode@2@@Z
+// FUNCTION: SHH 0x1089c3b0 ?createAttribute@IXMLDOMDocument@MSXML2@@QAE?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMAttribute@MSXML2@@$1?_GUID_2933bf85_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@V_bstr_t@@@Z
 // STUB: SHH 0x1089c4d0 ?removeChild@IXMLDOMNode@MSXML2@@QAE?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@PAU12@@Z // Needs the original MSXML type-library bindings and node operations.
 // STUB: SHH 0x1089c580 ?hasChildNodes@IXMLDOMNode@MSXML2@@QAEFXZ // Needs the original MSXML type-library bindings and node operations.
 // STUB: SHH 0x1089c5e0 ?Gettext@IXMLDOMNode@MSXML2@@QAE?AV_bstr_t@@XZ // Needs the original MSXML type-library bindings and node operations.
 // STUB: SHH 0x1089c660 ??0_bstr_t@@QAE@PA_W_N@Z // Needs the original MSXML type-library bindings and node operations.
 // STUB: SHH 0x1089c720 ??0Data_t@_bstr_t@@QAE@PA_W_N@Z // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x1089c7b0 ??1?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNamedNodeMap@MSXML2@@$1?_GUID_2933bf83_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@QAE@XZ // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x1089c7e0 ??1?$_com_ptr_t@V?$_com_IIID@UIXMLDOMAttribute@MSXML2@@$1?_GUID_2933bf85_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@QAE@XZ // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x1089c810 ?CreateInstance@?$_com_ptr_t@V?$_com_IIID@UIXMLDOMDocument2@MSXML2@@$1?_GUID_2933bf95_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@QAEJABU_GUID@@PAUIUnknown@@K@Z // Needs the original MSXML type-library bindings and node operations.
-// STUB: SHH 0x1089c910 ??$?4UIXMLDOMNode@MSXML2@@@?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@QAEAAV0@PAUIXMLDOMNode@MSXML2@@@Z // Needs the original MSXML type-library bindings and node operations.
+// FUNCTION: SHH 0x1089c7b0 ??1?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNamedNodeMap@MSXML2@@$1?_GUID_2933bf83_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@QAE@XZ
+// FUNCTION: SHH 0x1089c7e0 ??1?$_com_ptr_t@V?$_com_IIID@UIXMLDOMAttribute@MSXML2@@$1?_GUID_2933bf85_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@QAE@XZ
+// FUNCTION: SHH 0x1089c810 ?CreateInstance@?$_com_ptr_t@V?$_com_IIID@UIXMLDOMDocument2@MSXML2@@$1?_GUID_2933bf95_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@QAEJABU_GUID@@PAUIUnknown@@K@Z
+// FUNCTION: SHH 0x1089c910 ??$?4UIXMLDOMNode@MSXML2@@@?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@QAEAAV0@PAUIXMLDOMNode@MSXML2@@@Z
 // STUB: SHH 0x1089c980 ?_AddRef@?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@AAEXXZ // Needs the original MSXML type-library bindings and node operations.
 // STUB: SHH 0x1089c9b0 ??$?9V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@YA_NHAAV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@@Z // Needs the original MSXML type-library bindings and node operations.

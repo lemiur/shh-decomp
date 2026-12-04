@@ -5600,16 +5600,21 @@ void TResourceManager::RegisterGameTitleMemoryBudget(float* pBudget) // FUNCTION
 // FUNCTION: SHH 0x10f29350 ?MoveToNewBuffer@?$TArray@W4TWarningCategory@@@@AAEXXZ
 // FUNCTION: SHH 0x10f29420 ?At@?$TArray@UTResource_Base@@@@QAEAAUTResource_Base@@H@Z
 // STUB: SHH 0x10f29520 ??$XML_DeserializeBinary@UTAssetTree@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAssetTree@PackageSystem@@ABUTFileName@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
-// STUB: SHH 0x10f297d0 ??$XML_DeserializeText@UTAssetTree@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAssetTree@PackageSystem@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+#include "XMLDataLoader.hpp"
+// FUNCTION: SHH 0x10f297d0 ??$XML_DeserializeText@UTAssetTree@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAssetTree@PackageSystem@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+template bool TXMLPropertyArchiveHandler::XML_DeserializeText<PackageSystem::TAssetTree>(char const*, PackageSystem::TAssetTree&, TTextReader&, TSaxParserInterface*);
 // STUB: SHH 0x10f298c0 ??$XML_SerializeBinary@UTAssetTree@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAssetTree@PackageSystem@@ABUTFileName@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
 // FUNCTION: SHH 0x10f299f0 ?Clear@?$THash@PAUTResource_Base@@@@QAEXXZ
 // FUNCTION: SHH 0x10f29a90 ?SetAllocLength@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f29cd0 ?SetAllocLength@?$TArray@W4TWarningCategory@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f29ef0 ?Allocate@?$TArray@W4TWarningCategory@@@@CAPAW4TWarningCategory@@H@Z
-// STUB: SHH 0x10f29f40 ??$Serialize@UTAssetTree@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTAssetTree@PackageSystem@@AAUTArchive@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
-// STUB: SHH 0x10f2a050 ??$Deserialize@UTAssetTree@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTAssetTree@PackageSystem@@PBUTXMLPropNodeLink@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+// FUNCTION: SHH 0x10f29f40 ??$Serialize@UTAssetTree@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTAssetTree@PackageSystem@@AAUTArchive@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+template void TXMLPropertyFormatter::Serialize<PackageSystem::TAssetTree>(char const*, PackageSystem::TAssetTree&, TArchive&);
+// FUNCTION: SHH 0x10f2a050 ??$Deserialize@UTAssetTree@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTAssetTree@PackageSystem@@PBUTXMLPropNodeLink@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+template void TXMLPropertyFormatter::Deserialize<PackageSystem::TAssetTree>(char const*, PackageSystem::TAssetTree&, TXMLPropNodeLink const*);
 // FUNCTION: SHH 0x10f2a230 ?Allocate@?$TArray@UTMemoryRefinement@TResourceManager@@@@CAPAUTMemoryRefinement@TResourceManager@@H@Z
-// STUB: SHH 0x10f2a280 ??$Serialize@UTAssetTree@PackageSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAssetTree@PackageSystem@@AAUTArchive@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+// FUNCTION: SHH 0x10f2a280 ??$Serialize@UTAssetTree@PackageSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAssetTree@PackageSystem@@AAUTArchive@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+template void TXMLPropertyTextStreamWriter::Serialize<PackageSystem::TAssetTree>(TXMLPropertyFormatter&, char const*, PackageSystem::TAssetTree&, TArchive&);
 
 // Template instances emitted by this object.
 template THash<TResource_Base *>::~THash();

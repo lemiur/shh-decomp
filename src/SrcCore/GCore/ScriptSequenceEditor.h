@@ -150,13 +150,13 @@ struct TTimeScrubberFootstepEvent : public TTimeScrubberSequenceEventBase
 	virtual ~TTimeScrubberFootstepEvent() {} // override, scriptsequenceeditor.h:155
 protected:
 	TVector2 m_extents; /* +0x020 */
-	TCharEvent_Footstep* GetEvent(); // scriptsequenceeditor.h:158
+	TCharEvent_Footstep* GetEvent() { return (TCharEvent_Footstep*)m_pEvent; } // scriptsequenceeditor.h:158
 }; // sizeof 0x28
 
 struct TTimeScrubber
 {
 	friend struct TInGameSequenceEditor;
-
+	friend struct TInGameEditEventsGroup;
 	TTimeScrubber(); // scriptsequenceeditor.cpp:1724
 	TTimeScrubber(TTimeScrubber& otr); // scriptsequenceeditor.cpp:1729
 	virtual ~TTimeScrubber(); // vtbl slot 0, scriptsequenceeditor.cpp:1759
@@ -178,7 +178,7 @@ struct TTimeScrubber
 	void SetBackgroundColor(const TColor&);
 	void SetCursorColor(const TColor&);
 	void SetTickMarkColor(const TColor&);
-	unsigned int GetCurrentFrame(); // scriptsequenceeditor.h:213
+	unsigned int GetCurrentFrame() { return m_currentFrame; } // scriptsequenceeditor.h:213
 	void SelectAllEventsAtCurrentFrame(); // scriptsequenceeditor.cpp:1959
 	void DeSelectAllEventsAtCurrentFrame(); // scriptsequenceeditor.cpp:1973
 	void DeSelectAllEvents(); // scriptsequenceeditor.cpp:1986
@@ -188,7 +188,7 @@ struct TTimeScrubber
 	const TArray<TTimeScrubberSequenceEventBase *>& GetSelectedEvents() const; // scriptsequenceeditor.h:227
 	const TArray<TTimeScrubberSequenceEventBase *>& GetEvents() const; // scriptsequenceeditor.h:229
 	float GetTickTime(); // scriptsequenceeditor.h:231
-	unsigned int GetNumberOfFrames(); // scriptsequenceeditor.h:233
+	unsigned int GetNumberOfFrames() { return m_numberOfFrames; } // scriptsequenceeditor.h:233
 	void SetMarker(unsigned int frame); // scriptsequenceeditor.h:235
 	void RemoveMarker(unsigned int frame); // scriptsequenceeditor.h:237
 	const TArray<unsigned int>& MarkerFrames();
@@ -236,6 +236,7 @@ struct TInGameSequenceEditor : public TInteractiveConsoleDebugDisplay
 {
 	friend struct TInGameSequenceEditorBaseGroup;
 	friend struct scripting::TScriptCharacter;
+	friend struct TTimeScrubberFootstepEvent;
 	RTTI_DECLARE_NO_ID(TInGameSequenceEditor, TInteractiveConsoleDebugDisplay)
 	virtual void DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent); // override, scriptsequenceeditor.cpp:280
 	virtual void Show(); // override, scriptsequenceeditor.cpp:925
@@ -243,7 +244,7 @@ struct TInGameSequenceEditor : public TInteractiveConsoleDebugDisplay
 	static TInGameSequenceEditor* Instance(); // scriptsequenceeditor.cpp:1030
 	static void Cleanup(); // scriptsequenceeditor.cpp:1039
 	float GetTickTime() { return m_tickTime; } // scriptsequenceeditor.h:606
-	int GetCurrentTick(); // scriptsequenceeditor.h:608
+	int GetCurrentTick() { return m_timeScrubber.GetCurrentFrame(); } // scriptsequenceeditor.h:608
 	void SetAcceptingInput(bool);
 	void ExecuteConsoleCommand(); // scriptsequenceeditor.cpp:1403
 	bool ShouldIgnoreEvent() const; // scriptsequenceeditor.h:614
@@ -344,7 +345,6 @@ protected:
 	const scripting::TScriptCharacter* GetSelectedCharacterScriptCharacter(); // scriptsequenceeditor.cpp:1484
 	bool m_bReturnToEditAllSequences; /* +0x8A0 */
 }; // sizeof 0x8B0
-
 struct TInGameSequenceEditorBaseGroup : public TInteractiveConsoleDebugDisplay
 {
 	TInGameSequenceEditorBaseGroup(TInGameSequenceEditor* pMasterDisplay); // scriptsequenceeditor.cpp:3064
@@ -642,9 +642,9 @@ protected:
 
 
 inline TInGameEditEventsGroup* TInGameSequenceEditor::GetAllEventsGroup() { ASSERT(m_pAllEventsGroup); return m_pAllEventsGroup; }
-
+inline TInGameEditEventsGroup* TInGameSequenceEditor::GetSelectedEventsGroup() { ASSERT(m_pSelectedEventsGroup); return m_pSelectedEventsGroup; }
 inline TInGameCharacterSelectedGroup* TInGameSequenceEditor::GetCharacterSelectedGroup() { ASSERT(m_pCharacterSelectedGroup); return m_pCharacterSelectedGroup; }
-
+inline TInGameSequenceSelectedGroup* TInGameSequenceEditor::GetSequenceSelectedGroup() { ASSERT(m_pSequenceSelectedGroup); return m_pSequenceSelectedGroup; }
 inline TInGameSoundListGroup* TInGameSequenceEditor::GetSoundListGroup() { ASSERT(m_pSoundListGroup); return m_pSoundListGroup; }
 
 inline TInGameCreateLoadEventGroup* TInGameSequenceEditor::GetCreateLoadEventGroup() { ASSERT(m_pCreateLoadEventGroup); return m_pCreateLoadEventGroup; }

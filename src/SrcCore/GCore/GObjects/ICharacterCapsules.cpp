@@ -671,7 +671,7 @@ void ICharacterCapsules::Cap_HomingState(int index, bool enabled) // FUNCTION: S
 	}
 }
 
-int ICharacterCapsules::GetHomingCapsule(const TVector& v, const TAITrans& trans) const // STUB: SHH 0x10561a80 // Retail calls the vector subtraction and length-squared helpers out of line.
+int ICharacterCapsules::GetHomingCapsule(const TVector& v, const TAITrans& trans) const // FUNCTION: SHH 0x10561a80
 {
 	if (m_homingCapsules.Length() == 0)
 		return -1;
@@ -686,7 +686,7 @@ int ICharacterCapsules::GetHomingCapsule(const TVector& v, const TAITrans& trans
 	for (int i = 0; i < m_homingCapsules.Length(); ++i)
 	{
 		const TRegisterCapsule* capsule = m_homingCapsules[i];
-		TVector delta = GetCapsuleCenter(capsule->index) - v;
+		TVector delta = GetCapsuleCenter(i) - v;
 		float distanceSquared = delta.LengthSquared();
 		float height = Mtx_GetWorld().rl.y - v.y;
 		delta.y = 0.0f;

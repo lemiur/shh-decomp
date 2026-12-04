@@ -13,9 +13,9 @@
 #include "../AIBrain.h"
 #include "ICharacterPhysics.h"
 #include "CharScriptImplement.h"
-
-
-
+#include "CharEventManager.h"
+#include "GCharGrappling.h"
+#include "TargetFinder.h"
 
 
 
@@ -163,7 +163,7 @@ bool scripting::TScriptCharacter::SetVariable(const TIDString& varName, const TS
 
 
 
-void scripting::TScriptCharacter::VariableListen(const TIDString& varName, const TIDString& scriptName) // STUB: SHH 0x105b80a0 // The retail frame has eight extra bytes before the registration call.
+void scripting::TScriptCharacter::VariableListen(const TIDString& varName, const TIDString& scriptName) // FUNCTION: SHH 0x105b80a0
 {
 	TVariableSystem::GetInstance()->RegisterVariableScript(varName, scriptName);
 }
@@ -173,17 +173,17 @@ float scripting::TScriptCharacter::GetElapsed() // FUNCTION: SHH 0x105b80d0
 	return ScriptTimer::GetElapsed();
 }
 
-// STUB: SHH 0x105b80f0 ?GetFacingToTarget@TScriptCharacter@scripting@@QAEXHPAUTVector@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
+void scripting::TScriptCharacter::GetFacingToTarget(int id, TVector* pDir) // FUNCTION: SHH 0x105b80f0
+{
+	TVector vTargetPos;
+	TVector vMyPos = m_owner->Mtx_GetPosition();
+	IObject* pObject = TGO::GetObject(id, false);
+	if (pObject)
+	{
+		TAITools::GetObjectChestPosition(id, vTargetPos);
+		*pDir = (vTargetPos - vMyPos).Normal();
+	}
+}
 
 // STUB: SHH 0x105b81b0 ?IsCharacterInFrustum@TScriptCharacter@scripting@@QAE_NH@Z // Retail body remains to be reconstructed.
 
@@ -466,65 +466,65 @@ void scripting::TScriptCharacter::SetGameSpeed(float timeScale, int rampUpTicks,
 
 
 
-// STUB: SHH 0x105b8c20 ?SetTargetingBone@TScriptCharacter@scripting@@QAE_NHH@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::SetTargetingBone(int BoneIndex, int targetID) // FUNCTION: SHH 0x105b8c20
+{
+	ASSERTMSG(targetID, "Trying to set the targeting bone for an invalid target!");
 
+	ICharacter* pTarget = NULL;
 
+	if (targetID > 0)
+	{
+		pTarget = rtti_cast<ICharacter>(TGO::GetObject(targetID, false));
 
+		ASSERT(pTarget);
+	}
+	else
+	{
+		pTarget = m_owner;
+	}
 
+	return pTarget->SetTargetingBone(BoneIndex);
+}
 
+bool scripting::TScriptCharacter::SetTargetingBone(const char* name, int targetID) // FUNCTION: SHH 0x105b8d30
+{
+	ASSERTMSG(targetID, "Trying to set the targeting bone for an invalid target!");
 
+	ICharacter* pTarget = NULL;
 
+	if (targetID > 0)
+	{
+		pTarget = rtti_cast<ICharacter>(TGO::GetObject(targetID, false));
 
+		ASSERT(pTarget);
+	}
+	else
+	{
+		pTarget = m_owner;
+	}
 
+	return pTarget->SetTargetingBone(name);
+}
 
+void scripting::TScriptCharacter::ResetTargetingBone(int targetID) // FUNCTION: SHH 0x105b8e40
+{
+	ASSERTMSG(targetID, "Trying to reset the targeting bone for an invalid target!");
 
+	ICharacter* pTarget = NULL;
 
+	if (targetID > 0)
+	{
+		pTarget = rtti_cast<ICharacter>(TGO::GetObject(targetID, false));
 
+		ASSERT(pTarget);
+	}
+	else
+	{
+		pTarget = m_owner;
+	}
 
-
-
-
-
-
-// STUB: SHH 0x105b8d30 ?SetTargetingBone@TScriptCharacter@scripting@@QAE_NPBDH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105b8e40 ?ResetTargetingBone@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pTarget->ResetTargetingBone();
+}
 
 // STUB: SHH 0x105b8f50 ?GetBoneIndex@TScriptCharacter@scripting@@QAEHPBDH@Z // Retail body remains to be reconstructed.
 
@@ -547,11 +547,11 @@ void scripting::TScriptCharacter::SetGameSpeed(float timeScale, int rampUpTicks,
 
 
 
-
-
-
-
-// STUB: SHH 0x105b9110 ?SetLabel@TScriptCharacter@scripting@@QAE_NPBD@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::SetLabel(const char* label) // FUNCTION: SHH 0x105b9110
+{
+	m_scriptData->pState->m_label = TString("(") + TString(label) + TString(")");
+	return true;
+}
 
 
 
@@ -714,23 +714,23 @@ void scripting::TScriptCharacter::ScriptOnHit(const TIDString& pString, int opti
 }
 
 
-// STUB: SHH 0x105b97b0 ?CharEventManager_OverrideSequence@TScriptCharacter@scripting@@QAEXPBDH@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::CharEventManager_OverrideSequence(const char* sequenceName, int slot) // FUNCTION: SHH 0x105b97b0
+{
+	for (int i = 0; i < m_owner->m_eventManagers.Length(); i++)
+		m_owner->m_eventManagers[i]->EnterSequence(sequenceName, m_owner->pState->GetCurrentSequence()->GetAnimName(), slot);
+}
 
+void scripting::TScriptCharacter::CharEventManager_OverrideAnimation(const char* animName, int slot) // FUNCTION: SHH 0x105b9840
+{
+	for (int i = 0; i < m_owner->m_eventManagers.Length(); i++)
+		m_owner->m_eventManagers[i]->EnterSequence(m_owner->pState->GetCurrentSequence()->GetName(), animName, slot);
+}
 
-
-
-
-// STUB: SHH 0x105b9840 ?CharEventManager_OverrideAnimation@TScriptCharacter@scripting@@QAEXPBDH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x105b98d0 ?CharEventManager_OverrideSequenceAndAnimation@TScriptCharacter@scripting@@QAEXPBD0H@Z // Retail body remains to be reconstructed.
-
-
-
-
+void scripting::TScriptCharacter::CharEventManager_OverrideSequenceAndAnimation(const char* sequenceName, const char* animName, int slot) // FUNCTION: SHH 0x105b98d0
+{
+	for (int i = 0; i < m_owner->m_eventManagers.Length(); i++)
+		m_owner->m_eventManagers[i]->EnterSequence(sequenceName, animName, slot);
+}
 
 
 void scripting::TScriptCharacter::ScriptDebug_Sphere(const TVector& vPos, float fRadius, const TRGBA& rgbColor) // FUNCTION: SHH 0x105b9940
@@ -788,29 +788,29 @@ void scripting::TScriptCharacter::Stun_Change(float amount) // FUNCTION: SHH 0x1
 		m_owner->Stun_Change(amount);
 }
 
-// STUB: SHH 0x105b9b10 ?Stun_ChangeTarget@TScriptCharacter@scripting@@QAEXMH@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::Stun_ChangeTarget(float amount, int optionalTargetID) // FUNCTION: SHH 0x105b9b10
+{
+	ICharacter* pTarget = NULL;
+
+	if (optionalTargetID <= 0)
+	{
 
 
+		pTarget = m_scriptData->m_grappleManager->GetPartner(0);
 
+		if (!pTarget)
+			pTarget = rtti_cast<ICharacter>(TGO::GetObject(m_scriptData->m_pTargetFinder->GetTarget(), false));
+	}
+	else
+	{
 
+		pTarget = rtti_cast<ICharacter>(TGO::GetObject(optionalTargetID, false));
+		if (!pTarget) return;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pTarget)
+		pTarget->Stun_Change(amount);
+}
 
 float scripting::TScriptCharacter::Stun_GetCurrent() // FUNCTION: SHH 0x105b9bb0
 {
@@ -820,22 +820,22 @@ float scripting::TScriptCharacter::Stun_GetCurrent() // FUNCTION: SHH 0x105b9bb0
 	}
 	return 0.0f;
 }
-// STUB: SHH 0x105b9be0 ?Stun_GetTargetCurrent@TScriptCharacter@scripting@@QAEMXZ // Retail body remains to be reconstructed.
+float scripting::TScriptCharacter::Stun_GetTargetCurrent() // FUNCTION: SHH 0x105b9be0
+{
+	ICharacter* pTarget = NULL;
 
+	pTarget = m_scriptData->m_grappleManager->GetPartner(0);
 
+	if (!pTarget)
+		pTarget = rtti_cast<ICharacter>(TGO::GetObject(m_scriptData->m_pTargetFinder->GetTarget(), false));
 
+	if (!pTarget)
+		return HUGE_VAL;
+	else
 
+		return pTarget->Stun_GetCurrent();
 
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -876,29 +876,29 @@ void scripting::TScriptCharacter::Stun_SetDamageMultiplier(float multi) // FUNCT
 		m_owner->Stun_SetDamageMultiplier(multi);
 	}
 }
-// STUB: SHH 0x105b9da0 ?Stun_SetTargetDamageMultiplier@TScriptCharacter@scripting@@QAEXMH@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::Stun_SetTargetDamageMultiplier(float multi, int optionalTargetID) // FUNCTION: SHH 0x105b9da0
+{
+	ICharacter* pTarget = NULL;
+
+	if (optionalTargetID <= 0)
+	{
 
 
+		pTarget = m_scriptData->m_grappleManager->GetPartner(0);
 
+		if (!pTarget)
+			pTarget = rtti_cast<ICharacter>(TGO::GetObject(m_scriptData->m_pTargetFinder->GetTarget(), false));
+	}
+	else
+	{
 
+		pTarget = rtti_cast<ICharacter>(TGO::GetObject(optionalTargetID, false));
+		if (!pTarget) return;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pTarget)
+		pTarget->Stun_SetDamageMultiplier(multi);
+}
 
 
 
