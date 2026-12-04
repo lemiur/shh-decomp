@@ -6105,11 +6105,11 @@ template ICinematicLoader* rtti_cast<ICinematicLoader>(TRTTI*);
 // FUNCTION: SHH 0x101df440 ?IsTypeOf@TConsoleDebugDisplayAIInfo@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101df4c0 ?GetParentTypeInfo@TConsoleDebugDisplayAIInfo@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x101df4f0 ?GetTypeName@TConsoleDebugDisplayAIInfo@@UAEPBDXZ
-// STUB: SHH 0x101df510 ?GetTypeInfo@TConsoleDebugDisplayGOAP@@UBE?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x101df540 ?IsTypeOf@TConsoleDebugDisplayGOAP@@UBE_NUTTypeInfoPrim@@@Z
-// STUB: SHH 0x101df5c0 ?GetParentTypeInfo@TConsoleDebugDisplayGOAP@@UBE?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x101df5f0 ?GetTypeName@TConsoleDebugDisplayGOAP@@UAEPBDXZ
-// STUB: SHH 0x101df610 ??_GTConsoleDebugDisplayGOAP@@UAEPAXI@Z
+// FUNCTION: SHH 0x101df510 ?GetTypeInfo@TConsoleDebugDisplayGOAP@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df540 ?IsTypeOf@TConsoleDebugDisplayGOAP@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101df5c0 ?GetParentTypeInfo@TConsoleDebugDisplayGOAP@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x101df5f0 ?GetTypeName@TConsoleDebugDisplayGOAP@@UAEPBDXZ
+// FUNCTION: SHH 0x101df610 ??_GTConsoleDebugDisplayGOAP@@UAEPAXI@Z
 // FUNCTION: SHH 0x101df660 ?GetTypeInfo@TConsoleDebugDisplayStandard@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x101df690 ?IsTypeOf@TConsoleDebugDisplayStandard@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101df710 ?GetParentTypeInfo@TConsoleDebugDisplayStandard@@UBE?AUTTypeInfoPrim@@XZ
@@ -6170,7 +6170,7 @@ template ICinematicLoader* rtti_cast<ICinematicLoader>(TRTTI*);
 // FUNCTION: SHH 0x101e0490 ?IsTypeOf@TConsoleDebugDisplayDamage@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101e0510 ?GetParentTypeInfo@TConsoleDebugDisplayDamage@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x101e0540 ?GetTypeName@TConsoleDebugDisplayDamage@@UAEPBDXZ
-// STUB: SHH 0x101e0560 ??_ETConsoleDebugDisplayDamage@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e0560 ??_ETConsoleDebugDisplayDamage@@UAEPAXI@Z
 // FUNCTION: SHH 0x101e0600 ?GetTypeInfo@TConsoleDebugDisplayScriptTime@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x101e0630 ?IsTypeOf@TConsoleDebugDisplayScriptTime@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101e06b0 ?GetParentTypeInfo@TConsoleDebugDisplayScriptTime@@UBE?AUTTypeInfoPrim@@XZ
@@ -6203,7 +6203,7 @@ template ICinematicLoader* rtti_cast<ICinematicLoader>(TRTTI*);
 // FUNCTION: SHH 0x101e0ef0 ?IsTypeOf@TConsoleDebugGPUPerfTracking@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101e0f70 ?GetParentTypeInfo@TConsoleDebugGPUPerfTracking@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x101e0fa0 ?GetTypeName@TConsoleDebugGPUPerfTracking@@UAEPBDXZ
-// STUB: SHH 0x101e0fc0 ??_GTConsoleDebugDisplayStreaming@@UAEPAXI@Z
+// FUNCTION: SHH 0x101e0fc0 ??_GTConsoleDebugDisplayStreaming@@UAEPAXI@Z
 // FUNCTION: SHH 0x101e1010 ?GetTypeInfo@TConsoleDebugDisplayGamma@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x101e1040 ?IsTypeOf@TConsoleDebugDisplayGamma@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101e10c0 ?GetParentTypeInfo@TConsoleDebugDisplayGamma@@UBE?AUTTypeInfoPrim@@XZ
