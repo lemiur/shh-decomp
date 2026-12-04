@@ -1020,43 +1020,43 @@ _UI::TUIController* _UI::TUIScreenList::GetController(const TIDString& name) con
 }
 
 
-void _UI::TUIScreenList::TriggerController(const TIDString& name, _UI::TUIController* pCaller) // STUB: SHH 0x107ce6c0
+void _UI::TUIScreenList::TriggerController(const TIDString& name, _UI::TUIController* pCaller) // FUNCTION: SHH 0x107ce6c0
 {
-	// statement
+	if (name.IsEmpty())
+		return;
 
 
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
+	TUIController* pController = GetController(name);
+	if (pController)
+	{
+		pController->Trigger(pCaller);
+		return;
+	}
+	else
+	{
+		Log(TString("UIError: Attempting to Trigger Controller that does not exist"));
+	}
 
 
 
 
 }
 
-void _UI::TUIScreenList::UntriggerController(const TIDString& name, _UI::TUIController* pCaller) // STUB: SHH 0x107ce7c0
+void _UI::TUIScreenList::UntriggerController(const TIDString& name, _UI::TUIController* pCaller) // FUNCTION: SHH 0x107ce7c0
 {
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
+	if (name.IsEmpty())
+		return;
 
 
 
-	// statement
-
+	TUIController* pController = GetController(name);
+	if (pController)
+	{
+		pController->Untrigger();
+		return;
+	}
+	else
+		Log(TString("UIError: Attempting to Untrigger Controller that does not exist"));
 }
 
 
