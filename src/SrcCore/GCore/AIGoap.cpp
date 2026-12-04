@@ -10,21 +10,21 @@
 #include "AIPlanner.h"
 #include "AIAttributes.h"
 // include: c:\slayer\PC
+#include "AIMgr.h"
+#include "AISquadMgr.h"
+#include "AIWorldState.h"
+#include "TGCoreInterface.h"
+#include "StdMathMatrix.h"
+#include "IPatrolPath.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "AIGoalMgr.h"
+#include "AITarget.h"
+#include "AIMovement.h"
+#include "AINavigationMgr_NavMesh.h"
+#include "AIAttackMgr.h"
+#include "AIWeaponMgr.h"
+#include "AIDialogMgr.h"
+#include "AIPathKnowledgeMgr.h"
 
 
 
@@ -70,29 +70,29 @@ void TAI::UpdateSensingMembers() // FUNCTION: SHH 0x106005f0
 
 
 
+bool TAI::IsSensing() // FUNCTION: SHH 0x10600600
+{
+
+
+	if (m_bDisabled)
+	{
+		return false;
+	}
+
+	if (m_pCharacter->Ghosted())
+	{
+		return false;
+	}
 
 
 
+	if (TAITools::CharacterIsDead(m_pCharacter))
+		return false;
+
+	return true;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -231,6 +231,14 @@ void TAI::HandleSenses(unsigned int nCycle) // FUNCTION: SHH 0x106007b0
 
 
 
+void TAI::InitInLevel() // FUNCTION: SHH 0x106007e0
+{
+	GetBrain()->Set_NavMeshFace(TNMFaceLocater());
+	GetWorkingMemory()->ResetWorkingMemory();
+	GetBrain()->Set_InvalidatePlan(true);
+	GetBrain()->Set_InvalidatePath(true);
+	GetBrain()->Set_InvalidateTarget(true);
+}
 
 
 
@@ -240,20 +248,38 @@ void TAI::HandleSenses(unsigned int nCycle) // FUNCTION: SHH 0x106007b0
 
 
 
+void TAI::OnMapUnload() // FUNCTION: SHH 0x10600850
+{
 
 
+	GetBrain()->OnMapUnload();
 
 
 
+	for (unsigned int i = 0; i < m_dActiveStates.Length(); i++)
+	{
+		if (m_dActiveStates[i])
+			m_dActiveStates[i]->OnMapUnload();
+	}
 
+	for (unsigned int i = 0; i < m_dInactiveStates.Length(); i++)
+	{
+		if (m_dInactiveStates[i])
+			m_dInactiveStates[i]->OnMapUnload();
+	}
 
 
 
 
 
+	if (m_pGoalMgr)
+		m_pGoalMgr->OnMapUnload();
 
 
 
+	if (m_pWorkingMemory)
+		m_pWorkingMemory->ResetWorkingMemory();
+}
 
 
 
@@ -262,11 +288,32 @@ void TAI::HandleSenses(unsigned int nCycle) // FUNCTION: SHH 0x106007b0
 
 
 
+void TAI::CleanupLevelData() // FUNCTION: SHH 0x10600990
+{
 
 
+	TAIPlan* pPlan = m_pBrain->Get_CurrentPlan();
 
+	if (pPlan && !Mem_DataIsInGlobalHeap(pPlan)) {
+		delete pPlan;
+		GetBrain()->Set_CurrentPlan(0);
+		GetBrain()->Set_CurrentPlanStep(0);
+	}
 
+	unsigned int nNumStates = TAITools::GetNumStates();
+	for (unsigned int i = 0; i < nNumStates; i++)
+	{
+		TAIStateBase* pState = m_dActiveStates[i] ? m_dActiveStates[i] : m_dInactiveStates[i];
+		if (pState && !Mem_DataIsInGlobalHeap(pState))
+		{
+			m_dInactiveStates[i] = 0;
+			m_dActiveStates[i] = 0;
+			delete pState;
+		}
+	}
 
+	OnMapUnload();
+}
 
 
 
@@ -461,9 +508,17 @@ void TAI::HandleSenses(unsigned int nCycle) // FUNCTION: SHH 0x106007b0
 
 
 
+void TAI::UpdateOrientationPlane() // STUB: SHH 0x10600ee0 // TVector::Length is inline in StdMathVector.h; retail calls it out of line.
+{
 
 
+	const TMatrix4& unk1 = m_pCharacter->Mtx_GetWorld();
+	TVector unk2 = unk1.ry * unk1.rl;
 
+	float unk3 = unk2.Length();
+	if ((unk2.Normal() ^ unk1.ry) < 0.0f) unk3 *= -1.0;
+	m_orientationPlane.Set(unk1.ry, unk3);
+}
 
 
 
@@ -600,12 +655,17 @@ void TAI::HandleSenses(unsigned int nCycle) // FUNCTION: SHH 0x106007b0
 
 
 
+void TAI::DetermineOptimizationDelayFactor() // FUNCTION: SHH 0x10601650
+{
 
 
 
 
 
+	float unk1 = 1.0f;
 
+	if (GetBrain()->Get_TargetObject() == 0)
+		unk1 *= 2.0;
 
 
 
@@ -621,68 +681,8 @@ void TAI::HandleSenses(unsigned int nCycle) // FUNCTION: SHH 0x106007b0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	GetBrain()->Set_OptimizationDelayFactor(unk1);
+}
 
 TAIStateBase* TAI::GetActiveState(EAIState eState) const // FUNCTION: SHH 0x106016c0
 {
@@ -704,6 +704,17 @@ bool TAI::FindState(EAIState eState) const // FUNCTION: SHH 0x10601710
 	return m_dActiveStates[eState] || m_dInactiveStates[eState];
 }
 
+bool TAI::NameState(EAIState eState, TIDString unk1) // FUNCTION: SHH 0x10601770
+{
+	if (eState < m_dStateNames.Length() && eState != STATE_INVALID)
+	{
+		if (!FindState(eState))
+		{
+			m_dStateNames[eState] = unk1;
+
+			return true;
+		}
+	}
 
 
 
@@ -712,50 +723,39 @@ bool TAI::FindState(EAIState eState) const // FUNCTION: SHH 0x10601710
 
 
 
+	return false;
+}
+
+TIDString TAI::GetStateName(EAIState eState) // FUNCTION: SHH 0x10601820
+{
+	if (eState < m_dStateNames.Length() && eState != STATE_INVALID)
+
+		return m_dStateNames[eState];
 
 
+	return TIDStringLiteral("");
+}
 
+TAIStateBase* TAI::AllocateState(EAIState eState) // FUNCTION: SHH 0x106018b0
+{
+	if (eState < m_dInactiveStates.Length() && eState != STATE_INVALID)
+	{
+		if (m_dInactiveStates[eState])
+		{
+			TAIStateBase* pState = m_dInactiveStates[eState];
 
+			m_dInactiveStates[eState] = 0;
 
+			return pState;
+		}
+		else
+		{
+			return TGCoreInterface::GetGCoreInterface()->AI_AllocateState(eState, GetStateName(eState));
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 
 
 void TAI::DestroyState(TAIStateBase* pState) // FUNCTION: SHH 0x106019d0
@@ -953,6 +953,18 @@ void TAI::DestroyState(TAIStateBase* pState) // FUNCTION: SHH 0x106019d0
 
 
 
+bool TAI::InitObjects() // FUNCTION: SHH 0x10602360
+{
+	m_pPathKnowledgeMgr->Initialize(this);
+	m_pSensorMgr->Initialize(this);
+	m_pGoalMgr->Initialize(this);
+	m_pGoalMgr->Load();
+	m_pMovement->Initialize(this);
+	m_pTarget->InitializeTarget(this);
+	m_pNavigationMgr->Initialize(this);
+	m_pAttackMgr->Initialize(this);
+	m_pWeaponMgr->Initialize(this);
+	m_pDialogMgr->Initialize(this);
 
 
 
@@ -965,7 +977,10 @@ void TAI::DestroyState(TAIStateBase* pState) // FUNCTION: SHH 0x106019d0
 
 
 
+	InitData();
 
+	return true;
+}
 
 
 
@@ -1180,56 +1195,41 @@ void TAI::DestroyState(TAIStateBase* pState) // FUNCTION: SHH 0x106019d0
 
 
 
+void TAI::ClearState(EAIState eState) // FUNCTION: SHH 0x10602e40
+{
+	for (unsigned int i = 0; i < m_dActiveStates.Length(); i++)
+	{
+		TAIStateBase* pState = m_dActiveStates[i];
+		if (pState && (eState == pState->m_eStateType || eState == STATE_INVALID))
+		{
+			pState->Uninitialize();
+			m_dActiveStates[i] = 0;
+			m_dInactiveStates[i] = pState;
+		}
+	}
+}
 
+void TAI::FlushStates() // FUNCTION: SHH 0x10602ef0
+{
+	for (unsigned int i = 0; i < m_dActiveStates.Length(); i++)
+	{
+		if (m_dActiveStates[i])
+		{
+			m_dActiveStates[i]->Uninitialize();
+			DestroyState(m_dActiveStates[i]);
+			m_dActiveStates[i] = 0;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0; i < m_dInactiveStates.Length(); i++)
+	{
+		if (m_dInactiveStates[i])
+		{
+			DestroyState(m_dInactiveStates[i]);
+			m_dInactiveStates[i] = 0;
+		}
+	}
+}
 
 const TVector& TAI::GetPosition() // FUNCTION: SHH 0x10603030
 {
@@ -1251,79 +1251,79 @@ float TAI::GetHearingRange() const // FUNCTION: SHH 0x106030a0
 	return GetAttributes()->Get_HearingRadius();
 }
 
+void TAI::ProcOrder_ClearTasks() // FUNCTION: SHH 0x106030d0
+{
 
 
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	GetWorkingMemory()->ClearWMFacts(factQuery);
+}
 
+void TAI::ProcOrder_Patrol(IPatrolPath* pPatrolPath, bool bScripted) // FUNCTION: SHH 0x10603160
+{
+	ASSERT(pPatrolPath);
 
 
 
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	factQuery.SetTaskType(TASK_Patrol, 1.0f);
+	TAIWMFact* pFact = GetWorkingMemory()->FindWMFact(factQuery);
 
+	if (!pFact)
+	{
+		pFact = GetWorkingMemory()->CreateWMFact(FACT_Task);
+		pFact->SetTaskType(TASK_Patrol, 1.0f);
+	}
 
+	pFact->SetTargetObject(pPatrolPath->GetID(), 1.0f);
 
 
 
+	unsigned int unk1 = bScripted ? FLAG_Scripted : FLAG_None;
+	pFact->SetFactFlags(unk1, 1.0f);
 
 
 
+	GetBrain()->Set_SelectAction(true);
+}
 
+void TAI::ProcOrder_GotoEntity(IEntity* pEntity, EAINodeType eNodeType, bool bScripted) // FUNCTION: SHH 0x106032d0
+{
 
+	if (!pEntity)
+		return;
 
 
 
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	factQuery.SetTaskType(TASK_Goto, 1.0f);
+	GetWorkingMemory()->ClearWMFacts(factQuery);
 
 
 
+	TAIWMFact* pFact = GetWorkingMemory()->CreateWMFact(FACT_Task);
+	if (pFact)
+	{
+		pFact->SetTaskType(TASK_Goto, 1.0f);
+		pFact->SetTargetObject(pEntity->GetID(), 1.0f);
+		pFact->SetNodeType(eNodeType, 1.0f);
+		pFact->SetPos(pEntity->Mtx_GetPosition(), 1.0f);
 
 
 
+		unsigned int unk1 = bScripted ? FLAG_Scripted : FLAG_None;
+		pFact->SetFactFlags(unk1, 1.0f);
 
 
 
+		GetBrain()->Set_SelectAction(true);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1457,6 +1457,34 @@ void TAI::SetPlan(TAIPlan* pPlan) // FUNCTION: SHH 0x10603a70
 	m_pBrain->Set_CurrentPlan(pPlan);
 }
 
+void TAI::UpdateStalkTarget(unsigned int hTarget) // FUNCTION: SHH 0x10603ae0
+{
+	TAIWMFact factAttackerQuery;
+	factAttackerQuery.SetFactType(FACT_Knowledge, 1.0f);
+	factAttackerQuery.SetKnowledgeType(KNOWLEDGE_StalkTarget, 1.0f);
+	factAttackerQuery.SetSourceObject(TAITools::GetAIObjectID(this), 1.0f);
+	TAIWMFact* pFact = TAIMgr::GetWorkingMemoryCentral()->FindWMFact(factAttackerQuery);
+	if (!pFact)
+	{
+		pFact = TAIMgr::GetWorkingMemoryCentral()->CreateWMFact(FACT_Knowledge);
+		pFact->SetKnowledgeType(KNOWLEDGE_StalkTarget, 1.0f);
+		pFact->SetSourceObject(TAITools::GetAIObjectID(this), 1.0f);
+	}
+
+	pFact->SetTargetObject(hTarget, 1.0f);
+
+}
+
+bool TAI::CanUseCover() // FUNCTION: SHH 0x10603c10
+{
+
+	if (!GetAttributes()->GoalInSet(GOALTYPE_UseHintCoverPoint) && !GetAttributes()->GoalInSet(GOALTYPE_UseHintCoverRegion))
+	{
+		return false;
+	}
+
+	return GetAttributes()->ActivityInSet(ACTIVITYTYPE_CoverNow);
+}
 
 
 
@@ -1466,53 +1494,25 @@ void TAI::SetPlan(TAIPlan* pPlan) // FUNCTION: SHH 0x10603a70
 
 
 
+IAIHint* TAI::GetCurrentHint(bool bMustBeUsing) // FUNCTION: SHH 0x10603c90
+{
 
 
+	IAIHint* pHint = 0;
 
+	if (!bMustBeUsing) {
+		TAIWorldStateProperty* pProp = GetWorldState()->GetWSProp(WSK_AtNode);
+		if (pProp)
+			pHint = rtti_cast<IAIHint>(TAITools::GetObject(pProp->m_hWSValue));
+	}
+	else {
+		TAIWorldStateProperty* pProp = GetWorldState()->GetWSProp(WSK_UsingNode);
+		if (pProp)
+			pHint = rtti_cast<IAIHint>(TAITools::GetObject(pProp->m_hWSValue));
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pHint;
+}
 
 
 
@@ -1543,19 +1543,19 @@ bool TAI::HintUsageInProgress() // FUNCTION: SHH 0x10603d30
 
 
 
+TAISquad* TAI::GetCurrentSquad() // FUNCTION: SHH 0x10603d70
+{
 
 
+	unsigned int nSquadID = TAIMgr::GetSquadMgr()->GetSquadID(this);
+	if (nSquadID != -1)
+	{
+		return TAIMgr::GetSquadMgr()->FindSquad(nSquadID);
+	}
 
 
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 
 
 

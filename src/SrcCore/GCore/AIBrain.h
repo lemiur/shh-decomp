@@ -110,6 +110,7 @@ struct TAIBrain
 	void Set_SelectTarget(bool bSelect) { m_bSelectTarget = bSelect; }
 	void Set_SelectAction(bool bSelect) { m_bSelectAction = bSelect; }
 	void Set_InvalidatePlan(bool bInvalidate) { m_bInvalidatePlan = bInvalidate; }
+	void Set_InvalidatePath(bool bInvalidate) { m_bInvalidatePath = bInvalidate; }
 	void Set_CurrentPlanStep(int iStep) { m_iCurrentPlanStep = iStep; }
 	void Set_AlarmLevel(unsigned int nAlarmLevel) { m_nAlarmLevel = nAlarmLevel; }
 	IContainmentRegion* Get_ContainmentRegion() const { return m_pContainmentRegion; }
@@ -130,6 +131,7 @@ struct TAIBrain
 	float Get_LastActionChangeTime() const { return m_fLastActionChangeTime; }
 	void Set_LastActionChangeTime(float fTime) { m_fLastActionChangeTime = fTime; }
 	float Get_OptimizationDelayFactor() const { return m_fOptimizationDelayFactor; }
+	void Set_OptimizationDelayFactor(float fFactor) { m_fOptimizationDelayFactor = fFactor; }
 	float Get_TargetLastVisibleTime() const { return m_fTargetLastVisibleTime; }
 	const TVector& Get_TargetLastVisiblePosition() const { return m_vTargetLastVisiblePosition; }
 	bool Get_OverrideAnims() const { return m_bOverrideAnims; }
@@ -153,6 +155,7 @@ struct TAIBrain
 	void Set_AdvancePath(bool bAdvance) { m_bAdvancePath = bAdvance; }
 	void Set_NavMode(EAINavMode eNavMode) { m_eNavMode = eNavMode; }
 	const TNMFaceLocater& Get_NavMeshFace() const { return m_navMeshFace; }
+	void Set_NavMeshFace(const TNMFaceLocater& face) { m_navMeshFace = face; }
 	EAIPathType Get_PathType() const { return m_ePathType; }
 	void Set_PathType(EAIPathType ePathType) { m_ePathType = ePathType; }
 	const THintUsageResponse& Get_HintUsageInfo() const { return m_hintUsageInfo; }
