@@ -16,11 +16,7 @@ enum
 struct TRndPlaneCache
 {
 	unsigned int m_visibilityCache[RND_PLANECACHE_NUMLONGS];
-	TRndPlaneCache()
-	{
-		for (unsigned int i = 0; i < RND_PLANECACHE_NUMLONGS; i++)
-			m_visibilityCache[i] = 0xffffffff;
-	}
+	TRndPlaneCache() { for (unsigned int i = 0; i < RND_PLANECACHE_NUMLONGS; i++) m_visibilityCache[i] = 0xffffffff; }
 	unsigned char GetPlane(unsigned int camID);
 	void SetPlane(unsigned int camID, unsigned char plane);
 };
