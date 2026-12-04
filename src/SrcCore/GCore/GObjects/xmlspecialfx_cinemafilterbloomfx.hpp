@@ -88,4 +88,60 @@ inline bool TCinemaFilterBloomFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXM
 	return true;
 }
 
+inline void TCinemaFilterBloomFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10363330
+{
+	TXMLSpecialFX::XML_Serialize(f);
+
+	f.XML_Attr("BloomBand1ID", m_bloomBand1ID);
+	f.XML_Attr("BloomBand1Intensity", m_bloomBand1Intensity);
+	f.XML_Attr("BloomBand2ID", m_bloomBand2ID);
+	f.XML_Attr("BloomBand2Intensity", m_bloomBand2Intensity);
+	f.XML_Attr("BloomLuminanceThreshold", m_bloomLuminanceThreshold);
+
+	if (m_bloomBand1ID < 0)
+		m_bloomBand1ID = 0;
+	else if (m_bloomBand1ID > 16)
+		m_bloomBand1ID = 16;
+	if (m_bloomBand1Intensity < -100.0)
+		m_bloomBand1Intensity = -100.0f;
+	else if (m_bloomBand1Intensity > 100.0)
+		m_bloomBand1Intensity = 100.0f;
+	if (m_bloomBand2ID < 0)
+		m_bloomBand2ID = 0;
+	else if (m_bloomBand2ID > 16)
+		m_bloomBand2ID = 16;
+	if (m_bloomBand2Intensity < -100.0)
+		m_bloomBand2Intensity = -100.0f;
+	else if (m_bloomBand2Intensity > 100.0)
+		m_bloomBand2Intensity = 100.0f;
+	if (m_bloomLuminanceThreshold < 0.0)
+		m_bloomLuminanceThreshold = 0.0f;
+	else if (m_bloomLuminanceThreshold > 100.0)
+		m_bloomLuminanceThreshold = 100.0f;
+}
+
+inline void TCinemaFilterBloomFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x10363550
+{
+	TXMLSpecialFX::Dbg_Serialize(f);
+
+	f.XML_Attr("BloomBand1ID", m_bloomBand1ID);
+	f.XML_Attr("BloomBand1Intensity", m_bloomBand1Intensity);
+	f.XML_Attr("BloomBand2ID", m_bloomBand2ID);
+	f.XML_Attr("BloomBand2Intensity", m_bloomBand2Intensity);
+	f.XML_Attr("BloomLuminanceThreshold", m_bloomLuminanceThreshold);
+}
+
+inline TXMLSpecialFX& TCinemaFilterBloomFX::operator=(const TXMLSpecialFX& otherEffect) // STUB: SHH 0x10363b30 // The shared AssertType asserts at line 115, retail uses line 121.
+{
+	AssertType(otherEffect.GetType());
+	TXMLSpecialFX::operator=(otherEffect);
+	TCinemaFilterBloomFX other = static_cast<const TCinemaFilterBloomFX&>(otherEffect);
+	m_bloomBand1ID = other.m_bloomBand1ID;
+	m_bloomBand1Intensity = other.m_bloomBand1Intensity;
+	m_bloomBand2ID = other.m_bloomBand2ID;
+	m_bloomBand2Intensity = other.m_bloomBand2Intensity;
+	m_bloomLuminanceThreshold = other.m_bloomLuminanceThreshold;
+	return *this;
+}
+
 #endif

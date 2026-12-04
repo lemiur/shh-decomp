@@ -117,4 +117,18 @@ inline bool THeatHazeFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialF
 	return true;
 }
 
+inline TXMLSpecialFX& THeatHazeFX::operator=(const TXMLSpecialFX& otherEffect) // STUB: SHH 0x1036c6b0 // The shared AssertType asserts at line 115, retail uses line 121.
+{
+	AssertType(otherEffect.GetType());
+	TXMLSpecialFX::operator=(otherEffect);
+	THeatHazeFX heatHazeFX = static_cast<const THeatHazeFX&>(otherEffect);
+	m_distanceFalloffExponent = heatHazeFX.m_distanceFalloffExponent;
+	m_pixelDistortionRange = heatHazeFX.m_pixelDistortionRange;
+	m_speedMultiplier = heatHazeFX.m_speedMultiplier;
+	m_perlinUVScale = heatHazeFX.m_perlinUVScale;
+	m_skyboxBlendFactor = heatHazeFX.m_skyboxBlendFactor;
+	m_pHeatHazeEffect = heatHazeFX.m_pHeatHazeEffect;
+	return *this;
+}
+
 #endif

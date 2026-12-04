@@ -761,6 +761,7 @@ template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(T
 
 // FUNCTION: SHH 0x10363200 ??_ETXMLSpecialFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x10363c50 ??_ETCinemaFilterBloomFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x10363d50 ??0TCinemaFilterBloomFX@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10363dd0 ??0TXMLSpecialFX@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10364320 ??_GTCinemaFilterBrightnessFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x103648f0 ??_GTCinemaFilterDepthOfFieldFX@@UAEPAXI@Z
@@ -779,6 +780,7 @@ template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(T
 // FUNCTION: SHH 0x1036c0a0 ??_GTMotionBlurFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x1036c0f0 ??4TMotionBlurFX@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x1036c830 ??_GTHeatHazeFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x1036c940 ??0THeatHazeFX@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1036c9d0 ??$XML_Serialize_Common@UTXMLPropertyFormatter@@@TXMLSpecialFX@@AAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x1036d840 ??$XML_SerializeCommon@UTXMLPropertyFormatter@@@TDepthOfFieldFX@@QAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x10364370 ??4TCinemaFilterBrightnessFX@@QAEAAU0@ABU0@@Z

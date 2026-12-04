@@ -113,4 +113,24 @@ inline void TCinemaFilterGrainFX::SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x
 	pCF->SetFilmGrainParams(m_noiseTexture, m_noiseIntensity, m_noiseWidthScale, m_noiseHeightScale, m_framesPerSecond);
 }
 
+inline bool TCinemaFilterGrainFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x10364c60
+{
+	if (MixRatio > 1.0)
+	{
+		*this = *pTargetFXState;
+		return false;
+	}
+
+	TCinemaFilterGrainFX* pTarget = static_cast<TCinemaFilterGrainFX*>(pTargetFXState);
+	TCinemaFilterGrainFX* pPrev = static_cast<TCinemaFilterGrainFX*>(pPrevEntry);
+
+	m_noiseIntensity = InterpolateValue(pPrev->m_noiseIntensity, pTarget->m_noiseIntensity, MixRatio);
+	m_noiseWidthScale = InterpolateValue(pPrev->m_noiseWidthScale, pTarget->m_noiseWidthScale, MixRatio);
+	m_noiseHeightScale = InterpolateValue(pPrev->m_noiseHeightScale, pTarget->m_noiseHeightScale, MixRatio);
+	m_framesPerSecond = InterpolateValue(pPrev->m_framesPerSecond, pTarget->m_framesPerSecond, MixRatio);
+
+	m_enable = pPrev->m_enable || pTarget->m_enable;
+	return true;
+}
+
 #endif
