@@ -407,39 +407,39 @@ bool ICharacter::TickCheckForEarlyExit(const TGTickParams& params) // FUNCTION: 
 
 
 
+bool ICharacter::EnableGrowingBound(bool bEnable, int boundSet, float speed) // FUNCTION: SHH 0x10580110
+{
+	if (boundSet >= m_ddGrowingBound.Length() || boundSet < 0)
+		return false;
 
+	if (m_ddGrowingBound[boundSet].Length() == 0)
+		return false;
 
+	if (speed <= 0.0)
+		return false;
 
+	m_growingBoundTime = 0.0f;
+	m_growingBoundSet = -1;
+	m_growingBound = -1;
 
+	for (unsigned int i = 0, num = m_ddGrowingBound.Length(); i < num; ++i)
+	{
+		for (unsigned int j = 0, numBounds = m_ddGrowingBound[i].Length(); j < numBounds; ++j)
+		{
+			if (BoundInWorld(m_ddGrowingBound[i][j]))
+				RemoveBoundFromWorld(m_ddGrowingBound[i][j]);
+		}
+	}
 
+	if (!bEnable)
+		return true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_growingBoundSet = boundSet;
+	m_growingBound = 0;
+	m_growingBoundTimer = 0.0f;
+	m_growingBoundTime = speed / m_ddGrowingBound[m_growingBoundSet].Length();
+	return true;
+}
 
 
 

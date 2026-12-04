@@ -28,6 +28,21 @@ enum eFXPassType
 
 struct TRndVFXLink;
 struct TRndVFX;
+
+inline void TRndCameraBase::SetNearClip(const float innear) // STUB: SHH 0x10297cd0 // Re-laid on the retail assert line; needs a match run over the includers.
+{
+	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
+	_SetNearClip(innear);
+}
+
+
+
+inline void TRndCameraBase::SetFarClip(const float infar) // STUB: SHH 0x10297a80 // Re-laid on the retail assert line; needs a match run over the includers.
+{
+	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
+	_SetFarClip(infar);
+}
+
 struct TRndCameraVFX
 {
 	TRndVFXLink* m_pVFX;
@@ -40,6 +55,18 @@ struct TRndCameraVFX
 	void SynchronizeForMultithreading(TRndCameraVFX& original);
 	void AddVisualFX(TRndVFX* pFX);
 };
+
+inline TRndConvexHull& TRndCameraBase::GetFrustumHull(const bool forceUpdate)
+{
+	if (m_bIsDirty || forceUpdate)
+		Update();
+	return m_frustumHull;
+}
+inline void TRndCameraBase::SetLookAtMatrix(const TVector& look, const TVector& at) // STUB: SHH 0x104af960 // Re-laid on the retail assert line; needs a match run over the includers.
+{
+	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
+	_SetLookAtMatrix(look, at);
+}
 
 struct TRndTexture;
 struct TRndVFX;
@@ -123,34 +150,7 @@ public:
 	static void SetCurrent(TRndCamera* pCamera);
 	static TRndCamera* GetCurrent() { return s_pCurrentCamera; }
 };
-inline const TMatrix4& TRndCameraBase::GetMatrix() const
-{
-	return m_matrix;
-}
 
-inline const TMatrix4& TRndCameraBase::GetViewMatrix()
-{
-	if (m_bIsDirty)
-	{
-		Update();
-	}
-	return m_viewMatrix;
-}
-
-inline const TMatrix4x4& TRndCamera::GetProjMatrix()
-{
-	if (m_bIsDirty)
-	{
-		Update();
-	}
-	return m_projMatrix;
-}
-inline TRndConvexHull& TRndCameraBase::GetFrustumHull(const bool forceUpdate)
-{
-	if (m_bIsDirty || forceUpdate)
-		Update();
-	return m_frustumHull;
-}
 
 inline ePlaneClipTest TRndCameraBase::GetSphereVisibility(const TBoundSphere& sphere) // FUNCTION: SHH 0x1021be10
 {
@@ -173,28 +173,28 @@ inline ePlaneClipTest TRndCameraBase::GetBoxVisibility(const TBoundBox& box) // 
 	return GetFrustumHull(false).TestBox(box, coherencyTest);
 }
 
+inline const TMatrix4& TRndCameraBase::GetMatrix() const
+{
+	return m_matrix;
+}
 
+inline const TMatrix4& TRndCameraBase::GetViewMatrix()
+{
+	if (m_bIsDirty)
+	{
+		Update();
+	}
+	return m_viewMatrix;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline const TMatrix4x4& TRndCamera::GetProjMatrix()
+{
+	if (m_bIsDirty)
+	{
+		Update();
+	}
+	return m_projMatrix;
+}
 
 
 
@@ -209,19 +209,6 @@ inline void TRndCamera::AddVisualFX(TRndVFX* pFX, const eFXPassType fxPass)
 		return;
 
 	m_vfx[fxPass].AddVisualFX(pFX);
-}
-
-// The retail copies assert on rndcamera.hpp lines 34 and 42; this header keeps struct definitions on those lines.
-inline void TRndCameraBase::SetNearClip(const float innear) // STUB: SHH 0x10297cd0
-{
-	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
-	_SetNearClip(innear);
-}
-
-inline void TRndCameraBase::SetFarClip(const float infar) // STUB: SHH 0x10297a80
-{
-	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
-	_SetFarClip(infar);
 }
 
 #endif

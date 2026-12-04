@@ -365,6 +365,11 @@ inline TRGBA TRGBA::operator-(const TRGBA& rgbColor) const // FUNCTION: SHH 0x10
 	return TRGBA(a - rgbColor.a, r - rgbColor.r, g - rgbColor.g, b - rgbColor.b);
 }
 
+inline TRGBA TRGBA::operator+(const TRGBA& rgbColor) const // FUNCTION: SHH 0x1075af90
+{
+	return TRGBA(a + rgbColor.a, r + rgbColor.r, g + rgbColor.g, b + rgbColor.b);
+}
+
 inline TRGBA TRGBA::operator*(float fMul) const // FUNCTION: SHH 0x1026cb40
 {
 	return TRGBA(a * fMul, r * fMul, g * fMul, b * fMul);

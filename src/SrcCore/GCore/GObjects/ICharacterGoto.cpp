@@ -7,8 +7,8 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../AIWorkingMemory.h"
 #include "../AIBrain.h"
-
-
+#include "../SequenceUsageTracker.h"
+#include "GWatchState.h"
 // GLOBAL: SHH 0x118e89d0
 static const char* s_dSkipActionDesc[] =
 {
@@ -153,7 +153,7 @@ const char* ICharacterGoto::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10754a
 {
 	return "CharacterGoto";
 }
-bool ICharacterGoto::Init() // STUB: SHH 0x10754a10 // The instance-pointer local and return temporaries occupy different stack slots.
+bool ICharacterGoto::Init() // FUNCTION: SHH 0x10754a10
 {
 	if (!Parent::Init())
 		return false;
@@ -171,12 +171,12 @@ bool ICharacterGoto::Init() // STUB: SHH 0x10754a10 // The instance-pointer loca
 			{
 				Warning(WARNING_Programming, "ICharacterGoto::Init : Error getting reference to player.");
 			}
-			IInstancePtr<ICharacter> characterRef(pCharacter);
-			m_dTaskCharacters.Add(characterRef);
+			m_dTaskCharacters.Add(pCharacter);
 		}
 	}
 	return !m_dTaskCharacters.IsEmpty();
 }
+
 void ICharacterGoto::AddFactoryCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x10754bb0
 {
 	bool bFound = false;
@@ -325,22 +325,22 @@ void ICharacterGoto::UnTrigger() // FUNCTION: SHH 0x10754fd0
 
 
 
+TMatrix4 ICharacterGoto::SkipLocation(ICharacter* pCharacter) // FUNCTION: SHH 0x10755200
+{
+	ASSERTMSG(pCharacter, "Invalid Character! Do not call Skip Location. Internal Error - Tell Michel.");
 
+	TMatrix4 mat(pCharacter ? pCharacter->Mtx_GetWorld() : Mtx_GetWorld());
 
+	if (m_bInitSkipLocation)
+	{
+		m_groundPoint = pCharacter->Phys_GetGroundPosition(Mtx_GetPosition());
+		m_bInitSkipLocation = false;
+	}
 
+	mat.rl = m_groundPoint;
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return mat;
+}
 
 void ICharacterGoto::StopMoving(ICharacter* pCharacter) // FUNCTION: SHH 0x10755370
 {
@@ -525,40 +525,40 @@ void ICharacterGoto::OnSkip(ICharacter* pCharacter) // FUNCTION: SHH 0x107558c0
 	}
 }
 
+bool ICharacterGoto::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x10755980
+{
+	IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
+	for (int i = 0; i < m_dMovingCharacters.Length(); ++i)
+	{
+		IObject* pObject = TGO::GetObject(m_dMovingCharacters[i], false);
+		if (pObject)
+		{
+			TWatchText text;
+			text.color = TColor(255, 0, 255, 0);
+			text.string = TString("Attracting '%s'", pObject->m_instanceName.ToCharPtr());
+			dList.Add(text);
+		}
+	}
+	return true;
+}
+void ICharacterGoto::GatherSequences(TSequenceUsageTracker* pTracker) // FUNCTION: SHH 0x10755ab0
+{
+	TArray<ICharacter*> dCharacters;
+	TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dCharacters), TProximity(), ICharacter::GetClassScriptDef(), true, -1, true);
+	dCharacters.Add(static_cast<ICharacter*>(TGO::GetPlayer()));
 
+	IObject::GatherSequences(pTracker);
 
+	for (int i = 0; i < dCharacters.Length(); ++i)
+	{
+		if (!dCharacters[i])
+			continue;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pTracker->Mesh_Begin(dCharacters[i]);
+		pTracker->Mesh_InsertSequence(GetSequence().GetBufPtr());
+		pTracker->Mesh_End();
+	}
+}
 
 // STUB: SHH 0x10754590 ?SlayEd_QueryDrawInfo@ICharacterGoto@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z // The character-goto behavior, property bindings or generated body needs retail verification.
 
@@ -570,13 +570,13 @@ void ICharacterGoto::OnSkip(ICharacter* pCharacter) // FUNCTION: SHH 0x107558c0
 
 
 // STUB: SHH 0x10755060 ?Tick@ICharacterGoto@@UAEXABUTGTickParams@@@Z // The character-goto behavior, property bindings or generated body needs retail verification.
-// STUB: SHH 0x10755200 ?SkipLocation@ICharacterGoto@@UAE?AUTMatrix4@@PAUICharacter@@@Z // The character-goto behavior, property bindings or generated body needs retail verification.
+
 
 
 // STUB: SHH 0x10755630 ?OnReachedGoto@ICharacterGoto@@UAEXPAUICharacter@@@Z // The character-goto behavior, property bindings or generated body needs retail verification.
 
-// STUB: SHH 0x10755980 ?GetDebugWatchInfo@ICharacterGoto@@UAE_NAAU?$TArray@UTWatchText@@@@IAAUTVector@@@Z // The character-goto behavior, property bindings or generated body needs retail verification.
-// STUB: SHH 0x10755ab0 ?GatherSequences@ICharacterGoto@@UAEXPAUTSequenceUsageTracker@@@Z // The character-goto behavior, property bindings or generated body needs retail verification.
+
+
 // FUNCTION: SHH 0x10756420 ??_EICharacterGoto@@UAEPAXI@Z // The character-goto behavior, property bindings or generated body needs retail verification.
 // FUNCTION: SHH 0x10756460 ??1ICharacterGoto@@UAE@XZ // The character-goto behavior, property bindings or generated body needs retail verification.
 // FUNCTION: SHH 0x10756580 ?FindItem@?$TArray@U?$IInstancePtr@UICharacter@@@@@@QBE_NABU?$IInstancePtr@UICharacter@@@@AAH@Z

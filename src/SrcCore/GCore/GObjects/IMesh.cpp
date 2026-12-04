@@ -60,7 +60,7 @@ mesh::TPropertiesBaseContainer* IMesh::ConstructContainer(const char* name) // F
 	return 0;
 }
 
-IMesh::~IMesh() // STUB: SHH 0x1041a180
+IMesh::~IMesh() // FUNCTION: SHH 0x1041a180
 {
 	if (IStandard->base.pIF->pStreamMgr)
 	{
@@ -69,7 +69,7 @@ IMesh::~IMesh() // STUB: SHH 0x1041a180
 	DeleteMeshes();
 	delete m_pMesh;
 	m_pMesh = 0;
-	Mem_Free(m_pInitFailMessage);
+	delete[] m_pInitFailMessage;
 	m_pInitFailMessage = 0;
 }
 
