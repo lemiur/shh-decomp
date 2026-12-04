@@ -22,9 +22,9 @@
 #include "NetworkManager.h"
 #include "CommandManager.h"
 #undef GetObject
-
-
-
+#include "AI.h"
+#include "AIWorkingMemory.h"
+#include "StdTimer.h"
 
 
 
@@ -1723,26 +1723,26 @@ bool TConsoleCommandExecuteScript::Execute(const TArray<TString>& dArguments) //
 
 
 
+bool TConsoleCommandExecuteScriptTarget::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10151010
+{
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Usage: %s <scriptname>", *dArguments[0]));
+		return true;
+	}
 
+	ICharacter* pPlayer = gGame->GetPrimaryCharacter();
+	if (!pPlayer)
+		return true;
 
+	TAIWMFact* pFact = pPlayer->GetAI()->GetWorkingMemory()->FindFactCharacterNearest(pPlayer->GetAI(), pPlayer->Mtx_GetPosition(), false, false);
+	ICharacter* pTarget = pFact ? (ICharacter*)TGO::GetObject(pFact->GetTargetObject(), false) : NULL;
 
+	if (pTarget)
+		pTarget->ExecuteScript(TIDString(dArguments[1]), 0.0f, NULL);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -1819,25 +1819,25 @@ bool TConsoleLogStrings::Execute(const TArray<TString>& dArguments) // FUNCTION:
 }
 
 
+bool TConsoleProfile::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x101518a0
+{
+	if (dArguments.Length() < 2)
+	{
+		if (!TTimerManager::GetProfileName())
+			IStandard->base.pIF->lpConsole->printf("Not current profiling...");
+		else
+			IStandard->base.pIF->lpConsole->printf(TString("Currently profiling timer '%s'", TTimerManager::GetProfileName()));
+		return true;
+	}
 
 
+	if (!TTimerManager::SetProfileTimerName(*dArguments[1]))
+		IStandard->base.pIF->lpConsole->printf(TString("Timer '%s' could not be found for profiling", *dArguments[1]));
+	else
+		IStandard->base.pIF->lpConsole->printf(TString("Profile timer set to '%s'", *dArguments[1]));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
