@@ -57,7 +57,7 @@ struct ITrigger : public IEntity /* +0x0 */ {
 	virtual const TTriggerGroup& TriggeredBy() const { return m_triggeredBy; } // FUNCTION: SHH 0x1035bb60
 	virtual bool CanTrigger(bool calledFromNetCode) const; // vtbl slot 135, itrigger.cpp:543
 	void __cdecl NetTrigger(RPCParameters* rpcParms); // itrigger.cpp:551
-	virtual void WaitTriggerDelayEnded(); // vtbl slot 136, itrigger.h:129
+	virtual void WaitTriggerDelayEnded() {} // vtbl slot 136, itrigger.h:129
 	virtual bool SerializeSaveGame(TArchive& aArchive); // override, itrigger.cpp:525
 	static bool L_TriggerSequenceContains(IObject* pFrom, IObject* pCompare); // itrigger.h:133
 protected:
