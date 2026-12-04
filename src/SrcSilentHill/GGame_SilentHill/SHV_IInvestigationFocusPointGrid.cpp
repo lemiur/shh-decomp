@@ -4,7 +4,7 @@
 #include "TXMLPropertyFormatter.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include <limits.h>
-
+#include "SHV_IInvestigationFocus.h"
 
 
 void TXML2DGridLocation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e62500 // Open. The declined integer XML_Attr expansion leaves an extra stack slot and store in retail.
@@ -285,11 +285,11 @@ void TXMLFocusPointGrid::DebugRender() // FUNCTION: SHH 0x10e636c0
 
 
 
-
-
-
-
-
+void TXMLFocusPointGrid::SetFocusPointParent(IObject* pParent) // FUNCTION: SHH 0x10e63980
+{
+	for (int i = m_dFocusPoints.Length() - 1; i >= 0; --i)
+		m_dFocusPoints.At(i).GetFocusPoint()->Hier_SetParent(pParent);
+}
 
 TXMLFocusPointref* TXMLFocusPointGrid::GetFocusPointRef(const TString& name) // FUNCTION: SHH 0x10e639e0
 {

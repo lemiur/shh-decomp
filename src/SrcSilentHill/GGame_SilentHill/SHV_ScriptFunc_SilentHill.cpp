@@ -47,13 +47,13 @@ struct TSortProspectsStalkStateSHV
 enum { CAMERA_COMPONENT_GRAPPLE = 0x20, CAMERA_COMPONENT_ALIGNED_MELEE = 0x15 };
 #include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
-
-
-
-
-
-
-
+#include "SHV_IInvestigation.h"
+#include "SHV_ISilentHillTextMessageBound.h"
+#include "SHV_AIMovementControllerFormationBase.h"
+#include "../GScript_SilentHill/SHV_ScriptMessage.h"
+#include "SHV_IScreenFilterMgr.h"
+#include <math.h>
+#define RADIANS_PER_DEGREE static_cast<float>(3.14159265358979323846 / 180.0)
 
 
 
@@ -216,23 +216,23 @@ bool char_script_BaseCharacter::GetFlashlightDirection(TVector& vDir) // FUNCTIO
 	return false;
 }
 
-// STUB: SHH 0x10dd9f70 ?SetFrontHitAngle@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::SetFrontHitAngle(float degrees) // FUNCTION: SHH 0x10dd9f70
+{
+	ICharacterSilentHill* pChar = static_cast<ICharacterSilentHill*>(m_owner);
 
+	ASSERTMSG(degrees > 15.0f, "SetFrontHitAngle() - Caution! Front hit angle is very small!");
 
+	pChar->m_hitAngleFront = cosf(degrees * RADIANS_PER_DEGREE);
+}
 
+void char_script_BaseCharacter::SetBackHitAngle(float degrees) // FUNCTION: SHH 0x10dda040
+{
+	ICharacterSilentHill* pChar = static_cast<ICharacterSilentHill*>(m_owner);
 
+	ASSERTMSG(degrees > 15.0f, "SetBackHitAngle() - Caution! Back hit angle is very small!");
 
-
-
-
-// STUB: SHH 0x10dda040 ?SetBackHitAngle@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
+	pChar->m_hitAngleBack = cosf(degrees * RADIANS_PER_DEGREE);
+}
 
 
 bool char_script_BaseCharacter::StartWeaponArmed() // FUNCTION: SHH 0x10dda110
@@ -459,23 +459,23 @@ TAIAttributesSHV& char_script_BaseCharacter::AI_GetAttributesSHV() // FUNCTION: 
 	return *pAttribsSHV;
 }
 
-// STUB: SHH 0x10ddb290 ?AI_IsInFormation@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::AI_IsInFormation() // FUNCTION: SHH 0x10ddb290
+{
 
 
 
+	if (TAIMovementControllerFormationBase::IsInFormation(m_owner->GetAI(), static_cast<EAIMovementController>(MOVEMENTCONTROLLER_FormationScript)))
+	{
+		return true;
+	}
 
+	if (TAIMovementControllerFormationBase::IsInFormation(m_owner->GetAI(), static_cast<EAIMovementController>(MOVEMENTCONTROLLER_Melee)))
+	{
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 // STUB: SHH 0x10ddb2f0 ?AI_IsAwareOfLight@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
 
@@ -1448,31 +1448,31 @@ const TVector& char_script_BaseCharacter::Camera_Position() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x10dde3d0 ?SetScreenFilter@char_script_BaseCharacter@@QAEXUTRGBA@@HHH@Z // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::SetScreenFilter(TRGBA color, int ticks_fadein, int ticks_hold, int ticks_fadeout) // FUNCTION: SHH 0x10dde3d0
+{
+	static_cast<IScreenFilterMgr*>(IScreenFilterMgr::GetSingleton())->SetScreenFilter(color, (float)(ticks_fadein + ticks_hold + ticks_fadeout) / 60.0, (float)ticks_fadein / 60.0, (float)ticks_fadeout / 60.0);
+}
 
+void char_script_BaseCharacter::SetScreenFilter_off() // FUNCTION: SHH 0x10dde450
+{
+	static_cast<IScreenFilterMgr*>(IScreenFilterMgr::GetSingleton())->StopScreenFilter();
+}
 
+void char_script_BaseCharacter::SnapBodyAndHeadToTarget(const TVector& target) // FUNCTION: SHH 0x10dde470
+{
+	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
+	pCharacter->m_weaponTargetBodyFollow = pCharacter->m_weaponTargetHeadFollow = target;
+}
 
-
-// STUB: SHH 0x10dde450 ?SetScreenFilter_off@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-// STUB: SHH 0x10dde470 ?SnapBodyAndHeadToTarget@char_script_BaseCharacter@@QAEXABUTVector@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-// STUB: SHH 0x10dde4d0 ?HeadTrackingAdditionalRotation@char_script_BaseCharacter@@QAEXMMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
+void char_script_BaseCharacter::HeadTrackingAdditionalRotation(float yawDegrees, float pitchDegrees, float secsToFalloffToZero) // FUNCTION: SHH 0x10dde4d0
+{
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		pAlex->m_additionalHeadYawDegOrig = pAlex->m_additionalHeadYawDeg = yawDegrees;
+		pAlex->m_additionalHeadPitchDegOrig = pAlex->m_additionalHeadPitchDeg = pitchDegrees;
+		pAlex->m_additionalHeadCountdownOrig = pAlex->m_additionalHeadCountdown = secsToFalloffToZero;
+	}
+}
 
 
 void char_script_BaseCharacter::StartRagdoll() // FUNCTION: SHH 0x10dde560
@@ -1903,15 +1903,15 @@ void char_script_BaseCharacter::GrappleCam_ClearBehaviors() // FUNCTION: SHH 0x1
 
 }
 
-// STUB: SHH 0x10ddfbb0 ?IsCameraBlendingActive@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::IsCameraBlendingActive() // FUNCTION: SHH 0x10ddfbb0
+{
+	return TGO::GetCameraManager()->m_blender.IsActive();
+}
 
-
-
-
-// STUB: SHH 0x10ddfbe0 ?IsCameraInputLocked@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
+bool char_script_BaseCharacter::IsCameraInputLocked() // FUNCTION: SHH 0x10ddfbe0
+{
+	return TGO::GetCameraManager()->IsCameraInputLocked();
+}
 
 void char_script_BaseCharacter::AlignedMeleeCam_Move(const TVector& offset, float seconds) // FUNCTION: SHH 0x10ddfc10
 {
@@ -2054,10 +2054,10 @@ bool char_script_BaseCharacter::Hud_IsPrecisionCameraVerticallyInverted() // FUN
 	return IStandard->base.pIF->pDynamicParams->cameraInvertFirstVert;
 }
 
-// STUB: SHH 0x10de02b0 ?Hud_IsPlayerInTextMessage@char_script_BaseCharacter@@QAE_NXZ // Requires the inline ISilentHillTextMessageBound::GetCurrentBound accessor.
-
-
-
+bool char_script_BaseCharacter::Hud_IsPlayerInTextMessage() // FUNCTION: SHH 0x10de02b0
+{
+	return ISilentHillTextMessageBound::GetCurrentBound() != 0;
+}
 
 // STUB: SHH 0x10de02d0 ?ConsoleAddVariable@char_script_BaseCharacter@@QAE_NQBDPAH0@Z // Retail body remains to be reconstructed.
 
@@ -2290,11 +2290,11 @@ void char_script_BaseCharacter::Swarm_SetEndOffset(float x, float y, float z, fl
 
 
 
-bool char_script_BaseCharacter::Swarm_DetachMyself() // STUB: SHH 0x10de0a00 // Needs the inline TSwarmAttachmentManager::DetachMyself body in SHV_Swarm.h.
+bool char_script_BaseCharacter::Swarm_DetachMyself() // FUNCTION: SHH 0x10de0a00
 {
 	ICharacterSilentHill* pCharacter = static_cast<ICharacterSilentHill*>(m_owner);
 	TSwarmAttachmentManager* pAttachmentManager = pCharacter->GetSwarmAttachmentManager();
-	return pAttachmentManager->DetachBugOnAttachment(pAttachmentManager->GetFlyingToBone());
+	return pAttachmentManager->DetachMyself();
 }
 
 
@@ -2362,16 +2362,42 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de0bd0 ?InvestigationTransitionRequested@char_script_BaseCharacter@@QAE_NXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
+bool char_script_BaseCharacter::InvestigationTransitionRequested() // FUNCTION: SHH 0x10de0bd0
+{
+	int seq_idx = -1; // Original quirk: the transition query leaves this sequence index unused.
 
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+		{
+			return pInvestigation->IsSequenceTransitionRequested();
 
+		}
+	}
+	return false;
+}
 
 
 
 
 
+int char_script_BaseCharacter::InvestigationGetSequenceIdx() // FUNCTION: SHH 0x10de0c30
+{
+	int sequenceIdx = -1;
 
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+		{
+			sequenceIdx = pInvestigation->GetSequenceIndex(pInvestigation->CurrentIndex());
+			return sequenceIdx;
 
+		}
+	}
+	return sequenceIdx;
+}
 
 
 
@@ -2382,7 +2408,6 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de0c30 ?InvestigationGetSequenceIdx@char_script_BaseCharacter@@QAEHXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
@@ -2413,255 +2438,230 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
+bool char_script_BaseCharacter::InvestigationInvitationActive() // FUNCTION: SHH 0x10de0ca0
+{
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+			return pInvestigation->InvitationActive();
 
+	}
+	return false;
+}
 
 
 
 
+bool char_script_BaseCharacter::InvestigationNotActive() // FUNCTION: SHH 0x10de0cf0
+{
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+			return pInvestigation->InvitingOrOff();
 
+	}
+	return true;
+}
 
 
 
 
+void char_script_BaseCharacter::InvestigationInterrupted() // FUNCTION: SHH 0x10de0d40
+{
+	IAlex* pAlex = rtti_cast<IAlex>(m_owner);
 
+	if (pAlex)
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+			pInvestigation->SystemInput_Interrupt();
+	}
+}
 
 
 
 
+void char_script_BaseCharacter::InvestigationAction() // FUNCTION: SHH 0x10de0d80
+{
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+			pInvestigation->PlayerInput_Action();
+	}
+}
 
 
 
 
+void char_script_BaseCharacter::InvestigationAction2() // FUNCTION: SHH 0x10de0dc0
+{
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+			pInvestigation->PlayerInput_Action2();
+	}
+}
 
 
 
 
+void char_script_BaseCharacter::InvestigationBack() // FUNCTION: SHH 0x10de0e00
+{
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+			pInvestigation->PlayerInput_Back();
+	}
+}
 
 
-// STUB: SHH 0x10de0ca0 ?InvestigationInvitationActive@char_script_BaseCharacter@@QAE_NXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
+void char_script_BaseCharacter::InvestigationInput(unsigned int BitPackedStickControls, unsigned int BitPackedDPadControls) // FUNCTION: SHH 0x10de0e40
+{
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+		{
+			TDualUlongMessage PackControlInputMsg(SCRIPT_MESSAGE_INVESTIGATION_EVENT_INPUT, BitPackedStickControls, BitPackedDPadControls);
+			pInvestigation->ReceiveMessage(SCRIPT_MESSAGE_INVESTIGATION_EVENT_INPUT, &PackControlInputMsg);
+		}
+	}
+}
 
 
 
 
+bool char_script_BaseCharacter::InvestigationGrabInitiated() // FUNCTION: SHH 0x10de0eb0
+{
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+			return pInvestigation->IsGrabInitiated();
 
+	}
+	return false;
+}
 
 
 
 
+bool char_script_BaseCharacter::InvestigationGrabDone() // FUNCTION: SHH 0x10de0f00
+{
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+			return pInvestigation->IsGrabDone();
 
+	}
+	return false;
+}
 
 
-// STUB: SHH 0x10de0cf0 ?InvestigationNotActive@char_script_BaseCharacter@@QAE_NXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
+bool char_script_BaseCharacter::InvestigationSwipeInitiated() // FUNCTION: SHH 0x10de0f50
+{
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+			return pInvestigation->IsSwipeInitiated();
 
+	}
+	return false;
+}
 
 
 
 
+bool char_script_BaseCharacter::InvestigationOverTargetObject() // FUNCTION: SHH 0x10de0fa0
+{
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+			return pInvestigation->IsOverInteractionTarget();
 
+	}
+	return false;
+}
 
 
 
 
+void char_script_BaseCharacter::Investigation_PerformAction(bool bPerformAction) // FUNCTION: SHH 0x10de1030
+{
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+			pInvestigation->SetPerformAction(bPerformAction);
+	}
+}
 
 
-// STUB: SHH 0x10de0d40 ?InvestigationInterrupted@char_script_BaseCharacter@@QAEXXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
 
 
+void char_script_BaseCharacter::SendMessageToInvestigation(int MessageId, TScriptMessage* pMessage) // FUNCTION: SHH 0x10de1080
+{
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+			pInvestigation->ReceiveMessage(MessageId, pMessage);
+	}
+}
 
 
 
 
+void char_script_BaseCharacter::Investigation_SetActionDelay(float actionDelay) // FUNCTION: SHH 0x10de10e0
+{
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+			pInvestigation->SetActionDelay(actionDelay);
+	}
+}
 
 
 
 
+void char_script_BaseCharacter::Investigation_SetExitDelay(float exitDelay) // FUNCTION: SHH 0x10de1130
+{
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+			pInvestigation->SetExitDelay(exitDelay);
+	}
+}
 
 
 
-// STUB: SHH 0x10de0d80 ?InvestigationAction@char_script_BaseCharacter@@QAEXXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
 
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de0dc0 ?InvestigationAction2@char_script_BaseCharacter@@QAEXXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de0e00 ?InvestigationBack@char_script_BaseCharacter@@QAEXXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de0e40 ?InvestigationInput@char_script_BaseCharacter@@QAEXII@Z // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de0eb0 ?InvestigationGrabInitiated@char_script_BaseCharacter@@QAE_NXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de0f00 ?InvestigationGrabDone@char_script_BaseCharacter@@QAE_NXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de0f50 ?InvestigationSwipeInitiated@char_script_BaseCharacter@@QAE_NXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de0fa0 ?InvestigationOverTargetObject@char_script_BaseCharacter@@QAE_NXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de1030 ?Investigation_PerformAction@char_script_BaseCharacter@@QAEX_N@Z // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de1080 ?SendMessageToInvestigation@char_script_BaseCharacter@@QAEXHPAUTScriptMessage@@@Z // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de10e0 ?Investigation_SetActionDelay@char_script_BaseCharacter@@QAEXM@Z // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de1130 ?Investigation_SetExitDelay@char_script_BaseCharacter@@QAEXM@Z // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de1180 ?Investigation_GhostAllPlaceItems@char_script_BaseCharacter@@QAEXXZ // Requires the inline IAlex::GetInvestigationBound accessor in SHV_IAlex.h.
-
-
-
-
-
-
-
-
-
-
+void char_script_BaseCharacter::Investigation_GhostAllPlaceItems() // FUNCTION: SHH 0x10de1180
+{
+	if (IAlex* pAlex = rtti_cast<IAlex>(m_owner))
+	{
+		IInvestigation* pInvestigation = pAlex->GetInvestigationBound();
+		if (pInvestigation)
+		{
+			pInvestigation->GhostAllPlacedItems();
+		}
+	}
+}
 
 
 
@@ -2755,17 +2755,17 @@ void char_script_BaseCharacter::Swarm_HurtPlayer(int damage) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10de16d0 ?Swarm_IsTargetSequenceAppropriateForReaction@char_script_BaseCharacter@@QAE_NH@Z // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::Swarm_IsTargetSequenceAppropriateForReaction(int target) // FUNCTION: SHH 0x10de16d0
+{
+	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(target, false));
 
-
-
-
-
-
-
-
-
-
+	if (pTarget)
+	{
+		TBitField<96> categories(_sqcat_idle, _sqcat_walk);
+		return DoCategoryCheck(pTarget, categories, 0);
+	}
+	return false;
+}
 
 
 

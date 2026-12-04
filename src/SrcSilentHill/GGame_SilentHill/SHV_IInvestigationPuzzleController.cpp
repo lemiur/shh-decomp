@@ -57,6 +57,12 @@ void IInvestigationPuzzleController::Reset() // FUNCTION: SHH 0x10e9f8d0
 	m_dSelectedFPList.Clear();
 }
 
+void IInvestigationPuzzleController::SendActivateFPTriggers() // FUNCTION: SHH 0x10e9f8f0
+{
+
+	for (int i = 0; i < m_dSuccessActivateFPList.Length(); ++i)
+		m_dSuccessActivateFPList.At(i)->Activate();
+}
 
 
 
@@ -73,18 +79,12 @@ void IInvestigationPuzzleController::Reset() // FUNCTION: SHH 0x10e9f8d0
 
 
 
+void IInvestigationPuzzleController::SendSuccessTriggers() // FUNCTION: SHH 0x10e9fa10
+{
 
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < m_dSuccessTriggerList.Length(); ++i)
+		SendTrigger(m_dSuccessTriggerList.At(i).GetPtr(), false);
+}
 
 void IInvestigationPuzzleController::SendAllTriggers() // FUNCTION: SHH 0x10e9fa90
 {
@@ -180,15 +180,15 @@ void IInvestigationPuzzleController::SendAllTriggers() // FUNCTION: SHH 0x10e9fa
 
 
 
+void IInvestigationPuzzleController::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x10ea0a10
+{
 
 
 
-
-
-
-
-
-
+	unk330 = unk331;
+	IObject::Mtx_SetWorld(input, bUpdateRigidBodies);
+	UpdateFPLocations(input);
+}
 
 
 
@@ -437,19 +437,19 @@ void IInvestigationPuzzleController::End() // FUNCTION: SHH 0x10ea1720
 }
 
 
+bool IInvestigationPuzzleController::IsThisControllerActive() // FUNCTION: SHH 0x10ea1750
+{
+	if (!IInvestigation::GetActiveInvestigation())
+		return false;
 
+	if (IInvestigation::GetActiveInvestigation()->GetPuzzleController() != this)
+		return false;
 
+	if (!IInvestigation::GetActiveInvestigation()->IsPuzzleActive())
+		return false;
 
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
