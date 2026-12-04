@@ -951,7 +951,7 @@ ISilentHillMapManager::ISilentHillMapManager() // FUNCTION: SHH 0x10d786f0
 	managerFlags |= MANAGERFLAG_SINGLETON;
 }
 
-void ISilentHillMapManager::PreCache() // STUB: SHH 0x10d78730 // The shared TStaticParams layout places enableBinaryXML at the Xbox 360 offset.
+void ISilentHillMapManager::PreCache() // FUNCTION: SHH 0x10d78730
 {
 	TFileName xmlFile("MapDatabase.xml", LOWERCASE);
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML

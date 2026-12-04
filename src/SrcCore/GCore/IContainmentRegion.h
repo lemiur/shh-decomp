@@ -43,7 +43,7 @@ struct IContainmentRegion : public IAIHintRegion /* +0x0 */ {
 	void NotifyAIInCombat(TAI* pAI); // icontainmentregion.cpp:256
 	void AssignCharacter(ICharacter* pCharacter); // icontainmentregion.cpp:189
 	bool SelectHintRandomly() const { return m_bSelectRandomHint; } // icontainmentregion.h:69
-	TArray<IInstancePtr<IAIHint> >& GetHintList(); // icontainmentregion.h:70
+	TArray<IInstancePtr<IAIHint> >& GetHintList() { return m_dHintList; } // icontainmentregion.h:70
 	bool ContainsSenses() const; // icontainmentregion.h:71
 protected:
 	void SetEnabledForCharacters(bool bEnabled); // icontainmentregion.cpp:210

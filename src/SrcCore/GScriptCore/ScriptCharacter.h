@@ -84,7 +84,7 @@ namespace scripting
 {
 struct TCollisionDef
 {
-	TCollisionDef(const TIDString& name, unsigned int zone);
+	TCollisionDef(const TIDString& name, unsigned int zone) : m_name(name), m_zone(zone) {}
 	TIDString m_name;
 	unsigned int m_zone;
 };
@@ -213,7 +213,7 @@ public:
 	virtual void DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& DamageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
 	virtual void HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& DamageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel);
 	virtual void PreCacheAnimations();
-	void Cleanup(); TIDString GetCharacterVariationName(int targetID); bool Weapon_CanInHandAutoFire();
+	void Cleanup(); TIDString GetCharacterVariationName(int targetID); bool Weapon_CanInHandAutoFire(); const scripting::TScriptCharacterInfo* GetClassInfo() const { return m_classInfo; } const TArray<TString>& GetClassificationList() const { return m_classifications; } bool SetCharacterVariation(TIDString variationName, int targetID);
 	void OverrideSequence(short original, short override);
 	void OverrideSequence(short original, short override, short& overrideVar); void RestoreOverriddenSequence(short seqIndex);
 	short GetSeqIndex(scripting::TSequence* seqPtr) const;
@@ -293,8 +293,8 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	bool DoCategoryCheck(ICharacter* target, const TBitField<96>& categories, int slot);
 	TSequence* GetSeqPtrAtSlot(int slot) const { return slot < 0 ? 0 : m_sequences[slot]; }
 	bool CurSequence_IsCategory(unsigned int category, int slot);
-	void AI_PressMovementLocal(const TVector& dir, float magnitude, bool noBackwards);
-	void AI_PressMovementWorld(const TVector& dir, float magnitude, bool noBackwards);
+	void AI_PressMovementLocal(const TVector& dir, float magnitude, bool noBackwards); bool AI_BuddyTrans(float direction, float angle, const char* sequenceName, int tween, int skip, float distance, float bias, float tweenAnimSpeed);
+	void AI_PressMovementWorld(const TVector& dir, float magnitude, bool noBackwards); void AI_DisallowFightOwnership(float fSeconds); bool AI_InvalidateFightOwner(); void NameAIState(EAIState eState, TIDString stateName);
 	bool AI_IsSuppressed(float fSuppressionTimeOverride);
 	void RemoveBoundFromWorld(int boundHandle);
 	void AddBoundToWorld(int boundHandle);
@@ -619,7 +619,7 @@ public:
 	int Self();
 	void StopDialogLine(int Thread, bool bImmediatelyStopAudio);
 	bool SoundPlayOnce(const char* name);
-	void SoundPreCache(const char* name);
+	void SoundPreCache(const char* name); bool FX_PreCache(const TIDString& fxId);
 	bool SoundIsPlaying(GSound* pSound);
 	void SoundStop(GSound* pSound);
 	void SoundRelease(GSound* pSound);
@@ -853,10 +853,35 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	TVector ConvertAngleToFacing(float angle);
 	bool CinematicMode();
 	float Target_DistanceSquared(int TargetId, float dx, float dy, float dz);
+	int Target_Sequence_GetTick(int optionalID, int slot);
+	bool InPlayerFOV(float angleRange, int facing, bool bUseHeadAlignment);
+	void GetFeetPositionOfTarget(int id, TVector* vec);
+	void L_SetupHomingFromAttack(THoming& homing, int idTarget, const TAttackEntry* pInfo, int boneIndex);
+	bool L_Target_IsInRange(const TVector& targetPos, float angleCenter, float angleRange, float distance, bool useHeadDirection);
+	TVector GetOffsetWorldPos(float xOffset, float yOffset, float zOffset);
+	void FX_Scale(unsigned int& fx, float scale);
+	void FX_AttachMesh(unsigned int& fx, int objectId, const TIDString& meshName);
+	void FX_KillParticles(unsigned int& fx);
+	void StripFX_PreCache(const char* texture);
+	void StripFX_Trigger(int stripID);
+	void StripFX_UnTrigger(int stripID);
+	void StripFX_ShiftColor(int stripID, float a, float r, float g, float b, float time);
+	bool Target_IsDeathInitiated();
+	bool Target_Health_Critical();
+	void SendMessageToCharacter(TScriptMessage* pMessage);
+	void SendMessageToPhysics(TScriptMessage* pMessage);
+	TIDString IMS_MeshName();
 	bool Init();
 	bool ExecuteTransition(short seqIndex, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf);
 	bool ExecuteTransition(scripting::TSequence* seq, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf);
 	void RestoreRemappedSequence(short seqIndex);
+	bool AnimCam_IsPathObscured(int handle, int path, float rayLength0to1);
+	int AnimCam_GetNumPaths(int handle);
+	void Anim_SetTargetSpeed(int target, float speed, int slot);
+	void SetFootstepState(const char* state);
+	bool IsHeadTracking();
+	bool IsHeadTrackingOutOfAngleRange();
+	bool IsLayeredSeqPtrPlaying(int slot, bool bIgnoreTweeningOut, scripting::TSequence* seqPtrMatchIndex);
 private:
 	void FindDefaultSequence();
 	void GatherMySequences(TArray<scripting::TSequence *>& sequences);

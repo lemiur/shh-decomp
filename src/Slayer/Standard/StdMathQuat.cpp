@@ -29,10 +29,10 @@ inline TQuat TQuat::operator-(const TQuat& q) const
 
 
 
-inline float MACos(float value)
-{
-	return acosf(MClamp(value, -1.0f, 1.0f));
-}
+
+
+
+
 
 
 

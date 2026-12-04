@@ -210,19 +210,19 @@ void char_script_Nurse::TickScript(float elapsed) // STUB: SHH 0x10a1e150
 	// statement
 
 }
-bool char_script_Nurse::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // STUB: SHH 0x10a1e2e0
+bool char_script_Nurse::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x10a1e2e0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
+	bool pass = true;
 
-	// statement
+	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun);
 
-	// statement
+	if (moveCondition & 0x20000)
+		pass &= bLeftLegHit;
+	if (moveCondition & 0x40000)
+		pass &= bRightLegHit;
 
-
-	// statement
-
-	// statement
-
-	return false; // STUB placeholder: the body is not reconstructed yet
+	return pass;
 }
 void char_script_Nurse::ExecuteCommonMoves(float elapsed) // STUB: SHH 0x10a1e360
 {

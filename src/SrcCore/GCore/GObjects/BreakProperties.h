@@ -94,10 +94,10 @@ struct TBreakController : public TControllerInterface<TBreakTrait::TType, TBreak
 	void SlayEd_QueryDrawInfo(IMesh* mesh, TArray<TInstRenderData*>& renderList);
 	bool Break(const TGDamage& damage);
 	void TakeDamage(const TGDamage& damage);
-	bool Breakable() const;
+	bool Breakable() const { return GetData() ? GetData()->Breakable() : 0; } // breakproperties.h:118 // FUNCTION: SHH 0x10422340
 	void SetTrait(TBreakTrait::TType trait);
 	TGDamage CreateBreakDamage(IObject* parent, IObject* instigator) const;
-	float GetDamageThreshold() const;
+	float GetDamageThreshold() const { return m_damageThreshold; } // breakproperties.h:121
 	void Cleanup();
 	void SetTriggerDamage(float);
 	bool m_broken;

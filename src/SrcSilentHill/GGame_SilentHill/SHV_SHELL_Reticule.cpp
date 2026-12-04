@@ -6,8 +6,8 @@
 #include "../../SrcCore/GCore/UIScreenItems.h"
 
 #include "SHV_ICharacterSilentHill.h"
-
-
+#include "CharacterInventory.h"
+#include "IPickup.h"
 
 
 
@@ -38,19 +38,19 @@ bool _UI::TUIReticuleScript::ShouldReticuleBeActive() const // FUNCTION: SHH 0x1
 	return StrICmp(TGO::GetCameraManager()->GetPrimaryCamera()->GetName(), "Precision") == 0;
 }
 
-bool _UI::TUIReticuleScript::ShouldOuterCircleBeActive() const // STUB: SHH 0x10dc0390 // Needs the accuracy and precision mode rules.
+bool _UI::TUIReticuleScript::ShouldOuterCircleBeActive() const // FUNCTION: SHH 0x10dc0390
 {
-	// Needs the accuracy and precision mode rules.
-	return false;
+	ICharacterSilentHill* pPlayer = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
 
+	if (!pPlayer)
+		return false;
 
+	IPickup* pHeldItem = pPlayer->Inventory()->HeldItem();
 
+	if (!pHeldItem)
+		return false;
 
-
-
-
-
-
+	return !StrICmp("shotgun", pHeldItem->GetName());
 }
 
 float _UI::TUIReticuleScript::GetAccuracy() const // FUNCTION: SHH 0x10dc0410
@@ -69,39 +69,39 @@ void _UI::TUIReticuleScript::Init() // FUNCTION: SHH 0x10dc0450
 }
 
 
-void _UI::TUIReticuleScript::Tick(float elapsed) // STUB: SHH 0x10dc0470 // Needs the UI controller, sizing and visibility logic.
+void _UI::TUIReticuleScript::Tick(float elapsed) // FUNCTION: SHH 0x10dc0470
 {
+	if (TGO::Cine_IsCutsceneRunning())
+	{
+		if (IsActive())
+			Deactivate();
 
+		return;
+	}
 
+	if (IsDisabled())
+	{
+		if (IsActive())
+			Deactivate();
 
+		return;
+	}
 
+	if (IsActive())
+	{
+		if (!ShouldReticuleBeActive())
+		{
+			Deactivate();
+			return;
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		UpdateReticuleSize();
+	}
+	else
+	{
+		if (ShouldReticuleBeActive())
+			Activate();
+	}
 }
 
 void _UI::TUIReticuleScript::UpdateReticuleSize() // STUB: SHH 0x10dc0530 // Needs the UI controller, sizing and visibility logic.
@@ -259,19 +259,19 @@ void _UI::TUIReticuleScript::SetupReticulePartList() // STUB: SHH 0x10dc0900 // 
 
 }
 
-_UI::TUIController* _UI::TUIReticuleScript::GetReticuleTurnOnController() const // STUB: SHH 0x10dc11d0 // Needs the controller lookup by animation name.
+_UI::TUIController* _UI::TUIReticuleScript::GetReticuleTurnOnController() const // FUNCTION: SHH 0x10dc11d0
 {
-	// Needs the controller lookup by animation name.
-	return 0;
-
+	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("ReticuleActivate"));
 }
 
-_UI::TUIController* _UI::TUIReticuleScript::GetReticuleTurnOffController() const // STUB: SHH 0x10dc1280 // Needs the controller lookup by animation name.
+_UI::TUIController* _UI::TUIReticuleScript::GetReticuleTurnOffController() const // FUNCTION: SHH 0x10dc1280
 {
-	// Needs the controller lookup by animation name.
-	return 0;
-
+	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("ReticuleDeactivate"));
 }
+
+
+
+
 
 
 // Compiler-generated in this object:

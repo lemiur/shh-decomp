@@ -77,7 +77,7 @@ struct TAnimatedCameraPotentialPathSet
 
 	TAnimatedCameraPotentialPath& GetPotentialPath(int ndx) { ASSERT(ndx >= 0 && ndx < m_numPotentialPaths); return m_potentialPaths[ndx]; }
 	int GetRelativeToCharacterID() const;
-	void SetRelativeToCharacterID(int charID) const;
+	void SetRelativeToCharacterID(int charID) const { const_cast<TAnimatedCameraPotentialPathSet*>(this)->m_relativeToCharacterID = charID; }
 protected:
 	float m_obscureCollisionRayLength;
 	bool m_choosingLeastObscuredEnabled;

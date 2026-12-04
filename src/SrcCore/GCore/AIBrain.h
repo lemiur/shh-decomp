@@ -165,6 +165,7 @@ struct TAIBrain
 	void Set_HintUsageInfo(THintUsageResponse& info) { m_hintUsageInfo = info; }
 	void ResetHintUsageInfo() { m_hintUsageInfo.Reset(); }
 	void Set_Leader(unsigned int hLeader) { m_hLeader = hLeader; }
+	void Set_PrimaryPartner(unsigned int hPartner) { m_hPrimaryPartner = hPartner; }
 	void Set_CanAttackMelee(bool bCanAttack) { m_bCanAttackMelee = bCanAttack; }
 	static void Script_Setup();
 	bool Get_TargetVisibleRecently() const { return m_bTargetVisibleRecently; }
@@ -322,8 +323,10 @@ public:
 	bool Get_TargetIsWalkable() const { return m_bTargetIsWalkable; }
 	bool Get_CanAttackMelee() const { return m_bCanAttackMelee; }
 	void Set_IgnoreQuadrantToAttack(bool bIgnore) { m_bIgnoreAttackQuadrant = bIgnore; }
+	const TVector& Get_MovementDir() const { return m_vMoveDir; }
+	unsigned int Get_PrimaryPartner() const { return m_hPrimaryPartner; }
+	float Get_DistanceToDest() const { return m_fDistanceToDest; }
 }; // sizeof 0x2C0
-
 
 
 

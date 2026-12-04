@@ -29,8 +29,7 @@ TRndImmGeometry* TRndPlaybackInterface::m_pFullscreenMovieQuad;
 TRndMaterial_MoviePlayback* TRndPlaybackInterface::m_pFullscreenMovieMaterial;
 unsigned int TRndPlaybackInterface::m_globalPlaybackInterfaceFlags;
 TResource<TRndMaterial> TRndPlaybackInterface::m_pFullscreenMovieMaterialResource;
-
-
+#include "../../../StdGlobal/EGInterface.h"
 
 
 
@@ -55,16 +54,17 @@ void TRndMovieFile::LoadFromArchive(TArchiveReadFile& archive, int archiveLength
 	m_pMovieFileData = pMovieFileData;
 	archive.Serialize(m_pMovieFileData, m_movieFileSize);
 }
-void* TRndMovieFile::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // STUB: SHH 0x1117a340 // The movie-file load path needs the canonical pool_new helper and resource category query.
+void* TRndMovieFile::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x1117a340
 {
-
-
-
-
-
-
-
-	return 0;
+	TMemoryGroup group;
+	bool bHeapPushed = false; // R36: Retail sets this flag for FX/UI resources and never reads it.
+	const bool bPushNewGroup = IStandard->base.pIF->Res()->QueryResourceMemCategory(filename.GetPath(), "Movies", group);
+	if (bPushNewGroup) Mem_PushCategory("Movies", group);
+	switch (group) { case MEMORYGROUP_FX_UI: bHeapPushed = true; break; }
+	TRndMovieFile* movieFile = pool_new<TRndMovieFile>();
+	movieFile->LoadFromArchive(static_cast<TArchiveReadFile&>(archive), archiveLength);
+	if (bPushNewGroup) Mem_PopCategory("Movies");
+	return movieFile;
 }
 void TRndMovieFile::Resource_Unload(void* pData) // FUNCTION: SHH 0x1117a3e0
 {
@@ -129,21 +129,21 @@ void TRndPlaybackInterface::CreateMoviePlaybackQuadAndMaterial() // STUB: SHH 0x
 
 
 
-void TRndPlaybackInterface::DeleteMoviePlaybackQuadAndMaterial() // STUB: SHH 0x1117a7a0 // Fullscreen cleanup needs the resource invalidation operation and quad teardown.
+void TRndPlaybackInterface::DeleteMoviePlaybackQuadAndMaterial() // STUB: SHH 0x1117a7a0 // Retail also reserves the 28-byte frame of the declined inline TResource::Free, whose shared body is not recovered.
 {
+	if (m_pFullscreenMovieMaterial)
+	{
+		delete m_pFullscreenMovieMaterial;
+		m_pFullscreenMovieMaterial = 0;
+		m_pFullscreenMovieMaterialResource.SetPtr(0);
+		m_pFullscreenMovieMaterialResource.Free(true);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pFullscreenMovieQuad)
+	{
+		m_pFullscreenMovieQuad->MarkForDeletion();
+		m_pFullscreenMovieQuad = 0;
+	}
 
 }
 

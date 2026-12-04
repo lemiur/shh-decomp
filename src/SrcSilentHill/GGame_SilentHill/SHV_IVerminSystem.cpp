@@ -313,7 +313,7 @@ IVerminManager::IVerminManager() // FUNCTION: SHH 0x10ec2700
 	m_timerGroup = TIMERCAT_DEBUG;
 }
 
-void IVerminManager::PreCache() // STUB: SHH 0x10ec2790 // PC enableBinaryXML layout remains open.
+void IVerminManager::PreCache() // FUNCTION: SHH 0x10ec2790
 {
 	TFileName xmlFile("gameinfo\\VerminSystem.xml", LOWERCASE);
 

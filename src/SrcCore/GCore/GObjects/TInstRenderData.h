@@ -152,7 +152,7 @@ struct TInstRenderDataCylinder : public TInstRenderData
 	float radius;
 	int nRadialSection;
 
-	TInstRenderDataCylinder(const TVector& _v1, const TVector& _v2, float _radius, int _nRadialSection, bool _allowNonVertical);
+	TInstRenderDataCylinder(const TVector& _v1, const TVector& _v2, float _radius, int _nRadialSection, bool _allowNonVertical) : TInstRenderData(RENDER_DEFAULT) { v1 = _v1; v2 = _v2; radius = _radius; nRadialSection = _nRadialSection; m_allowNonVertical = _allowNonVertical; }
 	virtual ~TInstRenderDataCylinder() {}
 };
 

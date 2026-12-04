@@ -82,13 +82,13 @@ void char_script_AxeHead::InitCollision() // STUB: SHH 0x1098ff50
 	// statement
 
 }
-void char_script_AxeHead::PreCache() // STUB: SHH 0x10990150
+void char_script_AxeHead::PreCache() // FUNCTION: SHH 0x10990150
 {
-	// statement
-	// statement
-	// statement
-	// statement
-
+	parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead);
+	c.SoundPreCache("axehead");
+	c.SoundPreCache("axehead_slurp13");
+	c.SoundPreCache("axehead_breath_long1");
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_AXEHEADSMASH"));
 }
 void char_script_AxeHead::InitScript() // STUB: SHH 0x109901f0
 {
@@ -332,18 +332,18 @@ void char_script_AxeHead::HandleWoundDamageType(bool& bHandled, EAICharClass& at
 
 
 
-void char_script_AxeHead::TickStateManager(float elapsed) // STUB: SHH 0x10990fc0
+void char_script_AxeHead::TickStateManager(float elapsed) // FUNCTION: SHH 0x10990fc0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead);
 
+	c.UpdateVariables(elapsed);
 
-	// statement
+	parent::TickStateManager(elapsed);
 
-	// statement
+	if (c.bFirstScriptTick)
+		c.ExecuteFirstScriptTick(elapsed);
 
-	// statement
-	// statement
-
-	// statement
+	c.ExecuteConditionalScripts(elapsed);
 }
 
 

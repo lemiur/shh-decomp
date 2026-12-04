@@ -27,6 +27,18 @@ bool (*TGame::EngineAbort)(const char*); // GLOBAL: SHH 0x11a90b30
 #include "../../Slayer/Engine/eGraphics/Scene/RndSector.h"
 #include "../../Slayer/Engine/eGraphics/Scene/rndWorld.h"
 #include "IUIManager.h"
+#include "../../Slayer/Engine/eShellManager/input/input.h"
+#include <dinput.h>
+#include "Manager_Base.h"
+#include "AI.h"
+#include "AIWorkingMemory.h"
+#include "../../Slayer/StdGlobal/StdGlobalStream.h"
+#undef GetObject
+#include "StdTimer.h"
+#include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
+#include "GameInfoManager.h"
+#include "Manager_Object.h"
+#include <stdio.h>
 
 
 
@@ -296,91 +308,79 @@ bool (*TGame::EngineAbort)(const char*); // GLOBAL: SHH 0x11a90b30
 
 
 
+// L_PositionOrientation
+bool L_PositionOrientation(float* pPosition, float* pOrientation, int id) // FUNCTION: SHH 0x101bd8b0
+{
+	IObject* pObject = TGO::GetObject(id, false);
+	if (!pObject)
+		return false;
+	if (!pPosition)
+		return false;
+	if (!pOrientation)
+		return false;
 
+	TMatrix4 mtx = pObject->Mtx_GetWorld();
+	pPosition[0] = mtx.rl.x;
+	pPosition[1] = mtx.rl.y;
+	pPosition[2] = mtx.rl.z;
+	pOrientation[0] = mtx.rz.x;
+	pOrientation[1] = mtx.rz.y;
+	pOrientation[2] = mtx.rz.z;
 
+	return true;
+}
 
+// L_PositionOrientationUp
+bool L_PositionOrientationUp(float* pPosition, float* pOrientation, float* pUp, int id) // FUNCTION: SHH 0x101bd960
+{
+	IObject* pObject = TGO::GetObject(id, false);
+	if (!pObject)
+		return false;
+	if (!pPosition)
+		return false;
+	if (!pOrientation)
+		return false;
+	if (!pUp)
+		return false;
 
+	TMatrix4 mtx = pObject->Mtx_GetWorld();
+	pPosition[0] = mtx.rl.x;
+	pPosition[1] = mtx.rl.y;
+	pPosition[2] = mtx.rl.z;
+	pOrientation[0] = mtx.rz.x;
+	pOrientation[1] = mtx.rz.y;
+	pOrientation[2] = mtx.rz.z;
+	pUp[0] = mtx.ry.x;
+	pUp[1] = mtx.ry.y;
+	pUp[2] = mtx.ry.z;
 
+	return true;
+}
 
 
+// L_HoldingControl
+bool L_HoldingControl() // STUB: SHH 0x101bda50 // Retail tests TStaticParams PC +0x154 (taken as noControl, X360 +0x147); the PC layout of TStaticParams is open.
+{
+	return !IStandard->base.pIF->pStaticParams->noControl && (IStandard->base.pIF->Input()->DebugKeyState(DIK_LCONTROL) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RCONTROL));
+}
+bool L_HoldingShift() // STUB: SHH 0x101bdb60 // Retail tests TStaticParams PC +0x154 (taken as noControl, X360 +0x147); the PC layout of TStaticParams is open.
+{
+	return !IStandard->base.pIF->pStaticParams->noControl && (IStandard->base.pIF->Input()->DebugKeyState(DIK_LSHIFT) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RSHIFT));
+}
+// L_HoldingAlt
+bool L_HoldingAlt() // STUB: SHH 0x101bdc60 // Retail tests TStaticParams PC +0x154 (taken as noControl, X360 +0x147); the PC layout of TStaticParams is open.
+{
+	return !IStandard->base.pIF->pStaticParams->noControl && (IStandard->base.pIF->Input()->DebugKeyState(DIK_LMENU) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RMENU));
+}
 
+// L_KeyboardDebugMode
+bool L_KeyboardDebugMode() // STUB: SHH 0x101bdd70
+{
+	if (IStandard->base.pIF->pDynamicParams->noCheat)
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return IStandard->base.pIF->Input()->DebugKeyState(DIK_TAB) && !L_HoldingAlt();
+}
 // L_GamepadDebugMode
 bool L_GamepadDebugMode() // FUNCTION: SHH 0x101bde20
 {
@@ -410,17 +410,17 @@ bool L_GamepadDebugMode() // FUNCTION: SHH 0x101bde20
 }
 
 
+// L_QueryInputDebugMode
+bool L_QueryInputDebugMode(ICharacter* pCharacter) // FUNCTION: SHH 0x101bde40
+{
+	if (IStandard->base.pIF->pDynamicParams->noCheat)
+		return false;
 
+	if (pCharacter != TGO::GetPlayer())
+		return false;
 
-
-
-
-
-
-
-
-
-
+	return L_KeyboardDebugMode() || L_GamepadDebugMode();
+}
 
 
 
@@ -893,14 +893,28 @@ bool TGame::IncludePreCacheStep() // STUB: SHH 0x101bf2d0 // Verify the PC stati
 
 
 
+// TGame::PreCacheGlobalSound
+void TGame::PreCacheGlobalSound() // STUB: SHH 0x101bf330 // Retail tests TStaticParams PC +0x66 (soundEnabled, X360 +0x56); the PC layout of TStaticParams is open.
+{
+	TTimerManager::PushTimer(__FILE__, __LINE__, "PreCache_Global_Sound");
+	ASSERT(IStandard->base.pIF);
 
 
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->soundEnabled)
+	{
+		TSoundAPI::GetSingleton()->PreCacheConfiguration(TGameInfoManager::GetSingleton()->Audio.GlobalConfigSAC);
+	}
 
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "LoadGlobalHierarchy");
+	TSoundAPI::GetSingleton()->LoadGlobalHierarchy(TGameInfoManager::GetSingleton()->Audio.GlobalHierarchyXML);
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 
@@ -936,36 +950,22 @@ bool TGame::IncludePreCacheStep() // STUB: SHH 0x101bf2d0 // Verify the PC stati
 
 
 
+// TGame::ShutdownSound
+void TGame::ShutdownSound() // FUNCTION: SHH 0x101bf610
+{
+	TSoundAPI::GetSingleton()->ShutdownEngine();
+	ASSERT(IStandard->base.pIF);
+	ASSERT(IStandard->base.pIF->pRes);
+	for (unsigned int i = 0; i < mWaveBankData.Length(); i++)
+		IStandard->base.pIF->pRes->Unlock(mWaveBankData[i], false, false);
+	for (unsigned int j = 0; j < mSoundBankData.Length(); j++)
+		IStandard->base.pIF->pRes->Unlock(mSoundBankData[j], false, false);
+	IStandard->base.pIF->pRes->Unlock(mpGlobalSoundSettingsData);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	mWaveBankData.Clear();
+	mSoundBankData.Clear();
+	mpGlobalSoundSettingsData = 0;
+}
 
 
 
@@ -1027,83 +1027,83 @@ bool TGame::AddSingletonsToInstanceContainer(TScriptDef* pScriptDef, int depth, 
 
 
 
+// TGame::StartInitialStreamGroupLoading
+void TGame::StartInitialStreamGroupLoading() // STUB: SHH 0x101bfa90 // Retail tests TStaticParams PC +0x85 (enableStreaming, X360 +0x75); the PC layout of TStaticParams is open.
+{
 
+	if (!IStandard->base.pIF->pStaticParams || !IStandard->base.pIF->pStaticParams->enableStreaming)
+		return;
 
 
 
+	IStandard->base.pIF->pStreamMgr->BeginInitialLoadPhase();
 
+	int numStreamGroups = IStandard->base.pIF->pStreamMgr->GetNumStreamGroups();
+	int numInitialGroups = 0;
 
+	while (numStreamGroups--)
+	{
+		if (IStandard->base.pIF->pStreamMgr->GroupIsInitiallyLoaded(numStreamGroups))
+		{
 
+			numInitialGroups++;
 
+			Log(*TString("Stream group \"%s\" is flagged to load before level start.", IStandard->base.pIF->pStreamMgr->GetStreamGroupNameFromIndex(numStreamGroups)));
 
 
+			printf("Initially-loading group %d\n", numStreamGroups);
+			IStandard->base.pIF->pStreamMgr->LoadStreamGroup(numStreamGroups);
 
+			float elapsedTime = 0.04f;
+			unsigned int flags = 0;
 
+			while (!IStandard->base.pIF->pStreamMgr->IsStreamGroupReadyForActivation(numStreamGroups))
+			{
+				IStandard->base.pIF->pStreamMgr->Update(elapsedTime, flags);
+			}
 
 
+			Log(*TString("Stream group \"%s\" has been loaded.  Activation pending.", IStandard->base.pIF->pStreamMgr->GetStreamGroupNameFromIndex(numStreamGroups)));
+		}
+	}
 
+}
 
 
+// TGame::EndInitialStreamGroupLoading
+void TGame::EndInitialStreamGroupLoading() // FUNCTION: SHH 0x101bfce0
+{
 
+	ASSERTMSG(_UI::ILoadingScreenManager::LoadingScreen_IsGameLoading() == FALSE, "Loading thread is still active but we're about to activate stream groups!");
 
 
+	IStandard->base.pIF->pStreamMgr->SetAllowGroupActivation(true);
 
 
+	WaitForInitialStreamGroups();
 
 
+	IStandard->base.pIF->pStreamMgr->EndInitialLoadPhase();
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IStandard->base.pIF->pStreamMgr->Start();
+}
+void TGame::WaitForInitialStreamGroups() // FUNCTION: SHH 0x101bfdd0
+{
+	int numStreamGroups = IStandard->base.pIF->pStreamMgr->GetNumStreamGroups();
+	float elapsedTime = 0.04f;
+	unsigned int flags = 0;
+	while (numStreamGroups--)
+	{
+		if (IStandard->base.pIF->pStreamMgr->GroupIsInitiallyLoaded(numStreamGroups))
+		{
+			while (!IStandard->base.pIF->pStreamMgr->IsStreamGroupLoaded(numStreamGroups))
+			{
+				IStandard->base.pIF->pStreamMgr->Update(elapsedTime, flags);
+			}
+		}
+	}
+}
 
 
 
@@ -1204,31 +1204,31 @@ void TGame::CreateLevelHeap() // FUNCTION: SHH 0x101bfe70 // Verify heap activat
 
 
 
+// TGame::ResetLevelHeap
+void TGame::ResetLevelHeap() // FUNCTION: SHH 0x101bfe90
+{
+	IStandard->base.pLog("Resetting level heap.");
+
+	IStandard->base.pLog("RESET: Resetting persistent containers");
+	TStdContainerManager::GetInstance()->OnHeapReset();
+
+	IStandard->base.pLog("RESET: Reporting leaks");
+	Mem_ReportAndClearLevelHeapAllocations();
 
 
 
 
 
 
+	g_MemHeapTracker.ResetLevelHeap();
 
 
 
+	OutputMemoryStats(true, true, false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IStandard->base.pLog("RESET: Notifying persistent containers");
+	TStdContainerManager::GetInstance()->OnHeapResetComplete();
+}
 
 
 
@@ -1366,21 +1366,21 @@ void TGame::Map_QueueReset() // FUNCTION: SHH 0x101c00e0
 
 
 
+// TGame::Map_QueueChange
+void TGame::Map_QueueChange(const char* szName) // FUNCTION: SHH 0x101c0170
+{
+	ASSERT(StrLen( szName ) < sizeof( m_szPendingMapChange ));
+	StrCpy(m_szPendingMapChange, szName);
+	m_bPendingMapChange = true;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_bFirstLoad || _UI::ILoadingScreenManager::LoadingScreen_IsGameLoading())
+	{
+		TString outputMsg;
+		DoMapLoad(gGame->m_szPendingMapChange, &outputMsg, true);
+		m_bPendingMapChange = false;
+	}
+}
 
 
 
@@ -3432,104 +3432,104 @@ void TGame::BindPlayerToInputStream(int inputStreamId) // FUNCTION: SHH 0x101ca9
 	TGCoreInterface::GetGCoreInterface()->BindPlayerToInputStream(inputStreamId);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// TGame::CaptureNearestAI
+bool TGame::CaptureNearestAI(int inputStreamId) // FUNCTION: SHH 0x101caa40
+{
+	ICharacter* pPlayer = GetPrimaryCharacter();
+
+	if (pPlayer)
+	{
+		TArray<ICharacter *> dChar;
+
+		TGO::List_GetNearObject((TArray<IObject *>&)dChar, TProximity(), ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
+
+
+
+		ICharacter* pPrevious = 0;
+
+		for (int i = 0; i < dChar.Length(); i++)
+		{
+			if (dChar[i]->QueryInputStreamId() == inputStreamId)
+			{
+				dChar[i]->SetInputStreamId(-1);
+
+
+				pPrevious = dChar[i];
+			}
+		}
+		TAIWMFact* pFact = pPlayer->GetAI()->GetWorkingMemory()->FindFactCharacterNearest(pPlayer->GetAI(), pPlayer->Mtx_GetPosition(), false, false);
+		if (pFact)
+		{
+			ICharacter* pTarget = (ICharacter*)TGO::GetObject(pFact->GetTargetObject(), false);
+			if (pTarget)
+			{
+
+				pTarget->SetInputStreamId(inputStreamId);
+
+				return true;
+			}
+		}
+	}
+	return false;
+}
+// TGame::ReleaseAI
+bool TGame::ReleaseAI(int inputStreamId) // FUNCTION: SHH 0x101cac30
+{
+	TArray<ICharacter *> dChar;
+	TGO::List_GetNearObject((TArray<IObject *>&)dChar, TProximity(), ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
+	for (int i = 0; i < dChar.Length(); i++)
+	{
+		if (dChar[i]->QueryInputStreamId() == inputStreamId)
+		{
+			Log(TString("Released %s", dChar[i]->GetScriptName()));
+			dChar[i]->SetInputStreamId(-1);
+			return true;
+		}
+	}
+	return false;
+}
+// TGame::BindTargetToInputStream
+void TGame::BindTargetToInputStream(int inputStreamId) // FUNCTION: SHH 0x101cae40
+{
+	ICharacter* pPlayer = GetPrimaryCharacter();
+
+	if (pPlayer)
+	{
+		TAIWMFact* pFact = pPlayer->GetAI()->GetWorkingMemory()->FindFactCharacterNearest(pPlayer->GetAI(), pPlayer->Mtx_GetPosition(), false, false);
+		if (pFact)
+		{
+			ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(pFact->GetTargetObject(), false));
+			if (pTarget)
+				pTarget->SetInputStreamId(inputStreamId);
+		}
+	}
+}
+// TGame::GetPrimaryCharacter
+ICharacter* TGame::GetPrimaryCharacter() // FUNCTION: SHH 0x101caee0
+{
+	ICharacter* pPlayer = (ICharacter*)TGO::GetPlayer();
+
+	if (!pPlayer)
+	{
+		TArray<IObject *> dChar;
+		TGO::List_GetNearObject(dChar, TProximity(), ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
+
+
+		if (dChar.Length() == 0)
+			TGO::List_GetNearObject(dChar, TProximity(), ICharacter::GetClassScriptDef(), true, (unsigned int)-1, true);
+
+		if (dChar.Length() != 0)
+		{
+
+			if (dChar.Length() > 1 && dChar[1]->GetID() < dChar[0]->GetID())
+				pPlayer = (ICharacter*)dChar[1];
+			else
+				pPlayer = (ICharacter*)dChar[0];
+		}
+	}
+
+	return pPlayer;
+}
 
 
 
@@ -3765,170 +3765,15 @@ void TGame::RestoreAllPositions() // FUNCTION: SHH 0x101cb6a0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TGame::UnghostNearestCharacterToPlayer() // FUNCTION: SHH 0x101cc5a0
+// TGame::ForcePlanForNearestCharacterToCamera
+void TGame::ForcePlanForNearestCharacterToCamera() // FUNCTION: SHH 0x101cba70
 {
-	ICharacter* pCharacter = GetNearestCharacterToCamera(true, false, false);
-	if (pCharacter)
+	ICharacter* pCharacter = GetNearestCharacterToCamera(false, false, false);
+
+	if (pCharacter && !pCharacter->Ghosted())
 	{
-		pCharacter->UnGhost();
+		pCharacter->GetAI()->GetBrain()->Set_InvalidatePlan(true);
+		pCharacter->GetAI()->GetBrain()->Set_InvalidatePath(true);
 	}
 }
 
@@ -3950,6 +3795,161 @@ void TGame::UnghostNearestCharacterToPlayer() // FUNCTION: SHH 0x101cc5a0
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// TGame::WoundNearestCharacterToPlayer
+void TGame::WoundNearestCharacterToPlayer() // FUNCTION: SHH 0x101cc4f0
+{
+	ICharacter* pCharacter = GetNearestCharacterToCamera(false, !IStandard->base.pIF->pDynamicParams->bKillAlliesWhenUsingShiftK, false);
+	if (pCharacter)
+	{
+		float health = pCharacter->Health_Get();
+		if (health > 1.0f)
+		{
+			pCharacter->Health_Change(1.0f - health, false, 0);
+
+			pCharacter->TriggerToSequence(0, "R_OnBack", 0.0f, 0, false, 1.0f, false);
+		}
+	}
+}
+void TGame::UnghostNearestCharacterToPlayer() // FUNCTION: SHH 0x101cc5a0
+{
+	ICharacter* pCharacter = GetNearestCharacterToCamera(true, false, false);
+	if (pCharacter)
+	{
+		pCharacter->UnGhost();
+	}
+}
+
+// TGame::UnghostAllCharacters
+void TGame::UnghostAllCharacters() // FUNCTION: SHH 0x101cc5e0
+{
+	if (m_pManagerObject)
+	{
+		TArray<IObject *> dCharacter;
+
+		TGO::List_GetNearObject(dCharacter, TProximity(), ICharacter::GetClassScriptDef(), true, 1, true);
+
+		for (int i = 0; i < dCharacter.Length(); i++)
+		{
+			ICharacter* pCharacter = rtti_cast<ICharacter>(dCharacter[i]);
+
+			if (pCharacter && pCharacter->Ghosted())
+				pCharacter->UnGhost();
+		}
+	}
+}
 
 void TGame::ToggleAllAICharsFreeze() // FUNCTION: SHH 0x101cc700 // Verify the dynamic AI flag toggle.
 {
@@ -4087,26 +4087,26 @@ bool TGame::ShouldUseLoadingScreen() // FUNCTION: SHH 0x101ccfd0 // Verify null 
 
 	return false;
 }
+// TGame::StartLoadingScreenIfEnabled
+bool TGame::StartLoadingScreenIfEnabled() // FUNCTION: SHH 0x101cd010
+{
+	bool bUseLoadingScreen = ShouldUseLoadingScreen();
 
+	if (bUseLoadingScreen)
+	{
+		TGameLoadLog::SetEnabled(false);
+		if (!_UI::ILoadingScreenManager::LoadingScreen_IsGameLoading())
+		{
+			_UI::ILoadingScreenManager::LoadingScreen_Start();
+		}
+	}
+	else
+	{
+		TGameLoadLog::SetEnabled(IStandard->base.pIF->pStaticParams->strLoadingParams.Length() == 0);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bUseLoadingScreen;
+}
 
 void TGame::PumpRendererForSynch(unsigned int nFrames) // FUNCTION: SHH 0x101cd080
 {
@@ -4300,20 +4300,20 @@ bool TGame::PreCacheGlobalBegin() // FUNCTION: SHH 0x101cdaf0
 	m_bInGlobalPrecache = true;
 	return true;
 }
+// TGame::PreCacheGlobalEnd
+bool TGame::PreCacheGlobalEnd() // STUB: SHH 0x101cdb10 // Retail reads a TString at TStaticParams PC +0x184 (taken as createPakMode, X360 +0x178); the PC layout of TStaticParams is open.
+{
+	IStandard->base.pIF->pRes->EndGlobalPreCachePhase();
 
+	if (!IStandard->base.pIF->pStaticParams || IStandard->base.pIF->pStaticParams->createPakMode.IsEmpty())
+	{
 
+		IStandard->base.pIF->pRes->LoadGlobalResources();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	m_bInGlobalPrecache = false;
+	return true;
+}
 // TGame::PreCacheBegin
 bool TGame::PreCacheBegin() // FUNCTION: SHH 0x101cdba0
 {
@@ -4324,6 +4324,1501 @@ bool TGame::PreCacheEnd() // FUNCTION: SHH 0x101cdbb0
 {
 	return true;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// TGame::PreMapStart
+bool TGame::PreMapStart(const TStartupParameters& params) // FUNCTION: SHH 0x101d0890
+{
+
+
+
+	unsigned int flags = 0;
+	if (m_bFirstLoad)
+		flags |= IObject::MAPFLAG_FIRSTMAP;
+	for (unsigned int i = 0, size = m_dSingleton.Length(); i < size; i++)
+	{
+
+		m_dSingleton[i]->Singleton_OnMapEvent(params.pLoadMap, IObject::MAPEVENT_PreStart, flags);
+	}
+	TStandardPersistent::Get(false)->Singleton_OnMapEvent(params.pLoadMap, IObject::MAPEVENT_PreStart, flags);
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// TGame::AttemptToFreePhysicsMemory
+void TGame::AttemptToFreePhysicsMemory() // FUNCTION: SHH 0x101d0c60
+{
+
+
+
+
+	for (int i = gGame->m_pManagerObject->QueryObjects().Length() - 1; i >= 0; i--)
+	{
+		IObject* pObject = gGame->m_pManagerObject->QueryObjects().At(i);
+		if (!pObject || pObject->WaitingForDeletion())
+			continue;
+
+
+
+
+
+		if (pObject->managerFlags & MANAGERFLAG_UNK100)
+		{
+
+			IObject* pPhysicsObject = pObject;
+
+			if (pPhysicsObject->m_health.current == 0.0f || pPhysicsObject->m_health.isDead)
+				gGame->m_pManagerObject->Delete(pPhysicsObject);
+		}
+	}
+
+
+
+
+}
+
+bool TGame::InitDebug() // STUB: SHH 0x101d0d40 // Partial: registers console commands and debug displays; cvars and exact ordering remain open.
+{
+	TConsoleInterface::TCommandContainer& cmds = IStandard->base.pIF->lpConsole->Commands();
+	cmds.AddCommand("setbind", new TConsoleCommandSetBind());
+	cmds.AddCommand("addbind", new TConsoleCommandAddBind());
+	cmds.AddCommand("setconfig", new TConsoleCommandSetConfig());
+	cmds.AddCommand("quit", new TConsoleCommandQuit());
+	cmds.AddCommand("event", new TConsoleCommandEvent());
+	cmds.AddCommand("spawn", new TConsoleCommandSpawn());
+	cmds.AddCommand("delete", new TConsoleCommandDelete());
+	cmds.AddCommand("rumble", new TConsoleCommandRumble());
+	cmds.AddCommand("rumblescale", new TConsoleCommandRumbleScale());
+	cmds.AddCommand("testcondition", new TConsoleCommandTestCondition());
+	cmds.AddCommand("kill", new TConsoleCommandKill());
+	cmds.AddCommand("killall", new TConsoleCommandKillAll());
+	cmds.AddCommand("changemap", new TConsoleCommandChangeMap());
+	cmds.AddCommand("reload", new TConsoleCommandReload());
+	cmds.AddCommand("nextmap", new TConsoleCommandNextmap());
+	cmds.AddCommand("say", new TConsoleCommandSay());
+	cmds.AddCommand("video", new TConsoleCommandVideo());
+	cmds.AddCommand("watch", new TConsoleCommandWatch());
+	cmds.AddCommand("cutscene", new TConsoleCommandCutscene());
+	cmds.AddCommand("die", new TConsoleCommandDie());
+	cmds.AddCommand("god", new TConsoleCommandGod());
+	cmds.AddCommand("warp", new TConsoleCommandWarp());
+	cmds.AddCommand("loginstances", new TConsoleCommandLogInstances());
+	cmds.AddCommand("bugsave", new TConsoleCommandBugsave());
+	cmds.AddCommand("bugload", new TConsoleCommandBugload());
+	cmds.AddCommand("logobjectmem", new TConsoleCommandLogObjectMem());
+	cmds.AddCommand("logmem", new TConsoleCommandLogMem());
+	cmds.AddCommand("logcharmem", new TConsoleCommandLogCharMem());
+	cmds.AddCommand("logclass", new TConsoleCommandLogClass());
+	cmds.AddCommand("crash", new TConsoleCommandCrash());
+	cmds.AddCommand("executescript", new TConsoleCommandExecuteScript());
+	cmds.AddCommand("executescripttarget", new TConsoleCommandExecuteScriptTarget());
+	cmds.AddCommand("setprop", new TConsoleCommandSetProp());
+	cmds.AddCommand("trigger", new TConsoleCommandTrigger());
+	cmds.AddCommand("animstate", new TConsoleCommandAnimState());
+	cmds.AddCommand("startfunctionprofiler", new TConsoleCommandStartFunctionProfiler());
+	cmds.AddCommand("netsimulator", new TConsoleCommandNetSimulator());
+	cmds.AddCommand("netchat", new TConsoleCommandNetChat());
+	cmds.AddCommand("fastcap", new TConsoleCommandFastCAP());
+	cmds.AddCommand("reloadtable", new TConsoleCommandReloadTable());
+	cmds.AddCommand("reloadweapon", new TConsoleCommandReloadWeapon());
+	cmds.AddCommand("reloadcameras", new TConsoleCommandReloadCameras());
+	cmds.AddCommand("reloadai", new TConsoleCommandReloadAI());
+	cmds.AddCommand("variableoutput", new TConsoleCommandVariableOutput());
+	cmds.AddCommand("setcameraframe", new TConsoleCommandSetCameraFrame());
+	cmds.AddCommand("wound", new TConsoleCommandWound());
+	cmds.AddCommand("imsinterrupt", new TConsoleCommandIMSInterrupt());
+	cmds.AddCommand("imsgenscriptbind", new TConsoleCommandIMSGenScriptBind());
+	cmds.AddCommand("tick", new TConsoleCommandTick());
+	cmds.AddCommand("ghost", new TConsoleCommandGhost());
+	cmds.AddCommand("reloadpackage", new TConsoleCommandReloadPackage());
+	cmds.AddCommand("reverbpreset", new TConsoleCommandReverbPreset());
+	cmds.AddCommand("reloadmap", new TConsoleCommandReloadMap());
+	cmds.AddCommand("startsequenceeditor", new TConsoleCommandStartSequenceEditor());
+	cmds.AddCommand("addammotoweapon", new TConsoleCommandAddAmmoToWeapon());
+	cmds.AddCommand("trans", new TConsoleTrans());
+	cmds.AddCommand("transtarget", new TConsoleTransTarget());
+	cmds.AddCommand("dismember", new TConsoleDismember());
+	cmds.AddCommand("logstrings", new TConsoleLogStrings());
+	cmds.AddCommand("profile", new TConsoleProfile());
+	cmds.AddCommand("moveto", new TConsoleMoveto());
+	cmds.AddCommand("face", new TConsoleFace());
+	cmds.AddCommand("lockstream", new TConsoleLockStream());
+	cmds.AddCommand("playcin", new TConsoleCommnadPlaycin());
+
+	TConsoleInterface* pCon = IStandard->base.pIF->lpConsole;
+	pCon->AddDebugDisplay("ActiveCharacters", new TConsoleDebugDisplayActiveCharacters(), 0, 0, false, false);
+	pCon->AddDebugDisplay("LayeredAnim", new TConsoleLayeredAnimationDebugInfo(), 0, 0, false, false);
+	pCon->AddDebugDisplay("AIInfo", new TConsoleDebugDisplayAIInfo(), 0, 0, false, false);
+	pCon->AddDebugDisplay("GOAP", new TConsoleDebugDisplayGOAP(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Standard", new TConsoleDebugDisplayStandard(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Sleep", new TConsoleDebugDisplaySleep(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Reaction", new TConsoleDebugDisplayReaction(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Input", new TConsoleDebugInput(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Music", new TConsoleDebugDisplayMusic(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Cinematics", new TConsoleDebugDisplayCinematics(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Camera", new TConsoleDebugDisplayCamera(), 0, 0, false, false);
+	pCon->AddDebugDisplay("CameraControl", new TConsoleDebugDisplayCameraControl(), 0, 0, false, false);
+	pCon->AddDebugDisplay("CharacterManager", new TConsoleDebugDisplayCharacterManager(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Chunks", new TConsoleDebugDisplayChunks(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Dialogue", new TConsoleDebugDisplayDialogue(), 0, 0, false, false);
+	pCon->AddDebugDisplay("HeadTracking", new TConsoleDebugDisplayHeadTracking(), 0, 0, false, false);
+	pCon->AddDebugDisplay("FacialAnimation", new TConsoleDebugDisplayFacialAnimation(), 0, 0, false, false);
+	pCon->AddDebugDisplay("CinematicEvents", new TConsoleDebugDisplayCinematicEvents(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Damage", new TConsoleDebugDisplayDamage(), 0, 0, false, false);
+	pCon->AddDebugDisplay("ScriptTime", new TConsoleDebugDisplayScriptTime(), 0, 0, false, false);
+	pCon->AddDebugDisplay("RenderTime", new TConsoleDebugDisplayRenderTime(), 0, 0, false, false);
+	pCon->AddDebugDisplay("TickTime", new TConsoleDebugDisplayTickTime(), 0, 0, false, false);
+	pCon->AddDebugDisplay("CharPhysics", new TConsoleDebugDisplayCharPhysics(), 0, 0, false, false);
+	pCon->AddDebugDisplay("DialogLoad", new TConsoleDebugDisplayDialogLoad(), 0, 0, false, false);
+	pCon->AddDebugDisplay("SKUMemory", new TConsoleDebugSKUMemory(), 0, 0, false, false);
+	pCon->AddDebugDisplay("GPUPerf", new TConsoleDebugGPUPerfTracking(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Streaming", new TConsoleDebugDisplayStreaming(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Gamma", new TConsoleDebugDisplayGamma(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Spawner", new TConsoleDebugDisplaySpawner(), 0, 0, false, false);
+	pCon->AddDebugDisplay("Trace", new TConsoleDebugDisplayTrace(), 0, 0, false, false);
+	pCon->AddDebugDisplay("LightTime", new TConsoleDebugDisplayLightTime(), 0, 0, false, false);
+	pCon->AddDebugDisplay("ParticleProfile", new TConsoleDebugDisplayParticleProfile(), 0, 0, false, false);
+	pCon->AddDebugDisplay("ProfileMeshes", new TConsoleDebugDisplayProfileMeshes(), 0, 0, false, false);
+	pCon->AddDebugDisplay("StreamCinematic", new TConsoleDebugDisplayStreamCinematic(), 0, 0, false, false);
+	pCon->AddDebugDisplay("DebugInfo", new TConsoleSimpleDebugDisplayDebugInfo(), 0, 0, false, false);
+	pCon->AddDebugDisplay("BoneGroup", new TBoneGroupConsoleDisplay(), 0, 0, false, false);
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 #include "StdDynArray.hpp"
 #include "IPoint.h"
@@ -4538,114 +6033,6 @@ template void TArray<TSpecialFXXMLPreCacher::TWeatherTextures*>::Erase(TSpecialF
 
 // FUNCTION: SHH 0x101e5ad0 ??$rtti_cast@UICinematicLoader@@@@YAPAUICinematicLoader@@PAUTRTTI@@@Z // Verify the emitted RTTI cast.
 template ICinematicLoader* rtti_cast<ICinematicLoader>(TRTTI*);
-
-bool TGame::InitDebug() // STUB: SHH 0x101d0d40 // Partial: registers console commands and debug displays; cvars and exact ordering remain open.
-{
-	TConsoleInterface::TCommandContainer& cmds = IStandard->base.pIF->lpConsole->Commands();
-	cmds.AddCommand("setbind", new TConsoleCommandSetBind());
-	cmds.AddCommand("addbind", new TConsoleCommandAddBind());
-	cmds.AddCommand("setconfig", new TConsoleCommandSetConfig());
-	cmds.AddCommand("quit", new TConsoleCommandQuit());
-	cmds.AddCommand("event", new TConsoleCommandEvent());
-	cmds.AddCommand("spawn", new TConsoleCommandSpawn());
-	cmds.AddCommand("delete", new TConsoleCommandDelete());
-	cmds.AddCommand("rumble", new TConsoleCommandRumble());
-	cmds.AddCommand("rumblescale", new TConsoleCommandRumbleScale());
-	cmds.AddCommand("testcondition", new TConsoleCommandTestCondition());
-	cmds.AddCommand("kill", new TConsoleCommandKill());
-	cmds.AddCommand("killall", new TConsoleCommandKillAll());
-	cmds.AddCommand("changemap", new TConsoleCommandChangeMap());
-	cmds.AddCommand("reload", new TConsoleCommandReload());
-	cmds.AddCommand("nextmap", new TConsoleCommandNextmap());
-	cmds.AddCommand("say", new TConsoleCommandSay());
-	cmds.AddCommand("video", new TConsoleCommandVideo());
-	cmds.AddCommand("watch", new TConsoleCommandWatch());
-	cmds.AddCommand("cutscene", new TConsoleCommandCutscene());
-	cmds.AddCommand("die", new TConsoleCommandDie());
-	cmds.AddCommand("god", new TConsoleCommandGod());
-	cmds.AddCommand("warp", new TConsoleCommandWarp());
-	cmds.AddCommand("loginstances", new TConsoleCommandLogInstances());
-	cmds.AddCommand("bugsave", new TConsoleCommandBugsave());
-	cmds.AddCommand("bugload", new TConsoleCommandBugload());
-	cmds.AddCommand("logobjectmem", new TConsoleCommandLogObjectMem());
-	cmds.AddCommand("logmem", new TConsoleCommandLogMem());
-	cmds.AddCommand("logcharmem", new TConsoleCommandLogCharMem());
-	cmds.AddCommand("logclass", new TConsoleCommandLogClass());
-	cmds.AddCommand("crash", new TConsoleCommandCrash());
-	cmds.AddCommand("executescript", new TConsoleCommandExecuteScript());
-	cmds.AddCommand("executescripttarget", new TConsoleCommandExecuteScriptTarget());
-	cmds.AddCommand("setprop", new TConsoleCommandSetProp());
-	cmds.AddCommand("trigger", new TConsoleCommandTrigger());
-	cmds.AddCommand("animstate", new TConsoleCommandAnimState());
-	cmds.AddCommand("startfunctionprofiler", new TConsoleCommandStartFunctionProfiler());
-	cmds.AddCommand("netsimulator", new TConsoleCommandNetSimulator());
-	cmds.AddCommand("netchat", new TConsoleCommandNetChat());
-	cmds.AddCommand("fastcap", new TConsoleCommandFastCAP());
-	cmds.AddCommand("reloadtable", new TConsoleCommandReloadTable());
-	cmds.AddCommand("reloadweapon", new TConsoleCommandReloadWeapon());
-	cmds.AddCommand("reloadcameras", new TConsoleCommandReloadCameras());
-	cmds.AddCommand("reloadai", new TConsoleCommandReloadAI());
-	cmds.AddCommand("variableoutput", new TConsoleCommandVariableOutput());
-	cmds.AddCommand("setcameraframe", new TConsoleCommandSetCameraFrame());
-	cmds.AddCommand("wound", new TConsoleCommandWound());
-	cmds.AddCommand("imsinterrupt", new TConsoleCommandIMSInterrupt());
-	cmds.AddCommand("imsgenscriptbind", new TConsoleCommandIMSGenScriptBind());
-	cmds.AddCommand("tick", new TConsoleCommandTick());
-	cmds.AddCommand("ghost", new TConsoleCommandGhost());
-	cmds.AddCommand("reloadpackage", new TConsoleCommandReloadPackage());
-	cmds.AddCommand("reverbpreset", new TConsoleCommandReverbPreset());
-	cmds.AddCommand("reloadmap", new TConsoleCommandReloadMap());
-	cmds.AddCommand("startsequenceeditor", new TConsoleCommandStartSequenceEditor());
-	cmds.AddCommand("addammotoweapon", new TConsoleCommandAddAmmoToWeapon());
-	cmds.AddCommand("trans", new TConsoleTrans());
-	cmds.AddCommand("transtarget", new TConsoleTransTarget());
-	cmds.AddCommand("dismember", new TConsoleDismember());
-	cmds.AddCommand("logstrings", new TConsoleLogStrings());
-	cmds.AddCommand("profile", new TConsoleProfile());
-	cmds.AddCommand("moveto", new TConsoleMoveto());
-	cmds.AddCommand("face", new TConsoleFace());
-	cmds.AddCommand("lockstream", new TConsoleLockStream());
-	cmds.AddCommand("playcin", new TConsoleCommnadPlaycin());
-
-	TConsoleInterface* pCon = IStandard->base.pIF->lpConsole;
-	pCon->AddDebugDisplay("ActiveCharacters", new TConsoleDebugDisplayActiveCharacters(), 0, 0, false, false);
-	pCon->AddDebugDisplay("LayeredAnim", new TConsoleLayeredAnimationDebugInfo(), 0, 0, false, false);
-	pCon->AddDebugDisplay("AIInfo", new TConsoleDebugDisplayAIInfo(), 0, 0, false, false);
-	pCon->AddDebugDisplay("GOAP", new TConsoleDebugDisplayGOAP(), 0, 0, false, false);
-	pCon->AddDebugDisplay("Standard", new TConsoleDebugDisplayStandard(), 0, 0, false, false);
-	pCon->AddDebugDisplay("Sleep", new TConsoleDebugDisplaySleep(), 0, 0, false, false);
-	pCon->AddDebugDisplay("Reaction", new TConsoleDebugDisplayReaction(), 0, 0, false, false);
-	pCon->AddDebugDisplay("Input", new TConsoleDebugInput(), 0, 0, false, false);
-	pCon->AddDebugDisplay("Music", new TConsoleDebugDisplayMusic(), 0, 0, false, false);
-	pCon->AddDebugDisplay("Cinematics", new TConsoleDebugDisplayCinematics(), 0, 0, false, false);
-	pCon->AddDebugDisplay("Camera", new TConsoleDebugDisplayCamera(), 0, 0, false, false);
-	pCon->AddDebugDisplay("CameraControl", new TConsoleDebugDisplayCameraControl(), 0, 0, false, false);
-	pCon->AddDebugDisplay("CharacterManager", new TConsoleDebugDisplayCharacterManager(), 0, 0, false, false);
-	pCon->AddDebugDisplay("Chunks", new TConsoleDebugDisplayChunks(), 0, 0, false, false);
-	pCon->AddDebugDisplay("Dialogue", new TConsoleDebugDisplayDialogue(), 0, 0, false, false);
-	pCon->AddDebugDisplay("HeadTracking", new TConsoleDebugDisplayHeadTracking(), 0, 0, false, false);
-	pCon->AddDebugDisplay("FacialAnimation", new TConsoleDebugDisplayFacialAnimation(), 0, 0, false, false);
-	pCon->AddDebugDisplay("CinematicEvents", new TConsoleDebugDisplayCinematicEvents(), 0, 0, false, false);
-	pCon->AddDebugDisplay("Damage", new TConsoleDebugDisplayDamage(), 0, 0, false, false);
-	pCon->AddDebugDisplay("ScriptTime", new TConsoleDebugDisplayScriptTime(), 0, 0, false, false);
-	pCon->AddDebugDisplay("RenderTime", new TConsoleDebugDisplayRenderTime(), 0, 0, false, false);
-	pCon->AddDebugDisplay("TickTime", new TConsoleDebugDisplayTickTime(), 0, 0, false, false);
-	pCon->AddDebugDisplay("CharPhysics", new TConsoleDebugDisplayCharPhysics(), 0, 0, false, false);
-	pCon->AddDebugDisplay("DialogLoad", new TConsoleDebugDisplayDialogLoad(), 0, 0, false, false);
-	pCon->AddDebugDisplay("SKUMemory", new TConsoleDebugSKUMemory(), 0, 0, false, false);
-	pCon->AddDebugDisplay("GPUPerf", new TConsoleDebugGPUPerfTracking(), 0, 0, false, false);
-	pCon->AddDebugDisplay("Streaming", new TConsoleDebugDisplayStreaming(), 0, 0, false, false);
-	pCon->AddDebugDisplay("Gamma", new TConsoleDebugDisplayGamma(), 0, 0, false, false);
-	pCon->AddDebugDisplay("Spawner", new TConsoleDebugDisplaySpawner(), 0, 0, false, false);
-	pCon->AddDebugDisplay("Trace", new TConsoleDebugDisplayTrace(), 0, 0, false, false);
-	pCon->AddDebugDisplay("LightTime", new TConsoleDebugDisplayLightTime(), 0, 0, false, false);
-	pCon->AddDebugDisplay("ParticleProfile", new TConsoleDebugDisplayParticleProfile(), 0, 0, false, false);
-	pCon->AddDebugDisplay("ProfileMeshes", new TConsoleDebugDisplayProfileMeshes(), 0, 0, false, false);
-	pCon->AddDebugDisplay("StreamCinematic", new TConsoleDebugDisplayStreamCinematic(), 0, 0, false, false);
-	pCon->AddDebugDisplay("DebugInfo", new TConsoleSimpleDebugDisplayDebugInfo(), 0, 0, false, false);
-	pCon->AddDebugDisplay("BoneGroup", new TBoneGroupConsoleDisplay(), 0, 0, false, false);
-	return true;
-}
 
 // Console command and debug display methods emitted by GameExec.obj:
 // FUNCTION: SHH 0x101de8c0 ?GetUsage@TConsoleCommand@@UBEABUTString@@XZ

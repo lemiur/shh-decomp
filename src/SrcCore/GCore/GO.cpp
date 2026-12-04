@@ -19,6 +19,13 @@
 #include "../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
 #include "GObjects/GPhysicsData.h"
 #include "GObjects/ICutscene.h"
+#include "GameUI.h"
+#include "GameMapManager.h"
+#include "GObjects/CommandManager.h"
+#include "../../Slayer/Engine/eShellManager/gamemanager.h"
+#include "GObjects/IStreamedCinematicManager.h"
+#include "GObjects/ICharacter.h"
+#include "TFontManager.h"
 
 float TGO::s_streamCinematicTime = 0.0f;
 bool TGO::s_hudEnabled = true;
@@ -31,15 +38,213 @@ static inline TEInterface* IEngine()
 	return IStandard->base.pIF;
 }
 
+namespace
+{
+	enum { MultiplayerClient = 1, MultiplayerServer = 2 };
+}
+
+bool Editor_GetMapName(TString& name);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGO::CreateFontManager() // FUNCTION: SHH 0x10211290
+{
+	if (!m_spFontManager)
+		m_spFontManager = new TFontManager;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 TGameMapManager* TGO::Interface_GameMapManager() // FUNCTION: SHH 0x10211400
 {
 	return gGame->m_pManager_Map;
 }
 
+
+
+ICameraControlManager* TGO::Interface_MasterCamera() // FUNCTION: SHH 0x10211410
+{
+	ASSERT( TGO::GetCamera()->IsTypeOf( GETID( ICameraControlManager ) ) );
+	return static_cast<ICameraControlManager*>(GetCamera());
+}
+
+
+
 TDialogueEngine* TGO::Interface_DialogueEngine() // FUNCTION: SHH 0x10211490
 {
 	return gGame ? gGame->m_pDialogueEngine : 0;
 }
+
+
+
 
 const char* TGO::Interface_GetGameName() // FUNCTION: SHH 0x102114c0
 {
@@ -49,6 +254,8 @@ const char* TGO::Interface_GetGameName() // FUNCTION: SHH 0x102114c0
 		return "";
 }
 
+
+
 const char* TGO::Interface_GetVersionNumber() // FUNCTION: SHH 0x10211510
 {
 	if (gGame && IStandard->base.pIF->pStaticParams)
@@ -57,48 +264,194 @@ const char* TGO::Interface_GetVersionNumber() // FUNCTION: SHH 0x10211510
 		return "";
 }
 
+
+
 const char* TGO::Interface_GetLevelName() // FUNCTION: SHH 0x10211560
 {
 	if (gGame && IStandard->base.pIF->pStaticParams)
 		return *IStandard->base.pIF->pStaticParams->levelName;
 	else
 		return "";
-}
 
+}
 TMapSequencer* TGO::Interface_GetMapSequencer() // FUNCTION: SHH 0x102115a0
 {
 	return IEngine()->pMapSequencer;
 }
-
 unsigned int TGO::GetSceneVersion() // FUNCTION: SHH 0x102115c0
 {
 	return gGame ? gGame->m_sceneVersion : 0;
 }
-
 float TGO::QueryTargetLOD() // FUNCTION: SHH 0x102115f0
 {
 	return gGame ? gGame->m_targetLOD : 1.0f;
 }
+
+
+
+
+
+
+
+void TGO::UIMessage(const char* message, bool warning, float messageAdjustTime, const TRGBA& color, bool treatAsGameplay) // FUNCTION: SHH 0x10211630
+{
+	if (!gGame || !gGame->m_pUI)
+		return;
+
+	if (warning && color == TRGBA(1.0f, 1.0f, 0.0f, 0.0f))
+		gGame->m_pUI->Message_Warning(message);
+	else
+		gGame->m_pUI->Message_Timed(message, messageAdjustTime + 2.0, color, treatAsGameplay);
+}
+
+
 
 void TGO::UIMessage(const TString& message, bool warning, float messageAdjustTime, const TRGBA& color, bool treatAsGameplay) // FUNCTION: SHH 0x102116f0
 {
 	UIMessage(*message, warning, messageAdjustTime, color, treatAsGameplay);
 }
 
+
+
+
+void TGO::UIAddReaction(const TReactionDesc& desc) // FUNCTION: SHH 0x10211720
+{
+	gGame->m_pUI->AddReaction(desc);
+}
+
+
+
+TReactionDescDetailed& TGO::GetDetailedReaction() // FUNCTION: SHH 0x10211740
+{
+	return gGame->m_pUI->GetDetailedReaction();
+}
+
+
+
+
+void TGO::UIGameInfo(const TString& text, bool add) // FUNCTION: SHH 0x10211750
+{
+	if (add)
+		gGame->m_dDisplayGameInfo.Add(const_cast<TString*>(&text));
+	else
+		gGame->m_dDisplayGameInfo.RemoveItem(const_cast<TString*>(&text));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGO::ScaleTime(float timeScale, int rampUpTicks, int holdTicks, int rampDownTicks) // FUNCTION: SHH 0x10211b70
+{
+	ASSERTMSG(timeScale >= 0 && timeScale <= 1000.0f, TErrorString("timeScale has scale %f which must be between 0 and 1000.", timeScale));
+	gGame->m_pManagerTime->ScaleTime(timeScale, rampUpTicks, holdTicks, rampDownTicks);
+}
+
+
+
 void TGO::TimeScaleReset() // FUNCTION: SHH 0x10211c50
 {
 	gGame->m_pManagerTime->ResetTimeScale();
 }
+
+
+
+void TGO::TimeScalePush(int nInterpTicks, float scaleTimeSpeed) // FUNCTION: SHH 0x10211c70
+{
+	ASSERTMSG(scaleTimeSpeed >= 0 && scaleTimeSpeed <= 1000.0f, TErrorString("TimeScalePush has scale %f which must be between 0 and 1000.", scaleTimeSpeed));
+	gGame->m_pManagerTime->TimeScalePush(nInterpTicks, scaleTimeSpeed);
+}
+
+
 
 void TGO::TimeScalePop(int nInterpTicks) // FUNCTION: SHH 0x10211d50
 {
 	gGame->m_pManagerTime->TimeScalePop(nInterpTicks);
 }
 
+
+
 void TGO::TimeScaleSetOneTick(float fScale) // FUNCTION: SHH 0x10211d70
 {
 	gGame->m_pManagerTime->TimeScaleSetOneTick(fScale);
 }
+
 
 float TGO::TimeScaleGet() // FUNCTION: SHH 0x10211da0
 {
@@ -107,12 +460,14 @@ float TGO::TimeScaleGet() // FUNCTION: SHH 0x10211da0
 	return 1.0f;
 }
 
+
 float TGO::TimeGetTotalElapsed() // FUNCTION: SHH 0x10211de0
 {
 	if (gGame && gGame->m_pManagerTime)
 		return gGame->m_pManagerTime->totalElapsedGameTime;
 	return 1.0f;
 }
+
 
 float TGO::TimeGetTotalElapsedWithPause() // FUNCTION: SHH 0x10211e10
 {
@@ -121,6 +476,11 @@ float TGO::TimeGetTotalElapsedWithPause() // FUNCTION: SHH 0x10211e10
 	return 1.0f;
 }
 
+
+
+
+
+
 bool TGO::InShellMode() // FUNCTION: SHH 0x10211e40
 {
 	if (IEngine()->pMapSequencer)
@@ -128,10 +488,99 @@ bool TGO::InShellMode() // FUNCTION: SHH 0x10211e40
 	return true;
 }
 
+
+bool TGO::Map_IsValid() // FUNCTION: SHH 0x10211e80
+{
+	if (RunningEditor())
+	{
+		TString name;
+		return Editor_GetMapName(name);
+	}
+
+
+	return gGame->m_pManager_Map->Query_IsValid();
+}
+
+
+bool TGO::Map_QueryName(TString& dst) // FUNCTION: SHH 0x10211f00
+{
+	if (RunningEditor())
+		return Editor_GetMapName(dst);
+
+
+
+
+	return gGame->m_pManager_Map->Query_Name(dst);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TArray<TString>& TGO::GetCurrentLaunchParameterList() // FUNCTION: SHH 0x10212060
+{
+	return IEngine()->Game()->GetCurrentParameterList();
+}
+
+
+
+
+void TGO::WakeObject(IObject* pObject) // FUNCTION: SHH 0x10212080
+{
+	if (pObject->m_sleepData.Asleep())
+	{
+		pObject->m_sleepData.asleep = false;
+		if (gGame && gGame->m_pManagerObject) gGame->m_pManagerObject->AddToDirtySectorList(pObject);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool TGO::RunningEngine() // FUNCTION: SHH 0x10212210
 {
 	return !IEngine()->bSlayEd;
 }
+
 
 bool TGO::RunningEditor() // FUNCTION: SHH 0x10212240
 {
@@ -152,60 +601,121 @@ bool TGO::IsMapUnloading() // FUNCTION: SHH 0x102122c0 // Awaiting byte verifica
 	return !gGame->m_pManagerObject || gGame->m_pManagerObject->m_isMapUnloading;
 }
 
+
+
+
+
+
+
+
 void TGO::RandSeed(unsigned int seed) // FUNCTION: SHH 0x10212320
 {
 	TRandom::Seed(seed);
 }
+
+
 
 float TGO::Rand(float max) // FUNCTION: SHH 0x10212340
 {
 	return TRandom::Rand(max);
 }
 
+
 float TGO::RandUnit() // FUNCTION: SHH 0x10212360
 {
 	return TRandom::RandUnit();
 }
+
 
 int TGO::RandInt(int max) // FUNCTION: SHH 0x10212370
 {
 	return TRandom::RandInt(max);
 }
 
+
+
 float TGO::RandInRange(float min, float max) // FUNCTION: SHH 0x10212390
 {
 	return TRandom::RandInRange(min, max);
 }
+
+
 
 float TGO::RandPlusMinus(float baseline, float percent) // FUNCTION: SHH 0x102123b0
 {
 	return TRandom::RandPlusMinus(baseline, percent);
 }
 
+
+
 TVector TGO::RandInRange(const TVector& min, const TVector& max) // FUNCTION: SHH 0x102123d0
 {
 	return TRandom::RandInRange(min, max);
 }
+
 
 TVector2 TGO::RandNormal2() // FUNCTION: SHH 0x102123f0
 {
 	return TRandom::RandNormal2();
 }
 
+
 TVector TGO::RandNormal() // FUNCTION: SHH 0x10212410
 {
 	return TRandom::RandNormal();
 }
+
+
 
 TVector2 TGO::RandInUnitCircle() // FUNCTION: SHH 0x10212430
 {
 	return TRandom::RandInUnitCircle();
 }
 
+
+
+
 TVector TGO::RandInUnitSphere() // FUNCTION: SHH 0x10212450
 {
 	return TRandom::RandInUnitSphere();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGO::Transform_GetDelta(const TMatrix4& matrixFrom, const TMatrix4& matrixTo, TVector& output_delta, TRotation& output_rotation) // FUNCTION: SHH 0x10212640
+{
+	TMatrix3 matrix3PrevInverse;
+	TMatrix3 matrix3Current = *matrixTo.Get_Matrix3();
+	Matrix3Inverse(&matrix3PrevInverse, matrixFrom.Get_Matrix3());
+	TMatrix3 matrix3Delta = matrix3PrevInverse * matrix3Current;
+
+	output_rotation.Set(matrix3Delta);
+	output_delta = matrixTo.rl - matrixFrom.rl;
+}
+
+
+
+
+
 
 float TGO::GetElapsedTimeThisFrame() // FUNCTION: SHH 0x10212790
 {
@@ -214,12 +724,14 @@ float TGO::GetElapsedTimeThisFrame() // FUNCTION: SHH 0x10212790
 	return 0.0f;
 }
 
+
 float TGO::GetTotalElapsedGameTime() // FUNCTION: SHH 0x102127b0
 {
 	if (gGame)
 		return gGame->m_pManagerTime->totalElapsedGameTime;
 	return 0.0f;
 }
+
 
 float TGO::GetTotalElapsedGameTimeWithPause() // FUNCTION: SHH 0x102127d0
 {
@@ -228,6 +740,7 @@ float TGO::GetTotalElapsedGameTimeWithPause() // FUNCTION: SHH 0x102127d0
 	return 0.0f;
 }
 
+
 bool TGO::InTimeFreezeMode() // FUNCTION: SHH 0x102127f0
 {
 	if (gGame)
@@ -235,11 +748,13 @@ bool TGO::InTimeFreezeMode() // FUNCTION: SHH 0x102127f0
 	return false;
 }
 
+
 void TGO::SetTimeFreezeMode(bool bOn) // FUNCTION: SHH 0x10212810
 {
 	if (gGame)
 		gGame->m_pManagerTime->inTimeFreezeMode = bOn;
 }
+
 
 float TGO::Time_GetTrueElapsed() // FUNCTION: SHH 0x10212830
 {
@@ -248,10 +763,12 @@ float TGO::Time_GetTrueElapsed() // FUNCTION: SHH 0x10212830
 	return 0.0f;
 }
 
+
 bool TGO::FullFrameHasElapsed() // FUNCTION: SHH 0x10212860
 {
 	return gGame->m_fullFrameElapsed;
 }
+
 
 float TGO::Time_GetModifiedElapsed() // FUNCTION: SHH 0x10212870
 {
@@ -260,6 +777,7 @@ float TGO::Time_GetModifiedElapsed() // FUNCTION: SHH 0x10212870
 	return 0.0f;
 }
 
+
 TIMER_HANDLE TGO::TimerBegin() // FUNCTION: SHH 0x102128a0
 {
 	TIMER_HANDLE handle;
@@ -267,38 +785,135 @@ TIMER_HANDLE TGO::TimerBegin() // FUNCTION: SHH 0x102128a0
 	return handle;
 }
 
+
+
+
+
 float TGO::TimerElapsed(const TIMER_HANDLE& handle) // FUNCTION: SHH 0x102128c0
 {
 	return TTimerManager::GetClocksDeltaAndConvertMs(handle.mark);
 }
 
+
+
 float TGO::TimerElapsedAndReset(TIMER_HANDLE& handle) // FUNCTION: SHH 0x102128e0
 {
+
 	unsigned __int64 prev = handle.mark;
+
+
 	handle.mark = TTimerManager::GetClocks();
+
+
 	return TTimerManager::ConvertDeltaClocksToMs(handle.mark, prev);
 }
+
 
 void TGO::CreateObjectTimer(IObject* pObject, int handle, int milisecondDelay, bool continuallyRepeat) // FUNCTION: SHH 0x10212920
 {
 	TManager_Object::CreateObjectTimer(pObject, handle, milisecondDelay, continuallyRepeat);
 }
 
+
 bool TGO::DestroyObjectTimer(IObject* pObject, int handle) // FUNCTION: SHH 0x10212940
 {
 	return TManager_Object::DestroyObjectTimer(pObject, handle);
 }
+
+
+
+
+
 
 bool TGO::Object_IsPersistent(IObject* pObject) // FUNCTION: SHH 0x10212960
 {
 	return gGame->m_pManagerObject->IsObjectPersistent(pObject);
 }
 
+
 void TGO::Object_UpdateManagerFlags(IObject* pObject, bool bForceUpdate) // FUNCTION: SHH 0x10212980
 {
 	if (gGame && gGame->m_pManagerObject)
 		gGame->m_pManagerObject->UpdateInstanceManagerFlags(pObject, bForceUpdate);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 IObject* TGO::Object_SpawnBegin(TScriptDef* pDef) // FUNCTION: SHH 0x10212f90
 {
@@ -308,11 +923,171 @@ IObject* TGO::Object_SpawnBegin(TScriptDef* pDef) // FUNCTION: SHH 0x10212f90
 	return pObject;
 }
 
+
 bool TGO::Object_SpawnAbort(IObject* pObject) // FUNCTION: SHH 0x10212fd0
 {
 	delete pObject;
 	return true;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TGO::Object_Destroy(IObject* pObject, IObject* pKilledBy, const TGDamage& damage, bool forceDeath) // FUNCTION: SHH 0x102136e0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "Object_Destroy"));
+
+	pObject->Event_ObjectRemoved();
+
+
+
+	TEventParams_Die die;
+	die.m_allowDeath = true;
+	die.m_pKilledBy = pKilledBy;
+	die.m_pDamage = &damage;
+	if (!pObject->Disabled())
+		pObject->Event_Die(die);
+	if (forceDeath || die.m_allowDeath)
+	{
+		Object_Delete(pObject);
+		return true;
+	}
+	return false;
+}
+
+
+void TGO::Object_Delete(IObject* pObject) // FUNCTION: SHH 0x102137e0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "Object_Delete"));
+
+	pObject->Event_Delete();
+
+
+
+
+
+
+
+
+
+	gGame->m_pManagerObject->Delete(pObject);
+}
+
+
+bool TGO::Object_DestroyDelayed(IObject* pObject, float time, const TGDamage& damage) // FUNCTION: SHH 0x102138a0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "Object_DestroyDelayed"));
+
+	TEventParams_InitiateDeath params;
+	params.m_delayTime = time;
+	params.m_disallow = false;
+	params.m_pDamage = &damage;
+	if (!params.m_disallow)
+	{
+
+		if (params.m_delayTime <= 0.0f)
+			Object_Destroy(pObject, 0, damage, false);
+		else
+			TManager_Object::CreateDeathTimer(pObject, (int)(params.m_delayTime * 1000.0), damage);
+		return true;
+	}
+
+	return false;
+}
+
 
 bool TGO::Object_DestroyAllOwned(IObject* pObject) // FUNCTION: SHH 0x102139a0
 {
@@ -321,10 +1096,155 @@ bool TGO::Object_DestroyAllOwned(IObject* pObject) // FUNCTION: SHH 0x102139a0
 	return true;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TVector TGO::GetEyeLocation(IObject* pObject) // FUNCTION: SHH 0x10213bb0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "GetEyeLocation"));
+
+
+	ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
+	if (pCharacter)
+	{
+		TMatrix4 headMat(true);
+		pCharacter->GetHeadBoneWorldMatrix(headMat);
+
+
+
+
+
+
+
+
+		headMat.rl.y += 1.0;
+		ASSERTMSG((headMat.rl).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", headMat.rl.x, headMat.rl.y, headMat.rl.z, __LINE__, __FILE__));
+		return headMat.rl;
+	}
+
+	ASSERTMSG((pObject->Mtx_GetPosition()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", pObject->Mtx_GetPosition().x, pObject->Mtx_GetPosition().y, pObject->Mtx_GetPosition().z, __LINE__, __FILE__));
+	return pObject->Mtx_GetPosition();
+
+}
+
+
+TVector TGO::GetEyeDirection(IObject* pObject) // FUNCTION: SHH 0x10213e80
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "GetEyeLocation"));
+
+
+	ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
+	if (pCharacter)
+	{
+		TMatrix4 headMat(true);
+		pCharacter->GetHeadBoneWorldMatrix(headMat);
+		ASSERTMSG((headMat.rz).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", headMat.rz.x, headMat.rz.y, headMat.rz.z, __LINE__, __FILE__));
+		return headMat.rz;
+	}
+
+	ASSERTMSG((pObject->Mtx_GetWorld().rz).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", pObject->Mtx_GetWorld().rz.x, pObject->Mtx_GetWorld().rz.y, pObject->Mtx_GetWorld().rz.z, __LINE__, __FILE__));
+	return pObject->Mtx_GetWorld().rz;
+}
+
+
+float TGO::GetChestOffset(IObject* pObject) // FUNCTION: SHH 0x10214140
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "GetChestOffset"));
+
+
+	TMatrix4 mat;
+	mat = pObject->Mtx_GetWorld();
+
+	ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
+
+	if (pCharacter)
+	{
+		pCharacter->GetChestBoneWorldMatrix(mat);
+
+		if (mat.rl.IsZero())
+			mat.rl.y = pCharacter->GetPrimaryBoundHeight() * 0.5 + pObject->Mtx_GetPosition().y;
+	}
+
+	return mat.rl.y - pObject->Mtx_GetPosition().y;
+
+}
+
+
+TVector TGO::GetChestLocation(IObject* pObject) // FUNCTION: SHH 0x102142b0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "GetChestLocation"));
+
+	TVector location = pObject->Mtx_GetPosition();
+	location.y += GetChestOffset(pObject);
+	return location;
+}
+
+TVector TGO::GetCenter(IObject* pObject) // FUNCTION: SHH 0x102143d0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "GetCenter"));
+	return pObject->Mtx_GetPosition();
+}
+
+
+void TGO::GetBoundBox(IObject* pObject, TBoundBox& box) // FUNCTION: SHH 0x102144a0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "GetBoundBox"));
+
+	box.m_vMin.Set(-1.0f, -1.0f, -1.0f);
+	box.m_vMax.Set(1.0f, 1.0f, 1.0f);
+}
+
+
+
 IObject* TGO::GetCamera() // FUNCTION: SHH 0x102145a0
 {
 	return (IObject*)GetCameraManager();
 }
+
+
 
 ICameraControlManager* TGO::GetCameraManager() // FUNCTION: SHH 0x102145b0
 {
@@ -344,22 +1264,78 @@ IObject* TGO::GetPlayer() // FUNCTION: SHH 0x102145e0
 			pRet = (IObject*)p->pCharacter;
 	}
 	return pRet;
+
+
+
 }
+
 
 ICharacter* TGO::GetPrimaryCharacter() // FUNCTION: SHH 0x10214630
 {
 	return gGame->GetPrimaryCharacter();
 }
 
+
+
 ICharacter* TGO::GetSecondaryCharacter() // FUNCTION: SHH 0x10214640
 {
 	return gGame->GetSecondaryCharacter();
 }
 
+
+
+void TGO::SetPlayer(ICharacter* player) // FUNCTION: SHH 0x10214650
+{
+	ICharacter* pOldPlayer = TStandardPersistent::Get(false)->pCharacter;
+
+
+	TStandardPersistent::Get(false)->pCharacter = player;
+
+	gGame->m_bNoPlayer = player == 0;
+	if (player)
+	{
+		IInstance::SetPlayerTransform(&player->Mtx_GetWorld());
+	}
+
+
+
+	if (pOldPlayer)
+	{
+		player->SetInputStreamId(pOldPlayer->inputId);
+	}
+	else
+	{
+
+		player->SetInputStreamId(static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream));
+	}
+}
+
+
+
+IObject* TGO::GetObject(int id, bool bIncludeDisabled) // FUNCTION: SHH 0x102146e0
+{
+
+
+
+
+
+
+	if (RunningEditor())
+		return s_pEditor->GetObject(id);
+	else if (gGame && gGame->m_pManagerObject)
+		return gGame->m_pManagerObject->ObjectById(id, bIncludeDisabled);
+	else
+		return 0;
+}
+
+
+
+
 bool TGO::AIDisabled() // FUNCTION: SHH 0x10214740
 {
 	return IStandard->base.pIF->pDynamicParams->aiDisabled;
 }
+
 
 void TGO::ToggleAI() // FUNCTION: SHH 0x10214760
 {
@@ -367,40 +1343,41 @@ void TGO::ToggleAI() // FUNCTION: SHH 0x10214760
 		gGame->ToggleAllAICharsFreeze();
 }
 
+
 int TGO::GetMaxLights() // FUNCTION: SHH 0x10214780
 {
 	return IStandard->base.pIF->pDynamicParams->maxLights;
 }
+
 
 bool TGO::GodMode() // FUNCTION: SHH 0x102147a0
 {
 	return IStandard->base.pIF->pDynamicParams->godMode;
 }
 
+
 bool TGO::UseAttackRanges() // FUNCTION: SHH 0x102147c0
 {
 	return IStandard->base.pIF->pDynamicParams->useRanges;
 }
 
+
+
 void TGO::RecomputeSceneAmbient() // FUNCTION: SHH 0x102147e0
 {
+
 }
 
 bool TGO::PlayCinematics() // FUNCTION: SHH 0x102147f0
 {
 	return true;
-}
 
+}
 bool TGO::ParticlesEnabled() // FUNCTION: SHH 0x10214800
 {
 	if (RunningEditor())
 		return true;
 	return IStandard->base.pIF->pDynamicParams->conRenderOptions.particles;
-}
-
-namespace
-{
-	enum { MultiplayerClient = 1, MultiplayerServer = 2 };
 }
 
 bool TGO::MPServer() // STUB: SHH 0x10214830 // The shared TStaticParams declaration places multiplayerMode eight bytes before the retail field.
@@ -409,56 +1386,48 @@ bool TGO::MPServer() // STUB: SHH 0x10214830 // The shared TStaticParams declara
 		return false;
 	return (IStandard->base.pIF->pStaticParams->multiplayerMode & MultiplayerServer) != 0;
 }
-
 bool TGO::MPClient() // STUB: SHH 0x10214860 // The shared TStaticParams declaration places multiplayerMode eight bytes before the retail field.
 {
 	if (RunningEditor())
 		return false;
 	return (IStandard->base.pIF->pStaticParams->multiplayerMode & MultiplayerClient) != 0;
 }
-
 bool TGO::MPDedicatedClient() // STUB: SHH 0x10214890 // The shared TStaticParams declaration places multiplayerMode eight bytes before the retail field.
 {
 	if (RunningEditor())
 		return false;
 	return IStandard->base.pIF->pStaticParams->multiplayerMode == MultiplayerClient;
 }
-
 bool TGO::MPDedicatedServer() // STUB: SHH 0x102148c0 // The shared TStaticParams declaration places multiplayerMode eight bytes before the retail field.
 {
 	if (RunningEditor())
 		return false;
 	return IStandard->base.pIF->pStaticParams->multiplayerMode == MultiplayerServer;
 }
-
 bool TGO::MPServerOrClient() // FUNCTION: SHH 0x102148f0
 {
 	if (RunningEditor())
 		return false;
 	return MPClient() || MPServer();
 }
-
 bool TGO::MPServerAndClient() // FUNCTION: SHH 0x10214940
 {
 	if (RunningEditor())
 		return false;
 	return MPClient() && MPServer();
 }
-
 bool TGO::DisableDefaultPlayerSpawn() // STUB: SHH 0x10214990 // The shared TStaticParams declaration places disableDefaultPlayerSpawn eight bytes before the retail field.
 {
 	if (IStandard->base.pIF->pStaticParams)
 		return IStandard->base.pIF->pStaticParams->disableDefaultPlayerSpawn;
 	return false;
 }
-
 bool TGO::ShouldLogPackets() // STUB: SHH 0x102149c0 // The shared TStaticParams declaration places logPackets eight bytes before the retail field.
 {
 	if (IStandard->base.pIF->pStaticParams)
 		return IStandard->base.pIF->pStaticParams->logPackets;
 	return false;
 }
-
 TNetworkManager* TGO::NetworkManager() // FUNCTION: SHH 0x102149f0
 {
 	return gGame->m_pNetworkManager;
@@ -469,88 +1438,308 @@ bool TGO::GetWorldBoundBox(TBoundBox& aWorldBound) // FUNCTION: SHH 0x10214a00
 	return false;
 }
 
-bool TGO::InViewFrustum(const TBoundBox& box) // STUB: SHH 0x10214ac0 // The null-camera guard and visibility call reserve a different frame.
+
+
+
+
+bool TGO::InViewFrustum(const TVector& position, float radius) // FUNCTION: SHH 0x10214a10
 {
-	if (!TRndCamera::GetCurrent())
-		return false;
-	TRndCamera* pCam = TRndCamera::GetCurrent();
-	return pCam->GetBoxVisibility(box) != VISIBILITY_INVISIBLE;
+	if (!TRndCamera::GetCurrent()) return false;
+
+
+	TBoundSphere bound;
+	bound.m_center = position;
+	bound.m_radius = radius;
+	return TRndCamera::GetCurrent()->GetSphereVisibility(bound) != VISIBILITY_INVISIBLE;
 }
+
+
+bool TGO::InViewFrustum(const TBoundBox& box) // FUNCTION: SHH 0x10214ac0
+{
+	if (!TRndCamera::GetCurrent()) return false;
+	return TRndCamera::GetCurrent()->GetBoxVisibility(box) != VISIBILITY_INVISIBLE;
+}
+
+
+bool TGO::InViewFrustumEntirely(const TVector& position, float radius) // FUNCTION: SHH 0x10214b00
+{
+	if (!TRndCamera::GetCurrent()) return false;
+
+
+	TBoundSphere bound;
+	bound.m_center = position;
+	bound.m_radius = radius;
+	return TRndCamera::GetCurrent()->GetSphereVisibility(bound) == VISIBILITY_FULL;
+}
+
+
+bool TGO::WorldToScreen(TVector2& screen, const TVector& world, const bool ignoreFrustrum) // FUNCTION: SHH 0x10214bb0
+{
+	if (!TRndCamera::GetCurrent()) return false;
+	ASSERT(TRndCamera::GetCurrent());
+
+	return TRndCamera::GetCurrent()->ProjectWorld2Screen(screen, world, ignoreFrustrum);
+}
+
+
+bool TGO::ScreenToWorld(TVector& world, const TVector2& screen, const bool clipNearDepth, const float depth) // FUNCTION: SHH 0x10214c20
+{
+	if (!TRndCamera::GetCurrent()) return false;
+	ASSERT(TRndCamera::GetCurrent());
+
+	TRndCamera::GetCurrent()->ProjectScreen2World(world, screen, clipNearDepth, depth);
+
+	return true;
+}
+
+
+
+
+
+
+bool TGO::Cine_IsCutsceneRunning() // FUNCTION: SHH 0x10214c90
+{
+	bool bLetterBox = false;
+	ILetterBox* pLetterbox = static_cast<ILetterBox*>(ILetterBox::GetSingleton());
+
+	if (pLetterbox)
+		bLetterBox = pLetterbox->IsClosed();
+
+
+	bool bInCutscene = ICutscene::GetCurrent() != 0;
+	bool bUser = s_userCineIsRunningLock > 0;
+	bool bStreamingCinematic = IStreamedCinematicManager::IsStreamingCinePlaying() != 0; return bLetterBox || bInCutscene || bUser || bStreamingCinematic;
+}
+
+
 
 void TGO::Cine_UserCutSceneRunning_Lock() // FUNCTION: SHH 0x10214d20
 {
 	s_userCineIsRunningLock++;
 }
 
+
+
+void TGO::Cine_UserCutSceneRunning_UnLock() // FUNCTION: SHH 0x10214d40
+{
+	if (--s_userCineIsRunningLock < 0)
+		Warning(WARNING_Programming, "TGO::Cine_UserCutSceneRunning_UnLock() called more than TGO::Cine_UserCutSceneRunning_Lock()");
+}
+
+
+
+
 bool TGO::Cine_IsCutsceneSkipping() // FUNCTION: SHH 0x10214de0
 {
 	return ICutscene::IsCurrentSkipping();
 }
+
+
 
 bool TGO::Cine_IsCutsceneFastForwarding() // FUNCTION: SHH 0x10214df0
 {
 	return ICutscene::IsCurrentFastForwarding();
 }
 
+
+
 bool TGO::Cine_WasLastCutsceneSkipped() // FUNCTION: SHH 0x10214e00
 {
 	return ICutscene::WasLastCutsceneSkipped();
 }
+
+
+
+bool TGO::Cine_GetStreamingStatus(TStreamCinematicStatus* pOutputData) // FUNCTION: SHH 0x10214e10
+{
+	if (!IStreamedCinematicManager::IsStreamingCinePlaying())
+		return false;
+
+	if (!pOutputData)
+		return true;
+
+	TArray<IStreamedCinematicManager*> dManager;
+	List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dManager), TProximity(), IStreamedCinematicManager::GetClassScriptDef(), true, -1, false);
+	for (int i = 0; i < dManager.Length(); ++i)
+	{
+		IStreamedCinematicManager* pManager = dManager.At(i);
+		if (pManager->IsPlaying())
+		{
+			pManager->GetPlayInfo(*pOutputData);
+			return true;
+		}
+	}
+	return false;
+}
+
 
 void TGO::Cine_SetStreamTime(float t) // FUNCTION: SHH 0x10214f30
 {
 	s_streamCinematicTime = t;
 }
 
+
+
 void TGO::DumpTimerHierarchy() // FUNCTION: SHH 0x10214f50
 {
+
 	TConsoleDebugDisplayTimer::s_bLogNextFrame = true;
+
 }
+
+
 
 bool TGO::WasRenderedThisFrame(IObject* pObject) // FUNCTION: SHH 0x10214f60
 {
+
 	return false;
 }
+
 
 bool TGO::WasRenderedLastFrame(IObject* pObject) // FUNCTION: SHH 0x10214f70
 {
+
 	return false;
 }
 
+
 bool TGO::ConsideredOnscreen(IObject* pObject) // FUNCTION: SHH 0x10214f80
 {
+
 	return false;
 }
+
+
+
+
+
+
+
+
+
+
+void TGO::OverrideFreezeState(bool bPauseGame, bool bPauseSound, bool bPauseDialog, bool bPauseMusic) // FUNCTION: SHH 0x10214f90
+{
+	s_saveStates.Add(SaveState(gGame->m_bFrozen, gGame->m_bSoundFrozen, gGame->m_bDialogFrozen, gGame->m_bMusicFrozen));
+	FreezeGame(bPauseGame, bPauseSound, bPauseDialog, bPauseMusic);
+}
+
+
+
+
+
+void TGO::ResumeFreezeState() // FUNCTION: SHH 0x10215010
+{
+	if (s_saveStates.Length())
+	{
+		SaveState save = s_saveStates.Back();
+		FreezeGame(save.Game, save.Sound, save.Dialog, save.Music);
+		s_saveStates.Erase(s_saveStates.End() - 1);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool TGO::IsGameFrozen() // FUNCTION: SHH 0x102152c0
 {
 	return gGame->m_bFrozen || gGame->m_pManagerTime->inTimeFreezeMode;
 }
 
+
 bool TGO::IsSoundFrozen() // FUNCTION: SHH 0x10215300
 {
 	return gGame->m_bSoundFrozen;
 }
+
 
 bool TGO::IsMusicFrozen() // FUNCTION: SHH 0x10215310
 {
 	return gGame->m_bMusicFrozen;
 }
 
+
 bool TGO::IsFrozenTimeStepped() // FUNCTION: SHH 0x10215320
 {
 	return IsGameFrozen() && gGame->m_pManagerTime->IsDebugTimeStepped();
 }
+
 
 void TGO::EnableHUD(bool enabled) // FUNCTION: SHH 0x10215370
 {
 	s_hudEnabled = enabled;
 }
 
+
 bool TGO::IsHUDEnabled() // FUNCTION: SHH 0x10215380
 {
 	return s_hudEnabled;
 }
+
+
 
 bool TGO::SetRelativeObjectTickOrder(IObject* pTickFirst, IObject* pTickAfter) // FUNCTION: SHH 0x10215390
 {
@@ -559,10 +1748,556 @@ bool TGO::SetRelativeObjectTickOrder(IObject* pTickFirst, IObject* pTickAfter) /
 	return gGame->m_pManagerObject->SetTickOrder(pTickFirst, pTickAfter);
 }
 
+
+
+
+
 void TGO::ResetCamera(float resetTime) // FUNCTION: SHH 0x102153e0 // Awaiting byte verification through the compile junction.
 {
 	Interface_MasterCamera()->Reset(resetTime);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+IObject* TGO::GetObjectByName(const TIDString& name) // FUNCTION: SHH 0x10216290
+{
+	TArray<IObject*>& dObjects = gGame->m_pManagerObject->QueryObjects();
+	for (int i = 0, n = dObjects.Length(); i != n; ++i)
+		if (dObjects[i]->m_instanceName == name)
+			return dObjects.At(i);
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+IObject* TGO::Hier_GetParent(IObject* pObject) // FUNCTION: SHH 0x102164f0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "Hier_GetParent"));
+	return pObject->Hier_GetParent();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGO::Hier_FreeChildren(IObject* pObject) // FUNCTION: SHH 0x10216ce0
+{
+
+
+
+
+
+
+
+
+	for (int i = pObject->Hier_GetChildren().Length() - 1; i >= 0; i = MMin(i - 1, pObject->Hier_GetChildren().Length() - 1))
+	{
+		Hier_SetParent(0, pObject->Hier_GetChildren().At(i).GetPtr());
+	}
+}
+
+
+bool TGO::Hier_IsChildOf(IObject* pParent, IObject* pChild) // FUNCTION: SHH 0x10216d70
+{
+	return pParent->Hier_GetChildren().Contains(pChild);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGO::MoveRotate(IObject* pObject, const TRotation& rotation) // FUNCTION: SHH 0x10217800
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "MoveRotate"));
+
+	MoveRelative(pObject, 0.0f, TVector(0.0f, 0.0f, 0.0f), &rotation, false);
+}
+
+
+void TGO::MoveRotatePan(IObject* pObject, float angle) // FUNCTION: SHH 0x102178f0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "MoveRotatePan"));
+	MoveRotate(pObject, TRotation(TVector(0.0f, 1.0f, 0.0f), angle));
+}
+
+
+
+void TGO::MoveTo(IObject* pObject, float dynamicsTime, const TMatrix4& matrix, bool checkForCollisions) // FUNCTION: SHH 0x10217a00
+{
+	TRotation rotation;
+	TVector vDelta;
+	Transform_GetDelta(pObject->Mtx_GetWorld(), matrix, vDelta, rotation);
+
+	MoveRelative(pObject, dynamicsTime, vDelta, &rotation, checkForCollisions);
+}
+
+
+void TGO::MoveTo(IObject* pObject, float dynamicsTime, const TVector& worldPos, const TRotation& rotation, bool checkForCollisions) // FUNCTION: SHH 0x10217a90
+{
+	const TMatrix4& oldMatrix = pObject->Mtx_GetWorld();
+
+	TMatrix3 newMatrix = rotation.ToMatrix();
+	TMatrix3 oldMatrixInverse;
+	Matrix3Inverse(&oldMatrixInverse, oldMatrix.Get_Matrix3());
+
+	TMatrix3 deltaRot = oldMatrixInverse * newMatrix;
+
+	TRotation rot(deltaRot);
+
+	TVector t = worldPos - oldMatrix.rl;
+
+	MoveRelative(pObject, dynamicsTime, t, rot.angle != 0 ? &rot : 0, checkForCollisions);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool TGO::RenderHUDEnabled() // FUNCTION: SHH 0x10217da0 // Awaiting byte verification through the compile junction.
 {
@@ -571,41 +2306,556 @@ bool TGO::RenderHUDEnabled() // FUNCTION: SHH 0x10217da0 // Awaiting byte verifi
 		&& !static_cast<ILetterBox*>(ILetterBox::GetSingleton())->IsClosed();
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void TGO::List_GetAllObjects(TArray<IObject *>& dOutput) // FUNCTION: SHH 0x10218870
 {
 	dOutput.Add(gGame->m_pManagerObject->QueryObjects());
 }
 
+
+
+
 void TGO::List_DeleteAllObjects(const char* pName) // FUNCTION: SHH 0x10218890
 {
 	TScriptDef* pDef = TInstanceManager::FindScriptDef(pName);
+
+
+
+
+
+
+
+
 }
+
+
+
+
+void TGO::UpdateTouchList(IObject* pObject) // FUNCTION: SHH 0x102188b0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "UpdateTouchList"));
+
+}
+
+
+TTypeInfoPrim TGO::TypeIdFromString(const char* string) // FUNCTION: SHH 0x10218950
+{
+	TScriptDef* pDef = TInstanceManager::FindScriptDef(string);
+	if (!pDef)
+	{
+		return TTypeInfoPrim();
+	}
+
+	IInstance* pInstance = pDef->GetDefaultInstance();
+	if (!pInstance)
+	{
+		return TTypeInfoPrim();
+	}
+
+	return pInstance->GetTypeInfo();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void TGO::SetEditorInterface(TGO_Editor* pInterface) // FUNCTION: SHH 0x10218b50
 {
 	s_pEditor = pInterface;
 }
 
+
 TGO_Editor* TGO::GetEditorInterface() // FUNCTION: SHH 0x10218b60
 {
 	return s_pEditor;
 }
+
+
+
+
+
 
 unsigned int TGO::AddNewTriggerEvent(const TTriggerInfo& aInfo) // FUNCTION: SHH 0x10218b70
 {
 	if (IStandard->base.pIF->pStaticParams)
 		return TConsoleDebugDisplayTrigger::AddNewTriggerEvent(aInfo);
 	return 0;
+
 }
+
+
+
+
+
+
+
+
+
+
+
+bool TGO::GetButton(unsigned char com, unsigned char is, bool debounce) // FUNCTION: SHH 0x10218ba0
+{
+	if (is >= INPUT_STREAM_COUNT)
+		is = static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
+
+	const TCommandState& state = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(is, com, false, 0);
+
+	if (state.m_Info.m_on)
+	{
+		if (debounce)
+			static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(is, com, true);
+
+		return true;
+	}
+
+	return false;
+}
+
+
+
+float TGO::GetControl(unsigned char com, unsigned char is) // FUNCTION: SHH 0x10218c20
+{
+	if (is >= INPUT_STREAM_COUNT)
+		is = static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
+
+	const TCommandState& state = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(is, com, false, 0);
+	return state.m_Info.m_value;
+}
+
+
+
+
+
+
 
 void TGO::SceneShutdown() // FUNCTION: SHH 0x10218c70
 {
+
+
+
 	s_nRunningDirectorCount = 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void TGO::RenderCollisionInfo() // FUNCTION: SHH 0x10218f50
 {
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 THash<IObject *>* TGO::HashedInstances() // FUNCTION: SHH 0x10219410
 {
@@ -613,6 +2863,48 @@ THash<IObject *>* TGO::HashedInstances() // FUNCTION: SHH 0x10219410
 		return gGame->m_pManagerObject->HashedInstances();
 	return 0;
 }
+
+void TGO::AppendLanguageString(TString& strFile) // FUNCTION: SHH 0x10219440
+{
+	if (IStandard->base.pIF)
+		strFile.Append(IStandard->base.pIF->pLanguageString);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x1021c9f0 ?Add@?$TArray@PAUTString@@@@QAEHABQAUTString@@@Z
 // FUNCTION: SHH 0x1021cb50 ??0?$TArray@PAUIObject@@@@QAE@ABU0@@Z
@@ -673,3 +2965,4 @@ template TArray<SaveState>::~TArray();
 template bool TArray<IInstancePtr<IObject> >::Contains(IInstancePtr<IObject> const&)const ;
 // FUNCTION: SHH 0x1021d2c0 ?Idx@?$TArray@U?$IInstancePtr@UIObject@@@@@@QBEHABU?$IInstancePtr@UIObject@@@@@Z
 template int TArray<IInstancePtr<IObject> >::Idx(IInstancePtr<IObject> const&)const ;
+// FUNCTION: SHH 0x1021b730 ??8TRGBA@@QBE_NABU0@@Z
