@@ -483,7 +483,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	int GetTargetLeft(int excludeTarget);
 	int GetTargetRight(int excludeTarget);
 	void ForceTransParameters(int forceTween, int forceSkip, float forceAnimSpeed);
-	int Target_GetLastReactionPowerLevel(int optionalID);
+	int Target_GetLastReactionPowerLevel(int optionalID); int Target_Sequence_GetTick(int optionalID, int slot);
 	bool Target_IsInCameraFrustum(int target);
 	const TVector& GetCharacterPosition(int iOptionalID);
 	TMatrix4 GetCharacterMatrix(int iOptionalID);
@@ -692,7 +692,7 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	void GetPositionOfTarget(int id, TVector* vec);
 	void Rotate_TowardsFacing(const TVector& facing, float speed, bool forceLeftTurn, bool forceRightTurn);
 	int Target_Get();
-	bool IsLayeredSequencePlaying(int slot, bool bIgnoreTweeningOut, short optionalSequenceMatchIndex);
+	bool IsLayeredSequencePlaying(int slot, bool bIgnoreTweeningOut, short optionalSequenceMatchIndex); bool IsLayeredSeqPtrPlaying(int slot, bool bIgnoreTweeningOut, TSequence* seqPtrMatchIndex);
 	bool Target_FindProspects();
 	bool Target_FindCharacterProspects();
 	void Grapple_GrabTarget(int target, bool bKeepAtSameHeight, bool bDontAllowAttakerMovement, bool bSetMinimumY);

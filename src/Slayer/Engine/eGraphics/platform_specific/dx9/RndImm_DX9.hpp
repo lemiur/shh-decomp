@@ -3,7 +3,7 @@
 
 // The DX9 colour writers of TRndImmStreamAPI: a vertex colour is one packed D3DCOLOR (A8R8G8B8).
 
-
+#include "StdColor.h"
 
 
 inline void TRndImmStreamAPI::SetColor(const TColor& col)
