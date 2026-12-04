@@ -2,10 +2,10 @@
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
 #include "AITools.h"
-
-
-
-
+#include "AIStateStalk.h"
+#include "AIBrain.h"
+#include "AIAttributes.h"
+#include "StdString.h"
 
 
 
@@ -78,26 +78,26 @@ void TAIActionAttackMeleeWait::InitAction(TAIDB_ActionRecord* pActionRecord) // 
 
 
 
-void TAIActionAttackMeleeWait::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x106781a0
+void TAIActionAttackMeleeWait::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x106781a0
 {
-	// Recover the activation and state-machine calls.
+	TAITools::HandleAIInCombat(pAI);
+
+
+	pAI->UpdateStalkTarget(0);
 
 
 
+	pAI->SetState(STATE_Stalk);
+	TAIStateStalk* pStalk = static_cast<TAIStateStalk*>(pAI->GetActiveState(STATE_Stalk));
 
+	if (pStalk)
+	{
+		pStalk->SetInnerRadius(pAI->GetAttributes()->Get_InnerWaitRadius());
+		pStalk->SetOuterRadius(pAI->GetAttributes()->Get_OuterWaitRadius());
+		pStalk->SetApproachAggression(1.0f);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
+	Parent::ActivateAction(pAI, worldState);
 
 }
 
@@ -109,58 +109,58 @@ void TAIActionAttackMeleeWait::ActivateAction(TAI* pAI, TAIWorldState& worldStat
 
 
 
-bool TAIActionAttackMeleeWait::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x10678250
+bool TAIActionAttackMeleeWait::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10678250
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
 
 
+	if (!TAITools::CanAttackMelee(pAI))
+	{
+		return false;
+	}
 
 
 
+	if (pAI->GetBrain()->Get_CanAttackMelee())
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_TargetObject())
+	{
+		return false;
+	}
 
 
 
+	if (pAI->GetBrain()->Get_TargetType() != TARGET_Character)
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_TargetIsWalkable())
+	{
+		return false;
+	}
 
 
 
+	if (pAI->GetBrain()->Get_DistanceToEnemy() > pAI->GetAttributes()->Get_OuterWaitRadius() * 1.2f)
+	{
+		return false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 
 }
 
@@ -172,44 +172,44 @@ bool TAIActionAttackMeleeWait::ValidateContextPreconditions(TAI* pAI, TAIWorldSt
 
 
 
-bool TAIActionAttackMeleeWait::ValidateAction(TAI* pAI) // STUB: SHH 0x10678380
+bool TAIActionAttackMeleeWait::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10678380
 {
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_TargetObject())
+	{
+		return false;
+	}
 
 
 
+	if (pAI->GetBrain()->Get_CanAttackMelee())
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_TargetIsWalkable())
+	{
+		return false;
+	}
 
 
 
+	if (pAI->GetBrain()->Get_DistanceToEnemy() > pAI->GetAttributes()->Get_OuterWaitRadius() * 1.2f)
+	{
+		return false;
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 
 }
 
@@ -271,11 +271,11 @@ bool TAIActionAttackMeleeWait::UpdateAction(TAI* pAI, float fElapsed) // FUNCTIO
 	return true;
 }
 
-void TAIActionAttackMeleeWait::DebugText(TArray<TString>& debugText, TAI* pAI) const // STUB: SHH 0x10678520
+void TAIActionAttackMeleeWait::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10678520
 {
-	// Recover the debug formatting and output calls.
+	Parent::DebugText(debugText, pAI);
 
-
+	debugText.Add(TString("Quadrant= %s", TAITools::QuadrantTypeFromEnum(TAITools::GetOccupiedQuadrant(TAITools::GetAIObjectID(pAI), pAI->GetBrain()->Get_TargetObject()))));
 }
 
 

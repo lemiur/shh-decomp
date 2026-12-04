@@ -162,17 +162,17 @@ struct TAIAttributes
 	bool Get_AutoDecayAwareness(); // aiattributes.h:263
 	float Get_AwarenessDecayTimeWhenAlert(); // aiattributes.h:264
 	float Get_AwarenessDecayTimeWhenSuspicious(); // aiattributes.h:265
-	float Get_OuterAttackZoneRadius(); // aiattributes.h:271
+	float Get_OuterAttackZoneRadius() { return m_Data.m_fOuterAttackZoneRadius; } // aiattributes.h:271
 	void Set_OuterAttackZoneRadius(float fRadius); // aiattributes.h:272
-	float Get_InnerAttackZoneRadius(); // aiattributes.h:273
+	float Get_InnerAttackZoneRadius() { return m_Data.m_fInnerAttackZoneRadius; } // aiattributes.h:273
 	void Set_InnerAttackZoneRadius(float fRadius); // aiattributes.h:274
-	float Get_OuterWaitRadius(); // aiattributes.h:275
+	float Get_OuterWaitRadius() { return m_Data.m_fOuterWaitRadius; } // aiattributes.h:275
 	void Set_OuterWaitRadius(float);
-	float Get_InnerWaitRadius(); // aiattributes.h:277
+	float Get_InnerWaitRadius() { return m_Data.m_fInnerWaitRadius; } // aiattributes.h:277
 	void Set_InnerWaitRadius(float);
 	bool Get_CanAttackRanged() { return m_Data.m_bCanAttackRanged; } // aiattributes.h:280
 	void Set_CanAttackRanged(bool);
-	float Get_EncroachmentAggression(); // aiattributes.h:283
+	float Get_EncroachmentAggression() { return m_Data.m_fEncroachmentAggression; } // aiattributes.h:283
 	void Set_EncroachmentAggression(float);
 	float Get_SuppressionTime(); // aiattributes.h:286
 	void Set_SuppressionTime(float);
@@ -180,7 +180,7 @@ struct TAIAttributes
 	void Set_CanBeSuppressed(bool);
 	bool Get_BreakFromRegionAfterCombat(); // aiattributes.h:292
 	void Set_BreakFromRegionAfterCombat(bool);
-	bool Get_AttacksRequireWalkable(); // aiattributes.h:295
+	bool Get_AttacksRequireWalkable() { return m_Data.m_bAttacksRequireWalkable; } // aiattributes.h:295
 	void Set_AttacksRequireWalkable(bool);
 	float Get_StalkMotionChangeTimeMin(); // aiattributes.h:298
 	void Set_StalkMotionChangeTimeMin(float);
