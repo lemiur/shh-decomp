@@ -11,13 +11,13 @@
 #include "TCinematic.h"
 #include "GO.h"
 #include "StdRTTI.h"
-#include "StdAssert.h"
-#include "StdIDString.hpp"
+#include "ICutscene.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "StdMathTrig.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalResource.h"
-
-
+#include "ICinematicsManager.h"
+#include "StdSimple.h"
 int TDirectorItem::TItemList::ChildIdx(IObject* pObject, const char* pszName) // FUNCTION: SHH 0x10761b90
 {
 	int nReturn = -1;
@@ -574,37 +574,37 @@ bool IDirector::Init() // FUNCTION: SHH 0x107632c0
 
 
 
+void IDirector::Trigger() // FUNCTION: SHH 0x10763a20
+{
+	if (!m_playIfPlayerIsDead && TGO::GetPlayer() && TGO::GetPlayer()->m_health.current <= 0.0f)
+	{
+		Log(TString("IDirector %d cannot play cinematic because player is dead and 'Play If Player Is Dead' property is marked as false", GetID()));
+	}
 
 
+	else if (m_pCinematics)
+	{
+		if (m_bFadeOnStart)
+		{
+			m_bIsFadingOnEnd = false;
+			m_bIsFadingOnStart = true;
+			m_fadingInTicks = m_numHoldFadeInTicks;
+
+			TRGBA fadeColor(m_startFadeColor);
+			static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().SetUpFade(m_startFadeInTime, fadeColor);
+		}
+		else
+		{
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			CinematicsTrigger(TString(""), false, m_eStateWhenTriggered);
+		}
+	}
+	else
+	{
+		Warning(WARNING_LevelDesign, TString("IDirector triggered but it has no cinematics"));
+	}
+}
 void IDirector::UnTrigger() // FUNCTION: SHH 0x10763cb0
 {
 	IObject::UnTrigger();
@@ -760,46 +760,46 @@ void IDirector::ElapseToEnd() // FUNCTION: SHH 0x107642f0
 		m_pStreamingCinToSkipIfSkipped->m_abortedCinematicByPredecessor = true;
 }
 
+void IDirector::Event_CineStart(IStreamedCinematicManager* cine) // FUNCTION: SHH 0x10764340
+{
+	if (m_bDirectChildren)
+	{
+
+		if (!PlayStreamedCinematic())
+		{
+
+			return;
+		}
+		if (!Cine_IsFinished())
+		{
+			m_aRuntimeList.Clear();
+			m_aItemList.Init(m_aRuntimeList);
 
 
 
+			if (ICutscene::GetCurrentSkipMode() == 5) // Elapse Director
+			{
+				m_bElapseToEndNextTick = true;
 
 
 
+				if (IStandard->base.pIF->pDynamicParams->bLogCinematics)
+					Log(TString("@C IDirector('%s')::Event_CineStart : Cutscene is elapsing, so we will elapse as well.", m_instanceName.ToCharPtr()));
+			}
+		}
+		float fTime = Cine_GetTime();
 
+		for (int ii = 0, nTotal = m_aRuntimeList.Length(); ii < nTotal; ++ii)
+		{
+			m_aRuntimeList[ii]->GetObject()->Cine_Play(CINESTATE_DIRECTOR_PLAYING, false);
+			StartRunning(m_aRuntimeList[ii], fTime);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_isPlaying = true;
+	m_played = true;
+	IObject::Event_CineStart(cine);
+}
 void IDirector::Event_CineEnd() // FUNCTION: SHH 0x10764560
 {
 	if (m_bDirectChildren)
