@@ -16,8 +16,8 @@ enum { MANAGERFLAG_UNK2000000 = 0x2000000 };
 enum { TEXT_MESSAGE_ACTION_COMMAND = 0x22, TEXT_MESSAGE_BACK_COMMAND = 6 };
 enum { INVESTIGATION_BLUR_CHANNEL = 6 };
 
-
-
+#include "../../SrcCore/GCore/GObjects/ICameraControl.h"
+#include "../../SrcCore/GCore/GObjects/CommandManager.h"
 
 
 
@@ -460,13 +460,13 @@ void ISilentHillTextMessageBound::RemovePlayerControl() // STUB: SHH 0x10d5bba0
 
 void ISilentHillTextMessageBound::ReturnPlayerControl() // STUB: SHH 0x10d5bcc0
 {
-	// statement
+	if (!m_bImmobilizePlayer) return;
 
 
-	// statement
+	TGO::Interface_MasterCamera()->SetCameraInputLocked(false);
 
-	// statement
-	// statement
+	unsigned char unk1 = IStandard->base.pIF->pDynamicParams->inputstream;
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(unk1, false, false);
 }
 
 void ISilentHillTextMessageBound::StartScreenBlur() // FUNCTION: SHH 0x10d5bd20
@@ -1327,13 +1327,13 @@ void TTextMessageBound::RemovePlayerControl() // STUB: SHH 0x10d5e8a0
 
 void TTextMessageBound::ReturnPlayerControl() // STUB: SHH 0x10d5e9c0
 {
-	// statement
+	if (!m_bImmobilizePlayer) return;
 
 
-	// statement
+	TGO::Interface_MasterCamera()->SetCameraInputLocked(false);
 
-	// statement
-	// statement
+	unsigned char unk1 = IStandard->base.pIF->pDynamicParams->inputstream;
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(unk1, false, false);
 }
 
 void TTextMessageBound::StartScreenBlur() // FUNCTION: SHH 0x10d5ea20

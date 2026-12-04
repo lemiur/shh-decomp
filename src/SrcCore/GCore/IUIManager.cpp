@@ -2273,7 +2273,7 @@ void _UI::ILoadingScreenManager::LoadingScreen_Destroy() // STUB: SHH 0x107d34a0
 
 int _UI::ILoadingScreenManager::Get2DRenderList(bool bPost3D) // STUB: SHH 0x107d35a0
 {
-	return 0;
+	return TRndScene::GetLoadingScreenListID();
 }
 
 

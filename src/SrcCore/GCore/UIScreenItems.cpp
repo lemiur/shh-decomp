@@ -55,13 +55,13 @@ _UI::TUIScreenItem::~TUIScreenItem() // FUNCTION: SHH 0x107facc0
 
 void _UI::TUIScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107fad40
 {
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	TUIElement::XML_Serialize(f);
+	f.XML_Attr("X", m_position.x);
+	f.XML_Attr("Y", m_position.y);
+	f.XML_Attr("Z", m_position.z);
+	f.XML_Attr("Visible", m_bVisible);
+	f.XML_Attr("Alpha", m_alpha);
+	f.XML_ElementInstanceList(TUIScreenItemSerializer(this, m_pScreen, GetScreen()->GetScreenList()->GetManager()), m_dChildren, INT_MAX);
 }
 
 void _UI::TUIScreenItem::GetOptions(TOptionsList& aOptionsList) // STUB: SHH 0x107fae10

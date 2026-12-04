@@ -307,7 +307,7 @@ public:
 	static unsigned short GetDefaultUI3DListID() { return m_defaultUI3DId; } // rndscene.h:526
 	static unsigned short GetDefaultUI2DPost3DListID() { return m_defaultUI2DPost3DId; } // rndscene.h:527
 	static unsigned short GetDefaultScreenFXListID(); // rndscene.h:528
-	static unsigned short GetLoadingScreenListID(); // rndscene.h:529
+	static unsigned short GetLoadingScreenListID() { return m_loadingScreenId; } // rndscene.h:529
 }; // sizeof 0x1
 
 inline unsigned short TRndScene::GetNumActiveLists()
