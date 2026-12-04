@@ -188,7 +188,7 @@ float TAIGoalBase::GetInterruptPriority() const // FUNCTION: SHH 0x10685d10
 
 
 
-bool TAIGoalBase::BuildPlan() // STUB: SHH 0x10685d30
+bool TAIGoalBase::BuildPlan() // FUNCTION: SHH 0x10685d30
 {
 
 

@@ -816,40 +816,39 @@ void ILightEffectsManager::PreCache() // FUNCTION: SHH 0x107bd550
 	}
 }
 
+// ILightEffectsManager::InitInLevel
+void ILightEffectsManager::InitInLevel() // FUNCTION: SHH 0x107bd5f0
+{
+	IObject::InitInLevel();
 
 
 
 
 
 
+	for (TLightEffectInstance* pInstance = m_dLightEffectInstances.Begin(), *pEnd = m_dLightEffectInstances.End(); pInstance != pEnd;)
+	{
+		if (pInstance->m_instanceID == INVALID_LIGHT_EFFECT_ID && !pInstance->Init())
+		{
+			m_dLightEffectInstances.Erase(pInstance, pInstance + 1);
+			pEnd = m_dLightEffectInstances.End();
+			if (pInstance == m_dLightEffectInstances.End())
+				break;
+		}
+		else
+		{
+			++pInstance;
+		}
+	}
 
 
 
+	for (int i = m_dLensFlares.Length() - 1; i >= 0; --i)
+	{
+		m_dLensFlares.At(i).m_flare.Init();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1662,7 +1661,7 @@ template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
 
 
 
-// STUB: SHH 0x107bd5f0 ?InitInLevel@ILightEffectsManager@@UAEXXZ // The native light-effect lifecycle or renderer body has not been reconstructed.
+
 // STUB: SHH 0x107bd730 ?Prop_Serialize@ILightEffectsManager@@UAEXXZ // The native property registrations and their group-list call boundaries are open.
 // STUB: SHH 0x107bd880 ?Tick@ILightEffectsManager@@UAEXABUTGTickParams@@@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
 // STUB: SHH 0x107bd9b0 ?RenderSetup@ILightEffectsManager@@UAEXABUTGTickParams@@@Z // The native light-effect lifecycle or renderer body has not been reconstructed.

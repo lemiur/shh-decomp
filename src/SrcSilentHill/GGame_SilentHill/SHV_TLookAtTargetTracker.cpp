@@ -1,12 +1,12 @@
 #include "SHV_TLookAtTargetTracker.h"
 #include "ICharacter.h"
 #include "StdDynArray.hpp"
-
-
-
-
-
-
+#include "StdMathTrig.h"
+namespace
+{
+	const double PREFERRED_ANGLE = 15.0;
+	const double PREFERRED_RANGE_DELTA = 2.25;
+}
 
 
 
@@ -470,71 +470,71 @@ bool TLookAtTargetTracker::TargetInLineOfSight(ICharacter* pChar, TObjectTrackin
 
 
 
-bool TLookAtTargetTracker::IsBestTarget(TObjectTrackingInfo& NewTarget, TObjectTrackingInfo* CurrentBestTarget) // STUB: SHH 0x10df2a90
+bool TLookAtTargetTracker::IsBestTarget(TObjectTrackingInfo& NewTarget, TObjectTrackingInfo* CurrentBestTarget) // STUB: SHH 0x10df2a90 // The range and angle checks still differ in temporary layout or constant referents.
 {
-	// Pending the targeting priority and stare-time checks.
+	if (!CurrentBestTarget)
+		return true;
+	bool bBestTarget;
+	bool bBetterRange = false;
+	float rangeDelta = 1.0e38f;
+	if (m_dTargetList.Length())
+	{
+		float newRange = NewTarget.RangeToChar();
+		float currentRange = CurrentBestTarget->RangeToChar();
+		rangeDelta = currentRange - newRange;
+		if (newRange <= currentRange)
+			bBetterRange = true;
+	}
+	else
+	{
+		bBetterRange = true;
+	}
+
+	bBestTarget = false;
+	if (MAbs(NewTarget.AngleToChar()) < MAbs(CurrentBestTarget->AngleToChar()))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	{
+		if (bBetterRange)
+		{
+
+
+			if (NewTarget.AngleToChar() < PREFERRED_ANGLE && rangeDelta > PREFERRED_RANGE_DELTA)
+				bBestTarget = true;
+		}
+		else
+		{
+			bBestTarget = true;
+		}
+	}
+
+	if (bBestTarget)
+		return true;
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

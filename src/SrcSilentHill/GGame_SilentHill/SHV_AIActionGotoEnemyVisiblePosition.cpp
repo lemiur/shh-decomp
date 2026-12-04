@@ -133,15 +133,15 @@ bool TAIActionGotoEnemyVisiblePosition::ValidateAction(TAI* pAI) // FUNCTION: SH
 
 }
 
-bool TAIActionGotoEnemyVisiblePosition::IsActionComplete(TAI* pAI) // STUB: SHH 0x10e02170
+bool TAIActionGotoEnemyVisiblePosition::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10e02170
 {
-	if (StateFailed(pAI, STATE_Goto))
-		return true;
-	if (StateComplete(pAI, STATE_Goto))
+	if (StateFailed(pAI, STATE_Goto) || StateComplete(pAI, STATE_Goto))
 		return true;
 	return false;
-
 }
+
+
+
 
 
 // Compiler-generated in this object:

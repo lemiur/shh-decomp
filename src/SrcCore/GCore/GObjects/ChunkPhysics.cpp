@@ -1,7 +1,7 @@
 #include "ChunkPhysics.h"
-
-
-
+#include "../../GHavokPhysics/HavokRigidBody.h"
+#include "GPhysicsInterface.h"
+#include "StdMathMatrix.h"
 
 
 
@@ -57,27 +57,27 @@
 
 // }
 
-// void ChunkSystem::TPhysicsBody::DeleteSimulation() // STUB: SHH 0x1050d4b0 // Needs the HavokRigidBody.h declaration to convert TRigidBody to TCollisionRep.
-// {
+void ChunkSystem::TPhysicsBody::DeleteSimulation() // FUNCTION: SHH 0x1050d4b0
+{
+	if (m_collisionRep)
+	{
+		physics::collision::DeletePhysicsEntity(m_collisionRep);
+		m_collisionRep = 0;
+	}
+}
 
+void ChunkSystem::TPhysicsBody::UpdateSimulation(float elapsed) // FUNCTION: SHH 0x1050d4f0
+{
+	if (!m_collisionRep)
+		return;
 
+	TMatrix4 world = m_collisionRep->GetWorldTransform();
+	m_position = world.rl;
+	m_orientation.Set(world);
 
-
-
-// }
-
-// void ChunkSystem::TPhysicsBody::UpdateSimulation(float elapsed) // STUB: SHH 0x1050d4f0 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-
-
-
-// }
+	if (!m_collisionRep->IsActive())
+		m_state = STATE_AtRest;
+}
 
 // void ChunkSystem::TPhysicsBody::SetupExternalPhysics(ChunkSystem::TCachedChunkMesh* chunkMesh) // STUB: SHH 0x1050d580 // Needs the retail control flow and member operations.
 // {

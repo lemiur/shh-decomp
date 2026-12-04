@@ -1,7 +1,7 @@
 #include "AIGoalReacquireTarget.h"
 #include "AIWorldState.h"
 #include "AITools.h"
-
+#include "GObjects/AI.h"
 
 
 
@@ -117,21 +117,21 @@ void TAIGoalReacquireTarget::CalculateGoalRelevance() // STUB: SHH 0x10689230
 
 
 
-void TAIGoalReacquireTarget::ActivateGoal() // STUB: SHH 0x10689600
+void TAIGoalReacquireTarget::ActivateGoal() // FUNCTION: SHH 0x10689600
 {
-	// Recover the activation and state-machine calls.
+	Parent::ActivateGoal();
 
 
-
+	m_pAI->GetBrain()->Set_PathType(PATHTYPE_PenalizeUnsafe);
 }
 
-void TAIGoalReacquireTarget::DeactivateGoal() // STUB: SHH 0x10689630
+void TAIGoalReacquireTarget::DeactivateGoal() // FUNCTION: SHH 0x10689630
 {
-	// Recover the activation and state-machine calls.
+	Parent::DeactivateGoal();
 
 
-
-
+	m_pAI->GetBrain()->Set_PathType(PATHTYPE_Standard);
+	m_bTask = false;
 }
 
 void TAIGoalReacquireTarget::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x10689670
@@ -140,23 +140,23 @@ void TAIGoalReacquireTarget::SetWSSatisfaction(TAIWorldState& worldState) // FUN
 
 }
 
-bool TAIGoalReacquireTarget::ReplanRequired() // STUB: SHH 0x106896a0
+bool TAIGoalReacquireTarget::ReplanRequired() // FUNCTION: SHH 0x106896a0
 {
 
 
-	// Recover the retail control flow and call sites.
+	if (!m_bTask && m_hReacquireTarget != m_pAI->GetBrain()->Get_TargetObject())
+	{
+		return true;
+	}
+
+
+
+	if (m_pAI->GetBrain()->Get_TargetVisibleFromWeapon())
+	{
+		return true;
+	}
 
 	return false;
-
-
-
-
-
-
-
-
-
-
 }
 
 

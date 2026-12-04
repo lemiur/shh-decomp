@@ -286,16 +286,16 @@ bool TAIActionApproachEnemy::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10676
 
 
 
-void TAIActionApproachEnemy::DeactivateAction(TAI* pAI) // STUB: SHH 0x10676550
+void TAIActionApproachEnemy::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10676550
 {
-	// Recover the activation and state-machine calls.
+	Parent::DeactivateAction(pAI);
 
+	if (!pAI)
+	{
+		return;
+	}
 
-
-
-
-
-
+	pAI->UpdateStalkTarget(0);
 
 }
 

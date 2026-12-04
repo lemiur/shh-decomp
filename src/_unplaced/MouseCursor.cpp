@@ -1,7 +1,7 @@
 #include "../SrcCore/GCore/MouseCursor.h"
 #include "InstanceManager.h"
 #include "../Slayer/Engine/eGraphics/system/RndDeviceManager.h"
-
+#include "StdSimple.h"
 INSTANCE_IMPLEMENT(IMouseCursor, IEntity) // FUNCTION: SHH 0x107e1170 // FUNCTION: SHH 0x107e1180 // FUNCTION: SHH 0x107e1190 // FUNCTION: SHH 0x107e11a0 // FUNCTION: SHH 0x107e11b0
 
 IMouseCursor::IMouseCursor() // STUB: SHH 0x107e11f0 // The packed tick-state field still needs its PC declaration.
@@ -75,7 +75,16 @@ void IMouseCursor::LockCursor(bool bLocked) // FUNCTION: SHH 0x107e1920
 	m_bCursorLocked = bLocked;
 }
 
-// STUB: SHH 0x107e1950 ?IsInBounds@IMouseCursor@@QAE_NAAUTRectangle@@@Z // Needs the rectangle coordinate conversion.
+bool IMouseCursor::IsInBounds(TRectangle& bounds) // FUNCTION: SHH 0x107e1950
+{
+	TVector position(0.0f, 0.0f, 0.0f);
+	GetCursorPos(position.x, position.y);
+	position.x *= 1280.0f;
+	position.y *= 720.0f;
+	return position.x >= bounds.x && position.x < bounds.x + bounds.width
+		&& position.y >= bounds.y && position.y < bounds.y + bounds.height;
+}
+
 // FUNCTION: SHH 0x107e1db0 ??_EIMouseCursor@@UAEPAXI@Z
 // FUNCTION: SHH 0x107e1df0 ?CreateInstance@?$TScriptDefTemplate@UIMouseCursor@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x107e1f70 ?GetTypeInfo@?$TScriptDefTemplate@UIMouseCursor@@@@UAE?AUTTypeInfoPrim@@XZ

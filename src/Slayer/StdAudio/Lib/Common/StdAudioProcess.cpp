@@ -31,7 +31,7 @@ StdAudioProcess::StdAudioProcess() // FUNCTION: SHH 0x10c53b40
 	m_bEventsEnqueuedLastTick.Set(false);
 }
 
-StdAudioProcess::~StdAudioProcess() // STUB: SHH 0x10c53c20 // The destructor frame and unwind funclet still differ.
+StdAudioProcess::~StdAudioProcess() // FUNCTION: SHH 0x10c53c20
 {
 	while (m_bEventsEnqueuedLastTick.Get())
 	{
@@ -343,7 +343,7 @@ unsigned int StdAudioProcess::DetermineFramesToProcess(const double& timeToWork)
 	return DEFAULT_PROCESS_FRAMES;
 }
 
-bool StdAudioProcess::HasEventsPending() // STUB: SHH 0x10c545f0 // The retail event-flag accessor has an additional stack slot.
+bool StdAudioProcess::HasEventsPending() // FUNCTION: SHH 0x10c545f0
 {
 	return m_bEventsEnqueuedLastTick.Get();
 }

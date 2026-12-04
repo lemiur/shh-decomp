@@ -1,11 +1,11 @@
 #include "StdDynArray.hpp"
 #include "IInstancePtr.hpp"
-
+#include "StdMap.h"
 struct TAIObjectBase;
 struct TAIDebugMsg;
 struct TAI;
 struct IAIHint;
-
+#include "AIDebug.h"
 // FUNCTION: SHH 0x1066f080 ??0?$TArray@PAUTAIObjectBase@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1066f3b0 ??0?$TArray@PAUTAIDebugMsg@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1066f710 ?Add@?$TArray@PAX@@QAEHABQAX@Z
@@ -58,3 +58,548 @@ template void TArray<IInstancePtr<IAIHint> >::Clear();
 template void TArray<TAIObjectBase*>::Add(TArray<TAIObjectBase*> const&);
 // FUNCTION: SHH 0x1066fae0 ?Add@?$TArray@PAUTAIDebugMsg@@@@QAEXABU1@@Z
 template void TArray<TAIDebugMsg*>::Add(TArray<TAIDebugMsg*> const&);
+// GLOBAL: SHH 0x11a9d800
+TMap<TAI*, unsigned int> TAIDebugMgr::m_dPathCounts;
+
+// GLOBAL: SHH 0x11a9d840
+TMap<TAI*, unsigned int> TAIDebugMgr::m_dPlanCounts;
+
+// GLOBAL: SHH 0x11a9d7c0
+TMap<TAI*, unsigned int> TAIDebugMgr::m_dCloseNodeCounts;
+
+// GLOBAL: SHH 0x11a9d900
+TMap<TAI*, unsigned int> TAIDebugMgr::m_dWalkableCounts;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TAIDebugMgr::IncrementPathCounter(TAI* pAI) // STUB: SHH 0x1066e9b0 // StdMap.h defines TMap::Get and Set in the class, so this compile expands them; retail calls them out of line.
+{
+	unsigned int nExisting = 0;
+	m_dPathCounts.Get(pAI, nExisting);
+	m_dPathCounts.Set(pAI, nExisting + 1);
+}
+
+void TAIDebugMgr::IncrementPlanCounter(TAI* pAI) // STUB: SHH 0x1066e9f0 // StdMap.h defines TMap::Get and Set in the class, so this compile expands them; retail calls them out of line.
+{
+	unsigned int nExisting = 0;
+	m_dPlanCounts.Get(pAI, nExisting);
+	m_dPlanCounts.Set(pAI, nExisting + 1);
+}
+
+void TAIDebugMgr::IncrementClosestNodesCounter(TAI* pAI) // STUB: SHH 0x1066ea30 // StdMap.h defines TMap::Get and Set in the class, so this compile expands them; retail calls them out of line.
+{
+	unsigned int nExisting = 0;
+	m_dCloseNodeCounts.Get(pAI, nExisting);
+	m_dCloseNodeCounts.Set(pAI, nExisting + 1);
+}
+
+void TAIDebugMgr::IncrementWalkableCounter(TAI* pAI) // STUB: SHH 0x1066ea70 // StdMap.h defines TMap::Get and Set in the class, so this compile expands them; retail calls them out of line.
+{
+	unsigned int nExisting = 0;
+	m_dWalkableCounts.Get(pAI, nExisting);
+	m_dWalkableCounts.Set(pAI, nExisting + 1);
+}
+
+unsigned int TAIDebugMgr::GetNumClosestNodes(TAI* pAI) // STUB: SHH 0x1066eab0 // StdMap.h defines TMap::Get and Set in the class, so this compile expands them; retail calls them out of line.
+{
+	unsigned int nExisting = 0;
+	m_dCloseNodeCounts.Get(pAI, nExisting);
+	return nExisting;
+}
+
+unsigned int TAIDebugMgr::GetNumPaths(TAI* pAI) // STUB: SHH 0x1066eae0 // StdMap.h defines TMap::Get and Set in the class, so this compile expands them; retail calls them out of line.
+{
+	unsigned int nExisting = 0;
+	m_dPathCounts.Get(pAI, nExisting);
+	return nExisting;
+}
+
+unsigned int TAIDebugMgr::GetNumPlans(TAI* pAI) // STUB: SHH 0x1066eb10 // StdMap.h defines TMap::Get and Set in the class, so this compile expands them; retail calls them out of line.
+{
+	unsigned int nExisting = 0;
+	m_dPlanCounts.Get(pAI, nExisting);
+	return nExisting;
+}
+
+unsigned int TAIDebugMgr::GetNumWalkable(TAI* pAI) // STUB: SHH 0x1066eb40 // StdMap.h defines TMap::Get and Set in the class, so this compile expands them; retail calls them out of line.
+{
+	unsigned int nExisting = 0;
+	m_dWalkableCounts.Get(pAI, nExisting);
+	return nExisting;
+
+}
+
+
+
+

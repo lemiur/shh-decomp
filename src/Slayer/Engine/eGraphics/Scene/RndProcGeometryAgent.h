@@ -73,4 +73,111 @@ public:
 	static void EndFrame();
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TRndProcGeometryAgent::AddList(TRndSceneList* pList) // FUNCTION: SHH 0x111382f0
+{
+	if (pList->m_renderableList.GetHead())
+	{
+		TRndSceneList& list = m_copiedInputLists[m_currentIndex];
+		list = *pList;
+
+
+
+		SetInputList(m_currentIndex++, &list);
+		m_maxIndex = m_currentIndex;
+	}
+}
 #endif

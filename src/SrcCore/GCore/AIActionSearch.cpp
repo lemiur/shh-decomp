@@ -233,24 +233,24 @@ bool TAIActionSearch::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worl
 
 
 
-bool TAIActionSearch::ValidateAction(TAI* pAI) // STUB: SHH 0x1067f7e0
+bool TAIActionSearch::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067f7e0
 {
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
 
 
+	TAIStateBase* pState = pAI->GetActiveState(STATE_Goto);
+	if (pState && pState->GetStatus() == STATESTATUS_Failed)
+	{
+		return false;
+	}
 
 
 
-
-
-
-
+	return true;
 }
 
 

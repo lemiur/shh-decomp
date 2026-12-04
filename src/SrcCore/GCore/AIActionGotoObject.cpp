@@ -164,22 +164,22 @@ void TAIActionGotoObject::DeactivateAction(TAI* pAI) // STUB: SHH 0x1067c6e0
 
 
 
-bool TAIActionGotoObject::ValidateAction(TAI* pAI) // STUB: SHH 0x1067c710
+bool TAIActionGotoObject::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067c710
 {
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
 
 
+	if (StateFailed(pAI, STATE_Goto))
+	{
+		return false;
+	}
 
 
-
-
-
+	return true;
 }
 
 
@@ -228,15 +228,15 @@ void TAIActionGotoObject::DebugText(TArray<TString>& debugText, TAI* pAI) const 
 
 
 
-unsigned int TAIActionGotoObject::GetWorldStateObject(TAIWorldState& worldStateGoal) // STUB: SHH 0x1067c840
+unsigned int TAIActionGotoObject::GetWorldStateObject(TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x1067c840
 {
-	// Recover the retail control flow and call sites.
+	TAIWorldStateProperty* pProp = worldStateGoal.GetWSProp(WSK_AtObjectPos);
+	if (pProp && pProp->m_hWSValue)
+	{
+		return pProp->m_hWSValue;
+	}
+
 	return 0;
-
-
-
-
-
 }
 
 

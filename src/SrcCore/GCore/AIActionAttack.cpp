@@ -1,5 +1,5 @@
 #include "AIActionAttack.h"
-
+#include "GObjects/AI.h"
 
 
 
@@ -99,23 +99,23 @@ void TAIActionAttack::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUN
 
 
 
-bool TAIActionAttack::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x10676a50
+bool TAIActionAttack::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10676a50
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_TargetObject())
+	{
+		return false;
+	}
 
-
-
-
+	return true;
 }
 
 

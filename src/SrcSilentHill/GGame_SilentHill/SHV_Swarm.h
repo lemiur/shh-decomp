@@ -20,7 +20,7 @@ struct TSwarmAttachmentManager
 	bool StartFlyingToAttachment(int bone, float travelTimeInSecs);
 	void StartFlyingToCharacter(int targetID, const TVector& offset, float speed);
 	bool DetachBugOnAttachment(int bone);
-	bool DetachMyself();
+	bool DetachMyself() { return DetachBugOnAttachment(m_flyingToBone); }
 	void StopFlying();
 	void AllAttachmentsRegistered();
 	float HowMuchFlightIsComplete() const;

@@ -1,6 +1,6 @@
 #include "AIActionTargetDisturbance.h"
-
-
+#include "GObjects/AI.h"
+#include "AIWorkingMemory.h"
 
 
 
@@ -48,23 +48,23 @@ TAIActionTargetDisturbance::TAIActionTargetDisturbance() // FUNCTION: SHH 0x1068
 
 
 
-bool TAIActionTargetDisturbance::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x10681f90
+bool TAIActionTargetDisturbance::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10681f90
 {
-	// Recover the condition checks and early returns.
-	return false;
+
+
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
 
 
+	if (!FindValidTarget(pAI))
+	{
+		return false;
+	}
 
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 
@@ -115,28 +115,28 @@ void TAIActionTargetDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldSt
 
 
 
-TAIWMFact* TAIActionTargetDisturbance::FindValidTarget(TAI* pAI) // STUB: SHH 0x10682060
+TAIWMFact* TAIActionTargetDisturbance::FindValidTarget(TAI* pAI) // FUNCTION: SHH 0x10682060
 {
 
 
-	// Recover the retail control flow and call sites.
+	if (!pAI)
+	{
+		return 0;
+	}
+
+
+
+	TAIWMFact* pDisturbance = pAI->GetWorkingMemory()->FindFactDisturbanceMax();
+	if (pDisturbance)
+	{
+
+		if (!pDisturbance->IsSet(TAIWMFact::FACTMASK_Stimulus) || pDisturbance->GetConfidence(TAIWMFact::FACTMASK_Stimulus) > 0.0f)
+		{
+			return pDisturbance;
+		}
+	}
 
 	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 

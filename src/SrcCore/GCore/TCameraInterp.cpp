@@ -138,10 +138,10 @@ void TCameraPRF::Interp(const TCameraPRF& to, float t, TCameraPRF& out) const //
 
 
 
-void TCameraPRF::GetMat(TMatrix4& out) const // STUB: SHH 0x10871300 // Needs the interpolation curve, camera transform or XML binding.
+void TCameraPRF::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871300
 {
 	m_rot.MakeMatrix(out);
-	out.SetTranslation(m_pos);
+	out.rl = m_pos;
 }
 
 
@@ -291,7 +291,7 @@ void TCameraInterpPFF::Get(TCameraPFF& out) const // FUNCTION: SHH 0x10871c00
 }
 
 
-void TCameraInterpPFF::GetMat(TMatrix4& out) const // STUB: SHH 0x10871c50 // Needs the interpolation curve, camera transform or XML binding.
+void TCameraInterpPFF::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871c50
 {
 	TCameraPFF camera;
 	Get(camera);
@@ -319,7 +319,7 @@ void TCameraInterpPFFR::Get(TCameraPFFR& out) const // FUNCTION: SHH 0x10871db0
 }
 
 
-void TCameraInterpPFFR::GetMat(TMatrix4& out) const // STUB: SHH 0x10871e00 // Needs the interpolation curve, camera transform or XML binding.
+void TCameraInterpPFFR::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871e00
 {
 	TCameraPFFR camera;
 	Get(camera);
@@ -357,5 +357,3 @@ void TCameraInterpMat::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871fc0
 // FUNCTION: SHH 0x10872760 ??1TCameraPFF@@QAE@XZ
 // FUNCTION: SHH 0x10872770 ??1TCameraPFFR@@QAE@XZ
 // FUNCTION: SHH 0x10872780 ??1TCameraMat@@QAE@XZ
-
-// STUB: SHH 0x108725f0 ??0TCameraPRF@@QAE@XZ // Needs the interpolation curve, camera transform or XML binding.

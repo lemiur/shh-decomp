@@ -1,6 +1,6 @@
 #include "TLightFan.h"
 #include "InstanceManager.h"
-
+#include "../../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
 
 
 
@@ -54,14 +54,14 @@ void TLightFanProjector::PreCache() // STUB: SHH 0x107c9f90 // Needs the project
 
 }
 
-void TLightFanProjector::Clear() // STUB: SHH 0x107ca040 // Needs the projector/flare setup or render geometry.
+void TLightFanProjector::Clear() // FUNCTION: SHH 0x107ca040
 {
+	if (m_pProjectorLight)
+	{
 
-
-
-
-
-
+		m_pProjectorLight->MarkForDeletion();
+		m_pProjectorLight = 0;
+	}
 }
 
 

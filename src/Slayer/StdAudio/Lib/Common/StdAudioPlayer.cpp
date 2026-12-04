@@ -500,7 +500,7 @@ SA_ERROR StdAudioPlayer::ProcessEvent(StdAudioEvent* pCurrentEvent) // FUNCTION:
 
 
 
-SA_ERROR StdAudioPlayer::Detach() // STUB: SHH 0x10c4eea0 // The retail detach frame has an additional stack slot.
+SA_ERROR StdAudioPlayer::Detach() // FUNCTION: SHH 0x10c4eea0
 {
 	if (m_bIsAttached && m_pSource)
 	{

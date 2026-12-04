@@ -1,5 +1,5 @@
 #include "SHV_AIActionDodgeStrafe.h"
-
+#include "AI.h"
 
 
 
@@ -143,14 +143,14 @@ void TAIActionDodgeStrafe::ActivateAction(TAI* pAI, TAIWorldState& worldState) /
 
 }
 
-bool TAIActionDodgeStrafe::IsActionComplete(TAI* pAI) // STUB: SHH 0x10e00f00
+bool TAIActionDodgeStrafe::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10e00f00
 {
-	// Pending the action's state transition and status checks.
+	if (StateFailed(pAI, STATE_Goto) || StateComplete(pAI, STATE_Goto))
+	{
+		pAI->GetWorldState()->SetWSProp(WSK_DisturbanceExists, pAI->GetHOBJECT(), WST_Bool, 0);
+		return true;
+	}
 	return false;
-
-
-
-
 
 
 
