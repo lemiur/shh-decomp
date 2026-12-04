@@ -24,27 +24,27 @@ scripting::TScriptCharacterDef* scripting::TScriptCharacterDef::m_scriptDefList;
 
 
 
+void DeleteSequenceStyles(const char* pName) { // FUNCTION: SHH 0x111988c0
+	int numSequences = scripting::TSequenceTable::GetNumSequences();
+	scripting::TSequence** sequences = scripting::TSequenceTable::GetSequences();
+
+	for (int i = 0; i < numSequences; ++i)
+	{
+		scripting::TSequence* seq = sequences[i];
+		if (!seq->IsExcluded())
+		{
 
 
+			// NOTE: sizeof(pName) is the size of the pointer, not of the name; the original passes 4.
+			if (TTypeInfoPrim(pName, sizeof(pName), (unsigned char*)pName) == seq->GetOwnerType())
+			{
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				seq->Cleanup(true);
+			}
+		}
+	}
+}
 
 
 
@@ -459,9 +459,9 @@ bool scripting::TScriptCharacter::LoadScriptBoundAnimations() // FUNCTION: SHH 0
 
 
 
-
-
-
+int scripting::TScriptCharacter::DefineCollisionCapsule(const char* name, unsigned int zone) { // FUNCTION: SHH 0x1119a7d0
+	return m_collision.Add(TCollisionDef(TIDStringLiteral(name), zone));
+}
 
 
 const scripting::TCollisionDef* scripting::TScriptCharacter::FindCollisionDef(const TIDString& name) const // FUNCTION: SHH 0x1119a880
