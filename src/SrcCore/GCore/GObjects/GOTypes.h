@@ -421,10 +421,6 @@ struct TEventParams_Die
 
 struct TEventParams_Timer
 {
-	int handle;
-	int requestedDelay;
-	int actualDelay;
-};
 	int handle; /* +0x000 */
 	int requestedDelay; /* +0x004 */
 	int actualDelay; /* +0x008 */
