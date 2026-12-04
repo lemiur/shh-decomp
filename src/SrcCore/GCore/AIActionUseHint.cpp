@@ -3,8 +3,8 @@
 #include "AITools.h"
 #include "IAIHint.h"
 #include "AIWorldState.h"
-
-
+#include "AIBrain.h"
+#include "AIStateUseHint.h"
 
 
 
@@ -162,52 +162,52 @@ void TAIActionUseHint::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) /
 
 
 
-	// Recover the activation and state-machine calls.
+	TAIWorldStateProperty* pProp = worldStateGoal.GetWSProp(WSK_UsingNode);
+
+
+
+	IAIHint* pHint = 0;
+
+
+
+	if (pProp)
+	if (IAIHint* pNode = static_cast<IAIHint*>(TAITools::GetObject(pProp->m_hWSValue)))
+	{
+
+
+
+		if (!pNode->ValidForCharacter(pAI->m_pCharacter))
+			return;
 
 
 
 
 
+		pAI->SetState(STATE_UseHint);
+		TAIStateUseHint* pState = static_cast<TAIStateUseHint*>(pAI->GetActiveState(STATE_UseHint));
+		if (pState)
+		{
+			pState->SetHint(pNode);
+			if (pState->GetStatus() == STATESTATUS_Complete)
+				return;
+		}
 
 
 
 
 
+		if (pNode->MustObeyFacing())
+		{
+			pAI->GetBrain()->Set_FaceType(FACETYPE_HintFacing);
+			pAI->GetBrain()->Set_FaceObject(pNode->GetID());
+		}
+	}
 
 
 
+	pAI->GetBrain()->Set_NavStatus(NAV_Unset);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Parent::ActivateAction(pAI, worldStateGoal);
 
 }
 
