@@ -615,7 +615,7 @@ public:
 	T& operator*(); // stdglobalresource.h:560
 
 	TResource_Base* GetResourceBase() { return m_pResBase; } // stdglobalresource.h:562
-	void InvalidateMemory(); // stdglobalresource.h:565
+	void InvalidateMemory() { m_pResBase->m_flags &= ~RESOURCEFLAG_IN_MEMORY; } // stdglobalresource.h:565
 	void SetPtr(T* pData); // stdglobalresource.h:568
 
 	bool Allocate(T* data, RESOURCETYPE resourceType); // stdglobalresource.h:578
