@@ -18,11 +18,11 @@ struct IDisplayObject
 	virtual bool Tick(float elapsedTime) = 0;
 };
 
-namespace XMLSpecialFXConstants
-{
-	enum { NUMBER_OF_CHANNELS = 8, DEFAULT_CHANNEL = 2, EDITOR_CHANNEL = 7,
-		SHV_HACK_CHANNEL = 6, DISABLED_CHANNEL = -1 };
-}
+
+
+
+
+
 
 template <class T>
 struct DisplayObjectBase : public IDisplayObject
@@ -211,7 +211,7 @@ template <class T> inline void DisplayObjectBase<T>::EnableChannel(int channel) 
 
 
 
-template <class T> inline void DisplayObjectBase<T>::SetupTransitionToChannel(int channel) // STUB: SHH 0x1080a650 // FUNCTION: SHH 0x1080a8a0 // FUNCTION: SHH 0x1080aae0 // The particle-fog ramp transition has a different inline expansion.
+template <class T> inline void DisplayObjectBase<T>::SetupTransitionToChannel(int channel) // FUNCTION: SHH 0x1080a650 // FUNCTION: SHH 0x1080a8a0 // FUNCTION: SHH 0x1080aae0 // The particle-fog ramp transition has a different inline expansion.
 {
 	ASSERT(channel >= XMLSpecialFXConstants::DISABLED_CHANNEL && channel < XMLSpecialFXConstants::NUMBER_OF_CHANNELS);
 	if (channel < XMLSpecialFXConstants::DISABLED_CHANNEL || channel >= XMLSpecialFXConstants::NUMBER_OF_CHANNELS)

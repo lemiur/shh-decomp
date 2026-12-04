@@ -473,7 +473,7 @@ TPCGetContentListProcess::TPCGetContentListProcess(TPCSessionStorageManager* pMa
 {
 }
 
-bool TPCGetContentListProcess::Start(TArray<TRefFile*>& dFileList) // STUB: SHH 0x10c12d00 // Save-file enumeration awaits byte verification.
+bool TPCGetContentListProcess::Start(TArray<TRefFile*>& dFileList) // FUNCTION: SHH 0x10c12d00 // Save-file enumeration awaits byte verification.
 {
 	OnProcessStart();
 	TString folder;

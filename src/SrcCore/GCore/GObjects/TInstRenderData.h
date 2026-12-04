@@ -144,20 +144,6 @@ struct TInstRenderDataBox : public TInstRenderData
 	virtual ~TInstRenderDataBox() {}
 };
 
-struct TInstRenderDataSphere : public TInstRenderData
-{
-	RTTI_DECLARE(TInstRenderDataSphere, TInstRenderData)
-	TVector center;
-	float radius;
-
-	TInstRenderDataSphere(const TVector& _center, float _radius)
-		: TInstRenderData(RENDER_DEFAULT), center(_center), radius(_radius)
-	{
-	}
-	TInstRenderDataSphere(const TVector& _center, float _radius, const TRGB& color);
-	virtual ~TInstRenderDataSphere() {}
-};
-
 struct TInstRenderDataCylinder : public TInstRenderData
 {
 	RTTI_DECLARE(TInstRenderDataCylinder, TInstRenderData)

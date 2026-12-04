@@ -12,11 +12,11 @@ struct TIDString;
 struct TVector;
 struct char_script_Nightmare : public char_script_BaseCharacter
 {
-	SCRIPT_RTTI_DECLARE(char_script_Nightmare, char_script_BaseCharacter) // STUB: SHH 0x10942e00 // STUB: SHH 0x10942e30 // STUB: SHH 0x10942eb0 // STUB: SHH 0x10942ee0
+	SCRIPT_RTTI_DECLARE(char_script_Nightmare, char_script_BaseCharacter) // FUNCTION: SHH 0x10942e00 // FUNCTION: SHH 0x10942e30 // FUNCTION: SHH 0x10942eb0 // FUNCTION: SHH 0x10942ee0
 	typedef char_script_BaseCharacter parent;
 	char_script_Nightmare(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {}
-	virtual const char* GetScriptName() const { return "Nightmare"; } // STUB: SHH 0x10942f00
-	virtual void GetHierarchyNames(TArray<char const *>& names) // STUB: SHH 0x10942f20
+	virtual const char* GetScriptName() const { return "Nightmare"; } // FUNCTION: SHH 0x10942f00
+	virtual void GetHierarchyNames(TArray<char const *>& names) // FUNCTION: SHH 0x10942f20
 	{
 		names.Add("Nightmare"); names.Add("BaseCharacter"); names.Add("base");
 	}
@@ -38,7 +38,7 @@ struct char_script_Nightmare : public char_script_BaseCharacter
 	bool bIsUsingGoto;
 	bool bNMareInTurnSeq;
 	float fTargetTint;
-	virtual void InitLocals() // STUB: SHH 0x10942f80
+	virtual void InitLocals() // FUNCTION: SHH 0x10942f80
 	{
 		parent::InitLocals();
 		bIsUsingGoto = false;

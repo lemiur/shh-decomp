@@ -329,7 +329,7 @@ bool ITrigger::HandleSporadicTrigger(TArray<IInstancePtr<IObject> >& dList) // F
 
 
 
-bool ITrigger::HandleSequentialTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df190
+bool ITrigger::HandleSequentialTrigger(TArray<IInstancePtr<IObject> >& dList) // STUB: SHH 0x104df190
 {
 	HandleEditorGrouping();
 	if (dList.Length() <= 0)
@@ -368,7 +368,7 @@ bool ITrigger::HandleSequentialTrigger(TArray<IInstancePtr<IObject> >& dList) //
 
 
 
-bool ITrigger::HandlePingPongTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df2b0
+bool ITrigger::HandlePingPongTrigger(TArray<IInstancePtr<IObject> >& dList) // STUB: SHH 0x104df2b0
 {
 	if (!m_hasBeenTriggered)
 		m_numAttachedObjects = dList.Length();
@@ -1635,7 +1635,7 @@ void IFilterCounter::Prop_Serialize() // FUNCTION: SHH 0x104e3f20
 
 
 
-bool IFilterCounter::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x104e46a0
+bool IFilterCounter::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // STUB: SHH 0x104e46a0
 {
 	bool bResult = Parent::GetDebugWatchInfo(dList, mode, worldOrigin);
 	if (mode == 0xc)

@@ -207,7 +207,7 @@ _UI::TUIControllerScriptTrigger::TUIControllerScriptTrigger(_UI::TUIController* 
 {
 }
 
-void _UI::TUIControllerScriptTrigger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107e9c10
+void _UI::TUIControllerScriptTrigger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107e9c10
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("ScriptFunctionName", m_scriptFunctionName);
@@ -235,7 +235,7 @@ _UI::TUIControllerConditionalTrigger::TUIControllerConditionalTrigger(_UI::TUICo
 {
 }
 
-void _UI::TUIControllerConditionalTrigger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107e9df0
+void _UI::TUIControllerConditionalTrigger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107e9df0
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("ScriptFunctionName", m_scriptFunctionName);
@@ -282,7 +282,7 @@ _UI::TUIControllerScreenItemModifier::TUIControllerScreenItemModifier(_UI::TUICo
 {
 }
 
-void _UI::TUIControllerScreenItemModifier::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ea050
+void _UI::TUIControllerScreenItemModifier::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ea050
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("TargetScreenItem", m_targetScreenItemName);
@@ -353,7 +353,7 @@ _UI::TUIControllerTimer::TUIControllerTimer(_UI::TUIController* pParent, _UI::TU
 {
 }
 
-void _UI::TUIControllerTimer::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ea330
+void _UI::TUIControllerTimer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ea330
 {
 	TUIControllerComponent::XML_Serialize(f);
 	f.XML_Attr("Time", m_originalTime);
@@ -410,7 +410,7 @@ _UI::TUIControllerRandomTimer::TUIControllerRandomTimer(_UI::TUIController* pPar
 {
 }
 
-void _UI::TUIControllerRandomTimer::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ea5b0
+void _UI::TUIControllerRandomTimer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ea5b0
 {
 	TUIControllerTimer::XML_Serialize(f);
 	f.XML_Attr("MinTime", m_minRandomTime);
@@ -480,7 +480,7 @@ _UI::TUIControllerAlphaTimer::TUIControllerAlphaTimer(_UI::TUIController* pParen
 {
 }
 
-void _UI::TUIControllerAlphaTimer::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107eaa20
+void _UI::TUIControllerAlphaTimer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107eaa20
 {
 	TUIControllerInterpolationTimer::XML_Serialize(f);
 	f.XML_Attr("StartAlpha", m_startAlpha);
@@ -557,7 +557,7 @@ _UI::TUIControllerMovementTimer::TUIControllerMovementTimer(_UI::TUIController* 
 {
 }
 
-void _UI::TUIControllerMovementTimer::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107eae20
+void _UI::TUIControllerMovementTimer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107eae20
 {
 	TUIControllerInterpolationTimer::XML_Serialize(f);
 	f.XML_Attr("StartPositionX", m_startOffset.x);
@@ -741,7 +741,7 @@ _UI::TUIControllerRotationTimer::TUIControllerRotationTimer(_UI::TUIController* 
 {
 }
 
-void _UI::TUIControllerRotationTimer::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107eb940
+void _UI::TUIControllerRotationTimer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107eb940
 {
 	TUIControllerInterpolationTimer::XML_Serialize(f);
 	f.XML_Attr("StartRotation", m_startRotation);
@@ -785,7 +785,7 @@ _UI::TUIControllerLerpTimer::TUIControllerLerpTimer(_UI::TUIController* pParent,
 {
 }
 
-void _UI::TUIControllerLerpTimer::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ebb30
+void _UI::TUIControllerLerpTimer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ebb30
 {
 	TUIControllerInterpolationTimer::XML_Serialize(f);
 	f.XML_Attr("StartLerp", m_startLerp);
@@ -830,7 +830,7 @@ _UI::TUIControllerColorTimer::TUIControllerColorTimer(_UI::TUIController* pParen
 {
 }
 
-void _UI::TUIControllerColorTimer::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ebda0
+void _UI::TUIControllerColorTimer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ebda0
 {
 	TUIControllerInterpolationTimer::XML_Serialize(f);
 	f.XML_Attr("StartRed", m_startColor.r);
@@ -899,7 +899,7 @@ _UI::TUIControllerOnOffSwitch::TUIControllerOnOffSwitch(_UI::TUIController* pPar
 {
 }
 
-void _UI::TUIControllerOnOffSwitch::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ec040
+void _UI::TUIControllerOnOffSwitch::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ec040
 {
 	TUIControllerScreenItemModifier::XML_Serialize(f);
 	f.XML_Attr("TurnOn", m_bSetVisible);
@@ -930,7 +930,7 @@ _UI::TUIControllerAlphaChanger::TUIControllerAlphaChanger(_UI::TUIController* pP
 {
 }
 
-void _UI::TUIControllerAlphaChanger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ec150
+void _UI::TUIControllerAlphaChanger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ec150
 {
 	TUIControllerScreenItemModifier::XML_Serialize(f);
 	f.XML_Attr("Alpha", m_alphaValue);
@@ -961,7 +961,7 @@ _UI::TUIControllerScaleChanger::TUIControllerScaleChanger(_UI::TUIController* pP
 {
 }
 
-void _UI::TUIControllerScaleChanger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ec2c0
+void _UI::TUIControllerScaleChanger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ec2c0
 {
 	TUIControllerScreenItemModifier::XML_Serialize(f);
 	f.XML_Attr("HeightScale", m_heightScale);
@@ -1005,7 +1005,7 @@ _UI::TUIControllerPositionChanger::TUIControllerPositionChanger(_UI::TUIControll
 {
 }
 
-void _UI::TUIControllerPositionChanger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ec470
+void _UI::TUIControllerPositionChanger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ec470
 {
 	TUIControllerScreenItemModifier::XML_Serialize(f);
 	f.XML_Attr("X", m_position.x);
@@ -1041,7 +1041,7 @@ TUIInputTrigger::TUIInputTrigger(TUIScreen* pScreen) // FUNCTION: SHH 0x107ec690
 {
 }
 
-void _UI::TUIInputTrigger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ec720
+void _UI::TUIInputTrigger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ec720
 {
 	TUIElement::XML_Serialize(f);
 	f.XML_Attr("TriggerItem", m_triggerItem);
@@ -1261,7 +1261,7 @@ _UI::TUIControllerInputDisable::TUIControllerInputDisable(_UI::TUIController* pP
 {
 }
 
-void _UI::TUIControllerInputDisable::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ed180
+void _UI::TUIControllerInputDisable::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ed180
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("Disable", m_bDisableInput);
@@ -1288,7 +1288,7 @@ _UI::TUIControllerInputFocusChanger::TUIControllerInputFocusChanger(_UI::TUICont
 {
 }
 
-void _UI::TUIControllerInputFocusChanger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ed2b0
+void _UI::TUIControllerInputFocusChanger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ed2b0
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("NewFocus", m_newFocus);
@@ -1315,7 +1315,7 @@ _UI::TUIControllerScreenChanger::TUIControllerScreenChanger(_UI::TUIController* 
 {
 }
 
-void _UI::TUIControllerScreenChanger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ed410
+void _UI::TUIControllerScreenChanger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ed410
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("NewScreen", m_newScreen);
@@ -1345,7 +1345,7 @@ _UI::TUIControllerSound::TUIControllerSound(_UI::TUIController* pParent, _UI::TU
 {
 }
 
-void _UI::TUIControllerSound::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ed570
+void _UI::TUIControllerSound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ed570
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("SoundCueName", m_soundCueName);
@@ -1397,7 +1397,7 @@ _UI::TUIControllerDialogue::TUIControllerDialogue(_UI::TUIController* pParent, _
 {
 }
 
-void _UI::TUIControllerDialogue::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ed7a0
+void _UI::TUIControllerDialogue::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ed7a0
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("DialogueType", m_dialogueType);
@@ -1455,7 +1455,7 @@ _UI::TUIControllerTextSwitcher::TUIControllerTextSwitcher(_UI::TUIController* pP
 {
 }
 
-void _UI::TUIControllerTextSwitcher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107edaa0
+void _UI::TUIControllerTextSwitcher::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107edaa0
 {
 	TUIControllerScreenItemModifier::XML_Serialize(f);
 	f.XML_Attr("NewText", m_newText);
@@ -1485,7 +1485,7 @@ _UI::TUIControllerTextColorSwitcher::TUIControllerTextColorSwitcher(_UI::TUICont
 {
 }
 
-void _UI::TUIControllerTextColorSwitcher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107edc00
+void _UI::TUIControllerTextColorSwitcher::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107edc00
 {
 	TUIControllerScreenItemModifier::XML_Serialize(f);
 	f.XML_Attr("NewTextColor", m_newTextColor);
@@ -1516,7 +1516,7 @@ _UI::TUIControllerTextFontSwitcher::TUIControllerTextFontSwitcher(_UI::TUIContro
 {
 }
 
-void _UI::TUIControllerTextFontSwitcher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107edda0
+void _UI::TUIControllerTextFontSwitcher::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107edda0
 {
 	TUIControllerScreenItemModifier::XML_Serialize(f);
 	f.XML_Attr("NewFont", m_newFont);
@@ -1587,7 +1587,7 @@ _UI::TUIControllerForegroundScreenTrigger::TUIControllerForegroundScreenTrigger(
 {
 }
 
-void _UI::TUIControllerForegroundScreenTrigger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ee060
+void _UI::TUIControllerForegroundScreenTrigger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ee060
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("Enable", m_bEnable);
@@ -1614,7 +1614,7 @@ _UI::TUIControllerBackgroundScreenTrigger::TUIControllerBackgroundScreenTrigger(
 {
 }
 
-void _UI::TUIControllerBackgroundScreenTrigger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ee170
+void _UI::TUIControllerBackgroundScreenTrigger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ee170
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("Enable", m_bEnable);
@@ -1649,7 +1649,7 @@ _UI::TUIControllerTextureSwitcher::~TUIControllerTextureSwitcher() // FUNCTION: 
 
 }
 
-void _UI::TUIControllerTextureSwitcher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ee3f0
+void _UI::TUIControllerTextureSwitcher::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ee3f0
 {
 	TUIControllerScreenItemModifier::XML_Serialize(f);
 	f.XML_Attr("NewTextureFileName", m_newTextureFileName);
@@ -1709,7 +1709,7 @@ _UI::TUIControllerMeshSwitcher::TUIControllerMeshSwitcher(_UI::TUIController* pP
 {
 }
 
-void _UI::TUIControllerMeshSwitcher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ee770
+void _UI::TUIControllerMeshSwitcher::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ee770
 {
 	TUIControllerScreenItemModifier::XML_Serialize(f);
 	f.XML_Attr("NewMeshFileName", m_newMeshFileName);
@@ -1747,7 +1747,7 @@ _UI::TUIControllerTextureColorSwitcher::TUIControllerTextureColorSwitcher(_UI::T
 {
 }
 
-void _UI::TUIControllerTextureColorSwitcher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ee8f0
+void _UI::TUIControllerTextureColorSwitcher::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ee8f0
 {
 	TUIControllerScreenItemModifier::XML_Serialize(f);
 	f.XML_Attr("Red", m_color.r);
@@ -1787,7 +1787,7 @@ _UI::TUIControllerGameFreezeTrigger::TUIControllerGameFreezeTrigger(_UI::TUICont
 {
 }
 
-void _UI::TUIControllerGameFreezeTrigger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107eea70
+void _UI::TUIControllerGameFreezeTrigger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107eea70
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("FreezeGame", m_bFreezeGame);
@@ -1824,7 +1824,7 @@ _UI::TUIControllerGameOverrideFreezeTrigger::TUIControllerGameOverrideFreezeTrig
 {
 }
 
-void _UI::TUIControllerGameOverrideFreezeTrigger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107eec30
+void _UI::TUIControllerGameOverrideFreezeTrigger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107eec30
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("FreezeGame", m_bFreezeGame);
@@ -1882,7 +1882,7 @@ _UI::TUIControllerMapLaunchTrigger::TUIControllerMapLaunchTrigger(_UI::TUIContro
 {
 }
 
-void _UI::TUIControllerMapLaunchTrigger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107eeea0
+void _UI::TUIControllerMapLaunchTrigger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107eeea0
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("MapToLaunch", m_mapToLaunch);
@@ -1932,7 +1932,7 @@ _UI::TUIControllerAnimatedTexture::TUIControllerAnimatedTexture(_UI::TUIControll
 {
 }
 
-void _UI::TUIControllerAnimatedTexture::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ef100
+void _UI::TUIControllerAnimatedTexture::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ef100
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("TargetScreenItem", m_targetTextureScreenItem);
@@ -2023,7 +2023,7 @@ _UI::TUIControllerMovie::~TUIControllerMovie() // FUNCTION: SHH 0x107ef490
 
 }
 
-void _UI::TUIControllerMovie::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107ef590
+void _UI::TUIControllerMovie::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ef590
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("MovieName", m_movieName);
@@ -2290,7 +2290,7 @@ _UI::TUIControllerUntrigger::TUIControllerUntrigger(_UI::TUIController* pParent,
 {
 }
 
-void _UI::TUIControllerUntrigger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107f00d0
+void _UI::TUIControllerUntrigger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107f00d0
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("TargetController", m_targetController);
@@ -2317,7 +2317,7 @@ _UI::TUIControllerAdjustForLanguage::TUIControllerAdjustForLanguage(_UI::TUICont
 {
 }
 
-void _UI::TUIControllerAdjustForLanguage::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107f01f0
+void _UI::TUIControllerAdjustForLanguage::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107f01f0
 {
 	TUIControllerComponent::XML_Serialize(f);
 	f.XML_Attr("XOffset", m_languageOffset.x);
@@ -2364,7 +2364,7 @@ _UI::TUIControllerAdjustForAspectRatio::TUIControllerAdjustForAspectRatio(_UI::T
 {
 }
 
-void _UI::TUIControllerAdjustForAspectRatio::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107f0560
+void _UI::TUIControllerAdjustForAspectRatio::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107f0560
 {
 	TUIControllerComponent::XML_Serialize(f);
 	f.XML_Attr("XOffset", m_aspectRatioOffset.x);
@@ -2409,7 +2409,7 @@ _UI::TUIControllerAdjustForPlatform::TUIControllerAdjustForPlatform(_UI::TUICont
 {
 }
 
-void _UI::TUIControllerAdjustForPlatform::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107f0880
+void _UI::TUIControllerAdjustForPlatform::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107f0880
 {
 	TUIControllerComponent::XML_Serialize(f);
 	f.XML_Attr("XOffset", m_platformOffset.x);
@@ -2464,7 +2464,7 @@ _UI::TUIControllerStreamGroup::~TUIControllerStreamGroup() // FUNCTION: SHH 0x10
 
 }
 
-void _UI::TUIControllerStreamGroup::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107f0c20
+void _UI::TUIControllerStreamGroup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107f0c20
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("TriggerWhenLoaded", m_triggerWhenLoaded);
@@ -2607,14 +2607,14 @@ TUICursorHoverController::~TUICursorHoverController() // FUNCTION: SHH 0x107f150
 {
 }
 
-void TUICursorController::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107f1160
+void TUICursorController::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107f1160
 {
 	TUIControllerScreenItemModifier::XML_Serialize(f);
 	f.XML_Attr("XOffset", m_xOffset);
 	f.XML_Attr("YOffset", m_yOffset);
 }
 
-void TUICursorHoverController::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107f1580
+void TUICursorHoverController::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107f1580
 {
 	TUIControllerScreenItemModifier::XML_Serialize(f);
 	f.XML_Attr("EnterTrigger", m_enterTrigger);
@@ -2838,7 +2838,7 @@ template void TArray<_UI::TUIInputTrigger*>::Erase(_UI::TUIInputTrigger**, _UI::
 // STUB: SHH 0x107f8e20 ??C?$TResource@UTRndMovieFile@@@@QAEPAUTRndMovieFile@@XZ // Template body or instantiation still needed.
 // STUB: SHH 0x107f9760 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyFormatter@@QAEXABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.
 // FUNCTION: SHH 0x107f9e40 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.
-// STUB: SHH 0x107f9f30 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.
+// FUNCTION: SHH 0x107f9f30 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.
 // STUB: SHH 0x107fa050 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.
 // STUB: SHH 0x107fa250 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.
 

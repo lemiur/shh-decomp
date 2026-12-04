@@ -391,7 +391,7 @@ void TRndFont::ShutDown() // STUB: SHH 0x10fdcdc0 // The material and font relea
 }
 
 
-TRndFont::TRndFont(TResource<TRndTexture>& pTexture, float kerning, float masterScale, int numChars, int charWidth, int charHeight, int numCharsPerLine) // STUB: SHH 0x10fdce90 // Font construction needs the retail material helper and initializer frame.
+TRndFont::TRndFont(TResource<TRndTexture>& pTexture, float kerning, float masterScale, int numChars, int charWidth, int charHeight, int numCharsPerLine) // FUNCTION: SHH 0x10fdce90 // Font construction needs the retail material helper and initializer frame.
 {
 	CreateFontMaterial();
 	Set(pTexture, kerning, masterScale, s_fonts.Length(), numChars, charWidth, charHeight, numCharsPerLine);

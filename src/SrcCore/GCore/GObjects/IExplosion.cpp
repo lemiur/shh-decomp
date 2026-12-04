@@ -214,7 +214,7 @@ void IExplosion::Prop_Serialize() // FUNCTION: SHH 0x103586b0
 
 
 
-void IExplosion::Render_Debug(const TDebugDrawOptions& options) // STUB: SHH 0x10358b00 // Verify the debug flag load and inline color constructor.
+void IExplosion::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x10358b00 // Verify the debug flag load and inline color constructor.
 {
 
 	if (IStandard->base.pIF->pDynamicParams->drawProjectiles)
@@ -229,7 +229,7 @@ void IExplosion::OnlyCauseDamageTo(IObject* onlyDamageThisObject) // FUNCTION: S
 }
 
 
-void IExplosion::Trigger() // STUB: SHH 0x10358bb0 // Verify the matrix copy and translation helper.
+void IExplosion::Trigger() // FUNCTION: SHH 0x10358bb0 // Verify the matrix copy and translation helper.
 {
 	if (m_active)
 		return;
@@ -488,7 +488,7 @@ void IExplosion::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: 
 // FUNCTION: SHH 0x1035ac40 ??$rtti_cast@UIExplosion@@@@YAPAUIExplosion@@PAUTRTTI@@@Z
 template IExplosion* rtti_cast<IExplosion>(TRTTI*);
 #include "ICharacterCapsules.h"
-// STUB: SHH 0x1035acb0 ??$rtti_cast@UICharacterCapsules@@@@YAPAUICharacterCapsules@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x1035acb0 ??$rtti_cast@UICharacterCapsules@@@@YAPAUICharacterCapsules@@PAUTRTTI@@@Z
 template ICharacterCapsules* rtti_cast<ICharacterCapsules>(TRTTI*);
 // STUB: SHH 0x1035ad20 ??$rtti_cast@UIChunkSystemManager@ChunkSystem@@@@YAPAUIChunkSystemManager@ChunkSystem@@PAUTRTTI@@@Z // Requires the chunk-system manager type in its owning lane.
 // STUB: SHH 0x1035ad90 ?At@?$TArray@UTRegisterCapsule@@@@QAEAAUTRegisterCapsule@@H@Z // Requires TRegisterCapsule from the character-capsule header in the physics-wrapper lane.

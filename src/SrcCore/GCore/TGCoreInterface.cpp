@@ -812,13 +812,13 @@ template void TArray<TAIDB_AttributeSetRecord>::OnHeapReset();
 template void TArray<TAIEventDef>::Clear();
 // FUNCTION: SHH 0x1088d850 ?Add@?$TArray@UTAIEventDef@@@@QAEHABUTAIEventDef@@@Z
 template int TArray<TAIEventDef>::Add(TAIEventDef const&);
-// STUB: SHH 0x1088e080 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
+// FUNCTION: SHH 0x1088e080 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
 template void TXMLPropertyTextStreamReader::XML_ElementList<TAIXMLAttributeSetStanceData>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAttributeSetStanceData>&, int);
-// STUB: SHH 0x1088e260 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
+// FUNCTION: SHH 0x1088e260 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIXMLAttributeSetStanceData>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAttributeSetStanceData>&, int);
 // STUB: SHH 0x1088e3d0 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLAttributeSetStanceData>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAttributeSetStanceData>&, int);
-// STUB: SHH 0x1088e5c0 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
+// FUNCTION: SHH 0x1088e5c0 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TAIXMLAttributeSetStanceData>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAttributeSetStanceData>&, int);
 // FUNCTION: SHH 0x1088fd40 ?At@?$TArray@UTAIDB_AttributeSetRecord@@@@QAEAAUTAIDB_AttributeSetRecord@@H@Z
 template TAIDB_AttributeSetRecord& TArray<TAIDB_AttributeSetRecord>::At(int);

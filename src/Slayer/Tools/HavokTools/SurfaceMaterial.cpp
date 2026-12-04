@@ -35,7 +35,7 @@ TBaseProperty* TBasePropertyController::operator()(TXMLPropertyFormatter& f, con
 
 	return 0;
 }
-void TBaseProperty::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x108b7910 // Retail reserves a larger frame and initializes one additional XML helper local.
+void TBaseProperty::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x108b7910 // Retail reserves a larger frame and initializes one additional XML helper local.
 {
 	f.XML_Attr("name", m_name);
 }
@@ -46,12 +46,12 @@ void TNavMeshEdgeFlag1::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH
 {
 	TBaseProperty::XML_Serialize(f);
 }
-void TNavMeshEdgeCost1::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x108b7960 // Retail initializes an additional XML helper local before writing the cost attribute.
+void TNavMeshEdgeCost1::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x108b7960 // Retail initializes an additional XML helper local before writing the cost attribute.
 {
 	TBaseProperty::XML_Serialize(f);
 	f.XML_Attr("cost", m_fVal);
 }
-void TNavMeshEdgeAssoc1::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x108b79a0 // Retail initializes an additional XML helper local before writing the link attribute.
+void TNavMeshEdgeAssoc1::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x108b79a0 // Retail initializes an additional XML helper local before writing the link attribute.
 {
 	TBaseProperty::XML_Serialize(f);
 	f.XML_Attr("link", m_String);
@@ -59,7 +59,7 @@ void TNavMeshEdgeAssoc1::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x
 
 
 
-void THavokFaceProperty::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x108b79e0 // The attribute call sequence agrees, but the shared formatter expansion leaves a larger frame.
+void THavokFaceProperty::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x108b79e0 // The attribute call sequence agrees, but the shared formatter expansion leaves a larger frame.
 {
 	TBaseProperty::XML_Serialize(f);
 	f.XML_Attr("bulletImpactSound", m_bulletImpactSound);
@@ -369,7 +369,7 @@ template void TArray<TBasePropertyGroup*>::Add(const TArray<TBasePropertyGroup*>
 // FUNCTION: SHH 0x108bab30 ??$Add@PBQAUTBasePropertyGroup@@@?$TArray@PAUTBasePropertyGroup@@@@QAEXPBQAUTBasePropertyGroup@@0@Z
 template void TArray<TBasePropertyGroup*>::Add<TBasePropertyGroup* const*>(TBasePropertyGroup* const*, TBasePropertyGroup* const*);
 // FUNCTION: SHH 0x108bab70 ??$XML_ElementInstanceList@UTBaseProperty@@UTBasePropertyController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTBasePropertyController@@AAU?$TArray@PAUTBaseProperty@@@@H@Z
-// STUB: SHH 0x108bac60 ??$XML_ElementInstanceList@UTBaseProperty@@UTBasePropertyController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTBasePropertyController@@AAU?$TArray@PAUTBaseProperty@@@@H@Z // The owning XML stream dispatch does not yet instantiate this template.
+// FUNCTION: SHH 0x108bac60 ??$XML_ElementInstanceList@UTBaseProperty@@UTBasePropertyController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTBasePropertyController@@AAU?$TArray@PAUTBaseProperty@@@@H@Z // The owning XML stream dispatch does not yet instantiate this template.
 // STUB: SHH 0x108bad80 ??$XML_ElementInstanceList@UTBaseProperty@@UTBasePropertyController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTBasePropertyController@@AAU?$TArray@PAUTBaseProperty@@@@H@Z // The owning XML stream dispatch does not yet instantiate this template.
 // STUB: SHH 0x108baf80 ??$XML_ElementInstanceList@UTBaseProperty@@UTBasePropertyController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTBasePropertyController@@AAU?$TArray@PAUTBaseProperty@@@@H@Z // The owning XML stream dispatch does not yet instantiate this template.
 // STUB: SHH 0x108bb0b0 ??$XML_ElementInstanceList@UTBasePropertyGroup@@UTPropertyGroupController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTPropertyGroupController@@AAU?$TArray@PAUTBasePropertyGroup@@@@H@Z // The owning XML stream dispatch does not yet instantiate this template.

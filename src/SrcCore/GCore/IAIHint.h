@@ -113,34 +113,6 @@ enum EAITacticsStrictnessLevel {
 	TACTICS_Strict = 2,
 };
 
-struct TDriveVariables
-{
-	float m_fAlphaDelta;
-	float m_fBetaDelta;
-	float m_fGammaDelta;
-	float m_fAlphaChangeRate;
-	float m_fBetaChangeRate;
-	float m_fGammaChangeRate;
-	float m_fAlphaMinimum;
-	float m_fBetaMinimum;
-	float m_fGammaMinimum;
-	float m_fAlphaMaximum;
-	float m_fBetaMaximum;
-	float m_fGammaMaximum;
-	float m_fAlphaInstant;
-	float m_fBetaInstant;
-	float m_fGammaInstant;
-
-	TDriveVariables();
-	void Prop_Serialize(TScriptDef* pScriptDef);
-	bool VariableConditionsMet(TAI* pAI);
-	void UpdateVariables_Complete(TAI* pAI);
-	void UpdateVariables_Tick(TAI* pAI, float fElapsed);
-	bool SatisfiesVariables(TAI* pAI);
-	bool DisatisfiesVariables(TAI* pAI);
-	bool ShouldTick();
-};
-
 struct IAIHint : public IEntity /* +0x0 */ {
 	INSTANCE_DECLARE(IAIHint, IEntity, false) // iaihint.h:212
 	IAIHint(); // iaihint.cpp:85
@@ -154,11 +126,11 @@ struct IAIHint : public IEntity /* +0x0 */ {
 	virtual void HandleDeparture(TAI* pAI); // vtbl slot 153, iaihint.cpp:514
 	virtual void HandleUseBegin(TAI* pAI); // vtbl slot 154, iaihint.cpp:395
 	virtual void HandleUseComplete(TAI* pAI); // vtbl slot 155, iaihint.cpp:400
-	virtual bool CanHintMove() { return true; } // vtbl slot 156, iaihint.h:229 // FUNCTION: SHH 0x106b4230
+	virtual bool CanHintMove() { return true; } // vtbl slot 156, iaihint.h:229 // STUB: SHH 0x106b4230
 	virtual void Tick(const TGTickParams& params); // override, iaihint.cpp:128
 	virtual void RenderDebug(); // vtbl slot 157, iaihint.cpp:925
 	virtual const TVector& GetHintUsePosition(TAI* pAI); // vtbl slot 158, iaihint.cpp:448
-	virtual IAIHint* SelectDelegateHint(TAI* pAI, const TVector* pAttractPos, const TVector* pRepelPos, bool bClaimAutomatically) { return 0; } // vtbl slot 159, iaihint.h:239 // FUNCTION: SHH 0x106b4240
+	virtual IAIHint* SelectDelegateHint(TAI* pAI, const TVector* pAttractPos, const TVector* pRepelPos, bool bClaimAutomatically) { return 0; } // vtbl slot 159, iaihint.h:239 // STUB: SHH 0x106b4240
 	bool VariableConditionsMet(TAI* pAI); // iaihint.cpp:557
 	bool SatisfiesVariables(TAI* pAI); // iaihint.cpp:580
 	bool DisatisfiesVariables(TAI* pAI); // iaihint.cpp:585

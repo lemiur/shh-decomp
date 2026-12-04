@@ -136,7 +136,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_CeilingGrab_GA) // FUNCTION: SHH 0x1094d
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_GA) // FUNCTION: SHH 0x1094d810
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GA, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094d8f0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), TAnimatedCameraPotentialPathSet pathSet(c.GA_BB_StruggleInto_CAM); c.AnimCam_FillInPathSetBasedOnQuadrant(pathSet, 0.0f, 0.0f, false, ITP_LINEAR); c.AnimCam_Play(pathSet); c.Grapple_Grab(false, false, false); c.Grapple_FlipAttackerAndDefender(); c.Target_Trans("BloodBoss_Quad_CeilingGrab_GR", 0, 0, false, 0, 0.0f, false, 0); c.Phys_TurnOffAllCollisions(); c.GrowingBound_Enable(true, c.m_QuadGroundWBoundHandle, 0.05f);) // STUB: SHH 0x1094d910
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094d910 // seqgen: functor unexpected prologue
 
 
 
@@ -185,7 +185,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_Struggle_GA) // FUNCTION: SHH 0x1094dc70
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_Struggle_GA) // FUNCTION: SHH 0x1094dca0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094dd80
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), TAnimatedCameraPotentialPathSet pathSet(c.GA_BB_OnTopStruggle_CAM); c.AnimCam_FillInPathSetBasedOnQuadrant(pathSet, 0.0f, 0.0f, false, ITP_LINEAR); c.AnimCam_Play(pathSet); int t = c.Sequence_GetTick(0); c.Target_Trans("BloodBoss_Quad_Struggle_GR", 0, t, false, 0, 0.0f, false, 0);) // FUNCTION: SHH 0x1094dda0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094dda0 // seqgen: functor unexpected prologue
 
 
 
@@ -200,16 +200,17 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_Struggle_GA) // FUNCTION: SHH 0x1094dc
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x1094dee0
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss) // FUNCTION: SHH 0x1094df00
-	c.FX_ScreenShake(0, 0.2f, 0.1f, 10.0f, 0.2f);
-	if (c.Sequence_GetTick(0) == 0)
-	{
-		c.Trans(sq_idx_BloodBoss_Quad_StruggleSucceed_GA, 0, 0, 0.0f, false);
-	}
-	else if (c.Anim_GetSpeed(0) <= 0.3f)
-	{
-		c.Trans(sq_idx_BloodBoss_Quad_ReverseStruggle_GA, 0, c.Sequence_GetLength(0) - c.Sequence_GetTick(0), 0.0f, false);
-	}
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss) // STUB: SHH 0x1094df00 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_Struggle_GA)
@@ -224,7 +225,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_ReverseStruggle_GA) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_ReverseStruggle_GA) // FUNCTION: SHH 0x1094e050
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094e130
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), TAnimatedCameraPotentialPathSet pathSet(c.GA_BB_OnTopStruggle_CAM); c.AnimCam_FillInPathSetBasedOnQuadrant(pathSet, 0.0f, 0.0f, false, ITP_LINEAR); c.AnimCam_Play(pathSet); c.Target_Trans("BloodBoss_Quad_ReverseStruggle_GR", 0, c.Sequence_GetTick(0), false, 0, 0.0f, false, 0);) // FUNCTION: SHH 0x1094e150
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094e150 // seqgen: functor unexpected prologue
 
 
 
@@ -238,16 +239,17 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_ReverseStruggle_GA) // FUNCTION: SHH 0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x1094e280
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss) // FUNCTION: SHH 0x1094e2a0
-	c.FX_ScreenShake(0, 0.2f, 0.1f, 10.0f, 0.2f);
-	if (c.Sequence_GetTick(0) == 0)
-	{
-		c.Trans(sq_idx_BloodBoss_Quad_StruggleFail_GA, 0, 0, 0.0f, false);
-	}
-	else if (c.Anim_GetSpeed(0) <= 0.3f)
-	{
-		c.Trans(sq_idx_BloodBoss_Quad_Struggle_GA, 0, c.Sequence_GetLength(0) - c.Sequence_GetTick(0), 0.0f, false);
-	}
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss) // STUB: SHH 0x1094e2a0 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_ReverseStruggle_GA)
@@ -262,7 +264,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_StruggleFail_GA) // FUNCTION: SHH 0x1094
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_StruggleFail_GA) // FUNCTION: SHH 0x1094e3f0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094e550
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), TAnimatedCameraPotentialPathSet pathSet(c.GA_BB_StruggleFail_CAM); c.AnimCam_FillInPathSetBasedOnQuadrant(pathSet, 0.0f, 0.0f, false, ITP_LINEAR); c.AnimCam_Play(pathSet); c.FX_SendEvent(c.fxMouthBloodDrip, PEM_UNTRIGGER); c.SendTriggerEvent(0, true); c.Hud_UntriggerStrugglePrompt(); c.Target_Trans("BloodBoss_Quad_StruggleFail_GR", 0, 0, false, 0, 0.0f, false, 0); c.Phys_RestoreCollisions(); c.SoundStop(c.sfxStruggleGrunt);) // FUNCTION: SHH 0x1094e570
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094e570 // seqgen: functor unexpected prologue
 
 
 
@@ -282,7 +284,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_StruggleFail_GA) // FUNCTION: SHH 0x10
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss, TFrameRangeCondition condition(0, 10, -1), ) // FUNCTION: SHH 0x1094e6c0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss, TFrameRangeCondition condition(11, 11, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("CeilingGrabHeadBiteBlood"), TIDStringLiteral("bind_jaw"));) // FUNCTION: SHH 0x1094e6e0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss, TFrameRangeCondition condition(11, 11, 0), ) // STUB: SHH 0x1094e6e0 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss, TFrameRangeCondition condition(12, -1, -1), ) // FUNCTION: SHH 0x1094e7d0
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss) // FUNCTION: SHH 0x1094e7f0
@@ -299,7 +301,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_StruggleSucceed_GA) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_StruggleSucceed_GA) // FUNCTION: SHH 0x1094e8a0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleSucceed_GA, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094e980
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleSucceed_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), TAnimatedCameraPotentialPathSet pathSet(c.GA_BB_StruggleSuc_CAM); c.AnimCam_FillInPathSetBasedOnQuadrant(pathSet, 0.0f, 0.0f, false, ITP_LINEAR); c.AnimCam_Play(pathSet); c.FX_SendEvent(c.fxMouthBloodDrip, PEM_UNTRIGGER); c.SendTriggerEvent(0, true); c.Hud_UntriggerStrugglePrompt(); c.Target_Trans("BloodBoss_Quad_StruggleSucceed_GR", 0, 0, false, 0, 0.0f, false, 0); c.Phys_RestoreCollisions(); c.SoundStop(c.sfxStruggleGrunt);) // FUNCTION: SHH 0x1094e9a0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_StruggleSucceed_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094e9a0 // seqgen: functor unexpected prologue
 
 
 

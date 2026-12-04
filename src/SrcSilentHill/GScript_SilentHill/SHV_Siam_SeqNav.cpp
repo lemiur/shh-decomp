@@ -1,7 +1,7 @@
 // SHV_Siam_SeqNav.cpp
 #include "SHV_SiamCharacter.h"
-#include "AutoGenCharSeq.h"
-#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
+
+
 
 
 
@@ -71,11 +71,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_Taunt_Pound) // FUNCTION: SHH 0x10a4bb20
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Pound, char_script_Siam, TFrameRangeCondition condition(0, 35, -1), ) // FUNCTION: SHH 0x10a4bdd0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Pound, char_script_Siam, TFrameRangeCondition condition(36, 36, 0), c.FX_SpawnTransient(c.fxSiamArmImpact1, TIDStringLiteral("IDS_FX_BLOOD_SIAM_FLOOR_SMASH")); c.FX_AttachBone(c.fxSiamArmImpact1, TIDStringLiteral("bind_leftHand"), false, 0); c.FX_SendEvent(c.fxSiamArmImpact1, PEM_TRIGGER); c.FX_CreateDecal("BloodDecal", TAttachmentInfo(c.GetMyID(), TIDString("bind_leftHand"), 0.0f, 20.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f); c.FX_ScreenShake(0, 0.4f, 5.0f, 20.0f, 0.2f);) // STUB: SHH 0x10a4bdf0
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Pound, char_script_Siam, TFrameRangeCondition condition(36, 36, 0), ) // STUB: SHH 0x10a4bdf0 // seqgen: functor unexpected prologue
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Pound, char_script_Siam, TFrameRangeCondition condition(37, 74, -1), ) // FUNCTION: SHH 0x10a4c0a0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Pound, char_script_Siam, TFrameRangeCondition condition(75, 75, 0), c.FX_SpawnTransient(c.fxSiamArmImpact1, TIDStringLiteral("IDS_FX_BLOOD_SIAM_FLOOR_SMASH")); c.FX_AttachBone(c.fxSiamArmImpact1, TIDStringLiteral("bind_leftHand"), false, 0); c.FX_SendEvent(c.fxSiamArmImpact1, PEM_TRIGGER); c.FX_CreateDecal("BloodDecal", TAttachmentInfo(c.GetMyID(), TIDString("bind_leftHand"), 0.0f, 20.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f); c.FX_ScreenShake(0, 0.4f, 5.0f, 20.0f, 0.2f);) // STUB: SHH 0x10a4c0c0
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Pound, char_script_Siam, TFrameRangeCondition condition(75, 75, 0), ) // STUB: SHH 0x10a4c0c0 // seqgen: functor unexpected prologue
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Pound, char_script_Siam, TFrameRangeCondition condition(76, -1, -1), ) // FUNCTION: SHH 0x10a4c370
@@ -114,10 +114,10 @@ SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Taunt_Pound)
 
 
 short sq_idx_SAM_TurnL_90;
-SCRIPT_SEQUENCE(seq_SAM_TurnL_90, char_script_Siam, "SAM_TurnL_90", sq_idx_SAM_TurnL_90) SCRIPT_SEQUENCE_INIT(seq_SAM_TurnL_90) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "SAM_TurnL_90"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_TurnL_90) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bNMareInTurnSeq = true;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TFrameRangeCondition condition(0, 58, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TFrameRangeCondition condition(59, 59, 0), c.FX_SpawnTransient(c.fxSiamArmImpact1, TIDStringLiteral("IDS_FX_BLOOD_SIAM_FLOOR_SMASH")); c.FX_AttachBone(c.fxSiamArmImpact1, TIDStringLiteral("bind_leftHand"), false, 0); c.FX_SendEvent(c.fxSiamArmImpact1, PEM_TRIGGER); c.FX_CreateDecal("BloodDecal", TAttachmentInfo(c.GetMyID(), TIDString("bind_leftHand"), 0.0f, 20.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TFrameRangeCondition condition(60, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_TurnL_90, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_TurnL_90) short sq_idx_SAM_TurnR_90; // FUNCTION: SHH 0x10a4c3e0 // FUNCTION: SHH 0x10a4c430 // FUNCTION: SHH 0x10a4c460 // FUNCTION: SHH 0x10a4c5e0 // FUNCTION: SHH 0x10a4c600 // FUNCTION: SHH 0x10a4c620 // FUNCTION: SHH 0x10a4c640 // FUNCTION: SHH 0x10a4c670 // STUB: SHH 0x10a4c690 // FUNCTION: SHH 0x10a4c910 // FUNCTION: SHH 0x10a4c930
-SCRIPT_SEQUENCE(seq_SAM_TurnR_90, char_script_Siam, "SAM_TurnR_90", sq_idx_SAM_TurnR_90) SCRIPT_SEQUENCE_INIT(seq_SAM_TurnR_90) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "SAM_TurnR_90"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_TurnR_90) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bNMareInTurnSeq = true;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TFrameRangeCondition condition(0, 59, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TFrameRangeCondition condition(60, 60, 0), c.FX_SpawnTransient(c.fxSiamArmImpact1, TIDStringLiteral("IDS_FX_BLOOD_SIAM_FLOOR_SMASH")); c.FX_AttachBone(c.fxSiamArmImpact1, TIDStringLiteral("bind_rightHand"), false, 0); c.FX_SendEvent(c.fxSiamArmImpact1, PEM_TRIGGER); c.FX_CreateDecal("BloodDecal", TAttachmentInfo(c.GetMyID(), TIDString("bind_rightHand"), 0.0f, 20.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TFrameRangeCondition condition(61, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_TurnR_90, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_TurnR_90) short sq_idx_SAM_TurnL_180; // FUNCTION: SHH 0x10a4c960 // FUNCTION: SHH 0x10a4c9b0 // FUNCTION: SHH 0x10a4c9e0 // FUNCTION: SHH 0x10a4cb60 // FUNCTION: SHH 0x10a4cb80 // FUNCTION: SHH 0x10a4cba0 // FUNCTION: SHH 0x10a4cbc0 // FUNCTION: SHH 0x10a4cbf0 // STUB: SHH 0x10a4cc10 // FUNCTION: SHH 0x10a4ce90 // FUNCTION: SHH 0x10a4ceb0
-SCRIPT_SEQUENCE(seq_SAM_TurnL_180, char_script_Siam, "SAM_TurnL_180", sq_idx_SAM_TurnL_180) SCRIPT_SEQUENCE_INIT(seq_SAM_TurnL_180) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "SAM_TurnL_180"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_TurnL_180) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bNMareInTurnSeq = true;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TFrameRangeCondition condition(0, 80, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TFrameRangeCondition condition(81, 81, 0), c.FX_SpawnTransient(c.fxSiamArmImpact1, TIDStringLiteral("IDS_FX_BLOOD_SIAM_FLOOR_SMASH")); c.FX_AttachBone(c.fxSiamArmImpact1, TIDStringLiteral("bind_leftHand"), false, 0); c.FX_SendEvent(c.fxSiamArmImpact1, PEM_TRIGGER); c.FX_CreateDecal("BloodDecal", TAttachmentInfo(c.GetMyID(), TIDString("bind_leftHand"), 0.0f, 20.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TFrameRangeCondition condition(82, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_TurnL_180, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_TurnL_180) short sq_idx_SAM_TurnR_180; // FUNCTION: SHH 0x10a4cee0 // FUNCTION: SHH 0x10a4cf30 // FUNCTION: SHH 0x10a4cf60 // FUNCTION: SHH 0x10a4d0e0 // FUNCTION: SHH 0x10a4d100 // FUNCTION: SHH 0x10a4d120 // FUNCTION: SHH 0x10a4d140 // FUNCTION: SHH 0x10a4d170 // STUB: SHH 0x10a4d190 // FUNCTION: SHH 0x10a4d410 // FUNCTION: SHH 0x10a4d430
-SCRIPT_SEQUENCE(seq_SAM_TurnR_180, char_script_Siam, "SAM_TurnR_180", sq_idx_SAM_TurnR_180) SCRIPT_SEQUENCE_INIT(seq_SAM_TurnR_180) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "SAM_TurnR_180"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_TurnR_180) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bNMareInTurnSeq = true;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TFrameRangeCondition condition(0, 81, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TFrameRangeCondition condition(82, 82, 0), c.FX_SpawnTransient(c.fxSiamArmImpact1, TIDStringLiteral("IDS_FX_BLOOD_SIAM_FLOOR_SMASH")); c.FX_AttachBone(c.fxSiamArmImpact1, TIDStringLiteral("bind_rightHand"), false, 0); c.FX_SendEvent(c.fxSiamArmImpact1, PEM_TRIGGER); c.FX_CreateDecal("BloodDecal", TAttachmentInfo(c.GetMyID(), TIDString("bind_rightHand"), 0.0f, 20.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TFrameRangeCondition condition(83, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_TurnR_180, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_TurnR_180) // FUNCTION: SHH 0x10a4d460 // FUNCTION: SHH 0x10a4d4b0 // FUNCTION: SHH 0x10a4d4e0 // FUNCTION: SHH 0x10a4d660 // FUNCTION: SHH 0x10a4d680 // FUNCTION: SHH 0x10a4d6a0 // FUNCTION: SHH 0x10a4d6c0 // FUNCTION: SHH 0x10a4d6f0 // STUB: SHH 0x10a4d710 // FUNCTION: SHH 0x10a4d990 // FUNCTION: SHH 0x10a4d9b0
+SCRIPT_SEQUENCE(seq_SAM_TurnL_90, char_script_Siam, "SAM_TurnL_90", sq_idx_SAM_TurnL_90) SCRIPT_SEQUENCE_INIT(seq_SAM_TurnL_90) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "SAM_TurnL_90"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_TurnL_90) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bNMareInTurnSeq = true;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TFrameRangeCondition condition(0, 58, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TFrameRangeCondition condition(59, 59, 0), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TFrameRangeCondition condition(60, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_TurnL_90, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_TurnL_90) short sq_idx_SAM_TurnR_90; // FUNCTION: SHH 0x10a4c3e0 // FUNCTION: SHH 0x10a4c430 // FUNCTION: SHH 0x10a4c460 // FUNCTION: SHH 0x10a4c5e0 // FUNCTION: SHH 0x10a4c600 // FUNCTION: SHH 0x10a4c620 // FUNCTION: SHH 0x10a4c640 // FUNCTION: SHH 0x10a4c670 // STUB: SHH 0x10a4c690 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10a4c910 // FUNCTION: SHH 0x10a4c930
+SCRIPT_SEQUENCE(seq_SAM_TurnR_90, char_script_Siam, "SAM_TurnR_90", sq_idx_SAM_TurnR_90) SCRIPT_SEQUENCE_INIT(seq_SAM_TurnR_90) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "SAM_TurnR_90"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_TurnR_90) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bNMareInTurnSeq = true;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TFrameRangeCondition condition(0, 59, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TFrameRangeCondition condition(60, 60, 0), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TFrameRangeCondition condition(61, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_TurnR_90, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_TurnR_90) short sq_idx_SAM_TurnL_180; // FUNCTION: SHH 0x10a4c960 // FUNCTION: SHH 0x10a4c9b0 // FUNCTION: SHH 0x10a4c9e0 // FUNCTION: SHH 0x10a4cb60 // FUNCTION: SHH 0x10a4cb80 // FUNCTION: SHH 0x10a4cba0 // FUNCTION: SHH 0x10a4cbc0 // FUNCTION: SHH 0x10a4cbf0 // STUB: SHH 0x10a4cc10 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10a4ce90 // FUNCTION: SHH 0x10a4ceb0
+SCRIPT_SEQUENCE(seq_SAM_TurnL_180, char_script_Siam, "SAM_TurnL_180", sq_idx_SAM_TurnL_180) SCRIPT_SEQUENCE_INIT(seq_SAM_TurnL_180) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "SAM_TurnL_180"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_TurnL_180) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bNMareInTurnSeq = true;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TFrameRangeCondition condition(0, 80, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TFrameRangeCondition condition(81, 81, 0), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_180, char_script_Siam, TFrameRangeCondition condition(82, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_TurnL_180, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_TurnL_180) short sq_idx_SAM_TurnR_180; // FUNCTION: SHH 0x10a4cee0 // FUNCTION: SHH 0x10a4cf30 // FUNCTION: SHH 0x10a4cf60 // FUNCTION: SHH 0x10a4d0e0 // FUNCTION: SHH 0x10a4d100 // FUNCTION: SHH 0x10a4d120 // FUNCTION: SHH 0x10a4d140 // FUNCTION: SHH 0x10a4d170 // STUB: SHH 0x10a4d190 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10a4d410 // FUNCTION: SHH 0x10a4d430
+SCRIPT_SEQUENCE(seq_SAM_TurnR_180, char_script_Siam, "SAM_TurnR_180", sq_idx_SAM_TurnR_180) SCRIPT_SEQUENCE_INIT(seq_SAM_TurnR_180) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "SAM_TurnR_180"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_TurnR_180) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bNMareInTurnSeq = true;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TFrameRangeCondition condition(0, 81, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TFrameRangeCondition condition(82, 82, 0), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_180, char_script_Siam, TFrameRangeCondition condition(83, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_TurnR_180, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_TurnR_180) // FUNCTION: SHH 0x10a4d460 // FUNCTION: SHH 0x10a4d4b0 // FUNCTION: SHH 0x10a4d4e0 // FUNCTION: SHH 0x10a4d660 // FUNCTION: SHH 0x10a4d680 // FUNCTION: SHH 0x10a4d6a0 // FUNCTION: SHH 0x10a4d6c0 // FUNCTION: SHH 0x10a4d6f0 // STUB: SHH 0x10a4d710 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10a4d990 // FUNCTION: SHH 0x10a4d9b0
 
 
 
@@ -194,10 +194,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_RunF) // FUNCTION: SHH 0x10a4dc10
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(0, 1, -1), ) // FUNCTION: SHH 0x10a4e0e0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(2, 2, 0), c.FX_SpawnTransient(c.fxSiamArmImpact1, TIDStringLiteral("IDS_FX_BLOOD_SIAM_FLOOR_SMASH")); c.FX_AttachBone(c.fxSiamArmImpact1, TIDStringLiteral("bind_rightHand"), false, 0); c.FX_SendEvent(c.fxSiamArmImpact1, PEM_TRIGGER); c.FX_CreateDecal("BloodDecal", TAttachmentInfo(c.GetMyID(), TIDString("bind_rightHand"), 0.0f, 20.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) // STUB: SHH 0x10a4e100
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(2, 2, 0), ) // STUB: SHH 0x10a4e100 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(3, 7, -1), ) // FUNCTION: SHH 0x10a4e380
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(8, 8, 0), c.FX_SpawnTransient(c.fxSiamArmImpact1, TIDStringLiteral("IDS_FX_BLOOD_SIAM_FLOOR_SMASH")); c.FX_AttachBone(c.fxSiamArmImpact1, TIDStringLiteral("bind_leftHand"), false, 0); c.FX_SendEvent(c.fxSiamArmImpact1, PEM_TRIGGER); c.FX_CreateDecal("BloodDecal", TAttachmentInfo(c.GetMyID(), TIDString("bind_leftHand"), 0.0f, 20.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) // STUB: SHH 0x10a4e3a0
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(8, 8, 0), ) // STUB: SHH 0x10a4e3a0 // seqgen: functor unexpected prologue
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(9, 32, -1), ) // FUNCTION: SHH 0x10a4e620
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(33, 33, 0), if (c.bRetreatingToResetArmor) { c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, true); } c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a4e640
@@ -212,37 +212,37 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_RunF) // FUNCTION: SHH 0x10a4dc10
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(51, 51, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a4e840
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_RunF, char_script_Siam, TFrameRangeCondition condition(52, -1, -1), ) // FUNCTION: SHH 0x10a4e8c0
-SCRIPT_SEQUENCE_TICK(seq_SAM_RunF, char_script_Siam) // STUB: SHH 0x10a4e8e0
-	if (c.bRetreatingToResetArmor)
-	{
-		if (c.Siam_CanRetreat(60.0f))
-		{
-			c.AI_PressMovementWorld(c.Siam_GetRetreatDir(), 1.0f, false);
-			if (c.Target_DistanceBeyond(100.0f, c.stalkTarget))
-			{
-				c.tSiamRetreatTime--;
-			}
-		}
-		else
-		{
-			c.tSiamRetreatTime = 0;
-		}
-	}
-	if (c.IsSqCat(_sqcat_fullycommitted, -1))
-	{
-		c.AI_Blend(c.gbCommand_WasOn(5, 0, 0, 2), sq_idx_SAM_Charge_Atk, 0, 30, false, 24);
-		if (!c.Player_Controlled() && c.stalkTarget != 0 && !c.TargetInFOV(60.0f, 0, false, c.stalkTarget))
-		{
-			TVector vIntendedFacing;
-			c.AI_GetFacingToTarget(vIntendedFacing);
-			c.turnSpeed = 200.0f;
-			c.Rotate_TowardsFacing(vIntendedFacing, c.turnSpeed, false, false);
-		}
-		if (c.tPhantomHitBuddyRecently > 0)
-		{
-			c.BlendFromCommittedState(-1, -1);
-		}
-	}
+SCRIPT_SEQUENCE_TICK(seq_SAM_RunF, char_script_Siam) // STUB: SHH 0x10a4e8e0 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 SCRIPT_SEQUENCE_INSTANCE(seq_SAM_RunF)
 
 

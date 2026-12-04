@@ -11,7 +11,7 @@ struct TIDString;
 struct GSound;
 struct char_script_Feral : public char_script_Nightmare
 {
-	SCRIPT_RTTI_DECLARE(char_script_Feral, char_script_Nightmare) // FUNCTION: SHH 0x10963090 // STUB: SHH 0x109630c0 // FUNCTION: SHH 0x10963140 // FUNCTION: SHH 0x10963170
+	SCRIPT_RTTI_DECLARE(char_script_Feral, char_script_Nightmare) // FUNCTION: SHH 0x10963090 // FUNCTION: SHH 0x109630c0 // FUNCTION: SHH 0x10963140 // FUNCTION: SHH 0x10963170
 	typedef char_script_Nightmare parent;
 	char_script_Feral(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x10962fc0
 	virtual const char* GetScriptName() const { return "Feral"; } // FUNCTION: SHH 0x10963190
@@ -71,7 +71,7 @@ names.Add("Feral"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.Ad
 	GSound* sfxFeralSprint;
 	GSound* sfxFeralRun;
 	GSound* sfxFeralWalk;
-	virtual void InitLocals() // STUB: SHH 0x10963230
+	virtual void InitLocals() // FUNCTION: SHH 0x10963230
 	{
 		parent::InitLocals();
 		combatBound = -1;

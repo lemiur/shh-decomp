@@ -75,7 +75,7 @@
 
 
 
-TWeaponProjectileTemplate::TWeaponProjectileTemplate() // FUNCTION: SHH 0x104c2ec0
+TWeaponProjectileTemplate::TWeaponProjectileTemplate() // STUB: SHH 0x104c2ec0
 	: m_numRoundsPerShot(1), m_SpreadEffect(false), m_MaxSpreadConeAngle(0.0f),
 	  m_MuzzleVelocity(1000.0f), coneAngle(0.0f)
 {
@@ -2224,7 +2224,7 @@ void TWeaponProjectile::RenderSetup(const TGTickParams& params) // FUNCTION: SHH
 
 
 
-void TRoundRangeInformation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x104c96e0 // The XML attribute helpers reserve less stack space than retail.
+void TRoundRangeInformation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104c96e0 // The XML attribute helpers reserve less stack space than retail.
 {
 	f.XML_Attr("RangeLimit", m_RangeLimit);
 	f.XML_Attr("DamageInRange", m_DamageInRange);
@@ -2237,7 +2237,7 @@ void TRoundRangeInformation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SH
 
 
 
-void TAreaInformation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x104c9730 // The XML attribute helpers reserve less stack space than retail.
+void TAreaInformation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104c9730 // The XML attribute helpers reserve less stack space than retail.
 {
 	f.XML_Attr("Damage", m_Damage);
 	f.XML_Attr("DamageType", m_DamageType);
@@ -2336,7 +2336,7 @@ void TAreaInformation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10
 
 
 
-void TRoundBehaviorLight::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x104c9f80 // The XML attribute helpers reserve less stack space than retail.
+void TRoundBehaviorLight::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104c9f80 // The XML attribute helpers reserve less stack space than retail.
 {
 	f.XML_Attr("Lifetime", m_lightLifetime);
 	f.XML_Attr("Range", m_lightRange);
@@ -2565,7 +2565,7 @@ void TRoundBehaviorMotion::UpdateProjectile(TWeaponProjectile* proj, float elaps
 
 }
 
-void TRoundBehaviorMotion::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x104caab0 // The XML attribute helpers reserve less stack space than retail.
+void TRoundBehaviorMotion::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104caab0 // The XML attribute helpers reserve less stack space than retail.
 {
 	f.XML_Attr("GravityScale", m_GravityScale);
 	f.XML_Attr("Mass", m_Mass);
@@ -2608,7 +2608,7 @@ void TRoundBehaviorHoming::UpdateProjectile(TWeaponProjectile* proj, float elaps
 
 }
 
-void TRoundBehaviorHoming::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x104caba0 // The XML attribute helpers reserve less stack space than retail.
+void TRoundBehaviorHoming::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104caba0 // The XML attribute helpers reserve less stack space than retail.
 {
 	f.XML_Attr("MaxHomingAngle", m_MaxHomingAngle);
 	f.XML_Attr("MaxTurningSpeed", m_MaxTurningSpeed);
@@ -2628,7 +2628,7 @@ void TRoundBehaviorGrow::UpdateProjectile(TWeaponProjectile* proj, float elapsed
 
 }
 
-void TRoundBehaviorGrow::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x104cac00 // The XML attribute helpers reserve less stack space than retail.
+void TRoundBehaviorGrow::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104cac00 // The XML attribute helpers reserve less stack space than retail.
 {
 	f.XML_Attr("GrowTime", m_growTime);
 	f.XML_Attr("StartScale", m_startScale);

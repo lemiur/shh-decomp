@@ -133,7 +133,7 @@ inline TEmotionSystem_Expression::~TEmotionSystem_Expression() // FUNCTION: SHH 
 	m_pSequence = 0;
 }
 
-inline void TEmotionSystem_Expression::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1087f6f0 // Open. The six attribute calls agree. The inline formatter uses different scratch slots.
+inline void TEmotionSystem_Expression::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1087f6f0 // Open. The six attribute calls agree. The inline formatter uses different scratch slots.
 {
 	f.XML_Attr("SequenceName", m_strSequenceName);
 	f.XML_Attr("Chance", m_iChance);
@@ -143,7 +143,7 @@ inline void TEmotionSystem_Expression::XML_Serialize(TXMLPropertyFormatter& f) /
 	f.XML_Attr("Speed", m_iSpeed);
 }
 
-inline void TEmotionSystem_Pose::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1087e8d0 // Open. The six attribute calls agree. The inline formatter uses different scratch slots.
+inline void TEmotionSystem_Pose::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1087e8d0 // Open. The six attribute calls agree. The inline formatter uses different scratch slots.
 {
 	f.XML_Attr("Channel", m_iChannel);
 	f.XML_Attr("Frame", m_iFrame);

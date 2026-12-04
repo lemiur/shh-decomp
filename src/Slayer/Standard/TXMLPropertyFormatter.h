@@ -42,15 +42,6 @@ private:
 	TXMLPropertyBinaryStreamWriter m_binaryWriter;
 };
 
-inline TXMLPropertyFormatter::TXMLPropertyFormatter(bool bReading)
-	: m_format(bReading ? FORMAT_TextRead : FORMAT_TextWrite),
-	  m_binaryReader(0), m_binaryWriter(0)
-{
-}
-
-
-
-
 
 
 
@@ -64,6 +55,12 @@ static void ValidateName(const char* name)
 			ASSERTMSG(FALSE, TString("Invalid XML element/attribute name '%s'", name));
 			break;
 		}
+}
+
+inline TXMLPropertyFormatter::TXMLPropertyFormatter(bool bReading)
+	: m_format(bReading ? FORMAT_TextRead : FORMAT_TextWrite),
+	  m_binaryReader(0), m_binaryWriter(0)
+{
 }
 
 #endif

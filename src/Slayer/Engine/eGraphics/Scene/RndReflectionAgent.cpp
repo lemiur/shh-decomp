@@ -629,7 +629,7 @@ void TRndReflectionAgent::Execute() // STUB: SHH 0x11126520 // Texture resolve a
 
 
 
-void TRndRenderable::PatchReflectionPlanePointer() // STUB: SHH 0x11126a30 // The resource and replacement-name predicates leave a different stack frame.
+void TRndRenderable::PatchReflectionPlanePointer() // FUNCTION: SHH 0x11126a30 // The resource and replacement-name predicates leave a different stack frame.
 {
 	if (!TRndWorld::GetWorld().IsPtrValid())
 		return;

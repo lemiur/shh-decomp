@@ -73,7 +73,7 @@ IVerminManager::TVermin::TMesh::TMesh() // FUNCTION: SHH 0x10ec1830
 : m_bPreChached(false), m_bInited(false)
 {
 }
-void IVerminManager::TVermin::TMesh::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10ec18a0 // The XML attribute calls leave a larger inliner frame.
+void IVerminManager::TVermin::TMesh::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ec18a0 // The XML attribute calls leave a larger inliner frame.
 {
 
 
@@ -149,7 +149,7 @@ IVerminManager::TVermin::TState::TState() // FUNCTION: SHH 0x10ec1b20
 {
 }
 
-void IVerminManager::TVermin::TState::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10ec1c50 // The XML reads and time calculation leave different temporary slots.
+void IVerminManager::TVermin::TState::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ec1c50 // The XML reads and time calculation leave different temporary slots.
 {
 	f.XML_Attr("Name", m_idsName);
 	f.XML_Attr("MeshName", m_idsMeshName);
@@ -229,7 +229,7 @@ IVerminManager::TVermin::TVermin() // FUNCTION: SHH 0x10ec2050
 }
 
 
-void IVerminManager::TVermin::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10ec2130 // Verify formatter and ID-string inline expansions.
+void IVerminManager::TVermin::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ec2130 // Verify formatter and ID-string inline expansions.
 {
 	f.XML_Attr("Name", m_idsName);
 	f.XML_Attr("ReactRadius", reactRadius);

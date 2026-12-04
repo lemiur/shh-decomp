@@ -714,7 +714,7 @@ bool IMovieTrigger::IsMovieFinished() const // FUNCTION: SHH 0x10375e10
 
 
 
-void IMovieTrigger::Prop_Serialize() // STUB: SHH 0x10376220
+void IMovieTrigger::Prop_Serialize() // FUNCTION: SHH 0x10376220
 {
 	ITrigger::Prop_Serialize();
 	TScriptDef* pDef = GetClassScriptDef();

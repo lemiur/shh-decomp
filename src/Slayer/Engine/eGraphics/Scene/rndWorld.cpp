@@ -318,7 +318,7 @@ const TString& TRndWorld::GetSectorFileName(unsigned int nIndex) // STUB: SHH 0x
 }
 
 
-const TIDString& TRndWorld::GetSectorName(unsigned int nIndex) // STUB: SHH 0x111008a0 // The return-through-sector lookup emits an extra frame slot in retail.
+const TIDString& TRndWorld::GetSectorName(unsigned int nIndex) // FUNCTION: SHH 0x111008a0 // The return-through-sector lookup emits an extra frame slot in retail.
 {
 	return GetSector(nIndex, false)->m_name;
 }
@@ -801,7 +801,7 @@ TRndWorld* TRndWorld::LoadFromFileForTool(const char* fileName, bool setGlobal) 
 
 
 
-TRndReflectionPlane* TRndWorld::GetReflectionPlane(const TIDString& name) // STUB: SHH 0x11101590 // The resource and validity predicates leave a different stack frame.
+TRndReflectionPlane* TRndWorld::GetReflectionPlane(const TIDString& name) // FUNCTION: SHH 0x11101590 // The resource and validity predicates leave a different stack frame.
 {
 	for (unsigned int i = 0; i < GetNumOfSectors(); ++i)
 	{

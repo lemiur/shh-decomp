@@ -617,18 +617,6 @@ public:
 	TResource_Base* GetResourceBase() { return m_pResBase; } // stdglobalresource.h:562
 	void InvalidateMemory(); // stdglobalresource.h:565
 	void SetPtr(T* pData); // stdglobalresource.h:568
-	T* operator->() { // stdglobalresource.h:534
-		if (!IsPtrValid()) {
-			if (m_pResBase) {
-				ASSERTMSG(0, TErrorString("Resource '%s' of type %d has invalid ptr.", m_pResBase->m_filename.ToCharPtr(), m_pResBase->m_type));
-			}
-			else
-			{
-				ASSERT(m_pResBase);
-			}
-		}
-		return static_cast<T*>(m_pResBase->m_pData);
-	}
 
 	bool Allocate(T* data, RESOURCETYPE resourceType); // stdglobalresource.h:578
 

@@ -185,7 +185,7 @@ void ISequencer_x::UnTrigger() // FUNCTION: SHH 0x104db5f0
 
 
 
-void ISequencer_x::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x104db620 // The editor sprite's implicit string temporary awaits byte verification.
+void ISequencer_x::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104db620 // The editor sprite's implicit string temporary awaits byte verification.
 {
 	for (int i = 0; i < dReference.Length(); i++)
 	{

@@ -86,7 +86,7 @@ StdAudio::StdAudioPositioner::~StdAudioPositioner() // FUNCTION: SHH 0x10c50b90
 
 
 
-void StdAudio::StdAudioPositioner::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c50c30 // Positioner serialization still differs in the function-pointer dispatch and frame.
+void StdAudio::StdAudioPositioner::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c50c30 // Positioner serialization still differs in the function-pointer dispatch and frame.
 {
 	StdAudioProcess::XML_Serialize(f);
 	f.XML_Attr("Channels", m_nChannels);

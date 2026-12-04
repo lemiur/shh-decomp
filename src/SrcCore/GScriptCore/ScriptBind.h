@@ -94,7 +94,7 @@ struct TScriptBindInstanceCounter
 {
 	TScriptBindNameList m_CharacterNames;
 	TScriptBindNameIDList m_IMSNames;
-	virtual void ClearAll() // STUB: SHH 0x10dee150 // Verify the two inline name-list clears.
+	virtual void ClearAll() // FUNCTION: SHH 0x10dee150 // Verify the two inline name-list clears.
 	{
 		m_CharacterNames.ClearAllNames();
 		m_IMSNames.ClearAllNames();

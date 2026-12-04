@@ -1647,9 +1647,9 @@ template void opt::Destroy<TEmotionSystem_FacialMood*>(TEmotionSystem_FacialMood
 template void TArray<TEmotionSystem_FacialMood>::Erase(TEmotionSystem_FacialMood*, TEmotionSystem_FacialMood*);
 // STUB: SHH 0x1087e3b0 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z // Open. The sequence text reader still differs in its inline element serialization and lifetime handling.
 template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_FacialSequence>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialSequence>&, int);
-// STUB: SHH 0x1087e980 ??$XML_ElementList@UTEmotionSystem_Pose@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Pose@@@@H@Z // Open. The pose text reader still differs around the temporary pose and loop setup.
+// FUNCTION: SHH 0x1087e980 ??$XML_ElementList@UTEmotionSystem_Pose@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Pose@@@@H@Z // Open. The pose text reader still differs around the temporary pose and loop setup.
 template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_Pose>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Pose>&, int);
-// STUB: SHH 0x1087eae0 ??$XML_ElementList@UTEmotionSystem_Pose@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Pose@@@@H@Z // Open. The binary pose reader still differs around the temporary pose and length handling.
+// FUNCTION: SHH 0x1087eae0 ??$XML_ElementList@UTEmotionSystem_Pose@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Pose@@@@H@Z // Open. The binary pose reader still differs around the temporary pose and length handling.
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_Pose>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Pose>&, int);
 // STUB: SHH 0x1087ebd0 ??$XML_ElementList@UTEmotionSystem_Pose@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Pose@@@@H@Z // Open. The pose text writer still differs in the inline list traversal.
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_Pose>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Pose>&, int);
@@ -1661,11 +1661,11 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_Facia
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TEmotionSystem_FacialSequence>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialSequence>&, int);
 // STUB: SHH 0x1087f300 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // Open. The mood text reader still differs in the inline mood serialization.
 template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
-// STUB: SHH 0x1087f7a0 ??$XML_ElementList@UTEmotionSystem_Expression@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Expression@@@@H@Z // Open. The expression text reader has the retail call set. The traversal still uses different temporary slots.
+// FUNCTION: SHH 0x1087f7a0 ??$XML_ElementList@UTEmotionSystem_Expression@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Expression@@@@H@Z // Open. The expression text reader has the retail call set. The traversal still uses different temporary slots.
 template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_Expression>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Expression>&, int);
-// STUB: SHH 0x1087f960 ??$XML_ElementList@UTEmotionSystem_Expression@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Expression@@@@H@Z // Open. The binary expression reader still differs in loop setup and inline lifetime handling.
+// FUNCTION: SHH 0x1087f960 ??$XML_ElementList@UTEmotionSystem_Expression@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Expression@@@@H@Z // Open. The binary expression reader still differs in loop setup and inline lifetime handling.
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_Expression>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Expression>&, int);
-// FUNCTION: SHH 0x1087faa0 ??$XML_ElementList@UTEmotionSystem_Expression@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Expression@@@@H@Z
+// STUB: SHH 0x1087faa0 ??$XML_ElementList@UTEmotionSystem_Expression@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Expression@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_Expression>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Expression>&, int);
 // STUB: SHH 0x1087fc70 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // Open. The binary mood reader still differs in the inline mood serialization.
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
@@ -1673,11 +1673,11 @@ template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_Fac
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
 // STUB: SHH 0x10880010 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // Open. The binary mood writer still differs in the inline mood serialization.
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
-// STUB: SHH 0x10881b30 ?SetAllocLength@?$TArray@G@@QAEXH@Z // Open. The unsigned-short array capacity change still expands a trivial element operation differently.
+// FUNCTION: SHH 0x10881b30 ?SetAllocLength@?$TArray@G@@QAEXH@Z // Open. The unsigned-short array capacity change still expands a trivial element operation differently.
 template void TArray<unsigned short>::SetAllocLength(int);
-// STUB: SHH 0x10881fa0 ?Erase@?$TArray@G@@QAEXPAG0@Z // Open. The unsigned-short range erase still emits a differing trivial element path.
+// FUNCTION: SHH 0x10881fa0 ?Erase@?$TArray@G@@QAEXPAG0@Z // Open. The unsigned-short range erase still emits a differing trivial element path.
 template void TArray<unsigned short>::Erase(unsigned short*, unsigned short*);
-// STUB: SHH 0x10882170 ?MoveToNewBuffer@?$TArray@G@@AAEXXZ // Open. The unsigned-short buffer move still emits a differing trivial element path.
+// FUNCTION: SHH 0x10882170 ?MoveToNewBuffer@?$TArray@G@@AAEXXZ // Open. The unsigned-short buffer move still emits a differing trivial element path.
 template void TArray<unsigned short>::MoveToNewBuffer();
 // FUNCTION: SHH 0x108826a0 ?OnHeapReset@?$TArray@UTEmotionSystem_FacialMood@@@@UAEXXZ
 template void TArray<TEmotionSystem_FacialMood>::OnHeapReset();
@@ -1694,5 +1694,5 @@ template void TArray<TEmotionSystem_FacialMood>::OnHeapReset();
 // FUNCTION: SHH 0x10881ce0 ??$MoveOpt@PAUTEmotionSystem_FacialSequence@@PAU1@@detail@opt@@YAXPAUTEmotionSystem_FacialSequence@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10881e00 ??$MoveOpt@PAUTEmotionSystem_FacialMood@@PAU1@@detail@opt@@YAXPAUTEmotionSystem_FacialMood@@00U?$IsPODTag@$0A@@01@@Z
 
-// STUB: SHH 0x108822f0 ??1?$TMap@UTIDString@@G@@QAE@XZ
+// FUNCTION: SHH 0x108822f0 ??1?$TMap@UTIDString@@G@@QAE@XZ
 template TMap<TIDString, unsigned short>::~TMap();

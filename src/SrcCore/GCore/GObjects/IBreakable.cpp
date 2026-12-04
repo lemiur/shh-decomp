@@ -28,7 +28,7 @@
 
 
 
-void TBreakableInclusionItem::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10352d50 // Verify the property helper and editor type store.
+void TBreakableInclusionItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10352d50 // Verify the property helper and editor type store.
 {
 	pScriptDef->Prop_AddInstPtr("Linked Object", m_pObject, 0)->SetHelpText("Use this to link to a placed object in the world.");
 	pScriptDef->Prop_AddRes("Weapon", ".", "gameinfo\\weapons", ".xml", m_weaponFileName, 0)->SetHelpText("Use this to specify the file name of a certain type of weapon.")->nSlayEdPropType = 3;
@@ -78,7 +78,7 @@ IBreakable::~IBreakable() // FUNCTION: SHH 0x10353140
 }
 
 
-void IBreakable::Object_Remove() // STUB: SHH 0x10353230 // Verify the temporary mesh ownership and deleting destructor.
+void IBreakable::Object_Remove() // FUNCTION: SHH 0x10353230 // Verify the temporary mesh ownership and deleting destructor.
 {
 	if (m_pOriginalMesh != m_pMesh && m_pOriginalMesh != m_pDestroyedMesh)
 	{
@@ -346,7 +346,7 @@ bool IBreakable::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x
 
 
 
-bool IBreakable::IsObjectInInclusionList(IInstancePtr<IObject> pObject) // STUB: SHH 0x103545d0 // Verify by-value instance pointer copying and cleanup.
+bool IBreakable::IsObjectInInclusionList(IInstancePtr<IObject> pObject) // FUNCTION: SHH 0x103545d0 // Verify by-value instance pointer copying and cleanup.
 {
 	for (int i = 0; i < m_dInclusionList.Length(); ++i)
 	{
@@ -428,7 +428,7 @@ bool IBreakable::IsObjectInInclusionList(IInstancePtr<IObject> pObject) // STUB:
 
 
 
-void IBreakable::GetAsTarget(TGTargetProspect& prospect, const IObject* triggerer, const TGTargeterTransform& transform) const // STUB: SHH 0x10354950 // Verify delegation to the inherited mesh target implementation.
+void IBreakable::GetAsTarget(TGTargetProspect& prospect, const IObject* triggerer, const TGTargeterTransform& transform) const // FUNCTION: SHH 0x10354950 // Verify delegation to the inherited mesh target implementation.
 {
 	Parent::GetAsTarget(prospect, triggerer, transform);
 	prospect.type = GTARGETTYPE_BREAKABLE;

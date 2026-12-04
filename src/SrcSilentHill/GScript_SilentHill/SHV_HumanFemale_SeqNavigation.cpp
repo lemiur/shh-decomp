@@ -342,7 +342,7 @@ SCRIPT_SEQUENCE_INIT(seq_Female_Point) // FUNCTION: SHH 0x10b89d60
 
 SCRIPT_SEQUENCE_EVENTS(seq_Female_Point) // FUNCTION: SHH 0x10b89de0
 	SCRIPT_SEQUENCE_EVENT(seq_Female_Point, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b89ea0
-	SCRIPT_SEQUENCE_EVENT(seq_Female_Point, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), const int iAnimTick = c.giRandom(1, 3); switch (iAnimTick) { case 1: c.SoundPlay(c.sfxElleAngry01, 1.0f); break; case 2: c.SoundPlay(c.sfxElleAngry02, 1.0f); break; case 3: c.SoundPlay(c.sfxElleAngry03, 1.0f); break; }) // STUB: SHH 0x10b89ec0
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Point, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), const int iAnimTick = c.giRandom(1, 3); switch (iAnimTick) { case 1: c.SoundPlay(c.sfxElleAngry01, 1.0f); break; case 2: c.SoundPlay(c.sfxElleAngry02, 1.0f); break; case 3: c.SoundPlay(c.sfxElleAngry03, 1.0f); break; }) // FUNCTION: SHH 0x10b89ec0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Female_Point, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b89f50
 

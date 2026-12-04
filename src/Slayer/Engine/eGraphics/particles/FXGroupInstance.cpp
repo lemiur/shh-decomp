@@ -1384,7 +1384,7 @@ void TParticleGroupAssetTrack::Begin_RawGroup(const char* pName) // FUNCTION: SH
 	s_nTemplate = 0;
 	s_Processing = true;
 }
-void TParticleGroupAssetTrack::AddTemplate(const char* pName) // STUB: SHH 0x10ff4130 // The hash insertion and temporary template name sequence still differ.
+void TParticleGroupAssetTrack::AddTemplate(const char* pName) // FUNCTION: SHH 0x10ff4130 // The hash insertion and temporary template name sequence still differ.
 {
 	if (s_done)
 		return;

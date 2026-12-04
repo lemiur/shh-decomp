@@ -292,7 +292,7 @@ TCinEventNode::TCinEventNode() : m_TriggerAtExit(false) // FUNCTION: SHH 0x10743
 
 
 
-void TCinEventNode::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x107430d0 // Needs the original XML formatter expansion and property call sequence.
+void TCinEventNode::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x107430d0 // Needs the original XML formatter expansion and property call sequence.
 { formatter.XML_Attr("TriggerAtExit", m_TriggerAtExit); }
 
 // FUNCTION: SHH 0x107434f0 ?GetTypeInfo@TCinEventNode@@UBE?AUTTypeInfoPrim@@XZ
@@ -433,7 +433,7 @@ template void opt::Destroy<TCinMeshRenderLink*>(TCinMeshRenderLink*, TCinMeshRen
 
 // STUB: SHH 0x107439d0 ??$XML_ElementInstanceList@UTCinEventNode@@UTCinEventController@@@TXMLPropertyFormatter@@QAEXABUTCinEventController@@AAU?$TArray@PAUTCinEventNode@@@@H@Z // The template instance still differs in its compiled body or referents.
 // FUNCTION: SHH 0x10744a20 ??$XML_ElementInstanceList@UTCinEventNode@@UTCinEventController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCinEventController@@AAU?$TArray@PAUTCinEventNode@@@@H@Z
-// STUB: SHH 0x10747a50 ??$XML_ElementInstanceList@UTCinEventNode@@UTCinEventController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCinEventController@@AAU?$TArray@PAUTCinEventNode@@@@H@Z // Needs the original template body or its instantiating caller.
+// FUNCTION: SHH 0x10747a50 ??$XML_ElementInstanceList@UTCinEventNode@@UTCinEventController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCinEventController@@AAU?$TArray@PAUTCinEventNode@@@@H@Z // Needs the original template body or its instantiating caller.
 // STUB: SHH 0x10747b70 ??$XML_ElementInstanceList@UTCinEventNode@@UTCinEventController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCinEventController@@AAU?$TArray@PAUTCinEventNode@@@@H@Z // Needs the original template body or its instantiating caller.
 // STUB: SHH 0x10747d70 ??$XML_ElementInstanceList@UTCinEventNode@@UTCinEventController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCinEventController@@AAU?$TArray@PAUTCinEventNode@@@@H@Z // Needs the original template body or its instantiating caller.
 

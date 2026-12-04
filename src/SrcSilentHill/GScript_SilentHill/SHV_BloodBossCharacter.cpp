@@ -1397,13 +1397,13 @@ void char_script_BloodBoss::ExecuteConditionalScripts(float elapsed) // STUB: SH
 // FUNCTION: SHH 0x10942b00 ?ExecuteNavigation@?$TScriptState_nightmare_death@Uchar_script_BloodBoss@@@@UAEXM@Z
 // FUNCTION: SHH 0x10942b20 ?ExecuteMoves@?$TScriptState_nightmare_death@Uchar_script_BloodBoss@@@@UAEXM@Z
 // FUNCTION: SHH 0x10942b50 ?DuringCommitted@?$TScriptState_nightmare_death@Uchar_script_BloodBoss@@@@UAEXM@Z
-// FUNCTION: SHH 0x10942e00 ?GetTypeInfo@char_script_Nightmare@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x10942e30 ?IsTypeOf@char_script_Nightmare@@UBE_NUTTypeInfoPrim@@@Z
-// FUNCTION: SHH 0x10942eb0 ?GetParentTypeInfo@char_script_Nightmare@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x10942ee0 ?GetTypeName@char_script_Nightmare@@UAEPBDXZ
-// FUNCTION: SHH 0x10942f00 ?GetScriptName@char_script_Nightmare@@UBEPBDXZ
-// FUNCTION: SHH 0x10942f20 ?GetHierarchyNames@char_script_Nightmare@@UAEXAAU?$TArray@PBD@@@Z
-// FUNCTION: SHH 0x10942f80 ?InitLocals@char_script_Nightmare@@UAEXXZ
+
+
+
+
+
+
+
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10942b80 ??_E?$TScriptState_interaction@Uchar_script_BloodBoss@@@@UAEPAXI@Z

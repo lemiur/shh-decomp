@@ -42,7 +42,7 @@ StdAudio::StdAudioSelector::~StdAudioSelector() // FUNCTION: SHH 0x10c5ced0
 
 }
 
-void StdAudio::StdAudioSelector::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5cef0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
+void StdAudio::StdAudioSelector::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c5cef0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	StdAudioGroup::XML_Serialize(f);
 	f.XML_Attr("LastSelection", m_nLastSelection);

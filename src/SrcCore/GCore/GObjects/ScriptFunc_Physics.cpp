@@ -202,7 +202,7 @@ void scripting::TScriptCharacter::Phys_DisableMomentum() // FUNCTION: SHH 0x105c
 	m_owner->Momentum_Clear();
 }
 
-float scripting::TScriptCharacter::Phys_ScaleMyGravity(float scale) // STUB: SHH 0x105ca550 // Requires the inline IObject::SetVelocityZero body.
+float scripting::TScriptCharacter::Phys_ScaleMyGravity(float scale) // FUNCTION: SHH 0x105ca550 // Requires the inline IObject::SetVelocityZero body.
 {
 
 

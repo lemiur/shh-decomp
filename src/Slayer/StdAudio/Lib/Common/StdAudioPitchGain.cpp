@@ -546,7 +546,7 @@ void StdAudio::StdAudioPitchGain::SetPlugControlVariable(StdAudio::StdAudioStrin
 		StdAudioProcess::SetPlugControlVariable(plugName, fValue);
 }
 
-void StdAudio::StdAudioPitchGain::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c4b670 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
+void StdAudio::StdAudioPitchGain::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c4b670 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	StdAudioProcess::XML_Serialize(f);
 	f.XML_Attr("Pitch", m_fPitch);
@@ -560,7 +560,7 @@ void StdAudio::StdAudioPitchGain::XML_Serialize(TXMLPropertyFormatter& f) // STU
 
 
 
-void StdAudio::StdAudioPitchGain::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c4b720 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
+void StdAudio::StdAudioPitchGain::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c4b720 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();
 	if (bReadOrBinary || m_fPitch != s_DefaultPitch)

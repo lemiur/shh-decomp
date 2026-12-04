@@ -68,7 +68,7 @@ struct TSequenceMapping
 	TSequenceMapping();
 	TSequenceMapping(const char* name, scripting::TSequence* seq, int baseIndex);
 	bool IsValid() const { return m_sequence != 0; }
-	TIDString GetName() const { return m_name; } // STUB: SHH 0x105b1fc0 // Verify the copy and return of the mapped name in the animation unit.
+	TIDString GetName() const { return m_name; } // FUNCTION: SHH 0x105b1fc0 // Verify the copy and return of the mapped name in the animation unit.
 	scripting::TSequence* GetSequence() const { return m_sequence; }
 	void SetSequence(scripting::TSequence* seq);
 	int GetBaseIndex() const;
@@ -326,7 +326,6 @@ public:
 	TSequence* CurSequence_Get(int slot);
 	TSequence* GetSeqPtr(short index) const { return index < 0 ? 0 : m_mySequences.At(index).GetSequence(); }
 	const scripting::TSequenceMapping& GetMySequence(short index) const { return m_mySequences.At(index); }
-	int FindSequenceIndex(const char* name) const;
 	bool IsCurSequence(TSequence* seqPtr) { return CurSequence_Get(0) == seqPtr; }
 	bool IsCurSequence(short seqIndex) { return CurSequence_Get(0) == GetSeqPtr(seqIndex); }
 	void ResetTargetingBone(int targetID);
@@ -720,9 +719,7 @@ public:
 	void AI_Log(const TString& str);
 	TAIBrain& AI_GetBrain();
 	int AI_GetTargetCharClass();
-	bool AI_IsDisabled();
 	int AI_GetDestinationHint();
-	int AI_GetCurrentActionID(int nOffset);
 	void AI_GetPositionOfTarget(TVector& position);
 	bool AI_GetFacingDirWorld(TVector& dir, float* pfTurnAngleDeg);
 	bool AI_GetMovementDirection(TVector& dir);

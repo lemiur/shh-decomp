@@ -384,7 +384,7 @@ int TFXEffectsInstanceManager::GetInstanceActive(int aInstanceType) // FUNCTION:
 	return TEffectsInstanceData::FastGet().GetInstanceActive(static_cast<TFXType>(aInstanceType));
 }
 
-TFXInstance* TFXEffectsInstanceManager::AllocDynamicInstance(TResource<TFXTemplate>& pTemplate) // STUB: SHH 0x10ffae00 // Recover the inline frame for persistent-data and allocation dispatch.
+TFXInstance* TFXEffectsInstanceManager::AllocDynamicInstance(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x10ffae00 // Recover the inline frame for persistent-data and allocation dispatch.
 {
 	return TEffectsInstanceData::FastGet().AllocInstance(pTemplate);
 }

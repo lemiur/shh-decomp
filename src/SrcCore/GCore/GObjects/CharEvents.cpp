@@ -71,7 +71,7 @@ void TCharEvent_LoadSound::Init(TCharEventManager* pParent) // STUB: SHH 0x10723
 
 
 
-void TCharEvent_LoadSound::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10723280
+void TCharEvent_LoadSound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10723280
 {
 	f.XML_Attr("CueName", m_soundCueName);
 }
@@ -318,7 +318,7 @@ void TCharEvent_Sequence::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0
 
 
 
-void TCharEvent_TickEvent::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10723ce0
+void TCharEvent_TickEvent::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10723ce0
 {
 
 
@@ -482,7 +482,7 @@ void TCharEvent_StopSound::Event_Trigger(TCharEventManager* pParent) // FUNCTION
 }
 
 
-void TCharEvent_StopSound::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10724450
+void TCharEvent_StopSound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10724450
 {
 	TCharEvent_TickEvent::XML_Serialize(f);
 	f.XML_Attr("RefID", m_refID);
@@ -554,7 +554,7 @@ void TCharEvent_StopFootstep::Event_Trigger(TCharEventManager* pParent) // FUNCT
 
 
 
-void TCharEvent_StopFootstep::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10724920
+void TCharEvent_StopFootstep::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10724920
 {
 	TCharEvent_TickEvent::XML_Serialize(f);
 	f.XML_Attr("LoopID", m_loopID);
@@ -724,7 +724,7 @@ void TCharEvent_ChangeHealth::Event_Trigger(TCharEventManager* pParent) // FUNCT
 
 
 
-void TCharEvent_ChangeHealth::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10725160
+void TCharEvent_ChangeHealth::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10725160
 {
 	TCharEvent_TickEvent::XML_Serialize(f);
 	f.XML_Attr("Delta", m_delta);
@@ -747,7 +747,7 @@ void TCharEvent_SetAnimSpeed::Event_Trigger(TCharEventManager* pParent) // FUNCT
 
 
 
-void TCharEvent_SetAnimSpeed::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10725240
+void TCharEvent_SetAnimSpeed::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10725240
 {
 	TCharEvent_TickEvent::XML_Serialize(f);
 	f.XML_Attr("Speed", m_speed);

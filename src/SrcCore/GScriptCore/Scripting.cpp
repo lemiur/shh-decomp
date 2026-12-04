@@ -512,7 +512,7 @@ int TSequence::GetEventBlockAtFrame(int seqFrame) const // STUB: SHH 0x111a6360 
 	return -1;
 }
 
-float TSequence::GetRemappedAnimationTime(float seqTime) const // STUB: SHH 0x111a63e0 // Verify the frame-range accessor expansions.
+float TSequence::GetRemappedAnimationTime(float seqTime) const // FUNCTION: SHH 0x111a63e0 // Verify the frame-range accessor expansions.
 {
 
 	int eventBlock = GetEventBlockAtTime(seqTime);
@@ -533,7 +533,7 @@ float TSequence::GetRemappedAnimationTime(float seqTime) const // STUB: SHH 0x11
 }
 
 
-float TSequence::GetRemappedAnimationFrame(float seqFrame) const // STUB: SHH 0x111a64c0 // Verify the frame-range accessor expansions.
+float TSequence::GetRemappedAnimationFrame(float seqFrame) const // FUNCTION: SHH 0x111a64c0 // Verify the frame-range accessor expansions.
 {
 
 
@@ -605,7 +605,7 @@ void TSequence::Trans(TAnimFrameManager& frameManager, int tweenTicks, int skipT
 template <class T> struct TSortEvents {
 	bool operator()(const T& a, const T& b) const { return a.m_condition.m_animStartFrame < b.m_condition.m_animStartFrame; }
 };
-void TSequence::SortEvents() { // STUB: SHH 0x111a6970 // Verify the VC8 sort and frame-range comparator.
+void TSequence::SortEvents() { // FUNCTION: SHH 0x111a6970 // Verify the VC8 sort and frame-range comparator.
 	std::sort(m_frameEvents.Begin(), m_frameEvents.End(), TSortEvents<TSequenceEvent<TFrameRangeCondition> >());
 }
 
@@ -1562,11 +1562,11 @@ template scripting::TSequenceEvent<scripting::TAnimEventCondition>* TArray<scrip
 template void TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >::Erase(scripting::TSequenceEvent<scripting::TFrameRangeCondition>*, scripting::TSequenceEvent<scripting::TFrameRangeCondition>*);
 template void TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> >::Erase(scripting::TSequenceEvent<scripting::TAnimEventCondition>*, scripting::TSequenceEvent<scripting::TAnimEventCondition>*);
 
-// STUB: SHH 0x111aac10 ??$_Sort@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HU?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0HU?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
-// STUB: SHH 0x111aafb0 ??$_Unguarded_partition@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YA?AU?$pair@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@PAU12@@0@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@3@@Z // Verify the VC8 sort instantiation against retail.
-// STUB: SHH 0x111ab4d0 ??$make_heap@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
-// STUB: SHH 0x111ab5a0 ??$_Insertion_sort@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
-// STUB: SHH 0x111ab7c0 ??$_Median@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@00U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
-// STUB: SHH 0x111abeb0 ??$_Sort_heap@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
-// STUB: SHH 0x111abfc0 ??$_Adjust_heap@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HU12@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HHU12@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
-// STUB: SHH 0x111ac160 ??$_Rotate@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HU12@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@00PAH0@Z // Verify the VC8 sort instantiation against retail.
+// FUNCTION: SHH 0x111aac10 ??$_Sort@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HU?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0HU?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
+// FUNCTION: SHH 0x111aafb0 ??$_Unguarded_partition@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YA?AU?$pair@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@PAU12@@0@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@3@@Z // Verify the VC8 sort instantiation against retail.
+// FUNCTION: SHH 0x111ab4d0 ??$make_heap@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
+// FUNCTION: SHH 0x111ab5a0 ??$_Insertion_sort@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
+// FUNCTION: SHH 0x111ab7c0 ??$_Median@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@00U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
+// FUNCTION: SHH 0x111abeb0 ??$_Sort_heap@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
+// FUNCTION: SHH 0x111abfc0 ??$_Adjust_heap@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HU12@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HHU12@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
+// FUNCTION: SHH 0x111ac160 ??$_Rotate@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HU12@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@00PAH0@Z // Verify the VC8 sort instantiation against retail.

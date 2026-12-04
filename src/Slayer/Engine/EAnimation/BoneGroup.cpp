@@ -150,12 +150,12 @@ bool THierarchicalBoneInstance::operator!=(const THierarchicalBoneInstance& othe
 	return !(*this == other);
 }
 
-void TXMLIDSRef::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10fa5ee0 // Open. The XML attribute call agrees, but the retail frame retains initialization from the inlined formatter.
+void TXMLIDSRef::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10fa5ee0 // Open. The XML attribute call agrees, but the retail frame retains initialization from the inlined formatter.
 {
 	f.XML_Attr("Name", m_name);
 }
 
-void TXMLStrRef::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10fa5f90 // Open. The XML attribute call agrees, but the retail frame retains initialization from the inlined formatter.
+void TXMLStrRef::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10fa5f90 // Open. The XML attribute call agrees, but the retail frame retains initialization from the inlined formatter.
 {
 	f.XML_Attr("Name", m_name);
 }

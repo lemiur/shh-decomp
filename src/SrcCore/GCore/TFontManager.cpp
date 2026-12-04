@@ -55,7 +55,7 @@ TFontCharacter::TFontCharacter() // FUNCTION: SHH 0x107e2380
 	m_character = 0;
 }
 
-void TFontCharacter::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107e23d0 // The XML attribute calls need the retail formatter's inline expansion.
+void TFontCharacter::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107e23d0 // The XML attribute calls need the retail formatter's inline expansion.
 {
 	f.XML_Attr("Character", m_character);
 	f.XML_Attr("LeftCord", m_Cords.leftCord);
@@ -126,7 +126,7 @@ TFont::~TFont() // FUNCTION: SHH 0x107e27e0 // Verify resource unlock and the de
 
 	ClearAndDelete(m_dCharacterList);
 }
-void TFont::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107e2890 // Verify the formatter calls and the factory temporary.
+void TFont::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107e2890 // Verify the formatter calls and the factory temporary.
 {
 	f.XML_Attr("CellHeight", m_charCellHeight);
 	f.XML_Attr("CellWidth", m_charCellWidth);
@@ -450,7 +450,7 @@ TFontManager::~TFontManager() // FUNCTION: SHH 0x107e3a40
 	ClearAndDelete(m_dFontList);
 }
 
-void TFontManager::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e3a90 // Verify the warning temporary's unwind.
+void TFontManager::RenderString(TFontRenderParams& params) const // FUNCTION: SHH 0x107e3a90 // Verify the warning temporary's unwind.
 {
 	TFont* pFont = GetFontByName(params.fontName);
 
@@ -463,7 +463,7 @@ void TFontManager::RenderString(TFontRenderParams& params) const // STUB: SHH 0x
 		pFont->RenderString(params);
 	}
 }
-float TFontManager::GetStringWidth(TIDString fontName, const unsigned short* pString) const // STUB: SHH 0x107e3b90 // Verify the warning temporaries and the font-name parameter cleanup.
+float TFontManager::GetStringWidth(TIDString fontName, const unsigned short* pString) const // FUNCTION: SHH 0x107e3b90 // Verify the warning temporaries and the font-name parameter cleanup.
 {
 	TFont* pFont = GetFontByName(fontName);
 
@@ -476,7 +476,7 @@ float TFontManager::GetStringWidth(TIDString fontName, const unsigned short* pSt
 	return pFont->GetStringWidth(pString, 1.0f);
 }
 
-float TFontManager::GetStringHeight(TIDString fontName) const // STUB: SHH 0x107e3cc0 // Verify the warning temporaries and the font-name parameter cleanup.
+float TFontManager::GetStringHeight(TIDString fontName) const // FUNCTION: SHH 0x107e3cc0 // Verify the warning temporaries and the font-name parameter cleanup.
 {
 	TFont* pFont = GetFontByName(fontName);
 
@@ -489,7 +489,7 @@ float TFontManager::GetStringHeight(TIDString fontName) const // STUB: SHH 0x107
 	return pFont->GetCellHeight();
 }
 
-void TFontManager::AddFont(TFont* pFont) // STUB: SHH 0x107e3df0 // Verify the warning temporary's unwind.
+void TFontManager::AddFont(TFont* pFont) // FUNCTION: SHH 0x107e3df0 // Verify the warning temporary's unwind.
 {
 	if (!pFont)
 	{

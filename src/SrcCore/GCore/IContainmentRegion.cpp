@@ -5,7 +5,7 @@
 #include "GO.h"
 
 // macro expansion (lines 28-28): IContainmentRegion::GetClassScriptDef, IContainmentRegion::GetScriptDef, IContainmentRegion::GetScriptSize, IContainmentRegion::GetScriptName, IContainmentRegion::GetSingleton
-INSTANCE_IMPLEMENT(IContainmentRegion, IAIHintRegion) // FUNCTION: SHH 0x106bf020 // FUNCTION: SHH 0x106bf030 // STUB: SHH 0x106bf040 // FUNCTION: SHH 0x106bf050 // FUNCTION: SHH 0x106bf060
+INSTANCE_IMPLEMENT(IContainmentRegion, IAIHintRegion) // FUNCTION: SHH 0x106bf020 // FUNCTION: SHH 0x106bf030 // FUNCTION: SHH 0x106bf040 // FUNCTION: SHH 0x106bf050 // FUNCTION: SHH 0x106bf060
 
 int ShuffleHints(const THintSortInfo* pHint1, const THintSortInfo* pHint2) // FUNCTION: SHH 0x106bf0a0
 {
@@ -23,7 +23,7 @@ IContainmentRegion::IContainmentRegion() // STUB: SHH 0x106bf0d0
 {
 }
 
-IContainmentRegion::~IContainmentRegion() // STUB: SHH 0x106bf210
+IContainmentRegion::~IContainmentRegion() // FUNCTION: SHH 0x106bf210
 {
 }
 

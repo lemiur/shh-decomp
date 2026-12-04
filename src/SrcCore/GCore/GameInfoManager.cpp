@@ -4,7 +4,7 @@
 #include <limits.h>
 #include "StdFileName.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
-void TGlobalCue::XML_Serialize(TXMLPropertyFormatter& propFormatter) // STUB: SHH 0x10836730 // XML attribute validation allocates a different temporary frame.
+void TGlobalCue::XML_Serialize(TXMLPropertyFormatter& propFormatter) // FUNCTION: SHH 0x10836730 // XML attribute validation allocates a different temporary frame.
 {
 	propFormatter.XML_Attr("Name", mCue);
 	propFormatter.XML_Attr("Path", mPath);

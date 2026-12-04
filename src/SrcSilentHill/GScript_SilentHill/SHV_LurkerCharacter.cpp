@@ -671,4 +671,4 @@ void char_script_Lurker::LurkerTauntAttempt() // STUB: SHH 0x109ae6f0
 // STUB: SHH 0x109b0750 ??_G?$TScriptState_lurker_navigation@Uchar_script_Lurker@@@@UAEPAXI@Z
 // STUB: SHH 0x109b0790 ??_E?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEPAXI@Z
 // STUB: SHH 0x109b07d0 ??_E?$TScriptStateImpl@Uchar_script_Lurker@@@scripting@@UAEPAXI@Z
-// STUB: SHH 0x109b0eb0 ??_Echar_script_Lurker@@UAEPAXI@Z
+// FUNCTION: SHH 0x109b0eb0 ??_Echar_script_Lurker@@UAEPAXI@Z

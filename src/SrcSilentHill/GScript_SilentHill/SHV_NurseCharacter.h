@@ -11,7 +11,7 @@ struct TIDString;
 struct TVector;
 struct char_script_Nurse : public char_script_Nightmare
 {
-	SCRIPT_RTTI_DECLARE(char_script_Nurse, char_script_Nightmare) // FUNCTION: SHH 0x10a21390 // STUB: SHH 0x10a213c0 // FUNCTION: SHH 0x10a21440 // FUNCTION: SHH 0x10a21470
+	SCRIPT_RTTI_DECLARE(char_script_Nurse, char_script_Nightmare) // FUNCTION: SHH 0x10a21390 // FUNCTION: SHH 0x10a213c0 // FUNCTION: SHH 0x10a21440 // FUNCTION: SHH 0x10a21470
 	typedef char_script_Nightmare parent;
 	char_script_Nurse(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x10a212f0
 	virtual const char* GetScriptName() const { return "Nurse"; } // FUNCTION: SHH 0x10a21490
@@ -70,7 +70,7 @@ names.Add("Nurse"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.Ad
 	int NurseCombatBound;
 	int nurseGrowingR4BoundSet;
 	int iBerserkerWalkHit;
-	virtual void InitLocals() // STUB: SHH 0x10a21530
+	virtual void InitLocals() // FUNCTION: SHH 0x10a21530
 	{
 		parent::InitLocals();
 		rCylinderRadius = 1.5f;

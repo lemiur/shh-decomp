@@ -876,7 +876,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleF_Turn_IdleR) // FUNCTION: SHH 0x10978d10
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Turn_IdleR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10978fb0
-SCRIPT_SEQUENCE_TICK(seq_Feral_IdleF_Turn_IdleR, char_script_Feral) // STUB: SHH 0x10978fd0
+SCRIPT_SEQUENCE_TICK(seq_Feral_IdleF_Turn_IdleR, char_script_Feral) // FUNCTION: SHH 0x10978fd0
 	if (c.stalkTarget && c.Sequence_GetTick(0) >= 40 && MAbs(c.Target_Angle(0)) > 15.0f)
 	{
 		c.Anim_Translate(false, false, true);
@@ -919,7 +919,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_IdleF_Turn_IdleL) // FUNCTION: SHH 0x10979120
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_IdleF_Turn_IdleL, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109793c0
-SCRIPT_SEQUENCE_TICK(seq_Feral_IdleF_Turn_IdleL, char_script_Feral) // STUB: SHH 0x109793e0
+SCRIPT_SEQUENCE_TICK(seq_Feral_IdleF_Turn_IdleL, char_script_Feral) // FUNCTION: SHH 0x109793e0
 	if (c.stalkTarget && c.Sequence_GetTick(0) >= 40 && MAbs(c.Target_Angle(0)) > 15.0f)
 	{
 		c.Anim_Translate(false, false, true);
@@ -1290,7 +1290,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_180_Hop) // FUNCTION: SHH 0x1097b340
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TDummyCondition condition, ) // FUNCTION: SHH 0x1097b4c0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), bRotating = false; c.bDisableAllRotation = true; c.Anim_Translate(false, false, false);) // STUB: SHH 0x1097b4e0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), bRotating = false; c.bDisableAllRotation = true; c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x1097b4e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
@@ -1303,7 +1303,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_180_Hop) // FUNCTION: SHH 0x1097b340
 		c.Blend(sq_idx_Feral_Idle, 0, 10, false);) // FUNCTION: SHH 0x1097b550
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TFrameRangeCondition condition(0, 15, -1), ) // FUNCTION: SHH 0x1097b5a0
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TFrameRangeCondition condition(16, 16, 0), bRotating = true;) // STUB: SHH 0x1097b5c0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TFrameRangeCondition condition(16, 16, 0), bRotating = true;) // FUNCTION: SHH 0x1097b5c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_180_Hop, char_script_Feral, TFrameRangeCondition condition(17, -1, -1), ) // FUNCTION: SHH 0x1097b5e0
 SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_180_Hop, char_script_Feral) // STUB: SHH 0x1097b600 // seqgen: tick unexpected prologue
@@ -1336,7 +1336,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_90_Hop) // FUNCTION: SHH 0x1097b740
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), bRotating = false; c.bDisableAllRotation = true; c.Anim_Translate(false, false, false);) // STUB: SHH 0x1097b8e0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), bRotating = false; c.bDisableAllRotation = true; c.Anim_Translate(false, false, false);) // FUNCTION: SHH 0x1097b8e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit),
@@ -1350,7 +1350,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnR_90_Hop) // FUNCTION: SHH 0x1097b740
 		c.Blend(sq_idx_Feral_Idle, 0, 10, false);) // FUNCTION: SHH 0x1097b950
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TFrameRangeCondition condition(0, 15, -1), ) // FUNCTION: SHH 0x1097b9a0
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TFrameRangeCondition condition(16, 16, 0), bRotating = true;) // STUB: SHH 0x1097b9c0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TFrameRangeCondition condition(16, 16, 0), bRotating = true;) // FUNCTION: SHH 0x1097b9c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnR_90_Hop, char_script_Feral, TFrameRangeCondition condition(17, -1, -1), ) // FUNCTION: SHH 0x1097b9e0
 SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_90_Hop, char_script_Feral) // STUB: SHH 0x1097ba00 // seqgen: tick statement
@@ -1427,7 +1427,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_TurnL_90_Hop) // FUNCTION: SHH 0x1097be10
 
 		c.Blend(sq_idx_Feral_Idle, 0, 10, false);) // FUNCTION: SHH 0x1097c010
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TFrameRangeCondition condition(0, 15, -1), ) // FUNCTION: SHH 0x1097c060
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TFrameRangeCondition condition(16, 16, 0), bRotating = true;) // STUB: SHH 0x1097c080
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TFrameRangeCondition condition(16, 16, 0), bRotating = true;) // FUNCTION: SHH 0x1097c080
 
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_TurnL_90_Hop, char_script_Feral, TFrameRangeCondition condition(17, -1, -1), ) // FUNCTION: SHH 0x1097c0a0
 SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_90_Hop, char_script_Feral) // STUB: SHH 0x1097c0c0 // seqgen: tick statement

@@ -60,7 +60,7 @@ bool TDbgXmlPropertyReader::TDbgFieldBool::GetUpdated() // FUNCTION: SHH 0x1080b
 	return m_data != m_oldValue;
 }
 
-void TDbgXmlPropertyReader::TDbgFieldBool::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1080b180 // Verify the bool attribute formatter and name conversion.
+void TDbgXmlPropertyReader::TDbgFieldBool::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1080b180 // Verify the bool attribute formatter and name conversion.
 { f.XML_Attr(*m_name, m_data);
 }
 
@@ -145,7 +145,7 @@ bool TDbgXmlPropertyReader::TDbgFieldFlt::VerifyData() // FUNCTION: SHH 0x1080b6
 	return true;
 }
 
-void TDbgXmlPropertyReader::TDbgFieldFlt::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1080b660 // Verify the float attribute formatter and name conversion.
+void TDbgXmlPropertyReader::TDbgFieldFlt::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1080b660 // Verify the float attribute formatter and name conversion.
 { f.XML_Attr(*m_name, m_data);
 }
 
@@ -169,7 +169,7 @@ bool TDbgXmlPropertyReader::TDbgFieldStr::GetUpdated() // FUNCTION: SHH 0x1080b7
 	return m_data != m_oldValue;
 }
 
-void TDbgXmlPropertyReader::TDbgFieldStr::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1080b810 // Verify the string attribute formatter and name conversion.
+void TDbgXmlPropertyReader::TDbgFieldStr::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1080b810 // Verify the string attribute formatter and name conversion.
 { f.XML_Attr(*m_name, m_data);
 }
 

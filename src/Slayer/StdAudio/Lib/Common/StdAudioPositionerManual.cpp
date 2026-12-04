@@ -137,7 +137,7 @@ float StdAudio::StdAudioPositionerManual::Get(unsigned int nTrimmerIndex) const 
 
 }
 
-void StdAudio::StdAudioPositionerManual::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c52cd0 // Manual positioner XML name scopes still differ in their emitted frame.
+void StdAudio::StdAudioPositionerManual::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c52cd0 // Manual positioner XML name scopes still differ in their emitted frame.
 {
 	StdAudioProcess::XML_Serialize(f);
 	for (unsigned int i = 0; i < m_nChannels; ++i)

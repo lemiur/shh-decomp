@@ -351,7 +351,7 @@ TCamComAnim::TCameraAnim::TCameraAnim() : m_TimeScale(1.0f), m_pTriggerWhenAnima
 
 
 
-void TCamComAnim::TCameraAnim::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cfcf80 // XML helper locals, stack layout or inline boundaries differ from retail.
+void TCamComAnim::TCameraAnim::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10cfcf80 // XML helper locals, stack layout or inline boundaries differ from retail.
 {
 	f.XML_Attr("Name", m_AnimationName);
 	f.XML_Attr("TimeScale", m_TimeScale);

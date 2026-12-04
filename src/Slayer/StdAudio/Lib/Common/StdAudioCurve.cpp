@@ -60,7 +60,7 @@ bool StdAudioCurvePoint::operator!=(const StdAudioCurvePoint& ref) const // FUNC
 }
 
 
-void StdAudio::StdAudioCurvePoint::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c2fe30 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
+void StdAudio::StdAudioCurvePoint::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c2fe30 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	f.XML_Attr("X", m_fX);
 	f.XML_Attr("Y", m_fY);

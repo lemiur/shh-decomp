@@ -286,12 +286,12 @@ protected:
 	static bool DeserializeRecords(const char* szFilename, const char* szDirName, const char* szRootName, T& xmlData);
 };
 
-inline void TAIDB_ConstantsRecord::TDBInterestPointType::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x106539b0 // The compiler-generated special member still differs from retail.
+inline void TAIDB_ConstantsRecord::TDBInterestPointType::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x106539b0 // The compiler-generated special member still differs from retail.
 {
 	f.XML_Attr("Type", typeName);
 }
 
-inline void TAIDB_ConstantsRecord::TDBAggressionLevel::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10653fc0 // The compiler-generated special member still differs from retail.
+inline void TAIDB_ConstantsRecord::TDBAggressionLevel::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10653fc0 // The compiler-generated special member still differs from retail.
 {
 	f.XML_Attr("Name", aggressionLevelName);
 }

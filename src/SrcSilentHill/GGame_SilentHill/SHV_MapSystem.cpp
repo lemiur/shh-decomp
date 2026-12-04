@@ -170,7 +170,7 @@ void TMapNotationMesh::PreCache() // STUB: SHH 0x10d75910 // The shared TStaticP
 
 
 
-void TMapNotationMesh::Init() // STUB: SHH 0x10d75a40 // TGMMesh allocation size and the local bounds calculation await byte verification.
+void TMapNotationMesh::Init() // FUNCTION: SHH 0x10d75a40 // TGMMesh allocation size and the local bounds calculation await byte verification.
 {
 	TGMMeshSpec meshSpec;
 	meshSpec.m_file.Set(m_meshFileName);
@@ -246,7 +246,7 @@ void TMapNotationMesh::Tick(float elapsed) // STUB: SHH 0x10d75d70 // The axis r
 
 
 
-void TMapNotationMesh::Render(float alphaValue) // STUB: SHH 0x10d75f80 // The UI render-list accessor and alpha comparison await byte verification.
+void TMapNotationMesh::Render(float alphaValue) // FUNCTION: SHH 0x10d75f80 // The UI render-list accessor and alpha comparison await byte verification.
 {
 	if (!m_pMesh)
 		return;
@@ -425,7 +425,7 @@ void IMapNotation::Prop_Serialize() // FUNCTION: SHH 0x10d76740 // Notation prop
 
 
 
-void IMapNotation::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10d76830 // The direction marker constructor and render-data vtable await byte verification.
+void IMapNotation::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10d76830 // The direction marker constructor and render-data vtable await byte verification.
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
 	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
@@ -636,7 +636,7 @@ float ICurrentMap::GetMapHeight() const // FUNCTION: SHH 0x10d771f0 // Corner ve
 
 
 
-void ICurrentMap::GetObjectRatio(IInstancePtr<IObject> pObject, TVector2& ratio) const // STUB: SHH 0x10d77300 // The vector temporaries and inlined absolute values await byte verification.
+void ICurrentMap::GetObjectRatio(IInstancePtr<IObject> pObject, TVector2& ratio) const // FUNCTION: SHH 0x10d77300 // The vector temporaries and inlined absolute values await byte verification.
 {
 	TVector worldPosition(pObject->Mtx_GetPosition());
 	TVector worldOffset;
@@ -812,7 +812,7 @@ TSilentHillMap::~TSilentHillMap() // FUNCTION: SHH 0x10d78000
 }
 
 
-void TSilentHillMap::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d78020 // Retail calls the out-of-line XML_Attr instances.
+void TSilentHillMap::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d78020 // Retail calls the out-of-line XML_Attr instances.
 {
 	f.XML_Attr("Name", m_entryName);
 	f.XML_Attr("NormalMapDepth", m_normalMapDepth);

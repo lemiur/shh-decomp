@@ -83,7 +83,7 @@ TSilentHillObjective::TSilentHillObjective(const TIDString& entryName, const TID
 	m_textTag = textTag;
 }
 
-void TSilentHillObjective::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d7ff70 // Stack reservation and this offset differ: retail has 8 more bytes and a zeroed dword (open, as TAssetTree::TFileDirPair::XML_Serialize).
+void TSilentHillObjective::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d7ff70 // Stack reservation and this offset differ: retail has 8 more bytes and a zeroed dword (open, as TAssetTree::TFileDirPair::XML_Serialize).
 {
 	f.XML_Attr("Name", m_entryName);
 	f.XML_Attr("TextTag", m_textTag);

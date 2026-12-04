@@ -95,7 +95,7 @@ bool TRnd2DPrim::GetIgnoreZBuffer() // FUNCTION: SHH 0x10fd3850
 }
 
 
-void TRnd2DPrim::FullScreenRectangle(TColor color, bool fAlphaBlend, float depth, bool ignoreDepthRead, int renderList) // STUB: SHH 0x10fd3860 // The rectangle temporary is evaluated in a different order at the draw call.
+void TRnd2DPrim::FullScreenRectangle(TColor color, bool fAlphaBlend, float depth, bool ignoreDepthRead, int renderList) // FUNCTION: SHH 0x10fd3860 // The rectangle temporary is evaluated in a different order at the draw call.
 {
 	float w = 0.0f;
 	float h = 0.0f;

@@ -1010,7 +1010,7 @@ template void TArray<physics::TFaceContainer::TFace>::SetLength(int, const physi
 // FUNCTION: SHH 0x108b4900 ??_G?$TArray@UTFace@TFaceContainer@physics@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x108b4940 ?Add@?$TArray@M@@QAEXABU1@@Z
 template void TArray<float>::Add(const TArray<float>&);
-// STUB: SHH 0x108b49d0 ?At@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QBEABUTFaceInformation@TMeshBoundInfo@@H@Z // Verify the const accessor and its assertion path.
+// FUNCTION: SHH 0x108b49d0 ?At@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QBEABUTFaceInformation@TMeshBoundInfo@@H@Z // Verify the const accessor and its assertion path.
 template const TMeshBoundInfo::TFaceInformation& TArray<TMeshBoundInfo::TFaceInformation>::At(int) const;
 // FUNCTION: SHH 0x108b4ac0 ?SetAllocLength@?$TArray@PAVhkpPhysicsSystem@@@@QAEXH@Z
 template void TArray<hkpPhysicsSystem*>::SetAllocLength(int);

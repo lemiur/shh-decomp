@@ -1630,7 +1630,7 @@ int IWeapon::Weapon_GetReticuleType(int group, int mode) // STUB: SHH 0x1043e5d0
 	return reticuleTypeInfo.m_out_reticuleType;
 }
 
-float IWeapon::Weapon_GetAccuracy(int group, int mode, float distance) // FUNCTION: SHH 0x1043e670 // Awaiting byte comparison for the component query.
+float IWeapon::Weapon_GetAccuracy(int group, int mode, float distance) // STUB: SHH 0x1043e670 // Awaiting byte comparison for the component query.
 {
 	TWeaponAccuracyQuestionInfo accuracyInfo;
 	accuracyInfo.accuracy = *m_accuracyMod.GetCurPtr();

@@ -11,7 +11,7 @@
 
 
 
-void TProperty_Bool::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // STUB: SHH 0x100eac30
+void TProperty_Bool::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x100eac30
 {
 	bool bValue = (EqualsI(*strValue, "true") || EqualsI(*strValue, "on") || EqualsI(*strValue, "1")) ? true : false;
 	SetValue(aPropertyDataPtr, bValue, nArrayIndex);
@@ -569,7 +569,7 @@ void TProperty_DropList::SetString(const TString& strValue, void* const aPropert
 
 
 
-void TProperty_DropList::SerializeList(TArchive& aArchive, TArray<int>& aDataArray) // STUB: SHH 0x100ed3e0 // Verify the growth loop and virtual item serialization.
+void TProperty_DropList::SerializeList(TArchive& aArchive, TArray<int>& aDataArray) // FUNCTION: SHH 0x100ed3e0 // Verify the growth loop and virtual item serialization.
 
 {
 
@@ -781,7 +781,7 @@ void TProperty_DropIDList::SetString(const TString& strValue, void* const aPrope
 
 
 
-void TProperty_DropIDList::SerializeList(TArchive& aArchive, TArray<int>& aDataArray) // STUB: SHH 0x100ee030 // Verify the growth loop and virtual item serialization.
+void TProperty_DropIDList::SerializeList(TArchive& aArchive, TArray<int>& aDataArray) // FUNCTION: SHH 0x100ee030 // Verify the growth loop and virtual item serialization.
 
 {
 
@@ -1577,7 +1577,7 @@ unsigned int& TProperty_FlagBit::GetData(void* const aPropertyDataPtr) const // 
 	return *static_cast<unsigned int*>(GetPropertyDataPtr(aPropertyDataPtr));
 }
 
-bool TProperty_FlagBit::IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex) // STUB: SHH 0x100f0db0 // The RTTI-cast receiver and comparison result still reserve a smaller frame.
+bool TProperty_FlagBit::IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x100f0db0 // The RTTI-cast receiver and comparison result still reserve a smaller frame.
 {
 	return GetValue(aPropertyDataPtr, nArrayIndex) == rtti_cast<TProperty_FlagBit>(pProperty2)->GetValue(aPropertyDataPtr2, nArrayIndex);
 

@@ -1900,7 +1900,6 @@ public:
 	TNode* GetHead() const { return pHead; }
 	iterator begin() const { return iterator(pHead); }
 	iterator end() const { return iterator(); }
-	TNode* GetHead() const { return pHead; }
 	bool Contains(const T& item) const { return GetNodeOf(item) != 0; }
 	iterator Remove(const T& item);
 	iterator Remove(iterator it);

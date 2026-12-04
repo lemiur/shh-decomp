@@ -833,7 +833,7 @@ void IGameDecalManager::CleanupSingleton() // FUNCTION: SHH 0x101affb0
 
 // STUB: SHH 0x101b17b0 (no PDB evidence: ?SlayEd_QueryDrawSpriteID@IEntity@@UAEPBDXZ)
 
-// STUB: SHH 0x101b1ab0 (no PDB evidence: ??$XML_Attr@UTIDString@@@TXMLPropertyFormatter@@QAE_NPBDAAUTIDString@@@Z)
+// FUNCTION: SHH 0x101b1ab0 (no PDB evidence: ??$XML_Attr@UTIDString@@@TXMLPropertyFormatter@@QAE_NPBDAAUTIDString@@@Z)
 
 // STUB: SHH 0x101b2e50 (no PDB evidence: ?FindChild@TXMLPropertyTextStream@@IBEPBUTXMLPropNodeLink@@PBD00@Z)
 
@@ -847,7 +847,7 @@ void IGameDecalManager::CleanupSingleton() // FUNCTION: SHH 0x101affb0
 
 // FUNCTION: SHH 0x101b88e0 (no PDB evidence: ??$DeserializeAttribute@UTIDString@@@TXMLPropNodeLink@@QBE_NPBDAAUTIDString@@@Z)
 
-// STUB: SHH 0x101b8980 (no PDB evidence: ??$SerializeAttribute@UTIDString@@@TXMLPropNodeLink@@QAEXPBDABUTIDString@@@Z)
+// FUNCTION: SHH 0x101b8980 (no PDB evidence: ??$SerializeAttribute@UTIDString@@@TXMLPropNodeLink@@QAEXPBDABUTIDString@@@Z)
 
 // FUNCTION: SHH 0x101b8b40 (no PDB evidence: ??1TXMLPropDataLink@@QAE@XZ)
 
@@ -1104,7 +1104,7 @@ template IInstance* TScriptDefTemplate<IGameDecalManager>::CreateDefaultInstance
 // Emitted template and inline instances in GameDecalManager.obj:
 // STUB: SHH 0x101b11c0 ?Normalize@TMatrix4@@QAEXXZ
 // FUNCTION: SHH 0x101b1920 ??1TScopeTimer@@QAE@XZ
-// STUB: SHH 0x101b2ae0 ??$XML_Attr@_N@TXMLPropertyFormatter@@QAE_NPBDAA_N@Z
+// FUNCTION: SHH 0x101b2ae0 ??$XML_Attr@_N@TXMLPropertyFormatter@@QAE_NPBDAA_N@Z
 // STUB: SHH 0x101b2cc0 ??$XML_ChildValue@M@TXMLPropertyFormatter@@QAEXPBDAAM@Z
 // STUB: SHH 0x101b2f00 ??$XML_ChildValue@_N@TXMLPropertyFormatter@@QAEXPBDAA_N@Z
 // STUB: SHH 0x101b3080 ??$XML_ChildValue@UTIDString@@@TXMLPropertyFormatter@@QAEXPBDAAUTIDString@@@Z
@@ -1136,7 +1136,7 @@ template IInstance* TScriptDefTemplate<IGameDecalManager>::CreateDefaultInstance
 // FUNCTION: SHH 0x101b9750 ??$UninitializedCopy@PAUTDecal@@PAU1@@opt@@YAXPAUTDecal@@00@Z
 // FUNCTION: SHH 0x101b9820 ??$Move@PAUTDecal@@PAU1@@opt@@YAXPAUTDecal@@00@Z
 // STUB: SHH 0x101b9900 ??$DeserializeAttribute@_N@TXMLPropNodeLink@@QBE_NPBDAA_N@Z
-// STUB: SHH 0x101b99a0 ??$SerializeAttribute@_N@TXMLPropNodeLink@@QAEXPBDAB_N@Z
+// FUNCTION: SHH 0x101b99a0 ??$SerializeAttribute@_N@TXMLPropNodeLink@@QAEXPBDAB_N@Z
 // STUB: SHH 0x101b9b50 ??$DeserializeValue@_N@TXMLPropNodeLink@@QBE_NAA_N@Z
 // STUB: SHH 0x101b9bf0 ??$SerializeValue@_N@TXMLPropNodeLink@@QAEXAB_N@Z
 // STUB: SHH 0x101b9d20 ??$SerializeValue@UTIDString@@@TXMLPropNodeLink@@QAEXABUTIDString@@@Z

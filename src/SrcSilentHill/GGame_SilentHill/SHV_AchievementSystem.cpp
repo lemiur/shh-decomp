@@ -291,7 +291,7 @@ TSilentHillAchievementEntry::TSilentHillAchievementEntry() // FUNCTION: SHH 0x10
 
 
 
-void TSilentHillAchievementEntry::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e19180 // XML attribute calls agree, but the compiler reserves four additional bytes of stack.
+void TSilentHillAchievementEntry::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e19180 // XML attribute calls agree, but the compiler reserves four additional bytes of stack.
 {
 	f.XML_Attr("Name", Name);
 	f.XML_Attr("Desc", Desc);

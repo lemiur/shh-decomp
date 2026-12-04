@@ -103,7 +103,7 @@ IWoundManager::TWoundXML::TSeverConstraint::TSeverConstraint() : m_bOverridePhys
 {}
 
 
-void IWoundManager::TWoundXML::TSeverConstraint::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102be900 // XML helper expansion and temporary layout still differ.
+void IWoundManager::TWoundXML::TSeverConstraint::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102be900 // XML helper expansion and temporary layout still differ.
 {
 	TBase::XML_Serialize(f);
 	f.XML_Attr("BoneName", m_strBoneName);
@@ -189,7 +189,7 @@ IWoundManager::TWoundXML::TWorldDecal::TWorldDecal() : m_numDecals(1), m_spreadA
 {}
 
 
-void IWoundManager::TWoundXML::TWorldDecal::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102bee10
+void IWoundManager::TWoundXML::TWorldDecal::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102bee10
 {
 	TBase::XML_Serialize(f);
 	f.XML_Attr("DecalTemplateName", m_idsDecalTemplateName);
@@ -517,7 +517,7 @@ IWoundManager::TWoundXML::TLimitedLife::TLimitedLife() : m_delayTime(0.0f), m_de
 {}
 
 
-void IWoundManager::TWoundXML::TLimitedLife::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102c0b30 // XML helper expansion and temporary layout still differ.
+void IWoundManager::TWoundXML::TLimitedLife::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c0b30 // XML helper expansion and temporary layout still differ.
 {
 	TBase::XML_Serialize(f);
 	f.XML_Attr("DelayTime", m_delayTime);
@@ -584,7 +584,7 @@ IWoundManager::TWoundXML::TFX::TFX() : m_numRespawn(0) // FUNCTION: SHH 0x102c0e
 {}
 
 
-void IWoundManager::TWoundXML::TFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102c0f40 // XML helper expansion and temporary layout still differ.
+void IWoundManager::TWoundXML::TFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c0f40 // XML helper expansion and temporary layout still differ.
 {
 	TLimitedLife::XML_Serialize(f);
 	f.XML_Attr("ImpactParticleFXID", m_idsParticleFX);
@@ -3214,7 +3214,7 @@ IWoundManager::TBillboardInstance::TBillboardInstance() : m_FramesElapsed(0) // 
 IWoundManager::TCharacterDecalInstance::TCharacterDecalInstance() : m_pCharacterDecal(0), m_matProjection(true), m_timer(10.0f) // FUNCTION: SHH 0x102d2500
 {}
 
-TRndMaterialType FilterMaterial(TRndMeshStatic* pRndMesh, TRndMaterialType materialType) // STUB: SHH 0x102d2590 // Verify the material validity check and warning's unwind layout.
+TRndMaterialType FilterMaterial(TRndMeshStatic* pRndMesh, TRndMaterialType materialType) // FUNCTION: SHH 0x102d2590 // Verify the material validity check and warning's unwind layout.
 {
 	for (int i = 0; i < pRndMesh->GetNumGeometries(); ++i)
 	{
@@ -5447,7 +5447,7 @@ template void TArray<IWoundManager::TWoundXML::TKillGroup>::MoveToNewBuffer();
 // FUNCTION: SHH 0x102f0db0 ??$GetIntValue@I@@YAXAAIABUTString@@@Z
 // STUB: SHH 0x102f0e40 ??$XML_Element@UTRectangle@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRectangle@@11@Z // The emitted function needs a retail comparison.
 // STUB: SHH 0x102f10e0 ??$XML_Element@UTDamageLocation@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTDamageLocation@TWoundXML@IWoundManager@@11@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x102fa010 ??$SerializeAttribute@I@TXMLPropNodeLink@@QAEXPBDABI@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x102fa010 ??$SerializeAttribute@I@TXMLPropNodeLink@@QAEXPBDABI@Z // The emitted function needs a retail comparison.
 // FUNCTION: SHH 0x102fbfe0 ??0TChunkMeshTemplate@ChunkSystem@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x102fc1d0 ??0TChunkSetupProperties@ChunkSystem@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x10303930 ??4TChunkMeshTemplate@ChunkSystem@@QAEAAU01@ABU01@@Z

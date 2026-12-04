@@ -550,7 +550,7 @@ bool TLightEffectInfo::ChangeTemplate(const TString& TemplateName) // FUNCTION: 
 
 
 
-void TLightEffectInfo::SetInstanceWorld(TMatrix4& mat) // STUB: SHH 0x107bc7e0 // Verify the inverse and multiplication result lifetimes.
+void TLightEffectInfo::SetInstanceWorld(TMatrix4& mat) // FUNCTION: SHH 0x107bc7e0 // Verify the inverse and multiplication result lifetimes.
 {
 	TMatrix4 ParentMtx;
 

@@ -5,7 +5,7 @@
 
 struct char_script_Swarm : public char_script_Nightmare
 {
-	SCRIPT_RTTI_DECLARE(char_script_Swarm, char_script_Nightmare) // FUNCTION: SHH 0x109c9df0 // STUB: SHH 0x109c9e20 // FUNCTION: SHH 0x109c9ea0 // FUNCTION: SHH 0x109c9ed0
+	SCRIPT_RTTI_DECLARE(char_script_Swarm, char_script_Nightmare) // FUNCTION: SHH 0x109c9df0 // FUNCTION: SHH 0x109c9e20 // FUNCTION: SHH 0x109c9ea0 // FUNCTION: SHH 0x109c9ed0
 	typedef char_script_Nightmare parent;
 	char_script_Swarm(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x109c9d50
 	virtual const char* GetScriptName() const { return "Swarm"; } // FUNCTION: SHH 0x109c9ef0
@@ -43,7 +43,7 @@ struct char_script_Swarm : public char_script_Nightmare
 	unsigned int fxSWARMSUCK;
 	unsigned int fxSWARMDETACH;
 	unsigned int fxSWARMIMPACT;
-	virtual void InitLocals() // STUB: SHH 0x109c9f90
+	virtual void InitLocals() // FUNCTION: SHH 0x109c9f90
 	{
 		parent::InitLocals();
 		sDeath = sq_idx_Swarm_Death;

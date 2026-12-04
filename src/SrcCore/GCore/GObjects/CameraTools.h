@@ -3,21 +3,21 @@
 
 template <class T> void TemplateZero(T& vel);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T>
+inline T Smooth(const T& from, const T& to, T& vel, float smoothTime, float elapsed)
+{
+	if (0.0 == smoothTime)
+	{
+		return to;
+	}
+	float omega = (float)(2.0 / smoothTime);
+	float x = (float)((double)omega * elapsed);
+	float exp = (float)(1.0 / (1.0 + x + 0.48f * (double)x * x + 0.235f * (double)x * x * x));
+	T change = from - to;
+	T temp = (vel + change * omega) * elapsed;
+	vel = (vel - temp * omega) * exp;
+	return to + (change + temp) * exp;
+}
 
 
 
@@ -95,11 +95,11 @@ public:
 	void ResetToRememberedValue();
 
 
-	void Update(float elapsed);
-
-
-
-
+	void Update(float elapsed)
+	{
+		if (m_smoothTime != 0.0) m_cur = Smooth(m_cur, m_target, m_vel, m_smoothTime, elapsed);
+		else m_cur = m_target;
+	}
 	void SetSmoothTime(float seconds) { m_smoothTime = seconds; }
 	float GetSmoothTime() const;
 	float& SmoothTime();

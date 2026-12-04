@@ -719,7 +719,6 @@ bool TArray<T>::Remove(int index)
 
 
 
-
 template <class T>
 void TArray<T>::MoveToNewBuffer() // FUNCTION: SHH 0x10097910
 {

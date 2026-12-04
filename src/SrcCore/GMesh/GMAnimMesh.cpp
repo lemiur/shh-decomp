@@ -330,13 +330,13 @@ template void TArray<TAnimationAPI::TAnimationRep>::OnHeapReset();
 template int TArray<TAnimationAPI::TAnimationRep>::Add(TAnimationAPI::TAnimationRep const&);
 // FUNCTION: SHH 0x10bfa2b0 ??0?$TArray@UTCBoneAnimTarget@@@@QAE@XZ
 template TArray<TCBoneAnimTarget>::TArray();
-// STUB: SHH 0x10bfa330 ??1?$TArray@UTCBoneAnimTarget@@@@UAE@XZ
+// FUNCTION: SHH 0x10bfa330 ??1?$TArray@UTCBoneAnimTarget@@@@UAE@XZ
 template TArray<TCBoneAnimTarget>::~TArray();
-// STUB: SHH 0x10bfa450 ?Clear@?$TArray@UTCBoneAnimTarget@@@@QAEXXZ
+// FUNCTION: SHH 0x10bfa450 ?Clear@?$TArray@UTCBoneAnimTarget@@@@QAEXXZ
 template void TArray<TCBoneAnimTarget>::Clear();
 // FUNCTION: SHH 0x10bfa500 ?OnHeapSwitch@?$TArray@UTCBoneAnimTarget@@@@UAEXXZ
 template void TArray<TCBoneAnimTarget>::OnHeapSwitch();
-// STUB: SHH 0x10bfa540 ?OnHeapReset@?$TArray@UTCBoneAnimTarget@@@@UAEXXZ
+// FUNCTION: SHH 0x10bfa540 ?OnHeapReset@?$TArray@UTCBoneAnimTarget@@@@UAEXXZ
 template void TArray<TCBoneAnimTarget>::OnHeapReset();
 // FUNCTION: SHH 0x10bfa630 ??0?$TArray@UTAnimSlot@@@@QAE@XZ
 template TArray<TAnimSlot>::TArray();
@@ -388,5 +388,5 @@ template void TArray<TGMMesh::TAccumulatedMatrixData>::Erase(TGMMesh::TAccumulat
 // FUNCTION: SHH 0x10bfbf80 ?Allocate@?$TArray@UTAnimSlot@@@@CAPAUTAnimSlot@@H@Z
 template TAnimSlot* TArray<TAnimSlot>::Allocate(int);
 // FUNCTION: SHH 0x10bfaad0 ??_E?$TArray@UTAnimationRep@TAnimationAPI@@@@UAEPAXI@Z
-// STUB: SHH 0x10bfac10 ??_E?$TArray@UTCBoneAnimTarget@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10bfac10 ??_E?$TArray@UTCBoneAnimTarget@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10bfac50 ??_G?$TArray@UTAnimSlot@@@@UAEPAXI@Z

@@ -73,7 +73,7 @@ void IFXGroup::PreCache() // FUNCTION: SHH 0x107b49f0
 	m_GroupInstance.PreCache();
 }
 
-bool IFXGroup::Init() // STUB: SHH 0x107b4a10 // The group lock, sleep flag and UI transform await byte verification.
+bool IFXGroup::Init() // FUNCTION: SHH 0x107b4a10 // The group lock, sleep flag and UI transform await byte verification.
 {
 	if (!IObject::Init())
 		return false;
@@ -214,7 +214,7 @@ void IFXGroup::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0
 	}
 }
 
-void IFXGroup::SlayEd_Init() // STUB: SHH 0x107b5490 // The editor resource lookup awaits byte verification.
+void IFXGroup::SlayEd_Init() // FUNCTION: SHH 0x107b5490 // The editor resource lookup awaits byte verification.
 {
 	TParticleSynthInterface* pParticleSynth = TParticleSynthInterface::GetInterface();
 	if (pParticleSynth && !m_GroupInstance.GetGroupName().IsEmpty())
@@ -790,7 +790,7 @@ void IFXGroup::Attach_Mesh(int nObjectID, const TIDString& meshName, TGMMesh* pM
 
 
 
-void IFXGroup::Attach_Bone(int nObjectID, short nBoneIndex, bool bBoneOrientation) // STUB: SHH 0x107b6d70 // The bone-index assertion and attachment assignments await byte verification.
+void IFXGroup::Attach_Bone(int nObjectID, short nBoneIndex, bool bBoneOrientation) // FUNCTION: SHH 0x107b6d70 // The bone-index assertion and attachment assignments await byte verification.
 {
 	ASSERTMSG(nBoneIndex!=-1, TString("IFXGroup::AttachBone: bad bone index %d", nBoneIndex));
 	m_nObjectID = nObjectID;

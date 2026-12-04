@@ -351,7 +351,7 @@ float TEmotionSystem_Expression::GetCurrentWeight(unsigned char iChannel) // FUN
 
 }
 
-TEmotionSystem_FacialSequence* TEmotionSystem::GetSequenceByName(TIDString strSequence) // STUB: SHH 0x10cb9600 // Open. The lookup and return calls agree, but the retail stack frame is larger.
+TEmotionSystem_FacialSequence* TEmotionSystem::GetSequenceByName(TIDString strSequence) // FUNCTION: SHH 0x10cb9600 // Open. The lookup and return calls agree, but the retail stack frame is larger.
 {
 	unsigned short i = static_cast<unsigned short>(-1);
 

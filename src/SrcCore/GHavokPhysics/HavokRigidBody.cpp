@@ -728,7 +728,7 @@ void physics::TRigidBody::EnablePreStep() // FUNCTION: SHH 0x10f9d080
 }
 
 
-void physics::TRigidBody::DisablePreStep() // STUB: SHH 0x10f9d0d0
+void physics::TRigidBody::DisablePreStep() // FUNCTION: SHH 0x10f9d0d0
 {
 	m_PreStepNode.RemoveFromList();
 }
@@ -740,7 +740,7 @@ void physics::TRigidBody::EnablePostStep() // FUNCTION: SHH 0x10f9d0f0
 }
 
 
-void physics::TRigidBody::DisablePostStep() // STUB: SHH 0x10f9d140
+void physics::TRigidBody::DisablePostStep() // FUNCTION: SHH 0x10f9d140
 {
 	m_PostStepNode.RemoveFromList();
 }

@@ -933,31 +933,6 @@ struct TProperty_Material : public TProperty_EngineResource
 	virtual unsigned int GetPropType() const;
 };
 
-enum EPropType
-{
-	eptBool = 0,
-	eptInteger,
-	eptShortInteger,
-	eptFloat,
-	eptString,
-	eptDropList,
-	eptGroup,
-	eptFlagBit,
-	eptFlags,
-	eptController,
-	eptColor,
-	eptTransform,
-	eptResource,
-	eptResourceString,
-	eptData,
-	eptDataPtr,
-	eptColorModel,
-	eptFilterGroup,
-	eptImage,
-	eptMaterial,
-	eptVector,
-	eptTotal
-};
 
 // This family uses name-based RTTI with no separate type ID.
 #define PROPERTY_TEMPLATE_RTTI(Class) \

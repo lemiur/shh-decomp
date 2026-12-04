@@ -48,7 +48,7 @@ const TIDString& BONE_GROUP_NAMES(int index) // FUNCTION: SHH 0x10bfebb0
 TBoneNameSerializer::TBoneGroupList* TGMBoneGroupFactory::m_pBoneGroupList = 0;
 TArray<TGMBoneGroupFactory::TBoneGroupsEntry> TGMBoneGroupFactory::m_boneGroups;
 
-void TBoneNameSerializer::TBoneRef::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10bfeed0
+void TBoneNameSerializer::TBoneRef::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10bfeed0
 {
 	formatter.XML_Attr("Name", m_name);
 }

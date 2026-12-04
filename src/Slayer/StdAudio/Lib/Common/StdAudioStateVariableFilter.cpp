@@ -208,7 +208,7 @@ void StdAudio::StdAudioStateVariableFilter::SetPlugControlVariable(StdAudio::Std
 		StdAudioProcess::SetPlugControlVariable(plugName, fValue);
 }
 
-void StdAudio::StdAudioStateVariableFilter::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5f0e0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
+void StdAudio::StdAudioStateVariableFilter::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c5f0e0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	StdAudioProcess::XML_Serialize(f);
 	f.XML_Attr("Frequency", m_fFrequency);
@@ -216,7 +216,7 @@ void StdAudio::StdAudioStateVariableFilter::XML_Serialize(TXMLPropertyFormatter&
 	f.XML_EnumAttr("FilterType", reinterpret_cast<unsigned int&>(m_FilterType), s_FilterTypeNames);
 }
 
-void StdAudio::StdAudioStateVariableFilter::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5f150 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
+void StdAudio::StdAudioStateVariableFilter::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c5f150 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();
 	if (bReadOrBinary || m_fFrequency != s_DefaultFrequency)

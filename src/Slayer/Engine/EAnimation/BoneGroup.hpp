@@ -309,13 +309,5 @@ inline TXMLBoneGroupSkeletonData& TBoneGroupManager::GetBoneGroupSkeletonData(in
 	return m_dBoneGroupSkeletonData.At(skeletonData);
 }
 
-inline TCBoneAnimTarget::~TCBoneAnimTarget()
-{
-	if (m_bones)
-	{
-		delete[] m_bones;
-		m_bones = 0;
-	}
-}
 
 #endif

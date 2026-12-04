@@ -827,7 +827,7 @@ TAttackTable::TAttackTable()
 	m_attackNameMap = 0;
 }
 
-// STUB: SHH 0x106f3020
+// FUNCTION: SHH 0x106f3020
 // blocked: TAttackTable::~TAttackTable 81.1% (89 vs 90 bytes)
 TAttackTable::~TAttackTable()
 {

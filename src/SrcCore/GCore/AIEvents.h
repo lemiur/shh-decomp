@@ -25,7 +25,7 @@ protected:
 }; // sizeof 0x48
 
 struct TAIEventDef {
-	TAIEventDef() : pTriggerObject(0), szDlgType(0) {} // STUB: SHH 0x105f7aa0
+	TAIEventDef() : pTriggerObject(0), szDlgType(0) {} // FUNCTION: SHH 0x105f7aa0
 	IInstancePtr<IObject> pTriggerObject; /* +0x000 */
 	TIDString sScriptName; /* +0x004 */
 	TIDString idsEventName; /* +0x010 */

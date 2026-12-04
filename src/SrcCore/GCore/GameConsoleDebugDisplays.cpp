@@ -11348,31 +11348,31 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 void TInteractiveConsoleDisplay::TElement::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10181f30
 {
 }
-// FUNCTION: SHH 0x10181f40 ??0TElementText@TInteractiveConsoleDisplay@@QAE@ABUTString@@0@Z // Needs the original member initializers and construction order.
-// FUNCTION: SHH 0x10182000 ?TickAndDraw@TElementText@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
+
+
 // STUB: SHH 0x10182130 ?TickAndDraw@TElementTextEdit@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
 // STUB: SHH 0x10182b90 ??0TElementVarEdit_Bool@TInteractiveConsoleDisplay@@QAE@AAUTString@@AA_N@Z // Needs the original member initializers and construction order.
-// FUNCTION: SHH 0x10182c20 ?TickAndDraw@TElementVarEdit_Bool@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
-// FUNCTION: SHH 0x10182cf0 ??0TElementVarEdit_Float@TInteractiveConsoleDisplay@@QAE@ABUTString@@AAM@Z // Needs the original member initializers and construction order.
-// FUNCTION: SHH 0x10182d90 ?TickAndDraw@TElementVarEdit_Float@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
-// FUNCTION: SHH 0x10182e00 ??0TElementVarEdit_Slong@TInteractiveConsoleDisplay@@QAE@ABUTString@@AAH@Z // Needs the original member initializers and construction order.
-// FUNCTION: SHH 0x10182ea0 ?TickAndDraw@TElementVarEdit_Slong@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
-// FUNCTION: SHH 0x10182f00 ??0TElementVarEdit_Ulong@TInteractiveConsoleDisplay@@QAE@ABUTString@@AAI@Z // Needs the original member initializers and construction order.
-// FUNCTION: SHH 0x10182fa0 ?TickAndDraw@TElementVarEdit_Ulong@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
-// FUNCTION: SHH 0x10183000 ??0TElementVarEdit_TString@TInteractiveConsoleDisplay@@QAE@ABUTString@@AAU2@@Z // Needs the original member initializers and construction order.
+
+
+
+
+
+
+
+
 // STUB: SHH 0x10183040 ?TickAndDraw@TElementVarEdit_TString@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
 // STUB: SHH 0x101830a0 ??0TElementVarEdit_TRGB@TInteractiveConsoleDisplay@@QAE@AAUTString@@AAUTRGB@@@Z // Needs the original member initializers and construction order.
 // STUB: SHH 0x101833d0 ?TickAndDraw@TElementVarEdit_TRGB@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
 // STUB: SHH 0x10183490 ??0TElementList@TInteractiveConsoleDisplay@@QAE@ABUTString@@AAU?$TArray@UTString@@@@@Z // Needs the template instantiation or its original call site.
 // STUB: SHH 0x10183570 ?TickAndDraw@TElementList@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
 // STUB: SHH 0x101838b0 ?AddElement@TElementGroup@TInteractiveConsoleDisplay@@QAEXPAUTElement@2@@Z // Needs reconstruction of the retail body and its call sites.
-// FUNCTION: SHH 0x10183910 ?DeleteElements@TElementGroup@TInteractiveConsoleDisplay@@UAEXXZ // Needs the retail cleanup order and ownership behavior.
+
 // STUB: SHH 0x101839b0 ?TickAndDraw@TElementGroup@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
 // STUB: SHH 0x10183e90 ?GainedFocus@TElementGroup@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs reconstruction of the retail body and its call sites.
 // STUB: SHH 0x10183ff0 ??0TElementCollapsibleGroup@TInteractiveConsoleDisplay@@QAE@ABUTString@@@Z // Needs the original member initializers and construction order.
 // STUB: SHH 0x10184130 ?TickAndDraw@TElementCollapsibleGroup@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
 // STUB: SHH 0x10184560 ?DrawDebugInfo@TInteractiveConsoleDisplay@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// FUNCTION: SHH 0x10184830 ??0TExampleConsoleDisplay@@QAE@XZ // Needs the original member initializers and construction order.
+
 // STUB: SHH 0x10184890 ?CreateElements@TExampleConsoleDisplay@@QAEXXZ // Needs reconstruction of the retail body and its call sites.
 // STUB: SHH 0x10185820 ?DrawDebugInfo@TConsoleDebugDisplayGamma@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x101860b0 ?PostRender@TConsoleDebugDisplayGamma@@UAEXXZ // Needs reconstruction of the retail body and its call sites.

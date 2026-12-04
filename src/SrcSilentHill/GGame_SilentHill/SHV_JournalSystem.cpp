@@ -88,7 +88,7 @@ TSilentHillJournalEntry::TSilentHillJournalEntry() : m_eJournalEntryState(Journa
 
 }
 
-void TSilentHillJournalEntry::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d6f830 // Stack reservation differs: ours sub esp 0x64, retail sub esp 0x50 (open, as the objective XML_Serialize).
+void TSilentHillJournalEntry::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d6f830 // Stack reservation differs: ours sub esp 0x64, retail sub esp 0x50 (open, as the objective XML_Serialize).
 {
 	f.XML_Attr("Name", m_entryName);
 	f.XML_Attr("TextTag", m_textTag);

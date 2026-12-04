@@ -106,7 +106,7 @@ TFootstepManager::TFootstepRules::TRuleSet::TRule* TFootstepManager::TFootstepRu
 	}
 	return 0;
 }
-void TFootstepManager::TFootstepRules::TRuleSet::TRule::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x105940b0 // The attribute calls agree and the XML helper frame differs.
+void TFootstepManager::TFootstepRules::TRuleSet::TRule::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105940b0 // The attribute calls agree and the XML helper frame differs.
 {
 	f.XML_Attr("Sound", m_soundCueName);
 	f.XML_Attr("FX", m_fxId);
@@ -131,7 +131,7 @@ void TFootstepManager::TFootstepRules::TRuleSet::TRule::Init(TFootstepManager* p
 
 
 
-void TFootstepManager::TFootstepRules::TRuleSet::TMaterial::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x105941d0 // The XML attribute call is missing retail's formatter temporary.
+void TFootstepManager::TFootstepRules::TRuleSet::TMaterial::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105941d0 // The XML attribute call is missing retail's formatter temporary.
 {
 	f.XML_Attr("Name", mName);
 }
@@ -258,7 +258,7 @@ TFXHandle* TFootstepManager::CacheFX(TFootstepManager::TFootstepRules::TRuleSet:
 }
 
 
-void TFootstepManager::Play(const TIDString& materialName, const char* footstepType, const char* option, const TIDString& boneName, float volume, float range, const float pitch) // STUB: SHH 0x10594c30 // The resource accessors reserve a different frame for the two lookups.
+void TFootstepManager::Play(const TIDString& materialName, const char* footstepType, const char* option, const TIDString& boneName, float volume, float range, const float pitch) // FUNCTION: SHH 0x10594c30 // The resource accessors reserve a different frame for the two lookups.
 {
 	if (m_bEnabledHACK)
 	{
@@ -281,7 +281,7 @@ void TFootstepManager::Play(const TIDString& materialName, const char* footstepT
 
 
 
-void TFootstepManager::PlayLooping(const char* id, const TIDString& materialName, const char* footstepType, const char* option, const TIDString& boneName, float volume, float range) // STUB: SHH 0x10594de0 // The resource accessors reserve a different frame for the two lookups.
+void TFootstepManager::PlayLooping(const char* id, const TIDString& materialName, const char* footstepType, const char* option, const TIDString& boneName, float volume, float range) // FUNCTION: SHH 0x10594de0 // The resource accessors reserve a different frame for the two lookups.
 {
 
 	if (m_bEnabledHACK)

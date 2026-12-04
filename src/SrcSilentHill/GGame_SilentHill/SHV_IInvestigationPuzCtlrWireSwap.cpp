@@ -856,7 +856,7 @@ bool IInvestigationPuzzle_WireSwap::IsCursorInBounds(IInvestigationFocusPoint* p
 }
 
 
-void TXMLWirePuzzleMeshData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e90290 // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
+void TXMLWirePuzzleMeshData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e90290 // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
 {
 	f.XML_Attr("MeshName", m_meshName);
 	f.XML_Attr("XDifference", m_xDifference);
@@ -884,7 +884,7 @@ void TXMLWirePuzzleMeshData::Init() // FUNCTION: SHH 0x10e903c0
 
 
 
-void TXMLWirePuzzleWireData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e903d0 // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
+void TXMLWirePuzzleWireData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e903d0 // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
 {
 	f.XML_Attr("TextureName", m_textureName);
 	f.XML_Attr("Hidden", m_bHidden);
@@ -924,7 +924,7 @@ TXMLWirePuzzleConnectorData::~TXMLWirePuzzleConnectorData() // FUNCTION: SHH 0x1
 	m_pMesh = 0;
 }
 
-void TXMLWirePuzzleConnectorData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e905f0
+void TXMLWirePuzzleConnectorData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e905f0
 {
 	f.XML_Attr("MeshName", m_meshName);
 	f.XML_Element("puzzles:Location", m_location, 0, "id");
@@ -971,7 +971,7 @@ TXMLWirePuzzleOnOffData::~TXMLWirePuzzleOnOffData() // FUNCTION: SHH 0x10e90800
 	Clear();
 }
 
-void TXMLWirePuzzleOnOffData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e908c0 // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
+void TXMLWirePuzzleOnOffData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e908c0 // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
 {
 	f.XML_Attr("OnMeshName", m_meshNameOn);
 	f.XML_Attr("OffMeshName", m_meshNameOff);

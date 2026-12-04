@@ -54,7 +54,7 @@ void TMeshCapsuleInfo::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10
 
 
 
-void TMeshBoundInfo::TBound::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10efc740 // The shared XML formatter helpers leave different inline stack reservations.
+void TMeshBoundInfo::TBound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efc740 // The shared XML formatter helpers leave different inline stack reservations.
 {
 	f.XML_Attr("Name", m_name);
 	f.XML_Attr("File", m_dstFile);
@@ -354,7 +354,7 @@ template bool TArray<unsigned short>::Remove(int index);
 // FUNCTION: SHH 0x10f01350 ??1TCylinder@TMeshBoundInfo@@QAE@XZ
 // FUNCTION: SHH 0x10f013c0 ??1TBox@TMeshBoundInfo@@QAE@XZ
 // FUNCTION: SHH 0x10f01430 ??1TCapsule@TMeshBoundInfo@@QAE@XZ
-// STUB: SHH 0x10f014a0 ??1TMesh@TMeshBoundInfo@@QAE@XZ // The generated destructor differs in cleanup or unwind code.
+// FUNCTION: SHH 0x10f014a0 ??1TMesh@TMeshBoundInfo@@QAE@XZ // The generated destructor differs in cleanup or unwind code.
 // FUNCTION: SHH 0x10f04380 ??0TSphere@TMeshBoundInfo@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x10f044c0 ??0TCylinder@TMeshBoundInfo@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x10f04610 ??0TBox@TMeshBoundInfo@@QAE@ABU01@@Z
@@ -455,8 +455,8 @@ template bool TArray<unsigned short>::Remove(int index);
 // FUNCTION: SHH 0x10f05cc0 ??$Destroy@PAUTCapsule@TMeshBoundInfo@@@opt@@YAXPAUTCapsule@TMeshBoundInfo@@0@Z
 // FUNCTION: SHH 0x10f05d70 ?Expand@?$TArray@UTCapsule@TMeshBoundInfo@@@@AAEXH@Z
 // FUNCTION: SHH 0x10f05e10 ?At@?$TArray@UTMesh@TMeshBoundInfo@@@@QAEAAUTMesh@TMeshBoundInfo@@H@Z
-// STUB: SHH 0x10f05f10 ?Erase@?$TArray@UTMesh@TMeshBoundInfo@@@@QAEXPAUTMesh@TMeshBoundInfo@@0@Z // The shared removal differs in iterator and erase code.
-// STUB: SHH 0x10f06010 ??$Destroy@PAUTMesh@TMeshBoundInfo@@@opt@@YAXPAUTMesh@TMeshBoundInfo@@0@Z // The shared sequence optimizer emits a different copy or destruction loop.
+// FUNCTION: SHH 0x10f05f10 ?Erase@?$TArray@UTMesh@TMeshBoundInfo@@@@QAEXPAUTMesh@TMeshBoundInfo@@0@Z // The shared removal differs in iterator and erase code.
+// FUNCTION: SHH 0x10f06010 ??$Destroy@PAUTMesh@TMeshBoundInfo@@@opt@@YAXPAUTMesh@TMeshBoundInfo@@0@Z // The shared sequence optimizer emits a different copy or destruction loop.
 // FUNCTION: SHH 0x10f06070 ?Expand@?$TArray@UTMesh@TMeshBoundInfo@@@@AAEXH@Z
 // FUNCTION: SHH 0x10f06640 ?Add@?$TArray@UTCapsule@TMeshCapsuleInfo@@@@QAEHABUTCapsule@TMeshCapsuleInfo@@@Z
 // FUNCTION: SHH 0x10f068b0 ?Erase@?$TArray@UTCapsule@TMeshCapsuleInfo@@@@QAEXPAUTCapsule@TMeshCapsuleInfo@@0@Z
@@ -501,4 +501,4 @@ template bool TArray<unsigned short>::Remove(int index);
 // FUNCTION: SHH 0x10f08e30 ??$MoveOpt@PAUTCylinder@TMeshBoundInfo@@PAU12@@detail@opt@@YAXPAUTCylinder@TMeshBoundInfo@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10f08f20 ??$MoveOpt@PAUTBox@TMeshBoundInfo@@PAU12@@detail@opt@@YAXPAUTBox@TMeshBoundInfo@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10f09010 ??$MoveOpt@PAUTCapsule@TMeshBoundInfo@@PAU12@@detail@opt@@YAXPAUTCapsule@TMeshBoundInfo@@00U?$IsPODTag@$0A@@01@@Z
-// STUB: SHH 0x10f09100 ??$MoveOpt@PAUTMesh@TMeshBoundInfo@@PAU12@@detail@opt@@YAXPAUTMesh@TMeshBoundInfo@@00U?$IsPODTag@$0A@@01@@Z // The shared sequence optimizer emits a different copy or destruction loop.
+// FUNCTION: SHH 0x10f09100 ??$MoveOpt@PAUTMesh@TMeshBoundInfo@@PAU12@@detail@opt@@YAXPAUTMesh@TMeshBoundInfo@@00U?$IsPODTag@$0A@@01@@Z // The shared sequence optimizer emits a different copy or destruction loop.

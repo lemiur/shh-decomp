@@ -243,7 +243,7 @@ TString TFXMeshInstance::toString() const // FUNCTION: SHH 0x10ffda90
 	return str;
 }
 // TFXMeshInstance::GetNormalizedAge
-float TFXMeshInstance::GetNormalizedAge() // STUB: SHH 0x10ffdb60 // The typed resource conversion produces a different frame.
+float TFXMeshInstance::GetNormalizedAge() // FUNCTION: SHH 0x10ffdb60 // The typed resource conversion produces a different frame.
 {
 	TResource<TFXMeshTemplate> pMeshTemplate = m_pTemplate.m_pResBase;
 	if (pMeshTemplate.IsPtrValid())

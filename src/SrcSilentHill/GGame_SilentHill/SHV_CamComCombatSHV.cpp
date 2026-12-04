@@ -266,7 +266,7 @@ int TCamComCombatSHV::TSHVCamComPathSetEntry::ComparePaths(const TSHVCamComPathS
 	}
 	return 0;
 }
-void TCamComCombatSHV::TSHVCamComCombatPathSet::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d0e280
+void TCamComCombatSHV::TSHVCamComCombatPathSet::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d0e280
 {
 	f.XML_Attr("Name", m_name);
 	f.XML_ElementList("Path", m_dPaths, INT_MAX);

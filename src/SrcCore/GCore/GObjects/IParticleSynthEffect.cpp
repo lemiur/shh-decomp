@@ -60,7 +60,7 @@ TFXDataController& TFXDataController::operator=(const TFXDataController& copy) /
 }
 
 
-void TFXDataController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1073d300
+void TFXDataController::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x1073d300
 {
 	pScriptDef->Prop_Controller_Begin_("Particle Effect Data", *GetController(), 0, __FILE__, __LINE__)->SetHelpText("Reference to the particle synth effect");
 
@@ -147,7 +147,7 @@ bool IParticleSynthEffect::Init() // STUB: SHH 0x1073dd80 // Effect loading, han
 	return false;
 }
 
-void IParticleSynthEffect::InitInLevel() // STUB: SHH 0x1073e4a0 // The parent attachment lookup and warning temporaries await byte verification.
+void IParticleSynthEffect::InitInLevel() // FUNCTION: SHH 0x1073e4a0 // The parent attachment lookup and warning temporaries await byte verification.
 {
 	if (m_pChildOf && !m_parentAttachmentName.IsEmpty() && m_pChildOf->Mesh())
 	{

@@ -380,7 +380,7 @@ _UI::TUIElement* _UI::TUIElement::Find(const TIDString& name) // FUNCTION: SHH 0
 
 
 
-void _UI::TUIElement::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107cc660 // The formatter call agrees but its inline expansion reserves a different stack frame.
+void _UI::TUIElement::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107cc660 // The formatter call agrees but its inline expansion reserves a different stack frame.
 {
 	f.XML_Attr("Name", m_name);
 }
@@ -402,7 +402,7 @@ _UI::TUITextColor::~TUITextColor() // FUNCTION: SHH 0x107cc710
 {
 }
 
-void _UI::TUITextColor::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107cc730 // The formatter calls agree but their inline expansion reserves different stack slots.
+void _UI::TUITextColor::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107cc730 // The formatter calls agree but their inline expansion reserves different stack slots.
 {
 	TUIElement::XML_Serialize(f);
 	f.XML_Attr("Red", m_color.r);
@@ -425,7 +425,7 @@ _UI::TUIFont::TUIFont() // FUNCTION: SHH 0x107cc7f0
 }
 
 
-void _UI::TUIFont::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107cc850 // The formatter call agrees but its inline expansion reserves a different stack frame.
+void _UI::TUIFont::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107cc850 // The formatter call agrees but its inline expansion reserves a different stack frame.
 {
 	TUIElement::XML_Serialize(f);
 	f.XML_Attr("FileName", m_fontName);

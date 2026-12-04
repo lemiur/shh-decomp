@@ -3562,7 +3562,7 @@ template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::Reset
 // STUB: SHH 0x102259d0 ?GetInput@TI_C_D_D_KeyboardInput@@QAE_NAAUTString@@H_N@Z // Needs the PC command and input-routing behavior.
 // STUB: SHH 0x10225dc0 ?ExcludeKey@TI_C_D_D_KeyboardInput@@QAEXD@Z // Needs reconstruction of the retail body and its call sites.
 // STUB: SHH 0x10226110 ?Tick@TI_C_D_D_Element@@UAEXXZ // Needs the retail frame update and state changes.
-void TI_C_D_D_Element::UpdateIndent() // STUB: SHH 0x102262d0
+void TI_C_D_D_Element::UpdateIndent() // FUNCTION: SHH 0x102262d0
 {
 	if (m_bDrawFocusPrefix)
 		m_indent = MathMax(m_indent, m_focusPrefix.Length());
@@ -3636,7 +3636,7 @@ void TI_C_D_D_ElementEdit::SetStandardPrefixAndColor(TI_C_D_D_ElementEdit* group
 	group->SetCursor("_");
 }
 
-void TI_C_D_D_ElementEdit::UpdateIndent() // STUB: SHH 0x1022ab70
+void TI_C_D_D_ElementEdit::UpdateIndent() // FUNCTION: SHH 0x1022ab70
 {
 	m_indent = MathMax(m_focusPrefix.Length(), m_indent);
 	m_indent = MathMax(m_editPrefix.Length(), m_indent);

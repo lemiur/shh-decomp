@@ -784,6 +784,6 @@ _UI::TUIController* _UI::TUIInventoryWheelScript::GetWheelTurnOffController() co
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10dbffd0 ??_GTUIInventoryWheelScript@_UI@@UAEPAXI@Z
-// STUB: SHH 0x10dc0010 ??1TInventoryWheelNode@_UI@@QAE@XZ
-// STUB: SHH 0x10dc00a0 ??1TInventoryHealthItem@_UI@@QAE@XZ
+// FUNCTION: SHH 0x10dbffd0 ??_GTUIInventoryWheelScript@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x10dc0010 ??1TInventoryWheelNode@_UI@@QAE@XZ
+// FUNCTION: SHH 0x10dc00a0 ??1TInventoryHealthItem@_UI@@QAE@XZ

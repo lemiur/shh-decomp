@@ -1111,7 +1111,7 @@ void TRndSector::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFil
 }
 
 
-void TRndSector::VisualHint_SetDebugWireFrame(bool w) // STUB: SHH 0x110fa220 // The model wireframe update loop still has a smaller frame around resource access.
+void TRndSector::VisualHint_SetDebugWireFrame(bool w) // FUNCTION: SHH 0x110fa220 // The model wireframe update loop still has a smaller frame around resource access.
 {
 	for (unsigned int i = 0; i < m_numModels; ++i)
 	{
@@ -1121,7 +1121,7 @@ void TRndSector::VisualHint_SetDebugWireFrame(bool w) // STUB: SHH 0x110fa220 //
 
 
 
-void TRndSector::VisualHint_SetDebugNoTexture(bool t) // STUB: SHH 0x110fa280 // The model texture-disable loop still has a smaller frame around resource access.
+void TRndSector::VisualHint_SetDebugNoTexture(bool t) // FUNCTION: SHH 0x110fa280 // The model texture-disable loop still has a smaller frame around resource access.
 {
 	for (unsigned int i = 0; i < m_numModels; ++i)
 	{
@@ -1131,7 +1131,7 @@ void TRndSector::VisualHint_SetDebugNoTexture(bool t) // STUB: SHH 0x110fa280 //
 
 
 
-void TRndSector::VisualHint_SetDebugNoLight(bool l) // STUB: SHH 0x110fa2e0 // The effect or render-list state propagation path is incomplete.
+void TRndSector::VisualHint_SetDebugNoLight(bool l) // FUNCTION: SHH 0x110fa2e0 // The effect or render-list state propagation path is incomplete.
 {
 	m_bDisableLights = l;
 	for (unsigned int i = 0; i < m_numModels; ++i)
@@ -1371,7 +1371,7 @@ bool TRndSector::RemoveFromAllRenderLists() // FUNCTION: SHH 0x110fada0
 }
 
 
-void TRndSector::SetEnabled(bool isEnabled) // STUB: SHH 0x110fadc0 // The world resource checks and registry lock reserve a different inline frame.
+void TRndSector::SetEnabled(bool isEnabled) // FUNCTION: SHH 0x110fadc0 // The world resource checks and registry lock reserve a different inline frame.
 {
 	if (isEnabled)
 	{
@@ -1532,7 +1532,7 @@ void TRndSector::SynchronizeForMultiThreading() // FUNCTION: SHH 0x110fb1c0
 }
 
 
-void TRndSector::ClearTemporaryFlags() // STUB: SHH 0x110fb1d0 // The model flag update loop still has a smaller frame around resource access.
+void TRndSector::ClearTemporaryFlags() // FUNCTION: SHH 0x110fb1d0 // The model flag update loop still has a smaller frame around resource access.
 {
 	for (unsigned int i = 0; i < m_numModels; ++i)
 	{

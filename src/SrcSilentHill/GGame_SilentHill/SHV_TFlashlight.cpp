@@ -288,7 +288,7 @@ void TFlashlight::ClearSourceLightEffect() // FUNCTION: SHH 0x10e4d5a0
 // FUNCTION: SHH 0x10e50e30 ?OnHeapSwitch@?$TArray@PAUTLightEffectInfo@@@@UAEXXZ
 // FUNCTION: SHH 0x10e50e70 ?OnHeapReset@?$TArray@PAUTLightEffectInfo@@@@UAEXXZ
 // FUNCTION: SHH 0x10e50f30 ?Add@?$TArray@PAUTLightEffectInfo@@@@QAEHABQAUTLightEffectInfo@@@Z
-// FUNCTION: SHH 0x10e51310 ??_E?$TArray@PAUTLightEffectInfo@@@@UAEPAXI@Z
+
 // FUNCTION: SHH 0x10e51350 ?Expand@?$TArray@PAUTLightEffectInfo@@@@AAEXH@Z
 // FUNCTION: SHH 0x10e513f0 ?MoveToNewBuffer@?$TArray@PAUTLightEffectInfo@@@@AAEXXZ
 // FUNCTION: SHH 0x10e519e0 ?SetAllocLength@?$TArray@PAUTLightEffectInfo@@@@QAEXH@Z

@@ -179,7 +179,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Heartbeat(const double& timeToWor
 
 
 
-void StdAudio::StdAudioOscillator::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c48cc0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
+void StdAudio::StdAudioOscillator::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c48cc0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	StdAudioProcess::XML_Serialize(f);
 	f.XML_Attr("Current", m_fCurrent);

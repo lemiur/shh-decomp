@@ -32,7 +32,7 @@ bool TAnimationRep::operator==(const TAnimationRep& other) // FUNCTION: SHH 0x10
 		&& m_isFacial == other.m_isFacial;
 }
 
-TSkeletonState::TSkeletonState(void* pInstanceData, TResource<HavokAnimationAPI::THavokAnimData> animation, void* pGroup) // STUB: SHH 0x10fcfe60 // The inline animation constructor still allocates a different caller frame.
+TSkeletonState::TSkeletonState(void* pInstanceData, TResource<HavokAnimationAPI::THavokAnimData> animation, void* pGroup) // FUNCTION: SHH 0x10fcfe60 // The inline animation constructor still allocates a different caller frame.
 {
 	m_instanceData = pInstanceData;
 	m_dirty = true;

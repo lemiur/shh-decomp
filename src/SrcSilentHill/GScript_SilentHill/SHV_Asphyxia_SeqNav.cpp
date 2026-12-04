@@ -232,7 +232,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_TurnR) // FUNCTION: SHH 0x10a831b0
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_TurnR, char_script_Asphyxia, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a83320
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_TurnR, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), c.Rotate((-((c.fTurnOffset - 90.0f)) / 40.0f));) // STUB: SHH 0x10a83350
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_TurnR, char_script_Asphyxia, TFrameRangeCondition condition(0, -1, -1), c.Rotate((-((c.fTurnOffset - 90.0f)) / 40.0f));) // FUNCTION: SHH 0x10a83350
 
 SCRIPT_SEQUENCE_TICK(seq_Asph_TurnR, char_script_Asphyxia) // FUNCTION: SHH 0x10a833a0
 

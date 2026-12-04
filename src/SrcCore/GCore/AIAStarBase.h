@@ -16,7 +16,7 @@ struct TAIAStarNodeBase : public TAIObjectBase
 		m_AStarNodeID = (unsigned int)-1;
 	}
 	virtual ~TAIAStarNodeBase() {} // FUNCTION: SHH 0x105d82d0
-	void Reset() // STUB: SHH 0x105da880
+	void Reset() // FUNCTION: SHH 0x105da880
 	{
 		m_Fitness = FLT_MAX;
 		m_Goal = 0.0f;

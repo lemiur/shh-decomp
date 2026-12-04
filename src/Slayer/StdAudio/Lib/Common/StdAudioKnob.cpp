@@ -1,6 +1,6 @@
 #include "../../StdAudioKnob.h"
 #include <TXMLPropertyFormatter.hpp>
-void StdAudio::StdAudioKnob::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c48130 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
+void StdAudio::StdAudioKnob::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c48130 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	StdAudioProcess::XML_Serialize(f);
 	f.XML_Attr("Minimum", m_Min);

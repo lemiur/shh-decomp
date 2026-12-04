@@ -96,7 +96,7 @@ struct TDecalController {
 
 struct TGTickParams;
 struct IGameDecalManager : public IEntity {
-	INSTANCE_DECLARE(IGameDecalManager, IEntity, false) // STUB: SHH 0x101b17c0 // STUB: SHH 0x101b17f0 // STUB: SHH 0x101b1880 // STUB: SHH 0x101b18b0 // STUB: SHH 0x101b18d0
+	INSTANCE_DECLARE(IGameDecalManager, IEntity, false) // FUNCTION: SHH 0x101b17c0 // FUNCTION: SHH 0x101b17f0 // FUNCTION: SHH 0x101b1880 // FUNCTION: SHH 0x101b18b0 // FUNCTION: SHH 0x101b18d0
 	IGameDecalManager(); // gamedecalmanager.cpp:593
 	virtual ~IGameDecalManager(); // override, gamedecalmanager.cpp:602
 	virtual bool Init(); // override, gamedecalmanager.cpp:642

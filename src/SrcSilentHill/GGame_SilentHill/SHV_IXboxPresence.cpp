@@ -226,7 +226,7 @@ TSilentHillRP_Mode::TSilentHillRP_Mode() : m_Name("") // FUNCTION: SHH 0x10e44cb
 	m_Id = 0;
 }
 
-void TSilentHillRP_Mode::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e44cf0
+void TSilentHillRP_Mode::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e44cf0
 {
 	f.XML_Attr("Name", m_Name);
 	f.XML_Attr("ID", m_Id);
@@ -237,7 +237,7 @@ TSilentHillRP_LocationEntry::TSilentHillRP_LocationEntry() : m_Name("") // FUNCT
 	m_Id = 0;
 }
 
-void TSilentHillRP_LocationEntry::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e44db0
+void TSilentHillRP_LocationEntry::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e44db0
 {
 	f.XML_Attr("Name", m_Name);
 	f.XML_Attr("ID", m_Id);

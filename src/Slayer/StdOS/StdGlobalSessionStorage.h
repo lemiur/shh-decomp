@@ -238,7 +238,7 @@ struct TLoadSaveInterface
 	virtual void Init();
 	virtual void Tick();
 	virtual void OnUserSignedIn(int userId) {} // FUNCTION: SHH 0x10c18140
-	virtual void OnUserSignedOut(int userId) {} // FUNCTION: SHH 0x10c14310
+	virtual void OnUserSignedOut(int userId);
 	bool IsUserSignedIn(int userId);
 	bool IsDeviceConnected(int deviceId);
 

@@ -705,7 +705,7 @@ void ICharacterSilentHill::Health_Change(float delta, bool overrideGodMode, IObj
 
 
 
-void ICharacterSilentHill::Event_CineStart(IStreamedCinematicManager* cine) // FUNCTION: SHH 0x10cd4250
+void ICharacterSilentHill::Event_CineStart(IStreamedCinematicManager* cine) // STUB: SHH 0x10cd4250
 {
 	ICharacter::Event_CineStart(cine);
 	if (Inventory() && Inventory()->HeldItem())
@@ -716,7 +716,7 @@ void ICharacterSilentHill::Event_CineStart(IStreamedCinematicManager* cine) // F
 
 
 
-void ICharacterSilentHill::Event_CineEnd() // FUNCTION: SHH 0x10cd42e0
+void ICharacterSilentHill::Event_CineEnd() // STUB: SHH 0x10cd42e0
 {
 	ICharacter::Event_CineEnd();
 	if (Inventory() && Inventory()->GetLastHeld() && !Inventory()->HeldItem())
@@ -1291,7 +1291,7 @@ TFootIK::TFootIK(void* skelInst, ICharacterSilentHill* pCharacter) // FUNCTION: 
 // FUNCTION: SHH 0x10cd6c20 ??1?$TArray@UTObjectTrackingInfo@@@@UAE@XZ
 // FUNCTION: SHH 0x10cd6d50 ?OnHeapSwitch@?$TArray@UTObjectTrackingInfo@@@@UAEXXZ
 // FUNCTION: SHH 0x10cd6d90 ?OnHeapReset@?$TArray@UTObjectTrackingInfo@@@@UAEXXZ
-// FUNCTION: SHH 0x10cd6e90 ??1?$IInstancePtr@UIDialogueTree@@@@QAE@XZ
+// STUB: SHH 0x10cd6e90 ??1?$IInstancePtr@UIDialogueTree@@@@QAE@XZ
 // FUNCTION: SHH 0x10cd6ea0 ??$Prop_AddInstPtr@UIDialogueTree@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIDialogueTree@@@@G@Z
 // FUNCTION: SHH 0x10cd6f60 ??$rtti_cast@UICharacterSilentHill@@@@YAPAUICharacterSilentHill@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x10cd6fd0 ??_E?$TArray@UTObjectTrackingInfo@@@@UAEPAXI@Z

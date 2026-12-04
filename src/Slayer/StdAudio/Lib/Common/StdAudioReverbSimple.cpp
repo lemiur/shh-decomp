@@ -256,7 +256,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::CreatePlugs() // FUNCTION: SH
 
 
 
-void StdAudio::StdAudioReverbSimple::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5a920 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
+void StdAudio::StdAudioReverbSimple::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c5a920 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	StdAudioProcess::XML_Serialize(f);
 	f.XML_Attr("DelayLineLength", m_nDelayLineLength);
@@ -267,7 +267,7 @@ void StdAudio::StdAudioReverbSimple::XML_Serialize(TXMLPropertyFormatter& f) // 
 
 
 
-void StdAudio::StdAudioReverbSimple::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5a9b0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
+void StdAudio::StdAudioReverbSimple::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c5a9b0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();
 	if (bReadOrBinary || m_nDelayLineLength != 593)

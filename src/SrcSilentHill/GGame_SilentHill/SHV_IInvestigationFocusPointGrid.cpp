@@ -7,7 +7,7 @@
 
 
 
-void TXML2DGridLocation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e62500 // Open. The declined integer XML_Attr expansion leaves an extra stack slot and store in retail.
+void TXML2DGridLocation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e62500 // Open. The declined integer XML_Attr expansion leaves an extra stack slot and store in retail.
 {
 	f.XML_Attr("x", x); f.XML_Attr("y", y);
 }
@@ -32,7 +32,7 @@ TArchive& operator<<(TArchive& archive, TXML2DGridLocation& location) // FUNCTIO
 	return archive;
 }
 
-void TXMLFocusPointref::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e625f0
+void TXMLFocusPointref::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e625f0
 {
 	f.XML_Attr("Name", m_name);
 	f.XML_Element("puzzles:Location", m_location, 0, "id");

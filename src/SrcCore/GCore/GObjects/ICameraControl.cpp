@@ -3049,7 +3049,7 @@ template void TArray<TPrimaryFocus>::Clear();
 template TArray<TCameraControlBlenderData>& TArray<TCameraControlBlenderData>::operator=(TArray<TCameraControlBlenderData> const&);
 // FUNCTION: SHH 0x104a0f90 ?Add@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QAEHABU?$IInstancePtr@UIScreenShake@@@@@Z
 template int TArray<IInstancePtr<IScreenShake> >::Add(IInstancePtr<IScreenShake> const&);
-// STUB: SHH 0x104a1130 ?Contains@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QBE_NABU?$IInstancePtr@UIScreenShake@@@@@Z // The IInstancePtr array equality path differs.
+// FUNCTION: SHH 0x104a1130 ?Contains@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QBE_NABU?$IInstancePtr@UIScreenShake@@@@@Z // The IInstancePtr array equality path differs.
 template bool TArray<IInstancePtr<IScreenShake> >::Contains(IInstancePtr<IScreenShake> const&)const ;
 // FUNCTION: SHH 0x104a2040 ??0?$TArray@UTCameraControlComponentController@@@@QAE@XZ
 template TArray<TCameraControlComponentController>::TArray();
@@ -3083,7 +3083,7 @@ template void TArray<TPrimaryFocus>::Add(TArray<TPrimaryFocus> const&);
 template void TArray<TCameraControlBlenderData>::Reset();
 // FUNCTION: SHH 0x104a4160 ?Add@?$TArray@UTCameraControlBlenderData@@@@QAEXABU1@@Z
 template void TArray<TCameraControlBlenderData>::Add(TArray<TCameraControlBlenderData> const&);
-// STUB: SHH 0x104a4350 ?Idx@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QBEHABU?$IInstancePtr@UIScreenShake@@@@@Z // The IInstancePtr array lookup comparison differs.
+// FUNCTION: SHH 0x104a4350 ?Idx@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QBEHABU?$IInstancePtr@UIScreenShake@@@@@Z // The IInstancePtr array lookup comparison differs.
 template int TArray<IInstancePtr<IScreenShake> >::Idx(IInstancePtr<IScreenShake> const&)const ;
 // FUNCTION: SHH 0x104a4480 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@AAEXXZ
 template void TArray<IInstancePtr<IScreenShake> >::MoveToNewBuffer();

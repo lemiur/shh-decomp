@@ -32,7 +32,7 @@ TCamComConstantBlur::~TCamComConstantBlur() // FUNCTION: SHH 0x10d22170
 
 
 
-void TCamComConstantBlur::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10d22270 // XML helper locals, stack layout or inline boundaries differ from retail.
+void TCamComConstantBlur::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10d22270 // XML helper locals, stack layout or inline boundaries differ from retail.
 {
 	formatter.XML_Attr("BlurAmount", m_maxBlur);
 	formatter.XML_Attr("BlurTexture", m_textureName);

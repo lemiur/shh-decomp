@@ -160,7 +160,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioTrimmer::Detach() // FUNCTION: SHH 0x10c63f
 }
 
 
-void StdAudio::StdAudioTrimmer::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c63fe0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
+void StdAudio::StdAudioTrimmer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c63fe0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	StdAudioProcess::XML_Serialize(f);
 	f.XML_Attr("Value", m_fTarget);
@@ -174,7 +174,7 @@ void StdAudio::StdAudioTrimmer::XML_Serialize(TXMLPropertyFormatter& f) // STUB:
 
 
 
-void StdAudio::StdAudioTrimmer::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c64050 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
+void StdAudio::StdAudioTrimmer::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c64050 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();
 	if (bReadOrBinary || m_fTarget != defaultTrimmerValue)

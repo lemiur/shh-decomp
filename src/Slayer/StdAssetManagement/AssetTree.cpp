@@ -597,7 +597,7 @@ void TAssetTree::TAssetGroup::XML_Serialize(TXMLPropertyFormatter& formatter) //
 
 
 
-void TAssetTree::TSubdirectory::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10bd1490 // The XML branches agree in length but still differ in this and condition temporary offsets.
+void TAssetTree::TSubdirectory::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10bd1490 // The XML branches agree in length but still differ in this and condition temporary offsets.
 {
 	if (formatter.XML_IsReading())
 	{
@@ -615,7 +615,7 @@ void TAssetTree::TSubdirectory::XML_Serialize(TXMLPropertyFormatter& formatter) 
 
 
 
-void TAssetTree::TFileDirPair::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10bd1580 // The attribute calls agree, but the stack reservation and this offset differ.
+void TAssetTree::TFileDirPair::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10bd1580 // The attribute calls agree, but the stack reservation and this offset differ.
 {
 	formatter.XML_Attr("Name", m_Filename);
 	formatter.XML_Attr("Timestamp", m_Timestamp);

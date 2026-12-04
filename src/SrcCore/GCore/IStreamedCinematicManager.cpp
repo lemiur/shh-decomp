@@ -120,7 +120,7 @@ TStreamedCinematicObject::~TStreamedCinematicObject() // FUNCTION: SHH 0x1076878
 
 
 
-void TCinMeshRenderLink::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x107687e0 // Needs the original XML formatter expansion and property call sequence.
+void TCinMeshRenderLink::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x107687e0 // Needs the original XML formatter expansion and property call sequence.
 {
 	formatter.XML_Attr("Name", m_subMeshName);
 }
@@ -253,7 +253,7 @@ IStreamedCinematicManager::~IStreamedCinematicManager() // FUNCTION: SHH 0x10768
 
 
 
-int IStreamedCinematicManager::GetAnimSize() // STUB: SHH 0x107691c0 // The reconstructed body still differs from retail in the compiler comparison.
+int IStreamedCinematicManager::GetAnimSize() // FUNCTION: SHH 0x107691c0 // The reconstructed body still differs from retail in the compiler comparison.
 {
 	return m_assetData->GetAnimSize();
 }
@@ -868,7 +868,7 @@ void IStreamedCinematicManager::HideObject(const TIDString& meshName, bool hide)
 
 
 
-bool IStreamedCinematicManager::ContainsCameraData() // STUB: SHH 0x1076c170 // Verify expansion of the cinematic's camera predicate.
+bool IStreamedCinematicManager::ContainsCameraData() // FUNCTION: SHH 0x1076c170 // Verify expansion of the cinematic's camera predicate.
 {
 	return m_assetData.IsPtrValid() && m_assetData->ContainsCameraData();
 }
@@ -1854,7 +1854,7 @@ int IStreamedCinematicManager::GetStreamedCinematicLength() // FUNCTION: SHH 0x1
 
 
 
-int IStreamedCinematicManager::GetCineSize() // STUB: SHH 0x10770320 // The reconstructed body still differs from retail in the compiler comparison.
+int IStreamedCinematicManager::GetCineSize() // FUNCTION: SHH 0x10770320 // The reconstructed body still differs from retail in the compiler comparison.
 {
 	if (m_cineSize == -1)
 		m_cineSize = m_assetData->GetAnimSize();

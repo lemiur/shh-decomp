@@ -48,7 +48,7 @@ bool StdAudio::StdAudioTimeline::DoesProduceSound() // FUNCTION: SHH 0x10c62980
 	return true;
 }
 
-void StdAudio::StdAudioTimeline::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c62990
+void StdAudio::StdAudioTimeline::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c62990
 {
 	StdAudioGroup::XML_Serialize(f);
 	f.XML_Attr("ParentID", reinterpret_cast<unsigned int&>(m_idParent));

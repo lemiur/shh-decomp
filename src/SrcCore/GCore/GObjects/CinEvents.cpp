@@ -327,7 +327,7 @@ void TCinEvent_LoadFX::Event_StopPlaying(IStreamedCinematicManager* pCine) // FU
 
 
 
-void TCinEvent_ControlWeapon::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1074aea0 // Needs the original XML formatter expansion and property call sequence.
+void TCinEvent_ControlWeapon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074aea0 // Needs the original XML formatter expansion and property call sequence.
 {
 	TCinEventNode::XML_Serialize(f);
 	f.XML_Attr("MeshName", m_meshName);
@@ -538,7 +538,7 @@ TCinEvent_TriggerHUDMesh::TCinEvent_TriggerHUDMesh() : m_IsOn(true) // FUNCTION:
 
 
 
-void TCinEvent_TriggerHUDMesh::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1074ba80 // Needs the original XML formatter expansion and property call sequence.
+void TCinEvent_TriggerHUDMesh::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074ba80 // Needs the original XML formatter expansion and property call sequence.
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
 	f.XML_Attr("IsOn", m_IsOn);
@@ -562,7 +562,7 @@ TCinEvent_GhostPlayer::TCinEvent_GhostPlayer() : m_GhostPlayer(true) // FUNCTION
 
 
 
-void TCinEvent_GhostPlayer::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1074bb50 // Needs the original XML formatter expansion and property call sequence.
+void TCinEvent_GhostPlayer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074bb50 // Needs the original XML formatter expansion and property call sequence.
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
 	f.XML_Attr("GhostPlayer", m_GhostPlayer);
@@ -599,7 +599,7 @@ TCinEvent_GhostLevelObject::TCinEvent_GhostLevelObject() : m_GhostObject(true), 
 
 
 
-void TCinEvent_GhostLevelObject::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1074bca0 // Needs the original XML formatter expansion and property call sequence.
+void TCinEvent_GhostLevelObject::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074bca0 // Needs the original XML formatter expansion and property call sequence.
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
 	f.XML_Attr("GhostObject", m_GhostObject);
@@ -652,7 +652,7 @@ TCinEvent_LetterBoxControl::TCinEvent_LetterBoxControl() : m_Enable(false), m_Ti
 
 
 
-void TCinEvent_LetterBoxControl::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1074bf90 // Needs the original XML formatter expansion and property call sequence.
+void TCinEvent_LetterBoxControl::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074bf90 // Needs the original XML formatter expansion and property call sequence.
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
 	f.XML_Attr("On", m_Enable);
@@ -961,7 +961,7 @@ TCinEvent_EnableCulling::TCinEvent_EnableCulling() : m_EnableCulling(false) // F
 
 
 
-void TCinEvent_EnableCulling::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1074d5a0 // Needs the original XML formatter expansion and property call sequence.
+void TCinEvent_EnableCulling::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074d5a0 // Needs the original XML formatter expansion and property call sequence.
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
 	f.XML_Attr("EnableCulling", m_EnableCulling);

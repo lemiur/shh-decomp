@@ -341,7 +341,7 @@ void StdAudio::StdAudioGain::SetPlugControlVariable(StdAudio::StdAudioString sPl
 
 
 
-void StdAudio::StdAudioGain::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c3e060 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
+void StdAudio::StdAudioGain::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c3e060 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	StdAudioProcess::XML_Serialize(f);
 	f.XML_Attr("Volume", m_fVolume);
@@ -350,7 +350,7 @@ void StdAudio::StdAudioGain::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SH
 }
 
 
-void StdAudio::StdAudioGain::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c3e0c0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
+void StdAudio::StdAudioGain::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c3e0c0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();
 	if (bReadOrBinary || m_fVolume != DefaultVolume)

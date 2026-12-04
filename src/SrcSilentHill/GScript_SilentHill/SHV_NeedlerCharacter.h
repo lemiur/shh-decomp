@@ -11,7 +11,7 @@ struct TVector;
 struct GSound;
 struct char_script_Needler : public char_script_Nightmare
 {
-	SCRIPT_RTTI_DECLARE(char_script_Needler, char_script_Nightmare) // FUNCTION: SHH 0x109f9350 // STUB: SHH 0x109f9380 // FUNCTION: SHH 0x109f9400 // FUNCTION: SHH 0x109f9430
+	SCRIPT_RTTI_DECLARE(char_script_Needler, char_script_Nightmare) // FUNCTION: SHH 0x109f9350 // FUNCTION: SHH 0x109f9380 // FUNCTION: SHH 0x109f9400 // FUNCTION: SHH 0x109f9430
 	typedef char_script_Nightmare parent;
 	char_script_Needler(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x109f91d0
 	virtual const char* GetScriptName() const { return "Needler"; } // FUNCTION: SHH 0x109f9450
@@ -67,7 +67,7 @@ names.Add("Needler"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.
 	int m_onFallingBoundHandle;
 	int m_leftBladeBoundHandle;
 	int m_rightBladeBoundHandle;
-	virtual void InitLocals() // STUB: SHH 0x109f94f0
+	virtual void InitLocals() // FUNCTION: SHH 0x109f94f0
 	{
 		parent::InitLocals();
 		bCeilingNavIntended = false;

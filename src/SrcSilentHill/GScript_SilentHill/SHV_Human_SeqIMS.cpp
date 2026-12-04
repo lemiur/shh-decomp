@@ -215,7 +215,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_ValveTurn_Rotate) // FUNCTION: SHH 0x10b13e30
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if ((c.IMS_TypeName() == TIDStringLiteral("OneRotate"))) { c.IMS_SwitchState("OutNew", "attachmentPoint1", false); c.Inventory_FadeUp(-1.0f); c.BlendFromCommittedState(-1, -1); } else { c.IMS_SwitchState("HandSwitch1", "attachmentPoint1", false); }) // STUB: SHH 0x10b13fb0
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if ((c.IMS_TypeName() == TIDStringLiteral("OneRotate"))) { c.IMS_SwitchState("OutNew", "attachmentPoint1", false); c.Inventory_FadeUp(-1.0f); c.BlendFromCommittedState(-1, -1); } else { c.IMS_SwitchState("HandSwitch1", "attachmentPoint1", false); }) // FUNCTION: SHH 0x10b13fb0
 
 
 
@@ -395,7 +395,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_ValveTurn_Hold_Open) // FUNCTION: SHH 0x10b14d30
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_Hold_Open, char_script_Human, TFrameRangeCondition condition(130, 115, -1), ) // FUNCTION: SHH 0x10b14f50
-SCRIPT_SEQUENCE_TICK(seq_ValveTurn_Hold_Open, char_script_Human) // STUB: SHH 0x10b14f70
+SCRIPT_SEQUENCE_TICK(seq_ValveTurn_Hold_Open, char_script_Human) // FUNCTION: SHH 0x10b14f70
 	c.tTimeInIMSTimer++;
 	if (c.tTimeInIMSTimer.time > 15.0f)
 	{
@@ -423,7 +423,7 @@ SCRIPT_SEQUENCE_INIT(seq_ValveTurn_Out) // FUNCTION: SHH 0x10b15140
 
 SCRIPT_SEQUENCE_EVENTS(seq_ValveTurn_Out) // FUNCTION: SHH 0x10b15170
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_Out, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b15250
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_Out, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.IsMap("m06_SGTown3b")) { c.SoundStop(c.sfxSewer_Door_Open); c.SoundPlay(c.sfxSewer_Door_Close, 1.0f); } else { if (c.IsMap("m14_lair")) { c.SoundStop(c.sfxLair_Gate_Open); c.SoundPlay(c.sfxLair_Gate_Close, 1.0f); } } if ((c.IMS_TypeName() == TIDStringLiteral("Nightmaredoor"))) { c.AnimCam_StandardPlay(c.IMS_NMD_Out_CAM, 0.0f, 0.0f, false, ITP_NONE, true); } c.IMS_ClearIMS();) // STUB: SHH 0x10b15270
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurn_Out, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), if (c.IsMap("m06_SGTown3b")) { c.SoundStop(c.sfxSewer_Door_Open); c.SoundPlay(c.sfxSewer_Door_Close, 1.0f); } else { if (c.IsMap("m14_lair")) { c.SoundStop(c.sfxLair_Gate_Open); c.SoundPlay(c.sfxLair_Gate_Close, 1.0f); } } if ((c.IMS_TypeName() == TIDStringLiteral("Nightmaredoor"))) { c.AnimCam_StandardPlay(c.IMS_NMD_Out_CAM, 0.0f, 0.0f, false, ITP_NONE, true); } c.IMS_ClearIMS();) // FUNCTION: SHH 0x10b15270
 
 
 
@@ -599,7 +599,7 @@ SCRIPT_SEQUENCE_INIT(seq_ValveTurnMash_Rotate) // FUNCTION: SHH 0x10b15ed0
 SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_Rotate) // FUNCTION: SHH 0x10b15f00
 
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b15fe0
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.IMS_MeshAnimation("ims_crankvalve_turn", false, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false); c.DisplayButtonPressPrompt(true, 0); if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate"))) { c.SoundStop(c.sfxSewer_Door_CrankB); c.SoundPlay(c.sfxSewer_Door_CrankF, 1.0f); } else { if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate_Lair"))) { c.SoundStop(c.sfxLair_Gate_Close); c.SoundPlay(c.sfxLair_Gate_Open, 1.0f); } }) // STUB: SHH 0x10b16000
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.IMS_MeshAnimation("ims_crankvalve_turn", false, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false); c.DisplayButtonPressPrompt(true, 0); if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate"))) { c.SoundStop(c.sfxSewer_Door_CrankB); c.SoundPlay(c.sfxSewer_Door_CrankF, 1.0f); } else { if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate_Lair"))) { c.SoundStop(c.sfxLair_Gate_Close); c.SoundPlay(c.sfxLair_Gate_Open, 1.0f); } }) // FUNCTION: SHH 0x10b16000
 
 
 
@@ -607,7 +607,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_Rotate) // FUNCTION: SHH 0x10b15f00
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) // FUNCTION: SHH 0x10b16270
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if ((c.IMS_TypeName() == TIDStringLiteral("OneRotate"))) { c.DisplayButtonPressPrompt(false, -1); c.IMS_SwitchState("Out", "attachmentPoint1", false); c.BlendFromCommittedState(-1, -1); } else { c.IMS_SwitchState("Turn2", "attachmentPoint1", false); }) // STUB: SHH 0x10b162a0
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if ((c.IMS_TypeName() == TIDStringLiteral("OneRotate"))) { c.DisplayButtonPressPrompt(false, -1); c.IMS_SwitchState("Out", "attachmentPoint1", false); c.BlendFromCommittedState(-1, -1); } else { c.IMS_SwitchState("Turn2", "attachmentPoint1", false); }) // FUNCTION: SHH 0x10b162a0
 
 
 
@@ -637,7 +637,7 @@ SCRIPT_SEQUENCE_INIT(seq_ValveTurnMash_Rotate2) // FUNCTION: SHH 0x10b16480
 
 SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_Rotate2) // FUNCTION: SHH 0x10b164b0
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate2, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b16590
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.IMS_MeshAnimation("ims_crankvalve_turn", false, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false); c.DisplayButtonPressPrompt(true, 0); if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate"))) { c.SoundStop(c.sfxSewer_Door_CrankB); c.SoundPlay(c.sfxSewer_Door_CrankF, 1.0f); } else { if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate_Lair"))) { c.SoundStop(c.sfxLair_Gate_Close); c.SoundPlay(c.sfxLair_Gate_Open, 1.0f); } }) // STUB: SHH 0x10b165b0
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate2, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.IMS_MeshAnimation("ims_crankvalve_turn", false, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false); c.DisplayButtonPressPrompt(true, 0); if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate"))) { c.SoundStop(c.sfxSewer_Door_CrankB); c.SoundPlay(c.sfxSewer_Door_CrankF, 1.0f); } else { if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate_Lair"))) { c.SoundStop(c.sfxLair_Gate_Close); c.SoundPlay(c.sfxLair_Gate_Open, 1.0f); } }) // FUNCTION: SHH 0x10b165b0
 
 
 
@@ -668,7 +668,7 @@ SCRIPT_SEQUENCE_INIT(seq_ValveTurnMash_Rotate3) // FUNCTION: SHH 0x10b16920
 
 SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_Rotate3) // FUNCTION: SHH 0x10b16950
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate3, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b16a30
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate3, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.IMS_MeshAnimation("ims_crankvalve_turn", false, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false); c.DisplayButtonPressPrompt(true, 0); if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate"))) { c.SoundStop(c.sfxSewer_Door_CrankB); c.SoundPlay(c.sfxSewer_Door_CrankF, 1.0f); } else { if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate_Lair"))) { c.SoundStop(c.sfxLair_Gate_Close); c.SoundPlay(c.sfxLair_Gate_Open, 1.0f); } }) // STUB: SHH 0x10b16a50
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate3, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.IMS_MeshAnimation("ims_crankvalve_turn", false, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false); c.DisplayButtonPressPrompt(true, 0); if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate"))) { c.SoundStop(c.sfxSewer_Door_CrankB); c.SoundPlay(c.sfxSewer_Door_CrankF, 1.0f); } else { if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate_Lair"))) { c.SoundStop(c.sfxLair_Gate_Close); c.SoundPlay(c.sfxLair_Gate_Open, 1.0f); } }) // FUNCTION: SHH 0x10b16a50
 
 
 
@@ -707,7 +707,7 @@ SCRIPT_SEQUENCE_INIT(seq_ValveTurnMash_RotateReverse) // FUNCTION: SHH 0x10b16ee
 SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_RotateReverse) // FUNCTION: SHH 0x10b16f10
 
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_RotateReverse, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b170e0
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_RotateReverse, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.IMS_MeshAnimation("ims_crankvalve_turn", true, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false); c.iButtonPressCounter = 0; c.DisplayButtonPressPrompt(true, 0); if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate"))) { c.SoundStop(c.sfxSewer_Door_CrankF); c.SoundPlay(c.sfxSewer_Door_CrankB, 1.0f); } else { if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate_Lair"))) { c.SoundStop(c.sfxLair_Gate_Open); c.SoundPlay(c.sfxLair_Gate_Close, 1.0f); } }) // STUB: SHH 0x10b17100
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_RotateReverse, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.IMS_MeshAnimation("ims_crankvalve_turn", true, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false); c.iButtonPressCounter = 0; c.DisplayButtonPressPrompt(true, 0); if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate"))) { c.SoundStop(c.sfxSewer_Door_CrankF); c.SoundPlay(c.sfxSewer_Door_CrankB, 1.0f); } else { if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate_Lair"))) { c.SoundStop(c.sfxLair_Gate_Open); c.SoundPlay(c.sfxLair_Gate_Close, 1.0f); } }) // FUNCTION: SHH 0x10b17100
 
 
 
@@ -745,7 +745,7 @@ SCRIPT_SEQUENCE_INIT(seq_ValveTurnMash_Rotate2Reverse) // FUNCTION: SHH 0x10b175
 
 SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_Rotate2Reverse) // FUNCTION: SHH 0x10b17540
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate2Reverse, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b17620
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate2Reverse, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.IMS_MeshAnimation("ims_crankvalve_turn", true, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false); c.DisplayButtonPressPrompt(true, 0); if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate"))) { c.SoundStop(c.sfxSewer_Door_CrankF); c.SoundPlay(c.sfxSewer_Door_CrankB, 1.0f); } else { if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate_Lair"))) { c.SoundStop(c.sfxLair_Gate_Open); c.SoundPlay(c.sfxLair_Gate_Close, 1.0f); } }) // STUB: SHH 0x10b17640
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate2Reverse, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.IMS_MeshAnimation("ims_crankvalve_turn", true, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false); c.DisplayButtonPressPrompt(true, 0); if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate"))) { c.SoundStop(c.sfxSewer_Door_CrankF); c.SoundPlay(c.sfxSewer_Door_CrankB, 1.0f); } else { if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate_Lair"))) { c.SoundStop(c.sfxLair_Gate_Open); c.SoundPlay(c.sfxLair_Gate_Close, 1.0f); } }) // FUNCTION: SHH 0x10b17640
 
 
 
@@ -776,7 +776,7 @@ SCRIPT_SEQUENCE_INIT(seq_ValveTurnMash_Rotate3Reverse) // FUNCTION: SHH 0x10b179
 
 SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_Rotate3Reverse) // FUNCTION: SHH 0x10b179e0
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate3Reverse, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b17ac0
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate3Reverse, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.IMS_MeshAnimation("ims_crankvalve_turn", true, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false); c.DisplayButtonPressPrompt(true, 0); if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate"))) { c.SoundStop(c.sfxSewer_Door_CrankF); c.SoundPlay(c.sfxSewer_Door_CrankB, 1.0f); } else { if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate_Lair"))) { c.SoundStop(c.sfxLair_Gate_Open); c.SoundPlay(c.sfxLair_Gate_Close, 1.0f); } }) // STUB: SHH 0x10b17ae0
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Rotate3Reverse, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.IMS_MeshAnimation("ims_crankvalve_turn", true, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false); c.DisplayButtonPressPrompt(true, 0); if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate"))) { c.SoundStop(c.sfxSewer_Door_CrankF); c.SoundPlay(c.sfxSewer_Door_CrankB, 1.0f); } else { if ((c.IMS_TypeName() == TIDStringLiteral("CrankRotate_Lair"))) { c.SoundStop(c.sfxLair_Gate_Open); c.SoundPlay(c.sfxLair_Gate_Close, 1.0f); } }) // FUNCTION: SHH 0x10b17ae0
 
 
 
@@ -816,7 +816,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_Hold_Open) // FUNCTION: SHH 0x10b17ea0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Hold_Open, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b17ff0
-SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_Hold_Open, char_script_Human) // STUB: SHH 0x10b18010
+SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_Hold_Open, char_script_Human) // FUNCTION: SHH 0x10b18010
 	c.tTimeInIMSTimer++;
 	if (c.tTimeInIMSTimer.time > 15.0f)
 	{
@@ -845,7 +845,7 @@ SCRIPT_SEQUENCE_INIT(seq_ValveTurnMash_Out) // FUNCTION: SHH 0x10b181e0
 
 SCRIPT_SEQUENCE_EVENTS(seq_ValveTurnMash_Out) // FUNCTION: SHH 0x10b18210
 	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Out, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b182f0
-	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Out, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.DisplayButtonPressPrompt(false, -1); if ((c.IMS_TypeName() == TIDStringLiteral("Nightmaredoor"))) { c.AnimCam_StandardPlay(c.IMS_NMD_Out_CAM, 0.0f, 0.0f, false, ITP_NONE, true); } c.IMS_ClearIMS();) // STUB: SHH 0x10b18310
+	SCRIPT_SEQUENCE_EVENT(seq_ValveTurnMash_Out, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.DisplayButtonPressPrompt(false, -1); if ((c.IMS_TypeName() == TIDStringLiteral("Nightmaredoor"))) { c.AnimCam_StandardPlay(c.IMS_NMD_Out_CAM, 0.0f, 0.0f, false, ITP_NONE, true); } c.IMS_ClearIMS();) // FUNCTION: SHH 0x10b18310
 
 
 
@@ -1325,7 +1325,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_FleshWall_In) // FUNCTION: SHH 0x10b1a830
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_In, char_script_Human, TFrameRangeCondition condition(0, 30, -1), ) // FUNCTION: SHH 0x10b1ab40
-	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_In, char_script_Human, TFrameRangeCondition condition(31, 31, 0), if ((c.IMS_TypeName() == TIDStringLiteral("FleshWall"))) { c.SoundPlay(c.sfxFleshWall_Idle, 1.0f); c.FX_SpawnTransient(c.fxIMSFleshWallIn, TIDStringLiteral("IDS_FX_BLOOD_IMPACT_STAB01")); c.FX_AttachBone(c.fxIMSFleshWallIn, TIDStringLiteral("Attachment_R"), false, 0); c.FX_SendEvent(c.fxIMSFleshWallIn, PEM_TRIGGER); }) // STUB: SHH 0x10b1ab60
+	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_In, char_script_Human, TFrameRangeCondition condition(31, 31, 0), if ((c.IMS_TypeName() == TIDStringLiteral("FleshWall"))) { c.SoundPlay(c.sfxFleshWall_Idle, 1.0f); c.FX_SpawnTransient(c.fxIMSFleshWallIn, TIDStringLiteral("IDS_FX_BLOOD_IMPACT_STAB01")); c.FX_AttachBone(c.fxIMSFleshWallIn, TIDStringLiteral("Attachment_R"), false, 0); c.FX_SendEvent(c.fxIMSFleshWallIn, PEM_TRIGGER); }) // FUNCTION: SHH 0x10b1ab60
 
 
 
@@ -1489,7 +1489,7 @@ SCRIPT_SEQUENCE_INIT(seq_FleshWall_Cut) // FUNCTION: SHH 0x10b1b990
 
 SCRIPT_SEQUENCE_EVENTS(seq_FleshWall_Cut) // FUNCTION: SHH 0x10b1b9c0
 	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Cut, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10b1bb40
-	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Cut, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000); c.Hud_UntriggerStrugglePrompt(); c.AnimCam_StandardPlay(c.ims_alx_fleshwall_cut_cam, 0.0f, 0.0f, false, ITP_NONE, true); c.IMS_SetInterruptionMode(1); if ((c.IMS_TypeName() == TIDStringLiteral("FleshWall"))) { c.FX_SpawnTransient(c.fxIMSFleshWallCut, TIDStringLiteral("IDS_FX_BLOOD_TEAR01")); c.FX_AttachBone(c.fxIMSFleshWallCut, TIDStringLiteral("Attachment_R"), false, 0); c.FX_SendEvent(c.fxIMSFleshWallCut, PEM_TRIGGER); }) // STUB: SHH 0x10b1bb60
+	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Cut, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000); c.Hud_UntriggerStrugglePrompt(); c.AnimCam_StandardPlay(c.ims_alx_fleshwall_cut_cam, 0.0f, 0.0f, false, ITP_NONE, true); c.IMS_SetInterruptionMode(1); if ((c.IMS_TypeName() == TIDStringLiteral("FleshWall"))) { c.FX_SpawnTransient(c.fxIMSFleshWallCut, TIDStringLiteral("IDS_FX_BLOOD_TEAR01")); c.FX_AttachBone(c.fxIMSFleshWallCut, TIDStringLiteral("Attachment_R"), false, 0); c.FX_SendEvent(c.fxIMSFleshWallCut, PEM_TRIGGER); }) // FUNCTION: SHH 0x10b1bb60
 
 
 
@@ -1546,7 +1546,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_FleshWall_Out) // FUNCTION: SHH 0x10b1c070
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Out, char_script_Human, TFrameRangeCondition condition(0, 19, -1), ) // FUNCTION: SHH 0x10b1c270
-	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Out, char_script_Human, TFrameRangeCondition condition(20, 20, 0), if ((c.IMS_TypeName() == TIDStringLiteral("FleshWall"))) { c.SoundStop(c.sfxFleshWall_Idle); c.FX_SpawnTransient(c.fxIMSFleshWallOut, TIDStringLiteral("IDS_FX_BLOOD_REMOVE01")); c.FX_AttachBone(c.fxIMSFleshWallOut, TIDStringLiteral("Attachment_R"), false, 0); c.FX_SendEvent(c.fxIMSFleshWallOut, PEM_TRIGGER); }) // STUB: SHH 0x10b1c290
+	SCRIPT_SEQUENCE_EVENT(seq_FleshWall_Out, char_script_Human, TFrameRangeCondition condition(20, 20, 0), if ((c.IMS_TypeName() == TIDStringLiteral("FleshWall"))) { c.SoundStop(c.sfxFleshWall_Idle); c.FX_SpawnTransient(c.fxIMSFleshWallOut, TIDStringLiteral("IDS_FX_BLOOD_REMOVE01")); c.FX_AttachBone(c.fxIMSFleshWallOut, TIDStringLiteral("Attachment_R"), false, 0); c.FX_SendEvent(c.fxIMSFleshWallOut, PEM_TRIGGER); }) // FUNCTION: SHH 0x10b1c290
 
 
 
@@ -2013,7 +2013,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sentinel_Struggle_In) // FUNCTION: SHH 0x10b1f250
 	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Inventory_FadeUp(-1.0f);) // FUNCTION: SHH 0x10b1f610
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if ((c.IMS_TypeName() == TIDStringLiteral("SentinelSolved"))) { c.IMS_SwitchState("Solved", "sentinelAttachmentPoint", false); } else { c.IMS_SwitchState("Struggle", "sentinelAttachmentPoint", false); }) // STUB: SHH 0x10b1f640
+	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle_In, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if ((c.IMS_TypeName() == TIDStringLiteral("SentinelSolved"))) { c.IMS_SwitchState("Solved", "sentinelAttachmentPoint", false); } else { c.IMS_SwitchState("Struggle", "sentinelAttachmentPoint", false); }) // FUNCTION: SHH 0x10b1f640
 
 
 
@@ -2306,7 +2306,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_KeyGrab_Struggle) // FUNCTION: SHH 0x10b21500
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_KeyGrab_Struggle, char_script_Human, TFrameRangeCondition condition(0, 100, -1), ) // FUNCTION: SHH 0x10b21790
-SCRIPT_SEQUENCE_TICK(seq_KeyGrab_Struggle, char_script_Human) // STUB: SHH 0x10b217b0
+SCRIPT_SEQUENCE_TICK(seq_KeyGrab_Struggle, char_script_Human) // FUNCTION: SHH 0x10b217b0
 	const int iAnimTick = c.Sequence_GetTick(0);
 	switch (iAnimTick)
 	{
@@ -3741,7 +3741,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_GapJump_SixFeet) // FUNCTION: SHH 0x10b28630
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_GapJump_SixFeet, char_script_Human, TFrameRangeCondition condition(0, 12, -1), ) // FUNCTION: SHH 0x10b288b0
-	SCRIPT_SEQUENCE_EVENT(seq_GapJump_SixFeet, char_script_Human, TFrameRangeCondition condition(13, 13, 0), int randVal = c.giRandom(0, 1); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && randVal == 0) { c.PlayDialogLine("EJP", 0, false, false, 0); }) // STUB: SHH 0x10b288d0
+	SCRIPT_SEQUENCE_EVENT(seq_GapJump_SixFeet, char_script_Human, TFrameRangeCondition condition(13, 13, 0), int randVal = c.giRandom(0, 1); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && randVal == 0) { c.PlayDialogLine("EJP", 0, false, false, 0); }) // FUNCTION: SHH 0x10b288d0
 
 	SCRIPT_SEQUENCE_EVENT(seq_GapJump_SixFeet, char_script_Human, TFrameRangeCondition condition(14, 41, -1), ) // FUNCTION: SHH 0x10b28940
 	SCRIPT_SEQUENCE_EVENT(seq_GapJump_SixFeet, char_script_Human, TFrameRangeCondition condition(42, -1, -1), if (!(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) || c.gbCommand_WasOn(34, 10, 0, 2) || c.gbCommand_WasOn(6, 10, 0, 2) || c.gbCommand_WasOn(5, 10, 0, 2) || c.gbCommand_WasOn(4, 10, 0, 2) || c.gbCommand_WasOn(24, 10, 0, 2) || c.gbCommand_WasOn(63, 10, 0, 2) || c.gbCommand_WasOn(7, 10, 0, 2)) { c.BlendFromCommittedState(-1, -1); } if (c.Item_IsWeaponInHand(2, -1) || !c.Weapon_IsAnythingHeld(-1)) { c.BlendFromCommittedState(-1, -1); }) // FUNCTION: SHH 0x10b28960
@@ -3773,17 +3773,17 @@ SCRIPT_SEQUENCE_EVENTS(seq_GapJump_TwelveFeet) // FUNCTION: SHH 0x10b28b40
 	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0);) // FUNCTION: SHH 0x10b28e70
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if ((c.IMS_AttachmentName() == TIDStringLiteral("attachmentPoint1"))) { c.IMS_SwitchState("Hang_1", "attachmentPoint1", false); } else { c.IMS_SwitchState("Hang_2", "attachmentPoint2", false); }) // STUB: SHH 0x10b28e90
+	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if ((c.IMS_AttachmentName() == TIDStringLiteral("attachmentPoint1"))) { c.IMS_SwitchState("Hang_1", "attachmentPoint1", false); } else { c.IMS_SwitchState("Hang_2", "attachmentPoint2", false); }) // FUNCTION: SHH 0x10b28e90
 
 
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet, char_script_Human, TFrameRangeCondition condition(0, 19, -1), ) // FUNCTION: SHH 0x10b28fc0
-	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet, char_script_Human, TFrameRangeCondition condition(20, 20, 0), int randVal = c.giRandom(0, 1); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && randVal == 0) { c.PlayDialogLine("EJP", 0, false, false, 0); }) // STUB: SHH 0x10b28fe0
+	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet, char_script_Human, TFrameRangeCondition condition(20, 20, 0), int randVal = c.giRandom(0, 1); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && randVal == 0) { c.PlayDialogLine("EJP", 0, false, false, 0); }) // FUNCTION: SHH 0x10b28fe0
 
 	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet, char_script_Human, TFrameRangeCondition condition(21, 65, -1), ) // FUNCTION: SHH 0x10b29050
-	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet, char_script_Human, TFrameRangeCondition condition(66, 66, 0), int randVal = c.giRandom(0, 1); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && randVal == 0) { c.PlayDialogLine("EJP", 0, false, false, 0); }) // STUB: SHH 0x10b29070
+	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet, char_script_Human, TFrameRangeCondition condition(66, 66, 0), int randVal = c.giRandom(0, 1); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && randVal == 0) { c.PlayDialogLine("EJP", 0, false, false, 0); }) // FUNCTION: SHH 0x10b29070
 
 	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet, char_script_Human, TFrameRangeCondition condition(67, 134, -1), ) // FUNCTION: SHH 0x10b290e0
 	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet, char_script_Human, TFrameRangeCondition condition(135, 135, 0), c.DisplayButtonPressPrompt(true, 0);) // FUNCTION: SHH 0x10b29100
@@ -3818,7 +3818,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_GapJump_TwelveFeet_Hang) // FUNCTION: SHH 0x10b29220
 
 	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet_Hang, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10b293a0
 	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet_Hang, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b293c0
-SCRIPT_SEQUENCE_TICK(seq_GapJump_TwelveFeet_Hang, char_script_Human) // STUB: SHH 0x10b293e0
+SCRIPT_SEQUENCE_TICK(seq_GapJump_TwelveFeet_Hang, char_script_Human) // FUNCTION: SHH 0x10b293e0
 	if (c.gbCommand_WasOn(c.iButtonPressID, 0, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; } if (!c.gbCommand_WasOn(c.iButtonPressID, 12, 0, 2) && c.iButtonPressCounter > 0) { c.iButtonPressCounter = c.iButtonPressCounter - 1; } if (c.iButtonPressCounter >= 9) { if ((c.IMS_AttachmentName() == TIDStringLiteral("attachmentPoint1"))) { c.IMS_SwitchState("Climb_1", "attachmentPoint1", false); } else { c.IMS_SwitchState("Climb_2", "attachmentPoint2", false); } }
 
 
@@ -3890,10 +3890,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_GapJump_TwelveFeet_Fast) // FUNCTION: SHH 0x10b29890
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet_Fast, char_script_Human, TFrameRangeCondition condition(0, 7, -1), ) // FUNCTION: SHH 0x10b29b60
-	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet_Fast, char_script_Human, TFrameRangeCondition condition(8, 8, 0), int randVal = c.giRandom(0, 1); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && randVal == 0) { c.PlayDialogLine("EJP", 0, false, false, 0); }) // STUB: SHH 0x10b29b80
+	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet_Fast, char_script_Human, TFrameRangeCondition condition(8, 8, 0), int randVal = c.giRandom(0, 1); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && randVal == 0) { c.PlayDialogLine("EJP", 0, false, false, 0); }) // FUNCTION: SHH 0x10b29b80
 
 	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet_Fast, char_script_Human, TFrameRangeCondition condition(9, 55, -1), ) // FUNCTION: SHH 0x10b29bf0
-	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet_Fast, char_script_Human, TFrameRangeCondition condition(56, 56, 0), int randVal = c.giRandom(0, 1); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && randVal == 0) { c.PlayDialogLine("EJP", 0, false, false, 0); }) // STUB: SHH 0x10b29c10
+	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet_Fast, char_script_Human, TFrameRangeCondition condition(56, 56, 0), int randVal = c.giRandom(0, 1); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && randVal == 0) { c.PlayDialogLine("EJP", 0, false, false, 0); }) // FUNCTION: SHH 0x10b29c10
 
 	SCRIPT_SEQUENCE_EVENT(seq_GapJump_TwelveFeet_Fast, char_script_Human, TFrameRangeCondition condition(57, -1, -1), ) // FUNCTION: SHH 0x10b29c80
 SCRIPT_SEQUENCE_TICK(seq_GapJump_TwelveFeet_Fast, char_script_Human) // FUNCTION: SHH 0x10b29ca0
@@ -4003,7 +4003,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Ledge_4ftUp) // FUNCTION: SHH 0x10b2a150
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Ledge_4ftUp, char_script_Human, TFrameRangeCondition condition(0, 1, -1), ) // FUNCTION: SHH 0x10b2a3d0
-	SCRIPT_SEQUENCE_EVENT(seq_Ledge_4ftUp, char_script_Human, TFrameRangeCondition condition(2, 2, 0), int randVal = c.giRandom(0, 1); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && randVal == 0) { c.PlayDialogLine("EJP", 0, false, false, 0); }) // STUB: SHH 0x10b2a3f0
+	SCRIPT_SEQUENCE_EVENT(seq_Ledge_4ftUp, char_script_Human, TFrameRangeCondition condition(2, 2, 0), int randVal = c.giRandom(0, 1); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && randVal == 0) { c.PlayDialogLine("EJP", 0, false, false, 0); }) // FUNCTION: SHH 0x10b2a3f0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Ledge_4ftUp, char_script_Human, TFrameRangeCondition condition(3, 71, -1), ) // FUNCTION: SHH 0x10b2a460
 	SCRIPT_SEQUENCE_EVENT(seq_Ledge_4ftUp, char_script_Human, TFrameRangeCondition condition(72, -1, -1), if (!(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) || c.gbCommand_WasOn(34, 10, 0, 2) || c.gbCommand_WasOn(6, 10, 0, 2) || c.gbCommand_WasOn(5, 10, 0, 2) || c.gbCommand_WasOn(4, 10, 0, 2) || c.gbCommand_WasOn(24, 10, 0, 2) || c.gbCommand_WasOn(63, 10, 0, 2) || c.gbCommand_WasOn(7, 10, 0, 2)) { c.BlendFromCommittedState(-1, -1); } if (c.Item_IsWeaponInHand(2, -1) || !c.Weapon_IsAnythingHeld(-1)) { c.BlendFromCommittedState(-1, -1); }) // FUNCTION: SHH 0x10b2a480
@@ -4081,7 +4081,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Ledge_8ftUp) // FUNCTION: SHH 0x10b2ab60
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Ledge_8ftUp, char_script_Human, TFrameRangeCondition condition(0, 12, -1), ) // FUNCTION: SHH 0x10b2ae30
-	SCRIPT_SEQUENCE_EVENT(seq_Ledge_8ftUp, char_script_Human, TFrameRangeCondition condition(13, 13, 0), int randVal = c.giRandom(0, 1); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && randVal == 0) { c.PlayDialogLine("EJP", 0, false, false, 0); }) // STUB: SHH 0x10b2ae50
+	SCRIPT_SEQUENCE_EVENT(seq_Ledge_8ftUp, char_script_Human, TFrameRangeCondition condition(13, 13, 0), int randVal = c.giRandom(0, 1); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && randVal == 0) { c.PlayDialogLine("EJP", 0, false, false, 0); }) // FUNCTION: SHH 0x10b2ae50
 
 	SCRIPT_SEQUENCE_EVENT(seq_Ledge_8ftUp, char_script_Human, TFrameRangeCondition condition(14, 150, -1), ) // FUNCTION: SHH 0x10b2aec0
 	SCRIPT_SEQUENCE_EVENT(seq_Ledge_8ftUp, char_script_Human, TFrameRangeCondition condition(151, -1, -1), if (!(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) || c.gbCommand_WasOn(34, 10, 0, 2) || c.gbCommand_WasOn(6, 10, 0, 2) || c.gbCommand_WasOn(5, 10, 0, 2) || c.gbCommand_WasOn(4, 10, 0, 2) || c.gbCommand_WasOn(24, 10, 0, 2) || c.gbCommand_WasOn(63, 10, 0, 2) || c.gbCommand_WasOn(7, 10, 0, 2)) { c.BlendFromCommittedState(-1, -1); } if (c.Item_IsWeaponInHand(2, -1) || !c.Weapon_IsAnythingHeld(-1)) { c.BlendFromCommittedState(-1, -1); }) // FUNCTION: SHH 0x10b2aee0

@@ -55,7 +55,7 @@ bool TActiveCollisionSound::IsPlaying() // FUNCTION: SHH 0x1083b4b0
 
 
 
-void TCollisionSound::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1083b4d0 // The shared XML formatter helpers leave different inline stack reservations.
+void TCollisionSound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1083b4d0 // The shared XML formatter helpers leave different inline stack reservations.
 {
 	f.XML_Attr("SoundBankName", m_soundBankName);
 	f.XML_Attr("SoundCueName", m_soundCueName);

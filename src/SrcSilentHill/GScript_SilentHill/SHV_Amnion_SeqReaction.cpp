@@ -586,7 +586,7 @@ SCRIPT_SEQUENCE_INIT(seq_Amnion_BF_IdleToStun) // FUNCTION: SHH 0x10abbc80
 
 SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_IdleToStun) // FUNCTION: SHH 0x10abbcc0
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_IdleToStun, char_script_Amnion, TDummyCondition condition, ) // FUNCTION: SHH 0x10abbda0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_IdleToStun, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bAmnNearDeath = true; c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000); TScriptCharacter* pPlayer = c.GetScriptCharacter(c.Get_PlayerID()); if (pPlayer != 0) { pPlayer->Target_FindProspects(); pPlayer->Target_FindCharacterProspects(); pPlayer->stalkTarget = c.GetMyID(); }) // STUB: SHH 0x10abbdc0
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_IdleToStun, char_script_Amnion, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bAmnNearDeath = true; c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000); TScriptCharacter* pPlayer = c.GetScriptCharacter(c.Get_PlayerID()); if (pPlayer != 0) { pPlayer->Target_FindProspects(); pPlayer->Target_FindCharacterProspects(); pPlayer->stalkTarget = c.GetMyID(); }) // FUNCTION: SHH 0x10abbdc0
 
 
 

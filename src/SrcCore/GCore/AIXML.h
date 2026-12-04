@@ -75,7 +75,7 @@ struct TXMLCustomField
 	int GetAsInteger() const;
 	bool GetAsBoolean() const;
 	const TString& GetAsString() const;
-	void XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x106524f0 // The calls and branches agree, but the XML attribute calls leave different inline frame slots.
+	void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x106524f0 // The calls and branches agree, but the XML attribute calls leave different inline frame slots.
 	{
 		f.XML_Attr("Type", fieldType);
 		f.XML_Attr("Name", m_fieldName);

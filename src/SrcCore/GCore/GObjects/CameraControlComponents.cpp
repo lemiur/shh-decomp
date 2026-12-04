@@ -492,7 +492,7 @@ TCamComConstrainDistance::~TCamComConstrainDistance() // FUNCTION: SHH 0x1047380
 {
 }
 
-void TCamComConstrainDistance::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10473820
+void TCamComConstrainDistance::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10473820
 {
 	pScriptDef->Prop_AddFlt("Minimum Distance", m_min, 0, -1.0e38f, 1.0e38f)->SetHelpText("The minimum distance between the primary focal point and the camera position");
 	pScriptDef->Prop_AddFlt("Maximum Distance", m_max, 0, -1.0e38f, 1.0e38f)->SetHelpText("The maximum distance between the primary focal point and the camera position");
@@ -577,7 +577,7 @@ TCamComConstrainPosition::~TCamComConstrainPosition() // FUNCTION: SHH 0x10473cc
 {
 }
 
-void TCamComConstrainPosition::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10473ce0
+void TCamComConstrainPosition::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10473ce0
 {
 	pScriptDef->Prop_AddInstPtr("Helper Object", m_helper, 0)->SetHelpText("Set this to a ICameraControlHelper to use it's bound data as a position constraint");
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
@@ -844,7 +844,7 @@ TCamComControlOrientation::~TCamComControlOrientation() // FUNCTION: SHH 0x10475
 {
 }
 
-void TCamComControlOrientation::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10475030
+void TCamComControlOrientation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10475030
 {
 	pScriptDef->Prop_AddFlt("Yaw Rate", m_yawRate, 0, -1.0e38f, 1.0e38f)->SetHelpText("The rate that the yaw is affected by input");
 	pScriptDef->Prop_AddFlt("Pitch Rate", m_pitchRate, 0, -1.0e38f, 1.0e38f)->SetHelpText("The rate that the pitch is affected by input");
@@ -938,7 +938,7 @@ void TCamComControlOrientation::XML_Serialize(TXMLPropertyFormatter& formatter) 
 
 
 
-TCamComControlPivot::TCamComControlPivot() : m_TargetPitch(0.0f), m_TargetYaw(0.0f), m_PitchSmooth(0.0f), m_YawSmooth(0.0f), m_yawRate(90.0f), m_pitchRate(90.0f), m_yawMax(30.0f), m_pitchMax(30.0f), m_yaw(0.0f), m_pitch(0.0f), m_AutoCenter(false) // STUB: SHH 0x10475460
+TCamComControlPivot::TCamComControlPivot() : m_TargetPitch(0.0f), m_TargetYaw(0.0f), m_PitchSmooth(0.0f), m_YawSmooth(0.0f), m_yawRate(90.0f), m_pitchRate(90.0f), m_yawMax(30.0f), m_pitchMax(30.0f), m_yaw(0.0f), m_pitch(0.0f), m_AutoCenter(false) // FUNCTION: SHH 0x10475460
 {
 }
 
@@ -1076,7 +1076,7 @@ TCamComCollideGeometry::TCamComCollideGeometry() // FUNCTION: SHH 0x10476570
 TCamComCollideGeometry::~TCamComCollideGeometry() // FUNCTION: SHH 0x104765c0
 {
 }
-void TCamComCollideGeometry::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x104765e0
+void TCamComCollideGeometry::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104765e0
 {
 	pScriptDef->Prop_AddFlt("Trace Radius", m_traceRadius, 0, -1.0e38f, 1.0e38f)->SetHelpText("The radius of the sphere to trace from focus to position");
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
@@ -1154,7 +1154,7 @@ void TCamComCollideGeometry::XML_Serialize(TXMLPropertyFormatter& formatter) // 
 
 
 
-TCamComSmoothing::TCamComSmoothing() // STUB: SHH 0x10476ae0
+TCamComSmoothing::TCamComSmoothing() // FUNCTION: SHH 0x10476ae0
 {
 	m_focusSmoothing = 0.15f;
 	m_positionSmoothing = 0.15f;
@@ -1166,7 +1166,7 @@ TCamComSmoothing::~TCamComSmoothing() // FUNCTION: SHH 0x10476b70
 {
 }
 
-void TCamComSmoothing::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10476ba0
+void TCamComSmoothing::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10476ba0
 {
 	pScriptDef->Prop_AddFlt("Focus Smoothing", m_focusSmoothing, 0, 0.01f, 1.0f)->SetHelpText("0.0f - 1.0f. The lower the number the more latent and smooth the focal point updates.");
 	pScriptDef->Prop_AddFlt("Position Smoothing", m_positionSmoothing, 0, 0.01f, 1.0f)->SetHelpText("0.0f - 1.0f. The lower the number the more latent and smooth the position updates.");
@@ -1245,7 +1245,7 @@ TCamComFraming::~TCamComFraming() // FUNCTION: SHH 0x10477140
 {
 }
 
-void TCamComFraming::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10477270
+void TCamComFraming::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10477270
 {
 	pScriptDef->Prop_AddFlt("Distance vs. FOV", m_distVsFov, 0, 0.0f, 1.0f)->SetHelpText("Ratio to adjust either distance or FOV in order to frame objects. 1.0f = just use distance, 0.0f = just use FOV, in between uses portion of both.");
 	pScriptDef->Prop_AddFlt("Default FOV", m_defaultFov, 0, 5.0f, 170.0f)->SetHelpText("The default FOV to base calculations upon.");
@@ -1354,7 +1354,7 @@ void TCamComFraming::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION
 
 
 
-TCamComBlending::TCamComBlending() // STUB: SHH 0x104779a0
+TCamComBlending::TCamComBlending() // FUNCTION: SHH 0x104779a0
 {
 }
 
@@ -1421,7 +1421,7 @@ void TCamComBlending::ModifyCameraData(TCamData& modified, TControlInput& input,
 
 
 
-TCamComLookAhead::TCamComLookAhead() // STUB: SHH 0x10477c80
+TCamComLookAhead::TCamComLookAhead() // FUNCTION: SHH 0x10477c80
 {
 	m_lookAngle = 30.0f;
 	m_relDot = 0.0f;
@@ -1435,7 +1435,7 @@ TCamComLookAhead::~TCamComLookAhead() // FUNCTION: SHH 0x10477cf0
 {
 }
 
-void TCamComLookAhead::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10477e20
+void TCamComLookAhead::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10477e20
 {
 	pScriptDef->Prop_AddFlt("Look Angle", m_lookAngle, 0, 0.0f, 1.0e38f)->SetHelpText("Number of degrees to look ahead of focal object (usually player) when facing fully left or right.");
 	pScriptDef->Prop_AddFlt("Min Player Velocity", m_minPlayerVelocity, 0, 0.0f, 1.0e38f)->SetHelpText("The minimum velocity (units moved per second) the player must have to continue interpolation. If the player is moving slower than this the look ahead will stop interpolating. A value of zero means interpolation is always active.");
@@ -1608,7 +1608,7 @@ void TCamComControlPivot::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, 
     TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
 }
 
-void TCamComControlPivot::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10475690
+void TCamComControlPivot::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10475690
 {
 	formatter.XML_Attr("YawRate", m_yawRate);
 	formatter.XML_Attr("PitchRate", m_pitchRate);
@@ -1617,7 +1617,7 @@ void TCamComControlPivot::XML_Serialize(TXMLPropertyFormatter& formatter) // STU
 	formatter.XML_Attr("Auto Center", m_AutoCenter);
 }
 
-void TCamComControlPivot::Trigger() // STUB: SHH 0x10475710
+void TCamComControlPivot::Trigger() // FUNCTION: SHH 0x10475710
 {
 	m_yaw = 0.0f;
 	m_pitch = 0.0f;
@@ -1627,7 +1627,7 @@ void TCamComControlPivot::Trigger() // STUB: SHH 0x10475710
 	m_YawSmooth = 0.0f;
 }
 
-void TCamComControlPivot::Reset(TCamData& camData, float resetTime) // STUB: SHH 0x10475780
+void TCamComControlPivot::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10475780
 {
 	m_yaw = 0.0f;
 	m_pitch = 0.0f;
@@ -1907,7 +1907,7 @@ TPrimaryFocus::TPrimaryFocus() // FUNCTION: SHH 0x10479590
 
 
 
-void TPrimaryFocus::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x104796c0
+void TPrimaryFocus::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x104796c0
 {
 	formatter.XML_Element("FocalPoint", m_point, 0, "id");
 	formatter.XML_Attr("RejectDistance", m_rejectDistance);

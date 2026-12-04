@@ -473,7 +473,7 @@ bool StdAudio::StdAudioReverbParams::operator!=(const StdAudio::StdAudioReverbPa
 	return !(*this == ref);
 }
 
-void StdAudio::StdAudioReverbParams::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10c59570 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
+void StdAudio::StdAudioReverbParams::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10c59570 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	formatter.XML_Attr("Dry", m_fDry);
 	formatter.XML_Attr("Wet", m_fWet);

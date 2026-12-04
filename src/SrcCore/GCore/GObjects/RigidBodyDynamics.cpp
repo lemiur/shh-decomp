@@ -2,7 +2,7 @@
 #include "InstanceManager.h"
 #include "GO.h"
 #include "TInstRenderData.h"
-#include "GPhysicsInterface.h"
+#include "../../GHavokPhysics/HavokShapes.h"
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
 #include "../../GHavokPhysics/HavokPhantom.h"
 INSTANCE_IMPLEMENT(IPhysicsEnabler, IEntity) // FUNCTION: SHH 0x10309b10 // FUNCTION: SHH 0x10309b20 // FUNCTION: SHH 0x10309b30 // FUNCTION: SHH 0x10309b40 // FUNCTION: SHH 0x10309b50

@@ -40,7 +40,7 @@ TCamComPlayerOpacity::~TCamComPlayerOpacity() // FUNCTION: SHH 0x10d31540
 
 
 
-void TCamComPlayerOpacity::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10d31580 // XML helper locals, stack layout or inline boundaries differ from retail.
+void TCamComPlayerOpacity::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10d31580 // XML helper locals, stack layout or inline boundaries differ from retail.
 {
 	formatter.XML_Attr("Opacity", m_opacity);
 }

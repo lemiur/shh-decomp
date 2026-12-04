@@ -388,9 +388,5 @@ inline const TVector& IObject::Mtx_GetPosition() const
 	return m_matrix.rl;
 }
 
-inline bool IObject::Ghosted() const
-{
-	return m_ghosted;
-}
 
 #endif

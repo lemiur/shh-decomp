@@ -521,7 +521,7 @@ void TRndClothMesh::ReleaseSharedResources() // FUNCTION: SHH 0x11031df0
 
 #define CLOTH_SIZE_ERROR "Cloth mesh structure sizes have changed. It's used in mem images and the size change will invalidate them."
 
-void TRndClothMesh::VerifyStructSizesCorrect() // STUB: SHH 0x11031f30 // The retail assertions require a fresh cloth layout and byte check.
+void TRndClothMesh::VerifyStructSizesCorrect() // FUNCTION: SHH 0x11031f30 // The retail assertions require a fresh cloth layout and byte check.
 {
 
 	ASSERTMSG(sizeof( struct TRndClothMesh ) == 4016, CLOTH_SIZE_ERROR);

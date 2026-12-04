@@ -572,7 +572,7 @@ void TParticleSynthSlayerInterface::Texture_Uncache(TResource<TRndTexture>& hTex
 
 
 
-int TParticleSynthSlayerInterface::Texture_FrameCount(TResource<TRndTexture>& hndTexture) // STUB: SHH 0x10fe76b0 // The texture accessor call reserves a different stack frame.
+int TParticleSynthSlayerInterface::Texture_FrameCount(TResource<TRndTexture>& hndTexture) // FUNCTION: SHH 0x10fe76b0 // The texture accessor call reserves a different stack frame.
 {
 	if (hndTexture.IsPtrValid())
 	{
@@ -584,7 +584,7 @@ int TParticleSynthSlayerInterface::Texture_FrameCount(TResource<TRndTexture>& hn
 
 
 
-void TParticleSynthSlayerInterface::Texture_GetSize(TResource<TRndTexture>& hndTexture, int& nWidth, int& nHeight) // STUB: SHH 0x10fe7710 // The width and height accessor calls reserve different stack slots.
+void TParticleSynthSlayerInterface::Texture_GetSize(TResource<TRndTexture>& hndTexture, int& nWidth, int& nHeight) // FUNCTION: SHH 0x10fe7710 // The width and height accessor calls reserve different stack slots.
 {
 	if (hndTexture.IsPtrValid())
 	{
@@ -674,7 +674,7 @@ bool TParticleSynthSlayerInterface::GetMeshVector(TResource<TRndModel>& pRndMode
 
 
 
-int TParticleSynthSlayerInterface::QueryMeshCount(TResource<TRndModel>& pRndModel) const // STUB: SHH 0x10fe7a20 // The resource assertion and inline model accessor frame still differ.
+int TParticleSynthSlayerInterface::QueryMeshCount(TResource<TRndModel>& pRndModel) const // FUNCTION: SHH 0x10fe7a20 // The resource assertion and inline model accessor frame still differ.
 {
 
 

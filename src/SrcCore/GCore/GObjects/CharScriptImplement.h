@@ -141,7 +141,7 @@ private:
 struct TRule_LayerRuleData
 {
 	TRule_LayerRuleData();
-	TRule_LayerRuleData(const char* pAnimName, const TCBoneGroup& bones, float speed, int startFrame, const TBitField<96>& requiredCategory, const TBitField<96>& preventCategory) // STUB: SHH 0x105b2010 // Open. The PDB inline constructor is reconstructed. The unfinished LayerRule caller prevents VC8 from emitting its retail copy.
+	TRule_LayerRuleData(const char* pAnimName, const TCBoneGroup& bones, float speed, int startFrame, const TBitField<96>& requiredCategory, const TBitField<96>& preventCategory) // FUNCTION: SHH 0x105b2010 // Open. The PDB inline constructor is reconstructed. The unfinished LayerRule caller prevents VC8 from emitting its retail copy.
 	{
 		m_pAnimName = pAnimName;
 		m_bones = bones;

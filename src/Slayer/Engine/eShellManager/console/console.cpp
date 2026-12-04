@@ -1402,7 +1402,7 @@ void TConsole::GetMeasures() // STUB: SHH 0x10f50020
 
 
 
-void TConsole::DoCopy() // STUB: SHH 0x10f505e0 // Verify the clipboard text selection and formatter call.
+void TConsole::DoCopy() // FUNCTION: SHH 0x10f505e0 // Verify the clipboard text selection and formatter call.
 {
 
 

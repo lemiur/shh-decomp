@@ -17,7 +17,7 @@ SCRIPT_SEQUENCE_INIT(seq_Lurker_Scratch_Left) // FUNCTION: SHH 0x109b0f80
 
 SCRIPT_SEQUENCE_EVENTS(seq_Lurker_Scratch_Left) // FUNCTION: SHH 0x109b0fc0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Scratch_Left, char_script_Lurker, TDummyCondition condition, ) // FUNCTION: SHH 0x109b1310
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Scratch_Left, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), const char* seqName = c.CurSequence_Get(0)->GetName(); TString seqNameStr(seqName); if (c.InShallowLiquid()) { seqNameStr += "_Water"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } if (c.bLurkerHeadless) { seqNameStr += "_Headless"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } c.Nav_Reset();) // STUB: SHH 0x109b1330
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Scratch_Left, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), const char* seqName = c.CurSequence_Get(0)->GetName(); TString seqNameStr(seqName); if (c.InShallowLiquid()) { seqNameStr += "_Water"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } if (c.bLurkerHeadless) { seqNameStr += "_Headless"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } c.Nav_Reset();) // FUNCTION: SHH 0x109b1330
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Scratch_Left, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.tAttackTimer = 0; c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109b1430
 
@@ -63,7 +63,7 @@ SCRIPT_SEQUENCE_INIT(seq_Lurker_Scratch_Right) // FUNCTION: SHH 0x109b17c0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Lurker_Scratch_Right) // FUNCTION: SHH 0x109b1800
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Scratch_Right, char_script_Lurker, TDummyCondition condition, ) // FUNCTION: SHH 0x109b1b50
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Scratch_Right, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), const char* seqName = c.CurSequence_Get(0)->GetName(); TString seqNameStr(seqName); if (c.InShallowLiquid()) { seqNameStr += "_Water"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } if (c.bLurkerHeadless) { seqNameStr += "_Headless"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } c.Nav_Reset();) // STUB: SHH 0x109b1b70
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Scratch_Right, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), const char* seqName = c.CurSequence_Get(0)->GetName(); TString seqNameStr(seqName); if (c.InShallowLiquid()) { seqNameStr += "_Water"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } if (c.bLurkerHeadless) { seqNameStr += "_Headless"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } c.Nav_Reset();) // FUNCTION: SHH 0x109b1b70
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Scratch_Right, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.tAttackTimer = 0; c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109b1c70
 
@@ -112,7 +112,7 @@ SCRIPT_SEQUENCE_INIT(seq_Lurker_Swipe_Left) // FUNCTION: SHH 0x109b2000
 
 SCRIPT_SEQUENCE_EVENTS(seq_Lurker_Swipe_Left) // FUNCTION: SHH 0x109b2040
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Swipe_Left, char_script_Lurker, TDummyCondition condition, ) // FUNCTION: SHH 0x109b23e0
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Swipe_Left, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), const char* seqName = c.CurSequence_Get(0)->GetName(); TString seqNameStr(seqName); if (c.InShallowLiquid()) { seqNameStr += "_Water"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } if (c.bLurkerHeadless) { seqNameStr += "_Headless"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } c.Nav_Reset(); c.bShouldTaunt = false;) // STUB: SHH 0x109b2400
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Swipe_Left, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), const char* seqName = c.CurSequence_Get(0)->GetName(); TString seqNameStr(seqName); if (c.InShallowLiquid()) { seqNameStr += "_Water"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } if (c.bLurkerHeadless) { seqNameStr += "_Headless"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } c.Nav_Reset(); c.bShouldTaunt = false;) // FUNCTION: SHH 0x109b2400
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Swipe_Left, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.tAttackTimer = 0; c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x109b2510
@@ -159,7 +159,7 @@ SCRIPT_SEQUENCE_INIT(seq_Lurker_Swipe_Right) // FUNCTION: SHH 0x109b28b0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Lurker_Swipe_Right) // FUNCTION: SHH 0x109b28f0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Swipe_Right, char_script_Lurker, TDummyCondition condition, ) // FUNCTION: SHH 0x109b2ba0
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Swipe_Right, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), const char* seqName = c.CurSequence_Get(0)->GetName(); TString seqNameStr(seqName); if (c.InShallowLiquid()) { seqNameStr += "_Water"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } if (c.bLurkerHeadless) { seqNameStr += "_Headless"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } c.tAttackTimer = 0; c.Nav_Reset(); c.bShouldTaunt = false;) // STUB: SHH 0x109b2bc0
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Swipe_Right, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), const char* seqName = c.CurSequence_Get(0)->GetName(); TString seqNameStr(seqName); if (c.InShallowLiquid()) { seqNameStr += "_Water"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } if (c.bLurkerHeadless) { seqNameStr += "_Headless"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } c.tAttackTimer = 0; c.Nav_Reset(); c.bShouldTaunt = false;) // FUNCTION: SHH 0x109b2bc0
 
 
 
@@ -199,7 +199,7 @@ SCRIPT_SEQUENCE_INIT(seq_Lurker_Leap) // FUNCTION: SHH 0x109b2fb0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Lurker_Leap) // FUNCTION: SHH 0x109b2ff0
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Leap, char_script_Lurker, TDummyCondition condition, ) // FUNCTION: SHH 0x109b3340
-	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Leap, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), const char* seqName = c.CurSequence_Get(0)->GetName(); TString seqNameStr(seqName); if (c.InShallowLiquid()) { seqNameStr += "_Water"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } if (c.bLurkerHeadless) { seqNameStr += "_Headless"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } c.Nav_Reset(); c.Anim_SetSpeed(0.65f, 0);) // STUB: SHH 0x109b3360
+	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Leap, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), const char* seqName = c.CurSequence_Get(0)->GetName(); TString seqNameStr(seqName); if (c.InShallowLiquid()) { seqNameStr += "_Water"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } if (c.bLurkerHeadless) { seqNameStr += "_Headless"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } c.Nav_Reset(); c.Anim_SetSpeed(0.65f, 0);) // FUNCTION: SHH 0x109b3360
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Leap, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.tAttackTimer = 0; c.tLeapTimer = 0; if (c.Target_IsSqCat(_sqcat_reaction, -1)) { c.LurkerTauntAttempt(); } else { c.BlendFromCommittedState(-1, -1); }) // FUNCTION: SHH 0x109b3480

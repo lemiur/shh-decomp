@@ -2,9 +2,9 @@
 #include "SHV_BloodBossCharacter.h"
 #include "SHV_SequenceCategories.h"
 #include "AutoGenCharSeq.h"
-// flags: /D GCORE_IMPORT
-#include "GO.h"
-#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
+
+
+
 
 
 
@@ -38,7 +38,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_SwingLArm) // FUNCTION: SHH 0x10943800
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingLArm, char_script_BloodBoss, TFrameRangeCondition condition(82, 84, -1), ) // FUNCTION: SHH 0x10943c00
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingLArm, char_script_BloodBoss, TFrameRangeCondition condition(85, 85, 0), c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2) && (true ? !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : !(c.replicatedControls.ctrlCameraSpeed <= 0.1f)) && c.Control_DetermineStickInput(true, -90.0f, 90.0f), sq_idx_BloodBoss_Bi_BackhandLArm_Trans, 65, 20, false, 24);) // STUB: SHH 0x10943c20
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingLArm, char_script_BloodBoss, TFrameRangeCondition condition(85, 85, 0), c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2) && (true ? !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : !(c.replicatedControls.ctrlCameraSpeed <= 0.1f)) && c.Control_DetermineStickInput(true, -90.0f, 90.0f), sq_idx_BloodBoss_Bi_BackhandLArm_Trans, 65, 20, false, 24);) // FUNCTION: SHH 0x10943c20
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingLArm, char_script_BloodBoss, TFrameRangeCondition condition(86, -1, -1), ) // FUNCTION: SHH 0x10943d10
@@ -73,11 +73,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_SwingRArm) // FUNCTION: SHH 0x10943e00
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingRArm, char_script_BloodBoss, TFrameRangeCondition condition(82, 84, -1), ) // FUNCTION: SHH 0x109442a0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingRArm, char_script_BloodBoss, TFrameRangeCondition condition(85, 85, 0), c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2) && (true ? !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : !(c.replicatedControls.ctrlCameraSpeed <= 0.1f)) && c.Control_DetermineStickInput(true, 90.0f, 90.0f), sq_idx_BloodBoss_Bi_BackhandRArm_Trans, 65, 20, false, 24);) // STUB: SHH 0x109442c0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingRArm, char_script_BloodBoss, TFrameRangeCondition condition(85, 85, 0), c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2) && (true ? !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : !(c.replicatedControls.ctrlCameraSpeed <= 0.1f)) && c.Control_DetermineStickInput(true, 90.0f, 90.0f), sq_idx_BloodBoss_Bi_BackhandRArm_Trans, 65, 20, false, 24);) // FUNCTION: SHH 0x109442c0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingRArm, char_script_BloodBoss, TFrameRangeCondition condition(86, 134, -1), ) // FUNCTION: SHH 0x109443b0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingRArm, char_script_BloodBoss, TFrameRangeCondition condition(135, 135, 0), int nBroken = 0; for (int i = 0; i < 9; i++) { if (c.BiBodyPartsBroken[i]) nBroken++; } if (nBroken > 2) { c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2) && (true ? !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : !(c.replicatedControls.ctrlCameraSpeed <= 0.1f)) && c.Control_DetermineStickInput(true, 90.0f, 90.0f), sq_idx_BloodBoss_Bi_OverheadSwing, 0, 60, false, 24); }) // STUB: SHH 0x109443d0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_SwingRArm, char_script_BloodBoss, TFrameRangeCondition condition(135, 135, 0), int nBroken = 0; for (int i = 0; i < 9; i++) { if (c.BiBodyPartsBroken[i]) nBroken++; } if (nBroken > 2) { c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2) && (true ? !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : !(c.replicatedControls.ctrlCameraSpeed <= 0.1f)) && c.Control_DetermineStickInput(true, 90.0f, 90.0f), sq_idx_BloodBoss_Bi_OverheadSwing, 0, 60, false, 24); }) // FUNCTION: SHH 0x109443d0
 
 
 
@@ -267,26 +267,27 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_LungeSwingLArm) // FUNCTION: SHH 0x10945
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_LungeSwingLArm, char_script_BloodBoss, TFrameRangeCondition condition(57, 81, -1), ) // FUNCTION: SHH 0x10946160
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_LungeSwingLArm, char_script_BloodBoss, TFrameRangeCondition condition(82, 82, 0), c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2) && (true ? !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : !(c.replicatedControls.ctrlCameraSpeed <= 0.1f)) && c.Control_DetermineStickInput(true, 90.0f, 90.0f), sq_idx_BloodBoss_Bi_BackhandLArm_Trans, 65, 20, false, 24);) // STUB: SHH 0x10946180
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_LungeSwingLArm, char_script_BloodBoss, TFrameRangeCondition condition(82, 82, 0), c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2) && (true ? !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : !(c.replicatedControls.ctrlCameraSpeed <= 0.1f)) && c.Control_DetermineStickInput(true, 90.0f, 90.0f), sq_idx_BloodBoss_Bi_BackhandLArm_Trans, 65, 20, false, 24);) // FUNCTION: SHH 0x10946180
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_LungeSwingLArm, char_script_BloodBoss, TFrameRangeCondition condition(82, -1, -1), ) // FUNCTION: SHH 0x10946270
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_LungeSwingLArm, char_script_BloodBoss) // STUB: SHH 0x10946290
-	int iTick = c.Anim_GetTick(0);
-	if (iTick < 30)
-	{
-		float angle = 0.0f;
-		c.AI_GetAngleToTarget(angle);
-		if (MAbs(angle) < 90.0)
-		{
-			c.Rotate_FaceTarget(c.stalkTarget, 200.0f, 0, 0.0f);
-		}
-	}
-	else
-	{
-		c.CancelHoming(0);
-	}
-	c.Melee_OfferPerfectDefense("Dodge_R_Amn", 18, 40, 1);
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_LungeSwingLArm, char_script_BloodBoss) // STUB: SHH 0x10946290 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_LungeSwingLArm)
 
@@ -313,11 +314,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_LungeSwingRArm) // FUNCTION: SHH 0x10946
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_LungeSwingRArm, char_script_BloodBoss, TFrameRangeCondition condition(57, 81, -1), ) // FUNCTION: SHH 0x10946840
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_LungeSwingRArm, char_script_BloodBoss, TFrameRangeCondition condition(82, 82, 0), c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2) && (true ? !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : !(c.replicatedControls.ctrlCameraSpeed <= 0.1f)) && c.Control_DetermineStickInput(true, 90.0f, 90.0f), sq_idx_BloodBoss_Bi_BackhandRArm_Trans, 65, 20, false, 24);) // STUB: SHH 0x10946860
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_LungeSwingRArm, char_script_BloodBoss, TFrameRangeCondition condition(82, 82, 0), c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2) && (true ? !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : !(c.replicatedControls.ctrlCameraSpeed <= 0.1f)) && c.Control_DetermineStickInput(true, 90.0f, 90.0f), sq_idx_BloodBoss_Bi_BackhandRArm_Trans, 65, 20, false, 24);) // FUNCTION: SHH 0x10946860
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_LungeSwingRArm, char_script_BloodBoss, TFrameRangeCondition condition(82, 134, -1), ) // FUNCTION: SHH 0x10946950
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_LungeSwingRArm, char_script_BloodBoss, TFrameRangeCondition condition(135, 135, 0), int nBroken = 0; for (int i = 0; i < 9; i++) { if (c.BiBodyPartsBroken[i]) nBroken++; } if (nBroken > 2) { c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2) && (true ? !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : !(c.replicatedControls.ctrlCameraSpeed <= 0.1f)) && c.Control_DetermineStickInput(true, 90.0f, 90.0f), sq_idx_BloodBoss_Bi_OverheadSwing, 0, 60, false, 24); }) // STUB: SHH 0x10946970
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_LungeSwingRArm, char_script_BloodBoss, TFrameRangeCondition condition(135, 135, 0), int nBroken = 0; for (int i = 0; i < 9; i++) { if (c.BiBodyPartsBroken[i]) nBroken++; } if (nBroken > 2) { c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2) && (true ? !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : !(c.replicatedControls.ctrlCameraSpeed <= 0.1f)) && c.Control_DetermineStickInput(true, 90.0f, 90.0f), sq_idx_BloodBoss_Bi_OverheadSwing, 0, 60, false, 24); }) // FUNCTION: SHH 0x10946970
 
 
 
@@ -331,22 +332,23 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_LungeSwingRArm) // FUNCTION: SHH 0x10946
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_LungeSwingRArm, char_script_BloodBoss, TFrameRangeCondition condition(136, -1, -1), ) // FUNCTION: SHH 0x10946ab0
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_LungeSwingRArm, char_script_BloodBoss) // STUB: SHH 0x10946ad0
-	int iTick = c.Anim_GetTick(0);
-	if (iTick < 30)
-	{
-		float angle = 0.0f;
-		c.AI_GetAngleToTarget(angle);
-		if (MAbs(angle) < 90.0)
-		{
-			c.Rotate_FaceTarget(c.stalkTarget, 200.0f, 0, 0.0f);
-		}
-	}
-	else
-	{
-		c.CancelHoming(0);
-	}
-	c.Melee_OfferPerfectDefense("Dodge_L_Amn", 18, 40, 1);
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_LungeSwingRArm, char_script_BloodBoss) // STUB: SHH 0x10946ad0 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_LungeSwingRArm)
 
@@ -361,7 +363,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Bi_OverheadSwing) // FUNCTION: SHH 0x10946c00
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_OverheadSwing) // FUNCTION: SHH 0x10946c40
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_OverheadSwing, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10946f40
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_OverheadSwing, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), float angle = 0.0f; c.AI_GetAngleToTarget(angle); if (MAbs(angle) < 90.0) { c.Rotate_FaceTarget(c.stalkTarget, 250.0f, 0, 10.0f); }) // STUB: SHH 0x10946f60
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_OverheadSwing, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10946f60 // seqgen: functor unexpected prologue
 
 
 
@@ -378,7 +380,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_OverheadSwing) // FUNCTION: SHH 0x10946c
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_OverheadSwing, char_script_BloodBoss, TFrameRangeCondition condition(84, 86, -1), ) // FUNCTION: SHH 0x10947080
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_OverheadSwing, char_script_BloodBoss, TFrameRangeCondition condition(87, 87, 0), c.FX_ScreenShake(0, 1.0f, 15.0f, 60.0f, 0.4f);) // FUNCTION: SHH 0x109470a0
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_OverheadSwing, char_script_BloodBoss, TFrameRangeCondition condition(88, 88, 0), c.rOverheadAtkStart = TGO::GetTotalElapsedGameTime(); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 6.0f, 6.0f); c.FX_CreateDecal("floorScorch", TAttachmentInfo(c.GetMyID(), TIDString("bind_rightHand")), TXYZ(0.0f, -1.0f, 0.0f), 300.0f); c.FX_SpawnTransient(c.fxGroundPound, TIDStringLiteral("IDS_FX_BB_GROUNDPOUND")); c.FX_AttachBone(c.fxGroundPound, TIDStringLiteral("bind_rightHand"), false, 0); c.FX_SetOffset(c.fxGroundPound, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -90.0f, 1); c.FX_SendEvent(c.fxGroundPound, PEM_TRIGGER);) // STUB: SHH 0x109470f0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_OverheadSwing, char_script_BloodBoss, TFrameRangeCondition condition(88, 88, 0), ) // STUB: SHH 0x109470f0 // seqgen: functor unexpected prologue
 
 
 
@@ -393,17 +395,18 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_OverheadSwing) // FUNCTION: SHH 0x10946c
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Bi_OverheadSwing, char_script_BloodBoss, TFrameRangeCondition condition(122, -1, -1), ) // FUNCTION: SHH 0x10947440
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_OverheadSwing, char_script_BloodBoss) // STUB: SHH 0x10947460
-	int iTick = c.Anim_GetTick(0);
-	if (iTick > 89 && iTick < 120)
-	{
-		float r = TGO::GetTotalElapsedGameTime() - c.rOverheadAtkStart;
-		c.Coll_CapsuleScaleReset(c.m_capsule_Dbind_rightHand);
-		float rDesRad = c.Coll_GetCapsuleRadius(c.m_capsule_Dbind_rightHand);
-		rDesRad = (float)(r / 0.5 * 18.0 + 6.0);
-		c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, rDesRad, rDesRad);
-	}
-	c.Melee_OfferPerfectDefense("DodgeRoll_BLR", 55, 60, 15);
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_OverheadSwing, char_script_BloodBoss) // STUB: SHH 0x10947460 // seqgen: tick statement
+
+
+
+
+
+
+
+
+
+
+
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_OverheadSwing)
@@ -423,7 +426,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_PushBackAttack) // FUNCTION: SHH 0x10947
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_PushBackAttack) // FUNCTION: SHH 0x109475d0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_PushBackAttack, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x109477b0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_PushBackAttack, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.rStartStalkTime = TGO::GetTotalElapsedGameTime(); c.TriggerAppropriateGoto(); c.BlendFromCommittedState(-1, -1);) // STUB: SHH 0x109477d0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_PushBackAttack, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x109477d0 // seqgen: functor call
 
 
 
@@ -453,7 +456,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_SpinFierceAttack) // FUNCTION: SHH 0x109
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_SpinFierceAttack) // FUNCTION: SHH 0x109479d0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_SpinFierceAttack, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10947d00
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_SpinFierceAttack, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.AI_CanMoveInDirectionCharRel(TVector(0.0f, 0.0f, -1.0f), 200.0f)) { c.Trans(sq_idx_BloodBoss_Quad_HopB, 0, 0, 0.0f, false); } else { c.TriggerAppropriateGoto(); c.BlendFromCommittedState(-1, -1); }) // STUB: SHH 0x10947d20
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_SpinFierceAttack, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10947d20 // seqgen: functor unexpected prologue
 
 
 
@@ -505,19 +508,20 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_DriveByRunUp) // FUNCTION: SHH 0x10948
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_DriveByRunUp, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10948100
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_DriveByRunUp, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10948120
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_DriveByRunUp, char_script_BloodBoss) // STUB: SHH 0x10948140
-	if (c.Target_DistanceWithin(75.0f, -1))
-	{
-		c.TriggerAppropriateGoto();
-		c.BlendFromCommittedState(-1, -1);
-	}
-	else
-	{
-		TVector vFacing;
-		c.AI_GetFacingToTarget(vFacing);
-		c.Rotate_TowardsFacing(vFacing, 800.0f, false, false);
-		c.AI_Blend(c.gbCommand_WasOn(4, 10, 0, 2), sq_idx_BloodBoss_Quad_HopFAttack_In, 0, 10, false, 24);
-	}
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_DriveByRunUp, char_script_BloodBoss) // STUB: SHH 0x10948140 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -590,7 +594,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_HopFAttack_Mid) // FUNCTION: SHH 0x10948
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_HopFAttack_Mid) // FUNCTION: SHH 0x10948510
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_HopFAttack_Mid, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x10948610
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_HopFAttack_Mid, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.iQuadHopAttack = c.giRandom(0, 1); float dir; c.iQuadHopAttack ? dir = -90.0f : dir = 90.0f; c.SetStickToGround(false); c.Phys_ScaleMyGravity(0.0f); c.Swarm_StartFlyingToCharacter(c.GetPlayerID(), TVector(dir, 0.0f, 75.0f), 700.0f); c.Swarm_SetStartOffset(0.0f, 0.0f, 0.0f, 0.0f); c.Swarm_SetStartTangentOffset(0.0f, 125.0f, 0.0f, 0.0f); c.Swarm_SetEndTangentOffset(0.0f, 50.0f, 0.0f, 0.0f); c.Immunity(99, 1.0f, 0.0f, 0, false, 0x20000000);) // STUB: SHH 0x10948630
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_HopFAttack_Mid, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10948630 // seqgen: functor unexpected prologue
 
 
 
@@ -636,7 +640,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_HopFAttack_Out) // FUNCTION: SHH 0x109
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_HopFAttack_Out, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0); c.rStartStalkTime = TGO::GetTotalElapsedGameTime();) // STUB: SHH 0x10948a50
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_HopFAttack_Out, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // STUB: SHH 0x10948a50 // seqgen: functor call
 
 
 
@@ -648,7 +652,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_HopFAttack_Out) // FUNCTION: SHH 0x109
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_HopFAttack_Out, char_script_BloodBoss, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10948ad0
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_HopFAttack_Out, char_script_BloodBoss) // STUB: SHH 0x10948af0
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_HopFAttack_Out, char_script_BloodBoss) // FUNCTION: SHH 0x10948af0
 	TVector vFacing;
 	c.AI_GetFacingToTarget(vFacing);
 	c.Rotate_TowardsFacing(vFacing, 800.0f, false, false);
@@ -763,13 +767,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_ChargeIn) // FUNCTION: SHH 0x10949590
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_ChargeIn, char_script_BloodBoss, TFrameRangeCondition condition(123, -1, -1), ) // FUNCTION: SHH 0x109498b0
-SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_ChargeIn, char_script_BloodBoss) // STUB: SHH 0x109498d0
-	if (c.GetSequenceTick(0) < 85)
-	{
-		TVector vFacing;
-		c.AI_GetFacingToTarget(vFacing);
-		c.Rotate_TowardsFacing(vFacing, 2000.0f, false, false);
-	}
+SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_ChargeIn, char_script_BloodBoss) // STUB: SHH 0x109498d0 // seqgen: tick unexpected prologue
+
+
+
+
+
+
+
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_ChargeIn)
 
@@ -891,7 +896,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_IMS_WallCharge_Loop) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_IMS_WallCharge_Loop) // FUNCTION: SHH 0x1094a5f0
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_IMS_WallCharge_Loop, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094a6b0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_IMS_WallCharge_Loop, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), c.SetStickToGround(false); c.Phys_ScaleMyGravity(0.0f); c.Swarm_StartFlyingToCharacter(c.GetPlayerID(), TVector(0.0f, 10.0f, 0.0f), 550.0f); c.Swarm_SetStartOffset(0.0f, 40.0f, 0.0f, 0.0f); c.Swarm_SetStartTangentOffset(0.0f, 100.0f, 0.0f, 0.0f); c.Swarm_SetEndTangentOffset(0.0f, 40.0f, 0.0f, 0.0f); c.SwitchState(1, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArm, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArm, 2.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArm, 2.0f, 1.0f); c.CombatBound_SetEnabled(false);) // STUB: SHH 0x1094a6d0
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_IMS_WallCharge_Loop, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x1094a6d0 // seqgen: functor unexpected prologue
 
 
 

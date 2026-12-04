@@ -12,7 +12,7 @@ struct TVector;
 struct GSound;
 struct char_script_BloodBoss : public char_script_Nightmare
 {
-	SCRIPT_RTTI_DECLARE(char_script_BloodBoss, char_script_Nightmare) // FUNCTION: SHH 0x10943100 // STUB: SHH 0x10943130 // FUNCTION: SHH 0x109431b0 // FUNCTION: SHH 0x109431e0
+	SCRIPT_RTTI_DECLARE(char_script_BloodBoss, char_script_Nightmare) // FUNCTION: SHH 0x10943100 // FUNCTION: SHH 0x10943130 // FUNCTION: SHH 0x109431b0 // FUNCTION: SHH 0x109431e0
 	typedef char_script_Nightmare parent;
 	char_script_BloodBoss(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {}
 	virtual const char* GetScriptName() const { return "BloodBoss"; } // FUNCTION: SHH 0x10943200

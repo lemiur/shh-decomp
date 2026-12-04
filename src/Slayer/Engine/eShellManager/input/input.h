@@ -328,7 +328,6 @@ inline void TObjectState::Update(float rValue)
 
 
 
-
 inline unsigned char TInputData::MapFloat(float f) // FUNCTION: SHH 0x10f47cc0
 {
 	ASSERTMSG(f >= -1.0f && f <= 1.0f, TString("Joystick mapping (%.3f) out of range!\n", f));
@@ -336,6 +335,7 @@ inline unsigned char TInputData::MapFloat(float f) // FUNCTION: SHH 0x10f47cc0
 	static const float half = 255.0f / 2;
 	return static_cast<unsigned char>(f * half + half);
 }
+
 
 
 
@@ -406,7 +406,7 @@ inline float TInputData::GetControllerButtonValue(int index) const
 
 
 
-inline void TInputData::SetKeyState(const unsigned char keyID, const bool onOff) // FUNCTION: SHH 0x10f4c3b0
+inline void TInputData::SetKeyState(const unsigned char keyID, const bool onOff) // STUB: SHH 0x10f4c3b0
 {
 	unsigned short byteIndex = keyID >> 3;
 	unsigned short bitIndex = keyID & 7;

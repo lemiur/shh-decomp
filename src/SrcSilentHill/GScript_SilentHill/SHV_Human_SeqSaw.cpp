@@ -1026,7 +1026,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Saw_Dodge_Omni) // FUNCTION: SHH 0x10b6b940
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Omni, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b6bb70
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Omni, char_script_Human, TFrameRangeCondition condition(0, 9, -1), c.Phys_Nudge(0.0f, 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0f));) // STUB: SHH 0x10b6bba0
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Omni, char_script_Human, TFrameRangeCondition condition(0, 9, -1), c.Phys_Nudge(0.0f, 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0f));) // FUNCTION: SHH 0x10b6bba0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Omni, char_script_Human, TFrameRangeCondition condition(10, -1, -1), ) // FUNCTION: SHH 0x10b6bc20
@@ -1067,7 +1067,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Saw_Dodge_Left) // FUNCTION: SHH 0x10b6bd40
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b6bf80
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Left, char_script_Human, TFrameRangeCondition condition(0, 15, -1), c.Phys_Nudge(-((((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0f)), 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0 && 1) ? 1.0f : 0.0f) + 0.0));) // STUB: SHH 0x10b6bfb0
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Left, char_script_Human, TFrameRangeCondition condition(0, 15, -1), c.Phys_Nudge(-((((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0f)), 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0 && 1) ? 1.0f : 0.0f) + 0.0));) // FUNCTION: SHH 0x10b6bfb0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Left, char_script_Human, TFrameRangeCondition condition(16, 16, 0), c.CurSequence_SetCategory(4, false, -1);) // FUNCTION: SHH 0x10b6c090
 
@@ -1109,7 +1109,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Saw_Dodge_Right) // FUNCTION: SHH 0x10b6c1e0
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Right, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b6c420
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Right, char_script_Human, TFrameRangeCondition condition(0, 15, -1), c.Phys_Nudge((((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0f), 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0 && 1) ? 1.0f : 0.0f) + 0.0));) // STUB: SHH 0x10b6c450
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Right, char_script_Human, TFrameRangeCondition condition(0, 15, -1), c.Phys_Nudge((((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0f), 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0 && 1) ? 1.0f : 0.0f) + 0.0));) // FUNCTION: SHH 0x10b6c450
 
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Right, char_script_Human, TFrameRangeCondition condition(16, 16, 0), c.CurSequence_SetCategory(4, false, -1);) // FUNCTION: SHH 0x10b6c520
 
@@ -1152,7 +1152,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Saw_Dodge_Forward) // FUNCTION: SHH 0x10b6c670
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Forward, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b6c900
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Forward, char_script_Human, TFrameRangeCondition condition(0, 9, -1), c.Phys_Nudge(0.0f, 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0f));) // STUB: SHH 0x10b6c930
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Forward, char_script_Human, TFrameRangeCondition condition(0, 9, -1), c.Phys_Nudge(0.0f, 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0f));) // FUNCTION: SHH 0x10b6c930
 
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Forward, char_script_Human, TFrameRangeCondition condition(10, 15, -1), ) // FUNCTION: SHH 0x10b6c9b0
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Forward, char_script_Human, TFrameRangeCondition condition(16, 16, 0), c.CurSequence_SetCategory(4, false, -1);) // FUNCTION: SHH 0x10b6c9d0
@@ -1194,7 +1194,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Saw_Dodge_Back) // FUNCTION: SHH 0x10b6cb20
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10b6cd60
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Back, char_script_Human, TFrameRangeCondition condition(0, 15, -1), c.Phys_Nudge(0.0f, 0.0f, -((((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0f)));) // STUB: SHH 0x10b6cd90
+	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Back, char_script_Human, TFrameRangeCondition condition(0, 15, -1), c.Phys_Nudge(0.0f, 0.0f, -((((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0f)));) // FUNCTION: SHH 0x10b6cd90
 
 	SCRIPT_SEQUENCE_EVENT(seq_Saw_Dodge_Back, char_script_Human, TFrameRangeCondition condition(16, 16, 0), c.CurSequence_SetCategory(4, false, -1);) // FUNCTION: SHH 0x10b6ce20
 

@@ -24,7 +24,7 @@ SCRIPT_SEQUENCE_INIT(seq_NDL_IMS_Elev_JumpSide) // FUNCTION: SHH 0x10a01350
 
 SCRIPT_SEQUENCE_EVENTS(seq_NDL_IMS_Elev_JumpSide) // FUNCTION: SHH 0x10a01390
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_Elev_JumpSide, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x10a01510
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_Elev_JumpSide, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.sCurrentAttachmentPoint = c.IMS_AttachmentName(); c.bIsUsingElevatorNav = true; c.SwitchState(10, false); c.Immunity(5, 0.0f, 0.0f, 0, false, 0x20000000); c.Health_SetAmount(43.0f);) // STUB: SHH 0x10a01530
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_Elev_JumpSide, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.sCurrentAttachmentPoint = c.IMS_AttachmentName(); c.bIsUsingElevatorNav = true; c.SwitchState(10, false); c.Immunity(5, 0.0f, 0.0f, 0, false, 0x20000000); c.Health_SetAmount(43.0f);) // FUNCTION: SHH 0x10a01530
 
 
 
@@ -59,7 +59,7 @@ SCRIPT_SEQUENCE_INIT(seq_NDL_IMS_Elev_JumpFront) // FUNCTION: SHH 0x10a01750
 
 SCRIPT_SEQUENCE_EVENTS(seq_NDL_IMS_Elev_JumpFront) // FUNCTION: SHH 0x10a01790
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_Elev_JumpFront, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x10a01910
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_Elev_JumpFront, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.sCurrentAttachmentPoint = c.IMS_AttachmentName(); c.bIsUsingElevatorNav = true; c.SwitchState(10, false); c.Immunity(5, 0.0f, 0.0f, 0, false, 0x20000000); c.Health_SetAmount(43.0f);) // STUB: SHH 0x10a01930
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_Elev_JumpFront, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.sCurrentAttachmentPoint = c.IMS_AttachmentName(); c.bIsUsingElevatorNav = true; c.SwitchState(10, false); c.Immunity(5, 0.0f, 0.0f, 0, false, 0x20000000); c.Health_SetAmount(43.0f);) // FUNCTION: SHH 0x10a01930
 
 
 

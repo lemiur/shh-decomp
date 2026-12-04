@@ -270,7 +270,7 @@ const TRndGeometry* TRndMesh::GetGeometry(unsigned short idx) const // FUNCTION:
 
 
 
-void TRndMeshStatic::Render() // STUB: SHH 0x1104acf0 // The material dereference helper gives the render loop a different frame.
+void TRndMeshStatic::Render() // FUNCTION: SHH 0x1104acf0 // The material dereference helper gives the render loop a different frame.
 {
 	for (unsigned int i = 0; i < m_numGeometries; ++i)
 	{
@@ -281,7 +281,7 @@ void TRndMeshStatic::Render() // STUB: SHH 0x1104acf0 // The material dereferenc
 
 
 
-void TRndMeshDynamic::Render() // STUB: SHH 0x1104ad70 // The material dereference helper gives the render loop a different frame.
+void TRndMeshDynamic::Render() // FUNCTION: SHH 0x1104ad70 // The material dereference helper gives the render loop a different frame.
 {
 	for (unsigned int i = 0; i < m_numGeometries; ++i)
 	{

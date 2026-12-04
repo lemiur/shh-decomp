@@ -11,4 +11,12 @@ struct TEnvironmentalAttackProperty
 	unsigned int m_nType;
 };
 
+enum TDamageMode {
+	DAMAGEMODE_STEADY = 0,
+	DAMAGEMODE_ATTACK = 1,
+	DAMAGEMODE_INSTANTKILL = 2,
+	DAMAGEMODE_THREAT = 3,
+	DAMAGEMODE_INSTANTATTACK = 4
+}; // sizeof 0x4
+
 #endif

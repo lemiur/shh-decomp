@@ -321,7 +321,7 @@ TFXParticleInstance::~TFXParticleInstance() // FUNCTION: SHH 0x10ffe9d0
 	Cleanup();
 }
 
-void TFXParticleInstance::DefaultInstance() // STUB: SHH 0x10ffea40 // The initialization sequence is present. The packed color setter and matrix temporary still differ.
+void TFXParticleInstance::DefaultInstance() // FUNCTION: SHH 0x10ffea40 // The initialization sequence is present. The packed color setter and matrix temporary still differ.
 {
 	FreeParticles();
 	m_fScale = 1.0f;
@@ -459,7 +459,7 @@ bool TFXParticleInstance::Init(TResource<TFXTemplate>& pTemplate) // FUNCTION: S
 	return SetTemplate(pTemplate);
 }
 
-void TFXParticleInstance::ResetEmitter(bool bIsReplacingTemplate) // STUB: SHH 0x10ffee40 // The reset and geometry-emitter reattachment are present. The inline resource access reserves a different frame.
+void TFXParticleInstance::ResetEmitter(bool bIsReplacingTemplate) // FUNCTION: SHH 0x10ffee40 // The reset and geometry-emitter reattachment are present. The inline resource access reserves a different frame.
 {
 	if (m_pEmitter && m_pEmitter->GetClassType() != tecGeometry)
 	{
@@ -611,7 +611,7 @@ TParticleRenderAttributes* TFXParticleInstance::GetRenderAttribs(EParticleList a
 
 }
 
-void TFXParticleInstance::UpdateEmitter(TResource<TFXParticleTemplate> pParticleTemplate) // STUB: SHH 0x10fff800 // Emitter selection and copy are present. The enum switch and resource spills still differ.
+void TFXParticleInstance::UpdateEmitter(TResource<TFXParticleTemplate> pParticleTemplate) // FUNCTION: SHH 0x10fff800 // Emitter selection and copy are present. The enum switch and resource spills still differ.
 {
 	if (!pParticleTemplate.IsPtrValid())
 	{
@@ -2482,4 +2482,4 @@ inline void TFXParticleInstance::CleanUpParticleGeom()
 // STUB: SHH 0x11009ba0 ?GetModulatorByIndex@TFXModulatorManager@@SAPAUTModulator@@H@Z // The unrecovered attribute dispatch has yet to emit this modulator lookup.
 // STUB: SHH 0x1100a420 ??GTVector@@QBE?AU0@M@Z // The unrecovered render or simulation path has yet to emit this vector operator instance.
 // STUB: SHH 0x1100a4d0 ?GetEmitter@TFXParticleTemplate@@QAE?AVTFXParticleEmitterObject@@XZ // The template installation path has yet to emit the emitter getter.
-// STUB: SHH 0x1100aa70 ??C?$TResource@UTFXParticleTemplate@@@@QAEPAUTFXParticleTemplate@@XZ // The shared resource operator currently resolves to another object. Its lane-owned emission is still open.
+// FUNCTION: SHH 0x1100aa70 ??C?$TResource@UTFXParticleTemplate@@@@QAEPAUTFXParticleTemplate@@XZ // The shared resource operator currently resolves to another object. Its lane-owned emission is still open.

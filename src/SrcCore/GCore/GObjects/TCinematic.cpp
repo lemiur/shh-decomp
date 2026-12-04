@@ -2177,9 +2177,9 @@ void TCinematic::SetPivot(const TVector& vPivot) // FUNCTION: SHH 0x107aa9f0
 // STUB: SHH 0x107adf10 ??0TCinePositionList@@QAE@XZ // Needs the original inline TKBPosSpline constructor and initialization boundary.
 // FUNCTION: SHH 0x107ae040 ?IsValidType@TCinePositionList@@UAE_NH@Z
 // FUNCTION: SHH 0x107ae060 ?GetName@TCinePositionList@@UAEPBDXZ
-// STUB: SHH 0x107ae080 ??_GTCinePositionList@@UAEPAXI@Z // Needs the original inline TKBPosSpline destruction boundary.
+// FUNCTION: SHH 0x107ae080 ??_GTCinePositionList@@UAEPAXI@Z // Needs the original inline TKBPosSpline destruction boundary.
 // FUNCTION: SHH 0x107ae130 ??1TCineInterpolatedEventList@@UAE@XZ
-// STUB: SHH 0x107ae150 ??1TCinePositionList@@UAE@XZ // Needs the original inline TKBPosSpline destruction boundary.
+// FUNCTION: SHH 0x107ae150 ??1TCinePositionList@@UAE@XZ // Needs the original inline TKBPosSpline destruction boundary.
 // FUNCTION: SHH 0x107ae1e0 ??_GTCineInterpolatedEventList@@UAEPAXI@Z
 // FUNCTION: SHH 0x107ae220 ?IsValidType@TCineOrientationList@@UAE_NH@Z
 // FUNCTION: SHH 0x107ae270 ?GetName@TCineOrientationList@@UAEPBDXZ

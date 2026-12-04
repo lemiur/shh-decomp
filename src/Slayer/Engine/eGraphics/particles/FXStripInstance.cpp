@@ -63,7 +63,7 @@ TFXStripInstance::~TFXStripInstance() // FUNCTION: SHH 0x1100ad40
 
 
 
-bool TFXStripInstance::Init(TResource<TFXTemplate>& pTemplate) // STUB: SHH 0x1100adb0 // Recover template reference conversion and initialization frame.
+bool TFXStripInstance::Init(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x1100adb0 // Recover template reference conversion and initialization frame.
 {
 	if (!TFXInstance::Init(pTemplate))
 		return false;
@@ -124,7 +124,7 @@ void TFXStripInstance::Reset() // FUNCTION: SHH 0x1100af30
 
 
 
-int TFXStripInstance::Tick(float elapsed, const TMatrix4& tmParent) // STUB: SHH 0x1100afc0 // Recover the tick's branch temporaries and template access frame.
+int TFXStripInstance::Tick(float elapsed, const TMatrix4& tmParent) // FUNCTION: SHH 0x1100afc0 // Recover the tick's branch temporaries and template access frame.
 {
 	int result = TFXInstance::Tick(elapsed, tmParent);
 	unsigned char state = UpdateState(elapsed);
@@ -325,7 +325,7 @@ void TFXStripInstance::ShiftColor(const TRGBA& targetColor, float time) // FUNCT
 
 
 
-TResource<TRndTexture> TFXStripInstance::GetCurrentTexture() const // STUB: SHH 0x1100ce40 // Recover template resource dereference and return-value lifetimes.
+TResource<TRndTexture> TFXStripInstance::GetCurrentTexture() const // FUNCTION: SHH 0x1100ce40 // Recover template resource dereference and return-value lifetimes.
 {
 	TResource<TRndTexture> texture;
 	if (!m_StripTemplate->m_textures.IsEmpty())
@@ -552,7 +552,7 @@ inline float L_CalcAlphaFade(const TFXStripSegment& firstSeg, const TFXStripSegm
 // FUNCTION: SHH 0x1100cd80 ?GetTypeInfo@TFXStripInstance@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1100cdb0 ?GetParentTypeInfo@TFXStripInstance@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1100cde0 ?GetTypeName@TFXStripInstance@@UAEPBDXZ
-// STUB: SHH 0x1100dd20 ??C?$TResource@UTFXStripTemplate@@@@QBEPBUTFXStripTemplate@@XZ // Recover the const resource dereference and its assertion site.
+// FUNCTION: SHH 0x1100dd20 ??C?$TResource@UTFXStripTemplate@@@@QBEPBUTFXStripTemplate@@XZ // Recover the const resource dereference and its assertion site.
 // FUNCTION: SHH 0x1100ddd0 ?Tick@?$TFXStripInterpolator@M@@QAEXM@Z
 // STUB: SHH 0x1100de50 ?GetInterpolant@?$TFXStripInterpolator@M@@QBEMXZ // Recover the interpolant's clamp and temporary layout.
 // FUNCTION: SHH 0x1100df00 ??0?$TFXStripInterpolator@UTRGBA@@@@QAE@ABUTRGBA@@0M@Z

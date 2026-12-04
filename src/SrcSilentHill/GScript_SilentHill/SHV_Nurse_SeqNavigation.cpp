@@ -777,7 +777,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_WalkF_2) // FUNCTION: SHH 0x10a2fe90
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_2, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // FUNCTION: SHH 0x10a2ff70
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_2, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), short sTargetSequence = sq_idx_Nurse_WalkF_1; int iStartFrame = 0; int iBlendFrames = 10; c.Nav_SelectWalkSequence(sTargetSequence, iStartFrame, iBlendFrames);) // STUB: SHH 0x10a2ff90
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_2, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), short sTargetSequence = sq_idx_Nurse_WalkF_1; int iStartFrame = 0; int iBlendFrames = 10; c.Nav_SelectWalkSequence(sTargetSequence, iStartFrame, iBlendFrames);) // FUNCTION: SHH 0x10a2ff90
 
 
 
@@ -809,7 +809,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Nurse_WalkF_3) // FUNCTION: SHH 0x10a300c0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_3, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // FUNCTION: SHH 0x10a301a0
-	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_3, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), short sTargetSequence = sq_idx_Nurse_WalkF_1; int iStartFrame = 0; int iBlendFrames = 10; c.Nav_SelectWalkSequence(sTargetSequence, iStartFrame, iBlendFrames);) // STUB: SHH 0x10a301c0
+	SCRIPT_SEQUENCE_EVENT(seq_Nurse_WalkF_3, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), short sTargetSequence = sq_idx_Nurse_WalkF_1; int iStartFrame = 0; int iBlendFrames = 10; c.Nav_SelectWalkSequence(sTargetSequence, iStartFrame, iBlendFrames);) // FUNCTION: SHH 0x10a301c0
 
 
 

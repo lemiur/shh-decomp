@@ -1469,7 +1469,7 @@ void char_script_BaseCharacter::HandleWoundDamageType(bool& bHandled, EAICharCla
 
 
 
-bool char_script_BaseCharacter::IsSqCat(unsigned int category, int slot) // STUB: SHH 0x10ac9700
+bool char_script_BaseCharacter::IsSqCat(unsigned int category, int slot) // FUNCTION: SHH 0x10ac9700
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	return c.CurSequence_IsCategory(category, slot);
@@ -1479,7 +1479,7 @@ bool char_script_BaseCharacter::IsSqCat(unsigned int category, int slot) // STUB
 
 
 
-bool char_script_BaseCharacter::IsSqCat(const TBitField<96>& categories, int slot) // STUB: SHH 0x10ac9730
+bool char_script_BaseCharacter::IsSqCat(const TBitField<96>& categories, int slot) // FUNCTION: SHH 0x10ac9730
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	return c.CurSequence_IsCategories(categories, slot);
@@ -1490,7 +1490,7 @@ bool char_script_BaseCharacter::IsSqCat(const TBitField<96>& categories, int slo
 
 
 
-bool char_script_BaseCharacter::Target_IsSqCat(unsigned int category, int slot) // STUB: SHH 0x10ac9760
+bool char_script_BaseCharacter::Target_IsSqCat(unsigned int category, int slot) // FUNCTION: SHH 0x10ac9760
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	return c.Target_CurSequence_IsCategory(category, slot, 0);
@@ -1500,7 +1500,7 @@ bool char_script_BaseCharacter::Target_IsSqCat(unsigned int category, int slot) 
 
 
 
-bool char_script_BaseCharacter::Target_IsSqCat(const TBitField<96>& categories, int slot) // STUB: SHH 0x10ac9790
+bool char_script_BaseCharacter::Target_IsSqCat(const TBitField<96>& categories, int slot) // FUNCTION: SHH 0x10ac9790
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	return c.Target_CurSequence_IsCategories(categories, slot, 0);
@@ -1511,7 +1511,7 @@ bool char_script_BaseCharacter::Target_IsSqCat(const TBitField<96>& categories, 
 
 
 
-void char_script_BaseCharacter::SetSqCat(unsigned int category, bool bAdd) // STUB: SHH 0x10ac97c0
+void char_script_BaseCharacter::SetSqCat(unsigned int category, bool bAdd) // FUNCTION: SHH 0x10ac97c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	c.CurSequence_SetCategory(category, bAdd, -1);
@@ -1521,7 +1521,7 @@ void char_script_BaseCharacter::SetSqCat(unsigned int category, bool bAdd) // ST
 
 
 
-void char_script_BaseCharacter::SetSqCat(const TBitField<96>& categories, bool bAdd) // STUB: SHH 0x10ac97f0
+void char_script_BaseCharacter::SetSqCat(const TBitField<96>& categories, bool bAdd) // FUNCTION: SHH 0x10ac97f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	c.CurSequence_SetCategories(categories, bAdd, -1);

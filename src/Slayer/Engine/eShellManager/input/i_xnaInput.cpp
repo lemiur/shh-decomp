@@ -88,7 +88,7 @@ static inline float ClampThumbstickAxis(float value)
 	return LimitThumbstickUpper(LimitThumbstickLower(value));
 }
 
-bool TInputDeviceXboxController::CanUnblock(TInputData& data) // STUB: SHH 0x10f46c10 // The inline controller-button accessor contributes a larger frame in the PC object.
+bool TInputDeviceXboxController::CanUnblock(TInputData& data) // FUNCTION: SHH 0x10f46c10 // The inline controller-button accessor contributes a larger frame in the PC object.
 {
 	for (int i = 0; i < CONTROLLER_BUTTONS; i++)
 	{

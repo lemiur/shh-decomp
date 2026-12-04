@@ -194,7 +194,7 @@ struct TCine_Event : public TCorePropertyHandler, public TRefLinkBase
 	float m_fTime; /* +0x018 */
 	int m_nID; /* +0x01C */
 	virtual void Prop_Serialize();
-	virtual void OnPropChanged(TCinematic* pCinematic) {} // STUB: SHH 0x1077e7e0
+	virtual void OnPropChanged(TCinematic* pCinematic) {} // FUNCTION: SHH 0x1077e7e0
 	static TFactoryBase* GetFactoryBase();
 	static TArray<TCine_Event*>& GetDefaultCineEventArray();
 };

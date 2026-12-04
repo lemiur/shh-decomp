@@ -736,7 +736,7 @@ void IInvestigationPuzzle_Keypad::GhostButtons(bool bHidden) // FUNCTION: SHH 0x
 
 
 
-void TXMLKeypadPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e86500
+void TXMLKeypadPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e86500
 {
 	TXMLPuzzleControllerData::XML_Serialize(f);
 	f.XML_Attr("ButtonPressTime", m_buttonPressTime);

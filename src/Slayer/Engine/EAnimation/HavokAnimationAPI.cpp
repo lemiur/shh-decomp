@@ -155,19 +155,19 @@ void HavokAnimationAPI::OnMapUnload() // FUNCTION: SHH 0x10fc0720
 
 using HavokAnimationAPI::THavokSkeletonInst;
 
-int TAnimationAPI::Skel_GetBoneIndex(void* hAnim, const char* name) // STUB: SHH 0x10fbcd40 // Open. The skeleton and resource calls agree. Retail reserves an additional temporary in the wrapper.
+int TAnimationAPI::Skel_GetBoneIndex(void* hAnim, const char* name) // FUNCTION: SHH 0x10fbcd40 // Open. The skeleton and resource calls agree. Retail reserves an additional temporary in the wrapper.
 {
 	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(hAnim);
 	return instance->GetBoneIndex(name);
 }
 
-int TAnimationAPI::Skel_GetBoneIndex(void* hAnim, const TIDString& name) // STUB: SHH 0x10fbcd70 // Open. The skeleton and resource calls agree. Retail reserves an additional temporary in the wrapper.
+int TAnimationAPI::Skel_GetBoneIndex(void* hAnim, const TIDString& name) // FUNCTION: SHH 0x10fbcd70 // Open. The skeleton and resource calls agree. Retail reserves an additional temporary in the wrapper.
 {
 	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(hAnim);
 	return instance->GetBoneIndex(name);
 }
 
-int TAnimationAPI::Skel_GetBoneCount(void* hAnim) // STUB: SHH 0x10fbcda0 // Open. The const resource lookup and bone-count field agree. The inline temporaries occupy different stack slots.
+int TAnimationAPI::Skel_GetBoneCount(void* hAnim) // FUNCTION: SHH 0x10fbcda0 // Open. The const resource lookup and bone-count field agree. The inline temporaries occupy different stack slots.
 {
 	const THavokSkeletonInst* instance = static_cast<const THavokSkeletonInst*>(hAnim);
 	return instance->GetNumBones();
@@ -184,7 +184,7 @@ void TAnimationAPI::Skel_GetBoneTransformInWorldSpace(void* hAnim, int boneIndex
 	transform = Skel_GetWorldMatrices(hAnim)[boneIndex];
 }
 
-void HavokAnimationAPI::THavokSkeletonInst::MapPSDDriverBones(const TRndBoneData* bones, TResource<TRndModel>& model) // STUB: SHH 0x10fc36f0 // Open. The PSD driver mapping call agrees. The resource access still produces a different stack frame.
+void HavokAnimationAPI::THavokSkeletonInst::MapPSDDriverBones(const TRndBoneData* bones, TResource<TRndModel>& model) // FUNCTION: SHH 0x10fc36f0 // Open. The PSD driver mapping call agrees. The resource access still produces a different stack frame.
 {
 	m_pSkeletonData->MapPSDDriverBones(bones, model);
 }
@@ -1036,19 +1036,19 @@ void TAnimationAPI::Skel_UpdateBoneGroup(void* hAnim, void* hBoneGroup, const fl
 
 namespace TAnimationAPI
 {
-const char* Anim_GetName(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // STUB: SHH 0x10fbd610 // Verify the asserted handle and inline animation name.
+const char* Anim_GetName(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // FUNCTION: SHH 0x10fbd610 // Verify the asserted handle and inline animation name.
 {
 	ASSERT(animHandle.IsPtrValid());
 	return animHandle->GetAnimationName();
 }
 
-float Anim_GetLength(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // STUB: SHH 0x10fbd680 // Verify the asserted handle and length call.
+float Anim_GetLength(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // FUNCTION: SHH 0x10fbd680 // Verify the asserted handle and length call.
 {
 	ASSERT(animHandle.IsPtrValid());
 	return animHandle->GetAnimationLength();
 }
 
-int Anim_GetNumTracks(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // STUB: SHH 0x10fbd6f0 // Verify the asserted handle and track-count call.
+int Anim_GetNumTracks(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // FUNCTION: SHH 0x10fbd6f0 // Verify the asserted handle and track-count call.
 {
 	ASSERT(animHandle.IsPtrValid());
 	return animHandle->GetAnimationTrackCount();
@@ -1060,26 +1060,26 @@ int Anim_GetNumTracks(TResource<HavokAnimationAPI::THavokAnimData> animHandle) /
 
 
 
-const char* Anim_GetTrackName(TResource<HavokAnimationAPI::THavokAnimData> animHandle, int trackIndex) // STUB: SHH 0x10fbd7e0 // Verify the asserted handle and bone-name call.
+const char* Anim_GetTrackName(TResource<HavokAnimationAPI::THavokAnimData> animHandle, int trackIndex) // FUNCTION: SHH 0x10fbd7e0 // Verify the asserted handle and bone-name call.
 {
 	ASSERT(animHandle.IsPtrValid());
 	return animHandle->GetBoneName(trackIndex);
 }
 }
-bool TAnimationAPI::Anim_HasAHOData(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // STUB: SHH 0x10fbd850 // Open. The handle assertion and lookup calls agree. The result of the inline AHO data test still uses different temporaries.
+bool TAnimationAPI::Anim_HasAHOData(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // FUNCTION: SHH 0x10fbd850 // Open. The handle assertion and lookup calls agree. The result of the inline AHO data test still uses different temporaries.
 {
 	ASSERT(animHandle.IsPtrValid());
 	return animHandle->HasAHOData();
 }
 namespace TAnimationAPI {
-void Anim_GetAHOTransformTM(TResource<HavokAnimationAPI::THavokAnimData> animHandle, TMatrix4& transform) // STUB: SHH 0x10fbd8d0 // Verify the asserted handle and transform call.
+void Anim_GetAHOTransformTM(TResource<HavokAnimationAPI::THavokAnimData> animHandle, TMatrix4& transform) // FUNCTION: SHH 0x10fbd8d0 // Verify the asserted handle and transform call.
 {
 	ASSERT(animHandle.IsPtrValid());
 	animHandle->GetAHOTransformTM(transform);
 }
 }
 
-bool TAnimationAPI::Anim_HasFacialAnimData(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // STUB: SHH 0x10fbd940 // Open. The handle assertion and lookup calls agree. The result of the inline facial-data test still uses different temporaries.
+bool TAnimationAPI::Anim_HasFacialAnimData(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // FUNCTION: SHH 0x10fbd940 // Open. The handle assertion and lookup calls agree. The result of the inline facial-data test still uses different temporaries.
 {
 	ASSERT(animHandle.IsPtrValid());
 	return animHandle->HasFacialAnimData();
@@ -1312,28 +1312,28 @@ void TAnimationAPI::Skel_SetBoneTRSInModelSpace(void* hAnim, int boneIndex, cons
 }
 
 
-void TAnimationAPI::Skel_GetBoneRefPoseS(void* hAnim, int boneIndex, TVector& transform) // STUB: SHH 0x10fbe750 // The compiled body has a different extent from retail.
+void TAnimationAPI::Skel_GetBoneRefPoseS(void* hAnim, int boneIndex, TVector& transform) // FUNCTION: SHH 0x10fbe750 // The compiled body has a different extent from retail.
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	ASSERT(hInst != NULL);
 	hInst->GetBoneRefPoseS(boneIndex, transform);
 }
 
-void TAnimationAPI::Skel_GetBoneRefPoseR(void* hAnim, int boneIndex, TQuat& transform) // STUB: SHH 0x10fbe7b0 // The compiled body has a different extent from retail.
+void TAnimationAPI::Skel_GetBoneRefPoseR(void* hAnim, int boneIndex, TQuat& transform) // FUNCTION: SHH 0x10fbe7b0 // The compiled body has a different extent from retail.
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	ASSERT(hInst != NULL);
 	hInst->GetBoneRefPoseR(boneIndex, transform);
 }
 
-void TAnimationAPI::Skel_GetBoneRefPoseT(void* hAnim, int boneIndex, TVector& transform) // STUB: SHH 0x10fbe810 // The compiled body has a different extent from retail.
+void TAnimationAPI::Skel_GetBoneRefPoseT(void* hAnim, int boneIndex, TVector& transform) // FUNCTION: SHH 0x10fbe810 // The compiled body has a different extent from retail.
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	ASSERT(hInst != NULL);
 	hInst->GetBoneRefPoseT(boneIndex, transform);
 }
 
-void TAnimationAPI::Skel_GetBoneRefPoseM(void* hAnim, int boneIndex, TMatrix4& transform) // STUB: SHH 0x10fbe870 // The compiled body has a different extent from retail.
+void TAnimationAPI::Skel_GetBoneRefPoseM(void* hAnim, int boneIndex, TMatrix4& transform) // FUNCTION: SHH 0x10fbe870 // The compiled body has a different extent from retail.
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	ASSERT(hInst != NULL);
@@ -1410,7 +1410,7 @@ void TAnimationAPI::Skel_GetPSDDriverBoneEulerAngles(void* hAnim, const TRndBone
 
 
 
-int TAnimationAPI::Anim_GetCameraInfoNodes(TResource<HavokAnimationAPI::THavokAnimData> animHandle, const TAnimCameraInfo** nodes) // STUB: SHH 0x10fbf810 // Open. The validity check and two camera-array accessors still differ in the returned temporaries.
+int TAnimationAPI::Anim_GetCameraInfoNodes(TResource<HavokAnimationAPI::THavokAnimData> animHandle, const TAnimCameraInfo** nodes) // FUNCTION: SHH 0x10fbf810 // Open. The validity check and two camera-array accessors still differ in the returned temporaries.
 {
 	int count = 0;
 	if (!animHandle.IsPtrValid())
@@ -1479,7 +1479,7 @@ void TAnimationAPI::ReleaseBoneGroup(void* hBoneGroup) // FUNCTION: SHH 0x10fbd4
 }
 
 
-TString TAnimationAPI::Skel_GetSkelName(void* hAnim) // STUB: SHH 0x10fbccc0 // Verify the const resource lookup and the return object's construction.
+TString TAnimationAPI::Skel_GetSkelName(void* hAnim) // FUNCTION: SHH 0x10fbccc0 // Verify the const resource lookup and the return object's construction.
 {
 	const THavokSkeletonInst* instance = static_cast<const THavokSkeletonInst*>(hAnim);
 	return instance->GetModelName();

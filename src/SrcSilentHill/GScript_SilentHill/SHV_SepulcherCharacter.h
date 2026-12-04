@@ -12,11 +12,11 @@ struct TVector;
 struct GSound;
 struct char_script_Sepulcher : public char_script_Nightmare
 {
-	SCRIPT_RTTI_DECLARE(char_script_Sepulcher, char_script_Nightmare) // STUB: SHH 0x10a69e20 // STUB: SHH 0x10a69e50 // STUB: SHH 0x10a69ed0 // STUB: SHH 0x10a69f00
+	SCRIPT_RTTI_DECLARE(char_script_Sepulcher, char_script_Nightmare) // FUNCTION: SHH 0x10a69e20 // FUNCTION: SHH 0x10a69e50 // FUNCTION: SHH 0x10a69ed0 // FUNCTION: SHH 0x10a69f00
 	typedef char_script_Nightmare parent;
 	char_script_Sepulcher(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x10a69d50
-	virtual const char* GetScriptName() const { return "Sepulcher"; } // STUB: SHH 0x10a69f20
-	virtual void GetHierarchyNames(TArray<char const *>& names) // STUB: SHH 0x10a69f40
+	virtual const char* GetScriptName() const { return "Sepulcher"; } // FUNCTION: SHH 0x10a69f20
+	virtual void GetHierarchyNames(TArray<char const *>& names) // FUNCTION: SHH 0x10a69f40
 	{
 		names.Add("Sepulcher"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.Add("base");
 	}
@@ -65,7 +65,7 @@ struct char_script_Sepulcher : public char_script_Nightmare
 	int GA_SP_GrappleStruggleLoop_CAM;
 	int GA_SP_GrappleFinisher_CAM;
 	int GA_SP_GrappleRelease_CAM;
-	virtual void InitLocals() // STUB: SHH 0x10a69fc0
+	virtual void InitLocals() // FUNCTION: SHH 0x10a69fc0
 	{
 		parent::InitLocals();
 		tAttackTimer = 0;

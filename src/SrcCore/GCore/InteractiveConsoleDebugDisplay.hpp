@@ -96,7 +96,7 @@ inline bool TInteractiveConsoleDebugDisplay::HasInputBeenUsed() const
 	return m_bInputUsed;
 }
 
-inline void TInteractiveConsoleDebugDisplay::AddElementToMainGroup(TI_C_D_D_Element* element) // FUNCTION: SHH 0x1086b8e0
+inline void TInteractiveConsoleDebugDisplay::AddElementToMainGroup(TI_C_D_D_Element* element) // STUB: SHH 0x1086b8e0
 {
 	if (!m_pMainGroup)
 		CreateMainGroup(0);
