@@ -36,12 +36,12 @@ TLightFanFlare* TLightEffectTemplate::GetLightEffect() // FUNCTION: SHH 0x107ba6
 {
 	return &m_aLightEffect;
 }
-void TLightEffectTemplate::PreCache() // STUB: SHH 0x107ba630 // The temporary filenames and resource-manager calls use different lifetimes and stack slots.
+void TLightEffectTemplate::PreCache() // FUNCTION: SHH 0x107ba630
 {
 	m_aLightEffect.PreCache();
-	bool bExists = IStandard->base.pIF->pRes->QueryResourceExists(TFileName(m_meshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_MODEL);
+	bool bExists = IStandard->base.pIF->pRes->QueryResourceExists(static_cast<const TFileName&>(m_meshSpec.m_file.GetFile(REMOVE_EXT)), RESOURCETYPE_MODEL);
 	if (bExists)
-		IStandard->base.pIF->pRes->PreCache(TFileName(m_meshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_MODEL, 0);
+		IStandard->base.pIF->pRes->PreCache(static_cast<const TFileName&>(m_meshSpec.m_file.GetFile(REMOVE_EXT)), RESOURCETYPE_MODEL, 0);
 }
 
 

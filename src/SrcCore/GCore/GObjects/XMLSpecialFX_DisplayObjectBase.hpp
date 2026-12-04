@@ -72,12 +72,12 @@ struct DisplayObjectBase : public IDisplayObject
 		if (channel < 0 || channel >= XMLSpecialFXConstants::NUMBER_OF_CHANNELS)
 			return;
 
-		int currentChannel = GetHightestEnabledChannel();
+		int previousTarget = GetHightestEnabledChannel();
 		DisableChannel(channel);
-		int newChannel = GetHightestEnabledChannel();
+		int newTarget = GetHightestEnabledChannel();
 
-		if (currentChannel != newChannel)
-			SetupTransitionToChannel(newChannel);
+		if (previousTarget != newTarget)
+			SetupTransitionToChannel(newTarget);
 	}
 
 	virtual void PushNewState(const TXMLSpecialFX* pNewState, int channel)

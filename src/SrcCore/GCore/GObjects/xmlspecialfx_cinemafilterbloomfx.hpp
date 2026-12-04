@@ -131,7 +131,7 @@ inline void TCinemaFilterBloomFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUN
 	f.XML_Attr("BloomLuminanceThreshold", m_bloomLuminanceThreshold);
 }
 
-inline TXMLSpecialFX& TCinemaFilterBloomFX::operator=(const TXMLSpecialFX& otherEffect) // STUB: SHH 0x10363b30 // The shared AssertType asserts at line 115, retail uses line 121.
+inline TXMLSpecialFX& TCinemaFilterBloomFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x10363b30
 {
 	AssertType(otherEffect.GetType());
 	TXMLSpecialFX::operator=(otherEffect);
