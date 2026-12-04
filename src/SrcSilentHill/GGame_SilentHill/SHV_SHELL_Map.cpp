@@ -605,19 +605,19 @@ bool _UI::TUIMapScript::GetObjectPosition(IInstancePtr<IObject>, TVector&) // ST
 	return false;
 }
 
-bool _UI::TUIMapScript::GetObjectRotation(IInstancePtr<IObject>, const TVector&, float&) // STUB: SHH 0x10d9c200
+bool _UI::TUIMapScript::GetObjectRotation(IInstancePtr<IObject> pObject, const TVector& initialOrientation, float& rotation) // FUNCTION: SHH 0x10d9c200
 {
-	// statement
+	if (!m_pCurrentMapEntity)
+		return false;
 
+	m_pCurrentMapEntity->GetObjectRotation(pObject, initialOrientation, rotation);
 
-	// statement
+	if (IsMapHorizontal())
+	{
+		rotation += 90.0f;
+	}
 
-	// statement
-
-	// statement
-
-
-	return false;
+	return true;
 }
 
 bool _UI::TUIMapScript::IncrementCurrentIndex() // STUB: SHH 0x10d9c2b0
