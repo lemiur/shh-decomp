@@ -8,12 +8,12 @@
 #include "StdSimple.h"
 #include "CharScriptImplement.h"
 #include "ICharacter.h"
+#include "TInstRenderData.h"
 
-
-
-
-
-
+static inline TEInterface* IEngine()
+{
+	return IStandard->base.pIF;
+}
 
 
 
@@ -460,7 +460,7 @@ void TCommandManager::Reset() // FUNCTION: SHH 0x1010a060 // Verify the stream r
 	}
 }
 
-bool TCommandManager::GetActive(unsigned char stream) // STUB: SHH 0x1010a0b0 // Verify the device guards and enabled query.
+bool TCommandManager::GetActive(unsigned char stream) // FUNCTION: SHH 0x1010a0b0 // Verify the device guards and enabled query.
 {
 	if (stream >= INPUT_STREAM_COUNT || !m_InputStream[stream] ||
 		m_InputStream[stream]->m_device >= INPUT_DEVICE_COUNT || m_InputStream[stream]->m_bDevID == 0xFF)
@@ -468,7 +468,7 @@ bool TCommandManager::GetActive(unsigned char stream) // STUB: SHH 0x1010a0b0 //
 		return false;
 	}
 
-	TInputDevice* pDevice = IStandard->base.pIF->Input()->GetDevice(m_InputStream[stream]->m_device, m_InputStream[stream]->m_bDevID);
+	TInputDevice* pDevice = IEngine()->Input()->GetDevice(m_InputStream[stream]->m_device, m_InputStream[stream]->m_bDevID);
 	return pDevice && pDevice->IsEnabled();
 }
 
@@ -857,229 +857,82 @@ bool TCommandManager::GetActive(unsigned char stream) // STUB: SHH 0x1010a0b0 //
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TCommandManager::StopAllRumble() // STUB: SHH 0x1010cc60 // The this spill and the input temporary take each other's slots.
+bool TCommandManager::IsAnyMouseButtonDown() // FUNCTION: SHH 0x1010af30
 {
-	ClearAndDelete(m_dEffects);
-	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
+	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_MOUSE);
+	if (!numDevices)
+		return false;
+
+	if (!m_rgFrames)
+		return false;
+
+	unsigned char bDevID = 0;
+	do
 	{
-		if (m_InputStream[i])
+		TInputDevice* pDevice = IEngine()->Input()->GetDevice(INPUT_DEVICE_MOUSE, bDevID);
+		if (!pDevice)
+			continue;
+
+		const TInputData& data = m_rgFrames->m_rgdEvents[INPUT_DEVICE_MOUSE][bDevID];
+		if (data.MOUSE.ulButtons)
+			return true;
+	} while (bDevID++ < numDevices);
+
+	return false;
+}
+
+unsigned char TCommandManager::GetMouseButtonDown(unsigned char& bDevID) // FUNCTION: SHH 0x1010b010
+{
+	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_MOUSE);
+	if (!numDevices)
+		return false;
+
+	if (!m_rgFrames)
+		return false;
+
+	bDevID = 0;
+	do
+	{
+		TInputDevice* pDevice = IEngine()->Input()->GetDevice(INPUT_DEVICE_MOUSE, bDevID);
+		if (!pDevice)
+			continue;
+
+		const TInputData& data = m_rgFrames->m_rgdEvents[INPUT_DEVICE_MOUSE][bDevID];
+		for (unsigned char button = 0; button < 4; button++)
 		{
-			TEInterface* pIF = IStandard->base.pIF;
-			TIF_Input* pInput = pIF->Input();
-			pInput->SetMotorSpeed(m_InputStream[i]->m_device, m_InputStream[i]->m_bDevID, 0.0f, 0.0f);
+			if ((1 << button) & data.MOUSE.ulButtons)
+				return button;
 		}
-	}
+	} while (bDevID++ < numDevices);
+
+	return 0xFF;
+}
+
+bool TCommandManager::IsAnyControllerButtonDown() // FUNCTION: SHH 0x1010b140
+{
+	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_CONTROLLER);
+	if (!numDevices)
+		return false;
+
+	if (!m_rgFrames)
+		return false;
+
+	unsigned char bDevID = 0;
+	do
+	{
+		TInputDevice* pDevice = IEngine()->Input()->GetDevice(INPUT_DEVICE_CONTROLLER, bDevID);
+		if (!pDevice)
+			continue;
+
+		const TInputData& data = m_rgFrames->m_rgdEvents[INPUT_DEVICE_CONTROLLER][bDevID];
+		for (unsigned char button = 0; button < CONTROLLER_BUTTONS; button++)
+		{
+			if (data.CONTROLLER.m_rgrButtons[button])
+				return true;
+		}
+	} while (bDevID++ < numDevices);
+
+	return false;
 }
 
 
@@ -1110,87 +963,234 @@ void TCommandManager::StopAllRumble() // STUB: SHH 0x1010cc60 // The this spill 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TCommandManager::IsAnyControllerAxisMoving() // STUB: SHH 0x1010b3d0 // MAbs(int) in StdMathTrig.h gives neg and mask each other's slots; the rest matches.
+{
+	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_CONTROLLER);
+	if (!numDevices)
+		return false;
+	if (!m_rgFrames)
+		return false;
+
+	unsigned char bDevID = 0;
+	do
+	{
+		TInputDevice* pDevice = IEngine()->Input()->GetDevice(INPUT_DEVICE_CONTROLLER, bDevID);
+		if (!pDevice)
+			continue;
+
+		TInputFrame* pLastFrame = &IEngine()->Input()->m_previousFrame;
+		if (pLastFrame->m_rgdEvents[INPUT_DEVICE_CONTROLLER].Length() - 1 < bDevID)
+			return false;
+
+		const TInputData& prevData = pLastFrame->m_rgdEvents[INPUT_DEVICE_CONTROLLER][bDevID];
+		const TInputData& curData = m_rgFrames->m_rgdEvents[INPUT_DEVICE_CONTROLLER][bDevID];
+		if (MAbs(prevData.CONTROLLER.m_rJoyLX - curData.CONTROLLER.m_rJoyLX) > 10)
+			return true;
+		else if (MAbs(prevData.CONTROLLER.m_rJoyLY - curData.CONTROLLER.m_rJoyLY) > 10)
+			return true;
+		else if (MAbs(prevData.CONTROLLER.m_rJoyLZ - curData.CONTROLLER.m_rJoyLZ) > 10)
+			return true;
+		else if (MAbs(prevData.CONTROLLER.m_rJoyRX - curData.CONTROLLER.m_rJoyRX) > 10)
+			return true;
+		else if (MAbs(prevData.CONTROLLER.m_rJoyRY - curData.CONTROLLER.m_rJoyRY) > 10)
+			return true;
+		else if (MAbs(prevData.CONTROLLER.m_rJoyRZ - curData.CONTROLLER.m_rJoyRZ) > 10)
+			return true;
+	} while (bDevID++ < numDevices);
+
+	return false;
+}
+
+unsigned char TCommandManager::GetControllerAxisMoving(unsigned char& bDevID) // STUB: SHH 0x1010b6f0 // MAbs(int) in StdMathTrig.h gives neg and mask each other's slots; the rest matches.
+{
+	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_CONTROLLER);
+	if (!numDevices)
+		return false;
+	if (!m_rgFrames)
+		return false;
+
+	bDevID = 0;
+	do
+	{
+		TInputDevice* pDevice = IEngine()->Input()->GetDevice(INPUT_DEVICE_CONTROLLER, bDevID);
+		if (!pDevice)
+			continue;
+
+		TInputFrame* pLastFrame = &IEngine()->Input()->m_previousFrame;
+		if (pLastFrame->m_rgdEvents[INPUT_DEVICE_CONTROLLER].Length() - 1 < bDevID)
+			return false;
+
+		const TInputData& prevData = pLastFrame->m_rgdEvents[INPUT_DEVICE_CONTROLLER][bDevID];
+		const TInputData& curData = m_rgFrames->m_rgdEvents[INPUT_DEVICE_CONTROLLER][bDevID];
+		if (MAbs(prevData.CONTROLLER.m_rJoyLX - curData.CONTROLLER.m_rJoyLX) > 10)
+			return 0;
+		else if (MAbs(prevData.CONTROLLER.m_rJoyLY - curData.CONTROLLER.m_rJoyLY) > 10)
+			return 1;
+		else if (MAbs(prevData.CONTROLLER.m_rJoyLZ - curData.CONTROLLER.m_rJoyLZ) > 10)
+			return 2;
+		else if (MAbs(prevData.CONTROLLER.m_rJoyRX - curData.CONTROLLER.m_rJoyRX) > 10)
+			return 3;
+		else if (MAbs(prevData.CONTROLLER.m_rJoyRY - curData.CONTROLLER.m_rJoyRY) > 10)
+			return 4;
+		else if (MAbs(prevData.CONTROLLER.m_rJoyRZ - curData.CONTROLLER.m_rJoyRZ) > 10)
+			return 5;
+	} while (bDevID++ < numDevices);
+
+	return CONTROLLER_AXES;
+}
+
+
+
+
+
+
+
+
+
+
+
+bool TCommandManager::IsMouseMovingLeft() // FUNCTION: SHH 0x1010ba40
+{
+	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_MOUSE);
+	if (!numDevices)
+		return false;
+	if (!m_rgFrames)
+		return false;
+
+	unsigned char bDevID = 0;
+	do
+	{
+		TInputDevice* pDevice = IEngine()->Input()->GetDevice(INPUT_DEVICE_MOUSE, bDevID);
+		if (!pDevice)
+			continue;
+
+		TInputFrame* pLastFrame = &IEngine()->Input()->m_previousFrame;
+		if (pLastFrame->m_rgdEvents[INPUT_DEVICE_MOUSE].Length() - 1 < bDevID)
+			return false;
+
+		const TInputData& data = m_rgFrames->m_rgdEvents[INPUT_DEVICE_MOUSE][bDevID];
+		if (data.MOUSE.lAxisX < 0)
+			return true;
+	} while (bDevID++ < numDevices);
+
+	return false;
+}
+
+bool TCommandManager::IsMouseMovingRight() // FUNCTION: SHH 0x1010bb70
+{
+	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_MOUSE);
+	if (!numDevices)
+		return false;
+	if (!m_rgFrames)
+		return false;
+
+	unsigned char bDevID = 0;
+	do
+	{
+		TInputDevice* pDevice = IEngine()->Input()->GetDevice(INPUT_DEVICE_MOUSE, bDevID);
+		if (!pDevice)
+			continue;
+
+		TInputFrame* pLastFrame = &IEngine()->Input()->m_previousFrame;
+		if (pLastFrame->m_rgdEvents[INPUT_DEVICE_MOUSE].Length() - 1 < bDevID)
+			return false;
+
+		const TInputData& data = m_rgFrames->m_rgdEvents[INPUT_DEVICE_MOUSE][bDevID];
+		if (data.MOUSE.lAxisX > 0)
+			return true;
+	} while (bDevID++ < numDevices);
+
+	return false;
+}
+
+bool TCommandManager::IsKeyBoardKeyDown(unsigned char key) // FUNCTION: SHH 0x1010bca0
+{
+	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_KEYBOARD);
+	if (!numDevices)
+		return false;
+	if (!m_rgFrames)
+		return false;
+
+	unsigned char bDevID = 0;
+	do
+	{
+		TInputDevice* pDevice = IEngine()->Input()->GetDevice(INPUT_DEVICE_KEYBOARD, bDevID);
+		if (!pDevice)
+			continue;
+
+		const TInputData& data = m_rgFrames->m_rgdEvents[INPUT_DEVICE_KEYBOARD][bDevID];
+		if (data.IsKeyDown(key))
+			return true;
+	} while (bDevID++ < numDevices);
+
+	return false;
+}
+
+bool TCommandManager::IsAnyKeyboardKeyDown() // FUNCTION: SHH 0x1010bdc0
+{
+	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_KEYBOARD);
+	if (!numDevices)
+		return false;
+	if (!m_rgFrames)
+		return false;
+
+	unsigned char bDevID = 0;
+	do
+	{
+		TInputDevice* pDevice = IEngine()->Input()->GetDevice(INPUT_DEVICE_KEYBOARD, bDevID);
+		if (!pDevice)
+			continue;
+
+		const TInputData& data = m_rgFrames->m_rgdEvents[INPUT_DEVICE_KEYBOARD][bDevID];
+		for (unsigned char i = 0; i < 32; i++)
+		{
+			if (data.KEYBOARD.m_rgcKeys[i])
+				return true;
+		}
+	} while (bDevID++ < numDevices);
+
+	return false;
+}
+
+unsigned char TCommandManager::GetKeyboardKeyDown(unsigned char& bDevID) // FUNCTION: SHH 0x1010bec0
+{
+	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_KEYBOARD);
+	if (!numDevices)
+		return false;
+	if (!m_rgFrames)
+		return false;
+
+	bDevID = 0;
+	do
+	{
+		TInputDevice* pDevice = IEngine()->Input()->GetDevice(INPUT_DEVICE_KEYBOARD, bDevID);
+		if (!pDevice)
+			continue;
+
+		const TInputData& data = m_rgFrames->m_rgdEvents[INPUT_DEVICE_KEYBOARD][bDevID];
+		// An unsigned char key is always below MAX_NUM_KEYS, so this loop only ends through the return.
+		for (unsigned char key = 0; key < MAX_NUM_KEYS; key++)
+		{
+			if (data.IsKeyDown(key))
+				return key;
+		}
+	} while (bDevID++ < numDevices);
+
+	return 0xFF;
+}
+void TCommandManager::StopAllRumble() // STUB: SHH 0x1010cc60 // The this spill and the input temporary take each other's slots.
+{
+	ClearAndDelete(m_dEffects);
+	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
+	{
+		if (m_InputStream[i])
+		{
+			TEInterface* pIF = IStandard->base.pIF;
+			TIF_Input* pInput = pIF->Input();
+			pInput->SetMotorSpeed(m_InputStream[i]->m_device, m_InputStream[i]->m_bDevID, 0.0f, 0.0f);
+		}
+	}
+}
 
 void TCommandManager::FlushCommand(unsigned char stream, unsigned char command, bool fBlock) // FUNCTION: SHH 0x1010d1d0
 {
@@ -1232,12 +1232,12 @@ int SortEffectsByForce(TRumble* const* pOne, TRumble* const* pTwo) // STUB: SHH 
 	return 0;
 }
 
-void TCommandManager::SetRumbleDirect(unsigned char stream, float motor1, float motor2) // STUB: SHH 0x1010d320 // Verify enable guards and motor arguments.
+void TCommandManager::SetRumbleDirect(unsigned char stream, float motor1, float motor2) // STUB: SHH 0x1010d320 // The virtual call through IEngine()->Input() copies an extra this temporary that retail does not have.
 {
-	if (IStandard->base.pIF->pDynamicParams->rumble && IStandard->base.pIF->pDynamicParams->rumbleScale > 0.0)
-	{
-		IStandard->base.pIF->Input()->SetMotorSpeed(m_InputStream[stream]->m_device, m_InputStream[stream]->m_bDevID, motor1, motor2);
-	}
+	if (!IStandard->base.pIF->pDynamicParams->rumble || IStandard->base.pIF->pDynamicParams->rumbleScale <= 0.0)
+		return;
+
+	IEngine()->Input()->SetMotorSpeed(m_InputStream[stream]->m_device, m_InputStream[stream]->m_bDevID, motor1, motor2);
 }
 
 
@@ -1657,39 +1657,39 @@ float TCommandManager::CommandAmount(unsigned char stream, unsigned char command
 
 
 
+bool TCommandManager::PlayRumble(unsigned char stream, TRumble* pRumble) // FUNCTION: SHH 0x1010ca90
+{
+	if (!IStandard->base.pIF->pDynamicParams->rumble || IStandard->base.pIF->pDynamicParams->rumbleScale == 0.0f || stream >= INPUT_STREAM_COUNT)
+		return false;
 
 
+	ASSERT(pRumble);
 
+	unsigned char device = m_InputStream[stream]->m_device;
+	unsigned char bDevID = m_InputStream[stream]->m_bDevID;
 
+	pRumble->m_stream = stream;
+	pRumble->m_device = device;
+	pRumble->m_bDevID = bDevID;
+	pRumble->Init();
 
+	m_dEffects.Add(pRumble);
+	return true;
+}
 
+bool TCommandManager::StopRumble(unsigned char stream, const char* pName) // FUNCTION: SHH 0x1010cb80
+{
+	for (int i = m_dEffects.Length() - 1; i >= 0; --i)
+	{
+		if (!StrICmp(*m_dEffects[i]->m_name, pName))
+		{
+			delete m_dEffects[i];
+			m_dEffects.Remove(i);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -2514,26 +2514,26 @@ void TRumbleSine::ComputeForce() // STUB: SHH 0x10110620 // Verify the PC four-s
 		break;
 	}
 }
-void TCommandManager::SetSaturationZone(float SaturationZone) // STUB: SHH 0x10110750 // Verify input accessor expansion and the guarded setter.
+void TCommandManager::SetSaturationZone(float SaturationZone) // FUNCTION: SHH 0x10110750 // Verify input accessor expansion and the guarded setter.
 {
 	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
 	{
 		if (m_InputStream[i] && m_InputStream[i]->m_device < INPUT_DEVICE_COUNT && m_InputStream[i]->m_bDevID != 0xFF)
 		{
-			TInputDevice* pDevice = IStandard->base.pIF->Input()->GetDevice(m_InputStream[i]->m_device, m_InputStream[i]->m_bDevID);
+			TInputDevice* pDevice = IEngine()->Input()->GetDevice(m_InputStream[i]->m_device, m_InputStream[i]->m_bDevID);
 			if (pDevice)
 				pDevice->SetSaturationZone(SaturationZone);
 		}
 	}
 }
 
-void TCommandManager::SetDeadZone(float DeadZone) // STUB: SHH 0x10110830 // Verify input accessor expansion and the guarded setter.
+void TCommandManager::SetDeadZone(float DeadZone) // FUNCTION: SHH 0x10110830 // Verify input accessor expansion and the guarded setter.
 {
 	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
 	{
 		if (m_InputStream[i] && m_InputStream[i]->m_device < INPUT_DEVICE_COUNT && m_InputStream[i]->m_bDevID != 0xFF)
 		{
-			TInputDevice* pDevice = IStandard->base.pIF->Input()->GetDevice(m_InputStream[i]->m_device, m_InputStream[i]->m_bDevID);
+			TInputDevice* pDevice = IEngine()->Input()->GetDevice(m_InputStream[i]->m_device, m_InputStream[i]->m_bDevID);
 			if (pDevice)
 				pDevice->SetDeadZone(DeadZone);
 		}
@@ -2589,31 +2589,31 @@ void IToggleCharacterInputDisable::Trigger() // FUNCTION: SHH 0x10110ac0
 	ToggleCharacterInput();
 }
 
+void IToggleCharacterInputDisable::ToggleCharacterInput() // FUNCTION: SHH 0x10110ae0
+{
+	if (m_pTarget.GetPtr() == 0)
+	{
+		Warning(WARNING_LevelDesign, TString("%s not linked to a valid target.", m_instanceName.ToCharPtr()));
+		return;
+	}
+
+	ICharacter* pCharacter = static_cast<ICharacter*>(m_pTarget.GetPtr());
+
+	if (!pCharacter)
+	{
+		Warning(WARNING_LevelDesign, TString("%s not linked to an ICharacter.", m_instanceName.ToCharPtr()));
+		return;
+	}
 
 
+	unsigned char stream = pCharacter->inputId;
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(stream, m_bLockInput, true);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_bLockInput)
+		m_bLockInput = false;
+	else
+		m_bLockInput = true;
+}
 // IToggleCharacterInputDisable::Prop_Serialize
 void IToggleCharacterInputDisable::Prop_Serialize() // FUNCTION: SHH 0x10110ce0
 {
@@ -2632,18 +2632,361 @@ void IToggleCharacterInputDisable::Prop_Serialize() // FUNCTION: SHH 0x10110ce0
 
 }
 
+void IToggleCharacterInputDisable::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10110dc0
+{
+	IEntity::SlayEd_QueryDrawInfo(dList);
 
+	dList.Add(new TInstRenderDataLink(this, m_pTarget, TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
 
-
-
-
-
-
+}
 // IToggleCharacterInputDisable::SlayEd_QueryDrawSpriteID
 const char* IToggleCharacterInputDisable::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10110f20
 {
 	return "toggleinput";
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// The eight 45-degree stick sectors GetSector sorts an angle into; sector 0 wraps through zero degrees.
+struct TSector
+{
+	float rAngleMin;
+	float rAngleMax;
+};
+
+// GLOBAL: SHH 0x118e2ef0
+static TSector g_rgSectorTable[8] =
+{
+	{ 337.5f, 22.5f }, { 22.5f, 67.5f }, { 67.5f, 112.5f }, { 112.5f, 157.5f },
+	{ 157.5f, 202.5f }, { 202.5f, 247.5f }, { 247.5f, 292.5f }, { 292.5f, 337.5f },
+};
+
+bool TCommandManager::GetStreamDeviceInfo(unsigned char stream, unsigned char* pDevice, unsigned char* pbDevID) // FUNCTION: SHH 0x1010f150
+{
+	ASSERT(pDevice);
+	ASSERT(pbDevID);
+	ASSERT(stream < INPUT_STREAM_COUNT);
+
+	if (!m_InputStream[stream])
+		return false;
+
+	*pDevice = m_InputStream[stream]->m_device;
+	*pbDevID = m_InputStream[stream]->m_bDevID;
+
+	return true;
+}
+
+unsigned int TCommandManager::GetSector(float rAngle) // FUNCTION: SHH 0x1010f240
+{
+
+	if (rAngle > g_rgSectorTable[0].rAngleMin)
+		return 0;
+
+	for (int i = 0; i < 8; ++i)
+	{
+		if (rAngle <= g_rgSectorTable[i].rAngleMax)
+			return i;
+	}
+
+	// Every angle from 0 to 360 falls in a sector, so only a bad angle gets here.
+
+	ASSERT(0);
+	return 0;
+}
+
+
+// Each binding-name table ends in an invalid entry, which an out-of-range binding reads.
+const char* TCommandManager::GetObjectBindString(unsigned char eObject, unsigned char bBinding) // FUNCTION: SHH 0x1010f3f0
+{
+	if (eObject == INPUT_OBJECT_KEY)
+	{
+		if (bBinding >= 222)
+			return GetBindKeysStringArray()[222];
+		return GetBindKeysStringArray()[bBinding];
+	}
+	else if (eObject == INPUT_OBJECT_AXIS)
+	{
+		if (bBinding >= CONTROLLER_AXES)
+			return GetBindAxesStringArray()[CONTROLLER_AXES];
+		return GetBindAxesStringArray()[bBinding];
+	}
+	else if (eObject == INPUT_OBJECT_BUTTON)
+	{
+		if (bBinding >= CONTROLLER_BUTTONS)
+			return GetBindButtonsStringArray()[CONTROLLER_BUTTONS];
+		return GetBindButtonsStringArray()[bBinding];
+	}
+
+	return 0;
+}
+
+const char* TCommandManager::GetPrettyObjectBindString(unsigned char eObject, unsigned char bBinding) // FUNCTION: SHH 0x1010f490
+{
+	if (eObject == INPUT_OBJECT_KEY)
+	{
+		if (bBinding >= 222)
+			return GetBindPrettyKeysStringArray()[222];
+		return GetBindPrettyKeysStringArray()[bBinding];
+	}
+	else if (eObject == INPUT_OBJECT_AXIS)
+	{
+		if (bBinding >= CONTROLLER_AXES)
+			return GetBindPrettyAxesStringArray()[CONTROLLER_AXES];
+		return GetBindPrettyAxesStringArray()[bBinding];
+	}
+	else if (eObject == INPUT_OBJECT_BUTTON)
+	{
+		if (bBinding >= CONTROLLER_BUTTONS)
+			return GetBindPrettyButtonsStringArray()[CONTROLLER_BUTTONS];
+		return GetBindPrettyButtonsStringArray()[bBinding];
+	}
+
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TRumbleRamp::Init() // FUNCTION: SHH 0x1010f990
+{
+	ASSERT(m_ulDuration);
+	ASSERT(m_ulSamplePeriod);
+
+	TRumble::Init();
+
+
+	m_rForceStep = (m_rEnd - m_rStart) / (static_cast<float>(m_ulDuration) / m_ulSamplePeriod);
+	m_rForce = m_rStart;
+}
+
 
 #include "StdDynArray.hpp"
 #include "IInstance.h"
@@ -2780,9 +3123,9 @@ template void TArray<TCommandBinding>::Erase(TCommandBinding*, TCommandBinding*)
 // FUNCTION: SHH 0x101179c0 ?Erase@?$TArray@UTCommandConfigRecord@@@@QAEXPAUTCommandConfigRecord@@0@Z
 template void TArray<TCommandConfigRecord>::Erase(TCommandConfigRecord*, TCommandConfigRecord*);
 
-// STUB: SHH 0x10110ae0 // Character command-stream state and the input-toggle branches remain open.
+
 // FUNCTION: SHH 0x10114130 ??1TRumble@@QAE@XZ // Verify the implicit rumble destructor emitted by the derived effects.
-// STUB: SHH 0x10110dc0 // Draw-info construction and the target marker remain open.
+
 // FUNCTION: SHH 0x101141a0 ?GetTypeInfo@IToggleCharacterInputDisable@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x101141d0 ?IsTypeOf@IToggleCharacterInputDisable@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101142e0 ?GetParentTypeInfo@IToggleCharacterInputDisable@@UBE?AUTTypeInfoPrim@@XZ
@@ -2807,182 +3150,74 @@ template void TArray<TCommandConfigRecord>::Erase(TCommandConfigRecord*, TComman
 // FUNCTION: SHH 0x10117f90 ??_E?$TScriptDefTemplate@UTCommandManager@@@@UAEPAXI@Z
 
 // Inherited inline virtuals and helpers owned by CommandManager.obj:
-// STUB: SHH 0x101130a0 ?Prop_ConstructDefaults@IInstance@@UAEXXZ
-// STUB: SHH 0x101130b0 ?XML_ConstructDefaults@IInstance@@UAEXXZ
-// STUB: SHH 0x101130c0 ?PreCache@IInstance@@UAEXXZ
-// STUB: SHH 0x101130d0 ?PreCacheForLevelSpecificSingleton@IInstance@@UAEXXZ
-// STUB: SHH 0x101130e0 ?InitLevelLoaded@IInstance@@UAEXXZ
-// STUB: SHH 0x101130f0 ?SlayEd_Init@IInstance@@UAEXXZ
-// STUB: SHH 0x10113100 ?SlayEd_Trigger@IInstance@@UAEXXZ
-// STUB: SHH 0x10113110 ?SlayEd_Select@IInstance@@UAEX_N@Z
-// STUB: SHH 0x10113120 ?GetDuplicationScriptDef@IInstance@@UAEPAUTScriptDef@@XZ
-// STUB: SHH 0x10113140 ?GetID@IInstance@@UBEHXZ
-// STUB: SHH 0x10113160 ?QueryInputStreamId@IInstance@@UAEHXZ
-// STUB: SHH 0x10113180 ?Event_Sleep@IObject@@UAEXXZ
-// STUB: SHH 0x10113190 ?Event_Wake@IObject@@UAEXXZ
-// STUB: SHH 0x101131a0 ?ReceiveMessage@IObject@@UAEXPAUTTriggerMessage@@@Z
-// STUB: SHH 0x101131b0 ?QueryMessages@IObject@@UAEXAAU?$TArray@UTString@@@@@Z
-// STUB: SHH 0x101131c0 ?RenderSetup@IObject@@UAEXABUTGTickParams@@@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // STUB: SHH 0x101131d0 ?Render_QueryDebugColor@IObject@@UBE?AUTRGBA@@XZ
-// STUB: SHH 0x10113240 ?Mesh_Get@IObject@@UAE_NAAPAUTGMMeshSpec@@AAPAUTGMMesh@@@Z
-// STUB: SHH 0x10113260 ?UpdateCamera@IObject@@UAE_NAAUTMatrix4@@@Z
-// STUB: SHH 0x10113280 ?SlayEd_Link@IObject@@UAEXPAUIInstance@@@Z
-// STUB: SHH 0x10113290 ?SlayEd_IsChainable@IObject@@UBE_NXZ
-// STUB: SHH 0x101132a0 ?SlayEd_IsLinkable@IObject@@UBE_NXZ
-// STUB: SHH 0x101132d0 ?SlayEd_AlignToGround@IObject@@UBE_NXZ
-// STUB: SHH 0x101132e0 ?SlayEd_QueryIsCamera@IObject@@UBE_NXZ
-// STUB: SHH 0x101132f0 ?SlayEd_BorrowData@IObject@@UAE_NPAU1@@Z
-// STUB: SHH 0x10113310 ?SlayEd_ManagerFinishStripping@IObject@@UAEXXZ
-// STUB: SHH 0x10113320 ?SlayEd_CanBeStreamed@IObject@@UAE_NXZ
+
+
+
+
+
+
+
+
+
+
 // STUB: SHH 0x10113330 ?GetName@IObject@@UBEPBDXZ
-// STUB: SHH 0x10113360 ?GetAttackOwningCharacter@IObject@@UBEPAUICharacter@@XZ
-// STUB: SHH 0x10113370 ?QueryReactionClassify@IObject@@UBE_NAAU?$TArray@UTString@@@@@Z
-// STUB: SHH 0x10113390 ?QueryAttackerClassify@IObject@@UBE_NAAU?$TArray@UTString@@@@@Z
-// STUB: SHH 0x101133b0 ?Event_HearNoise@IObject@@UAEXAAUTEventParams_HearNoise@@@Z
-// STUB: SHH 0x101133c0 ?Event_TakeDamage@IObject@@UAEXAAUTEventParams_TakeDamage@@@Z
-// STUB: SHH 0x101133d0 ?Event_ObjectRemoved@IObject@@UAEXXZ
-// STUB: SHH 0x101133e0 ?Event_Timer@IObject@@UAE_NABUTEventParams_Timer@@@Z
-// STUB: SHH 0x10113400 ?Event_GainChild@IObject@@UAEXABUTEventParams_GainChild@@@Z
-// STUB: SHH 0x10113410 ?Event_ChunkDamage@IObject@@UAEXPAUTChunk@ChunkSystem@@AAUTEventParams_TakeDamage@@@Z
-// STUB: SHH 0x10113420 ?Event_ChangeSector@IObject@@UAEXPBUISectorInfo@@0@Z
-// STUB: SHH 0x10113430 ?Event_PostPhysics@IObject@@UAEXAAUTEventParams_PostPhysics@@@Z
-// STUB: SHH 0x10113440 ?Event_ActivatedByPhysics@IObject@@UAEXXZ
-// STUB: SHH 0x10113450 ?Event_DeactivatedByPhysics@IObject@@UAEXXZ
-// STUB: SHH 0x10113460 ?Event_Touch@IObject@@UAEXABUTEventParams_Touch@@@Z
-// STUB: SHH 0x10113470 ?Event_UnTouch@IObject@@UAEXABUTEventParams_UnTouch@@@Z
-// STUB: SHH 0x10113480 ?Event_ProcessProxyConstraints@IObject@@UAEXABV?$hkArray@UhkpRootCdPoint@@@@AAUhkpSimplexSolverInput@@@Z
-// STUB: SHH 0x10113490 ?Event_ProxyObjectInteraction@IObject@@UAEXABUhkpCharacterObjectInteractionEvent@@AAUhkpCharacterObjectInteractionResult@@@Z
-// STUB: SHH 0x101134a0 ?Event_PostProxyPhysics@IObject@@UAEXMAAUTVector@@@Z
-// STUB: SHH 0x101134b0 ?Event_PreProxyPhysics@IObject@@UAEXMAAUTVector@@0@Z
-// STUB: SHH 0x101134c0 ?IsExportable@IObject@@UBE_NXZ
-// STUB: SHH 0x101134d0 ?CleanupSingleton@IObject@@UAEXXZ
-// STUB: SHH 0x101134e0 ?Singleton_OnMapEvent@IObject@@UAEXPBDW4EMapEvent@1@I@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10113630 ?IsTypeOf@IObject@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101136b0 ?IsTypeOf@IInstance@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x10113730 ?IsTypeOf@TPropertyHandler@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101137b0 ?IsTypeOf@TDataInterface@@UBE_NUTTypeInfoPrim@@@Z
 // STUB: SHH 0x10113bf0 ??0TCommandFrame@@QAE@XZ
-// STUB: SHH 0x10114150 ?SlayEd_GetPlacementDistance@IEntity@@UAEIXZ
-// STUB: SHH 0x10114160 ?SlayEd_GetFlipState@IEntity@@UAE_NAA_N00@Z
-// STUB: SHH 0x10114180 ?SlayEd_SetFlipState@IEntity@@UAEX_N00@Z
-// STUB: SHH 0x10114190 ?GetAnimPreview@IEntity@@UAEPAUTAnimPreview@@XZ
+
+
+
+
 // FUNCTION: SHH 0x10114260 ?IsTypeOf@IEntity@@UBE_NUTTypeInfoPrim@@@Z
-// STUB: SHH 0x101145c0 ?IsTypeOf@TInstRenderData@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x101145c0 ?IsTypeOf@TInstRenderData@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x10116c20 ??$UninitializedCopy@PAUTTypeInfoPrim@@PAU1@@opt@@YAXPAUTTypeInfoPrim@@00@Z
 // FUNCTION: SHH 0x10117710 ??$Move@PAUTTypeInfoPrim@@PAU1@@opt@@YAXPAUTTypeInfoPrim@@00@Z
 // STUB: SHH 0x10117ad0 ?BuildDefaultName@TScriptDef@@UAE?AUTIDString@@H@Z
 // STUB: SHH 0x10117b20 ?BuildName@TInstanceManager@@SA?AUTIDString@@PBDH@Z
-
+// FUNCTION: SHH 0x101146b0 ??_GTInstRenderDataLink@@UAEPAXI@Z
 
 
 // STUB: SHH 0x10117c20 ?SetPersistent@TScriptDef@@UAEX_N@Z // Retail stores the flag at PC +0x134; the header follows the X360 layout, which puts it at +0x130.
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TRumbleRamp::Init() // FUNCTION: SHH 0x1010f990
-{
-	ASSERT(m_ulDuration);
-	ASSERT(m_ulSamplePeriod);
-
-	TRumble::Init();
-
-
-	m_rForceStep = (m_rEnd - m_rStart) / (static_cast<float>(m_ulDuration) / m_ulSamplePeriod);
-	m_rForce = m_rStart;
-}

@@ -1397,7 +1397,7 @@ void TI_C_D_D_FieldUnit::GetFieldToString(TString& fieldValue) const // FUNCTION
 	RemoveTrailingZeros(fieldValue);
 }
 
-void TI_C_D_D_FieldUnit::SetField(const TString& fieldValue) // STUB: SHH 0x10228380 // Frame wall: retail's MClamp temporaries sit in other slots (145 of 149 bytes).
+void TI_C_D_D_FieldUnit::SetField(const TString& fieldValue) // FUNCTION: SHH 0x10228380
 {
 	m_field = fieldValue.ToFloat();
 	m_field = MClamp(m_field, 0.0f, 1.0f);
@@ -3578,12 +3578,12 @@ void TI_C_D_D_Element::SetStandardPrefixAndColor(TI_C_D_D_Element* group) // FUN
 
 
 
-void TI_C_D_D_FieldUnit::ValueTickUp() // STUB: SHH 0x102284d0
+void TI_C_D_D_FieldUnit::ValueTickUp() // FUNCTION: SHH 0x102284d0
 {
 	m_field += m_valueTick;
 	m_field = MClamp(m_field, 0.0f, 1.0f);
 }
-void TI_C_D_D_FieldUnit::ValueTickDown() // STUB: SHH 0x10228580
+void TI_C_D_D_FieldUnit::ValueTickDown() // FUNCTION: SHH 0x10228580
 {
 	m_field -= m_valueTick;
 	m_field = MClamp(m_field, 0.0f, 1.0f);

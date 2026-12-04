@@ -5,8 +5,8 @@
 
 struct TWeaponComponentShootAuto : public TWeaponComponentShoot {
 	static const char* XML_GetName() { return "ShootAuto"; }
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x104421d0
-	RTTI_DECLARE(TWeaponComponentShootAuto, TWeaponComponentBase) // STUB: SHH 0x104421f0 // STUB: SHH 0x10442220 // STUB: SHH 0x104422a0 // STUB: SHH 0x104422d0
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x104421d0
+	RTTI_DECLARE(TWeaponComponentShootAuto, TWeaponComponentBase) // FUNCTION: SHH 0x104421f0 // FUNCTION: SHH 0x10442220 // FUNCTION: SHH 0x104422a0 // FUNCTION: SHH 0x104422d0
 private:
 	GSound m_WindUpSound; /* +0x108 */
 	GSound m_WindDownSound; /* +0x130 */

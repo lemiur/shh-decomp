@@ -674,7 +674,7 @@ void TRndShadowMapAgent::RegisterProjector(TRndProjectorLight* pLight, bool bSyn
 {
 	if (s_bRegistryEnabled)
 	{
-		TCriticalSectionLocker locker(TCriticalSection::StdCriticalSection(STD_CRITSEC_PROJECTORREGISTRY_PC));
+		TCriticalSectionLocker locker(TCriticalSection::StdCriticalSection(STD_CRITSEC_PROJECTORREGISTRY));
 		if (threadList == -1)
 		{
 			threadList = 0;
@@ -720,7 +720,7 @@ void TRndShadowMapAgent::UnregisterProjector(TRndProjectorLight* pLight) // FUNC
 {
 	if (s_bRegistryEnabled)
 	{
-		TCriticalSectionLocker locker(TCriticalSection::StdCriticalSection(STD_CRITSEC_PROJECTORREGISTRY_PC));
+		TCriticalSectionLocker locker(TCriticalSection::StdCriticalSection(STD_CRITSEC_PROJECTORREGISTRY));
 		int threadList = pLight->m_registryThread;
 		TRndProjectorRegisteryLink& regLink = pLight->m_registryLink[threadList];
 		if (regLink.m_ppThis)
@@ -756,7 +756,7 @@ void TRndShadowMapAgent::SynchronizeRegisteredProjectors() // STUB: SHH 0x11128e
 	enum { REBUILD_PROJECTOR_LIST = 1, REPACK_COLOR_ATLAS = 2, PROJECTOR_TEXTURE_CHANGED = 4 };
 	enum { PROJECTOR_TEXTURE_IN_ATLAS = 0x800, OMNI_PROJECTOR_FACES = 6 };
 
-	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_PROJECTORREGISTRY_PC));
+	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_PROJECTORREGISTRY));
 
 
 	TRndProjectorRegistry& mainThreadRegistry = s_projectorRegistry[0];

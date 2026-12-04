@@ -130,14 +130,41 @@ void char_script_Elle::PreCache() // FUNCTION: SHH 0x1090d890
 
 
 
-void char_script_Elle::InitScript() // STUB: SHH 0x1090d8b0
+void char_script_Elle::InitScript() // FUNCTION: SHH 0x1090d8b0
 {
+	parent::InitScript();
+	SCRIPT_CHARACTER_CONTEXT(char_script_Elle);
+	c.Health_InitialSetup(125.0f, 125.0f);
+	c.Health_SetCritical(10.0f);
+	c.iCurrentWatch = 5;
+	if (c.IsMap("m06_SGTown3b") || c.IsMap("ellefollowtest"))
+	{
+		c.sIdle = sq_idx_Elle_Scared_Idle;
+		c.sIdle_Look = sq_idx_Elle_Scared_Look;
+		c.sIdleFidget1 = sq_idx_Elle_Scared_Fidget1;
+		c.sIdleFidget2 = sq_idx_Elle_Scared_Fidget2;
+	}
+	else
+	{
+		c.sIdle = sq_idx_Female_Idle;
+		c.sIdle_Look = sq_idx_Female_Look;
+	}
+	c.sOmni_NavF = sq_idx_Female_Omni_NavF;
+	c.sOmni_NavB = sq_idx_Female_Omni_NavB;
+	c.sTurnL = sq_idx_Female_TurnL;
+	c.sTurnR = sq_idx_Female_TurnR;
+	c.sIdle_Hurt = sq_idx_Female_Idle;
+	c.sIdle_Look_Hurt = sq_idx_Female_Look;
+	c.sOmni_NavF_Hurt = sq_idx_Female_Omni_NavF;
+	c.sOmni_NavB_Hurt = sq_idx_Female_Omni_NavB;
+	c.sTurnL_Hurt = sq_idx_Female_TurnL;
+	c.sTurnR_Hurt = sq_idx_Female_TurnR;
+	c.sStun = sq_idx_Female_Idle;
+	c.sDeath = sq_idx_Female_Death;
 
 
 
 
-	// statement
-	// statement
 
 
 
@@ -146,7 +173,6 @@ void char_script_Elle::InitScript() // STUB: SHH 0x1090d8b0
 
 
 
-	// statement
 
 
 
@@ -155,35 +181,9 @@ void char_script_Elle::InitScript() // STUB: SHH 0x1090d8b0
 
 
 
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
 
 
 
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
 
 }
 
@@ -461,18 +461,18 @@ void char_script_Elle::HandleWoundDamageType(bool& bHandled, EAICharClass& attac
 
 
 
-void char_script_Elle::TickStateManager(float elapsed) // STUB: SHH 0x1090e730
+void char_script_Elle::TickStateManager(float elapsed) // FUNCTION: SHH 0x1090e730
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Elle);
 
+	c.UpdateVariables(elapsed);
 
-	// statement
+	parent::TickStateManager(elapsed);
 
-	// statement
+	if (c.bFirstScriptTick)
+		c.ExecuteFirstScriptTick(elapsed);
 
-	// statement
-	// statement
-
-	// statement
+	c.ExecuteConditionalScripts(elapsed);
 }
 
 
@@ -501,18 +501,18 @@ void char_script_Elle::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x
 
 
 
-void char_script_Elle::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x1090e810
+void char_script_Elle::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x1090e810
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Elle);
+
+
+	parent::ExecuteConditionalScripts(elapsed);
 
 
 
-	// statement
 
 
-
-
-
-	// statement
+	if (c.Health_GetPoints() > 0.0f) { /* No character-specific script in this branch. */ }
 
 
 

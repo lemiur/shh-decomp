@@ -65,7 +65,7 @@ struct TInstRenderDataDefault : public TInstRenderData /* +0x0 */ {
 
 struct IInstance;
 struct TInstRenderDataLink : public TInstRenderData /* +0x0 */ {
-	RTTI_DECLARE(TInstRenderDataLink, TInstRenderData)
+	RTTI_DECLARE(TInstRenderDataLink, TInstRenderData) // FUNCTION: SHH 0x10114510 // FUNCTION: SHH 0x10114540 // FUNCTION: SHH 0x10114660 // FUNCTION: SHH 0x10114690
 	IInstancePtr<IInstance> pInstanceFrom; /* +0x040 */
 	IInstancePtr<IInstance> pInstanceTo; /* +0x044 */
 	TVector vFrom; /* +0x050 */
@@ -78,7 +78,7 @@ struct TInstRenderDataLink : public TInstRenderData /* +0x0 */ {
 	TVector offsetTo; /* +0x090 */
 	char bindToBonename[32]; /* +0x0A0 */
 	TInstRenderDataLink(const IInstancePtr<IInstance>&, const IInstancePtr<IInstance>&, const TVector&, const TVector&, const TRGB&, bool, float, bool);
-	TInstRenderDataLink(const IInstancePtr<IInstance>& _pInstanceFrom, const IInstancePtr<IInstance>& _pInstanceTo, const TRGB& _rgbColor, bool _bDirectional, float _fArrowDist, bool alwaysDraw) // tinstrenderdata.h:526
+	TInstRenderDataLink(const IInstancePtr<IInstance>& _pInstanceFrom, const IInstancePtr<IInstance>& _pInstanceTo, const TRGB& _rgbColor, bool _bDirectional, float _fArrowDist, bool alwaysDraw) // tinstrenderdata.h:526 // FUNCTION: SHH 0x10114380
 		: TInstRenderData(RENDER_DEFAULT), rgbColor(1.0f, 1.0f, 1.0f), m_alwaysDraw(alwaysDraw)
 	{
 		m_nFilter = RENDER_LINK;
@@ -92,7 +92,7 @@ struct TInstRenderDataLink : public TInstRenderData /* +0x0 */ {
 		bindToBonename[0] = 0;
 	}
 	TInstRenderDataLink(const TVector&, const TVector&, const TRGB&, bool, float, bool);
-	virtual ~TInstRenderDataLink(); // override, tinstrenderdata.h:556
+	virtual ~TInstRenderDataLink() {} // override, tinstrenderdata.h:556
 }; // sizeof 0xC0
 
 struct TInstRenderDataSphere : public TInstRenderData /* +0x0 */ {
@@ -152,7 +152,7 @@ struct TInstRenderDataCylinder : public TInstRenderData
 	float radius;
 	int nRadialSection;
 
-	TInstRenderDataCylinder(const TVector& _v1, const TVector& _v2, float _radius, int _nRadialSection, bool _allowNonVertical);
+	TInstRenderDataCylinder(const TVector& _v1, const TVector& _v2, float _radius, int _nRadialSection, bool _allowNonVertical) : TInstRenderData(RENDER_DEFAULT) { v1 = _v1; v2 = _v2; radius = _radius; nRadialSection = _nRadialSection; m_allowNonVertical = _allowNonVertical; }
 	virtual ~TInstRenderDataCylinder() {}
 };
 

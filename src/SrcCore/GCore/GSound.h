@@ -74,8 +74,8 @@ struct TSoundFadeCtrl {
 	}; // sizeof 0x4
 	TSoundFadeCtrl(); // gsound.cpp:439
 	void Reset(); // gsound.cpp:449
-	TSoundFadeCtrl::FadeCtrlState GetState(); // gsound.h:190
-	float GetVolume(); // gsound.h:191
+	TSoundFadeCtrl::FadeCtrlState GetState() { return m_State; } // gsound.h:190
+	float GetVolume() { return m_fMultiplier * m_fVolume; } // gsound.h:191
 	void BeginFade(float fDuration, TSoundFadeCtrl::FadeType Type, bool bFadeOut); // gsound.cpp:457
 	TSoundFadeCtrl::FadeCtrlState Update(float fTimeElapsed); // gsound.cpp:497
 protected:

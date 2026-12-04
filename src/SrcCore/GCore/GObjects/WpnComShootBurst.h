@@ -5,8 +5,8 @@
 
 struct TWeaponComponentShootBurst : public TWeaponComponentShoot {
 	static const char* XML_GetName() { return "ShootBurst"; }
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x104423f0
-	RTTI_DECLARE(TWeaponComponentShootBurst, TWeaponComponentBase) // STUB: SHH 0x10442410 // STUB: SHH 0x10442440 // STUB: SHH 0x104424c0 // STUB: SHH 0x104424f0
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x104423f0
+	RTTI_DECLARE(TWeaponComponentShootBurst, TWeaponComponentBase) // FUNCTION: SHH 0x10442410 // FUNCTION: SHH 0x10442440 // FUNCTION: SHH 0x104424c0 // FUNCTION: SHH 0x104424f0
 private:
 	float m_BurstFireRate; /* +0x108 */
 	float m_ElapsedSinceLastBurst; /* +0x10C */

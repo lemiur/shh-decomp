@@ -60,7 +60,7 @@ struct TCachedChunkMesh
 	TMeshModelInterface* GetMeshIF() const;
 	const TGMMeshSpec& GetMeshSpec() const { return m_meshSpec; }
 	int GetSegment() const { return m_iSegment; }
-
+	friend struct TChunkMeshCache;
 	int m_refCount;
 
 private:
@@ -112,9 +112,9 @@ struct IChunkSystemManager : public IEntity
 	void ReleaseChunkMesh(int handle);
 	TSpawningChunk ChunkSpawnBegin();
 	void ChunkSpawnEnd(TSpawningChunk& spawningChunk);
-	TCachedChunkMesh* GetChunkMesh(int handle) const;
+	TCachedChunkMesh* GetChunkMesh(int handle) const { return m_meshCache.At(handle); } // chunksystem.h:114
 	const TArray<TChunk*>& GetActiveChunkList();
-	static IChunkSystemManager* Instance();
+	static IChunkSystemManager* Instance() { return static_cast<IChunkSystemManager*>(GetSingleton()); } // chunksystem.h:118
 
 	static void StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData);
 	static void StreamingCallbackUnload(TResource_Base* pMasterResource, void* pThisInstance, void* pData);

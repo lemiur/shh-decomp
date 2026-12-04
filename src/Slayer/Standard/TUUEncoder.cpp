@@ -12,7 +12,7 @@ enum
 	UU_TRAILER_ALLOWANCE = 8
 };
 
-
+// Adapted from ATL's atlenc.h UUEncode and UUDecode; the local names follow it.
 
 
 int TUUEncoder::UUEncodeGetRequiredLength(int nSrcLen) // FUNCTION: SHH 0x10108150
@@ -32,7 +32,7 @@ int TUUEncoder::UUDecodeGetRequiredLength(int nSrcLen) // FUNCTION: SHH 0x101081
 }
 
 
-bool TUUEncoder::UUEncode(const unsigned char* pbSrcData, int nSrcLen, char* pszDest, int* pnDestLen) // STUB: SHH 0x101081b0 // Line counters and input bytes occupy different VC8 stack slots.
+bool TUUEncoder::UUEncode(const unsigned char* pbSrcData, int nSrcLen, char* pszDest, int* pnDestLen) // FUNCTION: SHH 0x101081b0
 {
 	bool bSuccess = false;
 
@@ -49,47 +49,47 @@ bool TUUEncoder::UUEncode(const unsigned char* pbSrcData, int nSrcLen, char* psz
 
 
 		ASSERT(*pnDestLen >= UUEncodeGetRequiredLength(nSrcLen));
-		unsigned char bA = 0;
-		unsigned char bB = 0;
-		unsigned char bC = 0;
-		int nRead = 0;
-		int nLineEnd = 0;
+		unsigned char ch1 = 0;
+		unsigned char ch2 = 0;
+		unsigned char ch3 = 0;
+		int nTotal = 0;
+		int nCurr = 0;
 		int nWritten = 0;
-		int nLineRead = 0;
+		int nCnt = 0;
 
-		while (nRead < nSrcLen)
+		while (nTotal < nSrcLen)
 		{
-			int nRemaining = nSrcLen - nRead;
-			nLineEnd = nRemaining <= UU_BYTES_PER_LINE ? nRemaining : UU_BYTES_PER_LINE;
-			*pszDest = static_cast<unsigned char>(nLineEnd)
-				? (static_cast<unsigned char>(nLineEnd) & 0x3f) + ' ' : '`';
-			++nLineEnd;
-			nLineRead = 1;
+			int nRemaining = nSrcLen - nTotal;
+			nCurr = nRemaining <= UU_BYTES_PER_LINE ? nRemaining : UU_BYTES_PER_LINE;
+			*pszDest = static_cast<unsigned char>(nCurr)
+				? (static_cast<unsigned char>(nCurr) & 0x3f) + ' ' : '`';
+			++nCurr;
+			nCnt = 1;
 			++nWritten;
 			++pszDest;
-			while (nLineRead < nLineEnd)
+			while (nCnt < nCurr)
 			{
-				bA = bB = bC = ' ';
-				bA = *pbSrcData++;
-				++nLineRead;
-				++nRead;
-				if (nRead < nSrcLen)
+				ch1 = ch2 = ch3 = ' ';
+				ch1 = *pbSrcData++;
+				++nCnt;
+				++nTotal;
+				if (nTotal < nSrcLen)
 				{
-					bB = *pbSrcData++;
-					++nLineRead;
-					++nRead;
+					ch2 = *pbSrcData++;
+					++nCnt;
+					++nTotal;
 				}
-				if (nRead < nSrcLen)
+				if (nTotal < nSrcLen)
 				{
-					bC = *pbSrcData++;
-					++nLineRead;
-					++nRead;
+					ch3 = *pbSrcData++;
+					++nCnt;
+					++nTotal;
 				}
 
-				*pszDest++ = encodeTable[(bA >> 2) & 0x3f];
-				*pszDest++ = encodeTable[((bA << 4) & 0x30) | ((bB >> 4) & 0xf)];
-				*pszDest++ = encodeTable[((bB << 2) & 0x3c) | ((bC >> 6) & 3)];
-				*pszDest++ = encodeTable[bC & 0x3f];
+				*pszDest++ = encodeTable[(ch1 >> 2) & 0x3f];
+				*pszDest++ = encodeTable[((ch1 << 4) & 0x30) | ((ch2 >> 4) & 0xf)];
+				*pszDest++ = encodeTable[((ch2 << 2) & 0x3c) | ((ch3 >> 6) & 3)];
+				*pszDest++ = encodeTable[ch3 & 0x3f];
 				nWritten += 4;
 			}
 			*pszDest++ = '\r';

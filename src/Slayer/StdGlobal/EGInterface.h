@@ -97,7 +97,7 @@ struct TEInterface {
 	TResourceManager* Res() { return pRes; }
 	TIF_Input* Input() { return pInput; } // eginterface.h:299
 	TCollisionInterface* Collision(); // eginterface.h:311
-	TGameManager* Game(); // eginterface.h:316
+	TGameManager* Game() { return pGame; } // eginterface.h:316
 	TConsoleInterface* Console(); // eginterface.h:321
 	THavokUtilInterface* HavokUtil();
 }; // sizeof 0x19C
@@ -107,29 +107,31 @@ struct THavokUtilInterface
 	virtual void CreateHavokNativeFile(int type, TString, TString, bool, bool);
 };
 
-inline TCrashDataContext::TCrashDataContext() // STUB: SHH 0x1118bda0 // The reconstructed startup path does not emit the inline default crash-context constructor.
+inline TCrashDataContext::TCrashDataContext() // FUNCTION: SHH 0x1118bda0
 {
 }
 
-inline TCrashDataContext::TCrashDataContext(TCrashArea crashArea, int crashId, const char* pCrashData) // STUB: SHH 0x1118bdb0 // The reconstructed startup path does not emit the inline crash-context initialization helper.
+inline TCrashDataContext::TCrashDataContext(TCrashArea crashArea, int crashId, const char* pCrashData) // FUNCTION: SHH 0x1118bdb0
 	: m_crashArea(crashArea), m_crashId(crashId), m_pCrashData(pCrashData)
 {
 }
 
-inline void TEInterface::SetCrashInfo(TCrashArea area, const char* pIdentifier, int id) // STUB: SHH 0x1118bdd0 // The reconstructed startup path does not emit the inline crash-info setter.
+inline void TEInterface::SetCrashInfo(TCrashArea area, const char* pIdentifier, int id) // FUNCTION: SHH 0x1118bdd0
 {
-	context = TCrashDataContext(area, id, pIdentifier);
+	context.m_crashArea = area;
+	context.m_crashId = id;
+	context.m_pCrashData = pIdentifier;
 	saveContext = context;
 }
 
-inline TCrashDataContext TEInterface::PushCrashDataContext(const TCrashDataContext& _context) // STUB: SHH 0x1118be20 // The reconstructed startup path does not emit the inline crash-context push.
+inline TCrashDataContext TEInterface::PushCrashDataContext(const TCrashDataContext& _context) // FUNCTION: SHH 0x1118be20
 {
 	TCrashDataContext oldContext = context;
 	context = _context;
 	return oldContext;
 }
 
-inline void TEInterface::PopCrashDataContext(const TCrashDataContext& _context) // STUB: SHH 0x1118be70 // The reconstructed startup path does not emit the inline crash-context pop.
+inline void TEInterface::PopCrashDataContext(const TCrashDataContext& _context) // FUNCTION: SHH 0x1118be70
 {
 	context = _context;
 }

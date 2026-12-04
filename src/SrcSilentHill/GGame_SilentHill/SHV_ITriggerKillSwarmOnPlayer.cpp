@@ -1,9 +1,9 @@
 #include "SHV_ITriggerKillSwarmOnPlayer.h"
 #include "InstanceManager.h"
-
-
-
-
+#include "SHV_IAlex.h"
+#include "SHV_Swarm.h"
+#include "GO.h"
+#include "StdRTTI.h"
 
 
 
@@ -11,24 +11,24 @@
 
 INSTANCE_IMPLEMENT(ITriggerKillSwarmOnPlayer, IEntity) // FUNCTION: SHH 0x10e38e20 // FUNCTION: SHH 0x10e38e30 // FUNCTION: SHH 0x10e38e40 // FUNCTION: SHH 0x10e38e50 // FUNCTION: SHH 0x10e38e60
 
-void ITriggerKillSwarmOnPlayer::Trigger() // STUB: SHH 0x10e38ea0
+void ITriggerKillSwarmOnPlayer::Trigger() // FUNCTION: SHH 0x10e38ea0
 {
-	// Pending the target lookup and trigger effects.
+	Parent::Trigger();
 
+	IAlex* pAlex = rtti_cast<IAlex>(TGO::GetPlayer());
 
+	if (pAlex)
+	{
+		for (int i = 0; i < pAlex->GetSwarmAttachmentManager()->GetNumAttachmentPoints(); i++)
+		{
+			ICharacterSilentHill* pBug = rtti_cast<ICharacterSilentHill>(TGO::GetObject(pAlex->GetSwarmAttachmentManager()->GetBugOnClaimedAttachment(i), false));
 
-
-
-
-
-
-
-
-
-
-
-
-
+			if (pBug)
+			{
+				pBug->ExecuteScript(TIDStringLiteral("ExplodeBug"), i * (TGO::Rand(0.1f) + 0.1f), 0);
+			}
+		}
+	}
 }
 
 const char* ITriggerKillSwarmOnPlayer::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e38fc0

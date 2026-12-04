@@ -8,7 +8,7 @@
 #include "StdRTTI.h"
 #include "GO.h"
 // include: c:\slayer\PC
-
+#include "../../GMesh/GMMesh.h"
 
 
 
@@ -420,43 +420,43 @@ void IMaterialBlendControl::UnTrigger() // FUNCTION: SHH 0x102abc40
 
 
 
+void IMaterialBlendControl::StartBlend() // FUNCTION: SHH 0x102abc60
+{
+	SetManagerFlags(managerFlags | 8);
+
+	for (int i = 0, nMeshes = m_dMaterialBlendMesh.Length(); i < nMeshes; ++i)
+	{
+		TMaterialBlendMesh& mesh = m_dMaterialBlendMesh[i];
+
+		if ((!mesh.m_pMesh || !mesh.m_pMesh->Mesh() || !mesh.m_pMesh->Mesh()->m_pModel.IsPtrValid()) && mesh.m_dSubMesh.IsEmpty())
+			continue;
+
+		mesh.m_IsBlending = true;
+		mesh.m_SentTrigger = false;
+		mesh.m_BlendingReversed = false;
+	}
+}
 
 
 
 
 
+void IMaterialBlendControl::ReverseBlend() // FUNCTION: SHH 0x102abda0
+{
+	SetManagerFlags(managerFlags | 8);
 
+	for (int i = 0, nMeshes = m_dMaterialBlendMesh.Length(); i < nMeshes; ++i)
+	{
+		TMaterialBlendMesh& mesh = m_dMaterialBlendMesh[i];
 
+		if ((!mesh.m_pMesh || !mesh.m_pMesh->Mesh() || !mesh.m_pMesh->Mesh()->m_pModel.IsPtrValid()) && mesh.m_dSubMesh.IsEmpty())
+			continue;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		mesh.m_IsBlending = true;
+		mesh.m_SentTrigger = false;
+		mesh.m_BlendingReversed = true;
+	}
+}
 
 
 

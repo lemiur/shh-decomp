@@ -17,7 +17,7 @@ struct TBlurJitter;
 struct IInvestigationFocusState
 {
 	inline IInvestigationFocusState(); // FUNCTION: SHH 0x10e614d0
-	TIDString* GetInvitationTID();
+	TIDString* GetInvitationTID() { return &m_tidInvitation; }
 	void SetInvitationTID(TIDString);
 	void SetFocusPoint(IInvestigationFocusPoint* pFP) { m_pFP = pFP; }
 	void SetObject(IObject* pObj);

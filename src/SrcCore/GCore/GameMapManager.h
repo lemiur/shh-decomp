@@ -63,8 +63,8 @@ struct TGameMapManager
 	void ManageMap_ReInitialize(); // gamemapmanager.cpp:1117
 	void ManageMap_ResetPersistentObject(IObject* pPersistent); // gamemapmanager.cpp:1147
 	void ManageMap_Free(); // gamemapmanager.cpp:1163
-	bool Query_Name(TString& name); // gamemapmanager.h:105
-	bool Query_IsValid(); // gamemapmanager.h:106
+	bool Query_Name(TString& name) { name = m_name; return m_isValid; } // gamemapmanager.h:105
+	bool Query_IsValid() { return m_isValid; } // gamemapmanager.h:106
 	bool Queue_MapChange(const TString& _name, bool persistItems, bool persistHealth, const TString& message, bool ignoreSequencer); // gamemapmanager.cpp:1198
 	bool Queue_MainMenu(); // gamemapmanager.cpp:1257
 	void Frame_Finalize(TGame* pGame); // gamemapmanager.cpp:1264
