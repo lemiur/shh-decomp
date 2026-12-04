@@ -558,51 +558,51 @@ void char_script_Lurker::UpdateLurkerFacing(float fDegsToFacing) // STUB: SHH 0x
 
 }
 
-short char_script_Lurker::SelectLurkerAmbientSequence() // STUB: SHH 0x109ae320
+short char_script_Lurker::SelectLurkerAmbientSequence() // FUNCTION: SHH 0x109ae320
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	short sAmbientSequence;
+	int iRand = giRandom(0, 1);
+	switch (iRand)
+	{
+	case 0:
+		sAmbientSequence = sq_idx_Lurker_Roar;
+		break;
+	case 1:
+		sAmbientSequence = sq_idx_Lurker_Roar;
+		break;
+	default:
+		sAmbientSequence = sq_idx_Lurker_Roar;
+		break;
+	}
 
 
-	// statement
 
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-	return 0; // STUB placeholder: the body is not reconstructed yet
+	return sAmbientSequence;
 }
 
 
-short char_script_Lurker::RandomLurkerCrawlSequence() // STUB: SHH 0x109ae380
+short char_script_Lurker::RandomLurkerCrawlSequence() // FUNCTION: SHH 0x109ae380
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	short sCrawlSequence;
+	int iRandom = giRandom(0, 1);
+	switch (iRandom)
+	{
+	case 0:
+		sCrawlSequence = c.sCrawl;
+		break;
+	case 1:
+		sCrawlSequence = c.sCrawl_V2;
+		break;
+	default:
+		sCrawlSequence = c.sCrawl;
+		break;
+	}
 
 
-	// statement
 
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-	// statement
-	return 0; // STUB placeholder: the body is not reconstructed yet
+	return sCrawlSequence;
 }
 
 bool char_script_Lurker::LurkerSplashEffect(TString, TString, bool) // STUB: SHH 0x109ae3f0
@@ -657,33 +657,33 @@ void char_script_Lurker::LurkerPlayNavSound() // STUB: SHH 0x109ae5c0
 
 }
 
-bool char_script_Lurker::LurkerFakeDeath() // STUB: SHH 0x109ae670
+bool char_script_Lurker::LurkerFakeDeath() // FUNCTION: SHH 0x109ae670
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	int iRandom = c.giRandom(1, 4);
+	if (c.bCanFakeDeath && !c.bLurkerHeadless && iRandom == 1)
+	{
+		c.bCanFakeDeath = false;
+		c.bDeathFaked = true;
+		c.Blend(c.sFakeDeath, 0, 10, false);
+		return true;
+	}
+	else
 
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+		return false;
 }
 
-void char_script_Lurker::LurkerTauntAttempt() // STUB: SHH 0x109ae6f0
+void char_script_Lurker::LurkerTauntAttempt() // FUNCTION: SHH 0x109ae6f0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	short sTauntSequence = sq_idx_Lurker_Roar;
+	if (!c.Health_Critical() && !c.bLurkerHeadless)
+		c.Blend(sTauntSequence, 0, 10, false);
+	else
 
 
-	// statement
 
-	// statement
-
-	// statement
-	// statement
-
+		c.BlendFromCommittedState(-1, -1);
 }
 
 
