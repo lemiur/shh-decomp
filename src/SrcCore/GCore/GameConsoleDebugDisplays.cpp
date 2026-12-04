@@ -3861,7 +3861,7 @@ void TConsoleDebugDisplayBoneUpdateInfo::ResetWorkingData() // FUNCTION: SHH 0x1
 
 
 
-void TConsoleDebugDisplayBoneUpdateInfo::UpdateSavedData() // STUB: SHH 0x1016da40 // Verify the saved-record construction and paired iterator lifetimes.
+void TConsoleDebugDisplayBoneUpdateInfo::UpdateSavedData() // FUNCTION: SHH 0x1016da40
 {
 
 
@@ -3869,27 +3869,27 @@ void TConsoleDebugDisplayBoneUpdateInfo::UpdateSavedData() // STUB: SHH 0x1016da
 	{
 		for (int i = m_dSavedBoneUpdatesPerCharacter.Length(); i < m_dBoneUpdatesPerCharacter.Length(); ++i)
 		{
-			TBoneUpdatesPerCharacter* pUpdates = m_dBoneUpdatesPerCharacter[i];
+			TBoneUpdatesPerCharacter* unk1 = m_dBoneUpdatesPerCharacter[i];
 
-			TBoneUpdatesPerCharacter* pNew = new TBoneUpdatesPerCharacter(pUpdates->m_pCharacterName);
+			TBoneUpdatesPerCharacter* pNew = new TBoneUpdatesPerCharacter(unk1->m_pCharacterName);
 			m_dSavedBoneUpdatesPerCharacter.Add(pNew);
 		}
 	}
 
 
 
-	TBoneUpdatesPerCharacter** pBegin = m_dBoneUpdatesPerCharacter.Begin();
-	TBoneUpdatesPerCharacter** pUpdatesEnd = m_dBoneUpdatesPerCharacter.End();
+	TBoneUpdatesPerCharacter** unk2 = m_dBoneUpdatesPerCharacter.Begin();
+	TBoneUpdatesPerCharacter** unk3 = m_dBoneUpdatesPerCharacter.End();
 
-	TBoneUpdatesPerCharacter** pSaved = m_dSavedBoneUpdatesPerCharacter.Begin();
-	TBoneUpdatesPerCharacter** pSavedEnd = m_dSavedBoneUpdatesPerCharacter.End();
+	TBoneUpdatesPerCharacter** unk4 = m_dSavedBoneUpdatesPerCharacter.Begin();
+	TBoneUpdatesPerCharacter** unk5 = m_dSavedBoneUpdatesPerCharacter.End();
 
-	for (; pBegin != pUpdatesEnd && pSaved != pSavedEnd; ++pBegin, ++pSaved)
+	for (; unk2 != unk3 && unk4 != unk5; ++unk2, ++unk4)
 	{
-		TBoneUpdatesPerCharacter* pSource = *pBegin;
-		TBoneUpdatesPerCharacter* pDestination = *pSaved;
-		pDestination->m_NumberOfBonesUpdated_Pickups = pSource->m_NumberOfBonesUpdated_Pickups;
-		pDestination->m_NumberOfBonesUpdated_Capsules = pSource->m_NumberOfBonesUpdated_Capsules;
+		TBoneUpdatesPerCharacter* unk7 = *unk2;
+		TBoneUpdatesPerCharacter* unk6 = *unk4;
+		unk6->m_NumberOfBonesUpdated_Pickups = unk7->m_NumberOfBonesUpdated_Pickups;
+		unk6->m_NumberOfBonesUpdated_Capsules = unk7->m_NumberOfBonesUpdated_Capsules;
 	}
 
 	m_Saved_Pickups = m_NumberOfBonesUpdated_Pickups;
