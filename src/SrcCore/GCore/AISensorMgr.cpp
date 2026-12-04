@@ -29,20 +29,20 @@ template void TArray<TAISensorBase*>::MoveToNewBuffer();
 template void TArray<TAISensorBase*>::SetAllocLength(int);
 template TAISensorBase** TArray<TAISensorBase*>::Allocate(int);
 
+#include "AISensorBase.h"
+#include "AIStimulusMgr.h"
 
 
 
+TAISensorMgr::TAISensorMgr() // FUNCTION: SHH 0x1060a8e0
+	: m_pAI(0), m_iSensorToUpdate(0), m_bSensorDeleted(false), m_fStimulusListNewIterationTime(0.0), m_bDoneProcessingStimuli(true), m_nRayCastCount(0)
+{
+}
 
-
-
-
-
-
-
-
-
-
-
+TAISensorMgr::~TAISensorMgr() // FUNCTION: SHH 0x1060a990
+{
+	Terminate();
+}
 
 
 
@@ -84,7 +84,16 @@ void TAISensorMgr::Initialize(TAI* pAI) // FUNCTION: SHH 0x1060aa30
 
 
 
+void TAISensorMgr::Terminate() // FUNCTION: SHH 0x1060aa50
+{
+	for (TAISensorBase** it = m_dAISensors.Begin(); it != m_dAISensors.End(); ++it)
+	{
+		TAISensorBase* pSensor = *it;
+		delete pSensor;
+	}
 
+	m_dAISensors.Clear();
+}
 
 
 
@@ -138,6 +147,16 @@ void TAISensorMgr::Initialize(TAI* pAI) // FUNCTION: SHH 0x1060aa30
 
 
 
+void TAISensorMgr::RemoveAISensor(EAISensorType eSensorType) // FUNCTION: SHH 0x1060ac50
+{
+	TAISensorBase* pSensor = FindSensor(eSensorType);
+	if (pSensor)
+	{
+		pSensor->DecrementSensorRefCount();
+		if (pSensor->GetSensorRefCount() <= 0)
+			m_bSensorDeleted = true;
+	}
+}
 
 
 
@@ -151,7 +170,21 @@ void TAISensorMgr::Initialize(TAI* pAI) // FUNCTION: SHH 0x1060aa30
 
 
 
+bool TAISensorMgr::DeleteAISensor(EAISensorType eSensorType) // FUNCTION: SHH 0x1060aca0
+{
+	for (TAISensorBase** it = m_dAISensors.Begin(); it != m_dAISensors.End(); ++it)
+	{
+		TAISensorBase* pSensor = *it;
+		if (pSensor->GetSensorType() == eSensorType)
+		{
+			delete pSensor;
+			m_dAISensors.Erase(it, it + 1);
+			return true;
+		}
+	}
 
+	return false;
+}
 
 
 
@@ -165,7 +198,18 @@ void TAISensorMgr::Initialize(TAI* pAI) // FUNCTION: SHH 0x1060aa30
 
 
 
+TAISensorBase* TAISensorMgr::FindSensor(EAISensorType eSensorType) // FUNCTION: SHH 0x1060ad50
+{
+	TAISensorBase* pSensor;
+	for (int i = 0; i < m_dAISensors.Length(); ++i)
+	{
+		pSensor = m_dAISensors[i];
+		if (pSensor && pSensor->GetSensorType() == eSensorType)
+			return pSensor;
+	}
 
+	return 0;
+}
 
 
 
@@ -311,7 +355,19 @@ void TAISensorMgr::Initialize(TAI* pAI) // FUNCTION: SHH 0x1060aa30
 
 
 
+bool TAISensorMgr::StimulateSensors(TAIStimulusRecord* pStimulusRecord) // FUNCTION: SHH 0x1060b080
+{
+	TAISensorBase** it;
+	bool bStimulated = false;
+	for (it = m_dAISensors.Begin(); it != m_dAISensors.End(); ++it)
+	{
+		TAISensorBase* pSensor = *it;
+		if (pSensor && pSensor->StimulateSensor(pStimulusRecord))
+			bStimulated = true;
+	}
 
+	return bStimulated;
+}
 
 
 
@@ -327,71 +383,15 @@ void TAISensorMgr::Initialize(TAI* pAI) // FUNCTION: SHH 0x1060aa30
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TAISensorMgr::HandlesSense(unsigned int nCycle) // FUNCTION: SHH 0x1060b100
+{
+	for (TAISensorBase** it = m_dAISensors.Begin(); it != m_dAISensors.End(); ++it)
+	{
+		TAISensorBase* pSensor = *it;
+		if (pSensor)
+			pSensor->DestimulateSensor();
+	}
+}
 
 
 
@@ -418,19 +418,19 @@ void TAISensorMgr::ClearProcessedStimuli() // FUNCTION: SHH 0x1060b170
 
 
 
+bool TAISensorMgr::ProcessStimulus(TAIStimulusRecord* pRecord) // FUNCTION: SHH 0x1060b1a0
+{
+	// A stimulus is processed once per iteration of the stimulus list.
+	for (unsigned int* it = m_dProcessedStimuli.Begin(); it != m_dProcessedStimuli.End(); ++it)
+	{
+		unsigned int stimulusID = *it;
+		if (stimulusID == pRecord->m_stimulusID)
+			return false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
+	m_dProcessedStimuli.Add(pRecord->m_stimulusID);
+	return true;
+}
 
 
 

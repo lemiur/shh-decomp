@@ -963,7 +963,7 @@ unsigned char TCommandManager::GetControllerButtonDown(unsigned char& bDevID) //
 }
 
 
-bool TCommandManager::IsAnyControllerAxisMoving() // STUB: SHH 0x1010b3d0 // MAbs(int) in StdMathTrig.h gives neg and mask each other's slots; the rest matches.
+bool TCommandManager::IsAnyControllerAxisMoving() // FUNCTION: SHH 0x1010b3d0
 {
 	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_CONTROLLER);
 	if (!numDevices)
@@ -1001,7 +1001,7 @@ bool TCommandManager::IsAnyControllerAxisMoving() // STUB: SHH 0x1010b3d0 // MAb
 	return false;
 }
 
-unsigned char TCommandManager::GetControllerAxisMoving(unsigned char& bDevID) // STUB: SHH 0x1010b6f0 // MAbs(int) in StdMathTrig.h gives neg and mask each other's slots; the rest matches.
+unsigned char TCommandManager::GetControllerAxisMoving(unsigned char& bDevID) // FUNCTION: SHH 0x1010b6f0
 {
 	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_CONTROLLER);
 	if (!numDevices)
