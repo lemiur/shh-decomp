@@ -6,7 +6,7 @@
 #include "StdMathVector.h"
 #include "StdAssert.h"
 #include "TXMLPropertyFormatter.h"
-
+#include "XMLSpecialFXEditor.h"
 struct TXMLPropertyFormatter;
 struct TDbgXmlPropertyReader;
 struct TRndVFX;
@@ -54,7 +54,7 @@ static const char* XMLSpecialFXStrings[XML_SFX_COUNT + 1] =
 
 struct TXMLSpecialFX {
 	// vfptr /* +0x000 */, 14-slot vtable
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10363080
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10363080
 	static const char* XML_GetName() { return "TXMLSpecialFX"; }
 
 
@@ -63,9 +63,9 @@ struct TXMLSpecialFX {
 
 
 
-	TXMLSpecialFX(XMLSpecialFXType type) : m_enable(false), m_inited(false), m_rampTime(0.0f), m_type(type) {} // STUB: SHH 0x10363020
+	TXMLSpecialFX(XMLSpecialFXType type) : m_enable(false), m_inited(false), m_rampTime(0.0f), m_type(type) {} // FUNCTION: SHH 0x10363020
 
-	virtual ~TXMLSpecialFX() {} // STUB: SHH 0x103630a0
+	virtual ~TXMLSpecialFX() {} // FUNCTION: SHH 0x103630a0
 	void SetupInterp(TXMLSpecialFX*);
 
 
@@ -74,27 +74,27 @@ struct TXMLSpecialFX {
 
 
 
-	virtual void XML_Serialize(TXMLPropertyFormatter& f) { XML_Serialize_Common(f); } // STUB: SHH 0x103630d0
+	virtual void XML_Serialize(TXMLPropertyFormatter& f) { XML_Serialize_Common(f); } // FUNCTION: SHH 0x103630d0
 
-	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f); // vtbl slot 3, xmlspecialfxobjects.h:79
+	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f) { XML_Serialize_Common(f); } // FUNCTION: SHH 0x10363100
 	virtual void SetRnDEffect(TRndVFX*) = 0; // vtbl slot 4
 	virtual void InitRnDEffect(TRndVFX*) = 0; // vtbl slot 5
 
 
 
-	virtual void Release(TRndVFX* pFX) {} // STUB: SHH 0x10363120
-	virtual void SetCameraAttributes(ICameraControlManager* pMCam) {} // STUB: SHH 0x10363130
+	virtual void Release(TRndVFX* pFX) {} // FUNCTION: SHH 0x10363120
+	virtual void SetCameraAttributes(ICameraControlManager* pMCam) {} // FUNCTION: SHH 0x10363130
 
 
 
 
-	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // STUB: SHH 0x10363140
+	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x10363140
 	{
 		*this = *pTargetFXState;
 		return true;
 	}
 
-	virtual TXMLSpecialFX& operator=(const TXMLSpecialFX& otherEffect) // STUB: SHH 0x10363170
+	virtual TXMLSpecialFX& operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x10363170
 	{
 		m_inited = otherEffect.m_inited;
 		m_name = otherEffect.m_name;
@@ -104,9 +104,9 @@ struct TXMLSpecialFX {
 	}
 
 	virtual TXMLSpecialFX* CreateCopy() = 0; // vtbl slot 10
-	virtual void LockResources(); // vtbl slot 11, xmlspecialfxobjects.h:111
-	virtual void UnlockResources(); // vtbl slot 12, xmlspecialfxobjects.h:112
-	virtual void PreCacheResources(); // vtbl slot 13, xmlspecialfxobjects.h:113
+	virtual void LockResources() {} // FUNCTION: SHH 0x103631d0
+	virtual void UnlockResources() {} // FUNCTION: SHH 0x103631e0
+	virtual void PreCacheResources() {} // FUNCTION: SHH 0x103631f0
 	float GetRampTime() { return m_rampTime; } // xmlspecialfxobjects.h:115
 	float SetRampTime(float newTime); // xmlspecialfxobjects.h:116
 	XMLSpecialFXType GetType() const { return m_type; } // xmlspecialfxobjects.h:118

@@ -88,3 +88,11 @@ template void TArray<IInstancePtr<IInvestigationPuzzle_DigitLock> >::OnHeapReset
 
 
 // FUNCTION: SHH 0x10e824f0 ??$Move@PAU?$IInstancePtr@UIInvestigationPuzzle_DigitLock@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIInvestigationPuzzle_DigitLock@@@@00@Z
+
+#include "SHV_IInvestigationFocusState_Puzzles.h"
+#include "StdRTTI.h"
+
+// FUNCTION: SHH 0x10e81e60 ??$rtti_cast@UTPuzzleDigitLockStateMachineMessage@@@@YAPAUTPuzzleDigitLockStateMachineMessage@@PAUTRTTI@@@Z
+template TPuzzleDigitLockStateMachineMessage* rtti_cast<TPuzzleDigitLockStateMachineMessage>(TRTTI*);
+// FUNCTION: SHH 0x10e81ed0 ??$rtti_cast@UTPuzzleDigitLockStateMachineMessageRequestID@@@@YAPAUTPuzzleDigitLockStateMachineMessageRequestID@@PAUTRTTI@@@Z
+template TPuzzleDigitLockStateMachineMessageRequestID* rtti_cast<TPuzzleDigitLockStateMachineMessageRequestID>(TRTTI*);

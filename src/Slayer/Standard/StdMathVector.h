@@ -50,8 +50,8 @@ __declspec(align(16)) struct TVector {
 	float LengthSquared() const; // stdmathvector_x360.hpp:202
 	float operator[](int index) const { return (&x)[index]; } // FUNCTION: SHH 0x10c91940
 	float operator^(const TVector& pSrc) const;
+	void RotateAroundVector(const TVector& u, float angleInRadians);
 }; // sizeof 0x10
-
 inline TVector TVector::operator-() const
 {
 	return TVector(-x, -y, -z);
@@ -128,7 +128,7 @@ struct TVectorP
 	float x;
 	float y;
 	float z;
-
+	void FastNormalize();
 	TVectorP operator+(const TVectorP& pSrc) const;
 	TVectorP operator*(float pMul) const;
 	float Length() const;
@@ -144,9 +144,9 @@ struct TVectorP
 	TVectorP() {}
 	TVectorP(float pX, float pY, float pZ) { x = pX; y = pY; z = pZ; }
 	TVectorP(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; }
+	TVectorP(const TVectorP& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; }
+	TVectorP Normal() const;
 };
-
-
 inline TVectorP TVectorP::operator+(const TVectorP& pSrc) const // FUNCTION: SHH 0x100929d0
 {
 	return TVectorP(x + pSrc.x, y + pSrc.y, z + pSrc.z);
@@ -177,7 +177,7 @@ inline float TVector::Normalize() // FUNCTION: SHH 0x1007b5c0
 	return length;
 }
 
-inline TVector& TVector::operator+=(const TVector& pSrc)
+inline TVector& TVector::operator+=(const TVector& pSrc) // FUNCTION: SHH 0x100928a0
 {
 	x += pSrc.x;
 	y += pSrc.y;
@@ -251,7 +251,7 @@ struct TVector2
 {
 	float x;
 	float y;
-
+	TVector2 Normal() const;
 	TVector2() {}
 	TVector2(const TVector2& source) { x = source.x; y = source.y; }
 	TVector2(float _x, float _y) { x = _x; y = _y; }
@@ -264,8 +264,8 @@ struct TVector2
 	TVector2& operator*=(float pMul);
 	TVector2& operator/=(float pDiv);
 	float Length() const;
+	float Normalize();
 };
-
 inline TVector2 TVector2::operator+(const TVector2& source) const
 {
 	return TVector2(x + source.x, y + source.y);
@@ -369,6 +369,14 @@ inline TArchive& operator<<(TArchive& aArchive, TVector2& aVector)
 	aArchive << aVector.x;
 	aArchive << aVector.y;
 	return aArchive;
+}
+
+inline TVector4P::TVector4P(const TVector4P& pSrc)
+{
+	x = pSrc.x;
+	y = pSrc.y;
+	z = pSrc.z;
+	w = pSrc.w;
 }
 
 #endif

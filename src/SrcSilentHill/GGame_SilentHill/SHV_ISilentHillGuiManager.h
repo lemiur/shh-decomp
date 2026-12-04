@@ -72,6 +72,25 @@ private:
 	void DestroyFonts();
 };
 
+struct TUISilentHillLoadingScreenScriptInterface;
+
+struct ISilentHillLoadingScreenManager : public ILoadingScreenManager
+{
+	INSTANCE_DECLARE(ISilentHillLoadingScreenManager, ILoadingScreenManager, false) // FUNCTION: SHH 0x10d56a10 // FUNCTION: SHH 0x10d56a40 // FUNCTION: SHH 0x10d56ae0 // FUNCTION: SHH 0x10d56b10 // FUNCTION: SHH 0x10d56b30
+	ISilentHillLoadingScreenManager();
+	virtual ~ISilentHillLoadingScreenManager();
+	TUISilentHillLoadingScreenScriptInterface* GetSilentHillLoadingScreenScript() const;
+	virtual void LoadingScreen_Destroy();
+	virtual void LoadingScreen_Disable();
+protected:
+	virtual TUIScriptInterface* CreateScriptInterface();
+	virtual bool LoadingScreen_Init();
+private:
+	void PreCacheFonts();
+	void InitializeFonts();
+	void DestroyFonts();
+};
+
 }
 
 #endif

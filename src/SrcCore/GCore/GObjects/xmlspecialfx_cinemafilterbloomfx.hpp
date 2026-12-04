@@ -2,12 +2,12 @@
 #define XMLSPECIALFX_CINEMAFILTERBLOOMFX_HPP
 
 #include "XMLSpecialFXObjects.h"
-
+#include "../../../Slayer/Engine/eGraphics/ViewportFX/RndVFXCinemaFilters.h"
 struct TCinemaFilterBloomFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x10363310
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10363310
 	static const char* XML_GetName() { return "CinemaFilterBloom"; }
 
-	TCinemaFilterBloomFX() // STUB: SHH 0x10363250
+	TCinemaFilterBloomFX() // FUNCTION: SHH 0x10363250
 		: TXMLSpecialFX(XML_SFX_CINEMAFILTERBLOOM),
 		  m_bloomBand1ID(2),
 		  m_bloomBand1Intensity(0.5f),
@@ -31,5 +31,32 @@ struct TCinemaFilterBloomFX : public TXMLSpecialFX /* +0x0 */ {
 	float m_bloomBand2Intensity; /* +0x020 */
 	float m_bloomLuminanceThreshold; /* +0x024 */
 }; // sizeof 0x28
+
+inline void TCinemaFilterBloomFX::InitRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10363650
+{
+	if (m_inited)
+		return;
+	m_inited = true;
+
+	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
+	pCF->Init();
+}
+
+inline void TCinemaFilterBloomFX::Release(TRndVFX* pFX) // FUNCTION: SHH 0x103637f0
+{
+	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
+	pCF->Release();
+}
+
+#include "StdMem_Track.h"
+
+inline TXMLSpecialFX* TCinemaFilterBloomFX::CreateCopy() // FUNCTION: SHH 0x10363a60
+{
+	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
+	TCinemaFilterBloomFX* pNewFx = new TCinemaFilterBloomFX;
+	*pNewFx = *this;
+	Mem_PopCategory("XML SFXManager Data");
+	return pNewFx;
+}
 
 #endif

@@ -19,23 +19,23 @@ enum EAIHintBoundType {
 }; // sizeof 0x4
 
 struct IAIHintRegion : public IAIHint /* +0x0 */ {
-	INSTANCE_DECLARE(IAIHintRegion, IAIHint, false) // iaihintregion.h:43
+	INSTANCE_DECLARE(IAIHintRegion, IAIHint, true) // FUNCTION: SHH 0x106bb480 // FUNCTION: SHH 0x106bb4b0 // FUNCTION: SHH 0x106bb550 // FUNCTION: SHH 0x106bb580 // FUNCTION: SHH 0x106bb5a0
 	IAIHintRegion(); // iaihintregion.cpp:44
 	// [compiler-generated] IAIHintRegion(const IAIHintRegion&);
 	virtual ~IAIHintRegion(); // override, iaihintregion.cpp:57
-	virtual bool ClaimHint(TAI* pAI); // override, iaihintregion.h:55
-	virtual bool CanHintMove(); // override, iaihintregion.h:56
+	virtual bool ClaimHint(TAI* pAI) { return true; } // FUNCTION: SHH 0x106bb5b0
+	virtual bool CanHintMove() { return false; } // FUNCTION: SHH 0x106bb5d0
 	virtual void InitInLevel(); // override, iaihintregion.cpp:71
 	virtual const TVector& GetHintUsePosition(TAI* pAI); // override, iaihintregion.cpp:99
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList); // vtbl slot 146, iaihintregion.cpp:137
-	const char* SlayEd_QueryDrawSpriteID(); // iaihintregion.cpp:146
+	virtual const char* SlayEd_QueryDrawSpriteID(); // iaihintregion.cpp:146
 	virtual void SerializeProperties(TArchive& aArchive); // override, iaihintregion.cpp:112
 	virtual void Prop_Serialize(); // override, iaihintregion.cpp:117
 	virtual void RenderDebug(); // override, iaihintregion.cpp:302
 	EAIHintBoundType GetBoundType() const;
-	float GetWidth() const; // iaihintregion.h:70
-	float GetHeight() const; // iaihintregion.h:71
-	float GetDepth() const; // iaihintregion.h:72
+	float GetWidth() const { return m_fWidth; }
+	float GetHeight() const { return m_fHeight; }
+	float GetDepth() const { return m_fDepth; }
 	float GetRadius() const;
 	void SetBoundType(EAIHintBoundType);
 	void SetWidth(float);
@@ -44,7 +44,7 @@ struct IAIHintRegion : public IAIHint /* +0x0 */ {
 	void SetDepth(float);
 	void GetAABB(TBoundBox& AABB); // iaihintregion.cpp:386
 	bool PointInRegion(const TVector& vPoint, float fBloat); // iaihintregion.cpp:331
-	bool IsExportable() const;
+	virtual bool IsExportable() const { return true; } // FUNCTION: SHH 0x106bb5e0
 protected:
 	EAIHintBoundType m_eBoundType; /* +0x380 */
 	float m_fWidth; /* +0x384 */

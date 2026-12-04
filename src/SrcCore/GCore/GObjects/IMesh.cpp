@@ -309,3 +309,7 @@ template TTypeInfoPrim TScriptDefTemplate<IMeshVariationManager>::GetTypeInfo();
 template IInstance* TScriptDefTemplate<IMeshVariationManager>::CreateDefaultInstance();
 // FUNCTION: SHH 0x10424060 ??_G?$TArray@UTMesh@TXML@IMeshVariationManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10424580 ??_E?$TArray@UTVariation@TMesh@TXML@IMeshVariationManager@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10425640 ??1TVariation@TMesh@TXML@IMeshVariationManager@@QAE@XZ
+// STUB: SHH 0x10428460 ??$Serialize@UTXML@IMeshVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXML@IMeshVariationManager@@AAUTArchive@@@Z // The generated serializer has different frame slots for the XML dispatch.
+template void TXMLPropertyTextStreamWriter::Serialize<IMeshVariationManager::TXML>(TXMLPropertyFormatter&, char const*, IMeshVariationManager::TXML&, TArchive&);

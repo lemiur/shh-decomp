@@ -82,12 +82,12 @@ inline void cvar_type<T>::setstring(const TString&)
 	if (OnChange)
 		OnChange(m_lpLink);
 }
-
-inline void cvfloat::getstring(TString* lpstrValue) const // STUB: SHH 0x10f58d80
-{
+inline void cvfloat::getstring(TString* lpstrValue) const { // FUNCTION: SHH 0x10f58d80
 	ASSERT(m_lpLink);
 	lpstrValue->Set("%f", *m_lpLink);
 }
+
+
 
 
 
@@ -125,7 +125,7 @@ inline void cvint::getstring(TString* lpstrValue) const // FUNCTION: SHH 0x10f58
 
 
 
-inline void cvbool::setstring(const TString& strValue) // STUB: SHH 0x10f588b0
+inline void cvbool::setstring(const TString& strValue) // FUNCTION: SHH 0x10f588b0
 {
 	ASSERT(m_lpLink);
 	if (!StrICmp(*strValue, "true"))
@@ -133,7 +133,7 @@ inline void cvbool::setstring(const TString& strValue) // STUB: SHH 0x10f588b0
 	else if (!StrICmp(*strValue, "false"))
 		*m_lpLink = false;
 	else
-		*m_lpLink = AToI(*strValue) != 0;
+		*m_lpLink = AToI(*strValue) > 0;
 	cvar_type<bool>::setstring(strValue);
 }
 

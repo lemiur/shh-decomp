@@ -6,8 +6,8 @@
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "bindstrings.h"
 #include "StdSimple.h"
-
-
+#include "CharScriptImplement.h"
+#include "ICharacter.h"
 
 
 
@@ -409,6 +409,18 @@ void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
 
 
 
+bool TCommandManager::IsInputStreamLocked(unsigned char stream) // FUNCTION: SHH 0x10109e70
+{
+	ICharacter* pCharacter = rtti_cast<ICharacter>(m_InputStream[stream]->m_pConsumer);
+
+
+
+	if (pCharacter && pCharacter->pScriptData->lCommandLockCount > 0)
+		return true;
+
+
+	return false;
+}
 
 
 
@@ -425,31 +437,19 @@ void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
 
 
 
+void TCommandManager::ClearLockedInputStream() // FUNCTION: SHH 0x10109fe0
+{
+	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
+	{
+		if (!m_InputStream[i])
+			continue;
 
+		ICharacter* pCharacter = rtti_cast<ICharacter>(m_InputStream[i]->m_pConsumer);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (pCharacter && pCharacter->pScriptData)
+			pCharacter->pScriptData->lCommandLockCount = 0;
+	}
+}
 
 void TCommandManager::Reset() // FUNCTION: SHH 0x1010a060 // Verify the stream reset loop.
 {
@@ -1468,48 +1468,48 @@ void TCommandManager::SetRumbleDirect(unsigned char stream, float motor1, float 
 
 
 
-const TCommandState& TCommandManager::GetCommandStateDirect(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // STUB: SHH 0x1010e0b0 // Needs the PC assertion spelling and line 2098.
-{
-	ASSERT(stream < INPUT_STREAM_COUNT && command < COMMAND_COUNT && m_InputStream[stream] && ulBackTicks < MAX_INPUT_FRAMES);
-
-	TInputStream& input = *m_InputStream[stream];
-	TCommandStateContainer& state = input.m_CommandBindsIndex[command];
-
-	if (fBuffered)
-	{
-		int historyIndex = m_ulFrame - ulBackTicks;
-		while (historyIndex < 0)
-			historyIndex += MAX_INPUT_FRAMES;
-		while (historyIndex >= MAX_INPUT_FRAMES)
-			historyIndex -= MAX_INPUT_FRAMES;
-
-		return state.m_CommandFrame[historyIndex].m_CommandState;
-	}
-	return state.m_CommandState;
-}
 
 
 
-const TCommandState& TCommandManager::GetCommandState(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // STUB: SHH 0x1010e190 // Needs the PC assertion spelling and line 2120.
-{
-	ASSERT(stream < INPUT_STREAM_COUNT && command < COMMAND_COUNT && m_InputStream[stream] && ulBackTicks < MAX_INPUT_FRAMES);
 
-	TInputStream& input = *m_InputStream[stream];
-	TCommandStateContainer& state = input.m_CommandBindsIndex[command];
 
-	if (input.m_buttonIgnore[command])
-		return m_BlankCommandState;
 
-	if (fBuffered)
-	{
-		int NumberOfFrames;
-		int HistoryIndex;
-		OffsetPosition(ulBackTicks, 0, NumberOfFrames, HistoryIndex);
 
-		return state.m_CommandFrame[HistoryIndex].m_CommandState;
-	}
-	return state.m_CommandState;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2093,48 +2093,48 @@ bool TCommandManager::StickTaps(unsigned char stream, int TapAmount, float Angle
 
 
 
+const TCommandState& TCommandManager::GetCommandStateDirect(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // STUB: SHH 0x1010e0b0 // The PC assertion names INPUT_STREAM_INVALID with value 4; the shared enum records -1.
+{
+	ASSERT(stream < INPUT_STREAM_COUNT && command < COMMAND_COUNT && m_InputStream[stream] && ulBackTicks < MAX_INPUT_FRAMES);
+
+	TInputStream& inputStream = *m_InputStream[stream];
+	TCommandStateContainer& commandState = inputStream.m_CommandBindsIndex[command];
+
+	if (fBuffered)
+	{
+		int historyIndex = m_ulFrame - ulBackTicks;
+		while (historyIndex < 0)
+			historyIndex += MAX_INPUT_FRAMES;
+		while (historyIndex >= MAX_INPUT_FRAMES)
+			historyIndex -= MAX_INPUT_FRAMES;
+
+		return commandState.m_CommandFrame[historyIndex].m_CommandState;
+	}
+	return commandState.m_CommandState;
+}
 
 
 
+const TCommandState& TCommandManager::GetCommandState(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // STUB: SHH 0x1010e190 // The PC assertion names INPUT_STREAM_INVALID with value 4; the shared enum records -1.
+{
+	ASSERT(stream < INPUT_STREAM_COUNT && command < COMMAND_COUNT && m_InputStream[stream] && ulBackTicks < MAX_INPUT_FRAMES);
 
+	TInputStream& inputStream = *m_InputStream[stream];
+	TCommandStateContainer& commandState = inputStream.m_CommandBindsIndex[command];
 
+	if (inputStream.m_buttonIgnore[command])
+		return m_BlankCommandState;
 
+	if (fBuffered)
+	{
+		int NumberOfFrames;
+		int HistoryIndex;
+		OffsetPosition(ulBackTicks, 0, NumberOfFrames, HistoryIndex);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		return commandState.m_CommandFrame[HistoryIndex].m_CommandState;
+	}
+	return commandState.m_CommandState;
+}
 
 
 
@@ -2300,17 +2300,17 @@ void TRumble::Play() // STUB: SHH 0x1010f8b0 // Verify local allocation and expa
 
 
 
-void TRumbleRamp::Init() // STUB: SHH 0x1010f990 // Retail uses assertion lines 2980 and 2981. The PC line layout of this section remains open.
-{
-	ASSERT(m_ulDuration);
-	ASSERT(m_ulSamplePeriod);
-
-	TRumble::Init();
 
 
-	m_rForceStep = (m_rEnd - m_rStart) / (static_cast<float>(m_ulDuration) / m_ulSamplePeriod);
-	m_rForce = m_rStart;
-}
+
+
+
+
+
+
+
+
+
 
 void TRumbleRamp::ComputeForce() // FUNCTION: SHH 0x1010fa60 // Verify the clamp branches.
 {
@@ -2876,3 +2876,113 @@ template void TArray<TCommandConfigRecord>::Erase(TCommandConfigRecord*, TComman
 // STUB: SHH 0x10117be0 ?IsStaticMultiplayerInstance@TScriptDef@@UBE_NXZ
 // STUB: SHH 0x10117c00 ?IsDynamicMultiplayerInstance@TScriptDef@@UBE_NXZ
 // STUB: SHH 0x10117c20 ?SetPersistent@TScriptDef@@UAEX_N@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TRumbleRamp::Init() // FUNCTION: SHH 0x1010f990
+{
+	ASSERT(m_ulDuration);
+	ASSERT(m_ulSamplePeriod);
+
+	TRumble::Init();
+
+
+	m_rForceStep = (m_rEnd - m_rStart) / (static_cast<float>(m_ulDuration) / m_ulSamplePeriod);
+	m_rForce = m_rStart;
+}

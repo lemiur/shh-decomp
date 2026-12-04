@@ -157,12 +157,12 @@ void char_script_BloodBoss::InitScript() // STUB: SHH 0x1093b080
 	// statement
 
 }
-void char_script_BloodBoss::InitInLevel() // STUB: SHH 0x1093b9f0
+void char_script_BloodBoss::InitInLevel() // FUNCTION: SHH 0x1093b9f0
 {
-
-	// statement
-	// statement
-
+	parent::InitInLevel();
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	c.Trans(sq_idx_BloodBoss_Bi_TransFromStun, 0, 0, 0.0f, false);
+	c.PlayLayeredSequence(sq_idx_BloodBoss_HeartBeatStop_Layer, 26, 0, 0, 0, 0.0f, false);
 }
 void char_script_BloodBoss::StartFX() // FUNCTION: SHH 0x1093ba50
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss); }

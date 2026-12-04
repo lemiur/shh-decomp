@@ -5,7 +5,7 @@
 #include "../../../Standard/StdDynArray.hpp"
 #include "../../../Standard/StdCriticalSection.h"
 #include "../Geometry/RndRenderable.h"
-
+#include "../system/RndDriver.h"
 #include "../system/RndCameraState.hpp"
 
 // path: Slayer\Engine\eGraphics\scene\RndShadowMapAgent.cpp
@@ -31,11 +31,11 @@ static bool s_bDoHiResShadowMapping; // GLOBAL: SHH 0x11e5625a
 static bool s_bUpdateGlobalProjector; // GLOBAL: SHH 0x11e5625b
 static bool s_bClearSharedShadowmaps; // GLOBAL: SHH 0x11e56274
 static TRndAtlas s_whiteTextureAtlas; // GLOBAL: SHH 0x11e562a0
-static TRndShadowMapCache s_sharedShadowMap; // GLOBAL: SHH 0x11e56350
+static TRndShadowMapCache s_gridProjCache[3]; // GLOBAL: SHH 0x11e56320
 static TRndProjectorRegistry s_projectorRegistry[2]; // GLOBAL: SHH 0x11e56540
 static TRndPersonalizedProjectorGroup* s_pPersonalizedProjectorGroups; // GLOBAL: SHH 0x11e56268
 static unsigned int s_numPersonalizedProjectorGroups; // GLOBAL: SHH 0x11e5626c
-
+static bool s_bAllocatedSharedShadowMap; // GLOBAL: SHH 0x11e56275
 
 
 
@@ -378,129 +378,129 @@ static TRndPersonalizedProjectorGroup* GetPersonalizedProjectorGroup(TRndProject
 
 
 }
-bool TRndProjListGroup::Demote(unsigned int index) // STUB: SHH 0x111283c0 // The cross-LOD fallback, projector selection, and budget transfer are incomplete.
+bool TRndProjListGroup::Demote(unsigned int index) // FUNCTION: SHH 0x111283c0
 {
+	for (int i = index; i >= 0; --i)
+	{
+		unsigned int count = m_projList[index].m_projList[i].m_projListCnt;
+
+		if (count)
+		{
+			--count;
+
+			TRndProjectorLight* pDemotedProjector = m_projList[index].m_projList[i].m_ppProjList[count];
+
+			m_projList[index].m_projList[i].m_projListCnt = count;
+			++m_projList[index].m_budget;
+
+			const unsigned int newBudget = m_projList[index].m_budget;
+
+			switch (index)
+			{
+			case 0:
+				m_projList[1].m_budget += 4;
+				m_projList[2].m_budget += 16;
+				m_projList[3].m_budget += 64;
+				break;
+			case 1:
+				m_projList[0].m_budget = newBudget / 4;
+				m_projList[2].m_budget += 4;
+				m_projList[3].m_budget += 16;
+				break;
+			case 2:
+				m_projList[0].m_budget = newBudget / 16;
+				m_projList[1].m_budget = newBudget / 4;
+				m_projList[3].m_budget += 4;
+				break;
+			case 3:
+				m_projList[0].m_budget = newBudget / 64;
+				m_projList[1].m_budget = newBudget / 16;
+				m_projList[2].m_budget = newBudget / 4;
+				break;
+			}
+
+
+			return Add(pDemotedProjector, i, index + 1);
+		}
+	}
+
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
-
-bool TRndProjListGroup::Add(TRndProjectorLight* pProjector, unsigned int originalIndex, unsigned int desiredIndex) // STUB: SHH 0x11128570 // LOD admission, face selection, and fallback demotion are incomplete.
+bool TRndProjListGroup::Add(TRndProjectorLight* pProjector, unsigned int originalIndex, unsigned int desiredIndex) // FUNCTION: SHH 0x11128570
 {
-	return false;
+	if (originalIndex > 3) originalIndex = 3;
+	if (desiredIndex > 3) desiredIndex = 3;
 
+	unsigned int index = desiredIndex;
 
 
+	while (!m_projList[index].Add(pProjector, originalIndex))
+	{
+		if (index == 3)
+		{
 
 
+			unsigned int demoteIndex = originalIndex;
+			bool demoteSuccess;
 
 
 
+			do
+			{
+				if (demoteIndex > 0)
+					--demoteIndex;
 
+				demoteSuccess = Demote(demoteIndex);
 
 
+				if (demoteIndex == 0 && !demoteSuccess)
 
+					return false;
 
+			} while (!demoteSuccess);
 
+			index = originalIndex;
+		}
+		else
+		{
 
+			if (index != desiredIndex && Demote(index))
+				--index;
 
+			++index;
+		}
+	}
 
 
+	const unsigned int newBudget = m_projList[index].m_budget;
 
+	switch (index)
+	{
+	case 0:
+		m_projList[1].m_budget -= 4;
+		m_projList[2].m_budget -= 16;
+		m_projList[3].m_budget -= 64;
+		break;
+	case 1:
+		m_projList[0].m_budget = newBudget / 4;
+		m_projList[2].m_budget -= 4;
+		m_projList[3].m_budget -= 16;
+		break;
+	case 2:
+		m_projList[0].m_budget = newBudget / 16;
+		m_projList[1].m_budget = newBudget / 4;
+		m_projList[3].m_budget -= 4;
+		break;
+	case 3:
+		m_projList[0].m_budget = newBudget / 64;
+		m_projList[1].m_budget = newBudget / 16;
+		m_projList[2].m_budget = newBudget / 4;
+		break;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 
@@ -1413,7 +1413,7 @@ void TRndShadowMapAgent::UpdateGlobalProjector() // FUNCTION: SHH 0x1112a940
 }
 
 
-void TRndShadowMapAgent::ClearSharedShadowMap() // STUB: SHH 0x1112a950 // The shared shadow-target clear passes and atlas bindings are incomplete.
+void TRndShadowMapAgent::ClearSharedShadowMap() // STUB: SHH 0x1112a950 // The three PC target clears are recovered, but the helper expansions still reserve a smaller frame.
 {
 
 
@@ -1421,32 +1421,32 @@ void TRndShadowMapAgent::ClearSharedShadowMap() // STUB: SHH 0x1112a950 // The s
 
 
 
+	if (s_bClearSharedShadowmaps && s_bAllocatedSharedShadowMap)
+	{
+		TRndCameraState::PushCurrent(0);
+		TRndCameraState::BeginContext(0, false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TRndTexture* frameBuffers[] =
+		{
+			s_gridProjCache[0].GetBuffer(RND_SHADOWMAP_STATIC),
+			s_gridProjCache[1].GetBuffer(RND_SHADOWMAP_STATIC),
+			s_gridProjCache[2].GetBuffer(RND_SHADOWMAP_STATIC)
+		};
+		for (unsigned int i = 0; i < sizeof(frameBuffers) / sizeof(frameBuffers[0]); ++i)
+		{
+			TRndTexture* pFrameBuffer = frameBuffers[i];
+			pFrameBuffer->SetAutoFlush(false);
+			pFrameBuffer->SetDiscardFlag();
+			TRndFrameBuffer frameBuffer(pFrameBuffer, true);
+			TRndCameraState::SetRenderTarget(frameBuffer, true);
+			TRndDriver::ColorWrite_Set(0, 0xf);
+			TRndDriver::DepthTest_Set(true, 1);
+			TRndDriver::ClearFrameBuffer(0x31, TColor(255, 255, 255, 255), 1.0f, 0);
+		}
+		TRndCameraState::EndContext();
+		TRndCameraState::PopCurrent();
+		s_bClearSharedShadowmaps = false;
+	}
 
 
 
@@ -1492,8 +1492,8 @@ void TRndShadowMapAgent::ClearSharedShadowMap() // STUB: SHH 0x1112a950 // The s
 
 TRndTexture* TRndShadowMapAgent::GetShadowmapTexture() // STUB: SHH 0x1112ab20 // The expanded cache getter uses the opposite two stack slots for its receiver and result.
 {
-	TRndShadowMapCache* pShadowMap = &s_sharedShadowMap;
-	return pShadowMap->GetBuffer(RND_SHADOWMAP_STATIC);
+
+	return s_gridProjCache[2].GetBuffer(RND_SHADOWMAP_STATIC);
 }
 
 
@@ -2914,8 +2914,8 @@ inline void TRndShadowMapAgent::BodgeNonShadowCasterAtlas(TRndProjectorLight* pL
 	pLight->m_atlas.m_shadowViewport.y = ypos;
 	pLight->m_atlas.m_shadowViewport.width = width;
 	pLight->m_atlas.m_shadowViewport.height = height;
-
-	TRndTexture* pRenderTarget = s_sharedShadowMap.GetBuffer(RND_SHADOWMAP_STATIC);
+	TRndShadowMapCache& shadowMap = s_gridProjCache[2];
+	TRndTexture* pRenderTarget = shadowMap.GetBuffer(RND_SHADOWMAP_STATIC);
 	float rcpMaxTexelX = 1.0 / static_cast<float>(pRenderTarget->Width());
 	float rcpMaxTexelY = 1.0 / static_cast<float>(pRenderTarget->Height());
 
@@ -2926,18 +2926,18 @@ inline void TRndShadowMapAgent::BodgeNonShadowCasterAtlas(TRndProjectorLight* pL
 	shadowTexelViewport.height -= 1.0;
 	pLight->m_atlas.m_shadowViewportTexelCorrected = shadowTexelViewport;
 
-	TRectangle textureViewport(
-		shadowTexelViewport.x * static_cast<double>(rcpMaxTexelX),
-		shadowTexelViewport.y * static_cast<double>(rcpMaxTexelY),
-		shadowTexelViewport.width * static_cast<double>(rcpMaxTexelX),
-		shadowTexelViewport.height * static_cast<double>(rcpMaxTexelY));
+	TRectangle textureViewport;
+	textureViewport.x = shadowTexelViewport.x * static_cast<double>(rcpMaxTexelX);
+	textureViewport.y = shadowTexelViewport.y * static_cast<double>(rcpMaxTexelY);
+	textureViewport.width = shadowTexelViewport.width * static_cast<double>(rcpMaxTexelX);
+	textureViewport.height = shadowTexelViewport.height * static_cast<double>(rcpMaxTexelY);
 	pLight->TRndCamera::SetTextureViewport(textureViewport);
 
 	pLight->TRndCamera::SetRenderTarget(pRenderTarget);
 	if (!pLight->m_shadowMap.GetBuffer(RND_SHADOWMAP_STATIC))
 	{
-		pLight->m_shadowMap.BorrowBuffer(RND_SHADOWMAP_STATIC, s_sharedShadowMap, RND_SHADOWMAP_STATIC);
-		pLight->m_shadowMap.BorrowBuffer(RND_SHADOWMAP_DYNAMIC, s_sharedShadowMap, RND_SHADOWMAP_STATIC);
+		pLight->m_shadowMap.BorrowBuffer(RND_SHADOWMAP_STATIC, s_gridProjCache[2], RND_SHADOWMAP_STATIC);
+		pLight->m_shadowMap.BorrowBuffer(RND_SHADOWMAP_DYNAMIC, s_gridProjCache[2], RND_SHADOWMAP_STATIC);
 	}
 
 
@@ -4109,7 +4109,7 @@ void TRndShadowMapAgent::Execute() // STUB: SHH 0x11133260 // The shadow-agent e
 // FUNCTION: SHH 0x111365e0 ??_ETRndShadowMapAgent@@UAEPAXI@Z
 // FUNCTION: SHH 0x11137040 ??_ETRndGridProj@@QAEPAXI@Z
 // STUB: SHH 0x11137d70 ??1TRndProjListGroup@@QAE@XZ // The generated destructor needs the original local group in PackShadowMaps to emit it.
-// STUB: SHH 0x11138810 ??_G?$TArray@UTRndAtlasCache@@@@UAEPAXI@Z // The color-atlas packer needs its original local cache to emit this array instance.
+// FUNCTION: SHH 0x11138810 ??_G?$TArray@UTRndAtlasCache@@@@UAEPAXI@Z
 
 // STUB: SHH 0x11136620 ?SetWorldArea@TGridData@@QAEXABUTRectangle@@MMM@Z // The grid world-area helper needs a reconstructed grid construction call to emit its COMDAT.
 // STUB: SHH 0x11136740 ?SetAtlasAreas@TGridData@@QAEXABUTVector2@@ABUTRectangle@@M@Z // The grid atlas-area helper needs a reconstructed grid construction call to emit its COMDAT.
@@ -4135,13 +4135,25 @@ void TRndShadowMapAgent::Execute() // STUB: SHH 0x11133260 // The shadow-agent e
 // STUB: SHH 0x111382f0 ?AddList@TRndProcGeometryAgent@@QAEXPAUTRndSceneList@@@Z // The procedural geometry list-copy body and its projector rendering caller are incomplete.
 // FUNCTION: SHH 0x11138380 ??1?$TRndStructPool@UTRndShadowMap@@@@QAE@XZ
 // STUB: SHH 0x111383a0 ?Shutdown@?$TRndStructPool@UTRndShadowMap@@@@QAEXXZ // The shared pool shutdown still emits a different shadow-map element destruction sequence.
-// STUB: SHH 0x11138480 ??1?$TArray@UTRndAtlasCache@@@@UAE@XZ // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x11138590 ?OnHeapSwitch@?$TArray@UTRndAtlasCache@@@@UAEXXZ // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x111385d0 ?OnHeapReset@?$TArray@UTRndAtlasCache@@@@UAEXXZ // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x111386b0 ?Add@?$TArray@UTRndAtlasCache@@@@QAEHABUTRndAtlasCache@@@Z // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x11138850 ?At@?$TArray@UTRndAtlasCache@@@@QAEAAUTRndAtlasCache@@H@Z // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x11138940 ?SetAllocLength@?$TArray@UTRndAtlasCache@@@@QAEXH@Z // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x11138b70 ?Expand@?$TArray@UTRndAtlasCache@@@@AAEXH@Z // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x11138c10 ?MoveToNewBuffer@?$TArray@UTRndAtlasCache@@@@AAEXXZ // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x11138cf0 ?Erase@?$TArray@UTRndAtlasCache@@@@QAEXPAUTRndAtlasCache@@0@Z // The color-atlas packer needs its original local cache to emit this array instance.
-// STUB: SHH 0x11138df0 ?Allocate@?$TArray@UTRndAtlasCache@@@@CAPAUTRndAtlasCache@@H@Z // The color-atlas packer needs its original local cache to emit this array instance.
+// FUNCTION: SHH 0x11138480 ??1?$TArray@UTRndAtlasCache@@@@UAE@XZ
+// FUNCTION: SHH 0x11138590 ?OnHeapSwitch@?$TArray@UTRndAtlasCache@@@@UAEXXZ
+// FUNCTION: SHH 0x111385d0 ?OnHeapReset@?$TArray@UTRndAtlasCache@@@@UAEXXZ
+// FUNCTION: SHH 0x111386b0 ?Add@?$TArray@UTRndAtlasCache@@@@QAEHABUTRndAtlasCache@@@Z
+// FUNCTION: SHH 0x11138850 ?At@?$TArray@UTRndAtlasCache@@@@QAEAAUTRndAtlasCache@@H@Z
+// FUNCTION: SHH 0x11138940 ?SetAllocLength@?$TArray@UTRndAtlasCache@@@@QAEXH@Z
+// FUNCTION: SHH 0x11138b70 ?Expand@?$TArray@UTRndAtlasCache@@@@AAEXH@Z
+// FUNCTION: SHH 0x11138c10 ?MoveToNewBuffer@?$TArray@UTRndAtlasCache@@@@AAEXXZ
+// FUNCTION: SHH 0x11138cf0 ?Erase@?$TArray@UTRndAtlasCache@@@@QAEXPAUTRndAtlasCache@@0@Z
+// FUNCTION: SHH 0x11138df0 ?Allocate@?$TArray@UTRndAtlasCache@@@@CAPAUTRndAtlasCache@@H@Z
+
+
+template TArray<TRndAtlasCache>::~TArray();
+template void TArray<TRndAtlasCache>::OnHeapSwitch();
+template void TArray<TRndAtlasCache>::OnHeapReset();
+template int TArray<TRndAtlasCache>::Add(const TRndAtlasCache&);
+template TRndAtlasCache& TArray<TRndAtlasCache>::At(int);
+template void TArray<TRndAtlasCache>::SetAllocLength(int);
+template void TArray<TRndAtlasCache>::Expand(int);
+template void TArray<TRndAtlasCache>::MoveToNewBuffer();
+template void TArray<TRndAtlasCache>::Erase(TRndAtlasCache*, TRndAtlasCache*);
+template TRndAtlasCache* TArray<TRndAtlasCache>::Allocate(int);

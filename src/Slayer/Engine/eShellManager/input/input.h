@@ -406,12 +406,12 @@ inline float TInputData::GetControllerButtonValue(int index) const
 
 
 
-inline void TInputData::SetKeyState(const unsigned char keyID, const bool onOff) // STUB: SHH 0x10f4c3b0
+inline void TInputData::SetKeyState(const unsigned char keyID, const bool onOff) // FUNCTION: SHH 0x10f4c3b0
 {
 	unsigned short byteIndex = keyID >> 3;
 	unsigned short bitIndex = keyID & 7;
-	// The original diagnostic contains this spelling.
-	ASSERTMSG(byteIndex<MAX_NUM_KEYS/8 && byteIndex>=0, TString("Controller buttong access, index out of range!"));
+	ASSERTMSG(byteIndex<MAX_NUM_KEYS/8 && byteIndex>=0, TString("Controller buttong access, index out of range!")); // Preserve the original diagnostic spelling.
+
 	if (onOff)
 		KEYBOARD.m_rgcKeys[byteIndex] |= 1 << bitIndex;
 	else

@@ -6,10 +6,10 @@
 struct TRndVFXHeatHaze;
 
 struct THeatHazeFX : public TXMLSpecialFX /* +0x0 */ {
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } // STUB: SHH 0x1036c240
+	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x1036c240
 	static const char* XML_GetName() { return "HeatHaze"; }
 
-	THeatHazeFX() // STUB: SHH 0x1036c160
+	THeatHazeFX() // FUNCTION: SHH 0x1036c160
 		: TXMLSpecialFX(XML_SFX_HEAT_HAZE),
 		  m_pHeatHazeEffect(0),
 		  m_distanceFalloffExponent(1.6f),
@@ -37,5 +37,16 @@ struct THeatHazeFX : public TXMLSpecialFX /* +0x0 */ {
 	float m_perlinUVScale; /* +0x024 */
 	float m_skyboxBlendFactor; /* +0x028 */
 }; // sizeof 0x2C
+
+#include "StdMem_Track.h"
+
+inline TXMLSpecialFX* THeatHazeFX::CreateCopy() // FUNCTION: SHH 0x1036c420
+{
+	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
+	THeatHazeFX* pNewFx = new THeatHazeFX;
+	*pNewFx = *this;
+	Mem_PopCategory("XML SFXManager Data");
+	return pNewFx;
+}
 
 #endif

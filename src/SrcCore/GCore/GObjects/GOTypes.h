@@ -295,6 +295,18 @@ struct TCollisionResponseParams {
 	TCollisionResponseParams(const TVector&, const TVector&, const TRotation&);
 }; // sizeof 0x80
 
+struct TEventParams_InitiateDeath
+{
+	float m_delayTime;
+	bool m_disallow;
+	const TGDamage* m_pDamage;
+};
+
+struct TEventParams_GainParent
+{
+	IObject* m_pObject;
+};
+
 struct TEventParams_UnTouch
 {
 	IObject* m_pObject;
@@ -302,6 +314,16 @@ struct TEventParams_UnTouch
 	int m_subIndex;
 	const physics::TCollisionRep* m_rep;
 	const physics::TCollisionRep* m_otherRep;
+};
+
+struct TEventParams_TakeDamage
+{
+	IObject* m_pAttacker;
+	const TGDamage* m_pDamage;
+	const TGHealth* m_healthBefore;
+	TGHealth* m_healthAfter;
+	bool m_bDestroyObject;
+	const TVector* m_vImpactPoint;
 };
 
 #endif

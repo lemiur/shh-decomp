@@ -320,7 +320,7 @@ struct TCinematic : public TRefLinkBase
 	virtual void RemoveEvent(TCine_Event* pEvent);
 	virtual void ApplyPosition(TCine_Position& aCinePosition);
 	virtual void EnableLooping(bool bEnable);
-	bool IsLooping() const;
+	bool IsLooping() const { return m_bLoop; }
 	void SetLooping(bool loop);
 	virtual bool IsTransformationApplicable();
 	virtual CINE_UPDATEMODE GetTranslationUpdateMode();
@@ -346,7 +346,7 @@ public:
 	virtual TMatrix4 Mtx_GetLocal(float fTime);
 	virtual TMatrix4 Mtx_GetKeyframeRelative(float fTime);
 	virtual TVector GetAnimationPivot(float fTime);
-	bool IsLocalIdentity() const;
+	bool IsLocalIdentity() const { return m_isLocalIdentity; }
 	float GetArcLength(float Time);
 	TVector GetVelocity(float Time);
 	TVector GetAcceleration(float Time);
@@ -423,5 +423,10 @@ private:
 	float m_firstEventTime;
 	float m_lastEventTime;
 };
+
+inline float TCinematic::GetLastEventTime() const
+{
+	return m_lastEventTime;
+}
 
 #endif

@@ -23,6 +23,10 @@ protected:
 	TRndTextureOperatorType m_Type;
 	unsigned int m_Complexity;
 	TRndTextureProcedureDataList m_OutputDataList;
+public:
+	static const char* GetStringFromType(TRndTextureOperatorType type);
+	static TRndTextureOperatorType GetTypeFromString(const char* strType);
+	static TRndTextureOperator* CreateOperator(TRndTextureOperatorType type);
 };
 
 #endif

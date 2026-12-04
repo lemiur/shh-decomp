@@ -1,6 +1,6 @@
 #include "HavokIKFoot.h"
 #include "../../Slayer/Standard/StdIDString.hpp"
-
+#include "../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
 using namespace HavokAnimationAPI;
 
 
@@ -431,3 +431,6 @@ THavokSpring::~THavokSpring() // FUNCTION: SHH 0x10f8edd0
 // FUNCTION: SHH 0x10f8fba0 // Compiler-generated foot IK deleting destructor.
 // FUNCTION: SHH 0x10f8fbe0 // The stand-alone animation callback destructor depends on the foot solver cleanup.
 // FUNCTION: SHH 0x10f8ffb0 // Compiler-generated spring deleting destructor.
+
+// FUNCTION: SHH 0x10f8fff0 ??C?$TResource@UTHavokSkeletonData@HavokAnimationAPI@@@@QAEPAUTHavokSkeletonData@HavokAnimationAPI@@XZ
+template HavokAnimationAPI::THavokSkeletonData* TResource<HavokAnimationAPI::THavokSkeletonData>::operator->();

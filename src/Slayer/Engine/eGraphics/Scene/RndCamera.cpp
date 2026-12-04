@@ -59,7 +59,7 @@ TRndCameraBase* TRndCamID::GetCameraFromID(int id) // STUB: SHH 0x110de400 // Th
 }
 
 
-TRndCameraBase::TRndCameraBase() // STUB: SHH 0x110de420 // The camera base initializer still differs in member construction and unwind code.
+TRndCameraBase::TRndCameraBase() // FUNCTION: SHH 0x110de420
 {
 	m_matrix.Identity();
 	m_viewMatrix.Identity();
@@ -111,7 +111,7 @@ TRndCamera::TRndCamera(unsigned short camUsageFlags) // STUB: SHH 0x110de590 // 
 }
 
 
-TRndCameraBase::~TRndCameraBase() // STUB: SHH 0x110de830 // The camera base destructor still differs in the inline member cleanup and unwind code.
+TRndCameraBase::~TRndCameraBase() // FUNCTION: SHH 0x110de830
 {
 	ReleaseID();
 }
@@ -197,7 +197,7 @@ void TRndCameraBase::_SetFOV(const float fov) // FUNCTION: SHH 0x110deb20
 }
 
 
-void TRndCamera::SetViewport(const TRectangle& dimensions) // STUB: SHH 0x110deb70 // Viewport assignment and aspect update have a smaller frame from an unrecovered inline helper.
+void TRndCamera::SetViewport(const TRectangle& dimensions) // FUNCTION: SHH 0x110deb70
 {
 	m_viewport = dimensions;
 	if (!(m_dependencyFlags & 1))
@@ -1174,7 +1174,7 @@ TRndCamera* TRndCamera::CloneAndSynchronize() // FUNCTION: SHH 0x110e1a80
 // FUNCTION: SHH 0x110e4c90 ??_E?$TArray@PAUTRndCamera@@@@UAEPAXI@Z
 
 // Additional functions owned by this object.
-// STUB: SHH 0x110e2890 ?InitPlanesAndVertices@TRndConvexHull@@QAEXIPAUTPlane@@IPAUTVector@@@Z // The sector data, bounds, or renderer ownership path is incomplete.
+
 
 // STUB: SHH 0x110e2b70 ?Matrix4x4Transpose@@YAXPAUTMatrix4x4@@PBU1@@Z // The PC helper body and its original caller have not both been recovered.
 // STUB: SHH 0x110e2c70 ??GTPlane@@QBE?AU0@XZ // The PC helper body and its original caller have not both been recovered.
