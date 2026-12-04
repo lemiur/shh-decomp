@@ -215,7 +215,7 @@ struct TRndLight
 private:
 	bool _AddToRenderList(unsigned int groupBitVector, bool bPersistent);
 protected:
-	friend struct TRndShadowMapAgent;
+	friend struct TRndShadowMapAgent; friend struct TRndPortalAgent;
 	__declspec(align(16)) TIDString m_name;
 	char m_pName[32];
 	TRndLightType m_type;

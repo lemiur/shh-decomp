@@ -732,7 +732,7 @@ SA_ERROR StdAudioPlayer::DestroyDependents() // FUNCTION: SHH 0x10c4f6a0
 
 
 
-SA_ERROR StdAudioPlayer::DeleteDependents() // STUB: SHH 0x10c4f6c0 // The deferred-destroy lock scopes still differ in frame layout and EH cleanup.
+SA_ERROR StdAudioPlayer::DeleteDependents() // FUNCTION: SHH 0x10c4f6c0
 {
 	StdAudioStream* pStream = static_cast<StdAudioStream*>(m_pSource);
 	if (m_pSource && m_pSource->m_Type == SA_ITEM_STREAM)
@@ -745,7 +745,7 @@ SA_ERROR StdAudioPlayer::DeleteDependents() // STUB: SHH 0x10c4f6c0 // The defer
 				StdAudioDecoder* pDecoder;
 				{
 					StdAudioLockAuto readLock(pStream->m_lReadIssue);
-					unk7C.Set(true);
+					unk7C.Set(true); // The I/O thread completes the deferred destruction.
 
 
 

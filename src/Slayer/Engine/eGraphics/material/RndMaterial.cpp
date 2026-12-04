@@ -276,68 +276,68 @@ TRndMaterial::TRndMaterial() // FUNCTION: SHH 0x1105db30
 
 
 
-TRndMaterial::~TRndMaterial() // STUB: SHH 0x1105dd00 // The destructor still needs procedural-texture release and resource unlock ownership.
+TRndMaterial::~TRndMaterial() // STUB: SHH 0x1105dd00 // The resource unlock expansion and destructor exception frame still differ.
 {
+	TRndTextureProcedureManager::ReleaseTextureProcedureXMLTemplate(this);
+
+	if (m_pTextures)
+	{
+		for (unsigned int i = 0; i < m_numTextures; ++i)
+		{
+			if (m_pTextures[i].IsPtrValid())
+			{
+				if (m_pTextures[i].GetResourceBase()->m_flags & RESOURCEFLAG_UNLOCK_DURING_MAP_UNLOAD)
+				{
+					m_pTextures[i].Free(false);
+				}
+				else if (TResourceManager::s_bUseResourceManager)
+				{
+					TResourceManager* pRes = IStandard->base.pIF->Res();
+					pRes->Unlock(m_pTextures[i].GetResourceBase(), false, false);
+				}
+			}
+		}
+		delete[] m_pTextures;
+	}
 
 
+	if (m_pUAddressModes)
+	{
+		delete[] m_pUAddressModes;
+		m_pUAddressModes = 0;
+	}
 
+	if (m_pVAddressModes)
+	{
+		delete[] m_pVAddressModes;
+		m_pVAddressModes = 0;
+	}
 
+	if (m_pVtxFormat)
+	{
+		TRndVtxFormat::Destroy(m_pVtxFormat);
+		m_pVtxFormat = 0;
+	}
 
+	if (m_pVtxFormatStatic)
+	{
+		TRndVtxFormat::Destroy(m_pVtxFormatStatic);
+		m_pVtxFormatStatic = 0;
+	}
 
+	if (m_pVtxFormatStaticLightmapped)
+	{
+		TRndVtxFormat::Destroy(m_pVtxFormatStaticLightmapped);
+		m_pVtxFormatStaticLightmapped = 0;
+	}
 
+	if (m_pVtxFormatSkinned)
+	{
+		TRndVtxFormat::Destroy(m_pVtxFormatSkinned);
+		m_pVtxFormatSkinned = 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_numTextures = 0;
 }
 
 
