@@ -124,10 +124,10 @@ float scripting::TScriptCharacter::Nav_HitWallAngle() // FUNCTION: SHH 0x105c881
 
 
 
-
-// STUB: SHH 0x105c8990 ?InFallingDeath@TScriptCharacter@scripting@@QAE_NXZ // The falling-death flag belongs to the unrecovered PC ICharacter layout.
-
-
+bool scripting::TScriptCharacter::InFallingDeath() // FUNCTION: SHH 0x105c8990
+{
+	return m_owner->m_bFallingDeath;
+}
 
 
 
@@ -199,10 +199,10 @@ void scripting::TScriptCharacter::WallSplat_RemoveRule(scripting::TSequence* seq
 
 
 
-
-// STUB: SHH 0x105c8de0 ?Phys_IsActive@TScriptCharacter@scripting@@QAE_NXZ // The active-physics member belongs to the unrecovered PC ICharacter layout.
-
-
+bool scripting::TScriptCharacter::Phys_IsActive() // FUNCTION: SHH 0x105c8de0
+{
+	return m_owner->m_pPhysicsControl != 0;
+}
 
 // FUNCTION: SHH 0x105c9170 ??1TRule_WallSplat@TCharScript_Navigation@@QAE@XZ
 // FUNCTION: SHH 0x105c9190 ?Add@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@QAEHABUTRule_WallSplat@TCharScript_Navigation@@@Z
