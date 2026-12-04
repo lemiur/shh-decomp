@@ -42,7 +42,7 @@ void IDynamicMesh::PreCache() // FUNCTION: SHH 0x10298b90
 		static_cast<ICollisionSoundManager*>(ICollisionSoundManager::GetSingleton())->PreCacheSoundEntry(m_collisionSoundEntry);
 }
 
-void IDynamicMesh::Ghost() // STUB: SHH 0x102990d0
+void IDynamicMesh::Ghost() // FUNCTION: SHH 0x102990d0
 {
 	IMesh::Ghost();
 
@@ -55,7 +55,7 @@ void IDynamicMesh::Ghost() // STUB: SHH 0x102990d0
 	}
 }
 
-void IDynamicMesh::UnGhost() // STUB: SHH 0x102991b0
+void IDynamicMesh::UnGhost() // FUNCTION: SHH 0x102991b0
 {
 	IMesh::UnGhost();
 
