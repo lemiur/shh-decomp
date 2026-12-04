@@ -208,7 +208,7 @@ struct TBitField
 			equal &= (m_BitArray[i] == m_BitArray[i]);
 		return equal;
 	}
-
+	bool IsSet(const TBitField& category) const;
 private:
 	unsigned int m_BitArray[(N + 31) / 32];
 };
@@ -479,7 +479,7 @@ protected:
 struct TSequenceTable
 {
 	static void Init();
-	static TSequence* GetSequence(short index);
+	static TSequence* GetSequence(short index) { return m_table[index]; }
 	static TSequence** GetSequences() { return m_table; }
 	static int GetNumSequences() { return m_numSequences; }
 	static void Cleanup();
