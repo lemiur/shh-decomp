@@ -182,12 +182,12 @@ void ICollisionSoundManager::PreCacheSoundEntry(const TString& entryName) // STU
 	m_dEntryList.Add(pSoundEntry);
 }
 
-bool ICollisionSoundManager::LoadCollisionEntryList() // STUB: SHH 0x1083bdd0 // Needs TXMLDataLoader::XML_Deserialize header body.
+bool ICollisionSoundManager::LoadCollisionEntryList() // STUB: SHH 0x1083bdd0
 {
-	for (int i = 0; i < m_dEntryList.Length(); ++i)
+	for (int i = 0, num = m_dEntryList.Length(); i < num; ++i)
 	{
 		TCollisionSoundEntry* pEntry = m_dEntryList[i];
-		TXMLDataLoader::XML_Deserialize("CollisionSoundEntry", *pEntry, TFileName(pEntry->GetName(), LOWERCASE), true);
+		TXMLDataLoader::XML_Deserialize("CollisionSoundEntry", *pEntry, pEntry->GetName(), true);
 	}
 
 	return true;
