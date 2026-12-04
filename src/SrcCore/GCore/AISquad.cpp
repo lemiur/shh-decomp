@@ -140,27 +140,27 @@ void TAISquad::SetCharClass(EAICharClass eCharClass) // FUNCTION: SHH 0x106e2150
 
 
 
+void TAISquad::AddSquadMember(TAI* pAI, TBoundBox& bbox) // STUB: SHH 0x106e2170 // Retail reserves 24 more frame bytes, likely the locals of a declined TBoundBox inline as this unit saw it; the instructions match.
+{
+
+
+	if (pAI)
+	{
+		m_dSquadMembers.Add(pAI);
+
+
+
+		if (!m_squadBound.IsValid())
+			m_squadBound = bbox;
+		else
+			m_squadBound += bbox;
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		UpdateSquadLeader();
+	}
+}
 
 
 
@@ -233,26 +233,26 @@ void TAISquad::ClearMembers() // FUNCTION: SHH 0x106e2340
 
 
 
+void TAISquad::MergeSquad(TAISquad* pSquad) // STUB: SHH 0x106e2370 // Retail reserves 24 more frame bytes, likely the locals of a declined TBoundBox inline as this unit saw it; the instructions match.
+{
+	if (!pSquad)
+		return;
 
+	if (pSquad)
+	{
+		for (unsigned int i = 0; i < pSquad->GetNumSquadMembers(); ++i)
+		{
+			TAI* pAI = pSquad->m_dSquadMembers[i];
+			m_dSquadMembers.Add(pAI);
+		}
+	}
 
+	m_squadBound += pSquad->m_squadBound;
+	pSquad->m_squadID = -1;
+	pSquad->ClearMembers();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	UpdateSquadLeader();
+}
 
 
 
@@ -337,22 +337,22 @@ void TAISquad::Reset() // FUNCTION: SHH 0x106e2470
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TAISquad::UpdateSquadLeader() // FUNCTION: SHH 0x106e29e0
+{
+	if (!m_pSquadLeader || !m_dSquadMembers.Contains(m_pSquadLeader))
+	{
+		ClearSquadLeader();
+		for (unsigned int i = 0; i < GetNumSquadMembers(); ++i)
+		{
+			TAI* pAI = m_dSquadMembers[i];
+			if (pAI && pAI->GetAttributes()->Get_CanLeadSquads())
+			{
+				m_pSquadLeader = pAI;
+				break;
+			}
+		}
+	}
+}
 
 
 

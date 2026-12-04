@@ -326,8 +326,8 @@ public:
 	const TVector& Get_MovementDir() const { return m_vMoveDir; }
 	unsigned int Get_PrimaryPartner() const { return m_hPrimaryPartner; }
 	float Get_DistanceToDest() const { return m_fDistanceToDest; }
+	void Set_LastStickPressTime(float fTime) { m_fLastStickPressTime = fTime; }
 }; // sizeof 0x2C0
-
 
 
 
