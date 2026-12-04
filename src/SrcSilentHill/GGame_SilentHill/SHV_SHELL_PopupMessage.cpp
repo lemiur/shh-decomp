@@ -187,15 +187,15 @@ void _UI::TUIPopupMessageScript::Tick(float elapsed) // FUNCTION: SHH 0x10db6350
 }
 
 
-void _UI::TUIPopupMessageScript::ForceRender() // STUB: SHH 0x10db63d0
+void _UI::TUIPopupMessageScript::ForceRender() // FUNCTION: SHH 0x10db63d0
 {
-	// statement
+	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("PopupMessageContainer"));
 
-	// statement
-
-	// statement
-	// statement
-
+	if (pScreenItem)
+	{
+		pScreenItem->Render();
+		pScreenItem->RenderChildren();
+	}
 }
 
 void _UI::TUIPopupMessageScript::QueueMessage(const TPopupMessageData& popupData, bool bForceAsCurrent) // STUB: SHH 0x10db6490
