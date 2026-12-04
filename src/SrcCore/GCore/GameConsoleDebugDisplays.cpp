@@ -58,7 +58,7 @@ TStreamingBucketSizeMeter TConsoleDebugDisplayStreaming::s_SizeMeters[16];
 TArray<TConsoleDebugDisplayDamage::TDamageInfo> TConsoleDebugDisplayDamage::m_dInfo;
 #include "gameexec.h"
 #include "GameUI.h"
-
+#include "ICameraControl.h"
 
 
 
@@ -5325,6 +5325,18 @@ void TConsoleDebugDisplayCamera::DrawDebugInfo(const TRectangle& rcArea, const T
 
 
 
+void TConsoleDebugDisplayCameraControl::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10174730
+{
+	TVector2 vPos(0.0f, 0.0f);
+	TArray<TColorString> dStrings;
+	TGO::GetCameraManager()->GetDebugStrings(dStrings);
+	for (int i = 0; i < dStrings.Length(); i++)
+	{
+		TColor color(dStrings[i].m_color);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, dStrings[i].m_string.GetBufPtr(), vPos, color, DBGALIGN_LEFT);
+		vPos.y += vTextExtent.y;
+	}
+}
 
 
 
@@ -5334,38 +5346,26 @@ void TConsoleDebugDisplayCamera::DrawDebugInfo(const TRectangle& rcArea, const T
 
 
 
+void TConsoleDebugDisplayCharacterManager::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10174860
+{
+	TVector2 vPos(0.0f, 0.0f);
+	TArray<TColorString> dStrings;
+	TArray<IObject*> dManagers;
+	TGO::List_GetNearObject(dManagers, TProximity(), ICharacterManager::GetClassScriptDef(), true, (unsigned int)-1, false);
+	for (int i = 0; i < dManagers.Length(); i++)
+	{
+		ICharacterManager* pManager = rtti_cast<ICharacterManager>(dManagers[i]);
+		if (pManager->Active())
+			pManager->GetDebugStrings(dStrings);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < dStrings.Length(); i++)
+	{
+		TColor color(dStrings[i].m_color);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, dStrings[i].m_string.GetBufPtr(), vPos, color, DBGALIGN_LEFT);
+		vPos.y += vTextExtent.y;
+	}
+}
 
 
 
@@ -11297,8 +11297,8 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 
 
-// STUB: SHH 0x10174730 ?DrawDebugInfo@TConsoleDebugDisplayCameraControl@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10174860 ?DrawDebugInfo@TConsoleDebugDisplayCharacterManager@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
+
 // STUB: SHH 0x10174a90 ?DrawDebugInfo@TConsoleDebugDisplayDialogue@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x101759b0 ?DrawDebugInfo@TConsoleDebugDisplayFacialAnimation@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10175b70 ?DrawDebugInfo@TConsoleDebugDisplaySpawner@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
