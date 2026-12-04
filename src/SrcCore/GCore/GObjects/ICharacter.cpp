@@ -3824,41 +3824,41 @@ bool ICharacter::IsThreadPlaying(int thread) // FUNCTION: SHH 0x10521aa0
 
 
 
+void ICharacter::Event_InitiateDeathFade() // FUNCTION: SHH 0x10521ac0
+{
+	m_health.isDead = true;
 
 
 
 
 
 
+	ICharacter* pKiller = rtti_cast<ICharacter>(TGO::GetObject(DLG.m_lastHitBy, false));
+	if (pKiller)
+	{
+		pKiller->Event_KilledEnemy(this);
+		if (!m_notifiedKillerOfDeath)
+		{
+			m_notifiedKillerOfDeath = true;
+		}
+	}
+
+	if (!m_bCinematicDeath)
+	{
+		if (m_fadeTime >= 0.0f)
+		{
+			Render_InitiateFadeSequence(1.0f, 0.0f, m_fadeTime, 1);
+		}
+
+		if (GetAI())
+			GetAI()->Enable(false);
+		if (m_pInventory && TGO::GetPlayer() != this)
+			Inventory()->DropAll();
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
