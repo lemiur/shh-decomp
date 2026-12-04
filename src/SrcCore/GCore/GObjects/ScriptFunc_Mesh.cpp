@@ -279,19 +279,19 @@ TIDString scripting::TScriptCharacter::GetCharacterVariationName(int targetID) /
 
 
 
-// STUB: SHH 0x105c5a90 ?IMS_AttemptNav@TScriptCharacter@scripting@@QAE_NHAA_N0AAM1AAUReplicatedControls@12@00MM@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::IMS_AttemptNav(int idIMS, bool& bAutoStarting, bool& bAlign, float& HorizontalDistToIMS, float& AngleToIMS, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailSequence, float FullSpeedDist, float FullSpeedAngle) // FUNCTION: SHH 0x105c5a90
+{
+	bAutoStarting = false;
+	bAlign = false;
+	HorizontalDistToIMS = 0.0f;
+	AngleToIMS = 0.0f;
 
+	IInteractiveMesh* pIMS = rtti_cast<IInteractiveMesh>(TGO::GetObject(idIMS, false));
+	if (!pIMS)
+		return false;
 
-
-
-
-
-
-
-
-
-
-
+	return pIMS->ReadyToUse(m_owner, bAutoStarting, bAlign, HorizontalDistToIMS, AngleToIMS, Controls, bHasReq, bHasFailSequence, FullSpeedDist, FullSpeedAngle);
+}
 
 // STUB: SHH 0x105c5b30 ?IMS_ClearPath@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
 
@@ -329,60 +329,60 @@ TIDString scripting::TScriptCharacter::GetCharacterVariationName(int targetID) /
 
 
 
-// STUB: SHH 0x105c5e30 ?IMS_Change@TScriptCharacter@scripting@@QAEXPBD0_N@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::IMS_Change(const char* StateName, const char* TypeName, bool bSurpressTriggers) // FUNCTION: SHH 0x105c5e30
+{
+	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
+	if (!pIMS)
+		return;
 
+	if (TypeName)
+		pIMS->m_idsType = TIDStringLiteral(TypeName);
 
+	pIMS->StopAllSounds();
+	pIMS->m_idsState = TIDStringLiteral(StateName);
+	pIMS->ResetMesh();
+	pIMS->CreateBounds();
+	pIMS->SetState(TIDStringLiteral(StateName), !bSurpressTriggers, false);
+	pIMS->ResetState();
+}
 
+void scripting::TScriptCharacter::IMS_SwitchState(const char* StateName, const char* AttachmentName, bool bSurpressTriggers) // FUNCTION: SHH 0x105c5f70
+{
+	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
+	if (!pIMS)
+		return;
 
+	IMS_Change(StateName, NULL, bSurpressTriggers);
+	pIMS->m_characterID = m_owner->GetID();
+	pIMS->m_automaticStartAttachment = TIDStringLiteral(AttachmentName);
+	pIMS->AutomaticStartInteraction(bSurpressTriggers, false);
+}
 
+void scripting::TScriptCharacter::IMS_MeshAnimation(const char* MeshAnimationName, bool bPlayBackward, int skip, int lowFrame, int highFrame, float speed, float tween, bool bSyncToCharacter, bool bLoopingIfNotSynced) // FUNCTION: SHH 0x105c6040
+{
+	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
+	if (!pIMS)
+		return;
 
+	pIMS->SetAnimation(TIDStringLiteral(MeshAnimationName), bPlayBackward, skip, lowFrame, highFrame, speed, tween, bSyncToCharacter, bLoopingIfNotSynced);
+}
 
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c5f70 ?IMS_SwitchState@TScriptCharacter@scripting@@QAEXPBD0_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c6040 ?IMS_MeshAnimation@TScriptCharacter@scripting@@QAEXPBD_NHHHMM11@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c6100 ?IMS_LinkedMeshAnimation@TScriptCharacter@scripting@@QAEXPBD_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void scripting::TScriptCharacter::IMS_LinkedMeshAnimation(const char* MountName, bool bPlayBackward) // FUNCTION: SHH 0x105c6100
+{
+	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
+	if (pIMS)
+	{
+		TIDString idsMountName(MountName);
+		for (int i = 0; i < pIMS->m_dInternalLinkedMesh.Length(); i++)
+		{
+			if (pIMS->m_dInternalLinkedMesh[i].m_idsMountName == idsMountName)
+			{
+				pIMS->m_dInternalLinkedMesh[i].m_bPlayBackward = bPlayBackward;
+				return;
+			}
+		}
+	}
+}
 
 void scripting::TScriptCharacter::IMS_ClearIMS() // FUNCTION: SHH 0x105c6250 ?IMS_ClearIMS@TScriptCharacter@scripting@@QAEXXZ
 {

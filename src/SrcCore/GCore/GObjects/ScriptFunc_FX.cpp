@@ -233,34 +233,34 @@ void scripting::TScriptCharacter::FX_AttachMesh(unsigned int& fx, int objectId, 
 		}
 }
 
-// STUB: SHH 0x105b6550 ?FX_AttachBone@TScriptCharacter@scripting@@QAEXAAIABUTIDString@@_NH@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::FX_AttachBone(unsigned int& fx, const TIDString& boneName, bool boneOrientation, int relativeChar) // FUNCTION: SHH 0x105b6550
+{
 
 
+	if (TFXHandle* handle = GetFXHandle(fx))
+	{
+		if (IFXGroup* group = handle->GetFXGroup())
+		{
+
+			short boneIndex = 0;
+			ICharacter* pChar = relativeChar > 0 ? rtti_cast<ICharacter>(TGO::GetObject(relativeChar, false)) : m_owner;
+
+			if (pChar)
+			{
+				if (!pChar->GetBoneIndex(boneName, boneIndex))
+				{
+
+					ASSERTMSG(0, TErrorString("Model is missing the bone \"%s\"", boneName.ToCharPtr()));
 
 
+					return;
+				}
+				group->Attach_Bone(pChar->GetID(), boneIndex, boneOrientation);
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void scripting::TScriptCharacter::FX_AttachAttachment(unsigned int& fx, int objectId, const TIDString& attachmentName) // FUNCTION: SHH 0x105b6690
 {
@@ -330,30 +330,30 @@ void scripting::TScriptCharacter::FX_SetProgram(unsigned int& fx, int programInd
 }
 
 
-// STUB: SHH 0x105b6d40 ?Death_Play@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::Death_Play(int delayTicks) // FUNCTION: SHH 0x105b6d40
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
 
 
 
 
 
 
+	if (m_scriptData->pCharacter->m_bInvincible)
+		return;
+	if (m_scriptData->pCharacter->m_health.isDead)
+		return;
+
+	if (delayTicks >= 0 && m_scriptData->pCharacter->m_delayDestroy == 0.0f)
+		m_scriptData->pCharacter->m_delayDestroy = TTickTime::TicksToTime(delayTicks);
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+	m_scriptData->pCharacter->InstantKill(NULL);
+}
 
 void scripting::TScriptCharacter::StripFX_PreCache(const char* texture) // FUNCTION: SHH 0x105b6e00
 {

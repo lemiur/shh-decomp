@@ -909,6 +909,10 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	bool IMS_AttemptNav(int idIMS, bool& bAutoStarting, bool& bAlign, float& HorizontalDistToIMS, float& AngleToIMS, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailSequence, float FullSpeedDist, float FullSpeedAngle);
 	float IntendedFacingDirAngle();
 	float WorldFacingAngle();
+	void Debug_DisplayTrace(TVector& vPoint1, TVector& vPoint2, const TRGB rgbPoint1, const TRGB rgbPoint2, const TRGB rgbLine);
+	bool Target_IsInFOV(float fov, int target);
+	float AngleDifference(float a, float b);
+	void IMS_LinkedMeshAnimation(const char* MountName, bool bPlayBackward);
 private:
 	void FindDefaultSequence();
 	void GatherMySequences(TArray<scripting::TSequence *>& sequences);

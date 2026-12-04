@@ -59,14 +59,14 @@ void scripting::TScriptCharacter::L_CharToCtrl(const TVector& vChar, TVector& vC
 
 
 
-// STUB: SHH 0x105bc8f0 ?IntendedFacingDirAngle@TScriptCharacter@scripting@@QAEMXZ // Retail body remains to be reconstructed.
+float scripting::TScriptCharacter::IntendedFacingDirAngle() // FUNCTION: SHH 0x105bc8f0
+{
 
 
-
-
-
-
-
+	TVector v = m_owner->m_intendedFacingDir;
+	float a = MATan(v.x, v.z) * 57.29578f;
+	return a;
+}
 
 const TVector& scripting::TScriptCharacter::IntendedFacingDir() // FUNCTION: SHH 0x105bc9d0
 {
@@ -107,16 +107,16 @@ void scripting::TScriptCharacter::RotateFacing(float rDegrees) // FUNCTION: SHH 
 	m_owner->m_intendedFacingDir = m_scriptData->nav.vScriptDir = m_owner->Mtx_GetWorld().rz;
 }
 
-// STUB: SHH 0x105bcc60 ?WorldFacingAngle@TScriptCharacter@scripting@@QAEMXZ // Retail body remains to be reconstructed.
+float scripting::TScriptCharacter::WorldFacingAngle() // FUNCTION: SHH 0x105bcc60
+{
 
 
+	TVector v = m_scriptData->charMatrix.rz;
 
+	float a = MATan(v.x, v.z) * 57.29578f;
 
-
-
-
-
-
+	return a;
+}
 
 float scripting::TScriptCharacter::VectorWorldFacingAngle(const TVector& v) // FUNCTION: SHH 0x105bcd40
 {
@@ -127,17 +127,17 @@ float scripting::TScriptCharacter::VectorWorldFacingAngle(const TVector& v) // F
 	return a;
 }
 
-// STUB: SHH 0x105bcdd0 ?AngleDifference@TScriptCharacter@scripting@@QAEMMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
+float scripting::TScriptCharacter::AngleDifference(float a, float b) // FUNCTION: SHH 0x105bcdd0
+{
+	while (a > 180.0f) a -= 360.0f;
+	while (a < -180.0f) a += 360.0f;
+	while (b > 180.0f) b -= 360.0f;
+	while (b < -180.0f) b += 360.0f;
+	float diff = b - a;
+	while (diff > 180.0f) diff -= 360.0f;
+	while (diff < -180.0f) diff += 360.0f;
+	return diff;
+}
 
 const TVector& scripting::TScriptCharacter::grCharFacingDir(int* pOptionalID) // FUNCTION: SHH 0x105bcef0
 {

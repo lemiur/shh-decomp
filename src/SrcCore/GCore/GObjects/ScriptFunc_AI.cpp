@@ -20,7 +20,7 @@
 #include "../AIStateGoto.h"
 #include "../IAIHint.h"
 #include "../AIWorkingMemory.h"
-
+#include "PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -762,12 +762,12 @@ void scripting::TScriptCharacter::AI_NotifyActionComplete() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x1059dea0 ?AI_DirCharRelToWorld@TScriptCharacter@scripting@@QAEXAAUTVector@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
+void scripting::TScriptCharacter::AI_DirCharRelToWorld(TVector& dir) // FUNCTION: SHH 0x1059dea0
+{
+	const TMatrix4& mWorld = m_owner->Mtx_GetWorld();
+	TMatrix3 mWorldRot(*mWorld.Get_Matrix3());
+	dir = mWorldRot * dir;
+}
 
 // STUB: SHH 0x1059df80 ?AI_PressMovementWorld@TScriptCharacter@scripting@@QAEXABUTVector@@M_N@Z // Retail body remains to be reconstructed.
 
@@ -991,15 +991,15 @@ float scripting::TScriptCharacter::AI_GetAngleToFacing(const TVector& facing) //
 	return AI_GetAngleBetweenFacings(vLook, vFace);
 }
 
-// STUB: SHH 0x1059eab0 ?AI_GetAngleBetweenFacings@TScriptCharacter@scripting@@QAEMABUTVector@@0@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
+float scripting::TScriptCharacter::AI_GetAngleBetweenFacings(const TVector& facing1, const TVector& facing2) // STUB: SHH 0x1059eab0 // Frame wall: retail reserves 8 more unused bytes (sub esp,0x20); body otherwise identical
+{
+	float angleDegs = 0.0f;
+	float dot = facing1 ^ facing2;
+	float angleError = MACos(dot) * 57.29578f;
+	float sign = facing1.x * facing2.z - facing1.z * facing2.x;
+	angleDegs = sign < 0.0f ? angleError : -angleError;
+	return angleDegs;
+}
 
 bool scripting::TScriptCharacter::AI_SafeToShoot() // FUNCTION: SHH 0x1059eb70
 {
