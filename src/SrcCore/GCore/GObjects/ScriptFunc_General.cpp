@@ -11,8 +11,8 @@
 #include "ICameraControl.h"
 #include "AI.h"
 #include "../AIBrain.h"
-
-
+#include "ICharacterPhysics.h"
+#include "CharScriptImplement.h"
 
 
 
@@ -417,19 +417,19 @@ void scripting::TScriptCharacter::SendTriggerEvent(int index, bool untrigger) //
 
 
 
-// STUB: SHH 0x105b89c0 ?giRandom@TScriptCharacter@scripting@@QAEHHH@Z // Retail body remains to be reconstructed.
+int scripting::TScriptCharacter::giRandom(int min, int max) // FUNCTION: SHH 0x105b89c0
+{
 
 
+	float randomFloat = (rand() & RAND_MAX) * (1.0f / RAND_MAX);
 
+	int delta = max - min + 1;
+	int randomSlong = (int)(delta * randomFloat) + min;
+	if (randomSlong > max)
+		randomSlong = max;
 
-
-
-
-
-
-
-
-
+	return randomSlong;
+}
 
 int scripting::TScriptCharacter::giRawRandom() // FUNCTION: SHH 0x105b8a30
 {
@@ -557,11 +557,11 @@ void scripting::TScriptCharacter::SetGameSpeed(float timeScale, int rampUpTicks,
 
 
 
-// STUB: SHH 0x105b9220 ?ClearLabel@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
+bool scripting::TScriptCharacter::ClearLabel() // FUNCTION: SHH 0x105b9220
+{
+	m_scriptData->pState->m_label = TString("");
+	return true;
+}
 
 bool scripting::TScriptCharacter::ObjectValid(int id) // FUNCTION: SHH 0x105b9290
 {
@@ -623,22 +623,22 @@ void scripting::TScriptCharacter::PopCamera() // FUNCTION: SHH 0x105b9410
 		TGO::GetCameraManager()->PopDefaultCamera();
 }
 
-// STUB: SHH 0x105b9440 ?IsLDCamera@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::IsLDCamera() // FUNCTION: SHH 0x105b9440
+{
+	ASSERT(TGO::Interface_MasterCamera() && TGO::Interface_MasterCamera()->GetPrimaryCamera());
+	return TGO::Interface_MasterCamera()->GetPrimaryCamera()->GetPriority() == CAM_PRIO_LD;
+}
+
+bool scripting::TScriptCharacter::IsCameraLocked() // FUNCTION: SHH 0x105b94c0
+{
+	ASSERT(TGO::Interface_MasterCamera());
+
+
+	return TGO::Interface_MasterCamera()->IsCameraLocked() || TGO::Interface_MasterCamera()->Debug_IsCameraLocked();
 
 
 
-
-
-// STUB: SHH 0x105b94c0 ?IsCameraLocked@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
+}
 
 void scripting::TScriptCharacter::SetCameraLocked(bool bCameraLocked) // FUNCTION: SHH 0x105b9550 ?SetCameraLocked@TScriptCharacter@scripting@@QAEX_N@Z
 {
@@ -667,40 +667,40 @@ float scripting::TScriptCharacter::TimeSinceLostEnemy() // FUNCTION: SHH 0x105b9
 	TAI* unk2 = m_owner->GetAI(); TAIBrain* unk1 = unk2->GetBrain();
 	return TAITools::GetElapsedTime() - unk1->Get_TargetLastVisibleTime();
 }
-// STUB: SHH 0x105b9600 ?SendMessageToCharacter@TScriptCharacter@scripting@@QAEXPAUTScriptMessage@@@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::SendMessageToCharacter(TScriptMessage* pMessage) // FUNCTION: SHH 0x105b9600
+{
 
 
+	ICharacter* pCharacter = m_owner;
+	ASSERT(pCharacter);
+
+	pCharacter->Event_ReceivedMessage_Script(pMessage);
+}
+
+void scripting::TScriptCharacter::SendMessageToPhysics(TScriptMessage* pMessage) // FUNCTION: SHH 0x105b9660
+{
 
 
+	ICharacter* pCharacter = m_owner;
+	if (!pCharacter || !pCharacter->m_pPhysicsControl)
+		return;
 
+	pCharacter->m_pPhysicsControl->Event_ReceivedMessage_Script(pMessage);
+}
 
+void scripting::TScriptCharacter::Death_Begin(int delayTicks) // FUNCTION: SHH 0x105b96b0
+{
 
+	ASSERT(delayTicks>0);
 
+	if (ScriptFunc_GetStreamMode())
+		return;
 
-// STUB: SHH 0x105b9660 ?SendMessageToPhysics@TScriptCharacter@scripting@@QAEXPAUTScriptMessage@@@Z // Retail body remains to be reconstructed.
+	if (m_owner->m_bInvincible)
+		return;
 
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105b96b0 ?Death_Begin@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
+	m_owner->DeathBegin(TTickTime::TicksToTime(delayTicks));
+}
 
 int scripting::TScriptCharacter::Self() // FUNCTION: SHH 0x105b9740
 {

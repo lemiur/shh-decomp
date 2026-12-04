@@ -132,8 +132,8 @@ struct TUITextScreenItem : public TUIScreenItem
 
 	void SetTextColorName(TIDString colorName) { m_colorName = colorName; }
 	void SetFontName(TIDString fontName) { m_fontName = fontName; }
-	void SetHorizontalJustification(UIJustification eJustification);
-	void SetVerticalJustification(UIJustification eJustification);
+	void SetHorizontalJustification(UIJustification eJustification) { m_eHorizontalJustification = eJustification; }
+	void SetVerticalJustification(UIJustification eJustification) { m_eVerticalJustification = eJustification; }
 	TIDString GetFontName() const;
 
 	TIDString GetColorName() const { return m_colorName; } // FUNCTION: SHH 0x10804b10

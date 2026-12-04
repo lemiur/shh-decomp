@@ -653,7 +653,7 @@ void TSoundAPI::Debug_QueryConfigurations(TArray<TString>& dList) // FUNCTION: S
 
 
 
-void TSoundAPI::UpdateCueProperty(const TString& szCueName, const TString& szPropertyName, float fPropertyValue) // STUB: SHH 0x10c80fa0 // Cue lookup and live pitch-gain updates still allocate different temporaries.
+void TSoundAPI::UpdateCueProperty(const TString& szCueName, const TString& szPropertyName, float fPropertyValue) // FUNCTION: SHH 0x10c80fa0
 {
 	if (!m_pContext)
 		return;
@@ -662,18 +662,18 @@ void TSoundAPI::UpdateCueProperty(const TString& szCueName, const TString& szPro
 	ConfigCueInfo info;
 	if (m_ConfigCueNameHash.Find(info, crc))
 	{
-		StdAudioArray<int> ids;
-		if (!IsError(m_pContext->FindAll(szCueName.GetBufPtr(), ids)))
+		StdAudioArray<int> idList;
+		if (!IsError(m_pContext->FindAll(szCueName.GetBufPtr(), idList)))
 		{
-			for (int i = 0, nItems = ids.Length(); i < nItems; ++i)
+			for (int i = 0, nCount = idList.Length(); i < nCount; ++i)
 			{
-				StdAudioProcess* pProcess = m_pContext->LockTurn<StdAudioProcess>(ids[i]);
+				StdAudioProcess* pProcess = m_pContext->LockTurn<StdAudioProcess>(idList[i]);
 				if (!IsError(pProcess))
 				{
 					if (pProcess->m_Type == SA_ITEM_CUE)
 					{
-						StdAudioCue* pCue = static_cast<StdAudioCue*>(pProcess);
-						StdAudioPitchGainStripped* pPitchGain = m_pContext->LockTurn<StdAudioPitchGainStripped>(pCue->GetPitchGain());
+						int idPitchGain = static_cast<StdAudioCue*>(pProcess)->GetPitchGain();
+						StdAudioPitchGainStripped* pPitchGain = m_pContext->LockTurn<StdAudioPitchGainStripped>(idPitchGain);
 						if (!IsError(pPitchGain))
 						{
 							pPitchGain->SetPlugControlVariable(szPropertyName.GetBufPtr(), fPropertyValue);
@@ -686,25 +686,25 @@ void TSoundAPI::UpdateCueProperty(const TString& szCueName, const TString& szPro
 		}
 
 		StdAudioConfiguration* pConfig = m_Configurations[info.nCfgIndex];
-		StdAudioConfigCueParams params;
-		pConfig->GetCueParams(info.nCueIndex, params);
-		if (StrICmp(szPropertyName.GetBufPtr(), "Pitch") == 0)
-			params.pitchgainParams.fPitch = fPropertyValue;
-		else if (StrICmp(szPropertyName.GetBufPtr(), "PitchVarMin") == 0)
-			params.pitchgainParams.fPitchMin = fPropertyValue;
-		else if (StrICmp(szPropertyName.GetBufPtr(), "PitchVarMax") == 0)
-			params.pitchgainParams.fPitchMax = fPropertyValue;
-		else if (StrICmp(szPropertyName.GetBufPtr(), "Volume") == 0)
-			params.pitchgainParams.fVolume = fPropertyValue;
-		else if (StrICmp(szPropertyName.GetBufPtr(), "VolVarMin") == 0)
-			params.pitchgainParams.fVolumeMin = fPropertyValue;
-		else if (StrICmp(szPropertyName.GetBufPtr(), "VolVarMax") == 0)
-			params.pitchgainParams.fVolumeMax = fPropertyValue;
-		pConfig->SetCueParams(info.nCueIndex, params);
+		if (pConfig)
+		{
+			StdAudioConfigCueParams params;
+			pConfig->GetCueParams(info.nCueIndex, params);
+			if (StrICmp(szPropertyName.GetBufPtr(), "Pitch") == 0)
+				params.pitchgainParams.fPitch = fPropertyValue;
+			else if (StrICmp(szPropertyName.GetBufPtr(), "PitchVarMin") == 0)
+				params.pitchgainParams.fPitchMin = fPropertyValue;
+			else if (StrICmp(szPropertyName.GetBufPtr(), "PitchVarMax") == 0)
+				params.pitchgainParams.fPitchMax = fPropertyValue;
+			else if (StrICmp(szPropertyName.GetBufPtr(), "Volume") == 0)
+				params.pitchgainParams.fVolume = fPropertyValue;
+			else if (StrICmp(szPropertyName.GetBufPtr(), "VolVarMin") == 0)
+				params.pitchgainParams.fVolumeMin = fPropertyValue;
+			else if (StrICmp(szPropertyName.GetBufPtr(), "VolVarMax") == 0)
+				params.pitchgainParams.fVolumeMax = fPropertyValue;
+			pConfig->SetCueParams(info.nCueIndex, params);
+		}
 	}
-
-
-
 
 
 

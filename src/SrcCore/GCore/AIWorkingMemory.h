@@ -262,7 +262,7 @@ struct TAIWorkingMemory : public TAIObjectBase
 	const TArray<unsigned int>& GetCachedEnemies(TAI* pAI);
 	const TArray<unsigned int>& GetCachedFriendlies(TAI* pAI);
 	void DirtyCachedCharacters();
-	const TArray<TAIWMFact*>& GetFactList() const { return m_dWMFacts; }
+	const TArray<TAIWMFact*>& GetFactList() const { return *m_pdWMFacts; }
 	void CollectFactsUnupdated(EAIMemoryFactType eFactType, TArray<TAIWMFact*>* pOutFactList, double fComparisonTime);
 protected:
 	void EventFactCreated(TAIWMFact* pFact);

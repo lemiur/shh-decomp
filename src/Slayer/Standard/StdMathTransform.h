@@ -93,10 +93,10 @@ struct TRotation {
 	float angle; /* +0x010 */
 	TRotation() : axis(0.0f, 1.0f, 0.0f), angle(0.0f) {} // stdmathtransform.h:206
 	TRotation(bool identity);
-	TRotation(const TVector& _axis, float _angle);
+	TRotation(const TVector& _axis, float _angle) { axis = _axis; angle = _angle; } // stdmathtransform.h:208
 	TRotation(const TRotation& other);
 	TRotation(const TQuat& quat) { Set(quat); }
-	TRotation(const TMatrix3& matrix);
+	TRotation(const TMatrix3& matrix); // stdmathtransform.h:211
 	void Identity();
 	void Normalize();
 	bool operator==(const TRotation&) const;
@@ -117,7 +117,7 @@ struct TRotation {
 	void Set(const TVector& _axis, float _angle) { axis = _axis; angle = _angle; } // stdmathtransform.h:231
 	void Set(const TRotation&);
 	void Set(const TQuat& quat) { TAxisAngle aa = MAxisAngFromQuat(quat); Set(aa); }
-	void Set(const TMatrix3& matrix);
+	void Set(const TMatrix3& matrix); // stdmathtransform.h:234
 }; // sizeof 0x20
 
 struct TRotator {

@@ -6,11 +6,11 @@
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "StdDynArray.hpp"
 #include "TXMLPropertyFormatter.h"
-
-
-
-
-
+#include "SHV_ISilentHillTextMessageBound.h"
+#include "IWeapon.h"
+#undef GetObject
+#include "SHV_Swarm.h"
+#include "TInstRenderData.h"
 
 
 
@@ -165,15 +165,15 @@ void ICharacterSilentHill::InitPhysics() // FUNCTION: SHH 0x10cd2e20
 
 
 
-// STUB: SHH 0x10cd2e40 // TVector ICharacterSilentHill::GetAimAtPosition() - pending reconstruction
+TVector ICharacterSilentHill::GetAimAtPosition() // FUNCTION: SHH 0x10cd2e40
+{
+	if (m_indirectTargetPos.IsNonZero())
+	{
+		return m_indirectTargetPos;
+	}
 
-
-
-
-
-
-
-
+	return ICharacter::GetAimAtPosition();
+}
 
 
 
@@ -441,34 +441,34 @@ bool ICharacterSilentHill::CanPlayAmbientDialogue() // STUB: SHH 0x10cd3480
 
 
 
-// STUB: SHH 0x10cd3840 // void ICharacterSilentHill::UpdateAccuracy() - pending reconstruction
+void ICharacterSilentHill::UpdateAccuracy() // FUNCTION: SHH 0x10cd3840
+{
+	if (TGO::GetPlayer() == this)
+	{
+
+		IWeapon* pWeapon = rtti_cast<IWeapon>(Inventory()->HeldItem());
+		if (pWeapon)
+			SetAccuracy(pWeapon->Weapon_GetAccuracy(0, 0, 0.0f));
+	}
+
+}
 
 
 
+void ICharacterSilentHill::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10cd38c0
+{
+	ICharacter::SlayEd_QueryDrawInfo(dList);
 
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10cd38c0 // void ICharacterSilentHill::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) - pending reconstruction
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0, nItems = dList.Length(); i < nItems; i++)
+	{
+		TInstRenderDataMesh* pMesh = rtti_cast<TInstRenderDataMesh>(dList[i]);
+		if (pMesh)
+		{
+			static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->SlayEd_SetVariation(this, pMesh, m_idsVariationName);
+			i = nItems;
+		}
+	}
+}
 
 
 
@@ -567,7 +567,13 @@ bool ICharacterSilentHill::LinkWeaponUpgrade(int sourceID, int upgradeID) // FUN
 
 
 
-// STUB: SHH 0x10cd3cf0 // bool ICharacterSilentHill::Reaction_Call(const TEventParams_Bump* params, TAttackCollision& data, scripting::TSequence** ppSequence) - pending reconstruction
+bool ICharacterSilentHill::Reaction_Call(const TEventParams_Bump* params, TAttackCollision& data, scripting::TSequence** ppSequence) // FUNCTION: SHH 0x10cd3cf0
+{
+
+	bool bResult = ICharacter::Reaction_Call(params, data, ppSequence);
+
+	if (ISilentHillTextMessageBound::GetCurrentBound())
+		ISilentHillTextMessageBound::GetCurrentBound()->UnTrigger();
 
 
 
@@ -583,14 +589,8 @@ bool ICharacterSilentHill::LinkWeaponUpgrade(int sourceID, int upgradeID) // FUN
 
 
 
-
-
-
-
-
-
-
-
+	return bResult;
+}
 
 
 // STUB: SHH 0x10cd3d40 // unsigned int ICharacterSilentHill::Reaction_QueryHitLocation(ICharacter* attacker, const TVector& defenderLocalHitPos, const TVector& defenderLocalHitVelocity, const TRegisterCapsule* pCapsule) - pending reconstruction
@@ -1249,19 +1249,19 @@ TFootIK::TFootIK(void* skelInst, ICharacterSilentHill* pCharacter) // FUNCTION: 
 
 
 
-// STUB: SHH 0x10cd5a00 // void ICharacterSilentHill::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) - pending reconstruction
+void ICharacterSilentHill::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x10cd5a00
+{
+	if (eEvent == MAPEVENT_Unload)
+	{
+		if (!Mem_DataIsInGlobalHeap(m_pSwarmAttachmentManager))
+		{
+			delete m_pSwarmAttachmentManager;
+			m_pSwarmAttachmentManager = 0;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	ICharacter::Singleton_OnMapEvent(szMapName, eEvent, flags);
+}
 
 // STUB: SHH 0x10cd2bf0 (no PDB evidence: ?InitInLevel@ICharacterSilentHill@@UAEXXZ)
 

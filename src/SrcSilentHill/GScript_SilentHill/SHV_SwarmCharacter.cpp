@@ -30,12 +30,12 @@ void char_script_Swarm::AddStates() // FUNCTION: SHH 0x109c49e0
 	TScriptState_swarm_death<char_script_Swarm>* new_state_swarm_death = new TScriptState_swarm_death<char_script_Swarm>(this); AddState(new_state_swarm_death);
 
 }
-void char_script_Swarm::InitCollision() // STUB: SHH 0x109c4d80
+void char_script_Swarm::InitCollision() // FUNCTION: SHH 0x109c4d80
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
 
-
-	// statement
-	// statement
+	m_capsule_Dbind_neck = DefineCollisionCapsule("Dbind_neck", 0x1f0);
+	m_capsule_Dbind_spine = DefineCollisionCapsule("Dbind_spine", 0x1f0);
 
 }
 void char_script_Swarm::PreCache() // STUB: SHH 0x109c4dd0
@@ -103,28 +103,28 @@ void char_script_Swarm::StartFX() // FUNCTION: SHH 0x109c5160
 void char_script_Swarm::StopFX() // FUNCTION: SHH 0x109c5180
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Swarm); }
 
-void char_script_Swarm::TickScript(float elapsed) // STUB: SHH 0x109c51a0
+void char_script_Swarm::TickScript(float elapsed) // FUNCTION: SHH 0x109c51a0
 {
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
+	parent::TickScript(elapsed);
+	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
 
 
 
-	// statement
 
-	// statement
+	bool bAttached = c.Swarm_AmIAttached();
+
+	if (bAttached)
+		c.AI_DisallowFightOwnership(60.0f);
+	else
+		c.AI_DisallowFightOwnership(0.0f);
 
 
-	// statement
+	if (bAttached != c.bWasAttached)
+		c.AI_InvalidateFightOwner();
+	c.bWasAttached = bAttached;
+
+
+
 
 }
 bool char_script_Swarm::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x109c5220
@@ -356,31 +356,31 @@ void char_script_Swarm::HandleWoundDamageType(bool& bHandled, EAICharClass& atta
 
 
 
-void char_script_Swarm::TickStateManager(float elapsed) // STUB: SHH 0x109c7d50
+void char_script_Swarm::TickStateManager(float elapsed) // FUNCTION: SHH 0x109c7d50
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
 
+	c.UpdateVariables(elapsed);
 
-	// statement
+	parent::TickStateManager(elapsed);
 
-	// statement
+	if (c.bFirstScriptTick)
+		c.ExecuteFirstScriptTick(elapsed);
 
-	// statement
-	// statement
-
-	// statement
+	c.ExecuteConditionalScripts(elapsed);
 }
 
 
 
 
-void char_script_Swarm::UpdateVariables(float elapsed) // STUB: SHH 0x109c7dd0
+void char_script_Swarm::UpdateVariables(float elapsed) // FUNCTION: SHH 0x109c7dd0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
+
+	parent::UpdateVariables(elapsed);
 
 
-	// statement
-
-
-	// statement
+	c.tAttackDelay--;
 }
 
 
@@ -507,7 +507,7 @@ void char_script_Swarm::Swarm_Death_UpdateState() // FUNCTION: SHH 0x109c7f00
 // FUNCTION: SHH 0x109c98c0 ?Enter@?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAEXXZ
 // FUNCTION: SHH 0x109c99b0 ?Exit@?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAEXXZ
 // FUNCTION: SHH 0x109c99e0 ?SetAnim@?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAEXXZ
-// STUB: SHH 0x109c9a10 ?ScoreControl@?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAE_NXZ
+// FUNCTION: SHH 0x109c9a10 ?ScoreControl@?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAE_NXZ
 // FUNCTION: SHH 0x109c9a70 ?ExecuteNavigation@?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAEXM@Z
 // FUNCTION: SHH 0x109c9a90 ?ExecuteMoves@?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAEXM@Z
 // FUNCTION: SHH 0x109c9ac0 ?DuringCommitted@?$TScriptState_swarm_death@Uchar_script_Swarm@@@@UAEXM@Z

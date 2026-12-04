@@ -7,6 +7,7 @@ struct TSleepMode {
 	short inSector; /* +0x000 */
 	bool neverSleep; /* +0x002 */
 private: friend struct IObject;
+	friend struct TGO;
 	bool asleep; /* +0x003 */
 }; // sizeof 0x4
 

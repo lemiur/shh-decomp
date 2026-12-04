@@ -1,11 +1,11 @@
 #include "AIActionRushEnemy.h"
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
-
-
-
-
-
+#include "AIStateGoto.h"
+#include "AIBrain.h"
+#include "AIAttributes.h"
+#include "AITools.h"
+#include "GObjects/ICharacter.h"
 
 
 
@@ -88,53 +88,53 @@ void TAIActionRushEnemy::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTI
 
 
 
-void TAIActionRushEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x1067e6a0
+void TAIActionRushEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067e6a0
 {
-	// Recover the activation and state-machine calls.
+	pAI->UpdateStalkTarget(pAI->GetBrain()->Get_TargetObject());
 
 
 
+	pAI->SetState(STATE_Goto);
+	TAIStateGoto* pGoto = static_cast<TAIStateGoto*>(pAI->GetActiveState(STATE_Goto));
+
+	if (pGoto)
+	{
+
+
+		pGoto->SetDynamicRepathThreshold(pAI->GetCharacter()->GetPrimaryBoundRadius());
+
+		if (m_eApproachType == APPROACH_Target)
+		{
+			pGoto->SetDestObject(pAI->GetBrain()->Get_TargetObject(), TVector::ZERO);
+
+			if (pAI->GetBrain()->Get_CanAttackMelee())
+			{
+				pGoto->SetDistanceThreshold(pAI->GetAttributes()->Get_OuterAttackZoneRadius() * 0.9f);
+			}
+			else
+			{
+				pGoto->SetDistanceThreshold(pAI->GetAttributes()->Get_OuterWaitRadius() * 0.9f);
+			}
 
 
 
+		}
+		else
+		{
+			pGoto->SetDestPosition(m_vPositionToUse, TVector::ZERO, false);
+			pGoto->SetDistanceThreshold(pAI->GetCharacter()->GetPrimaryBoundRadius() * 2.0f);
+		}
 
 
 
+		pAI->GetBrain()->Set_DestIsDynamic(true);
+		pAI->GetBrain()->Set_MovementUrgency(MOVEURGENCY_Run);
+	}
 
 
+	TAITools::OfferDialog(pAI, "BAT");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Parent::ActivateAction(pAI, worldState);
 
 
 }
@@ -255,17 +255,17 @@ bool TAIActionRushEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldState& w
 
 
 
-bool TAIActionRushEnemy::TargetInMeleeRange(TAI* pAI) // STUB: SHH 0x1067ecd0
+bool TAIActionRushEnemy::TargetInMeleeRange(TAI* pAI) // FUNCTION: SHH 0x1067ecd0
 {
 
-	// Recover the retail control flow and call sites.
+	float fRange = pAI->GetBrain()->Get_CanAttackMelee() ? pAI->GetAttributes()->Get_OuterAttackZoneRadius() : pAI->GetAttributes()->Get_OuterWaitRadius();
 
-	return false;
+	if (pAI->GetBrain()->Get_DistanceToEnemy() > fRange)
+	{
+		return false;
+	}
 
-
-
-
-
+	return true;
 }
 
 

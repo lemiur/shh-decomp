@@ -52,6 +52,7 @@ public:
 	static void LoadConstants();
 	static void ParseConstantParams(const TArray<TString>& dArg);
 	static TConstantContainer& Constants() { return m_constants; }
+	static TArray<TString>& GetCurrentParameterList() { return m_parameters; } // gamemanager.h:126
 
 	static float GetElapsed() { return m_timeElapsed; }
 	static float GetPrevInputElapsed() { return m_timePrevElapsedInput; }

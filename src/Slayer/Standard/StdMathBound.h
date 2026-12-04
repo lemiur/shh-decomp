@@ -19,6 +19,7 @@ struct TBoundBox
 	TBoundBox& operator+=(const TBoundBox& bb);
 	TBoundBox operator+(const TBoundBox& bb);
 	bool Contains(const TVector& vPoint, float fExtend) const;
+	bool Contains(const TBoundBox& bb, float fExtend) const;
 	TVector GetCenter() const;
 	float GetMaxRadius() const;
 	void ToSphere(TBoundSphere& sphere) const;
@@ -32,6 +33,7 @@ struct TBoundBox
 	bool Contains2D_XZ(const TVector& vPoint, float fExtend) const;
 	void SplitOct(TBoundBox* box) const;
 	void Reset();
+	void GenerateCornerVectors(TVector* pDst) const;
 	float ClosestDistanceToPoint(const TVector& vPoint) const;
 };
 
@@ -39,6 +41,18 @@ inline void TBoundBox::Reset() // FUNCTION: SHH 0x10092ba0
 {
 	m_vMin.Set(1.0e38f, 1.0e38f, 1.0e38f);
 	m_vMax.Set(-1.0e38f, -1.0e38f, -1.0e38f);
+}
+
+inline void TBoundBox::GenerateCornerVectors(TVector* pDst) const // FUNCTION: SHH 0x10346be0
+{
+	pDst[0].Set(m_vMin.x, m_vMin.y, m_vMin.z);
+	pDst[1].Set(m_vMin.x, m_vMin.y, m_vMax.z);
+	pDst[2].Set(m_vMin.x, m_vMax.y, m_vMin.z);
+	pDst[3].Set(m_vMin.x, m_vMax.y, m_vMax.z);
+	pDst[4].Set(m_vMax.x, m_vMin.y, m_vMin.z);
+	pDst[5].Set(m_vMax.x, m_vMin.y, m_vMax.z);
+	pDst[6].Set(m_vMax.x, m_vMax.y, m_vMin.z);
+	pDst[7].Set(m_vMax.x, m_vMax.y, m_vMax.z);
 }
 
 struct TBoundSphere
@@ -114,6 +128,12 @@ inline bool TBoundBox::Contains(const TVector& vPoint, float fExtend) const // F
 	return vPoint.x >= m_vMin.x - fExtend && vPoint.x <= m_vMax.x + fExtend
 		&& vPoint.y >= m_vMin.y - fExtend && vPoint.y <= m_vMax.y + fExtend
 		&& vPoint.z >= m_vMin.z - fExtend && vPoint.z <= m_vMax.z + fExtend;
+}
+
+inline bool TBoundBox::Contains(const TBoundBox& bb, float fExtend) const // FUNCTION: SHH 0x100a1020
+{
+	return bb.m_vMin.x >= m_vMin.x - fExtend && bb.m_vMin.y >= m_vMin.y - fExtend && bb.m_vMin.z >= m_vMin.z - fExtend
+		&& bb.m_vMax.x <= m_vMax.x + fExtend && bb.m_vMax.y <= m_vMax.y + fExtend && bb.m_vMax.z <= m_vMax.z + fExtend;
 }
 
 inline TVector TBoundBox::GetCenter() const // FUNCTION: SHH 0x10093680
