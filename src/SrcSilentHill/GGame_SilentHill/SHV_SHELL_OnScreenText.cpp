@@ -1788,4 +1788,4 @@ void _UI::TUIAmmoCountScript::TurnOffInstantly() // FUNCTION: SHH 0x10da2210
 // FUNCTION: SHH 0x10dab390 ?Allocate@?$TArray@PAUTTextMessageData@_UI@@@@CAPAPAUTTextMessageData@_UI@@H@Z
 
 // Compiler-generated in this object:
-// FUNCTION: SHH 0x10da85f0 ??0TUIAmmoCountData@_UI@@QAE@XZ
+
