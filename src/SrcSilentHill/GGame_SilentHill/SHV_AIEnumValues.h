@@ -61,4 +61,12 @@ enum EAIMovementControllerSHV
 	MOVEMENTCONTROLLER_MAX_SHV = 4,
 }; // sizeof 0x4
 
+enum EAIMemoryFactKnowledgeSHV
+{
+	KNOWLEDGE_Breakable = 24,
+	KNOWLEDGE_EnvironmentalLight = 25,
+	KNOWLEDGE_FlashLight = 26,
+	KNOWLEDGE_MAX_SHV = 27,
+};
+
 #endif

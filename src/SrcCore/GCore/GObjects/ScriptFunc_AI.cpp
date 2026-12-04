@@ -13,13 +13,13 @@
 #include "CharScriptImplement.h"
 #include "TargetFinder.h"
 #include "../AIAttackMgr.h"
-
-
-
-
-
-
-
+#include "../AIActionAttack.h"
+#include "../AIMgr.h"
+#include "../AISquad.h"
+#include "../AISquadMgr.h"
+#include "../AIStateGoto.h"
+#include "../IAIHint.h"
+#include "../AIWorkingMemory.h"
 
 
 
@@ -141,81 +141,81 @@ int scripting::TScriptCharacter::AI_ExecuteInterpretedScript(const char* szScrip
 
 
 
-// STUB: SHH 0x1059c500 ?AI_GetBestKnownEnemy@TScriptCharacter@scripting@@QAEHXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1059c570 ?AI_GetSquad@scripting@@YAPAUTAISquad@@PAUTScriptCharacter@1@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-// STUB: SHH 0x1059c5d0 ?AI_GetNumSquadMembers@TScriptCharacter@scripting@@QAEHXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1059c610 ?AI_GetSquadPartnerID@TScriptCharacter@scripting@@QAEXHAAH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1059c680 ?AI_IsSquadLeader@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1059c6d0 ?AI_GetSquadLeaderInfo@TScriptCharacter@scripting@@QAE_NPAH0@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int scripting::TScriptCharacter::AI_GetBestKnownEnemy() // FUNCTION: SHH 0x1059c500
+{
+
+	TAIWMFact* pBestEnemy = m_owner->GetAI()->GetWorkingMemory()->FindFactCharacterMax(m_owner->GetAI(), true, false);
+
+	if (pBestEnemy && pBestEnemy->IsSet(TAIWMFact::FACTMASK_TargetObject))
+	{
+		return pBestEnemy->GetTargetObject();
+	}
+	return 0;
+}
+
+TAISquad* scripting::AI_GetSquad(scripting::TScriptCharacter* pChar) // FUNCTION: SHH 0x1059c570
+{
+	unsigned int squadID = TAIMgr::GetSquadMgr()->GetSquadID(pChar->GetOwner()->GetAI());
+	TAISquad* pSquad = TAIMgr::GetSquadMgr()->FindSquad(squadID);
+	return pSquad;
+}
+
+int scripting::TScriptCharacter::AI_GetNumSquadMembers() // FUNCTION: SHH 0x1059c5d0
+{
+	TAISquad* pSquad = AI_GetSquad(this);
+	if (pSquad)
+	{
+		return pSquad->GetNumSquadMembers();
+	}
+	return 0;
+}
+
+void scripting::TScriptCharacter::AI_GetSquadPartnerID(int iPartnerIndex, int& nPartnerID) // STUB: SHH 0x1059c610 // Retail copies the partner pointer into one more temporary before GetAIObjectID; not reproduced yet.
+{
+	TAISquad* pSquad = AI_GetSquad(this);
+
+
+	if (pSquad && iPartnerIndex >= 0 && iPartnerIndex < pSquad->GetNumSquadMembers())
+
+		nPartnerID = TAITools::GetAIObjectID(pSquad->GetSquadMembers()[iPartnerIndex]);
+
+	nPartnerID = 0; // BUG: original clears the ID it has just found
+}
+
+bool scripting::TScriptCharacter::AI_IsSquadLeader() // FUNCTION: SHH 0x1059c680
+{
+
+	TAISquad* pSquad = AI_GetSquad(this);
+	if (pSquad)
+	{
+		if (m_owner->GetAI() == pSquad->GetSquadLeader())
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool scripting::TScriptCharacter::AI_GetSquadLeaderInfo(int* id, int* charClass) // FUNCTION: SHH 0x1059c6d0
+{
+	TAISquad* pSquad = AI_GetSquad(this);
+	if (pSquad)
+	{
+		TAI* pLeader = pSquad->GetSquadLeader();
+		if (pLeader)
+		{
+			if (id)
+				*id = TAITools::GetAIObjectID(pLeader);
+			if (charClass)
+				*charClass = pLeader->GetAttributes()->Get_CharClass();
+
+			return true;
+		}
+	}
+
+	return false;
+}
 
 // STUB: SHH 0x1059c740 ?AI_GetTargetAimPosition@TScriptCharacter@scripting@@QAE?AUTVector@@XZ // Retail body remains to be reconstructed.
 
@@ -253,51 +253,51 @@ int scripting::TScriptCharacter::AI_ExecuteInterpretedScript(const char* szScrip
 
 
 
-// STUB: SHH 0x1059c8f0 ?AI_AddSquadConfidence@TScriptCharacter@scripting@@QAEXM@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::AI_AddSquadConfidence(float change) // STUB: SHH 0x1059c8f0 // Frame 4 bytes short: the declined inline TAIBrain::Add_Confidence reserves MClamp's slots; needs retail's MClamp(float) shape (StdMathTrig.h).
+{
+	unsigned int squadID = TAIMgr::GetSquadMgr()->GetSquadID(m_owner->GetAI());
 
+	if (squadID != -1)
+	{
+		TAISquad* pSquad = TAIMgr::GetSquadMgr()->FindSquad(squadID);
 
+		if (pSquad)
+		{
+			ICharacter* pMe = m_owner;
+			ICharacter* pSquadChar = 0;
 
+			for (int i = 0; i < pSquad->GetNumSquadMembers(); ++i)
+			{
+				TAI* pSquadAI = pSquad->GetSquadMembers().At(i);
 
+				pSquadAI->GetBrain()->Add_Confidence(change);
+			}
+		}
+	}
+}
 
+void scripting::TScriptCharacter::AI_MultSquadConfidence(float change) // STUB: SHH 0x1059c9b0 // Frame 4 bytes short: the declined inline TAIBrain::Mult_Confidence reserves MClamp's slots; needs retail's MClamp(float) shape (StdMathTrig.h).
+{
+	unsigned int squadID = TAIMgr::GetSquadMgr()->GetSquadID(m_owner->GetAI());
 
+	if (squadID != -1)
+	{
+		TAISquad* pSquad = TAIMgr::GetSquadMgr()->FindSquad(squadID);
 
+		if (pSquad)
+		{
+			ICharacter* pMe = m_owner;
+			ICharacter* pSquadChar = 0;
 
+			for (int i = 0; i < pSquad->GetNumSquadMembers(); ++i)
+			{
+				TAI* pSquadAI = pSquad->GetSquadMembers().At(i);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1059c9b0 ?AI_MultSquadConfidence@TScriptCharacter@scripting@@QAEXM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				pSquadAI->GetBrain()->Mult_Confidence(change);
+			}
+		}
+	}
+}
 
 void scripting::TScriptCharacter::AI_OfferDialog(char* szType) // FUNCTION: SHH 0x1059ca70
 {
@@ -366,28 +366,28 @@ void scripting::TScriptCharacter::AI_OfferDialog(char* szType) // FUNCTION: SHH 
 
 
 
-// STUB: SHH 0x1059cd30 ?AI_Log@TScriptCharacter@scripting@@QAEXABUTString@@@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::AI_Log(const TString& str) // FUNCTION: SHH 0x1059cd30
+{
+	Log(str.GetBufPtr());
+}
 
-
-
-
-// STUB: SHH 0x1059cdb0 ?AI_IsRunningToCover@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool scripting::TScriptCharacter::AI_IsRunningToCover() // FUNCTION: SHH 0x1059cdb0
+{
+	TAIStateGoto* pStateGoto = static_cast<TAIStateGoto*>(m_owner->GetAI()->GetActiveState(STATE_Goto));
+	if (pStateGoto)
+	{
+		unsigned int hHint = pStateGoto->GetDestHint();
+		if (hHint)
+		{
+			IAIHint* pHint = static_cast<IAIHint*>(TGO::GetObject(hHint, false));
+			if (pHint && pHint->IsCombatHint())
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
 
 int scripting::TScriptCharacter::AI_GetCurrentActionID(int optionalID) // FUNCTION: SHH 0x1059ce20
 {
@@ -442,31 +442,31 @@ void scripting::TScriptCharacter::SetCharOpenLevel(int openness) // FUNCTION: SH
 	m_owner->m_openLevel = openness;
 }
 
-// STUB: SHH 0x1059d050 ?AI_ShouldAttack@TScriptCharacter@scripting@@QAE_NH_N@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::AI_ShouldAttack(int id, bool bAlsoCheckTheirStance) // FUNCTION: SHH 0x1059d050
+{
+	if (TAITools::ShouldAttack(m_owner->GetAI(), id, true))
+	{
+		if (bAlsoCheckTheirStance)
+		{
+
+			ICharacter* pThem = TAITools::FastCharacterCast(id);
+			if (pThem)
+			{
+
+				if (!TAITools::ShouldAttack(pThem->GetAI(), m_owner->GetID(), true))
+				{
+					return false;
+				}
+			}
+		}
 
 
+		return true;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 int scripting::TScriptCharacter::AI_GetObjectIDByName(const TIDString& name) // FUNCTION: SHH 0x1059d0f0
 {
@@ -478,34 +478,34 @@ int scripting::TScriptCharacter::AI_GetObjectIDByName(const TIDString& name) // 
 	return 0;
 }
 
-// STUB: SHH 0x1059d130 ?AI_TriggerHint@TScriptCharacter@scripting@@QAEXHH@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::AI_TriggerHint(int id, int pOptionalCharacter) // FUNCTION: SHH 0x1059d130
+{
+
+	IAIHint* pHint = static_cast<IAIHint*>(TGO::GetObject(id, false));
+
+	if (pHint)
+	{
+
+		ICharacter* pTriggerCharacter = 0;
+		if (pOptionalCharacter)
+
+			pTriggerCharacter = TAITools::FastCharacterCast(pOptionalCharacter);
 
 
 
 
+		if (pTriggerCharacter)
+
+			pHint->TriggerCharacter(pTriggerCharacter);
 
 
 
+		else
 
+			pHint->Trigger();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 void scripting::TScriptCharacter::AI_TriggerBestHint(int id1, int id2, const TVector& vAvoidPos, int* pOptionalCharacter) // FUNCTION: SHH 0x1059d1a0
@@ -610,19 +610,19 @@ EAIHintType scripting::TScriptCharacter::AI_GetCurrentHintType() // FUNCTION: SH
 
 
 
-// STUB: SHH 0x1059d4a0 ?AI_GetDestinationHint@TScriptCharacter@scripting@@QAEHXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
+int scripting::TScriptCharacter::AI_GetDestinationHint() // FUNCTION: SHH 0x1059d4a0
+{
+	TAIStateGoto* pStateGoto = static_cast<TAIStateGoto*>(m_owner->GetAI()->GetActiveState(STATE_Goto));
+	if (pStateGoto)
+	{
+		unsigned int hHint = pStateGoto->GetDestHint();
+		if (hHint)
+		{
+			return hHint;
+		}
+	}
+	return 0;
+}
 
 bool scripting::TScriptCharacter::AI_AtHint() // FUNCTION: SHH 0x1059d4f0
 {
@@ -891,44 +891,44 @@ int scripting::TScriptCharacter::AI_GetTargetCharClass() // FUNCTION: SHH 0x1059
 }
 
 
-// STUB: SHH 0x1059e540 ?AI_GetFacingToTarget@TScriptCharacter@scripting@@QAEXAAUTVector@@@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::AI_GetFacingToTarget(TVector& facing) // FUNCTION: SHH 0x1059e540
+{
+	TAI* pAI = m_owner->AI();
+	if (pAI)
+	{
+		const TVector& vTargetPos = pAI->GetBrain()->Get_TargetPosition();
+		const TVector& vMyPos = pAI->GetPosition();
+		TVector vDelta = vTargetPos - vMyPos;
+		vDelta.y = 0.0f;
+		facing = vDelta.Normal();
+	}
+}
 
+void scripting::TScriptCharacter::AI_GetFacingToAimPosition(TVector& facing) // FUNCTION: SHH 0x1059e5f0
+{
+	TAI* pAI = m_owner->AI();
 
+	if (pAI)
+	{
+		TVector targetPos = AI_GetTargetAimPosition();
+		TVector delta = targetPos - pAI->GetPosition();
+		delta.y = 0.0f;
+		facing = delta.Normal();
+	}
+}
 
+bool scripting::TScriptCharacter::AI_GetPositionOfObjectByID(int id, TVector& position) // FUNCTION: SHH 0x1059e690
+{
+	IObject* pObj = TGO::GetObject(id, false);
+	if (pObj)
+	{
+		position = pObj->Mtx_GetPosition();
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1059e5f0 ?AI_GetFacingToAimPosition@TScriptCharacter@scripting@@QAEXAAUTVector@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1059e690 ?AI_GetPositionOfObjectByID@TScriptCharacter@scripting@@QAE_NHAAUTVector@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
+	position.Zero();
+	return false;
+}
 
 // STUB: SHH 0x1059e710 ?AI_GetFacingToObjectByID@TScriptCharacter@scripting@@QAEXHAAUTVector@@@Z // Retail body remains to be reconstructed.
 
@@ -980,16 +980,16 @@ void scripting::TScriptCharacter::AI_GetAngleToTarget(float& angleDegs) // FUNCT
 }
 
 
-// STUB: SHH 0x1059e9f0 ?AI_GetAngleToFacing@TScriptCharacter@scripting@@QAEMABUTVector@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
+float scripting::TScriptCharacter::AI_GetAngleToFacing(const TVector& facing) // FUNCTION: SHH 0x1059e9f0
+{
+	ASSERT(m_owner);
+	float angleDegs = 0.0f; // NOTE: original sets this and never reads it
+	const TVector& vLook = m_owner->Mtx_GetWorld().rz;
+	const TVector& vFace = facing.Normal();
+	if (!vLook.ValidNumbers() || !vFace.ValidNumbers())
+		return 0.0f;
+	return AI_GetAngleBetweenFacings(vLook, vFace);
+}
 
 // STUB: SHH 0x1059eab0 ?AI_GetAngleBetweenFacings@TScriptCharacter@scripting@@QAEMABUTVector@@0@Z // Retail body remains to be reconstructed.
 
@@ -1001,10 +1001,10 @@ void scripting::TScriptCharacter::AI_GetAngleToTarget(float& angleDegs) // FUNCT
 
 
 
-// STUB: SHH 0x1059eb70 ?AI_SafeToShoot@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
+bool scripting::TScriptCharacter::AI_SafeToShoot() // FUNCTION: SHH 0x1059eb70
+{
+	return TAIActionAttack::SafeToAttack(m_owner->GetAI(), 0);
+}
 
 // STUB: SHH 0x1059eba0 ?AI_DisallowFightOwnership@TScriptCharacter@scripting@@QAEXM@Z // Retail body remains to be reconstructed.
 
@@ -1158,22 +1158,22 @@ void scripting::TScriptCharacter::AI_ResetGuardVars() // FUNCTION: SHH 0x1059ec0
 
 
 
-// STUB: SHH 0x1059f360 ?AI_CanMoveInDirectionCharRel@TScriptCharacter@scripting@@QAE_NABUTVector@@M@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::AI_CanMoveInDirectionCharRel(const TVector& vDirCharRel, float fDist) // FUNCTION: SHH 0x1059f360
+{
 
 
+	TVector vDirWorld = vDirCharRel;
+	AI_DirCharRelToWorld(vDirWorld);
 
+	TVector vWorldPos = m_owner->Mtx_GetPosition() + vDirWorld.Normal() * fDist;
+	return AI_StraightPathExistsTo(vWorldPos, 0);
+}
 
-
-
-
-
-
-
-// STUB: SHH 0x1059f400 ?AI_CanMoveInDirectionWorld@TScriptCharacter@scripting@@QAE_NABUTVector@@M@Z // Retail body remains to be reconstructed.
-
-
-
-
+bool scripting::TScriptCharacter::AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist) // FUNCTION: SHH 0x1059f400
+{
+	TVector vWorldPos = m_owner->Mtx_GetPosition() + vDirWorld.Normal() * fDist;
+	return AI_StraightPathExistsTo(vWorldPos, 0);
+}
 
 // STUB: SHH 0x1059f470 ?AI_GetTurnSpeedRange@TScriptCharacter@scripting@@QAEXAAM0@Z // Retail body remains to be reconstructed.
 
@@ -1256,12 +1256,12 @@ void scripting::TScriptCharacter::AI_Counter_Offer(const char* key, bool bActiva
 
 
 
-// STUB: SHH 0x1059f740 ?AI_Counter_Offer_Group@TScriptCharacter@scripting@@QAEXPBD_NM1HM@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::AI_Counter_Offer_Group(const char* key, bool bActive, float Radius, bool check360, int coolDownTicks, float overrideCounterRuleChance) // FUNCTION: SHH 0x1059f740
+{
 
 
-
-
-
+	m_owner->OfferCounterToGroup(key, bActive, Radius, check360, coolDownTicks, overrideCounterRuleChance, overrideCounterRuleChance > 0.0f);
+}
 
 
 // STUB: SHH 0x1059f7a0 ?AI_Counter_Rule@TScriptCharacter@scripting@@QAEXPBDFM@Z // Retail body remains to be reconstructed.
@@ -1368,8 +1368,8 @@ bool scripting::TScriptCharacter::AI_CanIBeATarget() // FUNCTION: SHH 0x1059fb50
 struct TAIBranch;
 struct IPartnerManager;
 
-// STUB: SHH 0x105a0cf0 ?Add_Confidence@TAIBrain@@QAEXM@Z // Retail body remains to be reconstructed.
-// STUB: SHH 0x105a0dc0 ?Mult_Confidence@TAIBrain@@QAEXM@Z // Retail body remains to be reconstructed.
+// STUB: SHH 0x105a0cf0 ?Add_Confidence@TAIBrain@@QAEXM@Z // Inline body in AIBrain.h; slot order and two dead jumps differ: needs retail's MClamp(float) shape (StdMathTrig.h).
+// STUB: SHH 0x105a0dc0 ?Mult_Confidence@TAIBrain@@QAEXM@Z // Inline body in AIBrain.h; slot order and two dead jumps differ: needs retail's MClamp(float) shape (StdMathTrig.h).
 // FUNCTION: SHH 0x105a0e90 ??1TAICounterRule@@QAE@XZ
 // FUNCTION: SHH 0x105a0eb0 ?Add@?$TArray@UTAICounterRule@@@@QAEHABUTAICounterRule@@@Z
 template int TArray<TAICounterRule>::Add(TAICounterRule const&);

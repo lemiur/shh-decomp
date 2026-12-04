@@ -592,7 +592,7 @@ struct ICameraControlManager : public IEntity {
 	virtual void SetCombatEffectCamera(bool bOn, float zoomLevel, float distVsFOV, float interpTime, bool bIncludePlayer, float playerYOff, ICharacter* pEnemy, float enemyYOff, float maxRelDegrees); // vtbl slot 144, icameracontrol.cpp:2207
 	virtual void TickCombatEffectCamera(float elapsed); // vtbl slot 145, icameracontrol.cpp:2282
 	static ICameraControlManager* GetCameraControlManager() { return m_pSingleton; } // icameracontrol.h:320
-	static void SetCameraControlManager(ICameraControlManager* pCameraControlManager); // icameracontrol.h:321
+	static void SetCameraControlManager(ICameraControlManager* pCameraControlManager) { m_pSingleton = pCameraControlManager; } // icameracontrol.h:321
 	void SortCameras(); // icameracontrol.cpp:2171
 	void EnableTraceLineFading(bool b); // icameracontrol.h:326
 	const TCamData& GetCameraData();

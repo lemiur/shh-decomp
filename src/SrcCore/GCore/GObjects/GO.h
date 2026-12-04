@@ -240,7 +240,7 @@ struct TGO {
 	static bool DisableDefaultPlayerSpawn(); // go.cpp:1420
 	static bool ShouldLogPackets(); // go.cpp:1426
 	static TNetworkManager* NetworkManager(); // go.cpp:1432
-	static TFontManager* GetFontManager(); // go.h:488
+	static TFontManager* GetFontManager() { return m_spFontManager; } // go.h:488
 	static bool GetWorldBoundBox(TBoundBox& aWorldBound); // go.cpp:1437
 	static bool InViewFrustum(const TBoundBox& box); // go.cpp:1458
 	static bool InViewFrustum(const TVector& position, float radius); // go.cpp:1446

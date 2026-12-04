@@ -11,6 +11,8 @@
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "GO.h"
 #include "../../GMesh/GMMesh.h"
+#include "TargetFinder.h"
+
 INSTANCE_IMPLEMENT(IMesh, IEntity) // FUNCTION: SHH 0x104185c0 // FUNCTION: SHH 0x104185d0 // FUNCTION: SHH 0x104185e0 // FUNCTION: SHH 0x104185f0 // FUNCTION: SHH 0x10418600
 
 bool IMesh::UsesPropertyType(mesh::TPropertiesBaseContainer* container) const // FUNCTION: SHH 0x1041a0c0
@@ -69,10 +71,31 @@ void IMesh::PostLoadMesh() // FUNCTION: SHH 0x1041aae0
 {
 }
 
+void IMesh::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // STUB: SHH 0x1041aaf0 // Retail reserves two unused dwords ahead of this (frame 0xC); no declaration here explains them yet.
+{
+	IObject::GetAsTarget(aProspect, pTriggerer, aTransform);
+
+	if (m_breakController.Breakable() && m_bAllowBreak)
+	{
+		aProspect.type |= GTARGETTYPE_BREAKABLE;
+	}
+}
+
 void IMesh::Ghost() // FUNCTION: SHH 0x1041b920
 {
 	IObject::Ghost();
 	SetVisible(false);
+}
+
+void IMesh::UnGhost() // FUNCTION: SHH 0x1041b940
+{
+	IObject::UnGhost();
+	SetVisible(true);
+
+	if (m_pMesh)
+	{
+		m_pMesh->Update_Base(Mtx_GetWorld(), TGO::GetElapsedTimeThisFrame(), Render_GetScale(), m_vRndBoundOffset);
+	}
 }
 
 void IMesh::DeleteMeshes() // FUNCTION: SHH 0x1041c820 // Awaiting comparison of the reverse traversal and render-mesh deletion call.
@@ -107,6 +130,22 @@ TRGBA IMesh::Render_QueryDebugColor() const // FUNCTION: SHH 0x1041d550
 TRGB IMesh::QueryWireColor() const // FUNCTION: SHH 0x1041d5a0
 {
 	return TRGB(0.8f, 0.8f, 0.8f);
+}
+
+void IMesh::Event_ActivatedByPhysics() // FUNCTION: SHH 0x1041dd90
+{
+	if (m_pCinematics || (Hier_GetParent() && Hier_GetParent()->m_bTransformCinematics))
+	{
+		SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+	}
+}
+
+void IMesh::Event_DeactivatedByPhysics() // FUNCTION: SHH 0x1041de00
+{
+	if (m_pCinematics || (Hier_GetParent() && Hier_GetParent()->m_pCinematics))
+	{
+		SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+	}
 }
 
 void IMesh::Event_ChunkDamage(ChunkSystem::TChunk* chunk, TEventParams_TakeDamage& params) // FUNCTION: SHH 0x1041de70

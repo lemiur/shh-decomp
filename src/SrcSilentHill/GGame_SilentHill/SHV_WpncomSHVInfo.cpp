@@ -17,8 +17,8 @@
 
 
 
-
-
+// GLOBAL: SHH 0x118ff468
+const char* SHV_PICKUP_TYPES[] = { "item", "weapon", "photo", "clue", "none", 0 };
 
 
 
@@ -84,26 +84,26 @@ void TWeaponComponentSHVInfo::GetSmallIconTexture(TResource<TRndTexture>& pTextu
 	pTexture = m_pSmallIconTexture;
 }
 
-void TWeaponComponentSHVInfo::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10ee6f80
+void TWeaponComponentSHVInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ee6f80
 {
-	// Pending the XML attributes for the item's inventory and inspection settings.
+	f.XML_EnumAttr("PickupType", reinterpret_cast<int&>(m_ePickupType), SHV_PICKUP_TYPES);
+	f.XML_Attr("SmallIconFileName", m_smallIconFileName);
 
+	f.XML_Attr("TitleTextTag", m_titleTextTag);
+	f.XML_Attr("DescriptionTextTag", m_descriptionTextTag);
+	f.XML_Attr("PickupTextTag", m_pickupTextTag);
+	f.XML_Attr("ScriptFunctionWhenUsed", m_scriptFunctionWhenUsed);
+	f.XML_Attr("ScriptFunctionWhenPickedUp", m_scriptFunctionWhenPickedUp);
 
+	f.XML_Attr("InspectionDepth", m_inspectionDepth);
+	f.XML_Attr("InspectionXRotation", m_inspectionXRotation);
+	f.XML_Attr("InspectionYRotation", m_inspectionYRotation);
+	f.XML_Attr("InspectionZRotation", m_inspectionZRotation);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	f.XML_Attr("DeleteOnUse", m_bDeleteOnUse);
+	f.XML_Attr("RemoveFromInventoryOnUse", m_bRemoveFromInventoryOnUse);
+	f.XML_Attr("StackItem", m_bStackItem);
+	f.XML_Attr("QuickInventoryItem", m_bQuickInventoryItem);
 }
 
 void TWeaponComponentSHVInfo::Tick(const TGTickParams& params) // STUB: SHH 0x10ee70c0
@@ -115,61 +115,61 @@ void TWeaponComponentSHVInfo::Tick(const TGTickParams& params) // STUB: SHH 0x10
 
 }
 
-bool TWeaponComponentSHVInfo::BeginAction(const int actionToFulfill, void* actionData) // STUB: SHH 0x10ee7160
+bool TWeaponComponentSHVInfo::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10ee7160
 {
-	// Pending dispatch of the inspection and head-tracking actions.
-	return false;
+	switch (actionToFulfill)
+	{
+	case WEAPON_ACTION_EQUIP:
+	case WEAPON_ACTION_PICKUP:
+		StopHeadTracking();
+		break;
 
+	case WEAPON_ACTION_STOP_HEAD_TRACKING:
+		m_bStopped = true;
+		StopHeadTracking();
+		break;
+	case WEAPON_ACTION_START_HEAD_TRACKING:
+		m_bStopped = false;
+		StartHeadTracking();
+		break;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	case WEAPON_ACTION_INSPECT:
+		m_bBeingInspected = true;
+		break;
+	}
+	return Parent::BeginAction(actionToFulfill, actionData);
 }
 
-bool TWeaponComponentSHVInfo::EndAction(const int actionToFinish) // STUB: SHH 0x10ee7210
+bool TWeaponComponentSHVInfo::EndAction(const int actionToFinish) // FUNCTION: SHH 0x10ee7210
 {
-	// Pending cleanup of the inspection and head-tracking actions.
-	return false;
+	switch (actionToFinish)
+	{
+	case WEAPON_ACTION_DROP:
+		StartHeadTracking();
+		break;
+	case WEAPON_ACTION_EQUIP:
+	case WEAPON_ACTION_PACK:
+		StopHeadTracking();
+		break;
+
+	case WEAPON_ACTION_STOP_HEAD_TRACKING:
+		m_bStopped = false;
+		StartHeadTracking();
+		break;
+	case WEAPON_ACTION_START_HEAD_TRACKING:
+		m_bStopped = true;
+		StopHeadTracking();
+		break;
+
+	case WEAPON_ACTION_INSPECT:
+		m_bBeingInspected = false;
+		break;
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return Parent::EndAction(actionToFinish);
 }
 
 void TWeaponComponentSHVInfo::StopHeadTracking() // STUB: SHH 0x10ee72c0
@@ -233,11 +233,11 @@ TWeaponComponentAmmoSource::~TWeaponComponentAmmoSource() // FUNCTION: SHH 0x10e
 {
 }
 
-void TWeaponComponentAmmoSource::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10ee7660
+void TWeaponComponentAmmoSource::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10ee7660 // Needs the inline TXMLPropertyFormatter::XML_ChildValueList body; retail reserves its locals (frame 0x88).
 {
-	// Pending the reload weapon list XML field.
+	Parent::XML_Serialize(f);
+	f.XML_ChildValueList("ReloadWeaponName", m_dReloadWeaponNames);
 }
-
 
 void TWeaponComponentAmmoSource::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // STUB: SHH 0x10ee76b0
 {

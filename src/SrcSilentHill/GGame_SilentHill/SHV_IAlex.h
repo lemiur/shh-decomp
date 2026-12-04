@@ -70,11 +70,11 @@ public:
 	void PreCacheSecondaryModel(const char* modelName);
 	void LoadSecondaryModel(const char* modelName);
 	void SwapForSecondaryModel();
-	bool IsUsingSecondaryModel();
+	bool IsUsingSecondaryModel() { return m_bSecondaryModelSet; }
 	void PreCacheTertiaryModel(const char* modelName);
 	void LoadTertiaryModel(const char* modelName);
 	void SwapForTertiaryModel();
-	bool IsUsingTertiaryModel();
+	bool IsUsingTertiaryModel() { return m_bTertiaryModelSet; }
 	virtual bool Load_Mesh();
 	void Replace_Mesh(int meshIndex);
 

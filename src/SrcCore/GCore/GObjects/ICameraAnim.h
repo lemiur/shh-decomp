@@ -89,7 +89,7 @@ protected:
 
 struct TCameraPlaying
 {
-	TCameraPlaying();
+	TCameraPlaying() : m_camAnim(-1), m_path(0), m_totalDuration(0.0f), m_animStartAt(0.0f), m_animEndAt(0.0f), m_tweenInStartAt(0.0f), m_tweenInEndAt(0.0f), m_tweenOutStartAt(0.0f), m_tweenOutEndAt(0.0f), m_interpType(ITP_LINEAR), m_elapsedTime(0.0f), m_relativeToCharacterID(0), m_isRunning(false) {} // icameraanim.h:100
 	ICharacter* GetCharacterYouAreRelativeTo() const;
 	int m_camAnim;
 	TResource<HavokAnimationAPI::THavokAnimData> m_animationHandle;

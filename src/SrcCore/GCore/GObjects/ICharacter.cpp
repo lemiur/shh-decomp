@@ -50,7 +50,7 @@ ICharacterParams ICharacter::m_characterParams;
 #include "CharacterInventory.h"
 #include "../../GScriptCore/ScriptBind.h"
 #include "../ScriptSequenceEditor.h"
-
+#include "ICharacterPhysics.h"
 
 
 
@@ -4138,11 +4138,11 @@ void ICharacter::KilledByDebugCommand() // FUNCTION: SHH 0x10521ee0
 
 
 
-
-
-
-
-
+void ICharacter::PlayLoopingFootstep(const char* loopID, const char* footstepType, const char* option, const TIDString& boneName, float volume, float range) // FUNCTION: SHH 0x10522dc0
+{
+	if (m_pFootstepManager)
+		m_pFootstepManager->PlayLooping(loopID, TIDStringLiteral("Default"), footstepType, option, boneName, volume, range);
+}
 
 void ICharacter::StopLoopingFootstep(const char* loopID) // FUNCTION: SHH 0x10522e60
 {
@@ -4178,27 +4178,27 @@ void ICharacter::Event_Footstep(unsigned int nType) // FUNCTION: SHH 0x10522e90
 
 
 
+bool ICharacter::Event_Timer(const TEventParams_Timer& params) // FUNCTION: SHH 0x10522ea0
+{
+	switch (params.handle)
+	{
+	case CHARTIMER_TELEPORT_TARGETRELATIVE:
+
+		UnGhost();
+		Teleport_TargetRelative(m_aTeleportTargetRelativeData.nTargetID, m_aTeleportTargetRelativeData.fDistance, m_aTeleportTargetRelativeData.fAngle, m_aTeleportTargetRelativeData.fAngleFOV, 0);
+		m_aTeleportTargetRelativeData.nTargetID = 0;
+		break;
+
+	case CHARTIMER_TELEPORT_TARGETPOINT:
+
+		UnGhost();
+		Teleport_ToTargetPoint(0.0f);
+		break;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -4219,10 +4219,10 @@ const char* ICharacter::Cine_GetScriptName() // FUNCTION: SHH 0x10522ff0
 {
 	return pBaseInformation ? pBaseInformation->m_ScriptName : "";
 }
-
-
-
-
+bool ICharacter::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x10523030
+{
+	return nType == 20007 || nType == 20005 || nType == 1007 || nType == 20004 || nType == 20003 || nType == 20006 || nType == 10001 || IObject::Cine_IsEventTypeSupported(nType);
+}
 
 bool ICharacter::Cine_IsPlaying() // FUNCTION: SHH 0x105230b0
 {
@@ -5039,18 +5039,18 @@ void ICharacter::StopRumble(const char* pName) // FUNCTION: SHH 0x10527410
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::Stun_Change(float amount) // FUNCTION: SHH 0x105274e0
+{
+	if (amount < 0.0)
+	{
+		amount *= m_StunDamageMultiplier;
+	}
+	m_StunCurrentPoints += amount;
+	if (m_StunCurrentPoints > m_StunMaxPoints)
+	{
+		m_StunCurrentPoints = m_StunMaxPoints;
+	}
+}
 
 
 
@@ -7348,6 +7348,19 @@ bool ICharacter::Mtx_GetCapsuleMatrix(TMatrix4& world) // FUNCTION: SHH 0x1052f1
 
 
 
+bool ICharacter::BlockVelocityChanges() // FUNCTION: SHH 0x1052f180
+{
+	if (inputId < INPUT_STREAM_COUNT)
+		return false;
+
+	if (!GetAI())
+		return false;
+
+	if (m_pPhysicsControl && m_pPhysicsControl->BlockVelocityChanges())
+		return true;
+
+	return false;
+}
 
 
 
@@ -7366,32 +7379,19 @@ bool ICharacter::Mtx_GetCapsuleMatrix(TMatrix4& world) // FUNCTION: SHH 0x1052f1
 
 
 
+int ICharacter::FindCapsuleIndex(const TIDString& name) const // FUNCTION: SHH 0x1052f2c0
+{
+	if (name.IsEmpty())
+		return -1;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	const TArray<TRegisterCapsule>& capsules = pCapsules->m_dList;
+	for (int i = 0; i < capsules.Length(); i++)
+	{
+		if (capsules[i].pCreatedFrom->m_name == name)
+			return i;
+	}
+	return -1;
+}
 
 
 
@@ -7531,10 +7531,10 @@ void ICharacter::RegisterBoneGroup(int slot, const char* boneGroupName) // FUNCT
 
 
 
-
-
-
-
+localization::TText ICharacter::GetSpeakerName() // FUNCTION: SHH 0x1052fff0
+{
+	return m_pSpeakerName;
+}
 
 TVector ICharacter::GetAimAtPosition() // FUNCTION: SHH 0x10530060
 {

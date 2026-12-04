@@ -2,6 +2,7 @@
 #include "../../SrcCore/GScriptCore/Scripting.h"
 #include "SHV_NightmareState_Idle.h"
 #include "SHV_NightmareState_Death.h"
+#include "AutoGenCharSeq.h"
 
 // FUNCTION: SHH 0x10abe8d0 ?Init@?$TScriptState_nightmare_idle@Uchar_script_Meatsack@@@@UAEXXZ
 template void TScriptState_nightmare_idle<char_script_Meatsack>::Init();
@@ -59,6 +60,35 @@ SCRIPT_CHARACTER_CLASS_INFO(char_script_Meatsack) // FUNCTION: SHH 0x10abd540 //
 	m_classInfo->m_categories.Add("Meatsack");
 }
 
+void char_script_Meatsack::AddStates() // FUNCTION: SHH 0x10abd630
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack);
+	TScriptState_nightmare_idle<char_script_Meatsack>* new_state_nightmare_idle = new TScriptState_nightmare_idle<char_script_Meatsack>(this); AddState(new_state_nightmare_idle);
+	TScriptState_nightmare_death<char_script_Meatsack>* new_state_nightmare_death = new TScriptState_nightmare_death<char_script_Meatsack>(this); AddState(new_state_nightmare_death);
+}
+
+void char_script_Meatsack::InitCollision() // FUNCTION: SHH 0x10abd770
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack);
+	m_capsule_Dmeetbag_root = DefineCollisionCapsule("Dmeetbag_root", 0x80);
+}
+
+void char_script_Meatsack::InitScript() // FUNCTION: SHH 0x10abd7d0
+{
+	parent::InitScript();
+	SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack);
+	c.SoundCache("meatsack", -1);
+	c.Health_InitialSetup(55.0f, 55.0f);
+	c.sIdle = sq_idx_MeatSack_Idle;
+	c.sDeath = sq_idx_MeatSack_Death;
+	c.RemoveCharacterBoundFromWorld();
+	characterBound = c.CreateBoundToOffsetCharacterProxyBoundCylinder(true, 14.0f, TVector(32.0f, 0.0f, 0.0f), TVector(32.0f, 60.0f, 0.0f), TVector::ZERO);
+	c.AddBoundToWorld(characterBound);
+	c.RemoveCombatBoundFromWorld();
+	combatBound = c.CreateBoundToOffsetCharacterProxyBoundCylinder(false, 14.0f, TVector(32.0f, 0.0f, 0.0f), TVector(32.0f, 60.0f, 0.0f), TVector::ZERO);
+	c.AddBoundToWorld(combatBound);
+}
+
 void char_script_Meatsack::InitInLevel() // FUNCTION: SHH 0x10abd980
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); }
 
@@ -86,6 +116,29 @@ bool char_script_Meatsack::CheckActionPreconditions(EAIActionType action, TAIBra
 	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
 }
 
+void char_script_Meatsack::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x10abdac0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack);
+	switch (action)
+	{
+	case ACTIONTYPE_INVALID: switch (event) { default: break; } break;
+	default: parent::HandleAction(action, event, timeInAction, elapsedFrame, Brain, interrupted); break;
+	}
+}
+
+bool char_script_Meatsack::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x10abdb20
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack);
+	if (ScriptName == TIDStringLiteral("SackAlert!"))
+	{
+		if (c.Health_GetPoints() > 0.0f)
+			c.Blend(sq_idx_MeatSack_Raise, 0, 10, false);
+		return true;
+	}
+	else
+		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
+}
+
 void char_script_Meatsack::PreCache() // FUNCTION: SHH 0x10abd7a0
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); c.SoundPreCache("meatsack"); }
 
@@ -103,6 +156,28 @@ void char_script_Meatsack::TickStateManager(float elapsed) // FUNCTION: SHH 0x10
 	if (c.bFirstScriptTick)
 		c.ExecuteFirstScriptTick(elapsed);
 	c.ExecuteConditionalScripts(elapsed);
+}
+
+void char_script_Meatsack::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x10abe450
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack);
+	c.Blend(c.sIdle, c.giRandom(0, c.GetAnimationLastFrame(c.sIdle)), 10, false);
+	parent::ExecuteFirstScriptTick(elapsed);
+}
+
+void char_script_Meatsack::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10abe4b0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack);
+	parent::ExecuteConditionalScripts(elapsed);
+	if (c.Health_GetPoints() > 0.0f) { /* No character-specific script in this branch. */ }
+}
+
+void char_script_Meatsack::InitLocals() // FUNCTION: SHH 0x10abeff0
+{
+	parent::InitLocals();
+	characterBound = 0;
+	combatBound = 0;
+	sIdle = sq_idx_MeatSack_Idle;
 }
 
 // FUNCTION: SHH 0x10abf040 ??_Gchar_script_Meatsack@@UAEPAXI@Z

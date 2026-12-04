@@ -572,7 +572,7 @@ bool TSoundAPI::IsValidCueName(const TString& szCueName) // FUNCTION: SHH 0x10c8
 
 
 
-StdAudio::StdAudioCue* TSoundAPI::InstanceCue(const TString& szCueName) // STUB: SHH 0x10c80d20 // The cue-hash Find helper and completion callback setup differ.
+StdAudio::StdAudioCue* TSoundAPI::InstanceCue(const TString& szCueName) // FUNCTION: SHH 0x10c80d20
 {
 	unsigned int crc = stricrc32(szCueName.GetBufPtr());
 	ConfigCueInfo info;
@@ -580,11 +580,11 @@ StdAudio::StdAudioCue* TSoundAPI::InstanceCue(const TString& szCueName) // STUB:
 	{
 		int nConfigIndex = info.nCfgIndex;
 		unsigned long nCueIndex = info.nCueIndex;
-		StdAudioCue* pAudioCue = m_Configurations[nConfigIndex]->CreateCueInstance(nCueIndex);
-		if (!pAudioCue)
+		StdAudioCue* pCue = m_Configurations[nConfigIndex]->CreateCueInstance(nCueIndex);
+		if (!pCue)
 			return NULL;
-		pAudioCue->SetCompletionCallback(reinterpret_cast<SA_ERROR (*)(StdAudioTimeline*)>(CueCompletionCallback));
-		return pAudioCue;
+		pCue->SetCompletionCallback(reinterpret_cast<SA_ERROR (*)(StdAudioTimeline*)>(CueCompletionCallback));
+		return pCue;
 	}
 	return NULL;
 
@@ -741,30 +741,30 @@ void TSoundAPI::UpdateGlobalProperty(const TString& szName, const TString& szPro
 
 
 
-void* TSoundAPI::Resource_LoadConfiguration(TArchive& archive, int archiveLength, const TFileName& filename, void* pvExtendedData) // STUB: SHH 0x10c81530 // Memory tracker and configuration-buffer stack slots still differ.
+void* TSoundAPI::Resource_LoadConfiguration(TArchive& archive, int archiveLength, const TFileName& filename, void* pvExtendedData) // FUNCTION: SHH 0x10c81530
 {
 	const char* pFilename = filename.GetFile(REMOVE_EXT);
 	TString errorString;
-	StdAudioConfigFile* pConfigFile;
+	StdAudioConfigFile* pFile;
 	memory::TScopeMemTracker track("StdAudioConfiguration", MEMORYGROUP_AUDIO);
 
 
 
 
 
-	pConfigFile = static_cast<StdAudioConfigFile*>(__Mem_Allocate(archiveLength, 16, __FILE__, __LINE__));
-	if (pConfigFile)
+	pFile = static_cast<StdAudioConfigFile*>(__Mem_Allocate(archiveLength, 16, __FILE__, __LINE__));
+	if (pFile)
 	{
-		archive.Serialize(pConfigFile, archiveLength);
-		if (pConfigFile->m_nFileID == StdAudioConfigFile::FILEID)
+		archive.Serialize(pFile, archiveLength);
+		if (pFile->m_nFileID == StdAudioConfigFile::FILEID)
 		{
-			if (pConfigFile->m_nFileVersion == StdAudioConfigFile::CURRENT_VERSION)
+			if (pFile->m_nFileVersion == StdAudioConfigFile::CURRENT_VERSION)
 			{
-				StdAudioConfiguration* pConfig = new StdAudioConfiguration(pConfigFile);
+				StdAudioConfiguration* pConfig = new StdAudioConfiguration(pFile);
 				GetSingleton()->AddConfiguration(pConfig);
 				return pConfig;
 			}
-			if (pConfigFile->m_nFileVersion < StdAudioConfigFile::CURRENT_VERSION)
+			if (pFile->m_nFileVersion < StdAudioConfigFile::CURRENT_VERSION)
 				errorString.Set("Trying to load a StdAudioConfiguration file (%s%s) with a version LESS than the current version!", pFilename, IStandard->base.pIF->pRes->QueryResourceTypeExtension(RESOURCETYPE_AUDIO_CONFIGURATION));
 			else
 				errorString.Set("Trying to load a StdAudioConfiguration file (%s%s) with a version GREATER than the current version!", pFilename, IStandard->base.pIF->pRes->QueryResourceTypeExtension(RESOURCETYPE_AUDIO_CONFIGURATION));
@@ -773,7 +773,7 @@ void* TSoundAPI::Resource_LoadConfiguration(TArchive& archive, int archiveLength
 			errorString.Set("Invalid StdAudioConfiguration file (%s%s)!", pFilename, IStandard->base.pIF->pRes->QueryResourceTypeExtension(RESOURCETYPE_AUDIO_CONFIGURATION));
 	}
 	Warning(WARNING_Audio, errorString);
-	Mem_Free(pConfigFile);
+	Mem_Free(pFile);
 	return NULL;
 }
 
@@ -850,12 +850,12 @@ void TSoundAPI::Debug_QueryActiveSounds(TArray<TString>& dList) // STUB: SHH 0x1
 	m_pContext->GetPlayingCues(cueArray);
 	TArray<StdAudioCue*> cueList;
 	cueArray.ToTArray(cueList);
-	int nCues = cueList.Length();
-	if (nCues > 0)
+	int nNumCues = cueList.Length();
+	if (nNumCues > 0)
 	{
-		dList.Reserve(nCues);
-		for (int i = 0; i < nCues; ++i)
-			dList.Add(TString(*cueList[i]->GetName()));
+		dList.Reserve(nNumCues);
+		for (int i = 0; i < nNumCues; ++i)
+			dList.Add(TString(*cueList.At(i)->GetName()));
 	}
 
 

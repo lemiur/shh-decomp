@@ -121,39 +121,39 @@ bool xml::IsValidNameCharacter(char ch) // FUNCTION: SHH 0x10caedc0
 	return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == ':' || ch == '_';
 }
 
-TString xml::ReadName(xml::TInputReader& reader) // STUB: SHH 0x10caee30 // The character and length locals occupy different stack slots.
+TString xml::ReadName(xml::TInputReader& reader) // FUNCTION: SHH 0x10caee30
 {
-	int bufLen = 0;
+	int pos = 0;
 	char ch;
 	while ((ch = reader.PeekChar()) != 0)
 	{
 		if (!IsValidNameCharacter(ch)) break;
 
 		ch = reader.ReadChar();
-		TEMP_BUF[bufLen++] = ch;
+		TEMP_BUF[pos++] = ch;
 	}
 
-	TEMP_BUF[bufLen] = '\0';
+	TEMP_BUF[pos] = '\0';
 	return TString(static_cast<const char*>(TEMP_BUF));
 }
 
-TString xml::ReadAttrValue(xml::TInputReader& reader) // STUB: SHH 0x10caeec0 // The character and length locals occupy different stack slots across both assertions.
+TString xml::ReadAttrValue(xml::TInputReader& reader) // FUNCTION: SHH 0x10caeec0
 {
 	reader.SkipSpaces();
-	int bufLen;
+	int pos;
 	char ch = reader.ReadChar();
 	ASSERTMSG(ch == EQUALS_CHAR, TString("XML Parser Error: Expected '=' but found '%c' instead.", ch));
 
 	reader.SkipSpaces();
 	ch = reader.ReadChar();
 	ASSERTMSG(ch == PARAN_CHAR, TString("XML Parser Error: Expected '\"' but found '%c' instead.", ch));
-	bufLen = 0;
+	pos = 0;
 	while ((ch = reader.ReadChar()) != PARAN_CHAR)
 	{
 
-		TEMP_BUF[bufLen++] = ch;
+		TEMP_BUF[pos++] = ch;
 	}
-	TEMP_BUF[bufLen] = '\0';
+	TEMP_BUF[pos] = '\0';
 	return TString(static_cast<const char*>(TEMP_BUF));
 }
 
