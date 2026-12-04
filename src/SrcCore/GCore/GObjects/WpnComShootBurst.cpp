@@ -35,9 +35,9 @@
 // {
 // }
 
-// TWeaponComponentShootBurst::~TWeaponComponentShootBurst() // STUB: SHH 0x1046aca0 // Needs the retail control flow and member operations.
-// {
-// }
+TWeaponComponentShootBurst::~TWeaponComponentShootBurst() // FUNCTION: SHH 0x1046aca0
+{
+}
 
 
 
@@ -152,20 +152,20 @@ void TWeaponComponentShootBurst::Event_Bump(const TEventParams_Bump& params, TEv
 
 
 
-// bool TWeaponComponentShootBurst::Init(IWeapon* owner) // STUB: SHH 0x1046aff0 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentShootBurst::Init(IWeapon* owner) // FUNCTION: SHH 0x1046aff0
+{
+	TWeaponComponentShoot::Init(owner);
+	return true;
 
 
 
 
+}
 
-
-// }
-
-// void TWeaponComponentShootBurst::InitInLevel() // STUB: SHH 0x1046b010 // Needs the retail control flow and member operations.
-// {
-// }
-
+void TWeaponComponentShootBurst::InitInLevel() // FUNCTION: SHH 0x1046b010
+{
+	TWeaponComponentShoot::InitInLevel();
+}
 
 // bool TWeaponComponentShootBurst::Question(eWeaponQuestions questionAsked, void* questionData) // STUB: SHH 0x1046b030 // Needs the retail control flow and member operations.
 // {

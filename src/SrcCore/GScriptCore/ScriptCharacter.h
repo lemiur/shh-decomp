@@ -12,7 +12,7 @@
 #include "../../Slayer/Standard/StdMathVector.h"
 #include "../../Slayer/Standard/StdString.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
-
+#include "../GCore/ScriptSystem.h"
 template <class T> struct TArray;
 struct TScrCollision;
 struct TScrScript;
@@ -189,7 +189,7 @@ struct TScriptCharacter : public TRTTI
 	static int s_currentSlot;
 	virtual ~TScriptCharacter();
 protected:
-	virtual void Setup(ICharacter* owner);
+	friend TScriptCharacter* CreateScript(ICharacter* owner); virtual void Setup(ICharacter* owner);
 	virtual void InitCollision();
 	virtual void InitStickyCapsules();
 	virtual void TickScript(float elapsed);

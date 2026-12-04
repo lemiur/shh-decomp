@@ -128,7 +128,7 @@ public:
 	virtual void LoadFromArchiveIntermediate(TArchive& archive, bool ignoreMaterials);
 
 	TArray<TRndLight*> m_dExclusionLights;
-
+	void GetMeshEntries(TArray<TRndMeshEntry>& dList) const;
 	unsigned short GetNumMeshes() const;
 	void CreateFromTemplate(TResource<TRndModel>& pTemplate, char* pszName);
 	TRndMeshStatic* GetMesh(unsigned short meshIdx) const;
