@@ -32,15 +32,15 @@ void TInvestigationFocusState_PuzzleDigitLock::ProcessState(TInvestigationInputE
 		UpdateLockMechanism(elapsed);
 }
 
-bool TInvestigationFocusState_PuzzleDigitLock::SerializePersistentData(TArchive& aArchive) // STUB: SHH 0x10e6f660
+bool TInvestigationFocusState_PuzzleDigitLock::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e6f660
 {
 	IInvestigationFocusState::SerializePersistentData(aArchive);
 	aArchive << m_currentSlot;
-	aArchive << m_fTargetRotation;
 	aArchive << m_fCurrentRotation;
+	aArchive << m_fTargetRotation;
 	aArchive << m_myID;
 	if (aArchive.IsReading())
-		unk1A4 = true;
+		m_bUpdateInitialOrientation = true;
 	return aArchive.errorMessage == 0;
 }
 

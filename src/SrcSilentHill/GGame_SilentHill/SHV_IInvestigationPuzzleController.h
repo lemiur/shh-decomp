@@ -54,7 +54,7 @@ struct TPuzzleStateMachineMessage;
 
 struct IInvestigationPuzzleController : public IEntity
 {
-	INSTANCE_DECLARE(IInvestigationPuzzleController, IEntity, true) // STUB: SHH 0x10e7caf0 // FUNCTION: SHH 0x10e7c580 // STUB: SHH 0x10e7cb20 // STUB: SHH 0x10e7cb50 // STUB: SHH 0x10e7cb70 // Open. The block-slider controller-data constructor is needed to emit the retail copy.
+	INSTANCE_DECLARE(IInvestigationPuzzleController, IEntity, true) // FUNCTION: SHH 0x10e7caf0 // FUNCTION: SHH 0x10e7c580 // FUNCTION: SHH 0x10e7cb20 // FUNCTION: SHH 0x10e7cb50 // FUNCTION: SHH 0x10e7cb70
 	IInvestigationPuzzleController();
 	virtual ~IInvestigationPuzzleController();
 	virtual void PreCache();
@@ -77,7 +77,7 @@ struct IInvestigationPuzzleController : public IEntity
 	virtual int SlayEd_Tick(float elapsed);
 	virtual bool SerializePersistentData(TArchive& aArchive);
 	virtual void Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies);
-	virtual void UpdateFPLocations(const TMatrix4& input) {} // STUB: SHH 0x10e7cb80 // Open. The block-slider controller-data constructor is needed to emit the retail copy.
+	virtual void UpdateFPLocations(const TMatrix4& input) {} // FUNCTION: SHH 0x10e7cb80
 	virtual void SendActivateFPTriggers();
 	virtual void SendDeactivateFPTriggers();
 	virtual void SendSuccessTriggers();
@@ -86,11 +86,11 @@ struct IInvestigationPuzzleController : public IEntity
 	virtual void PerformSelectionAction();
 	virtual void DisplaySelection();
 	virtual bool IsSolved();
-	virtual bool TestForSolution() { return false; } // STUB: SHH 0x10e7cb90 // Open. The block-slider controller-data constructor is needed to emit the retail copy.
-	virtual bool IsThisInputConsumed(TInvestigationInputEnum input) { return false; } // STUB: SHH 0x10e7cba0 // Open. The block-slider controller-data constructor is needed to emit the retail copy.
-	virtual bool DoesThisInputCauseAction(TInvestigationInputEnum input) { return false; } // STUB: SHH 0x10e7cbc0 // Open. The block-slider controller-data constructor is needed to emit the retail copy.
-	virtual void ActionStart() {} // STUB: SHH 0x10e7cbe0 // Open. The block-slider controller-data constructor is needed to emit the retail copy.
-	virtual bool ActionTick(float elapsed) { return false; } // STUB: SHH 0x10e7cbf0 // Open. The block-slider controller-data constructor is needed to emit the retail copy.
+	virtual bool TestForSolution() { return false; } // FUNCTION: SHH 0x10e7cb90
+	virtual bool IsThisInputConsumed(TInvestigationInputEnum input) { return false; } // FUNCTION: SHH 0x10e7cba0
+	virtual bool DoesThisInputCauseAction(TInvestigationInputEnum input) { return false; } // FUNCTION: SHH 0x10e7cbc0
+	virtual void ActionStart() {} // FUNCTION: SHH 0x10e7cbe0
+	virtual bool ActionTick(float elapsed) { return false; } // FUNCTION: SHH 0x10e7cbf0
 	bool m_bSolved;
 	bool m_bDisableOnSuccess;
 	bool m_bTickAlways;
@@ -129,12 +129,12 @@ struct IInvestigationPuzzleController : public IEntity
 	bool AMeshIsFading();
 	void SetFadePaused(bool);
 	bool GetFadePaused();
-	virtual void PuzzleStateMachineMessage(TPuzzleStateMachineMessage* pMessage) {} // STUB: SHH 0x10e7cc10 // Open. The block-slider controller-data constructor is needed to emit the retail copy.
+	virtual void PuzzleStateMachineMessage(TPuzzleStateMachineMessage* pMessage) {} // FUNCTION: SHH 0x10e7cc10
 	void SetInvestigationObject(IInstancePtr<IInvestigation> pInvestigation);
 	static void ConvertToScreenBounds(TBoundBox& bounds, TVector2& min, TVector2& max);
 	IInstancePtr<IInvestigation> GetInvestigationPtr();
 	virtual void SetFocusPoints(const TArray<IInstancePtr<IInvestigationFocusPoint> >& dPuzzleFPList);
-	virtual bool IsCursorInBounds(IInvestigationFocusPoint*) { return false; } // STUB: SHH 0x10e7cc20 // Open. The block-slider controller-data constructor is needed to emit the retail copy.
+	virtual bool IsCursorInBounds(IInvestigationFocusPoint*) { return false; } // FUNCTION: SHH 0x10e7cc20
 protected:
 	TArray<IInstancePtr<IInvestigationFocusPoint> > m_dSelectedFPList;
 	int m_nNumSelectForAction;
@@ -155,5 +155,18 @@ public:
 	static bool m_bDrawDebug;
 	TXMLPuzzleControllerDebugInfo* m_pDebugInfo;
 };
+
+inline IInvestigationPuzzleController::IInvestigationPuzzleController() // FUNCTION: SHH 0x10e7c880
+	: m_bSolved(false), m_bDisableOnSuccess(true), m_bTickAlways(false),
+	  m_bAlreadySolved(false), m_bPuzzleValid(false), m_pXMLData(0),
+	  m_bMeshMovementPaused(false), m_bMeshFadeOutPaused(false),
+	  m_nNumSelectForAction(2), m_puzzleScaleX(1.0f), m_puzzleScaleY(1.0f),
+	  m_puzzleXMLFile(""), m_bDrawArrow(true), m_puzzleXMLDirectory("gameinfo\\puzzles"),
+	  unk330(false), unk331(false), m_pInvestigation(0), m_pDebugInfo(0)
+{
+	managerFlags |= 0x80000;
+	m_dMeshMovementData.Clear();
+	m_dontAssignToStreamGroup = true;
+}
 
 #endif

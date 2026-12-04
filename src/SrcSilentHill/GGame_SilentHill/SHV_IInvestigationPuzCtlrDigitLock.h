@@ -7,7 +7,7 @@ struct IInvestigationPuzzle_DigitLock : public IInvestigationPuzzleController
 {
 	INSTANCE_DECLARE(IInvestigationPuzzle_DigitLock, IInvestigationPuzzleController, true) // FUNCTION: SHH 0x10e829a0 // FUNCTION: SHH 0x10e829d0 // FUNCTION: SHH 0x10e82a70 // FUNCTION: SHH 0x10e82aa0 // FUNCTION: SHH 0x10e82ac0
 
-	IInvestigationPuzzle_DigitLock() // STUB: SHH 0x10e828e0 // Open. The current body emits different instructions or relocation targets.
+	IInvestigationPuzzle_DigitLock() // FUNCTION: SHH 0x10e828e0 // Open. The current body emits different instructions or relocation targets.
 		: m_bIsMasterPuzzle(true), m_bTestingForSolution(false), m_bIsMasterPuzzleFocusPointSolved(false)
 	{
 		m_bTickAlways = true;

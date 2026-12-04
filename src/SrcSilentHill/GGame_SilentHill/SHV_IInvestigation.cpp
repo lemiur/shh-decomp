@@ -1,7 +1,7 @@
+#include <standard\TPropertySystem.h>
 #include "SHV_IInvestigation.h"
 #include "SHV_IInvestigationPuzzleController.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
-struct ICharacter;
 #include "InstanceManager.h"
 #include "StdDynArray.hpp"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
@@ -27,7 +27,7 @@ struct IInvestigationPuzzleController;
 // FUNCTION: SHH 0x10e5e6c0 ?SetAllocLength@?$TArray@PAUIInvestigationFocusPoint@@@@QAEXH@Z
 // FUNCTION: SHH 0x10e5e870 ?Allocate@?$TArray@PAUIInvestigationFocusPoint@@@@CAPAPAUIInvestigationFocusPoint@@H@Z
 // FUNCTION: SHH 0x10e5ed60 ?Erase@?$TArray@PAUIInvestigationFocusPoint@@@@QAEXPAPAUIInvestigationFocusPoint@@0@Z
-
+// include: c:\slayer\PC\Slayer
 template TArray<IInvestigationFocusPoint*>::TArray();
 template TArray<IInvestigationFocusPoint*>::~TArray();
 template void TArray<IInvestigationFocusPoint*>::OnHeapSwitch();
@@ -795,7 +795,7 @@ template TSList<IInvestigation*>::iterator TSList<IInvestigation*>::Remove(TSLis
 template void TSList<IInvestigation*>::Clear();
 // FUNCTION: SHH 0x10e5c460 ??$Prop_AddInstPtrList@UIInvestigationFocusPoint@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@FG@Z
 // FUNCTION: SHH 0x10e5c520 ??$Prop_AddInstPtr@UIInvestigationPuzzleController@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIInvestigationPuzzleController@@@@G@Z
-// STUB: SHH 0x10e5cf00 ??$Prop_AddGrpList__@UTInvestigationAnimationEvent@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTInvestigationAnimationEvent@@@@FG0H@Z
+// FUNCTION: SHH 0x10e5cf00 ??$Prop_AddGrpList__@UTInvestigationAnimationEvent@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTInvestigationAnimationEvent@@@@FG0H@Z
 // FUNCTION: SHH 0x10e5e000 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInvestigationAnimationEvent@@@@UTInvestigationAnimationEvent@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e5f030 ??$Move@PAUTInvestigationAnimationEvent@@PAU1@@opt@@YAXPAUTInvestigationAnimationEvent@@00@Z
 // FUNCTION: SHH 0x10e5f0c0 ??$placement_new@UTInvestigationAnimationEvent@@U1@@@YAPAUTInvestigationAnimationEvent@@PAXABU0@@Z
