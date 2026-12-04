@@ -3,6 +3,15 @@
 #include "TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
 #include "StdDynArray.hpp"
+#include "Chunk.h"
+#include "GO.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+
+
+
+
+
+enum { CHUNK_RANDOM_ORIENTATION = 2 };
 
 
 
@@ -11,57 +20,48 @@
 
 
 
+ChunkSystem::TEmittedMeshSettings::TEmittedMeshSettings() // FUNCTION: SHH 0x10502a80
+{
+	m_aMeshSpec.m_file.SetPath("");
+
+	m_nSpawnPriority = 100;
+	m_fEffectProbability = 0.0f;
+	m_addBlendMode = false;
+
+	m_fLifespan = 10.0f;
+	m_fLifespanDeviation = 3.0f;
+	m_fSpeed = 0.0f;
+	m_fSpeedDeviation = 0.0f;
+	m_bRandomizeOrientation = true;
+
+	m_fFadeTime = 3.0f;
+	m_fFadeTimeDeviation = 1.0f;
+}
+
+void ChunkSystem::TEmittedMeshSettings::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10502b80
+{
 
 
+	pScriptDef->Prop_AddMesh("Mesh File", m_aMeshSpec.m_file.GetPath(), m_aMeshSpec, 0);
+	pScriptDef->Prop_AddInt("Spawn Priority", m_nSpawnPriority, 0, 0, 100)->SetHelpText("The relative likelyhood that when a mesh gets spawned it will be from this file, rather than from others in this list.");
 
 
+	pScriptDef->Prop_AddBool("Add Blend Mode", m_addBlendMode, 0);
+	pScriptDef->Prop_AddFlt("Effect Probability", m_fEffectProbability, 0, 0.0f, 1.0f)->SetHelpText("The probability that the effect will be applied to a given chunk.  1.0 is always, 0.0 is never.");
 
 
+	pScriptDef->Prop_AddFlt("Lifespan", m_fLifespan, 0, 0.0f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Lifespan Deviation", m_fLifespanDeviation, 0, 0.0f, 1.0e38f);
+
+	pScriptDef->Prop_AddFlt("Speed", m_fSpeed, 0, 0.0f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Speed Deviation", m_fSpeedDeviation, 0, 0.0f, 1.0e38f);
+
+	pScriptDef->Prop_AddBool("Randomize Orientation", m_bRandomizeOrientation, 0)->SetHelpText("If true, the object will be spawned with a random orientation.  If false, it will appear as it did in the file.");
 
 
-
-// ChunkSystem::TEmittedMeshSettings::TEmittedMeshSettings() // STUB: SHH 0x10502a80 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// void ChunkSystem::TEmittedMeshSettings::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10502b80 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	pScriptDef->Prop_AddFlt("Fade Time", m_fFadeTime, 0, 0.0f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Fade Time Deviation", m_fFadeTimeDeviation, 0, 0.0f, 1.0e38f);
+}
 
 ChunkSystem::TChunkMeshTemplate::TChunkMeshTemplate() // FUNCTION: SHH 0x10502d70
 {
@@ -80,11 +80,11 @@ void ChunkSystem::TChunkMeshTemplate::Prop_Serialize(TScriptDef* pScriptDef) // 
 	m_chunkProps.Prop_Serialize(pScriptDef);
 }
 
-// void ChunkSystem::TChunkMeshTemplate::PreCache() // STUB: SHH 0x10502ea0 // Needs the retail control flow and member operations.
-// {
-
-
-// }
+void ChunkSystem::TChunkMeshTemplate::PreCache() // FUNCTION: SHH 0x10502ea0
+{
+	TEInterface* pIF = IStandard->base.pIF; pIF->Res()->PreCache(m_meshSpec.m_file, RESOURCETYPE_MODEL, 0);
+	m_chunkProps.PreCache();
+}
 
 // void ChunkSystem::TChunkMeshTemplate::Cleanup() // STUB: SHH 0x10502ef0 // Needs the retail control flow and member operations.
 // {
@@ -172,34 +172,34 @@ void ChunkSystem::TChunkMeshTemplate::Prop_Serialize(TScriptDef* pScriptDef) // 
 
 // }
 
-// void ChunkSystem::TChunkMeshTemplate::SetupChunk(ChunkSystem::TChunk* chunk, IObject* source) const // STUB: SHH 0x105034a0 // Needs the retail control flow and member operations.
-// {
+void ChunkSystem::TChunkMeshTemplate::SetupChunk(ChunkSystem::TChunk* chunk, IObject* source) const // FUNCTION: SHH 0x105034a0
+{
+	SetupChunk(chunk, TGO::RandInt(m_chunkMeshes.Length()), source);
+}
 
-// }
+void ChunkSystem::TChunkMeshTemplate::SetupChunk(ChunkSystem::TChunk* chunk, int meshIndex, IObject* source) const // FUNCTION: SHH 0x105034e0
+{
+	int meshHandle = m_chunkMeshes[meshIndex];
+	if (meshHandle == -1)
+		return;
+	chunk->AssignMesh(meshHandle);
+	m_chunkProps.SetupChunk(chunk, source);
+}
 
-// void ChunkSystem::TChunkMeshTemplate::SetupChunk(ChunkSystem::TChunk* chunk, int meshIndex, IObject* source) const // STUB: SHH 0x105034e0 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-// }
-
-// ChunkSystem::TChunkMeshTemplate::TChunkMeshTemplate(const ChunkSystem::TEmittedMeshSettings& meshSettings) // STUB: SHH 0x10503530 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-
-
-
-
-
-// }
+ChunkSystem::TChunkMeshTemplate::TChunkMeshTemplate(const ChunkSystem::TEmittedMeshSettings& meshSettings) // FUNCTION: SHH 0x10503530
+{
+	m_pMesh = 0;
+	m_meshSpec.m_file.SetPath("");
+	m_chunkMultiple = 1.0f;
+	m_meshSpec = meshSettings.m_aMeshSpec;
+	m_chunkProps.m_lifespan = meshSettings.m_fLifespan;
+	m_chunkProps.m_lifespanDeviation = meshSettings.m_fLifespanDeviation;
+	m_chunkProps.m_speed = meshSettings.m_fSpeed;
+	m_chunkProps.m_speedDeviation = meshSettings.m_fSpeedDeviation;
+	m_chunkProps.m_fadeTime = meshSettings.m_fFadeTime;
+	m_chunkProps.m_fadeDeviation = meshSettings.m_fFadeTimeDeviation;
+	m_chunkProps.m_chunkFlags |= meshSettings.m_bRandomizeOrientation ? CHUNK_RANDOM_ORIENTATION : 0;
+}
 
 void ChunkSystem::TChunkMeshTemplate::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10503670 // The XML element calls still differ in inlining and emitted extent.
 {

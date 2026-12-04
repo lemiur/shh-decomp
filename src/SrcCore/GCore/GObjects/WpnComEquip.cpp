@@ -195,13 +195,13 @@ TWeaponComponentEquip::~TWeaponComponentEquip() // FUNCTION: SHH 0x1045cbe0
 // }
 
 
-// void TWeaponComponentEquip::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // STUB: SHH 0x1045d9c0 // Needs the retail control flow and member operations.
-// {
+void TWeaponComponentEquip::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x1045d9c0
+{
+	bool inUse = GetInUse();
+	if (!inUse)
+		IWeapon* pOwner = GetOwner(); // NOTE: The PC bump handler reads the owner without using the result.
 
-
-
-
-// }
+}
 
 
 bool TWeaponComponentEquip::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1045d9f0
@@ -257,15 +257,15 @@ bool TWeaponComponentEquip::SerializeSaveGame(TArchive& archive) // FUNCTION: SH
 
 }
 
-// void TWeaponComponentEquip::Tick(const TGTickParams& params) // STUB: SHH 0x1045dbb0 // Needs the retail control flow and member operations.
-// {
+void TWeaponComponentEquip::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1045dbb0
+{
+	if (GetInUse() && !m_bHeldPositionUpdated)
+		UpdateHeldPosition();
+
+	m_bHeldPositionUpdated = false;
 
 
-
-
-
-
-// }
+}
 
 // TMatrix4 TWeaponComponentEquip::UpdateHeldPosition() // STUB: SHH 0x1045dc00 // Needs the retail control flow and member operations.
 // {
@@ -340,14 +340,14 @@ void TWeaponComponentEquip::WeaponStateEntering(const eWeaponStates) // FUNCTION
 }
 
 
-// void TWeaponComponentEquip::WeaponStateExiting() // STUB: SHH 0x1045e400 // Needs the retail control flow and member operations.
-// {
+void TWeaponComponentEquip::WeaponStateExiting() // FUNCTION: SHH 0x1045e400
+{
+	bool inUse = GetInUse();
+	if (inUse == true)
+		IWeapon* pOwner = GetOwner(); // NOTE: The PC state-exit handler reads the owner without using the result.
 
 
-
-
-
-// }
+}
 
 
 void TWeaponComponentEquip::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1045e430
