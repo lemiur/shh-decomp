@@ -1,6 +1,6 @@
 #include "SHV_ITriggerAISound.h"
 #include "InstanceManager.h"
-
+#include "GO.h"
 
 
 
@@ -26,29 +26,29 @@ ITriggerAISound::ITriggerAISound() : m_pNoiseMaker(0), m_fVolume(100.0f), m_iSti
 {
 }
 
-void ITriggerAISound::InitInLevel() // STUB: SHH 0x10e37ca0
+void ITriggerAISound::InitInLevel() // FUNCTION: SHH 0x10e37ca0
 {
-	// Pending initialization of the linked noise maker.
+	Parent::InitInLevel();
 
-
-
-
-
+	if (!m_pNoiseMaker)
+	{
+		m_pNoiseMaker = TGO::GetPlayer();
+	}
 }
 
-void ITriggerAISound::Trigger() // STUB: SHH 0x10e37d20
+void ITriggerAISound::Trigger() // FUNCTION: SHH 0x10e37d20
 {
-	// Pending the target lookup and trigger effects.
+	Parent::Trigger();
 
+	if (m_pNoiseMaker)
+	{
+		EAIStimulusType eType = GetStimType();
 
-
-
-
-
-
-
-
-
+		if (eType != STIMTYPE_INVALID)
+		{
+			TGO::MakeNoise(m_pNoiseMaker, m_pNoiseMaker->Mtx_GetPosition(), m_fVolume, eType, 0);
+		}
+	}
 }
 
 EAIStimulusType ITriggerAISound::GetStimType() // FUNCTION: SHH 0x10e37db0

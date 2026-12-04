@@ -194,12 +194,12 @@ void ISilentHillControllerRemapManager::Object_Remove() // FUNCTION: SHH 0x10e1f
 
 
 
-TInputStream* ISilentHillControllerRemapManager::GetInputStream() const // STUB: SHH 0x10e1ff90 // The remap and input-stream temporaries occupy different frame slots.
+TInputStream* ISilentHillControllerRemapManager::GetInputStream() const // FUNCTION: SHH 0x10e1ff90
 {
-	TCommandManager* pCommandManager;
-	unsigned char stream = GetInputStreamID();
-	pCommandManager = static_cast<TCommandManager*>(TCommandManager::GetSingleton());
-	return pCommandManager->GetInputStream(stream);
+
+
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputStream(GetInputStreamID());
+
 }
 
 void ISilentHillControllerRemapManager::CreateBindingList() // FUNCTION: SHH 0x10e1ffd0

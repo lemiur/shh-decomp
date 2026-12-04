@@ -166,7 +166,7 @@ struct TAIBrain
 		TVector v2; /* +0x020 */
 		void Set(TRGB, TVector&, TVector&);
 	}; // sizeof 0x30
-
+	void Set_DestIsDynamic(bool bDynamic) { m_bDestIsDynamic = bDynamic; }
 	TArray<TAIBrain::TDebugLine> dDebugLines; /* +0x010 */
 	virtual void OnMapUnload();
 	void Set_ContainmentRegion(IContainmentRegion* pRegion) { m_pContainmentRegion = pRegion; }
@@ -291,6 +291,8 @@ protected:
 	unsigned int m_nTargetSelectionActionSetID; /* +0x2B4 */
 	unsigned int m_nGoalSetID; /* +0x2B8 */
 	unsigned int m_nActivitySetID; /* +0x2BC */
+public:
+	void Set_MovementUrgency(EAIMoveUrgency eUrgency) { m_eMoveUrgency = eUrgency; }
 }; // sizeof 0x2C0
 
 #endif

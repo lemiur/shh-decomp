@@ -44,7 +44,7 @@ struct GSound {
 	void SetFadeControl(TSoundFadeCtrl* pFadeCtrl); // gsound.cpp:425
 	void SetCueAndSoundBankName(const char* szCueAndSoundBankName); // gsound.cpp:432
 	TString& GetCueAndSoundBankName();
-	unsigned int GetSoundHandle() const; // gsound.h:135
+	unsigned int GetSoundHandle() const { return mHandle; } // gsound.h:135
 	TString& GetSoundBankName();
 	TString& GetCueName(); // gsound.h:140
 	TString& GetSoundName(); // gsound.h:144

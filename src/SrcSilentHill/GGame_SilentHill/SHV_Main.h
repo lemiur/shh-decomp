@@ -58,8 +58,9 @@ struct TManager_SilentHill : public TManager_Base
 
 	static TManager_SilentHill* Instance() { return m_pInstance; }
 	static EGameMode GameMode() { return m_gameMode; }
-
 private:
+	static bool s_bIsCinematicLevel;
+
 	static EGameMode m_gameMode;
 	static TManager_SilentHill* m_pInstance;
 };
