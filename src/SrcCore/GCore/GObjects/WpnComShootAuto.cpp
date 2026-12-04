@@ -146,20 +146,20 @@ void TWeaponComponentShootAuto::Event_Bump(const TEventParams_Bump& params, TEve
 
 
 
-// bool TWeaponComponentShootAuto::Init(IWeapon* owner) // STUB: SHH 0x1046a490 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentShootAuto::Init(IWeapon* owner) // FUNCTION: SHH 0x1046a490
+{
+	TWeaponComponentShoot::Init(owner);
+	return true;
 
 
 
 
+}
 
-
-// }
-
-// void TWeaponComponentShootAuto::InitInLevel() // STUB: SHH 0x1046a4b0 // Needs the retail control flow and member operations.
-// {
-// }
-
+void TWeaponComponentShootAuto::InitInLevel() // FUNCTION: SHH 0x1046a4b0
+{
+	TWeaponComponentShoot::InitInLevel();
+}
 
 // bool TWeaponComponentShootAuto::Question(eWeaponQuestions questionAsked, void* questionData) // STUB: SHH 0x1046a4d0 // Needs the retail control flow and member operations.
 // {
@@ -265,10 +265,10 @@ void TWeaponComponentShootAuto::WeaponStateExiting() // FUNCTION: SHH 0x1046a740
 {
 }
 
-// void TWeaponComponentShootAuto::PreCache(TXMLPropertyFormatter& f) // STUB: SHH 0x1046a750 // Needs the retail control flow and member operations.
-// {
-
-// }
+void TWeaponComponentShootAuto::PreCache(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1046a750
+{
+	TWeaponComponentShoot::PreCache(f);
+}
 
 
 

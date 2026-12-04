@@ -1,3 +1,5 @@
+// include: c:\slayer\pc
+#include <slayer\stdglobal\StdGlobalResource.h>
 #include "DialogueEngine.h"
 #include "DialogueInput.h"
 #include "GOTypes.h"
@@ -17,8 +19,6 @@ struct TTagList
 	TArray<ICharacter*> dCharacter;
 };
 #include "StdPack.h"
-
-
 
 
 
@@ -3899,7 +3899,7 @@ bool TDialogueEngine::IsHudType(int thread) // FUNCTION: SHH 0x1012f6c0
 
 
 
-// STUB: SHH 0x10133830 ??C?$TResource@UTPackFile@@@@QAEPAUTPackFile@@XZ // The resource assertion names a different header path in retail.
+// FUNCTION: SHH 0x10133830 ??C?$TResource@UTPackFile@@@@QAEPAUTPackFile@@XZ
 template TPackFile* TResource<TPackFile>::operator->();
 // FUNCTION: SHH 0x10133990 ??0?$TArray@PAUIObject@@@@QAE@XZ
 // FUNCTION: SHH 0x10133a10 ??1?$TArray@PAUIObject@@@@UAE@XZ
@@ -4398,19 +4398,19 @@ template TArray<TFeedbackEngine::TFeedbackEntry>::~TArray();
 // FUNCTION: SHH 0x1013aa60 ??_E?$TArray@UTAudioDeleteMonitor@TDialogueEngine@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101450f0 ??_E?$TArray@UTFeedbackEntry@TFeedbackEngine@@@@UAEPAXI@Z
 
-// STUB: SHH 0x10139230 ??$?6UTDialogueEventShortcut@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueEventShortcut@@@@@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x10139230 ??$?6UTDialogueEventShortcut@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueEventShortcut@@@@@Z
 template TArchive& operator<< <TDialogueEventShortcut>(TArchive&, TArray<TDialogueEventShortcut>&);
-// STUB: SHH 0x10139410 ??$?6UTDialogueName@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueName@@@@@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x10139410 ??$?6UTDialogueName@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueName@@@@@Z
 template TArchive& operator<< <TDialogueName>(TArchive&, TArray<TDialogueName>&);
-// STUB: SHH 0x101395d0 ??$?6UTDialogueExpression@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueExpression@@@@@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x101395d0 ??$?6UTDialogueExpression@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueExpression@@@@@Z
 template TArchive& operator<< <TDialogueExpression>(TArchive&, TArray<TDialogueExpression>&);
-// STUB: SHH 0x10139770 ??$?6UTDialogueCondition@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueCondition@@@@@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x10139770 ??$?6UTDialogueCondition@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueCondition@@@@@Z
 template TArchive& operator<< <TDialogueCondition>(TArchive&, TArray<TDialogueCondition>&);
-// STUB: SHH 0x10139930 ??$?6UTDialogueType@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueType@@@@@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x10139930 ??$?6UTDialogueType@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueType@@@@@Z
 template TArchive& operator<< <TDialogueType>(TArchive&, TArray<TDialogueType>&);
-// STUB: SHH 0x10139c90 ??$?6UTDialogueLine@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueLine@@@@@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x10139c90 ??$?6UTDialogueLine@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueLine@@@@@Z
 template TArchive& operator<< <TDialogueLine>(TArchive&, TArray<TDialogueLine>&);
-// STUB: SHH 0x1013a400 ??$?6UTDialogueSpeaker@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueSpeaker@@@@@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x1013a400 ??$?6UTDialogueSpeaker@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueSpeaker@@@@@Z
 template TArchive& operator<< <TDialogueSpeaker>(TArchive&, TArray<TDialogueSpeaker>&);
 
 // FUNCTION: SHH 0x10133480 ??1TTagList@@QAE@XZ
@@ -4444,11 +4444,11 @@ template void TArray<TTagList>::Erase(TTagList*, TTagList*);
 
 // FUNCTION: SHH 0x10134d50 ??$?6UTCameraDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTCameraDirection@@@@@Z
 template TArchive& operator<< <TCameraDirection>(TArchive&, TArray<TCameraDirection>&);
-// STUB: SHH 0x101350a0 ??$?6UTAnimationDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTAnimationDirection@@@@@Z
+// FUNCTION: SHH 0x101350a0 ??$?6UTAnimationDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTAnimationDirection@@@@@Z
 template TArchive& operator<< <TAnimationDirection>(TArchive&, TArray<TAnimationDirection>&);
-// STUB: SHH 0x101354b0 ??$?6UTEventDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTEventDirection@@@@@Z
+// FUNCTION: SHH 0x101354b0 ??$?6UTEventDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTEventDirection@@@@@Z
 template TArchive& operator<< <TEventDirection>(TArchive&, TArray<TEventDirection>&);
-// STUB: SHH 0x10135670 ??$?6UTSoundDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTSoundDirection@@@@@Z
+// FUNCTION: SHH 0x10135670 ??$?6UTSoundDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTSoundDirection@@@@@Z
 template TArchive& operator<< <TSoundDirection>(TArchive&, TArray<TSoundDirection>&);
 
 // FUNCTION: SHH 0x1013b8f0 ??$WriteArrayHeader@UTCameraDirection@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTCameraDirection@@@@@Z

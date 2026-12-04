@@ -1,14 +1,14 @@
-#include "AIStateGoto.h"
-#include "AIBrain.h"
+// include: c:\slayer\pc\srccore\gcore
+#include <AIBrain.h>
 #include "AITools.h"
 #include "IAIHint.h"
 #include "AI.h"
 #include "GO.h"
 #include "StdMem_Track.h"
-
-
-
-
+#include "AIAttributes.h"
+#include "AIStateGoto.h"
+#include "AIMovement.h"
+#include "AIWorldState.h"
 
 
 
@@ -422,61 +422,62 @@ void TAIStateGoto::SetEnforceFacing(bool bEnforceFacing) // FUNCTION: SHH 0x106d
 	}
 }
 
-void TAIStateGoto::SetDestPosition(const TVector& vDest, const TVector& vOffset, bool bStillInHint) // STUB: SHH 0x106d65b0 // Needs the destination/navigation branch or AIBrain inline accessor.
+void TAIStateGoto::SetDestPosition(const TVector& vDest, const TVector& vOffset, bool bStillInHint) // FUNCTION: SHH 0x106d65b0
 {
 
 
+	if (!bStillInHint)
+	{
+		NotifyHintOfDeparture();
+	}
+
+	SetEnforceFacing(false);
+
+	m_vDestPos = vDest;
+	TAITools::ApplyVerticalDisregardToPoint(m_pAI, m_vDestPos);
+	m_vDestPos += vOffset;
 
 
 
+	m_eStateStatus = STATESTATUS_Ready;
+	m_pAI->GetBrain()->Set_DestPos(m_vDestPos);
 
 
+	m_pAI->GetBrain()->Set_NavStatus(NAV_Set);
 
 
+	m_pAI->GetMovement()->ClearMovement();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_bStateAllowAttacking = AllowAttackMovement(0);
 }
 
-void TAIStateGoto::SetDestObject(unsigned int hObject, const TVector& vOffset) // STUB: SHH 0x106d6680 // Needs the destination/navigation branch or AIBrain inline accessor.
+void TAIStateGoto::SetDestObject(unsigned int hObject, const TVector& vOffset) // FUNCTION: SHH 0x106d6680
 {
 
+	if (TAITools::GetObjectPosition(hObject, m_vDestPos))
+	{
+		TAIWorldStateProperty* pProp = m_pAI->GetWorldState()->GetWSProp(WSK_AtNode);
 
 
 
+		if (pProp)
+		{
+			IAIHint* pHint = static_cast<IAIHint*>(TAITools::GetObject(pProp->m_hWSValue));
+			if (pHint)
+			{
+				pHint->HandleDeparture(m_pAI);
+			}
+		}
 
 
 
+		SetEnforceFacing(false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_hDestObject = hObject;
+		m_eStateStatus = STATESTATUS_Ready;
+		m_vObjectOffset = vOffset;
+		SetDestPosition(m_vDestPos, vOffset, false);
+	}
 }
 
 void TAIStateGoto::NotifyHintOfArrival() // FUNCTION: SHH 0x106d6750
@@ -544,34 +545,32 @@ void TAIStateGoto::NotifyActionComplete() // FUNCTION: SHH 0x106d6840
 
 
 
-bool TAIStateGoto::AllowAttackMovement(IAIHint* pHint) const // STUB: SHH 0x106d6850 // Needs the destination/navigation branch or AIBrain inline accessor.
+bool TAIStateGoto::AllowAttackMovement(IAIHint* pHint) const // STUB: SHH 0x106d6850 // The IAIHint task-flag helper uses a different unsigned-to-bool instruction sequence.
 {
 
 
 
 
+	if (m_pAI->GetBrain()->Get_DistanceToEnemy() < m_pAI->GetAttributes()->Get_MinDistForRangedAttacks())
+	{
+		return false;
+	}
 
 
 
 
+	if (pHint && m_pAI->GetBrain()->Get_ScriptedHint() == pHint->GetID() && !pHint->CanAttackDuringTask())
+
+	{
 
 
+		return false;
+	}
 
 
-
-
-
-
-
-
-
-
-
-	return false;
+	return true;
 }
 
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x106d6d90 ??_ETAIStateGoto@@UAEPAXI@Z
-
-// STUB: SHH 0x106d6dd0 ?Set_DestPos@TAIBrain@@QAEXABUTVector@@@Z // Needs the destination/navigation branch or AIBrain inline accessor.

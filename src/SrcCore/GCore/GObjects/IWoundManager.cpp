@@ -24,7 +24,7 @@ struct TRTTI;
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
-
+#include "../../../Slayer/Engine/eGraphics/material/RndDynamicTextureManager.h"
 
 
 
@@ -3619,21 +3619,21 @@ bool IWoundManager::Reload() // FUNCTION: SHH 0x102d4480
 
 
 
+void IWoundManager::DumpAllRenderTargets(int CharID) // FUNCTION: SHH 0x102d46c0
+{
+	// BUG: The original unsigned loop index can never be greater than unsigned -1.
+	for (unsigned int i = m_dRenderTargets.Length() - 1; i > -1; --i)
+	{
+		TWoundRenderTarget& target = m_dRenderTargets[i];
+		if (CharID == -1 || CharID == target.m_charID)
+		{
+			if (target.m_pRenderTarget)
+				TRndDynamicTextureManager::ReleaseTexture(target.m_pRenderTarget);
 
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x102d46c0 ?DumpAllRenderTargets@IWoundManager@@QAEXH@Z // The retail body remains to reconstruct.
-
-
+			m_dRenderTargets.Remove(i);
+		}
+	}
+}
 
 
 

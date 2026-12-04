@@ -670,7 +670,7 @@ void TFXModulatorManagerPersistent::Clear() // FUNCTION: SHH 0x11024a60
 // FUNCTION: SHH 0x11024ed0 ??1?$TArray@UTModulatorTableArchive@@@@UAE@XZ
 // FUNCTION: SHH 0x11024fe0 ?OnHeapSwitch@?$TArray@UTModulatorTableArchive@@@@UAEXXZ
 // FUNCTION: SHH 0x11025020 ?OnHeapReset@?$TArray@UTModulatorTableArchive@@@@UAEXXZ
-// STUB: SHH 0x11025100 ??$?6UTModulatorTableArchive@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTModulatorTableArchive@@@@@Z // The shared TArray body compiles with different locals or unwind data for this instance.
+// FUNCTION: SHH 0x11025100 ??$?6UTModulatorTableArchive@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTModulatorTableArchive@@@@@Z
 // FUNCTION: SHH 0x11025260 ?SetLength@?$TArray@UTModulatorTableArchive@@@@QAEXHABUTModulatorTableArchive@@@Z
 // FUNCTION: SHH 0x110253b0 ?At@?$TArray@UTModulatorTableArchive@@@@QAEAAUTModulatorTableArchive@@H@Z
 // FUNCTION: SHH 0x110254a0 ?Add@?$TArray@UTModulatorTableArchive@@@@QAEHABUTModulatorTableArchive@@@Z

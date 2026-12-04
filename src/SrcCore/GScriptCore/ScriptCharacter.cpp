@@ -314,15 +314,15 @@ void scripting::TScriptCharacter::InitInLevel() // FUNCTION: SHH 0x11199530
 
 
 
-
-
-
-
-
-
-
-
-
+void scripting::TScriptCharacter::Cleanup() // STUB: SHH 0x111998e0 // Retail spills the sequence-data pointer before freeing it.
+{
+	m_classifications.Reset();
+	m_mySequences.Reset();
+	m_remappedAnims.Reset();
+	Mem_Free(m_seqData);
+	m_seqData = 0;
+	ClearAndDelete(m_dCachedSounds);
+}
 
 bool scripting::TScriptCharacter::LoadScriptBoundAnimations() // FUNCTION: SHH 0x11199950
 {
@@ -464,6 +464,13 @@ bool scripting::TScriptCharacter::LoadScriptBoundAnimations() // FUNCTION: SHH 0
 
 
 
+const scripting::TCollisionDef* scripting::TScriptCharacter::FindCollisionDef(const TIDString& name) const // FUNCTION: SHH 0x1119a880
+{
+	for (int i = 0; i < m_collision.Length(); ++i)
+		if (m_collision[i].m_name == name)
+			return &m_collision.At(i);
+	return 0;
+}
 
 
 
@@ -495,28 +502,21 @@ bool scripting::TScriptCharacter::LoadScriptBoundAnimations() // FUNCTION: SHH 0
 
 
 
+const scripting::TStickyCapsule* scripting::TScriptCharacter::FindStickyCapDef(const TIDString& name) const // FUNCTION: SHH 0x1119ab10
+{
+	for (int i = 0; i < m_stickyCaps.Length(); ++i)
+		if (m_stickyCaps[i].m_name == name)
+			return &m_stickyCaps.At(i);
+	return 0;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+scripting::TStickyCapsule* scripting::TScriptCharacter::GetStickyCapDef(const TIDString& name) // FUNCTION: SHH 0x1119ab90
+{
+	for (int i = 0; i < m_stickyCaps.Length(); ++i)
+		if (m_stickyCaps[i].m_name == name)
+			return &m_stickyCaps.At(i);
+	return 0;
+}
 
 
 

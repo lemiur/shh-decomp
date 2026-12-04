@@ -10,7 +10,7 @@ struct TInstRenderData;
 struct TMatrix4;
 struct TSoundFadeCtrl;
 struct GSound {
-	// vfptr /* +0x000 */, 1-slot vtable
+	// vfptr /* +0x000 */, 2-slot PC vtable
 	GSound(); // gsound.cpp:33
 	GSound(const GSound&);
 	GSound(const char*, const char*);
@@ -21,7 +21,7 @@ struct GSound {
 	bool Init(TScriptDef* pObjectScriptDef, const char* szCueName); // gsound.cpp:55
 	bool Init(const TString& szCueName); // gsound.cpp:72
 	void Prop_Serialize(TScriptDef* pScriptDef, unsigned short flags); // gsound.cpp:149
-	void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& __formal); // gsound.cpp:158
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& __formal); // gsound.cpp:158
 	void GetDebugVolumeString(TString& str); // gsound.cpp:201
 	void Set3D(const bool bIs3D); // gsound.cpp:338
 	bool IsStatic() const;

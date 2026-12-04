@@ -50,3 +50,40 @@ template scripting::TScriptStateImpl<char_script_Meatsack>::TScriptStateImpl(cha
 
 // FUNCTION: SHH 0x10abed90 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Meatsack@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Meatsack>::Construct();
+
+SCRIPT_CHARACTER_CLASS_INFO(char_script_Meatsack) // FUNCTION: SHH 0x10abd540 // FUNCTION: SHH 0x10abd5c0
+
+	m_classInfo->m_bodyTable = "b_Meatsack";
+	m_classInfo->m_charType1 = "Nightmare";
+	m_classInfo->m_charType2 = "Meatsack";
+	m_classInfo->m_categories.Add("Meatsack");
+}
+
+void char_script_Meatsack::InitInLevel() // FUNCTION: SHH 0x10abd980
+{ parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); }
+
+void char_script_Meatsack::StartFX() // FUNCTION: SHH 0x10abd9a0
+{ parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); }
+
+void char_script_Meatsack::StopFX() // FUNCTION: SHH 0x10abd9c0
+{ parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); }
+
+void char_script_Meatsack::TickScript(float elapsed) // FUNCTION: SHH 0x10abd9e0
+{ parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); }
+
+bool char_script_Meatsack::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x10abda10
+{ SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); bool pass = true;
+	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun); return pass; }
+
+void char_script_Meatsack::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10abda60
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); parent::ExecuteCommonMoves(elapsed);
+}
+
+bool char_script_Meatsack::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x10abda90
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack);
+	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
+}
+
+// FUNCTION: SHH 0x10abf040 ??_Gchar_script_Meatsack@@UAEPAXI@Z

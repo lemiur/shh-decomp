@@ -1,7 +1,7 @@
 #include "AIActionArmWeapon.h"
 #include "GObjects/AI.h"
-
-
+#include "AIWeaponTools.h"
+#include "AIStateBase.h"
 
 
 
@@ -92,23 +92,23 @@ void TAIActionArmWeapon::ActivateAction(TAI* pAI, TAIWorldState& worldState) // 
 
 
 
-bool TAIActionArmWeapon::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x10676810
+bool TAIActionArmWeapon::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10676810
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
 
 
+	if (!TAIWeaponTools::HasAnyWeapon(pAI))
+	{
+		return false;
+	}
 
-
-
-
+	return true;
 }
 
 
@@ -135,19 +135,19 @@ bool TAIActionArmWeapon::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10676860
 
 
 
-bool TAIActionArmWeapon::IsActionComplete(TAI* pAI) // STUB: SHH 0x10676870
+bool TAIActionArmWeapon::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10676870
 {
 
 
-	// Recover the completion conditions.
+	TAIWorldStateProperty* pProp = pAI->GetWorldState()->GetWSProp(WSK_WeaponArmed); // R36: The original looks up weapon state before checking the sequence.
+
+	TAIStateBase* pState = pAI->GetActiveState(STATE_Sequence);
+	if (pState && pState->GetStatus() == STATESTATUS_Complete)
+	{
+		return true;
+	}
 
 	return false;
-
-
-
-
-
-
 
 }
 

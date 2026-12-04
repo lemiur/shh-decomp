@@ -267,18 +267,18 @@ bool TAIActionStalkEnemy::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10680600
 
 
 
-void TAIActionStalkEnemy::DeactivateAction(TAI* pAI) // STUB: SHH 0x10680640
+void TAIActionStalkEnemy::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10680640
 {
 
-	// Recover the activation and state-machine calls.
+	Parent::DeactivateAction(pAI);
 
+	if (!pAI)
+	{
+		return;
+	}
 
-
-
-
-
-
-
+	pAI->UpdateStalkTarget(0);
+	pAI->ClearState(STATE_Stalk);
 }
 
 void TAIActionStalkEnemy::DebugText(TArray<TString>& debugText, TAI* pAI) const // STUB: SHH 0x10680680

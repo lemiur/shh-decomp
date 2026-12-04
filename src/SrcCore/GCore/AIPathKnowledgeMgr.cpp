@@ -86,7 +86,7 @@ void TAIPathKnowledgeMgr::RegisterPathKnowledge(int nStartNodeID, int nEndNodeID
 
 
 
-EAIPathResult TAIPathKnowledgeMgr::GetPathKnowledge(int nStartNodeID, int nEndNodeID, EAIPathType ePathType) // STUB: SHH 0x106ace60 // Resolve the inline boundary for TMap::Get.
+EAIPathResult TAIPathKnowledgeMgr::GetPathKnowledge(int nStartNodeID, int nEndNodeID, EAIPathType ePathType) // STUB: SHH 0x106ace60 // The shared TMap::Get still inlines here. Retail calls the out-of-line instantiation.
 {
 	unsigned int nHash = GetPairHash(nStartNodeID, nEndNodeID, ePathType);
 	EAIPathResult eResult;
@@ -148,7 +148,8 @@ unsigned int TAIPathKnowledgeMgr::GetPairHash(int nStartNodeID, int nEndNodeID, 
 // FUNCTION: SHH 0x106ad0a0 ??1?$TArray@W4EAIPathResult@@@@UAE@XZ
 // FUNCTION: SHH 0x106ad1b0 ?OnHeapSwitch@?$TArray@W4EAIPathResult@@@@UAEXXZ
 // FUNCTION: SHH 0x106ad1f0 ?OnHeapReset@?$TArray@W4EAIPathResult@@@@UAEXXZ
-// STUB: SHH 0x106ad2d0 ?Get@?$TMap@IW4EAIPathResult@@@@QBE_NABIAAW4EAIPathResult@@@Z
+// FUNCTION: SHH 0x106ad2d0 ?Get@?$TMap@IW4EAIPathResult@@@@QBE_NABIAAW4EAIPathResult@@@Z
+template bool TMap<unsigned int, EAIPathResult>::Get(const unsigned int&, EAIPathResult&) const;
 // FUNCTION: SHH 0x106ad360 ?Set@?$TMap@IW4EAIPathResult@@@@QAEXABIABW4EAIPathResult@@@Z
 // FUNCTION: SHH 0x106ad410 ??_G?$TArray@W4EAIPathResult@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x106ad450 ?Clear@?$TArray@W4EAIPathResult@@@@QAEXXZ

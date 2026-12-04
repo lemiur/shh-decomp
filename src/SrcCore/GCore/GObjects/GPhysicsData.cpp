@@ -29,8 +29,8 @@ void physics::TRigidBodyData::Prop_Serialize(TScriptDef* scriptDef) // FUNCTION:
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10261610 ?GetTypeInfo@TCollisionRep@physics@@UBE?AUTTypeInfoPrim@@XZ // The RTTI macro emits a different type-info body from the named physics collision base in retail.
-// STUB: SHH 0x10261640 ?IsTypeOf@TCollisionRep@physics@@UBE_NUTTypeInfoPrim@@@Z // The RTTI macro emits a different parent/type comparison sequence from retail.
+// FUNCTION: SHH 0x10261610 ?GetTypeInfo@TCollisionRep@physics@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10261640 ?IsTypeOf@TCollisionRep@physics@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x102616e0 ?GetParentTypeInfo@TCollisionRep@physics@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10261710 ?GetTypeName@TCollisionRep@physics@@UAEPBDXZ
 // FUNCTION: SHH 0x10261730 ?IsEnabled@TCollisionRep@physics@@UBE_NXZ

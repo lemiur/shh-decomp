@@ -226,22 +226,22 @@ bool TAIActionGotoHint::ValidateContextPreconditions(TAI* pAI, TAIWorldState& wo
 
 
 
-bool TAIActionGotoHint::ValidateAction(TAI* pAI) // STUB: SHH 0x1067c210
+bool TAIActionGotoHint::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067c210
 {
 
-	// Recover the condition checks and early returns.
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
-	return false;
-
-
-
-
-
-
-
-
+	if (StateFailed(pAI, STATE_Goto))
+	{
+		return false;
+	}
 
 
+
+	return true;
 }
 
 
