@@ -1,6 +1,6 @@
 #include "HavokShapes.h"
 #include "StdAssert.h"
-
+#include "../../Slayer/Tools/HavokTools/HavokSystemApi.h"
 
 
 
@@ -262,3 +262,6 @@ void physics::TShapeCreatorImpl::AddShape(const physics::TShape& shape, const TM
 // FUNCTION: SHH 0x10fa10b0 ??$Move@PAUTEntry@TShapeCreatorImpl@physics@@PAU123@@opt@@YAXPAUTEntry@TShapeCreatorImpl@physics@@00@Z
 
 template physics::TShapeCreatorImpl::TEntry& TArray<physics::TShapeCreatorImpl::TEntry>::At(int);
+
+// FUNCTION: SHH 0x10f9f860 ?pushBack@?$hkArray@VhkVector4@@@@QAEXABVhkVector4@@@Z
+template void hkArray<hkVector4>::pushBack(const hkVector4&);

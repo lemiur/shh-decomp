@@ -1804,6 +1804,10 @@ hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::AccessBonePoseModelSpace(i
 	return m_pHKPose->accessBoneModelSpace(boneIndex, static_cast<hkaPose::PropagateOrNot>(propagateOrNot));
 }
 
+const hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::GetBonePoseModelSpace(int boneIndex) const // FUNCTION: SHH 0x10fc6890
+{
+	return m_pHKPose->getBoneModelSpace(boneIndex);
+}
 
 
 
@@ -1823,22 +1827,18 @@ hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::AccessBonePoseModelSpace(i
 
 
 
+void HavokAnimationAPI::THavokAnimData::GetAHOTransformTM(TMatrix4& transform) // FUNCTION: SHH 0x10fc1d10
+{
+	if (m_ahoSkelIndex == -1)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	float matrix[16];
+	if (m_pHKAnimContainer->m_skeletons[m_ahoSkelIndex]->m_numBones > 1)
+		m_pHKAnimContainer->m_skeletons[m_ahoSkelIndex]->m_referencePose[1].get4x4ColumnMajor(matrix);
+	else
+		m_pHKAnimContainer->m_skeletons[m_ahoSkelIndex]->m_referencePose[0].get4x4ColumnMajor(matrix);
+	HavokMatrixToSlayer(matrix, transform);
+}
 
 
 
@@ -3482,23 +3482,23 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateTrackMask(void* hTrackMask, co
 		mask->m_TrackWeights[i] = static_cast<unsigned char>(blendWeights[i] * 255.0);
 }
 
-void HavokAnimationAPI::THavokAnimData::GetAHOTransformTM(TMatrix4& transform) // FUNCTION: SHH 0x10fc1d10
-{
-	if (m_ahoSkelIndex == -1)
-		return;
 
-	float matrix[16];
-	if (m_pHKAnimContainer->m_skeletons[m_ahoSkelIndex]->m_numBones > 1)
-		m_pHKAnimContainer->m_skeletons[m_ahoSkelIndex]->m_referencePose[1].get4x4ColumnMajor(matrix);
-	else
-		m_pHKAnimContainer->m_skeletons[m_ahoSkelIndex]->m_referencePose[0].get4x4ColumnMajor(matrix);
-	HavokMatrixToSlayer(matrix, transform);
+
+
+
+
+void HavokAnimationAPI::THavokSkeletonInst::UpdateTrackMask(void* hTrackMask, int numBones, const int* boneIndices, float weight) // FUNCTION: SHH 0x10fc67a0
+{
+	THavokTrackMask* mask = static_cast<THavokTrackMask*>(hTrackMask);
+
+	ASSERT(mask != NULL);
+	ASSERT(numBones <= mask->m_NumTracks);
+	for (int i = 0; i < numBones; ++i)
+	{
+		mask->m_TrackWeights[boneIndices[i]] *= weight;
+	}
 }
 
-const hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::GetBonePoseModelSpace(int boneIndex) const // FUNCTION: SHH 0x10fc6890
-{
-	return m_pHKPose->getBoneModelSpace(boneIndex);
-}
 
 
 void HavokAnimationAPI::THavokSkeletonInst::SetBonePoseModelSpace(int boneIndex, const hkQsTransform& transform, int propagateOrNot) // STUB: SHH 0x10fc6990 // The SDK call agrees. The retail inline frame is larger.
@@ -3589,3 +3589,67 @@ void hkVector4::subMul4(float r, const hkVector4& a) // FUNCTION: SHH 0x10fca840
 	m_quad.m128_f32[2] -= s * a.m_quad.m128_f32[2];
 	m_quad.m128_f32[3] -= s * a.m_quad.m128_f32[3];
 }
+
+int TAnimationAPI::Anim_GetCameraDataIndex(TResource<HavokAnimationAPI::THavokAnimData> animHandle, const char* name) // FUNCTION: SHH 0x10fbf890
+{
+	if (!animHandle.IsPtrValid())
+	{
+		Warning(WARNING_Animation, TString("Invalid HND_ANIMATION."));
+		return -1;
+	}
+	return animHandle->GetAnimCameraDataIndex(name);
+}
+
+hkaPose::~hkaPose() // STUB: SHH 0x10fca320
+{
+}
+
+hkaDefaultChunkCacheCinfo::~hkaDefaultChunkCacheCinfo() // STUB: SHH 0x10fca5c0
+{
+}
+
+class hkaAnimationControl;
+
+// FUNCTION: SHH 0x10fcc220 ??1?$hkArray@M@@QAE@XZ
+template hkArray<float>::~hkArray();
+// FUNCTION: SHH 0x10fcc240 ??1?$hkArray@PBVhkaAnimationControl@@@@QAE@XZ
+template hkArray<const hkaAnimationControl*>::~hkArray();
+
+// FUNCTION: SHH 0x10fcc7d0 ?setSize@?$hkArray@VhkQsTransform@@@@QAEXH@Z
+template void hkArray<hkQsTransform>::setSize(int);
+// FUNCTION: SHH 0x10fcc850 ??1?$hkArray@C@@QAE@XZ
+template hkArray<signed char>::~hkArray();
+// FUNCTION: SHH 0x10fcc870 ?setSize@?$hkArray@C@@QAEXH@Z
+template void hkArray<signed char>::setSize(int);
+// STUB: SHH 0x10fcaa90 ??0?$hkLocalArray@VhkQsTransform@@@@QAE@H@Z
+template hkLocalArray<hkQsTransform>::hkLocalArray(int);
+// FUNCTION: SHH 0x10fcab60 ??1?$hkLocalArray@VhkQsTransform@@@@QAE@XZ
+template hkLocalArray<hkQsTransform>::~hkLocalArray();
+// STUB: SHH 0x10fcabd0 ??0?$hkLocalArray@M@@QAE@H@Z
+template hkLocalArray<float>::hkLocalArray(int);
+// FUNCTION: SHH 0x10fcaca0 ??1?$hkLocalArray@M@@QAE@XZ
+template hkLocalArray<float>::~hkLocalArray();
+// STUB: SHH 0x10fcad10 ??0?$hkLocalArray@PBVhkaAnimationControl@@@@QAE@H@Z
+template hkLocalArray<const hkaAnimationControl*>::hkLocalArray(int);
+// FUNCTION: SHH 0x10fcade0 ??1?$hkLocalArray@PBVhkaAnimationControl@@@@QAE@XZ
+template hkLocalArray<const hkaAnimationControl*>::~hkLocalArray();
+// FUNCTION: SHH 0x10fcca50 ??$hkDeallocateStack@M@@YAXPAM@Z
+template void hkDeallocateStack<float>(float*);
+// FUNCTION: SHH 0x10fccaa0 ??$hkDeallocateStack@PBVhkaAnimationControl@@@@YAXPAPBVhkaAnimationControl@@@Z
+template void hkDeallocateStack<const hkaAnimationControl*>(const hkaAnimationControl**);
+// FUNCTION: SHH 0x10fcccb0 ?reserve@?$hkArray@UhkaChunkPoolCinfo@@@@QAEXH@Z
+template void hkArray<hkaChunkPoolCinfo>::reserve(int);
+// FUNCTION: SHH 0x10fccd30 ?releaseMemory@?$hkArray@UhkaChunkPoolCinfo@@@@IAEXXZ
+template void hkArray<hkaChunkPoolCinfo>::releaseMemory();
+// FUNCTION: SHH 0x10fcce20 ?releaseMemory@?$hkArray@C@@IAEXXZ
+template void hkArray<signed char>::releaseMemory();
+// FUNCTION: SHH 0x10fccda0 ?reserve@?$hkArray@VhkQsTransform@@@@QAEXH@Z
+template void hkArray<hkQsTransform>::reserve(int);
+// FUNCTION: SHH 0x10fcd9e0 ?reserve@?$hkArray@M@@QAEXH@Z
+template void hkArray<float>::reserve(int);
+// FUNCTION: SHH 0x10fcda60 ?releaseMemory@?$hkArray@M@@IAEXXZ
+template void hkArray<float>::releaseMemory();
+// FUNCTION: SHH 0x10fcdad0 ?reserve@?$hkArray@PBVhkaAnimationControl@@@@QAEXH@Z
+template void hkArray<const hkaAnimationControl*>::reserve(int);
+// FUNCTION: SHH 0x10fcdb50 ?releaseMemory@?$hkArray@PBVhkaAnimationControl@@@@IAEXXZ
+template void hkArray<const hkaAnimationControl*>::releaseMemory();

@@ -6,6 +6,11 @@
 #include "HavokUtilities.h"
 #include "HavokRigidBodyApi.h"
 #include "IObject.h"
+#include "HavokPhantom.h"
+#include "HavokShapes.h"
+#include "StdMemory.h"
+#include "StdMem_Track.h"
+#include "HavokCharacterProxyApi.h"
 
 
 
@@ -24,77 +29,72 @@
 
 
 
+physics::TObjectInterface::TObjectInterface(IObject* parent, const TObjectParams& params) // FUNCTION: SHH 0x10f79240
+	: m_allowInterEntityCollision(false), m_initialized(false), m_updating(false), m_linearDelta(0.0f, 0.0f, 0.0f), m_desiredVelocity(0.0f, 0.0f, 0.0f), m_params(params), m_characterProxy(NULL), m_parent(parent)
+{
+	SetEntityNodeData(this);
+}
+physics::TObjectInterface::~TObjectInterface() // FUNCTION: SHH 0x10f79370
+{
+	DestroyAllCollision();
+	TPhysicsManager::Instance()->RemoveEntity(this);
+}
 
+void physics::TObjectInterface::DestroyAllCollision() // FUNCTION: SHH 0x10f79420
+{
+	for (int i = 0; i < m_rigidBodies.Length(); ++i)
+		delete m_rigidBodies[i];
+	for (int i = 0; i < m_phantoms.Length(); ++i)
+		delete m_phantoms[i];
+	delete m_characterProxy;
+	m_characterProxy = NULL;
+}
 
+void physics::TObjectInterface::Init() // FUNCTION: SHH 0x10f79530
+{
+	for (int i = 0; i < m_rigidBodies.Length(); ++i)
+		m_rigidBodies[i]->Init();
+	for (int i = 0; i < m_rigidBodies.Length(); ++i)
+		m_rigidBodies[i]->EnableConstraints();
+	for (int i = 0; i < m_phantoms.Length(); ++i)
+		m_phantoms[i]->Init();
+	if (m_characterProxy)
+		m_characterProxy->Init();
 
+	if (m_parent->Ghosted())
+		EnableAllCollision(false);
 
 
+	m_initialized = true;
+}
 
 
+void physics::TObjectInterface::EnableAllCollision(bool enable) // FUNCTION: SHH 0x10f79640
+{
+	if (enable)
+	{
+		for (int i = 0; i < m_rigidBodies.Length(); ++i)
+			m_rigidBodies[i]->Enable();
+		for (int i = 0; i < m_rigidBodies.Length(); ++i)
+			m_rigidBodies[i]->EnableConstraints();
+		for (int i = 0; i < m_phantoms.Length(); ++i)
+			m_phantoms[i]->Enable();
+		if (m_characterProxy)
+			m_characterProxy->Enable();
+	}
+	else
+	{
+		for (int i = 0; i < m_rigidBodies.Length(); ++i)
+			m_rigidBodies[i]->DisableConstraints();
+		for (int i = 0; i < m_rigidBodies.Length(); ++i)
+			m_rigidBodies[i]->Disable();
+		for (int i = 0; i < m_phantoms.Length(); ++i)
+			m_phantoms[i]->Disable();
+		if (m_characterProxy)
+			m_characterProxy->Disable();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 bool physics::TObjectInterface::IsCollisionEnabled() const // FUNCTION: SHH 0x10f79850
 {
 	bool enabled = false;
@@ -272,10 +272,33 @@ void physics::TObjectInterface::Teleport(const TMatrix4& transform, bool transla
 
 
 
+physics::TRigidBody* physics::TObjectInterface::CreateRigidBody(const TRigidBodyProps& props, const TShape& shape) // FUNCTION: SHH 0x10f7a1a0
+{
+	memory::TScopeMemTracker memTracker("Havok_Physics", MEMORYGROUP_PROGRAMMING);
+	TRigidBody* pBody = new TRigidBody(m_parent, props, shape.GetShape());
+	AddRigidBody(pBody);
+	return pBody;
+}
 
+physics::TPhantom* physics::TObjectInterface::CreatePhantom(const TPhantomProps& props, const TShape& shape) // FUNCTION: SHH 0x10f7a280
+{
+	memory::TScopeMemTracker memTracker("Havok_Physics", MEMORYGROUP_PROGRAMMING);
+	TPhantom* pPhysicsPhantom = new TPhantom(m_parent, props, shape.GetShape());
+	AddPhantom(pPhysicsPhantom);
+	ASSERT(shape.GetShape()->m_referenceCount == 1);
 
+	return pPhysicsPhantom;
+}
 
 
+physics::TCharacterProxy* physics::TObjectInterface::CreateCharacterProxy(const TCharacterProxyProps& props) // FUNCTION: SHH 0x10f7a3a0
+{
+	memory::TScopeMemTracker memTracker("Havok_Physics", MEMORYGROUP_PROGRAMMING);
+	m_characterProxy = new TCharacterProxy(m_parent, props);
+	if (m_parent->m_initialized)
+		m_characterProxy->Init();
+	return m_characterProxy;
+}
 
 
 
@@ -299,6 +322,11 @@ void physics::TObjectInterface::Teleport(const TMatrix4& transform, bool transla
 
 
 
+void physics::TObjectInterface::SetCharacterProxy(TCharacterProxy* proxy) // FUNCTION: SHH 0x10f7a490
+{
+	ASSERTMSG(!m_characterProxy || !proxy, "Character proxy already exists!");
+	m_characterProxy = proxy;
+}
 
 
 
@@ -363,63 +391,35 @@ void physics::TObjectInterface::Teleport(const TMatrix4& transform, bool transla
 
 
 
+unsigned int physics::TObjectInterface::AddRigidBody(TRigidBody* body) // FUNCTION: SHH 0x10f7aad0
+{
+	TMatrix4 transform(m_parent->Mtx_GetWorld()); // The original fetches the transform and leaves the copy unused.
 
 
 
 
 
 
+	if (m_rigidBodies.Length() == 0)
+	{
+		body->SetLinkedObject(m_parent);
+	}
+	if (m_parent->m_initialized)
+		body->Init();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned int index = m_rigidBodies.Add(body);
+	TPhysicsManager::Instance()->NotifyEntityAdded(this);
+	return index;
+}
+unsigned int physics::TObjectInterface::AddPhantom(TPhantom* phantom) // FUNCTION: SHH 0x10f7aba0
+{
+	phantom->GetPhantom()->setTransform(ToHavokTransform(m_parent->Mtx_GetWorld()));
+	if (m_parent->m_initialized)
+		phantom->Init();
+	unsigned int index = m_phantoms.Add(phantom);
+	TPhysicsManager::Instance()->NotifyEntityAdded(this);
+	return index;
+}
 void physics::TObjectInterface::PreStepSimulation(float invElapsed) // STUB: SHH 0x10f7ac60 // The owner velocity lookup creates an extra receiver temporary before the delta is scaled.
 {
 	m_desiredVelocity = m_parent->GetVelocity() + m_linearDelta * invElapsed;

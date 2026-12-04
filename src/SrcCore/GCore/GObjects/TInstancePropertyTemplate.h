@@ -151,4 +151,25 @@ protected:
 	virtual void ConstrainItemData(void* aPropertyDataPtr, TString& strData);
 };
 
+struct TFXModAttribute;
+
+struct TInstanceProperty_ModulatorGroup : public TProperty_Group
+{
+	static TTypeInfoPrim GetRTTI();
+	virtual TTypeInfoPrim GetTypeInfo() const;
+	typedef TProperty_Group Parent;
+	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const;
+	virtual TTypeInfoPrim GetParentTypeInfo() const;
+	static const char* GetRTTIName();
+	virtual const char* GetTypeName();
+	static const TInstanceProperty_ModulatorGroup* CheckRTTI();
+
+	TInstanceProperty_ModulatorGroup();
+	TInstanceProperty_ModulatorGroup(const char* file, int line);
+	virtual TProperty* NewProperty() const;
+	virtual const char* GetPropTypeName() const;
+	virtual unsigned int GetPropType() const;
+	virtual TFXModAttribute* GetModAttribute(void* const aPropertyDataPtr, short nArrayIndex) const;
+};
+
 #endif

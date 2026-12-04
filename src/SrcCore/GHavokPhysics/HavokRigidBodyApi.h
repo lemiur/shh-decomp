@@ -231,7 +231,7 @@ public:
 };
 class hkaPose {
 public: enum PropagateOrNot { DONT_PROPAGATE, PROPAGATE }; private: enum { F_BONE_LOCAL_DIRTY = 1, F_BONE_MODEL_DIRTY = 2 }; int isFlagOn(int boneIdx, signed char flag) const; void makeAllChildrenLocalSpace(int boneIdx) const; void makeFirstChildrenModelSpace(int boneIdx) const; public:
-	void syncLocalSpace() const; const hkQsTransform& getBoneModelSpace(int boneIdx) const; void setBoneModelSpace(int boneIdx, const hkQsTransform& transform, PropagateOrNot propagateOrNot);
+	~hkaPose(); void syncLocalSpace() const; const hkQsTransform& getBoneModelSpace(int boneIdx) const; void setBoneModelSpace(int boneIdx, const hkQsTransform& transform, PropagateOrNot propagateOrNot);
 	void syncModelSpace() const; void setToReferencePose(); private: const hkQsTransform& calculateBoneModelSpace(int boneIdx) const; public:
 	const hkaSkeleton* m_skeleton; /* +0x000 */
 	const hkaSkeleton* getSkeleton() const { return m_skeleton; }

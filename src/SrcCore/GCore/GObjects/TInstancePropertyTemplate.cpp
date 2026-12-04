@@ -67,38 +67,38 @@ void TInstanceProperty_Instance::InitProperty(const TProperty* pProperty) // FUN
 	SetConstraints(pInstanceProperty->aRuntimeIDList, pInstanceProperty->bKeepID);
 }
 
+bool TInstanceProperty_Instance::Equals(const TProperty* pProperty, bool bCompareDesc) const // FUNCTION: SHH 0x103251c0
+{
 
 
-
-
-
-
-
-
-
-
-
-
+	bool bEqual = false;
+	if (Parent::Equals(pProperty, bCompareDesc))
+	{
+		const TInstanceProperty_Instance* pInstanceProperty = static_cast<const TInstanceProperty_Instance*>(pProperty);
+		if (bKeepID == pInstanceProperty->bKeepID)
+		{
+			if (aRuntimeIDList.Length() == pInstanceProperty->aRuntimeIDList.Length())
+			{
+				bEqual = true;
+				for (int i = 0, n = aRuntimeIDList.Length(); i < n; ++i)
+				{
+					if (aRuntimeIDList[i] != pInstanceProperty->aRuntimeIDList[i])
+					{
+						bEqual = false;
+						break;
+					}
+				}
+			}
+		}
+	}
+	return bEqual;
+}
 
 void TInstanceProperty_Instance::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x10325290
 {
 	SetValue(aPropertyDataPtr, IInstancePtr<IInstance>(strValue.ToInt()), nArrayIndex);
 	Constrain(aPropertyDataPtr, nArrayIndex);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -531,25 +531,25 @@ TString TInstanceProperty_Class::GetString(void* const pCurrent, short nArrayInd
 
 
 
+void TInstanceProperty_Mesh::SetToDefault(void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x10326c20
+{
+	GetData(aPropertyDataPtr, nArrayIndex).m_file.SetFile(GetValue(aPropertyDataPtrDefault, nArrayIndex));
+}
 
+TString TInstanceProperty_Mesh::GetValue(void* const aPropertyDataPtr, short nArrayIndex) const // FUNCTION: SHH 0x10326cb0
+{
+	TString str;
 
+	if (aPropertyDataPtr)
+	{
+		if (!maxItem || (nArrayIndex >= 0 && nArrayIndex < GetListLength(aPropertyDataPtr)))
+		{
+			str.SetSimple(GetData(aPropertyDataPtr, nArrayIndex).m_file.GetFilePath(KEEP_EXT));
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return str;
+}
 
 
 void TInstanceProperty_Mesh::SetValue(void* aPropertyDataPtr, const TString& strValue, short nArrayIndex) // FUNCTION: SHH 0x10326d80
@@ -642,10 +642,10 @@ int TInstanceProperty_Music::GetResourceManagerType() // FUNCTION: SHH 0x103272a
 
 
 
-
-
-
-
+void TInstanceProperty_PathNodeGroups::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x103272b0
+{
+	Warning(WARNING_LevelDesign, TString("Unable to set property %s because it is a PathNodeGroup", pszDesc));
+}
 
 
 TString TInstanceProperty_PathNodeGroups::GetString(void* const pCurrent, short nArrayIndex) const // FUNCTION: SHH 0x10327380 // The virtual call and formatted TString result need byte verification.
@@ -660,27 +660,27 @@ void TInstanceProperty_PathNodeGroups::ConstrainItemData(void* aPropertyDataPtr,
 
 
 
+TFXModAttribute* TInstanceProperty_ModulatorGroup::GetModAttribute(void* const aPropertyDataPtr, short nArrayIndex) const // FUNCTION: SHH 0x103273e0
+{
+	TFXModAttribute* pAttribute = 0;
 
+	if (aPropertyDataPtr)
+	{
+		if (!maxItem || (nArrayIndex >= 0 && nArrayIndex < GetListLength(aPropertyDataPtr)))
+		{
+			if (maxItem)
+			{
+				pAttribute = (*static_cast<TArray<TFXModAttribute*>*>(GetPropertyDataPtr(aPropertyDataPtr)))[nArrayIndex];
+			}
+			else
+			{
+				pAttribute = static_cast<TFXModAttribute*>(GetPropertyDataPtr(aPropertyDataPtr));
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pAttribute;
+}
 
 
 
@@ -791,7 +791,7 @@ void TInstanceProperty_Component::ConstrainItemData(void* aPropertyDataPtr, TStr
 
 
 
-struct TFXModAttribute;
+
 
 // FUNCTION: SHH 0x10328230 ?Clear@?$TArray@UTTypeInfoPrim@@@@QAEXXZ
 // FUNCTION: SHH 0x103282d0 ?At@?$TArray@PAUTFXModAttribute@@@@QAEAAPAUTFXModAttribute@@H@Z

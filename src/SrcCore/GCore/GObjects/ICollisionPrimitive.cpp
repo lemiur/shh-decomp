@@ -395,9 +395,12 @@ void ICollisionPrimitive::Event_Bump(const TEventParams_Bump& params, TEventOutp
 
 struct TWatchText;
 
+// FUNCTION: SHH 0x10283d40 ??1TWatchText@@QAE@XZ
 // FUNCTION: SHH 0x10284030 ?Expand@?$TArray@UTWatchText@@@@AAEXH@Z
 // FUNCTION: SHH 0x102842c0 ?Allocate@?$TArray@UTWatchText@@@@CAPAUTWatchText@@H@Z
+// FUNCTION: SHH 0x10284310 ??$UninitializedCopy@PAUTWatchText@@PAU1@@opt@@YAXPAUTWatchText@@00@Z
 // FUNCTION: SHH 0x102843f0 ?Erase@?$TArray@UTWatchText@@@@QAEXPAUTWatchText@@0@Z
+// FUNCTION: SHH 0x102844e0 ??$MoveOpt@PAUTWatchText@@PAU1@@detail@opt@@YAXPAUTWatchText@@00U?$IsPODTag@$0A@@01@@Z
 
 template void TArray<TWatchText>::Expand(int);
 template TWatchText* TArray<TWatchText>::Allocate(int);

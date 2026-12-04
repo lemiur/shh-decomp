@@ -1616,39 +1616,39 @@ void TProperty_Flags::InitProperty(const TProperty* pProperty) // FUNCTION: SHH 
 	m_bDestroyChildren = pSource->m_bDestroyChildren;
 }
 
-void TProperty_Flags::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // STUB: SHH 0x100f0fa0
+void TProperty_Flags::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x100f0fa0
 {
-	Warning(WARNING_LevelDesign, TErrorString(TString("Unable to set property %s because it is a Flags group", pszDesc)));
+	Warning(WARNING_LevelDesign, TString("Unable to set property %s because it is a Flags group", pszDesc));
 }
 
-// STUB: SHH 0x100f1070 ?GetString@TProperty_Flags@@UBE?AUTString@@QAXF@Z
+TString TProperty_Flags::GetString(void* const pCurrent, short nArrayIndex) const // FUNCTION: SHH 0x100f1070
+{
+	TString strValue("{");
+	unsigned int nBits = GetValue(pCurrent, nArrayIndex);
 
 
+	bool bFirst = true;
+	for (int i = 0; i < dBitList.Length(); ++i)
+	{
+		if ((nBits & dBitList[i]->nMask) == dBitList[i]->nMask)
+		{
+			if (bFirst)
+			{
+				bFirst = false;
+			}
+			else
+			{
+				strValue += " + ";
+			}
 
+			strValue += dBitList[i]->pszDesc;
+		}
+	}
 
+	strValue += "}";
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return strValue;
+}
 void TProperty_Flags::ConstrainItemData(void* aPropertyDataPtr, unsigned int& nData) // FUNCTION: SHH 0x100f1210
 {
 }
@@ -2005,9 +2005,9 @@ void TProperty_Controller::ConstrainItem(void* aPropertyDataPtr, short nArrayInd
 
 
 
-void TProperty_Vector::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // STUB: SHH 0x100f26b0
+void TProperty_Vector::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x100f26b0
 {
-	Warning(WARNING_LevelDesign, TErrorString(TString("Unable to set property %s because it is a Vector", pszDesc)));
+	Warning(WARNING_LevelDesign, TString("Unable to set property %s because it is a Vector", pszDesc));
 }
 
 TString TProperty_Vector::GetString(void* const pCurrent, short nArrayIndex) const // FUNCTION: SHH 0x100f2780
@@ -2022,9 +2022,9 @@ void TProperty_Vector::ConstrainItemData(void* aPropertyDataPtr, TVector& tvData
 
 
 
-void TProperty_Transform::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // STUB: SHH 0x100f27c0
+void TProperty_Transform::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x100f27c0
 {
-	Warning(WARNING_LevelDesign, TErrorString(TString("Unable to set property %s because it is a Transform", pszDesc)));
+	Warning(WARNING_LevelDesign, TString("Unable to set property %s because it is a Transform", pszDesc));
 }
 
 TString TProperty_Transform::GetString(void* const pCurrent, short nArrayIndex) const // FUNCTION: SHH 0x100f2890

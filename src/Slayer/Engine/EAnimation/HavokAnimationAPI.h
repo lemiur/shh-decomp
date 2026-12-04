@@ -345,4 +345,20 @@ public:
 	int m_numAnnotationTracks;
 };
 
+#include "../../Tools/HavokTools/HavokSystemApi.h"
+
+struct hkaChunkPoolCinfo
+{
+	unsigned int m_buckets;
+	unsigned int m_slots;
+	unsigned int m_chunkSize;
+};
+
+struct hkaDefaultChunkCacheCinfo
+{
+	unsigned int m_numberOfCachePools;
+	hkArray<hkaChunkPoolCinfo> m_cachePools;
+	~hkaDefaultChunkCacheCinfo();
+};
+
 #endif
