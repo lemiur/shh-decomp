@@ -428,7 +428,7 @@ void TSoundAPI::UnloadConfigurations() // FUNCTION: SHH 0x10c80660
 
 
 
-void TSoundAPI::AddConfiguration(StdAudio::StdAudioConfiguration* pConfig) // STUB: SHH 0x10c806e0 // Configuration cue-hash insertion and array growth use different temporaries.
+void TSoundAPI::AddConfiguration(StdAudio::StdAudioConfiguration* pConfig) // STUB: SHH 0x10c806e0 // About 20 bytes of unaccessed frame from a declined inline callee (cue-hash or array helpers).
 {
 	if (Mem_DataIsInGlobalHeap(pConfig))
 	{
@@ -438,9 +438,9 @@ void TSoundAPI::AddConfiguration(StdAudio::StdAudioConfiguration* pConfig) // ST
 			m_pGlobalConfiguration = pConfig;
 	}
 
+
 	int nConfig;
-	StdAudioConfiguration* pEmpty = NULL;
-	if (m_Configurations.FindItem(pEmpty, nConfig))
+	if (m_Configurations.FindItem(NULL, nConfig))
 		m_Configurations[nConfig] = pConfig;
 	else
 		nConfig = m_Configurations.Add(pConfig);
@@ -789,7 +789,7 @@ void TSoundAPI::Resource_UnloadConfiguration(void* pvData) // FUNCTION: SHH 0x10
 
 
 
-void TSoundAPI::Resource_GetConfigurationDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x10c81810 // File-name construction and dependency insertion still expand differently.
+void TSoundAPI::Resource_GetConfigurationDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x10c81810 // pFileName and dependency slots are swapped; the probe finds no evidence-based name pair that gives retail order
 {
 	StdAudioConfigFile header;
 	archive.Serialize(&header, sizeof(header));
@@ -807,7 +807,7 @@ void TSoundAPI::Resource_GetConfigurationDependencies(TArchiveReadFile& archive,
 			{
 				const char* pFileName = pData + reinterpret_cast<unsigned long>(pDataFile->m_pFileName);
 				if (IStandard->base.pIF->pRes &&
-					!IStandard->base.pIF->pRes->QueryResourceExists(TFileName(pFileName, LOWERCASE), RESOURCETYPE_OGG_VORBIS))
+					!IStandard->base.pIF->pRes->QueryResourceExists(pFileName, RESOURCETYPE_OGG_VORBIS))
 				{
 					Warning(WARNING_Audio, TErrorString("MISSING resource %s during pack creation. This will cause a crash when running in FINAL!", pFileName));
 					continue;
@@ -842,7 +842,7 @@ bool TSoundAPI::IsSoundEnabled() const // FUNCTION: SHH 0x10c81b10
 
 
 
-void TSoundAPI::Debug_QueryActiveSounds(TArray<TString>& dList) // STUB: SHH 0x10c81b20 // The active-cue list and unwind frame use different stack slots.
+void TSoundAPI::Debug_QueryActiveSounds(TArray<TString>& dList) // FUNCTION: SHH 0x10c81b20
 {
 	if (!m_pContext)
 		return;
@@ -855,11 +855,11 @@ void TSoundAPI::Debug_QueryActiveSounds(TArray<TString>& dList) // STUB: SHH 0x1
 	{
 		dList.Reserve(nNumCues);
 		for (int i = 0; i < nNumCues; ++i)
-			dList.Add(TString(*cueList.At(i)->GetName()));
+		{
+			StdAudioCue* pCue = cueList.At(i);
+			dList.Add(TString(*pCue->GetName()));
+		}
 	}
-
-
-
 
 
 }
@@ -1117,7 +1117,7 @@ bool TSoundAPI::Play(unsigned int& handle, const TString& szCueName, float fVolu
 }
 
 
-bool TSoundAPI::Restart(unsigned int& handle, const TString& szCueName, float fVolume) // STUB: SHH 0x10c825f0 // Replay position clamping and the locked cue path still differ.
+bool TSoundAPI::Restart(unsigned int& handle, const TString& szCueName, float fVolume) // FUNCTION: SHH 0x10c825f0
 {
 	if (!m_pContext)
 		return false;
@@ -1129,13 +1129,14 @@ bool TSoundAPI::Restart(unsigned int& handle, const TString& szCueName, float fV
 		bPlaying = pCue->IsPlaying();
 		if (bPlaying)
 		{
-			StdAudioPitchGain* pPitchGain = m_pContext->LockTurn<StdAudioPitchGain>(pCue->GetPitchGain());
+			int idPitchGain = pCue->GetPitchGain();
+			StdAudioPitchGain* pPitchGain = m_pContext->LockTurn<StdAudioPitchGain>(idPitchGain);
 			if (!IsError(pPitchGain))
 			{
-				if (fVolume > 1.0)
-					fVolume = 1.0f;
 				if (fVolume < 0.0)
 					fVolume = 0.0f;
+				if (fVolume > 1.0)
+					fVolume = 1.0f;
 				pPitchGain->SetVolumeScalar(fVolume);
 				pPitchGain->Unlock();
 			}
@@ -1157,9 +1158,8 @@ bool TSoundAPI::Restart(unsigned int& handle, const TString& szCueName, float fV
 	SetSoundVolume(handle, fVolume);
 	if (!IsError(m_pContext->Play(handle)))
 		return true;
-	return false;
-
-
+	else
+		return false;
 
 
 
