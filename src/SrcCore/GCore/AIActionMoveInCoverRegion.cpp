@@ -63,7 +63,7 @@ void TAIActionMoveInCoverRegion::InitAction(TAIDB_ActionRecord* pActionRecord) /
 
 }
 
-bool TAIActionMoveInCoverRegion::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067d310
+bool TAIActionMoveInCoverRegion::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067d310
 {
 	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
 	{

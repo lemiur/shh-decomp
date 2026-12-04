@@ -209,7 +209,7 @@ bool scripting::TScriptCharacter::Phys_IsActive() // FUNCTION: SHH 0x105c8de0
 // FUNCTION: SHH 0x105c93b0 ?InsertAtIndex@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@QAEXHABUTRule_WallSplat@TCharScript_Navigation@@@Z
 // STUB: SHH 0x105c94b0 ??$rtti_cast@UITriggerActivate@@@@YAPAUITriggerActivate@@PAUTRTTI@@@Z // Template emission or compiler-generated body remains to be verified.
 // FUNCTION: SHH 0x105c9520 ??0TRule_WallSplat@TCharScript_Navigation@@QAE@ABU01@@Z
-// STUB: SHH 0x105c9670 ?Insert@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@QAEPAUTRule_WallSplat@TCharScript_Navigation@@PAU23@ABU23@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x105c9670 ?Insert@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@QAEPAUTRule_WallSplat@TCharScript_Navigation@@PAU23@ABU23@@Z
 // FUNCTION: SHH 0x105c99c0 ?Expand@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@AAEXH@Z
 // FUNCTION: SHH 0x105c9a60 ?MoveToNewBuffer@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@AAEXXZ
 // FUNCTION: SHH 0x105c9ae0 ?SetAllocLength@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@QAEXH@Z
