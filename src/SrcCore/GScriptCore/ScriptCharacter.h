@@ -853,6 +853,12 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	TVector ConvertAngleToFacing(float angle);
 	bool CinematicMode();
 	float Target_DistanceSquared(int TargetId, float dx, float dy, float dz);
+	int Target_Sequence_GetTick(int optionalID, int slot);
+	bool InPlayerFOV(float angleRange, int facing, bool bUseHeadAlignment);
+	void GetFeetPositionOfTarget(int id, TVector* vec);
+	void L_SetupHomingFromAttack(THoming& homing, int idTarget, const TAttackEntry* pInfo, int boneIndex);
+	bool L_Target_IsInRange(const TVector& targetPos, float angleCenter, float angleRange, float distance, bool useHeadDirection);
+	TVector GetOffsetWorldPos(float xOffset, float yOffset, float zOffset);
 };
 } // namespace scripting
 struct TAISquad;
