@@ -959,7 +959,7 @@ public:
 	virtual void Event_IMSEquip(); // vtbl slot 143, icharacter.cpp:7953
 
 
-	IInteractiveMesh* GetInteractiveMesh(); // icharacter.h:962
+	IInteractiveMesh* GetInteractiveMesh() { return m_pInteractiveMesh; } // icharacter.h:962
 	IInteractiveMesh* GetLastInteractiveMesh(); // icharacter.h:963
 	IWoundManager::TWounds m_wounds;
 	TIDString m_idsVariationName;
