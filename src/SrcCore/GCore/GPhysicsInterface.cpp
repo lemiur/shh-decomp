@@ -8,8 +8,8 @@
 #include "IObject.h"
 #include "StdMem_Track.h"
 // include: c:\slayer\PC\SrcCore\GHavokPhysics
-
-
+#include "../GHavokPhysics/HavokRigidBody.h"
+#include "GObjects/GPhysicsInterface.h"
 
 
 
@@ -113,71 +113,77 @@ physics::TCharacterProxy* physics::collision::CreateCharacterProxy(IObject* obje
 
 
 
-void physics::collision::DeletePhysicsEntity(physics::TCollisionRep* rep) // STUB: SHH 0x102234d0
+void physics::collision::DeletePhysicsEntity(physics::TCollisionRep* rep) // FUNCTION: SHH 0x102234d0
 {
-	IObject* owner = rep->GetOwner();
-	owner->m_physicsRep->DeleteCollision(rep);
+
+	rep->GetOwner()->GetPhysics()->DeleteCollision(rep);
 }
 
 
 
-void physics::sim::AllowInterEntityCollision(IObject* object, bool allow) // STUB: SHH 0x10223500
+void physics::sim::AllowInterEntityCollision(IObject* object, bool allow) // FUNCTION: SHH 0x10223500
 {
-	if (object && object->m_physicsRep)
-		object->m_physicsRep->AllowInterEntityCollision(allow);
+	if (!object || !object->m_physicsRep) return;
+	object->m_physicsRep->AllowInterEntityCollision(allow);
 }
-void physics::sim::SetPostVelocityDelta(IObject* object, const TVector& linearDelta) // STUB: SHH 0x10223540
+void physics::sim::SetPostVelocityDelta(IObject* object, const TVector& linearDelta) // STUB: SHH 0x10223540 // Retail reserves more frame space around the velocity setter call.
 {
-	if (object && object->m_physicsRep)
-		object->m_physicsRep->SetPostVelocityDelta(linearDelta);
+	if (!object || !object->m_physicsRep) return;
+	object->m_physicsRep->SetPostVelocityDelta(linearDelta);
 }
-void physics::sim::SetPostVelocityDelta(IObject* object, const TRotation& angularDelta) // STUB: SHH 0x10223570
+void physics::sim::SetPostVelocityDelta(IObject* object, const TRotation& angularDelta) // FUNCTION: SHH 0x10223570
 {
-	if (object && object->m_physicsRep)
-		object->m_physicsRep->SetPostAngularDelta(angularDelta);
+	if (!object || !object->m_physicsRep) return;
+	object->m_physicsRep->SetPostAngularDelta(angularDelta);
 }
-// STUB: SHH 0x102235a0 // void physics::sim::ApplyLinearImpulse(IObject* object, const TVector& impulse). Body reconstruction is open.
 
+void physics::sim::ApplyLinearImpulse(IObject* object, const TVector& impulse) { // FUNCTION: SHH 0x102235a0
+	if (!object || !object->m_physicsRep)
+		return;
+	const TArray<TRigidBody*>& rigidBodies = object->m_physicsRep->GetRigidBodies();
+	for (int i = 0; i < rigidBodies.Length(); ++i)
+		rigidBodies[i]->ApplyLinearImpulse(impulse);
+}
 
+void physics::sim::ApplyPointImpulse(IObject* object, const TVector& impulse, const TVector& point) { // FUNCTION: SHH 0x10223610
+	if (!object || !object->m_physicsRep)
+		return;
+	const TArray<TRigidBody*>& rigidBodies = object->m_physicsRep->GetRigidBodies();
+	for (int i = 0; i < rigidBodies.Length(); ++i)
+		rigidBodies[i]->ApplyPointImpulse(impulse, point);
+}
 
+void physics::sim::ApplyAngularImpulse(IObject* object, const TRotation& impulse) { // FUNCTION: SHH 0x10223690
+	if (!object || !object->m_physicsRep)
+		return;
+	const TArray<TRigidBody*>& rigidBodies = object->m_physicsRep->GetRigidBodies();
+	for (int i = 0; i < rigidBodies.Length(); ++i)
+		rigidBodies[i]->ApplyAngularImpulse(impulse);
+}
 
+void physics::sim::ApplyForce(IObject* object, float elapsed, const TVector& force) { // FUNCTION: SHH 0x10223700
+	if (!object || !object->m_physicsRep)
+		return;
+	const TArray<TRigidBody*>& rigidBodies = object->m_physicsRep->GetRigidBodies();
+	for (int i = 0; i < rigidBodies.Length(); ++i)
+		rigidBodies[i]->ApplyForce(elapsed, force);
+}
 
+void physics::sim::ApplyForce(IObject* object, float elapsed, const TVector& force, const TVector& point) { // FUNCTION: SHH 0x10223780
+	if (!object || !object->m_physicsRep)
+		return;
+	const TArray<TRigidBody*>& rigidBodies = object->m_physicsRep->GetRigidBodies();
+	for (int i = 0; i < rigidBodies.Length(); ++i)
+		rigidBodies[i]->ApplyForce(elapsed, force, point);
+}
 
-// STUB: SHH 0x10223610 // void physics::sim::ApplyPointImpulse(IObject* object, const TVector& impulse, const TVector& point). Body reconstruction is open.
-
-
-
-
-
-
-// STUB: SHH 0x10223690 // void physics::sim::ApplyAngularImpulse(IObject* object, const TRotation& impulse). Body reconstruction is open.
-
-
-
-
-
-
-// STUB: SHH 0x10223700 // void physics::sim::ApplyForce(IObject* object, float elapsed, const TVector& force). Body reconstruction is open.
-
-
-
-
-
-
-// STUB: SHH 0x10223780 // void physics::sim::ApplyForce(IObject* object, float elapsed, const TVector& force, const TVector& point). Body reconstruction is open.
-
-
-
-
-
-
-// STUB: SHH 0x10223800 // void physics::sim::ApplyTorque(IObject* object, float elapsed, const TRotation& torque). Body reconstruction is open.
-
-
-
-
-
-
+void physics::sim::ApplyTorque(IObject* object, float elapsed, const TRotation& torque) { // FUNCTION: SHH 0x10223800
+	if (!object || !object->m_physicsRep)
+		return;
+	const TArray<TRigidBody*>& rigidBodies = object->m_physicsRep->GetRigidBodies();
+	for (int i = 0; i < rigidBodies.Length(); ++i)
+		rigidBodies[i]->ApplyTorque(elapsed, torque);
+}
 // STUB: SHH 0x10223880 // void physics::sim::SetupRagdoll(IObject* object). Body reconstruction is open.
 
 

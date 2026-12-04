@@ -805,6 +805,13 @@ public:
 	int giCommand_Taps(int Command, int HoldTicks, int ReleaseTicks, int TickBegin, bool CountHeldButton, int FrameOffset);
 	int giStick_Taps(float Angle, float AngleSlop, int HoldTicks, int MaxHoldTicks, int ReleaseTicks, int TickBegin, bool CountHeldButton, int FrameOffset);
 	bool giStick_Taps(int TapAmount, float Angle, float AngleSlop, int HoldTicks, int MaxHoldTicks, int ReleaseTicks, int BackTicks, bool CountHeldButtonAtBegin, bool CountHeldButtonAtEnd, int FrameOffset);
+	void Phys_RemoveController(int PhysicsControllerID);
+	bool Phys_IsControllerActive(int PhysicsControllerID);
+	int Phys_GetControllerType();
+	void Projectile_PreCache(int templateId);
+	void Projectile_Delete(int ProjectileId);
+	bool IsSupported();
+	bool Inventory_Contains(const char* pName);
 };
 } // namespace scripting
 

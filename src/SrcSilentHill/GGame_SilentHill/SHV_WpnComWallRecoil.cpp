@@ -14,6 +14,8 @@ template TArray<TWeaponRecoilData>::~TArray();
 template void TArray<TWeaponRecoilData>::OnHeapSwitch();
 // FUNCTION: SHH 0x10ee99f0 ?OnHeapReset@?$TArray@UTWeaponRecoilData@@@@UAEXXZ
 template void TArray<TWeaponRecoilData>::OnHeapReset();
+// STUB: SHH 0x10ee9ac0 ??$XML_ElementList@UTWeaponRecoilData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTWeaponRecoilData@@@@H@Z
+template void TXMLPropertyFormatter::XML_ElementList<TWeaponRecoilData>(const char*, TArray<TWeaponRecoilData>&, int);
 // FUNCTION: SHH 0x10ee9d00 ?At@?$TArray@UTWeaponRecoilData@@@@QAEAAUTWeaponRecoilData@@H@Z
 template TWeaponRecoilData& TArray<TWeaponRecoilData>::At(int);
 // FUNCTION: SHH 0x10ee9df0 ??$Destroy@PAUTWeaponRecoilData@@@opt@@YAXPAUTWeaponRecoilData@@0@Z

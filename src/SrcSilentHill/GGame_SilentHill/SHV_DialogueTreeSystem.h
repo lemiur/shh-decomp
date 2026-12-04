@@ -143,8 +143,8 @@ struct TDialogueTreeData
 	void GetTopicList(TArray<TDialogueTreeTopic *>& dTopicList) const; // shv_dialoguetreesystem.h:207
 	void DisableTree() { m_bDisabled = true; }
 	void EnableTree() { m_bDisabled = false; }
-	void ChangeFirstConversation(TIDString); // shv_dialoguetreesystem.h:210
-	void ChangeFirstTopic(TIDString); // shv_dialoguetreesystem.h:211
+	void ChangeFirstConversation(TIDString newConversation) { m_firstConversation = newConversation; } // shv_dialoguetreesystem.h:210
+	void ChangeFirstTopic(TIDString newTopic) { m_firstTopic = newTopic; } // shv_dialoguetreesystem.h:211
 	void ChangeRefusal(const TString& newRefusalDialogueType, const TString& newRefusalDialogueTag, const TString& newRefusalLineID, const TString& newRefusalSpeakerTag, const TString& newRefusalListenerTag); // shv_dialoguetreesystem.h:212
 	bool ScanTreeInput(); // shv_dialoguetreesystem.cpp:792
 	bool IsDisabled() const; // shv_dialoguetreesystem.cpp:609

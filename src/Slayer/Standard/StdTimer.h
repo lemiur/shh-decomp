@@ -3,7 +3,7 @@
 #define STDTIMER_H
 
 #include "StdDynArray.h"
-
+#include "StdMem_Helper.h"
 enum ETimerGroup {
 	TIMERCAT_INVALID = -1,
 	TIMERCAT_UNCATEGORIZED = 0,
@@ -407,7 +407,7 @@ struct TProfiler
 	bool execCounterUsed;
 	void* pAppData;
 	static unsigned __int64 s_clocks;
-	TProfiler(const char* desc, bool doNotAdvance);
+	TProfiler(const char* desc = 0, bool doNotAdvance = false) { MemSet(this, 0, sizeof(*this)); pDesc = desc; manualAdvance = doNotAdvance; }
 	void Begin();
 	void End(bool advanceToNext);
 	void Advance();

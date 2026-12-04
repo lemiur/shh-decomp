@@ -1,0 +1,102 @@
+#include "StdAudioButtons360.h"
+#include <windows.h>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+StdAudio::SA_ERROR StdAudio::StdAudioButtons::Get(unsigned long& buttonsChanged, unsigned long& buttonsPressed, unsigned long& buttonsReleased) // FUNCTION: SHH 0x10c7d800
+{
+	enum { NUM_BUTTONS = 32 };
+	static short previousKeyState[NUM_BUTTONS];
+	short buttonState;
+
+	buttonsChanged = buttonsPressed = buttonsReleased = 0;
+
+	for (int iButton = 0; iButton < NUM_BUTTONS; ++iButton)
+	{
+		buttonState = GetAsyncKeyState('0' + iButton);
+		buttonState &= ~1;
+		if (buttonState != previousKeyState[iButton])
+		{
+			buttonsChanged |= 1u << iButton;
+			if (buttonState)
+				buttonsPressed |= 1u << iButton;
+			else
+				buttonsReleased |= 1u << iButton;
+		}
+		previousKeyState[iButton] = buttonState;
+	}
+	return StdAudio::SA_ERROR_OK;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}

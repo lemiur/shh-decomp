@@ -2090,14 +2090,24 @@ void char_script_Alex::Melee_OfferDefenses() // STUB: SHH 0x108ca090
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x108cbfe0 ??_ETScriptState@scripting@@UAEPAXI@Z
+// FUNCTION: SHH 0x108cbfe0 ??_ETScriptState@scripting@@UAEPAXI@Z
 // STUB: SHH 0x108cc0a0 ??1TNavCamMessage@@QAE@XZ
+// FUNCTION: SHH 0x108cc300 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Alex@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Alex>::GetTypeInfo() const;
+// FUNCTION: SHH 0x108cc330 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_Alex@@@scripting@@UBE_NUTTypeInfoPrim@@@Z
+template bool scripting::TScriptStateImpl<char_script_Alex>::IsTypeOf(TTypeInfoPrim) const;
+// FUNCTION: SHH 0x108cc3b0 ?GetParentTypeInfo@?$TScriptStateImpl@Uchar_script_Alex@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Alex>::GetParentTypeInfo() const;
+// FUNCTION: SHH 0x108cc3e0 ?GetTypeName@?$TScriptStateImpl@Uchar_script_Alex@@@scripting@@UAEPBDXZ
+template const char* scripting::TScriptStateImpl<char_script_Alex>::GetTypeName();
+
 // STUB: SHH 0x108cf1c0 ??_E?$TScriptState_wade_nav@Uchar_script_Alex@@@@UAEPAXI@Z
 // STUB: SHH 0x108cf200 ??_G?$TScriptState_lookat@Uchar_script_Alex@@@@UAEPAXI@Z
 // STUB: SHH 0x108cf240 ??_E?$TScriptState_stalk@Uchar_script_Alex@@@@UAEPAXI@Z
 // STUB: SHH 0x108cf280 ??_E?$TScriptState_precision@Uchar_script_Alex@@@@UAEPAXI@Z
 // STUB: SHH 0x108cf2c0 ??_E?$TScriptState_investigation@Uchar_script_Alex@@@@UAEPAXI@Z
-// STUB: SHH 0x108cf300 ??_E?$TScriptStateImpl@Uchar_script_Alex@@@scripting@@UAEPAXI@Z
+// FUNCTION: SHH 0x108cf300 ??_E?$TScriptStateImpl@Uchar_script_Alex@@@scripting@@UAEPAXI@Z
+template scripting::TScriptStateImpl<char_script_Alex>::TScriptStateImpl(char_script_Alex*, const char*, unsigned int, int);
 // FUNCTION: SHH 0x108d2540 ??_Echar_script_BaseCharacter@@UAEPAXI@Z
 // FUNCTION: SHH 0x108d25c0 ??1char_script_BaseCharacter@@UAE@XZ
 // FUNCTION: SHH 0x108d3ec0 ??_Echar_script_Human@@UAEPAXI@Z

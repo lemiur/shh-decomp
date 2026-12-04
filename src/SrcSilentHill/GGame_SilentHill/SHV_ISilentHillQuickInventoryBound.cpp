@@ -6,8 +6,191 @@
 struct TArchive;
 struct TProperty;
 struct TRTTI;
+#include "InstanceManager.h"
+#include "GO.h"
+#include "GOTypes.h"
 
-struct TQuickInventoryBoundData;
+
+
+
+
+
+
+
+
+
+
+
+
+TQuickInventoryBoundData::TQuickInventoryBoundData() // FUNCTION: SHH 0x10d57740
+{
+}
+
+
+TQuickInventoryBoundData::~TQuickInventoryBoundData() // FUNCTION: SHH 0x10d57790
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// GLOBAL: SHH 0x11de9dd0
+ISilentHillQuickInventoryBound* ISilentHillQuickInventoryBound::s_pActiveBound;
+INSTANCE_IMPLEMENT(ISilentHillQuickInventoryBound, IBound) // FUNCTION: SHH 0x10d57880 // FUNCTION: SHH 0x10d57890 // FUNCTION: SHH 0x10d578a0 // FUNCTION: SHH 0x10d578b0 // FUNCTION: SHH 0x10d578c0
+
+
+
+bool ISilentHillQuickInventoryBound::CanUseItemNow() // FUNCTION: SHH 0x10d57900
+{
+	return s_pActiveBound != 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ISilentHillQuickInventoryBound::ISilentHillQuickInventoryBound() // FUNCTION: SHH 0x10d57b90
+{
+}
+
+
+bool ISilentHillQuickInventoryBound::Init() // FUNCTION: SHH 0x10d57c30
+{
+	if (!IBound::Init())
+		return false;
+
+	if (m_usablePickup.Length() && !m_dUsablePickupList.Contains(m_usablePickup))
+		m_dUsablePickupList.Add(m_usablePickup);
+
+	return true;
+}
+
+
+
+void ISilentHillQuickInventoryBound::Object_Remove() // FUNCTION: SHH 0x10d57ca0
+{
+	IObject::Object_Remove();
+
+	if (s_pActiveBound == this)
+		s_pActiveBound = 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ISilentHillQuickInventoryBound::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10d57ff0
+{
+	IBound::Event_Touch(params);
+
+	if (params.m_pObject != TGO::GetPlayer())
+		return;
+
+	s_pActiveBound = this;
+}
+
+void ISilentHillQuickInventoryBound::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x10d58020
+{
+	IBound::Event_UnTouch(params);
+
+	if (params.m_pObject != TGO::GetPlayer())
+		return;
+
+	s_pActiveBound = 0;
+}
+
+
 
 // FUNCTION: SHH 0x10d58560 ??0?$TArray@UTQuickInventoryBoundData@@@@QAE@XZ
 template TArray<TQuickInventoryBoundData>::TArray();
@@ -87,3 +270,13 @@ template TProperty_GroupList<TQuickInventoryBoundData>* rtti_cast<TProperty_Grou
 template void TArray<TQuickInventoryBoundData>::SetLength(int, TQuickInventoryBoundData const&);
 // FUNCTION: SHH 0x10d59940 ?Add@?$TArray@UTQuickInventoryBoundData@@@@QAEHABUTQuickInventoryBoundData@@@Z
 template int TArray<TQuickInventoryBoundData>::Add(TQuickInventoryBoundData const&);
+
+// FUNCTION: SHH 0x10d58460 ??_EISilentHillQuickInventoryBound@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d584c0 ??1ISilentHillQuickInventoryBound@@UAE@XZ
+// FUNCTION: SHH 0x10d5a530 ??_G?$TScriptDefTemplate@UISilentHillQuickInventoryBound@@@@UAEPAXI@Z
+// STUB: SHH 0x10d5a1e0 ?CreateInstance@?$TScriptDefTemplate@UISilentHillQuickInventoryBound@@@@UAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<ISilentHillQuickInventoryBound>::CreateInstance();
+// FUNCTION: SHH 0x10d5a360 ?GetTypeInfo@?$TScriptDefTemplate@UISilentHillQuickInventoryBound@@@@UAE?AUTTypeInfoPrim@@XZ
+template TTypeInfoPrim TScriptDefTemplate<ISilentHillQuickInventoryBound>::GetTypeInfo();
+// STUB: SHH 0x10d5a390 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillQuickInventoryBound@@@@MAEPAUIInstance@@XZ
+template IInstance* TScriptDefTemplate<ISilentHillQuickInventoryBound>::CreateDefaultInstance();

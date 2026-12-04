@@ -568,10 +568,10 @@ void TCamComConstrainDistance::XML_Serialize(TXMLPropertyFormatter& formatter) /
 
 
 
-TCamComConstrainPosition::TCamComConstrainPosition() // STUB: SHH 0x10473c20 // Open. The retail constructor stores a helper pointer through IInstancePtr with an exception state; the one body statement is not recovered.
+TCamComConstrainPosition::TCamComConstrainPosition() // FUNCTION: SHH 0x10473c20
 {
+	m_helper = static_cast<ICameraControlHelper*>(0);
 }
-
 
 TCamComConstrainPosition::~TCamComConstrainPosition() // FUNCTION: SHH 0x10473cc0
 {
@@ -2472,40 +2472,40 @@ bool TFullscreenEffectData::Toggle(bool bOn) // FUNCTION: SHH 0x1047bb10
 
 
 
+TCameraControlComponentController::TCameraControlComponentController() // FUNCTION: SHH 0x1047bb30
+{
+	ICameraControlManager::GetCameraControlManager()->SetTrait(0, *this);
+}
 
 
+TCameraControlComponentController::TCameraControlComponentController(const TCameraControlComponentController& aController) // FUNCTION: SHH 0x1047bba0
+{
+	*this = aController;
+}
 
 
+TCameraControlComponentController::~TCameraControlComponentController() // FUNCTION: SHH 0x1047bc00
+{
+	if (ICameraControlManager::GetCameraControlManager())
+	{
+		ICameraControlManager::GetCameraControlManager()->SetTrait(-1, *this);
+	}
+	else
+	{
+		m_nTrait = -1;
+		m_pData = 0;
+	}
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TCameraControlComponentController& TCameraControlComponentController::operator=(const TCameraControlComponentController& aController) // FUNCTION: SHH 0x1047bc80
+{
+	if (aController.GetData())
+	{
+		ICameraControlManager::GetCameraControlManager()->CopyTrait(aController.GetTrait(), *aController.GetData(), *this);
+	}
+	return *this;
+}
 
 
 

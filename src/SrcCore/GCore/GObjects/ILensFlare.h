@@ -199,7 +199,7 @@ struct TLensFlare : public TPropertyGroupInterface
 	void Render(const TMatrix4& tmCamera); // ilensflare.cpp:949
 	void Render(const TMatrix4& tmCamera, const TRGBA& washOutColor); // ilensflare.cpp:974
 	bool Apply_ScreenEdgeFade(); // ilensflare.cpp:515
-	void SetFade(float fFade); // ilensflare.h:229
+	void SetFade(float fFade) { m_fFadeValue = fFade; } // ilensflare.h:229
 	void GetRenderAttributes_Glow(TParticleRenderAttributes& aRenderAttribs); // ilensflare.cpp:916
 	void GetRenderAttributes_Reflections(TParticleRenderAttributes& aRenderAttribs); // ilensflare.cpp:933
 	const TFXParticleBasic* GetList_Glows();

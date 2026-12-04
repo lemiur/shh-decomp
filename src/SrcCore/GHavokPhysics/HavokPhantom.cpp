@@ -3,8 +3,8 @@
 #include <HavokPhysicsManager.h>
 #include "IObject.h"
 #include "StdDynArray.hpp"
-
-
+#include "HavokCharacterProxyApi.h"
+#include "HavokUtilities.h"
 
 
 
@@ -166,50 +166,50 @@
 
 
 
-// STUB: SHH 0x10f92a90 // void physics::TPhantom::Init(). Body reconstruction is open.
+void physics::TPhantom::Init() // FUNCTION: SHH 0x10f92a90
+{
+	if (IsEnabled())
+		AddToWorld(m_phantom);
+}
+
+void physics::TPhantom::Teleport(const TMatrix4& transform, bool translation) // FUNCTION: SHH 0x10f92ad0
+{
+	if (IsOffset())
+		m_phantom->setTransform(ToHavokTransform(transform));
+	else
+		m_phantom->setPosition(ToHavokVector(transform.rl), 0.0f);
+
+	if (translation)
+		UpdateTouchList();
+}
+
+void physics::TPhantom::Teleport(const hkTransform& transform, bool translation) // FUNCTION: SHH 0x10f92bb0
+{
+	m_phantom->setTransform(transform);
+
+	if (translation)
+		UpdateTouchList();
+}
+
+void physics::TPhantom::Enable() // FUNCTION: SHH 0x10f92be0
+{
+	const TMatrix4& transform = m_owner->Mtx_GetWorld();
+
+	if (IsOffset())
+		m_phantom->setTransform(ToHavokTransform(transform));
+	else
+		m_phantom->setPosition(ToHavokVector(transform.rl), 0.0f);
+
+	if (!m_enabled)
+	{
+		ASSERT(m_bActiveListCount == 0);
+		m_enabled = true;
+		AddToWorld(m_phantom);
+	}
 
 
-
-
-
-// STUB: SHH 0x10f92ad0 // void physics::TPhantom::Teleport(const TMatrix4& transform, bool translation). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f92bb0 // void physics::TPhantom::Teleport(const hkTransform& transform, bool translation). Body reconstruction is open.
-
-
-
-
-
-
-
-// STUB: SHH 0x10f92be0 // void physics::TPhantom::Enable(). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	UpdateTouchList();
+}
 
 
 // STUB: SHH 0x10f92d20 // void physics::TPhantom::Disable(). Body reconstruction is open.
@@ -265,10 +265,10 @@ void physics::TPhantom::UpdateProps(const TPhantomProps& props) // FUNCTION: SHH
 
 
 
-// STUB: SHH 0x10f92f30 // void physics::TPhantom::SetWorldTransform(const TMatrix4& world). Body reconstruction is open.
-
-
-
+void physics::TPhantom::SetWorldTransform(const TMatrix4& world) // FUNCTION: SHH 0x10f92f30
+{
+	m_phantom->setTransform(ToHavokTransform(world));
+}
 
 // STUB: SHH 0x10f92f70 // void physics::TPhantom::GenerateTouchEvent(physics::TCollisionRep* rep, physics::TCollisionRep* otherRep). Body reconstruction is open.
 

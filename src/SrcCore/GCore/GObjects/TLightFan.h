@@ -72,4 +72,14 @@ struct TLightFanFlare
 	TLightFan* GetLightFan(); // tlightfan.h:106
 };
 
+inline TLensFlare* TLightFanFlare::GetLensFlare()
+{
+	return m_bEnableFlare ? &m_aLensflare : 0;
+}
+
+inline TLightFan* TLightFanFlare::GetLightFan()
+{
+	return m_bEnableFan ? &m_aFan : 0;
+}
+
 #endif

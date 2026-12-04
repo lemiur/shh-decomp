@@ -182,4 +182,21 @@ struct TRndPersonalizedProjectorGroup
 	void AddCandidate(TRndCamera* pCamera, TRndModel* pModel, float heightRatio);
 };
 
+inline void TRndProjListGroup::TRndProjListLOD::TRndProjList::Add(TRndProjectorLight* pProjector)
+{
+	m_ppProjList[m_projListCnt] = pProjector;
+	++m_projListCnt;
+}
+
+inline bool TRndProjListGroup::TRndProjListLOD::Add(TRndProjectorLight* pProjector, unsigned int originalIndex)
+{
+	if (m_budget)
+	{
+		m_projList[originalIndex].Add(pProjector);
+		--m_budget;
+		return true;
+	}
+	return false;
+}
+
 #endif

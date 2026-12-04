@@ -1,5 +1,5 @@
-// include: c:\slayer\pc\slayer\standard
-#include <TPropertySystem.h>
+// include: c:\slayer\PC
+#include <Slayer\standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
 #include "IAnimatedMesh.h"
 #include "InstanceManager.h"
@@ -353,10 +353,23 @@ template int TArray<TMesh_Sequence>::Add(TMesh_Sequence const&);
 // FUNCTION: SHH 0x10352190 ?MoveToNewBuffer@?$TArray@UTMesh_Sequence@@@@AAEXXZ
 template void TArray<TMesh_Sequence>::MoveToNewBuffer();
 
-// STUB: SHH 0x1034f3f0 ??$Prop_AddGrpList__@UTMesh_HitReaction@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTMesh_HitReaction@@@@FG0H@Z // Mixed retail include-path capitalization for property and array headers is unresolved.
+// FUNCTION: SHH 0x1034f3f0 ??$Prop_AddGrpList__@UTMesh_HitReaction@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTMesh_HitReaction@@@@FG0H@Z
 template TProperty* TPropertySystem::Prop_AddGrpList__<TMesh_HitReaction, TScriptDef>(const char*, TArray<TMesh_HitReaction>&, short, unsigned short, const char*, int);
-// STUB: SHH 0x1034f730 ??$Prop_AddGrpList__@UTMesh_Sequence@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTMesh_Sequence@@@@FG0H@Z // Mixed retail include-path capitalization for property and array headers is unresolved.
+// FUNCTION: SHH 0x1034f730 ??$Prop_AddGrpList__@UTMesh_Sequence@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTMesh_Sequence@@@@FG0H@Z // Mixed retail include-path capitalization for property and array headers is unresolved.
 template TProperty* TPropertySystem::Prop_AddGrpList__<TMesh_Sequence, TScriptDef>(const char*, TArray<TMesh_Sequence>&, short, unsigned short, const char*, int);
 // FUNCTION: SHH 0x103511e0 ??_G?$TProperty_GroupList@UTMesh_HitReaction@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1034ef20 ??$rtti_cast@UTGMAnimMesh@@@@YAPAUTGMAnimMesh@@PAUTRTTI@@@Z
 template TGMAnimMesh* rtti_cast<TGMAnimMesh>(TRTTI*);
+
+// FUNCTION: SHH 0x1034fa80 ??4TMesh_HitReaction@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1034fb00 ??1TMesh_HitReaction@@QAE@XZ
+// FUNCTION: SHH 0x1034fb90 ??1TMesh_Sequence@@QAE@XZ
+// FUNCTION: SHH 0x10351260 ??4TMesh_Sequence@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10351c60 ??0TMesh_Sequence@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10351e10 ??_GTMesh_Sequence@@QAEPAXI@Z
+// FUNCTION: SHH 0x10351ea0 ??0TMesh_HitReaction@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10351f40 ??_GTMesh_HitReaction@@QAEPAXI@Z
+// FUNCTION: SHH 0x103524e0 ??$UninitializedCopy@PAUTMesh_Sequence@@PAU1@@opt@@YAXPAUTMesh_Sequence@@00@Z
+// FUNCTION: SHH 0x10352750 ??$UninitializedCopy@PAUTMesh_HitReaction@@PAU1@@opt@@YAXPAUTMesh_HitReaction@@00@Z
+// FUNCTION: SHH 0x10352810 ??$Move@PAUTMesh_Sequence@@PAU1@@opt@@YAXPAUTMesh_Sequence@@00@Z
+// FUNCTION: SHH 0x103528e0 ??$Move@PAUTMesh_HitReaction@@PAU1@@opt@@YAXPAUTMesh_HitReaction@@00@Z

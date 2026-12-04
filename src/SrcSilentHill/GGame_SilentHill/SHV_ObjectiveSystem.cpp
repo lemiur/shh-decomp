@@ -312,3 +312,6 @@ template IInstance* TScriptDefTemplate<ISilentHillObjectiveManager>::CreateInsta
 template TTypeInfoPrim TScriptDefTemplate<ISilentHillObjectiveManager>::GetTypeInfo();
 // FUNCTION: SHH 0x10d851b0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillObjectiveManager@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ISilentHillObjectiveManager>::CreateDefaultInstance();
+
+// FUNCTION: SHH 0x10d847f0 ??$Serialize@UTSilentHillObjectiveDatabase@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSilentHillObjectiveDatabase@@AAUTArchive@@@Z
+template void TXMLPropertyTextStreamWriter::Serialize<TSilentHillObjectiveDatabase>(TXMLPropertyFormatter&, char const*, TSilentHillObjectiveDatabase&, TArchive&);

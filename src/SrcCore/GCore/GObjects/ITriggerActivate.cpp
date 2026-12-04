@@ -4,8 +4,8 @@
 #include "ICharacter.h"
 #include "IPickup.h"
 #include "GO.h"
-
-// macro expansion (lines 28-28): ITriggerActivate::GetClassScriptDef, ITriggerActivate::GetScriptDef, ITriggerActivate::GetScriptSize, ITriggerActivate::GetScriptName, ITriggerActivate::GetSingleton
+#include "../../GMesh/GMAnimMesh.h"
+#include "CharacterInventory.h"
 INSTANCE_IMPLEMENT(ITriggerActivate, ITriggerBound) // FUNCTION: SHH 0x104ee110 // FUNCTION: SHH 0x104ee120 // FUNCTION: SHH 0x104ee130 // FUNCTION: SHH 0x104ee140 // FUNCTION: SHH 0x104ee150
 
 ITriggerActivate::ITriggerActivate() // STUB: SHH 0x104ee190
@@ -21,11 +21,11 @@ bool ITriggerActivate::Init() // STUB: SHH 0x104ee840
 	return false;
 }
 
-bool ITriggerActivate::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // STUB: SHH 0x104ee730 // 2 bytes of jump layout differ from retail (the || form)
+bool ITriggerActivate::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x104ee730
 {
-	if (IObject::GetDebugWatchInfo(dList, mode, worldOrigin) || !mode)
-		return true;
-	return false;
+	if (!IObject::GetDebugWatchInfo(dList, mode, worldOrigin) && mode)
+		return false;
+	return true;
 }
 
 void ITriggerActivate::Prop_Serialize() // STUB: SHH 0x104ef4a0
@@ -69,9 +69,11 @@ void ITriggerActivate::Event_UnTouch(const TEventParams_UnTouch& params) // STUB
 {
 }
 
-scripting::TSequence* ITriggerActivate::GetSequence(ICharacter* pCharacter) // STUB: SHH 0x104f17f0
+scripting::TSequence* ITriggerActivate::GetSequence(ICharacter* pCharacter) // FUNCTION: SHH 0x104f17f0
 {
-	return 0;
+	TString sequence = GetSequenceName();
+	scripting::TSequence* pSequence = pCharacter->FindSequence(*sequence);
+	return pSequence;
 }
 
 void ITriggerActivate::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // STUB: SHH 0x104f1520
@@ -83,8 +85,11 @@ bool ITriggerActivate::ValidTouch(IObject* pRequiredMatch) // STUB: SHH 0x104f02
 	return false;
 }
 
-bool ITriggerActivate::ItemReady(ICharacter* pCharacter) // STUB: SHH 0x104f0c50
+bool ITriggerActivate::ItemReady(ICharacter* pCharacter) // FUNCTION: SHH 0x104f0c50
 {
+	IPickup* pItemToEquip = ItemToEquip(pCharacter);
+	if (pItemToEquip && pCharacter->Inventory()->HeldItem() == pItemToEquip)
+		return true;
 	return false;
 }
 
@@ -93,9 +98,19 @@ bool ITriggerActivate::FadeHeldItem(ICharacter* pCharacter) // STUB: SHH 0x104f0
 	return false;
 }
 
-IPickup* ITriggerActivate::RequireTakeOut(ICharacter* pCharacter) // STUB: SHH 0x104f0cb0
+IPickup* ITriggerActivate::RequireTakeOut(ICharacter* pCharacter) // FUNCTION: SHH 0x104f0cb0
 {
-	return 0;
+	if (!m_bEquipItem)
+		return 0;
+
+	IPickup* pItemToEquip = ItemToEquip(pCharacter);
+	if (ItemReady(pCharacter))
+		return 0;
+
+	if (pItemToEquip && !pItemToEquip->CanEquip())
+		return 0;
+
+	return pItemToEquip;
 }
 
 void ITriggerActivate::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // STUB: SHH 0x104eeb90
@@ -117,9 +132,11 @@ void ITriggerActivate::SetMeshToTriggerMat(const TMatrix4& input) // FUNCTION: S
 	m_meshToTriggerMat = input;
 }
 
-bool ITriggerActivate::Mesh_Get(TGMMeshSpec*& spec, TGMMesh*& mesh) // STUB: SHH 0x104ee810 // blocked: TGMAnimMesh has no definition on main
+bool ITriggerActivate::Mesh_Get(TGMMeshSpec*& spec, TGMMesh*& mesh) // FUNCTION: SHH 0x104ee810
 {
-	return false;
+	spec = &m_meshSpec;
+	mesh = m_pMesh;
+	return true;
 }
 
 void ITriggerActivate::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x104eec50
@@ -137,8 +154,14 @@ void ITriggerActivate::Trigger() // STUB: SHH 0x104ef2b0
 {
 }
 
-void ITriggerActivate::Event_Delete() // STUB: SHH 0x104ee770
+void ITriggerActivate::Event_Delete() // FUNCTION: SHH 0x104ee770
 {
+	if (m_pMesh)
+	{
+		delete m_pMesh;
+		m_pMesh = 0;
+	}
+	IObject::Event_Delete();
 }
 
 bool ITriggerActivate::SerializeSaveGame(TArchive& aArchive) // STUB: SHH 0x104f1cd0
@@ -189,3 +212,9 @@ void ITriggerActivate::SlideCharacter(float deltaTime) // STUB: SHH 0x104f0390
 // FUNCTION: SHH 0x104f3170 ?GetTypeInfo@?$TScriptDefTemplate@UITriggerActivate@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x104f31a0 ?CreateDefaultInstance@?$TScriptDefTemplate@UITriggerActivate@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x104f3340 ??_G?$TScriptDefTemplate@UITriggerActivate@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x104f2fe0 ??1?$TControllerInterface@IUTSequenceControllerItem@@@@QAE@XZ
+template TControllerInterface<unsigned int, TSequenceControllerItem>::~TControllerInterface();
+
+// FUNCTION: SHH 0x104f2cd0 ??0TSequenceController@@QAE@XZ
+// FUNCTION: SHH 0x104f2f60 ??1TSequenceController@@QAE@XZ
