@@ -231,6 +231,15 @@ inline void TRndProjectorLight::SetTextureViewport(const TRectangle& dimensions)
 	TRndCamera::SetTextureViewport(dimensions);
 }
 
+// rndcolor.h:24; TRGB is complete here, through RndCamera.hpp.
+inline TRndColorConvert::TRndColorConvert(const TRGB& col)
+{
+	r = col.r;
+	g = col.g;
+	b = col.b;
+	a = 1.0f;
+}
+
 // The retail copy asserts on rndlight.hpp line 83; this header keeps struct definitions on those lines.
 inline bool TRndLight::AddToRenderList(unsigned int groupBitVector) // STUB: SHH 0x102977c0
 {

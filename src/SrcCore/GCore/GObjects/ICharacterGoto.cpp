@@ -391,11 +391,11 @@ void ICharacterGoto::HandleArrival(TAI* pAI) // FUNCTION: SHH 0x10755590 // The 
 	IAIHint::HandleArrival(pAI);
 }
 
-void ICharacterGoto::HandleUseComplete(TAI* pAI) // STUB: SHH 0x107555b0 // The next-point instance-pointer expansion and virtual targets await matching.
+void ICharacterGoto::HandleUseComplete(TAI* pAI) // FUNCTION: SHH 0x107555b0
 {
 	IAIHint::HandleUseComplete(pAI);
 
-	OnReachedGoto(pAI->GetCharacter());
+	OnReachedGoto(pAI->m_pCharacter);
 
 	if (m_pNextPoint)
 		m_pNextPoint->TriggerCharacter(pAI->GetCharacter());

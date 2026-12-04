@@ -37,7 +37,7 @@ void IDynamicLight::Prop_Serialize() // STUB: SHH 0x10295340
 	GetClassScriptDef()->Prop_AddFlt("Attachment Offset Z", m_attachmentOffset.z, 0, -1e38f, 1e38f);
 }
 
-bool IDynamicLight::Init() { // STUB: SHH 0x10295500 // Retail expands TRndLight::SetColor inline.
+bool IDynamicLight::Init() { // FUNCTION: SHH 0x10295500
 	if (!IObject::Init())
 		return false;
 
@@ -47,8 +47,8 @@ bool IDynamicLight::Init() { // STUB: SHH 0x10295500 // Retail expands TRndLight
 	if (!m_light)
 		return false;
 
-
-	m_light->SetColor(m_color * m_intensity);
+	TRGB color = m_color * m_intensity;
+	m_light->SetColor(color);
 
 	if (m_attachTo)
 	{
