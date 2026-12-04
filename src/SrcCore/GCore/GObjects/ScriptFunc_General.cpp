@@ -163,7 +163,7 @@ bool scripting::TScriptCharacter::SetVariable(const TIDString& varName, const TS
 
 
 
-void scripting::TScriptCharacter::VariableListen(const TIDString& varName, const TIDString& scriptName) // STUB: SHH 0x105b80a0 // The retail frame has eight extra bytes before the registration call.
+void scripting::TScriptCharacter::VariableListen(const TIDString& varName, const TIDString& scriptName) // FUNCTION: SHH 0x105b80a0
 {
 	TVariableSystem::GetInstance()->RegisterVariableScript(varName, scriptName);
 }

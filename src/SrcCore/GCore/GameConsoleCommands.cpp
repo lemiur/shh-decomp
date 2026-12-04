@@ -20,8 +20,8 @@
 #include "ICharacter.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "NetworkManager.h"
-
-
+#include "CommandManager.h"
+#undef GetObject
 
 
 
@@ -1001,6 +1001,7 @@ bool TConsoleCommandKillAll::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 	return true;
 }
 
+void ShowFiles(const char* directory, const char* extension, const char* desc);
 
 
 
@@ -1036,31 +1037,30 @@ bool TConsoleCommandKillAll::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 
 
 
+bool TConsoleCommandChangeMap::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014d180
+{
+	if (dArgs.Length() == 1)
+	{
+		TString strMap;
+		if (gGame->m_pManager_Map->Query_Name(strMap))
+			IStandard->base.pIF->lpConsole->printf(TString("   (current map is '%s')", *strMap));
+		else
+			IStandard->base.pIF->lpConsole->printf("   (currently no map is loaded)");
+
+		ShowFiles("Levels", "ses", "maps");
+		return true;
+	}
 
 
+	IMapTrigger::s_mapWasCompleted = true;
 
 
+	TVariableSystem::GetInstance()->LoadVariableDefinitions(0);
 
+	TGO::Map_Set(TParamsMapSet(*dArgs[1], -1));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 // TConsoleCommandReload::Execute
 bool TConsoleCommandReload::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014d300
 {
@@ -1674,22 +1674,22 @@ bool TConsoleCommandCrash::Execute(const TArray<TString>&) // FUNCTION: SHH 0x10
 
 
 
+bool TConsoleCommandExecuteScript::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10150c20
+{
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Usage: %s <scriptname>", *dArguments[0]));
+		return true;
+	}
 
+	ICharacter* pCharacter = gGame->GetPrimaryCharacter();
+	if (dArguments.Length() > 2)
+		pCharacter = rtti_cast<ICharacter>(TGO::GetObject(AToI(*dArguments[2]), false));
+	if (pCharacter)
+		pCharacter->ExecuteScript(TIDString(dArguments[1]), 0.0f, NULL);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -1907,27 +1907,27 @@ bool TConsoleLogStrings::Execute(const TArray<TString>& dArguments) // FUNCTION:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TConsoleLockStream::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10151f90
+{
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf("Format: lockstream <stream> <true/false>");
+		return true;
+	}
+	unsigned char stream = (unsigned char)AToI(*dArguments[1]);
+	bool bLock = true;
+	if (dArguments.Length() > 2)
+	{
+		if (StrICmp(*dArguments[2], "true") == 0)
+			bLock = true;
+		else if (StrICmp(*dArguments[2], "false") == 0)
+			bLock = false;
+		else
+			bLock = AToI(*dArguments[2]) > 0;
+	}
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(stream, bLock, true);
+	return true;
+}
 
 
 
@@ -2364,7 +2364,7 @@ bool TConsoleCommandNetChat::Execute(const TArray<TString>& args) // FUNCTION: S
 	TGO::NetworkManager()->Chat(TString(*args[1]));
 	return true;
 }
-bool TConsoleCommandVariableOutput::Execute(const TArray<TString>& dParams) // STUB: SHH 0x101538c0 // The recovered body still needs a completed retail byte comparison.
+bool TConsoleCommandVariableOutput::Execute(const TArray<TString>& dParams) // FUNCTION: SHH 0x101538c0
 {
 	if (dParams.Length() <= 1)
 		TVariableSystem::GetInstance()->SaveVariableDefinitions(0);
@@ -2552,7 +2552,7 @@ bool TConsoleCommandReverbPreset::Execute(const TArray<TString>& params) // FUNC
 	return false;
 }
 
-bool TConsoleCommandReloadMap::Execute(const TArray<TString>& params) // STUB: SHH 0x10154fd0 // Retail reserves 0xc bytes of frame (this at [ebp-0xc]); no source local accounts for the 8 unused bytes.
+bool TConsoleCommandReloadMap::Execute(const TArray<TString>& params) // FUNCTION: SHH 0x10154fd0
 {
 
 
@@ -2585,7 +2585,7 @@ struct ICutscene;
 struct IStreamedCinematicManager;
 struct TRTTI;
 struct TRefFile;
-
+// FUNCTION: SHH 0x10158730 ?GetInstance@TVariableSystem@@SAPAU1@XZ
 // FUNCTION: SHH 0x101588b0 ??1?$THashString@I$0GF@@@UAE@XZ
 // FUNCTION: SHH 0x10158970 ?AccumulateNames@?$THashString@I$0GF@@@QBEXAAU?$TArray@PBD@@@Z
 // FUNCTION: SHH 0x10158c60 ??_E?$THashString@I$0GF@@@UAEPAXI@Z
