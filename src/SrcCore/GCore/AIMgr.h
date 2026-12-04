@@ -58,12 +58,7 @@ struct TAITimeMgr
 protected:
 	TAITimeMgr();
 	~TAITimeMgr();
-};
 
-struct TAITimeMgr {
-protected:
-	TAITimeMgr();
-	~TAITimeMgr();
 public:
 	void Tick(float fElapsed);
 	float GetLastDelta() const { return m_fAILastDelta; }
@@ -144,9 +139,5 @@ inline float TAIMgr::GetElapsedTime() // FUNCTION: SHH 0x105f6a70
 	ASSERT(s_pTimeMgr);
 	return s_pTimeMgr->GetElapsedTime();
 }
-protected:
-	float m_fAILastDelta; /* +0x000 */
-	float m_fAIElapsed; /* +0x004 */
-}; // sizeof 0x8
 
 #endif
