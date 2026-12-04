@@ -814,7 +814,7 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	void Projectile_Delete(int ProjectileId);
 	bool IsSupported();
 	bool Inventory_Contains(const char* pName);
+	short GetDefaultSeqIndex(scripting::TSequence* seqPtr) const;
 };
 } // namespace scripting
-
 #endif
