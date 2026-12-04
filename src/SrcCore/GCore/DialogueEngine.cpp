@@ -21,9 +21,9 @@ struct TTagList
 #include "StdPack.h"
 #include "IStreamedCinematicManager.h"
 #include "ICharacter.h"
-
-
-
+#include "InstanceManager.h"
+// GLOBAL: SHH 0x11a729c0
+TFeedbackEngine g_feedbackEngine;
 
 
 
@@ -1856,15 +1856,15 @@ void TDialogueEngine::StopActorThreads(IObject* actor) // FUNCTION: SHH 0x101278
 
 
 
-// void TDialogueEngine::PlayDialogAsUnmanagedSound(const char* nameID) // STUB: SHH 0x10128410 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
+void TDialogueEngine::PlayDialogAsUnmanagedSound(const char* nameID) // FUNCTION: SHH 0x10128410
+{
+	static GSound sound;
+	if (!sound.IsPlaying() && sound.Init("English", nameID))
+	{
+		sound.Set3D(false);
+		sound.Play();
+	}
+}
 
 
 
@@ -3156,33 +3156,33 @@ void TDialogueEngine::GetExpressionData(const char* name, unsigned char& eyebrow
 
 
 
-// bool TDialogueEngine::SetConditionValue(const char* condition, bool value) // STUB: SHH 0x1012d6e0 // The retail body remains to reconstruct.
+bool TDialogueEngine::SetConditionValue(const char* condition, bool value) // FUNCTION: SHH 0x1012d6e0
+{
+	for (int i = 0; i < Conditions.Length(); ++i)
+		if (StrICmp(condition, *Conditions[i].m_name) == 0)
+		{
+			Conditions[i].m_value = value;
+			return true;
+		}
+	g_feedbackEngine.Add(TFeedbackEngine::E_FB_ERROR, "  ", TString("Could not set condition '%s' as it was unrecognized", condition));
+	return false;
+}
 
 
 
 
 
 
+int TDialogueEngine::GetConditionValue(const char* condition, bool bReportError) // FUNCTION: SHH 0x1012d7d0
+{
+	for (int i = 0; i < Conditions.Length(); ++i)
+		if (StrICmp(condition, *Conditions[i].m_name) == 0)
+			return Conditions[i].m_value;
 
-
-
-
-
-
-
-
-// int TDialogueEngine::GetConditionValue(const char* condition, bool bReportError) // STUB: SHH 0x1012d7d0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
+	if (bReportError)
+		g_feedbackEngine.Add(TFeedbackEngine::E_FB_ERROR, "  ", TString("Unrecognized condition '%s'", condition));
+	return -1;
+}
 
 
 
@@ -3345,24 +3345,24 @@ int TDialogueEngine::EventConditional(IObject* pObject, TArray<char const*>& dCo
 
 
 
-// int TDialogueEngine::IsObjectTypeOf(IObject* pObject, char* pName) // STUB: SHH 0x1012e0b0 // The retail body remains to reconstruct.
+int TDialogueEngine::IsObjectTypeOf(IObject* pObject, char* pName) // FUNCTION: SHH 0x1012e0b0
+{
+	if (!pObject)
+		return 0;
 
+	TString name("I%s", pName);
+	TScriptDef* pDef = TInstanceManager::FindScriptDef(*name);
 
+	if (!pDef)
+		return 0;
 
+	TTypeInfoPrim runTimeID = pDef->GetTypeInfo();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pObject->IsTypeOf(runTimeID))
+		return 1;
+	else
+		return 0;
+}
 
 
 

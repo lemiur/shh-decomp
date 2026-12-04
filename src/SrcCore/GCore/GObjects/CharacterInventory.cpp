@@ -6,8 +6,8 @@
 #include "GO.h"
 #include "GameCharState.h"
 
-
-
+#include "CharScriptImplement.h"
+TCharScript_Navigation::TRule_PutAwayTakeOutRule* FindPutAwayTakeOutRule(ICharacter* pCharacter, IPickup* pPickup);
 
 
 
@@ -66,47 +66,47 @@ IPickup* TCharacterInventory::Find(TTypeInfoPrim nScriptID) // FUNCTION: SHH 0x1
 
 
 
+IPickup* TCharacterInventory::Find(const int PickupID, const char* pMeshName) // FUNCTION: SHH 0x1050e140
+{
+	for (int i = 0; i < m_dItems.Length(); ++i)
+	{
+		if (m_dItems[i]->GetPickupID() == PickupID)
+		if (!pMeshName || m_dItems[i]->IsMeshNamed(pMeshName))
+			return m_dItems[i];
+	}
+
+	return 0;
+}
 
 
+IPickup* TCharacterInventory::Find(const TString& name, const char* pMeshName) // FUNCTION: SHH 0x1050e1f0
+{
+	for (int i = 0; i < m_dItems.Length(); ++i)
+	{
+		if (!StrICmp(m_dItems[i]->GetScriptName(), name.GetBufPtr()))
+		if (!pMeshName || m_dItems[i]->IsMeshNamed(pMeshName))
+			return m_dItems[i];
+	}
+
+	return 0;
+}
 
 
+IPickup* TCharacterInventory::FindNextOfSameType(IPickup* pPickup) // FUNCTION: SHH 0x1050e2c0
+{
+	TString objectTypeName(pPickup->GetScriptName());
+
+	for (int i = 0; i < m_dItems.Length(); ++i)
+	{
+
+		if (!StrICmp(m_dItems[i]->GetScriptName(), objectTypeName.GetBufPtr()) && m_dItems[i] != pPickup)
+
+			return m_dItems[i];
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 
 
 
@@ -645,6 +645,18 @@ bool TCharacterInventory::PreventEquip() // FUNCTION: SHH 0x1050fce0
 
 }
 
+void TCharacterInventory::LayeredTakeOut(IPickup* pPickup) // FUNCTION: SHH 0x1050fd40
+{
+	LayeredPutAway();
+
+	TCharScript_Navigation::TRule_PutAwayTakeOutRule* unk1 = FindPutAwayTakeOutRule(m_pCharacter, pPickup);
+
+
+	if (unk1)
+	{ m_bActiveLayer = true;
+
+		m_activeSequence = unk1->m_pTakeOutAnim;
+	}
 
 
 
@@ -653,24 +665,12 @@ bool TCharacterInventory::PreventEquip() // FUNCTION: SHH 0x1050fce0
 
 
 
+	else
+	{ m_bActiveLayer = true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_activeSequence = "Undefined";
+	}
+}
 
 
 
@@ -1224,7 +1224,7 @@ template bool TArray<IPickup*>::Remove(int);
 template int TArray<IPickup*>::Idx(IPickup* const&)const ;
 template IPickup*& TArray<IPickup*>::At(int);
 
-#include "CharScriptImplement.h"
+
 
 // FUNCTION: SHH 0x10512110 ?At@?$TArray@UTRule_PutAwayTakeOutRule@TCharScript_Navigation@@@@QAEAAUTRule_PutAwayTakeOutRule@TCharScript_Navigation@@H@Z
 template TCharScript_Navigation::TRule_PutAwayTakeOutRule& TArray<TCharScript_Navigation::TRule_PutAwayTakeOutRule>::At(int);

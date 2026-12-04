@@ -2,7 +2,7 @@
 #include "../system/rndDeviceManager.h"
 #include "../../../Standard/StdDynArray.hpp"
 
-
+static TRndParticleGeom* s_pDummyParticleGeom; // GLOBAL: SHH 0x11dfe028
 
 
 
@@ -184,9 +184,9 @@ void TRndParticleGeom::Init(unsigned int particleBudget) // STUB: SHH 0x1105a210
 }
 
 
-void TRndParticleGeom::ShutDown() // STUB: SHH 0x1105a390 // The PC particle vertex-buffer and pool shutdown calls are incomplete.
+void TRndParticleGeom::ShutDown() // FUNCTION: SHH 0x1105a390
 {
-
+	s_pDummyParticleGeom->MarkForDeletion();
 
 
 

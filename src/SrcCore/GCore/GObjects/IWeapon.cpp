@@ -568,28 +568,28 @@ bool IWeapon::CanPack(ICharacter* pCharacter) const // FUNCTION: SHH 0x1043ada0
 	return true;
 }
 
+void IWeapon::ChangeState(eWeaponStates newState) // FUNCTION: SHH 0x1043adb0
+{
+
+
+	if (newState == m_currentState)
+		return;
 
 
 
+	int unk1 = 0, unk2 = m_components.Length();
+	for (; unk1 < unk2; ++unk1)
+		m_components[unk1]->WeaponStateExiting();
+
+	unk1 = 0;
+	for (; unk1 < unk2; ++unk1)
+		m_components[unk1]->WeaponStateEntering(newState);
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_prevState = m_currentState;
+	m_currentState = newState;
+}
 
 
 

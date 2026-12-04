@@ -2247,4 +2247,17 @@ inline void TParticlePool<T>::FreeChain(T* pHeadToFree)
 	}
 }
 
+template <class T>
+inline int TDList<T>::GetIndex(const T& item) const
+{
+	int index = 0;
+	for (TNode* pNode = pHead; pNode; pNode = pNode->pNext)
+	{
+		if (pNode->item == item)
+			return index;
+		++index;
+	}
+	return -1;
+}
+
 #endif

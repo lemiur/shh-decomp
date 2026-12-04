@@ -145,22 +145,22 @@ void TObjectVerificationList::OnMapUnload() // FUNCTION: SHH 0x1072da00
 
 
 
-void TObjectVerificationList::LinkHandle(TFXHandle* pHandle) // STUB: SHH 0x1072d820
+void TObjectVerificationList::LinkHandle(TFXHandle* pHandle) // FUNCTION: SHH 0x1072d820
 {
-	if (!pHandle->m_ownerID)
-		return;
-
-	TObjectVerificationNode* pNode = Find(pHandle->m_ownerID);
-	if (pNode)
+	if (pHandle->m_ownerID)
 	{
-		pHandle->m_pVerificationNode = pNode;
-		++pNode->m_refCount;
-	}
-	else
-	{
-		TObjectVerificationNode* pNewNode = new TObjectVerificationNode(pHandle->m_ownerID);
-		pHandle->m_pVerificationNode = pNewNode;
-		Add(pNewNode);
+		TObjectVerificationNode* pNode = Find(pHandle->m_ownerID);
+		if (pNode)
+		{
+			pHandle->m_pVerificationNode = pNode;
+			++pNode->m_refCount;
+		}
+		else
+		{
+			TObjectVerificationNode* pNewNode = new TObjectVerificationNode(pHandle->m_ownerID);
+			pHandle->m_pVerificationNode = pNewNode;
+			Add(pNewNode);
+		}
 	}
 }
 

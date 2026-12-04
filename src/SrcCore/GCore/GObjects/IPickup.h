@@ -195,7 +195,7 @@ struct IPickup : public IMesh /* +0x0 */ {
 	virtual void Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies); // override, ipickup.cpp:616
 	virtual int Break(); // vtbl slot 279, ipickup.cpp:629
 	void SetPickupID(const int PickupId); // ipickup.h:273
-	const int& GetPickupID() const; // ipickup.h:274
+	const int& GetPickupID() const { return m_pickupID; } // ipickup.h:274
 	const TString& GetPickupName() const;
 	TString& GetPickupName(); // ipickup.h:277
 	virtual void SetSwitchHand(bool bState) { m_bSwitchHand = bState; } // vtbl slot 280, ipickup.h:279 // FUNCTION: SHH 0x10437890
