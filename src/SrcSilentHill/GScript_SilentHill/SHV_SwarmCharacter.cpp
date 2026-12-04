@@ -103,28 +103,28 @@ void char_script_Swarm::StartFX() // FUNCTION: SHH 0x109c5160
 void char_script_Swarm::StopFX() // FUNCTION: SHH 0x109c5180
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Swarm); }
 
-void char_script_Swarm::TickScript(float elapsed) // STUB: SHH 0x109c51a0
+void char_script_Swarm::TickScript(float elapsed) // FUNCTION: SHH 0x109c51a0
 {
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
+	parent::TickScript(elapsed);
+	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
 
 
 
-	// statement
 
-	// statement
+	bool bAttached = c.Swarm_AmIAttached();
+
+	if (bAttached)
+		c.AI_DisallowFightOwnership(60.0f);
+	else
+		c.AI_DisallowFightOwnership(0.0f);
 
 
-	// statement
+	if (bAttached != c.bWasAttached)
+		c.AI_InvalidateFightOwner();
+	c.bWasAttached = bAttached;
+
+
+
 
 }
 bool char_script_Swarm::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x109c5220

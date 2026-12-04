@@ -138,10 +138,10 @@ void char_script_Feral::InitScript() // STUB: SHH 0x1095fd10
 
 
 }
-void char_script_Feral::InitInLevel() // STUB: SHH 0x10960310
+void char_script_Feral::InitInLevel() // FUNCTION: SHH 0x10960310
 {
-
-	// statement
+	parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
+	NameAIState(STATE_Stalk, TIDStringLiteral("FeralStalk"));
 
 }
 void char_script_Feral::StartFX() // FUNCTION: SHH 0x109603a0

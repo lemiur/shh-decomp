@@ -294,7 +294,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	TSequence* GetSeqPtrAtSlot(int slot) const { return slot < 0 ? 0 : m_sequences[slot]; }
 	bool CurSequence_IsCategory(unsigned int category, int slot);
 	void AI_PressMovementLocal(const TVector& dir, float magnitude, bool noBackwards); bool AI_BuddyTrans(float direction, float angle, const char* sequenceName, int tween, int skip, float distance, float bias, float tweenAnimSpeed);
-	void AI_PressMovementWorld(const TVector& dir, float magnitude, bool noBackwards);
+	void AI_PressMovementWorld(const TVector& dir, float magnitude, bool noBackwards); void AI_DisallowFightOwnership(float fSeconds); bool AI_InvalidateFightOwner(); void NameAIState(EAIState eState, TIDString stateName);
 	bool AI_IsSuppressed(float fSuppressionTimeOverride);
 	void RemoveBoundFromWorld(int boundHandle);
 	void AddBoundToWorld(int boundHandle);
