@@ -3,7 +3,7 @@
 #include "StdString.h"
 #include "StdMathMatrix.h"
 #include "StdDynArray.hpp"
-
+#include "../GHavokPhysics/HavokMapper.h"
 
 
 
@@ -28,13 +28,13 @@ THavokRagdollManager::THavokRagdollManager() : m_pRagdoll(0), m_pMapping(0) // F
 
 }
 
-THavokRagdollManager::~THavokRagdollManager() // STUB: SHH 0x108942f0 // Needs the Havok resource/mapping or bone-pose API.
+THavokRagdollManager::~THavokRagdollManager() // FUNCTION: SHH 0x108942f0
 {
+	delete GetRagdoll();
+	delete GetMapper();
 
-
-
-
-
+	m_pRagdoll = 0;
+	m_pMapping = 0;
 }
 
 void THavokRagdollManager::Tick(float elapsed, const TMatrix4& modelToWld) // FUNCTION: SHH 0x108943c0
@@ -94,29 +94,31 @@ TVector THavokRagdollManager::GetRenderOffset() // STUB: SHH 0x10894570 // Needs
 
 }
 
-bool THavokRagdollManager::FreezeTranslationOfRagdollBone(const TIDString& boneName) // STUB: SHH 0x108946b0 // Needs the Havok resource/mapping or bone-pose API.
+bool THavokRagdollManager::FreezeTranslationOfRagdollBone(const TIDString& boneName) // FUNCTION: SHH 0x108946b0
 {
-	return m_pRagdoll ? m_pRagdoll->FreezeTranslationOfRagdollBone(boneName) : false;
-
-
-
+	if (GetRagdoll())
+	{
+		return GetRagdoll()->FreezeTranslationOfRagdollBone(boneName);
+	}
+	return false;
 }
 
 
-void THavokRagdollManager::SetTranslationOfFrozenRagdollBone(const TIDString& boneName, const TMatrix4& modelToWorld, bool bUpdateAllRigidBodies) // STUB: SHH 0x108946f0 // Needs the Havok resource/mapping or bone-pose API.
+void THavokRagdollManager::SetTranslationOfFrozenRagdollBone(const TIDString& boneName, const TMatrix4& modelToWorld, bool bUpdateAllRigidBodies) // FUNCTION: SHH 0x108946f0
 {
-	if (m_pRagdoll)
-		m_pRagdoll->SetTranslationOfFrozenRagdollBone(boneName, modelToWorld);
+	if (GetRagdoll())
+		GetRagdoll()->SetTranslationOfFrozenRagdollBone(boneName, modelToWorld);
 }
 
 
 
-bool THavokRagdollManager::UnfreezeTranslationOfRagdollBone(const TIDString& boneName) // STUB: SHH 0x10894730 // Needs the Havok resource/mapping or bone-pose API.
+bool THavokRagdollManager::UnfreezeTranslationOfRagdollBone(const TIDString& boneName) // FUNCTION: SHH 0x10894730
 {
-	return m_pRagdoll ? m_pRagdoll->UnfreezeTranslationOfRagdollBone(boneName) : false;
-
-
-
+	if (GetRagdoll())
+	{
+		return GetRagdoll()->UnfreezeTranslationOfRagdollBone(boneName);
+	}
+	return false;
 }
 
 
@@ -129,9 +131,10 @@ void THavokRagdollManager::GetRagdollBoneNames(TArray<TIDString>& ragdollBoneNam
 
 }
 
-bool THavokRagdollManager::NoRagdollOrAtRest() const // STUB: SHH 0x10894820 // Needs the Havok resource/mapping or bone-pose API.
+bool THavokRagdollManager::NoRagdollOrAtRest() const // FUNCTION: SHH 0x10894820
 {
-	return !m_pRagdoll || (m_pRagdoll && !m_pRagdoll->GetActive());
+	// Retail tests for absence again before it considers the ragdoll's activity (R36).
+	return !HasRagdoll() && (!HasRagdoll() || !m_pRagdoll->GetActive());
 }
 
 // STUB: SHH 0x10894a00 (no PDB evidence: ??C?$TResource@UTHavokSkeletonData@HavokAnimationAPI@@@@QBEPBUTHavokSkeletonData@HavokAnimationAPI@@XZ) // Needs the Havok resource/mapping or bone-pose API.

@@ -1,6 +1,6 @@
 #include "SHV_OrderCharacter.h"
 #include "../../Slayer/Standard/StdDynArray.hpp"
-
+#include "AutoGenCharSeq.h"
 static scripting::TScriptCharacterDefImpl<char_script_Order> tmp_cs_Order_("Order");
 bool char_script_Order::m_unDeadStripped;
 
@@ -527,10 +527,10 @@ void char_script_Order::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x
 // FUNCTION: SHH 0x108fc420 ??_Echar_script_Order@@UAEPAXI@Z
 // FUNCTION: SHH 0x108fc190 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Order@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 
-void char_script_Order::InitLocals() // STUB: SHH 0x108fc3f0 // Needs the generated Order locals initialization.
+void char_script_Order::InitLocals() // FUNCTION: SHH 0x108fc3f0
 {
 	parent::InitLocals();
-	// Needs the generated Order locals initialization.
+	sStun = sq_idx_Human_Stunned_Base;
 }
 
 // STUB: SHH 0x108fa4f0 ?Init@?$TScriptState_wade_nav@Uchar_script_Order@@@@UAEXXZ // Needs the generated character state, script body, or class metadata.
