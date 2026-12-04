@@ -427,7 +427,7 @@ struct TSequence
 	bool IsExcluded() const { return m_bExcluded; }
 	void Validate();
 	void SequenceEditorTick(scripting::TScriptCharacter* c, int sequenceSlot, scripting::TAnimFrameManager& frameManager, float& elapsed);
-	void SetLooping(bool bLooping);
+	void SetLooping(bool bLooping) { m_bLooping = bLooping; }
 protected:
 	int GetEventBlockAtAnimFrame(int animFrame) const;
 	int GetEventBlockAtAnimTime(float animTime) const;

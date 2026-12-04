@@ -14,9 +14,9 @@
 #include "GObjects/ICharacter.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
-
-
-
+#include "../GScriptCore/ScriptCharacter.h"
+#include "GObjects/GO.h"
+#include "GObjects/ICameraControl.h"
 
 // GLOBAL: SHH 0x11aa3b84
 TInGameSequenceEditor* TInGameSequenceEditor::ms_pInstance;
@@ -921,25 +921,25 @@ void TInGameSequenceEditor::CreateError(const TString& errorString, bool fatalEr
 	SetInputHasBeenUsed(true);
 }
 
+void TInGameSequenceEditor::Show() // FUNCTION: SHH 0x1085be40
+{
+	TInteractiveConsoleDebugDisplay::Show();
+	AlterWindowVisibility(true, GetAllEventsGroup());
+	AlterWindowVisibility(true, GetCharacterSelectedGroup());
+	AlterWindowVisibility(true, GetSequenceSelectedGroup());
+	AlterWindowVisibility(true, GetSelectedEventsGroup());
+	ChangeState(CHARACTERSELECT_STATE);
+	ICameraControlManager* pCameraManager = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+	m_bSavedAIValue = IStandard->base.pIF->pDynamicParams->aiDisabled;
+	IStandard->base.pIF->pDynamicParams->aiDisabled = true;
+	m_bCreateTickEvent = false;
+	m_bCreateLoadEvent = false;
+	m_bCharacterChanged = true;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pCameraManager)
+		pCameraManager->Debug_SetCameraMode(1);
+}
 
 
 
@@ -1614,25 +1614,25 @@ bool TInGameCharacterSelectedGroup::Init() // FUNCTION: SHH 0x1085fb40
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TInGameCharacterSelectedGroup::StartUp() // FUNCTION: SHH 0x1085fb80
+{
+	m_pMainGroup->DeleteAllElements();
+	const TArray<scripting::TSequenceMapping>& dSequences = GetSelectedCharacterScriptCharacter()->GetMySequences();
+	for (int i = 0; i < dSequences.Length(); ++i)
+	{
+		const scripting::TSequenceMapping& sequenceMapping = dSequences[i];
+		if (sequenceMapping.IsValid())
+		{
+			TI_C_D_D_Element* pElement = new TI_C_D_D_Element(this);
+			pElement->SetText(sequenceMapping.GetSequence()->GetName());
+			pElement->SetCanHaveFocus(true);
+			pElement->SetFocusPrefix(TString("->"));
+			AddElementToMainGroup(pElement);
+		}
+	}
+	m_pMainGroup->SortElements(TI_C_D_D_ElementGroup::SortElementsByTextField);
+	return true;
+}
 
 
 
@@ -1688,22 +1688,22 @@ bool TInGameSequenceSelectedGroup::StartUp() // FUNCTION: SHH 0x1085fef0
 	return true;
 }
 
+void TInGameSequenceSelectedGroup::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1085ff10
+{
+	if (!GetDrawText())
+		return;
 
 
+	m_pCurrentFrameElement->SetText(TString("Current Frame = %d", TInGameSequenceEditor::Instance()->GetCurrentTick()));
 
 
+	TInteractiveConsoleDebugDisplay::DrawDebugInfo(rectangle, textExtent);
 
+	if (!m_sequence)
+		return;
 
-
-
-
-
-
-
-
-
-
-
+	m_sequence->SetLooping(m_bLoopAnim);
+}
 
 void TInGameSequenceSelectedGroup::GetDataFromSequence() // FUNCTION: SHH 0x10860000
 {
@@ -1720,40 +1720,40 @@ void TInGameSequenceSelectedGroup::Hide() // FUNCTION: SHH 0x10860040
 
 
 
+TTimeScrubber::TTimeScrubber() : m_extents(0.0f, 0.0f), m_numberOfFrames(0), m_startFrame(0), m_endFrame(0), m_currentFrame(0), m_currentStartOfRender(0), m_bEventSorted(false), m_bFocus(false), m_tickIncrement(10.0f), m_position(0.0f, 0.0f), m_backgroundColor(255, 255, 255, 255), m_cursorColor(125, 0, 0, 255), m_tickMarkColor(255, 255, 0, 0), m_markerColor(125, 255, 0, 255) // FUNCTION: SHH 0x10860060
+{
+}
 
 
+TTimeScrubber::TTimeScrubber(TTimeScrubber& otr) // FUNCTION: SHH 0x10860210
+{
 
+	for (int i = otr.m_dpSequenceEvents.Length() - 1; i >= 0; --i)
+	{
+		m_dpSequenceEvents.Add(otr.m_dpSequenceEvents[i]);
+	}
+	m_dpSequenceEvents.Sort(TTimeScrubberSequenceEventBase::TickSort);
 
+	for (int i = m_dMarkers.Length() - 1; i >= 0; --i)
+	{
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_extents = otr.m_extents;
+	m_numberOfFrames = otr.m_numberOfFrames;
+	m_startFrame = otr.m_startFrame;
+	m_endFrame = otr.m_endFrame;
+	m_currentFrame = otr.m_currentFrame;
+	m_bEventSorted = true;
+	m_bFocus = otr.m_bFocus;
+	m_position = otr.m_position;
+	m_currentStartOfRender = otr.m_currentStartOfRender;
+	m_tickMarkColor = otr.m_tickMarkColor;
+	m_backgroundColor = otr.m_backgroundColor;
+	m_cursorColor = otr.m_cursorColor;
+	m_tickIncrement = otr.m_tickIncrement;
+	m_markerColor = otr.m_markerColor;
+	otr.Reset();
+}
 
 TTimeScrubber::~TTimeScrubber() // FUNCTION: SHH 0x108603e0
 {
@@ -2662,37 +2662,37 @@ bool TInGameCreateLoadEventGroup::StartUp() // FUNCTION: SHH 0x10864540
 	return true;
 }
 
+bool TInGameCreateLoadEventGroup::EventCreationDone() // FUNCTION: SHH 0x10864550
+{
+	if (m_bDoneCreatingEvent)
+	{
+		if (!m_pLastCreatedEvent)
+		{
+			m_bDoneCreatingEvent = false;
+			m_bEventCreated = false;
+			m_pLastCreatedEvent = 0;
+			m_pLastEventManager = 0;
+			return true;
+		}
 
+		if (!m_pLastCreatedEvent->InGameSequenceEditorValidateEventData(this))
+		{
+			m_bDoneCreatingEvent = false;
+			return false;
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_pLastCreatedEvent->Init(m_pLastEventManager);
+		m_pLastCreatedEvent->InitInLevel(m_pLastEventManager);
+		m_pLastEventManager->AddEventToEventTree(m_pLastCreatedEvent);
+		m_pLastEventManager->ReCreateSoundHashTable();
+		m_bDoneCreatingEvent = false;
+		m_bEventCreated = false;
+		m_pLastCreatedEvent = 0;
+		m_pLastEventManager = 0;
+		return true;
+	}
+	return false;
+}
 
 
 

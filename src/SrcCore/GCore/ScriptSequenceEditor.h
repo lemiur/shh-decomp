@@ -178,7 +178,7 @@ struct TTimeScrubber
 	void SetBackgroundColor(const TColor&);
 	void SetCursorColor(const TColor&);
 	void SetTickMarkColor(const TColor&);
-	unsigned int GetCurrentFrame(); // scriptsequenceeditor.h:213
+	unsigned int GetCurrentFrame() { return m_currentFrame; } // scriptsequenceeditor.h:213
 	void SelectAllEventsAtCurrentFrame(); // scriptsequenceeditor.cpp:1959
 	void DeSelectAllEventsAtCurrentFrame(); // scriptsequenceeditor.cpp:1973
 	void DeSelectAllEvents(); // scriptsequenceeditor.cpp:1986
@@ -244,7 +244,7 @@ struct TInGameSequenceEditor : public TInteractiveConsoleDebugDisplay
 	static TInGameSequenceEditor* Instance(); // scriptsequenceeditor.cpp:1030
 	static void Cleanup(); // scriptsequenceeditor.cpp:1039
 	float GetTickTime() { return m_tickTime; } // scriptsequenceeditor.h:606
-	int GetCurrentTick(); // scriptsequenceeditor.h:608
+	int GetCurrentTick() { return m_timeScrubber.GetCurrentFrame(); } // scriptsequenceeditor.h:608
 	void SetAcceptingInput(bool);
 	void ExecuteConsoleCommand(); // scriptsequenceeditor.cpp:1403
 	bool ShouldIgnoreEvent() const; // scriptsequenceeditor.h:614
@@ -642,9 +642,9 @@ protected:
 
 
 inline TInGameEditEventsGroup* TInGameSequenceEditor::GetAllEventsGroup() { ASSERT(m_pAllEventsGroup); return m_pAllEventsGroup; }
-
+inline TInGameEditEventsGroup* TInGameSequenceEditor::GetSelectedEventsGroup() { ASSERT(m_pSelectedEventsGroup); return m_pSelectedEventsGroup; }
 inline TInGameCharacterSelectedGroup* TInGameSequenceEditor::GetCharacterSelectedGroup() { ASSERT(m_pCharacterSelectedGroup); return m_pCharacterSelectedGroup; }
-
+inline TInGameSequenceSelectedGroup* TInGameSequenceEditor::GetSequenceSelectedGroup() { ASSERT(m_pSequenceSelectedGroup); return m_pSequenceSelectedGroup; }
 inline TInGameSoundListGroup* TInGameSequenceEditor::GetSoundListGroup() { ASSERT(m_pSoundListGroup); return m_pSoundListGroup; }
 
 inline TInGameCreateLoadEventGroup* TInGameSequenceEditor::GetCreateLoadEventGroup() { ASSERT(m_pCreateLoadEventGroup); return m_pCreateLoadEventGroup; }

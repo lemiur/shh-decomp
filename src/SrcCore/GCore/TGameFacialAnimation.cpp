@@ -9,7 +9,7 @@
 #include "StdEmotion.h"
 #include "GObjects/DialogueEngine.h"
 #include "GObjects/GO.h"
-
+#include "../GMesh/GMAnimMesh.h"
 // GLOBAL: SHH 0x11aa4be8
 TEmotionSystem TGameFacialAnimation::m_EmotionSystem;
 enum { FACIAL_GROUP_MOUTH = 3, FACIAL_GROUP_HEAD = 4 };
@@ -803,58 +803,58 @@ bool TGameFacialAnimation::TickWord() // STUB: SHH 0x108752d0 // Open. The timin
 
 
 
+void TGameFacialAnimation::PlayPhonemeData(TPhonemeData* pPhonemeData, GSound* pSound) // FUNCTION: SHH 0x10875390
+{
+	if (m_pFacialAnimation)
+	{
 
 
 
+		m_pPhonemeData = pPhonemeData;
+		m_pSound = pSound;
+
+		m_pFacialAnimation->SetVisemePlaying(3, true);
+		m_pFacialAnimation->SetAEToFAEInterp(3, 1.0f, 0.1f);
 
 
 
+		m_iCurrentPhoneme = -1;
+		m_iCurrentWord = 0;
+		m_fCurrentTime = 0.0f;
+		m_bInDipthong = false;
+		m_fDipthongStart = 0.0f;
 
 
+		if (!m_bInCinematic)
+		{
+			m_CurrentMood.m_bInDialogue = true;
+			m_NextMood.m_bInDialogue = true;
+		}
+		m_owner->SetIsTalking(true);
+	}
+}
 
 
+void TGameFacialAnimation::StopPhonemeData() // FUNCTION: SHH 0x10875480
+{
+	if (m_pFacialAnimation)
+	{
+		m_pSound = 0;
+		m_pPhonemeData = 0;
 
+		m_pFacialAnimation->SetVisemePlaying(3, false);
 
+		m_pFacialAnimation->Set(3, 0, 0.2f, 1.0f, false);
 
+		m_pFacialAnimation->SetAEToFAEInterp(3, 0.0f, 0.1f);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_CurrentMood.m_bInDialogue = false;
+		m_NextMood.m_bInDialogue = false;
+		m_owner->SetIsTalking(false);
+		m_iCurrentPhoneme = -1;
+		m_iLastPhoneme = -1;
+	}
+}
 
 
 
@@ -931,23 +931,23 @@ void TGameFacialAnimation::Set(unsigned int group, unsigned int frame, float int
 
 
 
+bool TGameFacialAnimation::GetDebugStrings(TArray<TString>& strings) // FUNCTION: SHH 0x10875af0
+{
 
+	if (m_pFacialAnimation)
+	{
+		const char* expressionName = "Normal";
 
+		TDialogueEngine* pDialogueEngine = TGO::Interface_DialogueEngine();
+		if (pDialogueEngine && m_expressionIndex > 0)
+			expressionName = pDialogueEngine->GetExpressionName(m_expressionIndex);
+		strings.Add(TString("EXPRESSION: %s", expressionName));
 
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 

@@ -885,6 +885,8 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 private:
 	void FindDefaultSequence();
 	void GatherMySequences(TArray<scripting::TSequence *>& sequences);
+public:
+	const TArray<scripting::TSequenceMapping>& GetMySequences() const { return m_mySequences; }
 };
 } // namespace scripting
 struct TAISquad;

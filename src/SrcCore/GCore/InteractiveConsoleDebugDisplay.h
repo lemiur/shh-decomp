@@ -124,7 +124,7 @@ public:
 	bool GetFocus() const;
 	void SetIndent(int indent) { m_indent = indent; UpdateIndent(); }
 	int GetIndent() const;
-	void SetText(const char* text);
+	void SetText(const char* text) { m_text.Set(text); }
 	void SetText(const TString& text) { m_text = text; }
 	const TString& GetText() const { return m_text; }
 	void SetColor(const TColor& color) { m_color = color; }
