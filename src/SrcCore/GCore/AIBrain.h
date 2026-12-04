@@ -291,6 +291,16 @@ protected:
 	unsigned int m_nTargetSelectionActionSetID; /* +0x2B4 */
 	unsigned int m_nGoalSetID; /* +0x2B8 */
 	unsigned int m_nActivitySetID; /* +0x2BC */
+public:
+	void Set_LastAttackTimeRanged(float fTime) { m_fLastAttackTimeRanged = fTime; }
+	void Set_DestIsDynamic(bool bDynamic) { m_bDestIsDynamic = bDynamic; }
+	void Set_SlideToFinalDest(bool bSlide) { m_bSlideToFinalDest = bSlide; }
+	bool Get_TargetVisibleFromEye() const { return m_bTargetVisibleFromEye; }
+	EAITargetType Get_TargetType() const { return m_eTargetType; }
+	unsigned int Get_ScriptedTargetObject() const { return m_hScriptedTargetObject; }
+	void Set_ScriptedTargetObject(unsigned int hObject) { m_hScriptedTargetObject = hObject; }
+	void Set_MovementUrgency(EAIMoveUrgency eMoveUrgency) { m_eMoveUrgency = eMoveUrgency; }
+	void Set_DestDistanceThreshold(float fThreshold) { m_fDestDistanceThreshold = fThreshold; }
 }; // sizeof 0x2C0
 
 #endif

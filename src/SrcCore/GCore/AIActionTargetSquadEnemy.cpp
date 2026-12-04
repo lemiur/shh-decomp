@@ -1,6 +1,6 @@
 #include "AIActionTargetSquadEnemy.h"
-
-
+#include "GObjects/AI.h"
+#include "AITools.h"
 
 
 
@@ -262,29 +262,29 @@ void TAIActionTargetSquadEnemy::TargetCharacter(TAI* pAI, TAIWMFact* pFact) // S
 
 
 
-bool TAIActionTargetSquadEnemy::ValidateAction(TAI* pAI) // STUB: SHH 0x10683300
+bool TAIActionTargetSquadEnemy::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10683300
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!pAI)
+	{
+		return false;
+	}
 
 
 
-
-
-
-
+	if (TAITools::ObjectIsDead(pAI->GetBrain()->Get_TargetObject()))
+	{
+		return false;
+	}
 
 
 
 
 
 
+
+	return true;
 }
 
 

@@ -228,29 +228,29 @@ bool TAIActionGotoDisturbance::ValidateContextPreconditions(TAI* pAI, TAIWorldSt
 
 
 
-bool TAIActionGotoDisturbance::ValidateAction(TAI* pAI) // STUB: SHH 0x1067ba30
+bool TAIActionGotoDisturbance::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067ba30
 {
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
 
 
 
 
+	if (pAI->GetBrain()->Get_TargetType() != TARGET_Disturbance)
+	{
+		return false;
+	}
 
 
 
-
-
-
-
-
-
-
+	if (StateFailed(pAI, STATE_Goto))
+	{
+		return false;
+	}
+	return true;
 
 }
 

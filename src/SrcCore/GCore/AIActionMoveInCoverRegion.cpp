@@ -90,21 +90,21 @@ bool TAIActionMoveInCoverRegion::ValidateContextPreconditions(TAI* pAI, TAIWorld
 
 }
 
-bool TAIActionMoveInCoverRegion::ValidateAction(TAI* pAI) // STUB: SHH 0x1067d3a0
+bool TAIActionMoveInCoverRegion::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067d3a0
 {
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
 
 
+	if (!AtValidHint(pAI, 0, HINTTYPE_CoverRegion, true, TACTICS_Standard))
+	{
+		return false;
+	}
 
-
-
-
+	return true;
 }
 
 void TAIActionMoveInCoverRegion::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // STUB: SHH 0x1067d3f0

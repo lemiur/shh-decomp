@@ -51,23 +51,21 @@ void TAIActionCoverIn::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION
 }
 
 
-bool TAIActionCoverIn::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067a1c0
+bool TAIActionCoverIn::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067a1c0
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
 
 
-
-
-
-
+	if (!AtValidHint(pAI, 0, HINTTYPE_INVALID, false, TACTICS_Standard))
+	{
+		return false;
+	}
 
 
 
@@ -100,6 +98,8 @@ bool TAIActionCoverIn::ValidateContextPreconditions(TAI* pAI, TAIWorldState& wor
 
 
 
+
+	return true;
 
 }
 
