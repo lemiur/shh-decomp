@@ -516,12 +516,13 @@ template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Elle>::GetParentT
 template const char* scripting::TScriptStateImpl<char_script_Elle>::GetTypeName();
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10911bb0 ??_G?$TScriptState_interaction@Uchar_script_Elle@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10911bb0 ??_G?$TScriptState_interaction@Uchar_script_Elle@@@@UAEPAXI@Z
 // STUB: SHH 0x10911bf0 ??_E?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEPAXI@Z
 // STUB: SHH 0x10911c30 ??_E?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEPAXI@Z
 // STUB: SHH 0x10911c70 ??_E?$TScriptState_death@Uchar_script_Elle@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10911cb0 ??_E?$TScriptStateImpl@Uchar_script_Elle@@@scripting@@UAEPAXI@Z
 template scripting::TScriptStateImpl<char_script_Elle>::TScriptStateImpl(char_script_Elle*, const char*, unsigned int, int);
+template TScriptState_interaction<char_script_Elle>::TScriptState_interaction(char_script_Elle*);
 void char_script_Elle::InitLocals() // FUNCTION: SHH 0x10911f50
 {
 	parent::InitLocals();

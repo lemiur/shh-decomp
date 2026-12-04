@@ -71,18 +71,18 @@ bool char_script_Human::Item_CanEquipSelected() // FUNCTION: SHH 0x10af0f60
 	return false;
 }
 
-bool char_script_Human::Item_Is1HTempInHand() // STUB: SHH 0x10af3660 // frame: retail keeps c at [ebp-4]; this unit places it at [ebp-8]
+bool char_script_Human::Item_Is1HTempInHand() // FUNCTION: SHH 0x10af3660
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
-	int unk1 = c.Inventory_GetPickupID(0);
-	return c.IV.pMe->Weapon_GetEquipType(unk1) == 5;
+	int unk3 = c.Inventory_GetPickupID(0);
+	return c.IV.pMe->Weapon_GetEquipType(unk3) == 5;
 }
 
-bool char_script_Human::Item_Is2HTempInHand() // STUB: SHH 0x10af36a0 // frame: retail keeps c at [ebp-4]; this unit places it at [ebp-8]
+bool char_script_Human::Item_Is2HTempInHand() // FUNCTION: SHH 0x10af36a0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
-	int unk1 = c.Inventory_GetPickupID(0);
-	return c.IV.pMe->Weapon_GetEquipType(unk1) == 6;
+	int unk3 = c.Inventory_GetPickupID(0);
+	return c.IV.pMe->Weapon_GetEquipType(unk3) == 6;
 }
 
 bool char_script_Human::Item_Is1HMeleeInHand() // FUNCTION: SHH 0x10af36e0
@@ -92,25 +92,25 @@ bool char_script_Human::Item_Is1HMeleeInHand() // FUNCTION: SHH 0x10af36e0
 	return c.IV.pMe->Weapon_GetEquipType(bUnk) == 1;
 }
 
-bool char_script_Human::Item_Is2HMeleeInHand() // STUB: SHH 0x10af3720 // frame: retail keeps c at [ebp-4]; this unit places it at [ebp-8]
+bool char_script_Human::Item_Is2HMeleeInHand() // FUNCTION: SHH 0x10af3720
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
-	int unk1 = c.Inventory_GetPickupID(0);
-	return c.IV.pMe->Weapon_GetEquipType(unk1) == 2;
+	int unk3 = c.Inventory_GetPickupID(0);
+	return c.IV.pMe->Weapon_GetEquipType(unk3) == 2;
 }
 
-bool char_script_Human::Item_Is1HRangedInHand() // STUB: SHH 0x10af3760 // frame: retail keeps c at [ebp-4]; this unit places it at [ebp-8]
+bool char_script_Human::Item_Is1HRangedInHand() // FUNCTION: SHH 0x10af3760
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
-	int unk1 = c.Inventory_GetPickupID(0);
-	return c.IV.pMe->Weapon_GetEquipType(unk1) == 3;
+	int unk3 = c.Inventory_GetPickupID(0);
+	return c.IV.pMe->Weapon_GetEquipType(unk3) == 3;
 }
 
-bool char_script_Human::Item_Is2HRangedInHand() // STUB: SHH 0x10af37a0 // frame: retail keeps c at [ebp-4]; this unit places it at [ebp-8]
+bool char_script_Human::Item_Is2HRangedInHand() // FUNCTION: SHH 0x10af37a0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
-	int unk1 = c.Inventory_GetPickupID(0);
-	return c.IV.pMe->Weapon_GetEquipType(unk1) == 4;
+	int unk3 = c.Inventory_GetPickupID(0);
+	return c.IV.pMe->Weapon_GetEquipType(unk3) == 4;
 }
 
 void char_script_Human::Ranged_Reset() // FUNCTION: SHH 0x10aed7e0
