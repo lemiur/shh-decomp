@@ -18,6 +18,11 @@
 #include "IFXGroup.h"
 #include "StdMathInclude.h"
 #include "StdMemory.h"
+#include "../../GMesh/GMAttachment.h"
+#include "ReactionSystem.h"
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "GWatchState.h"
+#include "StdMathQuat.h"
 
 
 
@@ -80,28 +85,23 @@
 
 
 
+void PhysicsLog(IPickup* pPickup, int nIndentDelta, const TString& string) // FUNCTION: SHH 0x1042c840
+{
+	if (IStandard->base.pIF->pDynamicParams->bLogPickupPhysics)
+	{
+		static int nIndent = 0;
 
 
+		nIndent += nIndentDelta;
+		TString strFull("");
 
+		for (int i = 0; i < nIndent; i++)
+			strFull.Append(TString("   "));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		strFull.Append(TString("IPickup('%s')%s", pPickup->m_instanceName.ToCharPtr(), *string));
+		Log(strFull);
+	}
+}
 
 
 
@@ -217,17 +217,17 @@ void AddTestMatrix(IPickup* pThis, const TMatrix4& target, float elapsedTime) //
 
 
 
+float L_ApproxCapsuleRadius(float capsuleLength, float capsuleRadius) // FUNCTION: SHH 0x1042c9b0
+{
+	if (capsuleLength * 0.5 < capsuleRadius)
+
+
+		return capsuleLength * 0.75 + capsuleRadius;
 
 
 
-
-
-
-
-
-
-
-
+	return (capsuleLength * 0.5 + capsuleRadius) * 0.5;
+}
 
 
 
@@ -318,11 +318,11 @@ IPickup::IPickup() // FUNCTION: SHH 0x1042ca80
 
 
 
-
-
-
-
-
+IPickup::~IPickup() // FUNCTION: SHH 0x1042d060
+{
+	if (pReactionTable)
+		TReactionTable::Uncache(pReactionTable, true);
+}
 
 void IPickup::Object_Remove() // FUNCTION: SHH 0x1042d180
 {
@@ -346,66 +346,66 @@ bool IPickup::CountsForMaximum(IPickup* pPickup) // FUNCTION: SHH 0x1042d1d0 // 
 	return pPickup->IsTypeOf(GetTypeInfo());
 }
 
+bool IPickup::MustStayInHand(ICharacter* pOwner) // FUNCTION: SHH 0x1042d200
+{
+	if (m_maxPack == 0)
+		return false;
 
 
+	const TArray<IPickup*>& items = pOwner->Inventory()->Items();
+
+	int nCount = 0;
+	for (int i = 0; i < items.Length(); i++)
+	{
+		if (CountsForMaximum(items[i]) &&
+			!items[i]->IsHeld() &&
+			items[i] != this)
+			nCount++;
+	}
+
+	if (nCount >= m_maxPack - 1)
+		return true;
+
+	return false;
+}
+
+bool IPickup::ExceedsMaximum(ICharacter* pOwner) // FUNCTION: SHH 0x1042d310
+{
+	if (m_maxPack == 0)
+		return false;
+
+	const TArray<IPickup*>& items = pOwner->Inventory()->Items();
+
+	int nCount = 0;
+	for (int i = 0; i < items.Length(); i++)
+	{
+		if (CountsForMaximum(items[i]) && items[i]->m_pickupID == m_pickupID
+			&& items[i] != this)
+			nCount++;
+	}
 
 
+	if (nCount >= m_maxPack)
+		return true;
 
+	return false;
+}
+bool IPickup::MatchDialogCondition(const char* pName) // FUNCTION: SHH 0x1042d410
+{
+	if (StrICmp(mesh.m_file.GetFile(REMOVE_EXT), pName) == 0)
+		return true;
 
+	TString strClass("I%s", pName);
+	TScriptDef* pDef = TInstanceManager::FindScriptDef(pName);
+	if (!pDef)
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTypeInfoPrim typeInfo = pDef->GetTypeInfo();
+	if (IsTypeOf(typeInfo))
+		return true;
+	else
+		return false;
+}
 
 
 
@@ -549,19 +549,19 @@ const GSound& IPickup::GetPickupSound() const // FUNCTION: SHH 0x1042db30
 	return mSoundCanPickup;
 }
 
+void IPickup::SetDefaultPickupSound() // FUNCTION: SHH 0x1042db50
+{
+	static TString PickupSound;
+	if (!m_bCheckedPickupDefault)
+	{
+		TString pickupSound("PickupDefault");
+		PickupSound = TGameInfoManager::GetSingleton()->GlobalAudioCues.GetCue(pickupSound);
 
-
-
-
-
-
-
-
-
-
-
-
-
+		m_bCheckedPickupDefault = true;
+	}
+	if (!PickupSound.IsEmpty() && mSoundCanPickup.GetCueAndSoundBankName().Length() == 0)
+		mSoundCanPickup.SetCueAndSoundBankName(*PickupSound);
+}
 
 bool IPickup::PlayPickupSound() // FUNCTION: SHH 0x1042dc90
 {
@@ -818,27 +818,27 @@ bool IPickup::SetAnimation(TString, bool, float) // FUNCTION: SHH 0x1042dfc0
 
 
 
+void IPickup::Tween(const TMatrix4& target, float percent) // FUNCTION: SHH 0x1042e950
+{
+	TMatrix4 tmTarget(target);
+	TMatrix4 tmCurrent(Mtx_GetWorld());
 
 
 
 
 
 
+	TVector vPosition = (tmTarget.rl - tmCurrent.rl) * percent + tmCurrent.rl;
+	tmTarget.rl.Zero();
+	tmCurrent.rl.Zero();
+	TQuat qTarget = MQuatFromMatrix(tmTarget);
+	TQuat qCurrent = MQuatFromMatrix(tmCurrent);
+	TQuat qResult = MQuatSlerp(qCurrent, qTarget, percent, true);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TMatrix4 tmResult = MMatrixFromQuat(qResult);
+	tmResult.rl = vPosition;
+	Mtx_SetWorld(tmResult, true);
+}
 
 void IPickup::Trigger() // FUNCTION: SHH 0x1042eaf0
 {
@@ -1231,34 +1231,34 @@ void IPickup::SpecialTickCases() // FUNCTION: SHH 0x1042fbd0
 
 
 
+bool IPickup::CanPickup(ICharacter* pCharacter) const // FUNCTION: SHH 0x1042fe20
+{
+	IObject* pOwner = Owner();
+	if (pOwner && pOwner != pCharacter)
+		return false;
+
+	if (IsHeld())
+		return false;
+
+	if (m_moveMode == 2)
+		return false;
+
+	bool bPlayer = !pCharacter->IsAIControlled();
+	if (bPlayer && !m_bCanPickup)
+		return false;
+	else if (!bPlayer && !m_bCanNPCPickup)
+		return false;
 
 
 
+	return true;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TMatrix4 IPickup::GetTwoHandedTransform() // FUNCTION: SHH 0x1042fed0
+{
+	ASSERTMSG(false, "You should handle this in the derived class - look at IShovel for an example.");
+	return m_pAttachment->GetWorld();
+}
 
 
 
@@ -1785,20 +1785,20 @@ void IPickup::Reset() // FUNCTION: SHH 0x10430530
 
 
 
+bool IPickup::StickToCharacter(ICharacter* pCharacter, const TMatrix4& stickPoint, short boneIndex) // FUNCTION: SHH 0x10430870
+{
+	ClearAttackData();
 
+	if (!pCharacter)
+		return false;
 
+	Mtx_SetWorld(stickPoint, true);
+	AttachToCharacter(pCharacter, stickPoint, boneIndex);
 
+	PhysicsLog(this, 0, TString("::StickToCharacter(%d)", pCharacter->GetID()));
 
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 void IPickup::ClearAttackData() // FUNCTION: SHH 0x10430940 // Awaiting byte comparison for the attack data reset.
 {
@@ -2057,6 +2057,27 @@ int IPickup::GetCollisionHandle() // FUNCTION: SHH 0x10431770
 
 
 
+void IPickup::Event_BumpEnv(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x10431790
+{
+	if (m_moveMode == 2)
+	{
+		output.m_ignoreCollision = true;
+	}
+	else if (m_moveMode == 1)
+	{
+		PhysicsLog(this, 0, TString("::Event_BumpEnv : Hit %s", params.m_pTouched ? params.m_pTouched->GetScriptName() : "world"));
+
+
+
+
+
+
+		if (!StickToWorld(params, output))
+
+
+
+
+			IMesh::Event_Bump(params, output);
 
 
 
@@ -2068,30 +2089,9 @@ int IPickup::GetCollisionHandle() // FUNCTION: SHH 0x10431770
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		SetOwner(0);
+	}
+}
 
 bool IPickup::StickToWorld(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x104318a0
 {
@@ -2142,30 +2142,30 @@ void IPickup::Event_ComeToRest(IObject* pRestUponObject) // FUNCTION: SHH 0x1043
 
 }
 
+void IPickup::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10431a10
+{
+	IMesh::Event_Die(params);
+
+	ICharacter* pOwner = CharacterOwner();
+
+	if (pOwner && pOwner->Inventory() && pOwner->Inventory()->HeldItem() == this)
+		pOwner->Rumble("WeaponBreak", 0.0f, 0.0f, 0.0f, false, 0, 0.0f);
+
+	if (params.m_allowDeath)
+	{
+		if (pOwner)
+			pOwner->Inventory()->PickupDeleted(this);
+		ASSERT(!Disabled());
+		SetCollision(false, false, true, false);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pFXEvent)
+	{
+		m_pFXEvent->UpdatePosition(Mtx_GetWorld().rl);
+		m_pFXEvent->ProcEvent(TFXEvent(PEM_DETONATE));
+	}
+}
 void IPickup::Event_LoseParent(const TEventParams_LoseParent& params) // FUNCTION: SHH 0x10431b90
 {
 	if (params.m_pObject && params.m_pObject->GetID() == m_owner)
@@ -2186,31 +2186,31 @@ void IPickup::Event_LoseParent(const TEventParams_LoseParent& params) // FUNCTIO
 
 
 
+void IPickup::Event_Delete() // FUNCTION: SHH 0x10431c10
+{
+
+	m_bPlayerCannotDrop = false;
+
+	SetDroppable(true);
+
+	IMesh::Event_Delete();
 
 
 
 
+	if (m_pFXEvent)
+		IFXHandleManager::ReleaseHandle(m_pFXEvent, false);
 
+	ICharacter* pOwner = CharacterOwner();
+	if (pOwner)
+		pOwner->Inventory()->PickupDeleted(this);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (IStandard->base.pIF->pStaticParams->dumpData)
+	{
+		SetAttachment(0);
+		SetAttachment2(0);
+	}
+}
 
 void IPickup::Event_PostPhysics(TEventParams_PostPhysics& physics) // FUNCTION: SHH 0x10431cc0
 {
@@ -2242,20 +2242,20 @@ void IPickup::GetCollisionResponseParams(const TEventParams_Bump& bumpParams, TC
 	aParams.fRandomness = 0.25f;
 }
 
+void IPickup::RestOnPlane(IObject* pRestUponObject, const TMatrix4& tmStartMatrix, const TPlane& aPlane, float fTween) // FUNCTION: SHH 0x10431db0
+{
+	Mtx_SetWorld(tmStartMatrix, true);
+	SetVelocity(TVector(0.0f, 0.0f, 0.0f));
 
+	m_moveMode = 1;
 
+	PrepareCollisionForNonPhysicsMode();
 
+	SetOwner(0);
+	ClearAttackData();
 
-
-
-
-
-
-
-
-
-
-
+	Event_ComeToRest(pRestUponObject);
+}
 
 
 
@@ -2333,18 +2333,18 @@ bool IPickup::Reaction_Handle(const TReactionExt& reaction, const TAttackCollisi
 
 
 
+const TMatrix4& IPickup::GetRenderPosition() const // FUNCTION: SHH 0x10432560
+{
 
+	if (!PlayingCinematic() && m_moveMode == 2)
+	{
+		const_cast<IPickup*>(this)->m_tempReturnRenderMatrix = const_cast<IPickup*>(this)->UpdateHeldPosition(TGO::GetElapsedTimeThisFrame(), true);
 
+		return m_tempReturnRenderMatrix;
+	}
 
-
-
-
-
-
-
-
-
-
+	return Mtx_GetWorld();
+}
 
 
 
@@ -2483,21 +2483,21 @@ void IPickup::Inventory_UnGhost() // FUNCTION: SHH 0x104326c0
 
 
 
+void IPickup::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x10432aa0
+{
+
+	IMesh::Render_Debug(options);
+
+	if (options.drawVelocity && m_moveMode == 1)
+	{
+		TMatrix4 tmWorld(Mtx_GetWorld());
+
+		TRGBA color(0.7f, 0.0f, 0.0f, 1.0f);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TRnd3DPrim::Line(tmWorld, tmWorld.rl, tmWorld.rl + GetVelocity(), 1.0f, color, false, -1);
+	}
+}
 
 
 
@@ -2736,31 +2736,31 @@ void IPickup::SetAttachment2(TGMAttachment* pAttach) // FUNCTION: SHH 0x10432e00
 	m_pAttachment2 = pAttach;
 }
 
+void IPickup::AttachToObject(IObject* pObject, const TMatrix4& attachLoc) // FUNCTION: SHH 0x10432e60
+{
+	static TIDString id = TIDStringLiteral("PickupAttachment");
+	SetAttachment(pObject->Attachment_Add(id, attachLoc));
 
+	SetOwner(pObject);
+	SetVelocity(TVector(0.0f, 0.0f, 0.0f));
+	m_moveMode = 2;
+}
 
+void IPickup::AttachToObjectAt(IObject* pAttachTo, const TIDString idsAttachPntName) // FUNCTION: SHH 0x10432f60
+{
+	TGMAttachment* pAttach = pAttachTo->Attachment_Get(idsAttachPntName, false);
 
+	if (!pAttach)
+		return;
 
+	SetAttachment(pAttach);
 
+	SetOwner(pAttachTo);
+	SetVelocity(TVector(0.0f, 0.0f, 0.0f));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_moveMode = 2;
+	Position();
+}
 
 
 
@@ -2895,6 +2895,11 @@ bool IPickup::UseSameWearAttachment(IPickup* pCompare) // FUNCTION: SHH 0x104333
 
 
 
+void IPickup::PlayAnimation(char* pszAnim, bool loop, float speed, short skipTicks, float fTweenTime) // FUNCTION: SHH 0x10433640
+{
+	if (!m_pMesh)
+
+		TGO::UIMessage(TString("No mesh for currently held item %s.", GetScriptName()), false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 
 
 
@@ -2903,6 +2908,14 @@ bool IPickup::UseSameWearAttachment(IPickup* pCompare) // FUNCTION: SHH 0x104333
 
 
 
+}
+
+
+void IPickup::StopAnimation() // FUNCTION: SHH 0x10433710
+{
+	if (!m_pMesh)
+
+		TGO::UIMessage(TString("No mesh for currently held item %s.", GetScriptName()), false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 
 
 
@@ -2910,29 +2923,16 @@ bool IPickup::UseSameWearAttachment(IPickup* pCompare) // FUNCTION: SHH 0x104333
 
 
 
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IPickup::LockPosition(bool bLock) // FUNCTION: SHH 0x104337e0
+{
+	m_bLockPosition = bLock;
+	TMatrix4 mOwnerInverse;
+	Matrix4Inverse(&mOwnerInverse, &CharacterOwner()->Mtx_GetWorld());
+	m_lockOffset = Mtx_GetWorld() * mOwnerInverse;
+}
 
 
 
@@ -3024,20 +3024,20 @@ void IPickup::SetGravity() // FUNCTION: SHH 0x10433e90
 	m_enableGravity = true;
 }
 
+void IPickup::AddMotion(const TVector& wsVel) // FUNCTION: SHH 0x10433eb0
+{
+	PhysicsLog(this, 0, TString("::AddMotion()"));
 
+	SetAttachment(0);
+	SetAttachment2(0);
 
+	SetVelocity(wsVel);
 
-
-
-
-
-
-
-
-
-
-
-
+	m_moveMode = 1;
+	SetGravity();
+	Hier_SetParent(0);
+	PrepareCollisionForPhysicsMode();
+}
 
 
 
@@ -3104,15 +3104,15 @@ bool IPickup::CanPack(ICharacter* pCharacter) const // FUNCTION: SHH 0x10434030
 }
 
 
+void IPickup::AddSpin(float spin) // FUNCTION: SHH 0x10434050
+{
+	if (spin <= 0.0f)
+		return;
 
 
-
-
-
-
-
-
-
+	m_spinAxis = TVector(TGO::Rand(1.0f), TGO::Rand(1.0f), TGO::Rand(1.0f)).Normal();
+	m_spinRotation.Set(m_spinAxis, spin / 60.0f);
+}
 
 
 
@@ -3235,6 +3235,110 @@ void IPickup::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer
 float IPickup::GetInitialHealth() // FUNCTION: SHH 0x10434b70
 {
 	return IMesh::GetInitialHealth();
+}
+
+bool IPickup::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x10434b90
+{
+	bool bResult = IMesh::GetDebugWatchInfo(dList, mode, worldOrigin);
+
+	if (mode == WATCHMODE_UNK12)
+	{
+		TWatchText text;
+
+
+		text.color.Set(255, 255, 255, 255);
+		text.string = IsHeld() ? "Held" : "Not-Held";
+
+		dList.Add(text);
+
+		switch (m_moveMode)
+		{
+		case 0:
+			text.string = "None";
+			break;
+		case 1:
+			text.string = "Physics";
+			break;
+		case 2:
+			text.string = "Control";
+			break;
+		default:
+			text.string = "[UNDEFINED]";
+			break;
+		}
+
+		dList.Add(text);
+
+
+		dList.Add(text);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		bResult = true;
+	}
+	return bResult;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IPickup::ApplyAccuracy(TVector& vDir, float fAccuracy) // FUNCTION: SHH 0x10434cd0
+{
+	float fSpread;
+	float fInaccuracy;
+	ICharacter* pCharacter = CharacterOwner();
+	if (!pCharacter)
+		return;
+	else if (pCharacter == TGO::GetPlayer())
+		fSpread = 0.05f;
+	else
+		fSpread = 0.55f;
+
+	fAccuracy = MathRange(fAccuracy, 0.0f, 1.0f);
+	if (fAccuracy == 1.0f)
+		return;
+	fInaccuracy = 1.0f - fAccuracy;
+	vDir.x += fInaccuracy * fSpread * TGO::RandUnit();
+	vDir.y += fInaccuracy * fSpread * TGO::RandUnit();
+	vDir.z += fInaccuracy * fSpread * TGO::RandUnit();
+	vDir.Normalize();
 }
 
 // FUNCTION: SHH 0x10438050 ?GetTypeInfo@?$TScriptDefTemplate@UIPickup@@@@UAE?AUTTypeInfoPrim@@XZ

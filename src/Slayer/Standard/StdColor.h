@@ -217,6 +217,11 @@ inline void TColor::Set(unsigned int col)
 	reinterpret_cast<unsigned int&>(*this) = col;
 }
 
+inline TColor::TColor(unsigned int color)
+{
+	Set(color);
+}
+
 inline bool TColor::operator!=(const TColor& pSrc) const
 {
 	return pSrc.GetUlong() != GetUlong();
@@ -312,6 +317,14 @@ inline void TRGB::Clamp() // FUNCTION: SHH 0x100f4c10
 		b = 1.0f;
 	else if (b < 0.0)
 		b = 0.0f;
+}
+
+inline TRGB& TRGB::operator*=(float fMul) // STUB: SHH 0x10e5bd30
+{
+	r *= fMul;
+	g *= fMul;
+	b *= fMul;
+	return *this;
 }
 
 inline TArchive& operator<<(TArchive& archive, TRGB& rgb) { archive << rgb.r << rgb.g << rgb.b; return archive; }

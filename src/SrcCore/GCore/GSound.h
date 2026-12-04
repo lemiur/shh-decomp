@@ -43,7 +43,7 @@ struct GSound {
 	void SetVolume(float fVolume); // gsound.cpp:416
 	void SetFadeControl(TSoundFadeCtrl* pFadeCtrl); // gsound.cpp:425
 	void SetCueAndSoundBankName(const char* szCueAndSoundBankName); // gsound.cpp:432
-	TString& GetCueAndSoundBankName();
+	TString& GetCueAndSoundBankName() { return mszCueAndSoundBankName; }
 	unsigned int GetSoundHandle() const { return mHandle; } // gsound.h:135
 	TString& GetSoundBankName() { return mszSoundBankName; }
 	TString& GetCueName() { return mszCueName; } // gsound.h:140
