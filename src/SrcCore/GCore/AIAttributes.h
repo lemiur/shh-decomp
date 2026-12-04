@@ -214,7 +214,7 @@ struct TAIAttributes
 	void Set_BlockRange(float);
 	float Get_MinDistForRangedAttacks(); // aiattributes.h:348
 	void Set_MinDistForRangedAttacks(float);
-	float Get_Accuracy(); // aiattributes.h:351
+	float Get_Accuracy() { return m_Data.m_fAccuracy; } // aiattributes.h:351
 	void Set_Accuracy(float fAccuracy) { m_Data.m_fAccuracy = fAccuracy; } // aiattributes.h:352
 	float Get_SplineGen_TanOffsetInchesPerFootPerSecond(); // aiattributes.h:358
 	void Set_SplineGen_TanOffsetInchesPerFootPerSecond(float);
@@ -252,7 +252,7 @@ struct TAIAttributes
 	void Set_MinBlockerWeight(float);
 	bool Get_CanJoinSquads(); // aiattributes.h:400
 	void Set_CanJoinSquads(bool);
-	bool Get_CanLeadSquads(); // aiattributes.h:403
+	bool Get_CanLeadSquads() { return m_Data.m_bCanLeadSquads; } // aiattributes.h:403
 	void Set_CanLeadSquads(bool);
 	EAICharClass Get_CharClass() { return static_cast<EAICharClass>(m_Data.m_eCharClass); } // aiattributes.h:406
 	void Set_CharClass(EAICharClass);

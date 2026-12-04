@@ -38,8 +38,9 @@ struct TAIDebugMgr
 	static unsigned int GetNumPaths(TAI* pAI);
 	static unsigned int GetNumPlans(TAI* pAI);
 	static unsigned int GetNumWalkable(TAI* pAI);
+	static void Update();
+	static void OnMapUnload();
 };
-
 #define AI_DEBUG_MSG(level, pAI, cat, msg) \
 	if ((TAIDebugMgr::m_nDebugLevelFlags & (level)) > 0) \
 		TAIDebugMgr::AddMessage((level), (pAI), (cat), (msg), __FILE__, __LINE__)
@@ -61,5 +62,25 @@ struct TAIDebugMsg
 	TAIDebugMsg(int nDebugLevel, TAI* pAI, char* category, char* msg, char* fileName, int lineNum);
 	TAIDebugMsg(int nDebugLevel, TAI* pAI, char* category, const TString& msg, char* fileName, int lineNum);
 	TAIDebugMsg& operator+(TString&);
+};
+enum EAIDebugLevelFlags
+{
+	AIDEBUG_FLAG_OFF = 0,
+	AIDEBUG_FLAG_SHOWGENERAL = 1,
+	AIDEBUG_FLAG_SHOWACTIONS = 2,
+	AIDEBUG_FLAG_SHOWGOALS = 4,
+	AIDEBUG_FLAG_SHOWPLANNING = 8,
+	AIDEBUG_FLAG_SHOWTARGETING = 16,
+	AIDEBUG_FLAG_SHOWSENSING = 32,
+	AIDEBUG_FLAG_SHOWASTAR = 64,
+	AIDEBUG_FLAG_DEBUGDIALOG = 128,
+	AIDEBUG_FLAG_ALL = -1,
+};
+
+enum EAIDebugRenderFlags
+{
+	AIDEBUGRND_NONE = 0,
+	AIDEBUGRND_SHOWHINTS = 1,
+	AIDEBUGRND_NAVMESH = 2,
 };
 #endif

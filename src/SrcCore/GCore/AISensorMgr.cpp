@@ -15,7 +15,7 @@ struct TAISensorBase;
 // FUNCTION: SHH 0x1060bc20 ?MoveToNewBuffer@?$TArray@PAUTAISensorBase@@@@AAEXXZ
 // FUNCTION: SHH 0x1060bcd0 ?SetAllocLength@?$TArray@PAUTAISensorBase@@@@QAEXH@Z
 // FUNCTION: SHH 0x1060be80 ?Allocate@?$TArray@PAUTAISensorBase@@@@CAPAPAUTAISensorBase@@H@Z
-
+#include "AIDatabase.h"
 template TArray<TAISensorBase*>::TArray();
 template TArray<TAISensorBase*>::~TArray();
 template void TArray<TAISensorBase*>::Clear();
@@ -31,9 +31,9 @@ template TAISensorBase** TArray<TAISensorBase*>::Allocate(int);
 
 #include "AISensorBase.h"
 #include "AIStimulusMgr.h"
-
-
-
+#include "GObjects/AI.h"
+#include "AIBrain.h"
+#include "AIMgr.h"
 TAISensorMgr::TAISensorMgr() // FUNCTION: SHH 0x1060a8e0
 	: m_pAI(0), m_iSensorToUpdate(0), m_bSensorDeleted(false), m_fStimulusListNewIterationTime(0.0), m_bDoneProcessingStimuli(true), m_nRayCastCount(0)
 {
@@ -107,37 +107,37 @@ void TAISensorMgr::Terminate() // FUNCTION: SHH 0x1060aa50
 
 
 
+TAISensorBase* TAISensorMgr::AddAISensor(EAISensorType eSensorType) // STUB: SHH 0x1060aae0
+{
+
+
+	TAISensorBase* pSensor = FindSensor(eSensorType);
+	if (pSensor)
+	{
+		pSensor->IncrementSensorRefCount();
+		return pSensor;
+	}
 
 
 
 
+	TAIDB_SensorRecord* pRecord = TAIDatabaseMgr::GetInstance()->GetSensorRecord(eSensorType);
 
 
+	if (!pRecord)
+		Warning(WARNING_Programming, TString("Record for sensor \"%s\" could not be found in the database.  Please ensure you have the latest Engine/AI folder.", TAITools::SensorTypeNameFromEnum(eSensorType)).GetBufPtr());
+	if (pRecord && pRecord->eSensorClass != SENSORTYPE_INVALID)
+	{
+		pSensor = AllocateSensor(pRecord->eSensorClass);
+		if (pSensor)
+		{
+			m_dAISensors.Add(pSensor);
+			pSensor->InitSensor(eSensorType, m_pAI);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pSensor;
+}
 
 
 
@@ -246,8 +246,14 @@ TAISensorBase* TAISensorMgr::FindSensor(EAISensorType eSensorType) // FUNCTION: 
 
 
 
+bool TAISensorMgr::UpdateSensors(bool bUpdateDistributedSensors) // STUB: SHH 0x1060aed0
+{
+	TAISensorBase* pSensor;
+	float fUpdateRate;
 
 
+	if (m_bSensorDeleted)
+	{
 
 
 
@@ -255,19 +261,32 @@ TAISensorBase* TAISensorMgr::FindSensor(EAISensorType eSensorType) // FUNCTION: 
 
 
 
+		// The loop ends at Begin(), not End(), so no sensor is ever visited; retail compiles it this way.
 
 
+		for (TAISensorBase** it = m_dAISensors.Begin(); it != m_dAISensors.Begin(); ++it)
+		{
 
 
 
+			pSensor = *it;
 
 
+			if (pSensor && pSensor->GetSensorRefCount() <= 0)
+				DeleteAISensor(pSensor->GetSensorType());
+		}
 
+		m_bSensorDeleted = false;
+	}
 
 
 
+	float fCurTime = TAITools::GetElapsedTime();
+	int nSensors = m_dAISensors.Length();
 
 
+	if (nSensors == 0)
+		return false;
 
 
 
@@ -275,77 +294,58 @@ TAISensorBase* TAISensorMgr::FindSensor(EAISensorType eSensorType) // FUNCTION: 
 
 
 
+	int iFirstSensor = m_iSensorToUpdate;
+	if (iFirstSensor >= nSensors)
+	{
+		m_iSensorToUpdate = 0;
+		iFirstSensor = 0;
+	}
 
+	bool bUpdatedDistributedSensor = false;
+	int iSensor = iFirstSensor;
 
 
 
 
 
+	while (bUpdateDistributedSensors)
+	{
+		pSensor = m_dAISensors[iSensor];
+		iSensor = (iSensor + 1) % nSensors;
 
 
 
 
+		fUpdateRate = pSensor->GetSensorUpdateRate();
+		if (fUpdateRate == 0.0f)
+		{
+			pSensor->UpdateSensor();
+		}
+		else if (!bUpdatedDistributedSensor && fCurTime >= pSensor->GetNextSensorUpdateTime())
+		{
+			bUpdatedDistributedSensor = pSensor->UpdateSensor();
+			pSensor->SetNextSensorUpdateTime(fCurTime + fUpdateRate);
+			if (bUpdatedDistributedSensor)
+				m_iSensorToUpdate = iSensor;
+		}
 
 
 
 
+		if (iSensor == iFirstSensor)
+			break;
+	}
 
 
 
 
 
 
+	m_pAI->GetBrain()->Set_LastSensorUpdateTime(TAIMgr::GetElapsedTime());
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bUpdatedDistributedSensor;
+}
 
 
 
@@ -462,3 +462,4 @@ void TAISensorMgr::IncrementRayCastCount() // FUNCTION: SHH 0x1060b260
 
 
 
+// STUB: SHH 0x1060b4e0 ??_ETAISensorMgr@@UAEPAXI@Z

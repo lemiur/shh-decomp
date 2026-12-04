@@ -338,7 +338,13 @@ public:
 	void Set_HitCountBeforeBlocking(int count) { m_nHitCountBeforeBlocking = count; }
 	void Set_BlockCount(int count) { m_nBlockCount = count; }
 	void Set_HitCountBeforeBlowback(int count) { m_nHitCountBeforeBlowback = count; }
+	void Set_LastStickPressTime(float fTime) { m_fLastStickPressTime = fTime; }
+	void Set_LastSensorUpdateTime(float fTime) { m_fLastSensorUpdateTime = fTime; }
 }; // sizeof 0x2C0
+
+
+
+
 
 
 
