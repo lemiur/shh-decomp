@@ -124,174 +124,174 @@ bool TCine_Event::IsValidEvent(int nEventType) // FUNCTION: SHH 0x10776e30
 		(nEventType > InstantBegin && nEventType < InstantEnd) ||
 		(nEventType > ScrollingTextureBegin && nEventType < ScrollingTextureEnd);
 }
+TCine_Event* TCine_Event::NewEvent(int nEventType) // STUB: SHH 0x10776ea0 // The switch and assert agree, but retail has a larger frame around the allocation calls.
+{
+	TCine_Event* pEvent = 0;
+	switch (nEventType)
+	{ // Legacy IDs share the same allocation paths.
+	case 1:
+	case 1001:
+		pEvent = TCine_Position::Alloc();
+		break;
 
 
+	case 2:
+	case 1002:
+		pEvent = TCine_Rotation::Alloc();
+		break;
 
 
+	case 9:
+	case 1009:
+		pEvent = TCine_LocalRotation::Alloc();
+		break;
 
 
+	case 8:
+	case 1008:
+		pEvent = TCine_Scale::Alloc();
+		break;
 
 
+	case -1:
+	case 20001:
+		pEvent = TCine_Trigger::Alloc();
+		break;
 
 
+	case -2:
+	case 20002:
+		pEvent = TCine_SequenceTrigger::Alloc();
+		break;
 
 
+	case -3:
+	case 10001:
+		pEvent = TCine_AnimationTrigger::Alloc();
+		break;
 
 
+	case -4:
+	case 20003:
+		pEvent = TCine_FacialTrigger::Alloc();
+		break;
 
 
+	case -7:
+	case 20006:
+		pEvent = TCine_FacialTriggerExt::Alloc();
+		break;
 
 
+	case 3:
+	case 1003:
+		pEvent = TCine_FOV::Alloc();
+		break;
 
 
+	case 6:
+	case 1006:
+		pEvent = TCine_TimeScale::Alloc();
+		break;
 
 
+	case 7:
+	case 1007:
+		pEvent = TCine_Alpha::Alloc();
+		break;
 
 
+	case 4:
+	case 1004:
+		pEvent = TCine_Fade::Alloc();
+		break;
 
 
+	case 5:
+	case 1005:
+		pEvent = TCine_LookAt::Alloc();
+		break;
 
 
+	case -5:
+	case 20004:
+		pEvent = TCine_CharInterpReset::Alloc();
+		break;
 
 
+	case -6:
+	case 20005:
+		pEvent = TCine_Dialog::Alloc();
+		break;
 
 
+	case -8:
+	case 20007:
+		pEvent = TCine_Ghost::Alloc();
+		break;
 
 
+	case 20008:
+		pEvent = TCine_SequenceSwitch::Alloc();
+		break;
 
 
+	default:
+		ASSERTMSG(false, "Invalid cinematic event!");
+		break;
 
 
+	case 30001:
+		pEvent = TCine_DiffusePosition::Alloc();
+		break;
 
+	case 30002:
+		pEvent = TCine_DiffuseRotation::Alloc();
+		break;
 
+	case 30003:
+		pEvent = TCine_DiffuseScale::Alloc();
+		break;
 
+	case 30004:
+		pEvent = TCine_SpecularPosition::Alloc();
+		break;
 
+	case 30005:
+		pEvent = TCine_SpecularRotation::Alloc();
+		break;
 
+	case 30006:
+		pEvent = TCine_SpecularScale::Alloc();
+		break;
 
+	case 30007:
+		pEvent = TCine_NormalPosition::Alloc();
+		break;
 
+	case 30008:
+		pEvent = TCine_NormalRotation::Alloc();
+		break;
 
+	case 30009:
+		pEvent = TCine_NormalScale::Alloc();
+		break;
 
+	case 30010:
+		pEvent = TCine_AlphaPosition::Alloc();
+		break;
 
+	case 30011:
+		pEvent = TCine_AlphaRotation::Alloc();
+		break;
 
+	case 30012:
+		pEvent = TCine_AlphaScale::Alloc();
 
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pEvent;
+}
 
 
 TFactoryBase* TCine_Event::GetFactoryBase() // FUNCTION: SHH 0x10777260
@@ -1626,30 +1626,30 @@ TCine_FacialTriggerExt::TCine_FacialTriggerExt() // STUB: SHH 0x1077aba0 // Bloc
 	m_nPriorityEyes = m_nPriorityEyebrows = m_nPriorityEyeballs = m_nPriorityMouth = 5;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TCine_FacialTriggerExt::TCine_FacialTriggerExt(const TCine_FacialTriggerExt& aCineTrigger) // FUNCTION: SHH 0x1077ad60
+	: TPropertyDef<TCine_FacialTriggerExt, TCine_Instant>(aCineTrigger)
+{
+	m_strEyes = aCineTrigger.m_strEyes;
+	m_strEyeballs = aCineTrigger.m_strEyeballs;
+	m_strEyebrows = aCineTrigger.m_strEyebrows;
+	m_strMouth = aCineTrigger.m_strMouth;
+	m_fTweenEyes = aCineTrigger.m_fTweenEyes;
+	m_fTweenEyeballs = aCineTrigger.m_fTweenEyeballs;
+	m_fTweenEyebrows = aCineTrigger.m_fTweenEyebrows;
+	m_fTweenMouth = aCineTrigger.m_fTweenMouth;
+	m_fHoldEyes = aCineTrigger.m_fHoldEyes;
+	m_fHoldEyeballs = aCineTrigger.m_fHoldEyeballs;
+	m_fHoldEyebrows = aCineTrigger.m_fHoldEyebrows;
+	m_fHoldMouth = aCineTrigger.m_fHoldMouth;
+	m_fWeightEyes = aCineTrigger.m_fWeightEyes;
+	m_fWeightEyeballs = aCineTrigger.m_fWeightEyeballs;
+	m_fWeightEyebrows = aCineTrigger.m_fWeightEyebrows;
+	m_fWeightMouth = aCineTrigger.m_fWeightMouth;
+	m_nPriorityEyes = aCineTrigger.m_nPriorityEyes;
+	m_nPriorityEyeballs = aCineTrigger.m_nPriorityEyeballs;
+	m_nPriorityEyebrows = aCineTrigger.m_nPriorityEyebrows;
+	m_nPriorityMouth = aCineTrigger.m_nPriorityMouth;
+}
 
 
 
@@ -1736,38 +1736,38 @@ bool TCine_FacialTriggerExt::DoEvent(IObject* pOwner, float fBeginTime, float fE
 	return false;
 }
 
+bool TCine_FacialTriggerExt::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077b330
+{
+	bool bEqual = false;
+	TCine_FacialTriggerExt* pTrigger = rtti_cast<TCine_FacialTriggerExt>(pEvent);
 
+	if (pTrigger
+		&& StrICmp(*pTrigger->m_strEyebrows, *m_strEyebrows) == 0
+		&& StrICmp(*pTrigger->m_strEyeballs, *m_strEyeballs) == 0
+		&& StrICmp(*pTrigger->m_strEyes, *m_strEyes) == 0
+		&& StrICmp(*pTrigger->m_strMouth, *m_strMouth) == 0
+		&& pTrigger->m_fTweenEyeballs == m_fTweenEyeballs
+		&& pTrigger->m_fTweenEyebrows == m_fTweenEyebrows
+		&& pTrigger->m_fTweenEyes == m_fTweenEyes
+		&& pTrigger->m_fTweenMouth == m_fTweenMouth
+		&& pTrigger->m_fHoldEyeballs == m_fHoldEyeballs
+		&& pTrigger->m_fHoldEyebrows == m_fHoldEyebrows
+		&& pTrigger->m_fHoldEyes == m_fHoldEyes
+		&& pTrigger->m_fHoldMouth == m_fHoldMouth
+		&& pTrigger->m_fWeightEyeballs == m_fWeightEyeballs
+		&& pTrigger->m_fWeightEyebrows == m_fWeightEyebrows
+		&& pTrigger->m_fWeightEyes == m_fWeightEyes
+		&& pTrigger->m_fWeightMouth == m_fWeightMouth
+		&& pTrigger->m_nPriorityEyeballs == m_nPriorityEyeballs
+		&& pTrigger->m_nPriorityEyebrows == m_nPriorityEyebrows
+		&& pTrigger->m_nPriorityEyes == m_nPriorityEyes
+		&& pTrigger->m_nPriorityMouth == m_nPriorityMouth)
+	{
+		bEqual = true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bEqual;
+}
 
 
 

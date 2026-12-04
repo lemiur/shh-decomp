@@ -22,12 +22,12 @@ struct TTagList
 #include "IStreamedCinematicManager.h"
 #include "ICharacter.h"
 #include "InstanceManager.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
+#include "StdIDString.hpp"
 // GLOBAL: SHH 0x11a729c0
 TFeedbackEngine g_feedbackEngine;
-
-
-
-
+#include "StdIDString.hpp"
 
 
 
@@ -159,19 +159,19 @@ TFeedbackEngine g_feedbackEngine;
 
 
 
-// void TFeedbackEngine::GetColorStrings(TArray<TColorString>& dStrings, const int max, const float maxElapsed) // STUB: SHH 0x10121850 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
+void TFeedbackEngine::GetColorStrings(TArray<TColorString>& dStrings, const int max, const float maxElapsed) // STUB: SHH 0x10121850 // The lower-bound clamp chooses the opposite branch order.
+{
+	float currentTime = TGO::GetTotalElapsedGameTime();
+	int count = m_dEntries.Length();
+	for (unsigned int i = max == 0 ? 0 : MMax(count - max, 0); i < count; ++i)
+	{
+		const TFeedbackEntry& entry = m_dEntries[i];
+		if (maxElapsed == 0.0 || currentTime - static_cast<double>(maxElapsed) < entry.m_timeAdded)
+		{
+			dStrings.Add(entry.m_colorString);
+		}
+	}
+}
 
 
 
@@ -470,11 +470,11 @@ bool TDialogueCameraFuncAdaptor_Default::IsHudType(int thread) // FUNCTION: SHH 
 
 
 
-// localization::TText TDialogueLine::GetLocalizedText() // STUB: SHH 0x101230d0 // The retail body remains to reconstruct.
-
-
-
-
+localization::TText TDialogueLine::GetLocalizedText() // FUNCTION: SHH 0x101230d0
+{
+	localization::TText text = IStandard->base.pIF->pStringTable->GetLocalText(TIDString(*SoundName), 3);
+	return text;
+}
 
 
 
@@ -1660,18 +1660,18 @@ int TDialogueEngine::IsObjectTalking(IObject* pObject) // FUNCTION: SHH 0x101273
 
 
 
-// void TDialogueEngine::StopTrivialDialogLines(unsigned int killPriority) // STUB: SHH 0x10127740 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
+void TDialogueEngine::StopTrivialDialogLines(unsigned int killPriority) // FUNCTION: SHH 0x10127740
+{
+	for (int i = Playing.Length() - 1; i >= 0; --i)
+	{
+		if (Lines[Playing[i].Index].Priority >= killPriority)
+		{
+			StopLine(i, true);
+			StopThread(i);
+			Playing.Remove(i);
+		}
+	}
+}
 
 
 

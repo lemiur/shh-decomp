@@ -270,19 +270,19 @@ void TDialogueTreeConversation::SerializePersistentData(TArchive& archive) // FU
 }
 
 
+void TDialogueTreeConversation::Play() // FUNCTION: SHH 0x10d40520
+{
+	if (IsPlaying())
+		return;
 
+	IObject* pSpeaker = TGO::Interface_DialogueEngine()->GetActorFromTag(m_speakerTag);
+	TString listenerTag;
 
+	if (m_speakerTag.IsEmpty())
+		TGO::Interface_DialogueEngine()->SetDialogueTreeActive(true);
 
-
-
-
-
-
-
-
-
-
-
+	m_playingThread = TGO::Interface_DialogueEngine()->PlayDialog(pSpeaker, m_dialogueType, m_dialogueTag, listenerTag, m_speakerTag, m_lineID);
+}
 
 
 

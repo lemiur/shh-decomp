@@ -754,12 +754,12 @@ TCinEvent_TextureSwap::TCinEvent_TextureSwap() : m_TextureNdx(0), m_MaterialNdx(
 
 
 
-
-
-
-
-
-
+void TCinEvent_TextureSwap::PreCache(IStreamedCinematicManager* pCine) // STUB: SHH 0x1074c620 // The resource-manager receiver and filename unwind use different stack slots.
+{
+	TFileName fileName(m_TextureName, LOWERCASE);
+	TResourceManager* pResourceManager = StdGetInterface()->base.pIF->pRes;
+	m_TextureHandle.m_pResBase = pResourceManager->PreCache(TIDString(fileName.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE, 0);
+}
 
 
 
@@ -1358,7 +1358,7 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 
 // STUB: SHH 0x1074c1c0 ?Event_Trigger@TCinEvent_ShowMaterial@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 // STUB: SHH 0x1074c4e0 ?Init@TCinEvent_TextureSwap@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
-// STUB: SHH 0x1074c620 ?PreCache@TCinEvent_TextureSwap@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
+
 
 // STUB: SHH 0x1074c770 ?Event_Trigger@TCinEvent_TextureSwap@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
 

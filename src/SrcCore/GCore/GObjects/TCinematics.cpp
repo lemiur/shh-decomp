@@ -280,32 +280,32 @@ TCinematic* TCinematics::GetCinematic(int nIndex) // FUNCTION: SHH 0x107b1e90
 	return m_aCinematicList[nIndex];
 }
 
+int TCinematics::Find(const char* pszItem) // FUNCTION: SHH 0x107b1ec0
+{
+	int nIndex = -1;
+	const char* pszName = pszItem;
+	if (!StrLen(pszItem))
+	{
+		if (m_aCinematicList.Length() == 1)
+			nIndex = 0;
+		else
+			pszName = "Default";
+	}
 
-// STUB: SHH 0x107b1ec0 ?Find@TCinematics@@QAEHPBD@Z // Retail compares the protected TString directly. Recover its original access path.
+	if (nIndex == -1)
+	{
+		for (int i = 0, count = m_aCinematicList.Length(); i < count; ++i)
+		{
+			if (m_aCinematicList[i]->m_strName == pszName)
+			{
+				nIndex = i;
+				break;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return nIndex;
+}
 
 
 

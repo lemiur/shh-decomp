@@ -2,7 +2,7 @@
 #include "GObjects/DialogueEngine.h"
 #include "StdDynArray.hpp"
 #include "GObjects/ICharacter.h"
-
+#include "GObjects/GameCharState.h"
 // Name inferred from the dialogue hit checks.
 static const double DIALOGUE_HEAVY_HIT_DAMAGE = 35.0;
 #include "GObjects/AI.h"
@@ -730,12 +730,12 @@ bool TDialogueEngine::FHE(ICharacter* p) // FUNCTION: SHH 0x10146f70
 
 
 
-
-
-
-
-
-
+bool TDialogueEngine::BAT(ICharacter* p) // FUNCTION: SHH 0x10146f80
+{
+	// The flag name is inferred from the battle dialogue transition.
+	enum { BATTLE_CATEGORY = 7 };
+	return p->GetEnemy(false) && p->pState->IsCurCategory(BATTLE_CATEGORY) && !p->DLG.m_lastCategory.IsSet(BATTLE_CATEGORY);
+}
 
 
 
@@ -794,15 +794,15 @@ bool TDialogueEngine::GPI(ICharacter* p) // FUNCTION: SHH 0x101470a0
 
 
 
-
-
-
-
-
-
-
-
-
+bool TDialogueEngine::KIL(ICharacter* p) // FUNCTION: SHH 0x101470b0
+{
+	if (p->DLG.OldCommand != "KIL" && (gPlayer->m_health.isDead || gPlayer->IsDeathInitiated()) && p == gPlayer->GetEnemy(false))
+	{
+		p->DLG.Command = "KIL";
+		return true;
+	}
+	return false;
+}
 
 
 

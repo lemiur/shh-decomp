@@ -8,10 +8,10 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../../Slayer/StdGlobal/StdGlobalStream.h"
-
-
-
-
+#include "CommandManager.h"
+#include "ICharacter.h"
+#include "ILetterBox.h"
+#include "../TGCoreInterface.h"
 
 
 
@@ -381,39 +381,39 @@ bool ICutscene::StopCutsceneButDontStopCin() // FUNCTION: SHH 0x1075fb00
 
 	return false;
 }
+void ICutscene::DoStart() // FUNCTION: SHH 0x1075fb30
+{
+	if (TGO::PlayCinematics())
+	{
+		s_bAllowCombat = m_bAllowCombat;
+		s_bLastCutsceneWasSkipped = false;
+		SetCurrent(this);
 
+		// The flag names are inferred from their effects.
+		enum { CUTSCENE_HIDE_HUD = 0x1, CUTSCENE_USE_LETTERBOX = 0x2 };
+		if (m_aFlags & CUTSCENE_HIDE_HUD)
+			TGO::EnableHUD(false);
+		if (m_aFlags & CUTSCENE_USE_LETTERBOX)
+			static_cast<ILetterBox*>(ILetterBox::GetSingleton())->Activate(true, m_fLetterBoxCloseTime, m_fLetterBoxClosePercentage);
 
+		TArray<IObject*> players;
+		TGCoreInterface::GetGCoreInterface()->Query_Players(players);
+		for (int i = 0; i < players.Length(); ++i)
+		{
+			ICharacter* pCharacter = rtti_cast<ICharacter>(players[i]);
+			if (pCharacter)
+			{
+				static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(
+					static_cast<unsigned char>(pCharacter->inputId), true, true);
+			}
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_nState = CUTSCENE_PLAYING;
+		static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->Event_CutsceneStart(this);
+		m_fElapsed = 0.0f;
+		UpdateHeldItem(true);
+	}
+}
 
 
 

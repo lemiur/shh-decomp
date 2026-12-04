@@ -113,11 +113,11 @@ template TProperty_GroupList<TMovieMesh>* rtti_cast<TProperty_GroupList<TMovieMe
 
 INSTANCE_IMPLEMENT(IMovieTrigger, ITrigger) // FUNCTION: SHH 0x10373910 // FUNCTION: SHH 0x10373920 // FUNCTION: SHH 0x10373930 // FUNCTION: SHH 0x10373940 // FUNCTION: SHH 0x10373950
 
-TMovieMesh::TMovieMesh() // STUB: SHH 0x10373990
+TMovieMesh::TMovieMesh() // FUNCTION: SHH 0x10373990
 {
 	m_textureIndex = 0;
 	if (TGO::RunningEditor())
-		m_dMeshNameList.Add(TString("None"));
+		m_dMeshNameList.Add("None");
 }
 
 void TMovieMesh::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10373c70
