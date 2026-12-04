@@ -191,7 +191,7 @@ struct TSplineCR {
 	unsigned int NumSegments(); // shv_ipointspline.h:303
 	unsigned int NumCombinedSegments() { return m_numCombinedSegments; } // shv_ipointspline.h:304
 	unsigned int CalculateNumCombinedSegments(); // shv_ipointspline.cpp:1766
-	bool IsSplineValid(); // shv_ipointspline.h:306
+	bool IsSplineValid() { return m_dpControlPoints.Length() >= 4; } // shv_ipointspline.h:306
 	void Deviation(float time, float& DeviationUp, float& DeviationDown, float& DeviationRight, float& DeviationLeft); // shv_ipointspline.cpp:1743
 	TVector GenerateRandomPoint(float time); // shv_ipointspline.cpp:1782
 	TControlPoint GenerateRandomControlPoint(float time); // shv_ipointspline.cpp:1799

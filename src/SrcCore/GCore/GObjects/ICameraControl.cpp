@@ -35,7 +35,7 @@
 // FUNCTION: SHH 0x104a96b0 ?Erase@?$TArray@PAUTCameraControlComponentBase@@@@QAEXPAPAUTCameraControlComponentBase@@0@Z
 // FUNCTION: SHH 0x104a9a00 ?Erase@?$TArray@UTFileName@@@@QAEXPAUTFileName@@0@Z
 // FUNCTION: SHH 0x104a9f30 ??$Add@PBQAUTCameraControlComponentBase@@@?$TArray@PAUTCameraControlComponentBase@@@@QAEXPBQAUTCameraControlComponentBase@@0@Z
-
+#include "IScreenShake.h"
 template TArray<ICameraControl*>::TArray();
 template TArray<ICameraControl*>::~TArray();
 template void TArray<ICameraControl*>::Clear();
@@ -1210,29 +1210,29 @@ float ICameraControlManager::GetFOV() // FUNCTION: SHH 0x104931e0
 
 
 
+void ICameraControlManager::AddScreenShake(IScreenShake* pShake) // FUNCTION: SHH 0x10493240
+{
+
+	if (pShake)
+	{
+		m_activeScreenShakes.Add(pShake);
+	}
+}
 
 
 
 
+void ICameraControlManager::RemoveScreenShake(IScreenShake* pShake) // FUNCTION: SHH 0x104932d0
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pShake)
+	{
+		if (m_activeScreenShakes.Contains(pShake))
+		{
+			m_activeScreenShakes.RemoveItem(pShake);
+		}
+	}
+}
 
 
 
@@ -3198,7 +3198,7 @@ template IInstance* TScriptDefTemplate<ICameraControlManager>::CreateDefaultInst
 // FUNCTION: SHH 0x104a6970 ??0TEnemyFocus@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x104aa6c0 ??_G?$TScriptDefTemplate@UICameraControlManager@@@@UAEPAXI@Z
 
-// STUB: SHH 0x104a15a0 ?Insert@?$TArray@UTActiveCameraControl@@@@QAEPAUTActiveCameraControl@@PAU2@ABU2@@Z // The shared TArray declaration lacks the retail insertion signature.
+// FUNCTION: SHH 0x104a15a0 ?Insert@?$TArray@UTActiveCameraControl@@@@QAEPAUTActiveCameraControl@@PAU2@ABU2@@Z
 template TActiveCameraControl* TArray<TActiveCameraControl>::Insert(TActiveCameraControl*, const TActiveCameraControl&);
 // FUNCTION: SHH 0x104a4ab0 ??0TActiveCameraControl@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x104a1ed0 ??1?$TStack@PBD@@UAE@XZ

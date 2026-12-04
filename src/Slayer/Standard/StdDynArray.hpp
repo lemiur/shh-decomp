@@ -414,31 +414,31 @@ void TArray<T>::Add(Iterator first, Iterator last)
 		Add(*first);
 }
 
+template <class T>
+T* TArray<T>::Insert(T* where, T const& value)
+{
+	Managed_Register();
+	ASSERTMSG(where || !Begin(), "Invalid insert iterator, try using InsertAtIndex");
 
+	int index = where - Begin();
+	if (Mem_IsInLevelHeap() && index < nItem && type_utils<T>::IsPtrType() && Mem_DataIsInGlobalHeap(pData) && !type_utils<T>::IsInGlobalHeap(value))
+	{
+		MoveToNewBuffer();
+		where = Begin() + index;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	T element(value);
+	int offset = where - Begin();
+	if (Length() == Capacity())
+	{
+		Expand();
+	}
+	where = Begin() + offset;
+	opt::MoveBackwards(where, End(), End() + 1);
+	new (where) T(element);
+	++nItem;
+	return where;
+}
 
 
 

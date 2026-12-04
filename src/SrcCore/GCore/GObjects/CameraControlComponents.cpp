@@ -2209,7 +2209,7 @@ void TCameraControlBlender::Tick(float elapsed) // FUNCTION: SHH 0x1047b0c0
 
 }
 
-void TCameraControlBlender::Set(TInterpTime& time, ICameraControl* from, ICameraControl* to, TCamData& current) // STUB: SHH 0x1047b130 // Awaiting the project relocation comparison.
+void TCameraControlBlender::Set(TInterpTime& time, ICameraControl* from, ICameraControl* to, TCamData& current) // FUNCTION: SHH 0x1047b130
 {
 	m_bCacheActive = m_bActive && m_elapsed != 0.0;
 	if (m_bCacheActive)
