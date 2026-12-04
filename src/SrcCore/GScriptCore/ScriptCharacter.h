@@ -188,7 +188,7 @@ struct TScriptCharacter : public TRTTI
 	TCharScriptData* m_scriptData;
 	static int s_currentSlot;
 	virtual ~TScriptCharacter();
-protected:
+protected: scripting::TStickyCapsule* GetStickyCapDef(const TIDString& name);
 	virtual void Setup(ICharacter* owner);
 	virtual void InitCollision();
 	virtual void InitStickyCapsules();
@@ -218,7 +218,7 @@ public:
 	void OverrideSequence(short original, short override, short& overrideVar);
 	short GetSeqIndex(scripting::TSequence* seqPtr) const;
 	scripting::TSequence* FindSequence(const char* seqName) const; scripting::TSequence* FindSequence(const TIDString& seqName) const;
-	int FindSequenceIndex(const char* seqName) const;
+	int FindSequenceIndex(const char* seqName) const; const TCollisionDef* FindCollisionDef(const TIDString& name) const; const TStickyCapsule* FindStickyCapDef(const TIDString& name) const;
 private:
 	bool LoadAnimations();
 	bool LoadScriptBoundAnimations();
