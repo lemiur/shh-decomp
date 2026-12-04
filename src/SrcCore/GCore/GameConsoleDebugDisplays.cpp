@@ -56,8 +56,8 @@ bool TConsoleDebugDisplayStreaming::s_forceRender;
 TStreamingBucketSizeMeter TConsoleDebugDisplayStreaming::s_SizeMeters[16];
 // GLOBAL: SHH 0x11a73250
 TArray<TConsoleDebugDisplayDamage::TDamageInfo> TConsoleDebugDisplayDamage::m_dInfo;
-
-
+#include "gameexec.h"
+#include "GameUI.h"
 
 
 
@@ -599,35 +599,35 @@ void TConsoleDebugDisplayCollision::Show() // FUNCTION: SHH 0x1015a610 // Verify
 
 
 
+int CompareCharacterDistance(IObject* const* p1, IObject* const* p2) // FUNCTION: SHH 0x1015aef0
+{
+
+	TVector center;
+	if (TGO::GetPlayer())
+		center = TGO::GetPlayer()->Mtx_GetWorld().rl;
+	else
+		center = TVector(0.0f, 0.0f, 0.0f);
+	float fDist1 = ((*p1)->Mtx_GetWorld().rl - center).LengthSquared();
+	float fDist2 = ((*p2)->Mtx_GetWorld().rl - center).LengthSquared();
+	return static_cast<int>(fDist1 - fDist2);
+}
 
 
 
+int CompareCharacterDistanceToCamera(IObject* const* p1, IObject* const* p2) // FUNCTION: SHH 0x1015aff0
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TVector center;
+	if (TGO::GetCamera())
+		center = TGO::GetCamera()->Mtx_GetWorld().rl;
+	else if (TGO::GetPlayer())
+		center = TGO::GetPlayer()->Mtx_GetWorld().rl;
+	else
+		center = TVector(0.0f, 0.0f, 0.0f);
+	float fDist1 = ((*p1)->Mtx_GetWorld().rl - center).LengthSquared();
+	float fDist2 = ((*p2)->Mtx_GetWorld().rl - center).LengthSquared();
+	return static_cast<int>(fDist1 - fDist2);
+}
 
 
 
@@ -3140,27 +3140,27 @@ void TConsoleDebugDisplayTimer::AccumulateTimerValue(TTimer* pMgr, TArray<float>
 		AccumulateTimerValue(pChild, dTime);
 	}
 }
+void AdjustPeak(float time, float& peakTime, float& peakFallOff) // FUNCTION: SHH 0x10198020
+{
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (time > peakTime)
+	{
+		peakTime = time;
+		peakFallOff = 0.0f;
+	}
+	else if (time < peakTime)
+	{
+		peakFallOff += 2.0 / gGame->m_pUI->frameQueueDisplay_Full;
+		if (peakFallOff > 2.0)
+		{
+			peakTime -= peakFallOff - 2.0;
+			if (peakTime < time)
+				peakTime = time;
+		}
+	}
+}
 
 
 
@@ -10546,16 +10546,16 @@ TConsoleDebugDisplaySound::TSoundDebugCurrentReverbPresetElement::TSoundDebugCur
 	m_Prefix = "Current Preset: ";
 }
 
+void TConsoleDebugDisplaySound::TSoundDebugCurrentReverbPresetElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x1018ad90
+{
+	int nPreset = TSoundAPI::GetSingleton()->GetReverbPreset();
+	if (nPreset >= 0)
+		m_Text = TSoundAPI::GetSingleton()->GetReverbPresetName(nPreset);
+	else
+		m_Text = "<none>";
 
-
-
-
-
-
-
-
-
-
+	TSoundDebugTextElement::Draw(bActive, vPosition, vTextExtents, nSkipLines, nMaxLines, nProcessedLines, vDrawExtents);
+}
 
 
 
@@ -11254,8 +11254,8 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 
 // STUB: SHH 0x1015a670 ?DrawDebugInfo@TConsoleDebugDisplayCollision@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the renderer debug flags and collision-section display calls.
-// STUB: SHH 0x1015aef0 ?CompareCharacterDistance@@YAHPBQAUIObject@@0@Z // Needs reconstruction of the retail body and its call sites.
-// STUB: SHH 0x1015aff0 ?CompareCharacterDistanceToCamera@@YAHPBQAUIObject@@0@Z // Needs reconstruction of the retail body and its call sites.
+
+
 // STUB: SHH 0x1015b120 ?DrawDebugInfo@TConsoleDebugDisplayActiveCharacters@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x1015b740 ?Tick@TConsoleDebugDisplayActiveFX@@SAXM@Z // Needs the retail frame update and state changes.
 // STUB: SHH 0x1015bb20 ?DrawDebugInfo@TConsoleDebugDisplayActiveFX@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
@@ -11458,7 +11458,7 @@ void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::Draw(bool bActive, co
 
 // STUB: SHH 0x1018ac40 ?ProcessInput@TSoundDebugReverbPresetElement@TConsoleDebugDisplaySound@@UAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
 
-// STUB: SHH 0x1018ad90 ?Draw@TSoundDebugCurrentReverbPresetElement@TConsoleDebugDisplaySound@@UAEX_NABUTVector2@@1AAH22AAU3@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
+
 
 // STUB: SHH 0x1018ae40 ?GetList@TSoundDebugSettingsElement@TConsoleDebugDisplaySound@@UBEXAAU?$TArray@UTString@@@@@Z // Needs the template instantiation or its original call site.
 
@@ -11498,7 +11498,7 @@ void TConsoleDebugDisplaySound::TSoundDebugActiveSoundsElement::GetList(TArray<T
 // FUNCTION: SHH 0x10197f20 ?GetTypeName@TConsoleDebugDisplayTimer@@UAEPBDXZ
 // FUNCTION: SHH 0x10197f40 ??_GTConsoleDebugDisplayTimer@@UAEPAXI@Z
 // FUNCTION: SHH 0x10197f80 ??1TConsoleDebugDisplayTimer@@UAE@XZ
-// STUB: SHH 0x10198020 ?AdjustPeak@@YAXMAAM0@Z // Needs the original inline body or an emitting use in this unit.
+
 // FUNCTION: SHH 0x10198130 ?GetTypeInfo@TConsoleDebugDisplayBoneUpdateInfo@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10198160 ?IsTypeOf@TConsoleDebugDisplayBoneUpdateInfo@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101981e0 ?GetParentTypeInfo@TConsoleDebugDisplayBoneUpdateInfo@@UBE?AUTTypeInfoPrim@@XZ
