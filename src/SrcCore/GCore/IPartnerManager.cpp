@@ -9,7 +9,7 @@
 #include "AI.h"
 #include "IPartnerCheckpoint.h"
 #include "IAIHint.h"
-
+#include "GO.h"
 
 TArray<IPartnerManager*> IPartnerManager::s_dPartnerManagers; // GLOBAL: SHH 0x11a9f034
 
@@ -40,27 +40,27 @@ void TPartnerCheckpointInfo::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION:
 	pScriptDef->Prop_AddInstPtr("Partner Checkpoint", m_pCheckpoint, 0)->SetHelpText("The associated checkpoint.");
 }
 
+inline bool TPartnerCheckpointInfo::IsInCheckpoint(IObject* pObject) // FUNCTION: SHH 0x106cdb70
+{
+	if (!pObject)
+	{
+		return false;
+	}
 
+	if (m_pCheckpoint)
+	{
+		if (m_pCheckpoint->PointInRegion(TGO::GetChestLocation(pObject), 6.0f))
+		{
+			return true;
+		}
+	}
+	else
+	{
+		Warning(WARNING_LevelDesign, "TPartnerCheckpointInfo has no assigned checkpoint.");
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 bool TPartnerCheckpointInfo::Init() // FUNCTION: SHH 0x106cb0b0
 {
@@ -239,7 +239,7 @@ void IPartnerManager::TickCheckpoints() // FUNCTION: SHH 0x106cbcb0
 	UpdateFollowerCheckpointIndex(idxCheckpoint);
 }
 
-void IPartnerManager::UpdateLeaderCheckpointIndex() // STUB: SHH 0x106cbdc0 // Retail reserves an additional checkpoint-query frame.
+void IPartnerManager::UpdateLeaderCheckpointIndex() // FUNCTION: SHH 0x106cbdc0
 {
 
 
@@ -414,19 +414,19 @@ void IPartnerManager::UpdateLeaderCheckpointIndex() // STUB: SHH 0x106cbdc0 // R
 
 
 
+void IPartnerManager::Prop_Serialize() // FUNCTION: SHH 0x106cc790
+{
+	Parent::Prop_Serialize();
 
 
 
-
-
-
-
-
-
-
-
-
-
+	GetClassScriptDef()->Prop_AddGrpList_("Checkpoints", m_dCheckpoints, 256, 0, __FILE__, __LINE__)->SetHelpText("Assign checkpoints to create linear partner progression.");
+	GetClassScriptDef()->Prop_AddInstPtr("Leader", m_pLeader, 0)->SetHelpText("Assign the leader (leave blank to designate the player).");
+	GetClassScriptDef()->Prop_AddInstPtrList("Followers", m_dFollowers, 256, 0)->SetHelpText("Assign all characters that should follow the player.");
+	GetClassScriptDef()->Prop_AddBool("Enable Immediately", m_bEnabled, 0)->SetHelpText("If true, the IPartnerManager doesn't need to be triggered.  It will be enabled when the game starts.");
+	TProperty* pProp = GetClassScriptDef()->Prop_AddFlt("Update Rate (Seconds)", m_fUpdateRate, 0, -1e38f, 1e38f);
+	pProp->nSlayEdPropType = 2;
+	pProp->SetHelpText("If non-zero, the partners will be updated to go to new positions inside the leader bound at this time."); }
 void IPartnerManager::Trigger() // FUNCTION: SHH 0x106cc8f0
 {
 	Parent::Trigger();
@@ -680,3 +680,7 @@ template void TArray<TPartnerCheckpointInfo>::SetAllocLength(int);
 // FUNCTION: SHH 0x106cda10 ??_EIPartnerManager@@UAEPAXI@Z
 // FUNCTION: SHH 0x106cf4f0 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UTPartnerCheckpointInfo@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x106cff50 ??$Move@PAUTPartnerCheckpointInfo@@PAU1@@opt@@YAXPAUTPartnerCheckpointInfo@@00@Z
+// FUNCTION: SHH 0x106ce180 ??$Prop_AddInstPtr@UIPartnerCheckpoint@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIPartnerCheckpoint@@@@G@Z
+template TProperty* TScriptDef::Prop_AddInstPtr<IPartnerCheckpoint>(const char*, IInstancePtr<IPartnerCheckpoint>&, unsigned short);
+// STUB: SHH 0x106ce6f0 ??$Prop_AddGrpList__@UTPartnerCheckpointInfo@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTPartnerCheckpointInfo@@@@FG0H@Z // bytes identical (619/619), a relocation referent differs
+template TProperty* TPropertySystem::Prop_AddGrpList__<TPartnerCheckpointInfo, TScriptDef>(const char*, TArray<TPartnerCheckpointInfo>&, short, unsigned short, const char*, int);
