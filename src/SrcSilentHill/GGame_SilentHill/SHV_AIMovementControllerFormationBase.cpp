@@ -775,7 +775,7 @@ void TAIMovementControllerFormationBase::NotifyBypassed() // FUNCTION: SHH 0x10e
 
 
 
-bool TAIMovementControllerFormationBase::VerifyBestLeader(TAI* pAI) // STUB: SHH 0x10e09390 // TFormationSector::IsSet compiles to neg/sbb here; retail tests 0 < (m_flags & flag). Local slots also differ.
+bool TAIMovementControllerFormationBase::VerifyBestLeader(TAI* pAI) // FUNCTION: SHH 0x10e09390
 {
 	TAISquad* pSquad = pAI->GetCurrentSquad();
 	if (!pSquad)
@@ -787,17 +787,17 @@ bool TAIMovementControllerFormationBase::VerifyBestLeader(TAI* pAI) // STUB: SHH
 
 
 
-	const TArray<TAI*>& dMembers = pSquad->GetSquadMembers();
-	const TVector& vLeaderDest = pAI->GetBrain()->Get_DestPos();
+	const TArray<TAI*>& dSquadMembers = pSquad->GetSquadMembers();
+	const TVector& vDest = pAI->GetBrain()->Get_DestPos();
 	float fBestDist = FLT_MAX;
 
 	TAI* pBestLeader = NULL;
+	TAI* const* ppMember;
 
 
 
 
-
-	for (TAI* const* ppMember = dMembers.Begin(); ppMember != dMembers.End(); ++ppMember)
+	for (ppMember = dSquadMembers.Begin(); ppMember != dSquadMembers.End(); ++ppMember)
 	{
 
 
@@ -811,7 +811,7 @@ bool TAIMovementControllerFormationBase::VerifyBestLeader(TAI* pAI) // STUB: SHH
 
 
 
-		if (!IsValidParticipant(pMember, vLeaderDest))
+		if (!IsValidParticipant(pMember, vDest))
 			continue;
 		if (m_dFormationSectors.At(0).IsSet(0x20) && pMember != pSquad->GetSquadLeader()) // NOTE: the flag name is not recorded.
 			continue;
