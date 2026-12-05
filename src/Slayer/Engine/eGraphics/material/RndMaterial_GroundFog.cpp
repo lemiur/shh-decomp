@@ -4,6 +4,13 @@
 #include "../Geometry/RndRenderable.h"
 #include "../platform_specific/dx9/RndDriver_DX9.hpp"
 #include "RndMaterial.hpp"
+#include "../VisualHints/RndVisualHint_AddLight.h"
+#include "../VisualHints/RndVisualHint_Texture.h"
+#include "../VisualHints/RndVisualHint_Tint.h"
+#include "../VisualHints/RndVisualHint_UVMod.h"
+#include "../VisualHints/RndVisualHint_GroundFogHole.h"
+#include "../Scene/RndCamera.hpp"
+#include "../system/RndDisplayManager.h"
 
 
 
@@ -257,6 +264,13 @@ void TRndMaterial_GroundFog::DetachFromRenderable(TRndRenderable* pRenderable) /
 
 
 
+inline void TRndMaterial_GroundFog::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x1109cd10
+{
+#define RND_VISUALHINT_PROCESS_GROUNDFOG
+#include "RndVisualHintProcess.hpp"
+#undef RND_VISUALHINT_PROCESS_GROUNDFOG
+}
+
 void TRndMaterial_GroundFog::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1109c220
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
@@ -294,7 +308,6 @@ void TRndMaterial_GroundFog::Render(TRndRenderable* pRenderable) // FUNCTION: SH
 // STUB: SHH 0x1109b430 ?Enable@TRndMaterial_GroundFog@@UAEXXZ // EnableCommon and the inline state setters need their retail public declarations.
 // FUNCTION: SHH 0x1109cc40 ??_ETRndMaterial_GroundFog@@UAEPAXI@Z
 // STUB: SHH 0x1109cc80 ?SetDepthTexture@TRndDriver@@SAXIPAUTRndTexture@@_N@Z // The DX9 depth sampler needs the original texture and sampler-state inline definitions.
-// STUB: SHH 0x1109cd10 ?ProcessVisualHints@TRndMaterial_GroundFog@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The shared DX9 dispatch needs typed light, tint, and texture hint payloads and state setters.
 // FUNCTION: SHH 0x1109a500 static LoadMaterialShaders
 // FUNCTION: SHH 0x1109b0a0 static UnloadMaterialShaders
 // FUNCTION: SHH 0x1109c330 static SetMaterialShaders

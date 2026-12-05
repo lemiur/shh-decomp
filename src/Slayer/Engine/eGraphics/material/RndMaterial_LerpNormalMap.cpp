@@ -3,9 +3,15 @@
 #include "../Geometry/RndRenderable.h"
 #include "RndMaterialShaders_DX9.hpp"
 #include "../Geometry/RndRenderable.h"
-// STUB: SHH 0x110b23e0 ?ProcessVisualHints@TRndMaterial_LerpNormalMap@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // DX9 visual-hint payloads and their state setters need typed reconstruction.
 #include "../platform_specific/dx9/RndDriver_DX9.hpp"
 #include "RndMaterial.hpp"
+#include "../VisualHints/RndVisualHint_AddLight.h"
+#include "../VisualHints/RndVisualHint_Texture.h"
+#include "../VisualHints/RndVisualHint_Tint.h"
+#include "../VisualHints/RndVisualHint_UVMod.h"
+#include "../VisualHints/RndVisualHint_Lerp.h"
+#include "../Scene/RndCamera.hpp"
+#include "../system/RndDisplayManager.h"
 
 
 
@@ -192,6 +198,13 @@ void TRndMaterial_LerpNormalMap::DetachFromRenderable(TRndRenderable* pRenderabl
 
 
 
+
+inline void TRndMaterial_LerpNormalMap::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110b23e0
+{
+#define RND_VISUALHINT_PROCESS_LERP
+#include "RndVisualHintProcess.hpp"
+#undef RND_VISUALHINT_PROCESS_LERP
+}
 
 void TRndMaterial_LerpNormalMap::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110b1b20
 {

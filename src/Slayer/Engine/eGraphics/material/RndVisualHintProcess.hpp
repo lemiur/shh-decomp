@@ -3,6 +3,12 @@
 // the debug render modes to the light counts and the final tint, and uploads the shader constants they feed.
 
 	enum { PS_FINAL_TINT = 2, PS_FINAL_ADD = 3, PS_LIGHT_COUNTS = 4, PS_AMBIENT_TINT = 96, PS_AMBIENT_ADD = 97, VS_AMBIENT_NODE = 8, VS_UV_MATRIX = 195 };
+#ifdef RND_VISUALHINT_PROCESS_LERP
+	float lerpValue = m_initialLerp;
+#endif
+#ifdef RND_VISUALHINT_PROCESS_LERPMASK
+	float lerpValues[2] = { m_lerpThresholdMinRange[0], m_lerpThresholdMinRange[1] };
+#endif
 	TRndColor* pAmbientTint = TRndMaterial::s_ambientTint;
 	TRndColor* pFinalTint = TRndMaterial::s_finalTint;
 	const TRndColor* pAmbientNode = TRndMaterial::s_ambientNode;
@@ -59,8 +65,39 @@
 				if (pTextureHint->m_samplerIndex == 0)
 					pTexture = pTextureHint->m_pTexture;
 			}
+#ifdef RND_VISUALHINT_PROCESS_TEXTUREREADMASK
+			TRndDriver::SetPixelShaderConstant(110, &pTextureHint->m_textureReadMask.r, 0, 1, 1);
+			m_textureReadMaskWasHinted = true;
+#endif
 			break;
 		}
+#ifdef RND_VISUALHINT_PROCESS_LERP
+		case RND_VISUALHINT_LERP:
+		{
+			TRndVisualHint_Lerp* pLerpHint = static_cast<TRndVisualHint_Lerp*>(pHint);
+			lerpValue = pLerpHint->m_percentile;
+			break;
+		}
+#endif
+#ifdef RND_VISUALHINT_PROCESS_LERPMASK
+		case RND_VISUALHINT_LERP:
+		{
+			ProcessLerpVisualHint(pHint, lerpValues);
+			break;
+		}
+#endif
+#ifdef RND_VISUALHINT_PROCESS_GROUNDFOG
+		case RND_VISUALHINT_GROUND_FOG_HOLE:
+		{
+			TRndVisualHint_GroundFogHole* pHole = static_cast<TRndVisualHint_GroundFogHole*>(pHint);
+			m_x = pHole->x;
+			m_y = pHole->y;
+			m_size = pHole->size;
+			m_rotation = pHole->rotation;
+			m_heightFieldDepthScale = pHole->heightFieldDepthScale;
+			break;
+		}
+#endif
 		}
 		pHint = pHint->m_pNext;
 	}
@@ -216,3 +253,9 @@
 
 	TRndDriver::SetTexture(0, pTexture.GetPtr());
 	TRndMaterial::s_pLastTexture = pTexture.GetPtr();
+#ifdef RND_VISUALHINT_PROCESS_LERP
+	TRndDriver::SetPixelShaderConstant(112, &lerpValue, 0, 1, 1);
+#endif
+#ifdef RND_VISUALHINT_PROCESS_LERPMASK
+	TRndDriver::SetPixelShaderConstant(113, lerpValues, 0, 1, 1);
+#endif

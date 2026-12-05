@@ -5,6 +5,12 @@
 #include "../platform_specific/dx9/RndDriver_DX9.hpp"
 #include "RndMaterial.hpp"
 #include "../VisualHints/RndVisualHint_Lerp.h"
+#include "../VisualHints/RndVisualHint_AddLight.h"
+#include "../VisualHints/RndVisualHint_Texture.h"
+#include "../VisualHints/RndVisualHint_Tint.h"
+#include "../VisualHints/RndVisualHint_UVMod.h"
+#include "../Scene/RndCamera.hpp"
+#include "../system/RndDisplayManager.h"
 
 
 
@@ -270,6 +276,13 @@ inline void TRndMaterial_LerpMaskNormalMap::ProcessLerpVisualHint(TRndVisualHint
 
 
 
+inline void TRndMaterial_LerpMaskNormalMap::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110a5d90
+{
+#define RND_VISUALHINT_PROCESS_LERPMASK
+#include "RndVisualHintProcess.hpp"
+#undef RND_VISUALHINT_PROCESS_LERPMASK
+}
+
 inline void TRndMaterial_LerpMaskNormalMap::ProcessVisualHintsShadowPass(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110a7260
 {
 	float lerpValues[2] = { m_lerpThresholdMinRange[0], m_lerpThresholdMinRange[1] };
@@ -332,7 +345,6 @@ void TRndMaterial_LerpMaskNormalMap::Render(TRndRenderable* pRenderable) // FUNC
 
 
 // FUNCTION: SHH 0x110a5d50 ??_ETRndMaterial_LerpMaskNormalMap@@UAEPAXI@Z
-// STUB: SHH 0x110a5d90 ?ProcessVisualHints@TRndMaterial_LerpMaskNormalMap@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The shared DX9 dispatch needs typed light, tint, and texture hint payloads and state setters.
 // FUNCTION: SHH 0x110a3c10 static LoadMaterialShaders
 // FUNCTION: SHH 0x110a47b0 static UnloadMaterialShaders
 // FUNCTION: SHH 0x110a54e0 static SetMaterialShaders
