@@ -142,7 +142,7 @@ struct TCameraInterpPRF {
     void Init(TCameraPRF& start, TCameraPRF& end, TINTERPTYPE type, float duration); // tcamerainterp.cpp:251
     void SetEnd(TCameraPRF&);
     void SetStart(TCameraPRF&);
-    void Tick(float elapsed); // tcamerainterp.h:146
+    void Tick(float elapsed) { m_elapsed += elapsed; } // tcamerainterp.h:146
     float GetInterp() const; // tcamerainterp.h:147
     void Get(TCameraPRF& out) const; // tcamerainterp.cpp:260
     void GetMat(TMatrix4& out) const; // tcamerainterp.cpp:267
