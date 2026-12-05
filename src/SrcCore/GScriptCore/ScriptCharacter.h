@@ -216,7 +216,7 @@ public:
 	void Cleanup(); TIDString GetCharacterVariationName(int targetID); bool Weapon_CanInHandAutoFire(); const scripting::TScriptCharacterInfo* GetClassInfo() const { return m_classInfo; } const TArray<TString>& GetClassificationList() const { return m_classifications; } bool SetCharacterVariation(TIDString variationName, int targetID);
 	void OverrideSequence(short original, short override);
 	void OverrideSequence(short original, short override, short& overrideVar); void RestoreOverriddenSequence(short seqIndex);
-	short GetSeqIndex(scripting::TSequence* seqPtr) const;
+	short GetSeqIndex(scripting::TSequence* seqPtr) const; bool IsTweening(int slot) const { return m_frameManagers[slot].IsTweening(); }
 	scripting::TSequence* FindSequence(const char* seqName) const; scripting::TSequence* FindSequence(const TIDString& seqName) const;
 	int FindSequenceIndex(const char* seqName) const; const TCollisionDef* FindCollisionDef(const TIDString& name) const; const TStickyCapsule* FindStickyCapDef(const TIDString& name) const;
 private:

@@ -20,8 +20,8 @@
 #include "../IContainmentRegion.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalResource.h"
-
-
+#include "GameCharState.h"
+#include "../../GScriptCore/ScriptCharacter.h"
 
 
 // GLOBAL: SHH 0x11a91a88
@@ -746,7 +746,7 @@ void TSpawnLocation::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10263
 
 
 
-bool TSpawnLocation::TestTemplate(TCharacterTemplate* pTemplate, bool bOnlyUseExclusiveCharacter, bool bSpawnOnscreenOK) // STUB: SHH 0x10263e30 // Code agrees except the radius MMax: retail has the if/else body (an extra jmp), StdMathTrig.h has a ternary.
+bool TSpawnLocation::TestTemplate(TCharacterTemplate* pTemplate, bool bOnlyUseExclusiveCharacter, bool bSpawnOnscreenOK) // STUB: SHH 0x10263e30 // Code agrees except the radius MMax: retail has the if/else body (an extra jmp), StdMathTrig.h has a ternary; with MathMax (if/else) retail still copies the result into radius before the call and ours passes the return slot.
 {
 	if (m_bDisabled)
 		return false;
@@ -2221,27 +2221,27 @@ void ICharacterManager::ReceiveCommand(ECharManCommand command, float minActive,
 
 
 
-// STUB: SHH 0x10269e60 ?ScoreCharacter@ICharacterManager@@QAEMPAUICharacter@@@Z // Recover the PC character scoring inputs and virtual call boundaries.
+float ICharacterManager::ScoreCharacter(ICharacter* pCharacter) // STUB: SHH 0x10269e60
+{
+	float score = 0.0f;
 
+	if (!pCharacter->pState->IsCurCategory(12) || pCharacter->m_script->IsTweening(0))
+		return score;
 
+	float distance = (pCharacter->Mtx_GetPosition() - TGO::GetPlayer()->Mtx_GetPosition()).Length();
+	if (distance < 100.0)
+		return score;
 
+	score += MathMin(50.0f, distance * 0.05f);
 
+	if (GetAverageVelocity().LengthSquared() < 10.0)
+		score += 20.0;
 
+	if (!TGO::WasRenderedThisFrame(pCharacter))
+		score += 10.0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return score;
+}
 
 
 
