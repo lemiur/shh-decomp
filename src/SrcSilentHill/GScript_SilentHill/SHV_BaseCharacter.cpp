@@ -110,26 +110,27 @@ void char_script_BaseCharacter::AddStates() // FUNCTION: SHH 0x10abfdd0
 	TScriptState_interaction<char_script_BaseCharacter>* new_state_interaction = new TScriptState_interaction<char_script_BaseCharacter>(this); AddState(new_state_interaction);
 
 }
-void char_script_BaseCharacter::PreCache() // STUB: SHH 0x10abfe80
+void char_script_BaseCharacter::PreCache() // FUNCTION: SHH 0x10abfe80
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
-	// statement
-	// statement
+	c.SoundPreCache("Alex_Dodge_Water");
+	c.SoundPreCache("hit_weapon_splash");
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_BLOOD_IMPACT_STAB01"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_BLOOD_TEAR01"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_BLOOD_REMOVE01"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_DUST_BODY_FALL-LG"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LEAVES_TRELLIS01"));
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_WATER_WALK_SPLASH"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_WATER_RUN_SPLASH"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_WATER_ROLL_SPLASH"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_WATER_BODY_FALL-LG"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_WATER_ROLL_SPLASH02"));
 
-	// statement
-	// statement
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_DUST_HUMAN_DODGE_ROLL"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_DUST_HUMAN_BODY_FALL"));
 
 
 
@@ -139,71 +140,71 @@ void char_script_BaseCharacter::PreCache() // STUB: SHH 0x10abfe80
 
 
 
-	// statement
+	c.AnimCam_PreCache("CAM_ALX_OnBack_Recovery_180");
 
 
-	// statement
+	c.AnimCam_PreCache("CAM_Asph_Finisher");
 
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("GA_ALX_Knife_FRL_Finisher_CAM");
+	c.AnimCam_PreCache("GA_ALX_Pipe_FRL_Finisher_CAM");
+	c.AnimCam_PreCache("GR_ALX_Saw_FRL_LSide_Finisher_CAM");
+	c.AnimCam_PreCache("GA_ALX_Axe_FRL_Finisher_Cam");
+	c.AnimCam_PreCache("GA_FRL_ArmMaul_Finisher_CAM");
+	c.AnimCam_PreCache("GA_FRL_ArmMaul_DeathIdle_CAM");
+	c.AnimCam_PreCache("GA_FRL_ArmMaul_KnockOff_CAM");
+	c.AnimCam_PreCache("GA_FRL_ArmMaul_Pounce_CAM");
+	c.AnimCam_PreCache("GA_FRL_ArmMaul_Shake_CAM");
+	c.AnimCam_PreCache("GA_FRL_ArmMaul_ShakeHit_CAM");
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("GA_FRL_FrontMaul_DeathIdle_CAM");
+	c.AnimCam_PreCache("GA_FRL_FrontMaul_Finisher_CAM");
+	c.AnimCam_PreCache("GA_FRL_FrontMaul_KnockOff_CAM");
+	c.AnimCam_PreCache("GA_FRL_FrontMaul_Pounce_CAM");
+	c.AnimCam_PreCache("GA_FRL_FrontMaul_Shake_CAM");
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("GA_FRL_BackMaul_Dismount_CAM");
+	c.AnimCam_PreCache("GA_FRL_BackMaul_Finisher_CAM");
+	c.AnimCam_PreCache("GA_FRL_BackMaul_Pounce_CAM");
+	c.AnimCam_PreCache("GA_FRL_BackMaul_Shake_CAM");
+	c.AnimCam_PreCache("GA_FRL_BackMaul_DeathIdle_CAM");
 
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("GA_AHD_Choke_Finisher_CAM");
+	c.AnimCam_PreCache("GA_AHD_Choke_DeathIdle_CAM");
+	c.AnimCam_PreCache("GA_AHD_Choke_Grab_CAM");
+	c.AnimCam_PreCache("GA_AHD_Choke_Hold_CAM");
+	c.AnimCam_PreCache("GA_AHD_Choke_Release_CAM");
+	c.AnimCam_PreCache("GA_ALX_Knife_AHD_Finisher_CAM");
+	c.AnimCam_PreCache("GA_ALX_Pipe_AHD_Finisher_Cam");
+	c.AnimCam_PreCache("GA_ALX_Axe_AHD_Finisher_CAM");
+	c.AnimCam_PreCache("GA_ALX_Saw_AHD_Finisher_Cam");
 
 
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("GA_ALXNDL_Knife_Fnish_CAM");
+	c.AnimCam_PreCache("GA_ALXNDL_Pipe_Finish_CAM");
+	c.AnimCam_PreCache("GA_ALXNDL_Axe_Finish_CAM");
 
 
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("Cam_alx_knife_nrs_finisher");
+	c.AnimCam_PreCache("Cam_alx_pipe_nrs_finisher");
+	c.AnimCam_PreCache("Cam_Axe_NRS_Finisher");
+	c.AnimCam_PreCache("Cam_alx_saw_nrs_finisher");
 
 
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("ga_alx_knife_sam_finisher_cam");
+	c.AnimCam_PreCache("GA_ALX_Pipe_SAM_Finisher_CAM");
+	c.AnimCam_PreCache("GA_ALX_Axe_SAM_Finisher_CAM");
 
 
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("Cam_alx_knife_smg_finisher");
+	c.AnimCam_PreCache("Cam_alx_pipe_smg_finisher");
+	c.AnimCam_PreCache("Cam_alx_axe_smg_finisher");
 
 
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("GA_ALX_Knife_ODR_Finisher_CAM");
+	c.AnimCam_PreCache("GA_ALX_Pipe_ODR_Finisher_CAM");
+	c.AnimCam_PreCache("GA_ALX_Axe_ODR_Finisher_CAM");
 
 
 
@@ -214,60 +215,60 @@ void char_script_BaseCharacter::PreCache() // STUB: SHH 0x10abfe80
 
 
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("ims_alx_vault_cam");
+	c.AnimCam_PreCache("ims_alx_lever_pull_cam");
+	c.AnimCam_PreCache("IMS_ALX_ElecLever_Pull_cam");
+	c.AnimCam_PreCache("ims_alx_gap_6ft_jump_cam");
+	c.AnimCam_PreCache("ims_alx_push_4fth_6ft_cam");
+	c.AnimCam_PreCache("ims_alx_push_fearreact_cam");
+	c.AnimCam_PreCache("ims_alx_crouch_cam");
+	c.AnimCam_PreCache("ims_helldoor_alx_openin_cam");
+	c.AnimCam_PreCache("ims_alx_hole_bunnyreach_cam");
+	c.AnimCam_PreCache("ims_alx_hole_struggle_cam");
+	c.AnimCam_PreCache("ims_alx_hole_strug_bunnysucc_cam");
+	c.AnimCam_PreCache("ims_alx_hole_strug_fail1_cam");
+	c.AnimCam_PreCache("ims_alx_hole_strug_succ_cam");
+	c.AnimCam_PreCache("ims_alx_hole_reach_cam");
+	c.AnimCam_PreCache("ims_alx_hole_strug_keysucc_cam");
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("ims_alx_ledge_8ft_down_cam");
+	c.AnimCam_PreCache("ims_alx_ledge_8ft_up_cam");
+	c.AnimCam_PreCache("ims_alx_ledge_12ft_down_cam");
+	c.AnimCam_PreCache("ims_alx_ledge_12ft_down_v2_cam");
+	c.AnimCam_PreCache("ims_alx_ladder_12ft_climbdown_cam");
+	c.AnimCam_PreCache("ims_alx_ladder_12ft_climbup_cam");
+	c.AnimCam_PreCache("ims_alx_ladder_20ft_climbdown_cam");
+	c.AnimCam_PreCache("ims_alx_ladder_20ft_climbup_cam");
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("ims_alx_fleshwall_in_cam");
+	c.AnimCam_PreCache("IMS_ALX_FleshWall_Tug_CAM");
+	c.AnimCam_PreCache("IMS_ALX_FleshWall_Struggle_CAM");
+	c.AnimCam_PreCache("ims_alx_fleshwall_cut_cam");
+	c.AnimCam_PreCache("ims_alx_fleshwall_idle_cam");
+	c.AnimCam_PreCache("ims_alx_fleshwall_out_cam");
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("IMS_ALX_Pry_In_Cam");
+	c.AnimCam_PreCache("IMS_ALX_Pry_Tug_Cam");
+	c.AnimCam_PreCache("IMS_ALX_Pry_Cam");
+	c.AnimCam_PreCache("IMS_ALX_Pry_Struggle_Cam");
+	c.AnimCam_PreCache("IMS_ALX_Pry_Idle_Cam");
+	c.AnimCam_PreCache("IMS_ALX_Pry_Out_Cam");
 
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("IMS_BoardedDoor_Idle_Cam");
+	c.AnimCam_PreCache("IMS_BoardedDoor_Swing1_Cam");
+	c.AnimCam_PreCache("IMS_BoardedDoor_Swing2_Cam");
+	c.AnimCam_PreCache("IMS_BoardedDoor_Swing3_Cam");
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("ims_alx_weakwall_in_cam");
+	c.AnimCam_PreCache("ims_alx_weakwall_idle_cam");
+	c.AnimCam_PreCache("ims_alx_weakwall_tug_cam");
+	c.AnimCam_PreCache("ims_alx_weakwall_struggle_cam");
+	c.AnimCam_PreCache("ims_alx_weakwall_break_cam");
+	c.AnimCam_PreCache("ims_alx_weakwall_out_cam");
 
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("cam_ims_gurney_struggle_idle");
+	c.AnimCam_PreCache("CAM_IMS_Gurney_Struggle");
+	c.AnimCam_PreCache("cam_ims_gurney_struggle_suc");
 
 
 
@@ -281,23 +282,22 @@ void char_script_BaseCharacter::PreCache() // STUB: SHH 0x10abfe80
 
 
 
-	// statement
+	c.AnimCam_PreCache("CAM_IMS_Squeeze_Through_Short");
 
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("IMS_ALX_Dagger_Cam");
+	c.AnimCam_PreCache("ims_alx_elevator_buttonpush_CAM");
+	c.AnimCam_PreCache("IMS_TortureChairS1_Drill_Cam");
+	c.AnimCam_PreCache("IMS_TortureChairS1_Struggle_Cam");
+	c.AnimCam_PreCache("IMS_TortureChairS2_Loose_Cam");
+	c.AnimCam_PreCache("IMS_TortureChairS2_Win_Cam");
+	c.AnimCam_PreCache("IMS_NMD_Turn_CAM");
+	c.AnimCam_PreCache("IMS_NMD_Out_CAM");
 
-	// statement
-	// statement
-	// statement
-	// statement
-
+	c.AnimCam_PreCache("alx_r4_highfu_cam");
+	c.AnimCam_PreCache("alx_r4_highb_cam");
+	c.AnimCam_PreCache("alx_d_onback_cam");
+	c.AnimCam_PreCache("alx_d_onfront_cam");
 }
 void char_script_BaseCharacter::InitScript() // STUB: SHH 0x10ac07d0
 {
@@ -2677,119 +2677,119 @@ void char_script_BaseCharacter::Nav_UpdateFootsteps() // FUNCTION: SHH 0x10accf9
 
 
 
-void char_script_BaseCharacter::Nav_UpdateStickControl() // STUB: SHH 0x10acd0b0
+void char_script_BaseCharacter::Nav_UpdateStickControl() // FUNCTION: SHH 0x10acd0b0
 {
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	const bool bBumpAllowNav = c.bBump_DetectionAllowed ? c.bBump_AllowNav : 1;
+	float rStickSpeed = bBumpAllowNav ? c.replicatedControls.ctrlSpeed : 0.0f;
+	bool bStickInNavState = bBumpAllowNav ? !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : false;
+	float rStickSpeedMin = c.Default_Stick_Min;
+	float rStickSpeedMax = c.Default_Stick_Max;
+	float rAnimSpeedMin = 0.0f;
+	float rAnimSpeedMax = 0.0f;
+	if ((c.nav_State == 5 || c.nav_State == 6 || c.nav_State == 7) && !bStickInNavState && c.Player_Controlled())
+	{
+		rStickSpeed = c.replicatedControls.ctrlCameraSpeed;
+		bStickInNavState = !(c.replicatedControls.ctrlCameraSpeed <= 0.1f);
+	}
+	switch (c.nav_State)
+	{
+	case 3:
+		bStickInNavState = c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max;
+	case 2:
+		rStickSpeedMin = c.Walk_Stick_Min; rStickSpeedMax = c.Run_Stick_Max;
+		rAnimSpeedMin = c.Walk_Anim_Speed_Min; rAnimSpeedMax = c.Run_Anim_Speed_Max;
+		break;
+	case 6:
+		rAnimSpeedMin = c.Stalk_Anim_Speed_Min; rAnimSpeedMax = c.Stalk_Anim_Speed_Max;
+		break;
+	case 7:
+		rAnimSpeedMin = c.Precision_Anim_Speed_Min;
+		rAnimSpeedMax = c.Precision_Anim_Speed_Max;
+		break;
+	case 4: rAnimSpeedMin = c.Splash_Anim_Speed_Min; rAnimSpeedMax = c.Splash_Anim_Speed_Max; break;
+	case 5: rAnimSpeedMin = c.Wade_Anim_Speed_Min; rAnimSpeedMax = c.Wade_Anim_Speed_Max; break;
+	default:
+		ASSERT(0);
+		break;
+	}
+	if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 2)
+	{
+		if (c.nav_State == 3)
+		{
+			rAnimSpeedMin = c.Walk_Anim_Speed_Min;
+			rAnimSpeedMax = 1.5f;
+		}
+		else if (c.nav_State == 2)
+		{
+			rAnimSpeedMin = c.Walk_Anim_Speed_Min;
+			rAnimSpeedMax = c.Walk_Anim_Speed_Max;
+		}
+	}
 
 
 
 
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
+	const bool bStickInIdle = c.replicatedControls.ctrlSpeed == 0.0 && c.bBump_AllowNav;
+	if (c.replicatedControls.ctrlCameraSpeed != 0.0 || !bStickInIdle || c.rLastNavX != 0.0 || c.rLastNavX != 0.0)
+	{
+		const float rAnimSpeed = bStickInNavState ? rStickSpeed : MathMax(MathAbs(c.rLastNavX), MathAbs(c.rLastNavZ));
+		const float rAnimScale = (rAnimSpeed - rStickSpeedMin) / (rStickSpeedMax - rStickSpeedMin);
+		c.Anim_SetSpeed(rAnimSpeedMin + (rAnimSpeedMax - rAnimSpeedMin) * rAnimScale, 0);
+	}
+	else if (c.bIdleStalkTransition)
+	{
+		c.Anim_SetSpeed(1.25f, 0);
+	}
+	else
+	{
+		c.Anim_SetSpeed(1.0f, 0);
+	}
+	if (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6)
+	{
+		if (c.fStickyTimer > 0.0)
+			c.fStickyTimer -= c.GetElapsed();
+		c.rangedTarget = Weapon_GetCharacterUnderCursor(2);
+	}
+	else
+	{
+		c.rangedTarget = 0;
+		c.fStickyTimer = 0.0f;
+	}
+	c.Nav_UpdateRotation();
+	if (!(c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6))
+		c.Nav_UpdateBlendRatio();
 
 
-	// statement
-
-	// statement
 
 
-	// statement
 
 
-	// statement
 
 
-	// statement
-	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
 
 
@@ -3477,20 +3477,20 @@ void char_script_BaseCharacter::Melee_WallHitDebug_Set(const TVector& vFrom, con
 
 
 
-void char_script_BaseCharacter::Melee_WallHitDebug_Update() // STUB: SHH 0x10ad0d60
+void char_script_BaseCharacter::Melee_WallHitDebug_Update() // FUNCTION: SHH 0x10ad0d60
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	if (c.bHit_1)
+		c.ScriptDebug_Barbell(c.vHitFrom_1, c.vHitTo_1, 0.5f, TRGB(0.0f, 0.0f, 1.0f), TRGB(1.0f, 0.0f, 0.0f), TRGB(1.0f, 0.0f, 0.0f));
+	if (c.bHit_2)
+		c.ScriptDebug_Barbell(c.vHitFrom_2, c.vHitTo_2, 0.5f, TRGB(0.0f, 0.0f, 1.0f), TRGB(1.0f, 0.0f, 0.0f), TRGB(1.0f, 0.0f, 0.0f));
+	if (c.bHit_3)
+		c.ScriptDebug_Barbell(c.vHitFrom_3, c.vHitTo_3, 0.5f, TRGB(0.0f, 0.0f, 1.0f), TRGB(1.0f, 0.0f, 0.0f), TRGB(1.0f, 0.0f, 0.0f));
+	if (c.bHit_4)
+		c.ScriptDebug_Barbell(c.vHitFrom_4, c.vHitTo_4, 0.5f, TRGB(0.0f, 0.0f, 1.0f), TRGB(1.0f, 0.0f, 0.0f), TRGB(1.0f, 0.0f, 0.0f));
+	if (c.bHit_5)
+		c.ScriptDebug_Barbell(c.vHitFrom_5, c.vHitTo_5, 0.5f, TRGB(0.0f, 0.0f, 1.0f), TRGB(1.0f, 0.0f, 0.0f), TRGB(1.0f, 0.0f, 0.0f));
 }
 
 
@@ -3836,38 +3836,71 @@ int char_script_BaseCharacter::GetSwarmCombatStatus(int SwarmID) // FUNCTION: SH
 
 
 
-bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // STUB: SHH 0x10ad3250
+bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // FUNCTION: SHH 0x10ad3250
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
+	if (iTarget == 0 || bCharType <= 0 || bCharType >= 6)
+		return false;
 
+	// Original dead local kept by /Od: iCharID is computed and unused (branches test iTarget directly).
+	const int iCharID = (iTarget > 0) ? iTarget : c.GetID();
+	bool bCharTypeMatches = false;
 
-	// statement
-	// statement
+	switch (bCharType)
+	{
+	case 1:
+		if (iTarget > 0)
+			bCharTypeMatches = (c.GetCharacterClass(iTarget) == CHARCLASS_Elle || c.GetCharacterClass(iTarget) == CHARCLASS_Sheriff);
+		else
+			bCharTypeMatches = (c.GetCharacterClass(0) == CHARCLASS_Elle || c.GetCharacterClass(0) == CHARCLASS_Sheriff);
+		break;
 
+	case 2:
+		if (iTarget > 0)
+			bCharTypeMatches = (c.GetCharacterClass(iTarget) == CHARCLASS_Alex || c.GetCharacterClass(iTarget) == CHARCLASS_Elle || c.GetCharacterClass(iTarget) == CHARCLASS_Mayor || c.GetCharacterClass(iTarget) == CHARCLASS_Judge || c.GetCharacterClass(iTarget) == CHARCLASS_Lillian || c.GetCharacterClass(iTarget) == CHARCLASS_Sheriff || c.GetCharacterClass(iTarget) == CHARCLASS_Doctor || c.GetCharacterClass(iTarget) == CHARCLASS_Curtis || c.GetCharacterClass(iTarget) == CHARCLASS_Joshua || c.GetCharacterClass(iTarget) == CHARCLASS_Adam || c.GetCharacterClass(iTarget) == CHARCLASS_Order);
+		else
+			bCharTypeMatches = (c.GetCharacterClass(0) == CHARCLASS_Alex || c.GetCharacterClass(0) == CHARCLASS_Elle || c.GetCharacterClass(0) == CHARCLASS_Mayor || c.GetCharacterClass(0) == CHARCLASS_Judge || c.GetCharacterClass(0) == CHARCLASS_Lillian || c.GetCharacterClass(0) == CHARCLASS_Sheriff || c.GetCharacterClass(0) == CHARCLASS_Doctor || c.GetCharacterClass(0) == CHARCLASS_Curtis || c.GetCharacterClass(0) == CHARCLASS_Joshua || c.GetCharacterClass(0) == CHARCLASS_Adam || c.GetCharacterClass(0) == CHARCLASS_Order);
+		break;
 
+	case 3:
+		if (iTarget > 0)
+			bCharTypeMatches = (c.GetCharacterClass(iTarget) == CHARCLASS_Alex || c.GetCharacterClass(iTarget) == CHARCLASS_Sheriff || c.GetCharacterClass(iTarget) == CHARCLASS_Doctor || c.GetCharacterClass(iTarget) == CHARCLASS_Curtis || c.GetCharacterClass(iTarget) == CHARCLASS_Joshua || c.GetCharacterClass(iTarget) == CHARCLASS_Adam || c.GetCharacterClass(iTarget) == CHARCLASS_Order);
+		else
+			bCharTypeMatches = (c.GetCharacterClass(0) == CHARCLASS_Alex || c.GetCharacterClass(0) == CHARCLASS_Sheriff || c.GetCharacterClass(0) == CHARCLASS_Doctor || c.GetCharacterClass(0) == CHARCLASS_Curtis || c.GetCharacterClass(0) == CHARCLASS_Joshua || c.GetCharacterClass(0) == CHARCLASS_Adam || c.GetCharacterClass(0) == CHARCLASS_Order);
+		break;
 
-	// statement
+	case 4:
+		if (iTarget > 0)
+			bCharTypeMatches = (c.GetCharacterClass(iTarget) == CHARCLASS_Elle || c.GetCharacterClass(iTarget) == CHARCLASS_Judge || c.GetCharacterClass(iTarget) == CHARCLASS_Lillian || c.GetCharacterClass(iTarget) == CHARCLASS_Mayor);
+		else
+			// Original copy-paste bug: Judge and Lillian checks pass iTarget instead of 0.
+			bCharTypeMatches = (c.GetCharacterClass(0) == CHARCLASS_Elle || c.GetCharacterClass(iTarget) == CHARCLASS_Judge || c.GetCharacterClass(iTarget) == CHARCLASS_Lillian || c.GetCharacterClass(0) == CHARCLASS_Mayor);
+		break;
 
+	case 5:
+		if (iTarget > 0)
+			bCharTypeMatches = !(c.GetCharacterClass(iTarget) == CHARCLASS_Alex || c.GetCharacterClass(iTarget) == CHARCLASS_Elle || c.GetCharacterClass(iTarget) == CHARCLASS_Mayor || c.GetCharacterClass(iTarget) == CHARCLASS_Judge || c.GetCharacterClass(iTarget) == CHARCLASS_Lillian || c.GetCharacterClass(iTarget) == CHARCLASS_Sheriff || c.GetCharacterClass(iTarget) == CHARCLASS_Doctor || c.GetCharacterClass(iTarget) == CHARCLASS_Curtis || c.GetCharacterClass(iTarget) == CHARCLASS_Joshua || c.GetCharacterClass(iTarget) == CHARCLASS_Adam || c.GetCharacterClass(iTarget) == CHARCLASS_Order);
+		else
+			bCharTypeMatches = !(c.GetCharacterClass(0) == CHARCLASS_Alex || c.GetCharacterClass(0) == CHARCLASS_Elle || c.GetCharacterClass(0) == CHARCLASS_Mayor || c.GetCharacterClass(0) == CHARCLASS_Judge || c.GetCharacterClass(0) == CHARCLASS_Lillian || c.GetCharacterClass(0) == CHARCLASS_Sheriff || c.GetCharacterClass(0) == CHARCLASS_Doctor || c.GetCharacterClass(0) == CHARCLASS_Curtis || c.GetCharacterClass(0) == CHARCLASS_Joshua || c.GetCharacterClass(0) == CHARCLASS_Adam || c.GetCharacterClass(0) == CHARCLASS_Order);
+		break;
+	}
 
-	// statement
+	return bCharTypeMatches;
 
 
 
-	// statement
 
 
-	// statement
 
 
 
 
-	// statement
 
 
 
 
 
-	// statement
 
 
 
@@ -3879,7 +3912,6 @@ bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // S
 
 
 
-	// statement
 
 
 
@@ -3893,13 +3925,11 @@ bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // S
 
 
 
-	// statement
 
 
 
 
 
-	// statement
 
 
 
@@ -3907,7 +3937,6 @@ bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // S
 
 
 
-	// statement
 
 
 
@@ -3917,31 +3946,26 @@ bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // S
 
 
 
-	// statement
 
 
 
 
 
-	// statement
 
 
 
 
-	// statement
 
 
 
 
 
 
-	// statement
 
 
 
 
 
-	// statement
 
 
 
@@ -3950,30 +3974,6 @@ bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // S
 
 
 
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
