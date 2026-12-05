@@ -2069,3 +2069,15 @@ template void TXMLPropertyFormatter::Serialize<TWeaponXMLPreCacher>(char const*,
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TWeaponXMLPreCacher>(char const*, TWeaponXMLPreCacher&, TTextReader&, TSaxParserInterface*);
 // STUB: SHH 0x1044d3b0 ??$Deserialize@UTWeaponXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTWeaponXMLPreCacher@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TWeaponXMLPreCacher>(char const*, TWeaponXMLPreCacher&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x104442d0 ??$XML_Deserialize@UIWeapon@@@TXMLDataLoader@@SA_NPBDAAUIWeapon@@ABUTFileName@@_N@Z
+template bool TXMLDataLoader::XML_Deserialize<IWeapon>(const char*, IWeapon&, const TFileName&, bool);
+// FUNCTION: SHH 0x10447000 ??$XML_DeserializeDelegate@UIWeapon@@@TXMLDataLoader@@SA_NPBDAAUIWeapon@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+template bool TXMLDataLoader::XML_DeserializeDelegate<IWeapon>(const char*, IWeapon&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+// FUNCTION: SHH 0x10447530 ??$XML_SerializeBinaryOnlyIfNeeded@UIWeapon@@@TXMLDataLoader@@SAXAAUIWeapon@@ABUTFileName@@I@Z
+template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<IWeapon>(IWeapon&, const TFileName&, unsigned int);
+// FUNCTION: SHH 0x10445320 ??$XML_Deserialize@UTWeaponXMLPreCacher@@@TXMLDataLoader@@SA_NPBDAAUTWeaponXMLPreCacher@@ABUTFileName@@_N@Z
+template bool TXMLDataLoader::XML_Deserialize<TWeaponXMLPreCacher>(const char*, TWeaponXMLPreCacher&, const TFileName&, bool);
+// FUNCTION: SHH 0x10447aa0 ??$XML_DeserializeDelegate@UTWeaponXMLPreCacher@@@TXMLDataLoader@@SA_NPBDAAUTWeaponXMLPreCacher@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+template bool TXMLDataLoader::XML_DeserializeDelegate<TWeaponXMLPreCacher>(const char*, TWeaponXMLPreCacher&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+// FUNCTION: SHH 0x10447fd0 ??$XML_SerializeBinaryOnlyIfNeeded@UTWeaponXMLPreCacher@@@TXMLDataLoader@@SAXAAUTWeaponXMLPreCacher@@ABUTFileName@@I@Z
+template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TWeaponXMLPreCacher>(TWeaponXMLPreCacher&, const TFileName&, unsigned int);
