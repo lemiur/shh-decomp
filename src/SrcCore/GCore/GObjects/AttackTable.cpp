@@ -2,17 +2,24 @@
 #include "StdDynArray.hpp"
 #include "../TGCoreInterface.h"
 #include "csvtable.h"
+#include "GO.h"
+#include "ICharacter.h"
+#include "GameCharState.h"
+#include "StdTimer.h"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdFileName.h"
 struct TItemBase;
 struct TTableField;
 unsigned int MoveCondition_Get(const char* pName); // defined later in this unit
 #include "../../GScriptCore/ScriptCharacter.h"
+#define SCRIPT_SUBCLASS_MAX 24
 // Attack-table statics at PC 0x11a9f890 (attack name) and 0x11a9fb98 (current field); LoadTable uses them too.
 // Provisional names until LoadTable is decoded.
 static const char* s_szCurrentAttack;
 static TTableField* s_pCurrentField;
 static TAttackTable* s_pTableHead;
 int s_nSubClasses;
-char s_szSubClasses[24][32];
+char s_szSubClasses[SCRIPT_SUBCLASS_MAX][32];
 static TCSVStringTable* g_pStringTable;
 // FUNCTION: SHH 0x106fb8d0
 TTableField::TTableField(const TString& _fieldName)
@@ -32,15 +39,7 @@ inline TTableField::~TTableField()
 
 
 
-
-
-
-
-
-
-
-// STUB: SHH 0x106f4b50 static ?InvalidTableEntry@@YAXABUTString@@@Z
-// The retail error formatting differs in length and referents.
+// FUNCTION: SHH 0x106f4b50 static ?InvalidTableEntry@@YAXABUTString@@@Z
 static void InvalidTableEntry(const TString& data)
 {
 	TString display;
@@ -53,7 +52,7 @@ static void InvalidTableEntry(const TString& data)
 		display = TString("Attack table error!\nInvalid attack\n");
 	}
 	display.Append(data);
-	Abort(TErrorString(display));
+	Abort(display);
 }
 // FUNCTION: SHH 0x106f9680 static ?RangeCheck@@YAXHHH@Z
 
@@ -288,7 +287,7 @@ void TItemString::Process(void* pAddress, const char* source) // FUNCTION: SHH 0
 
 
 
-// STUB: SHH 0x106fc250
+// FUNCTION: SHH 0x106fc250
 // blocked: TItemStandardFlags::Process 23.1% (390 vs 389 bytes)
 void TItemStandardFlags::Process(void* pAddress, const char* source)
 {
@@ -329,34 +328,34 @@ void TItemStandardFlags::Process(void* pAddress, const char* source)
 	{
 		if (mustContainData)
 		{
-			TString error("String value must be non-zero length");
-			InvalidTableEntry(error);
+			InvalidTableEntry("String value must be non-zero length");
 		}
 		else
 		{
-			*(unsigned int*)pAddress = 0;
+			unsigned int* addr = (unsigned int*)pAddress;
+			*addr = 0;
 			return;
 		}
 	}
-	const char* pName = source;
-	bool bNotFound = true;
+	const char* pCompare = source;
+	bool notFound = true;
 	for (int i = 0; data[i].pDesc != 0; i++)
 	{
-		if (StrICmp(data[i].pDesc, pName) == 0)
+		if (StrICmp(data[i].pDesc, pCompare) == 0)
 		{
 			*(unsigned int*)pAddress |= data[i].value;
-			bNotFound = false;
+			notFound = false;
 			break;
 		}
 	}
-	if (bNotFound)
+	if (notFound)
 	{
-		TString errorList("The state must be one of the following (case doesn't matter): ");
-		for (int j = 0; data[j].pDesc != 0; j++)
+		TString display("The state must be one of the following (case doesn't matter): ");
+		for (int i = 0; data[i].pDesc != 0; i++)
 		{
-			errorList.Append(TString("\t%s\n", data[j].pDesc));
+			display.Append(TString("\t%s\n", data[i].pDesc));
 		}
-		InvalidTableEntry(errorList);
+		InvalidTableEntry(display);
 	}
 }
 
@@ -370,52 +369,11 @@ void TItemStandardFlags::Process(void* pAddress, const char* source)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x106fc480
+// FUNCTION: SHH 0x106fc480
 // blocked: TItemRotationDir::Process 95.9% (537/537 bytes)
 void TItemRotationDir::Process(void* pAddress, const char* source)
 {
-	const char* pName;
-	TAngleLookup lookup[] =
+	TAngleLookup data[] =
 	{
 		{ "Front", 0x0 },
 		{ "FrontRight", 0x20 },
@@ -427,29 +385,29 @@ void TItemRotationDir::Process(void* pAddress, const char* source)
 		{ "FrontLeft", 0xe0 },
 		{ 0, 0 }
 	};
-	pName = source;
-	for (int i = 0; lookup[i].pDesc != 0; i++)
+	const char* pCompare = source;
+	for (int i = 0; data[i].pDesc != 0; i++)
 	{
-		if (StrICmp(lookup[i].pDesc, pName) == 0)
+		if (StrICmp(data[i].pDesc, pCompare) == 0)
 		{
-			*(unsigned char*)pAddress = lookup[i].angle;
+			*(unsigned char*)pAddress = data[i].angle;
 			return;
 		}
 	}
 	if (TOpCharArray::IsInt(source))
 	{
-		int value = AToI(source);
-		value <<= 8;
-		value /= 360;
-		while (value < 0)
+		int toInt = AToI(source);
+		toInt <<= 8;
+		toInt /= 360;
+		while (toInt < 0)
 		{
-			value += 256;
+			toInt += 256;
 		}
-		while (value > 255)
+		while (toInt > 255)
 		{
-			value -= 256;
+			toInt -= 256;
 		}
-		*(unsigned char*)pAddress = value;
+		*(unsigned char*)pAddress = toInt;
 		return;
 	}
 	if (defaultValid)
@@ -457,12 +415,14 @@ void TItemRotationDir::Process(void* pAddress, const char* source)
 		*(unsigned char*)pAddress = defaultValue;
 		return;
 	}
-	TString errorList("Your rotation angle must be a value from one of the following (case doesn't matter): ");
-	for (int i = 0; lookup[i].pDesc != 0; i++)
 	{
-		errorList.Append(TString("\t%s (angle %d)\n", lookup[i].pDesc, (int)((float)lookup[i].angle * 360.0 / 256.0)));
+		TString display("Your rotation angle must be a value from one of the following (case doesn't matter): ");
+		for (int i = 0; data[i].pDesc != 0; i++)
+		{
+			display.Append(TString("\t%s (angle %d)\n", data[i].pDesc, (int)((float)data[i].angle * 360.0 / 256.0)));
+		}
+		InvalidTableEntry(display);
 	}
-	InvalidTableEntry(errorList);
 }
 
 
@@ -480,12 +440,11 @@ void TItemRotationDir::Process(void* pAddress, const char* source)
 
 
 
-// STUB: SHH 0x106fc760
+// FUNCTION: SHH 0x106fc760
 // blocked: TItemReverseRotationDir::Process 95.9% (537/537 bytes)
 void TItemReverseRotationDir::Process(void* pAddress, const char* source)
 {
-	const char* pName;
-	TAngleLookup lookup[] =
+	TAngleLookup data[] =
 	{
 		{ "Front", 0x0 },
 		{ "FrontRight", 0xe0 },
@@ -497,29 +456,29 @@ void TItemReverseRotationDir::Process(void* pAddress, const char* source)
 		{ "FrontLeft", 0x20 },
 		{ 0, 0 }
 	};
-	pName = source;
-	for (int i = 0; lookup[i].pDesc != 0; i++)
+	const char* pCompare = source;
+	for (int i = 0; data[i].pDesc != 0; i++)
 	{
-		if (StrICmp(lookup[i].pDesc, pName) == 0)
+		if (StrICmp(data[i].pDesc, pCompare) == 0)
 		{
-			*(unsigned char*)pAddress = lookup[i].angle;
+			*(unsigned char*)pAddress = data[i].angle;
 			return;
 		}
 	}
 	if (TOpCharArray::IsInt(source))
 	{
-		int value = AToI(source);
-		value <<= 8;
-		value /= 360;
-		while (value < 0)
+		int toInt = AToI(source);
+		toInt <<= 8;
+		toInt /= 360;
+		while (toInt < 0)
 		{
-			value += 256;
+			toInt += 256;
 		}
-		while (value > 255)
+		while (toInt > 255)
 		{
-			value -= 256;
+			toInt -= 256;
 		}
-		*(unsigned char*)pAddress = value;
+		*(unsigned char*)pAddress = toInt;
 		return;
 	}
 	if (defaultValid)
@@ -527,12 +486,14 @@ void TItemReverseRotationDir::Process(void* pAddress, const char* source)
 		*(unsigned char*)pAddress = defaultValue;
 		return;
 	}
-	TString errorList("Your rotation angle must be a value from one of the following (case doesn't matter): ");
-	for (int i = 0; lookup[i].pDesc != 0; i++)
 	{
-		errorList.Append(TString("\t%s (angle %d)\n", lookup[i].pDesc, (int)((float)lookup[i].angle * 360.0 / 256.0)));
+		TString display("Your rotation angle must be a value from one of the following (case doesn't matter): ");
+		for (int i = 0; data[i].pDesc != 0; i++)
+		{
+			display.Append(TString("\t%s (angle %d)\n", data[i].pDesc, (int)((float)data[i].angle * 360.0 / 256.0)));
+		}
+		InvalidTableEntry(display);
 	}
-	InvalidTableEntry(errorList);
 }
 
 
@@ -601,7 +562,7 @@ void TItemCharState::Process(void* pAddress, const char* source)
 
 
 
-// STUB: SHH 0x106fccc0
+// FUNCTION: SHH 0x106fccc0
 // blocked: TItemCharSeqCategory::Process 14.3% (462 vs 461 bytes), EH funclet referent
 void TItemCharSeqCategory::Process(void* pAddress, const char* source)
 {
@@ -609,8 +570,7 @@ void TItemCharSeqCategory::Process(void* pAddress, const char* source)
 	{
 		if (mustContainData)
 		{
-			TString error("String value must be non-zero length");
-			InvalidTableEntry(error);
+			InvalidTableEntry("String value must be non-zero length");
 		}
 		else
 		{
@@ -618,28 +578,29 @@ void TItemCharSeqCategory::Process(void* pAddress, const char* source)
 			return;
 		}
 	}
-	unsigned int bits = TGCoreInterface::GetGCoreInterface()->SequenceCategoryToBit(source);
-	bool bNegated = false;
-	if (bits == 0 && *source == '!')
+	unsigned int cat = TGCoreInterface::GetGCoreInterface()->SequenceCategoryToBit(source);
+	bool notCat = false;
+	if (cat == 0 && *source == '!')
 	{
-		bits = TGCoreInterface::GetGCoreInterface()->SequenceCategoryToBit(source + 1);
-		bNegated = true;
+		cat = TGCoreInterface::GetGCoreInterface()->SequenceCategoryToBit(source + 1);
+		notCat = true;
 	}
-	if (bits != 0)
+	if (cat != 0)
 	{
-		TBitField<96>* pBits = bNegated ? (TBitField<96>*)((char*)pAddress + offsetNotCategories - offset) : (TBitField<96>*)pAddress;
-		pBits->Set(bits);
+		TBitField<96>* seqCat = (TBitField<96>*)(notCat ? (unsigned char*)pAddress + offsetNotCategories - offset : (unsigned char*)pAddress);
+		seqCat->Set(cat);
 	}
 	else if (StrICmp(source, "!") != 0)
 	{
-		TString* pClasses = (TString*)((char*)pAddress + offsetClasses - offset);
-		if (pClasses->IsEmpty())
+		unsigned char* pClassAddress = (unsigned char*)pAddress + offsetClasses - offset;
+		TString* pString = (TString*)pClassAddress;
+		if (pString->IsEmpty())
 		{
-			*pClasses = source;
+			*pString = source;
 		}
 		else
 		{
-			pClasses->Append(TString(",%s", source));
+			pString->Append(TString(",%s", source));
 		}
 	}
 }
@@ -670,6 +631,45 @@ void TItemCounterCategory::Process(void* pAddress, const char* source)
 
 
 
+
+// FUNCTION: SHH 0x106fd100
+inline unsigned int MoveCondition_Get(const char* pName)
+{
+	if (StrICmp(pName, "CRITICAL") == 0) return 0x1;
+	if (StrICmp(pName, "STUN_INSTANT") == 0) return 0x1000;
+	if (StrICmp(pName, "DEATH_HEALTH") == 0) return 0x2000;
+	if (StrICmp(pName, "LEFTLEG_HURT") == 0) return 0x4000;
+	if (StrICmp(pName, "RIGHTLEG_HURT") == 0) return 0x8000;
+	if (StrICmp(pName, "INCAPACITATED_CRITICAL") == 0) return 0x10000;
+	if (StrICmp(pName, "AMMOL_CRITICAL") == 0) return 0x20000;
+	if (StrICmp(pName, "AMMOM_CRITICAL") == 0) return 0x40000;
+	if (StrICmp(pName, "AMMOH_CRITICAL") == 0) return 0x80000;
+	if (StrICmp(pName, "UNWOUNDED") == 0) return 0x100000;
+	if (StrICmp(pName, "PRECISION_MODE") == 0) return 0x200000;
+	if (StrICmp(pName, "BLOCK_1HAND") == 0) return 0x400000;
+	if (StrICmp(pName, "BLOCK_2HAND") == 0) return 0x800000;
+	if (StrICmp(pName, "INCAPACITATED") == 0) return 0x1000000;
+	if (StrICmp(pName, "WALLHUG") == 0) return 0x2000000;
+	if (StrICmp(pName, "WALLHUGSHORTWALL") == 0) return 0x4000000;
+	if (StrICmp(pName, "IMS_REACTION") == 0) return 0x8000000;
+	if (StrICmp(pName, "IMS_ISUSING") == 0) return 0x10000000;
+	if (StrICmp(pName, "SOLO") == 0) return 0x20000000;
+	if (StrICmp(pName, "INAIR") == 0) return 0x1000;
+	if (StrICmp(pName, "IS_RUNNING") == 0) return 0x2000;
+	if (StrICmp(pName, "BB_ISBIPED") == 0) return 0x4000;
+	if (StrICmp(pName, "BB_ISWALLCHARGE") == 0) return 0x8000;
+	if (StrICmp(pName, "BB_ISONCEILING") == 0) return 0x10000;
+	if (StrICmp(pName, "LEFTLEG_HIT") == 0) return 0x20000;
+	if (StrICmp(pName, "RIGHTLEG_HIT") == 0) return 0x40000;
+	if (StrICmp(pName, "WOULDKILL") == 0) return 0x80000;
+	if (StrICmp(pName, "PLAYSTUNREACT") == 0) return 0x100000;
+	if (StrICmp(pName, "ARMORED") == 0) return 0x200000;
+	if (StrICmp(pName, "AMN_ISHF") == 0) return 0x400000;
+	if (StrICmp(pName, "AMN_NEARDEATH") == 0) return 0x800000;
+	if (StrICmp(pName, "BB_LEGSBROKE") == 0) return 0x1000000;
+	if (StrICmp(pName, "WOULDSTUN") == 0) return 0x2000000;
+	return 0;
+}
 
 // FUNCTION: SHH 0x106fd040
 
@@ -874,8 +874,89 @@ const TAttackEntry* TAttackTable::GetAttackEntry(int idxMove)
 		return 0;
 }
 
-// STUB: SHH 0x106f31b0
-// bool TAttackTable::Get(TAttackInfo& dst, int idxMove)
+// FUNCTION: SHH 0x106f31b0
+bool TAttackTable::Get(TAttackInfo& dst, int idxMove)
+{
+	if (idxMove < 0)
+	{
+		dst.attack_OLDFORMAT = "(Default)";
+		dst.attackers[0] = 0;
+		dst.states = 0;
+		MemSet(&dst.enemyCategories, 0, sizeof(dst.enemyCategories));
+		MemSet(&dst.notEnemyCategories, 0, sizeof(dst.notEnemyCategories));
+		dst.countersLocationOBSELETE = 0;
+		dst.stunDamage = 0;
+		dst.powerLevel = 1;
+		dst.rankFlags = 0;
+		dst.damage = 0;
+		dst.damageTicks = 0;
+		dst.damageAttacker = 0;
+		dst.timingLengthMod = 0;
+		dst.timingLengthMod2 = 0;
+		MemSet(&dst.momentumData, 0, sizeof(dst.momentumData));
+		dst.flags = 0;
+		dst.fx = TIDString();
+		dst.woundDamageType = TIDString();
+		dst.conditions = 0;
+		dst.aiTrans.autoGenGroup = 0;
+		dst.aiTrans.arcLength = 360;
+		dst.aiTrans.targetAngle = 0;
+		dst.aiTrans.homing.nTicks = 0;
+		dst.aiTrans.homing.offset = 0;
+		dst.aiTrans.minRange = 0;
+		dst.aiTrans.minPlayerRange = 0;
+		dst.aiTrans.maxRange = 32767;
+		dst.bias = 1.0f;
+		dst.requirementFlags_OBSOLETE = 0;
+		dst.aiTrans.minVRange = -64;
+		dst.aiTrans.maxVRange = 128;
+		dst.aiTrans.safeCheckX = 0;
+		dst.aiTrans.safeCheckZ = 0;
+		dst.aiTrans.enemyFacingAngle = 0;
+		dst.aiTrans.facingArcLength = 360;
+		dst.aiTrans.speed = 0;
+		dst.aiTrans.open = 0;
+		dst.slayerPower = 0;
+		dst.delaymin = 0.0f;
+		dst.delaymax = 0.0f;
+		dst.probability = 1.0f;
+		return false;
+	}
+
+	ASSERT(idxMove < count_attack);
+
+	TAttackEntry* src = &Get_Attack()[idxMove];
+	dst.attack_OLDFORMAT = Get_String(src->sAttack);
+	dst.states = src->states;
+	dst.enemyCategories = src->enemyCategories;
+	dst.notEnemyCategories = src->notEnemyCategories;
+	dst.enemyClasses = src->enemyClasses;
+	dst.powerLevel = src->powerLevelRank.powerLevel;
+	dst.rankFlags = src->powerLevelRank.rankFlags;
+	dst.damage = src->damage;
+	dst.damageTicks = src->damageTicks;
+	dst.damageAttacker = src->damageAttacker;
+	dst.timingLengthMod = src->timingLengthMod;
+	dst.timingLengthMod2 = src->timingLengthMod2;
+	dst.momentumData = src->momentumData;
+	dst.flags = src->flags;
+	dst.conditions = src->conditions;
+	dst.countersLocationOBSELETE = src->countersLocationOBSELETE;
+	dst.stunDamage = src->stunDamage;
+	dst.weaponName = src->weaponName;
+	dst.ammoName = src->ammoName;
+	dst.fx = TIDString(Get_String(src->sFX));
+	dst.woundDamageType = TIDString(Get_String(src->sWoundDamageType));
+	dst.aiTrans = src->aiTrans;
+	dst.bias = src->bias;
+	dst.requirementFlags_OBSOLETE = src->requirementFlags_OBSOLETE;
+	dst.slayerPower = src->slayerPower;
+	dst.delaymin = src->delaymin;
+	dst.delaymax = src->delaymax;
+	dst.probability = src->probability;
+
+	return true;
+}
 
 
 // FUNCTION: SHH 0x106f37d0
@@ -921,8 +1002,7 @@ void TAttackTable::LinkSequencesToTable(const scripting::TScriptCharacter* pDst,
 
 // STUB: SHH 0x106f3aa0
 // TAttackTable* TAttackTable::Cache(const char* szTableName, const scripting::TScriptCharacter* pDst, unsigned char type)
-// STUB: SHH 0x106f46a0
-// blocked: TAttackTable::Uncache 49.8% (408 vs 402 bytes), EH funclet referent
+// FUNCTION: SHH 0x106f46a0
 void TAttackTable::Uncache(TAttackTable* pTable, bool bDeleteIfNoRefs)
 {
 	if (pTable == 0)
@@ -947,66 +1027,233 @@ void TAttackTable::Uncache(TAttackTable* pTable, bool bDeleteIfNoRefs)
 		{
 			pTable->pNext->pPrev = pTable->pPrev;
 		}
-		TTableLockInfo* pLock = pTable->pLockInfo;
-		delete pLock;
+		delete pTable->pLockInfo;
 		pTable->pLockInfo = 0;
-		TMap<TIDString,int>* pMap = pTable->m_attackNameMap;
-		delete pMap;
+		delete pTable->m_attackNameMap;
 		pTable->m_attackNameMap = 0;
-		Mem_Free(pTable);
+		delete[] (unsigned char*)pTable;
 	}
 }
 
 
 
-void TTableField::Process(TAttackEntry& entry, TArray<char const *>& dList) // STUB: SHH 0x106f4840
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TTableField::Process(TAttackEntry& entry, TArray<char const *>& dList) // FUNCTION: SHH 0x106f4840
 {
+	int minRequired = dData.Length();
+	int maxRequired = dData.Length();
+	for (int i = 0; i < dData.Length(); i++)
+	{
+		if (dData[i]->optional)
+		{
+			minRequired = i;
+			break;
+		}
+	}
 
+	if (dList.Length() > maxRequired || dList.Length() < minRequired)
+	{
+		if (maxRequired == minRequired)
+			InvalidTableEntry(TString("Wrong number of parameters: %d expected, but %d were specified", maxRequired, dList.Length()));
+		else
+			InvalidTableEntry(TString("Wrong number of parameters: from %d to %d expected, but %d were specified", minRequired, maxRequired, dList.Length()));
+	}
 
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
+	if (dList.Length() < dData.Length())
+	{
+		int nToUse = dList.Length();
+		for (int i = 0; i < dData.Length(); i++)
+		{
+			TItemBase* pItem = dData.At(i);
+			if (nToUse)
+			{
+				nToUse--;
+				pItem->Process((char*)&entry + pItem->offset, dList[i]);
+			}
+			else
+			{
+				ASSERTMSG(pItem->optional, "Can't support intermixed default and optional parameters");
+				pItem->Process((char*)&entry + pItem->offset, "");
+			}
+		}
+	}
+	else
+	{
+		for (int scan = 0; scan < dList.Length(); scan++)
+		{
+			TItemBase* pItem = dData.At(scan);
+			pItem->Process((char*)&entry + pItem->offset, dList[scan]);
+		}
+	}
 }
 // FUNCTION: SHH 0x106f4c80 // MATCH-PENDING: R4, the item offsets are runtime field offsets from the attack-table schema (field-description table), not fixed struct offsets
 
@@ -1049,24 +1296,22 @@ void TTableFieldBlank::Process(TAttackEntry& entry, TArray<char const *>& dList)
 {
 }
 
-// STUB: SHH 0x106f4e00
-// blocked: TTableFieldMultiString::Process 54.1% (153 vs 159 bytes)
+// FUNCTION: SHH 0x106f4e00
 void TTableFieldMultiString::Process(TAttackEntry& entry, TArray<char const *>& dList)
 {
-	TItemBase* pItem = dData.At(0);
-	char* pEntry = (char*)&entry;
-	int offset = pItem->offset;
-	int count = dList.Length();
-	if (count != 0)
+	TItemBase* pProcessor = dData.At(0);
+	unsigned char* base = (unsigned char*)&entry;
+	int offset = pProcessor->offset;
+	if (int length = dList.Length())
 	{
-		for (int i = 0; i < count; i++)
+		for (int i = 0; i < length; i++)
 		{
-			pItem->Process(pEntry + offset, dList.At(i));
+			pProcessor->Process(base + offset, dList[i]);
 		}
 	}
 	else
 	{
-		pItem->Process(pEntry + offset, "");
+		pProcessor->Process(base + offset, "");
 	}
 }
 

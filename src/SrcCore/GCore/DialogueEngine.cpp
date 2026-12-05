@@ -29,18 +29,18 @@ struct TTagList
 TFeedbackEngine g_feedbackEngine;
 #include "StdIDString.hpp"
 #include "TGameFacialAnimation.h"
-
-
-
-
-
-
-
-
-
-
-
-
+#include "ICutscene.h"
+#include "GameCharState.h"
+#include "../../Slayer/Standard/StdThreading.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "ICameraControl.h"
+#include "ICinematicsManager.h"
+#include "ILetterBox.h"
+#include "CharScriptImplement.h"
+#include "../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
+#include "GameConsoleDebugDisplays.h"
+#define DIALOGUE_DATABASE_FILEVERSION 0xabcd0003
+#define DIALOGUE_DATABASE_FILEVERSION_1 0xabcd0004
 
 
 
@@ -235,7 +235,7 @@ void TDialogueEngine::GatherSequences(TSequenceUsageTracker* pSequences) // FUNC
 
 
 
-// void TDialogueCameraFuncAdaptor_Default::UpdateAdaptor() // STUB: SHH 0x10121a50 // The retail body remains to reconstruct.
+// void TDialogueCameraFuncAdaptor_Default::UpdateAdaptor() // STUB: SHH 0x10121a50 // Needs friend in DialogueEngine.h and inline SetLockedFOV in ICameraControl.h
 
 
 
@@ -402,17 +402,17 @@ void TDialogueEngine::GatherSequences(TSequenceUsageTracker* pSequences) // FUNC
 
 
 
-// bool TDialogueCameraFuncAdaptor_Default::DoUpdateCamera() // STUB: SHH 0x10122ea0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
+bool TDialogueCameraFuncAdaptor_Default::DoUpdateCamera() // FUNCTION: SHH 0x10122ea0
+{
+	IObject* pTalker = TGO::GetObject(Dialogue()->m_talker, false);
+	bool bUpdate = true;
+	bUpdate &= bUpdate && pTalker != 0;
+	bUpdate &= bUpdate && pTalker != TGO::Interface_MasterCamera();
+	bUpdate &= bUpdate && Dialogue()->CurrentLineIndex != -1;
+	bUpdate &= bUpdate && Dialogue()->CurrentCameraDirection != 0;
+	bUpdate &= bUpdate && !(Dialogue()->CurrentCameraDirection->Flags & 0x50);
+	return bUpdate;
+}
 
 
 
@@ -597,35 +597,35 @@ float TDialogueEngine::GetDialogueTime(bool bUsePauseTime) // FUNCTION: SHH 0x10
 
 
 
-// void TDialogueEngine::SkipDialog(bool bTriggerEvents) // STUB: SHH 0x10123830 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TDialogueEngine::SkipDialog(bool bTriggerEvents) // FUNCTION: SHH 0x10123830
+{
+	if (m_bSkipping)
+		return;
+	ICutscene::SetLastCutSceneWasSkipped(true);
+	m_skipTime = GetDialogueTime(false);
+	m_bSkipping = true;
+	m_bTriggerSkipEvents = bTriggerEvents;
+	while (Playing.Length() || Queued.Length() || Stopped.Length())
+	{
+		TickDialog(0.2f);
+		Threading_Sleep(0.03f, false);
+		m_skipTime += 0.2f;
+	}
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (pPlayer && pPlayer->pState->IsCurCategory(1, 12, 23))
+	{
+		TArray<IObject *> dList;
+		TGO::List_GetNearObject(dList, TProximity(pPlayer->Mtx_GetPosition(), 100.0f), ICharacter::GetClassScriptDef(), true, -1, false);
+		for (int i = 0; i < dList.Length(); i++)
+		{
+			((ICharacter*)dList[i])->GetFA().SetExpression("", 0.0f, 0.2f);
+		}
+	}
+	CurrentCameraEvent = 0;
+	CurrentAnimationEvent = 0;
+	CurrentSoundDirection = 0;
+	m_bSkipping = false;
+}
 
 
 
@@ -724,39 +724,39 @@ void TDialogueEngine::StopThread(int index) // FUNCTION: SHH 0x10123a90
 
 
 
-// int TDialogueEngine::PlayDialog(IObject* Actor, const TString& Type, const TString& Tag, const TString& ListenerTag, const TString& SpeakerTag, const TString& LineID) // STUB: SHH 0x101244a0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int TDialogueEngine::PlayDialog(IObject* Actor, const TString& Type, const TString& Tag, const TString& ListenerTag, const TString& SpeakerTag, const TString& LineID) // FUNCTION: SHH 0x101244a0
+{
+	if (!m_bEnabled || !Lines.Length())
+		return 0;
+	g_feedbackEngine.Add(TFeedbackEngine::E_FB_INFO, "PLAY: ", TString("Actor:%s SpkrTag:%s Type:%s Tag:%s LstnrTag:%s LineID:%s", Actor ? Actor->m_instanceName.ToCharPtr() : "NULL", *SpeakerTag, *Type, *Tag, *ListenerTag, *LineID));
+	if (Type.Length() != 3)
+	{
+		g_feedbackEngine.Add(TFeedbackEngine::E_FB_ERROR, "  ", TString("Invalid 'Type' specified ['%s']", *Type));
+		return 0;
+	}
+	ICharacter* pChar = rtti_cast<ICharacter>(Actor);
+	if (pChar)
+	{
+		if (pChar->DLG.m_bDisabled)
+		{
+			g_feedbackEngine.Add(TFeedbackEngine::E_FB_ERROR, "  ", TString("Character cannot speak as his dialogue has been disabled"));
+			return 0;
+		}
+		if (!CanCharacterPlayType(pChar, Type))
+			return 0;
+	}
+	TString LineSpec;
+	int count = CreateLineSpec(LineSpec, Actor, Type, ListenerTag, SpeakerTag, LineID);
+	if (count < 4 && Tag == "")
+	{
+		g_feedbackEngine.Add(TFeedbackEngine::E_FB_ERROR, "  ", TString("Could not determine enough information to query database. ['%s']", *LineSpec));
+		return 0;
+	}
+	TConsoleDebugDisplayDialogLoad::BeginAddLine(Actor);
+	int ret = PlayDialogLine(Actor, LineSpec, Tag, 1, -1);
+	TConsoleDebugDisplayDialogLoad::EndAddLine();
+	return ret;
+}
 
 
 
@@ -832,32 +832,33 @@ void TDialogueEngine::ClearTalkerData() // FUNCTION: SHH 0x10124850
 
 
 
-// void TDialogueEngine::NoteActorDestroyed(IObject* Actor) // STUB: SHH 0x101248c0 // The retail body remains to reconstruct.
+void TDialogueEngine::NoteActorDestroyed(IObject* Actor) // FUNCTION: SHH 0x101248c0
+{
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// void TDialogueEngine::QueueStoppedLine(int Index, float deltaTime) // STUB: SHH 0x10124a60 // The retail body remains to reconstruct.
+	ASSERTMSG(this, TErrorString("NoteActorDestroyed being called on a NULL dialogue engine!"));
+	for (int i = 0; i < Playing.Length(); i++)
+	{
+		if (Playing[i].Actor == Actor)
+		{
+			if (Playing[i].Index == CurrentLineIndex)
+				ClearTalkerData();
+			Playing[i].Actor = 0;
+			break;
+		}
+	}
+	for (int i = 0; i < Queued.Length(); i++)
+	{
+		if (Queued[i].Actor == Actor)
+		{
+			Queued.Remove(i);
+			i--;
+		}
+	}
+}// void TDialogueEngine::QueueStoppedLine(int Index, float deltaTime) // STUB: SHH 0x10124a60 // The retail body remains to reconstruct.
 
 
 
@@ -927,41 +928,40 @@ void TDialogueEngine::ClearTalkerData() // FUNCTION: SHH 0x10124850
 
 
 
-// void TDialogueEngine::SetThreadFlags(int _Thread, int _Flags) // STUB: SHH 0x10124db0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TDialogueEngine::SetThreadFlags(int _Thread, int _Flags) // FUNCTION: SHH 0x10124db0
+{
+	int Thread = _Thread & 0x00ffffff;
+	int flags = _Flags & 0xff000000;
+	int Index = FindPlayingThread(Thread);
+	if (Index >= 0)
+	{
+		if ((Playing[Index].Thread & 0xff000000) != flags)
+		{
+			CheckThreadFlags(flags, 1);
+			CheckThreadFlags(Playing[Index].Thread, -1);
+			Playing[Index].Thread = (Playing[Index].Thread & 0xff000000) | Thread | flags;
+		}
+	}
+	else
+	{
+		for (Index = 0; Index < Queued.Length(); Index++)
+		{
+			if ((Queued[Index].Thread & 0x00ffffff) == Thread)
+				break;
+		}
+		if (Index != Queued.Length())
+		{
+			if ((Queued[Index].Thread & 0xff000000) != flags)
+			{
+				Queued[Index].Thread = (Queued[Index].Thread & 0xff000000) | Thread | flags;
+			}
+		}
+		else
+		{
+			g_feedbackEngine.Add(TFeedbackEngine::E_FB_ERROR, "  ", TString("Unable to find thread '%d' in order to set thread flags [%8X]", Thread, flags));
+		}
+	}
+}
 
 
 
@@ -991,69 +991,69 @@ void TDialogueEngine::SetCameraAdaptor(TDialogueCameraFuncAdaptor* newAdaptor) /
 
 
 
-// void TDialogueEngine::CheckThreadFlags(int flags, int incdec) // STUB: SHH 0x10125010 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TDialogueEngine::CheckThreadFlags(int flags, int incdec) // FUNCTION: SHH 0x10125010
+{
+	if ((flags & 0x01000000) && incdec)
+	{
+		m_cinematicLockCount += incdec;
+		if (m_cinematicLockCount == 0)
+		{
+			((ICinematicsManager*)ICinematicsManager::GetSingleton())->Pause(false);
+		}
+		else if (incdec > 0 && m_cinematicLockCount == 1)
+		{
+			((ICinematicsManager*)ICinematicsManager::GetSingleton())->Pause(true);
+		}
+	}
+	if (flags & 0x02000000)
+	{
+		if (incdec)
+		{
+			m_cameraLockCount += incdec;
+			ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+			if (pPlayer)
+			{
+				pPlayer->pScriptData->lCommandLockCount += incdec;
+				if (pPlayer->pScriptData->lCommandLockCount < 0)
+					pPlayer->pScriptData->lCommandLockCount = 0;
+			}
+		}
+		TCameraDirection* pDefaultCam = 0;
+		if (DefaultCameraDirectionIndex != -1 && !m_bDialogueTreeActive)
+		{
+			pDefaultCam = &DialogueDirections.m_cameraDirections[DefaultCameraDirectionIndex];
+		}
+		if (m_cameraLockCount == 0 && incdec)
+		{
+			if (CurrentCameraDirection == pDefaultCam)
+				CurrentCameraDirection = 0;
+			m_cameraAdaptor->OnEndDialogue();
+		}
+		else if (m_cameraLockCount > 0 && !CurrentCameraDirection)
+		{
+			CurrentCameraDirection = pDefaultCam;
+			CurrentCameraFocusTag.Empty();
+		}
+		if (m_cameraLockCount == 1 && incdec)
+		{
+			m_cameraAdaptor->OnBeginDialogue();
+		}
+	}
+	if ((flags & 0x04000000) && incdec)
+	{
+		m_letterBoxLockCount += incdec;
+		if (m_letterBoxLockCount == 0)
+		{
+			if (((ILetterBox*)ILetterBox::GetSingleton())->IsClosed())
+				((ILetterBox*)ILetterBox::GetSingleton())->Activate(false, 0.5f, 0.125f);
+		}
+		else if (incdec > 0 && m_letterBoxLockCount == 1)
+		{
+			if (!((ILetterBox*)ILetterBox::GetSingleton())->IsClosed())
+				((ILetterBox*)ILetterBox::GetSingleton())->Activate(true, 0.5f, 0.125f);
+		}
+	}
+}
 
 
 
@@ -1336,27 +1336,27 @@ bool TDialogueEngine::HasCinematicElapsed(float time) // FUNCTION: SHH 0x101252c
 
 
 
-// int TDialogueEngine::CreateLineSpec(TString& LineSpec, IObject* Actor, const TString& Type, const TString& ListenerTag, const TString& m_SpeakerTag, const TString& LineID) // STUB: SHH 0x101264d0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int TDialogueEngine::CreateLineSpec(TString& LineSpec, IObject* Actor, const TString& Type, const TString& ListenerTag, const TString& m_SpeakerTag, const TString& LineID) // FUNCTION: SHH 0x101264d0
+{
+	TString speakerTag = (m_SpeakerTag == "") ? ((Actor && Actor->m_SpeakerTag != "") ? *Actor->m_SpeakerTag : "") : *m_SpeakerTag;
+	LineSpec = Type.Caps() + speakerTag.Caps();
+	if (ListenerTag != "")
+	{
+		if (LineSpec.Length() == 3)
+			LineSpec += "???";
+		LineSpec += TString(*ListenerTag).Caps();
+	}
+	if (LineID.Length() == 3)
+	{
+		int len = LineSpec.Length();
+		if (len == 3)
+			LineSpec += "??????";
+		else if (len == 6)
+			LineSpec += "???";
+		LineSpec += LineID;
+	}
+	return LineSpec.Length();
+}
 
 
 
@@ -1810,18 +1810,18 @@ IObject* TDialogueEngine::GetActorFromTag(const TString& tag) // FUNCTION: SHH 0
 
 
 
-// int TDialogueEngine::StartExplicitLine(IObject* Actor, TString) // STUB: SHH 0x101282a0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
+int TDialogueEngine::StartExplicitLine(IObject* Actor, TString ID) // STUB: SHH 0x101282a0
+{
+	if (!m_bEnabled)
+		return 0;
+	for (int i = 0; i < Lines.Length() - 1; i++)
+	{
+		if (StrICmp(*ID, *Lines[i].SoundName) == 0)
+			return StartLine(Actor, i, -1, 0, false);
+	}
+	IStandard->base.pIF->Console()->printf(TString("Unable to play dialogue line '%s'", *ID));
+	return -1;
+}
 
 
 
@@ -2403,121 +2403,121 @@ int StrNCmpWild(const char* A, const char* B, int Count) // FUNCTION: SHH 0x1012
 
 
 
-// int TDialogueEngine::FindMatchingLines(const TString& LineSpec, TArray<TDialogueLine *>& Matches, short ExcludeFlags) // STUB: SHH 0x1012ac90 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// void TDialogueEngine::Reset() // STUB: SHH 0x1012aed0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int TDialogueEngine::FindMatchingLines(const TString& LineSpec, TArray<TDialogueLine *>& Matches, short ExcludeFlags) // FUNCTION: SHH 0x1012ac90
+{
+	int i = 0;
+	int lastLine = -1;
+	int Len = LineSpec.Length();
+	int wildPos = LineSpec.InStr("?");
+	if (wildPos >= 0)
+		wildPos = MMin(6, wildPos);
+	else
+		wildPos = MMin(6, Len);
+	if (wildPos > 0 && Lines.Length() > 1)
+	{
+		int best = 0;
+		int low = 0;
+		int high = Lines.Length() - 1;
+		while (low <= high)
+		{
+			i = low + (high - low) / 2;
+			int cmp = StrNCmp(*LineSpec, *Lines[i].Name, wildPos);
+			if (cmp == 0)
+			{
+				best = i;
+				cmp--;
+			}
+			if (cmp < 0)
+				high = i - 1;
+			else
+				low = i + 1;
+		}
+		i = best;
+	}
+	for (; i < Lines.Length(); i++)
+	{
+		int matchLen = StrNCmpWild(*LineSpec, *Lines[i].Name, Len);
+		if (matchLen == Len)
+		{
+			if (!(ExcludeFlags & Lines[i].Flags))
+			{
+				Matches.Add(&Lines[i]);
+				lastLine = i;
+			}
+		}
+		else if (matchLen < wildPos)
+		{
+			break;
+		}
+	}
+	return lastLine;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TDialogueEngine::Reset() // FUNCTION: SHH 0x1012aed0
+{
+	for (int i = 0; i < Playing.Length(); i++)
+		StopLine(i, true);
+	for (int i = 0; i < m_dAudioPendingDelete.Length(); i++)
+		delete m_dAudioPendingDelete[i].m_pSound;
+	m_dAudioPendingDelete.Reset();
+	m_audioLatency = 0.0f;
+	lastStoppedIndex = -1;
+	CurrentLineIndex = -1;
+	DefaultCameraDirectionIndex = -1;
+	DefaultSoundDirectionIndex = -1;
+	ClearTalkerData();
+	CurrentCameraEvent = 0;
+	CurrentAnimationEvent = 0;
+	CurrentSoundEvent = 0;
+	m_pConditionOverride = 0;
+	m_bSkipping = false;
+	m_cinematicLockCount = 0;
+	m_cameraLockCount = 0;
+	m_letterBoxLockCount = 0;
+	bInitialized = false;
+	Missions.Reset();
+	Types.Reset();
+	Speakers.Reset();
+	Expressions.Reset();
+	Actions.Reset();
+	Channels.Reset();
+	Lines.Reset();
+	Playing.Reset();
+	Queued.Reset();
+	Stopped.Reset();
+	DialogueDirections.Reset();
+	Shortcuts.Reset();
+	m_bDialogTablesLoaded = false;
+	ExpressionData.Reset();
+	IStandard->base.pIF->pStringTable->UnloadLanguageTable(3);
+	dQueryTalkerList.Reset();
+	dQueryObjectList.Reset();
+	delete m_cameraAdaptor;
+	m_cameraAdaptor = 0;
+}
 
 
 
@@ -2597,35 +2597,35 @@ void TDialogueEngine::SetPlayedTimers(IObject* pObject, int index) // FUNCTION: 
 	}
 }
 
-// bool TDialogueEngine::WillPlayingLineBlock(const IObject* pObject, const TDialogueType& t) // STUB: SHH 0x1012b500 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TDialogueEngine::WillPlayingLineBlock(const IObject* pObject, const TDialogueType& t) // FUNCTION: SHH 0x1012b500
+{
+	unsigned int queuedCount = Queued.Length();
+	for (int i = 0, numPlaying = Playing.Length(); i < numPlaying; i++)
+	{
+		TDialogueType& curType = Types[Lines[Playing[i].Index].TypeIndex];
+		int priorityDiff = Lines[Playing[i].Index].Priority - t.m_priority;
+		if (priorityDiff <= 0)
+		{
+			if (Playing[i].Actor == pObject)
+			{
+				if (priorityDiff < 0 || (!t.m_bCanOverride && !t.m_bCanQueue) || (!t.m_bCanOverride && queuedCount > 2))
+				{
+					g_feedbackEngine.Add(TFeedbackEngine::E_FB_WARNING, "  ", TString("Already playing line '%s' blocked this line from playing", *Lines[Playing[i].Index].Name));
+					return true;
+				}
+			}
+			else
+			{
+				if ((priorityDiff < 0 && !curType.m_bMultipleSpeak) || (!curType.m_bMultipleSpeak && !t.m_bMultipleSpeak))
+				{
+					g_feedbackEngine.Add(TFeedbackEngine::E_FB_WARNING, "  ", TString("Already playing line '%s' blocked this line from playing", *Lines[Playing[i].Index].Name));
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
 
 
 
@@ -3734,7 +3734,12 @@ bool TDialogueEngine::IsHudType(int thread) // FUNCTION: SHH 0x1012f6c0
 
 
 
-// void* TDialogueEngine::SerializeBinary(TArchive& aArchive, int archiveLength, const TFileName& filename, void* pExtendedData) // STUB: SHH 0x1012f6e0 // The retail body remains to reconstruct.
+void* TDialogueEngine::SerializeBinary(TArchive& aArchive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x1012f6e0
+{
+	unsigned int ver = DIALOGUE_DATABASE_FILEVERSION;
+	aArchive << ver;
+	if (aArchive.IsReading())
+	{
 
 
 
@@ -3745,37 +3750,31 @@ bool TDialogueEngine::IsHudType(int thread) // FUNCTION: SHH 0x1012f6c0
 
 
 
+		ASSERTMSG(ver == DIALOGUE_DATABASE_FILEVERSION || ver == DIALOGUE_DATABASE_FILEVERSION_1, TErrorString("DDB version out of date!  Rebuild DDB files (dialogue database)"));
+	}
+	TDialogueEngine* engine = TGO::Interface_DialogueEngine();
+	aArchive << engine->DialogueDirections;
+	aArchive << engine->DefaultCameraDirectionIndex;
+	aArchive << engine->DefaultSoundDirectionIndex;
+	aArchive << engine->Shortcuts;
+	aArchive << engine->Expressions;
+	if (ver == DIALOGUE_DATABASE_FILEVERSION_1)
+		aArchive << engine->ExpressionData;
+	aArchive << engine->Actions;
+	aArchive << engine->Conditions;
+	aArchive << engine->Types;
+	aArchive << engine->Lines;
+	aArchive << engine->Speakers;
+	aArchive << engine->Missions;
+	aArchive << ver;
+	if (aArchive.IsReading())
+	{
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(ver == DIALOGUE_DATABASE_FILEVERSION || ver == DIALOGUE_DATABASE_FILEVERSION_1, TErrorString("DDB version out of date!  Rebuild DDB files (dialogue database)"));
+	}
+	return 0;
+}
 
 
 
