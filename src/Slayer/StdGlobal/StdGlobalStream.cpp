@@ -8,7 +8,7 @@
 #include "../StdOS/PC/StdThreading_PCXbox.h"
 #include "../StdOS/StdThreading.h"
 #include "../Standard/StdTimer.h"
-enum { GlobalStreamingGroup = -1 };
+enum { GlobalStreamingGroup = -1, InvalidStreamingBucket = -1 };
 enum { STREAMGROUP_INITIALLY_LOADED = 1, STREAMGROUP_UI_OWNED = 4, STREAMGROUP_CANCELLED = 8, STREAMGROUP_LARGEST = 0x10, STREAMGROUP_ACTIVATION_DEFERRED = 0x20 };
 static const STD_CRITSEC_CATEGORY STD_CRITSEC_STREAMGROUPTRIGGERLIST_PC = static_cast<STD_CRITSEC_CATEGORY>(35); // The PC build locks the trigger list with 35; the shared enum's STREAMGROUPTRIGGERLIST is 34.
 TSynchronizationEvent* TStreamManager::s_pIOSyncEvent;
@@ -1105,9 +1105,26 @@ TStreamManager::~TStreamManager() // FUNCTION: SHH 0x10f2c6b0
 
 
 
+void TStreamManager::SynchronizeWithRender() // FUNCTION: SHH 0x10f2c900
+{
+	if (!m_bStreamingEnabled)
+		return;
 
+	if (m_pFinalizeStreamJob)
+	{
+		if (m_pFinalizeStreamJob->pSyncCallback)
+			m_pFinalizeStreamJob->pSyncCallback(m_pFinalizeStreamJob->jobID, m_pFinalizeStreamJob->pUserData);
 
+		m_streamJobListCritSec.Enter();
+		m_pFinalizeStreamJob->pNext = m_pStreamJobFreeList;
+		m_pStreamJobFreeList = m_pFinalizeStreamJob;
+		m_currentExternalJobName.Empty();
+		m_streamJobListCritSec.Exit();
+		m_pFinalizeStreamJob = NULL;
+	}
 
+	if (m_bAllowGroupActivation && m_StreamingResourceState == StreamingStateIdle && m_dQueuedGroupsForActivation.Length() != 0)
+	{
 
 
 
@@ -1117,16 +1134,52 @@ TStreamManager::~TStreamManager() // FUNCTION: SHH 0x10f2c6b0
 
 
 
+		ASSERTMSG(RunningFromMainThread, "Group activation can only occur from main thread!");
+		int iGroupIndex = m_dQueuedGroupsForActivation.Pop();
+		StreamingGroup& Group = m_Groups[iGroupIndex];
+		Group.status = STREAM_LOADING;
+		SetCurrentStreamGroup(iGroupIndex);
+		m_StreamingResourceState = StreamingStateActivateGroup;
+		Log(TString("STREAMING: Activating deferred Group %d.", iGroupIndex));
+	}
 
+	m_waitFrames++;
+	s_cancelFrames++;
 
+	if (GetCurrentStreamGroup() != -1)
+	{
+		StreamingGroup& group = m_Groups[GetCurrentStreamGroup()];
+		int bucketIndex = group.bucketIndex;
 
+		switch (m_StreamingResourceState)
+		{
+		case StreamingStateActivateGroup:
+			{
+				TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_STREAMINGUPDATE));
+				int index;
+				int count;
+				GetGroupOffsetAndCount(GetCurrentStreamGroup(), index, count);
+				for (int iResource = index; iResource < count; iResource++)
+				{
+					TResource_Base* pResource = m_StreamingResources[iResource];
+					pResource->m_pData = pResource->m_pStreamedData;
+					if (m_InitCallback[pResource->m_type])
+						m_InitCallback[pResource->m_type](pResource->m_pData);
+					if (pResource->m_flags & RESOURCEFLAG_HAS_STREAMING_INSTANCES)
+						NotifyInstances(pResource, StreamingCallbackTypeActivate);
+					pResource->m_flags |= RESOURCEFLAG_IN_MEMORY;
+				}
+				m_StreamingResourceState = StreamingStateGroupActivated;
+				group.flags &= ~STREAMGROUP_ACTIVATION_DEFERRED;
+			}
+			break;
 
+		case StreamingStateDeactivateGroup:
 
 
 
 
 
-// STUB: SHH 0x10f2c900 void TStreamManager::SynchronizeWithRender() // Open. The render-synchronization state machine and callback order remain open.
 
 
 
@@ -1150,8 +1203,45 @@ TStreamManager::~TStreamManager() // FUNCTION: SHH 0x10f2c6b0
 
 
 
+			ASSERTMSG(InvalidStreamingBucket < bucketIndex, *TString("\"%s\" is streaming into a non-existent stream bucket (index %d)", group.name, bucketIndex));
+			ASSERTMSG(GetCurrentStreamGroup() != m_Buckets[bucketIndex].occupyingGroupIndex || group.status == STREAM_UNLOAD, "Hey! Wait a minute! Why are we replacing this group with itself?");
+			m_PreviousOccupantGroup = m_Buckets[bucketIndex].occupyingGroupIndex;
+			if (m_PreviousOccupantGroup > -1)
+			{
+				TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_STREAMINGUPDATE));
+				int index;
+				int count;
+				GetGroupOffsetAndCount(m_PreviousOccupantGroup, index, count);
+				for (int iResource = index; iResource < count; iResource++)
+				{
+					TResource_Base* pResource = m_StreamingResources[iResource];
+					int type = pResource->m_type;
+					if (type == RESOURCETYPE_SECTOR || type == RESOURCETYPE_MODEL)
+						RemoveGroupCallback(pResource, m_Groups[m_PreviousOccupantGroup].pDummyTexture);
+					if (pResource->m_flags & RESOURCEFLAG_HAS_STREAMING_INSTANCES)
+						NotifyInstances(pResource, StreamingCallbackTypeDeactivate);
+					pResource->m_flags &= ~RESOURCEFLAG_IN_MEMORY;
+				}
+			}
+			m_waitFrames = 0;
+			m_StreamingResourceState = StreamingStateWait;
+			break;
 
+		case StreamingStateResetGroup:
+			{
+				TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_STREAMINGUPDATE));
+				if (!m_bEmulateStreaming && m_PreviousOccupantGroup != -1 && m_Groups[m_PreviousOccupantGroup].status == STREAM_TRIGGERED)
+				{
+					group.status = STREAM_UNLOADED;
+					m_CurrentStreamingGroup = -1;
+					m_PreviousOccupantGroup = -1;
+					m_Buckets[bucketIndex].occupyingGroupIndex = -1;
+					m_StreamingResourceState = StreamingStateIdle;
+					break;
+				}
 
+				if (!m_bEmulateStreaming && m_PreviousOccupantGroup != -1 && m_PreviousOccupantGroup > -1)
+				{
 
 
 
@@ -1190,10 +1280,36 @@ TStreamManager::~TStreamManager() // FUNCTION: SHH 0x10f2c6b0
 
 
 
+					ASSERTMSG(bucketIndex == m_Groups[m_PreviousOccupantGroup].bucketIndex, "Current stream group is resetting a group in a different bucket!!");
+					int index;
+					int count;
+					GetGroupOffsetAndCount(m_PreviousOccupantGroup, index, count);
+					for (int iResource = index; iResource < count; iResource++)
+					{
+						TResource_Base* pResource = m_StreamingResources[iResource];
+						int type = pResource->m_type;
+						if (type == RESOURCETYPE_TEXTURE)
+							RemoveGroupCallback(pResource, m_Groups[m_PreviousOccupantGroup].pDummyTexture);
+						else
+							ResetGroupCallback(pResource, NULL);
+						if (pResource->m_flags & RESOURCEFLAG_HAS_STREAMING_INSTANCES)
+							NotifyInstances(pResource, StreamingCallbackTypeUnload);
+					}
 
+					if (!m_bEmulateStreaming)
+						m_Groups[m_PreviousOccupantGroup].totalAssetSize = 0.0f;
 
+					TTrivialMemoryPool* pBuffer = m_Buckets[bucketIndex].pBuffer;
+					pBuffer->Reset();
+				}
 
+				m_performance.syncTime = TTimerManager::GetClocksDeltaAndConvertMs(m_performance.timeMark) / 1000.0;
+				m_performance.timeMark = TTimerManager::GetClocks();
+				if (!m_bEmulateStreaming)
+					m_performance.loadTime += m_performance.syncTime;
 
+				if (group.status == STREAM_UNLOAD)
+				{
 
 
 
@@ -1223,156 +1339,40 @@ TStreamManager::~TStreamManager() // FUNCTION: SHH 0x10f2c6b0
 
 
 
+					ASSERTMSG(m_Buckets[bucketIndex].occupyingGroupIndex == GetCurrentStreamGroup(), "Current stream group was marked for unloading, but was not the previous occupant of its stream bucket.");
+					m_Buckets[bucketIndex].occupyingGroupIndex = -1;
+					SetCurrentStreamGroup(-1);
+					group.status = STREAM_UNLOADED;
+					m_StreamingResourceState = StreamingStateIdle;
+				}
+				else
+				{
+					if (m_PreviousOccupantGroup != -1)
+						m_Groups[m_PreviousOccupantGroup].status = STREAM_UNLOADED;
+					m_Buckets[bucketIndex].occupyingGroupIndex = GetCurrentStreamGroup();
+					m_StreamingResourceState = StreamingStateResourceOpen;
+				}
+			}
+			break;
+		}
+	}
+	else if (m_iDeferredCallbackQueuePos < 0 && m_ShutDownState == SD_EndingThread)
+	{
+		IStandard->base.pIF->pStreamMgr->StreamManagerThreadShouldExit();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	while (m_iDeferredCallbackQueuePos >= 0)
+	{
+		int groupIndex = m_aDeferredCallbackQueue[m_iDeferredCallbackQueuePos];
+		m_iDeferredCallbackQueuePos--;
+		int iCallback = m_Callbacks.Length();
+		while (iCallback--)
+		{
+			StreamingCallback& callback = m_Callbacks[iCallback];
+			callback.pFunc(groupIndex, callback.pData);
+		}
+	}
+}
 
 
 
