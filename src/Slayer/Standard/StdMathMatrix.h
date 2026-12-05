@@ -115,7 +115,7 @@ inline void TMatrix4::Normalize()
 	ry = rz % rx;
 }
 
-inline TArchive& operator<<(TArchive& archive, TMatrix3& matrix) // STUB: SHH 0x110201f0 // The event-map serializer has yet to emit this archive overload.
+inline TArchive& operator<<(TArchive& archive, TMatrix3& matrix) // FUNCTION: SHH 0x110201f0
 {
 	archive.LabelBegin("TMatrix3");
 	archive << matrix.rx << matrix.ry << matrix.rz;

@@ -25,13 +25,14 @@ TInputDevice_Xbox::~TInputDevice_Xbox() // FUNCTION: SHH 0x10f46590
 }
 
 
-TInputDeviceXboxController::TInputDeviceXboxController(unsigned char bDevID, unsigned long dwPort, TIF_Input_Implement* lpInput) : TInputDevice_Xbox(INPUT_DEVICE_CONTROLLER, bDevID, lpInput), m_dwSubType(0) // STUB: SHH 0x10f465c0 // PC initialization of TObjectState and the vibration members still differs.
+TInputDeviceXboxController::TInputDeviceXboxController(unsigned char bDevID, unsigned long dwPort, TIF_Input_Implement* lpInput) : TInputDevice_Xbox(INPUT_DEVICE_CONTROLLER, bDevID, lpInput), m_dwSubType(0) // FUNCTION: SHH 0x10f465c0
 {
 
 
 
 	SetDeadZone(0.4f);
 	SetSaturationZone(0.88f);
+	ZeroMemory(&m_vibrationInfo, sizeof(m_vibrationInfo));
 	TObjectState state;
 	m_dStates.SetLength(CONTROLLER_AXES + CONTROLLER_BUTTONS, state);
 }
@@ -46,7 +47,27 @@ void TInputDeviceXboxController::Set(unsigned char bDevID, unsigned long dwPort,
 }
 
 
-// STUB: SHH 0x10f466f0 // Input frame updates still need the original axis mapping and TObjectState update helpers. (void TInputDeviceXboxController::UpdateState(TInputFrame* lpFrame))
+void TInputDeviceXboxController::UpdateState(TInputFrame* lpFrame) // STUB: SHH 0x10f466f0 // Retail inlines the 7th TObjectState::Update in the button loop and omits the 4-byte MapChar temp on axes 0..4.
+{
+	if (!IsEnabled())
+		return;
+
+	TInputData& data = lpFrame->m_rgdEvents[m_device][m_bDevID];
+	if (!m_dStates.Length())
+		return;
+
+	m_dStates.At(0).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyLX));
+	m_dStates.At(1).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyLY));
+	m_dStates.At(2).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyLZ));
+	m_dStates.At(3).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyRX));
+	m_dStates.At(4).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyRY));
+	m_dStates.At(5).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyRZ));
+
+	for (int i = CONTROLLER_AXES; i < m_dStates.Length(); i++)
+	{
+		m_dStates.At(i).Update(data.GetControllerButtonValue(i - CONTROLLER_AXES));
+	}
+}
 
 
 
@@ -221,135 +242,9 @@ bool TInputDeviceXboxController::Poll() // FUNCTION: SHH 0x10f46c60
 	return true;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 TXNAControllerManager::TXNAControllerManager() // FUNCTION: SHH 0x10f47030
 	: m_ulPortCount(XUSER_MAX_COUNT), m_ulControllerState(0), m_ulControllerInsertions(0), m_ulControllerRemovals(0)
 {
-
 	for (unsigned int port = 0; port < XUSER_MAX_COUNT; port++)
 		m_ulControllerStatus[port] = 0;
 }
@@ -358,77 +253,7 @@ TXNAControllerManager::~TXNAControllerManager() // FUNCTION: SHH 0x10f470a0
 {
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TXNAControllerManager::PreAllocateDevices(TArray<TInputDevice *>& devices) // STUB: SHH 0x10f47280 // The original device-allocation exception frame and staged reference remain open.
-{
-
-	for (unsigned int i = 0; i < unsigned(devices.Length()); i++)
-	{
-		TInputDevice* const& device = devices.At(i);
-		if (!device)
-			{
-			TInputDeviceXboxController* controller = new TInputDeviceXboxController(0, 0, 0);
-			devices.At(i) = controller;
-		}
-	}
-}
-
-
-
-
-
-
-
-bool TXNAControllerManager::Init(TArray<TInputDevice*>& devices, TIF_Input* lpInput) // STUB: SHH 0x10f470c0 // The device reference and allocation unwind temporaries occupy different PC stack slots.
+bool TXNAControllerManager::Init(TArray<TInputDevice*>& devices, TIF_Input* lpInput) // FUNCTION: SHH 0x10f470c0
 {
 	devices.SetLength(m_ulPortCount, 0);
 	m_ulControllerState = 0;
@@ -456,8 +281,7 @@ bool TXNAControllerManager::Init(TArray<TInputDevice*>& devices, TIF_Input* lpIn
 
 	for (unsigned int i = 0; i < XUSER_MAX_COUNT; i++)
 	{
-		TInputDevice* const& device = devices.At(i);
-		if (device)
+		if (devices[i])
 			return true;
 	}
 
@@ -465,7 +289,119 @@ bool TXNAControllerManager::Init(TArray<TInputDevice*>& devices, TIF_Input* lpIn
 	return false;
 }
 
-// STUB: SHH 0x10f47350 // PC hot-plug state and callback ordering remain open.
+void TXNAControllerManager::PreAllocateDevices(TArray<TInputDevice *>& devices) // FUNCTION: SHH 0x10f47280
+{
+	for (unsigned int i = 0; i < unsigned(devices.Length()); i++)
+	{
+		if (!devices[i])
+		{
+			devices[i] = new TInputDeviceXboxController(0, 0, 0);
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TXNAControllerManager::HandleDeviceChanges(TArray<TInputDevice*>& devices, TIF_Input* lpInput, void (*pCallback)(INPUT_DEVICE, unsigned char, bool)) // FUNCTION: SHH 0x10f47350
+{
+	m_ulControllerRemovals = 0;
+	m_ulControllerInsertions = 0;
+	XINPUT_CAPABILITIES caps;
+
+	for (unsigned int dwPort = 0; dwPort < m_ulPortCount; dwPort++)
+	{
+		XINPUT_STATE inputState;
+		if (XInputGetState(dwPort, &inputState) == ERROR_SUCCESS)
+		{
+			if (!m_ulControllerStatus[dwPort])
+			{
+				XInputGetCapabilities(dwPort, 0, &caps);
+				ASSERTMSG(!devices[dwPort] || !devices[dwPort]->IsEnabled(), TString("Cannot add a device that is already connected (gamepad)"));
+
+				TInputDeviceXboxController* pDevice = 0;
+				if (!devices[dwPort])
+				{
+					pDevice = new TInputDeviceXboxController(dwPort, dwPort, static_cast<TIF_Input_Implement*>(lpInput));
+					devices.At(dwPort) = pDevice;
+				}
+				else
+				{
+					pDevice = static_cast<TInputDeviceXboxController*>(devices.At(dwPort));
+					pDevice->Set(dwPort, dwPort, static_cast<TIF_Input_Implement*>(lpInput));
+				}
+
+				pDevice->m_dwSubType = caps.SubType;
+				m_ulControllerInsertions |= 1 << dwPort;
+				m_ulControllerStatus[dwPort] = 1;
+
+				if (pCallback)
+					pCallback(INPUT_DEVICE_CONTROLLER, dwPort, true);
+			}
+		}
+		else
+		{
+			if (m_ulControllerStatus[dwPort])
+			{
+
+
+
+
+
+
+				if (m_ulControllerStatus[dwPort] == 1)
+				{
+					m_ulControllerRemovals |= 1 << dwPort;
+					ASSERTMSG(devices[dwPort] && devices[dwPort]->IsEnabled(), TString("Cannot remove an invalid device (gamepad)"));
+					TInputDeviceXboxController* pDevice = static_cast<TInputDeviceXboxController*>(devices.At(dwPort));
+					pDevice->Set(0, 0, 0);
+					pDevice->m_dwSubType = 0;
+
+					if (pCallback)
+						pCallback(INPUT_DEVICE_CONTROLLER, dwPort, false);
+				}
+				m_ulControllerStatus[dwPort] = 0;
+			}
+		}
+	}
+
+	m_ulControllerState = m_ulControllerInsertions;
+}
 
 
 // Compiler-generated in this object:
