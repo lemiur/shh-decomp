@@ -14,7 +14,7 @@
 #include "AIAttributes.h"
 #include "GObjects/InstanceManager.h"
 // include: c:\slayer\PC
-
+#include "AIConditionMgr.h"
 
 
 
@@ -409,38 +409,38 @@ void TAIConditionProps::UpdateProps() // FUNCTION: SHH 0x105f9110
 	}
 }
 
-void TAIEventHandler::ExecuteIfValid(TAI* pAI) // STUB: SHH 0x105f7610
+void TAIEventHandler::ExecuteIfValid(TAI* pAI) // STUB: SHH 0x105f7610 // Frame 4 bytes short with the same instructions; retail likely reserves the locals of the declined inline TAIConditionMgr::GetInstance (aiconditionmgr.h:41).
 {
 
 
-	// statement
+	if (m_bExecuteOnce && m_bExecuted)
+		return;
+
+
+
+	TAIConditionMgr* pConditionMgr = TAIConditionMgr::GetInstance();
+	ASSERT(pConditionMgr);
+
+	for (unsigned int i = 0; i < m_dConditionProps.Length(); i++)
+	{
+		TAIConditionProps& conditionProps = m_dConditionProps[i];
+		if (!pConditionMgr->EvaluateCondition(pAI, &conditionProps))
+			return;
+	}
 
 
 
 
-	// statement
-	// statement
 
-	// statement
+	for (unsigned int i = 0; i < m_dTriggers.Length(); i++)
+	{
+		TAITriggerBase& trigger = m_dTriggers[i];
+		ASSERT(trigger.GetData());
+		if (trigger.GetData())
+			trigger.GetData()->Execute(pAI);
+	}
 
-	// statement
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
+	m_bExecuted = true;
 }
 // STUB: SHH 0x105f8a40 ??$Prop_AddGrpList__@UTAIEventHandler@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAIEventHandler@@@@FG0H@Z
 // STUB: SHH 0x105f91a0 ??$Prop_AddGrpList__@UTAITriggerBase@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAITriggerBase@@@@FG0H@Z
