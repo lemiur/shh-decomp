@@ -1,14 +1,14 @@
 #include "WpnComPickup.h"
+#include "TXMLPropertyFormatter.hpp"
 
-
-
-
-
-
-
-
-
-
+// GLOBAL: SHH 0x118e485c
+const char* pickupActions[] =
+{
+	"equip",
+	"pack",
+	"equipandpack",
+	0
+};
 
 
 
@@ -179,14 +179,10 @@ void TWeaponComponentPickup::WeaponStateExiting() // FUNCTION: SHH 0x10466fd0
 }
 
 
-// void TWeaponComponentPickup::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10467000 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-
-
-// }
+void TWeaponComponentPickup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10467000
+{
+	f.XML_Attr("PickupPower", m_WeaponPickupPowerLevel);
+	f.XML_EnumAttr("OnPickup", pickupAction, pickupActions);
+	if (f.XML_IsReading())
+		m_ePickupAction = static_cast<ePickupAction>(pickupAction);
+}

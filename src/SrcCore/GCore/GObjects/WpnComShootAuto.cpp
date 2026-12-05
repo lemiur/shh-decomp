@@ -41,8 +41,49 @@ TWeaponComponentShootAuto::~TWeaponComponentShootAuto() // FUNCTION: SHH 0x1046a
 
 
 
-// bool TWeaponComponentShootAuto::BeginAction(const int actionToFulfill, void* actionData) // STUB: SHH 0x1046a110 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentShootAuto::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1046a110
+{
+	int fireGroup;
+	switch (actionToFulfill)
+	{
+	case WEAPON_ACTION_SHOOT_AUTO:
+		{
+			if (GetOwner()->m_currentState != WEAPONSTATE_READY && !GetInUse())
+			{
+				Log(TString("Weapon wasn't ready"));
+				return false;
+			}
+
+			fireGroup = 0;
+			if (actionData)
+				fireGroup = *static_cast<int*>(actionData);
+			if (fireGroup && fireGroup != GetFireGroup())
+				return false;
+
+			SetInUse(true);
+			GetOwner()->ChangeState(WEAPONSTATE_USE);
+			if (!GetOwner()->Weapon_FireReady(GetFireGroup(), 3))
+				return false;
+
+			float accuracy = 1.0f;
+			if (m_AutomaticFireLastShotElapsed < m_AutomaticFireAccuracyDecrementRate)
+			{
+				m_AutomaticInaccuracy += m_AutomaticFireAccuracyDecrementAmount;
+				if (m_AutomaticInaccuracy > m_AutomaticMaximumInaccuracy)
+					m_AutomaticInaccuracy = m_AutomaticMaximumInaccuracy;
+				accuracy *= 1.0 - m_AutomaticInaccuracy;
+			}
+
+			m_AutomaticFireLastShotElapsed = 0.0f;
+
+			GetOwner()->BeginAction(WEAPON_ACTION_SHOOT, &accuracy);
+			GetOwner()->EndAction(WEAPON_ACTION_SHOOT);
+			return true;
+		}
+	default:
+		return TWeaponComponentShoot::BeginAction(actionToFulfill, actionData);
+	}
+}
 
 
 
@@ -61,46 +102,6 @@ TWeaponComponentShootAuto::~TWeaponComponentShootAuto() // FUNCTION: SHH 0x1046a
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
 
 
 bool TWeaponComponentShootAuto::EndAction(const int actionFinished) // FUNCTION: SHH 0x1046a3b0
@@ -161,8 +162,41 @@ void TWeaponComponentShootAuto::InitInLevel() // FUNCTION: SHH 0x1046a4b0
 	TWeaponComponentShoot::InitInLevel();
 }
 
-// bool TWeaponComponentShootAuto::Question(eWeaponQuestions questionAsked, void* questionData) // STUB: SHH 0x1046a4d0 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentShootAuto::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x1046a4d0
+{
+	switch (questionAsked)
+	{
+	case WEAPON_QUESTION_ACCURACY:
+		if (questionData)
+		{
+			TWeaponAccuracyQuestionInfo* pInfo = static_cast<TWeaponAccuracyQuestionInfo*>(questionData);
+			if (pInfo->group == GetFireGroup() && pInfo->mode == 3)
+			{
+				pInfo->accuracy *= 1.0 - m_AutomaticInaccuracy;
+				return TWeaponComponentShoot::Question(questionAsked, questionData);
+			}
+		}
+		break;
+	case WEAPON_QUESTION_READYTOFIRE:
+		if (questionData)
+		{
+			TWeaponFireQuestionInfo* pInfo = static_cast<TWeaponFireQuestionInfo*>(questionData);
+			if (pInfo->fireGroup && pInfo->fireGroup != GetFireGroup())
+				return false;
+			if (pInfo->fireMode && pInfo->fireMode != 3)
+				return false;
+		}
+		if (!GetOwner()->Weapon_HasAmmo())
+			return false;
+		if (GetElapsedSinceLastFire() > GetFiringRate())
+			return true;
+		else
+			return false;
+	case WEAPON_QUESTION_RANGED:
+		return true;
+	}
+	return TWeaponComponentShoot::Question(questionAsked, questionData);
+}
 
 
 
@@ -189,39 +223,6 @@ void TWeaponComponentShootAuto::InitInLevel() // FUNCTION: SHH 0x1046a4b0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
 
 bool TWeaponComponentShootAuto::ReInitialize() // FUNCTION: SHH 0x1046a630
 {
