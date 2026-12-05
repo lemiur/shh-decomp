@@ -10,9 +10,9 @@
 TArray<const char*> g_FontNameMessages;
 #include "TInstRenderData.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-
-
-
+#include "GO.h"
+#include "../../GMesh/GMAttachment.h"
+#include "StdTimer.h"
 
 
 
@@ -777,45 +777,45 @@ bool ICustomTextManager::Init() // FUNCTION: SHH 0x10286de0
 
 
 
-// void ICustomTextManager::Tick(const TGTickParams& params) // STUB: SHH 0x10287210 // The text tick and renderer registration body remains to be reconstructed.
+void ICustomTextManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10287210
+{
+	TScopeTimer st_ICustomTextManager(__FILE__, __LINE__, "ICustomTextManager");
+
+	Parent::Tick(params);
+
+
+
+	const TMatrix4& mCamera = TGO::GetCamera()->Mtx_GetWorld();
 
 
 
 
 
+	for (int i = 0; i < m_customText.Length(); ++i)
+	{
+		TCustomText& text = m_customText[i];
+		TMatrix4 mat;
+		if (text.m_pAttach)
+		{
+			mat = text.m_pAttach->GetWorld();
+		}
+		else if (text.m_pObject)
+		{
+			mat = text.m_pObject->Mtx_GetWorld();
+			Matrix4Mul(&mat, &text.m_world, &mat);
+		}
+		else
+		{
+			mat = text.m_world;
+		}
 
 
 
+		text.Render(mat, false);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
