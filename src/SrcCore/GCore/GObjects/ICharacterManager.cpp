@@ -46,8 +46,8 @@ const char* g_strEventType[] =
 // GLOBAL: SHH 0x118e3d30
 const char* g_strTriggerCommand[] = { "Pause Spawn Engines", "Resume Spawn Engines", "Adjust 'Shutdown' Counts" };
 
-
-
+// GLOBAL: SHH 0x118e3d5c
+const char* g_strUnTriggerType[] = { "Destroy All and Reset \\ Restart", "Release All and Reset \\ Restart" };
 
 
 
@@ -1883,35 +1883,35 @@ void ICharacterManager::Reset() // FUNCTION: SHH 0x10268c60
 
 
 
-// STUB: SHH 0x10268d70 ?Prop_Serialize@ICharacterManager@@UAEXXZ // Recover the group-list registration helper and complete the manager editor property groups.
+void ICharacterManager::Prop_Serialize() // STUB: SHH 0x10268d70 // The code agrees; retail reserves 356 more frame bytes (0x664) around the four group-list registrations.
+{
+	TScriptDef* pScriptDef = GetClassScriptDef();
+
+	pScriptDef->Prop_AddDrp("UnTrigger\\Trigger Again Behavior?", reinterpret_cast<unsigned int&>(m_UnTriggerType), 0, g_strUnTriggerType, sizeof(g_strUnTriggerType) / sizeof(g_strUnTriggerType[0]))->SetHelpText("What to do when untriggered \\ then also potentially triggered again afterwards.");
 
 
 
 
 
+	if (pScriptDef->Prop_AddGrpBegin_(this, "Shutdown Manager", 0, __FILE__, __LINE__))
+	{
+		pScriptDef->Prop_AddInt("Minimum Active", m_minActiveCount, 0, 0, INT_MAX)->SetHelpText("The minimum number of characters (including player) that must remain active (not shut down)");
+		pScriptDef->Prop_AddInt("Maximum Active", m_maxActiveCount, 0, 0, INT_MAX)->SetHelpText("The maximum number of characters (including player) allowed to remain active (not shut down).");
+		pScriptDef->Prop_AddGrpEnd();
+	}
+
+	pScriptDef->Prop_AddGrpList_("Character templates", m_dCharacterTemplates, 16, 0, __FILE__, __LINE__);
+
+	pScriptDef->Prop_AddGrpList_("Spawn Engines", m_dSpawnEngines, 30, 0, __FILE__, __LINE__);
+
+	m_triggerThrottle.Prop_Serialize(pScriptDef);
+
+	pScriptDef->Prop_AddGrpList_("Receive Trigger Commands", m_dReceiveTriggerEvents, 8, 0, __FILE__, __LINE__)->SetHelpText("A list of commands to process when triggered or untriggered by certain objects.");
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pScriptDef->Prop_AddGrpList_("Spawn Locations", m_dSpawnLocations, 50, 6, __FILE__, __LINE__);
+	Parent::Prop_Serialize();
+}
 
 
 
