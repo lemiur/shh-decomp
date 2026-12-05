@@ -13,12 +13,12 @@
 struct IPickup;
 #include "StdMem_Helper.h"
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
-struct TTagList
-{
-	unsigned int compare;
-	TArray<ICharacter*> dCharacter;
-};
-#include "StdPack.h"
+struct TTagList { unsigned int compare; TArray<ICharacter*> dCharacter; };
+// include: c:\slayer\PC\Slayer
+
+
+
+#include <standard/StdPack.h>
 #include "IStreamedCinematicManager.h"
 #include "ICharacter.h"
 #include "InstanceManager.h"

@@ -11,10 +11,10 @@ namespace scripting { TFXHandle* GetFXHandle(unsigned int& fx); }
 #undef GetObject
 #include "GO.h"
 #include "IScreenShake.h"
-
-
-
-
+#include "GObjectBind.h"
+#include "GameDecalManager.h"
+#include "StdMathTransform.h"
+#include "../../GScriptCore/ScriptAPIDefs.h"
 
 
 
@@ -286,28 +286,28 @@ void scripting::TScriptCharacter::FX_AttachStripBone(unsigned int& fx, const cha
 
 
 
-// STUB: SHH 0x105b6720 ?FX_SetOffset@TScriptCharacter@scripting@@QAEXAAIMMMMMMH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void scripting::TScriptCharacter::FX_SetOffset(unsigned int& fx, float offsetX, float offsetY, float offsetZ, float yaw, float pitch, float roll, int axis) // FUNCTION: SHH 0x105b6720
+{
+	if (TFXHandle* handle = GetFXHandle(fx))
+	{
+		if (IFXGroup* group = handle->GetFXGroup())
+		{
+			TMatrix3 orientation;
+			orientation.Identity();
+			if (yaw != 0.0f)
+				orientation = TRotation(TVector::UNITY, yaw).ToMatrix() * orientation;
+			if (pitch != 0.0f)
+				orientation = TRotation(TVector::UNITX, pitch).ToMatrix() * orientation;
+			if (roll != 0.0f)
+				orientation = TRotation(TVector::UNITZ, roll).ToMatrix() * orientation;
+			if (axis == 2)
+				orientation = TRotation(TVector::UNITY, 90.0f).ToMatrix() * orientation;
+			else if (3) // Original bug: constant 3 instead of axis == 3.
+				orientation = TRotation(TVector::UNITZ, 90.0f).ToMatrix() * orientation;
+			group->SetOffset(TMatrix4(orientation, TVector(offsetX, offsetY, offsetZ)));
+		}
+	}
+}
 
 
 
@@ -584,7 +584,27 @@ void scripting::TScriptCharacter::BindTriggerObjectToSequence(int objectID, scri
 
 
 
-// STUB: SHH 0x105b7000 ?FX_CreateDecal@TScriptCharacter@scripting@@QAE_NPBDABUTAttachmentInfo@@UTXYZ@@M@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::FX_CreateDecal(const char* templateName, const TAttachmentInfo& srcInfo, TXYZ projDir, float rayLength) // FUNCTION: SHH 0x105b7000
+{
+	TGObjectBind src(srcInfo);
+	if (src.GetType() == TGObjectBind::BT_None)
+		return false;
+
+	TMatrix4 startPointWorldMtx;
+	src.GetBindPosition(startPointWorldMtx);
+
+	TVector dir(projDir.x, projDir.y, projDir.z);
+	dir.Normalize();
+
+	TCollision collisionInfo;
+	IObject* pHitObject = NULL;
+	if (TGO::TestCollision_LineTrace(collisionInfo, startPointWorldMtx.rl, startPointWorldMtx.rl + dir * rayLength, 0.0f, 0x6001c, &pHitObject, NULL))
+	{
+		static_cast<IGameDecalManager*>(IGameDecalManager::GetSingleton())->CreateDecal(TIDStringLiteral(templateName), collisionInfo.contactPoint, collisionInfo.normal, collisionInfo.m_surfaceMaterialId, NULL, TVector(0.0f, 0.0f, 0.0f));
+		return true;
+	}
+	return false;
+}
 
 
 

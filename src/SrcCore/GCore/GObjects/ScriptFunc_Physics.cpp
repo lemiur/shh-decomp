@@ -14,11 +14,11 @@
 static const double DEGREES_TO_RADIANS = 0.017453292f;
 
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-
-
-
-
-
+#include "TargetFinder.h"
+#include "IInteractiveMesh.h"
+#include "ICollisionPrimitive.h"
+#include "StdMathTrig.h"
+#undef GetObject
 
 
 
@@ -493,27 +493,27 @@ void scripting::TScriptCharacter::Projectile_Delete(int ProjectileId) // FUNCTIO
 		projectile->m_bDeleteMe = true;
 }
 
-// STUB: SHH 0x105cb380 ?Projectile@TScriptCharacter@scripting@@QAEHIABUTProjectileInfo@@0H@Z // Retail body remains to be reconstructed.
+int scripting::TScriptCharacter::Projectile(unsigned int ulTemplate, const TProjectileInfo& origin, const TProjectileInfo& target, int lFXType) // FUNCTION: SHH 0x105cb380
+{
+	if (ScriptFunc_GetStreamMode())
+		return 0;
 
+	IObject* pTarget = TGO::GetObject(m_scriptData->m_pTargetFinder->GetTarget(), false);
 
+	if (origin.bAngledShot)
+	{
+		Warning(WARNING_Scripting, TString("ANGLE is only relevent as a source - the projectile will spawn at the origin which may not be what you intended."));
+	}
 
+	TWeaponProjectile* pProjectile = reinterpret_cast<TWeaponProjectile*>(TProjectileManager::GetInstance()->Spawn(ulTemplate, m_owner, origin, pTarget, target, lFXType, NULL, NULL));
 
+	if (pProjectile)
+		m_owner->Event_ScriptSpawnedProjectile(pProjectile);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pProjectile)
+		return pProjectile->GetID();
+	return 0;
+}
 
 
 
@@ -1173,28 +1173,29 @@ void scripting::TScriptCharacter::Debug_DisplayTrace(TVector& vPoint1, TVector& 
 }
 
 
-// STUB: SHH 0x105cd620 ?DownwardCast@TScriptCharacter@scripting@@IAEMIABUTVector@@MM_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float scripting::TScriptCharacter::DownwardCast(unsigned int physClasses, const TVector& vTraceStartPos, float rTraceTopOffset, float rTraceBottomOffset, bool bTraceDebug) // FUNCTION: SHH 0x105cd620
+{
+	TCollision collOutput;
+	TVector vTopPoint(vTraceStartPos.x, vTraceStartPos.y + rTraceTopOffset, vTraceStartPos.z);
+	TVector vBottomPoint(vTraceStartPos.x, vTraceStartPos.y - rTraceBottomOffset, vTraceStartPos.z);
+	float rDist = 1.0e38f;
+	float rMaxDist = MAbs(vTopPoint.y - vBottomPoint.y);
+	TArray<IObject*> dummyIgnoreList;
+	if (TGO::TestCollision_LineTrace(collOutput, vTopPoint, vBottomPoint, 0.0f, physClasses, NULL, &dummyIgnoreList))
+	{
+		float rHitDist = MAbs(vTraceStartPos.y - collOutput.contactPoint.y);
+		if (rHitDist < rMaxDist)
+			rDist = rHitDist;
+	}
+	if (bTraceDebug)
+	{
+		if (rDist == 1.0e38f)
+			Debug_DisplayTrace(vTopPoint, vBottomPoint, TRGB(0.0f, 0.0f, 1.0f), TRGB(1.0f, 0.0f, 0.0f), TRGB(1.0f, 0.0f, 0.0f));
+		else
+			Debug_DisplayTrace(vTopPoint, collOutput.contactPoint, TRGB(0.0f, 0.0f, 1.0f), TRGB(0.75f, 0.5f, 1.0f), TRGB(0.75f, 0.5f, 1.0f));
+	}
+	return rDist;
+}
 
 
 
@@ -1254,93 +1255,92 @@ float scripting::TScriptCharacter::DistToCeiling(bool bTraceDebug, int* pOptiona
 	return DownwardCast(0x6001c, pCharacter->Mtx_GetPosition(), 10.0f, -400.0f, bTraceDebug);
 }
 
-// STUB: SHH 0x105cdce0 ?DistToWall@TScriptCharacter@scripting@@QAEMMMM_NPAH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105ce280 ?CheckForLedgeFace@TScriptCharacter@scripting@@QAE_NMMM_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float scripting::TScriptCharacter::DistToWall(float rTraceAngle, float rTraceHeight, float rTraceDist, bool bTraceDebug, int* pOptionalID) // FUNCTION: SHH 0x105cdce0
+{
+	ICharacter* pCharacter = pOptionalID ? rtti_cast<ICharacter>(TGO::GetObject(*pOptionalID, false)) : m_owner;
+	if (!pCharacter)
+		return 1.0e38f;
+
+	TMatrix4 matCharWorld;
+	matCharWorld = pCharacter->Mtx_GetWorld();
+	TVector vFrom;
+	vFrom = matCharWorld.rl;
+	vFrom.y += rTraceHeight;
+	TVector vTo;
+	GetOffsetLocalPos(vTo, pCharacter->Mtx_GetWorld(), rTraceAngle, TVector(0.0f, rTraceHeight, rTraceDist));
+
+	TCollision collOutput;
+	IObject* pHitObject = NULL;
+	bool bHit = false;
+	TArray<IObject*> ignoreList;
+	ignoreList.Add(pCharacter);
+	ignoreList.Add(pCharacter->pCapsules);
+
+	unsigned int mask = 0x2e001c;
+	if (m_owner == TGO::GetPlayer())
+		mask &= ~0x200000;
+	else
+		mask &= ~0x80000;
+
+	TVector vOutput;
+	if (TGO::TestCollision_LineTrace(collOutput, vFrom, vTo, 0.0f, mask, &pHitObject, &ignoreList))
+	{
+		if (!pHitObject || rtti_cast<IInteractiveMesh>(pHitObject) || rtti_cast<ICollisionPrimitive>(pHitObject))
+		{
+			bHit = true;
+			vOutput = TVector(vFrom.x - collOutput.contactPoint.x, vFrom.y - collOutput.contactPoint.y, vFrom.z - collOutput.contactPoint.z);
+		}
+	}
+
+	if (bTraceDebug)
+	{
+		if (bHit)
+			Debug_DisplayTrace(vFrom, collOutput.contactPoint, TRGB(0.0f, 0.0f, 1.0f), TRGB(1.0f, 0.0f, 0.0f), TRGB(1.0f, 0.0f, 0.0f));
+		else
+			Debug_DisplayTrace(vFrom, vTo, TRGB(0.0f, 0.0f, 1.0f), TRGB(0.75f, 0.5f, 1.0f), TRGB(0.75f, 0.5f, 1.0f));
+	}
+
+	if (bHit)
+		return vOutput.LengthHorizSquared();
+	else
+		return 1.0e38f;
+}
+
+
+
+
+
+
+
+bool scripting::TScriptCharacter::CheckForLedgeFace(float rTraceAngle, float rTraceHeight, float rTraceDist, bool bTraceDebug) // FUNCTION: SHH 0x105ce280
+{
+	if (!m_owner)
+		return false;
+
+	TMatrix4 matCharWorld;
+	matCharWorld = m_owner->Mtx_GetWorld();
+	TVector vFrom;
+	vFrom = matCharWorld.rl;
+	vFrom.y += rTraceHeight;
+	TVector vTo;
+	GetOffsetLocalPos(vTo, m_owner->Mtx_GetWorld(), rTraceAngle, TVector(0.0f, rTraceHeight, rTraceDist));
+
+	TCollision collOutput;
+	IObject* pHitObject = NULL;
+	TArray<IObject*> dummyIgnoreList;
+	if (TGO::TestCollision_LineTrace(collOutput, vTo, vFrom, 0.0f, 0x6001c, &pHitObject, &dummyIgnoreList))
+	{
+		if (bTraceDebug)
+			Debug_DisplayTrace(vTo, collOutput.contactPoint, TRGB(0.0f, 0.0f, 1.0f), TRGB(1.0f, 0.0f, 0.0f), TRGB(1.0f, 0.0f, 0.0f));
+		return true;
+	}
+	else
+	{
+		if (bTraceDebug)
+			Debug_DisplayTrace(vTo, vFrom, TRGB(0.0f, 0.0f, 1.0f), TRGB(0.75f, 0.5f, 1.0f), TRGB(0.75f, 0.5f, 1.0f));
+	}
+	return false;
+}
 
 
 

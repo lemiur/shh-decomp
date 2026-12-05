@@ -3,7 +3,7 @@
 #include "AIStateBase.h"
 #include "AITools.h"
 #include "IAIHint.h"
-
+#include "AIWorkingMemory.h"
 
 
 
@@ -48,13 +48,25 @@ void TAIActionCoverInSuppressed::InitAction(TAIDB_ActionRecord* pActionRecord) /
 
 }
 
-bool TAIActionCoverInSuppressed::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067a460
+bool TAIActionCoverInSuppressed::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067a460
 {
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+		return false;
 
+	if (!AtValidCoverHint(pAI, 0, true, TACTICS_Standard))
+		return false;
 
-	// Recover the condition checks and early returns.
+	if (bIsPlanning)
+	{
+		TAIWMFact factQuery;
+		factQuery.SetFactType(FACT_Danger, 1.0f);
+		factQuery.SetDangerType((EAIDangerType)0, 1.0f);
+		TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factQuery);
+		if (!pFact)
+			return false;
+	}
 
-	return false;
+	return true;
 
 
 

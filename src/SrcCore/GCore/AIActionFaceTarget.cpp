@@ -1,7 +1,7 @@
 #include "AIActionFaceTarget.h"
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
-
+#include "IContainmentRegion.h"
 
 
 
@@ -86,13 +86,25 @@ void TAIActionFaceTarget::ActivateAction(TAI* pAI, TAIWorldState& worldState) //
 
 
 
-bool TAIActionFaceTarget::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067ab00
+bool TAIActionFaceTarget::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067ab00
 {
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+		return false;
 
+	if (!TAITools::TargetVisibleFrom(pAI, 0, 0, 0, 0))
+		return false;
 
-	// Recover the condition checks and early returns.
+	if (!(pAI->GetBrain()->Get_TargetType() & TARGET_Character))
+		return false;
 
-	return false;
+	if (pAI->GetBrain()->Get_ContainmentRegion())
+	{
+		IContainmentRegion* pRegion = pAI->GetBrain()->Get_ContainmentRegion();
+		if (pRegion->ContainsSenses() && !pRegion->PointInRegion(pAI->GetBrain()->Get_TargetPosition(), 6.0f))
+			return false;
+	}
+
+	return true;
 
 
 

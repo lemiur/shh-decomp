@@ -1,4 +1,5 @@
 #include "Slayer/Standard/StdHashString.h"
+#include "Slayer/Standard/TXMLPropertyFormatter.h"
 #include "AssetTree.h"
 #include "AssetConfiguration.h"
 #include "DirectoryTree.h"
@@ -8,7 +9,6 @@
 #include "../Standard/StdFileName.h"
 #include "Slayer/Standard/StdHashMulti.h"
 #include "../Standard/StdTrivialMemoryPool.h"
-#include "Slayer/Standard/TXMLPropertyFormatter.h"
 #include "TXMLPropertyFormatter.hpp"
 #include <stdio.h>
 #include "../Standard/StdTimer.h"

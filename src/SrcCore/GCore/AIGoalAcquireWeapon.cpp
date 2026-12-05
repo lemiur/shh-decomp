@@ -1,7 +1,8 @@
+// include: c:\slayer\PC
 #include "AIGoalAcquireWeapon.h"
 #include "AIWorldState.h"
 #include "AITools.h"
-#include "GObjects/AI.h"
+#include "SrcCore/GCore/GObjects/AI.h"
 #include "GObjects/GO.h"
 #include "GObjects/IWeapon.h"
 #undef GetObject
@@ -11,10 +12,8 @@
 #include "GObjects/CharacterInventory.h"
 #include "AIDatabase.h"
 #include "AIAttributes.h"
-
-
-
-
+#include "AITriggers.h"
+#include "AIEvents.h"
 
 
 
@@ -124,17 +123,15 @@ void TAIGoalAcquireWeapon::SetWSSatisfaction(TAIWorldState& worldState) // FUNCT
 	unsigned int subjectID = TAITools::GetAIObjectID(pAI);
 	worldState.SetWSProp(WSK_ObjectUsed, subjectID, WST_HObject, m_hWeaponToPickup);
 }
-bool TAIGoalAcquireWeapon::IsWSSatisfied(TAIWorldState& worldState) // STUB: SHH 0x10684290
+bool TAIGoalAcquireWeapon::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x10684290
 {
-
-
-	// Recover the world-state satisfaction checks.
+	if (TAIWeaponTools::HasWeaponOfSameType(m_pAI, m_hWeaponToPickup))
+	{
+		m_pAI->GetEvents()->HandleEvent(AIEVENT_WeaponAcquired, 0);
+		return true;
+	}
 
 	return false;
-
-
-
-
 }
 
 void TAIGoalAcquireWeapon::UpdateTaskStatus() // FUNCTION: SHH 0x10684320

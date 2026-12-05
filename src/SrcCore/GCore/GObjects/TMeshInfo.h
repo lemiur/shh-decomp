@@ -1,7 +1,7 @@
 #ifndef TMESHINFO_H
 #define TMESHINFO_H
 #include "StdAssert.h"
-struct TGMMeshSpec;
+#include "../../GMesh/GMMeshSpec.h"
 
 struct TMeshReference {
 	char* m_Description;
@@ -60,5 +60,33 @@ inline char* TCharacterInformation::Get_MeshName(int index, bool preferLowRes) /
 			return (preferLowRes && m_dMeshData[index].m_pMeshNameLR) ? m_dMeshData[index].m_pMeshNameLR : m_dMeshData[index].m_pMeshNameHR;
 	}
 	return 0;
+}
+
+inline char* TCharacterInformation::Get_DialogueTag(int index)
+{
+	for (int i = 0; m_dMeshData[i].m_Description; i++)
+	{
+		if (i == index)
+			return m_dMeshData[index].m_pDialogueTag;
+	}
+	return 0;
+}
+
+inline char* TCharacterInformation::Get_RagdollName(int index)
+{
+	for (int i = 0; m_dMeshData[i].m_Description; i++)
+	{
+		if (i == index)
+			return m_dMeshData[index].m_ragdollName;
+	}
+	return 0;
+}
+
+inline void TCharacterInformation::CreateMeshSpec(TGMMeshSpec& spec, const char* pPath, int identifier, bool lowres) // FUNCTION: SHH 0x1053a970
+{
+	spec.m_file.SetPath(pPath);
+	spec.m_baseMeshName = TIDString();
+	spec.m_file.SetFile(Get_MeshName(identifier, lowres));
+	spec.m_ragdollName = Get_RagdollName(identifier);
 }
 #endif

@@ -2,7 +2,7 @@
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
 #include "AIGoalBase.h"
-
+#include "AIWeaponTools.h"
 
 
 
@@ -117,15 +117,34 @@ void TAIActionAttackFromCover::ActivateAction(TAI* pAI, TAIWorldState& worldStat
 
 
 
-bool TAIActionAttackFromCover::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x106777f0
+bool TAIActionAttackFromCover::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x106777f0
 {
+	bool bIsAmbush = false;
+	TAIWorldStateProperty* pProp = worldStateGoal.GetWSProp(WSK_AmbushedEnemy);
+	if (pProp && pProp->m_bWSValue)
+	{
+		bIsAmbush = true;
+	}
 
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+		return false;
 
+	if (!pAI->GetBrain()->Get_TargetObject())
+		return false;
 
+	if (!bIsAmbush && !pAI->GetBrain()->Get_TargetVisibleFromEye())
+		return false;
 
+	if (!TAIWeaponTools::CanShoot(pAI))
+		return false;
 
-	// Recover the condition checks and early returns.
-	return false;
+	if (pAI->GetBrain()->Get_HintUsageInfo().m_coverFlags == 0)
+		return false;
+
+	if (!bIsAmbush && !AtValidCoverHint(pAI, 0, true, TACTICS_Standard))
+		return false;
+
+	return true;
 
 
 

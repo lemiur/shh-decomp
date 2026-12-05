@@ -14,13 +14,13 @@ TWeaponManager* TWeaponManager::m_instance;
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "XMLDataLoader.hpp"
+#undef GetObject
 #include "GO.h"
 #include "WpnComMelee.h"
 #include "../gameexec.h"
 #include "../GameMapManager.h"
-
-
-
+#include "ICharacter.h"
+#include "CharacterInventory.h"
 
 
 
@@ -144,54 +144,64 @@ bool TWeaponManager::Init() // FUNCTION: SHH 0x1044f220
 }
 
 
+int TWeaponManager::AddWeapon(const char* weaponName, int atIndex) // FUNCTION: SHH 0x1044f390
+{
+	TFileName PickUpLoadRules;
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryPath("_pickuploadrules", RESOURCETYPE_BINARY_XML, PickUpLoadRules))
+	{
+	}
+	else if (IStandard->base.pIF->pRes->QueryPath("_pickuploadrules", RESOURCETYPE_XML, PickUpLoadRules))
+	{
+	}
+	else
+		return -1;
 
+	TFileName file;
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryPath(weaponName, RESOURCETYPE_BINARY_XML, file))
+	{
+	}
+	else if (IStandard->base.pIF->pRes->QueryPath(weaponName, RESOURCETYPE_XML, file))
+	{
+	}
+	else
+		return -1;
 
+	if (!PickUpLoadRules.ComparePath(file))
+		return -1;
 
+	IWeapon* newWeapon = new IWeapon;
+	newWeapon->m_fileName = weaponName;
+	TString path("gameinfo\\weapons\\%s", weaponName);
+	if (!TXMLDataLoader::XML_Deserialize("Weapon", *newWeapon, path, true))
+		return -1;
 
+	if (newWeapon->m_components.IsEmpty())
+		return -1;
 
+	TWeaponInfo uniqueWeapon;
+	uniqueWeapon.m_fileName = weaponName;
+	uniqueWeapon.m_name = newWeapon->m_name;
+	uniqueWeapon.m_name.ToLower();
+	uniqueWeapon.m_equipType = newWeapon->m_EquipType;
 
+	for (int i = 0; i < newWeapon->m_components.Length(); ++i)
+		delete newWeapon->m_components.At(i);
 
+	newWeapon->m_components.Reset();
+	newWeapon->m_animations.Reset();
 
+	int idx = -1;
+	if (atIndex == -1)
+		idx = m_CurrentLevelWeapons.Add(uniqueWeapon);
+	else
+	{
+		idx = atIndex;
+		m_CurrentLevelWeapons.InsertAtIndex(atIndex, uniqueWeapon);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	delete newWeapon;
+	return idx;
+}
 
 
 
@@ -428,117 +438,112 @@ int TWeaponManager::GetNumWeapons() const // FUNCTION: SHH 0x104503e0
 	return m_CurrentLevelWeapons.Length();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TWeaponManager::ReInitialize() // FUNCTION: SHH 0x10450400
+{
+	m_CurrentLevelWeapons.Reset();
+	Init();
+
+	int count = m_CreatedWeapons.Length() - 1;
+	for (int i = count; i >= 0; --i)
+	{
+		IWeapon* pWeapon = rtti_cast<IWeapon>(TGO::GetObject(m_CreatedWeapons[i], false));
+		if (!pWeapon)
+		{
+			m_CreatedWeapons.Remove(i);
+			continue;
+		}
+
+		int j;
+		for (j = 0; j < m_CurrentLevelWeapons.Length(); ++j)
+		{
+			if (pWeapon->m_name == m_CurrentLevelWeapons.At(j).m_name)
+				break;
+		}
+
+		if (j == m_CurrentLevelWeapons.Length())
+		{
+			TGO::Object_Delete(pWeapon);
+			m_CreatedWeapons.Remove(i);
+			continue;
+		}
+
+		ICharacter* pOwner = pWeapon->CharacterOwner();
+		if (pOwner)
+		{
+			TGO::Object_Delete(pWeapon);
+			m_CreatedWeapons.Remove(i);
+			IWeapon* pNewWeapon = GetWeaponClone(j);
+			pOwner->Inventory()->Pack(pNewWeapon);
+		}
+		else
+		{
+			TMatrix4 createdWTM = pWeapon->Mtx_GetWorld();
+			TGO::Object_Delete(pWeapon);
+			m_CreatedWeapons.Remove(i);
+			IWeapon* pNewWeapon = GetWeaponClone(j);
+			pNewWeapon->Mtx_SetWorld(createdWTM, true);
+		}
+	}
+
+	return true;
+}
+
+bool TWeaponManager::ReloadWeaponXML(const char* weaponName) // FUNCTION: SHH 0x104506b0
+{
+	TString fileName(weaponName);
+	fileName.ToLower();
+
+	if (StrCmp("all", fileName.GetBufPtr()) == 0)
+	{
+		return ReInitialize();
+	}
+	else
+	{
+		bool bFound = false;
+		for (int i = 0; i < m_CurrentLevelWeapons.Length(); ++i)
+		{
+			if (fileName == m_CurrentLevelWeapons[i].m_fileName)
+			{
+				bFound = true;
+				m_CurrentLevelWeapons.Remove(i);
+				int idx = AddWeapon(fileName.GetBufPtr(), i);
+
+				int count = m_CreatedWeapons.Length() - 1;
+				for (int j = count; j >= 0; --j)
+				{
+					IWeapon* pWeapon = rtti_cast<IWeapon>(TGO::GetObject(m_CreatedWeapons[j], false));
+					if (!pWeapon)
+					{
+						m_CreatedWeapons.Remove(j);
+						continue;
+					}
+
+					if (fileName == pWeapon->m_fileName)
+					{
+						ICharacter* pOwner = pWeapon->CharacterOwner();
+						if (pOwner)
+						{
+							TGO::Object_Delete(pWeapon);
+							m_CreatedWeapons.Remove(j);
+							IWeapon* pNewWeapon = GetWeaponClone(idx);
+							pOwner->Inventory()->Pack(pNewWeapon);
+						}
+						else
+						{
+							TMatrix4 createdWTM = pWeapon->Mtx_GetWorld();
+							TGO::Object_Delete(pWeapon);
+							m_CreatedWeapons.Remove(j);
+							IWeapon* pNewWeapon = GetWeaponClone(idx);
+							pNewWeapon->Mtx_SetWorld(createdWTM, true);
+						}
+					}
+				}
+				break;
+			}
+		}
+		return bFound;
+	}
+}
 
 
 

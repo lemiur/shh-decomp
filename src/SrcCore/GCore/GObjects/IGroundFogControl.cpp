@@ -1,9 +1,17 @@
 // include: c:\slayer\pc\slayer\stdglobal
+// include: c:\slayer\pc\slayer\engine\egraphics\geometry
 #include "StdGlobalResource.h"
 #include "IGroundFogControl.h"
 #include "InstanceManager.h"
 #include "GO.h"
 #include "IMesh.h"
+#include "TInstRenderData.h"
+#include "StdMathInclude.h"
+#include "RndModel.hpp"
+#include "../../../Slayer/Engine/eGraphics/Scene/rndWorld.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndSector.h"
+#include "../../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_GroundFogHole.h"
+#include "../../GMesh/GMMesh.h"
 INSTANCE_IMPLEMENT(IGroundFogControl, IEntity) // FUNCTION: SHH 0x1029c4d0 // FUNCTION: SHH 0x1029c4e0 // FUNCTION: SHH 0x1029c4f0 // FUNCTION: SHH 0x1029c500 // FUNCTION: SHH 0x1029c510
 
 
@@ -52,52 +60,42 @@ IGroundFogControl::~IGroundFogControl() // FUNCTION: SHH 0x1029c730
 
 
 
-// void IGroundFogControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x1029c790 // Needs the editor render-data construction.
-// {
-
-
-
-
-// }
-
-
-
-
-
-// void IGroundFogControl::Prop_Serialize() // STUB: SHH 0x1029c910 // Needs the fog property schema and template calls.
-// {
+void IGroundFogControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x1029c790
+{
+	IEntity::SlayEd_QueryDrawInfo(dList);
+	if (m_pFogObject)
+		dList.Add(new TInstRenderDataLink(this, m_pFogObject, TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void IGroundFogControl::Prop_Serialize() // FUNCTION: SHH 0x1029c910
+{
+	IObject::Prop_Serialize();
+	TProperty* pProp = 0;
+	pProp = GetScriptDef()->Prop_AddInstPtr("Fog", m_pFogObject, 0);
+	pProp = GetScriptDef()->Prop_AddComp("Fog Name", m_FogModelName, 0, ESceneComponentType(6));
+	pProp = GetScriptDef()->Prop_AddFlt("Hole Control Delay", m_FogHoleDelayTime, 0, -1e38f, 1e38f);
+	pProp->SetHelpText("This is the time to wait before the hole starts changing size.");
+	pProp = GetScriptDef()->Prop_AddFlt("Start Size", m_StartSize, 0, -1e38f, 1e38f);
+	pProp = GetScriptDef()->Prop_AddFlt("End Size", m_EndSize, 0, -1e38f, 1e38f);
+	pProp = GetScriptDef()->Prop_AddFlt("Start Height", m_StartHeight, 0, -1e38f, 1e38f);
+	pProp = GetScriptDef()->Prop_AddFlt("End Height", m_EndHeight, 0, -1e38f, 1e38f);
+	pProp = GetScriptDef()->Prop_AddFlt("Forward Time", m_ForwardTime, 0, -1e38f, 1e38f);
+	pProp = GetScriptDef()->Prop_AddFlt("Fade In Time", m_FadeInTime, 0, -1e38f, 1e38f);
+	pProp->SetHelpText("This is the time in seconds it takes for the fog mesh to fade in.");
+	pProp = GetScriptDef()->Prop_AddFlt("Start Alpha", m_StartAlpha, 0, -1e38f, 1e38f);
+	pProp = GetScriptDef()->Prop_AddFlt("End Alpha", m_EndAlpha, 0, -1e38f, 1e38f);
+	pProp = GetScriptDef()->Prop_AddInstPtr("Trigger When Done", m_pTriggerWhenDone, 0);
+	pProp = GetScriptDef()->Prop_AddBool("Start with Fog Invisible", m_StartOff, 0);
+	pProp->SetHelpText("When the game starts the fog will be turned off.");
+	pProp = GetScriptDef()->Prop_AddBool("End with Fog Invisible", m_EndOff, 0);
+	pProp->SetHelpText("When this object is untriggered and finishes its control the fog mesh will be set invisible.");
+	pProp = GetScriptDef()->Prop_AddInstPtr("Object to center on", m_pObjectToCenterOn, 0);
+	pProp->SetHelpText("The fog hole will center on this object.  NULL means it will center on the player.");
+}
 
 
 
@@ -118,8 +116,188 @@ bool IGroundFogControl::Init() // FUNCTION: SHH 0x1029cdf0
 
 
 
-// void IGroundFogControl::InitInLevel() // STUB: SHH 0x1029ce80 // Needs the fog model resource setup.
-// {
+void IGroundFogControl::InitInLevel() // FUNCTION: SHH 0x1029ce80
+{
+	IObject::InitInLevel();
+
+	if (m_pFogObject && m_pFogObject->m_pMesh)
+		m_FogModel = m_pFogObject->m_pMesh->m_pModel;
+
+	if (!m_FogModel.IsPtrValid())
+	{
+		char* pName = StrChr(*m_FogModelName, ':');
+		TResource<TRndWorld>& World = TRndWorld::GetWorld();
+		if (pName && World.IsPtrValid())
+		{
+			pName++;
+			TRndWorld& rWorld = *World;
+			for (int i = 0, sectorCount = rWorld.GetNumOfSectors(); i < sectorCount; i++)
+			{
+				TResource<TRndSector> Sector = rWorld.GetSector(i, false);
+				if (!Sector.IsPtrValid())
+					continue;
+				TRndSector* pSector = Sector.GetPtr();
+				for (int j = 0, nModels = pSector->GetModelCount(); j < nModels; j++)
+				{
+					TResource<TRndModel>& Model = pSector->GetModel(j);
+					if (!Model.IsPtrValid())
+						continue;
+					TRndModel& rModel = *Model;
+					unsigned short MeshIndex;
+					if (!rModel.GetMesh(TIDString(pName), MeshIndex))
+						continue;
+					m_pRndMeshStatic = rModel.GetMesh(MeshIndex);
+					break;
+				}
+			}
+		}
+	}
+
+	TRndRenderable* pRndRenderable = 0;
+	if (m_FogModel.IsPtrValid())
+		pRndRenderable = &(*m_FogModel);
+	else
+		pRndRenderable = m_pRndMeshStatic;
+
+	if (!pRndRenderable)
+		return;
+
+	if (m_StartOff)
+		pRndRenderable->SetGhostingStateFlag();
+}
+
+
+
+
+
+void IGroundFogControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1029d290
+{
+	IObject::Tick(params);
+
+	TRndRenderable* pRndRenderable = 0;
+	if (m_FogModel.IsResourceValid())
+		pRndRenderable = &(*m_FogModel);
+	else
+		pRndRenderable = m_pRndMeshStatic;
+
+	if (!pRndRenderable)
+	{
+		SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+		return;
+	}
+
+	IObject* pObject = m_pObjectToCenterOn;
+	const TMatrix4& PlayerMatrix = pObject->Mtx_GetWorld();
+
+	if (!m_IsReversed)
+	{
+		m_FogHoleDelayTimer -= params.elapsed;
+		if (m_FogHoleDelayTimer <= 0.0f)
+		{
+			float Time = m_Timer + params.elapsed;
+			if (Time >= m_ForwardTime)
+			{
+				if (m_pTriggerWhenDone)
+					SendTrigger(m_pTriggerWhenDone, false);
+				SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+			}
+			m_Timer = MathRange(Time, 0.0f, m_ForwardTime);
+			float Scale = m_Timer / m_ForwardTime;
+			float Size = m_StartSize + (m_EndSize - m_StartSize) * Scale;
+			float Height = m_StartHeight + (m_EndHeight - m_StartHeight) * Scale;
+			pRndRenderable->VisualHint_GroundFogHole(PlayerMatrix.rl.x, PlayerMatrix.rl.z, Size, 0.0f, Height, TResource<TRndMaterial>::Null);
+		}
+		else
+		{
+			pRndRenderable->VisualHint_GroundFogHole(PlayerMatrix.rl.x, PlayerMatrix.rl.z, m_StartSize, 0.0f, m_StartHeight, TResource<TRndMaterial>::Null);
+		}
+	}
+	else
+	{
+		m_FogHoleDelayTimer -= params.elapsed;
+		if (m_FogHoleDelayTimer <= 0.0f)
+			m_IsFading = true;
+
+		if (m_Timer < m_ReverseTime)
+		{
+			float Time = m_Timer + params.elapsed;
+			m_Timer = MathRange(Time, 0.0f, m_ReverseTime);
+			float Scale = 1.0f - (m_Timer / m_ReverseTime);
+			float Size = m_StartSize + (m_EndSize - m_StartSize) * Scale;
+			float Height = m_StartHeight + (m_EndHeight - m_StartHeight) * Scale;
+			pRndRenderable->VisualHint_GroundFogHole(PlayerMatrix.rl.x, PlayerMatrix.rl.z, Size, 0.0f, Height, TResource<TRndMaterial>::Null);
+		}
+		else
+		{
+			pRndRenderable->VisualHint_GroundFogHole(PlayerMatrix.rl.x, PlayerMatrix.rl.z, m_EndSize, 0.0f, m_EndHeight, TResource<TRndMaterial>::Null);
+		}
+	}
+
+	if (m_IsFading)
+	{
+		float Time = m_FadeTimer + params.elapsed;
+		if (Time >= m_FadeInTime)
+		{
+			m_IsFading = false;
+			if (m_IsReversed)
+			{
+				SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+				if (m_EndOff)
+					pRndRenderable->SetGhostingStateFlag();
+			}
+		}
+		m_FadeTimer = MathRange(Time, 0.0f, m_FadeInTime);
+		float Scale = m_FadeTimer / m_FadeInTime;
+		if (m_IsReversed)
+			Scale = 1.0f - Scale;
+		float Alpha = m_StartAlpha + (m_EndAlpha - m_StartAlpha) * Scale;
+		pRndRenderable->VisualHint_Tint(Alpha, TRGB(1.0f, 1.0f, 1.0f), TRGB(0.0f, 0.0f, 0.0f), false);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -179,113 +357,31 @@ bool IGroundFogControl::Init() // FUNCTION: SHH 0x1029cdf0
 
 
 
-// void IGroundFogControl::Tick(const TGTickParams& params) // STUB: SHH 0x1029d290 // Needs the fog transform, timing and renderer helpers.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-
-
-// void IGroundFogControl::Trigger() // STUB: SHH 0x1029dac0 // Needs fog trigger setup and render hint emission.
-// {
+void IGroundFogControl::Trigger() // FUNCTION: SHH 0x1029dac0
+{
+	IObject::Trigger();
+
+	m_FogHoleDelayTimer = m_FogHoleDelayTime;
+	m_FadeTimer = 0.0f;
+	m_Timer = 0.0f;
+
+	m_IsReversed = false;
+	m_IsFading = true;
+
+	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+
+	TRndRenderable* pRndRenderable = 0;
+	if (m_FogModel.IsResourceValid())
+		pRndRenderable = &(*m_FogModel);
+	else
+		pRndRenderable = m_pRndMeshStatic;
+
+	if (pRndRenderable)
+	{
+		pRndRenderable->ClearGhostingStateFlag();
+		pRndRenderable->VisualHint_Tint(m_StartAlpha, TRGB(1.0f, 1.0f, 1.0f), TRGB(0.0f, 0.0f, 0.0f), false);
+	}
+}
 
 
 
@@ -331,14 +427,10 @@ void IGroundFogControl::UnTrigger() // FUNCTION: SHH 0x1029dc60
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1029e410 ??_EIGroundFogControl@@UAEPAXI@Z
-// STUB: SHH 0x1029e930 ??_GTRndVisualHint_GroundFogHole@@UAEPAXI@Z
+// FUNCTION: SHH 0x1029e930 ??_GTRndVisualHint_GroundFogHole@@UAEPAXI@Z
 // FUNCTION: SHH 0x1029eed0 ??_E?$TScriptDefTemplate@UIGroundFogControl@@@@UAEPAXI@Z
 
-// STUB: SHH 0x1029e450 ?GetMesh@TRndModel@@QBEPAUTRndMeshStatic@@G@Z // Needs the model getter emitter.
-// STUB: SHH 0x1029e660 ?VisualHint_GroundFogHole@TRndRenderable@@QAEXMMMMMABU?$TResource@UTRndMaterial@@@@@Z // Needs the renderer helper and visual hint type.
-// STUB: SHH 0x1029e770 ?Duplicate@TRndVisualHint_GroundFogHole@@MAEPAUTRndVisualHint@@XZ // Needs TRndVisualHint_GroundFogHole.
-// STUB: SHH 0x1029e810 ??0TRndVisualHint_GroundFogHole@@QAE@PAU0@@Z // Needs TRndVisualHint_GroundFogHole.
-// STUB: SHH 0x1029e920 ??3TRndVisualHint_GroundFogHole@@SAXPAX@Z // Needs TRndVisualHint_GroundFogHole.
+// FUNCTION: SHH 0x1029e450 ?GetMesh@TRndModel@@QBEPAUTRndMeshStatic@@G@Z
 // FUNCTION: SHH 0x1029e960 ??D?$TResource@UTRndModel@@@@QAEAAUTRndModel@@XZ
 template TRndModel& TResource<TRndModel>::operator*();
 // FUNCTION: SHH 0x1029ea10 ??D?$TResource@UTRndWorld@@@@QAEAAUTRndWorld@@XZ

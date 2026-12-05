@@ -274,7 +274,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 		return static_cast<int>(seq->GetRemappedAnimationFrame(static_cast<float>(seq->GetSequenceTicks())));
 	}
 	float GetSequenceTime(int slot) const { return m_frameManagers[slot].GetTime(); }
-	float GetSequenceLength(int slot) const { return m_frameManagers[slot].GetDuration(); }
+	float GetSequenceLength(int slot) const { return m_frameManagers[slot].GetDuration(); } float GetTweenElapsed(int slot) const { return m_frameManagers[slot].GetTween(); } float GetTweenLength(int slot) const { return m_frameManagers[slot].GetTweenLength(); }
 	int GetSequenceTick(int slot) const { return (int)m_frameManagers[slot].GetFrame(); }
 	int Anim_GetFirstFrame(int slot);
 	int Anim_GetLastFrame(int slot);
@@ -982,7 +982,7 @@ public:
 	scripting::TScrSequenceInstanceData* GetSequenceData(short index) const { return &m_seqData[index]; } // scriptcharacter.h:288
 	TIDString Weapon_GetName(int idx);
 	TIDString Weapon_TargetGetName(int target, int idx);
-	void InitSequencePoseBlendViewMappers(); void RemapSequence(short seqIndex, const char* names); short GetOverriddenSeqIndex(scripting::TSequence* seqPtr) const; TResource<HavokAnimationAPI::THavokAnimData> FindAnimationByName(const char* name) const; void HandleWound(EAICharClass attackerCharacterClass, TIDString weaponName, unsigned int hitLocation, TIDString damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int powerLevel); TAIEvents& AI_GetEvents();
+	void InitSequencePoseBlendViewMappers(); void RemapSequence(short seqIndex, const char* names); short GetOverriddenSeqIndex(scripting::TSequence* seqPtr) const; TResource<HavokAnimationAPI::THavokAnimData> FindAnimationByName(const char* name) const; void HandleWound(EAICharClass attackerCharacterClass, TIDString weaponName, unsigned int hitLocation, TIDString damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int powerLevel); TAIEvents& AI_GetEvents(); bool Inventory_GrabPickup(int intendedPickupID, bool PlayDialog, bool UseSecondary); scripting::TSequence* Interact_GetSequence(); bool AI_GetCoverInfo(TAICoverWallInfo& coverInfo); float DistToWall(float rTraceAngle, float rTraceHeight, float rTraceDist, bool bTraceDebug, int* pOptionalID); bool CheckForLedgeFace(float rTraceAngle, float rTraceHeight, float rTraceDist, bool bTraceDebug);
 protected:
 	int DefineStickyCapsule(const char* name, float radius, float offset_x, float offset_y, float offset_z, float minTimeToLock, float maxTimeToLock, float minLockDist, float maxLockDist, bool precisionOnly); void DefineStickyHierarchy(const char* name, unsigned int direction, int targetIndex);
 };
