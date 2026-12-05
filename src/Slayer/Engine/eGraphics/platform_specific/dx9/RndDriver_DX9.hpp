@@ -140,6 +140,17 @@ extern IDirect3DDevice9* gpD3DDevice;
 // The Direct3D sampler of each vertex texture stage.
 static unsigned int s_vertexTextureSamplers[4] = { D3DVERTEXTEXTURESAMPLER0, D3DVERTEXTEXTURESAMPLER1, D3DVERTEXTEXTURESAMPLER2, D3DVERTEXTEXTURESAMPLER3 };
 
+// The Direct3D sampler of a texture stage: a vertex texture stage maps through the table above. The name is
+// inferred; the callers keep its local below their own scope, so it was a helper, not open code.
+inline unsigned int GetD3DSampler(unsigned int stage)
+{
+	enum { VERTEX_TEXTURE_STAGE = 0x80000000 };
+	unsigned int d3dSampler = stage;
+	if (stage & VERTEX_TEXTURE_STAGE)
+		d3dSampler = s_vertexTextureSamplers[stage & ~VERTEX_TEXTURE_STAGE];
+	return d3dSampler;
+}
+
 inline void TRndDriver::DisableTexture(unsigned int stage)
 {
 	enum { VERTEX_TEXTURE_STAGE = 0x80000000, NUM_PIXEL_TEXTURE_STAGES = 16 };
@@ -155,6 +166,24 @@ inline void TRndDriver::DisableTexture(unsigned int stage)
 	if (stage & VERTEX_TEXTURE_STAGE)
 		d3dSampler = s_vertexTextureSamplers[stage & ~VERTEX_TEXTURE_STAGE];
 	gpD3DDevice->SetTexture(d3dSampler, 0);
+}
+
+inline void TRndDriver::SetSamplerState(unsigned int samplerStage, TRndSamplerState samplerState, int stateVal) // STUB: SHH 0x11068330
+{
+	enum { VERTEX_TEXTURE_STAGE = 0x80000000, NUM_PIXEL_TEXTURE_STAGES = 16, SAMPLER_STATE_INDEX_MASK = 0xF, SAMPLER_STATE_D3D_SHIFT = 4 };
+	unsigned int samplerIndex = samplerStage;
+	if (samplerStage & VERTEX_TEXTURE_STAGE)
+	{
+		samplerIndex = samplerStage & ~VERTEX_TEXTURE_STAGE;
+		samplerIndex += NUM_PIXEL_TEXTURE_STAGES;
+	}
+	TRndSampler& sampler = TRndPlatformDriver::m_samplers[samplerIndex];
+	unsigned int& currentVal = sampler.m_state[samplerState & SAMPLER_STATE_INDEX_MASK];
+	if (currentVal != stateVal)
+	{
+		currentVal = stateVal;
+		gpD3DDevice->SetSamplerState(GetD3DSampler(samplerStage), D3DSAMPLERSTATETYPE(samplerState >> SAMPLER_STATE_D3D_SHIFT), stateVal);
+	}
 }
 
 inline void TRndDriver::SetVertexTexture(unsigned int stage, TRndTexture* pTexture)
