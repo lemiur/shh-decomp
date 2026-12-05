@@ -528,34 +528,34 @@ TProperty* TInstanceManager::ShareProperty(TProperty* pProperty, bool& bShared) 
 
 
 
+TScriptDef::TScriptDef(const char* pszScript, const char* pszScriptParent, unsigned int nScriptSize, int isMultiplayerInstance) // FUNCTION: SHH 0x10311ce0
+{
+	ASSERT(StrLen(pszScript) < sizeof(m_szScript));
+	StrCpy(m_szScript, pszScript);
+	if (pszScriptParent)
+		StrCpy(m_szScriptParent, pszScriptParent);
+	else
+		m_szScriptParent[0] = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_nScriptSize = nScriptSize;
+	m_treeDepth = 0;
+	m_spawnCount = 0;
+	m_disabledByGameMode = false;
+	m_initInLevelTime = 0.0f;
+	m_initTime = 0.0f;
+	m_initCount = 0;
+	m_fileBytes = 0;
+	m_fileCount = 0;
+	m_memFrees = 0;
+	m_memAllocs = 0;
+	m_pScriptDefParent = 0;
+	m_pScriptDefNextSibling = 0;
+	m_pScriptDefChild = 0;
+	m_isMultiplayerInstance = isMultiplayerInstance;
+	m_pInstanceDefault = 0;
+	m_bMayContainPropertyInstances = false;
+	m_bIsPersistent = false;
+}
 
 
 
@@ -594,64 +594,64 @@ TScriptDef::~TScriptDef() // FUNCTION: SHH 0x10311f00
 }
 
 
+static TScriptDef* s_initDefStack[16];
+static unsigned __int64 s_initStartClocks[16];
+static unsigned __int64 s_initChildClocks[16];
+static int s_initDepth;
 
+static void L_AssignFileStats(TScriptDef* pDef) // FUNCTION: SHH 0x10312020 static L_AssignFileStats
+{
+	if (pDef)
+	{
+		pDef->m_fileBytes += *IStandard->base.m_memBytesLoaded_2;
+		pDef->m_fileCount += *IStandard->base.m_memAtomsLoaded_2;
+		pDef->m_memAllocs += *IStandard->base.m_memAllocs;
+		pDef->m_memFrees += *IStandard->base.m_memFrees;
+	}
+	*IStandard->base.m_memBytesLoaded_2 = 0;
+	*IStandard->base.m_memAtomsLoaded_2 = 0;
+	*IStandard->base.m_memAllocs = 0;
+	*IStandard->base.m_memFrees = 0;
+}
 
+void TScriptDef::Begin_Init() // FUNCTION: SHH 0x10311f90
+{
+	L_AssignFileStats(s_initDepth ? s_initDefStack[s_initDepth - 1] : 0);
+	s_initDefStack[s_initDepth] = this;
+	s_initChildClocks[s_initDepth] = 0;
+	s_initStartClocks[s_initDepth] = TTimerManager::GetClocks();
+	s_initDepth++;
+}
 
+void TScriptDef::EndTime_Init() // FUNCTION: SHH 0x103120e0
+{
+	L_AssignFileStats(s_initDefStack[s_initDepth - 1]);
+	m_initCount++;
+	s_initDepth--;
+	__int64 deltaClocks = TTimerManager::GetClocks() - s_initStartClocks[s_initDepth];
+	m_initTime += TTimerManager::ConvertClocksToMs(deltaClocks - s_initChildClocks[s_initDepth]);
+	for (int i = 0; i < s_initDepth; i++)
+		s_initChildClocks[i] += deltaClocks;
+}
 
+void TScriptDef::Begin_InitInLevel() // FUNCTION: SHH 0x103121c0
+{
+	L_AssignFileStats(s_initDepth ? s_initDefStack[s_initDepth - 1] : 0);
+	s_initDefStack[s_initDepth] = this;
+	s_initChildClocks[s_initDepth] = 0;
+	s_initStartClocks[s_initDepth] = TTimerManager::GetClocks();
+	s_initDepth++;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TScriptDef::EndTime_InitInLevel() // FUNCTION: SHH 0x10312250
+{
+	L_AssignFileStats(s_initDefStack[s_initDepth - 1]);
+	s_initDepth--;
+	__int64 deltaClocks = TTimerManager::GetClocks() - s_initStartClocks[s_initDepth];
+	m_initInLevelTime += TTimerManager::ConvertClocksToMs(deltaClocks - s_initChildClocks[s_initDepth]);
+	for (int i = 0; i < s_initDepth; i++)
+		s_initChildClocks[i] += deltaClocks;
+}
 
 
 
@@ -2130,3 +2130,9 @@ template TScriptDef* THash<TScriptDef*>::Find(unsigned int);
 template THash<TScriptDef*>::iterator THash<TScriptDef*>::FindItem(unsigned int)const ;
 // FUNCTION: SHH 0x1031fa30 ?AllocNode@?$THash@PAUTScriptDef@@@@IAEPAUTHashNode@1@XZ
 template THash<TScriptDef*>::THashNode* THash<TScriptDef*>::AllocNode();
+// FUNCTION: SHH 0x10317aa0 ??1TXMLPropertyTemplateContainer@InstanceTemplates@@QAE@XZ
+// FUNCTION: SHH 0x1031c470 ?Insert@?$THashString@PAUTScriptDef@@$0ON@@@QAEXPBDPAUTScriptDef@@@Z
+// FUNCTION: SHH 0x1031c9a0 ?Insert@?$THashString@PAUTProperty@@$0FOJ@@@QAEXPBDPAUTProperty@@@Z
+// STUB: SHH 0x1031e450 ?OnMapUnload@?$THash@PAUTScriptDef@@@@QAEXXZ
+// FUNCTION: SHH 0x1031eb90 ??$?6UTTypeInfoPrim@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTTypeInfoPrim@@@@@Z
+// FUNCTION: SHH 0x1031ed20 ??$?6UTGMMeshSpec@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTGMMeshSpec@@@@@Z

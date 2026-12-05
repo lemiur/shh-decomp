@@ -82,7 +82,7 @@ struct TScriptDef : public TInstanceManager /* +0x10 */, public TPropertySystem 
 		int m_sortOrder; /* +0x00C */
 		short m_objectCount; /* +0x010 */
 		bool m_drawnLastFrame; /* +0x012 */
-		TTimeProfile(); // instancemanager.h:115
+		TTimeProfile() { m_sortOrder = -1; m_drawnLastFrame = false; } // instancemanager.h:115
 		void Reset(); // instancemanager.h:116
 		void Accum(float time, int id); // instancemanager.h:117
 	}; // sizeof 0x14
@@ -114,7 +114,7 @@ struct TScriptDef : public TInstanceManager /* +0x10 */, public TPropertySystem 
 	virtual void SetPersistent(bool bPersistent); // vtbl slot 126, instancemanager.h:160
 	virtual bool IgnoreDropListAsserts(); // override, instancemanager.cpp:1293
 	virtual TScriptDef* GetWorkingScriptDef(); // vtbl slot 127, instancemanager.cpp:1258
-	InstanceTemplates::TXMLPropertyTemplateContainer& GetPropertyTemplateContainer(); // instancemanager.h:165
+	InstanceTemplates::TXMLPropertyTemplateContainer& GetPropertyTemplateContainer() { return m_templateContainer; } // instancemanager.h:165
 	virtual TArray<TPropertyInstanceInfo>& GetPropertyStack(); // override, instancemanager.cpp:1263
 	virtual TArray<TProperty *>& GetPropertyArray(); // override, instancemanager.cpp:1273
 	virtual TProperty* Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix, unsigned short flags); // vtbl slot 128, instancemanager.cpp:1298
@@ -160,21 +160,21 @@ struct TScriptDef : public TInstanceManager /* +0x10 */, public TPropertySystem 
 	char m_szScript[40]; /* +0x010 */
 	char m_szScriptParent[40]; /* +0x038 */
 	int m_isMultiplayerInstance; /* +0x060 */
-	float m_initTime; /* +0x064 */
-	float m_initInLevelTime; /* +0x068 */
-	int m_initCount; /* +0x06C */
-	int m_fileBytes; /* +0x070 */
-	int m_fileCount; /* +0x074 */
-	int m_memAllocs; /* +0x078 */
-	int m_memFrees; /* +0x07C */
+	int unk64; /* +0x064 */
+	float m_initTime; /* +0x068 */
+	float m_initInLevelTime; /* +0x06C */
+	int m_initCount; /* +0x070 */
+	int m_fileBytes; /* +0x074 */
+	int m_fileCount; /* +0x078 */
+	int m_memAllocs; /* +0x07C */
+	int m_memFrees; /* +0x080 */
 	void Begin_Init(); // instancemanager.cpp:616
 	void Begin_InitInLevel(); // instancemanager.cpp:637
 	void EndTime_Init(); // instancemanager.cpp:624
 	void EndTime_InitInLevel(); // instancemanager.cpp:645
 	static void LogInitTimers(); // instancemanager.cpp:674
-	// The PC build has 4 more bytes somewhere above m_spawnCount (m_szScript is still at +0x010). Their place
-	// is not pinned; the offsets in the comments from here on are the X360 ones.
-	int unk80;
+	// Offsets in comments below are X360 (+4 on PC from m_initTime onward).
+
 	unsigned int m_nScriptSize; /* +0x080 */
 	unsigned int m_spawnCount; /* +0x084 */
 	IInstance* m_pInstanceDefault; /* +0x088 */
