@@ -1571,4 +1571,7 @@ struct TGCharConditionChecker : public TGReactionConditionChecker
 	virtual ~TGCharConditionChecker();
 };
 
+// The watch-mode names, indexed by TDynamicParams::watchMode and ended by a null entry.
+extern const char* pWatchDesc[];
+
 #endif

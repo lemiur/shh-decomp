@@ -28,14 +28,14 @@
 #include "StdFile.h"
 #include "DialogueEngine.h"
 #include "../../Slayer/StdOS/PC/pcStdFile.h"
+#include "ICinematicsManager.h"
+#include "ICutscene.h"
+#include "IPoint.h"
+
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-
-
-
-
 
 
 
@@ -1209,79 +1209,79 @@ bool TConsoleCommandVideo::Execute(const TArray<TString>& dArgs) // FUNCTION: SH
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TConsoleCommandWatch::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014db10
+{
+	// Counts the watch modes; the original tests each entry twice.
+
+	int newMode = -1;
+
+	if (dArgs.Length() > 1)
+	{
+		newMode = dArgs[1].ToInt();
+
+		if (newMode < 0)
+			newMode = -1;
+		else
+		{
+			int count;
+			for (count = 0; pWatchDesc[count]; count++)
+			{
+				if (!pWatchDesc[count])
+					break;
+			}
+			if (newMode >= count)
+				newMode = -1;
+		}
+	}
+
+	if (newMode == -1)
+	{
+		IStandard->base.pIF->lpConsole->printf("Watch modes:");
+		for (int i = 0; pWatchDesc[i]; i++)
+			IStandard->base.pIF->lpConsole->printf(TString("  %d - %s", i, pWatchDesc[i]));
+		return false;
+	}
+
+	if (newMode == IStandard->base.pIF->pDynamicParams->watchMode)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Watch mode already set to %s", pWatchDesc[newMode]));
+		return true;
+	}
+
+	int oldMode = IStandard->base.pIF->pDynamicParams->watchMode;
+	IStandard->base.pIF->lpConsole->Variables().SetDelayed("watchmode", *dArgs[1], false);
+	IStandard->base.pIF->lpConsole->printf(TString("Watch mode changed from %s to %s", pWatchDesc[oldMode], pWatchDesc[newMode]));
+	return true;
+}
+bool TConsoleCommandCutscene::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014ddc0
+{
+
+	int index = -1;
+	TArray<ICutscene*> dCutscene;
+	static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetCutsceneList(dCutscene);
+
+	if (dArgs.Length() > 1)
+	{
+		index = dArgs[1].ToInt();
+		if (index < 0)
+			index = -1;
+		else if (index >= dCutscene.Length())
+			index = -1;
+	}
+
+	if (index == -1)
+	{
+		IStandard->base.pIF->lpConsole->printf("Cutscenes:");
+		for (int i = 0; i < dCutscene.Length(); i++)
+			IStandard->base.pIF->lpConsole->printf(TString("%d - '%s'", i, dCutscene[i]->m_instanceName.ToString().GetBufPtr()));
+		return false;
+	}
+	else
+	{
+		dCutscene[index]->SendTrigger(dCutscene[index], false);
+		return true;
+	}
+}
 
 
 
@@ -1309,36 +1309,36 @@ bool TConsoleCommandGod::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 
 }
 
 
+bool TConsoleCommandWarp::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014e100
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (dArgs.Length() == 1)
+	{
+		TArray<IPointWarp::TWarpData> dList;
+		IPointWarp::GetList(dList);
+		if (dList.Length() == 0)
+			IStandard->base.pIF->lpConsole->printf("Couldn't find any warp-to location!");
+		else
+		{
+			IStandard->base.pIF->lpConsole->printf("The following are valid warp locations:");
+			for (int i = 0; i < dList.Length(); i++)
+			{
+				IPointWarp::TWarpData data = dList[i];
+				IStandard->base.pIF->lpConsole->printf(TString("  (idx%4d), (object id %08X), Desc: %s", data.index, data.id, *data.pData->m_desc));
+			}
+		}
+	}
+	else
+	{
+		int idx = AToI(*dArgs[1]);
+		IPointWarp* pTarget = IPointWarp::Get(idx);
+		if (pTarget)
+			IPointWarp::WarpTo(pTarget);
+		else
+			IStandard->base.pIF->lpConsole->printf(TString("Couldn't find warp index %d", idx));
+	}
+	return true;
+}
 
 
 
