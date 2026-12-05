@@ -63,8 +63,8 @@ enum { CAMERA_COMPONENT_GRAPPLE = 0x20, CAMERA_COMPONENT_ALIGNED_MELEE = 0x15 };
 #include "../../SrcCore/GCore/AIDatabase.h"
 #include "SHV_WpncomSHVInfo.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
-
-
+#include "SHV_IBossBreakable.h"
+#include "SHV_AIStateFeralStalk.h"
 
 
 
@@ -553,26 +553,26 @@ void char_script_BaseCharacter::AI_RestoreDefaultAwarenessRadii() // FUNCTION: S
 		pAttribs->Set_SightRadius(pRecord->attributeData.m_fSightRadius); }
 }
 
-// STUB: SHH 0x10ddb5a0 ?AI_ElleIsFollowingAlex@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::AI_ElleIsFollowingAlex() // FUNCTION: SHH 0x10ddb5a0
+{
+	IObject* pPlayer = TGO::GetPlayer();
+	if (!pPlayer)
+		return false;
 
 
 
+	IElle* pElle = rtti_cast<IElle>(m_owner);
+	if (!pElle)
+		return false;
+
+
+	if (pElle && pElle->GetAI()->GetBrain()->Get_Leader() == pPlayer->GetID())
+		return true;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 float char_script_BaseCharacter::AI_ElleGetDistanceToAlexSq() // FUNCTION: SHH 0x10ddb620
 {
@@ -609,29 +609,29 @@ bool char_script_BaseCharacter::Needler_TargetIsAimingAtMyFleshSack() // FUNCTIO
 	return false;
 }
 
-// STUB: SHH 0x10ddb710 ?Needler_SnapToCeiling@char_script_BaseCharacter@@QAE_NM@Z // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::Needler_SnapToCeiling(float castDistance) // FUNCTION: SHH 0x10ddb710
+{
+
+	TCollision collision;
 
 
 
+	TVector vStart = m_owner->Mtx_GetPosition();
+
+	TVector vEnd = vStart;
+
+	vEnd.y += castDistance;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (TGO::TestCollision_LineTrace(collision, vStart, vEnd, 0.0f, 0xc, 0, 0))
+	{
+		TMatrix4 matrix(m_owner->Mtx_GetWorld());
+		matrix.rl.y = collision.contactPoint.y;
+		m_owner->Teleport(matrix, false, true, false, false, true, false);
+		return true;
+	}
+	return false;
+}
 
 
 bool char_script_BaseCharacter::Needler_StartOnCeiling() // FUNCTION: SHH 0x10ddb840
@@ -685,24 +685,24 @@ void char_script_BaseCharacter::Order_SetWeapon(const char* weaponName) // FUNCT
 }
 
 
-// STUB: SHH 0x10ddb9b0 ?Sepulcher_AlertMeatSacks@char_script_BaseCharacter@@QAEXMHM@Z // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::Sepulcher_AlertMeatSacks(float angleRange, int facing, float distance) // FUNCTION: SHH 0x10ddb9b0
+{
+	float facingAngle = L_EnumToFacing(facing);
 
+	TArray<IObject*> dSackList;
 
+	TGO::List_GetNearObject(dSackList, TProximity(m_owner->Mtx_GetPosition(), distance), IMeatsack::GetClassScriptDef(), false, -1, false);
 
+	for (int i = 0; i < dSackList.Length(); i++)
+	{
+		if (m_owner->ObjectInFOV(dSackList[i], facingAngle, angleRange, false))
+		{
+			ICharacter* pSack = static_cast<ICharacter*>(dSackList.At(i));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+			pSack->ExecuteScript(TIDStringLiteral("SackAlert!"), 0.0f, 0);
+		}
+	}
+}
 
 
 bool char_script_BaseCharacter::Sepulcher_QueueGlassAttack(scripting::TSequence* attack, int blend, int skip) // FUNCTION: SHH 0x10ddbb70
@@ -738,32 +738,32 @@ bool char_script_BaseCharacter::Sepulcher_SpawnGlassAttack(const TVector& locati
 
 
 
-// STUB: SHH 0x10ddbc30 ?Sepulcher_DestroyAllBreakables@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::Sepulcher_DestroyAllBreakables() // FUNCTION: SHH 0x10ddbc30
+{
+	TArray<IObject*> dBreakableList;
 
+	TGO::List_GetNearObject(dBreakableList, TProximity(m_owner->Mtx_GetPosition(), 600.0f), IBossBreakable::GetClassScriptDef(), false, -1, false);
 
+	for (int i = 0; i < dBreakableList.Length(); i++)
 
+		dBreakableList[i]->Trigger();
 
+}
 
+void char_script_BaseCharacter::Sepulcher_PwnMeatSacks(float distance) // FUNCTION: SHH 0x10ddbd40
+{
+	TArray<IObject*> dSackList;
 
+	TGO::List_GetNearObject(dSackList, TProximity(m_owner->Mtx_GetPosition(), distance), IMeatsack::GetClassScriptDef(), false, -1, false);
 
+	for (int i = 0; i < dSackList.Length(); i++)
+	{
+		TGDamage damage;
+		damage.damage = 10000.0f;
 
-
-
-
-// STUB: SHH 0x10ddbd40 ?Sepulcher_PwnMeatSacks@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TGO::Object_Damage(dSackList[i], damage);
+	}
+}
 
 
 void char_script_BaseCharacter::Sepulcher_Kill(int sepulcher) // FUNCTION: SHH 0x10ddbe90
@@ -785,30 +785,30 @@ void char_script_BaseCharacter::Sepulcher_Kill(int sepulcher) // FUNCTION: SHH 0
 
 
 
-// STUB: SHH 0x10ddbef0 ?Feral_GetRetreatDir@char_script_BaseCharacter@@QAEABUTVector@@XZ // Needs TAIStateFeralStalk in SHV_AIStateFeralStalk.h.
+const TVector& char_script_BaseCharacter::Feral_GetRetreatDir() // FUNCTION: SHH 0x10ddbef0
+{
+	TAIStateFeralStalk* pState = static_cast<TAIStateFeralStalk*>(m_owner->GetAI()->GetActiveState(STATE_Stalk));
+	if (pState)
+		return pState->GetRetreatDir();
 
+	return TVector::ZERO;
+}
 
+bool char_script_BaseCharacter::Feral_IsRetreatEnabled() // FUNCTION: SHH 0x10ddbf30
+{
+	TAIStateFeralStalk* pState = static_cast<TAIStateFeralStalk*>(m_owner->GetAI()->GetActiveState(STATE_Stalk));
+	if (pState)
+		return pState->IsRetreatEnabled();
 
+	return false;
+}
 
-
-
-
-
-// STUB: SHH 0x10ddbf30 ?Feral_IsRetreatEnabled@char_script_BaseCharacter@@QAE_NXZ // Needs TAIStateFeralStalk in SHV_AIStateFeralStalk.h.
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddbf70 ?Feral_SetRetreatEnabled@char_script_BaseCharacter@@QAEX_N@Z // Needs TAIStateFeralStalk in SHV_AIStateFeralStalk.h.
-
-
-
-
-
+void char_script_BaseCharacter::Feral_SetRetreatEnabled(bool bEnabled) // FUNCTION: SHH 0x10ddbf70
+{
+	TAIStateFeralStalk* pState = static_cast<TAIStateFeralStalk*>(m_owner->GetAI()->GetActiveState(STATE_Stalk));
+	if (pState)
+		pState->EnableRetreat(bEnabled);
+}
 
 bool char_script_BaseCharacter::Siam_CanRetreat(float minDist) // FUNCTION: SHH 0x10ddbfb0
 {
@@ -822,19 +822,19 @@ bool char_script_BaseCharacter::Siam_CanRetreat(float minDist) // FUNCTION: SHH 
 	return false;
 }
 
-// STUB: SHH 0x10ddc050 ?Siam_GetRetreatDir@char_script_BaseCharacter@@QAE?AUTVector@@XZ // Retail body remains to be reconstructed.
+TVector char_script_BaseCharacter::Siam_GetRetreatDir() // FUNCTION: SHH 0x10ddc050
+{
+	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(static_cast<char_script_BaseCharacter*>(m_owner->pState->pLocals)->stalkTarget, false));
 
+	if (pTarget)
+	{
+		TVector vRetreatDir = (pTarget->Mtx_GetPosition() - m_owner->Mtx_GetPosition()).Normal();
 
+		return -vRetreatDir;
+	}
 
-
-
-
-
-
-
-
-
-
+	return TVector::ZERO;
+}
 
 
 int char_script_BaseCharacter::GetCharacterStance(ICharacter* pCharacter) // FUNCTION: SHH 0x10ddc170
@@ -886,21 +886,21 @@ int char_script_BaseCharacter::GetCurrentDifficulty() // FUNCTION: SHH 0x10ddc30
 	return IStandard->base.pIF->pDynamicParams->nDifficultyLevel;
 }
 
-// STUB: SHH 0x10ddc320 ?SetMotionBlurNudge@char_script_BaseCharacter@@QAEXMMMH@Z // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::SetMotionBlurNudge(float x, float y, float z, int target) // FUNCTION: SHH 0x10ddc320
+{
+	ICharacter* pCharacter = m_owner;
+	if (target > 0)
+		pCharacter = rtti_cast<ICharacter>(TGO::GetObject(target, false));
+
+	if (!pCharacter)
+		return;
 
 
+	TVector nudge(x * (1.0f - TGO::Rand(2.0f)), y * (1.0f - TGO::Rand(2.0f)), z * (1.0f - TGO::Rand(2.0f)));
 
-
-
-
-
-
-
-
-
-
-
-
+	if (pCharacter->m_pMesh->m_pModel.IsResourceValid())
+		pCharacter->m_pMesh->m_pModel->VisualHint_MotionBlurNudge(nudge, TResource<TRndMaterial>::Null);
+}
 void char_script_BaseCharacter::SetTint(int target, const float opacity, const TRGBA& tintCol, const TRGBA& addCol, const bool bApplyAsAmbient) // STUB: SHH 0x10ddc430 // Retail reserves another 64 bytes of frame space. The calls and instructions otherwise agree.
 {
 	ICharacter* pCharacter = m_owner;
