@@ -327,8 +327,8 @@ template<class Enum, class Storage>
 class hkEnum
 {
 public:
-	hkEnum();
-	hkEnum(Enum value);
+	hkEnum() {}
+	hkEnum(Enum value) : m_storage(static_cast<Storage>(value)) {}
 	operator Enum() const;
 	hkBool operator==(Enum value) const;
 	hkBool operator!=(Enum value) const;
@@ -433,11 +433,13 @@ class hkaDefaultChunkCache : public hkaChunkCache
 class hkaAnimationBinding
 {
 public:
+	static void* operator new(unsigned int nbytes) { hkThreadMemory& mem = hkThreadMemory::getInstance(); return mem.allocateChunkConstSize(static_cast<int>(nbytes), HK_MEMORY_CLASS_ANIM_RUNTIME); }
 	static void operator delete(void* p) { if (p) { hkThreadMemory& mem = hkThreadMemory::getInstance(); mem.deallocateChunkConstSize(p, sizeof(hkaAnimationBinding), HK_MEMORY_CLASS_ANIM_RUNTIME); } }
+	hkaAnimationBinding() : m_animation(0), m_animationTrackToBoneIndices(0), m_numAnimationTrackToBoneIndices(0), m_blendHint(0) {}
 	hkaSkeletalAnimation* m_animation;
 	short* m_animationTrackToBoneIndices;
 	int m_numAnimationTrackToBoneIndices;
-	signed char m_blendHint;
+	hkEnum<int, signed char> m_blendHint;
 };
 
 class hkaAnimationControl : public hkReferencedObject

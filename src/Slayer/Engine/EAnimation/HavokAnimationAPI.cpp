@@ -651,7 +651,7 @@ class hkTypeInfoRegistry;
 namespace hkNativePackfileUtils
 {
 int getRequiredBufferSize(const void* packfileData, int dataSize);
-void* load(const void* packfileData, int dataSize, void* outBuffer, int outBufferSize, const hkTypeInfoRegistry* userRegistry = 0);
+void* load(const void* packfileData, int dataSize, void* outBuffer, int outBufferSize, const hkTypeInfoRegistry* userRegistry = 0); void unload(void* outBuffer, int outBufferSize);
 }
 void Error(const TErrorString& msg);
 
@@ -1962,78 +1962,78 @@ void HavokAnimationAPI::THavokAnimData::GetAHOTransformTM(TMatrix4& transform) /
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void HavokAnimationAPI::THavokAnimData::Init() // FUNCTION: SHH 0x10fc0f90
+{
+	if (!m_pHKAnimContainer || m_pHKAnimContainer->m_numAnimations <= 0)
+	{
+		Abort(TErrorString("Animation file %s contains no animation data in it!", m_AnimationName.GetBufPtr()));
+		return;
+	}
+	m_dCameraInfoList.Clear();
+	for (int i = 0; i < m_pHKAnimContainer->m_numAnimations; ++i)
+	{
+		if (m_pHKAnimContainer->m_animations[i]->m_numberOfTracks > 0)
+		{
+			const char* pName = m_pHKAnimContainer->m_animations[i]->m_annotationTracks[0]->m_name;
+			const char* pColon = StrIStr(pName, ":");
+			if (pColon)
+			{
+				pColon++;
+				const char* pCam = StrIStr(pColon, "gameCamera");
+				if (pCam)
+				{
+					TAnimCameraInfo info;
+					info.m_name = TString(pName);
+					info.m_dataIndex = i;
+					m_dCameraInfoList.Add(info);
+				}
+			}
+		}
+	}
+	m_facialAnimIndex = -1;
+	for (int i = 0; i < m_pHKAnimContainer->m_numAnimations; ++i)
+	{
+		if (m_pHKAnimContainer->m_animations[i]->m_numberOfTracks > 0)
+		{
+			const char* pName = m_pHKAnimContainer->m_animations[i]->m_annotationTracks[0]->m_name;
+			const char* pStart = StrStr(pName, ":");
+			if (pStart)
+				pName = pStart + 1;
+			const char* pSkull = StrIStr(pName, "skull");
+			if (pSkull)
+			{
+				m_facialAnimIndex = i;
+			}
+			else
+			{
+				const char* pHead = StrIStr(pName, "bind_head");
+				if (pHead)
+				{
+					m_facialAnimIndex = i;
+				}
+				else
+				{
+					const char* pNeck = StrIStr(pName, "bind_neck1");
+					if (pNeck)
+					{
+						m_facialAnimIndex = i;
+					}
+				}
+			}
+		}
+	}
+	m_ahoSkelIndex = -1;
+	for (int i = 0; i < m_pHKAnimContainer->m_numSkeletons; ++i)
+	{
+		ASSERT(m_pHKAnimContainer->m_skeletons[i]->m_numBones > 0);
+		const char* pAho = StrIStr(m_pHKAnimContainer->m_skeletons[i]->m_bones[0]->m_name, "AHO");
+		if (pAho)
+		{
+			m_ahoSkelIndex = i;
+			break;
+		}
+	}
+}
 
 const char* HavokAnimationAPI::THavokAnimData::GetBoneName(int iBone, const hkaSkeletalAnimation* hkAnim) const // FUNCTION: SHH 0x10fc12e0
 {
@@ -2574,29 +2574,29 @@ void HavokAnimationAPI::ExtractEulerFunc(TEulerRotationOrder eRotOrder, const TM
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void HavokAnimationAPI::THavokSkeletonData::InitBindPoseInverseTMs() // FUNCTION: SHH 0x10fc3240
+{
+	hkaAnimatedSkeleton* pAnimSkel = operator_new::Instantiate<hkaAnimatedSkeleton>(m_pHKSkeleton);
+	pAnimSkel->setReferencePoseWeightThreshold(0.05f);
+	hkaPose* pPose = operator_new::Instantiate<hkaPose>(m_pHKSkeleton);
+	hkArray<hkQsTransform>& localPose = pPose->writeAccessPoseLocalSpace();
+	hkQsTransform* localData = localPose.begin();
+	static_cast<CustomAnimatedSkeleton*>(pAnimSkel)->customSampleAndCombineAnimations(localData, NULL);
+	const hkArray<hkQsTransform>& modelPose = pPose->getPoseModelSpace();
+	int poseCount = modelPose.getSize();
+	ASSERT(m_numBones == poseCount);
+	m_bindPoseInverseTMs.SetLength(poseCount, TMatrix4());
+	for (int i = 0; i < poseCount; ++i)
+	{
+		float matrix[16];
+		modelPose[i].get4x4ColumnMajor(matrix);
+		TMatrix4 tm;
+		HavokMatrixToSlayer(matrix, tm);
+		Matrix4Inverse(&m_bindPoseInverseTMs.At(i), &tm);
+	}
+	pAnimSkel->removeReference();
+	operator_new::Delete(pPose);
+}
 
 
 
@@ -3015,27 +3015,27 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateWorldMatrices() // FUNCTION: S
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void HavokAnimationAPI::THavokSkeletonInst::UpdateRenderMatrices(TMatrix4* renderTMs) // STUB: SHH 0x10fc4460
+{
+	hkQsTransform worldTM;
+	worldTM.set4x4ColumnMajor(&m_modelToWorldTM.rx.x);
+	int numBones = GetNumBones();
+	const hkQsTransform* localPose = m_pHKPose->getPoseLocalSpace().begin();
+	const hkaSkeleton* pSkel = m_pSkeletonData->GetHKSkeleton();
+	hkaSkeletonUtils::transformLocalPoseToWorldPose(numBones, pSkel->m_parentIndices, worldTM, localPose, sWorldPose);
+	ASSERT(m_dGameplayTransforms.Length() == numBones);
+	if (!m_pSkeletonData->IsMapped())
+		return;
+	for (int i = 0; i < numBones; ++i)
+	{
+		sWorldPose[i].get4x4ColumnMajor(&m_dGameplayTransforms.At(i).rx.x);
+		unsigned short mappedId = m_pSkeletonData->GetMappedId(i);
+		if (mappedId != 0xffff)
+		{
+			renderTMs[mappedId] = m_pSkeletonData->GetBindPoseInverseTM(i) * m_dGameplayTransforms.At(i);
+		}
+	}
+}
 
 
 
@@ -3809,4 +3809,251 @@ void TAnimationAPI::Skel_GetOriginTransformForAnimInModelSpace(TResource<HavokAn
 		HavokMatrixToSlayer(matrix, originTM);
 		transform = originTM * transform;
 	}
+}
+
+HavokAnimationAPI::THavokAnimData::~THavokAnimData() // STUB: SHH 0x10fc0890
+{
+	CleanupBindings();
+	m_pHKAnimContainer = NULL;
+	TResource_Base* pRes = IStandard->base.pIF->pRes->GetResource(TFileName(m_AnimationName.GetBufPtr()), RESOURCETYPE_SKELETON_ANIM);
+	if (pRes && pRes->m_pData)
+	{
+		pRes->m_pData = NULL;
+	}
+	if (m_pPackfileData)
+	{
+		m_pPackfileData->removeReference();
+		m_pPackfileData = NULL;
+	}
+	if (m_pAnimationData)
+	{
+		delete[] m_pAnimationData;
+		m_pAnimationData = NULL;
+	}
+	if (m_pContainerBuffer)
+	{
+		hkNativePackfileUtils::unload(m_pContainerBuffer, m_ContainerBufferSize);
+		delete[] m_pContainerBuffer;
+		m_pContainerBuffer = NULL;
+		m_ContainerBufferSize = 0;
+	}
+}
+
+HavokAnimationAPI::THavokSkeletonData::THavokSkeletonData(const TString& name, hkaSkeleton* pSkel, char* pContainerBuf, int containerBufSize) // FUNCTION: SHH 0x10fc2050
+	: m_pPackfileData(NULL), m_pSkeletonData(NULL)
+{
+	m_pContainerBuffer = pContainerBuf;
+	m_ContainerBufferSize = containerBufSize;
+	m_dBoneGroups.Clear();
+	m_mapped = false;
+	m_numBones = pSkel->m_numBones;
+	m_skeletonName = name;
+	m_pHKSkeleton = pSkel;
+	m_facialWeightBoneIndices.Clear();
+	m_eyeBoneIndices.Clear();
+	m_blendShapeIndices.Clear();
+	m_PSDDriverBoneIndices.Clear();
+	m_mapIndices.SetLength(m_numBones, 0);
+	for (int i = 0; i < m_numBones; ++i)
+	{
+		m_mapIndices.At(i) = 0xFFFF;
+	}
+	InitBindPoseInverseTMs();
+}
+
+HavokAnimationAPI::THavokSkeletonData::~THavokSkeletonData() // FUNCTION: SHH 0x10fc2210
+{
+	TBoneGroupManager::Instance()->HandleSkeletonDestruction(this);
+	if (m_pContainerBuffer)
+	{
+		hkNativePackfileUtils::unload(m_pContainerBuffer, m_ContainerBufferSize);
+		delete[] m_pContainerBuffer;
+		m_pContainerBuffer = NULL;
+		m_ContainerBufferSize = 0;
+	}
+	if (m_pPackfileData)
+	{
+		m_pPackfileData->removeReference();
+		m_pPackfileData = NULL;
+	}
+	if (m_pSkeletonData)
+	{
+		delete[] m_pSkeletonData;
+		m_pSkeletonData = NULL;
+	}
+}
+
+int HavokAnimationAPI::THavokSkeletonData::GetBoneIndex(const TIDString& boneName) // STUB: SHH 0x10fc2420
+{
+	if (m_didsBoneName.IsEmpty())
+	{
+		m_didsBoneName.SetLength(m_numBones, TIDString());
+		for (int i = 0; i < m_numBones; ++i)
+		{
+			m_didsBoneName.At(i) = TIDString(m_pHKSkeleton->m_bones[i]->m_name);
+		}
+	}
+	for (int i = 0; i < m_numBones; ++i)
+	{
+		if (boneName == m_didsBoneName.At(i))
+			return i;
+	}
+	return -1;
+}
+
+// STUB: SHH 0x10fcc8f0 ??$Delete@VhkaPose@@@operator_new@@YAXPAVhkaPose@@@Z
+
+template <typename T>
+inline T* hkAllocateChunk(int n, HK_MEMORY_CLASS cl)
+{
+	hkThreadMemory& memory = hkThreadMemory::getInstance();
+	return static_cast<T*>(memory.allocateChunk(n * static_cast<int>(sizeof(T)), cl));
+}
+
+void TAnimationAPI::Skel_GetOriginTRForAnimInModelSpace(TResource<HavokAnimationAPI::THavokAnimData> animHandle, float time, TVector& trans, TQuat& rot) // STUB: SHH 0x10fbecf0
+{
+	const hkaSkeletalAnimation* pAnim = animHandle->GetHKAnimation(0);
+	if (pAnim->hasExtractedMotion())
+	{
+		hkQsTransform motionOut;
+		pAnim->getExtractedMotionReferenceFrame(time, motionOut);
+		hkVector4 t(motionOut.m_translation);
+		hkVector4 q(motionOut.m_rotation);
+		trans.Set(t(0), t(1), t(2));
+		rot.Set(q(0), q(1), q(2), -q(3));
+	}
+}
+
+static void HavokQsTransformToSlayerTR(TQuat& rot, TVector& trans, const hkQsTransform& qst) // FUNCTION: SHH 0x10fc47e0 static HavokQsTransformToSlayerTR
+{
+	hkVector4 t(qst.m_translation);
+	hkVector4 q(qst.m_rotation);
+	rot.Set(q(0), q(1), q(2), -q(3));
+	trans.Set(t(0), t(1), t(2));
+}
+
+void HavokAnimationAPI::THavokSkeletonInst::GetOriginDeltaTRInModelSpace(float deltaTime, TVector& trans, TQuat& rot) // STUB: SHH 0x10fc4720
+{
+	TAnimationAPI::TAnimationRep& rep = (*m_pSkeletonState)[0];
+	TResource<THavokAnimData> anim = rep.GetAnimation();
+	const hkaSkeletalAnimation* pAnim = anim->GetHKAnimation(0);
+	float time = rep.GetTime();
+	hkQsTransform motionOut;
+	pAnim->getExtractedMotionReferenceFrame(time, motionOut);
+	HavokQsTransformToSlayerTR(rot, trans, motionOut);
+}
+
+#include "StdFile.h"
+void TAnimationAPI::Resource_GetDependencies(TArchiveReadFile& file, TArray<TFileDependency>& deps) // STUB: SHH 0x10fbfdb0
+{
+	TArray<TString> fileNames;
+	TBoneGroupManager::Instance()->GetAllBoneGroupFileNames(file.GetName(), fileNames);
+	for (int i = fileNames.Length() - 1; i >= 0; --i)
+	{
+		TFileDependency& dep = deps.AddAndGet(TFileDependency());
+		dep.m_iStreamGroup = static_cast<short>(IStandard->base.pIF->pRes->QueryStreamingGroup());
+		dep.m_strFileName = TIDString(fileNames[i]);
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+			IStandard->base.pIF->pRes->QueryResourceExists(TFileName(fileNames[i]), RESOURCETYPE_BINARY_XML))
+		{
+			dep.m_iFileType = RESOURCETYPE_BINARY_XML;
+		}
+		else
+		{
+			dep.m_iFileType = RESOURCETYPE_XML;
+		}
+	}
+}
+
+hkaAnimationBinding* HavokAnimationAPI::THavokAnimData::BindToSkeletonForPlayFacial(TResource<const HavokAnimationAPI::THavokSkeletonData>& skeleton) // FUNCTION: SHH 0x10fc1900
+{
+	if (m_facialAnimIndex == -1)
+		return NULL;
+
+	for (int i = 0; i < m_dSkeletonToBindFacial.Length(); ++i)
+	{
+		if (skeleton == m_dSkeletonToBindFacial.At(i))
+			return m_dSkeletonBindingDataFacial.At(i);
+	}
+
+	hkaAnimationBinding* pBinding = operator_new::Instantiate<hkaAnimationBinding>();
+	pBinding->m_animation = m_pHKAnimContainer->m_animations[m_facialAnimIndex];
+	pBinding->m_numAnimationTrackToBoneIndices = m_pHKAnimContainer->m_animations[m_facialAnimIndex]->m_numberOfTracks;
+	pBinding->m_animationTrackToBoneIndices = hkAllocateChunk<short>(pBinding->m_numAnimationTrackToBoneIndices, HK_MEMORY_CLASS_ANIM_RUNTIME);
+	pBinding->m_blendHint = m_pHKAnimContainer->m_bindings[m_facialAnimIndex]->m_blendHint;
+
+	for (int i = 0; i < pBinding->m_numAnimationTrackToBoneIndices; ++i)
+	{
+		pBinding->m_animationTrackToBoneIndices[i] = -1;
+		for (int j = 0; j < skeleton->GetNumBones(); ++j)
+		{
+			if (StrICmp(skeleton->GetBoneName(j), GetFacialBoneName(i)) == 0)
+			{
+				pBinding->m_animationTrackToBoneIndices[i] = static_cast<short>(j);
+				break;
+			}
+		}
+	}
+
+	m_dSkeletonToBindFacial.Add(skeleton);
+	m_dSkeletonBindingDataFacial.Add(pBinding);
+	return pBinding;
+}
+
+// STUB: SHH 0x10fcc400 ??$Instantiate@VhkaAnimationBinding@@@operator_new@@YAPAVhkaAnimationBinding@@XZ
+
+hkaAnimationBinding* HavokAnimationAPI::THavokAnimData::BindToSkeletonForPlay(TResource<const HavokAnimationAPI::THavokSkeletonData>& skeleton) // STUB: SHH 0x10fc15a0
+{
+	for (int i = 0; i < m_dMatchesSkeleton.Length(); ++i)
+	{
+		if (m_dMatchesSkeleton.At(i) == skeleton)
+			return m_pHKAnimContainer->m_bindings[0];
+	}
+
+	for (int i = 0; i < m_dSkeletonToBind.Length(); ++i)
+	{
+		if (skeleton == m_dSkeletonToBind.At(i))
+			return m_dSkeletonBindingData.At(i);
+	}
+
+	if (skeleton->GetNumBones() == m_pHKAnimContainer->m_animations[0]->m_numberOfTracks)
+	{
+		bool exactMatch = true;
+		for (int i = 0; i < skeleton->GetNumBones(); ++i)
+		{
+			if (StrICmp(skeleton->GetBoneName(i), GetBoneName(i)) != 0)
+			{
+				exactMatch = false;
+				break;
+			}
+		}
+		if (exactMatch)
+		{
+			m_dMatchesSkeleton.Add(skeleton);
+			return m_pHKAnimContainer->m_bindings[0];
+		}
+	}
+
+	hkaAnimationBinding* pBinding = operator_new::Instantiate<hkaAnimationBinding>();
+	pBinding->m_animation = m_pHKAnimContainer->m_animations[0];
+	pBinding->m_numAnimationTrackToBoneIndices = m_pHKAnimContainer->m_animations[0]->m_numberOfTracks;
+	pBinding->m_animationTrackToBoneIndices = hkAllocateChunk<short>(pBinding->m_numAnimationTrackToBoneIndices, HK_MEMORY_CLASS_ANIM_RUNTIME);
+	pBinding->m_blendHint = m_pHKAnimContainer->m_bindings[0]->m_blendHint;
+
+	for (int i = 0; i < pBinding->m_numAnimationTrackToBoneIndices; ++i)
+	{
+		pBinding->m_animationTrackToBoneIndices[i] = -1;
+		for (int j = 0; j < skeleton->GetNumBones(); ++j)
+		{
+			if (StrICmp(skeleton->GetBoneName(j), GetBoneName(i)) == 0)
+			{
+				pBinding->m_animationTrackToBoneIndices[i] = static_cast<short>(j);
+				break;
+			}
+		}
+	}
+
+	m_dSkeletonToBind.Add(skeleton);
+	m_dSkeletonBindingData.Add(pBinding);
+	return pBinding;
 }
