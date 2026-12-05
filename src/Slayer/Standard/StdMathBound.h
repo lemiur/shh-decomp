@@ -37,6 +37,11 @@ struct TBoundBox
 	float ClosestDistanceToPoint(const TVector& vPoint) const;
 };
 
+namespace opt
+{
+	template <> struct IsPOD<TBoundBox> : public detail::IsPODTrue {};
+}
+
 inline void TBoundBox::Reset() // FUNCTION: SHH 0x10092ba0
 {
 	m_vMin.Set(1.0e38f, 1.0e38f, 1.0e38f);
