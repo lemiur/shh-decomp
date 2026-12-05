@@ -13,7 +13,7 @@ struct TString {
 protected:
 	TString(TString::static_initialization_helper); // stdstring.cpp:310
 public:
-	TString(char* fmt, ...); // stdstring.cpp:467
+	explicit TString(char* fmt, ...); // stdstring.cpp:467
 	TString(int len, const char* cs); // stdstring.cpp:420
 	TString(int len, const unsigned short* cs); // stdstring.cpp:383
 	TString(const unsigned short* cs); // stdstring.cpp:354
