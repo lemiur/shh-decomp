@@ -38,9 +38,9 @@ struct TAIAttributesSHV : public TAIAttributes
 	void Set_FylingCharacter(bool);
 	float Get_MinSafeRangedDistance(); // shv_aiattributesshv.h:98
 	void Set_MinSafeRangedDistance(float);
-	float Get_UnawareSightRadius() const; // shv_aiattributesshv.h:101
+	float Get_UnawareSightRadius() const { return m_DataSHV.m_fUnawareSightRadius; } // shv_aiattributesshv.h:101
 	void Set_UnawareSightRadius(float);
-	float Get_UnawareHearingRadius() const; // shv_aiattributesshv.h:104
+	float Get_UnawareHearingRadius() const { return m_DataSHV.m_fUnawareHearingRadius; } // shv_aiattributesshv.h:104
 	void Set_UnawareHearingRadius(float);
 	struct TGoalOverrideData
 	{

@@ -1,10 +1,9 @@
 #include "SHV_AIGoalDodgeGunfire.h"
-
-
-
-
-
-
+#include "AI.h"
+#include "../../SrcCore/GCore/AIWorldState.h"
+#include "../../SrcCore/GCore/AIWorkingMemory.h"
+#include "../../SrcCore/GCore/AIDatabase.h"
+#include "../../SrcCore/GCore/AIActionAttack.h"
 
 
 
@@ -32,29 +31,27 @@ TAIGoalDodgeGunfire::~TAIGoalDodgeGunfire() // FUNCTION: SHH 0x10e04640
 
 }
 
-void TAIGoalDodgeGunfire::CalculateGoalRelevance() // STUB: SHH 0x10e04660
+void TAIGoalDodgeGunfire::CalculateGoalRelevance() // FUNCTION: SHH 0x10e04660
 {
+	TAIWMFact factQuery;
 
-	// Read the dodge world-state property and look up the dodge desire in working memory.
+	TAIWorldStateProperty* pPropAiming = m_pAI->GetWorldState()->GetWSProp(WSK_TargetIsAimingAtMe);
+	if (pPropAiming && pPropAiming->m_bWSValue)
+	{
+		m_fGoalRelevance = m_pGoalRecord->fIntrinsicRelevance;
+		return;
+	}
 
+	factQuery.SetFactType(FACT_Desire, 1.0f);
+	factQuery.SetDesireType(DESIRE_Dodge, 1.0f);
+	TAIWMFact* pFactDodge = m_pAI->GetWorkingMemory()->FindWMFact(factQuery);
+	if (pFactDodge)
+	{
+		m_fGoalRelevance = m_pGoalRecord->fIntrinsicRelevance;
+		return;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_fGoalRelevance = 0.0f;
 
 
 }
@@ -76,14 +73,14 @@ void TAIGoalDodgeGunfire::DeactivateGoal() // FUNCTION: SHH 0x10e047f0
 	ClearDodgeDesire();
 }
 
-void TAIGoalDodgeGunfire::SetWSSatisfaction(TAIWorldState& worldState) // STUB: SHH 0x10e04810
+void TAIGoalDodgeGunfire::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x10e04810
 {
-	// Set the dodge property and require a safe attack position when necessary.
+	worldState.SetWSProp(WSK_TargetIsAimingAtMe, 0, WST_Bool, 0);
 
-
-
-
-
+	if (!TAIActionAttack::SafeToAttack(m_pAI, 0))
+	{
+		worldState.SetWSProp(WSK_ReactedToWorldStateEvent, 0, WST_WorldStateEvent, WSE_FriendlyInWay);
+	}
 }
 
 bool TAIGoalDodgeGunfire::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x10e04860
@@ -98,14 +95,12 @@ void TAIGoalDodgeGunfire::HandleBuildPlanFailure() // FUNCTION: SHH 0x10e04870
 }
 
 
-void TAIGoalDodgeGunfire::ClearDodgeDesire() // STUB: SHH 0x10e048a0
+void TAIGoalDodgeGunfire::ClearDodgeDesire() // FUNCTION: SHH 0x10e048a0
 {
-
-
-	// Clear the dodge desire through the AI's working memory.
-
-
-
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Desire, 1.0f);
+	factQuery.SetDesireType(DESIRE_Dodge, 1.0f);
+	m_pAI->GetWorkingMemory()->ClearWMFacts(factQuery);
 }
 
 

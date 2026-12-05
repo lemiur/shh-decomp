@@ -1,12 +1,11 @@
 #include "SHV_AIActionRushPosition.h"
 #include "AI.h"
 #include "../../SrcCore/GCore/AIStateBase.h"
-
-
-
-
-
-
+#include "../../SrcCore/GCore/AIStateGoto.h"
+#include "../../SrcCore/GCore/AITools.h"
+#include "../../SrcCore/GCore/AIMgr.h"
+#include "../../SrcCore/GCore/AIPathFinder.h"
+#include "../../SrcCore/GCore/AIWorkingMemory.h"
 
 
 
@@ -78,20 +77,19 @@ void TAIActionRushPosition::InitAction(TAIDB_ActionRecord* pActionRecord) // FUN
 
 
 
-void TAIActionRushPosition::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x10e02970
+void TAIActionRushPosition::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10e02970
 {
-	// Pending the action-specific state and navigation setup.
+	Parent::ActivateAction(pAI, worldState);
 
-
-
-
-
-
-
-
-
-
-
+	pAI->SetState(STATE_Goto);
+	TAIStateGoto* pState = (TAIStateGoto*)pAI->GetActiveState(STATE_Goto);
+	if (pState)
+	{
+		pState->SetDestPosition(pAI->GetBrain()->Get_TargetPosition(), TVector::ZERO, false);
+		pState->SetDistanceThreshold(120.0f);
+		pAI->GetBrain()->Set_HeadTrackTarget(true);
+		pAI->GetBrain()->Set_MovementUrgency(MOVEURGENCY_Run);
+	}
 
 
 
@@ -106,29 +104,28 @@ void TAIActionRushPosition::ActivateAction(TAI* pAI, TAIWorldState& worldState) 
 
 
 
-bool TAIActionRushPosition::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x10e02a10
+bool TAIActionRushPosition::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10e02a10
 {
-	// Pending the planner context and action prerequisites.
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+		return false;
+
+	if (TAITools::AllowCover(pAI))
+		return false;
+
+	if (pAI->GetBrain()->Get_Awareness() < AWARE_Alert)
+		return false;
+
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	if (pAI->GetWorkingMemory()->FindWMFact(factQuery))
+		return false;
+
+	if (TAITools::CanMoveTo(pAI, pAI->GetBrain()->Get_TargetPosition(), 6.0f))
+	{
+		if (TAIMgr::GetPathFinder()->HasPath(pAI, pAI->GetBrain()->Get_TargetPosition(), PATHTYPE_INVALID))
+			return true;
+	}
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
