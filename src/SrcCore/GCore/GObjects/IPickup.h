@@ -231,7 +231,7 @@ struct IPickup : public IMesh /* +0x0 */ {
 	void SetAttachment2(TGMAttachment* pAttach); // ipickup.cpp:2730
 	TGMAttachment* GetAttachment() const;
 	TGMAttachment* GetAttachment2() const;
-	void SetCanPickup(bool Value); // ipickup.h:320
+	void SetCanPickup(bool Value) { m_bCanPickup = Value; } // ipickup.h:320
 	void ClearAttackData(); // ipickup.cpp:1804
 	bool GetPhysicsKeyframed();
 	void ForceAllowCanPickup(); // ipickup.h:324

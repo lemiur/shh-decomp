@@ -1,6 +1,8 @@
 #include "SHV_IInvestigationFocusStates.h"
 #include "SHV_IInvestigationPuzzleController.h"
 #include "SHV_IInvestigationFocus.h"
+#include "IPickup.h"
+#undef GetObject
 
 
 
@@ -18,20 +20,18 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInvestigationFocusState::Init() // FUNCTION: SHH 0x10e74420
+{
+	if (m_pObject && m_pFP)
+	{
+		TMatrix4 mat = m_pObject->Mtx_GetWorld();
+		mat.rl = m_pFP->Mtx_GetWorld().rl;
+		m_pObject->Mtx_SetWorld(mat, true);
+		IPickup* pPickup = rtti_cast<IPickup>(m_pObject.GetPtr());
+		if (pPickup)
+			pPickup->SetCanPickup(false);
+	}
+}
 
 void IInvestigationFocusState::SendActivateFPTriggers() // FUNCTION: SHH 0x10e74720
 {
@@ -40,30 +40,30 @@ void IInvestigationFocusState::SendActivateFPTriggers() // FUNCTION: SHH 0x10e74
 		m_dSuccessActivateFPList.At(i)->Activate();
 }
 
+void IInvestigationFocusState::SendDeactivateFPTriggers() // STUB: SHH 0x10e74780 // retail evaluates At(i) before m_pFP but keeps the IInstancePtr operand in the first parameter slot; neither operator== overload gives both
+{
 
+	bool bDeactivateSelf = false;
 
+	for (int i = 0; i < m_dSuccessDeactivateFPList.Length(); ++i)
+	{
+		if (m_pFP == m_dSuccessDeactivateFPList.At(i))
+			bDeactivateSelf = true;
+		m_dSuccessDeactivateFPList.At(i)->Deactivate();
+	}
+	if ((m_bDeactivateSelf && !bDeactivateSelf) || (m_dSuccessTriggerList.Length() == 0 && m_dSuccessDeactivateFPList.Length() == 0 && m_dSuccessActivateFPList.Length() == 0))
+		m_pFP->Deactivate();
+}
 
+void IInvestigationFocusState::SendSuccessTriggers() // FUNCTION: SHH 0x10e74880
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < m_dSuccessTriggerList.Length(); ++i)
+		if (m_dSuccessTriggerList.At(i) == m_pFP)
+			m_pFP->Trigger();
+		else
+			m_pFP->SendTrigger(m_dSuccessTriggerList.At(i), false);
+}
 
 void IInvestigationFocusState::SendAllTriggers() // FUNCTION: SHH 0x10e74950
 {
@@ -179,6 +179,29 @@ void IInvestigationFocusState::ReplicateTriggerList(TArray<IInstancePtr<IObject>
 }
 
 #include "SHV_TBlurJitter.h"
+
+bool IInvestigationFocusState::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e75590
+{
+	if (!aArchive.IsReading())
+	{
+		int objid = 0;
+		if (m_pObject)
+			objid = m_pObject->GetID();
+		aArchive << objid;
+	}
+	else
+	{
+		int objid;
+		aArchive << objid;
+		m_pObject = TGO::GetObject(objid, true);
+	}
+
+	aArchive << m_bDeactivateSelf;
+	aArchive << m_location;
+
+	return !aArchive.errorMessage;
+}
+
 #include "StdDynArray.hpp"
 
 // FUNCTION: SHH 0x10e75c10 ?Add@?$TArray@UTBlurJitter@@@@QAEHABUTBlurJitter@@@Z
