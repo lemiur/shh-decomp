@@ -953,15 +953,15 @@ ICharacter* TCharacterTemplate::Spawn(TSpawnLocation* pLocation) // STUB: SHH 0x
 
 
 
-// STUB: SHH 0x10264b60 ?GetDebugStrings@TCharacterTemplate@@QAEXAAU?$TArray@UTColorString@@@@@Z // Recover the template debug color and format arguments.
-
-
-
-
-
-
-
-
+void TCharacterTemplate::GetDebugStrings(TArray<TColorString>& dStrings) // STUB: SHH 0x10264b60
+{
+	m_colorFlash.Set(g_spawnDebugColors[m_lastState]);
+	TString string("%s - <ERR:%d> %s [%s]", m_errors.m_name.GetBufPtr(), m_errors.NumEntries(), *m_triggerThrottle.GetDebugString(), m_pCharacter ? m_pCharacter->m_instanceName.ToCharPtr() : "NULL");
+	dStrings.Add(TColorString(m_colorFlash.Get(), string));
+	m_errors.GetColorStrings(dStrings, g_colorRed, 0, 0.0f);
+	if (!m_bDisabled)
+		m_lastState = STE_NORMAL;
+}
 
 
 
