@@ -19,14 +19,14 @@
 #include "../AIStimulusMgr.h"
 #include "TFXStripTracer.h"
 #include "IFXHandleManager.h"
-
+#include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 
 static const double DEGREES_TO_RADIANS = 0.017453292f;
 // GLOBAL: SHH 0x118e4eec
 const char* ExplosionTriggerTypeStrings[3] = { "contact", "timer", "proximity" };
 
-
-
+#include "IWeapon.h"
+#include "IProjectileManager.h"
 
 
 
@@ -100,6 +100,29 @@ bool TWeaponProjectileTemplate::PreCache() // FUNCTION: SHH 0x104c3050
 
 
 
+TProjectile* TWeaponProjectileTemplate::Spawn(IObject* pobjOrigin, const TProjectileInfo& origin, IObject* pobjTarget, const TProjectileInfo& target, int lFXType, IObject* pobjOwner, IProjectileFX* pExplosion) // FUNCTION: SHH 0x104c3070
+{
+
+
+
+
+	TWeaponProjectile* pProj = NULL;
+	TProjectileInfo actualTarget(target);
+	IWeapon* pWeapon = rtti_cast<IWeapon>(pobjOrigin);
+
+
+
+	for (int i = 0; i < m_numRoundsPerShot; i++)
+	{
+		TVector dir;
+		dir = target.vDirection;
+
+		if (m_SpreadEffect)
+		{
+			if (pWeapon)
+				pWeapon->ApplyAccuracy(dir, 1.0 - m_MaxSpreadConeAngle);
+			actualTarget.vDirection = dir;
+		}
 
 
 
@@ -107,36 +130,17 @@ bool TWeaponProjectileTemplate::PreCache() // FUNCTION: SHH 0x104c3050
 
 
 
+		pProj = TProjectileManager::GetInstance()->GetNewProjectile();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERT(pProj);
+		pProj->SetData(this, pobjOrigin, origin, pobjTarget, actualTarget, lFXType, pobjOwner);
+	}
+	return pProj;
+}
 void TWeaponProjectileTemplate::UpdateProjectile(TWeaponProjectile* proj, float elapsed) const // FUNCTION: SHH 0x104c3250
 {
 	m_RoundInfo.UpdateProjectile(proj, elapsed);
 }
-
-
 void TWeaponProjectileTemplate::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104c3280
 {
 
@@ -155,10 +159,6 @@ void TWeaponProjectileTemplate::XML_Serialize(TXMLPropertyFormatter& f) // FUNCT
 	f.XML_Attr("MuzzleVelocity", m_MuzzleVelocity);
 	f.XML_Attr("DecalClassId", m_decalClassId);
 }
-
-
-
-
 TWeaponProjectile::TWeaponProjectile() // FUNCTION: SHH 0x104c3400
 	: m_id(-1)
 	, m_ownerID(0), m_characterOwnerID(0), m_health(0.0f)
@@ -188,49 +188,49 @@ TWeaponProjectile::~TWeaponProjectile() // FUNCTION: SHH 0x104c35b0
 	}
 }
 
+void TWeaponProjectile::Reset() // FUNCTION: SHH 0x104c3680
+{
 
 
 
 
 
 
+	if (m_Mesh)
+	{
+		delete m_Mesh;
+		m_Mesh = 0;
+	}
 
 
+	if (m_pFXEvent)
+	{
+		if (m_pFXEvent->IsActive())
+			m_pFXEvent->ProcEvent(TFXEvent(PEM_UNTRIGGER));
+		IFXHandleManager::ReleaseHandle(m_pFXEvent, false);
+		m_pFXEvent = 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_ownerID = 0;
+	m_attackerSequence = 0;
+	m_characterOwnerID = 0;
+	m_lifetimeElapsedTime = 0.0f;
+	m_explosiveArmed = false;
+	m_homingTarget = 0;
+	m_stickID = 0;
+	m_currentlyStuck = false;
+	m_currentSpeed = 0.0f;
+	m_growElapsedTime = 0.0f;
+	m_numObjectsHit = 0;
+	m_lightFadeElapsedTime = 0.0f;
+	m_lightLifetimeElapsedTime = 0.0f;
+	m_primaryBlastElapsedTime = 0.0f;
+	m_secondaryBlastElapsedTime = 0.0f;
+	m_proximityArmed = false;
+	m_trailDrawn = false;
+	m_collisionRep = 0;
+	m_deleteLight = false;
+}
 
 void TWeaponProjectile::BroadcastAILineEvent(const TVector& start, const TVector& end) // FUNCTION: SHH 0x104c3870
 {
