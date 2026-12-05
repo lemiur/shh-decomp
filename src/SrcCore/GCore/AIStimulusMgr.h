@@ -147,4 +147,13 @@ private:
 	TSimplePool<TAIStimulusRecord> m_dStimulusPool; /* +0x040 */
 	friend struct TAIMgr;
 }; // sizeof 0x60
+
+struct IObject;
+
+struct TEventParams_HearNoise {
+	IObject* m_noiseMaker; /* +0x000 */
+	TVector m_location; /* +0x010 */
+	float m_volume; /* +0x020 */
+	EAIStimulusType m_eStimType; /* +0x024 */
+}; // sizeof 0x30
 #endif

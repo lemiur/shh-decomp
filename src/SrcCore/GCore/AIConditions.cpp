@@ -34,7 +34,7 @@ TAIConditionProps::~TAIConditionProps() // FUNCTION: SHH 0x10626c80
 	m_nTrait = 0;
 }
 
-void TAIConditionProps::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10626d40 // Frame 4 bytes short with the same instructions; retail likely reserves the locals of the declined inline TAIConditionMgr::GetInstance (aiconditionmgr.h:41).
+void TAIConditionProps::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10626d40
 {
 	pScriptDef->Prop_Controller_Begin_("Condition Type", *GetController(), 0, __FILE__, __LINE__);
 	pScriptDef->Prop_Controller_AddNull("None");

@@ -15,7 +15,7 @@
 #include "GObjects/InstanceManager.h"
 // include: c:\slayer\PC
 #include "AIConditionMgr.h"
-
+#include "GObjects/GO.h"
 #define _AI_NAME_ARRAY_LENGTH(names) (sizeof(names) / sizeof((names)[0]) - 1)
 
 // GLOBAL: SHH 0x118e61b8
@@ -192,76 +192,76 @@ void TAIEvents::AttachScript(int eEvent, const TIDString& scriptName) // FUNCTIO
 
 
 
-void TAIEvents::HandleEventSpecial(int eEvent, void* pScriptData) // STUB: SHH 0x105f7010
+void TAIEvents::HandleEventSpecial(int eEvent, void* pScriptData) // STUB: SHH 0x105f7010 // Instructions equal except the IAIHint task-flag accessors: retail converts (m_taskFlags & flag) with the unsigned > 0 sequence, ours with != 0.
 {
-	// statement
-	// statement
+	IAIHint* pHint = GetDestinationHint();
+	bool bClearHint = false;
 
-	// statement
+	switch (eEvent)
+	{
+	case AIEVENT_FirstThreatDetected:
+	case AIEVENT_NewThreatDetected:
+		{
+			if (pHint && pHint->CancelIfEnemyDetected())
+				bClearHint = true;
+		}
+		break;
 
+	case AIEVENT_FirstThreatSpotted:
+	case AIEVENT_NewThreatSpotted:
+		{
+			if (pHint && pHint->CancelIfEnemySpotted())
+				bClearHint = true;
+		}
+		break;
 
+	case AIEVENT_SquadMemberDied:
+		{
+			if (pHint && pHint->CancelIfSquadMemberDies())
+				bClearHint = true;
+		}
+		break;
 
+	case AIEVENT_TookDamage:
+		{
+			if (pHint && pHint->CancelIfAttacked())
+				bClearHint = true;
+		}
+		break;
 
-	// statement
-	// statement
+	case AIEVENT_Suppressed:
+		{
+			if (pHint && pHint->CancelIfAttacked())
+				bClearHint = true;
+		}
+		break;
 
-	// statement
+	case AIEVENT_HeardEnemy:
+		{
+			if (pHint && pHint->CancelIfEnemyHeard())
+				bClearHint = true;
+		}
+		break;
 
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
+	case AIEVENT_HeardNoise:
+		{
+			TAIStimulusRecord* pStimRecord = (TAIStimulusRecord*)pScriptData;
+			if (pStimRecord)
+			{
+				TEventParams_HearNoise params;
+				params.m_location = pStimRecord->m_vStimulusPos;
+				params.m_noiseMaker = TGO::GetObject(pStimRecord->m_hStimulusSource, false);
+				params.m_eStimType = pStimRecord->m_eStimulusType;
+				params.m_volume = 1.0f;
+				m_pAI->m_pCharacter->Event_HearNoise(params);
+			}
+		}
+		break;
+	}
+	if (bClearHint)
+	{
+		ClearHintTasks();
+	}
 }
 
 
@@ -409,7 +409,7 @@ void TAIConditionProps::UpdateProps() // FUNCTION: SHH 0x105f9110
 	}
 }
 
-void TAIEventHandler::ExecuteIfValid(TAI* pAI) // STUB: SHH 0x105f7610 // Frame 4 bytes short with the same instructions; retail likely reserves the locals of the declined inline TAIConditionMgr::GetInstance (aiconditionmgr.h:41).
+void TAIEventHandler::ExecuteIfValid(TAI* pAI) // FUNCTION: SHH 0x105f7610
 {
 
 

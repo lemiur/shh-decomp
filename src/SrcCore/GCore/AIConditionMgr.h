@@ -3,6 +3,7 @@
 
 #include "StdMap.h"
 #include "AIConditions.h"
+#include "TGCoreInterface.h"
 
 struct TAI;
 struct TIDString;
@@ -27,5 +28,23 @@ protected:
 	TMap<unsigned int,TAIConditionBase *> m_dRegisteredConditions; /* +0x004 */
 	static TAIConditionMgr* s_pConditionMgr;
 }; // sizeof 0x44
+
+
+
+
+
+
+
+
+
+inline TAIConditionMgr* TAIConditionMgr::GetInstance()
+{
+	if (!s_pConditionMgr)
+	{
+		s_pConditionMgr = TGCoreInterface::GetGCoreInterface()->AI_AllocateConditionManager();
+		ASSERTMSG(s_pConditionMgr, "Failed to allocate AIConditionManager.");
+	}
+	return s_pConditionMgr;
+}
 
 #endif
