@@ -1935,119 +1935,119 @@ void char_script_BaseCharacter::TickStateManager(float elapsed) // FUNCTION: SHH
 
 
 
-void char_script_BaseCharacter::UpdateVariables(float elapsed) // STUB: SHH 0x10aca2b0
+void char_script_BaseCharacter::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10aca2b0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
+	c.UpdateInput(0);
 
-	// statement
+	if (c.bIMS_AttemptingToAttach)
+		c.IMS_HandleAttachAttempt();
 
-	// statement
-	// statement
 
 
 
 
 
+	TVector vWorldPos = c.GetCharacterPosition(-1);
+	c.rWorldPosX = vWorldPos.x;
+	c.rWorldPosY = vWorldPos.y;
+	c.rWorldPosZ = vWorldPos.z;
 
-	// statement
 
+	if (c.stalkTarget != 0)
+	{
+		vWorldPos = c.GetCharacterPosition(c.stalkTarget);
+		c.rTargetWorldPosX = vWorldPos.x;
+		c.rTargetWorldPosY = vWorldPos.y;
+		c.rTargetWorldPosZ = vWorldPos.z;
+		c.rTargetHeightDiff = MathAbs(c.rWorldPosY - c.rTargetWorldPosY);
+	}
+	else
+	{
+		c.rTargetWorldPosX = 0.0f;
+		c.rTargetWorldPosY = 0.0f;
+		c.rTargetWorldPosZ = 0.0f;
+		c.rTargetHeightDiff = 1e+38f;
+	}
 
 
 
 
 
-	// statement
 
-	// statement
+	c.bOnSolidGround = (c.rDistanceToGround = c.DistToGround(bBumpDisplayed, NULL)) <= 10.0;
 
 
 
 
+	if (c.bCharacterShouldDetectLedges)
+	{
+		if (!(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min)
+			|| c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_grab, _sqcat_dodge), -1)
+			|| c.gbCommand_WasOn(6, 0, 0, 2))
+		{
+			c.Nav_DetectObstructions();
+		}
+	}
 
-	// statement
 
-	// statement
 
-	// statement
-	// statement
-	// statement
 
-	// statement
+	if ((c.IsSqCat(_sqcat_reaction, -1) || !(c.Health_GetPoints() > 0.0f))
+		&& !c.IsSqCat(TBitField<96>(_sqcat_grab, _sqcat_grabreact), -1)
+		&& c.Anim_GetSpeed(0) > 0.0f
+		&& c.GetCharacterClass(0) != CHARCLASS_Swarm)
+	{
+		c.React_DetectObstructions();
+	}
+	else if (c.iBump_PowerLevel != 0)
+	{
+		c.React_ClearBumpParameters();
+	}
 
 
 
+	c.bInWater_WalkBound = c.IsInInfoBound(26, NULL, NULL, NULL);
+	c.bInWater_WadeBound = c.IsInInfoBound(27, NULL, NULL, NULL);
+	c.bInBlood_WalkBound = c.IsInInfoBound(9, NULL, NULL, NULL);
 
 
-	// statement
 
 
 
+	if (c.tNavSwitchTimer > 0)
+		c.tNavSwitchTimer--;
+	else if (c.tNavSwitchTimer < 0)
+		c.tNavSwitchTimer = 0;
 
-	// statement
 
-	// statement
-	// statement
 
 
+	c.UpdateReactionTimer();
 
+	if (c.tHitStunTimer > 0)
+		c.tHitStunTimer--;
+	else if (c.bUseImmunityDuringIMS)
+	{
+		if (rStoredPreStunAnimSpeed != -1.0 && ((c.GetCurrentState() && c.GetCurrentState()->GetScore() == 10) || c.IMS_IsUsingIMS(0)))
+			c.Anim_SetSpeed(1.0f, 0);
+	}
+	else if (c.rStoredPreStunAnimSpeed >= 0.0)
+	{
+		c.Anim_SetSpeed(c.rStoredPreStunAnimSpeed, 0);
+		c.rStoredPreStunAnimSpeed = -1.0f;
+		c.tHitStunTimer = 0;
+	}
 
 
-	// statement
-	// statement
-	// statement
-	// statement
 
 
 
+	c.bBump_DetectionAllowed = c.Nav_ObstructionDetectionAllowed();
 
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-
-
+	if (c.tTimeInReaction > 0)
+		c.tTimeInReaction.ticks--;
 }
 
 
@@ -4477,46 +4477,45 @@ bool char_script_BaseCharacter::IsCharacterShotgunWheeler() // FUNCTION: SHH 0x1
 }
 
 
-bool char_script_BaseCharacter::GroundEffect(TString, bool, int) // STUB: SHH 0x10ad48e0
+bool char_script_BaseCharacter::GroundEffect(TString boneName, bool bAllowOnDryGround, int actionType) // FUNCTION: SHH 0x10ad48e0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
+	TIDString fxID;
+	TIDString boneID(boneName);
 
+	if (c.InShallowLiquid())
+	{
+		switch (actionType)
+		{
+		case 1: fxID = TIDString("IDS_FX_WATER_WALK_SPLASH"); break;
+		case 2: fxID = TIDString("IDS_FX_WATER_RUN_SPLASH"); break;
+		case 3: fxID = TIDString("IDS_FX_WATER_ROLL_SPLASH"); c.SoundPlay(c.sfxSplashDodge, 1.0f); break;
+		case 4: fxID = TIDString("IDS_FX_WATER_BODY_FALL-LG"); c.SoundPlay(c.sfxSplashDodge, 1.0f); break;
+		case 5: fxID = TIDString("IDS_FX_WATER_ROLL_SPLASH02"); c.SoundPlay(c.sfxSplashWeapon, 1.0f); break;
+		case 6: fxID = TIDString("IDS_FX_WATER_ROLL_SPLASH02"); c.SoundPlay(c.sfxSplashWeapon, 1.0f); break;
+		default: fxID = TIDString("IDS_FX_WATER_ROLL_SPLASH"); break;
+		}
+	}
+	else if (bAllowOnDryGround && actionType >= 3)
+	{
+		switch (actionType)
+		{
+		case 3: fxID = TIDString("IDS_FX_DUST_HUMAN_DODGE_ROLL"); break;
+		case 4: fxID = TIDString("IDS_FX_DUST_HUMAN_BODY_FALL"); break;
+		default: fxID = TIDString("IDS_FX_DUST_HUMAN_DODGE_ROLL"); break;
+		}
+	}
+	else
+	{
+		return false;
+	}
 
+	c.FX_SpawnTransient(c.fxGroundEffect, fxID);
+	c.FX_AttachBone(c.fxGroundEffect, boneID, false, 0);
+	c.FX_SendEvent(c.fxGroundEffect, PEM_TRIGGER);
 
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+	return true;
 }
 
 
