@@ -1,9 +1,9 @@
 #include "StdAudioReaper.h"
-
-
-
-
-
+#include "../../StdAudioContext.h"
+#include "../../StdAudioEvent.h"
+#include "StdAudioSpeaker.h"
+#include "StdAudioDebug.h"
+#include "../PC-Win32/StdAudioClockPCWin32.h"
 
 
 
@@ -36,16 +36,36 @@ StdAudio::SA_ERROR StdAudio::StdAudioReaper::Reap() // FUNCTION: SHH 0x10c57530
 	return StdAudioReaper::ProcessEvents();
 }
 
-// bool StdAudio::StdAudioReaper::IsSpeakerTooHungry() // STUB: SHH 0x10c57550
-// The context and speaker declarations need their PC layout and virtual slots.
+bool StdAudio::StdAudioReaper::IsSpeakerTooHungry() // FUNCTION: SHH 0x10c57550
+{
+	if (!m_pContext)
+		return true;
 
 
+	return m_pContext->GetDefaultOutput()->GetHunger() < 120;
+}
+StdAudio::SA_ERROR StdAudio::StdAudioReaper::ProcessEvents() // FUNCTION: SHH 0x10c57590
+{
+	StdAudioEvent* pCurrentEvent;
+	int result;
+	unsigned int nEventsProcessed = 0;
+	result = SA_ERROR_OK;
 
+	DequeueEvent(&pCurrentEvent);
+	while (pCurrentEvent)
+	{
+		result &= ProcessEvent(pCurrentEvent);
+		m_pContext->ReleaseEvent(pCurrentEvent);
+		++nEventsProcessed;
+		DequeueEvent(&pCurrentEvent);
+	}
 
+	m_bEventsEnqueuedLastTick.Set(true);
+	m_pContext->ExecutePendingRemovals();
+	return static_cast<SA_ERROR>(result);
+}
 
 
-// StdAudio::SA_ERROR StdAudio::StdAudioReaper::ProcessEvents() // STUB: SHH 0x10c57590
-// The context event-pool methods need the Standard hash-backed context declaration.
 
 
 
@@ -66,13 +86,27 @@ StdAudio::SA_ERROR StdAudio::StdAudioReaper::Reap() // FUNCTION: SHH 0x10c57530
 
 
 
+StdAudio::SA_ERROR StdAudio::StdAudioReaper::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // STUB: SHH 0x10c57630 // retail frame 0x68 against 0x5c: 12 more bytes (an 8-byte slot at [ebp-0x1c] and one near [ebp-0x34]) that no visible statement uses
+{
 
 
 
+	switch (pCurrentEvent->m_EventType)
+	{
 
 
+	case SA_EVENT_DESTROY:
+		{
+			StdAudioClock clock;
 
+			float fStart = clock.Get();
+			int idToDestroy = pCurrentEvent->m_idParameter;
 
+			StdAudioItem* pItem = m_pContext->LockTurn<StdAudioItem>(idToDestroy);
+			if (IsError(pItem)) {
+				STDAUDIO_DEBUG(TString("Could not lock item %d for destruction", idToDestroy).GetBufPtr());
+				return StdAudioProcess::ProcessEvent(pCurrentEvent);
+			}
 
 
 
@@ -86,11 +120,10 @@ StdAudio::SA_ERROR StdAudio::StdAudioReaper::Reap() // FUNCTION: SHH 0x10c57530
 
 
 
-// StdAudio::SA_ERROR StdAudio::StdAudioReaper::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // STUB: SHH 0x10c57630
-// The destructor-event path needs the context and clock declarations.
 
 
 
+			bool bDestroyed = false;
 
 
 
@@ -112,59 +145,26 @@ StdAudio::SA_ERROR StdAudio::StdAudioReaper::Reap() // FUNCTION: SHH 0x10c57530
 
 
 
+			delete pItem;
+		}
+		break;
+	}
+	return StdAudioProcess::ProcessEvent(pCurrentEvent);
+}
+StdAudio::SA_ERROR StdAudio::StdAudioReaper::Destroy(int idItemToDestroy) // FUNCTION: SHH 0x10c577c0
+{
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// StdAudio::SA_ERROR StdAudio::StdAudioReaper::Destroy(int idItemToDestroy) // STUB: SHH 0x10c577c0
-// GetFreeEvent needs the Standard hash-backed context declaration.
-
-
-
-
-
-
-
-
-
-
-
-
+	StdAudioEvent* pEvent = m_pContext->GetFreeEvent();
+	if (IsOK(pEvent))
+	{
+		pEvent->m_EventType = SA_EVENT_DESTROY;
+		pEvent->m_idParameter = idItemToDestroy;
+		EnqueueEvent(*pEvent);
+		return SA_ERROR_OK;
+	}
+	return SA_ERROR_OUT_OF_EVENTS;
+}
 
 
 // Compiler-generated in this object:
