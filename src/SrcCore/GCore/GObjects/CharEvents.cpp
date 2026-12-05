@@ -262,7 +262,7 @@ void TCharEvent_Sequence::OnExit(TCharEventManager* pParent) // FUNCTION: SHH 0x
 
 
 
-TCharEvent_TickEvent* TCharTickEventController::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x10727830
+inline TCharEvent_TickEvent* TCharTickEventController::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x10727830
 {
 	if (_stricmp(name, "CharEvent_AICounterOffer") == 0) return new TCharEvent_AICounterOffer();
 	if (_stricmp(name, "CharEvent_ChangeVelocity") == 0) return new TCharEvent_ChangeVelocity();
