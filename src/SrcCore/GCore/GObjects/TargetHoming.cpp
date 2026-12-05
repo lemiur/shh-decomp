@@ -64,15 +64,13 @@ TMatrix4 TTargetHomer::GetTargetMatrix(IObject* pObject) // FUNCTION: SHH 0x106e
 
 
 
-
-
 }
 
-void TTargetHomer::LockOnTarget(const THoming& homing) // STUB: SHH 0x106ec810 // Needs inline IsHoming() in TargetHoming.h and default arg bIncludeDisabled=false on TGO::GetObject in GO.h.
+void TTargetHomer::LockOnTarget(const THoming& homing) // FUNCTION: SHH 0x106ec810
 {
 	ASSERTMSG(homing.m_homeTime < 5.0f, "Dangerous homing time.");
 
-	if (homing.priority < m_lastPriority && (m_moveElapsed < m_moveDuration || m_rotateElapsed < m_rotateDuration))
+	if (homing.priority < m_lastPriority && IsHoming())
 		return;
 
 	if (homing.idTarget == 0)
@@ -84,9 +82,8 @@ void TTargetHomer::LockOnTarget(const THoming& homing) // STUB: SHH 0x106ec810 /
 
 
 
-
 	ASSERTMSG(m_idTarget != m_pMe->GetID(), "Attempting to home on self!");
-	ASSERTMSG(TGO::GetObject(m_idTarget, false) != NULL, "Attempting to lock on to an invalid object!");
+	ASSERTMSG(TGO::GetObject(m_idTarget) != NULL, "Attempting to lock on to an invalid object!");
 
 	m_distance = static_cast<float>(homing.distance);
 	m_moveDuration = homing.m_homeTime;
