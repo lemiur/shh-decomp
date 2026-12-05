@@ -59,8 +59,8 @@ TArray<TConsoleDebugDisplayDamage::TDamageInfo> TConsoleDebugDisplayDamage::m_dI
 #include "gameexec.h"
 #include "GameUI.h"
 #include "ICameraControl.h"
-
-
+#include "ICharacter.h"
+#include "TGameFacialAnimation.h"
 
 
 
@@ -5503,26 +5503,26 @@ void TConsoleDebugDisplayAnimation::DrawDebugInfo(const TRectangle& __formal, co
 
 }
 
+void TConsoleDebugDisplayFacialAnimation::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // STUB: SHH 0x101759b0
+{
+	TVector2 vPos(0.0f, 0.0f);
+	ICharacter* pCharacter = gGame ? gGame->GetSelectedPlayer() : NULL;
+	if (pCharacter)
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, pCharacter->GetScriptName(), vPos, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vPos.y += vTextExtent.y;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TArray<TString> dStrings;
+		if (pCharacter->GetFA().GetDebugStrings(dStrings))
+		{
+			for (int i = 0, nStrings = dStrings.Length(); i < nStrings; i++)
+			{
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, dStrings[i].GetBufPtr(), vPos, TColor(255, 0, 255, 255), DBGALIGN_LEFT);
+				vPos.y += vTextExtent.y;
+			}
+		}
+	}
+}
 
 
 
@@ -11300,7 +11300,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 
 // STUB: SHH 0x10174a90 ?DrawDebugInfo@TConsoleDebugDisplayDialogue@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x101759b0 ?DrawDebugInfo@TConsoleDebugDisplayFacialAnimation@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 // STUB: SHH 0x10175b70 ?DrawDebugInfo@TConsoleDebugDisplaySpawner@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10176090 ?DrawDebugInfo@TConsoleDebugDisplayCinematicEvents@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10176310 ?DrawDebugInfo@TConsoleDebugDisplayDamage@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.

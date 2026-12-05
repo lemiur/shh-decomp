@@ -6322,6 +6322,6 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TMeshAttachmentInf
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TMeshCapsuleInfo>(char const*, TMeshCapsuleInfo&, TArchive&, int, TSaxParserInterface*);
 // FUNCTION: SHH 0x101e96a0 ??$XML_DeserializeText@UTSpecialFXXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTSpecialFXXMLPreCacher@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSpecialFXXMLPreCacher>(char const*, TSpecialFXXMLPreCacher&, TArchive&, int, TSaxParserInterface*);
-// STUB: SHH 0x101de000 ?GetSingleton@TScriptBindSystem@@SAPAU1@XZ
-// STUB: SHH 0x101de0b0 ??1TScriptBindList@@QAE@XZ
-// STUB: SHH 0x115bde70 ??__FsgSingleton@?1??GetSingleton@TScriptBindSystem@@SAPAU1@XZ@YAXXZ
+// FUNCTION: SHH 0x101de000 ?GetSingleton@TScriptBindSystem@@SAPAU1@XZ
+// FUNCTION: SHH 0x101de0b0 ??1TScriptBindList@@QAE@XZ
+// FUNCTION: SHH 0x115bde70 ??__FsgSingleton@?1??GetSingleton@TScriptBindSystem@@SAPAU1@XZ@YAXXZ
