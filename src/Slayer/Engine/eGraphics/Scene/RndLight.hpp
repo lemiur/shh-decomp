@@ -171,6 +171,16 @@ public:
 	virtual TRndLightTechnique GetTechnique() { return RND_LIGHT_TECHNIQUE_PROJECTOR; }
 };
 
+// Retail asserts on rndlight.hpp line 17, where this file still declares TRndVertexLight.
+inline void TRndProjectorLight::SetLightType(TRndLightType lightType) // STUB: SHH 0x10e50780 // the assert's __LINE__ is 17
+{
+	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
+	m_type = lightType;
+	if (lightType == RND_LIGHT_PARALLEL)
+		m_usageFlags |= RND_CAMERA_2D;
+	else
+		m_usageFlags &= ~RND_CAMERA_2D;
+}
 
 inline void TRndVertexLight::SetPosition(const TVector& p) // FUNCTION: SHH 0x110ed390
 {

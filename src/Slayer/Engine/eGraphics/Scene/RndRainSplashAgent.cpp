@@ -49,7 +49,7 @@ void TRndRainSplashAgent::PreAllocateTextures() // FUNCTION: SHH 0x11123e20
 
 
 
-TRndRainSplashAgent::TRndRainSplashAgent() // STUB: SHH 0x11123f50 // Projector setup is reconstructed. VC8 assigns different local stack slots and unwind offsets.
+TRndRainSplashAgent::TRndRainSplashAgent() // FUNCTION: SHH 0x11123f50
 {
 	InitLists(1, 0, 1);
 
