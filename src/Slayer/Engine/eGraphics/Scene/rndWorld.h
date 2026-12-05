@@ -39,7 +39,7 @@ public:
 	void SectorValidityHasChanged() { m_bWorldIsDirty = true; }
 	const TFileName& GetFilename();
 	unsigned int GetNumOfSectors() { return m_nSectors; }
-	TResource<TRndSector> GetSector(unsigned int nIndex, bool bIncludeUnloaded);
+	TResource<TRndSector> GetSector(unsigned int nIndex, bool bIncludeUnloaded = false);
 	TResource<TRndSector> GetSectorByName(const TIDString& name);
 	TResource<TRndSector> GetSectorByFileName(const TIDString& name);
 	const TString& GetSectorFileName(unsigned int nIndex);
