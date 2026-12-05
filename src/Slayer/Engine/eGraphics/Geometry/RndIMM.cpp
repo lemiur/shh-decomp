@@ -674,33 +674,33 @@ void TRndImmGeometry::OnMapUnload() // STUB: SHH 0x11045d30 // Map-unload cleanu
 }
 
 
-// STUB: SHH 0x11046050 ??0TRndImmGeometry@@QAE@XZ // Retail publishes the constructor where the shared declaration is protected.
+TRndImmGeometry::TRndImmGeometry() // STUB: SHH 0x11046050 // With TRndImmStreamFormat() { Clean(); } (rndimm.h:45) the member loop matches; the frame is still 0x50 against 0x44 (the declined TRndDynamicRenderable constructor), and retail calls the three state-flag virtuals through the vtable.
+{
+	m_pImmMaterial = 0;
+	m_pMaterial = 0;
+	m_pLightmap = TResource<TRndTexture>::Null;
+	m_primType = 0;
+	m_pVtxFmt = 0;
+	m_setConstants = 0;
+	m_renderListFlags = 0;
 
+	m_handlePoolIndex = RND_IMM_UNUSED_HANDLE;
+	m_renderBufferIndex = 0;
+	m_flags = 0;
+	m_renderRangeStart = 0xffffffff;
+	m_renderRangeCount = 0xffffffff;
 
+	for (int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
+	{
+		m_dataStream[i][IMMSTREAM_VERTEX].Clean();
+		m_dataStream[i][IMMSTREAM_CONTROL].Clean();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	SetRenderableType(RND_RENDERABLE_IMMBATCH);
+	AddStateFlag(0x80, 0);
+	AddStateFlag(0x1000000, 0);
+	AddAndRemoveStateFlag(0x8000, 0x14000, 0);
+}
 
 TRndImmGeometry::~TRndImmGeometry() // FUNCTION: SHH 0x11046240
 {
