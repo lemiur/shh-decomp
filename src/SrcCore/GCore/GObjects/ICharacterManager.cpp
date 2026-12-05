@@ -621,23 +621,23 @@ bool TPostSpawnSettings::InitCinematic(ICharacter* pCharacter) // FUNCTION: SHH 
 }
 
 
-// STUB: SHH 0x10263200 ?InitContainToRegion@TPostSpawnSettings@@QAE_NPAUICharacter@@@Z // Needs the complete containment-region hierarchy and its assignment API.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TPostSpawnSettings::InitContainToRegion(ICharacter* pCharacter) // STUB: SHH 0x10263200
+{
+	if (!m_dRandomContainRegions.Length())
+		return false;
+	++m_iPrevRegion;
+	if (m_iPrevRegion >= m_dRandomContainRegions.Length())
+		m_iPrevRegion = 0;
+	IContainmentRegion* pRegion = m_dRandomContainRegions[m_iPrevRegion];
+	if (pRegion)
+	{
+		pRegion->AssignCharacter(pCharacter);
+		if (!m_bDelayContainmentUntilTriggered && pRegion->IsEnabled())
+			pRegion->Trigger();
+		return true;
+	}
+	return false;
+}
 
 
 

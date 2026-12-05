@@ -3,9 +3,9 @@
 #include "StdMem_Track.h"
 #include "StdTimer.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
+#include <RndLight.hpp>
 #include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
-
+// include: c:\slayer\pc\slayer\engine\egraphics\scene
 static const char* s_attenuationTypes[RND_LIGHT_ATTENUATION_NUMTYPES] = { "None", "Linear", "Exponential" };
 INSTANCE_IMPLEMENT(IDynamicLight, IEntity) // FUNCTION: SHH 0x10295160 // FUNCTION: SHH 0x10295170 // FUNCTION: SHH 0x10295180 // FUNCTION: SHH 0x10295190 // FUNCTION: SHH 0x102951a0
 
