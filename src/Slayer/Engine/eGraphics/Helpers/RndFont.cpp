@@ -343,8 +343,8 @@ inline void TRndFont::CreateFontMaterial() // STUB: SHH 0x10fdf830 // The materi
 {
 	if (!s_pMaterial.IsPtrValid())
 	{
-		TRndMaterial_IMM* pMaterial = new TRndMaterial_IMM;
-		s_pMaterial.Allocate(pMaterial, RESOURCETYPE_MATERIAL);
+		s_pMaterial.Allocate(new TRndMaterial_IMM, RESOURCETYPE_MATERIAL);
+
 		s_pMaterial->SetNumTextures(1);
 		s_pMaterial->SetTexture(0, TRndTexture::CreateFromAsset("white"));
 		s_pMaterial->m_alphaTestThreshold = 0.0f;
