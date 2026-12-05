@@ -67,7 +67,7 @@ void TDirectorItem::TItemList::Init(TDirectorItem::TItemList& aRuntimeList) // F
 	}
 }
 
-void TDirectorItem::TItemList::Reorder(TDirectorItem* pItemChild, TDirectorItem* pItemAfter) // STUB: SHH 0x10761d50
+void TDirectorItem::TItemList::Reorder(TDirectorItem* pItemChild, TDirectorItem* pItemAfter) // FUNCTION: SHH 0x10761d50
 {
 	Remove(Idx(pItemChild));
 	InsertAtIndex(Idx(pItemAfter) + 1, pItemChild);
@@ -899,7 +899,7 @@ TDirectorItem::TItemList& IDirector::GetItemList(TDirectorItem* pItem) // FUNCTI
 	return pItem ? pItem->GetItemList() : m_aItemList;
 }
 
-TDirectorItem* IDirector::AddCinematicItem(TDirectorItem* pItem, const char* pszName, IObject* pObject, TDirectorItem* pItemAfter) // STUB: SHH 0x107648c0 // Retail reserves 12 unused frame bytes, as in TItemList::Reorder: likely a declined inline Idx or InsertAtIndex in the shared TArray.
+TDirectorItem* IDirector::AddCinematicItem(TDirectorItem* pItem, const char* pszName, IObject* pObject, TDirectorItem* pItemAfter) // FUNCTION: SHH 0x107648c0
 {
 	TDirectorItem* pReturn = new TDirectorItem(pObject, pszName);
 	TDirectorItem::TItemList& aList = GetItemList(pItem);

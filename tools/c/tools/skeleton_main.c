@@ -16,6 +16,7 @@
 // existing file).
 #include "project.h"
 #include "origpath.h"
+#include "symbolpair.h"
 #include "pdb.h"
 
 #include <windows.h>
@@ -68,41 +69,6 @@ static bool same_template_member(const char *a, const char *b)
 static bool src_is_header(const char *s)
 {
     return s && (ends_with_ci(s, ".h") || ends_with_ci(s, ".hpp") || ends_with_ci(s, ".inl"));
-}
-
-// PC decorated name -> X360 decorated name candidates: identical; thiscall E -> cdecl A after each "@@" access/cv
-// pair (first such site, then all); stdcall/fastcall free functions -> cdecl.
-static const MapSym *pair_x360(const MapFile *x, const char *pc)
-{
-    const MapSym *m = map_find_name(x, pc);
-    if (m) return m;
-    // C names: x86 decorates "_name", PowerPC does not.
-    if (pc[0] == '_' && !strchr(pc, '@') && (m = map_find_name(x, pc + 1))) return m;
-    char *c = xstrdup(pc);
-    size_t n = strlen(c);
-    for (size_t i = 0; i + 4 < n && !m; i++)
-        if (c[i] == '@' && c[i + 1] == '@' && c[i + 2] >= 'A' && c[i + 2] <= 'Y' && (c[i + 3] == 'A' || c[i + 3] == 'B') &&
-            c[i + 4] == 'E') {
-            c[i + 4] = 'A';
-            m = map_find_name(x, c);
-            if (!m) c[i + 4] = 'E';
-        }
-    if (!m) {
-        for (size_t i = 0; i + 4 < n; i++)
-            if (c[i] == '@' && c[i + 1] == '@' && c[i + 2] >= 'A' && c[i + 2] <= 'Y' && (c[i + 3] == 'A' || c[i + 3] == 'B') &&
-                c[i + 4] == 'E')
-                c[i + 4] = 'A';
-        m = map_find_name(x, c);
-    }
-    if (!m) {
-        free(c);
-        c = xstrdup(pc);
-        for (size_t i = 0; i + 3 < n; i++)
-            if (c[i] == '@' && c[i + 1] == '@' && c[i + 2] == 'Y' && (c[i + 3] == 'G' || c[i + 3] == 'I')) c[i + 3] = 'A';
-        m = map_find_name(x, c);
-    }
-    free(c);
-    return m;
 }
 
 // The editor methods: "?SlayEd_<Name>@<Class>@@..." with a virtual access code (E private, M protected, U public).
@@ -336,7 +302,7 @@ int main(int argc, char **argv)
         if (!s->is_func || _stricmp(s->owner, objname) || (i && pcmap.sym[i - 1].va == s->va)) continue;
         Fn f = {0};
         f.pc = s;
-        const MapSym *x = pair_x360(&xmap, s->name);
+        const MapSym *x = map_pair_x360(&xmap, s->name);
         if (!x && (x = pair_slayed(&xmap, s->name)) != NULL) {
             f.nonvirtual = 1;
             f.x360_name = x->name;

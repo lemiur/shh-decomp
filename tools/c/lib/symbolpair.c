@@ -2,6 +2,7 @@
 #include "symbolpair.h"
 
 #include <ctype.h>
+#include <stdlib.h>
 #include <string.h>
 
 static const char *tag_end(const char *s)
@@ -69,4 +70,39 @@ int64_t coff_find_anonymous_symbol(const CoffObj *obj, const MapFile *map, const
     int64_t sym = unique_coff_symbol(obj, ms->name, &ambiguous);
     if (sym < 0 || obj->sym[sym].section <= 0) return -1;
     return map_find_coff_symbol(map, obj, owner, (uint32_t)sym, NULL) == ms ? sym : -1;
+}
+
+// PC decorated name -> X360 decorated name candidates: identical; thiscall E -> cdecl A after each "@@" access/cv
+// pair (first such site, then all); stdcall/fastcall free functions -> cdecl.
+const MapSym *map_pair_x360(const MapFile *x, const char *pc)
+{
+    const MapSym *m = map_find_name(x, pc);
+    if (m) return m;
+    // C names: x86 decorates "_name", PowerPC does not.
+    if (pc[0] == '_' && !strchr(pc, '@') && (m = map_find_name(x, pc + 1))) return m;
+    char *c = xstrdup(pc);
+    size_t n = strlen(c);
+    for (size_t i = 0; i + 4 < n && !m; i++)
+        if (c[i] == '@' && c[i + 1] == '@' && c[i + 2] >= 'A' && c[i + 2] <= 'Y' && (c[i + 3] == 'A' || c[i + 3] == 'B') &&
+            c[i + 4] == 'E') {
+            c[i + 4] = 'A';
+            m = map_find_name(x, c);
+            if (!m) c[i + 4] = 'E';
+        }
+    if (!m) {
+        for (size_t i = 0; i + 4 < n; i++)
+            if (c[i] == '@' && c[i + 1] == '@' && c[i + 2] >= 'A' && c[i + 2] <= 'Y' && (c[i + 3] == 'A' || c[i + 3] == 'B') &&
+                c[i + 4] == 'E')
+                c[i + 4] = 'A';
+        m = map_find_name(x, c);
+    }
+    if (!m) {
+        free(c);
+        c = xstrdup(pc);
+        for (size_t i = 0; i + 3 < n; i++)
+            if (c[i] == '@' && c[i + 1] == '@' && c[i + 2] == 'Y' && (c[i + 3] == 'G' || c[i + 3] == 'I')) c[i + 3] = 'A';
+        m = map_find_name(x, c);
+    }
+    free(c);
+    return m;
 }

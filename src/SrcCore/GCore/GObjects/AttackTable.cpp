@@ -21,7 +21,7 @@ TTableField::TTableField(const TString& _fieldName)
 }
 
 // FUNCTION: SHH 0x106fe8d0
-TTableField::~TTableField()
+inline TTableField::~TTableField()
 {
 	ClearAndDelete(dData);
 }
@@ -1177,7 +1177,7 @@ template void TArray<TAttackEntry>::OnHeapReset();
 // FUNCTION: SHH 0x106fe580 ?Add@?$TArray@UTAttackEntry@@@@QAEHABUTAttackEntry@@@Z
 template int TArray<TAttackEntry>::Add(TAttackEntry const&);
 // blocked: ClearAndDelete<TArray<TTableField*>> 98.2% (168/168 bytes)
-// STUB: SHH 0x106fe7f0 ??$ClearAndDelete@U?$TArray@PAUTTableField@@@@@@YAXAAU?$TArray@PAUTTableField@@@@@Z
+// FUNCTION: SHH 0x106fe7f0 ??$ClearAndDelete@U?$TArray@PAUTTableField@@@@@@YAXAAU?$TArray@PAUTTableField@@@@@Z
 template void ClearAndDelete<TArray<TTableField*> >(TArray<TTableField*>&);
 // FUNCTION: SHH 0x106ff410 ?At@?$TArray@UTAttackEntry@@@@QAEAAUTAttackEntry@@H@Z
 template TAttackEntry& TArray<TAttackEntry>::At(int);

@@ -198,7 +198,7 @@ void _UI::TUIPopupMessageScript::ForceRender() // FUNCTION: SHH 0x10db63d0
 	}
 }
 
-void _UI::TUIPopupMessageScript::QueueMessage(const TPopupMessageData& popupData, bool bForceAsCurrent) // STUB: SHH 0x10db6490
+void _UI::TUIPopupMessageScript::QueueMessage(const TPopupMessageData& popupData, bool bForceAsCurrent) // FUNCTION: SHH 0x10db6490
 {
 	if (GetCurrentPopupMessage() && bForceAsCurrent)
 	{
