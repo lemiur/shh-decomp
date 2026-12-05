@@ -61,7 +61,7 @@ protected:
 struct TRndImmStream : public TRndImmStreamAPI
 {
 private:
-	void Clean();
+	void Clean(); bool Create(); void* RawLock(unsigned int vertexCount); void UpdateEditable();
 	void Destroy(); void Prepare(unsigned int buffType, bool bMultiStripped, unsigned int numVerts, const TRndImmStreamFormat* pFormat);
 	static void Init(int memoryAllowance); void RawUnlock();
 	static void ShutDown();
@@ -77,7 +77,7 @@ private:
 	friend struct TRndInstancedImmGeometry;
 	friend struct TRndImmGeometryBatch;
 	static TRndImmHandleCoordinator s_handleCoordinator[];
-	static TRndImmVtxFormat s_vtxFormats[];
+	static TRndImmVtxFormat s_vtxFormats[]; static unsigned char s_vtxFmtLookup[]; static TRndImmVtxFormat* GetVertexFormat(unsigned int vtxComponents);
 	static TRndImmMaterial* CreateMaterial(TRndTexture*, unsigned int, TRndFinalBlendType, TRndAlphaTestType, float);
 	void SetMaterial(const TResource<TRndMaterial>&, TRndImmMaterial*);
 	void FreeMaterial();

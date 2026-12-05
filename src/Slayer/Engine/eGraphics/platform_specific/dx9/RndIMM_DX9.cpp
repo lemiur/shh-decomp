@@ -1,40 +1,14 @@
+// path: Slayer\Engine\eGraphics\platform_specific\Dx9\RndIMM_DX9.cpp
 #include "../../Geometry/RndIMM.h"
 #include "../../system/RndResourceManager.h"
+#include "RndResource_DX9.h"
 #include "StdMemory.h"
 #include "StdMem_Track.h"
+#include "StdAssert.h"
+#include <d3d9.h>
 
 // Names inferred from which stream releases the buffers.
-enum { IMM_BUFFER_OWNED = 1, IMM_BUFFER_SHARED = 8 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+enum { IMM_BUFFER_OWNED = 1, IMM_BUFFER_SHARED = 8, IMMBUFFER_ONESHOT = 0, IMMBUFFER_STATIC = 1, IMMBUFFER_REUSABLE = 2, IMMBUFFER_EDITABLE = 4, IMMBUFFER_SHARED = 8 };
 
 static void* DefaultCreateVertexBuffer(unsigned int count, unsigned int stride, unsigned int usageFlags, unsigned int memPool, unsigned int& bufferStart, TRndPool*&, TMutex**) // FUNCTION: SHH 0x11165e00 static DefaultCreateVertexBuffer
 {
@@ -228,12 +202,13 @@ void TRndImmStream::Prepare(const unsigned int buffType, const bool bMultiStripp
 	m_pIBPool = 0;
 }
 
-
-
-
-
-
-// STUB: SHH 0x11166060 // GetVertexFormat requires the PC s_vtxFormats declaration and component lookup.
+TRndImmVtxFormat* TRndImmGeometry::GetVertexFormat(const unsigned int vtxComponents) // FUNCTION: SHH 0x11166060
+{
+	const unsigned char lookup = s_vtxFmtLookup[vtxComponents];
+	ASSERTMSG(lookup!=255, TString("Unsupported vertex format"));
+	TRndImmVtxFormat* pFormat = &s_vtxFormats[lookup];
+	return pFormat;
+}
 
 
 
@@ -334,255 +309,120 @@ void TRndImmStream::Prepare(const unsigned int buffType, const bool bMultiStripp
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x11166440 // Recover the dynamic-buffer selection and lock ranges.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x111668d0 // Recover the renderer unlock and resource-state update.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TRndImmStream::Lock(int rangeStart, int rangeLength) // FUNCTION: SHH 0x11166440
+{
+	if (!(m_bufferType & IMMBUFFER_SHARED))
+	{
+		bool bSuccess = true;
+		bool bRet = true;
+		Unlock();
+		if (!m_pD3DVB)
+		{
+			bSuccess = Create();
+			if (!bSuccess)
+				return false;
+		}
+		if (m_pEditableBase)
+		{
+			unsigned int rangeEnd = m_numVertsAllocated;
+			if (rangeLength != -1)
+			{ rangeEnd = rangeStart + rangeLength;
+				ASSERT(rangeEnd <= m_numVertsAllocated);
+			}
+
+			ASSERT(rangeStart >= 0);
+			ASSERTMSG(rangeStart <= m_maxVertexEdited, "There will be a gap in the vertex buffer!!!");
+			ASSERTMSG(!m_maxVertexEdited || !m_bIsMultiStrip || (m_bIsMultiStrip && (rangeEnd <= m_maxVertexEdited)), "Cannot append vertices to breakable strips!!!");
+			m_minVertexEditable = rangeStart;
+			m_maxVertexEditable = rangeEnd;
+			m_index = static_cast<unsigned short>(rangeStart);
+			m_updateBuffer = 1;
+			m_pBufferBase = m_pEditableBase;
+			m_pBuffer = m_pEditableBase + m_format.m_stride * rangeStart;
+			if (m_indexIncrement)
+			{
+				m_pIndexBase = reinterpret_cast<unsigned short*>(m_pEditableBase + m_format.m_stride * m_numVertsAllocated);
+				m_pIndex = m_pIndexBase + rangeStart;
+			}
+		}
+		else
+		{
+			unsigned int lockFlags = 0;
+			unsigned int stride = m_format.m_stride;
+
+
+
+
+
+			ASSERTMSG((m_bufferType == IMMBUFFER_ONESHOT) || (m_bufferType & (IMMBUFFER_EDITABLE|IMMBUFFER_REUSABLE)) || ((m_bufferType == IMMBUFFER_STATIC) && (m_maxVertexEdited==0)), "Cannot change this buffer!");
+			if (m_bufferType & (IMMBUFFER_REUSABLE | IMMBUFFER_EDITABLE))
+			{
+				if (m_bufferType & IMMBUFFER_REUSABLE)
+				{
+					m_idxUnedited = m_bIsMultiStrip;
+					m_bIsIndexed = m_bIsMultiStrip;
+					m_maxVertexEdited = 0;
+					m_maxIndexEdited = 0;
+					m_index = 0;
+				}
+				lockFlags = D3DLOCK_DISCARD;
+			}
+			else if (m_bufferType == IMMBUFFER_ONESHOT && s_bDiscardDynamicBuffer[0])
+			{
+				lockFlags = D3DLOCK_DISCARD;
+				s_bDiscardDynamicBuffer[0] = false;
+			}
+			m_updateBuffer = 0;
+			if (m_pD3DVB->Lock(m_bufferStart * stride, m_numVertsAllocated * stride, reinterpret_cast<void**>(&m_pBuffer), lockFlags) == D3D_OK)
+			{
+				m_pBufferBase = m_pBuffer;
+				if (m_pD3DIB)
+				{
+					if (m_pD3DIB->Lock(m_indexStart * 2, m_numIndicesAllocated * 2, reinterpret_cast<void**>(&m_pIndex), lockFlags) == D3D_OK)
+						m_pIndexBase = m_pIndex;
+					else
+						bRet = false;
+				}
+			}
+			else
+				bRet = false;
+		}
+		m_breakStrip = 0;
+		return bRet && bSuccess;
+	}
+	return false;
+}
+
+void TRndImmStream::Unlock() // FUNCTION: SHH 0x111668d0
+{
+	if (m_pBuffer)
+	{
+		if (!m_pEditableBase)
+		{
+			m_pD3DVB->Unlock();
+			if (m_pD3DIB)
+				m_pD3DIB->Unlock();
+		}
+		unsigned int numVerts = (m_pBuffer - m_pBufferBase) / m_format.m_stride;
+		int numIndices = m_pIndex - m_pIndexBase;
+		if (numVerts > m_maxVertexEdited)
+			m_maxVertexEdited = numVerts;
+		if (numIndices > m_maxIndexEdited)
+		{
+			m_maxIndexEdited = static_cast<unsigned short>(numIndices);
+			if (m_pEditableBase)
+				m_updateBuffer |= 2;
+		}
+		m_pBuffer = 0;
+		if (m_idxUnedited)
+		{
+			m_idxUnedited = 0;
+			m_pIndex = &m_index;
+			m_pIndexBase = &m_index;
+			m_indexIncrement = 0;
+		}
+	}
+}
 
 
 
@@ -609,7 +449,16 @@ void TRndImmStream::Share(TRndImmStream* pStream) // FUNCTION: SHH 0x111669d0
 
 
 
-// STUB: SHH 0x11166a20 // Recover the retail file path and assert for the raw lock.
+void* TRndImmStream::RawLock(unsigned int vertexCount) // FUNCTION: SHH 0x11166a20
+{
+	ASSERTMSG((vertexCount <= m_numVertsAllocated), "Not enough vertices allocated for raw lock!!");
+	if (Lock(0, -1))
+	{
+		m_pBuffer = m_pBufferBase + m_format.m_stride * vertexCount;
+		return m_pBufferBase;
+	}
+	return 0;
+}
 
 
 
@@ -631,7 +480,27 @@ void TRndImmStream::RawUnlock() // FUNCTION: SHH 0x11166b00
 }
 
 
-// STUB: SHH 0x11166b20 // Recover the GPU upload and editable buffer ranges.
+void TRndImmStream::UpdateEditable() // FUNCTION: SHH 0x11166b20
+{
+	if (m_pD3DVB)
+	{
+		unsigned int bytesToCopy = m_format.m_stride * m_maxVertexEdited;
+		void* pLocked;
+		m_pD3DVB->Lock(0, bytesToCopy, &pLocked, D3DLOCK_DISCARD);
+		MemCpy(pLocked, m_pEditableBase, bytesToCopy);
+		m_pD3DVB->Unlock();
+	}
+	if (m_pD3DIB && (m_updateBuffer & 2))
+	{
+		unsigned int idxSize = m_maxIndexEdited * 2;
+		unsigned char* pSrcIdx = m_pEditableBase + m_format.m_stride * m_numVertsAllocated;
+		void* pDestIdx;
+		m_pD3DIB->Lock(0, idxSize, &pDestIdx, D3DLOCK_DISCARD);
+		MemCpy(pDestIdx, pSrcIdx, idxSize);
+		m_pD3DIB->Unlock();
+	}
+	m_updateBuffer = 0;
+}
 
 
 
