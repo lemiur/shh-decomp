@@ -145,7 +145,7 @@ public:
 	const TString& GetFocusPrefix() const;
 	bool GetDrawFocusPrefix() const;
 	void SetDrawFocusPrefix(bool bDrawFocusPrefix);
-	bool GetCanHaveFocus() const;
+	bool GetCanHaveFocus() const { return m_bCanHaveFocus; }
 	void SetCanHaveFocus(bool bCanHaveFocus) { m_bCanHaveFocus = bCanHaveFocus; }
 	bool GetDrawThis() const;
 	void SetDrawThis(bool bDrawThis);
@@ -277,9 +277,9 @@ protected:
 	virtual bool HasInputBeenUsed() const; // vtbl slot 17
 	void SetIgnoreInput(const bool bIgnoreInput) { m_bIgnoreInput = bIgnoreInput; m_bInputUsed = bIgnoreInput; }
 	bool GetIgnoreInput() const;
-	void SetGoToNextElement(bool bGoToNextElement);
+	void SetGoToNextElement(bool bGoToNextElement) { m_bGoToNextElement = bGoToNextElement; }
 	bool GoToNextElement() const { return m_bGoToNextElement; }
-	void SetGoToPreviousElement(bool bGoToPreviousElement);
+	void SetGoToPreviousElement(bool bGoToPreviousElement) { m_bGoToPreviousElement = bGoToPreviousElement; }
 	bool GoToPreviousElement() const { return m_bGoToPreviousElement; }
 	TI_C_D_D_Element* GetFocusElement() const;
 	virtual void DrawDebugInfoResizeThis(const TRectangle& rectangle, const TVector2& textExtent); // vtbl slot 18
