@@ -340,44 +340,44 @@ public:
 	void Set_HitCountBeforeBlowback(int count) { m_nHitCountBeforeBlowback = count; }
 	void Set_LastStickPressTime(float fTime) { m_fLastStickPressTime = fTime; }
 	void Set_LastSensorUpdateTime(float fTime) { m_fLastSensorUpdateTime = fTime; }
+	bool Get_TargetInContainmentRegion() const { return m_bTargetInContainmentRegion; }
+	int Get_AttackZoneTarget(EAIAttackQuadrant quadrant) const { return m_AttackZones[quadrant]; }
+	float Get_GuardErosionTimer() const { return m_fGuardErosionTimer; }
+	int Get_HitsBlocked() const { return m_nHitsBlocked; }
+	int Get_HitCountBeforeBlocking() const { return m_nHitCountBeforeBlocking; }
+	int Get_BlockCount() const { return m_nBlockCount; }
+	int Get_HitCountBeforeBlowback() const { return m_nHitCountBeforeBlowback; }
+	void Set_PreviousTargetObject(unsigned int hObject) { m_hPreviousTargetObject = hObject; }
+	void Set_TargetType(EAITargetType eTargetType) { m_eTargetType = eTargetType; }
+	void Set_TargetPosUpdateTime(float fUpdateTime) { m_fTargetPosUpdateTime = fUpdateTime; }
+	void Set_TargetVisibleFromEye(bool bVisible) { m_bTargetVisibleFromEye = bVisible; }
+	void Set_TargetVisibilityConfidence(float fConfidence) { m_fTargetVisibilityConfidence = fConfidence; }
+	void Set_TargetVisibleFromWeapon(bool bVisible) { m_bTargetVisibleFromWeapon = bVisible; }
+	void Set_TargetIsWalkable(bool bWalkable) { m_bTargetIsWalkable = bWalkable; }
+	void Set_DistanceToEnemy(float fDistance) { m_fDistanceToEnemy = fDistance; }
+	unsigned int Get_TargetSelectionActionSetID() const { return m_nTargetSelectionActionSetID; }
+	unsigned int Get_TargetTrackFlags() const { return m_dwTargetTrackFlags; }
+	void Set_TargetPosition(const TVector& vPos) { m_vTargetPos = vPos; }
+	bool Get_InvalidateTarget() const { return m_bInvalidateTarget; }
+	bool Get_SelectTarget() const { return m_bSelectTarget; }
+	float Get_TargetChangeTime() const { return m_fTargetChangeTime; }
+	void Set_TargetChangeTime(float fTargetChangeTime) { m_fTargetChangeTime = fTargetChangeTime; }
+	void Set_ShotsFiredAtTarget(unsigned int nFired) { m_nShotsFiredAtTarget = nFired; }
+	void Set_MovementDir(const TVector& vDir) { m_vMoveDir = vDir; }
+	float Get_TargetVisibilityConfidence() const { return m_fTargetVisibilityConfidence; }
+	float Get_TargetAudibilityConfidence() const { return m_fTargetAudibilityConfidence; }
+	void Set_TargetTrackFlags(unsigned int dwTargetTrackFlags) { m_dwTargetTrackFlags = dwTargetTrackFlags; }
+	void Set_TargetLostPosition(const TVector& vLostPos) { m_vTargetLostPos = vLostPos; }
+	void Set_TargetLostTime(float fLostTime) { m_fTargetLostTime = fLostTime; }
+	void Set_LastTimeAttacked(float fTime) { m_fLastTimeAttacked = fTime; }
+	unsigned int Get_Leader() const { return m_hLeader; }
+	void Set_LastTimeSuppressed(float fTime) { m_fLastTimeSuppressed = fTime; }
+	void Set_TargetInContainmentRegion(bool bInRegion) { m_bTargetInContainmentRegion = bInRegion; }
+	float Get_ElapsedTargetAimingAtMe() const { return m_fElapsedTargetAimingAtMe; }
+	void Set_ElapsedTargetAimingAtMe(float fElapased) { m_fElapsedTargetAimingAtMe = fElapased; }
+	EAIAttackQuadrant Get_PreferredStalkQuadrant() const { return m_ePreferredQuadrant; }
+	bool Get_IgnoreQuadrantToAttack() const { return m_bIgnoreAttackQuadrant; }
 }; // sizeof 0x2C0
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

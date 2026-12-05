@@ -46,4 +46,14 @@ public:
 	EAIMovementController m_eController;
 };
 
+enum EAIMovementControllerResultFlag
+{
+	CONTROLLERFLAG_None = 0,
+	CONTROLLERFLAG_Pass = 1,
+	CONTROLLERFLAG_BypassAll = 2,
+	CONTROLLERFLAG_BypassControllers = 4,
+	CONTROLLERFLAG_BypassStandard = 8,
+	CONTROLLERFLAG_DestinationOverriden = 16,
+};
+
 #endif

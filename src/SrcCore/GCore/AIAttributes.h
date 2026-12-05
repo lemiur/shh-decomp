@@ -159,9 +159,9 @@ struct TAIAttributes
 	void Set_HintSenseDistance_Cover(float);
 	float Get_HintSenseDistance_InterestPoints(); // aiattributes.h:260
 	void Set_HintSenseDistance_InterestPoints(float);
-	bool Get_AutoDecayAwareness(); // aiattributes.h:263
-	float Get_AwarenessDecayTimeWhenAlert(); // aiattributes.h:264
-	float Get_AwarenessDecayTimeWhenSuspicious(); // aiattributes.h:265
+	bool Get_AutoDecayAwareness() { return m_Data.m_bAutoDecayAwareness; } // aiattributes.h:263
+	float Get_AwarenessDecayTimeWhenAlert() { return m_Data.m_fAwarenessDecayTimeAlert; } // aiattributes.h:264
+	float Get_AwarenessDecayTimeWhenSuspicious() { return m_Data.m_fAwarenessDecayTimeSuspicious; } // aiattributes.h:265
 	float Get_OuterAttackZoneRadius() { return m_Data.m_fOuterAttackZoneRadius; } // aiattributes.h:271
 	void Set_OuterAttackZoneRadius(float fRadius); // aiattributes.h:272
 	float Get_InnerAttackZoneRadius() { return m_Data.m_fInnerAttackZoneRadius; } // aiattributes.h:273
@@ -186,9 +186,9 @@ struct TAIAttributes
 	void Set_StalkMotionChangeTimeMin(float);
 	float Get_StalkMotionChangeTimeMax() { return m_Data.m_fStalkMotionChangeTimeMax; } // aiattributes.h:301
 	void Set_StalkMotionChangeTimeMax(float);
-	float Get_StalkIdlePercentage(); // aiattributes.h:304
+	float Get_StalkIdlePercentage() { return m_Data.m_fStalkIdlePercentage; } // aiattributes.h:304
 	void Set_StalkIdlePercentage(float fPercent); // aiattributes.h:305
-	float Get_StalkAttackIdlePercentage(); // aiattributes.h:307
+	float Get_StalkAttackIdlePercentage() { return m_Data.m_fStalkAttackIdlePercentage; } // aiattributes.h:307
 	void Set_StalkAttackIdlePercentage(float);
 	float Get_BlockProbability(); // aiattributes.h:315
 	void Set_BlockProbability(float);
@@ -202,7 +202,7 @@ struct TAIAttributes
 	void Set_GuardResetIncrementTime(float);
 	float Get_GuardErosionTimeCap(); // aiattributes.h:330
 	void Set_GuardErosionTimeCap(float);
-	TIDString& Get_GuardSequence(); // aiattributes.h:333
+	TIDString& Get_GuardSequence() { return m_Data.m_guardSequence; } // aiattributes.h:333
 	void Set_GuardSequence(const TIDString&);
 	float Get_HitCountBeforeBlowbackMin() { return (float)m_Data.m_nHitCountBeforeBlowbackMin; } // aiattributes.h:336
 	void Set_HitCountBeforeBlowbackMin(int);

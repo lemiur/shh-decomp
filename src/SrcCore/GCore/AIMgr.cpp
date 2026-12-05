@@ -289,7 +289,7 @@ void TAITimeMgr::Tick(float fElapsed) // FUNCTION: SHH 0x10605550
 
 
 
-void TAIMgr::OnMapUnload() // STUB: SHH 0x10605d30
+void TAIMgr::OnMapUnload() // FUNCTION: SHH 0x10605d30
 {
 	TAINavMeshFaceFloodFiller::OnMapUnload();
 	TAINavMeshFloodFiller::OnMapUnload();
@@ -317,7 +317,7 @@ void TAIMgr::Load() // FUNCTION: SHH 0x10605d70
 
 }
 
-void TAIMgr::UpdateDebugLevel() // STUB: SHH 0x10605d80
+void TAIMgr::UpdateDebugLevel() // FUNCTION: SHH 0x10605d80
 {
 
 	unsigned int debugLevel = AIDEBUG_FLAG_OFF;
@@ -381,7 +381,7 @@ void TAIMgr::UpdateDebugLevel() // STUB: SHH 0x10605d80
 
 
 
-void TAIMgr::Tick(float fElapsed) // STUB: SHH 0x10605ec0
+void TAIMgr::Tick(float fElapsed) // FUNCTION: SHH 0x10605ec0
 {
 
 
@@ -507,7 +507,7 @@ void TAIMgr::Tick(float fElapsed) // STUB: SHH 0x10605ec0
 
 
 
-void TAIMgr::UpdateAISensors() // STUB: SHH 0x10606200
+void TAIMgr::UpdateAISensors() // FUNCTION: SHH 0x10606200
 {
 
 
@@ -600,7 +600,7 @@ void TAIMgr::UpdateAISensors() // STUB: SHH 0x10606200
 
 
 
-void TAIMgr::CollectGarbage() // STUB: SHH 0x10606320
+void TAIMgr::CollectGarbage() // FUNCTION: SHH 0x10606320
 {
 	TAI* pAI = 0;
 
@@ -630,7 +630,7 @@ void TAIMgr::CollectGarbage() // STUB: SHH 0x10606320
 
 
 
-bool TAIMgr::RegisterAI(TAI* pAI) // STUB: SHH 0x10606400
+bool TAIMgr::RegisterAI(TAI* pAI) // FUNCTION: SHH 0x10606400
 {
 
 
@@ -657,7 +657,7 @@ bool TAIMgr::RegisterAI(TAI* pAI) // STUB: SHH 0x10606400
 }
 
 
-bool TAIMgr::UnregisterAI(TAI* pAI) // STUB: SHH 0x10606460
+bool TAIMgr::UnregisterAI(TAI* pAI) // FUNCTION: SHH 0x10606460
 {
 	if (s_pdRegisteredAIs->Contains(pAI))
 	{
@@ -679,4 +679,4 @@ bool TAIMgr::UnregisterAI(TAI* pAI) // STUB: SHH 0x10606460
 
 
 
-// STUB: SHH 0x106068b0 ?GetInstance@TAIDebugCommandMgr@@SAPAU1@XZ
+// FUNCTION: SHH 0x106068b0 ?GetInstance@TAIDebugCommandMgr@@SAPAU1@XZ

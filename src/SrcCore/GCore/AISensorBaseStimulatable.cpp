@@ -76,7 +76,7 @@ void TAISensorBaseStimulatable::Load() // FUNCTION: SHH 0x1068cd80
 
 
 
-bool TAISensorBaseStimulatable::UpdateSensor() // STUB: SHH 0x1068cd90
+bool TAISensorBaseStimulatable::UpdateSensor() // FUNCTION: SHH 0x1068cd90
 {
 
 
@@ -122,12 +122,12 @@ bool TAISensorBaseStimulatable::UpdateSensor() // STUB: SHH 0x1068cd90
 
 
 
-
+	TAIStimulusRecordCreateStruct* pStimulus;
 
 	for (TAIStimulusRecordCreateStruct* itStim = m_dStimuli.Begin(); itStim != m_dStimuli.End(); ++itStim)
 	{
-		TAIStimulusRecordCreateStruct* pStim = itStim;
-		TAIMgr::GetStimulusMgr()->RegisterStimulus(*pStim);
+		pStimulus = itStim;
+		TAIMgr::GetStimulusMgr()->RegisterStimulus(*pStimulus);
 	}
 
 	m_dStimuli.Clear();
@@ -395,7 +395,7 @@ void TAISensorBaseStimulatable::SetFactTargetObject(TAIWMFact* pFact, TAIStimulu
 
 
 
-void TAISensorBaseStimulatable::DestimulateSensor() // STUB: SHH 0x1068d400
+void TAISensorBaseStimulatable::DestimulateSensor() // FUNCTION: SHH 0x1068d400
 {
 
 
@@ -413,7 +413,7 @@ void TAISensorBaseStimulatable::DestimulateSensor() // STUB: SHH 0x1068d400
 
 
 
-
+	EAIStimulusType eStimType;
 	TAIDB_StimulusRecord* pStimulus = 0;
 	static TArray<TAIWMFact*> s_UnstimulatedFacts;
 	s_UnstimulatedFacts.Clear();
@@ -431,7 +431,7 @@ void TAISensorBaseStimulatable::DestimulateSensor() // STUB: SHH 0x1068d400
 		pFact = *itFact;
 		if (pFact && pFact->IsSet(TAIWMFact::FACTMASK_Stimulus))
 		{
-			EAIStimulusType eStimType;
+
 			pFact->GetStimulus(&eStimType, 0);
 			pStimulus = TAIDatabaseMgr::GetInstance()->GetStimulusRecord(eStimType);
 			float fStimulation = DecreaseStimulation(pFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus), pStimulus);
@@ -537,7 +537,7 @@ float TAISensorBaseStimulatable::IncreaseStimulation(float fCurrentStim, float f
 
 
 
-float TAISensorBaseStimulatable::DecreaseStimulation(float fCurrentStim, TAIDB_StimulusRecord* pStimulus) // STUB: SHH 0x1068d850
+float TAISensorBaseStimulatable::DecreaseStimulation(float fCurrentStim, TAIDB_StimulusRecord* pStimulus) // FUNCTION: SHH 0x1068d850
 {
 
 
@@ -570,17 +570,17 @@ float TAISensorBaseStimulatable::DecreaseStimulation(float fCurrentStim, TAIDB_S
 	if (fRate > 0.0f && fCurrentStim > 0.0f)
 	{
 		float fTimeDelta = TAITools::GetElapsedTime() - m_fLastSensorUpdate;
-		fCurrentStim = MMax(0.0f, fCurrentStim - MMax(fTimeDelta, m_pAI->GetSenseUpdateRate()) * fRate);
+		fCurrentStim = MathMax(0.0f, fCurrentStim - MathMax(fTimeDelta, m_pAI->GetSenseUpdateRate()) * fRate);
+
+
 
 
 
 
 		AI_DEBUG_MSG(32, m_pAI, "Senses", TString("Stim- to %.2f for \"%s\" (stim:%s).", fCurrentStim, TAITools::SensorTypeNameFromEnum(m_eSensorType), TAITools::StimulusNameFromEnum(pStimulus->eStimulusType)));
 	}
-
 	return fCurrentStim;
 }
-
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1068ddf0 ??_GTAISensorBaseStimulatable@@UAEPAXI@Z

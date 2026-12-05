@@ -24,12 +24,12 @@ struct TAIAttackMgr
 	bool CanSelectBlock();
 	bool ChoosingCounter();
 	bool HasPlannedAttack();
-	const scripting::TSequence* GetSelectedAttack();
-	const scripting::TSequence* GetPlannedAttack();
+	const scripting::TSequence* GetSelectedAttack() { return m_pSelectedAttack; } // aiattackmgr.h:66
+	const scripting::TSequence* GetPlannedAttack() { return m_pPlannedAttack; } // aiattackmgr.h:67
 	const scripting::TSequence* GetCurrentAttack();
-	float GetAttackRangeMin();
-	float GetAttackRangeMax();
-	bool IsDoingHelplessAttack();
+	float GetAttackRangeMin() { return m_fPendingAttackRangeMin; } // aiattackmgr.h:69
+	float GetAttackRangeMax() { return m_fPendingAttackRangeMax; } // aiattackmgr.h:70
+	bool IsDoingHelplessAttack() { return m_bDoingHelplessAttack; } // aiattackmgr.h:71
 	bool IsFullyCommitted();
 	bool IsEnemySequence(unsigned int seq);
 	bool IsEnemySequence(unsigned int seq, unsigned int seq2);

@@ -10,9 +10,9 @@
 #include "../GScriptCore/ScriptCharacter.h"
 #include "GObjects/ICutscene.h"
 #include "IContainmentRegion.h"
-
-
-
+#include "AISquad.h"
+#include "AISquadMgr.h"
+#include "AIStateUseHint.h"
 
 
 
@@ -946,22 +946,22 @@ EAIAttackQuadrant TAITools::GetNearestQuadrant(const TVector& facing, unsigned i
 	return (EAIAttackQuadrant)0; // STUB: body not yet reconstructed
 }
 
-EAIAttackQuadrant TAITools::GetOccupiedQuadrant(unsigned int source, unsigned int target) // STUB: SHH 0x106133d0
+EAIAttackQuadrant TAITools::GetOccupiedQuadrant(unsigned int source, unsigned int target) // FUNCTION: SHH 0x106133d0
 {
+	TAI* pAI = GetCharacterAI(target);
+	if (pAI)
+	{
+		for (int i = 0; i < QUADRANT_Count; i++)
+		{
+			if (pAI->GetBrain()->Get_AttackZoneTarget((EAIAttackQuadrant)i) == source)
+			{
+				return (EAIAttackQuadrant)i;
+			}
+		}
+	}
+	return QUADRANT_INVALID;
 
 
-
-
-
-
-
-
-
-
-
-
-
-	return (EAIAttackQuadrant)0; // STUB: body not yet reconstructed
 }
 
 TVector TAITools::GetQuadrantFacing(unsigned int target, EAIAttackQuadrant quadrant) // STUB: SHH 0x10613440
@@ -1579,14 +1579,14 @@ void TAITools::ScriptSendActionMsg(TAI* pAI, EAIActionType eActionType, EAIScrip
 	pAI->m_pCharacter->m_script->HandleAction(eActionType, eEvent, fTimeInAction, fElapsedFrame, brain, bInterrupted);
 }
 
-void TAITools::HandleAIInCombat(TAI* pAI) // STUB: SHH 0x10614d40 // Same instructions as retail; the temps take -4,-8,-0xc,-0x10 where retail has -8,-0xc,-0x10,-4.
+void TAITools::HandleAIInCombat(TAI* pAI) // FUNCTION: SHH 0x10614d40
 {
 
 
 	if (pAI->GetBrain()->Get_ContainmentRegion())
 	{
-
-		pAI->GetBrain()->Get_ContainmentRegion()->NotifyAIInCombat(pAI);
+		IContainmentRegion* pRegion = pAI->GetBrain()->Get_ContainmentRegion();
+		pRegion->NotifyAIInCombat(pAI);
 	}
 }
 
@@ -1661,34 +1661,34 @@ void TAITools::HandleDeadAI(TAI* pAI, bool bCharacterDeleted) // STUB: SHH 0x106
 
 }
 
-bool TAITools::CheckGuardLogic(TAI* pAI) // STUB: SHH 0x10614fc0
+bool TAITools::CheckGuardLogic(TAI* pAI) // FUNCTION: SHH 0x10614fc0
 {
+	if (pAI && !pAI->GetAttributes()->Get_GuardSequence().IsEmpty() && pAI->GetBrain()->Get_GuardErosionTimer() > 0.0 &&
+		pAI->GetBrain()->Get_HitsBlocked() >= pAI->GetBrain()->Get_HitCountBeforeBlocking() && pAI->GetBrain()->Get_HitCountBeforeBlocking() > 0)
+	{
+		return true;
+	}
+	return false;
 
 
 
 
 
-
-
-
-
-
-	return false; // STUB: body not yet reconstructed
 }
 
-bool TAITools::CheckBlowbackLogic(TAI* pAI) // STUB: SHH 0x10615090
+bool TAITools::CheckBlowbackLogic(TAI* pAI) // FUNCTION: SHH 0x10615090
 {
+	if (pAI && !pAI->GetAttributes()->Get_GuardSequence().IsEmpty() && pAI->GetBrain()->Get_GuardErosionTimer() > 0.0 &&
+		pAI->GetBrain()->Get_BlockCount() >= pAI->GetBrain()->Get_HitCountBeforeBlowback() && pAI->GetBrain()->Get_HitCountBeforeBlowback() > 0)
+	{
+		return true;
+	}
+	return false;
 
 
 
 
 
-
-
-
-
-
-	return false; // STUB: body not yet reconstructed
 }
 
 TVector TAITools::ClosestPointOnLineToPosition(const TVector& vStart, const TVector& vEnd, const TVector& vPos) // STUB: SHH 0x10615160
@@ -1831,19 +1831,19 @@ bool TAITools::GetObjectExtents(unsigned int hObject, TArray<TVector>& dExtents,
 	return false; // STUB: body not yet reconstructed
 }
 
-bool TAITools::CanMySquadSeeTarget(TAI* pAI, EAITargetType eType) // STUB: SHH 0x10615ed0
+bool TAITools::CanMySquadSeeTarget(TAI* pAI, EAITargetType eType) // FUNCTION: SHH 0x10615ed0
 {
+	unsigned int squadID = TAIMgr::GetSquadMgr()->GetSquadID(pAI);
+	if (squadID != -1)
+	{
+		TAISquad* pSquad = TAIMgr::GetSquadMgr()->FindSquad(squadID);
+		if (pSquad && pSquad->SquadCanSeeTarget(eType, 0))
+		{
+			return true;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-	return false; // STUB: body not yet reconstructed
+	return false;
 }
 
 ICharacter* TAITools::GetClosestSquadMember(TAI* pAI, const TVector& direction, float angle, float range) // STUB: SHH 0x10615f30
@@ -1993,24 +1993,24 @@ void TAITools::OfferDialog(TAI* pAI, char* dialogType) // STUB: SHH 0x10616380
 
 
 
-bool TAITools::CanMoveToTarget(TAI* pAI) // STUB: SHH 0x106166a0
+bool TAITools::CanMoveToTarget(TAI* pAI) // FUNCTION: SHH 0x106166a0
 {
+	if (pAI->GetBrain()->Get_ContainmentRegion() && !pAI->GetBrain()->Get_TargetInContainmentRegion())
+	{
+		return false;
+	}
+	TAIStateUseHint* pUseHintState = (TAIStateUseHint*)pAI->GetActiveState(STATE_UseHint);
+	if (pUseHintState && pUseHintState->IsPaused())
+	{
+		return false;
+	}
+	return true;
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-	return false; // STUB: body not yet reconstructed
 }
 
 bool TAITools::AllowCover(TAI* pAI) // STUB: SHH 0x10616710

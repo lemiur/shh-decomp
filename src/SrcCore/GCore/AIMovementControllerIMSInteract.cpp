@@ -4,7 +4,7 @@
 #include "StdDynArray.hpp"
 #include "AIAttributes.h"
 #include "GObjects/AI.h"
-
+#include "AIBrain.h"
 
 
 
@@ -75,15 +75,15 @@ void TAIMovementControllerIMSInteract::NotifyDatabaseRefreshed() // FUNCTION: SH
 
 
 
-unsigned int TAIMovementControllerIMSInteract::Evaluate(bool bControllersBypassed) // STUB: SHH 0x1069f830
+unsigned int TAIMovementControllerIMSInteract::Evaluate(bool bControllersBypassed) // FUNCTION: SHH 0x1069f830
 {
-	// Resolve the movement result flags and navigation-state update.
+	if (TestForIMSInteract())
+	{
+		m_pAI->GetBrain()->Set_MovementDir(TVector::ZERO);
+		return CONTROLLERFLAG_BypassAll;
+	}
 
-	return 0;
-
-
-
-
+	return CONTROLLERFLAG_Pass;
 }
 
 

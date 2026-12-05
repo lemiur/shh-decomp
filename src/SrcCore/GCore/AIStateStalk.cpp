@@ -3,10 +3,10 @@
 #include "AI.h"
 #include "StdMem_Track.h"
 #include <float.h>
-
-
-
-
+#include "AIAttackMgr.h"
+#include "GObjects/ICharacter.h"
+#include "GObjects/GO.h"
+#include "AIAttributes.h"
 
 
 
@@ -184,29 +184,29 @@ void TAIStateStalk::UpdateQuadrantStalk() // FUNCTION: SHH 0x106d87e0
 
 
 
-void TAIStateStalk::EvaluateStalkZone(TAI* pAI) // STUB: SHH 0x106d8840 // Needs the stalk direction, quadrant or path checks.
+void TAIStateStalk::EvaluateStalkZone(TAI* pAI) // FUNCTION: SHH 0x106d8840
 {
+	TAI* pTargetAI = TAITools::GetCharacterAI(pAI->GetBrain()->Get_TargetObject());
 
+	if (pTargetAI)
+	{
+		float fRadius = pAI->GetAttributes()->Get_OuterAttackZoneRadius();
+		TVector vMyPos = pAI->m_pCharacter->Mtx_GetPosition();
+		TVector vTargetPos = pAI->GetBrain()->Get_TargetPosition();
 
+		int nMyID = TAITools::GetAIObjectID(pAI);
+		EAIAttackQuadrant quadrant = TAITools::GetNearestQuadrant(nMyID, pAI->GetBrain()->Get_TargetObject());
 
+		// Every target has a nearest quadrant.
+		ASSERT(quadrant != QUADRANT_INVALID);
 
+		// Claim a new zone unless this AI already holds the nearest one.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (pTargetAI->GetBrain()->Get_AttackZoneTarget(quadrant) != nMyID)
+		{
+			SelectStalkZone(pAI, pTargetAI, quadrant);
+		}
+	}
 }
 
 
@@ -217,26 +217,26 @@ void TAIStateStalk::EvaluateStalkZone(TAI* pAI) // STUB: SHH 0x106d8840 // Needs
 
 
 
-bool TAIStateStalk::SelectUserPreferredStalkZone(TAI* pAI, TAI* pTargetAI) // STUB: SHH 0x106d89e0 // Needs the stalk direction, quadrant or path checks.
+bool TAIStateStalk::SelectUserPreferredStalkZone(TAI* pAI, TAI* pTargetAI) // FUNCTION: SHH 0x106d89e0
 {
+	EAIAttackQuadrant ePreferredQuadrant = pAI->GetBrain()->Get_PreferredStalkQuadrant();
 
+	if (ePreferredQuadrant != QUADRANT_INVALID)
+	{
+		if (pTargetAI->GetBrain()->Get_AttackZoneTarget(ePreferredQuadrant) == 0)
+		{
+			int nTargetID = TAITools::GetAIObjectID(pTargetAI);
 
+			const TVector& vTargetPos = pTargetAI->m_pCharacter->Mtx_GetPosition();
 
+			if (IsStalkDirectionValid(vTargetPos, TAITools::GetQuadrantFacing(nTargetID, ePreferredQuadrant), 18.0f, m_fOuterRadius))
+			{
+				pTargetAI->GetBrain()->Set_AttackZoneTarget(ePreferredQuadrant, TAITools::GetAIObjectID(pAI));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				return true;
+			}
+		}
+	}
 
 	return false;
 }
@@ -249,58 +249,58 @@ bool TAIStateStalk::SelectUserPreferredStalkZone(TAI* pAI, TAI* pTargetAI) // ST
 
 
 
-void TAIStateStalk::SelectStalkZone(TAI* pAI, TAI* pTargetAI, EAIAttackQuadrant preferredQuadrant) // STUB: SHH 0x106d8ae0 // Needs the stalk direction, quadrant or path checks.
+void TAIStateStalk::SelectStalkZone(TAI* pAI, TAI* pTargetAI, EAIAttackQuadrant preferredQuadrant) // FUNCTION: SHH 0x106d8ae0
 {
+	int nMyID = TAITools::GetAIObjectID(pAI);
+	int nOccupant = pTargetAI->GetBrain()->Get_AttackZoneTarget(preferredQuadrant);
 
+	EAIAttackQuadrant nearestQuadrant = TAITools::GetNearestQuadrant(nOccupant, pAI->GetBrain()->Get_TargetObject());
+	EAIAttackQuadrant occupiedQuadrant = TAITools::GetOccupiedQuadrant(nMyID, TAITools::GetAIObjectID(pTargetAI));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// A zone the script asked for wins over every other choice.
+	if (!SelectUserPreferredStalkZone(pAI, pTargetAI))
+	{
+		// The preferred zone is taken over when its holder is nearer another one.
+		if (preferredQuadrant != nearestQuadrant && nOccupant != 0 && nearestQuadrant != QUADRANT_INVALID)
+		{
+			if (occupiedQuadrant != QUADRANT_INVALID)
+			{
+				pTargetAI->GetBrain()->Set_AttackZoneTarget(occupiedQuadrant, 0);
+			}
+			pTargetAI->GetBrain()->Set_AttackZoneTarget(preferredQuadrant, nMyID);
+		}
+		else
+		{
+			// Otherwise take the first free zone that has room to stalk in.
+			for (int i = 0; i < QUADRANT_Count; i++)
+			{
+				EAIAttackQuadrant quadrant = (EAIAttackQuadrant)i;
+				nOccupant = pTargetAI->GetBrain()->Get_AttackZoneTarget(quadrant);
+				if (nOccupant == nMyID)
+				{
+					return;
+				}
+				else if (nOccupant == 0 || TAITools::ObjectIsDead(nOccupant))
+				{
+					int nTargetID = TAITools::GetAIObjectID(pTargetAI);
+					const TVector& vTargetPos = pTargetAI->m_pCharacter->Mtx_GetPosition();
+					if (IsStalkDirectionValid(vTargetPos, TAITools::GetQuadrantFacing(nTargetID, quadrant), 18.0f, m_fOuterRadius))
+					{
+						if (occupiedQuadrant != QUADRANT_INVALID)
+						{
+							pTargetAI->GetBrain()->Set_AttackZoneTarget(occupiedQuadrant, 0);
+						}
+						pTargetAI->GetBrain()->Set_AttackZoneTarget(quadrant, nMyID);
+						return;
+					}
+					else
+					{
+						pTargetAI->GetBrain()->Set_AttackZoneTarget(quadrant, 0);
+					}
+				}
+			}
+		}
+	}
 
 
 }
@@ -349,57 +349,57 @@ TVector TAIStateStalk::GetStalkModeDirection(EAIStalkMode dir) // STUB: SHH 0x10
 
 
 
-void TAIStateStalk::StalkAttemptMove(EAIStalkMode dir, float fDistance, float fVertOffset) // STUB: SHH 0x106d9260 // Needs the stalk direction, quadrant or path checks.
+void TAIStateStalk::StalkAttemptMove(EAIStalkMode dir, float fDistance, float fVertOffset) // FUNCTION: SHH 0x106d9260
 {
 
+	// A blocked move falls back to the opposite side, then to standing still.
+	EAIStalkMode eNewMode = dir;
+	if (dir != STALK_Idle && dir != STALK_None)
+	{
+		ICharacter* pCharacter = m_pAI->m_pCharacter;
+		TVector direction = GetStalkModeDirection(dir);
+		if (!IsStalkDirectionValid(m_pAI->m_pCharacter->Mtx_GetPosition(), direction, fVertOffset, fDistance))
+		{
+			if (dir == STALK_Right || dir == STALK_Left)
+			{
+				if (!IsStalkDirectionValid(m_pAI->m_pCharacter->Mtx_GetPosition(), -direction, fVertOffset, fDistance))
+				{
+					eNewMode = STALK_Idle;
+				}
+				else
+				{
+					eNewMode = (dir == STALK_Right) ? STALK_Left : STALK_Right;
+				}
+			}
+			else if (dir == STALK_Retreat)
+			{
+				TVector right = GetStalkModeDirection(STALK_Right);
+				if (!IsStalkDirectionValid(m_pAI->m_pCharacter->Mtx_GetPosition(), right, fVertOffset, fDistance))
+				{
+					if (!IsStalkDirectionValid(m_pAI->m_pCharacter->Mtx_GetPosition(), -right, fVertOffset, fDistance))
+					{
+						eNewMode = STALK_Idle;
+					}
+					else
+					{
+						eNewMode = STALK_Left;
+					}
+				}
+				else
+				{
+					eNewMode = STALK_Right;
+				}
+			}
+			else
+			{
+				eNewMode = STALK_Idle;
+			}
+		}
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_pAI->GetBrain()->Set_StalkMode(eNewMode);
 }
 
 
@@ -468,47 +468,47 @@ void TAIStateStalk::StalkObject() // FUNCTION: SHH 0x106d9600
 
 
 
-bool TAIStateStalk::SelectDir_QuadrantStalk(EAIStalkMode& eStalkMode) // STUB: SHH 0x106d9680 // Needs the stalk direction, quadrant or path checks.
+bool TAIStateStalk::SelectDir_QuadrantStalk(EAIStalkMode& eStalkMode) // FUNCTION: SHH 0x106d9680
 {
+	if (m_pAI->GetBrain()->Get_IgnoreQuadrantToAttack())
+	{
+		return false;
+	}
+
+	EAIAttackQuadrant quadrant = TAITools::GetOccupiedQuadrant(TAITools::GetAIObjectID(m_pAI), m_pAI->GetBrain()->Get_TargetObject());
+
+	if (quadrant != QUADRANT_INVALID)
+	{
+		IObject* pTarget = TGO::GetObject(m_pAI->GetBrain()->Get_TargetObject(), false);
+		ASSERT(pTarget);
+
+		TVector quadrantFacing = TAITools::GetQuadrantFacing(m_pAI->GetBrain()->Get_TargetObject(), quadrant);
+		TVector delta = m_pAI->GetPosition() - pTarget->Mtx_GetPosition();
+		TVector vStalkPos = quadrantFacing * m_fOuterRadius + m_pAI->GetPosition();
+
+		m_pAI->GetOrientationPlane().ProjectVector(delta, delta);
+		delta.Normalize();
+		// Circle toward the held quadrant until this AI stands in it, inside the stalk ring.
+		if ((quadrantFacing ^ delta) < 0.95f && m_pAI->GetBrain()->Get_DistanceToEnemy() > m_fInnerRadius && m_pAI->GetBrain()->Get_DistanceToEnemy() < m_fOuterRadius)
+		{
+			TVector cross = quadrantFacing % delta;
+
+			// The side of the turn follows the sign of the cross product along the up axis.
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			if ((cross ^ TVector(m_pAI->GetOrientationPlane().n)) > 0.0f)
+			{
+				eStalkMode = STALK_Right;
+				return true;
+			}
+			else
+			{
+				eStalkMode = STALK_Left;
+				return true;
+			}
+		}
+	}
 
 
 	return false;
@@ -548,54 +548,54 @@ bool TAIStateStalk::SelectDir_RadiusLimits(EAIStalkMode& eStalkMode) // FUNCTION
 
 
 
-bool TAIStateStalk::SelectDir_IdleMovement(EAIStalkMode& eStalkMode) // STUB: SHH 0x106d9a50 // Needs the stalk direction, quadrant or path checks.
+bool TAIStateStalk::SelectDir_IdleMovement(EAIStalkMode& eStalkMode) // FUNCTION: SHH 0x106d9a50
 {
+	// Every few seconds the stalker picks a new motion.
 
+	if (TAITools::GetElapsedTime() >= m_fNextMotionChangeTime)
+	{
+		float fMinTime = m_pAI->GetAttributes()->Get_StalkMotionChangeTimeMin();
+		float fMaxTime = m_pAI->GetAttributes()->Get_StalkMotionChangeTimeMax();
+		m_fNextMotionChangeTime = TAITools::GetElapsedTime() + TGO::RandInRange(fMinTime, fMaxTime);
 
+		// A stalker that can attack in melee uses its own idle chance.
 
+		float fIdleChance;
 
+		if (m_pAI->GetBrain()->Get_CanAttackMelee())
+		{
+			fIdleChance = m_pAI->GetAttributes()->Get_StalkAttackIdlePercentage();
+		}
+		else
+		{
+			fIdleChance = m_pAI->GetAttributes()->Get_StalkIdlePercentage();
+		}
 
+		if (fIdleChance > TGO::Rand(1.0f))
+		{
+			eStalkMode = STALK_Idle;
+			return true;
+		}
+		else if (m_pAI->GetAttributes()->Get_EncroachmentAggression() > TGO::Rand(1.0f))
+		{
+			eStalkMode = STALK_Approach;
+			return true;
+		}
+		else
+		{
+			// Otherwise back off, or circle when the attack quadrant does not matter.
 
+			eStalkMode = STALK_Retreat;
 
+			if (m_pAI->GetBrain()->Get_IgnoreQuadrantToAttack())
+			{
+				EAIStalkMode aModes[3] = { STALK_Left, STALK_Right, STALK_Retreat };
+				eStalkMode = aModes[TGO::RandInt(3)];
+			}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			return true;
+		}
+	}
 
 	return false;
 }
@@ -609,37 +609,37 @@ bool TAIStateStalk::SelectDir_IdleMovement(EAIStalkMode& eStalkMode) // STUB: SH
 
 
 
-bool TAIStateStalk::SelectDir_Attacking(EAIStalkMode& eStalkMode) // STUB: SHH 0x106d9c00 // Needs the stalk direction, quadrant or path checks.
+bool TAIStateStalk::SelectDir_Attacking(EAIStalkMode& eStalkMode) // FUNCTION: SHH 0x106d9c00
 {
 
 
+	// Only an attack in hand gives a range to keep.
 
+	if (m_pAI->GetAttackMgr()->GetPlannedAttack() || m_pAI->GetAttackMgr()->GetSelectedAttack())
+	{
 
+		float fRangeMin = m_pAI->GetAttackMgr()->GetAttackRangeMin();
+		float fRangeMax = m_pAI->GetAttackMgr()->GetAttackRangeMax();
 
+		if (fRangeMin == 0.0 && fRangeMax == 0.0)
+		{
+			return false;
+		}
+		float fDistance = m_pAI->GetBrain()->Get_DistanceToEnemy();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (fDistance < fRangeMin)
+		{
+			eStalkMode = STALK_Retreat;
+			return true;
+		}
+		else if (fDistance > fRangeMax)
+		{
+			eStalkMode = STALK_Approach;
+			return true;
+		}
+	}
 	return false;
 }
-
 
 
 
