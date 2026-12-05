@@ -1900,3 +1900,6 @@ template void TXMLPropertyFormatter::Serialize<IVerminManager>(char const*, IVer
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<IVerminManager>(char const*, IVerminManager&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x10ed8a40 ??$Deserialize@UIVerminManager@@@TXMLPropertyFormatter@@AAEXPBDAAUIVerminManager@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<IVerminManager>(char const*, IVerminManager&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x10ece640 ??$XML_Deserialize@UIVerminManager@@@TXMLDataLoader@@SA_NPBDAAUIVerminManager@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x10ed15d0 ??$XML_DeserializeDelegate@UIVerminManager@@@TXMLDataLoader@@SA_NPBDAAUIVerminManager@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x10ed1b50 ??$XML_SerializeBinaryOnlyIfNeeded@UIVerminManager@@@TXMLDataLoader@@SAXAAUIVerminManager@@ABUTFileName@@I@Z

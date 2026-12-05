@@ -15,11 +15,11 @@ const char* g_JournalTypes[5] = { "Clue", "Note", "Combat", "Photo", "Drawing" }
 TSilentHillJournalDatabase* ISilentHillJournalManager::m_pDatabase; // GLOBAL: SHH 0x11dea428
 
 
-
-
-
-
-
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "SHV_TSilentHillLoadSaveInterface.h"
+// include: c:\slayer\PC\Slayer\StdOs
 
 
 
@@ -202,20 +202,20 @@ ISilentHillJournalManager::ISilentHillJournalManager() : m_bInitialized(false) /
 	managerFlags |= MANAGERFLAG_SINGLETON;
 }
 
-void ISilentHillJournalManager::PreCache() // STUB: SHH 0x10d6fea0
+void ISilentHillJournalManager::PreCache() // FUNCTION: SHH 0x10d6fea0
 {
-	// STUB: needs TResourceManager and the IStandard members behind TEInterface (same blocker as ISilentHillObjectiveManager::PreCache).
 
 
+	TFileName journalXMLFile("JournalDatabase.xml", LOWERCASE);
 
-
-
-
-
-
-
-
-
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(journalXMLFile, RESOURCETYPE_BINARY_XML))
+	{
+		IStandard->base.pIF->pRes->PreCache(journalXMLFile, RESOURCETYPE_BINARY_XML, 0);
+	}
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(journalXMLFile, RESOURCETYPE_XML))
+	{
+		IStandard->base.pIF->pRes->PreCache(journalXMLFile, RESOURCETYPE_XML, 0);
+	}
 }
 
 bool ISilentHillJournalManager::Init() // FUNCTION: SHH 0x10d6ff80
@@ -301,19 +301,19 @@ void ISilentHillTriggerJournalScreen::Trigger() // FUNCTION: SHH 0x10d703b0
 
 
 
-void TriggerJournalAchievements(TSilentHillJournalEntry* pEntry, EJournalEntryState eState) // STUB: SHH 0x10d703e0
+void TriggerJournalAchievements(TSilentHillJournalEntry* pEntry, EJournalEntryState eState) // FUNCTION: SHH 0x10d703e0
 {
-	// STUB: needs TSilentHillLoadSaveInterface::m_spInstance (no header under src).
+	if (pEntry->GetJournalEntryType() == JournalEntryType_Photo && eState == JournalEntryState_Unlocked)
+	{
+		int nUnlockedPhotos;
+		int nTotalPhotos = static_cast<ISilentHillJournalManager*>(ISilentHillJournalManager::GetSingleton())->GetDatabase()->GetJournalEntryTypeCount(JournalEntryType_Photo, nUnlockedPhotos);
 
+		if (nUnlockedPhotos == nTotalPhotos)
+			Sessions::TSilentHillLoadSaveInterface::Instance()->GetStorageManager()->RegisterAchievement(17);
 
-
-
-
-
-
-
-
-
+		if (nUnlockedPhotos == 1)
+			Sessions::TSilentHillLoadSaveInterface::Instance()->GetStorageManager()->RegisterAchievement(16);
+	}
 
 
 }
@@ -414,3 +414,6 @@ template void TXMLPropertyFormatter::Serialize<TSilentHillJournalDatabase>(char 
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSilentHillJournalDatabase>(char const*, TSilentHillJournalDatabase&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x10d746e0 ??$Deserialize@UTSilentHillJournalDatabase@@@TXMLPropertyFormatter@@AAEXPBDAAUTSilentHillJournalDatabase@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TSilentHillJournalDatabase>(char const*, TSilentHillJournalDatabase&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x10d71430 ??$XML_Deserialize@UTSilentHillJournalDatabase@@@TXMLDataLoader@@SA_NPBDAAUTSilentHillJournalDatabase@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x10d72ff0 ??$XML_DeserializeDelegate@UTSilentHillJournalDatabase@@@TXMLDataLoader@@SA_NPBDAAUTSilentHillJournalDatabase@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x10d73540 ??$XML_SerializeBinaryOnlyIfNeeded@UTSilentHillJournalDatabase@@@TXMLDataLoader@@SAXAAUTSilentHillJournalDatabase@@ABUTFileName@@I@Z

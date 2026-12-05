@@ -13,9 +13,9 @@ const char* g_ObjectiveStates[4] = { "Off", "On", "Complete", "Failed" }; // GLO
 TSilentHillObjectiveDatabase* ISilentHillObjectiveManager::m_pDatabase; // GLOBAL: SHH 0x11deb3d8
 
 
-
-
-
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
 
 
 
@@ -209,20 +209,20 @@ void ISilentHillObjectiveManager::SlayEd_GetObjectiveNameList(TArray<TIDString>&
 		m_pDatabase->SlayEd_GetObjectiveNameList(dObjectiveNameList);
 }
 
-void ISilentHillObjectiveManager::PreCache() // STUB: SHH 0x10d805d0
+void ISilentHillObjectiveManager::PreCache() // FUNCTION: SHH 0x10d805d0
 {
-	// STUB: needs the TEInterface members behind IStandard->base.pIF (TEInterface is only forward-declared under src).
 
 
+	TFileName objectiveXMLFile("ObjectiveDatabase.xml", LOWERCASE);
 
-
-
-
-
-
-
-
-
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(objectiveXMLFile, RESOURCETYPE_BINARY_XML))
+	{
+		IStandard->base.pIF->pRes->PreCache(objectiveXMLFile, RESOURCETYPE_BINARY_XML, 0);
+	}
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(objectiveXMLFile, RESOURCETYPE_XML))
+	{
+		IStandard->base.pIF->pRes->PreCache(objectiveXMLFile, RESOURCETYPE_XML, 0);
+	}
 }
 
 void ISilentHillObjectiveManager::Object_Remove() // FUNCTION: SHH 0x10d806b0
@@ -338,3 +338,6 @@ template void TXMLPropertyFormatter::Serialize<TSilentHillObjectiveDatabase>(cha
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSilentHillObjectiveDatabase>(char const*, TSilentHillObjectiveDatabase&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x10d84950 ??$Deserialize@UTSilentHillObjectiveDatabase@@@TXMLPropertyFormatter@@AAEXPBDAAUTSilentHillObjectiveDatabase@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TSilentHillObjectiveDatabase>(char const*, TSilentHillObjectiveDatabase&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x10d81730 ??$XML_Deserialize@UTSilentHillObjectiveDatabase@@@TXMLDataLoader@@SA_NPBDAAUTSilentHillObjectiveDatabase@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x10d832e0 ??$XML_DeserializeDelegate@UTSilentHillObjectiveDatabase@@@TXMLDataLoader@@SA_NPBDAAUTSilentHillObjectiveDatabase@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x10d83830 ??$XML_SerializeBinaryOnlyIfNeeded@UTSilentHillObjectiveDatabase@@@TXMLDataLoader@@SAXAAUTSilentHillObjectiveDatabase@@ABUTFileName@@I@Z
