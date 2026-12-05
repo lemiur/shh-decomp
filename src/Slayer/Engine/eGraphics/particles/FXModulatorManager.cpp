@@ -632,7 +632,7 @@ void TFXModulatorManager::Setup() // FUNCTION: SHH 0x11024270
 // FUNCTION: SHH 0x11025220 ??_E?$TArray@UTModulatorTableArchive@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x11025980 ??4TModulatorTableArchive@@QAEAAU0@ABU0@@Z
 
-TFXModulatorManagerPersistent::TFXModulatorManagerPersistent() // FUNCTION: SHH 0x11024be0
+inline TFXModulatorManagerPersistent::TFXModulatorManagerPersistent() // FUNCTION: SHH 0x11024be0
 {
 	m_nFuncCount = MF_LAST;
 	for (int i = 0; i < m_nFuncCount; ++i)
@@ -649,7 +649,7 @@ TFXModulatorManagerPersistent::TFXModulatorManagerPersistent() // FUNCTION: SHH 
 	m_nModCount = 0;
 }
 
-void TFXModulatorManagerPersistent::Clear() // FUNCTION: SHH 0x11024a60
+inline void TFXModulatorManagerPersistent::Clear() // FUNCTION: SHH 0x11024a60
 {
 	for (int i = m_nFuncCount; i < MODULATOR_MAX; ++i)
 	{
