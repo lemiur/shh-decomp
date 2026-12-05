@@ -10,7 +10,7 @@ struct TGMMesh;
 struct TBlurJitter
 {
 	TBlurJitter();
-	void SetMesh(IObject* pIMesh);
+	void SetMesh(IObject* pIMesh) { m_pIMesh = pIMesh; m_pTGMMesh = 0; }
 	void SetMesh(TGMMesh* pTGMMesh) { m_pTGMMesh = pTGMMesh; m_pIMesh = 0; } // shv_tblurjitter.h:24
 	void SetAxisX(const TVector&);
 	void SetAxisY(const TVector&);
@@ -29,7 +29,7 @@ struct TBlurJitter
 	float AxisZDepth() const;
 	void AxisZDepth(float);
 	void Reset();
-	void Start(IObject* pIMesh);
+	void Start(IObject* pIMesh) { SetMesh(pIMesh); Start(); }
 	void Start(TGMMesh* pTGMMesh) { SetMesh(pTGMMesh); Start(); } // shv_tblurjitter.h:53
 	void Start();
 	void Stop(IObject* pIMesh);

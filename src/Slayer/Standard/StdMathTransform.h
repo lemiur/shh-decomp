@@ -124,7 +124,7 @@ struct TRotator {
 	float m_pitch; /* +0x000 */
 	float m_yaw; /* +0x004 */
 	float m_roll; /* +0x008 */
-	TRotator();
+	TRotator() {}
 	TRotator(bool);
 	TRotator(float pitch, float yaw, float roll);
 	TRotator(const TVector&);

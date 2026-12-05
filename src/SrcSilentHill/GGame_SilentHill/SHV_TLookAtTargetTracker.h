@@ -33,33 +33,33 @@ struct TObjectTrackingInfo
 	{
 	}
 
-	bool IsActive() const;
-	void Activate();
-	void Deactivate() { m_bActive = false; }
+	bool IsActive() const { return m_bActive; }
+	void Activate() { m_bActive = true; m_fTimeActive = 0.0f; m_fTimeAsCurrent = 0.0f; }
+	void Deactivate() { m_bActive = false; m_fTimeActive = 0.0f; m_fTimeAsCurrent = 0.0f; }
 	void ResetTimeAsCurrent() { m_fTimeAsCurrent = 0.0f; }
 	void ResetTimeAsActive() { m_fTimeActive = 0.0f; }
-	void AgeActiveTimer(float val);
-	void AgeCurrentTimer(float val);
-	const TVector& Offset() const;
-	void Offset(const TVector&);
-	bool NoLookDelay();
-	bool HasLookDelay();
-	bool TimeToLook();
+	void AgeActiveTimer(float val) { m_fTimeActive += val; }
+	void AgeCurrentTimer(float val) { m_fTimeAsCurrent += val; }
+	const TVector& Offset() const { return m_offset; }
+	void Offset(const TVector& val) { m_offset = val; }
+	bool NoLookDelay() { return m_fDelayBeforeLook == 0.0f; }
+	bool HasLookDelay() { return m_fDelayBeforeLook != 0.0f; }
+	bool TimeToLook() { return m_fTimeActive >= m_fDelayBeforeLook; }
 	bool MinStareTime(float);
-	bool TimeToLookAway();
-	bool InFOV() const;
-	void InFOV(bool val);
-	bool InRange() const;
-	void InRange(bool val);
-	bool HasLineOfSight() const;
-	void HasLineOfSight(bool val);
+	bool TimeToLookAway() { return m_fTimeAsCurrent >= m_fMinStareTime; }
+	bool InFOV() const { return m_bInFOV; }
+	void InFOV(bool val) { m_bInFOV = val; }
+	bool InRange() const { return m_bInRange; }
+	void InRange(bool val) { m_bInRange = val; }
+	bool HasLineOfSight() const { return m_bHasLineOfSight; }
+	void HasLineOfSight(bool val) { m_bHasLineOfSight = val; }
 	float AngleToChar() const { return m_fAngleToChar; }
-	void AngleToChar(float val);
+	void AngleToChar(float val) { m_fAngleToChar = val; }
 	float RangeToChar() const { return m_fRangeToChar; }
-	void RangeToChar(float val);
+	void RangeToChar(float val) { m_fRangeToChar = val; }
 	bool IsVisible();
-	bool IsSelf(ICharacter* pSelf);
-	bool IsGoodTarget(ICharacter* pSelf);
+	bool IsSelf(ICharacter* pSelf) { return m_pTarget.GetPtr() == reinterpret_cast<IObject*>(pSelf); }
+	bool IsGoodTarget(ICharacter* pSelf) { return InFOV() && InRange() && HasLineOfSight() && IsVisible() && !IsSelf(pSelf); } // FUNCTION: SHH 0x10df36e0
 
 private:
 	bool m_bActive;
