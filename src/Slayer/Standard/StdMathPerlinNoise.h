@@ -74,4 +74,6 @@ private:
 	int m_dimensions;
 };
 
+extern const char* noiseTypeList[];
+
 #endif
