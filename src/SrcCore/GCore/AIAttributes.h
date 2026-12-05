@@ -174,9 +174,9 @@ struct TAIAttributes
 	void Set_CanAttackRanged(bool);
 	float Get_EncroachmentAggression() { return m_Data.m_fEncroachmentAggression; } // aiattributes.h:283
 	void Set_EncroachmentAggression(float);
-	float Get_SuppressionTime(); // aiattributes.h:286
+	float Get_SuppressionTime() { return m_Data.m_fSuppressionTime; } // aiattributes.h:286
 	void Set_SuppressionTime(float);
-	bool Get_CanBeSuppressed(); // aiattributes.h:289
+	bool Get_CanBeSuppressed() { return m_Data.m_bCanBeSuppressed; } // aiattributes.h:289
 	void Set_CanBeSuppressed(bool);
 	bool Get_BreakFromRegionAfterCombat() { return m_Data.m_bBreakFromContainmentAfterCombat; } // aiattributes.h:292
 	void Set_BreakFromRegionAfterCombat(bool);
@@ -230,13 +230,13 @@ struct TAIAttributes
 	void Set_SplineNav_TBoostBySampleFactor(float);
 	float Get_SplineNav_SampleSizeInchesPerFoot(); // aiattributes.h:371
 	void Set_SplineNav_SampleSizeInchesPerFoot(float);
-	float Get_Nav_NoSplineTurnSpeedMin(); // aiattributes.h:374
+	float Get_Nav_NoSplineTurnSpeedMin() { return m_Data.m_fNav_NoSplineTurnSpeedMin; } // aiattributes.h:374
 	void Set_Nav_NoSplineTurnSpeedMin(float);
-	float Get_Nav_NoSplineTurnSpeedMax(); // aiattributes.h:376
+	float Get_Nav_NoSplineTurnSpeedMax() { return m_Data.m_fNav_NoSplineTurnSpeedMax; } // aiattributes.h:376
 	void Set_Nav_NoSplineTurnSpeedMax(float);
-	float Get_Nav_WithSplineTurnSpeedMin(); // aiattributes.h:378
+	float Get_Nav_WithSplineTurnSpeedMin() { return m_Data.m_fNav_WithSplineTurnSpeedMin; } // aiattributes.h:378
 	void Set_Nav_WithSplineTurnSpeedMin(float);
-	float Get_Nav_WithSplineTurnSpeedMax(); // aiattributes.h:380
+	float Get_Nav_WithSplineTurnSpeedMax() { return m_Data.m_fNav_WithSplineTurnSpeedMax; } // aiattributes.h:380
 	void Set_Nav_WithSplineTurnSpeedMax(float);
 	float Get_Nav_IMSInteractDotCompare() { return m_Data.m_fNav_IMSInteractDotCompare; } // aiattributes.h:382
 	void Set_Nav_IMSInteractDotCompare(float);

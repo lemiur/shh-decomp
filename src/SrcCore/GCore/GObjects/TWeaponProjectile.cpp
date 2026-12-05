@@ -75,7 +75,7 @@
 
 
 
-TWeaponProjectileTemplate::TWeaponProjectileTemplate() // STUB: SHH 0x104c2ec0
+TWeaponProjectileTemplate::TWeaponProjectileTemplate() // FUNCTION: SHH 0x104c2ec0
 	: m_numRoundsPerShot(1), m_SpreadEffect(false), m_MaxSpreadConeAngle(0.0f),
 	  m_MuzzleVelocity(1000.0f), coneAngle(0.0f)
 {

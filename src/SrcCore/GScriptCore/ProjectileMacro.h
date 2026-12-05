@@ -19,7 +19,7 @@ struct TProjectileTemplate
 	TString m_strName;
 	TIDString m_idsName;
 
-	TProjectileTemplate();
+	TProjectileTemplate() {}
 	virtual void XML_Serialize(TXMLPropertyFormatter& formatter)
 	{
 		formatter.XML_Attr("Name", m_strName);
