@@ -69,16 +69,42 @@ public:
 	}
 };
 
-class hkpCollidable
+class hkpCdBody
 {
 public:
-	unsigned char m_pad[0x1C];
+	const class hkpShape* m_shape; /* +0x000 */
+	unsigned int m_shapeKey; /* +0x004 */
+	const void* m_motion; /* +0x008 */
+	const hkpCdBody* m_parent; /* +0x00C */
+};
+
+class hkpCollidable : public hkpCdBody
+{
+public:
+	signed char m_ownerOffset; /* +0x010 */
+	unsigned char m_forceCollideOntoPpu; /* +0x011 */
+	unsigned short m_shapeSizeOnSpu; /* +0x012 */
+	unsigned int m_broadPhaseHandleId; /* +0x014 */
+	signed char m_broadPhaseType; /* +0x018 */
+	signed char m_broadPhaseOwnerOffset; /* +0x019 */
+	unsigned short m_objectQualityType; /* +0x01A */
 	unsigned int m_collisionFilterInfo; /* +0x1C (entity +0x2C) */
+
+	void* getOwner() const { return const_cast<char*>(reinterpret_cast<const char*>(this) + m_ownerOffset); }
+	int getType() const { return m_broadPhaseType; }
 };
 
 class hkpWorldObject : public hkReferencedObject
 {
 public:
+	enum BroadPhaseType
+	{
+		BROAD_PHASE_INVALID = 0,
+		BROAD_PHASE_ENTITY = 1,
+		BROAD_PHASE_PHANTOM = 2,
+		BROAD_PHASE_BORDER = 3
+	};
+
 	hkpWorld* m_world; /* +0x008 */
 	unsigned long m_userData; /* +0x00C */
 	hkpCollidable m_collidable; /* +0x010 */
@@ -186,6 +212,18 @@ public:
 	void setMotionType(hkpMotion::MotionType newState, hkpEntityActivation preferredActivationState, hkpUpdateCollisionFilterOnEntityMode collisionFilterUpdateMode);
 	unsigned int getCollisionFilterInfo() const { return getCollidable()->m_collisionFilterInfo; }
 };
+
+inline hkpWorldObject* hkGetWorldObject(const hkpCollidable* collidable)
+{
+	return reinterpret_cast<hkpWorldObject*>(collidable->getOwner());
+}
+
+inline hkpRigidBody* hkGetRigidBody(const hkpCollidable* collidable)
+{
+	if (collidable->getType() == hkpWorldObject::BROAD_PHASE_ENTITY)
+		return static_cast<hkpRigidBody*>(hkGetWorldObject(collidable));
+	return 0;
+}
 
 class hkaBone
 {

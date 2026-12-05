@@ -83,11 +83,9 @@ void TAnimFadeOutBuffer::Reset() // FUNCTION: SHH 0x10bed5d0
 
 
 
-
-
-int TAnimFadeOutBuffer::FindLeastInfluentialIndex() // STUB: SHH 0x10bed650 // The assert file operand needs comparison through the original path.
+int TAnimFadeOutBuffer::FindLeastInfluentialIndex() // FUNCTION: SHH 0x10bed650
 {
-	float fLowestWeight = 1.0e38f;
+	float fLowestInfluence = 1.0e38f;
 	int lowestIndex = -1;
 	enum { MaxAnimations = sizeof(m_entries) / sizeof(m_entries[0]) };
 	for (int i = 0; i < MaxAnimations; ++i)
@@ -98,16 +96,18 @@ int TAnimFadeOutBuffer::FindLeastInfluentialIndex() // STUB: SHH 0x10bed650 // T
 		}
 
 		float influence = m_fadeEntries[i].m_fadeWeight * m_entries[i].m_weight;
-		if (influence < fLowestWeight)
+		if (influence < fLowestInfluence)
 		{
-			fLowestWeight = influence;
+			fLowestInfluence = influence;
 			lowestIndex = i;
 		}
 	}
+
 	ASSERT(lowestIndex != -1);
 
 	return lowestIndex;
 }
+
 
 int TAnimFadeOutBuffer::FindMostInfluentialIndex() // FUNCTION: SHH 0x10bed750 // Retail computes both array indices before loading their weights.
 {

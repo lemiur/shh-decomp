@@ -265,3 +265,11 @@ template physics::TShapeCreatorImpl::TEntry& TArray<physics::TShapeCreatorImpl::
 
 // FUNCTION: SHH 0x10f9f860 ?pushBack@?$hkArray@VhkVector4@@@@QAEXABVhkVector4@@@Z
 template void hkArray<hkVector4>::pushBack(const hkVector4&);
+
+// FUNCTION: SHH 0x10f9fe30 ??$InstantiateHavokClass@VhkpBoxShape@@VhkVector4@@@factory@physics@@YAPAVhkpBoxShape@@AAVhkVector4@@@Z
+// FUNCTION: SHH 0x10f9fef0 ??$InstantiateHavokClass@VhkpConvexTranslateShape@@PAVhkpSphereShape@@VhkVector4@@@factory@physics@@YAPAVhkpConvexTranslateShape@@AAPAVhkpSphereShape@@AAVhkVector4@@@Z
+// FUNCTION: SHH 0x10f9ffb0 ??$InstantiateHavokClass@VhkpConvexTranslateShape@@PAVhkpCylinderShape@@VhkVector4@@@factory@physics@@YAPAVhkpConvexTranslateShape@@AAPAVhkpCylinderShape@@AAVhkVector4@@@Z
+// FUNCTION: SHH 0x10fa0070 ??$InstantiateHavokClass@VhkpConvexTranslateShape@@PAVhkpBoxShape@@VhkVector4@@@factory@physics@@YAPAVhkpConvexTranslateShape@@AAPAVhkpBoxShape@@AAVhkVector4@@@Z
+// FUNCTION: SHH 0x10fa0830 ??$InstantiateHavokClass@VhkpConvexTranslateShape@@PAVhkpConvexShape@@VhkVector4@@@factory@physics@@YAPAVhkpConvexTranslateShape@@AAPAVhkpConvexShape@@AAVhkVector4@@@Z
+// FUNCTION: SHH 0x10fa08f0 ??$InstantiateHavokClass@VhkpConvexTransformShape@@PAVhkpConvexShape@@VhkTransform@@@factory@physics@@YAPAVhkpConvexTransformShape@@AAPAVhkpConvexShape@@AAVhkTransform@@@Z
+// FUNCTION: SHH 0x10fa09b0 ??3hkpConvexTransformShape@@SAXPAX@Z

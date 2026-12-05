@@ -52,8 +52,8 @@ void scripting::TStyle::Reset(bool clearrefs) // FUNCTION: SHH 0x111ad720
 }
 
 
-
-
+static char s_missingAnims[1024];
+static int s_numMissingAnims;
 
 void scripting::TStyle::AddMissingAnim(const char* missing) // FUNCTION: SHH 0x111ad7b0
 {
@@ -62,51 +62,51 @@ void scripting::TStyle::AddMissingAnim(const char* missing) // FUNCTION: SHH 0x1
 	AddMissingAnims(arrayOfOne);
 }
 
-void scripting::TStyle::AddMissingAnims(TArray<char const *>& dMissing) // STUB: SHH 0x111ad810
+void scripting::TStyle::AddMissingAnims(TArray<char const *>& dMissing) // STUB: SHH 0x111ad810 // Retail evaluates dMissing.At(i) before the tokenized string and reserves 8 bytes more.
 {
-	// statement
+	if (dMissing.Length() == 0)
+		return;
 
-
-	// statement
-
-
-
-
+	for (int i = 0; i < dMissing.Length(); ++i)
+	{
 
 
 
-	// statement
-	// statement
-	// statement
 
-	// statement
-	// statement
-	// statement
-	// statement
 
-	// statement
 
-	// statement
-	// statement
+		TArray<TString> tokenizedMissingAnims;
+		TString missing(s_missingAnims);
+		missing.GetDelimited(tokenizedMissingAnims, '\n', false);
 
-	// statement
+		bool bNew = true;
+		for (int j = 0; bNew && j < tokenizedMissingAnims.Length(); ++j)
+			if (StrCmp(*tokenizedMissingAnims.At(j), dMissing.At(i)) == 0)
+				bNew = false;
+
+		if (bNew)
+		{
+			StrCat(s_missingAnims, TString("\n%s", dMissing.At(i)).GetBufPtr());
+			++s_numMissingAnims;
+		}
+	}
 }
 
-void scripting::TStyle::ClearMissingAnims() // STUB: SHH 0x111ad9b0
+void scripting::TStyle::ClearMissingAnims() // FUNCTION: SHH 0x111ad9b0
 {
-	// statement
-	// statement
+	s_missingAnims[0] = 0;
+	s_numMissingAnims = 0;
 }
 
 
-void scripting::TStyle::ReportMissingAnims() // STUB: SHH 0x111ad9d0
+void scripting::TStyle::ReportMissingAnims() // STUB: SHH 0x111ad9d0 // Retail passes the TErrorString buffer without a this temp and reserves one dword more.
 {
-	// statement
+	if (s_numMissingAnims == 0)
+		return;
 
-
-	// statement
-	// statement
-	// statement
+	TString message("You are missing %d required animations:", s_numMissingAnims);
+	message.Append(TString(s_missingAnims));
+	IStandard->base.pAbort(TErrorString(message).GetBuffer());
 }
 
 scripting::TStyle::~TStyle() // FUNCTION: SHH 0x111adac0

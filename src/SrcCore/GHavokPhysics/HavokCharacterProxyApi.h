@@ -17,6 +17,7 @@ struct hkpCharacterObjectInteractionResult;
 class hkpShape : public hkReferencedObject
 {
 public:
+	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE);
 	unsigned long m_userData; /* +0x008 */
 	unsigned int m_type; /* +0x00c */
 };
@@ -24,6 +25,7 @@ public:
 class hkpTransformShape : public hkpShape
 {
 public:
+	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE);
 	hkpTransformShape(const hkpShape* childShape, const hkTransform& transform);
 };
 
@@ -34,6 +36,13 @@ extern float hkConvexShapeDefaultRadius; class hkpSphereRepShape : public hkpSha
 class hkpPhantom : public hkpWorldObject
 { public: void removePhantomOverlapListener(class hkpPhantomOverlapListener* listener);
 };
+
+inline hkpPhantom* hkGetPhantom(const hkpCollidable* collidable)
+{
+	if (collidable->getType() == hkpWorldObject::BROAD_PHASE_PHANTOM)
+		return static_cast<hkpPhantom*>(hkGetWorldObject(collidable));
+	return 0;
+}
 
 class hkpShapePhantom : public hkpPhantom
 {

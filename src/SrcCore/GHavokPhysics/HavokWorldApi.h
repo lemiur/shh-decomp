@@ -40,5 +40,11 @@ public:
 	const hkVector4& getGravity() const { return m_gravity; }
 	unsigned char m_padWorld[0x10]; /* +0x000..+0x00F */
 	hkVector4 m_gravity; /* +0x010 */
+	class hkpSimulationIsland* m_fixedIsland; /* +0x020 */
+	hkpRigidBody* m_fixedRigidBody; /* +0x024 */
+	hkpRigidBody* getFixedRigidBody() const { return m_fixedRigidBody; }
+	unsigned char unk28[0xB8]; /* +0x028..+0x0DF */
+	hkArray<hkpPhantom*> m_phantoms; /* +0x0E0 */
+	const hkArray<hkpPhantom*>& getPhantoms() const { return m_phantoms; }
 };
 #endif

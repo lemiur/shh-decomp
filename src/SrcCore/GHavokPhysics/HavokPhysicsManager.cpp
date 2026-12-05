@@ -387,21 +387,21 @@ template void THash<physics::TCollisionRep*>::FreeNode(THash<physics::TCollision
 // FUNCTION: SHH 0x10f96b80 ?Clear@?$THash@PAUTCollisionRep@physics@@@@QAEXXZ
 template void THash<physics::TCollisionRep*>::Clear();
 
-// STUB: SHH 0x10f95e30 ?RemoveFromList@?$TEntityNode@UTObjectInterface@physics@@@@QAEXXZ
+// FUNCTION: SHH 0x10f95e30 ?RemoveFromList@?$TEntityNode@UTObjectInterface@physics@@@@QAEXXZ
 template void TEntityNode<physics::TObjectInterface>::RemoveFromList();
 // FUNCTION: SHH 0x10f95eb0 ?AddToList@?$TEntityNode@UTObjectInterface@physics@@@@QAEXPAU1@@Z
 template void TEntityNode<physics::TObjectInterface>::AddToList(TEntityNode<physics::TObjectInterface>*);
 // FUNCTION: SHH 0x10f95f60 ?AddToList@?$TEntityNode@UTRigidBody@physics@@@@QAEXPAU1@@Z
 template void TEntityNode<physics::TRigidBody>::AddToList(TEntityNode<physics::TRigidBody>*);
-// STUB: SHH 0x10f96010 ?RemoveFromList@?$TEntityNode@UTPhantom@physics@@@@QAEXXZ
+// FUNCTION: SHH 0x10f96010 ?RemoveFromList@?$TEntityNode@UTPhantom@physics@@@@QAEXXZ
 template void TEntityNode<physics::TPhantom>::RemoveFromList();
 // FUNCTION: SHH 0x10f96090 ?AddToList@?$TEntityNode@UTPhantom@physics@@@@QAEXPAU1@@Z
 template void TEntityNode<physics::TPhantom>::AddToList(TEntityNode<physics::TPhantom>*);
-// STUB: SHH 0x10f96140 ?RemoveFromList@?$TEntityNode@UTCharacterProxy@physics@@@@QAEXXZ
+// FUNCTION: SHH 0x10f96140 ?RemoveFromList@?$TEntityNode@UTCharacterProxy@physics@@@@QAEXXZ
 template void TEntityNode<physics::TCharacterProxy>::RemoveFromList();
 // FUNCTION: SHH 0x10f961c0 ?AddToList@?$TEntityNode@UTCharacterProxy@physics@@@@QAEXPAU1@@Z
 template void TEntityNode<physics::TCharacterProxy>::AddToList(TEntityNode<physics::TCharacterProxy>*);
-// STUB: SHH 0x10f96270 ?RemoveFromList@?$TEntityNode@UTRigidBody@physics@@@@QAEXXZ
+// FUNCTION: SHH 0x10f96270 ?RemoveFromList@?$TEntityNode@UTRigidBody@physics@@@@QAEXXZ
 template void TEntityNode<physics::TRigidBody>::RemoveFromList();
 // FUNCTION: SHH 0x10f96820 ?Find@?$THash@PAUTCollisionRep@physics@@@@QAEPAUTCollisionRep@physics@@I@Z
 template physics::TCollisionRep* THash<physics::TCollisionRep*>::Find(unsigned int);

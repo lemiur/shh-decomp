@@ -58,7 +58,7 @@ struct TRigidBody : public physics::TCollisionRep /* +0x0 */ {
 	physics::TRigidBodyProps::TMotionType GetMotionType(); // havokrigidbody.cpp:703
 	void SetMotionType(physics::TRigidBodyProps::TMotionType eMotionType); // havokrigidbody.cpp:720
 	const char* GetName() const; // havokrigidbody.cpp:493
-	void AddConstraint(physics::TConstraint* constraint); // havokrigidbody.h:67
+	void AddConstraint(physics::TConstraint* constraint) { m_constraints.Add(constraint); } // havokrigidbody.h:67
 	const TArray<physics::TConstraint *>& GetConstraints() { return m_constraints; }
 	const physics::TRigidBodyProps& GetProps() const { return m_props; } // havokrigidbody.h:70
 	virtual unsigned int GetPhysClass() const { return m_props.m_myClass; } // FUNCTION: SHH 0x10f9dc70

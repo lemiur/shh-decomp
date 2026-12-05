@@ -57,13 +57,13 @@ struct TEntityNode
 			return;
 		}
 
-		TEntityNode* previous = m_prev;
-		TEntityNode* successor = m_next;
-		if (successor)
+		TEntityNode* pPrev = m_prev;
+		TEntityNode* pNext = m_next;
+		if (pNext)
 		{
-			successor->m_prev = previous;
+			pNext->m_prev = pPrev;
 		}
-		previous->m_next = successor;
+		pPrev->m_next = pNext;
 		m_prev = 0;
 		m_next = 0;
 	}

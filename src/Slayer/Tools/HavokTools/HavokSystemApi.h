@@ -15,7 +15,13 @@ enum HK_MEMORY_CLASS
 {
 	HK_MEMORY_CLASS_BASE = 1,
 	HK_MEMORY_CLASS_ARRAY = 22,
-	HK_MEMORY_CLASS_SINGLETON = 23
+	HK_MEMORY_CLASS_SINGLETON = 23,
+	HK_MEMORY_CLASS_COLLIDE = 38,
+	HK_MEMORY_CLASS_CONSTRAINT = 43,
+	HK_MEMORY_CLASS_ENTITY = 44,
+	HK_MEMORY_CLASS_WORLD = 46,
+	HK_MEMORY_CLASS_PHANTOM = 48,
+	HK_MEMORY_CLASS_VDB = 52
 };
 
 class hkLimitedMemoryListener;
@@ -258,6 +264,15 @@ public: hkArray(); ~hkArray(); hkArray& operator=(const hkArray& other); void pu
 	T* begin() { return m_data; }
 	const T* begin() const { return m_data; }
 	T& operator[](int i) { return m_data[i]; }
+	int indexOf(const T& t) const
+	{
+		for (int i = 0; i < m_size; ++i)
+		{
+			if (m_data[i] == t)
+				return i;
+		}
+		return -1;
+	}
 	const T& operator[](int i) const { return m_data[i]; } int getCapacity() const; protected: void releaseMemory(); enum { CAPACITY_MASK = 0x3fffffff, DONT_DEALLOCATE_FLAG = 0x80000000 }; private: hkArray(const hkArray& other);
 };
 
@@ -343,7 +358,7 @@ public: void mul4(float); void sub4(const hkVector4&); void setZero4() { m_quad.
 	}
 	float& operator()(int i) { return m_quad.m128_f32[i]; } const float& operator()(int i) const; float dot4(const hkVector4&) const; float dot3(const hkVector4&) const;
 	void setMul4(float r, const hkVector4& a); void subMul4(float r, const hkVector4& a); void setInterpolate4(const hkVector4& a, const hkVector4& b, float t); void addMul4(float, const hkVector4&); void addMul4(const hkVector4&, const hkVector4&); void operator=(const hkVector4& v); __m128 m_quad;
-	inline void set(float a, float b, float c, float d = 0.0f) { m_quad = _mm_set_ps(d, c, b, a); } float lengthInverse3() const;
+	inline void set(float a, float b, float c, float d = 0.0f) { m_quad = _mm_set_ps(d, c, b, a); } float lengthInverse3() const; float length3() const; void setTransformedInversePos(const class hkTransform& a, const hkVector4& b); void normalize3() { mul4(lengthInverse3()); }
 };
 inline const float& hkVector4::operator()(int i) const { return m_quad.m128_f32[i]; }
 class hkMatrix3
@@ -423,6 +438,14 @@ inline hkThreadMemory& hkThreadMemory::getInstance()
 {
 	return *getInstancePtr();
 }
+
+// Havok's per-class allocator: objects come from the thread memory's chunk lists and record their size in
+// m_memSizeAndFlags, which the matching delete passes back.
+#define HK_DECLARE_CLASS_ALLOCATOR(MEMORY_CLASS) \
+	static void* operator new(unsigned int nbytes) { hkReferencedObject* b = static_cast<hkReferencedObject*>(hkThreadMemory::getInstance().allocateChunk(static_cast<int>(nbytes), MEMORY_CLASS)); b->m_memSizeAndFlags = static_cast<unsigned short>(nbytes); return b; } \
+	static void operator delete(void* p) { hkReferencedObject* b = static_cast<hkReferencedObject*>(p); hkThreadMemory::getInstance().deallocateChunk(p, b->m_memSizeAndFlags, MEMORY_CLASS); } \
+	static void* operator new(unsigned int, void* p) { return p; } \
+	static void operator delete(void*, void*) {}
 inline hkVector4::hkVector4(const hkVector4& v)
 {
 	m_quad.m128_f32[0] = v.m_quad.m128_f32[0];
