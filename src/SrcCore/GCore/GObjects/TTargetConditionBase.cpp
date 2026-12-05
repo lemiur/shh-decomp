@@ -2,8 +2,12 @@
 #include "ICharacter.h"
 #include "IStreamedCinematicManager.h"
 #include "GO.h"
-
+#include "DialogueEngine.h"
 #include "StdMathTransform.h"
+#include "GameCharState.h"
+#include "../TUtilityMatrix.h"
+#include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
+#include "../../GMesh/GMAnimMesh.h"
 
 
 
@@ -13,23 +17,20 @@
 
 
 
-void TTargetConditionBase::RenderDebug(int nDebugLine) // STUB: SHH 0x106f0610 // Needs the dialog targeting lifecycle, visibility, or debug helpers.
+void TTargetConditionBase::RenderDebug(int nDebugLine) // FUNCTION: SHH 0x106f0610
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (IsConditionGood())
+	{
+		TRGBA color = g_colorGreen;
+		const char* szText = GetTypeName();
+		float fY = TRndFont::GetHeight(0, 1.0f);
+		fY *= static_cast<float>(nDebugLine);
+		float fPosX = TRndFont::GetASCIIStringWidth(0, szText, 1.0f);
+		fPosX *= 0.5;
+		TColor c;
+		c.Set(color);
+		TRndFont::DrawASCIIString(fPosX + 15.0, fY + 15.0, szText, c, 1.0f, 1.0f, -1, -1);
+	}
 }
 
 
@@ -79,19 +80,18 @@ void TTC_AnimStateDisabler::Reset() // FUNCTION: SHH 0x106f07d0
 	m_bAnimStateIsBlockingTargeting = false;
 }
 
-void TTC_AnimStateDisabler::UpdateCondition(ICharacter* pChar, float elapsed) // STUB: SHH 0x106f07f0 // Needs the dialog targeting lifecycle, visibility, or debug helpers.
+void TTC_AnimStateDisabler::UpdateCondition(ICharacter* pChar, float elapsed) // FUNCTION: SHH 0x106f07f0
 {
+	Reset();
+	if (!pChar)
+		return;
 
-
-
-
-
-
-
-
-
-
-
+	bool bBlocked = pChar->pState->IsCurCategory(1);
+	bool bAllow = pChar->pState->IsCurCategory(12, 23);
+	if (bBlocked && !bAllow)
+	{
+		m_bAnimStateIsBlockingTargeting = true;
+	}
 }
 
 bool TTC_AnimStateDisabler::IsConditionGood() // FUNCTION: SHH 0x106f08a0
@@ -111,23 +111,25 @@ void TTC_DialogDirectorControl::Reset() // FUNCTION: SHH 0x106f08c0
 	TurnOff();
 }
 
-void TTC_DialogDirectorControl::UpdateCondition(ICharacter* pChar, float elapsed) // STUB: SHH 0x106f08e0 // Needs the dialog targeting lifecycle, visibility, or debug helpers.
+void TTC_DialogDirectorControl::UpdateCondition(ICharacter* pChar, float elapsed) // FUNCTION: SHH 0x106f08e0
 {
+	if (!m_bDialogTree && m_pTarget)
+	{
+		if (m_pTarget->Ghosted() || !TGO::Interface_DialogueEngine()->IsDialoguePlaying())
+		{
+			Reset();
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_fBlockedTimer < 1.0e38f)
+	{
+		m_fBlockedTimer -= elapsed;
+		if (m_fBlockedTimer < 0.0f)
+		{
+			m_bBlocked = false;
+			m_fBlockedTimer = 1.0e38f;
+		}
+	}
 }
 
 bool TTC_DialogDirectorControl::IsConditionGood() // FUNCTION: SHH 0x106f09a0
@@ -177,46 +179,40 @@ void TTC_DialogDirectorControl::DisableForExpressiveHeadMovement(bool bState, fl
 
 }
 
-bool TTC_DialogDirectorControl::TargetInTrackingRange(IObject* pPlayer, IObject* pTarget) // STUB: SHH 0x106f0b00 // Needs the dialog tracking distance checks.
+bool TTC_DialogDirectorControl::TargetInTrackingRange(IObject* pPlayer, IObject* pTarget) // FUNCTION: SHH 0x106f0b00
 {
-	// Needs the dialog tracking distance checks.
+	if (!pPlayer || !pTarget)
+		return false;
+
+	TMatrix4 playerMtx = pPlayer->Mtx_GetWorld();
+	TVector vTargetPos = pTarget->Mtx_GetPosition();
+	TVector vDelta = vTargetPos - playerMtx.rl;
+	float fDistSq = vDelta.LengthHorizSquared();
+	if (fDistSq <= 14400.0 && vDelta.y > -20.0 && vDelta.y < 144.0)
+		return true;
+
 	return false;
-
-
-
-
-
-
-
-
-
-
 }
 
-bool TTC_DialogDirectorControl::TargetInFOV(IObject* pPlayer, IObject* pTarget) // STUB: SHH 0x106f0c00 // Needs the dialog facing and pitch checks.
+bool TTC_DialogDirectorControl::TargetInFOV(IObject* pPlayer, IObject* pTarget) // FUNCTION: SHH 0x106f0c00
 {
-	// Needs the dialog facing and pitch checks.
+	if (!pPlayer || !pTarget)
+		return false;
+
+	TMatrix4 playerMtx = pPlayer->Mtx_GetWorld();
+	TUtilityMatrix TargetLocal;
+	TMatrix4 targetMtx = pTarget->Mtx_GetWorld();
+	TargetLocal.StoreAsWorldRelative(targetMtx);
+	TargetLocal.ConvertToObjectRelative(pPlayer);
+	TVector vLocalDir = TargetLocal.GetCurrentRelMtx().rl;
+	vLocalDir.y = 0.0f;
+	TRotator rot;
+	rot.Set(&vLocalDir);
+	float fAngle = rot.m_yaw * 57.29578f;
+	if (MAbs(fAngle) < MAbs(45.0f))
+		return true;
+
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -247,183 +243,149 @@ void TTC_DialogTalkerListener::Reset() // FUNCTION: SHH 0x106f0de0
 
 }
 
-void TTC_DialogTalkerListener::UpdateCondition(ICharacter* pChar, float elapsed) // STUB: SHH 0x106f0e30 // Needs the dialog targeting lifecycle, visibility, or debug helpers.
+void TTC_DialogTalkerListener::UpdateCondition(ICharacter* pChar, float elapsed) // FUNCTION: SHH 0x106f0e30
 {
+	Reset();
+	if (!pChar)
+		return;
 
+	TDialogueEngine* pDialog = TGO::Interface_DialogueEngine();
+	int nLine = pDialog->CurrentLineIndex;
+	if (nLine != -1)
+	{
+		m_state.m_pTalker = rtti_cast<ICharacter>(TGO::GetObject(pDialog->m_talker, false));
+		m_state.m_pListener = rtti_cast<ICharacter>(TGO::GetObject(pDialog->m_listener, false));
+	}
 
+	m_pCurHeadTarget = pChar->m_headtrackmgr.GetTargetSelector().GetTarget();
+	m_state.m_bCharIsTalker = m_state.m_pTalker && pChar == m_state.m_pTalker;
+	m_state.m_bCharIsListener = m_state.m_pListener && pChar == m_state.m_pListener;
+	m_bCurHeadTargetIsTalker = m_state.m_pTalker && m_pCurHeadTarget == m_state.m_pTalker;
+	m_state.m_bInFOV = TargetInFOV(pChar, m_state.GetOther());
+	m_state.m_bConversationIsAnimated = m_state.m_bInvolvedInConversation = (m_state.m_bCharIsTalker || m_bCurHeadTargetIsTalker || m_state.m_bCharIsListener) && m_state.GetOther() && m_state.m_bInFOV;
 
+	if (!m_state.m_bInFOV)
+	{
+		g_bHackStickyHeadTracking = false;
+		g_bHackForceProceduralFacial = false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!m_state.m_bInvolvedInConversation)
+	{
+		m_DelayReleaseTarget -= elapsed;
+	}
+	else if (m_DelayReleaseTarget <= 2.0f)
+	{
+		m_DelayReleaseTarget = 2.0f;
+		if (m_state.m_bInvolvedInConversation)
+		{
+			m_lastState.m_pTalker = m_state.m_pTalker;
+			m_lastState.m_pListener = m_state.m_pListener;
+			m_lastState.m_bCharIsTalker = m_state.m_bCharIsTalker;
+			m_lastState.m_bCharIsListener = m_state.m_bCharIsListener;
+			m_lastState.m_bInFOV = m_state.m_bInFOV;
+			m_lastState.m_bInvolvedInConversation = m_state.m_bInvolvedInConversation;
+		}
+	}
 }
 
-void TTC_DialogTalkerListener::RenderDebug(int nDebugLine) // STUB: SHH 0x106f10d0 // Needs the dialog targeting lifecycle, visibility, or debug helpers.
+void TTC_DialogTalkerListener::RenderDebug(int nDebugLine) // FUNCTION: SHH 0x106f10d0
 {
+	bool bDelayed = m_DelayReleaseTarget > 0.0f && m_lastState.m_bInvolvedInConversation;
+	bool bActive = m_state.m_bInvolvedInConversation || bDelayed;
+	if (bActive)
+	{
+		TRGBA color;
+		if (m_state.m_bInvolvedInConversation)
+			color.Set(g_colorGreen);
+		else
+			color.Set(g_colorMagenta);
 
+		const char* szText = GetTypeName();
+		float fY = TRndFont::GetHeight(0, 1.0f);
+		fY *= static_cast<float>(nDebugLine);
+		float fPosX = TRndFont::GetASCIIStringWidth(0, szText, 1.0f);
+		fPosX *= 0.5;
+		TRndFont::DrawASCIIString(fPosX + 15.0, fY + 15.0, szText, TColor(color), 1.0f, 1.0f, -1, -1);
 
+		if (m_state.m_bCharIsTalker)
+			color.Set(g_colorGreen);
+		else
+			color.Set(g_colorYellow);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		const char* pszChar = m_state.GetChar()->GetTypeName();
+		fPosX = TRndFont::GetASCIIStringWidth(0, pszChar, 1.0f);
+		TRndFont::DrawASCIIString(fPosX + 15.0, fY + 15.0, pszChar, TColor(color), 1.0f, 1.0f, -1, -1);
+	}
 }
 
-bool TTC_DialogTalkerListener::IsConditionGood() // STUB: SHH 0x106f13b0 // Needs the current conversation and visibility checks.
+bool TTC_DialogTalkerListener::IsConditionGood() // FUNCTION: SHH 0x106f13b0
 {
-	// Needs the current conversation and visibility checks.
-	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	bool bUseLast = m_DelayReleaseTarget > 0.0f && m_lastState.m_bInvolvedInConversation;
+	bool bGood = m_state.m_bInvolvedInConversation || bUseLast;
+	// Original debug breakpoint traps in each branch.
+	if (bUseLast)
+	{
+		int nDelayed = 1;
+	}
+	if (!m_state.m_bInvolvedInConversation)
+	{
+		int nNotInvolved = 1;
+	}
+	else
+	{
+		int nInvolved = 1;
+	}
+	if (!bGood)
+	{
+		int nNotGood = 1;
+		if (m_state.m_pTalker)
+			Reset();
+	}
+	else
+	{
+		int nGood = 1;
+	}
+	return bGood;
 }
 
-IObject* TTC_DialogTalkerListener::GetTarget(ICharacter* pChar) // STUB: SHH 0x106f1480 // Needs the talker and listener selection rules.
+IObject* TTC_DialogTalkerListener::GetTarget(ICharacter* pChar) // FUNCTION: SHH 0x106f1480
 {
-	// Needs the talker and listener selection rules.
-	return 0;
+	TTalkerState* pState = &m_state;
+	if (!m_state.m_bInvolvedInConversation && m_lastState.m_bInvolvedInConversation)
+		pState = &m_lastState;
 
+	IObject* pBestTarget = 0;
+	float fMaxDist = 800.0f;
+	float fMaxFov = 120.0f;
+	float fSee = 0.0f;
+	if (pState->GetOther())
+	{
+		pBestTarget = pState->GetOther();
+		fMaxFov = 160.0f;
+	}
+	else
+	{
+		fMaxDist = 180.0f;
+		if (pState->m_bCharIsListener)
+			pBestTarget = pState->m_pTalker;
+	}
 
+	if (pBestTarget && pBestTarget != m_pCurHeadTarget)
+	{
+		fSee = pChar->HowWellCanISeeObject(pBestTarget, fMaxDist, fMaxFov, false);
+		if (fSee == 0.0f && !g_bHackStickyHeadTracking)
+		{
+			pBestTarget = 0;
+		}
+	}
 
+	if (pBestTarget && pBestTarget != m_pCurHeadTarget)
+	{
+		SetNewTarget(pBestTarget);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pBestTarget;
 }
 
 void TTC_DialogTalkerListener::ActiveConditionChanged(TTargetConditionBase* pCondition) // FUNCTION: SHH 0x106f15d0
@@ -433,35 +395,32 @@ void TTC_DialogTalkerListener::ActiveConditionChanged(TTargetConditionBase* pCon
 }
 
 
-IObject* TTC_DialogTalkerListener::RandomSwitchBetweenTalkerAndListener(ICharacter* pChar, float fMaxRange, float fMaxFOV) // STUB: SHH 0x106f15f0 // Needs the talker/listener hold-time and position checks.
+IObject* TTC_DialogTalkerListener::RandomSwitchBetweenTalkerAndListener(ICharacter* pChar, float fMaxRange, float fMaxFOV) // FUNCTION: SHH 0x106f15f0
 {
-	// Needs the talker/listener hold-time and position checks.
-	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	float fTalker = pChar->HowWellCanISeeObject(m_state.m_pTalker, fMaxRange, fMaxFOV, false);
+	float fVisListener = pChar->HowWellCanISeeObject(m_state.m_pListener, fMaxRange, fMaxFOV, false);
+	float fDelta = fTalker - fVisListener;
+	float fTime = TGO::GetTotalElapsedGameTime();
+	IObject* pTargetPtr = 0;
+	if (m_pCurHeadTarget != m_state.m_pTalker && m_pCurHeadTarget != m_state.m_pListener)
+	{
+		pTargetPtr = (TGO::Rand(1.0f) > 0.2f - fDelta) ? m_state.m_pTalker : m_state.m_pListener;
+	}
+	else if (fTime >= m_SwitchTargetTimer)
+	{
+		pTargetPtr = m_pCurHeadTarget;
+		if (m_pCurHeadTarget == m_state.m_pTalker)
+		{
+			if (TGO::Rand(1.0f) > fDelta + 0.8f)
+				pTargetPtr = m_state.m_pListener;
+		}
+		else
+		{
+			if (TGO::Rand(1.0f) > 0.3f - fDelta)
+				pTargetPtr = m_state.m_pTalker;
+		}
+	}
+	return pTargetPtr;
 }
 
 void TTC_DialogTalkerListener::SetNewTarget(IObject* pTarget) // FUNCTION: SHH 0x106f1740
@@ -476,31 +435,27 @@ void TTC_DialogTalkerListener::ClearTarget() // FUNCTION: SHH 0x106f1780
 	m_SwitchTargetTimer = TGO::GetTotalElapsedGameTime() + fDelay + 0.05f;
 }
 
-bool TTC_DialogTalkerListener::TargetInFOV(IObject* pChar, IObject* pTarget) // STUB: SHH 0x106f17c0 // Needs the talker-facing and camera alignment checks.
+bool TTC_DialogTalkerListener::TargetInFOV(IObject* pChar, IObject* pTarget) // FUNCTION: SHH 0x106f17c0
 {
-	// Needs the talker-facing and camera alignment checks.
+	if (!pChar || !pTarget)
+		return false;
+
+	TMatrix4 charMtx = pChar->Mtx_GetWorld();
+	TUtilityMatrix TargetLocal;
+	TargetLocal.StoreAsWorldRelative(pTarget->Mtx_GetWorld());
+	TargetLocal.ConvertToObjectRelative(pChar);
+	TVector vLocalDir = TargetLocal.GetCurrentRelMtx().rl;
+	vLocalDir.y = 0.0f;
+	TRotator rot;
+	rot.Set(&vLocalDir);
+	float fAngle = rot.m_yaw * 57.29578f;
+	if (MAbs(fAngle) < MAbs(88.0f))
+		return true;
+
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 // FUNCTION: SHH 0x106f1fb0 ?Reset@TTalkerState@TTC_DialogTalkerListener@@QAEXXZ
 
-// STUB: SHH 0x106f1e70 ?Set@TRotator@@QAEXPBUTVector@@@Z // Needs the dialog targeting lifecycle, visibility, or debug helpers.
-// STUB: SHH 0x106f1f10 ??0TUtilityMatrix@@QAE@XZ // Needs the dialog targeting lifecycle, visibility, or debug helpers.
-// STUB: SHH 0x106f1fa0 ??1TUtilityMatrix@@QAE@XZ // Needs the dialog targeting lifecycle, visibility, or debug helpers.
+// STUB: SHH 0x106f1e70 ?Set@TRotator@@QAEXPBUTVector@@@Z // Frame 0x1c vs 0x20: TVector::LengthHoriz has no inline body in StdMathVector.h.
+// FUNCTION: SHH 0x106f1f10 ??0TUtilityMatrix@@QAE@XZ
+// FUNCTION: SHH 0x106f1fa0 ??1TUtilityMatrix@@QAE@XZ

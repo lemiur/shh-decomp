@@ -107,8 +107,8 @@ struct TTC_DialogTalkerListener : public TTargetConditionBase {
 		bool m_bConversationIsAnimated;
 		TTalkerState(); // ttargetconditionbase.h:203
 		void Reset(); // ttargetconditionbase.h:205
-		IObject* GetChar(); // ttargetconditionbase.h:215
-		IObject* GetOther(); // ttargetconditionbase.h:216
+		IObject* GetChar() { if (m_bCharIsListener) return m_pListener; else return m_pTalker; } // ttargetconditionbase.h:215
+		IObject* GetOther() { if (m_bCharIsListener) return m_pTalker; else return m_pListener; } // ttargetconditionbase.h:216
 	};
 private:
 	TTC_DialogTalkerListener::TTalkerState m_state;

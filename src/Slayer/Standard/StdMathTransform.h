@@ -124,7 +124,7 @@ struct TRotator {
 	float m_pitch; /* +0x000 */
 	float m_yaw; /* +0x004 */
 	float m_roll; /* +0x008 */
-	TRotator();
+	TRotator() {}
 	TRotator(bool);
 	TRotator(float pitch, float yaw, float roll);
 	TRotator(const TVector&);
@@ -154,5 +154,12 @@ struct TRotator {
 
 TArchive& operator<<(TArchive& aArchive, TTransform& tt);
 void ApplyRotationToMatrix(TMatrix4& applyTo, const TVector& vAxis, float fAlpha);
+
+inline void TRotator::Set(const TVector* v)
+{
+	m_pitch = -atan2f(v->y, v->LengthHoriz());
+	m_yaw = atan2f(v->x, v->z);
+	m_roll = 0.0f;
+}
 
 #endif

@@ -107,7 +107,7 @@ struct TRGBA {
 	TRGBA() {} // stdcolor.h:208
 	void Set(const TRGB&);
 	void Set(float pA, float pR, float pG, float pB) { r = pR; g = pG; b = pB; a = pA; } // stdcolor.h:217
-	void Set(const TRGBA& pSrc); // stdcolor.h:216
+	void Set(const TRGBA& pSrc) { r = pSrc.r; g = pSrc.g; b = pSrc.b; a = pSrc.a; } // stdcolor.h:216
 	void Set(const TColor& pSrc); // stdcolor.h:215
 	void Set(unsigned int);
 	void Cap();
