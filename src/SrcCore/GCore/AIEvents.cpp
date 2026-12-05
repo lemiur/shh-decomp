@@ -16,54 +16,54 @@
 // include: c:\slayer\PC
 #include "AIConditionMgr.h"
 
+#define _AI_NAME_ARRAY_LENGTH(names) (sizeof(names) / sizeof((names)[0]) - 1)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-TAIEvents::TAIEvents() // STUB: SHH 0x105f6ad0
+// GLOBAL: SHH 0x118e61b8
+const char* s_AIEventNamesCore[] =
 {
+	"First Threat Detected",
+	"First Threat Spotted",
+	"Damage Taken",
+	"Squad Member Took Damage",
+	"Squad Member Died",
+	"Suppressed",
+	"Heard Enemy",
+	"Damaged Enemy",
+	"Attacked Enemy via Melee",
+	"Weapon Acquired",
+	"New Threat Spotted",
+	"New Threat Detected",
+	"Heard Noise",
+	"Every Frame",
+	"Can't Path To Enemy",
+	0
+};
 
 
 
-	// statement
 
-	// statement
 
+
+
+
+
+
+
+
+
+
+
+
+
+TAIEvents::TAIEvents() : m_pAI(0) // STUB: SHH 0x105f6ad0
+{
+	ASSERTMSG(AIEVENT_MAX_CORE == _AI_NAME_ARRAY_LENGTH(s_AIEventNamesCore), "Events enumeration and events name array are out of sync!");
+
+
+	for (unsigned int i = 0; i < AIEVENT_MAX_CORE; i++)
+	{
+		m_dEventDefs[i].idsEventName = TIDString(s_AIEventNamesCore[i]);
+	}
 }
 
 
