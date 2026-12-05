@@ -419,6 +419,7 @@ public:
 	bool IsKeyBoardKeyDown(unsigned char key);
 	bool IsAnyKeyboardKeyDown();
 	unsigned char GetKeyboardKeyDown(unsigned char& bDevID);
+	void ModifyBinding(unsigned char stream, unsigned char command, unsigned char oldDevice, unsigned char newDevice, unsigned char oldDevID, unsigned char newDevID, unsigned char oldObject, unsigned char newObject, unsigned char oldBinding, unsigned char newBinding);
 }; // sizeof 0x9B0
 struct IToggleCharacterInputDisable : public IEntity
 {
