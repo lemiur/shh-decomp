@@ -46,7 +46,7 @@ struct TRndTexture
 {
 	static TResource<TRndTexture> CreateFromAsset(const char* assetName); // rndtexture.cpp:319
 	void SetAutoplay(bool bAuto);
-	void SetFrame(unsigned int frame);
+	void SetFrame(unsigned int frame) { m_bAutoplayAnimation = false; m_prevFrame = m_curFrame; m_curFrame = frame; }
 	void CalculateCurrentFrame();
 	TRndTexture();
 	virtual ~TRndTexture();

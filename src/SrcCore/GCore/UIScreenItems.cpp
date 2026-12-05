@@ -175,15 +175,15 @@ void _UI::TUIScreenItem::GetRenderPosition(TVector& renderPosition) const // FUN
 	renderPosition += parentPosition;
 }
 
-void _UI::TUIScreenItem::GetChildren(TArray<_UI::TUIScreenItem *>& dChildren, bool bIncludeRoot) // STUB: SHH 0x107fb4a0
+void _UI::TUIScreenItem::GetChildren(TArray<_UI::TUIScreenItem *>& dChildren, bool bIncludeRoot) // FUNCTION: SHH 0x107fb4a0
 {
+	int count = m_dChildren.Length();
+	for (int i = 0; i < count; ++i)
+		m_dChildren[i]->GetChildren(dChildren, true);
 
+	if (bIncludeRoot)
+		dChildren.Add(this);
 
-	// statement
-	// statement
-
-	// statement
-	// statement
 }
 
 _UI::TUIScreenItem* _UI::TUIScreenItem::GetChild(TIDString) const // STUB: SHH 0x107fb510
@@ -1089,10 +1089,10 @@ void _UI::TUITextureScreenItem::ClearTexture(bool bClearTextureName) // STUB: SH
 	// statement
 }
 
-void _UI::TUITextureScreenItem::SetTextureFrame(unsigned int frameNumber) // STUB: SHH 0x107fecf0
+void _UI::TUITextureScreenItem::SetTextureFrame(unsigned int frameNumber) // FUNCTION: SHH 0x107fecf0
 {
-	// statement
-	// statement
+	if (m_pTexture.IsPtrValid())
+		m_pTexture->SetFrame(frameNumber);
 }
 
 void _UI::TUITextureScreenItem::Init() // FUNCTION: SHH 0x107feae0

@@ -27,8 +27,8 @@ namespace _UI { struct TUIFont; }
 #include "../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "GO.h"
 #include "TFontManager.h"
-
-
+#include "../../Slayer/Engine/eGraphics/system/RndDisplayManager.h"
+#include "XMLDataLoader.h"
 
 
 
@@ -480,33 +480,33 @@ void _UI::TUIScreen::PreCache() // FUNCTION: SHH 0x107ccb50
 	}
 }
 
-void _UI::TUIScreen::FreeLevelData() // STUB: SHH 0x107ccc00
+void _UI::TUIScreen::FreeLevelData() // FUNCTION: SHH 0x107ccc00
 {
-	// statement
+	for (int i = m_dControllers.Length() - 1; i >= 0; i--)
+	{
+		if (!Mem_DataIsInGlobalHeap(m_dControllers[i]))
+		{
+			delete m_dControllers[i];
+			m_dControllers.Remove(i);
+		}
+		else
+		{
+			m_dControllers[i]->FreeLevelData();
+		}
+	}
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
+	for (int i = m_dScreenItems.Length() - 1; i >= 0; i--)
+	{
+		if (!Mem_DataIsInGlobalHeap(m_dScreenItems[i]))
+		{
+			delete m_dScreenItems[i];
+			m_dScreenItems.Remove(i);
+		}
+		else
+		{
+			m_dScreenItems[i]->FreeLevelData();
+		}
+	}
 }
 
 void _UI::TUIScreen::Init() // FUNCTION: SHH 0x107ccda0
@@ -557,25 +557,25 @@ void _UI::TUIScreen::Render() // FUNCTION: SHH 0x107ccfc0
 	}
 }
 
-_UI::TUIElement* _UI::TUIScreen::GetElement(const TIDString& name) const // STUB: SHH 0x107cd040
+_UI::TUIElement* _UI::TUIScreen::GetElement(const TIDString& name) const // FUNCTION: SHH 0x107cd040
 {
-	// statement
-	// statement
+	if (name.IsEmpty())
+		return 0;
 
-	// statement
+	for (int i = 0, num = m_dScreenItems.Length(); i < num; ++i)
+	{
+		TUIElement* pElement = m_dScreenItems[i]->Find(name);
+		if (pElement)
+			return pElement;
+	}
 
-	// statement
 
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
+	for (int i = 0, num = m_dControllers.Length(); i < num; ++i)
+	{
+		TUIElement* pElement = m_dControllers[i]->Find(name);
+		if (pElement)
+			return pElement;
+	}
 
 
 	return 0;
@@ -796,32 +796,32 @@ void _UI::TUIScreenList::InitializeFonts() // FUNCTION: SHH 0x107cda30
 	}
 }
 
-void _UI::TUIScreenList::LoadScreens() // STUB: SHH 0x107cda90
+void _UI::TUIScreenList::LoadScreens() // STUB: SHH 0x107cda90 // Retail zeroes a byte flag below xmlFileName before constructing it (frame 4 bytes larger); the rest agrees.
 {
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
+	if (m_dScreenList.IsEmpty())
+	{
+		for (int i = 0, num = m_dScreenXMLFileList.Length(); i < num; ++i)
+		{
+			TUIScreen* pNewScreen = new TUIScreen(this);
+			TString fileName = m_dScreenXMLFileList[i];
+			TFileName xmlFileName(fileName, LOWERCASE);
+			TFileName fullPath;
 
 
-	// statement
+
+			IStandard->base.pIF->pRes->QueryPath(xmlFileName.GetFile(REMOVE_EXT), RESOURCETYPE_XML, fullPath);
+
+			if (TXMLDataLoader::XML_Deserialize("Screen", *pNewScreen, fullPath, true))
+				m_dScreenList.Add(pNewScreen);
+			else
+			{
+				delete pNewScreen;
+				pNewScreen = 0;
+			}
+		}
+	}
+
+
 }
 
 void _UI::TUIScreenList::PreCache() // STUB: SHH 0x107cdcc0
@@ -843,20 +843,20 @@ void _UI::TUIScreenList::PreCache() // STUB: SHH 0x107cdcc0
 
 }
 
-void _UI::TUIScreenList::FreeLevelData() // STUB: SHH 0x107cdf00
+void _UI::TUIScreenList::FreeLevelData() // FUNCTION: SHH 0x107cdf00
 {
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
+	for (int i = m_dScreenList.Length() - 1; i >= 0; i--)
+	{
+		if (!Mem_DataIsInGlobalHeap(m_dScreenList[i]))
+		{
+			delete m_dScreenList[i];
+			m_dScreenList.Remove(i);
+		}
+		else
+		{
+			m_dScreenList[i]->FreeLevelData();
+		}
+	}
 }
 
 void _UI::TUIScreenList::Init() // FUNCTION: SHH 0x107cdfd0
@@ -927,27 +927,27 @@ void _UI::TUIScreenList::ChangeCurrentScreen(TIDString screenName) // FUNCTION: 
 	ChangeCurrentScreen(pScreen);
 }
 
-void _UI::TUIScreenList::ChangeCurrentScreen(_UI::TUIScreen* pScreen) // STUB: SHH 0x107ce280
+void _UI::TUIScreenList::ChangeCurrentScreen(_UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ce280
 {
-	// statement
+	if (!pScreen)
+	{
+		Log(TString("UIError: Attempted to Switch to a Screen that does not exist"));
 
-	// statement
+		return;
+	}
 
-	// statement
+	if (m_pCurrentScreen == pScreen)
+		return;
 
+	if (m_pCurrentScreen)
+		m_pCurrentScreen->OnLeaveScreen();
 
-	// statement
+	m_pCurrentScreen = pScreen;
 
+	if (m_pCurrentScreen)
+		m_pCurrentScreen->OnEnterScreen();
 
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-	// statement
+	m_pManager->HandleEvent(UIEvent_ChangeScreen);
 }
 
 _UI::TUIScreen* _UI::TUIScreenList::GetScreen(const TIDString& name) const // FUNCTION: SHH 0x107ce3a0
@@ -1186,18 +1186,18 @@ bool _UI::TUICamera::ProjectWorldToScreen(TVector2& outPoint, const TVector& inP
 
 namespace _UI
 {
-enum { UI_MANAGER_SORT_ORDER = 23 };
+
 INSTANCE_IMPLEMENT(IUIManager, IEntity) // FUNCTION: SHH 0x107ceb40 // FUNCTION: SHH 0x107ceb50 // FUNCTION: SHH 0x107ceb60 // FUNCTION: SHH 0x107ceb70 // FUNCTION: SHH 0x107ceb80
 IUIManager* IUIManager::m_spInstance = 0;
 }
 
 
 
-_UI::IUIManager::IUIManager() // STUB: SHH 0x107cebc0 // The inherited managerSortOrder member is one byte earlier than retail.
+_UI::IUIManager::IUIManager() // FUNCTION: SHH 0x107cebc0
 	: m_pScreenList(0), m_pScriptInterface(0), m_pUICamera(0), m_bManagerEnabled(true), m_bXmlFileDirty(false), m_bFirstInit(true)
 {
 	managerFlags |= MANAGERFLAG_UNK8;
-	managerSortOrder = UI_MANAGER_SORT_ORDER;
+	m_timerGroup = 23;
 }
 
 
@@ -1228,33 +1228,33 @@ void _UI::IUIManager::SetXMLFileName(const TString& fileName) // FUNCTION: SHH 0
 	}
 }
 
-void _UI::IUIManager::CleanupSingleton() // STUB: SHH 0x107cee40
+void _UI::IUIManager::CleanupSingleton() // FUNCTION: SHH 0x107cee40
 {
-	// statement
-	// statement
+	m_streamingGroupName = TIDString();
+	m_streamingBucketName = TIDString();
 
 
 
 
-	// statement
+	m_streamingGroupIndex = -1;
 
-	// statement
+	m_streamingBucketIndex = -1;
 
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
+	if (m_pScreenList)
+	{
+		if (!Mem_DataIsInGlobalHeap(m_pScreenList))
+		{
+			delete m_pScreenList;
+			m_pScreenList = 0;
+		}
+		else
+			m_pScreenList->FreeLevelData();
+	}
+	if (m_pUICamera && !Mem_DataIsInGlobalHeap(m_pUICamera))
+	{
+		delete m_pUICamera;
+		m_pUICamera = 0;
+	}
 }
 
 
@@ -1412,26 +1412,26 @@ void _UI::IUIManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107cf4
 	HandleEvent(UIEvent_Tick);
 }
 
-void _UI::IUIManager::RenderSetup(const TGTickParams& params) // STUB: SHH 0x107cf4c0
+void _UI::IUIManager::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x107cf4c0
 {
 
 
-	// statement
+	if (!TGO::IsHUDEnabled())
+		return;
+
+	if (IStandard->base.pIF->pDynamicParams->drawHUD == 0.0)
+		return;
 
 
-	// statement
+	if (params.elapsed == 0.0)
+		return;
 
+	if (!IsManagerEnabled())
+		return;
 
+	m_pScreenList->Render();
 
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
+	HandleEvent(UIEvent_Render);
 }
 
 
@@ -1448,28 +1448,28 @@ bool _UI::IUIManager::TriggerScript(TIDString scriptName, TIDString scriptMessag
 
 	return false;
 }
-bool _UI::IUIManager::TriggerUIController(TIDString) // STUB: SHH 0x107cf660
+bool _UI::IUIManager::TriggerUIController(TIDString name) // FUNCTION: SHH 0x107cf660
 {
 
 
-
-	// statement
-	// statement
-
-	// statement
-	// statement
+	TUIController* pController = GetController(name);
+	if (pController)
+	{
+		pController->Trigger(0);
+		return true;
+	}
 
 	return false;
 }
 
-bool _UI::IUIManager::UnTriggerUIController(TIDString) // STUB: SHH 0x107cf710
+bool _UI::IUIManager::UnTriggerUIController(TIDString name) // FUNCTION: SHH 0x107cf710
 {
-	// statement
-	// statement
-
-	// statement
-	// statement
-
+	TUIController* pController = GetController(name);
+	if (pController)
+	{
+		pController->Untrigger();
+		return true;
+	}
 	return false;
 }
 
@@ -1502,32 +1502,32 @@ void _UI::IUIManager::PreCacheXMLFile() // STUB: SHH 0x107cf990
 	// statement
 }
 
-bool _UI::IUIManager::ParseXMLFile() // STUB: SHH 0x107cfa60
+bool _UI::IUIManager::ParseXMLFile() // FUNCTION: SHH 0x107cfa60
 {
 
-	// statement
+	bool bSuccess = true;
 
-	// statement
-	// statement
+	if (m_bXmlFileDirty || !m_pScreenList || (m_pScreenList && !Mem_DataIsInGlobalHeap(m_pScreenList)))
+	{
 
-	// statement
-	// statement
+		delete m_pScreenList;
+		m_pScreenList = new TUIScreenList(this);
 
-	// statement
+		TFileName xmlFilename(m_xmlFileName, LOWERCASE);
 
-	// statement
-	// statement
+		bSuccess = TXMLDataLoader::XML_Deserialize("ScreenList", *m_pScreenList, xmlFilename, true);
+	}
 
-	// statement
+	m_bXmlFileDirty = !bSuccess;
 
-	// statement
-	// statement
-
+	return bSuccess;
 
 
-	// statement
 
-	return false;
+
+
+
+
 }
 
 void _UI::IUIManager::SetScriptInterface(TUIScriptInterface* pScript) // FUNCTION: SHH 0x107cfbc0
@@ -1650,9 +1650,9 @@ _UI::TUIController* _UI::IUIManager::ConstructCustomControllers(TXMLPropertyForm
 	return 0;
 }
 
-_UI::TUIScreen* _UI::IUIManager::ConstructCustomScreens(TXMLPropertyFormatter& f, const char* name, _UI::TUIScreenList* pScreenList, bool bSerialize) // STUB: SHH 0x107d1cb0
+_UI::TUIScreen* _UI::IUIManager::ConstructCustomScreens(TXMLPropertyFormatter& f, const char* name, _UI::TUIScreenList* pScreenList, bool bSerialize) // FUNCTION: SHH 0x107d1cb0
 {
-	// statement
+	if (StrICmp(name, "Screen") == 0) { TUIScreen* pScreen = new TUIScreen(pScreenList); if (bSerialize) pScreen->XML_Serialize(f); return pScreen; }
 
 	return 0;
 }
@@ -2082,10 +2082,10 @@ TSynchronizationEvent* _UI::ILoadingScreenManager::s_pLoadingThreadSignal = 0;
 TSynchronizationEvent* _UI::ILoadingScreenManager::s_pLoadingThreadSync = 0;
 
 
-_UI::ILoadingScreenManager::ILoadingScreenManager() // STUB: SHH 0x107d2cd0 // The inherited managerSortOrder member is one byte earlier than retail.
+_UI::ILoadingScreenManager::ILoadingScreenManager() // FUNCTION: SHH 0x107d2cd0
 	: m_pThread(0), m_bInitialized(false)
 {
-	managerSortOrder = UI_MANAGER_SORT_ORDER;
+	m_timerGroup = 23;
 }
 _UI::ILoadingScreenManager::~ILoadingScreenManager() // FUNCTION: SHH 0x107d2d10
 {
@@ -2205,24 +2205,24 @@ void _UI::ILoadingScreenManager::LoadingScreen_Tick(float elapsed) // FUNCTION: 
 	m_pScreenList->Tick(elapsed);
 	HandleEvent(UIEvent_Tick);
 }
-void _UI::ILoadingScreenManager::LoadingScreen_Render() // STUB: SHH 0x107d3280
+void _UI::ILoadingScreenManager::LoadingScreen_Render() // FUNCTION: SHH 0x107d3280
 {
 
 
 
 
 
-	// statement
+	if (!m_bGameIsLoading)
+		return;
+
+	m_pScreenList->Render();
+
+	HandleEvent(UIEvent_Render);
 
 
-	// statement
+	TRndDisplayManager::GetDefault2DCamera()->AddToRenderList(Get2DRenderList(false));
 
-	// statement
-
-
-	// statement
-
-	// statement
+	TRndDisplayManager::Present();
 }
 
 
@@ -2245,30 +2245,30 @@ void _UI::ILoadingScreenManager::LoadingScreen_Disable() // FUNCTION: SHH 0x107d
 
 
 
-void _UI::ILoadingScreenManager::LoadingScreen_Destroy() // STUB: SHH 0x107d34a0
+void _UI::ILoadingScreenManager::LoadingScreen_Destroy() // FUNCTION: SHH 0x107d34a0
 {
 
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
+	m_bShutdownThread = true;
+	m_bGameIsLoading = false;
 
 
+	if (m_spInstance->m_pThread)
+	{
+		if (m_bLoadingScreenActive)
+		{
+			s_pLoadingThreadSync->WaitDone();
+			s_pLoadingThreadSync->Reset();
+		}
+		s_pLoadingThreadSignal->Set();
+		m_bWtf = true;
 
-	// statement
-	// statement
+		m_pThread->WaitForThread(INFINITE);
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
+		delete m_pThread;
+		m_pThread = 0;
+	}
+	delete m_spInstance;
+	m_spInstance = 0;
 }
 
 int _UI::ILoadingScreenManager::Get2DRenderList(bool bPost3D) // FUNCTION: SHH 0x107d35a0

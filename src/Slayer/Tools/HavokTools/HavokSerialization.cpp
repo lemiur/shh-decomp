@@ -839,22 +839,22 @@ TMeshCollisionData::TMeshCollisionData() // FUNCTION: SHH 0x108b2b60
 	m_pPackfileData = 0;
 	m_pPhysicsData = 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TMeshCollisionData::~TMeshCollisionData() // FUNCTION: SHH 0x108b2c00
+{
+	m_ragdollInstance = 0;
+	m_mapperBtoA = 0;
+	m_mapperAtoB = 0;
+	if (m_pPackfileData)
+	{
+		m_pPackfileData->removeReference();
+		m_pPackfileData = 0;
+	}
+	if (m_pPhysicsData)
+	{
+		delete[] m_pPhysicsData;
+		m_pPhysicsData = 0;
+	}
+}
 void physics::ResetLoader() // FUNCTION: SHH 0x108b2cc0
 {
 }
@@ -958,16 +958,16 @@ bool physics::exporter::ExportMeshCollision(const TString& outputFilename, TMesh
 // STUB: SHH 0x108b1430 ?ImportSceneSector@import@physics@@YAPAUTSectorCollisionData@2@AAUTArchive@@@Z // The sector archive format and Havok mesh reconstruction still need recovery.
 // STUB: SHH 0x108b1c20 ?ImportHavokCollision@import@physics@@YAPAUTMeshCollisionData@2@AAUTArchive@@H@Z // The packfile import and native collision data ownership still need recovery.
 // STUB: SHH 0x108b2a30 ??1TSectorCollisionData@physics@@UAE@XZ // The mesh subpart allocator and destruction order still need recovery.
-// STUB: SHH 0x108b2c00 ??1TMeshCollisionData@physics@@UAE@XZ // The packfile base-class declaration and delegated free path still need recovery.
-void hkReferencedObject::removeReference() const // FUNCTION: SHH 0x108b3750
-{
-	if (m_memSizeAndFlags != 0)
-	{
-		--const_cast<hkReferencedObject*>(this)->m_referenceCount;
-		if (m_referenceCount == 0)
-			delete this;
-	}
-}
+
+// FUNCTION: SHH 0x108b3750 ?removeReference@hkReferencedObject@@QBEXXZ
+
+
+
+
+
+
+
+
 // STUB: SHH 0x108b37d0 ??_EhkBaseObject@@UAEPAXI@Z // The deleting destructor differs in the SDK base cleanup expansion.
 // STUB: SHH 0x108b3810 ??_GhkReferencedObject@@UAEPAXI@Z // The deleting destructor differs in the SDK base cleanup expansion.
 // STUB: SHH 0x108b3860 ??3hkReferencedObject@@SAXPAX@Z // The original helper and its emitting call site still need recovery.

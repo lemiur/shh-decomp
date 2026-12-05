@@ -2439,7 +2439,7 @@ void TManager_Object::Physics_Term() // FUNCTION: SHH 0x10246c20
 
 
 
-IObject* TManager_Object::ObjectById(int id, bool bIncludeDisabled) // STUB: SHH 0x10246c80 // frame 12 bytes large: THash<T>::Find (StdHash.h, shared) builds iterator(0) directly where retail goes through end()
+IObject* TManager_Object::ObjectById(int id, bool bIncludeDisabled) // FUNCTION: SHH 0x10246c80
 {
 	if (id == 0 || id == -1)
 		return 0;

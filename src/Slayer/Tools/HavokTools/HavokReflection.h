@@ -18,7 +18,7 @@ class hkReferencedObject : public hkBaseObject
 {
 public:
 	hkReferencedObject() : m_referenceCount(1) {}
-	void removeReference() const;
+	void removeReference() const { if (m_memSizeAndFlags != 0) { --const_cast<hkReferencedObject*>(this)->m_referenceCount; if (m_referenceCount == 0) delete this; } }
 	virtual void calcStatistics(hkStatisticsCollector* collector) const;
 	virtual void calcContentStatistics(hkStatisticsCollector* collector, const hkClass* cls) const;
 
@@ -69,5 +69,5 @@ public:
 	virtual hkVtableClassRegistry* getVtableClassRegistry() = 0;
 	virtual void addType(hkTypeInfo* info, hkClass* klass);
 };
-
+class hkResource : public hkReferencedObject {}; class hkPackfileData : public hkResource {};
 #endif

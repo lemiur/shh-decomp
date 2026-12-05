@@ -11,7 +11,7 @@
 #include "../GHavokPhysics/HavokRigidBody.h"
 #include "GObjects/GPhysicsInterface.h"
 #include "../GHavokPhysics/HavokRigidBodyApi.h"
-
+#include "../GHavokPhysics/HavokWorldApi.h"
 
 
 
@@ -79,10 +79,10 @@ void physics::world::Init(const TString& map) // FUNCTION: SHH 0x10223340
 }
 
 
-// STUB: SHH 0x10223400 // TVector physics::world::GetGravity(). Body reconstruction is open.
-
-
-
+TVector physics::world::GetGravity() // FUNCTION: SHH 0x10223400
+{
+	return ToSlayerVector(TPhysicsManager::Instance()->GetWorld()->GetHavokWorld()->getGravity());
+}
 
 
 
@@ -401,27 +401,27 @@ template physics::TRigidBody* const& TArray<physics::TRigidBody*>::At(int)const 
 
 // STUB: SHH 0x10224710 ??0hkTransform@@QAE@ABV0@@Z // Requires the original PC Havok vector and matrix helper bodies.
 
-TVector physics::ToSlayerVector(const hkVector4& v) // FUNCTION: SHH 0x10224260
-{
-	static const float METER_TO_INCH = 39.37007874f;
-	hkVector4 converted(v);
-	converted.mul4(METER_TO_INCH);
-	return CastVector(converted);
-}
+// FUNCTION: SHH 0x10224260 ?ToSlayerVector@physics@@YA?AUTVector@@ABVhkVector4@@@Z
 
-void hkVector4::mul4(float r) // FUNCTION: SHH 0x102242f0
-{
-	const float s = r;
-	m_quad.m128_f32[0] *= s;
-	m_quad.m128_f32[1] *= s;
-	m_quad.m128_f32[2] *= s;
-	m_quad.m128_f32[3] *= s;
-}
 
-TVector physics::CastVector(const hkVector4& v) // FUNCTION: SHH 0x102243a0
-{
-	return TVector(v(0), v(1), v(2));
-}
+
+
+
+
+
+// FUNCTION: SHH 0x102242f0 ?mul4@hkVector4@@QAEXM@Z
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x102243a0 ?CastVector@physics@@YA?AUTVector@@ABVhkVector4@@@Z
+
+
+
 
 void hkMatrix3::setIdentity() // STUB: SHH 0x10224510 // The diagonal writes agree. The retail frame includes the zeroing temporaries.
 {

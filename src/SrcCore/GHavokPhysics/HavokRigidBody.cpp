@@ -603,12 +603,12 @@ TMatrix4 physics::TRigidBody::GetWorldTransform() const // STUB: SHH 0x10f9c900
 	return ToSlayerTransform(m_rigidBody->getTransform());
 }
 
-TVector physics::TRigidBody::GetLinearVelocity() const // STUB: SHH 0x10f9c940
+TVector physics::TRigidBody::GetLinearVelocity() const // FUNCTION: SHH 0x10f9c940
 {
 	return ToSlayerVector(m_rigidBody->getLinearVelocity());
 }
 
-TVector physics::TRigidBody::GetAngularVelocity() const // STUB: SHH 0x10f9c970
+TVector physics::TRigidBody::GetAngularVelocity() const // FUNCTION: SHH 0x10f9c970
 {
 	return ToSlayerVector(m_rigidBody->getAngularVelocity());
 }

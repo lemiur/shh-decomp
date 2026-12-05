@@ -65,5 +65,6 @@ void ApplyTorque(IObject* object, float elapsed, const TRotation& torque);
 }
 }
 namespace physics { namespace system { void Init(); } }
+namespace physics { namespace world { TVector GetGravity(); } }
 
 #endif
