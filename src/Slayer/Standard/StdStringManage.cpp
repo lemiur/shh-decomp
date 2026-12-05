@@ -427,54 +427,55 @@ int StringsManager::L_CompareEntry(const StringsManager::TStrEntry* p1, const St
 	return StrICmp(p1->pString, p2->pString);
 }
 
-void StringsManager::LogStrings() // STUB: SHH 0x10c98810 // The loop temporaries and logging exception cleanup frame differ.
+void StringsManager::LogStrings() // FUNCTION: SHH 0x10c98810
 {
-	TStringRegistry& table = TheHashTable();
-	TArray<const char*> dName;
-	table.AccumulateNames(dName);
-	TArray<int> dRefCount;
-	table.AccumulateRefCounts(dRefCount);
+	TStringRegistry& t = TheHashTable();
+
+	TArray<const char*> dString;
+	t.AccumulateNames(dString);
+
+	TArray<int> dCount;
+	t.AccumulateRefCounts(dCount);
+
 	TArray<int> dUseCount;
-	table.AccumulateUseCounts(dUseCount);
+	t.AccumulateUseCounts(dUseCount);
+
 	TArray<int> dHashDistribution;
-	table.ComputeHashDistribution(dHashDistribution);
+	t.ComputeHashDistribution(dHashDistribution);
+
 	TArray<TStrEntry> dEntry;
-	for (int i = 0; i < dName.Length(); ++i)
-		dEntry.Add(TStrEntry(dRefCount[i], dUseCount[i], dName[i]));
+	for (int i = 0, len = dString.Length(); i != len; ++i)
+		dEntry.Add(TStrEntry(dCount[i], dUseCount[i], dString[i]));
 	dEntry.Sort(L_CompareEntry);
 
 	int totalStrings = 0;
-	int totalChars = 0;
-	int totalMemBytes = 0;
-	for (int i = 0; i < dEntry.Length(); ++i)
+	int totalCharacters = 0;
+	int totalMem = 0;
+	for (int i = 0, len = dEntry.Length(); i != len; ++i)
 	{
 		const TStrEntry& entry = dEntry[i];
 		totalStrings += entry.count;
 		int length = StrLen(entry.pString);
-		totalChars += length;
-		totalMemBytes += TStrHashNode::ComputeRawMemorySize(length);
+		totalCharacters += length + 1;
+		int memSize = ((TStrHashNode::ComputeRawMemorySize(length) + 15) & ~15) + 16;
+		totalMem += memSize;
 	}
+
 	dEntry.Sort(L_CompareEntry);
 
-	Log("==========================");
-	Log(" Logging all strings");
-	Log("==========================");
+	Log(TErrorString("=========================="));
+	Log(TErrorString(" Logging all strings"));
+	Log(TErrorString("=========================="));
 	Log(TErrorString("Total strings   : %6d", totalStrings));
 	Log(TErrorString("Unique strings  : %6d", dEntry.Length()));
-	Log(TErrorString("Total chars     : %6d", totalChars));
-	Log(TErrorString("Total mem bytes : %6d", totalMemBytes));
-	Log("==========================");
-	for (int i = 0; i < dEntry.Length(); ++i)
-		Log(TErrorString("[%7d] [%3d] %s", dEntry[i].count, dEntry[i].useCount, dEntry[i].pString));
-	Log("==========================");
-	for (int i = 0; i < dHashDistribution.Length(); ++i)
+	Log(TErrorString("Total chars     : %6d", totalCharacters));
+	Log(TErrorString("Total mem bytes : %6d", totalMem));
+	Log(TErrorString("=========================="));
+	for (int i = 0, len = dEntry.Length(); i != len; ++i)
+		Log(TErrorString("[%7d] [%3d] %s", dEntry[i].useCount, dEntry[i].count, dEntry[i].pString));
+	Log(TErrorString("=========================="));
+	for (int i = 0, len = dHashDistribution.Length(); i != len; ++i)
 		Log(TErrorString("%d", dHashDistribution[i]));
-
-
-
-
-
-
 }
 
 void StringsManager::Init() // FUNCTION: SHH 0x10c99020
