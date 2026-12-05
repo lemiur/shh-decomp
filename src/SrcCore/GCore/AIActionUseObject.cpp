@@ -78,11 +78,15 @@ void TAIActionUseObject::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10683d00
 	pAI->GetBrain()->Set_FaceObject(0);
 }
 
-bool TAIActionUseObject::ValidateAction(TAI* pAI) // STUB: SHH 0x10683d50
+bool TAIActionUseObject::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10683d50
 {
-	// Recover the condition checks and early returns.
+	if (!Parent::ValidateAction(pAI))
+		return false;
 
-	return false;
+	if (StateFailed(pAI, STATE_Sequence))
+		return false;
+
+	return true;
 
 
 

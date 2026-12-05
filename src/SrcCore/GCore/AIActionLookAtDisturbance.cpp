@@ -3,9 +3,8 @@
 #include "AIBrain.h"
 #include "AIWorkingMemory.h"
 #include "AIStateBase.h"
-
-
-
+#include "AITools.h"
+#include "GObjects/GO.h"
 
 
 
@@ -38,11 +37,36 @@ void TAIActionLookAtDisturbance::InitAction(TAIDB_ActionRecord* pActionRecord) /
 
 }
 
-bool TAIActionLookAtDisturbance::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067cef0
+bool TAIActionLookAtDisturbance::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067cef0
 {
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+		return false;
 
+	unsigned int hDisturbance = 0;
+	if (pAI->GetBrain()->Get_TargetType() != TARGET_Disturbance)
+	{
+		TAIWMFact* pFact = pAI->GetWorkingMemory()->FindFactDisturbanceMax();
+		if (!pFact || pFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus) == 0.0f)
+			return false;
+		hDisturbance = pFact->GetTargetObject();
+	}
+	else
+	{
+		hDisturbance = pAI->GetBrain()->Get_TargetObject();
+		if (pAI->GetBrain()->Get_TargetVisibleFromEye())
+			return false;
+	}
 
-	// Recover the condition checks and early returns.
+	TCollision col;
+	TVector vEyePos;
+	TVector vDistPos;
+	if (!TAITools::GetObjectEyePosition(pAI->GetHOBJECT(), vEyePos))
+		return false;
+	if (!TAITools::GetObjectEyePosition(hDisturbance, vDistPos))
+		return false;
+
+	if (TAITools::TargetVisibleFrom(pAI, 0, 0, 0, hDisturbance))
+		return true;
 
 	return false;
 
