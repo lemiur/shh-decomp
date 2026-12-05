@@ -269,115 +269,115 @@ bool TConsoleCommandAIDebug::Execute(const TArray<TString>& dArgs) // STUB: SHH 
 
 bool TConsoleCommandAIDebug::ExecuteCommand_AddPrim(const TArray<TString>& dArgs) // STUB: SHH 0x10671370
 {
-	// Recover argument parsing and primitive dispatch.
+	if (dArgs.Length() < 4)
+	{
+		PrintUsage("Not enough arguments for 'addprim'");
+		return false;
+	}
 
+
+
+
+	const TString& strPrimType = dArgs[2];
+	const TString& strPosition = dArgs[3];
+
+
+	static TArray<TString> dTokens;
+	dTokens.Clear();
+
+
+	TVector vWorldPos;
+	int hAttachTo = 0;
+	if (!ParsePosition(strPosition, vWorldPos, hAttachTo))
+	{
+		PrintUsage("Invalid position. Should be x,y,z w/o spaces.");
+		return false;
+	}
+	if (StrICmp(*strPrimType, "sphere") == 0)
+	{
+
+
+		float fRadius = 6.0f;
+		if (dArgs.Length() > 4 && !UseDefaultArgValue(dArgs[4]))
+			fRadius = AToF(*dArgs[4]);
+
+
+
+		TRGBA rgba(1.0f, 0.0f, 0.0f, 1.0f);
+
+		if (dArgs.Length() > 5 && !UseDefaultArgValue(dArgs[5]))
+		{
+			dTokens.Clear();
+			dArgs[5].GetDelimited(dTokens, ',', false);
+
+			if (dTokens.Length() < 3)
+			{
+				PrintUsage("Invalid color format, should be R,G,B w/o spaces.");
+				return false;
+			}
+			rgba.r = AToF(*dTokens[0]);
+			rgba.g = AToF(*dTokens[1]);
+			rgba.b = AToF(*dTokens[2]);
+		}
+
+
+		TString strLabel;
+		if (dArgs.Length() > 6 && !UseDefaultArgValue(dArgs[6]))
+			strLabel = dArgs[6];
+
+
+
+		return TAIDebugCommandMgr::GetInstance()->AddPrim_Sphere(vWorldPos, fRadius, rgba, strLabel, hAttachTo) > 0;
+	}
+	else if (StrICmp(*strPrimType, "line") == 0)
+	{
+
+
+		if (dArgs.Length() <= 4)
+		{
+			PrintUsage("Lines require end position.");
+			return false;
+		}
+
+		TVector vEndPos;
+		if (!ParsePosition(dArgs[4], vEndPos, hAttachTo))
+		{
+			PrintUsage("Invalid end position. Should be x,y,z w/o spaces.");
+			return false;
+		}
+
+
+
+		TRGBA rgba(1.0f, 0.0f, 0.0f, 1.0f);
+
+		if (dArgs.Length() > 5 && !UseDefaultArgValue(dArgs[5]))
+		{
+			dTokens.Clear();
+			dArgs[5].GetDelimited(dTokens, ',', false);
+
+			if (dTokens.Length() < 3)
+			{
+				PrintUsage("Invalid color format.  Should be R,G,B w/o spaces.");
+				return false;
+			}
+			rgba.r = AToF(*dTokens[0]);
+			rgba.g = AToF(*dTokens[1]);
+			rgba.b = AToF(*dTokens[2]);
+		}
+
+
+		TString strLabel;
+		if (dArgs.Length() > 6 && !UseDefaultArgValue(dArgs[6]))
+			strLabel = dArgs[6];
+
+
+
+		return TAIDebugCommandMgr::GetInstance()->AddPrim_Line(vWorldPos, vEndPos, rgba, strLabel, hAttachTo) > 0;
+	}
+
+
+	PrintUsage(*TString("Invalid primitive type \"%s\".", *strPrimType));
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
