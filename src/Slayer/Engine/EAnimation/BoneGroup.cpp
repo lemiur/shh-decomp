@@ -1082,11 +1082,11 @@ void TBoneGroupManager::AddBoneGroupSkeletonData(const TXMLBoneGroupSkeletonData
 template void* TXMLDataLoader::Res_DeserializeBinary<TBoneGroupManager::TBoneGroupXmlList>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x10fb6490 ??$Res_DeserializeText@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeText<TBoneGroupManager::TBoneGroupXmlList>(TArchive&, int, TFileName const&, void*);
-// STUB: SHH 0x10fb8490 ??$XML_DeserializeBinary@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTBoneGroupXmlList@TBoneGroupManager@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10fb8490 ??$XML_DeserializeBinary@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTBoneGroupXmlList@TBoneGroupManager@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TBoneGroupManager::TBoneGroupXmlList>(TBoneGroupManager::TBoneGroupXmlList&, TArchive&);
 // FUNCTION: SHH 0x10fb86e0 ??$XML_DeserializeText@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTBoneGroupXmlList@TBoneGroupManager@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TBoneGroupManager::TBoneGroupXmlList>(char const*, TBoneGroupManager::TBoneGroupXmlList&, TArchive&, int, TSaxParserInterface*);
-// STUB: SHH 0x10fb8810 ??$XML_SerializeBinary@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTBoneGroupXmlList@TBoneGroupManager@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10fb8810 ??$XML_SerializeBinary@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTBoneGroupXmlList@TBoneGroupManager@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TBoneGroupManager::TBoneGroupXmlList>(TBoneGroupManager::TBoneGroupXmlList&, TArchive&);
 // FUNCTION: SHH 0x10fb9cd0 ??$Serialize@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTBoneGroupXmlList@TBoneGroupManager@@AAUTArchive@@@Z
 template void TXMLPropertyFormatter::Serialize<TBoneGroupManager::TBoneGroupXmlList>(char const*, TBoneGroupManager::TBoneGroupXmlList&, TArchive&);

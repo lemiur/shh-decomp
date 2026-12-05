@@ -256,5 +256,5 @@ void ChunkSystem::TChunkSetupProperties::XML_Serialize(TXMLPropertyFormatter& f)
 			m_chunkFlags |= 0x20;
 	}
 }
-// STUB: SHH 0x10506f20 ??$XML_Element@UTChunkEffectProperties@ChunkSystem@@@TXMLPropertyFormatter@@QAEXPBDAAUTChunkEffectProperties@ChunkSystem@@00@Z // Needs the corresponding declaration, inline body or caller.
-// STUB: SHH 0x10507060 ??$XML_Element@UTChunkEffectProperties@ChunkSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTChunkEffectProperties@ChunkSystem@@11@Z // Needs the corresponding declaration, inline body or caller.
+// FUNCTION: SHH 0x10506f20 ??$XML_Element@UTChunkEffectProperties@ChunkSystem@@@TXMLPropertyFormatter@@QAEXPBDAAUTChunkEffectProperties@ChunkSystem@@00@Z
+// FUNCTION: SHH 0x10507060 ??$XML_Element@UTChunkEffectProperties@ChunkSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTChunkEffectProperties@ChunkSystem@@11@Z

@@ -845,11 +845,11 @@ template void TXMLPropertyFormatter::XML_ElementList<TSilentHillRP_LocationEntry
 template void* TXMLDataLoader::Res_DeserializeBinary<TSilentHillRichPresenceDatabase>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x10e47980 ??$Res_DeserializeText@UTSilentHillRichPresenceDatabase@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeText<TSilentHillRichPresenceDatabase>(TArchive&, int, TFileName const&, void*);
-// STUB: SHH 0x10e48c90 ??$XML_DeserializeBinary@UTSilentHillRichPresenceDatabase@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSilentHillRichPresenceDatabase@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10e48c90 ??$XML_DeserializeBinary@UTSilentHillRichPresenceDatabase@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSilentHillRichPresenceDatabase@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TSilentHillRichPresenceDatabase>(TSilentHillRichPresenceDatabase&, TArchive&);
 // FUNCTION: SHH 0x10e48ee0 ??$XML_DeserializeText@UTSilentHillRichPresenceDatabase@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTSilentHillRichPresenceDatabase@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSilentHillRichPresenceDatabase>(char const*, TSilentHillRichPresenceDatabase&, TArchive&, int, TSaxParserInterface*);
-// STUB: SHH 0x10e49010 ??$XML_SerializeBinary@UTSilentHillRichPresenceDatabase@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSilentHillRichPresenceDatabase@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10e49010 ??$XML_SerializeBinary@UTSilentHillRichPresenceDatabase@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSilentHillRichPresenceDatabase@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TSilentHillRichPresenceDatabase>(TSilentHillRichPresenceDatabase&, TArchive&);
 // FUNCTION: SHH 0x10e49e10 ??$Serialize@UTSilentHillRichPresenceDatabase@@@TXMLPropertyFormatter@@AAEXPBDAAUTSilentHillRichPresenceDatabase@@AAUTArchive@@@Z
 template void TXMLPropertyFormatter::Serialize<TSilentHillRichPresenceDatabase>(char const*, TSilentHillRichPresenceDatabase&, TArchive&);

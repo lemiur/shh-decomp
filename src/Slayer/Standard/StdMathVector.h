@@ -360,9 +360,9 @@ struct TVector4P {
     bool Compare(const TVector4P&, float) const;
     bool ValidNumbers() const;
 }; // sizeof 0x10
-
 namespace opt
 {
+	template <> struct IsPOD<TVector> : public detail::IsPODTrue {};
 	template <> struct IsPOD<TVector2> : public detail::IsPODTrue {};
 }
 

@@ -154,7 +154,7 @@ TDialogueTreeVariableListener::~TDialogueTreeVariableListener() // FUNCTION: SHH
 	ClearAndDelete(m_dTriggerList);
 }
 
-void TDialogueTreeVariableListener::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d3fde0 // The retail XML_Attr<TIDString> inline path leaves an extra initialized temporary.
+void TDialogueTreeVariableListener::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d3fde0
 {
 	f.XML_Attr("VariableName", m_variableName);
 	f.XML_ElementInstanceList(TDialogueTreeTriggerSerializer(), m_dTriggerList, INT_MAX);
@@ -352,7 +352,7 @@ TDialogueTreeTopic::~TDialogueTreeTopic() // FUNCTION: SHH 0x10d40850
 	ClearAndDelete(m_dResponseList);
 }
 
-void TDialogueTreeTopic::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d408d0 // The retail XML_Attr<TIDString> inline path leaves extra initialized temporaries.
+void TDialogueTreeTopic::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d408d0
 {
 	f.XML_Attr("Name", m_topicName);
 	f.XML_Attr("DescriptionTag", m_descriptionTag);
@@ -1959,11 +1959,11 @@ template IInstance* TScriptDefTemplate<IDialogueTreeManager>::CreateDefaultInsta
 template TProperty* TScriptDef::Prop_AddInstPtr<IEntity>(const char*, IInstancePtr<IEntity>&, unsigned short);
 
 // Template instances and compiler-generated functions emitted by the recovered code.
-// STUB: SHH 0x10d495b0 ??$XML_ElementInstanceList@UTDialogueTreeTrigger@@UTDialogueTreeTriggerSerializer@@@TXMLPropertyFormatter@@QAEXABUTDialogueTreeTriggerSerializer@@AAU?$TArray@PAUTDialogueTreeTrigger@@@@H@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x10d49860 ??$XML_ElementInstanceList@UTDialogueTreeResponse@@UTDialogueTreeResponseSerializer@@@TXMLPropertyFormatter@@QAEXABUTDialogueTreeResponseSerializer@@AAU?$TArray@PAUTDialogueTreeResponse@@@@H@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x10d4a090 ??$XML_ElementInstanceList@UTDialogueTreeTopic@@UTDialogueTreeTopicSerializer@@@TXMLPropertyFormatter@@QAEXABUTDialogueTreeTopicSerializer@@AAU?$TArray@PAUTDialogueTreeTopic@@@@H@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x10d4a1f0 ??$XML_ElementInstanceList@UTDialogueTreeConversation@@UTDialogueTreeConversationSerializer@@@TXMLPropertyFormatter@@QAEXABUTDialogueTreeConversationSerializer@@AAU?$TArray@PAUTDialogueTreeConversation@@@@H@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x10d4a350 ??$XML_ElementInstanceList@UTDialogueTreeVariableListener@@UTDialogueTreeVariableListenerSerializer@@@TXMLPropertyFormatter@@QAEXABUTDialogueTreeVariableListenerSerializer@@AAU?$TArray@PAUTDialogueTreeVariableListener@@@@H@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10d495b0 ??$XML_ElementInstanceList@UTDialogueTreeTrigger@@UTDialogueTreeTriggerSerializer@@@TXMLPropertyFormatter@@QAEXABUTDialogueTreeTriggerSerializer@@AAU?$TArray@PAUTDialogueTreeTrigger@@@@H@Z
+// FUNCTION: SHH 0x10d49860 ??$XML_ElementInstanceList@UTDialogueTreeResponse@@UTDialogueTreeResponseSerializer@@@TXMLPropertyFormatter@@QAEXABUTDialogueTreeResponseSerializer@@AAU?$TArray@PAUTDialogueTreeResponse@@@@H@Z
+// FUNCTION: SHH 0x10d4a090 ??$XML_ElementInstanceList@UTDialogueTreeTopic@@UTDialogueTreeTopicSerializer@@@TXMLPropertyFormatter@@QAEXABUTDialogueTreeTopicSerializer@@AAU?$TArray@PAUTDialogueTreeTopic@@@@H@Z
+// FUNCTION: SHH 0x10d4a1f0 ??$XML_ElementInstanceList@UTDialogueTreeConversation@@UTDialogueTreeConversationSerializer@@@TXMLPropertyFormatter@@QAEXABUTDialogueTreeConversationSerializer@@AAU?$TArray@PAUTDialogueTreeConversation@@@@H@Z
+// FUNCTION: SHH 0x10d4a350 ??$XML_ElementInstanceList@UTDialogueTreeVariableListener@@UTDialogueTreeVariableListenerSerializer@@@TXMLPropertyFormatter@@QAEXABUTDialogueTreeVariableListenerSerializer@@AAU?$TArray@PAUTDialogueTreeVariableListener@@@@H@Z
 // FUNCTION: SHH 0x10d4c910 ??$XML_ElementInstanceList@UTDialogueTreeTrigger@@UTDialogueTreeTriggerSerializer@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTriggerSerializer@@AAU?$TArray@PAUTDialogueTreeTrigger@@@@H@Z
 // FUNCTION: SHH 0x10d4ce50 ??$XML_ElementInstanceList@UTDialogueTreeResponse@@UTDialogueTreeResponseSerializer@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeResponseSerializer@@AAU?$TArray@PAUTDialogueTreeResponse@@@@H@Z
 // FUNCTION: SHH 0x10d4d6c0 ??$XML_ElementInstanceList@UTDialogueTreeTopic@@UTDialogueTreeTopicSerializer@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTopicSerializer@@AAU?$TArray@PAUTDialogueTreeTopic@@@@H@Z
@@ -1977,36 +1977,36 @@ template void TXMLPropertyTextStreamWriter::Serialize<TDialogueTreeData>(TXMLPro
 // FUNCTION: SHH 0x10d4d910 ??$XML_ElementInstanceList@UTDialogueTreeTopic@@UTDialogueTreeTopicSerializer@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTopicSerializer@@AAU?$TArray@PAUTDialogueTreeTopic@@@@H@Z
 // FUNCTION: SHH 0x10d4de30 ??$XML_ElementInstanceList@UTDialogueTreeConversation@@UTDialogueTreeConversationSerializer@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeConversationSerializer@@AAU?$TArray@PAUTDialogueTreeConversation@@@@H@Z
 // FUNCTION: SHH 0x10d4e350 ??$XML_ElementInstanceList@UTDialogueTreeVariableListener@@UTDialogueTreeVariableListenerSerializer@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeVariableListenerSerializer@@AAU?$TArray@PAUTDialogueTreeVariableListener@@@@H@Z
-// STUB: SHH 0x10d4cb20 ??$XML_ElementInstanceList@UTDialogueTreeTrigger@@UTDialogueTreeTriggerSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTriggerSerializer@@AAU?$TArray@PAUTDialogueTreeTrigger@@@@H@Z
+// FUNCTION: SHH 0x10d4cb20 ??$XML_ElementInstanceList@UTDialogueTreeTrigger@@UTDialogueTreeTriggerSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTriggerSerializer@@AAU?$TArray@PAUTDialogueTreeTrigger@@@@H@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyTextStreamWriter::XML_ElementInstanceList<TDialogueTreeTrigger, TDialogueTreeTriggerSerializer>(TXMLPropertyFormatter&, TDialogueTreeTriggerSerializer const&, TArray<TDialogueTreeTrigger*>&, int);
-// STUB: SHH 0x10d4cd20 ??$XML_ElementInstanceList@UTDialogueTreeTrigger@@UTDialogueTreeTriggerSerializer@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTriggerSerializer@@AAU?$TArray@PAUTDialogueTreeTrigger@@@@H@Z
+// FUNCTION: SHH 0x10d4cd20 ??$XML_ElementInstanceList@UTDialogueTreeTrigger@@UTDialogueTreeTriggerSerializer@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTriggerSerializer@@AAU?$TArray@PAUTDialogueTreeTrigger@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementInstanceList<TDialogueTreeTrigger, TDialogueTreeTriggerSerializer>(TXMLPropertyFormatter&, TDialogueTreeTriggerSerializer const&, TArray<TDialogueTreeTrigger*>&, int);
-// STUB: SHH 0x10d4d1c0 ??$XML_ElementInstanceList@UTDialogueTreeResponse@@UTDialogueTreeResponseSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeResponseSerializer@@AAU?$TArray@PAUTDialogueTreeResponse@@@@H@Z
+// FUNCTION: SHH 0x10d4d1c0 ??$XML_ElementInstanceList@UTDialogueTreeResponse@@UTDialogueTreeResponseSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeResponseSerializer@@AAU?$TArray@PAUTDialogueTreeResponse@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementInstanceList<TDialogueTreeResponse, TDialogueTreeResponseSerializer>(TXMLPropertyFormatter&, TDialogueTreeResponseSerializer const&, TArray<TDialogueTreeResponse*>&, int);
-// STUB: SHH 0x10d4d3b0 ??$XML_ElementInstanceList@UTDialogueTreeResponse@@UTDialogueTreeResponseSerializer@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeResponseSerializer@@AAU?$TArray@PAUTDialogueTreeResponse@@@@H@Z
+// FUNCTION: SHH 0x10d4d3b0 ??$XML_ElementInstanceList@UTDialogueTreeResponse@@UTDialogueTreeResponseSerializer@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeResponseSerializer@@AAU?$TArray@PAUTDialogueTreeResponse@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementInstanceList<TDialogueTreeResponse, TDialogueTreeResponseSerializer>(TXMLPropertyFormatter&, TDialogueTreeResponseSerializer const&, TArray<TDialogueTreeResponse*>&, int);
-// STUB: SHH 0x10d4da30 ??$XML_ElementInstanceList@UTDialogueTreeTopic@@UTDialogueTreeTopicSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTopicSerializer@@AAU?$TArray@PAUTDialogueTreeTopic@@@@H@Z
+// FUNCTION: SHH 0x10d4da30 ??$XML_ElementInstanceList@UTDialogueTreeTopic@@UTDialogueTreeTopicSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTopicSerializer@@AAU?$TArray@PAUTDialogueTreeTopic@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementInstanceList<TDialogueTreeTopic, TDialogueTreeTopicSerializer>(TXMLPropertyFormatter&, TDialogueTreeTopicSerializer const&, TArray<TDialogueTreeTopic*>&, int);
-// STUB: SHH 0x10d4dc20 ??$XML_ElementInstanceList@UTDialogueTreeTopic@@UTDialogueTreeTopicSerializer@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTopicSerializer@@AAU?$TArray@PAUTDialogueTreeTopic@@@@H@Z
+// FUNCTION: SHH 0x10d4dc20 ??$XML_ElementInstanceList@UTDialogueTreeTopic@@UTDialogueTreeTopicSerializer@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTopicSerializer@@AAU?$TArray@PAUTDialogueTreeTopic@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementInstanceList<TDialogueTreeTopic, TDialogueTreeTopicSerializer>(TXMLPropertyFormatter&, TDialogueTreeTopicSerializer const&, TArray<TDialogueTreeTopic*>&, int);
-// STUB: SHH 0x10d4df50 ??$XML_ElementInstanceList@UTDialogueTreeConversation@@UTDialogueTreeConversationSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeConversationSerializer@@AAU?$TArray@PAUTDialogueTreeConversation@@@@H@Z
+// FUNCTION: SHH 0x10d4df50 ??$XML_ElementInstanceList@UTDialogueTreeConversation@@UTDialogueTreeConversationSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeConversationSerializer@@AAU?$TArray@PAUTDialogueTreeConversation@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementInstanceList<TDialogueTreeConversation, TDialogueTreeConversationSerializer>(TXMLPropertyFormatter&, TDialogueTreeConversationSerializer const&, TArray<TDialogueTreeConversation*>&, int);
-// STUB: SHH 0x10d4e140 ??$XML_ElementInstanceList@UTDialogueTreeConversation@@UTDialogueTreeConversationSerializer@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeConversationSerializer@@AAU?$TArray@PAUTDialogueTreeConversation@@@@H@Z
+// FUNCTION: SHH 0x10d4e140 ??$XML_ElementInstanceList@UTDialogueTreeConversation@@UTDialogueTreeConversationSerializer@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeConversationSerializer@@AAU?$TArray@PAUTDialogueTreeConversation@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementInstanceList<TDialogueTreeConversation, TDialogueTreeConversationSerializer>(TXMLPropertyFormatter&, TDialogueTreeConversationSerializer const&, TArray<TDialogueTreeConversation*>&, int);
-// STUB: SHH 0x10d4e470 ??$XML_ElementInstanceList@UTDialogueTreeVariableListener@@UTDialogueTreeVariableListenerSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeVariableListenerSerializer@@AAU?$TArray@PAUTDialogueTreeVariableListener@@@@H@Z
+// FUNCTION: SHH 0x10d4e470 ??$XML_ElementInstanceList@UTDialogueTreeVariableListener@@UTDialogueTreeVariableListenerSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeVariableListenerSerializer@@AAU?$TArray@PAUTDialogueTreeVariableListener@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementInstanceList<TDialogueTreeVariableListener, TDialogueTreeVariableListenerSerializer>(TXMLPropertyFormatter&, TDialogueTreeVariableListenerSerializer const&, TArray<TDialogueTreeVariableListener*>&, int);
-// STUB: SHH 0x10d4e660 ??$XML_ElementInstanceList@UTDialogueTreeVariableListener@@UTDialogueTreeVariableListenerSerializer@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeVariableListenerSerializer@@AAU?$TArray@PAUTDialogueTreeVariableListener@@@@H@Z
+// FUNCTION: SHH 0x10d4e660 ??$XML_ElementInstanceList@UTDialogueTreeVariableListener@@UTDialogueTreeVariableListenerSerializer@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeVariableListenerSerializer@@AAU?$TArray@PAUTDialogueTreeVariableListener@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementInstanceList<TDialogueTreeVariableListener, TDialogueTreeVariableListenerSerializer>(TXMLPropertyFormatter&, TDialogueTreeVariableListenerSerializer const&, TArray<TDialogueTreeVariableListener*>&, int);
 // FUNCTION: SHH 0x10d4e780 ??$Res_DeserializeBinary@UTDialogueTreeData@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeBinary<TDialogueTreeData>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x10d4ec90 ??$Res_DeserializeText@UTDialogueTreeData@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeText<TDialogueTreeData>(TArchive&, int, TFileName const&, void*);
-// STUB: SHH 0x10d507a0 ??$XML_DeserializeBinary@UTDialogueTreeData@@@TXMLPropertyArchiveHandler@@QAE_NAAUTDialogueTreeData@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10d507a0 ??$XML_DeserializeBinary@UTDialogueTreeData@@@TXMLPropertyArchiveHandler@@QAE_NAAUTDialogueTreeData@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TDialogueTreeData>(TDialogueTreeData&, TArchive&);
 // FUNCTION: SHH 0x10d509f0 ??$XML_DeserializeText@UTDialogueTreeData@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTDialogueTreeData@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TDialogueTreeData>(char const*, TDialogueTreeData&, TArchive&, int, TSaxParserInterface*);
-// STUB: SHH 0x10d50b20 ??$XML_SerializeBinary@UTDialogueTreeData@@@TXMLPropertyArchiveHandler@@QAE_NAAUTDialogueTreeData@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10d50b20 ??$XML_SerializeBinary@UTDialogueTreeData@@@TXMLPropertyArchiveHandler@@QAE_NAAUTDialogueTreeData@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TDialogueTreeData>(TDialogueTreeData&, TArchive&);
 // FUNCTION: SHH 0x10d51ee0 ??$Serialize@UTDialogueTreeData@@@TXMLPropertyFormatter@@AAEXPBDAAUTDialogueTreeData@@AAUTArchive@@@Z
 template void TXMLPropertyFormatter::Serialize<TDialogueTreeData>(char const*, TDialogueTreeData&, TArchive&);

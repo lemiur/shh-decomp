@@ -903,7 +903,7 @@ void TNavMesh::SaveToArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x108adfc0 ?SetLength@?$TArray@UTNMArea@@@@QAEXHABUTNMArea@@@Z
 // FUNCTION: SHH 0x108ae110 ?Expand@?$TArray@UTNMArea@@@@AAEXH@Z
 // FUNCTION: SHH 0x108ae1b0 ?MoveToNewBuffer@?$TArray@UTNMArea@@@@AAEXXZ
-// STUB: SHH 0x108ae230 ??$Destroy@PAUTNMArea@@@opt@@YAXPAUTNMArea@@0@Z // The shared sequence optimizer emits a different copy or destruction loop.
+// FUNCTION: SHH 0x108ae230 ??$Destroy@PAUTNMArea@@@opt@@YAXPAUTNMArea@@0@Z
 // FUNCTION: SHH 0x108ae2b0 ??$WriteArrayHeader@UTNMArea@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTNMArea@@@@@Z
 // FUNCTION: SHH 0x108ae370 ?Add@?$TArray@UTBoundBox@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.
 // FUNCTION: SHH 0x108ae400 ?Add@?$TArray@UTNMFaceSector@@@@QAEXABU1@@Z // The shared insertion differs in its copy and expansion path.

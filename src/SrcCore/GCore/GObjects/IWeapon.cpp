@@ -1883,11 +1883,11 @@ void TWeaponAnimationData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 	f.XML_Attr("Name", m_animationName);
 }
 // STUB: SHH 0x1044b650 ??$XML_ElementList@UTAnimation@TWeaponXMLPreCacher@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@H@Z
-// STUB: SHH 0x1044b920 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyFormatter@@QAEXABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
+// FUNCTION: SHH 0x1044b920 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyFormatter@@QAEXABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
 // FUNCTION: SHH 0x1044bf10 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
 // FUNCTION: SHH 0x1044c000 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
-// STUB: SHH 0x1044c120 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
-// STUB: SHH 0x1044c320 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
+// FUNCTION: SHH 0x1044c120 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
+// FUNCTION: SHH 0x1044c320 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
 // FUNCTION: SHH 0x1044d9b0 ??_G?$TScriptDefTemplate@UIWeapon@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x104410f0 ??0TWeaponComponentAmmo@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10441380 ??0TWeaponComponentEquip@@QAE@ABU0@@Z
@@ -1926,11 +1926,11 @@ template void* TXMLDataLoader::Res_DeserializeBinary<TWeaponXMLPreCacher>(TArchi
 template void* TXMLDataLoader::Res_DeserializeText<TWeaponXMLPreCacher>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x10448340 ??$Deserialize@UIWeapon@@@TXMLPropertyFormatter@@AAEXPBDAAUIWeapon@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<IWeapon>(char const*, IWeapon&, TXMLPropNodeLink const*);
-// STUB: SHH 0x10449440 ??$XML_DeserializeBinary@UIWeapon@@@TXMLPropertyArchiveHandler@@QAE_NAAUIWeapon@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10449440 ??$XML_DeserializeBinary@UIWeapon@@@TXMLPropertyArchiveHandler@@QAE_NAAUIWeapon@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<IWeapon>(IWeapon&, TArchive&);
 // FUNCTION: SHH 0x10449690 ??$XML_DeserializeText@UIWeapon@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUIWeapon@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<IWeapon>(char const*, IWeapon&, TArchive&, int, TSaxParserInterface*);
-// STUB: SHH 0x104497c0 ??$XML_SerializeBinary@UIWeapon@@@TXMLPropertyArchiveHandler@@QAE_NAAUIWeapon@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x104497c0 ??$XML_SerializeBinary@UIWeapon@@@TXMLPropertyArchiveHandler@@QAE_NAAUIWeapon@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<IWeapon>(IWeapon&, TArchive&);
 // STUB: SHH 0x104499a0 ??$XML_DeserializeBinary@UTWeaponXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTWeaponXMLPreCacher@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TWeaponXMLPreCacher>(TWeaponXMLPreCacher&, TArchive&);

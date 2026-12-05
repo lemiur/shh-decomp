@@ -820,7 +820,7 @@ TSpecialFXXMLPreCacher::TWeatherTextures* TSpecialFXXMLPreCacher::TController::o
 }
 
 
-void TSpecialFXXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x101ea390 // Verify the weather list formatter instance.
+void TSpecialFXXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x101ea390
 {
 	TArray<TWeatherTextures*> tempArray;
 	f.XML_ElementInstanceList(TController(), tempArray, INT_MAX);
@@ -6270,9 +6270,9 @@ template void ResourceFree_MeshProperties<TMeshAttachmentInfo>(void*);
 template void ResourceFree_MeshProperties<TMeshCapsuleInfo>(void*);
 // STUB: SHH 0x101e7880 ??$Res_DeserializeBinary@UTSpecialFXXMLPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeBinary<TSpecialFXXMLPreCacher>(TArchive&, int, const TFileName&, void*);
-// STUB: SHH 0x101e8650 ??$XML_DeserializeBinary@UTMeshAttachmentInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshAttachmentInfo@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x101e8650 ??$XML_DeserializeBinary@UTMeshAttachmentInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshAttachmentInfo@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TMeshAttachmentInfo>(TMeshAttachmentInfo&, TArchive&);
-// STUB: SHH 0x101e8d40 ??$XML_DeserializeBinary@UTMeshCapsuleInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshCapsuleInfo@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x101e8d40 ??$XML_DeserializeBinary@UTMeshCapsuleInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshCapsuleInfo@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TMeshCapsuleInfo>(TMeshCapsuleInfo&, TArchive&);
 // STUB: SHH 0x101e9430 ??$XML_DeserializeBinary@UTSpecialFXXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TSpecialFXXMLPreCacher>(TSpecialFXXMLPreCacher&, TArchive&);
@@ -6282,13 +6282,13 @@ template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TSpecialFXXMLPreCa
 template void TXMLPropertyFormatter::Serialize<TMeshAttachmentInfo>(const char*, TMeshAttachmentInfo&, TArchive&);
 // FUNCTION: SHH 0x101e9d60 ??$XML_DeserializeText@UTMeshAttachmentInfo@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTMeshAttachmentInfo@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TMeshAttachmentInfo>(const char*, TMeshAttachmentInfo&, TTextReader&, TSaxParserInterface*);
-// STUB: SHH 0x101e9e50 ??$XML_SerializeBinary@UTMeshAttachmentInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshAttachmentInfo@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x101e9e50 ??$XML_SerializeBinary@UTMeshAttachmentInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshAttachmentInfo@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TMeshAttachmentInfo>(TMeshAttachmentInfo&, TArchive&);
 // FUNCTION: SHH 0x101e9f50 ??$Serialize@UTMeshCapsuleInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTMeshCapsuleInfo@@AAUTArchive@@@Z
 template void TXMLPropertyFormatter::Serialize<TMeshCapsuleInfo>(const char*, TMeshCapsuleInfo&, TArchive&);
 // FUNCTION: SHH 0x101ea060 ??$XML_DeserializeText@UTMeshCapsuleInfo@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTMeshCapsuleInfo@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TMeshCapsuleInfo>(const char*, TMeshCapsuleInfo&, TTextReader&, TSaxParserInterface*);
-// STUB: SHH 0x101ea150 ??$XML_SerializeBinary@UTMeshCapsuleInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshCapsuleInfo@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x101ea150 ??$XML_SerializeBinary@UTMeshCapsuleInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshCapsuleInfo@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TMeshCapsuleInfo>(TMeshCapsuleInfo&, TArchive&);
 // STUB: SHH 0x101ea250 ??$Serialize@UTSpecialFXXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
 template void TXMLPropertyFormatter::Serialize<TSpecialFXXMLPreCacher>(const char*, TSpecialFXXMLPreCacher&, TArchive&);

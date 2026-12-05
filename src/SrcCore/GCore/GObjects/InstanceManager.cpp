@@ -268,7 +268,7 @@ void TInstanceManager::FillScriptDefLookup(TScriptDef* pDef) // FUNCTION: SHH 0x
 		}
 	}
 }
-TScriptDef* TInstanceManager::FindScriptDef(TTypeInfoPrim nRuntimeID) // STUB: SHH 0x103114f0 // Frame 4 bytes short: THash<T>::Find (StdHash.h) is not retail's body (retail calls the iterator constructor).
+TScriptDef* TInstanceManager::FindScriptDef(TTypeInfoPrim nRuntimeID) // FUNCTION: SHH 0x103114f0
 {
 	if (nRuntimeID != TTypeInfoPrim())
 	{

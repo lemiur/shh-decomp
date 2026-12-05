@@ -60,7 +60,7 @@ inline TXMLPropertyFormatter::TXMLPropertyFormatter(TArchive& archive)
 
 
 template <class T>
-bool TXMLPropertyArchiveHandler::XML_SerializeBinary(T& data, TArchive& archive)
+inline bool TXMLPropertyArchiveHandler::XML_SerializeBinary(T& data, TArchive& archive)
 {
 	ASSERT(!archive.IsReading());
 	int magic = XML_BINARY_MAGIC_NUMBER;

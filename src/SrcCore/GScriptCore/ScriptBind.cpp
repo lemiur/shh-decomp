@@ -622,7 +622,7 @@ TInteractiveMeshScriptBind::TInteractiveMeshScriptBind() // FUNCTION: SHH 0x1119
 
 }
 
-void TInteractiveMeshScriptBind::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x11190ef0 // The XML_ChildValueList template body and retail frame are open.
+void TInteractiveMeshScriptBind::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x11190ef0
 {
 	f.XML_Attr("SequenceName", m_idsSequenceName);
 	f.XML_ChildValueList("BindName", m_dBindName);
@@ -778,23 +778,23 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TInteractiveMeshScri
 
 // STUB: SHH 0x11191f10 ??$XML_Deserialize@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@_N@Z // The current XML templates do not emit the retail symbol.
 // STUB: SHH 0x11192cd0 ??$XML_Deserialize@UTScriptBindSystem@@@TXMLDataLoader@@SA_NPBDAAUTScriptBindSystem@@ABUTFileName@@_N@Z // The current XML templates do not emit the retail symbol.
-// STUB: SHH 0x11193a90 ??$XML_SerializeBinary@UTScriptBindSystem@@@TXMLDataLoader@@SA_NAAUTScriptBindSystem@@ABUTFileName@@@Z // The shared XML template still differs in its inlined serialization and frame.
+// FUNCTION: SHH 0x11193a90 ??$XML_SerializeBinary@UTScriptBindSystem@@@TXMLDataLoader@@SA_NAAUTScriptBindSystem@@ABUTFileName@@@Z
 template bool TXMLDataLoader::XML_SerializeBinary<TScriptBindSystem>(TScriptBindSystem&, const TFileName&);
-// STUB: SHH 0x111948e0 ??$Res_DeserializeBinary@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The shared XML template still differs in its inlined serialization and frame.
+// FUNCTION: SHH 0x111948e0 ??$Res_DeserializeBinary@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeBinary<TInteractiveMeshScriptBindsXML>(TArchive&, int, const TFileName&, void*);
 // FUNCTION: SHH 0x11194e00 ??$Res_DeserializeText@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The current XML templates do not emit the retail symbol.
 template void* TXMLDataLoader::Res_DeserializeText<TInteractiveMeshScriptBindsXML>(TArchive&, int, TFileName const&, void*);
-// STUB: SHH 0x11195330 ??$Res_DeserializeBinary@UTScriptBindSystem@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The shared XML template still differs in its inlined serialization and frame.
+// FUNCTION: SHH 0x11195330 ??$Res_DeserializeBinary@UTScriptBindSystem@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeBinary<TScriptBindSystem>(TArchive&, int, const TFileName&, void*);
 // FUNCTION: SHH 0x11195890 ??$Res_DeserializeText@UTScriptBindSystem@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The current XML templates do not emit the retail symbol.
 template void* TXMLDataLoader::Res_DeserializeText<TScriptBindSystem>(TArchive&, int, TFileName const&, void*);
-// STUB: SHH 0x11195dc0 ??$XML_SerializeBinary@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTScriptBindSystem@@AAUTArchive@@@Z // The shared XML template still differs in its inlined serialization and frame.
+// FUNCTION: SHH 0x11195dc0 ??$XML_SerializeBinary@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTScriptBindSystem@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TScriptBindSystem>(TScriptBindSystem&, TArchive&);
-// STUB: SHH 0x11196c30 ??$XML_DeserializeBinary@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInteractiveMeshScriptBindsXML@@AAUTArchive@@@Z // The shared XML template still differs in its inlined serialization and frame.
+// FUNCTION: SHH 0x11196c30 ??$XML_DeserializeBinary@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInteractiveMeshScriptBindsXML@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TInteractiveMeshScriptBindsXML>(TInteractiveMeshScriptBindsXML&, TArchive&);
 // FUNCTION: SHH 0x11196e80 ??$XML_DeserializeText@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInteractiveMeshScriptBindsXML@@AAUTArchive@@HPAUTSaxParserInterface@@@Z // The current XML templates do not emit the retail symbol.
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TInteractiveMeshScriptBindsXML>(char const*, TInteractiveMeshScriptBindsXML&, TArchive&, int, TSaxParserInterface*);
-// STUB: SHH 0x11196fb0 ??$XML_DeserializeBinary@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTScriptBindSystem@@AAUTArchive@@@Z // The shared XML template still differs in its inlined serialization and frame.
+// FUNCTION: SHH 0x11196fb0 ??$XML_DeserializeBinary@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTScriptBindSystem@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TScriptBindSystem>(TScriptBindSystem&, TArchive&);
 // FUNCTION: SHH 0x11197200 ??$XML_DeserializeText@UTScriptBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTScriptBindSystem@@AAUTArchive@@HPAUTSaxParserInterface@@@Z // The current XML templates do not emit the retail symbol.
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TScriptBindSystem>(char const*, TScriptBindSystem&, TArchive&, int, TSaxParserInterface*);

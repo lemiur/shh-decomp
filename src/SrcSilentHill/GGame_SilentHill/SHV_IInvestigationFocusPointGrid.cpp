@@ -434,7 +434,7 @@ template void TArray<TXML2DGridLocation>::Add<TXML2DGridLocation const*>(TXML2DG
 
 // FUNCTION: SHH 0x10e64650 ??1TXMLFocusPointref@@QAE@XZ
 // FUNCTION: SHH 0x10e64950 ??$XML_Element@UTXML2DGridLocation@@@TXMLPropertyFormatter@@QAEXPBDAAUTXML2DGridLocation@@00@Z
-// STUB: SHH 0x10e64b00 ??$XML_ElementList@UTXML2DGridLocation@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXML2DGridLocation@@@@H@Z // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
+// FUNCTION: SHH 0x10e64b00 ??$XML_ElementList@UTXML2DGridLocation@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXML2DGridLocation@@@@H@Z
 // FUNCTION: SHH 0x10e64ce0 ??$XML_ElementList@UTXMLFocusPointref@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLFocusPointref@@@@H@Z
 // FUNCTION: SHH 0x10e64ee0 ??$XML_ElementList@UTMXLFocusPointBlock@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMXLFocusPointBlock@@@@H@Z
 // FUNCTION: SHH 0x10e650e0 ??0TXMLFocusPointref@@QAE@ABU0@@Z

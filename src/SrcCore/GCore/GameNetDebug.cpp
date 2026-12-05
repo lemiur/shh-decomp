@@ -1215,9 +1215,9 @@ int TGameNetDebugServer::GetAssetType(const TString& assetName) // FUNCTION: SHH
 #include "IMesh.h"
 #include "StdRTTI.h"
 
-// STUB: SHH 0x1020a190 ?Remove@?$TSList@UTString@@@@QAE?AUiterator@1@U21@@Z // The explicit instance still needs a completed retail byte comparison.
+// FUNCTION: SHH 0x1020a190 ?Remove@?$TSList@UTString@@@@QAE?AUiterator@1@U21@@Z
 template TSList<TString>::iterator TSList<TString>::Remove(TSList<TString>::iterator);
-// STUB: SHH 0x1020a400 ?Remove@?$TSList@PAUTGameNetDebugAttachedClient@@@@QAE?AUiterator@1@U21@@Z // The explicit instance still needs a completed retail byte comparison.
+// FUNCTION: SHH 0x1020a400 ?Remove@?$TSList@PAUTGameNetDebugAttachedClient@@@@QAE?AUiterator@1@U21@@Z
 template TSList<TGameNetDebugAttachedClient*>::iterator TSList<TGameNetDebugAttachedClient*>::Remove(TSList<TGameNetDebugAttachedClient*>::iterator);
 
 // FUNCTION: SHH 0x1020a0c0 ??1?$TSList@UTString@@@@QAE@XZ

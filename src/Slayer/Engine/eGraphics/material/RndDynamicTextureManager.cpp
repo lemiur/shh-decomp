@@ -321,7 +321,7 @@ void TRndDynamicTextureManager::OnMapUnload() // FUNCTION: SHH 0x1106b7e0
 // FUNCTION: SHH 0x1106cee0 ?SetDivisor@?$THash@PAUTRndDynamicTexture@@@@QAEXI@Z
 // FUNCTION: SHH 0x1106d0c0 ?Insert@?$THash@PAUTRndDynamicTexture@@@@QAE_NIPAUTRndDynamicTexture@@@Z
 // FUNCTION: SHH 0x1106d150 ?Contains@?$THash@PAUTRndDynamicTexture@@@@QAE_NI@Z
-// STUB: SHH 0x1106d1d0 ?Find@?$THash@PAUTRndDynamicTexture@@@@QAEPAUTRndDynamicTexture@@I@Z // Recover the hash lookup's return path and iterator temporary.
+// FUNCTION: SHH 0x1106d1d0 ?Find@?$THash@PAUTRndDynamicTexture@@@@QAEPAUTRndDynamicTexture@@I@Z
 // FUNCTION: SHH 0x1106d260 ?Remove@?$THash@PAUTRndDynamicTexture@@@@QAE_NI@Z
 // FUNCTION: SHH 0x1106d320 ?Clear@?$THash@PAUTRndDynamicTexture@@@@QAEXXZ
 // FUNCTION: SHH 0x1106d3c0 ?FindItem@?$THash@PAUTRndDynamicTexture@@@@QBE?AUiterator@1@I@Z

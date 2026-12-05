@@ -5499,7 +5499,7 @@ template void TXMLPropertyFormatter::XML_Element<TQuat>(char const*, TQuat&, cha
 template void TXMLPropertyFormatter::XML_Element<TAxisAngle>(char const*, TAxisAngle&, char const*, char const*);
 // FUNCTION: SHH 0x102e96a0 ??$XML_ElementList@UTMeshPart@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList<IWoundManager::TWoundXML::TMeshPart>(char const*, TArray<IWoundManager::TWoundXML::TMeshPart>&, int);
-// STUB: SHH 0x102eaae0 ??$XML_SerializeBinary@UTWoundXML@IWoundManager@@@TXMLDataLoader@@SA_NAAUTWoundXML@IWoundManager@@ABUTFileName@@@Z
+// FUNCTION: SHH 0x102eaae0 ??$XML_SerializeBinary@UTWoundXML@IWoundManager@@@TXMLDataLoader@@SA_NAAUTWoundXML@IWoundManager@@ABUTFileName@@@Z
 template bool TXMLDataLoader::XML_SerializeBinary<IWoundManager::TWoundXML>(IWoundManager::TWoundXML&, TFileName const&);
 // STUB: SHH 0x102ed6f0 ??$XML_Element@UTQuat@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTQuat@@11@Z
 template void TXMLPropertyTextStreamWriter::XML_Element<TQuat>(TXMLPropertyFormatter&, char const*, TQuat&, char const*, char const*);
@@ -5517,9 +5517,9 @@ template void TXMLPropertyBinaryStreamWriter::XML_ChildValueList<TIDString>(TXML
 template void* TXMLDataLoader::Res_DeserializeBinary<IWoundManager::TWoundXML>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x102f2cb0 ??$Res_DeserializeText@UTWoundXML@IWoundManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeText<IWoundManager::TWoundXML>(TArchive&, int, TFileName const&, void*);
-// STUB: SHH 0x102f31e0 ??$XML_SerializeBinary@UTWoundXML@IWoundManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTWoundXML@IWoundManager@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x102f31e0 ??$XML_SerializeBinary@UTWoundXML@IWoundManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTWoundXML@IWoundManager@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<IWoundManager::TWoundXML>(IWoundManager::TWoundXML&, TArchive&);
-// STUB: SHH 0x102fa1b0 ??$XML_DeserializeBinary@UTWoundXML@IWoundManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTWoundXML@IWoundManager@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x102fa1b0 ??$XML_DeserializeBinary@UTWoundXML@IWoundManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTWoundXML@IWoundManager@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<IWoundManager::TWoundXML>(IWoundManager::TWoundXML&, TArchive&);
 // FUNCTION: SHH 0x102fa400 ??$XML_DeserializeText@UTWoundXML@IWoundManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTWoundXML@IWoundManager@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<IWoundManager::TWoundXML>(char const*, IWoundManager::TWoundXML&, TArchive&, int, TSaxParserInterface*);

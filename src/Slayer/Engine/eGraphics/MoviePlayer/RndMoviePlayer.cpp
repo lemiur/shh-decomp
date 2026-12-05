@@ -1199,7 +1199,7 @@ TRndMoviePlayer::TRndMoviePlayer() // FUNCTION: SHH 0x11178000
 
 
 }
-TRndMoviePlayer::~TRndMoviePlayer() // STUB: SHH 0x11178190 // The teardown body has the same length. The list helper expansion reserves an extra stack slot.
+TRndMoviePlayer::~TRndMoviePlayer() // FUNCTION: SHH 0x11178190
 {
 	ASSERT(m_pPlatformSpecficDataList->Contains(m_pPlatformSpecficData));
 	m_pPlatformSpecficDataList->Remove(m_pPlatformSpecficData);
@@ -1564,12 +1564,12 @@ void TRndMoviePlayer::FreeGlobals() // FUNCTION: SHH 0x111788d0
 
 // Out-of-line instances owned by this object.
 // FUNCTION: SHH 0x11179c60 ?Clear@?$TSList@PAUTRndMoviePlayerPlatformSpecificData@@@@QAEXXZ
-// STUB: SHH 0x11179cd0 ?Remove@?$TSList@PAUTRndMoviePlayerPlatformSpecificData@@@@QAE?AUiterator@1@ABQAUTRndMoviePlayerPlatformSpecificData@@@Z // The shared TSList removal has a different inlined node-search or iterator frame.
+// FUNCTION: SHH 0x11179cd0 ?Remove@?$TSList@PAUTRndMoviePlayerPlatformSpecificData@@@@QAE?AUiterator@1@ABQAUTRndMoviePlayerPlatformSpecificData@@@Z
 // STUB: SHH 0x11179d50 ?PushBack@?$TSList@PAUTRndMoviePlayerPlatformSpecificData@@@@QAEXABQAUTRndMoviePlayerPlatformSpecificData@@@Z // The platform-list push is owned by the unrecovered movie update path.
 // FUNCTION: SHH 0x11179de0 ?Clear@?$TSList@PAUTRndMoviePlayer@@@@QAEXXZ
-// STUB: SHH 0x11179e50 ?Remove@?$TSList@PAUTRndMoviePlayer@@@@QAE?AUiterator@1@ABQAUTRndMoviePlayer@@@Z // The shared TSList removal has a different inlined node-search or iterator frame.
+// FUNCTION: SHH 0x11179e50 ?Remove@?$TSList@PAUTRndMoviePlayer@@@@QAE?AUiterator@1@ABQAUTRndMoviePlayer@@@Z
 // FUNCTION: SHH 0x11179ed0 ?PushBack@?$TSList@PAUTRndMoviePlayer@@@@QAEXABQAUTRndMoviePlayer@@@Z
 // FUNCTION: SHH 0x11179f60 ?Clear@?$TSList@PAUTRndTexture@@@@QAEXXZ
 // FUNCTION: SHH 0x11179fd0 ?PushBack@?$TSList@PAUTRndTexture@@@@QAEXABQAUTRndTexture@@@Z
-// STUB: SHH 0x1117a060 ?Remove@?$TSList@PAUTRndMoviePlayerPlatformSpecificData@@@@QAE?AUiterator@1@U21@@Z // The shared TSList removal has a different inlined node-search or iterator frame.
-// STUB: SHH 0x1117a170 ?Remove@?$TSList@PAUTRndMoviePlayer@@@@QAE?AUiterator@1@U21@@Z // The shared TSList removal has a different inlined node-search or iterator frame.
+// FUNCTION: SHH 0x1117a060 ?Remove@?$TSList@PAUTRndMoviePlayerPlatformSpecificData@@@@QAE?AUiterator@1@U21@@Z
+// FUNCTION: SHH 0x1117a170 ?Remove@?$TSList@PAUTRndMoviePlayer@@@@QAE?AUiterator@1@U21@@Z

@@ -139,7 +139,7 @@ void TCoreProperty_Object::SerializeItem(TArchive& aArchive, void* aPropertyData
 
 }
 
-void TCoreProperty_Object::UpdateRefLinks(void* const aPropertyDataPtr, THash<unsigned char*>& aRefLinkHash, int nRefType) // STUB: SHH 0x10322b20 // Retail reserves a larger frame around the hash lookup and unwind data.
+void TCoreProperty_Object::UpdateRefLinks(void* const aPropertyDataPtr, THash<unsigned char*>& aRefLinkHash, int nRefType) // FUNCTION: SHH 0x10322b20
 {
 	if (nRefType == 1)
 	{
@@ -302,7 +302,7 @@ template TArray<IInstancePtr<IInstance> >& TPropertyTemplateBase<TCoreProperty_O
 template IInstancePtr<IInstance>& TPropertyTemplateBase<TCoreProperty_Object, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::GetData(void* const, short) const;
 // FUNCTION: SHH 0x10324640 ?IsEqualItem@?$TPropertyTemplateBase@UTCoreProperty_Object@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
 template bool TPropertyTemplateBase<TCoreProperty_Object, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::IsEqualItem(void*, TProperty*, void*, void*, short);
-// STUB: SHH 0x10324840 ?Find@?$THash@PAE@@QAEPAEI@Z // The shared lookup emits a different iterator comparison and return sequence.
+// FUNCTION: SHH 0x10324840 ?Find@?$THash@PAE@@QAEPAEI@Z
 template unsigned char* THash<unsigned char*>::Find(unsigned int);
 // FUNCTION: SHH 0x103248d0 ??$rtti_cast@UTCoreProperty_Object@@@@YAPAUTCoreProperty_Object@@PAUTRTTI@@@Z
 template TCoreProperty_Object* rtti_cast<TCoreProperty_Object>(TRTTI*);

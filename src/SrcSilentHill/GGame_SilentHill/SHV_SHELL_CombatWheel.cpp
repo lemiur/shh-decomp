@@ -251,7 +251,7 @@ _UI::TUICombatWheelScript::TUICombatWheelScript(TUISilentHillScriptInterface* pM
 {
 }
 
-_UI::TUICombatWheelScript::~TUICombatWheelScript() // STUB: SHH 0x10d862e0
+_UI::TUICombatWheelScript::~TUICombatWheelScript() // FUNCTION: SHH 0x10d862e0
 {
 	if (m_pInspectItem)
 	{
@@ -729,7 +729,7 @@ bool _UI::TUICombatWheelScript::IsFlashlightAvailable() // FUNCTION: SHH 0x10d87
 	return false;
 }
 
-bool _UI::TUICombatWheelScript::IsRadioAvailable() // STUB: SHH 0x10d87fd0
+bool _UI::TUICombatWheelScript::IsRadioAvailable() // FUNCTION: SHH 0x10d87fd0
 {
 	TVariableDefinition variableDef;
 
@@ -1110,6 +1110,6 @@ template _UI::TUINonLocalizedTextScreenItem* rtti_cast<_UI::TUINonLocalizedTextS
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10d8c2f0 ??1IInvestigationFocusState@@QAE@XZ
-// STUB: SHH 0x10d8c560 ?GetTitleTextTag@TWeaponComponentSHVInfo@@QBE?AUTIDString@@XZ
-// STUB: SHH 0x10d8c5b0 ?GetDescriptionTextTag@TWeaponComponentSHVInfo@@QBE?AUTIDString@@XZ
-// STUB: SHH 0x10d8cb20 ??$rtti_cast@UTWeaponComponentSHVInfo@@@@YAPAUTWeaponComponentSHVInfo@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x10d8c560 ?GetTitleTextTag@TWeaponComponentSHVInfo@@QBE?AUTIDString@@XZ
+// FUNCTION: SHH 0x10d8c5b0 ?GetDescriptionTextTag@TWeaponComponentSHVInfo@@QBE?AUTIDString@@XZ
+// FUNCTION: SHH 0x10d8cb20 ??$rtti_cast@UTWeaponComponentSHVInfo@@@@YAPAUTWeaponComponentSHVInfo@@PAUTRTTI@@@Z
