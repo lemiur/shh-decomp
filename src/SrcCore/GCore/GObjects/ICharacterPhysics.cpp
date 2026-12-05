@@ -1397,7 +1397,7 @@ float ICharacter::GetBoundHeight(int boundHandle) const // STUB: SHH 0x1056c420
 	TVector ep2;
 	m_worldCollisionRep->GetBoundEndPoint2(boundHandle, ep2);
 	if (GetBoundType(boundHandle) == BOUND_TYPE_CAPSULE)
-		return (ep2 - ep1).Length() + GetBoundRadius(boundHandle) * 2.0;
+		return (ep2 - ep1).Length() + 2.0 * GetBoundRadius(boundHandle);
 	return (ep2 - ep1).Length();
 
 
@@ -2547,14 +2547,14 @@ void ICharacter::SetRigidBodiesKeyframed(bool Keyframed) // STUB: SHH 0x10570950
 {
 	if (m_physicsRep)
 	{
-		const TArray<physics::TRigidBody*>& bodies = m_physicsRep->GetRigidBodies();
-		int numBodies = bodies.Length();
-		for (int i = 0; i < numBodies; ++i)
+		const TArray<physics::TRigidBody*>& rigidBodies = m_physicsRep->GetRigidBodies();
+		int numRigidBodies = rigidBodies.Length();
+		for (int i = 0; i < numRigidBodies; ++i)
 		{
 			if (Keyframed)
-				bodies[i]->SetMotionType(physics::TRigidBodyProps::Keyframed);
+				rigidBodies[i]->SetMotionType(physics::TRigidBodyProps::Keyframed);
 			else
-				bodies[i]->SetMotionType(physics::TRigidBodyProps::Dynamic);
+				rigidBodies[i]->SetMotionType(physics::TRigidBodyProps::Dynamic);
 		}
 	}
 }

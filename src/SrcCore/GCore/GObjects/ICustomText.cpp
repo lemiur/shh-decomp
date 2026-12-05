@@ -8,8 +8,8 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 // GLOBAL: SHH 0x11a92124
 TArray<const char*> g_FontNameMessages;
-
-
+#include "TInstRenderData.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -140,13 +140,13 @@ void TFontData::PreCacheTextures() // STUB: SHH 0x10284d00 // The TFileName life
 {
 	for (int i = 0; i < m_textures.Length(); ++i)
 	{
-		TString textureName = m_textures[i].m_fontName; // The retail code copies the name before building the path.
-		TString texturePath("Interfc\\fonts\\");
-		texturePath += m_textures[i].m_fontName;
-		TFileName fileName(texturePath, LOWERCASE);
-		StdGetInterface()->base.pIF->Res()->PreCache(fileName, RESOURCETYPE_TEXTURE, 0);
+		TString name = m_textures[i].m_fontName;
+		TString strTexture("Interfc\\fonts\\");
+		strTexture += m_textures[i].m_fontName;
+		StdGetInterface()->base.pIF->pRes->PreCache(static_cast<const TFileName&>(strTexture), RESOURCETYPE_TEXTURE, 0);
 	}
 }
+
 void TFontData::CalculateUVs() // FUNCTION: SHH 0x10284e00
 {
 
@@ -658,32 +658,32 @@ void ICustomTextManager::SlayEd_Init() // FUNCTION: SHH 0x102867b0
 
 
 
-// void ICustomTextManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10286b00 // The editor draw list construction remains to be reconstructed.
+void ICustomTextManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10286b00
+{
+	Parent::SlayEd_QueryDrawInfo(dList);
+	dList.Add(new TInstRenderDataSprite("Director", 32.0f));
+}
 
 
 
 
 
 
+void ICustomTextManager::PreCache() // STUB: SHH 0x10286c20
+{
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+		IStandard->base.pIF->pRes->QueryResourceExists(static_cast<const TFileName&>("customtext"), RESOURCETYPE_BINARY_XML))
+		IStandard->base.pIF->pRes->PreCache(static_cast<const TFileName&>("customtext"), RESOURCETYPE_BINARY_XML, 0);
+	else
+		IStandard->base.pIF->pRes->PreCache(static_cast<const TFileName&>("customtext"), RESOURCETYPE_XML, 0);
 
-
-
-
-// void ICustomTextManager::PreCache() // STUB: SHH 0x10286c20 // The font and texture precache loop remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	LoadFontData();
+	for (int i = 0, count = m_fonts.Length(); i < count; ++i)
+	{
+		TFontData& font = m_fonts[i];
+		font.PreCacheTextures();
+	}
+}
 
 
 

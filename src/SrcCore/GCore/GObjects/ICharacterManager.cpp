@@ -2370,7 +2370,7 @@ void TSpawnLocation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObje
 void TCharacterTemplate::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // STUB: SHH 0x10264d60 // The editor link and property calls agree, but the character presence test and the temporaries still differ.
 {
 	dList.Add(new TInstRenderDataLink(pObject, m_pCharacter, TRGB(0.7f, 0.0f, 0.0f), true, 1.0f, false));
-	if (!!m_pCharacter)
+	if (m_pCharacter != NULL)
 	{
 		m_triggerThrottle.SlayEd_QueryDrawInfo(dList, m_pCharacter);
 		m_postSpawnSettings.SlayEd_QueryDrawInfo(dList, m_pCharacter);
