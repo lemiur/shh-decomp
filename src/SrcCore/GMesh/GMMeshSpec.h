@@ -23,7 +23,7 @@ struct TGMMeshSpec {
 		m_ragdollName = 0;
 	}
 	void GetResourceLockName(TFileName& name) const; // gmmesh.cpp:130
-	bool AcceptFileRemap(TFileName& remap); // gmmeshspec.h:39
+	bool AcceptFileRemap(TFileName& remap) { m_file.Set(remap); return true; } // gmmeshspec.h:39
 	bool operator==(const TGMMeshSpec& rhs) const; // gmmeshspec.h:46
 	void Set(const TGMMeshSpec& copy); // gmmeshspec.h:50
 	TGMMeshSpec& operator=(const TGMMeshSpec& copy) // gmmeshspec.h:58
