@@ -4,10 +4,10 @@
 
 template bool const& TArray<bool>::At(int)const ;
 
-// STUB: SHH 0x10693c60 ??1?$TMap@I_N@@QAE@XZ // The implicit destructor needs the original sensor-map lifetime to emit its body.
-
+// FUNCTION: SHH 0x10693c60 ??1?$TMap@I_N@@QAE@XZ // The implicit destructor needs the original sensor-map lifetime to emit its body.
+// include: c:\slayer\PC\SrcCore\GCore\GObjects
 #include "AISensorSeeCharacter.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "GObjects/GO.h"
 #include "AISensorMgr.h"
 #include "AIWorkingMemory.h"
@@ -31,7 +31,7 @@ template bool const& TArray<bool>::At(int)const ;
 
 
 
-TAISensorSeeCharacter::TAISensorSeeCharacter() // STUB: SHH 0x10692900
+TAISensorSeeCharacter::TAISensorSeeCharacter() // FUNCTION: SHH 0x10692900
 	: m_bUseFOV(false)
 {
 	m_bUseFOV = true;
@@ -48,12 +48,12 @@ TAISensorSeeCharacter::TAISensorSeeCharacter() // STUB: SHH 0x10692900
 
 
 
-void TAISensorSeeCharacter::Save() // STUB: SHH 0x106929b0
+void TAISensorSeeCharacter::Save() // FUNCTION: SHH 0x106929b0
 {
 
 }
 
-void TAISensorSeeCharacter::Load() // STUB: SHH 0x106929c0
+void TAISensorSeeCharacter::Load() // FUNCTION: SHH 0x106929c0
 {
 
 }
@@ -67,7 +67,7 @@ void TAISensorSeeCharacter::Load() // STUB: SHH 0x106929c0
 
 
 
-float TAISensorSeeCharacter::GetSenseDistSq(float fStimRadius) // STUB: SHH 0x106929d0
+float TAISensorSeeCharacter::GetSenseDistSq(float fStimRadius) // FUNCTION: SHH 0x106929d0
 {
 	float fSenseDist = m_pAI->GetSightRange() + fStimRadius;
 	fSenseDist *= fSenseDist;
@@ -82,7 +82,7 @@ float TAISensorSeeCharacter::GetSenseDistSq(float fStimRadius) // STUB: SHH 0x10
 
 
 
-TAIWMFact* TAISensorSeeCharacter::CreateWorkingMemoryFact(TAIStimulusRecord* pStimRecord) // STUB: SHH 0x10692a20
+TAIWMFact* TAISensorSeeCharacter::CreateWorkingMemoryFact(TAIStimulusRecord* pStimRecord) // FUNCTION: SHH 0x10692a20
 {
 
 	TAIWMFact* pFact = 0;
@@ -157,7 +157,7 @@ float TAISensorSeeCharacter::IncreaseStimulation(float fCurrentStim, float fRate
 
 
 
-float TAISensorSeeCharacter::DecreaseStimulation(float fCurrentStim, TAIDB_StimulusRecord* pStimulus) // STUB: SHH 0x10692c40
+float TAISensorSeeCharacter::DecreaseStimulation(float fCurrentStim, TAIDB_StimulusRecord* pStimulus) // FUNCTION: SHH 0x10692c40
 {
 
 
@@ -177,7 +177,7 @@ float TAISensorSeeCharacter::DecreaseStimulation(float fCurrentStim, TAIDB_Stimu
 
 
 
-void TAISensorSeeCharacter::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList) // STUB: SHH 0x10692c80
+void TAISensorSeeCharacter::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList) // FUNCTION: SHH 0x10692c80
 {
 	if (!pFactList)
 	{
@@ -440,6 +440,6 @@ bool TAISensorSeeCharacter::CheckVisibility(const TVector& vMyPos, float fSeeDis
 
 
 
-// STUB: SHH 0x10693c20 ??_ETAISensorSeeCharacter@@UAEPAXI@Z
+// FUNCTION: SHH 0x10693c20 ??_ETAISensorSeeCharacter@@UAEPAXI@Z
 
-// STUB: SHH 0x10693cc0 ??1TAISensorSeeCharacter@@UAE@XZ
+// FUNCTION: SHH 0x10693cc0 ??1TAISensorSeeCharacter@@UAE@XZ

@@ -107,7 +107,7 @@ void TAISensorMgr::Terminate() // FUNCTION: SHH 0x1060aa50
 
 
 
-TAISensorBase* TAISensorMgr::AddAISensor(EAISensorType eSensorType) // STUB: SHH 0x1060aae0
+TAISensorBase* TAISensorMgr::AddAISensor(EAISensorType eSensorType) // FUNCTION: SHH 0x1060aae0
 {
 
 
@@ -246,7 +246,7 @@ TAISensorBase* TAISensorMgr::FindSensor(EAISensorType eSensorType) // FUNCTION: 
 
 
 
-bool TAISensorMgr::UpdateSensors(bool bUpdateDistributedSensors) // STUB: SHH 0x1060aed0
+bool TAISensorMgr::UpdateSensors(bool bUpdateDistributedSensors) // FUNCTION: SHH 0x1060aed0
 {
 	TAISensorBase* pSensor;
 	float fUpdateRate;
@@ -462,4 +462,4 @@ void TAISensorMgr::IncrementRayCastCount() // FUNCTION: SHH 0x1060b260
 
 
 
-// STUB: SHH 0x1060b4e0 ??_ETAISensorMgr@@UAEPAXI@Z
+// FUNCTION: SHH 0x1060b4e0 ??_ETAISensorMgr@@UAEPAXI@Z
