@@ -5,12 +5,12 @@
 #include "../material/RndMaterial_Particle.h"
 #include "../Scene/RndScene.h"
 #include "../../../Standard/StdMem_Track.h"
-
+#include "../Geometry/RndParticleGeom.h"
 // GLOBAL: SHH 0x11e97e5c
 TMatrix4* TRainParticles::s_particleGrid;
 // GLOBAL: SHH 0x11e97e60
 TRainParticleSystem* s_pRainParticleSystem;
-
+#include "../VisualHints/RndVisualHint_RainSplash.h"
 
 
 
@@ -524,24 +524,24 @@ void TRndWeatherRain::OnMapUnload() // FUNCTION: SHH 0x11183d90
 }
 
 
-void TRndWeatherRain::OnMapLoad() // STUB: SHH 0x11183e00 // The immediate-geometry stream format and rain material registration remain incomplete.
+void TRndWeatherRain::OnMapLoad() // STUB: SHH 0x11183e00 // 352/352B (99.4%): TRndImmGeometry base is 4 bytes shorter (m_fadeMult at +0x334 vs retail +0x338).
 {
-	// The rain immediate-geometry stream registration needs recovery.
+	TRndParticleGeom* pRenderable = TRndParticleGeom::Create(m_pMaterial, false, false);
+	pRenderable->GetStream(IMMSTREAM_CONTROL).SetElementCount(704);
+	pRenderable->SetFadeMult(1.2f);
+	pRenderable->SetBrightness(4.0f);
+	pRenderable->SetTexture(m_rainDropDiffuseTexture);
+	pRenderable->SetNormalMap(m_rainDropNormalTexture);
 
+	pRenderable->VisualHintPersist_WeatherData(TVector(0.0f, 0.0f, 0.0f), TVector2(0.0f, 0.0f));
+	pRenderable->SetRenderPassHint_PostBackBufferBlur();
 
+	m_pOcclusionHint = static_cast<TRndVisualHintP_WeatherData*>(pRenderable->m_visualHints[0].GetFirstHintOfType(RND_VISUALHINT_WEATHER_DATA, RND_VISUALHINTLIFE_PERSISTENT));
 
+	s_pRainParticleSystem->Reset();
+	m_pParticleMaterial->SetRenderable(pRenderable);
 
-
-
-
-
-
-
-
-
-
-
-
+	m_splash.OnMapLoad();
 
 
 
@@ -679,35 +679,35 @@ bool TRndWeatherRain::Tick(const TMatrix4& cameraMatrix, float elapsedTime) // S
 
 
 
-void TRndWeatherRain::SetTextures(TResource<TRndTexture>& diffuse, TResource<TRndTexture>& normal, TResource<TRndTexture>& splash) // STUB: SHH 0x11184350 // Texture-resource ownership and normal-map updates remain incomplete.
+void TRndWeatherRain::SetTextures(TResource<TRndTexture>& diffuse, TResource<TRndTexture>& normal, TResource<TRndTexture>& splash) // FUNCTION: SHH 0x11184350
 {
-	// The resource ownership and normal-map update path needs recovery.
+	m_splash.SetTexture(splash);
+	m_rainDropDiffuseTexture = diffuse;
+	m_rainDropNormalTexture = normal;
 
+	if (m_pMaterial.IsPtrValid())
+	{
+		m_pMaterial->SetTexture(0, m_rainDropDiffuseTexture);
+	}
+	else
+	{
+		Warning(WARNING_Programming, "trying to set rain texture without Init having been called first");
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pParticleMaterial)
+	{
+		TRndParticleGeom* particleGeometry = static_cast<TRndParticleGeom*>(m_pParticleMaterial->m_pRenderable);
+		if (particleGeometry)
+		{
+			particleGeometry->SetTexture(m_rainDropDiffuseTexture);
+			particleGeometry->SetNormalMap(m_rainDropNormalTexture);
+		}
+		m_pParticleMaterial->m_pTexture = diffuse;
+	}
+	else
+	{
+		Warning(WARNING_Programming, "trying to set rain texture without Init having been called first");
+	}
 
 
 }
@@ -717,4 +717,4 @@ void TRndWeatherRain::SetTextures(TResource<TRndTexture>& diffuse, TResource<TRn
 // FUNCTION: SHH 0x11184bb0 ??_GTRainParticleSystem@@UAEPAXI@Z
 
 // STUB: SHH 0x11184c00 ?VisualHintPersist_WeatherData@TRndRenderable@@QAEXABUTVector@@ABUTVector2@@@Z // The weather-data hint requires the canonical visual-hint layout and inline construction.
-// STUB: SHH 0x11184d40 ?SetRenderPassHint_PostBackBufferBlur@TRndRenderable@@QAEXXZ // The post-back-buffer-blur hint requires the canonical visual-hint layout and inline construction.
+// FUNCTION: SHH 0x11184d40 ?SetRenderPassHint_PostBackBufferBlur@TRndRenderable@@QAEXXZ

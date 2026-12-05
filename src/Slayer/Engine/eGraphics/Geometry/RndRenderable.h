@@ -296,7 +296,7 @@ public:
 	void GetBoundSphere(TBoundSphere& bound) const;
 	void GetBoundBox(TBoundBox& bound) const { bound = m_boundBox[0]; }
 	void SetBoundSphere(const TBoundSphere& bound);
-	void SetBoundBox(const TBoundBox& bound);
+	void SetBoundBox(const TBoundBox& bound) { const unsigned int threadIdx = 0; m_boundBox[threadIdx] = bound; m_stateFlags[threadIdx] += 0x400000; AddStateFlag(0x80, threadIdx); }
 };
 
 inline void TRndStaticRenderable::ClearSceneManagementFlags() // FUNCTION: SHH 0x10fe9110
@@ -348,7 +348,7 @@ struct TRndDynamicRenderable : public TRndStaticRenderable
 {
 protected:
 	TBoundSphere m_templateBoundSphere;
-	void SetTemplateBoundSphere(const TBoundSphere& bound);
+	void SetTemplateBoundSphere(const TBoundSphere& bound) { m_templateBoundSphere = bound; }
 
 public:
 	TRndBoneData* m_pBoneData;
