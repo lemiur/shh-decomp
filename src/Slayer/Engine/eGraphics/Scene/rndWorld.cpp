@@ -16,15 +16,15 @@ TResource<TRndWorld> TRndWorld::s_world; // GLOBAL: SHH 0x11e0da90
 
 
 
-TRndWorld::TRndWorld() // STUB: SHH 0x110ff750 // The PC renderable state flag names and initialization sequence need verification.
+TRndWorld::TRndWorld() // FUNCTION: SHH 0x110ff750
 {
 	m_nSectors = 0;
 	m_sectors = 0;
 	m_bWorldIsDirty = true;
 	m_pSectorIsValid = 0;
 	m_type = RND_RENDERABLE_WORLD;
-	AddStateFlag(0x80, 0);
-	AddStateFlag(0x1000000, 0);
+	DisableFrustumCulling();
+	DisableSectorable();
 }
 
 

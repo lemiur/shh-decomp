@@ -24,6 +24,7 @@ private:
 public:
 	TRndSMData();
 	TRndSMData(unsigned int flag);
+	TRndSMData& operator=(const unsigned int flag) { SetBits(flag); return *this; }
 	TRndSMData& operator|=(unsigned int flag);
 	TRndSMData& operator|=(const TRndSMData& mask);
 	unsigned int operator&(unsigned int flag) const;

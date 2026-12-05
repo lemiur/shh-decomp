@@ -4,6 +4,7 @@
 #include "RndRenderable.h"
 #include "../material/RndMaterial.h"
 #include "../platform_specific/dx9/RndIMM_DX9.h"
+#include "../system/RndMemory.h"
 
 struct TColor;
 struct TRndImmMaterial;
@@ -139,6 +140,32 @@ inline bool TRndImmGeometry::IsLightAsStatic()
 {
 	enum { LIGHT_AS_STATIC = 0x2 };
 	return (m_flags & LIGHT_AS_STATIC) != 0;
+}
+
+// An instance of a template batch, drawn with its own world matrix (rndimm.h:467-485). Instances are allocated
+// on the render stack pool for one frame, so delete frees nothing.
+struct TRndInstancedImmGeometry : public TRndDynamicRenderable
+{
+	TRndImmGeometry* m_pTemplateGeometry;
+	TRndInstancedImmGeometry();
+	virtual ~TRndInstancedImmGeometry() {}
+	static void* operator new(unsigned int size) { return TRndStackPool::Alloc(size, RND_MEM_ALIGN_16); }
+	static void operator delete(void* p) {} // FUNCTION: SHH 0x10fe9e10
+	void AddToRenderList(int renderPipeID);
+	virtual void Render();
+	virtual void PrepareRender();
+	virtual void SynchronizeForMultiThreading();
+};
+
+inline TRndInstancedImmGeometry::TRndInstancedImmGeometry() // FUNCTION: SHH 0x10fe8c50
+{
+	SetRenderableType(RND_RENDERABLE_INSTANCEDIMMBATCH);
+	ClearCalcRadianceAndLightingFlag();
+	SetDisableRadianceGridFlag();
+	DisableFrustumCulling();
+	DisableSectorable();
+	SetAsStatic();
+	m_pTemplateGeometry = 0;
 }
 
 enum eRndCoordSystem;

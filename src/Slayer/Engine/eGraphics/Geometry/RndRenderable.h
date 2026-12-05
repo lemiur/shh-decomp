@@ -210,25 +210,13 @@ inline bool TRndRenderable::IsStatic() const
 	enum { STATIC_RENDERABLE = 0x10000 };
 	return (m_stateFlags & STATIC_RENDERABLE) != 0;
 }
-
 // One-line flag helpers; X360 rndrenderable.h keeps them at lines 374, 461 and 473. The flag names are not recorded.
 inline void TRndRenderable::SetAsStatic() { AddAndRemoveStateFlag(0x8000, 0x14000, 0); }
 inline void TRndRenderable::DisableFrustumCulling() { RemoveStateFlag(0x80, 0); }
 inline void TRndRenderable::DisableSectorable() { RemoveStateFlag(0x1000000, 0); }
-
-
-
-
-
-
-
-
-
-
-
 // The bodies below sit on their rndrenderable.h lines from the X360 PDB: the destructor's assert records line 258.
 // The constructor's sort flag 0x40 selects RND_RENDERPASS_DEFAULT (see GetRenderPassIndex).
-inline TRndRenderable::TRndRenderable()
+inline TRndRenderable::TRndRenderable() // FUNCTION: SHH 0x10fe9610
 {
 
 	m_pTransformParent = 0;
@@ -255,7 +243,7 @@ inline TRndRenderable::TRndRenderable()
 	}
 }
 
-inline void TRndRenderable::VisualHintSanityCheck()
+inline void TRndRenderable::VisualHintSanityCheck() // FUNCTION: SHH 0x10fe9c50
 {
 	for (int iThread = 0; iThread < TRndVisualHintManager::RND_VISUALHINT_THREAD_BUFFER_COUNT; iThread++)
 	{
@@ -265,7 +253,7 @@ inline void TRndRenderable::VisualHintSanityCheck()
 	}
 }
 
-inline TRndRenderable::~TRndRenderable()
+inline TRndRenderable::~TRndRenderable() // FUNCTION: SHH 0x10fe9b20
 {
 	ASSERTMSG(TRndDeviceManager::CanSafelyDeleteRenderable()||!TRndDisplayManager::IsRendering(), "Cannot delete during rendering!");
 
@@ -292,7 +280,7 @@ protected:
 	unsigned int m_lodBitField;
 	float m_lodScale;
 	float m_lodBlendAmount;
-	friend struct TRndPortalHull; friend struct TRndPortalAgent; friend struct TRndSector;
+	friend struct TRndPortalHull; friend struct TRndPortalAgent; friend struct TRndSector; friend struct TParticleSynthSlayerInterface;
 public:
 	TRndStaticRenderable();
 	virtual void CalculateLODAndBlendScale(const TMatrix4& camMtx, float verticalScale);
@@ -311,13 +299,13 @@ public:
 	void SetBoundBox(const TBoundBox& bound);
 };
 
-inline void TRndStaticRenderable::ClearSceneManagementFlags()
+inline void TRndStaticRenderable::ClearSceneManagementFlags() // FUNCTION: SHH 0x10fe9110
 {
 	m_smFlags.SetBits(0);
 }
 
 // State flag 0x80 is set for every static renderable; its name is not recorded.
-inline TRndStaticRenderable::TRndStaticRenderable()
+inline TRndStaticRenderable::TRndStaticRenderable() // FUNCTION: SHH 0x10fe93b0
 {
 	m_smFlags.SetBits(0);
 	m_lodBitField = 0xffffffff;
@@ -371,7 +359,7 @@ public:
 
 // State flags 0x8, 0x10 and 0x1000000 are set for every dynamic renderable; their names are not recorded.
 // Retail 0x10fe9180 reserves 12 more frame bytes than this body (an unidentified declined inline); the instructions agree.
-inline TRndDynamicRenderable::TRndDynamicRenderable()
+inline TRndDynamicRenderable::TRndDynamicRenderable() // STUB: SHH 0x10fe9180
 {
 	m_pBoneData = 0;
 	m_pBlendShapeData = 0;
@@ -426,5 +414,78 @@ inline bool TRndRenderable::IsZPrePassable()
 	enum { NO_Z_PREPASS = 0x20000000 };
 	return (m_stateFlags & NO_Z_PREPASS) == 0;
 }
+
+// The base implementations of the renderable virtuals; X360 rndrenderable.h defines them in the class
+// (lines 218-586). Retail emits them with the vtables in rndParticleSynthImplement.obj.
+inline void TRndRenderable::Render() {} // FUNCTION: SHH 0x10fe9380
+
+inline void TRndRenderable::MapUnloadCleanup() // FUNCTION: SHH 0x10fe8d50
+{
+	for (int iThread = 0; iThread < TRndVisualHintManager::RND_VISUALHINT_THREAD_BUFFER_COUNT; iThread++)
+		m_visualHints[iThread].OnMapUnload();
+}
+
+inline void TRndRenderable::PrepareRender() {} // FUNCTION: SHH 0x10fe9390
+
+inline void TRndRenderable::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint) // FUNCTION: SHH 0x10fe8da0
+{
+	enum { HAS_VISUAL_HINTS = 0x200000 };
+	m_visualHints[0].Add(pHint);
+	m_stateFlags += HAS_VISUAL_HINTS;
+}
+
+inline void TRndRenderable::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // FUNCTION: SHH 0x10fe8df0
+{
+	m_visualHints[0].Remove(hintType);
+}
+
+inline const TRndBlendShapeMapper* TRndRenderable::GetBlendShapeMapper() const { return 0; } // FUNCTION: SHH 0x10fe8f10
+
+inline void TRndRenderable::SynchronizeForMultiThreading() {} // FUNCTION: SHH 0x10fe93a0
+
+inline void TRndRenderable::SetReflectionPlane(TRndReflectionPlane* plane) { m_pReflectionPlane = plane; } // FUNCTION: SHH 0x10fe8f20
+
+inline void TRndRenderable::AddAndRemoveStateFlag(unsigned int addFlag, unsigned int removeFlag, const unsigned int threadIndex) // FUNCTION: SHH 0x10fe8f40
+{
+	m_stateFlags[threadIndex] -= removeFlag;
+	m_stateFlags[threadIndex] += addFlag;
+}
+
+inline void TRndRenderable::AddStateFlag(unsigned int flag, const unsigned int threadIndex) { m_stateFlags[threadIndex] += flag; } // FUNCTION: SHH 0x10fe8fa0
+inline void TRndRenderable::RemoveStateFlag(unsigned int flag, const unsigned int threadIndex) { m_stateFlags[threadIndex] -= flag; } // FUNCTION: SHH 0x10fe8fe0
+
+// Flag names come from the X360 helper names; the flag values from the PC constructors that call them.
+inline void TRndRenderable::ClearCalcRadianceAndLightingFlag() { RemoveStateFlag(0x10, 0); }
+inline void TRndRenderable::SetDisableRadianceGridFlag() { AddStateFlag(0x20, 0); }
+inline void TRndRenderable::SetAsParticle() { AddAndRemoveStateFlag(0x40000000, 0x83c000, 0); }
+inline void TRndRenderable::MakeSectorable() { AddStateFlag(0x1000000, 0); }
+
+// The render pass is one bit of RENDER_PASS_MASK in the sort flags (see GetRenderPassIndex).
+inline void TRndRenderable::SetRenderPassHint_Particles()
+{
+	m_sortFlags -= 0x3c0;
+	m_sortFlags += 0x80;
+}
+
+inline void TRndRenderable::SetRenderPassHint_PostBackBufferBlur()
+{
+	m_sortFlags -= 0x3c0;
+	m_sortFlags += 0x200;
+}
+
+inline void TRndRenderable::SetVisibilityForNormalCameras(bool bIsVisible) {} // FUNCTION: SHH 0x10fe9020
+inline void TRndRenderable::SetVisibilityForReflectionCameras(bool bIsVisible) {} // FUNCTION: SHH 0x10fe9030
+inline void TRndRenderable::Record() {} // FUNCTION: SHH 0x10fe9040
+
+// Visibility (0x1) and reflection visibility (0x2) are set again every frame.
+inline void TRndRenderable::ClearTemporaryFlags() { ClearFlags(0, 0x3); } // FUNCTION: SHH 0x10fe9050
+
+inline void TRndRenderable::SetAsCharacter() { AddAndRemoveStateFlag(0x4000, 0x18000, 0); } // FUNCTION: SHH 0x10fe90b0
+inline bool TRndRenderable::IsCurrentlyVisibleToCamera() const { return true; } // FUNCTION: SHH 0x10fe90e0
+inline void TRndRenderable::MarkForDeletion() {} // FUNCTION: SHH 0x10fe90f0
+
+inline void TRndStaticRenderable::CalculateLODAndBlendScale(const TMatrix4& camMtx, float verticalScale) {} // FUNCTION: SHH 0x10fe9100
+inline const TRndSMData* TRndStaticRenderable::GetLightReceiverExclusionFlags() { return 0; } // FUNCTION: SHH 0x10fe9160
+inline const TRndSMData* TRndStaticRenderable::GetShadowCasterExclusionFlags() { return 0; } // FUNCTION: SHH 0x10fe9170
 
 #endif

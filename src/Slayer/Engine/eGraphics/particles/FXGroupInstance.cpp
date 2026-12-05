@@ -61,7 +61,7 @@ TArray<TString*> TParticleGroupAssetTrack::s_dTemplateName;
 
 
 
-TFXGroupInstance::TFXGroupInstance() // STUB: SHH 0x10fee4a0 // The constructor body has the retail length, but its exception cleanup funclet differs.
+TFXGroupInstance::TFXGroupInstance() // FUNCTION: SHH 0x10fee4a0
 	: m_bEnabled(false), m_boundWarningIssued(false), m_aState(PEM_NONE), m_bAxisRender(false), m_fAxisSize(100.0f), m_bDebugSphere(false), m_bHasLivingParticles(false), m_fGroupScale(1.0f), m_alwaysTickOffscreen(false), m_pMatrixSeries(0), m_numMatrices(0), m_bUseUIList(false), m_bRenderAlways(false), m_fGroupAlphaMultiplier(1.0f), m_fGroupAlphaAdd(0.0f), m_skipMatrixSeriesCallback(false)
 {
 	ClearInstanceState();

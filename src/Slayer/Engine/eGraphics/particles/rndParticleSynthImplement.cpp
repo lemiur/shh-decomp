@@ -12,10 +12,10 @@ namespace { enum { TEMPLATE_CACHE_DIVISOR = 1009 }; }
 TRndParticleGroup* TParticleSynthSlayerInterface::s_particleGroup;
 #include "../Geometry/RndModel.h"
 #include "StdAssert.h"
-
-
-
-
+#include "RndParticle.h"
+#include "../Geometry/RndParticleGeom.h"
+#include "../material/RndMaterial_Particle.h"
+#include "StdTimer.h"
 
 
 
@@ -399,10 +399,121 @@ int TParticleSynthSlayerInterface::Render(const TParticlePage* pList, TParticleR
 
 
 
-// STUB: SHH 0x10fe6be0 // The immediate sphere material and vertex submission path is unrecovered.
+int TParticleSynthSlayerInterface::Render(TVector& center, float radius, TParticleRenderAttributes& attributes, IInstance* piInstance, const TMatrix4& tmWorldToCamera, const TMatrix4& tmObject, unsigned short renderList) // STUB: SHH 0x10fe6be0 // Work in progress: instanced sphere particles.
+{
+	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOPARTICLES) || attributes.m_ParticleCount <= 0 || attributes.m_pParticleGeom <= 0)
+		return 0;
+
+
+
+
+
+	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_FX);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "ParticleSynthRender");
+
+	TRndParticleGeom* pGeom = attributes.m_pParticleGeom;
+	int nParticles = 0;
+	if (pGeom)
+	{
+		TResource<TRndMaterial> pMaterial;
+		if (s_shouldApplyNoSectoringHint)
+		{
+			pGeom->DisableFrustumCulling();
+			pGeom->DisableSectorable();
+			pGeom->m_smFlags = 0xffffffff;
+		}
+
+		TRndMaterialType materialType;
+		switch (attributes.m_AlignMode)
+		{
+		default:
+			materialType = RND_MATERIAL_PARTICLE_BILLBOARD;
+			break;
+		case 1:
+			materialType = RND_MATERIAL_PARTICLE_VELOCITY;
+			break;
+		case 2:
+			materialType = RND_MATERIAL_PARTICLE_NORMAL;
+			break;
+		}
+		TRndParticleDepthCase depthCase = static_cast<TRndParticleDepthCase>(!(attributes.m_renderFlags & 4));
+		TRndParticleBlendCase blendCase = static_cast<TRndParticleBlendCase>(attributes.m_BlendMode == 0);
+		unsigned int shaderCase = RND_PARTICLE_SHADER_NORMAL;
+		if (attributes.m_pHeightMap.IsPtrValid())
+			shaderCase |= RND_PARTICLE_SHADER_VOLUMETRIC;
+		if (attributes.m_renderFlags & 0x80)
+		{
+			TRndDisplayManager::RequestBlurredBackBufferBands();
+			shaderCase |= RND_PARTICLE_SHADER_REFRACTION;
+			pGeom->SetRenderPassHint_PostBackBufferBlur();
+		}
+		else
+		{
+			pGeom->SetRenderPassHint_Particles();
+		}
+		pMaterial = TRndMaterial_Particle::GetMaterial(materialType, depthCase, blendCase, static_cast<TRndParticleShaderCase>(shaderCase));
+		pGeom->SetMaterial(pMaterial);
 
+		pGeom->SetTexture(attributes.m_TextureHandle);
+		pGeom->SetNormalMap(attributes.m_pNormalMap);
+		pGeom->SetDensityMap(attributes.m_pHeightMap);
+		pGeom->SetSpinOffset(attributes.m_SpinCenter);
+		pGeom->SetFrameCount(attributes.m_nTexFrameCount);
+		pGeom->SetFrameCountAcross(attributes.m_nTexFrameCountAcross);
+		pGeom->SetFrameCountDown(attributes.m_nTexFrameCountDown);
+		pGeom->SetFadeMult(attributes.m_fFadeMult);
+		pGeom->SetDiffuseMultiplier(TRndColorConvert(attributes.m_diffuseTint));
+		pGeom->SetSpecularMultiplier(TRndColorConvert(attributes.m_specularTint));
+		pGeom->SetSpecularPower(attributes.m_specularPower);
+		pGeom->m_bLocalLightIsSunlight = (attributes.m_renderFlags & 0x40) != 0;
+		pGeom->SetRefractionScale(attributes.m_refractionScale);
+		if (s_pInstanceAttributes)
+		{
+			pGeom->m_instanceAttributes = *s_pInstanceAttributes;
+			pGeom->m_sortBias = s_pInstanceAttributes->m_sortBias;
+			pGeom->m_sortingGroup = s_pInstanceAttributes->m_sortingGroup;
+		}
 
+		TBoundSphere bound;
+		bool bSectorable = (attributes.m_renderFlags & 0x20) != 0;
+		bound.m_center = center;
+		bound.m_radius = radius;
+		nParticles += attributes.m_ParticleCount;
 
+		if (m_nMatrixSeries)
+		{
+			for (int i = 0; i < m_nMatrixSeries; i++)
+			{
+				TRndInstancedImmGeometry* pInstance = new TRndInstancedImmGeometry;
+				TMatrix4& mtx = pInstance->GetWorldTransform();
+				pInstance->m_pTemplateGeometry = pGeom;
+				if (attributes.m_renderFlags & 2)
+					mtx = m_pMatrixSeries[i] * tmObject;
+				else
+					mtx = m_pMatrixSeries[i];
+				bound.m_center = mtx * center;
+				if (bSectorable)
+					pInstance->MakeSectorable();
+				if (attributes.m_renderFlags & 0x80)
+					pInstance->SetRenderPassHint_PostBackBufferBlur();
+				else
+					pInstance->SetRenderPassHint_Particles();
+				pInstance->SetBoundSphere(bound);
+				pInstance->AddToRenderList(renderList);
+			}
+		}
+		else
+		{
+			if (bSectorable)
+				pGeom->MakeSectorable();
+			pGeom->SetBoundSphere(bound);
+			TRndParticleGroup* pGroup = GetParticleGroup();
+			if (pGroup)
+				pGroup->AddToGroup(pGeom, renderList);
+			else
+				pGeom->AddToRenderList(renderList, -1);
+		}
+	}
 
 
 
@@ -436,121 +547,10 @@ int TParticleSynthSlayerInterface::Render(const TParticlePage* pList, TParticleR
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	TTimerManager::PopGroup(TIMERCAT_FX);
+	return nParticles;
+}
 
 
 TResource<TRndTexture> TParticleSynthSlayerInterface::Texture_Precache(const char* pszTextureName, bool bUseDefault) // FUNCTION: SHH 0x10fe7630
@@ -735,48 +735,48 @@ const char* TParticleSynthSlayerInterface::QueryBlendShapeName(TResource<TRndMod
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10fe8b50 ??_ETParticleSynthInterface@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fe8c10 ??_GTParticleSynthSlayerInterface@@UAEPAXI@Z
-// STUB: SHH 0x10fe99e0 // The relevant class lifetime path has yet to emit this deleting destructor. ??_ETRndVisualHintQueue@@UAEPAXI@Z
-// STUB: SHH 0x10fe9ae0 // The relevant class lifetime path has yet to emit this deleting destructor. ??_GTRndRenderable@@UAEPAXI@Z
-// STUB: SHH 0x10fe9d50 // The relevant class lifetime path has yet to emit this deleting destructor. ??_ETRndStaticRenderable@@UAEPAXI@Z
-// STUB: SHH 0x10fe9d90 // The definition or original call that emits this symbol is unrecovered. ??1TRndStaticRenderable@@UAE@XZ
-// STUB: SHH 0x10fe9db0 // The relevant class lifetime path has yet to emit this deleting destructor. ??_ETRndDynamicRenderable@@UAEPAXI@Z
-// STUB: SHH 0x10fe9df0 // The definition or original call that emits this symbol is unrecovered. ??1TRndDynamicRenderable@@UAE@XZ
-// STUB: SHH 0x10fe9e20 // The relevant class lifetime path has yet to emit this deleting destructor. ??_ETRndInstancedImmGeometry@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fe99e0 ??_GTRndVisualHintQueue@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fe9ae0 ??_GTRndRenderable@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fe9d50 ??_GTRndStaticRenderable@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fe9d90 ??1TRndStaticRenderable@@UAE@XZ
+// FUNCTION: SHH 0x10fe9db0 ??_GTRndDynamicRenderable@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fe9df0 ??1TRndDynamicRenderable@@UAE@XZ
+// FUNCTION: SHH 0x10fe9e20 ??_GTRndInstancedImmGeometry@@UAEPAXI@Z
 
-// STUB: SHH 0x10fe8c50 // The original instanced immediate geometry construction path is missing. ??0TRndInstancedImmGeometry@@QAE@XZ
-// STUB: SHH 0x10fe8d50 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?MapUnloadCleanup@TRndRenderable@@UAEXXZ
-// STUB: SHH 0x10fe8da0 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?AddVisualHintToMaterial@TRndRenderable@@UAEXABU?$TResource@UTRndMaterial@@@@PAUTRndVisualHint@@@Z
-// STUB: SHH 0x10fe8df0 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?RemoveVisualHintFromMaterial@TRndRenderable@@UAEXABU?$TResource@UTRndMaterial@@@@W4eRndVisualHintType@@@Z
-// STUB: SHH 0x10fe8e40 // The shared TRndVisualHintQueue implementation has no emitting call or vtable reference in this object. ?Clean@TRndVisualHintQueue@@QAEXXZ
-// STUB: SHH 0x10fe8f10 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?GetBlendShapeMapper@TRndRenderable@@UBEPBUTRndBlendShapeMapper@@XZ
-// STUB: SHH 0x10fe8f20 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?SetReflectionPlane@TRndRenderable@@UAEXPAUTRndReflectionPlane@@@Z
-// STUB: SHH 0x10fe8f40 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?AddAndRemoveStateFlag@TRndRenderable@@UAEXIII@Z
-// STUB: SHH 0x10fe8fa0 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?AddStateFlag@TRndRenderable@@UAEXII@Z
-// STUB: SHH 0x10fe8fe0 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?RemoveStateFlag@TRndRenderable@@UAEXII@Z
-// STUB: SHH 0x10fe9020 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?SetVisibilityForNormalCameras@TRndRenderable@@UAEX_N@Z
-// STUB: SHH 0x10fe9030 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?SetVisibilityForReflectionCameras@TRndRenderable@@UAEX_N@Z
-// STUB: SHH 0x10fe9040 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?Record@TRndRenderable@@UAEXXZ
-// STUB: SHH 0x10fe9050 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?ClearTemporaryFlags@TRndRenderable@@UAEXXZ
-// STUB: SHH 0x10fe90b0 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?SetAsCharacter@TRndRenderable@@UAEXXZ
-// STUB: SHH 0x10fe90e0 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?IsCurrentlyVisibleToCamera@TRndRenderable@@UBE_NXZ
-// STUB: SHH 0x10fe90f0 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?MarkForDeletion@TRndRenderable@@UAEXXZ
-// STUB: SHH 0x10fe9100 // The shared TRndStaticRenderable implementation has no emitting call or vtable reference in this object. ?CalculateLODAndBlendScale@TRndStaticRenderable@@UAEXABUTMatrix4@@M@Z
-// STUB: SHH 0x10fe9110 // The shared TRndStaticRenderable implementation has no emitting call or vtable reference in this object. ?ClearSceneManagementFlags@TRndStaticRenderable@@UAEXXZ
-// STUB: SHH 0x10fe9160 // The shared TRndStaticRenderable implementation has no emitting call or vtable reference in this object. ?GetLightReceiverExclusionFlags@TRndStaticRenderable@@UAEPBUTRndSMData@@XZ
-// STUB: SHH 0x10fe9170 // The shared TRndStaticRenderable implementation has no emitting call or vtable reference in this object. ?GetShadowCasterExclusionFlags@TRndStaticRenderable@@UAEPBUTRndSMData@@XZ
-// STUB: SHH 0x10fe9180 // The definition or original call that emits this symbol is unrecovered. ??0TRndDynamicRenderable@@QAE@XZ
-// STUB: SHH 0x10fe9380 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?Render@TRndRenderable@@UAEXXZ
-// STUB: SHH 0x10fe9390 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?PrepareRender@TRndRenderable@@UAEXXZ
-// STUB: SHH 0x10fe93a0 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?SynchronizeForMultiThreading@TRndRenderable@@UAEXXZ
-// STUB: SHH 0x10fe93b0 // The definition or original call that emits this symbol is unrecovered. ??0TRndStaticRenderable@@QAE@XZ
-// STUB: SHH 0x10fe9610 // The definition or original call that emits this symbol is unrecovered. ??0TRndRenderable@@QAE@XZ
-// STUB: SHH 0x10fe9880 // The definition or original call that emits this symbol is unrecovered. ??0TRndVisualHintManager@@QAE@XZ
-// STUB: SHH 0x10fe9920 // The definition or original call that emits this symbol is unrecovered. ??0TRndVisualHintQueue@@QAE@XZ
-// STUB: SHH 0x10fe9990 // The definition or original call that emits this symbol is unrecovered. ??1TRndVisualHintQueue@@UAE@XZ
-// STUB: SHH 0x10fe9a50 // The definition or original call that emits this symbol is unrecovered. ??1TRndVisualHintManager@@QAE@XZ
-// STUB: SHH 0x10fe9b20 // The definition or original call that emits this symbol is unrecovered. ??1TRndRenderable@@UAE@XZ
-// STUB: SHH 0x10fe9c50 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?VisualHintSanityCheck@TRndRenderable@@QAEXXZ
-// STUB: SHH 0x10fe9e10 // The instanced immediate geometry lifetime path does not emit this symbol. ??3TRndInstancedImmGeometry@@SAXPAX@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // STUB: SHH 0x10fe9e50 // The immediate stream data assertion and copy helper still need their owning implementation. ?SetData@TRndImmStreamAPI@@QAEXPAX@Z
 // STUB: SHH 0x10fe9ed0 // The particle stream packing helper and its emitting render call are unrecovered. ?Set@TParticleStream@@QAEXABUTParticle@@@Z
-// STUB: SHH 0x10fea090 // The scene-mask setter needs an emitting constructor in this object. ?SetBits@TRndSMData@@AAEXI@Z
+// STUB: SHH 0x10fea090 // Retail calls it from Render's scene-mask reset, which ours expands. ?SetBits@TRndSMData@@AAEXI@Z
