@@ -79,7 +79,7 @@ struct TOverlapData {
 	int myBoundIndex; /* +0x000 */
 	int otherBoundIndex; /* +0x004 */
 	int objectId; /* +0x008 */
-	bool operator==(const TOverlapData& other) const; // iobject.h:133
+	bool operator==(const TOverlapData& other) const { return myBoundIndex == other.myBoundIndex && otherBoundIndex == other.otherBoundIndex && objectId == other.objectId; } // iobject.h:133
 }; // sizeof 0xC
 
 // The value of IObject::spawnCategory for an instance placed in the map; the name is in an assert's text

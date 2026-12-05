@@ -25,7 +25,7 @@ __declspec(align(16)) class hkTransform
 {
 public:
 	hkTransform() {} hkTransform(const hkQuaternion& q, const hkVector4& t); void get4x4ColumnMajor(float* p) const;
-	const hkVector4& getTranslation() const { return m_translation; }
+	const hkVector4& getTranslation() const { return m_translation; } void setIdentity() { m_rotation.setIdentity(); m_translation.setZero4(); } void setTranslation(const hkVector4& t) { m_translation.m_quad.m128_f32[0] = t.m_quad.m128_f32[0]; m_translation.m_quad.m128_f32[1] = t.m_quad.m128_f32[1]; m_translation.m_quad.m128_f32[2] = t.m_quad.m128_f32[2]; m_translation.m_quad.m128_f32[3] = t.m_quad.m128_f32[3]; }
 
 private:
 	hkRotation m_rotation;
@@ -93,6 +93,7 @@ public:
 
 	void* getOwner() const { return const_cast<char*>(reinterpret_cast<const char*>(this) + m_ownerOffset); }
 	int getType() const { return m_broadPhaseType; }
+	void setCollisionFilterInfo(unsigned int info) { m_collisionFilterInfo = info; }
 };
 
 class hkpWorldObject : public hkReferencedObject
@@ -115,6 +116,7 @@ public:
 
 	hkpWorld* getWorld() const { return m_world; }
 	unsigned long getUserData() const { return m_userData; }
+	void setUserData(unsigned long data) { m_userData = data; }
 	hkpCollidable* getCollidableRw() { return &m_collidable; }
 	const hkpCollidable* getCollidable() const { return &m_collidable; }
 	const char* getName() const { return m_name; }
