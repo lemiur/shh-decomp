@@ -40,6 +40,8 @@
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
+#include "GWatchState.h"
+#include "TInstRenderData.h"
 struct TBindSectorChild
 {
 	TArray<IObject*> dChild;
@@ -60,10 +62,8 @@ enum
 // The nUpdateTypes bit for parent and child links (IsInstanceRef, UpdateInstanceRef, AccumulateInstanceRef, UpdateIDLinks).
 enum { UpdateHierarchy = 0x10000 };
 
-
-
-
-
+// The managerFlags bit that makes an object always block the nav mesh (IInteractiveMesh.cpp names it the same way).
+enum { MANAGERFLAG_UNK4000 = 0x4000 };
 
 
 
@@ -367,27 +367,27 @@ TGMMesh* IObject::Mesh() // FUNCTION: SHH 0x1033a360
 	return mesh;
 }
 
+void IObject::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x1033a3a0
+{
 
+	IInstance::SlayEd_QueryDrawInfo(dList);
 
+	if (m_pEnabler)
+		dList.Add(new TInstRenderDataLink(this, m_pEnabler, TRGB(1.0f, 1.0f, 0.0f), true, 1.0f, false));
 
+	if (m_tieToSector)
+		dList.Add(new TInstRenderDataLink(this, m_tieToSector, TRGB(0.5f, 0.5f, 0.5f), true, 1.0f, false));
 
+	if (m_tieToStreamGroup)
+		dList.Add(new TInstRenderDataLink(this, m_tieToStreamGroup, TRGB(0.25f, 0.75f, 0.75f), true, 1.0f, false));
 
+	for (int i = 0; i < m_dPassthroughTrigger.Length(); i++)
+		dList.Add(new TInstRenderDataLink(this, m_dPassthroughTrigger[i], TRGB(0.5f, 0.0f, 1.0f), true, 1.0f, false));
 
+	if (m_pTriggerWhenDead)
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenDead, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void IObject::SlayEd_Transform(TMatrix4x4& tm) // FUNCTION: SHH 0x1033abb0
 {
@@ -397,41 +397,46 @@ void IObject::SlayEd_Transform(TMatrix4x4& tm) // FUNCTION: SHH 0x1033abb0
 
 
 
+void IObject::SetupNavMeshOccupier() // STUB: SHH 0x1033abf0 // Only the allocation size differs: TNavMeshOccupier.h is partial (sizeof 4, retail news 0x6C).
+{
+	if (m_pNavMeshBlocker)
+		return;
+
+	bool bIsCharacter = (managerFlags & MANAGERFLAG_UNK100) != 0;
+	bool bAlwaysBlocks = (managerFlags & MANAGERFLAG_UNK4000) != 0;
+	bool bNeedsBlocker = m_physicsRep || bIsCharacter || bAlwaysBlocks;
 
 
+	if (!Ghosted() && ((bNeedsBlocker && !m_bDisallowBlocking) || bIsCharacter))
+	{
+		if (bAlwaysBlocks || bIsCharacter || TNavMeshOccupier::GetObjectMass(this) >= 20.0f)
+		{
+			m_pNavMeshBlocker = new TNavMeshOccupier;
+
+			m_pNavMeshBlocker->RegisterObject(this);
+		}
 
 
+		TTimerManager::PushTimer(__FILE__, __LINE__, "NavMeshBlocker_Tick1");
+		if (m_pNavMeshBlocker)
+			m_pNavMeshBlocker->Tick(this);
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 bool IObject::InitRequest() // FUNCTION: SHH 0x1033ada0
 {
 	return Init();
 }
 
+bool IObject::Init() // STUB: SHH 0x1033adc0
+{
 
+	m_matrix.Normalize();
 
+	if (managerFlags & 0x40)
+		physics::InitPhysics(this);
 
 
 
@@ -440,70 +445,65 @@ bool IObject::InitRequest() // FUNCTION: SHH 0x1033ada0
 
 
 
+	if (m_tieToSector && m_tieToSector->unk15D)
+		unk15D = true;
 
+	if (IStandard->base.pIF->pStaticParams)
+		IStandard->base.pIF->pRes->TrackObject(GetScriptName(), id, m_instanceName, TRACK_ON_INIT);
 
 
 
 
 
 
+	if (m_pEnabler)
 
+		m_pEnabler->RegisterListener(this);
 
 
+	m_health.Init();
 
+	if (m_pCinematics)
+		Cine_ResetTime();
 
+	if (m_ghosted)
+	{
 
+		m_ghosted = false;
+		Ghost();
+	}
+	if (managerFlags & 0x8)
+	{
 
+		AllocateTickData();
 
+		m_pObjectTickData->m_oldLocation = m_matrix.rl;
+	}
 
 
+	if (!Ghosted() && IStandard->base.pIF->pStaticParams)
+		SetRenderEnabled(TGO::RenderEnabled(this));
 
+	if (!m_bCanSleep)
+		m_sleepData.neverSleep = true;
 
 
+	Set_TickDisabled();
 
+	if (m_pParent)
+	{
+		IObject* pParent = m_pParent;
+		m_pParent = 0;
+		Hier_SetParent(pParent);
+		if (TGO::RunningEngine())
+			TGO::SetRelativeObjectTickOrder(pParent, this);
+	}
 
 
+	SetupNavMeshOccupier();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 void IObject::SetRenderEnabled(bool value) // FUNCTION: SHH 0x1033b040
 {
 	TGMMesh* pMesh = Mesh();
@@ -556,25 +556,70 @@ void IObject::ResetIntoNewLevel() // FUNCTION: SHH 0x1033b230
 
 
 
+bool IObject::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1033b250
+{
 
 
 
 
 
+	if (m_LogCount)
+		dList.Add(TWatchText(TString("Log Count = %d ", m_LogCount), TColor(255, 255, 0, 0)));
+	if (m_WarningCount)
+		dList.Add(TWatchText(TString("Warning Count = %d ", m_WarningCount), TColor(255, 255, 0, 0)));
 
 
+	TWatchText aText;
+	worldOrigin = Mtx_GetWorld().rl;
+	switch (mode)
+	{
+	case WATCHMODE_UNK0:
+		{
+			IObject* pParentObject = m_pParent;
+			if (pParentObject)
 
+				dList.Add(TWatchText(TString("%s '%s', id: %d (hex %X) %s", GetScriptName(), m_instanceName.ToCharPtr(), id, id, pParentObject->GetScriptName()), TColor(255, 255, 255, 255)));
+			else
+				dList.Add(TWatchText(TString("%s '%s', id: %d (hex %X)", GetScriptName(), m_instanceName.ToCharPtr(), id, id), TColor(255, 255, 255, 255)));
 
+			IObject* pParent = m_pParent;
+			if (pParent)
+				dList.Add(TWatchText(TString("%s id: %d (hex %X)", pParent->GetScriptName(), pParent->id, pParent->id), TColor(255, 255, 255, 255)));
 
 
+			if (m_tieToStreamGroup)
+				dList.Add(TWatchText(TString("Tie to stream group: %s", m_tieToStreamGroup->m_instanceName.ToCharPtr()), TColor(255, 255, 255, 255)));
 
+			return true;
+		}
 
+	case WATCHMODE_UNK7:
+		dList.Add(TWatchText(TString("health: %5.3f", m_health.current), TColor(255, 255, 255, 255)));
+		return true;
 
+	case WATCHMODE_UNK9:
+		if (m_pCinematics)
+		{
 
 
+			TColor aColor(255, 200, 200, 200);
+			if (Cine_IsPlaying())
+				aColor.Set(255, 0, 255, 0);
+			dList.Add(TWatchText(TString("Cinematic '%s' : %.2f", m_pCinematics->GetCurrentCinematic()->GetName(), m_pCinematics->GetTime()), aColor));
+			dList.Add(TWatchText(TString("TimeScale = %.2f : %s", Cine_GetTimeScale(), m_pCinematics->IsLooping() ? "Looping" : "Not-Looping"), aColor));
 
+			return true;
+		}
+		return false;
 
+	case WATCHMODE_UNK6:
+		return false;
 
+	case WATCHMODE_UNK13:
+		{
+			// NOTE: retail keeps only these initialisations; whatever used them is not in the PC (or X360) build.
+			bool bFound = false;
+			int nIndex = 0;
 
 
 
@@ -597,60 +642,15 @@ void IObject::ResetIntoNewLevel() // FUNCTION: SHH 0x1033b230
 
 
 
+			aText.color.Set(255, 127, 127, 255);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			return bFound;
+		}
+	default:
+		return false;
+	}
+}
 
 void IObject::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // STUB: SHH 0x1033bbc0 // Retail reserves the frame for the inline AddProp template even though both calls remain out of line.
 {
@@ -674,11 +674,19 @@ void IObject::Script_Setup() // FUNCTION: SHH 0x1033bc00
 
 
 
+void IObject::Prop_Serialize() // STUB: SHH 0x1033bc10 // Only the frame differs (0xA0 short): the shared template TPropertySystem::Prop_AddDataPtr<T> has no body here, so its declined-inline locals are missing.
+{
+	IInstance::Prop_Serialize();
 
 
 
+	TProperty* pProp = 0;
 
+	GetClassScriptDef()->Prop_AddInstPtrList<IObject>("Linked Fading Objects", m_dLinkedFadingObjects, 20, 0)->SetHelpText("A list of objects to also fade if this object fades due to camera occusion.");
 
+	GetClassScriptDef()->Prop_AddBool("Can Sleep?", m_bCanSleep, 0)->SetHelpText("Can object ever sleep?");
+	GetClassScriptDef()->Prop_AddBool("Force global (no streaming)?", m_dontAssignToStreamGroup, 0)->SetHelpText("Prevent this object from streaming dynamically (i.e. force it to be a global asset)");
+	GetClassScriptDef()->Prop_AddInt("__assignedToStreamGroup", m_assignedToStreamGroup, 2, INT_MIN, INT_MAX);
 
 
 
@@ -691,58 +699,50 @@ void IObject::Script_Setup() // FUNCTION: SHH 0x1033bc00
 
 
 
+	pProp = GetClassScriptDef()->Prop_AddInt("Trigger List", m_DEBUG_TriggerFilter, 0, INT_MIN, INT_MAX);
+	pProp->SetHelpText("This property will determine which list a trigger from this object gets reported in.");
+	GetClassScriptDef()->Prop_AddTfmInst("Transform", m_matrix, 2);
+	GetClassScriptDef()->Prop_AddDataPtr("Cinematics", m_pCinematics, 2);
+	GetClassScriptDef()->Prop_AddFlt("Editor scale", m_editorScale, 0, 0.01f, 1000.0f)->nSlayEdPropType = 2;
+	if (managerFlags & 0x40000)
+		GetClassScriptDef()->Prop_AddFlt("Uniform scale", m_objectScale, 0, 0.01f, 1000.0f)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddStr("Unit", strUnit, 8);
+	GetClassScriptDef()->Prop_AddInstPtr("Tie to sector of...", m_tieToSector, 0);
+	GetClassScriptDef()->Prop_AddInstPtr("Tie to stream group", m_tieToStreamGroup, 0);
+	GetClassScriptDef()->Prop_AddBool("Ghosted?", m_ghosted, 0);
 
+	GetClassScriptDef()->Prop_AddFlg_Begin_("Trigger Flags", m_triggerFlags, 0, __FILE__, __LINE__)->SetHelpText("Affects the behavior of how this object responds to trigger events")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddFlgBit("Trigger Toggles", m_triggerFlags, 0, TriggerToggles)->SetHelpText("This object will toggle the trigger status of whoever it is supposed to trigger, meaining it may UnTrigger");
+	GetClassScriptDef()->Prop_AddFlgBit("Be triggered only once", m_triggerFlags, 0, TriggerOnlyOnce)->SetHelpText("This object may only be triggered once, and not UnTriggered");
+	GetClassScriptDef()->Prop_AddFlgBit("Ignore UnTriggeres", m_triggerFlags, 0, IgnoreUnTriggers)->SetHelpText("Whenever this object is UnTriggered, it is ignored");
+	GetClassScriptDef()->Prop_AddFlgBit("Apply UnTrigger", m_triggerFlags, 0, ApplyUnTrigger)->SetHelpText("Whenever this object triggers another, it will call UnTrigger instead of Trigger");
+	GetClassScriptDef()->Prop_AddFlgBit("Triggers Cinematics", m_triggerFlags, 0, CinematicTrigger)->SetHelpText("This object attempts to start a cinematic sequence in another object.");
+	GetClassScriptDef()->Prop_AddFlgBit("Trigger at startup", m_triggerFlags, 0, TriggerAtStartup)->SetHelpText("This object will be triggered immediately after the map is loaded");
+	GetClassScriptDef()->Prop_AddFlgBit("Ignore trigger loops", m_triggerFlags, 0, IgnoreTriggerLoops)->SetHelpText("When not set, this object will check for trigger loops (like where A triggers B triggers A, etc)");
+	GetClassScriptDef()->Prop_AddFlg_End();
 
+	GetClassScriptDef()->Prop_AddInstPtrList<IObject>("Pass-through triggers", m_dPassthroughTrigger, 8, 0)->SetHelpText("This target object will be triggered immediately after I am triggered")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddStr("Target Cinematic Sequence", m_strTargetCinematicSequence, 0)->SetHelpText("If this object sends cinematics triggers, this is the name of the sequence to start.");
+	GetClassScriptDef()->Prop_AddBool("Target Cinematic Relative", m_bCinematicTriggerRelative, 0)->SetHelpText("If true, the target object will start the given cinematic at its current matrix, not its original matrix.");
+	GetClassScriptDef()->Prop_AddBool("Transform Cinematics", m_bTransformCinematics, 0)->SetHelpText("If true, all the cinematic sequences will move / rotate with this object when the object is moved / rotated in Design mode.");
+	GetClassScriptDef()->Prop_AddFlt("Gravity Scale", m_scaleGravity, 0, -1e38f, 1e38f)->SetHelpText("The gravity applied to this object will have this factor applied to it.");
 
+	GetClassScriptDef()->Prop_AddInstPtr("Enabler Class", m_pEnabler, 0);
+	GetClassScriptDef()->Prop_AddIGrp_("Health", m_health, 0, __FILE__, __LINE__);
+	GetClassScriptDef()->Prop_AddInstPtr("Trigger When Dead", m_pTriggerWhenDead, 0);
 
 
+	GetClassScriptDef()->Prop_AddStr("Generic Speaker Tag", m_SpeakerTag, 0)->SetHelpText("The three letter identifier for this object's generic dialogue name");
+	GetClassScriptDef()->Prop_AddStr("Specific Speaker Tag", m_DialogueTag, 0)->SetHelpText("The three letter identifier for this object's specific dialogue name");
 
 
+	GetClassScriptDef()->Prop_AddBool("Don't Block Navmesh", m_bDisallowBlocking, 0)->SetHelpText("If TRUE, this object will not block navmesh polys.");
 
 
+	GetClassScriptDef()->Prop_AddGrpList_("Light Effects", m_dLightEffects, 16, 0, __FILE__, __LINE__);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	GetClassScriptDef()->Prop_AddInstPtr("Parent", m_pParent, 0)->SetHelpText("Parent of this Object.");
+}
 
 void IObject::GatherSequences(TSequenceUsageTracker* pUsageTracker) // FUNCTION: SHH 0x1033c430
 {
@@ -968,7 +968,7 @@ void IObject::FixupInstancePtrs() // FUNCTION: SHH 0x1033cae0
 
 
 
-bool IObject::IsInstanceRef(IInstance* pInstance, unsigned int nUpdateTypes) // STUB: SHH 0x1033cd10 // Retail initializes another local before testing the hierarchy.
+bool IObject::IsInstanceRef(IInstance* pInstance, unsigned int nUpdateTypes) // FUNCTION: SHH 0x1033cd10
 {
 	bool bIsRef = false;
 	if (nUpdateTypes & UpdateHierarchy)
@@ -1078,135 +1078,135 @@ void IObject::UnTrigger() // FUNCTION: SHH 0x1033d150
 }
 
 
+CINESTATE IObject::Cine_Play(CINESTATE nNewState, bool bRelative) // FUNCTION: SHH 0x1033d160
+{
 
 
 
+	CINESTATE nOldState = m_nCineState;
 
 
 
 
+	Event_ActivatedByPhysics();
 
 
+	m_nCineState = nNewState;
 
 
+	if (m_pCinematics && !Disabled() && nOldState != nNewState)
+	{
 
 
 
 
 
 
+		if (nNewState == CINESTATE_STOP)
+		{
+			m_pCinematics->m_bPositionLocked = false;
+			m_pCinematics->m_bOrientationLocked = false;
+			for (unsigned int i = 0; i < m_dChildren.Length(); i++)
+			{
 
+				IObject* pChild = m_dChildren[i];
 
 
+				if (pChild && pChild->m_pCinematics && pChild->m_pCinematics != m_pCinematics)
+					pChild->Event_DeactivatedByPhysics();
+			}
 
+			IObject* pParent = m_pParent;
 
+			if (pParent && m_pCinematics && pParent->m_pCinematics != m_pCinematics)
+				Hier_SetParent(pParent);
 
+			Event_CineEnd();
 
+			static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->RemoveObject(this);
+			if (!TGO::RunningEditor() && TGO::GetPlayer() == this)
+				m_pCinematics = 0;
+		}
+		else
+		{
+			if (!bRelative)
+			{
 
 
 
+				if (nNewState == CINESTATE_RESUME)
 
+					m_nCineState = CINESTATE_PLAY;
+				else
+					Cine_ResetTime();
 
+				if (m_pCinematics->IsTransformationApplicable())
+				{
 
+					TGO::MoveTo(this, 0.0f, Mtx_GetKeyframeWorld(), false);
+				}
+			}
 
 
 
 
+			for (unsigned int i = 0; i < m_dChildren.Length(); i++)
+			{
 
 
 
 
 
 
+				IObject* pChild = m_dChildren[i];
 
+				if (pChild && (!pChild->m_pCinematics || pChild->m_pCinematics == m_pCinematics))
+					pChild->Cine_Play(nNewState, bRelative);
 
+				else if (pChild)
+				{
 
 
+					Event_ActivatedByPhysics();
+				}
+			}
 
 
 
+			if (nOldState == CINESTATE_STOP)
+			{
+				Event_CineStart(0);
 
+				static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->AddObject(this);
+			}
+		}
+	}
 
 
+	return nOldState;
+}
+void IObject::CinematicsTrigger(const TString& strSequence, bool bRelative, CINESTATE eCineState) // FUNCTION: SHH 0x1033d540
+{
+	if (m_pCinematics)
+	{
+		int nIndex = m_pCinematics->Find(*strSequence);
+		if (nIndex < 0)
 
+			Warning(WARNING_LevelDesign, TString("Object '%s' has no cinematic named '%s'.", m_instanceName.ToCharPtr(), *strSequence));
+		else
+		{
 
 
+			if (Ghosted())
+				UnGhost();
 
+			Cine_Select(nIndex);
+			Cine_Play(eCineState, bRelative);
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void IObject::Ghost() // FUNCTION: SHH 0x1033d6a0
 {
@@ -1622,6 +1622,10 @@ void IObject::Cine_CalculateDeltaMatrix(TMatrix4* pDeltaMatrix, float fElapsed) 
 	else
 		pDeltaMatrix->Identity();
 }
+void IObject::Cine_Tick(float fElapsed) // FUNCTION: SHH 0x1033e860
+{
+	if (m_pCinematics)
+	{
 
 
 
@@ -1632,21 +1636,63 @@ void IObject::Cine_CalculateDeltaMatrix(TMatrix4* pDeltaMatrix, float fElapsed) 
 
 
 
+		float fNewTime = m_pCinematics->GetTime() + m_pCinematics->GetTimeScale() * fElapsed;
 
+		if (m_pCinematics->IsTransformationApplicable())
+		{
+			bool bEnableGravity = m_enableGravity;
 
+			CINE_UPDATEMODE eTranslationMode = m_pCinematics->GetCurrentCinematic()->GetTranslationUpdateMode();
+			CINE_UPDATEMODE eOrientationMode = m_pCinematics->GetCurrentCinematic()->GetOrientationUpdateMode();
 
+			if (eTranslationMode != CINE_UPDATEMODE_FREE || eOrientationMode != CINE_UPDATEMODE_FREE)
+			{
+				TMatrix4 tmRelative;
+				TMatrix4 tmNew;
+				if (eTranslationMode == CINE_UPDATEMODE_RELATIVE || eOrientationMode == CINE_UPDATEMODE_RELATIVE)
+				{
 
+					TMatrix4 tmBefore = Mtx_GetKeyframeWorld();
+					TMatrix4 after = Mtx_GetKeyframeWorld(fNewTime);
 
+					TMatrix4 beforeInverse;
 
+					Matrix4Inverse(&beforeInverse, &tmBefore);
 
+					TMatrix4 delta = beforeInverse * after;
 
 
 
+					tmRelative = Mtx_GetWorld() * delta;
+				}
 
+				switch (eOrientationMode)
+				{
+				case CINE_UPDATEMODE_FREE:
+					tmNew = Mtx_GetWorld();
+					break;
+				case CINE_UPDATEMODE_RELATIVE:
+					tmNew = tmRelative;
+					break;
 
+				case CINE_UPDATEMODE_LOCKED:
+					tmNew = Mtx_GetKeyframeWorld(fNewTime);
+					break;
+				}
+				switch (eTranslationMode)
+				{
+				case CINE_UPDATEMODE_FREE:
+					tmNew.rl = m_matrix.rl;
+					break;
 
+				case CINE_UPDATEMODE_RELATIVE:
+					tmNew.rl = tmRelative.rl;
+					break;
 
+				case CINE_UPDATEMODE_LOCKED:
+					tmNew.rl = Mtx_GetKeyframeWorld(fNewTime).rl;
 
+					m_enableGravity = false;
 
 
 
@@ -1655,100 +1701,54 @@ void IObject::Cine_CalculateDeltaMatrix(TMatrix4* pDeltaMatrix, float fElapsed) 
 
 
 
+					m_velocity.Zero();
+					break;
+				}
+				TVector vOldPos(m_matrix.rl);
 
 
 
+				m_pCinematics->m_bPositionLocked = false;
+				m_pCinematics->m_bOrientationLocked = false;
 
 
+				Mtx_SetWorld(tmNew, true);
+				TVector vNewPos(m_matrix.rl);
+				switch (eTranslationMode)
+				{
+				case CINE_UPDATEMODE_FREE:
+					m_pCinematics->m_cinematicSpeed = 0.0f;
+					break;
+				default:
 
+					m_pCinematics->m_cinematicSpeed = ((vNewPos - vOldPos) / (m_pCinematics->GetTimeScale() * fElapsed)).Length();
 
 
+					break;
+				}
+			}
+			else
+				m_pCinematics->m_cinematicSpeed = 0.0f;
 
+			m_enableGravity = bEnableGravity;
+			m_pCinematics->m_bPositionLocked = eTranslationMode == CINE_UPDATEMODE_LOCKED;
+			m_pCinematics->m_bOrientationLocked = eOrientationMode == CINE_UPDATEMODE_LOCKED;
+		}
 
 
 
 
+		m_pCinematics->Elapse(fElapsed);
 
+		if (m_nCineState != CINESTATE_DIRECTOR_PLAYING && Cine_IsFinished())
 
+			Cine_Play(CINESTATE_STOP, false);
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 bool IObject::Cine_IsPlaying() // FUNCTION: SHH 0x1033ee60
 {
@@ -1858,11 +1858,20 @@ bool IObject::Cine_IsFinished() // FUNCTION: SHH 0x1033f2c0
 
 
 
+void IObject::Tick(const TGTickParams& params) // STUB: SHH 0x1033f3a0 // Retail calls TVector::Normal out of line; VC8 expands it here, and a reduced Tick (no SetAverageVelocity line) declines it, so the decision depends on code we have not identified.
+{
+	if (m_useTickVelocities)
+	{
 
 
+		if (GetOldLocation().x >= 1e38f)
 
+			SetOldLocation(m_matrix.rl);
 
+		else if (params.elapsed > 0.0f)
+		{
 
+			TVector newVelocity = (m_matrix.rl - GetOldLocation()) / params.elapsed;
 
 
 
@@ -1872,10 +1881,19 @@ bool IObject::Cine_IsFinished() // FUNCTION: SHH 0x1033f2c0
 
 
 
+			float fSpeed = newVelocity.Length();
+			if (fSpeed < 300.0f || fSpeed - GetInstantanousVelocity().Length() < 300.0f)
 
+				SetInstantanousVelocity(newVelocity);
+			else
 
 
+				SetInstantanousVelocity(newVelocity.Normal() * 300.0f);
 
+			SetAverageVelocity(GetAverageVelocity() * 0.95f + GetInstantanousVelocity() * 0.05f);
+			SetOldLocation(m_matrix.rl);
+		}
+	}
 
 
 
@@ -1891,19 +1909,38 @@ bool IObject::Cine_IsFinished() // FUNCTION: SHH 0x1033f2c0
 
 
 
+	if (m_nCineState == CINESTATE_PLAY && !static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->IsPaused(this))
 
 
 
+		Cine_Tick(params.elapsed);
 
 
 
+	if (m_pCinematics && m_nCineState != CINESTATE_DIRECTOR_PLAYING && static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->IsPaused(this))
 
+		m_pCinematics->PausedTick();
 
 
 
+	if (m_pNavMeshBlocker && GetAverageVelocity().LengthSquared() > 1e-6f)
+	{
 
 
 
+		if ((managerFlags & MANAGERFLAG_UNK100) > 0)
+		{
+			TTimerManager::PushTimer(__FILE__, __LINE__, "NavMeshBlocker_Tick_Chars");
+			m_pNavMeshBlocker->Tick(this);
+			TTimerManager::PopTimer(__FILE__, __LINE__);
+		}
+		else
+		{
+			TTimerManager::PushTimer(__FILE__, __LINE__, "NavMeshBlocker_Tick_Other");
+			m_pNavMeshBlocker->Tick(this);
+			TTimerManager::PopTimer(__FILE__, __LINE__);
+		}
+	}
 
 
 
@@ -1911,56 +1948,19 @@ bool IObject::Cine_IsFinished() // FUNCTION: SHH 0x1033f2c0
 
 
 
+	if (Cine_IsPlaying())
+	{
+		TArray<IInstancePtr<IObject> >& aChildren = m_dChildren;
+		for (unsigned int i = 0; i < aChildren.Length(); i++)
+		{
+			IObject* pChild = aChildren[i];
+			if (pChild && !(pChild->managerFlags & MANAGERFLAG_UNK8))
 
+				pChild->Tick(params);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void IObject::Render_DebugAttachments(const TDebugDrawOptions& options) // FUNCTION: SHH 0x1033f8e0
 {
@@ -2689,6 +2689,8 @@ void IObject::Attachment_Release(TGMAttachment* pAttachment) // FUNCTION: SHH 0x
 	delete pAttachment;
 }
 
+void IObject::Mtx_SetWorld(const TMatrix4& _input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x10342350
+{
 
 
 
@@ -2704,76 +2706,74 @@ void IObject::Attachment_Release(TGMAttachment* pAttachment) // FUNCTION: SHH 0x
 
 
 
+	ASSERTMSG(_input.ValidNumbers(), TErrorString("Mtx_SetWorld on object of type %s, id 0x%08x [<%.2f %.2f %.2f> <%.2f %.2f %.2f> <%.2f %.2f %.2f> <%.2f %.2f %.2f>]", GetScriptName(), id, _input.rx.x, _input.rx.y, _input.rx.z, _input.ry.x, _input.ry.y, _input.ry.z, _input.rz.x, _input.rz.y, _input.rz.z, _input.rl.x, _input.rl.y, _input.rl.z));
 
 
 
 
 
+	TMatrix4 input(_input);
+	if (bUpdateRigidBodies)
+		SynchronizeRigidBodies(input, true);
 
+	if (m_pCinematics && !m_beingMovedByParent)
+	{
 
+		if (m_pCinematics->m_bPositionLocked && m_pCinematics->m_bOrientationLocked)
 
 
+			return;
+		if (m_pCinematics->m_bPositionLocked)
 
+			input.rl = m_matrix.rl;
 
+		if (m_pCinematics->m_bOrientationLocked)
+		{
+			input.rx = m_matrix.rx;
+			input.ry = m_matrix.ry;
+			input.rz = m_matrix.rz;
+		}
+	}
 
+	bool bPositionChanged = m_matrix.rl != input.rl;
 
 
 
 
 
+	if (!TGO::RunningEditor() && bPositionChanged)
+	{
+		if (unk15D)
+		{
+			// NOTE: the original leaves this branch empty (retail jumps over it; the X360 line table goes from this test to the else). `if (!unk15D && gGame)` drops a jmp.
+		}
 
 
+		else if (gGame)
+			gGame->m_pManagerObject->AddToDirtySectorList(this);
+	}
 
 
 
+	m_matrix = input;
 
+	if (m_dChildren.Length())
+	{
+		for (int i = 0, n = m_dChildren.Length(); i < n; i++)
+		{
+			IObject* pChild = m_dChildren[i];
 
+			if (pChild && !pChild->Cine_IsPlaying())
+			{
+				pChild->Mtx_SetRelative(m4Identity);
+				TGMMesh* pMesh = pChild->Mesh();
+				if (pMesh && !(pChild->managerFlags & MANAGERFLAG_UNK8))
+					pMesh->Update_Base(pChild->Mtx_GetWorld(), 0.0f, 1.0f, TVector::ZERO);
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void IObject::RelinkChildren() // FUNCTION: SHH 0x103427f0
 {

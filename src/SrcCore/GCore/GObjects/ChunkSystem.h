@@ -113,7 +113,7 @@ struct IChunkSystemManager : public IEntity
 	TSpawningChunk ChunkSpawnBegin();
 	void ChunkSpawnEnd(TSpawningChunk& spawningChunk);
 	TCachedChunkMesh* GetChunkMesh(int handle) const { return m_meshCache.At(handle); } // chunksystem.h:114
-	const TArray<TChunk*>& GetActiveChunkList();
+	const TArray<TChunk*>& GetActiveChunkList() { return m_activeChunks; } // chunksystem.h:116
 	static IChunkSystemManager* Instance() { return static_cast<IChunkSystemManager*>(GetSingleton()); } // chunksystem.h:118
 
 	static void StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData);

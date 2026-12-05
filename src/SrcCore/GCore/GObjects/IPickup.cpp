@@ -26,8 +26,8 @@
 #include "CharScriptImplement.h"
 #include "ICharacterCapsules.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
-
-
+#include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "../../GHavokPhysics/HavokRigidBody.h"
 
 
 
@@ -2127,7 +2127,7 @@ bool IPickup::IsHeld() const // FUNCTION: SHH 0x10431930
 void IPickup::Event_ComeToRest(IObject* pRestUponObject) // FUNCTION: SHH 0x104319a0
 {
 
-	IObject* pParent = 0;
+
 
 
 	if (pRestUponObject && !Hier_IsChild(pRestUponObject))
@@ -2388,7 +2388,7 @@ void IPickup::Inventory_UnGhost() // FUNCTION: SHH 0x104326c0
 	s_bInventoryGhosting = false;
 }
 
-void IPickup::Ghost() // STUB: SHH 0x10432710 // Same lock-free (whole unit same); the real match run did not get the lock before the pass ended.
+void IPickup::Ghost() // FUNCTION: SHH 0x10432710
 {
 	if (!s_bInventoryGhosting)
 		m_bGhostedByInventory = false;
@@ -2425,6 +2425,10 @@ void IPickup::Ghost() // STUB: SHH 0x10432710 // Same lock-free (whole unit same
 
 }
 
+void IPickup::UnGhost() // FUNCTION: SHH 0x10432840
+{
+	if (!s_bInventoryGhosting)
+		m_bGhostedByInventory = false;
 
 
 
@@ -2432,6 +2436,31 @@ void IPickup::Ghost() // STUB: SHH 0x10432710 // Same lock-free (whole unit same
 
 
 
+	if (m_pUpgrade && m_bIsUpgraded && m_pUpgrade->m_pMesh)
+	{
+		if (!m_pOldMesh)
+			m_pOldMesh = m_pMesh;
+
+		m_pMesh->m_pModel->SetVisible(false);
+		m_pMesh = m_pUpgrade->m_pMesh;
+	}
+
+
+
+	IMesh::UnGhost();
+
+	if (m_pUpgrade && m_bIsUpgraded)
+	{
+		if (m_pUpgrade->m_pFXEvent)
+			m_pUpgrade->m_pFXEvent->SetGhosted(false);
+	}
+
+
+	else if (m_pFXEvent)
+
+		m_pFXEvent->SetGhosted(false);
+
+	m_bVisible = true;
 
 
 
@@ -2439,49 +2468,20 @@ void IPickup::Ghost() // STUB: SHH 0x10432710 // Same lock-free (whole unit same
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pMesh)
+		m_pMesh->m_pModel->SetVisible(true);
+	if (m_physicsRep)
+	{
+		const TArray<physics::TRigidBody*>& dBodies = m_physicsRep->GetRigidBodies();
+		unsigned int nBodies = dBodies.Length();
+		for (unsigned int i = 0; i < nBodies; i++)
+		{
+			dBodies[i]->Disable();
+			dBodies[i]->SetWorldTransform(Mtx_GetWorld());
+			dBodies[i]->Enable();
+		}
+	}
+}
 
 void IPickup::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x10432aa0
 {
@@ -2762,32 +2762,32 @@ void IPickup::AttachToObjectAt(IObject* pAttachTo, const TIDString idsAttachPntN
 	Position();
 }
 
+void IPickup::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x10433060
+{
+	if (m_bPlayerCannotDrop)
+	{
+		*params.m_healthAfter = *params.m_healthBefore;
+		params.m_bDestroyObject = false;
+		return;
+	}
+
+
+	static bool s_bGameIndy = StrICmp("Indy", TGO::Interface_GetGameName()) == 0;
+	if (!s_bGameIndy && params.m_pDamage->pObjectAttacker != this && rtti_cast<IPickup>(params.m_pDamage->pObjectAttacker))
+	{
+
+
+		*params.m_healthAfter = *params.m_healthBefore;
+		params.m_bDestroyObject = false;
+
+		return;
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IMesh::Event_TakeDamage(params);
+}
 
 void IPickup::BePickedUp(ICharacter* pNewOwner) // FUNCTION: SHH 0x104331a0
 {
@@ -3115,26 +3115,26 @@ void IPickup::AddSpin(float spin) // FUNCTION: SHH 0x10434050
 }
 
 
+bool IPickup::Ignores(const IObject* pObject) const // FUNCTION: SHH 0x10434150
+{
+	for (int i = 0; i < m_dIgnoreObjects.Length(); i++)
+	{
+		IObject* pIgnoreObject = TGO::GetObject(m_dIgnoreObjects[i], false);
+		if (!pIgnoreObject)
+			continue;
+
+		if (pObject == pIgnoreObject)
+			return true;
 
 
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pIgnoreObject);
 
+		if (pCharacter && pCharacter->pCapsules == pObject)
+			return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 void IPickup::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // FUNCTION: SHH 0x104341f0
 {

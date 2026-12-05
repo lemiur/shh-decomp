@@ -25,6 +25,11 @@
 
 // A debug watch mode that GetDebugWatchInfo answers; its name is not recorded.
 #define WATCHMODE_UNK12 12
+#define WATCHMODE_UNK0 0
+#define WATCHMODE_UNK6 6
+#define WATCHMODE_UNK7 7
+#define WATCHMODE_UNK9 9
+#define WATCHMODE_UNK13 13
 struct TWatchText {
 	TString string; /* +0x000 */
 	TColor color; /* +0x004 */

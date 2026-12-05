@@ -116,6 +116,7 @@ public:
 	virtual TProperty* Prop_Controller_Begin_(const char* pFieldName, TControllerInterface<int,void>& field, unsigned short flags, const char* pFile, int line); // vtbl slot 89, tpropertysystem.cpp:1091
 	virtual TProperty* Prop_ControllerList_Begin_(const char* pFieldName, TArray<TControllerInterface<int,void> >& field, short nMaxItems, unsigned short flags, const char* pFile, int line); // vtbl slot 90, tpropertysystem.cpp:1111
 	template <class T> TProperty* Prop_AddData(const char* pFieldName, T& field, unsigned short flags);
+	template <class T> TProperty* Prop_AddDataPtr(const char* pFieldName, T*& field, unsigned short flags);
 protected:
 	template <class T, class TPropSystem> TProperty* Prop_AddGrp__(const char* pFieldName, T& field, unsigned short flags, const char* pFile, int line);
 	template <class T, class TPropSystem> TProperty* Prop_AddGrpList__(const char* pFieldName, TArray<T>& field, short nMaxItems, unsigned short flags, const char* pFile, int line);
@@ -151,7 +152,6 @@ inline void TPropertySystem::Prop_AddGrpEnd()
 {
 	Prop_Group_End__();
 }
-
 
 
 
