@@ -678,45 +678,45 @@ void TDialogueEngine::StopThread(int index) // FUNCTION: SHH 0x10123a90
 }
 
 
-// TDialogueEngine::TDialogueEngine() // STUB: SHH 0x10123ad0 // The retail body remains to reconstruct.
+TDialogueEngine::TDialogueEngine() // FUNCTION: SHH 0x10123ad0
+: m_forceTickTime(-1.0f), m_forceQueue(false), m_bEnabled(false), bInitialized(false), m_bIsPrecached(false)
+{
+	m_skipTime = 0.0f;
+	m_hndDialogGeneric = 0;
+	m_hndDialogMap = 0;
+	LastCameraDirection = 0;
+	m_genericPhonemeData = 0;
+	m_specificPhonemeData = 0;
+	m_cameraAdaptor = 0;
+	m_linePlayingLastTick = false;
+	m_bHudMode = false;
+	m_bOverideHudType = false;
+	m_bDialogTablesLoaded = false;
+	height = 0.0f;
+	HeadPosY = 0.0f;
+	TalkerPos.Zero();
+	m_bDialogueTreeActive = false;
+	Reset();
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// TDialogueEngine::~TDialogueEngine() // STUB: SHH 0x10124130 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TDialogueEngine::~TDialogueEngine() // STUB: SHH 0x10124130 // 95.5% (876/876b): identical instructions, sub esp 0x134 vs 0x118
+{
+	for (int i = 0; i < Playing.Length(); ++i)
+		StopLine(i, true);
+	if (m_genericPhonemeData != 0)
+	{
+		IEngine()->Res()->Unlock(m_genericPhonemeData.m_pResBase, false, false);
+		m_genericPhonemeData = 0;
+	}
+	if (m_specificPhonemeData != 0)
+	{
+		IEngine()->Res()->Unlock(m_specificPhonemeData.m_pResBase, false, false);
+		m_specificPhonemeData = 0;
+	}
+	if (m_cameraAdaptor)
+		delete m_cameraAdaptor;
+}
 
 
 
@@ -2800,56 +2800,56 @@ void TDialogueEngine::GetDialogueName(const TString& mapName, TString& DialogueN
 }
 
 
-// void TDialogueEngine::PreCache(const TString& mapName) // STUB: SHH 0x1012c4d0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TDialogueEngine::PreCache(const TString& mapName) // STUB: SHH 0x1012c4d0 // TFileName temporary helper for PreCache(TIDString(fn.GetFile(REMOVE_EXT)))
+{
+	m_bEnabled = IEngine()->pStaticParams->dialogueEnabled;
+	if (!m_bEnabled)
+		return;
+	IEngine()->Res()->RegisterAssetType(RESOURCETYPE_DIALOGUE, true, SerializeBinary, 0, 0, 0, 0, 0);
+	bool bGenericOnly = false;
+	TString ddbName;
+	GetDialogueName(mapName, ddbName);
+	if (ddbName.IsEmpty())
+	{
+		ddbName = "Gen_Dialogue";
+		bGenericOnly = true;
+	}
+	if (!m_bDialogTablesLoaded)
+	{
+		IStandard->base.pIF->pStringTable->LoadLanguageTable("Gen_Dialogue", 3);
+		if (!bGenericOnly)
+			IStandard->base.pIF->pStringTable->LoadLanguageTable(*ddbName, 3);
+		m_bDialogTablesLoaded = true;
+	}
+	bool bEnglish = true;
+	TString phpName("Gen_Dialogue");
+	if (!IEngine()->Res()->QueryResourceExists(phpName, RESOURCETYPE_PHONEME_PACKFILE) && !bEnglish)
+	{
+		Warning(WARNING_Programming, TString("ERROR: Failed to precache foreign PHP file '%s'. Using English...", *phpName));
+		phpName.Set("Gen_Dialogue");
+	}
+	{
+		TFileName fn(phpName, LOWERCASE);
+		m_genericPhonemeData.m_pResBase = IEngine()->Res()->PreCache(TIDString(fn.GetFile(REMOVE_EXT)), RESOURCETYPE_PHONEME_PACKFILE, 0);
+	}
+	if (!bGenericOnly)
+	{
+		phpName = ddbName;
+		if (!IEngine()->Res()->QueryResourceExists(phpName, RESOURCETYPE_PHONEME_PACKFILE) && !bEnglish)
+		{
+			Warning(WARNING_Programming, TString("ERROR: Failed to precache foreign PHP file '%s'. Trying English...", *phpName));
+			phpName = ddbName;
+		}
+		{
+			TFileName fn(phpName, LOWERCASE);
+			m_specificPhonemeData.m_pResBase = IEngine()->Res()->PreCache(TIDString(fn.GetFile(REMOVE_EXT)), RESOURCETYPE_PHONEME_PACKFILE, 0);
+		}
+	}
+	{
+		TFileName fn(ddbName, LOWERCASE);
+		m_dialogueData.m_pResBase = IEngine()->Res()->PreCache(TIDString(fn.GetFile(REMOVE_EXT)), RESOURCETYPE_DIALOGUE, 0);
+	}
+}
 
 
 
