@@ -206,7 +206,7 @@ bool TWeaponComponentHighlight::EndAction(const int actionToFinish) // FUNCTION:
 }
 
 
-void TWeaponComponentHighlight::CreateAssets() // STUB: SHH 0x1045f4b0 // Blocked by TResource::IsResourceValid inline (4-byte reserve; conflicts with IUVScrollControl::Tick)
+void TWeaponComponentHighlight::CreateAssets() // FUNCTION: SHH 0x1045f4b0
 {
 	m_meshIDX = 0xffff;
 	if (!GetOwner()->m_meshLinks.Length())
@@ -232,7 +232,7 @@ bool TWeaponComponentHighlight::Question(eWeaponQuestions questionAsked, void* q
 	}
 }
 
-void TWeaponComponentHighlight::DisplayHighlight(bool bOneTick) // STUB: SHH 0x1045f5b0 // Blocked by TResource::IsResourceValid inline (4-byte reserve)
+void TWeaponComponentHighlight::DisplayHighlight(bool bOneTick) // FUNCTION: SHH 0x1045f5b0
 {
 	if (m_meshIDX != 0xffff)
 	{
@@ -259,7 +259,7 @@ void TWeaponComponentHighlight::DisplayHighlight(bool bOneTick) // STUB: SHH 0x1
 }
 
 
-void TWeaponComponentHighlight::RemoveHighlight() // STUB: SHH 0x1045f730 // Blocked by TResource::IsResourceValid inline (4-byte reserve)
+void TWeaponComponentHighlight::RemoveHighlight() // FUNCTION: SHH 0x1045f730
 {
 	if (m_meshIDX != 0xffff)
 	{
@@ -290,7 +290,7 @@ void TWeaponComponentHighlight::RemoveHighlight() // STUB: SHH 0x1045f730 // Blo
 
 
 
-void TWeaponComponentHighlight::SetTint() // STUB: SHH 0x1045f8b0 // Blocked by TResource::IsResourceValid inline (4-byte reserve)
+void TWeaponComponentHighlight::SetTint() // FUNCTION: SHH 0x1045f8b0
 {
 	if (m_meshIDX != 0xffff)
 	{

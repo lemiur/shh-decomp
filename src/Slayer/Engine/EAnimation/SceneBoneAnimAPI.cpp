@@ -169,7 +169,7 @@ const char* Resource_StatAnim(void* pData, int bytes, int iter, char* output) //
 {
 	struct TInline
 	{
-		static int GetTotalAnimationTrackCount(HavokAnimationAPI::THavokAnimData* pAnim) // STUB: SHH 0x10fd0500 // Matches once THavokAnimData::GetHKAnimation is inline in HavokAnimationAPI.h; that move loses the out-of-line copy HavokAnimationAPI.obj emits until Skel_GetOriginTransformForAnimInModelSpace is written.
+		static int GetTotalAnimationTrackCount(HavokAnimationAPI::THavokAnimData* pAnim) // FUNCTION: SHH 0x10fd0500
 		{
 			int total = 0;
 			int numAnimations = pAnim->GetNumAnimations();

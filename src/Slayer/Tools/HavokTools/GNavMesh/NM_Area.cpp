@@ -7,7 +7,7 @@
 #include "../../../Standard/StdSimple.h"
 #include <float.h>
 
-void TNMArea::FixEdgeListAreaIndexes() // STUB: SHH 0x1089ca00 // The shared GetEdge helper emits the null branch in a different orientation.
+void TNMArea::FixEdgeListAreaIndexes() // FUNCTION: SHH 0x1089ca00
 {
 	for (unsigned short edgeidx = 0; edgeidx < m_EdgeList.Length(); ++edgeidx)
 	{

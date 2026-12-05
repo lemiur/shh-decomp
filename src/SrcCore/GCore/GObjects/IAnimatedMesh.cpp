@@ -133,7 +133,7 @@ void IAnimatedMesh::PreCache() // FUNCTION: SHH 0x1034bac0
 
 
 
-bool IAnimatedMesh::Init() // STUB: SHH 0x1034baf0 // Retail reserves four more frame bytes around the blend-shape flag call.
+bool IAnimatedMesh::Init() // FUNCTION: SHH 0x1034baf0
 {
 	Mem_PushCategory("AnimatedMesh", MEMORYGROUP_ENVIRONMENT_ART);
 

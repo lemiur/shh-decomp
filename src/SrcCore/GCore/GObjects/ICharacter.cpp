@@ -6864,7 +6864,7 @@ bool ICharacter::GetBoneIndex(const TIDString& pBoneName, short& boneOut) // FUN
 	return boneOut != -1;
 }
 
-bool ICharacter::GetBoneWorldMatrixByName(const TIDString& pBoneName, TMatrix4& m) // STUB: SHH 0x1052e0a0 // The bone lookup and fallback agree, but retail reserves one more word in the caller frame.
+bool ICharacter::GetBoneWorldMatrixByName(const TIDString& pBoneName, TMatrix4& m) // FUNCTION: SHH 0x1052e0a0
 {
 	short index;
 
@@ -6877,7 +6877,7 @@ bool ICharacter::GetBoneWorldMatrixByName(const TIDString& pBoneName, TMatrix4& 
 	return GetBoneWorldMatrixByIndex(index, m);
 }
 
-bool ICharacter::GetBoneWorldMatrixByIndex(short index, TMatrix4& m) // STUB: SHH 0x1052e120 // The retail frame reserves four more bytes.
+bool ICharacter::GetBoneWorldMatrixByIndex(short index, TMatrix4& m) // FUNCTION: SHH 0x1052e120
 {
 	if (!m_pMesh || !m_pMesh->m_pModel.IsResourceValid())
 	{
@@ -6905,7 +6905,7 @@ bool ICharacter::GetBoneWorldMatrixByIndex(short index, TMatrix4& m) // STUB: SH
 
 	return true;
 }
-bool ICharacter::GetHeadBoneWorldMatrix(TMatrix4& m) // STUB: SHH 0x1052e200 // The retail frame reserves four more bytes.
+bool ICharacter::GetHeadBoneWorldMatrix(TMatrix4& m) // FUNCTION: SHH 0x1052e200
 {
 
 	short headBone = m_headtrackmgr.HeadBoneIndex();

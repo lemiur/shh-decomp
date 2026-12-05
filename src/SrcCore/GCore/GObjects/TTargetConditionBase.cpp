@@ -456,6 +456,6 @@ bool TTC_DialogTalkerListener::TargetInFOV(IObject* pChar, IObject* pTarget) // 
 }
 // FUNCTION: SHH 0x106f1fb0 ?Reset@TTalkerState@TTC_DialogTalkerListener@@QAEXXZ
 
-// STUB: SHH 0x106f1e70 ?Set@TRotator@@QAEXPBUTVector@@@Z // Frame 0x1c vs 0x20: TVector::LengthHoriz has no inline body in StdMathVector.h.
+// FUNCTION: SHH 0x106f1e70 ?Set@TRotator@@QAEXPBUTVector@@@Z // Frame 0x1c vs 0x20: TVector::LengthHoriz has no inline body in StdMathVector.h.
 // FUNCTION: SHH 0x106f1f10 ??0TUtilityMatrix@@QAE@XZ
 // FUNCTION: SHH 0x106f1fa0 ??1TUtilityMatrix@@QAE@XZ

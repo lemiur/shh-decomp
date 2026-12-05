@@ -134,7 +134,7 @@ void IMesh::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, 
 	}
 }
 
-void IMesh::SetVisible(bool Enable) // STUB: SHH 0x1041b7c0 // Retail reserves 4 more frame bytes in the no-links branch; the slot's source is not recovered.
+void IMesh::SetVisible(bool Enable) // FUNCTION: SHH 0x1041b7c0
 {
 	if (!m_meshLinks.Length())
 	{

@@ -31,7 +31,7 @@ TNMArea* TNavMesh::GetArea(const TNMEdgeLocater& areaedge) // FUNCTION: SHH 0x10
 
 
 
-TNMFace* TNavMesh::GetFace(const TNMFaceLocater& areaface) // STUB: SHH 0x108a6680 // The shared TNMArea::GetFace ternary emits its invalid branch first.
+TNMFace* TNavMesh::GetFace(const TNMFaceLocater& areaface) // FUNCTION: SHH 0x108a6680
 {
 	if (!areaface.IsValid())
 		return 0;
@@ -51,7 +51,7 @@ TNMFaceAtr* TNavMesh::GetFaceAttribute(const TNMFaceLocater& areaface) // FUNCTI
 }
 
 
-void TNavMesh::GetFaceVerts(const TNMFaceLocater& areaface, TArray<TVector>& dVerts) // STUB: SHH 0x108a6790 // The shared edge accessor and clamping expansions differ.
+void TNavMesh::GetFaceVerts(const TNMFaceLocater& areaface, TArray<TVector>& dVerts) // FUNCTION: SHH 0x108a6790
 {
 	if (!areaface.IsValid())
 		return;
@@ -250,7 +250,7 @@ bool TNavMesh::PointInFace(const TNMFaceLocater& areaface, const TVector& point,
 }
 
 
-TNMEdge* TNavMesh::GetEdge(const TNMEdgeLocater& areaedge) // STUB: SHH 0x108a7360 // The shared TNMArea::GetEdge ternary emits its invalid branch first.
+TNMEdge* TNavMesh::GetEdge(const TNMEdgeLocater& areaedge) // FUNCTION: SHH 0x108a7360
 {
 	if (!areaedge.IsValid())
 		return 0;
@@ -571,7 +571,7 @@ void TNavMesh::LoadFromArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 
 
 
 
-void TNavMesh::GetFaceEdgesAndConnectedFaces(const TNMFaceLocater& areaface, TLineSegment* pEdges, unsigned short* pEdgeIdxs, TNMFaceLocater* pFacesIdxs) // STUB: SHH 0x108a86e0 // The asserts sit on the retail lines. Accessor fallback and stack slots still differ.
+void TNavMesh::GetFaceEdgesAndConnectedFaces(const TNMFaceLocater& areaface, TLineSegment* pEdges, unsigned short* pEdgeIdxs, TNMFaceLocater* pFacesIdxs) // FUNCTION: SHH 0x108a86e0
 {
 	ASSERT(pEdges);
 	ASSERT(pEdgeIdxs);

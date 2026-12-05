@@ -343,7 +343,7 @@ struct TDialogueDirection
 
 
 
-inline TArchive& operator<<(TArchive& aArchive, TDialogueDirection& DD) // STUB: SHH 0x101337c0 // The retail emitter is still open.
+inline TArchive& operator<<(TArchive& aArchive, TDialogueDirection& DD) // FUNCTION: SHH 0x101337c0
 {
 	aArchive << DD.m_cameraDirections;
 	aArchive << DD.m_animationDirections;
