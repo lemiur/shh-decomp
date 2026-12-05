@@ -7,12 +7,12 @@
 #include "RndTexture.h"
 
 
-
-
-
-
-
-
+#include "../VisualHints/RndVisualHint_AddLight.h"
+#include "../VisualHints/RndVisualHint_Texture.h"
+#include "../VisualHints/RndVisualHint_Tint.h"
+#include "../VisualHints/RndVisualHint_UVMod.h"
+#include "../Scene/RndCamera.hpp"
+#include "../system/RndDisplayManager.h"
 
 
 
@@ -143,10 +143,10 @@ void TRndMaterial_BRDF::DetachFromRenderable(TRndRenderable* pRenderable) // FUN
 {
 }
 
-
-
-
-
+inline void TRndMaterial_BRDF::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x11080a50
+{
+#include "RndVisualHintProcess.hpp"
+}
 
 
 
@@ -192,7 +192,7 @@ void TRndMaterial_BRDF::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1
 // STUB: SHH 0x1107ff80 ?PrepareForShadowMappingRender@TRndMaterial@@QAEXIIIII@Z // The base declaration in RndMaterial.h has different access from the retail symbol.
 
 // STUB: SHH 0x11080720 ?SetStaticShadowmap@TRndMaterial@@SAXIPAUTRndTexture@@@Z // The base declaration in RndMaterial.h has different access from the retail symbol.
-// STUB: SHH 0x11080a50 ?ProcessVisualHints@TRndMaterial_BRDF@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The shared DX9 dispatch needs typed light, tint, and texture hint payloads and state setters.
+
 // FUNCTION: SHH 0x1107e520 static LoadMaterialShaders
 // FUNCTION: SHH 0x1107f0c0 static UnloadMaterialShaders
 // FUNCTION: SHH 0x1107f8e0 static SetMaterialShaders

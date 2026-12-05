@@ -3,14 +3,14 @@
 #include "RndMaterialShaders_DX9.hpp"
 #include "../Geometry/RndRenderable.h"
 #include "../Geometry/RndRenderable.h"
-// STUB: SHH 0x110bbc50 ?ProcessVisualHints@TRndMaterial_NormalMap@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // DX9 visual-hint payloads and their state setters need typed reconstruction.
+#include "../VisualHints/RndVisualHint_AddLight.h"
 #include "../platform_specific/dx9/RndDriver_DX9.hpp"
 #include "RndMaterial.hpp"
 
-
-
-
-
+#include "../VisualHints/RndVisualHint_Texture.h"
+#include "../VisualHints/RndVisualHint_Tint.h"
+#include "../VisualHints/RndVisualHint_UVMod.h"
+#include "../Scene/RndCamera.hpp"
 
 
 
@@ -148,10 +148,10 @@ void TRndMaterial_NormalMap::DetachFromRenderable(TRndRenderable* pRenderable) /
 
 
 
-
-
-
-
+inline void TRndMaterial_NormalMap::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110bbc50
+{
+#include "RndVisualHintProcess.hpp"
+}
 
 
 

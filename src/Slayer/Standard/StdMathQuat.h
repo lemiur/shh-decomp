@@ -29,7 +29,7 @@ struct TQuat : public TVector4
 	TQuat(const TMatrix4& mat) { Set(mat); }
 	TQuat(const TMatrix3& mat) { Set(mat); }
 	TQuat(const TAxisAngle& aa) { Set(aa); }
-	TQuat(const TQuat& copy) { TVector4::Set(copy); }
+	TQuat(const TQuat& copy) : TVector4(copy) {}
 	TQuat(const TQuatU&);
 	void Set(float _x, float _y, float _z, float _w) { TVector4::Set(_x, _y, _z, _w); }
 	void Set(const TMatrix4& mat);
