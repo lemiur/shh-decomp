@@ -19,7 +19,7 @@ struct TRndDriver
 private:
 	static TRndMode m_currentRenderMode;
 	static void ResetPlatform();
-	static void InitPlatform();
+	static void InitPlatform(); static void EnqueueGammaRampChange(const struct TRndGammaRamp& ramp);
 	static void EndScene();
 	static bool m_bRenderingScene;
 	friend struct TRndCameraState;

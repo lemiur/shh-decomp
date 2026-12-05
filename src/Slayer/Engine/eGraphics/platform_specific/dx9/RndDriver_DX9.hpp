@@ -6,7 +6,7 @@
 
 extern IDirect3D9* gpD3D;
 extern IDirect3DDevice9* gpD3DDevice;
-
+#include "../../system/rndDeviceManager.h"
 
 
 
@@ -231,6 +231,12 @@ inline void TRndDriver::EndScene() // FUNCTION: SHH 0x11145bc0
 		DisableTexture(j);
 	for (int k = 0; k < 4; ++k)
 		DisableTexture(k | VERTEX_TEXTURE_STAGE);
+}
+
+inline void TRndDriver::EnqueueGammaRampChange(const TRndGammaRamp& ramp)
+{
+	TRndPlatformDriver::m_lastGammaRamp = ramp;
+	TRndPlatformDriver::m_gammaRampChanged = true;
 }
 
 #endif
