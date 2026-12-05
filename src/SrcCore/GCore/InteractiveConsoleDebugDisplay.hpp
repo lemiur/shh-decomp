@@ -262,6 +262,10 @@ inline int TI_C_D_D_Element::GetMaxNumberOfLines() // STUB: SHH 0x10235080
 	return m_pMaster->GetMaxNumberOfLines();
 }
 
+inline void TI_C_D_D_Element::SetDrawThis(bool bDrawThis)
+{
+	m_bDrawThis = bDrawThis;
+}
 
 
 
@@ -546,11 +550,7 @@ inline int TI_C_D_D_Element::GetMaxNumberOfLines() // STUB: SHH 0x10235080
 
 
 
-
-
-
-
-inline void TI_C_D_D_ElementGroup::AddElement(TI_C_D_D_Element* element) // STUB: SHH 0x10234eb0
+inline void TI_C_D_D_ElementGroup::AddElement(TI_C_D_D_Element* element) // FUNCTION: SHH 0x10234eb0
 {
 	ASSERT(element);
 	element->SetIndent(m_elementIndent + m_indent);

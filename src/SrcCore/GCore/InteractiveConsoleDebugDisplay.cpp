@@ -2321,41 +2321,41 @@ void TI_C_D_D_ElementGroup::DeleteAllElements() // FUNCTION: SHH 0x1022b400
 
 
 
+void TI_C_D_D_ElementGroup::TickDoFilter() // FUNCTION: SHH 0x1022bf60
+{	if (m_pFilterByStringFunction)
+	{
+		if (m_bFocus)
+		{
+			m_keyboard.GetInput(m_filterString, m_filterString.Length(), true);
+		}
+		for (int i = m_dpElements.Length() - 1; i >= 0; i--)
+		{
+			if (m_filterString.Length() && !m_pFilterByStringFunction(m_dpElements[i], m_filterString))
+			{
+				m_dpElements[i]->SetDrawThis(false);
+			}
+			else
+			{
+				m_dpElements[i]->SetDrawThis(true);
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pFilterByFunction)
+	{
+		for (int i = m_dpElements.Length() - 1; i >= 0; i--)
+		{
+			if (!m_pFilterByFunction(m_dpElements[i]))
+			{
+				m_dpElements[i]->SetDrawThis(false);
+			}
+			else
+			{
+				m_dpElements[i]->SetDrawThis(true);
+			}
+		}
+	}
+}
 
 void TI_C_D_D_ElementGroup::Tick() // FUNCTION: SHH 0x1022c120
 {
@@ -2477,28 +2477,28 @@ TI_C_D_D_ElementGroup& TI_C_D_D_ElementGroup::operator=(TI_C_D_D_ElementGroup& o
 
 
 
+void TI_C_D_D_ElementGroup::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x1022c740
+{	TI_C_D_D_Element::CopyThis(other);
+	DeleteAllElements();
+	TI_C_D_D_ElementGroup* otr = rtti_cast<TI_C_D_D_ElementGroup>(other);
+	ASSERT(otr);
+	m_dpElements = otr->m_dpElements;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_focus = otr->m_focus;
+	m_upCommands = otr->m_upCommands;
+	m_downCommands = otr->m_downCommands;
+	m_collapseCommands = otr->m_collapseCommands;
+	m_expandCommands = otr->m_expandCommands;
+	m_elementIndent = otr->m_elementIndent;
+	m_collapsedPrefix = otr->m_collapsedPrefix;
+	m_expandedPrefix = otr->m_expandedPrefix;
+	m_bCollapsable = otr->m_bCollapsable;
+	m_bCollapsed = otr->m_bCollapsed;
+	m_bUseFocusPrefixForAll = otr->m_bUseFocusPrefixForAll;
+	m_bDrawParent = otr->m_bDrawParent;
+	m_pFilterByFunction = otr->m_pFilterByFunction; m_pFilterByStringFunction = otr->m_pFilterByStringFunction;
+	m_keyboard = otr->m_keyboard;
+}
 
 TI_C_D_D_Element* TI_C_D_D_ElementGroup::GetFocusElement() // FUNCTION: SHH 0x1022c8e0
 {
@@ -3222,7 +3222,7 @@ void TInteractiveConsoleDebugDisplay::DrawDebugInfoTickMainGroup() // FUNCTION: 
 
 
 
-void TInteractiveConsoleDebugDisplay::DrawDebugInfoErrorMessages(const TRectangle& rectangle, const TVector2& textExtent) // STUB: SHH 0x1022f3f0
+void TInteractiveConsoleDebugDisplay::DrawDebugInfoErrorMessages(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1022f3f0
 {	if (!m_bDrawText)
 		return;
 
@@ -3231,10 +3231,10 @@ void TInteractiveConsoleDebugDisplay::DrawDebugInfoErrorMessages(const TRectangl
 
 	for (int i = 0; i < m_dErrorMessages.Length(); i++)
 	{
-		errorText.Set("ERROR MESSAGE: %s", *m_dErrorMessages.At(i).m_message);
+		errorText.Set("ERROR MESSAGE: %s", m_dErrorMessages[i].m_message.GetBufPtr());
 		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *errorText, TVector2(0.0f, i * textExtent.y), TColor(255, 255, 0, 0), m_align);
-		m_dErrorMessages.At(i).m_counter = m_dErrorMessages.At(i).m_counter + 1;
-		if (m_dErrorMessages.At(i).m_counter > m_dErrorMessages.At(i).m_numberOfTicks)
+		m_dErrorMessages[i].m_counter = m_dErrorMessages[i].m_counter + 1;
+		if (m_dErrorMessages[i].m_counter > m_dErrorMessages[i].m_numberOfTicks)
 		{
 
 			m_dErrorMessages.Remove(i);
@@ -3645,7 +3645,6 @@ void TI_C_D_D_ElementEdit::UpdateIndent() // FUNCTION: SHH 0x1022ab70
 // STUB: SHH 0x1022b490 ?TickCollapsedOrNoElementsInput@TI_C_D_D_ElementGroup@@MAE_NXZ // Needs the retail frame update and state changes.
 // STUB: SHH 0x1022b820 ?TickDrawElements@TI_C_D_D_ElementGroup@@MAEXXZ // Needs the retail frame update and state changes.
 // STUB: SHH 0x1022baf0 ?TickDoInput@TI_C_D_D_ElementGroup@@MAEXXZ // Needs the retail frame update and state changes.
-// STUB: SHH 0x1022bf60 ?TickDoFilter@TI_C_D_D_ElementGroup@@MAEXXZ // Needs the retail frame update and state changes.
 
 
 void TI_C_D_D_ElementGroup::SetStandardPrefixAndColor(TI_C_D_D_ElementGroup* group) // FUNCTION: SHH 0x1022c1c0
@@ -3707,7 +3706,6 @@ void TI_C_D_D_ElementGroup::SetFocusPrefixForAll(const TString& focusPrefix) // 
 }
 
 
-// STUB: SHH 0x1022c740 ?CopyThis@TI_C_D_D_ElementGroup@@MAEXPAUTI_C_D_D_Base@@@Z // Needs reconstruction of the retail body and its call sites.
 
 
 
