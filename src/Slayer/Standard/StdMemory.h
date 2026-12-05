@@ -131,4 +131,5 @@ public:
 	void ResetLevelHeap();
 };
 extern MemHeapTracker g_MemHeapTracker;
+void Mem_ForceMemoryCleanup(bool);
 #endif

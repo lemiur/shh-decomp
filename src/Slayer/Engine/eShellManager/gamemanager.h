@@ -36,7 +36,7 @@ public:
 	static TGameLinkManager m_tickers;
 	static void* m_ScriptExportInterface;
 
-	static void Init(int argc, const char** argv);
+	static void Init(int argc, const char* argv[]);
 	static void ReInit();
 	static void Destroy();
 	static bool Load(bool firstTime, const bool firstTimeLoad);
