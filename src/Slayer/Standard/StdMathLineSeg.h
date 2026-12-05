@@ -13,7 +13,7 @@ private:
 	float m_fDirSq;
 
 public:
-	TLineSegment() {}
+	TLineSegment() : m_vEnd(0.0f, 0.0f, 0.0f), m_vDir(0.0f, 0.0f, 0.0f) {}
 	TLineSegment(const TVector& vEndpnt1, const TVector& vEndpnt2)
 		: m_vEnd(vEndpnt1), m_vDir(vEndpnt2 - vEndpnt1), m_fDirSq(m_vDir.LengthSquared()) {}
 	TLineSegment(const TLineSegment& other);

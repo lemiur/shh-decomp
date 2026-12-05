@@ -26,11 +26,11 @@
 #include "AIDialogMgr.h"
 #include "AIPathKnowledgeMgr.h"
 #include "AIDatabase.h"
-
-
-
-
-
+#include "StdTimer.h"
+#include "AITriggers.h"
+#include "AIConditions.h"
+#include "AIEvents.h"
+#include "GObjects/GO.h"
 
 
 
@@ -323,6 +323,18 @@ void TAI::CleanupLevelData() // FUNCTION: SHH 0x10600990
 
 
 
+void TAI::UpdateNavMeshPoly() // FUNCTION: SHH 0x10600b20
+{
+	const TNMFaceLocater& faceLocator = m_pCharacter->GetNearestFace();
+	if (faceLocator.IsValid())
+	{
+		GetBrain()->Set_NavMeshFace(faceLocator);
+	}
+	else
+	{
+		GetBrain()->Set_NavMeshFace(TNMFaceLocater());
+	}
+}
 
 
 
@@ -332,42 +344,70 @@ void TAI::CleanupLevelData() // FUNCTION: SHH 0x10600990
 
 
 
+void TAI::TickGoap(float fElapsed) // FUNCTION: SHH 0x10600bd0
+{
 
 
+	float fTotalTime = TAITools::GetElapsedTime();
 
+	if (TAITools::ObjectIsDead(m_pCharacter->id))
+	{
+		if (!m_bHandledDeath)
+		{
+			TAITools::HandleDeadAI(this, false);
+		}
+		return;
+	}
 
+	if (fElapsed == 0.0f)
+		return;
 
 
 
+	UpdateNavMeshPoly();
 
 
 
+	if (m_bDisabled || TGO::AIDisabled())
+	{
+		ClearControls();
+		return;
+	}
 
+	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_AI);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AI_Tick");
 
 
 
 
+	DetermineOptimizationDelayFactor();
 
 
 
+	UpdateConfidence(fElapsed);
 
 
 
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AI_Nav");
 
 
 
 
+	m_pMovement->UpdateMovementStatus();
 
 
 
+	m_pNavigationMgr->UpdateNavigation();
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
 
 
+	bool bNavCompletedPre = (GetBrain()->Get_NavStatus() != NAV_Set);
 
 
 
@@ -375,16 +415,32 @@ void TAI::CleanupLevelData() // FUNCTION: SHH 0x10600990
 
 
 
+	for (unsigned int iState = 0; iState < m_dActiveStates.Length(); iState++)
+	{
+		TAIStateBase* pState = m_dActiveStates[iState];
+		if (pState)
+		{
+			pState->Update();
+		}
+	}
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AI_GoalRel");
+	m_pGoalMgr->SelectRelevantGoal();
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
 
 
 
 
+	bool bNavCompletedPost = (GetBrain()->Get_NavStatus() != NAV_Set);
 
+	if (bNavCompletedPre && !bNavCompletedPost)
+	{
+		m_pNavigationMgr->UpdateNavigation();
+	}
 
 
 
@@ -393,6 +449,7 @@ void TAI::CleanupLevelData() // FUNCTION: SHH 0x10600990
 
 
 
+	m_pMovement->CalculateMovement();
 
 
 
@@ -400,7 +457,15 @@ void TAI::CleanupLevelData() // FUNCTION: SHH 0x10600990
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AI_TickTarget1");
+	m_pTarget->UpdateTarget();
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AI_TickTarget2");
+	m_pTarget->UpdateVisibility(false);
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
+	m_pDialogMgr->Update();
+	m_pWeaponMgr->Update();
 
 
 
@@ -408,13 +473,18 @@ void TAI::CleanupLevelData() // FUNCTION: SHH 0x10600990
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AI_ActionHandlers");
 
 
 
+	m_pGoalMgr->UpdateGoal();
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
 
+	if (m_pEvents)
+		m_pEvents->HandleEvent(AIEVENT_EveryFrame, 0);
 
 
 
@@ -426,79 +496,9 @@ void TAI::CleanupLevelData() // FUNCTION: SHH 0x10600990
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	TTimerManager::PopGroup(TIMERCAT_AI);
+}
 
 
 
@@ -574,6 +574,10 @@ void TAI::UpdateConfidence(float fElapsed) // FUNCTION: SHH 0x10600fd0
 
 
 
+void TAI::PostInitValidate(ICharacter* pCharacter) // FUNCTION: SHH 0x106011b0
+{
+	m_pCharacter = pCharacter;
+	ASSERT(pCharacter);
 
 
 
@@ -581,6 +585,11 @@ void TAI::UpdateConfidence(float fElapsed) // FUNCTION: SHH 0x10600fd0
 
 
 
+	float fHeightFraction = m_pCharacter->GetPrimaryBoundHeight() * 0.33f;
+	if (GetAttributes()->Get_VerticalDisregardDistance() < fHeightFraction)
+	{
+		GetAttributes()->Set_VerticalDisregardDistance(fHeightFraction);
+	}
 
 
 
@@ -588,61 +597,52 @@ void TAI::UpdateConfidence(float fElapsed) // FUNCTION: SHH 0x10600fd0
 
 
 
+	TAIDB_ConstantsRecord* pConstantsDB = TAIDatabaseMgr::GetInstance()->GetConstantsRecord();
+	ASSERT(pConstantsDB);
 
 
 
+	if (pConstantsDB->m_dAggressionLevels.Length() == 0)
+	{
+		GetBrain()->Set_AggressionLevel(AGGRESSION_INVALID);
+	}
 
 
+	else
+	{
+		int iDefaultAggr = -1;
+		TArray<TIDString>& dAggressionLevels = pConstantsDB->m_dAggressionLevels;
+		if (!dAggressionLevels.FindItem(GetAttributes()->Get_DefaultAggressionLevel(), iDefaultAggr))
+		{
+			int iMiddleAggr = dAggressionLevels.Length() / 2;
+			const TIDString& idsMiddleAggr = dAggressionLevels[iMiddleAggr];
+			if (GetAttributes()->Get_DefaultAggressionLevel().ToUlong() != 0)
+			{
 
 
 
+				Warning(WARNING_Programming, TString("Failed to set character's default aggression level.  \"%s\" could not be found.  Using average value of \"%s\".", GetAttributes()->Get_DefaultAggressionLevel().ToCharPtr(), idsMiddleAggr.ToCharPtr()));
+			}
 
+			GetBrain()->Set_AggressionLevel((EAIAggressionLevel)iMiddleAggr);
+		}
+		else
+		{
+			GetBrain()->Set_AggressionLevel((EAIAggressionLevel)iDefaultAggr);
+		}
+	}
 
 
 
+	GetBrain()->Set_Confidence(GetAttributes()->Get_DefaultConfidence() + 100.0);
 
 
 
+	GetBrain()->Set_AlphaDrive(GetAttributes()->Get_InitialAlpha());
+	GetBrain()->Set_BetaDrive(GetAttributes()->Get_InitialBeta());
+	GetBrain()->Set_GammaDrive(GetAttributes()->Get_InitialGamma());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -856,59 +856,59 @@ void TAI::SetState(EAIState eState) // FUNCTION: SHH 0x10601c30
 
 
 
+void TAI::GetTargetProspects(unsigned int nGCharType, TArray<unsigned int>& dList) // FUNCTION: SHH 0x10601e60
+{
+
+	TAIWMFact* pFact = 0;
+
+	if (nGCharType & 1)
+	{
 
 
 
 
+		const TArray<TAIWMFact*>& dFacts = GetWorkingMemory()->GetFactList();
+		TAIWMFact* const* itFact;
+		for (itFact = dFacts.Begin(); itFact != dFacts.End(); itFact++)
+		{ pFact = *itFact;
 
 
 
+			if (pFact->IsDeleted())
+				continue;
 
 
 
+			if (pFact->GetFactType() != FACT_Character)
+				continue;
 
 
 
+			if (pFact->GetTargetObject() == (unsigned int)TAITools::GetAIObjectID(this))
+				continue;
 
 
 
+			if (TAITools::ObjectIsDead(pFact->GetTargetObject()))
+			{
+				GetWorkingMemory()->ClearWMFact(pFact);
+				continue;
+			}
 
 
 
+			if (!TAITools::ShouldAttack(this, pFact->GetTargetObject(), true))
+				continue;
 
 
 
+			dList.Add(pFact->GetTargetObject());
+		}
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -991,8 +991,11 @@ bool TAI::InitObjects() // FUNCTION: SHH 0x10602360
 
 
 
+void TAI::InitData() // FUNCTION: SHH 0x10602420
+{
 
 
+	UpdateOrientationPlane();
 
 
 
@@ -1001,108 +1004,105 @@ bool TAI::InitObjects() // FUNCTION: SHH 0x10602360
 
 
 
+	TAIDB_GoalSetRecord* pGoalSet = TAIDatabaseMgr::GetInstance()->GetGoalSetRecord(m_pCharacter->GetAI()->GetAttributes()->Get_GoalSetName().GetBufPtr());
 
 
 
 
+	if (pGoalSet && pGoalSet->goalSetID != (unsigned int)-1)
+	{
+		GetBrain()->Set_GoalSetID(pGoalSet->goalSetID);
+		m_pGoalMgr->SetGoalSet(pGoalSet->goalSetID, true);
+	}
+	else
+	{
 
+		ASSERTMSG(0, "TAI::FirstTickInit(): The goal set ID is invalid.  It should've been set in character controller.");
+	}
 
 
 
 
+	TAIDB_ActionSetRecord* pActionSet = TAIDatabaseMgr::GetInstance()->GetActionSetRecord(GetAttributes()->Get_ActionSetName().GetBufPtr());
 
 
 
+	if (pActionSet && pActionSet->actionSetID != (unsigned int)-1)
+	{
+		GetBrain()->Set_ActionSetID(pActionSet->actionSetID);
+	}
+	else
+	{
 
+		ASSERTMSG(0, "TAI::FirstTickInit(): The action set ID is invalid.  It should've been set in character controller.");
+	}
 
 
 
 
+	pActionSet = TAIDatabaseMgr::GetInstance()->GetActionSetRecord(GetAttributes()->Get_TargetActionSetName().GetBufPtr());
 
 
 
+	if (pActionSet && pActionSet->actionSetID != (unsigned int)-1)
+	{
+		GetBrain()->Set_TargetSelectionActionSetID(pActionSet->actionSetID);
+	}
+	else
+	{
 
+		ASSERTMSG(0, "TAI::FirstTickInit(): The target-selection action set ID is invalid.  It should've been set in character controller.");
+	}
 
 
 
 
+	TAIDB_ActivitySetRecord* pActivitySet = TAIDatabaseMgr::GetInstance()->GetActivitySetRecord(GetAttributes()->Get_ActivitySetName().GetBufPtr());
 
 
 
+	if (pActivitySet && pActivitySet->activitySetID != (unsigned int)-1)
+	{
+		GetBrain()->Set_ActivitySetID(pActivitySet->activitySetID);
+	}
+	else
+	{
 
+		ASSERTMSG(0, "TAI::FirstTickInit(): The activity set ID is invalid.  It should've been set in character controller.");
+	}
 
 
 
+	EAISensorType eSensor;
+	for (unsigned int iSensor = 0; iSensor < GetAttributes()->GetDefaultSensorList().Length(); iSensor++)
+	{
+		eSensor = GetAttributes()->GetDefaultSensorList()[iSensor];
+		GetSensorMgr()->AddAISensor(eSensor);
+	}
 
 
 
+	m_fSenseUpdateRate = m_pCharacter->GetAI()->GetAttributes()->Get_SenseUpdateRate();
 
+	m_fNextSenseUpdate = TAITools::GetElapsedTime();
 
 
 
+	ClearState(STATE_INVALID);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_dActiveStates.Clear();
+	m_dInactiveStates.Clear();
+	m_dStateNames.Clear();
+
+	for (unsigned int iState = 0; iState < TAITools::GetNumStates(); iState++)
+	{
+		m_dActiveStates.Add(0);
+		m_dInactiveStates.Add(0);
+		m_dStateNames.Add(TIDStringLiteral(""));
+	}
+
+	ASSERT(m_dActiveStates.Length() == m_dInactiveStates.Length() && m_dActiveStates.Length() == m_dStateNames.Length());
+}
 
 
 
@@ -1329,7 +1329,10 @@ void TAI::ProcOrder_GotoEntity(IEntity* pEntity, EAINodeType eNodeType, bool bSc
 
 
 
+void TAI::ProcOrder_UseHint(EAIHintType eHintType, EAIMemoryFactTask eTaskType, bool bForceSquadTarget, EAIMemoryFactFlag eTaskFlags, unsigned int nHintSpecifier) // FUNCTION: SHH 0x10603440
+{
 
+	TAIWMFact* pFact = 0;
 
 
 
@@ -1337,115 +1340,112 @@ void TAI::ProcOrder_GotoEntity(IEntity* pEntity, EAINodeType eNodeType, bool bSc
 
 
 
+	if (!m_pCharacter)
+	{
 
+		Warning(WARNING_LevelDesign, TString("The character %d is being triggered to a hint, but has not yet initialized.", GetHOBJECT()));
+		return;
+	}
 
 
 
+	if (nHintSpecifier < 0)
+	{
+		TAIWMFact factQuery;
+		factQuery.SetFactType(FACT_Task, 1.0f);
+		factQuery.SetTaskType(eTaskType, 1.0f);
+		GetWorkingMemory()->ClearWMFact(factQuery);
 
 
 
+		GetBrain()->Set_SelectAction(true);
+		return;
+	}
 
 
 
+	IAIHint* pHint = rtti_cast<IAIHint>(TAITools::GetObject(nHintSpecifier));
+	if (!pHint)
+	{
+		ASSERTMSG(0, "ProcMsg_UseHintOrder(): The specified hint ID does not point to an IAIHint.");
+		return;
+	}
 
+	if (pHint->GetHintType() != eHintType)
+	{
+		ASSERTMSG(0, "ProcMsg_UseHintOrder(): The specified hint does not match the specified type.");
+		return;
+	}
 
 
 
 
+	IAIHint* pCurrentHint = GetCurrentHint(true);
+	TAIStateBase* pStateUseHint = GetActiveState(STATE_UseHint);
 
+	if (pHint == pCurrentHint && pStateUseHint && pStateUseHint->GetStatus() == STATESTATUS_Ready)
+	{
+		return;
+	}
+	else if (pHint == pCurrentHint)
+	{
+		pCurrentHint->HandleDeparture(this);
+	}
 
 
 
 
+	if (bForceSquadTarget)
+	{
 
 
 
+		if (!GetBrain()->Get_TargetObject())
+		{
 
 
+			unsigned int squadID = TAIMgr::GetSquadMgr()->GetSquadID(this);
+			if (squadID != (unsigned int)-1)
+			{
+				TAIWMFact factQuery;
+				factQuery.SetFactType(FACT_Knowledge, 1.0f);
+				factQuery.SetKnowledgeType(KNOWLEDGE_SquadTarget, 1.0f);
+				factQuery.SetIndex(squadID, 1.0f);
 
 
 
+				pFact = TAIMgr::GetWorkingMemoryCentral()->FindWMFact(factQuery);
+			}
+		}
+	}
 
 
 
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	factQuery.SetTaskType(eTaskType, 1.0f);
+	GetWorkingMemory()->ClearWMFacts(factQuery);
 
 
 
+	pFact = GetWorkingMemory()->CreateWMFact(FACT_Task);
+	if (pFact)
+	{
+		pFact->SetTaskType(eTaskType, 1.0f);
+		pFact->SetTargetObject(nHintSpecifier, 1.0f);
+		pFact->SetHintType(eHintType, 1.0f);
+		pFact->SetPos(pHint->Mtx_GetPosition(), 1.0f);
 
 
 
+		pFact->SetFactFlags(eTaskFlags, 1.0f);
 
 
 
+		GetBrain()->Set_SelectAction(true);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void TAI::SetPlan(TAIPlan* pPlan) // FUNCTION: SHH 0x10603a70
 {
