@@ -320,7 +320,20 @@
 
 
 
+TPerformanceTracker::TPerformanceTracker() // STUB: SHH 0x101ee720
+{
+	enabled = IStandard->base.pIF->pStaticParams->logFramerate;
+	alreadyLogged = false;
+	nFrameTime = 0;
+	accumulateElapsed = timeUnderTarget = timeAboveTarget = 0.0f;
+	m_frameNumber = 0;
+	m_bCameraOutputReady = false;
+	m_randomID = 0;
+	m_firstLog = true;
+	m_timeSinceLastNode = 0.0f;
+	m_cameraControled = false;
 
+}
 
 
 
@@ -598,42 +611,29 @@
 
 
 
+void TPerformanceTracker::SetCameraOutput() // STUB: SHH 0x101efce0
+{
 
+	TString displayName(IStandard->base.pIF->pStaticParams->levelName);
 
 
+	TString fname("pc_camlog_%s.%s", displayName.GetBufPtr(), "cam");
 
 
 
 
+	m_cameraFileHandle = StdFile::Open(CreateAccess, fname.GetBufPtr(), false);
+	if (StdFile::GetError(m_cameraFileHandle))
+	{
+		TString text("Cannot open file %s", fname.GetBufPtr());
+		IStandard->base.pIF->lpConsole->printf(*text);
+		return;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_bCameraOutputReady = true;
+	m_randomID = TGO::RandInt(INT_MAX);
+	StdFile::Serialize(m_cameraFileHandle, sizeof(m_randomID), &m_randomID);
+}
 
 
 
@@ -2029,3 +2029,6 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSurfacePropsPreCa
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TProjectilePreCacher>(char const*, TProjectilePreCacher&, TArchive&, int, TSaxParserInterface*);
 // FUNCTION: SHH 0x101feaf0 ??$XML_DeserializeText@UTGameDecalsXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTGameDecalsXMLPreCacher@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TGameDecalsXMLPreCacher>(char const*, TGameDecalsXMLPreCacher&, TArchive&, int, TSaxParserInterface*);
+#include "IAudio.h"
+// STUB: SHH 0x101f6650 ??$rtti_cast@UIAudio@@@@YAPAUIAudio@@PAUTRTTI@@@Z
+template IAudio* rtti_cast<IAudio>(TRTTI*);
