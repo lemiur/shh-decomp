@@ -1113,12 +1113,12 @@ TGameMapManager::~TGameMapManager() // FUNCTION: SHH 0x101f0700
 
 
 
-void TGameMapManager::ManageMap_ReInitialize() // STUB: SHH 0x101f1b80 // Retail places the TFileName local at [ebp-0x4a], two bytes off a 4-byte boundary; ours sits at [ebp-0x4c] in the same 0x44 frame.
+void TGameMapManager::ManageMap_ReInitialize() // STUB: SHH 0x101f1b80
 {
 	if (!m_pLevelProperties)
 		m_pLevelProperties = ILevelProperties::GetGlobalInstance();
-	TFileName fileName(m_name, LOWERCASE);
-	ManageMap_Initialize(fileName);
+
+	ManageMap_Initialize(m_name);
 }
 
 

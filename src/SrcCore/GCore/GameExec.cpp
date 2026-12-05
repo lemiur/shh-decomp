@@ -828,45 +828,45 @@ void TSpecialFXXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SH
 
 
 
+void TGame::PreCacheSpecialFX() // STUB: SHH 0x101befe0
+{
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->BeginPreCache();
 
 
 
 
+	TFileName path;
+	TString xmlFileName("Global_sfx");
+
+	if (IEngine()->Res()->QueryPath(xmlFileName.GetBufPtr(), RESOURCETYPE_XML, path))
+	{
+		IStandard->base.pIF->Res()->PreCache(static_cast<const TFileName&>(path.GetFullFilePath()), RESOURCETYPE_XML, 0);
+		static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->PreCacheDataFromXML(path.GetFullFilePath());
+		TSpecialFXXMLPreCacher preCacher;
+		TXMLDataLoader::XML_Deserialize("SpecialFX", preCacher, path, false);
+	}
 
 
 
 
+	if (!ILevelProperties::GetGlobalInstance()->m_xmlSpecialFXFile.IsEmpty())
+		xmlFileName = ILevelProperties::GetGlobalInstance()->m_xmlSpecialFXFile;
+	else
+		xmlFileName = TString("%s_sfx", IStandard->base.pIF->pStaticParams->strLevelName.GetBufPtr());
 
+	xmlFileName.Path_StripPath();
+	xmlFileName.Path_StripExt();
 
+	if (IEngine()->Res()->QueryPath(xmlFileName.GetBufPtr(), RESOURCETYPE_XML, path))
+	{
+		IStandard->base.pIF->Res()->PreCache(static_cast<const TFileName&>(path.GetFullFilePath()), RESOURCETYPE_XML, 0);
+		static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->PreCacheDataFromXML(path.GetFullFilePath());
+		TSpecialFXXMLPreCacher preCacher;
+		TXMLDataLoader::XML_Deserialize("SpecialFX", preCacher, path, false);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->EndPreCache();
+}
 
 bool TGame::IncludePreCacheStep() // STUB: SHH 0x101bf2d0 // Verify the PC static-parameter offsets and string accessor expansion.
 {
