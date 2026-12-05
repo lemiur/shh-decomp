@@ -894,69 +894,69 @@ void TRndImmGeometry::SetBound(const TBoundSphere& bound) // FUNCTION: SHH 0x110
 }
 
 
-TRndImmMaterial* TRndImmGeometry::CreateMaterial(TRndTexture* pTexture, const unsigned int renderStateFlags, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold) // STUB: SHH 0x11046830 // The immediate-material allocator still needs the pool acquisition and blend state initialization.
+TRndImmMaterial* TRndImmGeometry::CreateMaterial(TRndTexture* pTexture, const unsigned int renderStateFlags, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold) // FUNCTION: SHH 0x11046830
 {
+	TCriticalSectionLocker locker(TCriticalSection::StdCriticalSection(STD_CRITSEC_IMMEDIATEMODE_MATERIAL));
+
+
+	const int coordinatorIndex = 0;
+	TRndImmHandleCoordinator& handleCoordinator = s_handleCoordinator[coordinatorIndex];
+
+	// Out of free materials: chain another batch of them onto the coordinator.
+	if (!handleCoordinator.m_pFreeMaterial)
+	{
+
+		Mem_PushCategory("IMM Materials", MEMORYGROUP_RENDERER_SYSTEM);
+
+		TRndImmMaterialBatch* pBatch = new TRndImmMaterialBatch(32);
+
+		Mem_PopCategory("IMM Materials");
+
+		if (pBatch && pBatch->m_numMaterials)
+		{
+			*handleCoordinator.m_ppMaterialBatch = pBatch;
+			handleCoordinator.m_ppMaterialBatch = &pBatch->m_pNext;
+			handleCoordinator.m_pFreeMaterial = pBatch->m_pImmMaterials;
+		}
+		else
+		{
+			return 0;
+		}
+		Log(TErrorString("RND MEM WARNING: had to allocate an extra IMM material batch!"));
+	}
+
+
+	TRndImmMaterial* pImmMaterial = handleCoordinator.m_pFreeMaterial;
 
 
 
+	TResource<TRndMaterial> pMaterial = pImmMaterial->m_pMaterial;
+	pMaterial->m_pTextures[0].SetPtr(pTexture);
+	pMaterial->m_alphaTestMode = alphaTestType;
+	pMaterial->m_alphaTestThreshold = alphaTestThreshold / 255.0f;
 
+	pMaterial->m_finalBlendMode = blendType;
+	// Render-state bits: 1 disables the depth test, 2 the depth write, 4 back-face culling; 8 clamps the UVs.
+	if (!renderStateFlags)
+	{
+		pMaterial->m_zTest = true;
+		pMaterial->m_zWrite = true;
+		pMaterial->m_backfaceCull = true;
+		pMaterial->m_pUAddressModes[0] = RND_UVADDRESS_WRAP;
+		pMaterial->m_pVAddressModes[0] = RND_UVADDRESS_WRAP;
+	}
+	else
+	{
+		pMaterial->m_zTest = !(renderStateFlags & 1);
+		pMaterial->m_zWrite = !(renderStateFlags & 2);
+		pMaterial->m_backfaceCull = !(renderStateFlags & 4);
+		pMaterial->m_pUAddressModes[0] = static_cast<TRndUVAddressType>((renderStateFlags & 8) != 0);
+		pMaterial->m_pVAddressModes[0] = static_cast<TRndUVAddressType>((renderStateFlags & 8) != 0);
+	}
 
+	handleCoordinator.m_pFreeMaterial = handleCoordinator.m_pFreeMaterial->m_pNext;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return 0;
+	return pImmMaterial;
 }
 
 

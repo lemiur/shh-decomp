@@ -4,7 +4,7 @@
 #include "../material/RndTexture.h"
 #include "StdDynArray.hpp"
 #include "../material/RndMaterial_IMM.h"
-#include <algorithm>
+#include "StdAlg.h"
 namespace
 {
 	struct TUnicodeMapRec
@@ -108,7 +108,7 @@ TRndFont::TUnicodeMap::TUnicodeMap(int numChars) // STUB: SHH 0x10fdf110 // The 
 
 
 
-void TRndFont::TUnicodeMap::RemapLowerToUpperCase() // STUB: SHH 0x10fdf220 // The remap table is recovered; retail's inserting iterator and temporary array flow are still open.
+void TRndFont::TUnicodeMap::RemapLowerToUpperCase() // STUB: SHH 0x10fdf220 // Instructions agree; the frame is 0x178 against 0x148 (declined-inline reservation, likely the std::lower_bound depth inside Lookup).
 {
 	static const unsigned short s_pRemap[][2] =
 	{
@@ -128,21 +128,21 @@ void TRndFont::TUnicodeMap::RemapLowerToUpperCase() // STUB: SHH 0x10fdf220 // T
 	};
 	TArray<TUnicodeMapRec> lowercaseRemap;
 	lowercaseRemap.Reserve(m_map.Length());
-	for (int j = 0; j < sizeof(s_pRemap) / sizeof(s_pRemap[0]); ++j)
+	for (int j = 0; j < static_cast<int>(sizeof(s_pRemap) / sizeof(s_pRemap[0])); ++j)
 	{
 		unsigned short lower = s_pRemap[j][0];
 		if (!Lookup(lower))
 		{
 			unsigned short upper = s_pRemap[j][1];
-			int index = Lookup(upper);
-			if (index)
-				lowercaseRemap.Add(TUnicodeMapRec(lower, static_cast<unsigned short>(index)));
+			int upperIndex = Lookup(upper);
+			if (upperIndex)
+				lowercaseRemap.Add(TUnicodeMapRec(lower, static_cast<unsigned short>(upperIndex)));
 		}
 	}
 	m_map.Reserve(m_map.Length() + lowercaseRemap.Length());
-	for (const TUnicodeMapRec* p = lowercaseRemap.Begin(); p != lowercaseRemap.End(); ++p)
-		m_map.Insert(m_map.End(), *p);
-	std::sort(m_map.Begin(), m_map.End());
+	Std::Copy(lowercaseRemap.Begin(), lowercaseRemap.End(), Std::Inserter(m_map, m_map.End()));
+
+	Std::Sort(m_map.Begin(), m_map.End());
 }
 
 
@@ -887,7 +887,7 @@ bool TRndFont::DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const c
 
 // FUNCTION: SHH 0x10fe38f0 (no PDB evidence: ??$_Sort@PAUTUnicodeMapRec@?A0x504ec43a@@H@std@@YAXPAUTUnicodeMapRec@?A0x504ec43a@@0H@Z)
 
-// STUB: SHH 0x10fe3df0 // The owning call site for the iterator insertion path is unrecovered. (no PDB evidence: ??4?$insert_iterator@U?$TArray@UTUnicodeMapRec@?A0x504ec43a@@@@@Std@@QAEAAV01@ABUTUnicodeMapRec@?A0x504ec43a@@@Z)
+// FUNCTION: SHH 0x10fe3df0 ??4?$insert_iterator@U?$TArray@UTUnicodeMapRec@?A0x504ec43a@@@@@Std@@QAEAAV01@ABUTUnicodeMapRec@?A0x504ec43a@@@Z
 
 // FUNCTION: SHH 0x10fe3e40
 

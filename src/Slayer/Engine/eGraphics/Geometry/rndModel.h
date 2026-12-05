@@ -115,6 +115,7 @@ public:
 	virtual void RemoveStateFlag(unsigned int flag, const unsigned int threadIndex);
 	virtual void AddAndRemoveStateFlag(unsigned int addFlag, unsigned int removeFlag, const unsigned int threadIndex);
 	virtual bool IsCurrentlyVisibleToCamera() const;
+	static void* operator new(unsigned int, const char*, int); static void* operator new(unsigned int s); static void* operator new(unsigned int s, void* addr);
 	virtual void ClearTemporaryFlags();
 	virtual void ClearSceneManagementFlags();
 	virtual const TRndSMData* GetLightReceiverExclusionFlags() { return &m_lightReceiverExclusionFlags; } // FUNCTION: SHH 0x110594a0
@@ -190,5 +191,47 @@ struct TRndCapsule
 
 unsigned int CalcLODBit(float inputScale, float& blendScale);
 float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, float yProj);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Models allocate on the source-tracked heap (rndmodel.h:234-235).
+inline void* TRndModel::operator new(unsigned int s, void* addr) { return addr; }
+inline void* TRndModel::operator new(unsigned int s) { return __Mem_Allocate(s, 16, __FILE__, __LINE__); }
 
 #endif
