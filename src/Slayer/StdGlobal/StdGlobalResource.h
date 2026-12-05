@@ -9,7 +9,7 @@
 #include "../Standard/StdCriticalSection.h"
 #include "../Standard/StdSimple.h"
 #include "../Standard/StdAssert.h"
-
+template <class T> struct TResource;
 enum RESOURCETYPE {
 	RESOURCETYPE_RENDERSCENE = 0,
 	RESOURCETYPE_SECTOR = 1,
@@ -198,10 +198,10 @@ struct TResourceManager
 	bool ReadPakFile(TFileName, EPakFileType); // stdglobalresource.cpp:3214
 	void RecursiveSendDependenciesToSlayEd(const TIDString& filename, unsigned int type, int nDepth); // stdglobalresource.cpp:1004
 	void GetDependencies(TResource_Base* resource, TArray<TFileDependency>& fileDependencies); // stdglobalresource.cpp:1756
-	TResource_Base* GetResource(const TFileName& filename, unsigned int type)
-	{
-		return GetResource(TIDString(filename.GetFile(REMOVE_EXT)), type);
-	}
+	TResource_Base* GetResource(const TFileName& filename, unsigned int type) { return GetResource(TIDString(filename.GetFile(REMOVE_EXT)), type); }
+	template <typename T> void GetResource(TResource<T>& res, const TFileName& filename, unsigned int type);
+	template <typename T> void GetResource(TResource<T>& res, const TIDString& filename, unsigned int type);
+
 	TResource_Base* FindResource(const TIDString& filename, unsigned int type); // stdglobalresource.cpp:593
 	void DisableResource(const TIDString& filename, unsigned int type); // stdglobalresource.cpp:972
 	void DisableResource(TResource_Base* pResource); // stdglobalresource.cpp:981
@@ -691,9 +691,10 @@ template <class T>
 inline bool TResource<T>::operator==(const TResource<T>& other) const { return m_pResBase == other.m_pResBase; }
 template <class T>
 inline bool TResource<T>::operator!=(const TResource<T>& other) const { return m_pResBase != other.m_pResBase; }
-
-
-
+template <typename T>
+inline void TResourceManager::GetResource(TResource<T>& res, const TIDString& filename, unsigned int type) { res.m_pResBase = GetResource(filename, type); }
+template <typename T>
+inline void TResourceManager::GetResource(TResource<T>& res, const TFileName& filename, unsigned int type) { GetResource(res, TIDString(filename.GetFile(REMOVE_EXT)), type); }
 
 template <>
 struct TResource<void>

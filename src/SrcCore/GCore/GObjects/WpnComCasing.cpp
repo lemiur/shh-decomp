@@ -1,11 +1,11 @@
 #include "WpnComCasing.h"
 #include "TXMLPropertyFormatter.hpp"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-
-
-
-
-
+#include "../../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
+#include "../../GMesh/GMAttachment.h"
+#include "GO.h"
+#include "ICharacter.h"
+#include "IShellCasingManager.h"
 
 
 
@@ -24,13 +24,13 @@ TWeaponComponentCasing::TWeaponComponentCasing() : m_ejectInstantly(false), m_sp
 {
 }
 
-void TWeaponComponentCasing::PreCache(TXMLPropertyFormatter& f) // STUB: SHH 0x1045b690 // The TFileName local starts two bytes below its retail stack slot.
+void TWeaponComponentCasing::PreCache(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1045b690
 {
 	TString modelName;
 	f.XML_Attr("modelName", modelName);
-	TFileName fileName(modelName, LOWERCASE);
-	IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_MODEL, 0);
+	IStandard->base.pIF->pRes->PreCache(modelName, RESOURCETYPE_MODEL, 0);
 }
+
 void TWeaponComponentCasing::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1045b720
 {
 	f.XML_Attr("EjectInstantly", m_ejectInstantly);
@@ -53,90 +53,89 @@ void TWeaponComponentCasing::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 	f.XML_Attr("Restitution", m_restitution);
 }
 
-// bool TWeaponComponentCasing::Init(IWeapon* owner) // STUB: SHH 0x1045b8a0 // Needs the owning type declarations and the retail body.
-// {
+bool TWeaponComponentCasing::Init(IWeapon* owner) // FUNCTION: SHH 0x1045b8a0
+{
+	TWeaponComponentBase::Init(owner);
+	if (m_modelName.Length())
+	{
+		IStandard->base.pIF->Res()->GetResource(m_pModel, m_modelName, RESOURCETYPE_MODEL);
+		IStandard->base.pIF->Res()->Lock(m_pModel.m_pResBase, 0);
+		if (!m_pModel.IsPtrValid())
+		{
+			Warning(WARNING_Scripting, TString("Couldn't load shell casing model: %s", *m_modelName));
+		}
+	}
+	else
+	{
+		Warning(WARNING_Scripting, TString("Didn't specify a shell casing model.  Kinda missed the point there."));
+	}
+	return true;
+}
+
+
+
+bool TWeaponComponentCasing::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1045bb50
+{
+	switch (actionToFulfill)
+	{
+	case WEAPON_ACTION_SHOOT:
+		if (m_ejectInstantly)
+		{
+			const TGMAttachment* pAttachment = GetOwner()->Attachment_Get(TIDString(m_attachmentName), false);
+			TMatrix4 mtx;
+			if (!pAttachment)
+			{
+				Warning(WARNING_Scripting, TString("Can't find shell casing ejection attachment point \"%s\" on weapon, using muzzle.", *m_attachmentName));
+				pAttachment = GetOwner()->Attachment_Get(TIDString("ATT_FXGunMuzzle"), false);
+				mtx = pAttachment->GetWorld();
+				mtx.rl.y += 5.0;
+			}
+			else
+			{
+				mtx = pAttachment->GetWorld();
+			}
+			// NOTE: The original fetches GetWorld() again into mtx before computing velocity.
+			mtx = pAttachment->GetWorld();
+
+			float speed = TGO::RandInRange(m_speedMin, m_speedMax);
+			TMatrix3 weaponWorldMatrix(*GetOwner()->Mtx_GetWorld().Get_Matrix3());
+			TVector linVel(0.5f, 0.8f, 0.0f);
+			linVel.Normalize();
+			linVel = weaponWorldMatrix * linVel;
+			linVel.Normalize();
+			linVel *= speed;
+
+			TVector currentVel(0.0f, 0.0f, 0.0f);
+			if (GetOwner() && GetOwner()->GetAttackOwningCharacter())
+			{
+				currentVel = GetOwner()->GetAttackOwningCharacter()->GetInstantanousVelocity();
+			}
+			linVel = linVel + currentVel;
+
+			TVector angVel(
+				TGO::RandInRange(m_spinMin, m_spinMax),
+				TGO::RandInRange(m_spinMin, m_spinMax),
+				TGO::RandInRange(m_spinMin, m_spinMax));
+
+			if (m_pModel.IsPtrValid() && IShellCasingManager::GetSingleton())
+			{
+				static_cast<IShellCasingManager*>(IShellCasingManager::GetSingleton())->CreateShellCasing(
+					m_pModel, pAttachment->GetWorld(), linVel, angVel,
+					m_cylRadius, m_cylHeight, m_stopTime, m_deathTime,
+					m_mass, m_friction, m_angularDamping, m_linearDamping,
+					m_sfxName, m_minVelForSfx, m_restitution);
+			}
+		}
+		return true;
+	default:
+		return false;
+	}
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// bool TWeaponComponentCasing::BeginAction(const int actionToFulfill, void* actionData) // STUB: SHH 0x1045bb50 // Needs the owning type declarations and the retail body.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
 
 bool TWeaponComponentCasing::EndAction(const int actionToFinish) // FUNCTION: SHH 0x1045c440
 {
