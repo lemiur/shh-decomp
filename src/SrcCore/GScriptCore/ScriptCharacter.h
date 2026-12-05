@@ -539,7 +539,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	void SetAnimTranslationOnlyScalingFactor(float factor);
 	void Stun_Change(float amount);
 	void UpdateBlendRatio(int slot, float weight);
-	TScriptState* GetState(int index) const { return m_states.At(index); } int FindState(int score) const { for (int i = 0; i < m_states.Length(); i++) { if (m_states[i]->GetScore() == score) return i; } return -1; }
+	int GetNumStates() const { return m_states.Length(); } TScriptState* GetState(int index) const { return m_states.At(index); } int FindState(int score) const { for (int i = 0; i < m_states.Length(); i++) { if (m_states[i]->GetScore() == score) return i; } return -1; }
 	TScriptState* GetCurrentState() const { return m_currentState == -1 ? 0 : m_states[m_currentState]; }
 	void FacialAnimation_Setup(const char* EyeBalls, const char* EyeBrows, const char* Eyes, const char* Mouth, const char* Head);
 	void FacialAnimation_SetupHeadTracking(const char* SightJoint, const char* HeadJoint, const char* LeftShoulder, const char* RightShoulder);

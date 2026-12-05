@@ -36,8 +36,8 @@ template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_sc
 #include "../GGame_SilentHill/SHV_AIEnumValues.h"
 #include "../../SrcCore/GCore/GObjects/CharScriptImplement.h"
 #include "ICameraAnim.h"
-
-
+#include "../../SrcCore/GCore/GObjects/IWoundManager.h"
+#include "SHV_SequenceCategories.h"
 
 
 
@@ -1466,18 +1466,19 @@ void char_script_BaseCharacter::DetermineWoundDamageType(bool& bHandled, EAIChar
 
 
 }
-void char_script_BaseCharacter::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // STUB: SHH 0x10ac95b0
+void char_script_BaseCharacter::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10ac95b0
 {
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (damageType != TIDStringLiteral("Undetermined"))
+	{
+		if (!bHandled)
+		{
+			bHandled = true;
+			GetWoundManager()->WoundCharacter(c.m_owner, hitLocation, damageType, boneIndex, impactPos, impactNormal);
+		}
+	}
+	if (!bHandled)
+		parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
 
 
@@ -1798,25 +1799,26 @@ bool char_script_BaseCharacter::BlendTargetLayer(const char* sSequenceName, int 
 
 
 
-void char_script_BaseCharacter::DetermineState(bool setAnim) // STUB: SHH 0x10ac9db0
+void char_script_BaseCharacter::DetermineState(bool setAnim) // FUNCTION: SHH 0x10ac9db0
 {
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
+	scripting::TScriptState* best = 0;
+	for (int i = 0; i < GetNumStates(); ++i)
+	{
+		scripting::TScriptState* state = (i != -1) ? GetState(i) : 0;
+		if (state->ScoreControl())
+		{
+			best = state;
+			break;
+		}
+	}
+	if (best && best != (m_currentState != -1 ? GetState(m_currentState) : 0))
+	{
+		SwitchState(best->GetScore(), true);
+	}
+	else if (setAnim && m_currentState != -1)
+	{
+		GetState(m_currentState)->SetAnim();
+	}
 
 }
 
@@ -1836,20 +1838,20 @@ void char_script_BaseCharacter::SwitchState(int score, bool setAnim) // FUNCTION
 
 
 
-void char_script_BaseCharacter::SetState(int nextState, bool setAnim) // STUB: SHH 0x10ac9f30
+void char_script_BaseCharacter::SetState(int nextState, bool setAnim) // FUNCTION: SHH 0x10ac9f30
 {
+	iNextStateScore = (nextState != -1) ? GetState(nextState)->GetScore() : 0;
+	iPrevStateScore = (m_currentState != -1) ? GetState(m_currentState)->GetScore() : 0;
+	if (m_currentState != -1)
+		GetState(m_currentState)->Exit();
+	if (setAnim && nextState != -1)
+		GetState(nextState)->SetAnim();
+	if (nextState != -1)
+		GetState(nextState)->Enter();
+	m_currentState = nextState;
 
-	// statement
-	// statement
 
 
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
 }
 
 
@@ -1915,19 +1917,19 @@ bool char_script_BaseCharacter::AllowStateSwitch() // FUNCTION: SHH 0x10aca0e0
 
 
 
-void char_script_BaseCharacter::TickStateManager(float elapsed) // STUB: SHH 0x10aca190
+void char_script_BaseCharacter::TickStateManager(float elapsed) // FUNCTION: SHH 0x10aca190
 {
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
+	if (AllowStateSwitch())
+	{
+		DetermineState(false);
+		if (m_currentState != -1)
+			GetState(m_currentState)->ExecuteNavigation(elapsed);
+		if (m_currentState != -1)
+			GetState(m_currentState)->ExecuteMoves(elapsed);
+		ExecuteCommonMoves(elapsed);
+	}
+	else if (m_currentState != -1)
+		GetState(m_currentState)->DuringCommitted(elapsed);
 }
 
 
@@ -2163,16 +2165,16 @@ bool char_script_BaseCharacter::IMS_CheckDisengage() // FUNCTION: SHH 0x10acab90
 
 
 
-void char_script_BaseCharacter::IMS_NotifyTrans(short sIndex) // STUB: SHH 0x10acabc0
+void char_script_BaseCharacter::IMS_NotifyTrans(short sIndex) // FUNCTION: SHH 0x10acabc0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (sIndex < 0)
+		return;
+	scripting::TSequence* pSequence = c.GetSeqPtr(sIndex);
+	if (pSequence)
+		c.IMS_NotifyCharacterTrans(pSequence->GetName());
 
 
-	// statement
-
-
-	// statement
-	// statement
-	// statement
 }
 
 
@@ -2202,36 +2204,37 @@ void char_script_BaseCharacter::IMS_PlayerUse(int idIMS, const char* sAttachment
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-float char_script_BaseCharacter::SetTurnSpeed(float rTurnSpeed) // STUB: SHH 0x10acac90
+float char_script_BaseCharacter::SetTurnSpeed(float rTurnSpeed) // FUNCTION: SHH 0x10acac90
 {
-
-
-	// statement
-	// statement
-	return 0; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	ASSERT(rTurnSpeed >= 0.0f);
+	c.turnSpeed = rTurnSpeed;
+	return rTurnSpeed;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2269,15 +2272,16 @@ float char_script_BaseCharacter::GetTurnScale() // FUNCTION: SHH 0x10acad60
 
 
 
-bool char_script_BaseCharacter::Nav_ObstructionDetectionAllowed() // STUB: SHH 0x10acad80
+bool char_script_BaseCharacter::Nav_ObstructionDetectionAllowed() // FUNCTION: SHH 0x10acad80
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	int charClass = c.GetCharacterClass(0);
+	return (charClass == 1 || charClass == 2 || charClass == 3)
+		&& !(c.GetCurrentState() && c.GetCurrentState()->GetScore() == 10)
+		&& !(c.GetCurrentState() && c.GetCurrentState()->GetScore() == 9);
 
 
-	// statement
 
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
@@ -4000,36 +4004,37 @@ float char_script_BaseCharacter::Health_RestorePercent_UpToMax(float rRestorePer
 
 
 
-bool char_script_BaseCharacter::Damage_AreaEffect(float rAmount, float rRadius) // STUB: SHH 0x10ad3950
+bool char_script_BaseCharacter::Damage_AreaEffect(float rAmount, float rRadius) // FUNCTION: SHH 0x10ad3950
 {
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	bool bDamagedACharacter = false;
+	TArray<scripting::TScriptCharacter*> dCharacters;
+	dCharacters.SetAllocLength(100);
+	c.List_GetNearCharacters(dCharacters, rRadius);
+	for (int i = 0, Count = dCharacters.Length(); i < Count; ++i)
+	{
+		if (dCharacters[i]->Health_GetPoints() <= 0.0f)
+			continue;
+		bDamagedACharacter = true;
+		dCharacters[i]->Damage(rAmount, 0);
+	}
+	return bDamagedACharacter;
 
 
 
-	// statement
 
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+
+
+
+
+
+
+
+
+
+
+
 }
 
 
@@ -4218,29 +4223,29 @@ void char_script_BaseCharacter::Death_KillCharacter(bool bPlayDeathAnim) // FUNC
 
 
 
-void char_script_BaseCharacter::UpdateReactionTimer() // STUB: SHH 0x10ad3e60
+void char_script_BaseCharacter::UpdateReactionTimer() // FUNCTION: SHH 0x10ad3e60
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (IsSqCat(_sqcat_reaction, -1) && !c.IsSqCat(_sqcat_stunned, -1) && !c.IsSqCat(_sqcat_grabreact, -1)
+		&& (Target_IsSqCat(_sqcat_dodgeAttack, -1) || Target_IsSqCat(_sqcat_heavyAttack, -1) || Target_IsSqCat(_sqcat_groundAttack, -1) || (Target_IsSqCat(_sqcat_lightAttack, -1) && IsSqCat(_sqcat_block, -1))))
+	{
+		c.tReactionBuffer++;
+		c.unkC60 = 60;
+	}
+	else if (c.unkC60.ticks > 0)
+	{
+		c.tReactionBuffer++;
+		c.unkC60--;
+	}
+	else
+	{
+		c.tReactionBuffer = 0;
+		c.unkC60 = 0;
+	}
 
 
 
 
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
 
 
 
