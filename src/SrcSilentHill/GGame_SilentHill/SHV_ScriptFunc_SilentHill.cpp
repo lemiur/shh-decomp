@@ -901,7 +901,7 @@ void char_script_BaseCharacter::SetMotionBlurNudge(float x, float y, float z, in
 	if (pCharacter->m_pMesh->m_pModel.IsResourceValid())
 		pCharacter->m_pMesh->m_pModel->VisualHint_MotionBlurNudge(nudge, TResource<TRndMaterial>::Null);
 }
-void char_script_BaseCharacter::SetTint(int target, const float opacity, const TRGBA& tintCol, const TRGBA& addCol, const bool bApplyAsAmbient) // STUB: SHH 0x10ddc430 // Retail reserves another 64 bytes of frame space. The calls and instructions otherwise agree.
+void char_script_BaseCharacter::SetTint(int target, const float opacity, const TRGBA& tintCol, const TRGBA& addCol, const bool bApplyAsAmbient) // FUNCTION: SHH 0x10ddc430
 {
 	ICharacter* pCharacter = m_owner;
 	if (target > 0)

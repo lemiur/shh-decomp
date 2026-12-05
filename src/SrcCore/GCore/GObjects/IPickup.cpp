@@ -3341,7 +3341,7 @@ void IPickup::ApplyAccuracy(TVector& vDir, float fAccuracy) // FUNCTION: SHH 0x1
 	vDir.Normalize();
 }
 
-void IPickup::RenderSetup(const TGTickParams& params) // STUB: SHH 0x10434e20 // frame 0x70 vs 0xb4 (TRndRenderable::VisualHint_Tint missing inline body in RndRenderable.h)
+void IPickup::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10434e20
 {
 	if (!m_pMesh || !m_pMesh->m_pModel.IsResourceValid())
 		return;
