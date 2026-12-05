@@ -37,7 +37,7 @@ namespace
 }
 
 
-TGameInfoManager::TGameInfoManager() // STUB: SHH 0x108367b0 // The recovered body still needs a completed retail byte comparison.
+TGameInfoManager::TGameInfoManager() // FUNCTION: SHH 0x108367b0
 	: m_DEBUG_Camera_MoveSpeed(100.0f), m_DEBUG_Camera_RotateSpeed(1.0f),
 	  m_CHEATWINDOW_Start1(COMMAND_UNASSIGNED), m_CHEATWINDOW_Start2(COMMAND_UNASSIGNED),
 	  m_CHEATWINDOW_Start3(COMMAND_UNASSIGNED), m_CHEATWINDOW_Start4(COMMAND_UNASSIGNED),
@@ -53,10 +53,10 @@ TGameInfoManager::TGameInfoManager() // STUB: SHH 0x108367b0 // The recovered bo
 {
 	TFileName xmlFile("gameinfo\\GameInfo.xml", LOWERCASE);
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
-		IStandard->base.pIF->Res()->QueryResourceExists(xmlFile, RESOURCETYPE_BINARY_XML))
-		IStandard->base.pIF->Res()->PreCache(xmlFile, RESOURCETYPE_BINARY_XML, 0);
+		IStandard->base.pIF->pRes->QueryResourceExists(xmlFile, RESOURCETYPE_BINARY_XML))
+		IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_BINARY_XML, 0);
 	else
-		IStandard->base.pIF->Res()->PreCache(xmlFile, RESOURCETYPE_XML, 0);
+		IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_XML, 0);
 	TXMLDataLoader::XML_Deserialize(XML_GetName(), *this, xmlFile, true);
 }
 

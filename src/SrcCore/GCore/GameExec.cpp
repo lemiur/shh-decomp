@@ -1,3 +1,4 @@
+#include "StdDynArray.hpp"
 #include "GameExec.h"
 #include "ControllerCheatDisplay.h"
 #include "ICharacter.h"
@@ -50,7 +51,6 @@ static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-
 #include "ILevelProperties.h"
 #include "XMLSpecialFXManager.h"
 #include "GObjects/CharScriptImplement.h"
@@ -868,7 +868,7 @@ void TGame::PreCacheSpecialFX() // FUNCTION: SHH 0x101befe0
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->EndPreCache();
 }
 
-bool TGame::IncludePreCacheStep() // STUB: SHH 0x101bf2d0 // Verify the PC static-parameter offsets and string accessor expansion.
+bool TGame::IncludePreCacheStep() // FUNCTION: SHH 0x101bf2d0
 {
 
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->bDisablePrecache)
@@ -883,7 +883,7 @@ bool TGame::IncludePreCacheStep() // STUB: SHH 0x101bf2d0 // Verify the PC stati
 
 
 
-	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->createPakMode.GetBufPtr())
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->setPackMode)
 		return false;
 	return true;
 }
@@ -1651,7 +1651,7 @@ void TGame::Map_QueueChange(const char* szName) // FUNCTION: SHH 0x101c0170
 
 
 
-void TGame::Map_Clear() // STUB: SHH 0x101c1400 // Same code; retail keeps the TResource temporary of the world reset at [ebp-0x8], ours at [ebp-0x20].
+void TGame::Map_Clear() // FUNCTION: SHH 0x101c1400
 {
 	TScriptBindInstanceCounter* pCounter = TScriptBindSystem::GetSingleton()->GetInstanceCounter();
 	if (pCounter)
@@ -1701,7 +1701,7 @@ void TGame::Map_Clear() // STUB: SHH 0x101c1400 // Same code; retail keeps the T
 	TCine_Event::ReleaseEventMap();
 
 	IStandard->base.pIF->Res()->Unlock(TRndWorld::GetWorld().m_pResBase, false, false);
-	TRndWorld::GetWorld() = NULL;
+	TResource<TRndWorld> NullWorld(NULL); TRndWorld::GetWorld() = NullWorld;
 	for (int i = 0; i < m_dManager.Length(); i++)
 		m_dManager[i]->Map_Unloaded();
 }
@@ -5890,11 +5890,11 @@ template void TArray<IInstance*>::Reset();
 template int TArray<IInstance*>::Add(IInstance* const&);
 // FUNCTION: SHH 0x101e6060 ?Erase@?$TArray@PAUIInstance@@@@QAEXPAPAUIInstance@@0@Z
 template void TArray<IInstance*>::Erase(IInstance**, IInstance**);
-// STUB: SHH 0x101e6140 ?At@?$TArray@PAUTResource_Base@@@@QAEAAPAUTResource_Base@@H@Z
+// FUNCTION: SHH 0x101e6140 ?At@?$TArray@PAUTResource_Base@@@@QAEAAPAUTResource_Base@@H@Z
 template TResource_Base*& TArray<TResource_Base*>::At(int);
 // FUNCTION: SHH 0x101e6230 ?Clear@?$TArray@PAUTManager_Base@@@@QAEXXZ
 template void TArray<TManager_Base*>::Clear();
-// STUB: SHH 0x101e62b0 ?At@?$TArray@PAUTManager_Base@@@@QAEAAPAUTManager_Base@@H@Z
+// FUNCTION: SHH 0x101e62b0 ?At@?$TArray@PAUTManager_Base@@@@QAEAAPAUTManager_Base@@H@Z
 template TManager_Base*& TArray<TManager_Base*>::At(int);
 // FUNCTION: SHH 0x101e63a0 ?Expand@?$TArray@PAUTManager_Base@@@@AAEXH@Z
 template void TArray<TManager_Base*>::Expand(int);
@@ -5969,7 +5969,7 @@ template TArray<TMeshAttachmentInfo::TAttachment>::TArray();
 template void opt::Destroy<TMeshAttachmentInfo::TAttachment*>(TMeshAttachmentInfo::TAttachment*, TMeshAttachmentInfo::TAttachment*);
 // FUNCTION: SHH 0x101e6620 ??$Destroy@PAUTCapsule@TMeshCapsuleInfo@@@opt@@YAXPAUTCapsule@TMeshCapsuleInfo@@0@Z
 template void opt::Destroy<TMeshCapsuleInfo::TCapsule*>(TMeshCapsuleInfo::TCapsule*, TMeshCapsuleInfo::TCapsule*);
-// STUB: SHH 0x101e66d0 ?At@?$TArray@UTEntry@TMapSequencer@@@@QAEAAUTEntry@TMapSequencer@@H@Z
+// FUNCTION: SHH 0x101e66d0 ?At@?$TArray@UTEntry@TMapSequencer@@@@QAEAAUTEntry@TMapSequencer@@H@Z
 template TMapSequencer::TEntry& TArray<TMapSequencer::TEntry>::At(int);
 
 // FUNCTION: SHH 0x101e5c40 ??_G?$TArray@UTAttachment@TMeshAttachmentInfo@@@@UAEPAXI@Z
@@ -6018,7 +6018,7 @@ template void TArray<TSpecialFXXMLPreCacher::TWeatherTextures*>::OnHeapReset();
 // FUNCTION: SHH 0x101ea800 ??_E?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101eb070 ?Add@?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@QAEHABQAUTWeatherTextures@TSpecialFXXMLPreCacher@@@Z
 template int TArray<TSpecialFXXMLPreCacher::TWeatherTextures*>::Add(TSpecialFXXMLPreCacher::TWeatherTextures* const&);
-// STUB: SHH 0x101eb1d0 ?At@?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@QAEAAPAUTWeatherTextures@TSpecialFXXMLPreCacher@@H@Z
+// FUNCTION: SHH 0x101eb1d0 ?At@?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@QAEAAPAUTWeatherTextures@TSpecialFXXMLPreCacher@@H@Z
 template TSpecialFXXMLPreCacher::TWeatherTextures*& TArray<TSpecialFXXMLPreCacher::TWeatherTextures*>::At(int);
 // FUNCTION: SHH 0x101eb2c0 ?Expand@?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@AAEXH@Z
 template void TArray<TSpecialFXXMLPreCacher::TWeatherTextures*>::Expand(int);
