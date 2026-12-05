@@ -738,41 +738,41 @@ int scripting::TScriptCharacter::Weapon_GetID(const char* name) // FUNCTION: SHH
 	}
 	return -1;
 }
-// STUB: SHH 0x105c2f70 ?Weapon_GetName@TScriptCharacter@scripting@@QAE?AUTIDString@@H@Z // Retail body remains to be reconstructed.
+TIDString scripting::TScriptCharacter::Weapon_GetName(int idx) // FUNCTION: SHH 0x105c2f70
+{
+	TIDString name;
 
+	if (idx == -1)
+	{
+		if (m_owner->Inventory()->HeldItem())
+			name = TIDStringLiteral(m_owner->Inventory()->HeldItem()->GetName());
+	}
+	else if (TWeaponManager::GetInstance())
+		name = TWeaponManager::GetInstance()->GetWeaponNameTIDString(idx);
 
+	return name;
+}
 
+TIDString scripting::TScriptCharacter::Weapon_TargetGetName(int target, int idx) // FUNCTION: SHH 0x105c30c0
+{
+	TIDString name;
 
+	if (target)
+	{
+		ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(target, false));
+		ASSERT(pTarget);
 
+		if (idx == -1)
+		{
+			if (pTarget->Inventory()->HeldItem())
+				name = TIDStringLiteral(pTarget->Inventory()->HeldItem()->GetName());
+		}
+		else if (TWeaponManager::GetInstance())
+			name = TWeaponManager::GetInstance()->GetWeaponNameTIDString(idx);
+	}
 
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c30c0 ?Weapon_TargetGetName@TScriptCharacter@scripting@@QAE?AUTIDString@@HH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return name;
+}
 
 int scripting::TScriptCharacter::Weapon_GetEquipType(int weaponIdx) // FUNCTION: SHH 0x105c3260
 {
