@@ -16,7 +16,7 @@
 #include "IWeapon.h"
 #include "SHV_TInspectItem.h"
 
-
+#include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 
 
 
@@ -72,62 +72,62 @@ void _UI::TUISubtitleScript::ForceRender() // FUNCTION: SHH 0x10d9e360
 }
 
 
-void _UI::TUISubtitleScript::Tick(float elapsed) // STUB: SHH 0x10d9e420
+void _UI::TUISubtitleScript::Tick(float elapsed) // FUNCTION: SHH 0x10d9e420
 {
-	// statement
+	if (!GetSilentHillScriptInterface()->IsHUDActive())
+		return;
+
+	if (!IStandard->base.pIF->pDynamicParams->subTitles)
+	{
+		if (GetCurrentSubtitle())
+			EndSubtitle();
+
+		if (m_dSubtitleDataList.Length() != 0)
+		{
+			ClearAndDelete(m_dSubtitleDataList);
+		}
+
+		return;
+	}
+
+	if (GetSilentHillScriptInterface()->CombatWheel_IsActive() || GetSilentHillScriptInterface()->QuickInventory_IsActive())
+	{
+		if (m_bSubtitleScreenItemActive)
+			DeactivateSubtitleScreenItem();
+		return;
+	}
 
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
+	TSubtitleData* pSubtitle = GetCurrentSubtitle();
 
 
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
+	if (pSubtitle && !m_bSubtitleScreenItemActive)
+		ActivateSubtitleScreenItem();
 
 
 
-	// statement
+	if (pSubtitle)
+	{
+		pSubtitle->elapsedDisplay += elapsed;
 
-	// statement
+		if (pSubtitle->elapsedDisplay > pSubtitle->timeToDisplay && !TSoundAPI::GetSingleton()->IsSoundPlaying(pSubtitle->soundHandle))
+		{
+			EndSubtitle();
+		}
 
-	// statement
+	}
+	else
+	{
+		if (m_dSubtitleDataList.Length() != 0)
+		{
+			m_cooldownBetweenSubtitles -= elapsed;
 
-	// statement
-
-	// statement
-
-
-
+			if (m_cooldownBetweenSubtitles <= 0.0f)
+			{
+				StartSubtitle();
+			}
+		}
+	}
 }
 
 _UI::TSubtitleData* _UI::TUISubtitleScript::GetCurrentSubtitle() const // FUNCTION: SHH 0x10d9e5b0
@@ -279,59 +279,59 @@ _UI::TUITextMessageScript::~TUITextMessageScript() // FUNCTION: SHH 0x10d9efc0
 	ClearAndDelete(m_dTextMessageDataList);
 }
 
-void _UI::TUITextMessageScript::Tick(float elapsed) // STUB: SHH 0x10d9f0a0
+void _UI::TUITextMessageScript::Tick(float elapsed) // FUNCTION: SHH 0x10d9f0a0
 {
-	// statement
+	if (m_pCurrentTextMessage == NULL && m_dTextMessageDataList.Length() == 0)
+		return;
 
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
+	if (!GetSilentHillScriptInterface()->IsHUDActive())
+		return;
 
 
 
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
+	TTextMessageData* pTextMessage = GetCurrentTextMessage();
+	if (GetSilentHillScriptInterface()->CombatWheel_IsActive() || GetSilentHillScriptInterface()->QuickInventory_IsActive())
+	{	if (m_bTextMessageScreenItemActive)
+			DeactivateTextMessageScreenItem();
+		return;
+	}
 
 
+	if (GetSilentHillScriptInterface()->Subtitle_IsActive())
+	{
 
+
+
+		if (m_bTextMessageScreenItemActive)
+			DeactivateTextMessageScreenItem();
+
+		return;
+	}
 
 
 
 
 
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
 
 
 
+	if (pTextMessage && !m_bTextMessageScreenItemActive)
+		ActivateTextMessageScreenItem();
+	if (pTextMessage)
+	{
+
+		pTextMessage->elapsedDisplay += elapsed;
+
+		if (pTextMessage->timeToDisplay > 0.0f && pTextMessage->elapsedDisplay > pTextMessage->timeToDisplay)
+
+			EndTextMessage();
+	}
+	else if (m_dTextMessageDataList.Length() != 0)
+	{
+		m_cooldownBetweenTextMessages -= elapsed;
+		if (m_cooldownBetweenTextMessages <= 0.0f)
+			StartTextMessage();
+	}
 }
 
 _UI::TTextMessageData* _UI::TUITextMessageScript::GetCurrentTextMessage() const // FUNCTION: SHH 0x10d9f220
@@ -425,23 +425,23 @@ void _UI::TUITextMessageScript::QueueTextMessage(TIDString textTag, TIDString co
 
 
 
-void _UI::TUITextMessageScript::RemoveTextMessage(TIDString) // STUB: SHH 0x10d9f810
+void _UI::TUITextMessageScript::RemoveTextMessage(TIDString textTag) // FUNCTION: SHH 0x10d9f810
 {
-	// statement
+	if (m_pCurrentTextMessage)
+	{
+		if (m_pCurrentTextMessage->textTag == textTag)
+			EndTextMessage();
+	}
 
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
+	for (int i = 0, numMessages = m_dTextMessageDataList.Length(); i < numMessages; ++i)
+	{
+		if (m_dTextMessageDataList[i]->textTag == textTag)
+		{
+			delete m_dTextMessageDataList[i];
+			m_dTextMessageDataList.Remove(i);
+			break;
+		}
+	}
 }
 
 void _UI::TUITextMessageScript::StartTextMessage() // FUNCTION: SHH 0x10d9fa20
@@ -719,61 +719,61 @@ void _UI::TUIDialogueTreeScript::Deactivate() // FUNCTION: SHH 0x10da1150
 	m_bActive = false;
 }
 
-void _UI::TUIDialogueTreeScript::ActivateResponseList(const TArray<TDialogueTreeUIData>& dResponseList) // STUB: SHH 0x10da1170
+void _UI::TUIDialogueTreeScript::ActivateResponseList(const TArray<TDialogueTreeUIData>& dResponseList) // FUNCTION: SHH 0x10da1170
 {
-	// statement
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("DialogueTreeActivate"));
+	if (pController) pController->Trigger(0);
+	m_bResponseListActive = true;
 
-	// statement
+	for (int i = 0; i < dResponseList.Length(); ++i)
+	{
+		if (dResponseList[i].textTag.IsEmpty())
+			continue;
 
-	// statement
+		for (int j = 0; j < m_dResponseDataList.Length(); ++j)
+		{
+			if (dResponseList[i].eCommand != m_dResponseDataList[j].m_eCommand)
+				continue;
 
-	// statement
+			m_dResponseDataList[j].m_bActive = true;
 
+			TUITextScreenItem* pResponseText = m_dResponseDataList[j].GetResponseText();
 
-	// statement
+			if (pResponseText)
+				pResponseText->SetText(dResponseList[i].textTag);
 
-	// statement
+			TUIController* pActivateController = m_dResponseDataList[j].m_pActivateController;
 
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
+			if (pActivateController)
+				pActivateController->Trigger(0);
+		}
+	}
 }
 
-void _UI::TUIDialogueTreeScript::DeactivateResponseList() // STUB: SHH 0x10da13a0
+void _UI::TUIDialogueTreeScript::DeactivateResponseList() // FUNCTION: SHH 0x10da13a0
 {
-	// statement
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("DialogueTreeDeactivate"));
 
 
 
-	// statement
+	if (pController) pController->Trigger(0);
 
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
+	m_bResponseListActive = false;
 
 
-	// statement
+	for (int i = 0; i < m_dResponseDataList.Length(); ++i)
+	{
+		if (!m_dResponseDataList[i].m_bActive)
+			continue;
 
-	// statement
 
-	// statement
-	// statement
-
+		if (i == m_lastSelectedResponse)
+		{
+			m_lastSelectedResponse = -1; continue;
+		}
+		m_dResponseDataList[i].m_bActive = false;
+		TUIController* pDeactivateController = m_dResponseDataList[i].m_pDeactivateController; if (pDeactivateController) pDeactivateController->Trigger(0);
+	}
 }
 
 
