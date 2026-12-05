@@ -5,20 +5,19 @@
 #include "../../SrcCore/GCore/UIControllers.h"
 #include "../../SrcCore/GCore/UIScreenItems.h"
 #include "SHV_WpncomSHVInfo.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "SHV_IInvestigation.h"
+#include "SHV_TInspectItem.h"
+#include "SHV_SHELL_GameScript.h"
+#include "ICinematicsManager.h"
+#include "IInteractiveMesh.h"
+#include "ICharacter.h"
+#include "CharacterInventory.h"
+#include "CommandManager.h"
+#include "GO.h"
+#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "../../SrcCore/GScriptCore/Scripting.h"
+#include "../../Slayer/Engine/eGraphics/MoviePlayer/RndPlaybackInterface.h"
+#include "StdMathInclude.h"
 
 
 
@@ -219,13 +218,13 @@ _UI::TUIInventoryWheelScript::TUIInventoryWheelScript(_UI::TUISilentHillScriptIn
 {
 }
 
-_UI::TUIInventoryWheelScript::~TUIInventoryWheelScript() // STUB: SHH 0x10dba3a0
+_UI::TUIInventoryWheelScript::~TUIInventoryWheelScript() // FUNCTION: SHH 0x10dba3a0
 {
-	// statement
-
-	// statement
-	// statement
-
+	if (m_pInspectItem)
+	{
+		delete m_pInspectItem;
+		m_pInspectItem = 0;
+	}
 }
 
 void _UI::TUIInventoryWheelScript::InitInLevel() // FUNCTION: SHH 0x10dba4a0
@@ -256,9 +255,34 @@ void _UI::TUIInventoryWheelScript::Activate() // FUNCTION: SHH 0x10dba5d0
 	TurnOnWheel(true);
 }
 
-bool _UI::TUIInventoryWheelScript::ShouldWheelTick() const // STUB: SHH 0x10dba5f0
+bool _UI::TUIInventoryWheelScript::ShouldWheelTick() const // STUB: SHH 0x10dba5f0 (446/446 exact instructions; frame 0x3c vs 0x44)
 {
-	return 0;
+	if (!GetSilentHillScriptInterface()->IsHUDActive())
+		return false;
+	if (IsWheelDisabled())
+		return false;
+	if (TGO::Cine_IsCutsceneRunning())
+		return false;
+	if (static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().IsFading())
+		return false;
+	if (TRndPlaybackInterface::GetFullscreenPlaybackInterface())
+		return false;
+	if (IInteractiveMesh::IsPlayerInInteractiveMesh())
+		return false;
+	if (!IInvestigation::DoesCurrentInvestigationAllowInventory() && !IInvestigation::IsCurrentInvestigationInviting())
+		return false;
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pPlayer)
+		return false;
+	if (pPlayer->m_health.isDead || pPlayer->m_health.current <= 0.0 || pPlayer->m_isDeathInitiated)
+		return false;
+	if (pPlayer->m_script->GetCurrentState()->GetStateId() == 5)
+		return false;
+	if (GetSilentHillScriptInterface()->Reticule_IsActive())
+		return false;
+	if (GetSilentHillScriptInterface()->CombatWheel_IsActive())
+		return false;
+	return true;
 }
 
 void _UI::TUIInventoryWheelScript::CleanupLevelData() // FUNCTION: SHH 0x10dba7b0
@@ -458,84 +482,89 @@ void _UI::TUIInventoryWheelScript::Tick(float elapsed) // STUB: SHH 0x10dba850
 
 }
 
-void _UI::TUIInventoryWheelScript::EnterInspectionMode() // STUB: SHH 0x10dbaf70
+void _UI::TUIInventoryWheelScript::EnterInspectionMode() // STUB: SHH 0x10dbaf70 (985/985 exact instructions; local-name slot order only)
 {
-	// statement
-
-
-	// statement
-
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
+	m_pInspectItem = new TInspectItem;
+	IInstancePtr<IWeapon> pWeapon = m_dNodeList[m_currentSelectedIndex].GetWeapon();
+	TWeaponComponentSHVInfo* pInfo = m_dNodeList[m_currentSelectedIndex].GetWeaponInfo();
+	float depth = pInfo->GetInspectionDepth();
+	float xRot = pInfo->GetInspectionXRotation();
+	float yRot = pInfo->GetInspectionYRotation();
+	float zRot = pInfo->GetInspectionZRotation();
+	m_pInspectItem->Init(pWeapon, depth, xRot, yRot, zRot, true);
+	m_pInspectItem->StartInspect();
+	TUIWordWrappedTextScreenItem* pName = rtti_cast<TUIWordWrappedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("InspectionText_ItemName"));
+	TUIWordWrappedTextScreenItem* pDesc = rtti_cast<TUIWordWrappedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("InspectionText_ItemDescription"));
+	if (pName)
+		pName->SetText(pInfo->GetTitleTextTag());
+	if (pDesc)
+		pDesc->SetText(pInfo->GetDescriptionTextTag());
+	TUIController* pTurnOn = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("InspectionText_TurnOn"));
+	if (pTurnOn)
+		pTurnOn->Trigger(0);
 }
 
-void _UI::TUIInventoryWheelScript::ClearInspectionMode() // STUB: SHH 0x10dbb350
+void _UI::TUIInventoryWheelScript::ClearInspectionMode() // FUNCTION: SHH 0x10dbb350
 {
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
+	if (m_pInspectItem)
+	{
+		m_pInspectItem->PlayerInput_Back();
+		while (m_pInspectItem->Tick(TGO::Time_GetTrueElapsed()))
+			m_pInspectItem->PlayerInput_Back();
+		delete m_pInspectItem;
+		m_pInspectItem = 0;
+	}
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("InspectionText_TurnOff"));
+	if (pController)
+		pController->Trigger(0);
 }
 
-void _UI::TUIInventoryWheelScript::UpdateCurrentItemTitle() // STUB: SHH 0x10dbb4b0
+void _UI::TUIInventoryWheelScript::UpdateCurrentItemTitle() // FUNCTION: SHH 0x10dbb4b0
 {
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-
+	TUITextScreenItem* pTitle = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("QuickInventory_CurrentItem_Title"));
+	if (pTitle)
+	{
+		if (GetNumberOfActiveNodes() == 0)
+		{
+			pTitle->SetVisible(true);
+			pTitle->SetText(TIDStringLiteral("IDS_SHELL_NO_ITEMS"));
+		}
+		else if (m_currentSelectedIndex == -1 || !m_dNodeList[m_currentSelectedIndex].IsAvailable())
+		{
+			pTitle->SetVisible(false);
+		}
+		else
+		{
+			pTitle->SetVisible(true);
+			pTitle->SetText(m_dNodeList[m_currentSelectedIndex].GetWeaponInfo()->GetTitleTextTag());
+		}
+	}
 }
 
-int _UI::TUIInventoryWheelScript::GetClosestSelectedIndex(int index) const // STUB: SHH 0x10dbb670
+int _UI::TUIInventoryWheelScript::GetClosestSelectedIndex(int index) const // FUNCTION: SHH 0x10dbb670
 {
-	return 0;
+	if (m_dNodeList[index].IsAvailable())
+		return index;
+	int closestDist = 12;
+	int closestIndex = -1;
+	for (int i = 0; i < 12; ++i)
+	{
+		if (!m_dNodeList[i].IsAvailable())
+			continue;
+		int dist = MAbs(index - i);
+		int wrapDist = MAbs(index - i - 12);
+		if (dist < closestDist)
+		{
+			closestDist = dist;
+			closestIndex = i;
+		}
+		if (wrapDist < closestDist)
+		{
+			closestDist = wrapDist;
+			closestIndex = i;
+		}
+	}
+	return closestIndex;
 }
 
 int _UI::TUIInventoryWheelScript::GetSelectedIndex() const // STUB: SHH 0x10dbb790
@@ -554,70 +583,52 @@ int _UI::TUIInventoryWheelScript::GetNumberOfActiveNodes() const // FUNCTION: SH
 	return nActive;
 }
 
-void _UI::TUIInventoryWheelScript::TurnOnWheel(bool bLockOn) // STUB: SHH 0x10dbbdd0
+void _UI::TUIInventoryWheelScript::TurnOnWheel(bool bLockOn) // FUNCTION: SHH 0x10dbbdd0
 {
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
+	if (IsWheelActive())
+		return;
+	m_bWheelActive = true;
+	m_bLockedOn = bLockOn;
+	m_currentSelectedIndex = -1;
+	ClearNodeList();
+	ClearHealthItems();
+	PopulateNodeList();
+	PopulateHealthItems();
+	UpdateCurrentItemTitle();
+	GetSilentHillScriptInterface()->HealthBar_Activate(0.5f);
+	GetSilentHillScriptInterface()->GetManager()->SetInputEnabled(false);
+	unsigned char inputStream = GetSilentHillScriptInterface()->GetPlayerInputStream();
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(inputStream, 0x36, true);
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(inputStream, 0x37, true);
+	TGO::OverrideFreezeState(true, false, true, false);
+	TUIController* pTurnOn = GetWheelTurnOnController();
+	if (pTurnOn)
+		pTurnOn->Trigger(0);
 }
 
-void _UI::TUIInventoryWheelScript::TurnOffWheel(bool bEquipSelectedItem) // STUB: SHH 0x10dbbef0
+void _UI::TUIInventoryWheelScript::TurnOffWheel(bool bEquipSelectedItem) // FUNCTION: SHH 0x10dbbef0
 {
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
+	ClearInspectionMode();
+	m_bWheelActive = false;
+	m_bLockedOn = false;
+	m_wheelButtonHeldElapsed = 0.0f;
+	unsigned char inputStream = GetSilentHillScriptInterface()->GetPlayerInputStream();
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(inputStream, 8, true);
+	GetSilentHillScriptInterface()->GetManager()->SetInputEnabled(true);
+	TGO::ResumeFreezeState();
+	TurnOffController(m_currentSelectedIndex);
+	TUIController* pTurnOff = GetWheelTurnOffController();
+	if (pTurnOff)
+		pTurnOff->Trigger(0);
+	if (bEquipSelectedItem)
+	{
+		UseCurrentItem();
+		AnimateSelectedWeapon(m_currentSelectedIndex);
+	}
+	else if (GetSilentHillScriptInterface()->TextMessage_IsCurrent(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD")) || GetSilentHillScriptInterface()->TextMessage_IsInQueue(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD")))
+	{
+		GetSilentHillScriptInterface()->TextMessage_Remove(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD"));
+	}
 }
 
 void _UI::TUIInventoryWheelScript::TurnOnController(int nodeIndex) // FUNCTION: SHH 0x10dbc160
@@ -648,20 +659,20 @@ bool _UI::TUIInventoryWheelScript::UseHealthItem(int healthItemIndex) // STUB: S
 	return 0;
 }
 
-void _UI::TUIInventoryWheelScript::SetupNodeList() // STUB: SHH 0x10dbd400
+void _UI::TUIInventoryWheelScript::SetupNodeList() // FUNCTION: SHH 0x10dbd400
 {
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	m_dNodeList[0].Setup(TIDStringLiteral("QuickInventory_Item_Container_1"), TIDStringLiteral("QuickInventory_Item_TurnOn_1"), TIDStringLiteral("QuickInventory_Item_TurnOff_1"), TIDStringLiteral("QuickInventory_Item_Select_1"));
+	m_dNodeList[1].Setup(TIDStringLiteral("QuickInventory_Item_Container_2"), TIDStringLiteral("QuickInventory_Item_TurnOn_2"), TIDStringLiteral("QuickInventory_Item_TurnOff_2"), TIDStringLiteral("QuickInventory_Item_Select_2"));
+	m_dNodeList[2].Setup(TIDStringLiteral("QuickInventory_Item_Container_3"), TIDStringLiteral("QuickInventory_Item_TurnOn_3"), TIDStringLiteral("QuickInventory_Item_TurnOff_3"), TIDStringLiteral("QuickInventory_Item_Select_3"));
+	m_dNodeList[3].Setup(TIDStringLiteral("QuickInventory_Item_Container_4"), TIDStringLiteral("QuickInventory_Item_TurnOn_4"), TIDStringLiteral("QuickInventory_Item_TurnOff_4"), TIDStringLiteral("QuickInventory_Item_Select_4"));
+	m_dNodeList[4].Setup(TIDStringLiteral("QuickInventory_Item_Container_5"), TIDStringLiteral("QuickInventory_Item_TurnOn_5"), TIDStringLiteral("QuickInventory_Item_TurnOff_5"), TIDStringLiteral("QuickInventory_Item_Select_5"));
+	m_dNodeList[5].Setup(TIDStringLiteral("QuickInventory_Item_Container_6"), TIDStringLiteral("QuickInventory_Item_TurnOn_6"), TIDStringLiteral("QuickInventory_Item_TurnOff_6"), TIDStringLiteral("QuickInventory_Item_Select_6"));
+	m_dNodeList[6].Setup(TIDStringLiteral("QuickInventory_Item_Container_7"), TIDStringLiteral("QuickInventory_Item_TurnOn_7"), TIDStringLiteral("QuickInventory_Item_TurnOff_7"), TIDStringLiteral("QuickInventory_Item_Select_7"));
+	m_dNodeList[7].Setup(TIDStringLiteral("QuickInventory_Item_Container_8"), TIDStringLiteral("QuickInventory_Item_TurnOn_8"), TIDStringLiteral("QuickInventory_Item_TurnOff_8"), TIDStringLiteral("QuickInventory_Item_Select_8"));
+	m_dNodeList[8].Setup(TIDStringLiteral("QuickInventory_Item_Container_9"), TIDStringLiteral("QuickInventory_Item_TurnOn_9"), TIDStringLiteral("QuickInventory_Item_TurnOff_9"), TIDStringLiteral("QuickInventory_Item_Select_9"));
+	m_dNodeList[9].Setup(TIDStringLiteral("QuickInventory_Item_Container_10"), TIDStringLiteral("QuickInventory_Item_TurnOn_10"), TIDStringLiteral("QuickInventory_Item_TurnOff_10"), TIDStringLiteral("QuickInventory_Item_Select_10"));
+	m_dNodeList[10].Setup(TIDStringLiteral("QuickInventory_Item_Container_11"), TIDStringLiteral("QuickInventory_Item_TurnOn_11"), TIDStringLiteral("QuickInventory_Item_TurnOff_11"), TIDStringLiteral("QuickInventory_Item_Select_11"));
+	m_dNodeList[11].Setup(TIDStringLiteral("QuickInventory_Item_Container_12"), TIDStringLiteral("QuickInventory_Item_TurnOn_12"), TIDStringLiteral("QuickInventory_Item_TurnOff_12"), TIDStringLiteral("QuickInventory_Item_Select_12"));
 }
 
 void _UI::TUIInventoryWheelScript::ClearNodeList() // FUNCTION: SHH 0x10dbe110
@@ -730,10 +741,10 @@ void _UI::TUIInventoryWheelScript::PopulateNodeList() // STUB: SHH 0x10dbe150
 	// statement
 }
 
-void _UI::TUIInventoryWheelScript::SetupHealthItems() // STUB: SHH 0x10dbe590
+void _UI::TUIInventoryWheelScript::SetupHealthItems() // FUNCTION: SHH 0x10dbe590
 {
-	// statement
-	// statement
+	m_dHealthList[0].Setup("pill_bottle", TIDStringLiteral("QuickInventory_HealthDrink"));
+	m_dHealthList[1].Setup("firstaid", TIDStringLiteral("QuickInventory_FirstAidKit"));
 }
 
 void _UI::TUIInventoryWheelScript::ClearHealthItems() // FUNCTION: SHH 0x10dbe690
@@ -742,34 +753,25 @@ void _UI::TUIInventoryWheelScript::ClearHealthItems() // FUNCTION: SHH 0x10dbe69
 		m_dHealthList[i].Clear();
 }
 
-void _UI::TUIInventoryWheelScript::PopulateHealthItems() // STUB: SHH 0x10dbe6d0
+void _UI::TUIInventoryWheelScript::PopulateHealthItems() // FUNCTION: SHH 0x10dbe6d0
 {
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pPlayer)
+		return;
+	TArray<IPickup*> dInventoryList = pPlayer->Inventory()->Items();
+	for (int i = 0; i < 2; ++i)
+	{
+		const char* pName = m_dHealthList[i].GetPickupName();
+		IWeapon* pWeapon = rtti_cast<IWeapon>(pPlayer->Inventory()->FindByName(pName));
+		if (pWeapon)
+		{
+			int count = pPlayer->Inventory()->FindItemCountByName(pName);
+			TArray<TWeaponComponentBase*> dComponents;
+			pWeapon->GetComponents("SHVInfo", dComponents);
+			TWeaponComponentSHVInfo* pInfo = rtti_cast<TWeaponComponentSHVInfo>(dComponents[0]);
+			m_dHealthList[i].SetItem(pWeapon, pInfo, count);
+		}
+	}
 }
 
 _UI::TUIController* _UI::TUIInventoryWheelScript::GetWheelTurnOnController() const // FUNCTION: SHH 0x10dbe8a0
