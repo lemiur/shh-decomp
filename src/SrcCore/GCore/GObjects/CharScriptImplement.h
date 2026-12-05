@@ -19,8 +19,8 @@ struct TCapsuleRef {
 	TCapsuleRef(ICharacter* pCharacter, const TIDString& name); // charscriptimplement.cpp:47
 	TCapsuleRef(ICharacter* pCharacter, const TCapsuleRef& copy); // charscriptimplement.cpp:54
 	TCapsuleRef(TRegisterCapsule* pCapsule); // charscriptimplement.cpp:61
-	TRegisterCapsule* GetCapsule(); // charscriptimplement.h:85
-	int GetCapsuleIndex() const; // charscriptimplement.h:87
+	TRegisterCapsule* GetCapsule() { return m_pCapsule; } // charscriptimplement.h:85
+	int GetCapsuleIndex() const { return m_index; } // charscriptimplement.h:87
 private:
 	TRegisterCapsule* Find(ICharacter* pCharacter, const TIDString& name); // charscriptimplement.cpp:67
 	int m_index; /* +0x000 */
