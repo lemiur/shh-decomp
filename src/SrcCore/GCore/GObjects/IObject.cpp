@@ -3335,3 +3335,29 @@ template IInstance* THash<IInstance*>::Find(unsigned int);
 template IInstancePtr<IObject>* TArray<IInstancePtr<IObject> >::Insert(IInstancePtr<IObject>*, IInstancePtr<IObject> const&);
 // FUNCTION: SHH 0x10349a20 ?FindItem@?$THash@PAUIInstance@@@@QBE?AUiterator@1@I@Z
 template THash<IInstance*>::iterator THash<IInstance*>::FindItem(unsigned int)const ;
+
+// FUNCTION: SHH 0x10348240 ??$Prop_AddDataPtr@UTCinematics@@@TPropertySystem@@QAEPAUTProperty@@PBDAAPAUTCinematics@@G@Z
+// FUNCTION: SHH 0x103483e0 ?GetTypeInfo@TProperty_DataInterface@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10348410 ?IsTypeOf@TProperty_DataInterface@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10348490 ?GetParentTypeInfo@TProperty_DataInterface@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103484c0 ?GetTypeName@TProperty_DataInterface@@UAEPBDXZ
+// FUNCTION: SHH 0x103489b0 ?GetTypeInfo@?$TProperty_DataPtr@UTCinematics@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103489e0 ?IsTypeOf@?$TProperty_DataPtr@UTCinematics@@@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10348a60 ?GetParentTypeInfo@?$TProperty_DataPtr@UTCinematics@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10348a90 ?GetTypeName@?$TProperty_DataPtr@UTCinematics@@@@UAEPBDXZ
+// FUNCTION: SHH 0x10348ab0 ??1?$TProperty_DataPtr@UTCinematics@@@@UAE@XZ
+// FUNCTION: SHH 0x10348ae0 ?NewProperty@?$TProperty_DataPtr@UTCinematics@@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x10348b90 ?GetPropType@?$TProperty_DataPtr@UTCinematics@@@@UBEIXZ
+// FUNCTION: SHH 0x10348bb0 ?GetPropTypeName@?$TProperty_DataPtr@UTCinematics@@@@UBEPBDXZ
+// FUNCTION: SHH 0x10348bd0 ?SetString@?$TProperty_DataPtr@UTCinematics@@@@UAEXABUTString@@QAXF@Z
+// FUNCTION: SHH 0x10348cd0 ?GetString@?$TProperty_DataPtr@UTCinematics@@@@UBE?AUTString@@QAXF@Z
+// FUNCTION: SHH 0x10348d10 ?GetListLength@?$TProperty_DataPtr@UTCinematics@@@@UBEHQAX@Z
+// FUNCTION: SHH 0x10348e20 ?GetValue@?$TProperty_DataPtr@UTCinematics@@@@MBEAAPAUTCinematics@@QAXF@Z
+// FUNCTION: SHH 0x10348f40 ?Serialize@?$TProperty_DataPtr@UTCinematics@@@@MAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x10348fa0 ?Constrain@?$TProperty_DataPtr@UTCinematics@@@@MAEXPAXF@Z
+// FUNCTION: SHH 0x10348fb0 ?UpdateRefLinks@?$TProperty_DataPtr@UTCinematics@@@@MAEXQAXAAU?$THash@PAE@@H@Z
+// FUNCTION: SHH 0x10349010 ?IsRef@?$TProperty_DataPtr@UTCinematics@@@@MAE_NQAXPAEH@Z
+// FUNCTION: SHH 0x10349090 ?UpdateRef@?$TProperty_DataPtr@UTCinematics@@@@MAEXQAXPAE1H@Z
+// FUNCTION: SHH 0x103490f0 ?AccumulateRef@?$TProperty_DataPtr@UTCinematics@@@@MAEXQAXAAU?$TArray@PAE@@H@Z
+// FUNCTION: SHH 0x10349150 ??_G?$TProperty_DataPtr@UTCinematics@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103491a0 ??_GTProperty_DataInterface@@UAEPAXI@Z

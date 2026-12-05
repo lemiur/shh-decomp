@@ -172,20 +172,20 @@ template <class T>
 TProperty* TPropertySystem::Prop_AddData(const char* pFieldName, T& field, unsigned short flags)
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
-
 	TProperty_Data<T> aProperty;
 	TProperty* pProperty = &aProperty;
-
 	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, 0);
 	return pProperty;
 }
-
-
-
-
-
-
-
+template <class T>
+inline TProperty* TPropertySystem::Prop_AddDataPtr(const char* pFieldName, T*& field, unsigned short flags)
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TProperty_DataPtr<T> aProperty;
+	TProperty* pProperty = &aProperty;
+	Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, 0);
+	return pProperty;
+}
 
 
 
