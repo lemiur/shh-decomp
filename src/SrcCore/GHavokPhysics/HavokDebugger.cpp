@@ -675,12 +675,12 @@ void TConsoleDebugDisplayHavokPerf::Hide() // FUNCTION: SHH 0x10f8a0a0
 
 
 
-
-
-
-
-
-
+void CreateMemorySnapshot() // FUNCTION: SHH 0x10f8a610
+{
+	TString outputName("physicsmem_%s.txt", IStandard->base.pIF->pStaticParams->strLevelName.GetBufPtr());
+	hkOstream ostr(outputName.GetBufPtr());
+	hkMemory::getInstance().printStatistics(&ostr);
+}
 
 
 TConsoleDebugDisplay* CreatePerformanceDebugDisplay() // FUNCTION: SHH 0x10f8a6c0
