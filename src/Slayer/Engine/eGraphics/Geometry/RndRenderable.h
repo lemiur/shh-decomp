@@ -361,7 +361,7 @@ public:
 	void SetWorldTransform(const TMatrix4& matrix, const TVector& scale);
 	void SetUpMatrix() const;
 	TMatrix4& GetWorldTransform() { return m_worldTransform[0]; }
-	const TMatrix4& GetWorldTransform() const { return m_worldTransform[0]; }
+	const TMatrix4& GetWorldTransform() const { return m_worldTransform[0]; } const TBoundSphere& GetTemplateBoundSphere() const { return m_templateBoundSphere; }
 };
 
 // State flags 0x8, 0x10 and 0x1000000 are set for every dynamic renderable; their names are not recorded.
