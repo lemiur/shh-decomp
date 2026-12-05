@@ -254,66 +254,66 @@ inline void TEffectsInstanceListData::Reset()
 
 inline TFXInstance* TEffectsInstanceListData::AllocInstance(TResource<TFXTemplate>& pTemplate)
 {
-	TFXInstance* pInstance = 0;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	ASSERTMSG(pTemplate.IsPtrValid(), TString("TEffectsInstanceListData::AllocInstance() - Invalid template passed in!  This should NEVER occur."));
 
-	TFXType type = pTemplate->GetType();
-	switch (type)
+	TFXInstance* pOut;
+	TFXType fxType = pTemplate->GetType();
+	switch (fxType)
 	{
 	case FXPARTICLE:
-		pInstance = m_aParticleInstList.Allocate();
-		if (pInstance)
-			static_cast<TFXParticleInstance*>(pInstance)->ClearEmitter();
-		if (!pInstance)
+		pOut = m_aParticleInstList.Allocate();
+		if (pOut)
+			static_cast<TFXParticleInstance*>(pOut)->ClearEmitter();
+		if (!pOut)
 			Warning(WARNING_FXArt, "Particle instance limit reached! Tell MarkB the where and how this happened.");
 		break;
 	case FXMESH:
-		pInstance = m_aMeshInstList.Allocate();
-		if (!pInstance)
+		pOut = m_aMeshInstList.Allocate();
+		if (!pOut)
 			Warning(WARNING_FXArt, "Mesh instance limit reached! Tell MarkB the where and how this happened.");
 		break;
 	case FXSTRIP:
+		{
+		}
+	default:
+		pOut = 0;
 		break;
 	}
-	if (pInstance)
+	if (pOut)
 	{
-		++m_nInstanceActive[type];
-		if (m_nInstanceActive[type] > m_nInstancePeak[type])
-			m_nInstancePeak[type] = m_nInstanceActive[type];
+		++m_nInstanceActive[fxType];
+		if (m_nInstanceActive[fxType] > m_nInstancePeak[fxType])
+			m_nInstancePeak[fxType] = m_nInstanceActive[fxType];
 	}
-	return pInstance;
+	return pOut;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 typedef TPersistentData<TEffectsInstanceListData> TEffectsInstanceData;
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -395,7 +395,7 @@ void TFXEffectsInstanceManager::FreeDynamicInstance(TFXInstance* pInstance) // F
 }
 
 // FUNCTION: SHH 0x10ffaea0 ?Reset@TEffectsInstanceListData@@QAEXXZ
-// STUB: SHH 0x10ffaf20 ?AllocInstance@TEffectsInstanceListData@@QAEPAUTFXInstance@@AAU?$TResource@UTFXTemplate@@@@@Z // Recover object construction and resource lifetime in the instance-type switch.
+// FUNCTION: SHH 0x10ffaf20 ?AllocInstance@TEffectsInstanceListData@@QAEPAUTFXInstance@@AAU?$TResource@UTFXTemplate@@@@@Z
 // FUNCTION: SHH 0x10ffb240 ?FreeInstance@TEffectsInstanceListData@@QAEXPAUTFXInstance@@@Z
 // FUNCTION: SHH 0x10ffb400 ?Init@?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@QAEXH@Z
 // FUNCTION: SHH 0x10ffb4a0 ?Reset@?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@QAEXXZ
