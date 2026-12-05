@@ -133,7 +133,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Feral_Dazed_Idle) // FUNCTION: SHH 0x109745d0
 	SCRIPT_SEQUENCE_EVENT(seq_Feral_Dazed_Idle, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.FX_SpawnTransient(c.fxFeralDrool, TIDStringLiteral("IDS_FX_FERAL_DROOL01")); c.FX_AttachBone(c.fxFeralDrool, TIDStringLiteral("snarl"), false, 0); c.FX_SendEvent(c.fxFeralDrool, PEM_TRIGGER);) // FUNCTION: SHH 0x109746d0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Feral_Dazed_Idle, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.FX_SendEvent(c.fxFeralDrool, PEM_UNTRIGGER); if (c.IsNextSequence(sq_idx_Feral_Dazed_Idle)) { c.iTimeSpentInSeq++; } else { c.iTimeSpentInSeq = 0; }) // STUB: SHH 0x109747b0
+	SCRIPT_SEQUENCE_EVENT(seq_Feral_Dazed_Idle, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.FX_SendEvent(c.fxFeralDrool, PEM_UNTRIGGER); if (c.IsNextSequence(c.GetSeqPtr(sq_idx_Feral_Dazed_Idle))) { c.iTimeSpentInSeq++; } else { c.iTimeSpentInSeq = 0; }) // FUNCTION: SHH 0x109747b0
 
 
 

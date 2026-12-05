@@ -1,6 +1,7 @@
 // SHV_Needler_SeqNav.cpp
 #include "SHV_NeedlerCharacter.h"
 #include "AutoGenCharSeq.h"
+#include "../../SrcCore/GCore/AIBrain.h"
 
 
 
@@ -471,7 +472,7 @@ SCRIPT_SEQUENCE_INIT(seq_Needler_Ceil_Land) // FUNCTION: SHH 0x10a072f0
 
 SCRIPT_SEQUENCE_EVENTS(seq_Needler_Ceil_Land) // FUNCTION: SHH 0x10a07330
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Land, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x10a07410
-	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Land, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10a07430 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Land, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.SetStickToGround(false); c.tTicksSpentInSeq = 0; c.FX_SpawnTransient(c.fxNDLSurfaceImpact, TIDStringLiteral("IDS_FX_NEEDLER_IMPACT_CEILING")); c.FX_AttachBone(c.fxNDLSurfaceImpact, TIDStringLiteral("bind_rightBlade_end"), false, 0); c.FX_SendEvent(c.fxNDLSurfaceImpact, PEM_TRIGGER); c.Needler_SnapToCeiling(400.0f); c.AI_GetBrain().Set_AggressionLevel((EAIAggressionLevel)1); c.AI_GetBrain().Set_Confidence(100.0f); c.bReadyForCeilingTaunt = true;) // FUNCTION: SHH 0x10a07430
 
 
 

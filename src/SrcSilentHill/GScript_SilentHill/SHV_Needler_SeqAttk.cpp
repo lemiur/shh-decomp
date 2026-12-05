@@ -2,6 +2,7 @@
 #include "SHV_NeedlerCharacter.h"
 #include "AutoGenCharSeq.h"
 #include "../../SrcCore/GCore/AIBrain.h"
+#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 
 
 
@@ -44,7 +45,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Needler_LegL_Stab) // FUNCTION: SHH 0x109f9940
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TFrameRangeCondition condition(35, 39, -1), ) // FUNCTION: SHH 0x109f9fb0
-	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TFrameRangeCondition condition(40, 40, 0), ) // STUB: SHH 0x109f9fd0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TFrameRangeCondition condition(40, 40, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftBlade, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftFoot, false); c.Coll_CapsuleScaleReset(c.m_capsule_Dbind_leftBlade); c.Coll_CapsuleScaleReset(c.m_capsule_Dbind_leftFoot); c.FX_CreateDecal("NDL_GroundImpact", TAttachmentInfo(c.GetMyID(), TIDString("bind_leftBlade_end"), 0.0f, -30.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) // FUNCTION: SHH 0x109f9fd0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_LegL_Stab, char_script_Needler, TFrameRangeCondition condition(41, 52, -1),
@@ -268,14 +269,14 @@ SCRIPT_SEQUENCE_EVENTS(seq_NDL_HeavyLegAtk) // FUNCTION: SHH 0x109fbae0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(18, 19, -1), ) // FUNCTION: SHH 0x109fc200
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(20, 20, 0), ) // STUB: SHH 0x109fc220 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(20, 20, 0), c.FX_CreateDecal("NDL_GroundImpact", TAttachmentInfo(c.GetMyID(), TIDString("bind_rightBlade_end"), 0.0f, 30.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) // FUNCTION: SHH 0x109fc220
 
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(21, 21, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightBlade, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightFoot, false); c.Coll_CapsuleScaleReset(c.m_capsule_Dbind_rightBlade); c.Coll_CapsuleScaleReset(c.m_capsule_Dbind_rightFoot); c.Coll_EnableDefensive(c.m_capsule_Dbind_leftBlade, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftFoot, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftBlade, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftFoot, 0.25f, 0.5f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftBlade, 0.25f, 0.5f);) // FUNCTION: SHH 0x109fc390
 
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(22, 23, -1), ) // FUNCTION: SHH 0x109fc480
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(24, 24, 0), ) // STUB: SHH 0x109fc4a0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(24, 24, 0), c.FX_CreateDecal("NDL_GroundImpact", TAttachmentInfo(c.GetMyID(), TIDString("bind_leftBlade_end"), 0.0f, -30.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) // FUNCTION: SHH 0x109fc4a0
 
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_HeavyLegAtk, char_script_Needler, TFrameRangeCondition condition(25, 25, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftBlade, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftFoot, false); c.Coll_CapsuleScaleReset(c.m_capsule_Dbind_leftBlade); c.Coll_CapsuleScaleReset(c.m_capsule_Dbind_leftFoot);) // FUNCTION: SHH 0x109fc610
 
@@ -636,10 +637,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_Needler_Ceil_Attk) // FUNCTION: SHH 0x109fe4f0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Attk, char_script_Needler, TFrameRangeCondition condition(35, -1, -1), ) // FUNCTION: SHH 0x109fea50
-SCRIPT_SEQUENCE_TICK(seq_Needler_Ceil_Attk, char_script_Needler) // STUB: SHH 0x109fea70
+SCRIPT_SEQUENCE_TICK(seq_Needler_Ceil_Attk, char_script_Needler) // FUNCTION: SHH 0x109fea70
 	c.Melee_OfferPerfectDefense("DodgeRoll_B", 18, -1, 15);
 	c.rNDLDistanceToGround = c.DistToGroundOffset(0.0f, 0.0f, -10.0f, 400.0f, false, 0);
-	if (c.Anim_GetTick(0) >= 34)
+	int iCurTick = c.Anim_GetTick(0);
+	if (iCurTick >= 34)
 	{
 		if (c.bCylinderIsInverted)
 		{
@@ -679,7 +681,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_NDL_Grab_Attempt) // FUNCTION: SHH 0x109febc0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_NDL_Grab_Attempt, char_script_Needler, TFrameRangeCondition condition(0, 32, -1), ) // FUNCTION: SHH 0x109fedf0
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_Grab_Attempt, char_script_Needler, TFrameRangeCondition condition(33, 33, 0), ) // STUB: SHH 0x109fee10 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_Grab_Attempt, char_script_Needler, TFrameRangeCondition condition(33, 33, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftFoot, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftBlade, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftFoot, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftBlade, 1.0f, 1.0f); c.AI_GetBrain().Set_AggressionLevel((EAIAggressionLevel)1); c.AI_GetBrain().Set_Confidence(100.0f);) // FUNCTION: SHH 0x109fee10
 
 
 

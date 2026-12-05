@@ -1,6 +1,7 @@
 // SHV_Lurker_SeqAttack.cpp
 #include "SHV_LurkerCharacter.h"
 #include "AutoGenCharSeq.h"
+#include "SHV_SequenceCategories.h"
 
 
 
@@ -178,7 +179,10 @@ SCRIPT_SEQUENCE_EVENTS(seq_Lurker_Swipe_Right) // FUNCTION: SHH 0x109b28f0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Swipe_Right, char_script_Lurker, TFrameRangeCondition condition(18, 29, -1), ) // FUNCTION: SHH 0x109b2e60
 	SCRIPT_SEQUENCE_EVENT(seq_Lurker_Swipe_Right, char_script_Lurker, TFrameRangeCondition condition(30, 30, 0), ) SCRIPT_SEQUENCE_EVENT(seq_Lurker_Swipe_Right, char_script_Lurker, TFrameRangeCondition condition(31, -1, -1), ) // FUNCTION: SHH 0x109b2e80 // FUNCTION: SHH 0x109b2ea0
-SCRIPT_SEQUENCE_TICK(seq_Lurker_Swipe_Right, char_script_Lurker) // STUB: SHH 0x109b2ec0 // seqgen: tick statement
+SCRIPT_SEQUENCE_TICK(seq_Lurker_Swipe_Right, char_script_Lurker) // FUNCTION: SHH 0x109b2ec0
+	if (!c.bShouldTaunt)
+		c.bShouldTaunt = c.Target_IsSqCat(_sqcat_perfectDefense, -1) && !c.Health_Critical() && !c.bLurkerHeadless;
+	c.Melee_OfferPerfectDefense("Dodge_B", 11, 11, 10);
 
 
 
