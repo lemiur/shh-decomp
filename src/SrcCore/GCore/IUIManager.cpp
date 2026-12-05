@@ -2666,3 +2666,11 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<_UI::TUIScreenList
 template void TXMLPropertyFormatter::Deserialize<_UI::TUIScreen>(char const*, _UI::TUIScreen&, TXMLPropNodeLink const*);
 // FUNCTION: SHH 0x107e0850 ??$Deserialize@UTUIScreenList@_UI@@@TXMLPropertyFormatter@@AAEXPBDAAUTUIScreenList@_UI@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<_UI::TUIScreenList>(char const*, _UI::TUIScreenList&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x107d7d30 ??$XML_Deserialize@UTUIScreen@_UI@@@TXMLDataLoader@@SA_NPBDAAUTUIScreen@_UI@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x107d8af0 ??$XML_Deserialize@UTUIScreenList@_UI@@@TXMLDataLoader@@SA_NPBDAAUTUIScreenList@_UI@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x107dbe80 ??$XML_DeserializeDelegate@UTUIScreen@_UI@@@TXMLDataLoader@@SA_NPBDAAUTUIScreen@_UI@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x107dc3b0 ??$XML_SerializeBinaryOnlyIfNeeded@UTUIScreen@_UI@@@TXMLDataLoader@@SAXAAUTUIScreen@_UI@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x107dc8c0 ??$XML_DeserializeDelegate@UTUIScreenList@_UI@@@TXMLDataLoader@@SA_NPBDAAUTUIScreenList@_UI@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x107dcdf0 ??$XML_SerializeBinaryOnlyIfNeeded@UTUIScreenList@_UI@@@TXMLDataLoader@@SAXAAUTUIScreenList@_UI@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x107dd160 ??4TUIScreen@_UI@@QAEAAU01@ABU01@@Z
+// FUNCTION: SHH 0x107dd200 ??4TUIScreenList@_UI@@QAEAAU01@ABU01@@Z

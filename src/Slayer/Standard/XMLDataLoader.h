@@ -18,9 +18,9 @@ struct TXMLDataLoader
 	template <class T>
 	static bool XML_Serialize(const char* rootName, T& data, const TFileName& outputPath, void* pExtendedData = 0);
 	template <class T>
-	static bool XML_SerializeText(const char* rootName, T& data, const TFileName& outputPath, void* pExtendedData = 0);
+	static inline bool XML_SerializeText(const char* rootName, T& data, const TFileName& outputPath, void* pExtendedData = 0);
 	template <class T>
-	static bool XML_SerializeBinary(T& data, const TFileName& outputPath);
+	static inline bool XML_SerializeBinary(T& data, const TFileName& outputPath);
 	template <class T>
 	static void* Res_DeserializeText(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData);
 	template <class T>
