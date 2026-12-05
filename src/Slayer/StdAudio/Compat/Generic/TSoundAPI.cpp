@@ -367,7 +367,7 @@ bool TSoundAPI::StopLoadingMusic() // FUNCTION: SHH 0x10c80170
 
 
 
-bool TSoundAPI::LoadGlobalHierarchy(const TString& filename) // STUB: SHH 0x10c80270 // The PC binary XML flag offset and hierarchy reader are unresolved.
+bool TSoundAPI::LoadGlobalHierarchy(const TString& filename) // FUNCTION: SHH 0x10c80270
 {
 	m_pGlobalHierarchy->m_Children.Clear();
 
@@ -376,13 +376,13 @@ bool TSoundAPI::LoadGlobalHierarchy(const TString& filename) // STUB: SHH 0x10c8
 		IStandard->base.pIF->pRes->QueryPath(filename.GetBufPtr(), RESOURCETYPE_BINARY_XML, path))
 	{
 		IStandard->base.pIF->pRes->PreCache(path, RESOURCETYPE_BINARY_XML, 0);
-		memory::TScopeMemTracker track("Debug Hierarchy", MEMORYGROUP_AUDIO);
+		memory::TScopeMemTracker track("Debug_Hierarchy", MEMORYGROUP_AUDIO);
 		return TXMLDataLoader::XML_Deserialize("StdAudioHierarchy", *m_pGlobalHierarchy, path, true);
 	}
 	else if (IStandard->base.pIF->pRes->QueryPath(filename.GetBufPtr(), RESOURCETYPE_XML, path))
 	{
 		IStandard->base.pIF->pRes->PreCache(path, RESOURCETYPE_XML, 0);
-		memory::TScopeMemTracker track("Debug Hierarchy", MEMORYGROUP_AUDIO);
+		memory::TScopeMemTracker track("Debug_Hierarchy", MEMORYGROUP_AUDIO);
 		return TXMLDataLoader::XML_Deserialize("StdAudioHierarchy", *m_pGlobalHierarchy, path, true);
 	}
 

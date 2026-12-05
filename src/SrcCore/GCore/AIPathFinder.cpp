@@ -4,6 +4,832 @@
 #include "AIAStarBase.hpp"
 #include "AIAStarNavMesh.h"
 #include "AIAStarNavMeshFace.h"
+#include "GObjects/AI.h"
+#include "AIBrain.h"
+#include "AIPathKnowledgeMgr.h"
+#include "../../Slayer/Tools/HavokTools/GNavMesh/nm_pathnode.h"
+#include "../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
+#include "../../Slayer/Tools/HavokTools/GNavMesh/nm_face.h"
+#include "AIDebug.h"
+#include "AIAttributes.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TAIPath::Output() // FUNCTION: SHH 0x106a8010
+{
+	Log(ToString().GetBufPtr());
+}
+
+TString TAIPath::ToString() const // FUNCTION: SHH 0x106a80b0
+{
+	TString str("Path: ");
+	for (int i = 0; i < dPathNodes.Length(); i++)
+	{
+		const TAIPathNode& node = dPathNodes.At(i);
+		str.Append(TString("%d\\%d, ", node.pPathNode->m_data.m_area, node.pPathNode->m_data.m_edge));
+	}
+
+	return str;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+TAIPathFinder::TAIPathFinder() // FUNCTION: SHH 0x106a81a0
+{
+	// Every A* component is a member; their constructors do the work.
+}
+
+TAIPathFinder::~TAIPathFinder() // FUNCTION: SHH 0x106a82e0
+{
+}
+
+
+
+
+
+
+
+
+
+void TAIPathFinder::Initialize() // FUNCTION: SHH 0x106a83c0
+{
+	m_AStarGoal.Initialize(&m_AStarMap);
+	m_AStarStorage.ResetAStarStorage();
+	m_AStarStorageStraightPath.ResetAStarStorage();
+	m_AStarMap.UpdatePathData(true);
+	m_AStarMapStraightPath.UpdatePathData(true);
+	m_AStarStorage.SetMap(&m_AStarMap);
+	m_AStarMap.SetGoal(&m_AStarGoal);
+	m_AStarMap.SetAStar(&m_AStar);
+}
+
+
+
+
+
+
+
+
+
+void TAIPathFinder::Reset() // FUNCTION: SHH 0x106a8440
+{
+	m_AStarStorage.ResetAStarStorage();
+	m_AStarStorageStraightPath.ResetAStarStorage();
+	m_AStarStraightPath.Reset();
+	m_AStarMap.Reset();
+	m_AStarMapStraightPath.Reset();
+}
+
+
+
+
+
+
+
+
+
+
+bool TAIPathFinder::GetClosestNodes(TAI* pAI, const TVector& vStart, const TVector& vEnd, int& nStartID, int& nEndID) // FUNCTION: SHH 0x106a8490
+{
+	if (!TNavMesh::GetInstance())
+		return false;
+
+
+
+
+
+	// These defaults and the face lookups are dead: the retail body asserts and returns the unset IDs.
+	bool bStartFound = true;
+	bool bEndFound = true;
+	int nStartNodeID = -1;
+	int nEndNodeID = -1;
+
+
+	TAIDebugMgr::IncrementClosestNodesCounter(pAI);
+
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	TNMFaceLocater closestToTarget, closestToMe;
+	float fDist;
+	pNavMesh->GetNearestFace(vEnd, closestToTarget, fDist, pAI->GetOrientationPlane().n, false);
+	closestToMe = pAI->GetBrain()->Get_NavMeshFace();
+	if (!closestToTarget.IsValid() || !closestToMe.IsValid())
+		return false;
+	ASSERT(0);
+
+	nStartID = nStartNodeID;
+	nEndID = nEndNodeID;
+
+	return true;
+}
+
+
+
+
+
+
+
+
+
+bool TAIPathFinder::GetClosestFace(TAI* pAI, const TVector& vPos, TNMFaceLocater& faceLocator, bool bStrict) // FUNCTION: SHH 0x106a8640
+{
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	if (!pNavMesh)
+	{
+		return false;
+	}
+
+	float fDist;
+	pNavMesh->GetNearestFace(vPos, faceLocator, fDist, pAI->GetOrientationPlane().n, bStrict);
+
+
+
+	if (!faceLocator.IsValid())
+	{
+		return false;
+	}
+
+	TNMFace* pFace = pNavMesh->GetFace(faceLocator);
+	if (!pFace)
+	{
+		return false;
+	}
+
+
+
+
+	float fVerticalDisregard = pAI->GetAttributes()->Get_VerticalDisregardDistance();
+
+	TVector vVertical = (pFace->GetCenter() - vPos) * pAI->GetOrientationPlane().n;
+
+	if (vVertical.LengthSquared() > fVerticalDisregard * fVerticalDisregard)
+		return false;
+
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+bool TAIPathFinder::GetClosestNodeOnFace(TAI* pAI, const TVector& vFrom, const TVector& vClosestTo, const TNMFaceLocater& face, int& nID) // STUB: SHH 0x106a8820
+{
+	// statement
+
+	// statement
+
+
+
+
+
+
+	// statement
+
+
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+	// statement
+
+
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+
+	// statement
+
+
+
+
+	// statement
+	// statement
+
+
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+	// statement
+
+	// statement
+
+
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+
+
+	// statement
+
+
+
+
+
+
+
+
+	// statement
+
+
+
+	return false; // placeholder
+}
+
+
+
+
+
+
+
+
+
+bool TAIPathFinder::HasPath(TAI* pAI, const TVector& vDestPos, EAIPathType ePathTypeOverride) // FUNCTION: SHH 0x106a9040
+{
+	TNMFaceLocater endFace;
+	GetClosestFace(pAI, vDestPos, endFace, true);
+	return HasPath(pAI, vDestPos, endFace, ePathTypeOverride);
+}
+
+
+
+
+
+
+
+
+
+
+
+bool TAIPathFinder::HasPath(TAI* pAI, const TVector& vDestPos, const TNMFaceLocater& destPoly, EAIPathType ePathTypeOverride) // FUNCTION: SHH 0x106a9090
+{
+
+
+	if (ePathTypeOverride == PATHTYPE_INVALID)
+		ePathTypeOverride = pAI->GetBrain()->Get_PathType();
+	int nStartNodeID = -1;
+	int nEndNodeID = -1;
+
+
+
+
+
+
+	if (!GetClosestNodeOnFace(pAI, pAI->GetPosition(), vDestPos, pAI->GetBrain()->Get_NavMeshFace(), nStartNodeID))
+		return false;
+
+	if (!GetClosestNodeOnFace(pAI, vDestPos, pAI->GetPosition(), destPoly, nEndNodeID))
+		return false;
+
+	EAIPathResult ePathResult = pAI->GetPathKnowledgeMgr()->GetPathKnowledge(nStartNodeID, nEndNodeID, ePathTypeOverride);
+	if (ePathResult != PATHRESULT_INVALID)
+
+		return ePathResult == PATHRESULT_PathFound;
+
+
+
+
+	TAIPath& knownPath = pAI->GetPathKnowledgeMgr()->GetCachedPath();
+	return FindPath(pAI, destPoly, nStartNodeID, nEndNodeID, knownPath, ePathTypeOverride);
+}
+
+
+
+
+
+
+
+
+
+bool TAIPathFinder::HasSafePath(TAI* pAI, const TVector& vDestPos) // FUNCTION: SHH 0x106a91a0
+{
+	TNMFaceLocater endFace;
+	GetClosestFace(pAI, vDestPos, endFace, true);
+	return HasSafePath(pAI, vDestPos, endFace);
+}
+
+
+
+
+
+
+
+
+
+
+bool TAIPathFinder::HasSafePath(TAI* pAI, const TVector& vDestPos, const TNMFaceLocater& destPoly) // STUB: SHH 0x106a91f0
+{
+	// statement
+	// statement
+
+
+
+
+
+
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+
+
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+
+
+
+
+	// statement
+	// statement
+
+
+
+
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+
+
+	// statement
+
+
+	return false; // placeholder
+}
+
+
+
+
+
+
+
+
+
+bool TAIPathFinder::FindPath(TAI* pAI, const TVector& vDest, TAIPath& path, EAIPathType ePathTypeOverride) // FUNCTION: SHH 0x106a94e0
+{
+	TNMFaceLocater endFace;
+	GetClosestFace(pAI, vDest, endFace, true);
+	return FindPath(pAI, vDest, endFace, path, ePathTypeOverride);
+}
+
+
+
+
+
+
+
+
+
+bool TAIPathFinder::FindPath(TAI* pAI, const TVector& vStart, const TVector& vDest, TAIPath& path, EAIPathType ePathTypeOverride) // FUNCTION: SHH 0x106a9530
+{
+	if (!TNavMesh::GetInstance())
+		return false;
+
+
+	TNMFaceLocater startFace;
+	GetClosestFace(pAI, vStart, startFace, false);
+
+	TNMFaceLocater endFace;
+	GetClosestFace(pAI, vDest, endFace, true);
+
+	int nStartNodeID;
+	int nEndNodeID;
+
+
+	if (!GetClosestNodeOnFace(pAI, vStart, vDest, startFace, nStartNodeID))
+		return false;
+
+	if (!GetClosestNodeOnFace(pAI, vDest, vStart, endFace, nEndNodeID))
+		return false;
+
+	return FindPath(pAI, endFace, nStartNodeID, nEndNodeID, path, ePathTypeOverride);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+bool TAIPathFinder::FindPath(TAI* pAI, const TVector& vDest, const TNMFaceLocater& destFace, TAIPath& path, EAIPathType ePathTypeOverride) // FUNCTION: SHH 0x106a9600
+{
+
+
+
+
+
+	int nStartNodeID = -1;
+	int nEndNodeID = -1;
+	if (!GetClosestNodeOnFace(pAI, pAI->GetPosition(), vDest, pAI->GetBrain()->Get_NavMeshFace(), nStartNodeID))
+		return false;
+	if (!GetClosestNodeOnFace(pAI, vDest, pAI->GetPosition(), destFace, nEndNodeID))
+		return false;
+
+	return FindPath(pAI, destFace, nStartNodeID, nEndNodeID, path, ePathTypeOverride);
+}
+
+
+
+
+
+
+
+
+
+
+bool TAIPathFinder::FindPath(TAI* pAI, const TNMFaceLocater& endFace, int nStartID, int nEndID, TAIPath& path, EAIPathType ePathTypeOverride) // STUB: SHH 0x106a96b0
+{
+	// statement
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+	// statement
+
+
+
+	// statement
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+
+	// statement
+
+
+
+
+
+
+	// statement
+
+
+
+	// statement
+
+	// statement
+
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+	// statement
+
+	// statement
+	// statement
+
+
+	// statement
+	return false; // placeholder
+}
+
+
+
+
+
+
+
+
+
+bool TAIPathFinder::StraightPathExists(TAI* pAI, const TVector& vEndPos, const TVector* pvStartPos, const TNMFaceLocater* pEndPoly) // STUB: SHH 0x106a9950
+{
+
+
+	// statement
+	// statement
+
+
+
+	// statement
+
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+
+
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+
+	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// statement
+	// statement
+
+
+
+	// statement
+	// statement
+
+	// statement
+
+	// statement
+
+	// statement
+
+
+
+
+	// statement
+	// statement
+	// statement
+	// statement
+
+	// statement
+
+
+
+
+
+	// statement
+
+
+
+	// statement
+
+
+	return false; // placeholder
+}
+
+
+
+
+
+
+
+
+
+
+bool TAIPathFinder::BuildPath(TAIAStarNodeNavMesh* pStartNode, TAIPath& path) // FUNCTION: SHH 0x106a9e60
+{
+
+
+
+	path.dPathNodes.Clear();
+	path.currentStepIndex = -1;
+
+	if (!pStartNode)
+		return false;
+
+	while (pStartNode)
+	{
+		TAIAStarNodeNavMesh* pNode = m_AStarMap.GetNodeByID(pStartNode->m_AStarNodeID);
+		TAIPathNode newNode;
+		newNode.pPathNode = pNode->m_pPathNode;
+		newNode.vUsePos = pNode->m_pPathNode->m_vLocation;
+		path.dPathNodes.InsertAtIndex(0, newNode);
+		pStartNode = (TAIAStarNodeNavMesh*)pStartNode->m_pAStarParent;
+	}
+
+
+
+
+
+
+
+
+
+	return true;
+}
+
+
+
+
+
+
+
+
+
+void TAIPathFinder::PrepareForAStar(const TNMFaceLocater& endFace, int nodeStart, int nodeEnd, EAIPathType ePathType) // FUNCTION: SHH 0x106a9f00
+{
+	m_AStarMap.ResetVisited();
+	m_AStarMap.UpdatePathData(false);
+	m_AStarMap.SetPathType(ePathType);
+	m_AStarStorage.ClearVisitedNodeFlags();
+	m_AStar.InitAStar(&m_AStarMap, &m_AStarGoal, &m_AStarStorage);
+	m_AStar.SetAStarSource(nodeStart);
+	m_AStar.SetAStarDest(nodeEnd);
+	m_AStarGoal.SetCachedGoalFace(endFace);
+}
+
+void TAIPathFinder::PrepareForAStarStraightPath(const TVector& vStart, const TVector& vEnd, int nodeStart, int nodeEnd) // FUNCTION: SHH 0x106a9f80
+{
+
+
+	m_AStarMapStraightPath.UpdatePathData(false);
+
+
+	m_AStarMapStraightPath.SetPathType(PATHTYPE_Straight);
+
+
+
+
+
+
+
+	m_AStarStorageStraightPath.ClearVisitedNodeFlags();
+	m_AStarStorageStraightPath.SetMap(&m_AStarMapStraightPath);
+
+
+
+	m_AStarGoalStraightPath.Initialize(&m_AStarMapStraightPath, vStart, vEnd, nodeStart, nodeEnd);
+	m_AStarMapStraightPath.SetGoal(&m_AStarGoalStraightPath);
+	m_AStarMapStraightPath.SetStartNode(nodeStart);
+
+	m_AStarStraightPath.InitAStar(&m_AStarMapStraightPath, &m_AStarGoalStraightPath, &m_AStarStorageStraightPath);
+	m_AStarStraightPath.SetAStarSource(nodeStart);
+}
+
+
+// Compiler-generated in this object:
+// FUNCTION: SHH 0x106aa8c0 ??1TAIAStarStorageNavMesh@@UAE@XZ
+// FUNCTION: SHH 0x106aa8e0 ??_GTAIAStarNavMeshPathFind@@UAEPAXI@Z
+// FUNCTION: SHH 0x106aa920 ??1TAIAStarNavMeshPathFind@@UAE@XZ
+// FUNCTION: SHH 0x106aa940 ??_GTAIAStarMapNavMeshPathFind@@UAEPAXI@Z
+// FUNCTION: SHH 0x106aa980 ??1TAIAStarMapNavMeshPathFind@@UAE@XZ
+// FUNCTION: SHH 0x106aa9a0 ??_ETAIAStarGoalNavMeshPathFind@@UAEPAXI@Z
+// FUNCTION: SHH 0x106aa9e0 ??1TAIAStarGoalNavMeshPathFind@@UAE@XZ
+// FUNCTION: SHH 0x106aaad0 ??_ETAIAStarGoalNavMeshFaceStraightPath@@UAEPAXI@Z
+// FUNCTION: SHH 0x106aab10 ??1TAIAStarGoalNavMeshFaceStraightPath@@UAE@XZ
+// FUNCTION: SHH 0x106aab30 ??_ETAIAStarNavMeshFaceStraightPath@@UAEPAXI@Z
+// FUNCTION: SHH 0x106aab70 ??1TAIAStarNavMeshFaceStraightPath@@UAE@XZ
+// FUNCTION: SHH 0x106aab90 ??1TAIAStarMapNavMeshFaceStraightPath@@UAE@XZ
+// FUNCTION: SHH 0x106aabb0 ??_ETAIAStarMapNavMeshFaceStraightPath@@UAEPAXI@Z
 
 struct TAIPathNode;
 

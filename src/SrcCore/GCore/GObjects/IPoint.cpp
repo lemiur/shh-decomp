@@ -4,7 +4,7 @@
 #include "InstanceManager.h"
 #include "GO.h"
 #include "ICharacter.h"
-
+#include "TInstRenderData.h"
 INSTANCE_IMPLEMENT(IPoint, IEntity) // FUNCTION: SHH 0x1046b880 // FUNCTION: SHH 0x1046b890 // FUNCTION: SHH 0x1046b8a0 // FUNCTION: SHH 0x1046b8b0 // FUNCTION: SHH 0x1046b8c0
 
 IPoint::IPoint() // FUNCTION: SHH 0x1046b900
@@ -14,6 +14,13 @@ IPoint::IPoint() // FUNCTION: SHH 0x1046b900
 
 IPoint::~IPoint() // FUNCTION: SHH 0x1046b930
 {
+}
+
+void IPoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1046b950
+{
+	if (m_bShowDirection)
+		dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
+	IEntity::SlayEd_QueryDrawInfo(dList);
 }
 
 const char* IPoint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1046ba50
@@ -40,6 +47,12 @@ IPointWarp::~IPointWarp() // FUNCTION: SHH 0x1046bbb0
 {
 }
 
+void IPointWarp::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1046bc20
+{
+	IPoint::SlayEd_QueryDrawInfo(dList);
+	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
+}
+
 const char* IPointWarp::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1046bd10
 {
 	return "Point";
@@ -53,6 +66,56 @@ void IPointWarp::Prop_Serialize() // FUNCTION: SHH 0x1046bd20
 	GetClassScriptDef()->Prop_AddInstPtrList("Triggers", m_dTriggerList, 256, 0)->SetHelpText("The list to trigger when this warp point is used.");
 }
 
+void IPointWarp::GetList(TArray<IPointWarp::TWarpData>& dList) // FUNCTION: SHH 0x1046bdd0
+{
+	dList.Clear();
+	TArray<IPointWarp::TWarpData> dUnassigned;
+	TArray<IPointWarp*> dWarp;
+	TGO::List_GetNearObject((TArray<IObject*>&)dWarp, TProximity(), GetClassScriptDef(), true, (unsigned int)-1, false);
+	for (int i = 0; i < dWarp.Length(); i++)
+	{
+		IPointWarp* pWarp = dWarp[i];
+		IPointWarp::TWarpData data;
+		data.id = pWarp->id;
+		data.index = pWarp->m_index;
+		data.pData = pWarp;
+		if (data.index == -1)
+			dUnassigned.Add(data);
+		else
+			dList.Add(data);
+	}
+
+	for (int i = 0; i < dList.Length() - 1; i++)
+	{
+		for (int j = i + 1; j < dList.Length(); j++)
+		{
+			if (dList[i].index > dList[j].index)
+			{
+				IPointWarp::TWarpData data = dList[i];
+				dList[i] = dList[j];
+				dList[j] = data;
+			}
+		}
+	}
+
+	int index = 0;
+	while (dUnassigned.Length())
+	{
+		IPointWarp::TWarpData data = dUnassigned[0];
+		int i = 0;
+		while (i < dList.Length() && dList[i].index < index)
+			i++;
+		if (i < dList.Length() && dList[i].index == index)
+		{
+			index++;
+			continue;
+		}
+		data.index = index;
+		dList.InsertAtIndex(i, data);
+		dUnassigned.Remove(0);
+	}
+}
+
 IPointWarp* IPointWarp::First() // FUNCTION: SHH 0x1046c1a0 // Awaiting comparison of the warp list and its unwind handlers.
 {
 	TArray<TWarpData> dList;
@@ -63,6 +126,65 @@ IPointWarp* IPointWarp::First() // FUNCTION: SHH 0x1046c1a0 // Awaiting comparis
 		return dList[0].pData;
 	iMarker = dList[0].index;
 	return dList[0].pData;
+}
+
+IPointWarp* IPointWarp::Next() // FUNCTION: SHH 0x1046c280
+{
+	TArray<TWarpData> dList;
+	GetList(dList);
+	if (dList.Length() == 0)
+		return 0;
+	if (dList.Length() == 1)
+		return dList[0].pData;
+
+	for (int i = 0; i < dList.Length(); i++)
+	{
+		if (dList[i].index == iMarker)
+		{
+			int next = (i + 1) % dList.Length();
+			iMarker = dList[next].index;
+			return dList[next].pData;
+		}
+	}
+	iMarker = dList[0].index;
+	return dList[0].pData;
+}
+
+IPointWarp* IPointWarp::Prev() // FUNCTION: SHH 0x1046c410
+{
+	TArray<TWarpData> dList;
+	GetList(dList);
+	if (dList.Length() == 0)
+		return 0;
+	if (dList.Length() == 1)
+		return dList[0].pData;
+
+	for (int i = 0; i < dList.Length(); i++)
+	{
+		if (dList[i].index == iMarker)
+		{
+			int prev = (i + dList.Length() - 1) % dList.Length();
+			iMarker = dList[prev].index;
+			return dList[prev].pData;
+		}
+	}
+	iMarker = dList[0].index;
+	return dList[0].pData;
+}
+
+IPointWarp* IPointWarp::Get(int idx) // FUNCTION: SHH 0x1046c5b0
+{
+	TArray<TWarpData> dList;
+	GetList(dList);
+	if (dList.Length() == 0)
+		return 0;
+
+	for (int i = 0; i < dList.Length(); i++)
+	{
+		if (dList[i].index == idx)
+			return dList[i].pData;
+	}
+	return 0;
 }
 
 void IPointWarp::WarpTo(IPointWarp* pTarget) // FUNCTION: SHH 0x1046c6a0 // The trigger-loop locals occupy different stack slots.
@@ -107,6 +229,23 @@ bool IPointSpawnPlayer::Init() // FUNCTION: SHH 0x1046c940
 		SpawnPlayer(GetPlayerToSpawn());
 
 	return true;
+}
+
+void IPointSpawnPlayer::InitInLevel() // FUNCTION: SHH 0x1046c9b0
+{
+	if (m_pPlayer)
+	{
+		TMatrix4 world = Mtx_GetWorld();
+		if (m_bSnapToGround)
+		{
+			TCollision output;
+			if (TGO::TestCollision_LineTrace(output, world.rl + TVector(0.0f, 10.0f, 0.0f), world.rl - TVector(0.0f, 3000.0f, 0.0f), 0.0f, 0x6001c, 0, 0))
+				world.rl = output.contactPoint;
+		}
+		m_pPlayer->Teleport(world, true, true, false, false, true, true);
+		for (int i = 0; i < m_dInitialTriggerList.Length(); i++)
+			SendTrigger(m_dInitialTriggerList[i], false);
+	}
 }
 
 ICharacter* IPointSpawnPlayer::GetPlayerToSpawn() const // FUNCTION: SHH 0x1046cbb0
@@ -204,3 +343,6 @@ template TTypeInfoPrim TScriptDefTemplate<IPointWarp>::GetTypeInfo();
 template IInstance* TScriptDefTemplate<IPointWarp>::CreateDefaultInstance();
 // FUNCTION: SHH 0x1046fde0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIPointSpawnPlayer@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IPointSpawnPlayer>::CreateDefaultInstance();
+
+// FUNCTION: SHH 0x1046ebd0 ?Insert@?$TArray@UTWarpData@IPointWarp@@@@QAEPAUTWarpData@IPointWarp@@PAU23@ABU23@@Z
+template IPointWarp::TWarpData* TArray<IPointWarp::TWarpData>::Insert(IPointWarp::TWarpData*, IPointWarp::TWarpData const&);

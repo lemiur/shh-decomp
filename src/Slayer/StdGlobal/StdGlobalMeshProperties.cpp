@@ -1,3 +1,4 @@
+#include "Slayer/Standard/TXMLPropertyFormatter.h"
 #include "StdGlobalMeshProperties.h"
 #include "StdDynArray.hpp"
 #include "TXMLPropertyFormatter.hpp"
@@ -6,8 +7,7 @@
 #include "StdMathTrig.h"
 #include <limits.h>
 #include <math.h>
-
-
+// include: c:\slayer\PC
 
 
 
@@ -344,7 +344,7 @@ void TMeshBoundInfo::TMesh::BuildMeshBound(TMesh& output, const TArray<TVector>&
 template void TArray<float>::Clear();
 template bool TArray<unsigned short>::Remove(int index);
 
-// STUB: SHH 0x10efe390 static ValidateName // The assert embeds the uppercase Standard include path. The configured path uses lowercase.
+// FUNCTION: SHH 0x10efe390 static ValidateName
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10efedd0 ??1TFaceInformation@TMeshBoundInfo@@QAE@XZ

@@ -28,7 +28,7 @@ struct StdAudioBuffer : public StdAudioObject
 	{
 		if (!m_Buffer)
 			return 0;
-		else if (offset >= m_Length)
+		if (offset >= m_Length)
 			return reinterpret_cast<T*>(SA_ERROR_INDEX_OUT_OF_BOUNDS);
 		else
 			return m_Buffer + offset;

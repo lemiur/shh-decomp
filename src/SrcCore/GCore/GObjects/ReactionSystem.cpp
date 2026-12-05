@@ -1045,7 +1045,7 @@ TSubtable_Rule::TSubtable_Rule() // STUB: SHH 0x1070f9b0
 
 
 TSubtable::TSubtable() : defaultHandler(false) {} // FUNCTION: SHH 0x1070feb0
-TSubtable::~TSubtable() { ClearAndDelete(dMove); ClearAndDelete(dRule); } // FUNCTION: SHH 0x1070ff20
+inline TSubtable::~TSubtable() { ClearAndDelete(dMove); ClearAndDelete(dRule); } // FUNCTION: SHH 0x1070ff20
 
 // FUNCTION: SHH 0x10710b90 ??0?$TArray@PAUTSubtable_Move@@@@QAE@XZ
 // FUNCTION: SHH 0x10710c10 ??1?$TArray@PAUTSubtable_Move@@@@UAE@XZ
@@ -1155,7 +1155,7 @@ template int TArray<TReactionSubtable>::Add(TReactionSubtable const&);
 template void ClearAndDelete<TArray<TSubtable_Move*> >(TArray<TSubtable_Move*>&);
 // STUB: SHH 0x10711410 ??$ClearAndDelete@U?$TArray@PAUTSubtable_Rule@@@@@@YAXAAU?$TArray@PAUTSubtable_Rule@@@@@Z
 template void ClearAndDelete<TArray<TSubtable_Rule*> >(TArray<TSubtable_Rule*>&);
-// STUB: SHH 0x107118c0 ??$ClearAndDelete@U?$TArray@PAUTSubtable@@@@@@YAXAAU?$TArray@PAUTSubtable@@@@@Z
+// FUNCTION: SHH 0x107118c0 ??$ClearAndDelete@U?$TArray@PAUTSubtable@@@@@@YAXAAU?$TArray@PAUTSubtable@@@@@Z
 template void ClearAndDelete<TArray<TSubtable*> >(TArray<TSubtable*>&);
 // FUNCTION: SHH 0x107119a0 ??_E?$TArray@UTReactionRule@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10711df0 ??_E?$TArray@UTReactionSubtable@@@@UAEPAXI@Z

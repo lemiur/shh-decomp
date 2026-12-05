@@ -2111,3 +2111,22 @@ template TProperty_Controller const* rtti_cast<TProperty_Controller const >(TRTT
 // FUNCTION: SHH 0x1031c790 ?OnMapUnload@?$THashString@PAUTProperty@@$0FOJ@@@QAEXXZ
 template void THashString<TProperty*, 1513>::OnMapUnload();
 // FUNCTION: SHH 0x10317a60 ??_GTScriptDef@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x1031c250 ??0?$THashString@PAUTScriptDef@@$0ON@@@QAE@_NH@Z
+template THashString<TScriptDef*, 237>::THashString(bool, int);
+// FUNCTION: SHH 0x1031c630 ??0?$THashString@PAUTProperty@@$0FOJ@@@QAE@_NH@Z
+template THashString<TProperty*, 1513>::THashString(bool, int);
+// STUB: SHH 0x1031d350 ?Allocate@?$THashAllocator@PAUTScriptDef@@@@QAEPAU?$THashNode@PAUTScriptDef@@@@XZ
+template THashNode<TScriptDef*>* THashAllocator<TScriptDef*>::Allocate();
+// STUB: SHH 0x1031d470 ?Allocate@?$THashAllocator@PAUTProperty@@@@QAEPAU?$THashNode@PAUTProperty@@@@XZ
+template THashNode<TProperty*>* THashAllocator<TProperty*>::Allocate();
+// FUNCTION: SHH 0x1031d5b0 ?PreAllocate@?$THashAllocator@PAUTScriptDef@@@@QAEXH@Z
+template void THashAllocator<TScriptDef*>::PreAllocate(int);
+// FUNCTION: SHH 0x1031d830 ?PreAllocate@?$THashAllocator@PAUTProperty@@@@QAEXH@Z
+template void THashAllocator<TProperty*>::PreAllocate(int);
+// FUNCTION: SHH 0x1031e3c0 ?Find@?$THash@PAUTScriptDef@@@@QAEPAUTScriptDef@@I@Z
+template TScriptDef* THash<TScriptDef*>::Find(unsigned int);
+// FUNCTION: SHH 0x1031f970 ?FindItem@?$THash@PAUTScriptDef@@@@QBE?AUiterator@1@I@Z
+template THash<TScriptDef*>::iterator THash<TScriptDef*>::FindItem(unsigned int)const ;
+// FUNCTION: SHH 0x1031fa30 ?AllocNode@?$THash@PAUTScriptDef@@@@IAEPAUTHashNode@1@XZ
+template THash<TScriptDef*>::THashNode* THash<TScriptDef*>::AllocNode();

@@ -386,7 +386,7 @@ void _UI::TUITextMessageScript::CleanupLevelData() // FUNCTION: SHH 0x10d9f490
 	}
 }
 
-void _UI::TUITextMessageScript::QueueTextMessage(TIDString textTag, TIDString colorName, float timeToDisplay, TextMessageLocation eLocation, UIJustification eJustification, bool bForceToTop) // STUB: SHH 0x10d9f580 // The blank-tag warning creates a different temporary and unwind frame.
+void _UI::TUITextMessageScript::QueueTextMessage(TIDString textTag, TIDString colorName, float timeToDisplay, TextMessageLocation eLocation, UIJustification eJustification, bool bForceToTop) // FUNCTION: SHH 0x10d9f580
 {
 	if (textTag.IsEmpty())
 	{

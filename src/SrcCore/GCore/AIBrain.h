@@ -142,7 +142,7 @@ struct TAIBrain
 	void Set_OptimizationDelayFactor(float fFactor) { m_fOptimizationDelayFactor = fFactor; }
 	float Get_TargetLastVisibleTime() const { return m_fTargetLastVisibleTime; }
 	const TVector& Get_TargetLastVisiblePosition() const { return m_vTargetLastVisiblePosition; }
-	bool Get_OverrideAnims() const { return m_bOverrideAnims; }
+	bool Get_OverrideAnims() const { return m_bOverrideAnims; } void Set_OverrideAnims(bool bOverride) { m_bOverrideAnims = bOverride; }
 	EAIMemoryFactTaskStatus Get_TaskStatus() const { return m_eTaskStatus; }
 	void Set_TaskStatus(EAIMemoryFactTaskStatus eTaskStatus) { m_eTaskStatus = eTaskStatus; }
 	float Get_Confidence() const { return m_fConfidence; } float Get_LastTimeSuppressed() const { return m_fLastTimeSuppressed; }
@@ -332,7 +332,7 @@ public:
 	const TVector& Get_MovementDir() const { return m_vMoveDir; }
 	unsigned int Get_PrimaryPartner() const { return m_hPrimaryPartner; }
 	float Get_DistanceToDest() const { return m_fDistanceToDest; }
-	float Get_LastHintUseTime() const { return m_fHintUseTime; }
+	float Get_LastHintUseTime() const { return m_fHintUseTime; } void Set_LastHintUseTime(float fTime) { m_fHintUseTime = fTime; }
 	void Set_GuardErosionTimer(float time) { m_fGuardErosionTimer = time; }
 	void Set_HitsBlocked(int hits) { m_nHitsBlocked = hits; }
 	void Set_HitCountBeforeBlocking(int count) { m_nHitCountBeforeBlocking = count; }

@@ -13,7 +13,7 @@ struct TString {
 protected:
 	TString(TString::static_initialization_helper); // stdstring.cpp:310
 public:
-	TString(char* fmt, ...); // stdstring.cpp:467
+	explicit TString(char* fmt, ...); // stdstring.cpp:467
 	TString(int len, const char* cs); // stdstring.cpp:420
 	TString(int len, const unsigned short* cs); // stdstring.cpp:383
 	TString(const unsigned short* cs); // stdstring.cpp:354
@@ -60,7 +60,7 @@ public:
 	const char& operator[](int idx) const { return GetBufPtr()[idx]; } // stdstring.h:144 // FUNCTION: SHH 0x1009a560
 	char GetLastChar() const; // stdstring.h:145
 	const char* GetSubStr(int startPos) const { return GetBufPtr() + startPos; } // stdstring.h:147 // FUNCTION: SHH 0x1009a570
-	bool Contains(char ch) const { const char* pBuf = GetBufPtr(); for (int i = 0; i < Length(); i++) if (pBuf[i] == ch) return true; return false; } // stdstring.h:148 // FUNCTION: SHH 0x1009b260
+	bool Contains(char ch) const { const char* pBuf = GetBufPtr(); for (int i = 0, length = Length(); i < length; i++) if (pBuf[i] == ch) return true; return false; } // stdstring.h:148 // FUNCTION: SHH 0x1009b260
 	int InStr(const char* pSrc) const; // stdstring.h:149
 	void GetDelimited(TArray<TString>& dList, char delimiter, bool keepEmptyStrings) const; // stdstring.cpp:614
 	void GetMultiDelimited(TArray<TString>& dList, int nDelimiters, char* delimiters, bool keepEmptyStrings) const; // stdstring.cpp:660

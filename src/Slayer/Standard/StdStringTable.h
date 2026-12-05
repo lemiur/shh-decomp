@@ -179,12 +179,12 @@ inline TStrTable::~TStrTable()
 
 
 
-
-
-
-
-
-
+inline void TStrTable::TrackNullString() // FUNCTION: SHH 0x107010c0
+{
+	ASSERT(m_dString.Length() == 0);
+	m_trackNullString = true;
+	InsertRawString("", false);
+}
 
 
 inline unsigned short TStrTable::Insert(const char* pData, bool useDuplicateIfAvail)
