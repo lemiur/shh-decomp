@@ -161,13 +161,13 @@ void TPackage::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10
 
 
 
-TPackage::TPackage() : m_pParent(0), m_packageName(static_cast<unsigned short>(-1)), m_pAssetTree(0) // STUB: SHH 0x10be4f90 // Member construction order changes the exception cleanup.
+TPackage::TPackage() : m_pParent(0), m_packageName(static_cast<unsigned short>(-1)), m_pAssetTree(0) // FUNCTION: SHH 0x10be4f90
 {
 	MemSet(m_dAsset, 0, sizeof(m_dAsset));
 }
 
 
-PackageSystem::TPackage::~TPackage() // STUB: SHH 0x10be5040 // The member destructor unwind funclet differs.
+PackageSystem::TPackage::~TPackage() // FUNCTION: SHH 0x10be5040
 {
 
 
@@ -268,7 +268,7 @@ const char* PackageSystem::TPackage::QueryChildPackageName(const int idx) const 
 
 
 
-bool PackageSystem::TPackage::Create(const PackageSystem::TAssetTree* tree, const char* name) // STUB: SHH 0x10be5790 // The path temporary uses a different stack slot.
+bool PackageSystem::TPackage::Create(const PackageSystem::TAssetTree* tree, const char* name) // FUNCTION: SHH 0x10be5790
 {
 	ASSERTMSG(m_InToolMode, "No editing in non-tool mode!");
 
@@ -382,7 +382,7 @@ bool PackageSystem::TPackage::IsInParentTree(const char* name) const // FUNCTION
 	return false;
 }
 
-bool TPackage::AddAsset(const char* name, const RESOURCETYPE type, const short streamSegment) // STUB: SHH 0x10be5fc0 // The asset name temporary uses a different stack slot.
+bool TPackage::AddAsset(const char* name, const RESOURCETYPE type, const short streamSegment) // FUNCTION: SHH 0x10be5fc0
 {
 	ASSERTMSG(m_InToolMode, "No editing in non-tool mode!");
 	ASSERTMSG(m_pAssetTree, "Create the package with a valid asset tree!");
@@ -522,7 +522,7 @@ void TPackage::OptimizeStrings() // STUB: SHH 0x10be6380 // The body still diffe
 // STUB: SHH 0x10be9bc0 ??$XML_ElementList@UTAssetReference_Internal@TPackage@PackageSystem@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@H@Z // The formatter list dispatch and stream call setup differ.
 // FUNCTION: SHH 0x10be9d20 ??$XML_ElementList@UTAssetReference_Internal@TPackage@PackageSystem@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@H@Z // The text list reader differs in iteration and element setup.
 // FUNCTION: SHH 0x10be9e90 ??$XML_ElementList@UTAssetReference_Internal@TPackage@PackageSystem@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@H@Z // The binary list reader differs in element construction and read setup.
-// STUB: SHH 0x10be9f80 ??$XML_ElementList@UTAssetReference_Internal@TPackage@PackageSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@H@Z // The text list writer differs in iteration and formatter calls.
+// FUNCTION: SHH 0x10be9f80 ??$XML_ElementList@UTAssetReference_Internal@TPackage@PackageSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@H@Z
 // FUNCTION: SHH 0x10bea170 ??$XML_ElementList@UTAssetReference_Internal@TPackage@PackageSystem@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@H@Z // The binary list writer differs in iteration and argument setup.
 // FUNCTION: SHH 0x10bea220 ??$XML_ElementList@UTAssetRefSerializer@TPackage@PackageSystem@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@H@Z
 // FUNCTION: SHH 0x10bea390 ??$XML_ElementList@UTAssetRefSerializer@TPackage@PackageSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@H@Z

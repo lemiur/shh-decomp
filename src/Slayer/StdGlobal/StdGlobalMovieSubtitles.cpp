@@ -105,7 +105,7 @@ TMovieSubtitleManager* TMovieSubtitleManager::Create() // STUB: SHH 0x10f092d0 /
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10f09b00 ??0TMovieSubtitleManager@@QAE@XZ // The inlined hash constructors reserve different exception-frame temporaries.
+// FUNCTION: SHH 0x10f09b00 ??0TMovieSubtitleManager@@QAE@XZ
 // FUNCTION: SHH 0x10f09c50 ??1TLineEntry@TMovieSubtitleManager@@QAE@XZ
 // FUNCTION: SHH 0x10f0a070 ??_G?$THashString@PAUTMovieSpeakerData@TMovieSubtitleManager@@$0CF@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f0a0b0 ??_G?$THashString@PAUTMovieData@TMovieSubtitleManager@@$0CF@@@UAEPAXI@Z
@@ -113,7 +113,7 @@ TMovieSubtitleManager* TMovieSubtitleManager::Create() // STUB: SHH 0x10f092d0 /
 // FUNCTION: SHH 0x10f09c70 ??1?$THashString@PAUTMovieSpeakerData@TMovieSubtitleManager@@$0CF@@@UAE@XZ
 // FUNCTION: SHH 0x10f09d30 ??1?$THashString@PAUTMovieData@TMovieSubtitleManager@@$0CF@@@UAE@XZ
 // FUNCTION: SHH 0x10f09df0 ?Find@?$THashString@PAUTMovieData@TMovieSubtitleManager@@$0CF@@@QBE_NAAPAUTMovieData@TMovieSubtitleManager@@PBD@Z
-// STUB: SHH 0x10f09eb0 ?Insert@?$THashString@PAUTMovieData@TMovieSubtitleManager@@$0CF@@@QAEXPBDPAUTMovieData@TMovieSubtitleManager@@@Z // Bucket insertion still differs in node allocation and link update order.
+// FUNCTION: SHH 0x10f09eb0 ?Insert@?$THashString@PAUTMovieData@TMovieSubtitleManager@@$0CF@@@QAEXPBDPAUTMovieData@TMovieSubtitleManager@@@Z
 // FUNCTION: SHH 0x10f0a0f0 ?Clear@?$THashString@PAUTMovieSpeakerData@TMovieSubtitleManager@@$0CF@@@QAEXXZ
 // FUNCTION: SHH 0x10f0a240 ?HashKey@?$THashString@PAUTMovieData@TMovieSubtitleManager@@$0CF@@@QBEIPBD@Z
 // FUNCTION: SHH 0x10f0a310 ?Clear@?$THashString@PAUTMovieData@TMovieSubtitleManager@@$0CF@@@QAEXXZ

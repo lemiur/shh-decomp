@@ -43,7 +43,7 @@ namespace
 }
 TAssetTree::TAssetTree()
 	: m_foundDuplicates(false), m_dSubdirectory(0), m_nSubdirectory(0),
-	  m_timeAndDateSerialized(0), m_fileStringTable(2048, 64) // STUB: SHH 0x10bceca0 // The constructor body has the retail length but its exception frame and unwind offsets differ.
+	  m_timeAndDateSerialized(0), m_fileStringTable(2048, 64) // FUNCTION: SHH 0x10bceca0
 {
 
 	m_pHashAllocator = new THashAllocator<unsigned short>(0);
@@ -55,7 +55,7 @@ TAssetTree::TAssetTree()
 
 
 
-TAssetTree::~TAssetTree() // STUB: SHH 0x10bcee20 // The destructor body has the retail length but its exception frame and unwind offsets differ.
+TAssetTree::~TAssetTree() // FUNCTION: SHH 0x10bcee20
 {
 	for (int i = 0; i < RESOURCETYPE_COUNT_SAFETYMARGIN; ++i)
 	{
@@ -1137,13 +1137,13 @@ bool TAssetTree::SlayEd_QueryTypeSubtree(unsigned int type, TAssetSubtree::TSubE
 
 
 
-TAssetTree::TAssetGroup::TAssetGroup() : m_pHash(0), m_stringTable(256, 64), m_pDirectoryHash(0) // STUB: SHH 0x10bd4bc0 // Group construction still differs in initializer scheduling and exception unwind.
+TAssetTree::TAssetGroup::TAssetGroup() : m_pHash(0), m_stringTable(256, 64), m_pDirectoryHash(0) // FUNCTION: SHH 0x10bd4bc0
 {
 	m_typeDescription[0] = 0;
 	m_typeExtension[0] = 0;
 }
 
-TAssetTree::TAssetGroup::~TAssetGroup() // STUB: SHH 0x10bd4c90 // Group destruction still differs in this and unwind offsets.
+TAssetTree::TAssetGroup::~TAssetGroup() // FUNCTION: SHH 0x10bd4c90
 {
 	m_pHash = 0;
 }
@@ -1215,7 +1215,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd5980 ??1?$THashAllocator@G@@QAE@XZ
 // FUNCTION: SHH 0x10bd59e0 ??1?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@UAE@XZ
 // FUNCTION: SHH 0x10bd5aa0 ?Find@?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@QBE_NAAPAUTDuplicateTracker@PackageSystem@@PBD@Z
-// STUB: SHH 0x10bd5b60 ?Insert@?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@QAEXPBDPAUTDuplicateTracker@PackageSystem@@@Z // The hash insertion path still differs in node and copied-string temporaries.
+// FUNCTION: SHH 0x10bd5b60 ?Insert@?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@QAEXPBDPAUTDuplicateTracker@PackageSystem@@@Z
 // FUNCTION: SHH 0x10bd5d20 ??_G?$THashString@G$0BDN@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10bd5d60 ??_G?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10bd5da0 ?HashKey@?$THashString@G$0BDN@@@QBEIPBD@Z
@@ -1248,7 +1248,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd7310 ??1?$THashMulti@PBD@@QAE@XZ
 // FUNCTION: SHH 0x10bd7360 ?SetDivisor@?$THashMulti@PBD@@QAEXI@Z
 // FUNCTION: SHH 0x10bd74a0 ?Find@?$THashMulti@PBD@@QBEPAU?$THashNodeMulti@PBD@@I@Z
-// STUB: SHH 0x10bd7540 ?Insert@?$THashMulti@PBD@@QAEXIPBD@Z // Hash bucket or node allocation still emits a different inline sequence.
+// FUNCTION: SHH 0x10bd7540 ?Insert@?$THashMulti@PBD@@QAEXIPBD@Z
 // FUNCTION: SHH 0x10bd7600 ?Clear@?$TArray@UTFileName@@@@QAEXXZ
 // FUNCTION: SHH 0x10bd76c0 ?GetNextWithKey@?$THashNodeMulti@PBD@@QAEPAU1@I@Z
 // FUNCTION: SHH 0x10bd7710 ??0?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@QAE@XZ
@@ -1290,7 +1290,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd9200 ?MoveToNewBuffer@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@AAEXXZ
 // FUNCTION: SHH 0x10bd92c0 ??$Destroy@PAUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@opt@@YAXPAUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10bd9370 ??$Destroy@PAUTSubDirPair@TDirectoryTree@PackageSystem@@@opt@@YAXPAUTSubDirPair@TDirectoryTree@PackageSystem@@0@Z
-// STUB: SHH 0x10bd93d0 ?GetNewNode@?$THashMulti@PBD@@AAEPAU?$THashNodeMulti@PBD@@XZ // Hash bucket or node allocation still emits a different inline sequence.
+// FUNCTION: SHH 0x10bd93d0 ?GetNewNode@?$THashMulti@PBD@@AAEPAU?$THashNodeMulti@PBD@@XZ
 // FUNCTION: SHH 0x10bd9480 ?At@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@QAEAAUTFileDirPair@TAssetTree@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bd9570 ?Expand@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@AAEXH@Z
 // FUNCTION: SHH 0x10bd9610 ?MoveToNewBuffer@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@AAEXXZ
