@@ -28,7 +28,7 @@ public:
 	~TRndWeatherParticleSys();
 	void InitVolume();
 	bool UpdateVolume(const TMatrix4& cameraMatrix, float elapsedTime);
-	void SetBlockableByGeometryState(bool bBlockableState);
+	void SetBlockableByGeometryState(bool bBlockableState) { m_bBlockableByGeometry = bBlockableState; }
 	virtual void OnMapUnload() {} // FUNCTION: SHH 0x11182a70
 	virtual void OnMapLoad() {}
 };

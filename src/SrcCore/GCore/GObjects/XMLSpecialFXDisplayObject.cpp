@@ -131,35 +131,35 @@ void TXML_SFX_WeatherParticleFog_DisplayObj::InitOnce() // FUNCTION: SHH 0x10808
 }
 
 
+void TXML_SFX_WeatherRain_DisplayObj::Init(const TXMLSpecialFX* pInitialState) // FUNCTION: SHH 0x10808360
+{
+	if (m_Initialised)
+		return;
+	m_Initialised = true;
 
 
+	Mem_PushCategory("Weather Rain", MEMORYGROUP_FX_UI);
 
 
+	m_CurrentState = *pInitialState;
 
 
+	LoadResources();
+	g_pRndWeatherMgr->SetWind(m_CurrentState.m_windDirection, m_CurrentState.m_windMagnitude, m_CurrentState.m_windChangeMin, m_CurrentState.m_windChangeMax);
+	g_pRndWeatherMgr->Enable(1, m_CurrentState.m_enable, m_CurrentState.m_enableFog, true);
+
+	g_pRndWeatherMgr->SetIntensity(m_CurrentState.m_intensityMin, m_CurrentState.m_changeTimeMin, m_CurrentState.m_changeTimeMax, m_CurrentState.m_intensity);
+
+	g_pRndWeatherMgr->SetBlockableByGeometryState(m_CurrentState.m_blockableByGeometry);
+	g_pRndWeatherMgr->SetRainSplashOpacity(m_CurrentState.m_rainSplashOpacity);
+	g_pRndWeatherMgr->SetRainSplashSizeStart(m_CurrentState.m_rainSplashSizeStart);
+	g_pRndWeatherMgr->SetRainSplashSizeEndRange(m_CurrentState.m_rainSplashSizeEndMin, m_CurrentState.m_rainSplashSizeEndMax);
+	g_pRndWeatherMgr->SetRainSplashLifeSpanRange(m_CurrentState.m_rainSplashLifeSpanMin, m_CurrentState.m_rainSplashLifeSpanMax);
+	g_pRndWeatherMgr->SetRainSplashSpawningCharacterBias(m_CurrentState.m_rainSplashSpawningCharacterBias);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PopCategory("Weather Rain");
+}
 
 void TXML_SFX_WeatherRain_DisplayObj::PushNewState(const TXMLSpecialFX* pNewState, int channel) // FUNCTION: SHH 0x10808620
 {
@@ -179,6 +179,8 @@ void TXML_SFX_WeatherRain_DisplayObj::LoadResources() // FUNCTION: SHH 0x1080866
 
 
 
+void TXML_SFX_WeatherRain_DisplayObj::UpdateEffect() // FUNCTION: SHH 0x10808670
+{
 
 
 
@@ -198,75 +200,73 @@ void TXML_SFX_WeatherRain_DisplayObj::LoadResources() // FUNCTION: SHH 0x1080866
 
 
 
+	g_pRndWeatherMgr->Enable(1, m_CurrentState.m_enable, m_CurrentState.m_enableFog, m_CurrentState.m_enable);
 
 
 
 
 
 
+	g_pRndWeatherMgr->SetIntensity(m_CurrentState.m_intensityMin, m_CurrentState.m_changeTimeMin, m_CurrentState.m_changeTimeMax, m_CurrentState.m_intensity);
 
+	g_pRndWeatherMgr->SetBlockableByGeometryState(m_CurrentState.m_blockableByGeometry);
 
 
+	g_pRndWeatherMgr->SetRainSplashOpacity(m_CurrentState.m_rainSplashOpacity);
+	g_pRndWeatherMgr->SetRainSplashSizeStart(m_CurrentState.m_rainSplashSizeStart);
+	g_pRndWeatherMgr->SetRainSplashSizeEndRange(m_CurrentState.m_rainSplashSizeEndMin, m_CurrentState.m_rainSplashSizeEndMax);
+	g_pRndWeatherMgr->SetRainSplashLifeSpanRange(m_CurrentState.m_rainSplashLifeSpanMin, m_CurrentState.m_rainSplashLifeSpanMax);
+	g_pRndWeatherMgr->SetRainSplashSpawningCharacterBias(m_CurrentState.m_rainSplashSpawningCharacterBias);
+}
 
+void TXML_SFX_WeatherRain_DisplayObj::InitOnce() // STUB: SHH 0x10808870 // Register rotation shifts from edx to ecx after SetWind (2 bytes).
+{
 
 
 
+	g_pRndWeatherMgr->SetWind(m_CurrentState.m_windDirection, m_CurrentState.m_windMagnitude, m_CurrentState.m_windChangeMin, m_CurrentState.m_windChangeMax);
 
 
 
 
 
+	g_pRndWeatherMgr->SetBlockableByGeometryState(m_CurrentState.m_blockableByGeometry);
 
 
+	g_pRndWeatherMgr->SetRainSplashOpacity(m_CurrentState.m_rainSplashOpacity);
+	g_pRndWeatherMgr->SetRainSplashSizeStart(m_CurrentState.m_rainSplashSizeStart);
+	g_pRndWeatherMgr->SetRainSplashSizeEndRange(m_CurrentState.m_rainSplashSizeEndMin, m_CurrentState.m_rainSplashSizeEndMax);
+	g_pRndWeatherMgr->SetRainSplashLifeSpanRange(m_CurrentState.m_rainSplashLifeSpanMin, m_CurrentState.m_rainSplashLifeSpanMax);
+	g_pRndWeatherMgr->SetRainSplashSpawningCharacterBias(m_CurrentState.m_rainSplashSpawningCharacterBias);
+}
 
 
+void TXML_SFX_WeatherSnow_DisplayObj::Init(const TXMLSpecialFX* pInitialState) // FUNCTION: SHH 0x10808a50
+{
+	if (m_Initialised)
+		return;
+	m_Initialised = true;
 
 
+	Mem_PushCategory("Weather Snow", MEMORYGROUP_FX_UI);
 
 
+	m_CurrentState = *pInitialState;
 
+	g_pRndWeatherMgr->SetWind(m_CurrentState.m_windDirection, m_CurrentState.m_windMagnitude, m_CurrentState.m_windChangeMin, m_CurrentState.m_windChangeMax);
+	g_pRndWeatherMgr->Enable(2, m_CurrentState.m_enable, m_CurrentState.m_enableFog, true);
+	g_pRndWeatherMgr->SetIntensity(m_CurrentState.m_intensityMin, m_CurrentState.m_changeTimeMin, m_CurrentState.m_changeTimeMax, m_CurrentState.m_intensity);
 
+	g_pRndWeatherMgr->SetFogIntensity(m_CurrentState.m_enableFog == true ? m_CurrentState.m_weatherFogIntensity : 0.0f);
 
+	g_pRndWeatherMgr->SetBlockableByGeometryState(m_CurrentState.m_blockableByGeometry);
+	g_pRndWeatherMgr->GetSnowManager().SetSnowSize(m_CurrentState.m_snowSizeMin, m_CurrentState.m_snowSizeMax);
+	g_pRndWeatherMgr->GetSnowManager().SetSnowLifeSpan(m_CurrentState.m_snowLifeSpanMin, m_CurrentState.m_snowLifeSpanMax);
+	g_pRndWeatherMgr->GetSnowManager().SetSnowGravity(m_CurrentState.m_snowGravityMin, m_CurrentState.m_snowGravityMax);
+	g_pRndWeatherMgr->GetSnowManager().SetSnowDensity(m_CurrentState.m_snowDensityMin, m_CurrentState.m_snowDensityMax);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PopCategory("Weather Snow");
+}
 void TXML_SFX_WeatherSnow_DisplayObj::PushNewState(const TXMLSpecialFX* pNewState, int channel) // FUNCTION: SHH 0x10808d40
 {
 	DisplayObjectBase<TWeatherSnowFX>::PushNewState(pNewState, channel);
@@ -276,41 +276,41 @@ void TXML_SFX_WeatherSnow_DisplayObj::PushNewState(const TXMLSpecialFX* pNewStat
 	}
 }
 
+void TXML_SFX_WeatherSnow_DisplayObj::UpdateEffect() // FUNCTION: SHH 0x10808d80
+{
+
+	g_pRndWeatherMgr->Enable(2, m_CurrentState.m_enable, m_CurrentState.m_enableFog, m_CurrentState.m_enable);
 
 
 
 
+	g_pRndWeatherMgr->SetIntensity(m_CurrentState.m_intensityMin, m_CurrentState.m_changeTimeMin, m_CurrentState.m_changeTimeMax, m_CurrentState.m_intensity);
+
+	g_pRndWeatherMgr->SetFogIntensity(m_CurrentState.m_enableFog == true ? m_CurrentState.m_weatherFogIntensity : 0.0f);
+	g_pRndWeatherMgr->SetBlockableByGeometryState(m_CurrentState.m_blockableByGeometry);
+	g_pRndWeatherMgr->GetSnowManager().SetSnowSize(m_CurrentState.m_snowSizeMin, m_CurrentState.m_snowSizeMax);
+	g_pRndWeatherMgr->GetSnowManager().SetSnowLifeSpan(m_CurrentState.m_snowLifeSpanMin, m_CurrentState.m_snowLifeSpanMax);
+	g_pRndWeatherMgr->GetSnowManager().SetSnowGravity(m_CurrentState.m_snowGravityMin, m_CurrentState.m_snowGravityMax);
+	g_pRndWeatherMgr->GetSnowManager().SetSnowDensity(m_CurrentState.m_snowDensityMin, m_CurrentState.m_snowDensityMax);
+}
+
+void TXML_SFX_WeatherSnow_DisplayObj::InitOnce() // STUB: SHH 0x10808fc0 // Register rotation shifts from edx to ecx after SetWind (1 byte).
+{
+
+
+
+	g_pRndWeatherMgr->SetWind(m_CurrentState.m_windDirection, m_CurrentState.m_windMagnitude, m_CurrentState.m_windChangeMin, m_CurrentState.m_windChangeMax);
 
 
 
 
+	g_pRndWeatherMgr->SetBlockableByGeometryState(m_CurrentState.m_blockableByGeometry);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	g_pRndWeatherMgr->GetSnowManager().SetSnowSize(m_CurrentState.m_snowSizeMin, m_CurrentState.m_snowSizeMax);
+	g_pRndWeatherMgr->GetSnowManager().SetSnowLifeSpan(m_CurrentState.m_snowLifeSpanMin, m_CurrentState.m_snowLifeSpanMax);
+	g_pRndWeatherMgr->GetSnowManager().SetSnowGravity(m_CurrentState.m_snowGravityMin, m_CurrentState.m_snowGravityMax);
+	g_pRndWeatherMgr->GetSnowManager().SetSnowDensity(m_CurrentState.m_snowDensityMin, m_CurrentState.m_snowDensityMax);
+}
 
 void TXML_SFX_MotionBlur_DisplayObj::Init(const TXMLSpecialFX* pInitialState) // FUNCTION: SHH 0x108091b0
 {

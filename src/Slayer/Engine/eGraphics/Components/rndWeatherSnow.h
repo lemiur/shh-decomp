@@ -57,19 +57,19 @@ protected:
 	float m_snowDensityMin;
 	float m_snowDensityMax;
 public:
-	void SetSnowSize(float snowSizeMin, float snowSizeMax);
-	void SetSnowLifeSpan(float snowLifeSpanMin, float snowLifeSpanMax);
-	void SetSnowGravity(float snowGravityMin, float snowGravityMax);
-	void SetSnowDensity(float snowDensityMin, float snowDensityMax);
+	void SetSnowSize(float snowSizeMin, float snowSizeMax) { m_snowSizeMin = snowSizeMin; m_snowSizeMax = snowSizeMax; }
+	void SetSnowLifeSpan(float snowLifeSpanMin, float snowLifeSpanMax) { m_snowLifeSpanMin = snowLifeSpanMin; m_snowLifeSpanMax = snowLifeSpanMax; }
+	void SetSnowGravity(float snowGravityMin, float snowGravityMax) { m_snowGravityMin = snowGravityMin; m_snowGravityMax = snowGravityMax; }
+	void SetSnowDensity(float snowDensityMin, float snowDensityMax) { m_snowDensityMin = snowDensityMin; m_snowDensityMax = snowDensityMax; }
 	void SetSnowTexture(TResource<TRndTexture>& texture);
 	TRndWeatherSnow();
 	~TRndWeatherSnow();
 	bool Init();
 	bool Tick(const TMatrix4& cameraMatrix, float elapsedTime);
 	bool Render();
-	void Enable(bool enable);
+	void Enable(bool enable) { m_enable = enable; }
 	void TurnOff();
-	void SetForce(bool force);
+	void SetForce(bool force) { m_force = force; }
 	bool IsEnabled();
 	void Release();
 	virtual void OnMapUnload();
