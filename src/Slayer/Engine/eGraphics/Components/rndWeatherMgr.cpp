@@ -1,7 +1,7 @@
 #include "rndWeatherMgr.h"
 #include "../../../Standard/StdMathMatrix.h"
-
-
+#include "../Scene/RndCamera.hpp"
+#include "../particles/RndSimpleParticle.h"
 
 
 
@@ -168,9 +168,41 @@ bool TRndWeatherManager::AffectedByWeather(const TVector& pos) // FUNCTION: SHH 
 }
 
 
-bool TRndWeatherManager::Tick(const float elapseTime, TRndCamera* camera) // STUB: SHH 0x1117db60 // The weather update needs the PC camera interface and the update branches.
+bool TRndWeatherManager::Tick(const float elapseTime, TRndCamera* camera) // FUNCTION: SHH 0x1117db60
 {
-	return false;
+	if (!camera)
+		return false;
+
+	TMatrix4 cameraMatrix = camera->GetMatrix();
+	m_elapsedTime = elapseTime;
+	m_Stats.Reset();
+
+	if (!m_enable)
+		return false;
+
+	m_intensity = m_intensityMgr.Tick(elapseTime);
+	m_windMgr.Tick(elapseTime);
+	m_RainMgr.Tick(cameraMatrix, elapseTime);
+	m_fog[0].Tick(cameraMatrix, elapseTime, false);
+	m_particleFog.Tick(cameraMatrix, elapseTime, false);
+	m_SnowMgr.Tick(cameraMatrix, elapseTime);
+
+	m_vWind = m_windMgr.m_vWind * m_intensity;
+	m_vWindSmooth = m_windMgr.m_vWindSmooth * m_intensity;
+
+	TSimpleParticleSystem::UpdateParticles(elapseTime);
+
+	if (m_RainMgr.IsEnabled())
+		m_Stats.m_type = 1;
+	else if (m_SnowMgr.IsEnabled())
+		m_Stats.m_type = 2;
+	else
+		m_Stats.m_type = 0;
+
+	m_Stats.m_Intensity = m_intensity;
+	m_Stats.m_IsIndoor = !AffectedByWeather(cameraMatrix.rl);
+
+	return true;
 }
 
 
@@ -180,58 +212,24 @@ bool TRndWeatherManager::Tick(const float elapseTime, TRndCamera* camera) // STU
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool TRndWeatherManager::Render(TRndCamera* camera) // STUB: SHH 0x1117de00 // The weather draw path needs the PC camera interface and effect dispatch.
+bool TRndWeatherManager::Render(TRndCamera* camera) // FUNCTION: SHH 0x1117de00
 {
-	return false;
+	if (!m_enable)
+		return false;
+	if (!camera)
+		return false;
+
+	TMatrix4 cameraMatrix = camera->GetMatrix();
+
+	bool renderEnable = m_RainMgr.Render();
+	renderEnable |= m_SnowMgr.Render();
+	renderEnable |= m_particleFog.Render();
+	if (!renderEnable)
+		return false;
+
+	TSimpleParticleSystem::RenderParticles(camera);
+	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
