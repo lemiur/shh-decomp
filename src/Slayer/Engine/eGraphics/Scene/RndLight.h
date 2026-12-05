@@ -258,7 +258,7 @@ public:
 	void SetActive(bool active);
 	bool IsActive() const { return m_bEnabled[0]; }
 	void SetColor(const TRGB& col) { m_color[0] = TRndColorConvert(col); } // rndlight.h:213
-	const TRndColor& GetColor() const;
+	const TRndColor& GetColor() const { return m_color[0]; }
 	TRndLightAttenuationType GetAttenuationType();
 	void SetName(const char* pName);
 	const TIDString& Name() { return m_name; }

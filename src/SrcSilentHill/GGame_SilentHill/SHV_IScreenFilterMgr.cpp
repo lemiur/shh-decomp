@@ -1,13 +1,13 @@
 #include "SHV_IScreenFilterMgr.h"
 #include "InstanceManager.h"
 #include "GOTypes.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
 
 // The timer group is named for its owner.
 enum { SCREEN_FILTER_TIMER_GROUP = 21 };
 #include "StdAssert.h"
-
-
 
 
 
@@ -95,40 +95,39 @@ void IScreenFilterMgr::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10edf
 }
 
 
-void IScreenFilterMgr::RenderSetup(const TGTickParams& params) // STUB: SHH 0x10edf770
+void IScreenFilterMgr::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10edf770
 {
-	// Pending fade evaluation and screen-filter drawing.
+	if (!m_bActive)
+	{
+		return;
+	}
 
+	m_color_lastcomputed = TRGBA(0.0f, 0.0f, 0.0f, 0.0f);
 
+	if (m_timeRemaining > 0.0f)
+	{
 
+		if (m_timeRemaining < m_timeFadeout)
+		{
+			ASSERT(m_timeFadeout > 0);
+			m_color_lastcomputed = m_color_target * (m_timeRemaining / m_timeFadeout);
+		}
+		else if (m_timeFadein > 0.0f && (m_timeTotal - m_timeRemaining) < m_timeFadein)
+		{
+			float t = (m_timeTotal - m_timeRemaining) / m_timeFadein;
+			m_color_lastcomputed = m_color_target * t + m_color_at_start * (1.0f - t);
+		}
+		else
+		{
+			m_color_lastcomputed = m_color_target;
+		}
+	}
+	else
+	{
+		m_bActive = false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRnd2DPrim::FullScreenRectangle(TColor(m_color_lastcomputed), true, 0.0f, true, TRndScene::GetDefaultUI2DListID());
 }
 
 

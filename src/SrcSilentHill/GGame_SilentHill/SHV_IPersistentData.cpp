@@ -22,7 +22,7 @@
 #include "SHV_IRadio.h"
 #include "SHV_ControllerRemap.h"
 #include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
-
+// include: c:\slayer\PC\Slayer\StdOS
 INSTANCE_IMPLEMENT(ISilentHillPersistentData, IEntity) // FUNCTION: SHH 0x10e2f110 // FUNCTION: SHH 0x10e2f120 // FUNCTION: SHH 0x10e2f130 // FUNCTION: SHH 0x10e2f140 // FUNCTION: SHH 0x10e2f150
 
 TSilentHillPersistentDataManager* TSilentHillPersistentDataManager::s_pInstance;
@@ -133,14 +133,14 @@ void TSilentHillPersistentDataManager::WriteOutData() // FUNCTION: SHH 0x10e2f78
 	IStandard->base.pIF->pStaticParams->loadPersistentData = true;
 	Temp_WriteDataFile();
 }
-
-
-
-
-
-
-
-
+#include "SHV_TSilentHillLoadSaveInterface.h"
+#include "../../SrcCore/GCore/ICinematicLoader.h"
+#include "../../SrcCore/GCore/GObjects/WpnComAmmo.h"
+#include "../../SrcCore/GCore/GObjects/CharacterInventory.h"
+#include "../../SrcCore/GCore/GObjects/IWeapon.h"
+#undef GetObject
+#include "../../SrcCore/GCore/GObjects/GO.h"
+enum { PERSISTENT_DATA_LEVEL_SIZE = 0x7800, PERSISTENT_DATA_SIZE = 0xA5000 };
 
 
 
@@ -243,88 +243,88 @@ void TSilentHillPersistentDataManager::SerializeSettings(TArchive& archive) // F
 	}
 }
 
-void TSilentHillPersistentDataManager::SerializeRelevantParams(TArchive& archive) // STUB: SHH 0x10e2fd50
+void TSilentHillPersistentDataManager::SerializeRelevantParams(TArchive& archive) // FUNCTION: SHH 0x10e2fd50
 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	archive << ISilentHillRadio::s_bToggledOn;
+	archive << TFlashlight::m_bOn;
+	archive << IAlex::m_sCostumeIndex;
+
+	IAlex* pAlex = rtti_cast<IAlex>(TGO::GetPlayer());
+	ASSERT(pAlex);
+
+	TString mapName;
+	TGO::Map_QueryName(mapName);
+	if (StrICmp(*mapName, "M01_Nightmare") == 0 || StrICmp(*mapName, "shell") == 0)
+		pAlex->unk2379 = true;
+	else
+		pAlex->unk2379 = false;
+
+	if (pAlex->unk2379 || !pAlex->unk2378)
+	{
+		pAlex->unk237A = false;
+		pAlex->unk237B = false;
+	}
+	else if (!archive.IsReading())
+	{
+		if (static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->IsPartOn(pAlex, TIDStringLiteral("FlashLight:FlashLight")))
+			pAlex->unk237B = true;
+		if (static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->IsPartOn(pAlex, TIDStringLiteral("WalkieTalkie_01:polySurface8")))
+			pAlex->unk237A = true;
+	}
+
+	archive << pAlex->unk237A;
+	archive << pAlex->unk237B;
+
+	if (StrIStr(*mapName, "M15"))
+	{
+		pAlex->unk237B = false;
+		TFlashlight::m_bOn = false;
+	}
+
+	Sessions::TSilentHillLoadSaveInterface::Serialize(archive);
+
+	archive << IStandard->base.pIF->pStaticParams->playerHealth;
+
+	char szFixedVarSpace[32];
+	MemSet(szFixedVarSpace, 0, sizeof(szFixedVarSpace));
+	if (archive.IsReading())
+	{
+		archive.Serialize(szFixedVarSpace, sizeof(szFixedVarSpace));
+		IStandard->base.pIF->pStaticParams->equippedPickup = TString(szFixedVarSpace);
+	}
+	else
+	{
+		StrCpy(szFixedVarSpace, *IStandard->base.pIF->pStaticParams->equippedPickup);
+		archive.Serialize(szFixedVarSpace, sizeof(szFixedVarSpace));
+	}
+
+	int versionMajor = IStandard->base.pIF->pStaticParams->version_major;
+	int versionMinor = IStandard->base.pIF->pStaticParams->version_minor;
+	archive << versionMinor;
+	archive << versionMajor;
+
+	if (versionMajor != IStandard->base.pIF->pStaticParams->version_major)
+		Abort(TErrorString("Save game build version (%d.%d) doesn't match current build version (%d.%d).  Delete your old save game file.", versionMajor, versionMinor, IStandard->base.pIF->pStaticParams->version_major, IStandard->base.pIF->pStaticParams->version_minor));
+	if (versionMinor != IStandard->base.pIF->pStaticParams->version_minor)
+		Abort(TErrorString("Save game build version (%d.%d) doesn't match current build version (%d.%d).  Delete your old save game file.", versionMajor, versionMinor, IStandard->base.pIF->pStaticParams->version_major, IStandard->base.pIF->pStaticParams->version_minor));
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -392,12 +392,168 @@ void TSilentHillPersistentDataManager::SerializeVariableSystem(TArchive& archive
 	}
 }
 
-void TSilentHillPersistentDataManager::SerializeLevelData(TArchive& archive) // STUB: SHH 0x10e30660
+void TSilentHillPersistentDataManager::SerializeLevelData(TArchive& archive) // FUNCTION: SHH 0x10e30660
 {
+	TString fullLevelName;
+	if (!TGO::Map_QueryName(fullLevelName) || fullLevelName.IsEmpty())
+		return;
+	if (StrICmp(*fullLevelName, "shell") == 0)
+		return;
+	if (StrICmp(*fullLevelName, "m09_050b_lake") == 0)
+		return;
+	if (StrICmp(*fullLevelName, "m15_010_010") == 0)
+		return;
+	else if (StrICmp(*fullLevelName, "m15_020") == 0)
+		return;
+	else if (StrICmp(*fullLevelName, "m15_030_010") == 0)
+		return;
+	else if (StrICmp(*fullLevelName, "m15_040") == 0)
+		return;
+	else if (StrICmp(*fullLevelName, "m15_045_010") == 0)
+		return;
+	else if (StrICmp(*fullLevelName, "m15_060") == 0)
+		return;
+
+	int levelIndex = m_levelList.GetIndex(fullLevelName);
+	if (!archive.IsReading() && levelIndex == -1)
+		m_levelList.AddLevel(fullLevelName);
+
+	m_levelList.Serialize(archive);
+	levelIndex = m_levelList.GetIndex(fullLevelName);
+	if (levelIndex == -1)
+		return;
+
+	int levelArchivePosition = archive.Pos() + levelIndex * PERSISTENT_DATA_LEVEL_SIZE;
+	if (!archive.IsReading())
+	{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		ASSERTMSG(levelArchivePosition + PERSISTENT_DATA_LEVEL_SIZE < PERSISTENT_DATA_SIZE, "Level will write beyond persistent data buffer! Increase PERSISTENT_DATA_SIZE! levelArchivePosition %d");
+
+		const TStdFileHandle* fileHandle = StdFile::MemoryFileOpen(ReadAccess, m_persistentData, m_dataSize);
+		TArchiveReadFile readArchive(fileHandle, false);
+		readArchive.SeekPosition(archive.Pos());
+		while (archive.Pos() < levelArchivePosition)
+		{
+			unsigned char temp;
+			readArchive << temp;
+			archive << temp;
+		}
+		StdFile::MemoryFileClose(fileHandle);
+	}
+
+	archive.SeekPosition(levelArchivePosition);
+
+
+
+
+	ASSERTMSG(archive.Pos() == levelArchivePosition, "archive.Pos() %d levelArchivePosition %d");
+
+	TArray<IObject*> dPersistentDataList;
+	TGO::List_GetNearObject(dPersistentDataList, TProximity(), ISilentHillPersistentData::GetClassScriptDef(), true, -1, false);
+	for (int i = 0; i < dPersistentDataList.Length(); i++)
+	{
+		ISilentHillPersistentData* pData = rtti_cast<ISilentHillPersistentData>(dPersistentDataList[i]);
+		if (!pData)
+			continue;
+		pData->SerializePersistentDataList(archive);
+	}
+
+	static_cast<ICinematicLoader*>(ICinematicLoader::GetSingleton())->SerializePersistentData(archive);
+
+	Log(TString("Using %d bytes for persistent level data.", archive.Pos() - levelArchivePosition));
+
+
+
+
+
+
+	ASSERTMSG(archive.Pos() < levelArchivePosition + PERSISTENT_DATA_LEVEL_SIZE, "archive.Pos() %d levelArchivePosition %d");
 }
 
-void TSilentHillPersistentDataManager::UpdatePlayerInventoryString() // STUB: SHH 0x10e30e50
+void TSilentHillPersistentDataManager::UpdatePlayerInventoryString() // STUB: SHH 0x10e30e50 // FRAME +4 (0xc0 vs 0xbc) between dComponentList.Length() and dItems[i]
 {
+	TString fullLevelName;
+	TGO::Map_QueryName(fullLevelName);
+	if (StrICmp(*fullLevelName, "shell") == 0)
+		return;
+
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (pPlayer)
+	{
+		IStandard->base.pIF->pStaticParams->playerHealth = TGO::GetPlayer()->m_health.current;
+
+		TCharacterInventory* pInventory = pPlayer->Inventory();
+		if (pInventory)
+		{
+			TString PickupsString;
+			const TArray<IPickup*>& dItems = pInventory->Items();
+			for (int i = 0, nItems = dItems.Length(); i < nItems; i++)
+			{
+				int ammoInClip = 0;
+				int unloadedAmmo = 0;
+				int maxClipAmmo = 0;
+				IWeapon* pWeapon = rtti_cast<IWeapon>(dItems[i]);
+				if (pWeapon && pWeapon->Weapon_HasRangedComponent())
+				{
+					TArray<TWeaponComponentBase*> dComponentList;
+					pWeapon->GetComponents("Ammo", dComponentList);
+					if (dComponentList.Length() > 0)
+					{
+						TWeaponComponentAmmo* pAmmo = (TWeaponComponentAmmo*)dComponentList.At(0);
+						ammoInClip = pAmmo->GetCurrentAmmoInClip();
+						unloadedAmmo = pAmmo->GetUnloadedAmmo();
+						maxClipAmmo = pAmmo->GetAmmoPerClip();
+					}
+				}
+				PickupsString.Append(TString("%s:%d:%d:%d,", dItems[i]->GetName(), ammoInClip, unloadedAmmo, maxClipAmmo));
+			}
+
+			IStandard->base.pIF->pStaticParams->savedPickups = PickupsString;
+
+			if (pInventory->HeldItem())
+			{
+				IStandard->base.pIF->pStaticParams->equippedPickup = pInventory->HeldItem()->GetName();
+			}
+			else if (pInventory->GetLastHeld())
+			{
+				IPickup* pLastHeld = rtti_cast<IPickup>(TGO::GetObject(pInventory->GetLastHeld(), false));
+				if (pLastHeld)
+					IStandard->base.pIF->pStaticParams->equippedPickup = pLastHeld->GetName();
+			}
+		}
+	}
 }
 
 void TSilentHillPersistentDataManager::Temp_ClearDataFile() // FUNCTION: SHH 0x10e311a0
@@ -500,162 +656,6 @@ int TLevelList::GetIndex(const TString& levelName) // FUNCTION: SHH 0x10e31550
 	}
 	return -1;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

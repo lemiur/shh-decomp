@@ -333,12 +333,12 @@ TIDString TDialogueTreeConversation::GetNextTopicName() const // FUNCTION: SHH 0
 	}
 	return TIDStringLiteral("");
 }
-
-
-
-
-
-
+#include "../../SrcCore/GCore/UIControllers.h"
+#include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
+#include "../../Slayer/Engine/eShellManager/input/input.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include <dinput.h>
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 TDialogueTreeTopic::TDialogueTreeTopic() // FUNCTION: SHH 0x10d407b0
 {
 	for (int i = 0; i < DTC_Count; ++i)
@@ -456,26 +456,27 @@ void TDialogueTreeTopic::ClearUserInterface() // FUNCTION: SHH 0x10d40d00
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->DialogueTree_DeactivateResponseList();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TDialogueTreeTopic::ScanTopicInput() // FUNCTION: SHH 0x10d40d20
+{
+	bool bClicked = false;
+	if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+		bClicked = TGO::GetButton(static_cast<unsigned char>(79), static_cast<unsigned char>(INPUT_STREAM_INVALID), true);
+	for (int i = 0; i < DTC_Count; ++i)
+	{
+		if (!m_dCurrentResponseList[i]) continue;
+		unsigned char eCommand = static_cast<unsigned char>(m_dCurrentResponseList[i]->GetButton());
+		bool hovered = false;
+		if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+		{
+			TIDString hoverControllers[DTC_Count] = { TIDStringLiteral("DialogueHover_First"), TIDStringLiteral("DialogueHover_Second"), TIDStringLiteral("DialogueHover_Third"), TIDStringLiteral("DialogueHover_Fourth") };
+			_UI::TUICursorHoverController* pHoverController = static_cast<_UI::TUICursorHoverController*>(_UI::IUIManager::Instance()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(hoverControllers[i]));
+			if (pHoverController) hovered = pHoverController->IsHovering();
+		}
+		if (TGO::GetButton(eCommand, static_cast<unsigned char>(INPUT_STREAM_INVALID), true) || ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && bClicked && hovered))
+		{ m_dCurrentResponseList[i]->Select(); Deactivate(); return true; }
+	}
+	return false;
+}
 TDialogueTreeResponse* TDialogueTreeTopic::GetResponse(TIDString name) const // FUNCTION: SHH 0x10d40f70
 {
 	for (int i = 0, maxLength = m_dResponseList.Length(); i < maxLength; ++i)
@@ -771,7 +772,6 @@ void TDialogueTreeData::SetActiveTopic(TIDString name) // FUNCTION: SHH 0x10d41c
 
 
 
-
 void TDialogueTreeData::SetActiveTopic(TDialogueTreeTopic* pTopic) // FUNCTION: SHH 0x10d41d30
 {
 	ASSERT(pTopic);
@@ -897,29 +897,28 @@ void IDialogueTree::Prop_Serialize() // FUNCTION: SHH 0x10d425b0
 	GetClassScriptDef()->Prop_AddInstPtr("TriggerOnCloseTree", m_pTriggerOnCloseTree, 0);
 }
 
+void IDialogueTree::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10d42650
+{
+	IEntity::SlayEd_QueryDrawInfo(dList);
+	if (m_pTriggerOnOpenTree)
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerOnOpenTree, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+	if (m_pTriggerOnCloseTree)
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerOnCloseTree, TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IDialogueTree::PreCache() // FUNCTION: SHH 0x10d42940
+{
+	if (IStandard->base.pIF->pStaticParams &&
+		IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+		IStandard->base.pIF->pRes->QueryResourceExists(m_treeFileName, RESOURCETYPE_BINARY_XML))
+	{
+		IStandard->base.pIF->pRes->PreCache(m_treeFileName, RESOURCETYPE_BINARY_XML, 0);
+	}
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(m_treeFileName, RESOURCETYPE_XML))
+	{
+		IStandard->base.pIF->pRes->PreCache(m_treeFileName, RESOURCETYPE_XML, 0);
+	}
+}
 
 
 
@@ -942,12 +941,13 @@ bool IDialogueTree::Init() // FUNCTION: SHH 0x10d42b60
 	return true;
 }
 
-
-
-
-
-
-
+void IDialogueTree::TickTree(float elapsed) // FUNCTION: SHH 0x10d42ba0
+{
+	if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+		if (!static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+			_UI::IUIManager::Instance()->EnableCursor();
+	m_pTree->Tick(elapsed);
+}
 
 bool IDialogueTree::IsDialogueTreeActive() const // FUNCTION: SHH 0x10d42c20
 {
@@ -1049,25 +1049,25 @@ void IDialogueTree::CloseTree() // FUNCTION: SHH 0x10d431d0
 		_UI::IUIManager::Instance()->DisableCursor();
 }
 
+bool IDialogueTree::ScanTreeInput() // FUNCTION: SHH 0x10d432f0
+{
+	if (!IsDialogueTreeActive())
+		return false;
 
+	if ((IEngine()->Input()->DebugKeyState(DIK_LCONTROL) || IEngine()->Input()->DebugKeyState(DIK_RCONTROL)) &&
+		(IEngine()->Input()->DebugKeyState(DIK_LALT) || IEngine()->Input()->DebugKeyState(DIK_RALT)) &&
+		IEngine()->Input()->DebugKeyState(DIK_D) == 1)
+	{
+		UnloadDialogueTree();
+		LoadDialogueTreeFromXML();
+		OpenTree();
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pTree->ScanTreeInput() == true)
+		return true;
+	return false;
+}
 
 
 
@@ -1149,29 +1149,30 @@ void IDialogueTreeManager::CleanupSingleton() // FUNCTION: SHH 0x10d438c0
 	m_pCurrentBestMatch = 0;
 }
 
+void IDialogueTreeManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10d43910
+{
+	IObject::Tick(params);
+	if (TGO::IsGameFrozen())
+		return;
+	if (!static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->IsHudScreenActive())
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (IsDialogueTreeActive())
+	{
+		m_pActiveTree->TickTree(params.elapsed);
+		m_elapsedSinceLastInput += params.elapsed;
+		if (m_elapsedSinceLastInput > 0.35f)
+			ScanInput();
+	}
+	else
+	{
+		m_elapsedSinceLastUpdate += params.elapsed;
+		if (m_elapsedSinceLastUpdate > 0.25f)
+			UpdateBestMatch();
+		if (m_pCurrentBestMatch && SimulateScriptInput() == true)
+			ActivateBestMatch();
+	}
+}
 
 
 

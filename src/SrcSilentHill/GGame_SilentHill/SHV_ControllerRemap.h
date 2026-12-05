@@ -23,6 +23,10 @@ struct TSilentHillControllerBinding
 	unsigned char GetDefaultDeviceID() const { return m_defaultDeviceID; }
 	unsigned char GetDefaultObject() const { return m_defaultObject; }
 	unsigned char GetDefaultBinding() const { return m_defaultBinding; }
+	unsigned char GetPreviousDevice() const { return m_previousDevice; }
+	unsigned char GetPreviousDeviceID() const { return m_previousDeviceID; }
+	unsigned char GetPreviousObject() const { return m_previousObject; }
+	unsigned char GetPreviousBinding() const { return m_previousBinding; }
 
 private:
 	// The PC binding records the input stream and all four fields of TCommandBinding::input.
@@ -57,7 +61,7 @@ struct ISilentHillControllerRemapManager : public IEntity
 	void ResetAllCommandsToDefault();
 	void ResetCommandToDefault(unsigned char command);
 	void UpdateManager();
-	unsigned char FindCommandWithBinding(unsigned char stream, unsigned char device,
+	unsigned char FindCommandWithBinding(unsigned char device,
 		unsigned char deviceID, unsigned char object, unsigned char binding) const;
 	unsigned char GetCommandFromString(const TString& commandString) const;
 	unsigned char GetCurrentBinding(unsigned char stream, unsigned char command, unsigned char& device,

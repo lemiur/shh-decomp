@@ -32,7 +32,7 @@ public:
 	void SetRange(float r);
 	void SetOuter(float r);
 	void SetInner(float r);
-	const TVector& GetPosition();
+	const TVector& GetPosition() { return m_matrix.rl; }
 	const TVector& GetDirection();
 	float GetRange();
 	float GetOuter();
@@ -309,7 +309,7 @@ public:
 	void SetOuter(float r);
 	void SetInner(float r);
 	void SetAttenuationType(TRndLightAttenuationType attenuationType, float power);
-	const TVector& GetPosition();
+	const TVector& GetPosition() { return m_matrix.rl; }
 	const TVector& GetDirection();
 	float GetRange();
 	float GetOuter();
