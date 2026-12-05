@@ -136,6 +136,7 @@ struct StdAudioContext : public StdAudioTimeline
 	StdAudioReaper* m_pReaper;
 	unsigned int m_nEventsProcessed;
 	unsigned int m_nHeartbeatsProcessed;
+	void ResetCounters() { m_nEventsProcessed = 0; m_nHeartbeatsProcessed = 0; }
 	StdAudioLock m_IdLock;
 	SA_ERROR ScheduleIDForRemoval(int id);
 	SA_ERROR ExecutePendingRemovals();

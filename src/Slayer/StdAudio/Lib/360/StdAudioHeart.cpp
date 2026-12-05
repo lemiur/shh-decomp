@@ -20,11 +20,11 @@ struct THREADNAME_INFO
 
 const char* const StdAudio::SA_HEARTBEAT_TIMER_NAME = "StdAudioHeartTimer"; // GLOBAL: SHH 0x118f36d0
 StdAudio::StdAudioSafeBool StdAudio::StdAudioHeart::m_bForceThreadContinuation; // GLOBAL: SHH 0x11b7c538
-
-
-
-
-
+#include "../../StdAudioContext.h"
+#include "../Common/StdAudioReaper.h"
+#include "../PC-Win32/StdAudioClockPCWin32.h"
+#include "../../../Standard/StdCriticalSection.h"
+#include "../../../Standard/StdTimer.h"
 
 
 
@@ -73,10 +73,24 @@ StdAudio::StdAudioHeart::~StdAudioHeart() // FUNCTION: SHH 0x10c40830
 	m_bIsDying.Set(true);
 }
 
-// unsigned long StdAudio::StdAudioHeartbeat(void* pData) // STUB: SHH 0x10c408c0
-// The StdAudioContext lookup requires the canonical THashMulti definition.
+unsigned long StdAudio::StdAudioHeartbeat(void* pData) // FUNCTION: SHH 0x10c408c0
+{
+	StdAudioHeart* pHeart = reinterpret_cast<StdAudioHeart*>(pData);
+	unsigned int nPumpsSoFar = 0;
+	Threading_GetCurrentThreadIndex();
 
+	HANDLE m_Timer = OpenWaitableTimerA(TIMER_ALL_ACCESS, FALSE, SA_HEARTBEAT_TIMER_NAME);
+	StdAudioClock clock;
+	float fLastTime;
+	float fCurrentTime;
+	float fActualTime;
+	float fReapTime;
 
+	while (!pHeart->m_bIsDying.Get())
+	{
+		TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_HEAPSWITCH_AUDIO));
+		fLastTime = static_cast<float>(clock.Get());
+		TTimerManager::Update(-1);
 
 
 
@@ -100,17 +114,48 @@ StdAudio::StdAudioHeart::~StdAudioHeart() // FUNCTION: SHH 0x10c40830
 
 
 
+		TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_AUDIO);
+		TTimerManager::PushTimer(__FILE__, __LINE__, "StdAudioMasterHeartbeat");
+		if (pHeart->m_pContext)
+			pHeart->m_pContext->ResetCounters();
 
+		if (pHeart->m_pContext)
+			pHeart->m_pContext->Heartbeat();
 
+		nPumpsSoFar = 0;
+		while (pHeart->m_pContext
+			&& !pHeart->m_bIsDying.Get()
+			&& !StdAudioHeart::m_bForceThreadContinuation.Get()
+			&& nPumpsSoFar++ < 100
+			&& pHeart->m_pDefaultOutput->GetHunger() < 111)
+		{
+			if (pHeart->m_pContext)
+				pHeart->m_pContext->Heartbeat();
+		}
 
 
 
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		TTimerManager::PushTimer(__FILE__, __LINE__, "StdAudioReaper");
+		fReapTime = static_cast<float>(clock.Get());
 
+		if (!pHeart->m_bIsDying.Get() && pHeart->m_pContext && pHeart->m_pContext->m_pReaper)
+		{
+			pHeart->m_pContext->m_pReaper->Reap();
+		}
 
 
 
 
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		TTimerManager::PopGroup(TIMERCAT_AUDIO);
+		fCurrentTime = static_cast<float>(clock.Get());
+		fActualTime = fCurrentTime - fLastTime;
 
+		fLastTime = static_cast<float>(clock.Get());
+		Sleep(1);
+		fCurrentTime = static_cast<float>(clock.Get());
+		fActualTime = fCurrentTime - fLastTime;
 
 
 
@@ -129,60 +174,15 @@ StdAudio::StdAudioHeart::~StdAudioHeart() // FUNCTION: SHH 0x10c40830
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (fActualTime > 500000.0)
+		{
+			STDAUDIO_DEBUG(*TString("Overslept!  Actual wait = %f us", fActualTime));
+		}
+	}
+
+	pHeart->m_bIsDead.Set(true);
+	return 0;
+}
 
 
 

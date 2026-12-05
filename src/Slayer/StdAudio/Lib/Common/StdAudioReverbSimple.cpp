@@ -7,6 +7,7 @@ namespace
 const float s_DefaultWetness = 0.2f;
 }
 #include <TXMLPropertyFormatter.hpp>
+#include "../../StdAudioPatch.h"
 
 
 
@@ -99,8 +100,94 @@ StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::Detach() // FUNCTION: SHH 0x1
 	return StdAudioPipe::Detach();
 }
 
-// StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::Heartbeat(const double& timeToWork) // STUB: SHH 0x10c5a3f0
-// The delay-line render needs the original sample loop and buffer release paths.
+StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c5a3f0
+{
+	unsigned int nRequestedSamples = DetermineFramesToProcess(timeToWork);
+	if (!m_ppOutput || !m_ppfInput)
+		return SA_ERROR_CANNOT_ATTACH;
+
+	if (IsError(m_ppOutput->Lock()))
+		return SA_ERROR_CANNOT_LOCK;
+
+	float* pfInput;
+	float* pfOutput;
+	unsigned int nActualSamples;
+	m_ppOutput->AcquireInputBuffer(nRequestedSamples, &pfOutput, nActualSamples);
+	if (!nActualSamples)
+	{
+		m_ppOutput->ReleaseInputBuffer();
+		m_ppOutput->Unlock();
+		return SA_INFORMATION_PATCH_FULL;
+	}
+
+	if (IsError(m_ppfInput->Lock()))
+	{
+		m_ppOutput->ReleaseInputBuffer();
+		m_ppOutput->Unlock();
+		return SA_ERROR_CANNOT_LOCK;
+	}
+
+	unsigned int nActualInputSamples;
+	m_ppfInput->AcquireOutputBuffer(nActualSamples, &pfInput, nActualInputSamples);
+	if (!nActualInputSamples)
+	{
+		m_ppfInput->ReleaseOutputBuffer();
+		m_ppfInput->Unlock();
+		m_ppOutput->ReleaseInputBuffer();
+		m_ppOutput->Unlock();
+		return SA_ERROR_PATCH_EMPTY;
+	}
+
+	float fWetEnd = m_fWetness;
+	float fWetStart = fWetEnd;
+	if (m_ppfWetness)
+	{
+		m_ppfWetness->Lock();
+		float* pfWetnessPatch;
+		unsigned int nActualWetnessSamples;
+		m_ppfWetness->AcquireOutputBuffer(0x30000, &pfWetnessPatch, nActualWetnessSamples);
+		if (nActualWetnessSamples)
+		{
+			fWetStart = pfWetnessPatch[0];
+			fWetEnd = pfWetnessPatch[nActualWetnessSamples - 1];
+			m_fWetness = fWetEnd;
+		}
+		m_ppfWetness->ReleaseOutputBuffer();
+		m_ppfWetness->Unlock();
+	}
+
+	float* pfOutputOriginal;
+	float fWetAccel;
+	if (fWetStart != fWetEnd)
+		fWetAccel = (fWetEnd - fWetStart) / nActualSamples;
+	else
+		fWetAccel = 0.0f;
+
+	float fWetness = fWetStart;
+	unsigned int nActualSamplesOriginal = nActualInputSamples;
+	pfOutputOriginal = pfOutput;
+	while (nActualInputSamples--)
+	{
+		++m_nCurrentDelaySource;
+		if (m_nCurrentDelaySource >= m_pbfDelayLine->Length())
+			m_nCurrentDelaySource = 0;
+
+		*pfOutput++ += m_pbfDelayLine->Begin()[m_nCurrentDelaySource] + *pfInput;
+		m_pbfDelayLine->Begin()[m_nCurrentDelaySource] = *pfInput++ + m_pbfDelayLine->Begin()[m_nCurrentDelaySource] * fWetness;
+		fWetness += fWetAccel;
+		if (fWetness > 1.0)
+			fWetness = 1.0f;
+		if (fWetness < 0.0)
+			fWetness = 0.0f;
+	}
+
+	m_ppOutput->ReleaseInputBuffer();
+	m_ppOutput->Unlock();
+	m_ppfInput->ReleaseOutputBuffer();
+	m_ppfInput->Unlock();
+
+	return StdAudioProcess::Heartbeat(timeToWork);
+}
 
 
 
