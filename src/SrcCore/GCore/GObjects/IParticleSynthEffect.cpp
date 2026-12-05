@@ -60,7 +60,7 @@ TFXDataController& TFXDataController::operator=(const TFXDataController& copy) /
 }
 
 
-void TFXDataController::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x1073d300
+void TFXDataController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1073d300
 {
 	pScriptDef->Prop_Controller_Begin_("Particle Effect Data", *GetController(), 0, __FILE__, __LINE__)->SetHelpText("Reference to the particle synth effect");
 

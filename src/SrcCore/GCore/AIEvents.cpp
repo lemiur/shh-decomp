@@ -192,7 +192,7 @@ void TAIEvents::AttachScript(int eEvent, const TIDString& scriptName) // FUNCTIO
 
 
 
-void TAIEvents::HandleEventSpecial(int eEvent, void* pScriptData) // STUB: SHH 0x105f7010 // Instructions equal except the IAIHint task-flag accessors: retail converts (m_taskFlags & flag) with the unsigned > 0 sequence, ours with != 0.
+void TAIEvents::HandleEventSpecial(int eEvent, void* pScriptData) // FUNCTION: SHH 0x105f7010
 {
 	IAIHint* pHint = GetDestinationHint();
 	bool bClearHint = false;

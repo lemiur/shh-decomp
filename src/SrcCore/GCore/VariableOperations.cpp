@@ -151,7 +151,7 @@ void TUpdateVariable::UpdateProps() // FUNCTION: SHH 0x10254470
 	}
 }
 
-void TUpdateVariableArray::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x102544c0 // Verify controller dispatch and the variable definition loop.
+void TUpdateVariableArray::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x102544c0
 {	pScriptDef->Prop_ControllerList_Begin_("Variable Effects", reinterpret_cast<TArray<TControllerInterface<int, void> >&>(*this), 256, 0, __FILE__, __LINE__);
 
 	const TArray<TVariableDefinition>& dVariables = TVariableSystem::GetInstance()->GetDefinitionList();
@@ -384,7 +384,7 @@ void TTestVariable::UpdateProps() // FUNCTION: SHH 0x10254d80
 	}
 }
 
-void TTestVariableArray::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10254dd0 // Verify controller dispatch and the variable definition loop.
+void TTestVariableArray::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10254dd0
 {	pScriptDef->Prop_ControllerList_Begin_("Variable Conditions", reinterpret_cast<TArray<TControllerInterface<int, void> >&>(*this), 256, 0, __FILE__, __LINE__);
 
 	const TArray<TVariableDefinition>& dVariables = TVariableSystem::GetInstance()->GetDefinitionList();

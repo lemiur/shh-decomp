@@ -545,7 +545,7 @@ void TAIStateGoto::NotifyActionComplete() // FUNCTION: SHH 0x106d6840
 
 
 
-bool TAIStateGoto::AllowAttackMovement(IAIHint* pHint) const // STUB: SHH 0x106d6850 // The IAIHint task-flag helper uses a different unsigned-to-bool instruction sequence.
+bool TAIStateGoto::AllowAttackMovement(IAIHint* pHint) const // FUNCTION: SHH 0x106d6850
 {
 
 

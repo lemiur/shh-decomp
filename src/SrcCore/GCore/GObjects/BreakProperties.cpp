@@ -267,7 +267,7 @@ TBreakController::~TBreakController() // FUNCTION: SHH 0x104fda40
 	SetTrait(static_cast<TBreakTrait::TType>(-1));
 }
 
-void TBreakController::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x104fda90 // Verify the controller alternatives and property limits.
+void TBreakController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104fda90
 {	pScriptDef->Prop_Controller_Begin_("Break Type?", reinterpret_cast<TControllerInterface<int, void>&>(*this), 0, __FILE__, __LINE__);
 	pScriptDef->Prop_Controller_AddNull("None");
 
