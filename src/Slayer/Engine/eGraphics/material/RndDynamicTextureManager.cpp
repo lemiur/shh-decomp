@@ -60,16 +60,16 @@ void TRndDynamicTextureManager::Deinitialize() // STUB: SHH 0x1106af20 // Recove
 
 	DeallocatePools();
 	for (THash<TRndDynamicTexture*>::iterator iter = m_pExternalTextureHash->begin();
-		iter != THash<TRndDynamicTexture*>::iterator(0); ++iter)
-		delete iter.second();
+		iter != m_pExternalTextureHash->end(); ++iter)
+	{
+		TRndDynamicTexture* pTexture = iter.second();
+		delete pTexture;
+	}
 	m_pExternalTextureHash->Clear();
 	delete m_pExternalTextureHash;
 	m_pExternalTextureHash = 0;
 	m_bInitialized = false;
 }
-
-
-
 
 
 

@@ -71,7 +71,7 @@ public:
 	static void SetVertexShader(TRndVShader* pShader);
 	static void SetPixelShader(TRndPShader* pShader);
 	static void DisableTexture(unsigned int stage);
-	static void SetTexture(unsigned int stage, TRndTexture* pTexture);
+	static void SetTexture(unsigned int stage, TRndTexture* pTexture); static void SetDepthTexture(unsigned int samplerStage, TRndTexture* pTexture, bool bPS3UseRawTexture);
 	static void SetSamplerState(unsigned int stage, TRndSamplerState state, int value);
 	static void DepthTest_Push();
 	static void DepthTest_Set(unsigned int enable, unsigned int compare);
