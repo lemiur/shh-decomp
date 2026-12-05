@@ -13,7 +13,7 @@ __declspec(align(16)) struct TPlane
 	TPlane(const TVector& pN, float pD) { Set(pN, pD); } // FUNCTION: SHH 0x10c91950
 	void Set(const TVector& pN, float pD);
 	void Compute(const TVector& pA, const TVector& pB, const TVector& pC, float fOffset);
-	float DistanceToPlane(const TVector& point) const;
+	float DistanceToPlane(const TVector& point) const { float distance = (point ^ TVector(n)) - d; return distance; } // stdmathplane.h:56
 	float operator*(const TVector& pVec) const;
 	bool IsPointInside(const TVector& v, float fEpsilon) const;
 	void ProjectPoint(TVector& vPoint) const;
