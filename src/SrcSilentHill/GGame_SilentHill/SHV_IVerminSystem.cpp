@@ -1883,7 +1883,7 @@ template TProperty* TScriptDef::Prop_AddInstPtrList<IBound>(const char*, TArray<
 
 // FUNCTION: SHH 0x10ed88e0 ??$Serialize@UIVerminManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUIVerminManager@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<IVerminManager>(TXMLPropertyFormatter&, char const*, IVerminManager&, TArchive&);
-// STUB: SHH 0x10ed1430 ??$Res_DeserializeBinary@UIVerminManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x10ed1430 ??$Res_DeserializeBinary@UIVerminManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 #include "XMLDataLoader.hpp"
 template void* TXMLDataLoader::Res_DeserializeBinary<IVerminManager>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x10ed1990 ??$Res_DeserializeText@UIVerminManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z

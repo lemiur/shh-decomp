@@ -608,7 +608,7 @@ SA_ERROR StdAudioGroup::DeleteDependents() // FUNCTION: SHH 0x10c3f8b0
 // FUNCTION: SHH 0x10c40010 ??_EStdAudioGroup@StdAudio@@UAEPAXI@Z
 // Verify the compiler-generated deleting destructor with the group vtable.
 
-// STUB: SHH 0x10c40050 ??$XML_ChildValueList@H@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@H@@@Z
+// FUNCTION: SHH 0x10c40050 ??$XML_ChildValueList@H@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@H@@@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ChildValueList<int>(char const*, TArray<int>&);
 // Needs the XML formatter value-list template.

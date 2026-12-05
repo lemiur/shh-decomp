@@ -83,7 +83,7 @@ void TRndClothMeshInterface::AddClothMeshToList(TRndClothMeshInterface* pClothMe
 
 
 
-void TRndClothMeshInterface::RemoveClothMeshFromList(TRndClothMeshInterface* pClothMesh) // STUB: SHH 0x11030ec0 // The shared TSList remove return temporary reserves a larger frame.
+void TRndClothMeshInterface::RemoveClothMeshFromList(TRndClothMeshInterface* pClothMesh) // FUNCTION: SHH 0x11030ec0
 {
 	if (static_cast<TRndClothMesh*>(pClothMesh)->m_bInstanced)
 		m_currentListOfInterfaces.Remove(pClothMesh);
@@ -156,7 +156,7 @@ void TRndClothMeshInterface::SynchronizeAllForMultithreading() // STUB: SHH 0x11
 }
 
 
-void* TRndClothMeshInterface::AcquireSharedResource(void* pResource, bool bDeleteOnRelease) // STUB: SHH 0x11031010
+void* TRndClothMeshInterface::AcquireSharedResource(void* pResource, bool bDeleteOnRelease) // FUNCTION: SHH 0x11031010
 {
 	unsigned int hashKey = reinterpret_cast<unsigned int>(pResource) >> 4;
 	if (!m_sharedResourcesHash.Contains(hashKey))
@@ -175,7 +175,7 @@ void* TRndClothMeshInterface::AcquireSharedResource(void* pResource, bool bDelet
 
 
 
-void TRndClothMeshInterface::ReleaseSharedResource(void* pResource) // STUB: SHH 0x110310b0 // The reference-count release frame and hash lookup/cleanup branches differ.
+void TRndClothMeshInterface::ReleaseSharedResource(void* pResource) // FUNCTION: SHH 0x110310b0
 {
 	unsigned int hashKey = reinterpret_cast<unsigned int>(pResource) >> 4;
 
@@ -2000,7 +2000,7 @@ template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCaps
 // STUB: SHH 0x1103c510 ?SetOrigin@TBoundBox@@QAEXABUTVector@@@Z // The inline copy still needs its original emitting caller.
 // STUB: SHH 0x1103c5b0 ?GetCapsule@TRndModel@@QBEPAUTRndCapsule@@G@Z // The inline copy still needs its original emitting caller.
 // FUNCTION: SHH 0x1103c630 ?Clear@?$TSList@PAUTRndClothMeshInterface@@@@QAEXXZ
-// STUB: SHH 0x1103c6a0 ?Remove@?$TSList@PAUTRndClothMeshInterface@@@@QAE?AUiterator@1@ABQAUTRndClothMeshInterface@@@Z // The shared list or hash expansion differs in this specialization.
+// FUNCTION: SHH 0x1103c6a0 ?Remove@?$TSList@PAUTRndClothMeshInterface@@@@QAE?AUiterator@1@ABQAUTRndClothMeshInterface@@@Z
 // FUNCTION: SHH 0x1103c720 ?PushBack@?$TSList@PAUTRndClothMeshInterface@@@@QAEXABQAUTRndClothMeshInterface@@@Z
 // FUNCTION: SHH 0x1103c7b0 ?SetDivisor@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXI@Z
 // FUNCTION: SHH 0x1103c8f0 ?Find@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QBEPAU?$THashNodeMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@I@Z
@@ -2054,7 +2054,7 @@ template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCaps
 // FUNCTION: SHH 0x1103ec70 ??_E?$TArray@PAUTRndClothMeshData_Capsule@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1103ecb0 ??_E?$TArray@PAUTRndClothMeshData_TaperedCapsule@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1103ecf0 ??0TRndClothMeshData_Vertex@@QAE@XZ
-// STUB: SHH 0x1103ed10 ?Remove@?$TSList@PAUTRndClothMeshInterface@@@@QAE?AUiterator@1@U21@@Z // The shared list or hash expansion differs in this specialization.
+// FUNCTION: SHH 0x1103ed10 ?Remove@?$TSList@PAUTRndClothMeshInterface@@@@QAE?AUiterator@1@U21@@Z
 // FUNCTION: SHH 0x1103ef20 ?FreeNode@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@AAEXPAU?$THashNodeMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@@Z
 // FUNCTION: SHH 0x1103efc0 ?At@?$TArray@PAUTRndClothMeshData_Vertex@@@@QAEAAPAUTRndClothMeshData_Vertex@@H@Z
 // FUNCTION: SHH 0x1103f0b0 ?At@?$TArray@PAUTRndClothMeshData_Vertex@@@@QBEABQAUTRndClothMeshData_Vertex@@H@Z
@@ -2103,11 +2103,11 @@ template TRndClothMeshData_Sphere* array_pool_new<TRndClothMeshData_Sphere>(unsi
 template TRndClothMeshData_Capsule* array_pool_new<TRndClothMeshData_Capsule>(unsigned int);
 template TRndClothMeshData_TaperedCapsule* array_pool_new<TRndClothMeshData_TaperedCapsule>(unsigned int);
 
-// STUB: SHH 0x1103c990 ?Remove@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXI@Z
+// FUNCTION: SHH 0x1103c990 ?Remove@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXI@Z
 template void THashMulti<TRndClothMeshInterface::TRndClothSharedResource>::Remove(unsigned int);
-// STUB: SHH 0x1103ca90 ?Insert@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXIUTRndClothSharedResource@TRndClothMeshInterface@@@Z
+// FUNCTION: SHH 0x1103ca90 ?Insert@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXIUTRndClothSharedResource@TRndClothMeshInterface@@@Z
 template void THashMulti<TRndClothMeshInterface::TRndClothSharedResource>::Insert(unsigned int, TRndClothMeshInterface::TRndClothSharedResource);
-// STUB: SHH 0x1103ee20 ?GetNewNode@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@AAEPAU?$THashNodeMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@XZ
+// FUNCTION: SHH 0x1103ee20 ?GetNewNode@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@AAEPAU?$THashNodeMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@XZ
 template THashNodeMulti<TRndClothMeshInterface::TRndClothSharedResource>* THashMulti<TRndClothMeshInterface::TRndClothSharedResource>::GetNewNode();
 // STUB: SHH 0x11041060 ??0?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAE@XZ
 template THashMulti<TRndClothMeshInterface::TRndClothSharedResource>::THashMulti();

@@ -1911,7 +1911,7 @@ void TWeaponAnimationData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 // FUNCTION: SHH 0x10442bf0 ??_GTWeaponComponentShootBurst@@UAEPAXI@Z
 // FUNCTION: SHH 0x10442c30 ??_GTWeaponComponentOmniLight@@UAEPAXI@Z
 // FUNCTION: SHH 0x10442c70 ??_GTWeaponComponentAttach@@UAEPAXI@Z
-// STUB: SHH 0x104460e0 ??$XML_DeserializeText@UIWeapon@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUIWeapon@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+// FUNCTION: SHH 0x104460e0 ??$XML_DeserializeText@UIWeapon@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUIWeapon@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 #include "XMLDataLoader.hpp"
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<IWeapon>(char const*, IWeapon&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x10446240 ??$XML_ElementList@UTWeaponAnimationData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTWeaponAnimationData@@@@H@Z

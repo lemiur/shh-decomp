@@ -1215,7 +1215,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd5980 ??1?$THashAllocator@G@@QAE@XZ
 // FUNCTION: SHH 0x10bd59e0 ??1?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@UAE@XZ
 // FUNCTION: SHH 0x10bd5aa0 ?Find@?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@QBE_NAAPAUTDuplicateTracker@PackageSystem@@PBD@Z
-// STUB: SHH 0x10bd5b60 ?Insert@?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@QAEXPBDPAUTDuplicateTracker@PackageSystem@@@Z // The hash insertion path still differs in node and copied-string temporaries.
+// FUNCTION: SHH 0x10bd5b60 ?Insert@?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@QAEXPBDPAUTDuplicateTracker@PackageSystem@@@Z
 // FUNCTION: SHH 0x10bd5d20 ??_G?$THashString@G$0BDN@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10bd5d60 ??_G?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10bd5da0 ?HashKey@?$THashString@G$0BDN@@@QBEIPBD@Z
@@ -1248,7 +1248,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd7310 ??1?$THashMulti@PBD@@QAE@XZ
 // FUNCTION: SHH 0x10bd7360 ?SetDivisor@?$THashMulti@PBD@@QAEXI@Z
 // FUNCTION: SHH 0x10bd74a0 ?Find@?$THashMulti@PBD@@QBEPAU?$THashNodeMulti@PBD@@I@Z
-// STUB: SHH 0x10bd7540 ?Insert@?$THashMulti@PBD@@QAEXIPBD@Z // Hash bucket or node allocation still emits a different inline sequence.
+// FUNCTION: SHH 0x10bd7540 ?Insert@?$THashMulti@PBD@@QAEXIPBD@Z
 // FUNCTION: SHH 0x10bd7600 ?Clear@?$TArray@UTFileName@@@@QAEXXZ
 // FUNCTION: SHH 0x10bd76c0 ?GetNextWithKey@?$THashNodeMulti@PBD@@QAEPAU1@I@Z
 // FUNCTION: SHH 0x10bd7710 ??0?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@QAE@XZ
@@ -1290,7 +1290,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd9200 ?MoveToNewBuffer@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@AAEXXZ
 // FUNCTION: SHH 0x10bd92c0 ??$Destroy@PAUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@opt@@YAXPAUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10bd9370 ??$Destroy@PAUTSubDirPair@TDirectoryTree@PackageSystem@@@opt@@YAXPAUTSubDirPair@TDirectoryTree@PackageSystem@@0@Z
-// STUB: SHH 0x10bd93d0 ?GetNewNode@?$THashMulti@PBD@@AAEPAU?$THashNodeMulti@PBD@@XZ // Hash bucket or node allocation still emits a different inline sequence.
+// FUNCTION: SHH 0x10bd93d0 ?GetNewNode@?$THashMulti@PBD@@AAEPAU?$THashNodeMulti@PBD@@XZ
 // FUNCTION: SHH 0x10bd9480 ?At@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@QAEAAUTFileDirPair@TAssetTree@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bd9570 ?Expand@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@AAEXH@Z
 // FUNCTION: SHH 0x10bd9610 ?MoveToNewBuffer@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@AAEXXZ

@@ -395,7 +395,7 @@ template IInstance* TScriptDefTemplate<ISilentHillTriggerJournalScreen>::CreateD
 template void TXMLPropertyTextStreamWriter::Serialize<TSilentHillJournalDatabase>(TXMLPropertyFormatter&, char const*, TSilentHillJournalDatabase&, TArchive&);
 // FUNCTION: SHH 0x10d74290 ??$UninitializedCopy@PAUTSilentHillJournalEntry@@PAU1@@opt@@YAXPAUTSilentHillJournalEntry@@00@Z
 // FUNCTION: SHH 0x10d748c0 ??$MoveOpt@PAUTSilentHillJournalEntry@@PAU1@@detail@opt@@YAXPAUTSilentHillJournalEntry@@00U?$IsPODTag@$0A@@01@@Z
-// STUB: SHH 0x10d71230 ??$XML_ElementList@UTSilentHillJournalEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSilentHillJournalEntry@@@@H@Z
+// FUNCTION: SHH 0x10d71230 ??$XML_ElementList@UTSilentHillJournalEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSilentHillJournalEntry@@@@H@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ElementList<TSilentHillJournalEntry>(char const*, TArray<TSilentHillJournalEntry>&, int);
 // FUNCTION: SHH 0x10d72e50 ??$Res_DeserializeBinary@UTSilentHillJournalDatabase@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z

@@ -319,7 +319,7 @@ template void TXMLPropertyTextStreamWriter::Serialize<TSilentHillObjectiveDataba
 // Template instances and helpers emitted by this object:
 // FUNCTION: SHH 0x10d84510 ??$UninitializedCopy@PAUTSilentHillObjective@@PAU1@@opt@@YAXPAUTSilentHillObjective@@00@Z
 // FUNCTION: SHH 0x10d84b30 ??$MoveOpt@PAUTSilentHillObjective@@PAU1@@detail@opt@@YAXPAUTSilentHillObjective@@00U?$IsPODTag@$0A@@01@@Z
-// STUB: SHH 0x10d81530 ??$XML_ElementList@UTSilentHillObjective@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSilentHillObjective@@@@H@Z
+// FUNCTION: SHH 0x10d81530 ??$XML_ElementList@UTSilentHillObjective@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSilentHillObjective@@@@H@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ElementList<TSilentHillObjective>(char const*, TArray<TSilentHillObjective>&, int);
 // FUNCTION: SHH 0x10d83140 ??$Res_DeserializeBinary@UTSilentHillObjectiveDatabase@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z

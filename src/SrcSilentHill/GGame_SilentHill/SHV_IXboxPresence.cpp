@@ -836,7 +836,7 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TSilentHillRP_Locati
 // FUNCTION: SHH 0x10e4a320 ??$UninitializedCopy@PAUTSilentHillRP_Mode@@PAU1@@opt@@YAXPAUTSilentHillRP_Mode@@00@Z
 // FUNCTION: SHH 0x10e4a750 ??$MoveOpt@PAUTSilentHillRP_LocationEntry@@PAU1@@detail@opt@@YAXPAUTSilentHillRP_LocationEntry@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10e4a840 ??$MoveOpt@PAUTSilentHillRP_Mode@@PAU1@@detail@opt@@YAXPAUTSilentHillRP_Mode@@00U?$IsPODTag@$0A@@01@@Z
-// STUB: SHH 0x10e46d00 ??$XML_ElementList@UTSilentHillRP_Mode@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSilentHillRP_Mode@@@@H@Z
+// FUNCTION: SHH 0x10e46d00 ??$XML_ElementList@UTSilentHillRP_Mode@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSilentHillRP_Mode@@@@H@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ElementList<TSilentHillRP_Mode>(char const*, TArray<TSilentHillRP_Mode>&, int);
 // FUNCTION: SHH 0x10e46f00 ??$XML_ElementList@UTSilentHillRP_LocationEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSilentHillRP_LocationEntry@@@@H@Z

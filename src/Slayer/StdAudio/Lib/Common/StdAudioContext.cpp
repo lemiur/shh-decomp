@@ -350,7 +350,7 @@ SA_ERROR StdAudioContext::Insert(StdAudioItem* itemToInsert) // STUB: SHH 0x10c2
 
 
 
-SA_ERROR StdAudioContext::Remove(StdAudioItem* itemToRemove) // STUB: SHH 0x10c29f70 // Body and debug lines match; the frame is 52 bytes short (unaccessed slots of declined inline hash helpers).
+SA_ERROR StdAudioContext::Remove(StdAudioItem* itemToRemove) // FUNCTION: SHH 0x10c29f70
 {
 	SA_ERROR status;
 
@@ -1263,12 +1263,12 @@ SA_ERROR StdAudioContext::Save(StdAudioString name) // FUNCTION: SHH 0x10c2be90
 // FUNCTION: SHH 0x10c2d2d0 ??1?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAE@XZ
 // FUNCTION: SHH 0x10c2d320 ?SetDivisor@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAEXI@Z
 // FUNCTION: SHH 0x10c2d460 ?Find@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QBEPAU?$THashNodeMulti@PAUStdAudioItem@StdAudio@@@@I@Z
-// STUB: SHH 0x10c2d500 ?Insert@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAEXIPAUStdAudioItem@StdAudio@@@Z // Recover node acquisition temporaries and the assert file reference.
+// FUNCTION: SHH 0x10c2d500 ?Insert@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAEXIPAUStdAudioItem@StdAudio@@@Z
 // FUNCTION: SHH 0x10c2d5c0 ??0?$THashMulti@H@@QAE@P6APAXH@ZP6AXPAXH@Z_N@Z
 // FUNCTION: SHH 0x10c2d6e0 ??1?$THashMulti@H@@QAE@XZ
 // FUNCTION: SHH 0x10c2d730 ?SetDivisor@?$THashMulti@H@@QAEXI@Z
 // FUNCTION: SHH 0x10c2d870 ?Find@?$THashMulti@H@@QBEPAU?$THashNodeMulti@H@@I@Z
-// STUB: SHH 0x10c2d910 ?Insert@?$THashMulti@H@@QAEXIH@Z // Recover node acquisition temporaries and the assert file reference.
+// FUNCTION: SHH 0x10c2d910 ?Insert@?$THashMulti@H@@QAEXIH@Z
 // FUNCTION: SHH 0x10c2d9d0 ?GetNextWithKey@?$THashNodeMulti@H@@QAEPAU1@I@Z
 // STUB: SHH 0x10c2da20 ??$XML_ElementInstanceList@UStdAudioItem@StdAudio@@UStdAudioController@2@@TXMLPropertyFormatter@@QAEXABUStdAudioController@StdAudio@@AAU?$TArray@PAUStdAudioItem@StdAudio@@@@H@Z // Recover the formatter's text and binary instance-list delegation.
 // FUNCTION: SHH 0x10c2db80 ?GetNewNode@?$THashMulti@PAUStdAudioItem@StdAudio@@@@AAEPAU?$THashNodeMulti@PAUStdAudioItem@StdAudio@@@@XZ

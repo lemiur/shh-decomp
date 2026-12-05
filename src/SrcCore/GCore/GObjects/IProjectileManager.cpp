@@ -298,7 +298,7 @@ void TProjectileManager::LoadProjectileXML() // FUNCTION: SHH 0x104bc3a0
 }
 
 
-void TProjectileManager::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x104bc400 // Retail keeps 0x1c more frame bytes ahead of the loop locals (a declined inline: XML_ElementInstanceList in TXMLPropertyFormatter.hpp?).
+void TProjectileManager::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104bc400
 {
 
 

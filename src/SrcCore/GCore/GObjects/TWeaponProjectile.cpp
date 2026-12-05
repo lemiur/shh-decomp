@@ -2829,7 +2829,7 @@ template TFXStripTracerTemplate* TResource<TFXStripTracerTemplate>::operator->()
 // FUNCTION: SHH 0x104d2cb0 ?IsTypeOf@IStripFX@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x104cd3e0 ??_GTProjectile@@UAEPAXI@Z
 // FUNCTION: SHH 0x104cd420 ??_GTWeaponProjectile@@UAEPAXI@Z
-// STUB: SHH 0x104ce790 ??$XML_Element@UTRoundTemplate@@@TXMLPropertyFormatter@@QAEXPBDAAUTRoundTemplate@@00@Z
+// FUNCTION: SHH 0x104ce790 ??$XML_Element@UTRoundTemplate@@@TXMLPropertyFormatter@@QAEXPBDAAUTRoundTemplate@@00@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_Element<TRoundTemplate>(char const*, TRoundTemplate&, char const*, char const*);
 // FUNCTION: SHH 0x104ceed0 ??$XML_ElementList@UTRoundRangeInformation@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRoundRangeInformation@@@@H@Z

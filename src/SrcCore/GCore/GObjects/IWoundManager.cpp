@@ -5490,7 +5490,7 @@ template void TArray<IWoundManager::TWoundXML::TKillGroup>::MoveToNewBuffer();
 template TRndTexture* TResource<TRndTexture>::operator->();
 // FUNCTION: SHH 0x10302620 ??$Serialize@UTWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTWoundXML@IWoundManager@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<IWoundManager::TWoundXML>(TXMLPropertyFormatter&, char const*, IWoundManager::TWoundXML&, TArchive&);
-// STUB: SHH 0x102e72a0 ??$XML_ChildValueList@UTIDString@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIDString@@@@@Z
+// FUNCTION: SHH 0x102e72a0 ??$XML_ChildValueList@UTIDString@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIDString@@@@@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ChildValueList<TIDString>(char const*, TArray<TIDString>&);
 // STUB: SHH 0x102e8b60 ??$XML_Element@UTQuat@@@TXMLPropertyFormatter@@QAEXPBDAAUTQuat@@00@Z

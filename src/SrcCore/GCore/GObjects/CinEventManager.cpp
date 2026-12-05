@@ -454,7 +454,7 @@ template void opt::Destroy<TCinMeshRenderLink*>(TCinMeshRenderLink*, TCinMeshRen
 // FUNCTION: SHH 0x10746ff0 ??_GTCinEvent_TriggerFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x107471e0 ??_ETCinEvent_TriggerIObject@@UAEPAXI@Z
 // FUNCTION: SHH 0x107473f0 ??_ETCinEvent_TriggerDepthOfField@@UAEPAXI@Z
-// STUB: SHH 0x10747ea0 ??$Res_DeserializeBinary@UTCinEventTree@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // Needs the original template body or its instantiating caller.
+// FUNCTION: SHH 0x10747ea0 ??$Res_DeserializeBinary@UTCinEventTree@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 #include "XMLDataLoader.hpp"
 template void* TXMLDataLoader::Res_DeserializeBinary<TCinEventTree>(TArchive&, int, TFileName const&, void*);
 // STUB: SHH 0x10748040 ??$XML_DeserializeDelegate@UTCinEventTree@@@TXMLDataLoader@@SA_NPBDAAUTCinEventTree@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z // Needs the original template body or its instantiating caller.

@@ -3294,7 +3294,7 @@ void TInteractiveMeshManager::UntriggerText(bool bForce) // FUNCTION: SHH 0x1039
 	m_idsText = TIDString();
 }
 
-void TInteractiveMeshManager::EnableCharacter(int CharID, bool bEnable) // STUB: SHH 0x10394c30 // The list removal sequence agrees, but the iterator conversion reserves four extra frame bytes.
+void TInteractiveMeshManager::EnableCharacter(int CharID, bool bEnable) // FUNCTION: SHH 0x10394c30
 {
 	if (bEnable)
 	{
