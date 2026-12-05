@@ -89,6 +89,22 @@ struct TWeaponReticuleTypeQuestionInfo : public TWeaponFireQuestionInfo /* +0x0 
 	int m_out_reticuleType; /* +0x008 */
 }; // sizeof 0xC
 
+struct TWeaponMaxRangeQuestionInfo : public TWeaponFireQuestionInfo /* +0x0 */ {
+	TWeaponMaxRangeQuestionInfo() : TWeaponFireQuestionInfo(), m_out_max_range(0.0f) {}
+	float m_out_max_range; /* +0x008 */
+}; // sizeof 0xC
+
+struct TWeaponMuzzleVelocityQuestionInfo : public TWeaponFireQuestionInfo /* +0x0 */ {
+	TWeaponMuzzleVelocityQuestionInfo() : TWeaponFireQuestionInfo(), m_out_velocity(0.0f) {}
+	float m_out_velocity; /* +0x008 */
+}; // sizeof 0xC
+
+struct TAmmoFireInfo {
+	int m_ammoID; /* +0x000 */
+	int m_ammoUsed; /* +0x004 */
+	float m_accuracy; /* +0x008 */
+}; // sizeof 0xC
+
 struct TWeaponAmmoQuestionInfo {
 	TWeaponAmmoQuestionInfo() : m_out_clip_ammo(0), m_out_unloaded_ammo(0) {}
 	int m_out_clip_ammo; /* +0x000 */
