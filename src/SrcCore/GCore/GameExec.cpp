@@ -58,7 +58,7 @@ static inline TEInterface* IEngine()
 #include "IAudioManager.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
-
+#include "../../Slayer/Tools/HavokTools/HavokSystem.h"
 
 
 
@@ -1230,17 +1230,17 @@ void TGame::ResetLevelHeap() // FUNCTION: SHH 0x101bfe90
 	TStdContainerManager::GetInstance()->OnHeapResetComplete();
 }
 
+void TGame::OutputMemoryStats(bool bOutputStats, bool bGenFragReport, bool bMapLoaded) // STUB: SHH 0x101bff20
+{
 
 
-
-
-
-
-
-
-
-
-
+	if (bOutputStats)
+	{
+		physics::TPhysicsMemoryStats havokStats;
+		physics::GetFixedMemoryStats(havokStats, false);
+		TGameLoadLog::Message(TString("Havok Memory: %.2f MB Free, %.2f MB Used, %.2f MB Largest Block", havokStats.nFreeBytes / (1024.0 * 1024.0), havokStats.nUsedBytes / (1024.0 * 1024.0), havokStats.nLargestBlockBytes / (1024.0 * 1024.0)).GetBufPtr(), false, true, TRGB(0.0f, 1.0f, 0.0f));
+	}
+}
 
 
 
