@@ -1493,13 +1493,13 @@ _UI::TUIController* _UI::IUIManager::GetController(TIDString name) const // FUNC
 	return m_pScreenList->GetController(name);
 }
 
-void _UI::IUIManager::PreCacheXMLFile() // STUB: SHH 0x107cf990
+void _UI::IUIManager::PreCacheXMLFile() // FUNCTION: SHH 0x107cf990
 {
-
-	// statement
-	// statement
-	// statement
-	// statement
+	TFileName xmlFilename(m_xmlFileName, LOWERCASE);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(xmlFilename, RESOURCETYPE_BINARY_XML))
+		IStandard->base.pIF->pRes->PreCache(xmlFilename, RESOURCETYPE_BINARY_XML, 0);
+	else
+		IStandard->base.pIF->pRes->PreCache(xmlFilename, RESOURCETYPE_XML, 0);
 }
 
 bool _UI::IUIManager::ParseXMLFile() // FUNCTION: SHH 0x107cfa60
@@ -1563,11 +1563,11 @@ _UI::UILanguage _UI::IUIManager::GetUILanguage() const // FUNCTION: SHH 0x107cfc
 }
 
 
-_UI::UIPlatform _UI::IUIManager::GetUIPlatform() const // STUB: SHH 0x107cfd10 // The PC pVersion_SubString is 8 bytes earlier and the call sites still need the original accessor temporaries.
+_UI::UIPlatform _UI::IUIManager::GetUIPlatform() const // FUNCTION: SHH 0x107cfd10
 {
-	if (StrICmp(IStandard->base.pIF->pStaticParams->pVersion_SubString, "x360") == 0)
+	if (StrICmp(IStandard->base.pIF->pStaticParams->createPakMode.GetBufPtr(), "x360") == 0)
 		return UIPlatform_Xbox_360;
-	else if (StrICmp(IStandard->base.pIF->pStaticParams->pVersion_SubString, "ps3") == 0)
+	else if (StrICmp(IStandard->base.pIF->pStaticParams->createPakMode.GetBufPtr(), "ps3") == 0)
 		return UIPlatform_Playstation_3;
 	return UIPlatform_PC;
 }
