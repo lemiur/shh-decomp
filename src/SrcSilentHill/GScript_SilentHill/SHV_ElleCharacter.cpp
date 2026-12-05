@@ -83,13 +83,13 @@ SCRIPT_CHARACTER_CLASS_INFO(char_script_Elle) // FUNCTION: SHH 0x1090d2e0 // FUN
 
 
 
-void char_script_Elle::AddStates() // STUB: SHH 0x1090d4e0
+void char_script_Elle::AddStates() // FUNCTION: SHH 0x1090d4e0
 {
 
-	// statement
-	// statement
-	// statement
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_Elle); TScriptState_interaction<char_script_Elle>* new_state_interaction = new TScriptState_interaction<char_script_Elle>(this); AddState(new_state_interaction);
+	TScriptState_elle_idle<char_script_Elle>* new_state_elle_idle = new TScriptState_elle_idle<char_script_Elle>(this); AddState(new_state_elle_idle);
+	TScriptState_elle_navigation<char_script_Elle>* new_state_elle_navigation = new TScriptState_elle_navigation<char_script_Elle>(this); AddState(new_state_elle_navigation);
+	TScriptState_death<char_script_Elle>* new_state_death = new TScriptState_death<char_script_Elle>(this); AddState(new_state_death);
 
 }
 void char_script_Elle::InitCollision() // STUB: SHH 0x1090d740

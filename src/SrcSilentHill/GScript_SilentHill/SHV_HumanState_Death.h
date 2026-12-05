@@ -8,11 +8,11 @@ struct TScriptState_death : public scripting::TScriptStateImpl<T>
 {
 	enum
 	{
-		score = 0,
+		score = 13,
 	};
 
 	TScriptState_death(T* owner)
-		: scripting::TScriptStateImpl<T>(owner, "death", 1, score)
+		: scripting::TScriptStateImpl<T>(owner, "death", 0x10000000, score)
 	{
 	}
 

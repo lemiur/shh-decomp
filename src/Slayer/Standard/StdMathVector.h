@@ -48,7 +48,7 @@ __declspec(align(16)) struct TVector {
 	float Length() const; // stdmathvector_x360.hpp:249
 	bool Compare(const TVector& v, float fEpsilon) const;
 	bool ValidNumbers() const;
-	float LengthSquared() const; // stdmathvector_x360.hpp:202
+	float LengthSquared() const; float LengthHorizSquared() const { return x * x + z * z; } // stdmathvector_x360.hpp:202, :214
 	float operator[](int index) const { return (&x)[index]; } // FUNCTION: SHH 0x10c91940
 	float operator^(const TVector& pSrc) const;
 	void RotateAroundVector(const TVector& u, float angleInRadians);

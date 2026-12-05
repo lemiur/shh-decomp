@@ -633,7 +633,7 @@ public:
 	bool AI_AtHint();
 	bool AI_GetNavMessage(const TVector& position, const TVector& destination, float& urgency);
 	bool AI_Controlled();
-	bool AI_IsGloballyDisabled();
+	bool AI_IsGloballyDisabled(); bool AI_IsDodgeActive();
 	void AI_NotifyActionComplete();
 	bool AI_IsDisabled();
 	int AI_GetAggressionLevelIndex();
