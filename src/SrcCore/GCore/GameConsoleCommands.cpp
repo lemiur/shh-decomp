@@ -32,12 +32,12 @@
 #include "ICutscene.h"
 #include "IPoint.h"
 #include "InstanceManager.h"
+#include "IStreamedCinematicManager.h"
 
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-
 
 
 
@@ -2173,71 +2173,71 @@ bool TConsoleCommandMessageBox::Execute(const TArray<TString>& dArguments) // FU
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TConsoleCommnadPlaycin::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10152e80
+{
+	TArray<IStreamedCinematicManager*> dCinematic;
+	TProximity proximity;
+	TGO::List_GetNearObject((TArray<IObject*>&)dCinematic, proximity, IStreamedCinematicManager::GetClassScriptDef(), true, (unsigned int)-1, false);
+	for (int i = dCinematic.Length() - 1; i >= 0; i--)
+	{
+		IStreamedCinematicManager* pCinematic = dCinematic[i];
+		if (pCinematic->m_strCinematicStream.Length())
+			continue;
+		dCinematic.Remove(i);
+	}
+
+	if (dArguments.Length() < 2)
+	{
+		if (dCinematic.Length() == 0)
+			IStandard->base.pIF->lpConsole->printf("No valid loaded cinematics on this level!");
+		else
+		{
+			IStandard->base.pIF->lpConsole->printf("You must specify a cin name.  Valid names are:");
+			for (int i = 0; i < dCinematic.Length(); i++)
+				IStandard->base.pIF->lpConsole->printf(TString("   %s", *dCinematic[i]->m_strCinematicStream));
+		}
+		return false;
+	}
+
+	for (int i = 0; i < dCinematic.Length(); i++)
+	{
+		if (StrICmp(*dCinematic[i]->m_strCinematicStream, *dArguments[1]) == 0)
+		{
+			IStreamedCinematicManager* pCinematic = dCinematic[i];
+			ICutscene* pCutscene = NULL;
+			if (pCinematic->IsPlaying())
+				pCinematic->UnTrigger();
+
+			TArray<ICutscene*> dCutscene;
+			TProximity cutsceneProximity;
+			TGO::List_GetNearObject((TArray<IObject*>&)dCutscene, cutsceneProximity, ICutscene::GetClassScriptDef(), true, (unsigned int)-1, false);
+			for (int j = 0; j < dCutscene.Length(); j++)
+			{
+				for (int k = 0; k < dCutscene[j]->m_dPassthroughTrigger.Length(); k++)
+				{
+					if (dCutscene[j]->m_dPassthroughTrigger[k].GetPtr() == pCinematic)
+					{
+						pCutscene = dCutscene[j];
+						break;
+					}
+				}
+			}
+
+			if (pCutscene)
+				IObject::GlobalSendTrigger(pCutscene, false, NULL, false, NULL, false);
+			else
+				pCinematic->Trigger();
+
+			IStandard->base.pIF->lpConsole->printf("Triggering cinematic!");
+			return true;
+		}
+	}
+
+	IStandard->base.pIF->lpConsole->printf(TString("Couldn't find that cinematic named '%s'.  Valid names are:", *dArguments[1]));
+	for (int i = 0; i < dCinematic.Length(); i++)
+		IStandard->base.pIF->lpConsole->printf(TString("   %s", *dCinematic[i]->m_strCinematicStream));
+	return true;
+}
 
 // TConsoleCommandAnimState::Execute
 bool TConsoleCommandAnimState::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10153570
