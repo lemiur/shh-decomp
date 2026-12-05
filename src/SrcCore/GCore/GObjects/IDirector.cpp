@@ -178,7 +178,7 @@ bool TDirectorItem::UpdateRefLinks(THash<unsigned char *>& aRefLinkHash, int nRe
 
 
 
-		if (m_pObject != reinterpret_cast<IObject*>(-1))
+		if (m_pObject.GetPtr() != reinterpret_cast<IObject*>(-1))
 		{
 			unsigned char* pRef = aRefLinkHash.Find(m_pObject.GetInternalData());
 
@@ -223,7 +223,7 @@ bool TDirectorItem::IsRef(unsigned char* nRef, int nRefType) // FUNCTION: SHH 0x
 
 		IObject* pObject = reinterpret_cast<IObject*>(nRef);
 
-		if (m_pObject == pObject)
+		if (m_pObject.GetPtr() == pObject)
 		{
 			bReturn = true;
 		}
