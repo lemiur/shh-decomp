@@ -75,20 +75,18 @@ void TAISensorBase::Load() // FUNCTION: SHH 0x1068c800
 
 
 
-void TAISensorBase::InitSensor(EAISensorType eSensorType, TAI* pAI) // STUB: SHH 0x1068c810
+void TAISensorBase::InitSensor(EAISensorType eSensorType, TAI* pAI) // FUNCTION: SHH 0x1068c810
 {
-
-	// Recover initialization calls and field defaults.
-
-
-
-
-
-
-
-
-
-
+	m_pAI = pAI;
+	m_eSensorType = eSensorType;
+	m_pSensorRecord = TAIDatabaseMgr::GetInstance()->GetSensorRecord(m_eSensorType);
+	ASSERTMSG(m_pSensorRecord, "TAISensorBase::InitSensor. Could not find template.");
+	m_nSensorRefCount = 1;
+	static double s_fStagger = 0.0;
+	m_fNextSensorUpdateTime = TAITools::GetElapsedTime() + s_fStagger;
+	s_fStagger += 0.02f;
+	if (s_fStagger > 1.0)
+		s_fStagger = 0.0;
 }
 
 
@@ -120,23 +118,24 @@ float TAISensorBase::GetSensorUpdateRate() const // FUNCTION: SHH 0x1068c930
 
 
 
-bool TAISensorBase::UpdateSensor() // STUB: SHH 0x1068c960
+bool TAISensorBase::UpdateSensor() // FUNCTION: SHH 0x1068c960
 {
-
-
-	// Recover the update calls and state transitions.
-
-	return false;
+	if (!m_pAI)
+	{
 
 
 
 
+		ASSERTMSG(0, "TAISensorBase::UpdateSensor: AI Is NULL.");
+		return false;
+	}
+	if (!m_pSensorRecord)
+	{
 
-
-
-
-
-
+		ASSERTMSG(0, "TAISensorBase::UpdateSensor: SensorRecord Is NULL.");
+		return false;
+	}
+	return true;
 }
 
 

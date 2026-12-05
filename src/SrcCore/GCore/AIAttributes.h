@@ -155,7 +155,7 @@ struct TAIAttributes
 	void Set_SightFOVVertical(float);
 	float Get_HintSenseDistance_Other() { return m_Data.m_fHintSenseDist_Other; } // aiattributes.h:256
 	void Set_HintSenseDistance_Other(float);
-	float Get_HintSenseDistance_Cover(); // aiattributes.h:258
+	float Get_HintSenseDistance_Cover() { return m_Data.m_fHintSenseDist_Cover; } // aiattributes.h:258
 	void Set_HintSenseDistance_Cover(float);
 	float Get_HintSenseDistance_InterestPoints(); // aiattributes.h:260
 	void Set_HintSenseDistance_InterestPoints(float);
