@@ -182,14 +182,14 @@ inline void TRndMaterial::ApplyDebugLighting(const bool bDisableLighting, const 
 #include "RndTexture.hpp"
 #include "../system/RndDisplayManager.h"
 
-// The Direct3D address mode of each TRndUVAddressType; RND_UVADDRESS_NONE clamps.
-static D3DTEXTUREADDRESS s_d3dAddressModes[RND_UVADDRESS_NUMTYPES] = { D3DTADDRESS_WRAP, D3DTADDRESS_CLAMP, D3DTADDRESS_MIRROR, D3DTADDRESS_BORDER, D3DTADDRESS_CLAMP };
+// The Direct3D address mode of each TRndUVAddressType; RND_UVADDRESS_NONE clamps. Defined in RndMaterial.cpp.
+extern unsigned int gpUVAddressConversionTable[RND_UVADDRESS_NUMTYPES];
 
 inline void TRndMaterial::SetTexture2D(unsigned int textureID, TRndTexture* pTexture, TRndUVAddressType uAddressType, TRndUVAddressType vAddressType)
 {
 	TRndDriver::SetTexture(textureID, pTexture);
-	TRndDriver::SetSamplerState(textureID, RND_SMP_ADDRESSU, s_d3dAddressModes[uAddressType]);
-	TRndDriver::SetSamplerState(textureID, RND_SMP_ADDRESSV, s_d3dAddressModes[vAddressType]);
+	TRndDriver::SetSamplerState(textureID, RND_SMP_ADDRESSU, gpUVAddressConversionTable[uAddressType]);
+	TRndDriver::SetSamplerState(textureID, RND_SMP_ADDRESSV, gpUVAddressConversionTable[vAddressType]);
 
 	if (TRndDisplayManager::s_overrideSamplerFiltering)
 	{
