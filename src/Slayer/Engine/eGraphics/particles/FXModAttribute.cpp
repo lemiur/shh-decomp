@@ -366,7 +366,7 @@ TArchive& operator<<(TArchive& aArchive, TFXModAttribute& V) // FUNCTION: SHH 0x
 
 
 // TFXModVectorAttribute::Result
-void TFXModVectorAttribute::Result(TVector& vVector) // STUB: SHH 0x110211e0 // The inlined attribute Result uses different temporary slots.
+void TFXModVectorAttribute::Result(TVector& vVector) // FUNCTION: SHH 0x110211e0
 {
 	vVector.x = x.Result();
 	vVector.y = y.Result();
@@ -389,14 +389,14 @@ TArchive& operator<<(TArchive& aArchive, TFXModVectorAttribute& V) // FUNCTION: 
 	return aArchive;
 }
 // TFXModRGBAttribute::Result
-void TFXModRGBAttribute::Result(TRGB& aColor) // STUB: SHH 0x11021350 // The inlined attribute Result uses different temporary slots.
+void TFXModRGBAttribute::Result(TRGB& aColor) // FUNCTION: SHH 0x11021350
 {
 	aColor.r = r.Result();
 	aColor.g = g.Result();
 	aColor.b = b.Result();
 }
 // TFXModRGBAttribute::Result
-void TFXModRGBAttribute::Result(TRGBA& aColor) // STUB: SHH 0x11021430 // The inlined attribute Result uses different temporary slots.
+void TFXModRGBAttribute::Result(TRGBA& aColor) // FUNCTION: SHH 0x11021430
 {
 	aColor.r = r.Result();
 	aColor.g = g.Result();
@@ -427,7 +427,7 @@ void TFXModRGBAAttribute::AddModulator(unsigned char nModIndex, unsigned char nB
 	a.AddModMapper(nModIndex, nBlendMode, 1.0f);
 }
 // TFXModRGBAAttribute::Result
-void TFXModRGBAAttribute::Result(TRGBA& aColor) // STUB: SHH 0x11021620 // The inlined attribute Result uses different temporary slots.
+void TFXModRGBAAttribute::Result(TRGBA& aColor) // FUNCTION: SHH 0x11021620
 {
 	aColor.r = r.Result();
 	aColor.g = g.Result();
@@ -453,7 +453,7 @@ TArchive& operator<<(TArchive& aArchive, TFXModRGBAAttribute& V) // FUNCTION: SH
 }
 
 // TFXModTexUVAttribute::Result
-void TFXModTexUVAttribute::Result(TVector2& vVector) // STUB: SHH 0x11021810 // The inlined attribute Result uses different temporary slots.
+void TFXModTexUVAttribute::Result(TVector2& vVector) // FUNCTION: SHH 0x11021810
 {
 	vVector.x = u.Result();
 	vVector.y = v.Result();

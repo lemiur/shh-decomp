@@ -200,24 +200,24 @@ inline int TArraySorted<T, Key>::Add(const Key& pKey, const T& pData)
 {
 	if (nNode == maxNode)
 	{
-		int nMax = maxNode ? maxNode * 2 : 1;
-		TNode* newNode = new TNode[nMax];
+		int newMax = maxNode ? maxNode * 2 : 1;
+		TNode* tmpNode = new TNode[newMax];
 
 		for (int i = 0; i < nNode; ++i)
 		{
-			newNode[i].key = datNode[i].key;
-			newNode[i].data = datNode[i].data;
+			tmpNode[i].key = datNode[i].key;
+			tmpNode[i].data = datNode[i].data;
 		}
 		delete[] datNode;
-		datNode = newNode;
-		maxNode = nMax;
+		datNode = tmpNode;
+		maxNode = newMax;
 	}
 	int idx = SearchItemIndex(pKey);
-	for (int i = nNode; i > idx; --i)
+	int i;
+	for (i = nNode; i > idx; --i)
 		datNode[i] = datNode[i - 1];
-
-	datNode[idx].key = pKey;
-	datNode[idx].data = pData;
+	datNode[i].key = pKey;
+	datNode[i].data = pData;
 	++nNode;
 	return idx;
 }
@@ -306,23 +306,23 @@ inline int TArraySorted<T, Key>::SearchItem(const Key& pKey) const
 	if (pKey < datNode[0].key)
 		return -1;
 
-	int low = 0;
-	int high = nNode - 1;
-	while (low <= high)
+	int l = 0;
+	int r = nNode - 1;
+	while (l <= r)
 	{
-		int middle = (low + high) >> 1;
-		if (pKey == datNode[middle].key)
-			return middle;
-		if (low == high)
+		int m = (l + r) >> 1;
+		if (pKey == datNode[m].key)
+			return m;
+		if (l == r)
 			return -1;
-		if (pKey < datNode[middle].key)
-			high = middle;
-		else if (datNode[middle].key < pKey)
+		if (pKey < datNode[m].key)
+			r = m;
+		else if (datNode[m].key < pKey)
 		{
-			if (low == high - 1)
-				++low;
+			if (l == r - 1)
+				++l;
 			else
-				low = middle;
+				l = m;
 		}
 	}
 	return -1;
@@ -348,27 +348,27 @@ inline int TArraySorted<T, Key>::SearchItemIndex(const Key& pKey) const
 	if (datNode[nNode - 1].key < pKey)
 		return nNode;
 
-	int low = 0;
-	int high = nNode - 1;
-	while (low <= high)
+	int l = 0;
+	int r = nNode - 1;
+	while (l <= r)
 	{
-		int middle = (low + high) >> 1;
-		if (low == high)
-			return low;
+		int m = (l + r) >> 1;
+		if (l == r)
+			return l;
 
-		if (pKey < datNode[middle].key)
-			high = middle;
-		else if (datNode[middle].key < pKey)
+		if (pKey < datNode[m].key)
+			r = m;
+		else if (datNode[m].key < pKey)
 		{
-			if (low == high - 1)
-				++low;
+			if (l == r - 1)
+				++l;
 			else
-				low = middle;
+				l = m;
 		}
 		else
-			return middle;
+			return m;
 	}
-	return high;
+	return r;
 }
 
 #endif

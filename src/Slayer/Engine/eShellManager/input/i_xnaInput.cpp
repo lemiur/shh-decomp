@@ -158,13 +158,13 @@ inline void TInputDeviceConvertThumbstickValue(short sThumbstickValueX, short sT
 }
 
 
-bool TInputDeviceXboxController::Poll() // STUB: SHH 0x10f46c60 // The remaining input staging and inline mapping order differ from the retail poll path.
+bool TInputDeviceXboxController::Poll() // FUNCTION: SHH 0x10f46c60
 {
 	if (!IsEnabled())
 		return false;
 
-	TInputData* data = &m_rgEvents[m_lEvents++];
-	data->ClearController();
+	TInputData* lpie = &m_rgEvents[m_lEvents++];
+	lpie->ClearController();
 
 	XINPUT_STATE xis;
 	XInputGetState(m_bDevID, &xis);
@@ -172,51 +172,51 @@ bool TInputDeviceXboxController::Poll() // STUB: SHH 0x10f46c60 // The remaining
 	float stickX;
 	float stickY;
 	TInputDeviceConvertThumbstickValue(xis.Gamepad.sThumbLX, xis.Gamepad.sThumbLY, stickX, stickY);
-	data->JoyLX(stickX);
-	data->JoyLY(stickY);
+	lpie->JoyLX(stickX);
+	lpie->JoyLY(stickY);
 	TInputDeviceConvertThumbstickValue(xis.Gamepad.sThumbRX, xis.Gamepad.sThumbRY, stickX, stickY);
-	data->JoyRX(stickX);
-	data->JoyRY(stickY);
+	lpie->JoyRX(stickX);
+	lpie->JoyRY(stickY);
 
 	if (xis.Gamepad.wButtons & XINPUT_GAMEPAD_A)
-		data->SetControllerButtonValue(0, 1.0f);
+		lpie->SetControllerButtonValue(0, 1.0f);
 	if (xis.Gamepad.wButtons & XINPUT_GAMEPAD_B)
-		data->SetControllerButtonValue(1, 1.0f);
+		lpie->SetControllerButtonValue(1, 1.0f);
 	if (xis.Gamepad.wButtons & XINPUT_GAMEPAD_X)
-		data->SetControllerButtonValue(2, 1.0f);
+		lpie->SetControllerButtonValue(2, 1.0f);
 	if (xis.Gamepad.wButtons & XINPUT_GAMEPAD_Y)
-		data->SetControllerButtonValue(3, 1.0f);
+		lpie->SetControllerButtonValue(3, 1.0f);
 
 	if (m_dwSubType == XINPUT_DEVSUBTYPE_GAMEPAD)
 	{
 		if (xis.Gamepad.wButtons & XINPUT_GAMEPAD_LEFT_SHOULDER)
-			data->SetControllerButtonValue(6, 1.0f);
+			lpie->SetControllerButtonValue(6, 1.0f);
 		if (xis.Gamepad.wButtons & XINPUT_GAMEPAD_RIGHT_SHOULDER)
-			data->SetControllerButtonValue(7, 1.0f);
+			lpie->SetControllerButtonValue(7, 1.0f);
 		if (xis.Gamepad.bLeftTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD)
-			data->SetControllerButtonValue(16, xis.Gamepad.bLeftTrigger / 255.0f);
+			lpie->SetControllerButtonValue(16, xis.Gamepad.bLeftTrigger / 255.0f);
 		if (xis.Gamepad.bRightTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD)
-			data->SetControllerButtonValue(17, xis.Gamepad.bRightTrigger / 255.0f);
+			lpie->SetControllerButtonValue(17, xis.Gamepad.bRightTrigger / 255.0f);
 		if (xis.Gamepad.wButtons & XINPUT_GAMEPAD_LEFT_THUMB)
-			data->SetControllerButtonValue(10, 1.0f);
+			lpie->SetControllerButtonValue(10, 1.0f);
 		if (xis.Gamepad.wButtons & XINPUT_GAMEPAD_RIGHT_THUMB)
-			data->SetControllerButtonValue(11, 1.0f);
+			lpie->SetControllerButtonValue(11, 1.0f);
 	}
 
 	if (xis.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_UP)
-		data->SetControllerButtonValue(12, 1.0f);
+		lpie->SetControllerButtonValue(12, 1.0f);
 	else if (xis.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_DOWN)
-		data->SetControllerButtonValue(13, 1.0f);
+		lpie->SetControllerButtonValue(13, 1.0f);
 
 	if (xis.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_LEFT)
-		data->SetControllerButtonValue(14, 1.0f);
+		lpie->SetControllerButtonValue(14, 1.0f);
 	else if (xis.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_RIGHT)
-		data->SetControllerButtonValue(15, 1.0f);
+		lpie->SetControllerButtonValue(15, 1.0f);
 
 	if (xis.Gamepad.wButtons & XINPUT_GAMEPAD_START)
-		data->SetControllerButtonValue(8, 1.0f);
+		lpie->SetControllerButtonValue(8, 1.0f);
 	if (xis.Gamepad.wButtons & XINPUT_GAMEPAD_BACK)
-		data->SetControllerButtonValue(9, 1.0f);
+		lpie->SetControllerButtonValue(9, 1.0f);
 
 	return true;
 }

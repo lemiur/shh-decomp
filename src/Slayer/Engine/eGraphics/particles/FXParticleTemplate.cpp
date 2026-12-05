@@ -869,10 +869,11 @@ void TFXParticleTemplate::GetParticleOptions(TOptionsList&)
 
 
 // Out-of-line instances owned by this object.
-// STUB: SHH 0x1101c4c0 ??D?$TResource@UTRndTexture@@@@QAEAAUTRndTexture@@XZ // The texture-handle instance still needs the owning load or binding path.
-// STUB: SHH 0x1101c570 ?Add@?$TArraySorted@IH@@QAEHABHABI@Z // The sorted-array insertion differs despite agreeing in extent.
+// FUNCTION: SHH 0x1101c4c0 ??D?$TResource@UTRndTexture@@@@QAEAAUTRndTexture@@XZ
+template TRndTexture& TResource<TRndTexture>::operator*();
+// FUNCTION: SHH 0x1101c570 ?Add@?$TArraySorted@IH@@QAEHABHABI@Z
 template int TArraySorted<unsigned int, int>::Add(const int&, const unsigned int&);
-// STUB: SHH 0x1101c740 ?SearchItemIndex@?$TArraySorted@IH@@QBEHABH@Z // The sorted-array index lookup differs despite agreeing in extent.
+// FUNCTION: SHH 0x1101c740 ?SearchItemIndex@?$TArraySorted@IH@@QBEHABH@Z
 template int TArraySorted<unsigned int, int>::SearchItemIndex(const int&) const;
-// STUB: SHH 0x1101c8a0 ?SearchItem@?$TArraySorted@IH@@IBEHABH@Z // The sorted-array search differs despite agreeing in extent.
+// FUNCTION: SHH 0x1101c8a0 ?SearchItem@?$TArraySorted@IH@@IBEHABH@Z
 template int TArraySorted<unsigned int, int>::SearchItem(const int&) const;

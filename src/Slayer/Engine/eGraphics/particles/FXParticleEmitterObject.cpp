@@ -446,7 +446,7 @@ bool TFXParticleEmitterObject::GetVector(TVector& aPosition, TVector& aVector) /
 
 
 // TFXParticleEmitterObject::UpdateEmitter
-void TFXParticleEmitterObject::UpdateEmitter() // STUB: SHH 0x10fed7d0 // The inlined modulator results use different temporary slots.
+void TFXParticleEmitterObject::UpdateEmitter() // FUNCTION: SHH 0x10fed7d0
 {
 	if (m_nEmissionCap == 0 && m_liveUntilUntrigger)
 		m_nEmissionCap = 1;
