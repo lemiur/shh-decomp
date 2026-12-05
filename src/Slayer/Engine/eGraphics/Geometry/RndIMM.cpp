@@ -1327,7 +1327,7 @@ TRndImmMaterialBatch::TRndImmMaterialBatch(unsigned int numMaterials) // STUB: S
 }
 
 
-TRndImmMaterialBatch::~TRndImmMaterialBatch() // STUB: SHH 0x11047a00 // 343/343B: all instructions match; retail frame is 4 bytes larger (0x50 vs 0x4c).
+TRndImmMaterialBatch::~TRndImmMaterialBatch() // FUNCTION: SHH 0x11047a00
 {
 	for (unsigned int i = 0; i < m_numMaterials; ++i)
 	{

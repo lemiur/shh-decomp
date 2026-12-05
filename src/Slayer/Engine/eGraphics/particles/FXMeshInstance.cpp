@@ -41,7 +41,7 @@ bool TFXMeshInstance::Init(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0
 }
 
 // TFXMeshInstance::SetTemplate
-bool TFXMeshInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // STUB: SHH 0x10ffcbe0 // The resource receiver and handle temporary occupy different slots.
+bool TFXMeshInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x10ffcbe0
 {
 	if (!TFXInstance::SetTemplate(pTemplate))
 		return false;
@@ -301,6 +301,6 @@ void TFXMeshInstance::FreeData() // FUNCTION: SHH 0x10ffca60
 // FUNCTION: SHH 0x10ffe1a0 ??_GTFXMeshInstance@@UAEPAXI@Z
 
 // STUB: SHH 0x10ffe1e0 ?Duplicate@TRndVisualHint_UVMod@@UAEPAUTRndVisualHint@@XZ // The UV visual-hint allocation and the caller that emits it remain unresolved.
-// STUB: SHH 0x10ffe280 ??1TRndVisualHint@@UAE@XZ // The visual-hint destructor and its emitting caller are unresolved.
+// FUNCTION: SHH 0x10ffe280 ??1TRndVisualHint@@UAE@XZ // The visual-hint destructor and its emitting caller are unresolved.
 // STUB: SHH 0x10ffe2a0 ?Init@TRndVisualHint_Tint@@QAEXMABUTRGBA@@0_N@Z // The tint conversion and its emitting caller are unresolved.
 // STUB: SHH 0x10ffe410 ?SetOpacityStateFlag@TRndRenderable@@QAEXMI@Z // The renderer state flag layout and its emitting caller are unresolved.

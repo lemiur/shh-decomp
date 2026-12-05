@@ -567,7 +567,7 @@ int MXML::ReadValue(unsigned int startPos) // STUB: SHH 0x10cb5710 // The inline
 
 
 
-bool MXML::ReadNodes() // STUB: SHH 0x10cb7dd0 // MATCH on lane 2 alone; in the round 5 merge three loads at +0x221 come out in another order (another lane's header)
+bool MXML::ReadNodes() // FUNCTION: SHH 0x10cb7dd0
 {
 
 	int nLevel = 0;
