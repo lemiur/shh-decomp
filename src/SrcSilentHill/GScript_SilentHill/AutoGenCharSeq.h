@@ -761,5 +761,10 @@ extern short sq_idx_Shotgun_TurnR;
 extern short sq_idx_Needler_Ceil_Taunt;
 extern short sq_idx_Needler_Ceil_Attk;
 extern short sq_idx_Needler_Ceil_Leap;
+extern short sq_idx_BloodBoss_Quad_Idle;
+extern short sq_idx_BloodBoss_Quad_RunF;
+extern short sq_idx_BloodBoss_Quad_Ceiling_RunF;
+extern short sq_idx_BloodBoss_Quad_StrafeHopL;
+extern short sq_idx_BloodBoss_Quad_StrafeHopR;
 
 #endif

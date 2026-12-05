@@ -1086,6 +1086,126 @@ void char_script_Human::Item_UpdateWeaponOverrides(int iTweenFrames) // FUNCTION
 	}
 }
 
+bool char_script_Human::Melee_ValidatePerfectDefense(int iDir1, int iDir2, int iDir3, int iDir4, bool bStalkNeeded) // FUNCTION: SHH 0x10aea250
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	bool bFront = iDir1 == 1 || iDir2 == 1 || iDir3 == 1 || iDir4 == 1 ? true : false;
+	bool bBack = iDir1 == 2 || iDir2 == 2 || iDir3 == 2 || iDir4 == 2 ? true : false;
+	bool bLeft = iDir1 == 3 || iDir2 == 3 || iDir3 == 3 || iDir4 == 3 ? true : false;
+	bool bRight = iDir1 == 4 || iDir2 == 4 || iDir3 == 4 || iDir4 == 4 ? true : false;
+	if (bFront && bBack && bLeft && bRight)
+		c.iPerfectDodgeDirs = 20;
+	else if (bBack && bLeft && bRight)
+		c.iPerfectDodgeDirs = 19;
+	else if (bFront && bLeft && bRight)
+		c.iPerfectDodgeDirs = 18;
+	else if (bFront && bBack && bRight)
+		c.iPerfectDodgeDirs = 17;
+	else if (bFront && bBack && bLeft)
+		c.iPerfectDodgeDirs = 16;
+	else if (bLeft && bRight)
+		c.iPerfectDodgeDirs = 15;
+	else if (bBack && bRight)
+		c.iPerfectDodgeDirs = 14;
+	else if (bBack && bLeft)
+		c.iPerfectDodgeDirs = 13;
+	else if (bFront && bRight)
+		c.iPerfectDodgeDirs = 12;
+	else if (bFront && bLeft)
+		c.iPerfectDodgeDirs = 11;
+	else if (bFront && bBack)
+		c.iPerfectDodgeDirs = 10;
+	else if (bRight)
+		c.iPerfectDodgeDirs = 9;
+	else if (bLeft)
+		c.iPerfectDodgeDirs = 8;
+	else if (bBack)
+		c.iPerfectDodgeDirs = 7;
+	else if (bFront)
+		c.iPerfectDodgeDirs = 6;
+	bool bArmedBoss = c.IsCharacterSawCurtis() || c.IsCharacterPipeOrder() ? true : false;
+	bool bIsFriendly = c.GetCharacterClass(0) == CHARCLASS_Elle || c.GetCharacterClass(0) == CHARCLASS_Sheriff ? true : false;
+	bool bCanDefend = bArmedBoss && c.Melee_ValidateCharacterDefense() ? true : false;
+	bool bInputValid = bCanDefend ? 1 : c.gbCommand_WasOn(6, 10, 0, 2);
+	bool bStateDefense = (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 8) || !bStalkNeeded ? true : false;
+	bool bDodging = c.IsSqCat(_sqcat_dodge, -1) && !c.bInPerfectDefense ? true : false;
+	bool bInReactionSeq = c.IsSqCat(_sqcat_reaction, -1);
+	bool bBusyNow = bDodging || bInReactionSeq ? true : false;
+	if ((bInputValid && bStateDefense && !bBusyNow && !c.tDefenseDelayTimer) || (bIsFriendly && c.AI_GetTargetCharClass() == CHARCLASS_Alex))
+	{
+		c.bAllowNormalDefense = false;
+		c.bInPerfectDefense = true;
+		c.AI_Accept_Dodge();
+		return true;
+	}
+	c.bAllowNormalDefense = !bArmedBoss;
+	return false;
+}
+
+void char_script_Human::Item_ProcessEquipControls() // FUNCTION: SHH 0x10af1580
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	if (c.AI_GetCharClass() == CHARCLASS_Alex && c.Player_Controlled() && !c.IV.IsBusy() && c.tCoughTimer.time == 0.0f)
+	{
+		bool bEquipPickup = false;
+		if (c.IV.GUI_Use_PickupID != -1)
+		{
+			c.Inventory_UsePackedItem(c.IV.GUI_Use_PickupID);
+			c.IV.GUI_Use_PickupID = -1;
+		}
+		else if (c.IV.Pickup_IsEquippable(c.IV.GUI_Equip_PickupID))
+		{
+			bEquipPickup = true;
+			if (c.IV.Pickup_IsMelee(c.IV.GUI_Equip_PickupID))
+				c.IV.GUI_SetMelee();
+			else
+				c.IV.GUI_SetRanged();
+			c.IV.GUI_Equip_PickupID = -1;
+		}
+		if (bEquipPickup)
+		{
+			c.IV.ForcePack = true;
+			c.IV.UpdateIDsToInventory();
+		}
+	}
+	bool bMeleeSelected = (c.IV.EquipMelee || c.IV.ForceMelee) && c.IV.CanSelectSlot(1) ? true : false;
+	bool bRangedSelected = (c.IV.EquipRanged || c.IV.ForceRanged) && c.IV.CanSelectSlot(2) ? true : false;
+	bool bTempSelected = (c.IV.EquipTemporary || c.IV.ForceTemporary) && c.IV.CanSelectSlot(3) ? true : false;
+	bool bChangeSlot = bMeleeSelected || bRangedSelected || bTempSelected ? true : false;
+	bool bIsUnequipped = !c.IV.IsEquipped && bChangeSlot ? true : false;
+	bool bWantsEquip = !c.IV.IsEquipped && (bChangeSlot || c.IV.ReEquip_InPrecision || c.IV.ReEquip_InStalk || c.IV.ForceEquip) && !c.IV.ForceGrab ? true : false;
+	bool bPack = c.IV.IsEquipped && c.IV.ForcePack ? true : false;
+	bool bSwitchRequested = c.IV.IsEquipped && (bChangeSlot || (bPack && ((c.GetCurrentState() && c.GetCurrentState()->GetScore() == 8) || (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6) || c.IV.Selected_Slot == 3))) ? true : false;
+	if (bWantsEquip || bPack || bSwitchRequested)
+	{
+		c.IV.State = STATE_Equipping;
+		c.IV.SetEquipped(bWantsEquip);
+		if (bWantsEquip)
+			c.IV.ForceFire = bRangedSelected && c.gbCommand_WasOn(24, 10, 0, 2) && !(c.giCommand_On(10, 0) > 0);
+		else if (bSwitchRequested)
+		{
+			c.IV.ReEquip_InPrecision = c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6;
+			c.IV.ReEquip_InStalk = c.GetCurrentState() && c.GetCurrentState()->GetScore() == 8;
+		}
+		if (!bIsUnequipped)
+		{
+			c.Item_SwitchEquipType(true);
+			if (!c.IV.IsEquipped)
+				return;
+		}
+		if (bMeleeSelected)
+			c.IV.SelectSlot(1);
+		else if (bRangedSelected)
+			c.IV.SelectSlot(2);
+		else if (bTempSelected)
+			c.IV.SelectSlot(3);
+		if (bIsUnequipped)
+			c.Item_SwitchEquipType(true);
+	}
+	else if (!c.IV.InEquipSwitch && !c.IV.IsBusy() && c.tCoughTimer.time == 0.0f && c.IV.Current_PickupID != c.IV.Selected_PickupID)
+		c.Item_SwitchEquipTypeImmediate(c.IV.Current_PickupID);
+}
+
 void char_script_Human::Ranged_UpdateAccuracy() // FUNCTION: SHH 0x10aeee10
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);

@@ -6,6 +6,9 @@
 // The score declared by TScriptState_bloodboss_stun.
 static const int kBloodBossStunScore = 11;
 
+#include "../../SrcCore/GCore/GObjects/GO.h"
+#include "../../SrcCore/GCore/AIAttributes.h"
+// flags: /D GCORE_IMPORT
 
 
 
@@ -13,28 +16,25 @@ static const int kBloodBossStunScore = 11;
 
 
 
-
-
-
-// STUB: SHH 0x10937c90 ?SwitchToBBQuadStance@char_script_BloodBoss@@QAEXXZ
-// SwitchToBBQuadStance - Requires the game import for elapsed time and the TAI attribute layout.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void char_script_BloodBoss::SwitchToBBQuadStance() // FUNCTION: SHH 0x10937c90
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	c.bIsBiped = false;
+	c.rWallCimbTimer = TGO::GetTotalElapsedGameTime();
+	c.RemoveBoundFromWorld(m_BiGroundWBoundHandle);
+	c.AddBoundToWorld(m_QuadGroundWBoundHandle);
+	c.RemoveBoundFromWorld(m_BiNormCBoundHandle);
+	c.RemoveBoundFromWorld(m_BiStunnedCBoundHandle);
+	c.AddBoundToWorld(m_QuadGroundCBoundHandle);
+	c.sIdle = sq_idx_BloodBoss_Quad_Idle;
+	c.sOmni_Walk = sq_idx_BloodBoss_Quad_RunF;
+	c.sTurnL = sq_idx_BloodBoss_Quad_StrafeL;
+	c.sTurnR = sq_idx_BloodBoss_Quad_StrafeR;
+	c.AI_GetAttributes().Set_OuterAttackZoneRadius(150.0f);
+	c.AI_GetAttributes().Set_InnerAttackZoneRadius(100.0f);
+	c.SetTargetingBone("bind_torsoHeart", -1);
+	c.rStartStalkTime = TGO::GetTotalElapsedGameTime() - 20.0f;
+}
 
 
 
@@ -247,8 +247,40 @@ static const int kBloodBossStunScore = 11;
 
 
 
-// STUB: SHH 0x109388c0 ?BBQuadStrafeBehavior@char_script_BloodBoss@@QAEXXZ
-// BBQuadStrafeBehavior - The strafe eligibility and target movement inputs still need reconstruction.
+void char_script_BloodBoss::BBQuadStrafeBehavior() // FUNCTION: SHH 0x109388c0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	TVector vFacing;
+	c.AI_GetFacingToTarget(vFacing);
+	c.Rotate_TowardsFacing(vFacing, 400.0f, false, false);
+	TVector vRight(1.0f, 0.0f, 0.0f);
+	float rCheckDist = 100.0f;
+	bool bStrafingLeft = c.IsCurSequence(sq_idx_BloodBoss_Quad_StrafeL) || c.IsCurSequence(sq_idx_BloodBoss_Quad_StrafeL_Alt) || c.IsCurSequence(sq_idx_BloodBoss_Quad_StrafeHopL);
+	bool bStrafingRight = c.IsCurSequence(sq_idx_BloodBoss_Quad_StrafeR) || c.IsCurSequence(sq_idx_BloodBoss_Quad_StrafeR_Alt) || c.IsCurSequence(sq_idx_BloodBoss_Quad_StrafeHopR);
+	int iWalk = c.giRandom(0, 1);
+	if (bStrafingLeft && !c.AI_CanMoveInDirectionCharRel(-vRight, rCheckDist))
+		iWalk ? c.Blend(sq_idx_BloodBoss_Quad_StrafeR, 0, 10, false) : c.Blend(sq_idx_BloodBoss_Quad_StrafeHopR, 0, 10, false);
+	else if (bStrafingRight && !c.AI_CanMoveInDirectionCharRel(vRight, rCheckDist))
+		iWalk ? c.Blend(sq_idx_BloodBoss_Quad_StrafeL, 0, 10, false) : c.Blend(sq_idx_BloodBoss_Quad_StrafeHopL, 0, 10, false);
+	else if (!bStrafingLeft && !bStrafingRight)
+	{
+		int iSide = c.giRandom(0, 1);
+		if (iSide == 0)
+		{
+			if (c.AI_CanMoveInDirectionCharRel(vRight, rCheckDist))
+				iWalk ? c.Blend(sq_idx_BloodBoss_Quad_StrafeR, 0, 10, false) : c.Blend(sq_idx_BloodBoss_Quad_StrafeHopR, 0, 10, false);
+			else
+				iWalk ? c.Blend(sq_idx_BloodBoss_Quad_StrafeL, 0, 10, false) : c.Blend(sq_idx_BloodBoss_Quad_StrafeHopL, 0, 10, false);
+		}
+		else
+		{
+			if (c.AI_CanMoveInDirectionCharRel(-vRight, rCheckDist))
+				iWalk ? c.Blend(sq_idx_BloodBoss_Quad_StrafeL, 0, 10, false) : c.Blend(sq_idx_BloodBoss_Quad_StrafeHopL, 0, 10, false);
+			else
+				iWalk ? c.Blend(sq_idx_BloodBoss_Quad_StrafeR, 0, 10, false) : c.Blend(sq_idx_BloodBoss_Quad_StrafeHopR, 0, 10, false);
+		}
+	}
+}
 
 
 
@@ -277,67 +309,35 @@ static const int kBloodBossStunScore = 11;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10938de0 ?SetQuadOnCeiling@char_script_BloodBoss@@QAEX_N@Z
-// SetQuadOnCeiling - Requires the TAI attributes used to update navigation ranges.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void char_script_BloodBoss::SetQuadOnCeiling(bool bOnCeiling) // FUNCTION: SHH 0x10938de0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	if (bOnCeiling)
+	{
+		c.EnableInvertedGravity(false);
+		c.RemoveBoundFromWorld(m_QuadGroundWBoundHandle);
+		c.AddBoundToWorld(m_QuadCeilingWBoundHandle);
+		RenderBound_SetUpsideDown();
+		c.AI_GetAttributes().Set_OuterAttackZoneRadius(50.0f);
+		c.AI_GetAttributes().Set_InnerAttackZoneRadius(0.0f);
+		c.sIdle = sq_idx_BloodBoss_Quad_Ceiling_Idle;
+		c.sOmni_Walk = sq_idx_BloodBoss_Quad_Ceiling_RunF;
+		c.bOnCeiling = true;
+	}
+	else
+	{
+		c.EnableNormalGravity(true);
+		c.RemoveBoundFromWorld(m_QuadCeilingWBoundHandle);
+		c.AddBoundToWorld(m_QuadGroundWBoundHandle);
+		RenderBound_Reset();
+		c.AI_GetAttributes().Set_OuterAttackZoneRadius(150.0f);
+		c.AI_GetAttributes().Set_InnerAttackZoneRadius(100.0f);
+		c.sIdle = sq_idx_BloodBoss_Quad_Idle;
+		c.sOmni_Walk = sq_idx_BloodBoss_Quad_RunF;
+		c.bDisallowCombatCam = false;
+		c.bOnCeiling = false;
+	}
+}
 
 
 
