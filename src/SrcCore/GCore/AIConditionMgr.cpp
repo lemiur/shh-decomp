@@ -33,7 +33,7 @@ TAIConditionMgr* TAIConditionMgr::s_pConditionMgr = 0;
 
 
 
-void TAIConditionMgr::InitializeConditions() // STUB: SHH 0x10620e40
+void TAIConditionMgr::InitializeConditions() // FUNCTION: SHH 0x10620e40
 {
 
 
