@@ -13,8 +13,8 @@ struct TCoreProperty_Object : public TPropertyTemplateValue<TCoreProperty_Object
 	RTTI_DECLARE(TCoreProperty_Object, TParentTemplate) // FUNCTION: SHH 0x10323bd0 // FUNCTION: SHH 0x10323c00 // FUNCTION: SHH 0x10323c80 // FUNCTION: SHH 0x10323cb0
 	TArray<TTypeInfoPrim> aRuntimeIDList; /* +0x028 */
 	bool bKeepID; /* +0x048 */
-	TCoreProperty_Object() {} // STUB: SHH 0x10323cd0
-	virtual ~TCoreProperty_Object() {} // STUB: SHH 0x10323d60
+	TCoreProperty_Object() {} // FUNCTION: SHH 0x10323cd0
+	virtual ~TCoreProperty_Object() {} // FUNCTION: SHH 0x10323d60
 	virtual void SetConstraints(const TArray<TTypeInfoPrim>& _aRuntimeIDList, bool _bKeepID);
 	virtual void InitProperty(const TProperty* pProperty);
 	virtual const char* GetPropTypeName() const { return "Object"; } // FUNCTION: SHH 0x10323dd0
