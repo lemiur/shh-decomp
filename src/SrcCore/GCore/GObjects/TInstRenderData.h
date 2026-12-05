@@ -160,12 +160,22 @@ struct TInstHandleData : public TRTTI
 {
 	RTTI_DECLARE(TInstHandleData, TRTTI)
 
-	TInstHandleData();
+	TInstHandleData() : m_nHandleAxis(0), m_fScale(0.5f), m_bAxisAligned(true) {}
 	virtual ~TInstHandleData();
 
 	int m_nHandleAxis;
 	float m_fScale;
 	bool m_bAxisAligned;
+};
+
+struct TInstHandleDataPosition : public TInstHandleData
+{
+	RTTI_DECLARE(TInstHandleDataPosition, TInstHandleData)
+
+	TInstHandleDataPosition(const TVector& vPos = TVector(0.0f, 0.0f, 0.0f)) { m_vPosition.Set(vPos); }
+	virtual ~TInstHandleDataPosition() {}
+
+	TVector m_vPosition;
 };
 
 struct TInstRenderDataHandler : public TInstRenderData
