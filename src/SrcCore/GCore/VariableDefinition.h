@@ -49,7 +49,7 @@ struct TXMLVariableList
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	TArray<TVariableDefinition> m_dVariables;
 };
-
+extern const char* s_varTypeNames[];
 
 
 

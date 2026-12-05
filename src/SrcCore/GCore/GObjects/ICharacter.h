@@ -1215,7 +1215,7 @@ public:
 	bool GetBoneIndex(const TIDString& pBoneName, short& boneOut); // icharacter.cpp:6822
 
 
-	short GetTargetingBoneIndex(); // icharacter.h:1218
+	short GetTargetingBoneIndex() { return m_idTargetingBone; } // icharacter.h:1218
 	bool SetTargetingBone(short boneIndex); // icharacter.cpp:6784
 	bool SetTargetingBone(const char* name); // icharacter.cpp:6796
 	void ResetTargetingBone(); // icharacter.cpp:6812
