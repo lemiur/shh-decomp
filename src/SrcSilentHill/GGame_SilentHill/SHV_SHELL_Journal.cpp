@@ -2,6 +2,12 @@
 #include "SHV_SHELL_Journal.h"
 #include "../../SrcCore/GCore/UIScreenItems.h"
 #include "../../SrcCore/GCore/UIControllers.h"
+#include "GO.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../SrcCore/GCore/GObjects/CommandManager.h"
 
 
 
@@ -45,65 +51,60 @@ int _UI::TUIObjectiveScript::GetEntriesPerPage() const // FUNCTION: SHH 0x10d912
 }
 
 
-void _UI::TUIObjectiveScript::SetupLocalObjectiveList() // STUB: SHH 0x10d91350
+void _UI::TUIObjectiveScript::SetupLocalObjectiveList() // FUNCTION: SHH 0x10d91350
 {
-	// statement
+	m_dLocalObjectiveList.Clear();
 
-	// statement
-	// statement
+	TArray<TSilentHillObjective> dObjectiveList;
+	static_cast<ISilentHillObjectiveManager*>(ISilentHillObjectiveManager::GetSingleton())->GetDatabase()->GetObjectiveList(dObjectiveList);
 
-	// statement
+	for (int i = 0; i < dObjectiveList.Length(); ++i)
+	{
+		if (dObjectiveList[i].GetObjectiveState() != ObjectiveState_On)
+			continue;
 
-	// statement
+		m_dLocalObjectiveList.Add(dObjectiveList[i]);
+	}
 
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
+	if (m_dLocalObjectiveList.Length() < 1)
+	{
+		TSilentHillObjective dummyObjective(TIDStringLiteral("IDS_SHELL_NO_OBJECTIVES_AVAILABLE"), TIDStringLiteral("IDS_SHELL_NO_OBJECTIVES_AVAILABLE"));
+		dummyObjective.SetObjectiveState(ObjectiveState_On);
+		m_dLocalObjectiveList.Add(dummyObjective);
+	}
 }
 
-void _UI::TUIObjectiveScript::UpdateCurrentPage() // STUB: SHH 0x10d91500
+void _UI::TUIObjectiveScript::UpdateCurrentPage() // FUNCTION: SHH 0x10d91500
 {
-	// statement
-	// statement
+	TArray<TUITextScreenItem *> dObjectiveScreenItemList;
+	GetObjectiveScreenItemList(dObjectiveScreenItemList);
 
-	// statement
+	for (int i = 0; i < dObjectiveScreenItemList.Length(); ++i)
+		dObjectiveScreenItemList[i]->SetVisible(false);
 
-	// statement
+	int screenItemListIndex = 0;
+	for (int i = 0; i < m_dLocalObjectiveList.Length(); ++i)
+	{
+		if (screenItemListIndex >= dObjectiveScreenItemList.Length())
+			break;
 
+		dObjectiveScreenItemList[screenItemListIndex]->SetVisible(true);
+		dObjectiveScreenItemList[screenItemListIndex]->SetText(m_dLocalObjectiveList[i].GetTextTag());
 
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-
+		switch (m_dLocalObjectiveList[i].GetObjectiveState())
+		{
+		case ObjectiveState_Complete:
+			dObjectiveScreenItemList[screenItemListIndex]->SetTextColorName(TIDStringLiteral("Green"));
+			break;
+		case ObjectiveState_Failed:
+			dObjectiveScreenItemList[screenItemListIndex]->SetTextColorName(TIDStringLiteral("Red"));
+			break;
+		case ObjectiveState_On:
+			dObjectiveScreenItemList[screenItemListIndex]->SetTextColorName(TIDStringLiteral("White"));
+			break;
+		}
+		++screenItemListIndex;
+	}
 }
 
 void _UI::TUIObjectiveScript::Activate() // FUNCTION: SHH 0x10d91900
@@ -175,34 +176,33 @@ _UI::TUIJournalScript::~TUIJournalScript() // FUNCTION: SHH 0x10d91cc0
 }
 
 
-bool _UI::TUIJournalScript::Call(TIDString) // STUB: SHH 0x10d91d40
+bool _UI::TUIJournalScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10d91d40
 {
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	return false;
+	if (scriptMessage == TIDStringLiteral("Clues"))
+	{
+		Activate(JournalEntryType_Clue);
+	}
+	else if (scriptMessage == TIDStringLiteral("Notes"))
+	{
+		Activate(JournalEntryType_Note);
+	}
+	else if (scriptMessage == TIDStringLiteral("Combat"))
+	{
+		Activate(JournalEntryType_Combat);
+	}
+	else if (scriptMessage == TIDStringLiteral("Photos"))
+	{
+		Activate(JournalEntryType_Photo);
+	}
+	else if (scriptMessage == TIDStringLiteral("Drawings"))
+	{
+		Activate(JournalEntryType_Drawing);
+	}
+	else if (scriptMessage == TIDStringLiteral("Deactivate"))
+	{
+		Deactivate();
+	}
+	return true;
 }
 
 void _UI::TUIJournalScript::OnMapUnload() // FUNCTION: SHH 0x10d92260
@@ -233,83 +233,74 @@ void _UI::TUIJournalScript::Deactivate() // FUNCTION: SHH 0x10d922f0
 	m_bActive = false;
 }
 
-void _UI::TUIJournalScript::PopulateLocalJournalEntryList(EJournalEntryType eJournalEntryType) // STUB: SHH 0x10d92320
+void _UI::TUIJournalScript::PopulateLocalJournalEntryList(EJournalEntryType eJournalEntryType) // FUNCTION: SHH 0x10d92320
 {
-	// statement
+	m_dLocalJournalEntryList.Clear();
 
-	// statement
-	// statement
+	TArray<TSilentHillJournalEntry> dEntireJournalEntryList;
+	static_cast<ISilentHillJournalManager*>(ISilentHillJournalManager::GetSingleton())->GetDatabase()->GetJournalEntryList(dEntireJournalEntryList);
 
+	for (int i = dEntireJournalEntryList.Length() - 1; i >= 0; --i)
+	{
+		if (dEntireJournalEntryList[i].GetJournalEntryType() != eJournalEntryType)
+			continue;
 
-	// statement
+		if (dEntireJournalEntryList[i].GetJournalEntryState() == JournalEntryState_Locked)
+			continue;
 
+		if (!IStandard->base.pIF->pStringTable->GetLocalText(dEntireJournalEntryList[i].GetTextTag(), 0).UnicodeString()[0])
+			Warning(WARNING_LevelDesign, TString("Journal Entry with blank or invalid Text Tag"));
 
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
+		m_dLocalJournalEntryList.Add(dEntireJournalEntryList[i]);
+	}
 }
 
-void _UI::TUIJournalScript::UpdateJournalEntryScreenItems() // STUB: SHH 0x10d925b0
+void _UI::TUIJournalScript::UpdateJournalEntryScreenItems() // FUNCTION: SHH 0x10d925b0
 {
-	// statement
-	// statement
+	TArray<TUIWordWrappedTextScreenItem *> dJournalTextList;
+	GetJournalTextList(dJournalTextList);
 
+	int yPosition = 130;
 
+	if (m_dPageList.Length() <= m_currentPage)
+		CreatePage();
 
-	// statement
-	// statement
+	ClearPhoto();
 
-	// statement
+	int currentEntry = m_dPageList[m_currentPage].firstEntry;
 
-	// statement
+	for (int i = 0; i < dJournalTextList.Length(); ++i)
+	{
+		dJournalTextList[i]->SetVisible(false);
 
-	// statement
+		if (yPosition > 578)
+			continue;
 
-	// statement
+		if (currentEntry > m_dLocalJournalEntryList.Length() - 1)
+			continue;
 
-	// statement
+		dJournalTextList[i]->SetBaseYCoordinate(static_cast<float>(yPosition));
+		dJournalTextList[i]->SetText(m_dLocalJournalEntryList[currentEntry].GetTextTag());
 
+		yPosition += dJournalTextList[i]->GetNumberLines() * dJournalTextList[i]->GetLineSpacing();
 
-	// statement
+		if (UpdatePhoto(m_dLocalJournalEntryList[currentEntry].GetEntryName()))
+		{
+			dJournalTextList[i]->SetVisible(true);
+			yPosition += 578;
+			++currentEntry;
+			continue;
+		}
 
+		if (yPosition < 578)
+		{
+			dJournalTextList[i]->SetVisible(true);
+			++currentEntry;
+		}
+		yPosition += 20;
+	}
 
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
+	m_dPageList[m_currentPage].lastEntry = currentEntry - 1;
 }
 
 void _UI::TUIJournalScript::CreatePage() // FUNCTION: SHH 0x10d92910
@@ -385,88 +376,135 @@ void _UI::TUIJournalScript::ClearPhoto() // FUNCTION: SHH 0x10d92b80
 
 
 
-void _UI::TUIJournalScript::UpdateArrows() // STUB: SHH 0x10d92be0
+void _UI::TUIJournalScript::UpdateArrows() // FUNCTION: SHH 0x10d92be0
 {
-	// statement
-	// statement
+	TUIScreenItem* pLeftArrow = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("JournalScreen"))->GetScreenItem("Journal_LeftArrow"));
+	TUIScreenItem* pRightArrow = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("JournalScreen"))->GetScreenItem("Journal_RightArrow"));
 
-	// statement
+	if (pLeftArrow)
+	{
+		if (m_dPageList[m_currentPage].firstEntry <= 0)
+			pLeftArrow->SetVisible(false);
+		else
+			pLeftArrow->SetVisible(true);
+	}
 
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
+	if (pRightArrow)
+	{
+		if (m_dPageList[m_currentPage].lastEntry >= m_dLocalJournalEntryList.Length() - 1)
+			pRightArrow->SetVisible(false);
+		else
+			pRightArrow->SetVisible(true);
+	}
 }
 
-void _UI::TUIJournalScript::UpdateEmptyText(EJournalEntryType eJournalEntryType) // STUB: SHH 0x10d92d90
+void _UI::TUIJournalScript::UpdateEmptyText(EJournalEntryType eJournalEntryType) // FUNCTION: SHH 0x10d92d90
 {
-	// statement
+	TUITextScreenItem* pScreenItem = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("JournalScreen"))->GetScreenItem("Journal_Empty_Text"));
 
-	// statement
+	if (!pScreenItem)
+		return;
 
+	if (m_dLocalJournalEntryList.Length() != 0)
+	{
+		pScreenItem->SetVisible(false);
+		return;
+	}
 
-	// statement
+	pScreenItem->SetVisible(true);
 
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
+	switch (eJournalEntryType)
+	{
+	case JournalEntryType_Clue:
+		pScreenItem->SetText(TIDStringLiteral("IDS_SHELL_NO_CLUES"));
+		break;
+	case JournalEntryType_Note:
+		pScreenItem->SetText(TIDStringLiteral("IDS_SHELL_NO_NOTES"));
+		break;
+	case JournalEntryType_Combat:
+		pScreenItem->SetText(TIDStringLiteral("IDS_SHELL_NO_COMBAT_MANUAL"));
+		break;
+	case JournalEntryType_Photo:
+		pScreenItem->SetText(TIDStringLiteral("IDS_SHELL_NO_PHOTOS"));
+		break;
+	case JournalEntryType_Drawing:
+		pScreenItem->SetText(TIDStringLiteral("IDS_SHELL_NO_DRAWINGS"));
+		break;
+	}
 }
 
-void _UI::TUIJournalScript::Tick(float elapsed) // STUB: SHH 0x10d93090
+void _UI::TUIJournalScript::Tick(float elapsed) // FUNCTION: SHH 0x10d93090
 {
-	// statement
+	if (!IsActive())
+		return;
 
+	m_countdownUntilNextInput -= elapsed;
 
-	// statement
+	if (m_countdownUntilNextInput > 0.0f)
+		return;
 
-	// statement
+	unsigned char inputStream = static_cast<unsigned char>(GetSilentHillScriptInterface()->GetPlayerInputStream());
 
+	if (TGO::GetButton(0x26, inputStream, true) || TGO::GetControl(0x2a, inputStream) < -0.25f)
+	{
+		if (DecrementPage())
+		{
+			m_countdownUntilNextInput = 0.5f;
+			UpdateJournalEntryScreenItems();
+			UpdateArrows();
+			return;
+		}
+	}
 
-	// statement
+	if (TGO::GetButton(0x27, inputStream, true) || TGO::GetControl(0x2b, inputStream) > 0.25f)
+	{
+		if (IncrementPage())
+		{
+			m_countdownUntilNextInput = 0.5f;
+			UpdateJournalEntryScreenItems();
+			UpdateArrows();
+			return;
+		}
+	}
 
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-
+	if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+	{
+		if (TGO::GetButton(0x4f, inputStream, true))
+		{
+			static TIDString hoverNames[2] = { TIDString("LeftArrowHover"), TIDString("RightArrowHover") };
+			const int nCount = 2;
+			int nFound = -1;
+			for (int i = 0; i < nCount; ++i)
+			{
+				TUICursorHoverController* pHover = static_cast<TUICursorHoverController*>(IUIManager::Instance()->GetController(hoverNames[i]));
+				if (pHover && pHover->IsHovering())
+				{
+					nFound = i;
+					break;
+				}
+			}
+			switch (nFound)
+			{
+			case 0:
+				if (DecrementPage())
+				{
+					m_countdownUntilNextInput = 0.5f;
+					UpdateJournalEntryScreenItems();
+					UpdateArrows();
+					return;
+				}
+				break;
+			case 1:
+				if (IncrementPage())
+				{
+					m_countdownUntilNextInput = 0.5f;
+					UpdateJournalEntryScreenItems();
+					UpdateArrows();
+				}
+				break;
+			}
+		}
+	}
 }
 
 void _UI::TUIJournalScript::GetJournalTextList(TArray<_UI::TUIWordWrappedTextScreenItem *>& dJournalTextList) const // FUNCTION: SHH 0x10d93390

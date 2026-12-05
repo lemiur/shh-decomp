@@ -5,6 +5,10 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "StdFileName.h"
 #include "StdDynArray.hpp"
+#include "StdTextReader.h"
+#include "SHV_Main.h"
+#include "SHV_AchievementSystem.h"
+#include "GO.h"
 
 
 
@@ -36,47 +40,45 @@ _UI::TUICreditsScript::~TUICreditsScript() // FUNCTION: SHH 0x10d8cca0
 }
 
 
-void _UI::TUICreditsScript::PreCache() // STUB: SHH 0x10d8cd10 // The temporary filename lands at a different stack offset in the PC unwind frame.
+void _UI::TUICreditsScript::PreCache() // FUNCTION: SHH 0x10d8cd10
 {
-	TFileName fileName("SHVcredits", LOWERCASE);
-	IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_STANDARDTEXT, 0);
+	IStandard->base.pIF->pRes->PreCache("SHVcredits", RESOURCETYPE_STANDARDTEXT, 0);
 }
-void _UI::TUICreditsScript::OnMapUnload() // STUB: SHH 0x10d8cd80
+void _UI::TUICreditsScript::OnMapUnload() // FUNCTION: SHH 0x10d8cd80
 {
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
+	if (TManager_SilentHill::GameMode() == GAMEMODE_Game)
+	{
+		if (GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen())
+		{
+			if (GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetName() == TIDStringLiteral("CreditsScreen"))
+			{
+				GetSilentHillScriptInterface()->GetManager()->GetScreenList()->ChangeCurrentScreen(TIDStringLiteral("HUD"));
+			}
+		}
+	}
 }
 
-void _UI::TUICreditsScript::Init() // STUB: SHH 0x10d8cf70
+void _UI::TUICreditsScript::Init() // FUNCTION: SHH 0x10d8cf70
 {
-	// statement
+	m_dCreditsList.Clear();
 
-	// statement
+	TTextReaderParams textParams("", "\n", "", "#");
+	textParams.bReturnBlankEntries = true;
 
+	TResource<TTextReader> pTextReader;
+	IStandard->base.pIF->pRes->GetResource(pTextReader, TString("%s\\%s", "GameInfo", "SHVcredits"), RESOURCETYPE_STANDARDTEXT);
 
+	IStandard->base.pIF->Res()->Lock(pTextReader.m_pResBase, &textParams);
+	if (!pTextReader.IsPtrValid())
+		return;
 
-	// statement
-	// statement
+	for (unsigned int i = 0; i < pTextReader->nStrings; ++i)
+	{
+		TString currentLine(pTextReader->GetString(i));
+		m_dCreditsList.Add(currentLine);
+	}
 
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
+	IStandard->base.pIF->Res()->Unlock(pTextReader.m_pResBase, false, false);
 }
 
 bool _UI::TUICreditsScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10d8d1a0
@@ -90,99 +92,96 @@ bool _UI::TUICreditsScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10d
 	return true;
 }
 
-void _UI::TUICreditsScript::Tick(float elapsed) // STUB: SHH 0x10d8d220
+void _UI::TUICreditsScript::Tick(float elapsed) // FUNCTION: SHH 0x10d8d220
 {
-	// statement
+	if (GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetName() != TIDStringLiteral("CreditsScreen"))
+	{
+		return;
+	}
 
+	if (TManager_SilentHill::GameMode() == GAMEMODE_Game &&
+		ISilentHillCreditsTrigger::m_sCurrentCreditsTrigger &&
+		TGO::GetButton(0x30, GetSilentHillScriptInterface()->GetPlayerInputStream(), true))
+	{
+		TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("CreditsScreen"))->GetController("CreditsFadeOut"));
+		if (pController)
+		{
+			pController->Trigger(0);
+		}
+		if (ISilentHillCreditsTrigger::m_sCurrentCreditsTrigger)
+		{
+			ISilentHillCreditsTrigger::m_sCurrentCreditsTrigger->FinishCredits();
+		}
+	}
 
+	if (m_timeUntilNextCredit > 0.0f)
+	{
+		m_timeUntilNextCredit -= elapsed;
+		return;
+	}
 
+	if (m_currentCreditIndex >= m_dCreditsList.Length())
+	{
+		static float s_letCreditsFinish = 12.0f;
+		s_letCreditsFinish -= elapsed;
+		if (s_letCreditsFinish < 0.0f)
+		{
+			s_letCreditsFinish = 12.0f;
+			if (TManager_SilentHill::GameMode() == GAMEMODE_Game)
+			{
+				if (ISilentHillCreditsTrigger::m_sCurrentCreditsTrigger)
+				{
+					ISilentHillCreditsTrigger::m_sCurrentCreditsTrigger->FinishCredits();
+				}
+			}
+			else
+			{
+				TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("CreditsScreen"))->GetController("SwitchToStartScreen"));
+				if (pController)
+				{
+					pController->Trigger(0);
+				}
+			}
+		}
+		return;
+	}
 
-	// statement
+	TString creditText = m_dCreditsList[m_currentCreditIndex];
 
-	// statement
+	if (creditText == "<space>")
+	{
+		m_timeUntilNextCredit = 1.25f;
+	}
+	else if (creditText == "<havoklogo>")
+	{
+		TUIControllerMovementTimer* pNextCreditMover = rtti_cast<TUIControllerMovementTimer>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("CreditsScreen"))->GetController("HavokLogo_Mover"));
+		if (pNextCreditMover)
+		{
+			pNextCreditMover->Trigger(0);
+		}
+		m_timeUntilNextCredit = 0.5f;
+		++m_currentCreditIndex;
+		return;
+	}
+	else
+	{
+		m_timeUntilNextCredit = 0.5f;
+	}
 
+	TUINonLocalizedTextScreenItem* pNextCredit = GetNextCredit();
+	if (pNextCredit)
+	{
+		pNextCredit->SetNonLocalizedText(creditText);
+	}
 
+	TUIControllerMovementTimer* pNextCreditMover = GetNextCreditMover();
+	if (pNextCreditMover)
+	{
+		pNextCreditMover->Trigger(0);
+	}
 
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
+	++m_currentCreditIndex;
+	IncrementCreditScreenItemIndex();
 }
 
 
@@ -233,26 +232,26 @@ _UI::TUIControllerMovementTimer* _UI::TUICreditsScript::GetNextCreditMover() con
 	return 0;
 }
 
-void _UI::TUICreditsScript::ResetCreditMovers() // STUB: SHH 0x10d8da20
+void _UI::TUICreditsScript::ResetCreditMovers() // FUNCTION: SHH 0x10d8da20
 {
-	// statement
+	TUIController* pCreditsListController = GetCreditsMoverListScreenItem();
 
-	// statement
+	if (pCreditsListController)
+	{
+		TArray<TUIController *> dChildren;
+		pCreditsListController->GetChildren(dChildren, false);
 
-	// statement
-	// statement
+		for (int i = 0; i < dChildren.Length(); ++i)
+		{
+			dChildren[i]->Untrigger();
+		}
+	}
 
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
+	TUIControllerMovementTimer* pHavokLogoMover = rtti_cast<TUIControllerMovementTimer>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("CreditsScreen"))->GetController("HavokLogo_Mover"));
+	if (pHavokLogoMover)
+	{
+		pHavokLogoMover->Untrigger();
+	}
 }
 
 _UI::TUIScreenItem* _UI::TUICreditsScript::GetCreditsListScreenItem() const // FUNCTION: SHH 0x10d8db60

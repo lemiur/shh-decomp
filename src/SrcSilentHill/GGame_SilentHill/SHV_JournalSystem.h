@@ -80,10 +80,10 @@ struct ISilentHillJournalManager : public IEntity /* +0x0 */ {
 	static void SlayEd_GetJournalEntryNameList(TArray<TIDString>& dJournalEntryNameList);
 	TSilentHillJournalDatabase* GetDatabase() const { return m_pDatabase; }
 	void ResetDatabase();
-	static TSilentHillJournalDatabase* m_pDatabase;
 protected:
 	static void LoadXMLFile();
 private:
+	static TSilentHillJournalDatabase* m_pDatabase;
 	bool m_bInitialized; /* +0x220 */
 };
 
