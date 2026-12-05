@@ -51,7 +51,7 @@ __declspec(align(16)) struct TVector {
 	float LengthSquared() const; float LengthHorizSquared() const { return x * x + z * z; } // stdmathvector_x360.hpp:202, :214
 	float operator[](int index) const { return (&x)[index]; } // FUNCTION: SHH 0x10c91940
 	float operator^(const TVector& pSrc) const;
-	void RotateAroundVector(const TVector& u, float angleInRadians);
+	void RotateAroundVector(const TVector& u, float angleInRadians); float GetX() const { return x; } float GetY() const { return y; } float GetZ() const { return z; }
 }; // sizeof 0x10
 inline TVector TVector::operator-() const
 {
