@@ -57,6 +57,7 @@ inline short MAbs(const short value)
 	return (valNegated & negMask) | (value & ~negMask);
 }
 inline float MSqrt(float value) { return sqrtf(value); }
+inline float MSqr(float value) { return value * value; }
 inline float MSin(float radAngle) { return sinf(radAngle); }
 inline float MCos(float radAngle) { return cosf(radAngle); }
 

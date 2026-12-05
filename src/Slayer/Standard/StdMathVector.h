@@ -69,6 +69,11 @@ inline TVector TVector::operator*(float pMul) const
 	return TVector(x * pMul, y * pMul, z * pMul);
 }
 
+inline TVector TVector::operator*(const TVector& pSrc) const
+{
+	return TVector(x * pSrc.x, y * pSrc.y, z * pSrc.z);
+}
+
 // Emitted out of line at 0x10489530 (CameraTools.obj).
 inline TVector& TVector::operator-=(const TVector& pSrc)
 {

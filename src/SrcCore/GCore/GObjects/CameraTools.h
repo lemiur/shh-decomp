@@ -41,6 +41,8 @@ struct TCameraTools
 	static float CameraControlValue(float oldVal);
 };
 
+void ApplyRotation(TMatrix4& aMatrix, const TVector& vAxis, float fRadians);
+
 struct TCameraDebugLogger
 {
 	void Clear();
