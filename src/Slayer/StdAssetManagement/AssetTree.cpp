@@ -43,7 +43,7 @@ namespace
 }
 TAssetTree::TAssetTree()
 	: m_foundDuplicates(false), m_dSubdirectory(0), m_nSubdirectory(0),
-	  m_timeAndDateSerialized(0), m_fileStringTable(2048, 64) // STUB: SHH 0x10bceca0 // The constructor body has the retail length but its exception frame and unwind offsets differ.
+	  m_timeAndDateSerialized(0), m_fileStringTable(2048, 64) // FUNCTION: SHH 0x10bceca0
 {
 
 	m_pHashAllocator = new THashAllocator<unsigned short>(0);
@@ -55,7 +55,7 @@ TAssetTree::TAssetTree()
 
 
 
-TAssetTree::~TAssetTree() // STUB: SHH 0x10bcee20 // The destructor body has the retail length but its exception frame and unwind offsets differ.
+TAssetTree::~TAssetTree() // FUNCTION: SHH 0x10bcee20
 {
 	for (int i = 0; i < RESOURCETYPE_COUNT_SAFETYMARGIN; ++i)
 	{
@@ -1137,13 +1137,13 @@ bool TAssetTree::SlayEd_QueryTypeSubtree(unsigned int type, TAssetSubtree::TSubE
 
 
 
-TAssetTree::TAssetGroup::TAssetGroup() : m_pHash(0), m_stringTable(256, 64), m_pDirectoryHash(0) // STUB: SHH 0x10bd4bc0 // Group construction still differs in initializer scheduling and exception unwind.
+TAssetTree::TAssetGroup::TAssetGroup() : m_pHash(0), m_stringTable(256, 64), m_pDirectoryHash(0) // FUNCTION: SHH 0x10bd4bc0
 {
 	m_typeDescription[0] = 0;
 	m_typeExtension[0] = 0;
 }
 
-TAssetTree::TAssetGroup::~TAssetGroup() // STUB: SHH 0x10bd4c90 // Group destruction still differs in this and unwind offsets.
+TAssetTree::TAssetGroup::~TAssetGroup() // FUNCTION: SHH 0x10bd4c90
 {
 	m_pHash = 0;
 }

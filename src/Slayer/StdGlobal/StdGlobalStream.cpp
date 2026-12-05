@@ -238,7 +238,7 @@ void TStreamManager::StreamingLog(TString logString) // FUNCTION: SHH 0x10f2a3e0
 
 
 
-void TStreamManager::Init() // STUB: SHH 0x10f2a4c0 // Open. The array reset and filename temporary expansions still produce a different frame and unwind record.
+void TStreamManager::Init() // FUNCTION: SHH 0x10f2a4c0
 {
 	m_bInitialLoadPhase = false;
 	m_bAllowGroupActivation = false;
@@ -261,7 +261,7 @@ void TStreamManager::Init() // STUB: SHH 0x10f2a4c0 // Open. The array reset and
 	m_StreamingResourceState = StreamingStateIdle;
 	m_pStreamingResource = 0;
 	SetCurrentStreamGroup(GlobalStreamingGroup);
-	m_PakFilename = TFileName("", LOWERCASE);
+	m_PakFilename = "";
 	m_AsyncFile = 0;
 	m_AsyncStreamingResult.bOperationComplete = false;
 	m_waitFrames = 0;
@@ -278,7 +278,6 @@ void TStreamManager::Init() // STUB: SHH 0x10f2a4c0 // Open. The array reset and
 	m_pStreamJobFreeList = 0;
 	m_pFinalizeStreamJob = 0;
 	m_currentExternalJobName.Empty();
-
 	memset(m_LoadCallback, 0, sizeof(m_LoadCallback));
 	memset(m_UnloadCallback, 0, sizeof(m_UnloadCallback));
 	memset(m_InitCallback, 0, sizeof(m_InitCallback));
@@ -288,7 +287,8 @@ void TStreamManager::Init() // STUB: SHH 0x10f2a4c0 // Open. The array reset and
 	DummyExt.Set("%s", IStandard->base.pIF->pRes->QueryResourceTypeExtension(RESOURCETYPE_TEXTURE));
 	DummyExt.ToLower();
 	DummyName.Append(*DummyExt);
-	m_pDummyStreamTexture = IStandard->base.pIF->Res()->GetResource(TFileName(*DummyName, LOWERCASE), RESOURCETYPE_TEXTURE)->m_pData;
+	TResource_Base* pResource = IStandard->base.pIF->pRes->GetResource(TFileName(*DummyName, LOWERCASE), RESOURCETYPE_TEXTURE);
+	m_pDummyStreamTexture = pResource->m_pData;
 	ASSERT(m_pDummyStreamTexture != NULL);
 	for (unsigned int i = 0; i < sizeof(s_pendingGroupList) / sizeof(s_pendingGroupList[0]); ++i)
 		s_pendingGroupList[i] = GlobalStreamingGroup;
@@ -985,9 +985,9 @@ void TStreamManager::BeginShutDown() // FUNCTION: SHH 0x10f2c260
 
 
 
-void TStreamManager::CompleteShutDown() // STUB: SHH 0x10f2c310 // Open. The reset calls agree, and the temporary-buffer free and array-reset expansions still differ.
+void TStreamManager::CompleteShutDown() // FUNCTION: SHH 0x10f2c310
 {
-	Mem_Free(m_pTempStreamBuffer);
+	delete [] m_pTempStreamBuffer;
 	m_pTempStreamBuffer = 0;
 	CleanupExternalJobs();
 	FreeStreamBuckets();
@@ -1015,22 +1015,22 @@ void TStreamManager::CompleteShutDown() // STUB: SHH 0x10f2c310 // Open. The res
 
 
 
-void TStreamManager::FreeStreamBuckets() // STUB: SHH 0x10f2c3e0 // Open. Shared TArray::Remove is inlined, and the temporary-buffer free uses a different expansion.
+void TStreamManager::FreeStreamBuckets() // FUNCTION: SHH 0x10f2c3e0
 {
-	int i = m_Buckets.Length();
-	while (i--)
+	int numBuffers = m_Buckets.Length();
+	while (numBuffers--)
 	{
-		StreamingBucket& bucket = m_Buckets[i];
-		if (!Mem_DataIsInGlobalHeap(bucket.pBuffer))
+		StreamingBucket& entry = m_Buckets[numBuffers];
+		if (!Mem_DataIsInGlobalHeap(entry.pBuffer))
 		{
-			delete bucket.pBuffer;
-			bucket.pBuffer = 0;
-			m_Buckets.Remove(i);
+			delete entry.pBuffer;
+			entry.pBuffer = 0;
+			m_Buckets.Remove(numBuffers);
 		}
 	}
 	if (m_pTempStreamBuffer)
 	{
-		Mem_Free(m_pTempStreamBuffer);
+		delete [] m_pTempStreamBuffer;
 		m_pTempStreamBuffer = 0;
 	}
 }
@@ -1615,14 +1615,14 @@ bool TStreamManager::GroupIsInitiallyLoaded(int groupIndex) // FUNCTION: SHH 0x1
 
 
 
-void TStreamManager::SetMap(const char* szMapName) // STUB: SHH 0x10f2e000 // Open. The scoped TFileName temporary starts two bytes lower in the frame than in retail.
+void TStreamManager::SetMap(const char* szMapName) // FUNCTION: SHH 0x10f2e000
 {
-	{
-		TFileName pakFilename(szMapName, LOWERCASE);
-		m_PakFilename = pakFilename;
-	}
+	m_PakFilename = szMapName;
 	m_PakFilename.SetExt(".pak");
 }
+
+
+
 int TStreamManager::GetAutoDownResSetting(int setting) // FUNCTION: SHH 0x10f2e050
 {
 	int downRes = setting;
@@ -1672,7 +1672,7 @@ int TStreamManager::GetAutoDownResSetting(int setting) // FUNCTION: SHH 0x10f2e0
 
 
 
-void TStreamManager::GetGroupOffsetAndCount(int group, int& Index, int& Count) // STUB: SHH 0x10f2e160 // Open. The formatted assertion has a different temporary and exception frame.
+void TStreamManager::GetGroupOffsetAndCount(int group, int& Index, int& Count) // FUNCTION: SHH 0x10f2e160
 {
 	if (group < m_Groups.Length())
 	{
@@ -1681,7 +1681,7 @@ void TStreamManager::GetGroupOffsetAndCount(int group, int& Index, int& Count) /
 	}
 	else
 	{
-		ASSERTMSG(0, TString("The Stream Manager was unable to find any resources for stream group index of %d (there are only %d stream groups)", group, m_Groups.Length()));
+		ASSERTMSG(0, TString("The Stream Manager was unable to find any resources for stream group index of %d (there are only %d stream groups)", group, m_Groups.Length()).GetBufPtr());
 		Index = 0;
 		Count = 0;
 	}
@@ -1937,26 +1937,26 @@ void TStreamManager::SortStreamingResources(TArray<TResource_Base *>& Resources)
 
 
 
-void TStreamManager::InitStreamGroups() // STUB: SHH 0x10f2ea80 // Open. The first group lookup and its local lifetimes are still unresolved.
+void TStreamManager::InitStreamGroups() // FUNCTION: SHH 0x10f2ea80
 {
 	CatalogStreamingResources(m_StreamingResources, m_StreamingResourceCatalog);
 	m_TotalSizeOfAssets = GetTotalStreamGroupAssetSizes();
-	int i = m_Groups.Length();
-	while (i--)
+	int iGroup = m_Groups.Length();
+	while (iGroup--)
 	{
-		int start, end;
-		GetGroupOffsetAndCount(i, start, end);
-		void* pDummyTexture = m_Groups[i].pDummyTexture;
-		for (int index = start; index < end; ++index)
+		TResource_Base* pResource = 0;
+		StreamingGroup& Group = m_Groups[iGroup];
+		int index, count;
+		GetGroupOffsetAndCount(iGroup, index, count);
+		void* pDummyTexture = m_Groups[iGroup].pDummyTexture;
+		for (int iResource = index; iResource < count; ++iResource)
 		{
-			TResource_Base* pResource = m_StreamingResources[index];
+			pResource = m_StreamingResources[iResource];
 			if (pResource->m_type == RESOURCETYPE_TEXTURE)
 				pResource->m_pData = pDummyTexture;
 		}
 	}
 }
-
-
 
 
 
