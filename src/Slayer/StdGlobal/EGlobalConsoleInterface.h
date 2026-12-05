@@ -136,13 +136,13 @@ struct TConsoleDebugDisplay : public TRTTI
 
 	TConsoleDebugDisplay() : m_hDbgWnd(0), m_vLastExtent(0.0f, 0.0f) {}
 	virtual ~TConsoleDebugDisplay();
-	virtual void OnMapUnload();
+	virtual void OnMapUnload() {} // FUNCTION: SHH 0x1011bba0
 	virtual void Show();
 	virtual void Hide();
 	virtual bool CanDisplay();
-	virtual void GetExtent(TVector2* extent, const TVector2& currentExtent);
+	virtual void GetExtent(TVector2* extent, const TVector2& currentExtent) {} // FUNCTION: SHH 0x1011bbb0
 	virtual void DrawDebugInfo(const TRectangle& rc, const TVector2& origin);
-	virtual void PostRender();
+	virtual void PostRender() {} // FUNCTION: SHH 0x1011bbc0
 };
 
 inline TTypeInfoPrim TConsoleDebugDisplay::GetRTTI()
