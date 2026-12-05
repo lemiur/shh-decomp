@@ -6,7 +6,7 @@ struct TScriptMessage
 	int m_MessageId;
 	int m_Size;
 	TScriptMessage(int MessageId, int Size) : m_MessageId(MessageId), m_Size(Size) {}
-	TScriptMessage() : m_MessageId(-1), m_Size(sizeof(TScriptMessage)) {}
+	TScriptMessage() : m_MessageId(0), m_Size(0) {}
 };
 
 struct TFloatMessage : public TScriptMessage
@@ -68,6 +68,14 @@ struct TVectorMessage : public TScriptMessage
 		: TScriptMessage(messageID, sizeof(TVectorMessage)), m_value(value)
 	{
 	}
+};
+
+struct TGrabPickupMessage : public TScriptMessage
+{
+	bool m_bSuccessful;
+	bool m_bDelete;
+	bool m_bTestOnly;
+	TGrabPickupMessage() : m_bSuccessful(false), m_bDelete(false), m_bTestOnly(false) {} // shv_scriptmessage.h:308
 };
 
 #endif

@@ -2095,6 +2095,7 @@ void char_script_Alex::Melee_OfferDefenses() // FUNCTION: SHH 0x108ca090
 
 
 // Compiler-generated in this object:
+// FUNCTION: SHH 0x108cbf10 ??0TScriptState@scripting@@QAE@PBDIH@Z
 // FUNCTION: SHH 0x108cbfe0 ??_ETScriptState@scripting@@UAEPAXI@Z
 // STUB: SHH 0x108cc0a0 ??1TNavCamMessage@@QAE@XZ
 // FUNCTION: SHH 0x108cc300 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Alex@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
@@ -2133,6 +2134,8 @@ template void TScriptState_lookat<char_script_Alex>::Enter();
 template void TScriptState_lookat<char_script_Alex>::Exit();
 // FUNCTION: SHH 0x108cc4f0 ?SetAnim@?$TScriptState_lookat@Uchar_script_Alex@@@@UAEXXZ
 template void TScriptState_lookat<char_script_Alex>::SetAnim();
+// FUNCTION: SHH 0x108cc530 ?ScoreControl@?$TScriptState_lookat@Uchar_script_Alex@@@@UAE_NXZ
+template bool TScriptState_lookat<char_script_Alex>::ScoreControl();
 // FUNCTION: SHH 0x108cc680 ?ExecuteNavigation@?$TScriptState_lookat@Uchar_script_Alex@@@@UAEXM@Z
 template void TScriptState_lookat<char_script_Alex>::ExecuteNavigation(float);
 // FUNCTION: SHH 0x108cc6a0 ?ExecuteMoves@?$TScriptState_lookat@Uchar_script_Alex@@@@UAEXM@Z
@@ -2143,18 +2146,38 @@ template void TScriptState_lookat<char_script_Alex>::DuringCommitted(float);
 template TScriptState_lookat<char_script_Alex>::TScriptState_lookat(char_script_Alex*);
 // FUNCTION: SHH 0x108cc6e0 ?Init@?$TScriptState_stalk@Uchar_script_Alex@@@@UAEXXZ
 template void TScriptState_stalk<char_script_Alex>::Init();
+// FUNCTION: SHH 0x108cc700 ?Enter@?$TScriptState_stalk@Uchar_script_Alex@@@@UAEXXZ
+template void TScriptState_stalk<char_script_Alex>::Enter();
+// FUNCTION: SHH 0x108cc810 ?Exit@?$TScriptState_stalk@Uchar_script_Alex@@@@UAEXXZ
+template void TScriptState_stalk<char_script_Alex>::Exit();
+// FUNCTION: SHH 0x108cce10 ?ExecuteNavigation@?$TScriptState_stalk@Uchar_script_Alex@@@@UAEXM@Z
+template void TScriptState_stalk<char_script_Alex>::ExecuteNavigation(float);
 // FUNCTION: SHH 0x108cd410 ?DuringCommitted@?$TScriptState_stalk@Uchar_script_Alex@@@@UAEXM@Z
 template void TScriptState_stalk<char_script_Alex>::DuringCommitted(float);
 // FUNCTION: SHH 0x108cf240 ??_G?$TScriptState_stalk@Uchar_script_Alex@@@@UAEPAXI@Z
 template TScriptState_stalk<char_script_Alex>::TScriptState_stalk(char_script_Alex*);
 // FUNCTION: SHH 0x108cd450 ?Init@?$TScriptState_precision@Uchar_script_Alex@@@@UAEXXZ
 template void TScriptState_precision<char_script_Alex>::Init();
+// FUNCTION: SHH 0x108cd470 ?Enter@?$TScriptState_precision@Uchar_script_Alex@@@@UAEXXZ
+template void TScriptState_precision<char_script_Alex>::Enter();
+// FUNCTION: SHH 0x108cd5e0 ?Exit@?$TScriptState_precision@Uchar_script_Alex@@@@UAEXXZ
+template void TScriptState_precision<char_script_Alex>::Exit();
+// FUNCTION: SHH 0x108cd730 ?SetAnim@?$TScriptState_precision@Uchar_script_Alex@@@@UAEXXZ
+template void TScriptState_precision<char_script_Alex>::SetAnim();
+// FUNCTION: SHH 0x108cdef0 ?DuringCommitted@?$TScriptState_precision@Uchar_script_Alex@@@@UAEXM@Z
+template void TScriptState_precision<char_script_Alex>::DuringCommitted(float);
 // FUNCTION: SHH 0x108cded0 ?ExecuteMoves@?$TScriptState_precision@Uchar_script_Alex@@@@UAEXM@Z
 template void TScriptState_precision<char_script_Alex>::ExecuteMoves(float);
 // FUNCTION: SHH 0x108cf280 ??_G?$TScriptState_precision@Uchar_script_Alex@@@@UAEPAXI@Z
 template TScriptState_precision<char_script_Alex>::TScriptState_precision(char_script_Alex*);
 // FUNCTION: SHH 0x108cdfa0 ?Init@?$TScriptState_investigation@Uchar_script_Alex@@@@UAEXXZ
 template void TScriptState_investigation<char_script_Alex>::Init();
+// FUNCTION: SHH 0x108cdfc0 ?Enter@?$TScriptState_investigation@Uchar_script_Alex@@@@UAEXXZ
+template void TScriptState_investigation<char_script_Alex>::Enter();
+// FUNCTION: SHH 0x108ce0a0 ?Exit@?$TScriptState_investigation@Uchar_script_Alex@@@@UAEXXZ
+template void TScriptState_investigation<char_script_Alex>::Exit();
+// FUNCTION: SHH 0x108ce180 ?SetAnim@?$TScriptState_investigation@Uchar_script_Alex@@@@UAEXXZ
+template void TScriptState_investigation<char_script_Alex>::SetAnim();
 // FUNCTION: SHH 0x108ce250 ?ScoreControl@?$TScriptState_investigation@Uchar_script_Alex@@@@UAE_NXZ
 template bool TScriptState_investigation<char_script_Alex>::ScoreControl();
 // FUNCTION: SHH 0x108ce270 ?ExecuteNavigation@?$TScriptState_investigation@Uchar_script_Alex@@@@UAEXM@Z

@@ -124,7 +124,7 @@ struct TAIAttributes
 	void Set_ActionSetName(const char* actionSetName); // aiattributes.h:203
 	void Set_TargetActionSetName(const char* actionSetName); // aiattributes.h:204
 	void Set_ActivitySetName(const char* activitySetName); // aiattributes.h:205
-	int Get_AttributeSetID(); // aiattributes.h:207
+	int Get_AttributeSetID() { return m_nCharacterSetHash; } // aiattributes.h:207
 	float Get_InitialAlpha(); // aiattributes.h:209
 	void Set_InitialAlpha(float);
 	float Get_InitialBeta(); // aiattributes.h:211
