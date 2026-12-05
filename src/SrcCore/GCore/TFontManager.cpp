@@ -3,7 +3,7 @@
 #include "TXMLPropertyFormatter.hpp"
 #include "StdMem_Track.h"
 #include "StdString.h"
-
+#include "XMLDataLoader.h"
 struct TFontCharacterSerializer
 {
 	TFontCharacterSerializer();
@@ -13,8 +13,8 @@ struct TFontCharacterSerializer
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-
-
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/Engine/eGraphics/material/RndTexture.h"
 void TFontRenderParams::Initialize() // FUNCTION: SHH 0x107e2190
 {
 	startColor = TColor(255, 255, 255, 255);
@@ -104,18 +104,18 @@ TFontCharacter* TFontCharacterSerializer::operator()(TXMLPropertyFormatter& f, c
 
 
 
-TFont::TFont(const TString& fontName) // STUB: SHH 0x107e25f0
+TFont::TFont(const TString& fontName) : m_pFontTexture(0), m_textureHeight(0), m_textureWidth(0), m_loadCount(0) // FUNCTION: SHH 0x107e25f0
 {
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	TFileName path(TString("interface\\fonts\\%s", *fontName));
+	path.SetExt("xml");
+	TString tempFontName(fontName);
+	tempFontName.Path_StripPath();
+	m_fontName = TIDString(tempFontName);
 
-	// statement
-	// statement
+	LoadTexture(path.GetFullFilePath());
+	LoadResource(path.GetFullFilePath());
 
-	// statement
+	CreateHashTable(path.GetFullFilePath());
 }
 
 
@@ -138,57 +138,57 @@ void TFont::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107e2890 
 	f.XML_ElementInstanceList(TFontCharacterSerializer(), m_dCharacterList, INT_MAX);
 }
 
-void TFont::LoadTexture(const TString& textureFile) // STUB: SHH 0x107e2950
+void TFont::LoadTexture(const TString& textureFile) // FUNCTION: SHH 0x107e2950
 {
-	// statement
+	m_pFontTexture = static_cast<TRndTexture*>(IStandard->base.pIF->pRes->Lock(textureFile, RESOURCETYPE_TEXTURE, 0));
 
-	// statement
+	if (!m_pFontTexture)
+	{
+		Warning(WARNING_Design, TString("Font %s texture does not exist", *textureFile));
+		return;
+	}
 
-	// statement
-
-
-
-	// statement
-	// statement
+		m_textureWidth = m_pFontTexture->Width();
+		m_textureHeight = m_pFontTexture->Height();
 }
 
-void TFont::LoadResource(const TString& resourceFile) // STUB: SHH 0x107e2ab0
+void TFont::LoadResource(const TString& resourceFile) // FUNCTION: SHH 0x107e2ab0
 {
 
-	// statement
-	// statement
-	// statement
-	// statement
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(resourceFile, RESOURCETYPE_BINARY_XML))
+		IStandard->base.pIF->pRes->PreCache(resourceFile, RESOURCETYPE_BINARY_XML, 0);
+	else
+		IStandard->base.pIF->pRes->PreCache(resourceFile, RESOURCETYPE_XML, 0);
 
-	// statement
+	TXMLDataLoader::XML_Deserialize("TNextGenFont", *this, resourceFile, true);
 
-	// statement
+	for (int i = 0, maxLength = m_dCharacterList.Length(); i < maxLength; ++i)
 
-	// statement
+		m_dCharacterList[i]->CreateUVs((float)GetTextureWidth(), (float)GetTextureHeight());
 
 }
 
-void TFont::CreateHashTable(const TString& resourceFile) // STUB: SHH 0x107e2ce0
+void TFont::CreateHashTable(const TString& resourceFile) // FUNCTION: SHH 0x107e2ce0
 {
-	// statement
+	int length = m_dCharacterList.Length();
 
-	// statement
+	if (length < 1)
+	{
+		Warning(WARNING_Design, TString("Font %s resource file does not exist", *resourceFile));
+		return;
+	}
 
-	// statement
+	for (int i = 0; i < length; ++i)
+	{
 
+		if (m_dCharacterList[i]->GetCharacter() == ' ')
+			continue;
 
+		int hashIndex = m_dCharacterList[i]->GetHashIndex();
+		m_dCharacterListHashTable[hashIndex].Add(m_dCharacterList.At(i));
+	}
 
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
+	m_dCharacterList.Clear();
 }
 
 
@@ -685,3 +685,7 @@ template void TXMLPropertyFormatter::Serialize<TFont>(char const*, TFont&, TArch
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TFont>(char const*, TFont&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x107e9280 ??$Deserialize@UTFont@@@TXMLPropertyFormatter@@AAEXPBDAAUTFont@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TFont>(char const*, TFont&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x107e5b00 ??$XML_Deserialize@UTFont@@@TXMLDataLoader@@SA_NPBDAAUTFont@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x107e77a0 ??$XML_DeserializeDelegate@UTFont@@@TXMLDataLoader@@SA_NPBDAAUTFont@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x107e7cd0 ??$XML_SerializeBinaryOnlyIfNeeded@UTFont@@@TXMLDataLoader@@SAXAAUTFont@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x107e8040 ??4TFont@@QAEAAU0@ABU0@@Z

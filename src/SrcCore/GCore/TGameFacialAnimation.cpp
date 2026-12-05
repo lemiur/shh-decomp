@@ -62,18 +62,18 @@ TPhonemeInfo TGameFacialAnimation::m_phonemeInfo[256];
 
 
 
-void TGameFacialAnimation::PreCache() // STUB: SHH 0x10872eb0 // retail passes each TFileName temporary by address with no reference copies (an implicit conversion), which the TIDString overload of PreCache makes ambiguous here
+void TGameFacialAnimation::PreCache() // STUB: SHH 0x10872eb0 // retail keeps pIF in a temporary and reads pRes at each PreCache call; the inline Res() reads pRes first
 {
-	IStandard->base.pIF->pRes->PreCache(TFileName("VisemeMapping.csv", LOWERCASE), RESOURCETYPE_CSVFILE, 0);
+	IStandard->base.pIF->Res()->PreCache("VisemeMapping.csv", RESOURCETYPE_CSVFILE, 0);
 
 
-	bool bBinaryXML = IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists("EmotionSystem", RESOURCETYPE_BINARY_XML);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists("EmotionSystem", RESOURCETYPE_BINARY_XML))
 
-	if (bBinaryXML)
-		IStandard->base.pIF->pRes->PreCache(TFileName("EmotionSystem", LOWERCASE), RESOURCETYPE_BINARY_XML, 0);
+		IStandard->base.pIF->Res()->PreCache("EmotionSystem", RESOURCETYPE_BINARY_XML, 0);
+
 	else
 
-		IStandard->base.pIF->pRes->PreCache(TFileName("EmotionSystem", LOWERCASE), RESOURCETYPE_XML, 0);
+		IStandard->base.pIF->Res()->PreCache("EmotionSystem", RESOURCETYPE_XML, 0);
 
 }
 
