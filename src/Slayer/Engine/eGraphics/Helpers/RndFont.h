@@ -68,7 +68,7 @@ public:
 	static bool DrawStringAbsoluteList(float x, float y, int yDelta, const unsigned short** string, int nString, TColor, float, float, int, int); // rndfont.cpp:803
 	static bool DrawASCIIStringAbsolute(float x, float y, const char* string, const TColor& color, float scaleX, float scaleY, int nChars, int renderList); // rndfont.cpp:814
 	static bool DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const char** string, int nString, TColor, float, float, int, int); // rndfont.cpp:820
-	static void DebugText(float x, float y, const char* szStr, TColor, float);
+	static void DebugText(float x, float y, const char* szStr, TColor color, float scale) { DrawASCIIStringAbsolute(x, y, szStr, color, scale, scale, -1, -1); }
 	static void DebugText3D(TRndCamera* pCamera, int nMessages, const char** messages, const TVector& position, const TRGBA& color); // rndfont.cpp:833
 	static void DebugText3D(TRndCamera* pCamera, const char* message, const TVector& position, const TRGBA& color);
 private:

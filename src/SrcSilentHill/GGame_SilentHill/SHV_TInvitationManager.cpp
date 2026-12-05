@@ -1,7 +1,7 @@
 #include "SHV_TInvitationManager.h"
+#include "../../SrcCore/GCore/IUIManager.h"
+#include "../../SrcCore/GCore/GObjects/GO.h"
 #include "StdDynArray.hpp"
-#include "StdSequenceOptimizers.hpp"
-
 TInvitationManager::TInvitationManager() // FUNCTION: SHH 0x10ea6c00
 {
 }
@@ -11,22 +11,22 @@ TInvitationManager::~TInvitationManager() // FUNCTION: SHH 0x10ea6c30
 	RemoveAll();
 }
 
-void TInvitationManager::Push(TIDString, float) // STUB: SHH 0x10ea6c90
+void TInvitationManager::Push(TIDString tidMessage, float disptime) // FUNCTION: SHH 0x10ea6c90
 {
-	// Pending the duplicate-message handling and display timing.
+	if (tidMessage.IsEmpty() || PushingTheSameTIDTwice(tidMessage))
+		return;
 
+	RemoveTopItemFromDisplay();
 
+	RemoveExpiredItems();
 
+	TInvitation newmsg;
+	newmsg.msg = tidMessage;
+	newmsg.disptime = disptime;
 
+	m_msgStack.Push(newmsg);
 
-
-
-
-
-
-
-
-
+	DisplayTopItem();
 }
 
 void TInvitationManager::Pop() // FUNCTION: SHH 0x10ea6db0
@@ -51,67 +51,71 @@ void TInvitationManager::Pop() // FUNCTION: SHH 0x10ea6db0
 
 
 
-void TInvitationManager::RemoveTopItemFromDisplay() // STUB: SHH 0x10ea6e30
+void TInvitationManager::RemoveTopItemFromDisplay() // FUNCTION: SHH 0x10ea6e30
 {
-	// Pending the UI call that clears the invitation prompt.
 
 
 
+	_UI::IUIManager* pUIManager = _UI::IUIManager::Instance();
 
-
-
-
-
-
-
+	if (m_msgStack.Length() && pUIManager)
+	{
+		if (m_msgStack.Top().disptime == 0.0 || (m_msgStack.Top().starttime + m_msgStack.Top().disptime) < TGO::GetTotalElapsedGameTimeWithPause())
+		{
+			int nRemaining = 10;
+			while (pUIManager->UntriggerTip(m_msgStack.Top().msg) && nRemaining > 0) --nRemaining;
+		}
+	}
 }
 
-void TInvitationManager::DisplayTopItem() // STUB: SHH 0x10ea6f00
+void TInvitationManager::DisplayTopItem() // STUB: SHH 0x10ea6f00 // 325/325 bytes (95.1%): FRAME -4 (sub esp 0x68 vs 0x6c), all instructions and referents match.
 {
-	// Pending the UI call that displays the invitation prompt.
 
 
 
+	_UI::IUIManager* pUIManager = _UI::IUIManager::Instance();
+
+	if (m_msgStack.Length() && pUIManager)
+	{
+		if (m_msgStack.Top().starttime > 0.0 && m_msgStack.Top().disptime > 0.0)
+			return;
 
 
+		pUIManager->TriggerTip(m_msgStack.Top().msg, m_msgStack.Top().disptime, false, 93);
 
-
-
-
-
-
-
-
-
-
-
-
+		TInvitation newtop = m_msgStack.Top();
+		newtop.starttime = TGO::GetTotalElapsedGameTimeWithPause();
+		m_msgStack.Pop();
+		m_msgStack.Push(newtop);
+	}
 }
 
-bool TInvitationManager::PushingTheSameTIDTwice(TIDString) // STUB: SHH 0x10ea7050
+bool TInvitationManager::PushingTheSameTIDTwice(TIDString newmsg) // FUNCTION: SHH 0x10ea7050
 {
-	// Pending the invitation message comparison and duplicate timing.
+	if (m_msgStack.Length())
+	{
+
+		if (newmsg == m_msgStack.Top().msg)
+			return true;
+	}
 	return false;
-
-
-
-
-
 }
 
-void TInvitationManager::RemoveExpiredItems() // STUB: SHH 0x10ea7150
+void TInvitationManager::RemoveExpiredItems() // FUNCTION: SHH 0x10ea7150
 {
-	// Pending the top-entry expiry and timing checks.
 
 
 
+	_UI::IUIManager* pUIManager = _UI::IUIManager::Instance();
 
 
-
-
-
-
-
+	if (m_msgStack.Length())
+	{
+		while (m_msgStack.Length() && m_msgStack.Top().disptime > 0.0 && (m_msgStack.Top().starttime + m_msgStack.Top().disptime) < TGO::GetTotalElapsedGameTimeWithPause())
+		{
+			m_msgStack.Pop();
+		}
+	}
 }
 
 void TInvitationManager::RemoveAll() // FUNCTION: SHH 0x10ea6df0
