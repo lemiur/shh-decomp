@@ -465,32 +465,32 @@ void IFXGroup::Attach_MeshToInstances(TGMMesh* pMeshInstance) // FUNCTION: SHH 0
 	}
 }
 
-void IFXGroup::Attach_Mesh(int nObjectID, const TIDString& meshName, TGMMesh* pMesh, bool bSetAttachmentType) // STUB: SHH 0x107b6be0 // Mesh attachment initialization and lookup are incomplete.
+void IFXGroup::Attach_Mesh(int nObjectID, const TIDString& meshName, TGMMesh* pMesh, bool bSetAttachmentType) // FUNCTION: SHH 0x107b6be0
 {
-	// TODO: reconstruct body
+	if (m_nObjectID == GetID())
+	{
+		Warning(WARNING_Programming, TString("Cannot attach a mesh (%s) to the group '%s' because this group already contains emitter mesh(s)!", meshName.ToCharPtr(), *m_GroupInstance.GetGroupName()));
+		return;
+	}
+
+	TGMMesh* pMeshToAttach = 0;
+	TGMMeshSpec* pMeshSpec = 0;
+	IObject* pAttachedTo = TGO::GetObject(nObjectID, false);
+	if (pMesh)
+	{
+		m_nObjectID = nObjectID;
+		pMeshToAttach = pMesh;
+		if (bSetAttachmentType)
+			m_aAttachmentType = EPT_MeshOrigin;
+	}
+	else if (pAttachedTo->Mesh_Get(pMeshSpec, pMeshToAttach))
+	{
+		m_nObjectID = nObjectID;
+	}
+
+	if (pMeshToAttach)
+		Attach_MeshToInstances(pMeshToAttach);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -841,10 +841,35 @@ void IFXGroup::Attach_Attachment(int nObjectID, const TIDString& strAttachmentNa
 	}
 }
 
-bool IFXGroup::Attach_Chunks(int nObjectID, const TArray<int>& dChunkArray) // STUB: SHH 0x107b70a0 // Chunk emission bindings and the instance update loop are incomplete.
+bool IFXGroup::Attach_Chunks(int nObjectID, const TArray<int>& dChunkArray) // FUNCTION: SHH 0x107b70a0
 {
-	// TODO: reconstruct body
-	return false;
+	if (m_nObjectID == GetID())
+	{
+		Warning(WARNING_Programming, TString("Cannot attach chunk meshes to the group '%s'!", *m_GroupInstance.GetGroupName()));
+		return false;
+	}
+	else
+	{
+		IObject* pObj = TGO::GetObject(nObjectID, false);
+		if (pObj)
+			Mtx_SetWorld(pObj->Mtx_GetWorld(), true);
+	}
+
+	m_dChunkArray.Clear();
+	m_dChunkArray = dChunkArray;
+	m_dEmissionArray.SetLength(dChunkArray.Length(), 0);
+
+	for (int i = 0, iTotal = m_GroupInstance.GetInstanceCount(); i < iTotal; ++i)
+	{
+		TFXInstance* pInstance = m_GroupInstance.GetInstance(i);
+		if (pInstance && pInstance->GetType() == FXPARTICLE)
+		{
+			static_cast<TFXParticleInstance*>(pInstance)->Attach_Chunks(&m_dEmissionArray);
+			m_aAttachmentType = EPT_Chunks;
+		}
+	}
+
+	return true;
 }
 
 bool IFXGroup::Attach_StripBindings(int nObjectID, const char* pszStripName, const char* pszBindingName, const TGObjectBind& aBinding) // STUB: SHH 0x107b7290 // Strip and binding resolution are incomplete.
