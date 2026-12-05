@@ -1,15 +1,15 @@
+// include: c:\slayer\PC
 #include "AIActionTargetCharacter.h"
-#include "GObjects/AI.h"
+#include "SrcCore/GCore/GObjects/AI.h"
 #include "AIWorkingMemory.h"
 #include "AITools.h"
 #include "AIMgr.h"
 #include "AIPathFinder.h"
 #include "AIBrain.h"
-
-
-
-
-
+#include "AIWeaponTools.h"
+#include "AITriggers.h"
+#include "AIEvents.h"
+#include <float.h>
 
 
 
@@ -131,106 +131,74 @@ void TAIActionTargetCharacter::ActivateAction(TAI* pAI, TAIWorldState& worldStat
 
 
 
-TAIWMFact* TAIActionTargetCharacter::FindValidTarget(TAI* pAI) // STUB: SHH 0x106816b0
+TAIWMFact* TAIActionTargetCharacter::FindValidTarget(TAI* pAI) // FUNCTION: SHH 0x106816b0
 {
 
 
-	// Recover the retail control flow and call sites.
+	if (!pAI)
+	{
+		return 0;
+	}
 
-	return 0;
 
 
 
 
 
+	float fBestConf = 0.0f;
 
+	float fClosestDistSqr = FLT_MAX;
+	const TArray<TAIWMFact*>& factList = pAI->GetWorkingMemory()->GetFactList();
+	TAIWMFact* pFact = 0;
+	TAIWMFact* pBestFact = 0;
+	TAIWMFact* pClosestFact = 0;
+	for (TAIWMFact* const* it = factList.Begin(); it != factList.End(); ++it)
+	{
+		pFact = *it;
 
+		if (pFact->IsDeleted())
+			continue;
 
+		if (pFact->GetFactType() != FACT_Character)
+			continue;
 
+		unsigned int hObject = pFact->GetTargetObject();
+		TVector vObjectPos;
+		TAITools::GetObjectPosition(hObject, vObjectPos);
 
+		if (TAITools::ObjectIsDead(hObject))
+			continue;
 
+		if (!TAITools::ShouldAttack(pAI, hObject, false))
+			continue;
 
+		if (!TAIWeaponTools::CanShoot(pAI) && !TAITools::CanMoveTo(pAI, vObjectPos, 6.0f))
+			continue;
 
+		float fConf = pFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus);
+		if (fConf <= 0.1f)
+			continue;
 
+		float fDistSqr = (vObjectPos - pAI->GetPosition()).LengthSquared();
+		if (fDistSqr < fClosestDistSqr)
+		{
+			fClosestDistSqr = fDistSqr;
+			pClosestFact = pFact;
+		}
 
+		if (fConf >= fBestConf)
+		{
+			fBestConf = fConf;
+			pBestFact = pFact;
+		}
+	}
 
+	if (pBestFact && pClosestFact && pBestFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus) == pClosestFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus))
+	{
+		pBestFact = pClosestFact;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pBestFact;
 }
 
 
@@ -242,52 +210,85 @@ TAIWMFact* TAIActionTargetCharacter::FindValidTarget(TAI* pAI) // STUB: SHH 0x10
 
 
 
-void TAIActionTargetCharacter::TargetCharacter(TAI* pAI, TAIWMFact* pFact) // STUB: SHH 0x10681900
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TAIActionTargetCharacter::TargetCharacter(TAI* pAI, TAIWMFact* pFact) // FUNCTION: SHH 0x10681900
 {
 
 
-	// Recover the retail control flow and call sites.
+	if (!pAI)
+		return;
+
+
+
+	float fCurTime = TAITools::GetElapsedTime();
+	unsigned int hTarget = pFact->GetTargetObject();
+
+
+
+	ASSERTMSG( TAITools::GetCharacterObject( hTarget ), "TAIActionTargetCharacter::TargetCharacter(): The target object is not a character." );
 
 
 
 
 
+	if (m_bRecordFirstThreat && pAI->GetBrain()->Get_TargetFirstThreatTime() == 0.0f)
+	{
+		pAI->GetBrain()->Set_TargetFirstThreatTime(fCurTime);
+		pAI->GetEvents()->HandleEvent(AIEVENT_FirstThreatDetected, (void*)hTarget);
+	}
 
 
 
 
 
+	if (pAI->GetBrain()->Get_TargetObject() != hTarget || pAI->GetBrain()->Get_TargetType() != TARGET_Character)
+	{
+		pAI->GetBrain()->Set_TargetChangeTime(fCurTime);
+		pAI->GetBrain()->Set_PreviousTargetObject(pAI->GetBrain()->Get_TargetObject());
+		pAI->GetBrain()->Set_TargetObject(hTarget);
+		pAI->GetBrain()->Set_SelectAction(true);
+		pAI->GetBrain()->Set_Awareness(AWARE_Alert);
+	}
 
 
+	pAI->GetBrain()->Set_TargetType(TARGET_Character);
+
+	pAI->GetBrain()->Set_TargetPosition(pFact->GetPos());
+	pAI->GetBrain()->Set_TargetTrackFlags(0);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pAI->GetWorldState()->SetWSProp(WSK_TargetIsDead, 0, WST_Int, 0);
 
 }
 
