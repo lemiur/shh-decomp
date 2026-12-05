@@ -5,11 +5,11 @@
 #include "AITools.h"
 #include "AIWeaponTools.h"
 #include "AIWorkingMemory.h"
-
-
-
-
-
+#include "AISensorMgr.h"
+#include "AISensorSeeCharacter.h"
+#include "AIMgr.h"
+#include "AIPathFinder.h"
+#include "AIStateGoto.h"
 
 
 
@@ -105,53 +105,53 @@ void TAIActionSearch::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldSt
 
 void TAIActionSearch::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x1067f210
 {
-	// Recover the activation and state-machine calls.
+	Parent::ActivateAction(pAI, worldState);
 
 
 
+	pAI->SetState(STATE_Goto);
+	TAIStateGoto* pGoto = static_cast<TAIStateGoto*>(pAI->GetActiveState(STATE_Goto));
+
+	if (pGoto)
+	{
+		pGoto->SetDistanceThreshold(24.0f);
 
 
 
+		TAIWMFact factTaskQuery;
+		factTaskQuery.SetFactType(FACT_Task, 1.0f);
+		factTaskQuery.SetTaskType(TASK_Search, 1.0f);
+		TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factTaskQuery);
+		if (pFact && pFact->IsSet(TAIWMFact::FACTMASK_Position))
+		{
+			pGoto->SetDestPosition(pFact->GetPos(), TVector::ZERO, false);
+
+			if (pAI->GetBrain()->Get_TargetVisibleFromEye())
+			{
+				pAI->GetBrain()->Set_MovementUrgency(MOVEURGENCY_None);
+			}
+
+			if (pFact->IsSet(TAIWMFact::FACTMASK_Index))
+			{
+				pAI->GetBrain()->Set_MovementUrgency((EAIMoveUrgency)pFact->GetIndex());
+			}
+		}
+		else
+		{
 
 
+			pGoto->SetDestPosition(pAI->GetBrain()->Get_TargetPosition(), TVector::ZERO, false);
 
+			if (pAI->GetBrain()->Get_Awareness() >= AWARE_Alert)
+			{
+				pAI->GetBrain()->Set_MovementUrgency(MOVEURGENCY_Run);
+			}
+		}
 
+		pAI->GetBrain()->Set_HeadTrackTarget(true);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		SetSearchTarget(pAI, pAI->GetBrain()->Get_TargetObject());
+	}
 
 }
 
@@ -167,62 +167,62 @@ bool TAIActionSearch::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worl
 {
 
 
-	// Recover the condition checks and early returns.
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
+
+
+
+
+	TAIWMFact factTaskQuery;
+	factTaskQuery.SetFactType(FACT_Task, 1.0f);
+	factTaskQuery.SetTaskType(TASK_Search, 1.0f);
+	TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factTaskQuery);
+	TVector vDestPos;
+
+	if (pFact && pFact->IsSet(TAIWMFact::FACTMASK_Position))
+	{
+		vDestPos = pFact->GetPos();
+	}
+	else
+	{
+		vDestPos = pAI->GetBrain()->Get_TargetPosition();
+	}
+
+
+
+	if (TAITools::DistanceWithinThreshold(pAI, vDestPos, pAI->GetPosition(), 24.0f))
+	{
+
+		if (pFact)
+			ClearSearchTask(pAI, pFact);
+		return false;
+	}
+
+
+
+	if (!pFact && pAI->GetBrain()->Get_AggressionLevelName() == PASSIVE_ID && pAI->GetCurrentHint(true))
+	{
+		return false;
+	}
+
+
+
+	if (TAITools::CanMoveTo(pAI, vDestPos, 6.0f) && TAIMgr::GetPathFinder()->HasPath(pAI, vDestPos, PATHTYPE_INVALID))
+	{
+		return true;
+	}
+	if (pFact)
+	{
+
+
+
+
+		ClearSearchTask(pAI, pFact);
+	}
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -333,12 +333,12 @@ void TAIActionSearch::ClearSearchTask(TAI* pAI, TAIWMFact* pFact) // FUNCTION: S
 void TAIActionSearch::SetSearchTarget(TAI* pAI, unsigned int hTarget) // STUB: SHH 0x1067f980
 {
 
-	// Recover the retail control flow and call sites.
+	TAISensorSeeCharacter* pSensor = static_cast<TAISensorSeeCharacter*>(pAI->GetSensorMgr()->FindSensor(SENSORTYPE_SeeCharacter));
 
-
-
-
-
+	if (pSensor)
+	{
+		pSensor->SetForceNoCacheObject(hTarget);
+	}
 }
 
 

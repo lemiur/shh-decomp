@@ -2,12 +2,12 @@
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
 #include "AIDatabase.h"
-
-
-
-
-
-
+#include "AIBrain.h"
+#include "AISensorMgr.h"
+#include "AISensorSeeCharacter.h"
+#include "AIWorldState.h"
+#include "AITools.h"
+#include "IAIHint.h"
 
 
 
@@ -78,48 +78,48 @@ bool TAIActionPeekFromHint::ValidateContextPreconditions(TAI* pAI, TAIWorldState
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
 
 
+	TAIWorldStateProperty* pWSProp = pAI->GetWorldState()->GetWSProp(WSK_AtNode);
+	if (!pWSProp)
+	{
+		return false;
+	}
 
-
-
-
-
-
-
-
-
-
-
+	IAIHint* pHint = static_cast<IAIHint*>(TAITools::GetObject(pWSProp->m_hWSValue));
+	if (!pHint)
+	{
+		return false;
+	}
 
 
 
 
+	if (m_pActionRecord->eHintType != HINTTYPE_INVALID && pHint->GetHintType() != m_pActionRecord->eHintType)
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_HintUsageInfo().m_coverFlags)
+	{
+		return false;
+	}
 
 
 
+	if (!AtValidHint(pAI, 0, m_pActionRecord->eHintType, true, TACTICS_Standard))
+	{
+		return false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 
 }
 
@@ -183,22 +183,22 @@ void TAIActionPeekFromHint::ActivateAction(TAI* pAI, TAIWorldState& worldState) 
 {
 
 
-	// Recover the activation and state-machine calls.
+	RefreshHintFlags(pAI);
+
+
+
+	pAI->SetState(STATE_Sequence);
 
 
 
 
+	TAISensorSeeCharacter* pSensor = static_cast<TAISensorSeeCharacter*>(pAI->GetSensorMgr()->FindSensor(SENSORTYPE_SeeCharacter));
+	if (pSensor)
+	{
+		pSensor->SetForceNoCacheObject(pAI->GetBrain()->Get_TargetObject());
+	}
 
-
-
-
-
-
-
-
-
-
-
+	Parent::ActivateAction(pAI, worldState);
 }
 
 
@@ -211,16 +211,16 @@ void TAIActionPeekFromHint::ActivateAction(TAI* pAI, TAIWorldState& worldState) 
 
 void TAIActionPeekFromHint::DeactivateAction(TAI* pAI) // STUB: SHH 0x1067e4a0
 {
-	// Recover the activation and state-machine calls.
+	Parent::DeactivateAction(pAI);
 
 
 
 
-
-
-
-
-
+	TAISensorSeeCharacter* pSensor = static_cast<TAISensorSeeCharacter*>(pAI->GetSensorMgr()->FindSensor(SENSORTYPE_SeeCharacter));
+	if (pSensor)
+	{
+		pSensor->SetForceNoCacheObject(0);
+	}
 }
 
 
