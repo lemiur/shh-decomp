@@ -1875,119 +1875,139 @@ void ICharacter::InitCharacterAndCombatBounds() // STUB: SHH 0x1056d570
 
 }
 
-void ICharacter::SetCombatBoundRadius(float radius) // STUB: SHH 0x1056e010
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ICharacter::SetCombatBoundRadius(float radius) // FUNCTION: SHH 0x1056e010
 {
+	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
+		(!m_bUsingSecondaryCombatHandle && !BoundInWorld(m_characterBoundHandle)) ||
+		m_combatBoundType == BOUND_TYPE_INVALID || m_combatBoundType == BOUND_TYPE_NONE)
+		return;
 
+	ASSERTMSG((radius>0), "Combat bound radius must be greater than 0");
 
+	TVector ep1, ep2;
+	if (m_bUsingSecondaryCombatHandle)
+	{
+		ep1 = GetBoundEndPoint1(m_combatBoundSecondaryHandle);
+		ep2 = GetBoundEndPoint2(m_combatBoundSecondaryHandle);
+		RemoveBoundFromWorld(m_combatBoundSecondaryHandle);
+		DestroyBound(m_combatBoundSecondaryHandle);
+	}
+	else
+	{
+		ep1 = GetBoundEndPoint1(m_combatBoundHandle);
+		ep2 = GetBoundEndPoint2(m_combatBoundHandle);
+		RemoveBoundFromWorld(m_combatBoundHandle);
+	}
 
+	if (m_combatBoundType == BOUND_TYPE_CYLINDER)
+	{
+		m_combatBoundSecondaryHandle = CreateBoundToOffsetCharacterProxyBoundCylinder(false, radius, ep1, ep2, TVector::ZERO);
+	}
+	else
+	{
+		m_combatBoundSecondaryHandle = CreateBoundToOffsetCharacterProxyBoundCapsule(false, radius, ep1, ep2, TVector::ZERO);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	AddBoundToWorld(m_combatBoundSecondaryHandle);
+	m_bUsingSecondaryCombatHandle = true;
 }
 
-void ICharacter::SetCombatBound(const TVector& ep1, const TVector& ep2, float radius) // STUB: SHH 0x1056e2f0
+void ICharacter::SetCombatBound(const TVector& ep1, const TVector& ep2, float radius) // FUNCTION: SHH 0x1056e2f0
 {
+	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
+		(!m_bUsingSecondaryCombatHandle && !BoundInWorld(m_characterBoundHandle)) ||
+		m_combatBoundType == BOUND_TYPE_INVALID || m_combatBoundType == BOUND_TYPE_NONE)
+		return;
 
+	ASSERTMSG((radius>0), "Combat bound radius must be greater than 0");
 
+	if (m_bUsingSecondaryCombatHandle)
+	{
+		RemoveBoundFromWorld(m_combatBoundSecondaryHandle);
+		DestroyBound(m_combatBoundSecondaryHandle);
+	}
+	else
+	{
+		RemoveBoundFromWorld(m_combatBoundHandle);
+	}
 
+	if (m_combatBoundType == BOUND_TYPE_CYLINDER)
+	{
+		m_combatBoundSecondaryHandle = CreateBoundToOffsetCharacterProxyBoundCylinder(false, radius, ep1, ep2, TVector::ZERO);
+	}
+	else
+	{
+		m_combatBoundSecondaryHandle = CreateBoundToOffsetCharacterProxyBoundCapsule(false, radius, ep1, ep2, TVector::ZERO);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	AddBoundToWorld(m_combatBoundSecondaryHandle);
+	m_bUsingSecondaryCombatHandle = true;
 }
 
-void ICharacter::SetCombatBound(float height, float radius, bool useOldRadius) // STUB: SHH 0x1056e4d0
+void ICharacter::SetCombatBound(float height, float radius, bool useOldRadius) // FUNCTION: SHH 0x1056e4d0
 {
+	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
+		(!m_bUsingSecondaryCombatHandle && !BoundInWorld(m_characterBoundHandle)) ||
+		m_combatBoundType == BOUND_TYPE_INVALID || m_combatBoundType == BOUND_TYPE_NONE)
+		return;
 
+	if (useOldRadius && m_bUsingSecondaryCombatHandle)
+	{
+		radius = GetBoundRadius(m_combatBoundSecondaryHandle);
+	}
+	else if (useOldRadius && !m_bUsingSecondaryCombatHandle)
+	{
+		radius = GetBoundRadius(m_combatBoundHandle);
+	}
 
+	ASSERTMSG((radius>0), "Combat bound radius must be greater than 0");
 
+	if (m_bUsingSecondaryCombatHandle)
+	{
+		RemoveBoundFromWorld(m_combatBoundSecondaryHandle);
+		DestroyBound(m_combatBoundSecondaryHandle);
+	}
+	else
+	{
+		RemoveBoundFromWorld(m_combatBoundHandle);
+	}
 
+	TVector ep1, ep2;
+	if (m_combatBoundType == BOUND_TYPE_CYLINDER)
+	{
+		ep1.Set(0.0f, 0.0f, 0.0f);
+		ep2.Set(0.0f, height, 0.0f);
+		m_combatBoundSecondaryHandle = CreateBoundToOffsetCharacterProxyBoundCylinder(false, radius, ep1, ep2, TVector::ZERO);
+	}
+	else
+	{
+		ep1.Set(0.0f, radius, 0.0f);
+		ep2.Set(0.0f, height - radius, 0.0f);
+		m_combatBoundSecondaryHandle = CreateBoundToOffsetCharacterProxyBoundCapsule(false, radius, ep1, ep2, TVector::ZERO);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	AddBoundToWorld(m_combatBoundSecondaryHandle);
+	m_bUsingSecondaryCombatHandle = true;
 }
 
 void ICharacter::CombatBound_Scale(float scaleRadius, float scaleHeight) // STUB: SHH 0x1056e7e0
@@ -2050,118 +2070,118 @@ void ICharacter::ResetCombatBound() // FUNCTION: SHH 0x1056eb80
 	}
 }
 
-void ICharacter::SetPrimaryBoundRadius(float radius) // STUB: SHH 0x1056ec50
+void ICharacter::SetPrimaryBoundRadius(float radius) // FUNCTION: SHH 0x1056ec50
 {
+	if (!m_worldCollisionRep ||
+		(m_bUsingSecondaryCharacterHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
+		(!m_bUsingSecondaryCharacterHandle && !BoundInWorld(m_characterBoundHandle)))
+		return;
 
+	ASSERTMSG((radius>0), "Character bound radius must be greater than 0");
 
+	TVector ep1, ep2;
+	if (m_bUsingSecondaryCharacterHandle)
+	{
+		ep1 = GetBoundEndPoint1(m_characterBoundSecondaryHandle);
+		ep2 = GetBoundEndPoint2(m_characterBoundSecondaryHandle);
+		RemoveBoundFromWorld(m_characterBoundSecondaryHandle);
+		DestroyBound(m_characterBoundSecondaryHandle);
+	}
+	else
+	{
+		ep1 = GetBoundEndPoint1(m_characterBoundHandle);
+		ep2 = GetBoundEndPoint2(m_characterBoundHandle);
+		RemoveBoundFromWorld(m_characterBoundHandle);
+	}
 
+	if (m_characterBoundType == BOUND_TYPE_CYLINDER)
+	{
+		m_characterBoundSecondaryHandle = CreateBoundToOffsetCharacterProxyBoundCylinder(true, radius, ep1, ep2, TVector::ZERO);
+	}
+	else
+	{
+		m_characterBoundSecondaryHandle = CreateBoundToOffsetCharacterProxyBoundCapsule(true, radius, ep1, ep2, TVector::ZERO);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	AddBoundToWorld(m_characterBoundSecondaryHandle);
+	m_bUsingSecondaryCharacterHandle = true;
 }
 
-void ICharacter::SetPrimaryBound(const TVector& ep1, const TVector& ep2, float radius) // STUB: SHH 0x1056ef10
+void ICharacter::SetPrimaryBound(const TVector& ep1, const TVector& ep2, float radius) // FUNCTION: SHH 0x1056ef10
 {
+	if (!m_worldCollisionRep ||
+		(m_bUsingSecondaryCharacterHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
+		(!m_bUsingSecondaryCharacterHandle && !BoundInWorld(m_characterBoundHandle)))
+		return;
 
+	ASSERTMSG((radius>0), "Character bound radius must be greater than 0");
 
+	if (m_bUsingSecondaryCharacterHandle)
+	{
+		RemoveBoundFromWorld(m_characterBoundSecondaryHandle);
+		DestroyBound(m_characterBoundSecondaryHandle);
+	}
+	else
+	{
+		RemoveBoundFromWorld(m_characterBoundHandle);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_characterBoundType == BOUND_TYPE_CYLINDER)
+	{
+		m_characterBoundSecondaryHandle = CreateBoundToOffsetCharacterProxyBoundCylinder(true, radius, ep1, ep2, TVector::ZERO);
+	}
+	else
+	{
+		m_characterBoundSecondaryHandle = CreateBoundToOffsetCharacterProxyBoundCapsule(true, radius, ep1, ep2, TVector::ZERO);
+	}
+	AddBoundToWorld(m_characterBoundSecondaryHandle);
+	m_bUsingSecondaryCharacterHandle = true;
 }
 
-void ICharacter::SetPrimaryBound(float height, float radius, bool useOldRadius) // STUB: SHH 0x1056f0d0
+void ICharacter::SetPrimaryBound(float height, float radius, bool useOldRadius) // FUNCTION: SHH 0x1056f0d0
 {
+	if (!m_worldCollisionRep ||
+		(m_bUsingSecondaryCharacterHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
+		(!m_bUsingSecondaryCharacterHandle && !BoundInWorld(m_characterBoundHandle)))
+		return;
 
+	if (useOldRadius && m_bUsingSecondaryCharacterHandle)
+	{
+		radius = GetBoundRadius(m_characterBoundSecondaryHandle);
+	}
+	else if (useOldRadius && !m_bUsingSecondaryCharacterHandle)
+	{
+		radius = GetBoundRadius(m_characterBoundHandle);
+	}
 
+	ASSERTMSG((radius>0), "Character bound radius must be greater than 0");
 
+	if (m_bUsingSecondaryCharacterHandle)
+	{
+		RemoveBoundFromWorld(m_characterBoundSecondaryHandle);
+		DestroyBound(m_characterBoundSecondaryHandle);
+	}
+	else
+	{
+		RemoveBoundFromWorld(m_characterBoundHandle);
+	}
 
+	TVector ep1, ep2;
+	if (m_characterBoundType == BOUND_TYPE_CYLINDER)
+	{
+		ep1.Set(0.0f, 0.0f, 0.0f);
+		ep2.Set(0.0f, height, 0.0f);
+		m_characterBoundSecondaryHandle = CreateBoundToOffsetCharacterProxyBoundCylinder(true, radius, ep1, ep2, TVector::ZERO);
+	}
+	else
+	{
+		ep1.Set(0.0f, radius, 0.0f);
+		ep2.Set(0.0f, height - radius, 0.0f);
+		m_characterBoundSecondaryHandle = CreateBoundToOffsetCharacterProxyBoundCapsule(true, radius, ep1, ep2, TVector::ZERO);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	AddBoundToWorld(m_characterBoundSecondaryHandle);
+	m_bUsingSecondaryCharacterHandle = true;
 }
 
 void ICharacter::ResetPrimaryBound() // FUNCTION: SHH 0x1056f3d0
@@ -2387,16 +2407,6 @@ void ICharacter::Phys_RemoveController() // FUNCTION: SHH 0x10570540
 		m_DeletePhysicsController = false;
 	}
 	m_physicsControlDone = false;
-
-
-
-
-
-
-
-
-
-
 }
 
 bool ICharacter::Phys_SetEnvironCollisions(bool enabled) // FUNCTION: SHH 0x10570630
@@ -2409,14 +2419,6 @@ bool ICharacter::Phys_SetEnvironCollisions(bool enabled) // FUNCTION: SHH 0x1057
 	m_enabledEnvironCollisions = enabled;
 	m_worldCollisionRep->UpdateProps(props);
 	return true;
-
-
-
-
-
-
-
-
 }
 bool ICharacter::Phys_GetEnvironCollisions() // FUNCTION: SHH 0x105706b0
 {
@@ -2444,8 +2446,6 @@ bool ICharacter::Phys_SetCharacterCollisions(bool enabled) // FUNCTION: SHH 0x10
 	SetDynamicBoundsEnabled(enabled);
 	m_enabledCharacterCollisions = enabled;
 	return true;
-
-
 
 
 
