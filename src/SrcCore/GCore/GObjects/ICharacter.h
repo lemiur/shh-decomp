@@ -935,8 +935,8 @@ public:
 
 	const TCharacterBoneInfo* GetBoneInfo() const; // icharacter.h:936
 
-	TIDString GetRightWeaponAttachment(); // icharacter.h:938
-	TIDString GetLeftWeaponAttachment(); // icharacter.h:939
+	TIDString GetRightWeaponAttachment() { ASSERT(m_pBoneInfo); return m_pBoneInfo->m_rightWeaponAttachment; } // icharacter.h:938
+	TIDString GetLeftWeaponAttachment() { ASSERT(m_pBoneInfo); return m_pBoneInfo->m_leftWeaponAttachment; } // icharacter.h:939
 	TFootstepManager* m_pFootstepManager;
 protected:
 	int m_nIdleTransitionCountdown;
