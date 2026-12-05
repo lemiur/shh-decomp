@@ -8875,27 +8875,27 @@ TInteractiveConsoleDisplay::TElementCollapsibleGroup::TElementCollapsibleGroup(c
 
 
 
+void TInteractiveConsoleDisplay::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // STUB: SHH 0x10184560
+{
+	ms_textExtent = textExtent;
+	ms_textPosition.Set(0.0f, 0.0f);
+	ms_hDbgWnd = m_hDbgWnd;
+	TElement::ms_indent = 0;
+	TElementGroup::ms_inputUsed = false;
+	m_mainGroup.TickAndDraw(true);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!TElementGroup::ms_inputUsed)
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_UP) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD8) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 40, false, 0) && ms_bUseControllerInput))
+			m_mainGroup.GainedFocus(false);
+		else if (IEngine()->Input()->DebugKeyState(DIK_DOWN) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD2) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 41, false, 0) && ms_bUseControllerInput))
+			m_mainGroup.GainedFocus(true);
+	}
+	ms_bUseControllerInput = false;
+}
 
 TExampleConsoleDisplay::TExampleConsoleDisplay() // FUNCTION: SHH 0x10184830
 {
@@ -11379,7 +11379,7 @@ void TInteractiveConsoleDisplay::TElement::TickAndDraw(bool hasFocus) // FUNCTIO
 
 
 // STUB: SHH 0x10184130 ?TickAndDraw@TElementCollapsibleGroup@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
-// STUB: SHH 0x10184560 ?DrawDebugInfo@TInteractiveConsoleDisplay@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 
 // STUB: SHH 0x10184890 ?CreateElements@TExampleConsoleDisplay@@QAEXXZ // Needs reconstruction of the retail body and its call sites.
 // STUB: SHH 0x10185820 ?DrawDebugInfo@TConsoleDebugDisplayGamma@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
