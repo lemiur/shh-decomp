@@ -1133,7 +1133,7 @@ void TSpawnEngine::ConvertLocationPointersToIndices(ICharacterSpawnLocation* obj
 	{
 		for (unsigned int i = 0; i < count; ++i)
 		{
-			if (m_dSpecificCharacterLocations[i].GetPtr() == object)
+			if (m_dSpecificCharacterLocations[i] == object)
 				m_dSpecificLocationIndices.Add(index);
 		}
 	}
@@ -1197,7 +1197,7 @@ bool TSpawnEngine::IsTriggerValid(IObject* pSender) // STUB: SHH 0x10265e90 // R
 		return true;
 	for (unsigned int i = 0; i < count; ++i)
 	{
-		if (m_dSpecificTriggerSenders[i].GetPtr() == pSender)
+		if (m_dSpecificTriggerSenders[i] == pSender)
 			return true;
 	}
 	return false;
@@ -2094,7 +2094,7 @@ int ICharacterManager::FindTemplateIndexUsingCharacter(ICharacter* pCharacter) /
 {
 	for (unsigned int i = 0, max = m_dCharacterTemplates.Length(); i < max; ++i)
 	{
-		if (m_dCharacterTemplates[i].m_pCharacter.GetPtr() == pCharacter)
+		if (m_dCharacterTemplates[i].m_pCharacter == pCharacter)
 			return i;
 	}
 	return -1;

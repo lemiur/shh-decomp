@@ -459,4 +459,25 @@ inline bool operator!=(const IInstancePtr<T>& lhs, const IInstancePtr<U>& rhs)
 	return lhs.GetPtr() != rhs.GetPtr();
 }
 
+
+
+template <class T>
+inline bool operator==(const IInstancePtr<T>& lhs, T* rhs) {
+	return lhs.GetPtr() == rhs;
+}
+
+
+
+
+
+
+
+
+
+
+template <class T>
+inline bool operator==(T* lhs, const IInstancePtr<T>& rhs) {
+	return lhs == rhs.GetPtr();
+}
+
 #endif
