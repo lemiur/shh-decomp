@@ -67,11 +67,11 @@ static const TIDString g_idsDefault("Default");
 #include "../../GHavokPhysics/HavokShapes.h"
 #include "../../GScriptCore/ScriptTimer.h"
 #include "Slayer/standard/StdBitField.h"
-
-
-
-
-
+#include "IStreamedCinematicManager.h"
+#include "GAttackCollision.h"
+#include "ScriptFX.h"
+#include "GameCharState.h"
+#include "ReactionSystem.h"
 
 
 
@@ -922,38 +922,38 @@ void ICharacterVariationManager::TurnPartOff(ICharacter* pChar, TIDString idsMes
 	}
 }
 
+bool ICharacterVariationManager::TXML::TCharacter::TVariation::InitCharacterVariation(ICharacter* pChar) // FUNCTION: SHH 0x10514f20
+{
+	ICharacterVariationManager* pCharVarMan = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton());
 
+	for (unsigned int i = 0, num = m_dTurnPartOff.Length(); i < num; ++i)
+		pCharVarMan->TurnPartOff(pChar, m_dTurnPartOff[i]);
 
+	for (unsigned int i = 0, num = m_dTurnPartOn.Length(); i < num; ++i)
+		pCharVarMan->TurnPartOn(pChar, m_dTurnPartOn[i]);
 
+	for (unsigned int i = 0, num = m_dRandomPartOnOff.Length(); i < num; ++i)
+	{
+		if (TGO::Rand(1.0f) > 0.5)
+			pCharVarMan->TurnPartOff(pChar, m_dRandomPartOnOff[i]);
+		else
+			pCharVarMan->TurnPartOn(pChar, m_dRandomPartOnOff[i]);
+	}
 
+	for (unsigned int i = 0, num = m_dRandomPickPartOff.Length(); i < num; ++i)
+		m_dRandomPickPartOff[i].InitCharacterVariation(pChar);
 
+	for (unsigned int i = 0, num = m_dRandomPickPartOn.Length(); i < num; ++i)
+		m_dRandomPickPartOn[i].InitCharacterVariation(pChar);
 
+	for (unsigned int i = 0, num = m_dIfPartOff.Length(); i < num; ++i)
+		m_dIfPartOff[i].InitCharacterVariation(pChar);
 
+	for (unsigned int i = 0, num = m_dIfPartOn.Length(); i < num; ++i)
+		m_dIfPartOn[i].InitCharacterVariation(pChar);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -1021,44 +1021,44 @@ void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOf
 }
 
 
+bool ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn::InitCharacterVariation(ICharacter* pChar) // FUNCTION: SHH 0x10515500
+{
+	if (m_name.IsEmpty())
+		return false;
 
+	ICharacterVariationManager* pCharVarMan = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton());
 
+	if (pCharVarMan->IsPartOn(pChar, m_name))
+	{
+		for (unsigned int i = 0, num = m_dTurnPartOff.Length(); i < num; ++i)
+			pCharVarMan->TurnPartOff(pChar, m_dTurnPartOff[i]);
 
+		for (unsigned int i = 0, num = m_dTurnPartOn.Length(); i < num; ++i)
+			pCharVarMan->TurnPartOn(pChar, m_dTurnPartOn[i]);
 
+		for (unsigned int i = 0, num = m_dRandomPartOnOff.Length(); i < num; ++i)
+		{
+			if (TGO::Rand(1.0f) > 0.5)
+				pCharVarMan->TurnPartOn(pChar, m_dRandomPartOnOff[i]);
+			else
+				pCharVarMan->TurnPartOff(pChar, m_dRandomPartOnOff[i]);
+		}
 
+		for (unsigned int i = 0, num = m_dRandomPickPartOff.Length(); i < num; ++i)
+			m_dRandomPickPartOff[i].InitCharacterVariation(pChar);
 
+		for (unsigned int i = 0, num = m_dRandomPickPartOn.Length(); i < num; ++i)
+			m_dRandomPickPartOn[i].InitCharacterVariation(pChar);
 
+		for (unsigned int i = 0, num = m_dIfPartOff.Length(); i < num; ++i)
+			m_dIfPartOff[i].InitCharacterVariation(pChar);
 
+		for (unsigned int i = 0, num = m_dIfPartOn.Length(); i < num; ++i)
+			m_dIfPartOn[i].InitCharacterVariation(pChar);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -1078,41 +1078,41 @@ void ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn::XML_Se
 }
 
 
+bool ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff::InitCharacterVariation(ICharacter* pChar) // FUNCTION: SHH 0x10515900
+{
+	ICharacterVariationManager* pCharVarMan = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton());
 
+	if (!pCharVarMan->IsPartOn(pChar, m_name))
+	{
+		for (unsigned int i = 0, num = m_dTurnPartOff.Length(); i < num; ++i)
+			pCharVarMan->TurnPartOff(pChar, m_dTurnPartOff[i]);
 
+		for (unsigned int i = 0, num = m_dTurnPartOn.Length(); i < num; ++i)
+			pCharVarMan->TurnPartOn(pChar, m_dTurnPartOn[i]);
 
+		for (unsigned int i = 0, num = m_dRandomPartOnOff.Length(); i < num; ++i)
+		{
+			if (TGO::Rand(1.0f) > 0.5)
+				pCharVarMan->TurnPartOn(pChar, m_dRandomPartOnOff[i]);
+			else
+				pCharVarMan->TurnPartOff(pChar, m_dRandomPartOnOff[i]);
+		}
 
+		for (unsigned int i = 0, num = m_dRandomPickPartOff.Length(); i < num; ++i)
+			m_dRandomPickPartOff[i].InitCharacterVariation(pChar);
 
+		for (unsigned int i = 0, num = m_dRandomPickPartOn.Length(); i < num; ++i)
+			m_dRandomPickPartOn[i].InitCharacterVariation(pChar);
 
+		for (unsigned int i = 0, num = m_dIfPartOff.Length(); i < num; ++i)
+			m_dIfPartOff[i].InitCharacterVariation(pChar);
 
+		for (unsigned int i = 0, num = m_dIfPartOn.Length(); i < num; ++i)
+			m_dIfPartOn[i].InitCharacterVariation(pChar);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -2644,34 +2644,34 @@ void ICharacter::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pT
 
 
 
+void ICharacter::StreamingCallbackActivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1051d600
+{
+	Mem_PushCategory("Stream_CharAct", MEMORYGROUP_PROGRAMMING);
+	ICharacter* pCharacter = static_cast<ICharacter*>(pThisInstance); ASSERT(pCharacter != NULL);
+	ASSERTMSG(pCharacter->m_pMesh != NULL, TErrorString("Invalid mesh for character \"%s\"", pCharacter->m_instanceName.ToCharPtr()));
+	ASSERT(pMasterResource != NULL && pMasterResource->m_type == RESOURCETYPE_MODEL);
 
+	pCharacter->m_pMesh->m_pModel.m_pResBase->m_flags |= (Threading_GetCurrentThreadId() == TResourceManager::s_streamingThread) ? 4 : 2;
 
+	if (pCharacter->m_pMesh->m_pModel.IsPtrValid())
+	{
+		pCharacter->m_pMesh->m_pModel->SetAsCharacter();
+		pCharacter->m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
+		if (pCharacter->Ghosted())
+			pCharacter->m_pMesh->m_pModel->SetVisible(false);
+	}
 
+	if (!pCharacter->pCapsules)
+		pCharacter->SpawnCapsules();
 
+	if (pCharacter->m_idsVariationName.IsEmpty())
+		pCharacter->m_idsVariationName = g_idsDefault;
 
+	static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->InitCharacterVariation(pCharacter);
+	static_cast<IWoundManager*>(IWoundManager::GetSingleton())->ResetCharacterWounds(pCharacter, false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PopCategory("Stream_CharAct");
+}
 
 
 
@@ -3276,22 +3276,22 @@ void ICharacter::SetPlayerUnlimitedAmmo(void* lpvData) // FUNCTION: SHH 0x1051fc
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+IPickup* ICharacter::LoadInventoryItem(TTypeInfoPrim inventoryID, unsigned int state, bool bDrop) // FUNCTION: SHH 0x1051fd10
+{
+	IObject* pObject = TGO::Object_Spawn(inventoryID, NULL, TMatrix4(true));
+	if (!pObject)
+	{
+		Warning(WARNING_EnvironmentalArt, TString("Could not spawn object - maybe mesh is missing."));
+		return NULL;
+	}
+	IPickup* pPickup = rtti_cast<IPickup>(pObject);
+	if (!pPickup)
+	{
+		ASSERTMSG(FALSE, TErrorString("You are trying to load an inventory item which is not an IPickup."));
+		return NULL;
+	}
+	if (pPickup->ExceedsMaximum(this)) { IPickup* pOther = Inventory()->Find(pPickup->GetTypeInfo()); if (pOther) { if (state == 2) Inventory()->Equip(pOther, false, false); TGO::Object_Delete(pPickup); return NULL; } }
+	pPickup->SetDroppable(bDrop); switch (state) { case 2: Inventory()->Equip(pPickup, false, false); break; case 0: Inventory()->Pack(pPickup); break; case 1: Inventory()->Wear(pPickup, false); break; } return pPickup; }
 void ICharacter::SetInputStreamId(int id) // FUNCTION: SHH 0x10520070
 {
 	inputId = id;
@@ -3299,49 +3299,49 @@ void ICharacter::SetInputStreamId(int id) // FUNCTION: SHH 0x10520070
 }
 
 
+void ICharacter::InitInLevel() // FUNCTION: SHH 0x105200a0
+{
+	if (Disabled())
+		return;
 
+	physics::SetAllocationMark(6);
 
+	if (GetAI())
+		GetAI()->InitInLevel();
 
+	TArray<TString> dList;
+	dList.Add(m_meshSpec.m_file.GetFile(REMOVE_EXT));
 
+	TString scriptName("%s:%s", pBaseInformation ? pBaseInformation->m_ScriptName : "<Unknown script>", m_meshSpec.m_file.GetFile(REMOVE_EXT));
 
+	for (int i = 0; i < pScriptData->interact.pReactTable.Length(); ++i)
+		pScriptData->interact.pReactTable[i]->InitAfterLoad();
 
+	if (pScriptData->interact.pGrappleTable)
+		pScriptData->interact.pGrappleTable->InitAfterLoad();
 
+	if (pScriptData->interact.pBodyTable)
+		pScriptData->interact.pBodyTable->InitAfterLoad();
 
+	pScriptData->Activate();
 
+	if (m_script)
+		m_script->InitInLevel();
 
+	for (int i = 0; i < m_eventManagers.Length(); ++i)
+		m_eventManagers[i]->InitInLevel();
 
+	if (m_pNavMeshBlocker)
+		m_pNavMeshBlocker->UseRigidBodyVelocity(false);
 
+	IObject::InitInLevel();
+	UpdateDistanceToGround();
+	m_health.current *= m_initialHealthPercent;
+	physics::ClearAllocationMark();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_UseHiResShadows && m_pMesh && TGO::GetPlayer() == this && m_pMesh->m_pModel.IsPtrValid())
+		m_pMesh->m_pModel->EnableHiResSunLighting();
+}
 
 
 
@@ -4677,66 +4677,66 @@ void ICharacter::InstantKill(IObject* pKilledBy) // FUNCTION: SHH 0x10523840
 
 
 
+void ICharacter::Teleport_ToTargetPoint(float fDelayTime) // FUNCTION: SHH 0x10525a60
+{
+	if (fDelayTime > 0.0)
+	{
+		TGO::CreateObjectTimer(this, 2, (int)(fDelayTime * 1000.0), false);
+		Ghost();
+		return;
+	}
 
+	if (m_dTeleportTarget.Length() == 0)
+		return;
 
+	int nIx = -1;
+	switch (m_nTeleportBehavior)
+	{
+	case TELEPORT_SEQUENTIAL:
+		m_nLastTeleportIx++;
+		if (m_nLastTeleportIx >= m_dTeleportTarget.Length())
+			m_nLastTeleportIx = 0;
+		nIx = m_nLastTeleportIx;
+		break;
 
+	case TELEPORT_RANDOM:
+		nIx = TGO::RandInt(m_dTeleportTarget.Length());
+		break;
 
+	case TELEPORT_CLOSEST_TO_PLAYER:
+		{
+			float fNearest = 1e38f;
+			for (int ii = 0; ii < m_dTeleportTarget.Length(); ii++)
+			{
+				float fDist = (Mtx_GetPosition() - m_dTeleportTarget[ii]->Mtx_GetPosition()).Length();
+				if (fNearest > fDist)
+				{
+					fNearest = fDist;
+					nIx = ii;
+				}
+			}
+		}
+		break;
 
+	case TELEPORT_FARTHEST_FROM_PLAYER:
+		{
+			float fNearest = -1.0f;
+			for (int ii = 0; ii < m_dTeleportTarget.Length(); ii++)
+			{
+				float fDist = (Mtx_GetPosition() - m_dTeleportTarget[ii]->Mtx_GetPosition()).Length();
+				if (fNearest > fDist)
+				{
+					fNearest = fDist;
+					nIx = ii;
+				}
+			}
+		}
+		break;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (nIx >= 0)
+		m_dTeleportTarget[nIx]->TeleportCharacter(this, false);
+}
 
 
 
@@ -4797,56 +4797,56 @@ void ICharacter::Ghost() // FUNCTION: SHH 0x10525f10
 }
 
 
+void ICharacter::UnGhost() // FUNCTION: SHH 0x10525ff0
+{
+	if (!Ghosted())
+		return;
 
+	IObject::UnGhost();
 
+	if (m_pNavMeshBlocker)
+	{
+		m_pNavMeshBlocker->UpdateOnce();
+		m_pNavMeshBlocker->UpdateOn();
+	}
 
+	if (m_initialAnimationDesc.IsEmpty())
+	{
+	}
+	else
+	{
+		TString sequence;
+		if (GetSequenceByDescription(sequence, m_initialAnimationDesc))
+			TriggerToSequence(this, sequence.GetBufPtr(), 0.0f, 0, false, 1.0f, false);
+	}
+	m_initialAnimationDesc = "";
 
+	if (pCapsules && !Cine_IsPlaying() && !IStreamedCinematicManager::IsStreamingCinePlaying())
+	{
+		if (m_pMesh)
+			m_pMesh->Update_Base(Mtx_GetWorld(), 0.0f, Render_GetScale(), m_vRndBoundOffset);
+		pCapsules->UnGhost();
+	}
 
+	if (ai)
+		ai->Event_UnGhost();
 
+	if (Inventory())
+		Inventory()->UnGhost();
 
+	if (m_script)
+		m_script->StartFX();
 
+	SetCombatBoundsEnabled(true);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!m_health.isDead && !(m_health.current <= 0.0))
+	{
+		if (m_physicsRep)
+			GetPhysics()->EnableAllCollision(true);
+		if (m_worldCollisionRep)
+			m_worldCollisionRep->Enable();
+	}
+}
 
 
 
@@ -5893,28 +5893,28 @@ void ICharacter::QueryAdditionalSimpleDebugInfo(TArray<TString>& dInfo) // FUNCT
 
 
 
+void ICharacter::DoTableEffect(const TEventParams_Bump* params, const TReactionExt& reaction, const TAttackCollision* pAttackCollision) // FUNCTION: SHH 0x1052a900
+{
+	const TAttackCollisionBoneData* pBoneData = pAttackCollision ? &pAttackCollision->m_boneData : NULL;
 
+	TScriptFX::TCollisionInfo info;
+	MemSet(&info, 0, sizeof(info));
+	info.dataValid = params != NULL;
+	if (params)
+	{
+		info.contactPoint = params->m_contactPoint;
+		info.collisionNormal = params->m_normal;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!TScriptFX::SpawnParticleFX(reaction, pBoneData, info))
+	{
+		TString msg;
+		TString msgError;
+		TScriptFX::GetErrorMessage(msg);
+		msgError.Set("ICharacter::DoTableEffect() IFXGroup Error: '%s': '%s'", reaction.effect.ToString().GetBufPtr(), msg.GetBufPtr());
+		TGO::UIMessage(msgError, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+	}
+}
 
 
 
@@ -6475,52 +6475,52 @@ bool ICharacter::Blocking() // FUNCTION: SHH 0x1052cf00
 }
 
 
+unsigned int ICharacter::Reaction_QueryHitLocation(ICharacter* attacker, const TVector& defenderLocalHitPos, const TVector& defenderLocalHitVelocity, const TRegisterCapsule* pCapsule) // FUNCTION: SHH 0x1052cfd0
+{
+	TVector normDefenderLocalHitPos(defenderLocalHitPos);
+	normDefenderLocalHitPos.Normalize();
+	TVector incomingVector = defenderLocalHitVelocity - normDefenderLocalHitPos;
 
+	unsigned int zoneInfo = (pCapsule && pCapsule->m_scriptDef) ? pCapsule->m_scriptDef->m_zone : 0x10;
+	unsigned int hitLocation = zoneInfo;
 
+	if (zoneInfo & 1)
+	{
+		hitLocation &= ~1;
+		if (defenderLocalHitPos.y < GetPrimaryBoundHeight() * m_dynamicHeightData.p1)
+		{
+			m_dynamicHeightData.debugHitCount[0] = 60;
+			hitLocation |= 0x20;
+		}
+		else if (defenderLocalHitPos.y < GetPrimaryBoundHeight() * m_dynamicHeightData.p2)
+		{
+			m_dynamicHeightData.debugHitCount[1] = 60;
+			hitLocation |= 0x10;
+		}
+		else
+		{
+			m_dynamicHeightData.debugHitCount[2] = 60;
+			hitLocation |= 0x40;
+		}
+	}
 
+	TVector n = TVector(incomingVector.x, 0.0f, incomingVector.z).Normal();
+	hitLocation |= ConvertIncomingNormalToSide(n);
 
+	if (Blocking())
+		hitLocation |= 2;
 
+	if (pState->IsCurCategory(9, 10))
+	{
+		hitLocation |= 4;
+		if (defenderLocalHitVelocity.z < 0.0)
+			hitLocation |= 0x80100;
+		else
+			hitLocation |= 0x800800;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return hitLocation;
+}
 
 
 
@@ -6588,13 +6588,43 @@ bool ICharacter::ObjectInFOV(IObject* pObject, float angleDirection, float angle
 
 
 
+bool ICharacter::VectorInFOVForScript(const TVector& target, float angleDirection, float angleRange, bool bUseHeadAlignment) // FUNCTION: SHH 0x1052d430
+{
+	if (angleRange >= 360.0)
+		return true;
 
+	float hAngleRange = angleRange * 0.5;
+	float minAngle = -hAngleRange;
+	float maxAngle = hAngleRange;
 
+	TVector delta = target - Mtx_GetWorld().rl;
+	float angle = MATan(delta.x, delta.z) * (double)57.29577951308232f;
 
+	TVector path(Mtx_GetWorld().rz);
+	if (bUseHeadAlignment)
+	{
+		TMatrix4 m;
+		GetHeadBoneWorldMatrix(m);
+		path = m.rz * -1.0f;
+		path.y = 0.0f;
+		path.Normalize();
+	}
 
+	float charAngle = MATan(path.x, path.z) * (double)57.29577951308232f;
+	float diffAngle = angle - charAngle;
+	diffAngle = 360.0 - diffAngle;
+	diffAngle -= angleDirection;
 
+	while (diffAngle > 180.0)
+		diffAngle -= 360.0;
+	while (diffAngle < -180.0)
+		diffAngle += 360.0;
 
+	if (minAngle <= diffAngle && maxAngle >= diffAngle)
+		return true;
 
+	return false;
+}
 
 
 
@@ -6651,99 +6681,69 @@ bool ICharacter::ObjectInFOV(IObject* pObject, float angleDirection, float angle
 
 
 
+TMatrix4 ICharacter::GetSightMatrix() // FUNCTION: SHH 0x1052d790
+{
+	TMatrix4 headBone;
+	if (!GetHeadBoneWorldMatrix(headBone))
+		return Mtx_GetWorld();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TMatrix4 sightMatrix;
+	sightMatrix.rl = headBone.rl;
+	sightMatrix.rz = headBone.rz * -1.0f;
+	sightMatrix.rx = headBone.ry * -1.0f;
+	sightMatrix.ry = headBone.rx * -1.0f;
+
+	sightMatrix.rz += sightMatrix.ry * 0.24f;
+	sightMatrix.rz.Normalize();
+	sightMatrix.ry = sightMatrix.rz % sightMatrix.rx;
+	sightMatrix.ry.Normalize();
+	sightMatrix.rx = sightMatrix.ry % sightMatrix.rz;
+
+	sightMatrix.rl += sightMatrix.ry * 5.0f;
+	sightMatrix.rl += sightMatrix.rz * 2.0f;
+
+	return sightMatrix;
+}
+
+
+bool ICharacter::VectorInFOV(const TVector& target, float horizontalFOV, float verticalFOV, bool bUseHeadAlignment) // FUNCTION: SHH 0x1052da10
+{
+	TVector toVector = target - Mtx_GetWorld().rl;
+	toVector.Normalize();
+
+	TVector sightPathZ(Mtx_GetWorld().rz);
+	TVector sightPathX(Mtx_GetWorld().rx);
+	TVector sightPathY(Mtx_GetWorld().ry);
+
+	if (bUseHeadAlignment)
+	{
+		TMatrix4 sightMatrix = GetSightMatrix();
+		toVector = target - sightMatrix.rl;
+		toVector.Normalize();
+		sightPathZ = sightMatrix.rz;
+		sightPathX = sightMatrix.rx;
+		sightPathY = sightMatrix.ry;
+	}
+
+	TVector toVectorInXZPlane = toVector & sightPathY;
+	toVectorInXZPlane.Normalize();
+
+	float horizontalDotP = toVectorInXZPlane ^ sightPathZ;
+	float maxHorizontalDotP = MCos(horizontalFOV * 0.5 * (double)0.017453292519943295f);
+
+	if (horizontalDotP < maxHorizontalDotP)
+		return false;
+
+	float XZLength = toVectorInXZPlane.Length();
+	TVector YComponent = toVector | sightPathY;
+	float YLength = YComponent.Length();
+	float verticalAngle = tanf(YLength / XZLength) * (double)57.29577951308232f;
+
+	if (verticalFOV * 0.5 < verticalAngle)
+		return false;
+
+	return true;
+}
 
 
 
@@ -7114,47 +7114,47 @@ void ICharacter::Health_SetAmount(float amt) // FUNCTION: SHH 0x1052e950
 	m_health.current = amt;
 }
 
+void ICharacter::Health_Change(float delta, bool overrideGodeMode, IObject* pAttacker) // FUNCTION: SHH 0x1052e9a0
+{
+	if (m_bInvincible)
+		return;
 
+	if (delta > 0.0)
+	{
+		m_health.current += delta;
+		if (m_health.current > m_health.max)
+			m_health.current = m_health.max;
+	}
+	else if (delta < 0.0)
+	{
+		if (!(TGO::GodMode() && TGO::GetPrimaryCharacter() == this))
+		{
+			delta *= pState->pLocals->damageScale;
+			m_health.current += delta;
 
+			TGDamage dmgAmount;
+			dmgAmount.damage = -delta;
+			dmgAmount.pObject = this;
+			dmgAmount.pObjectAttacker = pAttacker;
 
+			TEventParams_TakeDamage dmgParams;
+			dmgParams.m_pAttacker = pAttacker;
+			dmgParams.m_healthBefore = &m_health;
+			dmgParams.m_healthAfter = &m_health;
+			dmgParams.m_pDamage = &dmgAmount;
+			dmgParams.m_bDestroyObject = false;
 
+			if (GetAI())
+				GetAI()->Event_TakeDamage(dmgParams);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_health.current <= m_lowHealthLevel && m_pTriggerWhenNoHealth)
+	{
+		SendTrigger(m_pTriggerWhenNoHealth, false);
+		m_pTriggerWhenNoHealth = NULL;
+	}
+}
 
 
 
@@ -7676,6 +7676,15 @@ void ICharacter::Cinematic_Stop() // FUNCTION: SHH 0x10530250
 
 
 
+void ICharacter::SetupPowerSlide(const TVector& distance, float time, float power) // FUNCTION: SHH 0x10530d60
+{
+	ASSERTMSG((distance).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", distance.x, distance.y, distance.z, __LINE__, __FILE__));
+
+	float totalDistance = distance.Length();
+	if (totalDistance > 0.0)
+	{
+		TVector path = distance * (1.0 / totalDistance);
+		float S = totalDistance;
 
 
 
@@ -7687,6 +7696,33 @@ void ICharacter::Cinematic_Stop() // FUNCTION: SHH 0x10530250
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		ASSERT(time > 0.0f && power > 0.0f);
+		float T = time;
+		float n = power;
+		float vo = (n + 1.0) * S / (T * n);
+		AddVelocity(path * vo);
+	}
+	else
+	{
+		AddVelocity(TVector::ZERO);
+	}
+}
 
 
 

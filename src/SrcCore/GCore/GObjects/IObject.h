@@ -175,7 +175,7 @@ public: friend struct TGO;
 	bool IsLinkedToFadingObjects() const;
 	const TVector& GetVelocity() const { return m_velocity; } // iobject.h:320
 	void SetVelocity(const TVector& incoming); // iobject.cpp:2462
-	void AddVelocity(const TVector& incoming); // iobject.h:322
+	void AddVelocity(const TVector& incoming) { SetVelocity(m_velocity + incoming); } // iobject.h:322 // FUNCTION: SHH 0x1053c300
 	void NormalizeVelocity(float);
 	void SetVelocityZero() { SetVelocity(TVector(0.0f, 0.0f, 0.0f)); } // iobject.h:324
 	void SetVelocityX(float);

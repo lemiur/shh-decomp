@@ -6,7 +6,7 @@
 #include "StdMathMatrix.h"
 #include "StdSimple.h"
 #include "../../GMesh/GMAttachment.h"
-
+#include "../../GScriptCore/ScriptAPIDefs.h"
 
 
 
@@ -50,144 +50,144 @@ TGObjectBind::TGObjectBind(int objectID, const TVector& offset) // FUNCTION: SHH
 
 
 
-// TGObjectBind::TGObjectBind(int objectID, const TIDString& boneName, const TVector& boneOffset) // STUB: SHH 0x1030f090 // Needs bone-name lookup and failure handling.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-// TGObjectBind::TGObjectBind(int objectID, short bone, const TVector& boneOffset) // STUB: SHH 0x1030f3e0 // Needs bone-index validation and failure handling.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-// TGObjectBind::TGObjectBind(const TGMMesh* pMesh, const TIDString& boneName, const TVector& boneOffset) // STUB: SHH 0x1030f650 // Needs mesh-specific bone-name lookup and failure handling.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-// TGObjectBind::TGObjectBind(const TGMMesh* pMesh, short bone, const TVector& boneOffset) // STUB: SHH 0x1030f880 // Needs mesh-specific bone-index validation and failure handling.
-// {
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-// TGObjectBind::TGObjectBind(int objectID, const TIDString& attachmentName) // STUB: SHH 0x1030f9d0 // Needs attachment-name lookup and failure handling.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-// TGObjectBind::TGObjectBind(const TAttachmentInfo& scriptInfo) // STUB: SHH 0x1030fc00 // Needs to reconstruct script attachment resolution.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+TGObjectBind::TGObjectBind(int objectID, const TIDString& boneName, const TVector& boneOffset) // FUNCTION: SHH 0x1030f090
+	: m_bindType(BT_None), m_objectID(0), m_pMesh(0), m_boneIndex(-1), m_offset(0.0f, 0.0f, 0.0f), m_pAttachment(0)
+{
+	m_boneIndex = 0;
+	IObject* pObject = TGO::GetObject(objectID, false);
+	if (pObject)
+	{
+		m_pMesh = pObject->Mesh();
+		if (m_pMesh && m_pMesh->GetSkelInst())
+		{
+			m_boneIndex = TAnimationAPI::Skel_GetBoneIndex(m_pMesh->GetSkelInst(), boneName);
+			if (m_boneIndex != -1)
+			{
+				m_objectID = objectID;
+				m_offset = boneOffset;
+				m_bindType = BT_Bone;
+			}
+			else
+			{
+				Warning(WARNING_Programming, TString("[TGObjectBind] Bone name '%s' not found on object!", boneName.ToCharPtr()));
+				m_boneIndex = 0;
+			}
+		}
+		else
+		{
+			Warning(WARNING_Programming, TString("[TGObjectBind] No bone anim mesh found on object '%s'!", pObject->GetScriptName()));
+		}
+	}
+	else
+	{
+		Warning(WARNING_Programming, TString("[TGObjectBind] Invalid object ID '%d'!", objectID));
+	}
+}
+
+TGObjectBind::TGObjectBind(int objectID, short bone, const TVector& boneOffset) // FUNCTION: SHH 0x1030f3e0
+	: m_bindType(BT_None), m_objectID(0), m_pMesh(0), m_boneIndex(-1), m_offset(0.0f, 0.0f, 0.0f), m_pAttachment(0)
+{
+	IObject* pObject = TGO::GetObject(objectID, false);
+	if (pObject)
+	{
+		m_pMesh = pObject->Mesh();
+		if (m_pMesh && m_pMesh->GetSkelInst())
+		{
+			m_boneIndex = bone;
+			m_objectID = objectID;
+			m_offset = boneOffset;
+			m_bindType = BT_Bone;
+		}
+		else
+		{
+			Warning(WARNING_Programming, TString("[TGObjectBind] No bone anim mesh found on object '%s'!", pObject->GetScriptName()));
+		}
+	}
+	else
+	{
+		Warning(WARNING_Programming, TString("[TGObjectBind] Invalid object ID '%d'!", objectID));
+	}
+}
+
+TGObjectBind::TGObjectBind(const TGMMesh* pMesh, const TIDString& boneName, const TVector& boneOffset) // FUNCTION: SHH 0x1030f650
+	: m_bindType(BT_None), m_objectID(0), m_pMesh(0), m_boneIndex(-1), m_offset(0.0f, 0.0f, 0.0f), m_pAttachment(0)
+{
+	if (pMesh && pMesh->GetSkelInst())
+	{
+		m_boneIndex = TAnimationAPI::Skel_GetBoneIndex(m_pMesh->GetSkelInst(), boneName); // original quirk: uses m_pMesh before assignment
+		if (m_boneIndex != -1)
+		{
+			m_pMesh = pMesh;
+			m_offset = boneOffset;
+			m_bindType = BT_Bone;
+		}
+		else
+		{
+			Warning(WARNING_Programming, TString("[TGObjectBind] Bone name '%s' not found on object!", boneName.ToCharPtr()));
+			m_boneIndex = 0;
+		}
+	}
+	else
+	{
+		Warning(WARNING_Programming, "[TGObjectBind] No bone anim mesh found!");
+	}
+}
+
+TGObjectBind::TGObjectBind(const TGMMesh* pMesh, short bone, const TVector& boneOffset) // FUNCTION: SHH 0x1030f880
+	: m_bindType(BT_None), m_objectID(0), m_pMesh(0), m_boneIndex(-1), m_offset(0.0f, 0.0f, 0.0f), m_pAttachment(0)
+{
+	if (pMesh && pMesh->GetSkelInst())
+	{
+		m_pMesh = pMesh;
+		m_boneIndex = bone;
+		m_offset = boneOffset;
+		m_bindType = BT_Bone;
+	}
+	else
+	{
+		Warning(WARNING_Programming, "[TGObjectBind] No bone anim mesh found!");
+	}
+}
+
+TGObjectBind::TGObjectBind(int objectID, const TIDString& attachmentName) // FUNCTION: SHH 0x1030f9d0
+	: m_bindType(BT_None), m_objectID(0), m_pMesh(0), m_boneIndex(-1), m_offset(0.0f, 0.0f, 0.0f), m_pAttachment(0)
+{
+	IObject* pObject = TGO::GetObject(objectID, false);
+	if (pObject)
+	{
+		m_pAttachment = pObject->Attachment_Get(attachmentName, false);
+		if (m_pAttachment)
+		{
+			m_objectID = objectID;
+			m_bindType = BT_Attachment;
+		}
+		else
+		{
+			Warning(WARNING_Programming, TString("[TGObjectBind] Attachment point '%s' not found on object!", attachmentName.ToCharPtr()));
+		}
+	}
+	else
+	{
+		Warning(WARNING_Programming, TString("[TGObjectBind] Invalid object ID '%d'!", objectID));
+	}
+}
+
+TGObjectBind::TGObjectBind(const TAttachmentInfo& scriptInfo) // FUNCTION: SHH 0x1030fc00
+	: m_bindType(BT_None), m_objectID(0), m_pMesh(0), m_boneIndex(-1), m_offset(0.0f, 0.0f, 0.0f), m_pAttachment(0)
+{
+	switch (scriptInfo.GetType())
+	{
+	case TAttachmentInfo::AT_Root:
+		Copy(TGObjectBind(scriptInfo.GetObjectID(), scriptInfo.GetOffset()));
+		break;
+	case TAttachmentInfo::AT_Bone:
+		Copy(TGObjectBind(scriptInfo.GetObjectID(), scriptInfo.GetBoneName(), scriptInfo.GetOffset()));
+		break;
+	case TAttachmentInfo::AT_Att:
+		Copy(TGObjectBind(scriptInfo.GetObjectID(), scriptInfo.GetBoneName()));
+		break;
+	}
+}
 
 
 

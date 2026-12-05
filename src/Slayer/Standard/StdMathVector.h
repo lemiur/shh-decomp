@@ -50,7 +50,7 @@ __declspec(align(16)) struct TVector {
 	bool ValidNumbers() const;
 	float LengthSquared() const; float LengthHorizSquared() const { return x * x + z * z; } // stdmathvector_x360.hpp:202, :214
 	float operator[](int index) const { return (&x)[index]; } // FUNCTION: SHH 0x10c91940
-	float operator^(const TVector& pSrc) const;
+	float operator^(const TVector& pSrc) const; TVector operator|(const TVector& v) const; TVector operator&(const TVector& v) const;
 	void RotateAroundVector(const TVector& u, float angleInRadians); float GetX() const { return x; } float GetY() const { return y; } float GetZ() const { return z; }
 }; // sizeof 0x10
 inline TVector TVector::operator-() const
@@ -269,7 +269,7 @@ struct TVector2
 	TVector2 operator-(const TVector2& source) const;
 	TVector2 operator*(float pMul) const;
 	TVector2& operator*=(float pMul);
-	TVector2& operator/=(float pDiv);
+	TVector2& operator/=(float pDiv) { float inv = 1.0 / pDiv; x *= inv; y *= inv; return *this; }
 	float Length() const;
 	float Normalize();
 };
@@ -408,4 +408,16 @@ inline TVector& TVector::operator*=(const TVector& pSrc) // FUNCTION: SHH 0x105e
 	return *this;
 }
 extern const TVector g_vZero;
+inline TVector TVector::operator|(const TVector& v) const // FUNCTION: SHH 0x1053c220
+{
+	TVector n = v.Normal();
+	return n * (*this ^ n);
+}
+
+inline TVector TVector::operator&(const TVector& v) const // FUNCTION: SHH 0x1053c270
+{
+	TVector n = v.Normal();
+	return *this - n * (*this ^ n);
+}
+
 #endif
