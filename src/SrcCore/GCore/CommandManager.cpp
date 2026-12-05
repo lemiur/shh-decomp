@@ -2443,7 +2443,7 @@ void TRumbleSquare::ComputeForce() // FUNCTION: SHH 0x10110400 // Verify the hal
 	m_rForce = m_rAngle < 180.0 ? m_rMag : 0.0f;
 }
 
-void TRumbleTriangle::ComputeForce() // STUB: SHH 0x10110450 // Verify the phase temporaries and switch table.
+void TRumbleTriangle::ComputeForce() // FUNCTION: SHH 0x10110450
 {
 
 
@@ -2451,24 +2451,24 @@ void TRumbleTriangle::ComputeForce() // STUB: SHH 0x10110450 // Verify the phase
 
 
 
-	float rHalfMagnitude = m_rMag / 2.0;
-	float rAngleFraction = m_rAngle / 90.0;
-	unsigned int lSector = static_cast<unsigned int>(rAngleFraction);
-	rAngleFraction -= lSector;
+	float rHalf = m_rMag / 2.0;
+	float rFraction = m_rAngle / 90.0;
+	unsigned int lSector = static_cast<unsigned int>(rFraction);
+	rFraction -= lSector;
 
 	switch (lSector)
 	{
 	case 0:
-		m_rForce = m_rMag - rAngleFraction * rHalfMagnitude;
+		m_rForce = m_rMag - rFraction * rHalf;
 		break;
 	case 1:
-		m_rForce = rHalfMagnitude - rAngleFraction * rHalfMagnitude;
+		m_rForce = rHalf - rFraction * rHalf;
 		break;
 	case 2:
-		m_rForce = rAngleFraction * rHalfMagnitude;
+		m_rForce = rFraction * rHalf;
 		break;
 	case 3:
-		m_rForce = rHalfMagnitude + rAngleFraction * rHalfMagnitude;
+		m_rForce = rHalf + rFraction * rHalf;
 		break;
 	}
 }
@@ -2484,7 +2484,7 @@ void TRumbleSawToothDown::ComputeForce() // FUNCTION: SHH 0x101105d0 // Verify t
 	m_rForce = m_rMag - (static_cast<float>(m_ulPeriodStep) / m_ulPeriod) * m_rMag;
 }
 
-void TRumbleSine::ComputeForce() // STUB: SHH 0x10110620 // Verify the PC four-segment approximation and switch table.
+void TRumbleSine::ComputeForce() // FUNCTION: SHH 0x10110620
 {
 
 
@@ -2492,25 +2492,25 @@ void TRumbleSine::ComputeForce() // STUB: SHH 0x10110620 // Verify the PC four-s
 
 
 
-	float rHalfMagnitude = m_rMag / 2.0;
-	float rAngleFraction = m_rAngle / 90.0;
-	unsigned int lSector = static_cast<unsigned int>(rAngleFraction);
-	rAngleFraction -= lSector;
+	float rHalf = m_rMag / 2.0;
+	float rFraction = m_rAngle / 90.0;
+	unsigned int lSector = static_cast<unsigned int>(rFraction);
+	rFraction -= lSector;
 
 	// The original approximates the wave with four linear segments.
 	switch (lSector)
 	{
 	case 0:
-		m_rForce = rHalfMagnitude + rAngleFraction * rHalfMagnitude;
+		m_rForce = rHalf + rFraction * rHalf;
 		break;
 	case 1:
-		m_rForce = m_rMag - rAngleFraction * rHalfMagnitude;
+		m_rForce = m_rMag - rFraction * rHalf;
 		break;
 	case 2:
-		m_rForce = rHalfMagnitude - rAngleFraction * rHalfMagnitude;
+		m_rForce = rHalf - rFraction * rHalf;
 		break;
 	case 3:
-		m_rForce = rAngleFraction * rHalfMagnitude;
+		m_rForce = rFraction * rHalf;
 		break;
 	}
 }

@@ -47,4 +47,13 @@ inline TAIConditionMgr* TAIConditionMgr::GetInstance()
 	return s_pConditionMgr;
 }
 
+inline void TAIConditionMgr::Destroy() // FUNCTION: SHH 0x106069d0
+{
+	if (s_pConditionMgr)
+	{
+		delete s_pConditionMgr;
+		s_pConditionMgr = 0;
+	}
+}
+
 #endif

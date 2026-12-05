@@ -485,7 +485,7 @@ inline TAIDatabaseMgr* TAIDatabaseMgr::GetInstance()
 	return s_pDBMGR;
 }
 
-inline void TAIDatabaseMgr::Destroy()
+inline void TAIDatabaseMgr::Destroy() // FUNCTION: SHH 0x10606960
 {
 	if (s_pDBMGR)
 		delete s_pDBMGR;

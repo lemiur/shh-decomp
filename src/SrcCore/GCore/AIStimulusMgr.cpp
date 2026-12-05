@@ -734,7 +734,7 @@ void TAIStimulusMgr::IgnoreStimulusByTarget(unsigned int hAI, EAIStimulusType eS
 
 
 
-void TAIStimulusMgr::Update() // STUB: SHH 0x1060d550
+void TAIStimulusMgr::Update() // FUNCTION: SHH 0x1060d550
 {
 
 	float fCurTime = TAITools::GetElapsedTime();
@@ -747,7 +747,7 @@ void TAIStimulusMgr::Update() // STUB: SHH 0x1060d550
 	{
 
 
-		if ((pStimRec->m_fExpirationTime != 0.0) && (fCurTime > pStimRec->m_fExpirationTime))
+		if ((pStimRec->m_fExpirationTime != 0.0) && (pStimRec->m_fExpirationTime < fCurTime))
 		{
 
 
@@ -841,7 +841,7 @@ void TAIStimulusMgr::Update() // STUB: SHH 0x1060d550
 
 
 
-void TAIStimulusMgr::UpdateSensingList() // STUB: SHH 0x1060d910
+void TAIStimulusMgr::UpdateSensingList() // STUB: SHH 0x1060d910 // only the slots of iSensing and nPrevRayCastCount are swapped (retail -0x18 and -0x14)
 {
 	TAI* pSensing = 0;
 	bool bNewSenseCycle = false;
@@ -867,7 +867,7 @@ void TAIStimulusMgr::UpdateSensingList() // STUB: SHH 0x1060d910
 		if (fCurTime > pSensing->GetNextSenseUpdate())
 		{
 			float fNextUpdate = pSensing->GetNextSenseUpdate() + pSensing->GetSenseUpdateRate();
-			while (fCurTime > fNextUpdate)
+			while (fNextUpdate < fCurTime)
 			{
 				fNextUpdate += pSensing->GetSenseUpdateRate() * pSensing->GetBrain()->Get_OptimizationDelayFactor();
 			}
