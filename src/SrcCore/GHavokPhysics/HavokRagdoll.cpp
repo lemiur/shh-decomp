@@ -514,11 +514,11 @@ const TIDString& physics::TRagdoll::GetOwnerInstanceName() const // FUNCTION: SH
 	return m_Owner->m_instanceName;
 }
 
-TVector physics::TRagdoll::GetPositionOfRagdollBone(int bone) // STUB: SHH 0x10f993e0 // Verify the inline transform accessor and assertion relocation.
+TVector physics::TRagdoll::GetPositionOfRagdollBone(int bone) // FUNCTION: SHH 0x10f993e0
 {
 	ASSERT(bone >= 0 && bone < m_RagdollInstance->m_skeleton->m_numBones);
-	const hkTransform& transform = m_RagdollInstance->m_rigidBodies[bone]->getTransform();
-	return ToSlayerVector(transform.getTranslation());
+	return ToSlayerVector(m_RagdollInstance->m_rigidBodies[bone]->getTransform().getTranslation());
+
 }
 
 void physics::TRagdoll::SetTranslationOfFrozenRagdollBone(const TIDString& boneName, const TMatrix4& modelToWorld) // STUB: SHH 0x10f99470
