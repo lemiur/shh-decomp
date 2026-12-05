@@ -21,7 +21,7 @@
 #include "AIDebug.h"
 #include "GObjects/IInteractiveMesh.h"
 #include "AIMovement.h"
-
+#undef GetObject
 struct ICharacter;
 struct TAIHintDependency;
 struct TArchive;
@@ -595,9 +595,13 @@ bool IAIHint::DisatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106af610
 
 
 
+bool IAIHint::ValidForCharacter(ICharacter* pCharacter) // STUB: SHH 0x106af630 // Retail copies the inline TArray::Erase(T*) argument into a slot (18 bytes); everything else matches.
+{
 
 
+	if (m_fDisabledUntil > TAITools::GetElapsedTime())
 
+		return false;
 
 
 
@@ -606,73 +610,69 @@ bool IAIHint::DisatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106af610
 
 
 
+	if (pCharacter->GetAI()->GetBrain()->Get_TargetType() & TARGET_Character)
 
+	{
+		if (CancelIfEnemySpotted() || CancelIfEnemyDetected() || CancelIfEnemyHeard())
+			return false;
+	}
 
 
+	if (IsClaimedBy(pCharacter->GetAI()))
 
+		return true;
 
 
 
 
 
+	for (unsigned int* it = m_dCharactersUsingNode.Begin(); it != m_dCharactersUsingNode.End(); it++)
+	{
+		IObject* pObject = TGO::GetObject(*it, false);
+		if (!pObject || TAITools::ObjectIsDead(*it))
+		{
+			m_dCharactersUsingNode.Erase(it);
+			it--;
+		}
+	}
 
 
+	if (OneAtATime() && m_dCharactersUsingNode.Length() > 0)
 
+		return false;
 
 
 
 
+	if (!AllCharactersAllowed() && !m_dAllowCharacters.Contains(pCharacter))
 
+		return false;
 
 
 
 
+	if (!VariableConditionsMet(pCharacter->GetAI()))
 
+		return false;
 
 
 
 
+	if (pCharacter->AI())
 
+	{
+		TAIWMFact factAvoidQuery;
+		factAvoidQuery.SetFactType(FACT_Knowledge, 1.0f);
+		factAvoidQuery.SetKnowledgeType(KNOWLEDGE_AvoidNode, 1.0f);
+		factAvoidQuery.SetTargetObject(GetID(), 1.0f);
+		TAIWMFact* pFact = pCharacter->GetAI()->GetWorkingMemory()->FindWMFact(factAvoidQuery);
+		if (pFact && pFact->IsSet(TAIWMFact::FACTMASK_Time) && pFact->GetTime() != 0.0 && pFact->GetTime() > TAITools::GetElapsedTime())
 
+			return false;
+	}
+	return true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
