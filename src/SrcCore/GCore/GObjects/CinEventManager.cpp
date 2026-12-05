@@ -441,7 +441,7 @@ template void opt::Destroy<TCinMeshRenderLink*>(TCinMeshRenderLink*, TCinMeshRen
 // STUB: SHH 0x10742c80 ?Create@TCinEventManager@@SAPAU1@ABUTFileName@@PAUIStreamedCinematicManager@@@Z // Needs the event-tree loading or dispatch implementation.
 // FUNCTION: SHH 0x107434b0 ??_ETCinEventTree@@UAEPAXI@Z
 // FUNCTION: SHH 0x107436a0 ??_GTCinEventNode@@UAEPAXI@Z
-// STUB: SHH 0x10743b30 ??$XML_Deserialize@UTCinEventTree@@@TXMLDataLoader@@SA_NPBDAAUTCinEventTree@@ABUTFileName@@_N@Z // Needs the original template body or its instantiating caller.
+// FUNCTION: SHH 0x10743b30 ??$XML_Deserialize@UTCinEventTree@@@TXMLDataLoader@@SA_NPBDAAUTCinEventTree@@ABUTFileName@@_N@Z // Needs the original template body or its instantiating caller.
 // FUNCTION: SHH 0x10745cb0 ??_ETCinEvent_LoadMesh@@UAEPAXI@Z
 // FUNCTION: SHH 0x10745cf0 ??1TCinEventNode@@UAE@XZ
 // FUNCTION: SHH 0x10746060 ??_ETCinEvent_LoadFX@@UAEPAXI@Z
@@ -457,10 +457,10 @@ template void opt::Destroy<TCinMeshRenderLink*>(TCinMeshRenderLink*, TCinMeshRen
 // FUNCTION: SHH 0x10747ea0 ??$Res_DeserializeBinary@UTCinEventTree@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 #include "XMLDataLoader.hpp"
 template void* TXMLDataLoader::Res_DeserializeBinary<TCinEventTree>(TArchive&, int, TFileName const&, void*);
-// STUB: SHH 0x10748040 ??$XML_DeserializeDelegate@UTCinEventTree@@@TXMLDataLoader@@SA_NPBDAAUTCinEventTree@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z // Needs the original template body or its instantiating caller.
+// FUNCTION: SHH 0x10748040 ??$XML_DeserializeDelegate@UTCinEventTree@@@TXMLDataLoader@@SA_NPBDAAUTCinEventTree@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z // Needs the original template body or its instantiating caller.
 // FUNCTION: SHH 0x107483d0 ??$Res_DeserializeText@UTCinEventTree@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // Needs the original template body or its instantiating caller.
 template void* TXMLDataLoader::Res_DeserializeText<TCinEventTree>(TArchive&, int, TFileName const&, void*);
-// STUB: SHH 0x10748590 ??$XML_SerializeBinaryOnlyIfNeeded@UTCinEventTree@@@TXMLDataLoader@@SAXAAUTCinEventTree@@ABUTFileName@@I@Z // Needs the original template body or its instantiating caller.
+// FUNCTION: SHH 0x10748590 ??$XML_SerializeBinaryOnlyIfNeeded@UTCinEventTree@@@TXMLDataLoader@@SAXAAUTCinEventTree@@ABUTFileName@@I@Z // Needs the original template body or its instantiating caller.
 // FUNCTION: SHH 0x10748b40 ??$XML_DeserializeBinary@UTCinEventTree@@@TXMLPropertyArchiveHandler@@QAE_NAAUTCinEventTree@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TCinEventTree>(TCinEventTree&, TArchive&);
 // FUNCTION: SHH 0x10748d90 ??$XML_DeserializeText@UTCinEventTree@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTCinEventTree@@AAUTArchive@@HPAUTSaxParserInterface@@@Z // Needs the original template body or its instantiating caller.

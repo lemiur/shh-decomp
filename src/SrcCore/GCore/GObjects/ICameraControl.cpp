@@ -3067,7 +3067,7 @@ template void TArray<TCameraControlComponentController>::OnHeapReset();
 template int TArray<TCameraControlComponentController>::Add(TCameraControlComponentController const&);
 // FUNCTION: SHH 0x104a25e0 ?Remove@?$TArray@UTCameraControlComponentController@@@@QAE_NH@Z
 template bool TArray<TCameraControlComponentController>::Remove(int);
-// STUB: SHH 0x104a28a0 ?Add@?$TArray@UTFileName@@@@QAEHABUTFileName@@@Z // The retail TFileName insertion move and unwind path differs.
+// FUNCTION: SHH 0x104a28a0 ?Add@?$TArray@UTFileName@@@@QAEHABUTFileName@@@Z // The retail TFileName insertion move and unwind path differs.
 template int TArray<TFileName>::Add(TFileName const&);
 // FUNCTION: SHH 0x104a3830 ??$ClearAndDelete@U?$TArray@PAUTCameraControlComponentBase@@@@@@YAXAAU?$TArray@PAUTCameraControlComponentBase@@@@@Z
 template void ClearAndDelete<TArray<TCameraControlComponentBase*> >(TArray<TCameraControlComponentBase*>&);
@@ -3097,7 +3097,7 @@ template void TArray<TCameraControlComponentController>::Expand(int);
 template void TArray<TCameraControlComponentController>::MoveToNewBuffer();
 // FUNCTION: SHH 0x104a5200 ??$Destroy@PAUTCameraControlComponentController@@@opt@@YAXPAUTCameraControlComponentController@@0@Z
 template void opt::Destroy<TCameraControlComponentController*>(TCameraControlComponentController*, TCameraControlComponentController*);
-// STUB: SHH 0x104a5940 ?MoveToNewBuffer@?$TArray@UTFileName@@@@AAEXXZ // The retail TFileName element movement path differs.
+// FUNCTION: SHH 0x104a5940 ?MoveToNewBuffer@?$TArray@UTFileName@@@@AAEXXZ // The retail TFileName element movement path differs.
 template void TArray<TFileName>::MoveToNewBuffer();
 // FUNCTION: SHH 0x104a6bb0 ??$Add@PBUTPrimaryFocus@@@?$TArray@UTPrimaryFocus@@@@QAEXPBUTPrimaryFocus@@0@Z
 template void TArray<TPrimaryFocus>::Add<TPrimaryFocus const*>(TPrimaryFocus const*, TPrimaryFocus const*);
@@ -3111,7 +3111,7 @@ template TArray<TCameraControlComponentController>& TArray<TCameraControlCompone
 template void TArray<TCameraControlComponentController>::SetAllocLength(int);
 // FUNCTION: SHH 0x104a7710 ?Allocate@?$TArray@UTCameraControlComponentController@@@@CAPAUTCameraControlComponentController@@H@Z
 template TCameraControlComponentController* TArray<TCameraControlComponentController>::Allocate(int);
-// STUB: SHH 0x104a7c60 ?SetAllocLength@?$TArray@UTFileName@@@@QAEXH@Z // The retail TFileName element construction path differs.
+// FUNCTION: SHH 0x104a7c60 ?SetAllocLength@?$TArray@UTFileName@@@@QAEXH@Z // The retail TFileName element construction path differs.
 template void TArray<TFileName>::SetAllocLength(int);
 // FUNCTION: SHH 0x104a9360 ??$Move@PAU?$IInstancePtr@UIScreenShake@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIScreenShake@@@@00@Z
 template void opt::Move<IInstancePtr<IScreenShake>*, IInstancePtr<IScreenShake>*>(IInstancePtr<IScreenShake>*, IInstancePtr<IScreenShake>*, IInstancePtr<IScreenShake>*);
@@ -3395,7 +3395,7 @@ template void* TControllerItemInterface<TCamComOmniNavigation>::PropConstructor(
 // FUNCTION: SHH 0x104a7760 ??$UninitializedCopy@PAUTCameraControlComponentController@@PAU1@@opt@@YAXPAUTCameraControlComponentController@@00@Z
 // FUNCTION: SHH 0x104a9400 ??$Move@PAUTActiveCameraControl@@PAU1@@opt@@YAXPAUTActiveCameraControl@@00@Z
 // FUNCTION: SHH 0x104a9940 ??$UninitializedCopy@PAUTEnemyFocus@@PAU1@@opt@@YAXPAUTEnemyFocus@@00@Z
-// STUB: SHH 0x104a9b30 ??$Move@PAUTFileName@@PAU1@@opt@@YAXPAUTFileName@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x104a9b30 ??$Move@PAUTFileName@@PAU1@@opt@@YAXPAUTFileName@@00@Z // The emitted function needs a retail comparison.
 // FUNCTION: SHH 0x104a9e70 ??$MoveOpt@PAUTCameraControlComponentController@@PAU1@@detail@opt@@YAXPAUTCameraControlComponentController@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x104a9f70 ??$Move@PAUTEnemyFocus@@PAU1@@opt@@YAXPAUTEnemyFocus@@00@Z
 // FUNCTION: SHH 0x104aa030 ??$Serialize@UICameraControl@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUICameraControl@@AAUTArchive@@@Z

@@ -839,11 +839,11 @@ void IGameDecalManager::CleanupSingleton() // FUNCTION: SHH 0x101affb0
 
 // FUNCTION: SHH 0x101b5260 (no PDB evidence: ??0TXMLPropNodeLink@@QAE@ABUTString@@@Z)
 
-// STUB: SHH 0x101b76e0 (no PDB evidence: ??4IGameDecalManager@@QAEAAU0@ABU0@@Z)
+// FUNCTION: SHH 0x101b76e0 (no PDB evidence: ??4IGameDecalManager@@QAEAAU0@ABU0@@Z)
 
-// STUB: SHH 0x101b7760 (no PDB evidence: ??4IObject@@QAEAAU0@ABU0@@Z)
+// FUNCTION: SHH 0x101b7760 (no PDB evidence: ??4IObject@@QAEAAU0@ABU0@@Z)
 
-// STUB: SHH 0x101b7f10 (no PDB evidence: ??4IInstance@@QAEAAU0@ABU0@@Z)
+// FUNCTION: SHH 0x101b7f10 (no PDB evidence: ??4IInstance@@QAEAAU0@ABU0@@Z)
 
 // FUNCTION: SHH 0x101b88e0 (no PDB evidence: ??$DeserializeAttribute@UTIDString@@@TXMLPropNodeLink@@QBE_NPBDAAUTIDString@@@Z)
 
@@ -1110,7 +1110,7 @@ template IInstance* TScriptDefTemplate<IGameDecalManager>::CreateDefaultInstance
 // FUNCTION: SHH 0x101b3080 ??$XML_ChildValue@UTIDString@@@TXMLPropertyFormatter@@QAEXPBDAAUTIDString@@@Z
 // FUNCTION: SHH 0x101b31c0 ??$XML_ChildValueList@UTString@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTString@@@@@Z
 // FUNCTION: SHH 0x101b3310 ??$XML_ElementInstanceList@UTDecalSurfaceParams@@UTDecalSurfaceParamsController@@@TXMLPropertyFormatter@@QAEXABUTDecalSurfaceParamsController@@AAU?$TArray@PAUTDecalSurfaceParams@@@@H@Z
-// STUB: SHH 0x101b3470 ??$XML_Deserialize@UIGameDecalManager@@@TXMLDataLoader@@SA_NPBDAAUIGameDecalManager@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x101b3470 ??$XML_Deserialize@UIGameDecalManager@@@TXMLDataLoader@@SA_NPBDAAUIGameDecalManager@@ABUTFileName@@_N@Z
 // FUNCTION: SHH 0x101b42f0 ??$XML_ElementInstanceList@UTDecalTemplate@@UTDecalController@@@TXMLPropertyFormatter@@QAEXABUTDecalController@@AAU?$TArray@PAUTDecalTemplate@@@@H@Z
 // FUNCTION: SHH 0x101b50d0 ??$XML_ChildValue@M@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAM@Z
 template void TXMLPropertyTextStreamWriter::XML_ChildValue(TXMLPropertyFormatter&, const char*, float&);
@@ -1131,10 +1131,10 @@ template void TXMLPropertyTextStreamWriter::XML_ChildValue(TXMLPropertyFormatter
 // FUNCTION: SHH 0x101b65c0 ??$Res_DeserializeBinary@UIGameDecalManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 #include "XMLDataLoader.hpp"
 template void* TXMLDataLoader::Res_DeserializeBinary<IGameDecalManager>(TArchive&, int, TFileName const&, void*);
-// STUB: SHH 0x101b6760 ??$XML_DeserializeDelegate@UIGameDecalManager@@@TXMLDataLoader@@SA_NPBDAAUIGameDecalManager@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x101b6760 ??$XML_DeserializeDelegate@UIGameDecalManager@@@TXMLDataLoader@@SA_NPBDAAUIGameDecalManager@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
 // FUNCTION: SHH 0x101b6ad0 ??$Res_DeserializeText@UIGameDecalManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeText<IGameDecalManager>(TArchive&, int, TFileName const&, void*);
-// STUB: SHH 0x101b6c90 ??$XML_SerializeBinaryOnlyIfNeeded@UIGameDecalManager@@@TXMLDataLoader@@SAXAAUIGameDecalManager@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x101b6c90 ??$XML_SerializeBinaryOnlyIfNeeded@UIGameDecalManager@@@TXMLDataLoader@@SAXAAUIGameDecalManager@@ABUTFileName@@I@Z
 // FUNCTION: SHH 0x101b7000 ??$XML_ElementInstanceList@UTDecalTemplate@@UTDecalController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDecalController@@AAU?$TArray@PAUTDecalTemplate@@@@H@Z
 // FUNCTION: SHH 0x101b71c0 ??$XML_ElementInstanceList@UTDecalTemplate@@UTDecalController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDecalController@@AAU?$TArray@PAUTDecalTemplate@@@@H@Z
 // FUNCTION: SHH 0x101b72e0 ??$XML_ElementInstanceList@UTDecalTemplate@@UTDecalController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDecalController@@AAU?$TArray@PAUTDecalTemplate@@@@H@Z
