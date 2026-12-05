@@ -60,11 +60,11 @@ enum { CAMERA_COMPONENT_GRAPPLE = 0x20, CAMERA_COMPONENT_ALIGNED_MELEE = 0x15 };
 #include "../../SrcCore/GCore/AIWorldState.h"
 #include <float.h>
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
-
-
-
-
-
+#include "../../SrcCore/GCore/AIDatabase.h"
+#include "SHV_WpncomSHVInfo.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
+#include "SHV_IBossBreakable.h"
+#include "SHV_AIStateFeralStalk.h"
 
 
 
@@ -243,82 +243,82 @@ bool char_script_BaseCharacter::StartWeaponArmed() // FUNCTION: SHH 0x10dda110
 	return false;
 }
 
-// STUB: SHH 0x10dda150 ?GetCharacterClass@char_script_BaseCharacter@@QAEHH@Z // Retail body remains to be reconstructed.
+int char_script_BaseCharacter::GetCharacterClass(int characterID) // FUNCTION: SHH 0x10dda150
+{
+
+
+	if (characterID == 0)
+
+		characterID = m_owner->GetID();
+
+
+	IObject* pObject = TGO::GetObject(characterID, false);
+
+	if (pObject && (pObject->managerFlags & MANAGERFLAG_UNK100))
+	{
 
 
 
 
+		TAIDB_AttributeSetRecord* pRecord = TAIDatabaseMgr::GetInstance()->GetAttributeSetRecord(static_cast<ICharacter*>(pObject)->GetAI()->GetAttributes()->Get_AttributeSetID());
+		if (pRecord)
+			return pRecord->attributeData.m_eCharClass;
+		else
+			return static_cast<ICharacter*>(pObject)->GetAI()->GetAttributes()->Get_CharClass();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return -1;
+}
 
 
 void char_script_BaseCharacter::SetOldMeleeWeaponCollisionFlag(bool flag) // FUNCTION: SHH 0x10dda220
 {
 	TWeaponComponentMelee::s_bUseOldCollisionMethod = flag;
 }
-// STUB: SHH 0x10dda240 ?Inventory_CanPickup@char_script_BaseCharacter@@QAE_NH@Z // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::Inventory_CanPickup(int entityID) // FUNCTION: SHH 0x10dda240
+{
+	IWeapon* pWeapon = rtti_cast<IWeapon>(TGO::GetObject(entityID, false));
+
+	if (pWeapon)
+	{
+		TArray<TWeaponComponentBase*> dComponents;
+		pWeapon->GetComponents("SHVInfo", dComponents);
+
+		if (dComponents.Length())
+		{
+			TWeaponComponentSHVInfo* pInfo = rtti_cast<TWeaponComponentSHVInfo>(dComponents[0]);
+
+			if (pInfo)
+			{
+				TIDString scriptFunction = pInfo->GetScriptFunctionWhenPickedUp();
+
+				TGrabPickupMessage scriptMessage; scriptMessage.m_bTestOnly = true;
 
 
+				if (!scriptFunction.IsEmpty())
+				{
+					ICharacterSilentHill* pCharacter = rtti_cast<ICharacterSilentHill>(m_owner);
+					pCharacter->ExecuteScript(scriptFunction, 0.0f, &scriptMessage);
+					if (!scriptMessage.m_bSuccessful)
+					{
+						return false;
+					}
+				}
+			}
+		}
+	}
 
+	return true;
+}
 
+void char_script_BaseCharacter::Inventory_ShowCantPickupMessage(int entityID) // FUNCTION: SHH 0x10dda3d0
+{
 
+	bool bShowMessage = !static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsCurrent(TIDStringLiteral("IDS_PICKUP_CANT_CARRY_ANY_MORE")) && !static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsInQueue(TIDStringLiteral("IDS_PICKUP_CANT_CARRY_ANY_MORE"));
 
+	if (bShowMessage) static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Queue(TIDStringLiteral("IDS_PICKUP_CANT_CARRY_ANY_MORE"), TIDStringLiteral("White"), 3.0f, 1, 3, false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10dda3d0 ?Inventory_ShowCantPickupMessage@char_script_BaseCharacter@@QAEXH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
+}
 
 bool char_script_BaseCharacter::Inventory_ViewPickup(int entityID, bool bPauseGame) // FUNCTION: SHH 0x10dda5d0 // Pending comparison with the retail body.
 {
@@ -354,82 +354,82 @@ bool char_script_BaseCharacter::Inventory_IsObjectWaitingForDeletion(int entityI
 
 
 
-// STUB: SHH 0x10dda6c0 ?Item_IsRangedInHand@char_script_BaseCharacter@@QAE_NH@Z // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::Item_IsRangedInHand(int target) // FUNCTION: SHH 0x10dda6c0
+{
 
 
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	ICharacter* pChar = m_owner;
+	if (target > 0) pChar = rtti_cast<ICharacter>(TGO::GetObject(target, false));
 
+	if (!pChar)
+		return false;
 
+	char_script_BaseCharacter* pScript = rtti_cast<char_script_BaseCharacter>(pChar->m_script);
 
 
+	return pScript->Item_IsWeaponInHand(9, -1) || pScript->Item_IsWeaponInHand(10, -1) || pScript->Item_IsWeaponInHand(8, -1) || pScript->Item_IsWeaponInHand(11, -1);
+}
 
 
 
 
+bool char_script_BaseCharacter::Item_IsMeleeInHand(int target) // FUNCTION: SHH 0x10dda780
+{
 
 
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	ICharacter* pChar = m_owner;
+	if (target > 0) pChar = rtti_cast<ICharacter>(TGO::GetObject(target, false));
 
+	if (!pChar)
+		return false;
 
+	char_script_BaseCharacter* pScript = rtti_cast<char_script_BaseCharacter>(pChar->m_script);
 
 
+	return c.Item_IsWeaponInHand(2, -1) || c.Item_IsWeaponInHand(4, -1) || c.Item_IsWeaponInHand(5, -1) || c.Item_IsWeaponInHand(6, -1);
+}
 
 
 
-// STUB: SHH 0x10dda780 ?Item_IsMeleeInHand@char_script_BaseCharacter@@QAE_NH@Z // Retail body remains to be reconstructed.
 
+bool char_script_BaseCharacter::Item_IsWeaponInHand(int weaponType, int target) // FUNCTION: SHH 0x10dda840
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
+	const bool bHasTarget = target > 0;
 
 
 
+	if (!target || (bHasTarget ? !c.Weapon_IsAnythingHeld(target) : !c.Weapon_IsAnythingHeld(-1)))
+		return false;
 
+	bool bWeaponInHand = false;
+	TIDString sWeaponName = bHasTarget ? c.Weapon_TargetGetName(target, -1) : c.Weapon_GetName(-1);
 
 
 
+	switch (weaponType)
+	{
+	case 1: bWeaponInHand = sWeaponName == TIDStringLiteral("barehands"); break;
 
+	case 2: bWeaponInHand = sWeaponName == TIDStringLiteral("largeknife"); break;
 
+	case 4: bWeaponInHand = sWeaponName == TIDStringLiteral("pipe"); break;
+	case 5: bWeaponInHand = sWeaponName == TIDStringLiteral("axe"); break;
 
+	case 6: bWeaponInHand = sWeaponName == TIDStringLiteral("saw"); break;
 
 
-
-
-
-
-
-// STUB: SHH 0x10dda840 ?Item_IsWeaponInHand@char_script_BaseCharacter@@QAE_NHH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	case 7: bWeaponInHand = sWeaponName == TIDStringLiteral("sword"); break;
+	case 8: bWeaponInHand = sWeaponName == TIDStringLiteral("pistol"); break;
+	case 9: bWeaponInHand = sWeaponName == TIDStringLiteral("shotgun"); break;
+	case 10: bWeaponInHand = sWeaponName == TIDStringLiteral("rifle"); break;
+	case 11: bWeaponInHand = sWeaponName == TIDStringLiteral("laser"); break;
+	}
+	return bWeaponInHand;
+}
 
 bool char_script_BaseCharacter::IsFirstFrame() // FUNCTION: SHH 0x10ddb1c0
 {
@@ -477,102 +477,102 @@ bool char_script_BaseCharacter::AI_IsInFormation() // FUNCTION: SHH 0x10ddb290
 	return false;
 }
 
-// STUB: SHH 0x10ddb2f0 ?AI_IsAwareOfLight@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::AI_IsAwareOfLight() // FUNCTION: SHH 0x10ddb2f0
+{
+	const TArray<TAIWMFact*>& dFacts = m_owner->GetAI()->GetWorkingMemory()->GetFactList();
+	for (unsigned int i = 0; i < dFacts.Length(); ++i)
+	{
+		const TAIWMFact* pFact = dFacts.At(i);
 
+		if (pFact && pFact->GetFactType() == FACT_Disturbance && pFact->IsSet(TAIWMFact::FACTMASK_KnowledgeType))
+		{
+			EAIMemoryFactKnowledge eKnowledge = pFact->GetKnowledgeType();
 
+			if (eKnowledge == KNOWLEDGE_EnvironmentalLight || eKnowledge == KNOWLEDGE_FlashLight)
+			{
+				return true;
+			}
+		}
+	}
 
+	return false;
+}
 
+bool char_script_BaseCharacter::AI_IsInFlashlight() // FUNCTION: SHH 0x10ddb3a0
+{
 
 
+	IAlex* pAlex = rtti_cast<IAlex>(TGO::GetPlayer());
+	if (pAlex && TFlashlight::m_bOn)
+	{
+		TRndProjectorLight* pLight = pAlex->m_LightFlashlight.GetProjectorLight();
+		if (pLight)
+		{
+			TVector vSwarmCenter = TGO::GetCenter(m_owner);
+			TBoundSphere boundSphere(vSwarmCenter, m_owner->GetPrimaryBoundRadius());
+			if (pLight->GetSphereVisibility(boundSphere) == VISIBILITY_FULL)
+			{
+				return true;
+			}
+		}
+	}
 
+	return false;
+}
 
+void char_script_BaseCharacter::AI_RestoreDefaultAttributes() // FUNCTION: SHH 0x10ddb480
+{
+	if (!m_owner->GetAI())
+	{
 
+		return;
+	}
 
+	TAIAttributes* pAttribs = m_owner->GetAI()->GetAttributes();
 
+	TAIDB_AttributeSetRecord* pRecord = TAIDatabaseMgr::GetInstance()->GetAttributeSetRecord(pAttribs->Get_AttributeSetID());
 
+	if (pRecord) pAttribs->SynchToAttribRecord(pRecord);
 
+}
 
+void char_script_BaseCharacter::AI_RestoreDefaultAwarenessRadii() // FUNCTION: SHH 0x10ddb500
+{
+	if (!m_owner->GetAI())
+	{
 
+		return;
+	}
 
+	TAIAttributes* pAttribs = m_owner->GetAI()->GetAttributes();
 
+	TAIDB_AttributeSetRecord* pRecord = TAIDatabaseMgr::GetInstance()->GetAttributeSetRecord(pAttribs->Get_AttributeSetID());
 
+	if (pRecord)
+	{	pAttribs->Set_HearingRadius(pRecord->attributeData.m_fHearingRadius);
+		pAttribs->Set_SightRadius(pRecord->attributeData.m_fSightRadius); }
+}
 
+bool char_script_BaseCharacter::AI_ElleIsFollowingAlex() // FUNCTION: SHH 0x10ddb5a0
+{
+	IObject* pPlayer = TGO::GetPlayer();
+	if (!pPlayer)
+		return false;
 
-// STUB: SHH 0x10ddb3a0 ?AI_IsInFlashlight@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
 
 
+	IElle* pElle = rtti_cast<IElle>(m_owner);
+	if (!pElle)
+		return false;
 
 
+	if (pElle && pElle->GetAI()->GetBrain()->Get_Leader() == pPlayer->GetID())
+		return true;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddb480 ?AI_RestoreDefaultAttributes@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddb500 ?AI_RestoreDefaultAwarenessRadii@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddb5a0 ?AI_ElleIsFollowingAlex@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 float char_script_BaseCharacter::AI_ElleGetDistanceToAlexSq() // FUNCTION: SHH 0x10ddb620
 {
@@ -609,29 +609,29 @@ bool char_script_BaseCharacter::Needler_TargetIsAimingAtMyFleshSack() // FUNCTIO
 	return false;
 }
 
-// STUB: SHH 0x10ddb710 ?Needler_SnapToCeiling@char_script_BaseCharacter@@QAE_NM@Z // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::Needler_SnapToCeiling(float castDistance) // FUNCTION: SHH 0x10ddb710
+{
+
+	TCollision collision;
 
 
 
+	TVector vStart = m_owner->Mtx_GetPosition();
+
+	TVector vEnd = vStart;
+
+	vEnd.y += castDistance;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (TGO::TestCollision_LineTrace(collision, vStart, vEnd, 0.0f, 0xc, 0, 0))
+	{
+		TMatrix4 matrix(m_owner->Mtx_GetWorld());
+		matrix.rl.y = collision.contactPoint.y;
+		m_owner->Teleport(matrix, false, true, false, false, true, false);
+		return true;
+	}
+	return false;
+}
 
 
 bool char_script_BaseCharacter::Needler_StartOnCeiling() // FUNCTION: SHH 0x10ddb840
@@ -685,24 +685,24 @@ void char_script_BaseCharacter::Order_SetWeapon(const char* weaponName) // FUNCT
 }
 
 
-// STUB: SHH 0x10ddb9b0 ?Sepulcher_AlertMeatSacks@char_script_BaseCharacter@@QAEXMHM@Z // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::Sepulcher_AlertMeatSacks(float angleRange, int facing, float distance) // FUNCTION: SHH 0x10ddb9b0
+{
+	float facingAngle = L_EnumToFacing(facing);
 
+	TArray<IObject*> dSackList;
 
+	TGO::List_GetNearObject(dSackList, TProximity(m_owner->Mtx_GetPosition(), distance), IMeatsack::GetClassScriptDef(), false, -1, false);
 
+	for (int i = 0; i < dSackList.Length(); i++)
+	{
+		if (m_owner->ObjectInFOV(dSackList[i], facingAngle, angleRange, false))
+		{
+			ICharacter* pSack = static_cast<ICharacter*>(dSackList.At(i));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+			pSack->ExecuteScript(TIDStringLiteral("SackAlert!"), 0.0f, 0);
+		}
+	}
+}
 
 
 bool char_script_BaseCharacter::Sepulcher_QueueGlassAttack(scripting::TSequence* attack, int blend, int skip) // FUNCTION: SHH 0x10ddbb70
@@ -738,32 +738,32 @@ bool char_script_BaseCharacter::Sepulcher_SpawnGlassAttack(const TVector& locati
 
 
 
-// STUB: SHH 0x10ddbc30 ?Sepulcher_DestroyAllBreakables@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::Sepulcher_DestroyAllBreakables() // FUNCTION: SHH 0x10ddbc30
+{
+	TArray<IObject*> dBreakableList;
 
+	TGO::List_GetNearObject(dBreakableList, TProximity(m_owner->Mtx_GetPosition(), 600.0f), IBossBreakable::GetClassScriptDef(), false, -1, false);
 
+	for (int i = 0; i < dBreakableList.Length(); i++)
 
+		dBreakableList[i]->Trigger();
 
+}
 
+void char_script_BaseCharacter::Sepulcher_PwnMeatSacks(float distance) // FUNCTION: SHH 0x10ddbd40
+{
+	TArray<IObject*> dSackList;
 
+	TGO::List_GetNearObject(dSackList, TProximity(m_owner->Mtx_GetPosition(), distance), IMeatsack::GetClassScriptDef(), false, -1, false);
 
+	for (int i = 0; i < dSackList.Length(); i++)
+	{
+		TGDamage damage;
+		damage.damage = 10000.0f;
 
-
-
-
-// STUB: SHH 0x10ddbd40 ?Sepulcher_PwnMeatSacks@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TGO::Object_Damage(dSackList[i], damage);
+	}
+}
 
 
 void char_script_BaseCharacter::Sepulcher_Kill(int sepulcher) // FUNCTION: SHH 0x10ddbe90
@@ -785,30 +785,30 @@ void char_script_BaseCharacter::Sepulcher_Kill(int sepulcher) // FUNCTION: SHH 0
 
 
 
-// STUB: SHH 0x10ddbef0 ?Feral_GetRetreatDir@char_script_BaseCharacter@@QAEABUTVector@@XZ // Needs TAIStateFeralStalk in SHV_AIStateFeralStalk.h.
+const TVector& char_script_BaseCharacter::Feral_GetRetreatDir() // FUNCTION: SHH 0x10ddbef0
+{
+	TAIStateFeralStalk* pState = static_cast<TAIStateFeralStalk*>(m_owner->GetAI()->GetActiveState(STATE_Stalk));
+	if (pState)
+		return pState->GetRetreatDir();
 
+	return TVector::ZERO;
+}
 
+bool char_script_BaseCharacter::Feral_IsRetreatEnabled() // FUNCTION: SHH 0x10ddbf30
+{
+	TAIStateFeralStalk* pState = static_cast<TAIStateFeralStalk*>(m_owner->GetAI()->GetActiveState(STATE_Stalk));
+	if (pState)
+		return pState->IsRetreatEnabled();
 
+	return false;
+}
 
-
-
-
-
-// STUB: SHH 0x10ddbf30 ?Feral_IsRetreatEnabled@char_script_BaseCharacter@@QAE_NXZ // Needs TAIStateFeralStalk in SHV_AIStateFeralStalk.h.
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddbf70 ?Feral_SetRetreatEnabled@char_script_BaseCharacter@@QAEX_N@Z // Needs TAIStateFeralStalk in SHV_AIStateFeralStalk.h.
-
-
-
-
-
+void char_script_BaseCharacter::Feral_SetRetreatEnabled(bool bEnabled) // FUNCTION: SHH 0x10ddbf70
+{
+	TAIStateFeralStalk* pState = static_cast<TAIStateFeralStalk*>(m_owner->GetAI()->GetActiveState(STATE_Stalk));
+	if (pState)
+		pState->EnableRetreat(bEnabled);
+}
 
 bool char_script_BaseCharacter::Siam_CanRetreat(float minDist) // FUNCTION: SHH 0x10ddbfb0
 {
@@ -822,19 +822,19 @@ bool char_script_BaseCharacter::Siam_CanRetreat(float minDist) // FUNCTION: SHH 
 	return false;
 }
 
-// STUB: SHH 0x10ddc050 ?Siam_GetRetreatDir@char_script_BaseCharacter@@QAE?AUTVector@@XZ // Retail body remains to be reconstructed.
+TVector char_script_BaseCharacter::Siam_GetRetreatDir() // FUNCTION: SHH 0x10ddc050
+{
+	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(static_cast<char_script_BaseCharacter*>(m_owner->pState->pLocals)->stalkTarget, false));
 
+	if (pTarget)
+	{
+		TVector vRetreatDir = (pTarget->Mtx_GetPosition() - m_owner->Mtx_GetPosition()).Normal();
 
+		return -vRetreatDir;
+	}
 
-
-
-
-
-
-
-
-
-
+	return TVector::ZERO;
+}
 
 
 int char_script_BaseCharacter::GetCharacterStance(ICharacter* pCharacter) // FUNCTION: SHH 0x10ddc170
@@ -886,21 +886,21 @@ int char_script_BaseCharacter::GetCurrentDifficulty() // FUNCTION: SHH 0x10ddc30
 	return IStandard->base.pIF->pDynamicParams->nDifficultyLevel;
 }
 
-// STUB: SHH 0x10ddc320 ?SetMotionBlurNudge@char_script_BaseCharacter@@QAEXMMMH@Z // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::SetMotionBlurNudge(float x, float y, float z, int target) // FUNCTION: SHH 0x10ddc320
+{
+	ICharacter* pCharacter = m_owner;
+	if (target > 0)
+		pCharacter = rtti_cast<ICharacter>(TGO::GetObject(target, false));
+
+	if (!pCharacter)
+		return;
 
 
+	TVector nudge(x * (1.0f - TGO::Rand(2.0f)), y * (1.0f - TGO::Rand(2.0f)), z * (1.0f - TGO::Rand(2.0f)));
 
-
-
-
-
-
-
-
-
-
-
-
+	if (pCharacter->m_pMesh->m_pModel.IsResourceValid())
+		pCharacter->m_pMesh->m_pModel->VisualHint_MotionBlurNudge(nudge, TResource<TRndMaterial>::Null);
+}
 void char_script_BaseCharacter::SetTint(int target, const float opacity, const TRGBA& tintCol, const TRGBA& addCol, const bool bApplyAsAmbient) // STUB: SHH 0x10ddc430 // Retail reserves another 64 bytes of frame space. The calls and instructions otherwise agree.
 {
 	ICharacter* pCharacter = m_owner;
@@ -1056,15 +1056,15 @@ void char_script_BaseCharacter::Dialogue_Interrupt(int interruptID) // FUNCTION:
 
 
 
-// STUB: SHH 0x10ddcb80 ?Weapon_HasAmmo@char_script_BaseCharacter@@UAE_NXZ // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::Weapon_HasAmmo() // FUNCTION: SHH 0x10ddcb80
+{
 
 
+	if (m_owner->Inventory()->HeldItem())
+		return static_cast<IWeapon*>(m_owner->Inventory()->HeldItem())->Weapon_HasAmmo();
 
-
-
-
-
-
+	return false;
+}
 
 // STUB: SHH 0x10ddcc00 ?Weapon_WillHitFriendly@char_script_BaseCharacter@@UAE_NMM@Z // Retail body remains to be reconstructed.
 
@@ -1344,16 +1344,16 @@ void char_script_BaseCharacter::SetAccuracy(float accuracy) // FUNCTION: SHH 0x1
 			pWeapon->Weapon_SetAccuracyMod(accuracy, 0.0f);
 	}
 }
-// STUB: SHH 0x10dde050 ?SetInaccuracy@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
+void char_script_BaseCharacter::SetInaccuracy(float inaccuracy) // STUB: SHH 0x10dde050 // Slot order: retail puts the MathMax argument temp below both inline return temps; ours above.
+{
+	ICharacter* pCharacter = rtti_cast<ICharacter>(m_owner);
+	if (pCharacter && pCharacter->Inventory() && pCharacter->Inventory()->HeldItem())
+	{
+		IWeapon* pWeapon = rtti_cast<IWeapon>(pCharacter->Inventory()->HeldItem());
+		if (pWeapon)
+			pWeapon->Weapon_SetAccuracyMod(MathMin(MathMax<float>(1.0 - inaccuracy, 0.0), 1.0), 0.0f);
+	}
+}
 
 
 

@@ -44,7 +44,28 @@ struct TScriptState_lookat : public scripting::TScriptStateImpl<T>
 		c.Blend(c.sIdle, 0, 10, false);
 	}
 
-	virtual bool ScoreControl();
+	virtual bool ScoreControl()
+	{
+		T& c = *this->m_character;
+		if (c.bIdleOnly)
+			return false;
+		if (c.bUseSepulCam)
+			return false;
+		if (c.Hud_IsCombatWheelActive())
+			return false;
+		if (c.IsSqCat(TBitField<96>(_sqcat_reaction, _sqcat_grabreact), 0))
+			return false;
+		if (c.bLookAtCameraOn)
+		{
+			if (c.gbCommand_WasOn(68, 0, 0, 2))
+				return false;
+			else
+				return true;
+		}
+		else if (c.gbCommand_WasOn(68, 0, 0, 2) && (c.nav_State == IDLING || c.nav_State == WALKING || c.nav_State == RUNNING))
+			return true;
+		return false;
+	}
 
 	virtual void ExecuteNavigation(float elapsed)
 	{

@@ -977,6 +977,8 @@ public:
 	float GetLengthModSpeed() { return m_lengthModSpeed; }
 	const TArray<scripting::TSequenceMapping>& GetMySequences() const { return m_mySequences; }
 	scripting::TScrSequenceInstanceData* GetSequenceData(short index) const { return &m_seqData[index]; } // scriptcharacter.h:288
+	TIDString Weapon_GetName(int idx);
+	TIDString Weapon_TargetGetName(int target, int idx);
 };
 } // namespace scripting
 struct TAISquad;
