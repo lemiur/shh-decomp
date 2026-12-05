@@ -91,20 +91,20 @@ namespace physics
 
 
 
+TVisualDebugger::~TVisualDebugger() // FUNCTION: SHH 0x10f87250
+{
+
+	if (m_debugger)
+		m_debugger->removeReference();
+	m_debugger = 0;
 
 
+	if (m_physicsContext)
+		m_physicsContext->removeReference();
+	m_physicsContext = 0;
 
 
-
-
-
-
-
-
-
-
-
-
+}
 
 
 void TVisualDebugger::BeginFrame() // FUNCTION: SHH 0x10f872a0

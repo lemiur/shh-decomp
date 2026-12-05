@@ -40,6 +40,8 @@ TConsoleDebugDisplay* CreateMemoryDebugDisplay();
 
 #include "../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
 #include "../../Slayer/Tools/HavokTools/HavokReflection.h"
+class hkpPhysicsContext : public hkReferencedObject {};
+class hkVisualDebugger : public hkReferencedObject {};
 
 template <class T> class hkThreadLocalData;
 
