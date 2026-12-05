@@ -28,38 +28,38 @@ void char_script_PyramidHead::AddStates() // FUNCTION: SHH 0x10a5f200
 	TScriptState_pyramidhead_stalk<char_script_PyramidHead>* new_state_pyramidhead_stalk = new TScriptState_pyramidhead_stalk<char_script_PyramidHead>(this); AddState(new_state_pyramidhead_stalk);
 	TScriptState_nightmare_death<char_script_PyramidHead>* new_state_nightmare_death = new TScriptState_nightmare_death<char_script_PyramidHead>(this); AddState(new_state_nightmare_death);
 }
-void char_script_PyramidHead::InitCollision() // STUB: SHH 0x10a5f500
+void char_script_PyramidHead::InitCollision() // FUNCTION: SHH 0x10a5f500
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_PyramidHead);
+
+
+
+	m_capsule_Dbind_rightUpLeg = DefineCollisionCapsule("Dbind_rightUpLeg", 0x10400);
+	m_capsule_Dbind_rightLeg = DefineCollisionCapsule("Dbind_rightLeg", 0x20400);
+
+
+	m_capsule_Dbind_leftUpLeg = DefineCollisionCapsule("Dbind_leftUpLeg", 0x100200);
+	m_capsule_Dbind_leftLeg = DefineCollisionCapsule("Dbind_leftLeg", 0x200200);
+
+
+
+	m_capsule_Dbind_neck1 = DefineCollisionCapsule("Dbind_neck1", 0x180);
+	m_capsule_Dbind_spine2 = DefineCollisionCapsule("Dbind_spine2", 0xf800);
 
 
 
 
-	// statement
-	// statement
+
+	m_capsule_Dbind_leftArm = DefineCollisionCapsule("Dbind_leftArm", 0x20000200);
+	m_capsule_Dbind_leftForearm = DefineCollisionCapsule("Dbind_leftForearm", 0x10000200);
+	m_capsule_Dbind_leftHand = DefineCollisionCapsule("Dbind_leftHand", 0x40000200);
 
 
-	// statement
-	// statement
+	m_capsule_Dbind_rightArm = DefineCollisionCapsule("Dbind_rightArm", 0x2000400);
+	m_capsule_Dbind_rightForearm = DefineCollisionCapsule("Dbind_rightForearm", 0x1000400);
+	m_capsule_Dbind_rightHand = DefineCollisionCapsule("Dbind_rightHand", 0x4000400);
 
-
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
+	m_capsule_Dbind_sword = DefineCollisionCapsule("Dbind_sword", 0x4000400);
 
 }
 void char_script_PyramidHead::PreCache() // FUNCTION: SHH 0x10a5f680

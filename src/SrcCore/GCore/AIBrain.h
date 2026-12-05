@@ -386,6 +386,7 @@ public:
 	void Set_ActionSetID(unsigned int nActionSetID) { m_nActionSetID = nActionSetID; }
 	void Set_TargetSelectionActionSetID(unsigned int nActionSetID) { m_nTargetSelectionActionSetID = nActionSetID; }
 	void Set_ActivitySetID(unsigned int nActivitySetID) { m_nActivitySetID = nActivitySetID; }
+	void Set_MovementRigidity(float fRigidity) { m_fMovementRigidity = fRigidity; }
 }; // sizeof 0x2C0
 
 

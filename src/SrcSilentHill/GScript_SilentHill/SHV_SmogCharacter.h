@@ -52,7 +52,33 @@ names.Add("Smog"); names.Add("Nightmare"); names.Add("BaseCharacter"); names.Add
 	int iDeathLayerLoops;
 	int m_basicBoundHandle;
 	int m_headBoundHandle;
-	virtual void InitLocals();
+	virtual void InitLocals() // FUNCTION: SHH 0x109dc660
+	{
+		parent::InitLocals();
+		tSmogSpewTimer = 0;
+		tSmogBellowTimer = 0;
+		tSmokeDamageTimer = 0;
+		tSmokeResidualTimer = 0;
+		tSmokeDeathShutoffTimer = 400;
+		tTargetIsCloseRange = 0;
+		sIdle = sq_idx_Smog_Idle_Base1;
+		sTurnL = sq_idx_Smog_TurnL;
+		sTurnR = sq_idx_Smog_TurnR;
+		sStun = sq_idx_Smog_Stunned;
+		sDeath = sq_idx_Smog_Death_FallBack;
+		bSmokeSpewOn = false;
+		bSmokeCloudOn = false;
+		bSmokeBurstOn = true;
+		bLungsExposed = false;
+		rAimDirection = 0.0f;
+		rSmogCurrentTurnSpeed = 0.0f;
+		rPoseParamsInput = 0.0f;
+		bTest_DisableSmogEffects = false;
+		bTest_DisableSmogAreaDamage = true;
+		iDeathLayerLoops = -1;
+		m_basicBoundHandle = -1;
+		m_headBoundHandle = -1;
+	}
 	virtual void InitCollision();
 	int m_capsule_Dbind_leftUpLeg;
 	int m_capsule_Dbind_leftLeg;

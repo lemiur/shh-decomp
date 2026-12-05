@@ -1,5 +1,7 @@
 #include "SHV_BaseCharacter.h"
 #include "SHV_HumanInventory.h"
+// flags: /D GCORE_IMPORT
+#include "GO.h"
 
 
 
@@ -8,48 +10,46 @@
 
 
 
-
-
-void HumanInventoryVariables::SetLoadout(int iMeleeID, int iRangedID, int iTemporaryID, int iStartingSlot, bool bEquipNow) // STUB: SHH 0x10bc1130 // Needs the inventory mapping, cycling, or equip state transitions.
+void HumanInventoryVariables::SetLoadout(int iMeleeID, int iRangedID, int iTemporaryID, int iStartingSlot, bool bEquipNow) // FUNCTION: SHH 0x10bc1130
 {
+	if (IsEquipped)
+		return;
+
+
+	bEquipNow |= pMe->StartWeaponArmed();
+
+	Melee_PickupID = iMeleeID; Inventory_MeleeID = iMeleeID; Inventory_Melee = GetInventoryFromID(iMeleeID);
+	Ranged_PickupID = iRangedID; Inventory_RangedID = iRangedID; Inventory_Ranged = GetInventoryFromID(iRangedID);
+	Temporary_PickupID = iTemporaryID;
+
+	const bool bValidMeleeIDSet = Melee_PickupID != -1;
+	const bool bValidRangedIDSet = Ranged_PickupID != -1;
+	const bool bValidTemporaryIDSet = Temporary_PickupID != -1;
 
 
 
+	const bool bStartArmedValid = (iStartingSlot == 1 && bValidMeleeIDSet) || (iStartingSlot == 2 && bValidRangedIDSet) || (iStartingSlot == 3 && bValidTemporaryIDSet);
+
+	Selected_Slot = bStartArmedValid ? iStartingSlot : 1;
+	Selected_LastSlot = Selected_Slot != 3 ? Selected_Slot : 1;
+
+	UpdateSelected();
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (bStartArmedValid && bEquipNow)
+	{
+		if (iStartingSlot == 3)
+			EquipTemporary = true;
+		else if (iStartingSlot == 2)
+			EquipRanged = true;
+		else
+			EquipMelee = true;
+	}
+	else
+	{
+		Current_EquipType = 0;
+	}
 }
 
 
@@ -136,19 +136,19 @@ void HumanInventoryVariables::SetEquipped(bool bIsEquipped) // FUNCTION: SHH 0x1
 
 
 
-bool HumanInventoryVariables::CanSelectSlot(int iSlot) // STUB: SHH 0x10bc1500 // Needs the temporary slot and weapon availability checks.
+bool HumanInventoryVariables::CanSelectSlot(int iSlot) // FUNCTION: SHH 0x10bc1500
 {
-	// Needs the temporary slot and weapon availability checks.
-	return false;
+	const bool bInvalidSlot = iSlot <= 0 || iSlot >= 4;
+	const bool bSlotIsEquipped = IsEquipped && iSlot == Selected_Slot;
 
+	const bool bNoMelee = iSlot == 1 && Melee_PickupID == -1;
+	const bool bNoRanged = iSlot == 2 && Ranged_PickupID == -1;
+	const bool bNoTemporary = iSlot == 3 && Temporary_PickupID == -1;
 
+	if (IsBusy() || bInvalidSlot || bSlotIsEquipped || bNoMelee || bNoRanged || bNoTemporary)
+		return false;
 
-
-
-
-
-
-
+	return true;
 }
 
 
@@ -204,24 +204,24 @@ void HumanInventoryVariables::UpdateSelected() // FUNCTION: SHH 0x10bc1650
 
 
 
-void HumanInventoryVariables::UpdateAvailabilties() // STUB: SHH 0x10bc16f0 // Needs the inventory mapping, cycling, or equip state transitions.
+void HumanInventoryVariables::UpdateAvailabilties() // FUNCTION: SHH 0x10bc16f0
 {
+	Inventory_MeleeTotal = 1;
+	SetAvailability(BareHands_ID, BareHands_Owned, Inventory_MeleeTotal);
+	SetAvailability(LargeKnife_ID, LargeKnife_Owned, Inventory_MeleeTotal);
+	SetAvailability(Dagger_ID, Dagger_Owned, Inventory_MeleeTotal);
+	SetAvailability(Pipe_ID, Pipe_Owned, Inventory_MeleeTotal);
+	SetAvailability(BarbedPipe_ID, BarbedPipe_Owned, Inventory_MeleeTotal);
+	SetAvailability(Axe_ID, Axe_Owned, Inventory_MeleeTotal);
+	SetAvailability(Saw_ID, Saw_Owned, Inventory_MeleeTotal);
+	SetAvailability(Scalpel_ID, Scalpel_Owned, Inventory_MeleeTotal);
+	SetAvailability(Sword_ID, Sword_Owned, Inventory_MeleeTotal);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Inventory_RangedTotal = 11;
+	SetAvailability(Pistol_ID, Pistol_Owned, Inventory_RangedTotal);
+	SetAvailability(Shotgun_ID, Shotgun_Owned, Inventory_RangedTotal);
+	SetAvailability(Rifle_ID, Rifle_Owned, Inventory_RangedTotal);
+	SetAvailability(Laser_ID, Laser_Owned, Inventory_RangedTotal);
 
 
 
@@ -466,16 +466,16 @@ void HumanInventoryVariables::UpdateSelectedToInventory() // FUNCTION: SHH 0x10b
 
 
 
-void HumanInventoryVariables::UpdateRanged() // STUB: SHH 0x10bc2070 // Needs the inventory mapping, cycling, or equip state transitions.
+void HumanInventoryVariables::UpdateRanged() // FUNCTION: SHH 0x10bc2070
 {
-
-
-
-
-
-
-
-
+	switch (Inventory_Ranged)
+	{
+	case 11: default: Inventory_RangedID = Pistol_ID; break;
+	case 12: Inventory_RangedID = Shotgun_ID; break;
+	case 13: Inventory_RangedID = Rifle_ID; break;
+	case 14: Inventory_RangedID = Laser_ID; break;
+	}
+	TGO::UIMessage(TString("INVENTORY UPDATE:  RANGED weapon set to %s.", GetDebugTextFromID(Inventory_RangedID)), false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 
 
 
@@ -495,18 +495,18 @@ void HumanInventoryVariables::GUI_SetRanged() // FUNCTION: SHH 0x10bc21a0
 
 
 
-void HumanInventoryVariables::QuickSwap_RangedNext() // STUB: SHH 0x10bc21e0 // Retail keeps the IsEquipped && (equip type 3 or 4) test in a dword temp; the if form and a bool local both differ.
+void HumanInventoryVariables::QuickSwap_RangedNext() // FUNCTION: SHH 0x10bc21e0
 {
 	ForceRanged = true;
-	if (IsEquipped && (Current_EquipType == 3 || Current_EquipType == 4))
+	if (RangedIsEquipped())
 	{
-		int unk2 = Inventory_Ranged;
+		int iOrignial_Ranged = Inventory_Ranged;
 		do
 		{
 			Inventory_Ranged++;
 			if (Inventory_Ranged >= 15) Inventory_Ranged = 11;
 			if (GetAvailabilityFromID(GetIDFromInventory(Inventory_Ranged))) break;
-		} while (Inventory_Ranged != unk2);
+		} while (Inventory_Ranged != iOrignial_Ranged);
 	}
 	UpdateRanged();
 
@@ -520,20 +520,20 @@ void HumanInventoryVariables::QuickSwap_RangedNext() // STUB: SHH 0x10bc21e0 // 
 
 
 
-void HumanInventoryVariables::QuickSwap_RangedPrevious() // STUB: SHH 0x10bc22b0 // Needs the inventory mapping, cycling, or equip state transitions.
+void HumanInventoryVariables::QuickSwap_RangedPrevious() // FUNCTION: SHH 0x10bc22b0
 {
-
-
-
-
-
-
-
-
-
-
-
-
+	ForceRanged = true;
+	if (RangedIsEquipped())
+	{
+		int iOrignial_Ranged = Inventory_Ranged;
+		do
+		{
+			Inventory_Ranged--;
+			if (Inventory_Ranged < 11) Inventory_Ranged = 14;
+			if (GetAvailabilityFromID(GetIDFromInventory(Inventory_Ranged))) break;
+		} while (Inventory_Ranged != iOrignial_Ranged);
+	}
+	UpdateRanged();
 
 
 
@@ -546,21 +546,21 @@ void HumanInventoryVariables::QuickSwap_RangedPrevious() // STUB: SHH 0x10bc22b0
 
 
 
-void HumanInventoryVariables::UpdateMelee() // STUB: SHH 0x10bc2380 // Needs the inventory mapping, cycling, or equip state transitions.
+void HumanInventoryVariables::UpdateMelee() // FUNCTION: SHH 0x10bc2380
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
+	switch (Inventory_Melee)
+	{
+	case 1: default: Inventory_MeleeID = BareHands_ID; break;
+	case 2: Inventory_MeleeID = LargeKnife_ID; break;
+	case 3: Inventory_MeleeID = Dagger_ID; break;
+	case 4: Inventory_MeleeID = Pipe_ID; break;
+	case 5: Inventory_MeleeID = BarbedPipe_ID; break;
+	case 6: Inventory_MeleeID = Axe_ID; break;
+	case 7: Inventory_MeleeID = Saw_ID; break;
+	case 8: Inventory_MeleeID = Scalpel_ID; break;
+	case 9: Inventory_MeleeID = Sword_ID; break;
+	}
+	TGO::UIMessage(TString("INVENTORY UPDATE:  MELEE weapon set to %s.", GetDebugTextFromID(Inventory_MeleeID)), false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 
 
 }
@@ -579,20 +579,20 @@ void HumanInventoryVariables::GUI_SetMelee() // FUNCTION: SHH 0x10bc2520
 
 
 
-void HumanInventoryVariables::QuickSwap_MeleeNext() // STUB: SHH 0x10bc2560 // Needs the inventory mapping, cycling, or equip state transitions.
+void HumanInventoryVariables::QuickSwap_MeleeNext() // FUNCTION: SHH 0x10bc2560
 {
-
-
-
-
-
-
-
-
-
-
-
-
+	ForceMelee = true;
+	if (MeleeIsEquipped())
+	{
+		int iOrignial_Melee = Inventory_Melee;
+		do
+		{
+			Inventory_Melee++;
+			if (Inventory_Melee >= 10) Inventory_Melee = 1;
+			if (GetAvailabilityFromID(GetIDFromInventory(Inventory_Melee))) break;
+		} while (Inventory_Melee != iOrignial_Melee);
+	}
+	UpdateMelee();
 
 
 
@@ -604,20 +604,20 @@ void HumanInventoryVariables::QuickSwap_MeleeNext() // STUB: SHH 0x10bc2560 // N
 
 
 
-void HumanInventoryVariables::QuickSwap_MeleePrevious() // STUB: SHH 0x10bc2630 // Needs the inventory mapping, cycling, or equip state transitions.
+void HumanInventoryVariables::QuickSwap_MeleePrevious() // FUNCTION: SHH 0x10bc2630
 {
-
-
-
-
-
-
-
-
-
-
-
-
+	ForceMelee = true;
+	if (MeleeIsEquipped())
+	{
+		int iOrignial_Melee = Inventory_Melee;
+		do
+		{
+			Inventory_Melee--;
+			if (Inventory_Melee < 1) Inventory_Melee = 9;
+			if (GetAvailabilityFromID(GetIDFromInventory(Inventory_Melee))) break;
+		} while (Inventory_Melee != iOrignial_Melee);
+	}
+	UpdateMelee();
 
 
 

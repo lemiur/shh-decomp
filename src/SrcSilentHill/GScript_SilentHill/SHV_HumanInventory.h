@@ -151,9 +151,9 @@ struct HumanInventoryVariables
 	void ResetForceData();
 	void ResetGrabData() { Grab_EquipType = 0; Grab_PickupID = 0; Grab_ObjectID = 0; Grab_ObjectID = 0; Grab_VerticalDist = 0.0f; }
 	bool IsBusy();
-	bool RangedIsEquipped();
+	bool RangedIsEquipped() { return IsEquipped && (Current_EquipType == 3 || Current_EquipType == 4); }
 	bool RangedCanUpdate();
-	bool MeleeIsEquipped();
+	bool MeleeIsEquipped() { return IsEquipped && (Current_EquipType == 1 || Current_EquipType == 2); }
 	bool MeleeCanUpdate();
 	void Precision_Enter() { if (!IsEquipped || Equipping) RecoilTimer = 20; }
 	void Precision_Exit() { ForceFire = false; if (!IsEquipped || Packing) RecoilTimer = 0; }
