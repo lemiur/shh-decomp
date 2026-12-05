@@ -21,7 +21,7 @@ struct TRndTexture_PlatformSpecific
 	unsigned short m_renderTargetIndex;
 	unsigned int m_memorySize;
 
-	void Clear();
+	void Clear(); void SetActiveHandle(unsigned int index) { if (m_pDX9Handle) m_ActivepDX9Handle = m_pDX9Handle[index]; }
 	void AllocHandles(unsigned int numHandles);
 	bool LoadFromArchive(TArchiveReadFile& archive, TSYTImageHeader& header);
 };
@@ -41,5 +41,18 @@ inline void TRndTexture_PlatformSpecific::Clear() // FUNCTION: SHH 0x1106a100
 	m_renderTargetRefCounter = 0;
 	m_renderTargetIndex = 0;
 	m_memorySize = 0;
+}
+
+#include "StdTrivialMemoryPool.h"
+
+inline void TRndTexture_PlatformSpecific::AllocHandles(unsigned int numHandles)
+{
+	m_pDX9Handle = array_pool_new<IDirect3DBaseTexture9*>(numHandles);
+	m_pDataAddress = array_pool_new<unsigned char*>(numHandles);
+	for (unsigned int i = 0; i < numHandles; ++i)
+	{
+		m_pDX9Handle[i] = 0;
+		m_pDataAddress[i] = 0;
+	}
 }
 #endif
