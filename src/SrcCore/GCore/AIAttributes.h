@@ -113,7 +113,7 @@ struct TAIAttributes
 	virtual void Prop_Serialize(TScriptDef* pScriptDef); // aiattributes.cpp:193
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList, ICharacter* pChar); // aiattributes.cpp:294
 	void LoadSet(const char* attribSetName); // aiattributes.cpp:259
-	bool Get_AlwaysSeeEnemy(); // aiattributes.h:188
+	bool Get_AlwaysSeeEnemy() { return m_Data.m_bAlwaysSeeEnemy; } // aiattributes.h:188
 	void Set_AlwaysSeeEnemy(bool alwaysSee) { m_Data.m_bAlwaysSeeEnemy = alwaysSee; } // aiattributes.h:189
 	const TArray<EAISensorType>& GetDefaultSensorList() { return m_Data.m_dDefaultSensors; } // aiattributes.h:195
 	const TString& Get_GoalSetName() { return m_goalSetName; } // aiattributes.h:197
