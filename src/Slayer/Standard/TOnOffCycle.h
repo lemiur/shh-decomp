@@ -34,4 +34,39 @@ private:
 	float m_fRampRatio;
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline TOnOffCycle& TOnOffCycle::operator=(const TOnOffCycle& src) // FUNCTION: SHH 0x10e75b40
+{
+	m_eState = src.m_eState; m_bRandomize = src.m_bRandomize;
+	m_fMinOnTime = src.m_fMinOnTime; m_fMaxOnTime = src.m_fMaxOnTime; m_fMinOffTime = src.m_fMinOffTime; m_fMaxOffTime = src.m_fMaxOffTime;
+	m_fRemainingOffTime = src.m_fRemainingOffTime; m_fTotalOffTime = src.m_fTotalOffTime; m_fRemainingONtime = src.m_fRemainingONtime; m_fTotalOnTime = src.m_fTotalOnTime;
+	m_fCurrentRatio = src.m_fCurrentRatio; m_fRampRatio = src.m_fRampRatio;
+	return *this;
+}
+
 #endif

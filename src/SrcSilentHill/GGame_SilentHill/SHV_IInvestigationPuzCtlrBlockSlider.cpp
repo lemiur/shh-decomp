@@ -27,8 +27,8 @@ IInvestigationPuzzle_BlockSlider::~IInvestigationPuzzle_BlockSlider() // FUNCTIO
 }
 
 #include "SHV_UIScript.h"
-
-
+#include "StdMathBound.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 void IInvestigationPuzzle_BlockSlider::Prop_Serialize() // FUNCTION: SHH 0x10e76900
 {
 	Parent::Prop_Serialize();
@@ -373,45 +373,45 @@ bool IInvestigationPuzzle_BlockSlider::ProcessInterrupt() // FUNCTION: SHH 0x10e
 
 
 
+void IInvestigationPuzzle_BlockSlider::PuzzleStateMachineMessage(TPuzzleStateMachineMessage* pMessage) // FUNCTION: SHH 0x10e77c40
+{
+	TPuzzleBlockSliderStateMachineMessage* pMoveMessage = rtti_cast<TPuzzleBlockSliderStateMachineMessage>(pMessage);
+	TPuzzleBlockSliderInteruptStateMachineMessage* pInterruptMessage;
+	if (pMoveMessage)
+	{
+		TXMLBlockSliderPiece* pPiece = GetPuzzleControllerData()->CanMovePiece(pMoveMessage->m_from, pMoveMessage->m_to);
+		if (pPiece)
+		{
+			if (GetPuzzleControllerData()->m_lastPosition.IsValidLocation())
+			{
+				TBlockSliderMessageDoneMoving message;
+				TXMLFocusPointref* pFPRef = GetPuzzleControllerData()->m_focusPointGrid.GetFocusPointRef(pMoveMessage->m_from);
+				ASSERT(pFPRef);
+				pFPRef->GetFocusPoint()->GetState()->PuzzleControllerMessage(&message);
+				return;
+			}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			TXML2DGridLocation moveFrom = pMoveMessage->m_from;
+			GetPuzzleControllerData()->m_lastPosition = moveFrom;
+			TXML2DGridLocation adjustedTo = pPiece->m_location - pMoveMessage->m_from + pMoveMessage->m_to;
+			MovePiece(pPiece, adjustedTo);
+		}
+		else
+		{
+			TBlockSliderMessageDoneMoving message;
+			TXMLFocusPointref* pFPRef = GetPuzzleControllerData()->m_focusPointGrid.GetFocusPointRef(pMoveMessage->m_from);
+			ASSERT(pFPRef);
+			pFPRef->GetFocusPoint()->GetState()->PuzzleControllerMessage(&message);
+			if (GetPuzzleControllerData()->m_SndBlocked.IsValid())
+			{
+				GetPuzzleControllerData()->m_SndBlocked.Set3DPosition(pFPRef->GetFocusPoint()->Mtx_GetWorld());
+				GetPuzzleControllerData()->m_SndBlocked.Play();
+			}
+		}
+	}
+	else
+		pInterruptMessage = rtti_cast<TPuzzleBlockSliderInteruptStateMachineMessage>(pMessage);
+}
 
 
 
@@ -737,125 +737,125 @@ bool TXMLBlockSliderPiece::ThisPieceOccupiesThisPosition(const TXML2DGridLocatio
 
 
 
-// FUNCTION: SHH 0x10e7d230 ??0?$TArray@UTXMLFocusPointref@@@@QAE@XZ
-template TArray<TXMLFocusPointref>::TArray();
-// FUNCTION: SHH 0x10e7d2b0 ??1?$TArray@UTXMLFocusPointref@@@@UAE@XZ
-template TArray<TXMLFocusPointref>::~TArray();
-// FUNCTION: SHH 0x10e7d3b0 ?OnHeapSwitch@?$TArray@UTXMLFocusPointref@@@@UAEXXZ
-template void TArray<TXMLFocusPointref>::OnHeapSwitch();
-// FUNCTION: SHH 0x10e7d3f0 ?OnHeapReset@?$TArray@UTXMLFocusPointref@@@@UAEXXZ
-template void TArray<TXMLFocusPointref>::OnHeapReset();
-// FUNCTION: SHH 0x10e7d4c0 ??0?$TArray@UTMXLFocusPointBlock@@@@QAE@XZ
-template TArray<TMXLFocusPointBlock>::TArray();
-// FUNCTION: SHH 0x10e7d540 ??1?$TArray@UTMXLFocusPointBlock@@@@UAE@XZ
-template TArray<TMXLFocusPointBlock>::~TArray();
-// FUNCTION: SHH 0x10e7d640 ?OnHeapSwitch@?$TArray@UTMXLFocusPointBlock@@@@UAEXXZ
-template void TArray<TMXLFocusPointBlock>::OnHeapSwitch();
-// FUNCTION: SHH 0x10e7d680 ?OnHeapReset@?$TArray@UTMXLFocusPointBlock@@@@UAEXXZ
-template void TArray<TMXLFocusPointBlock>::OnHeapReset();
-// FUNCTION: SHH 0x10e7dd50 ??0?$TArray@UTXMLBlockSliderPiece@@@@QAE@XZ
-template TArray<TXMLBlockSliderPiece>::TArray();
-// FUNCTION: SHH 0x10e7ddd0 ??1?$TArray@UTXMLBlockSliderPiece@@@@UAE@XZ
-template TArray<TXMLBlockSliderPiece>::~TArray();
-// FUNCTION: SHH 0x10e7ded0 ?Clear@?$TArray@UTXMLBlockSliderPiece@@@@QAEXXZ
-template void TArray<TXMLBlockSliderPiece>::Clear();
-// FUNCTION: SHH 0x10e7df60 ?OnHeapSwitch@?$TArray@UTXMLBlockSliderPiece@@@@UAEXXZ
-template void TArray<TXMLBlockSliderPiece>::OnHeapSwitch();
-// FUNCTION: SHH 0x10e7dfa0 ?OnHeapReset@?$TArray@UTXMLBlockSliderPiece@@@@UAEXXZ
-template void TArray<TXMLBlockSliderPiece>::OnHeapReset();
-// FUNCTION: SHH 0x10e7e790 ?At@?$TArray@UTXMLFocusPointref@@@@QBEABUTXMLFocusPointref@@H@Z
-template TXMLFocusPointref const& TArray<TXMLFocusPointref>::At(int)const ;
-// FUNCTION: SHH 0x10e7e880 ?At@?$TArray@UTMXLFocusPointBlock@@@@QBEABUTMXLFocusPointBlock@@H@Z
-template TMXLFocusPointBlock const& TArray<TMXLFocusPointBlock>::At(int)const ;
-// FUNCTION: SHH 0x10e7e970 ?At@?$TArray@UTXMLBlockSliderPiece@@@@QAEAAUTXMLBlockSliderPiece@@H@Z
-template TXMLBlockSliderPiece& TArray<TXMLBlockSliderPiece>::At(int);
-// FUNCTION: SHH 0x10e7ea70 ??$Destroy@PAUTXMLBlockSliderPiece@@@opt@@YAXPAUTXMLBlockSliderPiece@@0@Z
-template void opt::Destroy<TXMLBlockSliderPiece*>(TXMLBlockSliderPiece*, TXMLBlockSliderPiece*);
-// FUNCTION: SHH 0x10e7ed70 ??$XML_ElementList@UTXMLBlockSliderPiece@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLBlockSliderPiece@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLBlockSliderPiece>(TXMLPropertyFormatter&, char const*, TArray<TXMLBlockSliderPiece>&, int);
-// FUNCTION: SHH 0x10e7f1a0 ??$XML_ElementList@UTXMLBlockSliderPiece@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLBlockSliderPiece@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLBlockSliderPiece>(TXMLPropertyFormatter&, char const*, TArray<TXMLBlockSliderPiece>&, int);
-// FUNCTION: SHH 0x10e7f330 ??$XML_ElementList@UTXMLBlockSliderPiece@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLBlockSliderPiece@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLBlockSliderPiece>(TXMLPropertyFormatter&, char const*, TArray<TXMLBlockSliderPiece>&, int);
-// FUNCTION: SHH 0x10e7f7a0 ?SetLength@?$TArray@UTXMLBlockSliderPiece@@@@QAEXHABUTXMLBlockSliderPiece@@@Z
-template void TArray<TXMLBlockSliderPiece>::SetLength(int, TXMLBlockSliderPiece const&);
-// FUNCTION: SHH 0x10e7fbf0 ?Add@?$TArray@UTXMLBlockSliderPiece@@@@QAEHABUTXMLBlockSliderPiece@@@Z
-template int TArray<TXMLBlockSliderPiece>::Add(TXMLBlockSliderPiece const&);
-// FUNCTION: SHH 0x10e7fe50 ?Erase@?$TArray@UTXMLBlockSliderPiece@@@@QAEXPAUTXMLBlockSliderPiece@@0@Z
-template void TArray<TXMLBlockSliderPiece>::Erase(TXMLBlockSliderPiece*, TXMLBlockSliderPiece*);
-// FUNCTION: SHH 0x10e7ff50 ?SetAllocLength@?$TArray@UTXMLBlockSliderPiece@@@@QAEXH@Z
-template void TArray<TXMLBlockSliderPiece>::SetAllocLength(int);
-// FUNCTION: SHH 0x10e800d0 ?Expand@?$TArray@UTXMLBlockSliderPiece@@@@AAEXH@Z
-template void TArray<TXMLBlockSliderPiece>::Expand(int);
-// FUNCTION: SHH 0x10e80170 ??0?$TArray@UTXMLFocusPointref@@@@QAE@ABU0@@Z
-template TArray<TXMLFocusPointref>::TArray(TArray<TXMLFocusPointref> const&);
-// FUNCTION: SHH 0x10e80240 ??0?$TArray@UTMXLFocusPointBlock@@@@QAE@ABU0@@Z
-template TArray<TMXLFocusPointBlock>::TArray(TArray<TMXLFocusPointBlock> const&);
-// FUNCTION: SHH 0x10e80580 ?Allocate@?$TArray@UTXMLBlockSliderPiece@@@@CAPAUTXMLBlockSliderPiece@@H@Z
-template TXMLBlockSliderPiece* TArray<TXMLBlockSliderPiece>::Allocate(int);
-// STUB: SHH 0x10e805d0 ?MoveToNewBuffer@?$TArray@UTXMLBlockSliderPiece@@@@AAEXXZ // Open. The retail template expansion differs in record copy, allocation or cleanup.
-template void TArray<TXMLBlockSliderPiece>::MoveToNewBuffer();
-// FUNCTION: SHH 0x10e80720 ??4?$TArray@UTXMLFocusPointref@@@@QAEAAU0@ABU0@@Z
-template TArray<TXMLFocusPointref>& TArray<TXMLFocusPointref>::operator=(TArray<TXMLFocusPointref> const&);
-// FUNCTION: SHH 0x10e80800 ?Add@?$TArray@UTXMLFocusPointref@@@@QAEXABU1@@Z
-template void TArray<TXMLFocusPointref>::Add(TArray<TXMLFocusPointref> const&);
-// FUNCTION: SHH 0x10e80890 ??4?$TArray@UTMXLFocusPointBlock@@@@QAEAAU0@ABU0@@Z
-template TArray<TMXLFocusPointBlock>& TArray<TMXLFocusPointBlock>::operator=(TArray<TMXLFocusPointBlock> const&);
-// FUNCTION: SHH 0x10e80970 ?Add@?$TArray@UTMXLFocusPointBlock@@@@QAEXABU1@@Z
-template void TArray<TMXLFocusPointBlock>::Add(TArray<TMXLFocusPointBlock> const&);
-// FUNCTION: SHH 0x10e80ad0 ?Reset@?$TArray@UTXMLFocusPointref@@@@QAEXXZ
-template void TArray<TXMLFocusPointref>::Reset();
-// FUNCTION: SHH 0x10e80b90 ??$Add@PBUTXMLFocusPointref@@@?$TArray@UTXMLFocusPointref@@@@QAEXPBUTXMLFocusPointref@@0@Z
-template void TArray<TXMLFocusPointref>::Add<TXMLFocusPointref const*>(TXMLFocusPointref const*, TXMLFocusPointref const*);
-// FUNCTION: SHH 0x10e80bd0 ?Reset@?$TArray@UTMXLFocusPointBlock@@@@QAEXXZ
-template void TArray<TMXLFocusPointBlock>::Reset();
-// FUNCTION: SHH 0x10e80c90 ??$Add@PBUTMXLFocusPointBlock@@@?$TArray@UTMXLFocusPointBlock@@@@QAEXPBUTMXLFocusPointBlock@@0@Z
-template void TArray<TMXLFocusPointBlock>::Add<TMXLFocusPointBlock const*>(TMXLFocusPointBlock const*, TMXLFocusPointBlock const*);
-// FUNCTION: SHH 0x10e7e650 ??_E?$TArray@UTXMLFocusPointref@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x10e7e690 ??_E?$TArray@UTMXLFocusPointBlock@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x10e7e750 ??_G?$TArray@UTXMLBlockSliderPiece@@@@UAEPAXI@Z
-
-// FUNCTION: SHH 0x10e7ce70 ??0TXMLFocusPointGrid@@QAE@XZ
-// FUNCTION: SHH 0x10e7cf50 ??1TXMLPuzzleControllerData@@UAE@XZ // Open. The block-slider controller-data constructor is needed to emit the retail copy.
-// FUNCTION: SHH 0x10e7cfd0 ?Init@TXMLPuzzleControllerData@@UAE_NXZ // Open. The block-slider controller-data constructor is needed to emit the retail copy.
-// FUNCTION: SHH 0x10e7cfe0 ??_ETXMLPuzzleControllerData@@UAEPAXI@Z // Open. The block-slider controller-data constructor is needed to emit the retail copy.
-// FUNCTION: SHH 0x10e7efc0 ??0TXMLBlockSliderPiece@@QAE@XZ
-// FUNCTION: SHH 0x10e7f8f0 ??0TXMLBlockSliderPiece@@QAE@ABU0@@Z
-// FUNCTION: SHH 0x10e7fb20 ??0TXMLFocusPointGrid@@QAE@ABU0@@Z
-// FUNCTION: SHH 0x10e80310 ??4TXMLBlockSliderPiece@@QAEAAU0@ABU0@@Z
-
-// FUNCTION: SHH 0x10e7c670 ??_EIInvestigationPuzzle_BlockSlider@@UAEPAXI@Z
-// FUNCTION: SHH 0x10e80cd0 ?CreateInstance@?$TScriptDefTemplate@UIInvestigationPuzzle_BlockSlider@@@@UAEPAUIInstance@@XZ
-// FUNCTION: SHH 0x10e80e50 ?GetTypeInfo@?$TScriptDefTemplate@UIInvestigationPuzzle_BlockSlider@@@@UAE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x10e80e80 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInvestigationPuzzle_BlockSlider@@@@MAEPAUIInstance@@XZ
-// FUNCTION: SHH 0x10e81020 ??_G?$TScriptDefTemplate@UIInvestigationPuzzle_BlockSlider@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x10e7cc40 ??_GIInvestigationPuzzleController@@UAEPAXI@Z // Base-class deleting destructor emitted by the inline constructor.
-// FUNCTION: SHH 0x10e7d750 ??0?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@QAE@XZ
-template TArray<IInvestigationPuzzleController::TMeshMovementData>::TArray();
-// FUNCTION: SHH 0x10e7d7d0 ??1?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@UAE@XZ
-template TArray<IInvestigationPuzzleController::TMeshMovementData>::~TArray();
-// FUNCTION: SHH 0x10e7d8e0 ?Clear@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@QAEXXZ
-template void TArray<IInvestigationPuzzleController::TMeshMovementData>::Clear();
-// FUNCTION: SHH 0x10e7d980 ?OnHeapSwitch@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@UAEXXZ
-template void TArray<IInvestigationPuzzleController::TMeshMovementData>::OnHeapSwitch();
-// FUNCTION: SHH 0x10e7d9c0 ?OnHeapReset@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@UAEXXZ
-template void TArray<IInvestigationPuzzleController::TMeshMovementData>::OnHeapReset();
-// FUNCTION: SHH 0x10e7daa0 ??0?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@QAE@XZ
-template TArray<IInvestigationPuzzleController::TMeshFadeData>::TArray();
-// FUNCTION: SHH 0x10e7db20 ??1?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@UAE@XZ
-template TArray<IInvestigationPuzzleController::TMeshFadeData>::~TArray();
-// FUNCTION: SHH 0x10e7dc30 ?OnHeapSwitch@?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@UAEXXZ
-template void TArray<IInvestigationPuzzleController::TMeshFadeData>::OnHeapSwitch();
-// FUNCTION: SHH 0x10e7dc70 ?OnHeapReset@?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@UAEXXZ
-template void TArray<IInvestigationPuzzleController::TMeshFadeData>::OnHeapReset();
-// FUNCTION: SHH 0x10e7e6d0 ??_G?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x10e7e710 ??_G?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@UAEPAXI@Z
 
 
-// STUB: SHH 0x10e7e290 ??$XML_ElementList@UTXMLBlockSliderPiece@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLBlockSliderPiece@@@@H@Z // Open. The block-slider controller XML serializer must emit this formatter instantiation.
-// STUB: SHH 0x10e80650 ??$UninitializedCopy@PAUTXMLBlockSliderPiece@@PAU1@@opt@@YAXPAUTXMLBlockSliderPiece@@00@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
-// STUB: SHH 0x10e80a00 ??$MoveOpt@PAUTXMLBlockSliderPiece@@PAU1@@detail@opt@@YAXPAUTXMLBlockSliderPiece@@00U?$IsPODTag@$0A@@01@@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TXMLBlockSliderPiece::GetMyGridLocations(const TXML2DGridLocation& location, TArray<TXML2DGridLocation>& dMyLocations) // STUB: SHH 0x10e79d40 // Frame 0x94 vs retail 0x90: the DEG270 case temporaries leave one more gap than retail
+{
+	dMyLocations.Clear();
+	for (int i = m_shape.GetFocusPointRefs().Length() - 1; i >= 0; --i)
+	{
+		TXML2DGridLocation newLocation;
+		switch (m_eOrientation)
+		{
+		case DEG0:
+			newLocation.x = location.GetXCoord() + m_shape.GetFocusPointRefs()[i].GetLocation().GetXCoord();
+			newLocation.y = location.GetYCoord() + m_shape.GetFocusPointRefs()[i].GetLocation().GetYCoord();
+			break;
+		case DEG90:
+			newLocation.x = location.GetXCoord() - m_shape.GetFocusPointRefs()[i].GetLocation().GetYCoord();
+			newLocation.y = location.GetYCoord() + m_shape.GetFocusPointRefs()[i].GetLocation().GetXCoord();
+			break;
+		case DEG180:
+			newLocation.x = location.GetXCoord() - m_shape.GetFocusPointRefs()[i].GetLocation().GetXCoord();
+			newLocation.y = location.GetYCoord() - m_shape.GetFocusPointRefs()[i].GetLocation().GetYCoord();
+			break;
+		case DEG270:
+			newLocation.x = location.GetXCoord() + m_shape.GetFocusPointRefs()[i].GetLocation().GetYCoord();
+			newLocation.y = location.GetYCoord() - m_shape.GetFocusPointRefs()[i].GetLocation().GetXCoord();
+			break;
+		default:
+			ASSERT(FALSE);
+		}
+		dMyLocations.Add(newLocation);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TXMLBlockSliderPiece::GetMyMiddleLocations(const TXML2DGridLocation& location, TArray<TXML2DGridLocation>& MyMiddleLocation) // FUNCTION: SHH 0x10e7a090
+{
+	if (m_shape.GetFocusPointBlock().Length())
+	{
+		for (int i = m_shape.GetFocusPointBlock().Length() - 1; i >= 0; --i)
+		{
+			TXML2DGridLocation middle;
+			middle.x = (m_shape.GetFocusPointBlock()[i].GetUpperLeft().GetXCoord() + m_shape.GetFocusPointBlock()[i].GetLowerRight().GetXCoord()) / 2;
+			middle.y = (m_shape.GetFocusPointBlock()[i].GetUpperLeft().GetYCoord() + m_shape.GetFocusPointBlock()[i].GetLowerRight().GetYCoord()) / 2;
+			TXML2DGridLocation newLocation;
+			switch (m_eOrientation)
+			{
+			case DEG0:
+				newLocation.x = location.GetXCoord() + middle.x;
+				newLocation.y = location.GetYCoord() + middle.GetYCoord();
+				break;
+			case DEG90:
+				newLocation.x = location.GetXCoord() - middle.GetYCoord();
+				newLocation.SetYCoord(location.GetYCoord() + middle.x);
+				break;
+			case DEG180:
+				newLocation.x = location.GetXCoord() - middle.x;
+				newLocation.y = location.GetYCoord() - middle.GetYCoord();
+				break;
+			case DEG270:
+				newLocation.x = location.GetXCoord() + middle.GetYCoord();
+				newLocation.SetYCoord(location.GetYCoord() - middle.x);
+				break;
+			default:
+				ASSERT(FALSE);
+			}
+			MyMiddleLocation.Add(newLocation);
+		}
+	}
+	else
+		GetMyGridLocations(location, MyMiddleLocation);
+}
 struct TRTTI;
 
 // FUNCTION: SHH 0x10e7e070 ??$rtti_cast@UTPuzzleBlockSliderStateMachineMessage@@@@YAPAUTPuzzleBlockSliderStateMachineMessage@@PAUTRTTI@@@Z
@@ -1190,6 +1190,123 @@ void IInvestigationPuzzle_BlockSlider::HighlightPiece(const TGTickParams& params
 	}
 }
 
+static const double DEGREES_TO_RADIANS = 0.017453292f;
+
+void TXMLBlockSliderPiece::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e794b0
+{
+	f.XML_Attr("MeshName", m_meshName);
+	f.XML_Element("PieceShape", m_shape);
+	f.XML_Element("PieceLocation", m_location);
+	f.XML_Element("Solution", m_solution);
+	f.XML_Attr("Description", m_tidDescription);
+	f.XML_Attr("DescriptionTime", m_fDescriptionTime);
+	f.XML_Attr("PieceOrientation", orientationString);
+	if (f.XML_IsReading())
+		m_eOrientation = GetOrientationFromString(orientationString.GetBufPtr());
+
+	f.XML_Element("RotationOffset", rotationOffset);
+	if (f.XML_IsReading())
+	{
+		m_rotationOffset.x = rotationOffset.x * DEGREES_TO_RADIANS;
+		m_rotationOffset.y = rotationOffset.y * DEGREES_TO_RADIANS;
+		m_rotationOffset.z = rotationOffset.z * DEGREES_TO_RADIANS;
+	}
+}
+
+void IInvestigationPuzzle_BlockSlider::UpdateFPLocations(const TMatrix4& input) // FUNCTION: SHH 0x10e78460
+{
+	for (int i = GetPuzzleControllerData()->m_dPuzzlePieces.Length() - 1; i >= 0; --i)
+	{
+		TXMLFocusPointref* pFPref = GetPuzzleControllerData()->m_focusPointGrid.GetFocusPointRef(GetPuzzleControllerData()->m_dPuzzlePieces[i].m_location);
+		if (pFPref)
+		{
+			IInvestigationFocusPoint* pFP = pFPref->GetFocusPoint();
+			if (pFP && GetPuzzleControllerData()->m_dPuzzlePieces[i].m_pMesh)
+			{
+				TMatrix4 fromMat = GetPuzzleControllerData()->m_dPuzzlePieces[i].m_renderMatrix * pFP->Mtx_GetWorld();
+				GetPuzzleControllerData()->m_dPuzzlePieces[i].m_pMesh->Update_Base(fromMat, 1.0f, 1.0f, TVector::ZERO);
+			}
+		}
+	}
+}
+
+void TXMLBlockSliderPuzzleControllerData::CreateXMLAssets() // FUNCTION: SHH 0x10e7a500
+{
+	if (TGO::RunningEngine())
+	{
+		TXMLPuzzleControllerData::CreateXMLAssets();
+		for (int i = m_dPuzzlePieces.Length() - 1; i >= 0; --i)
+			m_dPuzzlePieces.At(i).CreateXMLAssets();
+
+		if (!m_movementSound.IsEmpty())
+		{
+			if (!m_SndMove.Init(m_movementSound))
+				Warning(WARNING_Programming, TString("Block Slider Puzzle movement sound failed init"));
+		}
+		if (!m_blockedSound.IsEmpty())
+		{
+			if (!m_SndBlocked.Init(m_blockedSound))
+				Warning(WARNING_Programming, TString("Block Slider Puzzle blocked sound failed init"));
+		}
+	}
+	if (TGO::RunningEditor())
+		TXMLPuzzleControllerData::CreateXMLAssets();
+}
+
+bool IInvestigationPuzzle_BlockSlider::IsCursorInBounds(IInvestigationFocusPoint* pFocusPoint) // FUNCTION: SHH 0x10e79050
+{
+	TXMLBlockSliderPiece* pPiece = 0;
+	TXMLFocusPointref* pFocusPointRef = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(pFocusPoint);
+	if (pFocusPointRef)
+		pPiece = GetPuzzleControllerData()->GetPiece(pFocusPointRef->GetLocation());
+
+	if (pPiece)
+	{
+		TBoundBox bounds;
+		pPiece->m_pMesh->GetLocalBounds(0, bounds);
+		bounds.m_vMin = pPiece->m_pMesh->m_pModel->GetWorldTransform() * TVector(bounds.m_vMin);
+		bounds.m_vMax = pPiece->m_pMesh->m_pModel->GetWorldTransform() * TVector(bounds.m_vMax);
+		TVector2 min;
+		TVector2 max;
+		ConvertToScreenBounds(bounds, min, max);
+		float x, y;
+		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->GetCursorPosScreenSpace(x, y);
+		if (x >= min.x && x < max.x && y >= min.y && y < max.y)
+			return true;
+	}
+	return false;
+}
+
+void IInvestigationPuzzle_BlockSlider::ProcessPieceMovement(float elapsed) // STUB: SHH 0x10e78a60 // Retail calls TVector::Set out of line for meshPos (declined inline); this build expands it
+{
+	if ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && GetPuzzleControllerData()->m_lastPosition.IsValidLocation())
+	{
+		TVector meshPos;
+		meshPos.Set(m_pDraggedMesh->m_pModel->GetWorldTransform().GetTranslation());
+		TVector2 screenPos;
+		TGO::WorldToScreen(screenPos, meshPos, false);
+		TVector2 cursorPos = m_cursorOffset + screenPos;
+		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->SetCursorPosScreenSpace(cursorPos.x, cursorPos.y);
+	}
+
+	if (GetPuzzleControllerData()->m_lastPosition.IsValidLocation() && !AMeshIsMoving())
+	{
+		TBlockSliderMessageDoneMoving message;
+		TXMLFocusPointref* pFromRef = GetPuzzleControllerData()->m_focusPointGrid.GetFocusPointRef(GetPuzzleControllerData()->m_lastPosition);
+		pFromRef->GetFocusPoint()->GetState()->PuzzleControllerMessage(&message);
+		TXMLFocusPointref* pToRef = GetPuzzleControllerData()->m_focusPointGrid.GetFocusPointRef(m_movingto);
+		pToRef->GetFocusPoint()->GetState()->PuzzleControllerMessage(&message);
+		pFromRef->GetFocusPoint()->Deactivate();
+		GetPuzzleControllerData()->DeactivateFocusPoints(pMovingPiece);
+		pMovingPiece->m_location = m_movingto;
+		GetPuzzleControllerData()->ActivateFocusPoints(pMovingPiece);
+		m_pInvestigation->SelectNewFocus(pToRef->GetFocusPoint());
+		pToRef->GetFocusPoint()->Activate();
+		m_bSolved = TestForSolution();
+		GetPuzzleControllerData()->m_lastPosition.SetInvalidLocation();
+	}
+}
+
 // FUNCTION: SHH 0x10e7d080 ??_ETXMLBlockSliderPuzzleControllerData@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e7d0c0 ??1TXMLBlockSliderPuzzleControllerData@@UAE@XZ
 
@@ -1202,3 +1319,132 @@ void IInvestigationPuzzle_BlockSlider::HighlightPiece(const TGTickParams& params
 template void TXMLPropertyFormatter::XML_Element<TXMLFocusPointGrid>(char const*, TXMLFocusPointGrid&, char const*, char const*);
 // FUNCTION: SHH 0x10e7ead0 ??$XML_Element@UTXMLFocusPointGrid@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLFocusPointGrid@@11@Z
 template void TXMLPropertyTextStreamWriter::XML_Element<TXMLFocusPointGrid>(TXMLPropertyFormatter&, char const*, TXMLFocusPointGrid&, char const*, char const*);
+
+
+
+
+// FUNCTION: SHH 0x10e7d230 ??0?$TArray@UTXMLFocusPointref@@@@QAE@XZ
+template TArray<TXMLFocusPointref>::TArray();
+// FUNCTION: SHH 0x10e7d2b0 ??1?$TArray@UTXMLFocusPointref@@@@UAE@XZ
+template TArray<TXMLFocusPointref>::~TArray();
+// FUNCTION: SHH 0x10e7d3b0 ?OnHeapSwitch@?$TArray@UTXMLFocusPointref@@@@UAEXXZ
+template void TArray<TXMLFocusPointref>::OnHeapSwitch();
+// FUNCTION: SHH 0x10e7d3f0 ?OnHeapReset@?$TArray@UTXMLFocusPointref@@@@UAEXXZ
+template void TArray<TXMLFocusPointref>::OnHeapReset();
+// FUNCTION: SHH 0x10e7d4c0 ??0?$TArray@UTMXLFocusPointBlock@@@@QAE@XZ
+template TArray<TMXLFocusPointBlock>::TArray();
+// FUNCTION: SHH 0x10e7d540 ??1?$TArray@UTMXLFocusPointBlock@@@@UAE@XZ
+template TArray<TMXLFocusPointBlock>::~TArray();
+// FUNCTION: SHH 0x10e7d640 ?OnHeapSwitch@?$TArray@UTMXLFocusPointBlock@@@@UAEXXZ
+template void TArray<TMXLFocusPointBlock>::OnHeapSwitch();
+// FUNCTION: SHH 0x10e7d680 ?OnHeapReset@?$TArray@UTMXLFocusPointBlock@@@@UAEXXZ
+template void TArray<TMXLFocusPointBlock>::OnHeapReset();
+// FUNCTION: SHH 0x10e7dd50 ??0?$TArray@UTXMLBlockSliderPiece@@@@QAE@XZ
+template TArray<TXMLBlockSliderPiece>::TArray();
+// FUNCTION: SHH 0x10e7ddd0 ??1?$TArray@UTXMLBlockSliderPiece@@@@UAE@XZ
+template TArray<TXMLBlockSliderPiece>::~TArray();
+// FUNCTION: SHH 0x10e7ded0 ?Clear@?$TArray@UTXMLBlockSliderPiece@@@@QAEXXZ
+template void TArray<TXMLBlockSliderPiece>::Clear();
+// FUNCTION: SHH 0x10e7df60 ?OnHeapSwitch@?$TArray@UTXMLBlockSliderPiece@@@@UAEXXZ
+template void TArray<TXMLBlockSliderPiece>::OnHeapSwitch();
+// FUNCTION: SHH 0x10e7dfa0 ?OnHeapReset@?$TArray@UTXMLBlockSliderPiece@@@@UAEXXZ
+template void TArray<TXMLBlockSliderPiece>::OnHeapReset();
+// FUNCTION: SHH 0x10e7e790 ?At@?$TArray@UTXMLFocusPointref@@@@QBEABUTXMLFocusPointref@@H@Z
+template TXMLFocusPointref const& TArray<TXMLFocusPointref>::At(int)const ;
+// FUNCTION: SHH 0x10e7e880 ?At@?$TArray@UTMXLFocusPointBlock@@@@QBEABUTMXLFocusPointBlock@@H@Z
+template TMXLFocusPointBlock const& TArray<TMXLFocusPointBlock>::At(int)const ;
+// FUNCTION: SHH 0x10e7e970 ?At@?$TArray@UTXMLBlockSliderPiece@@@@QAEAAUTXMLBlockSliderPiece@@H@Z
+template TXMLBlockSliderPiece& TArray<TXMLBlockSliderPiece>::At(int);
+// FUNCTION: SHH 0x10e7ea70 ??$Destroy@PAUTXMLBlockSliderPiece@@@opt@@YAXPAUTXMLBlockSliderPiece@@0@Z
+template void opt::Destroy<TXMLBlockSliderPiece*>(TXMLBlockSliderPiece*, TXMLBlockSliderPiece*);
+// FUNCTION: SHH 0x10e7ed70 ??$XML_ElementList@UTXMLBlockSliderPiece@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLBlockSliderPiece@@@@H@Z
+template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLBlockSliderPiece>(TXMLPropertyFormatter&, char const*, TArray<TXMLBlockSliderPiece>&, int);
+// FUNCTION: SHH 0x10e7f1a0 ??$XML_ElementList@UTXMLBlockSliderPiece@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLBlockSliderPiece@@@@H@Z
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLBlockSliderPiece>(TXMLPropertyFormatter&, char const*, TArray<TXMLBlockSliderPiece>&, int);
+// FUNCTION: SHH 0x10e7f330 ??$XML_ElementList@UTXMLBlockSliderPiece@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLBlockSliderPiece@@@@H@Z
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLBlockSliderPiece>(TXMLPropertyFormatter&, char const*, TArray<TXMLBlockSliderPiece>&, int);
+// FUNCTION: SHH 0x10e7f7a0 ?SetLength@?$TArray@UTXMLBlockSliderPiece@@@@QAEXHABUTXMLBlockSliderPiece@@@Z
+template void TArray<TXMLBlockSliderPiece>::SetLength(int, TXMLBlockSliderPiece const&);
+// FUNCTION: SHH 0x10e7fbf0 ?Add@?$TArray@UTXMLBlockSliderPiece@@@@QAEHABUTXMLBlockSliderPiece@@@Z
+template int TArray<TXMLBlockSliderPiece>::Add(TXMLBlockSliderPiece const&);
+// FUNCTION: SHH 0x10e7fe50 ?Erase@?$TArray@UTXMLBlockSliderPiece@@@@QAEXPAUTXMLBlockSliderPiece@@0@Z
+template void TArray<TXMLBlockSliderPiece>::Erase(TXMLBlockSliderPiece*, TXMLBlockSliderPiece*);
+// FUNCTION: SHH 0x10e7ff50 ?SetAllocLength@?$TArray@UTXMLBlockSliderPiece@@@@QAEXH@Z
+template void TArray<TXMLBlockSliderPiece>::SetAllocLength(int);
+// FUNCTION: SHH 0x10e800d0 ?Expand@?$TArray@UTXMLBlockSliderPiece@@@@AAEXH@Z
+template void TArray<TXMLBlockSliderPiece>::Expand(int);
+// FUNCTION: SHH 0x10e80170 ??0?$TArray@UTXMLFocusPointref@@@@QAE@ABU0@@Z
+template TArray<TXMLFocusPointref>::TArray(TArray<TXMLFocusPointref> const&);
+// FUNCTION: SHH 0x10e80240 ??0?$TArray@UTMXLFocusPointBlock@@@@QAE@ABU0@@Z
+template TArray<TMXLFocusPointBlock>::TArray(TArray<TMXLFocusPointBlock> const&);
+// FUNCTION: SHH 0x10e80580 ?Allocate@?$TArray@UTXMLBlockSliderPiece@@@@CAPAUTXMLBlockSliderPiece@@H@Z
+template TXMLBlockSliderPiece* TArray<TXMLBlockSliderPiece>::Allocate(int);
+// STUB: SHH 0x10e805d0 ?MoveToNewBuffer@?$TArray@UTXMLBlockSliderPiece@@@@AAEXXZ // Open. The retail template expansion differs in record copy, allocation or cleanup.
+template void TArray<TXMLBlockSliderPiece>::MoveToNewBuffer();
+// FUNCTION: SHH 0x10e80720 ??4?$TArray@UTXMLFocusPointref@@@@QAEAAU0@ABU0@@Z
+template TArray<TXMLFocusPointref>& TArray<TXMLFocusPointref>::operator=(TArray<TXMLFocusPointref> const&);
+// FUNCTION: SHH 0x10e80800 ?Add@?$TArray@UTXMLFocusPointref@@@@QAEXABU1@@Z
+template void TArray<TXMLFocusPointref>::Add(TArray<TXMLFocusPointref> const&);
+// FUNCTION: SHH 0x10e80890 ??4?$TArray@UTMXLFocusPointBlock@@@@QAEAAU0@ABU0@@Z
+template TArray<TMXLFocusPointBlock>& TArray<TMXLFocusPointBlock>::operator=(TArray<TMXLFocusPointBlock> const&);
+// FUNCTION: SHH 0x10e80970 ?Add@?$TArray@UTMXLFocusPointBlock@@@@QAEXABU1@@Z
+template void TArray<TMXLFocusPointBlock>::Add(TArray<TMXLFocusPointBlock> const&);
+// FUNCTION: SHH 0x10e80ad0 ?Reset@?$TArray@UTXMLFocusPointref@@@@QAEXXZ
+template void TArray<TXMLFocusPointref>::Reset();
+// FUNCTION: SHH 0x10e80b90 ??$Add@PBUTXMLFocusPointref@@@?$TArray@UTXMLFocusPointref@@@@QAEXPBUTXMLFocusPointref@@0@Z
+template void TArray<TXMLFocusPointref>::Add<TXMLFocusPointref const*>(TXMLFocusPointref const*, TXMLFocusPointref const*);
+// FUNCTION: SHH 0x10e80bd0 ?Reset@?$TArray@UTMXLFocusPointBlock@@@@QAEXXZ
+template void TArray<TMXLFocusPointBlock>::Reset();
+// FUNCTION: SHH 0x10e80c90 ??$Add@PBUTMXLFocusPointBlock@@@?$TArray@UTMXLFocusPointBlock@@@@QAEXPBUTMXLFocusPointBlock@@0@Z
+template void TArray<TMXLFocusPointBlock>::Add<TMXLFocusPointBlock const*>(TMXLFocusPointBlock const*, TMXLFocusPointBlock const*);
+// FUNCTION: SHH 0x10e7e650 ??_E?$TArray@UTXMLFocusPointref@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e7e690 ??_E?$TArray@UTMXLFocusPointBlock@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e7e750 ??_G?$TArray@UTXMLBlockSliderPiece@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10e7ce70 ??0TXMLFocusPointGrid@@QAE@XZ
+// FUNCTION: SHH 0x10e7cf50 ??1TXMLPuzzleControllerData@@UAE@XZ // Open. The block-slider controller-data constructor is needed to emit the retail copy.
+// FUNCTION: SHH 0x10e7cfd0 ?Init@TXMLPuzzleControllerData@@UAE_NXZ // Open. The block-slider controller-data constructor is needed to emit the retail copy.
+// FUNCTION: SHH 0x10e7cfe0 ??_ETXMLPuzzleControllerData@@UAEPAXI@Z // Open. The block-slider controller-data constructor is needed to emit the retail copy.
+// FUNCTION: SHH 0x10e7efc0 ??0TXMLBlockSliderPiece@@QAE@XZ
+// FUNCTION: SHH 0x10e7f8f0 ??0TXMLBlockSliderPiece@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10e7fb20 ??0TXMLFocusPointGrid@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10e80310 ??4TXMLBlockSliderPiece@@QAEAAU0@ABU0@@Z
+
+// FUNCTION: SHH 0x10e7c670 ??_EIInvestigationPuzzle_BlockSlider@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e80cd0 ?CreateInstance@?$TScriptDefTemplate@UIInvestigationPuzzle_BlockSlider@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10e80e50 ?GetTypeInfo@?$TScriptDefTemplate@UIInvestigationPuzzle_BlockSlider@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e80e80 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInvestigationPuzzle_BlockSlider@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10e81020 ??_G?$TScriptDefTemplate@UIInvestigationPuzzle_BlockSlider@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e7cc40 ??_GIInvestigationPuzzleController@@UAEPAXI@Z // Base-class deleting destructor emitted by the inline constructor.
+// FUNCTION: SHH 0x10e7d750 ??0?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@QAE@XZ
+template TArray<IInvestigationPuzzleController::TMeshMovementData>::TArray();
+// FUNCTION: SHH 0x10e7d7d0 ??1?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@UAE@XZ
+template TArray<IInvestigationPuzzleController::TMeshMovementData>::~TArray();
+// FUNCTION: SHH 0x10e7d8e0 ?Clear@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@QAEXXZ
+template void TArray<IInvestigationPuzzleController::TMeshMovementData>::Clear();
+// FUNCTION: SHH 0x10e7d980 ?OnHeapSwitch@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@UAEXXZ
+template void TArray<IInvestigationPuzzleController::TMeshMovementData>::OnHeapSwitch();
+// FUNCTION: SHH 0x10e7d9c0 ?OnHeapReset@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@UAEXXZ
+template void TArray<IInvestigationPuzzleController::TMeshMovementData>::OnHeapReset();
+// FUNCTION: SHH 0x10e7daa0 ??0?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@QAE@XZ
+template TArray<IInvestigationPuzzleController::TMeshFadeData>::TArray();
+// FUNCTION: SHH 0x10e7db20 ??1?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@UAE@XZ
+template TArray<IInvestigationPuzzleController::TMeshFadeData>::~TArray();
+// FUNCTION: SHH 0x10e7dc30 ?OnHeapSwitch@?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@UAEXXZ
+template void TArray<IInvestigationPuzzleController::TMeshFadeData>::OnHeapSwitch();
+// FUNCTION: SHH 0x10e7dc70 ?OnHeapReset@?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@UAEXXZ
+template void TArray<IInvestigationPuzzleController::TMeshFadeData>::OnHeapReset();
+// FUNCTION: SHH 0x10e7e6d0 ??_G?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e7e710 ??_G?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@UAEPAXI@Z
+
+
+// STUB: SHH 0x10e7e290 ??$XML_ElementList@UTXMLBlockSliderPiece@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLBlockSliderPiece@@@@H@Z // Open. The block-slider controller XML serializer must emit this formatter instantiation.
+// STUB: SHH 0x10e80650 ??$UninitializedCopy@PAUTXMLBlockSliderPiece@@PAU1@@opt@@YAXPAUTXMLBlockSliderPiece@@00@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
+// STUB: SHH 0x10e80a00 ??$MoveOpt@PAUTXMLBlockSliderPiece@@PAU1@@detail@opt@@YAXPAUTXMLBlockSliderPiece@@00U?$IsPODTag@$0A@@01@@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
+// FUNCTION: SHH 0x10e7c6f0 ?GetTypeInfo@TBlockSliderMessageDoneMoving@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e7c720 ?IsTypeOf@TBlockSliderMessageDoneMoving@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10e7c7a0 ?GetParentTypeInfo@TBlockSliderMessageDoneMoving@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e7c7d0 ?GetTypeName@TBlockSliderMessageDoneMoving@@UAEPBDXZ
+// FUNCTION: SHH 0x10e7c7f0 ??1TBlockSliderMessageDoneMoving@@UAE@XZ
+// FUNCTION: SHH 0x10e7c810 ??_GTBlockSliderMessageDoneMoving@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e7c850 ??0TPuzzleControllerMessage@@QAE@XZ

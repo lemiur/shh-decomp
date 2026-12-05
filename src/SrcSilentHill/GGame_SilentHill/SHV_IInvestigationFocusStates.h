@@ -48,8 +48,8 @@ struct IInvestigationFocusState
 	virtual bool IsThisInputConsumed(TInvestigationInputEnum) { return false; } // FUNCTION: SHH 0x10e616d0
 	virtual bool DoesThisInputActivateThisFocusPoint() { return false; } // FUNCTION: SHH 0x10e616f0
 	virtual bool IsCursorInBounds(int) { return false; } // FUNCTION: SHH 0x10e61700
-	void SetActionDelay(float actionDelay);
-	void SetExitDelay(float exitDelay);
+	void SetActionDelay(float actionDelay) { m_fActionDelay = actionDelay; m_fDelayTimer = actionDelay; }
+	void SetExitDelay(float exitDelay) { m_fExitDelay = exitDelay; m_fDelayTimer = exitDelay; }
 	void StartActionDelay() { m_fDelayTimer = m_fActionDelay; m_bDelayPaused = false; }
 	void ProcessActionDelay(float elapsed);
 	void SetActionDelayPaused(bool);

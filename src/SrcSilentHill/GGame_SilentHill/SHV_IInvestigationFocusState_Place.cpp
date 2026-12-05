@@ -33,9 +33,9 @@
 
 
 
-IInvestigationFocusState_Place::IInvestigationFocusState_Place() // STUB: SHH 0x10e6bed0 // Open. The base-state call, invitation temporary or constructor unwind frame differs from retail.
+IInvestigationFocusState_Place::IInvestigationFocusState_Place() // FUNCTION: SHH 0x10e6bed0
 	: m_takeSound(""), m_tsExpectedObject("none"), m_bHoldInHand(true), m_eTakeMode(DONT_TAKE),
-	  m_placeSound(""), m_bExpectedItemIsPlaced(false), m_eState(PLACE_AVAILABLE)
+	  m_placeSound(""), m_bExpectedItemIsPlaced(false), m_pQueuedObject(0), m_eState(PLACE_AVAILABLE)
 {
 	m_dSuccessActivateFPList.Clear();
 	m_dSuccessDeactivateFPList.Clear();
