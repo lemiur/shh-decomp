@@ -1325,24 +1325,24 @@ void TGame::Map_QueueReset() // FUNCTION: SHH 0x101c00e0
 
 
 
+bool TGame::ReloadMap(TString& outputMessage, bool log) // STUB: SHH 0x101c0250
+{
 
 
 
+	if (!IStandard->base.pIF->pStaticParams->sessionName.IsEmpty() && !IStandard->base.pIF->pStaticParams->nextmap && gGame->m_status.mapCompleted)
+		for (int i = 0; i < m_dManager.Length(); i++)
+			m_dManager[i]->Map_Completed();
 
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Map_Ended();
 
+	TString mapName;
+	m_pManager_Map->Query_Name(mapName);
+	DoMapLoad(mapName.GetBufPtr(), &outputMessage, log);
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
