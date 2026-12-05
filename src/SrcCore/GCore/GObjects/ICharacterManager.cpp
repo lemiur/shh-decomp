@@ -1596,36 +1596,36 @@ void ICharacterManager::GatherSequences(TSequenceUsageTracker* pSequences) // FU
 
 
 
-// STUB: SHH 0x10267d60 ?Init@ICharacterManager@@UAE_NXZ // Recover the manager's character setup and valid-settings loop call boundaries.
+bool ICharacterManager::Init() // STUB: SHH 0x10267d60
+{
+	m_errors.SetName("Manager");
+	m_events.SetName("Manager");
 
+	for (int i = 0, max = m_dCharacterTemplates.Length(); i < max; ++i)
+	{
+		TCharacterTemplate& t = m_dCharacterTemplates[i];
+		if (t.m_pCharacter)
+		{
+			t.m_pCharacter->GetScriptDef()->SetPersistent(true);
+			t.m_pCharacter->m_templateForCharacterManager = true;
+		}
+	}
 
+	bool bValid = true;
+	for (int i = 0; i < m_dSpawnEngines.Length(); ++i)
+	{
+		if (!m_dSpawnEngines[i].m_postSpawnSettings.ValidSettings())
+			bValid = false;
+	}
+	for (int i = 0; i < m_dCharacterTemplates.Length(); ++i)
+	{
+		if (!m_dCharacterTemplates[i].m_postSpawnSettings.ValidSettings())
+			bValid = false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	bValid &= Parent::Init();
+	return bValid;
+}
 
 
 
