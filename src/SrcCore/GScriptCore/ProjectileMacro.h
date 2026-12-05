@@ -12,7 +12,7 @@ struct TProjectile;
 
 struct TProjectileTemplate
 {
-	virtual const char* XML_GetInstName() const { return "BaseTemplate"; }
+	virtual const char* XML_GetInstName() const { return "BaseTemplate"; } // FUNCTION: SHH 0x104cd100
 	static const char* XML_GetName();
 
 	unsigned int m_TypeId;
@@ -20,7 +20,7 @@ struct TProjectileTemplate
 	TIDString m_idsName;
 
 	TProjectileTemplate() {}
-	virtual void XML_Serialize(TXMLPropertyFormatter& formatter)
+	virtual void XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x104cd120
 	{
 		formatter.XML_Attr("Name", m_strName);
 		if (formatter.XML_IsReading())
@@ -28,8 +28,8 @@ struct TProjectileTemplate
 			m_idsName = TIDString(m_strName);
 		}
 	}
-	virtual bool PreCache() { return true; }
-	virtual TProjectile* Spawn(IObject*, const TProjectileInfo&, IObject*, const TProjectileInfo&, int, IObject*, IProjectileFX*) { return 0; }
+	virtual bool PreCache() { return true; } // FUNCTION: SHH 0x104cd1f0
+	virtual TProjectile* Spawn(IObject*, const TProjectileInfo&, IObject*, const TProjectileInfo&, int, IObject*, IProjectileFX*) { return 0; } // FUNCTION: SHH 0x104cd200
 };
 
 struct TProjectile {

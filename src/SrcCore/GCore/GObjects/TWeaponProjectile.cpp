@@ -2721,6 +2721,7 @@ void IBulletTracerStripFX::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1
 }
 // FUNCTION: SHH 0x104d2e00 ??_GIBulletTracerStripFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x104cd590 ??1TRoundBehaviorExplosive@@QAE@XZ
+// FUNCTION: SHH 0x104cd2b0 ??0TProjectileInfo@@QAE@ABU0@@Z
 
 
 // FUNCTION: SHH 0x104ce080 ??1?$TArray@UTStripFXSineWave@@@@UAE@XZ
