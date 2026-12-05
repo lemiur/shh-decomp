@@ -117,7 +117,7 @@ public:
 	void LockoutCinematicOverride(bool bLockout) { m_bLockoutCinematicOverride = bLockout; }
 	TUtilityMatrix m_SourceMtx;
 	TUtilityMatrix m_TargetMtx;
-	const TMatrix4& GetCurrentTargetMat();
+	const TMatrix4& GetCurrentTargetMat() { return m_CurTargetMtx; }
 	const TMatrix4& GetCurrentSourceMat();
 	const TVector& GetCurrentDirection();
 	void EnableParticleFogHighlighting(bool enabled, float interpTime);

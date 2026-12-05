@@ -7,6 +7,7 @@
 #include "StdCollision.h"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
 template <class T> struct TArray;
+struct IPickup;
 struct TSHVCamComFirstPerson : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TSHVCamComFirstPerson> /* +0x8 */ {
 
 
@@ -27,7 +28,7 @@ struct TSHVCamComFirstPerson : public TCameraControlComponentBase /* +0x0 */, pu
 	RTTI_DECLARE(TSHVCamComFirstPerson, TCameraControlComponentBase) // FUNCTION: SHH 0x10ede730 // FUNCTION: SHH 0x10ede760 // FUNCTION: SHH 0x10ede7e0 // FUNCTION: SHH 0x10ede810 // shv_camcomfirstperson.h:27
     CAMERA_COMPONENT_XML_DECLARE("ComponentSHVFirstPerson_112607") // override, shv_camcomfirstperson.h:28 // FUNCTION: SHH 0x10ede830
 protected:
-    int unk8; // PC-only state preceding the yaw and pitch.
+    IPickup* m_pFadedPickup; // PC-only state preceding the yaw and pitch.
     float m_localYaw; /* +0x008 */
     float m_localPitch; /* +0x00C */
     float m_fadeInDistanceSquared; /* +0x010 */
