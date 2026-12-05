@@ -388,11 +388,11 @@ bool IInvestigationFocusPoint::IsPerformingAction() // FUNCTION: SHH 0x10e60590
 {
 	return m_bPerformingAction;
 }
-
-
-
-
-
+void IInvestigationFocusPoint::AttachItem(IInstancePtr<IObject> pItem) // FUNCTION: SHH 0x10e605b0
+{
+	if (m_pStateMachine)
+		m_pStateMachine->SetObject(pItem);
+}
 
 
 bool IInvestigationFocusPoint::HasItemAttached() // FUNCTION: SHH 0x10e60620
@@ -414,16 +414,16 @@ void IInvestigationFocusPoint::SystemInput_Interrupt() // FUNCTION: SHH 0x10e606
 {
 	m_input = INPUT_INTERRUPT;
 }
-
-
-
-
-
-
-
-
-
-
+void IInvestigationFocusPoint::SendActionTriggers() // FUNCTION: SHH 0x10e606b0
+{
+	for (int i = 0; i < m_dActionTriggerList.Length(); ++i)
+	{
+		if (m_dActionTriggerList.At(i) == this)
+			Trigger();
+		else
+			SendTrigger(m_dActionTriggerList.At(i), false);
+	}
+}
 
 
 bool IInvestigationFocusPoint::IsPuzzle() // FUNCTION: SHH 0x10e60760
@@ -535,33 +535,33 @@ void IInvestigationFocusPoint::HandleTakePlaceSerialize() // FUNCTION: SHH 0x10e
 	ConvertToAction(TYPE_TAKE, true);
 }
 
+void IInvestigationFocusPoint::SetActionDelay(float actionDelay) // FUNCTION: SHH 0x10e60ab0
+{
+	m_InspectStateMachine.SetActionDelay(actionDelay);
+	m_MovementStateMachine.SetActionDelay(actionDelay);
+	m_TakeStateMachine.SetActionDelay(actionDelay);
+	m_PlacementStateMachine.SetActionDelay(actionDelay);
+	m_ExamineStateMachine.SetActionDelay(actionDelay);
+	m_puzzleKeyPadStateMachine.SetActionDelay(actionDelay);
+	m_puzzleBlockSliderStateMachine.SetActionDelay(actionDelay);
+	m_puzzleDigitLockStateMachine.SetActionDelay(actionDelay);
+	m_puzzleWireSwapStateMachine.SetActionDelay(actionDelay);
+}
+
+void IInvestigationFocusPoint::SetExitDelay(float exitDelay) // FUNCTION: SHH 0x10e60c30
+{
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_InspectStateMachine.SetExitDelay(exitDelay);
+	m_MovementStateMachine.SetExitDelay(exitDelay);
+	m_TakeStateMachine.SetExitDelay(exitDelay);
+	m_PlacementStateMachine.SetExitDelay(exitDelay);
+	m_ExamineStateMachine.SetExitDelay(exitDelay);
+	m_puzzleKeyPadStateMachine.SetExitDelay(exitDelay);
+	m_puzzleBlockSliderStateMachine.SetExitDelay(exitDelay);
+	m_puzzleDigitLockStateMachine.SetExitDelay(exitDelay);
+	m_puzzleWireSwapStateMachine.SetExitDelay(exitDelay);
+}
 
 bool IInvestigationFocusPoint::DoesThisInputActivateThisFocusPoint() // FUNCTION: SHH 0x10e60db0
 {
