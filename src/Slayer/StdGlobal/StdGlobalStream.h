@@ -294,7 +294,7 @@ public:
 	void Segment_SkipDebugDelay(); // stdglobalstream.cpp:4201
 	void BeginInitialLoadPhase() { m_bInitialLoadPhase = true; } // stdglobalstream.h:426
 	void EndInitialLoadPhase() { m_bInitialLoadPhase = false; } // stdglobalstream.h:427
-	bool IsInInitialLoadPhase() const; // stdglobalstream.h:428
+	bool IsInInitialLoadPhase() const { return m_bInitialLoadPhase; } // stdglobalstream.h:428
 	void SetAllowGroupActivation(bool bAllowed) { m_bAllowGroupActivation = bAllowed; } // stdglobalstream.h:429
 	bool AllowDataDeletion(void* pData); // stdglobalstream.cpp:4219
 protected:

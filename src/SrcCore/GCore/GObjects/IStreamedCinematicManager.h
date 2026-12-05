@@ -165,7 +165,7 @@ public:
 	void StopControllingCamera();
 	float GetLastFOV();
 	int GetCinematicOrder() const { return m_cinematicOrder; }
-	bool IsAssetDataValid() const;
+	bool IsAssetDataValid() const { return m_assetData.IsPtrValid(); }
 protected:
 	float m_LastFOV;
 	bool m_bShouldControlCamera;

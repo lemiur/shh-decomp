@@ -7,6 +7,7 @@
 #include "GObjects/AI.h"
 #include "StdArchive.h"
 #include "AIAttributes.h"
+#include "GObjects/TInstRenderData.h"
 
 // macro expansion (lines 28-28): IContainmentRegion::GetClassScriptDef, IContainmentRegion::GetScriptDef, IContainmentRegion::GetScriptSize, IContainmentRegion::GetScriptName, IContainmentRegion::GetSingleton
 INSTANCE_IMPLEMENT(IContainmentRegion, IAIHintRegion) // FUNCTION: SHH 0x106bf020 // FUNCTION: SHH 0x106bf030 // FUNCTION: SHH 0x106bf040 // FUNCTION: SHH 0x106bf050 // FUNCTION: SHH 0x106bf060
@@ -211,12 +212,42 @@ void IContainmentRegion::Script_Setup() // FUNCTION: SHH 0x106bfba0
 {
 }
 
-void IContainmentRegion::Prop_Serialize() // STUB: SHH 0x106bfbb0
+void IContainmentRegion::Prop_Serialize() // FUNCTION: SHH 0x106bfbb0
 {
+	Parent::Prop_Serialize();
+
+	TProperty* pProp1 = GetClassScriptDef()->Prop_AddInstPtrList("Assigned Characters", m_dAssignedChars, 256, 0);
+	pProp1->SetHelpText("The characters to contain within this region once it's enabled.");
+	pProp1->nSlayEdPropType = 2;
+
+	TProperty* pProp2 = GetClassScriptDef()->Prop_AddBool("Ignore After Combat", m_bIgnoreAfterCombat, 0);
+	pProp2->SetHelpText("If TRUE, AIs will no longer use this cover region after they've engaged in combat.");
+
+	TProperty* pProp3 = GetClassScriptDef()->Prop_AddBool("Select Hint Randomly", m_bSelectRandomHint, 0);
+	pProp3->SetHelpText("If True, AIs will select from \"Hints List\" randomly.  If False, hints will be selected in order.");
+
+	TProperty* pProp4 = GetClassScriptDef()->Prop_AddBool("Enable On Startup", m_bEnableInitially, 0);
+	pProp3->SetHelpText("If True, Assigned AIs will be contained on level startup."); // BUG: Retail sets help text on the previous property.
+
+	TProperty* pProp5 = GetClassScriptDef()->Prop_AddInstPtrList("Delegate Hints", m_dHintList, 256, 0);
+	pProp5->SetHelpText("A list of hints from which AIs will select randomly when entering the region.");
+	pProp5->nSlayEdPropType = 2;
+
+	TProperty* pProp6 = GetClassScriptDef()->Prop_AddBool("Contain Senses", m_bContainSenses, 0);
+	pProp6->SetHelpText("When Set, characters will be unaware of stimuli outside their current containment region.");
 }
 
-void IContainmentRegion::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x106bfd50
+void IContainmentRegion::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x106bfd50
 {
+	for (unsigned int i = 0; i < m_dHintList.Length(); i++)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_dHintList[i], TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+	}
+	for (unsigned int i = 0; i < m_dCharactersUsingNode.Length(); i++) // BUG: Retail iterates to m_dCharactersUsingNode.Length() while indexing m_dAssignedChars.
+	{
+		dList.Add(new TInstRenderDataLink(this, m_dAssignedChars[i], TRGB(1.0f, 1.0f, 0.0f), true, 1.0f, false));
+	}
+	Parent::SlayEd_QueryDrawInfo(dList);
 }
 
 const char* IContainmentRegion::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106c0090

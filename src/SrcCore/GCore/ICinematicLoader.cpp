@@ -24,10 +24,10 @@ int CompareCinematics(const IStreamedCinematicManager** ppCine1, const IStreamed
 }
 
 INSTANCE_IMPLEMENT(ICinematicLoader, IEntity) // FUNCTION: SHH 0x10756ac0 // FUNCTION: SHH 0x10756ad0 // FUNCTION: SHH 0x10756ae0 // FUNCTION: SHH 0x10756af0 // FUNCTION: SHH 0x10756b00
-
-
-
-
+#include "GO.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalStream.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -84,58 +84,58 @@ void ICinematicLoader::CleanupSingleton() // FUNCTION: SHH 0x10756d90
 	m_MemoryPool = 0;
 }
 
+void ICinematicLoader::InitInLevel() // FUNCTION: SHH 0x10756e70
+{
+	m_Cinematics.Clear();
+
+
+	TArray<IStreamedCinematicManager*> Cinematics;
+	TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(Cinematics), TProximity(), IStreamedCinematicManager::GetClassScriptDef(), true, (unsigned int)-1, false);
+
+
+	Cinematics.Sort(reinterpret_cast<int (__cdecl*)(IStreamedCinematicManager* const*, IStreamedCinematicManager* const*)>(CompareCinematics));
+	for (int i = 0; i < Cinematics.Length(); ++i)
+	{
+		if (Cinematics[i]->GetCinematicOrder() > 0 && Cinematics[i]->IsAssetDataValid())
+		{
+			m_Cinematics.Add(Cinematics[i]);
+			Cinematics[i]->m_cinematicOrder = m_Cinematics.Length();
+		}
+	}
+
+
+	for (int i = 0, count = m_Cinematics.Length() - 1; i < count; ++i)
+	{
+		if (m_Cinematics[i]->GetCinematicOrder() == m_Cinematics[i + 1]->GetCinematicOrder())
+		{
+
+
+			ASSERTMSG(NULL, TString("!!! Warning cinematics %s and %s have same order of %d! This can cause a crash when playing some cinematics.", m_Cinematics[i]->m_instanceName.ToCharPtr(), m_Cinematics[i + 1]->m_instanceName.ToCharPtr(), m_Cinematics[i]->GetCinematicOrder()));
+		}
+	}
 
 
 
 
 
+	CalculatePoolSize();
+	CreateMemoryPool();
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_Cinematics.Length())
+	{
+		if (m_CurrentCinematic == -1)
+		{
+			LoadNext(0, true);
+		}
+		else
+		{
+			int current = m_CurrentCinematic;
+			m_CurrentCinematic = -1;
+			LoadNext(current, true);
+		}
+	}
+}
 
 
 
@@ -218,44 +218,49 @@ void ICinematicLoader::FinalizeAsyncLoad() // FUNCTION: SHH 0x107574b0
 
 #undef RunningFromMainThread
 
+bool ICinematicLoader::LoadNext(int cinematicIndex, bool bAllowAsync) // FUNCTION: SHH 0x10757540
+{
+	while (s_bWaitingOnStreamTask)
+	{
+		Threading_Sleep(1.0f, false);
+	}
 
-// STUB: SHH 0x10756e70 ?InitInLevel@ICinematicLoader@@UAEXXZ // Recover collection, ordering, and memory-pool setup.
+	s_pLoadSync->WaitDone();
+	FinalizeAsyncLoad();
 
+	if (m_CurrentCinematic >= 0 && m_CurrentCinematic < m_Cinematics.Length())
+	{
+		m_Cinematics[m_CurrentCinematic]->FreeAnims();
+	}
 
+	m_CurrentCinematic = cinematicIndex;
+	if (m_Cinematics.Length() == m_CurrentCinematic)
+		return false;
 
-// STUB: SHH 0x10757540 ?LoadNext@ICinematicLoader@@QAE_NH_N@Z // Recover the synchronous and asynchronous load paths.
+	if (m_Cinematics[cinematicIndex]->IsCinematicLoaded())
+		return true;
 
+	if (m_MemoryPool)
+		m_MemoryPool->Reset();
 
-// FUNCTION: SHH 0x10757cf0 ?GetTypeInfo@ICinematicLoader@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x10757d20 ?IsTypeOf@ICinematicLoader@@UBE_NUTTypeInfoPrim@@@Z
-// FUNCTION: SHH 0x10757db0 ?GetParentTypeInfo@ICinematicLoader@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x10757de0 ?GetTypeName@ICinematicLoader@@UAEPBDXZ
-// FUNCTION: SHH 0x10757e00 ?IsEditorType@ICinematicLoader@@UBE_NXZ
-// FUNCTION: SHH 0x10757e10 ??_EICinematicLoader@@UAEPAXI@Z
-// FUNCTION: SHH 0x10758570 ?CreateInstance@?$TScriptDefTemplate@UICinematicLoader@@@@UAEPAUIInstance@@XZ
-// FUNCTION: SHH 0x107586f0 ?GetTypeInfo@?$TScriptDefTemplate@UICinematicLoader@@@@UAE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x10758720 ?CreateDefaultInstance@?$TScriptDefTemplate@UICinematicLoader@@@@MAEPAUIInstance@@XZ
-// FUNCTION: SHH 0x107588c0 ??_G?$TScriptDefTemplate@UICinematicLoader@@@@UAEPAXI@Z
+	if (IStandard->base.pIF->pStreamMgr->IsInInitialLoadPhase())
+		bAllowAsync = false;
 
-// FUNCTION: SHH 0x10757e50 ?Clear@?$TArray@PAUIStreamedCinematicManager@@@@QAEXXZ
-// FUNCTION: SHH 0x10757ed0 ?Reset@?$TArray@PAUIStreamedCinematicManager@@@@QAEXXZ
-// FUNCTION: SHH 0x10757f80 ?Add@?$TArray@PAUIStreamedCinematicManager@@@@QAEHABQAUIStreamedCinematicManager@@@Z
-// FUNCTION: SHH 0x107580e0 ?Sort@?$TArray@PAUIStreamedCinematicManager@@@@QAEXP6AHPBQAUIStreamedCinematicManager@@0@Z@Z
-// FUNCTION: SHH 0x10758110 ?Sort@?$TArray@PAUIStreamedCinematicManager@@@@QAEXHHP6AHPBQAUIStreamedCinematicManager@@0@Z@Z
-// FUNCTION: SHH 0x10758220 ?Expand@?$TArray@PAUIStreamedCinematicManager@@@@AAEXH@Z
-// FUNCTION: SHH 0x107582c0 ?MoveToNewBuffer@?$TArray@PAUIStreamedCinematicManager@@@@AAEXXZ
-// FUNCTION: SHH 0x10758370 ?SetAllocLength@?$TArray@PAUIStreamedCinematicManager@@@@QAEXH@Z
-// FUNCTION: SHH 0x10758520 ?Allocate@?$TArray@PAUIStreamedCinematicManager@@@@CAPAPAUIStreamedCinematicManager@@H@Z
+	if (bAllowAsync && IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->setPackMode)
+	{
+		TIDString name = TIDStringLiteral("StreamCinematicAnims");
+		s_bWaitingOnStreamTask = true;
+		IStandard->base.pIF->pStreamMgr->AddExternalJob(name, AsyncStreamFunc, NULL, m_Cinematics[m_CurrentCinematic]);
+	}
+	else
+	{
+		TTrivialMemoryPool::PushMemoryPool(m_MemoryPool);
+		m_Cinematics[cinematicIndex]->InitFinal();
+		TTrivialMemoryPool::PopMemoryPool();
+	}
 
-template void TArray<IStreamedCinematicManager*>::Clear();
-template void TArray<IStreamedCinematicManager*>::Reset();
-template int TArray<IStreamedCinematicManager*>::Add(IStreamedCinematicManager* const&);
-template void TArray<IStreamedCinematicManager*>::Sort(int (__cdecl*)(IStreamedCinematicManager* const*, IStreamedCinematicManager* const*));
-template void TArray<IStreamedCinematicManager*>::Sort(int, int, int (__cdecl*)(IStreamedCinematicManager* const*, IStreamedCinematicManager* const*));
-template void TArray<IStreamedCinematicManager*>::Expand(int);
-template void TArray<IStreamedCinematicManager*>::MoveToNewBuffer();
-template void TArray<IStreamedCinematicManager*>::SetAllocLength(int);
-template IStreamedCinematicManager** TArray<IStreamedCinematicManager*>::Allocate(int);
+	return true;
+}
 
 // GLOBAL: SHH 0x11aa12a0
 volatile bool ICinematicLoader::s_bAnimsAreLoading; // volatile: The PC map records flags shared with the streaming task.
@@ -307,3 +312,34 @@ void ICinematicLoader::CalculatePoolSize() // FUNCTION: SHH 0x10757870
 
 	m_MemorySize += largestCinematicSize;
 }
+
+// FUNCTION: SHH 0x10757cf0 ?GetTypeInfo@ICinematicLoader@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10757d20 ?IsTypeOf@ICinematicLoader@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10757db0 ?GetParentTypeInfo@ICinematicLoader@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10757de0 ?GetTypeName@ICinematicLoader@@UAEPBDXZ
+// FUNCTION: SHH 0x10757e00 ?IsEditorType@ICinematicLoader@@UBE_NXZ
+// FUNCTION: SHH 0x10757e10 ??_EICinematicLoader@@UAEPAXI@Z
+// FUNCTION: SHH 0x10758570 ?CreateInstance@?$TScriptDefTemplate@UICinematicLoader@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x107586f0 ?GetTypeInfo@?$TScriptDefTemplate@UICinematicLoader@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10758720 ?CreateDefaultInstance@?$TScriptDefTemplate@UICinematicLoader@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x107588c0 ??_G?$TScriptDefTemplate@UICinematicLoader@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10757e50 ?Clear@?$TArray@PAUIStreamedCinematicManager@@@@QAEXXZ
+// FUNCTION: SHH 0x10757ed0 ?Reset@?$TArray@PAUIStreamedCinematicManager@@@@QAEXXZ
+// FUNCTION: SHH 0x10757f80 ?Add@?$TArray@PAUIStreamedCinematicManager@@@@QAEHABQAUIStreamedCinematicManager@@@Z
+// FUNCTION: SHH 0x107580e0 ?Sort@?$TArray@PAUIStreamedCinematicManager@@@@QAEXP6AHPBQAUIStreamedCinematicManager@@0@Z@Z
+// FUNCTION: SHH 0x10758110 ?Sort@?$TArray@PAUIStreamedCinematicManager@@@@QAEXHHP6AHPBQAUIStreamedCinematicManager@@0@Z@Z
+// FUNCTION: SHH 0x10758220 ?Expand@?$TArray@PAUIStreamedCinematicManager@@@@AAEXH@Z
+// FUNCTION: SHH 0x107582c0 ?MoveToNewBuffer@?$TArray@PAUIStreamedCinematicManager@@@@AAEXXZ
+// FUNCTION: SHH 0x10758370 ?SetAllocLength@?$TArray@PAUIStreamedCinematicManager@@@@QAEXH@Z
+// FUNCTION: SHH 0x10758520 ?Allocate@?$TArray@PAUIStreamedCinematicManager@@@@CAPAPAUIStreamedCinematicManager@@H@Z
+
+template void TArray<IStreamedCinematicManager*>::Clear();
+template void TArray<IStreamedCinematicManager*>::Reset();
+template int TArray<IStreamedCinematicManager*>::Add(IStreamedCinematicManager* const&);
+template void TArray<IStreamedCinematicManager*>::Sort(int (__cdecl*)(IStreamedCinematicManager* const*, IStreamedCinematicManager* const*));
+template void TArray<IStreamedCinematicManager*>::Sort(int, int, int (__cdecl*)(IStreamedCinematicManager* const*, IStreamedCinematicManager* const*));
+template void TArray<IStreamedCinematicManager*>::Expand(int);
+template void TArray<IStreamedCinematicManager*>::MoveToNewBuffer();
+template void TArray<IStreamedCinematicManager*>::SetAllocLength(int);
+template IStreamedCinematicManager** TArray<IStreamedCinematicManager*>::Allocate(int);
