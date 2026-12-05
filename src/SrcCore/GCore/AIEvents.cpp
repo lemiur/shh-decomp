@@ -116,28 +116,28 @@ void TAIEvents::HandleEvent(int eEvent, void* pScriptData) // STUB: SHH 0x105f6d
 {
 
 
-	// statement
-	// statement
+	ASSERTMSG(eEvent >= 0, "TAIEvents::NotifyEvent(): Invalid event.");
+	if (eEvent < 15)
+	{
 
-
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
+		ApplyConfidenceEffects(m_dEventDefs[eEvent]);
 
 
 
-	// statement
-	// statement
-
-	// statement
-
+		TriggerObject(m_dEventDefs[eEvent].pTriggerObject);
+		TriggerScript(m_dEventDefs[eEvent].sScriptName, pScriptData);
+		TriggerDialog(m_dEventDefs[eEvent].szDlgType);
 
 
-	// statement
+
+		TArray<TAIEventHandler>& dHandlers = m_dEventHandlerArrays[eEvent];
+		for (unsigned int i = 0; i < dHandlers.Length(); i++)
+		{
+			dHandlers[i].ExecuteIfValid(m_pAI);
+		}
+	}
+
+	HandleEventSpecial(eEvent, pScriptData);
 }
 
 
