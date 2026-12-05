@@ -2626,21 +2626,21 @@ TCharacterInventory* ICharacter::SpawnInventory() // FUNCTION: SHH 0x1051c1e0
 
 
 
+void ICharacter::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1051d490
+{
+	Mem_PushCategory("Stream_CharLoad", MEMORYGROUP_PROGRAMMING);
+	ICharacter* pCharacter = static_cast<ICharacter*>(pThisInstance);
+	ASSERT(pCharacter != NULL);
+	ASSERTMSG(pCharacter->m_pMesh != NULL, TErrorString("Invalid mesh for character \"%s\"", pCharacter->m_instanceName.ToCharPtr()));
+	ASSERT(pMasterResource != NULL && pMasterResource->m_type == RESOURCETYPE_MODEL);
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+	IStandard->base.pIF->pRes->BeginStreamGroup(pMasterResource->m_streamGroup);
+	pCharacter->Load_Mesh();
+	IStandard->base.pIF->pRes->EndStreamGroup();
+	Mem_PopCategory("Stream_CharLoad");
+}
 
 
 
