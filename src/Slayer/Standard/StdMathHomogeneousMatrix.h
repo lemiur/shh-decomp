@@ -4,6 +4,7 @@
 #include "StdMathVector.h"
 
 struct TArchive;
+struct TMatrix4;
 
 struct TMatrix4x4
 {
@@ -16,6 +17,7 @@ struct TMatrix4x4
 	TMatrix4x4(bool bInit) { if (bInit) Identity(); }
 	TMatrix4x4(const TMatrix4x4& src) { Set(src); } // FUNCTION: SHH 0x10c8db40
 	void Set(const TMatrix4x4& src);
+	void Set(const TMatrix4& src);
 	void Multiply(const TMatrix4x4& pMat1, const TMatrix4x4& pMat2);
 	TMatrix4x4 operator*(const TMatrix4x4& mtx) const;
 	TMatrix4x4& operator*=(const TMatrix4x4& mtx);
