@@ -214,7 +214,7 @@ static unsigned int s_shaderReferenceCount;
 
 
 
-void TRndParticleMaterialGroup::Create(const TRndMaterialType matType) // STUB: SHH 0x110c3200 // The PC stack frame in the particle-material case creation still differs.
+void TRndParticleMaterialGroup::Create(const TRndMaterialType matType) // FUNCTION: SHH 0x110c3200
 {
 	for (unsigned int iDepth = 0; iDepth < RND_PARTICLE_DEPTH_NUM_CASES; ++iDepth)
 	{

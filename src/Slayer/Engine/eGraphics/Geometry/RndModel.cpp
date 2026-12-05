@@ -2567,7 +2567,7 @@ void TRndModel::VisualHint_Light(const TRndLight* pLight, TRndProjectorLightShad
 // Out-of-line instances owned by this object.
 // STUB: SHH 0x11059530 ?CopyAndMergeFlags@TRndRenderable@@QAEXPBU1@@Z // The PC flag merge needs the shared renderable helper body.
 // FUNCTION: SHH 0x110595c0 ??0TRndCapsule@@QAE@XZ
-// STUB: SHH 0x110599c0 ?Allocate@?$TResource@UTRndModel@@@@QAE_NPAUTRndModel@@W4RESOURCETYPE@@@Z // The model resource allocator needs the canonical Allocate template and constructor call.
+// FUNCTION: SHH 0x110599c0 ?Allocate@?$TResource@UTRndModel@@@@QAE_NPAUTRndModel@@W4RESOURCETYPE@@@Z // The model resource allocator needs the canonical Allocate template and constructor call.
 // FUNCTION: SHH 0x11059b00 ?Contains@?$TArray@PAX@@QBE_NABQAX@Z
 template bool TArray<void*>::Contains(void* const&) const;
 // FUNCTION: SHH 0x11059b60 ??$array_pool_new@UTRndMeshStatic@@@@YAPAUTRndMeshStatic@@I@Z

@@ -339,7 +339,7 @@ TRndFont::~TRndFont() // STUB: SHH 0x10fdcbb0 // The font registry erase and nes
 
 
 
-inline void TRndFont::CreateFontMaterial() // STUB: SHH 0x10fdf830 // The material resource allocation and sampler helper frame still differ.
+inline void TRndFont::CreateFontMaterial() // FUNCTION: SHH 0x10fdf830
 {
 	if (!s_pMaterial.IsPtrValid())
 	{
@@ -915,7 +915,7 @@ bool TRndFont::DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const c
 // FUNCTION: SHH 0x10fe4f40 ??_E?$TArray@PAUTRndFont@@@@UAEPAXI@Z
 
 // STUB: SHH 0x10fdf9e0 // The texture slot construction or slot initialization frame still differs. ?SetNumTextures@TRndMaterial@@QAEXG@Z
-// STUB: SHH 0x10fdfbc0 // The font material resource ownership path that emits this specialization is incomplete. ?Allocate@?$TResource@UTRndMaterial@@@@QAE_NPAUTRndMaterial@@W4RESOURCETYPE@@@Z
+// FUNCTION: SHH 0x10fdfbc0
 // FUNCTION: SHH 0x10fdfd00
 // FUNCTION: SHH 0x10fdffa0 ??0?$TArray@UTNormalizedCharCoords@TRndFont@@@@QAE@XZ
 // FUNCTION: SHH 0x10fe0020 ??1?$TArray@UTNormalizedCharCoords@TRndFont@@@@UAE@XZ
