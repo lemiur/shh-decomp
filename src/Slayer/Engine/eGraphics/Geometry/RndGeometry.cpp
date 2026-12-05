@@ -1081,9 +1081,9 @@ void TRndGeometryRef::PrepareRender() // FUNCTION: SHH 0x11043d60
 }
 
 
-void TRndGeometryRef::Render() // FUNCTION: SHH 0x11043df0 // The byte-exact call currently requires a base cast because the shared method is private.
+void TRndGeometryRef::Render() // FUNCTION: SHH 0x11043df0
 {
-	static_cast<TRndRenderable*>(m_pTemplate)->Render();
+	m_pTemplate->Render();
 }
 
 
