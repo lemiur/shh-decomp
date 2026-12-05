@@ -24,6 +24,8 @@ and map against `config/target.tsv` before it reads them.
 - `rules <file>` counts that file's markers only;
 - in a vendored file, a finding on an upstream line is counted and one on an added line is reported; a file whose
   reference is missing is warned about and checked in full; every reference in `config/vendored.tsv` can be read.
+- `triage`'s comparer classes hand-written bodies as `FRAME`, `SLOTS`, `OPERAND` and `CALLS`, and `triage` runs on
+  one unit and writes its TSV.
 
 The stand-in definitions are in `tools\c\tests\headers`. They are test input, never project source.
 
@@ -422,6 +424,84 @@ disasm --xref <0xVA|decorated-name>
 
 Retail disassembly (capstone) with map names on branch and memory targets. `--xref` sweeps every game function
 for references to an address.
+
+## triage
+
+```
+triage --all | <src\...cpp>...  [--tsv <file>] [--top N]
+       [--missing-inlines] [--over-inlined] [--deltas] [--operands]
+```
+
+Why the written functions that do not match differ from retail, and which shared causes (a header, an inline
+body) block the most of them. Units are compiled as `match` compiles them, into `build\match` with the same object
+reuse, so after a `match` run nothing is compiled again; `--all` takes a few seconds then. Nothing is changed.
+
+Every `STUB` (and `FUNCTION`) marker that is not MATCH becomes one row. A function with a body is compared with
+retail instruction by instruction (`lib/funcdiff.h`):
+- both sides are decoded with capstone and normalised: the instruction that allocates the frame (`sub esp,N`,
+  `push ecx`, a stack probe) and `mov esp,ebp` are left out; a local's offset (`[ebp-N]`, or `[esp+N]` in an
+  aligned or unframed function), branch distances and relocated addresses do not count;
+- call and data targets are compared by the retail address they resolve to: ours through the object's relocations
+  and the map (as `match` names them), retail's through the operand and the incremental-linking thunks. Unnamed
+  static data and EH records on our side agree with any address;
+- the two sequences are aligned by a weighted longest common subsequence (equal instructions, then the same shape
+  with another value, then the same shape with other registers), so a difference early on does not hide the calls
+  one side makes later.
+
+The class:
+
+| class | meaning |
+|---|---|
+| `FRAME` | the instructions agree; only the frame size differs (the detail gives retail's extra bytes, and whether locals move) |
+| `SLOTS` | the instructions and the frame size agree; locals sit at other offsets (the X360 debug build's local names are in the TSV) |
+| `OPERAND` | the same instructions; a member offset, an immediate or a referent differs (the first one is named) |
+| `CALLS` | the first difference that is more than a value is a call only one side makes (every such call is listed) |
+| `SHAPE` | anything else: the first differing instruction and the share of instructions that align |
+| `SAME` | no instruction differs: a call or jump goes through another thunk of the same function, or a referent or funclet differs (`match --diff`) |
+| `EMPTY` | the STUB's body is a placeholder: at most 12 instructions where retail has three times as many |
+| `MISSING` | a marker without an emitted body |
+
+Without a ranking option it prints the rows (`--top`, default 40), closest first, and a line of counts per class.
+`--tsv` writes every row: VA, size, unit, name, class, both frames, aligned and total instructions, detail, cause
+(below), the calls only retail makes, those only ours makes, the COMDAT functions our object calls without a body,
+and for `FRAME` and `SLOTS` the locals the X360 debug build records.
+
+**Why a frame differs.** Under `/Od /Ob1` VC8 reserves an inline function's locals in its caller's frame even
+when it declines to expand the call ([compiler.md](compiler.md)). A declined call reserves the callee's retail
+frame less its own spill of `this`. So a caller's frame is right only when each inline callee has, in its object,
+the frame retail's copy has. The rankings use this:
+- a callee is a *COMDAT* function: the map flags it `f i` (an inline function, or a template instance);
+- its *state* in an object: a body with retail's frame, a body with another frame, no body (declared only), or not
+  comparable (the linked copy or ours was built optimised);
+- matching `/Od` functions that call a callee in the same state are evidence against it, and are printed as `ok`.
+
+**`--missing-inlines`**: the retail COMDAT functions our objects call with no body behind them, ranked by the
+differing functions that call them directly (`funcs`, with `FRAME`+`SLOTS` among them), those that reach them
+through one of our own inline functions (`via`), against `ok`. `reserve` is what a declined call reserves (-1:
+retail's copy is optimised). Under each: the symbol, where its marker is (`file:line` and `M` matching, `D`
+differing, `-` no body), and its *home*: the file and line of the X360 copy (`Slayer_d.pdb`, whose debug build has
+a copy of every inline function, else `Slayer_r.pdb`), as our file of that name when there is one.
+
+**`--over-inlined`**: calls only retail makes (ours expands the function or lacks the code), with how our object
+has the function, and calls only ours makes, with how retail's map has it (`f i`, `f`, or `absent`: never out of
+line, so inline everywhere). Rows less than half aligned are left out.
+
+**`--deltas`**, for `FRAME` (and `SLOTS`) functions:
+1. the deepest callee, following inline callees down, whose frame is wrong in our object or that has no body there.
+   Fixing it fixes the functions above it (`sole`: those that depend on it alone);
+2. a callee whose reservation is exactly a function's whole difference: `+` retail reserves it and ours does not
+   (declare it `inline`, or give it the body retail has), `-` the reverse. Ranked by functions explained against
+   `ok`, counted over every instance of a template member;
+3. the rest, by function (a template member's instances together) and difference.
+The TSV's `cause` column names the callee a function was put under.
+
+**`--operands`**: value differences of well-aligned rows (`OPERAND`, or at least 90% aligned), grouped by what the
+base register holds and the two values: a class (`this`, a parameter or a return value of that type),
+`X->+0x1c` (a member's pointee), a global, `parameter`, `number`, `call`, or `referent` (a string or global; a
+`__FILE__` string whose case differs is an include directory's spelling).
+
+The rankings are leads, not proof: confirm a change with `match` on the units that include the header, and keep it
+only when nothing claimed breaks.
 
 ## sweep
 
