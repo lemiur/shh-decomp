@@ -970,7 +970,7 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	float grCharToCtrl_Angle(float x, float z);
 	bool AntiHoming(float level);
 	int AI_GetBuddyTransID(float direction, float angle, float distance);
-	bool Target_IsInRange(float angleCenter, float angleRange, float distMin, float distMax, float vertMin, float vertMax); bool L_Target_IsInAngle(const TVector& targetDir, float angleCenter, float angleRange); bool L_Target_IsFacing(ICharacter* pChar, const TVector& targetPos, const TVector& targetFacing, float angleCenter, float angleRange); bool L_Target_IsInIntendedAngle(ICharacter* pChar, const TVector& targetPos, float angleCenter, float angleRange); void TeleportRelativeToTarget(int id, const TVector& vRelative);
+	bool Target_IsInRange(float angleCenter, float angleRange, float distMin, float distMax, float vertMin, float vertMax); bool L_Target_IsInAngle(const TVector& targetDir, float angleCenter, float angleRange); bool L_Target_IsFacing(ICharacter* pChar, const TVector& targetPos, const TVector& targetFacing, float angleCenter, float angleRange); bool L_Target_IsInIntendedAngle(ICharacter* pChar, const TVector& targetPos, float angleCenter, float angleRange); void TeleportRelativeToTarget(int id, const TVector& vRelative); int GetSeemlessTweenFrame(int animFrame, scripting::TSequence* from, scripting::TSequence* to); bool Mesh_SetAlpha(float targetAlpha, int ticksToInterpolate); bool Mesh_SetDiffuse(float r, float g, float b, int ticksToInterpolate);
 private:
 	void FindDefaultSequence();
 	void GatherMySequences(TArray<scripting::TSequence *>& sequences);

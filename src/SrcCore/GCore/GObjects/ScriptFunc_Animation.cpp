@@ -629,17 +629,17 @@ int scripting::TScriptCharacter::GetNearestHomingBone(int target) // FUNCTION: S
 
 
 
-// STUB: SHH 0x105a45d0 ?GetSeemlessTweenFrame@TScriptCharacter@scripting@@QAEHHPAUTSequence@2@0@Z // The retail branch, member or helper accesses still need reconstruction.
+int scripting::TScriptCharacter::GetSeemlessTweenFrame(int animFrame, TSequence* from, TSequence* to) // FUNCTION: SHH 0x105a45d0
+{
+	ASSERTMSG(from, "No from sequence for GetSeemlessTweenFrame.");
+	ASSERTMSG(to, "No to sequence for GetSeemlessTweenFrame.");
 
+	if (!from || !to)
+		return 0;
 
-
-
-
-
-
-
-
-
+	animFrame %= from->GetAnimTicks();
+	return static_cast<int>(static_cast<float>(animFrame) / static_cast<float>(from->GetAnimTicks()) * to->GetAnimTicks());
+}
 
 bool scripting::TScriptCharacter::CinematicMode() // FUNCTION: SHH 0x105a4770
 {
