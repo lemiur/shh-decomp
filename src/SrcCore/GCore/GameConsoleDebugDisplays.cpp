@@ -3162,63 +3162,63 @@ void AdjustPeak(float time, float& peakTime, float& peakFallOff) // FUNCTION: SH
 	}
 }
 
+void FastTimerString(char* buffer, float time, int count, const char* string, bool displayCounts) // STUB: SHH 0x1016a780
+{
+	int adjTime = (int)(time * 100.0 + 0.5);
+	int len = 4;
+	if (adjTime > 9999)
+	{
+		len++;
+		if (adjTime > 99999)
+			len++;
+	}
 
 
 
 
 
+	buffer[len] = '0' + adjTime % 10;
+	adjTime /= 10;
+	buffer[len - 1] = '0' + adjTime % 10;
+	adjTime /= 10;
+	buffer[len - 2] = '.';
+	buffer[len - 3] = '0' + adjTime % 10;
+	if (len > 3)
+	{
+		adjTime /= 10;
+		buffer[len - 4] = '0' + adjTime % 10;
+		if (len > 4)
+		{
+			adjTime /= 10;
+			buffer[len - 5] = '0' + adjTime % 10;
+			if (len > 5)
+				buffer[len - 6] = '0' + adjTime / 10;
+		}
+	}
 
+	if (buffer[0] == '0')
+		buffer[0] = ' ';
+	buffer += len + 1;
+	*buffer++ = ' ';
+	if (displayCounts)
+	{
+		int value = count;
+		len = (value >= 100) + 1;
+		for (int i = len; i >= 0; i--)
+		{
+			if (i == 3 || value)
+				buffer[i] = (char)(value % 10) + '0';
+			else
+				buffer[i] = ' ';
+			value /= 10;
+		}
+		buffer += len + 1;
+		*buffer++ = ' ';
+	}
 
+	StrCpy(buffer, string);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void TConsoleDebugDisplayTimer::PostRender() // FUNCTION: SHH 0x1016a980 // Verify the bar renderer arguments and array accessor expansion.
 {
@@ -11276,7 +11276,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 // STUB: SHH 0x10169eb0 ?DrawDebugInfo@TConsoleDebugDisplaySleep@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x1016a430 ?Tick@TConsoleDebugDisplaySleep@@SAXM@Z // Needs the retail frame update and state changes.
 
-// STUB: SHH 0x1016a780 ?FastTimerString@@YAXPADMHPBD_N@Z // Needs reconstruction of the retail body and its call sites.
+
 
 // STUB: SHH 0x1016aa30 ?DrawTimer@TConsoleDebugDisplayTimer@@QAEXABUTRectangle@@AAUTVector2@@HPAUTTimer@@ABU3@MH2@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x1016bfd0 ?LoadBudgets@TConsoleDebugDisplayTimer@@QAEXXZ // Needs reconstruction of the retail body and its call sites.
