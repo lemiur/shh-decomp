@@ -5161,50 +5161,50 @@ void TResourceManager::GenerateDummyLoadedFile() const // FUNCTION: SHH 0x10f223
 
 
 
-// STUB: SHH 0x10f22370 void TResourceManager::OnMapUnload(const TString& prevMapName, const TString& newMapName) // Open. The map-unload callback and lock-release order remain open.
+void TResourceManager::OnMapUnload(const TString& prevMapName, const TString& newMapName) // STUB: SHH 0x10f22370 // retail expands ToUlong loading m_CRC_2 into esi:edi before the shift (ours shifts first), and keeps nRemoved at [ebp-0x14]
+{
+	s_looseAssetFiles.Reset();
+	s_bUnloadingMap = true;
 
+	if (m_levelPakHandle)
+	{
+		StdFile::Close(m_levelPakHandle);
+		m_levelPakHandle = 0;
+	}
 
+	int nRemoved = 0;
+	int nUnloaded = 0;
+	for (unsigned int i = 0; i < m_numResources; ++i)
+	{
+		TResource_Base& res = m_resources[i];
+		if (res.m_pData && !Mem_DataIsInGlobalHeap(res.m_pData))
+		{
+			if (!(res.m_flags & RESOURCEFLAG_STREAMING) && m_callbackUnload[res.GetType()])
+				m_callbackUnload[res.GetType()](res.m_pData);
+			res.m_lockCount = 0;
+			res.m_pData = 0;
+			++nUnloaded;
+		}
 
+		if (res.m_flags & RESOURCEFLAG_GLOBALPAK)
+		{
+			res.m_flags &= ~(RESOURCEFLAG_DISABLED | RESOURCEFLAG_HAS_STREAMING_INSTANCES);
+			if (res.m_pData && m_callbackMapUnload[res.GetType()])
+				m_callbackMapUnload[res.GetType()](res.m_pData);
+		}
 
+		if (i >= s_numGlobalResources)
+		{
+			unsigned int key = (unsigned int)(res.m_filename.ToUlong() + res.GetType() + (unsigned int)((res.m_streamGroup + 1) << RESOURCE_KEY_GROUP_SHIFT));
+			m_resourceHash.Remove(key);
+			res = TResource_Base();
+			++nRemoved;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_numResources = s_numGlobalResources;
+	s_bUnloadingMap = false;
+}
 
 
 
