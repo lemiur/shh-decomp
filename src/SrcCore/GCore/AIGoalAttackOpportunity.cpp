@@ -5,8 +5,8 @@
 #include "AIAttributes.h"
 #include "IAttackOpportunity.h"
 #include "AITools.h"
-
-
+#include "AIWorkingMemory.h"
+#include "GObjects/GO.h"
 
 
 
@@ -165,28 +165,28 @@ bool TAIGoalAttackOpportunity::IsWSSatisfied(TAIWorldState& worldState) // STUB:
 
 
 
-	// Recover the world-state satisfaction checks.
+	if ((m_hPrimaryTarget && TAITools::ObjectIsDead(m_hPrimaryTarget)) || (m_hAttackObj && TAITools::ObjectIsDead(m_hAttackObj)))
+	{
+		return true;
+
+	}
+	else if (m_pAttackOpportunity && (m_pAttackOpportunity->GetMode() & IAttackOpportunity::MODE_UseHint))
+	{
+
+
+		TAIStateBase* pActiveState = m_pAI->GetActiveState(STATE_UseHint);
+		bool bUseHintComplete = !pActiveState || pActiveState->GetStatus() == STATESTATUS_Complete;
+
+		TAIWorldStateProperty* pUsingNodeProp = worldState.GetWSProp(WSK_UsingNode);
+
+
+		if (m_pAttackOpportunity && pUsingNodeProp && pUsingNodeProp->m_hWSValue == m_pAttackOpportunity->GetID() && bUseHintComplete)
+		{
+			return true;
+		}
+	}
 
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -199,19 +199,19 @@ bool TAIGoalAttackOpportunity::IsWSSatisfied(TAIWorldState& worldState) // STUB:
 
 IAttackOpportunity* TAIGoalAttackOpportunity::FindBestAttackOpportunity() // STUB: SHH 0x106854e0
 {
-	// Recover the retail control flow and call sites.
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Hint, 1.0f);
+	factQuery.SetHintType(HINTTYPE_AttackOpportunity, 1.0f);
+
+	TAIWMFact* pFact = m_pAI->GetWorkingMemory()->FindWMFact(factQuery);
+	if (pFact)
+	{
+
+		IAttackOpportunity* pOpportunity = static_cast<IAttackOpportunity*>(TGO::GetObject(pFact->GetTargetObject(), false));
+		return pOpportunity;
+	}
+
 	return 0;
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -224,18 +224,18 @@ IAttackOpportunity* TAIGoalAttackOpportunity::FindBestAttackOpportunity() // STU
 
 bool TAIGoalAttackOpportunity::OpportunityStillExists() // STUB: SHH 0x106855e0
 {
-	// Recover the retail control flow and call sites.
+	if (m_pAttackOpportunity)
+	{
+		TAIWMFact factQuery;
+		factQuery.SetHintType(HINTTYPE_AttackOpportunity, 1.0f);
+		factQuery.SetTargetObject(m_pAttackOpportunity->GetID(), 1.0f);
+		if (m_pAI->GetWorkingMemory()->FindWMFact(factQuery))
+		{
+			return true;
+		}
+	}
 
 	return false;
-
-
-
-
-
-
-
-
-
 }
 
 
