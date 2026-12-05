@@ -2,11 +2,10 @@
 #include "AI.h"
 #include "../../SrcCore/GCore/AIGoalBase.h"
 #include "../../SrcCore/GCore/AIWorkingMemory.h"
-
-
-
-
-
+#include "../../SrcCore/GCore/AITools.h"
+#include "../../SrcCore/GCore/GObjects/ICharacter.h"
+#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "GO.h"
 
 
 
@@ -47,36 +46,34 @@ TAISensorPartnerIsInCombat::TAISensorPartnerIsInCombat() // FUNCTION: SHH 0x10df
 
 
 
-bool TAISensorPartnerIsInCombat::UpdateSensor() // STUB: SHH 0x10dfee00
+bool TAISensorPartnerIsInCombat::UpdateSensor() // FUNCTION: SHH 0x10dfee00
 {
-	// Pending the partner combat state query.
+	bool bIsInCombat = false;
+	unsigned int hPartner = m_pAI->GetBrain()->Get_PrimaryPartner();
+	if (!hPartner)
+	{
+		if (!TAITools::ShouldAttack(m_pAI, TGO::GetPlayer()->GetID(), true))
+		{
+			hPartner = TGO::GetPlayer()->GetID();
+		}
+	}
+
+	if (hPartner)
+	{
+		ICharacter* pPartnerChar = TAITools::FastCharacterCast(hPartner);
+		if (pPartnerChar)
+		{
+			static TIDString s_idsIsInCombat = TIDStringLiteral("IsInCombat");
+			pPartnerChar->m_script->Script_ExecuteScript(s_idsIsInCombat, &bIsInCombat);
+		}
+	}
+
+	if (bIsInCombat)
+		CreateFleeDesire();
+	else
+		ClearFleeDesire();
+
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

@@ -5,9 +5,8 @@
 #include "TCine_Events.h"
 #include "TPropertyDef.h"
 #include "StdMathHomogeneousMatrix.h"
-
-
-
+#include "TKeyframe.h"
+#include "../SequenceUsageTracker.h"
 
 
 
@@ -53,31 +52,31 @@ void TCinematics::SetInitialParentPosition(const TVector& vPosition) // FUNCTION
 	m_aCineEventData.m_tmLastParent.Identity();
 }
 
+void TCinematics::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION: SHH 0x107b1030
+{
+	TCinematicList& list = GetCinematicList();
+	for (int i = 0; i < list.Length(); ++i)
+	{
+		TCinematic* pCinematic = list[i];
 
+		for (TCinematic::iterator i = pCinematic->begin(); i != pCinematic->end(); ++i)
+		{
+			for (int j = 0; j < i.Length(); ++j)
+			{
+				TCine_AnimationTrigger* pTrig = rtti_cast<TCine_AnimationTrigger>(i[j]);
+				if (pTrig)
+				{
+					TString str = pTrig->m_strAnimationName;
+					int idx = str.InStr(" ");
+					if (idx != -1)
+						str.SetLength(idx);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+					pSequences->Mesh_InsertSequence(*str);
+				}
+			}
+		}
+	}
+}
 void TCinematics::SetCurrentCinematic(int nIndex) // FUNCTION: SHH 0x107b1260
 {
 	m_nCurrentCinematic = nIndex;
@@ -93,7 +92,7 @@ bool TCinematics::IsLocalIdentity() const // FUNCTION: SHH 0x107b12a0
 	return GetCurrentCinematic()->IsLocalIdentity();
 }
 
-void TCinematics::Mtx_SetInitial(const TMatrix4& tmInitial) // STUB: SHH 0x107b12d0 // Retail retains a larger frame around the matrix assignment.
+void TCinematics::Mtx_SetInitial(const TMatrix4& tmInitial) // FUNCTION: SHH 0x107b12d0
 {
 	m_aCineEventData.m_tmInitial = tmInitial;
 	m_aCineEventData.m_tmInitial.Normalize();
@@ -138,113 +137,116 @@ void TCinematics::Mtx_GetRelativePosition(float Time, TVector& Position) // FUNC
 
 
 
+int TCinematics::NewCinematic(const char* pszName) // FUNCTION: SHH 0x107b1470
+{
+	TCinematic* pCinematic = new TCinematic;
 
+	pCinematic->m_pCineEventData = &m_aCineEventData;
+	pCinematic->m_strName = pszName;
 
+	TCine_Position aCinePosition;
 
+	aCinePosition.m_fTime = 0.0f;
+	aCinePosition.m_vPosition.Set(0.0f, 0.0f, 0.0f);
+	pCinematic->AddEvent(aCinePosition.Duplicate(), true, false);
 
+	TCine_Rotation aCineRotation;
 
+	aCineRotation.m_fTime = 0.0f;
+	aCineRotation.m_vRotation.Set(0.0f, 0.0f, 0.0f);
+	pCinematic->AddEvent(aCineRotation.Duplicate(), true, false);
 
+	TCine_LocalRotation aCineLocalRotation;
 
+	aCineLocalRotation.m_fTime = 0.0f;
+	aCineLocalRotation.m_vRotation.Set(0.0f, 0.0f, 0.0f);
+	pCinematic->AddEvent(aCineLocalRotation.Duplicate(), true, false);
 
+	pCinematic->UpdateLargestSingleEventCount();
 
+	return m_aCinematicList.Add(pCinematic);
+}
 
 
+int TCinematics::NewCinematic(TKeyframe* pKeyframe) // FUNCTION: SHH 0x107b1750
+{
+	int nReturn = NewCinematic(*pKeyframe->m_strName);
+	TCinematic* pCinematic = GetCinematic(nReturn);
 
+	pCinematic->m_pCineEventData = &m_aCineEventData;
+	pCinematic->SetPivot(pKeyframe->m_vPivot);
 
+	if (int iTotal = pKeyframe->GetKeyframeCount())
+	{
+		for (int ii = 0; ii < iTotal; ++ii)
+		{
+			TKeyData* pKeyData = pKeyframe->GetRefKeyframeData(ii);
+			TCine_Position aCinePosition;
 
+			aCinePosition.m_fTime = pKeyData->m_fTime;
+			aCinePosition.m_vPosition = pKeyData->m_vPosition;
+			pCinematic->AddEvent(aCinePosition.Duplicate(), true, false);
 
+			TCine_Rotation aCineRotation;
 
+			aCineRotation.m_fTime = pKeyData->m_fTime;
+			aCineRotation.m_vRotation = pKeyData->m_vAngle;
+			pCinematic->AddEvent(aCineRotation.Duplicate(), true, false);
 
+			TCine_LocalRotation aCineLocalRotation;
 
+			aCineLocalRotation.m_fTime = pKeyData->m_fTime;
+			aCineLocalRotation.m_vRotation = pKeyData->m_vAngle;
+			pCinematic->AddEvent(aCineLocalRotation.Duplicate(), true, false);
+		}
+	}
+	else
+	{
+		TCine_Position aCinePosition;
 
+		aCinePosition.m_fTime = 0.0f;
+		aCinePosition.m_vPosition.Set(0.0f, 0.0f, 0.0f);
+		pCinematic->AddEvent(aCinePosition.Duplicate(), true, false);
 
+		TCine_Rotation aCineRotation;
 
+		aCineRotation.m_fTime = 0.0f;
+		aCineRotation.m_vRotation.Set(0.0f, 0.0f, 0.0f);
+		pCinematic->AddEvent(aCineRotation.Duplicate(), true, false);
 
+		TCine_LocalRotation aCineLocalRotation;
 
+		aCineLocalRotation.m_fTime = 0.0f;
+		aCineLocalRotation.m_vRotation.Set(0.0f, 0.0f, 0.0f);
+		pCinematic->AddEvent(aCineLocalRotation.Duplicate(), true, false);
+	}
 
+	pCinematic->EnableLooping(pKeyframe->m_bLoop);
+	pCinematic->UpdateLargestSingleEventCount();
 
+	return nReturn;
+}
 
 
+void TCinematics::NewIDs() // FUNCTION: SHH 0x107b1c00
+{
+	TCinematicList& aCinematicList = GetCinematicList();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int ii = 0, iTotal = aCinematicList.Length(); ii < iTotal; ++ii)
+	{
+		TCinematic* pCinematic = aCinematicList[ii];
+		if (pCinematic)
+		{
+			for (TCinematic::iterator iEventPtrList = pCinematic->begin(); iEventPtrList != pCinematic->end(); ++iEventPtrList)
+			{
+				for (int jj = 0, nCount = iEventPtrList.Length(); jj < nCount; ++jj)
+				{
+					iEventPtrList[jj]->NewID();
+				}
+			}
+		}
+	}
+}
 IObject* TCinematics::GetOwner() // FUNCTION: SHH 0x107b1d90
 {
 	return m_aCineEventData.m_pObject;
@@ -317,7 +319,7 @@ TVector TCinematics::GetPivot() // FUNCTION: SHH 0x107b1f80
 	return GetCurrentCinematic()->GetPivot();
 }
 
-void TCinematics::Transform(TMatrix4x4& tm) // STUB: SHH 0x107b1fc0 // The retail matrix copy expands the four row assignments. The current copy constructor still calls Set.
+void TCinematics::Transform(TMatrix4x4& tm) // FUNCTION: SHH 0x107b1fc0
 {
 	TCinematicList& aCinematicList = GetCinematicList();
 	TMatrix4x4 tmNorm(tm);
@@ -421,7 +423,7 @@ TAnimPreviewData& TCinematics::GetAnimPreviewData() // FUNCTION: SHH 0x107b23a0
 	return m_aAnimPreviewData;
 }
 
-void TCinematics::GetEvents(float fTimeBegin, float fTimeEnd, TArray<TCine_Event*>& aEventPtrList, int nType) // STUB: SHH 0x107b23c0 // The TCinematic iterator comparison needs its original inline body.
+void TCinematics::GetEvents(float fTimeBegin, float fTimeEnd, TArray<TCine_Event*>& aEventPtrList, int nType) // FUNCTION: SHH 0x107b23c0
 {
 	aEventPtrList.Clear();
 
@@ -431,7 +433,7 @@ void TCinematics::GetEvents(float fTimeBegin, float fTimeEnd, TArray<TCine_Event
 
 		for (TCinematic::iterator iEventPtrList = pCinematic->begin(); iEventPtrList != pCinematic->end(); ++iEventPtrList)
 		{
-			if (nType == 0 || (*iEventPtrList.Begin())->GetEventType() == nType)
+			if (nType == 0 || nType == (*iEventPtrList.Begin())->GetEventType())
 			{
 				if (iEventPtrList.fTime >= fTimeBegin)
 				{
@@ -448,32 +450,30 @@ void TCinematics::GetEvents(float fTimeBegin, float fTimeEnd, TArray<TCine_Event
 		}
 	}
 }
+void TCinematics::Dump() // FUNCTION: SHH 0x107b2550
+{
+	Log(TString("*** Cinematics for '%s' ***", m_aCineEventData.m_pObject->m_instanceName.ToCharPtr()));
 
+	for (int iCinematic = 0; iCinematic < m_aCinematicList.Length(); ++iCinematic)
+	{
+		TCinematic* pCinematic = m_aCinematicList[iCinematic];
 
+		Log(TString("%s, %d lists, %d events total", *pCinematic->m_strName, pCinematic->m_aCineListList.Length(), pCinematic->m_nSingleEventCount));
 
+		for (int iList = 0; iList < pCinematic->m_aCineListList.Length(); ++iList)
+		{
+			TCineList* pList = pCinematic->m_aCineListList[iList];
 
+			Log(TString("\t%s list:", pList->GetName()));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			for (TCineList::TEventIterator iEvent = pList->Begin(); iEvent != pList->End(); ++iEvent)
+			{
+				TCine_Event* pEvent = *iEvent;
+				Log(TString("\t\t%d:  %.2f %s : %s", pEvent->GetID(), pEvent->m_fTime, pEvent->GetDescription().GetBufPtr(), pEvent->GetValue().GetBufPtr()));
+			}
+		}
+	}
+}
 void TCinematics::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // FUNCTION: SHH 0x107b29b0
 {
 	for (int i = 0, nCount = m_aCinematicList.Length(); i < nCount; ++i)
@@ -595,7 +595,7 @@ bool TCinematics::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x107b2
 
 
 
-bool TCinematics::SerializePersistentData(TArchive& aArchive) // STUB: SHH 0x107b2f90 // The archive calls agree. The final error-message test selects a different address register.
+bool TCinematics::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x107b2f90
 {
 	aArchive << m_cinematicSpeed;
 	aArchive << m_bPositionLocked;
@@ -611,9 +611,9 @@ bool TCinematics::SerializePersistentData(TArchive& aArchive) // STUB: SHH 0x107
 	aArchive << id;
 
 	// The original queries archive direction without fixing up the saved object ID.
-	aArchive.IsReading();
-
-
+	if (aArchive.IsReading())
+	{
+	}
 
 
 
@@ -641,6 +641,9 @@ template void TArray<TCinematic*>::MoveToNewBuffer();
 template void TArray<TCinematic*>::SetAllocLength(int);
 template TCinematic** TArray<TCinematic*>::Allocate(int);
 
+// FUNCTION: SHH 0x107b3900 ??1TCine_Position@@UAE@XZ
+// FUNCTION: SHH 0x107b3920 ??1TCine_Rotation@@UAE@XZ
+// FUNCTION: SHH 0x107b39b0 ??1TCine_LocalRotation@@UAE@XZ
 // FUNCTION: SHH 0x107b3bc0 ??1?$TPropertyDef@UTCine_Rotation@@UTCine_Orientation@@@@UAE@XZ
 template TPropertyDef<TCine_Rotation, TCine_Orientation>::~TPropertyDef();
 // FUNCTION: SHH 0x107b3c50 ??1?$TPropertyDef@UTCine_LocalRotation@@UTCine_Orientation@@@@UAE@XZ

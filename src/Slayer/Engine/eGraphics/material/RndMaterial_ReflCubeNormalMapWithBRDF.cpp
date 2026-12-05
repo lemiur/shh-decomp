@@ -163,14 +163,51 @@ void TRndMaterial_ReflCubeNormalMapWithBRDF::DetachFromRenderable(TRndRenderable
 
 
 
-inline void TRndMaterial_ReflCubeNormalMapWithBRDF::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // STUB: SHH 0x110cd310
+inline void TRndMaterial_ReflCubeNormalMapWithBRDF::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110cd310
 {
 #include "RndVisualHintProcess.hpp"
 }
 
 
 
-// STUB: SHH 0x110cca00 ?Render@TRndMaterial_ReflCubeNormalMapWithBRDF@@UAEXPAUTRndRenderable@@@Z // Needs the dynamic cubemap and texture resource accessors.
+void TRndMaterial_ReflCubeNormalMapWithBRDF::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110cca00
+{
+	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
+	const TRndMode mode = TRndDriver::GetRenderMode();
+
+	bool bUseSunlight = false;
+	unsigned int numProjectors = 0;
+	unsigned int numPerPixels = 0;
+	bool bUseLightmaps = false;
+	bool bLightAsStatic = false;
+
+	if (mode == RND_MODE_NORMAL)
+	{
+		ProcessVisualHints(pRenderable, bUseSunlight, numProjectors, numPerPixels, bUseLightmaps, bLightAsStatic);
+		PrepareForLightmapping(pRenderable, renderableType, bUseLightmaps);
+	}
+
+	if (m_bUseDynamicCubemaps)
+		SetTextureDynamicCubemap(3, pRenderable);
+	else
+		SetTextureCube(3, m_pTextures[3].GetPtr(), RND_UVADDRESS_WRAP, RND_UVADDRESS_WRAP, RND_UVADDRESS_WRAP);
+
+	bool bDisableLighting = false;
+	if (ApplyDebugHints(pRenderable, bDisableLighting))
+	{
+		ApplyDebugLighting(bDisableLighting, MATERIAL_PS_AMBIENT_TINT_AND_LERP, MATERIAL_PS_AMBIENT_ADD,
+			bUseSunlight, numProjectors, numPerPixels);
+
+		const TRndMaterialGeomHint geomMode = ObjectMode(pRenderable);
+		SetMaterialShaders(mode, geomMode, bUseSunlight, numProjectors, numPerPixels, bUseLightmaps, bLightAsStatic);
+
+		CommonRender(pRenderable, MATERIAL_VS_WORLD_VIEW_PROJ, MATERIAL_VS_WORLD,
+			MATERIAL_VS_SKINNING, MATERIAL_VS_FOG);
+		pRenderable->Render();
+	}
+
+	ResetDebugHints(pRenderable);
+}
 
 
 
@@ -234,3 +271,4 @@ inline void TRndMaterial_ReflCubeNormalMapWithBRDF::ProcessVisualHints(TRndRende
 
 // FUNCTION: SHH 0x110cb570 static LoadMaterialShaders
 // FUNCTION: SHH 0x110cc110 static UnloadMaterialShaders
+// FUNCTION: SHH 0x110ccbc0 static SetMaterialShaders

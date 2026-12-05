@@ -211,7 +211,7 @@ inline void TRndDriver::AlphaFunc_Pop() // FUNCTION: SHH 0x1114f610
 	}
 }
 
-inline void TRndDriver::BlendFunc_Pop() // STUB: SHH 0x1114f350 // The six blend states are recovered, but the source and destination blend values occupy different local slots.
+inline void TRndDriver::BlendFunc_Pop() // FUNCTION: SHH 0x1114f350
 {
 	if (InternalPop(RND_STID_BLENDOP))
 	{
@@ -223,17 +223,17 @@ inline void TRndDriver::BlendFunc_Pop() // STUB: SHH 0x1114f350 // The six blend
 	}
 	if (InternalPop(RND_STID_SRCBLEND) | InternalPop(RND_STID_DESTBLEND))
 	{
-		const unsigned int sourceBlend = Current(RND_STID_SRCBLEND).iValue;
-		const unsigned int targetBlend = Current(RND_STID_DESTBLEND).iValue;
-		gpD3DDevice->SetRenderState(D3DRS_SRCBLEND, sourceBlend);
-		gpD3DDevice->SetRenderState(D3DRS_DESTBLEND, targetBlend);
+		const unsigned int srcBlend = Current(RND_STID_SRCBLEND).iValue;
+		const unsigned int destBlend = Current(RND_STID_DESTBLEND).iValue;
+		gpD3DDevice->SetRenderState(D3DRS_SRCBLEND, srcBlend);
+		gpD3DDevice->SetRenderState(D3DRS_DESTBLEND, destBlend);
 	}
 	if (InternalPop(RND_STID_ALPHASRCBLEND) | InternalPop(RND_STID_ALPHADESTBLEND))
 	{
-		const unsigned int sourceBlend = Current(RND_STID_ALPHASRCBLEND).iValue;
-		const unsigned int targetBlend = Current(RND_STID_ALPHADESTBLEND).iValue;
-		gpD3DDevice->SetRenderState(D3DRS_SRCBLENDALPHA, sourceBlend);
-		gpD3DDevice->SetRenderState(D3DRS_DESTBLENDALPHA, targetBlend);
+		const unsigned int srcBlend = Current(RND_STID_ALPHASRCBLEND).iValue;
+		const unsigned int destBlend = Current(RND_STID_ALPHADESTBLEND).iValue;
+		gpD3DDevice->SetRenderState(D3DRS_SRCBLENDALPHA, srcBlend);
+		gpD3DDevice->SetRenderState(D3DRS_DESTBLENDALPHA, destBlend);
 	}
 }
 

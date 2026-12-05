@@ -1,9 +1,9 @@
 #include "SHV_AISilentHill.h"
 #include "SHV_AIEnumValues.h"
 #include "InstanceManager.h"
-
-
-
+#include "SHV_IAlex.h"
+#include "GO.h"
+#include "../../SrcCore/GCore/GObjects/ICharacter.h"
 
 
 
@@ -61,28 +61,28 @@ bool TAISilentHill::Initialize(ICharacter* pCharacter) // FUNCTION: SHH 0x10e068
 	return true;
 }
 
-void TAISilentHill::NotifyScript_NoiseHeard(const TVector& pos, int severity, float fVolume) // STUB: SHH 0x10e06900
+void TAISilentHill::NotifyScript_NoiseHeard(const TVector& pos, int severity, float fVolume) // FUNCTION: SHH 0x10e06900
 {
 
-	// Pending the noise-heard script payload and notification.
+	Log(TString("Noise: (%2.f,%2.f,%2.f), s=%d, v=%2.f", pos.x, pos.y, pos.z, severity, fVolume));
 
-
+	m_pCharacter->ExecuteScript(TIDStringLiteral("Notify_NearbyNoise"), 0.0f, 0);
 }
 
 
 
 
-void TAISilentHill::NotifyScript_NearMiss(const TVector& pos) // STUB: SHH 0x10e06a40
+void TAISilentHill::NotifyScript_NearMiss(const TVector& pos) // FUNCTION: SHH 0x10e06a40
 {
-	// Pending the near-miss script payload and notification.
+	m_pCharacter->ExecuteScript(TIDStringLiteral("Notify_NearbyBulletHit"), 0.0f, 0);
 }
 
 
 
 
-void TAISilentHill::NotifyScript_FirstEnemySighted() // STUB: SHH 0x10e06ac0
+void TAISilentHill::NotifyScript_FirstEnemySighted() // FUNCTION: SHH 0x10e06ac0
 {
-	// Pending the first-enemy-sighted script notification.
+	m_pCharacter->ExecuteScript(TIDStringLiteral("Notify_FirstEnemySighted"), 0.0f, 0);
 }
 
 void TAISilentHill::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e06b40
@@ -92,23 +92,23 @@ void TAISilentHill::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10
 }
 
 
-float TAISilentHill::GetSightRange() const // STUB: SHH 0x10e06b90
+float TAISilentHill::GetSightRange() const // FUNCTION: SHH 0x10e06b90
 {
-	// Pending sight-range selection by awareness state.
-	return TAI::GetSightRange();
+	IAlex* pAlex = rtti_cast<IAlex>(TGO::GetPlayer());
+	bool flashlightOff = pAlex && !pAlex->m_LightFlashlight.m_bOn;
+	float range = (GetBrain()->Get_Awareness() < AWARE_Alert && flashlightOff) ? m_AIAttributes.Get_UnawareSightRadius() : TAI::GetSightRange();
 
-
-
+	return range;
 }
 
 
-float TAISilentHill::GetHearingRange() const // STUB: SHH 0x10e06c30
+float TAISilentHill::GetHearingRange() const // FUNCTION: SHH 0x10e06c30
 {
-	// Pending hearing-range selection by awareness state.
-	return TAI::GetHearingRange();
+	IAlex* pAlex = rtti_cast<IAlex>(TGO::GetPlayer());
+	bool flashlightOff = pAlex && !pAlex->m_LightFlashlight.m_bOn;
+	float range = (GetBrain()->Get_Awareness() < AWARE_Alert && flashlightOff) ? m_AIAttributes.Get_UnawareHearingRadius() : TAI::GetHearingRange();
 
-
-
+	return range;
 }
 
 

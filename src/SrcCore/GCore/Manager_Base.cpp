@@ -10,14 +10,14 @@ TStandardPersistent* TManager_Base::s_pPersistent; // GLOBAL: SHH 0x11a9169c
 #include "../GScriptCore/ScriptCharacter.h"
 #include "Manager_Object.h"
 #include "StdAssert.h"
-
-
-
-
-
-
-
-
+#include "TGCoreInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdSimple.h"
+#include "StdMemory.h"
+#include "../GHavokPhysics/HavokCollisionSystem.h"
+#include "../GHavokPhysics/HavokCharacterPhysics.h"
+#include "GObjects/GO.h"
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
@@ -43,56 +43,56 @@ TStandardPersistent* TStandardPersistent::Get(bool required) // FUNCTION: SHH 0x
 }
 
 
+void TStandardPersistent::Create() // FUNCTION: SHH 0x1023ca20
+{
+	static TIDString idCameraManager(TIDStringLiteral("camera manager"));
+	m_pCameraManager = ICameraControlManager::GetCameraControlManager();
+	m_pCameraManager->id = gGame->m_pManagerObject->AllocSingularId();
+	m_pCameraManager->m_instanceName = idCameraManager;
+
+	IInstance::SetCameraTransform(&m_pCameraManager->Mtx_GetWorld());
+}
 
 
 
+void TStandardPersistent::Create(const TString& playerClass, int playerMesh) // FUNCTION: SHH 0x1023cb10
+{
+	Create();
 
+	if (!TGO::DisableDefaultPlayerSpawn())
+	{
+		pCharacter = TGCoreInterface::GetGCoreInterface()->CreateCharacter(*playerClass);
+		if (pCharacter)
+		{
+			static TIDString idPlayer1(TIDStringLiteral("Player1"));
+			pCharacter->id = gGame->m_pManagerObject->AllocSingularId();
+			pCharacter->m_instanceName = idPlayer1;
+			pCharacter->Set_Mesh(playerMesh);
+			pCharacter->UnGhost();
+			pCharacter->inputId = 0;
+			IInstance::SetPlayerTransform(&pCharacter->Mtx_GetWorld());
+		}
+		else
+			gGame->m_bNoPlayer = true;
+	}
+	else
+		gGame->m_bNoPlayer = true;
+}
 
+void TStandardPersistent::AddAndInit() // FUNCTION: SHH 0x1023cc90
+{
+	gGame->m_pManagerObject->Add_Persistent(m_pCameraManager, false, true);
 
+	if (pCharacter)
+	{
+		Mem_PushCategory("Game Objects: Initialized", MEMORYGROUP_PROGRAMMING);
+		if (!gGame->m_pManagerObject->Add_Persistent(pCharacter, false, true))
+			Abort("Failed to initialize the primary character!");
+		Mem_PopCategory("Game Objects: Initialized");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pCharacter->m_bIsPlayer = true;
+	}
+}
 
 void TStandardPersistent::PreCacheLevelSpecific() // FUNCTION: SHH 0x1023cd90
 {
@@ -104,24 +104,24 @@ void TStandardPersistent::PreCacheLevelSpecific() // FUNCTION: SHH 0x1023cd90
 }
 
 
+void TStandardPersistent::InitLevelSpecific() // FUNCTION: SHH 0x1023cdf0
+{
+	if (pCharacter)
+	{
+		pCharacter->InitCharacterAndCombatBounds();
 
+		if (pCharacter->m_script)
+			pCharacter->m_script->InitLevelSpecific();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TString mapName;
+		TGO::Map_QueryName(mapName);
+		if (StrICmp(*mapName, "shell") == 0)
+		{
+			if (pCharacter->GetPhysics() && pCharacter->GetPhysics()->GetCharacterProxy())
+				pCharacter->GetPhysics()->GetCharacterProxy()->Disable();
+		}
+	}
+}
 
 
 
@@ -236,33 +236,35 @@ void TManager_Base::RemovePersistent() // FUNCTION: SHH 0x1023d320
 
 
 
+bool TManager_Base::ConvertMapName(const TString& inputName, TFileName& outputName) // FUNCTION: SHH 0x1023d380
+{
+	TArray<TFileName> foundMatches;
+	TFileName fileName(inputName);
 
+	if (IEngine()->pRes->_Legacy_QueryResourceLocations(fileName, RESOURCETYPE_SLAYEDSCENE, foundMatches))
+	{
+		if (foundMatches.Length() >= 2)
+		{
+			TFileName search(TString("levels\\%s", *inputName));
+			if (IStandard->base.pIF->pRes->QueryResourceExists(search, RESOURCETYPE_SLAYEDSCENE))
+			{
+				Warning(WARNING_LevelDesign, TString("A total of '%d' versions of this map exist in your \\levels directory.  Using the one located at '%s'", foundMatches.Length(), search.GetFullFilePath()));
+				outputName = search;
+			}
+			else
+			{
+				Abort(TErrorString("You have more than one match for mission name '%s' in your \\levels folder - please delete all but one or else be specific as to the location of the one you want", *inputName));
+				outputName = foundMatches[0];
+			}
+		}
+		else
+			outputName = foundMatches[0];
 
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 

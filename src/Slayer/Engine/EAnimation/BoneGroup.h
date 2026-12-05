@@ -43,6 +43,10 @@ struct TXMLBoneGroup
 	void GetHierarchicalBoneNames(TArray<TString>& names) const;
 	void GetExcludedHierarchicalBoneNames(TArray<TString>& names) const;
 	void GetBoneGroupRefNames(TArray<TString>& names) const;
+	const TArray<TXMLIDSRef>& GetBones() const { return m_bones; }
+	const TArray<TXMLIDSRef>& GetExcludedBones() const { return m_excludedBones; }
+	const TArray<TXMLIDSRef>& GetHierarchicalBones() const { return m_hierarchicalBones; }
+	const TArray<TXMLIDSRef>& GetExcludedHierarchicalBones() const { return m_excludedHierarchicalBones; }
 	const TArray<TXMLIDSRef>& GetBoneGroupRefs() const { return m_boneGroupRefs; }
 	const TIDString& GetName() const { return m_name; }
 
@@ -70,6 +74,7 @@ struct TXMLBoneGroupSkeletonData
 	const int GetBoneGroupHandle(const TIDString& name) const;
 	const TXMLBoneGroup& GetBoneGroup(int handle) const;
 	const TIDString& GetName() const { return m_name; }
+	const TArray<TString>& GetFileNames() const { return m_dFileNames; }
 
 	TArray<TXMLBoneGroup> m_dBoneGroups;
 	TIDString m_name;
@@ -101,10 +106,12 @@ struct THierarchicalBoneInstance
 	bool operator==(const THierarchicalBoneInstance& other) const;
 	bool operator!=(const THierarchicalBoneInstance& other) const;
 	virtual bool Init(HavokAnimationAPI::THavokSkeletonData* skeleton);
+	const TBoneInstance& GetRoot() const { return m_root; }
+	const TArray<TBoneInstance>& GetChildBones() const;
 
 	TBoneInstance m_root;
 	TArray<TBoneInstance> m_bones;
-	bool m_initialized;
+	bool m_bBonesFound;
 };
 
 struct TCBoneAnimTarget;
@@ -132,6 +139,7 @@ public:
 	const int GetBoneHandle(const TIDString& name) const;
 	const TIDString& GetName() const;
 	const HavokAnimationAPI::THavokSkeletonData* GetSkeleton() const { return m_pSkeleton; }
+	int GetSkeletonData() const { return m_iSkeletonData; }
 	void GetBonesFromSkeleton();
 	void RemoveReferences();
 	void CleanupLevelData();
@@ -162,6 +170,7 @@ struct TBoneGroupManager
 	static TBoneGroupManager* Instance();
 	static void DeleteInstance();
 	void AddSkeleton(const TString& name);
+	void GetAllBoneGroupFileNames(const char* name, TArray<TString>& files);
 	void GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo);
 	void AddBoneGroupSkeletonData(const TXMLBoneGroupSkeletonData& skeletonData);
 	const int GetBoneGroupSkeletonDataHandle(const TIDString& name) const;

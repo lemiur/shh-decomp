@@ -320,7 +320,7 @@ TCollisionBound::TCollisionBound() // FUNCTION: SHH 0x1021e2f0
 
 
 
-bool TCollisionBound::Update() // STUB: SHH 0x1021e720 // Retail expands the TPhantomProps constructor here but calls it in RigidBodyDynamics.
+bool TCollisionBound::Update() // FUNCTION: SHH 0x1021e720
 {
 	if (!m_handle)
 		return false;

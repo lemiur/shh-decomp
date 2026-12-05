@@ -115,33 +115,33 @@ struct TAIAttributes
 	void LoadSet(const char* attribSetName); // aiattributes.cpp:259
 	bool Get_AlwaysSeeEnemy(); // aiattributes.h:188
 	void Set_AlwaysSeeEnemy(bool alwaysSee) { m_Data.m_bAlwaysSeeEnemy = alwaysSee; } // aiattributes.h:189
-	const TArray<EAISensorType>& GetDefaultSensorList(); // aiattributes.h:195
-	const TString& Get_GoalSetName(); // aiattributes.h:197
-	const TString& Get_ActionSetName(); // aiattributes.h:198
-	const TString& Get_TargetActionSetName(); // aiattributes.h:199
-	const TString& Get_ActivitySetName(); // aiattributes.h:200
+	const TArray<EAISensorType>& GetDefaultSensorList() { return m_Data.m_dDefaultSensors; } // aiattributes.h:195
+	const TString& Get_GoalSetName() { return m_goalSetName; } // aiattributes.h:197
+	const TString& Get_ActionSetName() { return m_actionSetName; } // aiattributes.h:198
+	const TString& Get_TargetActionSetName() { return m_targetActionSetName; } // aiattributes.h:199
+	const TString& Get_ActivitySetName() { return m_activitySetName; } // aiattributes.h:200
 	void Set_GoalSetName(const char* goalSetName) { m_goalSetName = goalSetName; } // aiattributes.h:202
 	void Set_ActionSetName(const char* actionSetName) { m_actionSetName = actionSetName; } // aiattributes.h:203
 	void Set_TargetActionSetName(const char* actionSetName) { m_targetActionSetName = actionSetName; } // aiattributes.h:204
 	void Set_ActivitySetName(const char* activitySetName) { m_activitySetName = activitySetName; } // aiattributes.h:205
 	int Get_AttributeSetID() { return m_nCharacterSetHash; } // aiattributes.h:207
-	float Get_InitialAlpha(); // aiattributes.h:209
+	float Get_InitialAlpha() { return m_Data.m_fInitialAlpha; } // aiattributes.h:209
 	void Set_InitialAlpha(float);
-	float Get_InitialBeta(); // aiattributes.h:211
+	float Get_InitialBeta() { return m_Data.m_fInitialBeta; } // aiattributes.h:211
 	void Set_InitialBeta(float);
-	float Get_InitialGamma(); // aiattributes.h:213
+	float Get_InitialGamma() { return m_Data.m_fInitialGamma; } // aiattributes.h:213
 	void Set_InitialGamma(float);
 	float Get_VerticalDisregardDistance() { return m_Data.m_fVerticalDisregardDistance; } // aiattributes.h:216
-	void Set_VerticalDisregardDistance(float fVal); // aiattributes.h:217
-	const TIDString& Get_DefaultAggressionLevel(); // aiattributes.h:223
+	void Set_VerticalDisregardDistance(float fVal) { m_Data.m_fVerticalDisregardDistance = fVal; } // aiattributes.h:217
+	const TIDString& Get_DefaultAggressionLevel() { return m_Data.m_defaultAggressionLevel; } // aiattributes.h:223
 	void Set_DefaultAggressionLevel(TIDString&);
-	float Get_DefaultConfidence(); // aiattributes.h:226
+	float Get_DefaultConfidence() { return m_Data.m_fDefaultConfidence; } // aiattributes.h:226
 	void Set_DefaultConfidence(float);
 	float Get_SightRadius() { return m_Data.m_fSightRadius; } // aiattributes.h:233
 	void Set_SightRadius(float fSightRadius) { m_Data.m_fSightRadius = fSightRadius; } // aiattributes.h:234
 	float Get_HearingRadius() { return m_Data.m_fHearingRadius; } // aiattributes.h:236
 	void Set_HearingRadius(float fRadius) { m_Data.m_fHearingRadius = fRadius; } // aiattributes.h:237
-	float Get_SenseUpdateRate(); // aiattributes.h:239
+	float Get_SenseUpdateRate() { return m_Data.m_fUpdateRate; } // aiattributes.h:239
 	void Set_SenseUpdateRate(float);
 	float Get_TargetRecentlyVisibleTime(); // aiattributes.h:242
 	void Set_TargetRecentlyVisibleTime(float);
@@ -153,7 +153,7 @@ struct TAIAttributes
 	void Set_SightFOV(float);
 	float Get_SightFOVVertical() const; // aiattributes.h:253
 	void Set_SightFOVVertical(float);
-	float Get_HintSenseDistance_Other(); // aiattributes.h:256
+	float Get_HintSenseDistance_Other() { return m_Data.m_fHintSenseDist_Other; } // aiattributes.h:256
 	void Set_HintSenseDistance_Other(float);
 	float Get_HintSenseDistance_Cover(); // aiattributes.h:258
 	void Set_HintSenseDistance_Cover(float);
@@ -187,7 +187,7 @@ struct TAIAttributes
 	float Get_StalkMotionChangeTimeMax() { return m_Data.m_fStalkMotionChangeTimeMax; } // aiattributes.h:301
 	void Set_StalkMotionChangeTimeMax(float);
 	float Get_StalkIdlePercentage() { return m_Data.m_fStalkIdlePercentage; } // aiattributes.h:304
-	void Set_StalkIdlePercentage(float fPercent); // aiattributes.h:305
+	void Set_StalkIdlePercentage(float fPercent) { m_Data.m_fStalkIdlePercentage = fPercent; } // aiattributes.h:305
 	float Get_StalkAttackIdlePercentage() { return m_Data.m_fStalkAttackIdlePercentage; } // aiattributes.h:307
 	void Set_StalkAttackIdlePercentage(float);
 	float Get_BlockProbability() { return m_Data.m_fBlockProbability; } // aiattributes.h:315

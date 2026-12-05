@@ -12,15 +12,15 @@ namespace InstanceTemplates
 {
 struct TXMLPropertyBase;
 struct TXMLPropertyTemplate {
-	TXMLPropertyTemplate(IInstance* inst); // instanceproperties.h:66
+	TXMLPropertyTemplate(IInstance* inst) : m_instance(inst), m_parent(0) {} // instanceproperties.h:66
 	void XML_Serialize(TXMLPropertyFormatter& f); // instanceproperties.cpp:11
 	void SetData(void* const dataPtr) const; // instanceproperties.cpp:20
 	void SetDefault(void* const dataPtr, void* const defaultPtr) const; // instanceproperties.cpp:28
 	bool IsDefaultProperty(const TProperty* prop, void* const dataPtr) const; // instanceproperties.cpp:36
 	TXMLPropertyFormatter& GetFormattter(); // instanceproperties.h:79
 	const TIDString& GetName() const; // instanceproperties.h:81
-	const TIDString& GetParentName() const; // instanceproperties.h:82
-	void SetParent(const InstanceTemplates::TXMLPropertyTemplate* parent); // instanceproperties.h:84
+	const TIDString& GetParentName() const { return m_inherits; } // instanceproperties.h:82
+	void SetParent(const InstanceTemplates::TXMLPropertyTemplate* parent) { m_parent = parent; } // instanceproperties.h:84
 	IInstance* GetInstance() const; // instanceproperties.h:85
 private:
 	IInstance* m_instance; /* +0x000 */
@@ -32,9 +32,15 @@ private:
 public: template <class T> void AddProp(const char* name, T& value);
 }; // sizeof 0x40
 struct TXMLPropertyTemplateContainer {
-	TXMLPropertyTemplateContainer(); // instanceproperties.h:100
+	TXMLPropertyTemplateContainer() : m_instance(0) {} // instanceproperties.h:100
 	void SetInstance(IInstance* inst); // instanceproperties.h:101
-	const InstanceTemplates::TXMLPropertyTemplate* FindTemplate(const TIDString& name) const; // instanceproperties.h:103
+	const InstanceTemplates::TXMLPropertyTemplate* FindTemplate(const TIDString& name) const // instanceproperties.h:103 // FUNCTION: SHH 0x102b1b10
+	{
+		for (int i = 0; i < m_templates.Length(); ++i)
+			if (m_templates[i].GetName() == name)
+				return &m_templates.At(i);
+		return 0;
+	}
 	void SetDefaults(void* const dataPtr, void* const defaultPtr) const; // instanceproperties.cpp:46
 	void XML_Serialize(TXMLPropertyFormatter& f); // instanceproperties.cpp:52
 	void XML_PostSerialize(); // instanceproperties.cpp:57

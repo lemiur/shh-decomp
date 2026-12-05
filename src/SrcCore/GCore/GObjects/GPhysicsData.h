@@ -112,7 +112,7 @@ struct TObjectParams
 
 struct TEntityProps
 {
-	TEntityProps(PHYSICS_CLASS myClass);
+	TEntityProps(PHYSICS_CLASS myClass) : m_userData(0), m_offset(0.0f, 0.0f, 0.0f), m_debugColor(1.0f, 1.0f, 1.0f, 1.0f), m_myClass(myClass) {}
 
 	void* m_userData;
 	TVector m_offset;
@@ -122,7 +122,7 @@ struct TEntityProps
 
 struct TPhantomProps : public TEntityProps
 {
-	TPhantomProps(PHYSICS_CLASS myClass = PHYSICS_CLASS_ALL); // gphysicsdata.h:97
+	TPhantomProps(PHYSICS_CLASS myClass = PHYSICS_CLASS_ALL) : TEntityProps(myClass), m_generateTouchEvents(true) {} // gphysicsdata.h:97
 
 	bool m_generateTouchEvents;
 };

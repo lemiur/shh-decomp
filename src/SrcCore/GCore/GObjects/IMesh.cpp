@@ -579,3 +579,10 @@ template void TXMLPropertyFormatter::XML_ElementList<IMeshVariationManager::TXML
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<IMeshVariationManager::TXML>(char const*, IMeshVariationManager::TXML&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x10428b80 ??$Deserialize@UTXML@IMeshVariationManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTXML@IMeshVariationManager@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<IMeshVariationManager::TXML>(char const*, IMeshVariationManager::TXML&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x104230b0 ??$XML_Deserialize@UTXML@IMeshVariationManager@@@TXMLDataLoader@@SA_NPBDAAUTXML@IMeshVariationManager@@ABUTFileName@@_N@Z
+template bool TXMLDataLoader::XML_Deserialize<IMeshVariationManager::TXML>(const char*, IMeshVariationManager::TXML&, const TFileName&, bool);
+// FUNCTION: SHH 0x10424c80 ??$XML_DeserializeDelegate@UTXML@IMeshVariationManager@@@TXMLDataLoader@@SA_NPBDAAUTXML@IMeshVariationManager@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+template bool TXMLDataLoader::XML_DeserializeDelegate<IMeshVariationManager::TXML>(const char*, IMeshVariationManager::TXML&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+// FUNCTION: SHH 0x104251c0 ??$XML_SerializeBinaryOnlyIfNeeded@UTXML@IMeshVariationManager@@@TXMLDataLoader@@SAXAAUTXML@IMeshVariationManager@@ABUTFileName@@I@Z
+template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<IMeshVariationManager::TXML>(IMeshVariationManager::TXML&, const TFileName&, unsigned int);
+// FUNCTION: SHH 0x104299e0 ??_G?$TScriptDefTemplate@UIMeshVariationManager@@@@UAEPAXI@Z

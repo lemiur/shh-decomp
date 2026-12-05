@@ -1,3 +1,6 @@
+// include: c:\slayer\PC
+#include <Slayer\standard\TPropertySystem.h>
+#include "SrcCore/GCore/GObjects/InstanceManager.h"
 #include "SHV_ISilentHillQuickInventoryBound.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
@@ -6,14 +9,11 @@
 struct TArchive;
 struct TProperty;
 struct TRTTI;
-#include "InstanceManager.h"
 #include "GO.h"
 #include "GOTypes.h"
-
-
-
-
-
+#include "TWeaponManager.h"
+#include "IWeapon.h"
+#include "TInstRenderData.h"
 
 
 
@@ -32,22 +32,21 @@ TQuickInventoryBoundData::~TQuickInventoryBoundData() // FUNCTION: SHH 0x10d5779
 }
 
 
-void TQuickInventoryBoundData::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10d577e0
+void TQuickInventoryBoundData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d577e0
 {
+	if (TGO::RunningEditor())
+	{
+		pScriptDef->Prop_AddDynDrpStr("Usable Pickup Name", m_usablePickupName, 0, TWeaponManager::GetInstance()->GetAllWeaponsList())->SetHelpText("The name of the item that can be used.");
+	}
+	else
+	{
+		pScriptDef->Prop_AddStr("Usable Pickup Name", m_usablePickupName, 0);
+	}
 
 
 
 
-
-
-
-
-
-
-	// statement
-
-
-	// statement
+	pScriptDef->Prop_AddInstPtr("Trigger On Use", m_pTriggerOnUse, 0)->SetHelpText("The object to trigger when the player uses the correct item.");
 }
 
 
@@ -62,47 +61,47 @@ bool ISilentHillQuickInventoryBound::CanUseItemNow() // FUNCTION: SHH 0x10d57900
 	return s_pActiveBound != 0;
 }
 
-bool ISilentHillQuickInventoryBound::UseItem(IWeapon* pWeapon) // STUB: SHH 0x10d57920
+bool ISilentHillQuickInventoryBound::UseItem(IWeapon* pWeapon) // FUNCTION: SHH 0x10d57920
 {
-	// statement
-	// statement
+	if (!s_pActiveBound)
+		return false;
 
-	// statement
-	// statement
+	if (!pWeapon)
+		return false;
 
-	// statement
+	for (int i = 0; i < s_pActiveBound->m_dUsablePickupList.Length(); ++i)
+	{
+		if (!pWeapon->GetName())
+			continue;
 
-	// statement
+		if (!s_pActiveBound->m_dUsablePickupList[i].Length())
+			continue;
 
+		if (StrICmp(pWeapon->GetName(), *s_pActiveBound->m_dUsablePickupList[i]) == 0)
+		{
+			if (s_pActiveBound->m_pTriggerOnSuccess)
+				GlobalSendTrigger(s_pActiveBound->m_pTriggerOnSuccess, false, false, false, 0, false);
 
-	// statement
+			return true;
+		}
+	}
 
+	for (int i = 0; i < s_pActiveBound->m_dBoundData.Length(); ++i)
+	{
+		if (!pWeapon->GetName())
+			continue;
 
-	// statement
+		if (!s_pActiveBound->m_dBoundData[i].m_usablePickupName.Length())
+			continue;
 
-	// statement
-	// statement
+		if (StrICmp(pWeapon->GetName(), *s_pActiveBound->m_dBoundData[i].m_usablePickupName) == 0)
+		{
+			if (s_pActiveBound->m_dBoundData[i].m_pTriggerOnUse.GetPtr())
+				GlobalSendTrigger(s_pActiveBound->m_dBoundData[i].m_pTriggerOnUse.GetPtr(), false, false, false, 0, false);
 
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
+			return true;
+		}
+	}
 
 	return false;
 }
@@ -135,9 +134,20 @@ void ISilentHillQuickInventoryBound::Object_Remove() // FUNCTION: SHH 0x10d57ca0
 
 
 
-void ISilentHillQuickInventoryBound::Prop_Serialize() // STUB: SHH 0x10d57cd0
+void ISilentHillQuickInventoryBound::Prop_Serialize() // FUNCTION: SHH 0x10d57cd0
 {
-	// statement
+	IBound::Prop_Serialize();
+
+	if (TGO::RunningEditor())
+	{
+		GetClassScriptDef()->Prop_AddDynDrpStr("Usable Pickup", m_usablePickup, 0, TWeaponManager::GetInstance()->GetAllWeaponsList())->SetHelpText("The name of the item that can be used.");
+		GetClassScriptDef()->Prop_AddDynDrpStrList("Usable Pickup List", m_dUsablePickupList, 16, 0, TWeaponManager::GetInstance()->GetAllWeaponsList())->SetHelpText("The list of items that can be used.");
+	}
+	else
+	{
+		GetClassScriptDef()->Prop_AddStr("Usable Pickup", m_usablePickup, 0);
+		GetClassScriptDef()->Prop_AddStrList("Usable Pickup List", m_dUsablePickupList, 16, 0);
+	}
 
 
 
@@ -145,29 +155,19 @@ void ISilentHillQuickInventoryBound::Prop_Serialize() // STUB: SHH 0x10d57cd0
 
 
 
+	GetClassScriptDef()->Prop_AddGrpList_("Bound Data List", m_dBoundData, 16, 0, __FILE__, __LINE__)->SetHelpText("A list of usable pickups linked to the objects they trigger when used. If you use this you don't need to use the 'Usable Pickup' or 'Usable Pickup List' fields.");
 
-
-
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
+	GetClassScriptDef()->Prop_AddInstPtr("Trigger On Success", m_pTriggerOnSuccess, 0)->SetHelpText("The object to trigger when the player uses the correct item.");
 }
 
-void ISilentHillQuickInventoryBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10d57e70
+void ISilentHillQuickInventoryBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10d57e70
 {
-	// statement
+	IBound::SlayEd_QueryDrawInfo(dList);
 
-	// statement
-
-	// statement
-
+	if (m_pTriggerOnSuccess.GetPtr())
+	{
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerOnSuccess, TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
+	}
 }
 
 void ISilentHillQuickInventoryBound::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10d57ff0
@@ -274,11 +274,11 @@ template int TArray<TQuickInventoryBoundData>::Add(TQuickInventoryBoundData cons
 // FUNCTION: SHH 0x10d58460 ??_EISilentHillQuickInventoryBound@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d584c0 ??1ISilentHillQuickInventoryBound@@UAE@XZ
 // FUNCTION: SHH 0x10d5a530 ??_G?$TScriptDefTemplate@UISilentHillQuickInventoryBound@@@@UAEPAXI@Z
-// STUB: SHH 0x10d5a1e0 ?CreateInstance@?$TScriptDefTemplate@UISilentHillQuickInventoryBound@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d5a1e0 ?CreateInstance@?$TScriptDefTemplate@UISilentHillQuickInventoryBound@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ISilentHillQuickInventoryBound>::CreateInstance();
 // FUNCTION: SHH 0x10d5a360 ?GetTypeInfo@?$TScriptDefTemplate@UISilentHillQuickInventoryBound@@@@UAE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim TScriptDefTemplate<ISilentHillQuickInventoryBound>::GetTypeInfo();
-// STUB: SHH 0x10d5a390 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillQuickInventoryBound@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10d5a390 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillQuickInventoryBound@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ISilentHillQuickInventoryBound>::CreateDefaultInstance();
 
 // Compiler-generated in this object:
@@ -289,3 +289,4 @@ template IInstance* TScriptDefTemplate<ISilentHillQuickInventoryBound>::CreateDe
 // FUNCTION: SHH 0x10d58370 ?IsTypeOf@IBound@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x10d5a010 ??$UninitializedCopy@PAUTQuickInventoryBoundData@@PAU1@@opt@@YAXPAUTQuickInventoryBoundData@@00@Z
 // FUNCTION: SHH 0x10d5a0f0 ??$MoveOpt@PAUTQuickInventoryBoundData@@PAU1@@detail@opt@@YAXPAUTQuickInventoryBoundData@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10d58980 ??$Prop_AddGrpList__@UTQuickInventoryBoundData@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTQuickInventoryBoundData@@@@FG0H@Z

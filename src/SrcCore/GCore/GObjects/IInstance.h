@@ -83,7 +83,7 @@ struct IInstance : public TPropertyHandler /* +0x0 */ {
 	void SetSlayEdPtr(void*);
 	void* GetSlayEdPtr();
 	static int GetNextID(); // iinstance.h:148
-	static void SetCameraTransform(const TMatrix4* pCameraTransform); // iinstance.h:150
+	static void SetCameraTransform(const TMatrix4* pCameraTransform) { sm_pCameraTransform = pCameraTransform; } // iinstance.h:150
 	static const TMatrix4* GetCameraTransform(); // iinstance.h:151
 	static void SetPlayerTransform(const TMatrix4* pPlayerTransform) { sm_pPlayerTransform = pPlayerTransform; } // iinstance.h:153
 	static const TMatrix4* GetPlayerTransform(); // iinstance.h:154

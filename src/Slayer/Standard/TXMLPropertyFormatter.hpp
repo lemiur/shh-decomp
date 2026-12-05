@@ -149,12 +149,12 @@ inline void TXMLPropertyFormatter::XML_ElementList(const char* name, TArray<T>& 
 }
 
 
-
-
-
-
-
-
+template <class T>
+inline void TXMLPropertyFormatter::XML_ElementList(const char* name, TArray<T>& list, const T& value, const int max)
+{
+	int Test = 0;
+	XML_FORMATTER_DISPATCH(XML_ElementList(*this, name, list, value, max))
+}
 
 
 template <class T>

@@ -45,17 +45,17 @@ bool TConsoleCommandHelp::Execute(const TArray<TString>& dArgs) // STUB: SHH 0x1
 
 }
 
-bool TConsoleCommandListVars::Execute(const TArray<TString>& args) // STUB: SHH 0x10f5fdd0 // The loop and temporary TErrorString occupy different slots in the PC exception frame.
+bool TConsoleCommandListVars::Execute(const TArray<TString>& args) // FUNCTION: SHH 0x10f5fdd0
 {
 	TArray<TString> varList;
 	g_lpConsole->Variables().GetList(varList);
 	varList.Sort(L_StringSort);
-	for (int i = 0, count = varList.Length(); i < count; i++)
+	for (int i = 0, len = varList.Length(); i < len; i++)
 
 
 	{
-		Log(varList.At(i));
-		g_lpConsole->printf(*varList.At(i));
+		Log(varList[i]);
+		g_lpConsole->printf(*varList[i]);
 	}
 	g_lpConsole->printf("");
 	return true;

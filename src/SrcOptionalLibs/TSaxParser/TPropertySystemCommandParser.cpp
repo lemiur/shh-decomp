@@ -88,7 +88,7 @@ void TPropertySystemCommandParser::TPropertySystemXMLParser::Event_Error(TSaxXML
 
 
 
-bool TPropertySystemCommandParser::ParseCommandLine(unsigned int argc, const char** argv, TArray<TPropertyPair>& dProps) // STUB: SHH 0x10cc0950 // The retail separator lookup and substring extraction inline different TString temporaries.
+bool TPropertySystemCommandParser::ParseCommandLine(unsigned int argc, const char** argv, TArray<TPropertyPair>& dProps) // FUNCTION: SHH 0x10cc0950
 {
 	for (unsigned int i = 0; i < argc; i++)
 	{

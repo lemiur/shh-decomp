@@ -8,11 +8,11 @@ struct TScriptState_smog_nav : public scripting::TScriptStateImpl<T>
 {
 	enum
 	{
-		score = 0,
+		score = 1,
 	};
 
 	TScriptState_smog_nav(T* owner)
-		: scripting::TScriptStateImpl<T>(owner, "smog_nav", 1, score)
+		: scripting::TScriptStateImpl<T>(owner, "smog_nav", 0x10000000, score)
 	{
 	}
 
@@ -42,7 +42,21 @@ struct TScriptState_smog_nav : public scripting::TScriptStateImpl<T>
 		c.Blend(c.Nav_GetRandom_Walk(true), 0, 10, true);
 	}
 
-	virtual bool ScoreControl();
+	virtual bool ScoreControl()
+	{
+		T& c = *this->m_character;
+		if (this == c.GetCurrentState())
+		{
+			const bool bPlayerIdleTurn = (c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min)
+				&& !(c.replicatedControls.ctrlCameraSpeed <= 0.1f);
+			const bool bAIIdleTurn = !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min)
+				&& !(STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f));
+			if (c.Player_Controlled() ? bPlayerIdleTurn : bAIIdleTurn)
+				return false;
+			return MathMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) != 0.0f;
+		}
+		return (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f));
+	}
 
 	virtual void ExecuteNavigation(float elapsed)
 	{

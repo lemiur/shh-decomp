@@ -1,12 +1,11 @@
 #include "SHV_AIGoalFollow.h"
 #include "../../SrcCore/GCore/AIWorldState.h"
-
-
-
-
-
-
-
+#include "AI.h"
+#include "GO.h"
+#include "../../SrcCore/GCore/AITools.h"
+#include "../../SrcCore/GCore/AIWorkingMemory.h"
+#include "../../SrcCore/GCore/AIAttributes.h"
+#include "../../SrcCore/GCore/GObjects/ICharacter.h"
 
 
 
@@ -91,65 +90,63 @@ void TAIGoalFollow::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SH
 
 
 
-void TAIGoalFollow::CalculateGoalRelevance() // STUB: SHH 0x10e04f10
+void TAIGoalFollow::CalculateGoalRelevance() // FUNCTION: SHH 0x10e04f10
 {
+	if (m_pAI->GetBrain()->Get_PrimaryPartner())
+	{
+		m_fGoalRelevance = 0.0f;
+		return;
+	}
 
+	m_hFollowPartner = TGO::GetPlayer()->GetID();
 
-	// Evaluate follow distance using the AI movement plane and working memory.
+	ICharacter* pPartnerChar = TAITools::FastCharacterCast(m_hFollowPartner);
+	if (pPartnerChar && pPartnerChar->m_pInteractiveMesh)
+	{
+		m_fGoalRelevance = 0.0f;
+		return;
+	}
 
+	TVector vPartnerPos;
+	if (TAITools::GetObjectPosition(m_hFollowPartner, vPartnerPos))
+	{
+		m_pAI->GetOrientationPlane().ProjectPoint(vPartnerPos);
+		TVector vToPartner = TAITools::GetDistanceDelta(m_pAI, m_pAI->GetPosition(), vPartnerPos);
+		float fDistToPartnerSq = vToPartner.LengthSquared();
 
+		float fInnerRadius = m_fFollowDistInner;
+		float fOuterRadius = m_fFollowDistOuter;
 
+		TAIWMFact factQuery;
+		factQuery.SetFactType(FACT_Character, 1.0f);
+		factQuery.SetTargetObject(m_hFollowPartner, 1.0f);
+		TAIWMFact* pFactPartner = m_pAI->GetWorkingMemory()->FindWMFact(factQuery);
+		if (pFactPartner && pFactPartner->IsSet(TAIWMFact::FACTMASK_Stimulus) &&
+			pFactPartner->GetConfidence(TAIWMFact::FACTMASK_Stimulus) < 0.8f)
+		{
+			fInnerRadius = m_fFollowDistInner_NoSight;
+			fOuterRadius = m_fFollowDistOuter_NoSight;
+		}
 
+		if (this == m_pAI->GetBrain()->Get_CurrentGoal())
+		{
+			if (!TAITools::DistanceWithinThreshold(m_pAI, m_pAI->GetPosition(), vPartnerPos, fInnerRadius))
+			{
+				m_fCurrentFollowDistInner = fInnerRadius;
+				m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_eGoalType);
+				return;
+			}
+		}
 
+		if (!TAITools::DistanceWithinThreshold(m_pAI, m_pAI->GetPosition(), vPartnerPos, fOuterRadius))
+		{
+			m_fCurrentFollowDistInner = fInnerRadius;
+			m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_eGoalType);
+			return;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_fGoalRelevance = 0.0f;
 
 
 
@@ -172,12 +169,12 @@ void TAIGoalFollow::CalculateGoalRelevance() // STUB: SHH 0x10e04f10
 
 
 
-void TAIGoalFollow::ActivateGoal() // STUB: SHH 0x10e05370
+void TAIGoalFollow::ActivateGoal() // FUNCTION: SHH 0x10e05370
 {
 	Parent::ActivateGoal();
 
-
-	// Set the inner tolerance and heading tolerance through TAIMovement.
+	m_pAI->GetBrain()->Set_DestDistanceThreshold(m_fCurrentFollowDistInner);
+	m_pAI->GetBrain()->Set_DynamicRepathThreshold(36.0f);
 }
 
 
@@ -194,18 +191,16 @@ void TAIGoalFollow::DeactivateGoal() // FUNCTION: SHH 0x10e053d0
 }
 
 
-bool TAIGoalFollow::ReplanRequired() // STUB: SHH 0x10e053f0
+bool TAIGoalFollow::ReplanRequired() // FUNCTION: SHH 0x10e053f0
 {
+	if (Parent::ReplanRequired())
+		return true;
 
-
-
-
-
-	// Replan while the follow partner still has an AI controller.
-
-
-
-
+	ICharacter* pPartnerChar = TAITools::FastCharacterCast(m_hFollowPartner);
+	if (pPartnerChar && pPartnerChar->m_pInteractiveMesh)
+	{
+		return true;
+	}
 
 	return false;
 }

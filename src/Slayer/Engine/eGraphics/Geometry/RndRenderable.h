@@ -139,8 +139,8 @@ struct TRndRenderable
 	bool IsCharacter() const;
 	void DisablePixelLightReceiving();
 	void DisableProjectorLightReceiving();
-	void EnableMotionBlur();
-	void DisableMotionBlur();
+	void EnableMotionBlur() { AddStateFlag(0x2000000, 0); }
+	void DisableMotionBlur() { RemoveStateFlag(0x2000000, 0); }
 	bool IsMotionBlurred() const;
 	virtual void SetAsCharacter();
 	void DisableSectorable();
@@ -322,9 +322,16 @@ struct TRndSectorList
 	TRndSectorList() { m_mask[0] = 0xffffffff; m_mask[1] = 0xffffffff; }
 	void operator+=(unsigned int secId);
 	void Clear();
-	unsigned int GetIndex(unsigned int secIdx);
+	unsigned int GetIndex(const unsigned int secIdx);
 	bool IsValid();
 };
+
+inline unsigned int TRndSectorList::GetIndex(const unsigned int secIdx)
+{
+	unsigned int dwordIdx = secIdx >> 2;
+	unsigned int byteIdx = secIdx % 4;
+	return (m_mask[dwordIdx] >> (byteIdx << 3)) & 0xFF;
+}
 
 struct TRndBoneData;
 struct TRndBlendShapeData;

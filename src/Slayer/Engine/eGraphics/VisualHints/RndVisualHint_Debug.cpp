@@ -30,7 +30,7 @@ void TRndVisualHintP_Debug::Init() // FUNCTION: SHH 0x1115b6a0
 
 }
 
-void TRndVisualHintP_Debug::ShutDown() // STUB: SHH 0x1115b700 // The resource-handle validity check and release still allocate different temporaries.
+void TRndVisualHintP_Debug::ShutDown() // FUNCTION: SHH 0x1115b700
 {
 	if (m_pWhiteTexture.IsPtrValid())
 	{
@@ -43,8 +43,8 @@ void TRndVisualHintP_Debug::ShutDown() // STUB: SHH 0x1115b700 // The resource-h
 		{
 			m_pWhiteTexture.Free(false);
 		}
-		m_pWhiteTexture.m_pResBase = 0;
 	}
+	m_pWhiteTexture.m_pResBase = 0;
 
 
 

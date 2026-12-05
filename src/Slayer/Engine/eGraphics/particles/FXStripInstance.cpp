@@ -93,7 +93,7 @@ bool TFXStripInstance::IsActive() const // FUNCTION: SHH 0x1100ae10
 
 
 
-bool TFXStripInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // STUB: SHH 0x1100ae60 // Recover the template swap and resource temporary lifetimes.
+bool TFXStripInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x1100ae60
 {
 	m_StripTemplate.m_pResBase = pTemplate.m_pResBase;
 	TFXModMapper::SetModNormalizedAge(0.0f);
@@ -215,7 +215,7 @@ int TFXStripInstance::Render(const TMatrix4& cameraPos, const TMatrix4& objectPo
 
 
 
-void TFXStripInstance::Trigger() // STUB: SHH 0x1100b3b0 // Recover trigger's fade-in interpolator temporary frame.
+void TFXStripInstance::Trigger() // FUNCTION: SHH 0x1100b3b0
 {
 	Reset();
 	TFXInstance::ChangeState(FXACTIVATE, 0.0f);
@@ -230,7 +230,7 @@ void TFXStripInstance::Trigger() // STUB: SHH 0x1100b3b0 // Recover trigger's fa
 
 
 
-void TFXStripInstance::UnTrigger() // STUB: SHH 0x1100b4e0 // Recover untrigger's fade-out interpolator temporary frame.
+void TFXStripInstance::UnTrigger() // FUNCTION: SHH 0x1100b4e0
 {
 	if (m_StripTemplate->m_fadeOutTime.Result() > 0.0)
 		m_fadeOutSlider = TFXStripInterpolator<float>(0.0f, 1.0f, m_StripTemplate->m_fadeOutTime.Result());

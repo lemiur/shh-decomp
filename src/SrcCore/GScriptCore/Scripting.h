@@ -202,6 +202,23 @@ struct TBitField
 		Set(b);
 		Set(c);
 	}
+	TBitField(unsigned int a, unsigned int b, unsigned int c, unsigned int d)
+	{
+		MemSet(m_BitArray, 0, sizeof(m_BitArray));
+		Set(a);
+		Set(b);
+		Set(c);
+		Set(d);
+	}
+	TBitField(unsigned int a, unsigned int b, unsigned int c, unsigned int d, unsigned int e)
+	{
+		MemSet(m_BitArray, 0, sizeof(m_BitArray));
+		Set(a);
+		Set(b);
+		Set(c);
+		Set(d);
+		Set(e);
+	}
 	TBitField(unsigned int a, unsigned int b, unsigned int c, unsigned int d, unsigned int e, unsigned int f)
 	{
 		MemSet(m_BitArray, 0, sizeof(m_BitArray));
@@ -215,7 +232,7 @@ struct TBitField
 	void Set(unsigned int bit);
 	void Set(unsigned int a, unsigned int b) { Set(a); Set(b); }
 	bool IsSet(unsigned int bit) const;
-	void Clear() { MemSet(m_BitArray, 0, sizeof(m_BitArray)); } void SetAll() { MemSet(m_BitArray, -1, sizeof(m_BitArray)); }
+	void Clear() { MemSet(m_BitArray, 0, sizeof(m_BitArray)); } void SetAll() { MemSet(m_BitArray, -1, sizeof(m_BitArray)); } bool IsZero() const { for (unsigned int i = 0; i < sizeof(m_BitArray) / sizeof(m_BitArray[0]); ++i) { if (m_BitArray[i] != 0) return false; } return true; }
 	bool operator==(const TBitField& other) const
 	{
 		bool equal = false;

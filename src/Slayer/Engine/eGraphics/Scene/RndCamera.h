@@ -179,7 +179,7 @@ public:
 	}
 	const TMatrix4& GetMatrix() const;
 	const TMatrix4& GetViewMatrix();
-	float GetNearClip() const;
+	float GetNearClip() const { return m_projection.m_near; }
 	float GetFarClip() const { return m_projection.m_far; }
 	void GetNearFarClip(float& nearClip, float& farClip) const;
 	float GetFOV() const { return m_projection.m_fov; }

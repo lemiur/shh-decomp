@@ -331,4 +331,29 @@ inline void TRndMaterial::SetTextureCube(unsigned int textureID, TRndTexture* pT
 	}
 }
 
+#include "../Scene/RndPortalAgent.h"
+#include "../Scene/RndSector.h"
+
+inline void TRndMaterial::SetTextureDynamicCubemap(unsigned int textureID, TRndRenderable* pRenderable) // STUB: SHH 0x11094700
+{
+	TRndDynamicRenderable* pParent = const_cast<TRndDynamicRenderable*>(pRenderable->GetTransformParent());
+	if (pParent && !pParent->IsStatic())
+	{
+		for (unsigned int i = 0; i < 8; ++i)
+		{
+			TRndSector* pSector = TRndPortalAgent::GetSector(pParent->m_currentSectors, i);
+			if (pSector && pSector->GetNumSectorCubemapProbes() > 0)
+			{
+				const TMatrix4& worldTransform = pParent->GetWorldTransform();
+				const TResource<TRndTexture>& pCubemap = pSector->GetClosestCubemap(worldTransform.rl);
+				if (pCubemap != TResource<TRndTexture>::Null)
+				{
+					SetTextureCube(textureID, const_cast<TRndTexture*>(pCubemap.GetPtr()), RND_UVADDRESS_WRAP, RND_UVADDRESS_WRAP, RND_UVADDRESS_WRAP);
+					break;
+				}
+			}
+		}
+	}
+}
+
 #endif

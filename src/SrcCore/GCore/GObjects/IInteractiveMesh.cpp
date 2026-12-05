@@ -14442,3 +14442,17 @@ template void TXMLPropertyFormatter::Serialize<TInteractiveMeshScriptBindsXML>(c
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TInteractiveMeshXML>(char const*, TInteractiveMeshXML&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x10414d50 ??$Deserialize@UTInteractiveMeshXML@@@TXMLPropertyFormatter@@AAEXPBDAAUTInteractiveMeshXML@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TInteractiveMeshXML>(char const*, TInteractiveMeshXML&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x103e2890 ??$XML_Deserialize@UTInteractiveMeshXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshXML@@ABUTFileName@@_N@Z
+template bool TXMLDataLoader::XML_Deserialize<TInteractiveMeshXML>(const char*, TInteractiveMeshXML&, const TFileName&, bool);
+// FUNCTION: SHH 0x103e4790 ??$XML_Deserialize@UTMeshAttachmentInfo@@@TXMLDataLoader@@SA_NPBDAAUTMeshAttachmentInfo@@ABUTFileName@@_N@Z
+template bool TXMLDataLoader::XML_Deserialize<TMeshAttachmentInfo>(const char*, TMeshAttachmentInfo&, const TFileName&, bool);
+// FUNCTION: SHH 0x103f0af0 ??$XML_DeserializeDelegate@UTInteractiveMeshXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshXML@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+template bool TXMLDataLoader::XML_DeserializeDelegate<TInteractiveMeshXML>(const char*, TInteractiveMeshXML&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+// FUNCTION: SHH 0x103f1030 ??$XML_SerializeBinaryOnlyIfNeeded@UTInteractiveMeshXML@@@TXMLDataLoader@@SAXAAUTInteractiveMeshXML@@ABUTFileName@@I@Z
+template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TInteractiveMeshXML>(TInteractiveMeshXML&, const TFileName&, unsigned int);
+// FUNCTION: SHH 0x103f2b20 ??$XML_DeserializeDelegate@UTMeshAttachmentInfo@@@TXMLDataLoader@@SA_NPBDAAUTMeshAttachmentInfo@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+template bool TXMLDataLoader::XML_DeserializeDelegate<TMeshAttachmentInfo>(const char*, TMeshAttachmentInfo&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+// FUNCTION: SHH 0x103fb620 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103fb660 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103fb6e0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103fb720 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z

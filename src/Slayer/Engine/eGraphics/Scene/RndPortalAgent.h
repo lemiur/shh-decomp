@@ -159,4 +159,12 @@ public:
 	static void InvalidateSunlightVisibility();
 };
 
+#include "../Geometry/RndRenderable.h"
+
+inline TRndSector* TRndPortalAgent::GetSector(TRndSectorList& secList, const unsigned int idx)
+{
+	unsigned int secId = secList.GetIndex(idx);
+	return (secId != 0xFF) ? s_pSector[secId] : 0;
+}
+
 #endif

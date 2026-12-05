@@ -6,6 +6,7 @@
 
 #include "../SequenceUsageTracker.h"
 #include "../TGCoreInterface.h"
+#include "TInstRenderData.h"
 
 INSTANCE_IMPLEMENT(ICinematicsPlayer, IEntity) // FUNCTION: SHH 0x1075cfe0 // FUNCTION: SHH 0x1075cff0 // FUNCTION: SHH 0x1075d000 // FUNCTION: SHH 0x1075d010 // FUNCTION: SHH 0x1075d020
 
@@ -69,57 +70,43 @@ void ICinematicsPlayer::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1075
 
 }
 
-CINESTATE ICinematicsPlayer::Cine_Play(CINESTATE nNewState, bool bRelative) // STUB: SHH 0x1075d4c0 // Needs the preview state transition and loading path.
+CINESTATE ICinematicsPlayer::Cine_Play(CINESTATE nNewState, bool bRelative) // FUNCTION: SHH 0x1075d4c0
 {
-	// Needs the preview state transition and loading path.
-	return CINESTATE_STOP;
+	CINESTATE nReturn = CINESTATE_STOP;
 
+	if (m_pPlayer)
+	{
+		switch (nNewState)
+		{
+		case CINESTATE_STOP:
+			{
+				if (m_pPlayer->m_pCinematics == m_pCinematics)
+				{
+					m_pPlayer->Cine_Play(CINESTATE_STOP, bRelative);
+					m_pPlayer->m_pCinematics = 0;
+					m_pPlayer->m_applyAutoMinTween = m_saveMinTween;
+				}
+			}
+			break;
 
+		case CINESTATE_PLAY:
+		case CINESTATE_DIRECTOR_PLAYING:
+			{
+				if (m_pPlayer->m_pCinematics && m_pPlayer->m_pCinematics != m_pCinematics)
+				{
+					m_pPlayer->Cine_Play(CINESTATE_STOP, false);
+				}
 
+				m_pPlayer->m_pCinematics = m_pCinematics;
+				nReturn = m_pPlayer->Cine_Play(nNewState, bRelative);
+				m_saveMinTween = m_pPlayer->m_applyAutoMinTween;
+				m_pPlayer->m_applyAutoMinTween = m_applyAutoMinTween;
+			}
+			break;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return nReturn;
 }
 
 void ICinematicsPlayer::Cine_Tick(float fElapsed) // FUNCTION: SHH 0x1075d630
@@ -169,7 +156,17 @@ void ICinematicsPlayer::Prop_Serialize() // FUNCTION: SHH 0x1075d720
 
 }
 
-// STUB: SHH 0x1075d210 (no PDB evidence: ?SlayEd_QueryDrawInfo@ICinematicsPlayer@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z) // Needs the preview render, player state, or sequence metadata.
+void ICinematicsPlayer::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1075d210
+{
+	TFileName file;
+	if (TGCoreInterface::GetGCoreInterface()->GetDefaultPlayerMeshPath(file))
+	{
+		dList.Add(new TInstRenderDataMesh(file.GetPath(), file.GetFile(REMOVE_EXT), false, 0));
+		if (dList.Length() == 0)
+			dList.Add(new TInstRenderDataDefault());
+	}
+	IObject::SlayEd_QueryDrawInfo(dList);
+}
 
 
 
@@ -181,11 +178,6 @@ void ICinematicsPlayer::Prop_Serialize() // FUNCTION: SHH 0x1075d720
 // FUNCTION: SHH 0x1075dd80 ?GetTypeInfo@?$TScriptDefTemplate@UICinematicsPlayer@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1075ddb0 ?CreateDefaultInstance@?$TScriptDefTemplate@UICinematicsPlayer@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x1075db40 ?GetAnimPreview@ICinematicsPlayer@@UAEPAUTAnimPreview@@XZ
-
-void ICinematicsPlayer::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
-{
-	// Needs the editor preview draw list and model link.
-}
 
 int ICinematicsPlayer::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x1075d7e0
 {

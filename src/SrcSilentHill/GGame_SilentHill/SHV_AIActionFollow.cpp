@@ -1,10 +1,9 @@
 #include "SHV_AIActionFollow.h"
 #include "AI.h"
-
-
-
-
-
+#include "../../SrcCore/GCore/AIStateGoto.h"
+#include "../../SrcCore/GCore/AITools.h"
+#include "../../SrcCore/GCore/AIMgr.h"
+#include "../../SrcCore/GCore/AIPathFinder.h"
 
 
 
@@ -71,19 +70,18 @@ void TAIActionFollow::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION:
 
 
 
-void TAIActionFollow::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x10e01aa0
+void TAIActionFollow::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10e01aa0
 {
-	// Pending the action-specific state and navigation setup.
+	Parent::ActivateAction(pAI, worldState);
 
-
-
-
-
-
-
-
-
-
+	unsigned int hPartner = worldState.GetWSProp(WSK_AtObjectPos)->m_hWSValue;
+	pAI->SetState(STATE_Goto);
+	TAIStateGoto* pStateGoto = (TAIStateGoto*)pAI->GetActiveState(STATE_Goto);
+	if (pStateGoto)
+	{
+		pStateGoto->SetDestObject(hPartner, TVector::ZERO);
+		pAI->GetBrain()->Set_DestIsDynamic(true);
+	}
 
 }
 
@@ -110,26 +108,25 @@ void TAIActionFollow::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10e01b10
 
 
 
-bool TAIActionFollow::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x10e01b40
+bool TAIActionFollow::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10e01b40
 {
-	// Pending the planner context and action prerequisites.
-	return false;
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned int hPartner = worldStateGoal.GetWSProp(WSK_AtObjectPos)->m_hWSValue;
+	TVector vPartnerPos;
+	if (TAITools::GetObjectPosition(hPartner, vPartnerPos))
+	{
+		if (!TAITools::CanMoveTo(pAI, pAI->GetBrain()->Get_TargetPosition(), 6.0f))
+			return false;
+		if (!TAIMgr::GetPathFinder()->HasPath(pAI, vPartnerPos, PATHTYPE_INVALID))
+			return false;
+	}
+	else
+	{
+		return false;
+	}
+	return true;
 
 
 

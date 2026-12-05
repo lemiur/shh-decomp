@@ -4,6 +4,12 @@
 #include "../Geometry/RndRenderable.h"
 #include "../platform_specific/dx9/RndDriver_DX9.hpp"
 #include "RndMaterial.hpp"
+#include "../VisualHints/RndVisualHint_AddLight.h"
+#include "../VisualHints/RndVisualHint_Texture.h"
+#include "../VisualHints/RndVisualHint_Tint.h"
+#include "../VisualHints/RndVisualHint_UVMod.h"
+#include "../Scene/RndCamera.hpp"
+#include "../system/RndDisplayManager.h"
 
 
 
@@ -317,6 +323,85 @@ void TRndMaterial_LerpMaskSkin::LoadFromArchive(TArchive& archive, bool ignoreTe
 
 
 
+void TRndMaterial_LerpMaskSkin::Enable() // STUB: SHH 0x110ad0a0
+{
+	const TRndMode mode = TRndDriver::GetRenderMode();
+	float normalAndParallaxScale0[2];
+	float normalAndParallaxScale1[2];
+	float mEnableParallaxSelfIllum[4];
+
+	EnableCommon(mode, 0, 1, 211, 94);
+
+	if (mode == RND_MODE_NORMAL && m_pTextures)
+	{
+		s_pLastTexture = m_pTextures[0].GetPtr();
+
+		for (int i = 0; i <= 8; ++i)
+			SetTexture2D(i, m_pTextures[i].GetPtr(), m_pUAddressModes[i], m_pVAddressModes[i]);
+
+		TRndDriver::SetPixelShaderConstant(104, &m_diffuseMultiplier[0].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(107, &m_diffuseMultiplier[1].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(105, &m_specularMultiplier[0].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(108, &m_specularMultiplier[1].r, 0, 1, 1);
+
+		normalAndParallaxScale0[0] = m_normalMapScale[0];
+		normalAndParallaxScale0[1] = m_parallaxScale[0];
+		TRndDriver::SetPixelShaderConstant(106, normalAndParallaxScale0, 0, 1, 1);
+		normalAndParallaxScale1[0] = m_normalMapScale[1];
+		normalAndParallaxScale1[1] = m_parallaxScale[1];
+		TRndDriver::SetPixelShaderConstant(109, normalAndParallaxScale1, 0, 1, 1);
+
+		if (!m_pTextures[1]->m_containsOnlyColor)
+			mEnableParallaxSelfIllum[0] = 1.0f;
+		else
+			mEnableParallaxSelfIllum[0] = 0.0f;
+		if (!m_pTextures[4]->m_containsOnlyColor)
+			mEnableParallaxSelfIllum[1] = 1.0f;
+		else
+			mEnableParallaxSelfIllum[1] = 0.0f;
+		TRndDriver::SetPixelShaderConstant(99, mEnableParallaxSelfIllum, 0, 1, 1);
+
+		TRndDriver::SetPixelShaderConstant(110, &m_textureReadMask.r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(111, &m_bruiseColor.r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(112, &m_subsurfaceColor[0].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(113, &m_subsurfaceColor[1].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(114, m_subsurfaceWidth, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(116, m_rimPower, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(117, m_rimMagnitude, 0, 1, 1);
+
+		if (m_specularPower[0] < 1.0)
+			m_specularPower[0] = 1.0f;
+		if (m_specularPower[1] < 1.0)
+			m_specularPower[1] = 1.0f;
+		TRndDriver::SetPixelShaderConstant(115, m_specularPower, 0, 1, 1);
+
+		TRndDriver::SetPixelShaderConstant(118, m_subsurfacePowers, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(119, &m_transmissionColor[0].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(120, &m_transmissionColor[1].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(121, &m_rimColor[0].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(122, &m_rimColor[1].r, 0, 1, 1);
+
+		static float fade = 3.0f;
+		static float bias = 3.5f;
+		m_shadowBiasFade[0] = -bias - fade;
+		m_shadowBiasFade[1] = fade;
+		TRndDriver::SetPixelShaderConstant(123, m_shadowBiasFade, 0, 1, 1);
+	}
+	else
+	{
+		s_pLastTexture = 0;
+		for (int i = 0; i <= 8; ++i)
+			TRndDriver::DisableTexture(i);
+		PrepareForShadowMappingRender(mode, 91, 92, 95, 195);
+		SetCommonDepthCoefficients(98);
+		if (m_pTextures)
+		{
+			SetTexture2D(3, m_pTextures[3].GetPtr(), m_pUAddressModes[3], m_pVAddressModes[3]);
+			SetTexture2D(8, m_pTextures[8].GetPtr(), m_pUAddressModes[8], m_pVAddressModes[8]);
+		}
+	}
+}
+
 void TRndMaterial_LerpMaskSkin::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110adad0
 {
 	AttachCommonToRenderable(pRenderable);
@@ -396,7 +481,56 @@ void TRndMaterial_LerpMaskSkin::DetachFromRenderable(TRndRenderable* pRenderable
 
 
 
-void TRndMaterial_LerpMaskSkin::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110adb00 // The inline shadow-pass helper must be recovered to reproduce the caller frame.
+inline void TRndMaterial_LerpMaskSkin::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110ae910
+{
+	if (m_pTextures)
+	{
+		SetTexture2D(8, m_pTextures[8].GetPtr(), m_pUAddressModes[8], m_pVAddressModes[8]);
+	}
+	TRndDriver::SetPixelShaderConstant(110, &m_textureReadMask.r, 0, 1, 1);
+
+#define RND_VISUALHINT_PROCESS_TEXTUREREADMASK
+#include "RndVisualHintProcess.hpp"
+#undef RND_VISUALHINT_PROCESS_TEXTUREREADMASK
+
+	TRndDriver::SetPixelShaderConstant(110, &m_textureReadMask.r, 0, 1, 1);
+
+	TVector4 shadowAttenuationParams[5];
+	for (int i = 0; i < 5; ++i)
+		shadowAttenuationParams[i] = TRndMaterial::s_lightShadowAttenuationFactors[i];
+	TRndDriver::SetPixelShaderConstant(124, &shadowAttenuationParams[0].x, 0, 5, 1);
+}
+
+inline void TRndMaterial_LerpMaskSkin::ProcessVisualHintsShadowPass(TRndRenderable* pRenderable) // STUB: SHH 0x110b0030
+{
+	if (m_pTextures)
+	{
+		SetTexture2D(8, m_pTextures[8].GetPtr(), m_pUAddressModes[8], m_pVAddressModes[8]);
+	}
+	TRndDriver::SetPixelShaderConstant(110, &m_textureReadMask.r, 0, 1, 1);
+
+	TRndVisualHint* pHint = pRenderable->m_visualHints[0].m_hintQueue[RND_VISUALHINTLIFE_TEMPORARY].m_pNext;
+	while (pHint)
+	{
+		switch (pHint->GetType())
+		{
+		case RND_VISUALHINT_TEXTURE:
+		{
+			TRndVisualHintP_Texture* pTextureHint = static_cast<TRndVisualHintP_Texture*>(pHint);
+			if (!pTextureHint->m_bSetVertexSampler)
+				TRndDriver::SetTexture(pTextureHint->m_samplerIndex, pTextureHint->m_pTexture.GetPtr());
+			TRndDriver::SetPixelShaderConstant(110, &pTextureHint->m_textureReadMask.r, 0, 1, 1);
+			m_textureReadMaskWasHinted = true;
+			break;
+		}
+		}
+		pHint = pHint->m_pNext;
+	}
+
+	TRndDriver::SetPixelShaderConstant(110, &m_textureReadMask.r, 0, 1, 1);
+}
+
+void TRndMaterial_LerpMaskSkin::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110adb00
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -435,10 +569,7 @@ void TRndMaterial_LerpMaskSkin::Render(TRndRenderable* pRenderable) // STUB: SHH
 	m_textureReadMaskWasHinted = false;
 }
 
-// STUB: SHH 0x110ad0a0 ?Enable@TRndMaterial_LerpMaskSkin@@UAEXXZ // EnableCommon and the inline state setters need their retail public declarations.
 // FUNCTION: SHH 0x110ae8d0 ??_ETRndMaterial_LerpMaskSkin@@UAEPAXI@Z
-// STUB: SHH 0x110ae910 ?ProcessVisualHints@TRndMaterial_LerpMaskSkin@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The shared DX9 dispatch needs typed light, tint, and texture hint payloads and state setters.
-// STUB: SHH 0x110b0030 ?ProcessVisualHintsShadowPass@TRndMaterial_LerpMaskSkin@@AAEXPAUTRndRenderable@@@Z // The mask needs the retail SetTexture2D declaration and inline resource getter.
 // FUNCTION: SHH 0x110ab5b0 static LoadMaterialShaders
 // FUNCTION: SHH 0x110ac150 static UnloadMaterialShaders
 // FUNCTION: SHH 0x110adc60 static SetMaterialShaders

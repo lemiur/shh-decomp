@@ -15,7 +15,7 @@
 struct TXMLPropertyFormatter;
 struct TRTTI;
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 #include "StdMem_Track.h"
 #include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "IFXHandleManager.h"
@@ -3234,7 +3234,7 @@ TRndMaterialType FilterMaterial(TRndMeshStatic* pRndMesh, TRndMaterialType mater
 	return materialType;
 }
 
-TRndTextureProcedure_TextureHint* CreateTextureHintProcedure(TRndMeshStatic* pRndMesh, TRndModel* model) // STUB: SHH 0x102d26c0 // Verify the allocation and switch temporaries.
+TRndTextureProcedure_TextureHint* CreateTextureHintProcedure(TRndMeshStatic* pRndMesh, TRndModel* model) // FUNCTION: SHH 0x102d26c0
 {
 	TResource<TRndMaterial> noMaterial;
 	TRndMaterialType materialType = RND_MATERIAL_NONE;

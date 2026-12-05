@@ -167,14 +167,14 @@ void IAudioFermata::UpdateTriggers(float fElapsed) // FUNCTION: SHH 0x104b5eb0
 	}
 }
 
-void IAudioFermata::DisplayDebugInfo() // STUB: SHH 0x104b5fb0 // Retail materializes the bound-instance validity test with a different instruction sequence.
+void IAudioFermata::DisplayDebugInfo() // FUNCTION: SHH 0x104b5fb0
 {
 	switch (m_triggerType)
 	{
 	case ATT_BOUND_TRIGGERED:
 		for (unsigned int i = 0; i < mBoundList.Length(); ++i)
 		{
-			if (mBoundList.At(i).GetPtr())
+			if (mBoundList.At(i) != NULL)
 			{
 				IAudioBound* pAudioBound = rtti_cast<IAudioBound>(mBoundList.At(i).GetPtr());
 				if (pAudioBound)

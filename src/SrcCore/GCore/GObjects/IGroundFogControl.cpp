@@ -1,9 +1,9 @@
+// include: c:\slayer\pc\slayer\stdglobal
+#include "StdGlobalResource.h"
 #include "IGroundFogControl.h"
 #include "InstanceManager.h"
 #include "GO.h"
 #include "IMesh.h"
-
-
 INSTANCE_IMPLEMENT(IGroundFogControl, IEntity) // FUNCTION: SHH 0x1029c4d0 // FUNCTION: SHH 0x1029c4e0 // FUNCTION: SHH 0x1029c4f0 // FUNCTION: SHH 0x1029c500 // FUNCTION: SHH 0x1029c510
 
 
@@ -339,8 +339,11 @@ void IGroundFogControl::UnTrigger() // FUNCTION: SHH 0x1029dc60
 // STUB: SHH 0x1029e770 ?Duplicate@TRndVisualHint_GroundFogHole@@MAEPAUTRndVisualHint@@XZ // Needs TRndVisualHint_GroundFogHole.
 // STUB: SHH 0x1029e810 ??0TRndVisualHint_GroundFogHole@@QAE@PAU0@@Z // Needs TRndVisualHint_GroundFogHole.
 // STUB: SHH 0x1029e920 ??3TRndVisualHint_GroundFogHole@@SAXPAX@Z // Needs TRndVisualHint_GroundFogHole.
-// STUB: SHH 0x1029e960 ??D?$TResource@UTRndModel@@@@QAEAAUTRndModel@@XZ // Needs the render-model resource caller.
-// STUB: SHH 0x1029ea10 ??D?$TResource@UTRndWorld@@@@QAEAAUTRndWorld@@XZ // Needs the world resource caller.
+// FUNCTION: SHH 0x1029e960 ??D?$TResource@UTRndModel@@@@QAEAAUTRndModel@@XZ
+template TRndModel& TResource<TRndModel>::operator*();
+// FUNCTION: SHH 0x1029ea10 ??D?$TResource@UTRndWorld@@@@QAEAAUTRndWorld@@XZ
+struct TRndWorld;
+template TRndWorld& TResource<TRndWorld>::operator*();
 // FUNCTION: SHH 0x1029eac0 ??$Prop_AddInstPtr@UIMesh@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIMesh@@@@G@Z
 template TProperty* TScriptDef::Prop_AddInstPtr<IMesh>(const char*, IInstancePtr<IMesh>&, unsigned short);
 // FUNCTION: SHH 0x1029eb80 ?CreateInstance@?$TScriptDefTemplate@UIGroundFogControl@@@@UAEPAUIInstance@@XZ

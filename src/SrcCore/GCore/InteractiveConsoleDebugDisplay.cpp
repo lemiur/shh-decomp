@@ -3353,7 +3353,7 @@ void TInteractiveConsoleDebugDisplay::SetFocus(bool bFocus) // FUNCTION: SHH 0x1
 
 
 
-bool TTestDisplay::Init() // STUB: SHH 0x1022fd50 // retail reserves 4 unused bytes ahead of `this`
+bool TTestDisplay::Init() // FUNCTION: SHH 0x1022fd50
 {
 	m_flag = false; m_flags = 0;
 

@@ -34,13 +34,13 @@ struct TAIAttributesSHV : public TAIAttributes
 	virtual bool ActivityInSet(EAIActivityType eAct) { return !m_dActivityOverrides[eAct].bDisabled; } // FUNCTION: SHH 0x10e064c0
 	virtual void AddActivity(EAIActivityType eAct) { m_dActivityOverrides[eAct].bDisabled = false; } // FUNCTION: SHH 0x10e064f0
 	virtual void RemoveActivity(EAIActivityType eAct) { m_dActivityOverrides[eAct].bDisabled = false; } // FUNCTION: SHH 0x10e06520 // BUG: The original clears the disabled flag.
-	bool Get_FlyingCharacter(); // shv_aiattributesshv.h:95
+	bool Get_FlyingCharacter() { return m_DataSHV.m_bFlyingCharacter; } // shv_aiattributesshv.h:95
 	void Set_FylingCharacter(bool);
 	float Get_MinSafeRangedDistance(); // shv_aiattributesshv.h:98
 	void Set_MinSafeRangedDistance(float);
-	float Get_UnawareSightRadius() const; // shv_aiattributesshv.h:101
+	float Get_UnawareSightRadius() const { return m_DataSHV.m_fUnawareSightRadius; } // shv_aiattributesshv.h:101
 	void Set_UnawareSightRadius(float);
-	float Get_UnawareHearingRadius() const; // shv_aiattributesshv.h:104
+	float Get_UnawareHearingRadius() const { return m_DataSHV.m_fUnawareHearingRadius; } // shv_aiattributesshv.h:104
 	void Set_UnawareHearingRadius(float);
 	struct TGoalOverrideData
 	{

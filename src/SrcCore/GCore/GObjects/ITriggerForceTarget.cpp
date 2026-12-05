@@ -59,7 +59,7 @@ void ITriggerForceTarget::UnTriggerCharacter(ICharacter* pCharacter) // FUNCTION
 	}
 }
 
-void ITriggerForceTarget::Trigger() // STUB: SHH 0x106d3c80 // The smart-pointer guard still emits a different boolean conversion.
+void ITriggerForceTarget::Trigger() // FUNCTION: SHH 0x106d3c80
 {
 
 
@@ -67,7 +67,7 @@ void ITriggerForceTarget::Trigger() // STUB: SHH 0x106d3c80 // The smart-pointer
 
 
 
-	if (static_cast<bool>(m_pForcedTarget))
+	if (m_pForcedTarget != 0)
 	{
 
 		for (IInstancePtr<ICharacter>* it = m_dForceTargetForCharacters.Begin(); it != m_dForceTargetForCharacters.End(); ++it)

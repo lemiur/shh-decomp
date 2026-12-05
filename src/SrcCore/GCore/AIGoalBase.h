@@ -42,7 +42,7 @@ struct TAIGoalBase : public TAIObjectBase /* +0x0 */
 	void ClearPlan();
 	bool IsPlanInterruptible();
 	TAIActionBase* GetCurrentAction();
-	bool IsPermanentGoal() { return m_pGoalRecord != 0; }
+	bool IsPermanentGoal() { return false; }
 	bool IsAwarenessValid();
 	bool IsAggressionValid();
 	EAIGoalType GetGoalType() const { return m_eGoalType; }

@@ -6,18 +6,18 @@
 #include "StdIDString.hpp"
 #include "GOTypes.h"
 #include "GO.h"
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../SrcCore/GCore/VariableSystem.h"
+#include "SHV_IPersistentData.h"
+#include "TInstRenderData.h"
+#include "SHV_ICharacterSilentHill.h"
+#include "SHV_Swarm.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "CommandManager.h"
+#include "../../SrcCore/GCore/GOPhysics.h"
+#include "../../SrcCore/GCore/GObjects/GPhysicsData.h"
+#include "../../SrcCore/GCore/GObjects/GPhysicsInterface.h"
+#include "../../SrcCore/GHavokPhysics/HavokShapes.h"
 
 
 
@@ -65,11 +65,11 @@ bool ISilentHillCheckpoint::Init() // FUNCTION: SHH 0x10e326b0
 	return true;
 }
 
-void ISilentHillCheckpoint::CreateBound() // STUB: SHH 0x10e326e0
+void ISilentHillCheckpoint::CreateBound() // FUNCTION: SHH 0x10e326e0
 {
-	// blocked: body not recovered; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h)
+	physics::InitPhysics(this, physics::TObjectParams());
 
-	// statement
+	physics::collision::CreatePhantom(this, physics::TPhantomProps(PHYSICS_CLASS_PLAYER_ONLY), physics::CreateShape(physics::TCylinderProps(m_radius, m_height)));
 }
 
 void ISilentHillCheckpoint::Trigger() // FUNCTION: SHH 0x10e328f0
@@ -121,18 +121,18 @@ void ISilentHillCheckpoint::SendMessageToUserInterface() // FUNCTION: SHH 0x10e3
 
 }
 
-void ISilentHillCheckpoint::SaveCheckpoint() // STUB: SHH 0x10e32a20
+void ISilentHillCheckpoint::SaveCheckpoint() // FUNCTION: SHH 0x10e32a20
 {
+	SendMessageToUserInterface();
 
+	TVariableDefinition variableDef;
+	variableDef.m_name = GetSpawnVariableName();
+	variableDef.m_nValue = GetID();
+	variableDef.m_eType = VARTYPE_Int;
 
-	// blocked: body not recovered; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h)
-	// statement
-	// statement
+	TVariableSystem::GetInstance()->UpdateGlobalVariable(variableDef);
 
-
-	// statement
-
-	// statement
+	TSilentHillPersistentDataManager::GetInstance()->SaveCheckpoint();
 }
 
 void ISilentHillCheckpoint::SpawnPlayer(ICharacter* pPlayer) // FUNCTION: SHH 0x10e32b00
@@ -152,14 +152,14 @@ void ISilentHillCheckpoint::Prop_Serialize() // FUNCTION: SHH 0x10e32b30
 	GetClassScriptDef()->Prop_AddFlt("Height", m_height, 0, 0.0f, 256.0f)->SetHelpText("The height of the bound.");
 }
 
-void ISilentHillCheckpoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10e32c60
+void ISilentHillCheckpoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e32c60
 {
-	// blocked: body not recovered; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h)
+	Parent::SlayEd_QueryDrawInfo(dList);
 
-	// statement
+	TInstRenderDataCylinder* pData = new TInstRenderDataCylinder(TVector(0.0f, 0.0f, 0.0f), TVector(0.0f, m_height, 0.0f), m_radius, 4, false);
 
-	// statement
-	// statement
+	pData->m_nFilter = RENDER_BOUND;
+	dList.Add(pData);
 }
 
 const char* ISilentHillCheckpoint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e32e10
@@ -189,63 +189,51 @@ void ISilentHillSavePoint::Prop_Serialize() // FUNCTION: SHH 0x10e32ee0
 	pProperty->SetHelpText("The object to trigger when the player uses this save point.");
 }
 
-void ISilentHillSavePoint::Tick(const TGTickParams& params) // STUB: SHH 0x10e32f40
+void ISilentHillSavePoint::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e32f40
 {
-	// blocked: body not recovered; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h)
+	IObject::Tick(params);
 
-	// statement
+	if (static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_IsActive())
+		return;
 
+	if (static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->CombatWheel_IsActive())
+		return;
 
-	// statement
+	if (static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->QuickInventory_IsActive())
+		return;
 
+	if (TGO::IsGameFrozen())
+		return;
 
-	// statement
+	if (TGO::Cine_IsCutsceneRunning())
+		return;
 
+	if (!static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->IsHudScreenActive())
+		return;
 
-	// statement
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->SpecialDemoMode)
+		return;
 
+	ICharacterSilentHill* pAlex = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
+	if (pAlex)
+	{
+		if (pAlex->GetSwarmAttachmentManager()->IsAnyAttachmentPointOccupied())
+			return;
 
+		if (pAlex->m_health.isDead || pAlex->m_health.current <= 0.0 || pAlex->m_isDeathInitiated)
+			return;
+	}
 
+	unsigned char inputStream = static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
+	if (TGO::GetButton(0x22, inputStream, true))
+	{
+		if (m_pTriggerWhenPlayerSaves.GetPtr())
+			GlobalSendTrigger(m_pTriggerWhenPlayerSaves.GetPtr(), false, false, false, 0, false);
 
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
+		SaveCheckpoint();
+		LaunchSaveScreen();
+		TGO::OverrideFreezeState(true, true, true, false);
+	}
 }
 
 void ISilentHillSavePoint::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10e33110

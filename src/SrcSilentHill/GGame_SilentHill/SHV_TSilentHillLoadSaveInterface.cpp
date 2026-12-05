@@ -4,6 +4,14 @@
 #include "../../SrcCore/GCore/GObjects/InstanceManager.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "../../Slayer/Standard/StdDynArray.hpp"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/Engine/eGraphics/MoviePlayer/RndPlaybackInterface.h"
+#include "SHV_Main.h"
+#include "SHV_ISilentHillGuiManager.h"
+#include "SHV_UIScript.h"
+#include "SHV_SHELL_GameScript.h"
+#include "SHV_IAlex.h"
 
 namespace Sessions
 {
@@ -30,14 +38,6 @@ TSilentHillSaveSlotData::~TSilentHillSaveSlotData() // FUNCTION: SHH 0x10ee4210
 {
 	delete[] m_slotData;
 }
-
-
-
-
-
-
-
-
 
 
 
@@ -298,9 +298,12 @@ void TSilentHillLoadSaveInterface::Init() // FUNCTION: SHH 0x10ee4bf0
 	m_bInitialized = true;
 }
 
-void TSilentHillLoadSaveInterface::InitInLevel() // STUB: SHH 0x10ee4c20 // Needs the canonical TManager_SilentHill and input user accessor declarations.
+void TSilentHillLoadSaveInterface::InitInLevel() // FUNCTION: SHH 0x10ee4c20
 {
-	// TODO: reconstruct body (needs TManager_SilentHill::m_gameMode + IStandard debug field)
+	if (TManager_SilentHill::GameMode() == GAMEMODE_Game && m_scurrentUserId == -1)
+	{
+		SetUserAsCurrent(static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream));
+	}
 }
 
 void TSilentHillLoadSaveInterface::UnlockCostume(unsigned int costumeIndex) // FUNCTION: SHH 0x10ee4c60
@@ -404,9 +407,27 @@ TSessionReturnCode TSilentHillLoadSaveInterface::LoadCurrentGame(bool bLoading) 
 	return SRC_Pending;
 }
 
-void TSilentHillLoadSaveInterface::OnUserSignedIn(int userIndex) // STUB: SHH 0x10ee5060 // Needs the Silent Hill UI manager, shell manager and script interface headers.
+void TSilentHillLoadSaveInterface::OnUserSignedIn(int userIndex) // FUNCTION: SHH 0x10ee5060
 {
-	// TODO: reconstruct body
+	if (m_scurrentUserId == userIndex)
+	{
+		SetUserAsCurrent(userIndex);
+	}
+
+	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
+	{
+		if (_UI::ISilentHillShellManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillShellManager*>(_UI::ISilentHillShellManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_OnUserSignedIn();
+		}
+	}
+	else
+	{
+		if (_UI::ISilentHillUIManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_OnUserSignedIn();
+		}
+	}
 }
 
 void TSilentHillLoadSaveInterface::SetUserAsCurrent(int userIndex) // FUNCTION: SHH 0x10ee50d0
@@ -414,19 +435,191 @@ void TSilentHillLoadSaveInterface::SetUserAsCurrent(int userIndex) // FUNCTION: 
 	m_scurrentUserId = userIndex;
 }
 
-void TSilentHillLoadSaveInterface::OnUserSignedOut(int userIndex) // STUB: SHH 0x10ee50f0 // Needs the Silent Hill UI manager, shell manager and script interface headers.
+void TSilentHillLoadSaveInterface::OnUserSignedOut(int userIndex) // FUNCTION: SHH 0x10ee50f0
 {
-	// TODO: reconstruct body
+	TLoadSaveInterface::OnUserSignedOut(userIndex);
+	if (userIndex != m_scurrentUserId)
+	{
+		return;
+	}
+
+	IAlex::m_sCostumeIndex = 0;
+	m_scurrentUserId = -1;
+	m_scurrentDeviceId = -1;
+	m_bGameHasBeenBeaten = false;
+	m_bHaveSeenUFOEnding = false;
+	for (unsigned int i = 0; i < 6; ++i)
+	{
+		m_dUnlockedCostumes[i] = false;
+	}
+
+	DestroyCurrentGame();
+
+	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
+	{
+		if (_UI::ISilentHillShellManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillShellManager*>(_UI::ISilentHillShellManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_ClearAll();
+		}
+	}
+	else
+	{
+		if (_UI::ISilentHillUIManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_ClearAll();
+		}
+	}
+
+	TGO::OverrideFreezeState(true, true, true, true);
+
+	TPopupMessageData popupData;
+	popupData.textTag = TIDStringLiteral("IDS_SHELL_PLAYER_SIGNED_OUT");
+	popupData.activeTime = -1.0f;
+	popupData.eType = PopupType_Confirmation;
+	popupData.eState = PopupState_Confirmed;
+	popupData.triggerScriptOnConfirmed = TIDStringLiteral("SaveGameScript");
+	popupData.triggerScriptMessageOnConfirmed = TIDStringLiteral("PlayerSignedOut");
+
+	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
+	{
+		if (_UI::ISilentHillShellManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillShellManager*>(_UI::ISilentHillShellManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_Queue(popupData, false);
+		}
+	}
+	else
+	{
+		if (_UI::ISilentHillUIManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_Queue(popupData, false);
+		}
+	}
 }
 
-void TSilentHillLoadSaveInterface::OnGuideActivated() // STUB: SHH 0x10ee5360 // Needs the Silent Hill UI manager, shell manager and script interface headers.
+void TSilentHillLoadSaveInterface::OnGuideActivated() // FUNCTION: SHH 0x10ee5360
 {
-	// TODO: reconstruct body
+	if (!m_bGuidePausedGame)
+	{
+		m_bGuidePausedGame = true;
+		TRndPlaybackInterface::SetEnabledPlaybackForAllMovies(false);
+		TGO::OverrideFreezeState(true, true, true, true);
+
+		if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
+		{
+			if (_UI::ISilentHillShellManager::GetSingleton())
+			{
+				static_cast<_UI::ISilentHillShellManager*>(_UI::ISilentHillShellManager::GetSingleton())->SetInputEnabled(false);
+			}
+		}
+		else
+		{
+			if (_UI::ISilentHillUIManager::GetSingleton())
+			{
+				static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->SetInputEnabled(false);
+			}
+		}
+
+		if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
+		{
+			if (_UI::ISilentHillShellManager::GetSingleton())
+			{
+				static_cast<_UI::ISilentHillShellManager*>(_UI::ISilentHillShellManager::GetSingleton())->GetSilentHillUIScript()->PauseIndicator_Enable();
+			}
+		}
+		else
+		{
+			if (_UI::ISilentHillUIManager::GetSingleton())
+			{
+				static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->PauseIndicator_Enable();
+			}
+		}
+	}
 }
 
-void TSilentHillLoadSaveInterface::OnGuideDeactivated() // STUB: SHH 0x10ee5420 // Needs the Silent Hill UI manager, shell manager and script interface headers.
+void TSilentHillLoadSaveInterface::OnGuideDeactivated() // FUNCTION: SHH 0x10ee5420
 {
-	// TODO: reconstruct body
+	if (m_bGuidePausedGame)
+	{
+		m_bGuidePausedGame = false;
+		TGO::ResumeFreezeState();
+		TRndPlaybackInterface::SetEnabledPlaybackForAllMovies(true);
+
+		if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
+		{
+			if (_UI::ISilentHillShellManager::GetSingleton())
+			{
+				static_cast<_UI::ISilentHillShellManager*>(_UI::ISilentHillShellManager::GetSingleton())->SetInputEnabled(true);
+			}
+		}
+		else
+		{
+			if (_UI::ISilentHillUIManager::GetSingleton())
+			{
+				static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->SetInputEnabled(true);
+			}
+		}
+
+		if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
+		{
+			if (_UI::ISilentHillShellManager::GetSingleton())
+			{
+				static_cast<_UI::ISilentHillShellManager*>(_UI::ISilentHillShellManager::GetSingleton())->GetSilentHillUIScript()->PauseIndicator_Disable();
+			}
+		}
+		else
+		{
+			if (_UI::ISilentHillUIManager::GetSingleton())
+			{
+				static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->PauseIndicator_Disable();
+			}
+		}
+	}
+
+	if (m_bStartScreenSignIn)
+	{
+		m_bStartScreenSignIn = false;
+		if (!IsUserSignedIn(m_scurrentUserId))
+		{
+			TPopupMessageData popupData;
+			popupData.textTag = TIDStringLiteral("IDS_SHELL_NOT_SIGNED_IN_START");
+			popupData.activeTime = -1.0f;
+			popupData.eType = PopupType_Decision;
+			popupData.triggerScriptOnDenied = TIDStringLiteral("SaveGameScript");
+			popupData.triggerScriptMessageOnDenied = TIDStringLiteral("StartScreenSignInAgain");
+
+			if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
+			{
+				if (_UI::ISilentHillShellManager::GetSingleton())
+				{
+					static_cast<_UI::ISilentHillShellManager*>(_UI::ISilentHillShellManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_Queue(popupData, false);
+				}
+			}
+			else
+			{
+				if (_UI::ISilentHillUIManager::GetSingleton())
+				{
+					static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_Queue(popupData, false);
+				}
+			}
+		}
+	}
+	else
+	{
+		if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
+		{
+			if (_UI::ISilentHillShellManager::GetSingleton())
+			{
+				static_cast<_UI::ISilentHillShellManager*>(_UI::ISilentHillShellManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_OnGuideDeactivated();
+			}
+		}
+		else
+		{
+			if (_UI::ISilentHillUIManager::GetSingleton())
+			{
+				static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_OnGuideDeactivated();
+			}
+		}
+	}
 }
 
 void TSilentHillLoadSaveInterface::OnCustomMusicStarted() // FUNCTION: SHH 0x10ee56d0
@@ -437,34 +630,113 @@ void TSilentHillLoadSaveInterface::OnCustomMusicStopped() // FUNCTION: SHH 0x10e
 {
 }
 
-void TSilentHillLoadSaveInterface::OnStorageDeviceSelected(int deviceId) // STUB: SHH 0x10ee56f0 // Needs the Silent Hill UI manager, shell manager and script interface headers.
+void TSilentHillLoadSaveInterface::OnStorageDeviceSelected(int deviceId) // FUNCTION: SHH 0x10ee56f0
 {
-	// TODO: reconstruct body
+	m_scurrentDeviceId = deviceId;
+	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
+	{
+		if (_UI::ISilentHillShellManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillShellManager*>(_UI::ISilentHillShellManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_OnDeviceSelected();
+		}
+	}
+	else
+	{
+		if (_UI::ISilentHillUIManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_OnDeviceSelected();
+		}
+	}
 }
 
-void TSilentHillLoadSaveInterface::OnStorageDeviceChanged() // STUB: SHH 0x10ee5750 // Needs the Silent Hill UI manager, shell manager and script interface headers.
+void TSilentHillLoadSaveInterface::OnStorageDeviceChanged() // FUNCTION: SHH 0x10ee5750
 {
-	// TODO: reconstruct body
+	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
+	{
+		if (_UI::ISilentHillShellManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillShellManager*>(_UI::ISilentHillShellManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_OnDeviceChanged();
+		}
+	}
+	else
+	{
+		if (_UI::ISilentHillUIManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_OnDeviceChanged();
+		}
+	}
 }
 
-void TSilentHillLoadSaveInterface::OnSaveGameSuccess() // STUB: SHH 0x10ee57a0 // Needs the Silent Hill UI manager, shell manager and script interface headers.
+void TSilentHillLoadSaveInterface::OnSaveGameSuccess() // FUNCTION: SHH 0x10ee57a0
 {
-	// TODO: reconstruct body
+	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
+	{
+		if (_UI::ISilentHillShellManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillShellManager*>(_UI::ISilentHillShellManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_SaveGameSuccess();
+		}
+	}
+	else
+	{
+		if (_UI::ISilentHillUIManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_SaveGameSuccess();
+		}
+	}
 }
 
-void TSilentHillLoadSaveInterface::OnLoadGameSuccess() // STUB: SHH 0x10ee57f0 // Needs the Silent Hill UI manager, shell manager and script interface headers.
+void TSilentHillLoadSaveInterface::OnLoadGameSuccess() // FUNCTION: SHH 0x10ee57f0
 {
-	// TODO: reconstruct body
+	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
+	{
+		if (_UI::ISilentHillShellManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillShellManager*>(_UI::ISilentHillShellManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_LoadGameSuccess();
+		}
+	}
+	else
+	{
+		if (_UI::ISilentHillUIManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_LoadGameSuccess();
+		}
+	}
 }
 
-void TSilentHillLoadSaveInterface::OnSaveGameFailed(Sessions::TSessionReturnCode returnCode, int lastError) // STUB: SHH 0x10ee5840 // Needs the Silent Hill UI manager, shell manager and script interface headers.
+void TSilentHillLoadSaveInterface::OnSaveGameFailed(Sessions::TSessionReturnCode returnCode, int lastError) // FUNCTION: SHH 0x10ee5840
 {
-	// TODO: reconstruct body
+	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
+	{
+		if (_UI::ISilentHillShellManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillShellManager*>(_UI::ISilentHillShellManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_SaveGameFailed(returnCode);
+		}
+	}
+	else
+	{
+		if (_UI::ISilentHillUIManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_SaveGameFailed(returnCode);
+		}
+	}
 }
 
-void TSilentHillLoadSaveInterface::OnLoadGameFailed(Sessions::TSessionReturnCode returnCode, int lastError) // STUB: SHH 0x10ee58a0 // Needs the Silent Hill UI manager, shell manager and script interface headers.
+void TSilentHillLoadSaveInterface::OnLoadGameFailed(Sessions::TSessionReturnCode returnCode, int lastError) // FUNCTION: SHH 0x10ee58a0
 {
-	// TODO: reconstruct body
+	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
+	{
+		if (_UI::ISilentHillShellManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillShellManager*>(_UI::ISilentHillShellManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_LoadGameFailed(returnCode);
+		}
+	}
+	else
+	{
+		if (_UI::ISilentHillUIManager::GetSingleton())
+		{
+			static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_LoadGameFailed(returnCode);
+		}
+	}
 }
 
 const char* TSilentHillLoadSaveInterface::PC_GetApplicationFolderName() const // FUNCTION: SHH 0x10ee5900

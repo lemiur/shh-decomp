@@ -63,16 +63,16 @@ inline void TI_C_D_D_Base::StartDisplayAll() // STUB: SHH 0x10234a40
 
 
 
+inline void TI_C_D_D_Base::SetInputHasBeenUsed(bool bInputUsed) const {
+	ASSERT(m_pMaster);
+	m_pMaster->SetInputHasBeenUsed(bInputUsed);
+}
 
 
-
-
-
-
-
-
-
-
+inline bool TI_C_D_D_Base::HasInputBeenUsed() const {
+	ASSERT(m_pMaster);
+	return m_pMaster->HasInputBeenUsed();
+}
 
 
 
@@ -268,8 +268,18 @@ inline void TI_C_D_D_Element::SetDrawThis(bool bDrawThis)
 }
 
 
+inline void TI_C_D_D_CommandList::AddCommand(const unsigned char& command)
+{
+	if (command != 93) // COMMAND_COUNT
+		m_dCommands.AddUnique(command);
+}
 
 
+inline void TI_C_D_D_Element::SetFocusPrefix(const TString& focusPrefix)
+{
+	m_focusPrefix = focusPrefix;
+	UpdateIndent();
+}
 
 
 
@@ -390,18 +400,7 @@ inline void TI_C_D_D_Element::SetDrawThis(bool bDrawThis)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-inline void TI_C_D_D_ElementEdit::AddField(TI_C_D_D_Field* field) // STUB: SHH 0x1011c170
+inline void TI_C_D_D_ElementEdit::AddField(TI_C_D_D_Field* field) // FUNCTION: SHH 0x1011c170
 {
 	if (m_dUserFields.Length() == 0)
 	{
@@ -442,6 +441,10 @@ inline void TI_C_D_D_ElementEdit::AddField(TI_C_D_D_Field* field) // STUB: SHH 0
 
 
 
+inline void TI_C_D_D_ElementEdit::SetIndent(int indent) {
+	TI_C_D_D_Element::SetIndent(indent);
+	UpdateIndent();
+}
 
 
 
@@ -450,10 +453,7 @@ inline void TI_C_D_D_ElementEdit::AddField(TI_C_D_D_Field* field) // STUB: SHH 0
 
 
 
-
-
-
-inline void TI_C_D_D_ElementEdit::ValueTickUpFocusElement() // STUB: SHH 0x1011c700
+inline void TI_C_D_D_ElementEdit::ValueTickUpFocusElement() // FUNCTION: SHH 0x1011c700
 {
 	if (m_dUserFields.Length() > 0)
 		m_dUserFields[m_focus]->ValueTickUp();
@@ -461,7 +461,7 @@ inline void TI_C_D_D_ElementEdit::ValueTickUpFocusElement() // STUB: SHH 0x1011c
 }
 
 
-inline void TI_C_D_D_ElementEdit::ValueTickDownFocusElement() // STUB: SHH 0x1011c770
+inline void TI_C_D_D_ElementEdit::ValueTickDownFocusElement() // FUNCTION: SHH 0x1011c770
 {
 	if (m_dUserFields.Length() > 0)
 		m_dUserFields[m_focus]->ValueTickDown();
@@ -797,6 +797,50 @@ inline void TInteractiveConsoleDebugDisplay::SetDrawText(bool bDrawText)
 inline bool TI_C_D_D_ElementEdit::Editing() const
 {
 	return m_bEditing;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TI_C_D_D_ElementToggleFlags::AddFlag(const TString& flagName)
+{
+	ASSERT(m_toggleNames.Length() < 32);
+	m_toggleNames.Add(flagName);
 }
 
 #endif

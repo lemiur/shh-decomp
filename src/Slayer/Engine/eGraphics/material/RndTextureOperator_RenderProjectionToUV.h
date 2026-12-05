@@ -6,12 +6,7 @@
 #include "../RndColor.h"
 #include "../../../Standard/StdMathHomogeneousMatrix.h"
 template<class T> struct TArray;
-struct TRndDynamicTexture;
-struct TRndVShader;
-struct TRndPShader;
-struct TRndModel;
-struct TRndTexture;
-
+struct TRndDynamicTexture; struct TRndVShader; struct TRndPShader; struct TRndModel; struct TRndTexture;
 struct TRndTextureOperator_OverrideModelRenderToTexture : public TRndTextureOperator
 {
 	TRndTextureOperator_OverrideModelRenderToTexture();
@@ -42,6 +37,6 @@ private:
 	void UploadProjectionAttenuation();
 	unsigned int m_BatchModeColorMask;
 };
-inline TRndTextureOperator* TRndTextureOperator_OverrideModelRenderToTexture::CreateInstance() const { ASSERTMSG(FALSE, "XML Serialisation of TRndTextureProcedure_ProjectedDamage"); return 0; } // STUB: SHH 0x11077820 // The retail assertion is on line 40 in the original header.
+inline TRndTextureOperator* TRndTextureOperator_OverrideModelRenderToTexture::CreateInstance() const { ASSERTMSG(FALSE, "XML Serialisation of TRndTextureProcedure_ProjectedDamage"); return 0; } // FUNCTION: SHH 0x11077820
 
 #endif

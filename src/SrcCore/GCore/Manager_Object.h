@@ -97,7 +97,7 @@ struct TManager_Object : public TManager_Base /* +0x0 */
 	void ReportInitFail(IObject* pObject); // manager_object.cpp:683
 	void Push_Initializing(IObject* pObject); // manager_object.cpp:722
 	void Pop_Initializing(); // manager_object.cpp:727
-	int AllocSingularId(); // manager_object.h:179
+	int AllocSingularId() { return m_nextSingularId++; } // manager_object.h:179
 	bool Add_Persistent(IObject* pObject, bool deleteOnFail, bool ShouldInitialize); // manager_object.cpp:954
 	bool ReAdd_Persistent(IObject* pObject); // manager_object.cpp:937
 	bool Add_Static(IObject* pObject); // manager_object.cpp:992

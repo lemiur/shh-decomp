@@ -102,7 +102,7 @@ struct TDialogueTreeTopic
 	void SerializePersistentData(TArchive& aArchive); // shv_dialoguetreesystem.cpp:363
 	void Activate(); // shv_dialoguetreesystem.cpp:371
 	void Deactivate(); // shv_dialoguetreesystem.cpp:389
-	void GetResponseList(TArray<TDialogueTreeResponse *>& dResponseList) const; // shv_dialoguetreesystem.h:167
+	void GetResponseList(TArray<TDialogueTreeResponse *>& dResponseList) const { dResponseList = m_dResponseList; } // shv_dialoguetreesystem.h:167
 	TIDString GetTopicName() const { return m_topicName; } // FUNCTION: SHH 0x10d46c60
 	TIDString GetDescriptionTag() const { return m_descriptionTag; }
 	bool ScanTopicInput(); // shv_dialoguetreesystem.cpp:460
@@ -140,7 +140,7 @@ struct TDialogueTreeData
 	void SetActiveTopic(TDialogueTreeTopic* pTopic); // shv_dialoguetreesystem.cpp:750
 	void SetActiveConversation(TIDString); // shv_dialoguetreesystem.cpp:766
 	void SetActiveConversation(TDialogueTreeConversation* pConversation); // shv_dialoguetreesystem.cpp:777
-	void GetTopicList(TArray<TDialogueTreeTopic *>& dTopicList) const; // shv_dialoguetreesystem.h:207
+	void GetTopicList(TArray<TDialogueTreeTopic *>& dTopicList) const { dTopicList = m_dTopicList; } // shv_dialoguetreesystem.h:207
 	void DisableTree() { m_bDisabled = true; }
 	void EnableTree() { m_bDisabled = false; }
 	void ChangeFirstConversation(TIDString newConversation) { m_firstConversation = newConversation; } // shv_dialoguetreesystem.h:210

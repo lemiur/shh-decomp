@@ -42,4 +42,18 @@ private:
 	TBoundBox m_ObjBound; /* +0x008 */
 }; // sizeof 0x20
 
+struct TFaceNode_FloodFill_ObjectCenterToFaceCenter_GoalDistance : public TAIAStarGetNeighborCallback /* +0x0 */ {
+	TFaceNode_FloodFill_ObjectCenterToFaceCenter_GoalDistance(void* pAStarBase) : TAIAStarGetNeighborCallback(pAStarBase) {}
+	virtual unsigned int GetNeighbor(TAI* pAI, TAIAStarNodeBase* pNode, int iNeighbor);
+	virtual float GetHeuristicDistance(TAIAStarNodeBase* pNode) { return 1.0f; }
+	virtual bool IsSearchFinished(TAIAStarNodeBase* pNode) { return false; }
+}; // sizeof 0x8
+
+struct TFaceNode_FloodFill_AcceptEveryNeighbor : public TAIAStarGetNeighborCallback /* +0x0 */ {
+	TFaceNode_FloodFill_AcceptEveryNeighbor(void* pAStarBase) : TAIAStarGetNeighborCallback(pAStarBase) {}
+	virtual unsigned int GetNeighbor(TAI* pAI, TAIAStarNodeBase* pNode, int iNeighbor);
+	virtual float GetHeuristicDistance(TAIAStarNodeBase* pNode) { return 1.0f; }
+	virtual bool IsSearchFinished(TAIAStarNodeBase* pNode) { return false; }
+}; // sizeof 0x8
+
 #endif

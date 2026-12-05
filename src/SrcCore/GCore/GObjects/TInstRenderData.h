@@ -32,7 +32,7 @@ struct TInstRenderDataDirection : public TInstRenderData /* +0x0 */ {
 	int showDirType; /* +0x040 */
 	TMatrix4 deltaMatrix; /* +0x050 */
 	TInstRenderDataDirection(int _showDirType, const TMatrix4& _deltaMatrix = TMatrix4(true))
-		: TInstRenderData(RENDER_DEFAULT), showDirType(_showDirType) { deltaMatrix = _deltaMatrix; } // tinstrenderdata.h:130
+		: TInstRenderData(RENDER_DEFAULT) { showDirType = _showDirType; deltaMatrix = _deltaMatrix; } // tinstrenderdata.h:130
 	virtual ~TInstRenderDataDirection() {} // tinstrenderdata.h:131
 }; // sizeof 0x90
 

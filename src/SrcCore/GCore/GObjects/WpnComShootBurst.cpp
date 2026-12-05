@@ -42,8 +42,52 @@ TWeaponComponentShootBurst::~TWeaponComponentShootBurst() // FUNCTION: SHH 0x104
 
 
 
-// bool TWeaponComponentShootBurst::BeginAction(const int actionToFulfill, void* actionData) // STUB: SHH 0x1046acc0 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentShootBurst::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1046acc0
+{
+	int fireGroup;
+	switch (actionToFulfill)
+	{
+	case WEAPON_ACTION_SHOOT_BURST:
+		{
+			if (GetOwner()->m_currentState != WEAPONSTATE_READY)
+			{
+				Log(TString("Weapon wasn't ready"));
+				return false;
+			}
+
+			fireGroup = 0;
+			if (actionData)
+				fireGroup = *static_cast<int*>(actionData);
+			if (fireGroup && fireGroup != GetFireGroup())
+				return false;
+
+			SetInUse(true);
+			GetOwner()->ChangeState(WEAPONSTATE_USE);
+			if (!GetOwner()->Weapon_FireReady(GetFireGroup(), 2))
+				return false;
+
+			float currentBurstAccruacy = m_BurstAccuracy;
+			if (m_immediateBurst)
+			{
+				for (int i = 0; i < m_BurstRounds; ++i)
+				{
+					GetOwner()->BeginAction(WEAPON_ACTION_SHOOT, &currentBurstAccruacy);
+				}
+				EndAction(WEAPON_ACTION_SHOOT_BURST);
+			}
+			else
+			{
+				GetOwner()->BeginAction(WEAPON_ACTION_SHOOT, 0);
+				m_AmmoInQueue = m_BurstRounds - 1;
+			}
+
+			m_ElapsedSinceLastBurst = 0.0f;
+			return true;
+		}
+	default:
+		return TWeaponComponentShoot::BeginAction(actionToFulfill, actionData);
+	}
+}
 
 
 
@@ -64,49 +108,6 @@ TWeaponComponentShootBurst::~TWeaponComponentShootBurst() // FUNCTION: SHH 0x104
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
 
 
 bool TWeaponComponentShootBurst::EndAction(const int actionFinished) // FUNCTION: SHH 0x1046af10
@@ -167,8 +168,41 @@ void TWeaponComponentShootBurst::InitInLevel() // FUNCTION: SHH 0x1046b010
 	TWeaponComponentShoot::InitInLevel();
 }
 
-// bool TWeaponComponentShootBurst::Question(eWeaponQuestions questionAsked, void* questionData) // STUB: SHH 0x1046b030 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentShootBurst::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x1046b030
+{
+	switch (questionAsked)
+	{
+	case WEAPON_QUESTION_ACCURACY:
+		if (questionData)
+		{
+			TWeaponAccuracyQuestionInfo* pInfo = static_cast<TWeaponAccuracyQuestionInfo*>(questionData);
+			if (pInfo->group == GetFireGroup() && pInfo->mode == 2)
+			{
+				pInfo->accuracy *= m_BurstAccuracy;
+				return TWeaponComponentShoot::Question(questionAsked, questionData);
+			}
+		}
+		break;
+	case WEAPON_QUESTION_READYTOFIRE:
+		if (questionData)
+		{
+			TWeaponFireQuestionInfo* pInfo = static_cast<TWeaponFireQuestionInfo*>(questionData);
+			if (pInfo->fireGroup && pInfo->fireGroup != GetFireGroup())
+				return false;
+			if (pInfo->fireMode && pInfo->fireMode != 2)
+				return false;
+		}
+		if (!GetOwner()->Weapon_HasAmmo())
+			return false;
+		if (m_ElapsedSinceLastBurst > m_BurstFireRate)
+			return true;
+		else
+			return false;
+	case WEAPON_QUESTION_RANGED:
+		return true;
+	}
+	return TWeaponComponentShoot::Question(questionAsked, questionData);
+}
 
 
 
@@ -193,39 +227,6 @@ void TWeaponComponentShootBurst::InitInLevel() // FUNCTION: SHH 0x1046b010
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
 
 bool TWeaponComponentShootBurst::ReInitialize() // FUNCTION: SHH 0x1046b170
 {
@@ -238,8 +239,38 @@ bool TWeaponComponentShootBurst::SerializeSaveGame(TArchive& archive) // FUNCTIO
 
 }
 
-// void TWeaponComponentShootBurst::Tick(const TGTickParams& params) // STUB: SHH 0x1046b190 // Needs the retail control flow and member operations.
-// {
+void TWeaponComponentShootBurst::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1046b190
+{
+	TWeaponComponentShoot::Tick(params);
+	m_ElapsedSinceLastBurst += params.elapsed;
+
+	if (m_AmmoInQueue > 0)
+	{
+		int ammoTofire = 1;
+		if (GetFiringRate() != 0.0)
+			ammoTofire = static_cast<int>(GetElapsedSinceLastFire() / GetFiringRate());
+		else
+			Warning(WARNING_Programming, TString("Weapon %s has a Zero Firing Rate", *GetOwner()->m_name));
+
+		while (ammoTofire && m_AmmoInQueue)
+		{
+			if (GetOwner()->Weapon_HasAmmo())
+			{
+				TWeaponComponentShoot::BeginAction(WEAPON_ACTION_SHOOT, 0);
+				m_AmmoInQueue--;
+				ammoTofire--;
+			}
+			else
+			{
+				m_AmmoInQueue = 0;
+				ammoTofire = 0;
+			}
+		}
+
+		if (!m_AmmoInQueue)
+			GetOwner()->EndAction(WEAPON_ACTION_SHOOT_BURST);
+	}
+}
 
 
 
@@ -249,36 +280,6 @@ bool TWeaponComponentShootBurst::SerializeSaveGame(TArchive& archive) // FUNCTIO
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
 
 
 

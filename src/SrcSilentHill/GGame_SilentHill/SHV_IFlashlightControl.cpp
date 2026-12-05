@@ -1,6 +1,12 @@
 #include "SHV_IFlashlightControl.h"
 #include "InstanceManager.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
+#include "GO.h"
+#include "ICharacter.h"
+#include "SHV_TFlashlight.h"
+
+// GLOBAL: SHH 0x11ded020
+bool IFlashlightControl::m_bSave = false;
 
 INSTANCE_IMPLEMENT(IFlashlightControl, IEntity) // FUNCTION: SHH 0x10e28750 // FUNCTION: SHH 0x10e28760 // FUNCTION: SHH 0x10e28770 // FUNCTION: SHH 0x10e28780 // FUNCTION: SHH 0x10e28790
 
@@ -56,55 +62,52 @@ void IFlashlightControl::UnTrigger() // FUNCTION: SHH 0x10e28910
 
 
 
-void IFlashlightControl::HandleAction(IFlashlightControl::E_ACTION eAction) // STUB: SHH 0x10e28930
+void IFlashlightControl::HandleAction(IFlashlightControl::E_ACTION eAction) // FUNCTION: SHH 0x10e28930
 {
-	// Pending the flashlight state dispatch and blocking rules.
+	static TIDString s_block = TIDStringLiteral("Flashlight_BlockPlayerInput");
+	static TIDString s_restore = TIDStringLiteral("Flashlight_RestorePlayerInput");
+	static TIDString s_turnOn = TIDStringLiteral("Flashlight_TurnOn");
+	static TIDString s_turnOff = TIDStringLiteral("Flashlight_TurnOff");
 
+	ICharacter* pPlayer = static_cast<ICharacter*>(TGO::GetPlayer());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	switch (eAction)
+	{
+	case Blocking_On:
+		pPlayer->ExecuteScript(s_block, 0.0f, 0);
+		break;
+	case Blocking_Off:
+		pPlayer->ExecuteScript(s_restore, 0.0f, 0);
+		break;
+	case Turn_On:
+		pPlayer->ExecuteScript(s_turnOn, 0.0f, 0);
+		break;
+	case Turn_Off:
+		pPlayer->ExecuteScript(s_turnOff, 0.0f, 0);
+		break;
+	case Turn_Off_And_Block:
+		pPlayer->ExecuteScript(s_turnOff, 0.0f, 0);
+		pPlayer->ExecuteScript(s_block, 0.0f, 0);
+		break;
+	case Turn_On_And_Block:
+		pPlayer->ExecuteScript(s_turnOn, 0.0f, 0);
+		pPlayer->ExecuteScript(s_block, 0.0f, 0);
+		break;
+	case Turn_On_And_Save:
+		m_bSave = TFlashlight::m_bOn;
+		pPlayer->ExecuteScript(s_turnOn, 0.0f, 0);
+		break;
+	case Turn_Off_And_Save:
+		m_bSave = TFlashlight::m_bOn;
+		pPlayer->ExecuteScript(s_turnOff, 0.0f, 0);
+		break;
+	case Restore:
+		if (m_bSave)
+			pPlayer->ExecuteScript(s_turnOn, 0.0f, 0);
+		else
+			pPlayer->ExecuteScript(s_turnOff, 0.0f, 0);
+		break;
+	}
 }
 
 

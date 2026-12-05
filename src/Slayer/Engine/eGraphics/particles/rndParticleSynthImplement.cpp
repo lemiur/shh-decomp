@@ -10,7 +10,7 @@ namespace { enum { TEMPLATE_CACHE_DIVISOR = 1009 }; }
 
 // GLOBAL: SHH 0x11dfc824
 TRndParticleGroup* TParticleSynthSlayerInterface::s_particleGroup;
-#include "../Geometry/RndModel.h"
+#include "../Geometry/RndModel.hpp"
 #include "StdAssert.h"
 #include "RndParticle.h"
 #include "../Geometry/RndParticleGeom.h"
@@ -687,7 +687,7 @@ int TParticleSynthSlayerInterface::QueryMeshCount(TResource<TRndModel>& pRndMode
 
 
 
-const char* TParticleSynthSlayerInterface::QueryMeshName(TResource<TRndModel>& pRndModel, int idx) const // STUB: SHH 0x10fe7b30 // The model resource assertion and nested mesh accessor frame still differ.
+const char* TParticleSynthSlayerInterface::QueryMeshName(TResource<TRndModel>& pRndModel, int idx) const // FUNCTION: SHH 0x10fe7b30
 {
 
 

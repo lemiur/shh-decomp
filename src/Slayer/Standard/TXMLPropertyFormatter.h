@@ -26,7 +26,8 @@ struct TXMLPropertyFormatter
 	template <class T> void XML_Element(const char* name, T& value, const char* attrName = 0, const char* attrValue = "id");
 	template <class T> void XML_ChildValue(const char* name, T& value);
 	template <class T> void XML_ChildValueList(const char* name, TArray<T>& values);
-	template <class T> void XML_ElementList(const char* name, TArray<T>& values, int limit);
+	template <class T> void XML_ElementList(const char* name, TArray<T>& values, int limit = 0x7fffffff);
+	template <class T> void XML_ElementList(const char* name, TArray<T>& values, const T& value, const int limit = 0x7fffffff);
 	template <class T> void XML_ElementList(const char* name, T* values, int& count, int limit);
 	template <class T, class Factory>
 	void XML_ElementInstanceList(const Factory& factory, TArray<T*>& items, int limit);
@@ -41,7 +42,6 @@ private:
 	TXMLPropertyTextStreamWriter m_textWriter;
 	TXMLPropertyBinaryStreamWriter m_binaryWriter;
 };
-
 
 
 

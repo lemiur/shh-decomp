@@ -7,7 +7,7 @@
 #include "../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/RndClothMeshInterface.h"
 #include "StdAssert.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 INSTANCE_IMPLEMENT(IClothMesh, IMesh) // FUNCTION: SHH 0x10ed9b50 // FUNCTION: SHH 0x10ed9b60 // FUNCTION: SHH 0x10ed9b70 // FUNCTION: SHH 0x10ed9b80 // FUNCTION: SHH 0x10ed9b90
 
 
@@ -98,31 +98,31 @@ bool IClothMesh::Init() // FUNCTION: SHH 0x10eda0e0
 	SetManagerFlags(MANAGERFLAG_UNK8);
 	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../Slayer/StdGlobal/EGInterface.h"
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+void IClothMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10eda160
+{
+	Parent::SlayEd_QueryDrawInfo(dList);
+	TRndModel* pModel = (TRndModel*)IEngine()->Res()->Lock(mesh.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, 0);
+	if (pModel)
+	{
+		unk40C.Clear();
+		bool bFound = false;
+		for (int i = pModel->GetNumMeshes() - 1; i >= 0; --i)
+		{
+			TRndMeshStatic* pRndMesh = pModel->GetMesh(i);
+			if (IsClothMesh(pRndMesh))
+			{
+				bFound = true;
+				unk40C.Add(pRndMesh->GetName());
+			}
+		}
+		if (!bFound)
+		{
+			unk40C.Add(TString("None"));
+		}
+	}
+}
 
 
 
@@ -201,7 +201,7 @@ bool IClothMesh::IsClothMesh(TRndMeshStatic* pRndMesh) // FUNCTION: SHH 0x10eda1
 
 
 
-TRndMeshStatic* IClothMesh::FindRndClothMeshByName(const TRndModel* pRndModel, const TString& meshName) // STUB: SHH 0x10eda300 // Retail uses a larger frame for the inline string comparison.
+TRndMeshStatic* IClothMesh::FindRndClothMeshByName(const TRndModel* pRndModel, const TString& meshName) // FUNCTION: SHH 0x10eda300
 {
 	for (int i = 0, count = pRndModel->GetNumMeshes(); i < count; ++i)
 	{
@@ -220,63 +220,63 @@ IClothMesh::~IClothMesh() // FUNCTION: SHH 0x10eda440
 	m_pMesh = 0;
 }
 
-// STUB: SHH 0x10eda520 // Cloth submesh selection and renderer setup need the original resource and instance ownership.
+void IClothMesh::SetupMeshes() // FUNCTION: SHH 0x10eda520
+{
+	Parent::SetupMeshes();
+
+	if (m_pLinkedObject.GetPtr())
+	{
+
+		ASSERTMSG(m_pLinkedObject->Mesh(), TString("IClothMesh cannot link to object %s that object has no mesh", m_pLinkedObject->m_instanceName.ToCharPtr()));
 
 
 
+		m_pMesh = m_pLinkedObject->Mesh();
+	}
+
+	if (m_dSubMeshNames.Length())
+	{
 
 
+		for (int i = 0, subMeshCount = m_dSubMeshNames.Length(); i < subMeshCount; ++i)
+		{
+			TRndMeshStatic* pRndMesh = FindRndClothMeshByName(m_pMesh->m_pModel.GetPtr(), m_dSubMeshNames[i]);
+			if (pRndMesh)
+			{
+				TClothMesh& newClothMesh = m_dClothMeshes.AddAndGet(TClothMesh());
+				TClothMeshInitInfo initInfo;
+				initInfo.m_pParent = this;
+				initInfo.m_pRndMesh = pRndMesh;
+				initInfo.m_bEnable = m_bEnableAtStartup;
+				newClothMesh.Init(initInfo);
+			}
+		}
+	}
+	else
+	{
 
 
+		for (int i = 0, subMeshCount = m_pMesh->m_pModel->GetNumMeshes(); i < subMeshCount; ++i)
+		{
+			TRndMeshStatic* pRndMesh = m_pMesh->m_pModel->GetMesh(i);
+			if (IsClothMesh(pRndMesh))
+			{
+				TClothMesh& newClothMesh = m_dClothMeshes.AddAndGet(TClothMesh());
+				TClothMeshInitInfo initInfo;
+				initInfo.m_pParent = this;
+				initInfo.m_pRndMesh = pRndMesh;
+				initInfo.m_bEnable = m_bEnableAtStartup;
+				newClothMesh.Init(initInfo);
+			}
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!m_dClothMeshes.Length())
+	{
+		Warning(WARNING_LevelDesign, TString("Trying To Create an IClothMesh with a model that has no cloth meshes"));
+	}
+}
 void IClothMesh::DeleteMeshes() // FUNCTION: SHH 0x10edaa80
 {
 	m_dClothMeshes.Clear();
@@ -312,94 +312,94 @@ bool TClothMesh::Init(const TClothMeshInitInfo& initInfo) // FUNCTION: SHH 0x10e
 }
 
 
-// STUB: SHH 0x10edac20 // The time-dependent vertex selection and release/attach state need reconstruction.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TClothMesh::Tick(float elapsed) // FUNCTION: SHH 0x10edac20
+{
+	if ((!m_pParent->Triggered() && m_numberOfVerticesReleased == 0) ||
+		(m_pParent->Triggered() && m_numberOfVerticesReleased >= m_dbReleasedVertexList.Length()))
+		return;
+
+	if (m_pParent->Triggered() && m_pParent->ReleaseVerts())
+	{
+		int numberOfVerticesToAlter = MMin(Ceil(elapsed * m_numberOfVerticesToAlterPerSecond), m_dbReleasedVertexList.Length() - m_numberOfVerticesReleased);
+		while (numberOfVerticesToAlter > 0)
+		{
+			int vertex = TGO::RandInt(m_dbReleasedVertexList.Length());
+			if (m_dbReleasedVertexList[vertex])
+			{
+				bool bLookForward = TGO::RandInt(2) == 1;
+				int startVertex = vertex;
+				while (m_dbReleasedVertexList[vertex])
+				{
+					if (bLookForward)
+					{
+						++vertex;
+						if (vertex >= m_dbReleasedVertexList.Length())
+						{
+							bLookForward = false;
+							vertex = startVertex;
+						}
+					}
+					else
+					{
+						--vertex;
+						if (vertex < 0)
+						{
+							bLookForward = true;
+							vertex = startVertex;
+						}
+					}
+				}
+			}
+
+			m_dbReleasedVertexList.At(vertex) = true;
+			++m_numberOfVerticesReleased;
+			ReleaseVertex(vertex);
+			--numberOfVerticesToAlter;
+		}
+	}
+
+
+	else if (!m_pParent->Triggered() && m_pParent->AttachVerts())
+	{
+		int numberOfVerticesToAlter = MMin(Ceil(elapsed * m_numberOfVerticesToAlterPerSecond), m_numberOfVerticesReleased);
+		while (numberOfVerticesToAlter > 0)
+		{
+			int vertex = TGO::RandInt(m_dbReleasedVertexList.Length());
+			if (!m_dbReleasedVertexList[vertex])
+			{
+				bool bLookForward = TGO::RandInt(2) == 1;
+				int startVertex = vertex;
+				while (!m_dbReleasedVertexList[vertex])
+				{
+					if (bLookForward)
+					{
+						++vertex;
+						if (vertex >= m_dbReleasedVertexList.Length())
+						{
+							bLookForward = false;
+							vertex = startVertex;
+						}
+					}
+					else
+					{
+						--vertex;
+						if (vertex < 0)
+						{
+							bLookForward = true;
+							vertex = startVertex;
+						}
+					}
+				}
+			}
+
+			m_dbReleasedVertexList.At(vertex) = false;
+			--m_numberOfVerticesReleased;
+			BindVertex(vertex);
+			--numberOfVerticesToAlter;
+		}
+	}
+}
 
 
 
@@ -478,7 +478,7 @@ void TClothMesh::Enable(bool bEnable) // FUNCTION: SHH 0x10edb380
 	m_pRndMesh->GetClothMeshInterface()->SetEnabled(bEnable);
 
 }
-// STUB: SHH 0x10eda160 ?SlayEd_QueryDrawInfo@IClothMesh@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z // The PC editor draw records and renderer dispatch require reconstruction.
+
 
 
 // Compiler-generated in this object:

@@ -377,16 +377,17 @@ public:
 	void Set_ElapsedTargetAimingAtMe(float fElapased) { m_fElapsedTargetAimingAtMe = fElapased; }
 	EAIAttackQuadrant Get_PreferredStalkQuadrant() const { return m_ePreferredQuadrant; }
 	bool Get_IgnoreQuadrantToAttack() const { return m_bIgnoreAttackQuadrant; }
+	bool Get_PlanningDisabled() const { return m_bPlanningDisabled; }
+	bool Get_SelectAction() const { return m_bSelectAction; }
+	bool Get_InvalidatePlan() const { return m_bInvalidatePlan; }
+	void Set_LastGoalRelevanceCalcTime(float fTime) { m_fLastGoalRelevanceCalcTime = fTime; }
+	void Set_LastEvaluationTime(float fTime) { m_fLastEvaluationTime = fTime; }
+	void Set_GoalSetID(unsigned int nGoalSetID) { m_nGoalSetID = nGoalSetID; }
+	void Set_ActionSetID(unsigned int nActionSetID) { m_nActionSetID = nActionSetID; }
+	void Set_TargetSelectionActionSetID(unsigned int nActionSetID) { m_nTargetSelectionActionSetID = nActionSetID; }
+	void Set_ActivitySetID(unsigned int nActivitySetID) { m_nActivitySetID = nActivitySetID; }
+	void Set_MovementRigidity(float fRigidity) { m_fMovementRigidity = fRigidity; }
 }; // sizeof 0x2C0
-
-
-
-
-
-
-
-
-
 
 
 

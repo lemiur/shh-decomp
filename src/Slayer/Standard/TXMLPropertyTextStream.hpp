@@ -150,38 +150,38 @@ template <class T> inline void TXMLPropertyTextStreamReader::XML_ElementList(TXM
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T> inline void TXMLPropertyTextStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, const T& value, const int max)
+{
+	int nElements = 0;
+	const TXMLPropNodeLink* pFirstChildNode = FindChild(name, 0, 0);
+	if (pFirstChildNode)
+	{
+		const TXMLPropNodeLink* pNode = pFirstChildNode;
+		do
+		{
+			++nElements;
+			pNode = pNode->GetSibling(name);
+		}
+		while (pNode && nElements < max);
+	}
+	if (nElements)
+	{
+		const TXMLPropNodeLink* pNode = pFirstChildNode;
+		int count = 0;
+		list.Reserve(nElements);
+		do
+		{
+			const TXMLPropNodeLink* pParent = m_pCurrent;
+			m_pCurrent = pNode;
+			list.Add(value);
+			XML_SerializationDelegate(list[list.Length() - 1], f);
+			m_pCurrent = pParent;
+			++count;
+			pNode = pNode->GetSibling(name);
+		}
+		while (count < nElements);
+	}
+}
 template <class T> inline void TXMLPropertyTextStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, T* array, int& arrayLength, int max)
 {
 	const char* elementName = T::XML_GetName();
@@ -320,18 +320,18 @@ template <class T> inline void TXMLPropertyTextStreamWriter::XML_ElementList(TXM
 		m_pCurrent = pParent;
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T> inline void TXMLPropertyTextStreamWriter::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, const T& value, const int max)
+{
+	const TXMLPropNodeLink* pParent = m_pCurrent;
+	for (int i = 0; i < list.Length() && i < max; ++i)
+	{
+		TXMLPropNodeLink* pNode = new TXMLPropNodeLink(name);
+		const_cast<TXMLPropNodeLink*>(m_pCurrent)->AddChild(pNode);
+		m_pCurrent = pNode;
+		XML_SerializationDelegate(list[i], f);
+		m_pCurrent = pParent;
+	}
+}
 template <class T> inline void TXMLPropertyTextStreamWriter::XML_ElementList(TXMLPropertyFormatter& f, const char* name, T* array, int& arrayLength, int max)
 {
 	const char* elementName = T::XML_GetName();

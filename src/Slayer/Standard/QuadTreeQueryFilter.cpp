@@ -79,23 +79,23 @@ CircleIntersectingBoundingSphere_Handler::~CircleIntersectingBoundingSphere_Hand
 
 
 
-QuadTreeQueryFilter::FilterResult CircleIntersectingBoundingSphere_Handler::FilterNode(const TContainerQuadTree* inpNode) const // STUB: SHH 0x1009e760 // The circle pointer and X delta occupy different stack slots.
+QuadTreeQueryFilter::FilterResult CircleIntersectingBoundingSphere_Handler::FilterNode(const TContainerQuadTree* inpNode) const // FUNCTION: SHH 0x1009e760
 {
 	if (!inpNode) return REJECT_NODE;
-	const TBoundSphere* pNodeCircle = inpNode->GetBoundingCircle();
+	const TBoundSphere* pCircle = inpNode->GetBoundingCircle();
 
 
-	float fX = pNodeCircle->m_center.x - m_testCircle.m_center.x;
-	float fDeltaZ = pNodeCircle->m_center.z - m_testCircle.m_center.z;
+	float xDiff = pCircle->m_center.x - m_testCircle.m_center.x;
+	float zDiff = pCircle->m_center.z - m_testCircle.m_center.z;
 
 
 
-	float squaredDistance = fX * fX + fDeltaZ * fDeltaZ;
+	float distanceSquared = xDiff * xDiff + zDiff * zDiff;
 
 
-	float combinedRadius = pNodeCircle->m_radius + m_testCircle.m_radius;
-	combinedRadius *= combinedRadius;
-	return squaredDistance < combinedRadius ? ACCEPT_NODE_TEST_CHILDREN : REJECT_NODE;
+	float radius = pCircle->m_radius + m_testCircle.m_radius;
+	radius *= radius;
+	return distanceSquared < radius ? ACCEPT_NODE_TEST_CHILDREN : REJECT_NODE;
 
 
 }

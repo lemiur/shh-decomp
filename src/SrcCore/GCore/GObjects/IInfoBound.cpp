@@ -4,7 +4,7 @@
 #include "../../../Slayer/Standard/TProperty.h"
 #include "GO.h"
 #include "StdDynArray.hpp"
-
+#include "TInstRenderData.h"
 
 
 
@@ -149,15 +149,15 @@ IObject* IInfoBound::GetTouchingInfoBound(IObject* pObject, int nTypes, unsigned
 	return 0;
 }
 
-// STUB: SHH 0x1035b790 ?SlayEd_QueryDrawInfo@IInfoBound (lines 153-160): byte-exact in scratch; parked on TMatrix4(bool), TMatrix4() and /Oy (lane report)
+void IInfoBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x1035b790
+{
+	Parent::SlayEd_QueryDrawInfo(dList);
 
-
-
-
-
-
-
-
+	if (m_bShowFacing)
+	{
+		dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
+	}
+}
 
 
 

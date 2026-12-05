@@ -63,7 +63,7 @@ public:
 	TIDString GetDescriptionTextTag() const { return m_descriptionTextTag; } // shv_wpncomshvinfo.h:81
 	TIDString GetPickupTextTag() const; // shv_wpncomshvinfo.h:82
 	TIDString GetScriptFunctionWhenUsed() const; // shv_wpncomshvinfo.h:83
-	TIDString GetScriptFunctionWhenPickedUp() const; // shv_wpncomshvinfo.h:84
+	TIDString GetScriptFunctionWhenPickedUp() const { return m_scriptFunctionWhenPickedUp; } // shv_wpncomshvinfo.h:84 // FUNCTION: SHH 0x10dd6ef0
 	float GetInspectionDepth() const { return m_inspectionDepth; } // shv_wpncomshvinfo.h:86
 	float GetInspectionXRotation() const { return m_inspectionXRotation; } // shv_wpncomshvinfo.h:87
 	float GetInspectionYRotation() const { return m_inspectionYRotation; } // shv_wpncomshvinfo.h:88

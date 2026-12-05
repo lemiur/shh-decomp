@@ -36,11 +36,11 @@ private:
 	bool ShouldWeSpawn() const;
 	bool GetModelBiasedSpawnPoint(float& dx, float& dz);
 public:
-	void SetRainSplashOpacity(float rainSplashOpacity);
-	void SetRainSplashSizeStart(float rainSplashSizeStart);
-	void SetRainSplashSizeEndRange(float rainSplashSizeEndMin, float rainSplashSizeEndMax);
-	void SetRainSplashLifeSpanRange(float rainSplashLifeSpanMin, float rainSplashLifeSpanMax);
-	void SetRainSplashSpawningCharacterBias(float rainSplashSpawningCharacterBias);
+	void SetRainSplashOpacity(float rainSplashOpacity) { m_rainSplashOpacity = rainSplashOpacity; }
+	void SetRainSplashSizeStart(float rainSplashSizeStart) { m_rainSplashSizeStart = rainSplashSizeStart; }
+	void SetRainSplashSizeEndRange(float rainSplashSizeEndMin, float rainSplashSizeEndMax) { m_rainSplashSizeEndMin = rainSplashSizeEndMin; m_rainSplashSizeEndMax = rainSplashSizeEndMax; }
+	void SetRainSplashLifeSpanRange(float rainSplashLifeSpanMin, float rainSplashLifeSpanMax) { m_rainSplashLifeSpanMin = rainSplashLifeSpanMin; m_rainSplashLifeSpanMax = rainSplashLifeSpanMax; }
+	void SetRainSplashSpawningCharacterBias(float rainSplashSpawningCharacterBias) { m_rainSplashSpawningCharacterBias = rainSplashSpawningCharacterBias; }
 	void SetTexture(TResource<TRndTexture>& texture);
 	TRndRainSplash();
 	~TRndRainSplash();
@@ -90,9 +90,9 @@ public:
 	void Release();
 	bool Tick(const TMatrix4& cameraMatrix, float elapsedTime);
 	bool Render();
-	void Enable(bool enable);
+	void Enable(bool enable) { m_enable = enable; }
 	void TurnOff();
-	void SetForce(bool force);
+	void SetForce(bool force) { m_force = force; }
 	bool IsEnabled();
 	void AddSplash(const TVector& pos);
 	TRndRainSplash& GetRainSplashManager();

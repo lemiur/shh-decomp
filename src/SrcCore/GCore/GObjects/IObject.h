@@ -389,4 +389,12 @@ inline const TVector& IObject::Mtx_GetPosition() const
 }
 inline float IObject::Get_FadeOpacity() { return m_fadeOpacity; }
 
+#include "TNavMeshOccupier.h"
+inline const TNMFaceLocater& IObject::GetNearestFace()
+{
+	if (m_pNavMeshBlocker)
+		return m_pNavMeshBlocker->m_NM_NearestFace;
+	return TNMFaceLocater::INVALID_LOCATOR;
+}
+
 #endif

@@ -2,6 +2,7 @@
 #include "../IInstancePtr.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "IDynamicMesh.h"
+#undef PlaySound
 #include "ICollisionSoundManager.h"
 #include "InstanceManager.h"
 #include "../../GMesh/GMMesh.h"
@@ -9,6 +10,11 @@
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
 #include "GO.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "TNavMeshOccupier.h"
+#include "GPhysicsInterface.h"
+#include "../../GHavokPhysics/HavokRigidBodyApi.h"
+#include "../../GHavokPhysics/HavokRigidBody.h"
+#include "StdMemory.h"
 
 INSTANCE_IMPLEMENT(IDynamicMesh, IMesh) // FUNCTION: SHH 0x10298970 // FUNCTION: SHH 0x10298980 // FUNCTION: SHH 0x10298990 // FUNCTION: SHH 0x102989a0 // FUNCTION: SHH 0x102989b0
 INSTANCE_IMPLEMENT(IRagdollAttachment, IEntity) // FUNCTION: SHH 0x10299610 // FUNCTION: SHH 0x10299620 // FUNCTION: SHH 0x10299630 // FUNCTION: SHH 0x10299640 // FUNCTION: SHH 0x10299650
@@ -40,6 +46,67 @@ void IDynamicMesh::PreCache() // FUNCTION: SHH 0x10298b90
 	IMesh::PreCache();
 	if (!m_collisionSoundEntry.IsEmpty())
 		static_cast<ICollisionSoundManager*>(ICollisionSoundManager::GetSingleton())->PreCacheSoundEntry(m_collisionSoundEntry);
+}
+
+bool IDynamicMesh::Init() // FUNCTION: SHH 0x10298c00
+{
+	memory::TScopeMemTracker memTracker("DynamicMesh", MEMORYGROUP_ENVIRONMENT_ART);
+	physics::SetAllocationMark(8);
+	if (!IMesh::Init())
+	{
+		physics::ClearAllocationMark();
+		return false;
+	}
+
+	if (m_pNavMeshBlocker)
+	{
+		m_pNavMeshBlocker->UpdateOnce();
+		m_pNavMeshBlocker->UpdateOn();
+	}
+
+	if (!Breakable() && (managerFlags & 0x200))
+		SetManagerFlags(managerFlags & ~0x200);
+
+	if ((m_bStartRagdoll || m_dAttachmentPoints.Length() > 0) && m_pMesh->GetRagdollMgr() && m_pMesh->GetRagdollMgr()->HasRagdoll())
+	{
+		SetManagerFlags(managerFlags | 8);
+		if (m_dAttachmentPoints.Length() > 0 && m_dAttachmentPoints[0])
+		{
+			const TMatrix4& mtx = m_dAttachmentPoints[0]->Mtx_GetWorld();
+			Mtx_SetWorld(mtx, true);
+			SetTranslationOfFrozenRagdollBone(m_dAttachmentPoints[0]->m_idsBoneName, mtx, false);
+		}
+		physics::sim::SetupRagdoll(this);
+		physics::sim::StartRagdoll(this, 0.0f);
+		m_pMesh->m_validBoneanimState = true;
+	}
+
+	physics::ClearAllocationMark();
+	return true;
+}
+
+void IDynamicMesh::Event_Bump(const TEventParams_Bump& bump, TEventOutput_Bump& output) // FUNCTION: SHH 0x10298e80
+{
+	if (!m_collisionSoundEntry.IsEmpty())
+	{
+		bool bMoving = false; // unused in retail
+		const TArray<physics::TRigidBody*> dBodies = m_physicsRep->GetRigidBodies();
+		for (unsigned int iBody = 0; iBody < dBodies.Length(); ++iBody)
+		{
+			if (dBodies[iBody]->GetLinearVelocity().LengthSquared() > 16.0)
+			{
+				static_cast<ICollisionSoundManager*>(ICollisionSoundManager::GetSingleton())->PlaySound(GetID(), bump, m_collisionSoundEntry);
+				if (bump.m_otherRep->GetOwner() == TGO::GetPlayer())
+					m_fDeactivateTimer = 15.0f;
+				if (m_fLastImpactStimulus == 0.0 || TGO::GetTotalElapsedGameTime() - m_fLastImpactStimulus > 3.0)
+				{
+					TGO::MakeNoise(this, Mtx_GetWorld().GetTranslation(), 100.0f, STIMTYPE_ObjectImpactSound, 0);
+					m_fLastImpactStimulus = TGO::GetTotalElapsedGameTime();
+				}
+				break;
+			}
+		}
+	}
 }
 
 void IDynamicMesh::Ghost() // FUNCTION: SHH 0x102990d0
@@ -158,6 +225,40 @@ void IRagdollAttachment::InitInLevel() // FUNCTION: SHH 0x102996f0
 		FreezeRagdollBone();
 		IObject::InitInLevel();
 	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IRagdollAttachment::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x102997d0
+{
+	if (!TGO::RunningEditor())
+	{
+		ASSERT(m_pDynamicMesh);
+		m_pDynamicMesh->SetTranslationOfFrozenRagdollBone(m_idsBoneName, input, false);
+	}
+	IObject::Mtx_SetWorld(input, bUpdateRigidBodies);
 }
 
 void IRagdollAttachment::Trigger() // FUNCTION: SHH 0x10299870
@@ -309,3 +410,4 @@ template IInstance* TScriptDefTemplate<IRagdollAttachment>::CreateDefaultInstanc
 
 // FUNCTION: SHH 0x1029be40 ??_G?$TScriptDefTemplate@UIDynamicMesh@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1029c470 ??_G?$TScriptDefTemplate@UIRagdollAttachment@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1029a330 ??1TScopeMemTracker@memory@@QAE@XZ

@@ -78,7 +78,7 @@ public:
 	int AddModMapper(unsigned char nModIndex, unsigned char nBlendMode, float fScaler);
 	TFXModMapper* GetModMapper(int index);
 	bool DeleteModMapper(int index);
-	__forceinline float Result() const { int nCount = ModMapCount(); float fResult; if (nCount == 0) fResult = m_fMaximum; else fResult = ComputeResult(nCount); return fResult; }
+	__forceinline float Result() const { int nCount = ModMapCount(); if (nCount == 0) return m_fMaximum; return ComputeResult(nCount); }
 protected:
 	float ComputeResult(int nCount) const;
 
