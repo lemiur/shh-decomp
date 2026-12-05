@@ -75,8 +75,8 @@ struct TFlashlight
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	bool Init();
 	void InitInLevel();
-	void TurnOn();
-	void TurnOff();
+	void TurnOn() { m_bOn = true; SnapInterpToTarget(); }
+	void TurnOff() { m_bOn = false; }
 	bool IsOn();
 	TFlashlightProperties* GetProperties();
 	void UpdateProjectorProperties();
