@@ -82,12 +82,12 @@ TString TProperty_Integer::GetConstraintsString() const // FUNCTION: SHH 0x100ea
 	return TString("min: %d, max: %d %s", nMin, nMax, TProperty::GetConstraintsString().GetBufPtr());
 }
 
-void TProperty_Integer::ConstrainItemData(void* aPropertyDataPtr, int& nData) // STUB: SHH 0x100eafd0 // The warning conversion matches the retail frame. The integer clamp still emits two extra bytes.
+void TProperty_Integer::ConstrainItemData(void* aPropertyDataPtr, int& nData) // STUB: SHH 0x100eafd0 // MathMin/MathMax tie branch in StdMathInclude.h differs from other units.
 {
 	if (nData < nMin || nData > nMax)
 	{
 		int oldValue = nData;
-		nData = MClamp(nData, nMin, nMax);
+		nData = MathRange(nMin, nData, nMax);
 		Warning(WARNING_LevelDesign, TString("Unable to set property %s to %d.  Constraining to %d", pszDesc, oldValue, nData));
 	}
 }
@@ -132,13 +132,13 @@ TString TProperty_ShortInteger::GetConstraintsString() const // FUNCTION: SHH 0x
 	return TString("min: %d, max: %d %s", nMin, nMax, TProperty::GetConstraintsString().GetBufPtr());
 }
 
-void TProperty_ShortInteger::ConstrainItemData(void* aPropertyDataPtr, short& nData) // STUB: SHH 0x100eb360
+void TProperty_ShortInteger::ConstrainItemData(void* aPropertyDataPtr, short& nData) // STUB: SHH 0x100eb360 // MathMin/MathMax tie branch in StdMathInclude.h differs from other units.
 {
 	if (nData < nMin || nData > nMax)
 	{
 		short oldValue = nData;
-		nData = static_cast<short>(MClamp(nData, nMin, nMax));
-		Warning(WARNING_LevelDesign, TErrorString(TString("Unable to set property %s to %d.  Constraining to %d", pszDesc, oldValue, nData)));
+		nData = MathRange(nMin, nData, nMax);
+		Warning(WARNING_LevelDesign, TString("Unable to set property %s to %d.  Constraining to %d", pszDesc, oldValue, nData));
 	}
 }
 
@@ -195,13 +195,13 @@ TString TProperty_Float::GetValueString(float fValue) const // FUNCTION: SHH 0x1
 	return str;
 }
 
-void TProperty_Float::ConstrainItemData(void* aPropertyDataPtr, float& fData) // STUB: SHH 0x100eb890
+void TProperty_Float::ConstrainItemData(void* aPropertyDataPtr, float& fData) // FUNCTION: SHH 0x100eb890
 {
 	if (fData < fMin || fData > fMax)
 	{
 		float oldValue = fData;
-		fData = MMin(MMax(fData, fMin), fMax);
-		Warning(WARNING_LevelDesign, TErrorString(TString("Unable to set property %s to %0.4f.  Constraining to %0.4f", pszDesc, oldValue, fData)));
+		fData = MathRange(fMin, fData, fMax);
+		Warning(WARNING_LevelDesign, TString("Unable to set property %s to %0.4f.  Constraining to %0.4f", pszDesc, oldValue, fData));
 	}
 }
 
@@ -623,15 +623,15 @@ void TProperty_DropList::SerializeItem(TArchive& aArchive, int& nData) // FUNCTI
 	}
 }
 
-// STUB: SHH 0x100ed710 ?ConstrainItemData@TProperty_DropList@@MAEXPAXAAH@Z
-
-
-
-
-
-
-
-
+void TProperty_DropList::ConstrainItemData(void* aPropertyDataPtr, int& nData) // STUB: SHH 0x100ed710 // MathMin/MathMax tie branch in StdMathInclude.h differs from other units.
+{
+	if (nData < 0 || nData > dChoose.Length() - 1)
+	{
+		int nPrev = nData;
+		nData = MathRange(0, nData, dChoose.Length() - 1);
+		Warning(WARNING_LevelDesign, TString("Unable to set property %s to index %d.  Constraining to index %d : \"%s\"", pszDesc, nPrev, nData, *dChoose[nData])); // Original bug: dereferences const char*.
+	}
+}
 
 
 
@@ -687,31 +687,31 @@ TString TProperty_StringDropList::GetString(void* const pCurrent, short nArrayIn
 	return GetValue(pCurrent, nArrayIndex);
 }
 
-// STUB: SHH 0x100eda30 ?ConstrainItemData@TProperty_StringDropList@@MAEXPAXAAUTString@@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TProperty_StringDropList::ConstrainItemData(void* aPropertyDataPtr, TString& strData) // FUNCTION: SHH 0x100eda30
+{
+	if (!dChoose.IsEmpty())
+	{
+		bool bFound = false;
+		for (int ii = 0, iTotal = dChoose.Length(); ii < iTotal; ++ii)
+		{
+			if (!StrCmp(dChoose[ii], *strData))
+			{
+				bFound = true;
+				break;
+			}
+		}
+		if (!bFound)
+		{
+			Warning(WARNING_LevelDesign, TString("Unable to set %s property to \"%s\".  Constraining to default \"%s\"", pszDesc, *strData, *dChoose[0])); // Original bug: dereferences const char*.
+			strData = dChoose[0];
+		}
+	}
+	else
+	{
+		Warning(WARNING_LevelDesign, TString("Unable to set property %s to \"%s\".  Constraining to default \"\"", pszDesc, *strData));
+		strData.Empty();
+	}
+}
 
 
 
@@ -841,15 +841,15 @@ void TProperty_DropIDList::SerializeItem(TArchive& aArchive, int& nData) // FUNC
 
 
 
-// STUB: SHH 0x100ee4e0 ?ConstrainItemData@TProperty_DropIDList@@MAEXPAXAAH@Z
-
-
-
-
-
-
-
-
+void TProperty_DropIDList::ConstrainItemData(void* aPropertyDataPtr, int& nData) // STUB: SHH 0x100ee4e0 // MathMin/MathMax tie branch in StdMathInclude.h differs from other units.
+{
+	if (nData < 0 || nData > dChoose.Length() - 1)
+	{
+		int nPrev = nData;
+		nData = MathRange(0, nData, dChoose.Length() - 1);
+		Warning(WARNING_LevelDesign, TString("Unable to set property %s to index %d.  Constraining to index %d : \"%s\"", pszDesc, nPrev, nData, dChoose[nData].ToCharPtr()));
+	}
+}
 
 
 
@@ -916,31 +916,31 @@ TString TProperty_StringDropIDList::GetString(void* const pCurrent, short nArray
 
 
 
-// STUB: SHH 0x100ee890 ?ConstrainItemData@TProperty_StringDropIDList@@MAEXPAXAAUTIDString@@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TProperty_StringDropIDList::ConstrainItemData(void* aPropertyDataPtr, TIDString& strData) // FUNCTION: SHH 0x100ee890
+{
+	if (!dChoose.IsEmpty())
+	{
+		bool bFound = false;
+		for (int ii = 0, iTotal = dChoose.Length(); ii < iTotal; ++ii)
+		{
+			if (!StrCmp(dChoose[ii].ToCharPtr(), strData.ToCharPtr()))
+			{
+				bFound = true;
+				break;
+			}
+		}
+		if (!bFound)
+		{
+			Warning(WARNING_LevelDesign, TString("Unable to set %s property to \"%s\".  Constraining to default \"%s\"", pszDesc, strData.ToCharPtr(), dChoose[0].ToCharPtr()));
+			strData = dChoose[0];
+		}
+	}
+	else
+	{
+		Warning(WARNING_LevelDesign, TString("Unable to set property %s to \"%s\".  Constraining to default \"\"", pszDesc, strData.ToCharPtr()));
+		strData = TIDString("");
+	}
+}
 
 
 
@@ -999,31 +999,31 @@ TString TProperty_DynamicDropIDStrList::GetString(void* const pCurrent, short nA
 
 
 
-// STUB: SHH 0x100eecd0 ?ConstrainItemData@TProperty_DynamicDropIDStrList@@MAEXPAXAAUTIDString@@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TProperty_DynamicDropIDStrList::ConstrainItemData(void* aPropertyDataPtr, TIDString& strData) // FUNCTION: SHH 0x100eecd0
+{
+	if (m_pDropIDStrArray && !m_pDropIDStrArray->IsEmpty())
+	{
+		bool bFound = false;
+		for (int ii = 0, iTotal = m_pDropIDStrArray->Length(); ii < iTotal; ++ii)
+		{
+			if (!StrCmp(m_pDropIDStrArray->At(ii).ToCharPtr(), strData.ToCharPtr()))
+			{
+				bFound = true;
+				break;
+			}
+		}
+		if (!bFound)
+		{
+			Warning(WARNING_LevelDesign, TString("Unable to set %s property to \"%s\".  Constraining to default \"%s\"", pszDesc, strData.ToCharPtr(), m_pDropIDStrArray->At(0).ToCharPtr()));
+			strData = m_pDropIDStrArray->At(0);
+		}
+	}
+	else
+	{
+		Warning(WARNING_LevelDesign, TString("Unable to set property %s to \"%s\".  Constraining to default \"\"", pszDesc, strData.ToCharPtr()));
+		strData = TIDString("");
+	}
+}
 
 
 
@@ -1087,32 +1087,32 @@ TString TProperty_DataDropIDStrList::GetString(void* const pCurrent, short nArra
 
 
 
-// STUB: SHH 0x100ef140 ?ConstrainItemData@TProperty_DataDropIDStrList@@MAEXPAXAAUTIDString@@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TProperty_DataDropIDStrList::ConstrainItemData(void* aPropertyDataPtr, TIDString& strData) // FUNCTION: SHH 0x100ef140
+{
+	const TDropIDStrArray* pDropIDStrArray = GetDropIDStrArray(aPropertyDataPtr);
+	if (pDropIDStrArray && !pDropIDStrArray->IsEmpty())
+	{
+		bool bFound = false;
+		for (int ii = 0, iTotal = pDropIDStrArray->Length(); ii < iTotal; ++ii)
+		{
+			if (!StrCmp(pDropIDStrArray->At(ii).ToCharPtr(), strData.ToCharPtr()))
+			{
+				bFound = true;
+				break;
+			}
+		}
+		if (!bFound)
+		{
+			Warning(WARNING_LevelDesign, TString("Unable to set %s property to \"%s\".  Constraining to default \"%s\"", pszDesc, strData.ToCharPtr(), pDropIDStrArray->At(0).ToCharPtr()));
+			strData = pDropIDStrArray->At(0);
+		}
+	}
+	else
+	{
+		Warning(WARNING_LevelDesign, TString("Unable to set property %s to \"%s\".  Constraining to default \"\"", pszDesc, strData.ToCharPtr()));
+		strData = TIDString("");
+	}
+}
 
 
 
@@ -1163,31 +1163,31 @@ TString TProperty_DynamicDropList::GetString(void* const pCurrent, short nArrayI
 	return GetValue(pCurrent, nArrayIndex);
 }
 
-// STUB: SHH 0x100ef500 ?ConstrainItemData@TProperty_DynamicDropList@@MAEXPAXAAUTString@@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TProperty_DynamicDropList::ConstrainItemData(void* aPropertyDataPtr, TString& strData) // FUNCTION: SHH 0x100ef500
+{
+	if (m_pDropStringArray && !m_pDropStringArray->IsEmpty())
+	{
+		bool bFound = false;
+		for (int ii = 0, iTotal = m_pDropStringArray->Length(); ii < iTotal; ++ii)
+		{
+			if (!StrCmp(*m_pDropStringArray->At(ii), *strData))
+			{
+				bFound = true;
+				break;
+			}
+		}
+		if (!bFound)
+		{
+			Warning(WARNING_LevelDesign, TString("Unable to set %s property to \"%s\".  Constraining to default \"%s\"", pszDesc, *strData, *m_pDropStringArray->At(0)));
+			strData = m_pDropStringArray->At(0);
+		}
+	}
+	else
+	{
+		Warning(WARNING_LevelDesign, TString("Unable to set property %s to \"%s\".  Constraining to default \"\"", pszDesc, *strData));
+		strData.Empty();
+	}
+}
 
 
 
@@ -1240,32 +1240,32 @@ TString TProperty_DataDropList::GetString(void* const pCurrent, short nArrayInde
 	return GetValue(pCurrent, nArrayIndex);
 }
 
-// STUB: SHH 0x100ef8c0 ?ConstrainItemData@TProperty_DataDropList@@MAEXPAXAAUTString@@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TProperty_DataDropList::ConstrainItemData(void* aPropertyDataPtr, TString& strData) // FUNCTION: SHH 0x100ef8c0
+{
+	const TDropStringArray* pDropStringArray = GetDropStringArray(aPropertyDataPtr);
+	if (pDropStringArray && !pDropStringArray->IsEmpty())
+	{
+		bool bFound = false;
+		for (int ii = 0, iTotal = pDropStringArray->Length(); ii < iTotal; ++ii)
+		{
+			if (!StrCmp(*pDropStringArray->At(ii), *strData))
+			{
+				bFound = true;
+				break;
+			}
+		}
+		if (!bFound)
+		{
+			Warning(WARNING_LevelDesign, TString("Unable to set %s property to \"%s\".  Constraining to default \"%s\"", pszDesc, *strData, *pDropStringArray->At(0)));
+			strData = pDropStringArray->At(0);
+		}
+	}
+	else
+	{
+		Warning(WARNING_LevelDesign, TString("Unable to set property %s to \"%s\".  Constraining to default \"\"", pszDesc, *strData));
+		strData.Empty();
+	}
+}
 
 
 
@@ -1359,18 +1359,18 @@ bool TProperty_FilterGroupInterface::IsEqualItem(void* aPropertyDataPtr, TProper
 	return bIsEqual;
 }
 
-// STUB: SHH 0x100eff40 ?Constrain@TProperty_FilterGroupInterface@@MAEXPAXF@Z
-
-
-
-
-
-
-
-
-
-
-
+void TProperty_FilterGroupInterface::Constrain(void* aPropertyDataPtr, short nArrayIndex) // STUB: SHH 0x100eff40 // MathMin/MathMax tie branch in StdMathInclude.h differs from other units.
+{
+	int nData = GetFilterIndex(aPropertyDataPtr, nArrayIndex);
+	if (nData < 0 || nData > m_aDropStringArray.Length() - 1)
+	{
+		int nPrev = nData;
+		nData = MathRange(0, nData, m_aDropStringArray.Length() - 1);
+		SetFilterIndex(nData, aPropertyDataPtr, nArrayIndex);
+		Warning(WARNING_LevelDesign, TString("Unable to set property %s to index %d.  Constraining to %d : \"%s\"", pszDesc, nPrev, nData, *m_aDropStringArray[nData])); // Original bug: dereferences const char*.
+	}
+	TProperty_Group::Constrain(aPropertyDataPtr, nArrayIndex);
+}
 
 
 
@@ -1730,49 +1730,49 @@ int TProperty_Controller::GetValue(void* const aPropertyDataPtr, short nArrayInd
 
 
 
-// STUB: SHH 0x100f1510 ?SetValue@TProperty_Controller@@UAEXPAXABHF@Z
+void TProperty_Controller::SetValue(void* aPropertyDataPtr, const int& nValue, short nArrayIndex) // FUNCTION: SHH 0x100f1510
+{
+	ASSERT(dControllerHandlers.Length());
+	TControllerInterface<int, void>& aController = GetController(aPropertyDataPtr, nArrayIndex);
 
+	if (aController.m_pData)
+	{
+		dControllerHandlers[aController.m_nTrait].aDestructor(aController.m_pData);
+		aController.m_pData = 0;
+	}
 
+	aController.m_nTrait = nValue;
 
+	if (aController.m_nTrait < 0 || aController.m_nTrait >= dControllerHandlers.Length())
+	{
+		Warning(WARNING_LevelDesign, TString("Unable to set %s property to index %d.  Constraining to default index 0", pszDesc, aController.m_nTrait));
+		aController.m_nTrait = 0;
+	}
 
+	if (dControllerHandlers[aController.m_nTrait].aConstructor)
+	{
+		aController.m_pData = dControllerHandlers[aController.m_nTrait].aConstructor();
+	}
+}
 
+void TProperty_Controller::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x100f1700
+{
+	CRASH_TRACE(); CRASH_TRACE_LABEL(*strValue);
 
+	int nValue = -1;
 
+	for (int ii = 0, iTotal = dDesc.Length(); ii < iTotal; ++ii)
+	{
+		if (!StrCmp(dDesc[ii], *strValue))
+		{
+			nValue = ii;
+			break;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x100f1700 ?SetString@TProperty_Controller@@UAEXABUTString@@QAXF@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	SetValue(aPropertyDataPtr, nValue, nArrayIndex);
+	Constrain(aPropertyDataPtr, nArrayIndex);
+}
 
 TString TProperty_Controller::GetString(void* const pCurrent, short nArrayIndex) const // FUNCTION: SHH 0x100f1850
 {
@@ -1780,215 +1780,215 @@ TString TProperty_Controller::GetString(void* const pCurrent, short nArrayIndex)
 	return TString(nIndex != -1 ? dDesc[nIndex] : "{ Undefined }");
 }
 
-// STUB: SHH 0x100f18c0 ?IsEqualItem@TProperty_Controller@@MAE_NPAXPAUTProperty@@00F@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x100f1a50 ?SerializeList@TProperty_Controller@@MAEXAAUTArchive@@PAX1@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x100f1bb0 ?UpdateRefLinks@TProperty_Controller@@UAEXQAXAAU?$THash@PAE@@H@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x100f1c80 ?IsRef@TProperty_Controller@@UAE_NQAXPAEH@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x100f1d70 ?UpdateRef@TProperty_Controller@@UAEXQAXPAE1H@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x100f1e40 ?AccumulateRef@TProperty_Controller@@UAEXQAXAAU?$TArray@PAE@@H@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x100f1f10 ?SerializeItem@TProperty_Controller@@MAEXAAUTArchive@@PAX1F@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TProperty_Controller::IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x100f18c0
+{
+	bool bReturn = false;
+	TProperty_Controller* pPropertyController2 = rtti_cast<TProperty_Controller>(pProperty2);
+	TControllerInterface<int, void>* pController = GetSafeControllerPtr(aPropertyDataPtr, nArrayIndex);
+	TControllerInterface<int, void>* pController2 = pPropertyController2->GetSafeControllerPtr(aPropertyDataPtr2, nArrayIndex);
+	if (pController == pController2)
+	{
+		bReturn = true;
+	}
+	else if (pController && pController2 && pController->m_nTrait == pController2->m_nTrait)
+	{
+		TProperty_Group* pPropertyGroup = dChild[pController->m_nTrait];
+		TProperty_Group* pPropertyGroup2 = pPropertyController2->dChild[pController2->m_nTrait];
+		if (!pPropertyGroup && !pPropertyGroup2)
+		{
+			bReturn = true;
+		}
+		else if (pPropertyGroup && pPropertyGroup2 && pPropertyGroup->dChild.Length() == pPropertyGroup2->dChild.Length())
+		{
+			void* aGroupPropertyDataPtr = GetPropertyDataPtrForChildGroup(aPropertyDataPtr, nArrayIndex);
+			void* aGroupPropertyDataPtr2 = pPropertyController2->GetPropertyDataPtrForChildGroup(aPropertyDataPtr2, nArrayIndex);
+			void* aGroupPropertyDataPtrDefault = GetPropertyDataPtrForChildGroup(aPropertyDataPtrDefault, nArrayIndex);
+			if (pPropertyGroup->IsEqual(aGroupPropertyDataPtr, pPropertyGroup2, aGroupPropertyDataPtr2, aGroupPropertyDataPtrDefault, -1))
+			{
+				bReturn = true;
+			}
+		}
+	}
+	return bReturn;
+}
+
+void TProperty_Controller::SerializeList(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault) // FUNCTION: SHH 0x100f1a50
+{
+	int nLength = GetListLength(aPropertyDataPtr);
+	aArchive << nLength;
+	if (aArchive.IsReading())
+	{
+		for (int ii = GetListLength(aPropertyDataPtr) - 1; ii >= 0; --ii)
+		{
+			SetValue(aPropertyDataPtr, -1, (short)ii);
+		}
+		GetList(aPropertyDataPtr).Clear();
+		GetList(aPropertyDataPtr).SetLength(nLength, TControllerInterface<int, void>());
+	}
+	for (int ii = 0; ii < nLength; ++ii)
+	{
+		SerializeItem(aArchive, aPropertyDataPtr, aPropertyDataPtrDefault, (short)ii);
+	}
+}
+
+void TProperty_Controller::UpdateRefLinks(void* const aPropertyDataPtr, THash<unsigned char *>& aHash, int nRefType) // FUNCTION: SHH 0x100f1bb0
+{
+	for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ++ii)
+	{
+		TControllerInterface<int, void>& aController = GetController(aPropertyDataPtr, (short)ii);
+		TProperty_Group* pPropertyGroup = dChild[aController.GetTrait()];
+		if (pPropertyGroup && pPropertyGroup->dChild.Length())
+		{
+			pPropertyGroup->UpdateRefLinks(aController.GetData(), aHash, nRefType);
+		}
+	}
+}
+
+bool TProperty_Controller::IsRef(void* const aPropertyDataPtr, unsigned char* nRef, int nRefType) // FUNCTION: SHH 0x100f1c80
+{
+	bool bReturn = false;
+	for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ++ii)
+	{
+		TControllerInterface<int, void>& aController = GetController(aPropertyDataPtr, (short)ii);
+		TProperty_Group* pPropertyGroup = dChild[aController.GetTrait()];
+		if (pPropertyGroup && pPropertyGroup->dChild.Length())
+		{
+			if (pPropertyGroup->IsRef(aController.GetData(), nRef, nRefType))
+			{
+				bReturn = true;
+				break;
+			}
+		}
+	}
+	return bReturn;
+}
+
+void TProperty_Controller::UpdateRef(void* const aPropertyDataPtr, unsigned char* nRefOld, unsigned char* nRefNew, int nRefType) // FUNCTION: SHH 0x100f1d70
+{
+	for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ++ii)
+	{
+		TControllerInterface<int, void>& aController = GetController(aPropertyDataPtr, (short)ii);
+		TProperty_Group* pPropertyGroup = dChild[aController.GetTrait()];
+		if (pPropertyGroup && pPropertyGroup->dChild.Length())
+		{
+			pPropertyGroup->UpdateRef(aController.GetData(), nRefOld, nRefNew, nRefType);
+		}
+	}
+}
+
+void TProperty_Controller::AccumulateRef(void* const aPropertyDataPtr, TArray<unsigned char *>& aRefArray, int nRefType) // FUNCTION: SHH 0x100f1e40
+{
+	for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ++ii)
+	{
+		TControllerInterface<int, void>& aController = GetController(aPropertyDataPtr, (short)ii);
+		TProperty_Group* pPropertyGroup = dChild[aController.GetTrait()];
+		if (pPropertyGroup && pPropertyGroup->dChild.Length())
+		{
+			pPropertyGroup->AccumulateRef(aController.GetData(), aRefArray, nRefType);
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TProperty_Controller::SerializeItem(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x100f1f10
+{
+	CRASH_TRACE(); CRASH_TRACE_LABEL(pszDesc);
+
+	TControllerInterface<int, void>& aController = GetController(aPropertyDataPtr, nArrayIndex);
+
+	bool bContinue = true;
+
+	if (aArchive.IsReading())
+	{
+		TString strType;
+
+		aArchive << strType;
+
+		CRASH_TRACE(); CRASH_TRACE_LABEL(*strType);
+
+		if (aController.m_pData)
+		{
+			ASSERTMSG(aController.m_nTrait != -1, TString("Property controller trait equal to -1, but data is not null.  strType = %s, m_pData = %p", *strType, aController.m_pData));
+			dControllerHandlers[aController.m_nTrait].aDestructor(aController.m_pData);
+			aController.m_pData = 0;
+		}
+
+		aController.m_nTrait = -1;
+
+		for (int ii = 0, iTotal = dDesc.Length(); ii < iTotal; ++ii)
+		{
+			if (!StrCmp(dDesc[ii], *strType))
+			{
+				aController.m_nTrait = ii;
+				break;
+			}
+		}
+
+		if (aController.m_nTrait < 0)
+		{
+			if (dDesc.IsEmpty())
+			{
+				Warning(WARNING_LevelDesign, TString("Unable to set %s property to \"%s\".  Constraining to default \"\"", pszDesc, *strType));
+			}
+			else
+			{
+				Warning(WARNING_LevelDesign, TString("Unable to set %s property to \"%s\".  Constraining to default \"%s\"", pszDesc, *strType, dDesc[0]));
+			}
+			aController.m_nTrait = 0;
+			bContinue = false;
+		}
+
+		int nPos = aArchive.Pos();
+		nPos = aArchive.SizePush() - nPos;
+		if (nPos <= 4)
+		{
+			bContinue = false;
+		}
+	}
+	else
+	{
+		TString strTemp(aController.m_nTrait != -1 ? dDesc[aController.m_nTrait] : "{ Undefined }");
+		aArchive << strTemp;
+		aArchive.SizePush();
+	}
+
+	if (aController.m_nTrait != -1)
+	{
+		TProperty_Group* pPropertyGroup = dChild[aController.m_nTrait];
+		if (pPropertyGroup && pPropertyGroup->dChild.Length())
+		{
+			if (aArchive.IsReading())
+			{
+				aController.m_pData = dControllerHandlers[aController.m_nTrait].aConstructor ? dControllerHandlers[aController.m_nTrait].aConstructor() : 0;
+			}
+			if (bContinue)
+			{
+				TControllerInterface<int, void>* pControllerDefault = GetSafeControllerPtr(aPropertyDataPtrDefault, nArrayIndex);
+				void* aGroupPropertyDataPtr = GetPropertyDataPtrForChildGroup(aPropertyDataPtr, nArrayIndex);
+				void* aGroupPropertyDataPtrDefault = (pControllerDefault && aController.m_nTrait == pControllerDefault->m_nTrait) ? GetPropertyDataPtrForChildGroup(aPropertyDataPtrDefault, nArrayIndex) : 0;
+				pPropertyGroup->SerializeProperty(aArchive, aGroupPropertyDataPtr, aGroupPropertyDataPtrDefault, -1);
+			}
+		}
+		else if (aArchive.IsReading())
+		{
+			aController.m_pData = 0;
+		}
+	}
+	aArchive.SizePop();
+}
 
 
 
