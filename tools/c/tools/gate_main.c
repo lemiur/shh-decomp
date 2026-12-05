@@ -26,6 +26,7 @@ int main(int argc, char **argv)
     }
     Project p;
     project_load(&p);
+    p.lock_orig_root = true; // the authority compiles at the original paths themselves
     char *cmd = xsprintf("git -C \"%s\" status --porcelain -- src include config tools", p.root);
     int code;
     char *st = run_capture(cmd, NULL, &code);

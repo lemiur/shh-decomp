@@ -68,10 +68,10 @@ void list_files(const char *dir, const char *const *suffixes, size_t nsuffixes, 
 char *sha256_hex(const void *data, size_t size);
 
 // Runs a command line (CreateProcess). stdout and stderr go to out_path when it is not NULL, else they are
-// inherited. env_path, when not NULL, replaces PATH; env_include and env_lib likewise replace INCLUDE and LIB.
+// inherited; err_path, when not NULL (it needs an out_path), takes stderr instead. env_path, when not NULL, replaces PATH; env_include and env_lib likewise replace INCLUDE and LIB.
 // Returns the exit code, or -1 when the process could not start.
-int run_process(const char *cmdline, const char *cwd, const char *out_path, const char *env_path,
-                const char *env_include, const char *env_lib);
+int run_process(const char *cmdline, const char *cwd, const char *out_path, const char *err_path,
+                const char *env_path, const char *env_include, const char *env_lib);
 // Runs a command and captures its stdout (stderr discarded) into a malloc'd string.
 char *run_capture(const char *cmdline, const char *cwd, int *exit_code);
 

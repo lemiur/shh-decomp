@@ -1,5 +1,7 @@
 #include "symbolpair.h"
+#include "project.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 static void expect(bool ok, const char *message)
@@ -65,12 +67,38 @@ static void check_path(const char *path)
     if (!found) die("%s: missing retail __FILE__ spelling %s", path, expected);
 }
 
+static void check_checkout_id(void)
+{
+    static const struct { const char *text, *want; } cases[] = {
+        {"c:\\slayer\\w\\0a1b\\PC\\a.h c:\\slayer\\w\\0a1b\\pc", "c:\\slayer\\PC\\a.h c:\\slayer\\pc"},
+        {"#line 1 \"c:\\\\slayer\\\\w\\\\0a1b\\\\PC\\\\GO.cpp\"\n", "#line 1 \"c:\\\\slayer\\\\PC\\\\GO.cpp\"\n"},
+        {"L\"c:\\\\slayer\\\\W\\\\0A1B\\\\pc\\\\x\"", "L\"c:\\\\slayer\\\\pc\\\\x\""},
+        {"slayer\\\\\\\\w\\\\\\\\0a1b\\\\\\\\PC", "slayer\\\\\\\\PC"},
+        {"\\w\\0a1c\\b \\w0a1b\\ w\\0a1b\\ \\w\\0a1b", "\\w\\0a1c\\b \\w0a1b\\ w\\0a1b\\ \\w\\0a1b"},
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        char *text = xstrdup(cases[i].text);
+        size_t size = strlen(text);
+        strip_checkout_id(text, &size, "0a1b");
+        if (strcmp(text, cases[i].want) || size != strlen(text)) die("checkout id: %s became %s", cases[i].text, text);
+        free(text);
+    }
+}
+
 int main(int argc, char **argv)
 {
     set_tool_name("shh_tool_tests");
     if (argc < 2) die("usage: shh_tool_tests <StdFilePC object>...");
     check_symbol_pairs();
     puts("ok    anonymous-namespace pairing requires a unique name in both objects");
+    check_checkout_id();
+    puts("ok    the checkout's junction id is removed from compiler text");
+    const char *unit = "c:/slayer/PC/Slayer/Standard/StdIDString.cpp";
+    char *text = path_hashed_like("e:/checkout/build/match/run-1/x-", "BUILDER", unit);
+    expect(anonymous_hash("BUILDER", text) == anonymous_hash("BUILDER", unit),
+           "the preprocessed text's path does not hash like the unit's");
+    free(text);
+    puts("ok    the preprocessed text keeps the unit's anonymous-namespace hash");
     for (int i = 1; i < argc; i++) check_path(argv[i]);
     puts("ok    StdFilePC objects contain the retail __FILE__ spelling");
     return 0;

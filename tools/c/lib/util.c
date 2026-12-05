@@ -365,30 +365,36 @@ static char *make_env(const char *path, const char *include, const char *lib)
     return out;
 }
 
-int run_process(const char *cmdline, const char *cwd, const char *out_path, const char *env_path,
-                const char *env_include, const char *env_lib)
+int run_process(const char *cmdline, const char *cwd, const char *out_path, const char *err_path,
+                const char *env_path, const char *env_include, const char *env_lib)
 {
     STARTUPINFOEXA si = {{sizeof(STARTUPINFOA)}};
     PROCESS_INFORMATION pi;
-    HANDLE hout = NULL, inherit[2];
+    HANDLE hout = NULL, herr = NULL, inherit[3];
     LPPROC_THREAD_ATTRIBUTE_LIST attrs = NULL;
     SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
     if (out_path) {
         hout = CreateFileA(out_path, GENERIC_WRITE, FILE_SHARE_READ, &sa, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
         if (hout == INVALID_HANDLE_VALUE) die("cannot create %s", out_path);
+        if (err_path) {
+            herr = CreateFileA(err_path, GENERIC_WRITE, FILE_SHARE_READ, &sa, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+            if (herr == INVALID_HANDLE_VALUE) die("cannot create %s", err_path);
+        }
         HANDLE hin = CreateFileA("NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &sa, OPEN_EXISTING, 0, NULL);
         si.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
         si.StartupInfo.hStdOutput = hout;
-        si.StartupInfo.hStdError = hout;
+        si.StartupInfo.hStdError = herr ? herr : hout;
         si.StartupInfo.hStdInput = hin;
-        // Only these two: a child started by another thread at the same time must not hold this log open.
+        // Only these: a child started by another thread at the same time must not hold this log open.
         inherit[0] = hout;
         inherit[1] = hin;
+        inherit[2] = herr;
         SIZE_T size = 0;
         InitializeProcThreadAttributeList(NULL, 1, 0, &size);
         attrs = xmalloc(size);
         if (!InitializeProcThreadAttributeList(attrs, 1, 0, &size) ||
-            !UpdateProcThreadAttribute(attrs, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inherit, sizeof(inherit), NULL, NULL))
+            !UpdateProcThreadAttribute(attrs, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inherit,
+                                       (herr ? 3 : 2) * sizeof(HANDLE), NULL, NULL))
             die("cannot limit the handles of a child process");
         si.lpAttributeList = attrs;
         si.StartupInfo.cb = sizeof(si);
@@ -406,6 +412,7 @@ int run_process(const char *cmdline, const char *cwd, const char *out_path, cons
     }
     if (!ok) {
         if (hout) CloseHandle(hout);
+        if (herr) CloseHandle(herr);
         return -1;
     }
     WaitForSingleObject(pi.hProcess, INFINITE);
@@ -414,6 +421,7 @@ int run_process(const char *cmdline, const char *cwd, const char *out_path, cons
     CloseHandle(pi.hProcess);
     CloseHandle(pi.hThread);
     if (hout) CloseHandle(hout);
+    if (herr) CloseHandle(herr);
     return (int)code;
 }
 
@@ -422,7 +430,7 @@ char *run_capture(const char *cmdline, const char *cwd, int *exit_code)
     char tmpdir[MAX_PATH], tmp[MAX_PATH];
     GetTempPathA(MAX_PATH, tmpdir);
     GetTempFileNameA(tmpdir, "shh", 0, tmp);
-    int code = run_process(cmdline, cwd, tmp, NULL, NULL, NULL);
+    int code = run_process(cmdline, cwd, tmp, NULL, NULL, NULL, NULL);
     if (exit_code) *exit_code = code;
     size_t n;
     char *s = (char *)read_file(tmp, &n);

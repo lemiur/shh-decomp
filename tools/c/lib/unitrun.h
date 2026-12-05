@@ -32,7 +32,7 @@ typedef struct {
     const char *extra_flags;
     bool skip_unit_flags;   // drop each unit's "// flags:" line (a flag sweep that replaces it)
     bool reuse;             // take the object an earlier run left in build_dir when the unit, every file it included
-                            // and the flags are unchanged: no compile, and no wait for the original build paths. A new
+                            // and the flags are unchanged. A new
                             // header that an earlier include directory now provides goes unnoticed, so nothing that
                             // banks a result (gate, report) sets it. Needs work_dir.
 } RunContext;
@@ -60,7 +60,7 @@ void unit_run_jobs(UnitJob *jobs, size_t n, int threads);
 int cpu_count(void);
 
 // For a tool that reports its units in order: compiles up to UNIT_WINDOW units from `first` on, on every processor,
-// with only that window's objects in memory. A run holds the lock on the original build paths until it exits, so a
-// parallel compile also shortens the wait of every other checkout's tools.
+// with only that window's objects in memory. A gate run holds the lock on the original build paths until it exits, so
+// a parallel compile also shortens the wait of every other gate.
 enum { UNIT_WINDOW = 96 };
 void unit_run_window(RunContext *c, const StrVec *units, size_t first, UnitRun *out);

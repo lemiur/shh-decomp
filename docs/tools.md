@@ -67,7 +67,7 @@ changed. Scripts use `--get` instead of working the paths out themselves (`tests
 
 ### Original unit paths
 
-Units under `src` compile through the junction at `orig_root`. When the original build passed a unit to `cl` with
+Units under `src` compile at their path below `orig_root` (AGENTS.md, "Original build paths"). When the original build passed a unit to `cl` with
 different case, put `// path: <path below src>` on its own line in the first 40 lines, alongside any
 `// flags:` directive. For example, `src\Slayer\StdOS\PC\StdFilePC.cpp` uses
 `// path: Slayer\StdOS\Pc\StdFilePC.cpp`. Use the existing path with backslashes and the original case.
@@ -121,12 +121,11 @@ Exit status: 1 when a unit fails to compile (its log is printed) or when `--diff
 
 **Concurrent runs.** `match`, `sweep`, `vtables`, `layout` and `report` compile in `build\<tool>\run-<pid>` and
 rename the object and log onto the usual names when done, so several runs on one checkout don't collide. A killed
-run's folder is removed by the next run. Runs on `src` units still wait for each other on the junction lock
-(AGENTS.md, "Original build paths"); only scratch units run truly in parallel. `gate` builds into `build\gate`.
-`match`, `vtables` and `gate` compile their units on every processor, so a run over many units holds that lock
-only briefly. `match` and `vtables` also reuse an earlier run's object while the unit, every file it included and
-the flags are unchanged; a run that finds all its objects that way never takes the lock. `match --fresh` compiles
-everything (needed only when a new header now hides one found in a later include directory).
+run's folder is removed by the next run. Runs on different checkouts don't wait for each other either. Only `gate`
+does: it builds into `build\gate` under the junction lock (AGENTS.md, "Original build paths"). `match`, `vtables` and
+`gate` compile their units on every processor. `match` and `vtables` also reuse an earlier run's object while the
+unit, every file it included and the flags are unchanged. `match --fresh` compiles everything (needed only when a new
+header now hides one found in a later include directory). Compiler logs name files by their paths in the checkout.
 
 **File-static functions.** The map lists no statics, so a static is claimed with its name after the VA:
 `// FUNCTION: SHH 0x10099080 static STD_UNIQUEID_MD4::Permute` (or `STUB`). The name is the decorated name, the

@@ -128,8 +128,8 @@ static void dep_write(const RunContext *c, const char *src, const char *obj_path
 {
     char *log = (char *)read_file(log_path, NULL);
     if (!log) return;
-    size_t len = strlen(log), root = strlen(c->p->orig_root), kept = 0;
-    char *key = dep_key(c), *src_root = project_path(c->p, "src"), stamp[48];
+    size_t len = strlen(log), kept = 0;
+    char *key = dep_key(c), stamp[48];
     uint64_t when = 0;
     bool ok = compiled && file_stamp(obj_path, stamp, sizeof(stamp), NULL);
     char *dep = ok ? xsprintf("%s\n%s|object\n", key, stamp) : xstrdup("");
@@ -144,11 +144,7 @@ static void dep_write(const RunContext *c, const char *src, const char *obj_path
             memcpy(line, s, n);
             line[n] = 0;
             char *path = trim(line + sizeof(k_include_note) - 1);
-            // cl saw the checkout through the junction, which may point elsewhere by the next run.
-            char *real = root && !_strnicmp(path, c->p->orig_root, root) ? xsprintf("%s%s", src_root, path + root)
-                                                                         : xstrdup(path);
-            if (!strmap_get(&seen, real, NULL)) { strmap_put(&seen, real, 1); VEC_PUSH(files, real); }
-            else free(real);
+            if (!strmap_get(&seen, path, NULL)) { strmap_put(&seen, path, 1); VEC_PUSH(files, xstrdup(path)); }
             free(line);
         } else {
             memmove(log + kept, s, n);
@@ -171,7 +167,6 @@ static void dep_write(const RunContext *c, const char *src, const char *obj_path
     VEC_FREE(files);
     strmap_free(&seen);
     free(dep);
-    free(src_root);
     free(key);
     free(log);
 }

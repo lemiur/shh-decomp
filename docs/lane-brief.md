@@ -13,8 +13,8 @@ when a function is stuck. Also read `docs/tools.md` and `docs/pdb-tool.md`.
 - Before running any tool, set `TMP` and `TEMP` to `{SLOT}\build\tmp`.
 - The retail files and the X360 PDB are read from the main checkout's inputs (read-only):
   `build\tools\doctor.exe --get retail_dir` and `build\tools\doctor.exe --get x360_pdb` print where they are.
-- Two other lanes run at the same time in other slots. Tool runs on `src` units wait for each other on the
-  junction lock; that is expected.
+- Two other lanes run at the same time in other slots. Only `gate` runs wait for each other, on the junction lock;
+  that is expected.
 - Don't create or edit `config\local.tsv`: the slot uses the main checkout's (or the environment's DXSDK_DIR) for the DirectX SDK headers. Every header your units include must be under `src\`; a header kept under `build\` makes the tree compile only in your slot.
 - Throw-away scripts go under `build\` only. Don't add Python, or any other tooling, to the repository.
 
