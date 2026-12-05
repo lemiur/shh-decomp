@@ -324,7 +324,7 @@ _UI::TUITextScreenItem::TUITextScreenItem(_UI::TUIScreenItem* pParent, _UI::TUIS
 {
 }
 
-void _UI::TUITextScreenItem::SetText(TIDString textTag) // STUB: SHH 0x107fb9d0
+void _UI::TUITextScreenItem::SetText(TIDString textTag) // FUNCTION: SHH 0x107fb9d0
 {
 	m_textTag = textTag;
 	m_pText = IStandard->base.pIF->pStringTable->GetLocalText(textTag, 0).UnicodeString();
@@ -538,7 +538,7 @@ void _UI::TUINonLocalizedTextScreenItem::GetOptions(TOptionsList& aOptionsList) 
 	aOptionsList.Opt_AddString("Text", m_text, 0);
 }
 
-void _UI::TUINonLocalizedTextScreenItem::SetNonLocalizedText(TString text) // STUB: SHH 0x107fceb0
+void _UI::TUINonLocalizedTextScreenItem::SetNonLocalizedText(TString text) // FUNCTION: SHH 0x107fceb0
 {
 	m_nonLocalizedText.Clear();
 	m_nonLocalizedText.AppendText(*text);
