@@ -1151,7 +1151,7 @@ TAssetTree::TAssetGroup::~TAssetGroup() // FUNCTION: SHH 0x10bd4c90
 
 
 
-void TScanContext::LogDuplicate(const TString& duplicate) // STUB: SHH 0x10bd4e60 // Duplicate logging still differs in newline conversion and warning dispatch.
+inline void TScanContext::LogDuplicate(const TString& duplicate) // STUB: SHH 0x10bd4e60 // Duplicate logging still differs in newline conversion and warning dispatch.
 {
 	if (m_DuplicateFile.Length())
 	{

@@ -178,7 +178,7 @@ bool TDirectorItem::UpdateRefLinks(THash<unsigned char *>& aRefLinkHash, int nRe
 
 
 
-		if (m_pObject != reinterpret_cast<IObject*>(-1))
+		if (m_pObject.GetPtr() != reinterpret_cast<IObject*>(-1))
 		{
 			unsigned char* pRef = aRefLinkHash.Find(m_pObject.GetInternalData());
 

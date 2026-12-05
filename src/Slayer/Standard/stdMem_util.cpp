@@ -67,7 +67,7 @@ void TSystemMemoryTracker::CreateFreeBlocks() // FUNCTION: SHH 0x100fc150
 	}
 	pNodes[SYSTEM_MEMORY_NODES_PER_BLOCK - 1].m_pListNext = 0;
 }
-void TSystemMemoryTracker::Init() // STUB: SHH 0x100fc0d0 // Open. The hash initialization agrees, but the retail stack frame is larger.
+inline void TSystemMemoryTracker::Init() // STUB: SHH 0x100fc0d0 // Open. The hash initialization agrees, but the retail stack frame is larger.
 {
 	m_initialized = true;
 	m_nAllocated = 0;
@@ -145,7 +145,7 @@ void TSystemMemoryTracker::LogGroup(const TMemoryGroup, bool) // STUB: SHH 0x100
 
 
 }
-void TSystemMemoryTracker::Allocate(unsigned int size, void* pBuffer) // STUB: SHH 0x100fc7a0 // Open. The tracking path still differs in its bucket and reentry checks.
+inline void TSystemMemoryTracker::Allocate(unsigned int size, void* pBuffer) // STUB: SHH 0x100fc7a0 // Open. The tracking path still differs in its bucket and reentry checks.
 {
 	if (!m_initialized)
 		Init();

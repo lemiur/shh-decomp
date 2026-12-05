@@ -804,7 +804,7 @@ void TSpecialFXXMLPreCacher::TWeatherTextures::XML_Serialize(TXMLPropertyFormatt
 
 
 
-TSpecialFXXMLPreCacher::TWeatherTextures* TSpecialFXXMLPreCacher::TController::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x101ea950 // Verify the weather record and nested list lifetimes.
+inline TSpecialFXXMLPreCacher::TWeatherTextures* TSpecialFXXMLPreCacher::TController::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x101ea950 // Verify the weather record and nested list lifetimes.
 {
 	if (StrICmp(name, TWeatherTextures::XML_GetName()) == 0)
 	{
@@ -820,7 +820,7 @@ TSpecialFXXMLPreCacher::TWeatherTextures* TSpecialFXXMLPreCacher::TController::o
 }
 
 
-void TSpecialFXXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x101ea390 // Verify the weather list formatter instance.
+inline void TSpecialFXXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x101ea390 // Verify the weather list formatter instance.
 {
 	TArray<TWeatherTextures*> tempArray;
 	f.XML_ElementInstanceList(TController(), tempArray, INT_MAX);

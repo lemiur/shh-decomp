@@ -2292,7 +2292,7 @@ unsigned int CalcLODBit(float inputScale, float& blendScale) // FUNCTION: SHH 0x
 
 }
 
-float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, const float yProj) // STUB: SHH 0x11059860 // The projected sphere calculation is present. The transformed-vector copy needs the original Set overload.
+inline float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, const float yProj) // STUB: SHH 0x11059860 // The projected sphere calculation is present. The transformed-vector copy needs the original Set overload.
 {
 	if (pRenderable->m_lodBitField != static_cast<unsigned int>(-1))
 	{

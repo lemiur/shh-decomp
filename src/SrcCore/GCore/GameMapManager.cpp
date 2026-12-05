@@ -1436,7 +1436,7 @@ const char* TGameDecalsXMLPreCacher::TSurface::XML_GetInstName() const // FUNCTI
 {
 	return XML_GetName();
 }
-void TGameDecalsXMLPreCacher::TSurface::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102039b0
+inline void TGameDecalsXMLPreCacher::TSurface::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102039b0
 {
 	TArray<TString> list;
 	f.XML_ChildValueList("Material", list);
@@ -1505,7 +1505,7 @@ TGameDecalsXMLPreCacher::~TGameDecalsXMLPreCacher() // FUNCTION: SHH 0x101f50c0
 
 
 
-void TProjectilePreCacher::TPrimaryBlast::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10201f70
+inline void TProjectilePreCacher::TPrimaryBlast::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10201f70
 {
 	TString explosionFX;
 	f.XML_Attr("ExplosionFX", explosionFX);
@@ -1520,7 +1520,7 @@ inline void TProjectilePreCacher::TExplosiveInfo::XML_Serialize(TXMLPropertyForm
 	TPrimaryBlast primaryBlast;
 	f.XML_Element("PrimaryBlast", primaryBlast, 0, "id");
 }
-void TProjectilePreCacher::TRoundInformation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10201860
+inline void TProjectilePreCacher::TRoundInformation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10201860
 {
 	TExplosiveInfo explosiveInfo;
 	TString string;
@@ -1592,7 +1592,7 @@ const char* TSurfacePropsPreCacher::TBasePropertyGroupPreCache::THavokFaceProper
 {
 	return XML_GetName();
 }
-void TSurfacePropsPreCacher::TBasePropertyGroupPreCache::THavokFacePropertyPreCache::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10200260
+inline void TSurfacePropsPreCacher::TBasePropertyGroupPreCache::THavokFacePropertyPreCache::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10200260
 {
 	TIDString bulletImpactVFX, shotgunImpactVFX, rifleImpactVFX, laserImpactVFX;
 	f.XML_Attr("bulletImpactVFX", bulletImpactVFX);
@@ -1619,7 +1619,7 @@ void TSurfacePropsPreCacher::TBasePropertyGroupPreCache::THavokFacePropertyPreCa
 
 
 
-TSurfacePropsPreCacher::TBasePropertyGroupPreCache::THavokFacePropertyPreCache* TSurfacePropsPreCacher::TBasePropertyGroupPreCache::TBasePropertyControllerPreCache::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x102001b0 // Verify the allocation and virtual table initialization.
+inline TSurfacePropsPreCacher::TBasePropertyGroupPreCache::THavokFacePropertyPreCache* TSurfacePropsPreCacher::TBasePropertyGroupPreCache::TBasePropertyControllerPreCache::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x102001b0 // Verify the allocation and virtual table initialization.
 {
 	if (StrICmp(name, THavokFacePropertyPreCache::XML_GetName()) == 0)
 	{
@@ -1633,7 +1633,7 @@ inline void TSurfacePropsPreCacher::TBasePropertyGroupPreCache::XML_Serialize(TX
 {
 	f.XML_ElementInstanceList(TBasePropertyControllerPreCache(), tempArray, INT_MAX);
 }
-TSurfacePropsPreCacher::TBasePropertyGroupPreCache* TSurfacePropsPreCacher::TPropertyGroupControllerPreCache::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x101ffdb0
+inline TSurfacePropsPreCacher::TBasePropertyGroupPreCache* TSurfacePropsPreCacher::TPropertyGroupControllerPreCache::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x101ffdb0
 {
 	if (StrICmp(name, TBasePropertyGroupPreCache::XML_GetName()) == 0)
 	{

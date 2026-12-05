@@ -1201,7 +1201,7 @@ void IWeapon::PreCache() // FUNCTION: SHH 0x1043cf90
 
 
 
-void TWeaponXMLPreCacher::TAnimation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1044b850 // The TFileName local is two bytes farther from the frame pointer than in retail.
+inline void TWeaponXMLPreCacher::TAnimation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1044b850 // The TFileName local is two bytes farther from the frame pointer than in retail.
 {
 	f.XML_Attr("Name", m_strAnimName);
 	if (f.XML_IsReading())
@@ -1216,7 +1216,7 @@ void TWeaponXMLPreCacher::TAnimation::XML_Serialize(TXMLPropertyFormatter& f) //
 
 
 
-void TWeaponXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1044b450 // The filename and formatter temporaries still occupy different stack slots.
+inline void TWeaponXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1044b450 // The filename and formatter temporaries still occupy different stack slots.
 {
 	f.XML_Attr("Mesh", m_Mesh);
 

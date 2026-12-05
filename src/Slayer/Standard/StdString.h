@@ -122,14 +122,11 @@ inline bool TString::operator==(const TString& str) const
 {
 	const char* pBuf = GetBufPtr();
 	const char* pSrc = str.GetBufPtr();
-	bool same;
 	if (pBuf == pSrc)
-		same = true;
-	else if (!*pBuf && !*pSrc)
-		same = true;
-	else
-		same = false;
-	return same;
+		return true;
+	if (!*pBuf && !*pSrc)
+		return true;
+	return false;
 }
 
 inline bool TString::operator!=(const TString& str) const

@@ -114,7 +114,7 @@ TIDStringsRegistry::THashNode* TIDStringsRegistry::CreateNode(const char* value,
 
 
 
-const char* TIDStringsRegistry::Insert(const char* value) // STUB: SHH 0x10c954f0 // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body. The collision and string-allocation paths also need verification.
+inline const char* TIDStringsRegistry::Insert(const char* value) // STUB: SHH 0x10c954f0 // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body. The collision and string-allocation paths also need verification.
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
 	ASSERT(value);
@@ -188,7 +188,7 @@ const char* TIDStringsRegistry::Insert(const char* value) // STUB: SHH 0x10c954f
 
 
 
-const char* TIDStringsRegistry::Remove(const char* value) // STUB: SHH 0x10c95c10 // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body. Registry node lifetime also needs verification.
+inline const char* TIDStringsRegistry::Remove(const char* value) // STUB: SHH 0x10c95c10 // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body. Registry node lifetime also needs verification.
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
 	if (!Mem_IsInLevelHeap())
@@ -215,7 +215,7 @@ const char* TIDStringsRegistry::Remove(const char* value) // STUB: SHH 0x10c95c1
 
 
 
-void TIDStringsRegistry::OnMapUnload() // STUB: SHH 0x10c95e90 // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body. Map-unload cleanup scopes and diagnostics also need verification.
+inline void TIDStringsRegistry::OnMapUnload() // STUB: SHH 0x10c95e90 // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body. Map-unload cleanup scopes and diagnostics also need verification.
 {
 	for (unsigned __int64 i = 0; i < divisor; ++i)
 	{

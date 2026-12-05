@@ -344,7 +344,7 @@ TSurfaceEdgePropertyManager* TSurfaceEdgePropertyManager::GetToolInstance() // F
 	return GetInstance();
 }
 
-THavokFaceProperty::THavokFaceProperty(unsigned int type) : TBaseFaceProperty(type) // FUNCTION: SHH 0x108b9570
+inline THavokFaceProperty::THavokFaceProperty(unsigned int type) : TBaseFaceProperty(type) // FUNCTION: SHH 0x108b9570
 {
 }
 

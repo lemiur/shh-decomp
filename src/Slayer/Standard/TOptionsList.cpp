@@ -197,7 +197,7 @@ void TOptionsList::MergeList(TOptionsList& list) // FUNCTION: SHH 0x100bfdb0
 		TOption* pExisting = FindOption(pSource->m_strDescription, false, i);
 		if (pExisting)
 		{
-			bool bDifferent = !(pSource->GetValue() == pExisting->GetValue());
+			bool bDifferent = pSource->GetValue() != pExisting->GetValue();
 			if (bDifferent)
 			{
 				pExisting->SetMultipleValue(true);
