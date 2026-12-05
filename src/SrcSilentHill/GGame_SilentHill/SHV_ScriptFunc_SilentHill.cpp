@@ -118,26 +118,26 @@ enum { CAMERA_COMPONENT_GRAPPLE = 0x20, CAMERA_COMPONENT_ALIGNED_MELEE = 0x15 };
 
 
 
-// STUB: SHH 0x10de4110 ?Score@TSortProspectsStalkStateSHV@@QAEMAAUTGTargetProspect@@@Z // Retail body remains to be reconstructed.
+inline float TSortProspectsStalkStateSHV::Score(TGTargetProspect& pTarg) // FUNCTION: SHH 0x10de4110
+{
+	IObject* pObj = TGO::GetObject(pTarg.id, false);
+	IObject* pStalk = TGO::GetObject(static_cast<char_script_BaseCharacter*>(pMe->pState->pLocals)->stalkTarget, false);
+	if (!pObj)
+		return FLT_MAX;
+	if (!pStalk)
+	{
+		TVector vDiff = pObj->Mtx_GetPosition() - pMe->Mtx_GetPosition();
+		return vDiff.LengthSquared();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TVector vToStalk = pStalk->Mtx_GetPosition() - pMe->Mtx_GetPosition();
+	TVector vToObj = pObj->Mtx_GetPosition() - pMe->Mtx_GetPosition();
+	TVector vRight;
+	vRight = vToStalk % TVector(0.0f, 1.0f, 0.0f);
+	vToStalk.Normalize();
+	vRight.Normalize();
+	return MAbs(vToStalk ^ vToObj) + MAbs(vRight ^ vToObj) * 2.0f;
+}
 
 
 
@@ -979,24 +979,24 @@ void char_script_BaseCharacter::Dialogue_Interrupt(int interruptID) // FUNCTION:
 
 
 
-// STUB: SHH 0x10ddc880 ?Target_StalkState_FindProspects@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void char_script_BaseCharacter::Target_StalkState_FindProspects() // FUNCTION: SHH 0x10ddc880
+{
+	ICharacter* pCharacter = m_owner;
+	if (!pCharacter->m_bUpdateProspects)
+		return;
+	pCharacter->m_bUpdateProspects = false;
+	static_cast<char_script_BaseCharacter*>(pCharacter->pState->pLocals)->bCharacterTarget = false;
+	unsigned int nTargetTypes = pCharacter->GetTargetTypes();
+	m_scriptData->m_pTargetFinder->FindProspects(0, nTargetTypes);
+	TSortProspectsStalkStateSHV sorter(m_owner);
+	m_scriptData->m_pTargetFinder->SortProspects(0, sorter);
+	if (m_scriptData->m_pTargetFinder->NumProspects(0) > 0)
+	{
+		const TGTargetProspect* pProspect = m_scriptData->m_pTargetFinder->GetProspect(0, 0);
+		if (pProspect && TGO::GetObject(pProspect->id, false)->IsTypeOf(ICharacter::GetRTTI()))
+			static_cast<char_script_BaseCharacter*>(pCharacter->pState->pLocals)->bCharacterTarget = true;
+	}
+}
 
 
 
@@ -1066,28 +1066,28 @@ bool char_script_BaseCharacter::Weapon_HasAmmo() // FUNCTION: SHH 0x10ddcb80
 	return false;
 }
 
-// STUB: SHH 0x10ddcc00 ?Weapon_WillHitFriendly@char_script_BaseCharacter@@UAE_NMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool char_script_BaseCharacter::Weapon_WillHitFriendly(float range, float angle) // FUNCTION: SHH 0x10ddcc00
+{
+	TMatrix4 myMtx = m_owner->Mtx_GetWorld();
+	TArray<IObject*> dChars;
+	TGO::List_GetNearObject(dChars, TProximity(myMtx.rl, range), ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
+	for (int i = dChars.Length() - 1; i >= 0; --i)
+	{
+		if (m_owner != dChars[i] && GetCharacterStance(rtti_cast<ICharacter>(dChars[i])) == 0)
+		{
+			TVector vDir = dChars[i]->Mtx_GetWorld().rl - myMtx.rl;
+			if ((vDir ^ myMtx.rz) > 0.0)
+			{
+				vDir.Normalize();
+				float fDot = myMtx.rz.x * vDir.x + myMtx.rz.y * vDir.y + myMtx.rz.z * vDir.z;
+				float fCos = cosf(fDot);
+				if (MAbs(fCos) <= cosf(angle * RADIANS_PER_DEGREE))
+					return true;
+			}
+		}
+	}
+	return false;
+}
 
 int char_script_BaseCharacter::Weapon_GetFirstHitType(const TVector& vFrom, const TVector& vTo, float fRadius) // FUNCTION: SHH 0x10ddcf40
 {
