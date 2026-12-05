@@ -435,7 +435,7 @@ ICharacter* TGrappleManager::GetDriver() // FUNCTION: SHH 0x106e6dd0
 	return 0;
 }
 
-bool TGrappleManager::InGrappleSequence() const // STUB: SHH 0x106e6ee0
+bool TGrappleManager::InGrappleSequence() const // FUNCTION: SHH 0x106e6ee0
 {
 	if (m_self->pState->IsCurCategory(0x0f, 0x10))
 		return true;
