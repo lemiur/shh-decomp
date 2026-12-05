@@ -4,12 +4,12 @@
 #include "GObjects/IObject.h"
 #include "GObjects/GO.h"
 #include "AIDatabase.h"
-
-
-
-
-
-
+#include "IAIHint.h"
+#include "TGCoreInterface.h"
+#include "../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
+#include "../../Slayer/Tools/HavokTools/GNavMesh/nm_pathnode.h"
+#include "StdMathLineSeg.h"
+#include "GObjects/ICharacter.h"
 
 
 
@@ -125,20 +125,20 @@ TAIMovement::~TAIMovement() // FUNCTION: SHH 0x10696800
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TAIMovement::DeleteMovementControllers() // FUNCTION: SHH 0x10696890
+{
+	TAIMovementControllerBase** ppController;
+	for (ppController = m_dPostControllers.Begin(); ppController != m_dPostControllers.End(); ++ppController)
+	{
+		delete *ppController;
+	}
+	for (ppController = m_dBypassControllers.Begin(); ppController != m_dBypassControllers.End(); ++ppController)
+	{
+		delete *ppController;
+	}
+	m_dPostControllers.Clear();
+	m_dBypassControllers.Clear();
+}
 
 
 
@@ -171,17 +171,17 @@ void TAIMovement::Terminate() // FUNCTION: SHH 0x106969d0
 
 
 
+void TAIMovement::UpdateConstants() // FUNCTION: SHH 0x106969e0
+{
+	m_fSpline_DotCompareForTBoost = m_pAI->GetAttributes()->Get_SplineNav_DotCompareForTBoost();
+	m_fSpline_TBoostBySampleFactor = m_pAI->GetAttributes()->Get_SplineNav_TBoostBySampleFactor();
+	m_fSpline_SampleSizeInchesPerFoot = m_pAI->GetAttributes()->Get_SplineNav_SampleSizeInchesPerFoot();
 
-
-
-
-
-
-
-
-
-
-
+	m_fSpline_TanOffsetPerFootPerSecond = m_pAI->GetAttributes()->Get_SplineGen_TanOffsetInchesPerFootPerSecond();
+	m_fSpline_EndTangentLengthFraction = m_pAI->GetAttributes()->Get_SplineGen_EndTangentLengthFraction();
+	m_fSpline_StartTangentLengthFraction = m_pAI->GetAttributes()->Get_SplineGen_StartTangentLengthFraction();
+	m_fSpline_MaxTangentDistance = m_pAI->GetAttributes()->Get_SplineGen_MaxTanDistance();
+}
 
 void TAIMovement::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10696b30
 {
@@ -197,25 +197,25 @@ void TAIMovement::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10696b30
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TAIMovement::SetMovementDest(const TVector& vDest, bool bAllowSplines) // FUNCTION: SHH 0x10696b50
+{
+	if (vDest != m_vDest)
+	{
+		ClearMovement();
+	}
+	m_bInvalidateMovement = false;
+	m_eState = MOVESTATE_Set;
+	m_vDest = vDest;
+	if (bAllowSplines && m_pAI->GetAttributes()->Get_Nav_UseSplines())
+	{
+		GenerateSpline();
+		m_bUsingSpline = true;
+	}
+	else
+	{
+		m_bUsingSpline = false;
+	}
+}
 
 
 
@@ -284,10 +284,72 @@ bool TAIMovement::IsAtDest(const TVector& vDest, float fUnitsThreshold) // FUNCT
 
 
 
+void TAIMovement::CalculateMovement() // STUB: SHH 0x10696d60
+{
+	if (TAITools::GetLastDelta() > m_pAI->GetAttributes()->Get_Nav_AllowSplineElapsedMax())
+		++m_nFramesAboveSplineMax;
+	else
+		m_nFramesAboveSplineMax = 0;
 
+	bool bBypassStandard = false;
+	bool bBypassControllers = false;
+	int nBypassWeight = 0;
+	bool bOverriden = false;
+	bool bDestBypassed = false;
 
+	for (TAIMovementControllerBase** ppController = m_dBypassControllers.Begin(); ppController != m_dBypassControllers.End(); ++ppController)
+	{
+		TAIMovementControllerBase* pController = *ppController;
+		if (pController)
+		{
+			if (bBypassControllers && pController->GetXmlData().m_nBypassWeight <= nBypassWeight)
+			{
+				pController->NotifyBypassed();
+				continue;
+			}
+			unsigned int dwResult = pController->Evaluate(bBypassControllers);
+			if (dwResult != CONTROLLERFLAG_None && dwResult != CONTROLLERFLAG_Pass)
+			{
+				bBypassControllers |= (dwResult & (CONTROLLERFLAG_BypassAll | CONTROLLERFLAG_BypassControllers)) > 0;
+				bBypassStandard = (dwResult & (CONTROLLERFLAG_BypassAll | CONTROLLERFLAG_BypassStandard)) > 0;
+				bOverriden = bBypassStandard || bBypassControllers;
+				bDestBypassed |= bBypassStandard || ((dwResult & CONTROLLERFLAG_DestinationOverriden) > 0);
+				if (bBypassControllers)
+					nBypassWeight = pController->GetXmlData().m_nBypassWeight;
+			}
+		}
+	}
 
+	if (!bBypassStandard)
+		ConductMovement();
 
+	if (!bBypassControllers)
+	{
+		nBypassWeight = 0;
+		for (TAIMovementControllerBase** ppController = m_dPostControllers.Begin(); ppController != m_dPostControllers.End(); ++ppController)
+		{
+			TAIMovementControllerBase* pController = *ppController;
+			if (pController)
+			{
+				if (bBypassControllers && pController->GetXmlData().m_nBypassWeight <= nBypassWeight)
+				{
+					pController->NotifyBypassed();
+					continue;
+				}
+				unsigned int dwResult = pController->Evaluate(bBypassControllers);
+				if (dwResult != CONTROLLERFLAG_None && dwResult != CONTROLLERFLAG_Pass)
+				{
+					bBypassControllers |= (dwResult & (CONTROLLERFLAG_BypassAll | CONTROLLERFLAG_BypassControllers)) > 0;
+					bOverriden = bBypassStandard || bBypassControllers;
+					bDestBypassed |= (dwResult & CONTROLLERFLAG_DestinationOverriden) > 0;
+					if (bBypassControllers)
+						nBypassWeight = pController->GetXmlData().m_nBypassWeight;
+				}
+			}
+			if (bBypassControllers)
+				break;
+		}
+	}
 
 
 
@@ -332,12 +394,33 @@ bool TAIMovement::IsAtDest(const TVector& vDest, float fUnitsThreshold) // FUNCT
 
 
 
+	m_bIsOverriden = bOverriden;
+	if (m_bIsDestBypassed && !bDestBypassed)
+		m_pAI->GetBrain()->Set_InvalidatePath(true);
+	m_bIsDestBypassed = bDestBypassed;
 
+	ConductFacing();
 
+	if (!m_pAI->GetBrain()->Get_MovementDir().IsZero())
+	{
+		for (unsigned int iFrame = 0; iFrame < 4; ++iFrame)
+		{
+			if (iFrame < 3)
+			{
+				m_aDirectionCache[iFrame] = m_aDirectionCache[iFrame + 1];
+			}
+			else
+			{
+				m_aDirectionCache[iFrame] = m_pAI->GetBrain()->Get_MovementDir();
+			}
 
 
 
 
+			ASSERT(m_aDirectionCache[ iFrame ].ValidNumbers());
+		}
+	}
+}
 
 
 
@@ -348,6 +431,15 @@ bool TAIMovement::IsAtDest(const TVector& vDest, float fUnitsThreshold) // FUNCT
 
 
 
+void TAIMovement::CalculateDirectionAverage(TVector& vDir) // FUNCTION: SHH 0x10697240
+{
+	TVector vAvg(TVector::ZERO);
+	for (unsigned int i = 0; i < 4; ++i)
+	{
+		vAvg += m_aDirectionCache[i];
+	}
+	vDir = vAvg.Normal();
+}
 
 
 
@@ -358,145 +450,53 @@ bool TAIMovement::IsAtDest(const TVector& vDest, float fUnitsThreshold) // FUNCT
 
 
 
+bool TAIMovement::ConductMovement() // FUNCTION: SHH 0x106972e0
+{
+	m_pAI->GetBrain()->Set_MovementDir(TVector(0.0f, 0.0f, 0.0f));
 
+	if (IsMoving())
+	{
+		const TVector& vDest = m_vDest;
+		TVector vProjDest = vDest;
+		m_pAI->GetOrientationPlane().ProjectPoint(vProjDest);
+		float fVertDisregardSq = m_pAI->GetAttributes()->Get_VerticalDisregardDistance();
+		fVertDisregardSq *= fVertDisregardSq;
+		float fMaxDistSq = 576.0f;
+		if ((vProjDest - m_pAI->GetPosition()).LengthSquared() < fMaxDistSq)
+		{
+			if (((vDest - m_pAI->GetPosition()) * TVector(m_pAI->GetOrientationPlane().n)).LengthSquared() > fVertDisregardSq)
+				return false;
+		}
+	}
 
+	if (!IsBypassed() && !IsMoving())
+		return false;
+	else
+	{
+		if (m_bUsingSpline && m_nFramesAboveSplineMax < 10)
+			CalculateStickInput_Spline();
+		else
+			CalculateStickInput_Standard();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!IsBypassed())
+	{
+		if (m_pAI->GetCharacter()->GetAverageVelocity().Length() < 1.0f)
+		{
+			m_fStuckTime += TAITools::GetLastDelta();
+			if (m_fStuckTime > 2.0)
+			{
+				ClearMovement();
+				m_pAI->GetBrain()->Set_InvalidatePath(true);
+			}
+		}
+		else
+		{
+			m_fStuckTime = 0.0f;
+		}
+	}
+	return true;
+}
 
 
 
@@ -519,6 +519,47 @@ bool TAIMovement::IsAtDest(const TVector& vDest, float fUnitsThreshold) // FUNCT
 void TAIMovement::UpdateMovementStatus() // FUNCTION: SHH 0x10697660
 {
 
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TAIMovement::CalculateStickInput_Standard() // FUNCTION: SHH 0x10697670
+{
+	const TVector& vDest = m_vDest;
+	TVector vAbsoluteDir = vDest - m_pAI->GetPosition();
+	m_pAI->GetOrientationPlane().ProjectVector(vAbsoluteDir, vAbsoluteDir);
+	vAbsoluteDir.Normalize();
+	ASSERTMSG(vAbsoluteDir.ValidNumbers(), "Invalid stick input.");
+	m_pAI->GetBrain()->Set_MovementDir(vAbsoluteDir);
 }
 
 
@@ -601,69 +642,28 @@ void TAIMovement::UpdateMovementStatus() // FUNCTION: SHH 0x10697660
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TAIMovement::ConductFacing() // FUNCTION: SHH 0x106982b0
+{
+	m_vFaceDir.Zero();
+	switch (m_pAI->GetBrain()->Get_FaceType())
+	{
+	case FACETYPE_Dir:
+		FaceDir(m_pAI->GetBrain()->Get_FaceDir());
+		break;
+	case FACETYPE_Pos:
+		FacePos(m_pAI->GetBrain()->Get_FacePos());
+		break;
+	case FACETYPE_Object:
+		FaceObject(m_pAI->GetBrain()->Get_FaceObject());
+		break;
+	case FACETYPE_HintFacing:
+		FaceHintFacing(m_pAI->GetBrain()->Get_FaceObject());
+		break;
+	case FACETYPE_None:
+		return false;
+	}
+	return true;
+}
 
 
 
@@ -747,16 +747,17 @@ bool TAIMovement::FaceObject(unsigned int hObj) // FUNCTION: SHH 0x10698470 // C
 
 
 
-
-
-
-
-
-
-
-
-
-
+bool TAIMovement::FaceHintFacing(unsigned int hHint) // FUNCTION: SHH 0x106984b0
+{
+	IAIHint* pHint = (IAIHint*)TGO::GetObject(hHint, false);
+	if (pHint)
+	{
+		TVector vPos = m_pAI->GetPosition();
+		TVector vTarget = vPos + (pHint->Facing() * 12.0f);
+		FaceDir((vTarget - vPos).Normal());
+	}
+	return false;
+}
 
 
 
@@ -802,6 +803,435 @@ bool TAIMovement::IsMoving() // FUNCTION: SHH 0x106985d0
 
 	return true;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TAIMovement::FaceUtils_IntersectFaceEdges(const TVector& vStart, const TVector& vEnd, TNMFaceLocater face, TNMEdge* pIgnoreEdge, TVector& vIntersectPos) // FUNCTION: SHH 0x106994d0
+{
+	if (!face.IsValid())
+		return false;
+
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	TNMArea* pArea = pNavMesh->GetArea(face);
+	TNMFace* pFace = pNavMesh->GetFace(face);
+
+	TVector vProjStart = vStart;
+	TVector vProjEnd = vEnd;
+
+	unsigned int aVertIdxs[3];
+	pArea->GetUniqueFaceVerts(face.m_face, aVertIdxs);
+
+	TPlane facePlane(pArea->m_VertList[aVertIdxs[0]], pArea->m_VertList[aVertIdxs[1]], pArea->m_VertList[aVertIdxs[2]]);
+
+	facePlane.ProjectPoint(vProjStart);
+	facePlane.ProjectPoint(vProjEnd);
+
+	TLineSegment lineSeg(vProjStart, vProjEnd);
+
+	for (unsigned int i = 0; i < 3; ++i)
+	{
+		unsigned short edgeIdx = pFace->GetEdgeIdx(i);
+		TNMEdge* pEdge = pArea->GetEdge(edgeIdx);
+		if (pEdge == pIgnoreEdge)
+			continue;
+
+		TLineSegment segEdge(pArea->m_VertList[pEdge->m_nV[0]], pArea->m_VertList[pEdge->m_nV[1]]);
+		if (lineSeg.Intersect(segEdge, vIntersectPos))
+			return true;
+	}
+
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TNMFaceLocater TAIMovement::GetSharedFace(TNM_PathNode* pNode1, TNM_PathNode* pNode2) // FUNCTION: SHH 0x10699810
+{
+	ASSERT(pNode1);
+	ASSERT(pNode2);
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	TNMEdge* pEdgeA = pNavMesh->GetEdge(pNode1->m_data);
+	TNMEdge* pEdgeB = pNavMesh->GetEdge(pNode2->m_data);
+	TNMFaceLocater EdgeAFace1 = pEdgeA->GetAreaFace1();
+	TNMFaceLocater EdgeAFace2 = pEdgeA->GetAreaFace2();
+	TNMFaceLocater EdgeBFace1 = pEdgeB->GetAreaFace1();
+	TNMFaceLocater EdgeBFace2 = pEdgeB->GetAreaFace2();
+	TNMFaceLocater result;
+	if (EdgeAFace1 == EdgeBFace1 && EdgeAFace1.IsValid() && EdgeBFace1.IsValid()) result = EdgeAFace1;
+	else if (EdgeAFace1 == EdgeBFace2 && EdgeAFace1.IsValid() && EdgeBFace2.IsValid()) result = EdgeAFace1;
+	else if (EdgeAFace2 == EdgeBFace1 && EdgeAFace2.IsValid() && EdgeBFace1.IsValid()) result = EdgeAFace2;
+	else if (EdgeAFace2 == EdgeBFace2 && EdgeAFace2.IsValid() && EdgeBFace2.IsValid()) result = EdgeAFace2;
+	return result;
+}
+
+void TAIMovement::SetupControllers() // FUNCTION: SHH 0x10699ae0
+{
+	DeleteMovementControllers();
+	const TMovementControllerEntry* pEntry;
+	const TArray<TMovementControllerEntry>& dEntries = m_pAI->GetAttributes()->Get_MovementControllers().m_dEntries;
+	for (pEntry = dEntries.Begin(); pEntry != dEntries.End(); ++pEntry)
+	{
+		const TMovementControllerEntry& entry = *pEntry;
+		TAIMovementControllerBase* pController = TGCoreInterface::GetGCoreInterface()->AI_AllocateMovementController(entry.m_eController);
+		if (pController)
+		{
+			switch (entry.m_eBehavior)
+			{
+			case CONTROLLERBEHAVIOR_Post:
+				if (pController->Initialize(m_pAI, entry, this))
+				{
+					m_dPostControllers.Add(pController);
+				}
+				break;
+			case CONTROLLERBEHAVIOR_Bypass:
+				if (pController->Initialize(m_pAI, entry, this))
+				{
+					m_dBypassControllers.Add(pController);
+				}
+				break;
+			default:
+				delete pController;
+				break;
+			}
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TAIMovementControllerBase* TAIMovement::GetMovementController(EAIMovementController eController) // FUNCTION: SHH 0x10699c30
+{
+	TAIMovementControllerBase* pController = 0;
+	TAIMovementControllerBase** ppIter;
+	for (ppIter = m_dBypassControllers.Begin(); ppIter != m_dBypassControllers.End(); ++ppIter)
+	{
+		pController = *ppIter;
+		if (pController && pController->m_eController == eController)
+			return pController;
+	}
+	for (ppIter = m_dPostControllers.Begin(); ppIter != m_dPostControllers.End(); ++ppIter)
+	{
+		pController = *ppIter;
+		if (pController && pController->m_eController == eController)
+			return pController;
+	}
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TAIMovement::RenderDebug(TAI* pAI) const // FUNCTION: SHH 0x10699d10
+{
+	TAIMovementControllerBase* pController = 0;
+	TAIMovementControllerBase* const* ppIter;
+	for (ppIter = m_dBypassControllers.Begin(); ppIter != m_dBypassControllers.End(); ++ppIter)
+	{
+		pController = *ppIter;
+		if (pController)
+			pController->RenderDebug(pAI);
+	}
+	for (ppIter = m_dPostControllers.Begin(); ppIter != m_dPostControllers.End(); ++ppIter)
+	{
+		pController = *ppIter;
+		if (pController)
+			pController->RenderDebug(pAI);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TAIMovement::DebugText(TArray<TString>& text, TAI* pAI) const // FUNCTION: SHH 0x10699df0
+{
+	text.Add(TString("Controller is Running: %s", IsOverriden() ? "Yes" : "No"));
+	text.Add(TString("Destination is Bypassed: %s", IsBypassed() ? "Yes" : "No"));
+	TAIMovementControllerBase* pController = 0;
+	TAIMovementControllerBase* const* ppIter;
+	for (ppIter = m_dBypassControllers.Begin(); ppIter != m_dBypassControllers.End(); ++ppIter)
+	{
+		pController = *ppIter;
+		if (pController)
+			pController->DebugText(text, pAI);
+	}
+	for (ppIter = m_dPostControllers.Begin(); ppIter != m_dPostControllers.End(); ++ppIter)
+	{
+		pController = *ppIter;
+		if (pController)
+			pController->DebugText(text, pAI);
+	}
+}
+
+
+
+
+
+
+
+
+
+
 
 
 

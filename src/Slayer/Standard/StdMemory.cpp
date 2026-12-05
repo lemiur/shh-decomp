@@ -392,11 +392,11 @@ short Mem_GetCurrentRefinementCategory() // FUNCTION: SHH 0x100fd330
 		return pThread->refinement;
 
 	return 0;
-
-
 }
-
-
+#include <stdlib.h>
+static int s_numHeapTrackNodes;
+// FUNCTION: SHH 0x100fcc80 ??0MemHeapTracker@@QAE@XZ
+// FUNCTION: SHH 0x100fedc0 ?IsInGlobalHeap@MemHeapTracker@@QAE_NPBX@Z
 
 
 
@@ -444,11 +444,11 @@ void Mem_PopAssertOnFreeingMemoryFromOtherHeap() // FUNCTION: SHH 0x100fd8b0
 
 
 
-// STUB: SHH 0x100fefd0 ?Mem_ActivateLevelHeap@@YAXXZ // Requires the PC heap tracker declaration and its level-heap activation method.
-
-
-
-
+void Mem_ActivateLevelHeap() // FUNCTION: SHH 0x100fefd0
+{
+	s_bAllocatingFromLevelHeap = true;
+	g_MemHeapTracker.ActivateLevelHeap();
+}
 
 
 
@@ -1325,25 +1325,25 @@ void Mem_PhysicalMem_Free(void* pData) // FUNCTION: SHH 0x100feff0
 {
 	Mem_Free(pData);
 }
-// STUB: SHH 0x100fcc80 ??0MemHeapTracker@@QAE@XZ // The PC-only tracker storage layout is incomplete.
-
-// STUB: SHH 0x100fe8d0 ??1MemHeapTracker@@QAE@XZ // The PC-only tracker allocation-list ownership and cleanup are incomplete.
-
-// STUB: SHH 0x100fe940 ?GetPersistentNode@MemHeapTracker@@QAEPAUTMemHeapTrackerNode@1@IIPAPAU21@@Z // Still resolving tracker node storage and insertion.
-
-// STUB: SHH 0x100feb10 ?ActivateLevelHeap@MemHeapTracker@@QAEXXZ // Still resolving PC tracker activation state and node migration.
-
-// STUB: SHH 0x100fec50 ?ResetLevelHeap@MemHeapTracker@@QAEXXZ // Still resolving PC tracker node reclamation during level reset.
 
 
 
 
 
-// STUB: SHH 0x100fedc0 ?IsInGlobalHeap@MemHeapTracker@@QAE_NPBX@Z // Requires the PC tracker type and its persistent-node lookup.
 
-// STUB: SHH 0x100ff000 ?AddAllocation@MemHeapTracker@@QAEXII@Z // Still resolving tracker node allocation, growth and indexing.
 
-// STUB: SHH 0x100ff240 ?RemoveAllocation@MemHeapTracker@@QAEXII@Z // Still resolving tracker node unlinking and accounting.
+
+
+
+
+
+
+
+
+
+
+
+
 
 const char* G_GetMemoryGroupName(TMemoryGroup group) // FUNCTION: SHH 0x100fcbd0
 {
@@ -1418,7 +1418,7 @@ void operator delete(void* pMem) // FUNCTION: SHH 0x100fedb0
 
 
 
-// STUB: SHH 0x100fef80 ?Mem_DataIsInGlobalHeap@@YA_NPBX@Z // Requires the PC tracker layout and the persistent-node lookup.
+
 // STUB: SHH 0x100ff3b0 ?__Mem_Allocate@@YAPAXIIPBDH@Z // Still resolving heap routing, tracking metadata and allocation failure handling.
 
 // This PC build disables the optional tracking reports.
@@ -1455,6 +1455,270 @@ void Mem_QueryRefinementCategory_Extended(short minIndex, short maxIndex, bool (
 			TMemoryGroup group = s_MemCategoryStats.dMemCategory_Buffer[pNode->memoryCategory].group;
 			if (!cbfn(pNode->size + pNode->padding, pNode->refinementCategory, group, "?", 0))
 				return;
+		}
+	}
+}
+
+MemHeapTracker g_MemHeapTracker; // GLOBAL: SHH 0x11a6fb94
+
+bool Mem_DataIsInGlobalHeap(const void* ptr) // FUNCTION: SHH 0x100fef80
+{
+	if (!s_bUseDualHeapScheme)
+		return false;
+	if (!ptr || !s_bAllocatingFromLevelHeap)
+		return true;
+	return g_MemHeapTracker.IsInGlobalHeap(ptr);
+}
+
+MemHeapTracker::~MemHeapTracker() // FUNCTION: SHH 0x100fe8d0
+{
+	TMemHeapTrackerNode* n = m_list;
+	while (n)
+	{
+		TMemHeapTrackerNode* next = n->next;
+		free(n);
+		n = next;
+	}
+	if (m_savedList != m_list)
+	{
+		n = m_savedList;
+		while (n)
+		{
+			TMemHeapTrackerNode* next = n->next;
+			free(n);
+			n = next;
+		}
+	}
+	m_savedList = 0;
+	m_list = 0;
+}
+
+void MemHeapTracker::RemoveAllocation(unsigned int start, unsigned int size) // FUNCTION: SHH 0x100ff240
+{
+	TMemHeapTrackerNode* prev = 0;
+	TMemHeapTrackerNode* node = GetPersistentNode(start, size, &prev);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	ASSERTMSG(node == NULL, "Removing persistent allocation?");
+	if (!prev)
+		prev = m_list;
+	if (prev)
+	{
+		TMemHeapTrackerNode* next = prev->next;
+		if (prev->end == start)
+			prev->end += size;
+		if (next && prev->end == next->start)
+		{
+			static char szBuf[256];
+			sprintf(szBuf, "Joining two heap track nodes. Now %i total nodes", --s_numHeapTrackNodes);
+			IStandard->base.pLog(szBuf);
+			prev->end = next->end;
+			prev->next = next->next;
+			free(next);
+		}
+	}
+}
+
+MemHeapTracker::TMemHeapTrackerNode* MemHeapTracker::GetPersistentNode(unsigned int start, unsigned int size, TMemHeapTrackerNode** pPrev) // FUNCTION: SHH 0x100fe940
+{
+	unsigned int end = start + size;
+	TMemHeapTrackerNode* n = m_list;
+	TMemHeapTrackerNode* prev = 0;
+	while (n)
+	{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		ASSERTMSG(n->start < n->end, "");
+		if (prev)
+		{
+			ASSERTMSG(prev->end < n->start, "");
+		}
+		if ((start > n->start && start < n->end) ||
+			(end > n->start && end < n->end) ||
+			(start < n->start && end > n->end))
+			break;
+		if (end < n->start)
+		{
+			n = 0;
+			break;
+		}
+		prev = n;
+		n = n->next;
+	}
+	if (pPrev)
+		*pPrev = prev;
+	return n;
+}
+
+void MemHeapTracker::ActivateLevelHeap() // FUNCTION: SHH 0x100feb10
+{
+
+
+
+	ASSERTMSG(!m_savedList, "MemHeapTracker::ActivateLevelHeap called more than once.");
+	if (!m_savedList)
+	{
+		m_savedList = m_list;
+		TMemHeapTrackerNode* src = m_list;
+		if (src)
+		{
+			TMemHeapTrackerNode* dst = static_cast<TMemHeapTrackerNode*>(malloc(sizeof(TMemHeapTrackerNode)));
+			m_list = dst;
+			*dst = *src;
+			src = src->next;
+			while (src)
+			{
+				dst->next = static_cast<TMemHeapTrackerNode*>(malloc(sizeof(TMemHeapTrackerNode)));
+				dst = dst->next;
+				*dst = *src;
+				src = src->next;
+			}
+		}
+	}
+}
+
+void MemHeapTracker::ResetLevelHeap() // FUNCTION: SHH 0x100fec50
+{
+
+
+
+	ASSERTMSG(m_savedList, "MemHeapTracker::ResetLevelHeap called without a stored list");
+	for (TMemHeapTrackerNode* n = m_list; n; n = m_list)
+	{
+		m_list = n->next;
+		free(n);
+	}
+	TMemHeapTrackerNode* src = m_savedList;
+	if (src)
+	{
+		TMemHeapTrackerNode* dst = static_cast<TMemHeapTrackerNode*>(malloc(sizeof(TMemHeapTrackerNode)));
+		m_list = dst;
+		*dst = *src;
+		src = src->next;
+		while (src)
+		{
+			dst->next = static_cast<TMemHeapTrackerNode*>(malloc(sizeof(TMemHeapTrackerNode)));
+			dst = dst->next;
+			*dst = *src;
+			src = src->next;
+		}
+	}
+}
+
+void MemHeapTracker::AddAllocation(unsigned int start, unsigned int size) // FUNCTION: SHH 0x100ff000
+{
+	unsigned int end = start + size;
+	if (!s_bUseDualHeapScheme || s_bAllocatingFromLevelHeap)
+	{
+		TMemHeapTrackerNode* n = GetPersistentNode(start, size, 0);
+		if (n)
+		{
+			if (start < n->start && end < n->end)
+			{
+				n->start = end;
+			}
+			else if (start > n->start && end < n->end)
+			{
+				TMemHeapTrackerNode* newNode = static_cast<TMemHeapTrackerNode*>(malloc(sizeof(TMemHeapTrackerNode)));
+				newNode->start = end;
+				newNode->end = n->end;
+				newNode->next = n->next;
+				++s_numHeapTrackNodes;
+				n->end = start;
+				n->next = newNode;
+			}
+			else if (start > n->start && end > n->end)
+			{
+				n->end = start;
+			}
+		}
+		return;
+	}
+
+	if (!m_list)
+	{
+		m_list = static_cast<TMemHeapTrackerNode*>(malloc(sizeof(TMemHeapTrackerNode)));
+		++s_numHeapTrackNodes;
+		m_list->start = start;
+		m_list->end = end;
+		m_list->next = 0;
+		return;
+	}
+
+	if (end + 0x200 < m_list->start)
+	{
+		TMemHeapTrackerNode* newNode = static_cast<TMemHeapTrackerNode*>(malloc(sizeof(TMemHeapTrackerNode)));
+		++s_numHeapTrackNodes;
+		newNode->start = start;
+		newNode->end = end;
+		newNode->next = m_list;
+		m_list = newNode;
+		return;
+	}
+
+	for (TMemHeapTrackerNode* n = m_list; n; n = n->next)
+	{
+		if (start > n->start && end < n->end)
+			return;
+		TMemHeapTrackerNode* next = n->next;
+		if ((start < n->start && end > n->end) ||
+			(start > n->start - 0x200 && start < n->end + 0x200) ||
+			(end > n->start - 0x200 && end < n->end + 0x200))
+		{
+			n->start = (start < n->start) ? start : n->start;
+			n->end = (end > n->end) ? end : n->end;
+			if (next && next->start < n->end)
+			{
+				n->end = (next->end > n->end) ? next->end : n->end;
+				n->next = next->next;
+				free(next);
+				--s_numHeapTrackNodes;
+			}
+			return;
+		}
+		if (!next || end + 0x200 < next->start)
+		{
+			TMemHeapTrackerNode* newNode = static_cast<TMemHeapTrackerNode*>(malloc(sizeof(TMemHeapTrackerNode)));
+			++s_numHeapTrackNodes;
+			newNode->start = start;
+			newNode->end = end;
+			newNode->next = next;
+			n->next = newNode;
+			return;
 		}
 	}
 }

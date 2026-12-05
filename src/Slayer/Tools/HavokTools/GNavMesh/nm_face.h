@@ -39,7 +39,7 @@ public:
 	void CalcBoundBox(unsigned char& areaidx);
 	void SetBound(TBoundBox& box);
 	TBoundBox& GetBound();
-	float GetBlockerStatusChangeTime() const;
+	float GetBlockerStatusChangeTime() const { return m_fBlockerStatusChangeTime; }
 	void SetBlockerStatusChangeTime(float fTime) { m_fBlockerStatusChangeTime = fTime; }
 	TNMFaceBlockerList* GetBlockerList();
 	void SetEdgeDirections(TNMFace_EdgeWallDir edge1, TNMFace_EdgeWallDir edge2, TNMFace_EdgeWallDir edge3);

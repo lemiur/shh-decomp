@@ -862,7 +862,7 @@ void _UI::TUIControllerColorTimer::AdjustColor(TColor& color) // FUNCTION: SHH 0
 	color = m_currentColor;
 }
 
-void _UI::TUIControllerColorTimer::InterpolateValue(float percentage) // STUB: SHH 0x107ebf00
+void _UI::TUIControllerColorTimer::InterpolateValue(float percentage) // FUNCTION: SHH 0x107ebf00
 {
 	TRGB startColor(m_startColor);
 	TRGB endColor(m_endColor);

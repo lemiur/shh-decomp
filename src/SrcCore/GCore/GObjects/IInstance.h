@@ -87,7 +87,7 @@ struct IInstance : public TPropertyHandler /* +0x0 */ {
 	static const TMatrix4* GetCameraTransform(); // iinstance.h:151
 	static void SetPlayerTransform(const TMatrix4* pPlayerTransform) { sm_pPlayerTransform = pPlayerTransform; } // iinstance.h:153
 	static const TMatrix4* GetPlayerTransform() { return sm_pPlayerTransform; } // iinstance.h:154
-	static void SetSceneArchiveVersion(unsigned int ver); // iinstance.h:156
+	static void SetSceneArchiveVersion(unsigned int ver) { sm_nSceneArchiveVersion = ver; } // iinstance.h:156
 	static unsigned int GetSceneArchiveVersion();
 protected:
 	static int sm_nLastID;

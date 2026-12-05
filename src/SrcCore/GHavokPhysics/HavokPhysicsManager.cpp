@@ -70,15 +70,15 @@ physics::TPhysicsManager::~TPhysicsManager() // FUNCTION: SHH 0x10f94d30
 
 
 
-// STUB: SHH 0x10f94dd0 // void physics::TPhysicsManager::CreateWorld(). Body reconstruction is open.
+void physics::TPhysicsManager::CreateWorld() // FUNCTION: SHH 0x10f94dd0
+{	SetAllocationMark(4);
+	m_world = new TWorld;
 
+	if (!TGO::RunningEditor())
+		m_debugger = new TVisualDebugger(m_world->GetHavokWorld());
 
-
-
-
-
-
-
+	ClearAllocationMark();
+}
 
 
 void physics::TPhysicsManager::DestroyWorld() // FUNCTION: SHH 0x10f94ed0
@@ -149,97 +149,97 @@ void physics::TPhysicsManager::RenderDebug(int eRenderFlags) // FUNCTION: SHH 0x
 		m_debugger->Render(eRenderFlags);
 }
 
-// STUB: SHH 0x10f951a0 // void physics::TPhysicsManager::DumpObjectsToLog() const. Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f953a0 // void physics::TPhysicsManager::PreStepSimulation(float elapsed). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f95500 // void physics::TPhysicsManager::PostStepSimulation(float elapsed). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void physics::TPhysicsManager::DumpObjectsToLog() const // FUNCTION: SHH 0x10f951a0
+{	Log("*** Objects registered with physics engine ***");
+	Log("==============================");
+	for (TEntityNode<TObjectInterface>* walk = m_entityList.GetNext(); walk; walk = walk->GetNext())
+	{
+		TObjectInterface* pObjectInterface = walk->GetEntityNodeData();
+		IObject* inst = pObjectInterface->m_parent;
+		const char* status = "active";
+		if (inst->Ghosted())
+			status = "ghosted";
+		else if (inst->Disabled())
+			status = "disabled";
+
+		int proxies = pObjectInterface->m_characterProxy != 0 ? 1 : 0;
+		int rigidBodies = pObjectInterface->m_rigidBodies.Length();
+		int phantoms = pObjectInterface->m_phantoms.Length();
+
+		Log(TString("%s_%d (%s) rigidbodies: %d, phantoms: %d, proxys: %d",
+			inst->GetScriptName(), inst->GetID(), status, rigidBodies, phantoms, proxies));
+	}
+}
+
+
+void physics::TPhysicsManager::PreStepSimulation(float elapsed) // FUNCTION: SHH 0x10f953a0
+{	if (elapsed == 0.0) return;
+
+	float invElapsed = (float)(1.0 / elapsed);
+
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "PreStepSimulation");
+	for (TEntityNode<TObjectInterface>* pNode = m_entityList.GetNext(); pNode; pNode = pNode->GetNext())
+	{
+		TObjectInterface* pEntity = pNode->GetEntityNodeData();
+		pEntity->PreStepSimulation(invElapsed);
+	}
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "PreStep_RigidBodies");
+	for (TEntityNode<TRigidBody>* pNode = m_PreStepRigidBodyList.GetNext(); pNode; pNode = pNode->GetNext())
+	{
+		TRigidBody* pBody = pNode->GetEntityNodeData();
+		pBody->PreStep(invElapsed);
+	}
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "PreStep_Proxies");
+	for (TEntityNode<TCharacterProxy>* pNode = m_proxyList.GetNext(); pNode; pNode = pNode->GetNext())
+	{
+		TCharacterProxy* pProxy = pNode->GetEntityNodeData();
+		pProxy->PreStep(elapsed);
+	}
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
+
+
+void physics::TPhysicsManager::PostStepSimulation(float elapsed) // FUNCTION: SHH 0x10f95500
+{	if (elapsed == 0.0) return;
+
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "PostStepSimulation");
+	for (TEntityNode<TObjectInterface>* pNode = m_entityList.GetNext(); pNode; pNode = pNode->GetNext())
+	{
+		TObjectInterface* pEntity = pNode->GetEntityNodeData();
+		pEntity->PostStepSimulation(elapsed);
+	}
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "PostStep_Phantoms");
+	for (TEntityNode<TPhantom>* pNode = m_activePhantomList.GetNext(); pNode; pNode = pNode->GetNext())
+	{
+		TPhantom* pPhantom = pNode->GetEntityNodeData();
+		pPhantom->PostStep(elapsed);
+	}
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "PostStep_RigidBodies");
+	for (TEntityNode<TRigidBody>* pNode = m_PostStepRigidBodyList.GetNext(); pNode; pNode = pNode->GetNext())
+	{
+		TRigidBody* pBody = pNode->GetEntityNodeData();
+		pBody->PostStep(elapsed);
+	}
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "PostStep_Proxies");
+	for (TEntityNode<TCharacterProxy>* pNode = m_proxyList.GetNext(); pNode; pNode = pNode->GetNext())
+	{
+		TCharacterProxy* pProxy = pNode->GetEntityNodeData();
+		pProxy->PostStep(elapsed);
+	}
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 void physics::TPhysicsManager::RegisterEntity(physics::TRigidBody* rb) // FUNCTION: SHH 0x10f956a0

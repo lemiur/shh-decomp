@@ -9,10 +9,10 @@
 #include "../../../Slayer/Engine/eGraphics/particles/FXGroupTemplate.h"
 #include "../../../Slayer/Engine/eGraphics/particles/rndParticleSynthImplement.h"
 #include "GWatchState.h"
+#include "../../../Slayer/Engine/eGraphics/material/RndMaterial.h"
+#include "TInstRenderData.h"
 
 const float EFFECT_ACTIVE_CHECK_DELAY = 0.5f;
-
-
 
 
 
@@ -136,15 +136,100 @@ IParticleSynthEffect::~IParticleSynthEffect() // FUNCTION: SHH 0x1073d7a0
 
 
 
-void IParticleSynthEffect::Prop_Serialize() // STUB: SHH 0x1073d850 // The particle property list and controller settings are incomplete.
+void IParticleSynthEffect::Prop_Serialize() // STUB: SHH 0x1073d850 // frame 0x98 vs 0xb0 (24B Prop_AddInstPtr declined inline)
 {
-	// TODO: reconstruct body
+	IFXGroup::Prop_Serialize();
+	m_fxDataController.Prop_Serialize(GetClassScriptDef());
+	GetClassScriptDef()->Prop_AddBool("Ghost When Inactive?", m_ghostWhenInactive, 0)->SetHelpText("Object will ghost when particles are not rendering (optimization).");
+	TProperty* pProp = GetClassScriptDef()->Prop_AddInstPtr("Link to Parent Object", m_pChildOf, 0);
+	pProp->SetHelpText("Links to parent position");
+	pProp->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddBool("Use Glow Effect?", m_glowEffect, 0)->SetHelpText("Renders behind the parent");
+	GetClassScriptDef()->Prop_AddBool("Use Relative Position", m_usePlacedWorldToCreateLocalOffset, 0)->SetHelpText("If this is true, the local position and orientation in relation to the parent will bet set at startup.");
+	GetClassScriptDef()->Prop_AddFlt("Parent Local Offset X", m_localParentOffset.rl.x, 0, -10000.0f, 10000.0f)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddFlt("Parent Local Offset Y", m_localParentOffset.rl.y, 0, -10000.0f, 10000.0f)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddFlt("Parent Local Offset Z", m_localParentOffset.rl.z, 0, -10000.0f, 10000.0f)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddIDStr("Parent Attachment Name", m_parentAttachmentName, 0);
+	GetClassScriptDef()->Prop_AddClr("Sky ambient color", m_instanceAttributes.m_skyAmbientColor, 0)->SetHelpText("This applies ambient lighting from above");
+	GetClassScriptDef()->Prop_AddClr("Floor ambient color", m_instanceAttributes.m_floorAmbientColor, 0)->SetHelpText("This applies ambient lighting from below");
+	GetClassScriptDef()->Prop_AddClr("Overall ambient color", m_instanceAttributes.m_overallAmbientColor, 0)->SetHelpText("This applies ambient lighting overall");
+	GetClassScriptDef()->Prop_AddBool("Override sunlight with local?", m_instanceAttributes.m_bOverrideLocalSunlight, 0)->SetHelpText("Object will take the local light in place of sunlight");
+	GetClassScriptDef()->Prop_AddClr("Local Light Color", m_instanceAttributes.m_localLightColor, 0)->SetHelpText("Local light color");
+
+	GetClassScriptDef()->Prop_AddGrpBegin_(this, "Local Light Direction", 0, __FILE__, __LINE__);
+	GetClassScriptDef()->Prop_AddFlt("Local Direction X", m_instanceAttributes.m_localLightDirection.x, 0, -1.0f, 1.0f)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddFlt("Local Direction Y", m_instanceAttributes.m_localLightDirection.y, 0, -1.0f, 1.0f)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddFlt("Local Direction Z", m_instanceAttributes.m_localLightDirection.z, 0, -1.0f, 1.0f)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddGrpEnd();
+
+	GetClassScriptDef()->Prop_AddGrpBegin_(this, "Sorting", 0, __FILE__, __LINE__);
+	GetClassScriptDef()->Prop_AddDrp("Sorting Group", m_instanceAttributes.m_sortingGroup, 0, TRndMaterial::GetSortingGroupTypeStrings())->SetHelpText("Use this to specify the sort group for this particle system, to solve rendering bugs caused by incorrect sorting.  Rarely needed.");
+	GetClassScriptDef()->Prop_AddFlt("Sort Bias", m_instanceAttributes.m_sortBias, 0, -1.0f, 1.0f)->SetHelpText("Use this to specify sorting order for this particle system within its sort group.  Rarely needed.");
+	GetClassScriptDef()->Prop_AddGrpEnd();
+
+
+	GetClassScriptDef()->Prop_AddGrp_("Sound", mSound, 0, __FILE__, __LINE__);
 }
 
-bool IParticleSynthEffect::Init() // STUB: SHH 0x1073dd80 // Effect loading, handle ownership and startup events are incomplete.
+bool IParticleSynthEffect::Init() // FUNCTION: SHH 0x1073dd80
 {
-	// TODO: reconstruct body
-	return false;
+	if (m_fxDataController.GetTrait() == TFXDataController::FX_Key)
+	{
+		TFXKeyTrait* pKeyTrait = static_cast<TFXKeyTrait*>(m_fxDataController.GetData());
+		m_GroupInstance.SetGroupID(TIDString(pKeyTrait->GetFXData()));
+		IFXHandleManager::GetSingleton();
+		m_GroupInstance.SetGroupName(IFXHandleManager::GetStringTable()->GetGroupFilePath(m_GroupInstance.GetGroupID()));
+	}
+	else
+	{
+		TFXFileTrait* pFileTrait = static_cast<TFXFileTrait*>(m_fxDataController.GetData());
+		m_GroupInstance.SetGroupName(pFileTrait->GetFXData());
+		m_GroupInstance.SetGroupID(TIDString(m_GroupInstance.GetGroupName()));
+	}
+
+	if (m_GroupInstance.GetGroupName().IsEmpty())
+		return false;
+
+	if (!IFXGroup::Init())
+		return false;
+
+	if (!m_pFX)
+		m_pFX = IFXHandleManager::SpawnHandle(this, 0);
+
+	if (!m_pFX)
+		return false;
+
+	m_triggerOnlyEffect = true;
+	TResource<TFXGroupTemplate> pTemplate = GetGroupTemplate();
+	for (int i = 0, count = pTemplate->GetEventMapperCount(); i < count; ++i)
+	{
+		TFXEventMapper* pMapper = pTemplate->GetEventMapper(i);
+		if (pMapper->m_Start.m_nMsg != PEM_TRIGGER)
+		{
+			m_triggerOnlyEffect = false;
+			break;
+		}
+	}
+
+	if (m_usePlacedWorldToCreateLocalOffset && m_pChildOf)
+	{
+		if (m_localParentOffset.rl.IsNonZero())
+		{
+			Warning(WARNING_LevelDesign, "IParticleSynthEffect already has a local offset and 'Use World To Create Offset' is set to true");
+		}
+		TMatrix4 parentMatrix(m_pChildOf->Mtx_GetWorld());
+		TMatrix4 parentMatrixInverse;
+		Matrix4Inverse(&parentMatrixInverse, &parentMatrix);
+		m_localParentOffset = Mtx_GetWorld() * parentMatrixInverse;
+	}
+
+	if (m_localParentOffset != TMatrix4::IDENTITY)
+		m_hasLocalParentOffset = true;
+
+	Mtx_SetWorld(Mtx_GetWorld(), true);
+	mSound.Init();
+	mSound.LinkToObject(GetID());
+	return true;
 }
 
 void IParticleSynthEffect::InitInLevel() // FUNCTION: SHH 0x1073e4a0 // The parent attachment lookup and warning temporaries await byte verification.
@@ -266,9 +351,32 @@ void IParticleSynthEffect::UnTrigger() // FUNCTION: SHH 0x1073ea30
 	}
 }
 
-void IParticleSynthEffect::SlayEd_Init() // STUB: SHH 0x1073eaa0 // Editor resource loading and sound linking are incomplete.
+void IParticleSynthEffect::SlayEd_Init() // FUNCTION: SHH 0x1073eaa0
 {
-	// TODO: reconstruct body
+	m_GroupInstance.Clear();
+	m_loaded = false;
+	if (m_fxDataController.GetTrait() == TFXDataController::FX_File)
+	{
+		TFXFileTrait* pFileTrait = static_cast<TFXFileTrait*>(m_fxDataController.GetData());
+		m_GroupInstance.SetGroupName(pFileTrait->GetFXData());
+	}
+	else
+	{
+		TFXKeyTrait* pKeyTrait = static_cast<TFXKeyTrait*>(m_fxDataController.GetData());
+		TIDString key = pKeyTrait->GetFXData();
+		IFXHandleManager::GetSingleton();
+		m_GroupInstance.SetGroupName(TString("Effects\\%s", IFXHandleManager::GetStringTable()->GetGroupFilePath(key)));
+	}
+
+	if (!m_GroupInstance.GetGroupName().IsEmpty())
+	{
+		IFXGroup::SlayEd_Init();
+		SendEvent(TFXEvent(PEM_CREATION));
+		m_loaded = true;
+	}
+
+	mSound.Init();
+	mSound.LinkToObject(GetID());
 }
 
 int IParticleSynthEffect::SlayEd_Tick(float elapsed) // FUNCTION: SHH 0x1073ece0
@@ -315,9 +423,19 @@ void IParticleSynthEffect::SlayEd_Trigger() // FUNCTION: SHH 0x1073eda0
 	}
 }
 
-void IParticleSynthEffect::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x1073ee30 // Editor geometry and link markers are incomplete.
+void IParticleSynthEffect::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1073ee30
 {
-	// TODO: reconstruct body
+	TParticleSynthSlayerInterface::SetInstanceAttributes(&m_instanceAttributes);
+	dList.Add(new TInstRenderDataSprite("Particle", 32.0f));
+	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_all));
+	if (m_loaded && m_selected)
+	{
+		TInstRenderDataLink* pLink = new TInstRenderDataLink(this, m_pChildOf, TRGB(0.5f, 0.8f, 0.2f), true, 1.0f, false);
+		pLink->offsetTo = m_localParentOffset.rl;
+		dList.Add(pLink);
+		IFXGroup::SlayEd_QueryDrawInfo(dList);
+	}
+	mSound.SlayEd_QueryDrawInfo(dList);
 }
 
 void IParticleSynthEffect::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x1073f2a0

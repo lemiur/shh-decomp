@@ -144,7 +144,7 @@ struct TControllerInterface {
 	TTrait GetTrait() const; // tproperty.h:111
 	TData* GetData();
 	TData* GetData() const; // tproperty.h:114
-protected:
+protected: friend struct TProperty_Controller;
 	TTrait m_nTrait; /* +0x000 */
 	TData* m_pData; /* +0x004 */
 }; // sizeof 0x8

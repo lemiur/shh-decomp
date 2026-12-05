@@ -294,12 +294,12 @@ public:
 	static bool AssignAgent(unsigned short listIdx, unsigned int agentId, bool bSetDefaultOwnerThread); // rndscene.cpp:651
 	static void Set3DDebugList(short);
 	static void Set2DDebugList(short);
-	static void SetDefaultWorldListID(unsigned short id); // rndscene.h:515
-	static void SetDefaultUI2DListID(unsigned short id); // rndscene.h:516
-	static void SetDefaultUI3DListID(unsigned short id); // rndscene.h:517
-	static void SetDefaultUI2DPost3DListID(unsigned short id); // rndscene.h:518
-	static void SetDefaultScreenFXListID(unsigned short id); // rndscene.h:519
-	static void SetLoadingScreenListID(unsigned short id); // rndscene.h:520
+	static void SetDefaultWorldListID(unsigned short id) { m_defaultWorldId = id; } // rndscene.h:515
+	static void SetDefaultUI2DListID(unsigned short id) { m_defaultUI2DId = id; } // rndscene.h:516
+	static void SetDefaultUI3DListID(unsigned short id) { m_defaultUI3DId = id; } // rndscene.h:517
+	static void SetDefaultUI2DPost3DListID(unsigned short id) { m_defaultUI2DPost3DId = id; } // rndscene.h:518
+	static void SetDefaultScreenFXListID(unsigned short id) { m_defaultScreenFXID = id; } // rndscene.h:519
+	static void SetLoadingScreenListID(unsigned short id) { m_loadingScreenId = id; } // rndscene.h:520
 	static short Get3DDebugList() { return m_debug3DList; } // rndscene.h:522
 	static short Get2DDebugList() { return m_debug2DList; } // rndscene.h:523
 	static unsigned short GetDefaultWorldListID() { return m_defaultWorldId; } // rndscene.h:524

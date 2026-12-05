@@ -1057,28 +1057,31 @@ void TRndMeshRef::MapUnloadCleanup() // FUNCTION: SHH 0x1104c840
 
 
 
-void TRndMeshStatic::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint) // STUB: SHH 0x1104d570 // The matched-material branch and hint flag helper allocations still differ.
+void TRndMeshStatic::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint) // FUNCTION: SHH 0x1104d570
 {
-	m_stateFlags[0] += HAS_VISUAL_HINTS;
+	const unsigned int threadIdx = 0;
+	m_stateFlags += HAS_VISUAL_HINTS;
 	if (pMaterial.IsPtrValid())
 	{
-		const TResource<TRndMaterial>* pMaterials = m_pMaterials;
-		TRndGeometry* pGeom = m_pGeometries;
-		unsigned short nGeometries = m_numGeometries;
-		while (nGeometries--)
+		TResource<TRndMaterial>* ppMaterials = m_pMaterials;
+		TRndGeometry* pGeometry = m_pGeometries;
+		unsigned short numMaterials = m_numGeometries;
+		while (numMaterials--)
 		{
-			if (*pMaterials == pMaterial)
+			if (*ppMaterials == pMaterial)
 			{
-				pGeom->m_stateFlags[0] += HAS_VISUAL_HINTS;
-				pGeom->m_visualHints[0].Add(pHint);
+				pGeometry->m_stateFlags += HAS_VISUAL_HINTS;
+				pGeometry->m_visualHints[threadIdx].Add(pHint);
 				break;
 			}
-			++pGeom;
-			++pMaterials;
+			++pGeometry;
+			++ppMaterials;
 		}
 	}
 	else
-		m_visualHints[0].Add(pHint);
+	{
+		m_visualHints[threadIdx].Add(pHint);
+	}
 }
 
 
@@ -1092,24 +1095,25 @@ void TRndMeshStatic::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMat
 
 
 
-void TRndMeshStatic::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // STUB: SHH 0x1104d670 // The per-material removal path has a different helper frame.
+void TRndMeshStatic::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // FUNCTION: SHH 0x1104d670
 {
-	const TResource<TRndMaterial>* pMaterials = m_pMaterials;
-	TRndGeometry* pGeom = m_pGeometries;
-	unsigned short nGeometries = m_numGeometries;
-	while (nGeometries--)
+	TResource<TRndMaterial>* ppMaterials = m_pMaterials;
+	TRndGeometry* pGeometry = m_pGeometries;
+	unsigned short numMaterials = m_numGeometries;
+	const unsigned int threadIdx = 0;
+	while (numMaterials--)
 	{
 		if (!pMaterial.IsPtrValid())
-			pGeom->m_visualHints[0].Remove(hintType);
-		else if (*pMaterials == pMaterial)
+			pGeometry->m_visualHints[threadIdx].Remove(hintType);
+		else if (*ppMaterials == pMaterial)
 		{
-			pGeom->m_visualHints[0].Remove(hintType);
+			pGeometry->m_visualHints[threadIdx].Remove(hintType);
 			break;
 		}
-		++pGeom;
-		++pMaterials;
+		++pGeometry;
+		++ppMaterials;
 	}
-	m_visualHints[0].Remove(hintType);
+	m_visualHints[threadIdx].Remove(hintType);
 }
 
 
@@ -1243,28 +1247,31 @@ bool TRndMeshDynamic::AddToRenderList(unsigned int groupBitVector, unsigned int 
 
 
 
-void TRndMeshDynamic::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint) // STUB: SHH 0x1104dae0 // The matched-material branch and hint flag helper allocations still differ.
+void TRndMeshDynamic::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint) // FUNCTION: SHH 0x1104dae0
 {
-	m_stateFlags[0] += HAS_VISUAL_HINTS;
+	const unsigned int threadIdx = 0;
+	m_stateFlags += HAS_VISUAL_HINTS;
 	if (pMaterial.IsPtrValid())
 	{
-		const TResource<TRndMaterial>* pMaterials = m_pMaterials;
-		TRndGeometry* pGeom = m_pGeometries;
-		unsigned short nGeometries = m_numGeometries;
-		while (nGeometries--)
+		TResource<TRndMaterial>* ppMaterials = m_pMaterials;
+		TRndGeometry* pGeometry = m_pGeometries;
+		unsigned short numMaterials = m_numGeometries;
+		while (numMaterials--)
 		{
-			if (*pMaterials == pMaterial)
+			if (*ppMaterials == pMaterial)
 			{
-				pGeom->m_stateFlags[0] += HAS_VISUAL_HINTS;
-				pGeom->m_visualHints[0].Add(pHint);
+				pGeometry->m_stateFlags += HAS_VISUAL_HINTS;
+				pGeometry->m_visualHints[threadIdx].Add(pHint);
 				break;
 			}
-			++pGeom;
-			++pMaterials;
+			++pGeometry;
+			++ppMaterials;
 		}
 	}
 	else
-		m_visualHints[0].Add(pHint);
+	{
+		m_visualHints[threadIdx].Add(pHint);
+	}
 }
 
 
@@ -1278,24 +1285,25 @@ void TRndMeshDynamic::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMa
 
 
 
-void TRndMeshDynamic::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // STUB: SHH 0x1104dbe0 // The per-material removal path has a different helper frame.
+void TRndMeshDynamic::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // FUNCTION: SHH 0x1104dbe0
 {
-	const TResource<TRndMaterial>* pMaterials = m_pMaterials;
-	TRndGeometry* pGeom = m_pGeometries;
-	unsigned short nGeometries = m_numGeometries;
-	while (nGeometries--)
+	TResource<TRndMaterial>* ppMaterials = m_pMaterials;
+	TRndGeometry* pGeometry = m_pGeometries;
+	unsigned short numMaterials = m_numGeometries;
+	const unsigned int threadIdx = 0;
+	while (numMaterials--)
 	{
 		if (!pMaterial.IsPtrValid())
-			pGeom->m_visualHints[0].Remove(hintType);
-		else if (*pMaterials == pMaterial)
+			pGeometry->m_visualHints[threadIdx].Remove(hintType);
+		else if (*ppMaterials == pMaterial)
 		{
-			pGeom->m_visualHints[0].Remove(hintType);
+			pGeometry->m_visualHints[threadIdx].Remove(hintType);
 			break;
 		}
-		++pGeom;
-		++pMaterials;
+		++pGeometry;
+		++ppMaterials;
 	}
-	m_visualHints[0].Remove(hintType);
+	m_visualHints[threadIdx].Remove(hintType);
 }
 
 
@@ -1380,28 +1388,32 @@ bool TRndMeshRef::AddToRenderList(unsigned int groupBitVector, unsigned int addP
 
 
 
-void TRndMeshRef::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint) // STUB: SHH 0x1104df70 // The template geometry and resource comparison helper allocations still differ.
+void TRndMeshRef::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint) // FUNCTION: SHH 0x1104df70
 {
-	m_stateFlags[0] += HAS_VISUAL_HINTS;
+	const unsigned int threadIdx = 0;
+	m_stateFlags += HAS_VISUAL_HINTS;
 	if (pMaterial.IsPtrValid())
 	{
-		const TResource<TRndMaterial>* pMaterials = m_pTemplate->GetMaterialList();
-		TRndGeometryRef* pGeom = m_pGeometries;
-		unsigned short nGeometries = m_pTemplate->GetNumGeometries();
-		while (nGeometries--)
+		const TRndMesh* pTemplate = m_pTemplate;
+		const TResource<TRndMaterial>* ppMaterials = pTemplate->GetMaterialList();
+		unsigned short numMaterials = pTemplate->GetNumGeometries();
+		TRndGeometryRef* pGeometry = m_pGeometries;
+		while (numMaterials--)
 		{
-			if (*pMaterials == pMaterial)
+			if (*ppMaterials == pMaterial)
 			{
-				pGeom->m_stateFlags[0] += HAS_VISUAL_HINTS;
-				pGeom->m_visualHints[0].Add(pHint);
+				pGeometry->m_stateFlags += HAS_VISUAL_HINTS;
+				pGeometry->m_visualHints[threadIdx].Add(pHint);
 				break;
 			}
-			++pGeom;
-			++pMaterials;
+			++pGeometry;
+			++ppMaterials;
 		}
 	}
 	else
-		m_visualHints[0].Add(pHint);
+	{
+		m_visualHints[threadIdx].Add(pHint);
+	}
 }
 
 
@@ -1422,24 +1434,26 @@ void TRndMeshRef::MarkForDeletion() // FUNCTION: SHH 0x1104e080
 
 
 
-void TRndMeshRef::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // STUB: SHH 0x1104e0a0 // Reference geometry removal and the template query helper frame still differ.
+void TRndMeshRef::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // FUNCTION: SHH 0x1104e0a0
 {
-	const TResource<TRndMaterial>* pMaterials = m_pTemplate->GetMaterialList();
-	TRndGeometryRef* pGeom = m_pGeometries;
-	unsigned short nGeometries = m_pTemplate->GetNumGeometries();
-	while (nGeometries--)
+	const unsigned int threadIdx = 0;
+	const TRndMesh* pTemplate = m_pTemplate;
+	const TResource<TRndMaterial>* ppMaterials = pTemplate->GetMaterialList();
+	unsigned short numMaterials = pTemplate->GetNumGeometries();
+	TRndGeometryRef* pGeometry = m_pGeometries;
+	while (numMaterials--)
 	{
 		if (!pMaterial.IsPtrValid())
-			pGeom->m_visualHints[0].Remove(hintType);
-		else if (*pMaterials == pMaterial)
+			pGeometry->m_visualHints[threadIdx].Remove(hintType);
+		else if (*ppMaterials == pMaterial)
 		{
-			pGeom->m_visualHints[0].Remove(hintType);
+			pGeometry->m_visualHints[threadIdx].Remove(hintType);
 			break;
 		}
-		++pGeom;
-		++pMaterials;
+		++pGeometry;
+		++ppMaterials;
 	}
-	m_visualHints[0].Remove(hintType);
+	m_visualHints[threadIdx].Remove(hintType);
 }
 
 

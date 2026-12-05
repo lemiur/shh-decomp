@@ -4,25 +4,25 @@
 #include "InteractiveConsoleDebugDisplay.h"
 #include "StdAssert.h"
 
-inline void TI_C_D_D_Base::SetMasterDisplay(TInteractiveConsoleDebugDisplay* pMaster) // FUNCTION: SHH 0x10232d60
+inline void TI_C_D_D_Base::SetGoToNextElement(bool bGoToNextElement) const
 {
-	m_pMaster = pMaster;
+	ASSERT(m_pMaster);
+	m_pMaster->SetGoToNextElement(bGoToNextElement);
 }
 
-
-inline bool TI_C_D_D_Base::GoToNextElement() const // STUB: SHH 0x102348e0
+inline bool TI_C_D_D_Base::GoToNextElement() const // FUNCTION: SHH 0x102348e0
 {
 	ASSERT(m_pMaster);
 	return m_pMaster->GoToNextElement();
 }
 
+inline void TI_C_D_D_Base::SetGoToPreviousElement(bool bGoToPreviousElement) const
+{
+	ASSERT(m_pMaster);
+	m_pMaster->SetGoToPreviousElement(bGoToPreviousElement);
+}
 
-
-
-
-
-
-inline bool TI_C_D_D_Base::GoToPreviousElement() const // STUB: SHH 0x10234950
+inline bool TI_C_D_D_Base::GoToPreviousElement() const // FUNCTION: SHH 0x10234950
 {
 	ASSERT(m_pMaster);
 	return m_pMaster->GoToPreviousElement();
@@ -34,10 +34,10 @@ inline const TArray<unsigned char>& TI_C_D_D_Base::GetInputStreams() const
 	return m_pMaster->GetInputStreams();
 }
 
-
-
-
-
+inline void TI_C_D_D_Base::SetMasterDisplay(TInteractiveConsoleDebugDisplay* pMaster) // FUNCTION: SHH 0x10232d60
+{
+	m_pMaster = pMaster;
+}
 
 
 
@@ -256,7 +256,7 @@ inline bool TI_C_D_D_Element::GetDrawThis() const
 
 
 
-inline int TI_C_D_D_Element::GetMaxNumberOfLines() // STUB: SHH 0x10235080
+inline int TI_C_D_D_Element::GetMaxNumberOfLines() // FUNCTION: SHH 0x10235080
 {
 	ASSERT(m_pMaster);
 	return m_pMaster->GetMaxNumberOfLines();

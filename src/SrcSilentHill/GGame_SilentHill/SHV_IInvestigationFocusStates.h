@@ -18,7 +18,7 @@ struct IInvestigationFocusState
 {
 	inline IInvestigationFocusState(); // FUNCTION: SHH 0x10e614d0
 	TIDString* GetInvitationTID() { return &m_tidInvitation; }
-	void SetInvitationTID(TIDString);
+	void SetInvitationTID(TIDString tid) { m_tidInvitation = tid; }
 	void SetFocusPoint(IInvestigationFocusPoint* pFP) { m_pFP = pFP; }
 	void SetObject(IObject* pObj);
 	IObject* GetObject() { return m_pObject.GetPtr(); } // shv_iinvestigationfocusstates.h:38
