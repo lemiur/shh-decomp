@@ -161,8 +161,8 @@ struct TAIBrain
 	EAIMoveUrgency Get_MoveUrgency() const { return m_eMoveUrgency; }
 	EAINavStatus Get_NavStatus() const { return m_eNavStatus; }
 	void Set_NavStatus(EAINavStatus eNavStatus) { m_eNavStatus = eNavStatus; }
-	void Set_AdvancePath(bool bAdvance) { m_bAdvancePath = bAdvance; }
-	void Set_NavMode(EAINavMode eNavMode) { m_eNavMode = eNavMode; }
+	void Set_AdvancePath(bool bAdvance) { m_bAdvancePath = bAdvance; } bool Get_AdvancePath() const { return m_bAdvancePath; } void Set_DistanceToDest(float fDist) { m_fDistanceToDest = fDist; }
+	void Set_NavMode(EAINavMode eNavMode) { m_eNavMode = eNavMode; } EAINavMode Get_NavMode() const { return m_eNavMode; } float Get_DestDistanceThreshold() const { return m_fDestDistanceThreshold; } bool Get_DestIsDynamic() const { return m_bDestIsDynamic; } float Get_DynamicRepathThreshold() const { return m_fDynamicRepathThreshold; }
 	const TNMFaceLocater& Get_NavMeshFace() const { return m_navMeshFace; }
 	void Set_NavMeshFace(const TNMFaceLocater& face) { m_navMeshFace = face; }
 	EAIPathType Get_PathType() const { return m_ePathType; }
