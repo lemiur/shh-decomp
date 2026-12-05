@@ -97,4 +97,12 @@ inline float MathWrapRangeFloat(float fValue, float fBegin, float fEnd)
 	return MathWrapFloat(fValue - fBegin, fEnd - fBegin) + fBegin;
 }
 
+inline int Floor(const float value)
+{
+	int r = (int)value;
+	if (r > value)
+		return r - 1;
+	return r;
+}
+
 #endif

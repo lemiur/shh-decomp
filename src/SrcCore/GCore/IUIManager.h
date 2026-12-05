@@ -670,7 +670,7 @@ struct IUIManager : public IEntity
 	TUIScreenList* GetScreenList() const { return m_pScreenList; }
 	TUIScriptInterface* GetScriptInterface() const;
 	TUICamera* GetCamera() const { return m_pUICamera; }
-	void SetManagerEnabled(bool bEnabled);
+	void SetManagerEnabled(bool bEnabled) { m_bManagerEnabled = bEnabled; }
 	void SetInputEnabled(bool bEnabled);
 	bool IsManagerEnabled() const { return m_bManagerEnabled; }
 	bool IsInputEnabled() const;

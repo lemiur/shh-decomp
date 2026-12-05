@@ -219,46 +219,38 @@ inline void TI_C_D_D_ElementToggleEnum::AddDownCommand(const int downCommand) //
 	m_downCommand.AddCommand(downCommand);
 }
 
+inline void TI_C_D_D_Element::SetDrawFocusPrefix(bool bDrawFocusPrefix)
+{
+	m_bDrawFocusPrefix = bDrawFocusPrefix;
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-inline void TI_C_D_D_Element::DrawSameLine() const // STUB: SHH 0x10234fa0
+inline void TI_C_D_D_Element::DrawSameLine() const // FUNCTION: SHH 0x10234fa0
 {
 	ASSERT(m_pMaster);
 	m_pMaster->DrawSameLine();
 }
 
-inline void TI_C_D_D_Element::EndDrawSameLine() const // STUB: SHH 0x10235010
+inline void TI_C_D_D_Element::EndDrawSameLine() const // FUNCTION: SHH 0x10235010
 {
 	ASSERT(m_pMaster);
 	m_pMaster->EndDrawSameLine();
 }
 
+inline bool TI_C_D_D_Element::DrawLine(const TString& text, const int indent, const TColor& color, bool bDrawSameLine)
+{
+	ASSERT(m_pMaster);
+	return m_pMaster->DrawLine(text, indent, color, bDrawSameLine);
+}
 
 
-
-
-
-
-
-
-
-
-
+inline bool TI_C_D_D_Element::GetDrawThis() const
+{
+	return m_bDrawThis;
+}
 
 
 
@@ -566,6 +558,14 @@ inline void TI_C_D_D_ElementGroup::AddElement(TI_C_D_D_Element* element) // STUB
 	m_dpElements.Add(element);
 }
 
+
+
+
+
+
+
+
+
 inline void TI_C_D_D_ElementGroup::SetElementIndent(int elementIndent) // FUNCTION: SHH 0x102350f0
 {
 	m_elementIndent = elementIndent;
@@ -609,10 +609,10 @@ inline void TI_C_D_D_ElementGroup::SetFilter(bool (*pFilterByStringFunction)(TI_
 	m_pFilterByStringFunction = pFilterByStringFunction;
 }
 
-
-
-
-
+inline void TI_C_D_D_ElementGroup::DrawTitle(bool bDrawTitle)
+{
+	m_bDrawParent = bDrawTitle;
+}
 
 
 
