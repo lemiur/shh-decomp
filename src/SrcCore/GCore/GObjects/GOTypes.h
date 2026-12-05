@@ -426,4 +426,11 @@ struct TEventParams_Timer
 	int actualDelay; /* +0x008 */
 }; // sizeof 0xC
 
+struct TEventParams_CausedDamage
+{
+	IObject* m_pVictim;
+	const TGDamage* m_pDamage;
+	float m_amount;
+};
+
 #endif

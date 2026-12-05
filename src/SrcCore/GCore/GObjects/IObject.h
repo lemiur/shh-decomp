@@ -169,7 +169,7 @@ private:
 	bool m_fPlayingCinematic; /* +0x204 */
 	bool m_waitingForDeletion; /* +0x205 */
 	bool m_tickDisabled; /* +0x206 */
-public:
+public: friend struct TGO;
 	void Set_FadeOpacity(float opacity, TArray<IObject *>* pdLinkedObjects); // iobject.cpp:298
 	float Get_FadeOpacity(); // iobject.h:317
 	bool IsLinkedToFadingObjects() const;

@@ -339,4 +339,24 @@ T TGO::InterpolateArbitrary(const T& from, const T& to, float t)
 	return from * (1.0 - t) + to * t;
 }
 
+#include "../../../Slayer/Standard/StdMathTrig.h"
+
+inline bool TProximity::InProximity(const TVector& pos) const // FUNCTION: SHH 0x1021c080
+{
+	if (!ignoreProximity)
+	{
+		TVector delta = location - pos;
+		switch (type)
+		{
+		case PROX_CYLINDER:
+			return MAbs(delta.y) <= range.y && delta.LengthHorizSquared() <= range.x * range.x;
+		case PROX_SPHERE:
+			return delta.LengthSquared() <= range.x * range.x;
+		case PROX_BOX:
+			return MAbs(delta.x) <= range.x && MAbs(delta.y) <= range.y && MAbs(delta.z) <= range.z;
+		}
+	}
+	return true;
+}
+
 #endif
