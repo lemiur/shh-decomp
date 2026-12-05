@@ -145,9 +145,9 @@ struct TAIAttributes
 	void Set_SenseUpdateRate(float);
 	float Get_TargetRecentlyVisibleTime(); // aiattributes.h:242
 	void Set_TargetRecentlyVisibleTime(float);
-	float Get_CarefulFriendlyShootAngle(); // aiattributes.h:245
+	float Get_CarefulFriendlyShootAngle() { return m_Data.m_fCarefulFriendlyShootAngle; } // aiattributes.h:245
 	void Set_CarefulFriendlyShootAngle(float);
-	bool Get_CarefulWithRangedAttacks(); // aiattributes.h:248
+	bool Get_CarefulWithRangedAttacks() { return m_Data.m_bCarefulWithRangedAttacks; } // aiattributes.h:248
 	void Set_CarefulWithRangedAttacks(bool);
 	float Get_SightFOV() const; // aiattributes.h:251
 	void Set_SightFOV(float);
