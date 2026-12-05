@@ -183,15 +183,14 @@ float StdAudio::StdAudioPositionerManual::GetPlugControlVariable(StdAudioString 
 
 
 
-// void StdAudio::StdAudioPositionerManual::SetPlugControlVariable(StdAudio::StdAudioString, float) // STUB: SHH 0x10c52f30
-// The channel-name parser needs the Standard name-validation helper.
-
-
-
-
-
-
-
+void StdAudio::StdAudioPositionerManual::SetPlugControlVariable(StdAudio::StdAudioString plugName, float fValue) // FUNCTION: SHH 0x10c52f30
+{
+	unsigned int nChannel;
+	if (sscanf(*plugName, "Scale%d", &nChannel) == 1)
+		Set(nChannel, fValue);
+	else
+		StdAudioProcess::SetPlugControlVariable(plugName, fValue);
+}
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10c53320 ??_GStdAudioPositionerManual@StdAudio@@UAEPAXI@Z

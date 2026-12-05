@@ -2,7 +2,7 @@
 #include "StdAudioSpeaker.h"
 #include "../../StdAudioPatch.h"
 #include "../../StdAudioPlug.h"
-
+#include "../../StdAudioContext.h"
 
 
 
@@ -30,25 +30,24 @@ StdAudio::StdAudioPositionerBase::StdAudioPositionerBase() // FUNCTION: SHH 0x10
 		m_fScale[i] = 1.0f;
 }
 
-// StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::DetermineOutputChannels() // STUB: SHH 0x10c51a70
-// The StdAudioContext lookup requires the canonical THashMulti definition.
+StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::DetermineOutputChannels() // FUNCTION: SHH 0x10c51a70
+{
+	int idSpeaker = m_pContext->Find("Default Output");
+	if (IsError(idSpeaker))
+		return SA_ERROR_NOT_FOUND;
 
+	m_pSpeaker = LockTurn<StdAudioSpeaker>(idSpeaker);
+	if (IsError(m_pSpeaker))
+		return SA_ERROR_CANNOT_LOCK;
 
+	m_nChannels = m_pSpeaker->GetPreferredChannels();
+	m_pSpeaker->Unlock();
 
+	if (IsError(m_nChannels))
+		return SA_ERROR_CANNOT_ATTACH;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return SA_ERROR_OK;
+}
 
 
 
