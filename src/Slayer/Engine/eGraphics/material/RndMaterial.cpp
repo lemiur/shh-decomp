@@ -2080,7 +2080,7 @@ const TArray<char const *>& TRndMaterial::GetSortingGroupTypeStrings() // FUNCTI
 // STUB: SHH 0x11067fa0 ?CullMode_Set@TRndDriver@@SAXI@Z // The PC state-stack or texture binding helper still needs its owning inline body.
 // STUB: SHH 0x11068050 ?ZBias_Set@TRndDriver@@SAXMM@Z // The PC state-stack or texture binding helper still needs its owning inline body.
 // STUB: SHH 0x11068190 ?SetTexture2D@TRndMaterial@@SAXIPAUTRndTexture@@W4TRndUVAddressType@@1@Z // The texture setter needs the PC address-mode table and sampler-state calls.
-// STUB: SHH 0x11068330 ?SetSamplerState@TRndDriver@@SAXIW4TRndSamplerState@@H@Z // The PC state-stack or texture binding helper still needs its owning inline body.
+
 // STUB: SHH 0x11068410 ?SetShadowmap@TRndMaterial@@SAXIPAUTRndTexture@@@Z // Shadow-map binding still needs the PC sampler state wrapper.
 // STUB: SHH 0x110684c0 ?DisableTexture@TRndDriver@@SAXI@Z // The PC state-stack or texture binding helper still needs its owning inline body.
 // STUB: SHH 0x11068560 ?IsResourceValid@?$TResource@UTRndTexture@@@@QBE_NXZ // The texture-handle instance still needs the owning load or binding path.
