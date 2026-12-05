@@ -20,7 +20,7 @@ template void TScriptState_nightmare_death<char_script_Lurker>::ExecuteNavigatio
 template void TScriptState_nightmare_death<char_script_Lurker>::ExecuteMoves(float);
 // FUNCTION: SHH 0x109b06e0 ?DuringCommitted@?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEXM@Z
 template void TScriptState_nightmare_death<char_script_Lurker>::DuringCommitted(float);
-
+#include "../../Slayer/Standard/StdDynArray.hpp"
 
 // FUNCTION: SHH 0x109b0810 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Lurker@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Lurker>::Construct();
@@ -703,7 +703,7 @@ template void TScriptState_lurker_idle<char_script_Lurker>::Init();
 template void TScriptState_lurker_idle<char_script_Lurker>::Enter();
 // FUNCTION: SHH 0x109af720 ?Exit@?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAEXXZ
 template void TScriptState_lurker_idle<char_script_Lurker>::Exit();
-// STUB: SHH 0x109af750 ?SetAnim@?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAEXXZ // retail reserves 0xc per declined IsCurSequence, ours 8
+// FUNCTION: SHH 0x109af750 ?SetAnim@?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAEXXZ
 template void TScriptState_lurker_idle<char_script_Lurker>::SetAnim();
 // FUNCTION: SHH 0x109af810 ?ScoreControl@?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAE_NXZ
 template bool TScriptState_lurker_idle<char_script_Lurker>::ScoreControl();
