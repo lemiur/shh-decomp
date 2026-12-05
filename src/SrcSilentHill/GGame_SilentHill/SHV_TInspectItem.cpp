@@ -5,16 +5,16 @@ TInspectItem::TInspectItem() : m_input(INPUT_NONE), m_bPerformingAction(false) /
 {
 }
 
-void TInspectItem::Init(IInstancePtr<IObject>, float, float, float, float, bool) // STUB: SHH 0x10ee3e50
+void TInspectItem::Init(IInstancePtr<IObject> pItem, float depth, float xRotation, float yRotation, float zRotation, bool bInspectFromInventory) // FUNCTION: SHH 0x10ee3e50
 {
-	// Pending the inspect state's inlined initialization methods.
-
-
-
-
-
-
-
+	m_InspectStateMachine.SetFocusPoint(0);
+	m_InspectStateMachine.SetObject(pItem);
+	m_InspectStateMachine.Init();
+	m_InspectStateMachine.SetToRunOutsideOfInvestigation();
+	m_InspectStateMachine.SetUIMode(true);
+	m_InspectStateMachine.SetInspectFromInventory(bInspectFromInventory);
+	m_InspectStateMachine.SetObjectDistance(depth);
+	m_InspectStateMachine.SetObjectRotation(xRotation, yRotation);
 }
 
 bool TInspectItem::Tick(float elapsed) // FUNCTION: SHH 0x10ee3f20
