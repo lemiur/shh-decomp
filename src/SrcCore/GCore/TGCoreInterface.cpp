@@ -31,18 +31,18 @@ static inline TEInterface* IEngine()
 #include "ReactionSystem.h"
 #include "AIEnumStrings.h"
 #include "../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../GScriptCore/ScriptBind.h"
+#include "GObjects/TMeshInfo.h"
+#include "AIStateGoto.h"
+#include "AIStateSequence.h"
+#include "AIStateUseHint.h"
+#include "AIStateStalk.h"
+#include "AIActivityCoverNow.h"
+#include "AIActivityBrawl.h"
+#include "AIActivityOrderlySearch.h"
+#include "AIMovementControllerAvoidCharacters.h"
+#include "AIMovementControllerIMSInteract.h"
+#include "GObjects/InstanceManager.h"
 
 
 
@@ -279,6 +279,17 @@ const char* TGCoreInterface::ConvertRankToString(int) // FUNCTION: SHH 0x1088410
 	return 0;
 }
 
+void TGCoreInterface::PrecacheCharacters() // FUNCTION: SHH 0x10884110
+{
+	if (bCachedCharacters)
+		return;
+	bCachedCharacters = true;
+	TArray<TString> dNames;
+	TGO::List_GetTypeNames(dNames, ICharacter::GetRTTI(), true);
+	for (int i = 0; i < dNames.Length(); i++)
+	{
+		TScriptDef* pDef = TInstanceManager::FindScriptDef(*dNames[i]);
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pDef->CreateInstance());
 
 
 
@@ -292,31 +303,16 @@ const char* TGCoreInterface::ConvertRankToString(int) // FUNCTION: SHH 0x1088410
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(pCharacter, "Internal Error - Tell Nathan - Default instance could not be casted to a character.");
+		if (pCharacter->pBaseInformation)
+		{
+			TScriptBindInstanceCounter* pCounter = TScriptBindSystem::GetSingleton()->GetInstanceCounter();
+			if (pCounter)
+				pCounter->m_CharacterNames.AddName(pCharacter->pBaseInformation->m_ScriptName);
+			pCharacter->PreCache();
+		}
+	}
+}
 
 
 
@@ -445,50 +441,56 @@ TAIConditionMgr* TGCoreInterface::AI_AllocateConditionManager() // FUNCTION: SHH
 
 
 
+TAIStateBase* TGCoreInterface::AI_AllocateState(int eState, TIDString stateName) // FUNCTION: SHH 0x10886a30
+{
+	ASSERTMSG(m_dStateCache.Length() == AI_GetNumberOfStates(), "State cache size is incorrect. Tell Graeme.");
+	for (int i = 0; i < m_dStateCache[eState].Length(); i++)
+	{
+		if (m_dStateCache[eState][i]->m_sStateName == stateName)
+		{
+			TAIStateBase* pState = m_dStateCache[eState][i]->Clone();
+			pState->m_eStateType = m_dStateCache[eState][i]->m_eStateType;
+			pState->m_sStateName = m_dStateCache[eState][i]->m_sStateName;
+			return pState;
+		}
+	}
+	return 0;
+}
 
 
+#define PREALLOCATE_STATE(id, cls, name) { ASSERTMSG(id < AI_GetNumberOfStates(), "State out of range!"); TAIStateBase* pState = new cls; pState->m_eStateType = id; pState->m_sStateName = TIDStringLiteral(name); m_dStateCache.At(id).Add(pState); }
 
 
+void TGCoreInterface::AI_PreAllocateStates() // FUNCTION: SHH 0x10886cc0
+{
+	ASSERTMSG(m_dStateCache.Length() == AI_GetNumberOfStates(), "State cache size is incorrect. Tell Graeme.");
 
+	PREALLOCATE_STATE(STATE_Goto, TAIStateGoto, "Goto");
+	PREALLOCATE_STATE(STATE_Sequence, TAIStateSequence, "Sequence");
+	PREALLOCATE_STATE(STATE_UseHint, TAIStateUseHint, "UseHint");
+	PREALLOCATE_STATE(STATE_Stalk, TAIStateStalk, "Stalk");
+}
 
+TAIActivity* TGCoreInterface::AI_AllocateActivity(int eActivityType) // FUNCTION: SHH 0x108872a0
+{
+	switch (eActivityType)
+	{
+	case ACTIVITYTYPE_CoverNow: { TAIActivity* p = new TAIActivityCoverNow; p->m_eActivityType = ACTIVITYTYPE_CoverNow; return p; } break;
+	case ACTIVITYTYPE_Brawl: { TAIActivity* p = new TAIActivityBrawl; p->m_eActivityType = ACTIVITYTYPE_Brawl; return p; } break;
+	case ACTIVITYTYPE_OrderlySearch: { TAIActivity* p = new TAIActivityOrderlySearch; p->m_eActivityType = ACTIVITYTYPE_OrderlySearch; return p; }
+	}
+	return 0;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TAIMovementControllerBase* TGCoreInterface::AI_AllocateMovementController(int eController) // FUNCTION: SHH 0x10887430
+{
+	switch (eController)
+	{
+	case MOVEMENTCONTROLLER_AvoidCharacters: { TAIMovementControllerBase* p = new TAIMovementControllerAvoidCharacters; p->m_eController = MOVEMENTCONTROLLER_AvoidCharacters; return p; } break;
+	case MOVEMENTCONTROLLER_IMSInteract: { TAIMovementControllerBase* p = new TAIMovementControllerIMSInteract; p->m_eController = MOVEMENTCONTROLLER_IMSInteract; return p; }
+	}
+	return 0;
+}
 TAIXMLAttributeSetList* TGCoreInterface::AI_AllocateAttributeXmlTemplate() // FUNCTION: SHH 0x10887540
 {
 	return new TAIDatabaseMgr::TAIXMLAttributeSetListCore;
@@ -712,7 +714,174 @@ TString TGCoreInterface::BitsToSequenceCategoryString(TBitField<96> cats) // FUN
 	return str;
 }
 
+#include "AIGoalIdle.h"
+#include "AIGoalKillEnemy.h"
+#include "AIGoalSatisfyInterest.h"
+#include "AIGoalUseHint.h"
+#include "AIGoalEscapeDanger.h"
+#include "AIGoalSearchForLostTarget.h"
+#include "AIGoalReload.h"
+#include "AIGoalSuppressWhileExposed.h"
+#include "AIGoalInvestigate.h"
+#include "AIGoalReacquireTarget.h"
+#include "AIGoalAmbush.h"
+#include "AIGoalReactToWeaponDrawn.h"
+#include "AIGoalFlee.h"
+#include "AIGoalPatrol.h"
+#include "AIGoalAcquireWeapon.h"
+#include "AIGoalCover.h"
+#include "AIGoalObeyMoveOrder.h"
+#include "AIGoalAttackOpportunity.h"
 
+#include "AISensorDamage.h"
+#include "AISensorLostTarget.h"
+#include "AISensorSeeCharacter.h"
+#include "AISensorInterestPoint.h"
+#include "AISensorMeleeTargetStatus.h"
+#include "AISensorCoverPoint.h"
+#include "AISensorSuppressed.h"
+#include "AISensorCoverRegion.h"
+#include "AISensorFleeToRegion.h"
+#include "AISensorTargetInContainmentRegion.h"
+#include "AISensorTargetWeaponDrawn.h"
+#include "AISensorTargetIsAimingAtMe.h"
+#include "AISensorHearCharacter.h"
+#include "AISensorHearDisturbance.h"
+#include "AISensorNearbyWeapons.h"
+#include "AISensorInfoBounds.h"
+#include "AISensorSquadAggression.h"
+#include "AISensorAttackOpportunities.h"
+
+#include "AIActionIdle.h"
+#include "AIActionAttack.h"
+#include "AIActionArmWeapon.h"
+#include "AIActionRushEnemy.h"
+#include "AIActionAttackMelee.h"
+#include "AIActionAttackMeleeWait.h"
+#include "AIActionGotoHint.h"
+#include "AIActionUseHint.h"
+#include "AIActionStalkEnemy.h"
+#include "AIActionLoadWeapon.h"
+#include "AIActionCoverIn.h"
+#include "AIActionCoverOut.h"
+#include "AIActionCoverInSuppressed.h"
+#include "AIActionFindSquadTarget.h"
+#include "AIActionSearch.h"
+#include "AIActionSearchFromCover.h"
+#include "AIActionLoadWeaponCovered.h"
+#include "AIActionAttackExposed.h"
+#include "AIActionAttackFromCover.h"
+#include "AIActionMoveInCoverRegion.h"
+#include "AIActionPeekFromHint.h"
+#include "AIActionLookAtDisturbance.h"
+#include "AIActionGotoDisturbance.h"
+#include "AIActionGotoObject.h"
+#include "AIActionUseObject.h"
+#include "AIActionApproachEnemy.h"
+#include "AIActionObeyMoveOrder.h"
+#include "AIActionAttackObject.h"
+#include "AIActionFaceTarget.h"
+#include "AIActionTargetSquadEnemy.h"
+#include "AIActionTargetCharacter.h"
+#include "AIActionTargetDisturbance.h"
+#include "AIActionTargetScripted.h"
+
+#define AI_ALLOC_ACTION(id, cls) case id: { TAIActionBase* p = new cls; p->m_eActionType = id; return p; } break;
+#define AI_ALLOC_GOAL(id, cls) case id: { TAIGoalBase* p = new cls; p->m_eGoalType = id; return p; } break;
+#define AI_ALLOC_SENSOR(id, cls) case id: { TAISensorBase* p = new cls; p->m_eSensorType = id; return p; } break;
+
+TAIActionBase* TGCoreInterface::AI_AllocateAction(int eAction) // FUNCTION: SHH 0x10884650
+{
+	switch (eAction)
+	{
+	AI_ALLOC_ACTION(ACTIONTYPE_Idle, TAIActionIdle)
+	AI_ALLOC_ACTION(ACTIONTYPE_Attack, TAIActionAttack)
+	AI_ALLOC_ACTION(ACTIONTYPE_ArmWeapon, TAIActionArmWeapon)
+	AI_ALLOC_ACTION(ACTIONTYPE_RushEnemy, TAIActionRushEnemy)
+	AI_ALLOC_ACTION(ACTIONTYPE_AttackMelee, TAIActionAttackMelee)
+	AI_ALLOC_ACTION(ACTIONTYPE_AttackMeleeWait, TAIActionAttackMeleeWait)
+	AI_ALLOC_ACTION(ACTIONTYPE_GotoHint, TAIActionGotoHint)
+	AI_ALLOC_ACTION(ACTIONTYPE_UseHint, TAIActionUseHint)
+	AI_ALLOC_ACTION(ACTIONTYPE_StalkEnemy, TAIActionStalkEnemy)
+	AI_ALLOC_ACTION(ACTIONTYPE_LoadWeapon, TAIActionLoadWeapon)
+	AI_ALLOC_ACTION(ACTIONTYPE_CoverIn, TAIActionCoverIn)
+	AI_ALLOC_ACTION(ACTIONTYPE_CoverOut, TAIActionCoverOut)
+	AI_ALLOC_ACTION(ACTIONTYPE_CoverInSuppressed, TAIActionCoverInSuppressed)
+	AI_ALLOC_ACTION(ACTIONTYPE_FindSquadTarget, TAIActionFindSquadTarget)
+	AI_ALLOC_ACTION(ACTIONTYPE_Search, TAIActionSearch)
+	AI_ALLOC_ACTION(ACTIONTYPE_SearchFromCover, TAIActionSearchFromCover)
+	AI_ALLOC_ACTION(ACTIONTYPE_LoadWeaponCovered, TAIActionLoadWeaponCovered)
+	AI_ALLOC_ACTION(ACTIONTYPE_AttackExposed, TAIActionAttackExposed)
+	AI_ALLOC_ACTION(ACTIONTYPE_AttackFromCover, TAIActionAttackFromCover)
+	AI_ALLOC_ACTION(ACTIONTYPE_MoveInCoverRegion, TAIActionMoveInCoverRegion)
+	AI_ALLOC_ACTION(ACTIONTYPE_PeekFromHint, TAIActionPeekFromHint)
+	AI_ALLOC_ACTION(ACTIONTYPE_LookAtDisturbance, TAIActionLookAtDisturbance)
+	AI_ALLOC_ACTION(ACTIONTYPE_GotoDisturbance, TAIActionGotoDisturbance)
+	AI_ALLOC_ACTION(ACTIONTYPE_GotoObject, TAIActionGotoObject)
+	AI_ALLOC_ACTION(ACTIONTYPE_UseObject, TAIActionUseObject)
+	AI_ALLOC_ACTION(ACTIONTYPE_ApproachEnemy, TAIActionApproachEnemy)
+	AI_ALLOC_ACTION(ACTIONTYPE_ObeyMoveOrder, TAIActionObeyMoveOrder)
+	AI_ALLOC_ACTION(ACTIONTYPE_AttackObject, TAIActionAttackObject)
+	AI_ALLOC_ACTION(ACTIONTYPE_FaceTarget, TAIActionFaceTarget)
+	AI_ALLOC_ACTION(ACTIONTYPE_TargetSquadEnemy, TAIActionTargetSquadEnemy)
+	AI_ALLOC_ACTION(ACTIONTYPE_TargetCharacter, TAIActionTargetCharacter)
+	AI_ALLOC_ACTION(ACTIONTYPE_TargetDisturbance, TAIActionTargetDisturbance)
+	case ACTIONTYPE_TargetScripted: { TAIActionBase* p = new TAIActionTargetScripted; p->m_eActionType = ACTIONTYPE_TargetScripted; return p; }
+	}
+	return 0;
+}
+
+TAIGoalBase* TGCoreInterface::AI_AllocateGoal(int eGoal) // FUNCTION: SHH 0x10885830
+{
+	switch (eGoal)
+	{
+	AI_ALLOC_GOAL(GOALTYPE_Idle, TAIGoalIdle)
+	AI_ALLOC_GOAL(GOALTYPE_KillEnemy, TAIGoalKillEnemy)
+	AI_ALLOC_GOAL(GOALTYPE_SatisfyInterest, TAIGoalSatisfyInterest)
+	AI_ALLOC_GOAL(GOALTYPE_UseHint, TAIGoalUseHint)
+	AI_ALLOC_GOAL(GOALTYPE_EscapeDanger, TAIGoalEscapeDanger)
+	AI_ALLOC_GOAL(GOALTYPE_SearchForLostTarget, TAIGoalSearchForLostTarget)
+	AI_ALLOC_GOAL(GOALTYPE_Reload, TAIGoalReload)
+	AI_ALLOC_GOAL(GOALTYPE_SuppressWhileExposed, TAIGoalSuppressWhileExposed)
+	AI_ALLOC_GOAL(GOALTYPE_Investigate, TAIGoalInvestigate)
+	AI_ALLOC_GOAL(GOALTYPE_ReacquireTarget, TAIGoalReacquireTarget)
+	AI_ALLOC_GOAL(GOALTYPE_Ambush, TAIGoalAmbush)
+	AI_ALLOC_GOAL(GOALTYPE_ReactToWeaponDrawn, TAIGoalReactToWeaponDrawn)
+	AI_ALLOC_GOAL(GOALTYPE_Flee, TAIGoalFlee)
+	AI_ALLOC_GOAL(GOALTYPE_Patrol, TAIGoalPatrol)
+	AI_ALLOC_GOAL(GOALTYPE_AcquireWeapon, TAIGoalAcquireWeapon)
+	AI_ALLOC_GOAL(GOALTYPE_Cover, TAIGoalCover)
+	AI_ALLOC_GOAL(GOALTYPE_ObeyMoveOrder, TAIGoalObeyMoveOrder)
+	case GOALTYPE_AttackOpportunity: { TAIGoalBase* p = new TAIGoalAttackOpportunity; p->m_eGoalType = GOALTYPE_AttackOpportunity; return p; }
+	}
+	return 0;
+}
+
+TAISensorBase* TGCoreInterface::AI_AllocateSensor(int eSensor) // FUNCTION: SHH 0x10886130
+{
+	switch (eSensor)
+	{
+	AI_ALLOC_SENSOR(SENSORTYPE_Damage, TAISensorDamage)
+	AI_ALLOC_SENSOR(SENSORTYPE_LostTarget, TAISensorLostTarget)
+	AI_ALLOC_SENSOR(SENSORTYPE_SeeCharacter, TAISensorSeeCharacter)
+	AI_ALLOC_SENSOR(SENSORTYPE_InterestPoint, TAISensorInterestPoint)
+	AI_ALLOC_SENSOR(SENSORTYPE_MeleeTargetStatus, TAISensorMeleeTargetStatus)
+	AI_ALLOC_SENSOR(SENSORTYPE_CoverPoint, TAISensorCoverPoint)
+	AI_ALLOC_SENSOR(SENSORTYPE_Suppressed, TAISensorSuppressed)
+	AI_ALLOC_SENSOR(SENSORTYPE_CoverRegion, TAISensorCoverRegion)
+	AI_ALLOC_SENSOR(SENSORTYPE_FleeToRegion, TAISensorFleeToRegion)
+	AI_ALLOC_SENSOR(SENSORTYPE_TargetInContainmentRegion, TAISensorTargetInContainmentRegion)
+	AI_ALLOC_SENSOR(SENSORTYPE_TargetWeaponDrawn, TAISensorTargetWeaponDrawn)
+	AI_ALLOC_SENSOR(SENSORTYPE_TargetIsAimingAtMe, TAISensorTargetIsAimingAtMe)
+	AI_ALLOC_SENSOR(SENSORTYPE_HearCharacter, TAISensorHearCharacter)
+	AI_ALLOC_SENSOR(SENSORTYPE_HearDisturbance, TAISensorHearDisturbance)
+	AI_ALLOC_SENSOR(SENSORTYPE_NearbyWeapons, TAISensorNearbyWeapons)
+	AI_ALLOC_SENSOR(SENSORTYPE_InfoBounds, TAISensorInfoBounds)
+	AI_ALLOC_SENSOR(SENSORTYPE_SquadAggression, TAISensorSquadAggression)
+	case SENSORTYPE_AttackOpportunities: { TAISensorBase* p = new TAISensorAttackOpportunities; p->m_eSensorType = SENSORTYPE_AttackOpportunities; return p; }
+	}
+	return 0;
+}
 
 // FUNCTION: SHH 0x1088c4e0 ?Clear@?$TArray@U?$TArray@PAUTAIStateBase@@@@@@QAEXXZ
 // FUNCTION: SHH 0x1088c5a0 ?Add@?$TArray@U?$TArray@PAUTAIStateBase@@@@@@QAEHABU?$TArray@PAUTAIStateBase@@@@@Z
@@ -889,33 +1058,28 @@ template void TArray<TAIDB_AttributeSetRecord>::MoveToNewBuffer();
 
 
 // STUB: SHH 0x10883680 ?GetRelaunchParameters@TGCoreInterface@@UAEXAAU?$TArray@UTString@@@@0ABUTString@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x10884110 ?PrecacheCharacters@TGCoreInterface@@UAEXXZ // Needs reconstruction of the retail body and its call sequence.
 
 
 
-// STUB: SHH 0x10884650 ?AI_AllocateAction@TGCoreInterface@@UAEPAUTAIActionBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
-// STUB: SHH 0x10885830 ?AI_AllocateGoal@TGCoreInterface@@UAEPAUTAIGoalBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
-// STUB: SHH 0x10886130 ?AI_AllocateSensor@TGCoreInterface@@UAEPAUTAISensorBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
-// STUB: SHH 0x10886a30 ?AI_AllocateState@TGCoreInterface@@UAEPAUTAIStateBase@@HUTIDString@@@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
-// STUB: SHH 0x10886cc0 ?AI_PreAllocateStates@TGCoreInterface@@UAEXXZ // Needs concrete AI classes and the retail allocation or state-cache dispatch.
-// STUB: SHH 0x108872a0 ?AI_AllocateActivity@TGCoreInterface@@UAEPAUTAIActivity@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
-// STUB: SHH 0x10887430 ?AI_AllocateMovementController@TGCoreInterface@@UAEPAUTAIMovementControllerBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
+
+
+
 
 
 
 
 // FUNCTION: SHH 0x1088ae60 ??1TCBoneAnimTarget@@QAE@XZ // Needs the animation lane's TCBoneAnimTarget declaration and special members.
-// STUB: SHH 0x1088aeb0 ??_GTAIActionLookAtDisturbance@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
-// STUB: SHH 0x1088af00 ??_ETAIActionObeyMoveOrder@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
-// STUB: SHH 0x1088af40 ??_ETAIActionAttackObject@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
-// STUB: SHH 0x1088af80 ??_GTAIGoalCover@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
-// STUB: SHH 0x1088afc0 ??_GTAIGoalObeyMoveOrder@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
-// STUB: SHH 0x1088b000 ?Save@TAISensorTargetWeaponDrawn@@UAEXXZ // Needs the concrete AI class and the inline body or compiler-generated member.
-// STUB: SHH 0x1088b010 ?Load@TAISensorTargetWeaponDrawn@@UAEXXZ // Needs the concrete AI class and the inline body or compiler-generated member.
-// STUB: SHH 0x1088b020 ??_GTAISensorTargetWeaponDrawn@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
-// STUB: SHH 0x1088b070 ??_ETAISensorMeleeTargetStatus@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
-// STUB: SHH 0x1088b0b0 ??_ETAISensorInfoBounds@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
-// STUB: SHH 0x1088b0f0 ??_ETAIActivityOrderlySearch@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
+// FUNCTION: SHH 0x1088aeb0 ??_GTAIActionLookAtDisturbance@@UAEPAXI@Z
+// FUNCTION: SHH 0x1088af00 ??_ETAIActionObeyMoveOrder@@UAEPAXI@Z
+// FUNCTION: SHH 0x1088af40 ??_ETAIActionAttackObject@@UAEPAXI@Z
+// FUNCTION: SHH 0x1088af80 ??_GTAIGoalCover@@UAEPAXI@Z
+// FUNCTION: SHH 0x1088afc0 ??_GTAIGoalObeyMoveOrder@@UAEPAXI@Z
+// FUNCTION: SHH 0x1088b000 ?Save@TAISensorTargetWeaponDrawn@@UAEXXZ
+// FUNCTION: SHH 0x1088b010 ?Load@TAISensorTargetWeaponDrawn@@UAEXXZ
+// FUNCTION: SHH 0x1088b020 ??_GTAISensorTargetWeaponDrawn@@UAEPAXI@Z
+// FUNCTION: SHH 0x1088b070 ??_ETAISensorMeleeTargetStatus@@UAEPAXI@Z
+// FUNCTION: SHH 0x1088b0b0 ??_ETAISensorInfoBounds@@UAEPAXI@Z
+// FUNCTION: SHH 0x1088b0f0 ??_ETAIActivityOrderlySearch@@UAEPAXI@Z
 // STUB: SHH 0x1088b490 ?XML_Serialize@TAIDB_AttributeSetRecord@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the retail record serializer or its remaining special-member expansion.
 // FUNCTION: SHH 0x1088c8e0 ??$XML_ElementList@UTDBInterestPointType@TAIDB_ConstantsRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@H@Z
 // FUNCTION: SHH 0x1088ca40 ??$XML_ElementList@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@H@Z
