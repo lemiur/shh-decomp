@@ -520,27 +520,27 @@ void TPostSpawnSettings::GatherSequences(TSequenceUsageTracker* pSequences) // F
 
 
 
-// STUB: SHH 0x10262e10 ?InitSequence@TPostSpawnSettings@@QAE_NPAUICharacter@@@Z // Recover the PC sequence-start call arguments and its runtime-state assertion.
+bool TPostSpawnSettings::InitSequence(ICharacter* pCharacter) // STUB: SHH 0x10262e10
+{
+
+	if (m_initialSequenceName.Length())
+	{
 
 
+		ASSERT(pCharacter->pState);
+		bool bResult = pCharacter->TriggerToSequence(0, m_initialSequenceName.GetBufPtr(), 0.0f, 0, false, 1.0f, false);
 
 
+		if (!bResult && g_logErrorEngine)
+		{
+			TString string("    ERROR: Character '%s' could not be set to anim sequence '%s'", pCharacter->m_instanceName.ToCharPtr(), m_initialSequenceName.GetBufPtr());
+			g_logErrorEngine->Add(string, true, 0);
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		return bResult;
+	}
+	return false;
+}
 
 bool TPostSpawnSettings::InitTriggerForcedTarget(ICharacter* pCharacter) // FUNCTION: SHH 0x10262f30
 {
