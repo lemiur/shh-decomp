@@ -2597,7 +2597,7 @@ void char_script_BaseCharacter::FootLeveling_Enable(bool bEnable) // FUNCTION: S
 
 
 
-int char_script_BaseCharacter::AnimCam_StandardPlay(int AnimCamID, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType, bool bPlayerIsGA) // STUB: SHH 0x10accac0
+int char_script_BaseCharacter::AnimCam_StandardPlay(int AnimCamID, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType, bool bPlayerIsGA) // FUNCTION: SHH 0x10accac0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
@@ -2611,7 +2611,7 @@ int char_script_BaseCharacter::AnimCam_StandardPlay(int AnimCamID, float blendIn
 }
 
 
-int char_script_BaseCharacter::AnimCam_RandomPlay(int AnimCamID, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType, bool bPlayerIsGA) // STUB: SHH 0x10accc00
+int char_script_BaseCharacter::AnimCam_RandomPlay(int AnimCamID, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType, bool bPlayerIsGA) // FUNCTION: SHH 0x10accc00
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
@@ -2628,7 +2628,7 @@ int char_script_BaseCharacter::AnimCam_RandomPlay(int AnimCamID, float blendIn, 
 }
 
 
-int char_script_BaseCharacter::AnimCam_PreferLastPath(int AnimCamID, int nLastPath, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType, bool bPlayerIsGA) // STUB: SHH 0x10accdc0
+int char_script_BaseCharacter::AnimCam_PreferLastPath(int AnimCamID, int nLastPath, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType, bool bPlayerIsGA) // FUNCTION: SHH 0x10accdc0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
