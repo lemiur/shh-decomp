@@ -45,7 +45,7 @@ public:
 		m_tidInvitation = TIDStringLiteral("IDS_INVESTIGATION_INVITE_ROT_LOCK");
 	}
 protected:
-	void TurnLockMechanism(bool bForward);
+	void TurnLockMechanism(int nSlots);
 	void UpdateLockMechanism(float elapsed);
 private:
 	int unk1A0; // PC only

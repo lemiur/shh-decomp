@@ -1,0 +1,91 @@
+#ifndef COMMANDS_H
+#define COMMANDS_H
+
+#include "../Slayer/Standard/StdIDString.hpp"
+
+extern const TIDString g_idsCommandInvalid;
+extern const TIDString g_idsCommandForward;
+extern const TIDString g_idsCommandBackward;
+extern const TIDString g_idsCommandLeft;
+extern const TIDString g_idsCommandRight;
+extern const TIDString g_idsCommandPunch;
+extern const TIDString g_idsCommandKick;
+extern const TIDString g_idsCommandJump;
+extern const TIDString g_idsCommandStalk;
+extern const TIDString g_idsCommandBlock;
+extern const TIDString g_idsCommandUse;
+extern const TIDString g_idsCommandReload;
+extern const TIDString g_idsCommandInventory;
+extern const TIDString g_idsCommandInventoryPrev;
+extern const TIDString g_idsCommandInventoryNext;
+extern const TIDString g_idsCommandInventoryUse;
+extern const TIDString g_idsCommandInventoryExamine;
+extern const TIDString g_idsCommandInventorySelect;
+extern const TIDString g_idsCommandInventoryExit;
+extern const TIDString g_idsCommandCamera;
+extern const TIDString g_idsCommandCameraX;
+extern const TIDString g_idsCommandCameraY;
+extern const TIDString g_idsCommandCameraZ;
+extern const TIDString g_idsCommandGameStart;
+extern const TIDString g_idsCommandGameBack;
+extern const TIDString g_idsCommandExt1;
+extern const TIDString g_idsCommandExt2;
+extern const TIDString g_idsCommandExt3;
+extern const TIDString g_idsCommandExt4;
+extern const TIDString g_idsCommandExt5;
+extern const TIDString g_idsCommandExt6;
+extern const TIDString g_idsCommandExt7;
+extern const TIDString g_idsCommandExt8;
+extern const TIDString g_idsCommandPeekLeft;
+extern const TIDString g_idsCommandPeekRight;
+extern const TIDString g_idsCommandRoll;
+extern const TIDString g_idsCommandCameraLeft;
+extern const TIDString g_idsCommandCameraRight;
+extern const TIDString g_idsCommandShowHud;
+extern const TIDString g_idsCommandUILeft;
+extern const TIDString g_idsCommandUIRight;
+extern const TIDString g_idsCommandUIUp;
+extern const TIDString g_idsCommandUIDown;
+extern const TIDString g_idsCommandUISelect;
+extern const TIDString g_idsCommandUIDelete;
+extern const TIDString g_idsCommandUIStart;
+extern const TIDString g_idsCommandUIBack;
+extern const TIDString g_idsCommandUITabNext;
+extern const TIDString g_idsCommandUITabPrev;
+extern const TIDString g_idsCommandUIBlack;
+extern const TIDString g_idsCommandUIWhite;
+extern const TIDString g_idsCommandUIX;
+extern const TIDString g_idsCommandUIY;
+extern const TIDString g_idsCommandUIStickDown;
+extern const TIDString g_idsCommandWeaponPrev;
+extern const TIDString g_idsCommandWeaponNext;
+extern const TIDString g_idsCommandWeaponSelect;
+extern const TIDString g_idsCommandWeaponPack;
+extern const TIDString g_idsCommandTurnLeft;
+extern const TIDString g_idsCommandTurnRight;
+extern const TIDString g_idsCommandClimbUp;
+extern const TIDString g_idsCommandClimbDown;
+extern const TIDString g_idsCommandToggleHeld;
+extern const TIDString g_idsCommandChangeWeaponMode;
+extern const TIDString g_idsCommandLeftThumbStickButton;
+extern const TIDString g_idsCommandRightThumbStickButton;
+extern const TIDString g_idsCommandSkipCutscene;
+extern const TIDString g_idsCommandToggleRun;
+extern const TIDString g_idsCommandCrouch;
+extern const TIDString g_idsCommandMouseX;
+extern const TIDString g_idsCommandMouseY;
+extern const TIDString g_idsCommandMouseLeftClick;
+extern const TIDString g_idsCommandMouseRightClick;
+extern const TIDString g_idsCommandWeapon1;
+extern const TIDString g_idsCommandWeapon2;
+extern const TIDString g_idsCommandWeapon3;
+extern const TIDString g_idsCommandWeapon4;
+extern const TIDString g_idsCommandWeapon5;
+extern const TIDString g_idsCommandWeapon6;
+extern const TIDString g_idsCommandWeapon7;
+extern const TIDString g_idsCommandWeapon8;
+
+unsigned char TIDStringToCommand(const TIDString& id);
+const TIDString& CommandToTIDString(unsigned char cmd);
+
+#endif

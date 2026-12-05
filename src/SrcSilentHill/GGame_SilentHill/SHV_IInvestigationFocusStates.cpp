@@ -2,6 +2,9 @@
 #include "SHV_IInvestigationPuzzleController.h"
 #include "SHV_IInvestigationFocus.h"
 #include "IPickup.h"
+#include "../../SrcCore/GCore/GObjects/IWeapon.h"
+#include "../../SrcCore/GCore/GObjects/GO.h"
+#include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
 #undef GetObject
 
 
@@ -31,6 +34,28 @@ void IInvestigationFocusState::Init() // FUNCTION: SHH 0x10e74420
 		if (pPickup)
 			pPickup->SetCanPickup(false);
 	}
+}
+
+void IInvestigationFocusState::SetObject(IObject* pObj) // FUNCTION: SHH 0x10e74510
+{
+	if (pObj && (pObj->id & 0x40000000))
+	{
+		IWeapon* pWeapon = rtti_cast<IWeapon>(pObj);
+		if (pWeapon)
+		{
+			TString strName = pWeapon->m_name;
+			TArray<IObject*> dList;
+			TProximity prox;
+			TGO::List_GetNearObject(dList, prox, IWeapon::GetClassScriptDef(), false, -1, true);
+			for (int i = 0; i < dList.Length(); ++i)
+			{
+				IWeapon* pOther = rtti_cast<IWeapon>(dList[i]);
+				if (pOther && pOther != pWeapon && strName == pOther->m_name)
+					pObj = pOther;
+			}
+		}
+	}
+	m_pObject = pObj;
 }
 
 void IInvestigationFocusState::SendActivateFPTriggers() // FUNCTION: SHH 0x10e74720
@@ -77,7 +102,7 @@ void IInvestigationFocusState::SendAllTriggers() // FUNCTION: SHH 0x10e74950
 
 
 
-void IInvestigationFocusState::HighlightAdditionalObjects(float elapsed, const TRGB& color) // STUB: SHH 0x10e74990 // retail keeps the At(i) result in a temp before IsRunning (one extra slot); no plain spelling found
+void IInvestigationFocusState::HighlightAdditionalObjects(float elapsed, const TRGB& color) // FUNCTION: SHH 0x10e74990
 {
 	if (m_dBlurJitters.Length() != m_dAdditionalHighlightObjects.Length())
 
@@ -93,18 +118,18 @@ void IInvestigationFocusState::HighlightAdditionalObjects(float elapsed, const T
 		if (pMesh)
 		{
 
-			if (!m_dBlurJitters.At(i).IsRunning())
+			if (!m_dBlurJitters[i].IsRunning())
 			{
-				m_dBlurJitters.At(i).Start(pMesh);
-				m_dBlurJitters.At(i).AxisDepth(0.26f);
+				m_dBlurJitters[i].Start(pMesh);
+				m_dBlurJitters[i].AxisDepth(0.26f);
 				if (i > 0)
 				{
-					TOnOffCycle onOffCycle = m_dBlurJitters.At(0).BlurOnOff();
-					m_dBlurJitters.At(i).BlurOnOff(onOffCycle);
+					TOnOffCycle onOffCycle = m_dBlurJitters[0].BlurOnOff();
+					m_dBlurJitters[i].BlurOnOff(onOffCycle);
 				}
 			}
 
-			m_dBlurJitters.At(i).Tick(elapsed);
+			m_dBlurJitters[i].Tick(elapsed);
 		}
 	}
 
@@ -134,6 +159,24 @@ void IInvestigationFocusState::Remove_InvitationTID() // FUNCTION: SHH 0x10e74c1
 
 void IInvestigationFocusState::Remove_AllMessageTIDs() // FUNCTION: SHH 0x10e74c20
 {
+}
+
+void IInvestigationFocusState::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x10e74c30
+{
+	for (int i = 0; i < m_dSuccessActivateFPList.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(m_pFP, m_dSuccessActivateFPList.At(i).GetPtr(), TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+
+	for (int i = 0; i < m_dSuccessDeactivateFPList.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(m_pFP, m_dSuccessDeactivateFPList.At(i).GetPtr(), TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
+
+	for (int i = 0; i < m_dSuccessTriggerList.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(m_pFP, m_dSuccessTriggerList.At(i).GetPtr(), TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+
+	dList.Add(new TInstRenderDataLink(m_pFP, m_pObject.GetPtr(), TRGB(1.0f, 1.0f, 0.0f), true, 1.0f, false));
+
+	IWeapon* pWeapon = rtti_cast<IWeapon>(m_pObject.GetPtr());
+	if (pWeapon)
+		pWeapon->SetCanPickup(false);
 }
 
 

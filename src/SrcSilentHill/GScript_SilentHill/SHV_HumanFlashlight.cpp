@@ -118,14 +118,89 @@ bool AlexFlashlightVariables::IsInSuspendedState() // FUNCTION: SHH 0x10bc0570
 
 
 
-// STUB: SHH 0x10bc0590 ?UpdateTarget@AlexFlashlightVariables@@QAE_NHAAUTVector@@@Z
-// UpdateTarget - The target mode switch, interpolation state and timer updates still need reconstruction.
+bool AlexFlashlightVariables::UpdateTarget(int iTargetState, TVector& vDefaultTargetLoc) // FUNCTION: SHH 0x10bc0590
+{
+	bool bModeChange = false;
 
+	switch (iTargetState)
+	{
+	case 0:
+		if (TargetState != 0)
+			bModeChange = true;
+		TargetState = 2;
+		pMe->GetTargetLocUnderFlashlight(&vDefaultTargetLoc);
+		TargetTimerMax = 30;
+		TargetTimer = 0;
+		TargetLoc = vDefaultTargetLoc;
+		TargetOldLoc = TargetLoc;
+		break;
 
+	case 3:
+		if (TargetState != 3)
+		{
+			TargetState = 3;
+			TargetTimerMax = 30;
+			TargetTimer = TargetTimerMax;
+			TargetOldLoc = TargetLoc;
+			bModeChange = true;
+		}
+		else if (TargetTimer == 0)
+		{
+			TVector vDeltaVector = vDefaultTargetLoc - TargetOldLoc;
+			if (vDeltaVector.LengthHorizSquared() > 25.0)
+			{
+				TargetTimerMax = 40;
+				TargetTimer = TargetTimerMax;
+				TargetOldLoc = TargetLoc;
+			}
+			else
+			{
+				vDefaultTargetLoc = TargetOldLoc;
+			}
+		}
+		else if (TargetTimer <= 10)
+		{
+			TargetOldLoc = vDefaultTargetLoc;
+		}
+		break;
 
+	case 2:
+		if (TargetState != 2)
+		{
+			TargetState = 2;
+			TargetTimerMax = 30;
+			TargetTimer = TargetTimerMax;
+			TargetOldLoc = TargetLoc;
+			bModeChange = true;
+		}
+		break;
 
+	case 1:
+		if (TargetState != 1)
+		{
+			vDefaultTargetLoc = pMe->Camera_Position() + (pMe->Camera_LookDirection() * 500.0f);
+			TargetState = 1;
+			TargetTimerMax = 30;
+			TargetTimer = TargetTimerMax;
+			TargetOldLoc = TargetLoc;
+			bModeChange = true;
+		}
+		break;
 
+	case 4:
+		if (TargetState != 4)
+		{
+			bModeChange = true;
+			TargetState = 4;
+			TargetTimerMax = 30;
+			TargetTimer = TargetTimerMax;
+			TargetOldLoc = TargetLoc;
+		}
+		break;
+	}
 
+	return bModeChange;
+}
 
 
 
@@ -211,8 +286,41 @@ bool AlexFlashlightVariables::IsInSuspendedState() // FUNCTION: SHH 0x10bc0570
 
 
 
-// STUB: SHH 0x10bc0970 ?SmoothToTarget@AlexFlashlightVariables@@QAE_NAAUTVector@@@Z
-// SmoothToTarget - The target smoothing expression and its debug-drawing paths still need reconstruction.
+
+
+
+
+
+
+bool AlexFlashlightVariables::SmoothToTarget(TVector& vIntendedTargetLoc) // FUNCTION: SHH 0x10bc0970
+{
+	TargetLoc = vIntendedTargetLoc;
+
+	if (char_script_BaseCharacter::bFlashDisplayed)
+		pMe->ScriptDebug_Barbell(TargetOldLoc, TargetLoc, 0.5f, TRGB(0.0f, 0.0f, 1.0f), TRGB(1.0f, 0.0f, 0.0f), TRGB(1.0f, 0.0f, 1.0f));
+
+	if (TargetTimer > 10)
+	{
+		TargetTimer--;
+		float iDeltaRange = TargetTimer.time - TTickTime::TicksToTime(10);
+		float rDeltaScale = iDeltaRange / (TTickTime::TicksToTime(TargetTimerMax) - TTickTime::TicksToTime(10));
+		TVector vDeltaVector = TargetOldLoc - TargetLoc;
+		vIntendedTargetLoc = TargetLoc + (vDeltaVector * rDeltaScale);
+
+		if (char_script_BaseCharacter::bFlashDisplayed)
+		{
+			pMe->ScriptDebug_Sphere(vIntendedTargetLoc, 2.0f, TRGB(0.0f, 1.0f, 0.0f));
+			pMe->ScriptDebug_Line(vIntendedTargetLoc, TargetLoc, 1.0f, TRGB(1.0f, 1.0f, 0.0f));
+		}
+		return true;
+	}
+	else
+	{
+		TargetTimer = 0;
+		TargetOldLoc = TargetLoc;
+		return false;
+	}
+}
 
 
 

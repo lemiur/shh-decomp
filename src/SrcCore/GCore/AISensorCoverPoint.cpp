@@ -1,7 +1,8 @@
 #include "AISensorCoverPoint.h"
 #include "AIWorldState.h"
 #include "GObjects/AI.h"
-
+#include "IAIHint.h"
+#include "AIAttributes.h"
 
 
 
@@ -85,32 +86,19 @@ bool TAISensorCoverPoint::SetupValidator(TAIHintValidatorStruct& validator) // F
 
 }
 
-bool TAISensorCoverPoint::HintValidatorCallback(TAI* pAI, TAISensorHintBase* pSensor, IAIHint* pHint) // STUB: SHH 0x1068edb0
+bool TAISensorCoverPoint::HintValidatorCallback(TAI* pAI, TAISensorHintBase* pSensor, IAIHint* pHint) // FUNCTION: SHH 0x1068edb0
 {
+	if (!pHint->IsCombatHint())
+		return false;
 
+	float fMaxDistSq = pAI->GetAttributes()->Get_SightRadius() * pAI->GetAttributes()->Get_SightRadius();
+	if ((pHint->GetHintUsePosition(pAI) - pAI->GetPosition()).LengthSquared() > fMaxDistSq)
+		return false;
 
-	// Recover the retail control flow and call sites.
+	if (!TAISensorHintBase::HintValidatorCallback(pAI, pSensor, pHint))
+		return false;
 
-	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 

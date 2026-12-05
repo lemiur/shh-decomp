@@ -197,17 +197,18 @@ void TNMPathNodeManager::GetPathNodeIdx(TNMEdgeLocater areaedge, unsigned int& p
 
 }
 
-void TNMPathNodeManager::GetPathNodeIdx(TNMFaceLocater areaface, TArray<unsigned int>& pathnodeidx) // STUB: SHH 0x10074ad0 // The face edge-index clamp and navmesh access still expand differently.
+void TNMPathNodeManager::GetPathNodeIdx(TNMFaceLocater areaface, TArray<unsigned int>& pathnodeidx) // FUNCTION: SHH 0x10074ad0
 {
-	TNavMesh* navMesh = TNavMesh::GetSingleton();
-	TNMFace* face = navMesh->GetFace(areaface);
-	unsigned char areaIdx = areaface.GetAreaIndex();
-	unsigned short edge0 = face->GetEdgeIdx(0);
-	unsigned short edge1 = face->GetEdgeIdx(1);
-	unsigned short edge2 = face->GetEdgeIdx(2);
-	pathnodeidx.Add(m_dPathNodeAreaBaseIdx[areaIdx] + edge0);
-	pathnodeidx.Add(m_dPathNodeAreaBaseIdx[areaIdx] + edge1);
-	pathnodeidx.Add(m_dPathNodeAreaBaseIdx[areaIdx] + edge2);
+	unsigned short edgeidx[3];
+	TNavMesh* pNavMesh = TNavMesh::GetSingleton();
+	TNMFace* pNMFace = pNavMesh->GetFace(areaface);
+	unsigned char ucAreaIdx = areaface.GetAreaIndex();
+	edgeidx[0] = pNMFace->GetEdgeIdx(0);
+	edgeidx[1] = pNMFace->GetEdgeIdx(1);
+	edgeidx[2] = pNMFace->GetEdgeIdx(2);
+	pathnodeidx.Add(m_dPathNodeAreaBaseIdx[ucAreaIdx] + edgeidx[0]);
+	pathnodeidx.Add(m_dPathNodeAreaBaseIdx[ucAreaIdx] + edgeidx[1]);
+	pathnodeidx.Add(m_dPathNodeAreaBaseIdx[ucAreaIdx] + edgeidx[2]);
 }
 
 // FUNCTION: SHH 0x10075230 ??3@YAXPAX0@Z

@@ -69,7 +69,7 @@ struct TRndPSDData
 	// The PC pose data holds one driver-angle buffer.
 	float* m_pDriverBoneAngles[1];
 
-	void SetPSDDriverBoneAngle(unsigned int, const float);
+	void SetPSDDriverBoneAngle(unsigned int idx, const float angle) { m_pDriverBoneAngles[0][idx] = angle; }
 };
 
 struct TRndModel : public TRndDynamicRenderable
@@ -92,12 +92,12 @@ protected:
 	TRndConvexHull m_sunSweep;
 	TResource<TRndTexture> m_pLightmap;
 	TResource<TRndModel> m_resource;
-	friend struct TRndShadowMapAgent; friend struct TRndProcGeometryAgent;
+	friend struct TRndShadowMapAgent; friend struct TRndProcGeometryAgent; friend struct TRndPortalAgent;
 	TRndModel(const TRndModel&);
 
 public:
 	const TResource<TRndTexture>& GetLightmap() const { return m_pLightmap; }
-	const char* GetName() const { return m_pName; }
+	const char* GetName() const { return m_pName; } bool IsSkinned() const { return m_pBoneData != 0; } TRndBoneData* GetBoneData() const { return m_pBoneData; } TRndBlendShapeData* GetBlendShapeData() const { return m_pBlendShapeData; } TRndPSDData* GetPSDData() const { return m_pPSDData; } unsigned int GetNumPSDEntries() const { if (m_pPSDData) return m_pPSDData->m_numDriverBoneEntries; else return 0; }
 	const TIDString& GetNameID() const { return m_name; }
 	void SetNumMeshes(unsigned short numMeshes);
 	static TRndModel* LoadFromArchive(TArchive& archive, bool ignoreMaterials);

@@ -20,22 +20,21 @@ struct TWatchText;
 #include "GO.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "StdFuncProfiler.h"
+#include "../../Slayer/Tools/HavokTools/HavokSystem.h"
+#undef GetObject
+#include "GObjects/InstanceManager.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+struct TSectorStatus
+{
+	TSectorStatus* pNextInList;
+	int iRenderSector;
+};
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+#include "GObjects/ILevelProperties.h"
+// include: c:\slayer\PC\SrcCore\GHavokPhysics
+#include <HavokPhysicsManager.h>
+#include "../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -83,94 +82,95 @@ static int L_GetLowestBitIndex(unsigned int v, int startAtIndex) // FUNCTION: SH
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static bool L_ListIn(IObject* pObject, TDListFields* pObjectDList, TObjectLinkedList& fullList) // FUNCTION: SHH 0x10241b50 static L_ListIn
+{
+	int offsetAddress = (char*)pObjectDList - (char*)pObject;
+	ASSERT(offsetAddress >= 0 && offsetAddress < sizeof(IObject));
+	IObject* pCur = fullList.pHead;
+	while (pCur)
+	{
+		if (pCur == pObject)
+			return true;
+		TDListFields* pCurDList = reinterpret_cast<TDListFields*>(reinterpret_cast<char*>(pCur) + offsetAddress);
+		pCur = pCurDList->pNext;
+	}
+	return false;
+}
+
+
+static void L_ListAdd(IObject* pObject, TDListFields* pObjectDList, TObjectLinkedList& fullList, bool addToTail) // FUNCTION: SHH 0x10241990 static L_ListAdd
+{
+	int offsetAddress = (char*)pObjectDList - (char*)pObject;
+	ASSERT(offsetAddress >= 0 && offsetAddress < sizeof(IObject));
+	ASSERT(!L_ListIn(pObject, pObjectDList, fullList));
+
+	ASSERT(!pObjectDList->inList);
+	pObjectDList->inList = true;
+	if (addToTail)
+	{
+		pObjectDList->pPrev = fullList.pTail;
+		pObjectDList->pNext = 0;
+		if (fullList.pTail)
+		{
+			TDListFields* pTailDList = reinterpret_cast<TDListFields*>(reinterpret_cast<char*>(fullList.pTail) + offsetAddress);
+			pTailDList->pNext = pObject;
+		}
+		fullList.pTail = pObject;
+		if (!fullList.pHead)
+			fullList.pHead = pObject;
+	}
+	else
+	{
+		pObjectDList->pNext = fullList.pHead;
+		pObjectDList->pPrev = 0;
+		if (fullList.pHead)
+		{
+			TDListFields* pHeadDList = reinterpret_cast<TDListFields*>(reinterpret_cast<char*>(fullList.pHead) + offsetAddress);
+			pHeadDList->pPrev = pObject;
+		}
+		fullList.pHead = pObject;
+		if (!fullList.pTail)
+			fullList.pTail = pObject;
+	}
+	fullList.length++;
+	pObjectDList->listBack = addToTail;
+
+	ASSERT(L_ListIn(pObject, pObjectDList, fullList));
+}
+static void L_ListRemove(IObject* pObject, TDListFields* pObjectDList, TObjectLinkedList& fullList) // FUNCTION: SHH 0x10241bd0 static L_ListRemove
+{
+	int offsetAddress = (char*)pObjectDList - (char*)pObject;
+	ASSERT(offsetAddress >= 0 && offsetAddress < sizeof(IObject));
+	ASSERT(pObjectDList->inList);
+	ASSERT(L_ListIn(pObject, pObjectDList, fullList));
+	pObjectDList->inList = false;
+	if (pObjectDList->pPrev)
+	{
+		TDListFields* pPrevDList = reinterpret_cast<TDListFields*>(reinterpret_cast<char*>(pObjectDList->pPrev) + offsetAddress);
+		pPrevDList->pNext = pObjectDList->pNext;
+	}
+	else
+	{
+
+		ASSERT(fullList.pHead == pObject);
+		fullList.pHead = pObjectDList->pNext;
+	}
+	if (pObjectDList->pNext)
+	{
+		TDListFields* pNextDList = reinterpret_cast<TDListFields*>(reinterpret_cast<char*>(pObjectDList->pNext) + offsetAddress);
+		pNextDList->pPrev = pObjectDList->pPrev;
+	}
+	else
+	{
+
+		ASSERT(fullList.pTail == pObject);
+		fullList.pTail = pObjectDList->pPrev;
+	}
+	pObjectDList->Reset();
+	fullList.length--;
+
+	ASSERT(!L_ListIn(pObject, pObjectDList, fullList));
+}
 
 
 
@@ -753,6 +753,37 @@ void TManager_Object::Reset() // FUNCTION: SHH 0x10240cc0
 }
 
 
+void TManager_Object::QueueAddObject(IObject* pObject, bool ShouldInitialize) // STUB: SHH 0x10240dd0
+{
+	AddToDirtySectorList(pObject);
+	ASSERT(pObject->id != -1);
+	if (dObject.Contains(pObject))
+		return;
+	if (ShouldInitialize)
+		Physics_InitObject(pObject);
+	if (m_ticking)
+	{
+
+
+
+		ASSERTMSG(!m_dAddable.Contains(pObject), "An object is being queued for world addition, but it is already in the add queue!");
+		m_dAddable.Add(pObject);
+		return;
+	}
+	pObject->m_disabled = 0;
+	m_dDirtySector.Add(pObject);
+	dObject.Add(pObject);
+	pObject->Object_Add();
+	unsigned int flags = pObject->managerFlags;
+	int bit = 0;
+	while (flags)
+	{
+		bit = L_GetLowestBitIndex(flags, bit);
+		flags &= ~(1 << bit);
+		dGroupByManagerFlag[bit].Add(pObject);
+		bit++;
+	}
+	pObject->managerFlags_Registered = pObject->managerFlags;
 
 
 
@@ -765,42 +796,11 @@ void TManager_Object::Reset() // FUNCTION: SHH 0x10240cc0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(!hashedInstances.Contains(pObject->id), TErrorString("Non-unique id (%08X) attempted to insert into tree!", pObject->id));
+	ASSERTMSG(!hashedInstances.Contains(pObject), TErrorString("Object (%08X) already exists tree!", pObject->id));
+	hashedInstances.Insert(pObject->id, pObject);
+	pObject->m_registeredWithObjectManager = true;
+}
 
 
 
@@ -951,35 +951,35 @@ bool TManager_Object::ReAdd_Persistent(IObject* pObject) // FUNCTION: SHH 0x1024
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TManager_Object::Add_Persistent(IObject* pObject, bool deleteOnFail, bool ShouldInitialize) // FUNCTION: SHH 0x10241e60
+{
+	if (pObject->id == -1)
+		pObject->id = m_nextPersistentId++;
+	pObject->spawnCategory = 1;
+	if (ShouldInitialize)
+	{
+		m_dAddingObject.Add(pObject);
+		physics::SetAllocationMark(14);
+		IEngine()->pRes->TrackObject(pObject->GetScriptName(), pObject->id, pObject->m_instanceName, TRACK_BEFORE_INIT);
+		Push_Initializing(pObject);
+		pObject->GetScriptDef()->Begin_Init();
+		bool ok = pObject->InitRequest();
+		pObject->GetScriptDef()->EndTime_Init();
+		Pop_Initializing();
+		IEngine()->pRes->TrackObject(pObject->GetScriptName(), pObject->id, pObject->m_instanceName, ok ? TRACK_AFTER_INIT : TRACK_ABORTED);
+		physics::ClearAllocationMark();
+		m_dAddingObject.RemoveItem(pObject);
+		if (!ok)
+		{
+			ReportInitFail(pObject);
+			if (deleteOnFail)
+				delete pObject;
+			return false;
+		}
+	}
+	QueueAddObject(pObject, ShouldInitialize);
+	return true;
+}
 
 
 
@@ -997,6 +997,53 @@ bool TManager_Object::Add_Static(IObject* pObject) // FUNCTION: SHH 0x10242020
 	pObject->spawnCategory = SPAWNCATEGORY_STATIC;
 	QueueAddObject(pObject, true);
 	dUncheckedInstanceLinks.Add(pObject);
+	return true;
+}
+
+bool TManager_Object::Add_Dynamic(IObject* pObject, bool deleteOnFail, bool allowInitInLevel) // FUNCTION: SHH 0x10242090
+{
+	if (!Mem_IsInLevelHeap())
+		return Add_Persistent(pObject, deleteOnFail, true);
+	if (pObject->id == -1)
+		pObject->id = m_nextUniqueId++;
+	m_dAddingObject.Add(pObject);
+	pObject->spawnCategory = 3;
+	if (m_dInitStack.Length())
+		pObject->m_pClassSpawnedBy = m_dInitStack[m_dInitStack.Length() - 1]->GetScriptName();
+	TObjectInitting init;
+	init.id = pObject->id;
+	init.pObject = pObject;
+	int addIndex = m_dInitting.Add(init);
+	physics::SetAllocationMark(14);
+	IEngine()->pRes->TrackObject(pObject->GetScriptName(), pObject->id, pObject->m_instanceName, TRACK_BEFORE_INIT);
+	Push_Initializing(pObject);
+	pObject->GetScriptDef()->Begin_Init();
+	bool bSuccess = pObject->InitRequest();
+	pObject->GetScriptDef()->EndTime_Init();
+	Pop_Initializing();
+	IEngine()->pRes->TrackObject(pObject->GetScriptName(), pObject->id, pObject->m_instanceName, bSuccess ? TRACK_AFTER_INIT : TRACK_ABORTED);
+	physics::ClearAllocationMark();
+	if (!bSuccess)
+	{
+		m_dInitting.Remove(addIndex);
+		ReportInitFail(pObject);
+		m_dAddingObject.RemoveItem(pObject);
+		if (deleteOnFail)
+			delete pObject;
+		return false;
+	}
+	physics::SetAllocationMark(14);
+	if (m_allinitCalled && allowInitInLevel)
+	{
+		pObject->GetScriptDef()->Begin_InitInLevel();
+		pObject->InitInLevel();
+		pObject->GetScriptDef()->EndTime_InitInLevel();
+	}
+	physics::ClearAllocationMark();
+	m_dInitting.Remove(addIndex);
+	m_dAddingObject.RemoveItem(pObject);
+	QueueAddObject(pObject, true);
+	m_dDynamicSpawn.Add(pObject->id);
 	return true;
 }
 
@@ -1121,71 +1168,24 @@ bool TManager_Object::Add_Static(IObject* pObject) // FUNCTION: SHH 0x10242020
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TManager_Object::AddToDirtySectorList(IObject* pObject) // FUNCTION: SHH 0x102427e0
+{
+	if (!m_dDirtySector.Contains(pObject))
+	{
+		if (!pObject->m_registeredWithObjectManager)
+			return;
+		if (pObject->m_bindSector)
+		{
+			m_dDirtySector.Add(pObject);
+			for (int i = 0; i < pObject->m_bindSector->dChild.Length(); i++)
+				AddToDirtySectorList(pObject->m_bindSector->dChild[i]);
+		}
+		else
+		{
+			m_dDirtySector.Add(pObject);
+		}
+	}
+}
 void TManager_Object::Sleep_SectorSleep(TSectorList& sectorList) // FUNCTION: SHH 0x102428b0
 {
 }
@@ -1211,17 +1211,18 @@ void TManager_Object::Sleep_SectorSleep(TSectorList& sectorList) // FUNCTION: SH
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+void TManager_Object::Sleep_SectorWake(TSectorList& list) // FUNCTION: SHH 0x102428c0
+{
+	for (IObject* pObject = list.asleep.pTail; pObject; pObject = pObject->m_lInSector.pPrev)
+	{
+		if (pObject->m_sleepData.asleep)
+		{
+			pObject->Event_Wake();
+			pObject->m_sleepData.asleep = false;
+			AddToDirtySectorList(pObject);
+		}
+	}
+}
 void TManager_Object::SetSectorOfCamera(int index) // FUNCTION: SHH 0x10242930
 {
 	if (index != m_lastCameraSector)
@@ -1240,6 +1241,17 @@ void TManager_Object::SetSectorOfCamera(int index) // FUNCTION: SHH 0x10242930
 		m_lastCameraSector = index;
 	}
 }
+void TManager_Object::Sleep_InformRenderSectors(TArray<TSectorStatus *>& dList) { // FUNCTION: SHH 0x10242a40
+	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_SYSTEM);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "SleepManagement");
+	Sleep_SectorWake(m_pListBySector[-1]);
+	for (int i = 0; i < dList.Length(); i++)
+	{
+		int sector = dList[i]->iRenderSector;
+		m_dSleepInfoPerSector[sector].m_timeSincePinged = 0.0f;
+		Sleep_SectorWake(m_pListBySector[sector]);
+		m_dSleepInfoPerSector[sector].m_hasBeenSleeped = false;
+	}
 
 
 
@@ -1278,22 +1290,9 @@ void TManager_Object::SetSectorOfCamera(int index) // FUNCTION: SHH 0x10242930
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	TTimerManager::PopGroup(TIMERCAT_SYSTEM);
+}
 
 
 
@@ -1415,6 +1414,9 @@ bool TManager_Object::DestroyObjectTimer(IObject* pObject, int handle) // FUNCTI
 	return false;
 }
 
+
+
+
 void TManager_Object::SerializeObjectReference(TArchive& archive, IObject*& pObject) // FUNCTION: SHH 0x10243140 // Awaiting comparison of the archive and ID lookup calls.
 {
 	if (archive.IsReading())
@@ -1476,132 +1478,136 @@ bool TManager_Object::DestroyObjectTimers(IObject* pObject) // FUNCTION: SHH 0x1
 
 	return false;
 }
+bool TManager_Object::FinalizeDelete(IObject* pObject) // FUNCTION: SHH 0x10243450
+{
+	int dirtyIdx = m_dDirtySector.Idx(pObject);
+	if (dirtyIdx >= 0)
+		m_dDirtySector.Remove(dirtyIdx);
+	Physics_TermObject(pObject);
+	if (pObject->m_ownership.child)
+	{
+		IObject* pChild = pObject->m_ownership.child;
+		while (pChild)
+		{
+			IObject* pNext = pChild->m_ownership.sibling;
+			Delete(pChild);
+			pChild = pNext;
+		}
+	}
+	DestroyObjectTimers(pObject);
+	pObject->Object_Remove();
+	pObject->GetScriptDef()->Object_Remove(pObject);
+	unsigned int flags = pObject->managerFlags_Registered;
+	int bit = 0;
+	while (flags)
+	{
+		bit = L_GetLowestBitIndex(flags, bit);
+		flags &= ~(1 << bit);
+		dGroupByManagerFlag[bit].RemoveItem(pObject);
+		bit++;
+	}
+	if (pObject->spawnCategory != 3 && !pObject->m_canDeleteIfStatic)
+	{
+		AddToDirtySectorList(pObject);
+		pObject->SetDisabled(2);
+		pObject->SetRenderEnabled(false);
+		return true;
+	}
+	if (pObject->m_lInSector.inList)
+	{
+		TSectorList* pSector = &m_pListBySector[pObject->m_sleepData.inSector];
+		TObjectLinkedList* pList = pObject->m_lInSector.listBack ? &pSector->asleep : &pSector->awake;
+		L_ListRemove(pObject, &pObject->m_lInSector, *pList);
+	}
+	if (pObject->m_lPrioritized_Tick.inList)
+	{
+		L_ListRemove(pObject, &pObject->m_lPrioritized_Tick, m_pListPrioritized_Tick[pObject->managerSortOrder]);
+	}
+	pObject->managerFlags_Registered = 0;
+	dObject.RemoveItem(pObject);
+	hashedInstances.Remove(pObject->id);
+	pObject->m_registeredWithObjectManager = false;
+	IObject* pParent = pObject->m_ownership.parent;
+	if (!pParent || pObject->m_canDeleteIfStatic)
+	{
+		if (pObject->Disabled() != 3)
+			m_dDeletablePtr.Add(pObject);
+	}
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TManager_Object::Delete(IObject* pObject) { // FUNCTION: SHH 0x102436f0
+	ASSERT(pObject != TGO::GetPlayer());
+	pObject->SetWaitingForDeletion();
+	pObject->SetRenderEnabled(false);
+	if (m_okayToDelete)
+	{
+		if (!dObject.Contains(pObject))
+			return false;
+		return FinalizeDelete(pObject);
+	}
+	else
+	{
+		if (m_dDeletable.Contains(pObject))
+		{
+			return false;
+		}
+		else if (dObject.Contains(pObject))
+		{
+
+
+
+
+
+
+
+
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			ASSERT(pObject != TGO::GetPlayer());
+			m_dDeletable.Add(pObject);
+			if (pObject->spawnCategory == 3)
+				hashedInstances.Remove(pObject->id);
+			return true;
+		}
+		else if (m_dAddable.Contains(pObject))
+		{
+			m_dAddable.RemoveItem(pObject);
+			return FinalizeDelete(pObject);
+		}
+		else if (pObject->m_ownership.parent)
+		{
+			if (pObject->spawnCategory == 3)
+				hashedInstances.Remove(pObject->id);
+
+			ASSERT(!TGO::GetObject( pObject->id ));
+			delete pObject;
+		}
+		else
+		{
+			return false;
+		}
+	}
+	return false;
+}
 
 
 
@@ -1719,25 +1725,25 @@ void TManager_Object::DestroyAllOwned(IObject* pObject) // FUNCTION: SHH 0x10243
 
 
 
+void TManager_Object::OnHeapReset() // FUNCTION: SHH 0x10243f20
+{
+	int i;
+	for (i = m_dDirtySector.Length() - 1; i >= 0; i--)
+	{
+		IObject* pObject = m_dDirtySector[i];
+		if (!pObject->m_registeredWithObjectManager)
+		{
+			for (i = 0; i < 32; i++)
+				dGroupByManagerFlag[i].RemoveItem(pObject);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			pObject->m_lPrioritized_Tick.Reset();
+			pObject->m_lInSector.Reset();
+			m_dDirtySector.RemoveItem(pObject);
+			dObject.RemoveItem(pObject);
+			Add_Persistent(pObject, false, false);
+		}
+	}
+}
 
 
 
@@ -1753,6 +1759,20 @@ void TManager_Object::AddQueuedInstances() // FUNCTION: SHH 0x10244060 // Awaiti
 		QueueAddObject(m_dAddable[i], true);
 	}
 	m_dAddable.Clear();
+}
+
+bool TManager_Object::SetTickOrder(IObject* pFirst, IObject* pSecond) // FUNCTION: SHH 0x102440d0
+{
+	if (pFirst->m_lPrioritized_Tick.inList && pSecond->m_lPrioritized_Tick.inList)
+	{
+		if (!pSecond->m_lPrioritized_Tick.listBack && pFirst->m_lPrioritized_Tick.pNext != pSecond)
+		{
+			L_ListRemove(pFirst, &pFirst->m_lPrioritized_Tick, m_pListPrioritized_Tick[pFirst->managerSortOrder]);
+			L_ListAdd(pFirst, &pFirst->m_lPrioritized_Tick, m_pListPrioritized_Tick[pFirst->managerSortOrder], false);
+		}
+		return true;
+	}
+	return false;
 }
 
 
@@ -1815,49 +1835,29 @@ void TManager_Object::AddQueuedInstances() // FUNCTION: SHH 0x10244060 // Awaiti
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TManager_Object::AdditionalGameObjectTick(float elapsed) // FUNCTION: SHH 0x102446b0
+{
+	if (elapsed == 0.0)
+		return;
+	TArray<IObject*>& dObject = QueryGroup(0x400);
+	TGTickParams tickParams;
+	tickParams.elapsed = elapsed;
+	tickParams.fixedTick = true;
+	for (int i = 0; i < dObject.Length(); i++)
+	{
+		IObject* pObject = dObject[i];
+		if ((pObject->managerFlags & 8) && !pObject->Ghosted())
+		{
+			IStandard->base.pIF->SetCrashInfo(CRASH_TICK, pObject->GetScriptName(), pObject->id);
+			pObject->GetScriptName();
+			IStandard->base.pIF->pRes->BeginStreamGroup(IObject::GetStreamGroupIndexForObject(pObject));
+			pObject->Tick(tickParams);
+			IStandard->base.pIF->pRes->EndStreamGroup();
+			pObject->RenderSetup(tickParams);
+		}
+	}
+	IStandard->base.pIF->SetCrashInfo(CRASH_UNDEFINED, "", 0);
+}
 
 
 
@@ -2093,6 +2093,25 @@ float TManager_Object::QueryTimeToTickSynch() const // FUNCTION: SHH 0x10245f10
 
 
 
+void TManager_Object::TickApply(float elapsed) { // FUNCTION: SHH 0x10245f40
+	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_SYSTEM);
+	TTimerManager::SetTimer("TickManager");
+	int i;
+	if (!IStandard->base.pIF->pDynamicParams->conRenderOptions.collision)
+	{
+		for (i = 0; i < m_nSector; i++)
+		{
+			m_dSleepInfoPerSector[i].m_timeSincePinged += elapsed;
+			if (m_dSleepInfoPerSector[i].m_timeSincePinged > 5.0)
+			{
+				Sleep_SectorSleep(m_pListBySector[i]);
+				m_dSleepInfoPerSector[i].m_timeSincePinged = 0.0f;
+				m_dSleepInfoPerSector[i].m_hasBeenSleeped = true;
+			}
+		}
+	}
+	m_objectsSortedIntoSectors = 0;
+	m_timeSinceLastRender = elapsed;
 
 
 
@@ -2100,59 +2119,34 @@ float TManager_Object::QueryTimeToTickSynch() const // FUNCTION: SHH 0x10245f10
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "CommandManager");
+	bool bTickCmd = !IStandard->base.pIF->lpConsole->GetActive() && (!m_pGameStatus->input_holdingAlt | m_pGameStatus->input_holdingControl);
+	if (bTickCmd)
+	{
+		((TCommandManager*)TCommandManager::GetSingleton())->Tick(elapsed);
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	TGTickParams params;
+	params.elapsed = elapsed;
+	params.fixedTick = false;
+	if (ILevelProperties::GetGlobalInstance())
+		ILevelProperties::GetGlobalInstance()->Tick(params);
+	if (m_tickCur < 0)
+	{
+		CallAllTick(m_pListPrioritized_Tick, 0.0f, false, false, 0.0f);
+		m_tickCur = 0;
+		m_timeIntoTick = 0.0f;
+	}
+	CallAllTick(m_pListPrioritized_Tick, elapsed, false, false, 0.0f);
+	physics::TPhysicsManager::Instance()->EndFrame(elapsed);
+	if (!IStandard->base.pIF->pDynamicParams->conRenderOptions.entities)
+		RenderEntities();
+	TTimerManager::PopGroup(TIMERCAT_SYSTEM);
+}
 
 
 
@@ -2551,54 +2545,59 @@ void TManager_Object::Physics_TermObject(IObject* pObject) // FUNCTION: SHH 0x10
 
 
 
+void TManager_Object::UpdateInstanceManagerFlags(IObject* instance, bool bForceUpdate) // STUB: SHH 0x10246fe0
+{
+	unsigned int newFlags = instance->managerFlags;
+	if (!dObject.Contains(instance))
+		return;
+
+	ASSERT(instance);
+	if (bForceUpdate)
+		instance->managerFlags_Registered = 0;
+	if ((newFlags ^ instance->managerFlags_Registered) & 8)
+	{
+		if (m_ticking)
+		{
+			m_dManagerFlagUpdateObject.Add(instance);
+			return;
+		}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(!m_ticking, "You can't change tick instance manager flags in your 'tick' function!");
+		if (instance->m_lPrioritized_Tick.inList)
+			L_ListRemove(instance, &instance->m_lPrioritized_Tick, m_pListPrioritized_Tick[instance->managerSortOrder]);
+		AddToDirtySectorList(instance);
+	}
+	unsigned int oldFlags = instance->managerFlags_Registered;
+	instance->managerFlags_Registered = newFlags;
+	unsigned int flagDiff = newFlags ^ oldFlags;
+	int i;
+	for (i = 0; i < 32 && flagDiff; i++)
+	{
+		unsigned int bit = 1 << i;
+		if (flagDiff & bit)
+		{
+			if (oldFlags & bit)
+			{
+				if (bit == 0x40)
+					Physics_TermObject(instance);
+				T_TriSortList<IObject>& list = dGroupByManagerFlag[i];
+				list.RemoveItem(instance);
+			}
+			else
+			{
+				if (bit == 0x40)
+					Physics_InitObject(instance);
+				T_TriSortList<IObject>& list = dGroupByManagerFlag[i];
+				list.Add(instance);
+			}
+			flagDiff &= ~(1 << i);
+		}
+	}
+}
 
 
 
@@ -2780,6 +2779,9 @@ template TManager_Object::TObjectInitting* TArray<TManager_Object::TObjectInitti
 // FUNCTION: SHH 0x1024d8e0 ??$MoveOpt@PAUTType@TSleepStats@@PAU12@@detail@opt@@YAXPAUTType@TSleepStats@@00U?$IsPODTag@$0A@@01@@Z
 template void T_TriSortList<IObject>::OnHeapSwitch();
 template void T_TriSortList<IObject>::OnHeapReset();
+template void T_TriSortList<IObject>::Add(IObject*);
+template bool T_TriSortList<IObject>::Contains(IObject*);
+template void T_TriSortList<IObject>::RemoveAll(TArray<IObject*>*);
 // STUB: SHH 0x1024a110 ?Allocate@?$THashAllocator@PAUTClassType@@@@QAEPAU?$THashNode@PAUTClassType@@@@XZ
 template THashNode<TClassType*>* THashAllocator<TClassType*>::Allocate();
 // FUNCTION: SHH 0x1024ad60 ?Contains@?$THash@PAUIObject@@@@QAE_NI@Z

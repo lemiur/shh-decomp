@@ -6,7 +6,7 @@
 
 struct TFXStripTracerTemplate : public TFXStripTemplate
 {
-	RTTI_DECLARE(TFXStripTracerTemplate, TFXStripTemplate) // STUB: SHH 0x104cdcc0 // STUB: SHH 0x104cdcf0 // STUB: SHH 0x104cde90 // STUB: SHH 0x104cdec0
+	RTTI_DECLARE_NO_ID(TFXStripTracerTemplate, TFXStripTemplate) // FUNCTION: SHH 0x104cdcc0 // FUNCTION: SHH 0x104cdcf0 // FUNCTION: SHH 0x104cde90 // FUNCTION: SHH 0x104cdec0
 	TFXStripTracerTemplate() : m_numSegments(2) {}
 	virtual TFXStripInstance* CreateInstance(TResource<TFXStripTemplate>& pTemplate) const;
 

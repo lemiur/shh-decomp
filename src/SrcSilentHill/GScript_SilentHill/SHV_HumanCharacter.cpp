@@ -553,6 +553,86 @@ bool char_script_Human::Melee_ValidateCharacterDefense() // FUNCTION: SHH 0x10ae
 	return bReturn;
 }
 
+bool char_script_Human::Ranged_UpdateAIInput(TAIBrain& Brain) // FUNCTION: SHH 0x10aee2d0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	const bool bTargetIsClose = c.Target_DistanceWithin(200.0f, -1);
+
+	if (Brain.Get_TargetVisibleFromEye() && c.AI_AllowAttackMovement() && !c.Item_IsReloading())
+	{
+		c.PressButton(7);
+		if (Brain.Get_TargetVisibleFromWeapon() && MAbs(c.Target_Angle(c.stalkTarget)) < 10.0)
+		{
+			if (c.tFireHoldTimer > 0)
+			{
+				c.tFireHoldTimer--;
+				c.PressButton(24);
+			}
+			else if (c.tFireDelayTimer > 0)
+			{
+				c.tFireDelayTimer--;
+			}
+			else if (c.iShotCounter < 1 || c.iShotCounter > 7)
+			{
+				c.iShotCounter = c.giRandom(3, 7);
+			}
+			else
+			{
+				c.iShotCounter--;
+				if (c.Item_IsWeaponInHand(9, -1))
+				{
+					c.tFireHoldTimer = 5;
+					c.tFireDelayTimer = (c.iShotCounter > 0) ? 60 : 150;
+				}
+				else if (c.Item_IsWeaponInHand(10, -1))
+				{
+					c.tFireHoldTimer = 5;
+					c.tFireDelayTimer = c.giRandom(120, 200);
+				}
+				else
+				{
+					c.tFireHoldTimer = 5;
+					c.tFireDelayTimer = (c.iShotCounter > 0) ? 20 : 100;
+				}
+			}
+		}
+	}
+	else
+	{
+		c.tFireDelayTimer = 15;
+		c.tFireHoldTimer = 0;
+		c.iShotCounter = 0;
+	}
+
+	TVector vApproachDir = c.Target_Dir(c.stalkTarget);
+	TVector vRetreatDir = -vApproachDir;
+	const int iStalkMode = Brain.Get_StalkMode();
+	switch (iStalkMode)
+	{
+	case 1:
+		c.AI_PressMovementLocal(TVector(-1.0f, 0.0f, 0.0f), 1.0f, false);
+		break;
+	case 2:
+		c.AI_PressMovementLocal(TVector(1.0f, 0.0f, 0.0f), 1.0f, false);
+		break;
+	case 3:
+	case 4:
+		if (c.Target_DistanceBeyond(500.0f, -1))
+			c.AI_PressMovementLocal(TVector(0.0f, 0.0f, 1.0f), 1.0f, false);
+		else if (c.Target_DistanceBeyond(350.0f, -1))
+			c.AI_PressMovementLocal(TVector(0.0f, 0.0f, 1.0f), 0.5f, false);
+		break;
+	default:
+		c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+		break;
+	}
+
+	if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6)
+		return true;
+
+	return false;
+}
+
 void char_script_Human::Ranged_UpdateReticule() // FUNCTION: SHH 0x10aeec80
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);

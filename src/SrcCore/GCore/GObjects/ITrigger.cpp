@@ -24,8 +24,8 @@ enum { TRIGGER_BEHAVIOR_SEQUENTIAL = 1, TRIGGER_BEHAVIOR_RANDOM = 2, TRIGGER_BEH
 #include "TInstRenderData.h"
 #include "StdMathTrig.h"
 static const double DEGREES_TO_RADIANS = 0.017453292f;
-
-
+#include "TCinematic.h"
+#include "TCinematics.h"
 
 
 
@@ -57,11 +57,11 @@ void TTriggerObjectList::SendTrigger(IObject* pSource, bool bUntrigger) // FUNCT
 }
 
 
-
-
-
-
-
+void TTriggerObjectList::SlayEd_QueryDrawInfo(IObject* pObject, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104de460
+{
+	for (int i = 0; i < m_dObjects.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(pObject, m_dObjects[i], TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+}
 
 
 
@@ -140,96 +140,96 @@ bool ITrigger::Init() // FUNCTION: SHH 0x104de8f0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ITrigger::Prop_Serialize() // FUNCTION: SHH 0x104dea00
+{
+	Parent::Prop_Serialize();
+
+	const char* pDescTBehavior[] =
+	{
+		"Standard",
+		"Sequential",
+		"Random",
+		"PingPong",
+		"Sporadic",
+		"Constant",
+		0
+	};
+
+	const char* pDescTAction[] =
+	{
+		"Standard",
+		"Destroy",
+		"Ghost",
+		"Damage",
+		"UnGhost",
+		0
+	};
+
+	GetClassScriptDef()->Prop_AddInstPtrList("Objects", dTriggerInstance, 256, 0);
+	GetClassScriptDef()->Prop_AddGrp_("Triggered By", m_triggeredBy, 0, __FILE__, __LINE__)->SetHelpText("All the things which can trigger this object.");
+	GetClassScriptDef()->Prop_AddBool("Trigger only once?", m_triggerOnlyOnce, 0);
+	GetClassScriptDef()->Prop_AddDrp("Trigger Behavior", m_TriggerBehavior, 0, pDescTBehavior, 6)->SetHelpText("Affects the way events are sent by this trigger");
+	GetClassScriptDef()->Prop_AddDrp("Trigger Action", m_TriggerAction, 0, pDescTAction, 5)->SetHelpText("Determines what this trigger does.")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddFlt("Time Interval", m_MaxInterval, 0, -1.0e38f, 1.0e38f)->SetHelpText("Interval for Constant Triggers or max time interval for Sporadic Triggers");
+	GetClassScriptDef()->Prop_AddFlt("Min Time Interval", m_MinInterval, 0, -1.0e38f, 1.0e38f)->SetHelpText("Only relevant for Sporadic Triggers");
+	GetClassScriptDef()->Prop_AddFlt("Wait Trigger Again", m_triggerDelay, 0, 0.0f, 1.0e38f)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddInt("Damage Amount", m_nDamageAmount, 0, 0, INT_MAX)->SetHelpText("When Action is 'Damage', this is the amount of damage to do.");
+}
+
+
+
+
+
+
+
+
+
+
+
+void ITrigger::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104ded50
+{
+	if (m_bTimedTriggerActive)
+	{
+		ASSERT(m_pTriggerList);
+		if (m_TriggerBehavior == TRIGGER_BEHAVIOR_CONSTANT)
+		{
+			if (m_Elapsed >= m_Time)
+			{
+				for (int i = 0; i < m_pTriggerList->Length(); ++i)
+					TriggerObject((*m_pTriggerList)[i]);
+				m_Elapsed = 0.0f;
+				return;
+			}
+		}
+		else if (m_TriggerBehavior == TRIGGER_BEHAVIOR_SPORADIC)
+		{
+			if (m_Elapsed >= m_Time)
+			{
+				for (int i = 0; i < m_pTriggerList->Length(); ++i)
+					TriggerObject((*m_pTriggerList)[i]);
+				m_Elapsed = 0.0f;
+				return;
+			}
+			else if (m_Elapsed >= m_MinTime)
+			{
+				if (rand() % 10 > 5)
+				{
+					for (int i = 0; i < m_pTriggerList->Length(); ++i)
+						TriggerObject((*m_pTriggerList)[i]);
+					m_Elapsed = 0.0f;
+					return;
+				}
+			}
+		}
+		m_Elapsed += params.elapsed;
+	}
+	if (m_waitTriggerDelay > 0.0)
+	{
+		m_waitTriggerDelay -= params.elapsed;
+		if (m_waitTriggerDelay <= 0.0)
+			WaitTriggerDelayEnded();
+	}
+}
 
 
 
@@ -329,15 +329,15 @@ bool ITrigger::HandleSporadicTrigger(TArray<IInstancePtr<IObject> >& dList) // F
 
 
 
-bool ITrigger::HandleSequentialTrigger(TArray<IInstancePtr<IObject> >& dList) // STUB: SHH 0x104df190
+bool ITrigger::HandleSequentialTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df190
 {
 	HandleEditorGrouping();
-	if (dList.Length() <= 0)
+	if (dList.IsEmpty())
 		return true;
 	if (m_bUnTrigger)
-		UnTriggerObject(dList.At(m_curAttachedObject).GetPtr());
+		UnTriggerObject(dList[m_curAttachedObject]);
 	else
-		TriggerObject(dList.At(m_curAttachedObject).GetPtr());
+		TriggerObject(dList[m_curAttachedObject]);
 	m_curAttachedObject++;
 	if (m_curAttachedObject >= m_numAttachedObjects)
 		m_curAttachedObject = 0;
@@ -368,15 +368,15 @@ bool ITrigger::HandleSequentialTrigger(TArray<IInstancePtr<IObject> >& dList) //
 
 
 
-bool ITrigger::HandlePingPongTrigger(TArray<IInstancePtr<IObject> >& dList) // STUB: SHH 0x104df2b0
+bool ITrigger::HandlePingPongTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df2b0
 {
 	if (!m_hasBeenTriggered)
 		m_numAttachedObjects = dList.Length();
 	HandleEditorGrouping();
 	if (m_bUnTrigger)
-		UnTriggerObject(dList.At(m_curAttachedObject).GetPtr());
+		UnTriggerObject(dList[m_curAttachedObject]);
 	else
-		TriggerObject(dList.At(m_curAttachedObject).GetPtr());
+		TriggerObject(dList[m_curAttachedObject]);
 	if (m_reverse)
 	{
 		m_curAttachedObject--;
@@ -426,27 +426,27 @@ bool ITrigger::HandleRandomTrigger(TArray<IInstancePtr<IObject> >& dList) // FUN
 
 
 
+bool ITrigger::HandleStandardTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df520
+{
+	HandleEditorGrouping();
+	for (int i = 0; i < dList.Length(); ++i)
+	{
+		if (m_bUnTrigger)
+		{
+			UnTriggerObject(dList[i]);
+		}
+		else
+		{
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			ASSERTMSG(dList[i].GetPtr() != this, TString("ITrigger trying to trigger itself.  This will cause an infinite loop"));
+			TriggerObject(dList[i]);
+		}
+	}
+	m_triggeredBy = saveGroup;
+	return true;
+}
 
 
 
@@ -620,39 +620,39 @@ void ITrigger::UnTriggerObject(IObject* pObj) // FUNCTION: SHH 0x104dfcc0
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ITrigger::TriggerObject(IObject* pObj) // FUNCTION: SHH 0x104dfcf0
+{
+	TGDamage aDamage;
+	if (m_TriggerAction == 1 || m_TriggerAction == 3)
+	{
+		aDamage.damage = 0.0f;
+		aDamage.pObject = pObj;
+		aDamage.pObjectAttacker = this;
+		aDamage.vImpactPoint = pObj->Mtx_GetPosition();
+		aDamage.vImpactVelocity.x = 0.0f;
+		aDamage.vImpactVelocity.y = 0.0f;
+		aDamage.vImpactVelocity.z = 0.0f;
+	}
+	switch (m_TriggerAction)
+	{
+	case 1:
+		TGO::Object_Destroy(pObj, this, aDamage, false);
+		break;
+	case 2:
+		pObj->Ghost();
+		break;
+	case 4:
+		pObj->UnGhost();
+		break;
+	case 3:
+		aDamage.damage = (float)m_nDamageAmount;
+		TGO::Object_Damage(pObj, aDamage);
+		break;
+	default:
+		SendTrigger(pObj, false);
+		break;
+	}
+}
 
 void ITrigger::CallStatus(bool unTrigger) // FUNCTION: SHH 0x104dfe50
 {
@@ -660,11 +660,11 @@ void ITrigger::CallStatus(bool unTrigger) // FUNCTION: SHH 0x104dfe50
 }
 
 
-void ITrigger::SlayEd_Trigger() // STUB: SHH 0x104dfe80 // The instance-pointer assignment introduces an extra local when compiled.
+void ITrigger::SlayEd_Trigger() // STUB: SHH 0x104dfe80
 {
 	for (int i = 0; i < dTriggerInstance.Length(); ++i)
 	{
-		IObject* pInstance = dTriggerInstance.At(i);
+		IObject* pInstance = dTriggerInstance[i];
 		if (pInstance)
 		{
 			pInstance->m_pPreviousTrigger = this;
@@ -674,14 +674,14 @@ void ITrigger::SlayEd_Trigger() // STUB: SHH 0x104dfe80 // The instance-pointer 
 }
 
 
-
-
-
-
-
-
-
-
+void ITrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104dff30
+{
+	for (int i = 0; i < dTriggerInstance.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(this, dTriggerInstance[i], TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+	for (int i = 0; i < m_triggeredBy.m_dSpecificObjects.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(m_triggeredBy.m_dSpecificObjects[i], this, TRGB(0.0f, 1.0f, 1.0f), true, 1.0f, false));
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}
 
 
 
@@ -711,21 +711,20 @@ INSTANCE_IMPLEMENT(ITriggerMulti, ITrigger) // FUNCTION: SHH 0x104e0370 // FUNCT
 void ITriggerMulti::Trigger() // FUNCTION: SHH 0x104e03f0
 {
 	Parent::Trigger();
+}void ITriggerMulti::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104e0410
+{
+	if (m_TriggerAction == 0 && (m_triggerFlags & TRIGGERFLAG_UNK8))
+		dList.Add(new TInstRenderDataSprite("triggermulti_untrigger", 32.0f));
+	else if (m_TriggerAction == 2)
+		dList.Add(new TInstRenderDataSprite("triggermulti_ghost", 32.0f));
+	else if (m_TriggerAction == 4)
+		dList.Add(new TInstRenderDataSprite("triggermulti_unghost", 32.0f));
+	else
+		dList.Add(new TInstRenderDataSprite("triggermulti_trigger", 32.0f));
+
+	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
+	ITrigger::SlayEd_QueryDrawInfo(dList);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1101,52 +1100,52 @@ void ITriggerBound::HandleTouch(IObject* pObject) // FUNCTION: SHH 0x104e1b30
 }
 
 
+void ITriggerBound::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x104e1c40
+{
+	if (!CanObjectCauseTrigger(params.m_pObject))
+		return;
 
+	if (m_NoTriggerWhenOccupied)
+	{
+		if (m_OccupantId == params.m_pObject->GetID())
+		{
+			m_OccupantId = 0;
+			bool bFound = false;
+			for (int i = 0; i < m_dTouching.Length(); ++i)
+			{
+				if (params.m_pObject->GetID() != m_dTouching[i].objectId)
+				{
+					bFound = true;
+					m_OccupantId = m_dTouching[i].objectId;
+					break;
+				}
+			}
+			if (bFound)
+				return;
+		}
+		else
+		{
+			return;
+		}
+	}
 
+	if (m_triggerUponExit)
+	{
+		if (m_bTriggerWhenFacing && (Mtx_GetWorld().rz ^ params.m_pObject->Mtx_GetWorld().rz) < m_fFacingDotCompare)
+			return;
+		m_pPreviousTrigger = params.m_pObject;
+		Trigger();
+	}
 
+	if (m_untriggerUponExit)
+	{
+		m_pPreviousTrigger = params.m_pObject;
+		UnTrigger();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0, len = m_dTriggerUponExitList.Length(); i < len; ++i)
+		TriggerObject(m_dTriggerUponExitList[i]);
+}
 
 
 
@@ -1172,59 +1171,60 @@ void ITriggerBound::WaitTriggerDelayEnded() // FUNCTION: SHH 0x104e1ec0
 }
 
 
+bool ITriggerBound::CanObjectCauseTrigger(IObject* pObject) // FUNCTION: SHH 0x104e1f70
+{
+	if (ITrigger::L_TriggerSequenceContains(pObject, this))
+		return false;
+
+	if (pObject == TGO::GetPlayer() && m_triggeredBy.m_bPlayer)
+		return true;
+
+	if (rtti_cast<ICharacter>(pObject) && m_triggeredBy.m_bCharacters && pObject != TGO::GetPlayer())
+		return true;
+
+	if (rtti_cast<IPickup>(pObject) && m_triggeredBy.m_bPickups)
+		return true;
+
+	for (int i = 0; i < m_triggeredBy.m_dSpecificObjects.Length(); ++i)
+	{
+		if (pObject == m_triggeredBy.m_dSpecificObjects[i])
+			return true;
+	}
+
+	return false;
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float ITriggerBound::GetPointInBoundWeight(const TVector& point) // STUB: SHH 0x104e20a0 // extra movss copy after each MathMax suggests a float wrapper or different MathMax call form
+{
+	TVector origin(Mtx_GetPosition());
+	switch (m_boundproperties.m_boundShape)
+	{
+	case 0:
+		{
+			origin.y += m_boundproperties.m_height * 0.5;
+			TVector diff = point - origin;
+			float rWeight = MathMax(0.0f, 1.0f - diff.LengthHoriz() / m_boundproperties.m_radius);
+			float yWeight = MathMax(0.0f, (float)(1.0 - MathAbs(diff.y) / (m_boundproperties.m_height * 0.5)));
+			return MathMin(rWeight, yWeight);
+		}
+	case 1:
+		{
+			TVector diff = point - origin;
+			return MathMax(0.0f, 1.0f - diff.Length() / m_boundproperties.m_radius);
+		}
+	case 2:
+		{
+			origin.y += m_boundproperties.m_height * 0.5;
+			TVector diff = point - origin;
+			float xWeight = MathMax(0.0f, (float)(1.0 - MathAbs(diff.x) / (m_boundproperties.m_length * 0.5)));
+			float zWeight = MathMax(0.0f, (float)(1.0 - MathAbs(diff.z) / (m_boundproperties.m_width * 0.5)));
+			float yWeight = MathMax(0.0f, (float)(1.0 - MathAbs(diff.y) / (m_boundproperties.m_height * 0.5)));
+			return MathMin(xWeight, MathMin(zWeight, yWeight));
+		}
+	}
+	return 0.0f;
+}
 
 
 
@@ -1436,12 +1436,12 @@ void ITriggerVisible::Prop_Serialize() // FUNCTION: SHH 0x104e3430
 }
 
 
-
-
-
-
-
-
+void ITriggerVisible::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104e35f0
+{
+	dList.Add(new TInstRenderDataSphere(TVector::ZERO, m_radius, TRGB(TRGBA(1.0f, 1.0f, 0.0f, 0.0f))));
+	dList.Add(new TInstRenderDataSprite(GetIconName(), 32.0f));
+	ITrigger::SlayEd_QueryDrawInfo(dList);
+}
 
 
 const char* ITriggerVisible::GetIconName() // FUNCTION: SHH 0x104e3840
@@ -1558,65 +1558,65 @@ void IFilterCounter::Prop_Serialize() // FUNCTION: SHH 0x104e3f20
 }
 
 
+void IFilterCounter::Trigger() // STUB: SHH 0x104e4010 // int MathMax ternary form differs from StdMathInclude.h if/else
+{
+	IObject* pSource = m_pPreviousTrigger;
+	if (m_bNumericMode)
+	{
+		if (filterCounter > 0)
+		{
+			filterCounter = MathMax(0, filterCounter - 1);
+			if (filterCounter == 0)
+				ITrigger::Trigger();
+			if (m_bLogCount)
+			{
+				TString strMsg("%s: Filter Count: %i", m_instanceName.ToCharPtr(), filterCounter);
+				TGO::UIMessage(strMsg, false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+				Log(strMsg);
+			}
+		}
+	}
+	else
+	{
+		if (m_allowRepeatedSources || !dListTriggeredBy.Contains(pSource->GetID()))
+		{
+			dListTriggeredBy.Add(pSource->GetID());
+			int count = dListTriggeredBy.Length();
+			if (count == filterCounter)
+				ITrigger::Trigger();
+			if (m_bLogCount)
+			{
+				TString strMsg("%s: Filter Count: %i / %i", m_instanceName.ToCharPtr(), count, filterCounter);
+				TGO::UIMessage(strMsg, false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+				Log(strMsg);
+			}
+		}
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IFilterCounter::UnTrigger() // FUNCTION: SHH 0x104e4320
+{
+	if (m_bNumericMode)
+	{
+		filterCounter++;
+		if (m_bLogCount)
+		{
+			TString strMsg("%s: Filter Count: %i", m_instanceName.ToCharPtr(), filterCounter);
+			TGO::UIMessage(strMsg, false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+			Log(strMsg);
+		}
+	}
+	else if (dListTriggeredBy.Length() != 0)
+	{
+		dListTriggeredBy.Remove(dListTriggeredBy.Length() - 1);
+		if (m_bLogCount)
+		{
+			TString strMsg("%s: Filter Count: %i", m_instanceName.ToCharPtr(), filterCounter);
+			TGO::UIMessage(strMsg, false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+			Log(strMsg);
+		}
+	}
+}
 
 
 
@@ -1783,34 +1783,34 @@ void ITriggerCinematics::Prop_Serialize() // FUNCTION: SHH 0x104e50d0
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ITriggerCinematics::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x104e5130
+{
+	IObject::Serialize(aArchive);
+	if (aArchive.IsReading())
+	{
+		for (int i = 0; i < m_dData.Length(); ++i)
+		{
+			// NOTE: Original pointer-as-signed-int check and (IObject*)-1 sentinel assignment.
+			if ((int)m_dData[i].m_pObject.GetPtr() > 0)
+			{
+				m_dData[i].m_dObject.Add(m_dData[i].m_pObject);
+				m_dData[i].m_pObject = (IObject*)-1;
+			}
+		}
+	}
+}void ITriggerCinematics::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104e5240
+{
+	dList.Add(new TInstRenderDataSprite("TriggerCinematics", 32.0f));
+	for (int i = 0; i < m_dData.Length(); ++i)
+	{
+		for (int j = 0; j < m_dData[i].m_dObject.Length(); ++j)
+		{
+			if (m_dData[i].m_dObject[j])
+				dList.Add(new TInstRenderDataLink(this, m_dData[i].m_dObject[j], TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+		}
+	}
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}
 
 
 
@@ -1837,40 +1837,40 @@ void ITriggerCinematics::Trigger() // FUNCTION: SHH 0x104e5570
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ITriggerCinematics::DoTrigger(const TCinematicTriggerData& aData, int nObjectIndex) // FUNCTION: SHH 0x104e5600
+{
+	IObject* pObject = aData.m_dObject[nObjectIndex];
+	if (pObject && !pObject->Disabled() && pObject->Cine_GetState() != CINESTATE_DIRECTOR_PLAYING)
+	{
+		if (!(aData.m_nTriggerFlags & CINETRIGGER_START))
+		{
+			pObject->Cine_Play(CINESTATE_STOP, false);
+			return;
+		}
+		float fTime = pObject->Cine_GetTime();
+		if (aData.m_nTriggerFlags & CINETRIGGER_SET_TIME_SCALE)
+			pObject->Cine_SetTimeScale(aData.m_fCineTimeScale);
+		IObject::GlobalSendTrigger(pObject, false, this, true, &aData.m_strCinematic, true);
+		if (aData.m_nTriggerFlags & CINETRIGGER_SET_TIME)
+		{
+			float fStartTime = aData.m_fCineStartTime;
+			if (aData.m_bStartAtFirstEventTime)
+			{
+				TCinematics* pCines = pObject->m_pCinematics;
+				TCinematic* pCine = pCines->GetCinematic(pCines->Find(aData.m_strCinematic.GetBufPtr()));
+				if (pCine)
+					fStartTime = pCine->GetFirstEventTime();
+			}
+			pObject->Cine_SetTime(fStartTime);
+		}
+		else
+		{
+			pObject->Cine_SetTime(fTime);
+		}
+		if (aData.m_nTriggerFlags & CINETRIGGER_SET_LOOP)
+			pObject->m_pCinematics->GetCurrentCinematic()->SetLooping(aData.m_bLoop);
+	}
+}
 
 
 

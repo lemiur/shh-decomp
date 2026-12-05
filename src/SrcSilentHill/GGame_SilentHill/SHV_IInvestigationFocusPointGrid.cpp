@@ -7,40 +7,33 @@
 #include "SHV_IInvestigationFocus.h"
 #include "SHV_IInvestigationPuzzleController.h"
 #include "SHV_IInvestigationFocusStates.h"
+#include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "StdMathTrig.h"
 void TXML2DGridLocation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e62500 // Open. The declined integer XML_Attr expansion leaves an extra stack slot and store in retail.
 {
 	f.XML_Attr("x", x); f.XML_Attr("y", y);
 }
-
 TXML2DGridLocation TXML2DGridLocation::operator-(const TXML2DGridLocation& arg2) // FUNCTION: SHH 0x10e62540
-{
-	return TXML2DGridLocation(x - arg2.x, y - arg2.y);
-}
-
+{ return TXML2DGridLocation(x - arg2.x, y - arg2.y); }
 TXML2DGridLocation TXML2DGridLocation::operator+(const TXML2DGridLocation& arg2) // FUNCTION: SHH 0x10e62580
-{
-	return TXML2DGridLocation(x + arg2.x, y + arg2.y);
-}
-
+{ return TXML2DGridLocation(x + arg2.x, y + arg2.y); }
 // GLOBAL: SHH 0x11deef28
 const TXML2DGridLocation TXML2DGridLocation::INVALID(-1, -1);
-
 TArchive& operator<<(TArchive& archive, TXML2DGridLocation& location) // FUNCTION: SHH 0x10e625c0
-{
-	archive << location.x;
-	archive << location.y;
-	return archive;
-}
-
+{ archive << location.x; archive << location.y; return archive; }
 void TXMLFocusPointref::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e625f0
 {
 	f.XML_Attr("Name", m_name);
 	f.XML_Element("puzzles:Location", m_location, 0, "id");
 }
-
 bool TXMLFocusPointref::ValidateData(int maxX, int maxY) // FUNCTION: SHH 0x10e62640
+{ return m_location.ValidateData(maxX, maxY); }
+void TXMLFocusPointref::SlayEdRender(TArray<TInstRenderData*>& renderData, const TMatrix4& worldMat, float scaleX, float scaleY) // FUNCTION: SHH 0x10e62690
 {
-	return m_location.ValidateData(maxX, maxY);
+	TVector offset = (worldMat.rx * (float(m_location.x) * -1.0)) * scaleX + (worldMat.ry * float(m_location.y * -1)) * scaleY;
+	unk10 = new TInstRenderDataSphere(offset, 0.1f, TRGB(1.0f, 0.0f, 0.0f));
+	renderData.Add(unk10);
 }
 
 
@@ -59,14 +52,21 @@ bool TXMLFocusPointref::ValidateData(int maxX, int maxY) // FUNCTION: SHH 0x10e6
 
 
 
-
-
-
-
-
-
-
-
+void TXMLFocusPointref::DebugRender() // FUNCTION: SHH 0x10e62a70
+{
+	ASSERT(m_pFP);
+	if (m_pFP->IsActive())
+	{
+		TRGBA color(g_colorRed);
+		bool bRender = false;
+		if (IInvestigation::GetActiveInvestigation() && IInvestigation::GetActiveInvestigation()->GetActiveFocusPoint() == m_pFP)
+		{
+			color = g_colorGreen; color.a = 0.5f; bRender = true;
+		}
+		if (bRender)
+			TRnd3DPrim::Sphere(m_pFP->Mtx_GetWorld().rl, 0.2f, color, 6, 6, false, true, -1);
+	}
+}
 
 
 
@@ -133,40 +133,37 @@ bool TMXLFocusPointBlock::ValidateData(int maxX, int maxY) // FUNCTION: SHH 0x10
 	return true;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TMXLFocusPointBlock::CreateFocusPointRefs(TArray<TXMLFocusPointref>& focusPoints) // FUNCTION: SHH 0x10e62f90
+{
+	int dy = m_lowerRight.GetYCoord() - m_upperLeft.GetYCoord();
+	int yDir;
+	if (dy < 0)
+		yDir = -1;
+	else
+		yDir = 1;
+	dy = MAbs(dy);
+	for (; dy >= 0; dy -= m_yStep)
+	{
+		int xDir;
+		int xDelta = m_lowerRight.GetXCoord() - m_upperLeft.GetXCoord();
+		if (xDelta < 0)
+			xDir = -1;
+		else
+			xDir = 1;
+		xDelta = MAbs(xDelta);
+		for (; xDelta >= 0; xDelta -= m_xStep)
+		{
+			int y;
+			int x = m_upperLeft.GetXCoord() + xDelta * xDir;
+			y = m_upperLeft.GetYCoord() + dy * yDir;
+			if (!IsProtectedLocation(TXML2DGridLocation(x, y)))
+			{
+				TXMLFocusPointref newFPRef(x, y, m_baseName + TString("%d_%d", x, y));
+				focusPoints.Add(newFPRef);
+			}
+		}
+	}
+}
 
 
 
@@ -241,21 +238,20 @@ void TXMLFocusPointGrid::CreateXMLAssets() // FUNCTION: SHH 0x10e634a0
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TXMLFocusPointGrid::SlayEdRender(TArray<TInstRenderData*>& renderData, const TMatrix4& worldMat) // FUNCTION: SHH 0x10e634f0
+{
+	if (m_bShowArrow)
+	{
+		TMatrix4 mat(true);
+		mat.rl = TVector(0.0f, 0.0f, 5.0f);
+		TInstRenderDataDirection* pDir = new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos, mat);
+		renderData.Add(pDir);
+	}
+	for (int i = m_dFocusPoints.Length() - 1; i >= 0; --i)
+	{
+		m_dFocusPoints[i].SlayEdRender(renderData, worldMat, m_puzzleScaleX, m_puzzleScaleY);
+	}
+}
 
 
 
@@ -271,18 +267,21 @@ void TXMLFocusPointGrid::DebugRender() // FUNCTION: SHH 0x10e636c0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+bool TXMLFocusPointGrid::CreateFocusPoints(EFocusPointTypes eFocusPointType, IInvestigation* pInvestigationObject) // FUNCTION: SHH 0x10e63710
+{
+	ASSERT(pInvestigationObject->GetPuzzleController());
+	TMatrix4 worldMat(pInvestigationObject->GetPuzzleController()->Mtx_GetWorld());
+	TVector basePos(worldMat.rl);
+	for (int i = m_dFocusPoints.Length() - 1; i >= 0; --i)
+	{
+		float y = float(m_dFocusPoints[i].GetLocation().y * -1);
+		float x = float(m_dFocusPoints[i].GetLocation().x) * -1.0;
+		worldMat.rl = ((worldMat.rx * x) * m_puzzleScaleX) + ((worldMat.ry * y) * m_puzzleScaleY) + basePos;
+		if (!m_dFocusPoints[i].CreateFocusPoints(eFocusPointType, pInvestigationObject, worldMat))
+			return false;
+	}
+	return true;
+}
 
 
 void TXMLFocusPointGrid::SetFocusPointParent(IObject* pParent) // FUNCTION: SHH 0x10e63980
@@ -333,6 +332,16 @@ void TXMLFocusPointGrid::Clear() // FUNCTION: SHH 0x10e63b80
 	m_dFocusPoints.Clear();
 	m_dFocusPointBlocks.Clear();
 }
+
+void TXMLFocusPointGrid::SetInvitation(TIDString invitation) // STUB: SHH 0x10e63bb0 // File-static ValidateName (0x10e63c50) sits inside retail map extent.
+{
+	for (int i = m_dFocusPoints.Length() - 1; i >= 0; --i)
+	{
+		m_dFocusPoints.At(i).SetInvitation(invitation);
+	}
+}
+
+// FUNCTION: SHH 0x10e63c50 static ValidateName
 
 
 // FUNCTION: SHH 0x10e64670 ?Clear@?$TArray@UTXMLFocusPointref@@@@QAEXXZ

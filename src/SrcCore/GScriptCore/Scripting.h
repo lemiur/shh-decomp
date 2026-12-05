@@ -428,7 +428,7 @@ struct TSequence
 	scripting::TStyle* GetStyleData() { return m_styleData; }
 	void PrepareMesh(TGMAnimMeshAHO* mesh, int slot, float tweenTicks, float firstFrame, float minFrame, float maxFrame, bool looping, scripting::TStyle* overriddenanim);
 	bool IsLoopingByDefault() const;
-	bool IsDefaultSequenceCategory(unsigned int cat) const;
+	bool IsDefaultSequenceCategory(unsigned int cat) const { return m_defaultCategory.IsSet(cat); }
 	void RunCharEventManagers(scripting::TScriptCharacter* c, int startFrame, int endFrame);
 	void RunSpecialEvents(int frame, int frameEventIndex, int sequenceSlot, scripting::TScriptCharacter* c);
 	void RunFrameEvents(int frame, int& frameEventIndex, int sequenceSlot, scripting::TScriptCharacter* c);

@@ -4,10 +4,10 @@
 #include "../system/rndDeviceManager.h"
 #include "StdDynArray.hpp"
 #include <d3d9.h>
-namespace
-{
-	enum { RND_MESH_RENDER_LINKED = 0x200 };
-}
+#include <stdio.h>
+#include "../../../StdGlobal/StdGlobalParams.h"
+namespace { enum { RND_MESH_RENDER_LINKED = 0x200, HAS_VISUAL_HINTS = 0x200000 }; }
+
 #include "StdTrivialMemoryPool.h"
 TRndModel::TRndModel() // STUB: SHH 0x110505c0 // The scene mask and handle initialization still allocate a different frame.
 {
@@ -378,11 +378,11 @@ unsigned short TRndModel::GetNumMeshes() const // FUNCTION: SHH 0x11051630
 
 
 
-bool TRndModel::IsCurrentlyVisibleToCamera() const // STUB: SHH 0x11051650 // The PC camera visibility bitset construction and intersection need the scene-mask inline helpers.
+bool TRndModel::IsCurrentlyVisibleToCamera() const // FUNCTION: SHH 0x11051650
 {
-	return false;
-
-
+	TRndSMData eyeMask(0);
+	eyeMask.SetBit(127);
+	return (m_smFlags & eyeMask) != 0;
 }
 
 void TRndModel::SetReflectionPlane(TRndReflectionPlane* plane) // FUNCTION: SHH 0x110516f0
@@ -437,41 +437,41 @@ void TRndModel::Render() // FUNCTION: SHH 0x11051970
 
 }
 
-TRndModel* TRndModel::LoadFromFileAndReturnNewModel(const char* name) // STUB: SHH 0x110519e0 // The resource manager model-load path needs the PC IStandard interface layout.
+TRndModel* TRndModel::LoadFromFileAndReturnNewModel(const char* name) // FUNCTION: SHH 0x110519e0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return 0;
+	TRndModel* pNewModel = 0;
+	TFileName filename(name, LOWERCASE);
+	if (!IStandard->base.pIF->pStaticParams || (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->disableMemoryImages))
+	{
+		filename.SetExt("pc_mdl");
+	}
+	const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, filename.GetFullFilePath(), false);
+	if (!StdFile::GetError(fileHandle))
+	{
+		TArchiveReadFile tArchive(fileHandle, false);
+		pNewModel = LoadFromArchive(tArchive, false);
+		StdFile::Close(fileHandle);
+	}
+	return pNewModel;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -502,22 +502,22 @@ bool TRndModel::LoadFromFileIntoResource(const char* name, TResource<TRndModel>&
 
 
 
-TRndModel* TRndModel::LoadFromArchive(TArchive& archive, bool ignoreMaterials) // STUB: SHH 0x11051bb0 // Selecting the intermediate or streamed model load needs the PC application options layout.
+TRndModel* TRndModel::LoadFromArchive(TArchive& archive, bool ignoreMaterials) // FUNCTION: SHH 0x11051bb0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-	return 0;
+	TRndModel* pNewModel = 0;
+	if (!IStandard->base.pIF->pStaticParams || (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->disableMemoryImages))
+	{
+		pNewModel = LoadFromArchiveMemoryImage(archive, ignoreMaterials);
+	}
+	else
+	{
+		pNewModel = pool_new<TRndModel>();
+		pNewModel->LoadFromArchiveIntermediate(archive, ignoreMaterials);
+	}
+	return pNewModel;
 }
+
+
 
 
 
@@ -1736,33 +1736,33 @@ void TRndModel::Resource_Unload(void* pData) // FUNCTION: SHH 0x11055830
 }
 
 
-const char* TRndModel::Resource_Stat(void* pData, int bytes, int iter, char* output) // STUB: SHH 0x11055850 // The model resource-stat formatting and iteration remain open.
+const char* TRndModel::Resource_Stat(void* pData, int bytes, int iter, char* output) // FUNCTION: SHH 0x11055850
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndModel* pModel = static_cast<TRndModel*>(pData);
+	int nGeometry = 0;
+	int nPoly = 0;
+	if (pModel->m_pMeshes)
+	{
+		for (int i = 0; i < pModel->m_numMeshes; ++i)
+		{
+			nGeometry += pModel->m_pMeshes[i].m_numGeometries;
+			for (int j = 0; j < pModel->m_pMeshes[i].m_numGeometries; ++j)
+			{
+				nPoly += pModel->m_pMeshes[i].GetGeometry(j)->m_profileNumPolys;
+			}
+		}
+	}
+	switch (iter)
+	{
+	case 1: sprintf(output, "%d", pModel->m_numModelMaterials); return "Materials";
+	case 2: sprintf(output, "%d", pModel->m_numMeshes); return "Meshes";
+	case 3: sprintf(output, "%d", nGeometry); return "Geometries";
+	case 4: sprintf(output, "%d", nPoly); return "Polys";
+	}
 	return 0;
 }
+
+
 
 void TRndModel::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x110559d0 // The archive dependency extraction and file dependency record remain open.
 {
@@ -2137,97 +2137,97 @@ void TRndModel::SetAsCharacter() // FUNCTION: SHH 0x11056d80
 
 
 
-void TRndModel::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint) // STUB: SHH 0x11056e10 // The per-mesh material matching and hint ownership still need reconstruction.
+void TRndModel::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint) // FUNCTION: SHH 0x11056e10
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	const unsigned int threadIdx = 0;
+	m_stateFlags += HAS_VISUAL_HINTS;
+	if (pMaterial.IsPtrValid())
+	{
+		unsigned short numMeshes = m_numMeshes;
+		TRndMeshStatic* pMesh = m_pMeshes;
+		TRndVisualHint* pDuplicateHint = 0;
+		while (numMeshes--)
+		{
+			TResource<TRndMaterial>* ppMaterials = pMesh->m_pMaterials;
+			TRndGeometry* pGeometry = pMesh->m_pGeometries;
+			unsigned short numMaterials = pMesh->m_numGeometries;
+			pMesh->m_stateFlags += HAS_VISUAL_HINTS;
+			while (numMaterials--)
+			{
+				if (*ppMaterials == pMaterial)
+				{
+					if (pDuplicateHint)
+					{
+						pHint = pDuplicateHint->Duplicate();
+					}
+					pGeometry->m_stateFlags += HAS_VISUAL_HINTS;
+					pGeometry->m_visualHints[threadIdx].Add(pHint);
+					pDuplicateHint = pHint;
+					break;
+				}
+				++pGeometry;
+				++ppMaterials;
+			}
+			++pMesh;
+		}
+	}
+	else
+	{
+		m_visualHints[threadIdx].Add(pHint);
+	}
 }
 
 
 
-void TRndModel::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // STUB: SHH 0x11056f90 // The per-mesh material matching and hint-removal path still need reconstruction.
+
+
+
+
+
+
+
+
+
+void TRndModel::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // FUNCTION: SHH 0x11056f90
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned short numMeshes = m_numMeshes;
+	TRndMeshStatic* pMesh = m_pMeshes;
+	const unsigned int threadIdx = 0;
+	while (numMeshes--)
+	{
+		TResource<TRndMaterial>* ppMaterials = pMesh->m_pMaterials;
+		TRndGeometry* pGeometry = pMesh->m_pGeometries;
+		unsigned short numMaterials = pMesh->m_numGeometries;
+		while (numMaterials--)
+		{
+			if (!pMaterial.IsPtrValid())
+			{
+				pGeometry->m_visualHints[threadIdx].Remove(hintType);
+			}
+			else if (*ppMaterials == pMaterial)
+			{
+				pGeometry->m_visualHints[threadIdx].Remove(hintType);
+				break;
+			}
+			++pGeometry;
+			++ppMaterials;
+		}
+		pMesh->m_visualHints[threadIdx].Remove(hintType);
+		++pMesh;
+	}
+	m_visualHints[threadIdx].Remove(hintType);
 }
+
+
+
+
+
+
+
+
+
+
+
 
 
 void TRndModel::MapUnloadCleanup() // FUNCTION: SHH 0x11057120
@@ -2537,27 +2537,27 @@ void TRndModel::AddAndRemoveStateFlag(unsigned int addFlag, unsigned int removeF
 
 }
 
-void TRndModel::VisualHint_Light(const TRndLight* pLight, TRndProjectorLightShaderConstants* pProjectorConstants) // STUB: SHH 0x110576c0 // The model's light hint dispatch and per-mesh projector constants remain open.
+void TRndModel::VisualHint_Light(const TRndLight* pLight, TRndProjectorLightShaderConstants* pProjectorConstants) // STUB: SHH 0x110576c0 // Body is 324/324 bytes identical except retail frame is 0x2c bytes larger (0x60 vs 0x34).
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndSMData eyeMask(0);
+	eyeMask.SetBit(127);
+	unsigned int numMeshes = GetNumMeshes();
+	bool bVisible = (m_smFlags & eyeMask) != 0;
+	for (unsigned int i = 0; i < numMeshes; ++i)
+	{
+		TRndMeshStatic* pMesh = GetMesh(i);
+		if (pMesh->m_flags & 0x10)
+		{
+			if (!bVisible || (bVisible && (pMesh->m_smFlags & eyeMask)))
+			{
+				pMesh->VisualHint_Light(pLight, pProjectorConstants);
+			}
+		}
+	}
 }
+
+
+
 
 
 // Compiler-generated in this object:

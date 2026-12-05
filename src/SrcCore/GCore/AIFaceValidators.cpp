@@ -56,7 +56,7 @@ bool TAIFaceValidator_MustBeOnPoly::Validate(TAI* pAI, TNMFaceLocater faceLocato
 
 
 
-bool TAIFaceValidator_NotBlocked::ValidateSimple(TAI* pAI, const TNMFaceLocater& sharedFace, float fMinMass, bool bAllowIfCurrentFace) // STUB: SHH 0x105e3b50 // Resolve the compiled control flow around the face blocker list and collision mass checks.
+bool TAIFaceValidator_NotBlocked::ValidateSimple(TAI* pAI, const TNMFaceLocater& sharedFace, float fMinMass, bool bAllowIfCurrentFace) // FUNCTION: SHH 0x105e3b50
 {
 	unsigned int iBlocker = 0;
 	bool bFoundBlocker = false;
@@ -87,8 +87,7 @@ bool TAIFaceValidator_NotBlocked::ValidateSimple(TAI* pAI, const TNMFaceLocater&
 	if (pFace && ((pFace->GetFaceFlags() & FACE_BLOCKER_MASK) > 0))
 	{
 		TNMFaceLocater face = sharedFace;
-		IObject* pBlocker;
-		while (pBlocker = pNavMesh->GetBlocker(face, static_cast<unsigned char>(iBlocker++)))
+		while (IObject* pBlocker = pNavMesh->GetBlocker(face, static_cast<unsigned char>(iBlocker++)))
 		{
 
 			if (!(pBlocker->managerFlags & MANAGERFLAG_UNK100))
@@ -279,71 +278,52 @@ bool TAIFaceValidator_Safe::Validate(TAI* pAI, const TVector& vFrom, const TVect
 
 
 
-bool TAIFaceValidator_ValidForStraightPathing::Validate(TAI* pAI, const TNMFaceLocater& face, const TVector& vStart, const TVector& vEnd) // STUB: SHH 0x105e45c0
+bool TAIFaceValidator_ValidForStraightPathing::Validate(TAI* pAI, const TNMFaceLocater& face, const TVector& vStart, const TVector& vEnd) // FUNCTION: SHH 0x105e45c0
 {
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	TNMFaceAtr* pCurrentFaceAttr = pNavMesh->GetFaceAttribute(pAI->GetBrain()->Get_NavMeshFace());
+	TNMFaceAtr* pFaceAttr = pNavMesh->GetFaceAttribute(face);
+	TNMFace* pFace = pNavMesh->GetFace(face);
+	if (pFaceAttr)
+	{
+		enum { FACEFLAG_NoNavigation = 2, FACEFLAG_NoStraightPath = 3 };
+		bool bIsOnNoNavPoly = pCurrentFaceAttr ? pCurrentFaceAttr->m_Flags.IsSet(FACEFLAG_NoNavigation) : 0;
+		bool bIsOnNoStraightPathPoly = pCurrentFaceAttr ? pCurrentFaceAttr->m_Flags.IsSet(FACEFLAG_NoStraightPath) : 0;
+		bool bIsOnDisallowedPoly = pCurrentFaceAttr ? pCurrentFaceAttr->m_DisallowCharFlags.IsSet(pAI->GetAttributes()->Get_CharClass()) : 0;
+		bool bIsOnDisabledFace = !TAIFaceValidator_NotDisabled::Validate(pAI, pAI->GetBrain()->Get_NavMeshFace(), false);
+		int iCharClass = static_cast<int>(pAI->GetAttributes()->Get_CharClass()) - 1;
 
+		if (!bIsOnNoNavPoly && pFaceAttr->m_Flags.IsSet(FACEFLAG_NoNavigation))
+		{
+			return false;
+		}
+		else if (!bIsOnNoStraightPathPoly && pFaceAttr->m_Flags.IsSet(FACEFLAG_NoStraightPath))
+		{
+			return false;
+		}
+		else if (!bIsOnDisallowedPoly && iCharClass >= 0 && pFaceAttr->m_DisallowCharFlags.IsSet(iCharClass))
+		{
+			return false;
+		}
+		else if (!bIsOnDisabledFace && !TAIFaceValidator_NotDisabled::Validate(pAI, face, false))
+		{
+			return false;
+		}
 
+		if (pFace)
+		{
+			float fMaxVert = pAI->GetAttributes()->Get_VerticalDisregardDistance();
+			fMaxVert *= fMaxVert;
+			TVector vDiff = pFace->GetCenter() - pAI->GetPosition();
+			TVector vCross = vDiff * TVector(pAI->GetOrientationPlane().n);
+			if (vCross.LengthSquared() > fMaxVert)
+			{
+				return false;
+			}
+		}
+	}
 
-
-	// Requires the straight-path face attribute checks.
-	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 
@@ -354,7 +334,7 @@ bool TAIFaceValidator_ValidForStraightPathing::Validate(TAI* pAI, const TNMFaceL
 
 
 
-bool TAIFaceValidator_ValidForPathing::Validate(TAI* pAI, const TNMFaceLocater& face, bool bIgnoreDisabled) // STUB: SHH 0x105e48e0 // The face-attribute guards are recovered. Compare the flag result temporaries and character-class index.
+bool TAIFaceValidator_ValidForPathing::Validate(TAI* pAI, const TNMFaceLocater& face, bool bIgnoreDisabled) // FUNCTION: SHH 0x105e48e0
 {
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();
 
@@ -371,27 +351,27 @@ bool TAIFaceValidator_ValidForPathing::Validate(TAI* pAI, const TNMFaceLocater& 
 	TNMFaceAtr* pFaceAttr = pNavMesh->GetFaceAttribute(face);
 	if (pFaceAttr)
 	{
-		int iCharClass = static_cast<int>(pAI->GetAttributes()->Get_CharClass()) - 1;
-		bool bIsOnNoNavPoly = pCurrentFaceAttr ? pCurrentFaceAttr->m_Flags.IsSet(FACEFLAG_NoNavigation) : 0;
-		bool bIsOnDisallowedPoly = (pCurrentFaceAttr && iCharClass >= 0) ? pCurrentFaceAttr->m_DisallowCharFlags.IsSet(iCharClass) : 0;
-		bool bIsOnDisabledFace = !TAIFaceValidator_NotDisabled::Validate(pAI, pAI->GetBrain()->Get_NavMeshFace(), false);
+		int charClass = static_cast<int>(pAI->GetAttributes()->Get_CharClass()) - 1;
+		bool bNoNav = pCurrentFaceAttr ? pCurrentFaceAttr->m_Flags.IsSet(FACEFLAG_NoNavigation) : 0;
+		bool isOnDisallowed = (pCurrentFaceAttr && charClass >= 0) ? pCurrentFaceAttr->m_DisallowCharFlags.IsSet(charClass) : 0;
+		bool isOnDisabled = !TAIFaceValidator_NotDisabled::Validate(pAI, pAI->GetBrain()->Get_NavMeshFace(), false);
 
 
-		if (!bIsOnNoNavPoly && pFaceAttr->m_Flags.IsSet(FACEFLAG_NoNavigation))
+		if (!bNoNav && pFaceAttr->m_Flags.IsSet(FACEFLAG_NoNavigation))
 		{
 			return false;
 		}
 
 
 
-		else if (!bIsOnDisallowedPoly && iCharClass >= 0 && pFaceAttr->m_DisallowCharFlags.IsSet(iCharClass))
+		else if (!isOnDisallowed && charClass >= 0 && pFaceAttr->m_DisallowCharFlags.IsSet(charClass))
 		{
 			return false;
 		}
 
 
 
-		else if (!bIsOnDisabledFace && !TAIFaceValidator_NotDisabled::Validate(pAI, face, false))
+		else if (!isOnDisabled && !TAIFaceValidator_NotDisabled::Validate(pAI, face, false))
 		{
 			return false;
 		}

@@ -64,6 +64,7 @@ struct __declspec(align(16)) TInputData
 	void Clear();
 	void ClearController();
 	static unsigned char MapFloat(float f);
+	static float MapChar(unsigned char c);
 	float GetControllerButtonValue(int index) const;
 	bool IsKeyDown(const unsigned char keyID) const
 	{
@@ -327,7 +328,6 @@ inline void TObjectState::Update(float rValue)
 
 
 
-
 inline unsigned char TInputData::MapFloat(float f) // FUNCTION: SHH 0x10f47cc0
 {
 	ASSERTMSG(f >= -1.0f && f <= 1.0f, TString("Joystick mapping (%.3f) out of range!\n", f));
@@ -336,11 +336,11 @@ inline unsigned char TInputData::MapFloat(float f) // FUNCTION: SHH 0x10f47cc0
 	return static_cast<unsigned char>(f * half + half);
 }
 
-
-
-
-
-
+inline float TInputData::MapChar(unsigned char c)
+{
+	static const float DIV_255 = 1.0f / 255.0f;
+	return static_cast<float>((static_cast<double>(DIV_255) * static_cast<float>(c)) * 2.0 - 1.0);
+}
 
 
 

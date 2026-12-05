@@ -28,6 +28,8 @@ template void TScriptState_joshua_idle<char_script_Joshua>::Exit();
 template void TScriptState_joshua_idle<char_script_Joshua>::SetAnim();
 // FUNCTION: SHH 0x1091fd30 ?ScoreControl@?$TScriptState_joshua_idle@Uchar_script_Joshua@@@@UAE_NXZ
 template bool TScriptState_joshua_idle<char_script_Joshua>::ScoreControl();
+// FUNCTION: SHH 0x1091fd50 ?ExecuteNavigation@?$TScriptState_joshua_idle@Uchar_script_Joshua@@@@UAEXM@Z
+template void TScriptState_joshua_idle<char_script_Joshua>::ExecuteNavigation(float);
 // FUNCTION: SHH 0x10920350 ?ExecuteMoves@?$TScriptState_joshua_idle@Uchar_script_Joshua@@@@UAEXM@Z
 template void TScriptState_joshua_idle<char_script_Joshua>::ExecuteMoves(float);
 // FUNCTION: SHH 0x10920370 ?DuringCommitted@?$TScriptState_joshua_idle@Uchar_script_Joshua@@@@UAEXM@Z
@@ -43,6 +45,10 @@ template void TScriptState_joshua_nav<char_script_Joshua>::Exit();
 // frame wall: retail reserves a 0x18-byte frame (this at [ebp-0x18]); ours is 0x14
 // FUNCTION: SHH 0x10920520 ?SetAnim@?$TScriptState_joshua_nav@Uchar_script_Joshua@@@@UAEXXZ
 template void TScriptState_joshua_nav<char_script_Joshua>::SetAnim();
+// FUNCTION: SHH 0x10920580 ?ScoreControl@?$TScriptState_joshua_nav@Uchar_script_Joshua@@@@UAE_NXZ
+template bool TScriptState_joshua_nav<char_script_Joshua>::ScoreControl();
+// FUNCTION: SHH 0x10920980 ?ExecuteMoves@?$TScriptState_joshua_nav@Uchar_script_Joshua@@@@UAEXM@Z
+template void TScriptState_joshua_nav<char_script_Joshua>::ExecuteMoves(float);
 // FUNCTION: SHH 0x10920950 ?ExecuteNavigation@?$TScriptState_joshua_nav@Uchar_script_Joshua@@@@UAEXM@Z
 template void TScriptState_joshua_nav<char_script_Joshua>::ExecuteNavigation(float);
 // FUNCTION: SHH 0x10920a60 ?DuringCommitted@?$TScriptState_joshua_nav@Uchar_script_Joshua@@@@UAEXM@Z
