@@ -175,9 +175,4 @@ inline TEInterface::~TEInterface() // FUNCTION: SHH 0x1118bf40
 {
 }
 
-inline TEInterface* GetEngineInterface()
-{
-	return IStandard->base.pIF;
-}
-
 #endif

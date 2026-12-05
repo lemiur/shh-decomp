@@ -10,7 +10,7 @@
 #include "IHealthQuery.h"
 #include "../../SrcCore/GCore/VariableSystem.h"
 #include "StdMathTrig.h"
-
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
@@ -54,7 +54,7 @@ void _UI::TUIHealthBarScript::Init() // FUNCTION: SHH 0x10d8e400
 
 void _UI::TUIHealthBarScript::InitInLevel() // FUNCTION: SHH 0x10d8e420
 {
-	int savedPlayerHealth = static_cast<int>(GetEngineInterface()->pStaticParams->playerHealth);
+	int savedPlayerHealth = static_cast<int>(IEngine()->pStaticParams->playerHealth);
 	if (savedPlayerHealth == 0)
 	{
 		IObject* pPlayer = TGO::GetPlayer();

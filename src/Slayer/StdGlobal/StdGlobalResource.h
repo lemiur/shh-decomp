@@ -691,10 +691,6 @@ template <class T>
 inline bool TResource<T>::operator==(const TResource<T>& other) const { return m_pResBase == other.m_pResBase; }
 template <class T>
 inline bool TResource<T>::operator!=(const TResource<T>& other) const { return m_pResBase != other.m_pResBase; }
-template <typename T>
-inline void TResourceManager::GetResource(TResource<T>& res, const TIDString& filename, unsigned int type) { res.m_pResBase = GetResource(filename, type); }
-template <typename T>
-inline void TResourceManager::GetResource(TResource<T>& res, const TFileName& filename, unsigned int type) { GetResource(res, TIDString(filename.GetFile(REMOVE_EXT)), type); }
 
 template <>
 struct TResource<void>
