@@ -8,8 +8,8 @@
 #include "GObjects/GO.h"
 #include "GObjects/IObject.h"
 #include "StdMathTrig.h"
-
-
+#include "GObjects/InstanceManager.h"
+#include "StdDynArray.hpp"
 
 
 
@@ -78,8 +78,51 @@ bool GSound::Init(const TString& szCueName) // FUNCTION: SHH 0x104b1400
 }
 
 
-// bool GSound::Init() // STUB: SHH 0x104b14b0 // Needs the retail control flow and member operations.
-// {
+bool GSound::Init() // FUNCTION: SHH 0x104b14b0
+{
+	if (mszCueName.IsEmpty() && mszSoundBankName.IsEmpty())
+	{
+		if (mszCueAndSoundBankName.IsEmpty())
+			return false;
+
+		if (!mszCueAndSoundBankName.Contains('@'))
+		{
+			Warning(WARNING_Audio, TString("ERROR Trying to initialize GSound with bad resource name %s", *mszCueAndSoundBankName));
+			mszCueAndSoundBankName.Empty();
+			return false;
+		}
+		else
+		{
+			if (mszCueAndSoundBankName.Length() == 1)
+				return false;
+
+			TArray<TString> exploded;
+			mszCueAndSoundBankName.GetDelimited(exploded, '@', false);
+			if (exploded.Length() != 2)
+			{
+				Warning(WARNING_Audio, TString("Trying to initialize GSound with bad resource name %s", *mszCueAndSoundBankName));
+				mszCueAndSoundBankName.Empty();
+				return false;
+			}
+			mszSoundBankName = exploded[0];
+			mszCueName = exploded[1];
+		}
+	}
+
+	if (mszCueName.IsEmpty())
+	{
+		Warning(WARNING_Audio, TString("ERROR Trying to initialize GSound with bad resource name SB:%s - CUE:%s", *mszSoundBankName, *mszCueName));
+		return false;
+	}
+
+	mHandle = TSoundAPI::GetSingleton()->PrepareSound(mszSoundBankName, mszCueName, mbIs3D);
+	if (TSoundAPI::GetSingleton()->IsValidSoundHandle(mHandle))
+	{
+		IAudioManager::GetSingleton()->Register(this);
+		return true;
+	}
+	return false;
+}
 
 
 
@@ -93,49 +136,6 @@ bool GSound::Init(const TString& szCueName) // FUNCTION: SHH 0x104b1400
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
 
 
 void GSound::LinkToObject(int objectID) // FUNCTION: SHH 0x104b1a30
@@ -145,13 +145,13 @@ void GSound::LinkToObject(int objectID) // FUNCTION: SHH 0x104b1a30
 }
 
 
-// void GSound::Prop_Serialize(TScriptDef* pScriptDef, unsigned short flags) // STUB: SHH 0x104b1a50 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-// }
+void GSound::Prop_Serialize(TScriptDef* pScriptDef, unsigned short flags) // FUNCTION: SHH 0x104b1a50
+{
+	pScriptDef->Prop_AddSnd("Sound", "", "", mszCueAndSoundBankName, flags)->nSlayEdPropType |= 2;
+	pScriptDef->Prop_AddBool("3D ?", mbIs3D, 0)->SetHelpText("Whether the sound is 3D positioned and spatializes to the objects position, or whether it just plays 2D.")->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddBool("Sound Moves ?", mbSoundMoves, 0)->SetHelpText("If the sound is 3D positioned whether it will move or not.")->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddIGrp_("3D Audio Parameters", m_EmitterParams, 0, __FILE__, __LINE__);
+}
 
 
 void GSound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& __formal) // FUNCTION: SHH 0x104b1b30
