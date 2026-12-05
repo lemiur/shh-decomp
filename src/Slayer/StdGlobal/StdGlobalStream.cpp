@@ -460,53 +460,53 @@ void TStreamManager::AddExternalJob(TIDString& jobID, void (*pExecCallback)(cons
 
 
 
-// STUB: SHH 0x10f2ae10 signed char TStreamManager::RegisterStreamBucket(TIDString, float, TMemoryGroup) // Open. The stream-bucket allocation and duplicate-name checks still need reconstruction.
+signed char TStreamManager::RegisterStreamBucket(TIDString name, float Size, TMemoryGroup category) // FUNCTION: SHH 0x10f2ae10
+{
+	if (!m_bStreamingEnabled)
+		return -1;
 
+	if (Size < 0.0 || Size > 512.0)
+	{
+		m_validationWarnings.Add(TString("Ignoring Stream Bucket \"%s\" with invalid size of %f MB!", name.ToCharPtr(), Size));
+		Warning(WARNING_LevelDesign, m_validationWarnings[m_validationWarnings.Length() - 1]);
+		return -1;
+	}
 
+	unsigned int BufferSize = 0;
+	int iBucket = m_Buckets.Length();
+	while (iBucket--)
+	{
+		StreamingBucket& Bucket = m_Buckets[iBucket];
+		if (Bucket.name == name)
+		{
+			if (Size != 0.0 && !Bucket.pBuffer)
+			{
+				Bucket.pBuffer = AllocateStreamingBuffer(name, iBucket, Size, BufferSize, category);
+				Bucket.size = (float)BufferSize;
+				Bucket.category = category;
+			}
+			return (signed char)iBucket;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	StreamingBucket Bucket;
+	iBucket = m_Buckets.Length();
+	Bucket.name = name;
+	Bucket.occupyingGroupIndex = -1;
+	Bucket.category = category;
+	if (Size > 0.0)
+	{
+		Bucket.pBuffer = AllocateStreamingBuffer(name, m_Buckets.Length(), Size, BufferSize, category);
+		Bucket.size = (float)BufferSize;
+	}
+	else
+	{
+		Bucket.pBuffer = NULL;
+		Bucket.size = 0.0f;
+	}
+	m_Buckets.Add(Bucket);
+	return (signed char)iBucket;
+}
 
 
 
@@ -562,74 +562,74 @@ const char* TStreamManager::GetStreamBucketNameFromIndex(int IdBucket) // FUNCTI
 
 
 
-// STUB: SHH 0x10f2b2d0 signed char TStreamManager::RegisterStreamGroup(TIDString, TIDString, unsigned int) // Open. The stream-group registration and allocation policy remain open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+signed char TStreamManager::RegisterStreamGroup(TIDString groupName, TIDString bucketName, unsigned int Flags) // STUB: SHH 0x10f2b2d0 // Instructions equal; one 4-byte frame slot more than retail between the two group loops.
+{
+	if (!m_bStreamingEnabled)
+		return -1;
+
+	if (groupName.IsEmpty())
+	{
+		m_validationWarnings.Add("Trying to register an unnamed Stream Group!");
+		Warning(WARNING_LevelDesign, m_validationWarnings[m_validationWarnings.Length() - 1]);
+		return -1;
+	}
+
+	bool bGroupAlreadyExists = false;
+	StreamingGroup* pGroup;
+	int iGroup = m_Groups.Length();
+	while (iGroup--)
+	{
+		StreamingGroup& Group = m_Groups[iGroup];
+		if (Group.name == groupName)
+		{
+			bGroupAlreadyExists = true;
+			pGroup = &m_Groups[iGroup];
+			break;
+		}
+	}
+
+	if (!bGroupAlreadyExists)
+	{
+		StreamingGroup Group;
+		iGroup = m_Groups.Length();
+		Group.bucketIndex = -1;
+		Group.flags = 0;
+		Group.name = groupName;
+		Group.pDummyTexture = m_pDummyStreamTexture;
+		Group.totalAssetSize = 0.0f;
+		Group.estimatedSize = 0.0f;
+		Group.bandwidth = 0.0f;
+		Group.status = STREAM_UNLOADED;
+		m_Groups.Add(Group);
+		pGroup = &m_Groups[iGroup];
+	}
+
+	if (!bucketName.IsEmpty())
+	{
+		pGroup->bucketIndex = RegisterStreamBucket(bucketName, 0.0f, MEMORYGROUP_UNCATEGORIZED);
+		pGroup->flags = Flags;
+		StreamingLog(TString("Group \"%s\" (group %d) using bucket \"%s\".", groupName.ToCharPtr(), iGroup, bucketName.ToCharPtr()));
+		if (pGroup->flags & STREAMGROUP_INITIALLY_LOADED)
+			StreamingLog(TString("Group \"%s\" flagged to load before level start.", groupName.ToCharPtr()));
+	}
+
+	if (pGroup->flags & STREAMGROUP_INITIALLY_LOADED)
+	{
+		int iTestGroup = m_Groups.Length();
+		while (iTestGroup--)
+		{
+			if (iTestGroup == iGroup)
+				continue;
+
+			if ((m_Groups[iTestGroup].flags & STREAMGROUP_INITIALLY_LOADED) && m_Groups[iTestGroup].bucketIndex == pGroup->bucketIndex)
+			{
+				m_Groups[iTestGroup].flags &= ~STREAMGROUP_INITIALLY_LOADED;
+				Warning(WARNING_LevelDesign, TErrorString("Stream groups \"%s\" and \"%s\" are both set to load at level start, but they are in the same bucket.  Only the second group will be loaded.", m_Groups[iTestGroup].name.ToCharPtr(), pGroup->name.ToCharPtr()));
+			}
+		}
+	}
+	return (signed char)iGroup;
+}
 
 
 
