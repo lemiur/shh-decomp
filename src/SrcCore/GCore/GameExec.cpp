@@ -1705,39 +1705,39 @@ void TGame::Map_Clear() // STUB: SHH 0x101c1400 // Same code; retail keeps the T
 	for (int i = 0; i < m_dManager.Length(); i++)
 		m_dManager[i]->Map_Unloaded();
 }
+// TGame::UniversalInput
+void TGame::UniversalInput() // STUB: SHH 0x101c1610
+{
+	if (!(L_HoldingControl() && L_HoldingShift()))
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_F1) == 1)
+		{
+			if (L_HoldingControl() && !L_HoldingAlt() && !L_HoldingShift())
+				IStandard->base.pIF->pDynamicParams->drawPhysics = !IStandard->base.pIF->pDynamicParams->drawPhysics;
 
+			if (!L_HoldingControl() && L_HoldingAlt() && !L_HoldingShift())
+			{
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.bones++;
+				if (IStandard->base.pIF->pDynamicParams->conRenderOptions.bones >= 3)
+					IStandard->base.pIF->pDynamicParams->conRenderOptions.bones = 0;
+			}
 
+			if (!L_HoldingControl() && !L_HoldingAlt() && !L_HoldingShift())
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.wire = !IStandard->base.pIF->pDynamicParams->conRenderOptions.wire;
+		}
 
+		if (L_HoldingAlt())
+		{
+			if (IEngine()->Input()->DebugKeyState(DIK_F2) == 1)
+				IStandard->base.pIF->pDynamicParams->drawCameras = !IStandard->base.pIF->pDynamicParams->drawCameras;
+			if (IEngine()->Input()->DebugKeyState(DIK_F3) == 1)
+				IStandard->base.pIF->pDynamicParams->debugCamera = !IStandard->base.pIF->pDynamicParams->debugCamera;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!L_HoldingAlt() && !L_HoldingShift() && !L_HoldingControl() && IEngine()->Input()->DebugKeyState(DIK_V) == 1 && !IStandard->base.pIF->lpConsole->GetActive())
+		IStandard->base.pIF->pDynamicParams->conRenderOptions.version = !IStandard->base.pIF->pDynamicParams->conRenderOptions.version;
+}
 
 
 
