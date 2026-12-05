@@ -3,7 +3,7 @@
 #include "InstanceManager.h"
 #include "VariableSystem.h"
 #include <limits.h>
-
+#include "StdAssert.h"
 
 
 static const char* s_variableUpdateActionNames[] =
@@ -193,94 +193,94 @@ void TUpdateVariableArray::UpdateProps() // FUNCTION: SHH 0x102545e0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TUpdateVariable::DoUpdate(ICharacter* pOverrideSubject) // FUNCTION: SHH 0x102545f0
+{
+
+
+	ASSERTMSG(FALSE, "IVariableUpdate does not work in FINAL! Switch to IVariableQuery.");
+
+	TUpdateVariableController* pController = GetData();
+	if (pController)
+	{
+		if (pOverrideSubject)
+			pController->m_pSubject = pOverrideSubject;
+		TVariableDefinition varDef;
+		if (TVariableSystem::GetInstance()->GetVariableDefinition(m_varName, varDef))
+		{
+			if (!varDef.m_bGlobal)
+			{
+				if (!pController->m_pSubject)
+				{
+
+
+
+
+
+
+
+
+
+
+
+
+					ASSERTMSG(0, "Invalid ICharacter (subject) associated with UpdateVariable.");
+					return;
+				}
+				if (!TVariableSystem::GetInstance()->GetCharacterVariable(pController->m_pSubject->GetID(), m_varName, varDef))
+				{
+
+
+					ASSERTMSG(0, TErrorString("Unable to retrieve character variable %s.", m_varName.ToCharPtr()));
+					return;
+				}
+			}
+			switch (pController->m_eUpdateAction)
+			{
+			case UPDATEACTION_Set:
+				switch (varDef.m_eType)
+				{
+				case VARTYPE_Bool: varDef.m_bValue = pController->m_bValue; break;
+				case VARTYPE_Float: varDef.m_fValue = pController->m_fValue; break;
+				case VARTYPE_Int: varDef.m_nValue = pController->m_nValue; break;
+				case VARTYPE_String: varDef.m_sValue = pController->m_sValue; break;
+				}
+				break;
+			case UPDATEACTION_Increment:
+				switch (varDef.m_eType)
+				{
+				case VARTYPE_Int: varDef.m_nValue += pController->m_nValue; break;
+				case VARTYPE_Float: varDef.m_fValue += pController->m_fValue; break;
+				}
+				break;
+			case UPDATEACTION_Decrement:
+				switch (varDef.m_eType)
+				{
+				case VARTYPE_Int: varDef.m_nValue -= pController->m_nValue; break;
+				case VARTYPE_Float: varDef.m_fValue -= pController->m_fValue; break;
+				}
+				break;
+			case UPDATEACTION_Multiply:
+				switch (varDef.m_eType)
+				{
+				case VARTYPE_Int: varDef.m_nValue *= pController->m_nValue; break;
+				case VARTYPE_Float: varDef.m_fValue *= pController->m_fValue; break;
+				}
+				break;
+			case UPDATEACTION_Divide:
+				switch (varDef.m_eType)
+				{
+				case VARTYPE_Int: varDef.m_nValue /= pController->m_nValue; break;
+				case VARTYPE_Float: varDef.m_fValue /= pController->m_fValue; break;
+				}
+				break;
+			}
+			if (!varDef.m_bGlobal && pController->m_pSubject)
+				TVariableSystem::GetInstance()->UpdateCharacterVariable(pController->m_pSubject->GetID(), varDef);
+			else
+				TVariableSystem::GetInstance()->UpdateGlobalVariable(varDef);
+		}
+	}
+}
 
 
 
@@ -451,6 +451,123 @@ void TTestVariableController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION
 	{
 		pScriptDef->Prop_AddInstPtr("Subject", m_pSubject, 0);
 	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+bool TTestVariable::DoTest(ICharacter* pOverrideSubject) // FUNCTION: SHH 0x10255150
+{
+
+
+	ASSERTMSG(FALSE, "IVariableUpdate does not work in FINAL! Switch to IVariableQuery.");
+
+
+
+	TTestVariableController* pController = GetData();
+	ASSERTMSG(pController, "No controller associated.");
+
+	if (pController)
+	{
+		if (pOverrideSubject)
+			pController->m_pSubject = pOverrideSubject;
+
+		TVariableDefinition varDef;
+		if (TVariableSystem::GetInstance()->GetVariableDefinition(m_varName, varDef))
+		{
+			if (!varDef.m_bGlobal)
+			{
+				if (!pController->m_pSubject)
+				{
+
+
+					ASSERTMSG(0, "Invalid ICharacter (subject) associated with TestVariable.");
+					return false;
+				}
+				if (!TVariableSystem::GetInstance()->GetCharacterVariable(pController->m_pSubject->GetID(), m_varName, varDef))
+				{
+
+					ASSERTMSG(0, TErrorString("Unable to retrieve character variable %s.", m_varName.ToCharPtr()));
+					return false;
+				}
+			}
+
+
+
+
+
+			switch (pController->m_eOp)
+			{
+
+
+			case TESTOP_GreaterThan:
+				switch (varDef.m_eType)
+				{
+
+
+				case VARTYPE_Int:
+					return varDef.m_nValue >= pController->m_nTestValue;
+				case VARTYPE_Float:
+					return varDef.m_fValue >= pController->m_fTestValue;
+				}
+				break;
+
+			case TESTOP_LessThan:
+				switch (varDef.m_eType)
+				{
+
+
+				case VARTYPE_Int:
+					return varDef.m_nValue <= pController->m_nTestValue;
+				case VARTYPE_Float:
+					return varDef.m_fValue <= pController->m_fTestValue;
+				}
+				break;
+
+			case TESTOP_EqualTo:
+				switch (varDef.m_eType)
+				{
+
+
+				case VARTYPE_Int:
+					return varDef.m_nValue == pController->m_nTestValue;
+				case VARTYPE_Float:
+					return varDef.m_fValue == pController->m_fTestValue;
+				case VARTYPE_Bool:
+					return varDef.m_bValue == pController->m_bTestValue;
+				case VARTYPE_String:
+					return StrICmp(*varDef.m_sValue, *pController->m_sTestValue) == 0;
+				}
+				break;
+
+			case TESTOP_NotEqualTo:
+				switch (varDef.m_eType)
+				{
+
+
+				case VARTYPE_Int:
+					return varDef.m_nValue != pController->m_nTestValue;
+				case VARTYPE_Float:
+					return varDef.m_fValue != pController->m_fTestValue;
+				case VARTYPE_Bool:
+					return varDef.m_bValue != pController->m_bTestValue;
+				case VARTYPE_String:
+					return StrICmp(*varDef.m_sValue, *pController->m_sTestValue) != 0;
+				}
+				break;
+			}
+		}
+	}
+
+	return false;
 }
 
 // FUNCTION: SHH 0x10256080 ??1TUpdateVariableController@@QAE@XZ // Emission depends on the controller destructor instantiation.

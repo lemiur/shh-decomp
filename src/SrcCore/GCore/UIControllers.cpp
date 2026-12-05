@@ -1,4 +1,4 @@
-// UIControllers.cpp -- XML-driven screen controllers
+#include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "UIControllers.h"
 #include "UIScreenItems.h"
 #include "TXMLPropertyFormatter.hpp"
@@ -15,7 +15,7 @@
 #include "../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "GObjects/DialogueEngine.h"
 #include "GObjects/XMLSpecialFXManager.h"
-
+#include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
 using namespace _UI;
 _UI::TUIController::TUIController(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107e9460
 	: m_pScreen(pScreen), m_pParent(pParent)
@@ -452,29 +452,28 @@ void _UI::TUIControllerInterpolationTimer::GetOptions(TOptionsList& aOptionsList
 
 
 
-// STUB: SHH 0x107ea840 ?Tick@TUIControllerInterpolationTimer@_UI@@UAEXM@Z // Retail body still needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void _UI::TUIControllerInterpolationTimer::Tick(float elapsed) // STUB: SHH 0x107ea840
+{
+	TUIControllerTimer::Tick(elapsed);
+	if (!IsTriggered())
+		return;
+	float percentage = 1.0f - GetTimeRemaining() / GetOriginalTime();
+	switch (m_eInterpolationType)
+	{
+	case UIInterpolation_Linear:
+		InterpolateValue(percentage);
+		break;
+	case UIInterpolation_Sinewave:
+		InterpolateValue(MSin(percentage * 1.5707964f));
+		break;
+	case UIInterpolation_Exponential:
+		InterpolateValue(percentage * percentage);
+		break;
+	case UIInterpolation_Logarithmic:
+		InterpolateValue(logf(percentage * 10.0f));
+		break;
+	}
+}
 _UI::TUIControllerAlphaTimer::TUIControllerAlphaTimer(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ea990
 	: TUIControllerInterpolationTimer(pParent, pScreen), m_startAlpha(0.0f), m_endAlpha(0.0f), m_currentAlpha(1.0f), m_bSetAlphaWhenStarted(false), m_bSetAlphaWhenFinished(false), m_bSetVisibleWhenStarted(false), m_bSetInvisibleWhenFinished(false)
 {
@@ -615,32 +614,31 @@ _UI::TUIControllerScaleTimer::TUIControllerScaleTimer(_UI::TUIController* pParen
 {
 }
 
-// STUB: SHH 0x107eb350 ?XML_Serialize@TUIControllerScaleTimer@_UI@@UAEXAAUTXMLPropertyFormatter@@@Z // XML fields and formatter call sequence need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void _UI::TUIControllerScaleTimer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107eb350
+{
+	TUIControllerInterpolationTimer::XML_Serialize(f);
+	f.XML_Attr("StartScale", globalStartScale);
+	f.XML_Attr("EndScale", globalEndScale);
+	if (f.XML_IsReading())
+	{
+		if (globalStartScale != 0.0f)
+		{
+			m_startScaleX = globalStartScale;
+			m_startScaleY = globalStartScale;
+		}
+		if (globalEndScale != 0.0f)
+		{
+			m_endScaleX = globalEndScale;
+			m_endScaleY = globalEndScale;
+		}
+	}
+	f.XML_Attr("StartScaleX", m_startScaleX);
+	f.XML_Attr("EndScaleX", m_endScaleX);
+	f.XML_Attr("StartScaleY", m_startScaleY);
+	f.XML_Attr("EndScaleY", m_endScaleY);
+	f.XML_Attr("SetWhenFinished", m_bSetEndScaleWhenFinished);
+	f.XML_Attr("SetWhenStarted", m_bSetStartScaleWhenStarted);
+}
 
 
 
@@ -864,15 +862,14 @@ void _UI::TUIControllerColorTimer::AdjustColor(TColor& color) // FUNCTION: SHH 0
 	color = m_currentColor;
 }
 
-// STUB: SHH 0x107ebf00 ?InterpolateValue@TUIControllerColorTimer@_UI@@UAEXM@Z // Retail body still needs reconstruction.
-
-
-
-
-
-
-
-
+void _UI::TUIControllerColorTimer::InterpolateValue(float percentage) // STUB: SHH 0x107ebf00
+{
+	TRGB startColor(m_startColor);
+	TRGB endColor(m_endColor);
+	TRGB currentColor;
+	currentColor = startColor + (endColor - startColor) * percentage;
+	m_currentColor = TColor(currentColor);
+}
 
 
 void _UI::TUIControllerColorTimer::OnTimerFinished() // FUNCTION: SHH 0x107ebfc0
@@ -1064,7 +1061,7 @@ unsigned char TUIInputTrigger::GetInputStream() const // FUNCTION: SHH 0x107ec90
 	return static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
 }
 
-bool _UI::TUIInputTrigger::ProcessInput() // STUB: SHH 0x107ec920
+bool _UI::TUIInputTrigger::ProcessInput() // FUNCTION: SHH 0x107ec920
 {
 	unsigned char inputStream = GetInputStream();
 	unsigned char command = GetCommand();
@@ -1085,8 +1082,9 @@ bool _UI::TUIInputTrigger::ProcessInput() // STUB: SHH 0x107ec920
 			return true;
 		return false;
 	}
-	float control = TGO::GetControl(command, inputStream);
-	return (control < 0.0f ? -control : control) > 0.5f;
+	if (MAbs(TGO::GetControl(command, inputStream)) > 0.5f)
+		return true;
+	return false;
 }
 
 float TUIControllerInputListener::m_sTimeSinceLastScan; // GLOBAL: SHH 0x11aa2dcc
@@ -1430,13 +1428,14 @@ void _UI::TUIControllerDialogue::Trigger(_UI::TUIElement* pCaller) // FUNCTION: 
 
 
 
-// STUB: SHH 0x107ed950 ?PlayDialogue@TUIControllerDialogue@_UI@@IAEXXZ // Retail body still needs reconstruction.
-
-
-
-
-
-
+void _UI::TUIControllerDialogue::PlayDialogue() // FUNCTION: SHH 0x107ed950
+{
+	if (TGO::Interface_DialogueEngine()->IsThreadPlaying(m_playingThread))
+		return;
+	TString listenerTag;
+	TString speakerTag;
+	m_playingThread = TGO::Interface_DialogueEngine()->PlayDialog(0, m_dialogueType, m_dialogueTag, listenerTag, speakerTag, m_lineID);
+}
 
 
 
@@ -1668,7 +1667,8 @@ void _UI::TUIControllerTextureSwitcher::GetOptions(TOptionsList& aOptionsList) /
 void _UI::TUIControllerTextureSwitcher::PreCache() // STUB: SHH 0x107ee4c0
 {
 	TUIController::PreCache();
-	TResource_Base* pResBase = IStandard->base.pIF->Res()->PreCache(TFileName(m_newTextureFileName, LOWERCASE), RESOURCETYPE_TEXTURE, 0);
+	TFileName filename(m_newTextureFileName, LOWERCASE);
+	TResource_Base* pResBase = IStandard->base.pIF->pRes->PreCache(filename, RESOURCETYPE_TEXTURE, 0);
 	if (pResBase)
 		pResBase->m_flags |= 0x2000;
 
@@ -1724,8 +1724,8 @@ void _UI::TUIControllerMeshSwitcher::GetOptions(TOptionsList& aOptionsList) // F
 void _UI::TUIControllerMeshSwitcher::Init() // STUB: SHH 0x107ee800
 {
 	TUIController::Init();
-	IStandard->base.pIF->Res()->PreCache(TFileName(m_newMeshFileName, LOWERCASE), RESOURCETYPE_MODEL, 0);
-
+	TFileName filename(m_newMeshFileName, LOWERCASE);
+	IStandard->base.pIF->pRes->PreCache(filename, RESOURCETYPE_MODEL, 0);
 
 }
 
@@ -1899,20 +1899,19 @@ void _UI::TUIControllerMapLaunchTrigger::GetOptions(TOptionsList& aOptionsList) 
 	aOptionsList.Opt_AddBool("ClearCheckPoint", m_bClearCheckPoint, 0);
 }
 
-// STUB: SHH 0x107eefa0 ?Trigger@TUIControllerMapLaunchTrigger@_UI@@UAEXPAUTUIElement@2@@Z // Retail body still needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
+void _UI::TUIControllerMapLaunchTrigger::Trigger(_UI::TUIElement* pCaller) // STUB: SHH 0x107eefa0
+{
+	TUIController::Trigger(pCaller);
+	TParamsMapSet params;
+	TString mapName(m_mapToLaunch);
+	if (m_bClearCheckPoint)
+		IStandard->base.pIF->pStaticParams->checkpoint = -1;
+	if (m_bRelaunchCurrentMap == true)
+		TGO::Map_QueryName(mapName);
+	params.pNewName = *mapName;
+	params.nextInSequence = false;
+	TGO::Map_Set(params);
+}
 
 
 
@@ -2046,14 +2045,13 @@ void _UI::TUIControllerMovie::PreCache() // STUB: SHH 0x107ef690
 {
 	TUIController::PreCache();
 	if (IsMemoryFile())
-		IStandard->base.pIF->Res()->PreCache(TFileName(m_movieName, LOWERCASE), RESOURCETYPE_BINK_MOVIE, 0);
-
-
-
+	{
+		TFileName filename(m_movieName, LOWERCASE);
+		IStandard->base.pIF->pRes->PreCache(filename, RESOURCETYPE_BINK_MOVIE, 0);
+	}
 }
 
-// STUB: SHH 0x107ef710 ?Init@TUIControllerMovie@_UI@@UAEXXZ // Retail body still needs reconstruction.
-
+// STUB: SHH 0x107ef710 ?Init@TUIControllerMovie@_UI@@UAEXXZ // Blocked: TRndMovieFile is defined locally in RndPlaybackInterface.cpp.
 
 
 
@@ -2076,35 +2074,34 @@ void _UI::TUIControllerMovie::Untrigger() // FUNCTION: SHH 0x107ef840
 	StopMovie();
 }
 
-// STUB: SHH 0x107ef860 ?Tick@TUIControllerMovie@_UI@@UAEXM@Z // Retail body still needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void _UI::TUIControllerMovie::Tick(float elapsed) // FUNCTION: SHH 0x107ef860
+{
+	TUIController::Tick(elapsed);
+	if (!IsMovieLoaded())
+		return;
+	if (IsMovieFinished())
+	{
+		FinishMovie();
+		StopMovie();
+		return;
+	}
+	if (m_bLooping == true && m_lastFrame == (int)m_pMovieInterface->GetCurrentFrameNumber())
+	{
+		m_pMovieInterface->Seek((unsigned int)m_firstFrame);
+	}
+	if (IsFullScreen())
+	{
+		TRndPlaybackInterface::GetFullscreenQuadGeometry()->AddToRenderList(GetScreen()->GetScreenList()->GetManager()->Get2DRenderList(false), -1);
+	}
+	else if (!m_targetHeavyTextureScreenItem.IsEmpty())
+	{
+		TUIHeavyTextureScreenItem* pTexture = rtti_cast<TUIHeavyTextureScreenItem>(GetScreen()->GetScreenItem(m_targetHeavyTextureScreenItem));
+		if (pTexture)
+		{
+			pTexture->SetTextureOverride(m_pMovieInterface->GetCurrentFrame());
+		}
+	}
+}
 
 
 
@@ -2115,7 +2112,7 @@ void _UI::TUIControllerMovie::FreeLevelData() // FUNCTION: SHH 0x107ef9e0
 	UnloadMovie();
 }
 
-// STUB: SHH 0x107efa00 ?LoadMovie@TUIControllerMovie@_UI@@IAEXXZ // Retail body still needs reconstruction.
+// STUB: SHH 0x107efa00 ?LoadMovie@TUIControllerMovie@_UI@@IAEXXZ // Blocked: TRndMovieFile is defined locally in RndPlaybackInterface.cpp (body matches once moved to RndPlaybackInterface.h).
 
 
 

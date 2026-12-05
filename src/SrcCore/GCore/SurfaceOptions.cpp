@@ -2,12 +2,139 @@
 #include "StdString.h"
 #include "StdIDString.hpp"
 #include "StdSequenceOptimizers.hpp"
+#include "../../Slayer/Tools/HavokTools/SurfaceOptions.h"
+#include "../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
 
-struct TOption;
-struct TString;
-struct TIDString;
-struct TBaseProperty;
-struct TBasePropertyGroup;
+TSurfaceOptions::TSurfaceOptions() // STUB: SHH 0x10076260 // frame 0xdc vs 0xd4 (two 4-byte slots after At(i)/At(j))
+	: m_bScene(false), m_bCollisionMesh(true), m_bNavMesh(false)
+{
+	TArray<TString> propList;
+	TSurfaceEdgePropertyManager* pMgr = TSurfaceEdgePropertyManager::GetToolInstance();
+	for (int i = 0; i < pMgr->m_SurfaceMaterials.m_dGroups.Length(); ++i)
+	{
+		TBasePropertyGroup* pGroup = pMgr->m_SurfaceMaterials.m_dGroups.At(i);
+		switch (pGroup->GetType())
+		{
+		case GROUP_BASE:
+			{
+				for (int j = 0; j < pGroup->m_properties.Length(); ++j)
+				{
+					TBaseProperty* pProp = pGroup->m_properties.At(j);
+					switch (pProp->GetType())
+					{
+					case PROPERTY_FACE_BASE:
+					case PROPERTY_FACE_HAVOK:
+					case PROPERTY_FACE_GAME:
+					case PROPERTY_FACE_SPECIAL:
+						propList.Add(pProp->m_name.ToString());
+						break;
+					}
+				}
+				if (propList.IsEmpty())
+					continue;
+				m_groupNames.Add(pGroup->m_name.ToString());
+				m_surfSelection.Add(propList.At(0));
+				bool bDefault = false;
+				m_NavFaceFlags.Add(bDefault);
+				m_surfProps.Add(propList);
+				propList.Clear();
+			}
+			break;
+		case FACE_GROUP_NAVMESH:
+			{
+				bool bDefault = false;
+				for (int j = 0; j < pGroup->m_properties.Length(); ++j)
+				{
+					m_NavFaceFlags.Add(bDefault);
+				}
+			}
+			break;
+		case FACE_GROUP_NAVMESH_DISALLOWCHARS:
+			for (int j = 0; j < pGroup->m_properties.Length(); ++j)
+			{
+				m_dCharacterDisallowFlags.Add(false);
+			}
+			break;
+		}
+	}
+}
+
+void TSurfaceOptions::GetNavMeshSurfaceFlagNames(TArray<TIDString>& flagNames) // FUNCTION: SHH 0x100766d0
+{
+	TSurfaceEdgePropertyManager* pMgr = TSurfaceEdgePropertyManager::GetToolInstance();
+	for (int i = 0; i < pMgr->m_SurfaceMaterials.m_dGroups.Length(); ++i)
+	{
+		TBasePropertyGroup* pGroup = pMgr->m_SurfaceMaterials.m_dGroups.At(i);
+		switch (pGroup->GetType())
+		{
+		case FACE_GROUP_NAVMESH:
+			for (int j = 0; j < pGroup->m_properties.Length(); ++j)
+			{
+				TBaseProperty* pProp = pGroup->m_properties.At(j);
+				flagNames.Add(pProp->m_name);
+			}
+			break;
+		}
+	}
+}
+
+void TSurfaceOptions::Init(bool bScene) // FUNCTION: SHH 0x10076780
+{
+	m_bScene = bScene;
+	CleanUp();
+	TSurfaceEdgePropertyManager* pMgr = TSurfaceEdgePropertyManager::GetToolInstance();
+	Opt_AddBool("Collision Mesh", m_bCollisionMesh, 0);
+	int nFlags = m_bCollisionMesh ? 0 : 4;
+	Opt_AddGroupPush("Collision Face Props", nFlags);
+	for (int i = 0; i < m_groupNames.Length(); ++i)
+	{
+		TBasePropertyGroup* pGroup = pMgr->m_SurfaceMaterials.m_dGroups.At(i);
+		switch (pGroup->GetType())
+		{
+		case GROUP_BASE:
+			Opt_AddDropList(m_groupNames[i], m_surfSelection.At(i), m_surfProps.At(i), nFlags);
+			break;
+		}
+	}
+	Opt_AddGroupPop("Collision Face Props", nFlags);
+	if (m_bScene)
+	{
+		Opt_AddBool("Nav Mesh", m_bNavMesh, 0);
+		int navFlags = m_bNavMesh ? 0 : 4;
+		for (int i = 0; i < pMgr->m_SurfaceMaterials.m_dGroups.Length(); ++i)
+		{
+			TBasePropertyGroup* pGroup = pMgr->m_SurfaceMaterials.m_dGroups.At(i);
+			switch (pGroup->GetType())
+			{
+			case FACE_GROUP_NAVMESH:
+				Opt_AddGroupPush("Nav Face Props", navFlags);
+				Opt_AddGroupPush("Nav Face Flags", navFlags);
+				for (int j = 0; j < pGroup->m_properties.Length(); ++j)
+				{
+					Opt_AddBool(pGroup->m_properties[j]->m_name.ToString(), m_NavFaceFlags.At(j), navFlags);
+				}
+				Opt_AddGroupPop("Nav Face Flags", navFlags);
+				Opt_AddGroupPop("Nav Face Props", navFlags);
+				break;
+			case FACE_GROUP_NAVMESH_DISALLOWCHARS:
+				Opt_AddGroupPush("Disallow Characters", navFlags);
+				for (int j = 0; j < pGroup->m_properties.Length(); ++j)
+				{
+					Opt_AddBool(pGroup->m_properties[j]->m_name.ToString(), m_dCharacterDisallowFlags.At(j), navFlags);
+				}
+				Opt_AddGroupPop("Disallow Characters", navFlags);
+				break;
+			}
+		}
+	}
+}
+
+// FUNCTION: SHH 0x10076eb0 ??0TArrayManaged@@QAE@XZ
+// FUNCTION: SHH 0x10076f00 ??_GTSurfaceOptions@@UAEPAXI@Z
+// FUNCTION: SHH 0x10076f40 ??1TSurfaceOptions@@UAE@XZ
+// FUNCTION: SHH 0x10078ed0 ??$UninitializedCopy@PAUTString@@PAU1@@opt@@YAXPAUTString@@00@Z
+// FUNCTION: SHH 0x100798d0 ??$Move@PAUTIDString@@PAU1@@opt@@YAXPAUTIDString@@00@Z
+// FUNCTION: SHH 0x10079a60 ??$MoveOpt@PAUTString@@PAU1@@detail@opt@@YAXPAUTString@@00U?$IsPODTag@$0A@@01@@Z
 
 // FUNCTION: SHH 0x10077010 ?OnHeapSwitch@?$TArray@PAUTOption@@@@UAEXXZ
 // FUNCTION: SHH 0x10077050 ?OnHeapReset@?$TArray@PAUTOption@@@@UAEXXZ

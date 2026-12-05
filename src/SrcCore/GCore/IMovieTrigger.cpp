@@ -676,13 +676,13 @@ bool IMovieTrigger::CheckUserInput() const // FUNCTION: SHH 0x10375eb0
 
 #include "../../Slayer/StdOS/PC/pcStdFile.h"
 
-void IMovieTrigger::SlayEd_Init() // STUB: SHH 0x103760f0 // bytes identical (294/294), a relocation referent differs
+void IMovieTrigger::SlayEd_Init() // FUNCTION: SHH 0x103760f0
 {
 
 
 	s_MovieNames.Clear();
 
-	TString movieFolder("Movies\*.bik");
+	TString movieFolder("Movies\\*.bik");
 	TArray<TRefFile *> refs;
 
 	if (Dir_Find(refs, movieFolder, true, false, false) == true)
@@ -779,3 +779,5 @@ const char* IMovieTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10376ac
 // FUNCTION: SHH 0x10379d80 ??0TMovieMesh@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1037a220 ??$UninitializedCopy@PAUTMovieMesh@@PAU1@@opt@@YAXPAUTMovieMesh@@00@Z
 // FUNCTION: SHH 0x1037a2e0 ??$MoveOpt@PAUTMovieMesh@@PAU1@@detail@opt@@YAXPAUTMovieMesh@@00U?$IsPODTag@$0A@@01@@Z
+// STUB: SHH 0x10377db0 ?Free@?$TResource@UTRndTexture@@@@QAE_N_N@Z
+template bool TResource<TRndTexture>::Free(bool);
