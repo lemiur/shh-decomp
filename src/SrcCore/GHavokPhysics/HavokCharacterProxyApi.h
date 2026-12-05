@@ -17,6 +17,7 @@ struct hkpCharacterObjectInteractionResult;
 class hkpShape : public hkReferencedObject
 {
 public:
+	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE);
 	unsigned long m_userData; /* +0x008 */
 	unsigned int m_type; /* +0x00c */
 };
@@ -24,6 +25,7 @@ public:
 class hkpTransformShape : public hkpShape
 {
 public:
+	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE);
 	hkpTransformShape(const hkpShape* childShape, const hkTransform& transform);
 };
 
