@@ -878,9 +878,18 @@ bool IFXGroup::Attach_StripBindings(int nObjectID, const char* pszStripName, con
 	return false;
 }
 
-void IFXGroup::SetOffset(const TVector& vOffPos, const TVector& vOffRot) // STUB: SHH 0x107b7450 // The axis-angle construction and matrix product are incomplete.
+void IFXGroup::SetOffset(const TVector& vOffPos, const TVector& vOffRot) // FUNCTION: SHH 0x107b7450
 {
-	// TODO: reconstruct body
+	TMatrix4 tmRotation;
+	tmRotation.Identity();
+	m_tmRotation.Identity();
+	TQuat spinx(TAxisAngle(m_tmRotation.rx, vOffRot.x));
+	TQuat spiny(TAxisAngle(m_tmRotation.ry, vOffRot.y));
+	TQuat spinz(TAxisAngle(m_tmRotation.rz, vOffRot.z));
+	spinx = spinx * spiny * spinz;
+	spinx.MakeMatrix(tmRotation);
+	m_tmRotation *= tmRotation;
+	m_vOffsetPos = vOffPos;
 }
 
 void IFXGroup::SetOffset(const TMatrix4& tmOffset) // FUNCTION: SHH 0x107b76f0

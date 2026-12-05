@@ -11,7 +11,7 @@ struct TQuatU;
 struct TAxisAngle : public TVector4
 {
 	TAxisAngle() {}
-	TAxisAngle(const TVector& axis, float angle) { Set(axis.x, axis.y, axis.z, angle); }
+	TAxisAngle(const TVector& axis, float angle) { w = angle; x = axis.x; y = axis.y; z = axis.z; }
 	TAxisAngle(const TQuat& q);
 	TAxisAngle(const TAxisAngle& aa) { Set(aa); }
 	TAxisAngle operator+(const TAxisAngle&) const;
