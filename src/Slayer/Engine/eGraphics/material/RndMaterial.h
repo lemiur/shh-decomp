@@ -151,7 +151,7 @@ private:
 	friend struct TRndMesh;
 	friend struct TRndMeshStatic;
 	friend struct TRndMeshDynamic;
-	friend struct TRndMeshRef;
+	friend struct TRndMeshRef; friend struct TRndImmGeometry;
 	TRndSortNodeCategorized* m_pSortNode; /* +0x004 */
 public:
 	TRndMaterial(); // rndmaterial.cpp:239

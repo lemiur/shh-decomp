@@ -1062,7 +1062,7 @@ static int ParseStartTag(LPXMLPARSER parser)
 	if (!(pTag = STACK_PUSH(RT->tagstack, NULL)))
 		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 
-	if (!(XMLStringbuf_InitUsePool(&pTag->nameBuf, RT->strPool->itemSize, 0, RT->strPool)))
+	if (!(XMLStringbuf_Init(&pTag->nameBuf, RT->strPool->itemSize, 0)))
 		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 
 	pTag->localName = pTag->prefix = EmptyStr;
@@ -1234,8 +1234,8 @@ static int ParseAttributes(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag,
 			pAtt->localName = pAtt->prefix = pAtt->uri = EmptyStr;
 			pAtt->valBuf.str = NULL; /* for CLEANUPATTS */
 
-			if (!XMLStringbuf_InitUsePool(&pAtt->nameBuf, RT->strPool->itemSize, 
-				0, RT->strPool))
+			if (!XMLStringbuf_Init(&pAtt->nameBuf, RT->strPool->itemSize, 
+				0))
 					return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 			pAtt->qname = XMLStringbuf_Append_Opt(&pAtt->nameBuf, 
 				PREADER->buf+namepos, namelen+1);
@@ -1247,7 +1247,7 @@ static int ParseAttributes(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag,
 				if (!(RequireCh(parser, '=', 1))) return 0;
 			}
 			
-			if (!XMLStringbuf_InitUsePool(&pAtt->valBuf, RT->strPool->itemSize, 0, RT->strPool))
+			if (!XMLStringbuf_Init(&pAtt->valBuf, RT->strPool->itemSize, 0))
 				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 			pAtt->value = ParseString(parser, &pAtt->valBuf, pAtt,
 				(!(PFLAG(XMLFLAG_PRESERVE_WS_ATTRIBUTES))), 2);
@@ -1878,7 +1878,7 @@ static int TryXmlDecl(LPXMLPARSER parser, int charBytes, int skip)
 		declBytes = in - PREADER->buf;
 	}
 	
-	if (!XMLStringbuf_InitUsePool(&sbuf, RT->strPool->itemSize, 0, RT->strPool))
+	if (!XMLStringbuf_Init(&sbuf, RT->strPool->itemSize, 0))
 		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 	
 	ret = ParseXmlDecl(parser, skip, &sbuf);

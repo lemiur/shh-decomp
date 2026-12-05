@@ -6,37 +6,27 @@
   USAGE
     _Init buffer and _Append strings to it. when you're done, call:
     XMLCH *mystr = XMLStringbuf_ToString(&sb);
-    if you want to keep the string and reuse StringBuf: call _Init again 
-    (after that you must free mystr yourself of course) or
-    call _SetLength (see _SetLength comment). 
-    NOTE: you might want to use strdup(XMLStringbuf_ToString(&sb))
-    to ensure that you get yourself string from local heap.
     All functions return sbuf->str or NULL on failure (except _SetLength
     which returns 0 on failure).
 
-    You can use XMLPool for more efficient allocation of fixed length strings
-    e.g. first allocate pool: xpool = XMLPool_Create(128, 8) and then
-    init StringBuf(s) by calling _InitUsePool(..., xpool) remember to call
-    XMLPool_PoolFree when you're done. See XMLPool.c
+    The studio's buffer starts in its own storage[] and moves to the heap
+    once it outgrows it (this replaces 0.9.0's XMLPool option).
 ===========================================================================*/
 
 #include <stdlib.h>
 #include <string.h>
 #include "xmlsbuf.h"
-#include "xmlpool.h"
 #include "xmlcfg.h"
 #include "../../../Slayer/Standard/StdMalloc.h"
 
 #define GROWSBUF(l) \
-if (sbuf->usePool) { \
-  if ((sbuf->len + (l)) > sbuf->pool->itemSize) { \
-    XMLCH *ts = sbuf->str; \
-    sbuf->usePool = 0; \
+if (sbuf->useStatic) { \
+  if ((sbuf->len + (l)) > XMLSTRINGBUF_STATICSIZE) { \
+    sbuf->useStatic = 0; \
     sbuf->capacity = COUNTBUFSIZE((sbuf->len + (l)), sbuf->blocksize); \
     sbuf->str = (XMLCH*)StdMalloc(sbuf->capacity * sizeof(XMLCH)); \
     if (!sbuf->str) return ((XMLCH*)NULL); \
-    memcpy(sbuf->str, ts, sbuf->len); \
-    XMLPool_Free(sbuf->pool, ts); \
+    memcpy(sbuf->str, sbuf->storage, sbuf->len); \
   } \
 } \
 else if ((sbuf->len + (l)) > sbuf->capacity) { \
@@ -45,73 +35,60 @@ else if ((sbuf->len + (l)) > sbuf->capacity) { \
   if (!sbuf->str) return ((XMLCH*)NULL); \
 }
 
-// STUB, open: the studio's XMLSTRINGBUF has useStatic and storage[128] (X360 PDB), not 0.9.0's usePool and pool
-XMLCH XMLAPI *XMLStringbuf_Append(LPXMLSTRINGBUF sbuf, XMLCH *str, int len) // STUB: SHH 0x10cc7af0
-{	
+XMLCH XMLAPI *XMLStringbuf_Append(LPXMLSTRINGBUF sbuf, XMLCH *str, int len) // FUNCTION: SHH 0x10cc7af0
+{
+	XMLCH *dest;
 	GROWSBUF(len);
-	if (len == 1) /* gives a slight performance gain */
-		sbuf->str[sbuf->len++] = *str;
-	else {
-		memcpy(sbuf->str+sbuf->len, str, len);
-		sbuf->len += len;
-	}
+	dest = sbuf->str + sbuf->len;
+	sbuf->len += len;
+	while (len--)
+		*dest++ = *str++;
 	return (sbuf->str);
 }
 
-// STUB, open: the studio's XMLSTRINGBUF has useStatic and storage[128] (X360 PDB), not 0.9.0's usePool and pool
-XMLCH XMLAPI *XMLStringbuf_AppendCh(LPXMLSTRINGBUF sbuf, XMLCH c) // STUB: SHH 0x10cc7cc0
-{	
+XMLCH XMLAPI *XMLStringbuf_AppendCh(LPXMLSTRINGBUF sbuf, XMLCH c) // FUNCTION: SHH 0x10cc7cc0
+{
 	GROWSBUF(1);
 	sbuf->str[sbuf->len] = c;
 	sbuf->len++;
 	return (sbuf->str);
 }
 
-// STUB, open: the studio's XMLSTRINGBUF has useStatic and storage[128] (X360 PDB), not 0.9.0's usePool and pool
-XMLCH XMLAPI *XMLStringbuf_Init(LPXMLSTRINGBUF sbuf, int blockSize, int initSize) // STUB: SHH 0x10cc7e70
-{	
-	sbuf->len = sbuf->usePool = 0;
-	sbuf->blocksize = blockSize;
-	sbuf->pool = (LPXMLPOOL)NULL;
-	sbuf->capacity = initSize;
-	sbuf->str = (initSize) ? 
-		(XMLCH*)StdMalloc(sbuf->capacity * sizeof(XMLCH)) : (XMLCH*)NULL;
-	return sbuf->str;
-}
-
-XMLCH XMLAPI *XMLStringbuf_InitUsePool(LPXMLSTRINGBUF sbuf, int blockSize, int initSize, LPXMLPOOL pool)
+XMLCH XMLAPI *XMLStringbuf_Init(LPXMLSTRINGBUF sbuf, int blockSize, int initSize) // FUNCTION: SHH 0x10cc7e70
 {
-	if (initSize > pool->itemSize) 
-		return XMLStringbuf_Init(sbuf, blockSize, initSize);
-	
-	sbuf->pool = pool;
-	sbuf->usePool = 1;
-	sbuf->len = sbuf->capacity = 0;
+	sbuf->len = 0;
 	sbuf->blocksize = blockSize;
-	return (sbuf->str = XMLPool_Alloc(pool));
+	if (initSize > XMLSTRINGBUF_STATICSIZE) {
+		sbuf->useStatic = 0;
+		sbuf->capacity = initSize;
+		sbuf->str = (XMLCH*)StdMalloc(sbuf->capacity * sizeof(XMLCH));
+		return sbuf->str;
+	}
+	else {
+		sbuf->capacity = 0;
+		sbuf->useStatic = 1;
+		sbuf->str = sbuf->storage;
+		return sbuf->str;
+	}
 }
 
-// STUB, open: the studio's XMLSTRINGBUF has useStatic and storage[128] (X360 PDB), not 0.9.0's usePool and pool
-void XMLAPI XMLStringbuf_Free(LPXMLSTRINGBUF sbuf) // STUB: SHH 0x10cc7ef0
-{	
+void XMLAPI XMLStringbuf_Free(LPXMLSTRINGBUF sbuf) // FUNCTION: SHH 0x10cc7ef0
+{
 	sbuf->len = sbuf->capacity = 0;
-	if (!sbuf->str) return;
-	if (sbuf->usePool) 
-		XMLPool_Free(sbuf->pool, sbuf->str);
-	else 
+	if (!sbuf->useStatic) {
 		if (sbuf->str) StdFree(sbuf->str);
-	sbuf->str = (XMLCH*)NULL;
+		sbuf->str = (XMLCH*)NULL;
+	}
 }
 
 /* SetLength can be used to truncate buffer to certain length or to
    initialize buffer to be reused (setting length to 0).
   _SetLength adjusts stringbuffer capacity unlike setting sbuf.len member directly.
   note: SetLength returns TRUE on success, FALSE on failure (mem alloc problem) */
-// STUB, open: the studio's XMLSTRINGBUF has useStatic and storage[128] (X360 PDB), not 0.9.0's usePool and pool
-int XMLAPI XMLStringbuf_SetLength(LPXMLSTRINGBUF sbuf, int len) // STUB: SHH 0x10cc7f40
-{	
-	if (sbuf->usePool) {
-		if (len > sbuf->pool->itemSize) return 0;
+int XMLAPI XMLStringbuf_SetLength(LPXMLSTRINGBUF sbuf, int len) // FUNCTION: SHH 0x10cc7f40
+{
+	if (sbuf->useStatic) {
+		if (len > XMLSTRINGBUF_STATICSIZE) return 0;
 		sbuf->len = len;
 	}
 	else if (sbuf->str && len != sbuf->len) {
@@ -126,13 +103,9 @@ int XMLAPI XMLStringbuf_SetLength(LPXMLSTRINGBUF sbuf, int len) // STUB: SHH 0x1
 	return -1;
 }
 
-// STUB, open: the studio's XMLSTRINGBUF has useStatic and storage[128] (X360 PDB), not 0.9.0's usePool and pool
-XMLCH XMLAPI *XMLStringbuf_ToString(LPXMLSTRINGBUF sbuf) // STUB: SHH 0x10cc8040
-{	
+XMLCH XMLAPI *XMLStringbuf_ToString(LPXMLSTRINGBUF sbuf) // FUNCTION: SHH 0x10cc8040
+{
 	GROWSBUF(1);
 	if (sbuf->str[sbuf->len]) sbuf->str[sbuf->len] = '\0';
 	return (sbuf->str);
 }
-
-
-

@@ -35,7 +35,7 @@
 
 #ifndef XMLCH_DEFINED
     #define XMLCH_DEFINED
-    typedef unsigned char XMLCH;
+    typedef char XMLCH; // the studio build: char (X360 PDB signatures, TParsifalSaxParser)
 #endif
 
 typedef struct tagXMLRUNTIMETAG

@@ -1,4 +1,4 @@
-#include "rndModel.h"
+#include "RndModel.h"
 #include "RndGeometry.h"
 #include "../system/RndCameraState.hpp"
 #include "../system/rndDeviceManager.h"
@@ -2572,7 +2572,7 @@ void TRndModel::VisualHint_Light(const TRndLight* pLight, TRndProjectorLightShad
 template bool TArray<void*>::Contains(void* const&) const;
 // FUNCTION: SHH 0x11059b60 ??$array_pool_new@UTRndMeshStatic@@@@YAPAUTRndMeshStatic@@I@Z
 template TRndMeshStatic* array_pool_new<TRndMeshStatic>(unsigned int);
-// STUB: SHH 0x11059c70 ??$pool_new@UTRndModel@@@@YAPAUTRndModel@@XZ // The model allocation still needs the retail source-tracked new expression.
+// FUNCTION: SHH 0x11059c70 ??$pool_new@UTRndModel@@@@YAPAUTRndModel@@XZ
 template TRndModel* pool_new<TRndModel>();
 // FUNCTION: SHH 0x11059d20 ??$array_pool_new@UTMatrix4@@@@YAPAUTMatrix4@@I@Z
 template TMatrix4* array_pool_new<TMatrix4>(unsigned int);
@@ -2588,7 +2588,7 @@ template TRndEulerRotOrder* array_pool_new<TRndEulerRotOrder>(unsigned int);
 template unsigned int** array_pool_new<unsigned int*>(unsigned int);
 // FUNCTION: SHH 0x11059fa0 ??$array_pool_new@I@@YAPAII@Z
 template unsigned int* array_pool_new<unsigned int>(unsigned int);
-// STUB: SHH 0x1105a000 ??$pool_new@UTRndBlendShapeData@@@@YAPAUTRndBlendShapeData@@XZ // The blend-shape pool allocation still has a differing operand.
+// FUNCTION: SHH 0x1105a000 ??$pool_new@UTRndBlendShapeData@@@@YAPAUTRndBlendShapeData@@XZ
 template TRndBlendShapeData* pool_new<TRndBlendShapeData>();
 // FUNCTION: SHH 0x1105a040 ??$pool_new@UTRndPSDData@@@@YAPAUTRndPSDData@@XZ
 template TRndPSDData* pool_new<TRndPSDData>();
