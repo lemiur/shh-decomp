@@ -67,8 +67,8 @@ struct THavokSkeletonData
 	unsigned short GetEyeBoneId(int eyeIndex) const { return m_eyeBoneIndices[eyeIndex]; }
 	int GetNumBlendShapes() const;
 	unsigned short GetBlendShapeId(int) const;
-	unsigned short GetMappedPSDDriverId(int) const;
-	int GetNumMappedPSDDrivers() const;
+	unsigned short GetMappedPSDDriverId(int i) const { return m_PSDDriverBoneIndices.At(i); }
+	int GetNumMappedPSDDrivers() const { return m_PSDDriverBoneIndices.Length(); }
 	int GetBoneIndex(const char*);
 	int GetBoneIndex(const TIDString&);
 	void AttachBoneGroup(const char*, const char*);

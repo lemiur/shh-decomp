@@ -2377,66 +2377,6 @@ const char* HavokAnimationAPI::THavokAnimData::GetBoneName(int iBone, const hkaS
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void HavokAnimationAPI::ExtractEulerFunc(TEulerRotationOrder eRotOrder, const hkQuaternion& q, TVector& E) // FUNCTION: SHH 0x10fc00b0
 {
 	hkVector4 zero(0.0f, 0.0f, 0.0f, 0.0f);
@@ -2457,6 +2397,9 @@ void HavokAnimationAPI::ExtractEulerFunc(TEulerRotationOrder eRotOrder, const hk
 
 
 
+static const char* sFacialWeightBonePrefix = "faceAnimJoint";
+static const char* sEyeBonePrefix = "eye";
+static const char* sBlendShapeNames[27] = { "LSmile", "RSmile", "LNarrow", "RNarrow", "LFrown", "RFrown", "LSneer", "RSneer", "LUprLip_Up", "RUprLip_Up", "LUprLip_Dn", "RUprLip_Dn", "LLwrLip_Up", "RLwrLip_Up", "LLwrLip_Dn", "RLwrLip_Dn", "LMouth", "RMouth", "LBrowOut_Up", "RBrowOut_Up", "LBrows_Dn", "RBrows_Dn", "LSquint", "RSquint", "BrowsMid_Up", "BrowsMid_Dn", "BrowsSqueeze" };
 
 
 
@@ -2474,19 +2417,76 @@ void HavokAnimationAPI::ExtractEulerFunc(TEulerRotationOrder eRotOrder, const hk
 
 
 
+void HavokAnimationAPI::THavokSkeletonData::MapHavokBones(int nRenderableNames, const char** renderableBoneNames, int numBlendShapes, const char** blendShapeNames, const char* pMeshName) // FUNCTION: SHH 0x10fc28f0
+{
+	ASSERT(m_pHKSkeleton != NULL);
+	m_mapIndices.SetLength(m_numBones, 0);
+
+
+	ASSERT(nRenderableNames <= MAX_BONE_COUNT);
+	bool renderBonesFound[MAX_BONE_COUNT];
+	MemSet(renderBonesFound, 0, sizeof(renderBonesFound));
+
+	m_facialWeightBoneIndices.Clear();
+	m_eyeBoneIndices.Clear();
+	for (int i = 0; i < m_pHKSkeleton->m_numBones; ++i)
+	{
+		m_mapIndices.At(i) = 0xffff;
+		for (int j = 0; j < nRenderableNames; ++j)
+		{
+			if (StrICmp(m_pHKSkeleton->m_bones[i]->m_name, renderableBoneNames[j]) == 0)
+			{
+				m_mapIndices.At(i) = static_cast<unsigned short>(j);
+				renderBonesFound[j] = true;
+				break;
+			}
+		}
+
+
+		if (StrStr(m_pHKSkeleton->m_bones[i]->m_name, sFacialWeightBonePrefix))
+		{
+			m_facialWeightBoneIndices.Add(static_cast<unsigned char>(i));
+		}
 
 
 
+		if (StrStr(m_pHKSkeleton->m_bones[i]->m_name, sEyeBonePrefix))
+		{
+			m_eyeBoneIndices.Add(static_cast<unsigned char>(i));
+		}
+	}
 
 
 
+	m_blendShapeIndices.SetLength(numBlendShapes, 0);
+	for (int i = 0; i < numBlendShapes; ++i)
+	{
+		m_blendShapeIndices.At(i) = 0xffff;
+		for (int j = 0; j < 27; ++j)
+		{
+			if (StrICmp(sBlendShapeNames[j], blendShapeNames[i]) == 0)
+			{
+				m_blendShapeIndices.At(i) = static_cast<unsigned char>(j);
+				break;
+			}
+		}
+	}
 
-
-
-
-
-
-
+	TString warning;
+	for (int i = 0; i < nRenderableNames; ++i)
+	{
+		if (!renderBonesFound[i])
+		{
+			warning.Append(TString("  %s\n", renderableBoneNames[i]));
+		}
+	}
+	if (warning.Length())
+	{
+		Warning(WARNING_CharacterArt, TString("Skinned mesh %s has bones that aren't found in the skeleton, and won't be updated:\n%s", pMeshName, warning.GetBufPtr()));
+	}
+	if (m_mapIndices.Length() > 0)
+		m_mapped = true;
+}
 
 void HavokAnimationAPI::THavokSkeletonData::MapPSDDriverBones(const TRndBoneData* boneData, TResource<TRndModel>& meshModel) // FUNCTION: SHH 0x10fc2e00
 {
@@ -3264,69 +3264,69 @@ void HavokAnimationAPI::THavokSkeletonInst::GetBoneModelSpaceScale(int boneID, T
 
 
 
+void HavokAnimationAPI::THavokSkeletonInst::GetPSDDriverBoneEulerAngles(const TRndBoneData* boneData, TRndPSDData* psdData) // FUNCTION: SHH 0x10fc59f0
+{
+	ASSERT(boneData != NULL && psdData != NULL);
+
+	const hkArray<hkQsTransform>& poses = m_pHKPose->getPoseLocalSpace();
+
+	unsigned int currentId = 0xffff;
+	TVector euler(0.0f, 0.0f, 0.0f);
+
+	for (int i = 0; i < psdData->m_numDriverBoneEntries; ++i)
+	{
+		float psdValue = 0.0f;
+		if (m_pSkeletonData->GetNumMappedPSDDrivers() <= i)
+		{
+			psdData->SetPSDDriverBoneAngle(i, 0.0f);
+			continue;
+		}
+
+		unsigned int driverId = psdData->m_pDriverBoneEntries[i].m_driverBoneID;
+		TRndEulerRotOrder driverRotOrder = boneData->m_pBoneEulerRotOrders[driverId];
+		unsigned char axisId = static_cast<unsigned char>(psdData->m_pDriverBoneEntries[i].m_axis);
+		int hksId = m_pSkeletonData->GetMappedPSDDriverId(i);
 
 
 
+		hkQuaternion refR;
+		refR = m_pSkeletonData->GetHKSkeleton()->m_referencePose[hksId].getRotation();
+		if (axisId <= RND_PSD_DRIVER_ROTATE_Z)
+		{
+			hkQuaternion curR;
+			curR = poses[hksId].getRotation();
 
 
+			hkQuaternion R;
+			R.setInverseMul(refR, curR);
+
+			ExtractEulerFunc(static_cast<TEulerRotationOrder>(driverRotOrder), R, euler);
+			psdValue = euler[axisId];
+
+		}
+		else if (axisId <= RND_PSD_DRIVER_SCALE_Z)
+		{
+			const hkVector4& S = poses[hksId].getScale();
+			psdValue = static_cast<float>(S(axisId - 3) - 1.0);
 
 
+		}
+		else if (axisId <= RND_PSD_DRIVER_TRANSLATE_Z)
+		{
+			const hkVector4& T = poses[hksId].getTranslation();
+			psdValue = T(axisId - 6);
+
+			if (axisId == RND_PSD_DRIVER_TRANSLATE_X)
+				psdValue = -psdValue;
 
 
+		}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		currentId = hksId;
+		psdData->SetPSDDriverBoneAngle(i, psdValue);
+	}
+}
 
 
 
@@ -4059,3 +4059,4 @@ hkaAnimationBinding* HavokAnimationAPI::THavokAnimData::BindToSkeletonForPlay(TR
 }
 // FUNCTION: SHH 0x10fcca00 ??3hkaAnimationControl@@SAXPAX@Z
 // FUNCTION: SHH 0x10fcc930 ??$Instantiate@VhkaDefaultAnimationControl@@PAVhkaAnimationBinding@@@operator_new@@YAPAVhkaDefaultAnimationControl@@AAPAVhkaAnimationBinding@@@Z
+// STUB: SHH 0x10fca790 ?setInverseMul@hkQuaternion@@QAEXABV1@0@Z

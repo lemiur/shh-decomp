@@ -69,7 +69,7 @@ struct TRndPSDData
 	// The PC pose data holds one driver-angle buffer.
 	float* m_pDriverBoneAngles[1];
 
-	void SetPSDDriverBoneAngle(unsigned int, const float);
+	void SetPSDDriverBoneAngle(unsigned int idx, const float angle) { m_pDriverBoneAngles[0][idx] = angle; }
 };
 
 struct TRndModel : public TRndDynamicRenderable
