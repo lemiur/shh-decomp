@@ -492,27 +492,27 @@ void TConsoleBase::ReportUnprocessed() // FUNCTION: SHH 0x10f4e2a0 // The origin
 
 
 
-// STUB: SHH 0x10f4e5b0 ?SaveVariables@TConsoleBase@@UAEXXZ
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleBase::SaveVariables() // FUNCTION: SHH 0x10f4e5b0
+{
+	TString strBuf;
+	TArray<TString> dVars;
+	TString strValue;
+	int index;
+	Variables().GetSortedList(&dVars);
+	TFileName fileName(TString("%s%s", *m_relativeVarsPath, "vars_pc.cfg"), LOWERCASE);
+	FILE* file = fopen(fileName.GetFullFilePath(), "w+");
+	if (!file)
+		return;
+	for (index = 0; index < dVars.Length(); ++index)
+	{
+		const cvar* lpcv = Variables().Get(*dVars[index]);
+		if (lpcv->m_fPack)
+		{
+			lpcv->getstring(&strValue);
+			fprintf(file, "%s=%s\n", *dVars[index], *strValue);
+		}
+	}
+	fclose(file); }
 
 
 
@@ -1298,43 +1298,43 @@ void TConsole::GetMeasures() // STUB: SHH 0x10f50020
 
 
 
-// STUB: SHH 0x10f50130 ?SetPreferences@TConsole@@AAEXABU?$TArray@UTString@@@@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsole::SetPreferences(const TArray<TString>& dPrefs) // STUB: SHH 0x10f50130
+{
+	TConsoleWindow* lpWindow = 0;
+	if (dPrefs.Length() < 7)
+		return;
+	TVector2 vOffset;
+	vOffset.x = static_cast<float>(dPrefs[1].ToInt());
+	vOffset.y = static_cast<float>(dPrefs[2].ToInt());
+	TVector2 vExtent;
+	vExtent.x = static_cast<float>(dPrefs[3].ToInt());
+	vExtent.y = static_cast<float>(dPrefs[4].ToInt());
+	bool fVisible = dPrefs[5].ToInt() != 0;
+	unsigned int ulDocking = dPrefs[6].ToInt();
+	if (EqualsI(*dPrefs[0], "console"))
+	{
+		lpWindow = this;
+		fVisible = lpWindow->GetVisible();
+	}
+	else
+	{
+		for (int i = 0; i < m_dWindows.Length(); ++i)
+		{
+			if (EqualsI(dPrefs[0], m_dWindows[i]->m_strName))
+			{
+				lpWindow = m_dWindows[i];
+				break;
+			}
+		}
+		if (!lpWindow)
+			return;
+	}
+	lpWindow->SetVisible(fVisible);
+	lpWindow->SetOffset(static_cast<int>(vOffset.x), static_cast<int>(vOffset.y));
+	lpWindow->SetExtent(static_cast<int>(vExtent.x), static_cast<int>(vExtent.y));
+	lpWindow->SetDocking(0);
+	lpWindow->SetDocking(ulDocking);
+}
 
 
 
@@ -2155,17 +2155,17 @@ void TConsole::DoPaste() // FUNCTION: SHH 0x10f50660
 
 
 
-// STUB: SHH 0x10f53cf0 ?RenderPrompt@TConsole@@AAEXUTRectangle@@@Z
-
-
-
-
-
-
-
-
-
-
+void TConsole::RenderPrompt(TRectangle rcArea) // FUNCTION: SHH 0x10f53cf0
+{
+	TVector2 vPos(rcArea.x, rcArea.y + rcArea.height - m_vTextExtent.y);
+	TRectangle rect = rcArea;
+	rect.x = static_cast<float>(static_cast<int>(vPos.x));
+	rect.y = static_cast<float>(static_cast<int>(vPos.y));
+	rect.height = static_cast<float>(static_cast<int>(TRndFont::GetHeight(0, m_vScale.y)));
+	TRnd2DPrim::Rectangle(rect, true, TColor(TRGBA(0.5f, 0.0f, 0.0f, 0.0f)), true, 0.0f, false, -1);
+	TRnd2DPrim::Rectangle(rect, false, TColor(TRGBA(0.5f, 1.0f, 1.0f, 1.0f)), true, 0.0f, false, -1);
+	TRndFont::DrawASCIIString(rcArea.x, rcArea.y + rcArea.height - m_vTextExtent.y, m_szPrompt, TColor(TRGBA(1.0f, 1.0f, 1.0f, 0.0f)), m_vScale.x, m_vScale.y, -1, -1);
+}
 
 
 
@@ -2482,26 +2482,26 @@ void TConsole::RenderHistory(TRectangle rcArea) // FUNCTION: SHH 0x10f54860
 
 
 
-// STUB: SHH 0x10f553a0 ?printf@TConsole@@UAEXPBD@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsole::printf(const char* buffer) // STUB: SHH 0x10f553a0
+{
+	int len = StrLen(buffer);
+	if (len >= m_iPrintBufLen)
+	{
+		m_iPrintBufLen = StrLen(buffer) + 1;
+		delete m_lpszPrintBuf;
+		m_lpszPrintBuf = new char[m_iPrintBufLen];
+	}
+	StrCpy(m_lpszPrintBuf, buffer);
+	TRectangle rect;
+	GetClientRect(&rect);
+	TTextWrap* lpWrap = &m_dWraps[m_dWraps.Add(TTextWrap(0, 0.0f))];
+	lpWrap->m_rScale = m_vScale.x;
+	lpWrap->SetWidth(static_cast<int>(rect.width));
+	lpWrap->SetText(m_lpszPrintBuf);
+	m_iTotalLines += lpWrap->m_dInfo.Length();
+	m_printfCount++;
+	m_printfTimer = TTimerManager::GetClocks();
+}
 
 
 
@@ -2663,17 +2663,17 @@ const TArray<TString>& TConsole::GetHistory() // FUNCTION: SHH 0x10f55c00
 
 
 
-// STUB: SHH 0x10f55c20 ?DrawDebugString@TConsole@@UAEXPAXPBDABUTVector2@@ABUTColor@@W4DBGALIGN@@@Z
-
-
-
-
-
-
-
-
-
-
+void TConsole::DrawDebugString(void* hDbgWnd, const char* lpszBuf, const TVector2& vOffset, const TColor& color, DBGALIGN dbga) // FUNCTION: SHH 0x10f55c20
+{
+	TDebugString* lpdbs = &m_dDebugStrings[m_dDebugStrings.Add(TDebugString())];
+	lpdbs->vOffset.x = vOffset.x; lpdbs->vOffset.y = vOffset.y;
+	lpdbs->color = color;
+	lpdbs->dbga = dbga;
+	StrNCpy(lpdbs->string, lpszBuf, 128);
+	lpdbs->string[127] = 0;
+	m_vDbgWinExtent.x = MathMax(m_vDbgWinExtent.x, vOffset.x + m_vTextExtent.x * strlen(lpszBuf));
+	m_vDbgWinExtent.y = MathMax(m_vDbgWinExtent.y, vOffset.y + m_vTextExtent.y);
+}
 
 
 
