@@ -27,8 +27,8 @@ const char* ExplosionTriggerTypeStrings[3] = { "contact", "timer", "proximity" }
 
 #include "IWeapon.h"
 #include "IProjectileManager.h"
-
-
+#include "../../GMesh/GMAnimMeshAHO.h"
+#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 
 
 
@@ -271,6 +271,34 @@ void TWeaponProjectile::DoImpactMesh(ICharacter* pChar, TRegisterCapsule* capsul
 
 }
 
+void TWeaponProjectile::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x104c3980
+{
+	if (m_bDeleteMe)
+		return;
+
+
+
+
+	if (Ignores(params.m_pTouched))
+	{
+		output.m_ignoreCollision = true;
+		return;
+	}
+
+
+	if (m_explosiveArmed)
+		m_templateData->m_RoundInfo.m_explosiveBehavior->BeginUpdate(this);
+
+
+	TRegisterCapsule* pCapsule = NULL;
+	ICharacterCapsules* pCapsules = rtti_cast<ICharacterCapsules>(params.m_pTouched);
+	if (pCapsules)
+	{
+		if (pCapsules->m_pOwner->GetID() == m_characterOwnerID)
+		{
+			output.m_ignoreCollision = true;
+			return;
+		}
 
 
 
@@ -280,55 +308,27 @@ void TWeaponProjectile::DoImpactMesh(ICharacter* pChar, TRegisterCapsule* capsul
 
 
 
+		pCapsule = pCapsules->GetRegisterCapsule(params.m_otherRep);
+
+		TMatrix4 boneWorldTM; // filled below and never read
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pCapsules->m_pOwner->m_pMesh->GetSkelInst(), pCapsule->boneIndex, boneWorldTM);
+
+
+		ExecuteHitCharacter(pCapsules->m_pOwner, pCapsule, NULL);
+	}
 
 
 
+	if (m_templateData->m_RoundInfo.m_lifeTime == 0.0)
+	{
 
 
+		if (!m_templateData->m_RoundInfo.m_explosiveBehavior)
+			m_bDeleteMe = true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		Detonate();
+	}
+}
 
 
 
