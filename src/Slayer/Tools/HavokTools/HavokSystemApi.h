@@ -15,7 +15,13 @@ enum HK_MEMORY_CLASS
 {
 	HK_MEMORY_CLASS_BASE = 1,
 	HK_MEMORY_CLASS_ARRAY = 22,
-	HK_MEMORY_CLASS_SINGLETON = 23
+	HK_MEMORY_CLASS_SINGLETON = 23,
+	HK_MEMORY_CLASS_COLLIDE = 38,
+	HK_MEMORY_CLASS_CONSTRAINT = 43,
+	HK_MEMORY_CLASS_ENTITY = 44,
+	HK_MEMORY_CLASS_WORLD = 46,
+	HK_MEMORY_CLASS_PHANTOM = 48,
+	HK_MEMORY_CLASS_VDB = 52
 };
 
 class hkLimitedMemoryListener;
@@ -423,6 +429,14 @@ inline hkThreadMemory& hkThreadMemory::getInstance()
 {
 	return *getInstancePtr();
 }
+
+// Havok's per-class allocator: objects come from the thread memory's chunk lists and record their size in
+// m_memSizeAndFlags, which the matching delete passes back.
+#define HK_DECLARE_CLASS_ALLOCATOR(MEMORY_CLASS) \
+	static void* operator new(unsigned int nbytes) { hkReferencedObject* b = static_cast<hkReferencedObject*>(hkThreadMemory::getInstance().allocateChunk(static_cast<int>(nbytes), MEMORY_CLASS)); b->m_memSizeAndFlags = static_cast<unsigned short>(nbytes); return b; } \
+	static void operator delete(void* p) { hkReferencedObject* b = static_cast<hkReferencedObject*>(p); hkThreadMemory::getInstance().deallocateChunk(p, b->m_memSizeAndFlags, MEMORY_CLASS); } \
+	static void* operator new(unsigned int, void* p) { return p; } \
+	static void operator delete(void*, void*) {}
 inline hkVector4::hkVector4(const hkVector4& v)
 {
 	m_quad.m128_f32[0] = v.m_quad.m128_f32[0];

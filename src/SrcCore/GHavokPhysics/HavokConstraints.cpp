@@ -315,19 +315,19 @@ TConstraint* physics::constraints::CreatePrismatic(TRigidBody* ra, TRigidBody* r
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+TConstraint::TConstraint(TRigidBody* body1, TRigidBody* body2, hkpConstraintData* constraintData) // FUNCTION: SHH 0x10f85740
+	: m_enabled(false), m_body1(body1), m_body2(body2), m_data(constraintData)
+{
+	ASSERT(constraintData);
+	hkpRigidBody* fixedBody = TPhysicsManager::Instance()->GetWorld()->GetHavokWorld()->getFixedRigidBody();
+	hkpRigidBody* rbA = body1 ? body1->GetRigidBody() : fixedBody;
+	hkpRigidBody* rbB = body2 ? body2->GetRigidBody() : fixedBody;
+	m_instance = factory::InstantiateHavokClass<hkpConstraintInstance>(rbA, rbB, constraintData);
+	m_instance->setPriority(hkpConstraintInstance::PRIORITY_TOI);
+	if (body1 && body2 &&
+		body1->IsEnabled() && body2->IsEnabled())
+		Enable();
+}
 
 TConstraint::TConstraint(TRigidBody* body1, TRigidBody* body2, hkpConstraintData* constraintData, hkpConstraintInstance* constraintInstance) // FUNCTION: SHH 0x10f858b0
 	: m_enabled(false), m_body1(body1), m_body2(body2), m_data(constraintData), m_instance(constraintInstance)
@@ -389,3 +389,13 @@ void hkVector4::setSub4(const hkVector4& a, const hkVector4& b) // FUNCTION: SHH
 	m_quad.m128_f32[2] = a.m_quad.m128_f32[2] - b.m_quad.m128_f32[2];
 	m_quad.m128_f32[3] = a.m_quad.m128_f32[3] - b.m_quad.m128_f32[3];
 }
+
+// FUNCTION: SHH 0x10f86890 ??$InstantiateHavokClass@VhkpBallAndSocketConstraintData@@@factory@physics@@YAPAVhkpBallAndSocketConstraintData@@XZ
+// FUNCTION: SHH 0x10f86940 ??3hkpConstraintData@@SAXPAX@Z
+// FUNCTION: SHH 0x10f86990 ??$InstantiateHavokClass@VhkpHingeConstraintData@@@factory@physics@@YAPAVhkpHingeConstraintData@@XZ
+// FUNCTION: SHH 0x10f86a40 ??$InstantiateHavokClass@VhkpBreakableConstraintData@@PAVhkpHingeConstraintData@@@factory@physics@@YAPAVhkpBreakableConstraintData@@AAPAVhkpHingeConstraintData@@@Z
+// FUNCTION: SHH 0x10f86c50 ??$InstantiateHavokClass@VhkpStiffSpringConstraintData@@@factory@physics@@YAPAVhkpStiffSpringConstraintData@@XZ
+// FUNCTION: SHH 0x10f86d00 ??$InstantiateHavokClass@VhkpPrismaticConstraintData@@@factory@physics@@YAPAVhkpPrismaticConstraintData@@XZ
+// FUNCTION: SHH 0x10f86db0 ??$InstantiateHavokClass@VhkpBreakableConstraintData@@PAVhkpPrismaticConstraintData@@@factory@physics@@YAPAVhkpBreakableConstraintData@@AAPAVhkpPrismaticConstraintData@@@Z
+// FUNCTION: SHH 0x10f86f10 ??$InstantiateHavokClass@VhkpConstraintInstance@@PAVhkpRigidBody@@PAV2@PAVhkpConstraintData@@@factory@physics@@YAPAVhkpConstraintInstance@@AAPAVhkpRigidBody@@0AAPAVhkpConstraintData@@@Z
+// FUNCTION: SHH 0x10f86fe0 ??3hkpConstraintInstance@@SAXPAX@Z

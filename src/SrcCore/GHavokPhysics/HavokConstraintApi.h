@@ -8,12 +8,14 @@
 class hkpConstraintData : public hkReferencedObject
 {
 public:
+	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_CONSTRAINT);
 	unsigned long m_userData; /* +0x008 */
 };
 
 class hkpConstraintInstance : public hkReferencedObject
 {
 public:
+	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_CONSTRAINT);
 	enum ConstraintPriority
 	{
 		PRIORITY_INVALID = 0,
@@ -23,18 +25,20 @@ public:
 		PRIORITY_TOI_FORCED
 	};
 protected: class hkpConstraintOwner* m_owner; public:
+	hkpConstraintInstance(hkpEntity* entityA, hkpEntity* entityB, hkpConstraintData* data, ConstraintPriority priority = PRIORITY_PSI);
 	void setPriority(ConstraintPriority priority); class hkpConstraintOwner* getOwner() const { return m_owner; }
+	hkpConstraintData* m_data; /* +0x00c */
+	struct hkpModifierConstraintAtom* m_constraintModifiers; /* +0x010 */
+	hkpEntity* m_entities[2]; /* +0x014 */
+	unsigned char m_priority; /* +0x01c */
+	hkBool m_wantRuntime; /* +0x01d */
+	const char* m_name; /* +0x020 */
+	unsigned long m_userData; /* +0x024 */
+	struct hkpConstraintInternal* m_internal; /* +0x028 */
 };
 
 class hkTransform;
 class hkVector4;
-
-class hkpHingeConstraintData : public hkpConstraintData
-{
-public:
-	hkpHingeConstraintData();
-	void setInWorldSpace(const hkTransform& bodyATransform, const hkTransform& bodyBTransform, const hkVector4& pivot, const hkVector4& axis);
-};
 
 class hkpConstraintQueryIn;
 class hkpConstraintQueryOut;
@@ -153,6 +157,81 @@ public:
 	Atoms m_atoms; /* +0x010 */
 };
 
+struct hkpBallSocketConstraintAtom : public hkpConstraintAtom
+{
+};
+
+struct hkp2dAngConstraintAtom : public hkpConstraintAtom
+{
+	unsigned char m_freeRotationAxis; /* +0x002 */
+};
+
+class hkpHingeConstraintData : public hkpConstraintData
+{
+public:
+	hkpHingeConstraintData();
+	void setInWorldSpace(const hkTransform& bodyATransform, const hkTransform& bodyBTransform, const hkVector4& pivot, const hkVector4& axis);
+
+	struct Atoms
+	{
+		hkpSetLocalTransformsConstraintAtom m_transforms; /* +0x000 */
+		hkp2dAngConstraintAtom m_2dAng; /* +0x090 */
+		hkpBallSocketConstraintAtom m_ballSocket; /* +0x094 */
+	};
+
+	Atoms m_atoms; /* +0x010 */
+};
+
+struct hkpAngMotorConstraintAtom : public hkpConstraintAtom
+{
+	hkBool m_isEnabled; /* +0x002 */
+	unsigned char m_motorAxis; /* +0x003 */
+	short m_initializedOffset; /* +0x004 */
+	short m_previousTargetAngleOffset; /* +0x006 */
+	short m_correspondingAngLimitSolverResultOffset; /* +0x008 */
+	float m_targetAngle; /* +0x00c */
+	hkpConstraintMotor* m_motor; /* +0x010 */
+};
+
+struct hkpAngFrictionConstraintAtom : public hkpConstraintAtom
+{
+	unsigned char m_isEnabled; /* +0x002 */
+	unsigned char m_firstFrictionAxis; /* +0x003 */
+	unsigned char m_numFrictionAxes; /* +0x004 */
+	float m_maxFrictionTorque; /* +0x008 */
+};
+
+struct hkpAngLimitConstraintAtom : public hkpConstraintAtom
+{
+	unsigned char m_isEnabled; /* +0x002 */
+	unsigned char m_limitAxis; /* +0x003 */
+	float m_minAngle; /* +0x004 */
+	float m_maxAngle; /* +0x008 */
+	float m_angularLimitsTauFactor; /* +0x00c */
+};
+
+class hkpLimitedHingeConstraintData : public hkpConstraintData
+{
+public:
+	hkpLimitedHingeConstraintData();
+	void setInBodySpace(const hkVector4& pivotA, const hkVector4& pivotB, const hkVector4& axisA, const hkVector4& axisB, const hkVector4& axisAPerp, const hkVector4& axisBPerp);
+	void setMinAngularLimit(float rad) { m_atoms.m_angLimit.m_minAngle = rad; }
+	void setMaxAngularLimit(float rad) { m_atoms.m_angLimit.m_maxAngle = rad; }
+	void setMaxFrictionTorque(float tmag) { m_atoms.m_angFriction.m_maxFrictionTorque = tmag; }
+
+	struct Atoms
+	{
+		hkpSetLocalTransformsConstraintAtom m_transforms; /* +0x000 */
+		hkpAngMotorConstraintAtom m_angMotor; /* +0x090 */
+		hkpAngFrictionConstraintAtom m_angFriction; /* +0x0a4 */
+		hkpAngLimitConstraintAtom m_angLimit; /* +0x0b0 */
+		hkp2dAngConstraintAtom m_2dAng; /* +0x0c0 */
+		hkpBallSocketConstraintAtom m_ballSocket; /* +0x0c4 */
+	};
+
+	Atoms m_atoms; /* +0x010 */
+};
+
 class hkpBreakableConstraintData : public hkpConstraintData
 {
 public:
@@ -166,6 +245,8 @@ public:
 	unsigned short m_childNumSolverResults; /* +0x01e */
 	float m_solverResultLimit; /* +0x020 */
 	hkBool m_removeWhenBroken; /* +0x024 */
+	hkBool m_revertBackVelocityOnBreak; /* +0x025 */
+	class hkpBreakableListener* m_listener; /* +0x028 */
 };
 
 class hkpBallAndSocketConstraintData : public hkpConstraintData
@@ -173,6 +254,13 @@ class hkpBallAndSocketConstraintData : public hkpConstraintData
 public:
 	hkpBallAndSocketConstraintData();
 	void setInWorldSpace(const hkTransform& bodyATransform, const hkTransform& bodyBTransform, const hkVector4& pivot);
+	struct Atoms
+	{
+		hkpSetLocalTranslationsConstraintAtom m_pivots; /* +0x000 */
+		hkpBallSocketConstraintAtom m_ballSocket; /* +0x030 */
+	};
+
+	Atoms m_atoms; /* +0x010 */
 };
 
 #endif
