@@ -256,20 +256,20 @@ void TInteractiveSound::SetPlayingState(TArray<TInteractivePlayState>& dlist, in
 	dlist.Add(PlayState);
 }
 
+bool TInteractiveSound::Init(IInteractiveMesh* pMesh) // FUNCTION: SHH 0x10385200
+{
+	if (m_bInited) return true;
+	m_bInited = true;
 
 
+	if (m_strSoundCueName.IsEmpty())
+	{
+		Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > Sound Error: Sound Cue Name is Empty", pMesh->m_idsType.ToCharPtr(), pMesh->m_idsState.ToCharPtr()));
+		return false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -308,20 +308,20 @@ void TInteractiveFX::SetPlayingState(TArray<TInteractivePlayState>& dlist, int i
 	dlist.Add(PlayState);
 }
 
+bool TInteractiveFX::Init(IInteractiveMesh* pMesh) // FUNCTION: SHH 0x103854b0
+{
+	if (m_bInited) return true;
+	m_bInited = true;
 
 
+	if (m_idsFXName.IsEmpty())
+	{
+		Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > FX Error: FX Name is Empty", pMesh->m_idsType.ToCharPtr(), pMesh->m_idsState.ToCharPtr()));
+		return false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 void TInteractiveFX::PreCache() // FUNCTION: SHH 0x103855f0
 {
@@ -351,20 +351,20 @@ TInteractiveChunk::TInteractiveChunk() : m_bInited(false), m_bPreCached(true), m
 {
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveChunk::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10385780
+{
+	TProfiled::XML_Serialize(f);
+	f.XML_Element("chunk:Chunk", m_chunkDef, 0, "id");
+	f.XML_Attr("ChunkType", m_idsChunkType);
+	f.XML_Attr("MeshIndex", m_meshIndex);
+	f.XML_Attr("Frame", m_frame);
+	f.XML_Attr("PlayOnlyOncePerState", m_bPlayOnlyOncePerState);
+	f.XML_Attr("MountName", m_idsMountName);
+	f.XML_Attr("Randomness", m_randomness);
+	f.XML_Attr("RandomVelocityVerticalBias", m_randomVelocityVerticalBias);
+	f.XML_Attr("RandomVelocityHorizontal", m_randomVelocityHorizontal);
+	f.XML_Attr("RandomVelocityHorizontalDeviation", m_randomVelocityHorizontalDeviation);
+}
 
 void TInteractiveChunk::SetPlayingState(TArray<TInteractivePlayState>& dlist, int index) // FUNCTION: SHH 0x10385890
 {
@@ -382,20 +382,20 @@ void TInteractiveChunk::SetPlayingState(TArray<TInteractivePlayState>& dlist, in
 	dlist.Add(PlayState);
 }
 
+bool TInteractiveChunk::Init(IInteractiveMesh* pMesh) // FUNCTION: SHH 0x103858f0
+{
+	if (m_bInited) return true;
+	m_bInited = true;
+
+	if (!m_chunkDef.Init())
+	{
+		Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > Chunk Error: Failed to Init '%s'", pMesh->m_idsType.ToCharPtr(), pMesh->m_idsState.ToCharPtr(), pMesh->mesh.m_file.GetFile(REMOVE_EXT)));
+		return false;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 void TInteractiveChunk::PreCache() // FUNCTION: SHH 0x10385a20
@@ -441,24 +441,24 @@ TInteractiveLinkedMesh::TInteractiveLinkedMesh() : m_bInited(false), m_bPreCache
 {
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveLinkedMesh::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10385c60
+{
+	TProfiled::XML_Serialize(f);
+	f.XML_Attr("MountName", m_idsMountName);
+	f.XML_Attr("MeshAnimation", m_idsMeshAnimation);
+	f.XML_Attr("AnimationSpeed", m_animationSpeed);
+	f.XML_Attr("AnimationTween", m_animationTween);
+	f.XML_Attr("PlayAfterFinished", m_bPlayAfterFinished);
+	f.XML_Attr("PlayBackward", m_bPlayBackward);
+	f.XML_Attr("SyncAnimationToCharacter", m_bSyncAnimToCharacter);
+	f.XML_ElementList("Sound", m_dSound, INT_MAX);
+	f.XML_ElementList("FX", m_dFX, INT_MAX);
+	f.XML_ElementList("Chunk", m_dChunk, INT_MAX);
+	f.XML_ElementList("MeshModify", m_dMeshModify, INT_MAX);
+	f.XML_Attr("LowFrame", m_lowFrame);
+	f.XML_Attr("HighFrame", m_highFrame);
+	f.XML_Attr("ObjectSkip", m_objectSkip);
+}
 
 
 
@@ -1297,33 +1297,33 @@ TInteractiveChangeState::TInteractiveChangeState() : m_bInited(false), m_bPreCac
 {
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveChangeState::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1038a500
+{
+	TProfiled::XML_Serialize(f);
+	f.XML_Attr("TypeOnChange", m_idsTypeOnChange);
+	f.XML_Attr("StateOnChange", m_idsStateOnChange);
+	f.XML_Attr("MeshAnimation", m_idsMeshAnimation);
+	f.XML_Attr("PlayBackward", m_bPlayBackward);
+	f.XML_Attr("AanimationSpeed", m_animationSpeed);
+	f.XML_Attr("AnimationTween", m_animationTween);
+	f.XML_Attr("ChangeStateMode", m_idsChangeStateMode);
+	f.XML_Attr("ScriptName", m_idsScriptName);
+	f.XML_Attr("Distance", m_distance);
+	f.XML_Attr("Time", m_time);
+	f.XML_ElementList("LinkedMesh", m_dLinkedMesh, INT_MAX);
+	f.XML_Attr("AutomaticStartNextState", m_bAutomaticStartNextState);
+	f.XML_Attr("AutomaticStartAttachment", m_automaticStartAttachment);
+	f.XML_ElementList("Sound", m_dSound, INT_MAX);
+	f.XML_ElementList("FX", m_dFX, INT_MAX);
+	f.XML_ElementList("Chunk", m_dChunk, INT_MAX);
+	f.XML_ChildValueList("SequenceName", m_dSequenceName);
+	f.XML_Attr("DoneOnAnimEnd", m_bDoneOnAnimEnd);
+	f.XML_ElementList("ModifyMesh", m_dMeshModify, INT_MAX);
+	f.XML_Attr("AutomaticInteraction", m_bAutomaticInteraction);
+	f.XML_Attr("LowFrame", m_lowFrame);
+	f.XML_Attr("HighFrame", m_highFrame);
+	f.XML_Attr("ObjectSkip", m_objectSkip);
+}
 
 void TInteractiveChangeState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x1038a720
 {
@@ -1791,33 +1791,33 @@ TInteractiveFeedback::TInteractiveFeedback() : m_indexOnTouchText(-1), m_delayOn
 {
 }
 
+void TInteractiveFeedback::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1038d630
+{
 
+	f.XML_ChildValueList("OnTouchText", m_dOnTouchText);
+	f.XML_Attr("DelayOnTouchText", m_delayOnTouchText);
 
+	f.XML_ChildValueList("OnTouchNotEquipedText", m_dOnTouchNotEquipedText);
+	f.XML_Attr("DelayOnTouchNotEquipedText", m_delayOnTouchNotEquipedText);
 
+	f.XML_ChildValueList("OnTouchMissingRequirementText", m_dOnTouchMissingRequirementText);
+	f.XML_Attr("DelayOnTouchMissingRequirementText", m_delayOnTouchMissingRequirementText);
 
+	f.XML_ChildValueList("OnTouchHasRequirementText", m_dOnTouchHasRequirementText);
+	f.XML_Attr("DelayOnTouchHasRequirementText", m_delayOnTouchHasRequirementText);
 
+	f.XML_ChildValueList("OnSuccessText", m_dOnSuccessText);
+	f.XML_Attr("OnSuccessTextTime", m_onSuccessTextTime);
 
+	f.XML_ChildValueList("OnFailedText", m_dOnFailedText);
+	f.XML_Attr("OnFailedTextTime", m_onFailedTextTime);
 
+	f.XML_ChildValueList("OnFailedMissingRequirementText", m_dOnFailedMissingRequirementText);
+	f.XML_Attr("OnFailedMissingRequirementTextTime", m_onFailedMissingRequirementTextTime);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	f.XML_ChildValueList("OnFailedNotEquipedText", m_dOnFailedNotEquipedText);
+	f.XML_Attr("OnFailedNotEquipedTextTime", m_onFailedNotEquipedTextTime);
+}
 
 
 
