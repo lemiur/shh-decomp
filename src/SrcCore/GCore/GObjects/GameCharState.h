@@ -80,12 +80,12 @@ struct TCharState
 	bool IsInSequence(const TIDString name) const { return pCurrentSequence->GetIdsName() == name; } // FUNCTION: SHH 0x1053ab30
 	void ExecuteScript(const TIDString& ScriptName, void* pData);
 	const TBitField<96>& CurCategoryWithOverrides() const { return m_curSeqCategoryWithOverrides; }
-	bool IsCurCategory(const TBitField<96>& seq) const;
+	bool IsCurCategory(const TBitField<96>& seq) const { return m_curSeqCategoryWithOverrides.IsSet(seq); }
 	bool IsCurCategory(unsigned int seq) const { return m_curSeqCategoryWithOverrides.IsSet(seq); }
 	bool IsCurCategory(unsigned int seq, unsigned int seq2) const { return m_curSeqCategoryWithOverrides.IsSet(seq) || m_curSeqCategoryWithOverrides.IsSet(seq2); }
 	bool IsCurCategory(unsigned int seq, unsigned int seq2, unsigned int seq3) const;
 	bool IsCurCategory(unsigned int seq, unsigned int seq2, unsigned int seq3, unsigned int seq4) const { return m_curSeqCategoryWithOverrides.IsSet(seq) || m_curSeqCategoryWithOverrides.IsSet(seq2) || m_curSeqCategoryWithOverrides.IsSet(seq3) || m_curSeqCategoryWithOverrides.IsSet(seq4); }
-	bool IsCurCategory(unsigned int seq, unsigned int seq2, unsigned int seq3, unsigned int seq4, unsigned int seq5) const;
+	bool IsCurCategory(unsigned int seq, unsigned int seq2, unsigned int seq3, unsigned int seq4, unsigned int seq5) const { return m_curSeqCategoryWithOverrides.IsSet(seq) || m_curSeqCategoryWithOverrides.IsSet(seq2) || m_curSeqCategoryWithOverrides.IsSet(seq3) || m_curSeqCategoryWithOverrides.IsSet(seq4) || m_curSeqCategoryWithOverrides.IsSet(seq5); } // FUNCTION: SHH 0x10511d80
 	bool IsCurLooping() const;
 	TBitField<96> CategoryWithOverrides(const scripting::TSequence* pSeqToExamine) const;
 	bool IsCategory(const scripting::TSequence* pSeqToExamine, const TBitField<96>& inCats) const;

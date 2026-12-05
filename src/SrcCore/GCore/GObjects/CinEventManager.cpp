@@ -20,8 +20,8 @@
 #include "ICharacter.h"
 #include "StdTimer.h"
 #include "StdTime.h"
-
-
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 
 
 TCinEventTree::~TCinEventTree() // FUNCTION: SHH 0x10742820
@@ -142,23 +142,23 @@ TCinEventTree* TCinEventTreeSerializer::Lock(const TFileName& resource) // FUNCT
 
 
 
+TCinEventManager* TCinEventManager::Create(const TFileName& resource, IStreamedCinematicManager* pParent) // FUNCTION: SHH 0x10742c80
+{
+	Mem_PushCategory("CinEventSystem", MEMORYGROUP_PROGRAMMING);
 
+	TCinEventTree* pTree = TCinEventTreeSerializer::Lock(resource);
+	if (pTree)
+	{
+		if (IStandard->base.pIF->pRes->IsPreCaching() || TGO::RunningEditor())
+			pTree->PreCache(pParent);
 
+		Mem_PopCategory("CinEventSystem");
+		return new TCinEventManager(pTree, pParent);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PopCategory("CinEventSystem");
+	return 0;
+}
 
 
 
@@ -199,13 +199,13 @@ void TCinEventManager::InitInLevel() // FUNCTION: SHH 0x10742e30
 
 
 
-void TCinEventManager::Tick(float elapsed) // STUB: SHH 0x10742e50 // The tick conversion multiplies and truncates through a different SSE register.
+void TCinEventManager::Tick(float elapsed) // FUNCTION: SHH 0x10742e50
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "CinEventManager");
 	m_elapsed += elapsed;
 
 
-	int tick = static_cast<int>(static_cast<float>(TTickTime::m_tps) * m_elapsed);
+	int tick = TTickTime::TimeToTicks(m_elapsed);
 	for (int i = m_lastTick + 1; i <= tick; ++i)
 		m_pEventTree->FrameTick(i, m_pParent);
 
@@ -438,7 +438,7 @@ template void opt::Destroy<TCinMeshRenderLink*>(TCinMeshRenderLink*, TCinMeshRen
 // FUNCTION: SHH 0x10747d70 ??$XML_ElementInstanceList@UTCinEventNode@@UTCinEventController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCinEventController@@AAU?$TArray@PAUTCinEventNode@@@@H@Z
 
 
-// STUB: SHH 0x10742c80 ?Create@TCinEventManager@@SAPAU1@ABUTFileName@@PAUIStreamedCinematicManager@@@Z // Needs the event-tree loading or dispatch implementation.
+
 // FUNCTION: SHH 0x107434b0 ??_ETCinEventTree@@UAEPAXI@Z
 // FUNCTION: SHH 0x107436a0 ??_GTCinEventNode@@UAEPAXI@Z
 // FUNCTION: SHH 0x10743b30 ??$XML_Deserialize@UTCinEventTree@@@TXMLDataLoader@@SA_NPBDAAUTCinEventTree@@ABUTFileName@@_N@Z // Needs the original template body or its instantiating caller.

@@ -7,23 +7,23 @@
 #include "../IAudioBound.h"
 #include "StdRTTI.h"
 #include "ILevelProperties.h"
+#include "TInstRenderData.h"
 
+// GLOBAL: SHH 0x118e4e00
+const char* g_pAudioTriggerTypeName[] =
+{
+	"Bound Triggered",
+	"Event Triggered",
+	0
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// GLOBAL: SHH 0x118e4e0c
+const char* g_FadeTypeNameList[] =
+{
+	"Linear",
+	"Equal-Power",
+	0
+};
 
 
 
@@ -108,25 +108,25 @@ void IAudio::SlayEd_Init() // FUNCTION: SHH 0x104b33e0
 }
 
 
-// STUB: SHH 0x104b3420 // Recover the audio, trigger, and fade property descriptors.
+void IAudio::Prop_Serialize() // FUNCTION: SHH 0x104b3420
+{
+	TScriptDef* pScriptDef = GetClassScriptDef();
+
+	mSound.Prop_Serialize(pScriptDef, 0);
+	pScriptDef->Prop_AddDrp("Trigger Type", (unsigned int&)m_triggerType, 0, g_pAudioTriggerTypeName, 2)->SetHelpText("How the audio is managed and triggered. zone triggered triggers when camera enters the same zone (usually only used for ambience), event triggered triggers when receiving a trigger event (music nearly always uses this)")->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddInstPtrList("Bounds", mBoundList, 10, 0);
 
 
+	pScriptDef->Prop_AddFlt("Fade-In Duration", m_fFadeInTime, 0, -1e38f, 1e38f);
+	pScriptDef->Prop_AddDrp("Fade-In Type", m_FadeInType, 0, g_FadeTypeNameList, 2);
+	pScriptDef->Prop_AddFlt("Fade-Out Duration", m_fFadeOutTime, 0, -1e38f, 1e38f);
+	pScriptDef->Prop_AddDrp("Fade-Out Type", m_FadeOutType, 0, g_FadeTypeNameList, 2);
+
+	pScriptDef->Prop_AddFlt("Volume", m_fVolume, 0, 0.0f, 1.0f)->SetHelpText("An attenuation parameter for this IAudio object.  1.0 plays the sound at normal volume and 0.0 plays it silently.");
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IObject::Prop_Serialize();
+}
 
 
 void IAudio::Trigger() // FUNCTION: SHH 0x104b3590
@@ -199,108 +199,111 @@ void IAudio::UnGhost() // FUNCTION: SHH 0x104b3730
 
 
 
-// STUB: SHH 0x104b3750 // Recover editor drawing and audio-bound traversal.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x104b39f0 // Recover the bound-trigger state changes and sound updates.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x104b3b40 // Recover the formatted audio state display.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x104b3c20 // Recover the editor link and bound instance insertion.
-
-
-
-
-
-
-
-
-
+void IAudio::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x104b3750 // 663/663 bytes; retail frame is 0x70 vs ours 0x74 (4-byte gap before first At(i)).
+{
+	dList.Add(new TInstRenderDataSprite(m_soundCategory, 32.0f));
+	if (m_triggerType == ATT_BOUND_TRIGGERED)
+	{
+		for (unsigned int i = 0; i < mBoundList.Length(); ++i)
+		{
+			if (mBoundList.At(i) != NULL)
+			{
+				dList.Add(new TInstRenderDataLink(this, mBoundList.At(i), TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+			}
+		}
+	}
+	mSound.SlayEd_QueryDrawInfo(dList);
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}
+
+
+
+
+
+
+
+
+
+void IAudio::UpdateTriggers(float fElapsed) // FUNCTION: SHH 0x104b39f0
+{
+	if (m_bIsTriggered && mSound.IsStopped())
+		UnTrigger();
+
+	if (m_triggerType != ATT_EVENT_TRIGGERED && !m_bDisabled)
+	{
+		bool bTrigger = false;
+		switch (m_triggerType)
+		{
+		case ATT_BOUND_TRIGGERED:
+			for (unsigned int i = 0; i < mAudioBoundList.Length(); ++i)
+			{
+				if (IAudioManager::GetSingleton()->IsBoundTriggered(mAudioBoundList.At(i).GetPtr()))
+				{
+					bTrigger = true;
+					break;
+				}
+			}
+			break;
+		}
+
+		if (bTrigger != m_bLastTriggerState && mSound.IsValid())
+		{
+			if (bTrigger)
+			{
+				Trigger();
+			}
+			else
+			{
+				UnTrigger();
+			}
+			m_bLastTriggerState = bTrigger;
+		}
+	}
+}
+
+
+
+
+
+
+
+
+void IAudio::DisplayDebugInfo() // FUNCTION: SHH 0x104b3b40
+{
+	if (mSound.IsValid())
+	{
+		switch (m_triggerType)
+		{
+		case ATT_BOUND_TRIGGERED:
+			for (unsigned int i = 0; i < mBoundList.Length(); ++i)
+			{
+				if (mBoundList.At(i) != NULL)
+				{
+					IAudioBound* pAudioBound = rtti_cast<IAudioBound>(mBoundList.At(i).GetPtr());
+					if (pAudioBound)
+					{
+						pAudioBound->DisplayDebugInfo();
+					}
+				}
+			}
+			break;
+		}
+	}
+}
+
+
+
+void IAudio::SlayEd_Link(IInstance* pInstance) // FUNCTION: SHH 0x104b3c20
+{
+	IAudioBound* pAudioBound = rtti_cast<IAudioBound>(pInstance);
+	if (pAudioBound)
+	{
+		if (!mBoundList.Contains(pAudioBound))
+		{
+			mBoundList.Add(pAudioBound);
+		}
+	}
+}
 
 
 

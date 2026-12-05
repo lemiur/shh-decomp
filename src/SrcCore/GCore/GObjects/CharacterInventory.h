@@ -54,7 +54,7 @@ struct TCharacterInventory
 	void Clear(); // characterinventory.cpp:39
 	void PickupDeleted(IPickup* pPickup); // characterinventory.cpp:388
 	void FadeControlled(bool bState); // characterinventory.cpp:935
-	bool DroppingAll(); // characterinventory.h:77
+	bool DroppingAll() { return m_bDroppingAll; } // characterinventory.h:77
 	IPickup* ItemMatchesWearAttachmentOfWornItem(IPickup* pPickup, IPickup* pIgnoreItem); // characterinventory.cpp:768
 	virtual IPickup* FindKey(const TIDString& strKey); // vtbl slot 16, characterinventory.cpp:1193
 	virtual void Remove(IPickup* pPickup); // vtbl slot 17, characterinventory.cpp:206

@@ -11,19 +11,62 @@
 #include "GPhysicsInterface.h"
 #include "../THavokRagdollManager.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "GO.h"
+#include "GWatchState.h"
+#include "IMessenger.h"
+#include "IPickup.h"
+#include "ICharacter.h"
+#include "../../../Slayer/Standard/StdTime.h"
+
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 INSTANCE_IMPLEMENT(IAnimatedMesh, IMesh) // FUNCTION: SHH 0x1034b550 // FUNCTION: SHH 0x1034b560 // FUNCTION: SHH 0x1034b570 // FUNCTION: SHH 0x1034b580 // FUNCTION: SHH 0x1034b590
+
+TArray<TString> IAnimatedMesh::m_dSequenceList; // GLOBAL: SHH 0x11a950fc
+
+
+
+
+
+
+
+
+
+
+
+
+
+IAnimatedMesh::IAnimatedMesh() // FUNCTION: SHH 0x1034b5d0
+	: m_bTickSkelWhenOutOfFrustrum(true)
+	, m_bTickSkelWhenOutOfDistance(true)
+	, m_fAnimationLimitDistance(1e19f)
+	, m_bForceCollisionToUpdate(false)
+{
+	mesh.m_file.SetPath("");
+	managerFlags |= 0x800080;
+	m_fTickDuringStreamedCinematic = true;
+	m_myClass = PHYSICS_CLASS_KEYFRAMED;
+	m_dSequenceList.Add("None");
+	m_dSequenceList.Add("[Advance on trigger]");
+}
+
+
+
+
 
 IAnimatedMesh::~IAnimatedMesh() // FUNCTION: SHH 0x1034b710
 {
 }
 
-void IAnimatedMesh::RefreshSequenceList() // FUNCTION: SHH 0x1034b7a0 // Awaiting comparison of the temporary strings and unwind handlers.
+
+void IAnimatedMesh::RefreshSequenceList() // FUNCTION: SHH 0x1034b7a0
 {
 	m_dSequenceList.Clear();
 	m_dSequenceList.Add("None");
 	m_dSequenceList.Add("[Advance on trigger]");
+
 	m_SequenceManager.GetSequenceNames(m_dSequenceList);
 }
+
 
 void IAnimatedMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1034b850
 {
@@ -31,22 +74,69 @@ void IAnimatedMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUN
 	RefreshSequenceList();
 }
 
+
+
+
+
+void IAnimatedMesh::Prop_Serialize() // FUNCTION: SHH 0x1034b880
+{
+	IMesh::Prop_Serialize();
+	TScriptDef* pDef = GetScriptDef();
+	TProperty* pProperty = NULL;
+
+	pProperty = pDef->Prop_AddGrpList_("Hit Reactions", m_dHitReactions, 256, 0, __FILE__, __LINE__);
+	pProperty->nSlayEdPropType = 2;
+	pProperty->SetHelpText("List of hit reactions.");
+
+	pProperty = pDef->Prop_AddGrp_("Sequence Manager", m_SequenceManager, 0, __FILE__, __LINE__);
+	pProperty->nSlayEdPropType = 2;
+	pProperty->SetHelpText("Specify sequences and the order they will play here.");
+
+	pProperty = pDef->Prop_AddBool("Tick outside frustrum", m_bTickSkelWhenOutOfFrustrum, 0);
+	pProperty->SetHelpText("Does this animated mesh tick the havok skeleton when outside the camera frustrum.");
+
+	pProperty = pDef->Prop_AddBool("Tick outside distance", m_bTickSkelWhenOutOfDistance, 0);
+	pProperty->SetHelpText("Does this animated mesh tick the havok skeleton when beyond a distance from the camera.");
+
+	pProperty = pDef->Prop_AddFlt("Tick Distance", m_fAnimationLimitDistance, 0, 0.0f, 1e19f);
+	pProperty->SetHelpText("distance from the camera beyond which this object stops ticking the havok skeleton.");
+
+	pProperty = pDef->Prop_AddBool("Needs Ragdoll Physics", m_bForceCollisionToUpdate, 0);
+	pProperty->SetHelpText("if this is set to true then the physics will update with the animation");
+}
+
+
+
+
+
 bool IAnimatedMesh::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x1034ba80
 {
 	IObject::SerializePersistentData(aArchive);
+
 	m_SequenceManager.SerializePersistentData(aArchive);
+
 	return aArchive.errorMessage == 0;
 }
+
+
+
+
 
 void IAnimatedMesh::PreCache() // FUNCTION: SHH 0x1034bac0
 {
 	IMesh::PreCache();
+
 	m_SequenceManager.PreCache();
 }
+
+
+
+
 
 bool IAnimatedMesh::Init() // STUB: SHH 0x1034baf0 // Retail reserves four more frame bytes around the blend-shape flag call.
 {
 	Mem_PushCategory("AnimatedMesh", MEMORYGROUP_ENVIRONMENT_ART);
+
 	if (!IMesh::Init())
 	{
 		Mem_PopCategory("AnimatedMesh");
@@ -56,31 +146,65 @@ bool IAnimatedMesh::Init() // STUB: SHH 0x1034baf0 // Retail reserves four more 
 	if (m_pMesh)
 	{
 		m_SequenceManager.Init(this, m_pMesh);
+
 		if (m_pMesh->m_pModel.IsResourceValid())
 			m_pMesh->m_pModel->VisualHint_SetDisableBlendShapeFade(true);
 	}
 
+
+
+
+
+
+
+
+
 	Mem_PopCategory("AnimatedMesh");
+
 	return true;
 }
+
+
+
+
+
 
 void IAnimatedMesh::InitInLevel() // FUNCTION: SHH 0x1034bbc0
 {
 	IObject::InitInLevel();
+
+
 	m_fAnimationLimitDistance = (float)((double)m_fAnimationLimitDistance * (double)m_fAnimationLimitDistance);
 }
 
-float IAnimatedMesh::GetRadius() // STUB: SHH 0x1034bc00
+
+
+
+
+
+float IAnimatedMesh::GetRadius() // FUNCTION: SHH 0x1034bc00
 {
 	TBoundBox bound;
 	Phys_GetAABB(bound);
-	return (bound.m_vMax - bound.m_vMin).Length() * 0.5;
+
+	return bound.GetRadius();
 }
+
+
+
+
+
 
 void IAnimatedMesh::PostLoadMesh() // FUNCTION: SHH 0x1034bc50
 {
 	IMesh::PostLoadMesh();
 }
+
+
+
+
+
+
 
 void IAnimatedMesh::InitBounds() // FUNCTION: SHH 0x1034bc70
 {
@@ -93,30 +217,91 @@ void IAnimatedMesh::InitBounds() // FUNCTION: SHH 0x1034bc70
 		IMesh::InitBounds();
 }
 
+
+
+
+
+
+void IAnimatedMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1034bd00
+{
+	m_SequenceManager.Tick(params.elapsed);
+
+	bool bOutsideFrustrum = false;
+	if (!m_bTickSkelWhenOutOfFrustrum)
+		bOutsideFrustrum = !TGO::InViewFrustum(Mtx_GetPosition(), GetRadius());
+
+	bool bOutsideDistance = false;
+	if (!m_bTickSkelWhenOutOfDistance)
+		bOutsideDistance = (TGO::GetCamera()->Mtx_GetPosition() - Mtx_GetPosition()).LengthSquared() > m_fAnimationLimitDistance;
+
+	TGMAnimMesh* pAnimMesh = rtti_cast<TGMAnimMesh>(m_pMesh);
+	if (pAnimMesh)
+	{
+		if (bOutsideDistance || bOutsideFrustrum)
+			pAnimMesh->SetSkeletalUpdateSkip(true);
+		else
+			pAnimMesh->SetSkeletalUpdateSkip(false);
+	}
+
+	TQuat qRotation;
+	TVector vTranslation;
+	m_pMesh->ComputeAccumulatedMatrixDelta(qRotation, vTranslation, Mtx_GetWorld(), params.elapsed);
+	vTranslation *= Render_GetScale();
+
+	TMatrix4 m4Delta;
+	qRotation.MakeMatrix(m4Delta);
+	m4Delta.SetTranslation(vTranslation);
+
+	Mtx_SetWorld(m4Delta * Mtx_GetWorld(), true);
+
+
+	IMesh::Tick(params);
+}
+
+
+
 void IAnimatedMesh::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x1034bff0
 {
 	TGMAnimMesh* pAnimMesh = rtti_cast<TGMAnimMesh>(m_pMesh);
 	if (pAnimMesh)
-	{
 		pAnimMesh->SetDirty();
-	}
 	IMesh::Mtx_SetWorld(input, bUpdateRigidBodies);
 }
+
+
+
+
 
 void IAnimatedMesh::Trigger() // FUNCTION: SHH 0x1034c040
 {
 	m_SequenceManager.StartAnimation();
 }
 
+
+
+
+
+
 void IAnimatedMesh::UnTrigger() // FUNCTION: SHH 0x1034c060
 {
 	m_SequenceManager.StopAnimation();
 }
 
+
+
+
+
+
 void IAnimatedMesh::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) // FUNCTION: SHH 0x1034c080
 {
 	IMesh::GetAsTarget(aProspect, pTriggerer, aTransform);
-}
+}       
+
+
+
+
+
+
 
 TGameFacialAnimation* IAnimatedMesh::GetFA() // FUNCTION: SHH 0x1034c0b0
 {
@@ -128,8 +313,69 @@ TGameFacialAnimation* IAnimatedMesh::GetFA() // FUNCTION: SHH 0x1034c0b0
 			return &pAnimMesh->m_facialAnimation;
 		}
 	}
+
 	return 0;
 }
+
+
+
+
+
+bool IAnimatedMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1034c0f0
+{
+	IMesh::GetDebugWatchInfo(dList, mode, worldOrigin);
+
+
+
+	if (m_SequenceManager.m_dSequences.Length())
+	{
+		const TMesh_Sequence& Seq = m_SequenceManager.GetCurrentSequence();
+		for (int i = 0, Count = m_pMesh->GetNumAnimations(); i < Count; ++i)
+		{
+			TResource<HavokAnimationAPI::THavokAnimData> hAnim = m_pMesh->GetAnimation(i);
+			dList.Add(TWatchText(TString("Animation: %s, [%.2f, %.2f], Speed %.2f",
+				TAnimationAPI::Anim_GetName(hAnim),
+				m_pMesh->GetAnimationTime(i) * TTickTime::m_tps,
+				TAnimationAPI::Anim_GetLength(hAnim) * TTickTime::m_tps,
+				Seq.m_Speed),
+				TColor(255, 255, 255, 0)));
+		}
+	}
+	else
+	{
+		dList.Add(TWatchText(TString("No anims in sequence manager"), TColor(255, 255, 255, 0)));
+	}
+
+
+
+	return true;
+}
+
+
+
+
+
+void IAnimatedMesh::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: SHH 0x1034c340
+{
+	static TIDString Message_StartAnimation = TIDStringLiteral("StartAnimation");
+	if (Message_StartAnimation == pMessage->m_tag)
+	{
+		m_SequenceManager.StartAnimation();
+	}
+	else
+	{
+		static TIDString Message_StopAnimation = TIDStringLiteral("StopAnimation");
+		if (Message_StopAnimation == pMessage->m_tag)
+		{
+			m_SequenceManager.StopAnimation();
+		}
+	}
+}
+
+
+
+
+
 
 void IAnimatedMesh::QueryMessages(TArray<TString>& dMessageList) // FUNCTION: SHH 0x1034c530
 {
@@ -137,18 +383,65 @@ void IAnimatedMesh::QueryMessages(TArray<TString>& dMessageList) // FUNCTION: SH
 	dMessageList.Add("StopAnimation");
 }
 
-void IAnimatedMesh::PlaySequence(const TString& sequenceName) // STUB: SHH 0x1034c5c0 // Retail places the At() temporary above the inlined operator== locals.
+
+void IAnimatedMesh::PlaySequence(const TString& sequenceName) // FUNCTION: SHH 0x1034c5c0
 {
-	for (int i = 0, nSequences = m_SequenceManager.m_dSequences.Length(); i < nSequences; i++)
+	for (int i = 0, listLength = m_SequenceManager.m_dSequences.Length(); i < listLength; ++i)
 	{
-		if (sequenceName == m_SequenceManager.m_dSequences.At(i).m_SequenceName)
-			m_SequenceManager.Trans(m_SequenceManager.m_dSequences.At(i).m_SequenceName, 0, 0, 0.0f, false);
+		if (sequenceName == m_SequenceManager.m_dSequences[i].m_SequenceName)
+		{
+			m_SequenceManager.Trans(m_SequenceManager.m_dSequences[i].m_SequenceName, 0, 0, 0.0f, false);
+		}
 	}
 }
+
+
+
+
+
+void IAnimatedMesh::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x1034c690
+{
+	IMesh::Event_TakeDamage(params);
+
+
+	if (params.m_healthAfter->isDead == true)
+		return;
+
+	for (int i = 0, listLength = m_dHitReactions.Length(); i < listLength; ++i)
+	{
+		if (m_dHitReactions[i].m_ObjectName == params.m_pAttacker->GetName())
+		{
+			if (m_dHitReactions[i].m_CharacterSequence.Length())
+			{
+				IPickup* pPickup = rtti_cast<IPickup>(params.m_pAttacker);
+				if (pPickup)
+				{
+					ICharacter* pCharacter = rtti_cast<ICharacter>(pPickup->Owner());
+					if (pCharacter)
+					{
+						if (!pCharacter->IsInSequence(TIDString(m_dHitReactions[i].m_CharacterSequence)))
+							continue;
+					}
+				}
+			}
+
+			PlaySequence(m_dHitReactions[i].m_SequenceName);
+
+			if (m_dHitReactions[i].m_bRemoveWhenPlayed == true)
+			{
+				m_dHitReactions.Remove(i);
+			}
+
+			break;
+		}
+	}
+}
+
 
 void IAnimatedMesh::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x1034c890
 {
 }
+
 
 void IAnimatedMesh::Event_CineStart(IStreamedCinematicManager* pStrmCinMgr) // FUNCTION: SHH 0x1034c8a0
 {
@@ -156,26 +449,186 @@ void IAnimatedMesh::Event_CineStart(IStreamedCinematicManager* pStrmCinMgr) // F
 	IMesh::Event_CineStart(pStrmCinMgr);
 }
 
+
 void IAnimatedMesh::Event_CineEnd() // FUNCTION: SHH 0x1034c8d0
 {
 	IMesh::Event_CineEnd();
 }
+
+
+
+void IAnimatedMesh::RemoveHighlight() // STUB: SHH 0x1034c8f0 // Retail reserves 0x30 more frame bytes (likely declined-inline slots); instructions are identical.
+{
+	unsigned short meshIDX = 0xFFFF;
+
+
+	if (!Mesh() || Mesh()->m_pModel == NULL || !Mesh()->m_pModel.IsResourceValid())
+		return;
+
+	Mesh()->m_pModel->GetMesh(TIDStringLiteral("Glow"), meshIDX);
+
+	if (meshIDX != 0xFFFF)
+	{
+		TRndRenderable* pMesh = NULL;
+
+		pMesh = Mesh()->m_pModel->GetMesh(meshIDX);
+
+		if (pMesh)
+		{
+			pMesh->SetGhostingStateFlag();
+		}
+	}
+}
+
+
+
+
+TMesh_Sequence::TMesh_Sequence() : m_Tween(3), m_Skip(0), m_LoopAmount(1), m_LoopCounter(0), m_AnimationIndex(-1), m_AnimationTime(0.0f), m_AnimationLength(0.0f), m_Speed(1.0f), m_pManager(NULL), m_pTriggerOnStart(NULL), m_pTriggerOnLoop(NULL), m_pTriggerOnStartOnce(NULL), m_pTriggerOnLoopOnce(NULL), m_RandomStartFrame(false) // FUNCTION: SHH 0x1034ca60
+{
+}
+
+
+
+
+void TMesh_Sequence::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1034cb90
+{
+	TProperty* pProp = NULL;
+
+	pProp = pScriptDef->Prop_AddRes("Animation", "animation\\", "animation\\", ".hka", m_AnimationName, 0);
+	pProp->nSlayEdPropType = 2;
+
+	pProp = pScriptDef->Prop_AddStr("SequenceName", m_SequenceName, 0);
+	pProp->SetHelpText("The name of the sequence for lookup purposes.");
+
+	pProp = pScriptDef->Prop_AddDynDrpStr("Next Sequence Name", m_NextSequenceName, 0, IAnimatedMesh::m_dSequenceList);
+	pProp->SetHelpText("The name of the next sequence to play after this one.");
+
+	pScriptDef->Prop_AddInt("Tween", m_Tween, 0, INT_MIN, INT_MAX);
+	pScriptDef->Prop_AddInt("Skip", m_Skip, 0, INT_MIN, INT_MAX);
+	pScriptDef->Prop_AddFlt("Speed", m_Speed, 0, -1.0e38f, 1.0e38f);
+
+	pProp = pScriptDef->Prop_AddInt("Loop Amount", m_LoopAmount, 0, INT_MIN, INT_MAX);
+	pProp->SetHelpText("The number of times the animation will loop. 0 means infinite.");
+
+	pProp = pScriptDef->Prop_AddBool("Random Start Frame", m_RandomStartFrame, 0);
+	pProp->SetHelpText("When TRUE a random start frame is chosen between the first and last frame of the animation.");
+
+	pProp = pScriptDef->Prop_AddInstPtr("Trigger On Start", m_pTriggerOnStart, 0);
+
+	pProp = pScriptDef->Prop_AddInstPtr("Trigger On Loop", m_pTriggerOnLoop, 0);
+	pProp->SetHelpText("This trigger is sent each time the sequence loops or ends.");
+
+	pProp = pScriptDef->Prop_AddInstPtr("Trigger On Start Once", m_pTriggerOnStartOnce, 0);
+
+	pProp = pScriptDef->Prop_AddInstPtr("Trigger On Loop Once", m_pTriggerOnLoopOnce, 0);
+	pProp->SetHelpText("This trigger is sent when the sequence loops or ends. It is sent only once.");
+}
+
+
+
+
 
 void TMesh_Sequence::SerializePersistentData(TArchive& archive) // FUNCTION: SHH 0x1034cdc0
 {
 	archive << m_AnimationTime;
 }
 
-TMesh_SequenceManager::TMesh_SequenceManager() // FUNCTION: SHH 0x1034d240 // Awaiting comparison of the constructor unwind handler.
-	: m_pOwner(0)
-	, m_pMesh(0)
-	, m_CurrentSequenceIndex(0)
-	, m_IsAnimating(false)
-	, m_StartAnimating(true)
+
+
+
+
+void TMesh_Sequence::OnStart() // FUNCTION: SHH 0x1034cdf0
+{
+	if (m_pTriggerOnStart)
+		m_pManager->m_pOwner->SendTrigger(m_pTriggerOnStart, false);
+
+	if (m_pTriggerOnStartOnce)
+	{
+		m_pManager->m_pOwner->SendTrigger(m_pTriggerOnStartOnce, false);
+		m_pTriggerOnStartOnce = NULL;
+	}
+}
+
+
+
+
+void TMesh_Sequence::OnLoop() // FUNCTION: SHH 0x1034ced0
+{
+	if (m_pTriggerOnLoop)
+		m_pManager->m_pOwner->SendTrigger(m_pTriggerOnLoop, false);
+
+	if (m_pTriggerOnLoopOnce)
+	{
+		m_pManager->m_pOwner->SendTrigger(m_pTriggerOnLoopOnce, false);
+		m_pTriggerOnLoopOnce = NULL;
+	}
+}
+
+
+
+
+void TMesh_Sequence::PreCache() // FUNCTION: SHH 0x1034cfb0
+{
+	IEngine()->Res()->PreCache(m_AnimationName, RESOURCETYPE_SKELETON_ANIM, 0);
+}
+
+
+
+
+void TMesh_Sequence::Init(TMesh_SequenceManager* pManager) // STUB: SHH 0x1034d020 // Retail stores m_AnimationHandle.m_pResBase before ~TIDString without the inline return-value temp.
+{
+	m_AnimationHandle.m_pResBase = IEngine()->Res()->GetResource(m_AnimationName, RESOURCETYPE_SKELETON_ANIM);
+	IEngine()->Res()->Lock(m_AnimationHandle.m_pResBase, NULL);
+
+	if (m_AnimationHandle.IsPtrValid())
+		Warning(WARNING_LevelDesign, TString("Missing animation %s for Mesh Sequence %s", *m_AnimationName, *m_SequenceName));
+
+
+	m_AnimationLength = TAnimationAPI::Anim_GetLength(m_AnimationHandle);
+	m_pManager = pManager;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TMesh_SequenceManager::TMesh_SequenceManager() : m_pOwner(0), m_pMesh(0), m_CurrentSequenceIndex(0), m_IsAnimating(false), m_StartAnimating(true) // FUNCTION: SHH 0x1034d240
 {
 }
 
-void TMesh_SequenceManager::SerializePersistentData(TArchive& archive) // FUNCTION: SHH 0x1034d380 // Awaiting comparison of the loop and archive calls.
+
+
+
+
+void TMesh_SequenceManager::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1034d2c0
+{
+	TProperty* pProp = NULL;
+
+	pProp = pScriptDef->Prop_AddBool("Start Animating", m_StartAnimating, 0);
+	pProp->SetHelpText("If TRUE, the animation starts after load.");
+
+	pProp = pScriptDef->Prop_AddDynDrpStr("First Sequence Name", m_FirstSequenceName, 0, IAnimatedMesh::m_dSequenceList);
+	pProp->SetHelpText("Used if 'Start Animating' is set to true.  The name of the first sequence to play.");
+
+	pProp = pScriptDef->Prop_AddGrpList_("Sequences", m_dSequences, 0x100, 0, __FILE__, __LINE__);
+	pProp->SetHelpText("List of sequences.");
+}
+
+
+
+
+void TMesh_SequenceManager::SerializePersistentData(TArchive& archive) // FUNCTION: SHH 0x1034d380
 {
 	archive << m_CurrentSequenceIndex;
 	archive << m_FirstSequenceName;
@@ -185,6 +638,11 @@ void TMesh_SequenceManager::SerializePersistentData(TArchive& archive) // FUNCTI
 	}
 }
 
+
+
+
+
+
 void TMesh_SequenceManager::PreCache() // FUNCTION: SHH 0x1034d400
 {
 	for (int i = 0, nSequences = m_dSequences.Length(); i < nSequences; ++i)
@@ -192,6 +650,160 @@ void TMesh_SequenceManager::PreCache() // FUNCTION: SHH 0x1034d400
 		m_dSequences[i].PreCache();
 	}
 }
+
+
+
+void TMesh_SequenceManager::Init(IAnimatedMesh* pOwner, TGMMesh* pMesh) // FUNCTION: SHH 0x1034d450
+{
+	ASSERT(pOwner && pMesh);
+
+	m_pOwner = pOwner;
+	m_pMesh = pMesh;
+
+	TGMAnimMesh* pAnimMesh = rtti_cast<TGMAnimMesh>(m_pMesh);
+	if (pAnimMesh)
+	{
+		pAnimMesh->RegisterBoneGroup(0x12, "mouth_blendshapes");
+	}
+
+	for (int i = 0, listLength = m_dSequences.Length(); i < listLength; ++i)
+	{
+		m_dSequences[i].Init(this);
+	}
+
+	if (m_CurrentSequenceIndex)
+	{
+		InitStartingPosition();
+	}
+
+	if (m_StartAnimating)
+	{
+		StartAnimation();
+	}
+}
+
+
+void TMesh_SequenceManager::InitStartingPosition() // FUNCTION: SHH 0x1034d530
+{
+	TMesh_Sequence& LastSequence = m_dSequences[m_CurrentSequenceIndex - 1];
+
+	if (LastSequence.m_NextSequenceName == TString("[Advance on trigger]"))
+	{
+		if (m_pMesh)
+		{
+			m_pMesh->TweenToAnimation(0, LastSequence.m_AnimationHandle, 1.0f, 0.0f, LastSequence.m_AnimationLength, LastSequence.m_AnimationLength, true, 1.0f);
+
+			m_pOwner->SetManagerFlags(m_pOwner->managerFlags | MANAGERFLAG_UNK8);
+		}
+	}
+}
+
+
+
+
+
+
+
+void TMesh_SequenceManager::Tick(float elapsed) // FUNCTION: SHH 0x1034d620
+{
+	if (!m_IsAnimating)
+		return;
+
+	TMesh_Sequence& CurrentSequence = m_dSequences[m_CurrentSequenceIndex];
+
+	float NextTime = CurrentSequence.m_AnimationTime + elapsed * CurrentSequence.m_Speed;
+
+	const float& AnimLength = CurrentSequence.m_AnimationLength;
+
+	if (NextTime >= AnimLength)
+	{
+		CurrentSequence.OnLoop();
+
+
+		if (CurrentSequence.m_LoopAmount != 0)
+		{
+			CurrentSequence.m_LoopCounter--;
+
+			if (CurrentSequence.m_LoopCounter <= 0)
+			{
+				if (CurrentSequence.m_NextSequenceName != TString("None"))
+				{
+					if (CurrentSequence.m_NextSequenceName == TString("[Advance on trigger]"))
+					{
+						m_CurrentSequenceIndex++;
+						m_FirstSequenceName = m_dSequences[m_CurrentSequenceIndex].m_SequenceName;
+						StopAnimation();
+						return;
+					}
+					Trans(CurrentSequence.m_NextSequenceName, 0, 0, 0.0f, false);
+				}
+				return;
+			}
+		}
+
+		while (NextTime >= AnimLength)
+			NextTime -= AnimLength;
+	}
+
+	CurrentSequence.m_AnimationTime = NextTime;
+
+	float TweenWeight = 1.0f;
+	if (CurrentSequence.m_AnimationTween > 0.0f)
+	{
+		CurrentSequence.m_AnimationTween -= elapsed;
+		TweenWeight = MClamp(1.0f - (CurrentSequence.m_AnimationTween / ((float)CurrentSequence.m_Tween * TTickTime::m_tickTime)), 0.0f, 1.0f);
+	}
+
+	if (m_pMesh)
+		m_pMesh->UpdateSlotAnimTime(0, NextTime * (float)TTickTime::m_tps, TweenWeight != 1.0f, TweenWeight, elapsed);
+}
+
+
+
+
+
+
+
+void TMesh_SequenceManager::Trans(const TString& sequenceName, int tween, int skip, float tweenAnimSpeed, bool allowTransToSelf) // FUNCTION: SHH 0x1034d980
+{
+	int sequenceIndex = GetIndexOfSequence(sequenceName);
+
+	if (sequenceIndex == -1)
+	{
+		StopAnimation();
+		return;
+	}
+
+	m_CurrentSequenceIndex = sequenceIndex;
+
+	TMesh_Sequence& Sequence = m_dSequences[sequenceIndex];
+
+	m_IsAnimating = true;
+
+	m_pOwner->SetManagerFlags(m_pOwner->managerFlags | MANAGERFLAG_UNK8);
+
+	Sequence.m_LoopCounter = Sequence.m_LoopAmount;
+	Sequence.m_AnimationTime = 0.0f;
+	Sequence.m_AnimationTween = (float)Sequence.m_Tween * TTickTime::m_tickTime;
+
+	float StartFrame = (float)Sequence.m_Skip;
+	if (Sequence.m_RandomStartFrame)
+		StartFrame = TGO::Rand(1.0f) * Sequence.m_AnimationLength * TTickTime::m_tickTime;
+
+	Sequence.OnStart();
+
+	int Slot = 0;
+
+	bool IsLooping = (Sequence.m_LoopAmount == 0 || Sequence.m_LoopAmount > 1);
+
+	if (m_pMesh)
+		m_pMesh->TweenToAnimation(Slot, Sequence.m_AnimationHandle, (float)Sequence.m_Tween, StartFrame, 0.0f, Sequence.m_AnimationLength, IsLooping, Sequence.m_Speed);
+}
+
+
+
+
+
 
 void TMesh_SequenceManager::StartAnimation() // FUNCTION: SHH 0x1034db00
 {
@@ -202,11 +814,18 @@ void TMesh_SequenceManager::StartAnimation() // FUNCTION: SHH 0x1034db00
 	Trans(m_FirstSequenceName, 0, 0, 0.0f, false);
 }
 
+
+
+
+
+
+
 void TMesh_SequenceManager::StopAnimation() // FUNCTION: SHH 0x1034db50
 {
 	m_IsAnimating = false;
 	m_pOwner->SetManagerFlags(m_pOwner->managerFlags & ~8);
 }
+
 
 void TMesh_SequenceManager::GetSequenceNames(TArray<TString>& dSequenceNameList) // FUNCTION: SHH 0x1034db80
 {
@@ -216,7 +835,11 @@ void TMesh_SequenceManager::GetSequenceNames(TArray<TString>& dSequenceNameList)
 	}
 }
 
-int TMesh_SequenceManager::GetIndexOfSequence(const TString& sequenceName) // FUNCTION: SHH 0x1034dbd0 // Awaiting comparison of the inlined string comparison.
+
+
+
+
+int TMesh_SequenceManager::GetIndexOfSequence(const TString& sequenceName) // FUNCTION: SHH 0x1034dbd0
 {
 	for (int i = 0, nSequences = m_dSequences.Length(); i < nSequences; ++i)
 	{
@@ -226,22 +849,43 @@ int TMesh_SequenceManager::GetIndexOfSequence(const TString& sequenceName) // FU
 	return -1;
 }
 
-// FUNCTION: SHH 0x1034e7d0 ?GetTypeInfo@IAnimatedMesh@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x1034e800 ?GetParentTypeInfo@IAnimatedMesh@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x1034e830 ?GetTypeName@IAnimatedMesh@@UAEPBDXZ
-// FUNCTION: SHH 0x1034e850 ?IsEditorType@IAnimatedMesh@@UBE_NXZ
-// FUNCTION: SHH 0x1034e860 ??_EIAnimatedMesh@@UAEPAXI@Z
-struct TArchive;
-struct TProperty;
-struct TRTTI;
+
+
+
+
+
+
+
+
 
 TMesh_HitReaction::TMesh_HitReaction() // FUNCTION: SHH 0x1034dc70
 {
 	m_bRemoveWhenPlayed = false;
 }
 
-struct TMesh_HitReaction;
-struct TMesh_Sequence;
+void TMesh_HitReaction::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1034dce0
+{
+	TProperty* pProp = NULL;
+
+	pProp = pScriptDef->Prop_AddStr("Object Name", m_ObjectName, 0);
+	pProp->SetHelpText("The name of the object hitting the mesh.");
+
+	pProp = pScriptDef->Prop_AddDynDrpStr("Sequence Name", m_SequenceName, 0, IAnimatedMesh::m_dSequenceList);
+	pProp->SetHelpText("The name of the sequence to play when this reaction occurs.");
+
+	pProp = pScriptDef->Prop_AddStr("Character Sequence Name", m_CharacterSequence, 0);
+	pProp->SetHelpText("The name of the sequence the character needs to be in.");
+
+	pProp = pScriptDef->Prop_AddBool("Remove When Played", m_bRemoveWhenPlayed, 0);
+	pProp->SetHelpText("Should this reaction be removed from the list when played once.");
+}
+
+// FUNCTION: SHH 0x1034e7d0 ?GetTypeInfo@IAnimatedMesh@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1034e800 ?GetParentTypeInfo@IAnimatedMesh@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1034e830 ?GetTypeName@IAnimatedMesh@@UAEPBDXZ
+// FUNCTION: SHH 0x1034e850 ?IsEditorType@IAnimatedMesh@@UBE_NXZ
+// FUNCTION: SHH 0x1034e860 ??_EIAnimatedMesh@@UAEPAXI@Z
+// FUNCTION: SHH 0x1034e8a0 ??1TMesh_SequenceManager@@QAE@XZ
 
 // FUNCTION: SHH 0x1034e910 ??0?$TArray@UTMesh_Sequence@@@@QAE@XZ
 // FUNCTION: SHH 0x1034e990 ??1?$TArray@UTMesh_Sequence@@@@UAE@XZ
@@ -404,7 +1048,7 @@ template void TArray<TMesh_Sequence>::MoveToNewBuffer();
 
 // FUNCTION: SHH 0x1034f3f0 ??$Prop_AddGrpList__@UTMesh_HitReaction@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTMesh_HitReaction@@@@FG0H@Z
 template TProperty* TPropertySystem::Prop_AddGrpList__<TMesh_HitReaction, TScriptDef>(const char*, TArray<TMesh_HitReaction>&, short, unsigned short, const char*, int);
-// FUNCTION: SHH 0x1034f730 ??$Prop_AddGrpList__@UTMesh_Sequence@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTMesh_Sequence@@@@FG0H@Z // Mixed retail include-path capitalization for property and array headers is unresolved.
+// FUNCTION: SHH 0x1034f730 ??$Prop_AddGrpList__@UTMesh_Sequence@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTMesh_Sequence@@@@FG0H@Z
 template TProperty* TPropertySystem::Prop_AddGrpList__<TMesh_Sequence, TScriptDef>(const char*, TArray<TMesh_Sequence>&, short, unsigned short, const char*, int);
 // FUNCTION: SHH 0x103511e0 ??_G?$TProperty_GroupList@UTMesh_HitReaction@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1034ef20 ??$rtti_cast@UTGMAnimMesh@@@@YAPAUTGMAnimMesh@@PAUTRTTI@@@Z
@@ -425,467 +1069,3 @@ template TGMAnimMesh* rtti_cast<TGMAnimMesh>(TRTTI*);
 // FUNCTION: SHH 0x103513d0 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMesh_HitReaction@@@@UTMesh_HitReaction@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10351410 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMesh_Sequence@@@@UTMesh_Sequence@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10352d00 ??_E?$TScriptDefTemplate@UIAnimatedMesh@@@@UAEPAXI@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-static inline TEInterface* IEngine()
-{
-	return IStandard->base.pIF;
-}
-
-
-
-
-TMesh_Sequence::TMesh_Sequence() : m_Tween(3), m_Skip(0), m_LoopAmount(1), m_LoopCounter(0), m_AnimationIndex(-1), m_AnimationTime(0.0f), m_AnimationLength(0.0f), m_Speed(1.0f), m_pManager(NULL), m_pTriggerOnStart(NULL), m_pTriggerOnLoop(NULL), m_pTriggerOnStartOnce(NULL), m_pTriggerOnLoopOnce(NULL), m_RandomStartFrame(false) // FUNCTION: SHH 0x1034ca60
-{
-}
-
-
-
-
-void TMesh_Sequence::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1034cb90
-{
-	TProperty* pProp = NULL;
-
-	pProp = pScriptDef->Prop_AddRes("Animation", "animation\\", "animation\\", ".hka", m_AnimationName, 0);
-	pProp->nSlayEdPropType = 2;
-
-	pProp = pScriptDef->Prop_AddStr("SequenceName", m_SequenceName, 0);
-	pProp->SetHelpText("The name of the sequence for lookup purposes.");
-
-	pProp = pScriptDef->Prop_AddDynDrpStr("Next Sequence Name", m_NextSequenceName, 0, IAnimatedMesh::m_dSequenceList);
-	pProp->SetHelpText("The name of the next sequence to play after this one.");
-
-	pScriptDef->Prop_AddInt("Tween", m_Tween, 0, INT_MIN, INT_MAX);
-	pScriptDef->Prop_AddInt("Skip", m_Skip, 0, INT_MIN, INT_MAX);
-	pScriptDef->Prop_AddFlt("Speed", m_Speed, 0, -1.0e38f, 1.0e38f);
-
-	pProp = pScriptDef->Prop_AddInt("Loop Amount", m_LoopAmount, 0, INT_MIN, INT_MAX);
-	pProp->SetHelpText("The number of times the animation will loop. 0 means infinite.");
-
-	pProp = pScriptDef->Prop_AddBool("Random Start Frame", m_RandomStartFrame, 0);
-	pProp->SetHelpText("When TRUE a random start frame is chosen between the first and last frame of the animation.");
-
-	pProp = pScriptDef->Prop_AddInstPtr("Trigger On Start", m_pTriggerOnStart, 0);
-
-	pProp = pScriptDef->Prop_AddInstPtr("Trigger On Loop", m_pTriggerOnLoop, 0);
-	pProp->SetHelpText("This trigger is sent each time the sequence loops or ends.");
-
-	pProp = pScriptDef->Prop_AddInstPtr("Trigger On Start Once", m_pTriggerOnStartOnce, 0);
-
-	pProp = pScriptDef->Prop_AddInstPtr("Trigger On Loop Once", m_pTriggerOnLoopOnce, 0);
-	pProp->SetHelpText("This trigger is sent when the sequence loops or ends. It is sent only once.");
-}
-
-
-
-
-
-
-
-
-
-
-
-
-void TMesh_Sequence::OnStart() // FUNCTION: SHH 0x1034cdf0
-{
-	if (m_pTriggerOnStart)
-		m_pManager->m_pOwner->SendTrigger(m_pTriggerOnStart, false);
-
-	if (m_pTriggerOnStartOnce)
-	{
-		m_pManager->m_pOwner->SendTrigger(m_pTriggerOnStartOnce, false);
-		m_pTriggerOnStartOnce = NULL;
-	}
-}
-
-
-
-
-void TMesh_Sequence::OnLoop() // FUNCTION: SHH 0x1034ced0
-{
-	if (m_pTriggerOnLoop)
-		m_pManager->m_pOwner->SendTrigger(m_pTriggerOnLoop, false);
-
-	if (m_pTriggerOnLoopOnce)
-	{
-		m_pManager->m_pOwner->SendTrigger(m_pTriggerOnLoopOnce, false);
-		m_pTriggerOnLoopOnce = NULL;
-	}
-}
-
-
-
-
-void TMesh_Sequence::PreCache() // STUB: SHH 0x1034cfb0 // Retail builds the filename before the resource-manager temps, as an implicit conversion would; the explicit temporary copies it and the bare TString is ambiguous.
-{
-	IEngine()->Res()->PreCache(TFileName(m_AnimationName, LOWERCASE), RESOURCETYPE_SKELETON_ANIM, 0);
-}
-
-
-
-
-void TMesh_Sequence::Init(TMesh_SequenceManager* pManager) // STUB: SHH 0x1034d020 // Retail evaluates the resource manager before the TIDString argument and ends the filename lifetime before Lock.
-{
-	TFileName fileName(m_AnimationName);
-	m_AnimationHandle.m_pResBase = IEngine()->Res()->GetResource(TIDString(fileName.GetFile(REMOVE_EXT)), RESOURCETYPE_SKELETON_ANIM);
-
-	IEngine()->Res()->Lock(m_AnimationHandle.m_pResBase, NULL);
-
-	if (m_AnimationHandle.IsPtrValid())
-		Warning(WARNING_LevelDesign, TString("Missing animation %s for Mesh Sequence %s", *m_AnimationName, *m_SequenceName));
-
-	m_AnimationLength = TAnimationAPI::Anim_GetLength(m_AnimationHandle);
-	m_pManager = pManager;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TMesh_SequenceManager::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1034d2c0
-{
-	TProperty* pProp = NULL;
-
-	pProp = pScriptDef->Prop_AddBool("Start Animating", m_StartAnimating, 0);
-	pProp->SetHelpText("If TRUE, the animation starts after load.");
-
-	pProp = pScriptDef->Prop_AddDynDrpStr("First Sequence Name", m_FirstSequenceName, 0, IAnimatedMesh::m_dSequenceList);
-	pProp->SetHelpText("Used if 'Start Animating' is set to true.  The name of the first sequence to play.");
-
-	pProp = pScriptDef->Prop_AddGrpList_("Sequences", m_dSequences, 0x100, 0, __FILE__, __LINE__);
-	pProp->SetHelpText("List of sequences.");
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TMesh_HitReaction::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1034dce0
-{
-	TProperty* pProp = NULL;
-
-	pProp = pScriptDef->Prop_AddStr("Object Name", m_ObjectName, 0);
-	pProp->SetHelpText("The name of the object hitting the mesh.");
-
-	pProp = pScriptDef->Prop_AddDynDrpStr("Sequence Name", m_SequenceName, 0, IAnimatedMesh::m_dSequenceList);
-	pProp->SetHelpText("The name of the sequence to play when this reaction occurs.");
-
-	pProp = pScriptDef->Prop_AddStr("Character Sequence Name", m_CharacterSequence, 0);
-	pProp->SetHelpText("The name of the sequence the character needs to be in.");
-
-	pProp = pScriptDef->Prop_AddBool("Remove When Played", m_bRemoveWhenPlayed, 0);
-	pProp->SetHelpText("Should this reaction be removed from the list when played once.");
-}

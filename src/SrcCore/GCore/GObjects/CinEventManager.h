@@ -64,7 +64,7 @@ private:
 
 struct TCinEventTreeSerializer
 {
-private:
+private: friend struct TCinEventManager;
 	static TCinEventTree* Lock(const TFileName& resource);
 	static void Destroy(TCinEventTree*);
 	static void CreatePropHandler();

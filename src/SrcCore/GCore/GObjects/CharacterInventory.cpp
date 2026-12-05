@@ -8,9 +8,9 @@
 
 #include "CharScriptImplement.h"
 TCharScript_Navigation::TRule_PutAwayTakeOutRule* FindPutAwayTakeOutRule(ICharacter* pCharacter, IPickup* pPickup);
-
-
-
+#include "ITriggerActivate.h"
+#include "StdBitField.h"
+#include "../../GScriptCore/ScriptCharacter.h"
 
 
 
@@ -125,18 +125,18 @@ IPickup* TCharacterInventory::FindByName(const TString& name) // FUNCTION: SHH 0
 
 
 
+int TCharacterInventory::FindItemCountByName(const TString& name) // FUNCTION: SHH 0x1050e540
+{
+	int ItemCount = 0;
 
+	for (int i = 0, Count = m_dItems.Length(); i < Count; i++)
+	{
+		if (TIDString(m_dItems[i]->GetName()) == TIDString(name))
+			ItemCount++;
+	}
 
-
-
-
-
-
-
-
-
-
-
+	return ItemCount;
+}
 
 
 
@@ -177,30 +177,30 @@ void TCharacterInventory::Add(IPickup* pPickup) // FUNCTION: SHH 0x1050e7c0
 	ASSERTMSG(m_dItems.Length()< 100, TErrorString("It appears that the inventory is getting filled up with a huge amount of items ( more than 100 ). This is probably a bug."));
 }
 
+TCharScript_Navigation::TRule_PutAwayTakeOutRule* FindPutAwayTakeOutRule(ICharacter* pCharacter, IPickup* pPickup) // FUNCTION: SHH 0x1050e8b0
+{
+	int numRules = pCharacter->pScriptData->nav.dRule_PutAwayTakeOutRule.Length();
+	bool bMatch = false;
+	for (int i = 0; i < numRules; i++)
+	{
+		TCharScript_Navigation::TRule_PutAwayTakeOutRule& rule = pCharacter->pScriptData->nav.dRule_PutAwayTakeOutRule[i];
 
+		if (!StrICmp(rule.m_pItemName, "LeftHand") && pPickup->GetHand() == 0)
+			bMatch = true;
+		if (!StrICmp(rule.m_pItemName, "RightHand") && pPickup->GetHand() == 1)
+			bMatch = true;
+		if (!StrICmp(rule.m_pItemName, "BothHands") && pPickup->GetHand() == 2)
+			bMatch = true;
 
+		if (bMatch || !StrICmp(rule.m_pItemName, pPickup->GetName()))
+			if (rule.m_requiredCategory.IsZero() || pCharacter->pState->IsCurCategory(rule.m_requiredCategory))
+			{
+				return &rule;
+			}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return NULL;
+}
 
 void TCharacterInventory::Remove(IPickup* pPickup) // FUNCTION: SHH 0x1050ea60
 {
@@ -291,59 +291,61 @@ bool TCharacterInventory::IsHeld(IPickup* pPickup) const // FUNCTION: SHH 0x1050
 
 
 
+void TCharacterInventory::Drop(IPickup* pPickup) // FUNCTION: SHH 0x1050ef20
+{
+	if (!pPickup)
+		return;
+
+	bool bWasWorn = pPickup->IsWorn();
+	const ICharacter* pOwner = pPickup->CharacterOwner(); // NOTE: dead store preserved from original
+
+	if (!pPickup->CanPlayerDrop() && m_pCharacter == TGO::GetPlayer())
+	{
+
+		if (pPickup->IsHeld() && !pPickup->IsWorn())
+			pPickup->SetDroppable(true);
+
+		if (!DroppingAll() || !pPickup->IsHeld() || pPickup->IsWorn())
+			return;
+	}
+
+	Remove(pPickup);
+
+	if (pPickup->Faded())
+		pPickup->FadeUp(2.5f, 0);
+
+	if (m_pHeldItem == pPickup)
+	{
+		m_pHeldItem = NULL;
+	}
+	else if (!bWasWorn)
+	{
+
+
+
+		TMatrix4 World(pPickup->Mtx_GetWorld());
+		World.rl = m_pCharacter->Mtx_GetPosition();
+		pPickup->Mtx_SetWorld(World, true);
+
+
+
+		pPickup->SetVisible(true);
+	}
+
+	pPickup->BeDropped();
 
 
 
 
+	if (pPickup == m_pRestoreItem)
+	{
+		m_pRestoreItem = NULL;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_pCharacter->UpdateCarryRule(15, false);
+	m_pCharacter->Event_HeldItemPutAway(pPickup);
+}
 
 void TCharacterInventory::DeleteAll() // FUNCTION: SHH 0x1050f150
 {
@@ -451,138 +453,136 @@ void TCharacterInventory::ToggleHeld(bool bSnap) // FUNCTION: SHH 0x1050f3c0
 }
 
 
-void TCharacterInventory::PackAll(bool bDropUnPackable) // STUB: SHH 0x1050f4d0 // Retail keeps a second held-item check and a 0x18-byte frame; ours is 0x14 with the Pack branch in another order.
+void TCharacterInventory::PackAll(bool bDropUnPackable) // FUNCTION: SHH 0x1050f4d0
 {
-	if (HeldItem())
+	if (!HeldItem()) return;
+
+
+	if (HeldItem() && (bDropUnPackable || HeldItem()->CanPack(m_pCharacter)))
+
+		Pack(HeldItem());
+}
+
+bool TCharacterInventory::Pack(IPickup* pPickup) // FUNCTION: SHH 0x1050f550
+{
+	ASSERTMSG(pPickup, TErrorString("Null pickup."));
+
+
+
+	IPickup* pHeldItem = m_pHeldItem;
+
+	pPickup->SetFadePercent(0.0f);
+
+
+	if (pHeldItem == pPickup && !pPickup->CanPack(m_pCharacter))
 	{
-
-		if (bDropUnPackable || HeldItem()->CanPack(m_pCharacter))
-
-			Pack(HeldItem());
+		Drop(pPickup);
+		return false;
 	}
+
+	if (pPickup->ExceedsMaximum(m_pCharacter))
+	{
+		if (pHeldItem == pPickup)
+			Drop(pPickup);
+		return false;
+	}
+
+	if (pPickup == pHeldItem && pPickup->MustStayInHand(m_pCharacter))
+	{
+		Drop(pPickup);
+		return false;
+	}
+
+	if (pPickup->CanEquip())
+	{
+		if (pHeldItem && !pHeldItem->CanPack(m_pCharacter))
+			Drop(pHeldItem);
+	}
+	else if (!pPickup->CanPack(m_pCharacter))
+	{
+		Drop(pPickup);
+		return false;
+	}
+
+	if (!m_dItems.Contains(pPickup))
+	{
+		if (!CanAdd(pPickup))
+			return false;
+
+		pPickup->SetOwner(m_pCharacter);
+
+		if (pHeldItem)
+		{
+			if (pHeldItem->HandlePickup(pPickup))
+			{
+				TGO::Object_Delete(pPickup);
+				return false;
+			}
+		}
+
+		for (int i = 0; i < m_dItems.Length(); ++i)
+		{
+			if (m_dItems[i]->HandlePickup(pPickup))
+			{
+				TGO::Object_Delete(pPickup);
+				return false;
+			}
+		}
+
+		Add(pPickup);
+	}
+
+	if (m_pHeldItem == pPickup)
+		m_pHeldItem = NULL;
+
+	if (pPickup->IsWearWhenPacked())
+		pPickup->BeWorn();
+	else
+		pPickup->Pack();
+
+	if (!m_lastHeldItem && pPickup->CanEquip())
+		m_lastHeldItem = pPickup->GetID();
+
+	if (m_pCharacter->Ghosted())
+		pPickup->Inventory_Ghost();
+
+	m_pCharacter->Event_HeldItemPutAway(pPickup);
+	return true;
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCharacterInventory::Equip(IPickup* pPickup, bool bSnapTween, bool UseSecondary) // FUNCTION: SHH 0x1050f910
+{
+	ASSERTMSG(pPickup, TErrorString("Null pickup."));
+
+	if (IsHeld(pPickup)) return;
+
+	if (!m_dItems.Contains(pPickup))
+		if (!CanAdd(pPickup) || !Pack(pPickup)) return;
+
+	if (!pPickup->IsWearingAcessory())
+	{
+		if (IsHeldItem_NeedRemove(pPickup) && !UseSecondary)
+		{
+			if (HeldItem()->CanPack(m_pCharacter))
+				Pack(HeldItem());
+			else
+				Drop(HeldItem());
+		}
+		if (!HeldItem())
+			m_pHeldItem = pPickup;
+	}
+
+	if (bSnapTween)
+		pPickup->SnapTween();
+
+	pPickup->BeHeld(m_pCharacter, true);
+
+	if (m_pCharacter->Ghosted())
+		pPickup->Inventory_Ghost();
+
+	m_lastHeldItem = pPickup->GetID();
+}
 
 
 
@@ -671,59 +671,55 @@ void TCharacterInventory::LayeredTakeOut(IPickup* pPickup) // FUNCTION: SHH 0x10
 		m_activeSequence = "Undefined";
 	}
 }
+void TCharacterInventory::LayeredPutAway() // FUNCTION: SHH 0x1050fdb0
+{
+	if (HeldItem())
+	{
+		if (!HeldItem()->CanPack(m_pCharacter) || ItemMatchesWearAttachmentOfWornItem(HeldItem(), m_pPendingItem))
+		{
+			Drop(HeldItem());
+			return;
+		}
 
+		TCharScript_Navigation::TRule_PutAwayTakeOutRule* pRule = FindPutAwayTakeOutRule(m_pCharacter, HeldItem());
 
+		if (pRule)
+		{ m_bActiveLayer = true;
+			m_activeSequence = pRule->m_pPutAwayAnim;
+		}
+		else
+		{ m_bActiveLayer = true;
+			m_activeSequence = "Undefined";
+		}
+	}
+}
+void TCharacterInventory::TakeOut(IPickup* pPickup, bool bInTransition, bool bSuperFast) // FUNCTION: SHH 0x1050fe90
+{
+	if (!bInTransition && PreventEquip())
+	{
+		m_bufferItem = pPickup->GetID();
+		m_bufferCommand = 2;
+		return;
+	}
 
+	if (!pPickup->CanEquip()) return;
 
+	m_pPendingItem = pPickup;
 
+	if (HeldItem())
+	{
+		if (ItemMatchesWearAttachmentOfWornItem(HeldItem(), pPickup) || HeldItem()->MustStayInHand(m_pCharacter) || !HeldItem()->CanPack(m_pCharacter))
+			Drop(HeldItem());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (!PlayAnim(pPickup, 2, bSuperFast, false))
+			FinishTakeOut();
+	}
+	else
+	{
+		if (!PlayAnim(pPickup, 2, bSuperFast, false))
+			FinishTakeOut();
+	}
+}
 
 
 
@@ -778,37 +774,38 @@ IPickup* TCharacterInventory::ItemMatchesWearAttachmentOfWornItem(IPickup* pPick
 	return NULL;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCharacterInventory::PutAway(IPickup* pPickup, bool bSuperFast, IPickup* pItemWeWillGrab) // FUNCTION: SHH 0x10510100
+{
+	if (HeldItem())
+	{
+		if (PreventEquip())
+		{
+			m_bufferItem = HeldItem()->GetID();
+			m_bufferCommand = 1;
+			return;
+		}
+		if (HeldItem()->MustStayInHand(m_pCharacter) || !HeldItem()->CanPack(m_pCharacter))
+		{
+			Drop(HeldItem());
+			FinishPutAway(false);
+			return;
+		}
+		if (pItemWeWillGrab && ItemMatchesWearAttachmentOfWornItem(HeldItem(), NULL))
+		{
+			Drop(HeldItem());
+			FinishPutAway(false);
+			return;
+		}
+		if (HeldItem()->ExceedsMaximum(m_pCharacter))
+		{
+			Drop(HeldItem());
+			FinishPutAway(false);
+			return;
+		}
+		if (!PlayAnim(HeldItem(), 1, bSuperFast, false))
+			FinishPutAway(false);
+	}
+}
 void TCharacterInventory::FinishPutAway(bool bInTransition) // FUNCTION: SHH 0x105102c0
 {
 	if (HeldItem())
@@ -819,101 +816,98 @@ void TCharacterInventory::FinishPutAway(bool bInTransition) // FUNCTION: SHH 0x1
 		ExecuteInteract();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCharacterInventory::InitiateInteract(const scripting::TSequence* pSequence, IObject* pTarget, IPickup* pPickup, ITriggerActivate* pTriggerActivate) // FUNCTION: SHH 0x10510330
+{
+	if (m_bActiveLayer)
+		return;
+
+	if (!m_pCharacter)
+		return;
+
+	if (m_pCharacter->m_health.isDead)
+		return;
+
+	if (m_pCharacter->m_script->m_scriptData->pState->IsCurCategory(1))
+		return;
+
+	if (m_pCharacter->m_script->GetCurrentState()->GetScore() == 8)
+		return;
+
+	m_pRestoreItem = NULL;
+	m_pPickupSequence = pSequence;
+	m_pTriggerActivate = pTriggerActivate;
+
+	IPickup* m_pRequireTakeOut = NULL;
+	if (m_pTriggerActivate)
+		m_pRequireTakeOut = m_pTriggerActivate->RequireTakeOut(m_pCharacter);
+
+	if (m_pRequireTakeOut)
+	{
+		m_bDoInteract = true;
+		if (m_pTriggerActivate && HeldItem())
+		{
+			if (HeldItem()->CanPack(m_pCharacter))
+				m_pTriggerActivate->RestoreItem(HeldItem());
+			else
+				Drop(HeldItem());
+		}
+		TakeOut(m_pRequireTakeOut, false, false);
+		return;
+	}
+
+	if (m_pTriggerActivate && !m_pTriggerActivate->FadeHeldItem(m_pCharacter))
+	{
+		ExecuteInteract();
+		return;
+	}
+
+	if (HeldItem())
+	{
+		if (false) // NOTE: disabled branch preserved from retail
+		{
+			Drop(HeldItem());
+			ExecuteInteract();
+		}
+		else
+		{
+			m_bDoInteract = true;
+
+			if (!pPickup)
+				m_pRestoreItem = HeldItem();
+
+			if (!pPickup)
+			{
+				ExecuteInteract();
+			}
+			else if (ToHand(pPickup))
+			{
+				PutAway(HeldItem(), !pTriggerActivate && !pPickup, pPickup);
+			}
+			else if (pPickup->ExceedsMaximum(m_pCharacter) && pPickup->GetTypeInfo() == HeldItem()->GetTypeInfo())
+			{
+				PutAway(HeldItem(), !pTriggerActivate && !pPickup, pPickup);
+			}
+			else if (pPickup->ForceInstantPack(m_pCharacter))
+			{
+				Grab(pPickup, true, false);
+				StopPendingChanges();
+			}
+			else
+			{
+				if (HeldItem()->CanInteractFade() &&
+					(pPickup->GetHand() == 2 || HeldItem()->GetHand() == 2 || HeldItem()->GetHand() == pPickup->GetHand()))
+				{
+					InitFadeDown();
+				}
+				ExecuteInteract();
+			}
+		}
+	}
+	else
+	{
+		ExecuteInteract();
+	}
+}
 
 
 
@@ -953,6 +947,30 @@ void TCharacterInventory::InitFadeDown() // FUNCTION: SHH 0x105107a0
 		HeldItem()->LockPosition(true);
 }
 
+void TCharacterInventory::ExecuteInteract() // FUNCTION: SHH 0x10510840
+{
+	m_bDoInteract = false;
+	if (m_pTriggerActivate)
+	{
+		m_pTriggerActivate->Start(m_pCharacter);
+	}
+	else if (!m_pPickupSequence)
+	{
+		return;
+	}
+	else
+	{
+		m_pCharacter->TriggerToSequence((scripting::TSequence*)m_pPickupSequence, 6.0f, 0, false, 1.0f);
+	}
+
+	if (m_pRestoreItem)
+	{
+		m_activeSequence = m_pPickupSequence ? m_pPickupSequence->GetName() : "";
+		m_animState = 2;
+	}
+
+	m_pPickupSequence = NULL;
+}
 
 
 
@@ -965,32 +983,14 @@ void TCharacterInventory::InitFadeDown() // FUNCTION: SHH 0x105107a0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TCharacterInventory::SetOwner(ICharacter* pCharacter) // STUB: SHH 0x10510900 // Retail reads the array element through a reference temp (0x18-byte frame); ours has one temp (0x14).
+void TCharacterInventory::SetOwner(ICharacter* pCharacter) // FUNCTION: SHH 0x10510900
 {
 	ASSERT(pCharacter);
 
 
 	m_pCharacter = pCharacter;
 
-	for (int i = 0; i < m_dItems.Length(); i++) m_dItems.At(i)->SetOwner(pCharacter);
+	for (int i = 0; i < m_dItems.Length(); i++) m_dItems[i]->SetOwner(pCharacter);
 
 }
 
@@ -1017,12 +1017,30 @@ void TCharacterInventory::Tick(float deltaTime) // FUNCTION: SHH 0x105109a0
 	{
 	}
 }
+void TCharacterInventory::InformLeavingSequence(const scripting::TSequence* pSequence) // FUNCTION: SHH 0x10510a50
+{
+	if (m_pCharacter->pState->IsCategory(pSequence, 7))
+	{
+		m_bDoInteract = false;
+		m_activeSequence = "";
+	}
 
+	if (HeldItem())
+		HeldItem()->Reset();
 
+	if (StrICmp(pSequence->GetName(), m_activeSequence.GetBufPtr()) != 0)
+		return;
 
+	if (m_bActiveLayer)
+		return;
 
+	m_activeSequence = "";
 
+	if (m_pCharacter->pState->IsCategory(m_pCharacter->pState->NextSequence(), 7))
+		return;
 
+	ProcessAnimState();
+}
 
 
 
@@ -1046,64 +1064,48 @@ void TCharacterInventory::Tick(float deltaTime) // FUNCTION: SHH 0x105109a0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCharacterInventory::ProcessAnimState() // FUNCTION: SHH 0x10510b70
+{
+	switch (m_animState)
+	{
+	case 1:
+		FinishPutAway(true);
+		break;
+	case 2:
+		if (m_pRestoreItem)
+		{
+			if (m_pRestoreItem == HeldItem())
+			{
+				if (!m_bFadeExternalControlled)
+					m_pRestoreItem->FadeUp(3.0f, 0);
+				HeldItem()->LockPosition(false);
+			}
+			else if (m_dItems.Contains(m_pRestoreItem))
+			{
+				TakeOut(m_pRestoreItem, true, true);
+			}
+			else
+			{
+				if (HeldItem())
+					Pack(HeldItem());
+				m_pRestoreItem->SetOwner(NULL);
+				Grab(m_pRestoreItem, false, false);
+				Equip(m_pRestoreItem, false, false);
+				m_pRestoreItem->FadeDown(-1.0f);
+				m_pRestoreItem->FadeUp(1.0f, 0);
+			}
+			m_pRestoreItem = NULL;
+		}
+		else
+		{
+			FinishTakeOut();
+		}
+		break;
+	default:
+		ASSERT(FALSE);
+		break;
+	}
+}
 
 
 
@@ -1122,6 +1124,24 @@ void TCharacterInventory::Execute_PutAway() // FUNCTION: SHH 0x10510db0
 }
 
 
+bool TCharacterInventory::PlayAnim(IPickup* pPickup, int type, bool bSuperFast, bool bLayer) // FUNCTION: SHH 0x10510df0
+{
+	ASSERTMSG(pPickup, TErrorString("Pickup is NULL."));
+
+	if (type == 2 && !m_dItems.Contains(pPickup))
+	{
+		pPickup->FadeUp(3.0f, 0);
+		pPickup->SetOwner(NULL);
+		Grab(pPickup, false, false);
+		m_pPendingItem = NULL;
+		return true;
+	}
+
+	m_animState = type;
+
+	m_activeSequence = "";
+
+	TCharScript_Navigation::TRule_PutAwayTakeOutRule* rule = FindPutAwayTakeOutRule(m_pCharacter, pPickup);
 
 
 
@@ -1133,49 +1153,29 @@ void TCharacterInventory::Execute_PutAway() // FUNCTION: SHH 0x10510db0
 
 
 
+	switch (type)
+	{
+	case 2:
+		pPickup->Event_TakeOut();
+		break;
+	case 1:
+		pPickup->Event_PutAway();
+		break;
+	default:
+		ASSERTMSG(FALSE, TErrorString("Internal Error - Tell Michel."));
+		break;
+	}
 
+	int skipToFrame = 0; // NOTE: unused local preserved from original
+	int tweenTime = 6; // NOTE: unused local preserved from original
 
+	if (type == 2)
+		LayeredTakeOut(pPickup);
+	else
+		LayeredPutAway();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
