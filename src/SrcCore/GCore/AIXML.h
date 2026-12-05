@@ -34,24 +34,6 @@ struct TAIDB_AttributeSetRecord;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 struct TXMLCustomField
 {
 	enum EFieldType
@@ -71,10 +53,28 @@ struct TXMLCustomField
 		bool m_bFieldValue;
 	};
 	TString m_sFieldValue;
-	float GetAsFloat() const;
+	float GetAsFloat() const { ASSERT(m_eFieldType == FIELDTYPE_Float); return m_fFieldValue; }
 	int GetAsInteger() const;
 	bool GetAsBoolean() const;
-	const TString& GetAsString() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	const TString& GetAsString() const { ASSERT(m_eFieldType == FIELDTYPE_String); return m_sFieldValue; }
+
+
+
 	void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x106524f0 // The calls and branches agree, but the XML attribute calls leave different inline frame slots.
 	{
 		f.XML_Attr("Type", fieldType);
@@ -136,17 +136,17 @@ struct TXMLCustomFieldContainer
 		}
 	}
 
-	const TXMLCustomField* GetCustomField(const TIDString& fieldName);
+	const TXMLCustomField* GetCustomField(const TIDString& fieldName)
+	{
+		if (m_dCustomFields.Contains(static_cast<unsigned int>(fieldName.ToUlong())))
+		{
+			const TXMLCustomField* pField = &m_dCustomFields.GetAsRef(static_cast<unsigned int>(fieldName.ToUlong()));
+			return pField;
+		}
+		return 0;
+	}
 	TMap<unsigned int,TXMLCustomField> m_dCustomFields;
 };
-
-
-
-
-
-
-
-
 
 
 

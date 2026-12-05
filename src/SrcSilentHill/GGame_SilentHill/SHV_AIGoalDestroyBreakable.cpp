@@ -48,25 +48,25 @@ void TAIGoalDestroyBreakable::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10e02
 	GetCustomXMLData();
 }
 
-void TAIGoalDestroyBreakable::GetCustomXMLData() // STUB: SHH 0x10e02ed0 // Needs TXMLCustomField::GetAsFloat inline, its ASSERT on AIXML.h line 56.
+void TAIGoalDestroyBreakable::GetCustomXMLData() // FUNCTION: SHH 0x10e02ed0
 {
-	const TXMLCustomField* pDistanceThreshold = m_pGoalRecord->GetCustomField(TIDStringLiteral("DistanceThreshold"));
-	const TXMLCustomField* pMaxAcceptableAngle = m_pGoalRecord->GetCustomField(TIDStringLiteral("MaxAcceptableAngle"));
-	const TXMLCustomField* pMaxAcceptableDistance = m_pGoalRecord->GetCustomField(TIDStringLiteral("MaxAcceptableDistance"));
+	const TXMLCustomField* pFieldDistanceThreshold = m_pGoalRecord->GetCustomField(TIDStringLiteral("DistanceThreshold"));
+	const TXMLCustomField* pFieldMaxAcceptableAngle = m_pGoalRecord->GetCustomField(TIDStringLiteral("MaxAcceptableAngle"));
+	const TXMLCustomField* pFieldMaxAcceptableDistance = m_pGoalRecord->GetCustomField(TIDStringLiteral("MaxAcceptableDistance"));
 
-	if (pDistanceThreshold)
+	if (pFieldDistanceThreshold)
 	{
-		m_distanceThreshold = pDistanceThreshold->GetAsFloat();
+		m_distanceThreshold = pFieldDistanceThreshold->GetAsFloat();
 	}
 
-	if (pMaxAcceptableAngle)
+	if (pFieldMaxAcceptableAngle)
 	{
-		m_maxAcceptableAngle = pMaxAcceptableAngle->GetAsFloat();
+		m_maxAcceptableAngle = pFieldMaxAcceptableAngle->GetAsFloat();
 	}
 
-	if (pMaxAcceptableDistance)
+	if (pFieldMaxAcceptableDistance)
 	{
-		m_maxAcceptableDistance = pMaxAcceptableDistance->GetAsFloat();
+		m_maxAcceptableDistance = pFieldMaxAcceptableDistance->GetAsFloat();
 	}
 }
 

@@ -76,7 +76,7 @@ bool TAIStateFeralStalk::Initialize(TAI* pAI) // FUNCTION: SHH 0x10df7640
 
 
 
-void TAIStateFeralStalk::RefreshCustomData() // STUB: SHH 0x10df7670 // Needs TXMLCustomField::GetAsFloat (ASSERT on AIXML.h line 56) and TXMLCustomFieldContainer::GetCustomField inline (TMap Contains, GetAsRef).
+void TAIStateFeralStalk::RefreshCustomData() // STUB: SHH 0x10df7670 // -4 bytes in retail (sub esp 0x5c vs 0x58)
 {
 	if (!m_pAI)
 		return;
@@ -88,16 +88,16 @@ void TAIStateFeralStalk::RefreshCustomData() // STUB: SHH 0x10df7670 // Needs TX
 
 
 
-	TAIDB_AttributeSetRecord* pRecord = TAIDatabaseMgr::GetInstance()->GetAttributeSetRecord(m_pAI->GetAttributes()->Get_AttributeSetID());
+	TAIDB_AttributeSetRecord* pFeralAttribDB = TAIDatabaseMgr::GetInstance()->GetAttributeSetRecord(m_pAI->GetAttributes()->Get_AttributeSetID());
 
-	if (!pRecord)
-		return;
-	const TXMLCustomField* pInnerStalkRadius = pRecord->GetCustomField(TIDStringLiteral("InnerStalkRadius"));
-	if (pInnerStalkRadius)
+	if (pFeralAttribDB)
 	{
-		m_fMinStalkRadius = pInnerStalkRadius->GetAsFloat();
+		const TXMLCustomField* pFieldInnerRadius = pFeralAttribDB->GetCustomField(TIDStringLiteral("InnerStalkRadius"));
+		if (pFieldInnerRadius)
+		{
+			m_fMinStalkRadius = pFieldInnerRadius->GetAsFloat();
+		}
 	}
-
 }
 
 
@@ -459,6 +459,6 @@ TAIStateBase* TAIStateFeralStalk::Clone() // FUNCTION: SHH 0x10df82e0
 
 
 // FUNCTION: SHH 0x10df8ca0 ??_GTAIStateFeralStalk@@UAEPAXI@Z
-// STUB: SHH 0x10df8ce0 ?GetCustomField@TXMLCustomFieldContainer@@QAEPBUTXMLCustomField@@ABUTIDString@@@Z // Needs the inline body in AIXML.h, and TMap Contains and GetAsRef in StdMap.h.
-// STUB: SHH 0x10df8da0 ?GetAsRef@?$TMap@IUTXMLCustomField@@@@QAEAAUTXMLCustomField@@ABI@Z // Needs TMap::GetAsRef in StdMap.h, its ASSERT on line 54.
-// STUB: SHH 0x115d65a0 ??__Fs_default@?1??GetAsRef@?$TMap@IUTXMLCustomField@@@@QAEAAUTXMLCustomField@@ABI@Z@YAXXZ // Comes with TMap::GetAsRef.
+// FUNCTION: SHH 0x10df8ce0 ?GetCustomField@TXMLCustomFieldContainer@@QAEPBUTXMLCustomField@@ABUTIDString@@@Z
+// FUNCTION: SHH 0x10df8da0 ?GetAsRef@?$TMap@IUTXMLCustomField@@@@QAEAAUTXMLCustomField@@ABI@Z
+// FUNCTION: SHH 0x115d65a0 ??__Fs_default@?1??GetAsRef@?$TMap@IUTXMLCustomField@@@@QAEAAUTXMLCustomField@@ABI@Z@YAXXZ

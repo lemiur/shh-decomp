@@ -37,6 +37,28 @@ struct TMap
 
 		return false;
 	}
+	Data& GetAsRef(const Key& key)
+	{
+		static Data s_default;
+		int nTMapKey = m_dKey.Length();
+		const Key* pList = m_dKey.Begin();
+		const Data* pData = 0; // original unused local (same pattern as TMap::Get)
+		for (int i = 0; i < nTMapKey; ++i)
+		{
+			if (pList[i] == key)
+			{
+				return m_dData.At(i);
+			}
+		}
+
+		ASSERTMSG(FALSE, "TMap::GetAsRef(): asking for a reference for a key that isn't in the map.  This isn't supported.");
+		return s_default;
+	}
+	bool Contains(const Key& key) const
+	{
+		int index = 0;
+		return m_dKey.FindItem(key, index);
+	}
 	void Add(const Key& key, const Data& data)
 	{
 		m_dKey.Add(key);
