@@ -38,7 +38,7 @@ template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_sc
 #include "ICameraAnim.h"
 #include "../../SrcCore/GCore/GObjects/IWoundManager.h"
 #include "SHV_SequenceCategories.h"
-
+#include "SHV_AlexCharacter.h"
 
 
 
@@ -705,17 +705,16 @@ void char_script_BaseCharacter::InitScript() // STUB: SHH 0x10ac07d0
 	// statement
 
 }
-void char_script_BaseCharacter::InitInLevel() // STUB: SHH 0x10ac2700
+void char_script_BaseCharacter::InitInLevel() // FUNCTION: SHH 0x10ac2700
 {
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
+	parent::InitInLevel();
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	NameAIState((EAIState)0, TIDStringLiteral("Goto"));
+	NameAIState((EAIState)1, TIDStringLiteral("Sequence"));
+	NameAIState((EAIState)3, TIDStringLiteral("Stalk"));
+	NameAIState((EAIState)2, TIDStringLiteral("UseHint"));
+	c.sfxSplashDodge = c.SoundCache("Alex_Dodge_Water", -1);
+	c.sfxSplashWeapon = c.SoundCache("hit_weapon_splash", -1);
 }
 
 void char_script_BaseCharacter::StartFX() // FUNCTION: SHH 0x10ac28c0
@@ -2066,51 +2065,41 @@ void char_script_BaseCharacter::ExecuteFirstScriptTick(float elapsed) // FUNCTIO
 
 
 
-void char_script_BaseCharacter::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x10aca900
+void char_script_BaseCharacter::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10aca900
 {
-
-
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (c.Health_GetPoints() > 0.0f)
+	{
+		if (c.nav_State == IDLING || c.nav_State == STALKING || c.nav_State == WALKING || c.nav_State == RUNNING || c.nav_State == SPLASHING || c.nav_State == WADING || c.nav_State == PRECISION)
+			c.Nav_UpdateFootsteps();
+		c.Stalk_UpdateAndValidateTarget();
+		if (elapsed != 0.0f)
+			c.Bounds_Update();
+		if (bWallHitDisplayed)
+			c.Melee_WallHitDebug_Update();
+		if (c.Stun_GetCurrent() < 1.0f)
+		{
+			if (!c.IsSqCat(TBitField<96>(_sqcat_knockdown, _sqcat_knockedfacedown), 0))
+			{
+				if (!c.IsSqCat(TBitField<96>(_sqcat_reaction, _sqcat_grabreact), 0))
+				{
+					if (c.sStun != 0 && !c.IsCurSequence(c.sStun))
+						c.Blend(c.sStun, 0, 10, false);
+				}
+				if (!c.IsSqCat(_sqcat_stunned, -1) && !c.IsSqCat(TBitField<96>(_sqcat_grab, _sqcat_grabreact), 0))
+					c.SetSqCat(_sqcat_stunned, true);
+			}
+		}
+	}
+	else if (c.bCylinderIsInverted && elapsed != 0.0f)
+	{
+		c.Bounds_Update();
+	}
+	c.tShotgunHitTimer++;
+	if (c.tImmuneToShotgunTime > 0)
+		c.tImmuneToShotgunTime--;
+	if (c.tImmuneToSmogProj > 0)
+		c.tImmuneToSmogProj--;
 
 
 
@@ -2118,11 +2107,20 @@ void char_script_BaseCharacter::ExecuteConditionalScripts(float elapsed) // STUB
 
 
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 }
 
@@ -2204,6 +2202,8 @@ void char_script_BaseCharacter::IMS_PlayerUse(int idIMS, const char* sAttachment
 
 
 
+
+
 float char_script_BaseCharacter::SetTurnSpeed(float rTurnSpeed) // FUNCTION: SHH 0x10acac90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2211,8 +2211,6 @@ float char_script_BaseCharacter::SetTurnSpeed(float rTurnSpeed) // FUNCTION: SHH
 	c.turnSpeed = rTurnSpeed;
 	return rTurnSpeed;
 }
-
-
 
 
 
@@ -2856,33 +2854,33 @@ float char_script_BaseCharacter::Nav_UpdateDecel(float& rLastNav) // FUNCTION: S
 
 
 
-float char_script_BaseCharacter::Nav_UpdateAccel(float rCurNav, float rLastNav) // STUB: SHH 0x10acdab0
+float char_script_BaseCharacter::Nav_UpdateAccel(float rCurNav, float rLastNav) // FUNCTION: SHH 0x10acdab0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	float rNewNav = rLastNav;
+	if (rCurNav != rLastNav)
+	{
+		float rAccelInc = c.Stalk_Accel_Inc;
+		if (c.nav_State == WALKING || c.nav_State == SPLASHING)
+			rAccelInc = c.Walk_Accel_Inc;
+		else if (c.nav_State == RUNNING)
+			rAccelInc = c.Run_Accel_Inc;
+		else if (c.nav_State == PRECISION)
+			rAccelInc = c.Precision_Accel_Inc;
+		rAccelInc *= TTickTime::m_tps * c.GetElapsed();
+		const float rNavDiff = MAbs(rCurNav - rLastNav);
+		if (rNavDiff <= rAccelInc)
+			rNewNav += (rCurNav < rLastNav) ? -rNavDiff : rNavDiff;
+		else
+			rNewNav += (rCurNav < rLastNav) ? -rAccelInc : rAccelInc;
+	}
+	return rNewNav;
 
 
 
 
 
-	// statement
 
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	return 0; // STUB placeholder: the body is not reconstructed yet
 }
 
 
@@ -3201,43 +3199,43 @@ void char_script_BaseCharacter::Nav_UpdateOmniBlend() // FUNCTION: SHH 0x10acfd6
 
 
 
-bool char_script_BaseCharacter::Nav_PushCharacters(float rNudgeDist, float rRadius) // STUB: SHH 0x10acfdf0
+bool char_script_BaseCharacter::Nav_PushCharacters(float rNudgeDist, float rRadius) // FUNCTION: SHH 0x10acfdf0
 {
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	bool bPushedACharacter = false;
+	const int iCharID = c.GetID();
+	TArray<scripting::TScriptCharacter*> dCharacters;
+	dCharacters.SetAllocLength(100);
+	c.List_GetNearCharacters(dCharacters, rRadius);
+	for (int i = 0, Count = dCharacters.Length(); i < Count; ++i)
+	{
+		if (dCharacters[i]->Health_GetPoints() <= 0.0f)
+			continue;
+		bPushedACharacter = true;
+		TVector vNudgeDir = -dCharacters[i]->Target_DirLocal(iCharID);
+		vNudgeDir.x *= rNudgeDist;
+		vNudgeDir.y *= rNudgeDist;
+		vNudgeDir.z *= rNudgeDist;
+		dCharacters[i]->Phys_Nudge(vNudgeDir.x, 0.0f, vNudgeDir.z);
+	}
+	return bPushedACharacter;
 
 
 
 
 
 
-	// statement
 
 
-	// statement
 
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+
+
+
+
+
+
+
 }
 
 
@@ -3368,62 +3366,62 @@ void char_script_BaseCharacter::Melee_HoldBlockPose(int iStartTick, int iEndTick
 
 
 
-void char_script_BaseCharacter::Melee_OfferPerfectDefense(const char* sDefenseTag, int iAttackArmedFrame, int iForceWindowEndFrame, int iBackFramesFromArmedFrame) // STUB: SHH 0x10ad0840
+void char_script_BaseCharacter::Melee_OfferPerfectDefense(const char* sDefenseTag, int iAttackArmedFrame, int iForceWindowEndFrame, int iBackFramesFromArmedFrame) // FUNCTION: SHH 0x10ad0840
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (c.GetCharacterClass(c.stalkTarget) == 1 && !bPlayer_PerfecDefenseIsUnlocked)
+		return;
+	const int iLastFrame = c.Sequence_GetLength(0);
+	const int iSequenceTick = c.Sequence_GetTick(0);
+	const int iWindowStart = iAttackArmedFrame - iBackFramesFromArmedFrame;
+	const int iWindowEnd = (iForceWindowEndFrame == -1) ? (iAttackArmedFrame + 5) : iForceWindowEndFrame;
+	const bool bBeforeWindow = iSequenceTick < iWindowStart;
+	const bool bAfterWindow = iSequenceTick > iWindowEnd;
+	const bool bInWindow = !bBeforeWindow && !bAfterWindow;
+	if (bBeforeWindow && c.bOfferingPerfectDefense)
+		c.bOfferingPerfectDefense = false;
+	if (bInWindow)
+	{
+		if (!(c.Player_Controlled() && c.GetID() == c.GetPlayerID()) && c.GetCharacterClass(c.stalkTarget) == 1)
+			c.SetMotionBlurNudge(5.0f, 5.0f, 5.0f, -1);
+		if (!c.bOfferingPerfectDefense)
+		{
+			c.bOfferingPerfectDefense = true;
+			c.AI_Offer_Dodge(sDefenseTag, 0, true);
+		}
+	}
+	else if (c.bOfferingPerfectDefense)
+	{
+		c.bOfferingPerfectDefense = false;
+		c.AI_Offer_Dodge(sDefenseTag, 0, false);
+	}
+	if (bTutorial_IsActive)
+	{
+		const int iTipStart = iWindowStart - 5;
+		const bool bInTipWindow = iSequenceTick >= iTipStart && !bAfterWindow;
+		if (!c.bTutorial_IsTipOn && bInTipWindow && bPlayer_IsReadyForCombat)
+		{
+			c.bTutorial_IsTipOn = true;
+			c.Hud_TriggerTextMessage(TIDStringLiteral("IDS_COMBAT_DEFENSE"), -1.0f);
+		}
+		else if (c.bTutorial_IsTipOn && (!bPlayer_IsReadyForCombat || !bInTipWindow))
+		{
+			c.bTutorial_IsTipOn = false;
+			c.Hud_UntriggerTextMessage(TIDStringLiteral("IDS_COMBAT_DEFENSE"));
+		}
+	}
 
 
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
 
 
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
 
 
-	// statement
-
-	// statement
 
 
-	// statement
+
+
+
 
 
 }
@@ -3432,43 +3430,43 @@ void char_script_BaseCharacter::Melee_OfferPerfectDefense(const char* sDefenseTa
 
 
 
-void char_script_BaseCharacter::Melee_WallHitDebug_Set(const TVector& vFrom, const TVector& vTo) // STUB: SHH 0x10ad0b40
+void char_script_BaseCharacter::Melee_WallHitDebug_Set(const TVector& vFrom, const TVector& vTo) // FUNCTION: SHH 0x10ad0b40
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.iHitCount++;
+	if (c.iHitCount > 5)
+		c.iHitCount = 1;
+	if (c.iHitCount == 1)
+	{
+		c.bHit_1 = true;
+		c.vHitFrom_1 = vFrom;
+		c.vHitTo_1 = vTo;
+	}
+	else if (c.iHitCount == 2)
+	{
+		c.bHit_2 = true;
+		c.vHitFrom_2 = vFrom;
+		c.vHitTo_2 = vTo;
+	}
+	else if (c.iHitCount == 3)
+	{
+		c.bHit_3 = true;
+		c.vHitFrom_3 = vFrom;
+		c.vHitTo_3 = vTo;
+	}
+	else if (c.iHitCount == 4)
+	{
+		c.bHit_4 = true;
+		c.vHitFrom_4 = vFrom;
+		c.vHitTo_4 = vTo;
+	}
+	else if (c.iHitCount == 5)
+	{
+		c.bHit_5 = true;
+		c.vHitFrom_5 = vFrom;
+		c.vHitTo_5 = vTo;
+	}
 
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
 
 }
 
@@ -3577,31 +3575,31 @@ bool char_script_BaseCharacter::Idle_SelectTurnSequence(short& sequence) // STUB
 
 
 
-bool char_script_BaseCharacter::Idle_SelectIdleSequence(short& sequence) // STUB: SHH 0x10ad2240
+bool char_script_BaseCharacter::Idle_SelectIdleSequence(short& sequence) // FUNCTION: SHH 0x10ad2240
 {
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (!c.bCharacterIsHuman || !c.Weapon_IsAnythingHeld(-1))
+	{
+		c.bIdle_FirstTime = false;
+		return false;
+	}
+	const bool bUsingHurtNav = c.Nav_HurtStateNeeded();
+	const short sIdle = bUsingHurtNav ? c.sIdle_Hurt : c.sIdle;
+	const short sIdle_Look = bUsingHurtNav ? c.sIdle_Hurt : c.sIdle_Look;
+	bool currSeqIsIdleLook = c.GetBaseSeqIndex() == c.sIdle_Look;
+	if (!c.bHeadTracking && c.giCommand_On(7, 0) <= 0 && !c.gbCommand_WasOn(0x22, 0, 0, 2) && !c.gbCommand_WasOn(6, 0, 0, 2)
+		&& !c.gbCommand_WasOn(5, 0, 0, 2) && !c.gbCommand_WasOn(4, 0, 0, 2) && !c.gbCommand_WasOn(0x18, 0, 0, 2)
+		&& !c.gbCommand_WasOn(0x3f, 0, 0, 2) && !c.gbCommand_WasOn(7, 0, 0, 2)
+		&& c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min && c.replicatedControls.ctrlCameraSpeed <= 0.1f
+		&& (currSeqIsIdleLook || (c.giRandom(0, 2) == 0 && c.tTimeInIdle.ticks > 0 && c.tTimeInIdle.ticks % 900 == 0)))
+	{
+		sequence = sIdle_Look;
+		c.tTimeInIdle = 0;
+	}
+	else
+		c.bIdle_ForceLook = false;
+	c.bIdle_FirstTime = false;
+	return sequence != sIdle;
 }
 
 
@@ -3780,27 +3778,27 @@ bool char_script_BaseCharacter::Stalk_UpdateAndValidateTarget() // STUB: SHH 0x1
 
 
 
-bool char_script_BaseCharacter::Stalk_UpdateAIInput(TAIBrain& Brain) // STUB: SHH 0x10ad2f90
+bool char_script_BaseCharacter::Stalk_UpdateAIInput(TAIBrain& Brain) // FUNCTION: SHH 0x10ad2f90
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.PressButton(7);
+	if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 8)
+	{
+		switch (Brain.Get_StalkMode())
+		{
+		case 1: c.AI_PressMovementLocal(TVector(-1.0f, 0.0f, 0.0f), 1.0f, false); break;
+		case 2: c.AI_PressMovementLocal(TVector(1.0f, 0.0f, 0.0f), 1.0f, false); break;
+		case 3: c.AI_PressMovementLocal(TVector(0.0f, 0.0f, 1.0f), 1.0f, false); break;
+		case 4: c.AI_PressMovementLocal(TVector(0.0f, 0.0f, -1.0f), 1.0f, false); break;
+		}
+		return true;
+	}
+	return false;
 
 
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
 
 
-	// statement
 
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
@@ -4134,52 +4132,52 @@ void char_script_BaseCharacter::Death_SetAnim() // FUNCTION: SHH 0x10ad3ba0
 
 
 
-void char_script_BaseCharacter::Death_UpdateState() // STUB: SHH 0x10ad3c60
+void char_script_BaseCharacter::Death_UpdateState() // FUNCTION: SHH 0x10ad3c60
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (c.Grapple_Target() != 0)
+		return;
+	if (c.Sequence_GetTick(0) < 15)
+		c.Anim_SetSpeed(1.0f, 0);
+	c.Coll_EnableAllOffensive(false);
+	c.Coll_EnableAllDefensive(false);
+	if (!c.bDeathCollisionDisabled && c.Anim_GetSpeed(0) == 0.0f && IsSupported())
+	{
+		c.bDeathCollisionDisabled = true;
+		c.Phys_ScaleVeloc(0.0f, 0.0f, 0.0f);
+		c.Phys_ScaleMyGravity(0.0f);
+		c.CurSequence_SetCategory(_sqcat_suspended, true, -1);
+		c.Phys_TurnOffAllCollisions();
+	}
+	if (!bPlayOnGroundDeath && (float)c.Sequence_GetTick(0) >= (float)c.Sequence_GetLength(0) - 5.0f)
+	{
+		c.Anim_SetSpeed(0.0f, 0);
+	}
+	if (c.Player_Controlled())
+	{
+		c.Phys_SetCharacterCollision(false);
+		if (c.tDeathScreenTimer > 0.0f)
+			c.tDeathScreenTimer--;
+		else if (!c.bTriggeredDeathScreen)
+		{
+			c.Hud_TriggerDeathScreen();
+			c.bTriggeredDeathScreen = true;
+			char_script_Alex* pAlex = (char_script_Alex*)c.GetScriptCharacter(c.Get_PlayerID());
+			if (pAlex)
+				pAlex->SetPlayerDied();
+		}
+	}
 
 
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
 
 
 
-	// statement
-	// statement
-	// statement
-
-	// statement
 
 
 
-	// statement
-
-	// statement
-	// statement
 
 
 
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
 
 
 
@@ -4283,67 +4281,68 @@ float char_script_BaseCharacter::UrgencyToMagnitude(EAIMoveUrgency eUrgency) // 
 
 
 
-bool char_script_BaseCharacter::Control_DetermineStickInput(bool bStick, float rTestAngle, float rAngleWidth) // STUB: SHH 0x10ad4040
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool char_script_BaseCharacter::Control_DetermineStickInput(bool bStick, float rTestAngle, float rAngleWidth) // FUNCTION: SHH 0x10ad4040
 {
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	ASSERTMSG((MAbs(rTestAngle) <= 180.0f), "Angle should not be greater than 180 or less than -180.");
+	ASSERTMSG((rAngleWidth >= 0.0f), "Angle width should be a positive value.");
+	const float rAngleAllowance = rAngleWidth * 0.5f;
+	const float rLowerAngleBound = rTestAngle - rAngleAllowance;
+	const float rUpperAngleBound = rTestAngle + rAngleAllowance;
+	float rStickAngle = bStick ? c.replicatedControls.ctrlAngle : c.replicatedControls.ctrlCameraAngle;
+	while (rStickAngle > rUpperAngleBound)
+		rStickAngle -= 360.0f;
+	while (rStickAngle < rLowerAngleBound)
+		rStickAngle += 360.0f;
+	if (rStickAngle >= rLowerAngleBound && rStickAngle <= rUpperAngleBound)
+		return true;
+	return false;
 }
-
-
-
 
 void char_script_BaseCharacter::DisplayButtonPressPrompt(bool bTrigger, int iButtonID) // STUB: SHH 0x10ad4290
 {
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-
+	// blocked: PC-only TDynamicParams+0x178 check in StdGlobalParams.h
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
