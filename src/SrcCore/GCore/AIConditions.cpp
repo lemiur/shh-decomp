@@ -5,11 +5,11 @@
 struct TArchive;
 struct TProperty;
 struct TRTTI;
+#include <Slayer\standard\TPropertySystem.h>
 #include "AIConditionMgr.h"
 #include "GObjects/InstanceManager.h"
 #include <limits.h>
-
-
+// include: c:\slayer\PC
 
 
 
@@ -26,7 +26,7 @@ const char* s_conditionOpFloat_Names[5] =
 	"Not Equal To",
 	0
 };
-TAIConditionProps::~TAIConditionProps() // STUB: SHH 0x10626c80
+TAIConditionProps::~TAIConditionProps() // FUNCTION: SHH 0x10626c80
 {
 
 	delete GetData();
@@ -45,13 +45,13 @@ void TAIConditionProps::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10
 	pScriptDef->Prop_Controller_End();
 }
 
-void TAIConditionControllerBase::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10626dc0
+void TAIConditionControllerBase::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10626dc0
 {
 
 	pScriptDef->Prop_AddGrpList_("Arguments", m_dArguments, 0x100, 0, __FILE__, __LINE__)->SetHelpText("Arguments to pass to AICondition.");
 }
 
-void TAIConditionControllerBase::TAIConditionArg::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10626e10
+void TAIConditionControllerBase::TAIConditionArg::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10626e10
 {
 	if (pScriptDef->Prop_AddFltrGrpBegin_("Variable Type", m_eArgumentType, 0, __FILE__, __LINE__))
 	{
@@ -80,7 +80,7 @@ void TAIConditionControllerBase::TAIConditionArg::Prop_Serialize(TScriptDef* pSc
 
 
 
-void TAIConditionController_Bool::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10626f80
+void TAIConditionController_Bool::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10626f80
 {
 	Parent::Prop_Serialize(pScriptDef);
 
@@ -96,7 +96,7 @@ void TAIConditionController_Bool::Prop_Serialize(TScriptDef* pScriptDef) // STUB
 
 
 
-void TAIConditionController_Float::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10626fc0
+void TAIConditionController_Float::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10626fc0
 {
 	Parent::Prop_Serialize(pScriptDef);
 
@@ -113,7 +113,7 @@ void TAIConditionController_Float::Prop_Serialize(TScriptDef* pScriptDef) // STU
 
 
 
-void TAIConditionController_Var::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10627030
+void TAIConditionController_Var::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10627030
 {
 	Parent::Prop_Serialize(pScriptDef);
 

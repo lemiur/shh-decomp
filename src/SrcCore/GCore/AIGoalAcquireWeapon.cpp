@@ -41,7 +41,7 @@ TAIGoalAcquireWeapon::~TAIGoalAcquireWeapon() // FUNCTION: SHH 0x10683ee0
 
 }
 
-void TAIGoalAcquireWeapon::CalculateGoalRelevance() // STUB: SHH 0x10683f40
+void TAIGoalAcquireWeapon::CalculateGoalRelevance() // FUNCTION: SHH 0x10683f40
 {
 
 
@@ -167,7 +167,7 @@ void TAIGoalAcquireWeapon::ClearTasks(bool bForceClear) // FUNCTION: SHH 0x10684
 
 static TAI* __pAI = 0;
 
-int CompareWeaponConfidence(TAIWMFact* const* ppFact1, TAIWMFact* const* ppFact2) // STUB: SHH 0x10684450
+int CompareWeaponConfidence(TAIWMFact* const* ppFact1, TAIWMFact* const* ppFact2) // FUNCTION: SHH 0x10684450
 {
 	if (!ppFact1 || !ppFact2)
 	{
@@ -185,7 +185,7 @@ int CompareWeaponConfidence(TAIWMFact* const* ppFact1, TAIWMFact* const* ppFact2
 	return 1;
 }
 
-TAIWMFact* TAIGoalAcquireWeapon::FindBetterWeapon() // STUB: SHH 0x106844b0
+TAIWMFact* TAIGoalAcquireWeapon::FindBetterWeapon() // FUNCTION: SHH 0x106844b0
 {
 
 
@@ -316,7 +316,7 @@ void TAIGoalAcquireWeapon::ReleaseWeapon(unsigned int hWeapon) // FUNCTION: SHH 
 	pWeapon->m_ClaimedID = 0;
 }
 
-bool TAIGoalAcquireWeapon::IsWeaponOwned(unsigned int hWeapon) // STUB: SHH 0x10684770
+bool TAIGoalAcquireWeapon::IsWeaponOwned(unsigned int hWeapon) // FUNCTION: SHH 0x10684770
 {
 	IWeapon* pWeapon = static_cast<IWeapon*>(TGO::GetObject(hWeapon, false));
 	if (!pWeapon)

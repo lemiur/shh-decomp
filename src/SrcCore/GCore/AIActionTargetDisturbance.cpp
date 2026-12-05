@@ -192,7 +192,7 @@ void TAIActionTargetDisturbance::TargetDisturbance(TAI* pAI, TAIWMFact* pFact) /
 
 
 
-bool TAIActionTargetDisturbance::ValidateAction(TAI* pAI) // STUB: SHH 0x10682270
+bool TAIActionTargetDisturbance::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10682270
 {
 
 

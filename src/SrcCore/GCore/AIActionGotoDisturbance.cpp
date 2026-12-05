@@ -103,7 +103,7 @@ float GetDisturbanceDistanceThreshold(TAI* pAI) // STUB: SHH 0x1067b500 // Retai
 	return fThreshold;
 }
 
-void TAIActionGotoDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x1067b570
+void TAIActionGotoDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067b570
 {
 	Parent::ActivateAction(pAI, worldState);
 
@@ -157,7 +157,7 @@ void TAIActionGotoDisturbance::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x106
 
 
 
-bool TAIActionGotoDisturbance::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067b760
+bool TAIActionGotoDisturbance::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067b760
 {
 
 

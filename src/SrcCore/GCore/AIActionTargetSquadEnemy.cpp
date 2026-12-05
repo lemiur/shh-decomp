@@ -122,7 +122,7 @@ void TAIActionTargetSquadEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldSta
 
 
 
-TAIWMFact* TAIActionTargetSquadEnemy::FindSquadTarget(TAI* pAI) // STUB: SHH 0x10682c90
+TAIWMFact* TAIActionTargetSquadEnemy::FindSquadTarget(TAI* pAI) // FUNCTION: SHH 0x10682c90
 {
 
 

@@ -71,7 +71,7 @@ void TAIActionGotoObject::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCT
 
 
 
-bool TAIActionGotoObject::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067c5a0
+bool TAIActionGotoObject::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067c5a0
 {
 
 
@@ -208,7 +208,7 @@ bool TAIActionGotoObject::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067c750
 
 
 
-void TAIActionGotoObject::DebugText(TArray<TString>& debugText, TAI* pAI) const // STUB: SHH 0x1067c780
+void TAIActionGotoObject::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x1067c780
 {
 	Parent::DebugText(debugText, pAI);
 

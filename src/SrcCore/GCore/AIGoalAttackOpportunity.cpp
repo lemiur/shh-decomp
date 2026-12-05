@@ -160,7 +160,7 @@ void TAIGoalAttackOpportunity::SetWSSatisfaction(TAIWorldState& worldState) // S
 
 
 
-bool TAIGoalAttackOpportunity::IsWSSatisfied(TAIWorldState& worldState) // STUB: SHH 0x106853d0
+bool TAIGoalAttackOpportunity::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x106853d0
 {
 
 
@@ -197,7 +197,7 @@ bool TAIGoalAttackOpportunity::IsWSSatisfied(TAIWorldState& worldState) // STUB:
 
 
 
-IAttackOpportunity* TAIGoalAttackOpportunity::FindBestAttackOpportunity() // STUB: SHH 0x106854e0
+IAttackOpportunity* TAIGoalAttackOpportunity::FindBestAttackOpportunity() // FUNCTION: SHH 0x106854e0
 {
 	TAIWMFact factQuery;
 	factQuery.SetFactType(FACT_Hint, 1.0f);
@@ -222,7 +222,7 @@ IAttackOpportunity* TAIGoalAttackOpportunity::FindBestAttackOpportunity() // STU
 
 
 
-bool TAIGoalAttackOpportunity::OpportunityStillExists() // STUB: SHH 0x106855e0
+bool TAIGoalAttackOpportunity::OpportunityStillExists() // FUNCTION: SHH 0x106855e0
 {
 	if (m_pAttackOpportunity)
 	{

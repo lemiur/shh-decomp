@@ -150,7 +150,7 @@ void TAIActionFindSquadTarget::ActivateAction(TAI* pAI, TAIWorldState& worldStat
 
 
 
-bool TAIActionFindSquadTarget::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067af70
+bool TAIActionFindSquadTarget::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067af70
 {
 
 
@@ -176,7 +176,7 @@ bool TAIActionFindSquadTarget::ValidateContextPreconditions(TAI* pAI, TAIWorldSt
 
 
 	IAIHint* pHint = pAI->GetCurrentHint(false);
-	pHint && pHint->IsCombatHint();
+	pHint && pHint->IsCombatHint(); // Retail evaluates this test and discards the result.
 
 
 
