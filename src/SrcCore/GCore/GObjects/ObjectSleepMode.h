@@ -8,6 +8,7 @@ struct TSleepMode {
 	bool neverSleep; /* +0x002 */
 private: friend struct IObject;
 	friend struct TGO;
+	friend struct TManager_Object;
 	bool asleep; /* +0x003 */
 }; // sizeof 0x4
 
