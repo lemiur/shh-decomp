@@ -4755,30 +4755,30 @@ void IInteractiveMesh::Event_Touch(const TEventParams_Touch& params) // FUNCTION
 }
 
 
+void IInteractiveMesh::PreCache() // FUNCTION: SHH 0x1039d150
+{
+	IMesh::PreCache();
 
+	ResetMesh();
 
+	if (!m_pProfile || !m_pGroup || !m_pType)
+		return;
 
+	m_pGroup->ClearFlags();
 
+	m_pGroup->PreCache();
 
+	if (m_bForceAllTypeAssetLoad || m_pGroup->m_bForceLoadAllTypeAssets)
+	{
+		for (unsigned int i = 0, num = m_pGroup->m_dMeshType.Length(); i < num; ++i)
+			m_pGroup->m_dMeshType[i].PreCache(this, true);
+	}
+	else
+	{
+		m_pType->PreCache(this, false);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -5426,31 +5426,31 @@ bool IInteractiveMesh::OffsetMatrixFromMount(TInteractiveMeshMount* pMeshMount, 
 
 
 
+void IInteractiveMesh::ActivatePhysics(bool bEnable) // FUNCTION: SHH 0x103a24c0
+{
+	if (m_physicsRep)
+	{
+		const TArray<physics::TRigidBody*>& rigidBodies = m_physicsRep->GetRigidBodies();
 
+		int numRigidBodies = rigidBodies.Length();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		for (int i = 0; i < numRigidBodies; ++i)
+		{
+			if (bEnable)
+			{
+				rigidBodies[i]->Disable();
+				rigidBodies[i]->SetMotionType(physics::TRigidBodyProps::Dynamic);
+				rigidBodies[i]->Enable();
+			}
+			else
+			{
+				rigidBodies[i]->Disable();
+				rigidBodies[i]->SetMotionType(physics::TRigidBodyProps::Keyframed);
+				rigidBodies[i]->Enable();
+			}
+		}
+	}
+}
 
 
 
@@ -7183,28 +7183,28 @@ void IInteractiveMesh::ResetTriggerList(TArray<TInteractiveTriggerList>& dList) 
 
 
 
+bool IInteractiveMesh::AutomaticStartInteraction(bool bSurpressStartInteractionTriggers, bool bSurpressSoundsFXChunks) // FUNCTION: SHH 0x103abf50
+{
+	if (m_characterID == 0)
+		return false;
 
+	int stateIndex = GetStateBoundIndex(m_idsState);
+	if (stateIndex < 0)
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0, count = m_dStateBounds[stateIndex].m_dBound.Length(); i < count; ++i)
+	{
+		for (unsigned int j = 0, numj = m_dStateBounds[stateIndex].m_dBound[i].m_pInteractiveAttachment->m_dAttachmentName.Length(); j < numj; ++j)
+		{
+			if (m_dStateBounds[stateIndex].m_dBound[i].m_pInteractiveAttachment->m_dAttachmentName[j] == m_automaticStartAttachment)
+			{
+				m_imsState = IMS_STATE_ACTIVE;
+				return StartInteraction(m_characterID, -1, stateIndex, i, bSurpressStartInteractionTriggers, bSurpressSoundsFXChunks);
+			}
+		}
+	}
+	return false;
+}
 
 
 
@@ -10204,30 +10204,30 @@ void IInteractiveMesh::StopChangeStateChunks() // FUNCTION: SHH 0x103bb9c0
 
 
 
+void IInteractiveMesh::CheckMeshStateChunks() // FUNCTION: SHH 0x103bc1c0
+{
+	if (!m_pState->m_bContinueStateChunksDuringInteraction && m_imsState != IMS_STATE_ACTIVE)
+		return;
 
+	for (unsigned int i = 0, numi = m_dMeshStateChunkState.Length(); i < numi; ++i)
+	{
+		TInteractivePlayState& playState = m_dMeshStateChunkState.At(i);
+		int index = playState.m_index;
+		if (index < 0)
+			continue;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (!playState.m_pChunk)
+		{
+			SetupChunk(playState);
+		}
+		else if (!playState.m_pChunk->IsExpired())
+		{
+			playState.m_pChunk->Kill();
+			playState.m_pChunk = 0;
+			SetupChunk(playState);
+		}
+	}
+}
 
 
 
