@@ -14,44 +14,10 @@ namespace StdAudio
 template <class T>
 struct StdAudioPatchBase : public StdAudioProcess
 {
-	StdAudioPatchBase();
-	StdAudioPatchBase(SA_PATCH_MAJOR_TYPE*, StdAudioPatchMinorType*);
-	virtual ~StdAudioPatchBase();
-	virtual SA_ERROR Reset();
-	virtual SA_ERROR AddReader(int idReader);
-	virtual SA_ERROR ChangeImpedance(SA_PATCH_MAJOR_TYPE* pMajorType, StdAudioPatchMinorType* pMinorType);
-	virtual SA_ERROR RemoveReader(int idReader);
-	virtual unsigned int GetSize();
-	virtual SA_ERROR Resize(unsigned int newSize);
-	void SetInputAlignment(const unsigned int newAlignment) { m_nInputAlignment = static_cast<unsigned short>(newAlignment); }
-	void SetOutputAlignment(const unsigned int newAlignment) { m_nOutputAlignment = static_cast<unsigned short>(newAlignment); }
-	unsigned short GetInputAlignment();
-	unsigned short GetOutputAlignment();
 	SA_PATCH_MAJOR_TYPE m_MajorType;
 	StdAudioPatchMinorType m_MinorType;
 	StdAudioSafeBool m_bBufferEnabled;
 	StdAudioSafeBool unk5C;
-	SA_ERROR AcquireInputBuffer(unsigned int requestedSize, T** inputBuffer, unsigned int& actualSize);
-	SA_ERROR QueryInputBuffer(unsigned int, T**, unsigned int&, bool&);
-	SA_ERROR ReleaseInputBuffer();
-	SA_ERROR AcquireOutputBuffer(const unsigned int requestedSize, T** outputBuffer, unsigned int& actualSize);
-	SA_ERROR QueryOutputBuffer(const unsigned int, T**, unsigned int&, bool);
-	SA_ERROR ReleaseOutputBuffer();
-	virtual SA_ERROR EnableBuffer();
-	virtual SA_ERROR DisableBuffer();
-	virtual bool IsBufferEnabled();
-	virtual unsigned int Length();
-	virtual SA_ERROR Heartbeat(const double& timeToWork);
-	virtual SA_ERROR Purge();
-	virtual SA_ERROR ProcessEvent(StdAudioEvent* pCurrentEvent);
-	unsigned int GetHunger();
-	bool IsReceivingInput();
-	bool IsSendingOutput();
-	bool HasReaders();
-	bool HasWriters();
-	virtual SA_ERROR Detach();
-	virtual void XML_Serialize(TXMLPropertyFormatter& f);
-	SA_ERROR Dump();
 protected:
 	unsigned int m_nWriters;
 	unsigned int m_nReaders;
@@ -69,6 +35,52 @@ protected:
 	StdAudioBuffer<T> m_Buffer;
 	StdAudioLock m_LockBufferResize;
 	unsigned int m_nActualBufferLength;
+public:
+	StdAudioPatchBase();
+	StdAudioPatchBase(SA_PATCH_MAJOR_TYPE*, StdAudioPatchMinorType*);
+	void SetInputAlignment(const unsigned int newAlignment) { m_nInputAlignment = static_cast<unsigned short>(newAlignment); }
+	void SetOutputAlignment(const unsigned int newAlignment) { m_nOutputAlignment = static_cast<unsigned short>(newAlignment); }
+	unsigned short GetInputAlignment();
+	unsigned short GetOutputAlignment();
+	SA_ERROR AcquireInputBuffer(unsigned int requestedSize, T** inputBuffer, unsigned int& actualSize);
+	SA_ERROR QueryInputBuffer(unsigned int, T**, unsigned int&, bool&);
+	SA_ERROR ReleaseInputBuffer();
+	SA_ERROR AcquireOutputBuffer(const unsigned int requestedSize, T** outputBuffer, unsigned int& actualSize);
+	SA_ERROR QueryOutputBuffer(const unsigned int, T**, unsigned int&, bool);
+	SA_ERROR ReleaseOutputBuffer();
+	unsigned int GetHunger();
+	bool IsReceivingInput();
+	bool IsSendingOutput();
+	bool HasReaders();
+	bool HasWriters();
+	SA_ERROR Dump();
+
+
+
+
+	virtual ~StdAudioPatchBase()
+	{
+		if (unk5C)
+		{
+			STDAUDIO_DEBUG("Patch destroyed while I/O operation is pending:");
+			DumpToDebug();
+		}
+	}
+	virtual SA_ERROR Reset();
+	virtual SA_ERROR AddReader(int idReader);
+	virtual SA_ERROR ChangeImpedance(SA_PATCH_MAJOR_TYPE* pMajorType, StdAudioPatchMinorType* pMinorType);
+	virtual SA_ERROR RemoveReader(int idReader);
+	virtual unsigned int GetSize();
+	virtual SA_ERROR Resize(unsigned int newSize);
+	virtual SA_ERROR EnableBuffer();
+	virtual SA_ERROR DisableBuffer();
+	virtual bool IsBufferEnabled();
+	virtual unsigned int Length();
+	virtual SA_ERROR Heartbeat(const double& timeToWork);
+	virtual SA_ERROR Purge();
+	virtual SA_ERROR ProcessEvent(StdAudioEvent* pCurrentEvent);
+	virtual SA_ERROR Detach();
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 };
 
 enum { SA_MAX_PATCH_READERS = 16 };
@@ -109,18 +121,6 @@ inline SA_ERROR StdAudioPatchBase<T>::AcquireOutputBuffer(const unsigned int req
 		return SA_ERROR_PATCH_EMPTY;
 	return SA_ERROR_OK;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -745,16 +745,6 @@ inline StdAudioPatchBase<T>::StdAudioPatchBase()
 	m_bBufferEnabled.Set(false);
 	unk5C.Set(false);
 	Reset();
-}
-
-template <class T>
-inline StdAudioPatchBase<T>::~StdAudioPatchBase()
-{
-	if (unk5C)
-	{
-		STDAUDIO_DEBUG("Patch destroyed while I/O operation is pending:");
-		DumpToDebug();
-	}
 }
 
 template <class T>

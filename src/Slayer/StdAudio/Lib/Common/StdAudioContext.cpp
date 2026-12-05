@@ -1,9 +1,9 @@
 #include "StdHashMulti.h"
-#include "../../StdAudioContext.h"
+#include "StdAudioContext.h"
 #include <TXMLPropertyFormatter.hpp>
 #include <StdDynArray.h>
-#include "../../StdAudioEvent.h"
-#include "../../StdAudioEventPool.h"
+#include "StdAudioEvent.h"
+#include "StdAudioEventPool.h"
 #include "StdAudioFactory.h"
 #include "StdAudioLockAuto.h"
 #include "StdAudioMemory.h"
@@ -14,7 +14,7 @@
 #include "../../../StdGlobal/EGInterface.h"
 // include: c:\slayer\PC\Slayer\Standard
 using namespace StdAudio;
-
+// include: c:\slayer\pc\slayer\stdaudio
 // GLOBAL: SHH 0x11b7bfc0
 StdAudioContext* StdAudio::g_pDefaultStdAudioContext;
 
@@ -1249,16 +1249,16 @@ SA_ERROR StdAudioContext::Save(StdAudioString name) // FUNCTION: SHH 0x10c2be90
 
 
 // FUNCTION: SHH 0x10c2cbc0 ?XML_GetInstName@StdAudioGroup@StdAudio@@UBEPBDXZ
-// STUB: SHH 0x10c2cbe0 ??_GStdAudioEventPool@StdAudio@@UAEPAXI@Z // Resolve the derived event-pool deleting destructor's call and extent.
+// FUNCTION: SHH 0x10c2cbe0 ??_GStdAudioEventPool@StdAudio@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c2cc30 ?XML_GetInstName@StdAudioContext@StdAudio@@UBEPBDXZ
 // FUNCTION: SHH 0x10c2cc50 ??_EStdAudioContext@StdAudio@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c2cc90 ??1StdAudioController@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c2ccb0 ??0?$StdAudioPool@UStdAudioEvent@StdAudio@@@StdAudio@@QAE@XZ
-// STUB: SHH 0x10c2cde0 ??1?$StdAudioPool@UStdAudioEvent@StdAudio@@@StdAudio@@UAE@XZ // Resolve event-pool array teardown temporary slots.
+// FUNCTION: SHH 0x10c2cde0 ??1?$StdAudioPool@UStdAudioEvent@StdAudio@@@StdAudio@@UAE@XZ
 // STUB: SHH 0x10c2cf50 ?Acquire@?$StdAudioPool@UStdAudioEvent@StdAudio@@@StdAudio@@QAEPAUStdAudioEvent@2@XZ // Recover the exact exhausted-pool allocation branch and lock scope.
 // FUNCTION: SHH 0x10c2d0f0 ?Release@?$StdAudioPool@UStdAudioEvent@StdAudio@@@StdAudio@@QAE?AW4SA_ERROR@2@PAUStdAudioEvent@2@@Z
 // FUNCTION: SHH 0x10c2d150 ??1?$StdAudioArray@PAUStdAudioItem@StdAudio@@@StdAudio@@QAE@XZ
-// STUB: SHH 0x10c2d170 ??_G?$StdAudioPool@UStdAudioEvent@StdAudio@@@StdAudio@@UAEPAXI@Z // Resolve the pool deleting destructor's call and extent.
+// FUNCTION: SHH 0x10c2d170 ??_G?$StdAudioPool@UStdAudioEvent@StdAudio@@@StdAudio@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c2d1b0 ??0?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAE@P6APAXH@ZP6AXPAXH@Z_N@Z
 // FUNCTION: SHH 0x10c2d2d0 ??1?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAE@XZ
 // FUNCTION: SHH 0x10c2d320 ?SetDivisor@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAEXI@Z
