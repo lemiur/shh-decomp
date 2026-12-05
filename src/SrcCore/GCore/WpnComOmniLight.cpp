@@ -1,9 +1,8 @@
 #include "WpnComOmniLight.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
 #include "TXMLPropertyFormatter.hpp"
-
-
-
+#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "GObjects/GO.h"
 
 
 
@@ -25,40 +24,41 @@ TWeaponComponentOmniLight::~TWeaponComponentOmniLight() // FUNCTION: SHH 0x10465
 	}
 }
 
-// bool TWeaponComponentOmniLight::Init(IWeapon* owner) // STUB: SHH 0x10465eb0 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentOmniLight::Init(IWeapon* owner) // FUNCTION: SHH 0x10465eb0
+{
+	TWeaponComponentBase::Init(owner);
 
+	m_omniLight = new TRndPixelLight(RND_LIGHT_OMNI);
+	m_omniLight->SetAttenuationType(RND_LIGHT_ATTENUATION_LINEAR, 1.0f);
+	m_omniLight->SetColor(m_color * m_brightness);
+	m_omniLight->SetRange(m_range);
+	m_omniLight->SetInner(m_innerDegrees * 0.017453292f);
+	m_omniLight->SetOuter(m_outerDegrees * 0.017453292f);
 
-
-
-
-
-
-
-
-
-// }
+	return true;
+}
 
 void TWeaponComponentOmniLight::InitInLevel() // FUNCTION: SHH 0x104660e0
 {
 }
 
-// void TWeaponComponentOmniLight::Tick(const TGTickParams& params) // STUB: SHH 0x104660f0 // Needs the retail control flow and member operations.
-// {
+void TWeaponComponentOmniLight::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104660f0
+{
 
 
+	TMatrix4 tmLight = GetOwner()->Mtx_GetWorld();
 
 
+	tmLight.rl += m_offset;
+	m_omniLight->SetMatrix(tmLight);
 
+	if (m_bFlicker)
+		m_omniLight->SetColor(m_color * (TGO::Rand(1.0f) * (1.0f - 0.8f) + 0.8f));
 
-
-
-
-
-
-
-
-// }
+	float fColorSum = m_color.r + m_color.g + m_color.b;
+	if (fColorSum != 0.0f && m_bOn)
+		m_omniLight->AddToRenderList(TRndScene::GetDefaultWorldListID());
+}
 
 void TWeaponComponentOmniLight::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10466290
 {
