@@ -1,8 +1,8 @@
 #include "StdDynArray.hpp"
 #include <Slayer\standard\TPropertySystem.h>
+#include "SrcCore/GCore/GObjects/InstanceManager.h"
 #include "SHV_ISilentHillTextMessageBound.h"
 #include "SHV_SHELL_OnScreenText.h"
-#include <InstanceManager.h>
 #include <limits.h>
 enum { MANAGERFLAG_UNK2000000 = 0x2000000 };
 #include "SHV_ISilentHillGuiManager.h"
@@ -565,7 +565,7 @@ void ISilentHillTextMessageBound::DeactivateThroughPlayerAction() // FUNCTION: S
 		GlobalSendTrigger(m_pTriggerOnFinished.GetPtr(), false, 0, false, 0, false);
 }
 
-void ISilentHillTextMessageBound::IncrementCurrentIndex() // STUB: SHH 0x10d5c250 // Retail's else-branch after the deactivate path loads m_dTextTagList.Length() into an unused temporary
+void ISilentHillTextMessageBound::IncrementCurrentIndex() // FUNCTION: SHH 0x10d5c250
 {
 
 	if (m_dTextTagList.Length() != 0 && !static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsCurrent(m_dTextTagList[m_currentIndex].Tag))
@@ -579,10 +579,10 @@ void ISilentHillTextMessageBound::IncrementCurrentIndex() // STUB: SHH 0x10d5c25
 			DeactivateThroughPlayerAction();
 		return;
 	}
-
-
-
-
+	else if (m_currentIndex == m_dTextTagList.Length() - 2)
+	{
+		// Original code left an empty else-if branch (X360 debug line 575).
+	}
 
 	RemoveTextMessage();
 
@@ -1416,29 +1416,29 @@ void TTextMessageBound::DeactivateThroughPlayerAction() // FUNCTION: SHH 0x10d5e
 		IObject::GlobalSendTrigger(m_pTriggerOnFinished.GetPtr(), false, 0, false, 0, false);
 }
 
-void TTextMessageBound::IncrementCurrentIndex() // STUB: SHH 0x10d5eee0
+void TTextMessageBound::IncrementCurrentIndex() // FUNCTION: SHH 0x10d5eee0
 {
 
-	// statement
+	if (m_dTextTagList.Length() != 0 && !static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsCurrent(m_dTextTagList[m_currentIndex].Tag))
+		return;
 
 
-	// statement
+	if (m_currentIndex >= m_dTextTagList.Length() - 1)
+	{
+		if (!m_bRequiresBackButtonToExit && !m_bCannotExitManually)
+			DeactivateThroughPlayerAction();
+		return;
+	}
+	else if (m_currentIndex == m_dTextTagList.Length() - 2)
+	{
+		// Original code left an empty else-if branch (X360 debug line 1429).
+	}
 
-	// statement
-	// statement
+	RemoveTextMessage();
 
-	// statement
+	m_currentIndex++;
 
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
+	QueueTextMessage();
 }
 
 void TTextMessageBound::DecrementCurrentIndex() // FUNCTION: SHH 0x10d5efd0
@@ -2056,17 +2056,17 @@ template void TArray<TUIHelpButtonData>::Erase(TUIHelpButtonData*, TUIHelpButton
 // Explicit instantiations emitted by this unit.
 // FUNCTION: SHH 0x10d62f50 ??$rtti_cast@UISilentHillTextMessageBound@@@@YAPAUISilentHillTextMessageBound@@PAUTRTTI@@@Z
 template ISilentHillTextMessageBound* rtti_cast<ISilentHillTextMessageBound>(TRTTI*);
-// STUB: SHH 0x10d6a870 ?CreateInstance@?$TScriptDefTemplate@UISilentHillTextMessageBound@@@@UAEPAUIInstance@@XZ // The PC InstanceManager template path and assertion call site differ.
+// FUNCTION: SHH 0x10d6a870 ?CreateInstance@?$TScriptDefTemplate@UISilentHillTextMessageBound@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ISilentHillTextMessageBound>::CreateInstance();
 // FUNCTION: SHH 0x10d6a9f0 ?GetTypeInfo@?$TScriptDefTemplate@UISilentHillTextMessageBound@@@@UAE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim TScriptDefTemplate<ISilentHillTextMessageBound>::GetTypeInfo();
-// STUB: SHH 0x10d6aa20 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillTextMessageBound@@@@MAEPAUIInstance@@XZ // The PC InstanceManager template path and assertion call site differ.
+// FUNCTION: SHH 0x10d6aa20 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillTextMessageBound@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ISilentHillTextMessageBound>::CreateDefaultInstance();
-// STUB: SHH 0x10d6ac10 ?CreateInstance@?$TScriptDefTemplate@UISHTextMessageBoundManager@@@@UAEPAUIInstance@@XZ // The PC InstanceManager template path and assertion call site differ.
+// FUNCTION: SHH 0x10d6ac10 ?CreateInstance@?$TScriptDefTemplate@UISHTextMessageBoundManager@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ISHTextMessageBoundManager>::CreateInstance();
 // FUNCTION: SHH 0x10d6ad90 ?GetTypeInfo@?$TScriptDefTemplate@UISHTextMessageBoundManager@@@@UAE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim TScriptDefTemplate<ISHTextMessageBoundManager>::GetTypeInfo();
-// STUB: SHH 0x10d6adc0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISHTextMessageBoundManager@@@@MAEPAUIInstance@@XZ // The PC InstanceManager template path and assertion call site differ.
+// FUNCTION: SHH 0x10d6adc0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISHTextMessageBoundManager@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ISHTextMessageBoundManager>::CreateDefaultInstance();
 
 // FUNCTION: SHH 0x10d61970 ??1TTextMessageBoundSector@@QAE@XZ
