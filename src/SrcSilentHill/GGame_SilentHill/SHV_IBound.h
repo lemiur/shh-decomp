@@ -33,10 +33,10 @@ public:
 	float GetWidth() const;
 	float GetHeight() const;
 	float GetDepth() const;
-	void SetRadius(float Radius);
-	void SetWidth(float Width);
-	void SetHeight(float Height);
-	void SetDepth(float Depth);
+	void SetRadius(float Radius) { m_BoundRadius = Radius; m_BoundRadiusSq = Radius * Radius; }
+	void SetWidth(float Width) { m_BoundWidth = Width; m_BoundHalfWidth = Width * 0.5f; }
+	void SetHeight(float Height) { m_BoundHeight = Height; m_BoundHalfHeight = Height * 0.5f; }
+	void SetDepth(float Depth) { m_BoundDepth = Depth; m_BoundHalfDepth = Depth * 0.5f; }
 	int GetBoundType() const;
 	virtual void Render_Debug(const TDebugDrawOptions& options);
 	virtual bool InBound(const TVector& point);
