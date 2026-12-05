@@ -123,7 +123,7 @@ struct TXMLCustomField
 struct TXMLCustomFieldContainer
 {
 	TArray<TXMLCustomField> dFields;
-	void XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x106521e0 // The calls and branches agree, but the formatter inline frame differs by one slot.
+	void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x106521e0
 	{
 		f.XML_ElementList("CustomField", dFields, INT_MAX);
 		if (f.XML_IsReading())
@@ -264,7 +264,7 @@ struct TAIXMLStimulusType : public TXMLCustomFieldContainer
 		senseType = "";
 	}
 
-	void XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10664fb0 // The formatter element call leaves a different inline frame and temporary.
+	void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10664fb0
 	{
 		TXMLCustomFieldContainer::XML_Serialize(f);
 		f.XML_Attr("Type", stimulusName);
@@ -661,7 +661,7 @@ struct TAIXMLAction : public TXMLCustomFieldContainer
 	{
 	}
 
-	void XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10663fd0 // The formatter calls agree, but the inline frame differs.
+	void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10663fd0
 	{
 		TXMLCustomFieldContainer::XML_Serialize(f);
 		f.XML_Attr("Type", typeName);
@@ -788,7 +788,7 @@ struct TAIXMLGoal : public TXMLCustomFieldContainer
 	}
 
 
-	void XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10662290 // The formatter element call leaves a different inline frame and temporary.
+	void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10662290
 	{
 		TXMLCustomFieldContainer::XML_Serialize(f);
 		f.XML_Attr("Type", goalTypeName);

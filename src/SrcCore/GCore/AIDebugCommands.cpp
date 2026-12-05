@@ -61,7 +61,7 @@ int TAIDebugCommandMgr::AddPrim_Sphere(const TVector& vPos, float fRadius, TRGBA
 
 }
 
-int TAIDebugCommandMgr::AddPrim_Line(const TVector& vStart, const TVector& vEnd, TRGBA& color, const TString& label, int hAttachedToStart) // STUB: SHH 0x10670790 // Resolve the allocated line primitive constructor and debug field setup.
+int TAIDebugCommandMgr::AddPrim_Line(const TVector& vStart, const TVector& vEnd, TRGBA& color, const TString& label, int hAttachedToStart) // FUNCTION: SHH 0x10670790
 {
 	int id = GetNextAvailableID();
 	int iEmptyIndex = id - 1;
@@ -128,7 +128,7 @@ void TAIDebugCommandMgr::RenderPrimitives() // FUNCTION: SHH 0x10670a10
 
 }
 
-void TAIDebugCommandMgr::TAIDebugPrim_Sphere::RenderIMM() // STUB: SHH 0x10670a60
+void TAIDebugCommandMgr::TAIDebugPrim_Sphere::RenderIMM() // FUNCTION: SHH 0x10670a60
 {
 	if (m_hAttachedTo)
 	{
@@ -141,7 +141,7 @@ void TAIDebugCommandMgr::TAIDebugPrim_Sphere::RenderIMM() // STUB: SHH 0x10670a6
 	RenderText(m_pos, *rndText);
 }
 
-void TAIDebugCommandMgr::TAIDebugPrim_Line::RenderIMM() // STUB: SHH 0x10670b80
+void TAIDebugCommandMgr::TAIDebugPrim_Line::RenderIMM() // FUNCTION: SHH 0x10670b80
 {
 	if (m_hAttachedTo)
 	{
@@ -155,7 +155,7 @@ void TAIDebugCommandMgr::TAIDebugPrim_Line::RenderIMM() // STUB: SHH 0x10670b80
 	RenderText(m_end, *rndText);
 }
 
-void TAIDebugCommandMgr::TAIDebugPrim::RenderText(const TVector& vPos, const char* szText) // STUB: SHH 0x10670cb0
+void TAIDebugCommandMgr::TAIDebugPrim::RenderText(const TVector& vPos, const char* szText) // FUNCTION: SHH 0x10670cb0
 {
 	ICameraControlManager* pCamMgr = rtti_cast<ICameraControlManager>(TGO::GetCamera());
 	const char* pBuffer[1] = { szText };
@@ -192,7 +192,7 @@ TConsoleCommandAIDebug::TConsoleCommandAIDebug() // FUNCTION: SHH 0x10670d30
 	m_strUsage.Set("For Help, type 'aidebugcmd help'");
 }
 
-void TConsoleCommandAIDebug::PrintUsage(const char* szMsg) // STUB: SHH 0x10670da0
+void TConsoleCommandAIDebug::PrintUsage(const char* szMsg) // FUNCTION: SHH 0x10670da0
 {
 	static TArray<TString> dHelpMsgs;
 	dHelpMsgs.Clear();
@@ -237,7 +237,7 @@ bool TConsoleCommandAIDebug::UseDefaultArgValue(const TString& arg) // FUNCTION:
 
 
 
-bool TConsoleCommandAIDebug::Execute(const TArray<TString>& dArgs) // STUB: SHH 0x10671260
+bool TConsoleCommandAIDebug::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10671260
 {
 	if (dArgs.Length() == 1)
 	{
@@ -267,7 +267,7 @@ bool TConsoleCommandAIDebug::Execute(const TArray<TString>& dArgs) // STUB: SHH 
 
 
 
-bool TConsoleCommandAIDebug::ExecuteCommand_AddPrim(const TArray<TString>& dArgs) // STUB: SHH 0x10671370
+bool TConsoleCommandAIDebug::ExecuteCommand_AddPrim(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10671370
 {
 	if (dArgs.Length() < 4)
 	{
@@ -388,7 +388,7 @@ bool TConsoleCommandAIDebug::ExecuteCommand_AddPrim(const TArray<TString>& dArgs
 
 
 
-bool TConsoleCommandAIDebug::ExecuteCommand_ClearPrim(const TArray<TString>& dArgs) // STUB: SHH 0x10671ab0
+bool TConsoleCommandAIDebug::ExecuteCommand_ClearPrim(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10671ab0
 {
 	if (dArgs.Length() < 3)
 		return false;
@@ -415,7 +415,7 @@ bool TConsoleCommandAIDebug::ExecuteCommand_ClearPrim(const TArray<TString>& dAr
 
 
 
-bool TConsoleCommandAIDebug::ExecuteCommand_WarpCam(const TArray<TString>& dArgs) // STUB: SHH 0x10671b40
+bool TConsoleCommandAIDebug::ExecuteCommand_WarpCam(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10671b40
 {
 	if (dArgs.Length() < 3)
 		return false;
@@ -447,7 +447,7 @@ bool TConsoleCommandAIDebug::ExecuteCommand_WarpCam(const TArray<TString>& dArgs
 
 
 
-bool TConsoleCommandAIDebug::ExecuteCommand_TriggerHint(const TArray<TString>& dArgs) // STUB: SHH 0x10671c20
+bool TConsoleCommandAIDebug::ExecuteCommand_TriggerHint(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10671c20
 {
 	if (dArgs.Length() < 4)
 	{
@@ -476,7 +476,7 @@ bool TConsoleCommandAIDebug::ExecuteCommand_TriggerHint(const TArray<TString>& d
 
 }
 
-bool TConsoleCommandAIDebug::ParsePosition(const TString& arg, TVector& vPos, int& hAttachTo) // STUB: SHH 0x10671d10
+bool TConsoleCommandAIDebug::ParsePosition(const TString& arg, TVector& vPos, int& hAttachTo) // FUNCTION: SHH 0x10671d10
 {
 
 	static TArray<TString> dTokens;

@@ -312,7 +312,7 @@ bool TAIDatabaseMgr::DeleteAllData() // FUNCTION: SHH 0x1062b7c0
 	return bSuccess;
 }
 
-bool TAIDatabaseMgr::DeleteAllActivitySetData() // STUB: SHH 0x1062b980 // The shared THash iterator comparison and cleanup inline shape differs.
+bool TAIDatabaseMgr::DeleteAllActivitySetData() // FUNCTION: SHH 0x1062b980
 {
 	for (THash<TAIDB_ActivitySetRecord*>::iterator it = m_dActivitySetRecords.begin(); it != m_dActivitySetRecords.end(); it++)
 	{
@@ -331,7 +331,7 @@ bool TAIDatabaseMgr::DeleteAllActivitySetData() // STUB: SHH 0x1062b980 // The s
 	return true;
 }
 
-bool TAIDatabaseMgr::DeleteAllActivityData() // STUB: SHH 0x1062bab0 // The shared THash iterator comparison and cleanup inline shape differs.
+bool TAIDatabaseMgr::DeleteAllActivityData() // FUNCTION: SHH 0x1062bab0
 {
 	for (THash<TAIDB_ActivityRecord*>::iterator it = m_dActivityRecords.begin(); it != m_dActivityRecords.end(); it++)
 	{
@@ -350,7 +350,7 @@ bool TAIDatabaseMgr::DeleteAllActivityData() // STUB: SHH 0x1062bab0 // The shar
 	return true;
 }
 
-bool TAIDatabaseMgr::DeleteAllActionData() // STUB: SHH 0x1062bba0 // The shared THash iterator comparison and cleanup inline shape differs.
+bool TAIDatabaseMgr::DeleteAllActionData() // FUNCTION: SHH 0x1062bba0
 {
 	for (THash<TAIDB_ActionRecord*>::iterator it = m_dActionRecords.begin(); it != m_dActionRecords.end(); it++)
 	{
@@ -369,7 +369,7 @@ bool TAIDatabaseMgr::DeleteAllActionData() // STUB: SHH 0x1062bba0 // The shared
 	return true;
 }
 
-bool TAIDatabaseMgr::DeleteAllStimulusData() // STUB: SHH 0x1062bc90 // The shared THash iterator comparison and cleanup inline shape differs.
+bool TAIDatabaseMgr::DeleteAllStimulusData() // FUNCTION: SHH 0x1062bc90
 {
 	for (THash<TAIDB_StimulusRecord*>::iterator it = m_dStimulusRecords.begin(); it != m_dStimulusRecords.end(); it++)
 	{
@@ -388,7 +388,7 @@ bool TAIDatabaseMgr::DeleteAllStimulusData() // STUB: SHH 0x1062bc90 // The shar
 	return true;
 }
 
-bool TAIDatabaseMgr::DeleteAllSensorData() // STUB: SHH 0x1062bd70 // The shared THash iterator comparison and cleanup inline shape differs.
+bool TAIDatabaseMgr::DeleteAllSensorData() // FUNCTION: SHH 0x1062bd70
 {
 	for (THash<TAIDB_SensorRecord*>::iterator it = m_dSensorRecords.begin(); it != m_dSensorRecords.end(); it++)
 	{
@@ -407,7 +407,7 @@ bool TAIDatabaseMgr::DeleteAllSensorData() // STUB: SHH 0x1062bd70 // The shared
 	return true;
 }
 
-bool TAIDatabaseMgr::DeleteAllActionSetData() // STUB: SHH 0x1062be60 // The shared THash iterator comparison and cleanup inline shape differs.
+bool TAIDatabaseMgr::DeleteAllActionSetData() // FUNCTION: SHH 0x1062be60
 {
 	for (THash<TAIDB_ActionSetRecord*>::iterator it = m_dActionSetRecords.begin(); it != m_dActionSetRecords.end(); it++)
 	{
@@ -425,7 +425,7 @@ bool TAIDatabaseMgr::DeleteAllActionSetData() // STUB: SHH 0x1062be60 // The sha
 
 	return true;
 }
-bool TAIDatabaseMgr::DeleteAllGoalSetData() // STUB: SHH 0x1062bf90 // The shared THash iterator comparison and cleanup inline shape differs.
+bool TAIDatabaseMgr::DeleteAllGoalSetData() // FUNCTION: SHH 0x1062bf90
 {
 	for (THash<TAIDB_GoalSetRecord*>::iterator it = m_dGoalSetRecords.begin(); it != m_dGoalSetRecords.end(); it++)
 	{
@@ -443,7 +443,7 @@ bool TAIDatabaseMgr::DeleteAllGoalSetData() // STUB: SHH 0x1062bf90 // The share
 
 	return true;
 }
-bool TAIDatabaseMgr::DeleteAllGoalData() // STUB: SHH 0x1062c0c0 // The shared THash iterator comparison and cleanup inline shape differs.
+bool TAIDatabaseMgr::DeleteAllGoalData() // FUNCTION: SHH 0x1062c0c0
 {
 	for (THash<TAIDB_GoalRecord*>::iterator it = m_dGoalRecords.begin(); it != m_dGoalRecords.end(); it++)
 	{
@@ -462,7 +462,7 @@ bool TAIDatabaseMgr::DeleteAllGoalData() // STUB: SHH 0x1062c0c0 // The shared T
 	return true;
 }
 
-bool TAIDatabaseMgr::DeleteAllAttributeSetData() // STUB: SHH 0x1062c1b0 // The shared THash iterator comparison and cleanup inline shape differs.
+bool TAIDatabaseMgr::DeleteAllAttributeSetData() // FUNCTION: SHH 0x1062c1b0
 {
 	for (THash<TAIDB_AttributeSetRecord*>::iterator it = m_dAttributeSetRecords.begin(); it != m_dAttributeSetRecords.end(); it++)
 	{
@@ -2326,27 +2326,27 @@ template void TArray<TAIDB_ConstantsRecord::TDBInterestPointType>::Add<TAIDB_Con
 // FUNCTION: SHH 0x1066ad40 ??$Add@PBUTDBAggressionLevel@TAIDB_ConstantsRecord@@@?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@QAEXPBUTDBAggressionLevel@TAIDB_ConstantsRecord@@0@Z
 template void TArray<TAIDB_ConstantsRecord::TDBAggressionLevel>::Add<TAIDB_ConstantsRecord::TDBAggressionLevel const*>(TAIDB_ConstantsRecord::TDBAggressionLevel const*, TAIDB_ConstantsRecord::TDBAggressionLevel const*);
 
-// STUB: SHH 0x10636de0 ??$DeserializeRecords@UTAIXMLActivitySetList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLActivitySetList@@@Z // The PC enableBinaryXML offset differs from the shared TStaticParams declaration.
+// FUNCTION: SHH 0x10636de0 ??$DeserializeRecords@UTAIXMLActivitySetList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLActivitySetList@@@Z
 template bool TAIDatabaseMgr::DeserializeRecords<TAIXMLActivitySetList>(const char*, const char*, const char*, TAIXMLActivitySetList&);
-// STUB: SHH 0x10636fb0 ??$DeserializeRecords@UTAIXMLActionSetList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLActionSetList@@@Z // The PC enableBinaryXML offset differs from the shared TStaticParams declaration.
+// FUNCTION: SHH 0x10636fb0 ??$DeserializeRecords@UTAIXMLActionSetList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLActionSetList@@@Z
 template bool TAIDatabaseMgr::DeserializeRecords<TAIXMLActionSetList>(const char*, const char*, const char*, TAIXMLActionSetList&);
-// STUB: SHH 0x10637180 ??$DeserializeRecords@UTAIXMLGoalSetList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLGoalSetList@@@Z // The PC enableBinaryXML offset differs from the shared TStaticParams declaration.
+// FUNCTION: SHH 0x10637180 ??$DeserializeRecords@UTAIXMLGoalSetList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLGoalSetList@@@Z
 template bool TAIDatabaseMgr::DeserializeRecords<TAIXMLGoalSetList>(const char*, const char*, const char*, TAIXMLGoalSetList&);
-// STUB: SHH 0x10637350 ??$DeserializeRecords@UTAIXMLActivityList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLActivityList@@@Z // The PC enableBinaryXML offset differs from the shared TStaticParams declaration.
+// FUNCTION: SHH 0x10637350 ??$DeserializeRecords@UTAIXMLActivityList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLActivityList@@@Z
 template bool TAIDatabaseMgr::DeserializeRecords<TAIXMLActivityList>(const char*, const char*, const char*, TAIXMLActivityList&);
-// STUB: SHH 0x10637520 ??$DeserializeRecords@UTAIXMLGoalList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLGoalList@@@Z // The PC enableBinaryXML offset differs from the shared TStaticParams declaration.
+// FUNCTION: SHH 0x10637520 ??$DeserializeRecords@UTAIXMLGoalList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLGoalList@@@Z
 template bool TAIDatabaseMgr::DeserializeRecords<TAIXMLGoalList>(const char*, const char*, const char*, TAIXMLGoalList&);
-// STUB: SHH 0x106376f0 ??$DeserializeRecords@UTAIDB_ConstantsRecord@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIDB_ConstantsRecord@@@Z // The PC enableBinaryXML offset differs from the shared TStaticParams declaration.
+// FUNCTION: SHH 0x106376f0 ??$DeserializeRecords@UTAIDB_ConstantsRecord@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIDB_ConstantsRecord@@@Z
 template bool TAIDatabaseMgr::DeserializeRecords<TAIDB_ConstantsRecord>(const char*, const char*, const char*, TAIDB_ConstantsRecord&);
-// STUB: SHH 0x106378c0 ??$DeserializeRecords@UTAIXMLActionList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLActionList@@@Z // The PC enableBinaryXML offset differs from the shared TStaticParams declaration.
+// FUNCTION: SHH 0x106378c0 ??$DeserializeRecords@UTAIXMLActionList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLActionList@@@Z
 template bool TAIDatabaseMgr::DeserializeRecords<TAIXMLActionList>(const char*, const char*, const char*, TAIXMLActionList&);
-// STUB: SHH 0x10637a90 ??$DeserializeRecords@UTAIXMLAttributeSetList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLAttributeSetList@@@Z // The PC enableBinaryXML offset differs from the shared TStaticParams declaration.
+// FUNCTION: SHH 0x10637a90 ??$DeserializeRecords@UTAIXMLAttributeSetList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLAttributeSetList@@@Z
 template bool TAIDatabaseMgr::DeserializeRecords<TAIXMLAttributeSetList>(const char*, const char*, const char*, TAIXMLAttributeSetList&);
-// STUB: SHH 0x10637c60 ??$DeserializeRecords@UTAIXMLStimulusList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLStimulusList@@@Z // The PC enableBinaryXML offset differs from the shared TStaticParams declaration.
+// FUNCTION: SHH 0x10637c60 ??$DeserializeRecords@UTAIXMLStimulusList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLStimulusList@@@Z
 template bool TAIDatabaseMgr::DeserializeRecords<TAIXMLStimulusList>(const char*, const char*, const char*, TAIXMLStimulusList&);
-// STUB: SHH 0x10637e30 ??$DeserializeRecords@UTAIXMLSensorList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLSensorList@@@Z // The PC enableBinaryXML offset differs from the shared TStaticParams declaration.
+// FUNCTION: SHH 0x10637e30 ??$DeserializeRecords@UTAIXMLSensorList@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIXMLSensorList@@@Z
 template bool TAIDatabaseMgr::DeserializeRecords<TAIXMLSensorList>(const char*, const char*, const char*, TAIXMLSensorList&);
-// STUB: SHH 0x10638000 ??$DeserializeRecords@UTAIDB_NavMeshFlagsRecord@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIDB_NavMeshFlagsRecord@@@Z // The PC enableBinaryXML offset differs from the shared TStaticParams declaration.
+// FUNCTION: SHH 0x10638000 ??$DeserializeRecords@UTAIDB_NavMeshFlagsRecord@@@TAIDatabaseMgr@@KA_NPBD00AAUTAIDB_NavMeshFlagsRecord@@@Z
 template bool TAIDatabaseMgr::DeserializeRecords<TAIDB_NavMeshFlagsRecord>(const char*, const char*, const char*, TAIDB_NavMeshFlagsRecord&);
 
 
@@ -2381,7 +2381,7 @@ template void TXMLPropertyTextStreamWriter::Serialize<TAIDB_NavMeshFlagsRecord>(
 // FUNCTION: SHH 0x10663dd0 ??$XML_ElementList@UTAIXMLAction@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLAction@@@@H@Z
 // STUB: SHH 0x10664db0 ??$XML_ElementList@UTAIXMLStimulusType@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLStimulusType@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
 // FUNCTION: SHH 0x106665b0 ??$XML_ElementList@UTAIXMLSensor@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLSensor@@@@H@Z
-// STUB: SHH 0x106466e0 ??$Res_DeserializeBinary@UTAIXMLActivitySetList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x106466e0 ??$Res_DeserializeBinary@UTAIXMLActivitySetList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 #include "XMLDataLoader.hpp"
 template void* TXMLDataLoader::Res_DeserializeBinary<TAIXMLActivitySetList>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x10646c00 ??$Res_DeserializeText@UTAIXMLActivitySetList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z

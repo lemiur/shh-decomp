@@ -74,7 +74,7 @@ TAIEvents::TAIEvents() // STUB: SHH 0x105f6ad0
 
 
 
-bool TAIEvents::Initialize(TAI* pAI) // STUB: SHH 0x105f6c20
+bool TAIEvents::Initialize(TAI* pAI) // FUNCTION: SHH 0x105f6c20
 {
 	ASSERTMSG(pAI, "Invalid AI ptr sent to AI events.");
 
@@ -93,7 +93,7 @@ bool TAIEvents::Initialize(TAI* pAI) // STUB: SHH 0x105f6c20
 
 
 
-void TAIEvents::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x105f6cd0
+void TAIEvents::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x105f6cd0
 {
 
 
@@ -112,7 +112,7 @@ void TAIEvents::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x105f6cd0
 
 
 
-void TAIEvents::HandleEvent(int eEvent, void* pScriptData) // STUB: SHH 0x105f6d40
+void TAIEvents::HandleEvent(int eEvent, void* pScriptData) // FUNCTION: SHH 0x105f6d40
 {
 
 
@@ -149,7 +149,7 @@ void TAIEvents::HandleEvent(int eEvent, void* pScriptData) // STUB: SHH 0x105f6d
 
 
 
-void TAIEvents::ApplyConfidenceEffects(const TAIEventDef& eventDef) // STUB: SHH 0x105f6ec0
+void TAIEvents::ApplyConfidenceEffects(const TAIEventDef& eventDef) // FUNCTION: SHH 0x105f6ec0
 {
 
 
@@ -175,7 +175,7 @@ void TAIEvents::ApplyConfidenceEffects(const TAIEventDef& eventDef) // STUB: SHH
 
 
 
-void TAIEvents::AttachScript(int eEvent, const TIDString& scriptName) // STUB: SHH 0x105f6f50
+void TAIEvents::AttachScript(int eEvent, const TIDString& scriptName) // FUNCTION: SHH 0x105f6f50
 {
 	ASSERTMSG(eEvent >= 0, "TAIEvents::AttachScript(): Invalid event.");
 	if (eEvent < 15)
@@ -272,7 +272,7 @@ void TAIEvents::HandleEventSpecial(int eEvent, void* pScriptData) // STUB: SHH 0
 
 
 
-void TAIEvents::TriggerScript(const TIDString& scriptName, void* pScriptData) // STUB: SHH 0x105f7230
+void TAIEvents::TriggerScript(const TIDString& scriptName, void* pScriptData) // FUNCTION: SHH 0x105f7230
 {
 	if (!scriptName.IsEmpty())
 		m_pAI->m_pCharacter->ExecuteScript(scriptName, 0.0f, pScriptData);
@@ -320,7 +320,7 @@ void TAIEvents::TriggerDialog(char* dlgType) // FUNCTION: SHH 0x105f72d0
 
 
 
-void TAIEvents::ClearHintTasks() // STUB: SHH 0x105f7300
+void TAIEvents::ClearHintTasks() // FUNCTION: SHH 0x105f7300
 {
 	TAIWMFact factQuery;
 	factQuery.SetFactType(FACT_Task, 1.0f);
@@ -336,7 +336,7 @@ void TAIEvents::ClearHintTasks() // STUB: SHH 0x105f7300
 
 
 
-IAIHint* TAIEvents::GetDestinationHint() // STUB: SHH 0x105f73b0
+IAIHint* TAIEvents::GetDestinationHint() // FUNCTION: SHH 0x105f73b0
 {
 	IAIHint* pHint = m_pAI->GetBrain()->Get_DestinationHint();
 	return pHint;
@@ -355,7 +355,7 @@ IAIHint* TAIEvents::GetCurrentHint() // FUNCTION: SHH 0x105f73f0
 	return m_pAI->GetCurrentHint(false);
 }
 
-void TAIEvents::UpdateProperties() // STUB: SHH 0x105f7410
+void TAIEvents::UpdateProperties() // FUNCTION: SHH 0x105f7410
 {
 
 
@@ -391,7 +391,7 @@ void TAIEventHandler::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x105f
 	pScriptDef->Prop_AddBool("Execute Only Once", m_bExecuteOnce, 0)->SetHelpText("If true, the event handlers will only execute once.");
 }
 
-void TAIEventHandler::UpdateProperties() // STUB: SHH 0x105f75b0
+void TAIEventHandler::UpdateProperties() // FUNCTION: SHH 0x105f75b0
 {
 
 

@@ -40,7 +40,7 @@ struct TAIDebugCommandMgr
 		TVector m_pos;
 		int m_hAttachedTo;
 
-		TAIDebugPrim() : m_ePrimType(INVALID), m_id(-1), m_hAttachedTo(0) // STUB: SHH 0x10672790
+		TAIDebugPrim() : m_ePrimType(INVALID), m_id(-1), m_hAttachedTo(0) // FUNCTION: SHH 0x10672790
 		{
 			m_color = TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
 
@@ -61,7 +61,7 @@ struct TAIDebugCommandMgr
 	struct TAIDebugPrim_Line : public TAIDebugPrim
 	{
 		TVector m_end;
-		TAIDebugPrim_Line() // STUB: SHH 0x106728f0
+		TAIDebugPrim_Line() // FUNCTION: SHH 0x106728f0
 		{
 			m_ePrimType = Sphere; // R36: The retail line constructor stores the sphere type.
 			m_end.Set(0.0f, 0.0f, 0.0f);
