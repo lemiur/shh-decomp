@@ -146,42 +146,42 @@ ICharacter* TAIAttackMgr::GetPreviousEnemy() // FUNCTION: SHH 0x105e64b0
 }
 
 
+bool TAIAttackMgr::UpdateBlock(float fElapsed) // FUNCTION: SHH 0x105e64f0
+{
+	if (m_bPlanningBlock)
+	{
+		m_fBlockChargedTime += fElapsed;
+		if (m_fBlockChargedTime < m_fBlockChargeTime)
+		{
+
+			AI_DEBUG_MSG(AIDEBUG_FLAG_SHOWACTIONS, m_pAI, "Attack", TString("AI is charging up to do a block.  Skill level determined how long the block would take to charge.  Remaining: %.2f", m_fBlockChargeTime - m_fBlockChargedTime));
+			return true;
+		}
+		else
+		{
+			m_pAI->GetBrain()->Set_IsBlocking(true);
+		}
+	}
 
 
 
 
 
 
+	m_bPlanningBlock = false;
+	m_fBlockChargedTime = 0.0f;
+	if (m_pAI->GetBrain()->Get_DistanceToEnemy() > m_pAI->GetAttributes()->Get_BlockRange())
+	{
 
 
 
+		m_pAI->GetBrain()->Set_IsBlocking(false);
+	}
+	if (m_pAI->GetBrain()->Get_IsBlocking() && !IsFullyCommitted())
+		return true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 void TAIAttackMgr::FailBlock() // FUNCTION: SHH 0x105e66b0
 {
@@ -267,33 +267,33 @@ void TAIAttackMgr::InformTransAccepted(const TAITrans& trans) // FUNCTION: SHH 0
 	m_bDoingHelplessAttack = (attackInfo.flags & 0x800) > 0;
 
 }
+void TAIAttackMgr::UpdateCurrentAttack(float fElapsed) // STUB: SHH 0x105e6ab0
+{
+	if (!m_pSelectedAttack && !m_pCurrentAttack)
+		return;
+
+	if (m_pCurrentAttack && !m_pAI->m_pCharacter->m_script->IsCurSequence(m_pCurrentAttack->GetSeqIndex()))
+	{
+		TAttackInfo info;
+		if (!GetInfo(m_pCurrentAttack, info))
+			return;
+
+		float fDelay = TGO::RandInRange(info.delaymin, info.delaymax);
+		float fReadyTime = TAITools::GetElapsedTime() + fDelay;
+		short nSeqIndex = m_pCurrentAttack->GetSeqIndex();
+		m_dMoveDelayMap.Set(nSeqIndex, fReadyTime);
+		m_pCurrentAttack = 0;
+	}
 
 
 
 
+	if (m_pSelectedAttack && m_pAI->m_pCharacter->m_script->IsCurSequence(m_pSelectedAttack->GetSeqIndex()))
+	{
+		m_pCurrentAttack = m_pSelectedAttack;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -624,15 +624,39 @@ bool TAIAttackMgr::IsAttackValid(scripting::TSequence* pSequence) // FUNCTION: S
 
 
 
+bool TAIAttackMgr::EnemyIsHelpless() // FUNCTION: SHH 0x105e8af0
+{
 
 
 
+	ICharacter* pEnemy = TAITools::GetCharacterObject(m_pAI->GetBrain()->Get_TargetObject());
+	if (pEnemy)
+	{
 
 
+		if (pEnemy == TGO::GetPlayer())
+		{
+			if (pEnemy->m_script->stalkTarget == TAITools::GetAIObjectID(m_pAI))
+			{
+				return false;
+			}
+		}
+		else
+		{
 
 
 
 
+			TAI* pEnemyAI = pEnemy->GetAI();
+			if (pEnemyAI)
+			{
+				if (pEnemyAI->GetBrain()->Get_TargetObject() == TAITools::GetAIObjectID(m_pAI))
+				{
+					return false;
+				}
+			}
+		}
+	}
 
 
 
@@ -652,47 +676,23 @@ bool TAIAttackMgr::IsAttackValid(scripting::TSequence* pSequence) // FUNCTION: S
 
 
 
+	TAttackInfo info;
 
 
 
 
 
+	GetInfo(m_pPlannedAttack, info);
 
+	unsigned int statusFlags = m_pAI->GetBrain()->Get_MeleeTargetStatusFlags();
 
+	if ((statusFlags & 0x800 || statusFlags & 0x10 || statusFlags & 0x8) && !(info.flags & 0x400)) // the attack table's "NoMercy" flag
+	{
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 

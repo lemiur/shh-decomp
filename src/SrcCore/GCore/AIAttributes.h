@@ -210,7 +210,7 @@ struct TAIAttributes
 	void Set_HitCountBeforeBlowbackMax(int);
 	TIDString& Get_BlowbackSequence(); // aiattributes.h:342
 	void Set_BlowbackSequence(const TIDString&);
-	float Get_BlockRange(); // aiattributes.h:345
+	float Get_BlockRange() { return m_Data.m_fBlockRange; } // aiattributes.h:345
 	void Set_BlockRange(float);
 	float Get_MinDistForRangedAttacks(); // aiattributes.h:348
 	void Set_MinDistForRangedAttacks(float);
