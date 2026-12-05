@@ -34,7 +34,7 @@ struct TXMLEffectsGroup
 		m_effects.Clear();
 	}
 
-	void XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x103621b0
+	void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103621b0
 	{
 		f.XML_Attr("Name", m_name);
 		f.XML_ElementInstanceList(TXMLSpecialFXGroupList(), m_effects, INT_MAX);

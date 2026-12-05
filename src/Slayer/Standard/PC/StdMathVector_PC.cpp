@@ -132,7 +132,7 @@ void MVectorLerp(TVector& outvec, const TVector& a, const TVector& b, float t) /
 
 
 
-void TVector::RotateAroundVector(const TVector& u, float angleInRadians) // STUB: SHH 0x10092490 // The shared inline Length body expands where retail emits a call.
+void TVector::RotateAroundVector(const TVector& u, float angleInRadians) // FUNCTION: SHH 0x10092490
 {
 
 

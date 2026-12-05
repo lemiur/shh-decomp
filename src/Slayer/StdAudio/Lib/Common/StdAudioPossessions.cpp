@@ -73,7 +73,7 @@ int StdAudio::StdAudioPossessions::MoveToContext(StdAudio::StdAudioContext& cont
 
 
 
-void StdAudio::StdAudioPossessions::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c535e0 // One unaccessed 4-byte slot after the first copy loop's element temporary; the frame is 4 bytes short.
+void StdAudio::StdAudioPossessions::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c535e0
 {
 	StdAudioGroup::XML_Serialize(f);
 

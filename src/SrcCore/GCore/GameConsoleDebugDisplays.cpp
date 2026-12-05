@@ -885,7 +885,7 @@ TConsoleDebugDisplayActiveFX::TConsoleDebugDisplayActiveFX() // FUNCTION: SHH 0x
 	s_pGlobal = this;
 }
 
-void TConsoleDebugDisplayActiveFX::Tick(float elapsed) // STUB: SHH 0x1015b740
+void TConsoleDebugDisplayActiveFX::Tick(float elapsed) // FUNCTION: SHH 0x1015b740
 {
 	if (IEngine()->Input()->DebugKeyState(DIK_UP) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD8) == 1 ||
 		IEngine()->Input()->DebugKeyState(DIK_RIGHT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD6) == 1)
@@ -2203,7 +2203,7 @@ TConsoleDebugDisplayInventory::TConsoleDebugDisplayInventory() // FUNCTION: SHH 
 
 }
 
-void TConsoleDebugDisplayInventory::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10165ee0
+void TConsoleDebugDisplayInventory::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10165ee0
 {
 	TVector2 vOffset(0.0f, 0.0f);
 	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -8687,7 +8687,7 @@ TInteractiveConsoleDisplay::TElementList::TElementList(const TString& title, TAr
 		m_text = m_list[0];
 }
 
-void TInteractiveConsoleDisplay::TElementList::TickAndDraw(bool hasFocus) // STUB: SHH 0x10183570
+void TInteractiveConsoleDisplay::TElementList::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10183570
 {
 	if (hasFocus)
 	{
@@ -8740,7 +8740,7 @@ void TInteractiveConsoleDisplay::TElementGroup::DeleteElements() // FUNCTION: SH
 	}
 	m_elements.Reset();
 }
-void TInteractiveConsoleDisplay::TElementGroup::TickAndDraw(bool hasFocus) // STUB: SHH 0x101839b0
+void TInteractiveConsoleDisplay::TElementGroup::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x101839b0
 {
 	for (int i = 0; i < m_elements.Length(); i++)
 	{
@@ -8842,7 +8842,7 @@ TInteractiveConsoleDisplay::TElementCollapsibleGroup::TElementCollapsibleGroup(c
 	pTitle->m_canHaveFocus = true;
 	AddElement(pTitle);
 }
-void TInteractiveConsoleDisplay::TElementCollapsibleGroup::TickAndDraw(bool hasFocus) // STUB: SHH 0x10184130
+void TInteractiveConsoleDisplay::TElementCollapsibleGroup::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10184130
 {
 	if (hasFocus && (m_focus == 0 || m_collapsed))
 	{

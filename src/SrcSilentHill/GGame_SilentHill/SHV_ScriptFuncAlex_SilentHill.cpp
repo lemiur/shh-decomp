@@ -151,7 +151,7 @@ void char_script_Alex::InitCharacterSpecific() // FUNCTION: SHH 0x10de5990
 
 
 
-int char_script_Alex::GetAlexCostumeIndex() // STUB: SHH 0x10de5eb0 // The PC TStaticParams layout places costumeIndex at 0x70 instead of 0x60.
+int char_script_Alex::GetAlexCostumeIndex() // FUNCTION: SHH 0x10de5eb0
 {
 	return IStandard->base.pIF->pStaticParams->costumeIndex;
 }

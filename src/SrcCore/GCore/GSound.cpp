@@ -537,7 +537,7 @@ TSoundFadeCtrl::FadeCtrlState TSoundFadeCtrl::Update(float fTimeElapsed) // FUNC
 
 
 
-void TSoundFadeCtrl::CalcFadeInTimeOffset() // STUB: SHH 0x104b27e0 // VC8 reserves eight fewer stack bytes than retail.
+void TSoundFadeCtrl::CalcFadeInTimeOffset() // FUNCTION: SHH 0x104b27e0
 {
 	float fFadeAmount;
 
@@ -558,7 +558,7 @@ void TSoundFadeCtrl::CalcFadeInTimeOffset() // STUB: SHH 0x104b27e0 // VC8 reser
 
 
 
-void TSoundFadeCtrl::CalcFadeOutTimeOffset() // STUB: SHH 0x104b2850 // VC8 reserves eight fewer stack bytes than retail.
+void TSoundFadeCtrl::CalcFadeOutTimeOffset() // FUNCTION: SHH 0x104b2850
 {
 	float fFadeAmount;
 

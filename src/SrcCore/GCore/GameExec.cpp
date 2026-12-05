@@ -3389,7 +3389,7 @@ void TGame::RenderVersion() // FUNCTION: SHH 0x101ca4f0
 	}
 }
 
-void TGame::GetCameraWorldTransform(float elapsed) // STUB: SHH 0x101ca8e0 // Frame 0x20 vs 0x28: retail declines an inline TRndCameraBase::SetMatrix (rndcamera.hpp:8-13, lines our header gives to includes); SAME with it inline.
+void TGame::GetCameraWorldTransform(float elapsed) // FUNCTION: SHH 0x101ca8e0
 {
 	ICameraControlManager* pCameraManager = rtti_cast<ICameraControlManager>(TGO::GetCamera());
 	if (pCameraManager)

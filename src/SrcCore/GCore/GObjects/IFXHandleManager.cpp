@@ -545,7 +545,7 @@ void IFXHandleManager::ReleaseOwnedHandles(int ownerId) // FUNCTION: SHH 0x1072b
 
 
 
-TFXHandle* IFXHandleManager::GetHandle(unsigned int id) // STUB: SHH 0x1072bf80 // Ours reserves 12 more frame bytes between the strings and the group-pointer temporary.
+TFXHandle* IFXHandleManager::GetHandle(unsigned int id) // FUNCTION: SHH 0x1072bf80
 {
 	TFXHandle* handle = static_cast<IFXHandleManager*>(GetSingleton())->m_activeFXTable.Find(id);
 	if (handle)

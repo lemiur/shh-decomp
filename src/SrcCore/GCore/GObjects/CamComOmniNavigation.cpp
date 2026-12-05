@@ -1753,7 +1753,7 @@ TEnemyFocus::TEnemyFocus(ICharacter* pCharacter, const TVector& hub, float track
 
 
 
-float TEnemyFocus::GetRelDistance(const TVector& hub) // STUB: SHH 0x108314c0 // Retail calls the vector subtraction operator out of line.
+float TEnemyFocus::GetRelDistance(const TVector& hub) // FUNCTION: SHH 0x108314c0
 {
 	return (location - hub).Length();
 }

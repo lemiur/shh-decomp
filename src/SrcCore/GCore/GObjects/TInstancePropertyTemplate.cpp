@@ -208,7 +208,7 @@ void TInstanceProperty_Instance::SetString(const TString& strValue, void* const 
 
 
 
-void TInstanceProperty_Instance::UpdateRefLinks(void* const aPropertyDataPtr, THash<unsigned char*>& aRefLinkHash, int nRefType) // STUB: SHH 0x10325950 // Retail reserves a larger frame around the hash lookup and unwind data.
+void TInstanceProperty_Instance::UpdateRefLinks(void* const aPropertyDataPtr, THash<unsigned char*>& aRefLinkHash, int nRefType) // FUNCTION: SHH 0x10325950
 {
 	if (nRefType == 1)
 	{

@@ -157,7 +157,7 @@ void StdAudio::StdAudioFunction::SetPlugControlVariable(StdAudioString sPlugName
 		StdAudioProcess::SetPlugControlVariable(sPlugName, fValue);
 }
 
-void StdAudio::StdAudioFunction::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c3c7f0
+void StdAudio::StdAudioFunction::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c3c7f0
 {
 	StdAudioProcess::XML_Serialize(f);
 	f.XML_Attr("Curve", m_Curve);

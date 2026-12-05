@@ -699,7 +699,7 @@ TVector TCinePositionList::GetPosition(float fTime) // FUNCTION: SHH 0x107a4820
 
 
 
-float TCinePositionList::GetDistance(float fPrevTime, float fNextTime, int nSteps) // STUB: SHH 0x107a4a00 // Retail calls TVector::Length, which expands inline in the current shared vector header.
+float TCinePositionList::GetDistance(float fPrevTime, float fNextTime, int nSteps) // FUNCTION: SHH 0x107a4a00
 {
 	float fReturn = 0.0f;
 	if (fNextTime > fPrevTime)

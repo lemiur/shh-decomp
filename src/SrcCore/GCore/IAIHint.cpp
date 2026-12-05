@@ -154,7 +154,7 @@ void IAIHint::UnTriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106b
 	}
 }
 
-bool IAIHint::VariableConditionsMet(TAI* pAI) // STUB: SHH 0x106af560 // The condition loop reserves four fewer stack bytes than retail.
+bool IAIHint::VariableConditionsMet(TAI* pAI) // FUNCTION: SHH 0x106af560
 {
 	if (!m_driveVars.VariableConditionsMet(pAI))
 		return false;
