@@ -10243,43 +10243,43 @@ void IInteractiveMesh::StopAttachmentChunks() // FUNCTION: SHH 0x103bc2d0
 		}
 	}
 }
+void IInteractiveMesh::CheckChangeStateChunks(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bc360
+{
+	float LowFrame = min(BeginingFrame, Endframe);
+	float HighFrame = max(BeginingFrame, Endframe);
+	for (unsigned int i = 0, numi = m_dChangeStateChunkState.Length(); i < numi; ++i)
+	{
+		TInteractivePlayState& playState = m_dChangeStateChunkState.At(i);
+		int index = playState.m_index;
+		if (index < 0)
+			continue;
+		TInteractiveChunk& chunkData = m_pChangeState->m_dChunk[index];
+		if (chunkData.m_frame >= LowFrame && chunkData.m_frame <= HighFrame)
+		{
+			switch (playState.m_state)
+			{
+			case IMS_PLAY_NOTPLAYED:
+				playState.m_state = IMS_PLAY_PLAYED;
 
+				if (TGO::Rand(1.0f) > chunkData.m_randomness)
+					break;
 
+			case IMS_PLAY_INFINITE:
 
+				if (!playState.m_pChunk)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+					SetupChunk(playState);
+				else if (!playState.m_pChunk->IsExpired())
+				{
+					playState.m_pChunk->Kill();
+					playState.m_pChunk = 0;
+					SetupChunk(playState);
+				}
+				break;
+			}
+		}
+	}
+}
 
 void IInteractiveMesh::StopLinkedMeshChunks() // FUNCTION: SHH 0x103bc540
 {
@@ -10409,38 +10409,38 @@ void IInteractiveMesh::StopAllChunks() // FUNCTION: SHH 0x103bc630
 
 
 
+void IInteractiveMesh::CheckAttachmentModifyMesh(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bcbc0
+{
+	float LowFrame = min(BeginingFrame, Endframe);
+	float HighFrame = max(BeginingFrame, Endframe);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_bHasRequirements)
+	{
+		if (m_pScriptOverride)
+		{
+			if (m_pScriptOverride->m_dMeshModify.Length())
+				ModfiyMeshParts(this, m_pScriptOverride->m_dMeshModify, LowFrame, HighFrame);
+		}
+		else if (m_pInteractiveAttachment)
+		{
+			if (m_pInteractiveAttachment->m_dMeshModify.Length())
+				ModfiyMeshParts(this, m_pInteractiveAttachment->m_dMeshModify, LowFrame, HighFrame);
+		}
+	}
+	else
+	{
+		if (m_pScriptOverride)
+		{
+			if (m_pScriptOverride->m_pFailedSequence && m_pScriptOverride->m_pFailedSequence->m_dMeshModify.Length())
+				ModfiyMeshParts(this, m_pScriptOverride->m_pFailedSequence->m_dMeshModify, LowFrame, HighFrame);
+		}
+		else if (m_pInteractiveAttachment)
+		{
+			if (m_pInteractiveAttachment->m_pFailedSequence && m_pInteractiveAttachment->m_pFailedSequence->m_dMeshModify.Length())
+				ModfiyMeshParts(this, m_pInteractiveAttachment->m_pFailedSequence->m_dMeshModify, LowFrame, HighFrame);
+		}
+	}
+}
 
 
 
