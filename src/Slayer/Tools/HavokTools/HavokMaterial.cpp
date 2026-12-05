@@ -3,11 +3,11 @@
 #include "HavokSystemApi.h"
 #include "../../../SrcCore/GHavokPhysics/HavokShapeClasses.h"
 
-enum hkpShapeType
-{
-	HK_SHAPE_MOPP = 0xb,
-	HK_SHAPE_MESH = 0x14
-};
+
+
+
+
+
 
 struct TPhysicsMeshMaterial : public hkpMeshMaterial
 {

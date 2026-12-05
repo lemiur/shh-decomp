@@ -14,7 +14,7 @@ class hkContactPoint;
 struct hkpCharacterObjectInteractionEvent;
 struct hkpCharacterObjectInteractionResult;
 
-enum hkpShapeType {};
+enum hkpShapeType { HK_SHAPE_MOPP = 0xb, HK_SHAPE_MESH = 0x14 };
 const char* hkGetShapeTypeName(hkpShapeType type);
 
 class hkpShape : public hkReferencedObject

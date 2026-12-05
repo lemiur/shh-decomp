@@ -168,7 +168,7 @@ template void TArray<TDeathCamSpecification*>::OnHeapReset();
 
 
 
-bool TDeathCamSpecification::Play(ICharacter* pCharacter) // FUNCTION: SHH 0x10d339d0
+bool TDeathCamSpecification::Play(ICharacter* pCharacter) // STUB: SHH 0x10d339d0 frame slots for offset and count swapped (95.1%)
 {
 	if (m_dAvailableCameras.Length() == 0)
 		return false;
