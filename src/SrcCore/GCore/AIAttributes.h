@@ -190,7 +190,7 @@ struct TAIAttributes
 	void Set_StalkIdlePercentage(float fPercent); // aiattributes.h:305
 	float Get_StalkAttackIdlePercentage() { return m_Data.m_fStalkAttackIdlePercentage; } // aiattributes.h:307
 	void Set_StalkAttackIdlePercentage(float);
-	float Get_BlockProbability(); // aiattributes.h:315
+	float Get_BlockProbability() { return m_Data.m_fBlockProbability; } // aiattributes.h:315
 	void Set_BlockProbability(float);
 	int Get_BlockMinCount() { return m_Data.m_nBlockMinCount; } // aiattributes.h:318
 	void Set_BlockMinCount(int);
@@ -210,7 +210,7 @@ struct TAIAttributes
 	void Set_HitCountBeforeBlowbackMax(int);
 	TIDString& Get_BlowbackSequence(); // aiattributes.h:342
 	void Set_BlowbackSequence(const TIDString&);
-	float Get_BlockRange(); // aiattributes.h:345
+	float Get_BlockRange() { return m_Data.m_fBlockRange; } // aiattributes.h:345
 	void Set_BlockRange(float);
 	float Get_MinDistForRangedAttacks(); // aiattributes.h:348
 	void Set_MinDistForRangedAttacks(float);
@@ -268,7 +268,7 @@ struct TAIAttributes
 	void Set_CanBlockWithWeapon(bool);
 	float Get_EnemyRecoveryTime(); // aiattributes.h:428
 	void Set_EnemyRecoveryTime(float);
-	float Get_BiasBoost_Kill(); // aiattributes.h:431
+	float Get_BiasBoost_Kill() { return m_Data.m_fAttackBias_Kill; } // aiattributes.h:431
 	void Set_BiasBoost_Kill(float);
 	float Get_InitialAttackDelay(); // aiattributes.h:434
 	void Set_InitialAttackDelay(float);
