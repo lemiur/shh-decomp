@@ -26,11 +26,13 @@ struct TBoundBox
 	void FromBoxes(TBoundBox* boxes, unsigned int numBoxes);
 	void SplitQuad(TBoundBox* box) const;
 	bool CollidesWith(const TBoundBox& other, float fExtend) const;
+	bool CollidesWith2D_XZ(const TBoundBox& other, float fExtend) const;
 	void GeneratePlanes(TPlane* pDst) const;
 	void AddPoint(const TVector& vPoint);
 	void Add(const TBoundBox& bb);
 	void Inflate(const TVector& vInflate);
 	bool Contains2D_XZ(const TVector& vPoint, float fExtend) const;
+	bool Contains2D_XZ(const TBoundBox& bb, float fExtend) const;
 	void SplitOct(TBoundBox* box) const;
 	void Reset();
 	void GenerateCornerVectors(TVector* pDst) const;
@@ -196,6 +198,14 @@ inline bool TBoundBox::operator==(const TBoundBox& bb) // FUNCTION: SHH 0x100722
 inline bool TBoundBox::IsValid() const // FUNCTION: SHH 0x106e2f10
 {
 	return m_vMin.x <= m_vMax.x && m_vMin.y <= m_vMax.y && m_vMin.z <= m_vMax.z;
+}
+
+inline bool TBoundBox::CollidesWith2D_XZ(const TBoundBox& other, float fExtend) const // FUNCTION: SHH 0x105e38d0
+{
+	return other.m_vMax.x + fExtend >= m_vMin.x
+		&& other.m_vMax.z + fExtend >= m_vMin.z
+		&& other.m_vMin.x - fExtend <= m_vMax.x
+		&& other.m_vMin.z - fExtend <= m_vMax.z;
 }
 
 #endif
