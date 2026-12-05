@@ -841,13 +841,13 @@ void TAIStimulusMgr::Update() // FUNCTION: SHH 0x1060d550
 
 
 
-void TAIStimulusMgr::UpdateSensingList() // STUB: SHH 0x1060d910 // only the slots of iSensing and nPrevRayCastCount are swapped (retail -0x18 and -0x14)
+void TAIStimulusMgr::UpdateSensingList() // FUNCTION: SHH 0x1060d910
 {
 	TAI* pSensing = 0;
 	bool bNewSenseCycle = false;
 	int nRaycastBudget = 0;
 	float fCurTime = TAITools::GetElapsedTime();
-
+	unsigned int uRayCount;
 	for (int iSensing = 0; iSensing < m_dSensing.Length(); ++iSensing)
 	{
 		pSensing = m_dSensing[iSensing];
@@ -896,7 +896,7 @@ void TAIStimulusMgr::UpdateSensingList() // STUB: SHH 0x1060d910 // only the slo
 			continue;
 		}
 
-		unsigned int nPrevRayCastCount = TAITools::GetRayCastCounter();
+		uRayCount = TAITools::GetRayCastCounter();
 		TAIStimulusRecord* pStimRec = m_pStimuliListHead;
 		m_nNumStimuli = 0;
 		for (; pStimRec != 0; pStimRec = pStimRec->m_pStimulusRecordNext)
@@ -913,9 +913,9 @@ void TAIStimulusMgr::UpdateSensingList() // STUB: SHH 0x1060d910 // only the slo
 					pStimRec->m_dCurResponders.Add(pSensing->GetHOBJECT());
 				}
 
-				if (nPrevRayCastCount < TAITools::GetRayCastCounter())
+				if (uRayCount < TAITools::GetRayCastCounter())
 				{
-					nRaycastBudget -= (TAITools::GetRayCastCounter() - nPrevRayCastCount);
+					nRaycastBudget -= (TAITools::GetRayCastCounter() - uRayCount);
 					if (nRaycastBudget <= 0)
 					{
 						break;

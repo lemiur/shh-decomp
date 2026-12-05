@@ -1178,16 +1178,16 @@ unsigned char TCommandManager::GetKeyboardKeyDown(unsigned char& bDevID) // FUNC
 
 	return 0xFF;
 }
-void TCommandManager::StopAllRumble() // STUB: SHH 0x1010cc60 // The this spill and the input temporary take each other's slots.
+void TCommandManager::StopAllRumble() // FUNCTION: SHH 0x1010cc60
 {
 	ClearAndDelete(m_dEffects);
 	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
 	{
 		if (m_InputStream[i])
 		{
-			TEInterface* pIF = IStandard->base.pIF;
-			TIF_Input* pInput = pIF->Input();
-			pInput->SetMotorSpeed(m_InputStream[i]->m_device, m_InputStream[i]->m_bDevID, 0.0f, 0.0f);
+			IEngine()->pInput->SetMotorSpeed(m_InputStream[i]->m_device, m_InputStream[i]->m_bDevID, 0.0f, 0.0f);
+
+
 		}
 	}
 }
@@ -1232,12 +1232,12 @@ int SortEffectsByForce(TRumble* const* pOne, TRumble* const* pTwo) // STUB: SHH 
 	return 0;
 }
 
-void TCommandManager::SetRumbleDirect(unsigned char stream, float motor1, float motor2) // STUB: SHH 0x1010d320 // The virtual call through IEngine()->Input() copies an extra this temporary that retail does not have.
+void TCommandManager::SetRumbleDirect(unsigned char stream, float motor1, float motor2) // FUNCTION: SHH 0x1010d320
 {
 	if (!IStandard->base.pIF->pDynamicParams->rumble || IStandard->base.pIF->pDynamicParams->rumbleScale <= 0.0)
 		return;
 
-	IEngine()->Input()->SetMotorSpeed(m_InputStream[stream]->m_device, m_InputStream[stream]->m_bDevID, motor1, motor2);
+	IEngine()->pInput->SetMotorSpeed(m_InputStream[stream]->m_device, m_InputStream[stream]->m_bDevID, motor1, motor2);
 }
 
 
@@ -2281,7 +2281,7 @@ void TRumble::ApplyEnvelope() // FUNCTION: SHH 0x1010f7c0 // Verify the attack a
 	}
 }
 
-void TRumble::Play() // STUB: SHH 0x1010f8b0 // Verify local allocation and expansion of the input accessor.
+void TRumble::Play() // FUNCTION: SHH 0x1010f8b0
 {
 	float rMotor1 = m_rForce;
 	float rMotor2 = m_rForce;
@@ -2295,7 +2295,7 @@ void TRumble::Play() // STUB: SHH 0x1010f8b0 // Verify local allocation and expa
 	if (m_rPan < 0.0)
 		rMotor2 *= 1.0 + m_rPan;
 
-	IStandard->base.pIF->Input()->SetMotorSpeed(m_device, m_bDevID, rMotor1, rMotor2);
+	IEngine()->Input()->SetMotorSpeed(m_device, m_bDevID, rMotor1, rMotor2);
 }
 
 
