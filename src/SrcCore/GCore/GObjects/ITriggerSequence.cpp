@@ -1,6 +1,6 @@
 #include <Slayer\standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
-
+#include "TInstRenderData.h"
 #include "ITriggerSequence.h"
 #include "InstanceManager.h"
 #include "ICharacter.h"
@@ -11,6 +11,12 @@
 #include "IPoint.h"
 #include "IPickup.h"
 // include: c:\slayer\PC
+#include "TargetHoming.h"
+#include "CharacterInventory.h"
+#include "CharScriptImplement.h"
+#include "AI.h"
+#include "../AIBrain.h"
+#include "../../GScriptCore/ScriptCharacter.h"
 enum
 {
 	SEQUENCE_SEQUENTIAL,
@@ -19,13 +25,7 @@ enum
 };
 
 
-
-
-
 INSTANCE_IMPLEMENT(ITriggerSequence, IEntity) // FUNCTION: SHH 0x104f62b0 // FUNCTION: SHH 0x104f62c0 // FUNCTION: SHH 0x104f62d0 // FUNCTION: SHH 0x104f62e0 // FUNCTION: SHH 0x104f62f0
-
-
-
 
 
 ITriggerSequence::ITriggerSequence() // FUNCTION: SHH 0x104f6330
@@ -78,62 +78,62 @@ void ITriggerSequence::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 
 
 	Parent::SerializeProperties(aArchive);
 }
-// STUB: SHH 0x104f67e0 // Needs the character sequence, homing and projectile transition helpers.
+void ITriggerSequence::ExecuteSequence(int index, bool bRepeat) // STUB: SHH 0x104f67e0 // TString("") temp vs operator== bool temp slot swap (+6 bytes).
+{
+	TString sequenceName = m_dAnimations[index].m_controller.GetSequence();
+
+	m_taskTick = 2;
+	m_bWaitingOnSequence = false;
+
+	ICharacter* pCharacter = GetCharacter();
+
+	if (!m_bTriggerWhenDead && (pCharacter->m_health.isDead || pCharacter->m_health.current == 0.0f))
+		return;
+
+	if (!(sequenceName == TString("")))
+		pCharacter->TriggerToSequence(this, *sequenceName, m_dAnimations[index].m_tweenTime, 0, true, m_dAnimations[index].m_speedScale, true);
+
+	if (m_pLaunchTarget.GetPtr() && pCharacter->Inventory())
+	{
+
+		ASSERTMSG(m_pLaunchTarget->GetID() != pCharacter->GetID(), TErrorString("Targeting Self - Tell Michel. m_pLaunchTarget->GetID()=%i", m_pLaunchTarget->GetID()));
 
 
+		THoming homing;
+		homing.idTarget = m_pLaunchTarget->GetID();
+		homing.m_homeTime = (float)(TTickTime::m_tickTime * 12.0);
+		pCharacter->pScriptData->m_pTargetHomer->LockOnTarget(homing);
 
+		pCharacter->GetAI()->SetLaunchTarget(m_pLaunchTarget.GetPtr());
+		if ((m_weaponClass != TTypeInfoPrim() && !pCharacter->Inventory()->HeldItem()) || pCharacter->Inventory()->HeldItem()->GetTypeInfo() != m_weaponClass)
+		{
+			IPickup* pPickup = pCharacter->Inventory()->Find(m_weaponClass);
+			if (!pPickup)
+				pPickup = rtti_cast<IPickup>(TGO::Object_Spawn(m_weaponClass, NULL, m4Identity));
+			if (pPickup)
+				pCharacter->Inventory()->Equip(pPickup, false, false);
+		}
+	}
 
+	if (m_bLog)
+		Log(TString("Executing ITriggerSequence: %s", *sequenceName));
 
+	SetInputState(false);
 
+	m_delay = m_dAnimations[index].m_delay;
+	UnGhost();
 
+	if (!bRepeat)
+	{
+		m_dExecutedSequences.Add(index);
+		m_lastAnimIndex = index;
+		m_animLoopCount = m_dAnimations[index].m_loopCount;
+		if (m_dAnimations[index].m_pTrigger.GetPtr())
+			SendTrigger(m_dAnimations[index].m_pTrigger.GetPtr(), false);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Lock();
+}
 
 
 
@@ -207,7 +207,7 @@ void ITriggerSequence::Finish() // FUNCTION: SHH 0x104f70e0 // The log-call temp
 }
 
 
-void ITriggerSequence::UnTrigger() // STUB: SHH 0x104f7230 // The inline instance-pointer access emits an extra member adjustment.
+void ITriggerSequence::UnTrigger() // FUNCTION: SHH 0x104f7230
 {
 	Finish();
 
@@ -216,13 +216,13 @@ void ITriggerSequence::UnTrigger() // STUB: SHH 0x104f7230 // The inline instanc
 		for (int i = 0; i < m_dAnimations.Length(); i++)
 		{
 
-			ICharacter* pCharacter = rtti_cast<ICharacter>(m_dAnimations.At(i).m_pTrigger.GetPtr());
+			ICharacter* pCharacter = rtti_cast<ICharacter>(m_dAnimations[i].m_pTrigger.GetPtr());
 			if (pCharacter)
 				pCharacter->TriggerToSequence(this, *m_untriggerSequenceName, 0.1f, 0, false, 1.0f, false);
 		}
 	}
 }
-void ITriggerSequence::PickNextSequence() // STUB: SHH 0x104f7300 // Verify the repeat checks and cycle-selection branches.
+void ITriggerSequence::PickNextSequence() // FUNCTION: SHH 0x104f7300
 {
 
 	if (m_lastAnimIndex != -1)
@@ -266,7 +266,7 @@ void ITriggerSequence::PickNextSequence() // STUB: SHH 0x104f7300 // Verify the 
 		if (m_lastAnimIndex + 1 >= m_dAnimations.Length())
 			ResetCycle();
 		ExecuteSequence(m_lastAnimIndex + 1, false);
-		return;
+		return; break;
 	case SEQUENCE_RANDOM:
 		ExecuteSequence(rand() % m_dAnimations.Length(), false);
 		break;
@@ -276,13 +276,13 @@ void ITriggerSequence::PickNextSequence() // STUB: SHH 0x104f7300 // Verify the 
 			bool bUsed = false;
 			for (int n = 0; n < m_dExecutedSequences.Length(); n++)
 			{
-				if (m_dExecutedSequences.At(n) == i)
+				if (m_dExecutedSequences[n] == i)
 					bUsed = true;
 			}
 			if (!bUsed)
 				dUnused.Add(i);
 		}
-		ExecuteSequence(dUnused.At(rand() % dUnused.Length()), false);
+		ExecuteSequence(dUnused[rand() % dUnused.Length()], false);
 		break;
 	default:
 		ASSERTMSG(FALSE, "Bad mode for ITriggerSequence.");
@@ -290,33 +290,33 @@ void ITriggerSequence::PickNextSequence() // STUB: SHH 0x104f7300 // Verify the 
 	}
 }
 
-// STUB: SHH 0x104f7680 // Needs the script character transition and enemy-acquisition accessors.
+void ITriggerSequence::SequenceCompleted() // FUNCTION: SHH 0x104f7680
+{
+	bool stopped = false;
+	ICharacter* pChar = GetCharacter();
+	if (m_bStopAnimsIfEnemy && pChar && pChar->GetAI()->GetBrain()->Get_TargetObject() && !TGO::Cine_IsCutsceneRunning())
+	{
+		Ghost();
+		Finish();
+		pChar->m_script->ExecuteTransition(pChar->m_script->GetDefaultSequence(), 4, 4, 0, 6, 0.0f, false, false);
+		stopped = true;
+	}
+	if (!m_bWaitingOnSequence)
+		return;
+	if (!stopped)
+	{
+		if (m_delay > 0.0f)
+			UnGhost();
+		else
+			PickNextSequence();
+	}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void ITriggerSequence::InformLeavingSequence(const scripting::TSequence* pSequence) // FUNCTION: SHH 0x104f7790
+}void ITriggerSequence::InformLeavingSequence(const scripting::TSequence* pSequence) // FUNCTION: SHH 0x104f7790
 {
 	SequenceCompleted();
 }
@@ -384,7 +384,24 @@ void ITriggerSequence::Trigger() // FUNCTION: SHH 0x104f78e0 // Verify the warni
 	PickNextSequence();
 }
 
-// STUB: SHH 0x104f79d0 // Needs the editor render-data construction and object-link draw helpers.
+void ITriggerSequence::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104f79d0
+{
+	dList.Add(new TInstRenderDataSprite("AnimChanger", 32.0f));
+	if (m_pCharacter.GetPtr())
+		dList.Add(new TInstRenderDataLink(this, m_pCharacter, TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+	if (m_pTrigger.GetPtr())
+		dList.Add(new TInstRenderDataLink(this, m_pTrigger, TRGB(0.0f, 1.0f, 1.0f), true, 1.0f, false));
+	if (m_pLaunchTarget.GetPtr())
+		dList.Add(new TInstRenderDataLink(this, m_pLaunchTarget, TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
+	for (int i = 0; i < m_dAnimations.Length(); i++)
+	{
+		if (m_dAnimations[i].m_pTrigger.GetPtr())
+			dList.Add(new TInstRenderDataLink(this, m_dAnimations[i].m_pTrigger, TRGB(1.0f, 1.0f, 0.0f), true, 1.0f, false));
+	}
+	for (int i = 0; i < m_dAnimations.Length(); i++)
+		m_dAnimations.At(i).m_controller.Update();
+	Parent::SlayEd_QueryDrawInfo(dList);
+}
 
 
 
@@ -395,24 +412,7 @@ void ITriggerSequence::Trigger() // FUNCTION: SHH 0x104f78e0 // Verify the warni
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void ITriggerSequence::Prop_Serialize() // STUB: SHH 0x104f81c0 // The controller and animation property registration sequence still differs.
+void ITriggerSequence::Prop_Serialize() // FUNCTION: SHH 0x104f81c0
 {
 	Parent::Prop_Serialize();
 
@@ -422,11 +422,10 @@ void ITriggerSequence::Prop_Serialize() // STUB: SHH 0x104f81c0 // The controlle
 
 
 
-
-	const char* modes[] = { "Sequential", "Random", "Random Pick All" };
+	const char* modes[] = { "Sequential", "Random", "Random Pick All", NULL };
 	GetClassScriptDef()->Prop_AddInstPtr("Character", m_pCharacter, 0)->SetHelpText("Link to the character.");
 	GetClassScriptDef()->Prop_AddInstPtr("Trigger", m_pTrigger, 0)->SetHelpText("Trigger event when all cycles are completed.");
-	GetClassScriptDef()->Prop_AddDrp("Order", m_mode, 0, modes, sizeof(modes) / sizeof(modes[0]))->SetHelpText("Choose what order to play animations.");
+	GetClassScriptDef()->Prop_AddDrp("Order", m_mode, 0, modes, 3)->SetHelpText("Choose what order to play animations.");
 	GetClassScriptDef()->Prop_AddGrpList_("Animations", m_dAnimations, 256, 0, __FILE__, __LINE__)->SetHelpText("Add each animation you want to play.");
 	GetClassScriptDef()->Prop_AddInt("Cycles to Play", m_loop, 0x100, 0, INT_MAX)->SetHelpText("How many times to run through a complete cycle - 0 means infinite");
 	GetClassScriptDef()->Prop_AddClass("Projectile Class", m_weaponClass, 0, IPickup::GetRTTI())->SetHelpText("The character will wield this weapon if they have it - or create on if they don't.");
@@ -436,6 +435,7 @@ void ITriggerSequence::Prop_Serialize() // STUB: SHH 0x104f81c0 // The controlle
 	GetClassScriptDef()->Prop_AddBool("Stop If Enemy", m_bStopAnimsIfEnemy, 0)->SetHelpText("Set true to have the character stop playing animations as soon as it acquires an enemy.");
 	GetClassScriptDef()->Prop_AddBool("Allow Trigger When Dead", m_bTriggerWhenDead, 0)->SetHelpText("If false, dead characters are ignored.");
 }
+
 
 void ITriggerSequence::SortCharList(TArray<const char*>& dList) // FUNCTION: SHH 0x104f84c0
 {
@@ -467,7 +467,7 @@ void ITriggerSequence::SortCharList(TArray<const char*>& dList) // FUNCTION: SHH
 
 
 
-void ITriggerSequence::GatherSequences(TSequenceUsageTracker* pSequences) // STUB: SHH 0x104f8500 // The collector calls and temporary ordering still differ.
+void ITriggerSequence::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION: SHH 0x104f8500
 {
 	Parent::GatherSequences(pSequences);
 	ICharacter* pCharacter = GetCharacter();
@@ -477,7 +477,7 @@ void ITriggerSequence::GatherSequences(TSequenceUsageTracker* pSequences) // STU
 		for (int i = 0; i < m_dAnimations.Length(); i++)
 		{
 
-			pSequences->Mesh_InsertSequence(*m_dAnimations.At(i).m_controller.GetSequence());
+			pSequences->Mesh_InsertSequence(m_dAnimations[i].m_controller.GetSequence().GetBufPtr());
 		}
 		if (m_untriggerSequenceName.Length())
 			pSequences->Mesh_InsertSequence(*m_untriggerSequenceName);
@@ -494,7 +494,40 @@ void ITriggerSequence::GatherSequences(TSequenceUsageTracker* pSequences) // STU
 
 
 
-// STUB: SHH 0x104f8610 // Needs the shared controller property registration template.
+void TSequenceController::Prop_SerializeSequenceController(TScriptDef* pScriptDef, const char* pszPropName, const char* pszHidden) // FUNCTION: SHH 0x104f8610
+{
+
+
+	pScriptDef->Prop_AddStr(pszHidden, m_stringName, 2)->SetHelpText("Ignore this property.");
+
+	if (!IStandard->base.pIF->pStaticParams)
+	{
+		pScriptDef->Prop_Controller_Begin_(pszPropName, *(TControllerInterface<int, void>*)this, 0, __FILE__, __LINE__)->nSlayEdPropType = 2;
+		pScriptDef->Prop_Controller_AddNull("None");
+
+		TArray<const char*> sCharacterNames;
+		bool bLimitChars = m_LimitToSpecificCharacter.Length() > 0;
+		ICharacter::GetCharacterNames(sCharacterNames);
+		if (bLimitChars && sCharacterNames.Length() > 1)
+		{
+			const char* pChar = m_LimitToSpecificCharacter.GetBufPtr();
+			for (const char** pIt = sCharacterNames.Begin(); pIt != sCharacterNames.End(); )
+			{
+				if (StrICmp(*pIt, pChar))
+					sCharacterNames.Erase(pIt, pIt + 1);
+				else
+					pIt++;
+			}
+
+		}
+
+		ITriggerSequence::SortCharList(sCharacterNames);
+
+		bool bLimitAnims = m_LimitToSpecificCharacter.Length() > 0;
+		for (int i = 0; i < sCharacterNames.Length(); i++)
+		{
+			if (bLimitAnims)
+			{
 
 
 
@@ -503,54 +536,19 @@ void ITriggerSequence::GatherSequences(TSequenceUsageTracker* pSequences) // STU
 
 
 
+				TSequenceControllerItem item(sCharacterNames[i], *m_LimitToSpecificAnimations);
+				pScriptDef->Prop_Controller_Add_(sCharacterNames[i], item, __FILE__, __LINE__);
+			}
+			else
+			{
+				TSequenceControllerItem item(sCharacterNames[i]);
+				pScriptDef->Prop_Controller_Add_(sCharacterNames[i], item, __FILE__, __LINE__);
+			}
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pScriptDef->Prop_Controller_End();
+	}
+}
 
 void TSequenceController::Serialize() // FUNCTION: SHH 0x104f8950
 {
@@ -559,18 +557,17 @@ void TSequenceController::Serialize() // FUNCTION: SHH 0x104f8950
 
 
 
-void TSequenceController::Update() // STUB: SHH 0x104f8970 // The character and sequence selection branches still differ.
+void TSequenceController::Update() // STUB: SHH 0x104f8970 // Exact size (555/555); 8-byte frame delta from two unused inline temp slots.
 {
-	bool bLimitCharacter = m_LimitToSpecificCharacter.Length() > 0;
-	TSequenceControllerItem* pItem = rtti_cast<TSequenceControllerItem>(GetData());
-	if (!pItem)
+	bool bLimit = m_LimitToSpecificCharacter.Length() > 0;
+	TSequenceControllerItem* item = rtti_cast<TSequenceControllerItem>(GetData());
+	if (!item)
 		return;
 
 	TArray<const char*> dCharacterNames;
-	if (bLimitCharacter)
+	if (bLimit)
 	{
-		const char* pName = *m_LimitToSpecificCharacter;
-		dCharacterNames.Add(pName);
+		dCharacterNames.Add(m_LimitToSpecificCharacter.GetBufPtr());
 		ITriggerSequence::SortCharList(dCharacterNames);
 	}
 	else
@@ -580,7 +577,7 @@ void TSequenceController::Update() // STUB: SHH 0x104f8970 // The character and 
 	}
 
 	const char* pCharacterName;
-	if (bLimitCharacter)
+	if (bLimit)
 		pCharacterName = dCharacterNames.At(0);
 	else
 		pCharacterName = dCharacterNames.At(GetTrait() - 1);
@@ -590,9 +587,9 @@ void TSequenceController::Update() // STUB: SHH 0x104f8970 // The character and 
 	ICharacter::GetCharacterSequences(pCharacterName, dSequenceNames, dAnimNames);
 
 	bool bFound = false;
-	for (int i = 0, n = dSequenceNames.Length(); i < n; i++)
+	for (int i = 0, len = dSequenceNames.Length(); i < len; i++)
 	{
-		if (!StrICmp(dSequenceNames.At(i), *pItem->m_sequenceName))
+		if (!StrICmp(dSequenceNames[i], item->m_sequenceName.GetBufPtr()))
 		{
 			bFound = true;
 			break;
@@ -600,7 +597,7 @@ void TSequenceController::Update() // STUB: SHH 0x104f8970 // The character and 
 	}
 
 	if (bFound)
-		m_stringName = pItem->m_sequenceName;
+		m_stringName = item->m_sequenceName;
 	else
 		m_stringName = "";
 }
@@ -669,36 +666,36 @@ TSequenceControllerItem::TSequenceControllerItem(const TString& name, const TStr
 }
 
 
-void TSequenceControllerItem::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x104f8d70 // The character and sequence property lists still differ.
+void TSequenceControllerItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104f8d70
 {
-	TArray<const char*> dSequences;
+	TArray<const char*> seqList;
 	if (TGO::RunningEditor())
 	{
 		TArray<const char*> dAnimations;
-		ICharacter::GetCharacterSequences(*m_CharacterName, dSequences, dAnimations);
+		ICharacter::GetCharacterSequences(*m_CharacterName, seqList, dAnimations);
 		if (m_LimitToSeq.Length())
 		{
-			const char* pPrefix = *m_LimitToSeq;
-			unsigned int length = StrLen(pPrefix);
-			const char** pSequence = dSequences.Begin();
-			while (pSequence != dSequences.End())
+			const char* filter = m_LimitToSeq.GetBufPtr();
+			unsigned int len = StrLen(filter);
+			const char** iter = seqList.Begin();
+			while (iter != seqList.End())
 			{
-				if (StrNICmp(pPrefix, *pSequence, length - 1))
-					dSequences.Erase(pSequence, pSequence + 1);
+				if (StrNICmp(filter, *iter, len - 1))
+					seqList.Erase(iter, iter + 1);
 				else
-					pSequence++;
+					iter++;
 			}
 		}
-		ITriggerSequence::SortCharList(dSequences);
+		ITriggerSequence::SortCharList(seqList);
 	}
 	else
 	{
-		dSequences.Add("None");
+		seqList.Add("None");
 	}
 
-	TProperty* pProperty = pScriptDef->Prop_AddDrpStr("Animation", m_sequenceName, 0, dSequences);
-	pProperty->nSlayEdPropType = 2;
-	pProperty->SetHelpText("This is the sequence name.");
+	TProperty* pProp = pScriptDef->Prop_AddDrpStr("Animation", m_sequenceName, 0, seqList);
+	pProp->nSlayEdPropType = 2;
+	pProp->SetHelpText("This is the sequence name.");
 }
 
 
@@ -754,7 +751,7 @@ void TAnimationEvent::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x
 
 // Retail template instances and compiler-generated functions.
 // FUNCTION: SHH 0x104f9dc0 ??_EITriggerSequence@@UAEPAXI@Z
-// STUB: SHH 0x104f9e00 ??0THoming@@QAE@XZ // Needs the sequence execution caller that emits the inline homing constructor.
+// FUNCTION: SHH 0x104f9e00 ??0THoming@@QAE@XZ
 // FUNCTION: SHH 0x104fa050 ??_GTSequenceControllerItem@@UAEPAXI@Z
 // FUNCTION: SHH 0x104fa090 ??0?$TArray@UTAnimationEvent@@@@QAE@XZ
 template TArray<TAnimationEvent>::TArray();
@@ -835,7 +832,7 @@ template void TArray<TAnimationEvent>::SetLength(int, TAnimationEvent const&);
 template int TArray<TAnimationEvent>::Add(TAnimationEvent const&);
 // FUNCTION: SHH 0x104fbb50 ?Remove@?$TArray@UTAnimationEvent@@@@QAE_NH@Z
 template bool TArray<TAnimationEvent>::Remove(int);
-// STUB: SHH 0x104fbbc0 ??$Prop_Controller_Add__@UTSequenceControllerItem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTSequenceControllerItem@@P6APAXXZP6AXPAX@Z0H@Z // Needs the shared controller property template definition.
+// FUNCTION: SHH 0x104fbbc0 ??$Prop_Controller_Add__@UTSequenceControllerItem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTSequenceControllerItem@@P6APAXXZP6AXPAX@Z0H@Z
 // FUNCTION: SHH 0x104fbcc0 ??$rtti_cast@U?$TProperty_GroupList@UTAnimationEvent@@@@@@YAPAU?$TProperty_GroupList@UTAnimationEvent@@@@PAUTRTTI@@@Z
 template TProperty_GroupList<TAnimationEvent>* rtti_cast<TProperty_GroupList<TAnimationEvent> >(TRTTI*);
 // FUNCTION: SHH 0x104fbd30 ??0TAnimationEvent@@QAE@ABU0@@Z
