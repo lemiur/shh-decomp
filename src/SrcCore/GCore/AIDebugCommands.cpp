@@ -194,28 +194,28 @@ TConsoleCommandAIDebug::TConsoleCommandAIDebug() // FUNCTION: SHH 0x10670d30
 
 void TConsoleCommandAIDebug::PrintUsage(const char* szMsg) // STUB: SHH 0x10670da0
 {
-	// Recover the console help and command registration strings.
+	static TArray<TString> dHelpMsgs;
+	dHelpMsgs.Clear();
 
+	dHelpMsgs.Add(TString("ERROR: %s", szMsg));
+	dHelpMsgs.Add(TString(" "));
+	dHelpMsgs.Add(TString("|USAGE: aidebugcmd command"));
+	dHelpMsgs.Add(TString("|   Valid commands:"));
+	dHelpMsgs.Add(TString("|     warpcam position"));
+	dHelpMsgs.Add(TString("|     triggerhint hint_id character_id"));
+	dHelpMsgs.Add(TString("|     clearprim id|all"));
+	dHelpMsgs.Add(TString("|     addprim primtype <options>"));
+	dHelpMsgs.Add(TString("|        addprim sphere position [radius] [color] [label]"));
+	dHelpMsgs.Add(TString("|        addprim line start_position end_position [color] [label]"));
+	dHelpMsgs.Add(TString(" "));
+	dHelpMsgs.Add(TString("Positions must be in format x,y,z with no spaces, or use 'cam', 'player', or 'id,#'."));
+	dHelpMsgs.Add(TString("Colors must be in format r,g,b with no spaces."));
+	dHelpMsgs.Add(TString("Use 'def' to inherit default value for optional arguments."));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0; i < dHelpMsgs.Length(); i++)
+	{
+		g_lpConsole->printf(*dHelpMsgs[i]);
+	}
 }
 
 bool TConsoleCommandAIDebug::UseDefaultArgValue(const TString& arg) // FUNCTION: SHH 0x10671230
