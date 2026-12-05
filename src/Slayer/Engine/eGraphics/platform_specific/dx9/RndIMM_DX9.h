@@ -16,7 +16,7 @@ protected:
 	unsigned short* m_pIndex;
 	unsigned short m_index;
 	unsigned short m_indexIncrement;
-	unsigned int m_vertexStride;
+	unsigned short* m_pIndexBase;
 	unsigned int m_maxVertexEditable;
 	unsigned int m_minVertexEditable;
 	unsigned int m_maxVertexEdited;

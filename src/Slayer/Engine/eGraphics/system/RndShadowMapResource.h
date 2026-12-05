@@ -17,7 +17,7 @@ struct TRndShadowMap
 	TRndTexture* m_stencilTexture;
 	TRndTexture* m_texture;
 	unsigned int m_refCount;
-	TRndShadowMap();
+	TRndShadowMap() : m_stencilTexture(0), m_texture(0), m_refCount(1) {}
 	~TRndShadowMap() { m_refCount = 0; }
 	void CopyBuffer(TRndShadowMap* pBuffer, eRndSurfaceUsage destUsage, eRndSurfaceUsage srcUsage, TRectangle* pSrcArea, TRectangle* pDestArea);
 };
@@ -25,7 +25,7 @@ struct TRndShadowMap
 struct TRndShadowMapResource;
 struct TRndShadowMapCache
 {
-private: friend struct TRndShadowMapAgent;
+private: friend struct TRndShadowMapAgent; friend struct TRndShadowMapResource;
 	TRndShadowMapResource* m_pResource;
 	TRndShadowMap* m_pShadowMap[2];
 	TRectangle* m_pAtlasArea[2];

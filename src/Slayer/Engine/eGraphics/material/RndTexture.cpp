@@ -430,12 +430,12 @@ void TRndTexture::Resource_MapUnload(void* pData) // FUNCTION: SHH 0x11069b90
 	pTexture->m_curFrame = 0;
 }
 
-// STUB: SHH 0x1106a780 ??$array_pool_new@PAUIDirect3DBaseTexture9@@@@YAPAPAUIDirect3DBaseTexture9@@I@Z // The Direct3D handle array needs the canonical array_pool_new body.
+// FUNCTION: SHH 0x1106a780 ??$array_pool_new@PAUIDirect3DBaseTexture9@@@@YAPAPAUIDirect3DBaseTexture9@@I@Z
 
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1106a1a0 ??_ETRndTexture@@UAEPAXI@Z
-// STUB: SHH 0x1106a1e0 ?AllocHandles@TRndTexture_PlatformSpecific@@QAEXI@Z // The Direct3D handle arrays need the canonical pool allocation helpers.
+// FUNCTION: SHH 0x1106a1e0 ?AllocHandles@TRndTexture_PlatformSpecific@@QAEXI@Z
 // STUB: SHH 0x1106a5a0 ?Allocate@?$TResource@UTRndTexture@@@@QAE_NW4RESOURCETYPE@@@Z // The texture resource allocation needs the canonical TResource body.
-// STUB: SHH 0x1106a7e0 ??$array_pool_new@PAE@@YAPAPAEI@Z // The byte-pointer array needs the canonical array_pool_new body.
+// FUNCTION: SHH 0x1106a7e0 ??$array_pool_new@PAE@@YAPAPAEI@Z
 // STUB: SHH 0x1106a840 ??$pool_new@UTRndTexture@@@@YAPAUTRndTexture@@XZ // Texture allocation needs the canonical pool_new body.
