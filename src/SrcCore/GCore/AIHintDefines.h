@@ -26,12 +26,14 @@ struct THintUsageResponse
 	float m_fOffset; /* +0x020 */
 	unsigned int m_coverFlagFavored; /* +0x024 */
 
-	THintUsageResponse() { Reset(); }
+	THintUsageResponse() : m_coverFlags(0), m_coverSlot(-1), m_fOffset(0.0f) {}
 	void Reset()
 	{
+		m_coverSlot = 0;
 		m_coverFlags = 0;
-		m_coverSlot = -1;
 		m_fOffset = 0.0f;
+		m_coverFlagFavored = 0;
+		m_vPosition.Zero();
 	}
 }; // sizeof 0x30
 

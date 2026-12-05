@@ -396,44 +396,44 @@ void IAIHint::HandleUseBegin(TAI* pAI) // FUNCTION: SHH 0x106aeed0
 }
 
 
+void IAIHint::HandleUseComplete(TAI* pAI) // FUNCTION: SHH 0x106aeee0
+{
+	pAI->GetWorldState()->SetWSProp(WSK_UsingNode, TAITools::GetAIObjectID(pAI), WST_HObject, id);
 
 
 
+	m_driveVars.UpdateVariables_Complete(pAI);
 
 
 
+	if (m_fProhibitTimeAfterCompletionAll > 0.0f)
+	{
+		m_fDisabledUntil = TAITools::GetElapsedTime() + m_fProhibitTimeAfterCompletionAll;
+	}
 
 
 
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	factQuery.SetTargetObject(GetID(), 1.0f);
+	pAI->GetWorkingMemory()->ClearWMFact(factQuery);
 
 
 
+	for (unsigned int i = 0; i < m_dTriggerOnComplete.Length(); i++)
+	{
+		IObject* pObject = m_dTriggerOnComplete.At(i);
+		if (pObject)
+		{
+			if (pObject->Ghosted())
+			{
+				pObject->UnGhost();
+			}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			IObject::GlobalSendTrigger(pObject, false, this, false, 0, false);
+		}
+	}
+}
 
 
 
@@ -510,39 +510,39 @@ void IAIHint::UnclaimHint(TAI* pAI) // FUNCTION: SHH 0x106af1d0
 
 
 
+void IAIHint::HandleDeparture(TAI* pAI) // FUNCTION: SHH 0x106af260
+{
+	UnclaimHint(pAI);
 
 
 
+	if (m_fProhibitTimeAfterCompletionMe > 0.0f)
+	{
+		TAIWMFact factQuery;
+		factQuery.SetFactType(FACT_Knowledge, 1.0f);
+		factQuery.SetKnowledgeType(KNOWLEDGE_AvoidNode, 1.0f);
+		factQuery.SetTargetObject(GetID(), 1.0f);
+		TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factQuery);
+		if (!pFact)
+		{
+			pFact = pAI->GetWorkingMemory()->CreateWMFact(FACT_Knowledge);
+			pFact->SetKnowledgeType(KNOWLEDGE_AvoidNode, 1.0f);
+			pFact->SetTargetObject(GetID(), 1.0f);
+		}
+		pFact->SetTime(TAITools::GetElapsedTime() + m_fProhibitTimeAfterCompletionMe, 1.0f);
+	}
+	pAI->GetWorldState()->SetWSProp(WSK_UsingNode, TAITools::GetAIObjectID(pAI), WST_HObject, 0);
 
 
 
+	pAI->GetWorldState()->SetWSProp(WSK_AtNode, TAITools::GetAIObjectID(pAI), WST_HObject, 0);
+	pAI->GetWorldState()->SetWSProp(WSK_AtNodeType, TAITools::GetAIObjectID(pAI), WST_EnumNodeType, NODETYPE_INVALID);
 
+	pAI->GetBrain()->ResetHintUsageInfo();
 
+	AI_DEBUG_MSG(AIDEBUG_FLAG_ALL, pAI, "\"Hint\"", TString("Departed hint %d", GetID()));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1250,21 +1250,21 @@ void TAIHintDependency::TAIHintDependencyInfo_Pause::Prop_Serialize(TScriptDef* 
 		->SetHelpText("Actual pause time will be random, but between these min and max values.");
 	pScriptDef->Prop_AddFlt("Pause Time Max", m_fPauseTimeMax, 0, 0.0f, 1.0e38f);
 }
+void TAIHintDependency::TAIHintDependencyInfo_Interact::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b1cf0
+{
+	pScriptDef->Prop_AddInstPtr("Interactive Mesh", m_pInteractiveMesh, 0);
+
+	if (m_dStates.Length() == 0)
+
+		m_dStates.Add(TIDString("None"));
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pScriptDef->Prop_AddDataDrpIDStr("Success State", m_successState, 0, m_dStates);
+	pScriptDef->Prop_AddDataDrpIDStr("Failure State", m_failureState, 0, m_dStates);
+	pScriptDef->Prop_AddFlt("Shift Along Z After IMS", m_fShiftOnZAfterIMSUse, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddBool("Cancel Hint Task On Failure", m_bCancelTaskOnFailure, 0)->SetHelpText("If true, AI will cancel associated hint task if IMS usage fails.");
+	pScriptDef->Prop_AddBool("Force Align to Hint", m_bForceAlignToHint, 0)->SetHelpText("If set, AI will align to hint prior to engaging IMS");
+}
 
 void TAIHintDependency::TAIHintDependencyInfo_PlaySequence::UpdateProperties() // FUNCTION: SHH 0x106b1e50
 {
@@ -1316,29 +1316,29 @@ void TAIHintDependency::TAIHintDependencyInfo_Interact::UpdateStates() // FUNCTI
 
 
 
+void TDriveVariables::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b1ff0
+{
+	pScriptDef->Prop_AddFlt("Alpha Delta", m_fAlphaDelta, 0, -1.0e38f, 1.0e38f)->SetHelpText("Alpha will change by this amount once hint usage is complete.");
+	pScriptDef->Prop_AddFlt("Beta Delta", m_fBetaDelta, 0, -1.0e38f, 1.0e38f)->SetHelpText("Beta will change by this amount once hint usage is complete.");
+	pScriptDef->Prop_AddFlt("Gamma Delta", m_fGammaDelta, 0, -1.0e38f, 1.0e38f)->SetHelpText("Gamma will change by this amount once hint usage is complete.");
 
+	pScriptDef->Prop_AddFlt("Min. Alpha", m_fAlphaMinimum, 0, -1.0e38f, 1.0e38f)->SetHelpText("The minimum Alpha value required to use this hint.");
+	pScriptDef->Prop_AddFlt("Min. Beta", m_fBetaMinimum, 0, -1.0e38f, 1.0e38f)->SetHelpText("The minimum Beta value required to use this hint.");
+	pScriptDef->Prop_AddFlt("Min. Gamma", m_fGammaMinimum, 0, -1.0e38f, 1.0e38f)->SetHelpText("The minimum Gamma value required to use this hint.");
 
+	pScriptDef->Prop_AddFlt("Max. Alpha", m_fAlphaMaximum, 0, -1.0e38f, 1.0e38f)->SetHelpText("The maximum Alpha value allowed to use this hint.");
+	pScriptDef->Prop_AddFlt("Max. Beta", m_fBetaMaximum, 0, -1.0e38f, 1.0e38f)->SetHelpText("The maximum Beta value allowed to use this hint.");
+	pScriptDef->Prop_AddFlt("Max. Gamma", m_fGammaMaximum, 0, -1.0e38f, 1.0e38f)->SetHelpText("The maximum Gamma value allowed to use this hint.");
 
+	pScriptDef->Prop_AddFlt("Set Alpha", m_fAlphaInstant, 0, -1.0e38f, 1.0e38f)->SetHelpText("If > 0, Alpha will bet set to this value once hint usage is complete.");
+	pScriptDef->Prop_AddFlt("Set Beta", m_fBetaInstant, 0, -1.0e38f, 1.0e38f)->SetHelpText("If > 0, Beta will be set to this value once hint usage is complete.");
+	pScriptDef->Prop_AddFlt("Set Gamma", m_fGammaInstant, 0, -1.0e38f, 1.0e38f)->SetHelpText("If > 0, Gamma will be set to this value once hint usage is complete.");
 
+	pScriptDef->Prop_AddFlt("Alpha Change Rate", m_fAlphaChangeRate, 0, -1.0e38f, 1.0e38f)->SetHelpText("If > 0, Alpha will change by this amount every second during hint usage.");
+	pScriptDef->Prop_AddFlt("Beta Change Rate", m_fBetaChangeRate, 0, -1.0e38f, 1.0e38f)->SetHelpText("If > 0, Beta will change by this amount every second during hint usage.");
+	pScriptDef->Prop_AddFlt("Gamma Change Rate", m_fGammaChangeRate, 0, -1.0e38f, 1.0e38f)->SetHelpText("If > 0, Gamma will change by this amount every second during hint usage.");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 bool TDriveVariables::VariableConditionsMet(TAI* pAI) // FUNCTION: SHH 0x106b2370
 {
@@ -1367,6 +1367,34 @@ bool TDriveVariables::VariableConditionsMet(TAI* pAI) // FUNCTION: SHH 0x106b237
 
 
 
+void TDriveVariables::UpdateVariables_Complete(TAI* pAI) // FUNCTION: SHH 0x106b2450
+{
+
+
+
+
+
+
+	float fCurAlpha = pAI->GetBrain()->Get_AlphaDrive();
+
+	float fCurBeta = pAI->GetBrain()->Get_BetaDrive();
+
+	float fCurGamma = pAI->GetBrain()->Get_GammaDrive();
+
+	if (m_fAlphaInstant > 0.0f) fCurAlpha = m_fAlphaInstant;
+
+	if (m_fBetaInstant > 0.0f) fCurBeta = m_fBetaInstant;
+
+	if (m_fGammaInstant > 0.0f) fCurGamma = m_fGammaInstant;
+
+
+
+
+	if (MAbs(m_fAlphaDelta) > 0.0f) fCurAlpha += m_fAlphaDelta;
+
+	if (MAbs(m_fBetaDelta) > 0.0f) fCurBeta += m_fBetaDelta;
+
+	if (MAbs(m_fGammaDelta) > 0.0f) fCurGamma += m_fGammaDelta;
 
 
 
@@ -1376,42 +1404,14 @@ bool TDriveVariables::VariableConditionsMet(TAI* pAI) // FUNCTION: SHH 0x106b237
 
 
 
+	fCurAlpha = MClamp(fCurAlpha, 0.0f, FLT_MAX);
+	fCurBeta = MClamp(fCurBeta, 0.0f, FLT_MAX);
+	fCurGamma = MClamp(fCurGamma, 0.0f, FLT_MAX);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pAI->GetBrain()->Set_AlphaDrive(fCurAlpha);
+	pAI->GetBrain()->Set_BetaDrive(fCurBeta);
+	pAI->GetBrain()->Set_GammaDrive(fCurGamma);
+}
 
 
 void TDriveVariables::UpdateVariables_Tick(TAI* pAI, float fElapsed) // FUNCTION: SHH 0x106b27b0
