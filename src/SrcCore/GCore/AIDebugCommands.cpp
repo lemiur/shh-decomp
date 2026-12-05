@@ -175,14 +175,14 @@ void TAIDebugCommandMgr::TAIDebugPrim::RenderText(const TVector& vPos, const cha
 
 
 
-
-
-
-
-
-
-
-
+// GLOBAL: SHH 0x118e662c
+TConsoleCommandAIDebug::TAIDebugCommandHandlerDef s_aCmdHandlers[4] =
+{
+	{ "addprim", TConsoleCommandAIDebug::ExecuteCommand_AddPrim },
+	{ "clearprim", TConsoleCommandAIDebug::ExecuteCommand_ClearPrim },
+	{ "warpcam", TConsoleCommandAIDebug::ExecuteCommand_WarpCam },
+	{ "triggerhint", TConsoleCommandAIDebug::ExecuteCommand_TriggerHint },
+};
 
 
 
@@ -239,26 +239,26 @@ bool TConsoleCommandAIDebug::UseDefaultArgValue(const TString& arg) // FUNCTION:
 
 bool TConsoleCommandAIDebug::Execute(const TArray<TString>& dArgs) // STUB: SHH 0x10671260
 {
-	// Recover the command table dispatch.
+	if (dArgs.Length() == 1)
+	{
+		PrintUsage("Invalid arguments");
+		return false;
+	}
+	const TString& strCmd = dArgs[1];
+	for (unsigned int i = 0; i < sizeof(s_aCmdHandlers) / sizeof(s_aCmdHandlers[0]); i++)
+	{
+		if (StrICmp(*strCmd, s_aCmdHandlers[i].szCmd) == 0)
+		{
+			if (s_aCmdHandlers[i].pfnHandler(dArgs))
+			{
+				return true;
+			}
+		}
+	}
 
+	PrintUsage(TString("Failed to process command \"%s\"", *strCmd).GetBufPtr());
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
-
 
 
 
