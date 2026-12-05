@@ -585,8 +585,10 @@ template void TScriptState_precision<char_script_Order>::Enter();
 template void TScriptState_precision<char_script_Order>::Exit();
 // FUNCTION: SHH 0x108fb820 ?SetAnim@?$TScriptState_precision@Uchar_script_Order@@@@UAEXXZ
 template void TScriptState_precision<char_script_Order>::SetAnim();
-// STUB: SHH 0x108fb860 ?ScoreControl@?$TScriptState_precision@Uchar_script_Order@@@@UAE_NXZ
-// STUB: SHH 0x108fbc40 ?ExecuteNavigation@?$TScriptState_precision@Uchar_script_Order@@@@UAEXM@Z
+// STUB: SHH 0x108fb860 ?ScoreControl@?$TScriptState_precision@Uchar_script_Order@@@@UAE_NXZ // 99.5% (787/787): bCanPrecision and bAllowEnterState slots swapped vs X360 PDB
+template bool TScriptState_precision<char_script_Order>::ScoreControl();
+// FUNCTION: SHH 0x108fbc40 ?ExecuteNavigation@?$TScriptState_precision@Uchar_script_Order@@@@UAEXM@Z
+template void TScriptState_precision<char_script_Order>::ExecuteNavigation(float);
 // FUNCTION: SHH 0x108fbfc0 ?ExecuteMoves@?$TScriptState_precision@Uchar_script_Order@@@@UAEXM@Z
 template void TScriptState_precision<char_script_Order>::ExecuteMoves(float);
 // FUNCTION: SHH 0x108fbfe0 ?DuringCommitted@?$TScriptState_precision@Uchar_script_Order@@@@UAEXM@Z
