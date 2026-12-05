@@ -121,6 +121,7 @@ struct StdAudioDecoderXMA : public StdAudioDecoder
 	StdAudioDecoderXMA() {}
 	virtual ~StdAudioDecoderXMA() {}
 	virtual const char* XML_GetInstName() const;
+	static const char* XML_GetName() { return "StdAudioDecoderXMA"; }
 };
 }
 

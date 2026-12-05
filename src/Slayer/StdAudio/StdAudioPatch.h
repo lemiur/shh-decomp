@@ -694,7 +694,7 @@ struct StdAudioPatchFloat : public StdAudioPatchBase<float>
 	}
 	virtual ~StdAudioPatchFloat() {}
 	virtual const char* XML_GetInstName() const;
-	static const char* XML_GetName();
+	static const char* XML_GetName() { return "StdAudioPatchFloat"; }
 };
 struct StdAudioPatchByte : public StdAudioPatchBase<char>
 {
@@ -707,7 +707,7 @@ struct StdAudioPatchByte : public StdAudioPatchBase<char>
 	}
 	virtual ~StdAudioPatchByte() {}
 	virtual const char* XML_GetInstName() const;
-	static const char* XML_GetName();
+	static const char* XML_GetName() { return "StdAudioPatchByte"; }
 };
 
 struct StdAudioPatchInt16 : public StdAudioPatchBase<short>
@@ -721,7 +721,7 @@ struct StdAudioPatchInt16 : public StdAudioPatchBase<short>
 	}
 	virtual ~StdAudioPatchInt16() {}
 	virtual const char* XML_GetInstName() const;
-	static const char* XML_GetName();
+	static const char* XML_GetName() { return "StdAudioPatchInt16"; }
 };
 
 template <class T>

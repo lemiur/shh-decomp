@@ -23,6 +23,7 @@ struct StdAudioListener : public StdAudioItem
 	StdAudioListener() {}
 	virtual ~StdAudioListener() {}
 	virtual const char* XML_GetInstName() const;
+	static const char* XML_GetName() { return "StdAudioListener"; }
 	virtual SA_ERROR Set(TMatrix4* pMatrix);
 	TMatrix4* Get();
 };
@@ -56,7 +57,7 @@ protected:
 struct StdAudioPositionerStripped : public StdAudioPositioner
 {
 	virtual const char* XML_GetInstName() const;
-	static const char* XML_GetName();
+	static const char* XML_GetName() { return "StdAudioPositionerStripped"; }
 };
 
 struct StdAudioPositionerManual : public StdAudioPositionerBase
