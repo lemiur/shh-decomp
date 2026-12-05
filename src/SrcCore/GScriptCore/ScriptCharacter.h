@@ -122,7 +122,7 @@ struct TTypeInfoPrim;
 namespace scripting { struct TStyle; }
 struct TIDString;
 namespace scripting { struct TScriptState; }
-namespace scripting { struct TScrSequenceInstanceData; }
+namespace scripting { struct TScrSequenceInstanceData { short attackTableEntry; unsigned char tableIndex; TScrSequenceInstanceData(); }; }
 namespace scripting { struct TScriptCharacterInfo; }
 struct TScrWatch;
 struct TString;
@@ -940,7 +940,7 @@ public:
 	static int GetCurrentlyEvaluatingSlot() { return s_currentSlot; }
 	scripting::TStyle* GetRemappedSequence(short seqIndex) { return m_remappedAnims.At(seqIndex); }
 	float GetLengthModSpeed() { return m_lengthModSpeed; }
-	const TArray<scripting::TSequenceMapping>& GetMySequences() const { return m_mySequences; }
+	const TArray<scripting::TSequenceMapping>& GetMySequences() const { return m_mySequences; } scripting::TScrSequenceInstanceData* GetSequenceData(short index) const { return &m_seqData[index]; }
 };
 } // namespace scripting
 struct TAISquad;
