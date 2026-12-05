@@ -1995,75 +1995,75 @@ bool SetProperty(TProperty* pProperty, IObject* pObject, const TArray<TString>& 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TConsoleCommandSetProp::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10152340
+{
+	if (dArguments.Length() < 4)
+	{
+		IStandard->base.pIF->lpConsole->printf("SETPROP: Sets a property for all instances of a class.");
+		IStandard->base.pIF->lpConsole->printf("     Note that the property name is case-sensitive.");
+		IStandard->base.pIF->lpConsole->printf("     -c option specifies to include child classes.");
+		IStandard->base.pIF->lpConsole->printf("Usage: setprop [-c] <classname> \"<property>\" <value>");
+		return true;
+	}
+
+	bool bIncludeChildren = false;
+	int i = 1;
+	while ((*dArguments[i])[0] == '-')
+	{
+		switch ((*dArguments[i])[1])
+		{
+		case 'C':
+		case 'c':
+			bIncludeChildren = true;
+			break;
+		default:
+			IStandard->base.pIF->lpConsole->printf(TString("ERROR: unknown option '%c'.", (*dArguments[i])[1]));
+			return false;
+		}
+		i++;
+	}
+	TScriptDef* pDef = TInstanceManager::FindScriptDef(*dArguments[i]);
+	if (pDef)
+	{
+		TString strProperty(*dArguments[i + 1] + 1);
+		strProperty.SetLength(strProperty.Length() - 1);
+		TProperty* pProperty = pDef->FindProperty(*strProperty, true);
+		if (pProperty)
+		{
+			TArray<IObject*> dList;
+			TProximity proximity;
+			TGO::List_GetNearObject(dList, proximity, pDef, bIncludeChildren, (unsigned int)-1, true);
+			if (dList.Length())
+			{
+				TArray<TString> dValues;
+				for (int j = i + 2; j < dArguments.Length(); j++)
+					dValues.Add(dArguments[j]);
+
+				for (int k = 0; k < dList.Length(); k++)
+				{
+					IObject* pObject = dList[k];
+					if (SetProperty(pProperty, pObject, dValues))
+						IStandard->base.pIF->lpConsole->printf(*TString("%s(%d'%s')::\"%s\" Type='%s' set", pObject->GetScriptName(), pObject->id, pObject->m_instanceName, *strProperty, pProperty->GetTypeName()));
+					else
+						IStandard->base.pIF->lpConsole->printf(*TString("ERROR %s(%d:'%s')::\"%s\" Type='%s' NOT set", pObject->GetScriptName(), pObject->id, pObject->m_instanceName, *strProperty, pProperty->GetTypeName()));
+				}
+			}
+			else
+				IStandard->base.pIF->lpConsole->printf("No instances of that class exist");
+		}
+		else
+		{
+			IStandard->base.pIF->lpConsole->printf("Class does not contain that property");
+			return false;
+		}
+	}
+	else
+	{
+		IStandard->base.pIF->lpConsole->printf("No class found by that name");
+		return false;
+	}
+	return true;
+}
 
 
 
