@@ -18,12 +18,12 @@
 #include "../AIMgr.h"
 #include "../AIStimulusMgr.h"
 #include "TFXStripTracer.h"
+#include "IFXHandleManager.h"
 
 
-
-
-
-
+static const double DEGREES_TO_RADIANS = 0.017453292f;
+// GLOBAL: SHH 0x118e4eec
+const char* ExplosionTriggerTypeStrings[3] = { "contact", "timer", "proximity" };
 
 
 
@@ -137,24 +137,24 @@ void TWeaponProjectileTemplate::UpdateProjectile(TWeaponProjectile* proj, float 
 }
 
 
+void TWeaponProjectileTemplate::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104c3280
+{
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	f.XML_Attr("Name", m_strName);
+	if (f.XML_IsReading())
+		m_idsName = TIDString(m_strName);
+	f.XML_Attr("RoundsPerShot", m_numRoundsPerShot);
+	f.XML_Attr("Spread", m_SpreadEffect);
+	f.XML_Attr("MaxSpreadConeAngle", coneAngle);
+	if (f.XML_IsReading())
+		m_MaxSpreadConeAngle = sin((float)(coneAngle * DEGREES_TO_RADIANS));
+	f.XML_Element("RoundInformation", m_RoundInfo);
+	f.XML_Attr("MuzzleVelocity", m_MuzzleVelocity);
+	f.XML_Attr("DecalClassId", m_decalClassId);
+}
 
 
 
@@ -864,6 +864,21 @@ void TWeaponProjectile::HitWater(const TVector& hitPoint, const TVector& hitNorm
 
 
 }
+bool TWeaponProjectile::Ignores(IObject* pObject) // FUNCTION: SHH 0x104c3fc0
+{
+
+
+
+
+	if (!pObject)
+		return false;
+
+
+	if (pObject->GetID() == m_ownerID)
+		return true;
+
+	if (pObject->GetID() == m_characterOwnerID)
+		return true;
 
 
 
@@ -873,31 +888,16 @@ void TWeaponProjectile::HitWater(const TVector& hitPoint, const TVector& hitNorm
 
 
 
+	ICharacterCapsules* pCapsules = rtti_cast<ICharacterCapsules>(pObject);
 
 
+	if (pCapsules && pCapsules->m_pOwner->GetID() == m_ownerID)
+		return true;
+	if (pCapsules && pCapsules->m_pOwner->GetID() == m_characterOwnerID)
+		return true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 bool TWeaponProjectile::Init() // FUNCTION: SHH 0x104c4090
 {
@@ -1930,6 +1930,8 @@ void TWeaponProjectile::RenderSetup(const TGTickParams& params) // FUNCTION: SHH
 
 
 
+void TRoundTemplate::UpdateProjectile(TWeaponProjectile* proj, float elapsed) const // FUNCTION: SHH 0x104c8620
+{
 
 
 
@@ -1946,23 +1948,21 @@ void TWeaponProjectile::RenderSetup(const TGTickParams& params) // FUNCTION: SHH
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_motionBehavior)
+		m_motionBehavior->UpdateProjectile(proj, elapsed);
+	if (m_homingBehavior)
+		m_homingBehavior->UpdateProjectile(proj, elapsed);
+	if (m_stickBehavior)
+		m_stickBehavior->UpdateProjectile(proj, elapsed);
+	if (m_explosiveBehavior)
+		m_explosiveBehavior->UpdateProjectile(proj, elapsed);
+	if (m_collisionBehavior)
+		m_collisionBehavior->UpdateProjectile(proj, elapsed);
+	if (m_growBehavior)
+		m_growBehavior->UpdateProjectile(proj, elapsed);
+	if (m_lightBehavior)
+		m_lightBehavior->UpdateProjectile(proj, elapsed);
+}
 
 
 
@@ -2441,11 +2441,19 @@ TRoundBehaviorExplosive::TRoundBehaviorExplosive() // FUNCTION: SHH 0x104ca030
 
 
 
+bool TRoundBehaviorExplosive::PreCache() // FUNCTION: SHH 0x104ca580
+{
+	if (!m_PrimaryBlast.m_Explosion.IsEmpty())
 
+		IFXHandleManager::PreCacheEffect(m_PrimaryBlast.m_Explosion);
 
 
+	if (!m_SecondaryBlast.m_Explosion.IsEmpty())
 
+		IFXHandleManager::PreCacheEffect(m_SecondaryBlast.m_Explosion);
 
+	return true;
+}
 
 
 
@@ -2514,42 +2522,34 @@ TRoundBehaviorExplosive::TRoundBehaviorExplosive() // FUNCTION: SHH 0x104ca030
 
 
 
+void TRoundBehaviorExplosive::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104ca8d0
+{
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	f.XML_EnumAttr("ExplosionTriggerType", triggertype, ExplosionTriggerTypeStrings);
+	if (f.XML_IsReading())
+		m_ExplosionTriggerType = (eExplosionTriggerType)triggertype;
+	f.XML_Attr("FuseTime", m_ExplosionTriggerParameter.m_ExplosionFuseTime);
+	f.XML_Attr("MinDistanceArmed", m_ExplosionTriggerParameter.m_ExplosionMinDistArmed);
+	f.XML_Attr("ProxySensorDist", m_ExplosionTriggerParameter.m_ExplosionProximitySensorDistance);
+	f.XML_Attr("PlaceDelayArmTime", m_placeDelayArmTime);
+	f.XML_Element("PrimaryBlast", m_PrimaryBlast);
+	f.XML_Element("SecondaryBlast", m_SecondaryBlast);
+	if (f.XML_IsReading())
+	{
+		if (f.XML_ChildValueExists("LightInfo"))
+		{
+			m_LightInfo = new TRoundBehaviorLight;
+			f.XML_Element("LightInfo", *m_LightInfo);
+		}
+	}
+	else if (m_LightInfo)
+	{
+		m_LightInfo->XML_Serialize(f);
+	}
+}
 
 
 
@@ -2658,6 +2658,8 @@ void TRoundBehaviorCollision::UpdateProjectile(TWeaponProjectile* proj, float el
 
 }
 
+void TRoundBehaviorCollision::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104cacc0
+{
 
 
 
@@ -2673,33 +2675,31 @@ void TRoundBehaviorCollision::UpdateProjectile(TWeaponProjectile* proj, float el
 
 
 
+	f.XML_Attr("HitScene", hitScene);
+	f.XML_Attr("HitObjects", hitObjects);
+	f.XML_Attr("HitCharacters", hitCharacters);
+	f.XML_Attr("HitPickups", hitPickups);
+	f.XML_Attr("HitProjectiles", hitProjectiles);
+	f.XML_Attr("Radius", m_collisionRadius);
+
+	if (f.XML_IsReading())
+	{
+		if (hitScene)
+			m_testAgainstFlags |= 1 << PHYSICS_CLASS_SCENE;
+		if (hitCharacters)
+			m_testAgainstFlags |= 1 << PHYSICS_CLASS_DEFENSIVECAPSULE;
+		if (hitProjectiles)
+			m_testAgainstFlags |= 1 << PHYSICS_CLASS_PROJECTILE;
+		if (hitObjects)
+			m_testAgainstFlags |= (1 << PHYSICS_CLASS_KEYFRAMED) | (1 << PHYSICS_CLASS_DYNAMIC) | (1 << PHYSICS_CLASS_PROJECTILEBLOCKER) | (1 << PHYSICS_CLASS_RAGDOLL);
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	f.XML_Attr("HitOnlyPlayer", m_hitPlayerOnly);
+	f.XML_Attr("HitReactingChar", m_hitReactingCharacters);
+	f.XML_Attr("CauseReactOnReacting", m_causeReactionOnReactingCharacters);
+}
 
 INSTANCE_IMPLEMENT(IBulletTracerStripFX, IStripFX) // FUNCTION: SHH 0x104cae20 // FUNCTION: SHH 0x104cae30 // FUNCTION: SHH 0x104cae40 // FUNCTION: SHH 0x104cae50 // FUNCTION: SHH 0x104cae60
 bool IBulletTracerStripFX::Init() // FUNCTION: SHH 0x104caea0
