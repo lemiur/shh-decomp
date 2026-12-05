@@ -780,5 +780,27 @@ extern short sq_idx_Smog_TurnL;
 extern short sq_idx_Smog_TurnR;
 extern short sq_idx_Smog_Stunned;
 extern short sq_idx_Smog_Death_FallBack;
+extern short sq_idx_Asph_Idle;
+extern short sq_idx_Asph_WalkF_Head;
+extern short sq_idx_Asph_Hand_Layer;
+extern short sq_idx_Asph_WalkB_Head;
+extern short sq_idx_Asph_R2_Tail;
+extern short sq_idx_Asph_TurnL;
+extern short sq_idx_Asph_TurnR;
+extern short sq_idx_Swarm_IMS_8fWall_FlyDown;
+extern short sq_idx_Swarm_IMS_8fWall_JumpDown;
+extern short sq_idx_Swarm_IMS_8fWall_FlyUp;
+extern short sq_idx_Swarm_IMS_8fWall_JumpUp;
+extern short sq_idx_Swarm_IMS_12fWall_FlyDown;
+extern short sq_idx_Swarm_IMS_12fWall_JumpDown;
+extern short sq_idx_Swarm_IMS_8fWall_CrawlDown;
+extern short sq_idx_Swarm_IMS_12fWall_CrawlDown;
+extern short sq_idx_Swarm_ATT_Land_Head;
+extern short sq_idx_Swarm_ATT_Land_RightArm;
+extern short sq_idx_Swarm_ATT_Land_LeftArm;
+extern short sq_idx_Swarm_ATT_Land_RightLeg;
+extern short sq_idx_Swarm_ATT_Land_LeftLeg;
+extern short sq_idx_Swarm_ATT_Land_RightLeg2;
+extern short sq_idx_Swarm_ATT_Land_LeftLeg2;
 
 #endif

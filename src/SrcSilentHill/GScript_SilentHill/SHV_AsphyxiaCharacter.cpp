@@ -26,16 +26,57 @@ void char_script_Asphyxia::AddStates() // FUNCTION: SHH 0x10a7a270
 	TScriptState_nightmare_death<char_script_Asphyxia>* new_state_nightmare_death = new TScriptState_nightmare_death<char_script_Asphyxia>(this); AddState(new_state_nightmare_death);
 }
 
-void char_script_Asphyxia::InitCollision() // STUB: SHH 0x10a7a440
+void char_script_Asphyxia::InitCollision() // FUNCTION: SHH 0x10a7a440
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
+	m_capsule_DleftUpLeg = DefineCollisionCapsule("DleftUpLeg", 0x100000);
+	m_capsule_DleftLeg = DefineCollisionCapsule("DleftLeg", 0x200000);
+	m_capsule_DrightUpLeg = DefineCollisionCapsule("DrightUpLeg", 0x10000);
+	m_capsule_DrightLeg = DefineCollisionCapsule("DrightLeg", 0x20000);
+	m_capsule_DleftForearm_B = DefineCollisionCapsule("DleftForearm_B", 0x10000000);
+	m_capsule_DrightForearm_B = DefineCollisionCapsule("DrightForearm_B", 0x1000000);
+	m_capsule_Dspine5 = DefineCollisionCapsule("Dspine5", 0x1000);
+	m_capsule_DleftForearm_A = DefineCollisionCapsule("DleftForearm_A", 0x20000000);
+	m_capsule_Dneck1 = DefineCollisionCapsule("Dneck1", 0x80);
+	m_capsule_DrightForearm_A = DefineCollisionCapsule("DrightForearm_A", 0x2000000);
+	m_capsule_DtailSpine3 = DefineCollisionCapsule("DtailSpine3", 0x1000);
+	m_capsule_DtailSpine9 = DefineCollisionCapsule("DtailSpine9", 0x8000);
+	m_capsule_DtailSpine14 = DefineCollisionCapsule("DtailSpine14", 0x8000);
 }
 
-void char_script_Asphyxia::PreCache() // STUB: SHH 0x10a7a5c0
+void char_script_Asphyxia::PreCache() // FUNCTION: SHH 0x10a7a5c0
 {
+	parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
+	c.AnimCam_PreCache("CAM_Asph_Strug");
+	c.AnimCam_PreCache("CAM_Asph_Strug_P2");
+	c.AnimCam_PreCache("CAM_Asph_Strug_Lose");
+	c.AnimCam_PreCache("CAM_Asph_Strug_Win");
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_ASPHYXIA_COUGH"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_ASPHYXIA_FACEHUG"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_ASPHYXIA_TAIL"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_ASPHYXIA_BODYFALL"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_ASPHYXIA_SCREAM"));
+	c.SoundPreCache("asphyxia");
 }
 
-void char_script_Asphyxia::InitScript() // STUB: SHH 0x10a7a770
+void char_script_Asphyxia::InitScript() // FUNCTION: SHH 0x10a7a770
 {
+	parent::InitScript(); SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
+	c.SoundCache("asphyxia", -1);
+	c.Health_InitialSetup(300.0f, 300.0f);
+	c.Health_SetCritical(50.0f);
+	c.sIdle = sq_idx_Asph_Idle;
+	c.iCurrentWatch = 5;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, tTicksSpentInSeq, "tTicksSpentInSeq", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	c.CAM_Asph_Strug = c.AnimCam_Load("CAM_Asph_Strug");
+	c.CAM_Asph_StrugP2 = c.AnimCam_Load("CAM_Asph_Strug_P2");
+	c.CAM_Asph_Strug_Lose = c.AnimCam_Load("CAM_Asph_Strug_Lose");
+	c.CAM_Asph_Strug_Win = c.AnimCam_Load("CAM_Asph_Strug_Win");
+	TailCapsuleHandle = c.CreateBoundToBoneCharacterProxyBoundCylinder(false, 20.0f, TVector(0.0f, 50.0f, 0.0f), TVector(0.0f, 0.0f, 0.0f), TIDStringLiteral("tailSpine13"), TVector::ZERO);
+	m_WBoundHandle = c.CreateBoundToBoneCharacterProxyBoundSphere(true, 45.0f, TIDStringLiteral("origin"), TVector(0.0f, 45.0f, 0.0f));
+	c.RemoveCharacterBoundFromWorld();
+	c.AddBoundToWorld(m_WBoundHandle);
+	c.AddBoundToWorld(TailCapsuleHandle);
 }
 
 void char_script_Asphyxia::InitInLevel() // FUNCTION: SHH 0x10a7aa80
@@ -74,8 +115,20 @@ bool char_script_Asphyxia::IsMoveConditionMet(unsigned int moveCondition, float 
 	return pass;
 }
 
-void char_script_Asphyxia::ExecuteCommonMoves(float elapsed) // STUB: SHH 0x10a7ab90
+void char_script_Asphyxia::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10a7ab90
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia); parent::ExecuteCommonMoves(elapsed);
+	if (c.bStageMelee && c.iAttackDelay < 1)
+	{
+		c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Asph_Taunt3, 0, 10, false, 24);
+	}
+	else if (c.bStageScream)
+	{
+		if (c.Target_DistanceBeyond(175.0f, c.stalkTarget))
+			c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Asph_Taunt3, 0, 10, false, 24);
+		else
+			c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Asph_Taunt, 0, 10, false, 24);
+	}
 }
 
 bool char_script_Asphyxia::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x10a7ac90
@@ -84,9 +137,33 @@ bool char_script_Asphyxia::CheckActionPreconditions(EAIActionType action, TAIBra
 	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
 }
 
-bool char_script_Asphyxia::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // STUB: SHH 0x10a7acc0
+bool char_script_Asphyxia::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x10a7acc0
 {
-	return false;
+	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
+	if (ScriptName == TIDStringLiteral("ComboHit"))
+	{
+		c.iSuccessfulDodges--;
+		if (c.IsCurSequence(sq_idx_Asph_SlashUp))
+			c.bUppercutHit = true;
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("ScreamHit"))
+	{
+		c.bScreamHit = true;
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("KilledEnemy"))
+	{
+		static int deathCounter = 0;
+		deathCounter++;
+		if (deathCounter % 2)
+			c.Hud_SetLoadingScreenTip("AsphyxiaTip_1");
+		else
+			c.Hud_SetLoadingScreenTip("AsphyxiaTip_2");
+		return true;
+	}
+	else
+		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
 
 void char_script_Asphyxia::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10a7af70
@@ -128,8 +205,67 @@ void char_script_Asphyxia::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SH
 	parent::ExecuteFirstScriptTick(elapsed);
 }
 
-void char_script_Asphyxia::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x10a7b120
+void char_script_Asphyxia::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10a7b120
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
+	parent::ExecuteConditionalScripts(elapsed);
+	if (c.Health_GetPoints() > 0.0f)
+	{
+		const short iCurSeq = c.CurSequence_GetIndex();
+		if (iCurSeq == sq_idx_Asph_WalkF || iCurSeq == sq_idx_Asph_WalkF_Forced)
+		{
+			if (!c.IsLayeredSequencePlaying(1, false, sq_idx_Asph_WalkF_Head))
+				c.PlayLayeredSequence(sq_idx_Asph_WalkF_Head, 1, 4, 0, 0, 0.0f, false);
+			if (!c.IsLayeredSequencePlaying(19, false, -1))
+				c.PlayLayeredSequence(sq_idx_Asph_Hand_Layer, 19, 4, 0, 0, 0.0f, false);
+		}
+		else if (iCurSeq == sq_idx_Asph_WalkB || iCurSeq == sq_idx_Asph_WalkB_Forced)
+		{
+			if (!c.IsLayeredSequencePlaying(1, false, sq_idx_Asph_WalkB_Head))
+				c.PlayLayeredSequence(sq_idx_Asph_WalkB_Head, 1, 4, 0, 0, 0.0f, false);
+			if (!c.IsLayeredSequencePlaying(19, false, -1))
+				c.PlayLayeredSequence(sq_idx_Asph_Hand_Layer, 19, 4, 0, 0, 0.0f, false);
+		}
+		else if (iCurSeq == sq_idx_Asph_Idle)
+		{
+			if (!c.IsLayeredSequencePlaying(19, false, -1))
+				c.PlayLayeredSequence(sq_idx_Asph_Hand_Layer, 19, 4, 0, 0, 0.0f, false);
+		}
+		else
+		{
+			if (c.IsLayeredSequencePlaying(1, false, -1))
+				c.StopLayeredSequence(1, 10);
+			if (c.IsLayeredSequencePlaying(19, false, -1))
+				c.StopLayeredSequence(19, 10);
+		}
+
+		if (c.Health_GetPoints() <= 245.0)
+		{
+			c.bStageMelee = false;
+			c.bStageScream = true;
+		}
+
+		if (c.Target_Behind(180.0f, c.stalkTarget) && !c.IsCurSequence(c.GetSeqPtr(sq_idx_Asph_TailWhip)))
+		{
+			c.AddHomingBone(TIDStringLiteral("tailspine13"));
+			c.AddHomingBone(TIDStringLiteral("tailspine13"));
+			c.CurSequence_SetCategory(_sqcat_low, true, -1);
+		}
+		else
+		{
+			c.CurSequence_SetCategory(_sqcat_low, false, -1);
+			c.AddHomingBone(TIDStringLiteral("hips"));
+		}
+
+		int boneId = c.GetNearestHomingBone(c.stalkTarget);
+		if (boneId > -1)
+			c.SetTargetingBone(boneId, -1);
+	}
+	else
+	{
+		if (c.IsLayeredSequencePlaying(1, false, -1))
+			c.StopLayeredSequence(1, 10);
+	}
 }
 
 // Header-owned and compiler-generated in this object:

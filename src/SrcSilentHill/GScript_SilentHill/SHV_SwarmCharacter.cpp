@@ -1,3 +1,4 @@
+// flags: /D GCORE_IMPORT
 #include "SHV_SwarmCharacter.h"
 #include "SHV_BaseState_Interaction.h"
 #include "SHV_SwarmState_Idle.h"
@@ -6,6 +7,9 @@
 #include "SHV_SwarmState_Fall.h"
 #include "SHV_SwarmState_Death.h"
 #include "../../Slayer/Standard/StdDynArray.hpp"
+#include "../../SrcCore/GCore/AIBrain.h"
+#include "../GGame_SilentHill/SHV_AIAttributesSHV.h"
+#include "IWoundManager.h"
 // FUNCTION: SHH 0x109c9cb0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Swarm@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 static scripting::TScriptCharacterDefImpl<char_script_Swarm> tmp_cs_Swarm_("Swarm"); bool char_script_Swarm::m_unDeadStripped; SCRIPT_CHARACTER_CLASS_INFO(char_script_Swarm) // FUNCTION: SHH 0x109c48b0 // FUNCTION: SHH 0x109c4930
 	m_classInfo->m_attackTable.Add("a_Swarm");
@@ -38,61 +42,45 @@ void char_script_Swarm::InitCollision() // FUNCTION: SHH 0x109c4d80
 	m_capsule_Dbind_spine = DefineCollisionCapsule("Dbind_spine", 0x1f0);
 
 }
-void char_script_Swarm::PreCache() // STUB: SHH 0x109c4dd0
+void char_script_Swarm::PreCache() // FUNCTION: SHH 0x109c4dd0
 {
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_BLOOD_SWARMATTACH"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_BLOOD_SWARMSUCK"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_BLOOD_SWARMDETACH"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_DUST_SWARMIMPACT"));
+	c.SoundPreCache("swarm");
 }
-void char_script_Swarm::InitScript() // STUB: SHH 0x109c4f10
+void char_script_Swarm::InitScript() // FUNCTION: SHH 0x109c4f10
 {
-	// statement
-
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
+	parent::InitScript(); SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
+	c.SoundCache("swarm", -1);
+	c.Health_InitialSetup(5.0f, 5.0f);
+	c.Stun_Setup(10.0f, 10.0f);
+	c.Health_SetCritical(5.0f);
+	if (!c.AI_GetAttributesSHV().Get_FlyingCharacter())
+		c.bIsFlyer = true; // original sets true in both branches
+	else
+		c.bIsFlyer = true;
+	if (c.bIsFlyer)
+	{
+		c.OverrideSequence(sq_idx_Swarm_IMS_8fWall_JumpDown, sq_idx_Swarm_IMS_8fWall_FlyDown);
+		c.OverrideSequence(sq_idx_Swarm_IMS_8fWall_JumpUp, sq_idx_Swarm_IMS_8fWall_FlyUp);
+		c.OverrideSequence(sq_idx_Swarm_IMS_12fWall_JumpDown, sq_idx_Swarm_IMS_12fWall_FlyDown);
+	}
+	else
+	{
+		c.OverrideSequence(sq_idx_Swarm_IMS_8fWall_JumpDown, sq_idx_Swarm_IMS_8fWall_CrawlDown);
+		c.OverrideSequence(sq_idx_Swarm_IMS_12fWall_JumpDown, sq_idx_Swarm_IMS_12fWall_CrawlDown);
+	}
+	c.Swarm_RegisterAttachment("bind_head", 1.0f, sq_idx_Swarm_ATT_Land_Head, "GA_Swarm_Remove_Head");
+	c.Swarm_RegisterAttachment("bind_rightArmRoll1", 2.0f, sq_idx_Swarm_ATT_Land_RightArm, "GA_Swarm_Remove_RightArm");
+	c.Swarm_RegisterAttachment("bind_spine4", 3.0f, sq_idx_Swarm_ATT_Land_LeftArm, "GA_Swarm_Remove_LeftArm");
+	c.Swarm_RegisterAttachment("bind_rightUpLegRoll", 4.0f, sq_idx_Swarm_ATT_Land_RightLeg, "GA_Swarm_Remove_RightLeg");
+	c.Swarm_RegisterAttachment("bind_leftLeg", 5.0f, sq_idx_Swarm_ATT_Land_LeftLeg, "GA_Swarm_Remove_LeftLeg");
+	c.Swarm_RegisterAttachment("bind_rightLeg", 6.0f, sq_idx_Swarm_ATT_Land_RightLeg2, "GA_Swarm_Remove_RightLeg2");
+	c.Swarm_RegisterAttachment("bind_leftUpLegRoll", 7.0f, sq_idx_Swarm_ATT_Land_LeftLeg2, "GA_Swarm_Remove_LeftLeg2");
+	c.Swarm_AllAttachmentsRegistered();
 }
 void char_script_Swarm::InitInLevel() // FUNCTION: SHH 0x109c5140
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Swarm); }
@@ -130,15 +118,13 @@ void char_script_Swarm::TickScript(float elapsed) // FUNCTION: SHH 0x109c51a0
 bool char_script_Swarm::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x109c5220
 { SCRIPT_CHARACTER_CONTEXT(char_script_Swarm); bool pass = true;
 	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun); return pass; }
-void char_script_Swarm::ExecuteCommonMoves(float elapsed) // STUB: SHH 0x109c5270
+void char_script_Swarm::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x109c5270
 {
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm); parent::ExecuteCommonMoves(elapsed);
+	if (!c.IsSqCat(_sqcat_inair, -1) && c.Swarm_AreAttachmentPointsAvailable() && c.tAttackDelay.time <= 0.0)
+	{
+		c.AI_Blend(c.gbCommand_WasOn(5, 5, 0, 2), sq_idx_Swarm_Grapple_Tell, 0, 6, true, 24);
+	}
 }
 bool char_script_Swarm::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x109c5300
 {
@@ -146,94 +132,100 @@ bool char_script_Swarm::CheckActionPreconditions(EAIActionType action, TAIBrain&
 	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
 
 }
-void char_script_Swarm::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // STUB: SHH 0x109c5330
+void char_script_Swarm::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x109c5330
 {
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
+	switch (action)
+	{
+	case ACTIONTYPE_INVALID:
+		switch (event)
+		{
+		}
+		break;
+	case ACTIONTYPE_AttackMeleeWait:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_IgnoreQuadrantToAttack(true);
+			break;
+		case SE_ActionTick:
+		{
+			c.AI_GetAttributes().Set_StalkIdlePercentage(1.0f);
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+			float facingAngle = c.grFacingAngle(c.Target_Dir(c.stalkTarget)) - c.grFacingAngle(grCharFacingDir(0));
+			if (facingAngle < 30.0 || facingAngle > -30.0) // original bug: || instead of &&
+				c.Rotate_FaceTarget(Brain.Get_TargetObject(), 360.0f, 0, 0.0f);
+			break;
+		}
+		}
+		break;
+	case ACTIONTYPE_AttackMelee:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_IgnoreQuadrantToAttack(true);
+			break;
+		case SE_ActionTick:
+		{
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+			float facingAngle = c.grFacingAngle(c.Target_Dir(c.stalkTarget)) - c.grFacingAngle(grCharFacingDir(0));
+			if (facingAngle < 30.0 || facingAngle > -30.0) // original bug: || instead of &&
+				c.Rotate_FaceTarget(Brain.Get_TargetObject(), 360.0f, 0, 0.0f);
+			break;
+		}
+		}
+		break;
+	case ACTIONTYPE_ApproachEnemy:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_MovementRigidity(10.0f);
+			Brain.Set_MovementUrgency(MOVEURGENCY_Run);
+			break;
+		case SE_ActionTick:
+			c.Idle_UpdateAIInput(Brain, 1.0f);
+			break;
+		}
+		break;
+	case ACTIONTYPE_FaceTarget:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+		{
+			float facingAngle = c.grFacingAngle(c.Target_Dir(c.stalkTarget)) - c.grFacingAngle(grCharFacingDir(0));
+			if (facingAngle > 30.0 || facingAngle < -30.0)
+				c.AI_PressMovementWorld(c.Target_Dir(c.stalkTarget), 1.0f, false);
+			else
+				c.Rotate_FaceTarget(Brain.Get_TargetObject(), 90.0f, 0, 0.0f);
+			break;
+		}
+		}
+		break;
+	default:
+		parent::HandleAction(action, event, timeInAction, elapsedFrame, Brain, interrupted);
+		break;
+	}
 }
-bool char_script_Swarm::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // STUB: SHH 0x109c5800
+bool char_script_Swarm::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x109c5800
 {
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-	return false; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
+	if (ScriptName == TIDStringLiteral("IsSwarm"))
+	{
+		c.IMS_ScriptOverride(true);
+		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
+	}
+	if (ScriptName == TIDStringLiteral("ExplodeBug"))
+	{
+		c.Swarm_DetachMyself();
+		GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("SWM_Pistol"), TIDStringLiteral("bind_tail"));
+		c.SwitchState(13, false);
+		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
+	}
+	return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
 void char_script_Swarm::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // STUB: SHH 0x109c5ab0
 {
@@ -401,34 +393,20 @@ void char_script_Swarm::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0
 
 
 
-void char_script_Swarm::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x109c7e50
+void char_script_Swarm::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x109c7e50
 {
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
+	parent::ExecuteConditionalScripts(elapsed);
+	c.Phys_SetCharacterCollision(false);
+	if (!(c.Health_GetPoints() > 0.0f))
+	{
+		c.SetStickToGround(true);
+		if (c.IsOnGround())
+		{
+			c.Phys_SetVeloc(0.0f, 0.0f, 0.0f);
+			c.Phys_ScaleMyGravity(0.0f);
+		}
+	}
 }
 
 void char_script_Swarm::Bounds_Update() // FUNCTION: SHH 0x109c7ee0
