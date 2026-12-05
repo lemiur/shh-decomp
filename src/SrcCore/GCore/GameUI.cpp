@@ -14,6 +14,11 @@ struct TStatusBarColorSet
 	TRGBA inner[2];
 };
 
+static int GetPolyDrawnCount(TProfilePoly& poly) // FUNCTION: SHH 0x1020b6d0 static GetPolyDrawnCount
+{
+	return 0;
+}
+
 
 
 
@@ -129,6 +134,53 @@ template void TArray<TMessage*>::Erase(TMessage**, TMessage**);
 #include "TargetFinder.h"
 // FUNCTION: SHH 0x10210b50 ?At@?$TArray@UTGTargetProspect@@@@QBEABUTGTargetProspect@@H@Z
 template TGTargetProspect const& TArray<TGTargetProspect>::At(int)const ;
+
+int TMessage::Format() // FUNCTION: SHH 0x1020ab50
+{
+	dDisplay.Clear();
+
+	float w, h;
+	TRndDeviceManager::GetCanvasResolution(w, h, NULL);
+	float scale = TRndFont::GetDesiredScaleX(NULL, 8);
+	int charsPerLine = static_cast<int>((w - 20.0) / 8.0);
+
+	int len = StrLen(message);
+	if (len <= charsPerLine)
+	{
+		dDisplay.Add(message);
+		return 1;
+	}
+
+	char* pStart = message;
+	while (len > 0)
+	{
+		TString msg(pStart);
+		if (msg.Length() > charsPerLine)
+		{
+			msg.SetLength(charsPerLine);
+			const char* pSpace = *msg + msg.Length() - 1;
+			while (pSpace != *msg && *pSpace != ' ')
+				pSpace--;
+			if (*pSpace == ' ')
+				msg.SetLength(pSpace - *msg);
+		}
+		dDisplay.Add(msg);
+
+		int used = msg.Length();
+		while (pStart[used] == ' ')
+			used++;
+		pStart += used;
+		len -= used;
+
+		if (dDisplay.Length() > 8)
+		{
+			dDisplay.Add(TString("<More: truncated>"));
+			break;
+		}
+	}
+
+	return dDisplay.Length();
+}
 
 
 
@@ -283,45 +335,35 @@ void TGameInterface::DrawStatusBar(const char* label, int position, float curren
 	TRnd2DPrim::Rectangle(rect, true, TColor((ratio <= 0.2f) ? color.inner[1] : color.inner[0]), true, 0.0f, false, -1);
 }
 
-void TGameInterface::DrawOverlayInfo() // STUB: SHH 0x1020b4c0
+void TGameInterface::DrawOverlayInfo() // FUNCTION: SHH 0x1020b4c0
 {
+	int nScenePoly;
+	TOverlay overlay;
+	TRndDeviceManager::GetCanvasResolution(overlay.w, overlay.h, NULL);
+	overlay.leftY = static_cast<float>(IStandard->base.pIF->pDynamicParams->drawBorderY + 30);
+	overlay.rightY = static_cast<float>(IStandard->base.pIF->pDynamicParams->drawBorderY + 30);
 
+	nScenePoly = GetPolyDrawnCount(profileInfo.scene);
 
-	// statement
-	// statement
+	float textureRatio[64];
+	for (int i = 0; i < profileInfo.texture.nTextureUnit; i++)
+	{
+		float total = static_cast<float>(profileInfo.texture.totalMemTextureUnit[i] << 20);
+		if (total != 0.0)
+			textureRatio[i] = static_cast<float>(static_cast<double>(static_cast<float>(profileInfo.texture.frameMemTextureUnit[i])) / static_cast<double>(total));
+		else
+			textureRatio[i] = 0.0f;
+	}
 
+	if (!IStandard->base.pIF->pDynamicParams->showNoText)
+	{
+		if (gGame->m_dDisplayGameInfo.Length() && IStandard->base.pIF->pDynamicParams->showGameplayInfo)
+		{
+			DrawOverlay_Gameplay(gGame->m_dDisplayGameInfo[0]->GetBufPtr(), overlay);
+		}
 
-
-
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-
+		DrawOverlay_Misc(false, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), overlay);
+	}
 }
 void TGameInterface::BeginFrame(float elapsed) // STUB: SHH 0x1020b6e0
 {
