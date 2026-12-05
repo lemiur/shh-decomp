@@ -3110,30 +3110,30 @@ bool ICharacter::InitRequest() // FUNCTION: SHH 0x1051dd20
 
 
 
+void ICharacter::SpawnCapsules() // FUNCTION: SHH 0x1051f740
+{
+	if (!m_UseCharacterCapsules) return;
 
 
 
 
+	if (!pCapsules)
+	{
+		pCapsules = static_cast<ICharacterCapsules*>(TGO::Object_SpawnBegin(ICharacterCapsules::GetClassScriptDef()));
+		pCapsules->Mtx_SetWorld(Mtx_GetWorld(), true);
+		pCapsules->m_pOwner = this;
+
+		if (Ghosted())
+			pCapsules->Ghost();
+		else pCapsules->UnGhost();
 
 
+		pScriptData->pCapsules = pCapsules;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TGO::Object_SpawnEnd(pCapsules, this, m4Identity, true);
+		if (m_bInitialCapsuleDefensiveEnabled) pCapsules->Cap_DefenseStatusAll(true);
+	}
+}
 
 void ICharacter::DumpCapsules() // FUNCTION: SHH 0x1051f860
 {
@@ -5118,28 +5118,28 @@ void ICharacter::Immunity_Clear(unsigned int options) // FUNCTION: SHH 0x105276e
 
 
 
+TImmunityEntry* ICharacter::Immunity_Check(int powerLevel, int rankFlags, ICharacter* pAttacker) // FUNCTION: SHH 0x10527790
+{
+	TImmunityEntry* pResult = NULL;
+	float minDamage = 1.0e38f;
+
+	for (int i = 0; i < m_dImmunity.Length(); ++i)
+	{
+
+		if (powerLevel <= m_dImmunity[i].m_immunityLevel &&
+			(!m_dImmunity[i].m_immunityRankFlags || (m_dImmunity[i].m_immunityRankFlags & rankFlags)) &&
+			(!pAttacker || !m_dImmunity[i].m_immuneToSpecificObject || m_dImmunity[i].m_immuneToSpecificObject == pAttacker->GetID()) &&
+
+			m_dImmunity[i].m_immunityDamagePercent <= minDamage)
+		{
+			pResult = &m_dImmunity[i];
+			minDamage = pResult->m_immunityDamagePercent;
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pResult;
+}
 
 void ICharacter::Immunity_Add(const TImmunityEntry& immunity) // FUNCTION: SHH 0x105278f0
 {
@@ -7791,30 +7791,30 @@ void ICharacter::CheckSequenceExitTriggers(const scripting::TSequence* pSequence
 
 
 
+bool ICharacter::CanSeeCharacter(ICharacter* pCheckAgainst) // FUNCTION: SHH 0x10531350
+{
+	if (!pCheckAgainst)
+	{
+		return false;
+	}
 
+	if (this == pCheckAgainst)
+	{
+		return true;
+	}
 
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Character, 1.0f);
+	factQuery.SetTargetObject(pCheckAgainst->GetID(), 1.0f);
+	TAIWMFact* pFact = GetAI()->GetWorkingMemory()->FindWMFact(factQuery);
+	if (pFact && pFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus) >= 0.9f)
+	{
+		return true;
+	}
 
+	return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void ICharacter::PlayFacialAnimation(int facialAnimId, float time, float weight, int facialAnimOldId, float timeOld, float weightOld) // FUNCTION: SHH 0x10531480
 {

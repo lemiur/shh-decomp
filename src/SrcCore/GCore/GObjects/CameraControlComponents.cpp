@@ -437,44 +437,44 @@ void TCamComPositioning::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNC
 
 
 
+void TCamComPositioning::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10473320
+{
 
+	TString TempString("    << POSITIONING - '%s' >>", g_pPresetDesc[m_type]);
+	dStrings.Add(TColorString(g_colorCyan, TempString));
+	switch (m_type)
+	{
+	case 5: // Rail
+	case 6: // Rail Tracking
+	case 7: // Rail Anim
+	case 8: // Rail Anim Tracking
+		{
+			TString TempString2("      Time:%.2f", m_keyTime);
+			dStrings.Add(TColorString(TempString2));
+		}
+		break;
+	case 1: // Point
+	case 2: // Point Tracking
+	case 3: // Horizon Tracking
+	case 4: // Orientation Tracking
+		{
+			TCamData modified;
+			TControlInput input;
 
+			ModifyCameraData(modified, input, false);
 
+			TVector dir = modified.m_foc - modified.m_pos;
+			dir.Normalize();
 
+			float yaw = MATan(dir.x, dir.z) * 57.29578f;
+			float pitch = MASin(dir.y) * 57.29578f;
 
+			dStrings.Add(TColorString(g_colorWhite, TString("      Yaw: %.3f Pitch: %.3f", yaw, pitch)));
+		}
+		break;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -2269,45 +2269,45 @@ TString TCameraControlBlenderData::GetDebugString() // FUNCTION: SHH 0x1047b520
 }
 
 
+int TCameraControlBlenderData::ScoreBlender(ICameraControl* owner, ICameraControl* from, ICameraControl* to) // FUNCTION: SHH 0x1047b5d0
+{
+	int score = -1;
+
+	if (!m_specificCameraName.IsEmpty() && !m_specificCamera)
+	{
+		m_specificCamera = TGO::GetCameraManager()->FindDefaultCamera(*m_specificCameraName);
+		m_specificCameraName.Empty();
+	}
 
 
 
 
 
+	if (owner == from)
+	{
+		if (m_dir == BLEND_OUT || m_dir == BLEND_INANDOUT)
+			if (m_specificCamera == to)
+				score = 3;
+			else if (!m_specificCamera)
+				score = 1;
+
+		if (m_bScoreBoost)
+			score += 4;
+	}
+	else
+	{
+		if (m_dir == BLEND_IN || m_dir == BLEND_INANDOUT)
+
+			if (m_specificCamera == from)
+				score = 4;
+			else if (!m_specificCamera)
+				score = 2;
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return score;
+}
 
 
 
