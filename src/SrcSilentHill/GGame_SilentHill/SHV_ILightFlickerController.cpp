@@ -6,19 +6,20 @@
 #include "StdSequenceOptimizers.hpp"
 #include "../../SrcCore/GCore/GObjects/GOTypes.h"
 #include "IDynamicLight.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
+#include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
+#include "../../SrcCore/GCore/GObjects/GO.h"
+#include "StdAssert.h"
 // include: c:\slayer\PC\Slayer
 
-
-
-
-
-
-
-
-
-
-
-
+static const char* s_szPhaseTypeNames[] =
+{
+	"Strobe",
+	"On",
+	"Off",
+	"Ramp Up",
+	"Ramp Down"
+};
 INSTANCE_IMPLEMENT(ILightFlickerController, IEntity) // FUNCTION: SHH 0x10e29240 // FUNCTION: SHH 0x10e29250 // FUNCTION: SHH 0x10e29260 // FUNCTION: SHH 0x10e29270 // FUNCTION: SHH 0x10e29280
 
 ILightFlickerController::ILightFlickerController() // FUNCTION: SHH 0x10e292c0
@@ -31,11 +32,11 @@ ILightFlickerController::~ILightFlickerController() // FUNCTION: SHH 0x10e29320
 }
 
 
-bool ILightFlickerController::Init() // STUB: SHH 0x10e29380 // The warning string temporaries and unwind cleanup still differ from retail.
+bool ILightFlickerController::Init() // FUNCTION: SHH 0x10e29380
 {
 	if (m_dFlickeringLights.Length() == 0)
 	{
-		Warning(WARNING_LevelDesign, TErrorString(TString("ILightFlickerController %d has no attached lights.", GetID())));
+		Warning(WARNING_LevelDesign, *TString("ILightFlickerController %d has no attached lights.", GetID()));
 		return false;
 	}
 
@@ -44,17 +45,17 @@ bool ILightFlickerController::Init() // STUB: SHH 0x10e29380 // The warning stri
 
 
 
-void ILightFlickerController::InitInLevel() // STUB: SHH 0x10e29470 // The warning string temporaries and light loop still differ from retail.
+void ILightFlickerController::InitInLevel() // FUNCTION: SHH 0x10e29470
 {
 	if (m_dFlickeringLights.Length() == 0)
 	{
-		Warning(WARNING_LevelDesign, TErrorString(TString("ILightFlickerController %d has no valid attached light.", GetID())));
+		Warning(WARNING_LevelDesign, *TString("ILightFlickerController %d has no valid attached light.", GetID()));
 		return;
 	}
 
-	for (unsigned int i = 0; i < static_cast<unsigned int>(m_dFlickeringLights.Length()); ++i)
+	for (unsigned int iLight = 0; iLight < static_cast<unsigned int>(m_dFlickeringLights.Length()); ++iLight)
 	{
-		m_dFlickeringLights.At(i).InitInLevel(this);
+		m_dFlickeringLights.At(iLight).InitInLevel(this);
 	}
 }
 
@@ -86,12 +87,11 @@ void ILightFlickerController::UnTrigger() // FUNCTION: SHH 0x10e29610
 
 
 
-void ILightFlickerController::Tick(const TGTickParams& params) // STUB: SHH 0x10e29680 // The inline length result and the light reference occupy different stack slots.
+void ILightFlickerController::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e29680
 {
-	for (unsigned int i = 0; i < static_cast<unsigned int>(m_dFlickeringLights.Length()); ++i)
+	for (unsigned int iLight = 0; iLight < static_cast<unsigned int>(m_dFlickeringLights.Length()); ++iLight)
 	{
-		m_dFlickeringLights.At(i).Tick(params.elapsed);
-
+		m_dFlickeringLights[iLight].Tick(params.elapsed);
 	}
 }
 void ILightFlickerController::Prop_Serialize() // FUNCTION: SHH 0x10e296e0
@@ -111,68 +111,68 @@ void ILightFlickerController::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& ren
 		m_dFlickeringLights.At(i).SlayEd_QueryDrawInfo(renderList, this);
 }
 
+void ILightFlickerController::TFlickeringLight::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& renderList, ILightFlickerController* pOwner) // FUNCTION: SHH 0x10e297c0
+{
+	ILightControl::LinkSectors(m_light, pOwner);
+	ILightControl::LinkResources(m_light, pOwner, false);
+
+	if (m_light.m_LightInstance)
+	{
+		renderList.Add(new TInstRenderDataLink(pOwner, m_light.m_LightInstance, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+	}
+	else if (m_light.m_pRndLight)
+	{
+		TVector vLightPos = TVector::ZERO;
+
+		switch (m_light.m_pRndLight->GetTechnique())
+		{
+		case RND_LIGHT_TECHNIQUE_PERVERTEX:
+			{
+				TRndVertexLight* pVertLight = reinterpret_cast<TRndVertexLight*>(m_light.m_pRndLight);
+				vLightPos = pVertLight->GetPosition();
+			}
+			break;
+		case RND_LIGHT_TECHNIQUE_PERPIXEL:
+			{
+				TRndPixelLight* pPixelLight = reinterpret_cast<TRndPixelLight*>(m_light.m_pRndLight);
+				vLightPos = pPixelLight->GetPosition();
+			}
+			break;
+		default:
+			{
+				// NOTE: Original bug — casts TRndLight* directly to TRndCamera* instead of TRndProjectorLight*.
+				TRndCamera* pProjLight = reinterpret_cast<TRndCamera*>(m_light.m_pRndLight);
+				vLightPos = pProjLight->GetViewMatrix().rl;
+			}
+			break;
+		}
+		renderList.Add(new TInstRenderDataLine(TVector::ZERO, vLightPos));
+	}
+}
 
 
+void ILightFlickerController::TFlickerPhase::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e29b50
+{
+	pScriptDef->Prop_AddFlt("Phase Duration", fDuration, 0, -1.0e38f, 1.0e38f)->SetHelpText("How long the phase is active before continuing to the next (in seconds).");
+
+	if (pScriptDef->Prop_AddFltrGrpBegin_("Type", reinterpret_cast<int&>(eType), 0, __FILE__, __LINE__))
+	{
+		pScriptDef->Prop_AddFltrGrp_Label(s_szPhaseTypeNames[PHASETYPE_Strobe]);
+
+		pScriptDef->Prop_AddFlt("Light On Min", fStrobe_LightOnMin, 0, -1.0e38f, 1.0e38f)->SetHelpText("The minimum time the light is on (in seconds).");
+		pScriptDef->Prop_AddFlt("Light On Max", fStrobe_LightOnMax, 0, -1.0e38f, 1.0e38f)->SetHelpText("The maximum time the light is on (in seconds).");
+		pScriptDef->Prop_AddFlt("Light Off Min", fStrobe_LightOffMin, 0, -1.0e38f, 1.0e38f)->SetHelpText("The minimum time the light is off (in seconds).");
+		pScriptDef->Prop_AddFlt("Light Off Max", fStrobe_LightOffMax, 0, -1.0e38f, 1.0e38f)->SetHelpText("The maximum time the light is off (in seconds).");
 
 
+		pScriptDef->Prop_AddFltrGrp_Label(s_szPhaseTypeNames[PHASETYPE_On]);
+		pScriptDef->Prop_AddFltrGrp_Label(s_szPhaseTypeNames[PHASETYPE_Off]);
+		pScriptDef->Prop_AddFltrGrp_Label(s_szPhaseTypeNames[PHASETYPE_RampUp]);
+		pScriptDef->Prop_AddFltrGrp_Label(s_szPhaseTypeNames[PHASETYPE_RampDown]);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pScriptDef->Prop_AddFltrGrp_End();
+	}
+}
 
 
 
@@ -192,6 +192,240 @@ ILightFlickerController::TFlickeringLight::TFlickeringLight() // FUNCTION: SHH 0
 	: m_iCurrentPhase(-1), m_fTimeInPhase(0.0f), m_flags(FLAG_TriggerOnStartup | FLAG_Loop),
 	  m_fStrobeInSubphaseTime(0.0f), m_fStrobeSubphaseDuration(0.0f), m_eStrobeSubphase(None)
 {
+}
+
+void ILightFlickerController::TFlickeringLight::InitInLevel(ILightFlickerController* pOwner) // FUNCTION: SHH 0x10e29ea0
+{
+	m_pOwner = pOwner;
+	if (m_dPhases.Length() == 0)
+	{
+		Warning(WARNING_LevelDesign, *TString("ILightFlickerController %d has no flicker phases.", m_pOwner->GetID()));
+		return;
+	}
+
+	ILightControl::LinkSectors(m_light, m_pOwner);
+	ILightControl::LinkResources(m_light, m_pOwner, false);
+
+
+	if (m_light.m_LightInstance)
+	{
+		const TRndColor& c = m_light.m_LightInstance->GetLight()->GetColor();
+		m_initialColor.Set(c.r, c.g, c.b);
+	}
+	else if (m_light.m_pRndLight)
+	{
+		const TRndColor& c = m_light.m_pRndLight->GetColor();
+		m_initialColor.Set(c.r, c.g, c.b);
+	}
+
+
+	if (m_flags & FLAG_TriggerOnStartup)
+	{
+		Trigger();
+	}
+}
+
+
+void ILightFlickerController::TFlickeringLight::Trigger() // FUNCTION: SHH 0x10e2a0f0
+{
+	if (m_dPhases.Length() == 0)
+		return;
+
+	ILightControl::LinkResources(m_light, m_pOwner, false);
+	if (m_light.m_LightInstance)
+	{
+		m_light.m_LightInstance->Trigger();
+	}
+	if (m_iCurrentPhase < 0)
+	{
+		StartPhase(0);
+	}
+}
+
+
+
+
+
+
+void ILightFlickerController::TFlickeringLight::UnTrigger() // FUNCTION: SHH 0x10e2a180
+{
+	if (m_dPhases.Length() == 0)
+		return;
+
+	if (m_light.m_LightInstance)
+	{
+		m_light.m_LightInstance->UnTrigger();
+	}
+	StartPhase(static_cast<unsigned int>(-1));
+}
+
+
+
+void ILightFlickerController::TFlickeringLight::StartPhase(unsigned int iPhase) // FUNCTION: SHH 0x10e2a1e0
+{
+
+
+	if (iPhase >= static_cast<unsigned int>(m_dPhases.Length()))
+	{
+		if (m_flags & FLAG_Loop)
+			iPhase = 0;
+		else
+			iPhase = static_cast<unsigned int>(-1);
+	}
+
+
+
+	if (iPhase == static_cast<unsigned int>(-1))
+	{
+		m_fTimeInPhase = 0.0f;
+		m_iCurrentPhase = -1;
+		m_fCurrentIntensity = 0.0f;
+		SetLightIntensity(0.0f);
+		return;
+	}
+
+	ASSERT(iPhase >= 0 && iPhase < m_dPhases.Length());
+
+	m_fTimeInPhase = 0.0f;
+	m_iCurrentPhase = iPhase;
+
+
+
+	TFlickerPhase& phase = m_dPhases.At(iPhase);
+	switch (phase.eType)
+	{
+
+
+
+	case PHASETYPE_On:
+	case PHASETYPE_RampDown:
+		m_fCurrentIntensity = 1.0f;
+		break;
+
+
+	case PHASETYPE_Strobe:
+		m_fCurrentIntensity = 1.0f;
+		m_fStrobeInSubphaseTime = 0.0f;
+		m_eStrobeSubphase = On;
+		break;
+
+	case PHASETYPE_Off:
+	case PHASETYPE_RampUp:
+		m_fCurrentIntensity = 0.0f;
+		break;
+	}
+
+
+
+	SetLightIntensity(m_fCurrentIntensity);
+}
+
+
+void ILightFlickerController::TFlickeringLight::Tick(float fElapsed) // FUNCTION: SHH 0x10e2a370
+{
+	if (m_iCurrentPhase < 0)
+		return;
+	TFlickerPhase& phase = m_dPhases[m_iCurrentPhase];
+
+	if (m_fTimeInPhase > phase.fDuration)
+	{
+		StartPhase(m_iCurrentPhase + 1);
+	}
+
+	switch (phase.eType)
+	{
+	case PHASETYPE_On:
+	case PHASETYPE_Off:
+		break;
+
+
+
+
+	case PHASETYPE_RampUp:
+	case PHASETYPE_RampDown:
+		if (phase.eType == PHASETYPE_RampUp)
+		{
+			m_fCurrentIntensity = m_fTimeInPhase / phase.fDuration;
+		}
+		else
+		{
+			m_fCurrentIntensity = 1.0f - (m_fTimeInPhase / phase.fDuration);
+		}
+		break;
+
+
+
+
+
+	case PHASETYPE_Strobe:
+		if (m_eStrobeSubphase == None || m_fStrobeInSubphaseTime > m_fStrobeSubphaseDuration)
+		{
+			m_fStrobeInSubphaseTime = 0.0f;
+			if (m_eStrobeSubphase == On)
+				m_eStrobeSubphase = Off;
+			else
+				m_eStrobeSubphase = On;
+
+			if (m_eStrobeSubphase == On)
+			{
+				m_fStrobeSubphaseDuration = TGO::RandInRange(phase.fStrobe_LightOnMin, phase.fStrobe_LightOnMax);
+				m_fCurrentIntensity = 1.0f;
+			}
+			else
+			{
+				m_fStrobeSubphaseDuration = TGO::RandInRange(phase.fStrobe_LightOffMin, phase.fStrobe_LightOffMax);
+				m_fCurrentIntensity = 0.0f;
+			}
+		}
+
+		m_fStrobeInSubphaseTime += fElapsed;
+		break;
+	}
+
+
+	m_fTimeInPhase += fElapsed;
+
+
+	SetLightIntensity(m_fCurrentIntensity);
+}
+
+
+void ILightFlickerController::TFlickeringLight::SetLightIntensity(float fZeroToOne) // FUNCTION: SHH 0x10e2a5a0
+{
+	TRndLight* pRndLight = 0;
+	if (m_light.m_LightInstance)
+		pRndLight = m_light.m_LightInstance->GetLight();
+	else
+		pRndLight = m_light.m_pRndLight;
+
+	if (pRndLight)
+	{
+		TRGB newColor = m_initialColor * fZeroToOne;
+		pRndLight->SetColor(newColor);
+	}
+}
+
+
+void ILightFlickerController::TFlickeringLight::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e2a680
+{
+	pScriptDef->Prop_AddGrp_("Light", m_light, 0, __FILE__, __LINE__)->SetHelpText("The light to control.");
+
+	pScriptDef->Prop_AddFlg_Begin_("Flags", m_flags, 0, __FILE__, __LINE__);
+
+	pScriptDef->Prop_AddFlgBit("Trigger On Startup", m_flags, 0, FLAG_TriggerOnStartup)->SetHelpText("If TRUE, flicker controller starts on level init.");
+	pScriptDef->Prop_AddFlgBit("Loop on Completion", m_flags, 0, FLAG_Loop)->SetHelpText("If TRUE, controller starts over when all phases are complete.");
+
+	pScriptDef->Prop_AddFlg_End();
+
+	pScriptDef->Prop_AddGrpList_("Phases", m_dPhases, 256, 0, __FILE__, __LINE__)->SetHelpText("The flicker phases");
+}
+
+void ILightFlickerController::TFlickeringLight::TControlledLightSimple::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e2a7f0
+{
+	TProperty* pProperty = 0; // The original initializes and then overwrites this local.
+	pProperty = pScriptDef->Prop_AddComp("Light", m_LightName, 0, esctLight)->SetHelpText("Environmental light to control.");
+	pProperty = pScriptDef->Prop_AddInstPtr("Instanced Light", m_LightInstance, 0)->SetHelpText("Light instance to control.");
+	pProperty->nSlayEdPropType = 2;
 }
 
 // FUNCTION: SHH 0x10e2af10
@@ -362,23 +596,8 @@ template TTypeInfoPrim TScriptDefTemplate<ILightFlickerController>::GetTypeInfo(
 // FUNCTION: SHH 0x10e2ef20 ?CreateDefaultInstance@?$TScriptDefTemplate@UILightFlickerController@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ILightFlickerController>::CreateDefaultInstance();
 
-// Remaining functions owned by this object.
-
-
-
-
-// STUB: SHH 0x10e297c0 ?SlayEd_QueryDrawInfo@TFlickeringLight@ILightFlickerController@@QAEXAAU?$TArray@PAUTInstRenderData@@@@PAU2@@Z // The per-light editor render-data construction is open.
-// STUB: SHH 0x10e29b50 ?Prop_Serialize@TFlickerPhase@ILightFlickerController@@QAEXPAUTScriptDef@@@Z // The native property registrations and their group-list call boundaries are open.
-// STUB: SHH 0x10e29ea0 ?InitInLevel@TFlickeringLight@ILightFlickerController@@QAEXPAU2@@Z // The initial light binding and startup phase selection are open.
-
-
-// STUB: SHH 0x10e2a1e0 ?StartPhase@TFlickeringLight@ILightFlickerController@@IAEXI@Z // The strobe and ramp phase initialization paths are open.
-// STUB: SHH 0x10e2a370 ?Tick@TFlickeringLight@ILightFlickerController@@QAEXM@Z // The flicker phase transitions and timing are open.
-// STUB: SHH 0x10e2a5a0 ?SetLightIntensity@TFlickeringLight@ILightFlickerController@@IAEXM@Z // The instanced-light and raw renderer color update paths are open.
-// STUB: SHH 0x10e2a680 ?Prop_Serialize@TFlickeringLight@ILightFlickerController@@QAEXPAUTScriptDef@@@Z // The native property registrations and their group-list call boundaries are open.
-
 // FUNCTION: SHH 0x10e2b760 ??$Prop_AddGrpList__@UTFlickeringLight@ILightFlickerController@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTFlickeringLight@ILightFlickerController@@@@FG0H@Z
-// STUB: SHH 0x10e2ba80 ??$Prop_AddGrpList__@UTFlickerPhase@ILightFlickerController@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTFlickerPhase@ILightFlickerController@@@@FG0H@Z // The shared TPropertySystem group-list helper has no recovered body.
+// FUNCTION: SHH 0x10e2ba80 ??$Prop_AddGrpList__@UTFlickerPhase@ILightFlickerController@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTFlickerPhase@ILightFlickerController@@@@FG0H@Z
 // FUNCTION: SHH 0x10e2d340 ??4TFlickeringLight@ILightFlickerController@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x10e2d470 ??_G?$TProperty_GroupList@UTFlickerPhase@ILightFlickerController@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e2d4b0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTFlickeringLight@ILightFlickerController@@@@UTFlickeringLight@ILightFlickerController@@UTProperty_GroupInterface@@PAU23@@@UAEPAXI@Z
@@ -387,71 +606,3 @@ template IInstance* TScriptDefTemplate<ILightFlickerController>::CreateDefaultIn
 // FUNCTION: SHH 0x10e2ebd0 ??$UninitializedCopy@PAUTFlickeringLight@ILightFlickerController@@PAU12@@opt@@YAXPAUTFlickeringLight@ILightFlickerController@@00@Z
 // FUNCTION: SHH 0x10e2eca0 ??$MoveOpt@PAUTFlickeringLight@ILightFlickerController@@PAU12@@detail@opt@@YAXPAUTFlickeringLight@ILightFlickerController@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10e2f0c0 ??_G?$TScriptDefTemplate@UILightFlickerController@@@@UAEPAXI@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void ILightFlickerController::TFlickeringLight::TControlledLightSimple::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e2a7f0
-{
-	TProperty* pProperty = 0; // The original initializes and then overwrites this local.
-	pProperty = pScriptDef->Prop_AddComp("Light", m_LightName, 0, esctLight)->SetHelpText("Environmental light to control.");
-	pProperty = pScriptDef->Prop_AddInstPtr("Instanced Light", m_LightInstance, 0)->SetHelpText("Light instance to control.");
-	pProperty->nSlayEdPropType = 2;
-}
-
-void ILightFlickerController::TFlickeringLight::UnTrigger() // FUNCTION: SHH 0x10e2a180
-{
-	if (m_dPhases.Length() == 0)
-		return;
-
-	if (m_light.m_LightInstance)
-	{
-		m_light.m_LightInstance->UnTrigger();
-	}
-	StartPhase(static_cast<unsigned int>(-1));
-}
-
-void ILightFlickerController::TFlickeringLight::Trigger() // FUNCTION: SHH 0x10e2a0f0
-{
-	if (m_dPhases.Length() == 0)
-		return;
-
-	ILightControl::LinkResources(m_light, m_pOwner, false);
-	if (m_light.m_LightInstance)
-	{
-		m_light.m_LightInstance->Trigger();
-	}
-	if (m_iCurrentPhase < 0)
-	{
-		StartPhase(0);
-	}
-}

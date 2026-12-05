@@ -10,8 +10,8 @@
 #include "GO.h"
 #include "../../SrcCore/GCore/UIControllers.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
 #undef GetObject
-
 
 INSTANCE_IMPLEMENT(ISilentHillStreamTrigger, ITrigger) // FUNCTION: SHH 0x10ee0100 // FUNCTION: SHH 0x10ee0110 // FUNCTION: SHH 0x10ee0120 // FUNCTION: SHH 0x10ee0130 // FUNCTION: SHH 0x10ee0140
 
@@ -132,9 +132,9 @@ int ISilentHillStreamTrigger::GetStreamGroupIndex() const // FUNCTION: SHH 0x10e
 	return -1;
 }
 
-void ISilentHillStreamTrigger::StartFadeOut() // STUB: SHH 0x10ee05f0 // Retail inlines the foreground screen at +0xAC. The shared screen-list layout places it at +0xB0.
+void ISilentHillStreamTrigger::StartFadeOut() // FUNCTION: SHH 0x10ee05f0
 {
-	_UI::TUIController* pController = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetScreenList()->GetForegroundScreen()->GetController(m_fadeOutControllerName);
+	_UI::TUIController* pController = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetScreenList()->GetCurrentScreen()->GetController(m_fadeOutControllerName);
 
 	if (pController)
 		pController->Trigger(0);
@@ -189,21 +189,20 @@ void ISilentHillStreamTrigger::StartStreamGroupPostLoading() // FUNCTION: SHH 0x
 	m_elapsedSinceStateChange = 0.0f;
 }
 
-void ISilentHillStreamTrigger::StartFadeIn() // STUB: SHH 0x10ee08a0 // The shared screen-list foreground pointer is four bytes late. Local spill order also differs.
+void ISilentHillStreamTrigger::StartFadeIn() // FUNCTION: SHH 0x10ee08a0
 {
 
 
 	if (TGO::Time_GetModifiedElapsed() <= 0.0f)
 		return;
 
-	int triggerIndex = 0;
-	for (const int triggerCount = m_dTriggerWhenComplete.Length(); triggerIndex < triggerCount; ++triggerIndex)
+	for (int i = 0, listLength = m_dTriggerWhenComplete.Length(); i < listLength; ++i)
 	{
-		if (m_dTriggerWhenComplete[triggerIndex])
-			GlobalSendTrigger(m_dTriggerWhenComplete[triggerIndex], false, 0, false, 0, false);
+		if (m_dTriggerWhenComplete[i])
+			GlobalSendTrigger(m_dTriggerWhenComplete[i], false, 0, false, 0, false);
 	}
 
-	_UI::TUIController* pController = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetScreenList()->GetForegroundScreen()->GetController(m_fadeInControllerName);
+	_UI::TUIController* pController = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetScreenList()->GetCurrentScreen()->GetController(m_fadeInControllerName);
 
 	if (pController)
 		pController->Trigger(0);
@@ -227,71 +226,71 @@ void ISilentHillStreamTrigger::FinishProcess() // FUNCTION: SHH 0x10ee09b0
 }
 
 
-// void ISilentHillStreamTrigger::Prop_Serialize() // STUB: SHH 0x10ee0a70 // Resolve the registration labels and property help strings.
+void ISilentHillStreamTrigger::Prop_Serialize() // FUNCTION: SHH 0x10ee0a70
+{
+	Parent::Prop_Serialize();
 
+	TScriptDef* pDef = GetClassScriptDef();
+	TProperty* pProperty = 0;
 
+	pProperty = pDef->Prop_AddInstPtr("Stream Group", m_pInitialStreamGroup, 0);
+	pProperty->SetHelpText("The IStreamGroup to Trigger.  Note that if this is not set, we'll still behave like we're loading one, for consistency's sake.");
 
+	pProperty = pDef->Prop_AddInstPtrList("Additional Stream Groups", m_dAdditionalStreamGroups, 64, 0);
+	pProperty->SetHelpText("The IStreamGroups to Trigger.  Note that if this is not set, we'll still behave like we're loading one, for consistency's sake.");
 
+	pProperty = pDef->Prop_AddInstPtrList("Trigger When Start", m_dTriggerWhenStart, 255, 0);
+	pProperty->nSlayEdPropType = 2;
+	pProperty->SetHelpText("The objects to trigger when the streaming group starts loading.");
 
+	pProperty = pDef->Prop_AddInstPtrList("Trigger When Complete", m_dTriggerWhenComplete, 255, 0);
+	pProperty->nSlayEdPropType = 2;
+	pProperty->SetHelpText("The objects to trigger when the streaming group is finished loading but before the black screen fades out.");
 
+	pProperty = pDef->Prop_AddInstPtrList("Trigger When Fade Out Complete", m_dTriggerWhenFadeOutComplete, 255, 0);
+	pProperty->nSlayEdPropType = 2;
+	pProperty->SetHelpText("The objects to trigger when the streaming group is finished loading and the black screen fades out.");
 
+	pProperty = pDef->Prop_AddIDStr("Fade Out Controller Name", m_fadeOutControllerName, 0);
+	pProperty->SetHelpText("The name of the UI Controller to Trigger when fading out.  Leave as default unless special behavior is desired.");
 
+	pProperty = pDef->Prop_AddIDStr("Fade In Controller Name", m_fadeInControllerName, 0);
+	pProperty->SetHelpText("The name of the UI Controller to Trigger when fading in.  Leave as default unless special behavior is desired.");
+}
 
+void ISilentHillStreamTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10ee0c10
+{
+	Parent::SlayEd_QueryDrawInfo(dList);
 
+	if (m_pInitialStreamGroup)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_pInitialStreamGroup, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+	}
 
+	for (short i = 0, listLength = m_dAdditionalStreamGroups.Length(); i < listLength; ++i)
+	{
+		if (m_dAdditionalStreamGroups[i])
+		{
+			dList.Add(new TInstRenderDataLink(this, m_dAdditionalStreamGroups[i], TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+		}
+	}
 
+	for (int i = 0, listLength = m_dTriggerWhenStart.Length(); i < listLength; ++i)
+	{
+		if (m_dTriggerWhenStart[i])
+		{
+			dList.Add(new TInstRenderDataLink(this, m_dTriggerWhenStart[i], TRGB(0.0f, 0.5f, 0.0f), true, 1.0f, false));
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// void ISilentHillStreamTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10ee0c10 // Reconstruct the editor render-data and mesh transforms.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0, listLength = m_dTriggerWhenComplete.Length(); i < listLength; ++i)
+	{
+		if (m_dTriggerWhenComplete[i])
+		{
+			dList.Add(new TInstRenderDataLink(this, m_dTriggerWhenComplete[i], TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+		}
+	}
+}
 
 const char* ISilentHillStreamTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10ee1390
 {
