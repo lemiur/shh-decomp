@@ -203,7 +203,7 @@ TCharacterLoadInfo::~TCharacterLoadInfo() // FUNCTION: SHH 0x10512280
 {
 }
 
-void TCharacterLoadInfo::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10512300 // The XML child-value helpers still need their inline definitions.
+void TCharacterLoadInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10512300
 {
 	f.XML_ChildValue("FootstepRuleFile", m_customFootstepRuleFile);
 	f.XML_ChildValueList("EventFile", m_eventFiles);
@@ -803,7 +803,7 @@ void ICharacterVariationManager::TXML::TCharacter::XML_Serialize(TXMLPropertyFor
 
 
 
-bool ICharacterVariationManager::PartExists(ICharacter* pChar, TIDString idsMeshPartName) // STUB: SHH 0x105145a0
+bool ICharacterVariationManager::PartExists(ICharacter* pChar, TIDString idsMeshPartName) // FUNCTION: SHH 0x105145a0
 {
 	if (!pChar->m_pCharacterVarition)
 		return false;
@@ -818,7 +818,7 @@ bool ICharacterVariationManager::PartExists(ICharacter* pChar, TIDString idsMesh
 	return false;
 }
 
-void ICharacterVariationManager::GetPartList(ICharacter* pChar, TArray<TIDString>& dPartList) // STUB: SHH 0x10514700
+void ICharacterVariationManager::GetPartList(ICharacter* pChar, TArray<TIDString>& dPartList) // FUNCTION: SHH 0x10514700
 {
 	if (!pChar->m_pCharacterVarition)
 		return;
@@ -992,7 +992,7 @@ void ICharacterVariationManager::GetPartList(ICharacter* pChar, TArray<TIDString
 
 
 
-void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x105153b0 // The XML child-value list helper still needs its inline definition.
+void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105153b0
 {
 	f.XML_ChildValueList("TurnPartOn", m_dTurnPartOn);
 }
@@ -1015,7 +1015,7 @@ void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn
 
 
 
-void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x105154d0 // The XML child-value list helper still needs its inline definition.
+void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105154d0
 {
 	f.XML_ChildValueList("TurnPartOff", m_dTurnPartOff);
 }
@@ -2219,7 +2219,7 @@ void ICharacter::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1051b860
 
 
 
-TRegisterCapsule* ICharacter::QueryCapsule(int index) // STUB: SHH 0x1051b9d0
+TRegisterCapsule* ICharacter::QueryCapsule(int index) // FUNCTION: SHH 0x1051b9d0
 {
 	ASSERT(pCapsules);
 	ASSERTMSG(index >= 0 && index < pCapsules->m_dList.Length(), TErrorString("Your capsule index is out of bounds!"));
@@ -3142,7 +3142,7 @@ void ICharacter::DumpCapsules() // FUNCTION: SHH 0x1051f860
 	pCapsules = 0;
 }
 
-void ICharacter::ToggleInputStreamId() // STUB: SHH 0x1051f8a0
+void ICharacter::ToggleInputStreamId() // FUNCTION: SHH 0x1051f8a0
 {
 	if (QueryInputStreamId() >= 4)
 	{
@@ -7579,7 +7579,7 @@ void ICharacter::Cinematic_Play(short idxBoneAnim) // FUNCTION: SHH 0x105301c0
 	pState->PushRunMode(3);
 	m_applyGravity = false;
 }
-void ICharacter::Cinematic_Stop() // STUB: SHH 0x10530250
+void ICharacter::Cinematic_Stop() // FUNCTION: SHH 0x10530250
 {
 	pState->m_idxCinematic = -1;
 	pState->PopRunMode();
@@ -8942,13 +8942,13 @@ template void TDataCache<TCharacterBoneInfo>::OnMapUnload();
 template void THashString<TCharacterLoadInfo const*, 37>::OnMapUnload();
 // FUNCTION: SHH 0x1053c7a0 ?Find@?$THashString@PBUTCharacterLoadInfo@@$0CF@@@QBE_NAAPBUTCharacterLoadInfo@@PBD@Z
 template bool THashString<TCharacterLoadInfo const*, 37>::Find(TCharacterLoadInfo const*&, const char*) const;
-// STUB: SHH 0x1053c860 ?Insert@?$THashString@PBUTCharacterLoadInfo@@$0CF@@@QAEXPBDPBUTCharacterLoadInfo@@@Z // The shared THashString insertion emits a different node and key copy sequence.
+// FUNCTION: SHH 0x1053c860 ?Insert@?$THashString@PBUTCharacterLoadInfo@@$0CF@@@QAEXPBDPBUTCharacterLoadInfo@@@Z
 template void THashString<TCharacterLoadInfo const*, 37>::Insert(const char*, TCharacterLoadInfo const*);
 // FUNCTION: SHH 0x1053ca20 ?OnMapUnload@?$THashString@PBUTCharacterBoneInfo@@$0CF@@@QAEXXZ
 template void THashString<TCharacterBoneInfo const*, 37>::OnMapUnload();
 // FUNCTION: SHH 0x1053cb70 ?Find@?$THashString@PBUTCharacterBoneInfo@@$0CF@@@QBE_NAAPBUTCharacterBoneInfo@@PBD@Z
 template bool THashString<TCharacterBoneInfo const*, 37>::Find(TCharacterBoneInfo const*&, const char*) const;
-// STUB: SHH 0x1053cc30 ?Insert@?$THashString@PBUTCharacterBoneInfo@@$0CF@@@QAEXPBDPBUTCharacterBoneInfo@@@Z // The shared THashString insertion emits a different node and key copy sequence.
+// FUNCTION: SHH 0x1053cc30 ?Insert@?$THashString@PBUTCharacterBoneInfo@@$0CF@@@QAEXPBDPBUTCharacterBoneInfo@@@Z
 template void THashString<TCharacterBoneInfo const*, 37>::Insert(const char*, TCharacterBoneInfo const*);
 // STUB: SHH 0x1053cf90 ?Allocate@?$THashAllocator@PBUTCharacterLoadInfo@@@@QAEPAU?$THashNode@PBUTCharacterLoadInfo@@@@XZ // The shared THashAllocator allocation path differs from the retail instance.
 template THashNode<TCharacterLoadInfo const*>* THashAllocator<TCharacterLoadInfo const*>::Allocate();
@@ -8964,7 +8964,7 @@ template void TXMLPropertyFormatter::XML_Element(const char*, ICharacterVariatio
 template void TXMLPropertyFormatter::XML_Element(const char*, ICharacterVariationManager::TXML::TCharacter::TVariation&, const char*, const char*);
 // FUNCTION: SHH 0x10542200 ??$XML_ElementList@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>&, int);
-// STUB: SHH 0x10542400 ??$XML_ElementList@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10542400 ??$XML_ElementList@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TIKTuningParameters>&, int);
 // FUNCTION: SHH 0x10542600 ??$XML_ElementList@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>&, int);
@@ -8977,7 +8977,7 @@ template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharac
 // FUNCTION: SHH 0x10548c80 ??$Prop_AddGrpList__@UTCharacterModification@IModifyCharacter@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCharacterModification@IModifyCharacter@@@@FG0H@Z
 // FUNCTION: SHH 0x1055c580 ??0?$TDataCache@UTCharacterLoadInfo@@@@QAE@XZ
 // FUNCTION: SHH 0x1055c930 ??0?$TDataCache@UTCharacterBoneInfo@@@@QAE@XZ
-// STUB: SHH 0x1053d280 ??$XML_ChildValue@UTString@@@TXMLPropertyFormatter@@QAEXPBDAAUTString@@@Z
+// FUNCTION: SHH 0x1053d280 ??$XML_ChildValue@UTString@@@TXMLPropertyFormatter@@QAEXPBDAAUTString@@@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ChildValue<TString>(char const*, TString&);
 // STUB: SHH 0x10541990 ??$XML_SerializeBinary@UTXML@ICharacterVariationManager@@@TXMLDataLoader@@SA_NAAUTXML@ICharacterVariationManager@@ABUTFileName@@@Z
