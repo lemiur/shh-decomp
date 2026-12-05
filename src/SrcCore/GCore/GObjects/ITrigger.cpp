@@ -711,21 +711,20 @@ INSTANCE_IMPLEMENT(ITriggerMulti, ITrigger) // FUNCTION: SHH 0x104e0370 // FUNCT
 void ITriggerMulti::Trigger() // FUNCTION: SHH 0x104e03f0
 {
 	Parent::Trigger();
+}void ITriggerMulti::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104e0410
+{
+	if (m_TriggerAction == 0 && (m_triggerFlags & TRIGGERFLAG_UNK8))
+		dList.Add(new TInstRenderDataSprite("triggermulti_untrigger", 32.0f));
+	else if (m_TriggerAction == 2)
+		dList.Add(new TInstRenderDataSprite("triggermulti_ghost", 32.0f));
+	else if (m_TriggerAction == 4)
+		dList.Add(new TInstRenderDataSprite("triggermulti_unghost", 32.0f));
+	else
+		dList.Add(new TInstRenderDataSprite("triggermulti_trigger", 32.0f));
+
+	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
+	ITrigger::SlayEd_QueryDrawInfo(dList);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1196,35 +1195,36 @@ bool ITriggerBound::CanObjectCauseTrigger(IObject* pObject) // FUNCTION: SHH 0x1
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float ITriggerBound::GetPointInBoundWeight(const TVector& point) // STUB: SHH 0x104e20a0 // extra movss copy after each MathMax suggests a float wrapper or different MathMax call form
+{
+	TVector origin(Mtx_GetPosition());
+	switch (m_boundproperties.m_boundShape)
+	{
+	case 0:
+		{
+			origin.y += m_boundproperties.m_height * 0.5;
+			TVector diff = point - origin;
+			float rWeight = MathMax(0.0f, 1.0f - diff.LengthHoriz() / m_boundproperties.m_radius);
+			float yWeight = MathMax(0.0f, (float)(1.0 - MathAbs(diff.y) / (m_boundproperties.m_height * 0.5)));
+			return MathMin(rWeight, yWeight);
+		}
+	case 1:
+		{
+			TVector diff = point - origin;
+			return MathMax(0.0f, 1.0f - diff.Length() / m_boundproperties.m_radius);
+		}
+	case 2:
+		{
+			origin.y += m_boundproperties.m_height * 0.5;
+			TVector diff = point - origin;
+			float xWeight = MathMax(0.0f, (float)(1.0 - MathAbs(diff.x) / (m_boundproperties.m_length * 0.5)));
+			float zWeight = MathMax(0.0f, (float)(1.0 - MathAbs(diff.z) / (m_boundproperties.m_width * 0.5)));
+			float yWeight = MathMax(0.0f, (float)(1.0 - MathAbs(diff.y) / (m_boundproperties.m_height * 0.5)));
+			return MathMin(xWeight, MathMin(zWeight, yWeight));
+		}
+	}
+	return 0.0f;
+}
 
 
 
