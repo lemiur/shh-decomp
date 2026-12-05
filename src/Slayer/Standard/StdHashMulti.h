@@ -365,7 +365,7 @@ inline void THashMulti<T>::Clear()
 template <class T>
 inline void THashMulti<T>::Purge()
 {
-	Clear();
+	Clear(); delete[] m_ppNodes; m_ppNodes = 0;
 }
 
 #endif
