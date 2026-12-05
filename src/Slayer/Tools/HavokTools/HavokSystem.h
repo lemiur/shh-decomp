@@ -46,7 +46,7 @@ struct TPhysicsMemoryStats
 	unsigned int nFixedMemSizeBytes;
 	const char* aCategoryNames[16];
 
-	TPhysicsMemoryStats();
+	TPhysicsMemoryStats() { for (unsigned int i = 0; i < 16; i++) nBytesPerCat[i] = 0; } // havoksystem.h:21
 };
 
 extern int g_nFinalPoolSizeMB;

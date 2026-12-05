@@ -56,9 +56,9 @@ static inline TEInterface* IEngine()
 #include "GObjects/CharScriptImplement.h"
 #include "GObjects/GCharGrappling.h"
 #include "IAudioManager.h"
-
-
-
+#include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
+#include "../../Slayer/Tools/HavokTools/HavokSystem.h"
 
 
 
@@ -359,18 +359,18 @@ bool L_PositionOrientationUp(float* pPosition, float* pOrientation, float* pUp, 
 
 
 // L_HoldingControl
-bool L_HoldingControl() // STUB: SHH 0x101bda50 // Retail tests TStaticParams PC +0x154 (taken as noControl, X360 +0x147); the PC layout of TStaticParams is open.
+bool L_HoldingControl() // FUNCTION: SHH 0x101bda50
 {
-	return !IStandard->base.pIF->pStaticParams->noControl && (IStandard->base.pIF->Input()->DebugKeyState(DIK_LCONTROL) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RCONTROL));
+	return !IStandard->base.pIF->pStaticParams->noControl && (IEngine()->Input()->DebugKeyState(DIK_LCONTROL) || IEngine()->Input()->DebugKeyState(DIK_RCONTROL));
 }
-bool L_HoldingShift() // STUB: SHH 0x101bdb60 // Retail tests TStaticParams PC +0x154 (taken as noControl, X360 +0x147); the PC layout of TStaticParams is open.
+bool L_HoldingShift() // FUNCTION: SHH 0x101bdb60
 {
-	return !IStandard->base.pIF->pStaticParams->noControl && (IStandard->base.pIF->Input()->DebugKeyState(DIK_LSHIFT) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RSHIFT));
+	return !IStandard->base.pIF->pStaticParams->noControl && (IEngine()->Input()->DebugKeyState(DIK_LSHIFT) || IEngine()->Input()->DebugKeyState(DIK_RSHIFT));
 }
 // L_HoldingAlt
-bool L_HoldingAlt() // STUB: SHH 0x101bdc60 // Retail tests TStaticParams PC +0x154 (taken as noControl, X360 +0x147); the PC layout of TStaticParams is open.
+bool L_HoldingAlt() // FUNCTION: SHH 0x101bdc60
 {
-	return !IStandard->base.pIF->pStaticParams->noControl && (IStandard->base.pIF->Input()->DebugKeyState(DIK_LMENU) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RMENU));
+	return !IStandard->base.pIF->pStaticParams->noControl && (IEngine()->Input()->DebugKeyState(DIK_LMENU) || IEngine()->Input()->DebugKeyState(DIK_RMENU));
 }
 
 // L_KeyboardDebugMode
@@ -1230,17 +1230,17 @@ void TGame::ResetLevelHeap() // FUNCTION: SHH 0x101bfe90
 	TStdContainerManager::GetInstance()->OnHeapResetComplete();
 }
 
+void TGame::OutputMemoryStats(bool bOutputStats, bool bGenFragReport, bool bMapLoaded) // FUNCTION: SHH 0x101bff20
+{
 
 
-
-
-
-
-
-
-
-
-
+	if (bOutputStats)
+	{
+		physics::TPhysicsMemoryStats havokStats;
+		physics::GetFixedMemoryStats(havokStats, false);
+		TGameLoadLog::Message(TString("Havok Memory: %.2f MB Free, %.2f MB Used, %.2f MB Largest Block", havokStats.nFreeBytes / (1024.0 * 1024.0), havokStats.nUsedBytes / (1024.0 * 1024.0), havokStats.nLargestBlockBytes / (1024.0 * 1024.0)).GetBufPtr(), false, true, TRGB(0.0f, 1.0f, 0.0f));
+	}
+}
 
 
 
@@ -1325,24 +1325,24 @@ void TGame::Map_QueueReset() // FUNCTION: SHH 0x101c00e0
 
 
 
+bool TGame::ReloadMap(TString& outputMessage, bool log) // FUNCTION: SHH 0x101c0250
+{
 
 
 
+	if (!IStandard->base.pIF->pStaticParams->sessionName.IsEmpty() && !IStandard->base.pIF->pStaticParams->nextmap && gGame->m_status.mapCompleted)
+		for (int i = 0; i < m_dManager.Length(); i++)
+			m_dManager[i]->Map_Completed();
 
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Map_Ended();
 
+	TString mapName;
+	m_pManager_Map->Query_Name(mapName);
+	DoMapLoad(mapName.GetBufPtr(), &outputMessage, log);
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -3278,7 +3278,11 @@ void TGame::EndFrame(bool swap, bool vsync) // FUNCTION: SHH 0x101c8380
 
 
 
+void TGame::RenderWatermark() // FUNCTION: SHH 0x101ca1d0
+{
 
+	if (IStandard->base.pIF->pStaticParams->secretSwitch)
+		return;
 
 
 
@@ -3289,22 +3293,58 @@ void TGame::EndFrame(bool swap, bool vsync) // FUNCTION: SHH 0x101c8380
 
 
 
+	char version[256];
+	sprintf(version, "Babel-%d.%d", IStandard->base.pIF->pStaticParams->version_major, IStandard->base.pIF->pStaticParams->version_minor);
 
 
 
 
 
+	if (IStandard->base.pIF->pStaticParams)
+	{
+		if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 1)
+		{
+			if (IStandard->base.pIF->pStaticParams->version_major || IStandard->base.pIF->pStaticParams->version_minor)
+				sprintf(version, "DPS-%d.%d", IStandard->base.pIF->pStaticParams->version_major, IStandard->base.pIF->pStaticParams->version_minor);
+			else
+				sprintf(version, "DPS");
+		}
+		else if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 2)
+			sprintf(version, "PRESS 0220");
+		else if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 3)
+			sprintf(version, "Konami Gamer's Day SHH WIP");
+		else if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 4)
+			sprintf(version, "Konami GD Special SHH WIP");
+		else if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 5)
+			sprintf(version, "Konami E3 SHH WIP");
+	}
+	else if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 3)
+		sprintf(version, "Konami Gamer's Day 5/08");
+	else if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 4)
+		sprintf(version, "Konami GD Special 5/08");
 
 
 
 
+	int displayWidth = (int)TRndFont::GetASCIIStringWidth(NULL, version, 0.5f);
+	int displayHeight = (int)TRndFont::GetHeight(NULL, 0.5f);
 
+	TColor VersionColor(50, 255, 255, 255);
 
+	TRectangle SafeRect;
+	TRnd2DPrim::GetSafeRect(SafeRect, false);
 
+	int xVersion = (int)(SafeRect.x + SafeRect.width - displayWidth);
+	int yVersion = (int)(SafeRect.y + SafeRect.height - displayHeight);
 
+	TRndFont::DrawASCIIString((float)xVersion, (float)yVersion, version, VersionColor, 0.5f, 0.5f, -1, -1);
 
 
+}
 
+void TGame::RenderVersion() // FUNCTION: SHH 0x101ca4f0
+{
+	char version[256];
 
 
 
@@ -3313,81 +3353,41 @@ void TGame::EndFrame(bool swap, bool vsync) // FUNCTION: SHH 0x101c8380
 
 
 
+	sprintf(version, "[RELEASE] v%d.%d %s %s", IStandard->base.pIF->pStaticParams->version_major, IStandard->base.pIF->pStaticParams->version_minor, IStandard->base.pIF->pStaticParams->pVersion_SubString ? IStandard->base.pIF->pStaticParams->pVersion_SubString : "", IStandard->base.pIF->pStaticParams->pVersion_Name ? IStandard->base.pIF->pStaticParams->pVersion_Name : "(Unknown)");
 
 
+	TArray<TString> dList;
+	TGCoreInterface::GetGCoreInterface()->GetOnscreenDebugText(dList);
 
 
+	int nLines = dList.Length() + 1;
+	int displayWidth = (int)TRndFont::GetASCIIStringWidth(NULL, version, 0.5f);
+	int displayHeight = ((int)TRndFont::GetHeight(NULL, 0.5f) + 2) * nLines;
 
 
+	int LineSpacing = (int)TRndFont::GetHeight(NULL, 0.5f) + 2;
 
+	TRectangle SafeRect;
+	TRnd2DPrim::GetSafeRect(SafeRect, false);
 
+	int TextX = (int)(SafeRect.x + SafeRect.width - displayWidth);
+	int TextY = (int)(SafeRect.y + SafeRect.height - displayHeight);
 
 
+	TextX = (int)SafeRect.x;
 
+	TColor VersionColor(255, 255, 255, 255);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRnd2DPrim::Rectangle(TRectangle((float)(TextX - 5), (float)(TextY - 5), (float)(displayWidth + 5), (float)(displayHeight + 5)), true, TColor(255, 0, 0, 0), true, 0.0f, false, -1);
+
+	for (int i = 0; i <= dList.Length(); i++)
+	{
+		const char* pLine = i == dList.Length() ? version : dList[i].GetBufPtr();
+		TVector2 vPos((float)TextX, (float)(i * LineSpacing + TextY));
+
+		TRndFont::DrawASCIIString(vPos.x, vPos.y, pLine, VersionColor, 0.5f, 0.5f, -1, -1);
+	}
+}
 
 void TGame::GetCameraWorldTransform(float elapsed) // STUB: SHH 0x101ca8e0 // Frame 0x20 vs 0x28: retail declines an inline TRndCameraBase::SetMatrix (rndcamera.hpp:8-13, lines our header gives to includes); SAME with it inline.
 {

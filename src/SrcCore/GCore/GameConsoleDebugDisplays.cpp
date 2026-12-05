@@ -63,8 +63,8 @@ TArray<TConsoleDebugDisplayDamage::TDamageInfo> TConsoleDebugDisplayDamage::m_dI
 #include "TGameFacialAnimation.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include <stdio.h>
-
-
+#include "GObjects/CharacterInventory.h"
+#include "GObjects/IPickup.h"
 
 
 
@@ -885,21 +885,21 @@ TConsoleDebugDisplayActiveFX::TConsoleDebugDisplayActiveFX() // FUNCTION: SHH 0x
 	s_pGlobal = this;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplayActiveFX::Tick(float elapsed) // STUB: SHH 0x1015b740
+{
+	if (IEngine()->Input()->DebugKeyState(DIK_UP) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD8) == 1 ||
+		IEngine()->Input()->DebugKeyState(DIK_RIGHT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD6) == 1)
+	{
+		if (--s_nSortOrder < 0)
+			s_nSortOrder = 2;
+	}
+	else if (IEngine()->Input()->DebugKeyState(DIK_DOWN) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD2) == 1 ||
+		IEngine()->Input()->DebugKeyState(DIK_LEFT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD4) == 1)
+	{
+		if (++s_nSortOrder >= 3)
+			s_nSortOrder = 0;
+	}
+}
 
 
 
@@ -2203,28 +2203,28 @@ TConsoleDebugDisplayInventory::TConsoleDebugDisplayInventory() // FUNCTION: SHH 
 
 }
 
+void TConsoleDebugDisplayInventory::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10165ee0
+{
+	TVector2 vOffset(0.0f, 0.0f);
+	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pCharacter)
+		return;
 
+	if (pCharacter->Inventory()->HeldItem())
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("Held Item: %s", pCharacter->Inventory()->HeldItem()->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	const TArray<IPickup*> dItems = pCharacter->Inventory()->Items();
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "Inventory Items:", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	for (int i = 0; i < dItems.Length(); i++)
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%d: %s", i, dItems[i]->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+}
 
 void TConsoleSimpleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x101661f0
 {
@@ -8687,31 +8687,31 @@ TInteractiveConsoleDisplay::TElementList::TElementList(const TString& title, TAr
 		m_text = m_list[0];
 }
 
+void TInteractiveConsoleDisplay::TElementList::TickAndDraw(bool hasFocus) // STUB: SHH 0x10183570
+{
+	if (hasFocus)
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_LEFT) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 38, false, 0) && ms_bUseControllerInput))
+			m_selected--;
+		else if (IEngine()->Input()->DebugKeyState(DIK_RIGHT) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 39, false, 0) && ms_bUseControllerInput))
+			m_selected++;
+		if (m_selected >= m_list.Length())
+			m_selected = 0;
+		if (m_selected < 0)
+			m_selected = m_list.Length() - 1;
+	}
+	if (!m_list.IsEmpty())
+	{
+		if (hasFocus)
+			m_text = TString("<- ") + m_list[m_selected] + TString(" ->");
+		else
+			m_text = m_list[m_selected];
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TElementText::TickAndDraw(hasFocus);
+}
 
 
 
@@ -8740,64 +8740,64 @@ void TInteractiveConsoleDisplay::TElementGroup::DeleteElements() // FUNCTION: SH
 	}
 	m_elements.Reset();
 }
+void TInteractiveConsoleDisplay::TElementGroup::TickAndDraw(bool hasFocus) // STUB: SHH 0x101839b0
+{
+	for (int i = 0; i < m_elements.Length(); i++)
+	{
+		if (i == 1 && m_indentAfterFirst)
+			ms_indent += 2;
+
+		ms_curElementHasFocus = m_focus == i && hasFocus;
+		m_elements[i]->TickAndDraw(ms_curElementHasFocus);
+	}
+
+	if (m_indentAfterFirst && m_elements.Length() > 1)
+		ms_indent -= 2;
+
+	if (hasFocus && !ms_inputUsed)
+	{
+		unsigned int oldFocus = m_focus;
+		if (IEngine()->Input()->DebugKeyState(DIK_UP) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD8) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 40, false, 0) && ms_bUseControllerInput))
+		{
+			int i = m_focus - 1;
+			while (i != m_focus)
+			{
+				if (i < 0)
+					break;
+				if (m_elements[i]->m_canHaveFocus)
+				{
+					m_focus = i;
+					m_elements[i]->GainedFocus(false);
+					break;
+				}
+				i--;
+			}
+		}
+		else if (IEngine()->Input()->DebugKeyState(DIK_DOWN) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD2) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 41, false, 0) && ms_bUseControllerInput))
+		{
+			int i = m_focus + 1;
+			while (i != m_focus)
+			{
+				if (i >= m_elements.Length())
+					break;
+				if (m_elements[i]->m_canHaveFocus)
+				{
+					m_focus = i;
+					m_elements[i]->GainedFocus(true);
+					break;
+				}
+				i++;
+			}
+		}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (oldFocus != m_focus)
+			ms_inputUsed = true;
+	}
+}
 
 void TInteractiveConsoleDisplay::TElementGroup::GainedFocus(bool fromTop) // FUNCTION: SHH 0x10183e90
 {
@@ -8842,37 +8842,37 @@ TInteractiveConsoleDisplay::TElementCollapsibleGroup::TElementCollapsibleGroup(c
 	pTitle->m_canHaveFocus = true;
 	AddElement(pTitle);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveConsoleDisplay::TElementCollapsibleGroup::TickAndDraw(bool hasFocus) // STUB: SHH 0x10184130
+{
+	if (hasFocus && (m_focus == 0 || m_collapsed))
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_LEFT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD4) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 38, false, 0) && ms_bUseControllerInput))
+		{
+			m_collapsed = true;
+			m_focus = 0;
+		}
+		else if (IEngine()->Input()->DebugKeyState(DIK_RIGHT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD6) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 39, false, 0) && ms_bUseControllerInput))
+		{
+			m_collapsed = false;
+			m_focus = 0;
+		}
+	}
+	TElementText* pTitle = static_cast<TElementText*>(m_elements[0]);
+	if (m_collapsed)
+	{
+		pTitle->m_title = TString("+ ") + pTitle->m_title;
+		pTitle->TickAndDraw(hasFocus);
+		pTitle->m_title.Remove(0, 2);
+	}
+	else
+	{
+		pTitle->m_title = TString("- ") + pTitle->m_title;
+		TElementGroup::TickAndDraw(hasFocus);
+		pTitle->m_title.Remove(0, 2);
+	}
+}
 
 
 void TInteractiveConsoleDisplay::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // FUNCTION: SHH 0x10184560
@@ -11257,14 +11257,14 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 
 // STUB: SHH 0x1015b120 ?DrawDebugInfo@TConsoleDebugDisplayActiveCharacters@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x1015b740 ?Tick@TConsoleDebugDisplayActiveFX@@SAXM@Z // Needs the retail frame update and state changes.
+
 // STUB: SHH 0x1015bb20 ?DrawDebugInfo@TConsoleDebugDisplayActiveFX@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x1015c1e0 ?GetCharacterClosestToCamera@TConsoleDebugDisplayGOAP@@SAPAUICharacter@@XZ // Needs reconstruction of the retail body and its call sites.
 
 // STUB: SHH 0x1015c5b0 ?DrawDebugInfo@TConsoleDebugDisplayGOAP@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10163cf0 ?DrawDebugInfo@TConsoleDebugDisplayAIInfo@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x101652a0 ?DrawDebugInfo@TConsoleDebugDisplayUserInterface@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10165ee0 ?DrawDebugInfo@TConsoleDebugDisplayInventory@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 
 // STUB: SHH 0x101664e0 ?DrawCharDebug@TConsoleSimpleDebugDisplayDebugInfo@@QAEXAAUTVector2@@PAUICharacter@@_NABU2@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
@@ -11372,13 +11372,13 @@ void TInteractiveConsoleDisplay::TElement::TickAndDraw(bool hasFocus) // FUNCTIO
 
 
 
-// STUB: SHH 0x10183570 ?TickAndDraw@TElementList@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
 
 
-// STUB: SHH 0x101839b0 ?TickAndDraw@TElementGroup@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
 
 
-// STUB: SHH 0x10184130 ?TickAndDraw@TElementCollapsibleGroup@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
+
+
+
 
 
 // STUB: SHH 0x10184890 ?CreateElements@TExampleConsoleDisplay@@QAEXXZ // Needs reconstruction of the retail body and its call sites.
