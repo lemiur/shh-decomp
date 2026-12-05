@@ -2,8 +2,8 @@
 #include "GObjects/AI.h"
 #include "AIWorkingMemory.h"
 #include "AIBrain.h"
-
-
+#include "AITools.h"
+#include "AISquad.h"
 
 
 
@@ -196,48 +196,48 @@ bool TAIActionTargetDisturbance::ValidateAction(TAI* pAI) // STUB: SHH 0x1068227
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!pAI)
+	{
+		return false;
+	}
 
 
 
+	if (TAITools::ObjectIsDead(pAI->GetBrain()->Get_TargetObject()))
+	{
+		return false;
+	}
 
 
 
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Disturbance, 1.0f);
+	factQuery.SetTargetObject(pAI->GetBrain()->Get_TargetObject(), 1.0f);
+	TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factQuery);
+	if (pFact)
+	{
+
+		if (pFact->IsSet(TAIWMFact::FACTMASK_Stimulus) && pFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus) <= 0.0f)
+		{
+			return false;
+		}
+	}
+	else
+	{
+		return false;
+	}
 
 
 
+	TAISquad* pSquad = pAI->GetCurrentSquad();
+	if (pSquad && pSquad->SquadRecentlySawTarget(TARGET_Character, 0))
+	{
+		return false;
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 
