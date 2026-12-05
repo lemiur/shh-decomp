@@ -9864,40 +9864,40 @@ void IInteractiveMesh::StopChangeStateFX() // FUNCTION: SHH 0x103ba7e0
 			playState.m_pFX->ProcEvent(TFXEvent(PEM_UNTRIGGER));
 	}
 }
+void IInteractiveMesh::CheckMeshStateFX() // FUNCTION: SHH 0x103ba870
+{
+	if (!m_pState->m_bContinueStateFXDuringInteraction && m_imsState != IMS_STATE_ACTIVE)
+		return;
 
+	for (unsigned int i = 0, numi = m_dMeshStateFXState.Length(); i < numi; ++i)
+	{
+		TInteractivePlayState& playState = m_dMeshStateFXState.At(i);
+		int index = playState.m_index;
+		if (index < 0)
+			continue;
+		TInteractiveFX& fxInfo = m_pState->m_dFX[index];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (!playState.m_pFX)
+		{
+			playState.m_pFX = IFXHandleManager::SpawnTransientEffect(fxInfo.m_idsFXName);
+			if (playState.m_pFX)
+			{
+				TMatrix4 pos;
+				GetMount(fxInfo.m_idsMountName, pos);
+				playState.m_pFX->SetPosition(pos);
+				playState.m_pFX->ProcEvent(TFXEvent(PEM_TRIGGER));
+			}
+		}
+		else if (!playState.m_pFX->IsActive())
+			playState.m_pFX->ProcEvent(TFXEvent(PEM_TRIGGER));
+		if (playState.m_pFX && playState.m_pFX->IsActive())
+		{
+			TMatrix4 pos;
+			GetMount(fxInfo.m_idsMountName, pos);
+			playState.m_pFX->SetPosition(pos);
+		}
+	}
+}
 
 
 
@@ -9911,52 +9911,52 @@ void IInteractiveMesh::StopAttachmentFX() // FUNCTION: SHH 0x103baab0
 			playState.m_pFX->ProcEvent(TFXEvent(PEM_UNTRIGGER));
 	}
 }
+void IInteractiveMesh::CheckChangeStateFX(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bab40
+{
+	float LowFrame = min(BeginingFrame, Endframe);
+	float HighFrame = max(BeginingFrame, Endframe);
 
+	for (unsigned int i = 0, numi = m_dChangeStateFXState.Length(); i < numi; ++i)
+	{
+		TInteractivePlayState& playState = m_dChangeStateFXState.At(i);
+		int index = playState.m_index;
+		if (index < 0)
+			continue;
+		TInteractiveFX& fxInfo = m_pChangeState->m_dFX[index];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (fxInfo.m_frame >= LowFrame && fxInfo.m_frame <= HighFrame)
+		{
+			switch (playState.m_state)
+			{
+			case IMS_PLAY_NOTPLAYED:
+				playState.m_state = IMS_PLAY_PLAYED;
+				if (TGO::Rand(1.0f) > fxInfo.m_randomness)
+					break;
+			case IMS_PLAY_INFINITE:
+				if (!playState.m_pFX)
+				{
+					playState.m_pFX = IFXHandleManager::SpawnTransientEffect(fxInfo.m_idsFXName);
+					if (playState.m_pFX)
+					{
+						TMatrix4 pos;
+						GetMount(fxInfo.m_idsMountName, pos);
+						playState.m_pFX->SetPosition(pos);
+						playState.m_pFX->ProcEvent(TFXEvent(PEM_TRIGGER));
+					}
+				}
+				else if (!playState.m_pFX->IsActive())
+					playState.m_pFX->ProcEvent(TFXEvent(PEM_TRIGGER));
+				break;
+			}
+		}
+		if (playState.m_pFX && playState.m_pFX->IsActive())
+		{
+			TMatrix4 pos;
+			GetMount(fxInfo.m_idsMountName, pos);
+			playState.m_pFX->SetPosition(pos);
+		}
+	}
+}
 
 
 void IInteractiveMesh::StopLinkedMeshFX() // FUNCTION: SHH 0x103bae70
