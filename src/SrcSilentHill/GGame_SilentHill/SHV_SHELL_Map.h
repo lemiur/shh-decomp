@@ -4,6 +4,7 @@
 #include "SHV_UIScript.h"
 #include "SHV_MapSystem.h"
 
+namespace _UI { struct TUICursorHoverController; }
 namespace _UI { struct TUIMeshScreenItem; }
 namespace _UI { struct TUISilentHillScriptInterface; }
 struct ICurrentMap;
@@ -53,19 +54,19 @@ protected:
 	float GetMapHeight() const;
 	float GetTimeCountdown() const;
 	bool IsMapHorizontal() const;
-	bool IsZoomedIn() const;
+	bool IsZoomedIn() const { return m_bZoomedIn; }
 	ICurrentMap* FindMapInLevel(const TIDString& mapName);
 private:
 	TArray<IMapNotation *> m_dNotationList;
 	TArray<TSilentHillMap> m_dMapList;
 	TUIMeshScreenItem* m_pCurrentMapScreenItem;
 	ICurrentMap* m_pCurrentMapEntity;
+	TUICursorHoverController* m_pLeftArrowHover; // PC-only mouse hover controllers, looked up by Activate
+	TUICursorHoverController* m_pRightArrowHover;
+	TUICursorHoverController* m_pObjectivesHover;
+	TUICursorHoverController* m_pZoomHover;
 	float m_countdownUntilNextInput;
 	int m_currentIndex;
-	int unk58; // PC-only members: retail reads them as dwords at +0x58 and +0x5C, a float at +0x60, and compares +0x64 with -1
-	int unk5C;
-	float unk60;
-	int unk64;
 	bool m_bZoomedIn;
 	bool m_bActive;
 	bool m_bRenderedLastFrame;

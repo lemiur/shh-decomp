@@ -33,7 +33,7 @@ namespace
 #include "CharacterInventory.h"
 #include "SHV_WpncomSHVInfo.h"
 #include "../../SrcCore/GCore/VariableSystem.h"
-
+#include "WpnComAmmo.h"
 
 
 
@@ -112,23 +112,22 @@ void _UI::TCombatWheelNode::Clear() // FUNCTION: SHH 0x10d85700
 	m_pWeapon = NULL;
 	m_pWeaponInfo = NULL;
 }
+
 void _UI::TCombatWheelNode::TurnOn() // FUNCTION: SHH 0x10d85880
 {
 	if (IsUpgraded())
 	{
 		TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_upgradedTurnOnControllerName));
+
 		if (pController)
-		{
 			pController->Trigger(0);
-		}
 	}
 	else
 	{
 		TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_turnOnControllerName));
+
 		if (pController)
-		{
 			pController->Trigger(0);
-		}
 	}
 }
 
@@ -137,18 +136,16 @@ void _UI::TCombatWheelNode::TurnOff() // FUNCTION: SHH 0x10d859e0
 	if (IsUpgraded())
 	{
 		TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_upgradedTurnOffControllerName));
+
 		if (pController)
-		{
 			pController->Trigger(0);
-		}
 	}
 	else
 	{
 		TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_turnOffControllerName));
+
 		if (pController)
-		{
 			pController->Trigger(0);
-		}
 	}
 }
 
@@ -157,51 +154,54 @@ void _UI::TCombatWheelNode::Select() // FUNCTION: SHH 0x10d85b40
 	if (IsUpgraded())
 	{
 		TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_upgradedSelectControllerName));
+
 		if (pController)
-		{
 			pController->Trigger(0);
-		}
 	}
 	else
 	{
 		TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_selectControllerName));
+
 		if (pController)
-		{
 			pController->Trigger(0);
-		}
 	}
 }
 
+void _UI::TCombatWheelNode::UpdateAmmoCount() // FUNCTION: SHH 0x10d85ca0
+{
 
 
+	TUIScreenItem* pAmmoScreenItem = NULL;
+
+	if (IsUpgraded())
+	{
+		pAmmoScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_upgradedAmmoScreenItemName));
+	}
+	else
+	{
+
+		pAmmoScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_ammoScreenItemName));
+	}
+	if (pAmmoScreenItem)
+	{
+		TArray<TWeaponComponentBase *> dComponentList;
+		m_pWeapon->GetComponents("Ammo", dComponentList);
 
 
+		ASSERT(dComponentList.Length());
+		TWeaponComponentAmmo* pAmmoComponent = static_cast<TWeaponComponentAmmo*>(dComponentList[0]);
+		TUINonLocalizedTextScreenItem* pAmmoClip = rtti_cast<TUINonLocalizedTextScreenItem>(pAmmoScreenItem->GetChild(TIDStringLiteral("Clip")));
+		TUINonLocalizedTextScreenItem* pAmmoTotal = rtti_cast<TUINonLocalizedTextScreenItem>(pAmmoScreenItem->GetChild(TIDStringLiteral("Total")));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (pAmmoComponent && pAmmoClip && pAmmoTotal)
+		{
+			TString ammoClip("%d", pAmmoComponent->GetCurrentAmmoInClip());
+			TString ammoMax("%d", pAmmoComponent->GetUnloadedAmmo());
+			pAmmoClip->SetNonLocalizedText(ammoClip);
+			pAmmoTotal->SetNonLocalizedText(ammoMax);
+		}
+	}
+}
 
 IInstancePtr<IWeapon> _UI::TCombatWheelNode::GetUpgradedWeapon() const // FUNCTION: SHH 0x10d86060
 {
@@ -251,7 +251,7 @@ _UI::TUICombatWheelScript::TUICombatWheelScript(TUISilentHillScriptInterface* pM
 {
 }
 
-_UI::TUICombatWheelScript::~TUICombatWheelScript() // STUB: SHH 0x10d862e0
+_UI::TUICombatWheelScript::~TUICombatWheelScript() // FUNCTION: SHH 0x10d862e0
 {
 	if (m_pInspectItem)
 	{
@@ -729,7 +729,7 @@ bool _UI::TUICombatWheelScript::IsFlashlightAvailable() // FUNCTION: SHH 0x10d87
 	return false;
 }
 
-bool _UI::TUICombatWheelScript::IsRadioAvailable() // STUB: SHH 0x10d87fd0
+bool _UI::TUICombatWheelScript::IsRadioAvailable() // FUNCTION: SHH 0x10d87fd0
 {
 	TVariableDefinition variableDef;
 
@@ -1022,6 +1022,11 @@ void _UI::TUICombatWheelScript::DecrementCurrentWeapon() // FUNCTION: SHH 0x10d8
 
 
 
+
+
+
+
+
 void _UI::TUICombatWheelScript::ClearNodeList() // FUNCTION: SHH 0x10d8a580
 {
 	for (int i = 0; i < static_cast<int>(sizeof(m_dNodeList) / sizeof(m_dNodeList[0])); ++i)
@@ -1030,43 +1035,43 @@ void _UI::TUICombatWheelScript::ClearNodeList() // FUNCTION: SHH 0x10d8a580
 	}
 }
 
+void _UI::TUICombatWheelScript::PopulateNodeList() // FUNCTION: SHH 0x10d8a5c0
+{
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+
+	if (!pPlayer)
+		return;
 
 
+	TVariableDefinition variableDef;
 
+	if (TVariableSystem::GetInstance()->GetVariableDefinition(TIDStringLiteral("HideAllWeapons"), variableDef))
+	{
+		if (variableDef.m_bValue)
+			return;
+	}
 
+	for (int i = 0; i < COMBATWHEEL_NUM_NODES; ++i)
+	{
+		IWeapon* pWeapon = rtti_cast<IWeapon>(pPlayer->Inventory()->FindByName(m_dNodeList[i].GetPickupName()));
 
+		if (!pWeapon)
+			continue;
 
+		TArray<TWeaponComponentBase *> dComponents;
+		pWeapon->GetComponents("SHVInfo", dComponents);
 
+		if (dComponents.Length() == 0)
+			continue;
 
+		TWeaponComponentSHVInfo* pWeaponInfo = rtti_cast<TWeaponComponentSHVInfo>(dComponents[0]);
 
+		if (!pWeaponInfo)
+			continue;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_dNodeList[i].SetItem(pWeapon, pWeaponInfo);
+	}
+}
 
 _UI::TUIController* _UI::TUICombatWheelScript::GetWheelTurnOnController() const // FUNCTION: SHH 0x10d8a810
 {
@@ -1077,7 +1082,6 @@ _UI::TUIController* _UI::TUICombatWheelScript::GetWheelTurnOffController() const
 {
 	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("CombatWheel_TurnOff"));
 }
-
 
 #include "StdDynArray.hpp"
 struct IInvestigationFocusPoint;
@@ -1110,6 +1114,6 @@ template _UI::TUINonLocalizedTextScreenItem* rtti_cast<_UI::TUINonLocalizedTextS
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10d8c2f0 ??1IInvestigationFocusState@@QAE@XZ
-// STUB: SHH 0x10d8c560 ?GetTitleTextTag@TWeaponComponentSHVInfo@@QBE?AUTIDString@@XZ
-// STUB: SHH 0x10d8c5b0 ?GetDescriptionTextTag@TWeaponComponentSHVInfo@@QBE?AUTIDString@@XZ
-// STUB: SHH 0x10d8cb20 ??$rtti_cast@UTWeaponComponentSHVInfo@@@@YAPAUTWeaponComponentSHVInfo@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x10d8c560 ?GetTitleTextTag@TWeaponComponentSHVInfo@@QBE?AUTIDString@@XZ
+// FUNCTION: SHH 0x10d8c5b0 ?GetDescriptionTextTag@TWeaponComponentSHVInfo@@QBE?AUTIDString@@XZ
+// FUNCTION: SHH 0x10d8cb20 ??$rtti_cast@UTWeaponComponentSHVInfo@@@@YAPAUTWeaponComponentSHVInfo@@PAUTRTTI@@@Z

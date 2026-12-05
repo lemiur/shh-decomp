@@ -30,6 +30,7 @@ public:
 	void SetOffsetRotation(const TQuat& offset) { m_offsetRot = offset; }
 	void SetOffset(const TMatrix4& offset);
 	void SetScale(float fScale) { m_fScale = fScale; }
+	float GetScale() const { return m_fScale; }
 	TMatrix4 GetOffsetInverse() const;
 	TMatrix4 GetWorld() const;
 	TMatrix4 GetModelTransform() const;

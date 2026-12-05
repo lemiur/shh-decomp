@@ -47,7 +47,7 @@ struct TSilentHillPersistentDataManager
 	void GatherPersistentData(); // shv_ipersistentdata.cpp:161
 	void DistributePersistentData(); // shv_ipersistentdata.cpp:209
 	void GatherSettings(); // shv_ipersistentdata.cpp:185
-	const unsigned char* GetPersistentData() const; // shv_ipersistentdata.h:98
+	const unsigned char* GetPersistentData() const { return m_persistentData; } // shv_ipersistentdata.h:98
 	void CopySaveGameDataIntoPersistentData(const unsigned char* pData); // shv_ipersistentdata.cpp:134
 protected:
 	bool Temp_ReadDataFile(); // shv_ipersistentdata.cpp:557

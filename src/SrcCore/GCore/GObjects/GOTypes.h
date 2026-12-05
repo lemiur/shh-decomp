@@ -47,7 +47,7 @@ struct TParamsMapSet {
 	int spawnIndex; /* +0x008 */
 	bool mapCompleted; /* +0x00C */
 	TParamsMapSet(const char* pName, int idx) { nextInSequence = false; jumpToShell = false; pNewName = pName; spawnIndex = idx; mapCompleted = false; } // gotypes.h:283
-	TParamsMapSet(); // gotypes.h:282
+	TParamsMapSet() { jumpToShell = false; nextInSequence = true; pNewName = 0; spawnIndex = -1; mapCompleted = false; } // gotypes.h:282
 }; // sizeof 0x10
 
 struct TGTickParams {

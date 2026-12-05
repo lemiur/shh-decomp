@@ -625,5 +625,13 @@ extern short sq_idx_BloodBoss_Bi_Taunt;
 extern short sq_idx_Human_Stunned_Base;
 extern short sq_idx_Pistol_Reload_1st;
 extern short sq_idx_Pistol_Reload_3rd;
+extern short sq_idx_Knife_GroundStomp;
+extern short sq_idx_Knife_Tail_Slash;
+extern short sq_idx_Knife_Tail_Slash_Heavy;
+extern short sq_idx_Pipe_GroundStomp;
+extern short sq_idx_Pipe_Tail_QuickSmash;
+extern short sq_idx_Pipe_Tail_QuickSmash_Heavy;
+extern short sq_idx_Axe_Tail_QuickChop;
+extern short sq_idx_Saw_GroundStomp;
 
 #endif
