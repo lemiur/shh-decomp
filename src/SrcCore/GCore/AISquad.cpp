@@ -1,7 +1,12 @@
 #include "AISquad.h"
 #include "AIActivity.h"
 #include "StdDynArray.hpp"
-#include "GObjects/AI.h"
+#include "AI.h"
+#include "AITools.h"
+#include "AIDatabase.h"
+#include "AITriggers.h"
+#include "AIEvents.h"
+// include: c:\slayer\PC\SrcCore\GCore\GObjects
 
 
 
@@ -37,52 +42,47 @@
 
 
 
+TAISquad::TAISquad() // FUNCTION: SHH 0x106e1d30
+	: m_pCurrentActivity(0), m_squadID(~0u), m_eCharClass(CHARCLASS_INVALID), m_pSquadLeader(0), m_bTestedAllActivities(true), m_iNextActivityToTest(0)
+{
 
 
+	for (int i = 0; i < TAITools::GetNumActivities(); i++)
+	{
+		TAIActivity* pActivity = TAIActivity::AllocateActivity(static_cast<EAIActivityType>(i));
+		if (pActivity)
+		{
+			TAIDB_ActivityRecord* pRecord = TAIDatabaseMgr::GetInstance()->GetActivityRecord(static_cast<EAIActivityType>(i));
+			if (!pRecord)
+				Warning(WARNING_Programming, TString("Failed to load activity set record for \"%s\".  Please ensure you have the latest Engine/AI folder.", TAITools::ActivityNameFromEnum(pActivity->m_eActivityType)).GetBufPtr());
+			if (!pRecord)
+				continue;
 
+			if (pActivity->Initialize(pRecord))
+			{
+				m_dActivityList.Add(pActivity);
+			}
+		}
+	}
 
+	m_dActivityList.Sort((int (*)(TAIActivity* const*, TAIActivity* const*))CompareActivities);
+}
 
+TAISquad::~TAISquad() // FUNCTION: SHH 0x106e1f80
+{
 
 
+	for (int i = 0; i < m_dActivityList.Length(); i++)
+	{
+		TAIActivity* pActivity = m_dActivityList.At(i);
+		if (pActivity) delete pActivity;
+	}
+	m_dActivityList.Clear();
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 int TAISquad::CompareActivities(const TAIActivity** ppActivity1, const TAIActivity** ppActivity2) // FUNCTION: SHH 0x106e2060
 {
@@ -102,7 +102,7 @@ int TAISquad::CompareActivities(const TAIActivity** ppActivity1, const TAIActivi
 
 
 
-bool TAISquad::Initialize(unsigned int squadID, EAICharClass eCharClass) // STUB: SHH 0x106e20a0
+bool TAISquad::Initialize(unsigned int squadID, EAICharClass eCharClass) // FUNCTION: SHH 0x106e20a0
 {
 	m_squadID = squadID;
 	m_eCharClass = eCharClass;
@@ -110,9 +110,9 @@ bool TAISquad::Initialize(unsigned int squadID, EAICharClass eCharClass) // STUB
 	m_pCurrentActivity = 0;
 	m_iNextActivityToTest = 0;
 	ClearMembers();
-	for (int unk1 = 0; unk1 < m_dActivityList.Length(); unk1++)
+	for (int i = 0; i < m_dActivityList.Length(); i++)
 	{
-		m_dActivityList.At(unk1)->SetParentSquad(this);
+		m_dActivityList[i]->SetParentSquad(this);
 	}
 	return true;
 }
@@ -170,6 +170,33 @@ void TAISquad::AddSquadMember(TAI* pAI, TBoundBox& bbox) // STUB: SHH 0x106e2170
 
 
 
+void TAISquad::HandleDeath(TAI* pAI) // FUNCTION: SHH 0x106e21f0
+{
+	int iAt = -1;
+	if (m_dSquadMembers.FindItem(pAI, iAt))
+	{
+
+
+
+		for (TAIActivity** ppActivity = m_dActivityList.Begin(); ppActivity != m_dActivityList.End(); ++ppActivity)
+		{
+			TAIActivity* pActivity = *ppActivity;
+			if (pActivity)
+			{
+				pActivity->IgnoreMember(pAI);
+			}
+		}
+
+
+
+		m_dSquadMembers.Remove(iAt);
+
+		if (pAI == m_pSquadLeader)
+		{
+			ClearSquadLeader();
+			UpdateSquadLeader();
+		}
+	}
 
 
 
@@ -178,39 +205,12 @@ void TAISquad::AddSquadMember(TAI* pAI, TBoundBox& bbox) // STUB: SHH 0x106e2170
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0; i < m_dSquadMembers.Length(); i++)
+	{
+		TAI* pSquadMember = m_dSquadMembers.At(i);
+		pAI->GetEvents()->HandleEvent(AIEVENT_SquadMemberDied, 0); // the original notifies the dead AI, not pSquadMember
+	}
+}
 
 
 
