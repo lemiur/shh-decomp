@@ -278,6 +278,7 @@ inline TRndRenderable::~TRndRenderable()
 
 
 inline void TRndRenderable::SetRenderableType(TRndRenderableType type) { m_type = type; }
+inline bool TRndRenderable::IsGroupedRender() const { return (m_stateFlags & 0x4000000) != 0; }
 
 struct TRndStaticRenderable : public TRndRenderable
 {

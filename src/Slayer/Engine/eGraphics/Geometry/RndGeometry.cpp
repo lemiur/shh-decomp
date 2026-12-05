@@ -812,7 +812,7 @@ void TRndGeometry::LoadFromArchive(TArchive& archive) // STUB: SHH 0x11041aa0 //
 
 }
 
-void TRndGeometry::LoadHackForVertexBufferSkinning() // STUB: SHH 0x11042fc0 // The shared header declares different access for the PC entry point.
+void TRndGeometry::LoadHackForVertexBufferSkinning() // FUNCTION: SHH 0x11042fc0
 {
 
 
@@ -911,7 +911,7 @@ bool TRndGeometry::BlendShapesActive() // STUB: SHH 0x11042fd0 // The PC blend-s
 
 
 
-void TRndGeometry::PrepareRender() // STUB: SHH 0x11043110 // The PC virtual requires public access and the PC geometry layout.
+void TRndGeometry::PrepareRender() // FUNCTION: SHH 0x11043110
 {
 	const TRndDynamicRenderable* pParent = GetTransformParent();
 	const bool groupedRender = IsGroupedRender();
@@ -1066,7 +1066,7 @@ TRndGeometryRef::TRndGeometryRef() // STUB: SHH 0x11043d20 // The reference geom
 
 
 
-void TRndGeometryRef::PrepareRender() // STUB: SHH 0x11043d60 // The PC geometry preparation requires public access and the original stream fields.
+void TRndGeometryRef::PrepareRender() // FUNCTION: SHH 0x11043d60
 {
 	const TRndDynamicRenderable* pParent = GetTransformParent();
 	const bool groupedRender = IsGroupedRender();

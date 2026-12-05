@@ -165,7 +165,7 @@ public:
 	void Enable(bool enable);
 	static void SetTexture(TResource<TRndTexture>& newTexture);
 	void ApplyParams(const TRndWeatherParticleFog::TParams& params);
-private:
+public:
 	static void RenderParticleFogToOffscreenBuffer(TRndCamera* pCamera);
 	static void ApplyToBackBuffer();
 	static void PreAllocateTexturesAndShaders();
