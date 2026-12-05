@@ -393,3 +393,4 @@ template IInstancePtr<IParticleSynthEffect>& TArray<IInstancePtr<IParticleSynthE
 // FUNCTION: SHH 0x10cd9180 ??_G?$TArray@U?$IInstancePtr@UIParticleSynthEffect@@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10cd9110 ??$rtti_cast@UTBossGlass@@@@YAPAUTBossGlass@@PAUTRTTI@@@Z
 template TBossGlass* rtti_cast<TBossGlass>(TRTTI*);
+// FUNCTION: SHH 0x10cd9050 ??$Prop_AddInstPtrList@UIParticleSynthEffect@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIParticleSynthEffect@@@@@@FG@Z
