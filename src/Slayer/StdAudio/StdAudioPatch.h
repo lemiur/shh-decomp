@@ -40,8 +40,8 @@ public:
 	StdAudioPatchBase(SA_PATCH_MAJOR_TYPE*, StdAudioPatchMinorType*);
 	void SetInputAlignment(const unsigned int newAlignment) { m_nInputAlignment = static_cast<unsigned short>(newAlignment); }
 	void SetOutputAlignment(const unsigned int newAlignment) { m_nOutputAlignment = static_cast<unsigned short>(newAlignment); }
-	unsigned short GetInputAlignment();
-	unsigned short GetOutputAlignment();
+	unsigned short GetInputAlignment() { return m_nInputAlignment; }
+	unsigned short GetOutputAlignment() { return m_nOutputAlignment; }
 	SA_ERROR AcquireInputBuffer(unsigned int requestedSize, T** inputBuffer, unsigned int& actualSize);
 	SA_ERROR QueryInputBuffer(unsigned int, T**, unsigned int&, bool&);
 	SA_ERROR ReleaseInputBuffer();
@@ -88,8 +88,8 @@ enum { SA_MAX_PATCH_READERS = 16 };
 template <class T>
 inline SA_ERROR StdAudioPatchBase<T>::AcquireOutputBuffer(const unsigned int requestedSize, T** outputBuffer, unsigned int& actualSize) // STUB: SHH 0x10c384f0
 { // The IsBufferEnabled call still differs in receiver register selection.
-	++m_nReaders;
-	if (IsBufferEnabled() == false)
+	m_nReaders++;
+	if (!IsBufferEnabled())
 		EnableBuffer();
 
 	if (!m_bOutputJustReceivedHeartbeat)
@@ -681,7 +681,17 @@ inline SA_ERROR StdAudioPatchBase<T>::ReleaseOutputBuffer() // FUNCTION: SHH 0x1
 
 struct StdAudioPatchFloat : public StdAudioPatchBase<float>
 {
-	StdAudioPatchFloat();
+	StdAudioPatchFloat()
+	{
+		m_Type = SA_ITEM_PATCH;
+		m_Size = sizeof(StdAudioPatchFloat);
+		m_MinorType.m_Intrinsic = SA_INTRINSIC_FLOAT;
+		m_MinorType.m_Format = SA_PATCH_RAW;
+		m_MinorType.m_Intrinsic = SA_INTRINSIC_FLOAT;
+		m_MinorType.m_BitsPerSample = 32;
+		m_MinorType.m_NumChannels = 1;
+		m_MinorType.m_SampleRate = 44100;
+	}
 	virtual ~StdAudioPatchFloat() {}
 	virtual const char* XML_GetInstName() const;
 	static const char* XML_GetName();

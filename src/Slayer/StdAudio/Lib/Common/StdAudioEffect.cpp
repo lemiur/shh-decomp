@@ -1,11 +1,11 @@
 #include "../../StdAudioEffect.h"
 #include "../../StdAudioEvent.h"
 #include "../../StdAudioPatch.h"
+#include "../../StdAudioContext.h"
+#include "../../StdAudioPlug.h"
+#include "../../../Standard/StdMemory.h"
 #include "StdAudioRest.h"
 #include "StdAudioDebug.h"
-
-
-
 
 
 
@@ -26,12 +26,46 @@ StdAudio::StdAudioEffect::StdAudioEffect() // FUNCTION: SHH 0x10c36af0
 	m_bOutputSizeForced = false;
 }
 
-// StdAudio::StdAudioPatchFloat* StdAudio::StdAudioEffect::ProvideInputPatch(StdAudio::StdAudioString) // STUB: SHH 0x10c36b20
-// The locked patch lookup still needs the context and group traversal.
+StdAudio::StdAudioPatchFloat* StdAudio::StdAudioEffect::ProvideInputPatch(StdAudio::StdAudioString sPatchName) // FUNCTION: SHH 0x10c36b20
+{
+	StdAudioPatchFloat* ppfInput = CacheInputPatch<StdAudioPatchFloat>(sPatchName);
+	if (!ppfInput)
+	{
+		StdAudioGroup* pInputPlugs = LockTurn<StdAudioGroup>(m_InputPlugs);
+		if (IsError(pInputPlugs))
+			return reinterpret_cast<StdAudioPatchFloat*>(SA_ERROR_CANNOT_ATTACH);
 
+		int idNewPlug = pInputPlugs->Find(sPatchName);
+		if (IsError(idNewPlug))
+		{
+			pInputPlugs->Unlock();
+			return reinterpret_cast<StdAudioPatchFloat*>(SA_ERROR_CANNOT_ATTACH);
+		}
 
+		StdAudioPlug* pNewPlug = LockTurn<StdAudioPlug>(idNewPlug);
+		if (IsError(pNewPlug))
+		{
+			pInputPlugs->Unlock();
+			return reinterpret_cast<StdAudioPatchFloat*>(SA_ERROR_CANNOT_ATTACH);
+		}
 
+		Mem_PushCategory("Effect patch", MEMORYGROUP_AUDIO);
+		StdAudioPatchFloat* pNewPatch = new StdAudioPatchFloat;
+		Mem_PopCategory("Effect patch");
 
+		InsertToPossessions(pNewPatch->m_Id);
+		pNewPatch->Resize(16);
+		pNewPatch->SetInputAlignment(2);
+		pNewPatch->SetOutputAlignment(2);
+		pNewPatch->Lock();
+		pNewPlug->m_Patch = pNewPatch->m_Id;
+		pNewPatch->Unlock();
+		pNewPlug->Unlock();
+		pInputPlugs->Unlock();
+		ppfInput = pNewPatch;
+	}
+	return ppfInput;
+}
 
 
 
@@ -47,80 +81,46 @@ StdAudio::StdAudioEffect::StdAudioEffect() // FUNCTION: SHH 0x10c36af0
 
 
 
+StdAudio::StdAudioPlug* StdAudio::StdAudioEffect::ProvideInputPlug(StdAudio::StdAudioString sPatchName) // FUNCTION: SHH 0x10c36d90
+{
+	StdAudioPatchFloat* ppfInput = CacheInputPatch<StdAudioPatchFloat>(sPatchName);
+	if (!ppfInput)
+	{
+		StdAudioGroup* pInputPlugs = LockTurn<StdAudioGroup>(m_InputPlugs);
+		if (IsError(pInputPlugs))
+			return reinterpret_cast<StdAudioPlug*>(SA_ERROR_CANNOT_ATTACH);
 
+		Mem_PushCategory("Effect plug", MEMORYGROUP_AUDIO);
+		StdAudioPlug* pNewPlug = new StdAudioPlug;
+		Mem_PopCategory("Effect plug");
 
+		pNewPlug->SetName(sPatchName);
+		pNewPlug->Lock();
+		InsertToPossessions(pNewPlug->m_Id);
+		pNewPlug->m_bIsInput = true;
+		pNewPlug->m_Process = m_Id;
+		pNewPlug->m_bControlDataRate = true;
+		pInputPlugs->InsertLockless(pNewPlug);
+		pNewPlug->Unlock();
+		pInputPlugs->Unlock();
+	}
 
+	StdAudioGroup* pInputPlugs = m_pContext->LockTurn<StdAudioGroup>(m_InputPlugs);
+	if (IsError(pInputPlugs))
+		return reinterpret_cast<StdAudioPlug*>(SA_ERROR_CANNOT_ATTACH);
 
+	int idNamedPlug = pInputPlugs->Find(sPatchName);
+	pInputPlugs->Unlock();
+	if (IsError(idNamedPlug))
+		return reinterpret_cast<StdAudioPlug*>(SA_ERROR_CANNOT_ATTACH);
 
+	StdAudioPlug* pNamedPlug = m_pContext->LockTurn<StdAudioPlug>(idNamedPlug);
+	if (IsError(pNamedPlug))
+		return reinterpret_cast<StdAudioPlug*>(SA_ERROR_CANNOT_ATTACH);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// StdAudio::StdAudioPlug* StdAudio::StdAudioEffect::ProvideInputPlug(StdAudio::StdAudioString) // STUB: SHH 0x10c36d90
-// The locked plug lookup still needs the context and group traversal.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pNamedPlug->Unlock();
+	return pNamedPlug;
+}
 
 
 
@@ -156,48 +156,11 @@ bool StdAudio::StdAudioEffect::PollControlPatch(StdAudio::StdAudioPatchFloat* pp
 	return false;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 unsigned int StdAudio::StdAudioEffect::CalculateRequestedOutputSamples(const double& timeToWork) // FUNCTION: SHH 0x10c37170
 {
 	if (!m_bIsBusProcess)
 		return DetermineFramesToProcess(timeToWork) * m_MinorType.m_NumChannels * 15 / 16;
 	return DetermineFramesToProcess(timeToWork) * m_MinorType.m_NumChannels * 5 / 8;
-
 }
 
 unsigned int StdAudio::StdAudioEffect::CalculateRequestedInputSamples(unsigned int nActualOutputSamples) // FUNCTION: SHH 0x10c371e0
@@ -230,43 +193,13 @@ StdAudio::SA_ERROR StdAudio::StdAudioEffect::ProcessEvent(StdAudio::StdAudioEven
 	return StdAudioProcess::ProcessEvent(pCurrentEvent);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 StdAudio::SA_ERROR StdAudio::StdAudioEffect::GetEffectRatio(unsigned int& nDividend, unsigned int& nDivisor) // FUNCTION: SHH 0x10c372a0
 {
 	nDividend = 1;
 	nDivisor = 1;
 	return SA_ERROR_OK;
-
 }
 
-// StdAudio::SA_ERROR StdAudio::StdAudioEffect::Heartbeat(const double& timeToWork) // STUB: SHH 0x10c372d0
-// The input/output scheduling and cleanup paths still need reconstruction.
 
 
 
@@ -287,6 +220,10 @@ StdAudio::SA_ERROR StdAudio::StdAudioEffect::GetEffectRatio(unsigned int& nDivid
 
 
 
+StdAudio::SA_ERROR StdAudio::StdAudioEffect::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c372d0
+{
+	if (!m_ppOutput || !m_ppfInput)
+		return SA_ERROR_CANNOT_ATTACH;
 
 
 
@@ -296,22 +233,65 @@ StdAudio::SA_ERROR StdAudio::StdAudioEffect::GetEffectRatio(unsigned int& nDivid
 
 
 
+	if (!m_ppOutput->m_Id)
+	{
+		STDAUDIO_DEBUG("Output patch has been trashed");
+		DumpToDebug();
+		Detach();
+	}
 
+	if (IsError(KickInputPatch()))
+	{
+		STDAUDIO_DEBUG("Cannot lock upstream patch; pending deletion?");
+		return SA_ERROR_CANNOT_LOCK;
+	}
 
 
 
 
 
 
+	if (m_State == SA_PROCESS_PAUSE)
+		return SA_ERROR_OK;
 
+	unsigned int nRequestedOutputSamples = CalculateRequestedOutputSamples(timeToWork);
+	if (!nRequestedOutputSamples)
+		return SA_ERROR_OK;
 
+	if (IsError(m_ppOutput->LockTurn()))
+	{
+		STDAUDIO_DEBUG("Can't lock output of effect!");
+		Detach();
+		return SA_ERROR_CANNOT_LOCK;
+	}
 
+	if (nRequestedOutputSamples < m_ppOutput->GetInputAlignment())
+		nRequestedOutputSamples = m_ppOutput->GetInputAlignment();
 
+	float* pfOutput;
+	unsigned int nActualOutputSamples;
+	m_ppOutput->AcquireInputBuffer(nRequestedOutputSamples, &pfOutput, nActualOutputSamples);
 
+	m_bOutputSizeForced = false;
+	if (nRequestedOutputSamples < nActualOutputSamples)
+		m_bOutputSizeForced = true;
 
+	if (!nActualOutputSamples)
+	{
+		m_ppOutput->ReleaseInputBuffer();
+		m_ppOutput->Unlock();
+		return SA_INFORMATION_PATCH_FULL;
+	}
 
+	PollControlPatches();
 
+	int nRequestedInputSamples = CalculateRequestedInputSamples(nActualOutputSamples);
+	bool bSomeInputSamplesProcessed = false;
 
+	float* pfInput;
+	unsigned int nActualInputSamples;
+	while (nRequestedInputSamples > 0)
+	{
 
 
 
@@ -321,45 +301,65 @@ StdAudio::SA_ERROR StdAudio::StdAudioEffect::GetEffectRatio(unsigned int& nDivid
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_ppfInput->AcquireOutputBuffer(nRequestedInputSamples, &pfInput, nActualInputSamples);
+		if (!nActualInputSamples)
+		{
+			if (m_bOutputSizeForced)
+			{
+				STDAUDIO_DEBUG("Output size forced, with insufficient data to deliver down -- skip imminent");
+			}
+			m_ppfInput->ReleaseOutputBuffer();
+			m_ppfInput->Unlock();
+			m_ppOutput->ReleaseInputBuffer();
+			m_ppOutput->Unlock();
+			return SA_ERROR_PATCH_EMPTY;
+		}
+
+
+
+
+
+
+		bSomeInputSamplesProcessed = true;
+
+		nRequestedInputSamples -= nActualInputSamples;
+		if (nRequestedInputSamples < 0)
+		{
+			STDAUDIO_DEBUG("Requested input samples just went negative -- why?");
+		}
+
+		Render(nActualInputSamples, pfInput, nActualOutputSamples, pfOutput);
+
+		m_ppfInput->ReleaseOutputBuffer();
+		m_ppfInput->Unlock();
+
+		if (nRequestedInputSamples)
+		{
+			if (IsError(KickInputPatch()) || IsError(m_ppfInput->Lock()))
+			{
+				m_ppOutput->ReleaseInputBuffer();
+				m_ppOutput->Unlock();
+				STDAUDIO_DEBUG("Cannot lock upstream patch; pending deletion?");
+				return SA_ERROR_CANNOT_LOCK;
+			}
+		}
+	}
+	if (nRequestedInputSamples || nActualOutputSamples)
+	{
+		STDAUDIO_DEBUG(*TString("Input or output samples were dropped by the renderer; a skip is about to occur", m_Id));
+	}
+
+
+	SA_ERROR eResult = m_ppOutput->ReleaseInputBuffer();
+	if (eResult == SA_ERROR_INVALID_SIGNAL)
+	{
+		STDAUDIO_DEBUG(*TString("Invalid signal rendered: this=%x, id=%d, type=%d", this, m_Id, m_Type));
+		DumpToDebug();
+	}
+
+	m_ppOutput->Unlock();
+	return StdAudioProcess::Heartbeat(timeToWork);
+}
 
 
 void StdAudio::StdAudioEffect::Render(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c37950
@@ -390,96 +390,75 @@ StdAudio::SA_ERROR StdAudio::StdAudioEffect::KickInputPatch() // FUNCTION: SHH 0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-// StdAudio::SA_ERROR StdAudio::StdAudioEffect::ChangeImpedance(StdAudio::SA_PATCH_MAJOR_TYPE* pMajorType, StdAudio::StdAudioPatchMinorType* pMinorType) // STUB: SHH 0x10c37a80
-// The impedance propagation needs the original input and output patch calls.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// StdAudio::SA_ERROR StdAudio::StdAudioEffect::BecomeBusProcess() // STUB: SHH 0x10c37c60
-// The bus setup needs the original context-owned patch and plug allocation path.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+StdAudio::SA_ERROR StdAudio::StdAudioEffect::ChangeImpedance(StdAudio::SA_PATCH_MAJOR_TYPE* pMajorType, StdAudio::StdAudioPatchMinorType* pMinorType) // STUB: SHH 0x10c37a80 // Matches 465/465 bytes; m_MinorType = *pMinorType evaluates RHS before LHS in our build.
+{
+	if (m_bIsBusProcess)
+	{
+		STDAUDIO_DEBUG("Trying to change impedance on a 'bus' process");
+		return SA_ERROR_CANNOT_ATTACH;
+	}
+
+	if (pMinorType && *pMinorType != m_MinorType)
+	{
+		m_MinorType = *pMinorType;
+
+		StdAudioPlug* pPlug = GetInputPlug();
+		if (!IsError(pPlug))
+		{
+			pPlug->m_MajorType = *pMajorType;
+			pPlug->m_MinorType = m_MinorType;
+			pPlug->Unlock();
+		}
+
+		pPlug = GetOutputPlug();
+		if (!IsError(pPlug))
+		{
+			pPlug->m_MajorType = *pMajorType;
+			pPlug->m_MinorType = m_MinorType;
+			pPlug->Unlock();
+		}
+
+		if (m_ppOutput)
+			return m_ppOutput->ChangeImpedance(pMajorType, pMinorType);
+	}
+
+	return SA_INFORMATION_IMPEDANCE_CHANGED;
+}
+
+StdAudio::SA_ERROR StdAudio::StdAudioEffect::BecomeBusProcess() // FUNCTION: SHH 0x10c37c60
+{
+	if (!m_bIsBusProcess)
+	{
+		SA_PATCH_MAJOR_TYPE majorType = SA_PATCH_AUDIO;
+		StdAudioPatchMinorType minorType = m_MinorType;
+
+		minorType.m_NumChannels = static_cast<unsigned char>(m_pContext->GetPreferredChannels());
+
+		StdAudioPlug* pPlug = GetInputPlug();
+		if (!IsError(pPlug))
+		{
+			pPlug->Unlock();
+			StdAudioPatchFloat* ppfInput = LockTurn<StdAudioPatchFloat>(pPlug->m_Patch);
+			if (!IsError(ppfInput))
+			{
+				ppfInput->Unlock();
+				SA_ERROR eResult = ppfInput->ChangeImpedance(&majorType, &minorType);
+				if (IsError(eResult) && eResult != SA_INFORMATION_IMPEDANCE_CHANGED)
+					return eResult;
+			}
+		}
+
+		if (!m_bIsAttached)
+		{
+			SA_ERROR eResult = ChangeImpedance(&majorType, &minorType);
+			if (IsError(eResult) && eResult != SA_INFORMATION_IMPEDANCE_CHANGED)
+				return eResult;
+		}
+
+		m_bIsBusProcess = true;
+	}
+	return SA_ERROR_OK;
+}
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10c38450 ??_GStdAudioEffect@StdAudio@@UAEPAXI@Z

@@ -48,7 +48,7 @@ int StdAudioConfiguration::GetConfigItemType(const StdAudioItem* pItem) // FUNCT
 
 
 
-StdAudioItem* StdAudioConfiguration::InstanceConfigItem(int nType) // STUB: SHH 0x10c21010 // Resolve the constructor and allocation path frame in the factory switch.
+StdAudioItem* StdAudioConfiguration::InstanceConfigItem(int nType) // FUNCTION: SHH 0x10c21010
 {
 	switch (nType)
 	{
@@ -664,17 +664,6 @@ void StdAudioKnobInt::XML_Serialize(TXMLPropertyFormatter& f)
 	f.XML_Attr("Step", m_Step);
 }
 
-StdAudioPatchFloat::StdAudioPatchFloat()
-{
-	m_Type = SA_ITEM_PATCH;
-	m_Size = sizeof(StdAudioPatchFloat);
-	m_MinorType.m_Intrinsic = SA_INTRINSIC_FLOAT;
-	m_MinorType.m_Format = SA_PATCH_RAW;
-	m_MinorType.m_Intrinsic = SA_INTRINSIC_FLOAT;
-	m_MinorType.m_BitsPerSample = 32;
-	m_MinorType.m_NumChannels = 1;
-	m_MinorType.m_SampleRate = 44100;
-}
 const char* StdAudioPatchFloat::XML_GetInstName() const { return "StdAudioPatchFloat"; }
 const char* StdAudioPatchInt16::XML_GetInstName() const { return "StdAudioPatchInt16"; }
 const char* StdAudioPatchByte::XML_GetInstName() const { return "StdAudioPatchByte"; }
