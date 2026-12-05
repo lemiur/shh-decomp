@@ -78,12 +78,12 @@ void TKeyframe::ResetData() // FUNCTION: SHH 0x10328b40 // Verify spline reset a
 }
 
 
-void TKeyframe::InsertKey(const TKeyData& aKeyData) // STUB: SHH 0x10328be0 // Verify insertion around the current key and spline updates.
+void TKeyframe::InsertKey(const TKeyData& aKeyData) // FUNCTION: SHH 0x10328be0
 {	int nLength = m_aKeyDataList.Length();
 
 	if (nLength && aKeyData.m_fTime <= m_aKeyDataList[nLength - 1].m_fTime)
 	{
-		int nIndex = MMax(GetCurrentKeyIndex(aKeyData.m_fTime), 0);
+		int nIndex = MMax(0, GetCurrentKeyIndex(aKeyData.m_fTime));
 
 		TKeyData& key = m_aKeyDataList[nIndex];
 
@@ -252,10 +252,10 @@ void TKeyframe::GetKeyframeAnimation(TMatrix4& aMatrix, float fTimeDelta) // FUN
 }
 
 
-void TKeyframe::GetKeyframeAnimation(TMatrix4& aMatrix, TKeyData& aKeyData) // STUB: SHH 0x10329440 // Verify pivot temporaries and vector addition.
+void TKeyframe::GetKeyframeAnimation(TMatrix4& aMatrix, TKeyData& aKeyData) // FUNCTION: SHH 0x10329440
 {	ApplyTranslation(aMatrix, -m_vPivot);
 	ApplyRotation(aMatrix, aKeyData.m_vAngle);
-	ApplyTranslation(aMatrix, aKeyData.m_vPosition + m_vPivot);
+	ApplyTranslation(aMatrix, m_vPivot + aKeyData.m_vPosition);
 }
 
 
@@ -298,9 +298,8 @@ void TKeyframe::ApplyRotation(TMatrix4& aMatrix, const TVector& vAngle) // FUNCT
 }
 
 
-void TKeyframe::ApplyRotation(TMatrix4& aMatrix, const TVector& vAxis, float fDegrees) // STUB: SHH 0x10329740 // Verify the trigonometric calls and axis-angle evaluation.
-{	const float fPi = 3.14159265358979323846f;
-	float fRadians = fDegrees * fPi / 180.0f;
+void TKeyframe::ApplyRotation(TMatrix4& aMatrix, const TVector& vAxis, float fDegrees) // FUNCTION: SHH 0x10329740
+{	float fRadians = fDegrees * 3.14159265358979323846f / 180.0f;
 	float fSin = MSin(fRadians);
 	float fCos = MCos(fRadians);
 
@@ -310,12 +309,12 @@ void TKeyframe::ApplyRotation(TMatrix4& aMatrix, const TVector& vAxis, float fDe
 	aMatrixRotation.rx.y = vAxis.x * vAxis.y * (1.0 - fCos) - vAxis.z * fSin;
 	aMatrixRotation.rx.z = vAxis.x * vAxis.z * (1.0 - fCos) + vAxis.y * fSin;
 
-	aMatrixRotation.ry.x = vAxis.y * vAxis.x * (1.0 - fCos) + vAxis.z * fSin;
+	aMatrixRotation.ry.x = vAxis.x * vAxis.y * (1.0 - fCos) + vAxis.z * fSin;
 	aMatrixRotation.ry.y = vAxis.y * vAxis.y * (1.0 - fCos) + fCos;
 	aMatrixRotation.ry.z = vAxis.y * vAxis.z * (1.0 - fCos) - vAxis.x * fSin;
 
-	aMatrixRotation.rz.x = vAxis.z * vAxis.x * (1.0 - fCos) - vAxis.y * fSin;
-	aMatrixRotation.rz.y = vAxis.z * vAxis.y * (1.0 - fCos) + vAxis.x * fSin;
+	aMatrixRotation.rz.x = vAxis.x * vAxis.z * (1.0 - fCos) - vAxis.y * fSin;
+	aMatrixRotation.rz.y = vAxis.y * vAxis.z * (1.0 - fCos) + vAxis.x * fSin;
 	aMatrixRotation.rz.z = vAxis.z * vAxis.z * (1.0 - fCos) + fCos;
 
 	aMatrix *= aMatrixRotation;
@@ -385,58 +384,56 @@ int TKeyframe::GetPrevKeyIndex(float fTime) // FUNCTION: SHH 0x10329c40
 }
 
 
+void TKeyframe::SetTotalTime(float fTime, bool bCrop) // FUNCTION: SHH 0x10329cc0
+{
+	if (bCrop)
+	{
+		for (int i = m_aKeyDataList.Length() - 1; i >= 0; --i)
+		{
+			if (m_aKeyDataList[i].m_fTime > fTime)
+			{
+				m_aKeyDataList.Remove(i);
+			}
+		}
+		m_fTime = MathMin(m_fTime, fTime);
+	}
+	else
+	{
+		float fScale = fTime / m_fTotalTime;
+		for (int i = 0, n = m_aKeyDataList.Length(); i < n; ++i)
+		{
+			m_aKeyDataList[i].m_fTime *= fScale;
+		}
+		m_fTime *= fScale;
+	}
+	m_fTotalTime = fTime;
+}
 
+void TKeyframe::Normalize() // FUNCTION: SHH 0x10329e40
+{
+	int nCount = m_aKeyDataList.Length();
+	if (nCount)
+	{
+		float fTotalDist = 0.0f;
+		TVector vPrev = m_aKeyDataList[0].m_vPosition;
+		for (int i = 1; i < nCount; ++i)
+		{
+			fTotalDist += (m_aKeyDataList[i].m_vPosition - vPrev).Length();
+			vPrev = m_aKeyDataList[i].m_vPosition;
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		float fScale = m_fTotalTime / fTotalDist;
+		float fDist = 0.0f;
+		vPrev = m_aKeyDataList[0].m_vPosition;
+		for (int i = 0; i < nCount; ++i)
+		{
+			fDist += (m_aKeyDataList[i].m_vPosition - vPrev).Length();
+			m_aKeyDataList[i].m_fTime = fDist * fScale;
+			vPrev = m_aKeyDataList[i].m_vPosition;
+		}
+	}
+	ResetData();
+}
 
 
 
@@ -460,6 +457,30 @@ void TKeyframe::ResetToBeginning() // FUNCTION: SHH 0x1032a160
 	m_fTime = 0.0f;
 	m_refKeyTo = 0;
 	m_refKeyFrom = 0;
+}
+
+void TKeyframe::AdjustKey(float fTime, float fTimeAdjust, bool bAdjustFollowingKeys) // FUNCTION: SHH 0x1032a1a0
+{
+	if (bAdjustFollowingKeys)
+	{
+		for (int i = GetCurrentKeyIndex(fTime), n = GetKeyframeCount(); i < n; ++i)
+		{
+			m_aKeyDataList[i].m_fTime += fTimeAdjust;
+		}
+		m_fTotalTime += fTimeAdjust;
+	}
+	else
+	{
+		TKeyData aKeyData;
+		GetKeyframeData(aKeyData, fTime);
+		RemoveKey(fTime);
+		aKeyData.m_fTime += fTimeAdjust;
+		InsertKey(aKeyData);
+	}
+
+	m_fTime = fTime + fTimeAdjust;
+	m_nLastKeyIndex = -1;
+	ResetData();
 }
 
 // FUNCTION: SHH 0x1032aac0 ??_GTSpline@@UAEPAXI@Z
