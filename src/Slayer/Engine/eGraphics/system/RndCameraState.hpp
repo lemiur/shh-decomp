@@ -65,7 +65,7 @@ public:
 	static void SetViewport(const TRectangle& vp, const bool bIsScissored, const float minz, const float maxz);
 	static void SetRenderTarget(const TRndFrameBuffer& newFrameBuffer, const bool bSetViewport);
 	static void SetDepthMinMax(const float minz, const float maxz);
-	static const TMatrix4& GetCameraMatrix();
+	static const TMatrix4& GetCameraMatrix() { return s_cameraMtx; }
 	static const TMatrix4& GetViewMatrix();
 	static const TMatrix4& GetInvWorldViewMatrix();
 	static const TMatrix4& GetWorldViewMatrix();

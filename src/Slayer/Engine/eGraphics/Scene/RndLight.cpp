@@ -719,35 +719,35 @@ void TRndPixelLight::MarkForDeletion() // FUNCTION: SHH 0x110ea150
 
 
 
-void TRndPixelLight::InitializeShaderConstants() // STUB: SHH 0x110ea190 // Packing the point-light shader coefficients still needs the cone and attenuation math.
+void TRndPixelLight::InitializeShaderConstants() // FUNCTION: SHH 0x110ea190
 {
+	if (m_type == RND_LIGHT_OMNI)
+	{
+		m_shaderLightInfo1Constants.x = 0.0f;
+		m_shaderLightInfo1Constants.y = 1.0f;
+	}
+	else
+	{
+		float innerAngleDp = m_cosInnerAngle;
+		float outerAngleDp = m_cosOuterAngle;
+		float ooInnerDpMinusOuterDp = 1.0 / (innerAngleDp - outerAngleDp);
+		m_shaderLightInfo1Constants.x = ooInnerDpMinusOuterDp;
+		m_shaderLightInfo1Constants.y = -outerAngleDp * ooInnerDpMinusOuterDp;
+	}
 
+	m_shaderLightInfo1Constants.z = GetRange();
+	if (m_attenuationType == RND_LIGHT_ATTENUATION_NONE)
+		m_shaderLightInfo1Constants.w = 0.0f;
+	else
+		m_shaderLightInfo1Constants.w = -1.0 / GetRange();
 
+	if (m_flags & RND_LIGHT_FLAG_AFFECTS_SUBSURFACE_AND_RIM)
+		m_shaderLightInfo2Constants.x = 1.0f;
+	else
+		m_shaderLightInfo2Constants.x = 0.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_shaderLightInfo2Constants.y = m_attenuationPower;
+	m_shaderLightKey = GetID();
 
 
 

@@ -60,7 +60,7 @@ struct TRndRenderable
 	virtual ~TRndRenderable();
 	virtual void MapUnloadCleanup();
 	void SetRenderableType(TRndRenderableType type);
-	void SetTransformParent(const TRndDynamicRenderable* pParent);
+	void SetTransformParent(const TRndDynamicRenderable* pParent) { m_pTransformParent = pParent; }
 	const TRndDynamicRenderable* GetTransformParent() const { return m_pTransformParent; }
 	void SetParent(const TRndStaticRenderable* pParent);
 	virtual void PrepareRender();
@@ -107,7 +107,7 @@ struct TRndRenderable
 	void SetAsStatic();
 	bool IsStatic() const;
 	void ClearStaticPropFlag();
-	void SetAsStaticProp();
+	void SetAsStaticProp() { AddAndRemoveStateFlag(0x10000, 0xc000, 0); }
 	bool IsStaticProp() const;
 	void SetIsAWeatherBlocker();
 	bool IsAWeatherBlocker() const;
@@ -321,7 +321,7 @@ struct TRndSectorList
 	unsigned int m_mask[2];
 	TRndSectorList() { m_mask[0] = 0xffffffff; m_mask[1] = 0xffffffff; }
 	void operator+=(unsigned int secId);
-	void Clear();
+	void Clear() { m_mask[0] = 0xffffffff; m_mask[1] = 0xffffffff; }
 	unsigned int GetIndex(const unsigned int secIdx);
 	bool IsValid();
 };

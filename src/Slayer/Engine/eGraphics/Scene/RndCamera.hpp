@@ -132,7 +132,7 @@ public:
 	void SetRenderTarget(TRndTexture* pSurface) { m_pRenderBuffer = pSurface; }
 	void BuildFrustumBox(const float nearPlane, const float farPlane, TVector* pBox);
 	void BuildFrustumBox(TVector*);
-	TVector* GetFrustumBox();
+	TVector* GetFrustumBox() { if (m_bIsDirty) Update(); return m_frustumPoints; }
 	const TMatrix4x4& GetProjMatrix();
 	const TMatrix4x4& GetViewProjMatrix();
 	const TMatrix4x4& GetTransViewProjMatrix();

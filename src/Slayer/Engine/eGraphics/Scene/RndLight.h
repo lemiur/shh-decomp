@@ -59,6 +59,7 @@ enum
 	RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_DYNAMIC = 0x20,
 	RND_LIGHT_FLAG_SUNLIGHT = 0x80,
 	RND_LIGHT_FLAG_LIGHTMAPPED = 0x100,
+	RND_LIGHT_FLAG_AFFECTS_SUBSURFACE_AND_RIM = 0x200,
 	RND_LIGHT_FLAG_AFFECTS_PARTICLES = 0x400,
 	RND_LIGHT_FLAG_EXCLUSIVE = 0x4000,
 	RND_LIGHT_FLAG_PERSONALIZED = 0x8000,
@@ -66,6 +67,7 @@ enum
 	RND_LIGHT_FLAG_FADE_TO_FAKE_SUNLIGHT = 0x40000,
 	RND_LIGHT_FLAG_STENCIL_CONTAINS_DYNAMIC = 0x00080000,
 	RND_LIGHT_FLAG_ACTIVELYSHADOWCASTING = 0x00100000,
+	RND_LIGHT_FLAG_SUNLIGHT_ATLASTECH = 0x01000000,
 	RND_LIGHT_FLAG_LIMITED_ACCESS = 0x04000000,
 	RND_LIGHT_FLAG_SM_UPDATESTATIC = 0x20000000,
 	RND_LIGHT_FLAG_SM_UPDATEDYNAMIC = 0x40000000,
@@ -215,7 +217,7 @@ struct TRndLight
 private:
 	bool _AddToRenderList(unsigned int groupBitVector, bool bPersistent);
 protected:
-	friend struct TRndShadowMapAgent; friend struct TRndPortalAgent; friend struct TRndDebug; friend struct TRndRainSplashAgent; friend struct TRndSortingAgent;
+	friend struct TRndShadowMapAgent; friend struct TRndPortalAgent; friend struct TRndDebug; friend struct TRndRainSplashAgent; friend struct TRndSortingAgent; friend struct TRndWeatherParticleFog;
 	__declspec(align(16)) TIDString m_name;
 	char m_pName[32];
 	TRndLightType m_type;
@@ -259,7 +261,8 @@ public:
 	bool IsActive() const { return m_bEnabled[0]; }
 	void SetColor(const TRGB& col) { m_color[0] = TRndColorConvert(col); } // rndlight.h:213
 	const TRndColor& GetColor() const { return m_color[0]; }
-	TRndLightAttenuationType GetAttenuationType();
+	TRndLightAttenuationType GetAttenuationType() const { return m_attenuationType; }
+	float GetAttenuationPower() const { return m_attenuationPower; }
 	void SetName(const char* pName);
 	const TIDString& Name() { return m_name; }
 	const char* NameAscii();

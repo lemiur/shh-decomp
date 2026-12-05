@@ -169,46 +169,46 @@ bool TRndSceneList::AddPersistentLight(const void* pLight) // FUNCTION: SHH 0x11
 
 
 
-bool TRndSceneList::AddRenderable(TRndRenderable* pRenderable, unsigned int addPerFrame) // STUB: SHH 0x110f37e0 // The render-list link allocation and queue path is incomplete.
+bool TRndSceneList::AddRenderable(TRndRenderable* pRenderable, unsigned int addPerFrame) // FUNCTION: SHH 0x110f37e0
 {
+	if (!(pRenderable->m_renderListFlags & m_listVectorBit))
+	{
+
+
+
+
+		ASSERTMSG(pRenderable, TString("Tried to add NULL renderable to scene list"));
+
+		TRndSceneLink* pNewSceneLink;
+		TRndSceneLinkManager* pLinker;
+		if (addPerFrame)
+		{
+			pNewSceneLink = static_cast<TRndSceneLink*>(TRndStackPool::Alloc(sizeof(TRndSceneLink), RND_MEM_ALIGN_16));
+			pLinker = &m_renderableList;
+		}
+		else
+		{
+			pNewSceneLink = new TRndSceneLink;
+			pLinker = &m_persistentRenderableList;
+			pRenderable->m_persistentListFlags |= m_listVectorBit;
+		}
+
+		pNewSceneLink->m_pData = pRenderable;
+		pNewSceneLink->m_type = RND_SCENELINK_RENDERABLE;
+		pLinker->AddLink(pNewSceneLink);
+
+		pRenderable->m_renderListFlags |= m_listVectorBit;
+		if (m_listVectorBit != 0)
+		{
+			TRndDynamicRenderable* pTransformParent = const_cast<TRndDynamicRenderable*>(pRenderable->m_pTransformParent);
+			if (pTransformParent)
+				pTransformParent->m_currentSectors.Clear();
+		}
+
+		return true;
+	}
+
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
