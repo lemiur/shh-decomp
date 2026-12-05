@@ -164,7 +164,7 @@ public:
 	void LoadFromArchiveBinary(TArchive& archive, bool ignoreTextures); // rndmaterial.cpp:619
 	void* LoadParameterBlockFromArchiveText(TArchive& archive); // rndmaterial.cpp:462
 	void* LoadParameterBlockFromArchiveBinary(TArchive& archive); // rndmaterial.cpp:449
-protected:
+public:
 	static TRndColor s_finalTintDebug[2];
 	static TRndColor s_ambientTint[2];
 	static TRndColor s_finalTint[2];
@@ -217,7 +217,7 @@ protected:
 	TRndAlphaTestType m_shadowmapAlphaTestMode; /* +0x074 */
 	float m_shadowmapAlphaTestThreshold; /* +0x078 */
 	TRndFinalBlendType m_finalBlendMode; /* +0x07C */
-	void AttachCommonToRenderable(TRndRenderable* pRenderable); // rndmaterial.cpp:691
+protected:	void AttachCommonToRenderable(TRndRenderable* pRenderable); // rndmaterial.cpp:691
 private:
 	bool m_bUsingProceduralTextures; /* +0x080 */
 	bool IsUsingProceduralTextures();

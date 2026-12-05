@@ -1,8 +1,8 @@
 #include "RndMaterial_ReflCubeNormalMapWithBRDF.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "RndMaterialShaders_DX9.hpp"
-
-
+#include "../platform_specific/dx9/RndDriver_DX9.hpp"
+#include "RndMaterial.hpp"
 // STUB: SHH 0x110cd310 ?ProcessVisualHints@TRndMaterial_ReflCubeNormalMapWithBRDF@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // DX9 visual-hint payloads and their state setters need typed reconstruction.
 
 
@@ -82,52 +82,52 @@ void TRndMaterial_ReflCubeNormalMapWithBRDF::LoadFromArchive(TArchive& archive, 
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
+void TRndMaterial_ReflCubeNormalMapWithBRDF::Enable() // STUB: SHH 0x110cc510
+{
+	const TRndMode mode = TRndDriver::GetRenderMode();
+	float normalAndParallaxScale[2];
+	float mEnableParallaxSelfIllum[4];
 
+	EnableCommon(mode, 0, 1, 211, 94);
 
+	if (mode == RND_MODE_NORMAL && m_pTextures)
+	{
+		s_pLastTexture = m_pTextures[0].GetPtr();
 
+		SetTexture2D(0, m_pTextures[0].GetPtr(), m_pUAddressModes[0], m_pVAddressModes[0]);
+		SetTexture2D(1, m_pTextures[1].GetPtr(), m_pUAddressModes[1], m_pVAddressModes[1]);
+		SetTexture2D(2, m_pTextures[2].GetPtr(), m_pUAddressModes[2], m_pVAddressModes[2]);
+		SetTextureCube(3, m_pTextures[3].GetPtr(), RND_UVADDRESS_WRAP, RND_UVADDRESS_WRAP, RND_UVADDRESS_WRAP);
+		SetTexture2D(4, m_pTextures[4].GetPtr(), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+		SetTexture2D(5, m_pTextures[5].GetPtr(), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
 
+		TRndDriver::SetPixelShaderConstant(104, &m_diffuseMultiplier.r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(105, &m_specularMultiplier.r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(106, &m_cubeMultiplier.r, 0, 1, 1);
 
+		normalAndParallaxScale[0] = m_normalMapScale;
+		normalAndParallaxScale[1] = m_parallaxScale;
+		TRndDriver::SetPixelShaderConstant(107, normalAndParallaxScale, 0, 1, 1);
 
-
-// STUB: SHH 0x110cc510 ?Enable@TRndMaterial_ReflCubeNormalMapWithBRDF@@UAEXXZ // Needs the DX9 shader-constant and texture-state helpers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (!m_pTextures[1]->m_containsOnlyColor)
+			mEnableParallaxSelfIllum[0] = 1.0f;
+		else
+			mEnableParallaxSelfIllum[0] = 0.0f;
+		TRndDriver::SetPixelShaderConstant(99, mEnableParallaxSelfIllum, 0, 1, 1);
+	}
+	else
+	{
+		s_pLastTexture = 0;
+		TRndDriver::DisableTexture(0);
+		TRndDriver::DisableTexture(1);
+		TRndDriver::DisableTexture(2);
+		TRndDriver::DisableTexture(3);
+		TRndDriver::DisableTexture(4);
+		TRndDriver::DisableTexture(5);
+		PrepareForShadowMappingRender(mode, 91, 92, 95, 195);
+		SetCommonDepthCoefficients(98);
+	}
+}
 
 
 

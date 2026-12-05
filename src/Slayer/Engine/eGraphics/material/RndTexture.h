@@ -81,7 +81,7 @@ struct TRndTexture
 	static void RawCopyTextureToVolumeSlice(const TRndTexture* pSourceTexture, TRndTexture* pDestTexture, unsigned short slice);
 private:
 	friend struct TRndPlatformDriver; friend struct TRndMoviePlayerPlatformSpecificData;
-	friend struct TRndShadowMapAgent; friend struct TRndMaterial_BRDF;
+	friend struct TRndShadowMapAgent; friend struct TRndMaterial_BRDF; friend struct TRndMaterial; friend struct TRndMaterial_NormalMap; friend struct TRndMaterial_DualNormalMap; friend struct TRndMaterial_DualTexturedNormalMap; friend struct TRndMaterial_TripleTexturedNormalMap; friend struct TRndMaterial_DualTexturedNormalMapWithBlendTexture; friend struct TRndMaterial_UVsOpacityNormalMap; friend struct TRndMaterial_NormalMapWithBRDF; friend struct TRndMaterial_Skin; friend struct TRndMaterial_ReflCubeNormalMap; friend struct TRndMaterial_DualTexturedReflCubeNormalMap; friend struct TRndMaterial_ReflCubeNormalMapWithBRDF; friend struct TRndMaterial_NormalMapWithDualBRDF; friend struct TRndMaterial_Specular;
 	char m_pName[32];
 	unsigned int m_flags;
 	unsigned short m_width;

@@ -4,8 +4,8 @@
 #include "../Geometry/RndRenderable.h"
 #include "../Geometry/RndRenderable.h"
 // STUB: SHH 0x110bbc50 ?ProcessVisualHints@TRndMaterial_NormalMap@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // DX9 visual-hint payloads and their state setters need typed reconstruction.
-
-
+#include "../platform_specific/dx9/RndDriver_DX9.hpp"
+#include "RndMaterial.hpp"
 
 
 
@@ -80,49 +80,49 @@ void TRndMaterial_NormalMap::LoadFromArchive(TArchive& archive, bool ignoreTextu
 
 
 
-// STUB: SHH 0x110bb0a0 ?Enable@TRndMaterial_NormalMap@@UAEXXZ // Needs the DX9 shader-constant and texture-state helpers.
+void TRndMaterial_NormalMap::Enable() // STUB: SHH 0x110bb0a0
+{
+	const TRndMode mode = TRndDriver::GetRenderMode();
+	float normalAndParallaxScale[2];
+	float mEnableParallaxSelfIllum[4];
 
+	EnableCommon(mode, 0, 1, 211, 94);
 
+	if (mode == RND_MODE_NORMAL && m_pTextures)
+	{
+		s_pLastTexture = m_pTextures[0].GetPtr();
 
+		SetTexture2D(0, m_pTextures[0].GetPtr(), m_pUAddressModes[0], m_pVAddressModes[0]);
+		SetTexture2D(1, m_pTextures[1].GetPtr(), m_pUAddressModes[1], m_pVAddressModes[1]);
+		SetTexture2D(2, m_pTextures[2].GetPtr(), m_pUAddressModes[2], m_pVAddressModes[2]);
 
+		TRndDriver::SetPixelShaderConstant(104, &m_diffuseMultiplier.r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(105, &m_specularMultiplier.r, 0, 1, 1);
 
+		normalAndParallaxScale[0] = m_normalMapScale;
+		normalAndParallaxScale[1] = m_parallaxScale;
+		TRndDriver::SetPixelShaderConstant(106, normalAndParallaxScale, 0, 1, 1);
 
+		if (m_specularPower < 1.0)
+			m_specularPower = 1.0f;
+		TRndDriver::SetPixelShaderConstant(107, &m_specularPower, 0, 1, 1);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (!m_pTextures[1]->m_containsOnlyColor)
+			mEnableParallaxSelfIllum[0] = 1.0f;
+		else
+			mEnableParallaxSelfIllum[0] = 0.0f;
+		TRndDriver::SetPixelShaderConstant(99, mEnableParallaxSelfIllum, 0, 1, 1);
+	}
+	else
+	{
+		s_pLastTexture = 0;
+		TRndDriver::DisableTexture(0);
+		TRndDriver::DisableTexture(1);
+		TRndDriver::DisableTexture(2);
+		PrepareForShadowMappingRender(mode, 91, 92, 95, 195);
+		SetCommonDepthCoefficients(98);
+	}
+}
 
 
 
