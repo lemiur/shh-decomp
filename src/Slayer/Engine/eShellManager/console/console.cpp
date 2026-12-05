@@ -22,7 +22,7 @@ TConsoleInterface* g_lpConsole;
 
 #include "../gamemanager.h"
 #include "../gameconstants.h"
-
+#include "../../../Standard/StdTextReader.h"
 
 
 
@@ -642,19 +642,19 @@ void TConsoleBase::OnVariableChange(cvar* lpcv) // FUNCTION: SHH 0x10f4e820
 
 
 
-// STUB: SHH 0x10f4e840 ?LoadVariables@TConsoleBase@@UAEXXZ
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleBase::LoadVariables() // FUNCTION: SHH 0x10f4e840
+{
+	TTextReaderParams params(" :=", "", " \t", "#");
+	params.bReturnSeparators = false;
+	TFileName fileName(TString("%s%s", *m_relativeVarsPath, "vars_pc.cfg"), LOWERCASE);
+	TTextReader reader(fileName, params);
+	for (int i = 0; i < (int)reader.nStrings - 1; i += 2)
+	{
+		const char* lpszName = reader.GetString(i);
+		const char* lpszVal = reader.GetString(i + 1);
+		Variables().SetDelayed(lpszName, lpszVal, true);
+	}
+}
 
 
 
@@ -801,21 +801,21 @@ void FileCallback() // FUNCTION: SHH 0x10f4e9f0
 	done = true;
 }
 
-// STUB: SHH 0x10f4ea00 ?SavePreferences@TConsoleBase@@UAEXXZ
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleBase::SavePreferences() // FUNCTION: SHH 0x10f4ea00
+{
+	TString strBuf;
+	TArray<TString> dPrefs;
+	TFileName fileName("windows_pc.cfg", LOWERCASE);
+	FILE* fp = fopen(fileName.GetFullFilePath(), "w+");
+	if (!fp)
+		return;
+	SaveWindowSettings(fp, GetConsoleWindow());
+	for (int i = 0; i < static_cast<TConsole*>(this)->m_dWindows.Length(); ++i)
+	{
+		SaveWindowSettings(fp, static_cast<TConsole*>(this)->m_dWindows[i]);
+	}
+	fclose(fp);
+}
 
 
 
@@ -1287,7 +1287,7 @@ void TConsole::GetMeasures() // STUB: SHH 0x10f50020
 	{
 		m_iTotalLines += m_dWraps[i].m_dInfo.Length();
 	}
-	m_iLinesPerPage = int((rc.height - m_vTextExtent.y * 3.0) / m_vTextExtent.y);
+	m_iLinesPerPage = int((rc.height - 3.0 * m_vTextExtent.y) / m_vTextExtent.y);
 }
 
 
@@ -1349,20 +1349,20 @@ void TConsole::GetMeasures() // STUB: SHH 0x10f50020
 
 
 
-// STUB: SHH 0x10f50360 ?LoadPreferences@TConsole@@AAEXXZ
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsole::LoadPreferences() // FUNCTION: SHH 0x10f50360
+{
+	TArray<TString> dPrefs;
+	TTextReader reader("windows_pc.cfg", TTextReaderParams("", "", " \t", "#"));
+	for (unsigned int i = 0; i < reader.nStrings; ++i)
+	{
+		TString entry(reader.GetString(i));
+		if (!StrNCmp(*entry, "CollisionTrees", StrLen("CollisionTrees")))
+			continue;
+		dPrefs.Clear();
+		entry.GetDelimited(dPrefs, ',', true);
+		SetPreferences(dPrefs);
+	}
+}
 
 
 
@@ -2316,28 +2316,28 @@ void TConsole::RenderSeparator(TRectangle rcArea) // FUNCTION: SHH 0x10f545e0
 	}
 }
 
-// STUB: SHH 0x10f54860 ?RenderHistory@TConsole@@AAEXUTRectangle@@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsole::RenderHistory(TRectangle rcArea) // FUNCTION: SHH 0x10f54860
+{
+	TTextWrap::TWrapInfo* lpInfo;
+	int iLine = 0;
+	float rY = rcArea.height;
+	for (int i = m_dWraps.Length() - 1; i >= 0; --i)
+	{
+		for (int j = m_dWraps[i].m_dInfo.Length() - 1; j >= 0; --j)
+		{
+			iLine++;
+			if (iLine < m_iHistOffset)
+				continue;
+			lpInfo = &m_dWraps[i].m_dInfo[j];
+			rY -= m_vTextExtent.y;
+			if (rY >= 0.0f)
+			{
+				TColor color(TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
+				TRndFont::DrawASCIIString(rcArea.x, rcArea.y + rY, (*m_dWraps[i].m_strText) + lpInfo->m_iStart, color, m_vScale.x, m_vScale.y, lpInfo->m_iLength, -1);
+			}
+		}
+	}
+}
 
 
 
@@ -2628,26 +2628,27 @@ void TConsole::SetStyle(void* hDbgWnd, unsigned int style) // FUNCTION: SHH 0x10
 	ASSERT(hDbgWnd);
 	static_cast<TConsoleWindow*>(hDbgWnd)->SetStyle(style);
 }
-// STUB: SHH 0x10f55a40 ?PositionString@TConsole@@AAEXPAUTDebugString@1@PAUTConsoleWindow@@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsole::PositionString(TDebugString* lpdbs, TConsoleWindow* lpWindow) // FUNCTION: SHH 0x10f55a40
+{
+	TRectangle rcArea; lpWindow->GetClientRect(&rcArea);
+	float x, y, w;
+	switch (lpdbs->dbga)
+	{
+	case DBGALIGN_LEFT:
+		x = rcArea.x + lpdbs->vOffset.x; y = rcArea.y + lpdbs->vOffset.y;
+		break;
+	case DBGALIGN_CENTER:
+		w = TRndFont::GetASCIIStringWidth(0, lpdbs->string, m_vScale.x);
+		x = rcArea.x + lpdbs->vOffset.x + (rcArea.width + w) * 0.5;
+		y = rcArea.y + lpdbs->vOffset.y;
+		break;
+	case DBGALIGN_RIGHT:
+		w = TRndFont::GetASCIIStringWidth(0, lpdbs->string, m_vScale.x);
+		x = rcArea.x + lpdbs->vOffset.x + (rcArea.width - w);
+		y = rcArea.y + lpdbs->vOffset.y;
+		break;
+	}
+	TRndFont::DrawASCIIString(x, y, lpdbs->string, lpdbs->color, m_vScale.x, m_vScale.y, -1, -1); }
 void TConsole::SetRelativeVarsPath(const TString& relative) // FUNCTION: SHH 0x10f55be0
 {
 	m_relativeVarsPath = relative;
