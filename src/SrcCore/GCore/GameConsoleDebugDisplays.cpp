@@ -7601,42 +7601,42 @@ void TConsoleDebugDisplayPhysicsEngine::DrawDebugInfo(const TRectangle& __formal
 
 
 
+void TConsoleDebugDisplayStreaming::DrawLineString(TVector2& vOffset, const TVector2& vTextExtent, const TRGBA& color, const TString& str) // STUB: SHH 0x1017ea20
+{
+	if (str.Length() < 60)
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("* %s", str.GetBufPtr()).GetBufPtr(), vOffset, color, DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+	else
+	{
+		TString toDisplay(str);
+		for (int line = 0; toDisplay.Length(); line++)
+		{
+			int len = 58;
+			if (len >= toDisplay.Length())
+				len = toDisplay.Length();
+			else
+			{
+				while (len > 10 && toDisplay.GetBufPtr()[len] != ' ')
+					len--;
+				len++;
+			}
 
+			TString temp("%s", *toDisplay + len);
+			toDisplay.SetLength(len);
+			if (line == 0)
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("* %s", toDisplay.GetBufPtr()).GetBufPtr(), vOffset, color, DBGALIGN_LEFT);
+			else
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("  %s", toDisplay.GetBufPtr()).GetBufPtr(), vOffset, color, DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
 
+			toDisplay = temp;
 
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 void TConsoleDebugDisplayStreaming::Frame(float elapsed) // FUNCTION: SHH 0x1017ed00
 {
 	for (TMessage* pMessage = m_pMessage; pMessage; pMessage = pMessage->pNext)
@@ -11343,7 +11343,7 @@ void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
 
 
 
-// STUB: SHH 0x1017ea20 ?DrawLineString@TConsoleDebugDisplayStreaming@@IAEXAAUTVector2@@ABU2@ABUTRGBA@@ABUTString@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 
 
 
