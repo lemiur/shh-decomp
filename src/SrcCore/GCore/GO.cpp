@@ -2232,9 +2232,9 @@ void TGO::MoveTo(IObject* pObject, float dynamicsTime, const TVector& worldPos, 
 
 
 
-bool TGO::RenderEnabled(IObject* pObject) // STUB: SHH 0x10217bd0
+bool TGO::RenderEnabled(IObject* pObject) // FUNCTION: SHH 0x10217bd0
 {
-	if (pObject->Disabled() || pObject->WaitingForDeletion())
+	if (pObject->Disabled() || pObject->m_waitingForDeletion)
 		return false;
 	if (pObject->Ghosted())
 		return false;
@@ -2244,8 +2244,8 @@ bool TGO::RenderEnabled(IObject* pObject) // STUB: SHH 0x10217bd0
 	bool bCheckMesh = false;
 	switch (pObject->m_renderClassify)
 	{
-	default:
-		break;
+
+		break; // original quirk: unreachable break before first case (likely a disabled/commented case label)
 	case 1:
 		bRender = IStandard->base.pIF->pDynamicParams->conRenderOptions.standardMeshes;
 		bCheckMesh = true;
@@ -2412,9 +2412,9 @@ void TGO::List_GetNearObject(TArray<IObject*>& dList, const TProximity& proximit
 	}
 }
 
-void TGO::List_GetNearObject(TArray<IObject*>& dList, const TProximity& proximity, unsigned int managerFlag) // STUB: SHH 0x102184d0
+void TGO::List_GetNearObject(TArray<IObject*>& dList, const TProximity& proximity, unsigned int managerFlag) // FUNCTION: SHH 0x102184d0
 {
-	IObject* const* ppObj;
+	IObject* const* pIter;
 	const TArray<IObject*>& dGroup = gGame->m_pManagerObject->QueryGroup(managerFlag);
 	int nCount;
 	if (proximity.ignoreProximity)
@@ -2429,14 +2429,14 @@ void TGO::List_GetNearObject(TArray<IObject*>& dList, const TProximity& proximit
 	else
 	{
 		s_dDummyList.Clear();
-		ppObj = dGroup.Begin();
+		pIter = dGroup.Begin();
 		nCount = dGroup.Length();
 		while (nCount)
 		{
-			if (!(*ppObj)->m_waitingForDeletion && !(*ppObj)->Disabled() && proximity.InProximity((*ppObj)->Mtx_GetPosition()) && !(*ppObj)->Ghosted())
-				dList.Add(*ppObj);
+			if (!(*pIter)->m_waitingForDeletion && !(*pIter)->Disabled() && proximity.InProximity((*pIter)->Mtx_GetPosition()) && !(*pIter)->Ghosted())
+				dList.Add(*pIter);
 			nCount--;
-			ppObj++;
+			pIter++;
 		}
 	}
 }
