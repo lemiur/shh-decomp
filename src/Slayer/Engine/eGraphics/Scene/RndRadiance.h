@@ -19,7 +19,7 @@ struct TRndRadianceColour
 		unsigned short m_ushort;
 	};
 	void SetColor(float r, float g, float b);
-	void SetColor(unsigned short);
+	void SetColor(unsigned short col) { m_ushort = col; }
 	TRndRadianceColour() {}
 	TRndRadianceColour(float r, float g, float b) { SetColor(r, g, b); }
 	TRndRadianceColour(const TRndRadianceColour&, const TRndRadianceColour&, const float);
@@ -32,7 +32,7 @@ struct TRndNodeCoord
 	int m_x;
 	int m_y;
 	int m_z;
-	TRndNodeCoord(int x, int y, int z);
+	TRndNodeCoord(int x, int y, int z) : m_x(x), m_y(y), m_z(z) {}
 };
 
 struct TVector4;
@@ -47,7 +47,7 @@ public:
 	TRndRadianceNode(const TRndColor& col);
 	TRndRadianceNode(const TRndRadianceNode&, const TRndRadianceNode&, const float);
 	void Clear();
-	static const TVector4* GetVectors();
+	static const TVector4* GetVectors() { return s_normals; }
 };
 
 struct TRndRadianceColour;
@@ -72,7 +72,7 @@ struct TRndRadianceNodeHiRes
 {
 	TRndRadianceColourHiRes m_light[6];
 	float m_sunLightAmount;
-	TRndRadianceNodeHiRes();
+	TRndRadianceNodeHiRes() { m_sunLightAmount = 0.0f; }
 	TRndRadianceNodeHiRes(const TRndColor& col);
 	TRndRadianceNodeHiRes(TRndRadianceNode&);
 	TRndRadianceNodeHiRes(const TRndRadianceNodeHiRes& node1, const TRndRadianceNodeHiRes& node2, const float weight);
@@ -103,11 +103,11 @@ struct TRndRadiance
 	void LoadFromArchive(TArchive& archive);
 };
 
-inline void TRndRadianceColour::SetColor(float r, float g, float b) // STUB: SHH 0x110f2da0 // The radiance sampling path needs to emit this inline instance.
+inline void TRndRadianceColour::SetColor(float r, float g, float b) // FUNCTION: SHH 0x110f2da0
 {
-	m_r = static_cast<unsigned short>(r >= 1.0 ? 31.0 : r * 31.0);
-	m_g = static_cast<unsigned short>(g >= 1.0 ? 31.0 : g * 31.0);
-	m_b = static_cast<unsigned short>(b >= 1.0 ? 31.0 : b * 31.0);
+	m_r = static_cast<unsigned char>(r >= 1.0 ? 31.0 : r * 31.0);
+	m_g = static_cast<unsigned char>(g >= 1.0 ? 31.0 : g * 31.0);
+	m_b = static_cast<unsigned char>(b >= 1.0 ? 31.0 : b * 31.0);
 }
 
 inline TRndRadianceNode::TRndRadianceNode(const TRndColor& col) // STUB: SHH 0x110f3050 // The radiance sampling path needs to emit this inline instance.
@@ -132,7 +132,7 @@ inline TRndRadianceNode::TRndRadianceNode(const TRndColor& col) // STUB: SHH 0x1
 
 
 
-inline TRndRadianceColourHiRes::TRndRadianceColourHiRes() // STUB: SHH 0x110f25b0 // The radiance sampling path needs to emit this inline instance.
+inline TRndRadianceColourHiRes::TRndRadianceColourHiRes() // FUNCTION: SHH 0x110f25b0
 {
 }
 
@@ -140,14 +140,14 @@ inline TRndRadianceColourHiRes::TRndRadianceColourHiRes() // STUB: SHH 0x110f25b
 
 
 
-inline TRndRadianceColourHiRes::TRndRadianceColourHiRes(const TRndRadianceColour& col) // STUB: SHH 0x110f2a30 // The radiance sampling path needs to emit this inline instance.
+inline TRndRadianceColourHiRes::TRndRadianceColourHiRes(const TRndRadianceColour& col) // FUNCTION: SHH 0x110f2a30
 {
 	m_r = static_cast<float>(col.m_r) / 31.0;
 	m_g = static_cast<float>(col.m_g) / 31.0;
 	m_b = static_cast<float>(col.m_b) / 31.0;
 }
 
-inline TRndRadianceColourHiRes::TRndRadianceColourHiRes(const TRndRadianceColourHiRes& col1, const TRndRadianceColourHiRes& col2, const float weight) // STUB: SHH 0x110f2be0 // The radiance sampling path needs to emit this inline instance.
+inline TRndRadianceColourHiRes::TRndRadianceColourHiRes(const TRndRadianceColourHiRes& col1, const TRndRadianceColourHiRes& col2, const float weight) // FUNCTION: SHH 0x110f2be0
 {
 	m_r = (col2.m_r - col1.m_r) * weight + col1.m_r;
 	m_g = (col2.m_g - col1.m_g) * weight + col1.m_g;
@@ -157,14 +157,14 @@ inline TRndRadianceColourHiRes::TRndRadianceColourHiRes(const TRndRadianceColour
 
 
 
-inline void TRndRadianceColourHiRes::operator*=(const float scale) // STUB: SHH 0x110f2870 // The radiance sampling path needs to emit this inline instance.
+inline void TRndRadianceColourHiRes::operator*=(const float scale) // FUNCTION: SHH 0x110f2870
 {
 	m_r *= scale;
 	m_g *= scale;
 	m_b *= scale;
 }
 
-inline void TRndRadianceColourHiRes::operator+=(const TRndRadianceColourHiRes& col) // STUB: SHH 0x110f2740 // The radiance sampling path needs to emit this inline instance.
+inline void TRndRadianceColourHiRes::operator+=(const TRndRadianceColourHiRes& col) // FUNCTION: SHH 0x110f2740
 {
 	m_r += col.m_r;
 	m_g += col.m_g;
@@ -184,7 +184,7 @@ inline void TRndRadianceColourHiRes::operator+=(const TRndRadianceColourHiRes& c
 
 
 
-inline TRndRadianceNodeHiRes::TRndRadianceNodeHiRes(const TRndColor& col) // STUB: SHH 0x110f25d0 // The radiance sampling path needs to emit this inline instance.
+inline TRndRadianceNodeHiRes::TRndRadianceNodeHiRes(const TRndColor& col) // FUNCTION: SHH 0x110f25d0
 {
 	m_sunLightAmount = 0.0f;
 	for (unsigned int i = 0; i < 6; ++i)
@@ -233,7 +233,7 @@ inline TRndRadianceNodeHiRes::TRndRadianceNodeHiRes(const TRndColor& col) // STU
 
 
 
-inline TRndRadianceNodeHiRes& TRndRadianceNodeHiRes::operator+=(const TRndRadianceNodeHiRes& node) // STUB: SHH 0x110f26c0 // The radiance sampling path needs to emit this inline instance.
+inline TRndRadianceNodeHiRes& TRndRadianceNodeHiRes::operator+=(const TRndRadianceNodeHiRes& node) // FUNCTION: SHH 0x110f26c0
 {
 	m_sunLightAmount += node.m_sunLightAmount;
 	for (unsigned int i = 0; i < 6; ++i)
@@ -245,7 +245,7 @@ inline TRndRadianceNodeHiRes& TRndRadianceNodeHiRes::operator+=(const TRndRadian
 
 
 
-inline TRndRadianceNodeHiRes& TRndRadianceNodeHiRes::operator/=(const float val) // STUB: SHH 0x110f27d0 // The radiance sampling path needs to emit this inline instance.
+inline TRndRadianceNodeHiRes& TRndRadianceNodeHiRes::operator/=(const float val) // FUNCTION: SHH 0x110f27d0
 {
 	float scale = 1.0 / val;
 	m_sunLightAmount *= scale;
@@ -259,7 +259,7 @@ inline TRndRadianceNodeHiRes& TRndRadianceNodeHiRes::operator/=(const float val)
 
 
 
-inline TRndRadianceNodeHiRes& TRndRadianceNodeHiRes::operator=(const TRndRadianceNode& node) // STUB: SHH 0x110f28f0 // The radiance sampling path needs to emit this inline instance.
+inline TRndRadianceNodeHiRes& TRndRadianceNodeHiRes::operator=(const TRndRadianceNode& node) // FUNCTION: SHH 0x110f28f0
 {
 	unsigned char sunlight = node.m_light[1].m_bit;
 	sunlight |= node.m_light[2].m_bit << 1;
@@ -278,7 +278,7 @@ inline TRndRadianceNodeHiRes& TRndRadianceNodeHiRes::operator=(const TRndRadianc
 
 
 
-inline TRndRadianceNodeHiRes::TRndRadianceNodeHiRes(const TRndRadianceNodeHiRes& node1, const TRndRadianceNodeHiRes& node2, const float weight) // STUB: SHH 0x110f2af0 // The radiance sampling path needs to emit this inline instance.
+inline TRndRadianceNodeHiRes::TRndRadianceNodeHiRes(const TRndRadianceNodeHiRes& node1, const TRndRadianceNodeHiRes& node2, const float weight) // FUNCTION: SHH 0x110f2af0
 {
 	m_sunLightAmount = (node2.m_sunLightAmount - node1.m_sunLightAmount) * weight + node1.m_sunLightAmount;
 	for (unsigned int i = 0; i < 6; ++i)
