@@ -1623,7 +1623,7 @@ TResource<TRndMaterial> TRndMaterial::CreateFromAsset(const char* assetName) // 
 	return TResource<TRndMaterial>();
 }
 
-void TRndMaterial::SetupFogConstants(const unsigned int fogCoeffReg, const unsigned int fogColReg, TRndFinalBlendType finalBlendType) // STUB: SHH 0x11063b80 // Fog constants need their renderer state inputs and the retail public access declaration.
+void TRndMaterial::SetupFogConstants(const unsigned int fogCoeffReg, const unsigned int fogColReg, TRndFinalBlendType finalBlendType) // FUNCTION: SHH 0x11063b80
 {
 	// Multiplied and additive blends fog towards their own colours instead of s_fogColour.
 	static TVector4 s_multiplyFogColour;

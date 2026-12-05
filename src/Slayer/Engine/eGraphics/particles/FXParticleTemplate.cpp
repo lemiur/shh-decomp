@@ -35,7 +35,7 @@ TArray<TString> TFXParticleLivingParams::m_strBlendModes;
 
 
 
-TFXParticleCreationParams::TFXParticleCreationParams() // STUB: SHH 0x11013f00 // The creation-parameter constructor still differs in the color and modulation helper expansions.
+TFXParticleCreationParams::TFXParticleCreationParams() // FUNCTION: SHH 0x11013f00
 {
 	enum { MODULATE_RANGE = 2 };
 	m_ColorTable[0].Set(255, 255, 255, 255);

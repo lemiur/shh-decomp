@@ -567,7 +567,7 @@ int MXML::ReadValue(unsigned int startPos) // STUB: SHH 0x10cb5710 // The inline
 
 
 
-bool MXML::ReadNodes() // STUB: SHH 0x10cb7dd0 // Three reloads near the ReadToken call are ordered differently.
+bool MXML::ReadNodes() // FUNCTION: SHH 0x10cb7dd0
 {
 
 	int nLevel = 0;
