@@ -13,18 +13,18 @@
 #include "StdAssert.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-
+#include "PC/StdMathMatrix_pc.hpp"
 #include "GCharGrappling.h"
 #include "../AIBrain.h"
 #include "AI.h"
-
+#include "../AITools.h"
 #include "ILetterBox.h"
 #include "TargetHoming.h"
 #include "AttackTable.h"
 #include "../ScriptSequenceEditor.h"
 #include "../TGameFacialAnimation.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
-
+#include "../AIAttributes.h"
 static const double DEGREES_TO_RADIANS = 0.017453292f;
 
 
@@ -1166,26 +1166,26 @@ void scripting::TScriptCharacter::CurSequence_SetCategories(const TBitField<96>&
 
 }
 
-bool scripting::TScriptCharacter::CurSequence_MatchOverrideClass(short index) // STUB: SHH 0x105a5df0 // Pending comparison with the retail body.
+bool scripting::TScriptCharacter::CurSequence_MatchOverrideClass(short index) // FUNCTION: SHH 0x105a5df0
 {
 
 
-	TSequence* pSequence = m_sequences[0];
-	if (pSequence->GetSeqIndex() == index)
+	TSequence* curSeq = m_sequences[0];
+	if (curSeq->GetSeqIndex() == index)
 		return true;
-	return m_mySequences[index].GetName() == TIDStringLiteral(pSequence->GetName());
-
+	const TSequenceMapping& seqMap = m_mySequences.At(index);
+	return seqMap.GetName() == TIDStringLiteral(curSeq->GetName());
 }
 
-bool scripting::TScriptCharacter::NextSequence_MatchOverrideClass(short index) // STUB: SHH 0x105a5f30 // Pending comparison with the retail body.
+bool scripting::TScriptCharacter::NextSequence_MatchOverrideClass(short index) // FUNCTION: SHH 0x105a5f30
 {
 
 
-	TSequence* pSequence = m_owner->pState->NextSequence();
-	if (pSequence->GetSeqIndex() == index)
+	TSequence* nextSeq = m_owner->pState->NextSequence();
+	if (nextSeq->GetSeqIndex() == index)
 		return true;
-	return m_mySequences[index].GetName() == TIDStringLiteral(pSequence->GetName());
-
+	const TSequenceMapping& seqMap = m_mySequences.At(index);
+	return seqMap.GetName() == TIDStringLiteral(nextSeq->GetName());
 }
 
 scripting::TSequence* scripting::TScriptCharacter::CurSequence_Get(int slot) // FUNCTION: SHH 0x105a60a0
@@ -1193,7 +1193,7 @@ scripting::TSequence* scripting::TScriptCharacter::CurSequence_Get(int slot) // 
 	return m_sequences[slot];
 }
 
-scripting::TSequence* scripting::TScriptCharacter::NextSequence_Get() // STUB: SHH 0x105a60c0 // Pending comparison with the retail body.
+scripting::TSequence* scripting::TScriptCharacter::NextSequence_Get() // FUNCTION: SHH 0x105a60c0
 {
 	return m_scriptData->pState->NextSequence();
 }
@@ -2409,38 +2409,38 @@ bool scripting::TScriptCharacter::Target_Behind(float angleRange, int optionalTa
 
 
 
-// STUB: SHH 0x105a9650 ?AI_GetBuddyTransID@TScriptCharacter@scripting@@QAEHMMM@Z // The retail branch, member or helper accesses still need reconstruction.
+int scripting::TScriptCharacter::AI_GetBuddyTransID(float direction, float angle, float distance) // FUNCTION: SHH 0x105a9650
+{
 
 
+	TAI* pMyAI = m_owner->GetAI();
 
+	if (pMyAI)
+	{
 
+		if (distance <= 0.0f)
+		{
+			distance = pMyAI->GetAttributes()->Get_OuterWaitRadius();
+		}
 
+		TRotation rotation(pMyAI->m_pCharacter->Mtx_GetWorld().ry, direction);
+		TVector dir = rotation.ToMatrix() * pMyAI->m_pCharacter->Mtx_GetWorld().rz;
 
+		ICharacter* pBuddy = NULL;
 
+		pBuddy = TAITools::GetClosestSquadMember(pMyAI, dir, angle, distance);
 
+		if (pBuddy)
+		{
 
+			m_owner->m_buddyCharacterID = pBuddy->GetID();
 
+			return pBuddy->GetID();
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 
 // STUB: SHH 0x105a9800 ?AI_BuddyTrans@TScriptCharacter@scripting@@QAE_NMMPBDHHMMM@Z // The transition and target-selection logic still needs reconstruction.
 

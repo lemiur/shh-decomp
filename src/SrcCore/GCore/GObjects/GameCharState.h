@@ -105,7 +105,7 @@ struct TCharState
 	void RemoveCatOverrideFromSeq(scripting::TSequence* seq, TBitField<96>);
 	void RemoveCatOverrideFromSeq(scripting::TSequence* seq, unsigned int cat);
 	void RemoveAllCatOverridesFrom(scripting::TSequence* seq);
-	scripting::TSequence* NextSequence() { return pTransitioningTo ? pTransitioningTo : pCurrentSequence; }
+	scripting::TSequence* NextSequence() { if (pTransitioningTo) return pTransitioningTo; return pCurrentSequence; }
 	scripting::TSequence* GetCurrentSequence() { return pCurrentSequence; }
 	scripting::TSequence* GetOldSequence();
 	void SetCurrentSequence(scripting::TSequence* pSeq) { pOldSequence = pCurrentSequence; RemoveAllCatOverridesFrom(pCurrentSequence); pCurrentSequence = pSeq; m_curSeqCategoryWithOverrides = CategoryWithOverrides(pCurrentSequence); } // FUNCTION: SHH 0x1119da20

@@ -969,6 +969,7 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	float grCtrl_CameraSpeed(int backtick);
 	float grCharToCtrl_Angle(float x, float z);
 	bool AntiHoming(float level);
+	int AI_GetBuddyTransID(float direction, float angle, float distance);
 private:
 	void FindDefaultSequence();
 	void GatherMySequences(TArray<scripting::TSequence *>& sequences);
