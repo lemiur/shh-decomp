@@ -325,7 +325,7 @@ template void opt::detail::MoveOpt(TVector*, TVector*, TVector*, opt::detail::Is
 // FUNCTION: SHH 0x1007b930 ??_U@YAPAXI@Z
 // FUNCTION: SHH 0x1007b950 ??_V@YAXPAX@Z
 // FUNCTION: SHH 0x1007b960 ??0TVector@@QAE@XZ
-// STUB: SHH 0x1007b970 ??0TVector4@@QAE@XZ // The shared TVector4 stays an aggregate for the existing renderer brace initializers.
+// FUNCTION: SHH 0x1007b970 ??0TVector4@@QAE@XZ // The shared TVector4 stays an aggregate for the existing renderer brace initializers.
 // FUNCTION: SHH 0x1007b980 ?Set@TVector@@QAEXABU1@@Z
 // FUNCTION: SHH 0x1007b9a0 ?Set@TVector@@QAEXMMM@Z
 // FUNCTION: SHH 0x1007b9d0 ?Zero@TVector@@QAEXXZ

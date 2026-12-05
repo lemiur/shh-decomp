@@ -3355,7 +3355,7 @@ void TRndShadowMapAgent::DoFullScreenPasses() // FUNCTION: SHH 0x111317c0
 }
 
 
-void TRndShadowMapAgent::TemporarilyDisableShadowCasting(TRndProjectorLight* pProjector) // STUB: SHH 0x111317d0 // Matches only with TVector4's constructors, which change TArray frames in other units.
+void TRndShadowMapAgent::TemporarilyDisableShadowCasting(TRndProjectorLight* pProjector) // FUNCTION: SHH 0x111317d0
 {
 	pProjector->m_flags &= ~(RND_LIGHT_FLAG_ACTIVELYSHADOWCASTING | RND_LIGHT_FLAG_SM_UPDATESTATIC | RND_LIGHT_FLAG_SM_UPDATEDYNAMIC);
 	BodgeNonShadowCasterAtlas(pProjector);

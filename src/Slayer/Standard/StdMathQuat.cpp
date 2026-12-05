@@ -1457,7 +1457,7 @@ void MQuatMAXToSlayer(TQuat& Quat) // STUB: SHH 0x1008a1e0 // The basis matrices
 // FUNCTION: SHH 0x10085c10 ??GTQuat@@QBE?AU0@XZ
 // FUNCTION: SHH 0x10085c60 ??DTQuat@@QBE?AU0@M@Z
 // STUB: SHH 0x10086e80 ??0TVector4@@QAE@MMMM@Z // A user-defined TVector4 constructor would prevent the existing renderer aggregate initializers from compiling.
-// STUB: SHH 0x10086ec0 ??0TVector4@@QAE@ABU0@@Z // A user-defined TVector4 copy constructor would prevent the existing renderer aggregate initializers from compiling.
+// FUNCTION: SHH 0x10086ec0 ??0TVector4@@QAE@ABU0@@Z // A user-defined TVector4 copy constructor would prevent the existing renderer aggregate initializers from compiling.
 // STUB: SHH 0x10086ef0 ??GTVector4@@QBE?AU0@XZ // The aggregate implementation reserves an aligned frame. The retail constructor return is frameless.
 // STUB: SHH 0x10086f40 ?Abs@TVector4@@QBE?AU1@XZ // The aggregate implementation reserves an aligned frame. The retail constructor return is frameless.
 // FUNCTION: SHH 0x10086fe0 ??DTMatrix4@@QBE?AU0@ABU0@@Z
