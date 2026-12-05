@@ -34,6 +34,7 @@ enum SA_ERROR
 	SA_ERROR_BUFFER_TOO_BIG = static_cast<int>(0xDEAF001Au),
 	SA_ERROR_NULL_POINTER = static_cast<int>(0xDEAF001Bu),
 	SA_ERROR_CANNOT_ATTACH = static_cast<int>(0xDEAF001Cu),
+	SA_ERROR_CANNOT_DETACH = static_cast<int>(0xDEAF001Du),
 	SA_ERROR_OUT_OF_TIME = static_cast<int>(0xDEAF001Eu),
 	SA_ERROR_CANNOT_LOCK = static_cast<int>(0xDEAF001Fu),
 	SA_ERROR_MISSED_A_HEARTBEAT = static_cast<int>(0xDEAF0020u),
