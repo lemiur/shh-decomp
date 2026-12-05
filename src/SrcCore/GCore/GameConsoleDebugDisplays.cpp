@@ -7706,42 +7706,42 @@ void TConsoleDebugDisplayStreaming::DisplayWarning(const TString& str) // FUNCTI
 
 
 
+enum { MAX_NUM_SIZE_METERS = 16 };
+static const float SIZE_METER_WIDTH = 30.0f;
+static const float SIZE_METER_HEIGHT = 8.0f;
+
+void TConsoleDebugDisplayStreaming::AddSizeMeter(int index, float x, float y, float percent, bool bIsTotal) // STUB: SHH 0x1017efc0
+{ ASSERTMSG(index < MAX_NUM_SIZE_METERS, "Ran out of meters for stream bucket size display.");
+
+	if (bIsTotal)
+	{
+		s_SizeMeters[index].rect.x = x;
+		s_SizeMeters[index].rect.y = y;
+		s_SizeMeters[index].color.a = 1.0f;
+		s_SizeMeters[index].color.r = 1.0f;
+		s_SizeMeters[index].color.g = 1.0f;
+		s_SizeMeters[index].color.b = 1.0f;
+		s_SizeMeters[index].rect.width = SIZE_METER_WIDTH;
+		s_SizeMeters[index].rect.height = SIZE_METER_HEIGHT;
+		s_SizeMeters[index].bFill = false;
+	}
+	else
+	{
+		s_SizeMeters[index].rect.x = x + 1.0f;
+		s_SizeMeters[index].rect.y = y + 1.0f;
+		s_SizeMeters[index].color.a = 1.0f;
+		s_SizeMeters[index].color.r = 1.0f;
+		s_SizeMeters[index].color.g = 1.0f;
+		s_SizeMeters[index].color.b = 0.0f;
+		s_SizeMeters[index].rect.width = SIZE_METER_WIDTH * percent - 1.0f;
+		s_SizeMeters[index].rect.height = SIZE_METER_HEIGHT - 1.0f;
+		s_SizeMeters[index].bFill = true;
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -11347,7 +11347,7 @@ void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
 
 
 
-// STUB: SHH 0x1017efc0 ?AddSizeMeter@TConsoleDebugDisplayStreaming@@SAXHMMM_N@Z // Needs reconstruction of the retail body and its call sites.
+
 // STUB: SHH 0x1017f210 ?DrawDebugInfo@TConsoleDebugDisplayStreaming@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x1017fa90 ?Tick@TConsoleDebugDisplayStreaming@@SAXM@Z // Needs the retail frame update and state changes.
 // STUB: SHH 0x1017ff50 ?DrawDebugInfo@TConsoleDebugDisplayAnimatedCamera@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
