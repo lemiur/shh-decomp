@@ -17,7 +17,7 @@ protected:
 		T m_instance;
 		unsigned short m_prev;
 		unsigned short m_next;
-
+		unsigned short Next() const { return m_next; } void SetLinks(unsigned short prev, unsigned short next) { m_prev = prev; m_next = next; }
 		TDustinIsShit() : m_prev(INVALID_INDEX), m_next(INVALID_INDEX) {}
 		bool Allocated() const { return m_prev == INVALID_INDEX && m_prev == m_next; }
 		static void* operator new(unsigned int, TDustinIsShit* pItem) { return pItem; }
@@ -116,8 +116,8 @@ inline void TEffectInstanceFixedPool<T>::Reset()
 	TDustinIsShit* pItem = m_pMasterList;
 	if (pItem->Allocated())
 		delete pItem;
-	pItem->m_prev = INVALID_INDEX;
-	pItem->m_next = 1;
+	pItem->SetLinks(INVALID_INDEX, 1);
+
 	++pItem;
 
 	for (int i = 1; i < m_nCount - 1; ++i)
@@ -131,8 +131,8 @@ inline void TEffectInstanceFixedPool<T>::Reset()
 
 	if (pItem->Allocated())
 		delete pItem;
-	pItem->m_prev = static_cast<unsigned short>(m_nCount - 2);
-	pItem->m_next = INVALID_INDEX;
+	pItem->SetLinks(static_cast<unsigned short>(m_nCount - 2), INVALID_INDEX);
+
 	m_nActive = 0;
 	m_nAllocated = 0;
 	m_nFreed = 0;
@@ -169,8 +169,8 @@ inline T* TEffectInstanceFixedPool<T>::Allocate()
 	TDustinIsShit* pItem = m_pFreeList;
 	if (m_pFreeList)
 	{
-		unsigned short next = m_pFreeList->m_next;
-		m_pFreeList = GetItem(next);
+
+		m_pFreeList = GetItem(m_pFreeList->Next());
 		++m_nActive;
 		++m_nAllocated;
 		pItem = new (pItem) TDustinIsShit;
@@ -194,9 +194,9 @@ inline void TEffectInstanceFixedPool<T>::Free(T* pItem)
 
 	ASSERT(pToDelete->Allocated());
 	delete pToDelete;
-	unsigned short index = static_cast<unsigned short>(GetIndex(m_pFreeList));
-	pToDelete->m_prev = INVALID_INDEX;
-	pToDelete->m_next = index;
+	pToDelete->SetLinks(INVALID_INDEX, static_cast<unsigned short>(GetIndex(m_pFreeList)));
+
+
 	m_pFreeList = pToDelete;
 	--m_nActive;
 	++m_nFreed;
