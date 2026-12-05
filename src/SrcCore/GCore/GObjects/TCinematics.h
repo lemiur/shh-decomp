@@ -82,5 +82,6 @@ private:
 	TCinematicList m_aCinematicList; /* +0x0A4 */
 	TAnimPreviewData m_aAnimPreviewData; /* +0x0C4 */
 };
+TArchive& operator<<(TArchive& aArchive, TCinematics*& pCinematics);
 
 #endif

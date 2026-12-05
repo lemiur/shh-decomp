@@ -554,4 +554,41 @@ protected:
 	virtual void UpdateRef(void* const aPropertyDataPtr, unsigned char* nRefOld, unsigned char* nRefNew, int nRefType) { GetValue(aPropertyDataPtr, -1).UpdateRef(nRefOld, nRefNew, nRefType); }
 	virtual void AccumulateRef(void* const aPropertyDataPtr, TArray<unsigned char*>& aRefArray, int nRefType) { GetValue(aPropertyDataPtr, -1).AccumulateRef(aRefArray, nRefType); }
 };
+
+
+
+
+
+template <class T>
+struct TProperty_DataPtr : public TProperty_DataInterface {
+	RTTI_DECLARE_NO_ID(TProperty_DataPtr, TProperty_DataInterface)
+
+
+	TProperty_DataPtr() {}
+	virtual ~TProperty_DataPtr() {}
+
+	virtual TProperty* NewProperty() const { return new TProperty_DataPtr<T>; }
+
+	virtual unsigned int GetPropType() const { return eptDataPtr; }
+	virtual const char* GetPropTypeName() const { return "Data Ptr"; }
+
+	virtual void SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) { Warning(WARNING_LevelDesign, TString("Unable to set property %s because it is a Generic Data", pszDesc)); }
+	virtual TString GetString(void* const aPropertyDataPtr, short nArrayIndex) const { return "{ Data Ptr! }"; }
+
+	virtual int GetListLength(void* const aPropertyDataPtr) const { ASSERTMSG(false, TString("TProperty_DataPtr - not a list!")); return 0; }
+
+protected:
+	virtual T*& GetValue(void* const aPropertyDataPtr, short nArrayIndex) const { ASSERTMSG(!maxItem, TString("TProperty_DataPtr - not a list!")); return *static_cast<T**>(GetPropertyDataPtr(aPropertyDataPtr)); }
+
+	virtual void Serialize(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex) {
+		aArchive.SizePush();
+		aArchive << GetValue(aPropertyDataPtr, -1);
+		aArchive.SizePop();
+	}
+	virtual void Constrain(void* aPropertyDataPtr, short nArrayIndex) {}
+	virtual void UpdateRefLinks(void* const aPropertyDataPtr, THash<unsigned char*>& aRefLinkHash, int nRefType) { T* pValue = GetValue(aPropertyDataPtr, -1); if (pValue) pValue->UpdateRefLinks(aRefLinkHash, nRefType); }
+	virtual bool IsRef(void* const aPropertyDataPtr, unsigned char* nRef, int nRefType) { return GetValue(aPropertyDataPtr, -1) ? GetValue(aPropertyDataPtr, -1)->IsRef(nRef, nRefType) : false; }
+	virtual void UpdateRef(void* const aPropertyDataPtr, unsigned char* nRefOld, unsigned char* nRefNew, int nRefType) { T* pValue = GetValue(aPropertyDataPtr, -1); if (pValue) pValue->UpdateRef(nRefOld, nRefNew, nRefType); }
+	virtual void AccumulateRef(void* const aPropertyDataPtr, TArray<unsigned char*>& aRefArray, int nRefType) { T* pValue = GetValue(aPropertyDataPtr, -1); if (pValue) pValue->AccumulateRef(aRefArray, nRefType); }
+};
 #endif

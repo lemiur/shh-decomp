@@ -7,6 +7,7 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "ICharacter.h"
 #include "TWeaponManager.h"
+#include "GO.h"
 #include "WpnComAmmo.h"
 #include "WpnComEquip.h"
 #include "WpnComMelee.h"
@@ -196,7 +197,7 @@ template IInstance* TScriptDefTemplate<IWeapon>::CreateInstance();
 // FUNCTION: SHH 0x1044d810 ?CreateDefaultInstance@?$TScriptDefTemplate@UIWeapon@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IWeapon>::CreateDefaultInstance();
 // FUNCTION: SHH 0x10446840 ??_G?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAEPAXI@Z
-
+static const char* g_dInitPhysDesc[4] = { "Dynamic", "Fixed", "Keyframed", 0 };
 // TWeaponComponentBase (home iweapon.h): the component base's own members, in IWeapon.obj.
 TWeaponComponentBase::TWeaponComponentBase() // FUNCTION: SHH 0x10439640
 	: m_type(0)
@@ -961,6 +962,43 @@ int IWeapon::HasActionAvailable(const int actionToFulfill, void* actionData) // 
 	return numAvailable;
 }
 
+void IWeapon::InitInLevel() // FUNCTION: SHH 0x1043c9e0
+{
+	if (!m_breakSoundFile.IsEmpty())
+	{
+		if (m_breakSound.Init(GetScriptDef(), m_breakSoundFile))
+		{
+			int id = GetID();
+			m_breakSound.LinkToObject(id);
+			m_breakSound.Set3D(true);
+		}
+	}
+
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+		m_components[i]->InitInLevel();
+
+	m_bHasRangedComponent = false;
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (m_components[i]->Question(WEAPON_QUESTION_RANGED, 0))
+		{
+			m_bHasRangedComponent = true;
+			break;
+		}
+	}
+
+	// The original sets a local here, so m_bHasMeleeComponent keeps its constructor value.
+	bool bHasMeleeComponent = false;
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (m_components[i]->Question(WEAPON_QUESTION_MELEE, 0))
+		{
+			bHasMeleeComponent = true;
+			break;
+		}
+	}
+}
+
 
 
 
@@ -1303,6 +1341,32 @@ void IWeapon::PreCache(const TString& weaponName) // FUNCTION: SHH 0x1043d210
 	PreCache(*weaponName);
 }
 
+void IWeapon::Prop_Serialize() // FUNCTION: SHH 0x1043d230
+{
+	IPickup::Prop_Serialize();
+	TScriptDef* pScriptDef = GetScriptDef();
+	pScriptDef->Prop_AddRes("Weapon", ".", "gameinfo\\weapons", ".xml", m_fileName, 0)->nSlayEdPropType = 3;
+	pScriptDef->Prop_AddDrp("Initial Physics", m_startingPhysics, 0, g_dInitPhysDesc, 3)->SetHelpText("The difference between Fixed and Keyframed is that characters cannot move through fixed");
+	pScriptDef = GetClassScriptDef();
+	TProperty* pProperty = pScriptDef->Prop_AddBool("Glow Disabled", m_bGlowDisabled, 0);
+	pProperty->SetHelpText("Is the glow permanently disabled on this particular pickup.\nIPickupGlowControl can override this value temporarily.");
+	GetClassScriptDef()->Prop_AddBool("Serialize World Matrix", m_serializeWorldMatrix, 0)->SetHelpText("Should this weapon serialize it's world matrix at checkpoints.  For most weapons this should be false.");
+}
+
+bool IWeapon::ReInitialize() // FUNCTION: SHH 0x1043d330
+{
+	bool bSucceeded = true;
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (!m_components[i]->ReInitialize())
+		{
+			Warning(WARNING_Programming, TString("%s's %i component failed to reinitialize properly, Talk to Brandon", *m_fileName, i));
+			bSucceeded = false;
+		}
+	}
+	return bSucceeded;
+}
+
 
 
 
@@ -1347,6 +1411,42 @@ void IWeapon::SetShootFromMode(eShootFromMode shootFromMode, float param) // FUN
 {
 	sm_shootFromMode = shootFromMode;
 	sm_shootFromModeParam = param;
+}
+
+bool IWeapon::SerializeSaveGame(TArchive& archive) // FUNCTION: SHH 0x1043d4a0
+{
+	bool bSucceeded = true;
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (!m_components[i]->SerializeSaveGame(archive))
+		{
+			Warning(WARNING_Programming, TString("%s's %i component failed to serialize properly, Talk to Brandon", *m_fileName, i));
+			bSucceeded = false;
+		}
+	}
+	return bSucceeded;
+}
+
+bool IWeapon::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x1043d5f0
+{
+	IObject::SerializePersistentData(aArchive);
+	if (m_serializeWorldMatrix)
+	{
+		if (aArchive.IsReading())
+		{
+			TMatrix4 matrix;
+			matrix.Serialize(aArchive);
+			if (matrix.rx.IsZero())
+				matrix.Identity();
+			Mtx_SetWorld(matrix, true);
+		}
+		else
+		{
+			TMatrix4 matrix = Mtx_GetWorld();
+			matrix.Serialize(aArchive);
+		}
+	}
+	return aArchive.errorMessage == 0;
 }
 
 
@@ -1428,6 +1528,17 @@ void IWeapon::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION
 
 
 
+}
+
+void IWeapon::StopAnimation() // FUNCTION: SHH 0x1043dab0
+{
+	if (!m_pMesh)
+	{
+		TGO::UIMessage(TString("%s weapon has no mesh?!?!", *m_name), false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		return;
+	}
+	m_animCurrentlyPlaying = false;
+	m_animIsLooping = false;
 }
 
 
@@ -1563,6 +1674,18 @@ void IWeapon::UnGhost() // FUNCTION: SHH 0x1043e0f0
 	BeginAction(WEAPON_ACTION_GLOW_OFF, 0);
 
 	EndAction(WEAPON_ACTION_UNGHOSTED);
+}
+
+TMatrix4 IWeapon::UpdateHeldPosition(float elapsedTime, bool bApplyNewMatrix) // FUNCTION: SHH 0x1043e140
+{
+	if (m_bWpnPosUpdated)
+		return m_WpnPos;
+
+	m_bWpnPosUpdated = true;
+	TMatrix4 wpnPos(true);
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+		m_components[i]->BeginAction(WEAPON_ACTION_UPDATEHOLD, &wpnPos);
+	return wpnPos;
 }
 
 
