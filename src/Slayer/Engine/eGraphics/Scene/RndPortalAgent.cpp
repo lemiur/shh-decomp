@@ -4014,11 +4014,11 @@ void TRndPortalAgent::Execute() // STUB: SHH 0x1111af30 // The portal hull, sect
 // FUNCTION: SHH 0x1111fb10 ?Init@?$TRndStructPool@UTRndSceneLink@@@@QAEXII@Z
 // FUNCTION: SHH 0x1111fc90 ?Shutdown@?$TRndStructPool@UTRndSceneLink@@@@QAEXXZ
 // FUNCTION: SHH 0x1111fd60 ?New@?$TRndStructPool@UTRndSceneLinkPair@@@@QAEPAUTRndSceneLinkPair@@XZ
-// STUB: SHH 0x1111fe50 ?Free@?$TRndStructPool@UTRndSceneLinkPair@@@@QAEXPAUTRndSceneLinkPair@@@Z // The shared Free body differs in its assertion conditions and expansion.
+// FUNCTION: SHH 0x1111fe50 ?Free@?$TRndStructPool@UTRndSceneLinkPair@@@@QAEXPAUTRndSceneLinkPair@@@Z
 // FUNCTION: SHH 0x11120020 ?Init@?$TRndStructPool@UTRndSceneLinkPair@@@@QAEXII@Z
 // FUNCTION: SHH 0x111201c0 ?Shutdown@?$TRndStructPool@UTRndSceneLinkPair@@@@QAEXXZ
 // FUNCTION: SHH 0x11120290 ?New@?$TRndStructPool@UTRndSceneLinkManager@@@@QAEPAUTRndSceneLinkManager@@XZ
-// STUB: SHH 0x11120370 ?Free@?$TRndStructPool@UTRndSceneLinkManager@@@@QAEXPAUTRndSceneLinkManager@@@Z // The shared Free body differs in its assertion conditions and expansion.
+// FUNCTION: SHH 0x11120370 ?Free@?$TRndStructPool@UTRndSceneLinkManager@@@@QAEXPAUTRndSceneLinkManager@@@Z
 // FUNCTION: SHH 0x11120530 ?Init@?$TRndStructPool@UTRndSceneLinkManager@@@@QAEXII@Z
 // FUNCTION: SHH 0x111206c0 ?Shutdown@?$TRndStructPool@UTRndSceneLinkManager@@@@QAEXXZ
 

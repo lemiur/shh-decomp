@@ -1559,7 +1559,7 @@ bool TRndProjectorLight::GenerateVisibleFrustumGeometry(TRndConvexHull& cameraHu
 // STUB: SHH 0x110ed610 ??0TRndAtlas@@QAE@XZ // The PC body copies two vector temporaries; the shared TVector4 representation must remain an aggregate for existing units.
 // FUNCTION: SHH 0x110ed740 ?Free@?$TRndStructPool@UTRndProjectorLight@@@@QAEXPAUTRndProjectorLight@@@Z
 // FUNCTION: SHH 0x110ed920 ?Init@?$TRndStructPool@UTRndProjectorLight@@@@QAEXII@Z
-// STUB: SHH 0x110edaf0 ?Shutdown@?$TRndStructPool@UTRndProjectorLight@@@@QAEXXZ // The shared pool shutdown emits a different projector element destruction sequence.
+// FUNCTION: SHH 0x110edaf0 ?Shutdown@?$TRndStructPool@UTRndProjectorLight@@@@QAEXXZ
 // FUNCTION: SHH 0x110edbd0 ?Free@?$TRndStructPool@UTRndPixelLight@@@@QAEXPAUTRndPixelLight@@@Z
 // FUNCTION: SHH 0x110eddb0 ?Init@?$TRndStructPool@UTRndPixelLight@@@@QAEXII@Z
 // FUNCTION: SHH 0x110edf80 ?Shutdown@?$TRndStructPool@UTRndPixelLight@@@@QAEXXZ
