@@ -20,7 +20,7 @@ TSurfaceEdgePropertyManager* TSurfaceEdgePropertyManager::m_instance;
 		p->XML_Serialize(f); \
 		return p; \
 	}
-TBaseProperty* TBasePropertyController::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x108b7320 // The special-face allocation branch expands a different constructor chain.
+TBaseProperty* TBasePropertyController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x108b7320
 {
 
 	XML_CREATE_PROPERTY(TBaseProperty, TBaseEdgeProperty, PROPERTY_EDGE_BASE)

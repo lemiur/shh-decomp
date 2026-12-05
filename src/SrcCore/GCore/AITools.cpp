@@ -2137,7 +2137,7 @@ bool TAITools::TargetVisibleFrom(TAI* pAI, const TVector* pvFromPos, const TVect
 	return false; // STUB: body not yet reconstructed
 }
 
-EAIAggressionLevel TAITools::GetAggressionIndex(const TIDString& aggrName) // STUB: SHH 0x10616bb0 // The database lookup inlining reserves one fewer stack slot than retail.
+EAIAggressionLevel TAITools::GetAggressionIndex(const TIDString& aggrName) // FUNCTION: SHH 0x10616bb0
 {
 
 

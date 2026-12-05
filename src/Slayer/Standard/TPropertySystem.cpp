@@ -1602,7 +1602,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100cf640 ??$placement_new@U?$TControllerInterface@HX@@U1@@@YAPAU?$TControllerInterface@HX@@PAXABU0@@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cf660 ??$placement_new@UTPropertyInstanceInfo@@U1@@@YAPAUTPropertyInstanceInfo@@PAXABU0@@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cf680 ??DTString@@QBEPBDXZ // Supporting template or compiler-generated code is pending.
-// STUB: SHH 0x100cf690 ??8TString@@QBE_NABU0@@Z // Supporting template or compiler-generated code is pending.
+// FUNCTION: SHH 0x100cf690 ??8TString@@QBE_NABU0@@Z
 // FUNCTION: SHH 0x100cf6c0 ??0?$TPropertySerializeTemplate@UTProperty_Bool@@_NU?$TPropertyTemplateBase@UTProperty_Bool@@_NUTProperty@@_N@@@@QAE@XZ
 // FUNCTION: SHH 0x100cf6e0 ?ReadArrayHeader@detail@@YAHAAUTArchive@@@Z
 // FUNCTION: SHH 0x100cf770 ?ReadArrayFooter@detail@@YAXAAUTArchive@@@Z // Supporting template or compiler-generated code is pending.
@@ -1692,7 +1692,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100d1760 ?GetListLength@?$TPropertyTemplateBase@UTProperty_DropList@@HUTProperty@@H@@UBEHQAX@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d1780 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_DropList@@HUTProperty@@H@@MAE_NPAXPAUTProperty@@00F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d1810 ?GetListLength@?$TPropertyTemplateBase@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@UBEHQAX@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d1830 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100d1830 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
 // FUNCTION: SHH 0x100d1930 ?GetListLength@?$TPropertyTemplateBase@UTProperty_DropIDList@@HUTProperty@@H@@UBEHQAX@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d1950 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_DropIDList@@HUTProperty@@H@@MAE_NPAXPAUTProperty@@00F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d19e0 ?GetListLength@?$TPropertyTemplateBase@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@UBEHQAX@Z // Property template or concrete property definition is pending.
@@ -1702,9 +1702,9 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100d1c20 ?GetListLength@?$TPropertyTemplateBase@UTProperty_DataDropIDStrList@@UTIDString@@UTProperty@@U2@@@UBEHQAX@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d1c40 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_DataDropIDStrList@@UTIDString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d1d40 ?GetListLength@?$TPropertyTemplateBase@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@UBEHQAX@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d1d60 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100d1d60 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
 // FUNCTION: SHH 0x100d1e60 ?GetListLength@?$TPropertyTemplateBase@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@UBEHQAX@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d1e80 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100d1e80 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
 // FUNCTION: SHH 0x100d1f80 ?GetListLength@?$TPropertyTemplateBase@UTProperty_Flags@@IUTProperty@@I@@UBEHQAX@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d1fa0 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_Flags@@IUTProperty@@I@@MAE_NPAXPAUTProperty@@00F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d2030 ?GetListLength@?$TPropertyTemplateBase@UTProperty_Controller@@U?$TControllerInterface@HX@@UTProperty@@H@@UBEHQAX@Z // Property template or concrete property definition is pending.
@@ -1714,7 +1714,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100d2210 ?GetListLength@?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@UBEHQAX@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d2230 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
 // FUNCTION: SHH 0x100d22d0 ?GetListLength@?$TPropertyTemplateBase@UTProperty_ResourceString@@UTString@@UTProperty_Resource@@U2@@@UBEHQAX@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d22f0 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_ResourceString@@UTString@@UTProperty_Resource@@U2@@@MAE_NPAXPAUTProperty@@00F@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100d22f0 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_ResourceString@@UTString@@UTProperty_Resource@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
 // FUNCTION: SHH 0x100d23f0 ??0TColorModel@@QAE@ABU0@@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100d2420 ?Back@?$TArray@UTPropertyInstanceInfo@@@@QAEAAUTPropertyInstanceInfo@@XZ // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100d2430 ?IsEmpty@?$TArray@PBD@@QBE_NXZ // Container instantiation or its optimized code shape is pending.
@@ -2250,7 +2250,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100dd120 ?GetList@?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@MBEAAU?$TArray@UTString@@@@QAX@Z
 // FUNCTION: SHH 0x100dd170 ??$rtti_cast@UTProperty_String@@@@YAPAUTProperty_String@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x100dd1b0 ?GetListLength@?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@UBEHQAX@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100dd1d0 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100dd1d0 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
 // FUNCTION: SHH 0x100dd2d0 ?GetData@?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@MBEAAUTString@@QAXF@Z
 // FUNCTION: SHH 0x100dd350 ??_ETProperty_String@@UAEPAXI@Z
 // FUNCTION: SHH 0x100dd380 ??1TProperty_LongString@@UAE@XZ
@@ -2269,7 +2269,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100dd8c0 ?GetList@?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@MBEAAU?$TArray@UTString@@@@QAX@Z
 // FUNCTION: SHH 0x100dd910 ??$rtti_cast@UTProperty_LongString@@@@YAPAUTProperty_LongString@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x100dd950 ?GetListLength@?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@UBEHQAX@Z // Property template or concrete property definition is pending.
-// STUB: SHH 0x100dd970 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z // Property template or concrete property definition is pending.
+// FUNCTION: SHH 0x100dd970 ?IsEqualItem@?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
 // FUNCTION: SHH 0x100dda70 ?GetData@?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@MBEAAUTString@@QAXF@Z
 // FUNCTION: SHH 0x100ddaf0 ??_GTProperty_LongString@@UAEPAXI@Z
 // FUNCTION: SHH 0x100ddb20 ??1TProperty_IDString@@UAE@XZ

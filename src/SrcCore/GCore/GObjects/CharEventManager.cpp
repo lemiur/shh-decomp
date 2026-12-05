@@ -192,7 +192,7 @@ bool TCharEventTreeSerializer::SerializeTreesToXML() // FUNCTION: SHH 0x107157c0
 
 
 
-bool TCharEventTreeSerializer::SerializeTreeToXML(const TString& fileName) // STUB: SHH 0x107158f0 // The inline string comparison and returned name use different stack slots.
+bool TCharEventTreeSerializer::SerializeTreeToXML(const TString& fileName) // FUNCTION: SHH 0x107158f0
 {
 	for (int i = m_treeCache.Length() - 1; i >= 0; --i)
 	{

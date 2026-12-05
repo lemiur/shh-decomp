@@ -126,7 +126,7 @@ void TOption::ResetDefault() // FUNCTION: SHH 0x10ca1730
 	m_strDefault = GetDataValue();
 }
 
-bool TOption::IsSameAsDefault() const // STUB: SHH 0x10ca17a0 // Recover comparison temporary lifetimes and cleanup.
+bool TOption::IsSameAsDefault() const // FUNCTION: SHH 0x10ca17a0
 {
 	bool bSame = GetDataValue() == GetDefault();
 	return bSame;

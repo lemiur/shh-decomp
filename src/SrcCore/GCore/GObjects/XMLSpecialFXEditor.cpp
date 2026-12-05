@@ -1195,7 +1195,7 @@ TSpecialFXGroupDbgDisplay::TSpecialFXGroupDbgDisplay(TInteractiveConsoleDebugDis
 	SetCollapsable(true);
 }
 
-void TSpecialFXMainGroupDbgDisplay::SetColorForOtherGroup(bool triggerable, const TString& groupName, const TColor& color) // STUB: SHH 0x1080fdb0 // Verify the temporary name allocation and array accessor slots.
+void TSpecialFXMainGroupDbgDisplay::SetColorForOtherGroup(bool triggerable, const TString& groupName, const TColor& color) // FUNCTION: SHH 0x1080fdb0
 {
 	if (m_dpElements[0]->GetText() == TString("Triggerable"))
 	{

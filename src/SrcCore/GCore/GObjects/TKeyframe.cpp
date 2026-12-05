@@ -509,7 +509,7 @@ template void TArray<TKeyData>::MoveToNewBuffer();
 template void TArray<TKeyData>::SetAllocLength(int);
 // FUNCTION: SHH 0x1032c8d0 ?Allocate@?$TArray@UTKeyData@@@@CAPAUTKeyData@@H@Z
 template TKeyData* TArray<TKeyData>::Allocate(int);
-// STUB: SHH 0x1032c920 ??$MoveBackwards@PAUTKeyData@@PAU1@@opt@@YAXPAUTKeyData@@00@Z // Verify non-POD backward movement.
+// FUNCTION: SHH 0x1032c920 ??$MoveBackwards@PAUTKeyData@@PAU1@@opt@@YAXPAUTKeyData@@00@Z
 template void opt::MoveBackwards<TKeyData*, TKeyData*>(TKeyData*, TKeyData*, TKeyData*);
 // FUNCTION: SHH 0x1032c980 ??$placement_new@UTKeyData@@U1@@@YAPAUTKeyData@@PAXABU0@@Z // Verify how the record's copy constructor expands.
 template TKeyData* placement_new<TKeyData, TKeyData>(void*, const TKeyData&);

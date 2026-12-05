@@ -6200,7 +6200,7 @@ const char* IInteractiveMesh::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x103a
 	return "interactivemesh";
 }
 
-int IInteractiveMesh::SlayEd_Tick(float fElapsed) // STUB: SHH 0x103a6740 // The editor tick calls agree, but the retail frame reserves 0x1C bytes.
+int IInteractiveMesh::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x103a6740
 {
 	if (Mtx_GetWorld() != m_lastWorld)
 	{

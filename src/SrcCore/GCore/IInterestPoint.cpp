@@ -51,7 +51,7 @@ void IInterestPoint::HandleUseComplete(TAI* pAI) // FUNCTION: SHH 0x106c4f30
 	Parent::HandleUseComplete(pAI);
 }
 
-void IInterestPoint::Prop_Serialize() // STUB: SHH 0x106c4f50 // Resolve the retail property serializer frame.
+void IInterestPoint::Prop_Serialize() // FUNCTION: SHH 0x106c4f50
 {
 	Parent::Prop_Serialize();
 	const TArray<TIDString>& types = TAIDatabaseMgr::GetInstance()->GetConstantsRecord()->GetInterestPointTypes();

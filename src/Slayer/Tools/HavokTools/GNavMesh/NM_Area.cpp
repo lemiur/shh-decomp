@@ -636,7 +636,7 @@ void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVe
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x108a1090 ??1TNMFaceSector@@QAE@XZ // The destructor calls the shared member cleanup with different code.
 // FUNCTION: SHH 0x108a1840 ??1TNMEdgeAtr@@QAE@XZ
-// STUB: SHH 0x108a2f00 ??_E?$TArray@UTBoundBox@@@@UAEPAXI@Z // The deleting destructor differs in its cleanup sequence.
+// FUNCTION: SHH 0x108a2f00 ??_E?$TArray@UTBoundBox@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x108a2f40 ??0TNMFace@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x108a3070 ??0TNMFaceAtr@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x108a31b0 ??0TNMEdgeAtr@@QAE@ABU0@@Z
@@ -662,10 +662,10 @@ void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVe
 // FUNCTION: SHH 0x108a1980 ??0TNMFace@@QAE@XZ
 // FUNCTION: SHH 0x108a1af0 ??1TNMFace@@QAE@XZ
 // FUNCTION: SHH 0x108a1b10 ?Contains@?$TArray@G@@QBE_NABG@Z
-// STUB: SHH 0x108a1b70 ??1?$TArray@UTBoundBox@@@@UAE@XZ // The shared array emits different heap cleanup or unwind referents.
-// STUB: SHH 0x108a1c60 ?Reset@?$TArray@UTBoundBox@@@@QAEXXZ // The shared array emits different heap cleanup or unwind referents.
+// FUNCTION: SHH 0x108a1b70 ??1?$TArray@UTBoundBox@@@@UAE@XZ
+// FUNCTION: SHH 0x108a1c60 ?Reset@?$TArray@UTBoundBox@@@@QAEXXZ
 // FUNCTION: SHH 0x108a1d10 ?OnHeapSwitch@?$TArray@UTBoundBox@@@@UAEXXZ
-// STUB: SHH 0x108a1d50 ?OnHeapReset@?$TArray@UTBoundBox@@@@UAEXXZ // The shared array emits different heap cleanup or unwind referents.
+// FUNCTION: SHH 0x108a1d50 ?OnHeapReset@?$TArray@UTBoundBox@@@@UAEXXZ
 // FUNCTION: SHH 0x108a1e10 ?SetLength@?$TArray@UTBoundBox@@@@QAEXHABUTBoundBox@@@Z
 // FUNCTION: SHH 0x108a1f50 ?Add@?$TArray@UTBoundBox@@@@QAEHABUTBoundBox@@@Z
 // FUNCTION: SHH 0x108a2150 ?Remove@?$TArray@UTBoundBox@@@@QAE_NH@Z
@@ -680,9 +680,9 @@ void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVe
 // FUNCTION: SHH 0x108a2d40 ?Add@?$TArray@U?$TArray@G@@@@QAEHABU?$TArray@G@@@Z // The shared array emits different element construction and insertion code.
 // FUNCTION: SHH 0x108a3230 ??0?$TArray@G@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x108a3300 ?At@?$TArray@UTBoundBox@@@@QAEAAUTBoundBox@@H@Z
-// STUB: SHH 0x108a33f0 ?Erase@?$TArray@UTBoundBox@@@@QAEXPAUTBoundBox@@0@Z // The shared array emits different element removal and move code.
+// FUNCTION: SHH 0x108a33f0 ?Erase@?$TArray@UTBoundBox@@@@QAEXPAUTBoundBox@@0@Z
 // FUNCTION: SHH 0x108a34f0 ?Expand@?$TArray@UTBoundBox@@@@AAEXH@Z
-// STUB: SHH 0x108a3590 ?MoveToNewBuffer@?$TArray@UTBoundBox@@@@AAEXXZ // The shared array buffer migration emits different copy and release code.
+// FUNCTION: SHH 0x108a3590 ?MoveToNewBuffer@?$TArray@UTBoundBox@@@@AAEXXZ
 // FUNCTION: SHH 0x108a3660 ?At@?$TArray@UTNMFaceSector@@@@QAEAAUTNMFaceSector@@H@Z
 // FUNCTION: SHH 0x108a3750 ?Erase@?$TArray@UTNMFaceSector@@@@QAEXPAUTNMFaceSector@@0@Z // The shared array emits different element removal and move code.
 // FUNCTION: SHH 0x108a3830 ?Expand@?$TArray@UTNMFaceSector@@@@AAEXH@Z
@@ -708,7 +708,7 @@ void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVe
 // FUNCTION: SHH 0x108a4640 ?At@?$TArray@UTSurfaceOptions@@@@QAEAAUTSurfaceOptions@@H@Z
 // FUNCTION: SHH 0x108a4740 ?At@?$TArray@UTEdgeOptions@@@@QAEAAUTEdgeOptions@@H@Z
 // FUNCTION: SHH 0x108a4830 ??4?$TArray@G@@QAEAAU0@ABU0@@Z // The shared array assignment emits different element copy or cleanup code.
-// STUB: SHH 0x108a4910 ?SetAllocLength@?$TArray@UTBoundBox@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
+// FUNCTION: SHH 0x108a4910 ?SetAllocLength@?$TArray@UTBoundBox@@@@QAEXH@Z
 // FUNCTION: SHH 0x108a4b00 ?Allocate@?$TArray@UTBoundBox@@@@CAPAUTBoundBox@@H@Z
 // FUNCTION: SHH 0x108a4b50 ?SetAllocLength@?$TArray@UTNMFaceSector@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
 // FUNCTION: SHH 0x108a4cc0 ?Allocate@?$TArray@UTNMFaceSector@@@@CAPAUTNMFaceSector@@H@Z

@@ -624,7 +624,7 @@ void TLookAtTargetTracker::RemoveAllMatchingTarget(TObjectTrackingInfo& TargetTo
 // FUNCTION: SHH 0x10df40f0 ??4TObjectTrackingInfo@@QAEAAU0@ABU0@@Z
 // STUB: SHH 0x10df36e0 // Pending the inline self-target and visibility helpers.
 // STUB: SHH 0x10df38d0 // Pending the TArray::Insert element overload.
-// STUB: SHH 0x10df4020 // Shared opt::MoveBackwardsOpt decrements last before where; retail decrements where first.
+// FUNCTION: SHH 0x10df4020
 template void opt::MoveBackwards(TObjectTrackingInfo*, TObjectTrackingInfo*, TObjectTrackingInfo*);
 // FUNCTION: SHH 0x10df4400 // Pending the nontrivial record copy instantiation.
 // FUNCTION: SHH 0x10df44c0 // Pending the nontrivial record move instantiation.

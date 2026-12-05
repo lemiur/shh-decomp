@@ -87,7 +87,7 @@ void TAINavigationMgr_NavMesh::Initialize(TAI* pAI) // FUNCTION: SHH 0x106a07a0
 	UpdateConstants();
 }
 
-void TAINavigationMgr_NavMesh::UpdateConstants() // STUB: SHH 0x106a07c0 (retail reserves four more stack bytes)
+void TAINavigationMgr_NavMesh::UpdateConstants() // FUNCTION: SHH 0x106a07c0 (retail reserves four more stack bytes)
 {
 	TAIDB_ConstantsRecord* pConstants = TAIDatabaseMgr::GetInstance()->GetConstantsRecord();
 	// Retail retains the constants record in an unused local.
@@ -1162,7 +1162,7 @@ template void TArray<TAIPathNode>::Erase(TAIPathNode*, TAIPathNode*);
 
 
 
-void TAINavigationMgr_NavMesh::HeatPath(TAIPath& path) // STUB: SHH 0x106a3a70 // Retail reserves 4 more frame bytes above the length temporary; the instructions match.
+void TAINavigationMgr_NavMesh::HeatPath(TAIPath& path) // FUNCTION: SHH 0x106a3a70
 {
 	float fHeat = TAIDatabaseMgr::GetInstance()->GetConstantsRecord()->fPathHeatInitial;
 	for (unsigned int i = 0; i < path.dPathNodes.Length(); ++i)

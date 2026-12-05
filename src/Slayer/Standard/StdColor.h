@@ -332,7 +332,7 @@ inline void TRGB::Clamp() // FUNCTION: SHH 0x100f4c10
 		b = 0.0f;
 }
 
-inline TRGB& TRGB::operator*=(float fMul) // STUB: SHH 0x10e5bd30
+inline TRGB& TRGB::operator*=(float fMul) // FUNCTION: SHH 0x10e5bd30
 {
 	r *= fMul;
 	g *= fMul;

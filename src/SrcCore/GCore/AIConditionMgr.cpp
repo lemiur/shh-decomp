@@ -273,14 +273,14 @@ bool TAIConditionMgr::EvaluateCondition_Float(TAI* pAI, const TAIConditionProps*
 
 
 
-TAIConditionBase* TAIConditionMgr::FindCondition(const TIDString& conditionName) // STUB: SHH 0x10621d00
+TAIConditionBase* TAIConditionMgr::FindCondition(const TIDString& conditionName) // FUNCTION: SHH 0x10621d00
 {
 	TAIConditionBase* pCondition = 0;
 	m_dRegisteredConditions.Get((unsigned int)conditionName.ToUlong(), pCondition);
 	return pCondition;
 }
 
-TAIConditionBase* TAIConditionMgr::FindCondition(unsigned int conditionID) // STUB: SHH 0x10621d60
+TAIConditionBase* TAIConditionMgr::FindCondition(unsigned int conditionID) // FUNCTION: SHH 0x10621d60
 {
 	TAIConditionBase* pCondition = 0;
 	m_dRegisteredConditions.Get(conditionID, pCondition);

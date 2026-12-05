@@ -215,5 +215,5 @@ bool scripting::TScriptCharacter::Phys_IsActive() // FUNCTION: SHH 0x105c8de0
 // FUNCTION: SHH 0x105c9ae0 ?SetAllocLength@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@QAEXH@Z
 // FUNCTION: SHH 0x105c9c50 ?Allocate@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@CAPAUTRule_WallSplat@TCharScript_Navigation@@H@Z
 // FUNCTION: SHH 0x105c9ca0 ??$UninitializedCopy@PAUTRule_WallSplat@TCharScript_Navigation@@PAU12@@opt@@YAXPAUTRule_WallSplat@TCharScript_Navigation@@00@Z
-// STUB: SHH 0x105c9d60 ??$MoveBackwardsOpt@PAUTRule_WallSplat@TCharScript_Navigation@@PAU12@@detail@opt@@YAXPAUTRule_WallSplat@TCharScript_Navigation@@00U?$IsPODTag@$0A@@01@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x105c9d60 ??$MoveBackwardsOpt@PAUTRule_WallSplat@TCharScript_Navigation@@PAU12@@detail@opt@@YAXPAUTRule_WallSplat@TCharScript_Navigation@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x105c9e30 ??$MoveOpt@PAUTRule_WallSplat@TCharScript_Navigation@@PAU12@@detail@opt@@YAXPAUTRule_WallSplat@TCharScript_Navigation@@00U?$IsPODTag@$0A@@01@@Z

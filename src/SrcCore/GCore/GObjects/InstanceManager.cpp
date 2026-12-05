@@ -2042,7 +2042,7 @@ template void TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProper
 template TArray<TGMMeshSpec>& TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::GetList(void* const)const ;
 // FUNCTION: SHH 0x1031b000 ?GetData@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@MBEAAUTGMMeshSpec@@QAXF@Z
 template TGMMeshSpec& TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::GetData(void* const, short)const ;
-// STUB: SHH 0x1031b0c0 ?IsEqualItem@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@MAE_NPAXPAUTProperty@@00F@Z
+// FUNCTION: SHH 0x1031b0c0 ?IsEqualItem@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@MAE_NPAXPAUTProperty@@00F@Z
 template bool TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::IsEqualItem(void*, TProperty*, void*, void*, short);
 // FUNCTION: SHH 0x1031b420 ?NewProperty@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UBEPAUTProperty@@XZ
 template TProperty* TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::NewProperty()const ;
@@ -2082,7 +2082,7 @@ template void TPropertyTemplateBase<TInstanceProperty_Component, TString, TPrope
 template TArray<TString>& TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::GetList(void* const)const ;
 // FUNCTION: SHH 0x1031c070 ?GetData@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@MBEAAUTString@@QAXF@Z
 template TString& TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::GetData(void* const, short)const ;
-// STUB: SHH 0x1031c130 ?IsEqualItem@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
+// FUNCTION: SHH 0x1031c130 ?IsEqualItem@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
 template bool TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::IsEqualItem(void*, TProperty*, void*, void*, short);
 // FUNCTION: SHH 0x1031e330 ?Insert@?$THash@PAUTScriptDef@@@@QAE_NIPAUTScriptDef@@@Z
 template bool THash<TScriptDef*>::Insert(unsigned int, TScriptDef*);

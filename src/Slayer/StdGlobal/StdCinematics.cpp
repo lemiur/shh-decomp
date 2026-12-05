@@ -608,7 +608,7 @@ template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::InsertAtInd
 // FUNCTION: SHH 0x10eefe40 ?Add@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@QAEHABQAUTCinematicObject@TAnimatedCinematicData@@@Z
 // FUNCTION: SHH 0x10eeffa0 ??$ClearAndDelete@U?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@@@YAXAAU?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@@Z
 // FUNCTION: SHH 0x10ef01e0 ?Insert@?$TArray@UTString@@@@QAEPAUTString@@PAU2@ABU2@@Z
-// STUB: SHH 0x10ef04a0 ?Insert@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEPAU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@PAU2@ABU2@@Z // The shared pointer-position TArray::Insert overload still needs its definition.
+// FUNCTION: SHH 0x10ef04a0 ?Insert@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEPAU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@PAU2@ABU2@@Z
 // FUNCTION: SHH 0x10ef0770 ?Reset@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXXZ
 // FUNCTION: SHH 0x10ef0840 ?At@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEAAUTInitialTransform@TAnimatedCinematicData@@H@Z
 // STUB: SHH 0x10ef0930 ?Insert@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEPAUTInitialTransform@TAnimatedCinematicData@@PAU23@ABU23@@Z // The shared pointer-position TArray::Insert overload still needs its definition.
@@ -631,7 +631,7 @@ template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::InsertAtInd
 // FUNCTION: SHH 0x10ef1930 ?Allocate@?$TArray@UTShot@TAnimatedCinematicData@@@@CAPAUTShot@TAnimatedCinematicData@@H@Z
 // FUNCTION: SHH 0x10ef1980 ?SetAllocLength@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@QAEXH@Z
 // FUNCTION: SHH 0x10ef1b30 ?Allocate@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@CAPAPAUTCinematicObject@TAnimatedCinematicData@@H@Z
-// STUB: SHH 0x10ef1b80 ??$MoveBackwardsOpt@PAUTString@@PAU1@@detail@opt@@YAXPAUTString@@00U?$IsPODTag@$0A@@01@@Z // The backward-move instance is emitted by the missing pointer-position Insert overload.
+// FUNCTION: SHH 0x10ef1b80 ??$MoveBackwardsOpt@PAUTString@@PAU1@@detail@opt@@YAXPAUTString@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10ef1c40 ??$Move@PAUTInitialTransform@TAnimatedCinematicData@@PAU12@@opt@@YAXPAUTInitialTransform@TAnimatedCinematicData@@00@Z
 // FUNCTION: SHH 0x10ef1d00 ?Erase@?$TArray@UTShot@TAnimatedCinematicData@@@@QAEXPAUTShot@TAnimatedCinematicData@@0@Z
 // FUNCTION: SHH 0x10ef1e00 ?Erase@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@QAEXPAPAUTCinematicObject@TAnimatedCinematicData@@0@Z

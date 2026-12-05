@@ -529,7 +529,7 @@ void TAI::UpdateOrientationPlane() // FUNCTION: SHH 0x10600ee0
 
 
 
-void TAI::UpdateConfidence(float fElapsed) // STUB: SHH 0x10600fd0 // Needs MClamp(float) as MathMin(MathMax(value, min), max) (StdMathTrig.h); a probe of that shape fixes the slot order, 4 frame bytes still short.
+void TAI::UpdateConfidence(float fElapsed) // FUNCTION: SHH 0x10600fd0
 {
 	int nAggression = GetBrain()->Get_AggressionLevel();
 	float fConfidence = GetBrain()->Get_Confidence();

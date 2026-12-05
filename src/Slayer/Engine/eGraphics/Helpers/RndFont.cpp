@@ -889,7 +889,7 @@ bool TRndFont::DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const c
 
 // STUB: SHH 0x10fe3df0 // The owning call site for the iterator insertion path is unrecovered. (no PDB evidence: ??4?$insert_iterator@U?$TArray@UTUnicodeMapRec@?A0x504ec43a@@@@@Std@@QAEAAV01@ABUTUnicodeMapRec@?A0x504ec43a@@@Z)
 
-// STUB: SHH 0x10fe3e40 // The owning call site for the iterator insertion path is unrecovered. (no PDB evidence: ?Insert@?$TArray@UTUnicodeMapRec@?A0x504ec43a@@@@QAEPAUTUnicodeMapRec@?A0x504ec43a@@PAU23@ABU23@@Z)
+// FUNCTION: SHH 0x10fe3e40
 
 // FUNCTION: SHH 0x10fe4110 (no PDB evidence: ??$_Unguarded_partition@PAUTUnicodeMapRec@?A0x504ec43a@@@std@@YA?AU?$pair@PAUTUnicodeMapRec@?A0x504ec43a@@PAU12@@0@PAUTUnicodeMapRec@?A0x504ec43a@@0@Z)
 

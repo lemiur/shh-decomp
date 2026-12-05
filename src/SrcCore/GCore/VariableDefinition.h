@@ -83,7 +83,7 @@ struct TXMLVariableList
 
 
 
-inline void TXMLVariableList::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1025ab70 // The formatter call agrees with retail and the caller frame still differs.
+inline void TXMLVariableList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1025ab70
 {
 	f.XML_ElementList("Variable", m_dVariables, INT_MAX);
 }

@@ -149,7 +149,7 @@ unsigned int TAIAStarMap2D::GetAStarFlags(unsigned int nodeID) // FUNCTION: SHH 
 
 
 
-TAIAStarNode2D* TAIAStarMap2D::GetNodeByID(unsigned int nodeID) // STUB: SHH 0x105d7d10
+TAIAStarNode2D* TAIAStarMap2D::GetNodeByID(unsigned int nodeID) // FUNCTION: SHH 0x105d7d10
 {
 	TNode* pNodeDescriptor;
 	if (m_dNodes.Get(nodeID, pNodeDescriptor))

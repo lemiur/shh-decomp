@@ -261,7 +261,7 @@ TNMEdge* TNavMesh::GetEdge(const TNMEdgeLocater& areaedge) // STUB: SHH 0x108a73
 }
 
 
-TNMEdgeAtr* TNavMesh::GetEdgeAttribute(const TNMEdgeLocater& areaedge) // STUB: SHH 0x108a7400 // The TNMArea::GetEdgeAttribute call has a smaller caller frame.
+TNMEdgeAtr* TNavMesh::GetEdgeAttribute(const TNMEdgeLocater& areaedge) // FUNCTION: SHH 0x108a7400
 {
 	if (!areaedge.IsValid())
 		return 0;
@@ -822,7 +822,7 @@ void TNavMesh::SaveToArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x108aa290 ??1TNavFlags@@QAE@XZ
 // FUNCTION: SHH 0x108aa2b0 ??1TNavMesh@@QAE@XZ
 // FUNCTION: SHH 0x108aa350 ??0TNMArea@@QAE@XZ
-// STUB: SHH 0x108aa4e0 ??1TNMArea@@QAE@XZ // The generated destructor differs in cleanup or unwind code.
+// FUNCTION: SHH 0x108aa4e0 ??1TNMArea@@QAE@XZ
 // FUNCTION: SHH 0x108acbd0 ??_E?$TArray@UTNMFaceSector@@@@UAEPAXI@Z // The deleting destructor differs in its cleanup sequence.
 // FUNCTION: SHH 0x108acc10 ??_G?$TArray@UTNMEdge@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x108acc50 ??_E?$TArray@UTNMFace@@@@UAEPAXI@Z
@@ -916,7 +916,7 @@ void TNavMesh::SaveToArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x108ae7c0 ?SetAllocLength@?$TArray@UTNMArea@@@@QAEXH@Z
 // FUNCTION: SHH 0x108ae980 ?Allocate@?$TArray@UTNMArea@@@@CAPAUTNMArea@@H@Z
 // FUNCTION: SHH 0x108ae9d0 ??$UninitializedCopy@PAUTNMArea@@PAU1@@opt@@YAXPAUTNMArea@@00@Z
-// STUB: SHH 0x108aec00 ??4?$TArray@UTBoundBox@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
+// FUNCTION: SHH 0x108aec00 ??4?$TArray@UTBoundBox@@@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x108aece0 ??$Add@PBUTBoundBox@@@?$TArray@UTBoundBox@@@@QAEXPBUTBoundBox@@0@Z
 // FUNCTION: SHH 0x108aed20 ??4?$TArray@UTNMFaceSector@@@@QAEAAU0@ABU0@@Z // The assignment differs in its array copy and temporary expansion.
 // FUNCTION: SHH 0x108aee00 ??$Add@PBUTNMFaceSector@@@?$TArray@UTNMFaceSector@@@@QAEXPBUTNMFaceSector@@0@Z

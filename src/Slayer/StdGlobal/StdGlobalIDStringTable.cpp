@@ -668,7 +668,7 @@ int TStringTable_Implementation::LoadLanguageTable(const char* pszFile, int tabl
 
 
 
-TStringTable_Implementation::~TStringTable_Implementation() // STUB: SHH 0x10ef36e0 // Instructions equal; the frame is 4 bytes larger (the inlined TNameTable delete)
+TStringTable_Implementation::~TStringTable_Implementation() // FUNCTION: SHH 0x10ef36e0
 {
 	for (int i = 0, end = m_NameTables.Length(); i < end; ++i)
 		delete m_NameTables[i];
@@ -863,16 +863,16 @@ template char* TArray<char>::Allocate(int);
 // FUNCTION: SHH 0x10ef6510 ?OnHeapReset@?$TArray@UTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@@@UAEXXZ
 // FUNCTION: SHH 0x10ef65e0 ?Add@?$TArray@UTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@@@QAEHABUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@@Z
 // FUNCTION: SHH 0x10ef67a0 ??0?$TArray@D@@QAE@XZ
-// STUB: SHH 0x10ef6820 ??1?$TArray@D@@UAE@XZ // The shared container or sequence-helper expansion differs in this specialization.
+// FUNCTION: SHH 0x10ef6820 ??1?$TArray@D@@UAE@XZ
 // FUNCTION: SHH 0x10ef6910 ?OnHeapSwitch@?$TArray@D@@UAEXXZ
-// STUB: SHH 0x10ef6950 ?OnHeapReset@?$TArray@D@@UAEXXZ // The shared container or sequence-helper expansion differs in this specialization.
+// FUNCTION: SHH 0x10ef6950 ?OnHeapReset@?$TArray@D@@UAEXXZ
 // FUNCTION: SHH 0x10ef6a00 ?SetLength@?$TArray@D@@QAEXHABD@Z
 // FUNCTION: SHH 0x10ef6af0 ?Add@?$TArray@D@@QAEHABD@Z
 // FUNCTION: SHH 0x10ef6c20 ??_E?$TArray@UTRecord@TTextTable@localization@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ef6c60 ??_E?$TArray@PAUTNameTable@TStringTable_Implementation@?A0x04dfec78@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ef6ca0 ??_G?$TArray@PAUTTextTable@localization@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ef6ce0 ??_G?$TArray@UTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@@@UAEPAXI@Z
-// STUB: SHH 0x10ef6d20 ??_G?$TArray@D@@UAEPAXI@Z // The shared container or sequence-helper expansion differs in this specialization.
+// FUNCTION: SHH 0x10ef6d20 ??_G?$TArray@D@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ef6d60 ?At@?$TArray@UTRecord@TTextTable@localization@@@@QAEAAUTRecord@TTextTable@localization@@H@Z
 // FUNCTION: SHH 0x10ef6e50 ?At@?$TArray@UTRecord@TTextTable@localization@@@@QBEABUTRecord@TTextTable@localization@@H@Z
 // FUNCTION: SHH 0x10ef6f40 ?Erase@?$TArray@UTRecord@TTextTable@localization@@@@QAEXPAUTRecord@TTextTable@localization@@0@Z
@@ -896,9 +896,9 @@ template char* TArray<char>::Allocate(int);
 // FUNCTION: SHH 0x10ef7e00 ??$Destroy@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@@opt@@YAXPAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@0@Z
 // FUNCTION: SHH 0x10ef7e60 ?At@?$TArray@D@@QAEAADH@Z
 // FUNCTION: SHH 0x10ef7f50 ?At@?$TArray@D@@QBEABDH@Z
-// STUB: SHH 0x10ef8040 ?Erase@?$TArray@D@@QAEXPAD0@Z // The shared container or sequence-helper expansion differs in this specialization.
+// FUNCTION: SHH 0x10ef8040 ?Erase@?$TArray@D@@QAEXPAD0@Z
 // FUNCTION: SHH 0x10ef8110 ?Expand@?$TArray@D@@AAEXH@Z
-// STUB: SHH 0x10ef81b0 ?MoveToNewBuffer@?$TArray@D@@AAEXXZ // The shared container or sequence-helper expansion differs in this specialization.
+// FUNCTION: SHH 0x10ef81b0 ?MoveToNewBuffer@?$TArray@D@@AAEXXZ
 // STUB: SHH 0x10ef8260 ??$_Sort@PAUTRecord@TTextTable@localization@@H@std@@YAXPAUTRecord@TTextTable@localization@@0H@Z // The original sort or lookup caller must emit this standard-library instantiation.
 // FUNCTION: SHH 0x10ef83d0 ?SetAllocLength@?$TArray@PAUTNameTable@TStringTable_Implementation@?A0x04dfec78@@@@QAEXH@Z
 // FUNCTION: SHH 0x10ef8580 ?Allocate@?$TArray@PAUTNameTable@TStringTable_Implementation@?A0x04dfec78@@@@CAPAPAUTNameTable@TStringTable_Implementation@?A0x04dfec78@@H@Z
@@ -907,7 +907,7 @@ template char* TArray<char>::Allocate(int);
 // FUNCTION: SHH 0x10ef87d0 ?Erase@?$TArray@UTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@@@QAEXPAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@0@Z
 // FUNCTION: SHH 0x10ef88c0 ?Allocate@?$TArray@UTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@@@CAPAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@H@Z
 // FUNCTION: SHH 0x10ef8910 ??$Move@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@PAU1234@@opt@@YAXPAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@00@Z
-// STUB: SHH 0x10ef89d0 ?SetAllocLength@?$TArray@D@@QAEXH@Z // The shared container or sequence-helper expansion differs in this specialization.
+// FUNCTION: SHH 0x10ef89d0 ?SetAllocLength@?$TArray@D@@QAEXH@Z
 // FUNCTION: SHH 0x10ef8b70 ?Allocate@?$TArray@D@@CAPADH@Z
 // STUB: SHH 0x10ef8bc0 ??$_Sort@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@H@std@@YAXPAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@0H@Z // The standard-library sort or lookup instantiation expands differently.
 // FUNCTION: SHH 0x10ef8d10 ??$_Lower_bound@PBUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@U1234@H@std@@YAPBUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@PBU1234@0ABU1234@PAH@Z

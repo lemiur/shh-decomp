@@ -873,7 +873,7 @@ void TLensFlare::CalculateOffsets() // FUNCTION: SHH 0x10730070
 
 
 
-void TLensFlare::UpdatePosition(const TMatrix4& tmMatrix) // STUB: SHH 0x10731310 // The matrix update is structurally correct but the copy uses a smaller frame.
+void TLensFlare::UpdatePosition(const TMatrix4& tmMatrix) // FUNCTION: SHH 0x10731310
 {
 	if (m_tmMatrix != tmMatrix)
 	{

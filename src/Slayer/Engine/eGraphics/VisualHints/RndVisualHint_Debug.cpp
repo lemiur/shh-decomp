@@ -5,7 +5,7 @@
 
 // GLOBAL: SHH 0x11e5b1cc
 TResource<TRndTexture> TRndVisualHintP_Debug::m_pWhiteTexture;
-TRndVisualHintP_Debug::TRndVisualHintP_Debug() // STUB: SHH 0x1115b610 // The constructor requires the original inline base constructor and its virtual-table access layout.
+TRndVisualHintP_Debug::TRndVisualHintP_Debug() // FUNCTION: SHH 0x1115b610
 {
 	// The base vtable uses protected overrides in retail.
 	m_lifespan = RND_VISUALHINTLIFE_PERSISTENT;
@@ -15,7 +15,7 @@ TRndVisualHintP_Debug::TRndVisualHintP_Debug() // STUB: SHH 0x1115b610 // The co
 	m_NoLight = false;
 }
 
-TRndVisualHintP_Debug::~TRndVisualHintP_Debug() // STUB: SHH 0x1115b680 // The destructor requires the original inline base destructor and its virtual-table access layout.
+TRndVisualHintP_Debug::~TRndVisualHintP_Debug() // FUNCTION: SHH 0x1115b680
 {
 	// The inline base destructor would emit a vtable with the shared header's public signatures.
 }

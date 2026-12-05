@@ -55,7 +55,7 @@ void TVariableSystem::Destroy() // FUNCTION: SHH 0x102575f0
 	ClearAllVariables();
 }
 
-void TVariableSystem::ClearAllVariables() // STUB: SHH 0x10257610 // Character-map deletion and loop layout still need byte verification.
+void TVariableSystem::ClearAllVariables() // FUNCTION: SHH 0x10257610
 {
 
 	m_dVariableDefinitions.Clear();
@@ -332,7 +332,7 @@ bool TVariableSystem::GetVariableDefinition(unsigned __int64 idString, TVariable
 
 
 
-void TVariableSystem::CreateCharacterVariableMap(unsigned int hCharacter) // STUB: SHH 0x102582f0 // The shared map Get expands here and retail calls it.
+void TVariableSystem::CreateCharacterVariableMap(unsigned int hCharacter) // FUNCTION: SHH 0x102582f0
 {
 	TMap<unsigned __int64, TVariableDefinition>* pCharacterVars = 0;
 	bool bExists = m_dCharacterVariables.Get(hCharacter, pCharacterVars);

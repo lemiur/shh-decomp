@@ -18,7 +18,7 @@ struct TAIDB_AttributeSetRecordSHV : public TAIDB_AttributeSetRecord
 		m_DataSHV = static_cast<const TAIDB_AttributeSetRecordSHV&>(record).m_DataSHV;
 	}
 
-	virtual void XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10dee7a0
+	virtual void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10dee7a0
 	{
 		Parent::XML_Serialize(f);
 		f.XML_ChildValue("FlyingCharacter", m_DataSHV.m_bFlyingCharacter);
@@ -46,7 +46,7 @@ struct TAIDB_ConstantsRecordSHV : public TAIDB_ConstantsRecord
 	{
 	}
 
-	virtual void XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10dee840
+	virtual void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10dee840
 	{
 		Parent::XML_Serialize(f);
 		f.XML_ChildValue("EnemyVisiblePositionIterations", m_nIterationsForEnemyVisiblePosition);

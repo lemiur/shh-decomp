@@ -14,7 +14,7 @@ void TRndVisualHintManager::Init() // FUNCTION: SHH 0x11159f70
 		s_bIsValid[i] = 0;
 	}
 }
-void TRndVisualHintManager::Clean() // STUB: SHH 0x11159fb0 // Queue cleanup reserves a different stack slot for the expanded helper.
+void TRndVisualHintManager::Clean() // FUNCTION: SHH 0x11159fb0
 {
 	int threadIndex = RndThreadBufferIndex();
 	TRndVisualHintManagerLink* pLink = s_pTempLink[RndThreadBufferIndex()];
@@ -437,8 +437,8 @@ void TRndRenderable::VisualHint_Light(const TRndLight* pLight, TRndProjectorLigh
 // Compiler-generated in this object:
 // STUB: SHH 0x1115b2b0 ??_GTRndVisualHintT_AddLight@@UAEPAXI@Z // The add-light destruction path is incomplete and the unit does not emit this symbol.
 // FUNCTION: SHH 0x1115b370 ??_GTRndVisualHintT_Debug@@UAEPAXI@Z
-// STUB: SHH 0x1115b4a0 ??_GTRndVisualHintP_WeatherData@@UAEPAXI@Z // The delete thunk differs by one byte in the expanded visual-hint destructor.
-// STUB: SHH 0x1115b5a0 ??_ETRndVisualHintT_WeatherData@@UAEPAXI@Z // The delete thunk differs by one byte in the expanded visual-hint destructor.
+// FUNCTION: SHH 0x1115b4a0 ??_GTRndVisualHintP_WeatherData@@UAEPAXI@Z
+// FUNCTION: SHH 0x1115b5a0 ??_ETRndVisualHintT_WeatherData@@UAEPAXI@Z
 // STUB: SHH 0x1115b5e0 ??_ETRndVisualHintT_LightBatch@@UAEPAXI@Z // The transient light-batch creation path does not yet emit this deleting destructor.
 
 // The PC renderer has one visual-hint thread buffer.
@@ -452,7 +452,7 @@ void TRndVisualHintP_AddLight::SetLight(const TRndLight* pLight, TRndColor* pAmb
 	m_type = RND_VISUALHINT_ADDLIGHT;
 }
 
-TRndVisualHintT_WeatherData::TRndVisualHintT_WeatherData(const TVector& gridCenter, const TVector2& offset) // STUB: SHH 0x1115b3a0 // The transient weather payload constructor still expands the base and vector initializers differently.
+TRndVisualHintT_WeatherData::TRndVisualHintT_WeatherData(const TVector& gridCenter, const TVector2& offset) // FUNCTION: SHH 0x1115b3a0
 	: TRndVisualHintP_WeatherData(gridCenter, offset)
 {
 	m_lifespan = RND_VISUALHINTLIFE_TEMPORARY;

@@ -144,7 +144,7 @@ bool IPointSpline::Init() // FUNCTION: SHH 0x10eab880
 	return false;
 }
 
-int IPointSpline::SlayEd_Tick(float elapsed) // STUB: SHH 0x10eab8e0 // Retail reserves additional locals for the editor tick and matrix helpers.
+int IPointSpline::SlayEd_Tick(float elapsed) // FUNCTION: SHH 0x10eab8e0
 {
 	if (Mtx_GetWorld() != unk240)
 	{

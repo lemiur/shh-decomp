@@ -179,7 +179,7 @@ void TAIBrain::Initialize(TAI* pAI) // FUNCTION: SHH 0x105f51a0
 
 
 
-TIDString TAIBrain::Get_AggressionLevelName() // STUB: SHH 0x105f51c0 // Resolve the aggression table return and the function-local static guard.
+TIDString TAIBrain::Get_AggressionLevelName() // FUNCTION: SHH 0x105f51c0
 {
 	TAIDB_ConstantsRecord* pConstants = TAIDatabaseMgr::GetInstance()->GetConstantsRecord();
 	ASSERT(pConstants);

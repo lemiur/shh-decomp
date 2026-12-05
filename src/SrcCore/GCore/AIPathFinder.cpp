@@ -25,7 +25,7 @@ template void TArray<TAIPathNode>::SetAllocLength(int);
 template void TArray<TAIPathNode>::Expand(int);
 // FUNCTION: SHH 0x106acae0 ?MoveToNewBuffer@?$TArray@UTAIPathNode@@@@AAEXXZ
 template void TArray<TAIPathNode>::MoveToNewBuffer();
-// STUB: SHH 0x106acba0 ??$MoveBackwards@PAUTAIPathNode@@PAU1@@opt@@YAXPAUTAIPathNode@@00@Z
+// FUNCTION: SHH 0x106acba0 ??$MoveBackwards@PAUTAIPathNode@@PAU1@@opt@@YAXPAUTAIPathNode@@00@Z
 template void opt::MoveBackwards<TAIPathNode*, TAIPathNode*>(TAIPathNode*, TAIPathNode*, TAIPathNode*);
 // FUNCTION: SHH 0x106acc00 ?Allocate@?$TArray@UTAIPathNode@@@@CAPAUTAIPathNode@@H@Z
 template TAIPathNode* TArray<TAIPathNode>::Allocate(int);

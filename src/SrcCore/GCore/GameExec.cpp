@@ -6268,15 +6268,15 @@ template ICinematicLoader* rtti_cast<ICinematicLoader>(TRTTI*);
 template void ResourceFree_MeshProperties<TMeshAttachmentInfo>(void*);
 // FUNCTION: SHH 0x101e4780 ??$ResourceFree_MeshProperties@UTMeshCapsuleInfo@@@@YAXPAX@Z
 template void ResourceFree_MeshProperties<TMeshCapsuleInfo>(void*);
-// STUB: SHH 0x101e7880 ??$Res_DeserializeBinary@UTSpecialFXXMLPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x101e7880 ??$Res_DeserializeBinary@UTSpecialFXXMLPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeBinary<TSpecialFXXMLPreCacher>(TArchive&, int, const TFileName&, void*);
 // FUNCTION: SHH 0x101e8650 ??$XML_DeserializeBinary@UTMeshAttachmentInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshAttachmentInfo@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TMeshAttachmentInfo>(TMeshAttachmentInfo&, TArchive&);
 // FUNCTION: SHH 0x101e8d40 ??$XML_DeserializeBinary@UTMeshCapsuleInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshCapsuleInfo@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TMeshCapsuleInfo>(TMeshCapsuleInfo&, TArchive&);
-// STUB: SHH 0x101e9430 ??$XML_DeserializeBinary@UTSpecialFXXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x101e9430 ??$XML_DeserializeBinary@UTSpecialFXXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TSpecialFXXMLPreCacher>(TSpecialFXXMLPreCacher&, TArchive&);
-// STUB: SHH 0x101e97d0 ??$XML_SerializeBinary@UTSpecialFXXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x101e97d0 ??$XML_SerializeBinary@UTSpecialFXXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TSpecialFXXMLPreCacher>(TSpecialFXXMLPreCacher&, TArchive&);
 // FUNCTION: SHH 0x101e9c50 ??$Serialize@UTMeshAttachmentInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTMeshAttachmentInfo@@AAUTArchive@@@Z
 template void TXMLPropertyFormatter::Serialize<TMeshAttachmentInfo>(const char*, TMeshAttachmentInfo&, TArchive&);
@@ -6290,14 +6290,14 @@ template void TXMLPropertyFormatter::Serialize<TMeshCapsuleInfo>(const char*, TM
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TMeshCapsuleInfo>(const char*, TMeshCapsuleInfo&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x101ea150 ??$XML_SerializeBinary@UTMeshCapsuleInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshCapsuleInfo@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TMeshCapsuleInfo>(TMeshCapsuleInfo&, TArchive&);
-// STUB: SHH 0x101ea250 ??$Serialize@UTSpecialFXXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x101ea250 ??$Serialize@UTSpecialFXXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
 template void TXMLPropertyFormatter::Serialize<TSpecialFXXMLPreCacher>(const char*, TSpecialFXXMLPreCacher&, TArchive&);
 // STUB: SHH 0x101ea690 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyFormatter@@QAEXABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
 // STUB: SHH 0x101ea840 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
 // STUB: SHH 0x101eac10 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
 // STUB: SHH 0x101ead40 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
 // STUB: SHH 0x101eaf50 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
-// STUB: SHH 0x101eb410 ??$XML_DeserializeText@UTSpecialFXXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTSpecialFXXMLPreCacher@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+// FUNCTION: SHH 0x101eb410 ??$XML_DeserializeText@UTSpecialFXXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTSpecialFXXMLPreCacher@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSpecialFXXMLPreCacher>(const char*, TSpecialFXXMLPreCacher&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x101eb500 ??$Serialize@UTMeshAttachmentInfo@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTMeshAttachmentInfo@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x101eb660 ??$Deserialize@UTMeshAttachmentInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTMeshAttachmentInfo@@PBUTXMLPropNodeLink@@@Z
@@ -6305,8 +6305,8 @@ template void TXMLPropertyFormatter::Deserialize<TMeshAttachmentInfo>(const char
 // FUNCTION: SHH 0x101eb840 ??$Serialize@UTMeshCapsuleInfo@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTMeshCapsuleInfo@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x101eb9a0 ??$Deserialize@UTMeshCapsuleInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTMeshCapsuleInfo@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TMeshCapsuleInfo>(const char*, TMeshCapsuleInfo&, const TXMLPropNodeLink*);
-// STUB: SHH 0x101ebd80 ??$Serialize@UTSpecialFXXMLPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
-// STUB: SHH 0x101ebf00 ??$Deserialize@UTSpecialFXXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTSpecialFXXMLPreCacher@@PBUTXMLPropNodeLink@@@Z
+// FUNCTION: SHH 0x101ebd80 ??$Serialize@UTSpecialFXXMLPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x101ebf00 ??$Deserialize@UTSpecialFXXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTSpecialFXXMLPreCacher@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TSpecialFXXMLPreCacher>(const char*, TSpecialFXXMLPreCacher&, const TXMLPropNodeLink*);
 // STUB: SHH 0x101e1f60 ??C?$TResource@UTRndModel@@@@QAEPAUTRndModel@@XZ
 template TRndModel* TResource<TRndModel>::operator->();

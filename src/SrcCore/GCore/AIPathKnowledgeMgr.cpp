@@ -86,7 +86,7 @@ void TAIPathKnowledgeMgr::RegisterPathKnowledge(int nStartNodeID, int nEndNodeID
 
 
 
-EAIPathResult TAIPathKnowledgeMgr::GetPathKnowledge(int nStartNodeID, int nEndNodeID, EAIPathType ePathType) // STUB: SHH 0x106ace60 // The shared TMap::Get still inlines here. Retail calls the out-of-line instantiation.
+EAIPathResult TAIPathKnowledgeMgr::GetPathKnowledge(int nStartNodeID, int nEndNodeID, EAIPathType ePathType) // FUNCTION: SHH 0x106ace60
 {
 	unsigned int nHash = GetPairHash(nStartNodeID, nEndNodeID, ePathType);
 	EAIPathResult eResult;

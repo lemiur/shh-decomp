@@ -413,7 +413,7 @@ inline void SplineCRDeviation(const float time, const TArray<TControlPoint*>& dp
 	SplineCRDeviation(t, segment, dpControlPoints, DeviationUp, DeviationDown, DeviationRight, DeviationLeft);
 }
 
-inline float SplineCRArcLength(const float t1, const float t2, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3, const float Increment) // STUB: SHH 0x10ebb270 // Retail calls TVector::Length out of line.
+inline float SplineCRArcLength(const float t1, const float t2, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3, const float Increment) // FUNCTION: SHH 0x10ebb270
 {
 	float length = 0.0f;
 	bool first = true;
