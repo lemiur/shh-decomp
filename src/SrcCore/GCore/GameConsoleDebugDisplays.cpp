@@ -9374,40 +9374,40 @@ TExampleConsoleDisplay::TExampleConsoleDisplay() // FUNCTION: SHH 0x10184830
 
 
 
+void TConsoleDebugDisplayGamma::PostRender() // STUB: SHH 0x101860b0
+{
+	TRndGammaRamp ramp;
+	TRndDeviceManager::GetGammaRamp(ramp);
+	TVector2 graphBotLeft;
+	graphBotLeft.x = m_windowRect.x;
+	graphBotLeft.y = m_windowRect.y + 230.0f;
+	float graphWidth = 220.0f;
+	float graphHeight = 200.0f;
+	float xRatio = graphWidth / 128.0f;
+	float yScale = graphHeight / 65535.0f;
 
 
 
 
 
 
+	TRnd2DPrim::Line(graphBotLeft, TVector2(graphBotLeft.x + graphWidth, graphBotLeft.y), 1.0f, TColor(255, 155, 155, 155), 1.0f, true, TRndScene::Get2DDebugList(), RND2DCOORD_VIRTUAL);
+	TRnd2DPrim::Line(graphBotLeft, TVector2(graphBotLeft.x, graphBotLeft.y - graphHeight), 1.0f, TColor(255, 155, 155, 155), 1.0f, true, TRndScene::Get2DDebugList(), RND2DCOORD_VIRTUAL);
 
 
+	TVector2 prevPoint = graphBotLeft;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < 128; i++)
+	{
+		TVector2 thisPoint = graphBotLeft;
+		thisPoint.x += graphWidth * (i / 128.0f);
+		float value = ramp.m_red[i].m_base;
+		thisPoint.y -= value * yScale;
+		TRnd2DPrim::Line(prevPoint, thisPoint, 1.0f, TColor(255, 255, 255, 0), 1.0f, true, TRndScene::Get2DDebugList(), RND2DCOORD_VIRTUAL);
+		prevPoint = thisPoint;
+	}
+}
 
 
 void TConsoleDebugDisplayGamma::Hide() // FUNCTION: SHH 0x10186440 // Verify the console preference save slot.
@@ -11383,7 +11383,7 @@ void TInteractiveConsoleDisplay::TElement::TickAndDraw(bool hasFocus) // FUNCTIO
 
 // STUB: SHH 0x10184890 ?CreateElements@TExampleConsoleDisplay@@QAEXXZ // Needs reconstruction of the retail body and its call sites.
 // STUB: SHH 0x10185820 ?DrawDebugInfo@TConsoleDebugDisplayGamma@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x101860b0 ?PostRender@TConsoleDebugDisplayGamma@@UAEXXZ // Needs reconstruction of the retail body and its call sites.
+
 
 
 void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
