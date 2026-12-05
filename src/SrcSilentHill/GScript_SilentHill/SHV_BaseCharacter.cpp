@@ -2648,18 +2648,18 @@ void char_script_BaseCharacter::FootLeveling_Enable(bool bEnable) // FUNCTION: S
 
 
 
-void char_script_BaseCharacter::Nav_UpdateFootsteps() // STUB: SHH 0x10accf90 // draft: lock-free DIFF, one stack slot ([ebp-32] vs retail [ebp-4]) at instruction 61
+void char_script_BaseCharacter::Nav_UpdateFootsteps() // FUNCTION: SHH 0x10accf90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
 
-	if (c.GetCharacterClass(0) == 17)
+	if (c.GetCharacterClass(0) == CHARCLASS_Needler)
 		c.SetFootstepState("Needler_Walk");
 
-	else if (!(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) || (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 10) || IsSqCat(37, -1))
+	else if (!(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) || (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 10) || c.IsSqCat(_sqcat_dodge, -1))
 	{
 
-		if (c.GetCharacterClass(0) == 11)
+		if (c.GetCharacterClass(0) == CHARCLASS_Order)
 			c.SetFootstepState("Order_Walk");
 		else
 			c.SetFootstepState("Walk");

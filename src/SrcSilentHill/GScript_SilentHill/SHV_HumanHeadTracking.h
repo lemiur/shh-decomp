@@ -1,6 +1,7 @@
 #ifndef SHV_HUMANHEADTRACKING_H
 #define SHV_HUMANHEADTRACKING_H
 
+#include "StdMathTrig.h"
 
 struct HeadTrackingVariables
 {
@@ -15,5 +16,20 @@ struct HeadTrackingVariables
 	void Init();
 	void Update(float newX, float newZ, bool bInPrecision);
 };
+
+inline void HeadTrackingVariables::Update(float newX, float newZ, bool bInPrecision) // FUNCTION: SHH 0x10afa4c0
+{
+	float rMaxTrackingRate = bInPrecision ? 1.5f : 2.0f;
+	newX *= 45.0f;
+	float rDeltaX = MAbs(MAbs(LastX) - MAbs(newX));
+	X_TrackRate = MMin(rDeltaX, rMaxTrackingRate);
+	LastX += newX < LastX ? X_TrackRate *= -1.0f : X_TrackRate;
+	if (!TrackVertical)
+		newZ = 0.0f;
+	newZ *= -25.0f;
+	float rDeltaZ = MAbs(MAbs(LastZ) - MAbs(newZ));
+	Z_TrackRate = MMin(rDeltaZ, rMaxTrackingRate);
+	LastZ += newZ < LastZ ? Z_TrackRate *= -1.0f : Z_TrackRate;
+}
 
 #endif
