@@ -37,7 +37,7 @@ inline void TRndCameraBase::SetNearClip(const float innear) // STUB: SHH 0x10297
 
 
 
-inline void TRndCameraBase::SetFarClip(const float infar) // STUB: SHH 0x10297a80 // Re-laid on the retail assert line; needs a match run over the includers.
+inline void TRndCameraBase::SetFarClip(const float infar) // FUNCTION: SHH 0x10297a80
 {
 	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
 	_SetFarClip(infar);

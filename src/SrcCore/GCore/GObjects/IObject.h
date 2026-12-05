@@ -348,7 +348,7 @@ public:
 	void ObjBug(const TString&, bool);
 	const TMatrix4& GetSoundPosition(const TMatrix4& listenerMatrix, GSound* pSound); // iobject.cpp:3009
 	virtual void CleanupSingleton() {} // vtbl slot 122, iobject.h:560 // FUNCTION: SHH 0x101134d0
-	const TVector& GetAverageVelocity(); // iobject.h:564
+	const TVector& GetAverageVelocity() { AllocateTickData(); return m_pObjectTickData->m_averagevelocity; } // iobject.h:564
 	void SetAverageVelocity(const TVector& v); // iobject.cpp:2476
 	const TVector& GetOldLocation(); // iobject.h:566
 	void SetOldLocation(const TVector& v); // iobject.h:567
@@ -375,7 +375,7 @@ protected:
 	static void MatrixNormalize(TMatrix4& matrix); // iobject.cpp:2504
 	void Set_TickDisabled(); // iobject.cpp:2880
 private:
-	void AllocateTickData(); // iobject.h:602
+	void AllocateTickData() { if (!m_pObjectTickData) m_pObjectTickData = new TObjectTickData; } // iobject.h:602
 }; // sizeof 0x220 (X360: 0x210)
 
 inline CINESTATE IObject::Cine_GetState()

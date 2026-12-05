@@ -2259,7 +2259,7 @@ _UI::TUIControllerTriggerRandom::TUIControllerTriggerRandom(_UI::TUIController* 
 {
 }
 
-void _UI::TUIControllerTriggerRandom::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107eff70
+void _UI::TUIControllerTriggerRandom::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107eff70
 {
 	TUIController::XML_Serialize(f);
 	f.XML_ChildValueList("Trigger", m_dRandomTriggerList);

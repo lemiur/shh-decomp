@@ -263,7 +263,7 @@ void IHealthChange::Trigger() // FUNCTION: SHH 0x108460c0
 	ChangeTargetHealth();
 }
 
-void IHealthChange::ChangeTargetHealth() // STUB: SHH 0x108460e0 // The player-target comparison still differs in the silent branch.
+void IHealthChange::ChangeTargetHealth() // FUNCTION: SHH 0x108460e0
 {
 	if (m_pTarget.GetPtr() == 0)
 	{

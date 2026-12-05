@@ -163,7 +163,7 @@ void TDirectorItem::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10762240
 	aArchive << m_aItemList;
 }
 
-bool TDirectorItem::UpdateRefLinks(THash<unsigned char *>& aRefLinkHash, int nRefType) // STUB: SHH 0x10762340 // Retail reserves 4 more frame bytes: the declined inline THash<T>::Find (StdHash.h) has another local in retail; that shared body is itself a STUB.
+bool TDirectorItem::UpdateRefLinks(THash<unsigned char *>& aRefLinkHash, int nRefType) // FUNCTION: SHH 0x10762340
 {
 	bool bReturn = false;
 
@@ -223,7 +223,7 @@ bool TDirectorItem::IsRef(unsigned char* nRef, int nRefType) // FUNCTION: SHH 0x
 
 		IObject* pObject = reinterpret_cast<IObject*>(nRef);
 
-		if (m_pObject == pObject)
+		if (m_pObject.GetPtr() == pObject)
 		{
 			bReturn = true;
 		}

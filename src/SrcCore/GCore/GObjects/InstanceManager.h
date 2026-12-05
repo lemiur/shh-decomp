@@ -154,7 +154,7 @@ struct TScriptDef : public TInstanceManager /* +0x10 */, public TPropertySystem 
 	}
 	template <class T> TProperty* Prop_AddInstPtr(const char* pFieldName, IInstancePtr<T>& field, unsigned short flags);
 	template <class T> TProperty* Prop_AddInstPtrList(const char* pFieldName, TArray<IInstancePtr<T> >& field, short nMaxItems, unsigned short flags);
-	template <class T> TProperty* Prop_AddInstPtrList(const char* pFieldName, TArray<IInstancePtr<T> >& field, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList);
+	template <class T> TProperty* Prop_AddInstPtrList(const char* pFieldName, TArray<IInstancePtr<T> >& field, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList); template <class T> TProperty* Prop_AddInstPtrList(const char* pFieldName, TArray<IInstancePtr<T> >& field, short nMaxItems, unsigned short flags, TTypeInfoPrim nID);
 	static int GetPropertyCount(); // instancemanager.cpp:923
 	static void ClearAllProperties(); // instancemanager.cpp:1074
 	char m_szScript[40]; /* +0x010 */
@@ -241,13 +241,13 @@ TProperty* TScriptDef::Prop_AddInstPtrList(const char* pFieldName, TArray<IInsta
 	return Prop_AddInstList__(pFieldName, reinterpret_cast<TArray<int>&>(field), false, nMaxItems, flags, aRuntimeIDList);
 }
 
-
-
-
-
-
-
-
+template <class T> inline
+TProperty* TScriptDef::Prop_AddInstPtrList(const char* pFieldName, TArray<IInstancePtr<T> >& field, short nMaxItems, unsigned short flags, TTypeInfoPrim nID)
+{
+	TArray<TTypeInfoPrim> aRuntimeIDList;
+	aRuntimeIDList.Add(nID);
+	return Prop_AddInstList__(pFieldName, (TArray<int>&)field, false, nMaxItems, flags, aRuntimeIDList);
+}
 
 
 
