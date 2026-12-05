@@ -372,17 +372,17 @@ TTriggerThrottle::TTriggerThrottle() // FUNCTION: SHH 0x10262600
 
 
 
-// STUB: SHH 0x10262680 ?Prop_Serialize@TTriggerThrottle@@QAEXPAUTScriptDef@@@Z // Recover the group-list registration helper used for trigger events.
-
-
-
-
-
-
-
-
-
-
+void TTriggerThrottle::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10262680
+{
+	if (pScriptDef->Prop_AddGrpBegin_(this, "Throttle", 0, __FILE__, __LINE__))
+	{
+		pScriptDef->Prop_AddInt("Max to spawn", m_maxToSpawn, 0, 0, INT_MAX)->SetHelpText("Maximum to be spawned over time. 0 indicates unlimited.");
+		pScriptDef->Prop_AddInt("Max Alive at Once", m_maxAliveAtOnce, 0, 0, INT_MAX)->SetHelpText("Maximum allowed alive at once. 0 indicates unlimited.");
+		pScriptDef->Prop_AddFlt("Min Spawn Time", m_minSpawnTime, 0, 0.0f, 1.0e38f)->SetHelpText("Minimum amount of time that must elapse before spawn can occur again at this location.");
+		pScriptDef->Prop_AddGrpEnd();
+	}
+	pScriptDef->Prop_AddGrpList_("Send Triggers", m_dEvents, 16, 0, __FILE__, __LINE__)->SetHelpText("A list of send trigger events");
+}
 
 
 
