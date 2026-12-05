@@ -158,8 +158,8 @@ private:
 public:
 	TRndAtlas()
 	{
-		m_shadowMapToColorMapFactors.Set(0.0f, 0.0f, 1.0f, 1.0f);
-		m_shadowMapToWhiteColorMapFactors.Set(0.0f, 0.0f, 1.0f, 1.0f);
+		m_shadowMapToColorMapFactors = TVector4(0.0f, 0.0f, 1.0f, 1.0f);
+		m_shadowMapToWhiteColorMapFactors = TVector4(0.0f, 0.0f, 1.0f, 1.0f);
 		m_pColorTexture = 0;
 		m_weight = 0;
 		m_resolution = 0xff;

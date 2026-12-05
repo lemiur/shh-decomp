@@ -815,7 +815,7 @@ void TRndProjectorLight::DefaultConstructor() // FUNCTION: SHH 0x110ea350
 
 
 }
-TRndProjectorLight::TRndProjectorLight(bool bRequiresColorAtlas) : TRndCamera(RND_CAMUSAGE_PROJECTOR) // STUB: SHH 0x110ea520 // Projector member initialization still reserves a different stack and unwind frame.
+TRndProjectorLight::TRndProjectorLight(bool bRequiresColorAtlas) : TRndCamera(RND_CAMUSAGE_PROJECTOR) // FUNCTION: SHH 0x110ea520
 {
 	DefaultConstructor();
 	if (bRequiresColorAtlas)
@@ -828,7 +828,7 @@ TRndProjectorLight::TRndProjectorLight(bool bRequiresColorAtlas) : TRndCamera(RN
 
 
 
-TRndProjectorLight::TRndProjectorLight(TRndLightType lightType, TRndLightAttenuationType attnType, bool bShadowmapContainsStatic, bool bShadowmapContainsDynamic, bool bAllowPersonalizeProjector) : TRndCamera(RND_CAMUSAGE_PROJECTOR) // STUB: SHH 0x110ea690 // Projector member initialization and light-type setters still reserve a different unwind frame.
+TRndProjectorLight::TRndProjectorLight(TRndLightType lightType, TRndLightAttenuationType attnType, bool bShadowmapContainsStatic, bool bShadowmapContainsDynamic, bool bAllowPersonalizeProjector) : TRndCamera(RND_CAMUSAGE_PROJECTOR) // FUNCTION: SHH 0x110ea690
 {
 	DefaultConstructor();
 	m_transformability = RND_LIGHT_TRANFORMABILITY_TRANSLATABLE;
@@ -1556,7 +1556,7 @@ bool TRndProjectorLight::GenerateVisibleFrustumGeometry(TRndConvexHull& cameraHu
 
 
 
-// STUB: SHH 0x110ed610 ??0TRndAtlas@@QAE@XZ // The PC body copies two vector temporaries; the shared TVector4 representation must remain an aggregate for existing units.
+// FUNCTION: SHH 0x110ed610 ??0TRndAtlas@@QAE@XZ
 // FUNCTION: SHH 0x110ed740 ?Free@?$TRndStructPool@UTRndProjectorLight@@@@QAEXPAUTRndProjectorLight@@@Z
 // FUNCTION: SHH 0x110ed920 ?Init@?$TRndStructPool@UTRndProjectorLight@@@@QAEXII@Z
 // FUNCTION: SHH 0x110edaf0 ?Shutdown@?$TRndStructPool@UTRndProjectorLight@@@@QAEXXZ
