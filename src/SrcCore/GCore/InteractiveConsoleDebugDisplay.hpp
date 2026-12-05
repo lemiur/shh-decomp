@@ -28,6 +28,11 @@ inline bool TI_C_D_D_Base::GoToPreviousElement() const // STUB: SHH 0x10234950
 	return m_pMaster->GoToPreviousElement();
 }
 
+inline const TArray<unsigned char>& TI_C_D_D_Base::GetInputStreams() const
+{
+	ASSERT(m_pMaster);
+	return m_pMaster->GetInputStreams();
+}
 
 
 
@@ -45,12 +50,7 @@ inline bool TI_C_D_D_Base::GoToPreviousElement() const // STUB: SHH 0x10234950
 
 
 
-
-
-
-
-
-inline void TI_C_D_D_Base::StartDisplayAll() // STUB: SHH 0x10234a40
+inline void TI_C_D_D_Base::StartDisplayAll() // FUNCTION: SHH 0x10234a40
 {
 	ASSERT(m_pMaster);
 	m_pMaster->StartDisplayAll();
