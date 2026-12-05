@@ -223,7 +223,7 @@ bool TDirectorItem::IsRef(unsigned char* nRef, int nRefType) // FUNCTION: SHH 0x
 
 		IObject* pObject = reinterpret_cast<IObject*>(nRef);
 
-		if (m_pObject == pObject)
+		if (m_pObject.GetPtr() == pObject)
 		{
 			bReturn = true;
 		}
