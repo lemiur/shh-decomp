@@ -2675,3 +2675,10 @@ struct TRTTI;
 template IDynamicMesh* rtti_cast<IDynamicMesh>(TRTTI*);
 // FUNCTION: SHH 0x1015a210 ?At@?$TArray@PAUHPGroup@TCharScript_LocalHealth@@@@QAEAAPAUHPGroup@TCharScript_LocalHealth@@H@Z
 template TCharScript_LocalHealth::HPGroup*& TArray<TCharScript_LocalHealth::HPGroup*>::At(int);
+
+// FUNCTION: SHH 0x101589e0 ?Find@?$THashString@I$0GF@@@QBE_NAAPAIPBD@Z
+template bool THashString<unsigned int, 101>::Find(unsigned int*&, char const*) const;
+// FUNCTION: SHH 0x10158aa0 ?Insert@?$THashString@I$0GF@@@QAEXPBDI@Z
+template void THashString<unsigned int, 101>::Insert(char const*, unsigned int);
+// STUB: SHH 0x10158f20 ?Allocate@?$THashAllocator@I@@QAEPAU?$THashNode@I@@XZ
+template THashNode<unsigned int>* THashAllocator<unsigned int>::Allocate();
