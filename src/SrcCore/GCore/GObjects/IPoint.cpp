@@ -231,6 +231,23 @@ bool IPointSpawnPlayer::Init() // FUNCTION: SHH 0x1046c940
 	return true;
 }
 
+void IPointSpawnPlayer::InitInLevel() // FUNCTION: SHH 0x1046c9b0
+{
+	if (m_pPlayer)
+	{
+		TMatrix4 world = Mtx_GetWorld();
+		if (m_bSnapToGround)
+		{
+			TCollision output;
+			if (TGO::TestCollision_LineTrace(output, world.rl + TVector(0.0f, 10.0f, 0.0f), world.rl - TVector(0.0f, 3000.0f, 0.0f), 0.0f, 0x6001c, 0, 0))
+				world.rl = output.contactPoint;
+		}
+		m_pPlayer->Teleport(world, true, true, false, false, true, true);
+		for (int i = 0; i < m_dInitialTriggerList.Length(); i++)
+			SendTrigger(m_dInitialTriggerList[i], false);
+	}
+}
+
 ICharacter* IPointSpawnPlayer::GetPlayerToSpawn() const // FUNCTION: SHH 0x1046cbb0
 {
 	return rtti_cast<ICharacter>(TGO::GetPlayer());
