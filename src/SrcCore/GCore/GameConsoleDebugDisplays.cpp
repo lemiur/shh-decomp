@@ -7390,21 +7390,21 @@ TConsoleDebugDisplayStatistics::TConsoleDebugDisplayStatistics() : groupIndex(0)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplayStatistics::Tick(float elapsed) // STUB: SHH 0x1017e7f0
+{
+	if (IEngine()->Input()->DebugKeyState(DIK_UP) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD8) == 1)
+	{
+		s_pGlobal->groupIndex--;
+		if (s_pGlobal->groupIndex < 0)
+			s_pGlobal->groupIndex = ESTATCATEGORY_COUNT - 1;
+	}
+	if (IEngine()->Input()->DebugKeyState(DIK_DOWN) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD2) == 1)
+	{
+		s_pGlobal->groupIndex++;
+		if (s_pGlobal->groupIndex >= ESTATCATEGORY_COUNT)
+			s_pGlobal->groupIndex = 0;
+	}
+}
 
 
 
@@ -11339,7 +11339,7 @@ void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
 
 // STUB: SHH 0x1017e000 ?ShowGroup@TConsoleDebugDisplayStatistics@@QAEXW4EStatCategory@@AAUTVector2@@ABU3@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x1017e520 ?DrawDebugInfo@TConsoleDebugDisplayStatistics@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x1017e7f0 ?Tick@TConsoleDebugDisplayStatistics@@SAXM@Z // Needs the retail frame update and state changes.
+
 
 
 
