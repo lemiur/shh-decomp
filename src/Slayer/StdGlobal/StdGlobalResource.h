@@ -125,7 +125,7 @@ struct TFileDependency
 };
 struct TTextReaderParams;
 template <class T> struct TArray;
-
+template <class T> struct TResource;
 
 struct TString;
 namespace PackageSystem { struct TAssetTree; }
@@ -201,7 +201,7 @@ struct TResourceManager
 	TResource_Base* GetResource(const TFileName& filename, unsigned int type)
 	{
 		return GetResource(TIDString(filename.GetFile(REMOVE_EXT)), type);
-	}
+	} template <class T> void GetResource(TResource<T>& res, const TFileName& filename, unsigned int type); template <class T> void GetResource(TResource<T>& res, const TIDString& filename, unsigned int type);
 	TResource_Base* FindResource(const TIDString& filename, unsigned int type); // stdglobalresource.cpp:593
 	void DisableResource(const TIDString& filename, unsigned int type); // stdglobalresource.cpp:972
 	void DisableResource(TResource_Base* pResource); // stdglobalresource.cpp:981
@@ -703,5 +703,17 @@ struct TResource<void>
 	TResource(TResource_Base* pData = 0) : m_pResBase(pData) {}
 	bool IsPtrValid() const { return m_pResBase && m_pResBase->m_pData; }
 };
+
+template <class T>
+inline void TResourceManager::GetResource(TResource<T>& res, const TIDString& filename, unsigned int type)
+{
+	res.m_pResBase = GetResource(filename, type);
+}
+
+template <class T>
+inline void TResourceManager::GetResource(TResource<T>& res, const TFileName& filename, unsigned int type)
+{
+	GetResource(res, TIDString(filename.GetFile(REMOVE_EXT)), type);
+}
 
 #endif
