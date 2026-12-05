@@ -8859,8 +8859,8 @@ template void TArray<TVector>::InsertAtIndex(int, const TVector&);
 // FUNCTION: SHH 0x1054f9f0 ??1TIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@QAE@XZ
 // FUNCTION: SHH 0x1054fb00 ??0TIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@QAE@XZ
 // FUNCTION: SHH 0x1054fbe0 ??1TIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@QAE@XZ
-// STUB: SHH 0x1054fcf0 ??4TCharacterLoadInfo@@QAEAAU0@ABU0@@Z // Needs a cache loading caller that emits the implicit record assignment.
-// STUB: SHH 0x1054fd60 ??4TCharacterBoneInfo@@QAEAAU0@ABU0@@Z // Needs a cache loading caller that emits the implicit record assignment.
+// FUNCTION: SHH 0x1054fcf0 ??4TCharacterLoadInfo@@QAEAAU0@ABU0@@Z // Needs a cache loading caller that emits the implicit record assignment.
+// FUNCTION: SHH 0x1054fd60 ??4TCharacterBoneInfo@@QAEAAU0@ABU0@@Z // Needs a cache loading caller that emits the implicit record assignment.
 // FUNCTION: SHH 0x10550910 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UTCharacterModification@IModifyCharacter@@UTProperty_GroupInterface@@PAU23@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10554290 ??0TIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@QAE@ABU01234@@Z
 // FUNCTION: SHH 0x105543d0 ??0TIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@QAE@ABU01234@@Z
@@ -9054,3 +9054,4 @@ template bool TXMLDataLoader::XML_Deserialize<TCharacterBoneInfo>(const char*, T
 template bool TXMLDataLoader::XML_DeserializeDelegate<TCharacterBoneInfo>(const char*, TCharacterBoneInfo&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
 // FUNCTION: SHH 0x1054d790 ??$XML_SerializeBinaryOnlyIfNeeded@UTCharacterBoneInfo@@@TXMLDataLoader@@SAXAAUTCharacterBoneInfo@@ABUTFileName@@I@Z
 template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TCharacterBoneInfo>(TCharacterBoneInfo&, const TFileName&, unsigned int);
+// FUNCTION: SHH 0x105456b0 ?Insert@?$TArray@UTVector@@@@QAEPAUTVector@@PAU2@ABU2@@Z

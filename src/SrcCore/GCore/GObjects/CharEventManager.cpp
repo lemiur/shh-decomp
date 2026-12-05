@@ -928,3 +928,4 @@ template void THashString<TCharEvent_Sequence*, 101>::Insert(const char*, TCharE
 template void THashString<GSound*, 101>::Insert(const char*, GSound*);
 // FUNCTION: SHH 0x1071c430 ?Insert@?$THashString@PAUTFXHandle@@$0GF@@@QAEXPBDPAUTFXHandle@@@Z
 template void THashString<TFXHandle*, 101>::Insert(const char*, TFXHandle*);
+// FUNCTION: SHH 0x107207a0 ??4TCharEventTree@@QAEAAU0@ABU0@@Z
