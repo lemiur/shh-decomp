@@ -88,6 +88,7 @@ public:
 }; // sizeof 0x940
 
 struct TGMAnimMesh : public TGMMesh /* +0x0 */ {
+	friend struct TAnimSlot;
 	RTTI_DECLARE_NO_ID(TGMAnimMesh, TGMMesh)
 	TGMAnimMesh(); // gmanimmesh.cpp:494
 	virtual ~TGMAnimMesh(); // override, gmanimmesh.cpp:517

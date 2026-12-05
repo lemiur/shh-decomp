@@ -6,7 +6,7 @@
 #include "StdMem_Track.h"
 #include "XMLDataLoader.h"
 #include "StdFileName.h"
-
+#include "../../Slayer/StdGlobal/EGInterface.h"
 const TIDString& BONE_GROUP_NAMES(int index) // FUNCTION: SHH 0x10bfebb0
 {
 	static const TIDString BONE_GROUP_NAMES[] = {
@@ -133,13 +133,13 @@ void TBoneNameSerializer::TBoneGroupList::GetBones(void* skelInst, TCBoneGroup g
 }
 
 
-void TGMBoneGroupFactory::InitializeTree() // STUB: SHH 0x10bff4e0
+void TGMBoneGroupFactory::InitializeTree() // FUNCTION: SHH 0x10bff4e0
 {
 	Mem_PushCategory("Bone Group Trees", MEMORYGROUP_CHARACTER_ART);
-	ASSERTMSG(!m_pBoneGroupList, "Bone group list already created!");
+	ASSERTMSG(!m_pBoneGroupList, TErrorString("Bone group list already created!"));
 	m_pBoneGroupList = new TBoneNameSerializer::TBoneGroupList;
 
-	if (!TXMLDataLoader::XML_Deserialize("BoneGroupList", *m_pBoneGroupList, TFileName("GameInfo\\BoneGroups", LOWERCASE), true))
+	if (!TXMLDataLoader::XML_Deserialize("BoneGroupList", *m_pBoneGroupList, "GameInfo\\BoneGroups", true))
 	{
 		Abort(TErrorString("Couldn't open bone groups file %s!", "GameInfo\\BoneGroups"));
 		delete m_pBoneGroupList;
@@ -147,52 +147,52 @@ void TGMBoneGroupFactory::InitializeTree() // STUB: SHH 0x10bff4e0
 	}
 	Mem_PopCategory("Bone Group Trees");
 }
+#include "StdTextReader.h"
+bool TGMBoneGroupFactory::GetBoneGroup(const char* boneGroupTextFile, void* skelInst, TCBoneAnimTarget& group) // STUB: SHH 0x10bff700 // Retail binds the TFileName temporary without a reference temp and stores the resource before ~TIDString.
+{
+
+	TTextReaderParams params("", "'\"", " \t", "#");
+	params.bReturnSeparators = false;
+
+	TResource<TTextReader> pReader;
+
+	pReader.m_pResBase = IStandard->base.pIF->Res()->GetResource(TFileName(boneGroupTextFile), RESOURCETYPE_STANDARDTEXT);
+	IStandard->base.pIF->Res()->Lock(pReader.m_pResBase, &params);
+
+
+
+	if (!pReader.IsPtrValid())
+	{
+		Warning(WARNING_Animation, TString("WARNING: Couldn't open bone group text file '%s'", boneGroupTextFile));
+		return false;
+	}
+	group.m_name = TIDString(boneGroupTextFile);
+	group.m_nBones = 0;
+	for (int i = 0; i < static_cast<int>(pReader->nLines); ++i)
+	{
+		if (pReader->dLine[i].indexFirstString >= 0 && pReader->dLine[i].indexStringCount > 0)
+			++group.m_nBones;
+	}
+	group.m_bones = new int[group.m_nBones];
+	int iBone = 0;
 
 
 
 
+	for (int i = 0; i < static_cast<int>(pReader->nLines); ++i)
+	{
+		if (pReader->dLine[i].indexFirstString >= 0 && pReader->dLine[i].indexStringCount > 0)
+		{
+			const char* pBoneName = pReader->GetString(pReader->dLine[i].indexFirstString);
+			group.m_bones[iBone] = TAnimationAPI::Skel_GetBoneIndex(skelInst, pBoneName);
+			if (group.m_bones[iBone] < 0)
+				Warning(WARNING_Animation, TString("Bone %s from bone group file %s is missing from skeleton.", pBoneName, boneGroupTextFile));
+			iBone++;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 void TGMBoneGroupFactory::GetBoneGroup(void* skelInst, TCBoneGroup group, TCBoneAnimTarget& out) // FUNCTION: SHH 0x10bffb70
 {
@@ -344,7 +344,7 @@ template TArray<TGMBoneGroupFactory::TBoneGroupsEntry>::~TArray();
 
 // FUNCTION: SHH 0x10c05b20 ??$Serialize@UTBoneGroupList@TBoneNameSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTBoneGroupList@TBoneNameSerializer@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TBoneNameSerializer::TBoneGroupList>(TXMLPropertyFormatter&, char const*, TBoneNameSerializer::TBoneGroupList&, TArchive&);
-// STUB: SHH 0x10c00570 ??$XML_ElementList@UTBoneRef@TBoneNameSerializer@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTBoneRef@TBoneNameSerializer@@@@H@Z
+// FUNCTION: SHH 0x10c00570 ??$XML_ElementList@UTBoneRef@TBoneNameSerializer@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTBoneRef@TBoneNameSerializer@@@@H@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ElementList<TBoneNameSerializer::TBoneRef>(char const*, TArray<TBoneNameSerializer::TBoneRef>&, int);
 // FUNCTION: SHH 0x10c00770 ??$XML_ElementList@UTBoneGroup@TBoneNameSerializer@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTBoneGroup@TBoneNameSerializer@@@@H@Z

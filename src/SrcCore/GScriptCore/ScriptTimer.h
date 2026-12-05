@@ -16,7 +16,7 @@ struct ScriptTimer
 	ScriptTimer(float f)
 	{
 		time = f;
-		ticks = static_cast<int>(f * static_cast<float>(TTickTime::m_tps));
+		ticks = TTickTime::TimeToTicks(f);
 	}
 	operator int();
 	operator float();

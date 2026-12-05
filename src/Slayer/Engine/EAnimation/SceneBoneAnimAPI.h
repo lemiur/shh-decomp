@@ -229,7 +229,7 @@ struct TSkeletonState
 		}
 	}
 	void RemoveRep(int);
-	void RemoveAllReps();
+	void RemoveAllReps() { m_dAnimation.Clear(); m_dirty = true; m_numFacialAnimReps = 0; }
 	void* GetInstanceData() { return m_instanceData; }
 	bool GetDirtyFlag() const;
 	int GetNumAnimation() const { return m_dAnimation.Length(); }
@@ -249,8 +249,8 @@ void Skel_RegisterCallback(void* pSkelInst, TAnimationCallback* pCallback);
 }
 
 namespace TAnimationAPI { void LoadAnimations(const TArray<const char*>& packages, const TArray<const char*>& animNames, const TArray<bool>* pAnimNamesInUse, TArray<TResource<HavokAnimationAPI::THavokAnimData> >& handles, TArray<const char*>& noMatchesOut, bool); }
-
-
+namespace TAnimationAPI { void Anim_GetAHOTransformTM(TResource<HavokAnimationAPI::THavokAnimData> animHandle, TMatrix4& transform); }
+namespace TAnimationAPI { void* Skel_DefineBoneGroup(void* hAnim, const TArray<int>& boneIndices, const TArray<float>& boneWeights); }
 
 inline bool TAnimationAPI::TSkeletonState::GetDirtyFlag() const { return m_dirty; }
 

@@ -14,9 +14,7 @@ struct TTickTime
 	}
 	static int TimeToTicks(float time)
 	{
-		float ticks = time * static_cast<float>(m_tps) + 0.5;
-		int wholeTicks = static_cast<int>(ticks);
-		return wholeTicks > ticks ? wholeTicks - 1 : wholeTicks;
+		return static_cast<int>(time * static_cast<float>(m_tps));
 	}
 };
 

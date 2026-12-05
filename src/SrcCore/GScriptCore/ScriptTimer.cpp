@@ -9,13 +9,13 @@ float ScriptTimer::elapsed;
 
 
 
-ScriptTimer ScriptTimer::operator++(int __formal) // STUB: SHH 0x111ac2f0 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator++(int __formal) // FUNCTION: SHH 0x111ac2f0
 {
 	return *this = ScriptTimer(time + elapsed);
 
 }
 
-ScriptTimer ScriptTimer::operator--(int __formal) // STUB: SHH 0x111ac360 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator--(int __formal) // FUNCTION: SHH 0x111ac360
 {
 	return *this = ScriptTimer(time - elapsed);
 
@@ -30,13 +30,13 @@ ScriptTimer ScriptTimer::operator=(int i) // FUNCTION: SHH 0x111ac3d0
 	return *this = t;
 }
 
-ScriptTimer ScriptTimer::operator=(float f) // STUB: SHH 0x111ac410 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator=(float f) // FUNCTION: SHH 0x111ac410
 {
 	return *this = ScriptTimer(f);
 
 }
 
-ScriptTimer ScriptTimer::operator=(ScriptTimer t) // STUB: SHH 0x111ac460 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator=(ScriptTimer t) // FUNCTION: SHH 0x111ac460
 {
 	ScriptTimer timer(t.time);
 	ticks = timer.ticks;
@@ -47,19 +47,19 @@ ScriptTimer ScriptTimer::operator=(ScriptTimer t) // STUB: SHH 0x111ac460 // Flo
 
 
 
-ScriptTimer ScriptTimer::operator+(int i) // STUB: SHH 0x111ac4c0 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator+(int i) // FUNCTION: SHH 0x111ac4c0
 {
 	ScriptTimer result(time + TTickTime::TicksToTime(i));
 	return result;
 }
 
-ScriptTimer ScriptTimer::operator+(float f) // STUB: SHH 0x111ac540 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator+(float f) // FUNCTION: SHH 0x111ac540
 {
 	ScriptTimer result(time + f);
 	return result;
 }
 
-ScriptTimer ScriptTimer::operator+(ScriptTimer t) // STUB: SHH 0x111ac5a0 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator+(ScriptTimer t) // FUNCTION: SHH 0x111ac5a0
 {
 	ScriptTimer result(time + t.time);
 	return result;
@@ -68,19 +68,19 @@ ScriptTimer ScriptTimer::operator+(ScriptTimer t) // STUB: SHH 0x111ac5a0 // Flo
 
 
 
-ScriptTimer ScriptTimer::operator+=(int i) // STUB: SHH 0x111ac600 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator+=(int i) // FUNCTION: SHH 0x111ac600
 {
 	ScriptTimer result(time + TTickTime::TicksToTime(i));
 	return *this = result;
 }
 
-ScriptTimer ScriptTimer::operator+=(float f) // STUB: SHH 0x111ac690 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator+=(float f) // FUNCTION: SHH 0x111ac690
 {
 	ScriptTimer result(time + f);
 	return *this = result;
 }
 
-ScriptTimer ScriptTimer::operator+=(ScriptTimer t) // STUB: SHH 0x111ac700 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator+=(ScriptTimer t) // FUNCTION: SHH 0x111ac700
 {
 	ScriptTimer result(time + t.time);
 	return *this = result;
@@ -89,19 +89,19 @@ ScriptTimer ScriptTimer::operator+=(ScriptTimer t) // STUB: SHH 0x111ac700 // Fl
 
 
 
-ScriptTimer ScriptTimer::operator-(int i) // STUB: SHH 0x111ac770 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator-(int i) // FUNCTION: SHH 0x111ac770
 {
 	ScriptTimer result(time - TTickTime::TicksToTime(i));
 	return result;
 }
 
-ScriptTimer ScriptTimer::operator-(float f) // STUB: SHH 0x111ac7f0 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator-(float f) // FUNCTION: SHH 0x111ac7f0
 {
 	ScriptTimer result(time - f);
 	return result;
 }
 
-ScriptTimer ScriptTimer::operator-(ScriptTimer t) // STUB: SHH 0x111ac850 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator-(ScriptTimer t) // FUNCTION: SHH 0x111ac850
 {
 	ScriptTimer result(time - t.time);
 	return result;
@@ -110,19 +110,19 @@ ScriptTimer ScriptTimer::operator-(ScriptTimer t) // STUB: SHH 0x111ac850 // Flo
 
 
 
-ScriptTimer ScriptTimer::operator-=(int i) // STUB: SHH 0x111ac8b0 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator-=(int i) // FUNCTION: SHH 0x111ac8b0
 {
 	ScriptTimer result(time - TTickTime::TicksToTime(i));
 	return *this = result;
 }
 
-ScriptTimer ScriptTimer::operator-=(float f) // STUB: SHH 0x111ac940 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator-=(float f) // FUNCTION: SHH 0x111ac940
 {
 	ScriptTimer result(time - f);
 	return *this = result;
 }
 
-ScriptTimer ScriptTimer::operator-=(ScriptTimer t) // STUB: SHH 0x111ac9b0 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator-=(ScriptTimer t) // FUNCTION: SHH 0x111ac9b0
 {
 	ScriptTimer result(time - t.time);
 	return *this = result;
@@ -137,7 +137,7 @@ ScriptTimer ScriptTimer::operator*(int i) // FUNCTION: SHH 0x111aca20
 	return result;
 }
 
-ScriptTimer ScriptTimer::operator*(float f) // STUB: SHH 0x111aca60 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator*(float f) // FUNCTION: SHH 0x111aca60
 {
 	ScriptTimer result(time * f);
 	return result;
@@ -158,7 +158,7 @@ ScriptTimer ScriptTimer::operator*=(int i) // FUNCTION: SHH 0x111acb00
 	return *this = result;
 }
 
-ScriptTimer ScriptTimer::operator*=(float f) // STUB: SHH 0x111acb40 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator*=(float f) // FUNCTION: SHH 0x111acb40
 {
 	ScriptTimer result(time * f);
 	return *this = result;
@@ -179,7 +179,7 @@ ScriptTimer ScriptTimer::operator/(int i) // FUNCTION: SHH 0x111acbf0
 	return result;
 }
 
-ScriptTimer ScriptTimer::operator/(float f) // STUB: SHH 0x111acc30 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator/(float f) // FUNCTION: SHH 0x111acc30
 {
 	ScriptTimer result(time / f);
 	return result;
@@ -200,7 +200,7 @@ ScriptTimer ScriptTimer::operator/=(int i) // FUNCTION: SHH 0x111accd0
 	return *this = result;
 }
 
-ScriptTimer ScriptTimer::operator/=(float f) // STUB: SHH 0x111acd10 // Float-to-tick conversion differs in SSE2 promotion order.
+ScriptTimer ScriptTimer::operator/=(float f) // FUNCTION: SHH 0x111acd10
 {
 	ScriptTimer result(time / f);
 	return *this = result;
@@ -226,13 +226,13 @@ bool ScriptTimer::operator!=(int i) // FUNCTION: SHH 0x111acde0
 	return ticks != t.ticks;
 }
 
-bool ScriptTimer::operator!=(float f) // STUB: SHH 0x111ace10 // Float-to-tick conversion differs in SSE2 promotion order.
+bool ScriptTimer::operator!=(float f) // FUNCTION: SHH 0x111ace10
 {
 	return time != ScriptTimer(f).time;
 
 }
 
-bool ScriptTimer::operator!=(ScriptTimer t) // STUB: SHH 0x111ace70 // Float-to-tick conversion differs in SSE2 promotion order.
+bool ScriptTimer::operator!=(ScriptTimer t) // FUNCTION: SHH 0x111ace70
 {
 	return ticks != ScriptTimer(t.time).ticks;
 
@@ -247,13 +247,13 @@ bool ScriptTimer::operator>(int i) // FUNCTION: SHH 0x111acec0
 	return ticks > t.ticks;
 }
 
-bool ScriptTimer::operator>(float f) // STUB: SHH 0x111acef0 // Float-to-tick conversion differs in SSE2 promotion order.
+bool ScriptTimer::operator>(float f) // FUNCTION: SHH 0x111acef0
 {
 	return time > ScriptTimer(f).time;
 
 }
 
-bool ScriptTimer::operator>(ScriptTimer t) // STUB: SHH 0x111acf50 // Float-to-tick conversion differs in SSE2 promotion order.
+bool ScriptTimer::operator>(ScriptTimer t) // FUNCTION: SHH 0x111acf50
 {
 	return ticks > ScriptTimer(t.time).ticks;
 
@@ -268,13 +268,13 @@ bool ScriptTimer::operator<(int i) // FUNCTION: SHH 0x111acfa0
 	return ticks < t.ticks;
 }
 
-bool ScriptTimer::operator<(float f) // STUB: SHH 0x111acfd0 // Float-to-tick conversion differs in SSE2 promotion order.
+bool ScriptTimer::operator<(float f) // FUNCTION: SHH 0x111acfd0
 {
 	return time < ScriptTimer(f).time;
 
 }
 
-bool ScriptTimer::operator<(ScriptTimer t) // STUB: SHH 0x111ad030 // Float-to-tick conversion differs in SSE2 promotion order.
+bool ScriptTimer::operator<(ScriptTimer t) // FUNCTION: SHH 0x111ad030
 {
 	return ticks < ScriptTimer(t.time).ticks;
 
@@ -289,13 +289,13 @@ bool ScriptTimer::operator>=(int i) // FUNCTION: SHH 0x111ad080
 	return ticks >= t.ticks;
 }
 
-bool ScriptTimer::operator>=(float f) // STUB: SHH 0x111ad0b0 // Float-to-tick conversion differs in SSE2 promotion order.
+bool ScriptTimer::operator>=(float f) // FUNCTION: SHH 0x111ad0b0
 {
 	return time >= ScriptTimer(f).time;
 
 }
 
-bool ScriptTimer::operator>=(ScriptTimer t) // STUB: SHH 0x111ad110 // Float-to-tick conversion differs in SSE2 promotion order.
+bool ScriptTimer::operator>=(ScriptTimer t) // FUNCTION: SHH 0x111ad110
 {
 	return ticks >= ScriptTimer(t.time).ticks;
 
@@ -310,13 +310,13 @@ bool ScriptTimer::operator<=(int i) // FUNCTION: SHH 0x111ad160
 	return ticks <= t.ticks;
 }
 
-bool ScriptTimer::operator<=(float f) // STUB: SHH 0x111ad190 // Float-to-tick conversion differs in SSE2 promotion order.
+bool ScriptTimer::operator<=(float f) // FUNCTION: SHH 0x111ad190
 {
 	return time <= ScriptTimer(f).time;
 
 }
 
-bool ScriptTimer::operator<=(ScriptTimer t) // STUB: SHH 0x111ad1f0 // Float-to-tick conversion differs in SSE2 promotion order.
+bool ScriptTimer::operator<=(ScriptTimer t) // FUNCTION: SHH 0x111ad1f0
 {
 	return ticks <= ScriptTimer(t.time).ticks;
 
@@ -331,13 +331,13 @@ bool ScriptTimer::operator==(int i) // FUNCTION: SHH 0x111ad240
 	return ticks == t.ticks;
 }
 
-bool ScriptTimer::operator==(float f) // STUB: SHH 0x111ad270 // Float-to-tick conversion differs in SSE2 promotion order.
+bool ScriptTimer::operator==(float f) // FUNCTION: SHH 0x111ad270
 {
 	return time == ScriptTimer(f).time;
 
 }
 
-bool ScriptTimer::operator==(ScriptTimer t) // STUB: SHH 0x111ad2d0 // Float-to-tick conversion differs in SSE2 promotion order.
+bool ScriptTimer::operator==(ScriptTimer t) // FUNCTION: SHH 0x111ad2d0
 {
 	return ticks == ScriptTimer(t.time).ticks;
 

@@ -1281,14 +1281,14 @@ void TSequence::InternalTick(TScriptCharacter* c, float elapsed) // FUNCTION: SH
 }
 
 
-void TSequence::SetAnim(TResource<HavokAnimationAPI::THavokAnimData> anim) // STUB: SHH 0x111a7e30 // The tick-rate and duration conversions use different instruction order.
+void TSequence::SetAnim(TResource<HavokAnimationAPI::THavokAnimData> anim) // FUNCTION: SHH 0x111a7e30
 {
 
 	m_animRef = anim;
 	m_animDuration = TAnimationAPI::Anim_GetLength(anim);
 
 	m_startFrame = 0;
-	m_endFrame = static_cast<int>(m_animDuration * static_cast<float>(TTickTime::m_tps));
+	m_endFrame = TTickTime::TimeToTicks(m_animDuration);
 }
 
 void TSequence::SetupStyle() // FUNCTION: SHH 0x111a7e90
