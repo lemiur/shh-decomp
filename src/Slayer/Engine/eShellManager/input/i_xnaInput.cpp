@@ -107,7 +107,7 @@ bool TInputDeviceXboxController::CanUnblock(TInputData& data) // FUNCTION: SHH 0
 
 
 
-void TInputDeviceConvertThumbstickValue(short sThumbstickValueX, short sThumbstickValueY, float& thumbstickValueXOut, float& thumbstickValueYOut) // STUB: SHH 0x10f47e20 // Slots match retail; retail evaluates the x*x term before magnitude*magnitude in the ySquared subtraction.
+inline void TInputDeviceConvertThumbstickValue(short sThumbstickValueX, short sThumbstickValueY, float& thumbstickValueXOut, float& thumbstickValueYOut) // STUB: SHH 0x10f47e20 // Slots match retail; retail evaluates the x*x term before magnitude*magnitude in the ySquared subtraction.
 {
 
 	float axisX = static_cast<float>(sThumbstickValueX) * kThumbstickScale;
