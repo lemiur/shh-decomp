@@ -336,13 +336,16 @@ static void unit_options(const char *src_path, bool use_flags, char **flags, cha
 
 // ---- original build paths ------------------------------------------------------------------------------------------
 // The game's asserts embed __FILE__, which is the path the original build gave cl ("c:\slayer\PC\Slayer\Standard\
-// StdFileName.cpp"). To reproduce it without source changes, the driver compiles units through a junction at the
-// original root (orig_root, "c:\slayer\PC") that points at this checkout's src folder. One junction serves one
-// checkout at a time: a process takes an exclusive lock file beside it before (re)pointing it and keeps the lock until
-// it exits, so tool runs from different checkouts wait for each other.
+// StdFileName.cpp"). Two ways reproduce it without source changes:
+// - At the original root (lock_orig_root, the gate): a junction there (orig_root, "c:\slayer\PC") points at this
+//   checkout's src. It serves one checkout at a time: a process takes an exclusive lock file beside it before
+//   (re)pointing it and keeps the lock until it exits.
+// - Through the checkout's own junction, "c:\slayer\w\<id>\PC", which is made once and never repointed, so it needs no
+//   lock. cl is given every original path with "w\<id>\" inserted and only preprocesses; the insertion is removed from
+//   the text, in __FILE__ literals and #line directives, and cl compiles that text.
 
 static INIT_ONCE g_orig_once = INIT_ONCE_STATIC_INIT;
-static bool g_orig_ok;
+static char *g_checkout_id; // the <id> of the checkout's own junction; NULL when compiling at orig_root
 
 static char *resolved_path(const char *path)
 {
@@ -355,13 +358,16 @@ static char *resolved_path(const char *path)
     return (n && n < sizeof(buf)) ? xstrdup(buf) : NULL;
 }
 
-static BOOL CALLBACK orig_setup(PINIT_ONCE once, PVOID param, PVOID *ctx)
+static void make_junction(const char *link, const char *target)
 {
-    (void)once;
-    (void)ctx;
-    const Project *p = param;
-    char *parent = path_dirname(p->orig_root);
-    make_dirs(parent);
+    char *cmd = xsprintf("cmd.exe /c mklink /J \"%s\" \"%s\"", link, target);
+    free(run_capture(cmd, NULL, NULL));
+    free(cmd);
+}
+
+// Points the junction at orig_root at `src`, whose resolved path is `want`, and keeps the lock on it.
+static void lock_orig_root(const Project *p, const char *parent, const char *src, const char *want)
+{
     char *lock = path_join(parent, ".shh-junction.lock");
     bool said = false;
     HANDLE h;
@@ -373,9 +379,7 @@ static BOOL CALLBACK orig_setup(PINIT_ONCE once, PVOID param, PVOID *ctx)
         Sleep((DWORD)(5 + 245 / (1 + (GetTickCount64() - since) / 30000)));
     }
     // h stays open for the life of the process: that is the lock.
-    char *src = project_path(p, "src");
-    char *want = resolved_path(src), *have = resolved_path(p->orig_root);
-    if (!want) die("cannot resolve %s", src);
+    char *have = resolved_path(p->orig_root);
     if (!have || _stricmp(have, want)) {
         DWORD a = GetFileAttributesA(p->orig_root);
         if (a != INVALID_FILE_ATTRIBUTES) {
@@ -383,22 +387,98 @@ static BOOL CALLBACK orig_setup(PINIT_ONCE once, PVOID param, PVOID *ctx)
                 die("%s exists and is not a junction: refusing to touch it", p->orig_root);
             if (!RemoveDirectoryA(p->orig_root)) die("cannot remove the old junction %s", p->orig_root);
         }
-        char *cmd = xsprintf("cmd.exe /c mklink /J \"%s\" \"%s\"", p->orig_root, src);
-        int code;
-        char *out = run_capture(cmd, NULL, &code);
-        free(out);
-        free(cmd);
+        make_junction(p->orig_root, src);
         free(have);
         have = resolved_path(p->orig_root);
-        if (code || !have || _stricmp(have, want)) die("cannot point %s at %s", p->orig_root, src);
+        if (!have || _stricmp(have, want)) die("cannot point %s at %s", p->orig_root, src);
     }
     free(have);
+    free(lock);
+}
+
+static uint64_t path_id(const char *path)
+{
+    uint64_t h = 1469598103934665603ull;
+    for (; *path; path++) h = (h ^ (uint8_t)tolower((unsigned char)*path)) * 1099511628211ull;
+    return h;
+}
+
+// Makes the checkout's own junction, named after the path it leads to. Runs may race to make it: each makes one under
+// a name of its own, and the first to rename it wins.
+static void open_checkout_junction(const Project *p, const char *parent, const char *src, const char *want)
+{
+    g_checkout_id = xsprintf("%012llx", (unsigned long long)(path_id(want) >> 16));
+    char *dir = xsprintf("%s\\w\\%s", parent, g_checkout_id), *link = path_join(dir, path_basename(p->orig_root));
+    char *have = resolved_path(link);
+    if (!have) {
+        make_dirs(dir);
+        char *mine = xsprintf("%s\\new-%lu", dir, (unsigned long)GetCurrentProcessId());
+        RemoveDirectoryA(mine);
+        make_junction(mine, src);
+        if (!MoveFileA(mine, link)) RemoveDirectoryA(mine);
+        free(mine);
+        have = resolved_path(link);
+    }
+    if (!have || _stricmp(have, want)) die("%s does not lead to %s", link, src);
+    free(have);
+    free(link);
+    free(dir);
+}
+
+static BOOL CALLBACK orig_setup(PINIT_ONCE once, PVOID param, PVOID *ctx)
+{
+    (void)once;
+    (void)ctx;
+    const Project *p = param;
+    char *parent = path_dirname(p->orig_root), *src = project_path(p, "src"), *want = resolved_path(src);
+    if (!want) die("cannot resolve %s", src);
+    make_dirs(parent);
+    if (p->lock_orig_root) lock_orig_root(p, parent, src, want);
+    else open_checkout_junction(p, parent, src, want);
     free(want);
     free(src);
-    free(lock);
     free(parent);
-    g_orig_ok = true;
     return TRUE;
+}
+
+static bool is_sep(char c) { return c == '\\' || c == '/'; }
+
+void strip_checkout_id(char *text, size_t *size, const char *id)
+{
+    size_t n = strlen(id), kept = 0;
+    const char *end = text + *size;
+    for (const char *s = text; s < end;) {
+        text[kept++] = *s++;
+        if (!is_sep(s[-1]) || s == end || tolower((unsigned char)*s) != 'w') continue;
+        const char *q = s + 1;
+        while (q < end && is_sep(*q)) q++;
+        if (q == s + 1 || (size_t)(end - q) <= n || _strnicmp(q, id, n) || !is_sep(q[n])) continue;
+        for (q += n; q < end && is_sep(*q); q++) {}
+        s = q;
+    }
+    text[kept] = 0;
+    *size = kept;
+}
+
+// Copies text, putting `to` in place of characters [from_keep, from_skip) of every `from`, a path (matched without case)
+// that a separator, a quote, white space or the end follows. The rest of `from` keeps its spelling.
+static char *replace_path(const char *text, const char *from, size_t from_keep, size_t from_skip, const char *to)
+{
+    size_t n = strlen(from), tn = strlen(to), cap = strlen(text) + 1, at = 0;
+    char *out = xmalloc(cap);
+    for (const char *s = text; *s;) {
+        if (_strnicmp(s, from, n) || (s[n] && !is_sep(s[n]) && s[n] != '"' && !isspace((unsigned char)s[n]))) {
+            out[at++] = *s++;
+            continue;
+        }
+        out = xrealloc(out, cap += tn);
+        memcpy(out + at, s, from_keep);
+        memcpy(out + at + from_keep, to, tn);
+        at += from_keep + tn;
+        s += from_skip;
+    }
+    out[at] = 0;
+    return out;
 }
 
 // The path cl should be given for a file under this checkout's src: "<orig_root>\<path below src>", with the unit's
@@ -408,15 +488,136 @@ static char *orig_spelling(const Project *p, const char *path, const char *unit_
     char *src = project_path(p, "src");
     size_t n = strlen(src);
     char *res = NULL;
-    if (*p->orig_root && !_strnicmp(path, src, n) && (path[n] == '\\' || path[n] == '/')) {
+    if (*p->orig_root && !_strnicmp(path, src, n) && is_sep(path[n])) {
         const char *rel = path + n + 1;
         if (unit_path && (!*unit_path || _stricmp(unit_path, rel) || strchr(unit_path, '"')))
             die("%s: // path: must give the same path below src with the original case (%s)", path, rel);
-        InitOnceExecuteOnce(&g_orig_once, orig_setup, (PVOID)p, NULL);
-        if (g_orig_ok) res = path_join(p->orig_root, unit_path ? unit_path : rel);
+        res = path_join(p->orig_root, unit_path ? unit_path : rel);
     } else if (unit_path) die("%s: // path: requires a unit under src and an orig_root", path);
     free(src);
     return res;
+}
+
+static int run_cl(const Project *p, const char *args, const char *out_path, const char *err_path)
+{
+    char *cmd = xsprintf("\"%s\\VC\\bin\\cl.exe\" %s", p->vc8_dir, args);
+    char *path = xsprintf("%s\\VC\\bin;%s\\Common7\\IDE;C:\\Windows\\System32", p->vc8_dir, p->vc8_dir);
+    char *include = xsprintf("%s\\VC\\include;%s\\VC\\PlatformSDK\\Include%s%s", p->vc8_dir, p->vc8_dir,
+                             *p->include_extra ? ";" : "", p->include_extra);
+    int code = run_process(cmd, NULL, out_path, err_path, path, include, "");
+    free(cmd);
+    free(path);
+    free(include);
+    return code;
+}
+
+// VC8 names an object's anonymous namespace "?A0x<hash>": a CRC-32 over the computer's name, then over the source's full
+// path in lowercase with its NUL.
+uint32_t anonymous_hash(const char *computer, const char *path)
+{
+    uint32_t h = 0xffffffffu;
+    size_t n = strlen(computer), total = n + strlen(path) + 1;
+    for (size_t i = 0; i < total; i++) {
+        h ^= (uint8_t)(i < n ? computer[i] : tolower((unsigned char)path[i - n]));
+        for (int bit = 0; bit < 8; bit++) h = h & 1 ? h >> 1 ^ 0xedb88320u : h >> 1;
+    }
+    return h;
+}
+
+char *path_hashed_like(const char *stem, const char *computer, const char *path)
+{
+    // 32 digits that are 0 or 1 reach every hash: a CRC is linear, so the digits to set are the solution of 32 linear
+    // equations. A digit's column is what setting it changes in the hash.
+    char *out = xsprintf("%s%032d.i", stem, 0), *digit = out + strlen(stem);
+    uint32_t base = anonymous_hash(computer, out), need = base ^ anonymous_hash(computer, path);
+    uint32_t row[32] = {0}, used[32] = {0}, set = 0;
+    for (int k = 0; k < 32; k++) {
+        digit[k] = '1';
+        uint32_t v = anonymous_hash(computer, out) ^ base, u = 1u << k;
+        digit[k] = '0';
+        for (int b = 31; b >= 0; b--) {
+            if (!(v >> b & 1)) continue;
+            if (!row[b]) { row[b] = v; used[b] = u; break; }
+            v ^= row[b];
+            u ^= used[b];
+        }
+    }
+    for (int b = 31; b >= 0; b--)
+        if (need >> b & 1) { need ^= row[b]; set ^= used[b]; }
+    for (int k = 0; k < 32; k++)
+        if (set >> k & 1) digit[k] = '1';
+    return out;
+}
+
+// Where the preprocessed text of cl_src goes: beside its object, under a name that keeps the anonymous namespace's hash.
+static char *text_path_for(const char *obj_path, const char *cl_src)
+{
+    char computer[MAX_COMPUTERNAME_LENGTH + 1], full_obj[1024], full_src[1024];
+    DWORD n = sizeof(computer);
+    if (!GetComputerNameA(computer, &n)) computer[0] = 0;
+    if (!GetFullPathNameA(obj_path, sizeof(full_obj), full_obj, NULL) ||
+        !GetFullPathNameA(cl_src, sizeof(full_src), full_src, NULL))
+        die("cannot resolve %s", obj_path);
+    char *dir = path_dirname(full_obj), *stem = xsprintf("%s\\%08x-", dir, (uint32_t)path_id(full_src));
+    char *res = path_hashed_like(stem, computer, full_src);
+    free(stem);
+    free(dir);
+    return res;
+}
+
+// Compiles through the checkout's own junction. `args` are the options at the original paths; `flags` are those without
+// the include directories, for the preprocessed text.
+static int compile_preprocessed(const Project *p, const char *flags, const char *args, const char *cl_src,
+                                const char *obj_path, const char *log_path)
+{
+    char *parent = path_dirname(p->orig_root), *insert = xsprintf("w\\%s\\", g_checkout_id);
+    char *text_path = text_path_for(obj_path, cl_src), *out_path = xsprintf("%s.out", obj_path);
+    char *plain = xsprintf("%s /Fo\"%s\" /E \"%s\"", args, obj_path, cl_src); // /Fo: #import writes there
+    size_t keep = strlen(parent) + 1, size;
+    char *cmd = replace_path(plain, p->orig_root, keep, keep, insert);
+    int code = run_cl(p, cmd, text_path, log_path);
+    free(cmd);
+    free(plain);
+    if (code == 0) {
+        char *text = (char *)read_file(text_path, &size);
+        if (!text) die("cannot read %s", text_path);
+        strip_checkout_id(text, &size, g_checkout_id);
+        if (!write_file(text_path, text, size)) die("cannot write %s", text_path);
+        free(text);
+        cmd = xsprintf("%s /Fo\"%s\" /T%c\"%s\"", flags, obj_path, ends_with_ci(cl_src, ".c") ? 'c' : 'p', text_path);
+        code = run_cl(p, cmd, out_path, NULL);
+        free(cmd);
+        // The log is the preprocessor's output, then the compiler's after the line where it names text_path: the
+        // command-line warnings above that line are in the first part already.
+        char *log = (char *)read_file(log_path, NULL), *out = (char *)read_file(out_path, NULL);
+        char *name = out ? strstr(out, path_basename(text_path)) : NULL, *name_end = name ? strchr(name, '\n') : NULL;
+        char *both = xsprintf("%s%s", log ? log : "", name_end ? name_end + 1 : out ? out : "");
+        write_file(log_path, both, strlen(both));
+        free(both);
+        free(log);
+        free(out);
+        DeleteFileA(out_path);
+    }
+    DeleteFileA(text_path);
+    free(text_path);
+    free(out_path);
+    free(insert);
+    free(parent);
+    return code;
+}
+
+// Gives the files a log names their paths in the checkout.
+static void log_real_paths(const Project *p, const char *log_path)
+{
+    size_t size;
+    char *log = (char *)read_file(log_path, &size);
+    if (!log) return;
+    if (g_checkout_id) strip_checkout_id(log, &size, g_checkout_id);
+    char *src = project_path(p, "src"), *real = replace_path(log, p->orig_root, 0, strlen(p->orig_root), src);
+    write_file(log_path, real, strlen(real));
+    free(real);
+    free(src);
+    free(log);
 }
 
 int compile_unit(const Project *p, const char *src_path, const char *obj_path, const char *log_path,
@@ -428,17 +629,13 @@ int compile_unit(const Project *p, const char *src_path, const char *obj_path, c
     char *orig = orig_spelling(p, src_path, unit_path);
     const char *cl_src = orig ? orig : src_path;
     char *srcdir = path_dirname(cl_src);
+    if (*p->orig_root) InitOnceExecuteOnce(&g_orig_once, orig_setup, (PVOID)p, NULL);
     // Original include directories, as the original project spelled them (they reach __FILE__ in headers). They
-    // lead through the junction, so a file outside src (a layout probe) gets them too once the junction is set up.
-    bool junction = orig != NULL;
-    if (!junction && *p->orig_root && *p->include_dirs) {
-        InitOnceExecuteOnce(&g_orig_once, orig_setup, (PVOID)p, NULL);
-        junction = g_orig_ok;
-    }
-    char *incdirs = xstrdup(junction && unit_inc ? unit_inc : "");
-    if (junction && *p->include_dirs) {
-        char *list = xstrdup(p->include_dirs);
-        for (char *d = strtok(list, ";"); d; d = strtok(NULL, ";")) {
+    // lead through the junction, so a file outside src (a layout probe) gets them too.
+    char *incdirs = xstrdup(*p->orig_root && unit_inc ? unit_inc : "");
+    if (*p->orig_root && *p->include_dirs) {
+        char *list = xstrdup(p->include_dirs), *next = NULL;
+        for (char *d = strtok_s(list, ";", &next); d; d = strtok_s(NULL, ";", &next)) {
             char *t = xsprintf("%s /I\"%s\"", incdirs, trim(d));
             free(incdirs);
             incdirs = t;
@@ -447,20 +644,23 @@ int compile_unit(const Project *p, const char *src_path, const char *obj_path, c
     }
     // The original directories come before the unit's own folder: an angle include of a header that sits in one
     // of them (<TProperty.h> from Slayer\Standard) was found through it, and its spelling reaches __FILE__.
-    char *cmd = xsprintf("\"%s\\VC\\bin\\cl.exe\" %s %s %s /I\"%s\"%s /I\"%s\" /Fo\"%s\" \"%s\"", p->vc8_dir, p->cflags,
-                         uf ? uf : "", extra_flags ? extra_flags : "", inc, incdirs, srcdir, obj_path, cl_src);
+    char *flags = xsprintf("%s %s %s", p->cflags, uf ? uf : "", extra_flags ? extra_flags : "");
+    char *args = xsprintf("%s /I\"%s\"%s /I\"%s\"", flags, inc, incdirs, srcdir);
+    DeleteFileA(obj_path);
+    int code;
+    if (g_checkout_id) code = compile_preprocessed(p, flags, args, cl_src, obj_path, log_path);
+    else {
+        char *cmd = xsprintf("%s /Fo\"%s\" \"%s\"", args, obj_path, cl_src);
+        code = run_cl(p, cmd, log_path, NULL);
+        free(cmd);
+    }
+    if (*p->orig_root) log_real_paths(p, log_path);
+    if (code == 0 && !file_exists(obj_path)) code = 1;
+    free(args);
+    free(flags);
     free(incdirs);
     free(unit_inc);
     free(orig);
-    char *path = xsprintf("%s\\VC\\bin;%s\\Common7\\IDE;C:\\Windows\\System32", p->vc8_dir, p->vc8_dir);
-    char *include = xsprintf("%s\\VC\\include;%s\\VC\\PlatformSDK\\Include%s%s", p->vc8_dir, p->vc8_dir,
-                             *p->include_extra ? ";" : "", p->include_extra);
-    DeleteFileA(obj_path);
-    int code = run_process(cmd, NULL, log_path, path, include, "");
-    if (code == 0 && !file_exists(obj_path)) code = 1;
-    free(cmd);
-    free(path);
-    free(include);
     free(uf);
     free(unit_path);
     free(inc);

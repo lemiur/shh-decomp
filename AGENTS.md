@@ -201,15 +201,18 @@ The asserts embed `__FILE__`: the path the original build gave `cl` for a unit
 way). The compile driver reproduces those paths; source never does (owner ruling 2026-11-28; no `#line` in
 source).
 
-- `orig_root` (`c:\slayer\PC`) is a junction that the tools point at the checkout's `src`. A unit under `src` is
-  compiled as `<orig_root>\<path below src>`, with its folder in the same spelling.
+- A unit under `src` compiles as `<orig_root>\<path below src>` (`orig_root` is `c:\slayer\PC`), with its folder in
+  the same spelling. Units outside `src` (scratch files) compile from their own path.
 - `include_dirs` lists the original `/I` directories, `;`-separated, in their original spelling
-  (`c:\slayer\pc\srccore\gcore\gobjects`). They are passed only when a unit compiles through the junction.
-- **One junction, one checkout at a time.** A tool takes the exclusive lock file `C:\slayer\.shh-junction.lock`
-  before it points the junction at its own checkout, and keeps it until it exits. Tool runs from different lanes
-  therefore wait for each other, and say so. A crashed tool releases the lock when its process ends.
-- The tools never touch `C:\slayer\PC` when it is a real folder rather than a junction. Units outside `src` (scratch
-  files) compile from their own path.
+  (`c:\slayer\pc\srccore\gcore\gobjects`).
+- **Every tool but `gate` compiles without a lock.** Each checkout has its own junction to its `src`,
+  `c:\slayer\w\<id>\PC`, made by its first compile. `cl` preprocesses the unit through it, the tool takes `w\<id>\`
+  out of the text (`__FILE__`, `#line`), and `cl` compiles that text. Runs from different lanes don't wait for each
+  other.
+- **`gate` compiles at `c:\slayer\PC` itself**, a junction that serves one checkout at a time. It takes the exclusive
+  lock file `C:\slayer\.shh-junction.lock` before it points the junction at its own checkout, and keeps it until it
+  exits. Gate runs therefore wait for each other, and say so. A crashed gate releases the lock when its process ends.
+- `gate` never touches `C:\slayer\PC` when it is a real folder rather than a junction.
 
 ## Code rules
 

@@ -90,7 +90,7 @@ line each, with the fix for anything missing:
 ok       retail DLL             ...\_extracted\WIN\g_SilentHill.sgl (sha256 ok)
 ok       VC8 compiler           ...\VC\bin\cl.exe, 14.00.50727.762 (VS80COMNTOOLS)
 ok       DirectX headers        ...\Microsoft DirectX SDK (June 2010)\Include (DXSDK_DIR)
-ok       original build path    c:\slayer\PC: the first compile creates the junction (in c:\slayer)
+ok       original build path    c:\slayer\PC: the first gate run creates the junction (in c:\slayer)
 ```
 
 When it says ready, build and gate everything:
@@ -101,8 +101,9 @@ build\tools\gate.exe
 ```
 
 Notes:
-- The compile driver creates the junction `c:\slayer\PC` and points it at the checkout that is compiling. No
-  administrator rights are needed; `c:\slayer\PC` must not already exist as an ordinary folder.
+- The tools create junctions in `c:\slayer`: one per checkout in `c:\slayer\w`, and `c:\slayer\PC`, which `gate` points
+  at its own checkout. No administrator rights are needed; `c:\slayer\PC` must not already exist as an ordinary
+  folder.
 - Paths a machine needs that differ from the defaults go in `config/local.tsv` (copy
   `config/local.example.tsv`). Notes about one machine (where its Ghidra or emulators are) go in
   `config/local.md`. Both are ignored by git.

@@ -73,7 +73,7 @@ static void check_vc8(const Project *p)
     GetTempPathA(MAX_PATH, tmpdir);
     GetTempFileNameA(tmpdir, "shh", 0, tmp);
     char *cmd = xsprintf("\"%s\"", cl);
-    run_process(cmd, NULL, tmp, path, NULL, NULL);
+    run_process(cmd, NULL, tmp, NULL, path, NULL, NULL);
     char *out = (char *)read_file(tmp, NULL);
     DeleteFileA(tmp);
     if (!out) out = xstrdup("");
@@ -139,7 +139,7 @@ static void check_junction(const Project *p)
             line("WRONG", "original build path", d);
             g_failed++;
         } else {
-            d = xsprintf("%s: the first compile creates the junction (in %s)", p->orig_root, parent);
+            d = xsprintf("%s: the first gate run creates the junction (in %s)", p->orig_root, parent);
             line("ok", "original build path", d);
         }
         free(d);
@@ -153,7 +153,7 @@ static void check_junction(const Project *p)
         free(d);
         return;
     }
-    char *d = xsprintf("%s is a junction (repointed at the checkout that compiles)", p->orig_root);
+    char *d = xsprintf("%s is a junction (a gate run points it at its own checkout)", p->orig_root);
     line("ok", "original build path", d);
     free(d);
 }

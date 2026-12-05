@@ -12,6 +12,7 @@ typedef struct {
     char *cflags;
     char *orig_root;        // the original build root (__FILE__), "c:\slayer\PC"; "" to compile from the checkout
     char *include_dirs;     // original include directories, ";"-separated, spelled as the original project did
+    bool lock_orig_root;    // compile through orig_root itself, under its machine-wide lock (the gate)
     uint32_t image_base;
     char *x360_pdb_sha256, *x360_map_sha256; // the evidence build's files ("" when the contract names none)
     // config/local.tsv (machine paths). A key it does not set falls back to the environment (VS80COMNTOOLS for
@@ -52,11 +53,19 @@ void annotations_scan(const Project *p, const char *path, AnnVec *out);
 void project_units(const Project *p, StrVec *out);
 // Every header under include\ and src\.
 void project_headers(const Project *p, StrVec *out);
-// Compiles one unit with VC8 into obj_path; the compiler's output goes to log_path. Returns cl's exit code.
+// Compiles one unit with VC8 into obj_path; the compiler's output goes to log_path, naming files by their paths in the
+// checkout. Returns cl's exit code. The object is the same with and without lock_orig_root.
 // The command line is the contract's cflags, the unit's "// flags:" line (unless use_unit_flags is false: a flag
 // sweep that replaces it), then extra_flags. "// path:" gives the original case of a path below src.
 int compile_unit(const Project *p, const char *src_path, const char *obj_path, const char *log_path,
                  const char *extra_flags, bool use_unit_flags);
+// Removes every "w\<id>\" that follows a separator from compiler text of *size bytes, in place, whatever number of
+// backslashes separates the components (they double in a string literal, and again when it is stringised).
+void strip_checkout_id(char *text, size_t *size, const char *id);
+// The hash VC8 on that computer puts in the anonymous-namespace names ("?A0x<hash>") of a source at a full path, and a
+// path "<stem><32 digits>.i" that has the same hash as `path`.
+uint32_t anonymous_hash(const char *computer, const char *path);
+char *path_hashed_like(const char *stem, const char *computer, const char *path);
 // The checkout's HEAD commit (40 hex digits), or "" outside git.
 char *project_head_rev(const Project *p);
 // True when git reports uncommitted changes under the given paths (space-separated, repo-relative).
