@@ -19,12 +19,12 @@
 #include "TMeshInfo.h"
 #include "DialogueEngine.h"
 #include "CharEventManager.h"
-struct TInstRenderData;
-struct TAttackTable;
+#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../../Slayer/StdGlobal/StdGlobalStream.h"
 struct TReactionGenericTable;
 struct TDodgeTable;
 struct TTargetConditionBase;
-struct TCharEventManager;
+#include "../../../SrcSilentHill/GScript_SilentHill/SHV_ScriptMessage.h"
 struct TReactionTable;
 struct TRTTI;
 struct TCharacterLoadInfo;
@@ -1250,16 +1250,16 @@ ICharacterVariationManager::TXML::TIKTuningParameters::TIKTuningParameters() // 
 {
 }
 
-
-
-
-
-
-
-
-
-
-
+void ICharacterVariationManager::TXML::TBoneMap::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10516560
+{
+	f.XML_Attr("GenericName", lowercase);
+	if (f.XML_IsReading())
+	{
+		lowercase.ToLower();
+		m_idsGenericBoneName = TIDString(lowercase.GetBufPtr());
+	}
+	f.XML_Attr("CharacterName", m_idsCharacterBoneName);
+}
 
 
 
@@ -2155,17 +2155,17 @@ bool ICharacter::Mesh_Get(TGMMeshSpec*& spec, TGMMesh*& mesh) // FUNCTION: SHH 0
 	return true;
 }
 
-
-
-
-
-
-
-
-
-
-
-
+bool ICharacter::ForceToSequence(const char* pSeqName, float tween, float offset, TString& resultError) // FUNCTION: SHH 0x1051b760
+{	scripting::TSequence* pSeq = m_script->FindSequence(pSeqName);
+	if (pSeq)
+	{	int nTween = static_cast<int>(tween / TTickTime::m_tickTime);
+		int nOffset = static_cast<int>(offset / TTickTime::m_tickTime);
+		m_script->ExecuteTransition(pSeq, nTween, nOffset, 0, 6, 0.0f, false, false);
+		return true;
+	}
+	resultError = TString("Sequence does not exist for character %s", ClassName());
+	return false;
+}
 
 void ICharacter::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1051b860
 {
@@ -2176,29 +2176,29 @@ void ICharacter::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1051b860
 		pCounter->m_CharacterNames.AddName(pBaseInformation->m_ScriptName);
 }
 
+bool ICharacter::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x1051b8b0
+{
+	if (!IObject::SerializePersistentData(aArchive))
+		return false;
 
+	aArchive << m_health.isDead;
+	aArchive << m_health.current;
+	aArchive << m_isDeathInitiated;
 
+	if (aArchive.IsReading())
+	{
+		TMatrix4 mat(Mtx_GetWorld());
+		aArchive << mat.rl;
+		Mtx_SetWorld(mat, true);
+	}
+	else
+	{
+		TVector position(Mtx_GetPosition());
+		aArchive << position;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return aArchive.errorMessage == 0;
+}
 
 
 
@@ -2720,29 +2720,29 @@ void ICharacter::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pT
 
 
 
-
-bool ICharacter::InitRequest() // FUNCTION: SHH 0x1051dd20
-{
-	IStandard->base.pIF->pRes->SuspendStreamGroup(true);
-	physics::SetAllocationMark(5);
-	bool bResult = IObject::InitRequest();
-	physics::ClearAllocationMark();
-	IStandard->base.pIF->pRes->SuspendStreamGroup(false);
-	return bResult;
+void ICharacter::StreamingCallbackUnload(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1051da70
+{	Mem_PushCategory("Stream_CharUnload", MEMORYGROUP_PROGRAMMING); ICharacter* pCharacter = static_cast<ICharacter*>(pThisInstance);
+	ASSERT(pCharacter != NULL);
+	ASSERTMSG(pCharacter->m_pMesh != NULL, TErrorString("Invalid mesh for character \"%s\"", pCharacter->m_instanceName.ToCharPtr()));
+	ASSERT(pMasterResource != NULL && pMasterResource->m_type == RESOURCETYPE_MODEL);
+	TResource_Base* pBase = pCharacter->m_pMesh->m_pModel.m_pResBase;
+	static_cast<TRndModel*>(pBase->m_pData)->ReleaseStreamingInstance();
+	Mem_PopCategory("Stream_CharUnload");
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::RegisterStreamingCharacter() // STUB: SHH 0x1051dbc0 // TFileName stack alignment [ebp-0x8e] vs [ebp-0x90] (StdFileName.h wall).
+{	TResource_Base* pRes = 0;
+	TFileName fileName;
+	m_meshSpec.GetResourceLockName(fileName);
+	TFileName fileName2(fileName.GetFile(REMOVE_EXT), LOWERCASE);
+	pRes = IStandard->base.pIF->Res()->GetResource(TIDString(fileName2.GetFile(REMOVE_EXT)), RESOURCETYPE_MODEL);
+	if (pRes && (pRes->m_flags & 0x20))
+		IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pRes, this, 0, StreamingCallbackLoad, StreamingCallbackActivate, StreamingCallbackDeactivate, StreamingCallbackUnload);
+}
+bool ICharacter::InitRequest() // FUNCTION: SHH 0x1051dd20
+{	IStandard->base.pIF->pRes->SuspendStreamGroup(true); physics::SetAllocationMark(5);
+	bool bResult = IObject::InitRequest();
+	physics::ClearAllocationMark(); IStandard->base.pIF->pRes->SuspendStreamGroup(false); return bResult;
+}
 
 
 
@@ -4216,70 +4216,70 @@ bool ICharacter::Event_Timer(const TEventParams_Timer& params) // FUNCTION: SHH 
 
 
 const char* ICharacter::Cine_GetScriptName() // FUNCTION: SHH 0x10522ff0
-{
-	return pBaseInformation ? pBaseInformation->m_ScriptName : "";
-}
+{	return pBaseInformation ? pBaseInformation->m_ScriptName : ""; }
 bool ICharacter::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x10523030
-{
-	return nType == 20007 || nType == 20005 || nType == 1007 || nType == 20004 || nType == 20003 || nType == 20006 || nType == 10001 || IObject::Cine_IsEventTypeSupported(nType);
-}
-
+{	return nType == 20007 || nType == 20005 || nType == 1007 || nType == 20004 || nType == 20003 || nType == 20006 || nType == 10001 || IObject::Cine_IsEventTypeSupported(nType); }
 bool ICharacter::Cine_IsPlaying() // FUNCTION: SHH 0x105230b0
-{
-	return m_bExternalCineControlled || IObject::Cine_IsPlaying();
-}
-
+{	return m_bExternalCineControlled || IObject::Cine_IsPlaying(); }
 bool ICharacter::Cine_IsOnSpline() // FUNCTION: SHH 0x105230f0
-{
-	return m_bExternalCineControlledOnSpline || IObject::Cine_IsOnSpline();
-}
-
+{	return m_bExternalCineControlledOnSpline || IObject::Cine_IsOnSpline(); }
 bool ICharacter::IsAICinematicDisabled() // FUNCTION: SHH 0x10523130
-{
-	return Cine_IsPlaying() || (!m_bAIEnabledDuringCutscenes && TGO::Cine_IsCutsceneRunning());
-}
-
+{	return Cine_IsPlaying() || (!m_bAIEnabledDuringCutscenes && TGO::Cine_IsCutsceneRunning()); }
 bool ICharacter::IsAIGotoAllowed() // FUNCTION: SHH 0x10523190
-{
-	return !Cine_IsPlaying();
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+{	return !Cine_IsPlaying(); }
 TVector ICharacter::GetTranslation(scripting::TSequence* pSequence) // FUNCTION: SHH 0x10523270
+{	TVector translation(0.0f, 0.0f, 0.0f); return translation; }
+
+
+
+
+
+
+
+
+
+
+
+void ICharacter::Event_ReceivedMessage_Script(TScriptMessage* pMessage) // FUNCTION: SHH 0x10522f40
 {
-	TVector translation(0.0f, 0.0f, 0.0f);
-	return translation;
+	ASSERTMSG(pMessage->m_Size, TErrorString("Size of message structure must be initialized"));
 }
 
 
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ICharacter::Cine_AdjustAnimationSpeed(float fElapsed) // FUNCTION: SHH 0x105231c0
+{
+	ASSERTMSG(m_pCinematics, TErrorString("NULL m_pCinematics. Internal Error. Tell Michel."));
+}
 
 
 
@@ -4402,13 +4402,13 @@ void ICharacter::Event_CutSceneStop() // FUNCTION: SHH 0x10523500
 
 
 
+void ICharacter::DieAsPlayer(TEventParams_Die& params) // FUNCTION: SHH 0x10523790
+{
+	if (m_physicsRep && m_physicsRep->GetCharacterProxy())
+		m_physicsRep->GetCharacterProxy()->SetEnabled(false);
 
-
-
-
-
-
-
+	TGO::PlayerDeathReload("");
+}
 
 
 
@@ -4912,33 +4912,33 @@ bool ICharacter::TriggerToSequence(IInstance* pCaller, const char* pSequenceName
 
 
 bool TGCharConditionChecker::Check(const TAttackInfo* pAttack, const TReactionRule* pReaction, unsigned int hitLoc) const // FUNCTION: SHH 0x1053b290
-{
-	return pChar->m_script->IsMoveConditionMet(pReaction->flagConditions, pReaction->GetDamage(pAttack), hitLoc, pAttack->stunDamage);
-}
-
-
-
-
-
-
+{	return pChar->m_script->IsMoveConditionMet(pReaction->flagConditions, pReaction->GetDamage(pAttack), hitLoc, pAttack->stunDamage); }
 float ICharacter::GetScriptEditorTick() const // FUNCTION: SHH 0x10526570
-{
-	return TInGameSequenceEditor::Instance()->GetTickTime();
-
-
-}
-
-
+{	return TInGameSequenceEditor::Instance()->GetTickTime(); }
 void ICharacter::Momentum_Clear() // FUNCTION: SHH 0x105265a0
-{
-	pScriptData->physical.dQueuedMomentum.Clear();
+{	pScriptData->physical.dQueuedMomentum.Clear(); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool ICharacter::TriggerToSequence(scripting::TSequence* pSequence, float tweenTime, unsigned int skip, bool bDelayTransition, float speedScale) // FUNCTION: SHH 0x10526460
+{	if (Disabled())
+		return false;
+	ASSERTMSG(tweenTime <= 1.01f, TErrorString("Tween Time (%.2f) is greater than 1 second - you probably are thinking that this is ticks.", tweenTime));
+	int nTween = static_cast<int>(tweenTime * TTickTime::m_tps);
+	m_script->ExecuteTransition(pSequence, nTween, skip, 0, 6, 0.0f, false, false);
+	return true;
 }
-
-
-
-
-
-
 
 
 

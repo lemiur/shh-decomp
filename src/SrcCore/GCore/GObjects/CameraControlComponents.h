@@ -28,7 +28,7 @@ struct ICameraControlHelper;
 struct TPropVector {
     TPropVector(); // cameracontrolcomponents.cpp:1660
     void Prop_Serialize(TScriptDef* pScriptDef); // cameracontrolcomponents.cpp:1667
-    TVector& Get(); // cameracontrolcomponents.h:91
+    TVector& Get() { return m_v; } // cameracontrolcomponents.h:91
     TString GetDebugString(); // cameracontrolcomponents.cpp:1676
     TVector m_v; /* +0x000 */ // check alignment
 }; // sizeof 0x10
@@ -40,7 +40,7 @@ struct TObjectPoint {
     bool Init(); // cameracontrolcomponents.cpp:1747
     void InitObjects(); // cameracontrolcomponents.cpp:1760
     bool Update(); // cameracontrolcomponents.cpp:1773
-    void GetPoint(TVector& point); // cameracontrolcomponents.h:109
+    void GetPoint(TVector& point) { point = m_sphere.center; } // cameracontrolcomponents.h:109
     float GetRadius() { return m_sphere.radius; } // cameracontrolcomponents.h:110
     void GetBoundBox(TBoundBox&);
     void GetBoundSphere(TSphere&);

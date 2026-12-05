@@ -277,4 +277,12 @@ struct TInstRenderDataFOV : public TInstRenderData
 	}
 };
 
+struct TInstRenderDataPlane : public TInstRenderData
+{
+	RTTI_DECLARE(TInstRenderDataPlane, TInstRenderData) // FUNCTION: SHH 0x10481370 // FUNCTION: SHH 0x104813a0 // FUNCTION: SHH 0x10481420 // FUNCTION: SHH 0x10481450
+	TVector2 size;
+	TInstRenderDataPlane(const TVector2& _size) : TInstRenderData(RENDER_DEFAULT) { size = _size; }
+	virtual ~TInstRenderDataPlane() {}
+};
+
 #endif

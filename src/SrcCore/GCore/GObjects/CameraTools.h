@@ -53,6 +53,9 @@ protected:
 	TArray<TColorString> m_msgs;
 };
 
+void SpinViewAroundX(float deg, TVector& v);
+void SpinViewAroundY(float deg, TVector& v);
+
 
 
 
