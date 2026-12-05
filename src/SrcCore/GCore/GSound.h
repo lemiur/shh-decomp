@@ -20,7 +20,7 @@ struct GSound {
 	bool Init(TScriptDef* pObjectScriptDef, const TString& szCueName); // gsound.cpp:62
 	bool Init(TScriptDef* pObjectScriptDef, const char* szCueName); // gsound.cpp:55
 	bool Init(const TString& szCueName); // gsound.cpp:72
-	void Prop_Serialize(TScriptDef* pScriptDef, unsigned short flags); // gsound.cpp:149
+	void Prop_Serialize(TScriptDef* pScriptDef, unsigned short flags = 0); // gsound.cpp:149
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& __formal); // gsound.cpp:158
 	void GetDebugVolumeString(TString& str); // gsound.cpp:201
 	void Set3D(const bool bIs3D); // gsound.cpp:338
