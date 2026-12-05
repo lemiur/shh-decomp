@@ -9,7 +9,7 @@
 #include "../StdOS/StdThreading.h"
 
 enum { GlobalStreamingGroup = -1 };
-enum { STREAMGROUP_INITIALLY_LOADED = 1, STREAMGROUP_LARGEST = 0x10 };
+enum { STREAMGROUP_INITIALLY_LOADED = 1, STREAMGROUP_LARGEST = 0x10, STREAMGROUP_ACTIVATION_DEFERRED = 0x20 };
 static const STD_CRITSEC_CATEGORY STD_CRITSEC_STREAMGROUPTRIGGERLIST_PC = static_cast<STD_CRITSEC_CATEGORY>(35); // The PC build locks the trigger list with 35; the shared enum's STREAMGROUPTRIGGERLIST is 34.
 TSynchronizationEvent* TStreamManager::s_pIOSyncEvent;
 TSynchronizationEvent* TStreamManager::s_pStreamThreadSignal;
@@ -30,7 +30,7 @@ struct TDuplicateResource
 	unsigned short duplicationCount;
 };
 
-
+static const char* g_groupStateNames[7] = { "In Memory", "Loading", "Triggered", "Unloaded", "Unload", "Nothing" };
 
 
 
@@ -369,12 +369,31 @@ void TStreamManager::CleanupExternalJobs() // FUNCTION: SHH 0x10f2a990
 
 
 
+TTrivialMemoryPool* TStreamManager::AllocateStreamingBuffer(TIDString bucketName, int IdBuffer, float Size, unsigned int& outBufferSize, TMemoryGroup category) // FUNCTION: SHH 0x10f2aa70
+{
+	TTrivialMemoryPool* pBuffer = NULL;
+	const unsigned int AlignmentMod = 4095;
 
-// STUB: SHH 0x10f2aa70 TTrivialMemoryPool* TStreamManager::AllocateStreamingBuffer(TIDString, int, float, unsigned int&, TMemoryGroup) // Open. The PC streaming pool allocation fallback and memory-category bookkeeping remain open.
+	Size *= 0.3f;
+	outBufferSize = (unsigned int)(Size * (1024.0 * 1024.0));
+	outBufferSize += AlignmentMod;
+	outBufferSize &= ~AlignmentMod;
 
+	StreamingLog(TString("Bucket \"%s\" %s % 3.2f MB for memory pool #%d.", bucketName.ToCharPtr(), m_bEmulateStreaming ? "set to size" : "allocating", Size, IdBuffer));
 
+	if (!m_bEmulateStreaming)
+	{
+		Mem_PushCategory("StreamBucket", category);
+		pBuffer = new TTrivialMemoryPool(IdBuffer, outBufferSize, 0, PoolUse_LevelStreaming);
+		if (pBuffer)
+			pBuffer->Init();
+		Mem_PopCategory("StreamBucket");
 
+		StreamingLog(TString("Memory pool #%d has range (0x%p - 0x%p).", IdBuffer, pBuffer, reinterpret_cast<unsigned char*>(pBuffer) + outBufferSize));
+	}
 
+	return pBuffer;
+}
 
 
 
@@ -392,65 +411,46 @@ void TStreamManager::CleanupExternalJobs() // FUNCTION: SHH 0x10f2a990
 
 
 
+void TStreamManager::AddExternalJob(TIDString& jobID, void (*pExecCallback)(const TIDString&, void*), void (*pSyncCallback)(const TIDString&, void*), void* pUserData) // FUNCTION: SHH 0x10f2ac50
+{
+	m_streamJobListCritSec.Enter();
 
 
+	TStreamingJob* pNewJob = NULL;
+	if (m_pStreamJobFreeList)
+	{
+		pNewJob = m_pStreamJobFreeList;
+		pNewJob->Reset();
+		m_pStreamJobFreeList = m_pStreamJobFreeList->pNext;
+	}
+	else
+	{
+		pNewJob = new TStreamingJob;
+	}
 
+	ASSERT(pNewJob);
+	if (!pNewJob)
+		return;
 
+	pNewJob->jobID = jobID;
+	pNewJob->pExecCallback = pExecCallback;
+	pNewJob->pSyncCallback = pSyncCallback;
+	pNewJob->pUserData = pUserData;
 
 
+	if (m_pStreamJobTail)
+	{
+		m_pStreamJobTail->pNext = pNewJob;
+		m_pStreamJobTail = pNewJob;
+	}
+	else
+	{
+		m_pStreamJobTail = pNewJob;
+		m_pStreamJobHead = pNewJob;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f2ac50 void TStreamManager::AddExternalJob(TIDString& jobID, void (*pExecCallback)(const TIDString&, void*), void (*pSyncCallback)(const TIDString&, void*), void* pUserData) // Open. The streaming-job free list, critical section, and job constructor path remain open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_streamJobListCritSec.Exit();
+}
 
 
 
@@ -818,33 +818,33 @@ signed char TStreamManager::GetStreamGroupIndexFromSectorName(const char* pSecto
 
 
 
-// STUB: SHH 0x10f2bd50 void TStreamManager::RegisterStreamSector(const char* sectorName, TIDString) // Open. The sector-name registration, de-duplication, and group assignment remain open.
+void TStreamManager::RegisterStreamSector(const char* sectorName, TIDString groupName) // FUNCTION: SHH 0x10f2bd50
+{
+	if (!m_bStreamingEnabled)
+		return;
 
+	if (!sectorName)
+	{
+		m_validationWarnings.Add("Ignoring ISectorInfo registration. This ISectorInfo is not linked to a SectorBound!");
+		Warning(WARNING_LevelDesign, m_validationWarnings[m_validationWarnings.Length() - 1]);
+		return;
+	}
 
+	if (groupName.IsEmpty())
+	{
+		m_validationWarnings.Add(TString("Ignoring ISectorInfo \"%s\" that specifies an unnamed Stream Group!", sectorName));
+		Warning(WARNING_LevelDesign, m_validationWarnings[m_validationWarnings.Length() - 1]);
+		return;
+	}
 
+	int idSector = m_Sectors.Length();
+	StreamingSector Sector;
+	Sector.name = sectorName;
+	Sector.groupIndex = RegisterStreamGroup(groupName, TIDString(""), 0);
+	m_Sectors.Add(Sector);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	StreamingLog(TString("Sector \"%s\" links to group \"%s\".", sectorName, groupName.ToCharPtr()));
+}
 
 
 
@@ -1547,70 +1547,70 @@ bool TStreamManager::GroupIsInitiallyLoaded(int groupIndex) // FUNCTION: SHH 0x1
 }
 
 
+void TStreamManager::EnableStreaming(bool bEnable, bool bEmulate, bool bFromPak, bool bLogEnabled) // STUB: SHH 0x10f2dde0 // Instructions equal lock-free; match reports 98.9%, a referent differs.
+{
+	m_bStreamingEnabled = bEnable;
+	m_bStreamLogEnabled = bLogEnabled != 0;
+	TString startMessage;
 
-// STUB: SHH 0x10f2dde0 void TStreamManager::EnableStreaming(bool bEnable, bool bEmulate, bool bFromPak, bool bLogEnabled) // Open. The streaming-enable path, bucket setup, and saved options remain open.
+	if (m_bStreamingEnabled)
+	{
+		m_bEmulateStreaming = bEmulate;
+		m_bPackModeEnabled = bFromPak;
 
+		if (bLogEnabled)
+		{
+			if (m_bEmulateStreaming)
+			{
+				if (m_bPackModeEnabled)
+				{
+					startMessage.Set("[Emulating streaming (Pak Mode)]");
+				}
+				else
+				{
+					startMessage.Set("[Emulating streaming (Loose Assets Mode)]");
+				}
+			}
+			else
+			{
+				if (m_bPackModeEnabled)
+				{
+					startMessage.Set("[Enabled streaming (Pak Mode)]");
+				}
+				else
+				{
+					startMessage.Set("[Enabled streaming (Loose Assets Mode)]");
+				}
+			}
+		}
+	}
+	else
+	{
+		m_bEmulateStreaming = false;
+		m_bPackModeEnabled = false;
 
+		if (bLogEnabled)
+			startMessage.Set("[Streaming is disabled for current map]");
+	}
 
+	if (bLogEnabled)
+	{
+		const TStdFileHandle* pLogFile = StdFile::Open(CreateAccess, "streaming.log", false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (!pLogFile)
+		{
+			Warning(WARNING_Programming, "Unable to open streaming.log file");
+			m_bStreamLogEnabled = false;
+		}
+		else
+		{
+			StdFile::Serialize(pLogFile, startMessage.Length(), const_cast<char*>(*startMessage));
+			StdFile::Serialize(pLogFile, 2, "\r\n");
+			StdFile::Serialize(pLogFile, 2, "\r\n");
+			StdFile::Close(pLogFile);
+		}
+	}
+}
 
 
 
@@ -2161,31 +2161,6 @@ void TStreamManager::RemoveGroupCallback(TResource_Base* pResource, void* pAppDa
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TStreamManager::ResetGroupCallback(TResource_Base* pResource, void* pAppData) // FUNCTION: SHH 0x10f2ee10
 {
 	if (!m_bEmulateStreaming && pResource->m_type != RESOURCETYPE_TEXTURE)
@@ -2237,8 +2212,10 @@ void StreamingAsyncCallback(StdFileCallbackResults& Result, void* pReturnData) /
 }
 
 
+int TStreamManager::GetNextStreamGroup() // FUNCTION: SHH 0x10f2eed0
+{
 
-// STUB: SHH 0x10f2eed0 int TStreamManager::GetNextStreamGroup() // Open. The next-group selection policy and group traversal remain open.
+	ProcessPendingGroupList(false);
 
 
 
@@ -2246,17 +2223,51 @@ void StreamingAsyncCallback(StdFileCallbackResults& Result, void* pReturnData) /
 
 
 
+	int iGroup = m_Groups.Length();
 
+	while (iGroup--)
+	{
+		StreamingGroup& Group = m_Groups[iGroup];
 
+		if (m_ShutDownState == SD_UnloadingStreamGroups)
+		{
+			if (Group.status == STREAM_INMEMORY)
+			{
 
+				Group.status = STREAM_UNLOAD;
+				m_StreamingResourceState = StreamingStateDeactivateGroup;
+				return iGroup;
+			}
+			else if (Group.status == STREAM_TRIGGERED)
+			{
 
+				Group.status = STREAM_UNLOADED;
+			}
+			else if (Group.status != STREAM_UNLOADED)
+			{
 
 
+				ASSERTMSG(0, TErrorString("Stream group '%s' has status '%s', which is invalid during shutdown!", Group.name.ToCharPtr(), g_groupStateNames[Group.status]));
+			}
+		}
+		else if (Group.status == STREAM_UNLOAD)
+		{
+			if (!m_bEmulateStreaming)
 
+				Group.totalAssetSize = 0.0f;
 
 
+			m_StreamingResourceState = StreamingStateDeactivateGroup;
+			return iGroup;
+		}
+		else if (Group.status == STREAM_TRIGGERED)
+		{
+			if (!m_bEmulateStreaming)
 
+				Group.totalAssetSize = 0.0f;
 
+			Group.status = STREAM_LOADING;
+			ASSERTMSG(iGroup != m_Buckets[Group.bucketIndex].occupyingGroupIndex, "Hey! Wait a minute! Why are we replacing this group with itself?");
 
 
 
@@ -2266,7 +2277,22 @@ void StreamingAsyncCallback(StdFileCallbackResults& Result, void* pReturnData) /
 
 
 
+			if (m_bInitialLoadPhase)
+			{
+				SetCurrentStreamGroup(iGroup);
+				m_Buckets[Group.bucketIndex].occupyingGroupIndex = GetCurrentStreamGroup();
+				m_StreamingResourceState = StreamingStateResourceOpen;
+			}
+			else
+			{
+				m_StreamingResourceState = StreamingStateDeactivateGroup;
+			}
+			return iGroup;
+		}
+	}
 
+	return -1;
+}
 
 
 
@@ -2296,14 +2322,67 @@ void StreamingAsyncCallback(StdFileCallbackResults& Result, void* pReturnData) /
 
 
 
+void TStreamManager::Update(float& elapsedTime, unsigned int& flags) // FUNCTION: SHH 0x10f2f180
+{
+	if (m_bInitialLoadPhase && m_bAllowGroupActivation)
+		SynchronizeWithRender();
 
+	TStreamingJob* pJob = NULL;
+	m_streamJobListCritSec.Enter();
+	if (!m_pFinalizeStreamJob && m_pStreamJobHead)
+	{
+		pJob = m_pStreamJobHead;
+		m_pStreamJobHead = m_pStreamJobHead->pNext;
+		if (!m_pStreamJobHead)
+			m_pStreamJobTail = NULL;
+		m_currentExternalJobName = TString(pJob->jobID.ToCharPtr());
+	}
+	m_streamJobListCritSec.Exit();
 
+	if (pJob)
+	{
+		if (pJob->pExecCallback)
+			pJob->pExecCallback(pJob->jobID, pJob->pUserData);
 
+		if (pJob->pSyncCallback)
+		{
+			m_pFinalizeStreamJob = pJob;
+		}
+		else
+		{
+			m_streamJobListCritSec.Enter();
+			pJob->pNext = m_pStreamJobFreeList;
+			m_pStreamJobFreeList = pJob;
+			m_currentExternalJobName.Empty();
+			m_streamJobListCritSec.Exit();
+		}
+	}
 
+	if (GetCurrentStreamGroup() >= 0)
+	{
+		TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_STREAMINGUPDATE));
+		if (m_StreamingResourceState != StreamingStateIdle)
+		{
+			if (m_bEmulateStreaming && elapsedTime > 0.0 && elapsedTime < 2.0)
+				m_performance.loadTime += elapsedTime;
 
+			int iLoops = 8;
+			while (iLoops--)
+				ProcessStreamingState();
+		}
+	}
 
+	if (GetCurrentStreamGroup() == GlobalStreamingGroup && m_StreamingResourceState == StreamingStateIdle)
+	{
+		if (m_ShutDownState == SD_ForceUnloadStreamGroups)
+			m_ShutDownState = SD_UnloadingStreamGroups;
 
+		SetCurrentStreamGroup(GetNextStreamGroup());
 
+		if (m_ShutDownState == SD_UnloadingStreamGroups && GetCurrentStreamGroup() == GlobalStreamingGroup)
+			m_ShutDownState = SD_Complete;
+	}
+}
 
 
 
@@ -2322,7 +2401,6 @@ void StreamingAsyncCallback(StdFileCallbackResults& Result, void* pReturnData) /
 
 
 
-// STUB: SHH 0x10f2f180 void TStreamManager::Update(float& elapsedTime, unsigned int& flags) // Open. The update loop and its streaming-shutdown transitions remain open.
 
 
 
@@ -2397,133 +2475,55 @@ void StreamingAsyncCallback(StdFileCallbackResults& Result, void* pReturnData) /
 
 
 
+bool TStreamManager::StreamManagerThreadShouldExit() // FUNCTION: SHH 0x10f2f460
+{
 
+	if (m_ShutDownState == SD_EndingThread)
+	{
+		if (RunningFromMainThread)
+		{
 
+			if (!(m_ShutDownFlags & SDFLAG_MainThreadReady))
+				m_ShutDownFlags |= SDFLAG_MainThreadReady;
+		}
+		else
+		{
 
+			if (!(m_ShutDownFlags & SDFLAG_StreamThreadReady))
+				m_ShutDownFlags |= SDFLAG_StreamThreadReady;
+		}
 
+		if (RunningFromMainThread)
+		{
 
 
+			if (m_ShutDownFlags & (SDFLAG_MainThreadReady | SDFLAG_StreamThreadReady))
+			{
 
 
+				for (unsigned int i = 0; i < m_Groups.Length(); ++i)
+				{
+					ASSERT(m_Groups[i].status == STREAM_UNLOADED);
 
+					int iStart, nCount;
 
+					GetGroupOffsetAndCount(i, iStart, nCount);
+					for (int j = iStart; j < nCount; ++j)
+					{
+						ASSERT(!(m_StreamingResources[j]->m_flags & RESOURCEFLAG_IN_MEMORY));
+					}
+				}
 
 
 
+				m_ShutDownState = SD_Complete;
+				return true;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f2f460 bool TStreamManager::StreamManagerThreadShouldExit() // Open. The shutdown handshake and assertions over group and resource state remain open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return m_ShutDownState == SD_Complete;
+}
 
 
 
@@ -2741,91 +2741,91 @@ void TStreamManager::Tick(float& elapsedTime, unsigned int& flags) // FUNCTION: 
 
 
 
+void TStreamManager::ProcessStreamingStateResourceSeek(TStreamManager::StreamingGroup& group) // FUNCTION: SHH 0x10f2fbf0
+{
 
 
 
+	ASSERT(!m_bEmulateStreaming);
 
 
+	if (m_AsyncStreamingResult.bOperationComplete)
+	{
+		if (m_AsyncStreamingResult.ErrorCode == 0)
+		{
 
+			if (!m_pStreamingResource)
+			{
+				int index, count;
+				GetGroupOffsetAndCount(GetCurrentStreamGroup(), index, count);
+				for (int iResource = index; iResource < count; ++iResource)
+				{
+					GetNextAssetInGroupCallback(m_StreamingResources[iResource], &m_pStreamingResource);
 
+					if (m_pStreamingResource)
+						break;
+				}
+			}
 
 
+			if (!m_pStreamingResource)
+			{
 
 
 
 
-// STUB: SHH 0x10f2fbf0 void TStreamManager::ProcessStreamingStateResourceSeek(TStreamManager::StreamingGroup& group) // Open. The streaming seek state and asynchronous completion handling remain open.
 
+				StdFile::Close(m_AsyncFile);
 
+				m_AsyncFile = NULL;
 
 
 
+				if (!m_bAllowGroupActivation)
+				{
+					int nGroup = m_CurrentStreamingGroup;
+					m_dQueuedGroupsForActivation.Add(nGroup);
+					m_CurrentStreamingGroup = GlobalStreamingGroup;
+					group.status = STREAM_NOTHING;
+					group.flags |= STREAMGROUP_ACTIVATION_DEFERRED;
+					m_StreamingResourceState = StreamingStateIdle;
 
 
+					Log(TString("STREAMING: Group %d has loaded but activation has been deferred.", nGroup));
+				}
 
+				else
+				{
+					m_StreamingResourceState = StreamingStateActivateGroup;
+				}
+			}
 
 
 
+			else
+			{
 
+				m_AsyncStreamingResult.bOperationComplete = false;
 
 
 
 
+				m_AsyncStreamingResult.ErrorCode = StdFile::Seek(m_AsyncFile, SeekPosStart, m_pStreamingResource->m_pakFilePos);
+				m_AsyncStreamingResult.TimeSpent = 0.0f;
+				m_AsyncStreamingResult.bOperationComplete = true;
+				m_AsyncStreamingResult.TimeSpent = 0.0f;
 
+				m_StreamingResourceState = StreamingStateResourceSerialize;
+			}
+		}
 
+		else
+		{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			Abort("Stream Manager failed async open operation.");
+		}
+	}
+}
 
 
 
@@ -3805,7 +3805,6 @@ bool TStreamManager::IsStreamGroupLoaded(int groupIndex) // FUNCTION: SHH 0x10f3
 
 
 
-// STUB: SHH 0x10f31df0 bool TStreamManager::IsStreamGroupReadyForActivation(int groupIndex) // Open. The initial-load assertion and activation-queue checks remain open.
 
 
 
@@ -3826,6 +3825,119 @@ bool TStreamManager::IsStreamGroupLoaded(int groupIndex) // FUNCTION: SHH 0x10f3
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TStreamManager::IsStreamGroupReadyForActivation(int groupIndex) // FUNCTION: SHH 0x10f31df0
+{
+
+	ASSERTMSG(RunningFromMainThread && !m_bAllowGroupActivation, "This can only be called during initial group loading.");
+
+	if (groupIndex < 0)
+		return false;
+
+	if (m_Groups.Length() <= groupIndex)
+		return false;
+
+
+
+
+	if (m_Groups[groupIndex].status == STREAM_NOTHING && m_dQueuedGroupsForActivation.Contains(groupIndex))
+	{
+		return true;
+	}
+
+
+	return m_Groups[groupIndex].status == STREAM_INMEMORY;
+}
 
 
 
@@ -3844,118 +3956,6 @@ bool TStreamManager::IsStreamGroupLargest(int groupIndex) // FUNCTION: SHH 0x10f
 
 
 // STUB: SHH 0x10f31f60 void TStreamManager::QueryStreamInfo(int bucketFocusIndex, bool bExpandAll, TArray<TString>& dString, TArray<StreamingStatusAttributes>& dAttributes, TArray<TString>& dWarningStrings) // Open. The stream-info formatting and per-group status reporting remain open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
