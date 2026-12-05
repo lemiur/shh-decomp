@@ -796,32 +796,32 @@ void _UI::TUIScreenList::InitializeFonts() // FUNCTION: SHH 0x107cda30
 	}
 }
 
-void _UI::TUIScreenList::LoadScreens() // STUB: SHH 0x107cda90
+void _UI::TUIScreenList::LoadScreens() // STUB: SHH 0x107cda90 // Retail zeroes a byte flag below xmlFileName before constructing it (frame 4 bytes larger); the rest agrees.
 {
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
+	if (m_dScreenList.IsEmpty())
+	{
+		for (int i = 0, num = m_dScreenXMLFileList.Length(); i < num; ++i)
+		{
+			TUIScreen* pNewScreen = new TUIScreen(this);
+			TString fileName = m_dScreenXMLFileList[i];
+			TFileName xmlFileName(fileName, LOWERCASE);
+			TFileName fullPath;
 
 
-	// statement
+
+			IStandard->base.pIF->pRes->QueryPath(xmlFileName.GetFile(REMOVE_EXT), RESOURCETYPE_XML, fullPath);
+
+			if (TXMLDataLoader::XML_Deserialize("Screen", *pNewScreen, fullPath, true))
+				m_dScreenList.Add(pNewScreen);
+			else
+			{
+				delete pNewScreen;
+				pNewScreen = 0;
+			}
+		}
+	}
+
+
 }
 
 void _UI::TUIScreenList::PreCache() // STUB: SHH 0x107cdcc0
