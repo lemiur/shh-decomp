@@ -23,7 +23,7 @@ struct TSortProspectsStalkStateSHV
 
 	ICharacter* pMe;
 };
-
+#include "StdBitField.h"
 #include "SHV_DialogueTreeSystem.h"
 #include "SHV_SHELL_OnScreenText.h"
 // include: c:\slayer\PC\Slayer\StdOs
@@ -66,6 +66,7 @@ enum { CAMERA_COMPONENT_GRAPPLE = 0x20, CAMERA_COMPONENT_ALIGNED_MELEE = 0x15 };
 #include "SHV_IBossBreakable.h"
 #include "SHV_AIStateFeralStalk.h"
 #include "../../SrcCore/GCore/VariableSystem.h"
+#include "ICharacterCapsules.h"
 
 
 
@@ -117,27 +118,26 @@ enum { CAMERA_COMPONENT_GRAPPLE = 0x20, CAMERA_COMPONENT_ALIGNED_MELEE = 0x15 };
 
 
 
+inline float TSortProspectsStalkStateSHV::Score(TGTargetProspect& pTarg) // FUNCTION: SHH 0x10de4110
+{
+	IObject* pObj = TGO::GetObject(pTarg.id, false);
+	IObject* pStalk = TGO::GetObject(static_cast<char_script_BaseCharacter*>(pMe->pState->pLocals)->stalkTarget, false);
+	if (!pObj)
+		return FLT_MAX;
+	if (!pStalk)
+	{
+		TVector vDiff = pObj->Mtx_GetPosition() - pMe->Mtx_GetPosition();
+		return vDiff.LengthSquared();
+	}
 
-// STUB: SHH 0x10de4110 ?Score@TSortProspectsStalkStateSHV@@QAEMAAUTGTargetProspect@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TVector vToStalk = pStalk->Mtx_GetPosition() - pMe->Mtx_GetPosition();
+	TVector vToObj = pObj->Mtx_GetPosition() - pMe->Mtx_GetPosition();
+	TVector vRight;
+	vRight = vToStalk % TVector(0.0f, 1.0f, 0.0f);
+	vToStalk.Normalize();
+	vRight.Normalize();
+	return MAbs(vToStalk ^ vToObj) + MAbs(vRight ^ vToObj) * 2.0f;
+}
 
 
 
@@ -172,14 +172,14 @@ scripting::TScriptCharacter* char_script_BaseCharacter::GetScriptCharacter(int i
 }
 
 
-// STUB: SHH 0x10dd9d70 ?List_GetNearCharacters@char_script_BaseCharacter@@QAEXAAU?$TArray@PAUTScriptCharacter@scripting@@@@M@Z // Template emission or compiler-generated body remains to be verified.
-
-
-
-
-
-
-
+void char_script_BaseCharacter::List_GetNearCharacters(TArray<scripting::TScriptCharacter*>& list, float range) // FUNCTION: SHH 0x10dd9d70
+{
+	TArray<ICharacter*> dChars;
+	ICharacter* pChar = m_owner;
+	TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dChars), TProximity(pChar->Mtx_GetPosition(), range), ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
+	for (int i = dChars.Length() - 1; i >= 0; --i)
+		list.Add(dChars[i]->pState->m_script);
+}
 
 
 void char_script_BaseCharacter::EnableNormalGravity(bool bStickToGravity) // FUNCTION: SHH 0x10dd9e80 // Pending comparison with the retail body.
@@ -914,42 +914,43 @@ void char_script_BaseCharacter::SetTint(int target, const float opacity, const T
 		pCharacter->m_pMesh->m_pModel->VisualHint_Tint(opacity, tintCol, addCol, bApplyAsAmbient);
 }
 
-// STUB: SHH 0x10ddc4c0 ?Inventory_GetWeaponAimAnim@char_script_BaseCharacter@@QAEPBDXZ // Retail body remains to be reconstructed.
+const char* char_script_BaseCharacter::Inventory_GetWeaponAimAnim() // FUNCTION: SHH 0x10ddc4c0
+{
+	ICharacter* pChar = m_owner;
+	IPickup* pItem = pChar->Inventory()->HeldItem();
+	if (pItem)
+	{
+		for (int i = 0; i < pChar->pScriptData->nav.dRule_WeaponLayerRule.Length(); ++i)
+		{
+			TCharScript_Navigation::TRule_WeaponLayerRule& rule = pChar->pScriptData->nav.dRule_WeaponLayerRule[i];
+			if (StrICmp(rule.m_pItemName, pItem->GetPickupRuleName()) == 0)
+			{
+				if ((rule.m_seqCategory.IsZero() || rule.m_seqCategory.IsSet(pChar->pState->CurCategoryWithOverrides())) && (rule.m_excludeCategory.IsZero() || !rule.m_excludeCategory.IsSet(pChar->pState->CurCategoryWithOverrides())))
+					return rule.m_pAimAnim;
+			}
+		}
+	}
+	return 0;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddc6b0 ?Inventory_GetPrimaryWeaponCarrySequence@char_script_BaseCharacter@@QAEPAUTSequence@scripting@@XZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+scripting::TSequence* char_script_BaseCharacter::Inventory_GetPrimaryWeaponCarrySequence() // FUNCTION: SHH 0x10ddc6b0
+{
+	ICharacter* pChar = m_owner;
+	IPickup* pItem = pChar->Inventory()->HeldItem();
+	if (pItem)
+	{
+		for (int i = 0; i < pChar->pScriptData->nav.dRule_CarryRule.Length(); ++i)
+		{
+			TCharScript_Navigation::TRule_CarryRule& rule = pChar->pScriptData->nav.dRule_CarryRule[i];
+			if (StrICmp(rule.m_pItemName, pItem->GetPickupRuleName()) == 0)
+			{
+				if (rule.m_requiredCat.IsZero() || rule.m_requiredCat.IsSet(pChar->pState->CurCategoryWithOverrides()))
+					return rule.m_pSequence;
+			}
+		}
+	}
+	return 0;
+}
 
 int char_script_BaseCharacter::Get_PlayerID() // FUNCTION: SHH 0x10ddc810
 {
@@ -978,24 +979,24 @@ void char_script_BaseCharacter::Dialogue_Interrupt(int interruptID) // FUNCTION:
 
 
 
-// STUB: SHH 0x10ddc880 ?Target_StalkState_FindProspects@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void char_script_BaseCharacter::Target_StalkState_FindProspects() // FUNCTION: SHH 0x10ddc880
+{
+	ICharacter* pCharacter = m_owner;
+	if (!pCharacter->m_bUpdateProspects)
+		return;
+	pCharacter->m_bUpdateProspects = false;
+	static_cast<char_script_BaseCharacter*>(pCharacter->pState->pLocals)->bCharacterTarget = false;
+	unsigned int nTargetTypes = pCharacter->GetTargetTypes();
+	m_scriptData->m_pTargetFinder->FindProspects(0, nTargetTypes);
+	TSortProspectsStalkStateSHV sorter(m_owner);
+	m_scriptData->m_pTargetFinder->SortProspects(0, sorter);
+	if (m_scriptData->m_pTargetFinder->NumProspects(0) > 0)
+	{
+		const TGTargetProspect* pProspect = m_scriptData->m_pTargetFinder->GetProspect(0, 0);
+		if (pProspect && TGO::GetObject(pProspect->id, false)->IsTypeOf(ICharacter::GetRTTI()))
+			static_cast<char_script_BaseCharacter*>(pCharacter->pState->pLocals)->bCharacterTarget = true;
+	}
+}
 
 
 
@@ -1041,19 +1042,18 @@ void char_script_BaseCharacter::Dialogue_Interrupt(int interruptID) // FUNCTION:
 
 
 
-// STUB: SHH 0x10ddcab0 ?Weapon_FireReady@char_script_BaseCharacter@@UAE_NHH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
+bool char_script_BaseCharacter::Weapon_FireReady(int group, int mode) // FUNCTION: SHH 0x10ddcab0
+{
+	if (m_owner->Inventory()->HeldItem())
+	{
+		IWeapon* pWeapon = rtti_cast<IWeapon>(m_owner->Inventory()->HeldItem());
+		if (pWeapon)
+			return pWeapon->Weapon_FireReady(0, 0);
+		else
+			return static_cast<IWeapon*>(m_owner->Inventory()->HeldItem())->Weapon_FireReady(group, mode);
+	}
+	return false;
+}
 
 
 bool char_script_BaseCharacter::Weapon_HasAmmo() // FUNCTION: SHH 0x10ddcb80
@@ -1066,86 +1066,86 @@ bool char_script_BaseCharacter::Weapon_HasAmmo() // FUNCTION: SHH 0x10ddcb80
 	return false;
 }
 
-// STUB: SHH 0x10ddcc00 ?Weapon_WillHitFriendly@char_script_BaseCharacter@@UAE_NMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddcf40 ?Weapon_GetFirstHitType@char_script_BaseCharacter@@UAEHABUTVector@@0M@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddd0b0 ?Weapon_GetFirstHitTypeAccurate@char_script_BaseCharacter@@UAEHABUTVector@@0M@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddd350 ?Weapon_GetFirstHitCharacter@char_script_BaseCharacter@@UAEHABUTVector@@0M@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
+bool char_script_BaseCharacter::Weapon_WillHitFriendly(float range, float angle) // FUNCTION: SHH 0x10ddcc00
+{
+	TMatrix4 myMtx = m_owner->Mtx_GetWorld();
+	TArray<IObject*> dChars;
+	TGO::List_GetNearObject(dChars, TProximity(myMtx.rl, range), ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
+	for (int i = dChars.Length() - 1; i >= 0; --i)
+	{
+		if (m_owner != dChars[i] && GetCharacterStance(rtti_cast<ICharacter>(dChars[i])) == 0)
+		{
+			TVector vDir = dChars[i]->Mtx_GetWorld().rl - myMtx.rl;
+			if ((vDir ^ myMtx.rz) > 0.0)
+			{
+				vDir.Normalize();
+				float fDot = myMtx.rz.x * vDir.x + myMtx.rz.y * vDir.y + myMtx.rz.z * vDir.z;
+				float fCos = cosf(fDot);
+				if (MAbs(fCos) <= cosf(angle * RADIANS_PER_DEGREE))
+					return true;
+			}
+		}
+	}
+	return false;
+}
+
+int char_script_BaseCharacter::Weapon_GetFirstHitType(const TVector& vFrom, const TVector& vTo, float fRadius) // FUNCTION: SHH 0x10ddcf40
+{
+	IObject* pHitObject = 0;
+	TCollision coll;
+	TArray<IObject*> dIgnore;
+	dIgnore.Add(m_owner);
+	if (m_owner->pCapsules)
+		dIgnore.Add(m_owner->pCapsules);
+	TGO::TestCollision_LineTrace(coll, vFrom, vTo, fRadius, 0x451c, &pHitObject, &dIgnore);
+	if (pHitObject && pHitObject->Ghosted())
+		return -1;
+	return GetCharacterStanceTowardAlex(rtti_cast<ICharacter>(pHitObject));
+}
+
+
+
+
+
+
+int char_script_BaseCharacter::Weapon_GetFirstHitTypeAccurate(const TVector& vFrom, const TVector& vTo, float fRadius) // FUNCTION: SHH 0x10ddd0b0
+{
+	IObject* pHitObject = 0;
+	TCollision coll;
+	TArray<IObject*> dIgnore;
+	dIgnore.Add(m_owner);
+	if (m_owner->pCapsules)
+		dIgnore.Add(m_owner->pCapsules);
+	TGO::TestCollision_LineTrace(coll, vFrom, vTo, fRadius, 0x451c, &pHitObject, &dIgnore);
+	ICharacterCapsules* pCapsules = rtti_cast<ICharacterCapsules>(pHitObject);
+	if (pCapsules && pCapsules->m_pOwner && !pCapsules->m_pOwner->Ghosted())
+		return GetCharacterStanceTowardAlex(pCapsules->m_pOwner);
+	static TIDString s_adamCollision = TIDStringLiteral("ICollisionPrimitive_Adam");
+	if (pHitObject && pHitObject->m_instanceName == s_adamCollision)
+		return 0;
+	return -1;
+}
+
+
+
+
+
+
+
+
+int char_script_BaseCharacter::Weapon_GetFirstHitCharacter(const TVector& vFrom, const TVector& vTo, float fRadius) // FUNCTION: SHH 0x10ddd350
+{
+	IObject* pHitObject = 0;
+	TCollision coll;
+	TArray<IObject*> dIgnore;
+	dIgnore.Add(m_owner);
+	if (m_owner->pCapsules)
+		dIgnore.Add(m_owner->pCapsules);
+	TGO::TestCollision_LineTrace(coll, vFrom, vTo, fRadius, 0x6007c, &pHitObject, &dIgnore);
+	if (!rtti_cast<ICharacter>(pHitObject) || pHitObject->Ghosted())
+		return 0;
+	return pHitObject->GetID();
+}
 
 
 
@@ -1344,14 +1344,14 @@ void char_script_BaseCharacter::SetAccuracy(float accuracy) // FUNCTION: SHH 0x1
 			pWeapon->Weapon_SetAccuracyMod(accuracy, 0.0f);
 	}
 }
-void char_script_BaseCharacter::SetInaccuracy(float inaccuracy) // STUB: SHH 0x10dde050 // Slot order: retail puts the MathMax argument temp below both inline return temps; ours above.
+void char_script_BaseCharacter::SetInaccuracy(float inaccuracy) // FUNCTION: SHH 0x10dde050
 {
 	ICharacter* pCharacter = rtti_cast<ICharacter>(m_owner);
 	if (pCharacter && pCharacter->Inventory() && pCharacter->Inventory()->HeldItem())
 	{
 		IWeapon* pWeapon = rtti_cast<IWeapon>(pCharacter->Inventory()->HeldItem());
 		if (pWeapon)
-			pWeapon->Weapon_SetAccuracyMod(MathMin(MathMax<float>(1.0 - inaccuracy, 0.0), 1.0), 0.0f);
+			pWeapon->Weapon_SetAccuracyMod(MathRange<float>(1.0 - inaccuracy, 0.0, 1.0), 0.0f);
 	}
 }
 
@@ -2665,42 +2665,42 @@ void char_script_BaseCharacter::Investigation_GhostAllPlaceItems() // FUNCTION: 
 
 
 
-// STUB: SHH 0x10de11c0 ?GetRotationAnimAmountComplete@char_script_BaseCharacter@@QAEMM@Z // Retail body remains to be reconstructed.
+float char_script_BaseCharacter::GetRotationAnimAmountComplete(float targetRotation) // FUNCTION: SHH 0x10de11c0
+{
+	float targetRad = targetRotation * 0.0174532925f;
+	ICharacter* pBossChar = rtti_cast<ICharacter>(m_owner);
 
 
 
 
 
 
+	ASSERT(pBossChar);
+	if (!pBossChar)
+		return 0.0f;
 
+	TMatrix4 mtx1(true);
+	TMatrix4 mtx2(true);
+	float animTime = pBossChar->m_pMesh->GetAnimationTime(0);
+	TVector origin(TVector::ZERO);
+	TQuat curQuat(true);
+	TQuat startQuat(true);
+	TResource<HavokAnimationAPI::THavokAnimData> animRes = pBossChar->m_pMesh->GetAnimation(0);
+	if (animRes.IsPtrValid())
+	{
+		TAnimationAPI::Skel_GetOriginTRForAnimInModelSpace(animRes, animTime, origin, curQuat);
+		TAnimationAPI::Skel_GetOriginTRForAnimInModelSpace(animRes, 0.0f, origin, startQuat);
+	}
+	else
+		return 0.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	float delta = 0.0f;
+	TRotation curRot(curQuat);
+	TRotation startRot(startQuat);
+	delta = (double)curRot.angle - (double)startRot.angle;
+	float ratio = MAbs(delta) / (double)targetRotation;
+	return ratio;
+}
 
 
 
