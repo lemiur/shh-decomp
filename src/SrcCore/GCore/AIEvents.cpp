@@ -1,17 +1,17 @@
 #include "AIEvents.h"
 #include "StdDynArray.hpp"
+#include "TProperty.h"
+#include <Slayer\standard\TPropertySystem.h>
 #include "AITriggers.h"
 #include "AIConditions.h"
 #include "AIConfidence.h"
 #include "StdSequenceOptimizers.hpp"
-#include "TProperty.h"
 #include "StdRTTI.h"
 #include "GObjects/AI.h"
 #include "GObjects/ICharacter.h"
 #include "AIBrain.h"
 #include "AIWorkingMemory.h"
 #include "AIAttributes.h"
-#include <Slayer\standard\TPropertySystem.h>
 #include "GObjects/InstanceManager.h"
 // include: c:\slayer\PC
 

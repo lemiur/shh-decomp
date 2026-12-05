@@ -1,11 +1,11 @@
-#include "AIConditions.h"
 #include "TProperty.h"
+#include <Slayer\standard\TPropertySystem.h>
+#include "AIConditions.h"
 #include "StdRTTI.h"
 #include "StdDynArray.hpp"
 struct TArchive;
 struct TProperty;
 struct TRTTI;
-#include <Slayer\standard\TPropertySystem.h>
 #include "AIConditionMgr.h"
 #include "GObjects/InstanceManager.h"
 #include <limits.h>
