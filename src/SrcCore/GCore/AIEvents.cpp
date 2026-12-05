@@ -55,7 +55,7 @@ const char* s_AIEventNamesCore[] =
 
 
 
-TAIEvents::TAIEvents() : m_pAI(0) // STUB: SHH 0x105f6ad0
+TAIEvents::TAIEvents() : m_pAI(0) // FUNCTION: SHH 0x105f6ad0
 {
 	ASSERTMSG(AIEVENT_MAX_CORE == _AI_NAME_ARRAY_LENGTH(s_AIEventNamesCore), "Events enumeration and events name array are out of sync!");
 
@@ -442,8 +442,8 @@ void TAIEventHandler::ExecuteIfValid(TAI* pAI) // STUB: SHH 0x105f7610 // Frame 
 
 	m_bExecuted = true;
 }
-// STUB: SHH 0x105f8a40 ??$Prop_AddGrpList__@UTAIEventHandler@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAIEventHandler@@@@FG0H@Z
-// STUB: SHH 0x105f91a0 ??$Prop_AddGrpList__@UTAITriggerBase@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAITriggerBase@@@@FG0H@Z
+// FUNCTION: SHH 0x105f8a40 ??$Prop_AddGrpList__@UTAIEventHandler@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAIEventHandler@@@@FG0H@Z
+// FUNCTION: SHH 0x105f91a0 ??$Prop_AddGrpList__@UTAITriggerBase@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAITriggerBase@@@@FG0H@Z
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x105f7b30 ??1TAIEventDef@@QAE@XZ
 // FUNCTION: SHH 0x105f83e0 ??_G?$TArray@UTAIEventHandler@@@@UAEPAXI@Z

@@ -133,7 +133,7 @@ template TProperty_GroupList<TAIConditionControllerBase::TAIConditionArg>::~TPro
 // FUNCTION: SHH 0x10628030 ??4TAIConditionArg@TAIConditionControllerBase@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x106280b0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAIConditionArg@TAIConditionControllerBase@@@@UTAIConditionArg@TAIConditionControllerBase@@UTProperty_GroupInterface@@PAU23@@@UAEPAXI@Z
 // FUNCTION: SHH 0x106284d0 ??0TAIConditionArg@TAIConditionControllerBase@@QAE@ABU01@@Z
-// STUB: SHH 0x10627190 ??$Prop_AddGrpList__@UTAIConditionArg@TAIConditionControllerBase@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAIConditionArg@TAIConditionControllerBase@@@@FG0H@Z
+// FUNCTION: SHH 0x10627190 ??$Prop_AddGrpList__@UTAIConditionArg@TAIConditionControllerBase@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAIConditionArg@TAIConditionControllerBase@@@@FG0H@Z
 // FUNCTION: SHH 0x10627180 ??1?$TControllerInterface@IUTAIConditionControllerBase@@@@QAE@XZ
 template TControllerInterface<unsigned int, TAIConditionControllerBase>::~TControllerInterface();
 // FUNCTION: SHH 0x10627510 ?GetTypeInfo@?$TProperty_GroupList@UTAIConditionArg@TAIConditionControllerBase@@@@UBE?AUTTypeInfoPrim@@XZ
