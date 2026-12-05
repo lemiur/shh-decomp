@@ -38,7 +38,7 @@ private:
 public:
 	TFileName(const char* path, CaseType eLowerCase = LOWERCASE); // stdfilename.cpp:138
 	TFileName(const TString& path, CaseType eLowerCase = LOWERCASE); // stdfilename.cpp:129
-	TFileName(const TFileName&, CaseType);
+	TFileName(const TFileName& name, CaseType eLowerCase = LOWERCASE) { useCase = eLowerCase; Set(name); } // FUNCTION: SHH 0x10c9ef60
 	TFileName(CaseType eLowerCase = LOWERCASE) { useCase = eLowerCase; Clear(); } // FUNCTION: SHH 0x100b7d70
 	~TFileName() {}
 	void Clear() { bAbsolutePath = false; pathIndex = -1; fileComponent[0] = 0; extComponent[0] = 0; } // FUNCTION: SHH 0x100b6b10

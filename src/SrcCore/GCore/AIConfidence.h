@@ -15,7 +15,7 @@ struct TEventConfidenceEffect {
 		OP_Subtract = 1,
 		OP_Multiply = 2,
 	}; // sizeof 0x4
-	TEventConfidenceEffect(); // aiconfidence.h:27
+	TEventConfidenceEffect() : m_eEffectOp(OP_Add), m_fEffectValue(0.0f) {} // FUNCTION: SHH 0x105f6170
 	void Apply(TAI* pAI) const; // aiconfidence.cpp:27
 	virtual void XML_Serialize(TXMLPropertyFormatter& f); // vtbl slot 0, aiconfidence.cpp:51
 	void Prop_Serialize(TScriptDef* pScriptDef); // aiconfidence.cpp:83

@@ -2114,8 +2114,8 @@ template void TArray<TAIXMLActivity>::Add<TAIXMLActivity const*>(TAIXMLActivity 
 // FUNCTION: SHH 0x10645760 ??1TAIXMLGoal@@QAE@XZ
 // FUNCTION: SHH 0x106458a0 ??1TAIXMLSensor@@QAE@XZ
 // FUNCTION: SHH 0x10645c40 ??1TAIXMLActivity@@QAE@XZ
-// STUB: SHH 0x1064d810 ??4TAIDB_ConstantsRecord@@QAEAAU0@ABU0@@Z // The original inline call site has yet to emit this symbol in this unit.
-// STUB: SHH 0x1064d990 ??4TAIDB_NavMeshFlagsRecord@@QAEAAU0@ABU0@@Z // The original inline call site has yet to emit this symbol in this unit.
+// FUNCTION: SHH 0x1064d810 ??4TAIDB_ConstantsRecord@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1064d990 ??4TAIDB_NavMeshFlagsRecord@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x1064e630 ??0TAIXMLStimulusType@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1064eee0 ??1TAIXMLActionSet@@QAE@XZ
 // FUNCTION: SHH 0x1064f690 ??1TAIXMLGoalSet@@QAE@XZ
@@ -2426,6 +2426,39 @@ template void* TXMLDataLoader::Res_DeserializeText<TAIXMLSensorList>(TArchive&, 
 template void* TXMLDataLoader::Res_DeserializeBinary<TAIDB_NavMeshFlagsRecord>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x1064d2e0 ??$Res_DeserializeText@UTAIDB_NavMeshFlagsRecord@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeText<TAIDB_NavMeshFlagsRecord>(TArchive&, int, TFileName const&, void*);
+// FUNCTION: SHH 0x1063be60 ??$XML_Deserialize@UTAIXMLActivitySetList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLActivitySetList@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x1063cc20 ??$XML_Deserialize@UTAIXMLActionSetList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLActionSetList@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x1063d9e0 ??$XML_Deserialize@UTAIXMLGoalSetList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLGoalSetList@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x1063e7a0 ??$XML_Deserialize@UTAIXMLActivityList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLActivityList@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x1063f560 ??$XML_Deserialize@UTAIXMLGoalList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLGoalList@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x10640320 ??$XML_Deserialize@UTAIDB_ConstantsRecord@@@TXMLDataLoader@@SA_NPBDAAUTAIDB_ConstantsRecord@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x106410e0 ??$XML_Deserialize@UTAIXMLActionList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLActionList@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x10641ea0 ??$XML_Deserialize@UTAIXMLAttributeSetList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLAttributeSetList@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x10642c60 ??$XML_Deserialize@UTAIXMLStimulusList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLStimulusList@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x10643a20 ??$XML_Deserialize@UTAIXMLSensorList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLSensorList@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x106447e0 ??$XML_Deserialize@UTAIDB_NavMeshFlagsRecord@@@TXMLDataLoader@@SA_NPBDAAUTAIDB_NavMeshFlagsRecord@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x10646880 ??$XML_DeserializeDelegate@UTAIXMLActivitySetList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLActivitySetList@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x10646dc0 ??$XML_SerializeBinaryOnlyIfNeeded@UTAIXMLActivitySetList@@@TXMLDataLoader@@SAXAAUTAIXMLActivitySetList@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x106472d0 ??$XML_DeserializeDelegate@UTAIXMLActionSetList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLActionSetList@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x10647810 ??$XML_SerializeBinaryOnlyIfNeeded@UTAIXMLActionSetList@@@TXMLDataLoader@@SAXAAUTAIXMLActionSetList@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x10647d20 ??$XML_DeserializeDelegate@UTAIXMLGoalSetList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLGoalSetList@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x10648260 ??$XML_SerializeBinaryOnlyIfNeeded@UTAIXMLGoalSetList@@@TXMLDataLoader@@SAXAAUTAIXMLGoalSetList@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x10648770 ??$XML_DeserializeDelegate@UTAIXMLActivityList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLActivityList@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x10648cb0 ??$XML_SerializeBinaryOnlyIfNeeded@UTAIXMLActivityList@@@TXMLDataLoader@@SAXAAUTAIXMLActivityList@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x106491c0 ??$XML_DeserializeDelegate@UTAIXMLGoalList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLGoalList@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x10649700 ??$XML_SerializeBinaryOnlyIfNeeded@UTAIXMLGoalList@@@TXMLDataLoader@@SAXAAUTAIXMLGoalList@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x10649c10 ??$XML_DeserializeDelegate@UTAIDB_ConstantsRecord@@@TXMLDataLoader@@SA_NPBDAAUTAIDB_ConstantsRecord@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x1064a140 ??$XML_SerializeBinaryOnlyIfNeeded@UTAIDB_ConstantsRecord@@@TXMLDataLoader@@SAXAAUTAIDB_ConstantsRecord@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x1064a650 ??$XML_DeserializeDelegate@UTAIXMLActionList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLActionList@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x1064ab90 ??$XML_SerializeBinaryOnlyIfNeeded@UTAIXMLActionList@@@TXMLDataLoader@@SAXAAUTAIXMLActionList@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x1064b0a0 ??$XML_DeserializeDelegate@UTAIXMLAttributeSetList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLAttributeSetList@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x1064b5c0 ??$XML_SerializeBinaryOnlyIfNeeded@UTAIXMLAttributeSetList@@@TXMLDataLoader@@SAXAAUTAIXMLAttributeSetList@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x1064bad0 ??$XML_DeserializeDelegate@UTAIXMLStimulusList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLStimulusList@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x1064c010 ??$XML_SerializeBinaryOnlyIfNeeded@UTAIXMLStimulusList@@@TXMLDataLoader@@SAXAAUTAIXMLStimulusList@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x1064c520 ??$XML_DeserializeDelegate@UTAIXMLSensorList@@@TXMLDataLoader@@SA_NPBDAAUTAIXMLSensorList@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x1064ca60 ??$XML_SerializeBinaryOnlyIfNeeded@UTAIXMLSensorList@@@TXMLDataLoader@@SAXAAUTAIXMLSensorList@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x1064cf70 ??$XML_DeserializeDelegate@UTAIDB_NavMeshFlagsRecord@@@TXMLDataLoader@@SA_NPBDAAUTAIDB_NavMeshFlagsRecord@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x1064d4a0 ??$XML_SerializeBinaryOnlyIfNeeded@UTAIDB_NavMeshFlagsRecord@@@TXMLDataLoader@@SAXAAUTAIDB_NavMeshFlagsRecord@@ABUTFileName@@I@Z
 // FUNCTION: SHH 0x10652840 ??$XML_ChildValue@H@TXMLPropertyFormatter@@QAEXPBDAAH@Z
 template void TXMLPropertyFormatter::XML_ChildValue<int>(char const*, int&);
 // FUNCTION: SHH 0x10652fe0 ??$XML_ChildValue@H@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAH@Z
