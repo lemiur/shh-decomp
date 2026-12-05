@@ -65,7 +65,7 @@ enum { CAMERA_COMPONENT_GRAPPLE = 0x20, CAMERA_COMPONENT_ALIGNED_MELEE = 0x15 };
 #include "../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
 #include "SHV_IBossBreakable.h"
 #include "SHV_AIStateFeralStalk.h"
-
+#include "../../SrcCore/GCore/VariableSystem.h"
 
 
 
@@ -1965,44 +1965,44 @@ void char_script_BaseCharacter::Hud_DisableInventoryWheel(bool bDisable) // FUNC
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->QuickInventory_DisableWheel(bDisable);
 }
 
-// STUB: SHH 0x10ddfe80 ?Hud_IncreaseMaxHealth@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
+void char_script_BaseCharacter::Hud_IncreaseMaxHealth() // FUNCTION: SHH 0x10ddfe80
+{
+	TVariableDefinition variableDef;
 
+	if (TVariableSystem::GetInstance()->GetVariableDefinition(TIDStringLiteral("MaxHealthIncreasesFound"), variableDef))
+	{
+		variableDef.m_nValue++;
+		TVariableSystem::GetInstance()->UpdateGlobalVariable(variableDef);
+	}
 
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HealthBar_IncreaseMax();
+}
 
+void char_script_BaseCharacter::IncreaseMaxHealthPickedUp() // FUNCTION: SHH 0x10ddff60
+{
+	TVariableDefinition variableDef;
 
+	if (TVariableSystem::GetInstance()->GetVariableDefinition(TIDStringLiteral("MaxHealthPickedUp"), variableDef))
+	{
+		variableDef.m_nValue++;
+		TVariableSystem::GetInstance()->UpdateGlobalVariable(variableDef);
+		if (variableDef.m_nValue == 8)
+			SetAchievement(32);
+	}
+}
 
+void char_script_BaseCharacter::IncreasePicturePickups() // FUNCTION: SHH 0x10de0040
+{
+	TVariableDefinition variableDef;
 
-
-
-
-
-
-
-// STUB: SHH 0x10ddff60 ?IncreaseMaxHealthPickedUp@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de0040 ?IncreasePicturePickups@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
+	if (TVariableSystem::GetInstance()->GetVariableDefinition(TIDStringLiteral("MaxDrawingsPickedUp"), variableDef))
+	{
+		variableDef.m_nValue++;
+		TVariableSystem::GetInstance()->UpdateGlobalVariable(variableDef);
+		if (variableDef.m_nValue == 18)
+			SetAchievement(40);
+	}
+}
 
 void char_script_BaseCharacter::Hud_ActivateHealthBar(float time) // FUNCTION: SHH 0x10de0120 // Pending comparison with the retail body.
 {
