@@ -10,10 +10,10 @@ using namespace ChunkSystem;
 #include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 // include: c:\slayer\PC
-
-
-
-
+#include "ChunkSystem.h"
+#include "TInstRenderData.h"
+#include "../../GHavokPhysics/HavokRigidBody.h"
+#include "GO.h"
 
 
 
@@ -52,31 +52,31 @@ void TBreakChunkTrait::AddMeshTemplate(const TString& chunkFile) // FUNCTION: SH
 }
 
 
-void TBreakChunkTrait::PreCache() // STUB: SHH 0x104fcb20 // Verify the resource-manager accessor and filename temporary.
+void TBreakChunkTrait::PreCache() // STUB: SHH 0x104fcb20 // TFileName stack alignment [ebp-0x50] vs retail [ebp-0x4e] (187/187, 98.9%).
 {
-
 	for (int i = 0; i < m_meshTemplates.Length(); ++i)
 	{
 		m_meshTemplates[i].PreCache();
-		IStandard->base.pIF->Res()->PreCache(TFileName(m_meshTemplates[i].GetMeshSpec().m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_MODEL, 0);
+		TFileName fileName(m_meshTemplates[i].GetMeshSpec().m_file.GetFile(REMOVE_EXT), LOWERCASE);
+		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_MODEL, 0);
 	}
-
 }
 
 
+bool TBreakChunkTrait::Init(IObject* pParent) // FUNCTION: SHH 0x104fcbe0
+{
+	if (!TBreakTrait::Init(pParent))
+		return false;
 
+	bool success = false;
+	for (int i = 0; i < m_meshTemplates.Length(); ++i)
+	{
+		m_meshTemplates[i].SetSegment(pParent->m_assignedToStreamGroup);
+		success |= m_meshTemplates[i].Init();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	return success;
+}
 
 
 void TBreakChunkTrait::Cleanup() // FUNCTION: SHH 0x104fcc80
@@ -87,24 +87,24 @@ void TBreakChunkTrait::Cleanup() // FUNCTION: SHH 0x104fcc80
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TBreakChunkTrait::Break(const TGDamage& damage) // STUB: SHH 0x104fccd0 // 4-byte frame diff (sub esp 0x38 vs 0x3c; 419/419, 98.3%).
+{	for (int i = 0; i < m_meshTemplates.Length(); ++i)
+	{
+		TChunkMeshTemplate& meshTemplate = m_meshTemplates[i];
+		for (int j = 0, numMeshes = meshTemplate.GetNumMeshes(); j < numMeshes; ++j)
+		{
+			TSpawningChunk chunk = IChunkSystemManager::Instance()->ChunkSpawnBegin();
+			chunk.Inst()->m_commonProps = &m_physicsProps;
+			chunk.Inst()->m_position = m_pParent->Mtx_GetWorld().rl;
+			chunk.Inst()->m_orientation.Set(m_pParent->Mtx_GetWorld());
+			chunk.Inst()->m_velocity.Zero();
+			meshTemplate.SetupChunk(chunk.Inst(), j, damage.pObject);
+			TChunk* c = chunk.Inst();
+			IChunkSystemManager::Instance()->ChunkSpawnEnd(chunk);
+			c->GetPhysicsRep()->ApplyLinearImpulse(damage.vImpactVelocity);
+		}
+	}
+}
 
 
 void TBreakChunkTrait::TakeDamage(const TGDamage& damage) // FUNCTION: SHH 0x104fce80
@@ -129,57 +129,57 @@ void TMultiStageBreakChunkTrait::Prop_Serialize(TScriptDef* pScriptDef) // FUNCT
 }
 
 
-void TMultiStageBreakChunkTrait::PreCache() // STUB: SHH 0x104fd130 // Verify the resource-manager accessor and filename temporary.
+void TMultiStageBreakChunkTrait::PreCache() // STUB: SHH 0x104fd130 // TFileName stack alignment [ebp-0x50] vs retail [ebp-0x4e] (187/187, 98.9%).
 {
-
 	for (int i = 0; i < m_meshTemplates.Length(); ++i)
 	{
 		m_meshTemplates[i].PreCache();
-		IStandard->base.pIF->Res()->PreCache(TFileName(m_meshTemplates[i].GetMeshSpec().m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_MODEL, 0);
+		TFileName fileName(m_meshTemplates[i].GetMeshSpec().m_file.GetFile(REMOVE_EXT), LOWERCASE);
+		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_MODEL, 0);
 	}
-
 }
 
 
+bool TMultiStageBreakChunkTrait::Init(IObject* pParent) // STUB: SHH 0x104fd1f0 // 4-byte frame diff (sub esp 0x54 vs 0x58; 640/640, 95.5%).
+{
+	if (!TBreakTrait::Init(pParent))
+		return false;
 
+	bool success = false;
+	for (int i = 0; i < m_meshTemplates.Length(); ++i)
+	{
+		TChunkMeshTemplate& meshTemplate = m_meshTemplates[i];
+		meshTemplate.GetChunkProps().m_chunkFlags |= 0x20;
+		if (m_meshTemplates[i].Init())
+		{
+			success |= true;
+			for (int j = 0, numMeshes = meshTemplate.GetNumMeshes(); j < numMeshes; ++j)
+			{
+				TSpawningChunk chunk = IChunkSystemManager::Instance()->ChunkSpawnBegin();
+				chunk.Inst()->m_commonProps = &m_physicsProps;
+				chunk.Inst()->m_position = m_pParent->Mtx_GetWorld().rl;
+				chunk.Inst()->m_orientation.Set(m_pParent->Mtx_GetWorld());
+				chunk.Inst()->m_velocity.Zero();
+				meshTemplate.SetupChunk(chunk.Inst(), j, 0);
+				TChunk* c = chunk.Inst();
+				IChunkSystemManager::Instance()->ChunkSpawnEnd(chunk);
+				c->m_owner = pParent;
+				m_chunks.Add(c);
+			}
+		}
+	}
 
+	if (!m_chunks.IsEmpty())
+	{
+		m_chunkHealths.Reserve(m_chunks.Length());
+		for (int i = 0; i < m_chunks.Length(); ++i)
+		{
+			m_chunkHealths.Add(m_startingChunkHealth);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return success;
+}
 
 
 void TMultiStageBreakChunkTrait::Break(const TGDamage& damage) // FUNCTION: SHH 0x104fd470
@@ -190,69 +190,69 @@ void TMultiStageBreakChunkTrait::Break(const TGDamage& damage) // FUNCTION: SHH 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-float TMultiStageBreakChunkTrait::GetTotalHealthPercent() const // STUB: SHH 0x104fd910 // Verify the health-array iterator and floating-point evaluation.
-{
-	float fFullHealth = static_cast<float>(m_chunks.Length()) * m_startingChunkHealth;
-	float fCurrentHealth = 0.0f;
-
-
-	for (const float* it = m_chunkHealths.Begin(); it != m_chunkHealths.End(); ++it)
+void TMultiStageBreakChunkTrait::TakeDamage(const TGDamage& damage) // STUB: SHH 0x104fd480 // StdMathVector.h TVector::Normal() inlines here instead of retail out-of-line call.
+{	if (damage.m_physicsRep)
 	{
-		fCurrentHealth += *it;
+		for (int i = 0; i < m_chunks.Length(); ++i)
+		{
+			if (damage.m_physicsRep == m_chunks[i]->GetPhysicsRep())
+			{
+				m_chunkHealths[i] -= damage.damage;
+				if (m_chunkHealths[i] <= 0.0)
+				{
+					m_chunks[i]->Freeze(false);
+					m_chunks[i]->GetPhysicsRep()->SetMotionType(physics::TRigidBodyProps::Dynamic);
+					if (m_applyOutwardVelocity)
+					{
+						TVector outward = damage.vImpactPoint - TVector(m_pParent->Mtx_GetWorld().rl);
+						outward.y = 0.0f;
+						outward = outward.Normal() * TGO::RandInRange(300.0f, 600.0f);
+						m_chunks[i]->GetPhysicsRep()->ApplyLinearImpulse(outward);
+					}
+					else
+					{
+						m_chunks[i]->GetPhysicsRep()->ApplyPointImpulse(damage.vImpactVelocity, damage.vImpactPoint);
+					}
+				}
+			}
+		}
+	}
+}
+
+
+void TMultiStageBreakChunkTrait::SlayEd_QueryDrawInfo(IMesh* mesh, TArray<TInstRenderData*>& renderList) // FUNCTION: SHH 0x104fd750
+{	for (int i = 0; i < m_meshTemplates.Length(); ++i)
+	{
+		TGMMeshSpec& meshSpec = m_meshTemplates[i].GetMeshSpec();
+		if (meshSpec.m_file.GetFile(REMOVE_EXT))
+		{
+			TInstRenderDataMesh* pRenderData = new TInstRenderDataMesh(meshSpec.m_file.GetPath(), meshSpec.m_file.GetFile(REMOVE_EXT), false, 0);
+			if (!meshSpec.m_baseMeshName.IsEmpty())
+				pRenderData->subName = meshSpec.m_baseMeshName;
+			renderList.Add(pRenderData);
+		}
+	}
+}
+
+
+float TMultiStageBreakChunkTrait::GetTotalHealthPercent() const // FUNCTION: SHH 0x104fd910
+{
+	float maxHealth = static_cast<float>(m_chunks.Length()) * m_startingChunkHealth;
+	float health = 0.0f;
+	const float* chunkHealth;
+
+	for (chunkHealth = m_chunkHealths.Begin(); chunkHealth != m_chunkHealths.End(); ++chunkHealth)
+	{
+		health += *chunkHealth;
 	}
 
-	return (fCurrentHealth / fFullHealth) * 100.0;
+	return (health / maxHealth) * 100.0;
 }
+
+
+
+
+
 
 
 
@@ -324,24 +324,24 @@ void TBreakController::TakeDamage(const TGDamage& damage) // FUNCTION: SHH 0x104
 
 
 
-TGDamage TBreakController::CreateBreakDamage(IObject* parent, IObject* instigator) const // STUB: SHH 0x104fdd60 // Verify damage construction and the hidden return buffer.
+TGDamage TBreakController::CreateBreakDamage(IObject* parent, IObject* instigator) const // FUNCTION: SHH 0x104fdd60
 {
 	TGDamage damage;
 	damage.pObject = parent;
 	damage.damage = m_triggerDamage;
 	damage.pObjectAttacker = instigator;
-	damage.vImpactPoint = parent->Mtx_GetWorld().GetTranslation();
+	damage.vImpactPoint = parent->Mtx_GetWorld().rl;
 	damage.vImpactVelocity.Zero();
 	return damage;
 }
 
-void TBreakController::SetTrait(TBreakTrait::TType trait) // STUB: SHH 0x104fde00 // Verify the two trait switches and typed deletion.
+void TBreakController::SetTrait(TBreakTrait::TType trait) // STUB: SHH 0x104fde00 // TControllerItemInterface::Destructor inline local slot order (287/287, 94.4%).
 {
 	switch (m_nTrait)
 	{
 	case TBreakTrait::TYPE_None: m_pData = 0; break;
-	case TBreakTrait::TYPE_Chunk: delete static_cast<TBreakChunkTrait*>(GetData()); m_pData = 0; break;
-	case TBreakTrait::TYPE_MultiStageChunk: delete static_cast<TMultiStageBreakChunkTrait*>(GetData()); m_pData = 0; break;
+	case TBreakTrait::TYPE_Chunk: TBreakChunkTrait::Destructor(GetData()); m_pData = 0; break;
+	case TBreakTrait::TYPE_MultiStageChunk: TMultiStageBreakChunkTrait::Destructor(GetData()); m_pData = 0; break;
 	default: m_pData = 0; break;
 	}
 	m_nTrait = trait;

@@ -74,6 +74,11 @@ struct TMap
 		m_dKey.Clear();
 		m_dData.Clear();
 	}
+	bool Contains(const Key& key) const
+	{
+		int index = 0;
+		return m_dKey.FindItem(key, index);
+	}
 
 private:
 	TArray<Key> m_dKey;

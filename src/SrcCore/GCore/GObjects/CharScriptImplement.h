@@ -468,8 +468,21 @@ struct TCharScript_Navigation
 	float fScriptOffset;
 	float fScriptSpeed;
 	int iScriptDir;
-	TCharScript_Navigation(); // charscriptimplement.h:472
-	virtual ~TCharScript_Navigation(); // charscriptimplement.h:487
+	TCharScript_Navigation()
+	{
+		m_lastPrimaryIKBone = -1;
+		m_lastSecondaryIKBone = -1;
+		m_ticksDoingPrimaryIKBone = 0;
+		m_ticksDoingSecondaryIKBone = 0;
+		enabled_WallNav = true;
+		enabled_WallSplat = true;
+		pOmniFace = 0;
+		fScriptSpeed = 0.0f;
+	}
+	virtual ~TCharScript_Navigation()
+	{
+		ClearAndDelete(dRule_WallNav);
+	}
 	TCharScript_Navigation::TRule_WallNav* Search_WallNav(float distance, const TVector& _velocity, const TVector& normal, const char* category, float height); // charscriptimplement.cpp:72
 	void Tick(float elapsed, ICharacter* pCharacter); // charscriptimplement.cpp:117
 };
@@ -484,7 +497,18 @@ struct TCharScript_Physical
 	bool onGroundLastFrame;
 	bool onBrushLastFrame;
 	bool hasCheckedForGroundBrush;
-	TCharScript_Physical(); // charscriptimplement.h:113
+	TCharScript_Physical()
+	{
+		disableGroundCheck = false;
+		onGroundLastFrame = false;
+		onBrushLastFrame = false;
+		hasCheckedForGroundBrush = false;
+		queuedMotion.x = 0.0f;
+		queuedMotion.y = 0.0f;
+		queuedMotion.z = 0.0f;
+		lastMotion.Set(0.0f, 0.0f, 0.0f);
+		queuedDeltas.Set(0.0f, 0.0f, 0.0f);
+	}
 };
 
 struct TCharScript_Interact
@@ -494,8 +518,12 @@ struct TCharScript_Interact
 	TReactionTable* pGrappleTable;
 	TArray<TAttackTable *> pAttackTable;
 	TArray<TDodgeTable *> pDodgeTable;
-	TCharScript_Interact(); // charscriptimplement.h:504
-	~TCharScript_Interact(); // charscriptimplement.h:510
+	TCharScript_Interact()
+	{
+		pBodyTable = 0;
+		pGrappleTable = 0;
+	}
+	~TCharScript_Interact() {}
 };
 
 struct TCharScriptData

@@ -172,96 +172,96 @@ bool TXMLDataLoader::XML_Deserialize(const char* rootName, T& data, const TFileN
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T>
+bool TXMLDataLoader::XML_DeserializeFromResource(const char* rootName, T& data, TArchive& archive, int archiveLength, const TFileName& filePath, unsigned int resourceType, bool allowBinarySerialization)
+{
+
+	TEInterface* pIF = IStandard->base.pIF;
+	ASSERTMSG(pIF->pXMLPropertySystem, TString("TXMLPropertyArchiveHandler has not been initialized"));
+
+	TFileName fileName(filePath);
+
+	if (allowBinarySerialization)
+	{
+
+
+
+
+		if (pIF->pStaticParams && pIF->pStaticParams->enableBinaryXML && (resourceType == RESOURCETYPE_BINARY_GAT || resourceType == RESOURCETYPE_BINARY_CAP || resourceType == RESOURCETYPE_BINARY_FOOTSTEP_RULES || resourceType == RESOURCETYPE_BINARY_XML))
+		{
+			if (pIF->pRes->QueryResourceExists(fileName, resourceType))
+				return pIF->pXMLPropertySystem->XML_DeserializeBinary(data, archive);
+			else
+			{
+				ASSERTMSG(pIF->pSaxParser, TString("TSaxParser has not been initialized"));
+				if (pIF->pXMLPropertySystem->XML_DeserializeText(rootName, data, archive, archiveLength, pIF->pSaxParser))
+				{
+					TFileName path;
+
+					if (resourceType == RESOURCETYPE_BINARY_GAT)
+					{
+						if (IStandard->base.pIF->pRes->QueryPath(filePath.GetFile(REMOVE_EXT), RESOURCETYPE_GAT, path))
+							XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_GAT);
+					}
+					else if (resourceType == RESOURCETYPE_BINARY_CAP)
+					{
+						if (IStandard->base.pIF->pRes->QueryPath(filePath.GetFile(REMOVE_EXT), RESOURCETYPE_CAP, path))
+							XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_CAP);
+					}
+					else if (resourceType == RESOURCETYPE_BINARY_FOOTSTEP_RULES)
+					{
+						if (IStandard->base.pIF->pRes->QueryPath(filePath.GetFile(REMOVE_EXT), RESOURCETYPE_FOOTSTEP_RULES, path))
+							XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_FOOTSTEP_RULES);
+					}
+					else
+					{
+						if (IStandard->base.pIF->pRes->QueryPath(filePath.GetFile(REMOVE_EXT), RESOURCETYPE_XML, path))
+							XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_XML);
+					}
+
+					return true;
+				}
+			}
+		}
+		else
+		{
+			ASSERTMSG(pIF->pSaxParser, TString("TSaxParser has not been initialized"));
+			if (pIF->pXMLPropertySystem->XML_DeserializeText(rootName, data, archive, archiveLength, pIF->pSaxParser))
+			{
+				TFileName path;
+
+				if (resourceType == RESOURCETYPE_GAT)
+				{
+					if (IStandard->base.pIF->pRes->QueryPath(filePath.GetFile(REMOVE_EXT), RESOURCETYPE_GAT, path))
+						XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_GAT);
+				}
+				else if (resourceType == RESOURCETYPE_CAP)
+				{
+					if (IStandard->base.pIF->pRes->QueryPath(filePath.GetFile(REMOVE_EXT), RESOURCETYPE_CAP, path))
+						XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_CAP);
+				}
+				else if (resourceType == RESOURCETYPE_FOOTSTEP_RULES)
+				{
+					if (IStandard->base.pIF->pRes->QueryPath(filePath.GetFile(REMOVE_EXT), RESOURCETYPE_FOOTSTEP_RULES, path))
+						XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_FOOTSTEP_RULES);
+				}
+				else
+				{
+					if (IStandard->base.pIF->pRes->QueryPath(filePath.GetFile(REMOVE_EXT), RESOURCETYPE_XML, path))
+						XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_XML);
+				}
+
+				return true;
+			}
+		}
+	}
+	else
+	{
+		return pIF->pXMLPropertySystem->XML_DeserializeText(rootName, data, archive, archiveLength, pIF->pSaxParser);
+	}
+
+	return false;
+}
 
 
 template <class T>

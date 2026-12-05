@@ -142,21 +142,50 @@ void TCameraTools::Parallel(TVector& Dest, const TVector& Delta, const TVector& 
 
 
 
-float TCameraTools::CameraControlValue(float oldVal) // STUB: SHH 0x10488290 // The range weight conversion and local stack order still differ.
+void TCameraTools::GetYawPitchFromVector(TVector& camVec, TVector& vec, float* yaw, float* pitch, float* angle, float epsilon) // STUB: SHH 0x10487fa0
 {
+	TVector y1;
+	y1 = vec;
+	y1.y = 0.0f;
+	TVector y2;
+	y2 = camVec;
+	y2.y = 0.0f;
+	TVector y1x2;
+	y1x2 = y1 % y2;
+	float y1d2 = y1 ^ y2;
+	if (y1d2 > epsilon || y1x2.y > epsilon)
+		*yaw = MATan(y1d2, y1x2.y);
+	else
+		*yaw = 0.0f;
+
+	TVector vnorm1;
+	vnorm1 = vec.Normal();
+	TVector vnorm2;
+	vnorm2 = camVec.Normal();
+	float p1 = MASin(vnorm1.y);
+	float p2 = MASin(vnorm2.y);
+	*pitch = p2 - p1;
+
+	TVector vXcv;
+	vXcv = vec % camVec;
+	*angle = MATan(vec ^ camVec, vXcv ^ vXcv.Normal());
+}
 
 
-	float value;
-
+float TCameraTools::CameraControlValue(float oldVal) // STUB: SHH 0x10488290
+{
 	float sign = oldVal < 0.0 ? -1.0f : 1.0f;
+	float value;
+	float vala;
+	float valb;
 
 	oldVal = (oldVal < 0.0 ? -oldVal : oldVal) - kControlDeadZone;
 
 	if (oldVal > 0.0)
 	{
 		oldVal /= kControlInputRange;
-		float vala = sign * oldVal * oldVal * oldVal;
-		float valb = vala * oldVal;
+		vala = sign * oldVal * oldVal * oldVal;
+		valb = vala * oldVal;
 		value = sign * kControlDeadZone +
 			(1.0 - IStandard->base.pIF->pDynamicParams->rangedAimWeight) * vala +
 			IStandard->base.pIF->pDynamicParams->rangedAimWeight * valb;
@@ -270,6 +299,34 @@ void TCameraDebugLogger::Output(TArray<TColorString>& dStrings, int indentLevel)
 
 
 
+TMatrix4 ConstructLookatMatrix(const TVector& orig, const TVector& target, const TMatrix4& oldMatrix, bool useOldMtxForRoll) // STUB: SHH 0x10488790
+{
+	TVector z;
+	z = target - orig;
+	if (z.Normalize() == 0.0f)
+		z = oldMatrix.rz;
+
+	TVector y;
+	if (useOldMtxForRoll)
+	{
+		y = oldMatrix.ry;
+	}
+	else
+	{
+		if (MAbs(z.y) >= 0.99999f)
+			y.Set(0.0f, 0.0f, 1.0f);
+		else
+			y.Set(0.0f, 1.0f, 0.0f);
+	}
+
+	TVector x;
+	x = y % z;
+	x.Normalize();
+	y = z % x;
+
+	return TMatrix4(x, y, z, orig);
+}
+
 void SpinViewAroundX(const float radians, TVector& v) // FUNCTION: SHH 0x104889c0
 {
 	float sine, cosine;
@@ -341,6 +398,29 @@ float GetVectorAngleOnPlane(const TVector& _v1, const TVector& _v2, const TVecto
 
 
 
+void ApplyRotation(TMatrix4& aMatrix, const TVector& vAxis, float fRadians) // FUNCTION: SHH 0x10488cb0
+{
+	float S = MSin(fRadians);
+	float C = MCos(fRadians);
+
+	TMatrix4 aMatrixRotation(true);
+
+	aMatrixRotation.rx.x = vAxis.x * vAxis.x * (1.0 - C) + C;
+	aMatrixRotation.rx.y = vAxis.x * vAxis.y * (1.0 - C) - vAxis.z * S;
+	aMatrixRotation.rx.z = vAxis.x * vAxis.z * (1.0 - C) + vAxis.y * S;
+
+	aMatrixRotation.ry.x = vAxis.x * vAxis.y * (1.0 - C) + vAxis.z * S;
+	aMatrixRotation.ry.y = vAxis.y * vAxis.y * (1.0 - C) + C;
+	aMatrixRotation.ry.z = vAxis.y * vAxis.z * (1.0 - C) - vAxis.x * S;
+
+	aMatrixRotation.rz.x = vAxis.x * vAxis.z * (1.0 - C) - vAxis.y * S;
+	aMatrixRotation.rz.y = vAxis.y * vAxis.z * (1.0 - C) + vAxis.x * S;
+	aMatrixRotation.rz.z = vAxis.z * vAxis.z * (1.0 - C) + C;
+
+	aMatrix *= aMatrixRotation;
+}
+
+// FUNCTION: SHH 0x104894a0 ?MASin@@YAMM@Z
 // FUNCTION: SHH 0x104895c0 ?Clear@?$TArray@UTColorString@@@@QAEXXZ
 template void TArray<TColorString>::Clear();
 

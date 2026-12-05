@@ -69,7 +69,7 @@ struct TCharEvent_LoadSound : public TCharEventNode, public TCharEventPool<TChar
 	virtual void Init(TCharEventManager* pParent);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual bool InGameSequenceEditorValidateEventData(TInGameSequenceEditorBaseGroup* pDisplay);
-private:
+private: friend struct TCharEventManager;
 	GSound* m_pSound;
 	TString m_soundCueName;
 };
@@ -87,9 +87,9 @@ struct TCharEvent_Sequence : public TCharEventNode, public TCharEventPool<TCharE
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	void OnEnter(TCharEventManager* pParent);
 	void OnExit(TCharEventManager* pParent);
-	const TString& GetName();
+	const TString& GetName() { return m_seqName; }
 	const TArray<TCharEvent_TickEvent *>& GetEvents();
-	bool IsAnim();
+	bool IsAnim() { return m_isAnim; }
 private:
 	static int TickSort(TCharEvent_TickEvent* const* p1, TCharEvent_TickEvent* const* p2);
 	bool m_isAnim;

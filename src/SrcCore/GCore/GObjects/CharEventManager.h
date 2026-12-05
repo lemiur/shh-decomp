@@ -35,7 +35,7 @@ struct TCharEventNode : public TRTTI
 
 struct TCharEventTree
 {
-	TCharEventTree(TString);
+	TCharEventTree(TString name) : m_loadedOnce(false), m_name(name), m_bUpdated(false) {}
 	virtual ~TCharEventTree();
 	void PreCache();
 	void Init(TCharEventManager* pParent);
@@ -46,7 +46,7 @@ struct TCharEventTree
 	void AddEvent(TCharEventNode* pNode);
 	bool SerializeToXML();
 	void SetUpdated() { m_bUpdated = true; }
-	bool GetUpdated();
+	bool GetUpdated() { return m_bUpdated; }
 	bool m_loadedOnce;
 	TString m_name;
 	TArray<TCharEventNode *> m_events;
@@ -68,7 +68,19 @@ struct TCharEventManager
 		THashTemplate(const THashTemplate<T>&);
 		~THashTemplate() {}
 		void Add(const char* key, T value) { m_pairs.Add(TPair(key, value)); }
-		void CreateHash();
+		void CreateHash()
+		{
+			if (m_pairs.IsEmpty())
+				return;
+			m_table.Clear();
+			m_table.m_copyStrings = false;
+			m_pAllocator = new THashAllocator<T>(m_pairs.Length());
+			m_table.m_pAllocator = m_pAllocator;
+			m_table.m_bDeleteAllocator = true;
+			for (int i = 0; i < m_pairs.Length(); ++i)
+				m_table.Insert(m_pairs[i].m_key, m_pairs[i].m_value);
+			m_pairs.Reset();
+		}
 		const THashString<T,101>& GetHash() const { return m_table; }
 		TArray<TPair> m_pairs;
 		THashAllocator<T>* m_pAllocator;

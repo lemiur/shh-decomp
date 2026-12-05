@@ -1,16 +1,22 @@
+// include: c:\slayer\PC
 #include "StdGlobalResource.h"
 #include "Footsteps.h"
 #include "StdDynArray.hpp"
-#include "StdHash.h"
+#include <Slayer\standard\StdHash.h>
 #include "IFXHandleManager.h"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include <limits.h>
 #include "IObject.h"
+#include "ICharacter.h"
+#include "../../GMesh/GMAnimMeshAHO.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "StdFileName.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "XMLDataLoader.hpp"
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 // The PC platform name is recorded in the data. The pointer's original name is unknown.
 static const char* s_pPlatformName = "PC"; // GLOBAL: SHH 0x118e56bc
 static const char* COMMON_FOOTSTEP_RULE_FILE = "meshes\\chars\\common\\common.fts"; // GLOBAL: SHH 0x118e56c0
@@ -22,7 +28,7 @@ static const char* COMMON_FOOTSTEP_RULE_FILE = "meshes\\chars\\common\\common.ft
 
 
 // include: c:\slayer\pc\slayer\stdglobal
-void TFootstepManager::TFootstepRules::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10593c10 // The formatter branch and default-rule lookup reserve different temporaries.
+void TFootstepManager::TFootstepRules::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10593c10 // The formatter branch and default-rule lookup reserve different temporaries.
 {
 
 	f.XML_ElementList("RuleSet", m_ruleSets, INT_MAX);
@@ -30,7 +36,7 @@ void TFootstepManager::TFootstepRules::XML_Serialize(TXMLPropertyFormatter& f) /
 	{
 		for (int i = 0; i < m_ruleSets.Length(); ++i)
 		{
-			if (m_ruleSets.At(i).ContainsMaterial(TIDString("Default")))
+			if (m_ruleSets[i].ContainsMaterial(TIDString("Default")))
 			{
 				m_pDefaultRuleSet = &m_ruleSets.At(i);
 				break;
@@ -140,13 +146,101 @@ void TFootstepManager::TFootstepRules::TRuleSet::TMaterial::XML_Serialize(TXMLPr
 
 
 
-void TFootstepManager::PreCache() // STUB: SHH 0x10594200 // The PC layout places the binary-XML flag at a different offset.
+void TFootstepManager::PreCache() // FUNCTION: SHH 0x10594200
 {
 	TFileName footstepFile(COMMON_FOOTSTEP_RULE_FILE, LOWERCASE);
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML)
-		IStandard->base.pIF->Res()->PreCache(footstepFile, RESOURCETYPE_BINARY_FOOTSTEP_RULES, 0);
+		IStandard->base.pIF->pRes->PreCache(footstepFile, RESOURCETYPE_BINARY_FOOTSTEP_RULES, 0);
 	else
-		IStandard->base.pIF->Res()->PreCache(footstepFile, RESOURCETYPE_FOOTSTEP_RULES, 0);
+		IStandard->base.pIF->pRes->PreCache(footstepFile, RESOURCETYPE_FOOTSTEP_RULES, 0);
+}
+
+TFootstepManager::TFootstepManager(IObject* pParent, const TString& customRuleSetFile) // STUB: SHH 0x105942a0
+	: m_pParent(pParent)
+	, m_pRules(NULL)
+	, m_pCustomRules(NULL)
+	, m_fxHash(37)
+	, m_bEnabledHACK(true)
+{
+	TFileName footstepXMLFile(COMMON_FOOTSTEP_RULE_FILE, LOWERCASE);
+
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+		IStandard->base.pIF->pRes->QueryResourceExists(footstepXMLFile, RESOURCETYPE_BINARY_FOOTSTEP_RULES))
+	{
+		m_pRules.m_pResBase = IEngine()->Res()->GetResource(TIDString(footstepXMLFile.GetFile(REMOVE_EXT)), RESOURCETYPE_BINARY_FOOTSTEP_RULES);
+		IEngine()->Res()->Lock(m_pRules.m_pResBase, NULL);
+	}
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(footstepXMLFile, RESOURCETYPE_FOOTSTEP_RULES))
+	{
+		m_pRules.m_pResBase = IEngine()->Res()->GetResource(TIDString(footstepXMLFile.GetFile(REMOVE_EXT)), RESOURCETYPE_FOOTSTEP_RULES);
+		IEngine()->Res()->Lock(m_pRules.m_pResBase, NULL);
+	}
+
+	if (!customRuleSetFile.IsEmpty())
+	{
+		TFileName customFootstepXMLFile(*customRuleSetFile, LOWERCASE);
+
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+			IStandard->base.pIF->pRes->QueryResourceExists(customFootstepXMLFile, RESOURCETYPE_BINARY_FOOTSTEP_RULES))
+		{
+			m_pCustomRules.m_pResBase = IEngine()->Res()->GetResource(TIDString(customFootstepXMLFile.GetFile(REMOVE_EXT)), RESOURCETYPE_BINARY_FOOTSTEP_RULES);
+			IEngine()->Res()->Lock(m_pCustomRules.m_pResBase, NULL);
+		}
+		else if (IStandard->base.pIF->pRes->QueryResourceExists(footstepXMLFile, RESOURCETYPE_FOOTSTEP_RULES)) // NOTE: original checks footstepXMLFile instead of customFootstepXMLFile
+		{
+			m_pCustomRules.m_pResBase = IEngine()->Res()->GetResource(TIDString(customFootstepXMLFile.GetFile(REMOVE_EXT)), RESOURCETYPE_FOOTSTEP_RULES);
+			IEngine()->Res()->Lock(m_pCustomRules.m_pResBase, NULL);
+		}
+	}
+
+	if (m_pCustomRules.IsPtrValid())
+		m_pCustomRules->Init(this);
+
+	if (m_pRules.IsPtrValid())
+		m_pRules->Init(this);
+}
+
+TFootstepManager::~TFootstepManager() // FUNCTION: SHH 0x10594880
+{
+	for (int i = 0; i < m_fxList.Length(); ++i)
+		IFXHandleManager::ReleaseHandle(m_fxList.At(i), true);
+	m_fxList.Clear();
+	m_fxHash.Clear();
+
+	if (m_pRules.IsPtrValid())
+		IEngine()->Res()->Unlock(m_pRules.m_pResBase, false, false);
+
+	if (m_pCustomRules.IsPtrValid())
+		IEngine()->Res()->Unlock(m_pCustomRules.m_pResBase, false, false);
+}
+
+void TFootstepManager::PlayEffect(TFXHandle* pHandle, const TIDString& boneName) // FUNCTION: SHH 0x10594a20
+{
+	if (m_bEnabledHACK)
+	{
+		if (!pHandle)
+			return;
+
+		if (!boneName.IsEmpty())
+		{
+			ICharacter* pCharacter = rtti_cast<ICharacter>(m_pParent);
+			if (pCharacter)
+			{
+				short boneIndex = TAnimationAPI::Skel_GetBoneIndex(pCharacter->m_pMesh->GetSkelInst(), boneName);
+				if (boneIndex > 0)
+				{
+					TMatrix4 boneWorld;
+					TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pCharacter->m_pMesh->GetSkelInst(), boneIndex, boneWorld);
+					pHandle->SetPosition(boneWorld.rl);
+					pHandle->ProcEvent(TFXEvent(PEM_TRIGGER));
+					return;
+				}
+			}
+		}
+
+		pHandle->SetPosition(m_pParent->Mtx_GetWorld());
+		pHandle->ProcEvent(TFXEvent(PEM_TRIGGER));
+	}
 }
 
 
@@ -382,6 +476,41 @@ bool TFootstepManager::TFootstepRules::FindMatch(TFootstepEffect& effect, const 
 
 
 
+void* TFootstepManager::ResourceSerialize(TArchive& archive, int archiveLength, const TFileName& filename, void* pAppData) // FUNCTION: SHH 0x10594fc0
+{
+	TFootstepRules* pData = new TFootstepRules();
+
+	if (IStandard->base.pIF->pRes->QueryResourceExists(filename, RESOURCETYPE_FOOTSTEP_RULES))
+	{
+		if (!TXMLDataLoader::XML_DeserializeFromResource("FootstepRules", *pData, archive, archiveLength, filename, RESOURCETYPE_FOOTSTEP_RULES, true))
+		{
+			Warning(WARNING_Programming, TString("Failed to deserialize footstep rule file '%s'", filename.GetFilePath(KEEP_EXT)));
+			delete pData;
+			return NULL;
+		}
+	}
+
+	return pData;
+}
+
+void* TFootstepManager::ResourceBinarySerialize(TArchive& archive, int archiveLength, const TFileName& filename, void* pAppData) // FUNCTION: SHH 0x10595180
+{
+	TFootstepRules* pData = new TFootstepRules();
+
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+		IStandard->base.pIF->pRes->QueryResourceExists(filename, RESOURCETYPE_BINARY_FOOTSTEP_RULES))
+	{
+		if (!TXMLDataLoader::XML_DeserializeFromResource("FootstepRules", *pData, archive, archiveLength, filename, RESOURCETYPE_BINARY_FOOTSTEP_RULES, true))
+		{
+			Warning(WARNING_Programming, TString("Failed to deserialize footstep rule file '%s'", filename.GetFilePath(KEEP_EXT)));
+			delete pData;
+			return NULL;
+		}
+	}
+
+	return pData;
+}
+
 void TFootstepManager::ResourceFree(void* pData) // FUNCTION: SHH 0x10595370
 {
 	delete static_cast<TFootstepRules*>(pData);
@@ -567,6 +696,7 @@ template void TXMLPropertyTextStreamWriter::Serialize<TFootstepManager::TFootste
 
 // FUNCTION: SHH 0x10596530 ??$XML_ElementList@UTRule@TRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRule@TRuleSet@TFootstepRules@TFootstepManager@@@@H@Z
 // FUNCTION: SHH 0x10596730 ??$XML_ElementList@UTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMaterial@TRuleSet@TFootstepRules@TFootstepManager@@@@H@Z
+// FUNCTION: SHH 0x10596930 ??$XML_DeserializeFromResource@UTFootstepRules@TFootstepManager@@@TXMLDataLoader@@SA_NPBDAAUTFootstepRules@TFootstepManager@@AAUTArchive@@HABUTFileName@@I_N@Z
 // FUNCTION: SHH 0x10598f90 ??$XML_DeserializeBinary@UTFootstepRules@TFootstepManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTFootstepRules@TFootstepManager@@AAUTArchive@@@Z
 #include "XMLDataLoader.hpp"
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TFootstepManager::TFootstepRules>(TFootstepManager::TFootstepRules&, TArchive&);

@@ -23,7 +23,7 @@ TArray<TCharEventTree*> TCharEventTreeSerializer::m_treeCache;
 #include "XMLDataLoader.h"
 #include "StdFileName.h"
 // include: c:\slayer\PC
-
+TCharEventManager::TSoundSetLoadCache* TCharEventManager::s_pCachedSoundByNameEvents = 0; // GLOBAL: SHH 0x11aa0360
 
 TCharEventTree::~TCharEventTree() // FUNCTION: SHH 0x10715110
 {
@@ -145,29 +145,29 @@ void TCharEventTreeSerializer::OnMapUnload() // FUNCTION: SHH 0x10715530
 
 
 
+TCharEventTree* TCharEventTreeSerializer::Lock(const TFileName& resource) // FUNCTION: SHH 0x107155c0
+{
+	TString fullName(resource.GetFullFilePath());
+
+	for (int i = 0; i < m_treeCache.Length(); ++i)
+	{
+		if (StrICmp(m_treeCache[i]->m_name.GetBufPtr(), fullName.GetBufPtr()) == 0)
+			return m_treeCache[i];
+	}
 
 
 
+	TCharEventTree* pTree = new TCharEventTree(fullName.GetBufPtr());
+	if (!TXMLDataLoader::XML_Deserialize("AnimEventTree", *pTree, resource, true))
+	{
+		delete pTree;
+		return 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_treeCache.Add(pTree);
+	pTree->PreCache();
+	return pTree;
+}
 
 
 bool TCharEventTreeSerializer::SerializeTreesToXML() // FUNCTION: SHH 0x107157c0
@@ -179,18 +179,17 @@ bool TCharEventTreeSerializer::SerializeTreesToXML() // FUNCTION: SHH 0x107157c0
 	return bSuccess;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
+void TCharEventTreeSerializer::GetFileNameList(TArray<TString>& dFileNames) // FUNCTION: SHH 0x10715820
+{
+	dFileNames.Clear();
+	for (int i = m_treeCache.Length() - 1; i >= 0; --i)
+	{
+		if (m_treeCache[i]->GetUpdated())
+		{
+			dFileNames.Add(m_treeCache[i]->GetSourceName());
+		}
+	}
+}
 
 bool TCharEventTreeSerializer::SerializeTreeToXML(const TString& fileName) // FUNCTION: SHH 0x107158f0
 {
@@ -217,136 +216,128 @@ void TCharEventManager::PreCache(const TFileName& resource) // FUNCTION: SHH 0x1
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TCharEventManager* TCharEventManager::Create(const TFileName& resource, ICharacter* pParent) // FUNCTION: SHH 0x10715a10
+{
+	Mem_PushCategory("CharEventSystem", MEMORYGROUP_PROGRAMMING);
+
+	TCharEventTree* pTree = TCharEventTreeSerializer::Lock(resource);
+	if (pTree)
+	{
+		TCharEventManager* pManager = new TCharEventManager(pTree, pParent);
+		Mem_PopCategory("CharEventSystem");
+		return pManager;
+	}
+
+	Mem_PopCategory("CharEventSystem");
+	return 0;
+}
+
+
+
+
+
+TCharEventManager::TCharEventManager(TCharEventTree* pEventTree, ICharacter* pParent) // FUNCTION: SHH 0x10715ae0
+	: m_elapsed(0.0f)
+	, m_pParent(pParent)
+	, m_pEventTree(pEventTree)
+{
+	Mem_PushCategory("CharEventInstances", MEMORYGROUP_PROGRAMMING);
+	LoadResources(m_pEventTree);
+	Mem_PopCategory("CharEventInstances");
+
+	Mem_PushCategory("CharEventSystem", MEMORYGROUP_PROGRAMMING);
+	m_sequenceTable.CreateHash();
+	m_animTable.CreateHash();
+	m_soundByNameTable.CreateHash();
+	m_fxTable.CreateHash();
+	for (int i = 0; i < 33; ++i)
+	{
+		m_lastTick[i] = -1;
+		m_pCurrentSeqEvent[i] = 0;
+		m_pCurrentAnimEvent[i] = 0;
+	}
+	Mem_PopCategory("CharEventSystem");
+}
+
+
+struct TFreeFXHandle
+{
+	void operator()(TFXHandle* pHandle) const
+	{
+		IFXHandleManager::ReleaseHandle(pHandle, false);
+	}
+};
+
+TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90
+{
+	TArray<TFXHandle**> dpHandles;
+	dpHandles.Reserve(m_fxTable.m_table.TableSize());
+	m_fxTable.m_table.AccumulateDataPointers(dpHandles);
+	for (unsigned int i = 0; i < (unsigned int)dpHandles.Length(); ++i)
+	{
+		IFXHandleManager::ReleaseHandle(*dpHandles[i], false);
+	}
+	m_fxTable.m_table.ClearAndDelete(TFreeFXHandle());
+	m_soundByNameTable.m_pairs.Reset();
+	m_soundByNameTable.m_table.Clear();
+}
+
+
+
+void TCharEventManager::OnMapUnload() // FUNCTION: SHH 0x10715e80
+{
+	TArray<TSoundSetTable*> dSoundDeleteItems;
+	dSoundDeleteItems.Reserve(10);
+
+	if (s_pCachedSoundByNameEvents)
+	{
+		TSoundSetLoadCache::iterator it = s_pCachedSoundByNameEvents->begin();
+		while (it != s_pCachedSoundByNameEvents->end())
+		{
+			TSoundSetTable* pSoundSetTable = it.second();
+			if (pSoundSetTable)
+			{
+				for (unsigned int i = 0, nCount = pSoundSetTable->Length(); i < nCount; ++i)
+				{
+					THashTemplate<GSound*>::TPair& pair = (*pSoundSetTable)[i];
+					GSound* pSound = pair.m_value;
+					if (pSound && !Mem_DataIsInGlobalHeap(pSound))
+					{
+						delete pSound;
+						pair.m_value = 0;
+					}
+				}
+			}
+
+			if (!Mem_DataIsInGlobalHeap(pSoundSetTable))
+			{
+				dSoundDeleteItems.Add(pSoundSetTable);
+				s_pCachedSoundByNameEvents->Remove(it.first());
+				it = s_pCachedSoundByNameEvents->begin();
+			}
+			else
+			{
+				++it;
+			}
+		}
+
+		if (!Mem_DataIsInGlobalHeap(s_pCachedSoundByNameEvents))
+		{
+			delete s_pCachedSoundByNameEvents;
+			s_pCachedSoundByNameEvents = 0;
+		}
+		else
+		{
+			s_pCachedSoundByNameEvents->OnMapUnload();
+		}
+	}
+
+	for (unsigned int i = 0; i < (unsigned int)dSoundDeleteItems.Length(); ++i)
+	{
+		delete dSoundDeleteItems[i];
+	}
+	dSoundDeleteItems.Clear();
+}
 
 
 
@@ -483,41 +474,34 @@ TFXHandle* TCharEventManager::GetFX(const char* refID) const // FUNCTION: SHH 0x
 
 
 
+void TCharEventManager::LoadResources(TCharEventTree* pTree) // FUNCTION: SHH 0x107165f0
+{
+	if (!s_pCachedSoundByNameEvents)
+		s_pCachedSoundByNameEvents = new TSoundSetLoadCache(31);
 
+	pTree->Init(this);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned int treeHash = pTree->GetSourceName().GetBetterHash();
+	TSoundSetTable* pSoundSetTable = s_pCachedSoundByNameEvents->Find(treeHash);
+	if (!pSoundSetTable)
+	{
+		pSoundSetTable = new TSoundSetTable();
+		pSoundSetTable->SetAllocLength(m_soundByNameTable.m_pairs.Length());
+		for (unsigned int i = 0; i < (unsigned int)m_soundByNameTable.m_pairs.Length(); ++i)
+		{
+			THashTemplate<GSound*>::TPair thisPair(m_soundByNameTable.m_pairs[i].m_key, m_soundByNameTable.m_pairs[i].m_value);
+			pSoundSetTable->Add(thisPair);
+		}
+		s_pCachedSoundByNameEvents->Insert(treeHash, pSoundSetTable);
+	}
+	else
+	{
+		for (unsigned int i = 0; i < (unsigned int)pSoundSetTable->Length(); ++i)
+		{
+			AddSound((*pSoundSetTable)[i].m_value);
+		}
+	}
+}
 
 
 void TCharEventManager::AddEventToEventTree(TCharEventNode* pNode) // FUNCTION: SHH 0x10716850
@@ -535,10 +519,59 @@ void TCharEventManager::AddEventToEventTree(TCharEventNode* pNode) // FUNCTION: 
 
 
 
+void TCharEventManager::ReCreateSequenceHashTable() // FUNCTION: SHH 0x107168b0
+{
+	for (int i = m_pEventTree->m_events.Length() - 1; i >= 0; --i)
+	{
+		TCharEvent_Sequence* pSeq = rtti_cast<TCharEvent_Sequence>(m_pEventTree->m_events[i]);
+		if (pSeq && !pSeq->IsAnim())
+		{
+			m_sequenceTable.Add(pSeq->GetName().GetBufPtr(), pSeq);
+		}
+	}
+	m_sequenceTable.CreateHash();
+}
 
+void TCharEventManager::GetLoadedSoundInfo(TArray<TLoadedSoundInfo>& dLoadedSoundInfo) // FUNCTION: SHH 0x10716980
+{
+	dLoadedSoundInfo.Clear();
+	for (int i = m_pEventTree->m_events.Length() - 1; i >= 0; --i)
+	{
+		TCharEvent_LoadSound* pLoadSound = rtti_cast<TCharEvent_LoadSound>(m_pEventTree->m_events[i]);
+		if (pLoadSound)
+		{
+			if (pLoadSound->m_pSound)
+			{
+				TLoadedSoundInfo newInfo;
+				newInfo.m_soundName = pLoadSound->m_soundCueName;
+				dLoadedSoundInfo.Add(newInfo);
+			}
+			else
+			{
+				TInGameSequenceEditor::Instance()->ErrorMessage(TString("Unable to load sound %s please check cue name", pLoadSound->m_soundCueName), 180);
+			}
+		}
+	}
+}
 
+void TCharEventManager::ReCreateSoundHashTable() // FUNCTION: SHH 0x10716ad0
+{
+	for (int i = m_pEventTree->m_events.Length() - 1; i >= 0; --i)
+	{
+		TCharEvent_LoadSound* pLoadSound = rtti_cast<TCharEvent_LoadSound>(m_pEventTree->m_events[i]);
+		if (pLoadSound && pLoadSound->m_pSound)
+		{
+			m_soundByNameTable.Add(pLoadSound->m_pSound->GetCueName().GetBufPtr(), pLoadSound->m_pSound);
+		}
+	}
+	m_soundByNameTable.CreateHash();
+}
 
-
+// FUNCTION: SHH 0x10717c30 ?AccumulateDataPointers@?$THashString@PAUTFXHandle@@$0GF@@@QBEXAAU?$TArray@PAPAUTFXHandle@@@@@Z
+// FUNCTION: SHH 0x10718fe0 ?CreateHash@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@QAEXXZ
+// FUNCTION: SHH 0x10719900 ?CreateHash@?$THashTemplate@PAUGSound@@@TCharEventManager@@QAEXXZ
+// FUNCTION: SHH 0x10719dc0 ?CreateHash@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@QAEXXZ
+// FUNCTION: SHH 0x1071fcd0 ??$ClearAndDelete@UTFreeFXHandle@@@?$THashString@PAUTFXHandle@@$0GF@@@QAEXABUTFreeFXHandle@@@Z
 
 // FUNCTION: SHH 0x107184c0 ?Free@?$THashAllocator@PAUGSound@@@@QAEPAU?$THashNode@PAUGSound@@@@PAU2@@Z
 // FUNCTION: SHH 0x10718610 ?Free@?$THashAllocator@PAUTCharEvent_Sequence@@@@QAEPAU?$THashNode@PAUTCharEvent_Sequence@@@@PAU2@@Z
@@ -784,7 +817,7 @@ template void TArray<TLoadedSoundInfo>::Erase(TLoadedSoundInfo*, TLoadedSoundInf
 template void TArray<TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair>::Erase(TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair*, TCharEventManager::THashTemplate<TCharEvent_Sequence*>::TPair*);
 // FUNCTION: SHH 0x10722940 ?Erase@?$TArray@UTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@@@QAEXPAUTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@0@Z
 template void TArray<TCharEventManager::THashTemplate<TFXHandle*>::TPair>::Erase(TCharEventManager::THashTemplate<TFXHandle*>::TPair*, TCharEventManager::THashTemplate<TFXHandle*>::TPair*);
-// STUB: SHH 0x10717290 ??_G?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAEPAXI@Z
+// FUNCTION: SHH 0x10717290 ??_G?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAEPAXI@Z
 // FUNCTION: SHH 0x1071bf70 ??_G?$TArray@UTPair@?$THashTemplate@PAUTCharEvent_Sequence@@@TCharEventManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1071bfb0 ??_G?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1071bff0 ??_E?$TArray@UTPair@?$THashTemplate@PAUTFXHandle@@@TCharEventManager@@@@UAEPAXI@Z

@@ -70,7 +70,7 @@ struct TFootstepManager
 			TArray<TFootstepManager::TFootstepRules::TRuleSet::TRule> m_rules;
 			TArray<TFootstepManager::TFootstepRules::TRuleSet::TMaterial> m_materials;
 		};
-		TFootstepRules();
+		TFootstepRules() : m_initialized(false), m_pDefaultRuleSet(0) {}
 		void Init(TFootstepManager* pManager);
 		void XML_Serialize(TXMLPropertyFormatter& f);
 		bool FindMatch(TFootstepManager::TFootstepEffect& effect, const TIDString& materialName, const char* footstepType, const char* option);

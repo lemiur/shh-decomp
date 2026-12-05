@@ -231,6 +231,9 @@ struct TBitField
 	}
 	void Set(unsigned int bit);
 	void Set(unsigned int a, unsigned int b) { Set(a); Set(b); }
+	void Set(const TBitField& other) { for (unsigned int i = 0; i < sizeof(m_BitArray) / sizeof(m_BitArray[0]); ++i) m_BitArray[i] |= other.m_BitArray[i]; }
+	void Unset(const TBitField& other) { for (unsigned int i = 0; i < sizeof(m_BitArray) / sizeof(m_BitArray[0]); ++i) m_BitArray[i] &= ~other.m_BitArray[i]; }
+	void SetBasedOnUsageMask(const TBitField& usageMask, const TBitField& newValues) { for (unsigned int i = 0; i < sizeof(m_BitArray) / sizeof(m_BitArray[0]); ++i) { m_BitArray[i] &= ~usageMask.m_BitArray[i]; m_BitArray[i] |= (newValues.m_BitArray[i] & usageMask.m_BitArray[i]); } }
 	bool IsSet(unsigned int bit) const;
 	void Clear() { MemSet(m_BitArray, 0, sizeof(m_BitArray)); } void SetAll() { MemSet(m_BitArray, -1, sizeof(m_BitArray)); } bool IsZero() const { for (unsigned int i = 0; i < sizeof(m_BitArray) / sizeof(m_BitArray[0]); ++i) { if (m_BitArray[i] != 0) return false; } return true; }
 	bool operator==(const TBitField& other) const
@@ -406,7 +409,7 @@ struct TSequence
 	const char* GetName() const { return m_name; }
 	const TIDString GetIdsName() const;
 	const char* GetAnimName() const { return m_animName; }
-	const TBitField<96>& GetDefaultSequenceCategory() const;
+	const TBitField<96>& GetDefaultSequenceCategory() const { return m_defaultCategory; }
 	TResource<HavokAnimationAPI::THavokAnimData> GetAnim() const { return m_animRef; }
 	float GetDefaultSpeed() const { return m_speed; }
 	int GetMinAnimFrame() const { return m_minFrame; }
