@@ -9697,13 +9697,13 @@ void IInteractiveMesh::StopAttachmentSounds() // FUNCTION: SHH 0x103b9840
 
 
 
-void IInteractiveMesh::CheckChangeStateModifyMesh(float BeginingFrame, float Endframe) // STUB: SHH 0x103b9c00
+void IInteractiveMesh::CheckChangeStateModifyMesh(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103b9c00
 {
 	if (!m_pChangeState)
 		return;
 
-	float LowFrame = MathMin(BeginingFrame, Endframe);
-	float HighFrame = MathMax(BeginingFrame, Endframe);
+	float LowFrame = min(BeginingFrame, Endframe);
+	float HighFrame = max(BeginingFrame, Endframe);
 
 	ModfiyMeshParts(this, m_pChangeState->m_dMeshModify, LowFrame, HighFrame);
 }
@@ -9773,10 +9773,10 @@ void IInteractiveMesh::StopAllSounds() // FUNCTION: SHH 0x103b9d70
 
 
 
-void IInteractiveMesh::CheckLinkedMeshModifyMesh(float BeginingFrame, float Endframe) // STUB: SHH 0x103ba1c0
+void IInteractiveMesh::CheckLinkedMeshModifyMesh(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103ba1c0
 {
-	float LowFrame = MathMin(BeginingFrame, Endframe);
-	float HighFrame = MathMax(BeginingFrame, Endframe);
+	float LowFrame = min(BeginingFrame, Endframe);
+	float HighFrame = max(BeginingFrame, Endframe);
 
 	for (unsigned int i = 0; i < m_dInternalLinkedMesh.Length(); ++i)
 		ModfiyMeshParts(this, m_dInternalLinkedMesh.At(i).m_dMeshModify, LowFrame, HighFrame);
