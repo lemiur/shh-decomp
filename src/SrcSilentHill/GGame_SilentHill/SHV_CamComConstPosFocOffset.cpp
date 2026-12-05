@@ -56,37 +56,24 @@ void TCamComConstPosFocOffset::Trigger() // FUNCTION: SHH 0x10d22a30
 
 }
 
-// STUB: SHH 0x10d22ac0 ?ModifyCameraData@TCamComConstPosFocOffset@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d22cc0 ?GetDebugStrings@TCamComConstPosFocOffset@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-
-
-
-
-
-// FUNCTION: SHH 0x10d233a0 ??_GTCamComConstPosFocOffset@@UAEPAXI@Z // Body requires reconstruction. 
+void TCamComConstPosFocOffset::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10d22ac0
+{
+	bool bGunOut = IsGunOut();
+	m_curCamRelOffset = Smooth(m_curCamRelOffset, bGunOut ? m_camRelOffsetGun : m_camRelOffsetNoGun, m_camRelOffsetVel, bGunOut ? m_smoothTimeGunOut : m_smoothTimeGunAway, modified.m_elapsed);
+	TVector vFwd = modified.m_foc - modified.m_pos;
+	vFwd.Normalize();
+	TVector vRight = vFwd % TVector::UNITY;
+	TVector vUp(TVector::UNITY);
+	TMatrix3 camMtx(vRight, vUp, vFwd);
+	TVector vWorldOffset;
+	Matrix3Transform(&vWorldOffset, &camMtx, &m_curCamRelOffset);
+	modified.m_pos += vWorldOffset;
+	modified.m_foc += vWorldOffset;
+}void TCamComConstPosFocOffset::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d22cc0
+{
+	dStrings.Add(TColorString(g_colorCyan, "    << CONSTPOSFOCOFFSET >>"));
+	dStrings.Add(TColorString(g_colorWhite, TString("      Camera-relative offset (gun): <%.3f %.3f %.3f>", m_camRelOffsetGun.x, m_camRelOffsetGun.y, m_camRelOffsetGun.z)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      Camera-relative offset (no gun): <%.3f %.3f %.3f>", m_camRelOffsetNoGun.x, m_camRelOffsetNoGun.y, m_camRelOffsetNoGun.z)));
+}// FUNCTION: SHH 0x10d233a0 ??_GTCamComConstPosFocOffset@@UAEPAXI@Z // Body requires reconstruction. 
 
 // FUNCTION: SHH 0x10d22f50 static ValidateName
