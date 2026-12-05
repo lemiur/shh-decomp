@@ -12140,26 +12140,26 @@ const char* IInteractiveMeshTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH
 	return "interactivemeshtrigger";
 }
 
+void IInteractiveMeshTrigger::PreCache() // FUNCTION: SHH 0x103c5220
+{
 
+	if (m_pIMS && !m_idsChangeType.IsEmpty())
+	{
+		TInteractiveMeshGroup* pGroup = TInteractiveMeshManager::GetSingleton()->GetMeshGroup(TIDStringLiteral(m_pIMS->mesh.m_file.GetFile(REMOVE_EXT)));
+		if (!pGroup)
+			return;
 
+		TInteractiveMeshProfile* pProfile = TInteractiveMeshManager::GetSingleton()->GetMeshProfile(TIDStringLiteral(m_pIMS->mesh.m_file.GetFile(REMOVE_EXT)));
+		// The original checks the group a second time where the profile is meant.
+		if (!pGroup)
+			return;
+		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pProfile, pGroup, m_idsChangeType);
+		if (!pType)
+			return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pType->PreCache(m_pIMS, false);
+	}
+}
 
 bool IInteractiveMeshTrigger::Init() // FUNCTION: SHH 0x103c53c0
 {
