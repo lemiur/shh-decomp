@@ -765,6 +765,327 @@ void char_script_Human::Melee_DefenseHandleExit() // FUNCTION: SHH 0x10aea150
 	}
 }
 
+void char_script_Human::Head_UpdateTracking() // FUNCTION: SHH 0x10ae5d20
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	bool bPlayerControlled = c.Player_Controlled();
+	float rNewX = bPlayerControlled ? c.replicatedControls.ctrlCameraX : c.replicatedControls.ctrlX;
+	float rNewZ = bPlayerControlled ? MClamp(c.replicatedControls.ctrlCameraY, -0.5f, 1.0f) : 0.0f;
+	if (c.stalkTarget != 0 && c.replicatedControls.ctrlCameraSpeed == 0.0f)
+	{
+		float rTargetAngle = c.Target_Angle(c.stalkTarget);
+		if (MAbs(rTargetAngle) <= 78.75f)
+			rNewX = MClamp(rTargetAngle / 45.0f, -1.0f, 1.0f);
+		rNewZ = MAbs(rNewX) * -0.25f;
+	}
+	if ((c.GetCurrentState() && c.GetCurrentState()->GetScore() == 1) || (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 8))
+		rNewX = MClamp(rNewX, -0.5f, 0.5f);
+	if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6)
+		rNewZ = 0.5f;
+	c.HV.Update(rNewX, rNewZ, c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6);
+	c.HeadTrackingAdditionalRotation(c.HV.LastX, c.HV.LastZ, 0.5f);
+	c.bHeadTracking = c.HV.LastX != 0.0f || c.HV.LastZ != 0.0f;
+}
+
+void char_script_Human::Item_PlayEquipSFX() // FUNCTION: SHH 0x10af2080
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	if (c.IsFirstFrame())
+		return;
+	if (!c.Item_IsWeaponInHand(6, -1))
+	{
+		c.FX_SendEvent(c.fxSawEngineIdle, PEM_UNTRIGGER);
+		c.SoundStop(c.sfxSawIdleLoop);
+		c.bSawIdleFXStarted = false;
+	}
+	c.SoundStop(c.sfxEquip_Knife);
+	c.SoundStop(c.sfxEquip_Pipe);
+	c.SoundStop(c.sfxEquip_Axe);
+	c.SoundStop(c.sfxEquip_Saw);
+	c.SoundStop(c.sfxEquip_PistolUpg);
+	c.SoundStop(c.sfxEquip_Pistol);
+	c.SoundStop(c.sfxEquip_ShotgunUpg);
+	c.SoundStop(c.sfxEquip_Shotgun);
+	c.SoundStop(c.sfxEquip_RifleUpg);
+	c.SoundStop(c.sfxEquip_Rifle);
+	c.SoundStop(c.sfxEquip_Laser);
+	if (c.Item_IsWeaponInHand(2, -1))
+		c.SoundPlay(c.sfxEquip_Knife, 1.0f);
+	else if (c.Item_IsWeaponInHand(4, -1))
+		c.SoundPlay(c.sfxEquip_Pipe, 1.0f);
+	else if (c.Item_IsWeaponInHand(5, -1) || c.Item_IsWeaponInHand(7, -1))
+		c.SoundPlay(c.sfxEquip_Axe, 1.0f);
+	else if (c.Item_IsWeaponInHand(6, -1))
+	{
+		c.SoundPlay(c.sfxEquip_Saw, 1.0f);
+		if (c.Item_IsWeaponInHand(6, -1))
+			c.SoundPlay(c.sfxSawIdleLoop, 1.0f);
+		c.bSawIdleFXStarted = true;
+		if (c.Player_Controlled() && c.GetID() == c.GetPlayerID())
+			c.PlayRumble("SawEquip", 0.0f, 0.0f, 0.0f, false, 60.0f);
+	}
+	else if (c.Item_IsWeaponInHand(8, -1))
+	{
+		if (c.Inventory_IsHeldWeaponUpgraded(0))
+			c.SoundPlay(c.sfxEquip_PistolUpg, 1.0f);
+		else
+			c.SoundPlay(c.sfxEquip_Pistol, 1.0f);
+	}
+	else if (c.Item_IsWeaponInHand(9, -1))
+	{
+		if (c.Inventory_IsHeldWeaponUpgraded(0))
+			c.SoundPlay(c.sfxEquip_ShotgunUpg, 1.0f);
+		else
+			c.SoundPlay(c.sfxEquip_Shotgun, 1.0f);
+	}
+	else if (c.Item_IsWeaponInHand(10, -1))
+	{
+		if (c.Inventory_IsHeldWeaponUpgraded(0))
+			c.SoundPlay(c.sfxEquip_RifleUpg, 1.0f);
+		else
+			c.SoundPlay(c.sfxEquip_Rifle, 1.0f);
+	}
+	else if (c.Item_IsWeaponInHand(11, -1))
+		c.SoundPlay(c.sfxEquip_Laser, 1.0f);
+}
+
+void char_script_Human::IMS_HandleAttachAttempt() // FUNCTION: SHH 0x10ae6f00
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	c.IMS_ClearPath();
+	float rMaxAttachDist = c.bIMS_RunningWhileEngaged ? 25.0f : 10.0f;
+	float rAngleThreshold = c.bIMS_RunningWhileEngaged ? 15.0f : 10.0f;
+	int iTimeout = c.bIMS_RunningWhileEngaged ? 20 : 60;
+	bool bAdjustAngle = MAbs(c.IMSControls.ctrlCameraAngle) > rAngleThreshold ? true : false;
+	bool bMoving = MAbs(c.rHorizontalDistToIMS) > rMaxAttachDist ? true : false;
+	bool bTimeout = c.tIMS_AttachmentTicks++ > iTimeout;
+	if (!bMoving)
+	{
+		c.IMSControls.ctrlAngle = 0.0f;
+		c.IMSControls.ctrlSpeed = 0.0f;
+		c.IMSControls.ctrlX = 0.0f;
+		c.IMSControls.ctrlZ = 0.0f;
+	}
+	else
+		c.IMSControls.ctrlSpeed = MClamp(c.IMSControls.ctrlSpeed, 0.3f, 1.0f);
+	if (!bAdjustAngle)
+	{
+		c.IMSControls.ctrlCameraAngle = 0.0f;
+		c.IMSControls.ctrlCameraSpeed = 0.0f;
+		c.IMSControls.ctrlCameraX = 0.0f;
+		c.IMSControls.ctrlCameraY = 0.0f;
+	}
+	else
+	{
+		c.IMSControls.ctrlCameraSpeed = MClamp(c.IMSControls.ctrlCameraSpeed, 0.3f, 1.0f);
+		if (c.IMSControls.ctrlCameraX > 0.0f)
+			c.IMSControls.ctrlCameraX = MClamp(c.IMSControls.ctrlCameraX, 0.4f, 1.0f);
+		else
+			c.IMSControls.ctrlCameraX = MClamp(c.IMSControls.ctrlCameraX, -1.0f, -0.4f);
+		if (c.IMSControls.ctrlCameraAngle > 0.0f)
+			c.IMSControls.ctrlCameraAngle = MClamp(c.IMSControls.ctrlCameraAngle, 50.0f, 90.0f);
+		else
+			c.IMSControls.ctrlCameraAngle = MClamp(c.IMSControls.ctrlCameraAngle, -90.0f, -50.0f);
+	}
+	if (bTimeout || (!bAdjustAngle && !bMoving))
+	{
+		if (c.Health_GetPoints() > 0.0f)
+		{
+			c.IMS_Use(c.idIMS, 0);
+			c.bIMS_AttemptingToAttach = false;
+			c.tIMS_AttachmentTicks = 0;
+		}
+	}
+	else
+		c.replicatedControls = c.IMSControls;
+}
+
+int char_script_Human::Melee_SelectDodgeDirection() // FUNCTION: SHH 0x10aeab10
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	int iDodgeDir = 0;
+	if (!(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min))
+	{
+		if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f) && c.Melee_IsDodgeDirectionPerfect(1))
+			iDodgeDir = 1;
+		else if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 180.0f, 90.0f) && c.Melee_IsDodgeDirectionPerfect(2))
+			iDodgeDir = 2;
+		else if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, -90.0f, 90.0f) && c.Melee_IsDodgeDirectionPerfect(3))
+			iDodgeDir = 3;
+		else if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 90.0f, 90.0f) && c.Melee_IsDodgeDirectionPerfect(4))
+			iDodgeDir = 4;
+		if (iDodgeDir != 0)
+			return iDodgeDir;
+	}
+	int iRand = 0;
+	if (c.iPerfectDodgeDirs == 6)
+		iDodgeDir = 1;
+	else if (c.iPerfectDodgeDirs == 7)
+		iDodgeDir = 2;
+	else if (c.iPerfectDodgeDirs == 8)
+		iDodgeDir = 3;
+	else if (c.iPerfectDodgeDirs == 9)
+		iDodgeDir = 4;
+	else if (c.iPerfectDodgeDirs == 10)
+		iDodgeDir = c.giRandom(0, 1) ? 1 : 2;
+	else if (c.iPerfectDodgeDirs == 11)
+		iDodgeDir = c.giRandom(0, 1) ? 1 : 3;
+	else if (c.iPerfectDodgeDirs == 12)
+		iDodgeDir = c.giRandom(0, 1) ? 1 : 4;
+	else if (c.iPerfectDodgeDirs == 13)
+		iDodgeDir = c.giRandom(0, 1) ? 2 : 3;
+	else if (c.iPerfectDodgeDirs == 14)
+		iDodgeDir = c.giRandom(0, 1) ? 2 : 4;
+	else if (c.iPerfectDodgeDirs == 15)
+		iDodgeDir = c.giRandom(0, 1) ? 3 : 4;
+	else if (c.iPerfectDodgeDirs == 16)
+	{
+		iRand = c.giRandom(0, 2);
+		if (iRand == 0)
+			iDodgeDir = 1;
+		else if (iRand == 1)
+			iDodgeDir = 2;
+		else
+			iDodgeDir = 3;
+	}
+	else if (c.iPerfectDodgeDirs == 17)
+	{
+		iRand = c.giRandom(0, 2);
+		if (iRand == 0)
+			iDodgeDir = 1;
+		else if (iRand == 1)
+			iDodgeDir = 2;
+		else
+			iDodgeDir = 4;
+	}
+	else if (c.iPerfectDodgeDirs == 18)
+	{
+		iRand = c.giRandom(0, 2);
+		if (iRand == 0)
+			iDodgeDir = 1;
+		else if (iRand == 1)
+			iDodgeDir = 3;
+		else
+			iDodgeDir = 4;
+	}
+	else if (c.iPerfectDodgeDirs == 19)
+	{
+		iRand = c.giRandom(0, 2);
+		if (iRand == 0)
+			iDodgeDir = 2;
+		else if (iRand == 1)
+			iDodgeDir = 3;
+		else
+			iDodgeDir = 4;
+	}
+	else
+	{
+		iRand = c.giRandom(0, 3);
+		if (iRand == 0)
+			iDodgeDir = 1;
+		else if (iRand == 1)
+			iDodgeDir = 2;
+		else if (iRand == 2)
+			iDodgeDir = 3;
+		else
+			iDodgeDir = 4;
+	}
+	return iDodgeDir;
+}
+
+void char_script_Human::Item_UpdateWeaponOverrides(int iTweenFrames) // FUNCTION: SHH 0x10af2a30
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	short sBaseSeq = c.GetBaseSeqIndex();
+	switch (c.IV.Current_EquipType)
+	{
+	case 0:
+		c.RestoreOverriddenSequence(c.sIdle);
+		c.RestoreOverriddenSequence(c.sIdle_Look);
+		c.RestoreOverriddenSequence(c.sOmni_NavF);
+		c.RestoreOverriddenSequence(c.sOmni_NavB);
+		c.RestoreOverriddenSequence(c.sTurnL);
+		c.RestoreOverriddenSequence(c.sTurnR);
+		break;
+	case 1:
+	case 5:
+		c.OverrideSequence(c.sIdle, sq_idx_Knife_Idle);
+		c.OverrideSequence(c.sIdle_Look, sq_idx_Knife_Idle_Look);
+		c.OverrideSequence(c.sIdle_ToStalk, sq_idx_Knife_Idle_ToStalk);
+		c.OverrideSequence(c.sIdle_FromStalk, sq_idx_Knife_Idle_FromStalk);
+		c.OverrideSequence(c.sOmni_NavF, sq_idx_Knife_OmniNavF);
+		c.OverrideSequence(c.sOmni_NavB, sq_idx_Knife_OmniNavB);
+		c.OverrideSequence(c.sTurnL, sq_idx_Knife_TurnL);
+		c.OverrideSequence(c.sTurnR, sq_idx_Knife_TurnR);
+		break;
+	case 2:
+	case 6:
+		if (c.IV.Selected_PickupID == c.IV.Saw_ID)
+		{
+			c.OverrideSequence(c.sIdle, sq_idx_Saw_Idle);
+			c.OverrideSequence(c.sIdle_Look, sq_idx_Saw_Idle_Look);
+			c.OverrideSequence(c.sIdle_ToStalk, sq_idx_Saw_Idle_ToStalk);
+			c.OverrideSequence(c.sIdle_FromStalk, sq_idx_Saw_Idle_FromStalk);
+			c.OverrideSequence(c.sOmni_NavF, sq_idx_Saw_OmniNavF);
+			c.OverrideSequence(c.sOmni_NavB, sq_idx_Saw_OmniNavB);
+			c.OverrideSequence(c.sTurnL, sq_idx_Saw_TurnL);
+			c.OverrideSequence(c.sTurnR, sq_idx_Saw_TurnR);
+		}
+		else if (c.IV.Selected_PickupID == c.IV.Sword_ID)
+		{
+			c.OverrideSequence(c.sIdle, sq_idx_Knife_Idle);
+			c.OverrideSequence(c.sIdle_Look, sq_idx_Knife_Idle_Look);
+			c.OverrideSequence(c.sIdle_ToStalk, sq_idx_Pipe_Idle_ToStalk);
+			c.OverrideSequence(c.sIdle_FromStalk, sq_idx_Pipe_Idle_FromStalk);
+			c.OverrideSequence(c.sOmni_NavF, sq_idx_Knife_OmniNavF);
+			c.OverrideSequence(c.sOmni_NavB, sq_idx_Knife_OmniNavB);
+			c.OverrideSequence(c.sTurnL, sq_idx_Knife_TurnL);
+			c.OverrideSequence(c.sTurnR, sq_idx_Knife_TurnR);
+		}
+		else
+		{
+			c.OverrideSequence(c.sIdle, sq_idx_Pipe_Idle);
+			c.OverrideSequence(c.sIdle_Look, sq_idx_Pipe_Idle_Look);
+			c.OverrideSequence(c.sIdle_ToStalk, sq_idx_Pipe_Idle_ToStalk);
+			c.OverrideSequence(c.sIdle_FromStalk, sq_idx_Pipe_Idle_FromStalk);
+			c.OverrideSequence(c.sOmni_NavF, sq_idx_Pipe_OmniNavF);
+			c.OverrideSequence(c.sOmni_NavB, sq_idx_Pipe_OmniNavB);
+			c.OverrideSequence(c.sTurnL, sq_idx_Pipe_TurnL);
+			c.OverrideSequence(c.sTurnR, sq_idx_Pipe_TurnR);
+		}
+		break;
+	case 3:
+		c.OverrideSequence(c.sIdle, sq_idx_Pistol_Idle);
+		c.OverrideSequence(c.sIdle_Look, sq_idx_Pistol_Idle_Look);
+		c.OverrideSequence(c.sIdle_ToStalk, sq_idx_Pistol_Idle_ToStalk);
+		c.OverrideSequence(c.sIdle_FromStalk, sq_idx_Pistol_Idle_FromStalk);
+		c.OverrideSequence(c.sOmni_NavF, sq_idx_Pistol_OmniNavF);
+		c.OverrideSequence(c.sOmni_NavB, sq_idx_Pistol_OmniNavB);
+		c.OverrideSequence(c.sTurnL, sq_idx_Pistol_TurnL);
+		c.OverrideSequence(c.sTurnR, sq_idx_Pistol_TurnR);
+		break;
+	case 4:
+		if (c.IV.Selected_PickupID == c.IV.Shotgun_ID || c.IV.Selected_PickupID == c.IV.Rifle_ID)
+		{
+			c.OverrideSequence(c.sIdle, sq_idx_Shotgun_Idle);
+			c.OverrideSequence(c.sIdle_Look, sq_idx_Shotgun_Idle_Look);
+			c.OverrideSequence(c.sIdle_ToStalk, sq_idx_Shotgun_Idle_ToStalk);
+			c.OverrideSequence(c.sIdle_FromStalk, sq_idx_Shotgun_Idle_FromStalk);
+			c.OverrideSequence(c.sOmni_NavF, sq_idx_Shotgun_OmniNavF);
+			c.OverrideSequence(c.sOmni_NavB, sq_idx_Shotgun_OmniNavB);
+			c.OverrideSequence(c.sTurnL, sq_idx_Shotgun_TurnL);
+			c.OverrideSequence(c.sTurnR, sq_idx_Shotgun_TurnR);
+		}
+	}
+	if (c.bDisablePackEquipAnims)
+		c.bNeedStateEquipTrans = true;
+	else
+	{
+		int iCurrentTick = c.Sequence_GetTick(0);
+		c.Blend(sBaseSeq, iCurrentTick, iTweenFrames, true);
+	}
+}
+
 void char_script_Human::Ranged_UpdateAccuracy() // FUNCTION: SHH 0x10aeee10
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -1673,7 +1994,7 @@ void char_script_Human::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10ae4f
 		c.Melee_UpdateAttackDelay();
 }
 
-void char_script_Human::InitInLevel() // STUB: SHH 0x10add940
+void char_script_Human::InitInLevel() // FUNCTION: SHH 0x10add940
 {
 	parent::InitInLevel();
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);

@@ -2,11 +2,11 @@
 #include "SHV_NeedlerCharacter.h"
 #include "AutoGenCharSeq.h"
 #include "../../Slayer/Standard/StdDynArray.hpp"
-
-
-
-
-
+#include "../../SrcCore/GCore/GObjects/IObject.h"
+#include "../../SrcCore/GCore/GObjects/GO.h"
+#include "../../Slayer/Standard/StdMathTrig.h"
+// flags: /D GCORE_IMPORT
+#include "../../SrcCore/GCore/AIBrain.h"
 void char_script_Needler::TickStateManager(float elapsed) // FUNCTION: SHH 0x109f2870
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
@@ -368,18 +368,18 @@ void char_script_Needler::HandleNeedlerNavSeqs() // FUNCTION: SHH 0x109f33b0
 
 
 
-// STUB: SHH 0x109f34f0 ?TauntFromCeiling@char_script_Needler@@QAEXXZ
-// TauntFromCeiling - The call to TGO::GetPlayer requires the game module import declaration.
-
-
-
-
-
-
-
-
-
-
+void char_script_Needler::TauntFromCeiling() // FUNCTION: SHH 0x109f34f0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
+	IObject* pPlayer = TGO::GetPlayer();
+	TVector vFacing;
+	c.AI_GetFacingToObjectByID(pPlayer->GetID(), vFacing);
+	float rAngle = MAbs(c.AI_GetAngleToFacing(vFacing));
+	if (rAngle < 25.0f)
+		c.Blend(sq_idx_Needler_Ceil_Taunt, 0, 10, false);
+	else if (!c.bIsUsingCeilingNav)
+		c.bReadyForCeilingTaunt = false;
+}
 
 
 
@@ -399,30 +399,30 @@ bool char_script_Needler::Nav_IsOnCeiling() // FUNCTION: SHH 0x109f35d0
 
 
 
-// STUB: SHH 0x109f35f0 ?Nav_PrefersCeiling@char_script_Needler@@QAE_NXZ
-// Nav_PrefersCeiling - Requires TAIBrain target range and combat timing fields, plus the game import for TGO::GetTotalElapsedGameTime.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool char_script_Needler::Nav_PrefersCeiling() // FUNCTION: SHH 0x109f35f0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
+	if (c.Player_Controlled() && c.GetID() == c.GetPlayerID())
+		return c.giCommand_On(34, 0) > 0;
+	if (!Nav_IsOnCeiling())
+	{
+		if (c.AI_GetBrain().Get_DistanceToEnemy() > 144.0f && c.AI_GetBrain().Get_AggressionLevel() == 0)
+			return true;
+		return false;
+	}
+	else
+	{
+		if (c.AI_GetBrain().Get_DistanceToEnemy() < 100.0f)
+			return false;
+		float rRecentTime = TGO::GetTotalElapsedGameTime() - 10.0f;
+		bool bInCombat = c.AI_GetBrain().Get_LastAttackTimeMelee() > rRecentTime || c.AI_GetBrain().Get_LastTimeAttacked() > rRecentTime;
+		if (!bInCombat && c.AI_IsInFlashlight())
+			return false;
+		if (c.Needler_TargetIsAimingAtMyFleshSack())
+			return false;
+		return true;
+	}
+}
 
 
 
@@ -476,39 +476,39 @@ void char_script_Needler::Nav_JumpToCeiling() // FUNCTION: SHH 0x109f37b0
 
 
 
-// STUB: SHH 0x109f37d0 ?Nav_HandleCeilingTransition@char_script_Needler@@QAE_NXZ
-// Nav_HandleCeilingTransition - Requires TAIBrain target range and ceiling-bound tests.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool char_script_Needler::Nav_HandleCeilingTransition() // FUNCTION: SHH 0x109f37d0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
+	if (!Player_Controlled())
+	{
+		if (!c.Nav_IsOnCeiling() && c.Nav_PrefersCeiling())
+			c.Nav_JumpToCeiling();
+		else if (c.Nav_IsOnCeiling() && !c.Nav_PrefersCeiling())
+			c.Nav_DropFromCeiling();
+	}
+	else
+		return false;
+	short sTransitionSeq = 0;
+	if (c.bCylinderIsInverted)
+	{
+		if (!c.bCeilingNavIntended)
+			sTransitionSeq = sq_idx_Needler_Ceil_Attk;
+	}
+	else if (c.bCeilingNavIntended && c.bCharBoundInitialized && !c.bIsUsingGoto && c.AI_GetBrain().Get_DistanceToEnemy() > 144.0f)
+	{
+		bool bOutsideBound = !c.IsInInfoBound(10, 0, 0, 0);
+		if (bOutsideBound && c.rDistanceToCeiling >= 171.0f && c.rDistanceToCeiling <= 400.0f)
+			sTransitionSeq = sq_idx_Needler_Ceil_Leap;
+	}
+	if (sTransitionSeq > 0)
+	{
+		c.PressButton(34);
+		if (!c.IsCurSequence(sTransitionSeq) && !c.IsSqCat(1, -1))
+			c.Blend(sTransitionSeq, 0, 15, false);
+		return true;
+	}
+	return false;
+}
 
 
 

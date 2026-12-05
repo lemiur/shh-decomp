@@ -358,7 +358,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	bool ClearLabel();
 	void CurSequence_SetCategory(unsigned int category, bool bAdd, int slot);
 	bool Home(int ticks, int degreesPerSecond, int offsetAngle, float distance, float maxMove, int priority);
-	void IMS_ClearIMS(); bool IMS_Use(int idIMS, const char* attachment);
+	void IMS_ClearIMS(); bool IMS_Use(int idIMS, const char* attachment); void IMS_ClearPath();
 	void IMS_Interrupt();
 	void Inventory_FadeDown(float time);
 	void StopLayeredSequence(int slot, int tweenOutTicks);
