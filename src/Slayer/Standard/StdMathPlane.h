@@ -47,10 +47,4 @@ inline void TPlane::ProjectPoint(TVector& vPoint) const
 	vPoint -= TVector(n.x * distance, n.y * distance, n.z * distance);
 }
 
-inline float TPlane::DistanceToPlane(const TVector& Point) const
-{
-	float distance = (TVector(n) ^ Point) - d;
-	return distance;
-}
-
 #endif

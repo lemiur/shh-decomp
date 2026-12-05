@@ -1526,9 +1526,6 @@ void TFXGroupInstance::PlaySingleInstance(int nIdx) // FUNCTION: SHH 0x10ff2890
 // FUNCTION: SHH 0x10ff7460 ?Insert@?$THashString@F$0GF@@@QAEXPBDF@Z
 // FUNCTION: SHH 0x10ff7620 ?Find@?$THashString@PAUTEntryGroup@TParticleGroupAssetTrack@@$0GF@@@QBE_NAAPAUTEntryGroup@TParticleGroupAssetTrack@@PBD@Z
 // FUNCTION: SHH 0x10ff76e0 ?Insert@?$THashString@PAUTEntryGroup@TParticleGroupAssetTrack@@$0GF@@@QAEXPBDPAUTEntryGroup@TParticleGroupAssetTrack@@@Z
-// FUNCTION: SHH 0x10ff7460
-// FUNCTION: SHH 0x10ff7620 ?Find@?$THashString@PAUTEntryGroup@TParticleGroupAssetTrack@@$0GF@@@QBE_NAAPAUTEntryGroup@TParticleGroupAssetTrack@@PBD@Z
-// FUNCTION: SHH 0x10ff76e0
 // FUNCTION: SHH 0x10ff78a0 ?HashKey@?$THashString@F$0GF@@@QBEIPBD@Z
 // FUNCTION: SHH 0x10ff7970 ?HashKey@?$THashString@PAUTEntryGroup@TParticleGroupAssetTrack@@$0GF@@@QBEIPBD@Z
 // STUB: SHH 0x10ff7a40 // The shared hash template emits different code for node allocation. ?Allocate@?$THashAllocator@F@@QAEPAU?$THashNode@F@@XZ

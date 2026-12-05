@@ -463,42 +463,29 @@ inline bool operator!=(const IInstancePtr<T>& lhs, const IInstancePtr<U>& rhs)
 
 template <class T>
 inline bool operator==(const IInstancePtr<T>& lhs, T* rhs) {
-template <class T>
-inline bool operator==(const IInstancePtr<T>& lhs, T* rhs)
-{
 	return lhs.GetPtr() == rhs;
 }
 
 
 
-
-
-
-
+template <class T>
+inline bool operator!=(const IInstancePtr<T>& lhs, T* rhs) {
+	return lhs.GetPtr() != rhs;
+}
 
 
 
 template <class T>
 inline bool operator==(T* lhs, const IInstancePtr<T>& rhs) {
-template <class T>
-inline bool operator!=(const IInstancePtr<T>& lhs, T* rhs)
-{
-	return lhs.GetPtr() != rhs;
-}
-
-
-template <class T>
-inline bool operator==(T* lhs, const IInstancePtr<T>& rhs)
-{
 	return lhs == rhs.GetPtr();
 }
 
 
 
-
-
-
-
+template <class T>
+inline bool operator!=(T* lhs, const IInstancePtr<T>& rhs) {
+	return lhs != rhs.GetPtr();
+}
 
 
 
@@ -513,14 +500,5 @@ template <class T>
 inline bool operator!=(const IInstancePtr<T>& lhs, int rhs) {
 	return lhs.GetPtr() != (T*)rhs;
 }
-
-template <class T>
-inline bool operator!=(T* lhs, const IInstancePtr<T>& rhs)
-{
-	return lhs != rhs.GetPtr();
-}
-
-// The X360 PDB also records operator==/!= against int (iinstanceptr.hpp:493-509). PC code compares
-// those through the T* conversion (SHV_ISilentHillStreamTrigger::Tick), so they are left out.
 
 #endif

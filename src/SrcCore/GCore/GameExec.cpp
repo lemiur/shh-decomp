@@ -820,8 +820,7 @@ inline TSpecialFXXMLPreCacher::TWeatherTextures* TSpecialFXXMLPreCacher::TContro
 }
 
 
-inline void TSpecialFXXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x101ea390 // Verify the weather list formatter instance.
-void TSpecialFXXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x101ea390
+inline void TSpecialFXXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x101ea390
 {
 	TArray<TWeatherTextures*> tempArray;
 	f.XML_ElementInstanceList(TController(), tempArray, INT_MAX);

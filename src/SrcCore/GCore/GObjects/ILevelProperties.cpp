@@ -810,8 +810,6 @@ template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(T
 // FUNCTION: SHH 0x10370020 ??$CommonSerialize@UTDbgXmlPropertyReader@@@TWeatherSnowFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
 // FUNCTION: SHH 0x103704d0 ??$XML_Element@UTRGB@@@TXMLPropertyFormatter@@QAEXPBDAAUTRGB@@00@Z
 // FUNCTION: SHH 0x10370f60 ??$XML_Element@UTRGB@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRGB@@11@Z
-// STUB: SHH 0x103707a0 ??$XML_ElementInstanceList@UTXMLSpecialFX@@UTXMLSpecialFXGroupList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLSpecialFXGroupList@@AAU?$TArray@PAUTXMLSpecialFX@@@@H@Z // The text writer emits the same extent with different instructions.
-// STUB: SHH 0x103709a0 ??$XML_ElementInstanceList@UTXMLSpecialFX@@UTXMLSpecialFXGroupList@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLSpecialFXGroupList@@AAU?$TArray@PAUTXMLSpecialFX@@@@H@Z // The binary writer emits the same extent with different instructions.
 // FUNCTION: SHH 0x103707a0 ??$XML_ElementInstanceList@UTXMLSpecialFX@@UTXMLSpecialFXGroupList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLSpecialFXGroupList@@AAU?$TArray@PAUTXMLSpecialFX@@@@H@Z
 // FUNCTION: SHH 0x103709a0 ??$XML_ElementInstanceList@UTXMLSpecialFX@@UTXMLSpecialFXGroupList@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLSpecialFXGroupList@@AAU?$TArray@PAUTXMLSpecialFX@@@@H@Z
 // FUNCTION: SHH 0x10370ad0 ??$XML_ElementInstanceList@UTXMLEffectsGroup@@UTXMLEffectsGroupList@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLEffectsGroupList@@AAU?$TArray@PAUTXMLEffectsGroup@@@@H@Z

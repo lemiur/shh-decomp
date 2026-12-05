@@ -71,42 +71,6 @@ protected:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 inline void TStrTable::SetManagedFlags(unsigned short flags)
 {
 	if (m_eManagedFlags & (MANAGED_Registered | MANAGED_Ignore))
@@ -169,19 +133,7 @@ inline TStrTable& TStrTable::operator=(const TStrTable& other)
 	m_baseSize = other.m_baseSize;
 	m_trackNullString = other.m_trackNullString;
 	return *this;
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 inline void TStrTable::Reset()
 {
@@ -218,33 +170,11 @@ inline void TStrTable::Reset()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 inline TStrTable::~TStrTable()
 {
 	Managed_UnRegister();
 	if (!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(m_pBuffer))
 		delete[] m_pBuffer;
-
 }
 
 
@@ -265,9 +195,6 @@ inline unsigned short TStrTable::Insert(const char* pData, bool useDuplicateIfAv
 		if (m_trackNullString)
 			return 0;
 		else
-			return 0xFFFF;
-	}
-
 			return static_cast<unsigned short>(-1);
 	}
 	return InsertRawString(pData, useDuplicateIfAvail);
@@ -279,10 +206,6 @@ inline unsigned short TStrTable::InsertRawString(const char* pData, bool useDupl
 {
 	if (useDuplicateIfAvail)
 	{
-		unsigned short idx;
-		if (Find(pData, idx))
-		{
-			return m_dString.Add(m_dString[idx]);
 		unsigned short existingIndex;
 		if (Find(pData, existingIndex))
 		{
@@ -293,8 +216,8 @@ inline unsigned short TStrTable::InsertRawString(const char* pData, bool useDupl
 	while (len > m_bytesFree)
 		Resize();
 
-	int idx = m_dString.Add(m_offsetCur);
 
+	int idx = m_dString.Add(m_offsetCur);
 	ASSERT(idx < 65535);
 	MemCpy(m_pBuffer + m_offsetCur, pData, len);
 	m_offsetCur += len;
@@ -344,11 +267,7 @@ inline bool TStrTable::Find(const char* pData, unsigned short& idx) const
 
 
 
-
-
 inline void TStrTable::Resize()
-{
-	if (m_bytesTotal == 0)
 {
 	if (!m_bytesTotal)
 	{
@@ -365,8 +284,6 @@ inline void TStrTable::Resize()
 		m_bytesFree += m_bytesTotal;
 		m_bytesTotal *= 2;
 	}
-
-
 }
 
 #endif

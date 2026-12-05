@@ -4,10 +4,8 @@
 
 template bool const& TArray<bool>::At(int)const ;
 
-// FUNCTION: SHH 0x10693c60 ??1?$TMap@I_N@@QAE@XZ // The implicit destructor needs the original sensor-map lifetime to emit its body.
-// include: c:\slayer\PC\SrcCore\GCore\GObjects
 // FUNCTION: SHH 0x10693c60 ??1?$TMap@I_N@@QAE@XZ
-
+// include: c:\slayer\PC\SrcCore\GCore\GObjects
 #include "AISensorSeeCharacter.h"
 #include "AI.h"
 #include "GObjects/GO.h"
@@ -17,9 +15,6 @@ template bool const& TArray<bool>::At(int)const ;
 #include "AITriggers.h"
 #include "AITools.h"
 #include "AIEvents.h"
-
-
-
 
 
 
