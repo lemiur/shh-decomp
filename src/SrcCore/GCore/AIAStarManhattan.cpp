@@ -45,12 +45,12 @@ void TAIAStarGoalManhattan::SetDestNode(unsigned int destNodeID) // FUNCTION: SH
 }
 
 
-float TAIAStarGoalManhattan::GetHeuristicDistance(TAIAStarNode2D* pNode) // STUB: SHH 0x105d7940
+float TAIAStarGoalManhattan::GetHeuristicDistance(TAIAStarNode2D* pNode) // FUNCTION: SHH 0x105d7940
 {
 	TAIAStarNode2D* pDest = m_pMap->GetNodeByID(m_destNodeID);
 	TAIAStarNode2D* pCur = m_pMap->GetNodeByID(pNode->m_AStarNodeID);
-	float fDist = fabsf(pDest->X - pCur->X) + fabsf(pDest->Y - pCur->Y);
-	return fDist;
+	float fCost = fabsf(pDest->X - pCur->X) + fabsf(pDest->Y - pCur->Y);
+	return fCost;
 }
 
 
@@ -58,12 +58,12 @@ float TAIAStarGoalManhattan::GetHeuristicDistance(TAIAStarNode2D* pNode) // STUB
 
 
 
-float TAIAStarGoalManhattan::GetActualCost(TAI* pAI, TAIAStarNode2D* pNode, TAIAStarNode2D* pNeighbor) // STUB: SHH 0x105d7a00
+float TAIAStarGoalManhattan::GetActualCost(TAI* pAI, TAIAStarNode2D* pNode, TAIAStarNode2D* pNeighbor) // FUNCTION: SHH 0x105d7a00
 {
-	TAIAStarNode2D* pFrom = m_pMap->GetNodeByID(pNode->m_AStarNodeID);
-	TAIAStarNode2D* pTo = m_pMap->GetNodeByID(pNeighbor->m_AStarNodeID);
-	float fDist = fabsf((TVector2(pFrom->X, pFrom->Y) - TVector2(pTo->X, pTo->Y)).Length());
-	return (float)((fDist / 2.0) + pTo->cost);
+	TAIAStarNode2D* pCur = m_pMap->GetNodeByID(pNode->m_AStarNodeID);
+	TAIAStarNode2D* pDest = m_pMap->GetNodeByID(pNeighbor->m_AStarNodeID);
+	float fCost = fabsf((TVector2(pCur->X, pCur->Y) - TVector2(pDest->X, pDest->Y)).Length());
+	return (float)((fCost / 2.0) + pDest->cost);
 }
 
 
