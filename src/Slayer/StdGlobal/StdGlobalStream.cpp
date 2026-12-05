@@ -18,7 +18,7 @@ volatile bool TStreamManager::s_bDestroyThread; // volatile: X360 PDB streaming 
 
 static bool s_bStreamingStarted;
 static int s_pendingGroupList[8];
-static volatile int s_numPendingGroups;
+static volatile int s_numPendingGroups; // volatile: ProcessPendingGroupList (0x10f314c0) loads it into a register before the slot compare, as VC8 does only for a volatile operand.
 int s_cancelFrames;
 int StreamingLogEntryIndex;
 int s_tickFrame;
