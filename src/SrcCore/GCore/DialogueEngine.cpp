@@ -29,11 +29,11 @@ struct TTagList
 TFeedbackEngine g_feedbackEngine;
 #include "StdIDString.hpp"
 #include "TGameFacialAnimation.h"
-
-
-
-
-
+#include "ICutscene.h"
+#include "GameCharState.h"
+#include "../../Slayer/Standard/StdThreading.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "ICameraControl.h"
 
 
 
@@ -235,7 +235,7 @@ void TDialogueEngine::GatherSequences(TSequenceUsageTracker* pSequences) // FUNC
 
 
 
-// void TDialogueCameraFuncAdaptor_Default::UpdateAdaptor() // STUB: SHH 0x10121a50 // The retail body remains to reconstruct.
+// void TDialogueCameraFuncAdaptor_Default::UpdateAdaptor() // STUB: SHH 0x10121a50 // Needs friend in DialogueEngine.h and inline SetLockedFOV in ICameraControl.h
 
 
 
@@ -402,17 +402,17 @@ void TDialogueEngine::GatherSequences(TSequenceUsageTracker* pSequences) // FUNC
 
 
 
-// bool TDialogueCameraFuncAdaptor_Default::DoUpdateCamera() // STUB: SHH 0x10122ea0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
+bool TDialogueCameraFuncAdaptor_Default::DoUpdateCamera() // FUNCTION: SHH 0x10122ea0
+{
+	IObject* pTalker = TGO::GetObject(Dialogue()->m_talker, false);
+	bool bUpdate = true;
+	bUpdate &= bUpdate && pTalker != 0;
+	bUpdate &= bUpdate && pTalker != TGO::Interface_MasterCamera();
+	bUpdate &= bUpdate && Dialogue()->CurrentLineIndex != -1;
+	bUpdate &= bUpdate && Dialogue()->CurrentCameraDirection != 0;
+	bUpdate &= bUpdate && !(Dialogue()->CurrentCameraDirection->Flags & 0x50);
+	return bUpdate;
+}
 
 
 
@@ -597,35 +597,35 @@ float TDialogueEngine::GetDialogueTime(bool bUsePauseTime) // FUNCTION: SHH 0x10
 
 
 
-// void TDialogueEngine::SkipDialog(bool bTriggerEvents) // STUB: SHH 0x10123830 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TDialogueEngine::SkipDialog(bool bTriggerEvents) // FUNCTION: SHH 0x10123830
+{
+	if (m_bSkipping)
+		return;
+	ICutscene::SetLastCutSceneWasSkipped(true);
+	m_skipTime = GetDialogueTime(false);
+	m_bSkipping = true;
+	m_bTriggerSkipEvents = bTriggerEvents;
+	while (Playing.Length() || Queued.Length() || Stopped.Length())
+	{
+		TickDialog(0.2f);
+		Threading_Sleep(0.03f, false);
+		m_skipTime += 0.2f;
+	}
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (pPlayer && pPlayer->pState->IsCurCategory(1, 12, 23))
+	{
+		TArray<IObject *> dList;
+		TGO::List_GetNearObject(dList, TProximity(pPlayer->Mtx_GetPosition(), 100.0f), ICharacter::GetClassScriptDef(), true, -1, false);
+		for (int i = 0; i < dList.Length(); i++)
+		{
+			((ICharacter*)dList[i])->GetFA().SetExpression("", 0.0f, 0.2f);
+		}
+	}
+	CurrentCameraEvent = 0;
+	CurrentAnimationEvent = 0;
+	CurrentSoundDirection = 0;
+	m_bSkipping = false;
+}
 
 
 
@@ -832,32 +832,33 @@ void TDialogueEngine::ClearTalkerData() // FUNCTION: SHH 0x10124850
 
 
 
-// void TDialogueEngine::NoteActorDestroyed(IObject* Actor) // STUB: SHH 0x101248c0 // The retail body remains to reconstruct.
+void TDialogueEngine::NoteActorDestroyed(IObject* Actor) // FUNCTION: SHH 0x101248c0
+{
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// void TDialogueEngine::QueueStoppedLine(int Index, float deltaTime) // STUB: SHH 0x10124a60 // The retail body remains to reconstruct.
+	ASSERTMSG(this, TErrorString("NoteActorDestroyed being called on a NULL dialogue engine!"));
+	for (int i = 0; i < Playing.Length(); i++)
+	{
+		if (Playing[i].Actor == Actor)
+		{
+			if (Playing[i].Index == CurrentLineIndex)
+				ClearTalkerData();
+			Playing[i].Actor = 0;
+			break;
+		}
+	}
+	for (int i = 0; i < Queued.Length(); i++)
+	{
+		if (Queued[i].Actor == Actor)
+		{
+			Queued.Remove(i);
+			i--;
+		}
+	}
+}// void TDialogueEngine::QueueStoppedLine(int Index, float deltaTime) // STUB: SHH 0x10124a60 // The retail body remains to reconstruct.
 
 
 
@@ -927,41 +928,40 @@ void TDialogueEngine::ClearTalkerData() // FUNCTION: SHH 0x10124850
 
 
 
-// void TDialogueEngine::SetThreadFlags(int _Thread, int _Flags) // STUB: SHH 0x10124db0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TDialogueEngine::SetThreadFlags(int _Thread, int _Flags) // FUNCTION: SHH 0x10124db0
+{
+	int Thread = _Thread & 0x00ffffff;
+	int flags = _Flags & 0xff000000;
+	int Index = FindPlayingThread(Thread);
+	if (Index >= 0)
+	{
+		if ((Playing[Index].Thread & 0xff000000) != flags)
+		{
+			CheckThreadFlags(flags, 1);
+			CheckThreadFlags(Playing[Index].Thread, -1);
+			Playing[Index].Thread = (Playing[Index].Thread & 0xff000000) | Thread | flags;
+		}
+	}
+	else
+	{
+		for (Index = 0; Index < Queued.Length(); Index++)
+		{
+			if ((Queued[Index].Thread & 0x00ffffff) == Thread)
+				break;
+		}
+		if (Index != Queued.Length())
+		{
+			if ((Queued[Index].Thread & 0xff000000) != flags)
+			{
+				Queued[Index].Thread = (Queued[Index].Thread & 0xff000000) | Thread | flags;
+			}
+		}
+		else
+		{
+			g_feedbackEngine.Add(TFeedbackEngine::E_FB_ERROR, "  ", TString("Unable to find thread '%d' in order to set thread flags [%8X]", Thread, flags));
+		}
+	}
+}
 
 
 
