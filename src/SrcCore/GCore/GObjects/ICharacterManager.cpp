@@ -746,30 +746,30 @@ void TSpawnLocation::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10263
 
 
 
-// STUB: SHH 0x10263e30 ?TestTemplate@TSpawnLocation@@QAE_NPAUTCharacterTemplate@@_N1@Z // Recover exclusive-template, distance and visibility gates with the original vector and virtual-call boundaries.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TSpawnLocation::TestTemplate(TCharacterTemplate* pTemplate, bool bOnlyUseExclusiveCharacter, bool bSpawnOnscreenOK) // STUB: SHH 0x10263e30 // Code agrees except the radius MMax: retail has the if/else body (an extra jmp), StdMathTrig.h has a ternary.
+{
+	if (m_bDisabled)
+		return false;
+	if ((m_exclusiveCharacter != NULL || bOnlyUseExclusiveCharacter) && m_specificTemplate != pTemplate)
+		return false;
+	if (m_spawnDistance > 0.0)
+	{
+		IObject* pPlayer = TGO::GetPlayer();
+		float distanceSquared = (pPlayer->Mtx_GetPosition() - m_mat.rl).LengthSquared();
+		if (m_spawnDistance * m_spawnDistance > distanceSquared)
+			return false;
+	}
+	if (!bSpawnOnscreenOK && !m_canSpawnOnscreen)
+	{
+		ICharacter* pCharacter = pTemplate->m_pCharacter;
+		TVector center(m_mat.rl);
+		float halfHeight = pCharacter->GetDefaultHeight() * 0.5;
+		center.y += halfHeight;
+		float radius = MMax(halfHeight, pCharacter->GetDefaultRadius());
+		return !TGO::InViewFrustum(center, radius);
+	}
+	return true;
+}
 
 
 
