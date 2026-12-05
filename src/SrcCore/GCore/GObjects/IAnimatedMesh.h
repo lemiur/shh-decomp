@@ -84,7 +84,7 @@ struct TMesh_SequenceManager {
 	void GetSequenceNames(TArray<TString>& dSequenceNameList); // ianimatedmesh.cpp:840
 	void InitStartingPosition(); // ianimatedmesh.cpp:685
 	int GetIndexOfSequence(const TString& sequenceName); // ianimatedmesh.cpp:851
-	const TMesh_Sequence& GetCurrentSequence() const; // ianimatedmesh.h:99
+	const TMesh_Sequence& GetCurrentSequence() const { return m_dSequences[m_CurrentSequenceIndex]; } // ianimatedmesh.h:99
 };
 
 struct IAnimatedMesh : public IMesh
