@@ -222,7 +222,7 @@ struct TUIWordWrappedTextScreenItem : public TUITextScreenItem
 
 
 	int GetNumberLines() const { return m_dTextLines.Length(); }
-	int GetLineSpacing() const;
+	int GetLineSpacing() const { return m_lineSpacing; }
 
 	void SetStartingLine(int line) { m_startingLine = line; }
 	int GetStartingLine() const { return m_startingLine; }

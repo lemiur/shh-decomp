@@ -27,7 +27,7 @@ namespace localization
 		if (m_Value)
 			return m_Value + 1;
 		else
-			return g_EmptyUnicodeString;
+			return reinterpret_cast<const unsigned short*>(L"");
 	}
 }
 
