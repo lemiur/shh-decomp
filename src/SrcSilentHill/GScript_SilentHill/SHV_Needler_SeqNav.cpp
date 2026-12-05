@@ -359,7 +359,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Needler_Ceil_Leap) // FUNCTION: SHH 0x10a06ae0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Leap, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Run_Anim_Speed_Max = 0.7f; if (!c.IsNextSequence(sq_idx_Needler_Ceil_Loop)) { if (!c.bCylinderIsInverted) { c.EnableNormalGravity(true); c.bInvertedGravityDebug = false; } c.bAllowCeilingBoundToggle = false; }) // STUB: SHH 0x10a06cc0
+	SCRIPT_SEQUENCE_EVENT(seq_Needler_Ceil_Leap, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Run_Anim_Speed_Max = 0.7f; if (!c.IsNextSequence(sq_idx_Needler_Ceil_Loop)) { if (!c.bCylinderIsInverted) { c.EnableNormalGravity(true); c.bInvertedGravityDebug = false; } c.bAllowCeilingBoundToggle = false; }) // FUNCTION: SHH 0x10a06cc0
 
 
 

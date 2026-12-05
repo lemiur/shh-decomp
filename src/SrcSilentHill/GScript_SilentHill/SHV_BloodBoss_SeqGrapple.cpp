@@ -136,7 +136,7 @@ SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_CeilingGrab_GA) // FUNCTION: SHH 0x1094d
 
 SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_GA) // FUNCTION: SHH 0x1094d810
 	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GA, char_script_BloodBoss, TDummyCondition condition, ) // FUNCTION: SHH 0x1094d8f0
-	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), TAnimatedCameraPotentialPathSet pathSet(c.GA_BB_StruggleInto_CAM); c.AnimCam_FillInPathSetBasedOnQuadrant(pathSet, 0.0f, 0.0f, false, ITP_LINEAR); c.AnimCam_Play(pathSet); c.Grapple_Grab(false, false, false); c.Grapple_FlipAttackerAndDefender(); c.Target_Trans("BloodBoss_Quad_CeilingGrab_GR", 0, 0, false, 0, 0.0f, false, 0); c.Phys_TurnOffAllCollisions(); c.GrowingBound_Enable(true, c.m_QuadGroundWBoundHandle, 0.05f);) // STUB: SHH 0x1094d910
+	SCRIPT_SEQUENCE_EVENT(seq_BloodBoss_Quad_CeilingGrab_GA, char_script_BloodBoss, TAnimEventCondition condition(TAnimEventCondition::Enter), TAnimatedCameraPotentialPathSet pathSet(c.GA_BB_StruggleInto_CAM); c.AnimCam_FillInPathSetBasedOnQuadrant(pathSet, 0.0f, 0.0f, false, ITP_LINEAR); c.AnimCam_Play(pathSet); c.Grapple_Grab(false, false, false); c.Grapple_FlipAttackerAndDefender(); c.Target_Trans("BloodBoss_Quad_CeilingGrab_GR", 0, 0, false, 0, 0.0f, false, 0); c.Phys_TurnOffAllCollisions(); c.GrowingBound_Enable(true, c.baseGrowingBoundSet, 0.05f);) // FUNCTION: SHH 0x1094d910
 
 
 

@@ -150,7 +150,7 @@ void char_script_Asphyxia::ExecuteConditionalScripts(float elapsed) // STUB: SHH
 // FUNCTION: SHH 0x10a7bcc0 ?Exit@?$TScriptState_asphyxia_navigation@Uchar_script_Asphyxia@@@@UAEXXZ
 // FUNCTION: SHH 0x10a7bce0 ?SetAnim@?$TScriptState_asphyxia_navigation@Uchar_script_Asphyxia@@@@UAEXXZ
 // FUNCTION: SHH 0x10a7bf10 ?ScoreControl@?$TScriptState_asphyxia_navigation@Uchar_script_Asphyxia@@@@UAE_NXZ
-// STUB: SHH 0x10a7c0c0 ?ExecuteNavigation@?$TScriptState_asphyxia_navigation@Uchar_script_Asphyxia@@@@UAEXM@Z
+// FUNCTION: SHH 0x10a7c0c0 ?ExecuteNavigation@?$TScriptState_asphyxia_navigation@Uchar_script_Asphyxia@@@@UAEXM@Z
 // FUNCTION: SHH 0x10a7c4d0 ?ExecuteMoves@?$TScriptState_asphyxia_navigation@Uchar_script_Asphyxia@@@@UAEXM@Z
 // FUNCTION: SHH 0x10a7c4f0 ?DuringCommitted@?$TScriptState_asphyxia_navigation@Uchar_script_Asphyxia@@@@UAEXM@Z
 // FUNCTION: SHH 0x10a7c560 ?Init@?$TScriptState_nightmare_death@Uchar_script_Asphyxia@@@@UAEXXZ

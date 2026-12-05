@@ -63,29 +63,17 @@ struct TScriptState_asphyxia_navigation : public scripting::TScriptStateImpl<T>
 		T& c = *this->m_character;
 		if (c.giCommand_On(7, 0) > 0)
 		{
-			if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 180.0f, 90.0f))
-			{
-				if (c.CurSequence_GetIndex() != sq_idx_Asph_WalkB)
-					c.Blend(sq_idx_Asph_WalkB_Forced, 0, 10, false);
-			}
-			else if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f))
-			{
-				if (c.CurSequence_GetIndex() != sq_idx_Asph_WalkF)
-					c.Blend(sq_idx_Asph_WalkF_Forced, 0, 10, false);
-			}
+			if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 180.0f, 90.0f) && c.CurSequence_GetIndex() != sq_idx_Asph_WalkB)
+				c.Blend(sq_idx_Asph_WalkB_Forced, 0, 10, false);
+			else if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f) && c.CurSequence_GetIndex() != sq_idx_Asph_WalkF)
+				c.Blend(sq_idx_Asph_WalkF_Forced, 0, 10, false);
 		}
 		else
 		{
-			if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 180.0f, 90.0f))
-			{
-				if (c.CurSequence_GetIndex() != sq_idx_Asph_WalkB)
-					c.Blend(sq_idx_Asph_WalkB, 0, 10, false);
-			}
-			else if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f))
-			{
-				if (c.CurSequence_GetIndex() != sq_idx_Asph_WalkF)
-					c.Blend(sq_idx_Asph_WalkF, 0, 10, false);
-			}
+			if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 180.0f, 90.0f) && c.CurSequence_GetIndex() != sq_idx_Asph_WalkB)
+				c.Blend(sq_idx_Asph_WalkB, 0, 10, false);
+			else if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f) && c.CurSequence_GetIndex() != sq_idx_Asph_WalkF)
+				c.Blend(sq_idx_Asph_WalkF, 0, 10, false);
 		}
 	}
 
