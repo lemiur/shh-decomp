@@ -58,7 +58,7 @@ struct TAttackRep_AITrans {
 struct TPowerLevelRank {
 	unsigned char powerLevel; /* +0x000 */
 	unsigned int rankFlags; /* +0x004 */
-	TPowerLevelRank(); // attacktable.h:255
+	TPowerLevelRank() { powerLevel = 0; rankFlags = 0; } // attacktable.h:255
 }; // sizeof 0x8
 
 struct TAttackEntry {
@@ -98,8 +98,8 @@ struct TAttackEntry {
 	short confidenceMax; /* +0x0AA */
 	unsigned short sWoundDamageType; /* +0x0AC */
 	short dummy; /* +0x0AE */
-	TAttackEntry(); // attacktable.h:314
-	TAttackEntry(const void* __formal); // attacktable.h:347
+	TAttackEntry() {} // STUB: SHH 0x106fb4d0 // attacktable.h:314
+	TAttackEntry(const void* __formal) : sAttack(0), attackers(0), states(0), pad_1(0), damage(0), damageTicks(0), damageAttacker(0), pad_2(0), pad_3(0), timingLengthMod(0), timingLengthMod2(0), flags(0), conditions(0), sSound(0), sFX(0), bias(0.0f), requirementFlags_OBSOLETE(0), countersLocationOBSELETE(0), stunDamage(0), slayerPower(0), delaymin(0.0f), delaymax(0.0f), probability(0.0f), aggression(""), confidenceMin(-128), confidenceMax(-128), sWoundDamageType(0), dummy(0) { MemSet(&momentumData, 0, sizeof(momentumData)); } // STUB: SHH 0x106fb5e0 // attacktable.h:347
 }; // sizeof 0xB0
 
 struct TAttackInfo {
@@ -198,7 +198,7 @@ struct TItemBase {
 	bool optional; /* +0x004 */
 	int offset; /* +0x008 */
 	TItemBase(); // attacktable.cpp:40
-	virtual ~TItemBase(); // vtbl slot 0, attacktable.cpp:41
+	virtual ~TItemBase() {} // vtbl slot 0, attacktable.cpp:41
 	TItemBase* Optional(); // attacktable.cpp:43
 	virtual void Process(void*, const char*) = 0; // vtbl slot 1
 }; // sizeof 0xC
