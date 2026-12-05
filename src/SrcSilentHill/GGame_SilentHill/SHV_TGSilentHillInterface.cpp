@@ -1,3 +1,4 @@
+// include: c:\slayer\pc\srccore\gcore
 #include "SHV_TGSilentHillInterface.h"
 #include "SHV_AIDatabaseSHV.h"
 #include "StdDynArray.hpp"
@@ -24,6 +25,22 @@
 #include "SHV_IMasterCameraSilentHill.h"
 #include "SHV_AIEnumStringsSHV.h"
 #include "SHV_AIEnumValues.h"
+#include "SHV_Main.h"
+#include "SHV_WpncomSHVInfo.h"
+#include "SHV_WpnComWallRecoil.h"
+#include "SHV_WpnComSHVWear.h"
+#include "ILevelProperties.h"
+#include "../../SrcCore/GCore/GameMapManager.h"
+#include "StdArchive.h"
+#include "InstanceManager.h"
+#include "SHV_AIGoalDestroyBreakable.h"
+#include "SHV_AIGoalFollow.h"
+#include "SHV_AIGoalDodgeGunfire.h"
+#include "SHV_AIStateFeralStalk.h"
+#include "SHV_AIMovementControllerFormationScript.h"
+#include "SHV_AIMovementControllerMelee.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "StdAssert.h"
 struct TResource_Base;
 void GameManager_CreateSilentHill(float& elapse, unsigned int& flags);
 void* SlayEdScene_Serialize(TArchive& archive, int resourceType, const TFileName& name, void* data);
@@ -1077,21 +1094,15 @@ const float* TGSilentHillInterface::S_GetEp3Budgets(bool, bool) // FUNCTION: SHH
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGSilentHillInterface::AI_PreAllocateStates() // FUNCTION: SHH 0x10deac00
+{
+	TGCoreInterface::AI_PreAllocateStates();
+	ASSERTMSG(STATE_Stalk < AI_GetNumberOfStates(), "State out of range!");
+	TAIStateBase* pState = new TAIStateFeralStalk;
+	pState->m_eStateType = STATE_Stalk;
+	pState->m_sStateName = TIDStringLiteral("FeralStalk");
+	m_dStateCache[STATE_Stalk].Add(pState);
+}
 
 EAIActionType TGSilentHillInterface::AI_ActionStringToEnum(const char* actionName) // FUNCTION: SHH 0x10dead60
 {
@@ -1545,8 +1556,20 @@ template void TArray<TAIDB_AttributeSetRecordSHV>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10dee970 ?GetNumAttribSets@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecordSHV@@@@UAEHXZ
 // FUNCTION: SHH 0x10dee990 ?GetRecordByIndex@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecordSHV@@@@UAEPAUTAIDB_AttributeSetRecord@@H@Z
 
-// STUB: SHH 0x10de7190 ?GameManager_CreateSilentHill@@YAXAAMAAI@Z // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x10de7360 ?SlayEdScene_Serialize@@YAPAXAAUTArchive@@HABUTFileName@@PAX@Z // Needs the level-properties type and editor scene/archive loader.
+void GameManager_CreateSilentHill(float& elapse, unsigned int& flags) // STUB: SHH 0x10de7190
+{
+	g_GSilentHillInterface.ScriptAllocatorInit(IStandard, TString(""));
+	TGCoreInterface::CoreInterfaceCreate(IStandard);
+	TManager_Base::Game_SetManager(new TManager_SilentHill);
+	gGame = new TGame;
+	gGame->InitGameInstance();
+	if (IStandard->base.pIF->pRes)
+	{
+		IStandard->base.pIF->pRes->SetResourcePreLoadCallback(ResourcePreLoadCallback);
+		IStandard->base.pIF->pRes->SetResourcePostLoadCallback(ResourcePostLoadCallback);
+	}
+}
+// STUB: SHH 0x10de7360 ?SlayEdScene_Serialize@@YAPAXAAUTArchive@@HABUTFileName@@PAX@Z // Needs template operator<<(TArchive&, T*&) in IInstance.h for ILevelProperties*.
 
 void TGSilentHillInterface::OnMapUnload() // FUNCTION: SHH 0x10de7820
 {
@@ -1557,34 +1580,300 @@ void TGSilentHillInterface::OnMapUnload() // FUNCTION: SHH 0x10de7820
 
 // STUB: SHH 0x10de8f90 ?CreateCharacter@TGSilentHillInterface@@UAEPAUICharacter@@PBD@Z // Needs reconstruction of the retail body and its call sequence.
 
-// STUB: SHH 0x10de9460 ?DisplayDialogText@TGSilentHillInterface@@UAEXHUTText@localization@@0PAUIObject@@HPBDM@Z // Needs the dialogue engine declarations and retail dispatch.
+void TGSilentHillInterface::DisplayDialogText(int nPriority, localization::TText text, localization::TText speakerName, IObject* pSpeaker, int nSlot, const char* pszVoiceFile, float fDuration) // FUNCTION: SHH 0x10de9460
+{
+	TGCoreInterface::DisplayDialogText(nPriority, text, speakerName, pSpeaker, nSlot, pszVoiceFile, fDuration);
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Subtitle_Queue(text, speakerName, nSlot, fDuration);
+}
 
 // STUB: SHH 0x10de96e0 ?SpawnWeapon@TGSilentHillInterface@@SAPAUIWeapon@@PBD@Z // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x10de9b90 ?ConstructCustomWeaponComponents@TGSilentHillInterface@@UAEPAUTWeaponComponentBase@@AAUTXMLPropertyFormatter@@PBD@Z // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x10de9da0 ?PrecacheCustomWeaponComponents@TGSilentHillInterface@@UAEPAUTWeaponComponentBase@@AAUTXMLPropertyFormatter@@PBD@Z // Needs reconstruction of the retail body and its call sequence.
-// STUB: SHH 0x10dea110 ?AI_AllocateAction@TGSilentHillInterface@@UAEPAUTAIActionBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
-// STUB: SHH 0x10dea500 ?AI_AllocateGoal@TGSilentHillInterface@@UAEPAUTAIGoalBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
-// STUB: SHH 0x10dea680 ?AI_AllocateSensor@TGSilentHillInterface@@UAEPAUTAISensorBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
-// STUB: SHH 0x10deac00 ?AI_PreAllocateStates@TGSilentHillInterface@@UAEXXZ // Needs concrete AI classes and the retail allocation or state-cache dispatch.
-// STUB: SHH 0x10deb1b0 ?AI_AllocateMovementController@TGSilentHillInterface@@UAEPAUTAIMovementControllerBase@@H@Z // Needs concrete AI classes and the retail allocation or state-cache dispatch.
-// STUB: SHH 0x10deb420 ?PlayOutroMovie@TGSilentHillInterface@@UAEXXZ // Needs reconstruction of the retail body and its call sequence.
+TWeaponComponentBase* TGSilentHillInterface::ConstructCustomWeaponComponents(TXMLPropertyFormatter& formatter, const char* pComponentName) // FUNCTION: SHH 0x10de9b90
+{
+	if (!StrICmp(pComponentName, "SHVInfo"))
+	{
+		TWeaponComponentSHVInfo* pComp = new TWeaponComponentSHVInfo;
+		pComp->XML_Serialize(formatter);
+		return pComp;
+	}
+	if (!StrICmp(pComponentName, "WeaponRecoil"))
+	{
+		TWeaponComponentWallRecoil* pComp = new TWeaponComponentWallRecoil;
+		pComp->XML_Serialize(formatter);
+		return pComp;
+	}
+	if (!StrICmp(pComponentName, "AmmoSource"))
+	{
+		TWeaponComponentAmmoSource* pComp = new TWeaponComponentAmmoSource;
+		pComp->XML_Serialize(formatter);
+		return pComp;
+	}
+	if (!StrICmp(pComponentName, "SHVWear"))
+	{
+		TWeaponComponentSHVWear* pComp = new TWeaponComponentSHVWear;
+		pComp->XML_Serialize(formatter);
+		return pComp;
+	}
+	return 0;
+}
+TWeaponComponentBase* TGSilentHillInterface::PrecacheCustomWeaponComponents(TXMLPropertyFormatter& formatter, const char* pComponentName) // FUNCTION: SHH 0x10de9da0
+{
+	if (!StrICmp(pComponentName, "SHVInfo"))
+	{
+		TWeaponComponentSHVInfo* pComp = new TWeaponComponentSHVInfo;
+		pComp->PreCache(formatter);
+		delete pComp;
+		return 0;
+	}
+	return 0;
+}
+#include "SHV_AIActionDestroyBreakables.h"
+#include "SHV_AIActionFollow.h"
+#include "SHV_AIActionDodgeStrafe.h"
+#include "SHV_AIActionEvadeBackpedal.h"
+#include "SHV_AIActionGotoEnemyVisiblePosition.h"
+#include "SHV_AIActionRushPosition.h"
+#include "SHV_AIActionGotoRetreatPosition.h"
+#include "SHV_AIActionNeedlerCeilingJump.h"
+#include "SHV_AISensorBreakable.h"
+#include "SHV_AISensorPartnerPosition.h"
+#include "SHV_AISensorNurseHearDisturbance.h"
+#include "SHV_AISensorNurseSeeCharacter.h"
+#include "SHV_AISensorApproachingCharacter.h"
+#include "SHV_AISensorEnemyVisiblePosition.h"
+#include "SHV_AISensorSafeFirePosition.h"
+#include "SHV_AISensorLights.h"
+#include "SHV_AISensorNeedlerFleshSack.h"
+#include "SHV_AISensorPartnerIsInCombat.h"
+#include "SHV_AISensorNeedlerRetreatPosition.h"
+
+TAIActionBase* TGSilentHillInterface::AI_AllocateAction(int eActionType) // FUNCTION: SHH 0x10dea110
+{
+	switch (eActionType)
+	{
+	case ACTIONTYPE_DestroyBreakables:
+		{
+			TAIActionDestroyBreakables* pAction = new TAIActionDestroyBreakables;
+			pAction->m_eActionType = (EAIActionType)ACTIONTYPE_DestroyBreakables;
+			return pAction;
+		}
+		break;
+	case ACTIONTYPE_Follow:
+		{
+			TAIActionFollow* pAction = new TAIActionFollow;
+			pAction->m_eActionType = (EAIActionType)ACTIONTYPE_Follow;
+			return pAction;
+		}
+		break;
+	case ACTIONTYPE_DodgeStrafe:
+		{
+			TAIActionDodgeStrafe* pAction = new TAIActionDodgeStrafe;
+			pAction->m_eActionType = (EAIActionType)ACTIONTYPE_DodgeStrafe;
+			return pAction;
+		}
+		break;
+	case ACTIONTYPE_EvadeBackpedal:
+		{
+			TAIActionEvadeBackpedal* pAction = new TAIActionEvadeBackpedal;
+			pAction->m_eActionType = (EAIActionType)ACTIONTYPE_EvadeBackpedal;
+			return pAction;
+		}
+		break;
+	case ACTIONTYPE_GotoEnemyVisiblePosition:
+		{
+			TAIActionGotoEnemyVisiblePosition* pAction = new TAIActionGotoEnemyVisiblePosition;
+			pAction->m_eActionType = (EAIActionType)ACTIONTYPE_GotoEnemyVisiblePosition;
+			return pAction;
+		}
+		break;
+	case ACTIONTYPE_RushPosition:
+		{
+			TAIActionRushPosition* pAction = new TAIActionRushPosition;
+			pAction->m_eActionType = (EAIActionType)ACTIONTYPE_RushPosition;
+			return pAction;
+		}
+		break;
+	case ACTIONTYPE_GotoRetreatPosition:
+		{
+			TAIActionGotoRetreatPosition* pAction = new TAIActionGotoRetreatPosition;
+			pAction->m_eActionType = (EAIActionType)ACTIONTYPE_GotoRetreatPosition;
+			return pAction;
+		}
+		break;
+	case ACTIONTYPE_NeedlerCeilingJump:
+		{
+			TAIActionNeedlerCeilingJump* pAction = new TAIActionNeedlerCeilingJump;
+			pAction->m_eActionType = (EAIActionType)ACTIONTYPE_NeedlerCeilingJump;
+			return pAction;
+		}
+		break;
+	default:
+		return TGCoreInterface::AI_AllocateAction(eActionType);
+	}
+}
+TAIGoalBase* TGSilentHillInterface::AI_AllocateGoal(int eGoalType) // FUNCTION: SHH 0x10dea500
+{
+	switch (eGoalType)
+	{
+	case GOALTYPE_DestroyBreakable:
+		{
+			TAIGoalDestroyBreakable* pGoal = new TAIGoalDestroyBreakable;
+			pGoal->m_eGoalType = (EAIGoalType)GOALTYPE_DestroyBreakable;
+			return pGoal;
+		}
+		break;
+	case GOALTYPE_Follow:
+		{
+			TAIGoalFollow* pGoal = new TAIGoalFollow;
+			pGoal->m_eGoalType = (EAIGoalType)GOALTYPE_Follow;
+			return pGoal;
+		}
+		break;
+	case GOALTYPE_DodgeGunfire:
+		{
+			TAIGoalDodgeGunfire* pGoal = new TAIGoalDodgeGunfire;
+			pGoal->m_eGoalType = (EAIGoalType)GOALTYPE_DodgeGunfire;
+			return pGoal;
+		}
+		break;
+	default:
+		return TGCoreInterface::AI_AllocateGoal(eGoalType);
+	}
+}
+TAISensorBase* TGSilentHillInterface::AI_AllocateSensor(int eSensorType) // FUNCTION: SHH 0x10dea680
+{
+	switch (eSensorType)
+	{
+	case SENSORTYPE_Breakables:
+		{
+			TAISensorBreakables* pSensor = new TAISensorBreakables;
+			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_Breakables;
+			return pSensor;
+		}
+		break;
+	case SENSORTYPE_PartnerPosition:
+		{
+			TAISensorPartnerPosition* pSensor = new TAISensorPartnerPosition;
+			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_PartnerPosition;
+			return pSensor;
+		}
+		break;
+	case SENSORTYPE_NurseHearDisturbance:
+		{
+			TAISensorNurseHearDisturbance* pSensor = new TAISensorNurseHearDisturbance;
+			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_NurseHearDisturbance;
+			return pSensor;
+		}
+		break;
+	case SENSORTYPE_NurseSeeCharacter:
+		{
+			TAISensorNurseSeeCharacter* pSensor = new TAISensorNurseSeeCharacter;
+			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_NurseSeeCharacter;
+			return pSensor;
+		}
+		break;
+	case SENSORTYPE_ApproachingCharacter:
+		{
+			TAISensorApproachingCharacter* pSensor = new TAISensorApproachingCharacter;
+			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_ApproachingCharacter;
+			return pSensor;
+		}
+		break;
+	case SENSORTYPE_EnemyVisiblePosition:
+		{
+			TAISensorEnemyVisiblePosition* pSensor = new TAISensorEnemyVisiblePosition;
+			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_EnemyVisiblePosition;
+			return pSensor;
+		}
+		break;
+	case SENSORTYPE_SafeFirePosition:
+		{
+			TAISensorSafeFirePosition* pSensor = new TAISensorSafeFirePosition;
+			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_SafeFirePosition;
+			return pSensor;
+		}
+		break;
+	case SENSORTYPE_Lights:
+		{
+			TAISensorLights* pSensor = new TAISensorLights;
+			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_Lights;
+			return pSensor;
+		}
+		break;
+	case SENSORTYPE_NeedlerFleshSack:
+		{
+			TAISensorNeedlerFleshSack* pSensor = new TAISensorNeedlerFleshSack;
+			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_NeedlerFleshSack;
+			return pSensor;
+		}
+		break;
+	case SENSORTYPE_PartnerIsInCombat:
+		{
+			TAISensorPartnerIsInCombat* pSensor = new TAISensorPartnerIsInCombat;
+			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_PartnerIsInCombat;
+			return pSensor;
+		}
+		break;
+	case SENSORTYPE_NeedlerRetreatPosition:
+		{
+			TAISensorNeedlerRetreatPosition* pSensor = new TAISensorNeedlerRetreatPosition;
+			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_NeedlerRetreatPosition;
+			return pSensor;
+		}
+		break;
+	default:
+		return TGCoreInterface::AI_AllocateSensor(eSensorType);
+	}
+}
+TAIMovementControllerBase* TGSilentHillInterface::AI_AllocateMovementController(int eController) // FUNCTION: SHH 0x10deb1b0
+{
+	switch (eController)
+	{
+	case MOVEMENTCONTROLLER_FormationScript:
+		{
+			TAIMovementControllerFormationScript* pCtrl = new TAIMovementControllerFormationScript;
+			pCtrl->m_eController = (EAIMovementController)MOVEMENTCONTROLLER_FormationScript;
+			return pCtrl;
+		}
+		break;
+	case MOVEMENTCONTROLLER_Melee:
+		{
+			TAIMovementControllerMelee* pCtrl = new TAIMovementControllerMelee;
+			pCtrl->m_eController = (EAIMovementController)MOVEMENTCONTROLLER_Melee;
+			return pCtrl;
+		}
+		break;
+	default:
+		return TGCoreInterface::AI_AllocateMovementController(eController);
+	}
+}
+void TGSilentHillInterface::PlayOutroMovie() // FUNCTION: SHH 0x10deb420
+{
+	if (TGO::GetPlayer() && TGO::GetPlayer()->m_health.current > 0.0f)
+	{
+		TString& strOutro = IStandard->base.pIF->pStaticParams->strOutroMovie;
+		if (!strOutro.IsEmpty())
+		{
+			TManager_SilentHill::Instance()->PlayOutroMovie(*strOutro);
+		}
+	}
+}
 
 
 
 
 
 // FUNCTION: SHH 0x10dee180 ??1TScriptBindNameList@@QAE@XZ // Needs the script-bind type and its registration helpers.
-// STUB: SHH 0x10dee4c0 ??_GTAIActionEvadeBackpedal@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
-// STUB: SHH 0x10dee500 ??_GTAISensorPartnerPosition@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
-// STUB: SHH 0x10dee540 ??_GTAISensorApproachingCharacter@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
-// STUB: SHH 0x10dee580 ??_GTAISensorNeedlerRetreatPosition@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
+// FUNCTION: SHH 0x10dee4c0 ??_GTAIActionEvadeBackpedal@@UAEPAXI@Z
+// FUNCTION: SHH 0x10dee500 ??_GTAISensorPartnerPosition@@UAEPAXI@Z
+// FUNCTION: SHH 0x10dee540 ??_GTAISensorApproachingCharacter@@UAEPAXI@Z
+// FUNCTION: SHH 0x10dee580 ??_GTAISensorNeedlerRetreatPosition@@UAEPAXI@Z
 // FUNCTION: SHH 0x10dee5c0 ??_GTAIXMLAttributeSetListSHV@@UAEPAXI@Z // Needs the retail record serializer or its remaining special-member expansion.
-// STUB: SHH 0x10dee8e0 ??_GTAIMovementControllerFormationScript@@UAEPAXI@Z // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
-// STUB: SHH 0x10def040 ??$?6UILevelProperties@@@@YAAAUTArchive@@AAU0@AAPAUILevelProperties@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x10def2f0 ??$?6PAUIInstance@@@@YAAAUTArchive@@AAU0@AAU?$TArray@PAUIInstance@@@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// FUNCTION: SHH 0x10dee8e0 ??_GTAIMovementControllerFormationScript@@UAEPAXI@Z
+// STUB: SHH 0x10def040 ??$?6UILevelProperties@@@@YAAAUTArchive@@AAU0@AAPAUILevelProperties@@@Z // Needs template operator<<(TArchive&, T*&) in IInstance.h.
+// STUB: SHH 0x10def2f0 ??$?6PAUIInstance@@@@YAAAUTArchive@@AAU0@AAU?$TArray@PAUIInstance@@@@@Z // Emitted by SlayEdScene_Serialize.
 // FUNCTION: SHH 0x10def410 ??$XML_ElementList@UTAIDB_AttributeSetRecordSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIDB_AttributeSetRecordSHV@@@@H@Z
 // FUNCTION: SHH 0x10def700 ?Insert@?$TArray@PAUIInstance@@@@QAEPAPAUIInstance@@PAPAU2@ABQAU2@@Z
-// STUB: SHH 0x10defb40 ??$WriteArrayHeader@PAUIInstance@@@detail@@YAXAAUTArchive@@ABU?$TArray@PAUIInstance@@@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// STUB: SHH 0x10defb40 ??$WriteArrayHeader@PAUIInstance@@@detail@@YAXAAUTArchive@@ABU?$TArray@PAUIInstance@@@@@Z // Emitted by SlayEdScene_Serialize.
 // FUNCTION: SHH 0x10df0190 ??1TAIDB_AttributeSetRecordSHV@@QAE@XZ // Needs the retail record serializer or its remaining special-member expansion.
 // FUNCTION: SHH 0x10df0ac0 ??$UninitializedCopy@PAUTAIDB_AttributeSetRecordSHV@@PAU1@@opt@@YAXPAUTAIDB_AttributeSetRecordSHV@@00@Z // Needs the retail record serializer or its remaining special-member expansion.
 // FUNCTION: SHH 0x10df0bd0 ??$MoveOpt@PAUTAIDB_AttributeSetRecordSHV@@PAU1@@detail@opt@@YAXPAUTAIDB_AttributeSetRecordSHV@@00U?$IsPODTag@$0A@@01@@Z // Needs the retail record serializer or its remaining special-member expansion.
