@@ -474,7 +474,6 @@ void TResourceManager::DonePreCaching() // FUNCTION: SHH 0x10f12960
 	LoadAllResources(false);
 
 }
-// STUB: SHH 0x10f12b00 void TResourceManager::HandleMissingStreamingResource(const TIDString, unsigned int, unsigned int&, int&) // Open. The streaming-group fallback and missing-resource flag changes remain open.
 
 
 
@@ -503,80 +502,81 @@ void TResourceManager::DonePreCaching() // FUNCTION: SHH 0x10f12960
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::HandleMissingStreamingResource(const TIDString filename, unsigned int type, unsigned int& flags, int& streamGroup) // FUNCTION: SHH 0x10f12b00
+{
+
+	TString resourceName = filename.ToString();
+	resourceName.Append(QueryResourceTypeExtension(type));
+	resourceName.ToLower();
+
+	ASSERTMSG(flags & RESOURCEFLAG_STREAMING, TErrorString("How did \"%s\" get to be considered a missing streaming resource?", resourceName.GetBufPtr()));
+
+
+	flags &= ~RESOURCEFLAG_STREAMING;
+	streamGroup = GlobalStreamingGroup;
+
+	if (type == RESOURCETYPE_MATERIAL || type == RESOURCETYPE_TEXTURE)
+	{
+
+		TString message(*TString("\"%s\" was set to stream, but this resource can not be found.", resourceName.GetBufPtr()));
+
+		message.Append(*TString(" We will use the global \"%s\" resource instead.", type == RESOURCETYPE_MATERIAL ? "missing_material" : "missing_texture"));
+		IStandard->base.pIF->pStreamMgr->StreamingLog(message);
+		Log(message.GetBufPtr());
+	}
+	else
+	{
+
+		Abort(TErrorString("Streaming resource \"%s\" not found! There is no way to load or stream this resource!", resourceName.GetBufPtr()));
+	}
+
+}
 
 // STUB: SHH 0x10f12db0 void TResourceManager::PreCacheDependencies(TResource_Base& resource) // Open. The dependency callback and archive fallback need a complete typed body.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
