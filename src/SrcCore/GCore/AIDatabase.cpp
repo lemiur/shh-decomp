@@ -314,7 +314,7 @@ bool TAIDatabaseMgr::DeleteAllData() // FUNCTION: SHH 0x1062b7c0
 
 bool TAIDatabaseMgr::DeleteAllActivitySetData() // STUB: SHH 0x1062b980 // The shared THash iterator comparison and cleanup inline shape differs.
 {
-	for (THash<TAIDB_ActivitySetRecord*>::iterator it = m_dActivitySetRecords.begin(); it != THash<TAIDB_ActivitySetRecord*>::iterator(0); it++)
+	for (THash<TAIDB_ActivitySetRecord*>::iterator it = m_dActivitySetRecords.begin(); it != m_dActivitySetRecords.end(); it++)
 	{
 
 
@@ -333,7 +333,7 @@ bool TAIDatabaseMgr::DeleteAllActivitySetData() // STUB: SHH 0x1062b980 // The s
 
 bool TAIDatabaseMgr::DeleteAllActivityData() // STUB: SHH 0x1062bab0 // The shared THash iterator comparison and cleanup inline shape differs.
 {
-	for (THash<TAIDB_ActivityRecord*>::iterator it = m_dActivityRecords.begin(); it != THash<TAIDB_ActivityRecord*>::iterator(0); it++)
+	for (THash<TAIDB_ActivityRecord*>::iterator it = m_dActivityRecords.begin(); it != m_dActivityRecords.end(); it++)
 	{
 
 
@@ -352,7 +352,7 @@ bool TAIDatabaseMgr::DeleteAllActivityData() // STUB: SHH 0x1062bab0 // The shar
 
 bool TAIDatabaseMgr::DeleteAllActionData() // STUB: SHH 0x1062bba0 // The shared THash iterator comparison and cleanup inline shape differs.
 {
-	for (THash<TAIDB_ActionRecord*>::iterator it = m_dActionRecords.begin(); it != THash<TAIDB_ActionRecord*>::iterator(0); it++)
+	for (THash<TAIDB_ActionRecord*>::iterator it = m_dActionRecords.begin(); it != m_dActionRecords.end(); it++)
 	{
 
 
@@ -371,7 +371,7 @@ bool TAIDatabaseMgr::DeleteAllActionData() // STUB: SHH 0x1062bba0 // The shared
 
 bool TAIDatabaseMgr::DeleteAllStimulusData() // STUB: SHH 0x1062bc90 // The shared THash iterator comparison and cleanup inline shape differs.
 {
-	for (THash<TAIDB_StimulusRecord*>::iterator it = m_dStimulusRecords.begin(); it != THash<TAIDB_StimulusRecord*>::iterator(0); it++)
+	for (THash<TAIDB_StimulusRecord*>::iterator it = m_dStimulusRecords.begin(); it != m_dStimulusRecords.end(); it++)
 	{
 
 
@@ -390,7 +390,7 @@ bool TAIDatabaseMgr::DeleteAllStimulusData() // STUB: SHH 0x1062bc90 // The shar
 
 bool TAIDatabaseMgr::DeleteAllSensorData() // STUB: SHH 0x1062bd70 // The shared THash iterator comparison and cleanup inline shape differs.
 {
-	for (THash<TAIDB_SensorRecord*>::iterator it = m_dSensorRecords.begin(); it != THash<TAIDB_SensorRecord*>::iterator(0); it++)
+	for (THash<TAIDB_SensorRecord*>::iterator it = m_dSensorRecords.begin(); it != m_dSensorRecords.end(); it++)
 	{
 
 
@@ -409,7 +409,7 @@ bool TAIDatabaseMgr::DeleteAllSensorData() // STUB: SHH 0x1062bd70 // The shared
 
 bool TAIDatabaseMgr::DeleteAllActionSetData() // STUB: SHH 0x1062be60 // The shared THash iterator comparison and cleanup inline shape differs.
 {
-	for (THash<TAIDB_ActionSetRecord*>::iterator it = m_dActionSetRecords.begin(); it != THash<TAIDB_ActionSetRecord*>::iterator(0); it++)
+	for (THash<TAIDB_ActionSetRecord*>::iterator it = m_dActionSetRecords.begin(); it != m_dActionSetRecords.end(); it++)
 	{
 
 
@@ -427,7 +427,7 @@ bool TAIDatabaseMgr::DeleteAllActionSetData() // STUB: SHH 0x1062be60 // The sha
 }
 bool TAIDatabaseMgr::DeleteAllGoalSetData() // STUB: SHH 0x1062bf90 // The shared THash iterator comparison and cleanup inline shape differs.
 {
-	for (THash<TAIDB_GoalSetRecord*>::iterator it = m_dGoalSetRecords.begin(); it != THash<TAIDB_GoalSetRecord*>::iterator(0); it++)
+	for (THash<TAIDB_GoalSetRecord*>::iterator it = m_dGoalSetRecords.begin(); it != m_dGoalSetRecords.end(); it++)
 	{
 
 
@@ -445,7 +445,7 @@ bool TAIDatabaseMgr::DeleteAllGoalSetData() // STUB: SHH 0x1062bf90 // The share
 }
 bool TAIDatabaseMgr::DeleteAllGoalData() // STUB: SHH 0x1062c0c0 // The shared THash iterator comparison and cleanup inline shape differs.
 {
-	for (THash<TAIDB_GoalRecord*>::iterator it = m_dGoalRecords.begin(); it != THash<TAIDB_GoalRecord*>::iterator(0); it++)
+	for (THash<TAIDB_GoalRecord*>::iterator it = m_dGoalRecords.begin(); it != m_dGoalRecords.end(); it++)
 	{
 
 
@@ -464,7 +464,7 @@ bool TAIDatabaseMgr::DeleteAllGoalData() // STUB: SHH 0x1062c0c0 // The shared T
 
 bool TAIDatabaseMgr::DeleteAllAttributeSetData() // STUB: SHH 0x1062c1b0 // The shared THash iterator comparison and cleanup inline shape differs.
 {
-	for (THash<TAIDB_AttributeSetRecord*>::iterator it = m_dAttributeSetRecords.begin(); it != THash<TAIDB_AttributeSetRecord*>::iterator(0); it++)
+	for (THash<TAIDB_AttributeSetRecord*>::iterator it = m_dAttributeSetRecords.begin(); it != m_dAttributeSetRecords.end(); it++)
 	{
 
 
@@ -1247,14 +1247,14 @@ bool TAIDatabaseMgr::DeserializeRecords(const char* szFilename, const char* szDi
 	fullFilename.SetExt("xml");
 
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
-		IStandard->base.pIF->Res()->QueryResourceExists(fullFilename, RESOURCETYPE_BINARY_XML))
+		IStandard->base.pIF->pRes->QueryResourceExists(fullFilename, RESOURCETYPE_BINARY_XML))
 	{
 
-		IStandard->base.pIF->Res()->PreCache(fullFilename, RESOURCETYPE_BINARY_XML, 0);
+		IStandard->base.pIF->pRes->PreCache(fullFilename, RESOURCETYPE_BINARY_XML, 0);
 	}
-	else if (IStandard->base.pIF->Res()->QueryResourceExists(fullFilename, RESOURCETYPE_XML))
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(fullFilename, RESOURCETYPE_XML))
 	{
-		IStandard->base.pIF->Res()->PreCache(fullFilename, RESOURCETYPE_XML, 0);
+		IStandard->base.pIF->pRes->PreCache(fullFilename, RESOURCETYPE_XML, 0);
 	}
 	else
 	{
