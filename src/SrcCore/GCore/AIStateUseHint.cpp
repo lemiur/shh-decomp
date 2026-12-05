@@ -255,41 +255,41 @@ bool TAIStateUseHint::TasksComplete() const // FUNCTION: SHH 0x106da990
 
 
 
-// bool TAIStateUseHint::IsFacingComplete() const // STUB: SHH 0x106da9c0
+bool TAIStateUseHint::IsFacingComplete() const // FUNCTION: SHH 0x106da9c0
+{
+	if (!m_pUseHint)
+	{
+		return true;
+	}
 
 
 
+	if (m_bIgnoreFacing)
+	{
+		return true;
+	}
 
 
 
+	if (!m_pUseHint->MustObeyFacing())
+	{
+		return true;
+	}
 
 
 
+	TVector vFacing = m_pAI->m_pCharacter->Mtx_GetWorld().rz;
+	TVector vHintFacing = m_pUseHint->Facing();
 
+	m_pAI->GetOrientationPlane().ProjectVector(vHintFacing, vHintFacing);
 
+	vFacing.Normalize();
+	vHintFacing.Normalize();
+	if ((vFacing ^ vHintFacing) > 0.98f)
+		return true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
