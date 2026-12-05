@@ -480,33 +480,33 @@ void _UI::TUIScreen::PreCache() // FUNCTION: SHH 0x107ccb50
 	}
 }
 
-void _UI::TUIScreen::FreeLevelData() // STUB: SHH 0x107ccc00
+void _UI::TUIScreen::FreeLevelData() // FUNCTION: SHH 0x107ccc00
 {
-	// statement
+	for (int i = m_dControllers.Length() - 1; i >= 0; i--)
+	{
+		if (!Mem_DataIsInGlobalHeap(m_dControllers[i]))
+		{
+			delete m_dControllers[i];
+			m_dControllers.Remove(i);
+		}
+		else
+		{
+			m_dControllers[i]->FreeLevelData();
+		}
+	}
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
+	for (int i = m_dScreenItems.Length() - 1; i >= 0; i--)
+	{
+		if (!Mem_DataIsInGlobalHeap(m_dScreenItems[i]))
+		{
+			delete m_dScreenItems[i];
+			m_dScreenItems.Remove(i);
+		}
+		else
+		{
+			m_dScreenItems[i]->FreeLevelData();
+		}
+	}
 }
 
 void _UI::TUIScreen::Init() // FUNCTION: SHH 0x107ccda0
@@ -1650,9 +1650,9 @@ _UI::TUIController* _UI::IUIManager::ConstructCustomControllers(TXMLPropertyForm
 	return 0;
 }
 
-_UI::TUIScreen* _UI::IUIManager::ConstructCustomScreens(TXMLPropertyFormatter& f, const char* name, _UI::TUIScreenList* pScreenList, bool bSerialize) // STUB: SHH 0x107d1cb0
+_UI::TUIScreen* _UI::IUIManager::ConstructCustomScreens(TXMLPropertyFormatter& f, const char* name, _UI::TUIScreenList* pScreenList, bool bSerialize) // FUNCTION: SHH 0x107d1cb0
 {
-	// statement
+	if (StrICmp(name, "Screen") == 0) { TUIScreen* pScreen = new TUIScreen(pScreenList); if (bSerialize) pScreen->XML_Serialize(f); return pScreen; }
 
 	return 0;
 }
