@@ -61,6 +61,11 @@ inline bool TNMEdgeLocater::IsValid() const
 	return m_area != static_cast<unsigned char>(-1) && m_edge != static_cast<unsigned short>(-1);
 }
 
+inline TNMEdgeLocater::TNMEdgeLocater()
+	: m_area(static_cast<unsigned char>(-1)), m_edge(static_cast<unsigned short>(-1))
+{
+}
+
 inline TNMEdgeLocater::TNMEdgeLocater(unsigned char area, unsigned short edge)
 	: m_area(area), m_edge(edge)
 {
