@@ -1344,14 +1344,14 @@ void char_script_BaseCharacter::SetAccuracy(float accuracy) // FUNCTION: SHH 0x1
 			pWeapon->Weapon_SetAccuracyMod(accuracy, 0.0f);
 	}
 }
-void char_script_BaseCharacter::SetInaccuracy(float inaccuracy) // STUB: SHH 0x10dde050 // Slot order: retail puts the MathMax argument temp below both inline return temps; ours above.
+void char_script_BaseCharacter::SetInaccuracy(float inaccuracy) // FUNCTION: SHH 0x10dde050
 {
 	ICharacter* pCharacter = rtti_cast<ICharacter>(m_owner);
 	if (pCharacter && pCharacter->Inventory() && pCharacter->Inventory()->HeldItem())
 	{
 		IWeapon* pWeapon = rtti_cast<IWeapon>(pCharacter->Inventory()->HeldItem());
 		if (pWeapon)
-			pWeapon->Weapon_SetAccuracyMod(MathMin<float>(MathMax((float)(1.0 - inaccuracy), 0.0), 1.0), 0.0f);
+			pWeapon->Weapon_SetAccuracyMod(MathRange<float>(1.0 - inaccuracy, 0.0, 1.0), 0.0f);
 	}
 }
 
