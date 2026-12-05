@@ -43,139 +43,132 @@ void _UI::TUILoadingScreenScript::InitInLevel() // FUNCTION: SHH 0x10d96300
 }
 
 
-void _UI::TUILoadingScreenScript::GetTipListFromLevel(TArray<TIDString>& dPossibleTipList, const TString& levelName) // STUB: SHH 0x10d96310
+void _UI::TUILoadingScreenScript::GetTipListFromLevel(TArray<TIDString>& dPossibleTipList, const TString& levelName) // FUNCTION: SHH 0x10d96310
 {
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
+	if (!StrICmp(*levelName, "M01_Nightmare"))
+	{
+		dPossibleTipList.Add(TIDStringLiteral("CombatTip_3"));
+		dPossibleTipList.Add(TIDStringLiteral("CombatTip_4"));
+		dPossibleTipList.Add(TIDStringLiteral("CombatTip_5"));
+		dPossibleTipList.Add(TIDStringLiteral("CombatTip_6"));
+	}
+	else if (!StrICmp(*levelName, "M02_SGTown1"))
+	{
+		GetTipListFromLevel(dPossibleTipList, "M01_Nightmare");
+
+		dPossibleTipList.Add(TIDStringLiteral("SwarmTip_1"));
+		dPossibleTipList.Add(TIDStringLiteral("SwarmTip_2"));
+	}
+	else if (!StrICmp(*levelName, "M03_Alex1"))
+	{
+		GetTipListFromLevel(dPossibleTipList, "M02_SGTown1");
+
+		dPossibleTipList.Add(TIDStringLiteral("CombatTip_1"));
+		dPossibleTipList.Add(TIDStringLiteral("CombatTip_2"));
+	}
+	else if (!StrICmp(*levelName, "M04_SGTown2"))
+	{
+		GetTipListFromLevel(dPossibleTipList, "M03_Alex1");
+
+		dPossibleTipList.Add(TIDStringLiteral("LurkerTip_1"));
+		dPossibleTipList.Add(TIDStringLiteral("LurkerTip_2"));
+	}
+	else if (!StrICmp(*levelName, "M05_Hotel"))
+	{
+		GetTipListFromLevel(dPossibleTipList, "M04_SGTown2");
+
+		dPossibleTipList.Add(TIDStringLiteral("FeralTip_1"));
+		dPossibleTipList.Add(TIDStringLiteral("FeralTip_2"));
+		dPossibleTipList.Add(TIDStringLiteral("FeralTip_3"));
+		dPossibleTipList.Add(TIDStringLiteral("SmogTip_1"));
+		dPossibleTipList.Add(TIDStringLiteral("SmogTip_2"));
+	}
+	else if (!StrICmp(*levelName, "M06_SGTown3"))
+	{
+		GetTipListFromLevel(dPossibleTipList, "M05_Hotel");
+	}
+	else if (!StrICmp(*levelName, "M06_SGTown3b"))
+	{
+		GetTipListFromLevel(dPossibleTipList, "M06_SGTown3");
+
+		dPossibleTipList.Add(TIDStringLiteral("SchismTip_1"));
+		dPossibleTipList.Add(TIDStringLiteral("SchismTip_2"));
+		dPossibleTipList.Add(TIDStringLiteral("SiamTip_1"));
+		dPossibleTipList.Add(TIDStringLiteral("SiamTip_2"));
+		dPossibleTipList.Add(TIDStringLiteral("NeedlerTip_2"));
+		dPossibleTipList.Add(TIDStringLiteral("NeedlerTip_3"));
+	}
+	else if (!StrICmp(*levelName, "M07_Descent"))
+	{
+		GetTipListFromLevel(dPossibleTipList, "M06_SGTown3b");
+	}
+	else if (!StrICmp(*levelName, "M08_SGTown4"))
+	{
+		GetTipListFromLevel(dPossibleTipList, "M07_Descent");
+	}
+	else if (!StrICmp(*levelName, "M08B_SGTown4"))
+	{
+		GetTipListFromLevel(dPossibleTipList, "M08_SGTown4");
+	}
+	else if (!StrICmp(*levelName, "M09_Alex2"))
+	{
+		GetTipListFromLevel(dPossibleTipList, "M08B_SGTown4");
+	}
+	else if (!StrICmp(*levelName, "m09_050b_lake"))
+	{
+		GetTipListFromLevel(dPossibleTipList, "M08B_SGTown4");
+	}
+	else if (!StrICmp(*levelName, "M10A_SHTown1"))
+	{
+		GetTipListFromLevel(dPossibleTipList, "M09_Alex2");
+	}
+	else if (!StrICmp(*levelName, "M10B_SHTown2"))
+	{
+		GetTipListFromLevel(dPossibleTipList, "M10A_SHTown1");
+
+		dPossibleTipList.Add(TIDStringLiteral("OrderTip_1"));
+	}
+	else if (!StrICmp(*levelName, "M11_Prison"))
+	{
+		GetTipListFromLevel(dPossibleTipList, "M10B_SHTown2");
+	}
+	else if (!StrICmp(*levelName, "M12_SHTown3"))
+	{
+		GetTipListFromLevel(dPossibleTipList, "M11_Prison");
+	}
+	else if (!StrICmp(*levelName, "M13_Church"))
+	{
+		GetTipListFromLevel(dPossibleTipList, "M12_SHTown3");
+	}
+	else if (!StrICmp(*levelName, "M14_Lair"))
+	{
+		GetTipListFromLevel(dPossibleTipList, "M13_Church");
+	}
+	else if (!StrICmp(*levelName, "M15_010_010"))
+	{
+	}
+	else if (!StrICmp(*levelName, "M15_020"))
+	{
+	}
+	else if (!StrICmp(*levelName, "M15_030_010"))
+	{
+	}
+	else if (!StrICmp(*levelName, "M15_040"))
+	{
+	}
+	else if (!StrICmp(*levelName, "M15_045_010"))
+	{
+	}
+	else if (!StrICmp(*levelName, "M15_060"))
+	{
+	}
+	else
+	{
+		dPossibleTipList.Add(TIDStringLiteral("CombatTip_3"));
+		dPossibleTipList.Add(TIDStringLiteral("CombatTip_4"));
+		dPossibleTipList.Add(TIDStringLiteral("CombatTip_5"));
+		dPossibleTipList.Add(TIDStringLiteral("CombatTip_6"));
+	}
 }
 
 
@@ -224,170 +217,204 @@ template _UI::TUIControllerTextureSwitcher* rtti_cast<_UI::TUIControllerTextureS
 
 
 
-void _UI::TUILoadingScreenScript::LockAllTipsIntoMemoryPool() // STUB: SHH 0x10d97680
+void _UI::TUILoadingScreenScript::CleanupMemoryPool() // FUNCTION: SHH 0x10d973e0
 {
-	// statement
+	if (m_dPossibleTipList.Length())
+	{
+		for (int i = 0; i < m_dPossibleTipList.Length(); ++i)
+		{
+			TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("LoadingScreen"))->GetController(m_dPossibleTipList[i]));
 
-	// statement
+			if (pController)
+			{
+				TArray<TUIController*> dChildren;
+				pController->GetChildren(dChildren, false);
 
-	// statement
+				for (int j = 0; j < dChildren.Length(); ++j)
+				{
+					TUIControllerTextureSwitcher* pTextureSwitcher = rtti_cast<TUIControllerTextureSwitcher>(dChildren[j]);
 
-	// statement
-	// statement
+					if (pTextureSwitcher)
+					{
+						TResource_Base* pResource = IStandard->base.pIF->pRes->GetResource(pTextureSwitcher->GetNewTextureFilename(), RESOURCETYPE_TEXTURE);
+						IStandard->base.pIF->Res()->Unlock(pResource, true, false);
+						pResource->m_pData = 0;
+					}
+				}
+			}
+		}
 
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
+		m_pLoadingScreenPool->Reset();
+	}
 }
 
-void _UI::TUILoadingScreenScript::LoadSplashScreenIntoMemoryPool() // STUB: SHH 0x10d97950
+void _UI::TUILoadingScreenScript::LockAllTipsIntoMemoryPool() // FUNCTION: SHH 0x10d97680
 {
-	// statement
+	for (int i = 0; i < m_dPossibleTipList.Length(); ++i)
+	{
+		TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("LoadingScreen"))->GetController(m_dPossibleTipList[i]));
 
-	// statement
+		if (pController)
+		{
+			TArray<TUIController*> dChildren;
+			pController->GetChildren(dChildren, false);
 
-	// statement
-	// statement
+			for (int j = 0; j < dChildren.Length(); ++j)
+			{
+				TUIControllerTextureSwitcher* pTextureSwitcher = rtti_cast<TUIControllerTextureSwitcher>(dChildren[j]);
 
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
+				if (pTextureSwitcher)
+				{
+					TTrivialMemoryPool::PushMemoryPool(m_pLoadingScreenPool);
+					TResource<TRndTexture> pResource = IStandard->base.pIF->pRes->GetResource(pTextureSwitcher->GetNewTextureFilename(), RESOURCETYPE_TEXTURE);
+					IStandard->base.pIF->Res()->Lock(pResource.m_pResBase, 0);
+					IStandard->base.pIF->Res()->Lock(pResource.m_pResBase, 0);
+					IStandard->base.pIF->Res()->Lock(pResource.m_pResBase, 0);
+					TTrivialMemoryPool::PopMemoryPool();
+				}
+			}
+		}
+	}
 }
 
-void _UI::TUILoadingScreenScript::RemoveSplashScreenFromMemoryPool() // STUB: SHH 0x10d97b90
+void _UI::TUILoadingScreenScript::LoadSplashScreenIntoMemoryPool() // FUNCTION: SHH 0x10d97950
 {
-	// statement
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("LoadingScreen"))->GetController("LoadSplashScreenIntoMemoryPool"));
 
-	// statement
+	if (pController)
+	{
+		TArray<TUIController*> dChildren;
+		pController->GetChildren(dChildren, false);
 
-	// statement
-	// statement
+		for (int j = 0; j < dChildren.Length(); ++j)
+		{
+			TUIControllerTextureSwitcher* pTextureSwitcher = rtti_cast<TUIControllerTextureSwitcher>(dChildren[j]);
 
-	// statement
+			if (pTextureSwitcher)
+			{
+				TTrivialMemoryPool::PushMemoryPool(m_pLoadingScreenPool);
+				TResource<TRndTexture> pResource = IStandard->base.pIF->pRes->GetResource(pTextureSwitcher->GetNewTextureFilename(), RESOURCETYPE_TEXTURE);
+				IStandard->base.pIF->Res()->Lock(pResource.m_pResBase, 0);
+				TTrivialMemoryPool::PopMemoryPool();
+			}
+		}
 
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
+		pController->Trigger(0);
+	}
 }
 
-void _UI::TUILoadingScreenScript::InitializeTips() // STUB: SHH 0x10d97dd0
+void _UI::TUILoadingScreenScript::RemoveSplashScreenFromMemoryPool() // FUNCTION: SHH 0x10d97b90
 {
-	// statement
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("LoadingScreen"))->GetController("LoadSplashScreenIntoMemoryPool"));
 
-	// statement
+	if (pController)
+	{
+		TArray<TUIController*> dChildren;
+		pController->GetChildren(dChildren, false);
 
-	// statement
-	// statement
+		for (int j = 0; j < dChildren.Length(); ++j)
+		{
+			TUIControllerTextureSwitcher* pTextureSwitcher = rtti_cast<TUIControllerTextureSwitcher>(dChildren[j]);
 
-	// statement
+			if (pTextureSwitcher)
+			{
+				TResource_Base* pResource = IStandard->base.pIF->pRes->GetResource(pTextureSwitcher->GetNewTextureFilename(), RESOURCETYPE_TEXTURE);
+				IStandard->base.pIF->Res()->Unlock(pResource, false, false);
+				pResource->m_pData = 0;
+			}
+		}
+	}
 
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
+	m_pLoadingScreenPool->Reset();
 }
 
-bool _UI::TUILoadingScreenScript::Call(TIDString) // STUB: SHH 0x10d97f00
+void _UI::TUILoadingScreenScript::InitializeTips() // FUNCTION: SHH 0x10d97dd0
 {
-	// statement
+	CleanupMemoryPool();
 
-	// statement
-	// statement
+	TString levelName = IStandard->base.pIF->pStaticParams->strLevelName;
 
-	// statement
+	m_dPossibleTipList.Clear();
+	GetTipListFromLevel(m_dPossibleTipList, levelName);
 
-	// statement
+	while (m_dPossibleTipList.Length() > 3)
+	{
+		int removeIndex = TGO::RandInt(m_dPossibleTipList.Length());
+		m_dPossibleTipList.Remove(removeIndex);
+	}
 
-	// statement
+	if (IStandard->base.pIF->pStaticParams->strLoadingScreenTip.Length())
+	{
+		m_dPossibleTipList.Remove(0);
+		m_dPossibleTipList.Add(TIDString(IStandard->base.pIF->pStaticParams->strLoadingScreenTip));
+	}
 
-	// statement
+	LockAllTipsIntoMemoryPool();
+}
 
-	// statement
+bool _UI::TUILoadingScreenScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10d97f00
+{
+	if (scriptMessage == TIDStringLiteral("ShouldUseTitleScreen"))
+	{
+		if ((IStandard->base.pIF->pStaticParams->strLevelName.IsEmpty() || IStandard->base.pIF->pStaticParams->strLevelName == "shell") && !IStandard->base.pIF->pStaticParams->loadPersistentData)
+			return true;
 
-	// statement
+		return false;
+	}
+	else if (scriptMessage == TIDStringLiteral("TitleScreenStart"))
+	{
+		LoadSplashScreenIntoMemoryPool();
+		m_bTitleScreenActive = true;
+		return true;
+	}
+	else if (scriptMessage == TIDStringLiteral("TitleScreenFinished"))
+	{
+		RemoveSplashScreenFromMemoryPool();
+		m_bTitleScreenActive = false;
+		return true;
+	}
+	else if (scriptMessage == TIDStringLiteral("CleanupTips"))
+	{
+		CleanupMemoryPool();
+		return true;
+	}
+	else if (scriptMessage == TIDStringLiteral("InitializeTips"))
+	{
+		InitializeTips();
+		return true;
+	}
 
-	// statement
+	TIDString nextTip;
+	GetNextTip(nextTip);
 
-	// statement
+	if (!nextTip.IsEmpty())
+	{
+		while (m_lastTip == nextTip || (m_dPossibleTipList.Length() > 2 && m_lastTip2 == nextTip))
+			GetNextTip(nextTip);
+	}
 
-	// statement
+	TUIController* pOffController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("LoadingScreen"))->GetController("SingleImage_Animation_StopAll"));
 
+	if (pOffController)
+		pOffController->Trigger(0);
 
+	TUIController* pLastController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("LoadingScreen"))->GetController(m_lastTip));
 
-	// statement
-	// statement
+	if (pLastController)
+	{
+		TUIController* pTimer = pLastController->GetChild(TIDStringLiteral("TipRandomTimer"));
 
-	// statement
+		if (pTimer)
+			pTimer->Untrigger();
+	}
 
-	// statement
-	// statement
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("LoadingScreen"))->GetController(nextTip));
 
+	if (pController)
+		pController->Trigger(0);
 
-	// statement
+	m_lastTip2 = m_lastTip;
+	m_lastTip = nextTip;
 
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	return false;
+	return true;
 }
