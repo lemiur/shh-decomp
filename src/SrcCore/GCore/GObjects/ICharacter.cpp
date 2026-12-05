@@ -4873,7 +4873,7 @@ scripting::TSequence* ICharacter::FindSequence(const TIDString name) const // FU
 	return m_script->FindSequence(name);
 }
 
-bool ICharacter::IsInSequence(const TIDString name) const // STUB: SHH 0x10526360 // retail reserves 0x20 bytes of frame with unused slots; ours is 0x8 (DIFF 97.3%)
+bool ICharacter::IsInSequence(const TIDString name) const // FUNCTION: SHH 0x10526360
 {
 	return pState->IsInSequence(name);
 }

@@ -5,7 +5,7 @@
 #include "StdIDString.hpp"
 
 inline void XML_SerializationDelegate(TString& output, bool data) { output = data ? "true" : "false"; }
-inline void XML_SerializationDelegate(TString& output, unsigned char data) { output.Set("%u", data); }
+inline void XML_SerializationDelegate(TString& output, unsigned char data) { output.Set("%d", data); }
 inline void XML_SerializationDelegate(TString& output, int data) { output.Set("%d", data); }
 inline void XML_SerializationDelegate(TString& output, unsigned int data) { output.Set("%u", data); }
 inline void XML_SerializationDelegate(TString& output, short data) { output.Set("%d", data); }

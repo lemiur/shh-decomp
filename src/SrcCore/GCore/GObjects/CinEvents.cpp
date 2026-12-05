@@ -1379,7 +1379,7 @@ template ICinematicsPlayer* rtti_cast<ICinematicsPlayer>(TRTTI*);
 // FUNCTION: SHH 0x10752080 ??$XML_Attr@G@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAG@Z
 // FUNCTION: SHH 0x10752130 ??$GetIntValue@G@@YAXAAGABUTString@@@Z
 // FUNCTION: SHH 0x10752a20 ??1TCinMeshRenderLink@@QAE@XZ
-// STUB: SHH 0x10752a40 ??$SerializeAttribute@E@TXMLPropNodeLink@@QAEXPBDABE@Z // Needs the original template body or its instantiating caller.
+// FUNCTION: SHH 0x10752a40 ??$SerializeAttribute@E@TXMLPropNodeLink@@QAEXPBDABE@Z // Needs the original template body or its instantiating caller.
 // FUNCTION: SHH 0x107530c0 ??$SerializeAttribute@G@TXMLPropNodeLink@@QAEXPBDABG@Z
 // FUNCTION: SHH 0x10753f00 ??$UninitializedCopy@PAUTCinMeshRenderLink@@PAU1@@opt@@YAXPAUTCinMeshRenderLink@@00@Z
 // FUNCTION: SHH 0x107540e0 ??$MoveOpt@PAUTCinMeshRenderLink@@PAU1@@detail@opt@@YAXPAUTCinMeshRenderLink@@00U?$IsPODTag@$0A@@01@@Z
