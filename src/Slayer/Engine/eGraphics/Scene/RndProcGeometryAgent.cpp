@@ -27,32 +27,31 @@ static const unsigned int RND_GEOMETRY_BLEND_SHAPES = 0x400;
 #include <d3d9.h>
 #include "../system/RndMemory.h"
 static const unsigned int RND_GEOMETRY_CLOTH = 0x800;
+#include "../Geometry/RndClothMesh.h"
+#include "../system/RndDisplayManager.h"
 
+struct TRndCapsuleContainer
+{
+	TRndModel* m_pModel;
+	TRndCapsuleContainer* m_pNext;
+};
 
+struct TRndClothDeferredJob
+{
+	TRndClothMesh* m_pMesh;
+	const TRndDynamicRenderable* m_pParentRenderable;
+	TRndGeometry* m_pGeometry;
+	unsigned short m_numIterations;
+	bool m_bTeleported;
+	TRndClothDeferredJob* m_pNext;
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static TRndCapsuleContainer* s_pCapsules;
+static TRndCapsuleContainer** s_ppCapsules;
+static TRndClothDeferredJob* s_pClothJobs;
+static TRndClothDeferredJob** s_ppClothJobs = &s_pClothJobs;
+#include "../../../Standard/StdTimer.h"
+#include "../platform_specific/dx9/RndResource_DX9.h"
 
 
 
@@ -74,8 +73,8 @@ static const unsigned int RND_GEOMETRY_CLOTH = 0x800;
 
 static void* AllocHashNode(int nSize) // static: not in the PC map
 {
+	return TRndStackPool::Alloc(nSize, RND_MEM_ALIGN_4);
 }
-
 
 
 
@@ -86,39 +85,38 @@ static void DeleteHashNode(void* pDeallocate, int nSize) // static: not in the P
 
 
 
-TRndProcGeometryAgent::TRndProcGeometryAgent() // STUB: SHH 0x11120790 // The procedural vertex stream, bank lifetime, or geometry update path is incomplete.
+TRndProcGeometryAgent::TRndProcGeometryAgent() // FUNCTION: SHH 0x11120790
 {
+	if (s_numInstances == 0)
+	{
+		s_currentFrameID = 0;
+		s_pRenderablesProcessed = new THashMulti<TRndRenderable*>(AllocHashNode, DeleteHashNode, true);
+		s_pRenderablesProcessed->SetDivisor(1024);
 
+		s_pModelsProcessed = new THashMulti<TRndModel*>(AllocHashNode, DeleteHashNode, true);
+		s_pModelsProcessed->SetDivisor(1024);
 
+		s_numBuffers = 2;
+		s_bufferSize = 0x12a800;
 
+		for (unsigned int i = 0; i < MAX_NUM_PROC_GEOMETRY_VTX_BANKS; ++i)
+		{
+			s_pBanks[i].m_bufferUsage = 0;
+			s_pBanks[i].m_pScratchBuffer = 0;
+		}
+		AddBank();
 
+		s_pClothJobs = 0;
+		s_ppClothJobs = &s_pClothJobs;
+	}
 
+	++s_numInstances;
 
+	InitLists(48, 0, 1);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_currentIndex = 0;
+	m_maxIndex = 1;
+	m_copiedInputLists = new TRndSceneList[16];
 
 
 
@@ -138,23 +136,25 @@ TRndProcGeometryAgent::TRndProcGeometryAgent() // STUB: SHH 0x11120790 // The pr
 
 
 
-TRndProcGeometryAgent::~TRndProcGeometryAgent() // STUB: SHH 0x111209f0 // The procedural vertex stream, bank lifetime, or geometry update path is incomplete.
+TRndProcGeometryAgent::~TRndProcGeometryAgent() // FUNCTION: SHH 0x111209f0
 {
+	if (--s_numInstances == 0)
+	{
+		s_pRenderablesProcessed->Purge();
+		delete s_pRenderablesProcessed;
+		s_pRenderablesProcessed = 0;
 
+		s_pModelsProcessed->Purge();
+		delete s_pModelsProcessed;
+		s_pModelsProcessed = 0;
 
+		for (unsigned int i = 0; i < s_numBanks; ++i)
+		{
+			delete[] s_pBanks[i].m_pScratchBuffer;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
+	delete[] m_copiedInputLists;
 
 
 
@@ -303,6 +303,30 @@ bool TRndProcGeometryAgent::AddBank() // FUNCTION: SHH 0x11120db0
 
 
 
+bool TRndProcGeometryAgent::AllocateScratchSpace(unsigned int sizeToAllocate, TRndVertexBufferResource** resultHandle, unsigned int& resultOffset) // FUNCTION: SHH 0x11121000
+{
+	for (unsigned int bankIdx = 0; bankIdx < s_numBanks; ++bankIdx)
+	{
+		if (s_pBanks[bankIdx].m_bufferUsage + sizeToAllocate < s_bufferSize)
+		{
+			unsigned int fence = s_pBanks[bankIdx].m_pScratchBuffer[s_currentBufferID].m_syncFence;
+			if (fence != 0)
+			{
+				for (unsigned int i = 0; i < s_numBanks; ++i)
+				{
+					if (s_pBanks[i].m_pScratchBuffer[s_currentBufferID].m_syncFence == fence)
+					{
+						s_pBanks[i].m_pScratchBuffer[s_currentBufferID].m_syncFence = 0;
+					}
+				}
+			}
+
+			*resultHandle = s_pBanks[bankIdx].m_pScratchBuffer[s_currentBufferID].m_pBuffer;
+			resultOffset = s_pBanks[bankIdx].m_bufferUsage;
+			s_pBanks[bankIdx].m_bufferUsage += (sizeToAllocate + 3) & ~3;
+			return true;
+		}
+	}
 
 
 
@@ -314,51 +338,27 @@ bool TRndProcGeometryAgent::AddBank() // FUNCTION: SHH 0x11120db0
 
 
 
+	bool added = AddBank();
+	ASSERTMSG(added, TString("Couldn't add another proc geometry vtx bank!"));
+	if (!added)
+	{
+		return false;
+	}
+
+	if (s_pBanks[s_numBanks - 1].m_bufferUsage + sizeToAllocate < s_bufferSize)
+	{
+		*resultHandle = s_pBanks[s_numBanks - 1].m_pScratchBuffer[s_currentBufferID].m_pBuffer;
+		resultOffset = s_pBanks[s_numBanks - 1].m_bufferUsage;
+		s_pBanks[s_numBanks - 1].m_bufferUsage += (sizeToAllocate + 3) & ~3;
+		return true;
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(FALSE, TString("Added a new bank, but that one couldn't hold the data. Try increasing the per-bank size"));
+	return false;
+}
 
 
 
@@ -436,9 +436,57 @@ void TRndProcGeometryAgent::ResetMeshVertexBuffers(TRndMesh* pMesh) // FUNCTION:
 
 
 
-void TRndProcGeometryAgent::ProcessClothMesh(TRndMeshStatic* pMesh) // STUB: SHH 0x11121450 // The procedural vertex stream, bank lifetime, or geometry update path is incomplete.
+void TRndProcGeometryAgent::ProcessClothMesh(TRndMeshStatic* pMesh) // STUB: SHH 0x11121450 // 678/678B: inner local slot order and static .data s_ppClothJobs -> .bss _s_pClothJobs referent check.
 {
+	TRndGeometry* pGeometry = pMesh->m_pGeometries;
+	if (pGeometry->m_stateFlags.m_flags[0].m_sumFlags & RND_GEOMETRY_CLOTH)
+	{
+		const TRndDynamicRenderable* pParentRenderable = pMesh->m_pTransformParent;
+		TRndClothMesh* pClothMesh = pMesh->m_pClothMesh;
+		bool bDidTeleport = false;
+		if (pParentRenderable)
+		{
+			const TMatrix4& currentWorldTransform = pParentRenderable->m_worldTransform[0];
+			const TMatrix4& oldTransform = pClothMesh->m_previousWorldTransform;
+			float maxDelta = 8.0f;
+			bool bTeleported = false;
+			if ((oldTransform.rl.x > currentWorldTransform.rl.x + maxDelta) ||
+				(oldTransform.rl.x < currentWorldTransform.rl.x - maxDelta) ||
+				(oldTransform.rl.y > currentWorldTransform.rl.y + maxDelta) ||
+				(oldTransform.rl.y < currentWorldTransform.rl.y - maxDelta) ||
+				(oldTransform.rl.z > currentWorldTransform.rl.z + maxDelta) ||
+				(oldTransform.rl.z < currentWorldTransform.rl.z - maxDelta))
+			{
+				bTeleported = true;
+			}
+			if (bTeleported)
+			{
+				pClothMesh->ResetClothMesh();
+				pClothMesh->TeleportClothMesh(currentWorldTransform);
+				pClothMesh->UpdateAttachmentPoints(pParentRenderable, pGeometry->GetBoneGroupID());
+				pClothMesh->UpdateRenderData(true);
+				pClothMesh->UpdateMinMaxPositions();
+				bDidTeleport = true;
+			}
+			pClothMesh->m_previousWorldTransform = currentWorldTransform;
+			if (pClothMesh->GetEnabled())
+			{
+				pClothMesh->UpdateAttachmentPoints(pParentRenderable, pGeometry->GetBoneGroupID());
+				pClothMesh->UpdateInternalCollisionPrimitives(pParentRenderable);
+			}
+		}
 
+		TRndClothDeferredJob* pDeferredJob = static_cast<TRndClothDeferredJob*>(TRndStackPool::Alloc(sizeof(TRndClothDeferredJob), RND_MEM_ALIGN_16));
+		pDeferredJob->m_pMesh = pClothMesh;
+		pDeferredJob->m_pParentRenderable = pParentRenderable;
+		pDeferredJob->m_pGeometry = pGeometry;
+		pDeferredJob->m_bTeleported = bDidTeleport;
+		pDeferredJob->m_pNext = 0;
+		*s_ppClothJobs = pDeferredJob;
+		s_ppClothJobs = &pDeferredJob->m_pNext;
+	}
+	else
+	{
 
 
 
@@ -470,56 +518,8 @@ void TRndProcGeometryAgent::ProcessClothMesh(TRndMeshStatic* pMesh) // STUB: SHH
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(FALSE, "A cloth model has been flagged as a cloth, but the geometries are not flagged as cloth!");
+	}
 }
 
 
@@ -700,32 +700,31 @@ void TRndProcGeometryAgent::ProcessSkinning(TRndMeshStatic* pMesh) // FUNCTION: 
 
 
 
-void TRndProcGeometryAgent::ProcessCapsules(TRndRenderable* pRenderable) // STUB: SHH 0x11121730 // The procedural vertex stream, bank lifetime, or geometry update path is incomplete.
+void TRndProcGeometryAgent::ProcessCapsules(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11121730
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	const TRndDynamicRenderable* pParent = pRenderable->m_pTransformParent;
+	if (pParent && pParent->GetRenderableType() == RND_RENDERABLE_MODEL)
+	{
+		TRndModel* pModel = const_cast<TRndModel*>(static_cast<const TRndModel*>(pParent));
+		if (pModel->HasCapsules())
+		{
+			TRndCapsuleContainer* pEntry;
+			unsigned int hash = reinterpret_cast<unsigned int>(pModel) >> 4;
+			if (s_pModelsProcessed->Contains(hash, pModel))
+			{
+				return;
+			}
+			pEntry = static_cast<TRndCapsuleContainer*>(TRndStackPool::Alloc(sizeof(TRndCapsuleContainer), RND_MEM_ALIGN_4));
+			if (pEntry)
+			{
+				pEntry->m_pModel = pModel;
+				pEntry->m_pNext = 0;
+				*s_ppCapsules = pEntry;
+				s_ppCapsules = &pEntry->m_pNext;
+				s_pModelsProcessed->Insert(hash, pModel);
+			}
+		}
+	}
 
 
 
@@ -733,8 +732,25 @@ void TRndProcGeometryAgent::ProcessCapsules(TRndRenderable* pRenderable) // STUB
 }
 
 
-void TRndProcGeometryAgent::UpdateClothRenderableData() // STUB: SHH 0x11121810 // The procedural vertex stream, bank lifetime, or geometry update path is incomplete.
+void TRndProcGeometryAgent::UpdateClothRenderableData() // FUNCTION: SHH 0x11121810
 {
+	TRndClothDeferredJob* pJob = s_pClothJobs;
+	while (pJob)
+	{
+		TRndGeometry* pGeometry = pJob->m_pGeometry;
+		unsigned short streamIndex = 0;
+		if (PrepareGeometryBuffers(pGeometry))
+		{
+
+
+
+
+			TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshLockVBuffer");
+			void* pVtxData = 0;
+			HRESULT result = pGeometry->m_pVtxStreams[streamIndex].m_pVertexBuffer->Lock(
+				pGeometry->m_pVtxStreams[streamIndex].m_vertexBufferOffset,
+				pGeometry->m_pVtxStreams[streamIndex].m_vtxSize * pGeometry->m_numVtx, &pVtxData, D3DLOCK_NOOVERWRITE);
+			ASSERT(result == D3D_OK);
 
 
 
@@ -746,6 +762,11 @@ void TRndProcGeometryAgent::UpdateClothRenderableData() // STUB: SHH 0x11121810 
 
 
 
+			TTimerManager::PopTimer(__FILE__, __LINE__);
+
+
+			TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshSplatOrigVBuffer");
+			MemCpy(pVtxData, pGeometry->m_pVtxStreams[0].m_pOriginalVtxData, pGeometry->m_pVtxStreams[0].m_originalVtxDataLength);
 
 
 
@@ -753,49 +774,27 @@ void TRndProcGeometryAgent::UpdateClothRenderableData() // STUB: SHH 0x11121810 
 
 
 
+			TTimerManager::PopTimer(__FILE__, __LINE__);
+
+
+			TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshUpdateVBuffer");
+			TRndClothMesh* pClothMesh = pJob->m_pMesh;
+			pClothMesh->RenderToVertexBuffer(streamIndex, pGeometry->GetVtxFormat(), pVtxData);
+
+			TTimerManager::PopTimer(__FILE__, __LINE__);
+
+
+			TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshUnlockVBuffer");
+			pGeometry->m_pVtxStreams[streamIndex].m_pVertexBuffer->Unlock();
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			TTimerManager::PopTimer(__FILE__, __LINE__);
+		}
+		pJob = pJob->m_pNext;
+	}
 }
 
 
@@ -881,10 +880,34 @@ bool TRndProcGeometryAgent::CheckProcessed(TRndRenderable* pRenderable) // FUNCT
 
 
 
-void TRndProcGeometryAgent::Execute() // STUB: SHH 0x11121a40 // The procedural vertex stream, bank lifetime, or geometry update path is incomplete.
+void TRndProcGeometryAgent::Execute() // FUNCTION: SHH 0x11121a40
 {
+	TRndSceneList* pFirstList = m_pInputLists[0];
+	bool bBlendShapesEnabled = !TRndDisplayManager::DebugRenderModeEnabled(static_cast<TRndDebugMode>(0x8000));
 
+	s_pClothJobs = 0;
+	s_ppClothJobs = &s_pClothJobs;
+	s_pCapsules = 0;
+	s_ppCapsules = &s_pCapsules;
 
+	if (pFirstList && pFirstList->m_renderableList.GetHead())
+	{
+		for (unsigned int i = 0; i < m_maxIndex; ++i)
+		{
+			TRndSceneLink* pLink = m_pInputLists[i]->m_renderableList.GetHead();
+			while (pLink)
+			{
+				TRndRenderable* pRenderable = static_cast<TRndRenderable*>(pLink->m_pData);
+				unsigned int flags = pRenderable->m_stateFlags.m_flags[0].m_sumFlags;
+				if (!(flags & 0x200))
+				{
+					pLink = pLink->m_pNext;
+					continue;
+				}
+				unsigned int key = reinterpret_cast<unsigned int>(pRenderable) >> 4;
+				if (!s_pRenderablesProcessed->Contains(key, pRenderable))
+				{
+					bool bDoBlendShapes = bBlendShapesEnabled && (flags & RND_GEOMETRY_BLEND_SHAPES);
 
 
 
@@ -908,66 +931,41 @@ void TRndProcGeometryAgent::Execute() // STUB: SHH 0x11121a40 // The procedural 
 
 
 
+					ASSERTMSG(pRenderable->m_type == RND_RENDERABLE_MESH, "Renderable must be a mesh at this point!");
 
+					TRndMeshStatic* pMesh = static_cast<TRndMeshStatic*>(pRenderable);
+					ResetMeshVertexBuffers(pMesh);
 
+					if (bDoBlendShapes || (flags & 0x1800))
+					{
+						if (bDoBlendShapes)
+						{
+							ProcessMeshBlendShapes(pMesh);
+						}
+						if (flags & RND_GEOMETRY_CLOTH)
+						{
+							ProcessClothMesh(pMesh);
+						}
+						if (flags & 0x8000000)
+						{
+							ProcessCapsules(pMesh);
+						}
+						s_pRenderablesProcessed->Insert(key, pRenderable);
+					}
+				}
+				pLink = pLink->m_pNext;
+			}
+		}
 
+		TRndClothMesh::UpdateExternalCollisionLists(s_pClothJobs, s_pCapsules);
+		TRndClothMesh::UpdateAllSimulations(s_pClothJobs);
+		UpdateClothRenderableData();
+		TRndClothMesh::UpdateParentGeometryBoundingBoxes(s_pClothJobs);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_currentIndex = 0;
+	m_maxIndex = 1;
+	ClearInputLists();
 
 
 
@@ -1021,28 +1019,26 @@ void TRndProcGeometryAgent::Execute() // STUB: SHH 0x11121a40 // The procedural 
 
 }
 
-// STUB: SHH 0x11121000 (no PDB evidence: ?AllocateScratchSpace@TRndProcGeometryAgent@@CA_NIPAPAUTRndVertexBufferResource@@AAI@Z) // The procedural vertex stream, bank lifetime, or geometry update path is incomplete.
-
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x11122280 ??_GTRndProcGeometryAgent@@UAEPAXI@Z
-// STUB: SHH 0x111222c0 ??_ETRndSceneList@@UAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
+// FUNCTION: SHH 0x111222c0 ??_ETRndSceneList@@UAEPAXI@Z
 // FUNCTION: SHH 0x11122350 ??_ETProcVtxBuffer@TRndProcGeometryVtxBank@@QAEPAXI@Z
 
 // Additional functions owned by this object.
-// STUB: SHH 0x11122410 ??0?$THashMulti@PAUTRndRenderable@@@@QAE@P6APAXH@ZP6AXPAXH@Z_N@Z // The hash specialization needs its original instantiation path or container helper.
-// STUB: SHH 0x11122530 ??1?$THashMulti@PAUTRndRenderable@@@@QAE@XZ // The hash specialization needs its original instantiation path or container helper.
-// STUB: SHH 0x11122580 ?SetDivisor@?$THashMulti@PAUTRndRenderable@@@@QAEXI@Z // The hash specialization needs its original instantiation path or container helper.
-// STUB: SHH 0x111226c0 ?Insert@?$THashMulti@PAUTRndRenderable@@@@QAEXIPAUTRndRenderable@@@Z // The hash specialization needs its original instantiation path or container helper.
+// FUNCTION: SHH 0x11122410 ??0?$THashMulti@PAUTRndRenderable@@@@QAE@P6APAXH@ZP6AXPAXH@Z_N@Z
+// FUNCTION: SHH 0x11122530 ??1?$THashMulti@PAUTRndRenderable@@@@QAE@XZ
+// FUNCTION: SHH 0x11122580 ?SetDivisor@?$THashMulti@PAUTRndRenderable@@@@QAEXI@Z
+// FUNCTION: SHH 0x111226c0 ?Insert@?$THashMulti@PAUTRndRenderable@@@@QAEXIPAUTRndRenderable@@@Z
 // FUNCTION: SHH 0x11122780 ?Clear@?$THashMulti@PAUTRndRenderable@@@@QAEXXZ
-// STUB: SHH 0x11122830 ??0?$THashMulti@PAUTRndModel@@@@QAE@P6APAXH@ZP6AXPAXH@Z_N@Z // The hash specialization needs its original instantiation path or container helper.
-// STUB: SHH 0x11122950 ??1?$THashMulti@PAUTRndModel@@@@QAE@XZ // The hash specialization needs its original instantiation path or container helper.
-// STUB: SHH 0x111229a0 ?SetDivisor@?$THashMulti@PAUTRndModel@@@@QAEXI@Z // The hash specialization needs its original instantiation path or container helper.
-// STUB: SHH 0x11122ae0 ?Insert@?$THashMulti@PAUTRndModel@@@@QAEXIPAUTRndModel@@@Z // The hash specialization needs its original instantiation path or container helper.
+// FUNCTION: SHH 0x11122830 ??0?$THashMulti@PAUTRndModel@@@@QAE@P6APAXH@ZP6AXPAXH@Z_N@Z
+// FUNCTION: SHH 0x11122950 ??1?$THashMulti@PAUTRndModel@@@@QAE@XZ
+// FUNCTION: SHH 0x111229a0 ?SetDivisor@?$THashMulti@PAUTRndModel@@@@QAEXI@Z
+// FUNCTION: SHH 0x11122ae0 ?Insert@?$THashMulti@PAUTRndModel@@@@QAEXIPAUTRndModel@@@Z
 // FUNCTION: SHH 0x11122ba0 ?Clear@?$THashMulti@PAUTRndModel@@@@QAEXXZ
-// STUB: SHH 0x11122c50 ?GetNewNode@?$THashMulti@PAUTRndRenderable@@@@AAEPAU?$THashNodeMulti@PAUTRndRenderable@@@@XZ // The hash specialization needs its original instantiation path or container helper.
+// FUNCTION: SHH 0x11122c50 ?GetNewNode@?$THashMulti@PAUTRndRenderable@@@@AAEPAU?$THashNodeMulti@PAUTRndRenderable@@@@XZ
 // FUNCTION: SHH 0x11122d00 ?FreeNode@?$THashMulti@PAUTRndRenderable@@@@AAEXPAU?$THashNodeMulti@PAUTRndRenderable@@@@@Z
 // FUNCTION: SHH 0x11122da0 ?Find@?$THashMulti@PAUTRndRenderable@@@@QBEPAU?$THashNodeMulti@PAUTRndRenderable@@@@IPAUTRndRenderable@@@Z
-// STUB: SHH 0x11122e50 ?GetNewNode@?$THashMulti@PAUTRndModel@@@@AAEPAU?$THashNodeMulti@PAUTRndModel@@@@XZ // The hash specialization needs its original instantiation path or container helper.
+// FUNCTION: SHH 0x11122e50 ?GetNewNode@?$THashMulti@PAUTRndModel@@@@AAEPAU?$THashNodeMulti@PAUTRndModel@@@@XZ
 // FUNCTION: SHH 0x11122f00 ?FreeNode@?$THashMulti@PAUTRndModel@@@@AAEXPAU?$THashNodeMulti@PAUTRndModel@@@@@Z
-// STUB: SHH 0x11122fa0 ?Find@?$THashMulti@PAUTRndModel@@@@QBEPAU?$THashNodeMulti@PAUTRndModel@@@@IPAUTRndModel@@@Z // The hash specialization needs its original instantiation path or container helper.
+// FUNCTION: SHH 0x11122fa0 ?Find@?$THashMulti@PAUTRndModel@@@@QBEPAU?$THashNodeMulti@PAUTRndModel@@@@IPAUTRndModel@@@Z

@@ -83,7 +83,7 @@ public:
 	unsigned int GetFlags(unsigned int) const;
 	unsigned int GetNumVtx() const;
 	unsigned int GetNumVtxStreams() const;
-	const TRndVtxFormat* GetVtxFormat() const;
+	const TRndVtxFormat* GetVtxFormat() const { return m_pVtxFormat; }
 	void SetColorStream(unsigned short, void*);
 	virtual void Render();
 	virtual void PrepareRender();
