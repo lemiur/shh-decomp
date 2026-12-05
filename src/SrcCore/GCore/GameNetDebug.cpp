@@ -9,7 +9,7 @@
 #include "GObjects/GO.h"
 #include <stdio.h>
 #include "../../Slayer/Standard/StdMathTrig.h"
-
+// include: c:\slayer\pc\slayer\engine\egraphics\geometry
 
 
 
@@ -31,7 +31,7 @@ TGameNetDebugServer* TGameNetDebugServer::s_pInstance;
 #define STREAM_BUFFER_SIZE 4096
 #define DATA_BUFFER_SIZE 16384
 #include "GObjects/ICharacter.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "rndModel.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
 #include "../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "../GMesh/GMMesh.h"
@@ -1218,16 +1218,16 @@ int TGameNetDebugServer::GetAssetType(const TString& assetName) // FUNCTION: SHH
 
 
 
-// STUB: SHH 0x10209db0 ?Allocate@?$TResource@UTRndModel@@@@QAE_NW4RESOURCETYPE@@@Z // 384/384 (100%): __FILE__ in rndModel.h needs c:\slayer\pc\slayer\engine\egraphics\geometry in target.tsv include_dirs
+// FUNCTION: SHH 0x10209db0 ?Allocate@?$TResource@UTRndModel@@@@QAE_NW4RESOURCETYPE@@@Z
 // FUNCTION: SHH 0x10209f90 ??0TResource_Base@@QAE@XZ
-void TGameNetDebugServer::ReloadAsset(const TString& assetName) // STUB: SHH 0x10208aa0 // 1248/1248 bytes (98.0%); only local-variable stack slot order differs.
+void TGameNetDebugServer::ReloadAsset(const TString& assetName) // FUNCTION: SHH 0x10208aa0
 {
 	TString sResName(assetName);
 	TString sExt(sResName);
 	sExt.Path_GetExt();
 	sResName.Path_StripExt();
 
-	bool bLoaded = false; // RULE-EXCEPTION: R36, retail initializes an unused local bool at [ebp-0x19]
+	bool bReloadedAsset = false; // RULE-EXCEPTION: R36, retail initializes an unused local bool at [ebp-0x19]
 	int eResType = GetAssetType(assetName);
 	if (eResType != -1)
 	{
@@ -1263,25 +1263,25 @@ void TGameNetDebugServer::ReloadAsset(const TString& assetName) // STUB: SHH 0x1
 							if (pObj)
 							{
 								ICharacter* pChar = rtti_cast<ICharacter>(pObj);
-								IMesh* meshObj = NULL;
+								IMesh* pMeshObject = NULL;
 								if (!pChar)
 								{
-									meshObj = rtti_cast<IMesh>(pObj);
-									if (!meshObj)
+									pMeshObject = rtti_cast<IMesh>(pObj);
+									if (!pMeshObject)
 										continue;
 								}
 								TResource<TRndModel> pTemplate;
 								TFileName fileName;
-								TGMMeshSpec& spec = pChar ? pChar->m_meshSpec : meshObj->mesh;
-								TResource<TRndModel>& destModel = pChar ? pChar->m_pMesh->m_pModel : meshObj->m_pMesh->m_pModel;
+								TGMMeshSpec& meshSpec = pChar ? pChar->m_meshSpec : pMeshObject->mesh;
+								TResource<TRndModel>& modelRes = pChar ? pChar->m_pMesh->m_pModel : pMeshObject->m_pMesh->m_pModel;
 								void (*streamingActivate)(TResource_Base*, void*, void*) = pChar ? ICharacter::StreamingCallbackActivate : IMesh::StreamingCallbackActivate;
-								void (*fnDeactivate)(TResource_Base*, void*, void*) = pChar ? ICharacter::StreamingCallbackDeactivate : IMesh::StreamingCallbackDeactivate;
-								spec.GetResourceLockName(fileName);
+								void (*streamingDeactivate)(TResource_Base*, void*, void*) = pChar ? ICharacter::StreamingCallbackDeactivate : IMesh::StreamingCallbackDeactivate;
+								meshSpec.GetResourceLockName(fileName);
 								IStandard->base.pIF->pRes->GetResource(pTemplate, fileName.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL);
 								if (pTemplate.m_pResBase == pRes)
 								{
 									bFoundOwner = true;
-									fnDeactivate(pRes, pObj, NULL);
+									streamingDeactivate(pRes, pObj, NULL);
 									if (!bAssetReloaded)
 									{
 										ReloadResource(pRes, sResName);
@@ -1290,7 +1290,7 @@ void TGameNetDebugServer::ReloadAsset(const TString& assetName) // STUB: SHH 0x1
 									TResource<TRndModel> pNewModel;
 									pNewModel.Allocate(RESOURCETYPE_MODEL);
 									pNewModel->CreateFromTemplate(pTemplate, (char*)fileName.GetFile(REMOVE_EXT));
-									destModel = pNewModel;
+									modelRes = pNewModel;
 									streamingActivate(pRes, pObj, NULL);
 								}
 							}
