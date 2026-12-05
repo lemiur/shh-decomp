@@ -92,7 +92,7 @@ protected:
 	TRndConvexHull m_sunSweep;
 	TResource<TRndTexture> m_pLightmap;
 	TResource<TRndModel> m_resource;
-	friend struct TRndShadowMapAgent; friend struct TRndProcGeometryAgent;
+	friend struct TRndShadowMapAgent; friend struct TRndProcGeometryAgent; friend struct TRndPortalAgent;
 	TRndModel(const TRndModel&);
 
 public:

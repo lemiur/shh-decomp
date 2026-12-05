@@ -36,10 +36,10 @@ static unsigned int s_refCounter;
 static TRndSortBand** s_ppNode;
 // GLOBAL: SHH 0x11e57ca4
 static TRndSortBand* s_sortingBands;
-
-
-
-
+#include "../VisualHints/RndVisualHint_AddLight.h"
+#include "RndLight.h"
+static unsigned int s_lightReceiverFlag;
+static unsigned int s_activeLightReceiverFlag;
 
 
 
@@ -760,47 +760,47 @@ void TRndSortingAgent::AddConcatenatedGeometry(TRndMaterial* pMaterial, TRndRend
 }
 
 
-void TRndSortingAgent::ProcessConcatenatedGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry, TRndSceneList* pRenderListTranslucent) // STUB: SHH 0x1113f1a0 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+void TRndSortingAgent::ProcessConcatenatedGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry, TRndSceneList* pRenderListTranslucent) // STUB: SHH 0x1113f1a0 // Body matches retail instructions; retail frame is 0x30 bytes larger (0x34 vs 0x04).
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if ((m_executionHintFlags & 0x8000) && !pMaterial->PreProcessVisualHints(pRenderable))
+	{
+		return;
+	}
+	if (m_executionHintFlags & 4)
+	{
+		if (pMaterial->m_shadowmapCastEnable)
+		{
+			if (!pMaterial->m_shadowmapAlphaTestMode)
+			{
+				AddConcatenatedGeometry(pMaterial, pRenderable, pGeometry);
+			}
+			else
+			{
+				pRenderListTranslucent->m_renderableList.CreateAndAddLink(pMaterial, RND_SCENELINK_MATERIAL);
+				pRenderListTranslucent->m_renderableList.CreateAndAddLink(pRenderable, RND_SCENELINK_RENDERABLE);
+			}
+		}
+	}
+	else if (pRenderable->IsZPrePassable())
+	{
+		if (!pMaterial->m_alphaTestMode)
+		{
+			AddConcatenatedGeometry(pMaterial, pRenderable, pGeometry);
+		}
+		else
+		{
+			m_alphaTestedZPrePassList.CreateAndAddLink(pMaterial, RND_SCENELINK_MATERIAL);
+			m_alphaTestedZPrePassList.CreateAndAddLink(pRenderable, RND_SCENELINK_RENDERABLE);
+		}
+	}
 }
+
+
+
+
+
+
+
 
 
 void TRndSortingAgent::ProcessGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndSortNodeBias, TRndSceneList*, TRndSceneList*, unsigned int) // STUB: SHH 0x1113eb20 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
@@ -1056,41 +1056,41 @@ void TRndSortingAgent::ProcessParticleGroup(TRndStaticRenderable* pRenderable, T
 }
 
 
-bool TRndSortingAgent::ProcessMeshLightAndLOD(TRndStaticRenderable* pRenderable, const unsigned int meshFlags, const unsigned int lodBitMask, TRndLight* pCurrentLight, const unsigned int shadowExclusion, const float sunStrength) // STUB: SHH 0x1113acf0 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+bool TRndSortingAgent::ProcessMeshLightAndLOD(TRndStaticRenderable* pRenderable, const unsigned int meshFlags, const unsigned int lodBitMask, TRndLight* pCurrentLight, const unsigned int shadowExclusion, const float sunStrength) // FUNCTION: SHH 0x1113acf0
 {
-	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if ((pRenderable->m_stateFlags & s_activeLightReceiverFlag) && (meshFlags & 0x10) &&
+		(!(pCurrentLight->m_flags & 0x80) || (meshFlags & 0x60)) &&
+		(!(pCurrentLight->m_flags & 0x80) || !(meshFlags & 0x40)))
+	{
+		pRenderable->VisualHint_Light(pCurrentLight, m_pCurrentProjectorShaderConstants);
+	}
+	if (m_pCurrentLight)
+	{
+		if (m_pCurrentLight->m_technique != 2 || !(meshFlags & 8))
+		{
+			return false;
+		}
+		if (shadowExclusion)
+		{
+			return false;
+		}
+		if (pRenderable->IsStatic() && !(lodBitMask & 1))
+		{
+			return false;
+		}
+	}
+	return true;
 }
+
+
+
+
+
+
+
+
+
+
 
 
 void TRndSortingAgent::ProcessMeshRef(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint) // STUB: SHH 0x1113adb0 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
@@ -1482,60 +1482,60 @@ void TRndSortingAgent::AssignLightBatch(TRndStaticRenderable* pRenderable) // ST
 }
 
 
-TRndLight* TRndSortingAgent::CalculateModelLightValidity(TRndDynamicRenderable* pParent, TRndLight* pValidLight, TRndLight* pDefaultCurrentLight, unsigned int lightExclusionFlags, const TRndSMData& zeroMask, float& sunStrength, unsigned int& shadowCasterExclusion) // STUB: SHH 0x1113f5e0 // The light cache and batch association path is incomplete.
+TRndLight* TRndSortingAgent::CalculateModelLightValidity(TRndDynamicRenderable* pParent, TRndLight* pValidLight, TRndLight* pDefaultCurrentLight, unsigned int lightExclusionFlags, const TRndSMData& zeroMask, float& sunStrength, unsigned int& shadowCasterExclusion) // STUB: SHH 0x1113f5e0 // Body matches retail logic; retail frame is 0x18 bytes larger (0x3c vs 0x24).
 {
+	const TRndSMData* pLightReceiverExclusionFlags = pParent->GetLightReceiverExclusionFlags();
+	const TRndSMData* pShadowCasterExclusionFlags = pParent->GetShadowCasterExclusionFlags();
+	sunStrength = 0.0f;
+	if (pLightReceiverExclusionFlags && !(*pLightReceiverExclusionFlags == zeroMask))
+	{
+		if (!(*pLightReceiverExclusionFlags & m_lightCameraFlags))
+		{
+			pDefaultCurrentLight = pValidLight;
+			s_activeLightReceiverFlag = s_lightReceiverFlag;
+		}
+		else
+		{
+			pDefaultCurrentLight = 0;
+			s_activeLightReceiverFlag = 0;
+		}
+	}
+	if (pDefaultCurrentLight)
+	{
+		const unsigned int stateFlags = pParent->m_stateFlags[0].m_sumFlags;
+		if (!(stateFlags & s_lightReceiverFlag) || (stateFlags & lightExclusionFlags))
+		{
+			pDefaultCurrentLight = 0;
+		}
+		else if (pDefaultCurrentLight->m_flags & RND_LIGHT_FLAG_FADE_TO_FAKE_SUNLIGHT)
+		{
+			TRndVisualHintP_AddLight* pRadianceHint = pParent->GetRadianceHint();
+			if (pRadianceHint)
+			{
+				sunStrength = pRadianceHint->GetSunStrength();
+			}
+		}
+	}
+	if (pShadowCasterExclusionFlags)
+	{
+		shadowCasterExclusion = *pShadowCasterExclusionFlags & m_lightCameraFlags;
+	}
 	return pDefaultCurrentLight;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 void TRndSortingAgent::Execute() // STUB: SHH 0x1113c220 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
