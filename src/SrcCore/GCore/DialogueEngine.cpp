@@ -1590,51 +1590,51 @@ int TDialogueEngine::IsObjectTalking(IObject* pObject) // FUNCTION: SHH 0x101273
 
 
 
-// int TDialogueEngine::PlayDialogLine(IObject* Actor, const TString& LineSpec, const TString& Tag, short ExcludeFlags, int ExistingSlot) // STUB: SHH 0x101273b0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int TDialogueEngine::PlayDialogLine(IObject* Actor, const TString& LineSpec, const TString& Tag, short ExcludeFlags, int ExistingSlot) // FUNCTION: SHH 0x101273b0
+{
+	if (!m_bEnabled)
+		return 0;
+	if (m_bDialogueTreeActive)
+	{
+		for (int i = 0, numLines = Lines.Length(); i < numLines; ++i)
+		{
+			if (Lines[i].Tag == Tag)
+				return StartLine(Actor, i, ExistingSlot, 0, false);
+		}
+		g_feedbackEngine.Add(TFeedbackEngine::E_FB_ERROR, "  ", TString("Could not match Tag '%s'", *Tag));
+		return 0;
+	}
+	int Index;
+	bool bTimersBlocked = false;
+	bool bCannotFindListener = false;
+	int matchCount = FindBestDialogLine(Index, Actor, LineSpec, Tag, ExcludeFlags, &bTimersBlocked, &bCannotFindListener);
+	if (matchCount == 0)
+	{
+		g_feedbackEngine.Add(TFeedbackEngine::E_FB_WARNING, "  ", TString("Could not find any matching dialog lines for '%s'", *LineSpec));
+		return 0;
+	}
+	if (Index == -1)
+	{
+		if (bTimersBlocked)
+		{
+			g_feedbackEngine.Add(TFeedbackEngine::E_FB_WARNING, "  ", TString("Match found but timers blocked this line from playing"));
+		}
+		else if (bCannotFindListener)
+		{
+			g_feedbackEngine.Add(TFeedbackEngine::E_FB_WARNING, "  ", TString("Match found but 'Listener' field (in db) specifies character that doesn't exist"));
+		}
+		else if (!Tag.IsEmpty())
+		{
+			g_feedbackEngine.Add(TFeedbackEngine::E_FB_ERROR, "  ", TString("Match found but could not match Tag '%s'", *Tag));
+		}
+		else
+		{
+			g_feedbackEngine.Add(TFeedbackEngine::E_FB_ERROR, "  ", TString("Match found but 'Conditions' could not be resolved"));
+		}
+		return 0;
+	}
+	return StartLine(Actor, Index, ExistingSlot, 0, false);
+}
 
 
 
@@ -3239,67 +3239,67 @@ void TDialogueEngine::ProcessEvent(const char* pEvent) // FUNCTION: SHH 0x1012d8
 
 
 
-// int TDialogueEngine::Conditional(IObject* pObject, const char* pCondition, TDialogueType* pType) // STUB: SHH 0x1012dc50 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int TDialogueEngine::Conditional(IObject* pObject, const char* pCondition, TDialogueType* pType) // FUNCTION: SHH 0x1012dc50
+{
+	if (StrCmp(pCondition, "false") == 0)
+		return 0;
+	TString str(pCondition);
+	TArray<TString> dList;
+	str.GetMultiDelimited(dList, 4, " (),", false);
+	bool bResult = false;
+	bool bInvert = false;
+	for (int i = 0; i < dList.Length(); ++i)
+	{
+		if (StrICmp(*dList[i], "and") == 0)
+		{
+			if (!bResult)
+				return 0;
+		}
+		else if (StrICmp(*dList[i], "or") == 0)
+		{
+			if (bResult)
+				return 1;
+		}
+		else if (StrICmp(*dList[i], "!") == 0)
+		{
+			bInvert = true;
+		}
+		else
+		{
+			TArray<const char*> dCondition;
+			int cur = i;
+			while (cur < dList.Length())
+			{
+				if (StrICmp(*dList[cur], "and") != 0 && StrICmp(*dList[cur], "or") != 0)
+				{
+					dCondition.Add(*dList[cur]);
+					++cur;
+				}
+				else
+				{
+					break;
+				}
+			}
+			if (dCondition.Length())
+				i = cur - 1;
+			int result = EventConditional(pObject, dCondition, bInvert, pType);
+			switch (result)
+			{
+			case -1:
+				return -1;
+				break;
+			case 0:
+				bResult = false;
+				break;
+			case 1:
+				bResult = true;
+				break;
+			}
+			bInvert = false;
+		}
+	}
+	return bResult;
+}
 
 
 
