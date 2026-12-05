@@ -215,6 +215,11 @@ inline unsigned int TRGB::ConvertToLong() const // FUNCTION: SHH 0x10c94650
 
 void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount);
 
+inline const TColor TColor::Black()
+{
+	return TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f));
+}
+
 inline const TColor TColor::White()
 {
 	return TColor(255, 255, 255, 255);
