@@ -273,7 +273,7 @@ public: hkArray(); ~hkArray(); hkArray& operator=(const hkArray& other); void pu
 		}
 		return -1;
 	}
-	const T& operator[](int i) const { return m_data[i]; } int getCapacity() const; protected: void releaseMemory(); enum { CAPACITY_MASK = 0x3fffffff, DONT_DEALLOCATE_FLAG = 0x80000000 }; private: hkArray(const hkArray& other);
+	const T& operator[](int i) const { return m_data[i]; } int getCapacity() const; protected: hkArray(T* ptr, int size, int capacity) : m_data(ptr), m_size(size), m_capacityAndFlags(capacity | DONT_DEALLOCATE_FLAG) {} void releaseMemory(); enum { CAPACITY_MASK = 0x3fffffff, DONT_DEALLOCATE_FLAG = 0x80000000 }; private: hkArray(const hkArray& other);
 };
 
 class hkDefaultError : public hkError
