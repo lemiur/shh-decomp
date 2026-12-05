@@ -2,11 +2,11 @@
 #include "InstanceManager.h"
 #include "GOTypes.h"
 #include "StdFileName.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "StdTextReader.h"
 #include "CommandManager.h"
-
+// include: c:\slayer\pc\slayer\stdglobal
 
 
 
@@ -474,7 +474,7 @@ template IInstance* TScriptDefTemplate<IRumbleRecorder>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<IRumbleRecorder>::GetTypeInfo();
 // FUNCTION: SHH 0x1037e470 ?CreateDefaultInstance@?$TScriptDefTemplate@UIRumbleRecorder@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IRumbleRecorder>::CreateDefaultInstance();
-// STUB: SHH 0x1037d110 ??C?$TResource@UTTextReader@@@@QAEPAUTTextReader@@XZ
+// FUNCTION: SHH 0x1037d110 ??C?$TResource@UTTextReader@@@@QAEPAUTTextReader@@XZ
 template TTextReader* TResource<TTextReader>::operator->();
 
 // IRumbleRecorder::StopRumble
