@@ -1,6 +1,7 @@
 #include "StdAudioDecoderOGGPool.h"
 #include "StdAudioDebug.h"
 #include "../../../Standard/StdMem_Helper.h"
+#include "../../../Standard/StdTrivialMemoryPool.h"
 #include <string.h>
 
 using namespace StdAudio;
@@ -23,16 +24,15 @@ struct __declspec(align(16)) StdAudioPoolBlock
 
 
 
-
-// StdAudio::SA_ERROR StdAudioPoolSet(TTrivialMemoryPool* pCurrentPool) // STUB: SHH 0x10c35430
-
-// Needs the Standard TTrivialMemoryPool declaration for the pool operation.
-
-
-
-
-
-
+StdAudio::SA_ERROR StdAudioPoolSet(TTrivialMemoryPool* pCurrentPool) // FUNCTION: SHH 0x10c35430
+{
+	if (s_pCurrentPool && pCurrentPool != s_pCurrentPool)
+		TTrivialMemoryPool::Disable();
+	s_pCurrentPool = pCurrentPool;
+	if (pCurrentPool)
+		TTrivialMemoryPool::Enable();
+	return SA_ERROR_OK;
+}
 
 
 StdAudio::SA_ERROR StdAudioPoolCheck() // FUNCTION: SHH 0x10c35470
@@ -44,39 +44,39 @@ StdAudio::SA_ERROR StdAudioPoolCheck() // FUNCTION: SHH 0x10c35470
 	return SA_ERROR_OK;
 }
 
-// void* StdAudioPoolMalloc(unsigned int size) // STUB: SHH 0x10c354d0
-// Needs the Standard TTrivialMemoryPool declaration for the pool operation.
+void* StdAudioPoolMalloc(unsigned int size) // FUNCTION: SHH 0x10c354d0
+{
+	if (StdAudioPoolCheck() != SA_ERROR_OK)
+		return 0;
+
+	if (!size)
+		return 0;
+
+	void* pvMemory = s_pCurrentPool->AllocateFromPool(size + sizeof(StdAudioPoolBlock), 16);
+
+	if (pvMemory)
+	{
+		static_cast<StdAudioPoolBlock*>(pvMemory)->size = size;
+
+		return static_cast<StdAudioPoolBlock*>(pvMemory) + 1;
+	}
+	else
+	{
+		return 0;
+	}
+}
 
 
+void StdAudioPoolFree(void* ptr) // FUNCTION: SHH 0x10c35520
+{
+	if (StdAudioPoolCheck() != SA_ERROR_OK)
+		return;
 
+	if (!ptr)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// void StdAudioPoolFree(void* ptr) // STUB: SHH 0x10c35520
-// Needs the Standard TTrivialMemoryPool declaration for the pool operation.
-
-
-
-
-
-
-
-
+	s_pCurrentPool->FreeFromPool(static_cast<StdAudioPoolBlock*>(ptr) - 1);
+}
 
 
 
