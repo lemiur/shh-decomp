@@ -29,7 +29,7 @@ inline void TRndCameraBase::SetAspectRatio(const float aspectRatio)
 
 struct TRndVFXLink;
 struct TRndVFX;
-inline void TRndCameraBase::SetNearClip(const float innear) // STUB: SHH 0x10297cd0 // Re-laid on the retail assert line; needs a match run over the includers.
+inline void TRndCameraBase::SetNearClip(const float innear) // FUNCTION: SHH 0x10297cd0
 {
 	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
 	_SetNearClip(innear);
@@ -62,7 +62,7 @@ inline TRndConvexHull& TRndCameraBase::GetFrustumHull(const bool forceUpdate)
 		Update();
 	return m_frustumHull;
 }
-inline void TRndCameraBase::SetLookAtMatrix(const TVector& look, const TVector& at) // STUB: SHH 0x104af960 // Re-laid on the retail assert line; needs a match run over the includers.
+inline void TRndCameraBase::SetLookAtMatrix(const TVector& look, const TVector& at) // FUNCTION: SHH 0x104af960
 {
 	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
 	_SetLookAtMatrix(look, at);

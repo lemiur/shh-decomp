@@ -552,7 +552,7 @@ public:
 
 
 
-
+unsigned long Threading_GetCurrentThreadId();
 
 template <class T>
 struct TResource
@@ -574,11 +574,11 @@ public:
 
 
 
-	bool CanBeStreamed() const; // stdglobalresource.h:522
-	bool IsLoaded() const; // stdglobalresource.h:523
+	bool CanBeStreamed() const { return m_pResBase && (m_pResBase->m_flags & RESOURCEFLAG_STREAMING); } // stdglobalresource.h:522
+	bool IsLoaded() const { if (IsPtrValid()) { unsigned short flag = (Threading_GetCurrentThreadId() == TResourceManager::s_streamingThread) ? 4 : 2; return (m_pResBase->m_flags & flag) != 0; } return false; } // stdglobalresource.h:523
 
 
-	bool IsResourceValid() const; // stdglobalresource.h:526
+	bool IsResourceValid() const { return IsPtrValid() && (!CanBeStreamed() || IsLoaded()); } // stdglobalresource.h:526
 
 
 

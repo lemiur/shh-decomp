@@ -9,16 +9,16 @@
 #include "GO.h"
 // include: c:\slayer\PC
 #include "../../GMesh/GMMesh.h"
-
-
-
-
-
-
-
-
-
-
+#include "TInstRenderData.h"
+#include "StdTimer.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/rndWorld.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndSector.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
+#include "StdMathInclude.h"
+#include "StdAssert.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Lerp.h"
 
 INSTANCE_IMPLEMENT(IMaterialBlendControl, IEntity) // FUNCTION: SHH 0x102aa430 // FUNCTION: SHH 0x102aa440 // FUNCTION: SHH 0x102aa450 // FUNCTION: SHH 0x102aa460 // FUNCTION: SHH 0x102aa470
 
@@ -48,41 +48,41 @@ const char* IMaterialBlendControl::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0
 
 
 
+void IMaterialBlendControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x102aa590 // Blocked on TRndModel::GetMesh inline body (RndModel.hpp).
+{
+	IEntity::SlayEd_QueryDrawInfo(dList);
 
+	for (int i = 0, Count = m_dMaterialBlendMesh.Length(); i < Count; ++i)
+	{
+		bool bNoMesh = true;
+		TMaterialBlendMesh& Mesh = m_dMaterialBlendMesh[i];
 
+		if (Mesh.m_pMesh)
+		{
+			dList.Add(new TInstRenderDataLink(this, Mesh.m_pMesh, TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+			dList.Add(new TInstRenderDataLink(this, Mesh.m_pTriggerWhenDone, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
 
+			TFileName fileName(Mesh.m_pMesh->mesh.m_file.GetFile(REMOVE_EXT), LOWERCASE);
+			TRndModel* pModel = (TRndModel*)IStandard->base.pIF->Res()->Lock(fileName, RESOURCETYPE_MODEL, 0);
+			if (pModel && pModel->GetNumMeshes() > 0)
+			{
+				Mesh.m_dMeshNameList.Clear();
+				for (int j = 0, CountJ = pModel->GetNumMeshes(); j < CountJ; ++j)
+				{
+					TRndMeshStatic* pMesh = pModel->GetMesh(j);
+					bNoMesh = false;
+					Mesh.m_dMeshNameList.Add(pMesh->GetName());
+				}
+			}
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (bNoMesh)
+		{
+			Mesh.m_dMeshNameList.Clear();
+			Mesh.m_dMeshNameList.Add("None");
+		}
+	}
+}
 
 
 
@@ -106,129 +106,129 @@ void IMaterialBlendControl::Prop_Serialize() // FUNCTION: SHH 0x102aaa60
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IMaterialBlendControl::InitInLevel() // FUNCTION: SHH 0x102aaad0
+{
+	IObject::InitInLevel();
+
+	TResource<TRndWorld>& World = TRndWorld::GetWorld();
+	if (!World.IsPtrValid())
+		return;
+
+	TRndWorld* pWorld = &(*World);
+
+	const TArray<TString>& dSectorNames = pWorld->GetSectorFileNames();
+
+#define SECTOR_NAME_LENGTH 256
+	char SectorName[SECTOR_NAME_LENGTH];
+	TIDString SectorString;
+
+	for (int i = 0, Count = m_dMaterialBlendMesh.Length(); i < Count; ++i)
+	{
+		TMaterialBlendMesh& Mesh = m_dMaterialBlendMesh[i];
+
+		if (!Mesh.m_SceneMeshName.IsEmpty())
+		{
+			const char* pMeshName = StrChr(*Mesh.m_SceneMeshName, ':');
+			if (!pMeshName)
+			{
+				Warning(WARNING_LevelDesign, TString("IMaterialBlendControl %s is trying to use a mesh that is named incorrectly. Mesh name: \"%s\".", *m_instanceName.ToString(), *Mesh.m_SceneMeshName));
+				continue;
+			}
+
+			int SectorNameLength = pMeshName - *Mesh.m_SceneMeshName;
+			ASSERT(SectorNameLength < SECTOR_NAME_LENGTH);
+			StrNCpy(SectorName, *Mesh.m_SceneMeshName, SectorNameLength);
+			SectorName[SectorNameLength] = 0;
+			SectorString = TIDString(SectorName);
+
+			for (unsigned int j = 0; j < pWorld->GetNumOfSectors(); ++j)
+			{
+				if (SectorString == TIDString(*dSectorNames[j]))
+				{
+					Mesh.m_SceneMeshNameId = TIDString(pMeshName + 1);
+					Mesh.m_SectorIndex = j;
+					break;
+				}
+			}
+		}
+	}
+}
+
+
+
+
+void IMaterialBlendControl::FindMeshes() // STUB: SHH 0x102ab000 // Blocked on TRndModel::GetMesh inline body (RndModel.hpp).
+{
+	for (int i = 0, Count = m_dMaterialBlendMesh.Length(); i < Count; ++i)
+	{
+		TMaterialBlendMesh& Mesh = m_dMaterialBlendMesh[i];
+		if (Mesh.m_pMesh && Mesh.m_pMesh->m_pMesh)
+		{
+			TResource<TRndModel>& pRndModel = Mesh.m_pMesh->m_pMesh->m_pModel;
+			if (pRndModel.IsPtrValid() && pRndModel->GetNumMeshes() != 0)
+			{
+				if (!Mesh.m_dSubMeshList.IsEmpty())
+				{
+					int ReserveAmount = Mesh.m_dSubMeshList.Length();
+					if (!Mesh.m_SceneMeshNameId.IsEmpty())
+						++ReserveAmount;
+
+					Mesh.m_dSubMesh.SetLength(ReserveAmount, 0);
+					for (int x = 0, CountX = Mesh.m_dSubMesh.Length(); x < CountX; ++x)
+						Mesh.m_dSubMesh[x] = 0;
+				}
+
+				for (int x = 0, CountX = Mesh.m_dSubMeshList.Length(); x < CountX; ++x)
+				{
+					TString& MeshString = Mesh.m_dSubMeshList[x];
+					for (int j = 0, CountJ = pRndModel->GetNumMeshes(); j < CountJ; ++j)
+					{
+						TRndMeshStatic* pMesh = pRndModel->GetMesh(j);
+						if (StrICmp(pMesh->GetName(), *MeshString) == 0)
+						{
+							Mesh.m_dSubMesh[x] = pMesh;
+							break;
+						}
+					}
+				}
+			}
+		}
+
+		if (!Mesh.m_SceneMeshNameId.IsEmpty() && Mesh.m_SectorIndex != -1)
+		{
+			TResource<TRndWorld>& World = TRndWorld::GetWorld();
+			if (World.IsPtrValid())
+			{
+				TRndWorld* pWorld = &(*World);
+				TResource<TRndSector> Sector = pWorld->GetSector(Mesh.m_SectorIndex, false);
+				if (Sector.IsPtrValid())
+				{
+					TRndSector* pSector = Sector.GetPtr();
+					for (int j = 0, CountJ = pSector->GetModelCount(); j < CountJ; ++j)
+					{
+						TResource<TRndModel>& Model = pSector->GetModel(j);
+						if (!Model.IsPtrValid())
+							continue;
+
+						TRndModel* pModel = &(*Model);
+						unsigned short MeshIndex;
+						if (!pModel->GetMesh(Mesh.m_SceneMeshNameId, MeshIndex))
+							continue;
+
+						if (Mesh.m_dSubMesh.IsEmpty())
+						{
+							Mesh.m_dSubMesh.SetLength(1, 0);
+							Mesh.m_dSubMesh[0] = 0;
+						}
+
+						Mesh.m_dSubMesh[Mesh.m_dSubMesh.Length() - 1] = pModel->GetMesh(MeshIndex);
+						break;
+					}
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -263,122 +263,120 @@ void IMaterialBlendControl::ForgetMeshes() // FUNCTION: SHH 0x102ab540
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IMaterialBlendControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x102ab5a0
+{
+	TScopeTimer st_IMaterialBlendControl_Tick(__FILE__, __LINE__, "IMaterialBlendControl_Tick");
+
+	bool IsFinished = true;
+
+	TResource<TRndWorld>& World = TRndWorld::GetWorld();
+	if (!World.IsPtrValid())
+		return;
+
+	TRndWorld* pWorld = &(*World);
+
+	for (int i = 0, Count = m_dMaterialBlendMesh.Length(); i < Count; ++i)
+	{
+		TMaterialBlendMesh& Mesh = m_dMaterialBlendMesh[i];
+
+		if (!Mesh.m_IsBlending)
+			continue;
+
+		if (Mesh.m_pMesh && Mesh.m_pMesh->m_pMesh && Mesh.m_pMesh->m_pMesh->m_pModel.CanBeStreamed() && !Mesh.m_pMesh->m_pMesh->m_pModel.IsResourceValid())
+		{
+			Mesh.m_IsBlending = false;
+			continue;
+		}
+
+		if (!Mesh.m_pMesh && Mesh.m_dSubMesh.IsEmpty())
+		{
+			Mesh.m_IsBlending = false;
+			continue;
+		}
+
+		if (!Mesh.m_SceneMeshName.IsEmpty())
+		{
+			if (Mesh.m_SectorIndex == -1)
+			{
+				Mesh.m_IsBlending = false;
+				continue;
+			}
+
+			TResource<TRndSector> Sector = pWorld->GetSector(Mesh.m_SectorIndex, false);
+			if (Mesh.m_SceneMeshNameId.IsEmpty() || !Sector.IsPtrValid())
+			{
+				Mesh.m_IsBlending = false;
+				continue;
+			}
+		}
+
+		if (Mesh.m_IsBlending)
+		{
+			if (!Mesh.m_BlendingReversed)
+			{
+				Mesh.m_Timer += params.elapsed;
+				if (Mesh.m_Timer >= Mesh.m_BlendTime)
+				{
+					if (!Mesh.m_SentTrigger && Mesh.m_pTriggerWhenDone)
+					{
+						Mesh.m_SentTrigger = true;
+						SendTrigger(Mesh.m_pTriggerWhenDone, false);
+					}
+					if (!Mesh.m_HoldOnLastFrame)
+						Mesh.m_IsBlending = false;
+				}
+			}
+			else
+			{
+				Mesh.m_Timer -= params.elapsed;
+				if (Mesh.m_Timer <= 0.0f)
+				{
+					if (!Mesh.m_SentTrigger && Mesh.m_pTriggerWhenReversed)
+					{
+						Mesh.m_SentTrigger = true;
+						SendTrigger(Mesh.m_pTriggerWhenReversed, false);
+					}
+					Mesh.m_IsBlending = false;
+				}
+			}
+
+			Mesh.m_Timer = MClamp(Mesh.m_Timer, 0.0f, Mesh.m_BlendTime);
+		}
+
+		float Scale = Mesh.m_Timer / Mesh.m_BlendTime;
+
+		if (!Mesh.m_dSubMesh.IsEmpty())
+		{
+			for (int x = 0, CountX = Mesh.m_dSubMesh.Length(); x < CountX; ++x)
+			{
+				TRndRenderable* pRnd = Mesh.m_dSubMesh[x];
+				if (!pRnd)
+					continue;
+
+				pRnd->VisualHint_Lerp(Scale, TResource<TRndMaterial>::Null);
+			}
+		}
+		else
+		{
+			if (!Mesh.m_pMesh || !Mesh.m_pMesh->m_pMesh)
+				continue;
+
+			TResource<TRndModel>& pModel = Mesh.m_pMesh->m_pMesh->m_pModel;
+			if (!pModel.IsResourceValid())
+				continue;
+
+			pModel->VisualHint_Lerp(Scale, TResource<TRndMaterial>::Null);
+		}
+
+		IsFinished = false;
+	}
+
+	if (IsFinished)
+	{
+		SetManagerFlags(managerFlags & ~8);
+		ForgetMeshes();
+	}
+}
 
 
 
@@ -662,3 +660,4 @@ template void opt::UninitializedCopy(TMaterialBlendMesh*, TMaterialBlendMesh*, T
 template void opt::detail::MoveOpt(TMaterialBlendMesh*, TMaterialBlendMesh*, TMaterialBlendMesh*, opt::detail::IsPODTag<false>);
 
 // FUNCTION: SHH 0x102ae850 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMaterialBlendMesh@@@@UTMaterialBlendMesh@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x102acc70 ??_GTRndVisualHint_Lerp@@UAEPAXI@Z
