@@ -16,13 +16,13 @@ namespace
 	enum { PARTICLE_RENDER_LENS_FLARE = 1 << 2 }; // The flag's name is inferred from both lens flare paths.
 }
 
-
-
-
-
-
-
-
+#include "TInstRenderData.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndParticleGeom.h"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/Engine/eGraphics/particles/RndParticleInterface.h"
+#include "../../../Slayer/Engine/eGraphics/particles/RndParticle.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 
 void TLens_GlowElement::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION: SHH 0x1072e230
 {
@@ -84,32 +84,32 @@ TArchive& operator<<(TArchive& aArchive, TLens_ReflectElement& aElement) // FUNC
 
 
 
+void TLensGlow::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION: SHH 0x1072e580
+{
+	TArray<const char*> aTextureList;
+	TParticleSynthInterface::GetInterface()->GetLensFlareTextures(aTextureList);
+	if (aTextureList.IsEmpty())
+		aTextureList.Add("None");
+	pPropertySystem->Prop_AddDrpStr("Glow Texture", m_strGlowTxr, 0, aTextureList)->SetHelpText("Texture to use for Lens Glows")->nSlayEdPropType = 3;
+	pPropertySystem->Prop_AddFlt("Fade Distance", m_fFadeDistance, 0, 0.0f, 1e38f)->SetHelpText("Distance from the camera to begin fading the glow.");
+	pPropertySystem->Prop_AddFlt("Pull Distance", m_fPullDistance, 0, 0.0f, 1e38f)->SetHelpText("Distance to pull glow towards camera.");
+	pPropertySystem->Prop_AddGrpList_("Lens Glows", m_dGlowElements, 16, 0, __FILE__, __LINE__)->SetHelpText("List of Lens Glows")->nSlayEdPropType = 3;
+}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TLensReflect::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION: SHH 0x1072e720
+{
+	TArray<const char*> aTextureList;
+	TParticleSynthInterface::GetInterface()->GetLensFlareTextures(aTextureList);
+	if (aTextureList.IsEmpty())
+		aTextureList.Add("None");
+	pPropertySystem->Prop_AddDrpStr("Reflection Texture", m_strReflectionsTxr, 0, aTextureList)->SetHelpText("Texture to use for Lens Reflections")->nSlayEdPropType = 3;
+	pPropertySystem->Prop_AddGrpList_("Lens Reflections", m_dReflectElements, 32, 0, __FILE__, __LINE__)->SetHelpText("List of Lens Reflections")->nSlayEdPropType = 3;
+}
 
 
 
@@ -130,32 +130,32 @@ void TLensFlare_RenderOpts::Init() // FUNCTION: SHH 0x1072e850
 
 
 
+void TLensFlare_RenderOpts::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION: SHH 0x1072e980
+{
+	pPropertySystem->Prop_AddFlt("Visibility-test Time", m_fVisibilityTestTime, 0, 0.0f, 10.0f)->nSlayEdPropType = 1;
+	pPropertySystem->Prop_AddFlt("Fade IN Time", m_fFadeInTime, 0, 0.0f, 10.0f);
+	pPropertySystem->Prop_AddFlt("Fade OUT Time", m_fFadeOutTime, 0, 0.0f, 10.0f);
+	pPropertySystem->Prop_AddFlt("Fade Angle Begin", m_fViewFadeAngleBegin, 0, 0.0f, 100.0f)->nSlayEdPropType = 1;
+	pPropertySystem->Prop_AddFlt("Fade Angle End", m_fViewFadeAngleEnd, 0, 0.0f, 100.0f)->nSlayEdPropType = 1;
+	pPropertySystem->Prop_AddFlt("Fade Distance Begin", m_fDistanceFadeBegin, 0, -1e38f, 1e38f)->nSlayEdPropType = 1;
+	pPropertySystem->Prop_AddFlt("Fade Distance End", m_fDistanceFadeEnd, 0, -1e38f, 1e38f)->nSlayEdPropType = 1;
+	pPropertySystem->Prop_AddClr("Washout Color", m_rgbWashoutColor, 0);
+	pPropertySystem->Prop_AddFlt("Washout Angle", m_fWashoutAngle, 0, 0.0f, 90.0f);
+	pPropertySystem->Prop_AddFlt("Washout Max Alpha", m_fMaxWashAlpha, 0, 0.0f, 1.0f);
+	pPropertySystem->Prop_AddFlt("Distance to begin screen edge fade (%)", m_fEdgeFadeDistance, 0, 0.0f, 100.0f)->nSlayEdPropType = 1;
+	pPropertySystem->Prop_AddFlt("Bounding Sphere", m_fBoundSphere, 0, 0.0f, 10000.0f)->nSlayEdPropType = 1;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pPropertySystem->Prop_AddFlg_Begin_("Options", m_flgOptions, 0, __FILE__, __LINE__);
+	pPropertySystem->Prop_AddFlgBit("Wash-out screen when centered", m_flgOptions, 0, 2)->nSlayEdPropType = 1;
+	pPropertySystem->Prop_AddFlgBit("Fade based on angle", m_flgOptions, 0, 1)->nSlayEdPropType = 1;
+	pPropertySystem->Prop_AddFlgBit("Shrink Glow on Fade", m_flgOptions, 0, 0x10)->nSlayEdPropType = 1;
+	pPropertySystem->Prop_AddFlgBit("Occluded by Characters", m_flgOptions, 0, 4)->nSlayEdPropType = 1;
+	pPropertySystem->Prop_AddFlgBit("Occluded by Scene", m_flgOptions, 0, 8)->nSlayEdPropType = 1;
+	pPropertySystem->Prop_AddFlgBit("Glow on LENS", m_flgOptions, 0, 0x20)->nSlayEdPropType = 1;
+	pPropertySystem->Prop_AddFlgBit("Occluded by Invisible Collision", m_flgOptions, 0, 0x40)->nSlayEdPropType = 1;
+	pPropertySystem->Prop_AddFlg_End();
+}
 
 
 
@@ -185,40 +185,40 @@ TLensFlare::~TLensFlare() // FUNCTION: SHH 0x1072ee80
 	Cleanup();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TLensFlare& TLensFlare::operator=(const TLensFlare& aSrc) // FUNCTION: SHH 0x1072ef30
+{
+	m_strLensFlareName = aSrc.m_strLensFlareName;
+	m_aGlow.m_strGlowTxr = aSrc.m_aGlow.m_strGlowTxr;
+	m_aGlow.m_dGlowElements.Clear();
+	for (int ii = 0; ii < aSrc.m_aGlow.m_dGlowElements.Length(); ++ii)
+	{
+		m_aGlow.m_dGlowElements.Add(aSrc.m_aGlow.m_dGlowElements[ii]);
+	}
+	m_aReflect.m_strReflectionsTxr = aSrc.m_aReflect.m_strReflectionsTxr;
+	m_aReflect.m_dReflectElements.Clear();
+	for (int ii = 0; ii < aSrc.m_aReflect.m_dReflectElements.Length(); ++ii)
+	{
+		m_aReflect.m_dReflectElements.Add(aSrc.m_aReflect.m_dReflectElements[ii]);
+	}
+	m_flgOptions = aSrc.m_flgOptions;
+	m_aRenderOptions = aSrc.m_aRenderOptions;
+	m_hndGlowTxr = 0;
+	m_usGlowTxrCount = 1;
+	m_usGlowCount = 0;
+	m_pGlowList = 0;
+	m_hndReflectionsTxr = 0;
+	m_usReflectTxrCount = 1;
+	m_usReflectCount = 0;
+	m_pReflectionList = 0;
+	m_pReflectionGeom = 0;
+	m_pGlowGeom = 0;
+	m_aState = EOff;
+	m_tmMatrix = aSrc.m_tmMatrix;
+	m_bIsPositionDirty = true;
+	m_fFadeValue = 1.0f;
+	m_aGlowRenderType = 0;
+	return *this;
+}
 
 
 
@@ -242,6 +242,116 @@ TLensFlare::TLensFlare(const TLensFlare& aSrc) // FUNCTION: SHH 0x1072f110
 {
 	if (this != &aSrc)
 		*this = aSrc;
+}
+
+void TLensFlare::Cleanup() // FUNCTION: SHH 0x1072f200
+{
+	if (m_pGlowList)
+	{
+		TGO::ParticlePool()->FreeChain(m_pGlowList);
+		m_pGlowList = 0;
+	}
+	if (m_pReflectionList)
+	{
+		TGO::ParticlePool()->FreeChain(m_pReflectionList);
+		m_pReflectionList = 0;
+	}
+	if (m_pReflectionGeom)
+	{
+		m_pReflectionGeom->MarkForDeletion();
+		m_pReflectionGeom = 0;
+	}
+	if (m_pGlowGeom)
+	{
+		m_pGlowGeom->MarkForDeletion();
+		m_pGlowGeom = 0;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TLensFlare::PreCache() // FUNCTION: SHH 0x1072f6c0
+{
+	if (!m_aGlow.m_strGlowTxr.IsEmpty())
+	{
+		StdGetInterface()->base.pIF->pRes->PreCache(*m_aGlow.m_strGlowTxr, RESOURCETYPE_TEXTURE, 0);
+	}
+	if (!m_aReflect.m_strReflectionsTxr.IsEmpty())
+	{
+		StdGetInterface()->base.pIF->pRes->PreCache(*m_aReflect.m_strReflectionsTxr, RESOURCETYPE_TEXTURE, 0);
+	}
 }
 
 
@@ -343,149 +453,39 @@ TLensFlare::TLensFlare(const TLensFlare& aSrc) // FUNCTION: SHH 0x1072f110
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TLensFlare::CalculateTextureFrameCounts() // FUNCTION: SHH 0x1072fe60
+{
+	if (!m_aGlow.m_strGlowTxr.IsEmpty())
+	{
+		int nIndex = m_aGlow.m_strGlowTxr.InStr("_fc");
+		if (nIndex > 0)
+		{
+			nIndex += 3;
+			TString strNum("%s", *m_aGlow.m_strGlowTxr + nIndex);
+			m_usGlowTxrCount = strNum.ToInt();
+		}
+		else
+			m_usGlowTxrCount = 1;
+	}
+	else
+		m_usGlowTxrCount = 1;
+
+	if (!m_aReflect.m_strReflectionsTxr.IsEmpty())
+	{
+		int nIndex = m_aReflect.m_strReflectionsTxr.InStr("_fc");
+		if (nIndex > 0)
+		{
+			nIndex += 3;
+			const char* pszPos = *m_aReflect.m_strReflectionsTxr + nIndex;
+			TString strPos("%s", pszPos);
+			m_usReflectTxrCount = strPos.ToInt();
+		}
+		else
+			m_usReflectTxrCount = 1;
+	}
+	else
+		m_usReflectTxrCount = 1;
+}
 
 
 
@@ -946,26 +946,26 @@ void TLensFlare::GetRenderAttributes_Reflections(TParticleRenderAttributes& aRen
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TLensFlare::Render(const TMatrix4& tmCamera) // FUNCTION: SHH 0x10731650
+{
+	if (m_aState != EOff)
+	{
+		TParticleRenderAttributes aRenderAttribs;
+		if (m_fFadeValue > 0.0f)
+		{
+			if (m_pGlowList)
+			{
+				GetRenderAttributes_Glow(aRenderAttribs);
+				TParticleSynthInterface::GetInterface()->Render(m_pGlowList, aRenderAttribs, 0, tmCamera, m_tmMatrix, TRndScene::GetDefaultWorldListID(), false, false);
+			}
+			if (m_pReflectionList)
+			{
+				GetRenderAttributes_Reflections(aRenderAttribs);
+				TParticleSynthInterface::GetInterface()->Render(m_pReflectionList, aRenderAttribs, 0, tmCamera, m_tmMatrix, TRndScene::GetDefaultWorldListID(), false, false);
+			}
+		}
+	}
+}
 
 
 
@@ -1083,16 +1083,16 @@ void TLensFlare::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION: S
 
 
 
+void* TLensFlare::ResourceSerialize(TArchive& aArchive) // FUNCTION: SHH 0x10731c60
+{
+	Mem_PushCategory("Lensflare", MEMORYGROUP_PROGRAMMING);
+	TLensFlare* pDst = new TLensFlare();
+	TString strError;
 
-
-
-
-
-
-
-
-
-
+	ASSERT(pDst);
+	Mem_PopCategory("Lensflare");
+	return pDst;
+}
 
 
 
@@ -1117,15 +1117,15 @@ void TLensFlare::Setup() // FUNCTION: SHH 0x10731d90
 INSTANCE_IMPLEMENT(ILensFlare, IEntity) // FUNCTION: SHH 0x10731da0 // FUNCTION: SHH 0x10731db0 // FUNCTION: SHH 0x10731dc0 // FUNCTION: SHH 0x10731dd0 // FUNCTION: SHH 0x10731de0
 
 
-
-
-
-
-
-
-
-
-
+ILensFlare::ILensFlare() // FUNCTION: SHH 0x10731e20
+	: m_fLength(0.0f), m_nQuantity(1), m_bLockToWorld(true), m_washOutColor(1.0f, 1.0f, 1.0f, 1.0f), m_bSerializeOut(true)
+{
+	m_pLensFlare = &m_aLensFlare;
+	managerFlags |= MANAGERFLAG_UNK8;
+	managerSortOrder = 6;
+	m_renderClassify = 12;
+	m_LastTimeStamp = 0.0f;
+}
 
 
 
@@ -1214,15 +1214,15 @@ void ILensFlare::SlayEd_Init() // FUNCTION: SHH 0x10732170
 
 
 
-
-
-
-
-
-
-
-
-
+void ILensFlare::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10732180
+{
+	dList.Add(new TInstRenderDataSprite("Lensflare", 32.0f));
+	if (m_pLensFlare)
+	{
+		dList.Add(new TInstRenderDataSphere(TVector(0.0f, 0.0f, 0.0f), m_pLensFlare->GetRenderOptions().m_fBoundSphere));
+	}
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}
 
 
 
@@ -1250,19 +1250,19 @@ void ILensFlare::SlayEd_Trigger() // FUNCTION: SHH 0x107323f0
 }
 
 
+TMatrix4 ILensFlare::GetInterpolatedMatrix(int ii) // FUNCTION: SHH 0x10732400
+{
+	TMatrix4 tm(Mtx_GetWorld());
+	if (m_fLength > 0.0f && m_nQuantity > 1 && ii < m_nQuantity)
+	{
+		TVector vEnd = tm * TVector(0.0f, 0.0f, m_fLength);
+		TVector vDelta = vEnd - tm.rl;
+		vDelta *= (float)(1.0 / (float)(m_nQuantity - 1));
+		tm.rl = Mtx_GetWorld().rl + vDelta * (float)ii;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return tm;
+}
 
 
 
@@ -1338,6 +1338,30 @@ bool ILensFlare::Render_Init() // FUNCTION: SHH 0x107326a0
 
 
 	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ILensFlare::Prop_Serialize() // FUNCTION: SHH 0x10732720
+{
+	IObject::Prop_Serialize(); GetScriptDef()->Prop_AddIGrp_("LensFlare", m_aLensFlare, 0, __FILE__, __LINE__);
+	GetScriptDef()->Prop_AddFlt("Length", m_fLength, 0, 0.0f, 1e38f)->nSlayEdPropType = 1;
+	GetScriptDef()->Prop_AddInt("Copies", m_nQuantity, 0, 0, 100)->nSlayEdPropType = 1;
+	GetScriptDef()->Prop_AddBool("Lock to World", m_bLockToWorld, 0)->nSlayEdPropType = 2;
+	GetScriptDef()->Prop_AddClr("Wash Out Color", *(TRGB*)&m_washOutColor.r, 0);
+	m_washOutColor.a = 1.0f;
 }
 
 // FUNCTION: SHH 0x10733c10
@@ -1509,31 +1533,18 @@ template IInstance* TScriptDefTemplate<ILensFlare>::CreateDefaultInstance();
 
 // Remaining functions owned by this object.
 
-// STUB: SHH 0x1072e580 ?Prop_Serialize@TLensGlow@@UAEXPAUTPropertySystem@@@Z // The native property registrations and their group-list call boundaries are open.
-// STUB: SHH 0x1072e720 ?Prop_Serialize@TLensReflect@@UAEXPAUTPropertySystem@@@Z // The native property registrations and their group-list call boundaries are open.
-// STUB: SHH 0x1072e980 ?Prop_Serialize@TLensFlare_RenderOpts@@UAEXPAUTPropertySystem@@@Z // The native property registrations and their group-list call boundaries are open.
-// STUB: SHH 0x1072ef30 ??4TLensFlare@@QAEAAU0@ABU0@@Z // The native lens-flare renderer or editor body has not been reconstructed.
-// STUB: SHH 0x1072f200 ?Cleanup@TLensFlare@@QAEXXZ // The native lens-flare renderer or editor body has not been reconstructed.
 // STUB: SHH 0x1072f2d0 ?Init@TLensFlare@@QAE_NXZ // The native lens-flare renderer or editor body has not been reconstructed.
-// STUB: SHH 0x1072f6c0 ?PreCache@TLensFlare@@QAEXXZ // The native lens-flare renderer or editor body has not been reconstructed.
 // STUB: SHH 0x1072f830 ?Init_LensFlare@TLensFlare@@QAE_NXZ // The native lens-flare renderer or editor body has not been reconstructed.
 // STUB: SHH 0x1072fad0 ?Init_PoolProperties@TLensFlare@@QAE_NXZ // The native lens-flare renderer or editor body has not been reconstructed.
-// STUB: SHH 0x1072fe60 ?CalculateTextureFrameCounts@TLensFlare@@QAEXXZ // The native lens-flare renderer or editor body has not been reconstructed.
 // STUB: SHH 0x10730080 ?Apply_ScreenEdgeFade@TLensFlare@@QAE_NXZ // The native lens-flare renderer or editor body has not been reconstructed.
 // STUB: SHH 0x10730400 ?UpdateLens@TLensFlare@@QAEXMABUTMatrix4@@@Z // The native lens-flare renderer or editor body has not been reconstructed.
 
 
-// STUB: SHH 0x10731650 ?Render@TLensFlare@@QAEXABUTMatrix4@@@Z // The native lens-flare renderer or editor body has not been reconstructed.
 // STUB: SHH 0x107317a0 ?Render@TLensFlare@@QAEXABUTMatrix4@@ABUTRGBA@@@Z // The native lens-flare renderer or editor body has not been reconstructed.
-// STUB: SHH 0x10731c60 ?ResourceSerialize@TLensFlare@@SAPAXAAUTArchive@@@Z // The native lens-flare renderer or editor body has not been reconstructed.
-// STUB: SHH 0x10731e20 ??0ILensFlare@@QAE@XZ // The native lens-flare renderer or editor body has not been reconstructed.
-// STUB: SHH 0x10732180 ?SlayEd_QueryDrawInfo@ILensFlare@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z // The native editor render-data constructor or caller has not been reconstructed.
-// STUB: SHH 0x10732400 ?GetInterpolatedMatrix@ILensFlare@@QAE?AUTMatrix4@@H@Z // The native lens-flare renderer or editor body has not been reconstructed.
 
-// STUB: SHH 0x10732720 ?Prop_Serialize@ILensFlare@@UAEXXZ // The native property registrations and their group-list call boundaries are open.
-// STUB: SHH 0x10733d30 ??4TLensFlare_RenderOpts@@QAEAAU0@ABU0@@Z // The native definition or the caller that emits it is still open.
+// FUNCTION: SHH 0x10733d30 ??4TLensFlare_RenderOpts@@QAEAAU0@ABU0@@Z
 // STUB: SHH 0x10733e70 ?SetElementCount@TRndImmStream@@QAEXG@Z // The particle or immediate-stream implementation is needed to recover this renderer operation.
-// STUB: SHH 0x10733f50 ??0TParticleRenderAttributes@@QAE@XZ // The inline constructor is defined in RndParticle.h. The render caller that emits it remains open.
+// FUNCTION: SHH 0x10733f50 ??0TParticleRenderAttributes@@QAE@XZ
 // FUNCTION: SHH 0x10734220 ?GetIndex@?$TParticlePool@UTFXParticleBasic@@@@QAEHPAUTFXParticleBasic@@@Z
 // FUNCTION: SHH 0x107342b0 ?Allocate@?$TParticlePool@UTFXParticleBasic@@@@QAEPAUTFXParticleBasic@@XZ
 // FUNCTION: SHH 0x10734390 ?FreeChain@?$TParticlePool@UTFXParticleBasic@@@@QAEXPAUTFXParticleBasic@@@Z
