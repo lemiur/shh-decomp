@@ -34,12 +34,12 @@
 #include "InstanceManager.h"
 #include "IStreamedCinematicManager.h"
 #include "IRumbleRecorder.h"
+#include "CharacterInventory.h"
 
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-
 
 
 
@@ -2570,6 +2570,57 @@ bool TConsoleCommandStartSequenceEditor::Execute(const TArray<TString>& dArgs) /
 	TInGameSequenceEditor::Instance()->ExecuteConsoleCommand();
 	return true;
 }
+
+bool TConsoleCommandAddAmmoToWeapon::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10155030
+{
+	TString realWeaponName;
+	realWeaponName.Empty();
+	if (dArgs.Length() < 2 || !dArgs[1].IsInt())
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Usage: AddAmmoToWeapon <ammo amount> [weapon name]"));
+		return true;
+	}
+
+	int nAmmo = dArgs[1].ToInt();
+	if (dArgs.Length() > 2)
+		realWeaponName = dArgs[2];
+
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pPlayer)
+		return false;
+
+	if (realWeaponName.IsEmpty() && pPlayer->Inventory()->HeldItem())
+		realWeaponName = pPlayer->Inventory()->HeldItem()->GetName();
+	else if (realWeaponName.IsEmpty())
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Usage: AddAmmoToWeapon <ammo amount> [weapon name]"));
+		IStandard->base.pIF->lpConsole->printf(TString("No Weapon specified and no in hand weapon"));
+		return true;
+	}
+
+	IWeapon* pWeapon = rtti_cast<IWeapon>(pPlayer->Inventory()->FindByName(realWeaponName));
+	if (pWeapon)
+	{
+		pWeapon->Weapon_AddAmmo(nAmmo);
+		return true;
+	}
+	else
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Usage: AddAmmoToWeapon <ammo amount> [weapon name]"));
+		IStandard->base.pIF->lpConsole->printf(TString("No Weapon with the specified name"));
+	}
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
 #include "StdHashString.h"
 #include "StdDynArray.hpp"
 #include "StdContainerManager.h"
