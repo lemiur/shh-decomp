@@ -34,6 +34,7 @@ struct TXMLBoneGroup
 	TXMLBoneGroup(const TXMLBoneGroup& other);
 	TXMLBoneGroup& operator=(const TXMLBoneGroup& other);
 	bool operator==(const TXMLBoneGroup& other) const { return m_name == other.m_name; }
+	bool operator!=(const TXMLBoneGroup& other) const { return m_name != other.m_name; }
 	virtual const char* XML_GetInstName() const { return "\"BoneGroup\""; } // FUNCTION: SHH 0x10faeb10
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	void GetName(TString& name) const;
@@ -42,6 +43,7 @@ struct TXMLBoneGroup
 	void GetHierarchicalBoneNames(TArray<TString>& names) const;
 	void GetExcludedHierarchicalBoneNames(TArray<TString>& names) const;
 	void GetBoneGroupRefNames(TArray<TString>& names) const;
+	const TArray<TXMLIDSRef>& GetBoneGroupRefs() const { return m_boneGroupRefs; }
 	const TIDString& GetName() const { return m_name; }
 
 	TArray<TXMLIDSRef> m_bones;
@@ -83,6 +85,10 @@ struct TBoneInstance
 	TIDString m_name;
 	int m_index;
 
+	const TIDString& GetName() const { return m_name; }
+	int GetIndex() const { return m_index; }
+	void SetIndex(int index) { m_index = index; }
+
 	bool operator==(const TBoneInstance& other) const { return m_name == other.m_name && m_index == other.m_index; }
 	bool operator!=(const TBoneInstance& other) const { return !(*this == other); }
 };
@@ -105,7 +111,7 @@ struct TCBoneAnimTarget;
 
 struct TBoneGroupInstance
 {
-	TBoneGroupInstance(int skeletonData, HavokAnimationAPI::THavokSkeletonData* skeleton, int boneGroup);
+	TBoneGroupInstance(int boneGroup, HavokAnimationAPI::THavokSkeletonData* skeleton, int skeletonData);
 	TBoneGroupInstance(const TBoneGroupInstance& other);
 	virtual ~TBoneGroupInstance();
 protected:
@@ -113,7 +119,7 @@ protected:
 public:
 	virtual bool Init();
 	virtual bool FinishInit();
-	virtual bool InitComplete() const { return m_dReferences.Length() == 0; } // FUNCTION: SHH 0x10faeb50
+	virtual bool InitComplete() const { return m_dUnfinishedGroups.Length() == 0; } // FUNCTION: SHH 0x10faeb50
 protected:
 	virtual void ResolveReference(const TBoneGroupInstance* group);
 	void CreateTCBoneAnimTarget();
@@ -122,6 +128,7 @@ protected:
 public:
 	TBoneGroupInstance& operator=(const TBoneGroupInstance& other);
 	int GetBoneIndex(const TIDString& name) const;
+	void GetBoneIndices(TArray<int>& indices) const;
 	const int GetBoneHandle(const TIDString& name) const;
 	const TIDString& GetName() const;
 	const HavokAnimationAPI::THavokSkeletonData* GetSkeleton() const { return m_pSkeleton; }
@@ -129,15 +136,16 @@ public:
 	void RemoveReferences();
 	void CleanupLevelData();
 	const TCBoneAnimTarget& GetTCBoneAnimTarget() const;
+	TArray<TBoneInstance>& GetBoneInstances();
 protected:
 	int m_iSkeletonData;
 	int m_iBoneGroup;
 	TArray<TBoneInstance> m_dBones;
-	TArray<TBoneGroupInstance*> m_dReferences;
+	TArray<TBoneGroupInstance*> m_dUnfinishedGroups;
 	TArray<TIDString> m_dExcludedBones;
-	TCBoneAnimTarget* m_pBoneAnimTarget;
+	TCBoneAnimTarget* m_pAnimTarget;
 	HavokAnimationAPI::THavokSkeletonData* m_pSkeleton;
-	bool m_bUseSkeletonBones;
+	bool m_bBonesFound;
 };
 
 struct TBoneGroupManager
@@ -157,6 +165,7 @@ struct TBoneGroupManager
 	void GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo);
 	void AddBoneGroupSkeletonData(const TXMLBoneGroupSkeletonData& skeletonData);
 	const int GetBoneGroupSkeletonDataHandle(const TIDString& name) const;
+	const int GetBoneGroupSkeletonDataHandle(const TString& name) const { return GetBoneGroupSkeletonDataHandle(TIDString(name)); }
 	const int GetBoneGroupInstanceHandle(const TIDString& name, const HavokAnimationAPI::THavokSkeletonData* skeleton) const;
 	const int RegisterBoneGroupInstance(const TIDString& name, HavokAnimationAPI::THavokSkeletonData* skeleton, const TString& skeletonName);
 	void GetAttachedBoneGroupInstances(HavokAnimationAPI::THavokSkeletonData* skeleton, TArray<int>& indices);
@@ -173,7 +182,7 @@ protected:
 	static TBoneGroupManager* ms_pInstance;
 
 	TArray<TXMLBoneGroupSkeletonData> m_dBoneGroupSkeletonData;
-	TArray<TBoneGroupInstance*> m_dInstances;
+	TArray<TBoneGroupInstance*> m_dBoneGroupInstances;
 	TArray<TBoneGroupInstance*> m_dLevelInstances;
 };
 

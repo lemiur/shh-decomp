@@ -108,8 +108,8 @@ THashAllocator<TBoneAnimRef>* m_pNodes;
 THashString<TBoneAnimPackageRef*, 37>* h_Packages;
 // GLOBAL: SHH 0x11dfc730
 TArray<TBoneAnimPackageRef*> m_dPackages;
-
-
+#include "StdTimer.h"
+#include "../../StdGlobal/EGInterface.h"
 namespace TAnimationAPI
 {
 void L_BuildRefs(const char* pDirectory, const char* pPackageName, const char* pAnimName, void*) // FUNCTION: SHH 0x10fd0140
@@ -165,6 +165,42 @@ const char* Resource_StatSkel(void* pData, int, int iter, char* output) // FUNCT
 	}
 }
 
+const char* Resource_StatAnim(void* pData, int bytes, int iter, char* output) // FUNCTION: SHH 0x10fd0420
+{
+	struct TInline
+	{
+		static int GetTotalAnimationTrackCount(HavokAnimationAPI::THavokAnimData* pAnim) // STUB: SHH 0x10fd0500 // Matches once THavokAnimData::GetHKAnimation is inline in HavokAnimationAPI.h; that move loses the out-of-line copy HavokAnimationAPI.obj emits until Skel_GetOriginTransformForAnimInModelSpace is written.
+		{
+			int total = 0;
+			int numAnimations = pAnim->GetNumAnimations();
+			for (int i = 0; i < numAnimations; ++i)
+			{
+				total += pAnim->GetHKAnimation(i)->m_numberOfTracks;
+			}
+			return total;
+		}
+	};
+	HavokAnimationAPI::THavokAnimData* pAnim = static_cast<HavokAnimationAPI::THavokAnimData*>(pData);
+	switch (iter)
+	{
+	case 1:
+		sprintf(output, "%d", TInline::GetTotalAnimationTrackCount(pAnim));
+		return "BoneCount";
+	case 2:
+		sprintf(output, "%.2f", pAnim->GetAnimationLength());
+		return "Duration";
+	case 3:
+	{
+		int numTracks = TInline::GetTotalAnimationTrackCount(pAnim);
+		float length = pAnim->GetAnimationLength();
+		int bytesPerBonePerSec = (int)((float)bytes / (float)numTracks / length);
+		sprintf(output, "%d", bytesPerBonePerSec);
+		return "Bytes/Bones/Sec";
+	}
+	default:
+		return 0;
+	}
+}
 void Resource_InitSkel(void*) // FUNCTION: SHH 0x10fd0580
 {
 }
@@ -287,59 +323,23 @@ void Resource_UnloadAnim(void* pData) // FUNCTION: SHH 0x10fd0620
 
 
 
+void LoadAnimations(const TArray<const char*>& packages, const TArray<const char*>& animNames, const TArray<bool>* pAnimNamesInUse, TArray<TResource<HavokAnimationAPI::THavokAnimData> >& handles, TArray<const char*>& noMatchesOut, bool) // STUB: SHH 0x10fd0640 // Open. Body and calls agree; retail orders the TIDString reference temporary and the second resource-manager temporary the other way round.
+{
+	TTimerManager::PushTimer(__FILE__, __LINE__, "GetAnims");
+	Mem_PushCategory("BoneAnims", MEMORYGROUP_SCRIPT_ANIMATION);
+	for (int i = 0; i < animNames.Length(); ++i)
+	{
+		TResource<HavokAnimationAPI::THavokAnimData> handle;
+		handle.m_pResBase = IStandard->base.pIF->Res()->GetResource(TIDString(animNames[i]), RESOURCETYPE_SKELETON_ANIM);
+		IStandard->base.pIF->Res()->Lock(handle.m_pResBase, 0);
+		handles.Add(handle);
+		if (!handle.IsPtrValid())
+			noMatchesOut.Add(animNames.At(i));
+	}
+	Mem_PopCategory("BoneAnims");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 
