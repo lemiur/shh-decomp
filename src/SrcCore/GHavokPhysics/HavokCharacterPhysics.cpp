@@ -233,7 +233,7 @@ unsigned int physics::TBoundShapeSetupData::GetFlags() const // STUB: SHH 0x10f6
 
 }
 
-void physics::TBoundShapeSetupData::RemoveShapeReference() // STUB: SHH 0x10f6e2e0
+void physics::TBoundShapeSetupData::RemoveShapeReference() // FUNCTION: SHH 0x10f6e2e0
 {
 	if (!m_pShape)
 		return;
@@ -379,7 +379,7 @@ void physics::TBoundTransform::UpdateTransformShape() // STUB: SHH 0x10f6f190
 
 }
 
-void physics::TBoundTransform::RemoveBoundTransform() // STUB: SHH 0x10f6f390
+void physics::TBoundTransform::RemoveBoundTransform() // FUNCTION: SHH 0x10f6f390
 {
 	if (m_pBoundShape)
 	{
@@ -654,7 +654,7 @@ void physics::TBoundShapeManager::RemoveAllBounds() // FUNCTION: SHH 0x10f702a0
 
 }
 
-void physics::TBoundShapeManager::UpdatePhantomShape() // STUB: SHH 0x10f70300
+void physics::TBoundShapeManager::UpdatePhantomShape() // FUNCTION: SHH 0x10f70300
 {
 	if (m_pPhantom)
 	{
@@ -674,7 +674,7 @@ void physics::TBoundShapeManager::UpdatePhantomShape() // STUB: SHH 0x10f70300
 
 }
 
-void physics::TBoundShapeManager::DestroyPhantom() // STUB: SHH 0x10f70360
+void physics::TBoundShapeManager::DestroyPhantom() // FUNCTION: SHH 0x10f70360
 {
 	if (m_pPhantom)
 	{

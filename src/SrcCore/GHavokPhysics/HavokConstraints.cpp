@@ -336,7 +336,7 @@ TConstraint::TConstraint(TRigidBody* body1, TRigidBody* body2, hkpConstraintData
 }
 
 
-TConstraint::~TConstraint() // STUB: SHH 0x10f85900 // Retail reserves additional stack space around constraint teardown.
+TConstraint::~TConstraint() // FUNCTION: SHH 0x10f85900
 {
 	Disable();
 	if (m_data)
