@@ -92,7 +92,7 @@ protected:
 	TRndConvexHull m_sunSweep;
 	TResource<TRndTexture> m_pLightmap;
 	TResource<TRndModel> m_resource;
-	friend struct TRndShadowMapAgent;
+	friend struct TRndShadowMapAgent; friend struct TRndProcGeometryAgent;
 	TRndModel(const TRndModel&);
 
 public:
@@ -144,7 +144,7 @@ public:
 	TRndGeometry* FindGeometryStaringAtIndexLocation(unsigned int indexLocation);
 	unsigned char* ConvertIndexBufferFromTriStripToTriList(unsigned char* pOriginalIndexBufferData, unsigned int numOriginalIndices, bool index16, unsigned int& convertedLength);
 	static void SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos);
-	void SkinCapsules();
+	void SkinCapsules(); bool HasCapsules() const { return m_pCapsules != 0; }
 	void RenderMeshLink(unsigned short base, unsigned short& linkTo);
 	void RenderMeshUnlink(unsigned short base, unsigned short& linkTo);
 	void RenderMeshUnlinkAll();
