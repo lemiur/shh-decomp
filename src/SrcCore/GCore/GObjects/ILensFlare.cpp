@@ -9,13 +9,13 @@
 const unsigned int RENDEROPT_VIEW_ANGLE_FADE = 1;
 const double DEGREES_TO_RADIANS = 0.017453292f;
 // include: c:\slayer\PC
-
-
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
+#include "../../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
 namespace
 {
 	enum { PARTICLE_RENDER_LENS_FLARE = 1 << 2 }; // The flag's name is inferred from both lens flare paths.
 }
-
+#include "../../../Slayer/Engine/eGraphics/material/RndMaterial_Particle.h"
 #include "TInstRenderData.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndParticleGeom.h"
 #include "../../../Slayer/StdGlobal/StdGlobalResource.h"
@@ -267,50 +267,49 @@ void TLensFlare::Cleanup() // FUNCTION: SHH 0x1072f200
 		m_pGlowGeom = 0;
 	}
 }
+bool TLensFlare::Init() // FUNCTION: SHH 0x1072f2d0
+{
+	if (!m_aGlow.m_strGlowTxr.IsEmpty())
+	{
+		m_hndGlowTxr = TParticleSynthInterface::GetInterface()->Texture_Precache(*m_aGlow.m_strGlowTxr, true);
+		if (!m_hndGlowTxr.IsPtrValid())
+		{
+			Warning(WARNING_FXArt, TString("Failed to load lens glow texture: %s", *m_aGlow.m_strGlowTxr));
+		}
+	}
 
+	if (!m_aReflect.m_strReflectionsTxr.IsEmpty())
+	{
+		m_hndReflectionsTxr = TParticleSynthInterface::GetInterface()->Texture_Precache(*m_aReflect.m_strReflectionsTxr, true);
+		if (!m_hndReflectionsTxr.IsPtrValid())
+		{
+			Warning(WARNING_FXArt, TString("Failed to load lens glow texture: %s", *m_aReflect.m_strReflectionsTxr));
+		}
+	}
 
+	Init_LensFlare();
+	m_uCollisionTestFlags = 0;
+	if (m_aRenderOptions.m_flgOptions & 4)
+	{
+		m_uCollisionTestFlags |= 0x60;
+	}
+	if (m_aRenderOptions.m_flgOptions & 8)
+	{
+		m_uCollisionTestFlags |= 0x6001c;
+	}
+	if (m_aRenderOptions.m_flgOptions & 0x10)
+	{
+		m_aGlowRenderType = 1;
+	}
+	else
+	{
+		m_aGlowRenderType = 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_fFadeAngleInv = 1.0 / (m_aRenderOptions.m_fViewFadeAngleEnd * DEGREES_TO_RADIANS - m_aRenderOptions.m_fViewFadeAngleBegin * DEGREES_TO_RADIANS);
+	m_fTimeToCheckVisibility = TGO::Rand(m_aRenderOptions.m_fVisibilityTestTime);
+	return true;
+}
 
 
 
@@ -354,79 +353,79 @@ void TLensFlare::PreCache() // FUNCTION: SHH 0x1072f6c0
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TLensFlare::Init_LensFlare() // FUNCTION: SHH 0x1072f830
+{
+	if (!ILensFlare::Init_Pool(m_pGlowList, m_aGlow.m_dGlowElements.Length()))
+		Warning(WARNING_Programming, TString("Could not create requested Lens-Glows particle pool."));
+
+	if (!ILensFlare::Init_Pool(m_pReflectionList, m_aReflect.m_dReflectElements.Length()))
+		Warning(WARNING_Programming, TString("Could not create requested Lens-Reflections particle pool."));
+
+	m_aRenderOptions.Init();
+	TResource<TRndMaterial> pMaterial = TRndMaterial_Particle::GetMaterial(RND_MATERIAL_PARTICLE_BILLBOARD, RND_PARTICLE_DEPTH_ENABLED, RND_PARTICLE_BLEND_AVERAGE, RND_PARTICLE_SHADER_NORMAL);
+	m_pGlowGeom = TRndParticleGeom::Create(pMaterial, false, true);
+	m_pGlowGeom->SetParticleCount(m_aGlow.m_dGlowElements.Length());
+	m_pReflectionGeom = TRndParticleGeom::Create(pMaterial, false, true);
+	m_pReflectionGeom->SetParticleCount(m_aReflect.m_dReflectElements.Length());
+	Init_PoolProperties();
+	CalculateTextureFrameCounts();
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TLensFlare::Init_PoolProperties() // FUNCTION: SHH 0x1072fad0
+{
+	const float finvSpinConv = 65535.0f / 360.0f;
+	TFXParticleBasic* pGlow = m_pGlowList;
+	int nCountGlow = m_aGlow.m_dGlowElements.Length();
+	TFXParticleBasic* pReflection = m_pReflectionList;
+	int nCountRefl = m_aReflect.m_dReflectElements.Length();
+	CountElements();
+	if (nCountGlow != m_usGlowCount)
+		Log("TLensFlare glow count != requested glows! - DAM");
+	if (nCountRefl != m_usReflectCount)
+		Log("TLensFlare reflections count != requested particles! - DAM");
+
+	for (int ii = 0; pGlow != 0; ++ii)
+	{
+		pGlow->wsRotation = (unsigned short)(m_aGlow.m_dGlowElements[ii].m_fAngle * finvSpinConv);
+		pGlow->wsAspect = m_aGlow.m_dGlowElements[ii].m_fAspect;
+		pGlow->wsColor.Set(m_aGlow.m_dGlowElements[ii].m_rgbTint);
+		pGlow->wsColor.a = (unsigned char)(m_aGlow.m_dGlowElements[ii].m_fAlpha * 255.0);
+		pGlow->wsFrame = (unsigned char)m_aGlow.m_dGlowElements[ii].m_nFrame;
+		pGlow->wsSize = m_aGlow.m_dGlowElements[ii].m_fSize;
+		pGlow->wsPt.Set(0.0f, 0.0f, 0.0f);
+		pGlow->wsLifetime = m_fTimeToCheckVisibility;
+		pGlow->wsAge = 0.0f;
+		pGlow->wsColorStart = 0;
+		pGlow = pGlow->Next();
+	}
+	for (int ii = 0; pReflection != 0; ++ii)
+	{
+		pReflection->wsRotation = (unsigned short)(m_aReflect.m_dReflectElements[ii].m_fAngle * finvSpinConv);
+		pReflection->wsAspect = m_aReflect.m_dReflectElements[ii].m_fAspect;
+		pReflection->wsColor.Set(m_aReflect.m_dReflectElements[ii].m_rgbTint);
+		pReflection->wsColor.a = (unsigned char)(m_aReflect.m_dReflectElements[ii].m_fAlpha * 255.0);
+		pReflection->wsFrame = (unsigned char)m_aReflect.m_dReflectElements[ii].m_nFrame;
+		pReflection->wsSize = m_aReflect.m_dReflectElements[ii].m_fSize;
+		pReflection->wsPt.Set(0.0f, 0.0f, 0.0f);
+		pReflection = pReflection->Next();
+	}
+	return true;
+}
 
 
 
@@ -513,53 +512,52 @@ void TLensFlare::CalculateOffsets() // FUNCTION: SHH 0x10730070
 
 
 
+bool TLensFlare::Apply_ScreenEdgeFade() // FUNCTION: SHH 0x10730080
+{
+	m_fFadeValue = 1.0f;
 
+	if (m_aRenderOptions.m_fEdgeFadeDistance >= 0.0f)
+	{
+		TVector2 vScreenCoord;
+		if (!TGO::WorldToScreen(vScreenCoord, m_tmMatrix.rl, false))
+		{
+			return false;
+		}
+		else
+		{
+			float fWidth = 0.0f;
+			float fHeight = 0.0f;
+			TRndDeviceManager::GetDisplayResolution(fWidth, fHeight, 0);
+			float fWidthSpace = fWidth * (m_aRenderOptions.m_fEdgeFadeDistance * 0.01f);
+			float fHeightSpace = fHeight * (m_aRenderOptions.m_fEdgeFadeDistance * 0.01f);
 
+			ASSERTMSG((fWidthSpace != 0.0f), TString("WidthSpace is ZERO!!  Divide by 0.0f.  -DAM"));
+			ASSERTMSG((fHeightSpace != 0.0f), TString("HeightSpace is ZERO!!  Divide by 0.0f.  -DAM"));
 
+			if (vScreenCoord.x < fWidthSpace)
+			{
+				m_fFadeValue = vScreenCoord.x / fWidthSpace;
+			}
+			else if (vScreenCoord.x > (fWidth - fWidthSpace))
+			{
+				m_fFadeValue = (fWidthSpace - (vScreenCoord.x - (fWidth - fWidthSpace))) / fWidthSpace;
+			}
 
+			if (vScreenCoord.y < fHeightSpace)
+			{
+				m_fFadeValue = vScreenCoord.y / fHeightSpace;
+			}
+			else if (vScreenCoord.y > (fHeight - fHeightSpace))
+			{
+				m_fFadeValue = (fHeightSpace - (vScreenCoord.y - (fHeight - fHeightSpace))) / fHeightSpace;
+			}
 
+			return true;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return TGO::InViewFrustum(m_tmMatrix.rl, m_aRenderOptions.m_fBoundSphere);
+}
 
 
 
@@ -967,49 +965,51 @@ void TLensFlare::Render(const TMatrix4& tmCamera) // FUNCTION: SHH 0x10731650
 	}
 }
 
+void TLensFlare::Render(const TMatrix4& tmCamera, const TRGBA& washOutColor) // FUNCTION: SHH 0x107317a0
+{
+	if (m_aState != EOff)
+	{
+		TParticleRenderAttributes aRenderAttribs;
+		if (m_fFadeValue > 0.0f)
+		{
+			TVector cameraToLight = m_tmMatrix.rl - tmCamera.rl;
+			cameraToLight.Normalize();
+			float fDotCameraLight = tmCamera.rz ^ cameraToLight;
+			if (fDotCameraLight >= 0.0f)
+			{
+				if (m_pGlowList)
+				{
+					GetRenderAttributes_Glow(aRenderAttribs);
+					TParticleSynthInterface::GetInterface()->Render(m_pGlowList, aRenderAttribs, 0, tmCamera, m_tmMatrix, TRndScene::GetDefaultWorldListID(), false, false);
+				}
+				if (m_pReflectionList)
+				{
+					GetRenderAttributes_Reflections(aRenderAttribs);
+					TParticleSynthInterface::GetInterface()->Render(m_pReflectionList, aRenderAttribs, 0, tmCamera, m_tmMatrix, TRndScene::GetDefaultWorldListID(), false, false);
+				}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				if (m_aRenderOptions.m_flgOptions & 2)
+				{
+					float angleToLight = MACos(fDotCameraLight) * 57.29578f;
+					TRGBA rgbaWashout(m_aRenderOptions.m_rgbWashoutColor);
+					float fDot = (-m_tmMatrix.rz) ^ tmCamera.rz;
+					if (fDot >= 0.0f)
+					{
+						float angle = MACos(fDot) * 57.29578f + angleToLight;
+						if (angle < m_aRenderOptions.m_fWashoutAngle)
+						{
+							rgbaWashout.a = (m_aRenderOptions.m_fWashoutAngle - angle) / m_aRenderOptions.m_fWashoutAngle;
+							rgbaWashout.a = rgbaWashout.a * rgbaWashout.a;
+							if (rgbaWashout.a > m_aRenderOptions.m_fMaxWashAlpha)
+								rgbaWashout.a = m_aRenderOptions.m_fMaxWashAlpha;
+							TRnd2DPrim::FullScreenRectangle(TColor(rgbaWashout), true, 0.0f, false, TRndScene::GetDefaultUI2DListID());
+						}
+					}
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -1533,17 +1533,13 @@ template IInstance* TScriptDefTemplate<ILensFlare>::CreateDefaultInstance();
 
 // Remaining functions owned by this object.
 
-// STUB: SHH 0x1072f2d0 ?Init@TLensFlare@@QAE_NXZ // The native lens-flare renderer or editor body has not been reconstructed.
-// STUB: SHH 0x1072f830 ?Init_LensFlare@TLensFlare@@QAE_NXZ // The native lens-flare renderer or editor body has not been reconstructed.
-// STUB: SHH 0x1072fad0 ?Init_PoolProperties@TLensFlare@@QAE_NXZ // The native lens-flare renderer or editor body has not been reconstructed.
-// STUB: SHH 0x10730080 ?Apply_ScreenEdgeFade@TLensFlare@@QAE_NXZ // The native lens-flare renderer or editor body has not been reconstructed.
 // STUB: SHH 0x10730400 ?UpdateLens@TLensFlare@@QAEXMABUTMatrix4@@@Z // The native lens-flare renderer or editor body has not been reconstructed.
 
 
-// STUB: SHH 0x107317a0 ?Render@TLensFlare@@QAEXABUTMatrix4@@ABUTRGBA@@@Z // The native lens-flare renderer or editor body has not been reconstructed.
+
 
 // FUNCTION: SHH 0x10733d30 ??4TLensFlare_RenderOpts@@QAEAAU0@ABU0@@Z
-// STUB: SHH 0x10733e70 ?SetElementCount@TRndImmStream@@QAEXG@Z // The particle or immediate-stream implementation is needed to recover this renderer operation.
+// FUNCTION: SHH 0x10733e70 ?SetElementCount@TRndImmStream@@QAEXG@Z
 // FUNCTION: SHH 0x10733f50 ??0TParticleRenderAttributes@@QAE@XZ
 // FUNCTION: SHH 0x10734220 ?GetIndex@?$TParticlePool@UTFXParticleBasic@@@@QAEHPAUTFXParticleBasic@@@Z
 // FUNCTION: SHH 0x107342b0 ?Allocate@?$TParticlePool@UTFXParticleBasic@@@@QAEPAUTFXParticleBasic@@XZ
