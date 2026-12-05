@@ -6,39 +6,39 @@
 #include "HavokWorld.h"
 using namespace physics;
 // include: c:\slayer\pc\srccore\ghavokphysics
+#include "../../Slayer/Tools/HavokTools/HavokFactory.h"
+#include "../../Slayer/Tools/HavokTools/HavokStandard.h"
+#include "../GCore/GObjects/IObject.h"
+#include "HavokCollisionSystem.h"
+#include "StdDynArray.hpp"
+TRigidBody* physics::GetRigidBody(IObject* object) // FUNCTION: SHH 0x10f82cd0
+{
+	if (object && object->m_physicsRep)
+	{
+		const TArray<TRigidBody*>& bodies = object->m_physicsRep->GetRigidBodies();
+		if (!bodies.IsEmpty())
+			return bodies[0];
+	}
+	return TPhysicsManager::Instance()->GetWorld()->GetRigidBodies()[0];
+}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TConstraint* physics::constraints::CreateBallAndSocket(TRigidBody* ra, TRigidBody* rb, const TMatrix4& transformA, const TMatrix4& transformB, const TVector& pivot) // FUNCTION: SHH 0x10f82d80
+{
+	ASSERTMSG(ra && rb, TString("Could not create constraint: Rigid bodies not found."));
+	if (ra && rb)
+	{
+		hkpBallAndSocketConstraintData* data = factory::InstantiateHavokClass<hkpBallAndSocketConstraintData>();
+		data->setInWorldSpace(ToHavokTransform(transformA), ToHavokTransform(transformB), ToHavokVector(pivot));
+		TConstraint* constraint = new TConstraint(ra, rb, data);
+		ra->AddConstraint(constraint);
+		rb->AddConstraint(constraint);
+		return constraint;
+	}
+	return 0;
+}
 TConstraint* physics::constraints::CreateBallAndSocket(IObject* bodyA, IObject* bodyB, const TMatrix4& transformA, const TMatrix4& transformB, const TVector& pivot) // FUNCTION: SHH 0x10f82fc0
 {
 	TRigidBody* ra = GetRigidBody(bodyA);
@@ -53,34 +53,34 @@ TConstraint* physics::constraints::CreateHinge(IObject* bodyA, IObject* bodyB, c
 	return CreateHinge(ra, rb, transformA, transformB, pivot, axis, breakThreshold);
 }
 
+TConstraint* physics::constraints::CreateHinge(TRigidBody* ra, TRigidBody* rb, const TMatrix4& transformA, const TMatrix4& transformB, const TVector& pivot, const TVector& axis, float breakThreshold) // FUNCTION: SHH 0x10f83060
+{
+	ASSERTMSG(ra && rb, TString("Could not create hinge constraint: Rigid bodies not found."));
+	if (ra && rb)
+	{
+		hkpHingeConstraintData* hinge = factory::InstantiateHavokClass<hkpHingeConstraintData>();
+		hkVector4 hingeAxis(axis.x, axis.y, axis.z, 0.0f);
+		hingeAxis.normalize3();
+		hinge->setInWorldSpace(ToHavokTransform(transformA), ToHavokTransform(transformB), ToHavokVector(pivot), hingeAxis);
 
+		TConstraint* constraint = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (breakThreshold > 0.0f)
+		{
+			hkpBreakableConstraintData* breakable = factory::InstantiateHavokClass<hkpBreakableConstraintData>(hinge);
+			breakable->setThreshold(ToHavokUnits(breakThreshold));
+			breakable->setRemoveWhenBroken(false);
+			hinge->removeReference();
+			constraint = new TConstraint(ra, rb, breakable);
+		}
+		else
+			constraint = new TConstraint(ra, rb, hinge);
+		ra->AddConstraint(constraint);
+		rb->AddConstraint(constraint);
+		return constraint;
+	}
+	return 0;
+}
 
 
 
@@ -148,20 +148,20 @@ TConstraint* physics::constraints::CreateStiffSpring(IObject* bodyA, IObject* bo
 	return CreateStiffSpring(ra, rb, transformA, transformB, pivotA, pivotB);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TConstraint* physics::constraints::CreateStiffSpring(TRigidBody* ra, TRigidBody* rb, const TMatrix4& transformA, const TMatrix4& transformB, const TVector& pivotA, const TVector& pivotB) // FUNCTION: SHH 0x10f83a20
+{
+	ASSERTMSG(ra && rb, TString("Could not create stiff spring constraint: Rigid bodies not found."));
+	if (ra && rb)
+	{
+		hkpStiffSpringConstraintData* spring = factory::InstantiateHavokClass<hkpStiffSpringConstraintData>();
+		spring->setInWorldSpace(ToHavokTransform(transformA), ToHavokTransform(transformB), ToHavokVector(pivotA), ToHavokVector(pivotB));
+		TConstraint* constraint = new TConstraint(ra, rb, spring);
+		ra->AddConstraint(constraint);
+		rb->AddConstraint(constraint);
+		return constraint;
+	}
+	return 0;
+}
 
 
 TConstraint* physics::constraints::CreatePrismatic(IObject* bodyA, IObject* bodyB, const TMatrix4& transformA, const TMatrix4& transformB, const TVector& pivot, const TVector& axis, float minLinearLimit, float maxLinearLimit, float breakThreshold) // FUNCTION: SHH 0x10f83ce0
@@ -171,36 +171,36 @@ TConstraint* physics::constraints::CreatePrismatic(IObject* bodyA, IObject* body
 	return CreatePrismatic(ra, rb, transformA, transformB, pivot, axis, minLinearLimit, maxLinearLimit, breakThreshold);
 }
 
+TConstraint* physics::constraints::CreatePrismatic(TRigidBody* ra, TRigidBody* rb, const TMatrix4& transformA, const TMatrix4& transformB, const TVector& pivot, const TVector& axis, float minLinearLimit, float maxLinearLimit, float breakThreshold) // FUNCTION: SHH 0x10f83d40
+{
+	ASSERTMSG(ra && rb, TString("Could not create prismatic constraint: Rigid bodies not found."));
+	if (ra && rb)
+	{
+		hkpPrismaticConstraintData* prismatic = factory::InstantiateHavokClass<hkpPrismaticConstraintData>();
+		hkVector4 prismaticAxis(axis.x, axis.y, axis.z, 0.0f);
+		prismaticAxis.normalize3();
+		prismatic->setInWorldSpace(ToHavokTransform(transformA), ToHavokTransform(transformB), ToHavokVector(pivot), prismaticAxis);
+		prismatic->setMaxLinearLimit(ToHavokUnits(maxLinearLimit));
+		prismatic->setMinLinearLimit(ToHavokUnits(minLinearLimit));
 
+		TConstraint* constraint = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (breakThreshold > 0.0f)
+		{
+			hkpBreakableConstraintData* breakable = factory::InstantiateHavokClass<hkpBreakableConstraintData>(prismatic);
+			breakable->setThreshold(ToHavokUnits(breakThreshold));
+			breakable->setRemoveWhenBroken(false);
+			prismatic->removeReference();
+			constraint = new TConstraint(ra, rb, breakable);
+		}
+		else
+			constraint = new TConstraint(ra, rb, prismatic);
+		ra->AddConstraint(constraint);
+		rb->AddConstraint(constraint);
+		return constraint;
+	}
+	return 0;
+}
 
 
 
