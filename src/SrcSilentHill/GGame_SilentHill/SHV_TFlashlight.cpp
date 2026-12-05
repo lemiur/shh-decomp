@@ -51,7 +51,7 @@ TFlashlightOmniProperties::TFlashlightOmniProperties() // FUNCTION: SHH 0x10e4ba
 {
 }
 
-void TFlashlightOmniProperties::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e4bb80 // the PC frame keeps unused locals
+void TFlashlightOmniProperties::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e4bb80
 {
 	f.XML_Attr("Enabled", m_bEnabled);
 	f.XML_Attr("ColorRed", m_color.r);
@@ -104,7 +104,7 @@ TFlashlight::~TFlashlight() // STUB: SHH 0x10e4c1b0 // The cleanup calls agree. 
 		m_pSpotLight->MarkForDeletion();
 }
 
-void TFlashlight::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e4c2d0 // the PC frame keeps unused 0x80-byte locals
+void TFlashlight::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e4c2d0
 {
 	f.XML_Element("Projector", m_aProjProps, 0, "id");
 	f.XML_Element("Omni", m_omniProp, 0, "id");
@@ -466,7 +466,7 @@ template void TArray<TLightEffectInfo*>::MoveToNewBuffer();
 template void TArray<TLightEffectInfo*>::SetAllocLength(int);
 template TLightEffectInfo** TArray<TLightEffectInfo*>::Allocate(int);
 template void TArray<TLightEffectInfo*>::Erase(TLightEffectInfo**, TLightEffectInfo**);
-// STUB: SHH 0x10e51090 ??$XML_Element@UTFlashlightProperties@@@TXMLPropertyFormatter@@QAEXPBDAAUTFlashlightProperties@@00@Z
+// FUNCTION: SHH 0x10e51090 ??$XML_Element@UTFlashlightProperties@@@TXMLPropertyFormatter@@QAEXPBDAAUTFlashlightProperties@@00@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_Element<TFlashlightProperties>(char const*, TFlashlightProperties&, char const*, char const*);
 // FUNCTION: SHH 0x10e511d0 ??$XML_Element@UTFlashlightOmniProperties@@@TXMLPropertyFormatter@@QAEXPBDAAUTFlashlightOmniProperties@@00@Z

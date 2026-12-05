@@ -105,7 +105,7 @@ private:
 	TArray<TMeshConstraintInfo::TBaseConstraint const *> m_meshConstraints; /* +0x0DC */
 }; // sizeof 0xFC
 
-#include "../../Slayer/Standard/StdHashString.h"
+#include "StdHashString.h"
 
 template <class T, unsigned int ResourceType, int Flags>
 struct TResourceCache

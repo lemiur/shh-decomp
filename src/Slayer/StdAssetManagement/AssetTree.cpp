@@ -1219,13 +1219,13 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd5d20 ??_G?$THashString@G$0BDN@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10bd5d60 ??_G?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10bd5da0 ?HashKey@?$THashString@G$0BDN@@@QBEIPBD@Z
-// STUB: SHH 0x10bd5e70 ?Allocate@?$THashAllocator@G@@QAEPAU?$THashNode@G@@XZ // Allocation and free-list setup still differ in inlined assertion and node temporaries.
+// FUNCTION: SHH 0x10bd5e70 ?Allocate@?$THashAllocator@G@@QAEPAU?$THashNode@G@@XZ
 // FUNCTION: SHH 0x10bd5f30 ?Free@?$THashAllocator@G@@QAEPAU?$THashNode@G@@PAU2@@Z
 // FUNCTION: SHH 0x10bd5fb0 ?PreAllocate@?$THashAllocator@G@@QAEXH@Z
 // FUNCTION: SHH 0x10bd61b0 ?HashKey@?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@QBEIPBD@Z
 // FUNCTION: SHH 0x10bd6280 ?Clear@?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@QAEXXZ
 // FUNCTION: SHH 0x10bd63d0 ??1?$THashAllocator@PAUTDuplicateTracker@PackageSystem@@@@QAE@XZ
-// STUB: SHH 0x10bd6430 ?Allocate@?$THashAllocator@PAUTDuplicateTracker@PackageSystem@@@@QAEPAU?$THashNode@PAUTDuplicateTracker@PackageSystem@@@@XZ // Allocation and free-list setup still differ in inlined assertion and node temporaries.
+// FUNCTION: SHH 0x10bd6430 ?Allocate@?$THashAllocator@PAUTDuplicateTracker@PackageSystem@@@@QAEPAU?$THashNode@PAUTDuplicateTracker@PackageSystem@@@@XZ
 // FUNCTION: SHH 0x10bd64f0 ?Free@?$THashAllocator@PAUTDuplicateTracker@PackageSystem@@@@QAEPAU?$THashNode@PAUTDuplicateTracker@PackageSystem@@@@PAU2@@Z
 // FUNCTION: SHH 0x10bd6570 ?Sort_CmpProc_LessThan@?$TArray@UTString@@@@SAHPBUTString@@0@Z
 // FUNCTION: SHH 0x10bd6600 ??1?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@UAE@XZ

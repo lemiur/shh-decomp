@@ -2388,7 +2388,7 @@ void IPickup::Inventory_UnGhost() // FUNCTION: SHH 0x104326c0
 	s_bInventoryGhosting = false;
 }
 
-void IPickup::Ghost() // STUB: SHH 0x10432710 // Same lock-free (whole unit same); the real match run did not get the lock before the pass ended.
+void IPickup::Ghost() // FUNCTION: SHH 0x10432710
 {
 	if (!s_bInventoryGhosting)
 		m_bGhostedByInventory = false;

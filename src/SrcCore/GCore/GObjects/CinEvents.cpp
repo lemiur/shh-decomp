@@ -1374,7 +1374,7 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10751930 ??$XML_ElementList@UTCinMeshRenderLink@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCinMeshRenderLink@@@@H@Z
 // FUNCTION: SHH 0x10751b10 ??$rtti_cast@UICinematicsPlayer@@@@YAPAUICinematicsPlayer@@PAUTRTTI@@@Z
 template ICinematicsPlayer* rtti_cast<ICinematicsPlayer>(TRTTI*);
-// STUB: SHH 0x10751b80 ??$XML_ElementList@UTFootstepFrame@TCinEvent_PlayFootStep@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@H@Z // Needs the original template body or its instantiating caller.
+// FUNCTION: SHH 0x10751b80 ??$XML_ElementList@UTFootstepFrame@TCinEvent_PlayFootStep@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@H@Z
 // FUNCTION: SHH 0x10751d60 ??$XML_Attr@E@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAE@Z
 // FUNCTION: SHH 0x10752080 ??$XML_Attr@G@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAG@Z
 // FUNCTION: SHH 0x10752130 ??$GetIntValue@G@@YAXAAGABUTString@@@Z

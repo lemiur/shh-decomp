@@ -1533,7 +1533,7 @@ void TXMLWireSwapPuzzleControllerData::FlipFlopActiveFocusPoints() // STUB: SHH 
 		}
 	}
 }
-// STUB: SHH 0x10e98980 ??$XML_ElementList@UTXMLWirePuzzleMeshData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLWirePuzzleMeshData@@@@H@Z
+// FUNCTION: SHH 0x10e98980 ??$XML_ElementList@UTXMLWirePuzzleMeshData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLWirePuzzleMeshData@@@@H@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ElementList<TXMLWirePuzzleMeshData>(char const*, TArray<TXMLWirePuzzleMeshData>&, int);
 // FUNCTION: SHH 0x10e98b80 ??$XML_ElementList@UTXMLWirePuzzleWireData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLWirePuzzleWireData@@@@H@Z

@@ -180,7 +180,7 @@ void IInvestigation::SetActiveInvestigation(IInvestigation* pInvestigation) // F
 		s_m_dActiveInvestigations.PushBack(pInvestigation);
 }
 
-void IInvestigation::RemoveActiveInvestigation(IInvestigation* pInvestigation) // STUB: SHH 0x10e51de0 // Retail's TSList removal call reserves four fewer bytes for its return and inline temporaries.
+void IInvestigation::RemoveActiveInvestigation(IInvestigation* pInvestigation) // FUNCTION: SHH 0x10e51de0
 {
 	s_m_dActiveInvestigations.Remove(pInvestigation);
 }
@@ -785,11 +785,11 @@ void IInvestigation::SetExitDelay(float exitDelay) // FUNCTION: SHH 0x10e593e0
 // FUNCTION: SHH 0x10e5f320 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInvestigation@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10e5f4c0 ??_G?$TScriptDefTemplate@UIInvestigation@@@@UAEPAXI@Z
 
-// STUB: SHH 0x10e5c0b0 ?Remove@?$TSList@PAUIInvestigation@@@@QAE?AUiterator@1@ABQAUIInvestigation@@@Z
+// FUNCTION: SHH 0x10e5c0b0 ?Remove@?$TSList@PAUIInvestigation@@@@QAE?AUiterator@1@ABQAUIInvestigation@@@Z
 template TSList<IInvestigation*>::iterator TSList<IInvestigation*>::Remove(IInvestigation* const&);
 // FUNCTION: SHH 0x10e5c130 ?PushBack@?$TSList@PAUIInvestigation@@@@QAEXABQAUIInvestigation@@@Z
 template void TSList<IInvestigation*>::PushBack(IInvestigation* const&);
-// STUB: SHH 0x10e5cca0 ?Remove@?$TSList@PAUIInvestigation@@@@QAE?AUiterator@1@U21@@Z
+// FUNCTION: SHH 0x10e5cca0 ?Remove@?$TSList@PAUIInvestigation@@@@QAE?AUiterator@1@U21@@Z
 template TSList<IInvestigation*>::iterator TSList<IInvestigation*>::Remove(TSList<IInvestigation*>::iterator);
 // FUNCTION: SHH 0x10e5f510 ?Clear@?$TSList@PAUIInvestigation@@@@QAEXXZ
 template void TSList<IInvestigation*>::Clear();
@@ -1179,7 +1179,7 @@ void IInvestigation::UnGhost() // FUNCTION: SHH 0x10e54920
 
 
 
-bool IInvestigation::CharWithinAcceptableAngle() // STUB: SHH 0x10e55440 // The retail caller reserves eight extra bytes for inline temporaries.
+bool IInvestigation::CharWithinAcceptableAngle() // FUNCTION: SHH 0x10e55440
 {
 	IObject* pPlayer = TGO::GetPlayer();
 

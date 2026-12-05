@@ -1,6 +1,6 @@
 #include "RndDirectory.h"
 #include "../../../Standard/StdString.h"
-#include "../../../Standard/StdHashString.h"
+#include "StdHashString.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "../../../Standard/StdFile.h"
 unsigned int TRndDirectory::m_numAddedDirectories;

@@ -1,7 +1,7 @@
 #ifndef STDGLOBALMOVIESUBTITLES_H
 #define STDGLOBALMOVIESUBTITLES_H
 
-#include "../Standard/StdHashString.h"
+#include "StdHashString.h"
 #include "../Standard/StdIDString.hpp"
 #include "../Standard/StdStringTable.h"
 

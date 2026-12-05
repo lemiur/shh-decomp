@@ -2,7 +2,7 @@
 #define ASSETTREE_H
 
 #include "../Standard/StdDynArray.h"
-#include "../Standard/StdHashString.h"
+#include "StdHashString.h"
 #include "../Standard/StdString.h"
 #include "../Standard/StdStringTable.h"
 
