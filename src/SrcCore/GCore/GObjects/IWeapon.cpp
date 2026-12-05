@@ -1316,6 +1316,20 @@ void IWeapon::Prop_Serialize() // FUNCTION: SHH 0x1043d230
 	GetClassScriptDef()->Prop_AddBool("Serialize World Matrix", m_serializeWorldMatrix, 0)->SetHelpText("Should this weapon serialize it's world matrix at checkpoints.  For most weapons this should be false.");
 }
 
+bool IWeapon::ReInitialize() // FUNCTION: SHH 0x1043d330
+{
+	bool bSucceeded = true;
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (!m_components[i]->ReInitialize())
+		{
+			Warning(WARNING_Programming, TString("%s's %i component failed to reinitialize properly, Talk to Brandon", *m_fileName, i));
+			bSucceeded = false;
+		}
+	}
+	return bSucceeded;
+}
+
 
 
 
@@ -1360,6 +1374,42 @@ void IWeapon::SetShootFromMode(eShootFromMode shootFromMode, float param) // FUN
 {
 	sm_shootFromMode = shootFromMode;
 	sm_shootFromModeParam = param;
+}
+
+bool IWeapon::SerializeSaveGame(TArchive& archive) // FUNCTION: SHH 0x1043d4a0
+{
+	bool bSucceeded = true;
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (!m_components[i]->SerializeSaveGame(archive))
+		{
+			Warning(WARNING_Programming, TString("%s's %i component failed to serialize properly, Talk to Brandon", *m_fileName, i));
+			bSucceeded = false;
+		}
+	}
+	return bSucceeded;
+}
+
+bool IWeapon::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x1043d5f0
+{
+	IObject::SerializePersistentData(aArchive);
+	if (m_serializeWorldMatrix)
+	{
+		if (aArchive.IsReading())
+		{
+			TMatrix4 matrix;
+			matrix.Serialize(aArchive);
+			if (matrix.rx.IsZero())
+				matrix.Identity();
+			Mtx_SetWorld(matrix, true);
+		}
+		else
+		{
+			TMatrix4 matrix = Mtx_GetWorld();
+			matrix.Serialize(aArchive);
+		}
+	}
+	return aArchive.errorMessage == 0;
 }
 
 
