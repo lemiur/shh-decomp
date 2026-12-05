@@ -142,16 +142,16 @@ void TRndClothMeshInterface::ClearAllLists() // FUNCTION: SHH 0x11030f80
 
 
 
-void TRndClothMeshInterface::SynchronizeAllForMultithreading() // STUB: SHH 0x11030fa0 // The shared TSList iterator increment and comparison expand differently.
+void TRndClothMeshInterface::SynchronizeAllForMultithreading() // FUNCTION: SHH 0x11030fa0
 {
 	enum { GameBuffer = 0, SimulationBuffer = 0 };
 	// PC shares the enable flag between the game and simulation buffers.
 	m_bGlobalClothEnable[SimulationBuffer] = m_bGlobalClothEnable[GameBuffer];
 
-	for (TSList<TRndClothMeshInterface*>::iterator it = m_currentListOfInterfaces.begin(); it != m_currentListOfInterfaces.end(); it++)
+	for (TSList<TRndClothMeshInterface*>::iterator iter = m_currentListOfInterfaces.begin(); iter != m_currentListOfInterfaces.end(); ++iter)
 	{
-		TRndClothMeshInterface* pClothMesh = *it;
-		pClothMesh->SynchronizeForMultithreading();
+		TRndClothMeshInterface* pInterface = *iter;
+		pInterface->SynchronizeForMultithreading();
 	}
 }
 
@@ -1196,28 +1196,29 @@ void TRndClothMesh::MemoryImagePreUnload() // FUNCTION: SHH 0x110352b0
 
 
 
-void TRndClothMesh::GetCurrentIterationsAndTimestep(unsigned int& newNumIterations, float& newTimeStep) // STUB: SHH 0x11035540 // The inline rounding/clamp helpers and their floating-point staging differ.
+void TRndClothMesh::GetCurrentIterationsAndTimestep(unsigned int& newNumIterations, float& newTimeStep) // STUB: SHH 0x11035540 // 481/485 bytes; Ceil() in StdMathTrig.h initializes numOfFrames directly instead of via a temp.
 {
 	newNumIterations = m_numOfIterations;
 	newTimeStep = m_timeStep;
 
 	float currentTimeStamp = TRndDeviceManager::GetTimeDeltaMs();
-	float elapsed = currentTimeStamp - m_previousTimeStamp;
+	float delta = currentTimeStamp - m_previousTimeStamp;
 	m_previousTimeStamp = currentTimeStamp;
-	if (elapsed > 16.0f)
+	if (delta > 16.0f)
 	{
-		float intervalCount = elapsed / 16.0f;
-		int wholeIntervals = static_cast<int>(intervalCount);
-		int iterations = intervalCount > wholeIntervals ? wholeIntervals + 1 : wholeIntervals;
-		newNumIterations = iterations * m_numOfIterations;
+		int numOfFrames;
+		numOfFrames = Ceil(delta / 16.0f);
+		newNumIterations = numOfFrames * m_numOfIterations;
 
-		unsigned int extraIterations = ComputeNumOfAdditionalIterationsRequiredForSuddenChanges();
-		newNumIterations = newNumIterations >= extraIterations ? newNumIterations : extraIterations;
+		unsigned int numCollisionIterations = ComputeNumOfAdditionalIterationsRequiredForSuddenChanges();
+		newNumIterations = MathMax(newNumIterations, numCollisionIterations);
 		newTimeStep *= static_cast<float>(m_numOfIterations) / newNumIterations;
 
 		enum { MaxIterations = 32 };
-		newNumIterations = MMin(MMax(static_cast<int>(newNumIterations), static_cast<int>(m_numOfIterations)), MaxIterations);
-		newTimeStep = MMin(MMax(newTimeStep, 0.000001f), m_timeStep);
+		newNumIterations = MClamp(static_cast<int>(newNumIterations), static_cast<int>(m_numOfIterations), MaxIterations);
+		newTimeStep = MClamp(newTimeStep, 0.000001f, m_timeStep);
+
+
 	}
 }
 

@@ -32,7 +32,7 @@ public:
 	TRndSMData& operator&=(unsigned int flag);
 	TRndSMData& operator&=(const TRndSMData& mask);
 	bool operator==(unsigned int flag) const;
-	bool operator==(const TRndSMData& mask) const;
+	bool operator==(const TRndSMData& mask) const { return m_current[0] == mask.m_current[0] && m_current[1] == mask.m_current[1] && m_current[2] == mask.m_current[2] && m_current[3] == mask.m_current[3]; }
 	void SetBit(unsigned int bitNum)
 	{
 		unsigned int index = bitNum / 32;
