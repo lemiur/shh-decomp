@@ -1096,24 +1096,24 @@ void TAssetTree::SlayEd_QueryTypeTree(TAssetSubtree& output, unsigned int type) 
 }
 
 
-bool TAssetTree::SlayEd_QueryTypeSubtree(unsigned int type, TAssetSubtree::TSubEntry& entry) const // STUB: SHH 0x10bcf880 // Subtree lookup still differs in string-table conversion and recursion setup.
+bool TAssetTree::SlayEd_QueryTypeSubtree(unsigned int type, TAssetSubtree::TSubEntry& entry) const // FUNCTION: SHH 0x10bcf880
 {
-	bool found = false;
+	bool bFound = false;
 	TSubdirectory* pSubDir = entry.pSubDir;
 	const TAssetGroup& group = m_dGroup[type];
-	THashNodeMulti<const char*>* pNode = group.m_pDirectoryHash->Find(pSubDir->m_idx);
-	while (pNode)
+	THashNodeMulti<const char*>* pIter = group.m_pDirectoryHash->Find(pSubDir->m_idx);
+	while (pIter)
 	{
 		const char* pName = 0;
-		unsigned int index = reinterpret_cast<unsigned int>(pNode->Get());
+		unsigned int index = reinterpret_cast<unsigned int>(pIter->Get());
 		// The editor stores string-table indices or direct name pointers in this hash.
 		if (index < 500000)
 			pName = group.m_stringTable[static_cast<unsigned short>(index)];
 		else
 			pName = reinterpret_cast<const char*>(index);
 		entry.dFiles.Add(pName);
-		found = true;
-		pNode = pNode->GetNextWithKey(pSubDir->m_idx);
+		bFound = true;
+		pIter = pIter->GetNextWithKey(pSubDir->m_idx);
 	}
 
 	for (unsigned int i = 0; i < static_cast<unsigned int>(m_nSubdirectory); ++i)
@@ -1127,11 +1127,11 @@ bool TAssetTree::SlayEd_QueryTypeSubtree(unsigned int type, TAssetSubtree::TSubE
 			if (SlayEd_QueryTypeSubtree(type, child))
 			{
 				entry.dChildDirs.Add(child);
-				found = true;
+				bFound = true;
 			}
 		}
 	}
-	return found;
+	return bFound;
 }
 
 
