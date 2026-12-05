@@ -1,15 +1,15 @@
 #include "SHV_CharacterInventorySilentHill.h"
+#include "StdDynArray.hpp"
+#include "../../SrcCore/GCore/GObjects/IPickup.h"
+#include "../../SrcCore/GCore/GObjects/IWeapon.h"
+#include "../../SrcCore/GCore/GObjects/ICharacter.h"
+#include "../../SrcCore/GCore/GObjects/GO.h"
+#include "../../SrcCore/GMesh/GMMesh.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "SHV_WpncomSHVInfo.h"
+#include "../GScript_SilentHill/SHV_ScriptMessage.h"
 
-
-
-
-
-
-
-
-
-
-
+enum { RND_STATEFLAG_HELD_UNK2000000 = 0x2000000 };
 
 
 
@@ -54,13 +54,13 @@ bool TCharacterInventorySilentHill::IsHeld(IPickup* pPickup) const // FUNCTION: 
 
 
 
-void TCharacterInventorySilentHill::Equip(IPickup* pPickup, bool bSnapTween, bool UseSecondary) // STUB: SHH 0x10dd6770 // Needs the Silent Hill equip, pack, and discard policy.
+void TCharacterInventorySilentHill::Equip(IPickup* pPickup, bool bSnapTween, bool UseSecondary) // FUNCTION: SHH 0x10dd6770
 {
-
-
-
-
-
+	TCharacterInventory::Equip(pPickup, bSnapTween, UseSecondary);
+	if (pPickup && pPickup->IsHeld() && pPickup->m_pMesh && pPickup->m_pMesh->m_pModel.IsPtrValid())
+	{
+		pPickup->m_pMesh->m_pModel->EnableMotionBlur();
+	}
 }
 
 
@@ -111,76 +111,65 @@ bool TCharacterInventorySilentHill::Drop(int EntityId) // FUNCTION: SHH 0x10dd68
 
 
 
-void TCharacterInventorySilentHill::Drop(IPickup* pPickup) // STUB: SHH 0x10dd6900 // Needs the Silent Hill equip, pack, and discard policy.
+void TCharacterInventorySilentHill::Drop(IPickup* pPickup) // FUNCTION: SHH 0x10dd6900
 {
-
-
-
-
-
-
-
-
+	if (!pPickup->CanBeDropped())
+		return;
+	TCharacterInventory::Drop(pPickup);
+	if (pPickup && pPickup->m_pMesh && pPickup->m_pMesh->m_pModel.IsPtrValid())
+	{
+		pPickup->m_pMesh->m_pModel->DisableMotionBlur();
+	}
 }
 
 
 
 
-bool TCharacterInventorySilentHill::Pack(IPickup* pPickup) // STUB: SHH 0x10dd69b0 // Needs the Silent Hill inventory storage assignment.
+bool TCharacterInventorySilentHill::Pack(IPickup* pPickup) // FUNCTION: SHH 0x10dd69b0
 {
-	// Needs the Silent Hill inventory storage assignment.
-	return false;
+	IPickup* pHeldItem = m_pHeldItem;
+	if (!TCharacterInventory::Pack(pPickup))
+		return false;
 
+	if (pPickup && pPickup->m_pMesh && pPickup->m_pMesh->m_pModel.IsPtrValid())
+	{
+		pPickup->m_pMesh->m_pModel->DisableMotionBlur();
+	}
 
+	if (pHeldItem != pPickup)
+	{
+		IWeapon* pWeapon = rtti_cast<IWeapon>(pPickup);
+		if (pWeapon)
+		{
+			TArray<TWeaponComponentBase*> dComponents;
+			pWeapon->GetComponents("SHVInfo", dComponents);
+			if (dComponents.Length())
+			{
+				TWeaponComponentSHVInfo* pSHVInfo = rtti_cast<TWeaponComponentSHVInfo>(dComponents[0]);
+				if (pSHVInfo)
+				{
+					TIDString scriptFunction = pSHVInfo->GetScriptFunctionWhenPickedUp();
+					TGrabPickupMessage scriptMessage;
+					if (!scriptFunction.IsEmpty() && !IsLoading())
+					{
+						m_pCharacter->ExecuteScript(scriptFunction, 0.0f, &scriptMessage);
+						if (!scriptMessage.m_bSuccessful)
+						{
+							Drop(pPickup);
+							return false;
+						}
+						if (scriptMessage.m_bDelete)
+						{
+							Remove(pPickup);
+							TGO::Object_Delete(pPickup);
+						}
+					}
+				}
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 
@@ -192,18 +181,16 @@ void TCharacterInventorySilentHill::PackAll(bool bDropUnPackable) // FUNCTION: S
 }
 
 
-bool TCharacterInventorySilentHill::IsHeldItem_NeedRemove(IPickup* aboutToEquip) const // STUB: SHH 0x10dd6c50 // Needs the pickup class and active inventory slot checks.
+bool TCharacterInventorySilentHill::IsHeldItem_NeedRemove(IPickup* aboutToEquip) const // FUNCTION: SHH 0x10dd6c50
 {
-	// Needs the pickup class and active inventory slot checks.
-	return false;
+	bool doRemoveHeldItem = true;
 
+	doRemoveHeldItem &= (doRemoveHeldItem && (HeldItem() != 0));
+	doRemoveHeldItem &= (doRemoveHeldItem && ((HeldItem()->GetHand() == aboutToEquip->GetHand()) || (HeldItem()->GetHand() == 2)));
 
-
-
+	return doRemoveHeldItem;
 }
 
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10dd6eb0 ??_GTCharacterInventorySilentHill@@UAEPAXI@Z
-
-// STUB: SHH 0x10dd6ef0 ?GetScriptFunctionWhenPickedUp@TWeaponComponentSHVInfo@@QBE?AUTIDString@@XZ // Needs the Silent Hill equip, pack, and discard policy.
