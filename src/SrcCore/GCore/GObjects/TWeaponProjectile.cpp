@@ -27,12 +27,12 @@ const char* ExplosionTriggerTypeStrings[3] = { "contact", "timer", "proximity" }
 
 #include "IWeapon.h"
 #include "IProjectileManager.h"
+#include "GAttackCollision.h"
+#include "GameCharState.h"
+#include "../../../Slayer/Engine/eGraphics/particles/RndParticleInterface.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
-
-
-
-
 
 
 
@@ -421,45 +421,45 @@ void TWeaponProjectile::Event_Touch(const TEventParams_Touch& params) // FUNCTIO
 
 
 
+void TWeaponProjectile::ExecuteHitCharacter(ICharacter* pCharacter, TRegisterCapsule* pCapsule, const char* pUseLabel) // FUNCTION: SHH 0x104c3bc0
+{
+	TAttackCollision data;
 
+	int ownerID = 0;
+	if (m_characterOwnerID)
+		ownerID = m_characterOwnerID;
+	else
+		ownerID = m_ownerID;
 
+	ICharacter* pAttacker = rtti_cast<ICharacter>(TGO::GetObject(ownerID, false));
 
+	if (!pCharacter->pState->IsCurCategory(2))
+	{
+		data.m_pAttacker = TProjectileManager::GetInstance();
+		TProjectileManager::GetInstance()->SetCollidingProjectile(this);
+		TProjectileManager::GetInstance()->SetCollidingProjectileTemplate(m_templateData);
+		TProjectileManager::GetInstance()->SetCollidingObject(pCharacter);
+		data.m_pAttackerCharacter = pAttacker;
+		data.m_pDefender = pCharacter;
+		data.m_pAttackSequence = m_attackerSequence;
+		data.m_forceReactionName = m_templateData->m_strName;
+		data.m_pSpecialReactionTable = TProjectileManager::GetInstance()->GetReactionTable();
+		data.m_pUseWeaponTable = NULL;
+		if (pUseLabel)
+			data.m_attackerLabel = pUseLabel;
+		data.m_attackerWorldPoint = m_position;
+		data.m_attackPowerLevel = 0;
+		data.m_attackRankFlags = 0;
+		data.m_boneData.m_pAttackerCapsule = NULL;
+		data.m_boneData.m_pDefenderCapsule = pCapsule;
 
+		pCharacter->Reaction_Call(NULL, data, NULL);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TProjectileManager::GetInstance()->SetCollidingProjectile(NULL);
+		TProjectileManager::GetInstance()->SetCollidingProjectileTemplate(NULL);
+		TProjectileManager::GetInstance()->SetCollidingObject(NULL);
+	}
+}
 
 void TWeaponProjectile::ExecuteHitObject(IObject* pObject) // FUNCTION: SHH 0x104c3e50
 {
@@ -990,37 +990,39 @@ bool TWeaponProjectile::LineTrace(TCollision& output, const TVector& p1, const T
 	return false;
 }
 
+void TWeaponProjectile::UpdateTracerTrail(TVector& v1, TVector& v2) // FUNCTION: SHH 0x104c4110
+{
+	if (!m_trailDrawn)
+	{
+		m_trailDrawn = true;
 
+		TResource<TFXStripTracerTemplate> props;
+		props.Allocate(RESOURCETYPE_STRIPFX_TEMPLATE);
+		if (props.IsPtrValid())
+		{
+			props->m_stripWidth = m_templateData->m_RoundInfo.m_tracerWidth;
+			props->m_numSegments = (int)m_templateData->m_RoundInfo.m_tracerNumSegments;
+			props->m_texLength.SetMaximum(m_templateData->m_RoundInfo.m_tracerTexLength);
+			props->m_segLifetime = m_templateData->m_RoundInfo.m_tracerLifetime;
+			props->m_baseAlpha.SetMaximum(m_templateData->m_RoundInfo.m_tracerBaseAlphaMax);
+			props->m_baseAlpha.SetMinimum(m_templateData->m_RoundInfo.m_tracerBaseAlphaMin);
+			props->m_useSimpleTextureNamingConventions = true;
+			props->m_startPos = v1;
+			props->m_endPos = v2;
+			props->m_addMode = false;
+			if (m_templateData->m_RoundInfo.m_tracerTexture.Length())
+				props->m_texturePath = m_templateData->m_RoundInfo.m_tracerTexture;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			IBulletTracerStripFX* pTracer = (IBulletTracerStripFX*)TGO::Object_SpawnBegin(IBulletTracerStripFX::GetClassScriptDef());
+			pTracer->m_props = props;
+			if (TGO::Object_SpawnEnd(pTracer, NULL, m4Identity, true))
+			{
+				pTracer->Trigger();
+				pTracer->MoveToNewPositions(v1, v2);
+			}
+		}
+	}
+}
 
 
 
@@ -1329,21 +1331,21 @@ void TWeaponProjectile::RenderSetup(const TGTickParams& params) // FUNCTION: SHH
 
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void GetRBBounds(TArray<TMeshBoundInfo::TBound const *>& dBound, const TMeshBoundInfo::TRigidBodySerialized* rigidBody) // FUNCTION: SHH 0x104c5790
+{
+	for (int i = 0; i < rigidBody->m_boundingBoxes.Length(); i++)
+		dBound.Add(&rigidBody->m_boundingBoxes[i]);
+	for (int i = 0; i < rigidBody->m_boundingCylinders.Length(); i++)
+		dBound.Add(&rigidBody->m_boundingCylinders[i]);
+	for (int i = 0; i < rigidBody->m_boundingCapsules.Length(); i++)
+		dBound.Add(&rigidBody->m_boundingCapsules[i]);
+	for (int i = 0; i < rigidBody->m_boundingSpheres.Length(); i++)
+		dBound.Add(&rigidBody->m_boundingSpheres[i]);
+	for (int i = 0; i < rigidBody->m_boundingMeshes.Length(); i++)
+		dBound.Add(&rigidBody->m_boundingMeshes[i]);
+	for (int i = 0; i < rigidBody->m_boundingHulls.Length(); i++)
+		dBound.Add(&rigidBody->m_boundingHulls[i]);
+}
 
 
 
@@ -1899,36 +1901,27 @@ TRoundTemplate::~TRoundTemplate() // FUNCTION: SHH 0x104c8210
 	m_lightBehavior = 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TRoundTemplate::PreCache() // FUNCTION: SHH 0x104c8400
+{
+	if (m_MeshInfo.m_file.GetFileLen() > 0)
+	{
+		m_Mesh = new TGMMesh();
+		m_Mesh->Load(m_MeshInfo);
+	}
+	if (!m_bulletTrailFXName.IsEmpty())
+		IFXHandleManager::PreCacheEffect(m_bulletTrailFXName);
+	if (m_tracerTexture.Length())
+	{
+		TResource<TRndTexture> tex = TParticleSynthInterface::GetInterface()->Texture_Precache(*m_tracerTexture, true);
+		if (!tex.IsPtrValid())
+		{
+			Warning(WARNING_FXArt, TString("couldn't precache texture %s for bullet tracer effect", *m_tracerTexture));
+		}
+	}
+	if (m_explosiveBehavior)
+		m_explosiveBehavior->PreCache();
+	return true;
+}
 
 void TRoundTemplate::UpdateProjectile(TWeaponProjectile* proj, float elapsed) const // FUNCTION: SHH 0x104c8620
 {
@@ -2252,19 +2245,18 @@ void TAreaInformation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 
 	f.XML_Attr("Opacity", m_Opacity);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRoundBehaviorLight::BeginUpdate(TWeaponProjectile* proj) // FUNCTION: SHH 0x104c9820
+{
+	if (!proj->GetLight())
+	{
+		proj->SetLight(new TRndPixelLight());
+	}
+	float fade = 1.0f;
+	if (m_lightFadeInTime > 0.0f)
+		fade = 0.0f;
+	proj->GetLight()->SetColor(m_lightColor * m_lightIntensity * fade);
+	proj->GetLight()->SetRange(m_lightRange);
+}
 
 
 
@@ -2455,42 +2447,39 @@ bool TRoundBehaviorExplosive::PreCache() // FUNCTION: SHH 0x104ca580
 	return true;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRoundBehaviorExplosive::UpdateProjectile(TWeaponProjectile* proj, float elapsed) // STUB: SHH 0x104ca620 // TVector::operator- inlined by StdMathVector.h vs out-of-line call in retail
+{
+	TMatrix4 world(true);
+	switch (m_ExplosionTriggerType)
+	{
+	case EXPLOSION_TRIGGER_CONTACT:
+		if (!proj->GetExplosiveArmed())
+		{
+			if ((world.rl - proj->GetSpawnPosition()).LengthSquared() > m_ExplosionTriggerParameter.m_ExplosionMinDistArmed)
+				proj->SetExplosiveArmed(true);
+		}
+		break;
+	case EXPLOSION_TRIGGER_TIMER:
+		if (proj->GetLifeTimeElapsed() > m_ExplosionTriggerParameter.m_ExplosionFuseTime)
+			BeginUpdate(proj);
+		break;
+	case EXPLOSION_TRIGGER_PROXIMITY:
+		if (!proj->GetProximityArmed())
+		{
+			if (proj->GetLifeTimeElapsed() > m_placeDelayArmTime)
+				proj->SetProximityArmed(true);
+		}
+		if (proj->GetProximityArmed())
+		{
+			TProximity proxy(world.rl, m_ExplosionTriggerParameter.m_ExplosionProximitySensorDistance);
+			TArray<IObject*> listOObjects;
+			TGO::List_GetNearObject(listOObjects, proxy, ICharacter::GetClassScriptDef(), true, -1, false);
+			if (!listOObjects.IsEmpty())
+				BeginUpdate(proj);
+		}
+		break;
+	}
+}
 
 
 
@@ -2838,6 +2827,29 @@ template IInstance* TScriptDefTemplate<IBulletTracerStripFX>::CreateDefaultInsta
 
 // FUNCTION: SHH 0x104cd7d0 ??C?$TResource@UTFXStripTracerTemplate@@@@QAEPAUTFXStripTracerTemplate@@XZ
 template TFXStripTracerTemplate* TResource<TFXStripTracerTemplate>::operator->();
+// FUNCTION: SHH 0x104cd930 ?Allocate@?$TResource@UTFXStripTracerTemplate@@@@QAE_NW4RESOURCETYPE@@@Z
+// FUNCTION: SHH 0x104cdb30 ?GetOptionsList@TFXTemplate@@UAEXAAUTOptionsList@@@Z
+// FUNCTION: SHH 0x104cdb40 ?GetTemplateOptions@TFXTemplate@@UAEXAAUTOptionsList@@@Z
+// FUNCTION: SHH 0x104cdb50 ?GetEmitterOptions@TFXTemplate@@UAEXAAUTOptionsList@@@Z
+// FUNCTION: SHH 0x104cdb60 ?GetParticleOptions@TFXTemplate@@UAEXAAUTOptionsList@@@Z
+// FUNCTION: SHH 0x104cdb70 ?GetStripID@TFXStripTemplate@@UBEPBDXZ
+// FUNCTION: SHH 0x104cdb80 ?GetType@TFXStripTemplate@@UBE?AW4TFXType@@XZ
+// FUNCTION: SHH 0x104cdba0 ?GetName@TFXStripTemplate@@UBEPBDXZ
+// FUNCTION: SHH 0x104cdbc0 ?SetName@TFXStripTemplate@@UAEXPBD@Z
+// FUNCTION: SHH 0x104cdbd0 ?IsNamed@TFXStripTemplate@@UBE_NPBD@Z
+// FUNCTION: SHH 0x104cdc10 ?toString@TFXStripTemplate@@UBE?AUTString@@XZ
+// FUNCTION: SHH 0x104cdc50 ?GetBindingCount@TFXStripTemplate@@UBEHXZ
+// FUNCTION: SHH 0x104cdc60 ?GetBindingName@TFXStripTemplate@@UBEPBDH@Z
+// FUNCTION: SHH 0x104cdc80 ?SetDefaultBinding@TFXStripTemplate@@UAE_NHABUTVector@@@Z
+// FUNCTION: SHH 0x104cdca0 ?GetDefaultBinding@TFXStripTemplate@@UBE_NHAAUTVector@@@Z
+// FUNCTION: SHH 0x104cdd70 ?IsTypeOf@TFXStripTemplate@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x104cddf0 ?IsTypeOf@TFXTemplate@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x104cdee0 ??_GTFXStripTracerTemplate@@UAEPAXI@Z
+// FUNCTION: SHH 0x104cdf20 ??1TFXStripTemplate@@UAE@XZ
+// FUNCTION: SHH 0x104ce020 ??1TFXModAttribute@@QAE@XZ
+// FUNCTION: SHH 0x104ce030 ??1TFXModTexUVAttribute@@QAE@XZ
+// FUNCTION: SHH 0x104ce040 ??1TFXTemplate@@UAE@XZ
+// FUNCTION: SHH 0x104ce060 ??1TFXStripWaveDeformer@@QAE@XZ
 
 // FUNCTION: SHH 0x104cd240 ??1TProjectileTemplate@@QAE@XZ
 // FUNCTION: SHH 0x104cd3c0 ?Render@TProjectile@@UAEXXZ

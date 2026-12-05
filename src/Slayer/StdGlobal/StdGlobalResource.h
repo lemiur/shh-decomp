@@ -644,19 +644,19 @@ public:
 	}
 
 
-	bool Allocate(RESOURCETYPE resourceType); // stdglobalresource.h:593
+	bool Allocate(RESOURCETYPE resourceType) // stdglobalresource.h:593
+	{
+		ASSERTMSG(m_pResBase == NULL, "Allocating already allocated resource.");
+		m_pResBase = new TResource_Base;
+		if (!m_pResBase)
+			return false;
 
 
-
-	// Inline: /Ob1 keeps it out of line, and every caller reserves its locals.
-
-
-
-
-
-
-
-
+		m_pResBase->m_type = resourceType;
+		m_pResBase->m_pData = new T;
+		m_pResBase->m_flags |= RESOURCEFLAG_UNLOCK_DURING_MAP_UNLOAD;
+		return m_pResBase->m_pData != NULL;
+	}
 
 
 	bool Free(bool onlyFreeBase) // stdglobalresource.h:608
