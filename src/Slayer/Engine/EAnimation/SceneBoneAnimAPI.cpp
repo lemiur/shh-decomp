@@ -165,6 +165,42 @@ const char* Resource_StatSkel(void* pData, int, int iter, char* output) // FUNCT
 	}
 }
 
+const char* Resource_StatAnim(void* pData, int bytes, int iter, char* output) // FUNCTION: SHH 0x10fd0420
+{
+	struct TInline
+	{
+		static int GetTotalAnimationTrackCount(HavokAnimationAPI::THavokAnimData* pAnim) // STUB: SHH 0x10fd0500 // Matches once THavokAnimData::GetHKAnimation is inline in HavokAnimationAPI.h; that move loses the out-of-line copy HavokAnimationAPI.obj emits until Skel_GetOriginTransformForAnimInModelSpace is written.
+		{
+			int total = 0;
+			int numAnimations = pAnim->GetNumAnimations();
+			for (int i = 0; i < numAnimations; ++i)
+			{
+				total += pAnim->GetHKAnimation(i)->m_numberOfTracks;
+			}
+			return total;
+		}
+	};
+	HavokAnimationAPI::THavokAnimData* pAnim = static_cast<HavokAnimationAPI::THavokAnimData*>(pData);
+	switch (iter)
+	{
+	case 1:
+		sprintf(output, "%d", TInline::GetTotalAnimationTrackCount(pAnim));
+		return "BoneCount";
+	case 2:
+		sprintf(output, "%.2f", pAnim->GetAnimationLength());
+		return "Duration";
+	case 3:
+	{
+		int numTracks = TInline::GetTotalAnimationTrackCount(pAnim);
+		float length = pAnim->GetAnimationLength();
+		int bytesPerBonePerSec = (int)((float)bytes / (float)numTracks / length);
+		sprintf(output, "%d", bytesPerBonePerSec);
+		return "Bytes/Bones/Sec";
+	}
+	default:
+		return 0;
+	}
+}
 void Resource_InitSkel(void*) // FUNCTION: SHH 0x10fd0580
 {
 }
@@ -195,42 +231,6 @@ void Resource_UnloadAnim(void* pData) // FUNCTION: SHH 0x10fd0620
 {
 	ReleaseAnimation(static_cast<HavokAnimationAPI::THavokAnimData*>(pData));
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
