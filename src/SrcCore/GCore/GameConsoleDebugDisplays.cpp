@@ -903,7 +903,7 @@ void TConsoleDebugDisplayActiveFX::Tick(float elapsed) // STUB: SHH 0x1015b740
 
 
 
-}
+
 
 
 
