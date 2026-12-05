@@ -133,7 +133,7 @@ struct TAIBrain
 	unsigned int Get_FaceObject() const { return m_hFaceObject; }
 	void Set_FaceObject(unsigned int hObject) { m_hFaceObject = hObject; }
 	void Set_FaceType(EAIFaceType eFaceType) { m_eFaceType = eFaceType; }
-	EAIFaceType Get_FaceType() const { return m_eFaceType; }
+	EAIFaceType Get_FaceType() const { return m_eFaceType; } const TVector& Get_FacePos() const { return m_vFacePos; } const TVector& Get_FaceDir() const { return m_vFaceDir; }
 	float Get_LastActionUpdateTime() const { return m_fLastActionUpdateTime; }
 	void Set_LastActionUpdateTime(float fTime) { m_fLastActionUpdateTime = fTime; }
 	float Get_LastActionChangeTime() const { return m_fLastActionChangeTime; }
