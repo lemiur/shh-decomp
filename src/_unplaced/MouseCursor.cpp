@@ -2,6 +2,11 @@
 #include "InstanceManager.h"
 #include "../Slayer/Engine/eGraphics/system/RndDeviceManager.h"
 #include "StdSimple.h"
+#include "StdMathInclude.h"
+#include "../SrcCore/GCore/GObjects/GO.h"
+#include "../SrcCore/GCore/GObjects/CommandManager.h"
+#include "../Slayer/StdGlobal/EGInterface.h"
+#include "../Slayer/StdGlobal/StdGlobalParams.h"
 INSTANCE_IMPLEMENT(IMouseCursor, IEntity) // FUNCTION: SHH 0x107e1170 // FUNCTION: SHH 0x107e1180 // FUNCTION: SHH 0x107e1190 // FUNCTION: SHH 0x107e11a0 // FUNCTION: SHH 0x107e11b0
 
 IMouseCursor::IMouseCursor() // FUNCTION: SHH 0x107e11f0
@@ -17,9 +22,29 @@ IMouseCursor::~IMouseCursor() // FUNCTION: SHH 0x107e12a0
 {
 }
 
-void IMouseCursor::Tick(const TGTickParams& params) // STUB: SHH 0x107e12c0 // Needs the mouse input and locked-cursor update.
+// The PC build appends the mouse commands after the X360 command list (77 and 78 the axes, 79 the drag button).
+void IMouseCursor::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107e12c0
 {
-	// Needs the mouse input and locked-cursor update.
+	if (m_bCursorEnabled)
+	{
+		float x = TGO::GetControl(77, static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream));
+		float y = TGO::GetControl(78, static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream));
+		if (!m_bCursorLocked)
+		{
+			m_cursorX += x;
+			m_cursorY += y;
+			m_cursorX = MathRange(m_cursorX, 0.0, 1.0);
+			m_cursorY = MathRange(m_cursorY, 0.0, 1.0);
+		}
+		const TCommandState& state = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream), 79, false, 0);
+		if (state.m_Info.m_FirstOn || !state.m_Info.m_on)
+			ResetDrag();
+		else if (state.m_Info.m_on)
+		{
+			m_dragX += x;
+			m_dragY += y;
+		}
+	}
 }
 
 void IMouseCursor::GetCursorPos(float& x, float& y) // FUNCTION: SHH 0x107e1520
@@ -28,7 +53,11 @@ void IMouseCursor::GetCursorPos(float& x, float& y) // FUNCTION: SHH 0x107e1520
 	y = m_cursorY;
 }
 
-// STUB: SHH 0x107e1550 ?SetCursorPos@IMouseCursor@@QAEXMM@Z // Needs the viewport clamp and input synchronization.
+void IMouseCursor::SetCursorPos(float x, float y) // FUNCTION: SHH 0x107e1550
+{
+	m_cursorX = MathRange(x, 0.0, 1.0);
+	m_cursorY = MathRange(y, 0.0, 1.0);
+}
 
 void IMouseCursor::GetCursorPosScreenSpace(float& x, float& y) // FUNCTION: SHH 0x107e1630
 {
@@ -40,7 +69,18 @@ void IMouseCursor::GetCursorPosScreenSpace(float& x, float& y) // FUNCTION: SHH 
 	y *= height;
 }
 
-// STUB: SHH 0x107e16a0 ?SetCursorPosScreenSpace@IMouseCursor@@QAEXMM@Z // Needs the screen-to-cursor conversion and viewport bounds.
+void IMouseCursor::SetCursorPosScreenSpace(float x, float y) // FUNCTION: SHH 0x107e16a0
+{
+	float width, height;
+	TRndDeviceManager::GetDisplayResolution(width, height, 0);
+	if (width > 0.0f && height > 0.0f)
+	{
+		x /= width;
+		y /= height;
+		m_cursorX = MathRange(x, 0.0, 1.0);
+		m_cursorY = MathRange(y, 0.0, 1.0);
+	}
+}
 
 void IMouseCursor::GetCursorDrag(float& x, float& y) // FUNCTION: SHH 0x107e17f0
 {
