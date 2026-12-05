@@ -1,5 +1,6 @@
+// include: c:\slayer\PC\SrcCore\GCore\GObjects
 #include "AIAttackMgr.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "GObjects/ICharacter.h"
 #include "StdDynArray.hpp"
 #include "../GScriptCore/Scripting.h"
@@ -17,15 +18,14 @@ TArray<int> TAIAttackMgr::TDecisionGroup::s_dRetreat;
 #include "GObjects/AttackTable.h"
 #include "AITools.h"
 #include "GObjects/CharScriptImplement.h"
-
-
-
-
-
-
-
-
-
+#include "AITriggers.h"
+#include "AIConditions.h"
+#include "AIEvents.h"
+#include "IAIHint.h"
+#include "AIStateBase.h"
+#include "StdMathPlane.h"
+#include "AIMgr.h"
+#include "GObjects/GCharGrappling.h"
 
 
 
@@ -189,41 +189,42 @@ void TAIAttackMgr::FailBlock() // FUNCTION: SHH 0x105e66b0
 }
 
 
+bool TAIAttackMgr::UpdateBranch(float fElapsed) // FUNCTION: SHH 0x105e66d0
+{
+
+	if (!m_pBranchSequence)
+	{
+		AI_DEBUG_MSG(AIDEBUG_FLAG_SHOWACTIONS, m_pAI, "Attack", TString("No branch is currently selected."));
+		return false;
+	}
 
 
 
 
+	const TArray<TAITrans>& dTransList = GetTransList();
 
 
 
+	for (int i = 0; i < dTransList.Length(); i++)
+	{
+		if (dTransList[i].pSequence == m_pBranchSequence)
+		{
+			if (dTransList[i].bValidRange)
+			{
 
+				m_pAI->GetEvents()->HandleEvent(AIEVENT_AttackedEnemyMelee, 0);
 
+				AcceptTrans(i);
+				InformTransAccepted(dTransList[i]);
+				AI_DEBUG_MSG(AIDEBUG_FLAG_SHOWACTIONS, m_pAI, "Attack", TString("AI is taking the branch \"%s\"", m_pBranchSequence->GetName()));
+				return true;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	AI_DEBUG_MSG(AIDEBUG_FLAG_SHOWACTIONS, m_pAI, "Attack", TString("AI is waiting for branch \"%s\"", m_pBranchSequence->GetName()));
+	return true;
+}
 
 
 void TAIAttackMgr::InformTransAccepted(const TAITrans& trans) // FUNCTION: SHH 0x105e6940
@@ -296,6 +297,100 @@ void TAIAttackMgr::UpdateCurrentAttack(float fElapsed) // STUB: SHH 0x105e6ab0
 }
 
 
+
+bool TAIAttackMgr::UpdateAttack(float fElapsed) // FUNCTION: SHH 0x105e6c90
+{
+	if (TAITools::GetElapsedTime() - 2.0 > m_pAI->GetBrain()->Get_TargetLastVisibleTime())
+	{
+		return false;
+	}
+
+	const TArray<TAITrans>& dTransList = GetTransList();
+
+	if (!m_pPlannedAttack && IsFullyCommitted())
+		SelectAttack();
+
+	bool bFound = false;
+
+	if (m_pPlannedAttack)
+	{
+		for (int i = 0; i < dTransList.Length(); i++)
+		{
+			if (dTransList[i].pSequence == m_pPlannedAttack)
+			{
+				bFound = true;
+				const TAITrans& trans = dTransList[i];
+				TAttackInfo attackInfo;
+				GetInfo(trans.pSequence, attackInfo);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+				if (attackInfo.aiTrans.safeCheckX || attackInfo.aiTrans.safeCheckZ)
+				{
+					TVector vOffset((float)attackInfo.aiTrans.safeCheckX, 0.0f, (float)attackInfo.aiTrans.safeCheckZ);
+					TVector vWorld = m_pAI->m_pCharacter->Mtx_GetWorld() * vOffset;
+					if (!m_pAI->IsMoveSafe(vWorld, true, 8.0f))
+					{
+						CancelPlannedAttack();
+						AI_DEBUG_MSG(AIDEBUG_FLAG_SHOWACTIONS, m_pAI, "Attack", TString("Attack failed because the SafeMove check failed based on attack table values."));
+						break;
+					}
+				}
+
+				TArray<TString> dWeaponList;
+				attackInfo.weaponName.GetMultiDelimited(dWeaponList, 3, ", ", false);
+				for (int j = 0; j < dWeaponList.Length(); j++)
+				{
+					if (PrepareWeapon(dWeaponList[j]))
+						break;
+				}
+
+				if (trans.bValidRange)
+				{
+					m_pAI->GetEvents()->HandleEvent(AIEVENT_AttackedEnemyMelee, 0);
+					AcceptTrans(i);
+					InformTransAccepted(trans);
+					break;
+				}
+				else
+				{
+					if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+						Log("Attack move cannot be taken yet because it is not in range.");
+					CancelPlannedAttack();
+					return false;
+				}
+				break;
+			}
+		}
+
+		if (!bFound)
+		{
+			if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+				Log("Attack could not be executed because it's no longer in the trans list.");
+			CancelPlannedAttack();
+			return false;
+		}
+	}
+
+	return true;
+}
 
 
 
@@ -695,66 +790,72 @@ bool TAIAttackMgr::EnemyIsHelpless() // FUNCTION: SHH 0x105e8af0
 }
 
 
+bool TAIAttackMgr::AttackAllowed() // FUNCTION: SHH 0x105e8cc0
+{
+
+
+	IAIHint* pHint = m_pAI->GetBrain()->Get_DestinationHint();
+	if (pHint && !pHint->CanAttackDuringTask())
+	{
+		return false;
+	}
 
 
 
 
+	if (!m_pAI->GetBrain()->Get_CanAttackMelee())
+	{
+		return false;
+	}
 
 
 
 
+	if (m_pAI->m_pCharacter->m_script->IMS_IsUsingIMS(0))
+	{
+		return false;
+	}
 
 
 
 
+	float fTimeSinceFirstSeen = TAITools::GetElapsedTime() - m_pAI->GetBrain()->Get_TargetFirstThreatSeenTime();
+	if (fTimeSinceFirstSeen < m_pAI->GetAttributes()->Get_InitialAttackDelay())
+	{
+		return false;
+	}
 
 
 
 
+	if (EnemyIsHelpless())
+	{
+		return false;
+	}
 
 
 
 
+	if (m_pAI->GetActiveState(STATE_Goto))
+	{
+		TAIStateBase* pState = m_pAI->GetActiveState(STATE_Goto);
+		if (pState && pState->GetStatus() == STATESTATUS_Ready)
+		{
+			TVector vToTarget = m_pAI->GetBrain()->Get_TargetPosition() - m_pAI->GetPosition();
+			vToTarget.Normalize();
 
+			TVector vToDest = m_pAI->GetBrain()->Get_DestPos() - m_pAI->GetPosition();
+			vToDest.Normalize();
 
+			if ((vToTarget ^ vToDest) < 0.3f)
+			{
+				return false;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 void TAIAttackMgr::ResetAutoBlockVars() // FUNCTION: SHH 0x105e8ed0
 {
@@ -774,7 +875,89 @@ void TAIAttackMgr::ResetAutoBlockVars() // FUNCTION: SHH 0x105e8ed0
 	m_pAI->GetBrain()->Set_GuardErosionTimer(0.0f);
 }
 
+void TAIAttackMgr::Update() // FUNCTION: SHH 0x105e9010
+{
+	if (!m_pAI->m_pCharacter)
+		return;
 
+	float fElapsed = TAIMgr::GetLastDelta();
+	if (fElapsed == 0.0f)
+		return;
+
+	m_fThrowWaitTime += fElapsed;
+
+	float fGuardErosion = m_pAI->GetBrain()->Get_GuardErosionTimer();
+	if (fGuardErosion > 0.0f)
+	{
+		fGuardErosion -= fElapsed;
+		if (fGuardErosion <= 0.0f)
+			ResetAutoBlockVars();
+		else
+			m_pAI->GetBrain()->Set_GuardErosionTimer(fGuardErosion);
+	}
+
+	UpdateCurrentAttack(fElapsed);
+
+	if (!UpdateBlock(fElapsed) && !UpdateBranch(fElapsed))
+	{
+		if (AttackAllowed())
+			UpdateAttack(fElapsed);
+	}
+
+	UpdateBranchSequence(fElapsed);
+
+	TAIAttributes* pAttributes = m_pAI->GetAttributes();
+	TAIBrain* pBrain = m_pAI->GetBrain();
+	ICharacter* pEnemy = GetCurrentEnemy();
+	if (pEnemy)
+	{
+		if (!IsEnemyInRange(m_pAI->GetAttributes()->Get_OuterAttackZoneRadius()) && IsBlocking())
+			ClearBlock();
+
+		if (!(pAttributes->Get_OptimizeFlags() & 1))
+		{
+			if (m_pLastEnemySequence != pEnemy->pState->GetCurrentSequence())
+			{
+				if (pEnemy->pState->IsCurCategory(_sqcat_attack))
+				{
+					pBrain->Set_EnemyAttacksBlocked(0);
+					pBrain->Set_EnemyRecoverTime(TAITools::GetElapsedTime());
+
+					TAttackInfo enemyAttackInfo;
+					if (pEnemy->GetAI())
+					{
+						pEnemy->GetAI()->GetInfo(pEnemy->pState->GetCurrentSequence(), enemyAttackInfo);
+						m_lastEnemyAttackSpeed = enemyAttackInfo.aiTrans.speed;
+						m_lastEnemyAttackFlags = enemyAttackInfo.flags;
+					}
+				}
+				else
+				{
+					m_lastEnemyAttackSpeed = 0;
+					m_lastEnemyAttackFlags = 0;
+					if (IsBlocking())
+						ClearBlock();
+				}
+
+				if (IsEnemyInRange(m_pAI->GetAttributes()->Get_OuterAttackZoneRadius()) &&
+					IsEnemySequence(_sqcat_block) && IsEnemySequence(_sqcat_reaction))
+				{
+					pBrain->Inc_EnemyBlockedUs();
+				}
+
+				m_pLastEnemySequence = pEnemy->pState->GetCurrentSequence();
+			}
+		}
+	}
+
+	UpdateCounterStatus(fElapsed);
+
+	if (AllowedToBlockOrAttack())
+	{
+		ChooseBlockOrAttack();
+		SetStalkAndGetAttackRange();
+	}
+}
 
 
 
@@ -956,9 +1139,7 @@ bool TAIAttackMgr::PrepareWeapon(const TString& weaponName) // FUNCTION: SHH 0x1
 
 	return true;
 
-}
-
-bool TAIAttackMgr::IsMySequence(unsigned int seq) // FUNCTION: SHH 0x105e95a0 // Compare the inlined category test.
+}bool TAIAttackMgr::IsMySequence(unsigned int seq) // FUNCTION: SHH 0x105e95a0 // Compare the inlined category test.
 {
 	return m_pAI->m_pCharacter->pState->IsCurCategory(seq);
 }
@@ -1020,7 +1201,22 @@ scripting::TSequence* TAIAttackMgr::GetAttackSequence(short index, short& outInd
 	return 0;
 }
 
+bool TAIAttackMgr::TestConfidence(TIDString confidence, short minLevel, short maxLevel) // FUNCTION: SHH 0x105e9860
+{
+	if (confidence != TIDStringLiteral("") && m_pAI->m_pCharacter->IsAIControlled())
+	{
+		float fMinConf = (float)minLevel + 100.0;
+		float fMaxConf = (float)maxLevel + 100.0;
+		if (confidence != m_pAI->GetBrain()->Get_AggressionLevelName() ||
+			(minLevel != -128 && m_pAI->GetBrain()->Get_Confidence() < fMinConf) ||
+			(maxLevel != -128 && m_pAI->GetBrain()->Get_Confidence() > fMaxConf))
+		{
+			return false;
+		}
+	}
 
+	return true;
+}
 
 
 
@@ -1104,58 +1300,62 @@ void TAIAttackMgr::ChooseBlockOrAttack() // FUNCTION: SHH 0x105e9cc0
 
 }
 
+void TAIAttackMgr::SetStalkAndGetAttackRange() // FUNCTION: SHH 0x105e9d20
+{
+
+
+	scripting::TSequence* pSeq = m_pPlannedAttack ? m_pPlannedAttack : m_pSelectedAttack;
+	if (pSeq)
+	{
+		const TArray<TAITrans>& dTransList = GetTransList();
+		for (int i = 0; i < dTransList.Length(); i++)
+		{
+			if (dTransList[i].pSequence == pSeq)
+			{
+
+
+				ICharacter* pEnemy = rtti_cast<ICharacter>(TGO::GetObject(m_pAI->GetBrain()->Get_TargetObject(), false));
+				float fMinDist;
+				if (pEnemy)
+				{
+					fMinDist = m_pCharacter->GetPrimaryBoundRadius() + pEnemy->GetPrimaryBoundRadius() + 1.0;
+				}
+				else
+				{
+					fMinDist = m_pAI->GetAttributes()->Get_InnerAttackZoneRadius();
+				}
+
+				float fMinRange;
 
 
 
 
 
 
+				if (dTransList[i].minRange == 0.0f && dTransList[i].maxRange > m_pAI->GetAttributes()->Get_InnerAttackZoneRadius())
+				{
 
 
 
+					fMinRange = m_pAI->GetAttributes()->Get_InnerAttackZoneRadius();
+				}
+				else
+				{
+					fMinRange = (dTransList[i].minRange > fMinDist) ? dTransList[i].minRange : fMinDist;
+				}
 
+				m_fPendingAttackRangeMin = fMinRange;
+				m_fPendingAttackRangeMax = dTransList[i].maxRange;
+				m_bAttackIsInRange = dTransList[i].bValidRange;
+				return;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_fPendingAttackRangeMin = 0.0f;
+	m_fPendingAttackRangeMax = 0.0f;
+	m_bAttackIsInRange = false;
+}
 
 void TAIAttackMgr::ClearBlock() // FUNCTION: SHH 0x105e9f70
 {
@@ -1208,12 +1408,48 @@ bool TAIAttackMgr::DoGrabs(bool bLog) // FUNCTION: SHH 0x105e9fd0 // MATCH-PENDI
 
 }
 
+bool TAIAttackMgr::AllowedToBlockOrAttack() // FUNCTION: SHH 0x105ea090
+{
+	ICharacter* pEnemy = GetCurrentEnemy();
 
+	if (IStandard->base.pIF->pDynamicParams->aiAttackDisabled)
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			Log(TString("AI can't attack because AI is disabled."));
+		return false;
+	}
 
+	if (!pEnemy)
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			Log(TString("AI can't attack because it doesn't have an enemy."));
+		return false;
+	}
 
+	if (m_pAI->GetBrain()->Get_Awareness() < AWARE_Alert)
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			Log(TString("AIs awareness level isn't high enough to attack."));
+		return false;
+	}
 
+	if (pEnemy->pScriptData && pEnemy->pScriptData->m_grappleManager->IsFollower() &&
+		!pEnemy->pScriptData->m_grappleManager->IsPartner(TAITools::GetAIObjectID(m_pAI)))
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			Log(TString("AI can't attack because the enemy is being grappled."));
+		return false;
+	}
 
+	if (m_pBranchSequence)
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			Log(TString("AI will attack in order to execute branch attacks."));
+		return true;
+	}
 
+	return true;
+}
 
 
 
@@ -1281,51 +1517,57 @@ bool TAIAttackMgr::DoGrabs(bool bLog) // FUNCTION: SHH 0x105e9fd0 // MATCH-PENDI
 
 
 
+bool TAIAttackMgr::IsRangeOK(const TAITrans& trans, const TAttackInfo& attackInfo) // FUNCTION: SHH 0x105ea520
+{
+	ICharacter* pEnemy = GetCurrentEnemy();
 
 
 
+	if (trans.bValidRange)
+		return true;
 
 
 
+	if (pEnemy)
+	{
+		TVector vDiff = m_pAI->GetPosition() - pEnemy->Mtx_GetPosition();
 
 
+		vDiff *= TVector(m_pAI->GetOrientationPlane().n);
+		if (vDiff.Length() < trans.minVertRange || vDiff.Length() > trans.maxVertRange)
+			return false;
+	}
 
 
 
+	if (m_pAI->GetBrain()->Get_DistanceToEnemy() > m_pAI->GetAttributes()->Get_OuterAttackZoneRadius())
+	{
+		return false;
+	}
 
 
 
 
 
+	if (true && m_pAI->GetBrain()->Get_DistanceToEnemy() > trans.maxRange)
+	{
+		return false;
+	}
 
 
 
 
 
+	if (true && m_pAI->GetBrain()->Get_DistanceToEnemy() < trans.minRange)
+	{
+		return false;
+	}
 
 
 
+	return true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TAIAttackMgr::ClearCounterStatus() // FUNCTION: SHH 0x105ea700
+}void TAIAttackMgr::ClearCounterStatus() // FUNCTION: SHH 0x105ea700
 {
 	m_pAI->m_dCounterRuleIndex.Clear();
 
@@ -1369,19 +1611,83 @@ bool TAIAttackMgr::IsBlocking() // FUNCTION: SHH 0x105ea7b0
 	return m_bPlanningBlock || m_pAI->GetBrain()->Get_IsBlocking();
 }
 
+void TAIAttackMgr::SelectAttack() // STUB: SHH 0x105ea800
+{
+	ICharacter* pEnemy = GetCurrentEnemy();
+	float fInnerRadius = m_pAI->GetAttributes()->Get_InnerAttackZoneRadius();
+	pEnemy && pEnemy->pState->IsCurCategory(_sqcat_knockdown, _sqcat_knockedfacedown);
 
+	m_fPendingAttackRangeMin = 0.0f;
+	m_fPendingAttackRangeMax = 0.0f;
 
+	bool bHasCounter = false;
+	const TArray<TAITrans>& dTransList = GetTransList();
+	TDecisionGroup dAttacks;
 
+	if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+		Log(TString("AI is scanning the trans list with %d available transes.", dTransList.Length()));
 
+	for (int i = 0; i < dTransList.Length(); i++)
+	{
+		const TAITrans& trans = dTransList[i];
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			Log(TString("AI is considering %s.", trans.pSequence->GetName()));
 
+		if (!ValidateTrans(trans))
+			continue;
 
+		TAttackInfo attackInfo;
+		GetInfo(trans.pSequence, attackInfo);
 
+		if (m_pCharacter->m_script->m_scriptData->pState->IsCategory(trans.pSequence, _sqcat_counter))
+			bHasCounter = true;
 
+		float fBias = attackInfo.bias;
+		fBias *= GetBiasAdjustments(trans.pSequence);
+		fBias *= trans.selectionBias;
 
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			Log(TString("AI accepted \"%s\" with the final bias of %.2f", trans.pSequence->GetName(), fBias));
 
+		dAttacks.AddGroupItem(&dTransList[i], fBias);
+	}
 
+	m_pPlannedAttack = dAttacks.Select(m_pAI->GetBrain()->Get_DistanceToEnemy(), m_pAI->GetAttributes()->Get_AllowRetreatRangeAttacks());
+	m_bCurrentlyCountering = false;
 
+	if (m_pPlannedAttack)
+	{
+		if (m_bPlanningCounter)
+		{
+			if (m_pCharacter->m_script->m_scriptData->pState->IsCategory(m_pPlannedAttack, _sqcat_counter))
+			{
+				if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+					Log(TString("AI selected the counter-attack \"%s.\"", m_pPlannedAttack->GetName()));
+				m_bPlanningCounter = false;
+				m_bCurrentlyCountering = true;
+			}
+			else
+			{
+				if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+					Log(TString("AI was offered a counter-attack but did not selected.  Attack is instead \"%s\"", m_pPlannedAttack->GetName()));
+				m_pAI->ClearCounterStatus();
+			}
+		}
+		else
+		{
+			if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+				Log(TString("AI selected the attack \"%s\".", m_pPlannedAttack->GetName()));
+		}
+	}
+	else
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			Log(TString("AI did not select any attacks."));
+	}
 
+	if (m_bPlanningCounter && dAttacks.m_dpTrans.Length() > 0 && !bHasCounter)
+		m_pAI->ClearCounterStatus();
+}
 
 
 
@@ -1494,10 +1800,18 @@ bool TAIAttackMgr::IsBlocking() // FUNCTION: SHH 0x105ea7b0
 
 
 
+bool TAIAttackMgr::CanSelectBlock() // FUNCTION: SHH 0x105eb150
+{
 
 
+	if (m_bPlanningBlock)
+		return false;
 
+	if (m_pAI->GetBrain()->Get_IsBlocking())
+		return false;
 
+	if (m_bPlanningCounter || m_bCurrentlyCountering)
+		return false;
 
 
 
@@ -1509,26 +1823,33 @@ bool TAIAttackMgr::IsBlocking() // FUNCTION: SHH 0x105ea7b0
 
 
 
+	if (!IsEnemySequence(_sqcat_attack))
+		return false;
 
 
 
+	if (m_lastEnemyAttackFlags & 0x800000)
+		return false;
 
+	if (ShouldFailNextBlock())
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			Log(TString("AI won't block because we're set to fail next block."));
+		return false;
+	}
 
 
 
 
+	if (m_pAI->GetBrain()->Get_DistanceToEnemy() > m_pAI->GetAttributes()->Get_BlockRange())
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			Log(TString("AI won't block because we're too far from the enemy, max is %.2f.", m_pAI->GetAttributes()->Get_BlockRange()));
+		return false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 bool TAIAttackMgr::SelectBlock() // FUNCTION: SHH 0x105eb3c0
 {
@@ -1583,51 +1904,53 @@ bool TAIAttackMgr::SelectBlock() // FUNCTION: SHH 0x105eb3c0
 	return true;
 }
 
+void TAIAttackMgr::UpdateBranchSequence(float fElapsed) // FUNCTION: SHH 0x105eb500
+{
+
+
+	if (m_bSetBranchSequence)
+		return;
 
 
 
 
 
+	if (!m_pAI->m_pCharacter->pScriptData->m_dAIBranches.Length())
+		return;
+
+
+	m_pBranchSequence = 0;
+	m_bSetBranchSequence = true;
 
 
 
 
 
+	float fTotalWeight = 0.0f;
+	TArray<TAIBranch*>& dBranches = m_pCharacter->pScriptData->m_dAIBranches;
+
+
+	for (int i = 0; i < dBranches.Length(); i++)
+		fTotalWeight += dBranches[i]->weight;
+
+	for (int i = 0; i < dBranches.Length(); i++)
+	{
 
 
 
+		float fChance = dBranches[i]->weight / fTotalWeight;
 
 
 
+		fTotalWeight -= dBranches[i]->weight;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (fChance > 0.0f && fChance >= TGO::Rand(1.0f))
+		{
+			m_pBranchSequence = dBranches[i]->pSequence;
+			break;
+		}
+	}
+}
 
 bool TAIAttackMgr::ShouldFailNextBlock() // FUNCTION: SHH 0x105eb690
 {
@@ -1667,6 +1990,52 @@ void TAIAttackMgr::TDecisionGroup::AddGroupItem(const TAITrans* pTrans, float bi
 	m_dpTrans[m_nItems] = pTrans;
 
 	++m_nItems;
+}
+
+scripting::TSequence* TAIAttackMgr::TDecisionGroup::Select(float enemyRange, bool bRetreatMovesEqualRank) // FUNCTION: SHH 0x105eb820
+{
+	s_dApproach.Clear();
+	s_dRetreat.Clear();
+
+	for (int i = 0; i < m_nItems; i++)
+	{
+		if (m_dpTrans[i]->minRange < enemyRange || bRetreatMovesEqualRank)
+			s_dApproach.Add(i);
+		else
+			s_dRetreat.Add(i);
+	}
+
+	if (s_dApproach.Length())
+	{
+		float fTotalBias = 0.0f;
+		for (int i = 0; i < s_dApproach.Length(); i++)
+			fTotalBias += m_dBias[s_dApproach[i]];
+
+		for (int i = 0; i < s_dApproach.Length(); i++)
+		{
+			float fChance = m_dBias[s_dApproach[i]] / fTotalBias;
+			if (fChance > 0.0f && fChance >= TGO::Rand(1.0f))
+				return m_dpTrans[s_dApproach[i]]->pSequence;
+			fTotalBias -= m_dBias[s_dApproach[i]];
+		}
+	}
+
+	if (s_dRetreat.Length())
+	{
+		float fTotalBias = 0.0f;
+		for (int i = 0; i < s_dRetreat.Length(); i++)
+			fTotalBias += m_dBias[s_dRetreat[i]];
+
+		for (int i = 0; i < s_dRetreat.Length(); i++)
+		{
+			float fChance = m_dBias[s_dRetreat[i]] / fTotalBias;
+			if (fChance > 0.0f && fChance >= TGO::Rand(1.0f))
+				return m_dpTrans[s_dRetreat[i]]->pSequence;
+			fTotalBias -= m_dBias[s_dRetreat[i]];
+		}
+	}
+
+	return 0;
 }
 
 // FUNCTION: SHH 0x105ed4a0 ?Get@?$TMap@FM@@QBE_NABFAAM@Z

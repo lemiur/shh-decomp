@@ -127,7 +127,7 @@ struct TAIBrain
 	void Set_TargetObject(unsigned int hObject) { m_hTargetObject = hObject; }
 	unsigned int Get_PreviousTargetObject() const { return m_hPreviousTargetObject; }
 	const TVector& Get_TargetPosition() const { return m_vTargetPos; }
-	float Get_DistanceToEnemy() const { return m_fDistanceToEnemy; } float Get_LastAttackTimeMelee() const { return m_fLastAttackTimeMelee; } float Get_LastTimeAttacked() const { return m_fLastTimeAttacked; }
+	float Get_DistanceToEnemy() const { return m_fDistanceToEnemy; } float Get_LastAttackTimeMelee() const { return m_fLastAttackTimeMelee; } float Get_LastTimeAttacked() const { return m_fLastTimeAttacked; } float Get_TargetFirstThreatSeenTime() const { return m_fTargetFirstThreatSeenTime; }
 	bool Get_IsBlocking() const { return m_bIsBlocking; } unsigned int Get_MeleeTargetStatusFlags() const { return m_meleeTargetFlags; }
 	void Set_IsBlocking(bool bBlocking) { m_bIsBlocking = bBlocking; } void Set_LastAttackTimeMelee(float fTime) { m_fLastAttackTimeMelee = fTime; }
 	unsigned int Get_FaceObject() const { return m_hFaceObject; }
@@ -386,7 +386,7 @@ public:
 	void Set_ActionSetID(unsigned int nActionSetID) { m_nActionSetID = nActionSetID; }
 	void Set_TargetSelectionActionSetID(unsigned int nActionSetID) { m_nTargetSelectionActionSetID = nActionSetID; }
 	void Set_ActivitySetID(unsigned int nActivitySetID) { m_nActivitySetID = nActivitySetID; }
-	void Set_MovementRigidity(float fRigidity) { m_fMovementRigidity = fRigidity; }
+	void Set_MovementRigidity(float fRigidity) { m_fMovementRigidity = fRigidity; } void Set_EnemyAttacksBlocked(unsigned int n) { m_nEnemyAttacksBlocked = n; } void Set_EnemyRecoverTime(float fTime) { m_fEnemyRecoverTime = fTime; } void Inc_EnemyBlockedUs() { m_nEnemyBlockedUs++; }
 }; // sizeof 0x2C0
 
 

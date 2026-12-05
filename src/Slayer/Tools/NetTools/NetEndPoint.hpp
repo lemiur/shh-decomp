@@ -9,9 +9,9 @@ namespace net_tools
 struct TIPEndPoint
 {
 	TIPEndPoint();
-	TIPEndPoint(const TIPAddress& addr, int port);
+	TIPEndPoint(const TIPAddress& addr, int port) : m_addr(addr), m_port(port) {} // FUNCTION: SHH 0x111b8000
 	TIPEndPoint(const TIPEndPoint& source);
-	const TIPAddress& GetAddr() const { return m_addr; }
+	const TIPAddress& GetAddr() const { return m_addr; } // FUNCTION: SHH 0x111b7f40
 	int GetPort() const { return m_port; } // FUNCTION: SHH 0x111bad50
 	static TIPEndPoint None();
 

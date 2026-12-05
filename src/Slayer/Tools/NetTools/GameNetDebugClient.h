@@ -71,7 +71,7 @@ protected:
 	bool m_bExitConnectionThread;
 	void (*m_pConnectionCallback)(bool, void*);
 	void* m_pConnectionCallbackData;
-	int unk444;
+	void (*m_pCommandCallback)(const char*);
 	int unk448;
 };
 
