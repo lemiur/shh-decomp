@@ -962,6 +962,43 @@ int IWeapon::HasActionAvailable(const int actionToFulfill, void* actionData) // 
 	return numAvailable;
 }
 
+void IWeapon::InitInLevel() // FUNCTION: SHH 0x1043c9e0
+{
+	if (!m_breakSoundFile.IsEmpty())
+	{
+		if (m_breakSound.Init(GetScriptDef(), m_breakSoundFile))
+		{
+			int id = GetID();
+			m_breakSound.LinkToObject(id);
+			m_breakSound.Set3D(true);
+		}
+	}
+
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+		m_components[i]->InitInLevel();
+
+	m_bHasRangedComponent = false;
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (m_components[i]->Question(WEAPON_QUESTION_RANGED, 0))
+		{
+			m_bHasRangedComponent = true;
+			break;
+		}
+	}
+
+	// The original sets a local here, so m_bHasMeleeComponent keeps its constructor value.
+	bool bHasMeleeComponent = false;
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		if (m_components[i]->Question(WEAPON_QUESTION_MELEE, 0))
+		{
+			bHasMeleeComponent = true;
+			break;
+		}
+	}
+}
+
 
 
 
