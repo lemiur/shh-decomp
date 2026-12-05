@@ -8687,31 +8687,31 @@ TInteractiveConsoleDisplay::TElementList::TElementList(const TString& title, TAr
 		m_text = m_list[0];
 }
 
+void TInteractiveConsoleDisplay::TElementList::TickAndDraw(bool hasFocus) // STUB: SHH 0x10183570
+{
+	if (hasFocus)
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_LEFT) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 38, false, 0) && ms_bUseControllerInput))
+			m_selected--;
+		else if (IEngine()->Input()->DebugKeyState(DIK_RIGHT) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 39, false, 0) && ms_bUseControllerInput))
+			m_selected++;
+		if (m_selected >= m_list.Length())
+			m_selected = 0;
+		if (m_selected < 0)
+			m_selected = m_list.Length() - 1;
+	}
+	if (!m_list.IsEmpty())
+	{
+		if (hasFocus)
+			m_text = TString("<- ") + m_list[m_selected] + TString(" ->");
+		else
+			m_text = m_list[m_selected];
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TElementText::TickAndDraw(hasFocus);
+}
 
 
 
@@ -11372,7 +11372,7 @@ void TInteractiveConsoleDisplay::TElement::TickAndDraw(bool hasFocus) // FUNCTIO
 
 
 
-// STUB: SHH 0x10183570 ?TickAndDraw@TElementList@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
+
 
 
 // STUB: SHH 0x101839b0 ?TickAndDraw@TElementGroup@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
