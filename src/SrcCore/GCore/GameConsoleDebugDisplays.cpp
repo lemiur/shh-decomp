@@ -2226,35 +2226,35 @@ TConsoleDebugDisplayInventory::TConsoleDebugDisplayInventory() // FUNCTION: SHH 
 
 
 
+void TConsoleSimpleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x101661f0
+{
+
+	TVector2 vOffset(0.0f, 0.0f);
+	TArray<IObject*> dObjects;
+	TProximity prox(TGO::GetCamera()->Mtx_GetWorld().rl, 3000.0f);
+	TGO::List_GetNearObject(dObjects, prox, ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
+
+	if (TGO::GetPlayer())
+		dObjects.Sort(CompareCharacterDistanceToCamera);
+
+	int numInRange = dObjects.Length();
+	if (dObjects.Length() > 3)
+
+		dObjects.SetLength(3, NULL);
 
 
+	char buf[256];
+	sprintf(buf, "======= %d chars shown (%d in range) =======", dObjects.Length(), numInRange);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buf, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < dObjects.Length(); i++)
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		DrawCharDebug(vOffset, static_cast<ICharacter*>(dObjects[i]), false, vTextExtent);
+	}
+}
 
 
 
@@ -11265,7 +11265,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 // STUB: SHH 0x10163cf0 ?DrawDebugInfo@TConsoleDebugDisplayAIInfo@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x101652a0 ?DrawDebugInfo@TConsoleDebugDisplayUserInterface@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10165ee0 ?DrawDebugInfo@TConsoleDebugDisplayInventory@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x101661f0 ?DrawDebugInfo@TConsoleSimpleDebugDisplayDebugInfo@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 // STUB: SHH 0x101664e0 ?DrawCharDebug@TConsoleSimpleDebugDisplayDebugInfo@@QAEXAAUTVector2@@PAUICharacter@@_NABU2@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
 
