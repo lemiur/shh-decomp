@@ -728,18 +728,18 @@ TSpawnLocation::~TSpawnLocation() // FUNCTION: SHH 0x10263a90
 
 
 
-// STUB: SHH 0x10263cd0 ?Prop_Serialize@TSpawnLocation@@QAEXPAUTScriptDef@@@Z // Recover the spawn-location editor property metadata and registrations.
-
-
-
-
-
-
-
-
-
-
-
+void TSpawnLocation::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10263cd0
+{
+	pScriptDef->Prop_AddInstPtr("Exclusive character template", m_exclusiveCharacter, 0)->SetHelpText("The *only* character you want to spawn from this location. Link to a character that is linked to by one of the creature templates owend by the manager. None means any character will be used.");
+	pScriptDef->Prop_AddBool("Can Spawn Onscreen", m_canSpawnOnscreen, 0)->SetHelpText("Whether characters can spawn from this location, even if it is within the view frustrum");
+	pScriptDef->Prop_AddBool("Only use if 'Specific' Listed", m_bOnlyUseIfSpecific, 0)->SetHelpText("Only use this location if included in the 'Specific Locations' list in the Spawn Engine trying to use it. Engines without any entries in its 'Specific Locations' list ignore it.");
+	pScriptDef->Prop_AddFlt("Min Spawn Distance", m_spawnDistance, 0, 0.0f, 100000.0f)->SetHelpText("Only allow this spawn location if the player is further away than this distnace.");
+	m_triggerThrottle.Prop_Serialize(pScriptDef);
+	m_postSpawnSettings.Prop_Serialize(pScriptDef);
+	pScriptDef->Prop_AddTfm("World Matrix", m_mat, 2);
+	pScriptDef->Prop_AddInt("Number ID", m_numId, 2, INT_MIN, INT_MAX);
+	pScriptDef->Prop_AddInstPtr("Triggered when spawned", m_pTriggerWhenSpawned, 0);
+}
 
 
 
