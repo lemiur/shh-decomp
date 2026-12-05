@@ -573,3 +573,9 @@ template void TXMLPropertyFormatter::Serialize<TCollisionSoundEntry>(char const*
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TCollisionSoundEntry>(char const*, TCollisionSoundEntry&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x108445c0 ??$Deserialize@UTCollisionSoundEntry@@@TXMLPropertyFormatter@@AAEXPBDAAUTCollisionSoundEntry@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TCollisionSoundEntry>(char const*, TCollisionSoundEntry&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x1083df00 ??$XML_Deserialize@UTCollisionSoundEntry@@@TXMLDataLoader@@SA_NPBDAAUTCollisionSoundEntry@@ABUTFileName@@_N@Z
+template bool TXMLDataLoader::XML_Deserialize<TCollisionSoundEntry>(const char*, TCollisionSoundEntry&, const TFileName&, bool);
+// FUNCTION: SHH 0x10840e60 ??$XML_DeserializeDelegate@UTCollisionSoundEntry@@@TXMLDataLoader@@SA_NPBDAAUTCollisionSoundEntry@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+template bool TXMLDataLoader::XML_DeserializeDelegate<TCollisionSoundEntry>(const char*, TCollisionSoundEntry&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+// FUNCTION: SHH 0x108413c0 ??$XML_SerializeBinaryOnlyIfNeeded@UTCollisionSoundEntry@@@TXMLDataLoader@@SAXAAUTCollisionSoundEntry@@ABUTFileName@@I@Z
+template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TCollisionSoundEntry>(TCollisionSoundEntry&, const TFileName&, unsigned int);

@@ -17,10 +17,9 @@ static const char* s_dSkipActionDesc[] =
 	"Teleport",
 	0
 };
-
-
-
-
+#include "TInstRenderData.h"
+#include "StdDynArray.hpp"
+#include "StdTime.h"
 INSTANCE_IMPLEMENT(ICharacterGoto, IAIHint) // FUNCTION: SHH 0x107541b0 // FUNCTION: SHH 0x107541c0 // FUNCTION: SHH 0x107541d0 // FUNCTION: SHH 0x107541e0 // FUNCTION: SHH 0x107541f0 // Script registration and instance size await matching.
 
 
@@ -129,24 +128,25 @@ void ICharacterGoto::Prop_Serialize() // FUNCTION: SHH 0x10754450
 	GetClassScriptDef()->Prop_AddDrp("Skip Action", reinterpret_cast<unsigned int&>(m_nSkipAction), 0, s_dSkipActionDesc, sizeof(s_dSkipActionDesc) / sizeof(s_dSkipActionDesc[0]) - 1);
 }
 
+void ICharacterGoto::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10754590
+{
+	if (m_bObeyFacing)
+	{
+		dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
+	}
 
+	if (m_pTriggeredWhenReached)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_pTriggeredWhenReached, TRGB(0.0f, 1.0f, 1.0f), true, 1.0f, false));
+	}
 
+	if (m_pNextPoint)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_pNextPoint, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IAIHint::SlayEd_QueryDrawInfo(dList);
+}
 
 
 const char* ICharacterGoto::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10754a00 // The sprite string referent awaits matching.
@@ -290,40 +290,40 @@ void ICharacterGoto::UnTrigger() // FUNCTION: SHH 0x10754fd0
 }
 
 
+void ICharacterGoto::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10755060
+{
+	if (params.elapsed == 0.0)
+		return;
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "ICharacterGotoTick");
 
+	if (m_nSkipAction != SKIP_NONE && TGO::Cine_IsCutsceneSkipping())
+	{
 
+		for (int n = 0; n < m_dMovingCharacters.Length(); ++n)
+		{
+			ICharacter* pCharacter = static_cast<ICharacter*>(TGO::GetObject(m_dMovingCharacters[n], false));
 
+			if (pCharacter && !pCharacter->WaitingForDeletion() && pCharacter->ExecutingGoto(this))
+				OnSkip(pCharacter);
+		}
+	}
 
+	if (m_taskFlags & TASKFLAG_CancelIfAttacked)
+	{
+		for (int n = m_dMovingCharacters.Length() - 1; n >= 0; --n)
+		{
+			ICharacter* pChar = static_cast<ICharacter*>(TGO::GetObject(m_dMovingCharacters[n], false));
 
+			if (pChar && pChar->GetAI()->Enemy())
+			{
+				Deactivate(pChar);
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 TMatrix4 ICharacterGoto::SkipLocation(ICharacter* pCharacter) // FUNCTION: SHH 0x10755200
 {
@@ -417,50 +417,51 @@ void ICharacterGoto::HandleUseComplete(TAI* pAI) // FUNCTION: SHH 0x107555b0
 
 
 
+void ICharacterGoto::OnReachedGoto(ICharacter* pCharacter) // FUNCTION: SHH 0x10755630
+{
+	if (!pCharacter)
+		return;
 
+	bool bDoTriggers = true;
+	for (int n = 0; n < m_dDidOnReachedGotoForTheseCharacters.Length(); ++n)
+	{
+		if (m_dDidOnReachedGotoForTheseCharacters[n] == pCharacter->GetID())
+			bDoTriggers = false;
+	}
 
+	if (bDoTriggers)
+	{
+		m_dDidOnReachedGotoForTheseCharacters.Add(pCharacter->GetID());
 
+		TriggerWhenReached(pCharacter);
 
+		if (m_bKill)
+		{
+			bool bCanBeKilled = true;
 
+			if (m_bKillOffScreen)
+			{
+				if (TGO::InViewFrustum(pCharacter->Mtx_GetPosition(), pCharacter->GetPrimaryBoundHeight() * 0.5))
+				{
+					bCanBeKilled = false;
+					m_bWaitingForKill = true;
+					if (!m_dDeleteCharacters.Contains(pCharacter->GetID()))
+						m_dDeleteCharacters.Add(pCharacter->GetID());
+				}
+			}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			if (bCanBeKilled)
+			{
+				TGO::Object_Delete(pCharacter);
+				int iAt;
+				if (m_dTaskCharacters.FindItem(pCharacter, iAt))
+				{
+					m_dTaskCharacters.Erase(m_dTaskCharacters.Begin() + iAt);
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -559,23 +560,6 @@ void ICharacterGoto::GatherSequences(TSequenceUsageTracker* pTracker) // FUNCTIO
 		pTracker->Mesh_End();
 	}
 }
-
-// STUB: SHH 0x10754590 ?SlayEd_QueryDrawInfo@ICharacterGoto@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z // The character-goto behavior, property bindings or generated body needs retail verification.
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10755060 ?Tick@ICharacterGoto@@UAEXABUTGTickParams@@@Z // The character-goto behavior, property bindings or generated body needs retail verification.
-
-
-
-// STUB: SHH 0x10755630 ?OnReachedGoto@ICharacterGoto@@UAEXPAUICharacter@@@Z // The character-goto behavior, property bindings or generated body needs retail verification.
-
-
 
 // FUNCTION: SHH 0x10756420 ??_EICharacterGoto@@UAEPAXI@Z // The character-goto behavior, property bindings or generated body needs retail verification.
 // FUNCTION: SHH 0x10756460 ??1ICharacterGoto@@UAE@XZ // The character-goto behavior, property bindings or generated body needs retail verification.

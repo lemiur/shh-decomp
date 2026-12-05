@@ -1,3 +1,5 @@
+// include: c:\slayer\PC
+#include "Slayer/standard/TPropertySystem.h"
 #include "StdDynArray.hpp"
 #include "../IInstancePtr.hpp"
 #include "ICharacter.h"
@@ -22,8 +24,6 @@
 #include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "GameCharState.h"
 #include "../../GScriptCore/ScriptCharacter.h"
-
-
 // GLOBAL: SHH 0x11a91a88
 TLogEngine* g_logEventEngine;
 // GLOBAL: SHH 0x11a91a8c
@@ -2621,11 +2621,11 @@ template void TArray<TManagedCharacter>::Expand(int);
 template void TArray<TManagedCharacter>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10272770 ?At@?$TArray@UTReceiveTriggerEvent@@@@QAEAAUTReceiveTriggerEvent@@H@Z
 template TReceiveTriggerEvent& TArray<TReceiveTriggerEvent>::At(int);
-// STUB: SHH 0x10272860 ??$Prop_AddGrpList__@UTTriggerEvent@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTTriggerEvent@@@@FG0H@Z // The shared group-list registration template and its property-context stack still need reconstruction.
-// STUB: SHH 0x10272b80 ??$Prop_AddGrpList__@UTCharacterTemplate@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCharacterTemplate@@@@FG0H@Z // The shared group-list registration template and its property-context stack still need reconstruction.
-// STUB: SHH 0x10272ea0 ??$Prop_AddGrpList__@UTSpawnEngine@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTSpawnEngine@@@@FG0H@Z // The shared group-list registration template and its property-context stack still need reconstruction.
-// STUB: SHH 0x102731c0 ??$Prop_AddGrpList__@UTReceiveTriggerEvent@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTReceiveTriggerEvent@@@@FG0H@Z // The shared group-list registration template and its property-context stack still need reconstruction.
-// STUB: SHH 0x102734e0 ??$Prop_AddGrpList__@UTSpawnLocation@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTSpawnLocation@@@@FG0H@Z // The shared group-list registration template and its property-context stack still need reconstruction.
+// FUNCTION: SHH 0x10272860 ??$Prop_AddGrpList__@UTTriggerEvent@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTTriggerEvent@@@@FG0H@Z
+// FUNCTION: SHH 0x10272b80 ??$Prop_AddGrpList__@UTCharacterTemplate@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCharacterTemplate@@@@FG0H@Z
+// FUNCTION: SHH 0x10272ea0 ??$Prop_AddGrpList__@UTSpawnEngine@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTSpawnEngine@@@@FG0H@Z
+// FUNCTION: SHH 0x102731c0 ??$Prop_AddGrpList__@UTReceiveTriggerEvent@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTReceiveTriggerEvent@@@@FG0H@Z
+// FUNCTION: SHH 0x102734e0 ??$Prop_AddGrpList__@UTSpawnLocation@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTSpawnLocation@@@@FG0H@Z
 // FUNCTION: SHH 0x102738a0 ??1?$TProperty_GroupList@UTTriggerEvent@@@@UAE@XZ
 template TProperty_GroupList<TTriggerEvent>::~TProperty_GroupList();
 // FUNCTION: SHH 0x102738c0 ??1?$TProperty_GroupList@UTCharacterTemplate@@@@UAE@XZ

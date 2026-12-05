@@ -421,3 +421,9 @@ template void TXMLPropertyFormatter::Serialize<InstanceTemplates::TXMLPropertyTe
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<InstanceTemplates::TXMLPropertyTemplateContainer>(char const*, InstanceTemplates::TXMLPropertyTemplateContainer&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x10338df0 ??$Deserialize@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLPropertyFormatter@@AAEXPBDAAUTXMLPropertyTemplateContainer@InstanceTemplates@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<InstanceTemplates::TXMLPropertyTemplateContainer>(char const*, InstanceTemplates::TXMLPropertyTemplateContainer&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x10336ad0 ??$XML_Deserialize@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLDataLoader@@SA_NPBDAAUTXMLPropertyTemplateContainer@InstanceTemplates@@ABUTFileName@@_N@Z
+template bool TXMLDataLoader::XML_Deserialize<InstanceTemplates::TXMLPropertyTemplateContainer>(const char*, InstanceTemplates::TXMLPropertyTemplateContainer&, const TFileName&, bool);
+// FUNCTION: SHH 0x10337ab0 ??$XML_DeserializeDelegate@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLDataLoader@@SA_NPBDAAUTXMLPropertyTemplateContainer@InstanceTemplates@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+template bool TXMLDataLoader::XML_DeserializeDelegate<InstanceTemplates::TXMLPropertyTemplateContainer>(const char*, InstanceTemplates::TXMLPropertyTemplateContainer&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+// FUNCTION: SHH 0x10338010 ??$XML_SerializeBinaryOnlyIfNeeded@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLDataLoader@@SAXAAUTXMLPropertyTemplateContainer@InstanceTemplates@@ABUTFileName@@I@Z
+template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<InstanceTemplates::TXMLPropertyTemplateContainer>(InstanceTemplates::TXMLPropertyTemplateContainer&, const TFileName&, unsigned int);

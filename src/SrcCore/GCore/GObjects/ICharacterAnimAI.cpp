@@ -5,14 +5,14 @@
 #include <math.h>
 #include "Slayer/standard/StdBitField.h"
 // include: c:\slayer\PC
-
-
-
-
-
-
-
-
+#include "GO.h"
+#include "GameCharState.h"
+#include "IStreamedCinematicManager.h"
+#include "StdMathTransform.h"
+#include "StdMathTrig.h"
+#include "../../GScriptCore/ScriptCharacter.h"
+#include "StdDynArray.hpp"
+#include "GOTypes.h"
 
 
 
@@ -105,7 +105,7 @@ float TSimpleADSR::GetValueAtTime(float time) // FUNCTION: SHH 0x1055e870
 
 
 
-float TSimpleLFO::GetValueAtTime(float time) // FUNCTION: SHH 0x1055e9d0
+inline float TSimpleLFO::GetValueAtTime(float time) // FUNCTION: SHH 0x1055e9d0
 {
 	if (m_type == LFO_NONE)
 	{
@@ -162,35 +162,84 @@ float TSimpleLFO::GetValueAtTime(float time) // FUNCTION: SHH 0x1055e9d0
 
 
 
+static TSimpleADSR emotionADSR;
+static TRotator emotionRot;
+static TSimpleLFO emotionLFO;
 
+void SetHeadEmotion() // FUNCTION: SHH 0x1055d920
+{
+	if (!emotionADSR.Tick(0.02f))
+	{
+		emotionADSR.Set(1.0f, 0.1f, 1.0f, 0.1f, 1.0f, 1.0f, 1.5f);
+		emotionLFO.Set(0.35f, 0.5f, TSimpleLFO::LFO_SINE, 0.0f);
+	}
+	emotionRot.m_yaw = emotionADSR.GetValue() * emotionLFO.GetValueAtTime(emotionADSR.m_time);
+}
 
 
 
-// void SetHeadEmotion() // STUB: SHH 0x1055d920 // Needs the retail control flow and member operations.
-// {
 
 
 
 
+float ICharacter::HowWellCanISeeObject(IObject* pObject, float rangeInInches, float FOVInDegrees, bool bPerformLineOfSightTrace) // FUNCTION: SHH 0x1055da80
+{
+	TVector eyePos = m_headtrackmgr.HeadPosition();
 
+	TVector objPos;
+	ICharacter* pCharTarget = rtti_cast<ICharacter>(pObject);
+	if (pCharTarget)
+	{
+		objPos = pCharTarget->m_headtrackmgr.HeadPosition();
+	}
+	else
+	{
+		objPos = TGO::GetEyeLocation(pObject);
+	}
 
-// }
+	TVector lineOfSight = objPos - eyePos;
+	float distance = lineOfSight.Length();
+	if (distance <= rangeInInches)
+	{
+		TVector normalLOS = lineOfSight / distance;
+		float dot = Mtx_GetWorld().rz ^ normalLOS;
+		float angle = MACos(dot) * 57.29578f * 2.0f;
 
+		if (angle < FOVInDegrees)
+		{
+			if (bPerformLineOfSightTrace)
+			{
 
 
 
 
 
 
-// float ICharacter::HowWellCanISeeObject(IObject* pObject, float rangeInInches, float FOVInDegrees, bool bPerformLineOfSightTrace) // STUB: SHH 0x1055da80 // Needs the retail control flow and member operations.
-// {
+				ASSERTMSG((eyePos).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", eyePos.x, eyePos.y, eyePos.z, __LINE__, __FILE__));
+				ASSERTMSG((objPos).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", objPos.x, objPos.y, objPos.z, __LINE__, __FILE__));
 
+				TCollision coll;
+				TArray<IObject*> ignore;
+				ignore.Add(this);
+				ignore.Add(pObject);
+				IObject* hit;
+				if (TGO::TestCollision_LineTrace(coll, eyePos, objPos, 0.0f, 0x6001c, &hit, &ignore))
+				{
+					return 0.0f;
+				}
+			}
+			float facing = (normalLOS ^ pObject->Mtx_GetWorld().rz) * -0.5 + 0.5;
+			return 1.0f - (angle / FOVInDegrees + distance / rangeInInches + facing) * 0.33f;
+		}
+	}
 
 
 
 
 
 
+	return 0.0f;
+}
 
 
 
@@ -218,10 +267,41 @@ float TSimpleLFO::GetValueAtTime(float time) // FUNCTION: SHH 0x1055e9d0
 
 
 
+void ICharacter::AnimateHead(float elapsed) // FUNCTION: SHH 0x1055e0a0
+{
+	if (Ghosted())
+		return;
 
+	bool bInCinematic = IStreamedCinematicManager::IsStreamingCinePlaying() != 0;
+	bool bDead = !bInCinematic && (!GetAI() || m_health.isDead || m_health.current <= 0.0);
 
+	if (!bInCinematic)
+	{
+		IObject* camera = TGO::GetCamera();
+		float distFromCamSquared = (camera->Mtx_GetWorld().rl - Mtx_GetPosition()).LengthSquared();
+		if (distFromCamSquared > m_animateHeadMaxCamDist * m_animateHeadMaxCamDist)
+			return;
+	}
 
+	if (!bDead && true)
+	{
+		float time = TGO::GetTotalElapsedGameTime();
+		float elapsed = TGO::GetElapsedTimeThisFrame();
 
+		if (!bInCinematic && true && !pState->IsCurCategory(17, 14) && !pState->pLocals->isStunned)
+		{
+			m_headtrackmgr.Update(this, elapsed);
+		}
+		else if (GetFA().GetHeadTrackOn())
+		{
+			GetFA().HeadTrackOff();
+		}
+	}
+	else
+	{
+		GetFA().DisableHeadTracking();
+	}
+}
 
 
 
@@ -237,7 +317,6 @@ float TSimpleLFO::GetValueAtTime(float time) // FUNCTION: SHH 0x1055e9d0
 
 
 
-// }
 
 
 
@@ -253,105 +332,30 @@ float TSimpleLFO::GetValueAtTime(float time) // FUNCTION: SHH 0x1055e9d0
 
 
 
+const char* ICharacter::GetExpressionNameFromAnimationCategory() // FUNCTION: SHH 0x1055e2c0
+{
+	bool bStartAnim = m_script->Sequence_GetTick(0) < 4;
 
+	if (pState->pLocals->isStunned)
+		return "EXP_DEAD";
+	else if (bStartAnim && m_script->CurSequence_IsCategories(TBitField<96>(2, 14, 17, 18), -1))
+		return "EXP_PAIN";
+	else if (m_script->CurSequence_IsCategories(TBitField<96>(7, 15), -1))
+		return "EXP_ANGER";
+	else if (m_script->CurSequence_IsCategories(TBitField<96>(16), -1))
+		return "EXP_ANGER";
+	else if (m_script->CurSequence_IsCategories(TBitField<96>(5), -1))
+		return "EXP_SURPRISE";
+	else if (m_script->CurSequence_IsCategories(TBitField<96>(4, 6, 10, 13, 9), -1))
+		return "EXP_DETERMINED";
 
 
 
 
 
 
-
-
-
-
-
-// void ICharacter::AnimateHead(float elapsed) // STUB: SHH 0x1055e0a0 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-
-
-
-
-// const char* ICharacter::GetExpressionNameFromAnimationCategory() // STUB: SHH 0x1055e2c0 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return 0;
+}
 
 void ICharacter::PlayFacialSequence(const char* name, unsigned char iSpeed) // FUNCTION: SHH 0x1055e490
 {

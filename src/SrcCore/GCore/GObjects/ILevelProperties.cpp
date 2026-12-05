@@ -846,3 +846,9 @@ template void TXMLPropertyFormatter::Deserialize<TXMLEffectsGroupManager>(const 
 template void* TXMLDataLoader::Res_DeserializeText<TXMLEffectsGroupManager>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x10361640 ??$XML_DeserializeText@UTXMLEffectsGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTXMLEffectsGroupManager@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TXMLEffectsGroupManager>(char const*, TXMLEffectsGroupManager&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x1035f6c0 ??$XML_Deserialize@UTXMLEffectsGroupManager@@@TXMLDataLoader@@SA_NPBDAAUTXMLEffectsGroupManager@@ABUTFileName@@_N@Z
+template bool TXMLDataLoader::XML_Deserialize<TXMLEffectsGroupManager>(const char*, TXMLEffectsGroupManager&, const TFileName&, bool);
+// FUNCTION: SHH 0x10360900 ??$XML_DeserializeDelegate@UTXMLEffectsGroupManager@@@TXMLDataLoader@@SA_NPBDAAUTXMLEffectsGroupManager@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+template bool TXMLDataLoader::XML_DeserializeDelegate<TXMLEffectsGroupManager>(const char*, TXMLEffectsGroupManager&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+// FUNCTION: SHH 0x10360e40 ??$XML_SerializeBinaryOnlyIfNeeded@UTXMLEffectsGroupManager@@@TXMLDataLoader@@SAXAAUTXMLEffectsGroupManager@@ABUTFileName@@I@Z
+template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TXMLEffectsGroupManager>(TXMLEffectsGroupManager&, const TFileName&, unsigned int);

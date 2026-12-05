@@ -12,6 +12,7 @@ TFXIDStringTable* IFXHandleManager::m_pIDTable;
 #include "IFXGroup.h"
 #include "../gameexec.h"
 #include "../Manager_Object.h"
+#include "../../../Slayer/Engine/eGraphics/particles/FXInstanceManager.h"
 
 
 
@@ -22,13 +23,12 @@ TFXIDStringTable* IFXHandleManager::m_pIDTable;
 
 
 
-
-static void AssertFXGroup(const char* groupName, const char* ownerTypeName, int groupId, int state) // STUB: SHH 0x1072b640 static AssertFXGroup // The warning's variadic boolean arguments still lower differently.
+static void AssertFXGroup(const char* groupName, const char* ownerTypeName, int groupId, int state) // FUNCTION: SHH 0x1072b640 static AssertFXGroup
 {
-	bool bGroupFound = rtti_cast<IFXGroup>(TGO::GetObject(groupId, false)) != 0;
-	bool bStateActive = state == FX_STATE_ACTIVE;
-	if (!bGroupFound || !bStateActive)
-		Warning(WARNING_Programming, TString("FXHandle that has been released is being used ('%s', '%s')!. (%d, %d)", groupName, ownerTypeName, bGroupFound, bStateActive));
+	bool ret1 = rtti_cast<IFXGroup>(TGO::GetObject(groupId, false)) != 0;
+	bool ret2 = state == FX_STATE_ACTIVE;
+	if (!ret1 || !ret2)
+		Warning(WARNING_Programming, TString("FXHandle that has been released is being used ('%s', '%s')!. (%d, %d)", groupName, ownerTypeName, ret1 != false, ret2 != false));
 }
 
 
@@ -81,7 +81,7 @@ inline void TObjectVerificationNode::Validate() // FUNCTION: SHH 0x1072d690
 		m_validated = !pObj->WaitingForDeletion();
 }
 
-void TObjectVerificationList::OnMapUnload() // FUNCTION: SHH 0x1072da00
+inline void TObjectVerificationList::OnMapUnload() // FUNCTION: SHH 0x1072da00
 {
 	TObjectVerificationNode* pNode = m_pList;
 	TObjectVerificationNode* pPrev = 0;
@@ -133,17 +133,17 @@ void TObjectVerificationList::OnMapUnload() // FUNCTION: SHH 0x1072da00
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+inline TObjectVerificationList::~TObjectVerificationList()
+{
+	TObjectVerificationNode* pNode = m_pList;
+	while (pNode)
+	{
+		TObjectVerificationNode* pNext = pNode->m_pNext;
+		delete pNode;
+		pNode = pNext;
+	}
+	m_pList = 0;
+}
 
 inline void TObjectVerificationList::LinkHandle(TFXHandle* pHandle) // FUNCTION: SHH 0x1072d820
 {
@@ -191,7 +191,7 @@ static int L_CmpStr(const TIDString* p1, const TIDString* p2) // FUNCTION: SHH 0
 
 
 
-TFXIDStringTable::TFXIDStringTable() // STUB: SHH 0x1072ade0 // The string-table initialization and sort call sequence still differs from retail.
+TFXIDStringTable::TFXIDStringTable() // FUNCTION: SHH 0x1072ade0
 	: m_stringTableID(1)
 {
 	if (!IStandard->base.pIF->pStringTable)
@@ -201,7 +201,7 @@ TFXIDStringTable::TFXIDStringTable() // STUB: SHH 0x1072ade0 // The string-table
 
 	if (m_stringTableID < 0)
 	{
-		IStandard->base.pError(TErrorString("Could not load FX string table, check your GameInfo\\strings directory for the fx_strings file.").GetBuffer());
+		Abort("Could not load FX string table, check your GameInfo\\strings directory for the fx_strings file.");
 	}
 	else
 	{
@@ -792,6 +792,34 @@ bool IFXHandleManager::PreCacheEffectByFile(const char* groupFile) // FUNCTION: 
 
 
 
+
+void IFXHandleManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x1072ca30
+{
+	if (eEvent != IObject::MAPEVENT_Unload)
+		return;
+
+	for (unsigned int i = 0; i < (unsigned int)m_activeFX.Length(); ++i)
+	{
+		TFXHandle* pHnd = m_activeFX[i];
+		Log(TString("Leaked FX: %s", *pHnd->GetFXGroup()->GetGroupName()));
+	}
+
+	m_pIDTable->Reset();
+	m_fxHandlePool.Reset();
+	m_activeFX.Reset();
+	m_activeFXTable.Clear();
+
+	if (m_pVerificationList)
+		m_pVerificationList->OnMapUnload();
+
+	if (!Mem_DataIsInGlobalHeap(m_pVerificationList))
+	{
+		delete m_pVerificationList;
+		m_pVerificationList = 0;
+	}
+
+	TFXEffectsInstanceManager::Reset();
+}
 
 // TFXHandlePool::Reset
 void TFXHandlePool::Reset() // FUNCTION: SHH 0x1072cc70

@@ -213,17 +213,17 @@ void IHealthQuery::Prop_Serialize() // FUNCTION: SHH 0x108457f0
 	pProp->SetHelpText("This list gets triggered if the test is FALSE.");
 }
 
-void IHealthQuery::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10845ab0 // Debug draw temporaries and unwind records still differ.
+void IHealthQuery::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10845ab0
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
 
 	dList.Add(new TInstRenderDataLink(this, m_pTarget, TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
 
-	for (int i = 0; i < m_dTriggerListOnTrue.Length(); i++)
-		dList.Add(new TInstRenderDataLink(this, m_dTriggerListOnTrue.At(i), TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+	for (int i = 0, Count = m_dTriggerListOnTrue.Length(); i < Count; i++)
+		dList.Add(new TInstRenderDataLink(this, m_dTriggerListOnTrue[i], TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
 
-	for (int i = 0; i < m_dTriggerListOnFalse.Length(); i++)
-		dList.Add(new TInstRenderDataLink(this, m_dTriggerListOnFalse.At(i), TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+	for (int i = 0, Count = m_dTriggerListOnFalse.Length(); i < Count; i++)
+		dList.Add(new TInstRenderDataLink(this, m_dTriggerListOnFalse[i], TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
 }
 
 const char* IHealthQuery::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10845f40
