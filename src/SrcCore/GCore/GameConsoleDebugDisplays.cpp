@@ -10192,36 +10192,36 @@ void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::OnSelected(b
 
 
 
+void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::ProcessInput() // STUB: SHH 0x10188cd0
+{
+	if (m_bSelected)
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_SPACE) == 1 && m_ElementList.Length() > 0)
+		{
+			m_bExpanded = !m_bExpanded;
+			if (m_bExpanded)
+				m_Prefix = "-";
+			else
+				m_Prefix = "+";
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (ms_DownKeyRepeater.m_bKeyPress)
+		{
+			if (m_bExpanded)
+			{
+				TSoundDebugTextElement::OnDeselected();
+				m_nCurrentElement = 0;
+				m_ElementList[m_nCurrentElement]->OnSelected(true);
+			}
+			else if (m_pParentElement)
+				m_pParentElement->OnIncrement();
+		}
+		else
+			TSoundDebugTextElement::ProcessInput();
+	}
+	else if (m_nCurrentElement >= 0)
+		m_ElementList[m_nCurrentElement]->ProcessInput();
+}
 
 
 
@@ -10528,15 +10528,15 @@ TConsoleDebugDisplaySound::TSoundDebugReverbPresetElement::TSoundDebugReverbPres
 }
 
 
+void TConsoleDebugDisplaySound::TSoundDebugReverbPresetElement::ProcessInput() // STUB: SHH 0x1018ac40
+{
 
+	if (IEngine()->Input()->DebugKeyState(DIK_SPACE) == 1 &&
+		m_pInstance)
+		TSoundAPI::GetSingleton()->SetReverbPreset(TIDString(m_Text));
 
-
-
-
-
-
-
-
+	TSoundDebugTextElement::ProcessInput();
+}
 
 
 
@@ -11435,7 +11435,7 @@ void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
 
 
 
-// STUB: SHH 0x10188cd0 ?ProcessInput@TSoundDebugCollapsibleGroupElement@TConsoleDebugDisplaySound@@UAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
+
 
 
 
@@ -11456,7 +11456,7 @@ void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::Draw(bool bActive, co
 
 
 
-// STUB: SHH 0x1018ac40 ?ProcessInput@TSoundDebugReverbPresetElement@TConsoleDebugDisplaySound@@UAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
+
 
 
 
