@@ -38,8 +38,8 @@ bool ICinematicsManager::Init() // FUNCTION: SHH 0x10758ae0
 	m_dInfo.Reset();
 	return IEntity::Init();
 }
-
-
+#include "DialogueEngine.h"
+#include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
 
 
 
@@ -112,129 +112,129 @@ unsigned char ICinematicsManager::GetSkipCommand() // FUNCTION: SHH 0x10758d60
 	enum { SKIP_CUTSCENE = 0x45 };
 	return SKIP_CUTSCENE;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICinematicsManager::Tick(const TGTickParams& params) // STUB: SHH 0x10758d70 // Code matches; retail allocates the TColor(TRGBA(0, 0, 0, 0)) temporaries below every other temporary (as in TFullScreenFade::Reset).
+{
+	for (int ii = 0; ii < m_dEvent.Length(); ii++)
+	{
+		m_dEvent.At(ii).fTimeSince += params.elapsed;
+
+		if (m_dEvent[ii].fTimeSince > 20.0f)
+		{
+			m_dEvent.Remove(ii);
+		}
+	}
+
+	switch (m_nFadeState)
+	{
+	case FS_None:
+		{
+			ICutscene* pCutscene = ICutscene::GetCurrent();
+
+			if (pCutscene)
+			{
+				m_fCurrentCutsceneElapsed += params.elapsed;
+
+				if (pCutscene->GetSkipMode() && pCutscene->StreamingEnabledSkip() && m_fCurrentCutsceneElapsed > 1.5f && DoesUserWantToSkip())
+				{
+					if (pCutscene->FadeUponSkip())
+					{
+						m_fadeColor = pCutscene->FadeColor();
+						m_fadeColor.a = 1.0f;
+						m_fadeTime = pCutscene->FadeTime();
+						m_fader.SetUpFade(m_fadeTime, m_fadeColor);
+						m_nFadeState = FS_Hold;
+						m_fFadeTimeLeft = m_fadeTime;
+					}
+					else
+					{
+						m_fadeTime = 0.0f;
+						m_fadeColor = TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f));
+						m_fadeColor.a = 1.0f;
+						ICutscene::SkipCutscene();
+						TGO::Interface_DialogueEngine()->SkipDialog(false);
+						TSoundAPI::GetSingleton()->SetMasterVolume(1.0f);
+					}
+				}
+			}
+		}
+		break;
+
+	case FS_Hold:
+		{
+			m_fFadeTimeLeft -= TGO::Time_GetTrueElapsed();
+
+			if (m_fFadeTimeLeft < 0.0f)
+			{
+				m_nFadeState = FS_Out;
+				m_fadeTime = 0.5f;
+				m_fFadeTimeLeft = 0.5f;
+				m_fadeColor = TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f));
+				m_holdFadeTicks = 0;
+
+				ICutscene* pCutscene = ICutscene::GetCurrent();
+				if (pCutscene)
+				{
+					ICutscene::SkipCutscene();
+					m_fadeTime = pCutscene->FadeTime();
+					m_fFadeTimeLeft = m_fadeTime;
+					m_fadeColor = pCutscene->FadeColor();
+					m_holdFadeTicks = pCutscene->FadeHoldTicks();
+				}
+
+				m_fadeColor.a = 0.0f;
+				TGO::Interface_DialogueEngine()->SkipDialog(false);
+				TSoundAPI::GetSingleton()->SetMasterVolume(1.0f);
+			}
+			else
+			{
+				float fadeTime = 0.5f;
+				ICutscene* pCutscene = ICutscene::GetCurrent();
+				if (pCutscene)
+					fadeTime = pCutscene->FadeTime();
+
+				float fAlpha = (fadeTime - m_fFadeTimeLeft) / fadeTime;
+				TSoundAPI::GetSingleton()->SetMasterVolume(1.0f - fAlpha);
+			}
+		}
+		break;
+
+	case FS_Out:
+		{
+			if (m_holdFadeTicks > 0)
+			{
+				m_holdFadeTicks--;
+			}
+			else
+			{
+				m_nFadeState = FS_In;
+				m_fader.SetUpFade(m_fadeTime, m_fadeColor);
+				TGO::Interface_DialogueEngine()->SkipDialog(false);
+				TSoundAPI::GetSingleton()->SetMasterVolume(1.0f);
+			}
+		}
+		break;
+
+	case FS_In:
+		{
+			m_fFadeTimeLeft -= TGO::Time_GetTrueElapsed();
+
+			if (m_fFadeTimeLeft < 0.0f)
+			{
+				TSoundAPI::GetSingleton()->SetMasterVolume(1.0f);
+				m_nFadeState = FS_None;
+			}
+			else
+			{
+				float fAlpha = m_fFadeTimeLeft / 0.5f;
+				TSoundAPI::GetSingleton()->SetMasterVolume(1.0f - fAlpha);
+			}
+		}
+		break;
+	}
+
+	m_fader.Tick(TGO::Time_GetTrueElapsed());
+	m_bSkipCommandOnLastTick = IsSkipCommandOn();
+}
 
 
 
@@ -605,7 +605,7 @@ template int TArraySorted<TCinematicInfo, IObject*>::SearchItem(IObject* const&)
 
 
 
-// STUB: SHH 0x10758d70 ?Tick@ICinematicsManager@@UAEXABUTGTickParams@@@Z // Needs the original cutscene transition, logging, or event queue implementation.
+
 
 
 
