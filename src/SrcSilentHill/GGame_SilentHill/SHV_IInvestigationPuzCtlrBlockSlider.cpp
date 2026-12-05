@@ -12,8 +12,8 @@
 #include <limits.h>
 #include "StdSimple.h"
 INSTANCE_IMPLEMENT(IInvestigationPuzzle_BlockSlider, IInvestigationPuzzleController) // FUNCTION: SHH 0x10e767d0 // FUNCTION: SHH 0x10e767e0 // FUNCTION: SHH 0x10e767f0 // FUNCTION: SHH 0x10e76800 // FUNCTION: SHH 0x10e76810
-
-
+#include "SHV_ISilentHillGuiManager.h"
+#include "SHV_IInvestigationFocus.h"
 
 
 
@@ -669,57 +669,6 @@ EBlockSliderPieceOrientation TXMLBlockSliderPiece::GetOrientationFromString(cons
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 bool TXMLBlockSliderPiece::IsSolved() // FUNCTION: SHH 0x10e79fb0
 {
 	if (m_solution.IsValidLocation())
@@ -736,6 +685,57 @@ void TXMLBlockSliderPiece::Clear() // FUNCTION: SHH 0x10e7a030 // Open. Original
 		m_pMesh = 0;
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+bool TXMLBlockSliderPiece::ThisPieceOccupiesThisPosition(const TXML2DGridLocation& location) // FUNCTION: SHH 0x10e79b80
+{
+	TXML2DGridLocation adjustedLocation;
+	switch (m_eOrientation)
+	{
+	case DEG0:
+		{
+			adjustedLocation.x = location.GetXCoord() - m_location.GetXCoord();
+			adjustedLocation.y = location.GetYCoord() - m_location.GetYCoord();
+			break;
+		}
+	case DEG90:
+		{
+			adjustedLocation.x = location.GetYCoord() - m_location.GetYCoord();
+			adjustedLocation.y = m_location.GetXCoord() - location.GetXCoord();
+			break;
+		}
+	case DEG180:
+		{
+			adjustedLocation.x = m_location.GetXCoord() - location.GetXCoord();
+			adjustedLocation.y = m_location.GetYCoord() - location.GetYCoord();
+			break;
+		}
+	case DEG270:
+		{
+			adjustedLocation.x = m_location.GetYCoord() - location.GetYCoord();
+			adjustedLocation.y = location.GetXCoord() - m_location.GetXCoord();
+			break;
+		}
+	default:
+		{
+			ASSERT(FALSE);
+		}
+	}
+
+	return m_shape.GetFocusPointRef(adjustedLocation) != 0;
+}
+
+
+
 
 // FUNCTION: SHH 0x10e7d230 ??0?$TArray@UTXMLFocusPointref@@@@QAE@XZ
 template TArray<TXMLFocusPointref>::TArray();
@@ -1004,6 +1004,112 @@ void TXMLBlockSliderPuzzleControllerData::RemovePieceDescription() // FUNCTION: 
 		m_lastHighlightLocation.SetInvalidLocation();
 	}
 }
+
+
+
+
+
+
+
+
+
+
+void TXMLBlockSliderPuzzleControllerData::ActivateFocusPoints(TXMLBlockSliderPiece* pPiece) // FUNCTION: SHH 0x10e7aab0
+{
+	TArray<TXML2DGridLocation> dLocations;
+	pPiece->GetMyGridLocations(pPiece->m_location, dLocations);
+	for (int i = dLocations.Length() - 1; i >= 0; --i)
+	{
+		TXMLFocusPointref* pFPref = m_focusPointGrid.GetFocusPointRef(dLocations[i]);
+		ASSERT(pFPref);
+		pFPref->GetFocusPoint()->Activate();
+	}
+}
+
+
+
+void TXMLBlockSliderPuzzleControllerData::DeactivateFocusPoints(TXMLBlockSliderPiece* pPiece) // FUNCTION: SHH 0x10e7ab90
+{
+	TArray<TXML2DGridLocation> dLocations;
+	pPiece->GetMyGridLocations(pPiece->m_location, dLocations);
+	for (int i = dLocations.Length() - 1; i >= 0; --i)
+	{
+		TXMLFocusPointref* pFPref = m_focusPointGrid.GetFocusPointRef(dLocations[i]);
+		ASSERT(pFPref);
+		pFPref->GetFocusPoint()->Deactivate();
+	}
+}
+
+void TXMLBlockSliderPuzzleControllerData::TickPieceHighlight(float elapsed, const TXML2DGridLocation& location) // STUB: SHH 0x10e7ad60 // Needs the SHV_TBlurJitter.h inlines SetMesh(TGMMesh*) { m_pTGMMesh = pTGMMesh; m_pIMesh = 0; }, Start(TGMMesh*) { SetMesh(pTGMMesh); Start(); } and AxisDepth(float); 36 units include that header
+{
+	TXML2DGridLocation pieceOrigin;
+	TXMLBlockSliderPiece* pPiece = GetPiece(location);
+	if (pPiece)
+	{
+		pieceOrigin = pPiece->m_location;
+		if (!m_PieceBlurJitter.IsManagingMesh(pPiece->m_pMesh))
+		{
+			if (m_PieceBlurJitter.IsRunning())
+			{
+				RemovePieceDescription();
+				m_PieceBlurJitter.Stop();
+			}
+			m_PieceBlurJitter.Start(pPiece->m_pMesh);
+			m_PieceBlurJitter.AxisDepth(0.4f);
+			DisplayPieceDescription(location);
+		}
+		m_PieceBlurJitter.Tick(elapsed);
+	}
+	else
+	{
+		RemovePieceDescription();
+		m_PieceBlurJitter.Stop();
+	}
+}
+
+void TXMLBlockSliderPiece::Display_DescriptionTID() // FUNCTION: SHH 0x10e7a2c0
+{
+	if (m_tidDescription.IsEmpty())
+		return;
+
+	_UI::ISilentHillUIManager* pUIManager = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton());
+	pUIManager->TriggerTip(m_tidDescription, m_fDescriptionTime, false, 0x5D);
+}
+
+void TXMLBlockSliderPiece::Remove_DescriptionTID() // FUNCTION: SHH 0x10e7a350
+{
+	if (m_tidDescription.IsEmpty())
+		return;
+
+	_UI::ISilentHillUIManager* pUIManager = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton());
+	while (pUIManager->UntriggerTip(m_tidDescription))
+	{
+	}
+}
+
+TXMLBlockSliderPiece* TXMLBlockSliderPuzzleControllerData::CanMovePiece(const TXML2DGridLocation& from, const TXML2DGridLocation& to) // FUNCTION: SHH 0x10e7a800
+{
+	TXMLBlockSliderPiece* pPiece = GetPiece(from);
+	if (pPiece == NULL)
+		return NULL;
+
+	TXML2DGridLocation adjustedTo = pPiece->m_location - from + to;
+	TArray<TXML2DGridLocation> dMyNewLocations;
+	pPiece->GetMyGridLocations(adjustedTo, dMyNewLocations);
+	for (int i = dMyNewLocations.Length() - 1; i >= 0; --i)
+	{
+		if (!m_focusPointGrid.GetFocusPointRef(dMyNewLocations[i]))
+			return NULL;
+
+		for (int j = m_dPuzzlePieces.Length() - 1; j >= 0; --j)
+		{
+			if (pPiece != &m_dPuzzlePieces.At(j) && m_dPuzzlePieces[j].ThisPieceOccupiesThisPosition(dMyNewLocations[i]))
+				return NULL;
+		}
+	}
+	return pPiece;
+}
+
 // FUNCTION: SHH 0x10e7d080 ??_ETXMLBlockSliderPuzzleControllerData@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e7d0c0 ??1TXMLBlockSliderPuzzleControllerData@@UAE@XZ
 
@@ -1011,7 +1117,7 @@ void TXMLBlockSliderPuzzleControllerData::RemovePieceDescription() // FUNCTION: 
 // STUB: SHH 0x10e7e490 ??$XML_Element@UTRGBA@@@TXMLPropertyFormatter@@QAEXPBDAAUTRGBA@@00@Z // The TRGBA XML element instantiation uses a different formatter expansion.
 // STUB: SHH 0x10e7f500 ??$XML_Element@UTRGBA@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRGBA@@11@Z // The TRGBA text-writer element instantiation uses a different formatter expansion.
 // FUNCTION: SHH 0x10e804e0 ??4TXMLFocusPointGrid@@QAEAAU0@ABU0@@Z
-// STUB: SHH 0x10e7e150 ??$XML_Element@UTXMLFocusPointGrid@@@TXMLPropertyFormatter@@QAEXPBDAAUTXMLFocusPointGrid@@00@Z
+// FUNCTION: SHH 0x10e7e150 ??$XML_Element@UTXMLFocusPointGrid@@@TXMLPropertyFormatter@@QAEXPBDAAUTXMLFocusPointGrid@@00@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_Element<TXMLFocusPointGrid>(char const*, TXMLFocusPointGrid&, char const*, char const*);
 // FUNCTION: SHH 0x10e7ead0 ??$XML_Element@UTXMLFocusPointGrid@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLFocusPointGrid@@11@Z

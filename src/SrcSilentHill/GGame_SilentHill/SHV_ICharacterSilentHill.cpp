@@ -61,7 +61,7 @@ TCharacterBoneInfoSilentHill::~TCharacterBoneInfoSilentHill() // FUNCTION: SHH 0
 {
 }
 
-void TCharacterBoneInfoSilentHill::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cd2500
+void TCharacterBoneInfoSilentHill::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10cd2500
 {
 	TCharacterBoneInfo::XML_Serialize(f);
 

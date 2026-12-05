@@ -125,6 +125,7 @@ struct TXMLWireSwapPuzzleControllerData : public TXMLPuzzleControllerData
 	GSound m_SndPowerFail;
 	GSound m_SndSwitchOn;
 	GSound m_SndSwitchOff;
+	bool unk344; // PC only: the TWireSwapMessageTestSolution result, read by HighlightSwitch and HighlightLights
 	ESWITCHSTATE m_nSwitchState;
 	TXMLFocusPointref* m_pSwithFPRef;
 	float m_fSwitchtimer;
