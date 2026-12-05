@@ -55,7 +55,7 @@ protected:
 
 struct TAITimeMgr
 {
-protected:
+protected: friend struct TAIMgr;
 	TAITimeMgr();
 	~TAITimeMgr();
 

@@ -10,7 +10,7 @@ struct TAIActionBase;
 
 struct TAIActionMgr
 {
-protected:
+protected: friend struct TAIMgr;
 	TAIActionMgr();
 	virtual ~TAIActionMgr();
 

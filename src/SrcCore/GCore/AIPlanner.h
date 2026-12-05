@@ -66,7 +66,7 @@ public:
 
 struct TAIPlanner : public TAIObjectBase
 {
-protected:
+protected: friend struct TAIMgr;
 	TAIPlanner();
 	virtual ~TAIPlanner();
 public:

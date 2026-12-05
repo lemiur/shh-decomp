@@ -40,6 +40,8 @@ struct TAIDebugMgr
 	static unsigned int GetNumWalkable(TAI* pAI);
 	static void Update();
 	static void OnMapUnload();
+	static void Initialize(unsigned int msgHashSize, char* logFileName); // aidebug.cpp:54
+	static void Cleanup(); // aidebug.cpp:38
 };
 #define AI_DEBUG_MSG(level, pAI, cat, msg) \
 	if ((TAIDebugMgr::m_nDebugLevelFlags & (level)) > 0) \
