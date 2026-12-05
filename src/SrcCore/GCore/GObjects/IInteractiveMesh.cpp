@@ -9655,47 +9655,47 @@ void IInteractiveMesh::StopAttachmentSounds() // FUNCTION: SHH 0x103b9840
 	for (unsigned int i = 0, numi = m_dAttachmentSoundState.Length(); i < numi; ++i)
 		pSoundAPI->StopSound(m_dAttachmentSoundState[i].m_hSound, 0);
 }
+void IInteractiveMesh::CheckChangeStateSounds(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103b98b0
+{
+	float LowFrame = min(BeginingFrame, Endframe);
+	float HighFrame = max(BeginingFrame, Endframe);
 
+	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
 
+	for (unsigned int i = 0, numi = m_dChangeStateSoundState.Length(); i < numi; ++i)
+	{
+		TInteractivePlayState& playState = m_dChangeStateSoundState.At(i);
+		int index = playState.m_index;
+		if (index < 0)
+			continue;
+		TInteractiveSound& soundData = m_pChangeState->m_dSound[index];
 
+		if (soundData.m_frame >= LowFrame && soundData.m_frame <= HighFrame)
+		{
+			switch (playState.m_state)
+			{
+			case IMS_PLAY_NOTPLAYED:
+				playState.m_state = IMS_PLAY_PLAYED;
+				if (TGO::Rand(1.0f) > soundData.m_randomness)
+					break;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				if (!soundData.m_idsMountName.IsEmpty())
+				{
+					TMatrix4 mat;
+					GetMount(soundData.m_idsMountName, mat);
+					if (!pSoundAPI->Play(playState.m_hSound, TString(), soundData.m_strSoundCueName, &mat))
+						playState.m_state = IMS_PLAY_ERROR;
+				}
+				else
+				{
+					if (!pSoundAPI->Play(playState.m_hSound, TString(), soundData.m_strSoundCueName, 0, true))
+						playState.m_state = IMS_PLAY_ERROR;
+				}
+				break;
+			}
+		}
+	}
+}
 
 void IInteractiveMesh::CheckChangeStateModifyMesh(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103b9c00
 {
