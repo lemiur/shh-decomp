@@ -9,8 +9,8 @@ INSTANCE_IMPLEMENT(IVariableQuery, IEntity) // FUNCTION: SHH 0x1084ceb0 // FUNCT
 // include: c:\slayer\pc
 TArray<TString> IVariableQuery::s_dVariable1Array;
 #include <limits.h>
-
-
+#include "../VariableSystem.h"
+#include "TInstRenderData.h"
 
 // Query mode values follow the retail registration table.
 enum
@@ -31,21 +31,20 @@ const char* g_QueryTypeString[] =
 	"Test against constant", "Test against variable",
 	"Math with constant", "Math with variable", "Set to random"
 };
+// GLOBAL: SHH 0x118e9414
+const char* g_OperationString[] =
+{
+	"Less than or equal to", "Greater than or equal to",
+	"Less than", "Greater than", "Equal to", "Not equal to", NULL
+};
+// GLOBAL: SHH 0x118e9430
+const char* g_MathWithConstantString[] =
+{
+	"Increment", "Decrement", "Add", "Subtract", "Multiply", NULL
+};
 const unsigned short VARIABLE_TYPE_READ_ONLY = 0x10;
 // The query editor refreshes its controls when the variable or mode changes.
 const unsigned short VARIABLE_QUERY_EDITOR_TYPE = 0x102;
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -531,13 +530,13 @@ void RandBool(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery*) 
 void RandInt(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { pVariable1->m_nValue = static_cast<int>(TGO::RandInRange(pVariableQuery->GetFloatConstant(), pVariableQuery->GetFloatConstant2())); } // FUNCTION: SHH 0x1084dcb0
 void RandFloat(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { pVariable1->m_fValue = TGO::RandInRange(pVariableQuery->GetFloatConstant(), pVariableQuery->GetFloatConstant2()); } // FUNCTION: SHH 0x1084dd00
 
-
-
-
-
-
-
-
+void (*g_SetToConstantFunc[3])(TVariableDefinition*, IVariableQuery::TVariableQuery*) = { BoolSetBoolConstant, IntSetIntConstant, FloatSetFloatConstant }; // GLOBAL: SHH 0x118e9450
+void (*g_SetToVariableFunc[3][3])(TVariableDefinition*, TVariableDefinition*) = { { BoolSetBool, 0, 0 }, { 0, IntSetInt, IntSetFloat }, { 0, FloatSetInt, FloatSetFloat } }; // GLOBAL: SHH 0x118e945c
+bool (*g_TestAgainstConstantFunc[3][6])(TVariableDefinition*, IVariableQuery::TVariableQuery*); // GLOBAL: SHH 0x118e9480
+bool (*g_TestAgainstVariable[3][3][6])(TVariableDefinition*, TVariableDefinition*); // GLOBAL: SHH 0x118e94c8
+void (*g_MathWithConstantFunc[3][5])(TVariableDefinition*, IVariableQuery::TVariableQuery*); // GLOBAL: SHH 0x118e95a0
+void (*g_RandFuncs[3])(TVariableDefinition*, IVariableQuery::TVariableQuery*) = { RandBool, RandInt, RandFloat }; // GLOBAL: SHH 0x118e95dc
+void (*g_MathWithVariableFunc[3][3][5])(TVariableDefinition*, TVariableDefinition*); // GLOBAL: SHH 0x118e95e8
 
 
 
@@ -574,24 +573,25 @@ const char* IVariableQuery::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1084de
 
 
 
-// STUB: SHH 0x1084de60 IVariableQuery::SlayEd_QueryDrawInfo needs the editor render-data setup.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IVariableQuery::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1084de60
+{
+	const TArray<TVariableDefinition>& dDefList = TVariableSystem::GetInstance()->GetDefinitionList();
+	if (!dDefList.IsEmpty())
+	{
+		s_dVariable1Array.Reset();
+		s_dVariable1Array.SetLength(dDefList.Length(), TString());
+		for (int i = 0, len = dDefList.Length(); i < len; i++)
+		{
+			const TVariableDefinition& def = dDefList.At(i);
+			s_dVariable1Array[i].Set("%s, %s", *def.m_name.ToString(), TVariableDefinition::VarTypeEnumToName(def.m_eType));
+		}
+	}
+	if (s_dVariable1Array.IsEmpty())
+		s_dVariable1Array.Add("none");
+	for (int i = 0, len = m_dQueries.Length(); i < len; i++)
+		m_dQueries.At(i).SlayEd_QueryDrawInfo(this, dList);
+	Parent::SlayEd_QueryDrawInfo(dList);
+}
 
 
 
@@ -682,114 +682,114 @@ IVariableQuery::TVariableQuery::~TVariableQuery() // FUNCTION: SHH 0x1084e2f0
 
 
 
-// STUB: SHH 0x1084e3b0 IVariableQuery::TVariableQuery::SlayEd_QueryDrawInfo needs the editor render-data setup.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IVariableQuery::TVariableQuery::SlayEd_QueryDrawInfo(IVariableQuery* pVariableQuery, TArray<TInstRenderData*>& dList) // STUB: SHH 0x1084e3b0 // Buffer[256] vs dDefList/found stack-slot ordering (-24 bytes).
+{
+	char Buffer[256];
+	const TArray<TVariableDefinition>& dDefList = TVariableSystem::GetInstance()->GetDefinitionList();
+	m_VariableType = 0;
+	if (!m_Variable1.IsEmpty())
+	{
+		int StringLength = StrChr(*m_Variable1, ',') - *m_Variable1;
+		StrNCpy(Buffer, *m_Variable1, StringLength);
+		Buffer[StringLength] = '\0';
+		m_Variable1ID = TIDString(Buffer);
+		for (int i = 0, len = dDefList.Length(); i < len; i++)
+		{
+			const TVariableDefinition& def = dDefList.At(i);
+			if (def.m_name == m_Variable1ID)
+				m_VariableType = def.m_eType;
+		}
+	}
+
+	m_dOperationArray.Reset();
+	switch (m_VariableQueryType)
+	{
+	case QUERY_SET_CONSTANT:
+	case QUERY_SET_VARIABLE:
+		break;
+	case QUERY_TEST_CONSTANT:
+	case QUERY_TEST_VARIABLE:
+		for (int i = 0, len = m_dTriggerListOnTrue.Length(); i < len; i++)
+			dList.Add(new TInstRenderDataLink(pVariableQuery, m_dTriggerListOnTrue[i], TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+		for (int i = 0, len = m_dTriggerListOnFalse.Length(); i < len; i++)
+			dList.Add(new TInstRenderDataLink(pVariableQuery, m_dTriggerListOnFalse[i], TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+		switch (m_VariableType)
+		{
+		case VARTYPE_INVALID:
+			m_dOperationArray.Add("None");
+			break;
+		case VARTYPE_Bool:
+			m_dOperationArray.Add(g_OperationString[4]);
+			m_dOperationArray.Add(g_OperationString[5]);
+			break;
+		case VARTYPE_Int:
+			m_dOperationArray.Add(g_OperationString[0]);
+			m_dOperationArray.Add(g_OperationString[1]);
+			m_dOperationArray.Add(g_OperationString[2]);
+			m_dOperationArray.Add(g_OperationString[3]);
+			m_dOperationArray.Add(g_OperationString[4]);
+			m_dOperationArray.Add(g_OperationString[5]);
+			break;
+		case VARTYPE_Float:
+			m_dOperationArray.Add(g_OperationString[0]);
+			m_dOperationArray.Add(g_OperationString[1]);
+			m_dOperationArray.Add(g_OperationString[2]);
+			m_dOperationArray.Add(g_OperationString[3]);
+			m_dOperationArray.Add(g_OperationString[4]);
+			m_dOperationArray.Add(g_OperationString[5]);
+			break;
+		}
+		break;
+	case QUERY_MATH_CONSTANT:
+		if (m_VariableType != VARTYPE_Bool)
+		{
+			m_dOperationArray.Add(g_MathWithConstantString[0]);
+			m_dOperationArray.Add(g_MathWithConstantString[1]);
+			m_dOperationArray.Add(g_MathWithConstantString[2]);
+			m_dOperationArray.Add(g_MathWithConstantString[3]);
+			m_dOperationArray.Add(g_MathWithConstantString[4]);
+		}
+		break;
+	case QUERY_MATH_VARIABLE:
+		if (m_VariableType != VARTYPE_Bool)
+		{
+			m_dOperationArray.Add(g_MathWithConstantString[2]);
+			m_dOperationArray.Add(g_MathWithConstantString[3]);
+			m_dOperationArray.Add(g_MathWithConstantString[4]);
+		}
+		break;
+	}
+
+	if (m_dOperationArray.IsEmpty())
+		m_dOperationArray.Add("none");
+
+	bool found = false;
+	for (int i = 0, len = m_dOperationArray.Length(); i < len; i++)
+	{
+		if (m_dOperationArray[i] == m_OperationTypeString)
+		{
+			found = true;
+			break;
+		}
+	}
+	if (!found)
+		m_OperationTypeString = m_dOperationArray.At(0);
+
+	m_dVariable2Array.Reset();
+	if (m_VariableType != VARTYPE_INVALID)
+	{
+		for (int i = 0, len = dDefList.Length(); i < len; i++)
+		{
+			const TVariableDefinition& def = dDefList.At(i);
+			if (m_VariableType == VARTYPE_Bool && def.m_eType == VARTYPE_Bool)
+				m_dVariable2Array.Add(TString("%s, %s", *def.m_name.ToString(), TVariableDefinition::VarTypeEnumToName(def.m_eType)));
+			else if ((m_VariableType == VARTYPE_Int || m_VariableType == VARTYPE_Float) && (def.m_eType == VARTYPE_Int || def.m_eType == VARTYPE_Float))
+				m_dVariable2Array.Add(TString("%s, %s", *def.m_name.ToString(), TVariableDefinition::VarTypeEnumToName(def.m_eType)));
+		}
+	}
+	if (m_dVariable2Array.IsEmpty())
+		m_dVariable2Array.Add("none");
+}
 
 
 
@@ -1075,75 +1075,170 @@ void IVariableQuery::TVariableQuery::Prop_Serialize_Random(TScriptDef* pScriptDe
 
 
 
-
-
-// STUB: SHH 0x1084fe10 IVariableQuery::TVariableQuery::Init needs the operation and variable lookup tables.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10850320 IVariableQuery::TVariableQuery::Trigger needs the operation and variable lookup tables.
+void IVariableQuery::TVariableQuery::Init(IVariableQuery* pOwner) // FUNCTION: SHH 0x1084fe10
+{
+	m_pOwner = pOwner;
+	m_OperationType = -1;
+	const int BufferLength = 256;
+	char Buffer[BufferLength];
+	if (!m_Variable1.IsEmpty())
+	{
+		int StringLength = StrChr(*m_Variable1, ',') - *m_Variable1;
+		StrNCpy(Buffer, *m_Variable1, StringLength);
+
+		ASSERT(StringLength < BufferLength);
+		Buffer[StringLength] = '\0';
+		m_Variable1ID = TIDString(Buffer);
+	}
+	if (!m_Variable2.IsEmpty())
+	{
+		int StringLength = StrChr(*m_Variable2, ',') - *m_Variable2;
+		StrNCpy(Buffer, *m_Variable2, StringLength);
+
+		ASSERT(StringLength < BufferLength);
+		Buffer[StringLength] = '\0';
+		m_Variable2ID = TIDString(Buffer);
+	}
+	switch (m_VariableQueryType)
+	{
+	case QUERY_SET_CONSTANT:
+	case QUERY_SET_VARIABLE:
+		break;
+	case QUERY_TEST_CONSTANT:
+	case QUERY_TEST_VARIABLE:
+		for (int i = 0; g_OperationString[i] != NULL; i++)
+		{
+			if (TString(g_OperationString[i]) == m_OperationTypeString)
+			{
+				m_OperationType = i;
+				break;
+			}
+		}
+		break;
+	case QUERY_MATH_CONSTANT:
+	case QUERY_MATH_VARIABLE:
+		for (int i = 0; g_MathWithConstantString[i] != NULL; i++)
+		{
+			if (TString(g_MathWithConstantString[i]) == m_OperationTypeString)
+			{
+				m_OperationType = i;
+				break;
+			}
+		}
+		break;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IVariableQuery::TVariableQuery::Trigger() // FUNCTION: SHH 0x10850320
+{
+	TVariableDefinition* pVariable1 = NULL;
+	TVariableDefinition* pVariable2 = NULL;
+	TVariableDefinition Variable1Def;
+	TVariableDefinition Variable2Def;
+	if (!m_Variable1ID.IsEmpty() && TVariableSystem::GetInstance()->GetVariableDefinition(m_Variable1ID, Variable1Def))
+		pVariable1 = &Variable1Def;
+	if (!m_Variable2ID.IsEmpty() && TVariableSystem::GetInstance()->GetVariableDefinition(m_Variable2ID, Variable2Def))
+		pVariable2 = &Variable2Def;
+
+	switch (m_VariableQueryType)
+	{
+	case QUERY_SET_CONSTANT:
+		if (pVariable1 && g_SetToConstantFunc[pVariable1->m_eType])
+		{
+			g_SetToConstantFunc[pVariable1->m_eType](pVariable1, this);
+			TVariableSystem::GetInstance()->UpdateGlobalVariable(*pVariable1);
+		}
+		break;
+	case QUERY_SET_VARIABLE:
+		if (pVariable1 && pVariable2 && g_SetToVariableFunc[pVariable1->m_eType][pVariable2->m_eType])
+		{
+			g_SetToVariableFunc[pVariable1->m_eType][pVariable2->m_eType](pVariable1, pVariable2);
+			TVariableSystem::GetInstance()->UpdateGlobalVariable(*pVariable1);
+		}
+		break;
+	case QUERY_TEST_CONSTANT:
+		if (m_OperationType == -1)
+			return;
+		{
+			bool bResult = false;
+			if (pVariable1 && g_TestAgainstConstantFunc[pVariable1->m_eType][m_OperationType])
+				bResult = g_TestAgainstConstantFunc[pVariable1->m_eType][m_OperationType](pVariable1, this);
+			if (bResult)
+			{
+				for (int i = 0, len = m_dTriggerListOnTrue.Length(); i < len; i++)
+					m_pOwner->SendTrigger(m_dTriggerListOnTrue[i], false);
+			}
+			else
+			{
+				for (int i = 0, len = m_dTriggerListOnFalse.Length(); i < len; i++)
+					m_pOwner->SendTrigger(m_dTriggerListOnFalse[i], false);
+			}
+		}
+		break;
+	case QUERY_TEST_VARIABLE:
+		if (m_OperationType == -1)
+			return;
+		{
+			bool bResult = false;
+			if (pVariable1 && pVariable2 && g_TestAgainstVariable[pVariable1->m_eType][pVariable2->m_eType][m_OperationType])
+				bResult = g_TestAgainstVariable[pVariable1->m_eType][pVariable2->m_eType][m_OperationType](pVariable1, pVariable2);
+			if (bResult)
+			{
+				for (int i = 0, len = m_dTriggerListOnTrue.Length(); i < len; i++)
+					m_pOwner->SendTrigger(m_dTriggerListOnTrue[i], false);
+			}
+			else
+			{
+				for (int i = 0, len = m_dTriggerListOnFalse.Length(); i < len; i++)
+					m_pOwner->SendTrigger(m_dTriggerListOnFalse[i], false);
+			}
+		}
+		break;
+	case QUERY_MATH_CONSTANT:
+		if (m_OperationType == -1)
+			return;
+		if (pVariable1 && g_MathWithConstantFunc[pVariable1->m_eType][m_OperationType])
+		{
+			g_MathWithConstantFunc[pVariable1->m_eType][m_OperationType](pVariable1, this);
+			TVariableSystem::GetInstance()->UpdateGlobalVariable(*pVariable1);
+		}
+		break;
+	case QUERY_MATH_VARIABLE:
+		if (m_OperationType == -1)
+			return;
+		if (pVariable1 && pVariable2 && g_MathWithVariableFunc[pVariable1->m_eType][pVariable2->m_eType][m_OperationType])
+		{
+			g_MathWithVariableFunc[pVariable1->m_eType][pVariable2->m_eType][m_OperationType](pVariable1, pVariable2);
+			TVariableSystem::GetInstance()->UpdateGlobalVariable(*pVariable1);
+		}
+		break;
+	case QUERY_RANDOM:
+		if (pVariable1 && pVariable1->m_eType < 3)
+		{
+			g_RandFuncs[pVariable1->m_eType](pVariable1, this);
+			TVariableSystem::GetInstance()->UpdateGlobalVariable(*pVariable1);
+		}
+		break;
+	}
+}
 
 // FUNCTION: SHH 0x10851b40 ??_EIVariableQuery@@UAEPAXI@Z
 
