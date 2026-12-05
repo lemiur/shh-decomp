@@ -45,7 +45,7 @@ bool (*TGame::EngineAbort)(const char*); // GLOBAL: SHH 0x11a90b30
 #include "TCine_EventsDef.h"
 #include "DialogueEngine.h"
 #include "../../Slayer/StdGlobal/StdMapSequencer.h"
-
+#include "../../Slayer/Engine/eShellManager/gamemanager.h"
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
@@ -728,19 +728,19 @@ void TGame::SetGameState(TGAMESTATE newState) // FUNCTION: SHH 0x101bec20
 	m_eGameState = newState;
 }
 
+void TGameManager::LogTimer() // STUB: SHH 0x101bec40
+{
+	if (IStandard->base.pIF->pStaticParams->logLoad)
+	{
+		TTimerManager::LogTimer(TIMERCAT_INIT, NULL);
 
+		Log(TString("==================================================================="));
+		Log(TString("Synchronous CPU blocking serialization time : %8.3f", *IStandard->base.m_timeDiskSerialize));
+		Log(TString("==================================================================="));
+		TScriptDef::LogInitTimers();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
