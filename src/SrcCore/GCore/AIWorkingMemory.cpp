@@ -1500,7 +1500,7 @@ TAIWMFact* TAIWorkingMemory::FindFactCharacterNearest(TAI* pAI, const TVector& v
 
 
 
-TAIWMFact* TAIWorkingMemory::FindFactDisturbanceMax() // STUB: SHH 0x1061ce70
+TAIWMFact* TAIWorkingMemory::FindFactDisturbanceMax() // FUNCTION: SHH 0x1061ce70
 {
 	TAIWMFact factRemoveQuery;
 	factRemoveQuery.SetFactType(FACT_Disturbance, 1.0f);
@@ -1590,7 +1590,7 @@ TAIWMFact* TAIWorkingMemory::FindFactDisturbanceMax() // STUB: SHH 0x1061ce70
 			fConfidence = pFact->GetConfidence(TAIWMFact::FACTMASK_Position);
 		}
 
-		if (fMaxConfidence > fConfidence)
+		if (fConfidence < fMaxConfidence)
 		{
 			continue;
 		}
