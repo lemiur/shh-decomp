@@ -3,9 +3,9 @@
 #include "InstanceManager.h"
 #include "SHV_IInvestigationFocus.h"
 #include "StdDynArray.hpp"
-
-
-
+#include "../../SrcCore/GHavokPhysics/HavokCollisionSystem.h"
+#include "../../SrcCore/GHavokPhysics/HavokRigidBody.h"
+#include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
 
 
 
@@ -85,12 +85,12 @@ bool IInvestigationFocusState_Move::SerializePersistentData(TArchive& aArchive) 
 	return aArchive.errorMessage == 0;
 }
 
+void IInvestigationFocusState_Move::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e6b0b0
+{
+	IInvestigationFocusState::SlayEd_QueryDrawInfo(dList);
 
-
-
-
-
-
+	dList.Add(new TInstRenderDataLink(m_pFP, m_pTargetFP.GetPtr(), TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
+}
 
 
 void IInvestigationFocusState_Move::StartState() // FUNCTION: SHH 0x10e6b250
@@ -143,41 +143,42 @@ bool IInvestigationFocusState_Move::ProcessInterrupt() // FUNCTION: SHH 0x10e6b3
 	return false;
 }
 
+void IInvestigationFocusState_Move::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e6b380
+{
+	bool bContinue = true;
+	if (input == INPUT_INTERRUPT)
+		bContinue = ProcessInterrupt();
 
+	if (bContinue)
+	{
+		switch (m_eState)
+		{
+		case MOVE_WAITING_FOR_ACTION:
+			break;
 
+		case MOVE_DELAY_ACTION:
+			if (m_fDelayTimer == 0.0)
+				m_fDelayTimer = m_fActionDelay;
+			m_fDelayTimer -= elapsed;
+			if (m_fDelayTimer <= 0.0)
+			{
+				m_fDelayTimer = 0.0f;
+				NextState(INPUT_NONE);
+			}
+			break;
 
+		case MOVE_START_MOVE:
+			StartMoveToTarget();
+			NextState(INPUT_NONE);
+			break;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		case MOVE_MOVING_ITEM:
+			if (!TweenToTarget(elapsed))
+				NextState(INPUT_NONE);
+			break;
+		}
+	}
+}
 
 
 
@@ -192,85 +193,66 @@ bool IInvestigationFocusState_Move::IsDone() // FUNCTION: SHH 0x10e6b4a0
 	return m_eState == MOVE_DONE_MOVING_ITEM;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IInvestigationFocusState_Move::TweenToTarget(float elapsed) // FUNCTION: SHH 0x10e6b4c0
+{
+	if (!m_pObject)
+		return false;
+
+	bool bResult = true;
+	TMatrix4 newmat = m_pObject->Mtx_GetWorld();
+
+	if (m_fTweenTime <= elapsed)
+	{
+		newmat.rl = m_targetmat.rl;
+		m_fTweenTime = 0.0f;
+		m_pFP->Deactivate();
+		if (m_pTargetFP.GetPtr())
+		{
+			m_pTargetFP->AttachItem(m_pObject);
+			m_pFP = m_pTargetFP.GetPtr();
+		}
+		SendAllTriggers();
+		bResult = false;
+	}
+	else
+	{
+		float fRatio = elapsed / m_fTweenTime;
+		if (fRatio > 1.0)
+			fRatio = 1.0f;
+
+		newmat.rl += (m_targetmat.rl - newmat.rl) * fRatio;
+		m_fTweenTime -= elapsed;
+	}
+
+	m_pObject->Mtx_SetWorld(newmat, true);
+	if (m_SndMovement.IsValid())
+		m_SndMovement.Set3DPosition(newmat);
+
+	return bResult;
+}
+
+void IInvestigationFocusState_Move::StartMoveToTarget() // FUNCTION: SHH 0x10e6b8d0
+{
+	if (!m_pTargetFP || !m_pObject)
+		return;
+
+	m_targetmat = m_pTargetFP->Mtx_GetWorld();
+	m_fTweenTime = m_fMovementTime;
+
+	if (m_pObject->m_physicsRep)
+	{
+		const TArray<physics::TRigidBody*>& rigidBodies = m_pObject->m_physicsRep->GetRigidBodies();
+		unsigned int nBodies = rigidBodies.Length();
+		for (unsigned int i = 0; i < nBodies; i++)
+			rigidBodies[i]->SetMotionType(physics::TRigidBodyProps::Keyframed);
+	}
+
+	if (m_SndMovement.IsValid())
+	{
+		m_SndMovement.Set3DPosition(m_targetmat);
+		m_SndMovement.Play();
+	}
+}
 
 bool IInvestigationFocusState_Move::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e6ba30
 {
