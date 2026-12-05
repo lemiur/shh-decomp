@@ -91,20 +91,20 @@ namespace physics
 
 
 
+TVisualDebugger::~TVisualDebugger() // FUNCTION: SHH 0x10f87250
+{
+
+	if (m_debugger)
+		m_debugger->removeReference();
+	m_debugger = 0;
 
 
+	if (m_physicsContext)
+		m_physicsContext->removeReference();
+	m_physicsContext = 0;
 
 
-
-
-
-
-
-
-
-
-
-
+}
 
 
 void TVisualDebugger::BeginFrame() // FUNCTION: SHH 0x10f872a0
@@ -675,12 +675,12 @@ void TConsoleDebugDisplayHavokPerf::Hide() // FUNCTION: SHH 0x10f8a0a0
 
 
 
-
-
-
-
-
-
+void CreateMemorySnapshot() // FUNCTION: SHH 0x10f8a610
+{
+	TString outputName("physicsmem_%s.txt", IStandard->base.pIF->pStaticParams->strLevelName.GetBufPtr());
+	hkOstream ostr(outputName.GetBufPtr());
+	hkMemory::getInstance().printStatistics(&ostr);
+}
 
 
 TConsoleDebugDisplay* CreatePerformanceDebugDisplay() // FUNCTION: SHH 0x10f8a6c0

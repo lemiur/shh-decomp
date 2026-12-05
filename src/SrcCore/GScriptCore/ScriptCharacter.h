@@ -324,7 +324,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	void Grapple_Grab(bool bKeepAtSameHeight, bool bDontAllowAttakerMovement, bool bSetMinimumY);
 	void Grapple_Release(); int Grapple_Target();
 	bool Inventory_EquipID(int PickupId, bool bInstantEquip, const char* meshName, bool secondary);
-	TSequence* CurSequence_Get(int slot);
+	TSequence* CurSequence_Get(int slot); static void MarkTransed(int slot) { ASSERTMSG(slot >= 0 && slot < MaxSequences, TErrorString("Invalid sequence slot accessing s_transed talk to Neal or Bill")); s_transed[slot] = true; } // FUNCTION: SHH 0x1119dae0
 	TSequence* GetSeqPtr(short index) const { return index < 0 ? 0 : m_mySequences.At(index).GetSequence(); }
 	const scripting::TSequenceMapping& GetMySequence(short index) const { return m_mySequences.At(index); }
 	bool IsCurSequence(TSequence* seqPtr) { return CurSequence_Get(0) == seqPtr; }
@@ -980,6 +980,9 @@ public:
 	scripting::TScrSequenceInstanceData* GetSequenceData(short index) const { return &m_seqData[index]; } // scriptcharacter.h:288
 	TIDString Weapon_GetName(int idx);
 	TIDString Weapon_TargetGetName(int target, int idx);
+	void InitSequencePoseBlendViewMappers(); void RemapSequence(short seqIndex, const char* names); short GetOverriddenSeqIndex(scripting::TSequence* seqPtr) const; TResource<HavokAnimationAPI::THavokAnimData> FindAnimationByName(const char* name) const; void HandleWound(EAICharClass attackerCharacterClass, TIDString weaponName, unsigned int hitLocation, TIDString damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int powerLevel);
+protected:
+	int DefineStickyCapsule(const char* name, float radius, float offset_x, float offset_y, float offset_z, float minTimeToLock, float maxTimeToLock, float minLockDist, float maxLockDist, bool precisionOnly); void DefineStickyHierarchy(const char* name, unsigned int direction, int targetIndex);
 };
 } // namespace scripting
 struct TAISquad;

@@ -25,7 +25,7 @@ enum HK_MEMORY_CLASS
 };
 
 class hkLimitedMemoryListener;
-class hkOstream;
+class hkOstream : public hkReferencedObject { public: hkOstream(const char* filename); ~hkOstream(); class hkStreamWriter* m_writer; };
 
 struct hkMemoryStatistics
 {
@@ -87,7 +87,7 @@ public:
 	hkMemory::MemoryState m_memoryState;
 	int m_criticalMemoryLimit;
 	int m_memoryUsed;
-	static hkMemory& getInstance();
+	static hkMemory& getInstance() { return *s_instance; }
 	static void replaceInstance(hkMemory* m);
 	void addReference();
 	void removeReference()

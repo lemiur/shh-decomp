@@ -356,6 +356,19 @@ float TGMAnimMesh::GetAnimationTime(int index) const // FUNCTION: SHH 0x10bf2a70
 	return (*m_pSkeletonState)[index].GetTime();
 }
 
+int TGMAnimMesh::AddAnimation(TAnimPlayState& playState, TResource<HavokAnimationAPI::THavokAnimData> anim, float weight, float offsetTicks, float startTime, float endTime, float speed) // STUB: SHH 0x10bf2ba0 // Bytes equal except the ASSERT __LINE__ (retail 1218/1219): the unit is not laid out on PDB lines yet.
+{
+	if (anim == 0)
+		return -1;
+
+	int newindex = playState.m_numAnimations;
+	playState.m_numAnimations++;
+	ASSERT(playState.m_numAnimations < MAX_SLOT_ANIM);
+	ASSERT(newindex < MAX_SLOT_ANIM);
+	SetupPlayStateEntry(playState.m_entries[newindex], anim, weight, offsetTicks, startTime, endTime, speed);
+	return newindex;
+}
+
 void TGMAnimMesh::InitAnimation(int slot, TResource<HavokAnimationAPI::THavokAnimData> anim, float offsetTicks, float startTime, float endTime, bool looping, float speed) // FUNCTION: SHH 0x10bf2ac0 // Awaiting comparison of the inlined slot accessors.
 {
 	m_validBoneanimState = true;
@@ -413,6 +426,20 @@ void TGMAnimMesh::SetAnimTime(int slot, int animslot, float time) // FUNCTION: S
 float TGMAnimMesh::GetAnimTime(int slot, int animslot) // FUNCTION: SHH 0x10bf5aa0
 {
 	return GetSlotState(slot).GetPlayState().m_entries[animslot].m_time;
+}
+
+void TGMAnimMesh::ComputeAccumulatedMatrixDelta(TQuat& dstRot, TVector& dstTrans, const TMatrix4& charMtx, float dt) // FUNCTION: SHH 0x10bf5ae0
+{
+	if (m_cinematicAnim != 0)
+	{
+		dstRot.Identity();
+		dstTrans.Zero();
+		m_dAccumulatedMatrixDelta.Clear();
+	}
+	else
+	{
+		TGMMesh::ComputeAccumulatedMatrixDelta(dstRot, dstTrans, charMtx, dt);
+	}
 }
 
 void TGMAnimMesh::FacialAnimation_Setup(const char* EyeBalls, const char* EyeBrows, const char* Eyes, const char* Mouth, const char* Head) // FUNCTION: SHH 0x10bf5bb0
@@ -568,3 +595,6 @@ void TGMAnimMesh::BindAttachmentsToSkeleton() // FUNCTION: SHH 0x10bef750
 // FUNCTION: SHH 0x10bf9450 ?GetSkelInst@TGMAnimMesh@@UBEPAXXZ
 // FUNCTION: SHH 0x10bf94a0 ?GetRagdollMgr@TGMAnimMesh@@UAEPAUTHavokRagdollManager@@XZ
 // FUNCTION: SHH 0x10bf94c0 ??_ETGMAnimMesh@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10bf9ab0 ??0?$TArray@M@@QAE@H@Z
+template TArray<float>::TArray(int);

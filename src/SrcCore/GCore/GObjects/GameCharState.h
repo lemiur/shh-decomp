@@ -108,7 +108,7 @@ struct TCharState
 	scripting::TSequence* NextSequence() { return pTransitioningTo ? pTransitioningTo : pCurrentSequence; }
 	scripting::TSequence* GetCurrentSequence() { return pCurrentSequence; }
 	scripting::TSequence* GetOldSequence();
-	void SetCurrentSequence(scripting::TSequence* pSeq);
+	void SetCurrentSequence(scripting::TSequence* pSeq) { pOldSequence = pCurrentSequence; RemoveAllCatOverridesFrom(pCurrentSequence); pCurrentSequence = pSeq; m_curSeqCategoryWithOverrides = CategoryWithOverrides(pCurrentSequence); } // FUNCTION: SHH 0x1119da20
 	int Anim_GetFirstFrame(int slot) const;
 	int Anim_GetLastFrame(int slot) const;
 	void Update();
