@@ -76,13 +76,13 @@ bool IInvestigationPuzzle_DigitLock::TestForSolution() // STUB: SHH 0x10e81280 /
 	return m_bIsMasterPuzzleFocusPointSolved;
 }
 
-void IInvestigationPuzzle_DigitLock::PuzzleStateMachineMessage(TPuzzleStateMachineMessage* pMessage) // STUB: SHH 0x10e81490 // Slot order: retail puts pRequestMessage (else block) above the loop index i; ours the reverse
+void IInvestigationPuzzle_DigitLock::PuzzleStateMachineMessage(TPuzzleStateMachineMessage* pMessage) // FUNCTION: SHH 0x10e81490
 {
 	TPuzzleDigitLockStateMachineMessage* pDigitMessage = rtti_cast<TPuzzleDigitLockStateMachineMessage>(pMessage);
+	TPuzzleDigitLockStateMachineMessageRequestID* pRequestMessage;
 	if (pDigitMessage)
 	{
 		m_dSolutionTrackers[pDigitMessage->m_id] = pDigitMessage->m_bSolved;
-
 
 
 
@@ -104,7 +104,7 @@ void IInvestigationPuzzle_DigitLock::PuzzleStateMachineMessage(TPuzzleStateMachi
 	}
 	else
 	{
-		TPuzzleDigitLockStateMachineMessageRequestID* pRequestMessage = rtti_cast<TPuzzleDigitLockStateMachineMessageRequestID>(pMessage);
+		pRequestMessage = rtti_cast<TPuzzleDigitLockStateMachineMessageRequestID>(pMessage);
 		if (pRequestMessage)
 		{
 			m_dSolutionTrackers.Add(pRequestMessage->m_bSolved);

@@ -9,8 +9,8 @@
 #include "../../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndSector.h"
 // include: c:\slayer\PC
-
-
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "StdMathInclude.h"
 
 INSTANCE_IMPLEMENT(ILightControl, IEntity) // FUNCTION: SHH 0x1029ef20 // FUNCTION: SHH 0x1029ef30 // FUNCTION: SHH 0x1029ef40 // FUNCTION: SHH 0x1029ef50 // FUNCTION: SHH 0x1029ef60
 
@@ -151,61 +151,61 @@ void ILightControl::LinkSectors() // FUNCTION: SHH 0x1029f450
 
 
 
+void ILightControl::LinkSectors(TControlledLight& light, IObject* pCaller) // FUNCTION: SHH 0x1029f4b0
+{
+	TResource<TRndWorld> World = GetRndWorld();
+	if (!World.IsPtrValid())
+		return;
+	TRndWorld& world = *World;
+	const TArray<TString>& dSectorNames = world.GetSectorFileNames();
+	TIDString SectorString;
+	enum { SECTOR_NAME_LENGTH = 256 };
+	char SectorName[SECTOR_NAME_LENGTH];
+
+	if (light.m_LightInstance)
+	{
+		return;
+	}
+	else
+	{
+		char* pColon = StrChr(*light.m_LightName, ':');
+		if (!pColon)
+		{
+			Warning(WARNING_LevelDesign, TString("ILightControl %s is trying to use a light that is named incorrectly. Light name: \"%s\".", *pCaller->m_instanceName.ToString(), *light.m_LightName));
+			return;
+		}
+		int SectorNameLength = pColon - *light.m_LightName;
 
 
+		ASSERT(SectorNameLength < SECTOR_NAME_LENGTH);
+		StrNCpy(SectorName, *light.m_LightName, SectorNameLength);
+		SectorName[SectorNameLength] = '\0';
+		SectorString = TIDString(SectorName);
 
+		for (unsigned int i = 0; i < world.GetNumOfSectors(); i++)
+		{
+			if (SectorString == TIDString(*dSectorNames[i]))
+			{
+				light.m_LightNameId = TIDString(pColon + 1);
+				light.m_SectorIndex = i;
+				break;
+			}
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (light.m_SectorIndex == -1)
+		{
+			for (unsigned int i = 0; i < world.GetNumOfSectors(); i++)
+			{
+				if (StrIStr(*dSectorNames[i], SectorName) == *dSectorNames[i])
+				{
+					light.m_LightNameId = TIDString(pColon + 1);
+					light.m_SectorIndex = i;
+					break;
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -218,6 +218,43 @@ void ILightControl::LinkResources() // FUNCTION: SHH 0x1029fa50
 	{
 		TControlledLight& Light = m_dLights[i];
 		LinkResources(Light, this, true);
+	}
+}
+
+
+void ILightControl::LinkResources(TControlledLight& light, IObject* pCaller, bool bActivate) // FUNCTION: SHH 0x1029fab0
+{
+	TResource<TRndWorld> World = GetRndWorld();
+	if (!World.IsPtrValid())
+		return;
+	TRndWorld& world = *World;
+
+	if (light.m_LightInstance)
+	{
+		light.m_pRndLight = light.m_LightInstance->GetLight();
+	}
+	else
+	{
+		light.m_pRndLight = 0;
+		if (light.m_SectorIndex == -1)
+			return;
+		TResource<TRndSector> Sector = world.GetSector(light.m_SectorIndex, false);
+		if (!Sector.IsPtrValid())
+			return;
+		light.m_pRndLight = GetLight(light.m_LightNameId, Sector.GetPtr());
+	}
+
+	if (light.m_pRndLight && !light.m_bLightInitialized)
+	{
+		const TRndColor& Color = light.m_pRndLight->GetColor();
+		light.m_SrcColor.Set(Color.r, Color.g, Color.b);
+		light.m_bLightInitialized = true;
+		if (bActivate)
+			light.m_pRndLight->SetActive(Color.r != 0.0f || Color.g != 0.0f || Color.b != 0.0f);
+	}
+	else
+	{
+		Warning(WARNING_LevelDesign, TString("ILightControl %s could not find light \"%s\".", *pCaller->m_instanceName.ToString(), *light.m_LightName));
 	}
 }
 
@@ -328,73 +365,35 @@ void ILightControl::LinkResources() // FUNCTION: SHH 0x1029fa50
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TRndMeshStatic* ILightControl::GetMesh(const TString& MeshName) // FUNCTION: SHH 0x102a06c0
+{
+	char* pName = StrChr(*MeshName, ':');
+	TResource<TRndWorld> World = GetRndWorld();
+	if (pName && World.IsPtrValid())
+	{
+		pName++;
+		TRndWorld& rWorld = *World;
+		for (int i = 0, sectorCount = rWorld.GetNumOfSectors(); i < sectorCount; i++)
+		{
+			TResource<TRndSector> Sector = rWorld.GetSector(i, false);
+			if (!Sector.IsPtrValid())
+				continue;
+			TRndSector* pSector = Sector.GetPtr();
+			for (int j = 0, modelCount = pSector->GetModelCount(); j < modelCount; j++)
+			{
+				TResource<TRndModel>& Model = pSector->GetModel(j);
+				if (!Model.IsPtrValid())
+					continue;
+				TRndModel& rModel = *Model;
+				unsigned short MeshIndex;
+				if (!rModel.GetMesh(TIDString(pName), MeshIndex))
+					continue;
+				return rModel.GetMesh(MeshIndex);
+			}
+		}
+	}
+	return 0;
+}
 
 
 
@@ -445,7 +444,56 @@ TRndLight* ILightControl::GetLight(const TIDString& LightName, TRndSector* pSect
 
 
 
+TRndLight* ILightControl::GetLight(const TString& LightName) // FUNCTION: SHH 0x102a0a00
+{
+	TRndLight* pResult = 0;
+	char* pColon = StrChr(*LightName, ':');
+	TIDString LightNameId;
+	if (pColon)
+		LightNameId = TIDString(pColon + 1);
+	else
+		LightNameId = TIDString(LightName);
+
+	TResource<TRndWorld> World = GetRndWorld();
+	if (World.IsPtrValid())
+	{
+		TRndWorld& rWorld = *World;
+		for (int i = 0, sectorCount = rWorld.GetNumOfSectors(); i < sectorCount; i++)
+		{
+			TResource<TRndSector> Sector = rWorld.GetSector(i, false);
+			if (!Sector.IsPtrValid())
+				continue;
+			TRndSector* pSector = Sector.GetPtr();
+
+			for (int j = 0, CountJ = pSector->GetNumProjectors(); j < CountJ; ++j)
+			{
+				TRndProjectorLight* pLight = pSector->GetProjectorLight(j);
+				if (LightNameId == pLight->Name())
+				{
+					pResult = pLight;
+					break;
+				}
+			}
+
+			if (!pResult)
+			{
+				for (int j = 0, CountJ = pSector->GetNumPixelLights(); j < CountJ; ++j)
+				{
+					TRndPixelLight* pLight = pSector->GetPixelLight(j);
+					if (LightNameId == pLight->Name())
+					{
+						pResult = pLight;
+						break;
+					}
+				}
+			}
 
+			if (pResult)
+				break;
+		}
+	}
+	return pResult;
+}
 
 
 
@@ -462,14 +510,69 @@ TRndLight* ILightControl::GetLight(const TIDString& LightName, TRndSector* pSect
 
 
 
+void ILightControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x102a0df0
+{
+	IObject::Tick(params);
 
+	TResource<TRndWorld> World = GetRndWorld();
+	if (!World.IsPtrValid())
+		return;
+	TRndWorld& rWorld = *World;
 
+	bool bAnyChanging = false;
+	for (int i = 0, Count = m_dLights.Length(); i < Count; i++)
+	{
+		TControlledLight& Light = m_dLights[i];
+		if (!Light.m_IsChanging)
+			continue;
 
+		if (Light.m_SectorIndex != -1)
+		{
+			TResource<TRndSector> Sector = rWorld.GetSector(Light.m_SectorIndex, false);
+			if (!Sector.IsPtrValid())
+			{
+				Light.m_IsChanging = false;
+				continue;
+			}
+		}
 
+		bAnyChanging = true;
+		float Scale = 0.0f;
 
+		if (!Light.m_IsReversed)
+		{
+			float Time = Light.m_Timer + params.elapsed;
+			if (Time >= Light.m_LerpTime)
+				Light.m_IsChanging = false;
+			Light.m_Timer = MathRange(Time, 0.0f, Light.m_LerpTime);
+			if (0.0f != Light.m_LerpTime)
+				Scale = Light.m_Timer / Light.m_LerpTime;
+			else
+				Scale = 1.0f;
+			Light.m_LerpColor = Light.m_SrcColor + ((Light.m_DestColor * Light.m_DestIntensity) - Light.m_SrcColor) * Scale;
+		}
+		else
+		{
+			float Time = Light.m_Timer + params.elapsed;
+			if (Time >= Light.m_LerpTimeReverse)
+				Light.m_IsChanging = false;
+			Light.m_Timer = MathRange(Time, 0.0f, Light.m_LerpTimeReverse);
+			if (0.0f != Light.m_LerpTimeReverse)
+				Scale = Light.m_Timer / Light.m_LerpTimeReverse;
+			else
+				Scale = 1.0f;
+			Light.m_LerpColor = (Light.m_DestColor * Light.m_DestIntensity) + (Light.m_SrcColor - (Light.m_DestColor * Light.m_DestIntensity)) * Scale;
+		}
 
+		Light.m_pRndLight->SetColor(Light.m_LerpColor);
 
+		if (!Light.m_IsChanging && 0.0f == Light.m_LerpColor.r && 0.0f == Light.m_LerpColor.g && 0.0f == Light.m_LerpColor.b)
+			Light.m_pRndLight->SetActive(false);
+	}
 
+	if (!bAnyChanging)
+		SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+}
 
 
 
@@ -491,157 +594,55 @@ TRndLight* ILightControl::GetLight(const TIDString& LightName, TRndSector* pSect
 
 
 
+void ILightControl::Trigger() // FUNCTION: SHH 0x102a1450
+{
+	IObject::Trigger();
+	LinkResources();
+	ProcessLightExclusion();
+	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
 
+	for (int i = 0, Count = m_dLights.Length(); i < Count; i++)
+	{
+		TControlledLight& Light = m_dLights[i];
+		if (!Light.m_pRndLight)
+		{
+			Light.m_IsChanging = false;
+			continue;
+		}
+		Light.m_Timer = 0.0f;
+		Light.m_IsChanging = true;
+		Light.m_IsReversed = false;
+		const TRndColor& Color = Light.m_pRndLight->GetColor();
+		Light.m_LerpColor.Set(Color.r, Color.g, Color.b);
+		if (!Light.m_pRndLight->IsActive())
+			Light.m_pRndLight->SetActive(true);
+		if (Light.m_LightInstance)
+			Light.m_LightInstance->Trigger();
+	}
+}
 
+void ILightControl::UnTrigger() // FUNCTION: SHH 0x102a15c0
+{
+	IObject::UnTrigger();
+	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0, Count = m_dLights.Length(); i < Count; i++)
+	{
+		TControlledLight& Light = m_dLights[i];
+		if (!Light.m_pRndLight)
+		{
+			Light.m_IsChanging = false;
+			continue;
+		}
+		Light.m_Timer = 0.0f;
+		Light.m_IsChanging = true;
+		Light.m_IsReversed = true;
+		if (!Light.m_pRndLight->IsActive())
+			Light.m_pRndLight->SetActive(true);
+		const TRndColor& Color = Light.m_pRndLight->GetColor();
+		Light.m_LerpColor.Set(Color.r, Color.g, Color.b);
+	}
+}
 
 
 
@@ -741,7 +742,6 @@ void ILightControl::TControlledLightExclusion::Prop_Serialize(TScriptDef* pScrip
 
 
 
-
 INSTANCE_IMPLEMENT(ISectorControl, IEntity) // FUNCTION: SHH 0x102a1a80 // FUNCTION: SHH 0x102a1a90 // FUNCTION: SHH 0x102a1aa0 // FUNCTION: SHH 0x102a1ab0 // FUNCTION: SHH 0x102a1ac0
 ISectorControl::ISectorControl() // FUNCTION: SHH 0x102a1b00
 {
@@ -753,45 +753,46 @@ void ISectorControl::Prop_Serialize() // FUNCTION: SHH 0x102a1b60
 }
 
 
+bool ISectorControl::Init() // FUNCTION: SHH 0x102a1bd0
+{
+	if (!IObject::Init())
+		return false;
+
+	for (int i = 0; i < m_sectors.Length(); ++i)
+	{
+		TString& name = m_sectors[i].m_sectorName;
+		if (name.Contains(':'))
+		{
+			TArray<TString> tokens;
+			name.GetDelimited(tokens, ':', false);
+			if (!tokens.IsEmpty())
+				name = tokens[0];
+		}
+	}
+	return true;
+}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TRndSector* ISectorControl::GetSector(const char* name) // FUNCTION: SHH 0x102a1d00
+{
+	TString lowerName(name);
+	lowerName.ToLower();
+	TResource<TRndWorld> world = TRndWorld::GetWorld();
+	if (world.IsPtrValid())
+	{
+		TRndWorld* w = world.GetPtr();
+		for (unsigned int i = 0; i < w->GetNumOfSectors(); ++i)
+		{
+			if (EqualsI(*w->GetSectorFileName(i), name) || TIDString(lowerName) == w->GetSectorName(i))
+			{
+				ASSERT(w->GetSector(i).IsPtrValid());
+				return w->GetSector(i).GetPtr();
+			}
+		}
+	}
+	return 0;
+}
 
 
 void ISectorControl::Trigger() // FUNCTION: SHH 0x102a2030
@@ -1103,19 +1104,18 @@ template IInstance* TScriptDefTemplate<ISectorControl>::CreateDefaultInstance();
 
 // Remaining functions owned by this object.
 
-// STUB: SHH 0x1029f4b0 ?LinkSectors@ILightControl@@SAXAAUTControlledLight@1@PAUIObject@@@Z // The renderer sector lookup and instanced-light resolution are open.
-// STUB: SHH 0x1029fab0 ?LinkResources@ILightControl@@SAXAAUTControlledLight@1@PAUIObject@@_N@Z // The renderer resource and instanced-light binding logic is open.
-// STUB: SHH 0x1029fdd0 ?ProcessLightExclusion@ILightControl@@IAEXXZ // The exclusion traversal over sectors, meshes, and objects is open.
-// STUB: SHH 0x102a06c0 ?GetMesh@ILightControl@@IAEPAUTRndMeshStatic@@ABUTString@@@Z // The renderer mesh lookup traversal is open.
 
-// STUB: SHH 0x102a0a00 ?GetLight@ILightControl@@KAPAUTRndLight@@ABUTString@@@Z // The world-wide renderer light lookup is open.
-// STUB: SHH 0x102a0df0 ?Tick@ILightControl@@UAEXABUTGTickParams@@@Z // The light interpolation and activation paths are open.
-// STUB: SHH 0x102a1450 ?Trigger@ILightControl@@UAEXXZ // The forward color and intensity transition body is open.
-// STUB: SHH 0x102a15c0 ?UnTrigger@ILightControl@@UAEXXZ // The reverse color and intensity transition body is open.
-// STUB: SHH 0x102a1bd0 ?Init@ISectorControl@@UAE_NXZ // The sector initialization and missing-sector diagnostics are open.
-// STUB: SHH 0x102a1d00 ?GetSector@ISectorControl@@SAPAUTRndSector@@PBD@Z // The named renderer sector lookup is open.
-// STUB: SHH 0x102a3030 ??HTRGB@@QBE?AU0@ABU0@@Z // The existing color declaration lacks the inlined arithmetic body used by this object.
-// STUB: SHH 0x102a30e0 ??GTRGB@@QBE?AU0@ABU0@@Z // The existing color declaration lacks the inlined arithmetic body used by this object.
+
+// STUB: SHH 0x1029fdd0 ?ProcessLightExclusion@ILightControl@@IAEXXZ // The exclusion traversal over sectors, meshes, and objects is open.
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x102a3030 ??HTRGB@@QBE?AU0@ABU0@@Z
+// FUNCTION: SHH 0x102a30e0 ??GTRGB@@QBE?AU0@ABU0@@Z
 // FUNCTION: SHH 0x102a3f80 ??$Prop_AddInstPtr@UIDynamicLight@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIDynamicLight@@@@G@Z
 template TProperty* TScriptDef::Prop_AddInstPtr<IDynamicLight>(const char*, IInstancePtr<IDynamicLight>&, unsigned short);
 // FUNCTION: SHH 0x102a4840 ??$Prop_AddGrpList__@UTControlledLight@ILightControl@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTControlledLight@ILightControl@@@@FG0H@Z

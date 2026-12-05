@@ -5,15 +5,14 @@
 #include "StdDynArray.hpp"
 #include "AITools.h"
 #include "GObjects/ICharacter.h"
-
-
-
-
-
-
-
-
-
+#include "GObjects/GameCharState.h"
+#include "GObjects/GO.h"
+#include "AISquad.h"
+#include "AIWorkingMemory.h"
+#include "AIAttributes.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include <float.h>
 
 
 
@@ -98,60 +97,58 @@ bool TAIActivityBrawl::InitializeSquad() // FUNCTION: SHH 0x106dd850
 
 
 
-bool TAIActivityBrawl::FindActivityParticipants() // STUB: SHH 0x106dd870 // Needs the squad participant and target selection pass.
+bool TAIActivityBrawl::FindActivityParticipants() // FUNCTION: SHH 0x106dd870
 {
-	// Needs the squad participant and target selection pass.
-	return false;
+	ClearInvalidMembers();
+	if (m_dBrawlingAIs.Length() == 0 || !VerifyFightOwners())
+	{
+		ResetBrawlInfo();
+	}
 
+	TAI* pAI = 0;
+	for (unsigned int i = 0; i < (unsigned int)m_dPotentialParticipants.Length(); ++i)
+	{
+		pAI = m_dPotentialParticipants.At(i);
+		if (!pAI)
+			continue;
 
+		if (TAITools::CharacterIsDead(pAI->m_pCharacter))
+			continue;
 
+		if (!pAI->GetBrain()->Get_TargetObject() || !(pAI->GetBrain()->Get_TargetType() & 1))
+			continue;
 
+		if (!TAITools::CanAttackMelee(pAI))
+			continue;
 
+		unsigned int hTarget = pAI->GetBrain()->Get_TargetObject();
+		if (m_nBrawlTargets == 4 && !IsBrawlTarget(hTarget))
+			continue;
 
+		TAIWMFact factQuery;
+		factQuery.SetFactType(FACT_Task, 1.0f);
+		factQuery.SetFactFlags(1, 1.0f);
+		TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factQuery);
+		if (pFact)
+			continue;
 
+		if (!m_dBrawlingAIs.Contains(pAI))
+		{
+			m_dBrawlingAIs.Add(pAI);
+		}
 
+		if (!IsBrawlTarget(hTarget) && ValidateOwnership(pAI, TGO::GetObject(hTarget, false)))
+		{
+			m_aBrawlTargets[m_nBrawlTargets].hTarget = hTarget;
+			m_aBrawlTargets[m_nBrawlTargets].pOwner = 0;
+			m_nBrawlTargets++;
+		}
+	}
 
+	if (m_dBrawlingAIs.Length() == 0)
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 
 
 
@@ -234,40 +231,38 @@ void TAIActivityBrawl::Deactivate() // FUNCTION: SHH 0x106ddc30
 
 
 
-bool TAIActivityBrawl::Update() // STUB: SHH 0x106ddc50 // Needs the activity status transitions and fight owner notifications.
+bool TAIActivityBrawl::Update() // FUNCTION: SHH 0x106ddc50
 {
-	// Needs the activity status transitions and fight owner notifications.
-	return false;
+	if (!Parent::Update())
+		return false;
 
+	if (!ValidParticipantsRemain())
+		return false;
 
+	if (m_eStatus == ACTIVITYSTATUS_Failed)
+		return false;
 
+	bool bOwnersValid = VerifyFightOwners();
+	switch (m_eStatus)
+	{
+	case ACTIVITYSTATUS_Ready:
+		m_eStatus = ACTIVITYSTATUS_Advancing;
+		if (!bOwnersValid)
+		{
+			m_eStatus = ACTIVITYSTATUS_Failed;
+		}
+		break;
 
+	case ACTIVITYSTATUS_Advancing:
+		NotifyFightOwners();
+		m_eStatus = ACTIVITYSTATUS_Complete;
+		break;
 
+	case ACTIVITYSTATUS_Complete:
+		return false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 
 
 
@@ -377,21 +372,19 @@ void TAIActivityBrawl::ClearDeadMembers() // STUB: SHH 0x106dde10 // Needs the P
 
 
 
-unsigned int TAIActivityBrawl::ClearInvalidMembers() // STUB: SHH 0x106ddef0 // Needs the invalid participant removal pass.
+unsigned int TAIActivityBrawl::ClearInvalidMembers() // STUB: SHH 0x106ddef0
 {
-	// Needs the invalid participant removal pass.
-	return 0;
-
-
-
-
-
-
-
-
-
-
-
+	for (TArray<TAI*>::iterator it = m_dBrawlingAIs.Begin(); it != m_dBrawlingAIs.End(); ++it)
+	{
+		TAI* pAI = *it;
+		if (!m_pSquad->GetSquadMembers().Contains(pAI))
+		{
+			ClearOwner(pAI);
+			m_dBrawlingAIs.Erase(it);
+			--it;
+		}
+	}
+	return m_dBrawlingAIs.Length();
 }
 
 
@@ -448,10 +441,44 @@ void TAIActivityBrawl::SetAllMembersAlert() // FUNCTION: SHH 0x106de020
 
 
 
-bool TAIActivityBrawl::VerifyFightOwners() // STUB: SHH 0x106de080 // Needs the fight owner validation pass.
+bool TAIActivityBrawl::VerifyFightOwners() // FUNCTION: SHH 0x106de080
 {
-	// Needs the fight owner validation pass.
-	return false;
+	bool bValid = false;
+	for (unsigned int i = 0; i < 4; ++i)
+	{
+		TAI* pOwner = m_aBrawlTargets[i].pOwner;
+		unsigned int hTarget = m_aBrawlTargets[i].hTarget;
+		if (!hTarget)
+			continue;
+
+		if (TAITools::GetElapsedTime() > m_fNewFightOwnerTime)
+		{
+			FindNewFightOwner(i);
+		}
+		else if (!pOwner || !ValidateOwnership(pOwner, TGO::GetObject(hTarget, false)))
+		{
+			FindNewFightOwner(i);
+		}
+
+		if (m_aBrawlTargets[i].pOwner)
+			bValid = true;
+	}
+
+	if (TAITools::GetElapsedTime() > m_fNewFightOwnerTime)
+	{
+		m_fNewFightOwnerTime = TAITools::GetElapsedTime() + 3.0;
+	}
+
+	return bValid;
+
+
+
+
+
+
+
+
+}
 
 
 
@@ -461,6 +488,43 @@ bool TAIActivityBrawl::VerifyFightOwners() // STUB: SHH 0x106de080 // Needs the 
 
 
 
+void TAIActivityBrawl::NotifyFightOwners() // STUB: SHH 0x106de170 // Frame 0x3c vs retail 0x38 (unused [ebp-0x1c] between dMembers.Length() and GetBrain()).
+{
+	const TArray<TAI*>& dMembers = m_pSquad->GetSquadMembers();
+	for (unsigned int i = 0; i < (unsigned int)dMembers.Length(); ++i)
+	{
+		TAI* pAI = dMembers.At(i);
+		if (pAI)
+		{
+			if (IStandard->base.pIF->pDynamicParams->armageddon)
+			{
+				pAI->GetBrain()->Set_CanAttackMelee(true);
+				pAI->m_pCharacter->pState->EnableBuddyTransFlag(false);
+			}
+			else
+			{
+				pAI->GetBrain()->Set_CanAttackMelee(false);
+				pAI->m_pCharacter->pState->EnableBuddyTransFlag(true);
+			}
+		}
+	}
+
+	for (unsigned int i = 0; i < 4; ++i)
+	{
+		TAI* pOwner = m_aBrawlTargets[i].pOwner;
+		if (pOwner)
+		{
+			pOwner->GetBrain()->Set_CanAttackMelee(true);
+			pOwner->GetBrain()->Set_SelectAction(true);
+			pOwner->m_pCharacter->pState->EnableBuddyTransFlag(false);
+		}
+	}
+
+
+
+
+
+}
 
 
 
@@ -470,7 +534,28 @@ bool TAIActivityBrawl::VerifyFightOwners() // STUB: SHH 0x106de080 // Needs the 
 
 
 
+bool TAIActivityBrawl::ValidateOwnership(TAI* pAI, IObject* pTarget) // STUB: SHH 0x106de2b0 // Matches except ICharacter::IsHordeManaged() offset (+0x8f0 vs retail +0x213).
+{
+	if (!pTarget)
+		return false;
 
+	EAIAttackQuadrant eQuad = TAITools::GetOccupiedQuadrant(pAI->GetHOBJECT(), pTarget->GetID());
+	const TVector& vTargetPos = pTarget->Mtx_GetPosition();
+
+	if (pAI && pAI->GetBrain()->Get_TargetObject() != pTarget->GetID())
+		return false;
+	else if (pAI && pAI->m_pCharacter && pAI->m_pCharacter->IsHordeManaged())
+		return false;
+	else if (pAI && pAI->GetBrain()->Get_DisallowBrawlOwnerUntil() > TAITools::GetElapsedTime())
+		return false;
+	else if (pAI && !m_pSquad->GetSquadMembers().Contains(pAI))
+		return false;
+	else if (pAI && !TAITools::DistanceWithinThreshold(pAI, pAI->GetPosition(), vTargetPos, pAI->GetAttributes()->Get_OuterWaitRadius()))
+		return false;
+	else if (pAI && !pAI->GetBrain()->Get_IgnoreQuadrantToAttack() && eQuad != TAITools::GetNearestQuadrant(pAI->GetHOBJECT(), pTarget->GetID()))
+		return false;
+
+	return true;
 
 
 
@@ -498,164 +583,60 @@ bool TAIActivityBrawl::VerifyFightOwners() // STUB: SHH 0x106de080 // Needs the 
 
 
 
-void TAIActivityBrawl::NotifyFightOwners() // STUB: SHH 0x106de170 // Needs the squad participant and fight-owner policy.
+bool TAIActivityBrawl::FindNewFightOwner(unsigned int iTargetIndex) // FUNCTION: SHH 0x106de4a0
 {
+	if (m_dBrawlingAIs.Length() == 0)
+	{
+		m_aBrawlTargets[iTargetIndex].pOwner = 0;
+		return false;
+	}
 
+	unsigned int hTarget = m_aBrawlTargets[iTargetIndex].hTarget;
+	IObject* pTarget = TGO::GetObject(hTarget, false);
+	if (!pTarget)
+	{
+		m_aBrawlTargets[iTargetIndex].pOwner = 0;
+		return false;
+	}
 
+	TAI* pBestFacingAI = 0;
+	TAI* pBestInConeAI = 0;
+	float fBestDot = -1.0f;
+	float fBestDistSq = FLT_MAX;
 
+	for (unsigned int i = 0; i < (unsigned int)m_dBrawlingAIs.Length(); ++i)
+	{
+		TAI* pAI = m_dBrawlingAIs.At(i);
+		if (!ValidateOwnership(pAI, pTarget))
+			continue;
 
+		TVector vDir = pAI->GetPosition() - pTarget->Mtx_GetPosition();
+		float fDistSq = vDir.LengthSquared();
+		vDir.Normalize();
+		TVector vTargetLook = TGO::GetEyeDirection(pTarget);
+		float fDot = vDir ^ vTargetLook;
+		if (fDot > 0.7f && ((IsOwner(pAI) && fBestDistSq * 2.0 > fDistSq) || fDistSq < fBestDistSq))
+		{
+			pBestInConeAI = pAI;
+			fBestDistSq = fDistSq;
+		}
+		else if (fDot >= fBestDot)
+		{
+			pBestFacingAI = pAI;
+			fBestDot = fDot;
+		}
+	}
 
+	TAI* pNewOwner = pBestInConeAI ? pBestInConeAI : pBestFacingAI;
+	if (pNewOwner)
+	{
+		m_aBrawlTargets[iTargetIndex].pOwner = pNewOwner;
+		NotifyFightOwners();
+		pNewOwner->GetBrain()->Set_SelectAction(true);
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
-
-
-
-bool TAIActivityBrawl::ValidateOwnership(TAI* pAI, IObject* pTarget) // STUB: SHH 0x106de2b0 // Needs the target and squad ownership conditions.
-{
-	// Needs the target and squad ownership conditions.
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
-
-
-
-bool TAIActivityBrawl::FindNewFightOwner(unsigned int iTargetIndex) // STUB: SHH 0x106de4a0 // Needs the fight owner selection pass.
-{
-	// Needs the fight owner selection pass.
-	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

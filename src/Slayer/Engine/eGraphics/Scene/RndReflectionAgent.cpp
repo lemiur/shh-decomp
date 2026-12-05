@@ -205,18 +205,21 @@ void TRndReflectionAgent::BeginFrame() // FUNCTION: SHH 0x111252c0
 
 
 
-TRndTexture* GetReflectionTexture(TRndCamera* pCamera) // STUB: SHH 0x111252d0 // The reflection pool arrays and engine warning call need their declarations.
+TRndTexture* GetReflectionTexture(TRndCamera* pCamera) // FUNCTION: SHH 0x111252d0
 {
 	if (gNumUsedReflectionTextures < MAX_REFLECTION_TEXTURES)
 	{
-		TRndTexture* pTexture = gReflectionTextures[gNumUsedReflectionTextures];
+		TRndTexture* pReflectionTexture = gReflectionTextures[gNumUsedReflectionTextures];
 		gReflectionTextureProcessed[gNumUsedReflectionTextures] = false;
 		gReflectionCameras[gNumUsedReflectionTextures] = pCamera;
 		++gNumUsedReflectionTextures;
-		return pTexture;
+		return pReflectionTexture;
 	}
-	Warning(WARNING_Programming, "Run out of reflection textures");
-	return 0;
+	else
+	{
+		Warning(WARNING_Programming, "Run out of reflection textures");
+		return 0;
+	}
 }
 
 

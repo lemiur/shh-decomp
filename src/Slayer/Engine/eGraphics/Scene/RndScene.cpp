@@ -246,35 +246,35 @@ void TRndSceneList::AddConditionalNode(unsigned int nodeID, bool bSurvey, bool b
 
 
 
-void TRndSceneList::RemoveRenderable(TRndRenderable* pRenderable) // STUB: SHH 0x110f3a80 // The renderable-specific linked-list unlinking path is incomplete.
+void TRndSceneList::RemoveRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110f3a80
 {
+	unsigned int persistentRenderList = pRenderable->m_persistentListFlags.Flags();
+	unsigned int tempRenderList = pRenderable->m_renderListFlags.Flags() & ~persistentRenderList;
 
+	tempRenderList &= m_listVectorBit;
+	persistentRenderList &= m_listVectorBit;
 
+	if (persistentRenderList)
+	{
+		TRndSceneLink* pLink = m_persistentRenderableList.RemoveLink(pRenderable);
+		delete pLink;
+	}
+	else
+	{
+		TRndSceneLink* pLink = m_renderableList.BeginIterator();
+		while (pLink)
+		{
+			if (pLink->m_pData == pRenderable)
+			{
+				m_renderableList.DeleteElement();
+			}
+			pLink = m_renderableList.NextElement();
+		}
+		m_renderableList.EndIterator();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pRenderable->m_renderListFlags &= ~m_listVectorBit;
+	pRenderable->m_persistentListFlags &= ~m_listVectorBit;
 
 
 

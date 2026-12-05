@@ -1434,7 +1434,7 @@ public:
 
 
 
-	bool GetUnlimitedAmmo(); // icharacter.h:1437
+	bool GetUnlimitedAmmo() { return m_UnlimitedAmmo; } // icharacter.h:1437
 	void SetUnlimitedAmmo(bool unlimited) { m_UnlimitedAmmo = unlimited; } // icharacter.h:1438
 
 	void SetAnimTranslationOnlyScalingFactor(float factor) { m_animTranslationOnlyScalingFactor = factor; } // icharacter.h:1440

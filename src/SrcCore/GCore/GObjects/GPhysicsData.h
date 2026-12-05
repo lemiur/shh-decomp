@@ -227,7 +227,7 @@ private:
 
 struct TCapsuleProps
 {
-	TCapsuleProps(const TVector&, const TVector&, float);
+	TCapsuleProps(const TVector& endPoint1, const TVector& endPoint2, float radius) : m_endPoint1(endPoint1), m_endPoint2(endPoint2), m_radius(radius) {}
 	const TVector& GetEndPoint1() const { return m_endPoint1; }
 	const TVector& GetEndPoint2() const { return m_endPoint2; }
 	float GetRadius() const { return m_radius; }

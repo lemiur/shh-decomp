@@ -52,7 +52,27 @@ bool Editor_GetMapName(TString& name);
 #include "../../SrcOptionalLibs/TSaxParser/TSaxParser.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 
+#include "../../Slayer/Standard/StdMatrixList.h"
+#include "../../Slayer/Engine/eGraphics/particles/FXParticleTemplate.h"
+#include "../../Slayer/Engine/eGraphics/particles/FXParticleInstance.h"
+#include "../../Slayer/Engine/eGraphics/particles/FXModulatorManager.h"
+#include "../../Slayer/Engine/eGraphics/particles/FXTemplate.h"
+#include "../../Slayer/Engine/eGraphics/particles/FXMeshTemplate.h"
+#include "../../Slayer/Engine/eGraphics/particles/FXStripTemplate.h"
+#include "../../Slayer/Engine/eGraphics/particles/FXGroupTemplate.h"
+#include "../../Slayer/Engine/eGraphics/particles/FXInstanceManager.h"
+#include "GObjects/GAttackCollision.h"
+#include "GObjects/ILevelProperties.h"
+#include "AIMgr.h"
+#include "AIStimulusMgr.h"
+#include "AIDatabase.h"
+#ifdef GetObject
+#undef GetObject
+#endif
 
+static bool s_bGOInitialized = false;
+static int s_nSpawnCount1 = 0;
+static int s_nSpawnCount2 = 0;
 
 
 
@@ -117,55 +137,35 @@ bool Editor_GetMapName(TString& name);
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGO::Init() // STUB: SHH 0x10211190
+{
+	s_pEditor = 0;
+	s_bGOInitialized = true;
+	s_dDummyList.Clear();
+	Mem_PushCategory("Particle pool", MEMORYGROUP_PROGRAMMING);
+	TFXParticleBasic::s_nFixedParticleCount = 1000;
+	s_MasterParticleList.Init(1000);
+	TFXParticleBasic::s_pFixedParticlePool = s_MasterParticleList.m_pMasterList;
+	InitializeParticles(4096);
+	TFXModulatorManager::Init();
+	TFXTemplate::Setup();
+	TFXParticleTemplate::Setup();
+	TFXMeshTemplate::Setup();
+	TFXStripTemplate::Setup();
+	TFXGroupTemplate::Setup();
+	TFXModulatorManager::Setup();
+	TMatrix4List::s_nFixedMatrix4Count = 64;
+	TMatrix4List::s_FixedMatrix4PoolMgr.Init(64);
+	TMatrix4List::s_nPeakUsed = 0;
+	TMatrix4List::s_pFixedMatrix4Pool = TMatrix4List::s_FixedMatrix4PoolMgr.m_pMasterList;
+	TFXEffectsInstanceManager::Init();
+	TFXEffectsInstanceManager::InitParticleInstancePool(400);
+	TFXEffectsInstanceManager::InitMeshInstancePool(100);
+	Mem_PopCategory("Particle pool");
+	RecomputeSceneAmbient();
+	if (RunningEditor())
+		CreateFontManager();
+}
 
 
 
@@ -192,28 +192,28 @@ void TGO::CreateFontManager() // FUNCTION: SHH 0x10211290
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGO::Term() // FUNCTION: SHH 0x10211310
+{
+	s_bGOInitialized = false;
+	s_dDummyList.Reset();
+	s_nSpawnCount2 = 0;
+	s_nSpawnCount1 = 0;
+	s_MasterParticleList.Clear();
+	TMatrix4List::s_FixedMatrix4PoolMgr.Clear();
+	TMatrix4List::s_pFixedMatrix4Pool = 0;
+	TMatrix4List::s_nFixedMatrix4Count = 0;
+	TMatrix4List::s_nPeakUsed = 0;
+	TMatrix4List::s_nActive = 0;
+	TFXModulatorManager::Deinit();
+	TFXEffectsInstanceManager::Deinit();
+	ShutdownParticles();
+	delete m_spFontManager;
+	s_hudEnabled = true;
+	s_userCineIsRunningLock = 0;
+	s_nRunningDirectorCount = 0;
+	s_bPlayerOnly = false;
+	s_pEditor = 0;
+}
 
 
 
@@ -339,61 +339,61 @@ void TGO::UIGameInfo(const TString& text, bool add) // FUNCTION: SHH 0x10211750
 
 
 
+scripting::TSequence* TGO::EnvironmentalAttack(IObject* pTarget, IObject* pAttacker, const TVector& attackPoint, int damageType, float damageOverride, bool haltTargetVelocity) // FUNCTION: SHH 0x102117b0
+{
+	ICharacter* pChar = rtti_cast<ICharacter>(pTarget);
+	if (!pChar)
+		return 0;
+	if (pChar->m_health.isDead)
+		return 0;
 
+	TAttackCollision data;
+	data.m_pAttacker = pAttacker;
+	data.m_pDefender = pChar;
+	data.m_pAttackSequence = 0;
+	if (damageOverride > 0.0f)
+		data.m_damageOverride = damageOverride;
+	data.m_pSpecialReactionTable = ILevelProperties::GetGlobalInstance()->m_pReactionTable;
+	data.m_attackerWorldPoint = attackPoint;
+	data.m_damageType = damageType;
+	data.m_haltTargetVelocity = haltTargetVelocity;
+	data.m_attackerWorldVelocity.Zero();
+	data.m_boneData.m_pAttackerCapsule = 0;
+	data.m_boneData.m_pDefenderCapsule = 0;
 
+	scripting::TSequence* pSequence = 0;
+	pChar->Reaction_Call(0, data, &pSequence);
+	return pSequence;
+}
 
+scripting::TSequence* TGO::EnvironmentalAttack(IObject* pTarget, IObject* attacker, const char* attackName, const TVector& attackPoint, int damageType, float damageOverride, bool haltTargetVelocity, TAttackCollision* pData) // FUNCTION: SHH 0x10211960
+{
+	ICharacter* pChar = rtti_cast<ICharacter>(pTarget);
+	if (!pChar)
+		return 0;
 
+	TAttackCollision data;
+	data.m_pAttacker = attacker;
+	data.m_pDefender = pChar;
+	data.m_forceReactionName = attackName;
+	data.m_pAttackSequence = 0;
+	if (damageOverride > 0.0f)
+		data.m_damageOverride = damageOverride;
+	data.m_pSpecialReactionTable = ILevelProperties::GetGlobalInstance()->m_pReactionTable;
+	data.m_pUseGrappleTable = 0;
+	data.m_attackerWorldPoint = attackPoint;
+	data.m_attackerWorldVelocity.Zero();
+	if (pData)
+		data.m_boneData.Set(pData->m_boneData.m_pAttackerCapsule, pData->m_boneData.m_pDefenderCapsule);
+	data.m_damageType = damageType;
+	data.m_haltTargetVelocity = haltTargetVelocity;
+	pChar->m_unconvertedMomentumAttackerMatrix = m4Identity;
+	pChar->m_unconvertedMomentumAttackerMatrix.rl = attackPoint;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	scripting::TSequence* pSequence = 0;
+	pChar->Reaction_Call(0, data, &pSequence);
+	return pSequence;
+}
 
 
 
@@ -982,34 +982,34 @@ bool TGO::Object_SpawnAbort(IObject* pObject) // FUNCTION: SHH 0x10212fd0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TGO::Object_Damage(IObject* pObject, const TGDamage& damage) // FUNCTION: SHH 0x102134f0
+{
+	ASSERTMSG(pObject, TErrorString("You are passing a NULL object to a TGO interface function '%s'", "Object_Damage"));
+	TConsoleDebugDisplayDamage::AddDamageInfo(damage);
+	bool bDestroyed = false;
+	TGHealth after = pObject->m_health;
+	after.current -= damage.damage;
+	TEventParams_TakeDamage params;
+	params.m_pAttacker = damage.pObjectAttacker;
+	params.m_pDamage = &damage;
+	params.m_healthBefore = &pObject->m_health;
+	params.m_healthAfter = &after;
+	params.m_bDestroyObject = after.current <= 0.0f;
+	params.m_vImpactPoint = &damage.vImpactPoint;
+	float damageAmount = pObject->m_health.current - after.current;
+	pObject->Event_TakeDamage(params);
+	pObject->m_health = after;
+	TEventParams_CausedDamage CausedParams;
+	CausedParams.m_pVictim = pObject;
+	CausedParams.m_pDamage = &damage;
+	CausedParams.m_amount = damageAmount;
+	if (params.m_bDestroyObject)
+	{
+		Object_Destroy(pObject, damage.pObject, damage, false);
+		bDestroyed = true;
+	}
+	return bDestroyed;
+}
 
 
 
@@ -2311,135 +2311,135 @@ bool TGO::RenderHUDEnabled() // FUNCTION: SHH 0x10217da0 // Awaiting byte verifi
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGO::List_SortByDistance(TArray<IObject*>& dList, const TVector& location) // FUNCTION: SHH 0x10217e00
+{
+	TArray<float> dDist;
+	for (int i = 0; i < dList.Length(); ++i)
+	{
+		float distSq = (dList[i]->Mtx_GetPosition() - location).LengthSquared();
+		dDist.Add(distSq);
+	}
+	for (int i = 0; i < dList.Length() - 1; ++i)
+	{
+		for (int j = i + 1; j < dList.Length(); ++j)
+		{
+			if (dDist[i] > dDist[j])
+			{
+				IObject* pTemp = dList[i];
+				dList[i] = dList[j];
+				dList[j] = pTemp;
+
+				float fTemp = dDist[i];
+				dDist[i] = dDist[j];
+				dDist[j] = fTemp;
+			}
+		}
+	}
+}
+
+
+
+
+
+void TGO::List_GetNearObject(TArray<IInstancePtr<IObject> >& dList, const TProximity& proximity, TScriptDef* pScriptDef, bool includeChildren, unsigned int requiredManagerFlags, bool bIncludeGhosted) // FUNCTION: SHH 0x102180f0
+{
+	s_dDummyList.Clear();
+	IObject::Object_QueryList(s_dDummyList, pScriptDef, includeChildren);
+	IObject** ppObj = s_dDummyList.Begin();
+	int nCount = s_dDummyList.Length();
+	if (requiredManagerFlags == 0xffffffff)
+	{
+		while (nCount)
+		{
+			if (!(*ppObj)->m_waitingForDeletion && !(*ppObj)->Disabled() && proximity.InProximity((*ppObj)->Mtx_GetPosition()) && (bIncludeGhosted || !(*ppObj)->Ghosted()))
+				dList.Add(*ppObj);
+			nCount--;
+			ppObj++;
+		}
+	}
+	else
+	{
+		while (nCount)
+		{
+			if (!(*ppObj)->m_waitingForDeletion && !(*ppObj)->Disabled() && ((*ppObj)->managerFlags & requiredManagerFlags) && proximity.InProximity((*ppObj)->Mtx_GetPosition()) && (bIncludeGhosted || !(*ppObj)->Ghosted()))
+				dList.Add(*ppObj);
+			nCount--;
+			ppObj++;
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGO::List_GetNearObject(TArray<IObject*>& dList, const TProximity& proximity, TScriptDef* pScriptDef, bool includeChildren, unsigned int requiredManagerFlags, bool bIncludeGhosted) // FUNCTION: SHH 0x10218350
+{
+	s_dDummyList.Clear();
+	IObject::Object_QueryList(s_dDummyList, pScriptDef, includeChildren);
+	IObject** ppObj = s_dDummyList.Begin();
+	int nCount = s_dDummyList.Length();
+	if (requiredManagerFlags == 0xffffffff)
+	{
+		while (nCount)
+		{
+			if (!(*ppObj)->m_waitingForDeletion && !(*ppObj)->Disabled() && proximity.InProximity((*ppObj)->Mtx_GetPosition()) && (bIncludeGhosted || !(*ppObj)->Ghosted()))
+				dList.Add(*ppObj);
+			nCount--;
+			ppObj++;
+		}
+	}
+	else
+	{
+		while (nCount)
+		{
+			if (!(*ppObj)->m_waitingForDeletion && !(*ppObj)->Disabled() && ((*ppObj)->managerFlags & requiredManagerFlags) && proximity.InProximity((*ppObj)->Mtx_GetPosition()) && (bIncludeGhosted || !(*ppObj)->Ghosted()))
+				dList.Add(*ppObj);
+			nCount--;
+			ppObj++;
+		}
+	}
+}
+
+void TGO::List_GetNearObject(TArray<IObject*>& dList, const TProximity& proximity, unsigned int managerFlag) // STUB: SHH 0x102184d0
+{
+	IObject* const* ppObj;
+	const TArray<IObject*>& dGroup = gGame->m_pManagerObject->QueryGroup(managerFlag);
+	int nCount;
+	if (proximity.ignoreProximity)
+	{
+		for (int i = 0; i < dGroup.Length(); ++i)
+		{
+			IObject* pObj = dGroup[i];
+			if (!pObj->m_waitingForDeletion && !pObj->Disabled() && !pObj->Ghosted())
+				dList.Add(dGroup[i]);
+		}
+	}
+	else
+	{
+		s_dDummyList.Clear();
+		ppObj = dGroup.Begin();
+		nCount = dGroup.Length();
+		while (nCount)
+		{
+			if (!(*ppObj)->m_waitingForDeletion && !(*ppObj)->Disabled() && proximity.InProximity((*ppObj)->Mtx_GetPosition()) && !(*ppObj)->Ghosted())
+				dList.Add(*ppObj);
+			nCount--;
+			ppObj++;
+		}
+	}
+}
 
 
 
@@ -2640,31 +2640,31 @@ TTypeInfoPrim TGO::TypeIdFromString(const char* string) // FUNCTION: SHH 0x10218
 
 
 
+void TGO::MakeNoise(IObject* pNoiseMaker, const TVector& location, const float volume, EAIStimulusType eStimType, unsigned int nDetectionFlags) // FUNCTION: SHH 0x102189c0
+{
+	if (IStandard->base.pIF->pDynamicParams->noMakeNoise)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned int hSource = pNoiseMaker ? pNoiseMaker->GetID() : 0;
+	TAIStimulusRecordCreateStruct createStruct(eStimType, location, hSource);
+	createStruct.m_hStimulusTarget = hSource;
+	createStruct.m_hStimulusSource = hSource;
+	createStruct.m_fRadiusScalar = volume * 0.01f;
+	createStruct.m_dwDynamicPosFlags = 0;
+	createStruct.m_dwDetectionFlags = nDetectionFlags;
+	unsigned int id = TAIMgr::GetStimulusMgr()->RegisterStimulus(createStruct);
+	float fRadius = 1200.0f;
+	TAIDB_StimulusRecord* pRecord = TAIDatabaseMgr::GetInstance()->GetStimulusRecord(eStimType);
+	if (pRecord)
+		fRadius = pRecord->fDistance;
+	fRadius *= volume * 0.01f;
+	float fRadiusSq = fRadius * fRadius;
+	TEventParams_HearNoise params;
+	params.m_location = location;
+	params.m_noiseMaker = pNoiseMaker;
+	params.m_eStimType = eStimType;
+	params.m_volume = volume;
+}
 
 
 

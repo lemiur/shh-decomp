@@ -136,22 +136,18 @@ void TAIGoalAttackOpportunity::DeactivateGoal() // FUNCTION: SHH 0x10685290
 
 
 
-void TAIGoalAttackOpportunity::SetWSSatisfaction(TAIWorldState& worldState) // STUB: SHH 0x106852c0 // Slot order: retail places pAI and subjectID after the condition temps (an inline helper?), ours at the top.
+void TAIGoalAttackOpportunity::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x106852c0
 {
 	if (m_pAttackOpportunity)
 	{
 		if (m_pAttackOpportunity->GetMode() == IAttackOpportunity::MODE_UseHint)
 		{
-			TAI* pAI = m_pAI;
-			unsigned int subjectID = TAITools::GetAIObjectID(pAI);
-			worldState.SetWSProp(WSK_UsingNode, subjectID, WST_HObject, m_pAttackOpportunity->GetID());
+			worldState.SetWSProp(WSK_UsingNode, m_pAI->GetHOBJECT(), WST_HObject, m_pAttackOpportunity->GetID());
 		}
 		else
 		{
 			m_hAttackObj = m_pAttackOpportunity->GetAttackObject()->GetID();
-			TAI* pAI = m_pAI;
-			unsigned int subjectID = TAITools::GetAIObjectID(pAI);
-			worldState.SetWSProp(WSK_ObjectDestroyed, subjectID, WST_HObject, m_hAttackObj);
+			worldState.SetWSProp(WSK_ObjectDestroyed, m_pAI->GetHOBJECT(), WST_HObject, m_hAttackObj);
 		}
 	}
 }

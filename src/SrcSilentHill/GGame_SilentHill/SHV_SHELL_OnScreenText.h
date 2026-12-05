@@ -285,7 +285,7 @@ struct TUIAmmoCountScript : public TUISilentHillScript
 	virtual void Tick(float elapsed);
 	void ActivateAmmoCount();
 	void DeactivateAmmoCount();
-	bool IsActive() const;
+	bool IsActive() const { return m_bActive; }
 protected:
 	TUINonLocalizedTextScreenItem* GetCurrentAmmoScreenItem() const;
 	TUINonLocalizedTextScreenItem* GetTotalAmmoScreenItem() const;

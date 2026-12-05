@@ -3,8 +3,8 @@
 #include "StdDynArray.hpp"
 #include "StdAssert.h"
 #include "AITarget.h"
+#include "IPatrolPath.h"
 #include <float.h>
-
 
 
 
@@ -206,7 +206,7 @@ TIDString TAIBrain::Get_AggressionLevelName() // FUNCTION: SHH 0x105f51c0
 
 
 
-void TAIBrain::OnMapUnload() // STUB: SHH 0x105f5310 // The patrol-path instance pointer needs the canonical IPatrolPath declaration.
+void TAIBrain::OnMapUnload() // FUNCTION: SHH 0x105f5310
 {
 
 	m_pDestHint = 0;
@@ -217,7 +217,7 @@ void TAIBrain::OnMapUnload() // STUB: SHH 0x105f5310 // The patrol-path instance
 	m_bTargetIsWalkable = false;
 	m_fHintUseTime = 0.0f;
 	m_pContainmentRegion = 0;
-	// Requires IPatrolPath to reset the patrol-path instance pointer.
+	m_pPatrolPath = 0;
 	m_nScriptedHint = 0;
 	m_pCurrentPlan = 0;
 	m_pCurrentAction = 0;

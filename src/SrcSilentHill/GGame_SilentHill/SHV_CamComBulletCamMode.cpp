@@ -3,23 +3,23 @@
 #include "StdDynArray.hpp"
 #include "InstanceManager.h"
 // include: c:\slayer\PC
+// include: c:\slayer\pc\slayer\standard
 #include <limits.h>
-#include <Slayer\standard\TXMLPropertyFormatter.hpp>
+#include <TXMLPropertyFormatter.hpp>
 // GLOBAL: SHH 0x11de90a3
 bool TCamComBulletCamMode::s_bIsActive;
+#ifdef GetObject
+#undef GetObject
+#endif
+#include "GO.h"
+#include "ICameraControl.h"
+#include "ILetterBox.h"
+#include "SHV_IAlex.h"
+#include "StdColor.h"
 
 
 
-
-
-
-
-
-
-
-
-
-TCamComBulletCamMode::TCamComBulletCamMode() : m_interpTime(10.0f), m_state(BCS_UNINITIALIZED), m_minDistForBulletCamSq(200.0f * 200.0f), m_deathLingerTime(10.0f) // STUB: SHH 0x10d00f80 // Retail reserves a larger frame in the constructor and its unwind funclets use that layout.
+TCamComBulletCamMode::TCamComBulletCamMode() : m_interpTime(10.0f), m_state(BCS_UNINITIALIZED), m_minDistForBulletCamSq(200.0f * 200.0f), m_deathLingerTime(10.0f) // FUNCTION: SHH 0x10d00f80
 {
 }
 
@@ -73,7 +73,60 @@ void TCamComBulletCamMode::UnTrigger() // FUNCTION: SHH 0x10d011e0
 {
 	s_bIsActive = false;
 }
-// STUB: SHH 0x10d01200 ?GotoState@TCamComBulletCamMode@@QAEXW4BulletCamModeState@1@@Z // Retail body needs reconstruction.
+void TCamComBulletCamMode::GotoState(BulletCamModeState newState) // FUNCTION: SHH 0x10d01200
+{
+	m_state = newState;
+	switch (m_state)
+	{
+	case BCS_TRACINGPATHOFBULLET:
+		{
+			TCameraPFF cam0;
+			TCameraPFF cam1;
+			cam0.Set(m_attackerPos, m_bulletImpactPos, 45.0f);
+			cam1.Set(m_bulletImpactPos, m_bulletImpactPos, 45.0f);
+			m_camInterp.Init(cam0, cam1, ITP_LINEAR, m_interpTime);
+		}
+		break;
+	case BCS_WATCHINGCHARACTERDIE:
+		{
+			IAlex* pHarry = rtti_cast<IAlex>(TGO::GetPlayer());
+			TGO::SetTimeFreezeMode(false);
+			TMatrix4 bulletImpactSpaceToWorldSpace;
+			bulletImpactSpaceToWorldSpace.rz = m_attackerPos - m_bulletImpactPos;
+			bulletImpactSpaceToWorldSpace.rz.Normalize();
+			bulletImpactSpaceToWorldSpace.ry = TVector::UNITY;
+			bulletImpactSpaceToWorldSpace.rx = bulletImpactSpaceToWorldSpace.rz % bulletImpactSpaceToWorldSpace.ry;
+			bulletImpactSpaceToWorldSpace.rx.Normalize();
+			bulletImpactSpaceToWorldSpace.rl = m_bulletImpactPos;
+			bulletImpactSpaceToWorldSpace.Normalize();
+			bool bFindCameraPos = true;
+			unsigned int iTest = 0;
+			int count = 0;
+			TVector worldPos;
+			while (bFindCameraPos && count < m_deathCamPositions.Length() * 2)
+			{
+				iTest = TGO::RandInt(m_deathCamPositions.Length());
+				TCollision tCollisionInfo;
+				IObject* pLookatObj = TGO::GetObject(m_dyingCharacterObjID, false);
+				TVector focVec;
+				if (pLookatObj)
+				{
+					focVec = TGO::GetEyeLocation(pLookatObj);
+				}
+				worldPos = m_deathCamPositions[iTest]->m_pos + focVec;
+				TGO::TestCollision_LineTrace(tCollisionInfo, worldPos, focVec, 0.0f, 0x6001c, 0, 0);
+				bFindCameraPos = tCollisionInfo.detected;
+				++count;
+			}
+			Log(TString("TCamComBulletCamMode: death cam found a good position after %d tries.", count));
+			TDeathCamPos& deathCamPos = *m_deathCamPositions.At(iTest);
+			Matrix4Transform(&m_vantagePoint, &bulletImpactSpaceToWorldSpace, &deathCamPos.m_pos);
+			TGO::TimeScalePush(0, deathCamPos.m_timeScale);
+			m_lingerCountdown = deathCamPos.m_lingerSecs;
+		}
+		break;
+	}
+}
 
 
 
@@ -117,176 +170,123 @@ void TCamComBulletCamMode::UnTrigger() // FUNCTION: SHH 0x10d011e0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d01a80 ?Abort@TCamComBulletCamMode@@QAEXXZ // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d01b70 ?Setup@TCamComBulletCamMode@@QAEXPBDHABUTVector@@1_N@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d01c80 ?ModifyCameraData@TCamComBulletCamMode@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComBulletCamMode::Abort() // FUNCTION: SHH 0x10d01a80
+{	if (s_bIsActive)
+	{
+		Log("TCamComBulletCamMode: Aborting bullet cam.");
+		TGO::GetCameraManager()->UnTriggerDefaultCamera("BulletCam");
+		TGO::GetCameraManager()->TriggerDefaultCamera(m_pGoBackToCamera, false, true);
+		TGO::SetTimeFreezeMode(false);
+		TGO::TimeScalePop(0);
+		((ILetterBox*)ILetterBox::GetSingleton())->Activate(false, 0.0f, 0.0001f);
+		UnTrigger();
+	}
+}
+
+
+
+void TCamComBulletCamMode::Setup(const char* pGoBackToCamera, int dyingCharacterObjID, const TVector& attackerPos, const TVector& bulletImpactPos, bool bForceWatch) // FUNCTION: SHH 0x10d01b70
+{	m_playerMatrix = TGO::GetPlayer()->Mtx_GetWorld();
+	m_pGoBackToCamera = pGoBackToCamera;
+	m_attackerPos = attackerPos;
+	m_bulletImpactPos = bulletImpactPos;
+	m_dyingCharacterObjID = dyingCharacterObjID;
+
+	((ILetterBox*)ILetterBox::GetSingleton())->Activate(true, 0.0f, 0.0001f);
+
+	if (bForceWatch)
+	{
+		GotoState(BCS_WATCHINGCHARACTERDIE);
+	}
+	else
+	{
+		TVector distance = attackerPos - bulletImpactPos;
+		if (distance.LengthSquared() < m_minDistForBulletCamSq)
+		{
+			GotoState(BCS_WATCHINGCHARACTERDIE);
+		}
+		else
+		{
+			GotoState(BCS_TRACINGPATHOFBULLET);
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+void TCamComBulletCamMode::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10d01c80
+{	if (firstTime)
+	{
+		m_OriginalModified = modified;
+	}
+	switch (m_state)
+	{
+	case BCS_TRACINGPATHOFBULLET:
+		{
+			IAlex* pHarry = rtti_cast<IAlex>(TGO::GetPlayer());
+			m_camInterp.Tick(TGO::Time_GetTrueElapsed());
+			TGO::GetCameraManager()->m_blender.m_elapsed += TGO::Time_GetTrueElapsed();
+			TMatrix4 m;
+			m_camInterp.GetMat(m);
+			if (m_camInterp.m_elapsed > 0.05)
+			{
+				TGO::SetTimeFreezeMode(true);
+			}
+			if (m.rl == m_camInterp.m_end.m_foc || m_camInterp.m_elapsed >= 1.0)
+			{
+				GotoState(BCS_WATCHINGCHARACTERDIE);
+			}
+			else
+			{
+				modified.m_pos = m.rl;
+				modified.m_foc = m_camInterp.m_end.m_foc;
+			}
+		}
+		break;
+	case BCS_WATCHINGCHARACTERDIE:
+		{
+			IAlex* pHarry = rtti_cast<IAlex>(TGO::GetPlayer());
+			modified.m_pos = m_vantagePoint;
+			IObject* pLookatObj = TGO::GetObject(m_dyingCharacterObjID, false);
+			if (pLookatObj)
+			{
+				modified.m_foc = TGO::GetEyeLocation(pLookatObj);
+			}
+			m_lingerCountdown -= modified.m_elapsed;
+			if (m_lingerCountdown < 0.0)
+			{
+				modified = m_OriginalModified;
+				m_lingerCountdown = -1.0f;
+				GotoState(BCS_DONE);
+			}
+		}
+		break;
+	case BCS_DONE:
+		{
+			if (m_lingerCountdown < -5.0)
+			{
+				TGO::GetCameraManager()->UnTriggerDefaultCamera("BulletCam");
+				TGO::GetCameraManager()->TriggerDefaultCamera(m_pGoBackToCamera, false, true);
+				TGO::SetTimeFreezeMode(false);
+				IAlex* pHarry = rtti_cast<IAlex>(TGO::GetPlayer());
+				TGO::TimeScalePop(0);
+				((ILetterBox*)ILetterBox::GetSingleton())->Activate(false, 0.0f, 0.0001f);
+			}
+			else
+			{
+				m_lingerCountdown -= 1.0;
+			}
+		}
+		break;
+	}
+}
 
 
 
@@ -331,13 +331,13 @@ void TCamComBulletCamMode::RenderCameraDebug() // FUNCTION: SHH 0x10d02050
 
 
 
-// STUB: SHH 0x10d02060 ?GetDebugStrings@TCamComBulletCamMode@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-
+void TCamComBulletCamMode::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d02060
+{
+	dStrings.Add(TColorString(g_colorCyan, "    << RANGED MODE >>"));
+	TMatrix4 mat = TGO::GetCamera()->Mtx_GetWorld();
+	TString TempString("Camera height = %f", mat.rl.y);
+	dStrings.Add(TColorString(TempString));
+}
 
 
 
@@ -373,11 +373,11 @@ template TCamComBulletCamMode::TDeathCamPos** TArray<TCamComBulletCamMode::TDeat
 // FUNCTION: SHH 0x10d03c30 ?Erase@?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@QAEXPAPAUTDeathCamPos@TCamComBulletCamMode@@0@Z
 template void TArray<TCamComBulletCamMode::TDeathCamPos*>::Erase(TCamComBulletCamMode::TDeathCamPos**, TCamComBulletCamMode::TDeathCamPos**);
 
-// STUB: SHH 0x10d027f0 ??0TCameraInterpPFF@@QAE@XZ // Not emitted by the reconstructed callers.
-// FUNCTION: SHH 0x10d02a00 ??1TCameraInterpPFF@@QAE@XZ // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d027f0 ??0TCameraInterpPFF@@QAE@XZ
+// FUNCTION: SHH 0x10d02a00 ??1TCameraInterpPFF@@QAE@XZ
 
-// STUB: SHH 0x10d02e90 ??$XML_ElementInstanceList@UTDeathCamPos@TCamComBulletCamMode@@UTDeathCamPositionController@@@TXMLPropertyFormatter@@QAEXABUTDeathCamPositionController@@AAU?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@H@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10d02ff0 ??$rtti_cast@UIAlex@@@@YAPAUIAlex@@PAUTRTTI@@@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d02e90 ??$XML_ElementInstanceList@UTDeathCamPos@TCamComBulletCamMode@@UTDeathCamPositionController@@@TXMLPropertyFormatter@@QAEXABUTDeathCamPositionController@@AAU?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@H@Z
+// FUNCTION: SHH 0x10d02ff0 ??$rtti_cast@UIAlex@@@@YAPAUIAlex@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x10d03190 ??$XML_ElementInstanceList@UTDeathCamPos@TCamComBulletCamMode@@UTDeathCamPositionController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDeathCamPositionController@@AAU?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@H@Z
 // FUNCTION: SHH 0x10d03350 ??$XML_ElementInstanceList@UTDeathCamPos@TCamComBulletCamMode@@UTDeathCamPositionController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDeathCamPositionController@@AAU?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@H@Z
 // FUNCTION: SHH 0x10d03470 ??$XML_ElementInstanceList@UTDeathCamPos@TCamComBulletCamMode@@UTDeathCamPositionController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDeathCamPositionController@@AAU?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@H@Z

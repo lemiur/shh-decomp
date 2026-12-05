@@ -59,7 +59,7 @@ struct ITrigger : public IEntity /* +0x0 */ {
 	void __cdecl NetTrigger(RPCParameters* rpcParms); // itrigger.cpp:551
 	virtual void WaitTriggerDelayEnded() {} // vtbl slot 136, itrigger.h:129
 	virtual bool SerializeSaveGame(TArchive& aArchive); // override, itrigger.cpp:525
-	static bool L_TriggerSequenceContains(IObject* pFrom, IObject* pCompare); // itrigger.h:133
+	static bool L_TriggerSequenceContains(IObject* pFrom, IObject* pCompare) { while (pFrom) { if (pFrom == pCompare) return true; pFrom = pFrom->m_pPreviousTrigger; } return false; } // itrigger.h:133
 protected:
 	TTriggerGroup m_triggeredBy; /* +0x258 */
 	bool m_hasBeenTriggered; /* +0x27C */

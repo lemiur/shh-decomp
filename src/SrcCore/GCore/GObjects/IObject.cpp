@@ -42,10 +42,10 @@
 #include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
 #include "GWatchState.h"
 #include "TInstRenderData.h"
-struct TBindSectorChild
-{
-	TArray<IObject*> dChild;
-};
+
+
+
+
 
 // IObject::m_triggerFlags bits; the names follow the "Trigger Flags" property labels in Prop_Serialize.
 enum

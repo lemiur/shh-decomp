@@ -101,7 +101,7 @@ public:
 	unsigned int GetDivisor() const { return divisor; }
 	iterator begin() const { return iterator(this); }
 	iterator end() const { return iterator(0); }
-	bool Contains(unsigned int key);
+	bool Contains(unsigned int key); bool Contains(T object);
 	bool Find(T& object, unsigned int key);
 	T Find(unsigned int key);
 	iterator FindItem(unsigned int key) const;
@@ -527,6 +527,24 @@ inline void THash<T>::OnMapUnload()
 		}
 		pFree = pNextFree;
 	}
+}
+
+template <class T>
+inline bool THash<T>::Contains(T object)
+{
+	for (unsigned int i = 0; i < divisor; i++)
+	{
+		THashNode* pScan = ppNode[i];
+		THashNode* pPrev = 0;
+		while (pScan)
+		{
+			if (pScan->object == object)
+				return true;
+			pPrev = pScan;
+			pScan = pScan->pNext;
+		}
+	}
+	return false;
 }
 
 #endif

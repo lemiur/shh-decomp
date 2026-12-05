@@ -88,10 +88,10 @@ enum ResourceFlags
 struct TResource_Base
 {
 
-	TResource_Base(); // stdglobalresource.h:77
-
-
-
+	TResource_Base() : m_type(0), m_lockCount(0), m_streamGroup(-1), m_flags(0), m_pData(0), m_pStreamedData(0), m_origSize(0.0f), m_fileSize(0), m_pakFilePos(0), m_refinementCategory(0), m_hasBeenLoaded(false) // stdglobalresource.h:77
+	{
+		MemSet(m_untrackedBytes, 0, sizeof(m_untrackedBytes));
+	}
 
 
 
@@ -317,7 +317,7 @@ public:
 	void EndStreamGroup(); // stdglobalresource.cpp:3712
 	void BeginGlobalPreCachePhase(); // stdglobalresource.cpp:3723
 	void EndGlobalPreCachePhase(); // stdglobalresource.cpp:3731
-	void* LoadAssetTree(void* pData, unsigned int platform); // stdglobalresource.cpp:3357
+	void* LoadAssetTree(void* pData, unsigned int platform); unsigned int GetPlatform() const { return m_platform; } // stdglobalresource.cpp:3357
 	TTextReader* Lock_Ext(const TFileName& filename, unsigned int type, unsigned int flags, TTextReaderParams& params); // stdglobalresource.cpp:3763
 	TTextReader* Lock_Ext(const TIDString& filename, unsigned int type, unsigned int flags, TTextReaderParams& params); // stdglobalresource.cpp:3775
 	void* _Legacy_FileManualArchive(const TFileName& filename, void*(*callback)(const TFileName&, TArchive&)); // stdglobalresource.cpp:3805
@@ -651,12 +651,12 @@ public:
 		if (!m_pResBase)
 			return false;
 
-
 		m_pResBase->m_type = resourceType;
 		m_pResBase->m_pData = new T;
 		m_pResBase->m_flags |= RESOURCEFLAG_UNLOCK_DURING_MAP_UNLOAD;
 		return m_pResBase->m_pData != NULL;
 	}
+
 
 
 	bool Free(bool onlyFreeBase) // stdglobalresource.h:608

@@ -3,17 +3,17 @@
 #include "StdDynArray.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
+#include "../GScript_SilentHill/SHV_ScriptMessage.h"
+#include "ICameraControl.h"
+#include "StdMathTrig.h"
+#include "GO.h"
+#include "ICharacter.h"
+#include "CharacterInventory.h"
+#include "IWeapon.h"
+#include "CameraTools.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include <limits.h>
 // include: c:\slayer\PC
-
-
-
-
-
-
-
-
-
 
 
 
@@ -66,21 +66,21 @@ float GetInterpT(const TCamComAim::TSHVCamComAimPath& path, int index) // FUNCTI
 	return path.m_dPath[index + 1].m_locationInRange - path.m_dPath[index].m_locationInRange;
 }
 
-// STUB: SHH 0x10ceebb0 ?SetUpInterp@@YAXAAUTCameraInterpPRF@@ABUTSHVCamComAimPath@TCamComAim@@U?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@H@Z // Not emitted by the reconstructed callers.
+void SetUpInterp(TCameraInterpPRF& interp, const TCamComAim::TSHVCamComAimPath& path, const TArray<TCamComAim::TSHVCamComAimWaypoint> dWaypoints, int index) // FUNCTION: SHH 0x10ceebb0
+{	TCameraPRF start;
+	TCameraPRF end;
+	TMatrix3 rotationMatrix;
 
+	start.m_pos = dWaypoints[path.m_dPath[index].m_waypointIndex].m_offset;
+	Matrix3Construct(rotationMatrix, (float)(dWaypoints[path.m_dPath[index].m_waypointIndex].m_pitch * -1.0), dWaypoints[path.m_dPath[index].m_waypointIndex].m_yaw, 0.0f);
+	start.m_rot = MQuatFromMatrix3(rotationMatrix);
 
+	end.m_pos = dWaypoints[path.m_dPath[index + 1].m_waypointIndex].m_offset;
+	Matrix3Construct(rotationMatrix, (float)(dWaypoints[path.m_dPath[index + 1].m_waypointIndex].m_pitch * -1.0), dWaypoints[path.m_dPath[index + 1].m_waypointIndex].m_yaw, 0.0f);
+	end.m_rot = MQuatFromMatrix3(rotationMatrix);
 
-
-
-
-
-
-
-
-
-
-
-
+	interp.Init(start, end, path.m_dPath[index].m_eInterpType, GetInterpT(path, index));
+}
 
 
 
@@ -204,71 +204,73 @@ void TCamComAim::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cef200
 
 
 
-// STUB: SHH 0x10cef270 ?ModifyCameraData@TCamComAim@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// STUB: SHH 0x10cef270 ?ModifyCameraData@TCamComAim@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z
+void TCamComAim::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime)
+{
+
+
+	ASSERT(m_dPaths.Length() > 0);
+	IObject* pObject = TGO::GetPlayer();
+	ASSERT(pObject->IsTypeOf( GETID( ICharacter ) ));
+	ICharacter* pPlayer = (ICharacter*)pObject;
+	if (!pPlayer)
+		return;
+	IPickup* pPickup = 0;
+	if (pPlayer->Inventory())
+	{
+		pPickup = pPlayer->Inventory()->HeldItem();
+	}
+	const TSHVCamComAimPath& path = m_dPaths[m_path];
+	if (m_bRotatePlayerToFaceCamera && m_timer < m_scaledRotationTime)
+	{
+		m_timer += modified.m_elapsed;
+		float t = m_timer / m_scaledRotationTime;
+		t = MClamp(t, 0.0f, 1.0f);
+		TMatrix4 newPlayerMat(pPlayer->Mtx_GetWorld());
+		newPlayerMat.rz = TGO::Interpolate(m_oldPlayerzForPlayerPositioning, m_oldCameraZForPlayerPositioning, t);
+		newPlayerMat.rz.Normalize();
+		newPlayerMat.rx = TVector::UNITY % newPlayerMat.rz;
+		newPlayerMat.rx.Normalize();
+		newPlayerMat.ry = newPlayerMat.rz % newPlayerMat.rx;
+		pPlayer->Mtx_SetWorld(newPlayerMat, true);
+		TRnd3DPrim::CoordinateSystem(newPlayerMat, TVector(20.0f, 20.0f, 20.0f), TVector(0.0f, 0.0f, 0.0f), 1.0f, false, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(1.0f, 0.0f, 1.0f, 0.0f), TRGBA(1.0f, 0.0f, 0.0f, 1.0f), -1);
+	}
+	const TMatrix4& playerMatrix = pPlayer->Mtx_GetWorld();
+	TMatrix4 offsetMatrix;
+	m_interp.GetMat(offsetMatrix);
+	{
+		TMatrix4 temp;
+		Matrix4Mul(&temp, &offsetMatrix, &playerMatrix);
+		offsetMatrix = temp;
+		offsetMatrix.Normalize();
+	}
+	{
+		float targetYaw = MATan(offsetMatrix.rz.x, offsetMatrix.rz.z);
+		float yawDiff = m_currentYaw - targetYaw;
+		if (MAbs(yawDiff) > 1.5707963267948966f)
+		{
+			if (m_currentYaw > 3.1415926535897932f)
+				m_currentYaw -= 6.2831853071795865f;
+			else
+				m_currentYaw += 6.2831853071795865f;
+		}
+		m_currentYaw = Smooth(m_currentYaw, targetYaw, m_yawSmoothingVelocity, path.m_yawSmoothingTime, modified.m_elapsed);
+		yawDiff = m_currentYaw - targetYaw;
+		TMatrix4 out = MMatrixFromAxisAng(yawDiff, TVector::UNITY);
+		TMatrix4 temp;
+		Matrix4Mul(&temp, &out, &offsetMatrix);
+		offsetMatrix = temp;
+		offsetMatrix.Normalize();
+	}
+	TVector focusPos = offsetMatrix.rz * path.m_lengthToTarget + offsetMatrix.rl;
+	TVector targetCameraPos;
+	targetCameraPos.x = offsetMatrix.rl.x;
+	targetCameraPos.y = offsetMatrix.rl.y;
+	targetCameraPos.z = offsetMatrix.rl.z;
+	m_currentCameraPosition = targetCameraPos;
+	modified.m_pos = m_currentCameraPosition;
+	modified.m_foc = focusPos;
+}
 
 
 
@@ -570,17 +572,79 @@ void TCamComAim::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10
 
 
 
+void TCamComAim::ResetVariables() // FUNCTION: SHH 0x10cefbf0
+{
+	ASSERT(m_dPaths.Length() > 0);
+	IObject* pObject = TGO::GetPlayer();
+	ASSERT(pObject->IsTypeOf( GETID( ICharacter ) ));
+	ICharacter* pPlayer = (ICharacter*)pObject;
+	if (!pPlayer)
+		return;
+	IPickup* pPickup = 0;
+	if (pPlayer->Inventory())
+	{
+		pPickup = pPlayer->Inventory()->HeldItem();
+	}
 
-// STUB: SHH 0x10cefbf0 ?ResetVariables@TCamComAim@@IAEXXZ // Retail body needs reconstruction.
+	if (!pPickup)
+	{
+		return;
+	}
 
+	m_path = -1;
+	IWeapon* pWeapon = rtti_cast<IWeapon>(pPickup);
+	ASSERT(pWeapon);
+	for (int i = m_dPaths.Length() - 1; i >= 0; --i)
+	{
+		if (pWeapon->m_name == m_dPaths[i].m_weaponName)
+		{
+			m_path = i;
+			break;
+		}
+	}
 
+	if (m_path < 0)
+	{
+		ASSERTMSG(m_defaultPath >= 0, TString("SHVCamComAim has no defualt path and there is a weapon %s with no path please supply a default path or a path for all weapons", *pPickup->GetPickupName()));
+		m_path = m_defaultPath;
+	}
 
+	const TSHVCamComAimPath& path = m_dPaths[m_path];
+	ASSERTMSG(path.m_bPathValid, TString("SHVCamComAim trying to use an invalid path for weapon %s", *pPickup->GetPickupName()));
 
+	int j = 1;
+	float startingLocation = MASin(TGO::GetCamera()->Mtx_GetWorld().rz.y);
+	startingLocation = MClamp(startingLocation, path.m_rangeMin, path.m_rangeMax);
+	while (path.m_dPath[j].m_locationInRange < startingLocation && j < path.m_dPath.Length() - 1)
+	{
+		++j;
+	}
 
+	m_pathPointIndex = j - 1;
+	SetUpInterp(m_interp, path, m_dWaypoints, m_pathPointIndex);
+	m_interp.Tick(startingLocation - path.m_dPath[m_pathPointIndex].m_locationInRange);
 
+	TMatrix4 playerMatrix;
+	playerMatrix = pPlayer->Mtx_GetWorld();
+	TMatrix4 offsetMatrix;
+	m_interp.GetMat(offsetMatrix);
+	TMatrix4 temp;
+	Matrix4Mul(&temp, &offsetMatrix, &playerMatrix);
+	m_currentYaw = MASin(temp.rz.y) * 57.29578f;
+	m_currentYaw = MATan(temp.rz.x, temp.rz.z);
+	m_currentCameraPosition = temp.rl;
+	m_yawSmoothingVelocity = 0.0f;
+	m_positionSmoothingVelocity.Zero();
+	m_bColliding = false;
 
 
 
+	m_oldCameraZForPlayerPositioning = TGO::GetCamera()->Mtx_GetWorld().rz;
+	m_oldCameraZForPlayerPositioning.y = 0.0f;
+	m_oldPlayerzForPlayerPositioning = pPlayer->Mtx_GetWorld().rz;
+	m_scaledRotationTime = (MACos(m_oldCameraZForPlayerPositioning ^ m_oldPlayerzForPlayerPositioning) / 6.2831853071795865f) * m_playerRotationTime;
+	m_timer = 0.0f;
+}
 
 
 
@@ -642,98 +706,34 @@ void TCamComAim::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10cf07d0 ?GetDebugStrings@TCamComAim@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComAim::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10cf07d0
+{
+	IObject* pPlayer = TGO::GetPlayer();
+	if (!pPlayer)
+		return;
+	const TMatrix4& PlayerMatrix = pPlayer->Mtx_GetWorld();
+	TMatrix4 offsetMatrix;
+	m_interp.GetMat(offsetMatrix);
+	offsetMatrix.Normalize();
+	TMatrix4 temp;
+	Matrix4Mul(&temp, &offsetMatrix, &PlayerMatrix);
+	TVector cameraFocus = temp.rz * m_dPaths[m_path].m_lengthToTarget + temp.rl;
+	float offsetPitch = MASin(offsetMatrix.rz.y) * 57.29578f;
+	float offsetYaw = MATan(offsetMatrix.rz.x, offsetMatrix.rz.z) * 57.29578f;
+	dStrings.Add(TColorString(g_colorCyan, "    << CamComAim >>"));
+	dStrings.Add(TColorString(g_colorWhite, TString("      weapon name %s", *m_dPaths[m_path].m_weaponName)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      current offset: <%.3f %.3f %.3f>", temp.rl.x, temp.rl.y, temp.rl.z)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      camera focus:  <%.3f %.3f %.3f>", cameraFocus.x, cameraFocus.y, cameraFocus.z)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      camera offset pitch: <%.3f>", offsetPitch)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      camera offset yaw: <%.3f>", offsetYaw)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      location <%.3f>", (m_interp.m_elapsed + m_dPaths[m_path].m_dPath[m_pathPointIndex].m_locationInRange) * 57.29578f)));
+	int waypointIndex = m_dPaths[m_path].m_dPath[m_pathPointIndex].m_waypointIndex;
+	dStrings.Add(TColorString(g_colorWhite, TString("      current path point pitch and yaw:  %.3f deg %.3f deg", m_dWaypoints[waypointIndex].m_pitch * 57.29578f, m_dWaypoints[waypointIndex].m_yaw * 57.29578f)));
+	waypointIndex = m_dPaths[m_path].m_dPath[m_pathPointIndex + 1].m_waypointIndex;
+	dStrings.Add(TColorString(g_colorWhite, TString("      next path point pitch and yaw:  %.3f deg %.3f deg", m_dWaypoints[waypointIndex].m_pitch * 57.29578f, m_dWaypoints[waypointIndex].m_yaw * 57.29578f)));
+	TRnd3DPrim::Sphere(temp.rl, 2.0f, TRGBA(0.0f, 0.0f, 1.0f, 1.0f), 12, 12, false, false, -1);
+	TRnd3DPrim::Sphere(cameraFocus, 2.0f, TRGBA(1.0f, 0.0f, 0.0f, 1.0f), 12, 12, false, false, -1);
+}
 
 
 
@@ -796,122 +796,117 @@ void TCamComAim::BlendFinal(bool BlendingIn) // FUNCTION: SHH 0x10cf1730
 
 
 
-// STUB: SHH 0x10cf1740 ?ReceiveMessage@TCamComAim@@UAEXHPAUTScriptMessage@@@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComAim::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10cf1740
+{
+	if (pScriptMessage)
+	{
+		MessageId = pScriptMessage->m_MessageId;
+	}
+
+	if (MessageId == SCRIPT_MESSAGE_SET_PRECISION_CAM_LOCATION)
+	{
+		TFloatMessage* floatMessage = (TFloatMessage*)pScriptMessage;
+		const TSHVCamComAimPath& path = m_dPaths[m_path];
+		int j = 1;
+		float startingLocation = floatMessage->m_Value;
+		startingLocation = MClamp(startingLocation, path.m_rangeMin, path.m_rangeMax);
+		while (path.m_dPath[j].m_locationInRange < startingLocation && j < path.m_dPath.Length() - 1)
+		{
+			++j;
+		}
+		m_pathPointIndex = j - 1;
+		SetUpInterp(m_interp, path, m_dWaypoints, m_pathPointIndex);
+		m_interp.Tick(startingLocation - path.m_dPath[m_pathPointIndex].m_locationInRange);
+	}
+	if (MessageId == SCRIPT_MESSAGE_UPDATE_PRECISION_CAM_LOCATION)
+	{
+		TFloatMessage* floatMessage = (TFloatMessage*)pScriptMessage;
+		const TSHVCamComAimPath& path = m_dPaths[m_path];
+		float deltaRange = floatMessage->m_Value - (m_interp.m_elapsed + path.m_dPath[m_pathPointIndex].m_locationInRange);
+
+		if (m_interp.m_elapsed + deltaRange > GetInterpT(path, m_pathPointIndex))
+		{
+			if (m_pathPointIndex == path.m_dPath.Length() - 2)
+			{
+				m_interp.m_elapsed = GetInterpT(path, m_pathPointIndex);
+			}
+			else
+			{
+				float interpElapsedTime = (m_interp.m_elapsed + deltaRange) - GetInterpT(path, m_pathPointIndex);
+				bool bTickToEnd = true;
+				++m_pathPointIndex;
+
+				while (m_pathPointIndex < path.m_dPath.Length() - 2)
+				{
+					if (interpElapsedTime < GetInterpT(path, m_pathPointIndex))
+					{
+						bTickToEnd = false;
+						break;
+					}
+					interpElapsedTime -= GetInterpT(path, m_pathPointIndex);
+					++m_pathPointIndex;
+				}
+				SetUpInterp(m_interp, path, m_dWaypoints, m_pathPointIndex);
+
+				if (bTickToEnd && interpElapsedTime > GetInterpT(path, m_pathPointIndex))
+				{
+					m_interp.Tick(GetInterpT(path, m_pathPointIndex));
+				}
+				else
+				{
+					m_interp.Tick(interpElapsedTime);
+				}
+			}
+		}
+		else if (m_interp.m_elapsed + deltaRange < 0.0f)
+		{
+			if (m_pathPointIndex == 0)
+			{
+				m_interp.m_elapsed = 0.0f;
+			}
+			else
+			{
+				--m_pathPointIndex;
+				float interpElapsedTime = (m_interp.m_elapsed + deltaRange) + GetInterpT(path, m_pathPointIndex);
+				bool bTickToEnd = true;
+
+				while (m_pathPointIndex > 0)
+				{
+					if (interpElapsedTime > 0.0f)
+					{
+						bTickToEnd = false;
+						break;
+					}
+					interpElapsedTime += GetInterpT(path, m_pathPointIndex);
+					--m_pathPointIndex;
+				}
+				SetUpInterp(m_interp, path, m_dWaypoints, m_pathPointIndex);
+
+				if (!bTickToEnd || interpElapsedTime > 0.0f)
+				{
+					m_interp.Tick(interpElapsedTime);
+				}
+			}
+		}
+		else
+		{
+			m_interp.Tick(deltaRange);
+		}
+	}
+	else if (MessageId == SCRIPT_MESSAGE_SET_PERCESION_CAM_ROTATE_PLAYER_TO_FACE_CAMERA)
+	{
+		TBoolMessage* pBoolMessage = (TBoolMessage*)pScriptMessage;
+		m_bRotatePlayerToFaceCamera = pBoolMessage->m_Value;
+		if (m_bRotatePlayerToFaceCamera)
+		{
+			m_pOwner->SetPriority(CAM_PRIO_SPECIAL);
+		}
+		else
+		{
+			m_pOwner->SetPriority(CAM_PRIO_NAV);
+		}
+	}
+}
 
 
 
@@ -998,23 +993,22 @@ void TCamComAim::SwitchCameraSettings(const TIDString& SettingsName) // FUNCTION
 
 
 
-// STUB: SHH 0x10cf1e10 ?Init@TCamComAim@@UAEXPAUICameraControl@@@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComAim::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10cf1e10
+{
+	TCameraControlComponentBase::Init(pOwner);
+	for (int i = m_dPaths.Length() - 1; i >= 0; --i)
+	{
+		m_dPaths[i].CheckPath(m_dWaypoints);
+		if (m_dPaths[i].m_weaponName == TString("Default"))
+		{
+			if (m_defaultPath != -1)
+			{
+				Warning(WARNING_Scripting, TString("SHVCamComAim has multiple default paths specified only one can be used please remove duplicate paths"));
+			}
+			m_defaultPath = i;
+		}
+	}
+}
 
 
 
@@ -1048,109 +1042,106 @@ TCamComAim::TSHVCamComAimPathPoint::TSHVCamComAimPathPoint() : m_waypointName(""
 }
 
 
-// STUB: SHH 0x10cf2190 ?CheckPathPoint@TSHVCamComAimPathPoint@TCamComAim@@QAE_NAAU?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10cf2470 ?XML_Serialize@TSHVCamComAimPath@TCamComAim@@QAEXAAUTXMLPropertyFormatter@@@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10cf2510 ?CheckPath@TSHVCamComAimPath@TCamComAim@@QAE_NAAU?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TCamComAim::TSHVCamComAimPathPoint::CheckPathPoint(TArray<TSHVCamComAimWaypoint>& dWaypoints) // FUNCTION: SHH 0x10cf2190
+{
+	if (m_bAlreadyChecked)
+		return true;
+
+	m_bAlreadyChecked = true;
+
+	for (int i = dWaypoints.Length() - 1; i >= 0; --i)
+	{
+		if (m_waypointName == dWaypoints[i].m_name)
+		{
+			m_waypointIndex = i;
+			dWaypoints[i].m_pitch = dWaypoints[i].m_pitch * (3.14159265f / 180.0f);
+			dWaypoints[i].m_yaw = dWaypoints[i].m_yaw * (3.14159265f / 180.0f);
+			break;
+		}
+	}
+
+	m_eInterpType = GetInterpTypeFromString(m_interpName);
+
+	if (m_waypointIndex < 0)
+	{
+		Warning(WARNING_Scripting, TString("TSHVCamComAimPathPoint has invalid waypoint %s", m_waypointName.GetBufPtr()));
+		return false;
+	}
+
+	if (m_eInterpType == ITP_NONE)
+	{
+		Warning(WARNING_Scripting, TString("TSHVCamComAimPathPoint has unknown interpolation type %s", m_interpName.GetBufPtr()));
+		return false;
+	}
+
+	m_locationInRange *= (3.14159265f / 180.0f);
+	return true;
+}
+
+
+
+void TCamComAim::TSHVCamComAimPath::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10cf2470
+{
+	f.XML_ElementList("PathPoint", m_dPath, INT_MAX);
+	f.XML_Attr("WeaponName", m_weaponName);
+	f.XML_Attr("YawSmoothingTime", m_yawSmoothingTime);
+	f.XML_Attr("ToTargetLength", m_lengthToTarget);
+	f.XML_Attr("CollisionSmoothingTime", m_collisionSmoothingTime);
+	f.XML_Attr("RangeMin", m_rangeMin);
+	f.XML_Attr("RangeMax", m_rangeMax);
+}
+bool TCamComAim::TSHVCamComAimPath::CheckPath(TArray<TSHVCamComAimWaypoint>& dWaypoints) // FUNCTION: SHH 0x10cf2510
+{
+	if (m_dPath.Length() == 0)
+	{
+		Warning(WARNING_Scripting, TString("Camera Control Component Aim Path for weapon %s has no path points precision camera will NOT function for this weapon", m_weaponName.GetBufPtr()));
+		m_bPathValid = false;
+		return m_bPathValid;
+	}
+
+	if (m_yawSmoothingTime < 0.0)
+	{
+		Warning(WARNING_Scripting, TString("Camera Control Component Aim Path for weapon %s has invalid Yaw Smoothing value", m_weaponName.GetBufPtr()));
+		m_bPathValid = false;
+	}
+
+	if (m_rangeMin > m_rangeMax)
+	{
+		Warning(WARNING_Scripting, TString("Camera Control Component Aim Path for weapon %s has invalid Range min > max", m_weaponName.GetBufPtr()));
+		m_bPathValid = false;
+	}
+
+	if (m_lengthToTarget <= 0.0)
+	{
+		Warning(WARNING_Scripting, TString("Camera Control Component Aim Path for weapon %s has invalid To Target Length value", m_weaponName.GetBufPtr()));
+		m_bPathValid = false;
+	}
+
+	if (m_collisionSmoothingTime < 0.0)
+	{
+		Warning(WARNING_Scripting, TString("Camera Control Component Aim Path for weapon %s has invalid collision smoothing value", m_weaponName.GetBufPtr()));
+		m_bPathValid = false;
+	}
+
+	for (int i = m_dPath.Length() - 1; i >= 0; --i)
+	{
+		if (!m_dPath[i].CheckPathPoint(dWaypoints))
+		{
+			Warning(WARNING_Scripting, TString("Camera Control Component Aim Path for weapon %s has an invalid path point", m_weaponName.GetBufPtr()));
+			m_bPathValid = false;
+		}
+	}
+
+	m_rangeMax *= (3.14159265f / 180.0f);
+	m_rangeMin *= (3.14159265f / 180.0f);
+
+	if (m_bPathValid)
+	{
+		m_dPath.Sort(CompareSHVCamComAimPathEntry);
+	}
+
+	return m_bPathValid;
+}
 
 
 

@@ -22,11 +22,11 @@ TConsoleInterface* g_lpConsole;
 
 #include "../gamemanager.h"
 #include "../gameconstants.h"
-
-
-
-
-
+#include "../../../Standard/StdTextReader.h"
+#include "../../../StdGlobal/StdGlobalParams.h"
+#include "../../../Standard/StdFile.h"
+#include "../../../StdOS/PC/pcStdFile.h"
+#include "../input/input.h"
 
 
 
@@ -240,24 +240,24 @@ void TConsoleBase::VariableFinalImpl::LateUpdate(const char* const name, cvar* v
 		m_Unprocessed.Remove(name);
 	}
 }
-// STUB: SHH 0x10f4d3e0 ?ReportUnprocessed@VariableFinalImpl@TConsoleBase@@QAEXXZ
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleBase::VariableFinalImpl::ReportUnprocessed() // FUNCTION: SHH 0x10f4d3e0
+{
+	TArray<const char*> names;
+	m_Unprocessed.AccumulateNames(names);
+	if (!names.IsEmpty())
+	{
+		TArray<TString> values;
+		m_Unprocessed.AccumulateData(values);
+		
+		ASSERTMSG(names.Length()==values.Length(), "This really should not happen!  -KB-");
+		Log(TString("You have %d initialization variables that couldn't be parsed:", names.Length()));
+		for (int i = 0; i < names.Length(); ++i)
+		{
+			Log(TString("\t%s:%s", names[i], *values[i]));
+		}
+		m_Unprocessed.Clear();
+	}
+}
 
 bool TConsoleBase::VariableFinalImpl::AddVariable(const char* const name, bool* varRef, const char* const description, void (*onchange)(void*), const bool pack) // FUNCTION: SHH 0x10f4d730
 {
@@ -339,98 +339,95 @@ void TConsoleBase::Shutdown() // FUNCTION: SHH 0x10f4dc80
 {
 }
 
-// STUB: SHH 0x10f4dc90 ?ExecLine@TConsoleBase@@UAEXPBD_N@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f4dfb0 ?ExecFile@TConsoleBase@@UAE_NPBD_N@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleBase::ExecLine(const char* lpszLine, bool fEcho) // FUNCTION: SHH 0x10f4dc90
+{
+	TString strCmd;
+	TArray<TString> dArgs;
+	if (!lpszLine)
+		return;
+	strCmd.Set(lpszLine);
+	strCmd.GetMultiDelimited(dArgs, 2, " \t", false);
+	if (!dArgs.Length())
+	{
+		TArray<TString> dList;
+		strCmd.GetMultiDelimited(dList, 2, ":=", false);
+		if (dList.Length())
+		{
+			strCmd.Set("set %s", lpszLine);
+			ExecLine(*strCmd, true);
+		}
+		return;
+	}
+	if (fEcho)
+	{
+		printf(TString("%s%s", "> ", lpszLine));
+	}
+	TConsoleCommand* lpCommand = Commands().Get(*dArgs[0]);
+	if (!lpCommand)
+	{
+		char buffer[2048];
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		ASSERT(dArgs[0].Length() < 2000);
+		StrCpy(buffer, *dArgs[0]);
+		StrCat(buffer, ": invalid command");
+		printf(buffer);
+		return;
+	}
+	lpCommand->Execute(dArgs);
+}
+
+
+bool TConsoleBase::ExecFile(const char* lpszFile, const bool dvdErrorTest) // FUNCTION: SHH 0x10f4dfb0
+{
+	TString file("%s.cfg", lpszFile);
+	TTextReaderParams params("", "", " \t", "#;");
+	TTextReader reader(file, params);
+	m_fInFile = true;
+	char buffer[2048];
+	for (int i = 0; i < (int)reader.nLines; ++i)
+	{
+		char* pStart = buffer;
+		buffer[0] = 0;
+		TTextReader::TTextLine* pLine = &reader.dLine[i];
+		if (pLine->indexStringCount)
+		{
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			ASSERT((Slong)pStart - (Slong)buffer < 1024);
+			StrCpy(pStart, reader.GetString(pLine->indexFirstString));
+			pStart += StrLen(pStart);
+			for (int j = 1; j < (int)pLine->indexStringCount; ++j)
+			{
+				ASSERT((Slong)pStart - (Slong)buffer < 1024);
+				*pStart++ = ' ';
+				StrCpy(pStart, reader.GetString(pLine->indexFirstString + j));
+				pStart += StrLen(pStart);
+			}
+			ExecLine(buffer, false);
+		}
+	}
+	m_fInFile = false; return true; }
 
 void TConsoleBase::ScriptShutdown() // FUNCTION: SHH 0x10f4e270
 {
@@ -447,72 +444,75 @@ void TConsoleBase::ReportUnprocessed() // FUNCTION: SHH 0x10f4e2a0 // The origin
 
 
 
-// STUB: SHH 0x10f4e2d0 ?ParseCommandLine@TConsoleBase@@UAEXABU?$TArray@UTString@@@@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f4e5b0 ?SaveVariables@TConsoleBase@@UAEXXZ
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleBase::ParseCommandLine(const TArray<TString>& dArg) // FUNCTION: SHH 0x10f4e2d0
+{
+	TGameManager::ParseConstantParams(dArg);
+	if (IStandard->base.pIF && IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->execParams.Length())
+	{
+		TString file;
+		Dir_GetCurrent(file);
+		file.Append(TString("\\%s", *IStandard->base.pIF->pStaticParams->execParams));
+		void* pData;
+		int length;
+		if (!StdFile::ReadAll(*file, pData, length, 0x2000))
+		{
+			Warning(WARNING_Programming, TString("Couldn't open file '%s' for command-line parsing!", *IStandard->base.pIF->pStaticParams->execParams));
+			return;
+		}
+		TArray<TString> dAdditionalArgs;
+		char* pBuffer = new char[length + 1];
+		MemCpy(pBuffer, pData, length);
+		pBuffer[length] = 0;
+		for (int i = 0; i < length; ++i)
+		{
+			if (pBuffer[i] == '\n' || pBuffer[i] == '\r')
+			{
+				pBuffer[i] = 0;
+				break;
+			}
+		}
+		TString str(pBuffer);
+		str.GetDelimited(dAdditionalArgs, ' ', false);
+		TGameManager::ParseConstantParams(dAdditionalArgs);
+		delete[] pBuffer;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TConsoleBase::SaveVariables() // FUNCTION: SHH 0x10f4e5b0
+{
+	TString strBuf;
+	TArray<TString> dVars;
+	TString strValue;
+	int index;
+	Variables().GetSortedList(&dVars);
+	TFileName fileName(TString("%s%s", *m_relativeVarsPath, "vars_pc.cfg"), LOWERCASE);
+	FILE* file = fopen(fileName.GetFullFilePath(), "w+");
+	if (!file)
+		return;
+	for (index = 0; index < dVars.Length(); ++index)
+	{
+		const cvar* lpcv = Variables().Get(*dVars[index]);
+		if (lpcv->m_fPack)
+		{
+			lpcv->getstring(&strValue);
+			fprintf(file, "%s=%s\n", *dVars[index], *strValue);
+		}
+	}
+	fclose(file); }
 
 
 
@@ -642,19 +642,19 @@ void TConsoleBase::OnVariableChange(cvar* lpcv) // FUNCTION: SHH 0x10f4e820
 
 
 
-// STUB: SHH 0x10f4e840 ?LoadVariables@TConsoleBase@@UAEXXZ
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleBase::LoadVariables() // FUNCTION: SHH 0x10f4e840
+{
+	TTextReaderParams params(" :=", "", " \t", "#");
+	params.bReturnSeparators = false;
+	TFileName fileName(TString("%s%s", *m_relativeVarsPath, "vars_pc.cfg"), LOWERCASE);
+	TTextReader reader(fileName, params);
+	for (int i = 0; i < (int)reader.nStrings - 1; i += 2)
+	{
+		const char* lpszName = reader.GetString(i);
+		const char* lpszVal = reader.GetString(i + 1);
+		Variables().SetDelayed(lpszName, lpszVal, true);
+	}
+}
 
 
 
@@ -801,21 +801,21 @@ void FileCallback() // FUNCTION: SHH 0x10f4e9f0
 	done = true;
 }
 
-// STUB: SHH 0x10f4ea00 ?SavePreferences@TConsoleBase@@UAEXXZ
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleBase::SavePreferences() // FUNCTION: SHH 0x10f4ea00
+{
+	TString strBuf;
+	TArray<TString> dPrefs;
+	TFileName fileName("windows_pc.cfg", LOWERCASE);
+	FILE* fp = fopen(fileName.GetFullFilePath(), "w+");
+	if (!fp)
+		return;
+	SaveWindowSettings(fp, GetConsoleWindow());
+	for (int i = 0; i < static_cast<TConsole*>(this)->m_dWindows.Length(); ++i)
+	{
+		SaveWindowSettings(fp, static_cast<TConsole*>(this)->m_dWindows[i]);
+	}
+	fclose(fp);
+}
 
 
 
@@ -1287,7 +1287,7 @@ void TConsole::GetMeasures() // STUB: SHH 0x10f50020
 	{
 		m_iTotalLines += m_dWraps[i].m_dInfo.Length();
 	}
-	m_iLinesPerPage = int((rc.height - m_vTextExtent.y * 3.0) / m_vTextExtent.y);
+	m_iLinesPerPage = int((rc.height - 3.0 * m_vTextExtent.y) / m_vTextExtent.y);
 }
 
 
@@ -1298,7 +1298,43 @@ void TConsole::GetMeasures() // STUB: SHH 0x10f50020
 
 
 
-// STUB: SHH 0x10f50130 ?SetPreferences@TConsole@@AAEXABU?$TArray@UTString@@@@@Z
+void TConsole::SetPreferences(const TArray<TString>& dPrefs) // STUB: SHH 0x10f50130
+{
+	TConsoleWindow* lpWindow = 0;
+	if (dPrefs.Length() < 7)
+		return;
+	TVector2 vOffset;
+	vOffset.x = static_cast<float>(dPrefs[1].ToInt());
+	vOffset.y = static_cast<float>(dPrefs[2].ToInt());
+	TVector2 vExtent;
+	vExtent.x = static_cast<float>(dPrefs[3].ToInt());
+	vExtent.y = static_cast<float>(dPrefs[4].ToInt());
+	bool fVisible = dPrefs[5].ToInt() != 0;
+	unsigned int ulDocking = dPrefs[6].ToInt();
+	if (EqualsI(*dPrefs[0], "console"))
+	{
+		lpWindow = this;
+		fVisible = lpWindow->GetVisible();
+	}
+	else
+	{
+		for (int i = 0; i < m_dWindows.Length(); ++i)
+		{
+			if (EqualsI(dPrefs[0], m_dWindows[i]->m_strName))
+			{
+				lpWindow = m_dWindows[i];
+				break;
+			}
+		}
+		if (!lpWindow)
+			return;
+	}
+	lpWindow->SetVisible(fVisible);
+	lpWindow->SetOffset(static_cast<int>(vOffset.x), static_cast<int>(vOffset.y));
+	lpWindow->SetExtent(static_cast<int>(vExtent.x), static_cast<int>(vExtent.y));
+	lpWindow->SetDocking(0);
+	lpWindow->SetDocking(ulDocking);
+}
 
 
 
@@ -1313,56 +1349,20 @@ void TConsole::GetMeasures() // STUB: SHH 0x10f50020
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f50360 ?LoadPreferences@TConsole@@AAEXXZ
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsole::LoadPreferences() // FUNCTION: SHH 0x10f50360
+{
+	TArray<TString> dPrefs;
+	TTextReader reader("windows_pc.cfg", TTextReaderParams("", "", " \t", "#"));
+	for (unsigned int i = 0; i < reader.nStrings; ++i)
+	{
+		TString entry(reader.GetString(i));
+		if (!StrNCmp(*entry, "CollisionTrees", StrLen("CollisionTrees")))
+			continue;
+		dPrefs.Clear();
+		entry.GetDelimited(dPrefs, ',', true);
+		SetPreferences(dPrefs);
+	}
+}
 
 
 
@@ -2155,17 +2155,17 @@ void TConsole::DoPaste() // FUNCTION: SHH 0x10f50660
 
 
 
-// STUB: SHH 0x10f53cf0 ?RenderPrompt@TConsole@@AAEXUTRectangle@@@Z
-
-
-
-
-
-
-
-
-
-
+void TConsole::RenderPrompt(TRectangle rcArea) // FUNCTION: SHH 0x10f53cf0
+{
+	TVector2 vPos(rcArea.x, rcArea.y + rcArea.height - m_vTextExtent.y);
+	TRectangle rect = rcArea;
+	rect.x = static_cast<float>(static_cast<int>(vPos.x));
+	rect.y = static_cast<float>(static_cast<int>(vPos.y));
+	rect.height = static_cast<float>(static_cast<int>(TRndFont::GetHeight(0, m_vScale.y)));
+	TRnd2DPrim::Rectangle(rect, true, TColor(TRGBA(0.5f, 0.0f, 0.0f, 0.0f)), true, 0.0f, false, -1);
+	TRnd2DPrim::Rectangle(rect, false, TColor(TRGBA(0.5f, 1.0f, 1.0f, 1.0f)), true, 0.0f, false, -1);
+	TRndFont::DrawASCIIString(rcArea.x, rcArea.y + rcArea.height - m_vTextExtent.y, m_szPrompt, TColor(TRGBA(1.0f, 1.0f, 1.0f, 0.0f)), m_vScale.x, m_vScale.y, -1, -1);
+}
 
 
 
@@ -2316,7 +2316,28 @@ void TConsole::RenderSeparator(TRectangle rcArea) // FUNCTION: SHH 0x10f545e0
 	}
 }
 
-// STUB: SHH 0x10f54860 ?RenderHistory@TConsole@@AAEXUTRectangle@@@Z
+void TConsole::RenderHistory(TRectangle rcArea) // FUNCTION: SHH 0x10f54860
+{
+	TTextWrap::TWrapInfo* lpInfo;
+	int iLine = 0;
+	float rY = rcArea.height;
+	for (int i = m_dWraps.Length() - 1; i >= 0; --i)
+	{
+		for (int j = m_dWraps[i].m_dInfo.Length() - 1; j >= 0; --j)
+		{
+			iLine++;
+			if (iLine < m_iHistOffset)
+				continue;
+			lpInfo = &m_dWraps[i].m_dInfo[j];
+			rY -= m_vTextExtent.y;
+			if (rY >= 0.0f)
+			{
+				TColor color(TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
+				TRndFont::DrawASCIIString(rcArea.x, rcArea.y + rY, (*m_dWraps[i].m_strText) + lpInfo->m_iStart, color, m_vScale.x, m_vScale.y, lpInfo->m_iLength, -1);
+			}
+		}
+	}
+}
 
 
 
@@ -2332,6 +2353,53 @@ void TConsole::RenderSeparator(TRectangle rcArea) // FUNCTION: SHH 0x10f545e0
 
 
 
+void TConsole::RenderWindows() // FUNCTION: SHH 0x10f54a20
+{
+	TRectangle rect;
+	TConsoleWindow* lpWindow;
+	for (int i = 0; i < m_dWindows.Length(); ++i)
+	{
+		lpWindow = m_dWindows[i];
+		if (lpWindow->m_ulKey1 &&
+			IStandard->base.pIF->Input()->DebugKeyState(lpWindow->m_ulKey1) == 1 &&
+			!IStandard->base.pIF->Input()->DebugKeyState(0x2a) &&
+			!IStandard->base.pIF->Input()->DebugKeyState(0x36) &&
+			!IStandard->base.pIF->pStaticParams->noControl)
+		{
+			if (lpWindow->m_fCtrl == (IStandard->base.pIF->Input()->DebugKeyState(0x1d) > 0 || IStandard->base.pIF->Input()->DebugKeyState(0x9d) > 0))
+			{
+				if (lpWindow->m_fAlt == (IStandard->base.pIF->Input()->DebugKeyState(0x38) || IStandard->base.pIF->Input()->DebugKeyState(0xb8)))
+				{
+					lpWindow->SetVisible(!lpWindow->GetVisible());
+				}
+			}
+		}
+		if (lpWindow->GetVisible() && lpWindow->m_lpDisplay->CanDisplay() && lpWindow != m_lpMoving && lpWindow != m_lpSizing)
+		{
+			lpWindow->GetClientRect(&rect);
+			m_dDebugStrings.Clear();
+			m_vDbgWinExtent.Set(0.0f, 0.0f);
+			lpWindow->m_lpDisplay->DrawDebugInfo(rect, m_vTextExtent);
+			if (lpWindow->m_ulFlags & 2)
+			{
+				lpWindow->m_lpDisplay->GetExtent(&m_vDbgWinExtent, m_vTextExtent);
+				lpWindow->SetClientExtent(m_vDbgWinExtent);
+			}
+			if (lpWindow->m_ulFlags & 0x3c)
+			{
+				lpWindow->SetClientExtent(m_vDbgWinExtent);
+			}
+			lpWindow->Dock();
+			lpWindow->Render();
+			for (int j = 0; j < m_dDebugStrings.Length(); ++j)
+			{
+				PositionString(&m_dDebugStrings[j], lpWindow);
+			}
+			if (lpWindow->m_lpDisplay)
+				lpWindow->m_lpDisplay->PostRender();
+		}
+	}
+}
 
 
 
@@ -2353,155 +2421,87 @@ void TConsole::RenderSeparator(TRectangle rcArea) // FUNCTION: SHH 0x10f545e0
 
 
 
-// STUB: SHH 0x10f54a20 ?RenderWindows@TConsole@@UAEXXZ
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f54ff0 ?Render@TConsole@@UAEXXZ
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f553a0 ?printf@TConsole@@UAEXPBD@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsole::Render() // FUNCTION: SHH 0x10f54ff0
+{
+	if (!m_fMini)
+		TConsoleWindow::Render();
+	TRectangle rcArea;
+	GetClientRect(&rcArea);
+	RenderCommand(rcArea);
+	if (!m_fMini)
+	{
+		rcArea.height -= static_cast<int>(m_vTextExtent.y);
+		RenderSeparator(rcArea);
+		rcArea.height -= static_cast<int>(m_vTextExtent.y * 2.0);
+		RenderHistory(rcArea);
+	}
+	else
+	{
+		if (m_printfTimer && TTimerManager::GetClocksDeltaAndConvertMs(m_printfTimer) < 3000.0)
+		{
+			int h = static_cast<int>(m_vTextExtent.y) * m_printfCount;
+			if (h > rcArea.height)
+				h = static_cast<int>(rcArea.height);
+			rcArea.y = rcArea.y + rcArea.height - static_cast<int>(m_vTextExtent.y) - h;
+			rcArea.height = static_cast<float>(h);
+			RenderHistory(rcArea);
+		}
+		else
+		{
+			m_printfTimer = 0;
+			m_printfCount = 0;
+		}
+	}
+	// Original quirk: checks m_movingWindowTimer but passes m_printfTimer to GetClocksDeltaAndConvertMs.
+	if (m_movingWindowTimer && TTimerManager::GetClocksDeltaAndConvertMs(m_printfTimer) > 500.0)
+		m_movingWindowTimer = 0;
+	TConsoleWindow* lpWindow;
+	if (m_lpMoving && m_lpMoving != this)
+	{
+		lpWindow = m_lpMoving;
+		lpWindow->Render();
+		lpWindow->GetClientRect(&rcArea);
+		lpWindow->m_lpDisplay->DrawDebugInfo(rcArea, m_vTextExtent);
+	}
+	if (m_lpSizing && m_lpSizing != this)
+	{
+		lpWindow = m_lpSizing;
+		lpWindow->Render();
+		lpWindow->GetClientRect(&rcArea);
+		lpWindow->m_lpDisplay->DrawDebugInfo(rcArea, m_vTextExtent);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+void TConsole::printf(const char* buffer) // STUB: SHH 0x10f553a0
+{
+	int len = StrLen(buffer);
+	if (len >= m_iPrintBufLen)
+	{
+		m_iPrintBufLen = StrLen(buffer) + 1;
+		delete m_lpszPrintBuf;
+		m_lpszPrintBuf = new char[m_iPrintBufLen];
+	}
+	StrCpy(m_lpszPrintBuf, buffer);
+	TRectangle rect;
+	GetClientRect(&rect);
+	TTextWrap* lpWrap = &m_dWraps[m_dWraps.Add(TTextWrap(0, 0.0f))];
+	lpWrap->m_rScale = m_vScale.x;
+	lpWrap->SetWidth(static_cast<int>(rect.width));
+	lpWrap->SetText(m_lpszPrintBuf);
+	m_iTotalLines += lpWrap->m_dInfo.Length();
+	m_printfCount++;
+	m_printfTimer = TTimerManager::GetClocks();
+}
 
 
 
@@ -2628,26 +2628,27 @@ void TConsole::SetStyle(void* hDbgWnd, unsigned int style) // FUNCTION: SHH 0x10
 	ASSERT(hDbgWnd);
 	static_cast<TConsoleWindow*>(hDbgWnd)->SetStyle(style);
 }
-// STUB: SHH 0x10f55a40 ?PositionString@TConsole@@AAEXPAUTDebugString@1@PAUTConsoleWindow@@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsole::PositionString(TDebugString* lpdbs, TConsoleWindow* lpWindow) // FUNCTION: SHH 0x10f55a40
+{
+	TRectangle rcArea; lpWindow->GetClientRect(&rcArea);
+	float x, y, w;
+	switch (lpdbs->dbga)
+	{
+	case DBGALIGN_LEFT:
+		x = rcArea.x + lpdbs->vOffset.x; y = rcArea.y + lpdbs->vOffset.y;
+		break;
+	case DBGALIGN_CENTER:
+		w = TRndFont::GetASCIIStringWidth(0, lpdbs->string, m_vScale.x);
+		x = rcArea.x + lpdbs->vOffset.x + (rcArea.width + w) * 0.5;
+		y = rcArea.y + lpdbs->vOffset.y;
+		break;
+	case DBGALIGN_RIGHT:
+		w = TRndFont::GetASCIIStringWidth(0, lpdbs->string, m_vScale.x);
+		x = rcArea.x + lpdbs->vOffset.x + (rcArea.width - w);
+		y = rcArea.y + lpdbs->vOffset.y;
+		break;
+	}
+	TRndFont::DrawASCIIString(x, y, lpdbs->string, lpdbs->color, m_vScale.x, m_vScale.y, -1, -1); }
 void TConsole::SetRelativeVarsPath(const TString& relative) // FUNCTION: SHH 0x10f55be0
 {
 	m_relativeVarsPath = relative;
@@ -2662,17 +2663,17 @@ const TArray<TString>& TConsole::GetHistory() // FUNCTION: SHH 0x10f55c00
 
 
 
-// STUB: SHH 0x10f55c20 ?DrawDebugString@TConsole@@UAEXPAXPBDABUTVector2@@ABUTColor@@W4DBGALIGN@@@Z
-
-
-
-
-
-
-
-
-
-
+void TConsole::DrawDebugString(void* hDbgWnd, const char* lpszBuf, const TVector2& vOffset, const TColor& color, DBGALIGN dbga) // FUNCTION: SHH 0x10f55c20
+{
+	TDebugString* lpdbs = &m_dDebugStrings[m_dDebugStrings.Add(TDebugString())];
+	lpdbs->vOffset.x = vOffset.x; lpdbs->vOffset.y = vOffset.y;
+	lpdbs->color = color;
+	lpdbs->dbga = dbga;
+	StrNCpy(lpdbs->string, lpszBuf, 128);
+	lpdbs->string[127] = 0;
+	m_vDbgWinExtent.x = MathMax(m_vDbgWinExtent.x, vOffset.x + m_vTextExtent.x * strlen(lpszBuf));
+	m_vDbgWinExtent.y = MathMax(m_vDbgWinExtent.y, vOffset.y + m_vTextExtent.y);
+}
 
 
 

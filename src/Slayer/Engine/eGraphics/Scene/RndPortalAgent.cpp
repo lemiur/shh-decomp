@@ -16,8 +16,9 @@ TRndSector** TRndPortalAgent::s_pSector; // GLOBAL: SHH 0x11e55b98
 unsigned int TRndPortalAgent::s_sectorCnt; // GLOBAL: SHH 0x11e55b9c
 unsigned int TRndPortalAgent::s_validSectorCnt; // GLOBAL: SHH 0x11e55ba0
 bool TRndPortalAgent::s_sectorCacheValid; // GLOBAL: SHH 0x11e55ba4
-static const unsigned int NUM_PORTAL_PLANES = 12288;
-static const unsigned int NUM_PORTAL_POSITIONS = 8192;
+#include "../../../Standard/StdTimer.h"
+#include "../Geometry/rndModel.h"
+static const unsigned int NUM_PORTAL_PLANES = 12288, NUM_PORTAL_POSITIONS = 8192;
 static const unsigned int NUM_PORTAL_HULLS = 256, RND_PORTAL_STACK_DEPTH = 8;
 // path: Slayer\Engine\eGraphics\scene\RndPortalAgent.cpp
 static bool s_bCacheSunlightSectors = true; // GLOBAL: SHH 0x11900fd5
@@ -30,8 +31,7 @@ static TRndStructPool<TRndSceneLinkPair> s_linkPairPool; // GLOBAL: SHH 0x11e55c
 static TRndStructPool<TRndSceneLinkManager> s_linkMgrPool; // GLOBAL: SHH 0x11e55d00
 static TRndStructPool<TRndSceneLink> s_linkPool; // GLOBAL: SHH 0x11e55d20
 unsigned int TRndPortalAgent::s_numSkyboxSectors; // GLOBAL: SHH 0x11e55b94
-static const unsigned int MAX_PORTAL_SECTORS = 128;
-static const unsigned int NUM_SCENE_LINKS = 8192;
+static const unsigned int MAX_PORTAL_SECTORS = 128, NUM_SCENE_LINKS = 8192;
 static const unsigned int NUM_SCENE_LINK_PAIRS = 512;
 static const unsigned int NUM_SCENE_LINK_MANAGERS = 512;
 static const float PORTAL_PI = 3.14159265358979323846f;
@@ -1291,12 +1291,33 @@ void TRndPortalAgent::PreCacheStatic() // STUB: SHH 0x11110a40 // The portal hul
 }
 
 
-void TRndPortalAgent::PreCacheDynamic() // STUB: SHH 0x11111230 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::PreCacheDynamic() // FUNCTION: SHH 0x11111230
 {
 
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "Portal_PreCache");
+	for (unsigned int i = 0; i < s_sectorCnt; ++i)
+	{
+		TRndSector* pSector = s_pSector[i];
+		if (!pSector->IsGhosted())
+		{
+			unsigned int numModels = pSector->m_numModels;
+			TResource<TRndModel>* ppModel = pSector->m_pModels;
+			while (numModels--)
+			{
+				TResource<TRndModel> pModel = *ppModel;
+				if (!(pModel->m_flags & 1))
+				{
+					m_pInputLists[0]->m_renderableList.CreateAndAddLink(pModel.GetPtr(), RND_SCENELINK_RENDERABLE);
+				}
+				++ppModel;
+			}
+		}
+	}
+	PutObjectsInSectors();
+	s_sectorCacheValid = true;
 
 
 
@@ -1314,32 +1335,11 @@ void TRndPortalAgent::PreCacheDynamic() // STUB: SHH 0x11111230 // The portal hu
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
 
 void TRndPortalAgent::ProcessSkyBox() // STUB: SHH 0x11111370 // The portal hull, sector visibility, or traversal path is incomplete.
 {
-
-
-
 
 
 

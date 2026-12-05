@@ -207,17 +207,17 @@ void TAIStimulusMgr::Load() // FUNCTION: SHH 0x1060c420
 
 
 
-void TAIStimulusMgr::InitStimulusMgr() // STUB: SHH 0x1060c430
+void TAIStimulusMgr::InitStimulusMgr() // FUNCTION: SHH 0x1060c430
 {
 	m_pStimuliListHead = 0;
 	m_nCycle = 0;
-	m_nNextStimulusID = MathMax(m_nNextStimulusID, 1u);
+	unsigned int id = m_nNextStimulusID;
+	m_nNextStimulusID = (id <= 1u) ? 1u : id;
 	m_bRenderStimulus = false;
-	m_iNextStimulationResponseIndex = MathMax(m_iNextStimulationResponseIndex, 1u);
+	unsigned int idx = m_iNextStimulationResponseIndex;
+	m_iNextStimulationResponseIndex = (idx <= 1u) ? 1u : idx;
 	m_bStimulusCriticalSection = false;
 }
-
-
 
 
 

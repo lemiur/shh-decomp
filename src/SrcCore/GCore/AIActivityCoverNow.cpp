@@ -3,14 +3,13 @@
 #include "AIBrain.h"
 #include "StdDynArray.hpp"
 #include "AIWorkingMemory.h"
-
-
-
-
-
-
-
-
+#include "AISquad.h"
+#include "AITools.h"
+#include "AIWeaponTools.h"
+#include "AIMgr.h"
+#include "IAIHint.h"
+#include "StdTimer.h"
+#include "GObjects/ICharacter.h"
 
 
 
@@ -84,20 +83,60 @@ bool TAIActivityCoverNow::InitializeSquad() // FUNCTION: SHH 0x106dedc0
 
 
 
-bool TAIActivityCoverNow::FindActivityParticipants() // STUB: SHH 0x106dee00 // Needs the cover candidate selection pass.
+bool TAIActivityCoverNow::FindActivityParticipants() // FUNCTION: SHH 0x106dee00
 {
-	// Needs the cover candidate selection pass.
-	return false;
+	m_dCoveringAI.Clear();
+	bool bRecentlySaw = m_pSquad->SquadRecentlySawTarget(TARGET_Character, 0);
+	if (!bRecentlySaw)
+	{
+		return false;
+	}
 
+	TAI* pAI = 0;
+	bool bFound = false; // original dead store: never read
+	for (unsigned int i = 0; i < (unsigned int)m_dPotentialParticipants.Length(); ++i)
+	{
+		pAI = m_dPotentialParticipants.At(i);
+		if (!pAI)
+			continue;
 
+		if (TAITools::CharacterIsDead(pAI->m_pCharacter))
+			continue;
 
+		if (!pAI->GetBrain()->Get_TargetObject())
+			continue;
 
+		unsigned int hTarget = pAI->GetBrain()->Get_TargetObject();
 
+		if (!TAIWeaponTools::CanShoot(pAI))
+			continue;
 
+		if (!TAITools::AllowCover(pAI))
+			continue;
 
+		unsigned int hCurCover = GetCurrentCoverNode(pAI, false);
+		if (hCurCover && IsCoverValid(pAI, hCurCover, hTarget))
+			continue;
 
+		if (pAI->GetBrain()->Get_StalkMode() != 0 && pAI->GetBrain()->Get_CanAttackMelee())
+			continue;
 
+		TAIWMFact factQuery;
+		factQuery.SetFactType(FACT_Task, 1.0f);
+		factQuery.SetFactFlags(1, 1.0f);
+		TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factQuery);
+		if (pFact)
+			continue;
 
+		if (m_bOnlyCoverIfShotAt)
+		{
+			TAIWMFact factDisturbance;
+			factDisturbance.SetFactType(FACT_Danger, 1.0f);
+			if (!pAI->GetWorkingMemory()->FindWMFact(factDisturbance))
+			{
+				continue;
+			}
+		}
 
 
 
@@ -138,84 +177,43 @@ bool TAIActivityCoverNow::FindActivityParticipants() // STUB: SHH 0x106dee00 // 
 
 
 
+		TTimerManager::PushTimer(__FILE__, __LINE__, "_FindValidFact");
 
 
+		if (EnRouteToCover(pAI) || FindValidCoverFact(pAI, m_hKillTarget))
+		{
+			m_dCoveringAI.Add(pAI);
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+
+
+		m_hKillTarget = hTarget;
+	}
+
+	if (m_dCoveringAI.Length() == 0)
+	{
+		return false;
+	}
+
+	TAIWMFact factTargetQuery;
+	factTargetQuery.SetFactType(FACT_Knowledge, 1.0f);
+	factTargetQuery.SetKnowledgeType(KNOWLEDGE_SquadTarget, 1.0f);
+	factTargetQuery.SetIndex(m_pSquad->GetSquadID(), 1.0f);
+
+	TAIWMFact* pFact = TAIMgr::GetWorkingMemoryCentral()->FindWMFact(factTargetQuery);
+	if (!pFact)
+	{
+		pFact = TAIMgr::GetWorkingMemoryCentral()->CreateWMFact(FACT_Knowledge);
+	}
+	if (pFact)
+	{
+		pFact->SetKnowledgeType(KNOWLEDGE_SquadTarget, 1.0f);
+		pFact->SetIndex(m_pSquad->GetSquadID(), 1.0f);
+		pFact->SetTargetObject(m_hKillTarget, 1.0f);
+	}
+
+	return m_dCoveringAI.Length() > 0;
 }
 
 
@@ -226,10 +224,20 @@ bool TAIActivityCoverNow::FindActivityParticipants() // STUB: SHH 0x106dee00 // 
 
 
 
-bool TAIActivityCoverNow::Activate() // STUB: SHH 0x106df380 // Needs the squad lead's activation dialogue.
+bool TAIActivityCoverNow::Activate() // FUNCTION: SHH 0x106df380
 {
-	// Needs the squad lead's activation dialogue.
-	return false;
+	if (!Parent::Activate())
+	{
+		return false;
+	}
+
+
+
+
+	if (!ValidParticipantsRemain())
+	{
+		return false;
+	}
 
 
 
@@ -238,25 +246,18 @@ bool TAIActivityCoverNow::Activate() // STUB: SHH 0x106df380 // Needs the squad 
 
 
 
+	TAI* pLeader = m_pSquad->GetSquadLeader();
+	if (pLeader)
+	{
+		TAITools::OfferDialog(pLeader, "TCV");
+	}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_eStatus = ACTIVITYSTATUS_Ready;
+	return true;
 }
 
 
@@ -284,10 +285,34 @@ void TAIActivityCoverNow::Deactivate() // FUNCTION: SHH 0x106df3f0
 
 
 
-bool TAIActivityCoverNow::Update() // STUB: SHH 0x106df420 // Needs the cover order transition logic.
+bool TAIActivityCoverNow::Update() // FUNCTION: SHH 0x106df420
 {
-	// Needs the cover order transition logic.
-	return false;
+	if (!Parent::Update())
+		return false;
+
+	if (!ValidParticipantsRemain())
+		return false;
+
+	switch (m_eStatus)
+	{
+	case ACTIVITYSTATUS_Ready:
+		{
+			m_eStatus = ACTIVITYSTATUS_Advancing;
+			unsigned int nOrders = SendCoverOrders();
+			if (nOrders == 0)
+			{
+				m_eStatus = ACTIVITYSTATUS_Failed;
+			}
+		}
+		break;
+
+	case ACTIVITYSTATUS_Advancing:
+		{
+			if (!DestinationsStillValid())
+			{
+				m_eStatus = ACTIVITYSTATUS_Failed;
+				return false;
+			}
 
 
 
@@ -309,6 +334,18 @@ bool TAIActivityCoverNow::Update() // STUB: SHH 0x106df420 // Needs the cover or
 
 
 
+			if (ClearCompleted() == 0)
+			{
+				AI_DEBUG_MSG(4, 0, "Activity", TString("Activity: CoverNow", "Suppression and covering complete."));
+				m_eStatus = ACTIVITYSTATUS_Complete;
+				return false;
+			}
+		}
+		break;
+	}
+
+	return true;
+}
 
 
 
@@ -318,6 +355,68 @@ bool TAIActivityCoverNow::Update() // STUB: SHH 0x106df420 // Needs the cover or
 
 
 
+unsigned int TAIActivityCoverNow::SendCoverOrders() // STUB: SHH 0x106df560
+{
+
+
+
+
+
+	unsigned int hNode = 0;
+	bool bOrdered = false;
+	TAIWMFact* pFact = 0;
+	for (TArray<TAI*>::iterator it = m_dCoveringAI.Begin(); it != m_dCoveringAI.End(); ++it)
+	{
+		TAI* pAI = *it;
+		if (!pAI)
+		{
+			continue;
+		}
+		bOrdered = false;
+
+
+
+
+		hNode = EnRouteToCover(pAI);
+		if (hNode)
+		{
+			if (IsCoverValid(pAI, hNode, m_hKillTarget))
+			{
+				bOrdered = true;
+				TAITools::ClaimHint(hNode, pAI);
+			}
+			else
+			{
+				ClearCoverTasks(pAI);
+			}
+		}
+
+
+
+
+		if (!bOrdered)
+		{
+			pFact = FindValidCoverFact(pAI, m_hKillTarget);
+			if (pFact)
+			{
+				TAITools::ClaimHint(pFact->GetTargetObject(), pAI);
+				IAIHint* pHint = static_cast<IAIHint*>(TAITools::GetObject(pFact->GetTargetObject()));
+				pAI->ProcOrder_UseHint(pHint->GetHintType(), TASK_UseHint, false, (EAIMemoryFactFlag)0, pFact->GetTargetObject());
+
+				AI_DEBUG_MSG(~0u, pAI, "\"ActivityCoverNow\"", TString("Ordered to cover at %d", pHint->GetID()));
+
+				bOrdered = true;
+			}
+		}
+
+
+
+		if (!bOrdered)
+		{
+			m_dCoveringAI.Erase(it);
+			--it;
+		}
+	}
 
 
 
@@ -325,25 +424,7 @@ bool TAIActivityCoverNow::Update() // STUB: SHH 0x106df420 // Needs the cover or
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return m_dCoveringAI.Length();
 
 }
 
@@ -355,128 +436,46 @@ bool TAIActivityCoverNow::Update() // STUB: SHH 0x106df420 // Needs the cover or
 
 
 
-unsigned int TAIActivityCoverNow::SendCoverOrders() // STUB: SHH 0x106df560 // Needs cover task dispatch.
+
+unsigned int TAIActivityCoverNow::ClearCompleted() // STUB: SHH 0x106df780
 {
-	// Needs cover task dispatch.
-	return 0;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
-
-
-
-
-unsigned int TAIActivityCoverNow::ClearCompleted() // STUB: SHH 0x106df780 // Needs the completed cover task filters.
-{
-	// Needs the completed cover task filters.
-	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (TArray<TAI*>::iterator it = m_dCoveringAI.Begin(); it != m_dCoveringAI.End(); ++it)
+	{
+		TAI* pAI = *it;
+		if (!pAI)
+			continue;
+
+		unsigned int hCover = GetCurrentCoverNode(pAI, true);
+		if (hCover && IsCoverValid(pAI, hCover, m_hKillTarget))
+		{
+			AI_DEBUG_MSG(4, pAI, "Activity", TString("CoverNow: AI %d reached cover", TAITools::GetAIObjectID(pAI)));
+
+			m_dCoveringAI.Erase(it);
+			--it;
+		}
+		else
+		{
+			TAIWMFact factQuery;
+			factQuery.SetFactType(FACT_Task, 1.0f);
+			factQuery.SetTaskType(TASK_UseHint, 1.0f);
+			factQuery.SetHintType(HINTTYPE_CoverPoint, 1.0f);
+			TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factQuery);
+			if (!pFact)
+			{
+
+				AI_DEBUG_MSG(4, pAI, "Activity", TString("CoverNow: AI apparently cancelled cover.", TAITools::GetAIObjectID(pAI)));
+
+				m_dCoveringAI.Erase(it);
+				--it;
+			}
+		}
+	}
+
+
+	return m_dCoveringAI.Length();
 }
 
 
@@ -533,58 +532,49 @@ void TAIActivityCoverNow::ClearCoverTasks(TAI* pAI) // FUNCTION: SHH 0x106dfb40
 
 
 
-bool TAIActivityCoverNow::DestinationsStillValid() // STUB: SHH 0x106dfbf0 // Needs the cover destination revalidation pass.
+bool TAIActivityCoverNow::DestinationsStillValid() // FUNCTION: SHH 0x106dfbf0
 {
-	// Needs the cover destination revalidation pass.
-	return false;
 
 
+	for (int i = 0; i < m_dPotentialParticipants.Length(); ++i)
+	{
+		TAI* pAI = m_dPotentialParticipants.At(i);
+		if (pAI)
+		{
+			TAIWMFact factQuery;
+			factQuery.SetFactType(FACT_Task, 1.0f);
+			factQuery.SetFactFlags(1, 1.0f);
+			if (pAI->GetWorkingMemory()->FindWMFact(factQuery))
+			{
+				return false;
+			}
 
+			unsigned int hCover = EnRouteToCover(pAI);
+			if (hCover)
+			{
+				IAIHint* pHint = static_cast<IAIHint*>(TAITools::GetObject(hCover));
+				if (pHint && !pHint->IsTacticallyValid(pAI, 0, 0, TACTICS_Standard))
+				{
+					ClearCoverTasks(pAI);
+					return false;
+				}
+			}
+			else
+			{
+				hCover = GetCurrentCoverNode(pAI, true);
+				if (hCover)
+				{
+					IAIHint* pHint = static_cast<IAIHint*>(TAITools::GetObject(hCover));
+					if (pHint && !pHint->IsTacticallyValid(pAI, 0, 0, TACTICS_Standard))
+					{
+						return false;
+					}
+				}
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 
@@ -608,26 +598,27 @@ bool TAIActivityCoverNow::ValidParticipantsRemain() // FUNCTION: SHH 0x106dfe40
 
 
 
-void TAIActivityCoverNow::ClearDeadMembers() // STUB: SHH 0x106dfe60 // Needs the cover-task selection, validation, or participant cleanup.
+void TAIActivityCoverNow::ClearDeadMembers() // STUB: SHH 0x106dfe60
 {
+	if (m_hKillTarget && TAITools::ObjectIsDead(m_hKillTarget))
+	{
+		m_hKillTarget = 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (TArray<TAI*>::iterator it = m_dCoveringAI.Begin(); it != m_dCoveringAI.End(); ++it)
+	{
+		TAI* pAI = *it;
+		if (TAITools::CharacterIsDead(pAI->m_pCharacter))
+		{
+			m_dCoveringAI.Erase(it);
+			--it;
+		}
+		else if (pAI->m_pCharacter->IsHordeManaged())
+		{
+			m_dCoveringAI.Erase(it);
+			--it;
+		}
+	}
 }
 
 

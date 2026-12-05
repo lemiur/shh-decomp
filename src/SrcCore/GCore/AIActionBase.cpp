@@ -6,9 +6,8 @@
 #include "StdAssert.h"
 #include "StdString.h"
 #include "StdDynArray.hpp"
-
-
-
+#include "GObjects/ICharacter.h"
+#include "../GScriptCore/ScriptCharacter.h"
 
 
 
@@ -286,10 +285,11 @@ bool TAIActionBase::ValidateWSEffects(TAI* pAI, TAIWorldState& worldStateCur, TA
 
 
 
-// Blocked: calls ICharacter::m_script (+0x400) virtual slot 29 (+0x74); ICharacter.h is partial on main.
-bool TAIActionBase::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x10678fc0
+bool TAIActionBase::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10678fc0
 {
 	if (!pAI)
+		return false;
+	if (!pAI->m_pCharacter->m_script->CheckActionPreconditions(m_eActionType, *pAI->GetBrain()))
 		return false;
 	return true;
 }

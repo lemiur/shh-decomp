@@ -139,6 +139,26 @@ bool char_script_Meatsack::Script_ExecuteScript(const TIDString& ScriptName, voi
 		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
 
+void char_script_Meatsack::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10abdc20
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack);
+	if (damageType == TIDStringLiteral("Undetermined"))
+	{
+		if (!bHandled && attackerCharacterClass == -1)
+			damageType = TIDStringLiteral("MeatSackBullet");
+		if (!bHandled && weaponName == TIDStringLiteral("axe"))
+			damageType = TIDStringLiteral("MeatSackChop");
+		if (!bHandled && weaponName == TIDStringLiteral("knife"))
+			damageType = TIDStringLiteral("MeatSackSlice");
+		if (!bHandled && weaponName == TIDStringLiteral("pipe"))
+			damageType = TIDStringLiteral("MeatSackBruise");
+		if (!bHandled && weaponName == TIDStringLiteral("saw"))
+			damageType = TIDStringLiteral("MeatSackSaw");
+	}
+	if (!bHandled)
+		parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
+}
+
 void char_script_Meatsack::PreCache() // FUNCTION: SHH 0x10abd7a0
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); c.SoundPreCache("meatsack"); }
 

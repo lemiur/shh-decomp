@@ -321,7 +321,7 @@ struct TCinematic : public TRefLinkBase
 	virtual void ApplyPosition(TCine_Position& aCinePosition);
 	virtual void EnableLooping(bool bEnable);
 	bool IsLooping() const { return m_bLoop; }
-	void SetLooping(bool loop);
+	void SetLooping(bool loop) { m_bLoop = loop; }
 	virtual bool IsTransformationApplicable();
 	virtual CINE_UPDATEMODE GetTranslationUpdateMode();
 	virtual CINE_UPDATEMODE GetOrientationUpdateMode();

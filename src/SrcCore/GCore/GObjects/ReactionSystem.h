@@ -359,53 +359,53 @@ protected:
 	static int Constrain(int value, int min, int max, const char* desc);
 };
 
+struct TReaction
+{
+	struct TApplyData
+	{
+		TString reaction;
+		int damage;
+		int damageTicks;
+		TTableRep_MomentumAttack momentumData;
+		int tween;
+		int skip;
+		float blendWeight;
+		TTableRep_Homing homing;
+		int stunDamage;
+		short timingLengthMod;
+		short timingLengthMod2;
+		float attackerAngleMin;
+		float attackerAngleMax;
 
+		TApplyData() { Clear(); }
+		void Clear();
+	};
 
+	TApplyData defender;
+	TApplyData attacker;
+	TString cueName;
+	float soundVolume;
+	float pitch;
+	float pitchVariation;
+	TIDString effect;
+	TString strCharacterSkinDamageType;
+	TIDString woundDamageType;
 
+	TReaction() { Clear(); }
+	TReaction(const TReaction& source);
+	void Clear();
+	void SwapDefenderAttacker();
+};
 
+struct IObject;
+struct ICharacter;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+struct TReactionExt : public TReaction
+{
+	virtual int GetType() const { return 1; }
+	IObject* pAttacker;
+	ICharacter* pDefender;
+};
 
 
 

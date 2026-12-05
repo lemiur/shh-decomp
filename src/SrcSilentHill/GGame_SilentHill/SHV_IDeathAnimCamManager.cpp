@@ -168,23 +168,23 @@ template void TArray<TDeathCamSpecification*>::OnHeapReset();
 
 
 
-bool TDeathCamSpecification::Play(ICharacter* pCharacter) // STUB: SHH 0x10d339d0 frame slots for offset and count swapped (95.1%)
+bool TDeathCamSpecification::Play(ICharacter* pCharacter) // FUNCTION: SHH 0x10d339d0
 {
 	if (m_dAvailableCameras.Length() == 0)
 		return false;
-
-	TAvailableCamera* pCam = m_dAvailableCameras.Begin();
+	int count;
+	TAvailableCamera* cam = m_dAvailableCameras.Begin();
 	int offset = TGO::RandInt(m_dAvailableCameras.Length());
-	pCam += offset;
-	if (pCam == m_dAvailableCameras.End())
-		pCam = m_dAvailableCameras.Begin();
+	cam += offset;
+	if (cam == m_dAvailableCameras.End())
+		cam = m_dAvailableCameras.Begin();
 
-	for (int count = 0; count < m_dAvailableCameras.Length(); ++pCam, ++count)
+	for (count = 0; count < m_dAvailableCameras.Length(); ++cam, ++count)
 	{
-		if (pCam == m_dAvailableCameras.End())
-			pCam = m_dAvailableCameras.Begin();
+		if (cam == m_dAvailableCameras.End())
+			cam = m_dAvailableCameras.Begin();
 
-		TAvailableCamera& thisCam = *pCam;
+		TAvailableCamera& thisCam = *cam;
 		if (thisCam.m_handle == -1)
 			continue;
 

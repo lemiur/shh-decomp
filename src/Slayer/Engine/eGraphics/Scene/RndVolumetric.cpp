@@ -67,21 +67,19 @@ void TRndVolumetric::OnMapUnload() // FUNCTION: SHH 0x110fed60
 
 
 
-void TRndVolumetric::ConstructBoundingPrimitives() // STUB: SHH 0x110fed90 // Recover bounds from the hull's vertices and determine the inline setters.
+void TRndVolumetric::ConstructBoundingPrimitives() // STUB: SHH 0x110fed90 // 367/367B: all instructions match; retail frame is 0x14 bytes larger (0xdc vs 0xc8).
 {
+	TBoundBox boundBox;
+	for (unsigned int i = 0; i < m_numVertices; ++i)
+	{
+		boundBox.AddPoint(m_pVertices[i]);
+	}
+	TBoundSphere boundSphere;
+	boundBox.ToSphere(boundSphere);
+	SetTemplateBoundSphere(boundSphere);
+	SetBoundBox(boundBox);
+	SetBoundSphere(boundSphere);
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

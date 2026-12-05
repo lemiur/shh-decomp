@@ -168,14 +168,14 @@ struct TFXParticleBasic : public TParticle
 	static int s_nFixedParticleCount;
 };
 
-inline TFXParticleBasic* TFXParticleBasic::Next()
+inline TFXParticleBasic* TFXParticleBasic::Next() // FUNCTION: SHH 0x1021c640
 {
 	if (indexNext > s_nFixedParticleCount - 1)
 		return 0;
 	return &s_pFixedParticlePool[indexNext];
 }
 
-inline TFXParticleBasic* TFXParticleBasic::GetPoolPointer() const
+inline TFXParticleBasic* TFXParticleBasic::GetPoolPointer() const // FUNCTION: SHH 0x1021c680
 {
 	return s_pFixedParticlePool;
 }

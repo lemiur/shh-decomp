@@ -2,10 +2,9 @@
 #include "AIWorldState.h"
 #include "AITools.h"
 #include "GObjects/AI.h"
-
-
-
-
+#include "AIWorkingMemory.h"
+#include "AIBrain.h"
+#include "AIDatabase.h"
 
 
 
@@ -52,61 +51,58 @@ TAIGoalReacquireTarget::~TAIGoalReacquireTarget() // FUNCTION: SHH 0x10689210
 
 
 
-void TAIGoalReacquireTarget::CalculateGoalRelevance() // STUB: SHH 0x10689230
+void TAIGoalReacquireTarget::CalculateGoalRelevance() // FUNCTION: SHH 0x10689230
 {
 
 
-	// Recover the relevance checks and thresholds.
+	TAIWMFact factTaskQuery;
+	factTaskQuery.SetFactType(FACT_Task, 1.0f);
+	factTaskQuery.SetTaskType(TASK_Search, 1.0f);
+	TAIWMFact* pTaskFact = m_pAI->GetWorkingMemory()->FindWMFact(factTaskQuery);
+	if (pTaskFact)
+	{
+		m_hReacquireTarget = pTaskFact->IsSet(TAIWMFact::FACTMASK_TargetObject) ? pTaskFact->GetTargetObject() : m_pAI->GetBrain()->Get_TargetObject();
+		m_fGoalRelevance = m_pGoalRecord->fIntrinsicRelevance;
+		m_bTask = true;
+		return;
+	}
 
 
 
+	if (!m_pAI->GetBrain()->Get_TargetObject() || m_pAI->GetBrain()->Get_TargetType() != TARGET_Character)
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
 
 
+	if (m_pAI->GetBrain()->Get_TargetVisibleFromWeapon())
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
 
 
+	if (m_pAI->GetBrain()->Get_DestinationHint() && !m_pAI->GetCurrentHint(true))
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
 
 
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	if (m_pAI->GetWorkingMemory()->FindWMFact(factQuery))
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_hReacquireTarget = m_pAI->GetBrain()->Get_TargetObject();
+	m_fGoalRelevance = m_pGoalRecord->fIntrinsicRelevance;
 }
 
 

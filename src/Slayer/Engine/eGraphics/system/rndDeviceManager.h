@@ -2,6 +2,9 @@
 #ifndef RNDDEVICEMANAGER_H
 #define RNDDEVICEMANAGER_H
 
+#include "../../../Standard/StdSimple.h"
+#include "../material/RndDynamicTexture.h"
+
 struct TVector;
 struct TRndRenderable;
 struct TRndLight;
@@ -32,7 +35,39 @@ struct TRndDeviceManagerParams
 	unsigned int m_preAllocRndHeapHandles;
 	TRndDeviceManagerParams();
 };
-struct TRndWindowManager;
+
+inline TRndDeviceManagerParams::TRndDeviceManagerParams() // FUNCTION: SHH 0x10f688a0
+{
+	m_screenWidth = 1280;
+	m_screenHeight = 720;
+	m_virtualWidth = 1280;
+	m_virtualHeight = 720;
+	m_buffFmt = RND_PIXELFORMAT_64BIT_HALF;
+	m_verticalSync = true;
+	m_enableSunlight = true;
+	m_enableBlendShapes = true;
+	m_skipFirstTextureMIP = 0x2000;
+	m_autoDownResTextures = 0;
+	m_convertTriStripsIntoTriLists = false;
+	m_disableVSync = false;
+	m_maxStackPoolMem = 0x20000;
+	m_maxStackPoolPreAllocMem = 0;
+	m_maxImmPreAllocHandles = 0xe0;
+	m_maxImmPreAllocMaterials = 0xe0;
+	m_maxImmHandles = 0x200;
+	m_maxImmMem = 0x400000;
+	m_maxSortingNodes = 0x400;
+	m_maxParticles = 0x1000;
+	m_reservedFXMemory = 0;
+	m_preAllocRndHeapHandles = 0;
+}
+struct TRndWindowManager
+{
+	void* m_hWnd;
+	void* m_hInst;
+	TRectangle m_winPos;
+	bool m_fullscreen;
+};
 struct TRndTexture;
 struct TRndCamera;
 struct TRndGammaRamp;
@@ -59,15 +94,6 @@ private:
 	static bool s_bReadyForRendering;
 	static bool s_bEnableMovieSynchronization;
 	static volatile bool s_bActivated; // volatile: retail decorated name and X360 type
-
-
-
-
-
-
-
-
-
 
 
 
