@@ -19,6 +19,11 @@
 #include "../../../StdOS/PC/Exceptions.h"
 #include "../../../StdOS/PC/pcStdFile.h"
 #include "../../../../_unplaced/StdRegistry.h"
+#include "StdTrivialMemoryPool.h"
+#include "StdMem_util.h"
+#include "../../../StdGlobal/StdGlobalParams.h"
+#include "../../ENet/networkimplement.h"
+#include <intrin.h>
 
 struct TShellImplementation : public TShellInterface
 {
@@ -51,15 +56,18 @@ struct TShellImplementation : public TShellInterface
 TShellInterface* TShellInterface::s_Interface;
 
 // The Windows shell's file statics. The map does not name them, so their names are invented.
-static HWND hWndApp;
+static HWND hwndApp;
 static HINSTANCE hInstance;
+static bool bActive;
+static bool bAborting;
 static bool bLostContext;
 static bool bLogDisabled;
 static ShellModeType shellMode;
 static char szLogName[MAX_PATH];
+static bool bShowMouseCursor = true;
+static bool bQueueWarnings = true;
 static int windowWidth = 1280;
 static int windowHeight = 720;
-static bool bQueueWarnings = true;
 static TParameterList launchParameters;
 static TArray<TString> queuedWarnings[WARNING_Count];
 
@@ -77,7 +85,7 @@ enum TGameManagerFlags
 	GAME_PAUSED = 0x04
 };
 
-// STUB: SHH 0x1118bf50 ??_GTEInterface@@UAEPAXI@Z // The reconstructed Windows startup path does not emit the TEInterface vtable or its deleting destructor.
+// FUNCTION: SHH 0x1118bf50 ??_GTEInterface@@UAEPAXI@Z
 
 bool TShellInterface::DoesPlatformReboot() // FUNCTION: SHH 0x1118bc10
 {
@@ -311,7 +319,7 @@ void TShellImplementation::SetTitle(const TString& title) // FUNCTION: SHH 0x111
 {
 	Log(TString("Game is set to '%s'", title.GetBufPtr()));
 	TString windowTitle("%s - %s", "Silent Hill: Homecoming", title.GetBufPtr());
-	SetWindowTextA(hWndApp, windowTitle.GetBufPtr());
+	SetWindowTextA(hwndApp, windowTitle.GetBufPtr());
 }
 
 void TShellImplementation::Relaunch(const TString& parameters) // FUNCTION: SHH 0x1118c8e0
@@ -336,15 +344,15 @@ void TShellImplementation::SetLogName(const TString& name, bool clear, bool disa
 void TShellImplementation::GetWindowRectangle(TRectangle& rectangle) // FUNCTION: SHH 0x1118c980
 {
 	RECT rect;
-	GetClientRect(hWndApp, &rect);
+	GetClientRect(hwndApp, &rect);
 	POINT origin = { 0, 0 };
-	ClientToScreen(hWndApp, &origin);
+	ClientToScreen(hwndApp, &origin);
 	rectangle.Set((float)origin.x, (float)origin.y, (float)rect.right, (float)rect.bottom);
 }
 
 void* TShellImplementation::GetWindowHandle() // FUNCTION: SHH 0x1118ca00
 {
-	return hWndApp;
+	return hwndApp;
 }
 
 void* TShellImplementation::GetInstanceHandle() // FUNCTION: SHH 0x1118ca10
@@ -377,9 +385,9 @@ void ShellRelaunch(const TString& parameters) // FUNCTION: SHH 0x1118ce80
 TRectangle TShellImplementation::GetWindowPlacement() // FUNCTION: SHH 0x1118ce90
 {
 	RECT rect;
-	GetClientRect(hWndApp, &rect);
+	GetClientRect(hwndApp, &rect);
 	POINT origin = { 0, 0 };
-	ClientToScreen(hWndApp, &origin);
+	ClientToScreen(hwndApp, &origin);
 	return TRectangle((float)origin.x, (float)origin.y, (float)rect.right, (float)rect.bottom);
 }
 
@@ -391,8 +399,8 @@ void TShellImplementation::SetWindowSize(int width, int height) // FUNCTION: SHH
 
 void TShellImplementation::RestoreFocus() // FUNCTION: SHH 0x1118cf80
 {
-	SetFocus(hWndApp);
-	SetForegroundWindow(hWndApp);
+	SetFocus(hwndApp);
+	SetForegroundWindow(hwndApp);
 }
 
 void TShellImplementation::LostContext() // FUNCTION: SHH 0x1118cfa0
@@ -402,12 +410,12 @@ void TShellImplementation::LostContext() // FUNCTION: SHH 0x1118cfa0
 
 void TShellImplementation::Quit() // FUNCTION: SHH 0x1118cfb0
 {
-	PostMessageA(hWndApp, WM_CLOSE, 0, 0);
+	PostMessageA(hwndApp, WM_CLOSE, 0, 0);
 }
 
 void TShellImplementation::GetEngineWindowHandle(void* pwnd) // FUNCTION: SHH 0x1118cfd0
 {
-	*static_cast<HWND*>(pwnd) = hWndApp;
+	*static_cast<HWND*>(pwnd) = hwndApp;
 }
 
 void TShellImplementation::SetMode(ShellModeType mode) // FUNCTION: SHH 0x1118cff0
@@ -418,7 +426,7 @@ void TShellImplementation::SetMode(ShellModeType mode) // FUNCTION: SHH 0x1118cf
 void TShellImplementation::GetEngineWindowPos(long& X, long& Y) // FUNCTION: SHH 0x1118d000
 {
 	POINT origin = { 0, 0 };
-	ClientToScreen(hWndApp, &origin);
+	ClientToScreen(hwndApp, &origin);
 	X = origin.x;
 	Y = origin.y;
 }
@@ -426,7 +434,7 @@ void TShellImplementation::GetEngineWindowPos(long& X, long& Y) // FUNCTION: SHH
 void TShellImplementation::GetEngineWindowRect(long& X, long& Y, long& width, long& height) // FUNCTION: SHH 0x1118d050
 {
 	RECT rect = { 0, 0, 0, 0 };
-	GetClientRect(hWndApp, &rect);
+	GetClientRect(hwndApp, &rect);
 	X = rect.left;
 	Y = rect.top;
 	width = rect.right - rect.left;
@@ -621,13 +629,13 @@ bool ExecuteImpl(bool showTitleScreen, startup::win::Data& data, char (&commandL
 			: m_data(data)
 		{
 			hInstance = startup::win::HInstance(data);
-			hWndApp = startup::win::HWndApp(data);
+			hwndApp = startup::win::HWndApp(data);
 			TGameManager::m_ScriptExportInterface = startup::win::ScriptCreateFunc(data);
 		}
 		~PersistentData() // FUNCTION: SHH 0x1118d830
 		{
 			startup::win::HInstance(m_data) = hInstance;
-			startup::win::HWndApp(m_data) = hWndApp;
+			startup::win::HWndApp(m_data) = hwndApp;
 		}
 	} persistentData(data);
 
@@ -652,3 +660,468 @@ bool ExecuteImpl(bool showTitleScreen, startup::win::Data& data, char (&commandL
 	return result;
 }
 // FUNCTION: SHH 0x1118d850 ??0TShellImplementation@@QAE@XZ
+// FUNCTION: SHH 0x1118d5f0 ??1TShellImplementation@@QAE@XZ
+// FUNCTION: SHH 0x1118db90 ??_GTShellImplementation@@QAEPAXI@Z
+
+static bool MessageLoop()
+{
+	MSG msg;
+	do
+	{
+		if (PeekMessageA(&msg, NULL, 0, 0, PM_NOREMOVE))
+		{
+			if (!GetMessageA(&msg, NULL, 0, 0))
+				break;
+			TranslateMessage(&msg);
+			DispatchMessageA(&msg);
+		}
+		else if (bActive || IStandard->base.pIF->pStaticParams->useLiveMode || TNetwork::IsActive())
+		{
+			if (!TGameManager::Frame())
+			{
+				if (IStandard->base.pIF->pStaticParams->quit)
+					gShell->Quit();
+				if (!bLostContext)
+					break;
+				ShowWindow(hwndApp, SW_MINIMIZE);
+				bLostContext = false;
+			}
+		}
+	} while (msg.message != WM_QUIT);
+	return msg.message == WM_QUIT;
+}
+
+static void ActivateApp(bool bActivate)
+{
+	if (bAborting)
+		return;
+	switch (shellMode)
+	{
+	case SHELLMODE_NORMAL:
+		SetCursor(NULL);
+		if (bActivate)
+		{
+			if (IStandard->base.pIF->pStaticParams->createPakMode.IsEmpty())
+			{
+				POINT pt = { 0, 0 };
+				ClientToScreen(hwndApp, &pt);
+				RECT rect;
+				GetClientRect(hwndApp, &rect);
+				rect.left = pt.x;
+				rect.top = pt.y;
+				rect.right += pt.x;
+				rect.bottom += pt.y;
+				ClipCursor(&rect);
+			}
+			TGameManager::Activate(true);
+		}
+		else
+		{
+			ClipCursor(NULL);
+			TGameManager::Activate(false);
+		}
+		bActive = bActivate;
+		if (bActive)
+			gShell->RestoreFocus();
+		break;
+	case SHELLMODE_MENUEDIT:
+		ClipCursor(NULL);
+		TGameManager::Activate(true);
+		bActive = true;
+		break;
+	}
+}
+
+void DisplayWarningMessage(const char* pMessage, const char* pTitle) // FUNCTION: SHH 0x1118c6c0
+{
+	if (IStandard->base.pIF)
+	{
+		if (!IStandard->base.pIF->pStaticParams || IStandard->base.pIF->pStaticParams->minimizeWarnings || IStandard->base.pIF->pStaticParams->ignoreAborts)
+			return;
+	}
+	ClipCursor(NULL);
+	MessageBoxA(GetActiveWindow(), pMessage, pTitle, MB_OK);
+}
+
+bool ShellAbort(const char* lpszBuf) // FUNCTION: SHH 0x1118cbd0
+{
+	TSlayerDefaultExceptionHandler::DeinitDefaultExceptionHandler();
+	if (bAborting)
+	{
+		if (TExceptionHandler::IsDebuggerPresent())
+			__debugbreak();
+		else
+			exit(0);
+	}
+	TTrivialMemoryPool::PushMemoryPool(0);
+	if (gShell)
+		gShell->DisplayQueuedWarnings();
+	bool bReturn = false;
+	bAborting = true;
+	ClipCursor(NULL);
+	char version[256];
+	char szBuffer[1024];
+	char buffer[4096];
+	char* pBuf;
+	if (StrLen(lpszBuf) > sizeof(buffer) - 400)
+		pBuf = new char[StrLen(lpszBuf) + 400];
+	else
+		pBuf = buffer;
+	if (IStandard && IStandard->base.pIF && IStandard->base.pIF->pStaticParams)
+	{
+		sprintf(version, "[RELEASE] v%d.%d %s %s",
+			IStandard->base.pIF->pStaticParams->version_major,
+			IStandard->base.pIF->pStaticParams->version_minor,
+			IStandard->base.pIF->pStaticParams->pVersion_SubString ? IStandard->base.pIF->pStaticParams->pVersion_SubString : "",
+			IStandard->base.pIF->pStaticParams->pVersion_Name ? IStandard->base.pIF->pStaticParams->pVersion_Name : "(Unknown)");
+	}
+	else
+	{
+		sprintf(version, "No version info");
+	}
+	sprintf(pBuf, "-----------------------------------------\r\nABORTING build %s: %s", version, lpszBuf);
+	CrashLog_GetString(szBuffer);
+	StrCat(pBuf, "\n");
+	StrCat(pBuf, szBuffer);
+	ShellUserMessage(pBuf);
+	ActivateApp(false);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->ignoreAborts)
+	{
+		TTrivialMemoryPool::PopMemoryPool();
+		exit(0);
+	}
+	if (!TExceptionHandler::IsDebuggerPresent())
+		ReportCallStack();
+	switch (MessageBoxA(GetActiveWindow(), pBuf, "ABORT", MB_ABORTRETRYIGNORE | MB_ICONHAND | MB_DEFBUTTON3))
+	{
+	case IDABORT:
+		TTrivialMemoryPool::PopMemoryPool();
+		exit(0);
+		break;
+	case IDRETRY:
+		__debugbreak();
+		bReturn = false;
+		bAborting = false;
+		break;
+	case IDIGNORE:
+		bReturn = true;
+		bAborting = false;
+		break;
+	}
+	TTrivialMemoryPool::PopMemoryPool();
+	return bReturn;
+}
+
+void TShellImplementation::ChangedResolution() // FUNCTION: SHH 0x1118cf30
+{
+	ActivateApp(true);
+	gShell->RestoreFocus();
+	ShowWindow(hwndApp, SW_SHOWNORMAL);
+}
+
+LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) // FUNCTION: SHH 0x1118d0c0
+{
+	switch (message)
+	{
+	case WM_SIZE:
+		if (wParam == SIZE_MINIMIZED)
+			ActivateApp(false);
+		else
+			ActivateApp(true);
+		break;
+	case WM_GETMINMAXINFO:
+		{
+			LPMINMAXINFO lpMinMaxInfo = reinterpret_cast<LPMINMAXINFO>(lParam);
+			lpMinMaxInfo->ptMinTrackSize.x = 100;
+			lpMinMaxInfo->ptMinTrackSize.y = 100;
+		}
+		break;
+	case WM_SETCURSOR:
+		switch (shellMode)
+		{
+		case SHELLMODE_NORMAL:
+			if (bActive && !bShowMouseCursor)
+			{
+				SetCursor(NULL);
+				return TRUE;
+			}
+			break;
+		case SHELLMODE_MENUEDIT:
+			SetCursor(LoadCursorA(NULL, IDC_ARROW));
+			break;
+		}
+		break;
+	case WM_CLOSE:
+		DestroyWindow(hwndApp);
+		return 0;
+	case WM_DESTROY:
+		PostQuitMessage(0);
+		return 0;
+	case WM_ACTIVATE:
+	case WM_ACTIVATEAPP:
+	case WM_NCACTIVATE:
+		if (LOWORD(wParam) == 0)
+			ActivateApp(false);
+		break;
+	case WM_SETFOCUS:
+		ActivateApp(true);
+		break;
+	case WM_KILLFOCUS:
+		ActivateApp(false);
+		break;
+	case WM_SYSCOMMAND:
+		if (wParam == SC_KEYMENU)
+			return 0;
+		break;
+	case WM_ENTERMENULOOP:
+		TGameManager::Pause(true);
+		break;
+	case WM_EXITMENULOOP:
+		TGameManager::Pause(false);
+		break;
+	}
+	return DefWindowProcA(hWnd, message, wParam, lParam);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int ExecuteGame(bool showTitleScreen, HINSTANCE hInst) // STUB: SHH 0x1118dbd0 // Retail allocates 0 to ebp and showTitleScreen/bQuit to ebx instead of 0 to ebx.
+{
+	launchParameters.Set(__argc, __argv);
+	StdSystemMemTracker::Enable(true);
+	IStandard->base.pIF = new TEInterface;
+	IStandard->base.pIF->pShellInterface = gShell;
+	TGameManager::Init(launchParameters.nParam, const_cast<const char**>(launchParameters.dParam));
+	strcpy(IStandard->base.pIF->szCrashReportXMLFile, "SlayerCrashReport.xml");
+	if (!IStandard->base.pIF->pStaticParams->createPakMode.IsEmpty())
+	{
+		TSlayerDefaultExceptionHandler::DeinitDefaultExceptionHandler();
+		SetErrorMode(SetErrorMode(SEM_NOGPFAULTERRORBOX) | SEM_NOGPFAULTERRORBOX);
+	}
+	if (!showTitleScreen)
+	{
+		ASSERT(hwndApp);
+	}
+	else
+	{
+		windowWidth = IStandard->base.pIF->pDynamicParams->ScreenResWidth;
+		windowHeight = IStandard->base.pIF->pDynamicParams->ScreenResHeight;
+		if (IStandard->base.pIF->pStaticParams->relaunch)
+		{
+			windowWidth = IStandard->base.pIF->pStaticParams->reloadVidResWidth;
+			windowHeight = IStandard->base.pIF->pStaticParams->reloadVidResHeight;
+		}
+		DWORD style = WS_OVERLAPPEDWINDOW;
+		RECT rect;
+		if (IStandard->base.pIF->pDynamicParams->FullScreen)
+		{
+			style = WS_POPUP;
+			rect.left = 0;
+			rect.top = 0;
+			rect.right = windowWidth;
+			rect.bottom = windowHeight;
+			AdjustWindowRect(&rect, style, FALSE);
+		}
+		else
+		{
+			rect = ComputeInitialRect(windowWidth, windowHeight);
+		}
+		hwndApp = CreateWindowExA(0, "Silent Hill: Homecoming", "Silent Hill: Homecoming", style,
+			rect.left, rect.top, rect.right, rect.bottom, NULL, NULL, hInst, NULL);
+		ShowWindow(hwndApp, SW_SHOWNORMAL);
+		UpdateWindow(hwndApp);
+		RECT winRect;
+		GetWindowRect(hwndApp, &winRect);
+		SetCursorPos((winRect.left + winRect.right) / 2, (winRect.top + winRect.bottom) / 2);
+		SetCursor(NULL);
+	}
+	if (TGameManager::Load(showTitleScreen, true))
+	{
+		bool bQuit = MessageLoop();
+		TGameManager::Unload(true);
+		TGameManager::Destroy();
+		if (gShell)
+		{
+			delete gShell;
+			gShell = NULL;
+		}
+		Mem_ForceMemoryCleanup(bQuit);
+		Log(TErrorString(TString("=== Map closed ===\n\n\n\n")));
+		if (bQuit)
+			DestroyWindow(hwndApp);
+		return 0;
+	}
+	if (gShell)
+	{
+		delete gShell;
+		gShell = NULL;
+	}
+	DestroyWindow(hwndApp);
+	return -1;
+}
+
+void TShellImplementation::DisplayQueuedWarnings() // STUB: SHH 0x1118e050 // 1122/1122 (99.5%); unused TString slot at [esp+0x2c] vs retail [esp+0x24].
+{
+	int totalWarnings = 0;
+	TString message;
+	TString categoryTitle; // Unused in retail; constructed and destroyed around the warning loop.
+	for (int i = 0; i < WARNING_Count; i++)
+	{
+		if (queuedWarnings[i].Length())
+		{
+			totalWarnings += queuedWarnings[i].Length();
+			message.Append(TString("%s: %d\n", WARNING_CATEGORY_NAMES[i], queuedWarnings[i].Length()));
+		}
+	}
+	if (totalWarnings)
+	{
+		if (!message.IsEmpty())
+		{
+			TString summary("You had warnings in the following categories...\n");
+			summary.Append(message);
+			DisplayWarningMessage(summary.GetBufPtr(), "Warnings");
+		}
+		bool bPrintedHeader = false;
+		for (int i = 0; i < WARNING_Count; i++)
+		{
+			int count = queuedWarnings[i].Length();
+			if (count)
+			{
+				if (!bPrintedHeader)
+					ShellUserMessage("*******************************************");
+				bPrintedHeader = true;
+				message.Set("*** You had %d %s warnings ***", count, WARNING_CATEGORY_NAMES[i]);
+				ShellUserMessage(message.GetBufPtr());
+				message.Append("\n");
+				for (int j = 0; j < count; j++)
+				{
+					TString line("   %s\n", queuedWarnings[i].At(j).GetBufPtr());
+					if (j < 55)
+						message.Append(line);
+					else
+					{
+						if (j == 55)
+							message.Append(TString("   <%d more>", count - 55));
+					}
+				}
+				if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->warnCategories[i])
+					DisplayWarningMessage(message.GetBufPtr(), TString("%s Warnings", WARNING_CATEGORY_NAMES[i]).GetBufPtr());
+			}
+		}
+		if (bPrintedHeader)
+			ShellUserMessage("*******************************************");
+		for (int i = 0; i < WARNING_Count; i++)
+			queuedWarnings[i].Clear();
+	}
+}
+
+void ShellDisplayQueuedWarnings() // STUB: SHH 0x1118e5d0 // 1111/1111 (99.5%); unused TString slot at [esp+0x2c] vs retail [esp+0x24].
+{
+	bQueueWarnings = false;
+	int totalWarnings = 0;
+	TString message;
+	TString categoryTitle; // Unused in retail; constructed and destroyed around the warning loop.
+	for (int i = 0; i < WARNING_Count; i++)
+	{
+		if (queuedWarnings[i].Length())
+		{
+			totalWarnings += queuedWarnings[i].Length();
+			message.Append(TString("%s: %d\n", WARNING_CATEGORY_NAMES[i], queuedWarnings[i].Length()));
+		}
+	}
+	if (totalWarnings)
+	{
+		if (!message.IsEmpty())
+		{
+			TString summary("You had warnings in the following categories...\n");
+			summary.Append(message);
+			DisplayWarningMessage(summary.GetBufPtr(), "Warnings");
+		}
+		bool bPrintedHeader = false;
+		for (int i = 0; i < WARNING_Count; i++)
+		{
+			int count = queuedWarnings[i].Length();
+			if (count)
+			{
+				if (!bPrintedHeader)
+					ShellUserMessage("*******************************************");
+				bPrintedHeader = true;
+				message.Set("*** You had %d %s warnings ***", count, WARNING_CATEGORY_NAMES[i]);
+				ShellUserMessage(message.GetBufPtr());
+				message.Append("\n");
+				for (int j = 0; j < count; j++)
+				{
+					TString line("   %s\n", queuedWarnings[i].At(j).GetBufPtr());
+					if (j < 55)
+						message.Append(line);
+					else
+					{
+						if (j == 55)
+							message.Append(TString("   <%d more>", count - 55));
+					}
+				}
+				if (IStandard->base.pIF->pStaticParams->warnCategories[i])
+					DisplayWarningMessage(message.GetBufPtr(), TString("%s Warnings", WARNING_CATEGORY_NAMES[i]).GetBufPtr());
+			}
+		}
+		if (bPrintedHeader)
+			ShellUserMessage("*******************************************");
+		for (int i = 0; i < WARNING_Count; i++)
+			queuedWarnings[i].Clear();
+	}
+}

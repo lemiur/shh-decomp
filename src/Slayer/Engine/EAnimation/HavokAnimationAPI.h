@@ -2,8 +2,10 @@
 #define HAVOKANIMATIONAPI_H
 
 #include "SceneBoneAnimAPI.h"
+#include "StdAssert.h"
 #include "../../Standard/StdMathMatrix.h"
 #include "../../Tools/HavokTools/HavokReflection.h"
+#include "../../../SrcCore/GHavokPhysics/HavokRigidBodyApi.h"
 struct TAnimCameraInfo
 {
 	TString m_name;
@@ -180,6 +182,18 @@ private:
 	TAnimationAPI::TAnimationCallback* m_pAnimationCallbackHead; 
 	static TArray<float> s_TempWeights;
 };
+
+
+
+
+
+
+
+
+
+
+inline const char* THavokSkeletonData::GetBoneName(int boneId) const { ASSERT(boneId < m_numBones); return m_pHKSkeleton->m_bones[boneId]->m_name; }
+inline int THavokSkeletonData::GetBoneParentIndex(int boneId) const { ASSERT(boneId < m_numBones); return m_pHKSkeleton->m_parentIndices[boneId]; }
 
 struct THavokAnimData
 {

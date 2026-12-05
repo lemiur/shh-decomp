@@ -136,7 +136,7 @@ inline void TEInterface::PopCrashDataContext(const TCrashDataContext& _context) 
 	context = _context;
 }
 
-inline TEInterface::TEInterface() // STUB: SHH 0x1118bea0 // The reconstructed startup path does not emit the inline engine-interface constructor.
+inline TEInterface::TEInterface() // FUNCTION: SHH 0x1118bea0
 {
 	pHavokUtilInterface = 0;
 	pStaticParams = 0;
@@ -171,7 +171,7 @@ inline TEInterface::TEInterface() // STUB: SHH 0x1118bea0 // The reconstructed s
 	pTickCrashName = 0;
 }
 
-inline TEInterface::~TEInterface() // STUB: SHH 0x1118bf40 // The reconstructed startup path does not emit the inline engine-interface destructor.
+inline TEInterface::~TEInterface() // FUNCTION: SHH 0x1118bf40
 {
 }
 

@@ -172,11 +172,11 @@ inline const TXMLBoneGroup& TXMLBoneGroupSkeletonData::GetBoneGroup(int boneGrou
 
 
 
-
-
-
-
-
+inline const TArray<TBoneInstance>& THierarchicalBoneInstance::GetChildBones() const // FUNCTION: SHH 0x10faee70
+{
+	ASSERTMSG(m_bBonesFound, TString("Trying to use an uninitialized hierarchical bone instance without this is not allowed"));
+	return m_bones;
+}
 
 
 

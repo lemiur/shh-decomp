@@ -11,7 +11,7 @@ struct TParameterList
 	int offset;
 
 	TParameterList();
-	void Set(int argc, char** argv);
+	void Set(int argc, char* argv[]);
 	void Set(const char* pList);
 	void AddParam(const char* pParam);
 };
@@ -21,7 +21,7 @@ void ShellUserMessage(const char* pMessage);
 #include "StdString.h"
 #include "StdSimple.h"
 #include "../../StdGlobal/EGInterface.h"
-
+#include <stdio.h>
 
 
 
@@ -44,26 +44,26 @@ inline TParameterList::TParameterList() // FUNCTION: SHH 0x1118bfd0
 	buffer[0] = 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline void TParameterList::Set(int argc, char* argv[]) // FUNCTION: SHH 0x1118bff0
+{
+	static char crashInfo[128];
+	sprintf(crashInfo, "TParameterList::Set (argc=%d)", argc);
+	TCrashDataContext context;
+	if (IStandard->base.pIF)
+		context = IStandard->base.pIF->PushCrashDataContext(TCrashDataContext(CRASH_USER, 0, crashInfo));
+	nParam = 0;
+	offset = 0;
+	for (int i = 0; i < argc; i++)
+	{
+		if (offset >= 3500) { buffer[1800] = 0; IStandard->base.pAbort(TErrorString("Parameter list getting too long!  Values so far: %s", buffer).GetBuffer()); }
+		char* pDst = &buffer[offset];
+		StrCpy(pDst, argv[i]);
+		dParam[nParam++] = pDst;
+		offset += StrLen(pDst) + 1;
+	}
+	if (IStandard->base.pIF)
+		IStandard->base.pIF->PopCrashDataContext(context);
+}
 
 
 inline void TParameterList::Set(const char* pList) // FUNCTION: SHH 0x1118d8a0
