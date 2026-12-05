@@ -9984,136 +9984,136 @@ void IInteractiveMesh::StopAllFX() // FUNCTION: SHH 0x103baf60
 	if (m_dMeshStateFXState.Length())
 		StopStateFX();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::CheckLinkedMeshFX(float BeginingFrame, float Endframe) // STUB: SHH 0x103bafe0 // When the mount name is empty, retail positions the effect at the world matrix of an IInstancePtr object (id at +0x2c of a frame local) instead of GetMount, on spawn and on the per-tick reposition; that local is not identified yet.
+{
+	float LowFrame = min(BeginingFrame, Endframe);
+	float HighFrame = max(BeginingFrame, Endframe);
+
+	for (unsigned int i = 0, numi = m_ddLinkedMeshFXState.Length(); i < numi; ++i)
+	{
+		for (unsigned int j = 0, numj = m_ddLinkedMeshFXState[i].Length(); j < numj; ++j)
+		{
+			TInteractivePlayState& playState = m_ddLinkedMeshFXState[i].At(j);
+			int index = playState.m_index;
+			if (index < 0)
+				continue;
+			TInteractiveFX& fxInfo = m_dInternalLinkedMesh[i].m_pLinkedMesh->m_dFX[index];
+			if (fxInfo.m_frame >= LowFrame && fxInfo.m_frame <= HighFrame)
+			{
+				switch (playState.m_state)
+				{
+				case IMS_PLAY_NOTPLAYED:
+					playState.m_state = IMS_PLAY_PLAYED;
+					if (TGO::Rand(1.0f) > fxInfo.m_randomness)
+						break;
+				case IMS_PLAY_INFINITE:
+					if (!playState.m_pFX)
+					{
+						playState.m_pFX = IFXHandleManager::SpawnTransientEffect(fxInfo.m_idsFXName);
+						if (playState.m_pFX)
+						{
+							TMatrix4 pos;
+							GetMount(fxInfo.m_idsMountName, pos);
+							playState.m_pFX->SetPosition(pos);
+							playState.m_pFX->ProcEvent(TFXEvent(PEM_TRIGGER));
+						}
+					}
+					else if (!playState.m_pFX->IsActive())
+						playState.m_pFX->ProcEvent(TFXEvent(PEM_TRIGGER));
+					break;
+				}
+			}
+			if (playState.m_pFX && playState.m_pFX->IsActive())
+			{
+				TMatrix4 pos;
+				GetMount(fxInfo.m_idsMountName, pos);
+				playState.m_pFX->SetPosition(pos);
+			}
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IInteractiveMesh::CheckAttachmentFX(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bb4c0
+{
+	float LowFrame = min(BeginingFrame, Endframe);
+	float HighFrame = max(BeginingFrame, Endframe);
+
+	for (unsigned int i = 0, numi = m_dAttachmentFXState.Length(); i < numi; ++i)
+	{
+		TInteractivePlayState& playState = m_dAttachmentFXState.At(i);
+		TInteractiveFX* pFxInfo = 0;
+		int index = playState.m_index;
+		if (index < 0)
+			continue;
+
+		if (m_bHasRequirements)
+		{
+			if (m_pScriptOverride)
+				pFxInfo = &m_pScriptOverride->m_dFX[index];
+			else if (m_pInteractiveAttachment)
+				pFxInfo = &m_pInteractiveAttachment->m_dFX[index];
+		}
+		else
+		{
+			if (m_pScriptOverride)
+			{
+				if (m_pScriptOverride->m_pFailedSequence)
+					pFxInfo = &m_pScriptOverride->m_pFailedSequence->m_dFX[index];
+			}
+			else if (m_pInteractiveAttachment && m_pInteractiveAttachment->m_pFailedSequence)
+				pFxInfo = &m_pInteractiveAttachment->m_pFailedSequence->m_dFX[index];
+		}
+
+		if (pFxInfo->m_frame >= LowFrame && pFxInfo->m_frame <= HighFrame)
+		{
+			switch (playState.m_state)
+			{
+			case IMS_PLAY_NOTPLAYED:
+				playState.m_state = IMS_PLAY_PLAYED;
+				if (TGO::Rand(1.0f) > pFxInfo->m_randomness)
+					break;
+			case IMS_PLAY_INFINITE:
+				if (!playState.m_pFX)
+				{
+					playState.m_pFX = IFXHandleManager::SpawnTransientEffect(pFxInfo->m_idsFXName);
+					if (playState.m_pFX)
+					{
+						TMatrix4 pos;
+						GetMount(pFxInfo->m_idsMountName, pos);
+						playState.m_pFX->SetPosition(pos);
+						playState.m_pFX->ProcEvent(TFXEvent(PEM_TRIGGER));
+					}
+				}
+				else if (!playState.m_pFX->IsActive())
+					playState.m_pFX->ProcEvent(TFXEvent(PEM_TRIGGER));
+				break;
+			}
+		}
+		if (playState.m_pFX && playState.m_pFX->IsActive())
+		{
+			TMatrix4 pos;
+			GetMount(pFxInfo->m_idsMountName, pos);
+			playState.m_pFX->SetPosition(pos);
+		}
+	}
+}
 
 
 
