@@ -320,7 +320,7 @@ static inline TEInterface* IEngine()
 
 
 
-TPerformanceTracker::TPerformanceTracker() // STUB: SHH 0x101ee720
+TPerformanceTracker::TPerformanceTracker() // FUNCTION: SHH 0x101ee720
 {
 	enabled = IStandard->base.pIF->pStaticParams->logFramerate;
 	alreadyLogged = false;
@@ -611,7 +611,7 @@ TPerformanceTracker::TPerformanceTracker() // STUB: SHH 0x101ee720
 
 
 
-void TPerformanceTracker::SetCameraOutput() // STUB: SHH 0x101efce0
+void TPerformanceTracker::SetCameraOutput() // FUNCTION: SHH 0x101efce0
 {
 
 	TString displayName(IStandard->base.pIF->pStaticParams->levelName);
@@ -1113,7 +1113,7 @@ TGameMapManager::~TGameMapManager() // FUNCTION: SHH 0x101f0700
 
 
 
-void TGameMapManager::ManageMap_ReInitialize() // STUB: SHH 0x101f1b80
+void TGameMapManager::ManageMap_ReInitialize() // FUNCTION: SHH 0x101f1b80
 {
 	if (!m_pLevelProperties)
 		m_pLevelProperties = ILevelProperties::GetGlobalInstance();
@@ -1194,7 +1194,7 @@ void TGameMapManager::ManageMap_Free() // FUNCTION: SHH 0x101f1c50
 	delete m_pLevelProperties;
 	m_pLevelProperties = NULL;
 }
-bool TGameMapManager::Queue_MapChange(const TString& _name, bool persistItems, bool persistHealth, const TString& message, bool ignoreSequencer) // STUB: SHH 0x101f1d30
+bool TGameMapManager::Queue_MapChange(const TString& _name, bool persistItems, bool persistHealth, const TString& message, bool ignoreSequencer) // FUNCTION: SHH 0x101f1d30
 {
 	m_loadMessage = message;
 
@@ -2030,5 +2030,5 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TProjectilePreCach
 // FUNCTION: SHH 0x101feaf0 ??$XML_DeserializeText@UTGameDecalsXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTGameDecalsXMLPreCacher@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TGameDecalsXMLPreCacher>(char const*, TGameDecalsXMLPreCacher&, TArchive&, int, TSaxParserInterface*);
 #include "IAudio.h"
-// STUB: SHH 0x101f6650 ??$rtti_cast@UIAudio@@@@YAPAUIAudio@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x101f6650 ??$rtti_cast@UIAudio@@@@YAPAUIAudio@@PAUTRTTI@@@Z
 template IAudio* rtti_cast<IAudio>(TRTTI*);

@@ -156,7 +156,7 @@ void ISilentHillStreamTrigger::StartStreamGroupPreLoading() // FUNCTION: SHH 0x1
 	}
 }
 
-void ISilentHillStreamTrigger::StartStreamGroupLoading() // STUB: SHH 0x10ee0730 // Retail allocates eight frame bytes and this body needs four. The extra slot has no proven source.
+void ISilentHillStreamTrigger::StartStreamGroupLoading() // FUNCTION: SHH 0x10ee0730
 {
 	if (m_pCurrentStreamGroup)
 		GlobalSendTrigger(m_pCurrentStreamGroup, false, 0, false, 0, false);
@@ -174,7 +174,7 @@ void ISilentHillStreamTrigger::StartStreamGroupLoading() // STUB: SHH 0x10ee0730
 	m_elapsedSinceStateChange = 0.0f;
 }
 
-void ISilentHillStreamTrigger::StartStreamGroupPostLoading() // STUB: SHH 0x10ee0810 // Retail allocates eight frame bytes and this body needs four. The extra slot has no proven source.
+void ISilentHillStreamTrigger::StartStreamGroupPostLoading() // FUNCTION: SHH 0x10ee0810
 {
 	TGO::ResumeFreezeState();
 

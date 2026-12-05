@@ -2422,7 +2422,7 @@ TConsoleDebugDisplayInventory::TConsoleDebugDisplayInventory() // FUNCTION: SHH 
 
 
 
-void TConsoleLayeredAnimationDebugInfo::Tick(float fElapsed) // STUB: SHH 0x10167790
+void TConsoleLayeredAnimationDebugInfo::Tick(float fElapsed) // FUNCTION: SHH 0x10167790
 {
 	if (IEngine()->Input()->DebugKeyState(DIK_DOWN) == 1)
 		expandIndex++;
@@ -3103,7 +3103,7 @@ void TConsoleLayeredAnimationDebugInfo::Tick(float fElapsed) // STUB: SHH 0x1016
 
 
 
-void TConsoleDebugDisplaySleep::Tick(float elapsed) // STUB: SHH 0x1016a430
+void TConsoleDebugDisplaySleep::Tick(float elapsed) // FUNCTION: SHH 0x1016a430
 {
 	if (IEngine()->Input()->DebugKeyState(DIK_LEFT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD4) == 1 ||
 		IEngine()->Input()->DebugKeyState(DIK_RIGHT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD6) == 1)
@@ -3162,7 +3162,7 @@ void AdjustPeak(float time, float& peakTime, float& peakFallOff) // FUNCTION: SH
 	}
 }
 
-void FastTimerString(char* buffer, float time, int count, const char* string, bool displayCounts) // STUB: SHH 0x1016a780
+void FastTimerString(char* buffer, float time, int count, const char* string, bool displayCounts) // FUNCTION: SHH 0x1016a780
 {
 	int adjTime = (int)(time * 100.0 + 0.5);
 	int len = 4;
@@ -5503,7 +5503,7 @@ void TConsoleDebugDisplayAnimation::DrawDebugInfo(const TRectangle& __formal, co
 
 }
 
-void TConsoleDebugDisplayFacialAnimation::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // STUB: SHH 0x101759b0
+void TConsoleDebugDisplayFacialAnimation::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x101759b0
 {
 	TVector2 vPos(0.0f, 0.0f);
 	ICharacter* pCharacter = gGame ? gGame->GetSelectedPlayer() : NULL;
@@ -5686,7 +5686,7 @@ void TConsoleDebugDisplayFacialAnimation::DrawDebugInfo(const TRectangle& __form
 
 
 
-void TConsoleDebugDisplayCinematicEvents::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // STUB: SHH 0x10176090
+void TConsoleDebugDisplayCinematicEvents::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10176090
 {
 	TVector2 vOffset(0.0f, 0.0f);
 	TRGBA useColor;
@@ -5729,7 +5729,7 @@ void TConsoleDebugDisplayCinematicEvents::DrawDebugInfo(const TRectangle& __form
 
 
 
-void TConsoleDebugDisplayDamage::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // STUB: SHH 0x10176310
+void TConsoleDebugDisplayDamage::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10176310
 {
 	TVector2 vOffset(0.0f, 0.0f);
 	TRGBA useColor(0.8f, 1.0f, 1.0f, 1.0f);
@@ -5768,7 +5768,7 @@ void TConsoleDebugDisplayDamage::Tick(float fElapsed) // FUNCTION: SHH 0x1017651
 }
 
 
-void TConsoleDebugDisplayDamage::AddDamageInfo(const TGDamage& aDamage) // STUB: SHH 0x101765e0
+void TConsoleDebugDisplayDamage::AddDamageInfo(const TGDamage& aDamage) // FUNCTION: SHH 0x101765e0
 {
 
 
@@ -7261,7 +7261,7 @@ void TConsoleDebugDisplayMemory::PostRender() // FUNCTION: SHH 0x1017ce60
 
 
 
-void TConsoleDebugDisplayMemory::ReportLog(const char* pBuffer, bool flagerror, bool rsxMemory) // STUB: SHH 0x1017d9c0
+void TConsoleDebugDisplayMemory::ReportLog(const char* pBuffer, bool flagerror, bool rsxMemory) // FUNCTION: SHH 0x1017d9c0
 {
 	TColor okCol = rsxMemory ? TColor(255, 255, 255, 0) : TColor(255, 255, 255, 255);
 	TColor failCol = rsxMemory ? TColor(255, 255, 0, 255) : TColor(255, 255, 0, 0);
@@ -7390,7 +7390,7 @@ TConsoleDebugDisplayStatistics::TConsoleDebugDisplayStatistics() : groupIndex(0)
 
 
 
-void TConsoleDebugDisplayStatistics::Tick(float elapsed) // STUB: SHH 0x1017e7f0
+void TConsoleDebugDisplayStatistics::Tick(float elapsed) // FUNCTION: SHH 0x1017e7f0
 {
 	if (IEngine()->Input()->DebugKeyState(DIK_UP) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD8) == 1)
 	{
@@ -7710,7 +7710,7 @@ enum { MAX_NUM_SIZE_METERS = 16 };
 static const float SIZE_METER_WIDTH = 30.0f;
 static const float SIZE_METER_HEIGHT = 8.0f;
 
-void TConsoleDebugDisplayStreaming::AddSizeMeter(int index, float x, float y, float percent, bool bIsTotal) // STUB: SHH 0x1017efc0
+void TConsoleDebugDisplayStreaming::AddSizeMeter(int index, float x, float y, float percent, bool bIsTotal) // FUNCTION: SHH 0x1017efc0
 { ASSERTMSG(index < MAX_NUM_SIZE_METERS, "Ran out of meters for stream bucket size display.");
 
 	if (bIsTotal)
@@ -9806,7 +9806,7 @@ void TConsoleDebugDisplaySound::TSoundDebugKeyRepeater::Reset() // FUNCTION: SHH
 }
 
 
-void TConsoleDebugDisplaySound::TSoundDebugKeyRepeater::Update(float fTime) // STUB: SHH 0x10187a80
+void TConsoleDebugDisplaySound::TSoundDebugKeyRepeater::Update(float fTime) // FUNCTION: SHH 0x10187a80
 {
 	m_bKeyPress = false;
 	if (IEngine()->Input()->DebugKeyState(m_nKey) == 1 || IEngine()->Input()->DebugKeyState(m_nAlternateKey) == 1)
@@ -9919,7 +9919,7 @@ TConsoleDebugDisplaySound::TSoundDebugListElement::TSoundDebugListElement(const 
 }
 
 
-void TConsoleDebugDisplaySound::TSoundDebugListElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // STUB: SHH 0x101880f0
+void TConsoleDebugDisplaySound::TSoundDebugListElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x101880f0
 {
 	TArray<TString> dList;
 	GetList(dList);
@@ -10192,7 +10192,7 @@ void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::OnSelected(b
 
 
 
-void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::ProcessInput() // STUB: SHH 0x10188cd0
+void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::ProcessInput() // FUNCTION: SHH 0x10188cd0
 {
 	if (m_bSelected)
 	{
@@ -10509,7 +10509,7 @@ TConsoleDebugDisplaySound::TSoundDebugCueElement::TSoundDebugCueElement(const St
 	m_bIsCue = true;
 }
 
-void TConsoleDebugDisplaySound::TSoundDebugCueElement::ProcessInput() // STUB: SHH 0x1018ab70
+void TConsoleDebugDisplaySound::TSoundDebugCueElement::ProcessInput() // FUNCTION: SHH 0x1018ab70
 {
 	if (IEngine()->Input()->DebugKeyState(DIK_SPACE) == 1 &&
 
@@ -10528,7 +10528,7 @@ TConsoleDebugDisplaySound::TSoundDebugReverbPresetElement::TSoundDebugReverbPres
 }
 
 
-void TConsoleDebugDisplaySound::TSoundDebugReverbPresetElement::ProcessInput() // STUB: SHH 0x1018ac40
+void TConsoleDebugDisplaySound::TSoundDebugReverbPresetElement::ProcessInput() // FUNCTION: SHH 0x1018ac40
 {
 
 	if (IEngine()->Input()->DebugKeyState(DIK_SPACE) == 1 &&

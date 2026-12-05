@@ -374,7 +374,7 @@ bool L_HoldingAlt() // STUB: SHH 0x101bdc60 // Retail tests TStaticParams PC +0x
 }
 
 // L_KeyboardDebugMode
-bool L_KeyboardDebugMode() // STUB: SHH 0x101bdd70
+bool L_KeyboardDebugMode() // FUNCTION: SHH 0x101bdd70
 {
 	if (IStandard->base.pIF->pDynamicParams->noCheat)
 		return false;
@@ -728,7 +728,7 @@ void TGame::SetGameState(TGAMESTATE newState) // FUNCTION: SHH 0x101bec20
 	m_eGameState = newState;
 }
 
-void TGameManager::LogTimer() // STUB: SHH 0x101bec40
+void TGameManager::LogTimer() // FUNCTION: SHH 0x101bec40
 {
 	if (IStandard->base.pIF->pStaticParams->logLoad)
 	{
@@ -742,7 +742,7 @@ void TGameManager::LogTimer() // STUB: SHH 0x101bec40
 
 }
 
-void TGame::LoadSpecialFX(bool reload) // STUB: SHH 0x101bee20
+void TGame::LoadSpecialFX(bool reload) // FUNCTION: SHH 0x101bee20
 {
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->BeginSerialization();
 
@@ -828,7 +828,7 @@ void TSpecialFXXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SH
 
 
 
-void TGame::PreCacheSpecialFX() // STUB: SHH 0x101befe0
+void TGame::PreCacheSpecialFX() // FUNCTION: SHH 0x101befe0
 {
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->BeginPreCache();
 
@@ -916,7 +916,7 @@ void TGame::PreCacheGlobalSound() // FUNCTION: SHH 0x101bf330
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-void TGame::PreCacheLevelSound() // STUB: SHH 0x101bf410
+void TGame::PreCacheLevelSound() // FUNCTION: SHH 0x101bf410
 {
 
 	TTimerManager::PushTimer(__FILE__, __LINE__, "PreCache_Level_Sound");
@@ -987,7 +987,7 @@ bool TGame::AddSingletonsToInstanceContainer(TScriptDef* pScriptDef, int depth, 
 
 
 
-void TGame::TestLoadAllStreamGroups() // STUB: SHH 0x101bf810
+void TGame::TestLoadAllStreamGroups() // FUNCTION: SHH 0x101bf810
 {
 
 
@@ -3971,7 +3971,7 @@ bool TGame::InterceptAbort(const char* pDesc) // FUNCTION: SHH 0x101cc7f0
 {
 	return EngineAbort(pDesc);
 }
-void TGame::UpdateRenderEnabledStatus() // STUB: SHH 0x101cc810
+void TGame::UpdateRenderEnabledStatus() // FUNCTION: SHH 0x101cc810
 {
 
 	if (!m_renderOptionsDirty)
@@ -6325,5 +6325,5 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSpecialFXXMLPreCa
 // FUNCTION: SHH 0x101de000 ?GetSingleton@TScriptBindSystem@@SAPAU1@XZ
 // FUNCTION: SHH 0x101de0b0 ??1TScriptBindList@@QAE@XZ
 // FUNCTION: SHH 0x115bde70 ??__FsgSingleton@?1??GetSingleton@TScriptBindSystem@@SAPAU1@XZ@YAXXZ
-// STUB: SHH 0x101ddf50 ?DisableAllActiveLists@TRndScene@@SAXXZ
-// STUB: SHH 0x101ddfa0 ?RestoreAllActiveLists@TRndScene@@SAXXZ
+// FUNCTION: SHH 0x101ddf50 ?DisableAllActiveLists@TRndScene@@SAXXZ
+// FUNCTION: SHH 0x101ddfa0 ?RestoreAllActiveLists@TRndScene@@SAXXZ
