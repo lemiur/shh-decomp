@@ -10,8 +10,8 @@
 #include "GObjects/ICharacter.h"
 #include "GObjects/GameCharState.h"
 #include "../GScriptCore/ScriptCharacter.h"
-
-
+#include "AIConditionMgr.h"
+#include "GObjects/GO.h"
 
 
 
@@ -129,20 +129,72 @@ void TAIStateUseHint::Uninitialize() // FUNCTION: SHH 0x106da650
 
 
 
-// void TAIStateUseHint::Update() // STUB: SHH 0x106da7a0
+void TAIStateUseHint::Update() // FUNCTION: SHH 0x106da7a0
+{
 
+	bool bTaskComplete = false;
 
+	if (m_eStateStatus != STATESTATUS_Complete)
+	{
 
 
 
 
 
 
+		if (!m_pUseHint)
+		{
+			m_eStateStatus = STATESTATUS_Failed;
+			return;
+		}
+		if (m_eStateStatus != STATESTATUS_Ready)
+		{
+			return;
+		}
 
 
+		switch (m_pAI->GetBrain()->Get_SequenceStatus())
+		{
+		case SEQSTATUS_Set:
 
 
 
+			if (!m_bHandledFacing && !IsFacingComplete())
+			{
+				return;
+			}
+			else
+			{
+				m_bHandledFacing = true;
+			}
+			if (m_pUseHint->GetDependencies().Length() == 0)
+			{
+				if (m_bScriptTaskComplete)
+				{
+					SetUseHintComplete();
+					return;
+				}
+			}
+			else
+			{
+				bTaskComplete = UpdateCurrentTask();
+				if (m_eStateStatus != STATESTATUS_Failed && bTaskComplete)
+				{
+					if (m_iCurrentDependency >= m_nNumDependencies)
+					{
+						if (m_bScriptTaskComplete)
+						{
+							SetUseHintComplete();
+							return;
+						}
+					}
+					else
+					{
+						m_iCurrentDependency++;
+					}
+				}
+			}
+			break;
 
 
 
@@ -150,67 +202,15 @@ void TAIStateUseHint::Uninitialize() // FUNCTION: SHH 0x106da650
 
 
 
+		case SEQSTATUS_Unset:
+			SetUseHintBegun();
+			m_pAI->GetBrain()->Set_SequenceStatus(SEQSTATUS_Set);
+			break;
+		}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	}
+}
 
 
 
@@ -362,57 +362,57 @@ void TAIStateUseHint::NotifyActionComplete() // FUNCTION: SHH 0x106dac50
 
 
 
-// bool TAIStateUseHint::UpdateCurrentTask() // STUB: SHH 0x106dacb0
+bool TAIStateUseHint::UpdateCurrentTask() // FUNCTION: SHH 0x106dacb0
+{
+
+
+	if (!m_pUseHint || m_pUseHint->GetDependencies().Length() <= m_iCurrentDependency)
+	{
+		m_bTaskInProgress = false;
+		return true;
+	}
+
+
+
+	const TAIHintDependency& hintDep = m_pUseHint->GetDependencies()[m_iCurrentDependency];
+
+
+
+	for (unsigned int i = 0; i < hintDep.m_dConditions.Length(); i++)
+	{
+		const TAIConditionProps* pProps = &hintDep.m_dConditions.At(i);
+		if (!TAIConditionMgr::GetInstance()->EvaluateCondition(m_pAI, pProps))
+		{
+			m_bTaskInProgress = false;
+			return true;
+		}
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	bool bTaskComplete = false;
+	switch (hintDep.GetTrait())
+	{
+	case HINTDEP_PlaySequence:
+		bTaskComplete = UpdateCurrentTask_PlaySequence(hintDep);
+		break;
+	case HINTDEP_Pause:
+		bTaskComplete = UpdateCurrentTask_Pause(hintDep);
+		break;
+	case HINTDEP_Interact:
+		bTaskComplete = UpdateCurrentTask_Interact(hintDep);
+		break;
+	default:
+		bTaskComplete = true;
+		break;
+	}
+	if (bTaskComplete)
+	{
+		m_bTaskInProgress = false;
+	}
+	return bTaskComplete;
+}
 
 
 
@@ -575,44 +575,44 @@ bool TAIStateUseHint::IsPaused() // FUNCTION: SHH 0x106daef0
 
 
 
-// bool TAIStateUseHint::UpdateCurrentTask_Pause(const TAIHintDependency& hintDep) // STUB: SHH 0x106db200
+bool TAIStateUseHint::UpdateCurrentTask_Pause(const TAIHintDependency& hintDep) // FUNCTION: SHH 0x106db200
+{
+
+	const TAIHintDependency::TAIHintDependencyInfo_Pause* pTask = (const TAIHintDependency::TAIHintDependencyInfo_Pause*)hintDep.GetData();
+	if (!pTask)
+	{
+		ASSERT(0);
+		return true;
+	}
+
+
+
+	if (!m_bTaskInProgress)
+	{
+
+		float fMin = pTask->m_fPauseTimeMin;
+		float fMax = pTask->m_fPauseTimeMax;
+		if (fMax == 0.0f || fMax < fMin)
+
+			fMax = fMin;
+		m_fPauseTime = fMin < fMax ? TGO::RandInRange(fMin, fMax) : fMin;
+		m_fPauseUntil = TAITools::GetElapsedTime() + m_fPauseTime;
+
+		m_bTaskInProgress = true;
 
 
 
 
 
+		return false;
+	}
+	else if (TAITools::GetElapsedTime() > m_fPauseUntil)
+	{
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
