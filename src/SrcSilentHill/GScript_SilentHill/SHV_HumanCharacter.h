@@ -303,7 +303,7 @@ struct char_script_Human : public char_script_BaseCharacter
 	bool Item_IsSelectedInHand();
 	bool Item_Is1HTempSelected();
 	bool Item_Is2HTempSelected();
-	bool Item_IsTempSelected();
+	bool Item_IsTempSelected() { return Item_Is1HTempSelected() || Item_Is2HTempSelected(); }
 	bool Item_Is1HMeleeInHand();
 	bool Item_Is2HMeleeInHand();
 	virtual bool Item_IsMeleeInHand() { return Item_Is1HMeleeInHand() || Item_Is2HMeleeInHand(); } // FUNCTION: SHH 0x108d3dc0

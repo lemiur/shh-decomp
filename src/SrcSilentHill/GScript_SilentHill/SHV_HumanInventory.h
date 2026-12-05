@@ -149,7 +149,7 @@ struct HumanInventoryVariables
 	int GetEquipType(int iPickupID);
 	void ResetEquipData() { EquipTemporary = false; EquipRanged = false; EquipMelee = false; ResetForceData(); }
 	void ResetForceData();
-	void ResetGrabData();
+	void ResetGrabData() { Grab_EquipType = 0; Grab_PickupID = 0; Grab_ObjectID = 0; Grab_ObjectID = 0; Grab_VerticalDist = 0.0f; }
 	bool IsBusy();
 	bool RangedIsEquipped();
 	bool RangedCanUpdate();
