@@ -3681,16 +3681,16 @@ inline void TInteractiveMeshBindSystem::XML_Serialize(TXMLPropertyFormatter& f)
 
 
 
+void AddBinds(TInteractiveMeshScriptBindsXML& BindXML, TIDString& idsSequence, TArray<TString>& dBinds) // FUNCTION: SHH 0x10396080
+{
+	TInteractiveMeshScriptBind* pBind = BindXML.FindScriptBind(idsSequence);
 
+	for (unsigned int i = 0, num = dBinds.Length(); i < num; ++i)
 
+		if (!pBind->m_dBindName.Contains(dBinds[i]))
+			pBind->m_dBindName.Add(dBinds.At(i));
 
-
-
-
-
-
-
-
+}
 
 
 
@@ -3986,9 +3986,9 @@ TInteractiveMeshBound::TInteractiveMeshBound() : m_offset(0.0f, 0.0f, 0.0f), m_p
 
 
 
-
-
-
+TInteractiveMeshBound::~TInteractiveMeshBound() // FUNCTION: SHH 0x10397950
+{
+}
 
 
 
@@ -4333,10 +4333,10 @@ bool TInteractiveMeshBound::UnloadHavokObjects() // FUNCTION: SHH 0x10399910
 
 
 
-
-
-
-
+void TInteractiveMeshBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10399f50
+{
+	dList.Add(new TInstRenderDataAttachmentHandler(this));
+}
 
 
 
