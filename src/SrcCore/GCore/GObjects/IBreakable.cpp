@@ -14,14 +14,14 @@
 #include "StdMathBound.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 
-
-
-
-
-
-
-
-
+#include "IWeapon.h"
+#include "StdTimer.h"
+#include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "../../../Slayer/StdGlobal/StdGlobalStream.h"
+#include "IProjectileManager.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.hpp"
+#include "../../../Slayer/Engine/eGraphics/Scene/rndScene.h"
+#include "ICharacter.h"
 
 
 
@@ -36,21 +36,21 @@ void TBreakableInclusionItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION
 
 
 
-// STUB: SHH 0x10352dc0 // TBreakableInclusionItem::Compare needs the IWeapon accessor for its resource name.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TBreakableInclusionItem::Compare(IInstancePtr<IObject> pObject) // FUNCTION: SHH 0x10352dc0
+{
+	if (m_pObject == pObject)
+		return true;
+	if (!m_weaponFileName.IsEmpty())
+	{
+		IWeapon* pWeapon = rtti_cast<IWeapon>(pObject.GetPtr());
+		if (pWeapon)
+		{
+			if (pWeapon->m_fileName == m_weaponFileName)
+				return true;
+		}
+	}
+	return false;
+}
 
 
 
@@ -99,15 +99,15 @@ void IBreakable::Object_Remove() // FUNCTION: SHH 0x10353230 // Verify the tempo
 
 
 
-void IBreakable::PreCache() // STUB: SHH 0x10353310 // The file name is two bytes below its retail stack slot.
+void IBreakable::PreCache() // FUNCTION: SHH 0x10353310
 {
 	Parent::PreCache();
-	{
-		TFileName fileName(m_destroyedMeshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE);
-		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_MODEL, 0);
-	}
+	IStandard->base.pIF->pRes->PreCache(m_destroyedMeshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, 0);
 	m_explosionProps.PreCache(this);
 }
+
+
+
 
 bool IBreakable::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x103533a0
 {
@@ -119,7 +119,58 @@ bool IBreakable::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x103533e0 // bool IBreakable::Init(). Body reconstruction is open.
+bool IBreakable::Init() // STUB: SHH 0x103533e0
+{
+	Mem_PushCategory("Breakable", MEMORYGROUP_LEVEL_DESIGN);
+	if (!IDynamicMesh::Init())
+	{
+		Mem_PopCategory("Breakable");
+		return false;
+	}
+	if (StrLen(m_destroyedMeshSpec.m_file.GetFilePath(KEEP_EXT)))
+	{
+		m_pDestroyedMesh = new TGMMesh();
+		if (!m_pDestroyedMesh->Load(m_destroyedMeshSpec))
+		{
+			Mem_PopCategory("Breakable");
+			Warning(WARNING_LevelDesign, TString("IBreakable could not load specified destroyed mesh '%s'", m_destroyedMeshSpec.m_file.GetFilePath(KEEP_EXT)));
+			return false;
+		}
+	}
+	m_explosionProps.Init(this);
+	if (!m_pMesh->m_pModel.CanBeStreamed())
+	{
+		TBoundBox box;
+		m_pMesh->GetLocalBounds(m_pMesh->m_baseMesh, box);
+		m_offsetToCenter = box.GetCenter();
+	}
+	Mem_PopCategory("Breakable");
+	for (int iWeapon = 0; iWeapon < m_weaponsSpawned.Length(); ++iWeapon)
+	{
+		if (!m_weaponsSpawned[iWeapon]->Ghosted())
+		{
+			m_weaponsSpawned[iWeapon]->Ghost();
+		}
+	}
+	if (m_dead)
+	{
+		if (m_pMesh)
+			m_pMesh->m_pModel->SetVisible(false);
+		m_pTemplate.CanBeStreamed();
+		m_pOriginalMesh = m_pMesh;
+		m_pMesh = 0;
+		if (m_destroyedStatic.GetPtr())
+			m_destroyedStatic.GetPtr()->UnGhost();
+		if (m_pDestroyedMesh)
+		{
+			m_pMesh = m_pDestroyedMesh;
+			m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
+			m_pMesh->Update_Base(Mtx_GetWorld(), 0.0f, Render_GetScale(), TVector::ZERO);
+			m_destroyedCollisionInit = true;
+		}
+	}
+	return true;
+}
 
 
 
@@ -141,6 +192,20 @@ bool IBreakable::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x
 
 
 
+void IBreakable::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10353a20
+{
+	TScopeTimer timer(__FILE__, __LINE__, "IBreakableTick");
+	if (m_pMesh == m_pDestroyedMesh && !m_keepCollisionAfterDeath && m_destroyedCollisionInit)
+	{
+		delete m_physicsRep;
+		m_physicsRep = 0;
+		InitBounds();
+		GetPhysics()->EnableAllCollision(true);
+		m_destroyedCollisionInit = false;
+	}
+	IDynamicMesh::Tick(params);
+	SetVelocityZero();
+}
 
 
 
@@ -150,94 +215,29 @@ bool IBreakable::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10353a20 // void IBreakable::Tick(const TGTickParams& params). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10353bc0 // void IBreakable::Prop_Serialize(). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IBreakable::Prop_Serialize() // STUB: SHH 0x10353bc0
+{
+	IDynamicMesh::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddFlt("Damage Threshold", m_damageThreshold, 0, 0.0f, 1e38f);
+	GetClassScriptDef()->Prop_AddMesh("Destroyed Mesh", "", m_destroyedMeshSpec, 0);
+	GetClassScriptDef()->Prop_AddBool("Keep Undestroyed Collision", m_keepCollisionAfterDeath, 0);
+	GetClassScriptDef()->Prop_AddInstPtr("Destroyed Static", m_destroyedStatic, 0);
+	GetClassScriptDef()->Prop_AddInstPtr("Trigger When Take Damage", m_triggerWhenHit, 0);
+	GetClassScriptDef()->Prop_AddFlg_Begin_("Damage Options", m_damageFlags, 0, __FILE__, __LINE__);
+	GetClassScriptDef()->Prop_AddFlgBit("Damaged Only By Player?", m_damageFlags, 0, 1);
+	GetClassScriptDef()->Prop_AddFlgBit("Damaged Only By Melee Attacks?", m_damageFlags, 0, 2);
+	GetClassScriptDef()->Prop_AddFlgBit("Damaged Only By Projectile Attacks?", m_damageFlags, 0, 4);
+	GetClassScriptDef()->Prop_AddFlgBit("Damaged Only By Characters?", m_damageFlags, 0, 8)->SetHelpText("Only by NPC physical attacks (or throwing them into one)");
+	GetClassScriptDef()->Prop_AddFlgBit("Damaged Only By Inclusion List?", m_damageFlags, 0, 16)->SetHelpText("Only the specified list of items can damage the breakable.  Use this with the 'Inclusion List' property");
+	GetClassScriptDef()->Prop_AddFlg_End();
+	GetClassScriptDef()->Prop_AddBool("Explosion Enabled?", m_enableExplosion, 0);
+	GetClassScriptDef()->Prop_AddGrp_("Explosion", m_explosionProps, 0, __FILE__, __LINE__)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddBool("Explosion only damages attacker", m_explosionOnlyDamageAttacker, 0)->SetHelpText("The explosion only damages what caused the explosion.");
+	GetClassScriptDef()->Prop_AddBool("Is Fixed", m_IsFixed, 0)->SetHelpText("If true this object will not move when collided with.");
+	GetClassScriptDef()->Prop_AddInstPtrList("Weapons Spawned", m_weaponsSpawned, 16, 0);
+
+	GetClassScriptDef()->Prop_AddGrpList_("Inclusion List", m_dInclusionList, 256, 0, __FILE__, __LINE__)->SetHelpText("A list of items that can damage the breakable.  Use this with the 'Damaged only by Inclusion List' Flag.");
+}
 
 void IBreakable::Trigger() // FUNCTION: SHH 0x10354020
 {
@@ -251,84 +251,84 @@ void IBreakable::Trigger() // FUNCTION: SHH 0x10354020
 
 
 
-// STUB: SHH 0x10354080 // void IBreakable::Event_Die(TEventParams_Die& params). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IBreakable::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10354080
+{
+	if (m_dead)
+	{
+		params.m_allowDeath = false;
+		return;
+	}
+	IStandard->base.pIF->pRes->BeginStreamGroup(IObject::GetStreamGroupIndexForObject(this));
+	IMesh::Event_Die(params);
+	IExplosion* pExplosion = 0;
+	if (m_enableExplosion)
+	{
+		pExplosion = static_cast<IExplosion*>(TGO::Object_SpawnBegin(IExplosion::GetClassScriptDef()));
+	}
+	if (pExplosion)
+	{
+		pExplosion->m_props = m_explosionProps;
+		if (m_explosionOnlyDamageAttacker)
+		{
+			IPickup* pPickup = rtti_cast<IPickup>(params.m_pDamage->pObjectAttacker);
+			if (pPickup)
+				pExplosion->OnlyCauseDamageTo(pPickup->Owner());
+			else
+				pExplosion->OnlyCauseDamageTo(params.m_pDamage->pObjectAttacker);
+		}
+		else
+		{
+			pExplosion->OnlyCauseDamageTo(0);
+		}
+		if (TGO::Object_SpawnEnd(pExplosion, 0, m4Identity, true))
+		{
+			TMatrix4 world(Mtx_GetWorld());
+			TVector center;
+			Matrix4Transform(&center, &world, &m_offsetToCenter);
+			world.rl = TVector(center);
+			pExplosion->Mtx_SetWorld(world, true);
+			pExplosion->Trigger();
+		}
+	}
+	IStandard->base.pIF->pRes->EndStreamGroup();
+	m_pMesh->m_pModel->SetVisible(false);
+	m_pOriginalMesh = m_pMesh;
+	m_pMesh = 0;
+	m_dead = true;
+	GetPhysics()->EnableAllCollision(false);
+	if (m_useDestroyedMesh)
+	{
+		if (m_destroyedStatic.GetPtr())
+		{
+			m_destroyedStatic.GetPtr()->UnGhost();
+		}
+		else if (m_pDestroyedMesh)
+		{
+			m_pMesh = m_pDestroyedMesh;
+			params.m_allowDeath = false;
+			m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
+			m_pMesh->Update_Base(Mtx_GetWorld(), 0.0f, Render_GetScale(), TVector::ZERO);
+			m_destroyedCollisionInit = true;
+			params.m_allowDeath = false;
+		}
+		else
+		{
+			params.m_allowDeath = true;
+		}
+	}
+	else
+	{
+		params.m_allowDeath = true;
+	}
+	for (int i = 0; i < m_weaponsSpawned.Length(); ++i)
+	{
+		if (m_weaponsSpawned[i].GetPtr())
+		{
+			m_weaponsSpawned[i].GetPtr()->Mtx_SetWorld(Mtx_GetWorld(), true);
+			m_weaponsSpawned[i].GetPtr()->UnGhost();
+		}
+	}
+}
 
 
 
@@ -359,50 +359,50 @@ bool IBreakable::IsObjectInInclusionList(IInstancePtr<IObject> pObject) // FUNCT
 
 
 
-// STUB: SHH 0x103546a0 // void IBreakable::Event_TakeDamage(TEventParams_TakeDamage& params). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IBreakable::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x103546a0
+{
+	m_breakController.TakeDamage(*params.m_pDamage);
+	bool ignore = false;
+	IPickup* weapon = rtti_cast<IPickup>(params.m_pAttacker);
+	if (m_damageFlags & 1)
+	{
+		IObject* p = TGO::GetPlayer();
+		if (weapon && weapon->Owner() != p)
+			ignore = true;
+		else if (!weapon && params.m_pAttacker != p)
+			ignore = true;
+	}
+	if (m_damageFlags & 8)
+	{
+		if (weapon && !weapon->Owner())
+			ignore = true;
+		else if (!rtti_cast<ICharacter>(params.m_pAttacker))
+			ignore = true;
+	}
+	TProjectileManager* projManager = rtti_cast<TProjectileManager>(params.m_pAttacker);
+	const TWeaponProjectile* proj = 0;
+	if (projManager)
+		proj = projManager->GetCollidingProjectile();
+	if ((m_damageFlags & 2) && proj)
+		ignore = true;
+	else if ((m_damageFlags & 4) && !proj && (!weapon || weapon->m_moveMode != 1))
+		ignore = true;
+	if (m_damageFlags & 16)
+		ignore = !IsObjectInInclusionList(params.m_pAttacker);
+	if (!EnablerEnabled())
+		ignore = true;
+	if (params.m_healthBefore->current - params.m_healthAfter->current < m_damageThreshold)
+		ignore = true;
+	if (ignore)
+	{
+		*params.m_healthAfter = *params.m_healthBefore;
+		params.m_bDestroyObject = false;
+	}
+	else if (params.m_healthAfter->current < params.m_healthBefore->current)
+	{
+		SendTrigger(m_triggerWhenHit.GetPtr(), false);
+	}
+}
 
 
 
@@ -436,16 +436,16 @@ void IBreakable::GetAsTarget(TGTargetProspect& prospect, const IObject* triggere
 
 
 
-// STUB: SHH 0x10354980 // void IBreakable::RegisterStreamingMesh(). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
+void IBreakable::RegisterStreamingMesh() // FUNCTION: SHH 0x10354980
+{
+	TFileName meshName;
+	mesh.GetResourceLockName(meshName);
+	IStandard->base.pIF->pRes->GetResource(m_pTemplate, meshName.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL);
+	if (m_pTemplate.CanBeStreamed())
+	{
+		IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(m_pTemplate.GetResourceBase(), this, 0, StreamingCallbackLoad, StreamingCallbackActivate, StreamingCallbackDeactivate, StreamingCallbackUnload);
+	}
+}
 
 
 
@@ -527,8 +527,8 @@ void IBreakable::StreamingCallbackUnload(TResource_Base* pMasterResource, void* 
 // FUNCTION: SHH 0x10355740 ??_GIBreakable@@UAEPAXI@Z
 // FUNCTION: SHH 0x10355780 ??1IDynamicMesh@@UAE@XZ
 // FUNCTION: SHH 0x10355800 ??1TExplosionProperties@@QAE@XZ
-// STUB: SHH 0x10355870 ??4TExplosionProperties@@QAEAAU0@ABU0@@Z
-// STUB: SHH 0x103559d0 ??4GSound@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10355870 ??4TExplosionProperties@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103559d0 ??4GSound@@QAEAAU0@ABU0@@Z
 
 
 // FUNCTION: SHH 0x103562b0 ??1TBreakableInclusionItem@@QAE@XZ

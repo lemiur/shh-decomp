@@ -52,13 +52,13 @@ void TBreakChunkTrait::AddMeshTemplate(const TString& chunkFile) // FUNCTION: SH
 }
 
 
-void TBreakChunkTrait::PreCache() // STUB: SHH 0x104fcb20 // TFileName stack alignment [ebp-0x50] vs retail [ebp-0x4e] (187/187, 98.9%).
+void TBreakChunkTrait::PreCache() // FUNCTION: SHH 0x104fcb20
 {
 	for (int i = 0; i < m_meshTemplates.Length(); ++i)
 	{
 		m_meshTemplates[i].PreCache();
-		TFileName fileName(m_meshTemplates[i].GetMeshSpec().m_file.GetFile(REMOVE_EXT), LOWERCASE);
-		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_MODEL, 0);
+
+		IStandard->base.pIF->pRes->PreCache(m_meshTemplates[i].GetMeshSpec().m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, 0);
 	}
 }
 
@@ -129,13 +129,13 @@ void TMultiStageBreakChunkTrait::Prop_Serialize(TScriptDef* pScriptDef) // FUNCT
 }
 
 
-void TMultiStageBreakChunkTrait::PreCache() // STUB: SHH 0x104fd130 // TFileName stack alignment [ebp-0x50] vs retail [ebp-0x4e] (187/187, 98.9%).
+void TMultiStageBreakChunkTrait::PreCache() // FUNCTION: SHH 0x104fd130
 {
 	for (int i = 0; i < m_meshTemplates.Length(); ++i)
 	{
 		m_meshTemplates[i].PreCache();
-		TFileName fileName(m_meshTemplates[i].GetMeshSpec().m_file.GetFile(REMOVE_EXT), LOWERCASE);
-		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_MODEL, 0);
+
+		IStandard->base.pIF->pRes->PreCache(m_meshTemplates[i].GetMeshSpec().m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, 0);
 	}
 }
 
