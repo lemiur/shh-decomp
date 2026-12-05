@@ -1,6 +1,6 @@
 #ifndef TMESHINFO_H
 #define TMESHINFO_H
-
+#include "StdAssert.h"
 struct TGMMeshSpec;
 
 struct TMeshReference {
@@ -11,7 +11,7 @@ struct TMeshReference {
 	char* m_pTexturePrefix;
 	char* m_ragdollName;
 };
-
+#define MAX_MESHES 10
 struct TCharacterInformation {
 	char* m_ScriptName;
 	int m_characterBoundDefaultHeight;
@@ -31,5 +31,24 @@ struct TCharacterInformation {
 	char* Get_CharacterName(int);
 	char* Get_TextureSuffix(int);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline const char* TCharacterInformation::GetCurrentDescription(int meshIndex) // FUNCTION: SHH 0x105c78d0
+{
+	ASSERTMSG(meshIndex >= 0 && meshIndex < MAX_MESHES, TString("Error - meshIndex not set properly."));
+	return m_dMeshData[meshIndex].m_Description;
+}
 
 #endif

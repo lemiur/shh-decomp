@@ -741,7 +741,7 @@ void scripting::TScriptCharacter::AHO_StopAlignment() // FUNCTION: SHH 0x105c6ff
 	if (m_owner->m_pMesh->IsAHOActive())
 		m_owner->m_pMesh->StopPositioningUsingAHO();
 }
-// STUB: SHH 0x105c78d0 ?GetCurrentDescription@TCharacterInformation@@QAEPBDH@Z // Retail body remains to be reconstructed.
+
 // FUNCTION: SHH 0x105c79f0 ??1?$TArray@UIMSChoice@scripting@@@@UAE@XZ
 template TArray<scripting::IMSChoice>::~TArray();
 // FUNCTION: SHH 0x105c7b00 ?OnHeapSwitch@?$TArray@UIMSChoice@scripting@@@@UAEXXZ
