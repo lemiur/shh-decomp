@@ -1,6 +1,6 @@
 #ifndef STDAUDIOPATCH_H
 #define STDAUDIOPATCH_H
-
+#include <string.h>
 #include "StdAudioProcess.h"
 #include "StdAudioPatchType.h"
 #include "StdAudioBuffer.h"
@@ -8,7 +8,7 @@
 #include <limits.h>
 #include "StdAudioEvent.h"
 #include <TXMLPropertyFormatter.h>
-namespace StdAudio { struct StdAudioEvent; }
+#include "StdAudioContext.h"
 namespace StdAudio
 {
 template <class T>
@@ -40,8 +40,8 @@ public:
 	StdAudioPatchBase(SA_PATCH_MAJOR_TYPE*, StdAudioPatchMinorType*);
 	void SetInputAlignment(const unsigned int newAlignment) { m_nInputAlignment = static_cast<unsigned short>(newAlignment); }
 	void SetOutputAlignment(const unsigned int newAlignment) { m_nOutputAlignment = static_cast<unsigned short>(newAlignment); }
-	unsigned short GetInputAlignment();
-	unsigned short GetOutputAlignment();
+	unsigned short GetInputAlignment() { return m_nInputAlignment; }
+	unsigned short GetOutputAlignment() { return m_nOutputAlignment; }
 	SA_ERROR AcquireInputBuffer(unsigned int requestedSize, T** inputBuffer, unsigned int& actualSize);
 	SA_ERROR QueryInputBuffer(unsigned int, T**, unsigned int&, bool&);
 	SA_ERROR ReleaseInputBuffer();
@@ -88,8 +88,8 @@ enum { SA_MAX_PATCH_READERS = 16 };
 template <class T>
 inline SA_ERROR StdAudioPatchBase<T>::AcquireOutputBuffer(const unsigned int requestedSize, T** outputBuffer, unsigned int& actualSize) // STUB: SHH 0x10c384f0
 { // The IsBufferEnabled call still differs in receiver register selection.
-	++m_nReaders;
-	if (IsBufferEnabled() == false)
+	m_nReaders++;
+	if (!IsBufferEnabled())
 		EnableBuffer();
 
 	if (!m_bOutputJustReceivedHeartbeat)
@@ -681,10 +681,20 @@ inline SA_ERROR StdAudioPatchBase<T>::ReleaseOutputBuffer() // FUNCTION: SHH 0x1
 
 struct StdAudioPatchFloat : public StdAudioPatchBase<float>
 {
-	StdAudioPatchFloat();
+	StdAudioPatchFloat()
+	{
+		m_Type = SA_ITEM_PATCH;
+		m_Size = sizeof(StdAudioPatchFloat);
+		m_MinorType.m_Intrinsic = SA_INTRINSIC_FLOAT;
+		m_MinorType.m_Format = SA_PATCH_RAW;
+		m_MinorType.m_Intrinsic = SA_INTRINSIC_FLOAT;
+		m_MinorType.m_BitsPerSample = 32;
+		m_MinorType.m_NumChannels = 1;
+		m_MinorType.m_SampleRate = 44100;
+	}
 	virtual ~StdAudioPatchFloat() {}
 	virtual const char* XML_GetInstName() const;
-	static const char* XML_GetName();
+	static const char* XML_GetName() { return "StdAudioPatchFloat"; }
 };
 struct StdAudioPatchByte : public StdAudioPatchBase<char>
 {
@@ -697,7 +707,7 @@ struct StdAudioPatchByte : public StdAudioPatchBase<char>
 	}
 	virtual ~StdAudioPatchByte() {}
 	virtual const char* XML_GetInstName() const;
-	static const char* XML_GetName();
+	static const char* XML_GetName() { return "StdAudioPatchByte"; }
 };
 
 struct StdAudioPatchInt16 : public StdAudioPatchBase<short>
@@ -711,7 +721,7 @@ struct StdAudioPatchInt16 : public StdAudioPatchBase<short>
 	}
 	virtual ~StdAudioPatchInt16() {}
 	virtual const char* XML_GetInstName() const;
-	static const char* XML_GetName();
+	static const char* XML_GetName() { return "StdAudioPatchInt16"; }
 };
 
 template <class T>
@@ -724,6 +734,11 @@ template <class T>
 inline bool StdAudioPatchBase<T>::IsSendingOutput()
 {
 	return m_nReaders > 0;
+}
+template <class T>
+inline bool StdAudioPatchBase<T>::HasReaders()
+{
+	return m_OutputRangeEnd != m_OutputRangeBegin || m_nReaders != 0;
 }
 template <class T>
 inline bool StdAudioPatchBase<T>::HasWriters()
@@ -777,6 +792,86 @@ SA_ERROR StdAudioPatchBase<T>::AddReader(int idReader)
 		return SA_ERROR_OK;
 	}
 	return SA_WARNING_NOT_IMPLEMENTED;
+}
+
+template <class T>
+SA_ERROR StdAudioPatchBase<T>::ChangeImpedance(SA_PATCH_MAJOR_TYPE* pMajorType, StdAudioPatchMinorType* pMinorType)
+{
+	unsigned int nLengthPerChannel = m_nActualBufferLength / m_MinorType.m_NumChannels;
+	if (HasWriters() || HasReaders())
+	{
+	}
+	if (GetName() != "")
+	{
+	}
+	if (IsBufferEnabled())
+		DisableBuffer();
+	Reset();
+	if (pMajorType)
+		m_MajorType = *pMajorType;
+	if (pMinorType)
+		memcpy(&m_MinorType, pMinorType, sizeof(StdAudioPatchMinorType));
+	if (m_MinorType.m_NumChannels > 4u)
+	{
+		SetInputAlignment(m_MinorType.m_NumChannels);
+		SetOutputAlignment(m_MinorType.m_NumChannels);
+	}
+	else
+	{
+		SetInputAlignment(4);
+		SetOutputAlignment(m_MinorType.m_NumChannels);
+	}
+	SA_ERROR result = SA_ERROR_OK;
+	if (m_idReader)
+	{
+		StdAudioProcess* pReader = m_pContext->LockTurn<StdAudioProcess>(m_idReader);
+		if (IsError(pReader))
+			return SA_ERROR_CANNOT_LOCK;
+		result = pReader->ChangeImpedance(pMajorType, pMinorType);
+		pReader->Unlock();
+	}
+	if (pMinorType->m_NumChannels)
+		Resize(pMinorType->m_NumChannels * nLengthPerChannel);
+	return result;
+}
+
+template <class T>
+SA_ERROR StdAudioPatchBase<T>::Heartbeat(const double& timeToWork)
+{
+	if (m_bInputJustReceivedHeartbeat && m_bOutputJustReceivedHeartbeat)
+	{
+	}
+	m_bInputJustReceivedHeartbeat = true;
+	m_bOutputJustReceivedHeartbeat = true;
+	if (!IsBufferEnabled())
+		EnableBuffer();
+	if (!m_nWriters)
+	{
+		if (m_InputRangeBegin >= m_Buffer.Length() - m_nInputAlignment && m_OutputRangeBegin != 0 && m_OutputRangeBegin <= m_InputRangeEnd)
+		{
+			m_BufferLengthThisCycle = m_InputRangeBegin;
+			m_InputRangeBegin = 0;
+		}
+		m_InputRangeEnd = m_InputRangeBegin;
+	}
+	if (!m_nReaders)
+	{
+		if (m_OutputRangeBegin != m_OutputRangeEnd)
+		{
+			unsigned int nLastToClear = m_OutputRangeEnd;
+			if (m_OutputRangeEnd == m_Buffer.Length())
+				nLastToClear--;
+			// Original names pStart/pEnd are swapped relative to begin/end.
+			char* pStart = reinterpret_cast<char*>(m_Buffer.GetElement(nLastToClear));
+			char* pEnd = reinterpret_cast<char*>(m_Buffer.GetElement(m_OutputRangeBegin));
+			unsigned int nBytes = pStart - pEnd;
+			StdAudioMemory::Memset(m_Buffer.GetElement(m_OutputRangeBegin), 0, nBytes);
+		}
+		if (m_OutputRangeEnd >= m_BufferLengthThisCycle && m_InputRangeBegin < m_OutputRangeEnd)
+			m_OutputRangeEnd = 0;
+		m_OutputRangeBegin = m_OutputRangeEnd;
+	}
+	return StdAudioProcess::Heartbeat(timeToWork);
 }
 
 template <class T>

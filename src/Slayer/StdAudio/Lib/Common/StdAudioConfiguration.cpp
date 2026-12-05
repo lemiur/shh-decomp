@@ -48,7 +48,7 @@ int StdAudioConfiguration::GetConfigItemType(const StdAudioItem* pItem) // FUNCT
 
 
 
-StdAudioItem* StdAudioConfiguration::InstanceConfigItem(int nType) // STUB: SHH 0x10c21010 // Resolve the constructor and allocation path frame in the factory switch.
+StdAudioItem* StdAudioConfiguration::InstanceConfigItem(int nType) // FUNCTION: SHH 0x10c21010
 {
 	switch (nType)
 	{
@@ -664,17 +664,6 @@ void StdAudioKnobInt::XML_Serialize(TXMLPropertyFormatter& f)
 	f.XML_Attr("Step", m_Step);
 }
 
-StdAudioPatchFloat::StdAudioPatchFloat()
-{
-	m_Type = SA_ITEM_PATCH;
-	m_Size = sizeof(StdAudioPatchFloat);
-	m_MinorType.m_Intrinsic = SA_INTRINSIC_FLOAT;
-	m_MinorType.m_Format = SA_PATCH_RAW;
-	m_MinorType.m_Intrinsic = SA_INTRINSIC_FLOAT;
-	m_MinorType.m_BitsPerSample = 32;
-	m_MinorType.m_NumChannels = 1;
-	m_MinorType.m_SampleRate = 44100;
-}
 const char* StdAudioPatchFloat::XML_GetInstName() const { return "StdAudioPatchFloat"; }
 const char* StdAudioPatchInt16::XML_GetInstName() const { return "StdAudioPatchInt16"; }
 const char* StdAudioPatchByte::XML_GetInstName() const { return "StdAudioPatchByte"; }
@@ -751,7 +740,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c25780 ?Get@?$StdAudioSafeBase@_N@StdAudio@@QAE_NXZ
 // FUNCTION: SHH 0x10c257e0 ?Reset@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c25980 ?AddReader@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@H@Z
-// STUB: SHH 0x10c259c0 ?ChangeImpedance@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@PAW4SA_PATCH_MAJOR_TYPE@2@PAUStdAudioPatchMinorType@2@@Z // Recover the sample format and buffer conversion paths.
+// FUNCTION: SHH 0x10c259c0 ?ChangeImpedance@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@PAW4SA_PATCH_MAJOR_TYPE@2@PAUStdAudioPatchMinorType@2@@Z
 // FUNCTION: SHH 0x10c25ca0 ?RemoveReader@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@H@Z
 // FUNCTION: SHH 0x10c25cc0 ?GetSize@?$StdAudioPatchBase@M@StdAudio@@UAEIXZ
 // FUNCTION: SHH 0x10c25ce0 ?Resize@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@I@Z
@@ -759,7 +748,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c25ed0 ?DisableBuffer@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c25f70 ?IsBufferEnabled@?$StdAudioPatchBase@M@StdAudio@@UAE_NXZ
 // FUNCTION: SHH 0x10c25f90 ?Length@?$StdAudioPatchBase@M@StdAudio@@UAEIXZ
-// STUB: SHH 0x10c25fb0 ?Heartbeat@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@ABN@Z // Recover the typed buffer range, lock and processing loop.
+// FUNCTION: SHH 0x10c25fb0 ?Heartbeat@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@ABN@Z
 // FUNCTION: SHH 0x10c262d0 ?Purge@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c26300 ?ProcessEvent@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@PAUStdAudioEvent@2@@Z
 // FUNCTION: SHH 0x10c263e0 ?Detach@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@XZ
@@ -768,7 +757,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c26700 ??1?$StdAudioPatchBase@F@StdAudio@@UAE@XZ
 // FUNCTION: SHH 0x10c26870 ?Reset@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c26a00 ?AddReader@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@H@Z
-// STUB: SHH 0x10c26a40 ?ChangeImpedance@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@PAW4SA_PATCH_MAJOR_TYPE@2@PAUStdAudioPatchMinorType@2@@Z // Recover the sample format and buffer conversion paths.
+// FUNCTION: SHH 0x10c26a40 ?ChangeImpedance@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@PAW4SA_PATCH_MAJOR_TYPE@2@PAUStdAudioPatchMinorType@2@@Z
 // FUNCTION: SHH 0x10c26d20 ?RemoveReader@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@H@Z
 // FUNCTION: SHH 0x10c26d40 ?GetSize@?$StdAudioPatchBase@F@StdAudio@@UAEIXZ
 // FUNCTION: SHH 0x10c26d60 ?Resize@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@I@Z
@@ -776,7 +765,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c26f50 ?DisableBuffer@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c26ff0 ?IsBufferEnabled@?$StdAudioPatchBase@F@StdAudio@@UAE_NXZ
 // FUNCTION: SHH 0x10c27010 ?Length@?$StdAudioPatchBase@F@StdAudio@@UAEIXZ
-// STUB: SHH 0x10c27030 ?Heartbeat@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@ABN@Z // Recover the typed buffer range, lock and processing loop.
+// FUNCTION: SHH 0x10c27030 ?Heartbeat@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@ABN@Z
 // FUNCTION: SHH 0x10c27350 ?Purge@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c27380 ?ProcessEvent@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@PAUStdAudioEvent@2@@Z
 // FUNCTION: SHH 0x10c27460 ?Detach@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@XZ
@@ -785,7 +774,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c27780 ??1?$StdAudioPatchBase@D@StdAudio@@UAE@XZ
 // FUNCTION: SHH 0x10c278f0 ?Reset@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c27a80 ?AddReader@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@H@Z
-// STUB: SHH 0x10c27ac0 ?ChangeImpedance@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@PAW4SA_PATCH_MAJOR_TYPE@2@PAUStdAudioPatchMinorType@2@@Z // Recover the sample format and buffer conversion paths.
+// FUNCTION: SHH 0x10c27ac0 ?ChangeImpedance@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@PAW4SA_PATCH_MAJOR_TYPE@2@PAUStdAudioPatchMinorType@2@@Z
 // FUNCTION: SHH 0x10c27da0 ?RemoveReader@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@H@Z
 // FUNCTION: SHH 0x10c27dc0 ?GetSize@?$StdAudioPatchBase@D@StdAudio@@UAEIXZ
 // FUNCTION: SHH 0x10c27de0 ?Resize@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@I@Z
@@ -793,7 +782,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c27fd0 ?DisableBuffer@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c28070 ?IsBufferEnabled@?$StdAudioPatchBase@D@StdAudio@@UAE_NXZ
 // FUNCTION: SHH 0x10c28090 ?Length@?$StdAudioPatchBase@D@StdAudio@@UAEIXZ
-// STUB: SHH 0x10c280b0 ?Heartbeat@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@ABN@Z // Recover the typed buffer range, lock and processing loop.
+// FUNCTION: SHH 0x10c280b0 ?Heartbeat@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@ABN@Z
 // FUNCTION: SHH 0x10c283c0 ?Purge@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c283f0 ?ProcessEvent@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@PAUStdAudioEvent@2@@Z
 // FUNCTION: SHH 0x10c284d0 ?Detach@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@XZ

@@ -4,6 +4,8 @@
 #include "StdAudioProperty.h"
 #include "../../StdAudioMath.h"
 #include "../../StdAudioFilter.h"
+#include "../../StdAudioContext.h"
+#include "../../StdAudioPlug.h"
 #include <TXMLPropertyFormatter.hpp>
 namespace
 {
@@ -44,12 +46,14 @@ StdAudio::StdAudioGain::~StdAudioGain() // FUNCTION: SHH 0x10c3d140
 {
 }
 
-StdAudio::SA_ERROR StdAudio::StdAudioGain::PollControlPatches() // STUB: SHH 0x10c3d1b0
-{ // Control-patch polling still has unresolved receiver and stack-slot ordering.
+StdAudio::SA_ERROR StdAudio::StdAudioGain::PollControlPatches() // FUNCTION: SHH 0x10c3d1b0
+{
 	m_fVolumeEnd = m_fVolume + m_fRandomVolMod;
 	m_fVolumeStart = m_fVolumeEnd;
 	float fOriginalVolume = m_fVolume;
-	PollControlPatch(m_ppfVolume, m_fVolume);
+	if (PollControlPatch(m_ppfVolume, m_fVolume))
+	{
+	}
 	PollControlPatch(m_ppfVolumeMax, m_fVolumeMax);
 	PollControlPatch(m_ppfVolumeMin, m_fVolumeMin);
 	float fLastPause = m_fPause;
@@ -66,17 +70,6 @@ StdAudio::SA_ERROR StdAudio::StdAudioGain::PollControlPatches() // STUB: SHH 0x1
 	}
 	return SA_ERROR_OK;
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -113,8 +106,92 @@ StdAudio::SA_ERROR StdAudio::StdAudioGain::Detach() // FUNCTION: SHH 0x10c3d4d0
 
 }
 
-// StdAudio::SA_ERROR StdAudio::StdAudioGain::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // STUB: SHH 0x10c3d540
-// The StdAudioContext lookup requires the canonical THashMulti definition.
+StdAudio::SA_ERROR StdAudio::StdAudioGain::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // FUNCTION: SHH 0x10c3d540
+{
+	switch (pCurrentEvent->m_EventType)
+	{
+		SA_ERROR eResult;
+	case SA_EVENT_START:
+		m_fRandomVolMod = StdAudioMath::RandomFloat(m_fVolumeMax, m_fVolumeMin);
+		if (m_pPauseTrimmer)
+		{
+			if (IsError(m_pPauseTrimmer->LockTurn()))
+			{
+				STDAUDIO_DEBUG("Could not lock trimmer for start");
+				break;
+			}
+			m_pPauseTrimmer->Set(1.0f);
+			m_pPauseTrimmer->Unlock();
+		}
+		break;
+
+
+
+
+
+	case SA_EVENT_PAUSE:
+		if (!m_pPauseTrimmer)
+		{
+			m_pPauseTrimmer = new StdAudioTrimmer;
+			if (IsError(m_pPauseTrimmer->LockTurn()))
+			{
+				STDAUDIO_DEBUG("Could not lock trimmer for creation");
+			}
+			m_pPauseTrimmer->Attach();
+			m_pPauseTrimmer->m_bSerializeInContext = false;
+			InsertToPossessions(m_pPauseTrimmer->m_Id);
+			m_pPauseTrimmer->SetVelocity(0.002f);
+			m_pPauseTrimmer->SetInstantly(1.0f);
+
+			StdAudioGroup* pgInputPlugs = m_pContext->LockTurn<StdAudioGroup>(m_InputPlugs);
+			if (!IsError(pgInputPlugs))
+			{
+				pgInputPlugs->Unlock();
+				int idPausePlug = pgInputPlugs->Find("Pause");
+				if (!IsError(idPausePlug))
+				{
+					StdAudioPlug* pipPausePlug = m_pContext->LockTurn<StdAudioPlug>(idPausePlug);
+					if (!IsError(pipPausePlug))
+					{
+						pipPausePlug->Unlock();
+						StdAudioPlug* popPauseTrimmer = m_pPauseTrimmer->GetOutputPlug();
+						if (!IsError(popPauseTrimmer))
+						{
+							popPauseTrimmer->Unlock();
+							eResult = popPauseTrimmer->ConnectTo(pipPausePlug);
+							m_pPauseTrimmer->Attach();
+
+
+
+
+
+
+
+
+							if (IsError(eResult))
+							{
+								STDAUDIO_DEBUG("Cannot connect pause trimmer to gain");
+							}
+						}
+					}
+				}
+			}
+			m_pPauseTrimmer->Unlock();
+		}
+
+
+		if (IsError(m_pPauseTrimmer->LockTurn()))
+		{
+			STDAUDIO_DEBUG("Could not lock trimmer to begin gain slew");
+			break;
+		}
+		m_pPauseTrimmer->Set(0.0f);
+		m_pPauseTrimmer->Unlock();
+		m_pPauseTrimmer->Play();
+		break;
+	}
+	return StdAudioEffect::ProcessEvent(pCurrentEvent);
+}
 
 
 

@@ -2,6 +2,7 @@
 #define STDAUDIOMATH_H
 
 #include <math.h>
+#include "../Standard/StdMathInclude.h"
 
 namespace StdAudio
 {
@@ -36,10 +37,10 @@ inline float StdAudioMath::RandomFloat()
 	NextSeed();
 	return static_cast<float>(m_iSeed / -2147483648.0);
 }
-inline float StdAudioMath::RandomFloat(float fMin, float fMax) // STUB: SHH 0x10c3e9c0
-{ // The owner emits this inline only when its gain event caller is compiled.
-	const float maxF = fMax > fMin ? fMax : fMin;
-	const float minF = fMin > fMax ? fMax : fMin;
+inline float StdAudioMath::RandomFloat(float fMin, float fMax) // FUNCTION: SHH 0x10c3e9c0
+{
+	float maxF = MathMax(fMax, fMin);
+	float minF = MathMin(fMax, fMin);
 	NextSeed();
 	float temp = static_cast<float>(m_iSeed / 4294967296.0);
 	return (maxF - minF) * temp + minF;

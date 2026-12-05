@@ -279,7 +279,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreateOutputPlug() // FUNCTION: SHH 0
 
 }
 
-StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreateInputPatch() // STUB: SHH 0x10c49770
+StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreateInputPatch() // FUNCTION: SHH 0x10c49770
 {
 	StdAudioPatchFloat* ppfInput = CacheInputPatch<StdAudioPatchFloat>("Input");
 	if (ppfInput)

@@ -16,7 +16,7 @@ struct StdAudioPlug : public StdAudioItem
 	StdAudioPlug();
 	virtual ~StdAudioPlug() {}
 	virtual const char* XML_GetInstName() const;
-	static const char* XML_GetName();
+	static const char* XML_GetName() { return "StdAudioPlug"; }
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual int MoveToContext(StdAudioContext& context, THashMulti<int>& idHash);
 	int m_Process;
