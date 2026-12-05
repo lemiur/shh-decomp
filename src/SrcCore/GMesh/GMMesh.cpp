@@ -102,48 +102,48 @@ void TGMMesh::HandleStreamingUnload() // FUNCTION: SHH 0x10c06530
 
 
 
-int TAnimPlayStateEntry::AdvanceTime(float elapsed, bool looping) // STUB: SHH 0x10c06540 // Loop-boundary arithmetic and branch code generation still differ from retail.
+int TAnimPlayStateEntry::AdvanceTime(float elapsed, bool looping) // FUNCTION: SHH 0x10c06540
 {
-	int numLoops = 0;
+	int loopCount = 0;
 
-	float length = Length();
-	if (length <= 0.0)
+	float len = Length();
+	if (len <= 0.0)
 	{
 		m_time = m_startTime;
 		return 0;
 	}
 
-	float minTime = m_startTime;
-	float maxTime = m_endTime;
+	float timeMin = m_startTime;
+	float timeMax = m_endTime;
 
 	if (IsPlayingBackwards())
 	{
-		minTime = m_endTime;
-		maxTime = m_startTime;
+		timeMin = m_endTime;
+		timeMax = m_startTime;
 	}
 
 	m_time += elapsed;
 
 	if (looping)
 	{
-		while (m_time < minTime)
+		while (m_time < timeMin)
 		{
-			m_time += length;
-			--numLoops;
+			m_time += len;
+			--loopCount;
 		}
 
-		while (m_time > maxTime)
+		while (m_time > timeMax)
 		{
-			m_time -= length;
-			++numLoops;
+			m_time -= len;
+			++loopCount;
 		}
 	}
 	else
 	{
-		m_time = MClamp(m_time, minTime, maxTime);
+		m_time = MClamp(m_time, timeMin, timeMax);
 	}
 
-	return numLoops;
+	return loopCount;
 }
 
 
@@ -183,24 +183,24 @@ int TAnimPlayStateEntry::AdvanceTime(float elapsed, bool looping) // STUB: SHH 0
 
 
 
-
-
-
-
-
-
-void TGMMeshSpec::GetResourceLockName(TFileName& name) const // STUB: SHH 0x10c06740
+void TGMMeshSpec::GetResourceLockName(TFileName& name) const // FUNCTION: SHH 0x10c06740
 {
 	name.Clear();
 	const char* pPath = m_file.GetPath();
 	if (m_useMapDir)
 	{
-		if (StrNICmp(pPath, "Levels", StrLen("Levels")) != 0)
+		if (StrNICmp(pPath, "Levels", StrLen("Levels")) == 0)
+		{	// the path already starts in the levels folder
+		}
+		else
 			name.SetPath("Levels");
 	}
 	else
 	{
-		if (StrNICmp(pPath, "Meshes", StrLen("Meshes")) != 0)
+		if (StrNICmp(pPath, "Meshes", StrLen("Meshes")) == 0)
+		{	// the path already starts in the meshes folder
+		}
+		else
 			name.SetPath("Meshes");
 	}
 	name.ChildPath(m_file.GetPath());
@@ -772,14 +772,14 @@ void TGMMesh::TweenToAnimation(int slot, TResource<HavokAnimationAPI::THavokAnim
 
 
 
-void TGMMesh::UpdateSlotAnimTime(int slot, float ticks, bool isTweening, float tweenWeight, float elapsed) // STUB: SHH 0x10c08dd0
+void TGMMesh::UpdateSlotAnimTime(int slot, float ticks, bool isTweening, float tweenWeight, float elapsed) // FUNCTION: SHH 0x10c08dd0
 {
 	float length = m_simplePlayState.m_entry.Length();
-	float curTime = m_simplePlayState.m_entry.m_time;
-	elapsed = ticks * TTickTime::m_tickTime - curTime;
-	if (elapsed > length * 0.5)
+	float curAnimTime = m_simplePlayState.m_entry.m_time;
+	elapsed = ticks * TTickTime::m_tickTime - curAnimTime;
+	if (length * 0.5 < elapsed)
 		elapsed -= length;
-	else if (elapsed < length * -0.5)
+	else if (length * -0.5 > elapsed)
 		elapsed += length;
 	if (MAbs(elapsed) > 0.001f)
 		UpdatePlayStateEntry(m_simplePlayState.m_entry, elapsed, m_simplePlayState.m_bLooping, 1.0f);

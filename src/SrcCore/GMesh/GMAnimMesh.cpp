@@ -6,7 +6,7 @@
 #include "StdMem_Track.h"
 #include "GMAttachment.h"
 #include "StdAssert.h"
-
+#include "GMBoneGroup.h"
 TAnimPlayState& TAnimPlayState::operator=(const TAnimPlayState& in) // FUNCTION: SHH 0x10bed460
 {
 	m_numAnimations = in.m_numAnimations;
@@ -184,6 +184,64 @@ void TAnimSlot::OnMapUnload() // FUNCTION: SHH 0x10bed920 // Awaiting byte verif
 	}
 }
 
+void TAnimSlot::FadeOutPlayingAnims(float fadeLength, float speedmod) // FUNCTION: SHH 0x10bee840
+{
+	float fadeRate = 1.0 / fadeLength;
+	for (int i = 0; i < 32; ++i)
+	{
+		if (m_fadeOutBuffer.m_fadeEntries[i].IsActive())
+			m_fadeOutBuffer.m_fadeEntries[i].m_fadeRate = fadeRate;
+	}
+	m_stateTweenWeight = MathMax(m_stateTweenWeight, 0.01f);
+	float tweenFadeRate = m_stateTweenWeight * fadeRate;
+	for (int j = 0; j < m_playstate.m_numAnimations; ++j)
+	{
+		int index = m_fadeOutBuffer.FindLeastInfluentialIndex();
+		float influence = m_fadeOutBuffer.m_fadeEntries[index].m_fadeWeight * m_fadeOutBuffer.m_entries[index].m_weight;
+		if (m_playstate.m_entries[j].m_weight > MathMax(0.0f, influence))
+		{
+			m_fadeOutBuffer.m_entries[index] = m_playstate.m_entries[j];
+			m_fadeOutBuffer.m_fadeEntries[index].m_fadeRate = tweenFadeRate;
+			m_fadeOutBuffer.m_fadeEntries[index].m_fadeWeight = m_stateTweenWeight;
+			m_fadeOutBuffer.m_fadeEntries[index].m_looping = m_playstate.m_looping;
+			m_fadeOutBuffer.m_fadeEntries[index].m_speedMod = speedmod;
+			m_fadeOutBuffer.m_fadeEntries[index].m_firstFrame = true;
+		}
+	}
+	m_playstate.Reset();
+}
+
+void* TAnimSlot::CreateFullBoneGroupHND(int boneGroupId, const TGMAnimMesh* pMesh) // STUB: SHH 0x10beea90 // The first GetInstanceData temps sit one slot lower than retail ([ebp-104] stays unused).
+{
+	if (boneGroupId >= pMesh->m_pBoneGroups.Length())
+		return 0;
+	const TCBoneAnimTarget& target = pMesh->m_pBoneGroups.At(boneGroupId);
+	int numSkelBones = TAnimationAPI::Skel_GetBoneCount(pMesh->m_pSkeletonState->GetInstanceData());
+	TArray<int> boneIndices(numSkelBones);
+	for (int i = 0; i < numSkelBones; ++i)
+		boneIndices.At(i) = i;
+	TArray<float> boneWeights(numSkelBones, 1.0f);
+	return TAnimationAPI::Skel_DefineBoneGroup(pMesh->m_pSkeletonState->GetInstanceData(), boneIndices.Data(), boneWeights.Data());
+}
+
+void* TAnimSlot::CreatePartialBoneGroupHND(int boneGroupId, const TGMAnimMesh* pMesh) // STUB: SHH 0x10beebe0 // Retail reserves two more temp dwords before the second GetInstanceData chain (a declined inline callee).
+{
+	if (boneGroupId >= pMesh->m_pBoneGroups.Length())
+		return 0;
+	const TCBoneAnimTarget& target = pMesh->m_pBoneGroups.At(boneGroupId);
+	int numSkelBones = TAnimationAPI::Skel_GetBoneCount(pMesh->m_pSkeletonState->GetInstanceData());
+	TArray<int> boneIndices(target.m_nBones);
+	for (int i = 0; i < target.m_nBones; ++i)
+		boneIndices.At(i) = i;
+	TArray<float> boneWeights(target.m_nBones);
+	for (int j = 0; j < target.m_nBones; ++j)
+	{
+		if (target.m_bones[j] != -1)
+			boneWeights.At(j) = 1.0f;
+	}
+	return TAnimationAPI::Skel_DefineBoneGroup(pMesh->m_pSkeletonState->GetInstanceData(), boneIndices, boneWeights);
+}
+
 TGMAnimMesh::~TGMAnimMesh() // FUNCTION: SHH 0x10beef60
 {
 	delete m_pSkeletonState;
@@ -220,6 +278,26 @@ void TGMAnimMesh::AllocateSlots(int slot) // FUNCTION: SHH 0x10bef7d0
 		for (int i = previousLength, nSlots = m_slots.Length(); i < nSlots; ++i)
 		{
 			m_slots[i].m_active = false;
+		}
+	}
+}
+#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+
+void TGMAnimMesh::RegisterBoneGroup(int slot, const char* boneGroupName) // STUB: SHH 0x10bef880 // Matches once TIDString(const char*) is explicit: retail converts boneGroupName to TString implicitly.
+{
+	AllocateSlots(slot);
+	TAnimationAPI::AttachBoneGroup(TString(boneGroupName), GetSkelInst(), TString(m_pModel->GetName()));
+	TCBoneAnimTarget group;
+	if (TAnimationAPI::GetBoneGroupTCBoneAnimTarget(boneGroupName, GetSkelInst(), group))
+	{
+		switch (slot)
+		{
+		case CBG_PSD_DRIVERS:
+			m_PSDDriverBoneGroup = group;
+			break;
+		default:
+			m_pBoneGroups.At(slot) = group;
+			break;
 		}
 	}
 }
@@ -297,8 +375,34 @@ void TGMAnimMesh::InitAnimation(int slot, TResource<HavokAnimationAPI::THavokAni
 	animSlot.m_active = true;
 }
 
+void TGMAnimMesh::UpdateSkeletonStateAnimReps() // FUNCTION: SHH 0x10bf5480
+{
+	m_pSkeletonState->RemoveAllReps();
+	m_slots.At(0).m_tweenInOutWeight = 1.0f;
+	for (int i = 0; i < m_slots.Length(); ++i)
+	{
+		if (GetSlotState(i).m_active)
+			GetSlotState(i).AddAnimReps(m_pSkeletonState, m_bIsBlinking, m_bIsTalking);
+	}
+}
+
 void TGMAnimMesh::UpdateBoneGroupWeights() // FUNCTION: SHH 0x10bf5960
 {
+}
+
+bool TGMAnimMesh::SecIsPlaying(int slot, TResource<HavokAnimationAPI::THavokAnimData> anim) // FUNCTION: SHH 0x10bf5970
+{
+	if (slot >= m_slots.Length())
+		return false;
+	if (!GetSlotState(slot).m_active)
+		return false;
+	bool bPlaying = false;
+	for (int i = 0; i < GetSlotState(slot).GetPlayState().m_numAnimations; ++i)
+	{
+		if (!anim.IsPtrValid() || GetSlotState(slot).GetPlayState().m_entries[i].m_animation == anim)
+			return true;
+	}
+	return false;
 }
 
 void TGMAnimMesh::SetAnimTime(int slot, int animslot, float time) // FUNCTION: SHH 0x10bf5a60
@@ -333,6 +437,29 @@ void TGMAnimMesh::FacialAnimation_SetupHeadTracking(const char* SightJoint, cons
 		nRightShoulderIndex = TAnimationAPI::Skel_GetBoneIndex(m_pSkeletonState->GetInstanceData(), RightShoulderJoint);
 
 	m_facialAnimation.InitHeadTracking(m_pSkeletonState->GetInstanceData(), nSightIndex, nHeadIndex, nLeftShoulderIndex, nRightShoulderIndex);
+}
+
+void TGMAnimMesh::UpdateHead(float time, float weight, float timeOld, float weightOld, float trackTime, float trackWeight, float fProceduralTween, bool bIsImportant) // FUNCTION: SHH 0x10bf6ab0
+{
+	if (m_slots.Length() == 0)
+		return;
+	TAnimSlot& slot = m_slots.At(14);
+	slot.m_tweenInOutWeight = weight;
+	slot.m_stateTweenWeight = weight;
+	slot.m_stateIsTweening = false;
+	TAnimPlayState& playState = slot.m_playstate;
+	playState.m_entries[0].m_time = 0.0f;
+	playState.m_entries[0].m_weight = 1.0f;
+	playState.m_entries[0].m_additive = false;
+	playState.m_entries[1].m_time = timeOld;
+	playState.m_entries[1].m_weight = 0.0f;
+	playState.m_entries[1].m_additive = true;
+	playState.m_entries[2].m_time = trackTime;
+	playState.m_entries[2].m_weight = trackWeight;
+	playState.m_entries[2].m_additive = false;
+	float invTrackWeight = 1.0 - trackWeight;
+	MClamp(invTrackWeight, 0.0f, 1.0f); // the clamped value is not stored
+	playState.m_entries[0].m_weight = invTrackWeight;
 }
 
 // STUB: SHH 0x10bf9500 ??0TSkeletonState@TAnimationAPI@@QAE@XZ
