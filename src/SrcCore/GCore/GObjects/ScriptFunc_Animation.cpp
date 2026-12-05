@@ -67,20 +67,20 @@ short scripting::TScriptCharacter::GetIMSReturnSeq() // FUNCTION: SHH 0x105a1f60
 }
 
 
-// STUB: SHH 0x105a1f80 ?FacialAnimation_Setup@TScriptCharacter@scripting@@QAEXPBD0000@Z // The full TGameFacialAnimation declaration and inline accessors are required.
+void scripting::TScriptCharacter::FacialAnimation_Setup(const char* EyeBalls, const char* EyeBrows, const char* Eyes, const char* Mouth, const char* Head) // FUNCTION: SHH 0x105a1f80
+{
 
 
+	ASSERTMSG((IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->bDisablePrecache) || IStandard->base.pIF->pRes->IsDebugLockEnabled() || IStandard->base.pIF->pRes->IsPackMode() || IStandard->base.pIF->pRes->IsPreCaching(), "FacialAnimation_Setup must now be called in define_classinfo.");
+
+	m_classInfo->m_facialAnims[0] = EyeBalls;
+	m_classInfo->m_facialAnims[1] = EyeBrows;
+	m_classInfo->m_facialAnims[2] = Eyes;
+	m_classInfo->m_facialAnims[3] = Mouth;
+	m_classInfo->m_facialAnims[4] = Head;
 
 
-
-
-
-
-
-
-
-
-
+}
 
 void scripting::TScriptCharacter::FacialAnimation_SetupHeadTracking(const char* SightJoint, const char* HeadJoint, const char* LeftShoulder, const char* RightShoulder) // FUNCTION: SHH 0x105a20e0 // Pending comparison with the retail body.
 {
@@ -280,34 +280,34 @@ bool scripting::TScriptCharacter::L_Target_IsInRange(const TVector& targetPos, f
 	return false;
 }
 
-// STUB: SHH 0x105a2ce0 ?L_GetClosestHomingBone@TScriptCharacter@scripting@@QAEFPAUICharacter@@0AAM1@Z // The transition and target-selection logic still needs reconstruction.
+short scripting::TScriptCharacter::L_GetClosestHomingBone(ICharacter* pChar, ICharacter* pEnemy, float& closestDistHoriz, float& closestDeltaY) // FUNCTION: SHH 0x105a2ce0
+{
+	short bone = -1;
+
+	closestDistHoriz = FLT_MAX;
+	closestDeltaY = FLT_MAX;
 
 
+	for (int i = 0; i < pEnemy->pState->NumHomingBones(); i++)
+	{
+		short idx = pEnemy->pState->GetHomingBones().At(i);
+		TMatrix4 boneWorld;
 
+		if (pEnemy->GetBoneWorldMatrixByIndex(idx, boneWorld))
+		{
+			float boneDist = (boneWorld.rl - pChar->Mtx_GetPosition()).LengthHoriz();
 
+			if (boneDist < closestDistHoriz)
+			{
+				closestDistHoriz = boneDist;
+				closestDeltaY = pChar->Mtx_GetPosition().y - pEnemy->Mtx_GetPosition().y;
+				bone = idx;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bone;
+}
 
 int scripting::TScriptCharacter::GetNearestHomingBone(int target) // FUNCTION: SHH 0x105a2e20 // Verify locals and character lookup.
 {
@@ -1999,25 +1999,25 @@ bool scripting::TScriptCharacter::StopHoming() // FUNCTION: SHH 0x105a8070 // Ve
 	return true;
 }
 
-// STUB: SHH 0x105a80c0 ?AntiHoming@TScriptCharacter@scripting@@QAE_NM@Z // The transition and target-selection logic still needs reconstruction.
+bool scripting::TScriptCharacter::AntiHoming(float level) // FUNCTION: SHH 0x105a80c0
+{
 
 
 
+	if (level < 0.0f || level > 1.0f)
+	{
+		if (level > 1.0f)
+			level = 1.0f;
+		if (level < 0.0f)
+			level = 0.0f;
 
+		Warning(WARNING_Scripting, TString("AntiHoming needs to be set between 0 and 1. The value was clamped to this range."));
+	}
 
+	m_owner->m_antiHoming = level;
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 // STUB: SHH 0x105a8270 ?TeleportRelativeToTarget@TScriptCharacter@scripting@@QAEXHABUTVector@@@Z // The retail branch, member or helper accesses still need reconstruction.
@@ -3411,27 +3411,27 @@ const TVector& scripting::TScriptCharacter::GetBonePos(TIDString boneID) // STUB
 
 	return aimBone.rl;
 }
-// STUB: SHH 0x105ad260 ?GetBonePosByIndex@TScriptCharacter@scripting@@QAEABUTVector@@FH@Z // The retail branch, member or helper accesses still need reconstruction.
+const TVector& scripting::TScriptCharacter::GetBonePosByIndex(short boneIndex, int targetID) // FUNCTION: SHH 0x105ad260
+{
 
 
 
 
+	TMatrix4 boneWorld;
 
 
+	ASSERTMSG(targetID, "Trying to get a bone pos for an invalid target.");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (targetID > 0)
+	{
+		ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(targetID, false));
+		ASSERT(pTarget);
+		pTarget->GetBoneWorldMatrixByIndex(boneIndex, boneWorld);
+	}
+	else
+		m_owner->GetBoneWorldMatrixByIndex(boneIndex, boneWorld);
+	return boneWorld.rl;
+}
 TMatrix4 scripting::TScriptCharacter::GetBoneMat(TIDString boneID) // STUB: SHH 0x105ad3a0 // Open: retail consumes GetBoneIndex's bool as a condition whose body emits nothing (an empty if reproduces every byte, R17); the real body is unknown.
 {
 
@@ -3483,7 +3483,7 @@ void scripting::TScriptCharacter::AddHomingBone(TIDString boneID) // FUNCTION: S
 
 }
 
-void scripting::TScriptCharacter::RegisterBoneGroup(int slot, const char* boneGroup) // STUB: SHH 0x105ad650 // Pending comparison with the retail body.
+void scripting::TScriptCharacter::RegisterBoneGroup(int slot, const char* boneGroup) // FUNCTION: SHH 0x105ad650 // Pending comparison with the retail body.
 {
 
 
@@ -3494,7 +3494,7 @@ void scripting::TScriptCharacter::RegisterBoneGroup(int slot, const char* boneGr
 
 
 
-	ASSERTMSG((IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->bDisablePrecache) || IStandard->base.pIF->pRes->IsDebugLockEnabled() || IStandard->base.pIF->pRes->IsPackMode() || IStandard->base.pIF->pRes->IsPreCaching(), TErrorString("RegisterBoneGroups must now be done in define_classinfo"));
+	ASSERTMSG((IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->bDisablePrecache) || IStandard->base.pIF->pRes->IsDebugLockEnabled() || IStandard->base.pIF->pRes->IsPackMode() || IStandard->base.pIF->pRes->IsPreCaching(), "RegisterBoneGroups must now be done in define_classinfo");
 	m_classInfo->m_boneGroups.Add(TScriptCharacterInfo::TBoneGroup(slot, boneGroup));
 }
 

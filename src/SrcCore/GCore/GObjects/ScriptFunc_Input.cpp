@@ -588,21 +588,49 @@ void scripting::TScriptCharacter::UpdateInput(int backticks) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x105be2e0 ?CalculateInput@TScriptCharacter@scripting@@QAEXH@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::CalculateInput(int backticks) // FUNCTION: SHH 0x105be2e0
+{
+	ICharacter* pCharacter = m_owner;
+	TAI* pAI = pCharacter->GetAI();
+	if (!pCharacter->IsAIControlled())
+	{
+		pAI = NULL;
+	}
 
+	TCharScriptData* pScriptData = pCharacter->pScriptData;
+	TCharState* pCharState = pCharacter->pState;
 
 
 
 
+	ReplicatedControls last = replicatedControls;
 
 
 
+	replicatedControls.uc = false;
+	replicatedControls.dc = false;
+	replicatedControls.rc = false;
+	replicatedControls.lc = false;
 
 
+	replicatedControls.ctrlX = 0.0f;
+	replicatedControls.ctrlZ = 0.0f;
+	replicatedControls.ctrlSpeed = 0.0f;
+	replicatedControls.ctrlAngle = 0.0f;
 
+	replicatedControls.ctrlCameraX = 0.0f;
+	replicatedControls.ctrlCameraY = 0.0f;
+	replicatedControls.ctrlCameraSpeed = 0.0f;
+	replicatedControls.ctrlCameraAngle = 0.0f;
 
+	if ((!pCharacter->GetAI() || !pCharacter->GetAI()->ExecutingGoto(NULL)) && pScriptData->lCommandLockCount)
+	{
+		return;
+	}
 
 
+	if (pAI)
+	{
 
 
 
@@ -623,10 +651,21 @@ void scripting::TScriptCharacter::UpdateInput(int backticks) // FUNCTION: SHH 0x
 
 
 
+		replicatedControls.ctrlX = pAI->ControlX();
+		replicatedControls.ctrlZ = pAI->ControlZ();
 
+		replicatedControls.ctrlCameraX = pAI->RightStickX();
+		replicatedControls.ctrlCameraY = pAI->RightStickZ();
 
+		replicatedControls.uc = pAI->IsButton(0);
+		replicatedControls.dc = pAI->IsButton(1);
+		replicatedControls.rc = pAI->IsButton(3);
+		replicatedControls.lc = pAI->IsButton(2);
+	}
 
 
+	else
+	{
 
 
 
@@ -640,183 +679,144 @@ void scripting::TScriptCharacter::UpdateInput(int backticks) // FUNCTION: SHH 0x
 
 
 
+		TCommandManager* pComMan = static_cast<TCommandManager*>(TCommandManager::GetSingleton());
+		unsigned char InputStream = pCharacter->inputId;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		const TCommandState& ComUp = pComMan->GetCommandState(InputStream, 0, true, backticks); // commands 0-3, 0x13, 0x14 and 0xb: the ids are not named in the evidence
+		const TCommandState& ComDown = pComMan->GetCommandState(InputStream, 1, true, backticks);
+		const TCommandState& ComRight = pComMan->GetCommandState(InputStream, 3, true, backticks);
+		const TCommandState& ComLeft = pComMan->GetCommandState(InputStream, 2, true, backticks);
+		const TCommandState& CameraX = pComMan->GetCommandState(InputStream, 0x13, true, backticks);
+		const TCommandState& CameraY = pComMan->GetCommandState(InputStream, 0x14, true, backticks);
+		const TCommandState& ComWalk = pComMan->GetCommandState(InputStream, 0xb, true, backticks);
+		replicatedControls.ctrlCameraX = CameraX.m_Info.m_value;
+		replicatedControls.ctrlCameraY = CameraY.m_Info.m_value;
+
+		replicatedControls.uc = ComUp.m_Info.m_on != 0;
+		replicatedControls.dc = ComDown.m_Info.m_on != 0;
+		replicatedControls.rc = ComRight.m_Info.m_on != 0;
+		replicatedControls.lc = ComLeft.m_Info.m_on != 0;
+
+		if (replicatedControls.uc)
+		{
+			replicatedControls.ctrlZ += ComUp.m_Info.m_value;
+		}
+		else if (replicatedControls.dc)
+		{
+
+			if (ComLeft.m_Info.m_value > 0.0f)
+			{
+				replicatedControls.ctrlZ += -ComDown.m_Info.m_value;
+			}
+			else
+			{
+				replicatedControls.ctrlZ += ComDown.m_Info.m_value;
+			}
+		}
+
+		if (replicatedControls.rc)
+		{
+			replicatedControls.ctrlX += ComRight.m_Info.m_value;
+		}
+		else if (replicatedControls.lc)
+		{
+
+			if (ComLeft.m_Info.m_value > 0.0f)
+			{
+				replicatedControls.ctrlX += -ComLeft.m_Info.m_value;
+			}
+			else
+			{
+				replicatedControls.ctrlX += ComLeft.m_Info.m_value;
+			}
+		}
+
+		if (ComWalk.m_Info.m_on)
+		{
+			replicatedControls.ctrlX *= 0.5f;
+			replicatedControls.ctrlZ *= 0.5f;
+		}
+	}
+
+
+
+	if (MAbs(replicatedControls.ctrlX) > 0.000001f || MAbs(replicatedControls.ctrlZ) > 0.000001f)
+	{
+		replicatedControls.ctrlSpeed = MathMin(1.0f, MSqrt(replicatedControls.ctrlX * replicatedControls.ctrlX + replicatedControls.ctrlZ * replicatedControls.ctrlZ));
+
+		TVector Facing;
+		if (pScriptData->m_bUsingCharacterRelativeControls)
+		{
+			Matrix3Transform(&Facing, &pScriptData->inverse_charMatrix, &pScriptData->charMatrix.rz);
+		}
+		else
+		{
+			Matrix3Transform(&Facing, &pScriptData->inverse_omniMatrix, &pScriptData->charMatrix.rz);
+		}
+
+
+		Facing.y = 0.0f;
+		Facing.Normalize();
+
+		TVector InputVector(replicatedControls.ctrlX, 0.0f, replicatedControls.ctrlZ);
+		InputVector *= 1.0f / replicatedControls.ctrlSpeed;
+		float dot = InputVector ^ Facing;
+		replicatedControls.ctrlAngle = MACos(dot);
+		if (!MValidFloat(replicatedControls.ctrlAngle))
+		{
+			replicatedControls.ctrlAngle = 0.0f;
+		}
+		TVector Normal = InputVector % Facing;
+
+		if (Normal.y > 0.0f)
+			replicatedControls.ctrlAngle = -replicatedControls.ctrlAngle;
+
+		replicatedControls.ctrlAngle *= 57.29578f;
+	}
+
+	replicatedControls.ctrlAveSpeed = replicatedControls.ctrlAveSpeed * 0.75f + replicatedControls.ctrlSpeed * 0.25f;
+
+	if (replicatedControls.ctrlAveSpeed < 0.01f)
+		replicatedControls.ctrlAveSpeed = 0.0f;
+	dpad = replicatedControls.uc || replicatedControls.dc || replicatedControls.rc || replicatedControls.lc;
+
+
+	if ((!pAI && MAbs(replicatedControls.ctrlCameraX) > 0.0f) || MAbs(replicatedControls.ctrlCameraY) > 0.0f)
+	{
+		replicatedControls.ctrlCameraSpeed = MathMin(1.0f, MSqrt(replicatedControls.ctrlCameraX * replicatedControls.ctrlCameraX + replicatedControls.ctrlCameraY * replicatedControls.ctrlCameraY));
+
+		TVector CamFacing;
+		if (pScriptData->m_bUsingCharacterRelativeControls)
+		{
+			Matrix3Transform(&CamFacing, &pScriptData->inverse_charMatrix, &pScriptData->charMatrix.rz);
+		}
+		else
+		{
+			Matrix3Transform(&CamFacing, &pScriptData->inverse_omniMatrix, &pScriptData->charMatrix.rz);
+		}
+
+		TVector CamInputVector(replicatedControls.ctrlCameraX, 0.0f, replicatedControls.ctrlCameraY);
+		CamInputVector *= 1.0f / replicatedControls.ctrlCameraSpeed;
+
+
+
+
+
+		if (!pScriptData->m_bUsingCharacterRelativeControls && MAbs(CamFacing.y) > 0.01f)
+		{
+			CamFacing.y = 0.0f;
+			CamFacing.Normalize();
+		}
+		float camDot = CamInputVector ^ CamFacing;
+		replicatedControls.ctrlCameraAngle = MACos(camDot);
+		TVector CamNormal = CamInputVector % CamFacing;
+
+		if (CamNormal.y > 0.0f)
+			replicatedControls.ctrlCameraAngle = -replicatedControls.ctrlCameraAngle;
+
+		replicatedControls.ctrlCameraAngle *= 57.29578f;
+	}
+}
 
 
 float scripting::TScriptCharacter::grCtrl_X(int backtick) // FUNCTION: SHH 0x105bf210
