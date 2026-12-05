@@ -1,5 +1,7 @@
 // include: c:\slayer\PC
+// include: c:\slayer\pc\slayer\stdglobal
 #include <Slayer\standard\TPropertySystem.h>
+#include <StdGlobalResource.h>
 #include <limits.h>
 #include "../../Slayer/StdGlobal/StdGlobalMovieSubtitles.h"
 #include "StdDynArray.hpp"
@@ -712,8 +714,6 @@ void IMovieTrigger::SlayEd_Init() // FUNCTION: SHH 0x103760f0
 
 
 
-
-
 void IMovieTrigger::Prop_Serialize() // FUNCTION: SHH 0x10376220
 {
 	ITrigger::Prop_Serialize();
@@ -759,6 +759,157 @@ const char* IMovieTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10376ac
 {
 	return "movieplayer";
 }
+
+#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
+#include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Texture.h"
+#include "GObjects/IMessenger.h"
+#include "GObjects/TInstRenderData.h"
+
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+
+void TMovieMesh::SlayEd_QueryDrawInfo() // STUB: SHH 0x10373a60
+{
+	m_dMeshNameList.Clear();
+	if (m_pMesh)
+	{
+		TGMMeshSpec* pMeshSpec = 0;
+		TGMMesh* pMesh = 0;
+		TRndModel* pRndModel = 0;
+		m_pMesh->Mesh_Get(pMeshSpec, pMesh);
+		if (pMeshSpec)
+		{
+			pRndModel = (TRndModel*)IEngine()->Res()->Lock(pMeshSpec->m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, 0);
+		}
+		if (pRndModel)
+		{
+			for (int i = 0, n = pRndModel->GetNumMeshes(); i < n; ++i)
+			{
+				TRndMeshStatic* pSub = pRndModel->GetMesh(i);
+				m_dMeshNameList.Add(pSub->GetName());
+			}
+			IEngine()->Res()->Unlock(pRndModel);
+		}
+	}
+	if (m_dMeshNameList.IsEmpty())
+		m_dMeshNameList.Add("None");
+}
+
+void IMovieTrigger::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: SHH 0x10374a00
+{
+	if (pMessage->m_tag == TIDStringLiteral("PlayMovie"))
+	{
+		PlayMovie();
+	}
+	else if (pMessage->m_tag == TIDStringLiteral("StopMovie"))
+	{
+		StopMovie();
+		if (m_pTriggerWhenFinished)
+			GlobalSendTrigger(m_pTriggerWhenFinished, false, 0, false, 0, false);
+		SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+	}
+	else if (pMessage->m_tag == TIDStringLiteral("PauseMovie"))
+	{
+		PauseMovie();
+	}
+	else if (pMessage->m_tag == TIDStringLiteral("ResumeMovie"))
+	{
+		ResumeMovie();
+	}
+}
+
+bool IMovieTrigger::SetupMeshList() // FUNCTION: SHH 0x10375760
+{
+	for (int i = 0, len = m_dMovieMeshList.Length(); i < len; ++i)
+	{
+		if (!m_dMovieMeshList[i].Setup())
+		{
+			if (m_dMovieMeshList[i].m_pMesh && m_dMovieMeshList[i].m_SceneMeshName.Length())
+			{
+				Warning(WARNING_LevelDesign, TString("IMovieTrigger %d has both a linked object and a sector name, this is a faulty setup.", GetID()));
+				return false;
+			}
+			if (!m_dMovieMeshList[i].m_dSubMesh.Length())
+			{
+				Warning(WARNING_LevelDesign, TString("IMovieTrigger %d has a faulty setup."));
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+void IMovieTrigger::PlayMovie() // FUNCTION: SHH 0x10375a80
+{
+	m_stoppedOnce = false;
+	if (!IsMovieLoaded())
+		LoadMovie();
+	if (!IsMovieLoaded())
+		return;
+	if (!IsFullScreen() && !SetupMeshList())
+		return;
+	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+	m_pMovieInterface->Loop(m_bLooping);
+	if (m_firstFrame != 1)
+		m_pMovieInterface->Seek((unsigned int)m_firstFrame);
+	if (IsFullScreen() && !m_bSceneStateChanged)
+	{
+		TRndScene::DisableAllActiveLists();
+		TRndScene::SetActive(TRndScene::Get3DDebugList(), true);
+		TRndScene::SetActive(TRndScene::Get2DDebugList(), true);
+		TRndScene::SetActive(TRndScene::GetDefaultUI2DListID(), true);
+		TRndScene::SetActive(TRndScene::GetDefaultUI3DListID(), true);
+		TRndScene::SetActive(TRndScene::GetDefaultUI2DPost3DListID(), true);
+		m_bSceneStateChanged = true;
+		TGO::OverrideFreezeState(true, false, false, false);
+	}
+	m_elapsedTime = 0.0f;
+	m_currentSubtitle = 0;
+	m_dSubtitleLines.Clear();
+	if (IStandard->base.pIF->pMovieSubtitleManager)
+		IStandard->base.pIF->pMovieSubtitleManager->Query(*m_movieName, m_dSubtitleLines);
+	m_pMovieInterface->SetVolumeAllTracks(IStandard->base.pIF->pDynamicParams->soundVolumeFX);
+	m_pMovieInterface->Play();
+}
+
+void IMovieTrigger::UpdateMeshListFromMovie() // FUNCTION: SHH 0x10375f30
+{
+	if (!IsMovieLoaded())
+		return;
+	if (IsFullScreen())
+		return;
+	m_pMovieTexture.SetPtr(m_pMovieInterface->GetCurrentFrame());
+	for (int i = 0, len = m_dMovieMeshList.Length(); i < len; ++i)
+	{
+		for (int j = 0, subLen = m_dMovieMeshList[i].m_dSubMesh.Length(); j < subLen; ++j)
+		{
+			TResource<TRndMaterial> mat;
+			m_dMovieMeshList[i].m_dSubMesh[j]->VisualHint_Texture(m_pMovieTexture, mat, m_dMovieMeshList[i].m_textureIndex, false);
+		}
+	}
+}
+
+void IMovieTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10376730
+{
+	ITrigger::SlayEd_QueryDrawInfo(dList);
+	for (int i = 0, len = m_dMovieMeshList.Length(); i < len; ++i)
+		m_dMovieMeshList[i].SlayEd_QueryDrawInfo();
+	if (m_pTriggerWhenFinished)
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenFinished, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+	for (int i = 0, len = m_dMovieMeshList.Length(); i < len; ++i)
+	{
+		if (m_dMovieMeshList[i].m_pMesh)
+			dList.Add(new TInstRenderDataLink(this, m_dMovieMeshList[i].m_pMesh, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+	}
+}
+
+// FUNCTION: SHH 0x10377960 ??0TRndVisualHintP_Texture@@QAE@AAU?$TResource@UTRndTexture@@@@I_N@Z
+// FUNCTION: SHH 0x10377a60 ?Duplicate@TRndVisualHintP_Texture@@MAEPAUTRndVisualHint@@XZ
+// FUNCTION: SHH 0x10377b10 ??_GTRndVisualHintP_Texture@@UAEPAXI@Z
+// FUNCTION: SHH 0x10377b60 ??3TRndVisualHintT_Texture@@SAXPAX@Z
+// FUNCTION: SHH 0x10377b70 ?Duplicate@TRndVisualHintT_Texture@@MAEPAUTRndVisualHint@@XZ
+// FUNCTION: SHH 0x10377c30 ??_ETRndVisualHintT_Texture@@UAEPAXI@Z
+// FUNCTION: SHH 0x10377c70 ?Allocate@?$TResource@UTRndTexture@@@@QAE_NPAUTRndTexture@@W4RESOURCETYPE@@@Z
 
 // FUNCTION: SHH 0x10377740 ?WaitTriggerDelayEnded@ITrigger@@UAEXXZ
 // FUNCTION: SHH 0x10377750 ?GetTypeInfo@IMovieTrigger@@UBE?AUTTypeInfoPrim@@XZ
