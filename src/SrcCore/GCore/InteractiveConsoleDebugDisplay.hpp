@@ -405,15 +405,15 @@ inline int TI_C_D_D_Element::GetMaxNumberOfLines() // STUB: SHH 0x10235080
 
 
 
-
-
-
-
-
-
-
-
-
+inline void TI_C_D_D_ElementEdit::AddField(TI_C_D_D_Field* field) // STUB: SHH 0x1011c170
+{
+	if (m_dUserFields.Length() == 0)
+	{
+		field->GetFieldToString(m_editText);
+	}
+	field->AddToGroup();
+	m_dUserFields.Add(field);
+}
 
 
 
