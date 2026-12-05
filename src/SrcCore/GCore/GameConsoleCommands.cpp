@@ -33,12 +33,12 @@
 #include "IPoint.h"
 #include "InstanceManager.h"
 #include "IStreamedCinematicManager.h"
+#include "IRumbleRecorder.h"
 
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-
 
 
 
@@ -671,56 +671,56 @@ bool TConsoleCommandBugload::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 
 
 
+bool TConsoleCommandRumble::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014b360
+{
+	ICharacter* pPlayer = gGame->GetPrimaryCharacter();
+	if (!pPlayer)
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (dArgs.Length() == 3 && StrICmp(*dArgs[1], "record") == 0)
+	{
+		static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->StartRecording(pPlayer->QueryInputStreamId(), *dArgs[2]);
+		return true;
+	}
+	if (dArgs.Length() == 2 && StrICmp(*dArgs[1], "log") == 0)
+	{
+		static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->LogData();
+		return true;
+	}
+	if (dArgs.Length() == 2 && StrICmp(*dArgs[1], "quit") == 0)
+	{
+		static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->Quit();
+		return true;
+	}
+	if (dArgs.Length() == 2 && StrICmp(*dArgs[1], "stop") == 0)
+	{
+		static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->StopRecording();
+		return true;
+	}
+	if (dArgs.Length() == 3 && StrICmp(*dArgs[1], "resolution") == 0)
+	{
+		static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->SetResolution(dArgs[2].ToFloat());
+		return true;
+	}
+	if (StrICmp(*dArgs[1], "test") == 0)
+	{
+		if (dArgs.Length() == 3)
+			static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->SetTestString(*dArgs[2]);
+		else
+			static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->SetTestString(NULL);
+		return true;
+	}
+	if ((dArgs.Length() == 3 || dArgs.Length() == 4) && StrICmp(*dArgs[1], "play") == 0)
+	{
+		// The original parses the play time and then passes 0 for it.
+		float time = 0.0f;
+		if (dArgs.Length() == 4)
+			time = dArgs[3].ToFloat();
+		static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->PlayRumble(pPlayer->QueryInputStreamId(), *dArgs[2], 0.0f, 0.0f, 0.0f, false, 0, 0.0f);
+		return true;
+	}
+	return false;
+}
 
 
 
@@ -755,41 +755,41 @@ bool TConsoleCommandRumbleScale::Execute(const TArray<TString>& dArgs) // FUNCTI
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TConsoleCommandDelete::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014b880
+{
+	if (dArgs.Length() >= 2)
+	{
+		TScriptDef* pDef = TInstanceManager::FindScriptDef(*dArgs[1]);
+		if (!pDef)
+			pDef = TInstanceManager::FindScriptDef(*TString("i%s", *dArgs[1]));
+		if (pDef)
+		{
+			TArray<IObject*> dList;
+			TGO::List_GetAllObjects(dList);
+			int count = 0;
+			for (int i = 0; i < dList.Length(); i++)
+			{
+				if (dList[i]->IsTypeOf(pDef->GetTypeInfo()))
+				{
+					count++;
+					TGO::Object_DestroyDelayed(dList[i], 0.25f, TGDamage());
+				}
+			}
+			IStandard->base.pIF->lpConsole->printf(TString("Total %s deleted: %i:", *dArgs[1], count));
+			return true;
+		}
+		else
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("Can't find type %s:", *dArgs[1]));
+			return false;
+		}
+	}
+	else
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Must enter 'delete itype'"));
+		return false;
+	}
+}
 
 
 

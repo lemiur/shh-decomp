@@ -101,7 +101,7 @@ struct TNetworkInfo
 }; // sizeof 0x10
 
 struct TGDamage {
-	TGDamage() // gotypes.h:87
+	TGDamage() // gotypes.h:87 // FUNCTION: SHH 0x10158640
 	{
 		pObject = 0;
 		pObjectAttacker = 0;
