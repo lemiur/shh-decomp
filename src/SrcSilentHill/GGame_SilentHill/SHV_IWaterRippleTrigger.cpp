@@ -1,3 +1,5 @@
+#include <standard\TPropertySystem.h>
+// include: c:\slayer\PC\Slayer
 #include "SHV_IWaterRippleTrigger.h"
 #include "TProperty.h"
 #include "StdDynArray.hpp"
@@ -18,6 +20,11 @@
 #include "GO.h"
 #include "../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "TInstRenderData.h"
+#include "IMesh.h"
+#include "../../SrcCore/GMesh/GMMesh.h"
+#include "../../Slayer/Engine/eGraphics/Scene/rndWorld.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndSector.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 struct TWaterRippleParticleData;
 struct TRTTI;
 
@@ -497,6 +504,100 @@ void IWaterRippleTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) 
 	pBox->m_nFilter = (ERenderFilter)5;
 	dList.Add(pBox);
 }
+
+void IWaterRippleTrigger::UpdateActiveCharacterList() // STUB: SHH 0x10e3dba0
+{
+	int count = m_dActiveCharacterList.Length();
+	for (int i = count - 1; i > -1; --i)
+	{
+		if (!m_dActiveCharacterList[i].m_pCharacter)
+		{
+			m_dActiveCharacterList.Remove(i);
+			continue;
+		}
+		TVector pos = m_dActiveCharacterList[i].m_pCharacter->Mtx_GetPosition();
+		if ((m_dActiveCharacterList[i].m_lastLocation - pos).LengthSquared() > 10.0)
+		{
+			TFXHandle* pFX = GetCharacterFXHandle(m_dActiveCharacterList[i].m_pCharacter);
+			if (pFX)
+			{
+				TVector fxPos = pos;
+				fxPos.y = (float)(fxPos.y + m_dimensions.y);
+				pFX->ProcEvent(TFXEvent((EParticleEventMsg)4));
+				pFX->SetPosition(fxPos);
+			}
+		}
+		m_dActiveCharacterList[i].m_lastLocation = pos;
+	}
+}
+
+TResource<TRndModel> IWaterRippleTrigger::GetModel() // FUNCTION: SHH 0x10e3e9f0
+{
+	if (m_pWaterMesh)
+		return m_pWaterMesh->Mesh()->m_pModel;
+	if (m_SceneMeshName.Length() && TRndWorld::GetWorld().IsPtrValid())
+	{
+		int colonPos = m_SceneMeshName.FindNext(":", 0, false);
+		TString sectorName = m_SceneMeshName.Mid(0, colonPos);
+		TString meshName = m_SceneMeshName.Mid(colonPos + 1, m_SceneMeshName.Length() - colonPos - 1);
+		TResource<TRndModel> pRndModel;
+		TResource<TRndSector> pSector = TRndWorld::GetWorld()->GetSectorByName(TIDString(sectorName));
+		if (pSector.IsPtrValid())
+		{
+			unsigned short meshIndex;
+			for (int i = 0, numModels = pSector->GetModelCount(); i < numModels; ++i)
+			{
+				pRndModel = pSector->GetModel(i);
+				if (!pRndModel.IsPtrValid())
+					continue;
+				if (pRndModel->GetMesh(TIDString(meshName), meshIndex))
+					return pRndModel;
+			}
+		}
+	}
+	return TResource<TRndModel>::Null;
+}
+
+void IWaterRippleTrigger::Prop_Serialize() // STUB: SHH 0x10e3f510
+{
+	ITrigger::Prop_Serialize();
+	TScriptDef* pDef = GetClassScriptDef();
+	TProperty* pProperty = 0;
+	m_sound.Prop_Serialize(pDef, 0);
+	pProperty = pDef->Prop_AddDrpIDStr("Projectile Splash Effect", m_projectileParticleEffectName, 0, IFXHandleManager::GetStringTable()->GetIDList());
+	pProperty->SetHelpText("This refers to a group with the IDS_FX key in the fx_strings file.");
+	pProperty->nSlayEdPropType = 3;
+	pProperty = pDef->Prop_AddDrpIDStr("Character Splash Effect", m_characterParticleEffectName, 0, IFXHandleManager::GetStringTable()->GetIDList());
+	pProperty->SetHelpText("This refers to a group with the IDS_FX key in the fx_strings file.");
+	pProperty->nSlayEdPropType = 3;
+	pProperty = pDef->Prop_AddGrpList_("Override Character Splash Effect", m_dParticleEffectList, 256, 0, __FILE__, __LINE__);
+	pProperty->SetHelpText("This allows specific characters to use different splash particle effects.");
+	pProperty = pDef->Prop_AddInstPtr<IMesh>("Water Mesh", m_pWaterMesh, 0);
+	pProperty->nSlayEdPropType = 2;
+	pProperty->SetHelpText("The water mesh prop this should affect");
+	pProperty = pDef->Prop_AddComp("Scene Mesh", m_SceneMeshName, 0, esctModel);
+	pProperty->nSlayEdPropType = 2;
+	pProperty->SetHelpText("The name of the mesh in a scene file that this should affect.");
+	pProperty = pDef->Prop_AddFlt("Width Modifier", m_widthModifier, 0, 0.1f, 50.0f);
+	pProperty->SetHelpText("A Modifier to adjust the width at which waves are generated.");
+	pProperty = pDef->Prop_AddFlt("Frequency Modifier", m_frequenceyModifier, 0, 0.1f, 20.0f);
+	pProperty->SetHelpText("A Modifier to adjust the frequency at which waves are generated.");
+	pProperty = pDef->Prop_AddFlt("Magnitude Modifier", m_magnitudeModifier, 0, 0.1f, 2.0f);
+	pProperty->SetHelpText("A Modifier to adjust the magnitude at which waves are generated.");
+	pProperty = pDef->Prop_AddFlt("Width", m_dimensions.x, 0, 0.1f, 1e38f);
+	pProperty->nSlayEdPropType = 2;
+	pProperty->SetHelpText("The width of the water.");
+	pProperty = pDef->Prop_AddFlt("Height", m_dimensions.y, 0, 0.1f, 1e38f);
+	pProperty->nSlayEdPropType = 2;
+	pProperty->SetHelpText("The height of the water.");
+	pProperty = pDef->Prop_AddFlt("Depth", m_dimensions.z, 0, 0.1f, 1e38f);
+	pProperty->nSlayEdPropType = 2;
+	pProperty->SetHelpText("The depth of the water.");
+	pProperty = pDef->Prop_AddIDStr("Reflection Plane Name", m_ReflectionPlaneName, 0);
+	pProperty->SetHelpText("The name of a reflection plane from the level that should be dynamically updated to match the prop this trigger affects.");
+}
+
+// FUNCTION: SHH 0x10e41e90 ??$Prop_AddGrpList__@UTWaterRippleParticleData@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTWaterRippleParticleData@@@@FG0H@Z
 
 // FUNCTION: SHH 0x10e40ce0 ??0Splat@TRndTextureProcedure_DynamicWater@@QAE@XZ
 // Compiler-generated in this object:
