@@ -3094,7 +3094,7 @@ void TDialogueEngine::GetExpressionData(const char* name, unsigned char& eyebrow
 
 
 
-const char* L_FindPhonemeMatch(TResource<TPackFile>& pPackFile, const char* pSpeakerName, int& index) // STUB: SHH 0x1012d530 // Retail reserves 20 more frame bytes (0x34 against 0x20); the extra space is not yet explained.
+const char* L_FindPhonemeMatch(TResource<TPackFile>& pPackFile, const char* pSpeakerName, int& index) // FUNCTION: SHH 0x1012d530
 {
 	if (pPackFile.IsPtrValid())
 	{
