@@ -46,40 +46,40 @@ void char_script_AxeHead::AddStates() // FUNCTION: SHH 0x1098fc50
 	TScriptState_axehead_stalk<char_script_AxeHead>* new_state_axehead_stalk = new TScriptState_axehead_stalk<char_script_AxeHead>(this); AddState(new_state_axehead_stalk);
 	TScriptState_nightmare_death<char_script_AxeHead>* new_state_nightmare_death = new TScriptState_nightmare_death<char_script_AxeHead>(this); AddState(new_state_nightmare_death);
 }
-void char_script_AxeHead::InitCollision() // STUB: SHH 0x1098ff50
+void char_script_AxeHead::InitCollision() // FUNCTION: SHH 0x1098ff50
 {
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead);
+	m_capsule_Dbind_hips = DefineCollisionCapsule("Dbind_hips", 0x8000);
 
 
-	// statement
-	// statement
-	// statement
+	m_capsule_Dbind_rightupleg = DefineCollisionCapsule("Dbind_rightupleg", 0x10000);
+	m_capsule_Dbind_rightleg = DefineCollisionCapsule("Dbind_rightleg", 0x20000);
+	m_capsule_Dbind_rightfoot = DefineCollisionCapsule("Dbind_rightfoot", 0x40000);
 
 
-	// statement
+	m_capsule_Dbind_leftupleg = DefineCollisionCapsule("Dbind_leftupleg", 0x100000);
+	m_capsule_Dbind_leftleg = DefineCollisionCapsule("Dbind_leftleg", 0x200000);
+	m_capsule_Dbind_leftfoot = DefineCollisionCapsule("Dbind_leftfoot", 0x400000);
 
 
-	// statement
-
-	// statement
-	// statement
+	m_capsule_Dbind_spine3 = DefineCollisionCapsule("Dbind_spine3", 0xf000);
 
 
-	// statement
-	// statement
-	// statement
+	m_capsule_Dbind_head = DefineCollisionCapsule("Dbind_head", 0x1000);
+
+	m_capsule_Dbind_leftaxe2 = DefineCollisionCapsule("Dbind_leftaxe2", 0x5000);
+	m_capsule_Dbind_rightaxe2 = DefineCollisionCapsule("Dbind_rightaxe2", 0x3000);
 
 
-	// statement
-	// statement
-	// statement
-	// statement
+	m_capsule_Dbind_leftarm = DefineCollisionCapsule("Dbind_leftarm", 0x20000000);
+	m_capsule_Dbind_leftforearm = DefineCollisionCapsule("Dbind_leftforearm", 0x10000000);
+	m_capsule_Dbind_lefthand = DefineCollisionCapsule("Dbind_lefthand", 0x40000000);
+
+
+	m_capsule_Dbind_rightarm = DefineCollisionCapsule("Dbind_rightarm", 0x2000000);
+	m_capsule_Dbind_rightforearm = DefineCollisionCapsule("Dbind_rightforearm", 0x1000000);
+	m_capsule_Dbind_rightforearm1 = DefineCollisionCapsule("Dbind_rightforearm1", 0x1000000);
+	m_capsule_Dbind_righthand = DefineCollisionCapsule("Dbind_righthand", 0x4000000);
 
 }
 void char_script_AxeHead::PreCache() // FUNCTION: SHH 0x10990150
@@ -90,127 +90,128 @@ void char_script_AxeHead::PreCache() // FUNCTION: SHH 0x10990150
 	c.SoundPreCache("axehead_breath_long1");
 	c.FX_PreCache(TIDStringLiteral("IDS_FX_AXEHEADSMASH"));
 }
-void char_script_AxeHead::InitScript() // STUB: SHH 0x109901f0
+void char_script_AxeHead::InitScript() // FUNCTION: SHH 0x109901f0
 {
-	// statement
-	// statement
-	// statement
+	parent::InitScript(); SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead);
+	c.SoundCache("axehead", -1);
+	c.sfxSlurp = c.SoundCache("axehead_slurp13", -1);
+	c.sfxBreathLong = c.SoundCache("axehead_breath_long1", -1);
 
 
 
+	if (c.GetCurrentDifficulty() == 1)
+	{
+		c.Health_InitialSetup(165.0f, 165.0f);
+		c.Health_SetCritical(10.0f);
+		c.Stun_Setup(165.0f, 165.0f);
+		c.Stun_SetRegenRate(0.5f);
+	}
+	else
+	{
+		c.Health_InitialSetup(110.0f, 110.0f);
+		c.Health_SetCritical(10.0f);
+		c.Stun_Setup(110.0f, 110.0f);
+		c.Stun_SetRegenRate(0.5f);
+	}
 
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
+	c.Mesh_Hide("AxeHead_Decap_body");
 
 
 
+	c.SetFrontHitAngle(60.0f);
 
+
+	c.baseGrowingBoundSet = c.GrowingBound_Create(c.CharacterBound_GetRadius() * 3.0, 0.0f, 6, 0.0f);
 
 
 
 
 
 
-	// statement
-	// statement
+
+
+	c.iCurrentWatch = 5;
+
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, tConsecTimeSpentReacting, "tConsecTimeSpentReacting", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, tBufferForRecentReaction, "tBufferForRecentReaction", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
 
 
 
 }
 void char_script_AxeHead::InitInLevel() // FUNCTION: SHH 0x10990430
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead); }
-
+#include "../../SrcCore/GCore/AIBrain.h"
 void char_script_AxeHead::StartFX() // FUNCTION: SHH 0x10990450
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead); }
-
+#include "../GGame_SilentHill/SHV_AIEnumValues.h"
 void char_script_AxeHead::StopFX() // FUNCTION: SHH 0x10990470
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead); }
 
 void char_script_AxeHead::TickScript(float elapsed) // FUNCTION: SHH 0x10990490
 { parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead); }
 
-bool char_script_AxeHead::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // STUB: SHH 0x109904c0
+bool char_script_AxeHead::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x109904c0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead); bool pass = true;
+	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun);
+	if (moveCondition & 0x100000)
+		pass &= c.IsCurSequence(sq_idx_AxeHead_Desperation);
 
-	// statement
 
-	// statement
-
-	return false; // STUB placeholder: the body is not reconstructed yet
+	return pass;
 }
-void char_script_AxeHead::ExecuteCommonMoves(float elapsed) // STUB: SHH 0x10990530
+void char_script_AxeHead::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10990530
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead);
+	parent::ExecuteCommonMoves(elapsed);
 
-	// statement
+	const bool bLightAttack = c.gbCommand_WasOn(5, 10, 0, 2);
+	const bool bBackAttack = bLightAttack && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 180.0f, 90.0f);
+	const bool bLeftAttack = bLightAttack && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, -90.0f, 90.0f);
+	const bool bRightAttack = bLightAttack && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 90.0f, 90.0f);
+	const bool bFrontAttack = bLightAttack && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f);
+	const bool bHeavyAttack = c.gbCommand_WasOn(4, 10, 0, 2);
+	const bool bGrab = bHeavyAttack && bLightAttack && (c.AI_GetTargetCharClass() == 1);
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
+	c.iGetHealth = (int)c.Health_GetPoints();
 
 
 
 
+	if (c.CurSequence_GetIndex() != sq_idx_AxeHead_Crouch_Idle)
+	{
+		if (!c.IsInInfoBound(13, 0, 0, 0) && c.rTargetHeightDiff <= 15.0)
+			c.AI_Blend(bGrab, sq_idx_AxeHead_GrappleAttempt, 0, 10, true, 24);
+
+		if (c.iGetHealth <= 60)
+		{
+			c.AI_Blend(bHeavyAttack, sq_idx_AxeHead_Desperation, 0, 10, false, 24);
+			c.AI_Blend(bRightAttack, sq_idx_AxeHead_SliceRight, 0, 10, false, 24);
+		}
+
+
+		c.AI_Blend(bBackAttack, sq_idx_AxeHead_ClawSwipe, 0, 10, false, 24);
+		c.AI_Blend(bRightAttack, sq_idx_AxeHead_SliceRight, 0, 10, false, 24);
+		c.AI_Blend(bLeftAttack, sq_idx_AxeHead_SliceLeft, 0, 10, false, 24);
+
+		if (c.Target_IsSqCat(_sqcat_stalk, -1))
+			c.AI_Blend(bFrontAttack, sq_idx_AxeHead_SliceUp, 0, 10, false, 24);
+
+		if (c.InReactionForAmountOfTime(3.0f))
+		{
+			c.AI_Blend(true, sq_idx_AxeHead_SliceLeft, 0, 10, false, 24);
+			c.AI_Blend(true, sq_idx_AxeHead_SliceRight, 0, 10, false, 24);
+		}
+	}
+	else
+	{
 
 
 
 
-	// statement
 
-	// statement
+		c.AI_Blend(true, sq_idx_AxeHead_Crouch_Attack, 0, 10, false, 24);
+	}
 
 
 
@@ -221,104 +222,105 @@ bool char_script_AxeHead::CheckActionPreconditions(EAIActionType action, TAIBrai
 	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
 
 }
-void char_script_AxeHead::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // STUB: SHH 0x10990a50
+void char_script_AxeHead::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x10990a50
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead);
+	switch (action)
+	{
+	case ACTIONTYPE_INVALID:
+		switch (event) { default: break; }
+		break;
+	case ACTIONTYPE_RushEnemy:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_MovementRigidity(10.0f);
+			c.eAINavMode = SCRIPTNAV_CombatRush;
+			break;
+		case SE_ActionTick:
+		{
+			c.rBrainDistToEnemy = Brain.Get_DistanceToDest();
+			float rUrgencySpeed = c.UrgencyToMagnitude(Brain.Get_MoveUrgency());
+			if (c.nav_State == RUNNING)
+				rUrgencySpeed = 1.0f;
+			else if (c.nav_State == WALKING)
+				rUrgencySpeed = 0.5f;
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), rUrgencySpeed, false);
+			break;
+		}
+		case SE_ActionEnd:
+			c.eAINavMode = SCRIPTNAV_Normal;
+			break;
+		}
+		break;
+	case ACTIONTYPE_ApproachEnemy:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_MovementRigidity(10.0f);
+			break;
+		case SE_ActionTick:
+			c.PressButton(7);
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), c.UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+			break;
+		}
+		break;
+	case ACTIONTYPE_DestroyBreakables:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			c.Blend(sq_idx_AxeHead_DoorChop, 0, 10, false);
+			break;
+		case SE_ActionTick:
+		{
+			int enemyID = Brain.Get_TargetObject(); // original dead store kept under /Od
+			c.Blend(sq_idx_AxeHead_DoorChop, 0, 10, false);
+			break;
+		}
+		}
+		break;
+	case ACTIONTYPE_FaceTarget:
+		switch (event)
+		{
+		break;
+		break;
+		case SE_ActionTick:
+		{
+			TVector vFacing;
+			c.AI_GetFacingToTarget(vFacing);
+			float fAngle = c.AI_GetAngleToFacing(vFacing);
+			if (MAbs(fAngle) > 15.0)
+			{
+				if (fAngle < 0.0)
+					c.AI_PressMovementLocal(TVector(-1.0f, 0.0f, 0.0f), 1.0f, false);
+				else
+					c.AI_PressMovementLocal(TVector(1.0f, 0.0f, 0.0f), 1.0f, false);
+			}
+			break;
+		}
+		}
+		break;
+	default:
+		parent::HandleAction(action, event, timeInAction, elapsedFrame, Brain, interrupted);
+		break;
+	}
 
-
-
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
 
 
 }
-bool char_script_AxeHead::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // STUB: SHH 0x10990e40
+bool char_script_AxeHead::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x10990e40
 {
-
-	// statement
-
-	// statement
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead);
+	if (ScriptName == TIDStringLiteral("IsAxehead"))
+	{
+		c.IMS_ScriptOverride(true);
+		return true;
+	}
+	else
+		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
 
 void char_script_AxeHead::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10990f20
@@ -349,23 +351,23 @@ void char_script_AxeHead::TickStateManager(float elapsed) // FUNCTION: SHH 0x109
 
 
 
-void char_script_AxeHead::UpdateVariables(float elapsed) // STUB: SHH 0x10991040
+void char_script_AxeHead::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10991040
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead);
+	parent::UpdateVariables(elapsed);
+	c.tTauntTimer++;
+	if (c.IsSqCat(_sqcat_knockdown, -1))
+		c.sDeath = sq_idx_AxeHead_OnBack_Death;
+	else if (c.IsSqCat(_sqcat_knockedfacedown, -1))
+		c.sDeath = sq_idx_AxeHead_OnFront_Death;
+	else if (MAbs(c.Target_Angle(c.stalkTarget)) > 90.0)
+		c.sDeath = sq_idx_AxeHead_Death_FallForward;
+	else
+		c.sDeath = sq_idx_AxeHead_Death_FallBackward;
 
 
-	// statement
 
 
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
 }
 
 
@@ -382,28 +384,29 @@ void char_script_AxeHead::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH
 
 
 
-void char_script_AxeHead::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x10991170
+void char_script_AxeHead::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10991170
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead);
+	parent::ExecuteConditionalScripts(elapsed);
+	if (c.Health_GetPoints() > 0.0f)
+	{
+		if (c.IsSqCat(_sqcat_reaction, -1) && !c.IsSqCat(_sqcat_stunned, -1))
+		{
+			c.tConsecTimeSpentReacting++;
+			c.tBufferForRecentReaction = 12;
+		}
+		else if (c.tBufferForRecentReaction > 0)
+			c.tBufferForRecentReaction--;
+		else if (c.tConsecTimeSpentReacting > 0)
+			c.tConsecTimeSpentReacting--;
+	}
 
 
 
-	// statement
 
 
 
 
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
 
 
 
@@ -471,24 +474,22 @@ void char_script_AxeHead::Bounds_Update() // FUNCTION: SHH 0x10991260
 
 
 
-bool char_script_AxeHead::Nav_SelectWalkSequence(short& sequence) // STUB: SHH 0x10991280
+bool char_script_AxeHead::Nav_SelectWalkSequence(short& sequence) // FUNCTION: SHH 0x10991280
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead);
+	if (!(c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Min && c.replicatedControls.ctrlSpeed < c.Walk_Stick_Max))
+		return false;
 
+	const int iRandomWalk = c.giRandom(0, 3);
+	sequence = sq_idx_AxeHead_WalkF_1;
+	if (iRandomWalk == 0)
+		sequence = sq_idx_AxeHead_WalkF_2;
+	else if (iRandomWalk == 1)
+		sequence = sq_idx_AxeHead_WalkF_3;
+	else if (iRandomWalk == 2)
+		sequence = sq_idx_AxeHead_WalkF_4;
 
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+	return true;
 }
 
 

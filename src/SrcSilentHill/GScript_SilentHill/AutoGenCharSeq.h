@@ -766,5 +766,19 @@ extern short sq_idx_BloodBoss_Quad_RunF;
 extern short sq_idx_BloodBoss_Quad_Ceiling_RunF;
 extern short sq_idx_BloodBoss_Quad_StrafeHopL;
 extern short sq_idx_BloodBoss_Quad_StrafeHopR;
+extern short sq_idx_AxeHead_Desperation;
+extern short sq_idx_AxeHead_Crouch_Idle;
+extern short sq_idx_AxeHead_GrappleAttempt;
+extern short sq_idx_AxeHead_SliceRight;
+extern short sq_idx_AxeHead_ClawSwipe;
+extern short sq_idx_AxeHead_DoorChop;
+extern short sq_idx_AxeHead_Death_FallForward;
+extern short sq_idx_Smog_Taunt_Vomit;
+extern short sq_idx_Smog_SmokeBurst;
+extern short sq_idx_Smog_BellowAttack_In;
+extern short sq_idx_Smog_TurnL;
+extern short sq_idx_Smog_TurnR;
+extern short sq_idx_Smog_Stunned;
+extern short sq_idx_Smog_Death_FallBack;
 
 #endif
