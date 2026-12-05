@@ -69,7 +69,7 @@
 
 
 #include "../../../../Standard/StdAssert.h"
-void TRndDriver::ResetPlatform() // STUB: SHH 0x11160b40 // Frame-buffer reset and gamma-ramp assignment still differ in their emitted code.
+void TRndDriver::ResetPlatform() // FUNCTION: SHH 0x11160b40
 {
 	TRndPlatformDriver::m_pVtxDecl = 0;
 	TRndPlatformDriver::m_pVShader = 0;
@@ -84,8 +84,8 @@ void TRndDriver::ResetPlatform() // STUB: SHH 0x11160b40 // Frame-buffer reset a
 	TRndPlatformDriver::m_sceneDepth = 0;
 	TRndPlatformDriver::m_queryIndex = 0;
 	TRndPlatformDriver::m_clipPlaneFlags = 0;
-	TRndPlatformDriver::m_lastGammaRamp = TRndGammaRamp(1.0f);
-	TRndPlatformDriver::m_gammaRampChanged = true;
+	EnqueueGammaRampChange(TRndGammaRamp(1.0f));
+
 }
 void TRndDriver::InitPlatform() // FUNCTION: SHH 0x11160c70
 {

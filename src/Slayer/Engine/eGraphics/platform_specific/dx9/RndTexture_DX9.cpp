@@ -15,7 +15,7 @@
 #include <d3dx9.h>
 #include <string.h>
 #pragma intrinsic(strcpy, strlen)
-
+#include "../../system/RndDisplayManager.h"
 // STUB: SHH 0x111684e0 // LoadFromArchive requires the PC archive and binary image header layout.
 
 
@@ -357,6 +357,29 @@ void TRndTexture::RawCopyToBuffer(unsigned int* destBuffer) // FUNCTION: SHH 0x1
 
 
 
+void TRndTexture::RawCopyTextureToVolumeSlice(const TRndTexture* pSourceTexture, TRndTexture* pDestTexture, unsigned short slice) // FUNCTION: SHH 0x11169950
+{
+	TCriticalSectionLocker locker(TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16));
+	ASSERTMSG(pDestTexture->m_dimensionType == ST_TEXTUREDIMENSION_3D, "You can only call this on volume textures!");
+
+
+	ASSERTMSG(slice < pDestTexture->m_depth, "Invalid volume slice specified!");
+
+
+	ASSERT(pSourceTexture->Width() == pDestTexture->Width());
+	ASSERT(pSourceTexture->Height() == pDestTexture->Height());
+	ASSERT(pSourceTexture->m_pixelFormat == pDestTexture->m_pixelFormat);
+
+
+	ASSERT(pSourceTexture->MipCount() == pDestTexture->MipCount());
+	IDirect3DVolumeTexture9* pDestVolume = (IDirect3DVolumeTexture9*)pDestTexture->m_platformSpecific.m_pDX9Handle[0];
+	for (unsigned int mip = 0; mip < pSourceTexture->MipCount(); ++mip)
+	{
+		D3DLOCKED_BOX destBox;
+		pDestVolume->LockBox(mip, &destBox, 0, 0);
+		IDirect3DTexture9* pTexture = (IDirect3DTexture9*)pSourceTexture->m_platformSpecific.m_pDX9Handle[0];
+		D3DLOCKED_RECT sourceRect;
+		pTexture->LockRect(mip, &sourceRect, 0, D3DLOCK_READONLY);
 
 
 
@@ -367,16 +390,14 @@ void TRndTexture::RawCopyToBuffer(unsigned int* destBuffer) // FUNCTION: SHH 0x1
 
 
 
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x11169950 // Recover the asserted sizes and volume-lock row copies.
+		ASSERT(sourceRect.Pitch == destBox.RowPitch);
+		unsigned int size = destBox.SlicePitch;
+		unsigned char* pDestSlice = (unsigned char*)destBox.pBits + slice * destBox.SlicePitch;
+		MemCpy(pDestSlice, sourceRect.pBits, size);
+		pTexture->UnlockRect(0);
+		pDestVolume->UnlockBox(0);
+	}
+}
 
 void TRndTexture::CreateVolumeFromAssets(TArray<TString>& fileNames, TRndTexture* pVolumeTexture) // FUNCTION: SHH 0x11169c90
 {
@@ -393,15 +414,189 @@ void TRndTexture::CreateVolumeFromAssets(TArray<TString>& fileNames, TRndTexture
 
 
 
-// STUB: SHH 0x11169d60 // Recover the surface and rectangle copy branches.
+void TRndTexture::CopyBuffer(TRndTexture* pSource, TRectangle* pSourceRect, TRectangle* pDestRect) // FUNCTION: SHH 0x11169d60
+{
+
+
+
+
+
+
+
+
+
+	ASSERTMSG(this, "No texture to copy to!");
+	ASSERTMSG(pSource, "No texture to copy from!");
+	RECT* pSrcRect;
+	RECT* pDstRect;
+	RECT sourceArea;
+	RECT dRect;
+	if (pSourceRect)
+	{
+		pSrcRect = &sourceArea;
+		pSrcRect->left = (LONG)pSourceRect->x;
+		pSrcRect->top = (LONG)pSourceRect->y;
+		pSrcRect->right = (LONG)((double)pSourceRect->x + (double)pSourceRect->width);
+		pSrcRect->bottom = (LONG)((double)pSourceRect->y + (double)pSourceRect->height);
+	}
+	else
+	{
+		pSrcRect = NULL;
+	}
+	if (pDestRect)
+	{
+		pDstRect = &dRect;
+		pDstRect->left = (LONG)pDestRect->x;
+		pDstRect->top = (LONG)pDestRect->y;
+		pDstRect->right = (LONG)((double)pDestRect->x + (double)pDestRect->width);
+		pDstRect->bottom = (LONG)((double)pDestRect->y + (double)pDestRect->height);
+	}
+	else
+	{
+		pDstRect = NULL;
+	}
+	if (m_platformSpecific.m_pDX9ColorSurfaceHandle != pSource->m_platformSpecific.m_pDX9ColorSurfaceHandle &&
+		m_platformSpecific.m_pDX9ColorSurfaceHandle && pSource->m_platformSpecific.m_pDX9ColorSurfaceHandle)
+	{
+
+
+
+
+
+
+
+
+
+
+
+
+		HRESULT result = gpD3DDevice->StretchRect(pSource->m_platformSpecific.m_pDX9ColorSurfaceHandle, pSrcRect, m_platformSpecific.m_pDX9ColorSurfaceHandle, pDstRect, D3DTEXF_POINT);
+		ASSERTMSG(result==D3D_OK, "Could not copy texture");
+	}
+	if (m_platformSpecific.m_pDX9DepthSurfaceHandle != pSource->m_platformSpecific.m_pDX9DepthSurfaceHandle &&
+		m_platformSpecific.m_pDX9DepthSurfaceHandle && pSource->m_platformSpecific.m_pDX9DepthSurfaceHandle)
+	{
+
+
+
+
+
+
+		HRESULT result = gpD3DDevice->StretchRect(pSource->m_platformSpecific.m_pDX9DepthSurfaceHandle, pSrcRect, m_platformSpecific.m_pDX9DepthSurfaceHandle, pDstRect, D3DTEXF_POINT);
+		ASSERTMSG(result==D3D_OK, "Could not copy texture");
+	}
+}
 
 void TRndTexture::SaveToFilename(const char* filename) // FUNCTION: SHH 0x1116a0d0
 {
 	D3DXSaveSurfaceToFileA(filename, D3DXIFF_BMP, m_platformSpecific.m_pDX9ColorSurfaceHandle, 0, 0);
 }
 
-// STUB: SHH 0x1116a100 // Recover the six cube-face surface saves.
-// STUB: SHH 0x1116a550 // SaveToTGA requires the PC surface extraction and file writer.
+static void SaveSurfaceToTGA(IDirect3DSurface9* pSurface, unsigned int width, unsigned int height, const char* fileName) // FUNCTION: SHH 0x1116a350 static SaveSurfaceToTGA
+{
+	TRndTexture* pStagingTex = new TRndTexture();
+	pStagingTex->Allocate("tmp", (unsigned short)width, (unsigned short)height, 0, ST_TEXTUREDIMENSION_2D, (TRndPixelFormat)3, 0x40009, 1);
+	IDirect3DTexture9* pTexture = (IDirect3DTexture9*)pStagingTex->GetPlatformSpecific().m_pDX9Handle[0];
+	IDirect3DSurface9* pDestSurface = NULL;
+	pTexture->GetSurfaceLevel(0, &pDestSurface);
+	gpD3DDevice->GetRenderTargetData(pSurface, pDestSurface);
+	D3DLOCKED_RECT rect;
+	pDestSurface->LockRect(&rect, NULL, D3DLOCK_READONLY);
+	unsigned int bytesPerPixel = rect.Pitch / width;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	ASSERTMSG(bytesPerPixel == 4, "Can only save out 32bit textures!");
+	unsigned char* pData = (unsigned char*)rect.pBits;
+	TRndDisplayManager::SaveTGAToFile(pData, width, height, fileName);
+	pDestSurface->UnlockRect();
+	pDestSurface->Release();
+	pStagingTex->Deallocate();
+	delete pStagingTex;
+}
+
+void TRndTexture::SaveCubemapToDisk(const char* dirName, const char* baseName) // FUNCTION: SHH 0x1116a100
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	ASSERTMSG(m_dimensionType == ST_TEXTUREDIMENSION_CUBE, "Texture must be a cubemap in order to save out as a cubemap texture!");
+	IDirect3DCubeTexture9* pTexture = (IDirect3DCubeTexture9*)m_platformSpecific.m_pDX9Handle[0];
+	unsigned int width = Width();
+	unsigned int height = Height();
+	for (unsigned int face = 0; face < 6; ++face)
+	{
+		D3DCUBEMAP_FACES faceId = (D3DCUBEMAP_FACES)face;
+		IDirect3DSurface9* pCubeFaceSurface = NULL;
+		pTexture->GetCubeMapSurface(faceId, 0, &pCubeFaceSurface);
+
+
+
+
+
+
+
+
+
+
+		ASSERT(pCubeFaceSurface != NULL);
+		char faceDigit = (char)(face + '1');
+		TString tgaFile(dirName);
+		tgaFile += "\\";
+		tgaFile += baseName;
+		tgaFile += ".cube0";
+		tgaFile.Append(faceDigit);
+		tgaFile += ".tga";
+		SaveSurfaceToTGA(pCubeFaceSurface, width, height, tgaFile.GetBufPtr());
+		pCubeFaceSurface->Release();
+	}
+}
+
+void TRndTexture::SaveToTGA(const char* fileName) // FUNCTION: SHH 0x1116a550
+{
+
+
+
+
+
+
+
+
+
+
+	ASSERTMSG(m_dimensionType == ST_TEXTUREDIMENSION_2D, "Texture must be a 2d texture");
+	ASSERTMSG(IsRenderTarget(), "Texture must be a render target");
+	IDirect3DSurface9* pSurface = m_platformSpecific.m_pDX9ColorSurfaceHandle;
+	SaveSurfaceToTGA(pSurface, Width(), Height(), fileName);
+}
 // STUB: SHH 0x1116a6a0 // Recover the texture format, usage, and allocation branches.
 // STUB: SHH 0x1116aef0 // Recover the PC device resource reallocation path.
 
@@ -443,201 +638,6 @@ void TRndTexture::Deallocate() // FUNCTION: SHH 0x1116b4e0
 	}
 	m_platformSpecific.m_pDX9DepthSurfaceHandle = 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
