@@ -26,7 +26,7 @@ TConsoleInterface* g_lpConsole;
 #include "../../../StdGlobal/StdGlobalParams.h"
 #include "../../../Standard/StdFile.h"
 #include "../../../StdOS/PC/pcStdFile.h"
-
+#include "../input/input.h"
 
 
 
@@ -2353,125 +2353,125 @@ void TConsole::RenderHistory(TRectangle rcArea) // FUNCTION: SHH 0x10f54860
 
 
 
-// STUB: SHH 0x10f54a20 ?RenderWindows@TConsole@@UAEXXZ
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f54ff0 ?Render@TConsole@@UAEXXZ
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsole::RenderWindows() // FUNCTION: SHH 0x10f54a20
+{
+	TRectangle rect;
+	TConsoleWindow* lpWindow;
+	for (int i = 0; i < m_dWindows.Length(); ++i)
+	{
+		lpWindow = m_dWindows[i];
+		if (lpWindow->m_ulKey1 &&
+			IStandard->base.pIF->Input()->DebugKeyState(lpWindow->m_ulKey1) == 1 &&
+			!IStandard->base.pIF->Input()->DebugKeyState(0x2a) &&
+			!IStandard->base.pIF->Input()->DebugKeyState(0x36) &&
+			!IStandard->base.pIF->pStaticParams->noControl)
+		{
+			if (lpWindow->m_fCtrl == (IStandard->base.pIF->Input()->DebugKeyState(0x1d) > 0 || IStandard->base.pIF->Input()->DebugKeyState(0x9d) > 0))
+			{
+				if (lpWindow->m_fAlt == (IStandard->base.pIF->Input()->DebugKeyState(0x38) || IStandard->base.pIF->Input()->DebugKeyState(0xb8)))
+				{
+					lpWindow->SetVisible(!lpWindow->GetVisible());
+				}
+			}
+		}
+		if (lpWindow->GetVisible() && lpWindow->m_lpDisplay->CanDisplay() && lpWindow != m_lpMoving && lpWindow != m_lpSizing)
+		{
+			lpWindow->GetClientRect(&rect);
+			m_dDebugStrings.Clear();
+			m_vDbgWinExtent.Set(0.0f, 0.0f);
+			lpWindow->m_lpDisplay->DrawDebugInfo(rect, m_vTextExtent);
+			if (lpWindow->m_ulFlags & 2)
+			{
+				lpWindow->m_lpDisplay->GetExtent(&m_vDbgWinExtent, m_vTextExtent);
+				lpWindow->SetClientExtent(m_vDbgWinExtent);
+			}
+			if (lpWindow->m_ulFlags & 0x3c)
+			{
+				lpWindow->SetClientExtent(m_vDbgWinExtent);
+			}
+			lpWindow->Dock();
+			lpWindow->Render();
+			for (int j = 0; j < m_dDebugStrings.Length(); ++j)
+			{
+				PositionString(&m_dDebugStrings[j], lpWindow);
+			}
+			if (lpWindow->m_lpDisplay)
+				lpWindow->m_lpDisplay->PostRender();
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TConsole::Render() // FUNCTION: SHH 0x10f54ff0
+{
+	if (!m_fMini)
+		TConsoleWindow::Render();
+	TRectangle rcArea;
+	GetClientRect(&rcArea);
+	RenderCommand(rcArea);
+	if (!m_fMini)
+	{
+		rcArea.height -= static_cast<int>(m_vTextExtent.y);
+		RenderSeparator(rcArea);
+		rcArea.height -= static_cast<int>(m_vTextExtent.y * 2.0);
+		RenderHistory(rcArea);
+	}
+	else
+	{
+		if (m_printfTimer && TTimerManager::GetClocksDeltaAndConvertMs(m_printfTimer) < 3000.0)
+		{
+			int h = static_cast<int>(m_vTextExtent.y) * m_printfCount;
+			if (h > rcArea.height)
+				h = static_cast<int>(rcArea.height);
+			rcArea.y = rcArea.y + rcArea.height - static_cast<int>(m_vTextExtent.y) - h;
+			rcArea.height = static_cast<float>(h);
+			RenderHistory(rcArea);
+		}
+		else
+		{
+			m_printfTimer = 0;
+			m_printfCount = 0;
+		}
+	}
+	// Original quirk: checks m_movingWindowTimer but passes m_printfTimer to GetClocksDeltaAndConvertMs.
+	if (m_movingWindowTimer && TTimerManager::GetClocksDeltaAndConvertMs(m_printfTimer) > 500.0)
+		m_movingWindowTimer = 0;
+	TConsoleWindow* lpWindow;
+	if (m_lpMoving && m_lpMoving != this)
+	{
+		lpWindow = m_lpMoving;
+		lpWindow->Render();
+		lpWindow->GetClientRect(&rcArea);
+		lpWindow->m_lpDisplay->DrawDebugInfo(rcArea, m_vTextExtent);
+	}
+	if (m_lpSizing && m_lpSizing != this)
+	{
+		lpWindow = m_lpSizing;
+		lpWindow->Render();
+		lpWindow->GetClientRect(&rcArea);
+		lpWindow->m_lpDisplay->DrawDebugInfo(rcArea, m_vTextExtent);
+	}
+}
 
 
 
