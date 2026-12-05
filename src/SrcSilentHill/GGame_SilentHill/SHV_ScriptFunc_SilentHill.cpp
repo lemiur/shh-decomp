@@ -2259,13 +2259,13 @@ void char_script_BaseCharacter::Swarm_DetachBugOnAttachment(int attachmentID) //
 
 }
 
-// STUB: SHH 0x10de0930 ?Swarm_AmIAttached@char_script_BaseCharacter@@QAE_NXZ // Requires the complete TCommit_FlyToTarget type for its inline attachment predicate.
-
-
-
-
-
-
+bool char_script_BaseCharacter::Swarm_AmIAttached() // FUNCTION: SHH 0x10de0930
+{
+	TCommit_FlyToTarget* pPhys = rtti_cast<TCommit_FlyToTarget>(m_owner->m_pPhysicsControl);
+	if (!pPhys)
+		return false;
+	return pPhys->IsAttached();
+}
 
 
 
