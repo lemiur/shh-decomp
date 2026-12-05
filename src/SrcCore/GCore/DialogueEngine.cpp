@@ -27,13 +27,13 @@ struct TTagList
 #include "StdIDString.hpp"
 // GLOBAL: SHH 0x11a729c0
 TFeedbackEngine g_feedbackEngine;
-#include "StdIDString.hpp"
+#include "IPoint.h"
 #include "TGameFacialAnimation.h"
 #include "ICutscene.h"
 #include "GameCharState.h"
 #include "../../Slayer/Standard/StdThreading.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "ICameraControl.h"
+#include "ILevelProperties.h"
 #include "ICinematicsManager.h"
 #include "ILetterBox.h"
 #include "CharScriptImplement.h"
@@ -41,7 +41,7 @@ TFeedbackEngine g_feedbackEngine;
 #include "GameConsoleDebugDisplays.h"
 #define DIALOGUE_DATABASE_FILEVERSION 0xabcd0003
 #define DIALOGUE_DATABASE_FILEVERSION_1 0xabcd0004
-
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
@@ -1722,89 +1722,89 @@ IObject* TDialogueEngine::GetActorFromTag(const TString& tag) // FUNCTION: SHH 0
 	}
 	return pObj;
 }
-// IObject* TDialogueEngine::GetSpeakerActor(const TString& SpeakerTag, const TString& Tag) // STUB: SHH 0x10127990 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// IObject* TDialogueEngine::GetListenerActor(IObject* Talker, const TString& ListenerTag) // STUB: SHH 0x10127d90 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+IObject* TDialogueEngine::GetSpeakerActor(const TString& SpeakerTag, const TString& Tag) // FUNCTION: SHH 0x10127990
+{
+	IObject* bestObj = 0;
+	float dist = 0.0f;
+	float bestDist = 0.0f;
+	if (SpeakerTag.Length() || Tag.Length())
+	{
+		TVector camPos = TGO::Interface_MasterCamera()->Mtx_GetPosition();
+		TArray<IObject*> dList;
+		TGO::List_GetNearObject(dList, TProximity(), 0x800000);
+		if (g_bHackStickyHeadTracking)
+		{
+			TArray<IObject*> supplementalList;
+			TGO::List_GetNearObject(supplementalList, TProximity(), IPoint::GetClassScriptDef(), true, -1, false);
+			dList.Add(supplementalList);
+		}
+		for (int i = 0; i < dList.Length(); ++i)
+		{
+			IObject* pObj = dList[i];
+			if (pObj->m_SpeakerTag == SpeakerTag)
+			{
+				dist = (camPos - pObj->Mtx_GetPosition()).LengthSquared();
+				if (!bestObj || dist < bestDist)
+				{
+					bestObj = pObj;
+					bestDist = dist;
+				}
+			}
+			if (Tag.Length() && pObj->m_DialogueTag == Tag)
+			{
+				bestObj = pObj;
+				break;
+			}
+		}
+		if (bestObj)
+			return bestObj;
+	}
+	return TGO::Interface_MasterCamera();
+}
+
+
+
+
+
+
+
+IObject* TDialogueEngine::GetListenerActor(IObject* Talker, const TString& ListenerTag) // FUNCTION: SHH 0x10127d90
+{
+	IObject* bestObj = 0;
+	bool bMatched = false;
+	float bestDist = 640000.0f;
+	TArray<IObject*> dList;
+	TGO::List_GetNearObject(dList, TProximity(Talker->Mtx_GetPosition(), 800.0f), 0x800000);
+	if (g_bHackStickyHeadTracking)
+	{
+		TArray<IObject*> supplementalList;
+		TGO::List_GetNearObject(supplementalList, TProximity(), IPoint::GetClassScriptDef(), true, -1, false);
+		dList.Add(supplementalList);
+	}
+	for (int i = 0; i < dList.Length(); ++i)
+	{
+		IObject* pObj = dList[i];
+		if (pObj != Talker)
+		{
+			float dist = (pObj->Mtx_GetPosition() - Talker->Mtx_GetPosition()).LengthSquared();
+			if (pObj == TGO::GetPlayer())
+				dist *= 0.2f;
+			if ((!bMatched && dist < bestDist) || pObj->m_SpeakerTag == ListenerTag)
+			{
+				if (bestObj && bestObj->m_SpeakerTag == ListenerTag)
+				{
+					if (dist > bestDist || pObj->m_SpeakerTag != ListenerTag)
+						continue;
+				}
+				if (pObj->m_SpeakerTag == ListenerTag)
+					dist *= 0.01f;
+				bestObj = pObj;
+				bestDist = dist;
+			}
+		}
+	}
+	return bestObj;
+}
 
 
 
@@ -2686,47 +2686,47 @@ bool TDialogueEngine::VerifyCharacterTypeTableExists(ICharacter* pCharacter) // 
 }
 
 
-// bool TDialogueEngine::CanCharacterPlayTypeIndex(ICharacter* pCharacter, int index, bool bReportErrors) // STUB: SHH 0x1012bab0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TDialogueEngine::CanCharacterPlayTypeIndex(ICharacter* pCharacter, int index, bool bReportErrors) // STUB: SHH 0x1012bab0 // 99.1% (695/695b): MathMax temp slot swap (-0x30/-0x34)
+{
+	if (index >= 0)
+	{
+		TDialogueCharTable* pCT = pCharacter->DLG.m_charTable;
+		if (pCT)
+		{
+			TDialogueCharTable& ct = pCT[index];
+			if (!ct.m_bBlocked)
+			{
+				float time = GetDialogueTime(false);
+				TDialogueType& t = Types[index];
+				if (t.m_minTimeChar == 0.0 || ((ct.m_lastTimeAttempted == 0.0 || time - ct.m_lastTimeAttempted > t.m_minTimeChar) && (ct.m_lastTimeSpoken == 0.0 || time - ct.m_lastTimeSpoken > t.m_minTimeChar)))
+				{
+					if (t.m_lastSpokenTime == 0.0 || t.m_minTimeAny == 0.0 || time - t.m_lastSpokenTime > t.m_minTimeAny)
+					{
+						if (!WillPlayingLineBlock(pCharacter, t))
+							return true;
+						ct.m_lastTimeAttempted = MathMax(0.0f, time - t.m_minTimeChar * TGO::Rand(0.5f));
+					}
+					else
+					{
+						if (bReportErrors)
+							g_feedbackEngine.Add(TFeedbackEngine::E_FB_WARNING, "  ", TString("Timer blocked *any* character from playing this Type"));
+					}
+				}
+				else
+				{
+					if (bReportErrors)
+						g_feedbackEngine.Add(TFeedbackEngine::E_FB_WARNING, "  ", TString("Timer blocked *this* character from playing this Type"));
+				}
+			}
+			else
+			{
+				if (bReportErrors)
+					g_feedbackEngine.Add(TFeedbackEngine::E_FB_WARNING, "  ", TString("Type is permanently blocked from playing on this character"));
+			}
+		}
+	}
+	return false;
+}
 
 
 
@@ -2774,30 +2774,30 @@ void TDialogueEngine::ClearTypeTimer(ICharacter* pCharacter, const TString& type
 
 
 
-// void TDialogueEngine::GetDialogueName(const TString& mapName, TString& DialogueName) // STUB: SHH 0x1012c0d0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TDialogueEngine::GetDialogueName(const TString& mapName, TString& DialogueName) // FUNCTION: SHH 0x1012c0d0
+{
+	if (!ILevelProperties::GetGlobalInstance()->dialogueFile.IsEmpty())
+	{
+		TString testName = ILevelProperties::GetGlobalInstance()->dialogueFile;
+		TString fileName("%s\\%s", "Dialogue", *testName);
+		if (IEngine()->Res()->QueryResourceExists(fileName, RESOURCETYPE_DIALOGUE))
+			DialogueName = testName;
+	}
+	if (DialogueName.IsEmpty())
+	{
+		if (IsDigit((*mapName)[1]) && IsDigit((*mapName)[2]))
+		{
+			TString testName;
+			if (IsDigit((*mapName)[3]))
+				testName = mapName.Left(4) + "_Dialogue";
+			else
+				testName = mapName.Left(3) + "_Dialogue";
+			TString fileName("%s\\%s", "Dialogue", *testName);
+			if (IEngine()->Res()->QueryResourceExists(fileName, RESOURCETYPE_DIALOGUE))
+				DialogueName = testName;
+		}
+	}
+}
 
 
 // void TDialogueEngine::PreCache(const TString& mapName) // STUB: SHH 0x1012c4d0 // The retail body remains to reconstruct.
@@ -3188,33 +3188,33 @@ int TDialogueEngine::GetConditionValue(const char* condition, bool bReportError)
 
 
 
-// void TDialogueEngine::ProcessEvent(const char* pEvent) // STUB: SHH 0x1012d8d0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TDialogueEngine::ProcessEvent(const char* pEvent) // FUNCTION: SHH 0x1012d8d0
+{
+	if (m_bSkipping && !m_bTriggerSkipEvents)
+		return;
+	IObject* pPlayer = TGO::GetPlayer();
+	bool bFound = false;
+	if (false)
+		bFound = true;
+	TArray<IObject*> dList;
+	TGO::List_GetNearObject(dList, TProximity(), IObject::GetClassScriptDef(), true, -1, false);
+	bool bEnable = (*pEvent != '~');
+	TIDString instanceName;
+	if (bEnable)
+		instanceName = TIDString(pEvent);
+	else
+		instanceName = TIDString(pEvent + 1);
+	for (int i = 0; i < dList.Length(); ++i)
+	{
+		if (dList[i]->m_instanceName == instanceName)
+		{
+			IObject::GlobalSendTrigger(dList[i], !bEnable, 0, false, 0, false);
+			bFound = true;
+		}
+	}
+	if (!bFound)
+		Warning(WARNING_Design, TString("Couldn't match dialog event %s to an object or special event.", pEvent));
+}
 
 
 
