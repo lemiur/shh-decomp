@@ -2,6 +2,7 @@
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "InstanceManager.h"
 #include "SHV_IInvestigationFocus.h"
+#include "StdDynArray.hpp"
 
 
 
@@ -14,9 +15,8 @@
 
 
 
-
-IInvestigationFocusState_Move::IInvestigationFocusState_Move() // STUB: SHH 0x10e6abb0 // Open. The base-state call, invitation temporary or constructor unwind frame differs from retail.
-	: m_fMovementTime(0.78f), m_movementSound(""), m_eState(MOVE_WAITING_FOR_ACTION),
+IInvestigationFocusState_Move::IInvestigationFocusState_Move() // FUNCTION: SHH 0x10e6abb0
+	: m_pTargetFP(0), m_fMovementTime(0.78f), m_movementSound(""), m_eState(MOVE_WAITING_FOR_ACTION),
 	  m_targetmat(true), m_fTweenTime(0.0f)
 {
 	m_dSuccessTriggerList.Clear();
@@ -34,7 +34,7 @@ void IInvestigationFocusState_Move::Init() // FUNCTION: SHH 0x10e6ad30
 	}
 }
 
-void IInvestigationFocusState_Move::Prop_Serialize(TScriptDef* pDef) // STUB: SHH 0x10e6ae70 // Retail reserves 0x78 more frame bytes: 24 per Prop_AddInstPtr/List instance, which also differ alone.
+void IInvestigationFocusState_Move::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10e6ae70
 {
 	TProperty* pProp = 0;
 	pDef->Prop_AddFltrGrp_Label("Move Item");
@@ -284,3 +284,5 @@ bool IInvestigationFocusState_Move::DoesThisInputActivateThisFocusPoint() // FUN
 {
 	return false;
 }
+
+// FUNCTION: SHH 0x10e6be10 ??$Prop_AddInstPtr@UIInvestigationFocusPoint@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIInvestigationFocusPoint@@@@G@Z
