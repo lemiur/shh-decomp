@@ -328,7 +328,7 @@ struct TCinematic : public TRefLinkBase
 	void SetInvertRotations(bool);
 	bool IsInvertRotations() const;
 	bool IsPlaying();
-	bool IsPlaying(float fTime);
+	bool IsPlaying(float fTime) { return fTime >= GetFirstEventTime() && fTime <= GetLastEventTime(); }
 	virtual bool IsInterruptable(TCinematic* pCinematic, float& fTime);
 	virtual bool Elapse(float fTime);
 protected:
@@ -385,7 +385,7 @@ public:
 	TCineEventData* GetEventData() { return m_pCineEventData; }
 protected:
 	TMatrix4 GetParentMatrix(float fTime);
-	int GetElapseZones(float fPrevTime, float fNextTime, TElapseZone* aElapseZoneList);
+	int GetElapseZones(float fPrevTime, float fNextTime, TElapseZone aElapseZoneList[2]);
 	float GetElapseTime(float fTime);
 	TArray<TCineList *> m_aCineListList;
 	TCineEventData* m_pCineEventData;
