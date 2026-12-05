@@ -2648,7 +2648,7 @@ void char_script_BaseCharacter::FootLeveling_Enable(bool bEnable) // FUNCTION: S
 
 
 
-void char_script_BaseCharacter::Nav_UpdateFootsteps() // STUB: SHH 0x10accf90
+void char_script_BaseCharacter::Nav_UpdateFootsteps() // FUNCTION: SHH 0x10accf90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 

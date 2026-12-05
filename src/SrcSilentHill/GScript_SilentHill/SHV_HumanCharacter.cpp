@@ -268,7 +268,7 @@ bool char_script_Human::Ranged_HandleWeaponFire() // FUNCTION: SHH 0x10aefab0
 	return bFired;
 }
 
-void char_script_Human::Ranged_IncrementInaccuracy(int& rAccuracyMod, int iIncrement) // STUB: SHH 0x10aef3c0 // retail inlines MMax(int) as if/else (dead jmp); StdMathTrig.h has the ternary
+void char_script_Human::Ranged_IncrementInaccuracy(int& rAccuracyMod, int iIncrement) // FUNCTION: SHH 0x10aef3c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
 	rAccuracyMod = MClamp(rAccuracyMod + iIncrement, 0, 10);
@@ -715,7 +715,7 @@ void char_script_Human::InitCollision() // FUNCTION: SHH 0x10adab80
 	m_capsule_Dbind_rightHand = DefineCollisionCapsule("Dbind_rightHand", 0x4000010);
 }
 
-bool char_script_Human::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // STUB: SHH 0x10adde60
+bool char_script_Human::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x10adde60
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
 	bool pass = true;
@@ -754,7 +754,7 @@ void char_script_Human::Melee_DefenseHandleExit() // STUB: SHH 0x10aea150 // ret
 	}
 }
 
-void char_script_Human::Ranged_CalculateStickInaccuracyMod(float& rAccuracyMod, float rStickSpeed) // STUB: SHH 0x10aef420 // draft: local slot order differs
+void char_script_Human::Ranged_CalculateStickInaccuracyMod(float& rAccuracyMod, float rStickSpeed) // STUB: SHH 0x10aef420 // retail puts c at [ebp-4] above both float locals; no name pair tried does that
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
 	float rDiff = rAccuracyMod - rStickSpeed;
