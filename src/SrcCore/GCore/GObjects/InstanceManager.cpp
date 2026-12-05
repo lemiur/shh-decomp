@@ -289,44 +289,44 @@ TScriptDef* TInstanceManager::FindScriptDef(TTypeInfoPrim nRuntimeID) // FUNCTIO
 	return 0;
 }
 
+void TInstanceManager::ReassembleScriptDefTree() // FUNCTION: SHH 0x103115e0
+{
+	for (TScriptDef* pScriptDef = sm_pScriptDefRoot; pScriptDef; pScriptDef = pScriptDef->m_pScriptDefNextSibling)
+	{
+		if (!pScriptDef->m_pScriptDefParent && pScriptDef->m_szScriptParent[0])
+		{
+			pScriptDef->m_pScriptDefParent = FindScriptDef(pScriptDef->m_szScriptParent);
+			ASSERTMSG(pScriptDef->m_pScriptDefParent, TErrorString("Couldn't find parent '%s' (for class %s)", pScriptDef->m_szScriptParent, pScriptDef->m_szScript));
+		}
+	}
 
+	TScriptDef* pScriptDefRoot = 0;
 
+	for (TScriptDef* pScriptDef = sm_pScriptDefRoot; pScriptDef; )
+	{
+		TScriptDef* pScriptDefNext = pScriptDef->m_pScriptDefNextSibling;
+		if (pScriptDef->m_pScriptDefParent)
+		{
+			InsertScriptDef(pScriptDef->m_pScriptDefParent->m_pScriptDefChild, pScriptDef);
+		}
+		else
+		{
 
+			ASSERTMSG(!pScriptDefRoot, TErrorString("There are evidently two scriptdefs that have no parents, thus that may be the 'root'.  Class names are %s and %s", pScriptDefRoot->m_szScript, pScriptDef->m_szScript));
+			InsertScriptDef(pScriptDefRoot, pScriptDef);
+		}
 
+		pScriptDef = pScriptDefNext;
+	}
 
+	sm_pScriptDefRoot = pScriptDefRoot;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (sm_pScriptDefLast = sm_pScriptDefRoot; sm_pScriptDefLast; sm_pScriptDefLast = sm_pScriptDefLast->m_pScriptDefNextSibling)
+	{
+		if (!sm_pScriptDefLast->m_pScriptDefNextSibling)
+			break;
+	}
+}
 
 
 
@@ -356,17 +356,17 @@ void TInstanceManager::InsertScriptDef(TScriptDef*& pScriptDefFirst, TScriptDef*
 }
 
 
+void TInstanceManager::UpdateScriptDefProperties(bool dynamicsOnly) // STUB: SHH 0x10311890
+{
+	delete sm_property;
+	sm_property = new THashString<TProperty*, 1513>(false, 2600);
+	sm_property->m_hashPointersOnly = true;
 
-
-
-
-
-
-
-
-
-
-
+	if (sm_pScriptDefRoot)
+	{
+		sm_pScriptDefRoot->UpdateScriptDefProperties(dynamicsOnly);
+	}
+}
 
 
 
@@ -457,60 +457,61 @@ TProperty* TInstanceManager::ShareProperty(TProperty* pInput) // FUNCTION: SHH 0
 }
 
 
+TProperty* TInstanceManager::ShareProperty(TProperty* pProperty, bool& bShared) // FUNCTION: SHH 0x10311ba0
+{
+	bShared = false;
 
+	if (!(pProperty->flags & 0x8000))
+	{
+		pProperty->Register();
+	}
 
+	if (pProperty->flags & 0x40)
+	{
+		if (pProperty->flags & 0x8000)
+		{
+			pProperty = pProperty->DuplicateProperty();
+		}
+	}
+	else
+	{
+		TProperty* pFirst = sm_property->Find(pProperty->pszDesc);
+		for (TProperty* pNext = pFirst; pNext; pNext = pNext->pHashNext)
+		{
+			if (pNext->Equals(pProperty, false))
+			{
+				if (!(pProperty->flags & 0x8000))
+				{
+					pProperty->Unregister();
+				}
+				pNext->Register();
+				pProperty = pNext;
+				bShared = true;
+				break;
+			}
+		}
 
+		if (!bShared)
+		{
+			if (pProperty->flags & 0x8000)
+			{
+				pProperty = pProperty->DuplicateProperty();
+			}
 
+			if (!pFirst)
+			{
+				sm_property->Insert(pProperty->pszDesc, pProperty);
+			}
+			else
+			{
+				pProperty->pHashNext = pFirst->pHashNext;
+				pFirst->pHashNext = pProperty;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pProperty;
+}
 
 
 
@@ -711,71 +712,71 @@ TScriptDef::~TScriptDef() // FUNCTION: SHH 0x10311f00
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int TScriptDef::NameMatchScore(const char* pszScript) // FUNCTION: SHH 0x10312f20
+{
+	TString myName(static_cast<const char*>(m_szScript));
+	TString testName(pszScript);
+	myName.ToLower();
+	testName.ToLower();
+
+	int score = 0;
+	bool bInSynch = true;
+
+	for (int n = 1; n < testName.Length(); n++)
+	{
+		if (bInSynch && n < myName.Length() && myName[n] == testName[n])
+			score += 15;
+		else
+			bInSynch = false;
+
+		if (!bInSynch)
+		{
+			for (int i = 1, end = myName.Length(); i < end; i++)
+			{
+				if (myName[i] == testName[n])
+				{
+					int diff = i - n;
+					if (diff < 0)
+						diff *= -1;
+					if (diff < 4)
+						score += 3 - diff;
+				}
+			}
+		}
+	}
+
+	return score;
+}
+
+void TScriptDef::FindEstimatedScriptDef(const char* pszScript, int* pBestScore, TScriptDef** pBestDef, const TArray<TTypeInfoPrim>& dTypes) // FUNCTION: SHH 0x10313090
+{
+	bool bMatchType = false;
+
+	for (TScriptDef* pDef = this; pDef; pDef = pDef->m_pScriptDefParent)
+	{
+		for (int n = 0; n < dTypes.Length(); n++)
+		{
+			if (dTypes[n] == pDef->GetTypeInfo())
+				bMatchType = true;
+		}
+	}
+
+	if (bMatchType)
+	{
+		int score = NameMatchScore(pszScript);
+		if (score > *pBestScore)
+		{
+			*pBestScore = score;
+			*pBestDef = this;
+		}
+	}
+
+	if (m_pScriptDefChild)
+		m_pScriptDefChild->FindEstimatedScriptDef(pszScript, pBestScore, pBestDef, dTypes);
+
+	if (m_pScriptDefNextSibling)
+		m_pScriptDefNextSibling->FindEstimatedScriptDef(pszScript, pBestScore, pBestDef, dTypes);
+}
 void TScriptDef::RemoveNonPersistentData() // FUNCTION: SHH 0x103131d0
 {
 	if (!m_bIsPersistent)
@@ -796,49 +797,49 @@ void TScriptDef::RemoveNonPersistentData() // FUNCTION: SHH 0x103131d0
 	delete sm_property;
 	sm_property = 0;
 }
+bool TScriptDef::ForEachScriptDef(bool (*callback)(TScriptDef*, int, void*), void* pAppData, TScriptDef* pRoot, int depth) // FUNCTION: SHH 0x10313290
+{
+	if (sm_dAllScriptDef)
+	{
+		ASSERT(!pRoot || pRoot == GetScriptDefRoot());
+		int count = sm_dAllScriptDef->Length();
+		TScriptDef** pData = sm_dAllScriptDef->Begin();
+		while (count)
+		{
+			TScriptDef* pEntry = *pData;
+			if (!pEntry->m_disabledByGameMode && !callback(*pData, pEntry->m_treeDepth, pAppData))
+				return false;
+			pData++;
+			count--;
+		}
+		return true;
+	}
+	else if (!pRoot)
+	{
+		TArray<TScriptDef*> dAll;
+		ForEachScriptDef(S_GatherAll, &dAll, GetScriptDefRoot(), 0);
+		sm_dAllScriptDef = new TArray<TScriptDef*>();
+		*sm_dAllScriptDef = dAll;
+		return ForEachScriptDef(callback, pAppData, 0, 0);
+	}
+
+	pRoot->m_treeDepth = depth;
 
 
 
 
+	ASSERT(pRoot);
+	if (!pRoot->m_disabledByGameMode && !callback(pRoot, depth, pAppData))
+		return false;
 
+	if (pRoot->m_pScriptDefChild)
+		ForEachScriptDef(callback, pAppData, pRoot->m_pScriptDefChild, depth + 1);
 
+	if (pRoot->m_pScriptDefNextSibling)
+		ForEachScriptDef(callback, pAppData, pRoot->m_pScriptDefNextSibling, depth);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 TScriptDef* TScriptDef::Find(const char* pszScript) // FUNCTION: SHH 0x10313500
@@ -924,8 +925,40 @@ int TScriptDef::GetPropertyCount() { // FUNCTION: SHH 0x10313640
 	return sm_nPropertyCount;
 }
 
+void TScriptDef::UpdateScriptDefProperties(bool dynamicsOnly) // FUNCTION: SHH 0x10313650
+{
+	bool create = false;
+	if (!m_disabledByGameMode)
+	{
+		if (dynamicsOnly)
+		{
+			create = m_bIsPersistent;
+		}
+		else
+		{
+			create = true;
+			m_pInstanceDefault = CreateDefaultInstance();
+			if (m_pInstanceDefault->managerFlags & MANAGERFLAG_SINGLETON)
+				m_spawnCount++;
+		}
+	}
 
+	if (create)
+	{
+		UpdateProperties(m_pInstanceDefault);
+		m_pInstanceDefault->Script_Setup();
 
+		bool bValid = false;
+		TArray<TProperty*>& aPropertyArray = GetPropertyArray();
+		for (int ii = 0, nTotal = aPropertyArray.Length(); ii < nTotal; ii++)
+		{
+			TProperty* pProperty = aPropertyArray.At(ii);
+			if (StrCmp(pProperty->pszDesc, "ID") == 0)
+			{
+				bValid = true;
+				break;
+			}
+		}
 
 
 
@@ -934,6 +967,8 @@ int TScriptDef::GetPropertyCount() { // FUNCTION: SHH 0x10313640
 
 
 
+		ASSERTMSG(bValid, TString("Invalid property serialization for %s!  IInstance::Prop_Serialize() was not called.", m_szScript));
+	}
 
 
 
@@ -961,47 +996,12 @@ int TScriptDef::GetPropertyCount() { // FUNCTION: SHH 0x10313640
 
 
 
+	if (m_pScriptDefNextSibling)
+		m_pScriptDefNextSibling->UpdateScriptDefProperties(dynamicsOnly);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pScriptDefChild)
+		m_pScriptDefChild->UpdateScriptDefProperties(dynamicsOnly);
+}
 
 void TScriptDef::OnMapUnload(bool bRecursive) // FUNCTION: SHH 0x103138a0
 {
@@ -1131,28 +1131,29 @@ void TScriptDef::Object_Remove(IObject* pObject) // FUNCTION: SHH 0x10313c10
 }
 
 
+void TScriptDef::Object_QueryList(TArray<IObject *>& aObjectList, bool bIncludeChildren) // FUNCTION: SHH 0x10313cb0
+{
+	enum { MAX_SCRIPTDEF = 256 };
+	TScriptDef* dStack[MAX_SCRIPTDEF];
+	int nStack = 0;
+
+	dStack[nStack++] = this;
+
+	while (nStack)
+	{
+		TScriptDef* pDef = dStack[--nStack];
+		for (IObject* pObject = pDef->m_pObjectFirst; pObject; pObject = pObject->m_pObjectNext)
+			aObjectList.Add(pObject);
+
+		for (TScriptDef* pScriptDef = pDef->m_pScriptDefChild; pScriptDef; pScriptDef = pScriptDef->m_pScriptDefNextSibling)
+		{
+			dStack[nStack++] = pScriptDef;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			ASSERT(nStack < MAX_SCRIPTDEF);
+		}
+	}
+}
 
 
 void TScriptDef::Prop_DefineType(void* aPropertyDataPtr) { // FUNCTION: SHH 0x10313df0
@@ -1167,47 +1168,46 @@ void TScriptDef::Prop_UndefineType() // FUNCTION: SHH 0x10313e20
 	sm_pScriptDefProp = 0;
 }
 
+void TScriptDef::Prop_Log(int indent, const TProperty* pProperty, void* aPropertyDataPtr) // FUNCTION: SHH 0x10313e40
+{
+	Abort("!?!?");
 
+	if (pProperty && pProperty->maxItem)
+	{
+		if (pProperty->GetListLength(aPropertyDataPtr))
+			aPropertyDataPtr = reinterpret_cast<TArray<char>*>(static_cast<char*>(aPropertyDataPtr) + pProperty->offset)->Begin();
+		else
+			return;
+	}
 
+	if (!pProperty)
+		return;
 
+	TArray<TProperty*>* pChildren = const_cast<TProperty*>(pProperty)->GetChildren();
+	if (pChildren)
+	{
+		const TProperty_Controller* pController = rtti_cast<const TProperty_Controller>(pProperty);
+		if (pController)
+		{
+			for (int i = 0; i < pChildren->Length(); i++)
+			{
+				void* aPropertyDataPtr = 0;
+				if (pController->dControllerHandlers[i].aConstructor)
+					aPropertyDataPtr = pController->dControllerHandlers[i].aConstructor();
 
+				Prop_Log(indent + 1, (*pChildren)[i], aPropertyDataPtr);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				if (aPropertyDataPtr && pController->dControllerHandlers[i].aDestructor)
+					pController->dControllerHandlers[i].aDestructor(aPropertyDataPtr);
+			}
+		}
+		else
+		{
+			for (int i = 0; i < pChildren->Length(); i++)
+				Prop_Log(indent + 1, (*pChildren)[i], aPropertyDataPtr);
+		}
+	}
+}
 
 
 
@@ -1543,56 +1543,56 @@ TProperty* TScriptDef::Prop_AddPNGList(const char* pFieldName, TArray<int>& fiel
 }
 
 
+TProperty* TScriptDef::Prop_AddFlgBit(const char* pFieldName, unsigned int& field, unsigned short flags, unsigned int nMask) // STUB: SHH 0x10315e10
+{
+	if (m_ignoreFlagAdds)
+	{
+		ASSERT(m_flagsQuickProp);
+		return verify_cast<TProperty_Flags>(m_flagsQuickProp)->dBitList.At(m_flagsQuickIdx++);
+	}
+	return TPropertySystem::Prop_AddFlgBit(pFieldName, field, flags, nMask);
+}
+
+
+TProperty* TScriptDef::Prop_AddFlg_Begin_(const char* pFieldName, unsigned int& field, unsigned short flags, const char* pFile, int line) // FUNCTION: SHH 0x10315f00
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TProperty_Flags aProperty(pFile, line);
+	TProperty* pProperty = &aProperty;
+	if (Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, 0))
+	{
+		GetPropertyStack().Push(TPropertyInstanceInfo(pProperty, Prop_GetBeginOffset()));
+		m_ignoreFlagAdds = false;
+	}
+	else
+	{
+		m_ignoreFlagAdds = true;
+		m_flagsQuickProp = pProperty;
+		m_flagsQuickIdx = 0;
+	}
+	return pProperty;
+}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TProperty* TScriptDef::Prop_AddFlgList_Begin_(const char* pFieldName, TArray<unsigned int>& field, short nMaxItems, unsigned short flags, const char* pFile, int line) // FUNCTION: SHH 0x10316110
+{
+	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
+	TProperty_Flags aProperty(pFile, line);
+	TProperty* pProperty = &aProperty;
+	if (Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, nMaxItems))
+	{
+		GetPropertyStack().Push(TPropertyInstanceInfo(pProperty, Prop_GetBeginOffset()));
+		m_ignoreFlagAdds = false;
+	}
+	else
+	{
+		m_ignoreFlagAdds = true;
+		m_flagsQuickProp = pProperty;
+		m_flagsQuickIdx = 0;
+	}
+	return pProperty;
+}
 
 
 
