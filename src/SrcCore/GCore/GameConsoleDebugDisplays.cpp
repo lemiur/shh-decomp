@@ -5686,44 +5686,44 @@ void TConsoleDebugDisplayFacialAnimation::DrawDebugInfo(const TRectangle& __form
 
 
 
+void TConsoleDebugDisplayCinematicEvents::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // STUB: SHH 0x10176090
+{
+	TVector2 vOffset(0.0f, 0.0f);
+	TRGBA useColor;
+	const TArray<TCineEventInfo>* pdEvent;
+	static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetEventList(pdEvent);
+
+	for (int i = pdEvent->Length() - 1; i >= 0; --i)
+	{
+		const TCineEventInfo& info = (*pdEvent)[i];
+		TString strInfo("-%6.2f : %s", info.fTimeSince, *info.strDesc);
+		useColor.Set(0.8f, 1.0f, 1.0f, 1.0f);
+
+		switch (info.nType)
+		{
+		case TCineEventInfo::CE_Cutscene:
+			useColor.Set(0.8f, 0.0f, 0.0f, 1.0f);
+			break;
+		case TCineEventInfo::CE_Start:
+			useColor.Set(0.8f, 0.0f, 1.0f, 0.0f);
+			break;
+		case TCineEventInfo::CE_Stop:
+			useColor.Set(0.8f, 1.0f, 1.0f, 0.0f);
+			break;
+		case TCineEventInfo::CE_Adjust:
+			useColor.Set(0.8f, 0.0f, 1.0f, 1.0f);
+			break;
+		}
 
 
 
 
 
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *strInfo, vOffset, TColor(useColor), DBGALIGN_LEFT);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		vOffset.y += vTextExtent.y;
+	}
+}
 
 
 
@@ -11302,7 +11302,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 // STUB: SHH 0x10174a90 ?DrawDebugInfo@TConsoleDebugDisplayDialogue@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
 // STUB: SHH 0x10175b70 ?DrawDebugInfo@TConsoleDebugDisplaySpawner@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10176090 ?DrawDebugInfo@TConsoleDebugDisplayCinematicEvents@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 
 
 
