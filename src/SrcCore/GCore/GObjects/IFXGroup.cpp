@@ -33,7 +33,7 @@ template void TArray<TMatrix4*>::Erase(TMatrix4**, TMatrix4**);
 template void TArray<TMatrix4*>::Expand(int);
 template void TArray<TMatrix4*>::SetAllocLength(int);
 template TMatrix4** TArray<TMatrix4*>::Allocate(int);
-
+#include "../../GMesh/GMAttachment.h"
 struct TFXMeshInstance;
 struct TInstRenderDataMeshEffect : public TInstRenderDataMesh
 {
@@ -350,9 +350,25 @@ void IFXGroup::UpdateGroupPosition_Bone(IObject* pAttachedTo) // STUB: SHH 0x107
 	// TODO: reconstruct body
 }
 
-void IFXGroup::UpdateGroupPosition_Attachment(IObject* pAttachedTo) // STUB: SHH 0x107b6780 // Attachment point transform composition is incomplete.
+void IFXGroup::UpdateGroupPosition_Attachment(IObject* pAttachedTo) // FUNCTION: SHH 0x107b6780
 {
-	// TODO: reconstruct body
+	if (pAttachedTo)
+	{
+		TMatrix4 tmAttachment;
+		TGMAttachment* pAttach = Attachment();
+		if (pAttach)
+			tmAttachment = pAttach->GetWorld();
+		else
+			tmAttachment = pAttachedTo->Mtx_GetWorld();
+
+		TMatrix4 tmRot(m_tmRotation);
+		tmRot.rl.Set(m_vOffsetPos);
+		tmAttachment = tmRot * tmAttachment;
+
+		UpdateLastPosition();
+		m_bPlaced = true;
+		Mtx_SetWorld(tmAttachment, true);
+	}
 }
 
 void IFXGroup::UpdateGroupPosition_Chunks() // FUNCTION: SHH 0x107b6900
@@ -774,33 +790,6 @@ void IFXGroup::Attach_Mesh(int nObjectID, const TIDString& meshName, TGMMesh* pM
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void IFXGroup::Attach_Bone(int nObjectID, short nBoneIndex, bool bBoneOrientation) // FUNCTION: SHH 0x107b6d70 // The bone-index assertion and attachment assignments await byte verification.
 {
 	ASSERTMSG(nBoneIndex!=-1, TString("IFXGroup::AttachBone: bad bone index %d", nBoneIndex));
@@ -834,9 +823,22 @@ TGMAttachment* IFXGroup::Attachment() const // FUNCTION: SHH 0x107b6e80
 	return m_pInternalAttachmentPtr;
 }
 
-void IFXGroup::Attach_Attachment(int nObjectID, const TIDString& strAttachmentName) // STUB: SHH 0x107b6f10 // Attachment-point lookup and assertion source position are unresolved.
+void IFXGroup::Attach_Attachment(int nObjectID, const TIDString& strAttachmentName) // FUNCTION: SHH 0x107b6f10
 {
-	// TODO: reconstruct body
+	m_nObjectID = nObjectID;
+	IObject* pObject = rtti_cast<IObject>(TGO::GetObject(nObjectID, false));
+	if (pObject)
+	{
+
+		ASSERTMSG(!strAttachmentName.IsEmpty(), TString("Attempted to set attachment point when no attachment string was sent! - DAM"));
+		m_pInternalAttachmentPtr = pObject->Attachment_Get(strAttachmentName, true);
+		if (m_pInternalAttachmentPtr)
+		{
+			m_attachmentObjectId = pObject->id;
+			m_pAttachmentSafetyMesh = pObject->Mesh();
+			m_aAttachmentType = EPT_AttachmentPoint;
+		}
+	}
 }
 
 bool IFXGroup::Attach_Chunks(int nObjectID, const TArray<int>& dChunkArray) // STUB: SHH 0x107b70a0 // Chunk emission bindings and the instance update loop are incomplete.
