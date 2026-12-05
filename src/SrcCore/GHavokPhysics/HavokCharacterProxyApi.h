@@ -30,7 +30,7 @@ public:
 class hkpListShape : public hkpShape
 {
 };
-class hkpSphereRepShape : public hkpShape {}; class hkpConvexShape : public hkpSphereRepShape {}; class hkpSphereShape : public hkpConvexShape {}; class hkpCapsuleShape : public hkpConvexShape {}; class hkpCylinderShape : public hkpConvexShape {};
+extern float hkConvexShapeDefaultRadius; class hkpSphereRepShape : public hkpShape {}; class hkpConvexShape : public hkpSphereRepShape { public: void setRadius(float radius) { m_radius = radius; } protected: float m_radius; /* +0x010 */ }; class hkpSphereShape : public hkpConvexShape { public: hkpSphereShape(float radius); }; class hkpCapsuleShape : public hkpConvexShape { public: hkpCapsuleShape(const hkVector4& vertexA, const hkVector4& vertexB, float radius); }; class hkpCylinderShape : public hkpConvexShape { public: hkpCylinderShape(const hkVector4& vertexA, const hkVector4& vertexB, float cylinderRadius, float paddingRadius = hkConvexShapeDefaultRadius); };
 class hkpPhantom : public hkpWorldObject
 { public: void removePhantomOverlapListener(class hkpPhantomOverlapListener* listener);
 };
