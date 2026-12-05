@@ -3361,3 +3361,4 @@ template THash<IInstance*>::iterator THash<IInstance*>::FindItem(unsigned int)co
 // FUNCTION: SHH 0x103490f0 ?AccumulateRef@?$TProperty_DataPtr@UTCinematics@@@@MAEXQAXAAU?$TArray@PAE@@H@Z
 // FUNCTION: SHH 0x10349150 ??_G?$TProperty_DataPtr@UTCinematics@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x103491a0 ??_GTProperty_DataInterface@@UAEPAXI@Z
+// FUNCTION: SHH 0x1034ac10 ??$MoveBackwards@PAU?$IInstancePtr@UIObject@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIObject@@@@00@Z
