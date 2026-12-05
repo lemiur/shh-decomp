@@ -28,7 +28,7 @@ namespace _UI { struct TUIFont; }
 #include "GO.h"
 #include "TFontManager.h"
 #include "../../Slayer/Engine/eGraphics/system/RndDisplayManager.h"
-
+#include "XMLDataLoader.h"
 
 
 
@@ -1228,33 +1228,33 @@ void _UI::IUIManager::SetXMLFileName(const TString& fileName) // FUNCTION: SHH 0
 	}
 }
 
-void _UI::IUIManager::CleanupSingleton() // STUB: SHH 0x107cee40
+void _UI::IUIManager::CleanupSingleton() // FUNCTION: SHH 0x107cee40
 {
-	// statement
-	// statement
+	m_streamingGroupName = TIDString();
+	m_streamingBucketName = TIDString();
 
 
 
 
-	// statement
+	m_streamingGroupIndex = -1;
 
-	// statement
+	m_streamingBucketIndex = -1;
 
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
+	if (m_pScreenList)
+	{
+		if (!Mem_DataIsInGlobalHeap(m_pScreenList))
+		{
+			delete m_pScreenList;
+			m_pScreenList = 0;
+		}
+		else
+			m_pScreenList->FreeLevelData();
+	}
+	if (m_pUICamera && !Mem_DataIsInGlobalHeap(m_pUICamera))
+	{
+		delete m_pUICamera;
+		m_pUICamera = 0;
+	}
 }
 
 
@@ -1502,32 +1502,32 @@ void _UI::IUIManager::PreCacheXMLFile() // STUB: SHH 0x107cf990
 	// statement
 }
 
-bool _UI::IUIManager::ParseXMLFile() // STUB: SHH 0x107cfa60
+bool _UI::IUIManager::ParseXMLFile() // FUNCTION: SHH 0x107cfa60
 {
 
-	// statement
+	bool bSuccess = true;
 
-	// statement
-	// statement
+	if (m_bXmlFileDirty || !m_pScreenList || (m_pScreenList && !Mem_DataIsInGlobalHeap(m_pScreenList)))
+	{
 
-	// statement
-	// statement
+		delete m_pScreenList;
+		m_pScreenList = new TUIScreenList(this);
 
-	// statement
+		TFileName xmlFilename(m_xmlFileName, LOWERCASE);
 
-	// statement
-	// statement
+		bSuccess = TXMLDataLoader::XML_Deserialize("ScreenList", *m_pScreenList, xmlFilename, true);
+	}
 
-	// statement
+	m_bXmlFileDirty = !bSuccess;
 
-	// statement
-	// statement
-
+	return bSuccess;
 
 
-	// statement
 
-	return false;
+
+
+
+
 }
 
 void _UI::IUIManager::SetScriptInterface(TUIScriptInterface* pScript) // FUNCTION: SHH 0x107cfbc0
