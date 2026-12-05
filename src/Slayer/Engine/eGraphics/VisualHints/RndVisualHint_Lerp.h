@@ -2,17 +2,34 @@
 #define RNDVISUALHINT_LERP_H
 
 #include "RndVisualHint.h"
+#include "../system/RndMemory.h"
+#include "../Geometry/RndRenderable.h"
 
 struct TRndVisualHint_Lerp : public TRndVisualHint
 {
 	float m_percentile;
-	void Init(float percentile);
-	TRndVisualHint_Lerp(const float percentile);
-	TRndVisualHint_Lerp(TRndVisualHint_Lerp* in);
-	virtual ~TRndVisualHint_Lerp();
-	static void* operator new(unsigned int size);
-	static void operator delete(void* ptr);
-	virtual TRndVisualHint* Duplicate();
+	void Init(float percentile)
+	{
+		m_type = RND_VISUALHINT_LERP;
+		m_lifespan = RND_VISUALHINTLIFE_TEMPORARY;
+		m_percentile = percentile;
+	}
+	TRndVisualHint_Lerp(const float percentile) { Init(percentile); }
+	TRndVisualHint_Lerp(TRndVisualHint_Lerp* in) { Init(in->m_percentile); }
+	virtual ~TRndVisualHint_Lerp() {}
+	static void* operator new(unsigned int size) { return TRndStackPool::Alloc(size, RND_MEM_ALIGN_16); }
+	static void operator delete(void* ptr) {}
+protected:
+	virtual TRndVisualHint* Duplicate() // FUNCTION: SHH 0x102acba0
+	{
+		TRndVisualHint_Lerp* pHint = new TRndVisualHint_Lerp(this);
+		return pHint;
+	}
 };
+
+inline void TRndRenderable::VisualHint_Lerp(const float percentile, const TResource<TRndMaterial>& pMaterial) // FUNCTION: SHH 0x102acad0
+{
+	AddVisualHintToMaterial(pMaterial, new TRndVisualHint_Lerp(percentile));
+}
 
 #endif

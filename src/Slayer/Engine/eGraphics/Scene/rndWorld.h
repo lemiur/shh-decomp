@@ -44,7 +44,7 @@ public:
 	TResource<TRndSector> GetSectorByFileName(const TIDString& name);
 	const TString& GetSectorFileName(unsigned int nIndex);
 	const TIDString& GetSectorName(unsigned int nIndex);
-	const TArray<TString>& GetSectorFileNames() const;
+	const TArray<TString>& GetSectorFileNames() const { return m_sectorNames; }
 	void SetReflectionPlaneMatrix(const TIDString& name, const TMatrix4& orientation);
 	TMatrix4 GetReflectionPlaneMatrix(const TIDString& name);
 	static TResource<TRndWorld>& GetWorld() { return s_world; }
