@@ -26,12 +26,12 @@
 #include "AIWorkingMemory.h"
 #include "StdTimer.h"
 #include "StdFile.h"
+#include "DialogueEngine.h"
+#include "../../Slayer/StdOS/PC/pcStdFile.h"
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-
-
 
 
 
@@ -482,68 +482,68 @@ bool TConsoleCommandBugsave::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 }
 
 
+bool TConsoleCommandBugload::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014a550
+{
+	if (dArgs.Length() <= 1)
+	{
+		IStandard->base.pIF->lpConsole->printf("You must specify the name of the bug file to load from");
+		return true;
+	}
+
+	TString fname("%s\\%s.bug", "..\\Bugs", *dArgs[1]);
+
+	if (!StdFile::Exists(*fname, false))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Couldn't find bug file '%s'", *fname));
+		return true;
+	}
+
+	char* pBuffer;
+	int size;
+	StdFile::ReadAll(*fname, (void*&)pBuffer, size, 0);
+
+	TString str(size, pBuffer);
 
 
 
 
 
+	TArray<TString> dInfo;
+	str.GetMultiDelimited(dInfo, 5, "<> ,\n", false);
+	if (dInfo.Length() < 13)
+	{
+
+		IStandard->base.pIF->lpConsole->printf("Data in file appears to be in incorrect format");
+
+		return false;
+	}
+	TString mapName;
 
 
+	TGO::Map_QueryName(mapName);
+	if (!EqualsI(mapName, dInfo[0]))
+		IStandard->base.pIF->lpConsole->printf(TString("This point is associated with map '%s', but you are running map '%s': info may not be valid", *dInfo[0], *mapName));
+
+	TMatrix4 mtx;
 
 
+	mtx.rx.x = dInfo[1].ToFloat();
+	mtx.rx.y = dInfo[2].ToFloat();
+	mtx.rx.z = dInfo[3].ToFloat();
+	mtx.ry.x = dInfo[4].ToFloat();
+	mtx.ry.y = dInfo[5].ToFloat();
+	mtx.ry.z = dInfo[6].ToFloat();
+	mtx.rz.x = dInfo[7].ToFloat();
+	mtx.rz.y = dInfo[8].ToFloat();
+	mtx.rz.z = dInfo[9].ToFloat();
+	mtx.rl.x = dInfo[10].ToFloat();
+	mtx.rl.y = dInfo[11].ToFloat();
+	mtx.rl.z = dInfo[12].ToFloat();
 
+	IStandard->base.pIF->lpConsole->printf(TString("Swithchec to location <%8.3f, %8.3f, %8.3f>", mtx.rl.x, mtx.rl.y, mtx.rl.z));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -952,31 +952,31 @@ bool TConsoleCommandRumbleScale::Execute(const TArray<TString>& dArgs) // FUNCTI
 
 
 
+bool TConsoleCommandTestCondition::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014cbd0
+{
+	TString x;
 
+	for (int i = 1; i < dArgs.Length(); i++)
+	{
+		x.Append(*dArgs[i]);
+		x.Append(" ");
+	}
 
+	ICharacter* pPlayer = gGame->GetPrimaryCharacter();
 
+	if (!pPlayer)
+		return false;
 
+	int result = TGO::Interface_DialogueEngine()->Conditional(pPlayer, *x, NULL);
+	if (result == -1)
+		TGO::UIMessage("FAILED", false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+	else if (result == 1)
+		TGO::UIMessage("TRUE", false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+	else if (result == 0)
+		TGO::UIMessage("FALSE", false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 // TConsoleCommandKill::Execute
 bool TConsoleCommandKill::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014ce10
@@ -1001,42 +1001,42 @@ bool TConsoleCommandKillAll::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 	return true;
 }
 
-void ShowFiles(const char* directory, const char* extension, const char* desc);
+void ShowFiles(const char* directory, const char* extension, const char* desc) // FUNCTION: SHH 0x1014ce50
+{
+	ASSERT(directory);
+	ASSERT(extension);
+	ASSERT(desc);
 
+	IStandard->base.pIF->lpConsole->printf("");
 
+	TString filespec("%s\\*.%s", directory, extension);
+	TArray<TRefFile*> dRef;
+	Dir_Find(dRef, filespec, true, false, false);
+	if (dRef.Length())
+	{
 
+		for (int i = 0; i < dRef.Length(); )
+		{
+			TString message;
 
+			for (int j = 0; j < 3 && i < dRef.Length(); j++, i++)
+			{
+				TString append(dRef[i]->name);
+				append.Path_StripExt();
+				message += TString("%-24s", *append);
+			}
 
+			IStandard->base.pIF->lpConsole->printf(*message);
+		}
+		ClearAndDelete(dRef);
+	}
+	else
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("<no valid %s in directory>", desc));
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IStandard->base.pIF->lpConsole->printf("");
+}
 bool TConsoleCommandChangeMap::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014d180
 {
 	if (dArgs.Length() == 1)
@@ -1080,22 +1080,22 @@ bool TConsoleCommandDie::Execute(const TArray<TString>&) // FUNCTION: SHH 0x1014
 	pPlayer->Event_Die(params);
 	return true;
 }
+bool TConsoleCommandNextmap::Execute(const TArray<TString>&) // FUNCTION: SHH 0x1014d370
+{
+	if (!gGame->m_pManager_Map->Queue_MapChange("", false, true, "", false))
+	{
+		TString curName;
+		gGame->m_pManager_Map->Query_Name(curName);
 
+		IStandard->base.pIF->lpConsole->printf(TString("Couldn't find 'next' map past map '%s'", *curName));
+	}
+	else
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		gGame->Map_Completed();
+	}
+	return true;
+}
 
 
 
