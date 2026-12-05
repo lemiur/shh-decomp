@@ -1,8 +1,8 @@
 // include: c:\slayer\PC
 #include "StdDynArray.hpp"
+#include "Slayer/standard/TPropertySystem.h"
 #include "IDirector.h"
 #include "StdHash.h"
-#include "Slayer/standard/TPropertySystem.h"
 #include "InstanceManager.h"
 #include "StdTime.h"
 #include "StdString.h"
@@ -978,7 +978,7 @@ template TTypeInfoPrim TScriptDefTemplate<IDirector>::GetTypeInfo();
 // FUNCTION: SHH 0x10768430 ?CreateDefaultInstance@?$TScriptDefTemplate@UIDirector@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IDirector>::CreateDefaultInstance();
 
-// STUB: SHH 0x10766ca0 ??$Prop_AddData@UTDirectorItemListImpl@@@TPropertySystem@@QAEPAUTProperty@@PBDAAUTDirectorItemListImpl@@G@Z
+// FUNCTION: SHH 0x10766ca0 ??$Prop_AddData@UTDirectorItemListImpl@@@TPropertySystem@@QAEPAUTProperty@@PBDAAUTDirectorItemListImpl@@G@Z
 template TProperty* TPropertySystem::Prop_AddData<TDirectorItemListImpl>(const char*, TDirectorItemListImpl&, unsigned short);
 // FUNCTION: SHH 0x10766e80 ?GetTypeInfo@?$TProperty_Data@UTDirectorItemListImpl@@@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10766eb0 ?IsTypeOf@?$TProperty_Data@UTDirectorItemListImpl@@@@UBE_NUTTypeInfoPrim@@@Z
