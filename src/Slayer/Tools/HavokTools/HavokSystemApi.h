@@ -15,7 +15,7 @@ enum HK_MEMORY_CLASS
 {
 	HK_MEMORY_CLASS_BASE = 1,
 	HK_MEMORY_CLASS_ARRAY = 22,
-	HK_MEMORY_CLASS_SINGLETON = 23,
+	HK_MEMORY_CLASS_SINGLETON = 23, HK_MEMORY_CLASS_CDINFO = 30,
 	HK_MEMORY_CLASS_COLLIDE = 38,
 	HK_MEMORY_CLASS_CONSTRAINT = 43,
 	HK_MEMORY_CLASS_ENTITY = 44,
@@ -273,7 +273,7 @@ public: hkArray(); ~hkArray(); hkArray& operator=(const hkArray& other); void pu
 		}
 		return -1;
 	}
-	const T& operator[](int i) const { return m_data[i]; } int getCapacity() const; protected: void releaseMemory(); enum { CAPACITY_MASK = 0x3fffffff, DONT_DEALLOCATE_FLAG = 0x80000000 }; private: hkArray(const hkArray& other);
+	const T& operator[](int i) const { return m_data[i]; } int getCapacity() const; void clear() { m_size = 0; } protected: hkArray(T* ptr, int size, int capacity) : m_data(ptr), m_size(size), m_capacityAndFlags(capacity | DONT_DEALLOCATE_FLAG) {} void releaseMemory(); enum { CAPACITY_MASK = 0x3fffffff, DONT_DEALLOCATE_FLAG = 0x80000000 }; private: hkArray(const hkArray& other);
 };
 
 class hkDefaultError : public hkError
@@ -446,6 +446,8 @@ inline hkThreadMemory& hkThreadMemory::getInstance()
 	static void operator delete(void* p) { hkReferencedObject* b = static_cast<hkReferencedObject*>(p); hkThreadMemory::getInstance().deallocateChunk(p, b->m_memSizeAndFlags, MEMORY_CLASS); } \
 	static void* operator new(unsigned int, void* p) { return p; } \
 	static void operator delete(void*, void*) {}
+#define HK_DECLARE_NONVIRTUAL_CLASS_ALLOCATOR(MEMORY_CLASS, THIS_CLASS) \
+	static inline void operator delete(void* p) { if (p) { hkThreadMemory& mem = hkThreadMemory::getInstance(); mem.deallocateChunkConstSize(p, sizeof(THIS_CLASS), MEMORY_CLASS); } }
 inline hkVector4::hkVector4(const hkVector4& v)
 {
 	m_quad.m128_f32[0] = v.m_quad.m128_f32[0];
@@ -624,4 +626,16 @@ public:
 	T* m_localMemory;
 };
 inline void hkVector4::mul4(float r) { const float s = r; m_quad.m128_f32[0] *= s; m_quad.m128_f32[1] *= s; m_quad.m128_f32[2] *= s; m_quad.m128_f32[3] *= s; }
+template <class T, unsigned int N>
+class hkInplaceArray : public hkArray<T>
+{
+public:
+	hkInplaceArray(int size = 0)
+		: hkArray<T>(m_storage, size, N)
+	{
+	}
+
+	T m_storage[N];
+};
+
 #endif

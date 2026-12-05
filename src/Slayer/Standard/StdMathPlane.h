@@ -22,6 +22,7 @@ __declspec(align(16)) struct TPlane
 	{
 		Projected = Vector - TVector(n * (Vector ^ TVector(n)));
 	}
+	void IntersectLine(TVector& pResult, const TVector& pDir, const TVector& pOrigin);
 };
 
 inline void TPlane::Set(const TVector& pNormal, const TVector& pPoint)
@@ -52,6 +53,12 @@ inline void TPlane::ProjectPoint(TVector& vPoint) const
 {
 	float distance = *this * vPoint - d;
 	vPoint -= TVector(n.x * distance, n.y * distance, n.z * distance);
+}
+
+inline void TPlane::IntersectLine(TVector& pResult, const TVector& pDir, const TVector& pOrigin)
+{
+	float t = -((-d + (pOrigin ^ TVector(n))) / (pDir ^ TVector(n)));
+	pResult = pOrigin + pDir * t;
 }
 
 #endif

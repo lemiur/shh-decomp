@@ -175,7 +175,7 @@ protected:
 	virtual void MeshIsLoaded() {} // vtbl slot 147, imesh.h:261
 	virtual void SetTextureSuffix(); // vtbl slot 148, imesh.cpp:573
 public:
-	const TBaseProperty* GetSurfaceMaterial(); // imesh.h:265
+	const TBaseProperty* GetSurfaceMaterial() { return m_pSurfaceMaterial; } // imesh.h:265
 	const mesh::TPropertiesBase& GetMeshProps() const;
 	virtual mesh::TPropertiesBaseContainer* ConstructContainer(const char* name); // vtbl slot 149, imesh.cpp:481
 protected:
