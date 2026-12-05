@@ -5,10 +5,10 @@
 #include "GObjects/GO.h"
 #include "GObjects/ICameraControl.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
-
-
-
-
+#include "IAIHint.h"
+#include "GObjects/ICharacter.h"
+#include "GObjects/AI.h"
+#include "AIPathKnowledgeMgr.h"
 
 
 
@@ -417,26 +417,26 @@ bool TConsoleCommandAIDebug::ExecuteCommand_ClearPrim(const TArray<TString>& dAr
 
 bool TConsoleCommandAIDebug::ExecuteCommand_WarpCam(const TArray<TString>& dArgs) // STUB: SHH 0x10671b40
 {
-	// Recover camera placement and console coordinate parsing.
-	return false;
+	if (dArgs.Length() < 3)
+		return false;
+
+	TVector vCamPos;
+	int hDummy = 0;
+	if (!ParsePosition(dArgs[2], vCamPos, hDummy))
+	{
+		PrintUsage("Invalid position.  Should be in format x,y,z w/o spaces.");
+		return false;
+	}
+
+	ICameraControlManager* pCamMgr = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+	pCamMgr->Debug_SetCameraMode(1);
+
+	TMatrix4 mWorld = pCamMgr->Mtx_GetWorld();
+	mWorld.rl = vCamPos;
+	pCamMgr->Mtx_SetWorld(mWorld, true);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 
@@ -449,30 +449,30 @@ bool TConsoleCommandAIDebug::ExecuteCommand_WarpCam(const TArray<TString>& dArgs
 
 bool TConsoleCommandAIDebug::ExecuteCommand_TriggerHint(const TArray<TString>& dArgs) // STUB: SHH 0x10671c20
 {
-	// Recover hint lookup and trigger dispatch.
-
-	return false;
-
-
-
-
+	if (dArgs.Length() < 4)
+	{
+		PrintUsage("Not enough arguments for 'triggerhint'");
+		return false;
+	}
 
 
+	const TString& strHintArg = dArgs[2];
+	const TString& strCharArg = dArgs[3];
 
 
+	int hHint = AToI(*strHintArg);
+	int hChar = AToI(*strCharArg);
 
+	IAIHint* pHint = rtti_cast<IAIHint>(TGO::GetObject(hHint, false));
+	ICharacter* pTargetChar = rtti_cast<ICharacter>(TGO::GetObject(hChar, false));
 
+	if (pHint && pTargetChar)
+	{
+		pTargetChar->GetAI()->GetPathKnowledgeMgr()->ClearPathKnowledge();
+		pHint->TriggerCharacter(pTargetChar);
+	}
 
-
-
-
-
-
-
-
-
-
-
+	return true;
 
 }
 
