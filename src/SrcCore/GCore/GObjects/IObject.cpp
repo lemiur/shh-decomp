@@ -3328,3 +3328,10 @@ template TProperty* TPropertySystem::Prop_AddGrpList__<TLightEffectInfo, TScript
 
 // FUNCTION: SHH 0x1034abd0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLightEffectInfo@@@@UTLightEffectInfo@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1034b500 ??_G?$TScriptDefTemplate@UIObject@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x103479f0 ?Find@?$THash@PAUIInstance@@@@QAEPAUIInstance@@I@Z
+template IInstance* THash<IInstance*>::Find(unsigned int);
+// FUNCTION: SHH 0x10349370 ?Insert@?$TArray@U?$IInstancePtr@UIObject@@@@@@QAEPAU?$IInstancePtr@UIObject@@@@PAU2@ABU2@@Z
+template IInstancePtr<IObject>* TArray<IInstancePtr<IObject> >::Insert(IInstancePtr<IObject>*, IInstancePtr<IObject> const&);
+// FUNCTION: SHH 0x10349a20 ?FindItem@?$THash@PAUIInstance@@@@QBE?AUiterator@1@I@Z
+template THash<IInstance*>::iterator THash<IInstance*>::FindItem(unsigned int)const ;

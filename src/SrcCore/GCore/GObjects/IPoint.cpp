@@ -204,3 +204,6 @@ template TTypeInfoPrim TScriptDefTemplate<IPointWarp>::GetTypeInfo();
 template IInstance* TScriptDefTemplate<IPointWarp>::CreateDefaultInstance();
 // FUNCTION: SHH 0x1046fde0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIPointSpawnPlayer@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IPointSpawnPlayer>::CreateDefaultInstance();
+
+// FUNCTION: SHH 0x1046ebd0 ?Insert@?$TArray@UTWarpData@IPointWarp@@@@QAEPAUTWarpData@IPointWarp@@PAU23@ABU23@@Z
+template IPointWarp::TWarpData* TArray<IPointWarp::TWarpData>::Insert(IPointWarp::TWarpData*, IPointWarp::TWarpData const&);
