@@ -266,7 +266,7 @@ template <class T> inline bool TXMLPropertyTextStreamWriter::XML_Attr(TXMLProper
 }
 template <class T> inline bool TXMLPropertyTextStreamWriter::XML_EnumAttr(TXMLPropertyFormatter& f, const char* attrName, T& data, const char* const* enumList)
 {
-	unsigned int count = 0;
+	int count = 0;
 	for (unsigned int i = 0; enumList[i]; ++i)
 		++count;
 	if (data < count)

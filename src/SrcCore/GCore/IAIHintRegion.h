@@ -32,16 +32,16 @@ struct IAIHintRegion : public IAIHint /* +0x0 */ {
 	virtual void SerializeProperties(TArchive& aArchive); // override, iaihintregion.cpp:112
 	virtual void Prop_Serialize(); // override, iaihintregion.cpp:117
 	virtual void RenderDebug(); // override, iaihintregion.cpp:302
-	EAIHintBoundType GetBoundType() const;
+	EAIHintBoundType GetBoundType() const { return m_eBoundType; }
 	float GetWidth() const { return m_fWidth; }
 	float GetHeight() const { return m_fHeight; }
 	float GetDepth() const { return m_fDepth; }
-	float GetRadius() const;
-	void SetBoundType(EAIHintBoundType);
-	void SetWidth(float);
-	void SetRadius(float);
-	void SetHeight(float);
-	void SetDepth(float);
+	float GetRadius() const { return m_fWidth; }
+	void SetBoundType(EAIHintBoundType eType) { m_eBoundType = eType; }
+	void SetWidth(float fWidth) { m_fWidth = fWidth; }
+	void SetRadius(float fRadius) { m_fWidth = fRadius; }
+	void SetHeight(float fHeight) { m_fHeight = fHeight; }
+	void SetDepth(float fDepth) { m_fDepth = fDepth; }
 	void GetAABB(TBoundBox& AABB); // iaihintregion.cpp:386
 	bool PointInRegion(const TVector& vPoint, float fBloat); // iaihintregion.cpp:331
 	virtual bool IsExportable() const { return true; } // FUNCTION: SHH 0x106bb5e0

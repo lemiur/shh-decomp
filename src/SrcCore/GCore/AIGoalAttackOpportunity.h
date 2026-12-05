@@ -16,7 +16,7 @@ struct TAIGoalAttackOpportunity : public TAIGoalBase
 	virtual void SetWSSatisfaction(TAIWorldState& worldState); // override, aigoalattackopportunity.cpp:140
 	virtual bool IsWSSatisfied(TAIWorldState& worldState); // override, aigoalattackopportunity.cpp:164
 	bool OpportunityStillExists(); // aigoalattackopportunity.cpp:226
-	unsigned int GetPrimaryTarget(); // aigoalattackopportunity.h:42
+	unsigned int GetPrimaryTarget() { return m_hPrimaryTarget; } // aigoalattackopportunity.h:42
 protected:
 	IAttackOpportunity* FindBestAttackOpportunity(); // aigoalattackopportunity.cpp:201
 	IAttackOpportunity* m_pAttackOpportunity; /* +0x028 */

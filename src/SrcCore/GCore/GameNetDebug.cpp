@@ -544,20 +544,20 @@ void TGameNetDebugServer::KillAllClients() // FUNCTION: SHH 0x10206f70
 
 
 
-void TGameNetDebugServer::KillClient(TGameNetDebugAttachedClient* pClient) // STUB: SHH 0x10206fb0 // The inline TSList::Remove(iterator) reserves four more frame bytes than retail (StdList.h body).
+void TGameNetDebugServer::KillClient(TGameNetDebugAttachedClient* pClient) // FUNCTION: SHH 0x10206fb0
 {
 	if (!pClient)
 		return;
 
 
-	bool bFound = false;
+	bool bDisconnected = false;
 	TNodeS_<TGameNetDebugAttachedClient*>* pNode = m_dAttachedClients.GetHead();
 
 	while (pNode)
 	{
 		if (pNode->item == pClient)
 		{
-			bFound = true;
+			bDisconnected = true;
 			m_dAttachedClients.Remove(TSList<TGameNetDebugAttachedClient*>::iterator(pNode));
 			break;
 		}
@@ -567,7 +567,7 @@ void TGameNetDebugServer::KillClient(TGameNetDebugAttachedClient* pClient) // ST
 
 
 
-	if (bFound)
+	if (bDisconnected)
 	{
 		pClient->SendCommand("Goodbye");
 		delete pClient;
