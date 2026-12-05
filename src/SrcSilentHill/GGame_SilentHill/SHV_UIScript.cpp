@@ -22,9 +22,9 @@
 		pScript->Call; \
 	}
 
-
-
-
+#include "../../SrcCore/GCore/GObjects/CommandManager.h"
+#include "../../SrcCore/GCore/GObjects/ICameraControl.h"
+#include "../../SrcCore/GCore/GObjects/GO.h"
 
 
 
@@ -421,27 +421,27 @@ void _UI::TUISilentHillScriptInterface::RenderEvent() // FUNCTION: SHH 0x10dd127
 
 
 
-// STUB: SHH 0x10dd1290 void _UI::TUISilentHillScriptInterface::Death_TriggerScreen() // Retail calls and control flow still to recover.
+void _UI::TUISilentHillScriptInterface::Death_TriggerScreen() // FUNCTION: SHH 0x10dd1290
+{
+	if (GetManager()->GetScreenList()->GetCurrentScreen() == GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("DeathScreen")))
+		return;
+
+	unsigned char inputStream = static_cast<unsigned char>(GetPlayerInputStream());
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(inputStream, true, true);
+	TGO::Interface_MasterCamera()->SetCameraInputLocked(true);
+	GetManager()->GetScreenList()->ChangeCurrentScreen(TIDStringLiteral("DeathScreen"));
+}
 
 
 
 
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10dd13e0 void _UI::TUISilentHillScriptInterface::Death_UnTriggerScreen() // Retail calls and control flow still to recover.
-
-
-
-
-
-
+void _UI::TUISilentHillScriptInterface::Death_UnTriggerScreen() // FUNCTION: SHH 0x10dd13e0
+{
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->ClearLockedInputStream();
+	TGO::Interface_MasterCamera()->SetCameraInputLocked(false);
+	TGO::FreezeGame(false, false, false, false);
+	GetManager()->GetScreenList()->Reset();
+}
 
 
 
