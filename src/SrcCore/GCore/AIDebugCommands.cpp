@@ -9,7 +9,7 @@
 #include "GObjects/ICharacter.h"
 #include "GObjects/AI.h"
 #include "AIPathKnowledgeMgr.h"
-
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 
 
 
@@ -130,29 +130,29 @@ void TAIDebugCommandMgr::RenderPrimitives() // FUNCTION: SHH 0x10670a10
 
 void TAIDebugCommandMgr::TAIDebugPrim_Sphere::RenderIMM() // STUB: SHH 0x10670a60
 {
-	// Recover the sphere display and attachment transform.
-
-
-
-
-
-
-
-
+	if (m_hAttachedTo)
+	{
+		IObject* pObject = TGO::GetObject(m_hAttachedTo, false);
+		if (pObject) m_pos = pObject->Mtx_GetPosition();
+	}
+	TRnd3DPrim::Sphere(m_pos, m_fRadius, m_color, 6, 6, false, false, -1);
+	static TString rndText;
+	rndText.Set("%d: %s", m_id, *m_label);
+	RenderText(m_pos, *rndText);
 }
 
 void TAIDebugCommandMgr::TAIDebugPrim_Line::RenderIMM() // STUB: SHH 0x10670b80
 {
-	// Recover the line display and attachment transform.
-
-
-
-
-
-
-
-
-
+	if (m_hAttachedTo)
+	{
+		IObject* pObject = TGO::GetObject(m_hAttachedTo, false);
+		if (pObject) m_pos = pObject->Mtx_GetPosition();
+	}
+	TRnd3DPrim::Line(m_pos, m_end, 1.0f, m_color, false, -1);
+	static TString rndText;
+	rndText.Set("%d: %s", m_id, *m_label);
+	RenderText(m_pos, *rndText);
+	RenderText(m_end, *rndText);
 }
 
 void TAIDebugCommandMgr::TAIDebugPrim::RenderText(const TVector& vPos, const char* szText) // STUB: SHH 0x10670cb0
