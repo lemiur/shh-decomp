@@ -18,7 +18,7 @@ void TConsoleInterface::OnMapUnload() // FUNCTION: SHH 0x10f59570
 // GLOBAL: SHH 0x11df4d64
 TConsoleInterface* g_lpConsole;
 // include: c:\slayer\PC\Slayer\standard
-
+#include <stdio.h>
 
 #include "../gamemanager.h"
 #include "../gameconstants.h"
@@ -1368,7 +1368,24 @@ void TConsole::GetMeasures() // STUB: SHH 0x10f50020
 
 
 
-// STUB: SHH 0x10f50510 ?SaveWindowSettings@TConsole@@EAEXPAU_iobuf@@PAUTConsoleWindow@@@Z
+void TConsole::SaveWindowSettings(_iobuf* fp, TConsoleWindow* lpCanvas) // FUNCTION: SHH 0x10f50510
+{
+
+
+
+
+
+
+
+
+	unsigned int ulDocking = 0;
+	if (lpCanvas->m_lpDisplay)
+		ulDocking = lpCanvas->m_ulFlags & 0x3c0;
+
+
+
+
+	const char* pszName = lpCanvas->m_strName.GetBufPtr();
 
 
 
@@ -1378,26 +1395,9 @@ void TConsole::GetMeasures() // STUB: SHH 0x10f50020
 
 
 
+	fprintf(fp, "%s,%.0f,%.0f,%.0f,%.0f,%d,%d\n", pszName, lpCanvas->GetOffset().x, lpCanvas->GetOffset().y, lpCanvas->GetExtent().x, lpCanvas->GetExtent().y, lpCanvas->GetVisible(), ulDocking);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
