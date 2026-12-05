@@ -3276,22 +3276,22 @@ void ICharacter::SetPlayerUnlimitedAmmo(void* lpvData) // FUNCTION: SHH 0x1051fc
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+IPickup* ICharacter::LoadInventoryItem(TTypeInfoPrim inventoryID, unsigned int state, bool bDrop) // FUNCTION: SHH 0x1051fd10
+{
+	IObject* pObject = TGO::Object_Spawn(inventoryID, NULL, TMatrix4(true));
+	if (!pObject)
+	{
+		Warning(WARNING_EnvironmentalArt, TString("Could not spawn object - maybe mesh is missing."));
+		return NULL;
+	}
+	IPickup* pPickup = rtti_cast<IPickup>(pObject);
+	if (!pPickup)
+	{
+		ASSERTMSG(FALSE, TErrorString("You are trying to load an inventory item which is not an IPickup."));
+		return NULL;
+	}
+	if (pPickup->ExceedsMaximum(this)) { IPickup* pOther = Inventory()->Find(pPickup->GetTypeInfo()); if (pOther) { if (state == 2) Inventory()->Equip(pOther, false, false); TGO::Object_Delete(pPickup); return NULL; } }
+	pPickup->SetDroppable(bDrop); switch (state) { case 2: Inventory()->Equip(pPickup, false, false); break; case 0: Inventory()->Pack(pPickup); break; case 1: Inventory()->Wear(pPickup, false); break; } return pPickup; }
 void ICharacter::SetInputStreamId(int id) // FUNCTION: SHH 0x10520070
 {
 	inputId = id;
@@ -3299,49 +3299,49 @@ void ICharacter::SetInputStreamId(int id) // FUNCTION: SHH 0x10520070
 }
 
 
+void ICharacter::InitInLevel() // FUNCTION: SHH 0x105200a0
+{
+	if (Disabled())
+		return;
 
+	physics::SetAllocationMark(6);
 
+	if (GetAI())
+		GetAI()->InitInLevel();
 
+	TArray<TString> dList;
+	dList.Add(m_meshSpec.m_file.GetFile(REMOVE_EXT));
 
+	TString scriptName("%s:%s", pBaseInformation ? pBaseInformation->m_ScriptName : "<Unknown script>", m_meshSpec.m_file.GetFile(REMOVE_EXT));
 
+	for (int i = 0; i < pScriptData->interact.pReactTable.Length(); ++i)
+		pScriptData->interact.pReactTable[i]->InitAfterLoad();
 
+	if (pScriptData->interact.pGrappleTable)
+		pScriptData->interact.pGrappleTable->InitAfterLoad();
 
+	if (pScriptData->interact.pBodyTable)
+		pScriptData->interact.pBodyTable->InitAfterLoad();
 
+	pScriptData->Activate();
 
+	if (m_script)
+		m_script->InitInLevel();
 
+	for (int i = 0; i < m_eventManagers.Length(); ++i)
+		m_eventManagers[i]->InitInLevel();
 
+	if (m_pNavMeshBlocker)
+		m_pNavMeshBlocker->UseRigidBodyVelocity(false);
 
+	IObject::InitInLevel();
+	UpdateDistanceToGround();
+	m_health.current *= m_initialHealthPercent;
+	physics::ClearAllocationMark();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_UseHiResShadows && m_pMesh && TGO::GetPlayer() == this && m_pMesh->m_pModel.IsPtrValid())
+		m_pMesh->m_pModel->EnableHiResSunLighting();
+}
 
 
 
@@ -4677,66 +4677,66 @@ void ICharacter::InstantKill(IObject* pKilledBy) // FUNCTION: SHH 0x10523840
 
 
 
+void ICharacter::Teleport_ToTargetPoint(float fDelayTime) // FUNCTION: SHH 0x10525a60
+{
+	if (fDelayTime > 0.0)
+	{
+		TGO::CreateObjectTimer(this, 2, (int)(fDelayTime * 1000.0), false);
+		Ghost();
+		return;
+	}
 
+	if (m_dTeleportTarget.Length() == 0)
+		return;
 
+	int nIx = -1;
+	switch (m_nTeleportBehavior)
+	{
+	case TELEPORT_SEQUENTIAL:
+		m_nLastTeleportIx++;
+		if (m_nLastTeleportIx >= m_dTeleportTarget.Length())
+			m_nLastTeleportIx = 0;
+		nIx = m_nLastTeleportIx;
+		break;
 
+	case TELEPORT_RANDOM:
+		nIx = TGO::RandInt(m_dTeleportTarget.Length());
+		break;
 
+	case TELEPORT_CLOSEST_TO_PLAYER:
+		{
+			float fNearest = 1e38f;
+			for (int ii = 0; ii < m_dTeleportTarget.Length(); ii++)
+			{
+				float fDist = (Mtx_GetPosition() - m_dTeleportTarget[ii]->Mtx_GetPosition()).Length();
+				if (fNearest > fDist)
+				{
+					fNearest = fDist;
+					nIx = ii;
+				}
+			}
+		}
+		break;
 
+	case TELEPORT_FARTHEST_FROM_PLAYER:
+		{
+			float fNearest = -1.0f;
+			for (int ii = 0; ii < m_dTeleportTarget.Length(); ii++)
+			{
+				float fDist = (Mtx_GetPosition() - m_dTeleportTarget[ii]->Mtx_GetPosition()).Length();
+				if (fNearest > fDist)
+				{
+					fNearest = fDist;
+					nIx = ii;
+				}
+			}
+		}
+		break;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (nIx >= 0)
+		m_dTeleportTarget[nIx]->TeleportCharacter(this, false);
+}
 
 
 
@@ -6475,52 +6475,52 @@ bool ICharacter::Blocking() // FUNCTION: SHH 0x1052cf00
 }
 
 
+unsigned int ICharacter::Reaction_QueryHitLocation(ICharacter* attacker, const TVector& defenderLocalHitPos, const TVector& defenderLocalHitVelocity, const TRegisterCapsule* pCapsule) // FUNCTION: SHH 0x1052cfd0
+{
+	TVector normDefenderLocalHitPos(defenderLocalHitPos);
+	normDefenderLocalHitPos.Normalize();
+	TVector incomingVector = defenderLocalHitVelocity - normDefenderLocalHitPos;
 
+	unsigned int zoneInfo = (pCapsule && pCapsule->m_scriptDef) ? pCapsule->m_scriptDef->m_zone : 0x10;
+	unsigned int hitLocation = zoneInfo;
 
+	if (zoneInfo & 1)
+	{
+		hitLocation &= ~1;
+		if (defenderLocalHitPos.y < GetPrimaryBoundHeight() * m_dynamicHeightData.p1)
+		{
+			m_dynamicHeightData.debugHitCount[0] = 60;
+			hitLocation |= 0x20;
+		}
+		else if (defenderLocalHitPos.y < GetPrimaryBoundHeight() * m_dynamicHeightData.p2)
+		{
+			m_dynamicHeightData.debugHitCount[1] = 60;
+			hitLocation |= 0x10;
+		}
+		else
+		{
+			m_dynamicHeightData.debugHitCount[2] = 60;
+			hitLocation |= 0x40;
+		}
+	}
 
+	TVector n = TVector(incomingVector.x, 0.0f, incomingVector.z).Normal();
+	hitLocation |= ConvertIncomingNormalToSide(n);
 
+	if (Blocking())
+		hitLocation |= 2;
 
+	if (pState->IsCurCategory(9, 10))
+	{
+		hitLocation |= 4;
+		if (defenderLocalHitVelocity.z < 0.0)
+			hitLocation |= 0x80100;
+		else
+			hitLocation |= 0x800800;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return hitLocation;
+}
 
 
 
@@ -6588,43 +6588,43 @@ bool ICharacter::ObjectInFOV(IObject* pObject, float angleDirection, float angle
 
 
 
+bool ICharacter::VectorInFOVForScript(const TVector& target, float angleDirection, float angleRange, bool bUseHeadAlignment) // FUNCTION: SHH 0x1052d430
+{
+	if (angleRange >= 360.0)
+		return true;
 
+	float hAngleRange = angleRange * 0.5;
+	float minAngle = -hAngleRange;
+	float maxAngle = hAngleRange;
 
+	TVector delta = target - Mtx_GetWorld().rl;
+	float angle = MATan(delta.x, delta.z) * (double)57.29577951308232f;
 
+	TVector path(Mtx_GetWorld().rz);
+	if (bUseHeadAlignment)
+	{
+		TMatrix4 m;
+		GetHeadBoneWorldMatrix(m);
+		path = m.rz * -1.0f;
+		path.y = 0.0f;
+		path.Normalize();
+	}
 
+	float charAngle = MATan(path.x, path.z) * (double)57.29577951308232f;
+	float diffAngle = angle - charAngle;
+	diffAngle = 360.0 - diffAngle;
+	diffAngle -= angleDirection;
 
+	while (diffAngle > 180.0)
+		diffAngle -= 360.0;
+	while (diffAngle < -180.0)
+		diffAngle += 360.0;
 
+	if (minAngle <= diffAngle && maxAngle >= diffAngle)
+		return true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -6706,44 +6706,44 @@ TMatrix4 ICharacter::GetSightMatrix() // FUNCTION: SHH 0x1052d790
 }
 
 
+bool ICharacter::VectorInFOV(const TVector& target, float horizontalFOV, float verticalFOV, bool bUseHeadAlignment) // FUNCTION: SHH 0x1052da10
+{
+	TVector toVector = target - Mtx_GetWorld().rl;
+	toVector.Normalize();
 
+	TVector sightPathZ(Mtx_GetWorld().rz);
+	TVector sightPathX(Mtx_GetWorld().rx);
+	TVector sightPathY(Mtx_GetWorld().ry);
 
+	if (bUseHeadAlignment)
+	{
+		TMatrix4 sightMatrix = GetSightMatrix();
+		toVector = target - sightMatrix.rl;
+		toVector.Normalize();
+		sightPathZ = sightMatrix.rz;
+		sightPathX = sightMatrix.rx;
+		sightPathY = sightMatrix.ry;
+	}
 
+	TVector toVectorInXZPlane = toVector & sightPathY;
+	toVectorInXZPlane.Normalize();
 
+	float horizontalDotP = toVectorInXZPlane ^ sightPathZ;
+	float maxHorizontalDotP = MCos(horizontalFOV * 0.5 * (double)0.017453292519943295f);
 
+	if (horizontalDotP < maxHorizontalDotP)
+		return false;
 
+	float XZLength = toVectorInXZPlane.Length();
+	TVector YComponent = toVector | sightPathY;
+	float YLength = YComponent.Length();
+	float verticalAngle = tanf(YLength / XZLength) * (double)57.29577951308232f;
 
+	if (verticalFOV * 0.5 < verticalAngle)
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -7676,6 +7676,15 @@ void ICharacter::Cinematic_Stop() // FUNCTION: SHH 0x10530250
 
 
 
+void ICharacter::SetupPowerSlide(const TVector& distance, float time, float power) // FUNCTION: SHH 0x10530d60
+{
+	ASSERTMSG((distance).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", distance.x, distance.y, distance.z, __LINE__, __FILE__));
+
+	float totalDistance = distance.Length();
+	if (totalDistance > 0.0)
+	{
+		TVector path = distance * (1.0 / totalDistance);
+		float S = totalDistance;
 
 
 
@@ -7687,6 +7696,33 @@ void ICharacter::Cinematic_Stop() // FUNCTION: SHH 0x10530250
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		ASSERT(time > 0.0f && power > 0.0f);
+		float T = time;
+		float n = power;
+		float vo = (n + 1.0) * S / (T * n);
+		AddVelocity(path * vo);
+	}
+	else
+	{
+		AddVelocity(TVector::ZERO);
+	}
+}
 
 
 
