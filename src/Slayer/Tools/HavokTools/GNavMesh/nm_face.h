@@ -33,14 +33,14 @@ public:
 	void SetEnabled(bool bEnabled);
 	bool IsEnabled() { return (m_faceFlags & 4) == 0; }
 	unsigned int GetFaceFlags() { return m_faceFlags; }
-	void SetFaceFlags(unsigned int flags);
+	void SetFaceFlags(unsigned int flags) { m_faceFlags = flags; }
 	void SetCenter(TVector& center);
 	const TVector& GetCenter();
 	void CalcBoundBox(unsigned char& areaidx);
 	void SetBound(TBoundBox& box);
 	TBoundBox& GetBound();
 	float GetBlockerStatusChangeTime() const;
-	void SetBlockerStatusChangeTime(float fTime);
+	void SetBlockerStatusChangeTime(float fTime) { m_fBlockerStatusChangeTime = fTime; }
 	TNMFaceBlockerList* GetBlockerList();
 	void SetEdgeDirections(TNMFace_EdgeWallDir edge1, TNMFace_EdgeWallDir edge2, TNMFace_EdgeWallDir edge3);
 	void SetAtrIdx(unsigned short atrIdx);
