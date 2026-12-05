@@ -10309,100 +10309,100 @@ void IInteractiveMesh::StopAllChunks() // FUNCTION: SHH 0x103bc630
 	if (m_dMeshStateChunkState.Length())
 		StopStateChunks();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::CheckLinkedMeshChunks(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bc6b0
+{
+	float LowFrame = min(BeginingFrame, Endframe);
+	float HighFrame = max(BeginingFrame, Endframe);
+
+	for (unsigned int i = 0, numi = m_ddLinkedMeshChunkState.Length(); i < numi; ++i)
+	{
+		for (unsigned int j = 0, numj = m_ddLinkedMeshChunkState[i].Length(); j < numj; ++j)
+		{
+			TInteractivePlayState& playState = m_ddLinkedMeshChunkState[i].At(j);
+			int index = playState.m_index;
+			if (index < 0)
+				continue;
+			TInteractiveChunk& chunkData = m_dInternalLinkedMesh[i].m_pLinkedMesh->m_dChunk[index];
+			if (chunkData.m_frame >= LowFrame && chunkData.m_frame <= HighFrame)
+			{
+				switch (playState.m_state)
+				{
+				case IMS_PLAY_NOTPLAYED:
+					playState.m_state = IMS_PLAY_PLAYED;
+					if (TGO::Rand(1.0f) > chunkData.m_randomness)
+						break;
+				case IMS_PLAY_INFINITE:
+					if (!playState.m_pChunk)
+						SetupChunk(playState);
+					else if (!playState.m_pChunk->IsExpired())
+					{
+						playState.m_pChunk->Kill();
+						playState.m_pChunk = 0;
+						SetupChunk(playState);
+					}
+					break;
+				}
+			}
+		}
+	}
+}
+
+
+
+
+void IInteractiveMesh::CheckAttachmentChunks(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bc900
+{
+	float LowFrame = min(BeginingFrame, Endframe);
+	float HighFrame = max(BeginingFrame, Endframe);
+
+	for (unsigned int i = 0, numi = m_dAttachmentChunkState.Length(); i < numi; ++i)
+	{
+		TInteractivePlayState& playState = m_dAttachmentChunkState.At(i);
+		int index = playState.m_index;
+		if (index < 0)
+			continue;
+
+		TInteractiveChunk* pChunkData = 0;
+		if (m_bHasRequirements)
+		{
+			if (m_pScriptOverride)
+				pChunkData = &m_pScriptOverride->m_dChunk[index];
+			else if (m_pInteractiveAttachment)
+				pChunkData = &m_pInteractiveAttachment->m_dChunk[index];
+		}
+		else
+		{
+			if (m_pScriptOverride)
+			{
+				if (m_pScriptOverride->m_pFailedSequence)
+					pChunkData = &m_pScriptOverride->m_pFailedSequence->m_dChunk[index];
+			}
+			else if (m_pInteractiveAttachment && m_pInteractiveAttachment->m_pFailedSequence)
+				pChunkData = &m_pInteractiveAttachment->m_pFailedSequence->m_dChunk[index];
+		}
+
+		if (pChunkData->m_frame >= LowFrame && pChunkData->m_frame <= HighFrame)
+		{
+			switch (playState.m_state)
+			{
+			case IMS_PLAY_NOTPLAYED:
+				playState.m_state = IMS_PLAY_PLAYED;
+				if (TGO::Rand(1.0f) > pChunkData->m_randomness)
+					break;
+			case IMS_PLAY_INFINITE:
+				if (!playState.m_pChunk)
+					SetupChunk(playState);
+				else if (!playState.m_pChunk->IsExpired())
+				{
+					playState.m_pChunk->Kill();
+					playState.m_pChunk = 0;
+					SetupChunk(playState);
+				}
+				break;
+			}
+		}
+	}
+}
 
 
 
