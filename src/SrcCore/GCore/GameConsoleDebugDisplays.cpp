@@ -59,10 +59,10 @@ TArray<TConsoleDebugDisplayDamage::TDamageInfo> TConsoleDebugDisplayDamage::m_dI
 #include "gameexec.h"
 #include "GameUI.h"
 #include "ICameraControl.h"
-
-
-
-
+#include "ICharacter.h"
+#include "TGameFacialAnimation.h"
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+#include <stdio.h>
 
 
 
@@ -2226,13 +2226,35 @@ TConsoleDebugDisplayInventory::TConsoleDebugDisplayInventory() // FUNCTION: SHH 
 
 
 
+void TConsoleSimpleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x101661f0
+{
 
+	TVector2 vOffset(0.0f, 0.0f);
+	TArray<IObject*> dObjects;
+	TProximity prox(TGO::GetCamera()->Mtx_GetWorld().rl, 3000.0f);
+	TGO::List_GetNearObject(dObjects, prox, ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
 
+	if (TGO::GetPlayer())
+		dObjects.Sort(CompareCharacterDistanceToCamera);
 
+	int numInRange = dObjects.Length();
+	if (dObjects.Length() > 3)
 
+		dObjects.SetLength(3, NULL);
 
 
+	char buf[256];
+	sprintf(buf, "======= %d chars shown (%d in range) =======", dObjects.Length(), numInRange);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buf, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
 
+	for (int i = 0; i < dObjects.Length(); i++)
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		DrawCharDebug(vOffset, static_cast<ICharacter*>(dObjects[i]), false, vTextExtent);
+	}
+}
 
 
 
@@ -2400,22 +2422,53 @@ TConsoleDebugDisplayInventory::TConsoleDebugDisplayInventory() // FUNCTION: SHH 
 
 
 
+void TConsoleLayeredAnimationDebugInfo::Tick(float fElapsed) // FUNCTION: SHH 0x10167790
+{
+	if (IEngine()->Input()->DebugKeyState(DIK_DOWN) == 1)
+		expandIndex++;
 
+	if (IEngine()->Input()->DebugKeyState(DIK_UP) == 1)
 
+		expandIndex--;
 
+	if (IEngine()->Input()->DebugKeyState(DIK_LEFT) == 1 && dumpMode > 0)
 
 
+		dumpMode--;
 
+	if (IEngine()->Input()->DebugKeyState(DIK_RIGHT) == 1 && dumpMode < 1)
 
 
+		dumpMode++;
 
+}
 
 
+void TConsoleLayeredAnimationDebugInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10167980
+{
 
+	TVector2 vOffset(0.0f, 0.0f);
+	TArray<IObject*> dObjects;
+	TProximity prox(TGO::GetCamera()->Mtx_GetWorld().rl, 1000.0f);
+	TGO::List_GetNearObject(dObjects, prox, ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
 
+	if (TGO::GetPlayer())
+		dObjects.Sort(CompareCharacterDistanceToCamera);
 
+	int maxIndex = dObjects.Length() - 1;
 
+	expandIndex = MClamp(expandIndex, -1, maxIndex);
 
+	for (int i = 0; i < dObjects.Length(); i++)
+	{
+		if (i > 0)
+		{
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+		}
+		DrawCharDebug(vOffset, static_cast<ICharacter*>(dObjects[i]), false, vTextExtent, expandIndex == i);
+	}
+}
 
 
 
@@ -2663,8 +2716,23 @@ TConsoleDebugDisplayInventory::TConsoleDebugDisplayInventory() // FUNCTION: SHH 
 
 
 
+void TConsoleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10168de0
+{
+	TVector2 vOffset(0.0f, 0.0f);
+	TArray<IObject*> dObjects;
+	TProximity prox(TGO::GetPlayer() ? TVector(TGO::GetPlayer()->Mtx_GetPosition()) : TVector(0.0f, 0.0f, 0.0f), TGO::GetPlayer() ? 1000.0f : 1.0e38f);
+	TGO::List_GetNearObject(dObjects, prox, ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
 
+	if (TGO::GetPlayer())
+		dObjects.Sort(CompareCharacterDistance);
 
+	for (int i = 0; i < dObjects.Length(); i++)
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		DrawCharDebug(vOffset, static_cast<ICharacter*>(dObjects[i]), false, vTextExtent);
+	}
+}
 
 
 
@@ -2969,147 +3037,79 @@ TConsoleDebugDisplayInventory::TConsoleDebugDisplayInventory() // FUNCTION: SHH 
 
 
 
+void TConsoleDebugDisplaySleep::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10169eb0
+{
+	TSleepStats sleepStats;
+	TVector2 vOffset(0.0f, 0.0f);
+	char szBuf[256];
 
 
 
 
+	gGame->m_pManagerObject->Sleep_QueryStats(sleepStats, s_bShowAwake);
 
+	for (int i = 0; i < sleepStats.dType.Length() - 1; i++)
+	{
+		for (int j = i + 1; j < sleepStats.dType.Length(); j++)
+		{
 
+			bool bSwapped = false;
+			int nCountI = sleepStats.dType[i].count;
+			int nCountJ = sleepStats.dType[j].count;
+			if (nCountI < nCountJ || (nCountI == nCountJ && sleepStats.dType[i].className == sleepStats.dType[j].className))
+			{
+				TSleepStats::TType temp = sleepStats.dType[i];
+				sleepStats.dType[i] = sleepStats.dType[j];
+				sleepStats.dType[j] = temp;
+			}
+		}
+	}
 
 
 
+	sprintf(szBuf, "%d awake objects, %d asleep objects", sleepStats.nAwake, sleepStats.nAsleep);
 
 
 
 
 
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuf, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
 
 
 
 
+	vOffset.y += vTextExtent.y;
 
 
 
 
 
+	sprintf(szBuf, "*** %s objects: ***", s_bShowAwake ? "AWAKE" : "ASLEEP");
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuf, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
 
+	vOffset.y += vTextExtent.y;
 
 
 
 
+	for (int i = 0; i < sleepStats.dType.Length(); i++)
+	{
 
 
 
 
+		sprintf(szBuf, "%-20s : %d", *sleepStats.dType[i].className, sleepStats.dType[i].count);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuf, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+}
+void TConsoleDebugDisplaySleep::Tick(float elapsed) // FUNCTION: SHH 0x1016a430
+{
+	if (IEngine()->Input()->DebugKeyState(DIK_LEFT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD4) == 1 ||
+		IEngine()->Input()->DebugKeyState(DIK_RIGHT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD6) == 1)
+		s_bShowAwake = !s_bShowAwake;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -3162,63 +3162,63 @@ void AdjustPeak(float time, float& peakTime, float& peakFallOff) // FUNCTION: SH
 	}
 }
 
+void FastTimerString(char* buffer, float time, int count, const char* string, bool displayCounts) // FUNCTION: SHH 0x1016a780
+{
+	int adjTime = (int)(time * 100.0 + 0.5);
+	int len = 4;
+	if (adjTime > 9999)
+	{
+		len++;
+		if (adjTime > 99999)
+			len++;
+	}
 
 
 
 
 
+	buffer[len] = '0' + adjTime % 10;
+	adjTime /= 10;
+	buffer[len - 1] = '0' + adjTime % 10;
+	adjTime /= 10;
+	buffer[len - 2] = '.';
+	buffer[len - 3] = '0' + adjTime % 10;
+	if (len > 3)
+	{
+		adjTime /= 10;
+		buffer[len - 4] = '0' + adjTime % 10;
+		if (len > 4)
+		{
+			adjTime /= 10;
+			buffer[len - 5] = '0' + adjTime % 10;
+			if (len > 5)
+				buffer[len - 6] = '0' + adjTime / 10;
+		}
+	}
 
+	if (buffer[0] == '0')
+		buffer[0] = ' ';
+	buffer += len + 1;
+	*buffer++ = ' ';
+	if (displayCounts)
+	{
+		int value = count;
+		len = (value >= 100) + 1;
+		for (int i = len; i >= 0; i--)
+		{
+			if (i == 3 || value)
+				buffer[i] = (char)(value % 10) + '0';
+			else
+				buffer[i] = ' ';
+			value /= 10;
+		}
+		buffer += len + 1;
+		*buffer++ = ' ';
+	}
 
+	StrCpy(buffer, string);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void TConsoleDebugDisplayTimer::PostRender() // FUNCTION: SHH 0x1016a980 // Verify the bar renderer arguments and array accessor expansion.
 {
@@ -5503,266 +5503,23 @@ void TConsoleDebugDisplayAnimation::DrawDebugInfo(const TRectangle& __formal, co
 
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TConsoleDebugDisplayDamage::Tick(float fElapsed) // FUNCTION: SHH 0x10176510
+void TConsoleDebugDisplayFacialAnimation::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x101759b0
 {
-	for (int i = m_dInfo.Length() - 1; i >= 0; --i)
+	TVector2 vPos(0.0f, 0.0f);
+	ICharacter* pCharacter = gGame ? gGame->GetSelectedPlayer() : NULL;
+	if (pCharacter)
 	{
-		m_dInfo[i].fTimeSinceEvent += fElapsed;
-		if (m_dInfo[i].fTimeSinceEvent >= 10.0f)
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, pCharacter->GetScriptName(), vPos, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vPos.y += vTextExtent.y;
+
+		TArray<TString> dStrings;
+		if (pCharacter->GetFA().GetDebugStrings(dStrings))
 		{
-			m_dInfo[i].Free();
-			m_dInfo.Remove(i);
+			for (int i = 0, nStrings = dStrings.Length(); i < nStrings; i++)
+			{
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, dStrings[i].GetBufPtr(), vPos, TColor(255, 0, 255, 255), DBGALIGN_LEFT);
+				vPos.y += vTextExtent.y;
+			}
 		}
 	}
 }
@@ -5839,6 +5596,249 @@ void TConsoleDebugDisplayDamage::Tick(float fElapsed) // FUNCTION: SHH 0x1017651
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TConsoleDebugDisplayCinematicEvents::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10176090
+{
+	TVector2 vOffset(0.0f, 0.0f);
+	TRGBA useColor;
+	const TArray<TCineEventInfo>* pdEvent;
+	static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetEventList(pdEvent);
+
+	for (int i = pdEvent->Length() - 1; i >= 0; --i)
+	{
+		const TCineEventInfo& info = (*pdEvent)[i];
+		TString strInfo("-%6.2f : %s", info.fTimeSince, *info.strDesc);
+		useColor.Set(0.8f, 1.0f, 1.0f, 1.0f);
+
+		switch (info.nType)
+		{
+		case TCineEventInfo::CE_Cutscene:
+			useColor.Set(0.8f, 0.0f, 0.0f, 1.0f);
+			break;
+		case TCineEventInfo::CE_Start:
+			useColor.Set(0.8f, 0.0f, 1.0f, 0.0f);
+			break;
+		case TCineEventInfo::CE_Stop:
+			useColor.Set(0.8f, 1.0f, 1.0f, 0.0f);
+			break;
+		case TCineEventInfo::CE_Adjust:
+			useColor.Set(0.8f, 0.0f, 1.0f, 1.0f);
+			break;
+		}
+
+
+
+
+
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *strInfo, vOffset, TColor(useColor), DBGALIGN_LEFT);
+
+		vOffset.y += vTextExtent.y;
+	}
+}
+
+
+
+
+
+void TConsoleDebugDisplayDamage::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10176310
+{
+	TVector2 vOffset(0.0f, 0.0f);
+	TRGBA useColor(0.8f, 1.0f, 1.0f, 1.0f);
+	TRGBA useColor2(0.8f, 0.7f, 0.7f, 0.7f);
+
+
+	for (int i = m_dInfo.Length() - 1; i >= 0; --i)
+	{
+		TString strFullDesc("-%6.2f %s", m_dInfo[i].fTimeSinceEvent, m_dInfo[i].pszDesc1);
+
+
+
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *strFullDesc, vOffset, TColor(useColor), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+
+
+
+
+
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, m_dInfo[i].pszDesc2, vOffset, TColor(useColor2), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+}
+
+void TConsoleDebugDisplayDamage::Tick(float fElapsed) // FUNCTION: SHH 0x10176510
+{
+	for (int i = m_dInfo.Length() - 1; i >= 0; --i)
+	{
+		m_dInfo[i].fTimeSinceEvent += fElapsed;
+		if (m_dInfo[i].fTimeSinceEvent >= 10.0f)
+		{
+			m_dInfo[i].Free();
+			m_dInfo.Remove(i);
+		}
+	}
+}
+
+
+void TConsoleDebugDisplayDamage::AddDamageInfo(const TGDamage& aDamage) // FUNCTION: SHH 0x101765e0
+{
+
+
+
+	TDamageInfo aInfo;
+	aInfo.fTimeSinceEvent = 0.0f;
+
+	TString strAttackerName;
+	if (aDamage.pObjectAttacker)
+		strAttackerName.Set("%s('%s')", aDamage.pObjectAttacker->GetScriptName(), aDamage.pObjectAttacker->m_instanceName.ToCharPtr());
+	else
+		strAttackerName.Set("[NULL]");
+
+	TString strObjectName;
+	if (aDamage.pObject)
+		strObjectName.Set("%s('%s')", aDamage.pObject->GetScriptName(), aDamage.pObject->m_instanceName.ToCharPtr());
+	else
+		strObjectName.Set("[NULL]");
+
+	char buf[256];
+	char num[64];
+
+
+	FToA(aDamage.damage, buf, 2);
+	strcat(buf, "  ");
+	strcat(buf, *strAttackerName);
+	strcat(buf, " -> ");
+	strcat(buf, *strObjectName);
+	TString strDesc1(buf);
+
+	strcat(buf, FToA(aDamage.vImpactPoint.x, num, 6));
+	strcat(buf, ", ");
+	strcat(buf, FToA(aDamage.vImpactPoint.y, num, 6));
+	strcat(buf, ", ");
+	strcat(buf, FToA(aDamage.vImpactPoint.z, num, 6));
+	strcat(buf, ")  V(");
+	strcat(buf, FToA(aDamage.vImpactVelocity.x, num, 6));
+	strcat(buf, ", ");
+	strcat(buf, FToA(aDamage.vImpactVelocity.y, num, 6));
+	strcat(buf, ", ");
+	strcat(buf, FToA(aDamage.vImpactVelocity.z, num, 6));
+	strcat(buf, ")");
+	TString strDesc2(buf);
+
+
+
+
+
+	aInfo.pszDesc1 = new char[strDesc1.Length() + 1];
+	StrCpy(aInfo.pszDesc1, *strDesc1);
+	aInfo.pszDesc2 = new char[strDesc2.Length() + 1];
+	StrCpy(aInfo.pszDesc2, *strDesc2);
+	m_dInfo.Add(aInfo);
+
+
+
+
+
+	if (m_dInfo.Length() > 10)
+	{
+		m_dInfo[0].Free();
+		m_dInfo.Remove(0);
+	}
+
+
+
+
+
+
+}
 
 void TConsoleDebugDisplayDamage::OnMapUnload() // FUNCTION: SHH 0x10177040
 {
@@ -6339,30 +6339,30 @@ void TConsoleDebugDisplayDialogLoad::Line_SetText(const char* pText) // FUNCTION
 }
 
 
+void TConsoleDebugDisplayDialogLoad::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10179d00
+{
+	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
+	TVector2 vOffset(0.0f, 0.0f);
 
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("Time Character Class      Char ID     Filename  Text    ").GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("---- -------------------- ----------  --------  --------").GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
 
+	for (int i = 0; i < 16; i++)
+	{
+		int index = nTrack - i - 1;
+		index += 32;
+		index &= 15;
+		TTrackLine& line = dTrack[index];
+		if (line.valid)
+		{
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%4.1f %-20s 0x%08x  %8s  %s", line.miliseconds, line.charClass, line.id, line.filename, line.text).GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -7261,14 +7261,14 @@ void TConsoleDebugDisplayMemory::PostRender() // FUNCTION: SHH 0x1017ce60
 
 
 
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplayMemory::ReportLog(const char* pBuffer, bool flagerror, bool rsxMemory) // FUNCTION: SHH 0x1017d9c0
+{
+	TColor okCol = rsxMemory ? TColor(255, 255, 255, 0) : TColor(255, 255, 255, 255);
+	TColor failCol = rsxMemory ? TColor(255, 255, 0, 255) : TColor(255, 255, 0, 0);
+	TColor col = flagerror ? failCol : okCol;
+	IStandard->base.pIF->lpConsole->DrawDebugString(s_pGlobal->m_hDbgWnd, pBuffer, s_pGlobal->vOffset, col, DBGALIGN_LEFT);
+	s_pGlobal->vOffset.y += s_pGlobal->vTextExtent.y;
+}
 
 
 
@@ -7315,96 +7315,96 @@ TConsoleDebugDisplayStatistics::TConsoleDebugDisplayStatistics() : groupIndex(0)
 
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplayStatistics::ShowGroup(EStatCategory cat, TVector2& vOffset, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017e000
+{
+	char buffer[256];
+	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "   --------------------", vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y * 1.0f;
+
+	static TArray<const TStatisticsManager::TStatisticsNode*> dMatch;
+	dMatch.Clear();
+	for (const TStatisticsManager::TStatisticsNode* pScan = TStatisticsManager::Query(cat); pScan; pScan = pScan->pNext)
+	{
+		if (pScan->category == cat)
+			dMatch.Add(pScan);
+	}
+
+	for (int i = 0; i < dMatch.Length() - 1; i++)
+	{
+		for (int j = i + 1; j < dMatch.Length(); j++)
+		{
+			if (StrICmp(dMatch[i]->name.ToCharPtr(), dMatch[j]->name.ToCharPtr()) > 0)
+			{
+				const TStatisticsManager::TStatisticsNode* pTemp = dMatch[i];
+				dMatch[i] = dMatch[j];
+				dMatch[j] = pTemp;
+			}
+		}
+	}
+
+	int total = 0;
+
+	for (int k = 0; k < dMatch.Length(); k++)
+	{
+		sprintf(buffer, "     %5d %s", dMatch[k]->value, dMatch[k]->name.ToCharPtr());
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buffer, vOffset, useColor, DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y * 1.0f;
+		total += dMatch[k]->value;
+	}
+	vOffset.y += vTextExtent.y * 0.5f;
+
+
+	sprintf(buffer, "     %5d == Total ==", total);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buffer, vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y * 1.0f;
+
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "   --------------------", vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y * 1.0f;
+}
+
+
+
+void TConsoleDebugDisplayStatistics::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017e520
+{
+	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
+	TVector2 vOffset(0.0f, 0.0f);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "== Statistics types ==", vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y * 1.0f;
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "======================", vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y * 1.0f;
+	for (int i = 0; i < ESTATCATEGORY_COUNT; i++)
+	{
+		bool isSelected = i == groupIndex;
+		char buffer[256];
+		sprintf(buffer, "%2s %s", isSelected ? "=>" : "", TStatisticsManager::Instance()->m_dCategoryName[i]);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buffer, vOffset, i == groupIndex ? TRGBA(1.0f, 0.0f, 1.0f, 0.0f) : useColor, DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y * 1.0f;
+
+		if (i == groupIndex)
+			ShowGroup((EStatCategory)i, vOffset, vTextExtent);
+	}
+
+
+
+	TStatisticsManager::ResetStandard();
+}
+
+void TConsoleDebugDisplayStatistics::Tick(float elapsed) // FUNCTION: SHH 0x1017e7f0
+{
+	if (IEngine()->Input()->DebugKeyState(DIK_UP) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD8) == 1)
+	{
+		s_pGlobal->groupIndex--;
+		if (s_pGlobal->groupIndex < 0)
+			s_pGlobal->groupIndex = ESTATCATEGORY_COUNT - 1;
+	}
+	if (IEngine()->Input()->DebugKeyState(DIK_DOWN) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD2) == 1)
+	{
+		s_pGlobal->groupIndex++;
+		if (s_pGlobal->groupIndex >= ESTATCATEGORY_COUNT)
+			s_pGlobal->groupIndex = 0;
+	}
+}
 
 
 
@@ -7601,42 +7601,42 @@ void TConsoleDebugDisplayPhysicsEngine::DrawDebugInfo(const TRectangle& __formal
 
 
 
+void TConsoleDebugDisplayStreaming::DrawLineString(TVector2& vOffset, const TVector2& vTextExtent, const TRGBA& color, const TString& str) // FUNCTION: SHH 0x1017ea20
+{
+	if (str.Length() < 60)
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("* %s", str.GetBufPtr()).GetBufPtr(), vOffset, color, DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+	else
+	{
+		TString toDisplay(str);
+		for (int line = 0; toDisplay.Length(); line++)
+		{
+			int len = 58;
+			if (len >= toDisplay.Length())
+				len = toDisplay.Length();
+			else
+			{
+				while (len > 10 && toDisplay.GetBufPtr()[len] != ' ')
+					len--;
+				len++;
+			}
 
+			TString temp("%s", *toDisplay + len);
+			toDisplay.SetLength(len);
+			if (line == 0)
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("* %s", toDisplay.GetBufPtr()).GetBufPtr(), vOffset, color, DBGALIGN_LEFT);
+			else
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("  %s", toDisplay.GetBufPtr()).GetBufPtr(), vOffset, color, DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
 
+			toDisplay = temp;
 
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 void TConsoleDebugDisplayStreaming::Frame(float elapsed) // FUNCTION: SHH 0x1017ed00
 {
 	for (TMessage* pMessage = m_pMessage; pMessage; pMessage = pMessage->pNext)
@@ -7706,42 +7706,42 @@ void TConsoleDebugDisplayStreaming::DisplayWarning(const TString& str) // FUNCTI
 
 
 
+enum { MAX_NUM_SIZE_METERS = 16 };
+static const float SIZE_METER_WIDTH = 30.0f;
+static const float SIZE_METER_HEIGHT = 8.0f;
+
+void TConsoleDebugDisplayStreaming::AddSizeMeter(int index, float x, float y, float percent, bool bIsTotal) // FUNCTION: SHH 0x1017efc0
+{ ASSERTMSG(index < MAX_NUM_SIZE_METERS, "Ran out of meters for stream bucket size display.");
+
+	if (bIsTotal)
+	{
+		s_SizeMeters[index].rect.x = x;
+		s_SizeMeters[index].rect.y = y;
+		s_SizeMeters[index].color.a = 1.0f;
+		s_SizeMeters[index].color.r = 1.0f;
+		s_SizeMeters[index].color.g = 1.0f;
+		s_SizeMeters[index].color.b = 1.0f;
+		s_SizeMeters[index].rect.width = SIZE_METER_WIDTH;
+		s_SizeMeters[index].rect.height = SIZE_METER_HEIGHT;
+		s_SizeMeters[index].bFill = false;
+	}
+	else
+	{
+		s_SizeMeters[index].rect.x = x + 1.0f;
+		s_SizeMeters[index].rect.y = y + 1.0f;
+		s_SizeMeters[index].color.a = 1.0f;
+		s_SizeMeters[index].color.r = 1.0f;
+		s_SizeMeters[index].color.g = 1.0f;
+		s_SizeMeters[index].color.b = 0.0f;
+		s_SizeMeters[index].rect.width = SIZE_METER_WIDTH * percent - 1.0f;
+		s_SizeMeters[index].rect.height = SIZE_METER_HEIGHT - 1.0f;
+		s_SizeMeters[index].bFill = true;
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -8875,27 +8875,27 @@ TInteractiveConsoleDisplay::TElementCollapsibleGroup::TElementCollapsibleGroup(c
 
 
 
+void TInteractiveConsoleDisplay::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // FUNCTION: SHH 0x10184560
+{
+	ms_textExtent = textExtent;
+	ms_textPosition.Set(0.0f, 0.0f);
+	ms_hDbgWnd = m_hDbgWnd;
+	TElement::ms_indent = 0;
+	TElementGroup::ms_inputUsed = false;
+	m_mainGroup.TickAndDraw(true);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!TElementGroup::ms_inputUsed)
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_UP) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD8) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 40, false, 0) && ms_bUseControllerInput))
+			m_mainGroup.GainedFocus(false);
+		else if (IEngine()->Input()->DebugKeyState(DIK_DOWN) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD2) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 41, false, 0) && ms_bUseControllerInput))
+			m_mainGroup.GainedFocus(true);
+	}
+	ms_bUseControllerInput = false;
+}
 
 TExampleConsoleDisplay::TExampleConsoleDisplay() // FUNCTION: SHH 0x10184830
 {
@@ -9374,40 +9374,40 @@ TExampleConsoleDisplay::TExampleConsoleDisplay() // FUNCTION: SHH 0x10184830
 
 
 
+void TConsoleDebugDisplayGamma::PostRender() // FUNCTION: SHH 0x101860b0
+{
+	TRndGammaRamp ramp;
+	TRndDeviceManager::GetGammaRamp(ramp);
+	TVector2 graphBotLeft;
+	graphBotLeft.x = m_windowRect.x;
+	graphBotLeft.y = m_windowRect.y + 230.0f;
+	float graphWidth = 220.0f;
+	float graphHeight = 200.0f;
+	float xRatio = graphWidth / 128.0f;
+	float yScale = graphHeight / 65535.0f;
 
 
 
 
 
 
+	TRnd2DPrim::Line(graphBotLeft, TVector2(graphBotLeft.x + graphWidth, graphBotLeft.y), 1.0f, TColor(255, 155, 155, 155), 1.0f, true, TRndScene::Get2DDebugList(), RND2DCOORD_VIRTUAL);
+	TRnd2DPrim::Line(graphBotLeft, TVector2(graphBotLeft.x, graphBotLeft.y - graphHeight), 1.0f, TColor(255, 155, 155, 155), 1.0f, true, TRndScene::Get2DDebugList(), RND2DCOORD_VIRTUAL);
 
 
+	TVector2 prevPoint = graphBotLeft;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < 128; i++)
+	{
+		TVector2 thisPoint = graphBotLeft;
+		thisPoint.x += graphWidth * (i / 128.0f);
+		float value = ramp.m_red[i].m_base;
+		thisPoint.y -= value * yScale;
+		TRnd2DPrim::Line(prevPoint, thisPoint, 1.0f, TColor(255, 255, 255, 0), 1.0f, true, TRndScene::Get2DDebugList(), RND2DCOORD_VIRTUAL);
+		prevPoint = thisPoint;
+	}
+}
 
 
 void TConsoleDebugDisplayGamma::Hide() // FUNCTION: SHH 0x10186440 // Verify the console preference save slot.
@@ -9806,25 +9806,25 @@ void TConsoleDebugDisplaySound::TSoundDebugKeyRepeater::Reset() // FUNCTION: SHH
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplaySound::TSoundDebugKeyRepeater::Update(float fTime) // FUNCTION: SHH 0x10187a80
+{
+	m_bKeyPress = false;
+	if (IEngine()->Input()->DebugKeyState(m_nKey) == 1 || IEngine()->Input()->DebugKeyState(m_nAlternateKey) == 1)
+	{
+		m_bKeyPress = true;
+		m_fNextRepeatTime = fTime + 0.5f;
+	}
+	else if (IEngine()->Input()->DebugKeyState(m_nKey) || IEngine()->Input()->DebugKeyState(m_nAlternateKey))
+	{
+		if (fTime >= m_fNextRepeatTime)
+		{
+			m_bKeyPress = true;
+			m_fNextRepeatTime = fTime + 0.06125f;
+		}
+	}
+	else
+		m_fNextRepeatTime = 0.0f;
+}
 
 
 TConsoleDebugDisplaySound::TSoundDebugTextElement::TSoundDebugTextElement(const char* lpszText)
@@ -9919,42 +9919,42 @@ TConsoleDebugDisplaySound::TSoundDebugListElement::TSoundDebugListElement(const 
 }
 
 
+void TConsoleDebugDisplaySound::TSoundDebugListElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x101880f0
+{
+	TArray<TString> dList;
+	GetList(dList);
+
+	TSoundDebugTextElement::Draw(bActive, vPosition, vTextExtents, nSkipLines, nMaxLines, nProcessedLines, vDrawExtents);
+
+
+	TVector2 vEntryPosition = vPosition;
+	vEntryPosition.x += vTextExtents.x * 3.0f;
+	for (int i = 0, nCount = dList.Length(); i < nCount; i++)
+	{
+		if (nSkipLines > 0)
+			nSkipLines--;
+		else if (nMaxLines > 0)
+		{
+			vEntryPosition.y += vTextExtents.y;
+			const TString& entry = dList[i];
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_pInstance->m_hDbgWnd, *entry, vEntryPosition, TColor(255, 160, 160, 160), DBGALIGN_LEFT);
 
 
 
+			TVector2 vEnd = vEntryPosition;
+			vEnd.y += vTextExtents.y;
+			vEnd.x += entry.Length() * vTextExtents.x;
+			if (vEnd.x > vDrawExtents.x)
+				vDrawExtents.x = vEnd.x;
+			if (vEnd.y > vDrawExtents.y)
+				vDrawExtents.y = vEnd.y;
 
+			nMaxLines--;
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		nProcessedLines++;
+	}
+}
 
 
 
@@ -10192,36 +10192,36 @@ void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::OnSelected(b
 
 
 
+void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::ProcessInput() // FUNCTION: SHH 0x10188cd0
+{
+	if (m_bSelected)
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_SPACE) == 1 && m_ElementList.Length() > 0)
+		{
+			m_bExpanded = !m_bExpanded;
+			if (m_bExpanded)
+				m_Prefix = "-";
+			else
+				m_Prefix = "+";
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (ms_DownKeyRepeater.m_bKeyPress)
+		{
+			if (m_bExpanded)
+			{
+				TSoundDebugTextElement::OnDeselected();
+				m_nCurrentElement = 0;
+				m_ElementList[m_nCurrentElement]->OnSelected(true);
+			}
+			else if (m_pParentElement)
+				m_pParentElement->OnIncrement();
+		}
+		else
+			TSoundDebugTextElement::ProcessInput();
+	}
+	else if (m_nCurrentElement >= 0)
+		m_ElementList[m_nCurrentElement]->ProcessInput();
+}
 
 
 
@@ -10509,9 +10509,9 @@ TConsoleDebugDisplaySound::TSoundDebugCueElement::TSoundDebugCueElement(const St
 	m_bIsCue = true;
 }
 
-void TConsoleDebugDisplaySound::TSoundDebugCueElement::ProcessInput() // STUB: SHH 0x1018ab70 // TIF_Input::DebugKeyState (input.h) is not expanded here: its ?: return blocks VC8 inlining.
+void TConsoleDebugDisplaySound::TSoundDebugCueElement::ProcessInput() // FUNCTION: SHH 0x1018ab70
 {
-	if (IStandard->base.pIF->Input()->DebugKeyState(DIK_SPACE) == 1 &&
+	if (IEngine()->Input()->DebugKeyState(DIK_SPACE) == 1 &&
 
 		m_pInstance)
 		m_pInstance->PreviewSound(m_pHierarchy->m_Name);
@@ -10528,15 +10528,15 @@ TConsoleDebugDisplaySound::TSoundDebugReverbPresetElement::TSoundDebugReverbPres
 }
 
 
+void TConsoleDebugDisplaySound::TSoundDebugReverbPresetElement::ProcessInput() // FUNCTION: SHH 0x1018ac40
+{
 
+	if (IEngine()->Input()->DebugKeyState(DIK_SPACE) == 1 &&
+		m_pInstance)
+		TSoundAPI::GetSingleton()->SetReverbPreset(TIDString(m_Text));
 
-
-
-
-
-
-
-
+	TSoundDebugTextElement::ProcessInput();
+}
 
 
 
@@ -11265,18 +11265,18 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 // STUB: SHH 0x10163cf0 ?DrawDebugInfo@TConsoleDebugDisplayAIInfo@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x101652a0 ?DrawDebugInfo@TConsoleDebugDisplayUserInterface@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10165ee0 ?DrawDebugInfo@TConsoleDebugDisplayInventory@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x101661f0 ?DrawDebugInfo@TConsoleSimpleDebugDisplayDebugInfo@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 // STUB: SHH 0x101664e0 ?DrawCharDebug@TConsoleSimpleDebugDisplayDebugInfo@@QAEXAAUTVector2@@PAUICharacter@@_NABU2@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10167790 ?Tick@TConsoleLayeredAnimationDebugInfo@@SAXM@Z // Needs the retail frame update and state changes.
-// STUB: SHH 0x10167980 ?DrawDebugInfo@TConsoleLayeredAnimationDebugInfo@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
+
 // STUB: SHH 0x10167bc0 ?DrawCharDebug@TConsoleLayeredAnimationDebugInfo@@QAEXAAUTVector2@@PAUICharacter@@_NABU2@2@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10168240 ?DrawCharDebug@TConsoleDebugDisplayDebugInfo@@QAEXAAUTVector2@@PAUICharacter@@_NABU2@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10168de0 ?DrawDebugInfo@TConsoleDebugDisplayDebugInfo@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10169090 ?DrawDebugInfo@TConsoleDebugDisplayStandard@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10169eb0 ?DrawDebugInfo@TConsoleDebugDisplaySleep@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x1016a430 ?Tick@TConsoleDebugDisplaySleep@@SAXM@Z // Needs the retail frame update and state changes.
 
-// STUB: SHH 0x1016a780 ?FastTimerString@@YAXPADMHPBD_N@Z // Needs reconstruction of the retail body and its call sites.
+// STUB: SHH 0x10169090 ?DrawDebugInfo@TConsoleDebugDisplayStandard@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
+
+
+
 
 // STUB: SHH 0x1016aa30 ?DrawTimer@TConsoleDebugDisplayTimer@@QAEXABUTRectangle@@AAUTVector2@@HPAUTTimer@@ABU3@MH2@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x1016bfd0 ?LoadBudgets@TConsoleDebugDisplayTimer@@QAEXXZ // Needs reconstruction of the retail body and its call sites.
@@ -11300,12 +11300,12 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 
 // STUB: SHH 0x10174a90 ?DrawDebugInfo@TConsoleDebugDisplayDialogue@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x101759b0 ?DrawDebugInfo@TConsoleDebugDisplayFacialAnimation@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10175b70 ?DrawDebugInfo@TConsoleDebugDisplaySpawner@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10176090 ?DrawDebugInfo@TConsoleDebugDisplayCinematicEvents@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10176310 ?DrawDebugInfo@TConsoleDebugDisplayDamage@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
-// STUB: SHH 0x101765e0 ?AddDamageInfo@TConsoleDebugDisplayDamage@@SAXABUTGDamage@@@Z // Needs reconstruction of the retail body and its call sites.
+// STUB: SHH 0x10175b70 ?DrawDebugInfo@TConsoleDebugDisplaySpawner@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
+
+
+
 
 // STUB: SHH 0x10177110 ?DrawDebugInfo@TConsoleDebugDisplayScriptTime@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
@@ -11320,7 +11320,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 
 
-// STUB: SHH 0x10179d00 ?DrawDebugInfo@TConsoleDebugDisplayDialogLoad@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 // STUB: SHH 0x10179fb0 ?DrawDebugInfo@TConsoleDebugDisplayStreamCinematic@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
 // STUB: SHH 0x1017b6b0 ?DrawDebugInfo@TConsoleDebugDisplayParticleProfile@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
@@ -11334,20 +11334,20 @@ void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
 	IStandard->base.QueryStringAllocs(nString, true);
 }
 // STUB: SHH 0x1017ce70 ?Report@TConsoleDebugDisplayMemory@@SAXP6AXPBD_N1@ZH@Z // Needs reconstruction of the retail body and its call sites.
-// STUB: SHH 0x1017d9c0 ?ReportLog@TConsoleDebugDisplayMemory@@SAXPBD_N1@Z // Needs reconstruction of the retail body and its call sites.
+
 // STUB: SHH 0x1017daf0 ?Tick@TConsoleDebugDisplayMemory@@SAXM@Z // Needs the retail frame update and state changes.
 
-// STUB: SHH 0x1017e000 ?ShowGroup@TConsoleDebugDisplayStatistics@@QAEXW4EStatCategory@@AAUTVector2@@ABU3@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x1017e520 ?DrawDebugInfo@TConsoleDebugDisplayStatistics@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x1017e7f0 ?Tick@TConsoleDebugDisplayStatistics@@SAXM@Z // Needs the retail frame update and state changes.
 
 
 
-// STUB: SHH 0x1017ea20 ?DrawLineString@TConsoleDebugDisplayStreaming@@IAEXAAUTVector2@@ABU2@ABUTRGBA@@ABUTString@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
 
 
-// STUB: SHH 0x1017efc0 ?AddSizeMeter@TConsoleDebugDisplayStreaming@@SAXHMMM_N@Z // Needs reconstruction of the retail body and its call sites.
+
+
+
+
+
 // STUB: SHH 0x1017f210 ?DrawDebugInfo@TConsoleDebugDisplayStreaming@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x1017fa90 ?Tick@TConsoleDebugDisplayStreaming@@SAXM@Z // Needs the retail frame update and state changes.
 // STUB: SHH 0x1017ff50 ?DrawDebugInfo@TConsoleDebugDisplayAnimatedCamera@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
@@ -11379,11 +11379,11 @@ void TInteractiveConsoleDisplay::TElement::TickAndDraw(bool hasFocus) // FUNCTIO
 
 
 // STUB: SHH 0x10184130 ?TickAndDraw@TElementCollapsibleGroup@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
-// STUB: SHH 0x10184560 ?DrawDebugInfo@TInteractiveConsoleDisplay@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 
 // STUB: SHH 0x10184890 ?CreateElements@TExampleConsoleDisplay@@QAEXXZ // Needs reconstruction of the retail body and its call sites.
 // STUB: SHH 0x10185820 ?DrawDebugInfo@TConsoleDebugDisplayGamma@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x101860b0 ?PostRender@TConsoleDebugDisplayGamma@@UAEXXZ // Needs reconstruction of the retail body and its call sites.
+
 
 
 void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
@@ -11409,11 +11409,10 @@ void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
 
 
 
-// STUB: SHH 0x10187a80 ?Update@TSoundDebugKeyRepeater@TConsoleDebugDisplaySound@@QAEXM@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
+
 
 
 // STUB: SHH 0x10187e10 ?Draw@TSoundDebugTextElement@TConsoleDebugDisplaySound@@UAEX_NABUTVector2@@1AAH22AAU3@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
-// STUB: SHH 0x101880f0 ?Draw@TSoundDebugListElement@TConsoleDebugDisplaySound@@UAEX_NABUTVector2@@1AAH22AAU3@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
 
 
 
@@ -11435,7 +11434,8 @@ void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
 
 
 
-// STUB: SHH 0x10188cd0 ?ProcessInput@TSoundDebugCollapsibleGroupElement@TConsoleDebugDisplaySound@@UAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
+
+
 
 
 
@@ -11456,7 +11456,7 @@ void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::Draw(bool bActive, co
 
 
 
-// STUB: SHH 0x1018ac40 ?ProcessInput@TSoundDebugReverbPresetElement@TConsoleDebugDisplaySound@@UAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
+
 
 
 
@@ -11564,7 +11564,7 @@ void TConsoleDebugDisplaySound::TSoundDebugActiveSoundsElement::GetList(TArray<T
 // FUNCTION: SHH 0x10199740 ??0TInteractiveConsoleDisplay@@QAE@XZ // Needs the original member initializers and construction order.
 // FUNCTION: SHH 0x10199850 ??1TInteractiveConsoleDisplay@@UAE@XZ // Needs the original member lifetime and teardown.
 // FUNCTION: SHH 0x10199900 ??_GTInteractiveConsoleDisplay@@UAEPAXI@Z // Needs the retail constructor or destructor path that emits this compiler-generated function.
-// STUB: SHH 0x10199940 ??0TRndGammaRamp@@QAE@XZ // Needs the original member initializers and construction order.
+// FUNCTION: SHH 0x10199940 ??0TRndGammaRamp@@QAE@XZ
 // FUNCTION: SHH 0x1019a370 ?GetTypeInfo@TConsoleDebugDisplaySound@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1019a3a0 ?IsTypeOf@TConsoleDebugDisplaySound@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x1019a420 ?GetParentTypeInfo@TConsoleDebugDisplaySound@@UBE?AUTTypeInfoPrim@@XZ
@@ -11597,8 +11597,8 @@ template TCamComAnimatedCamera* rtti_cast<TCamComAnimatedCamera>(TRTTI*);
 // FUNCTION: SHH 0x101a6d60 ??1TTriggerInfo@@QAE@XZ
 // FUNCTION: SHH 0x101a9c80 ??_GTTriggerInfo@@QAEPAXI@Z
 // FUNCTION: SHH 0x101ac310 ??0TAnimCamPlayAttempt@@QAE@XZ
-// STUB: SHH 0x10197dd0 ??1TSleepStats@@QAE@XZ // Needs the sleep display lifetime that emits the record destructor.
-// STUB: SHH 0x10197df0 ??1TType@TSleepStats@@QAE@XZ // Needs the sleep display lifetime that emits the record destructor.
+// FUNCTION: SHH 0x10197dd0 ??1TSleepStats@@QAE@XZ
+// FUNCTION: SHH 0x10197df0 ??1TType@TSleepStats@@QAE@XZ
 // FUNCTION: SHH 0x1019b8c0 ??0?$TArray@UTType@TSleepStats@@@@QAE@XZ
 template TArray<TSleepStats::TType>::TArray();
 // FUNCTION: SHH 0x1019b940 ??1?$TArray@UTType@TSleepStats@@@@UAE@XZ

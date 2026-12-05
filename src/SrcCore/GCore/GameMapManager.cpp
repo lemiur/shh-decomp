@@ -15,7 +15,15 @@
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "IBreakable.h"
 #include "StdRTTI.h"
+#include "gameexec.h"
+#include "Manager_Object.h"
+#include "TGCoreInterface.h"
+#include "../../Slayer/StdGlobal/StdMapSequencer.h"
 
+static inline TEInterface* IEngine()
+{
+	return IStandard->base.pIF;
+}
 
 
 
@@ -312,7 +320,20 @@
 
 
 
+TPerformanceTracker::TPerformanceTracker() // FUNCTION: SHH 0x101ee720
+{
+	enabled = IStandard->base.pIF->pStaticParams->logFramerate;
+	alreadyLogged = false;
+	nFrameTime = 0;
+	accumulateElapsed = timeUnderTarget = timeAboveTarget = 0.0f;
+	m_frameNumber = 0;
+	m_bCameraOutputReady = false;
+	m_randomID = 0;
+	m_firstLog = true;
+	m_timeSinceLastNode = 0.0f;
+	m_cameraControled = false;
 
+}
 
 
 
@@ -590,50 +611,29 @@
 
 
 
+void TPerformanceTracker::SetCameraOutput() // FUNCTION: SHH 0x101efce0
+{
 
+	TString displayName(IStandard->base.pIF->pStaticParams->levelName);
 
 
+	TString fname("pc_camlog_%s.%s", displayName.GetBufPtr(), "cam");
 
 
 
 
+	m_cameraFileHandle = StdFile::Open(CreateAccess, fname.GetBufPtr(), false);
+	if (StdFile::GetError(m_cameraFileHandle))
+	{
+		TString text("Cannot open file %s", fname.GetBufPtr());
+		IStandard->base.pIF->lpConsole->printf(*text);
+		return;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_bCameraOutputReady = true;
+	m_randomID = TGO::RandInt(INT_MAX);
+	StdFile::Serialize(m_cameraFileHandle, sizeof(m_randomID), &m_randomID);
+}
 
 
 
@@ -1113,12 +1113,12 @@ TGameMapManager::~TGameMapManager() // FUNCTION: SHH 0x101f0700
 
 
 
-void TGameMapManager::ManageMap_ReInitialize() // STUB: SHH 0x101f1b80 // Retail places the TFileName local at [ebp-0x4a], two bytes off a 4-byte boundary; ours sits at [ebp-0x4c] in the same 0x44 frame.
+void TGameMapManager::ManageMap_ReInitialize() // FUNCTION: SHH 0x101f1b80
 {
 	if (!m_pLevelProperties)
 		m_pLevelProperties = ILevelProperties::GetGlobalInstance();
-	TFileName fileName(m_name, LOWERCASE);
-	ManageMap_Initialize(fileName);
+
+	ManageMap_Initialize(m_name);
 }
 
 
@@ -1159,6 +1159,10 @@ void TGameMapManager::ManageMap_ResetPersistentObject(IObject* pPersistent) // F
 
 
 
+void TGameMapManager::ManageMap_Free() // FUNCTION: SHH 0x101f1c50
+{
+	if (!m_isValid)
+		return;
 
 
 
@@ -1168,20 +1172,53 @@ void TGameMapManager::ManageMap_ResetPersistentObject(IObject* pPersistent) // F
 
 
 
+	gGame->m_pManagerObject->Physics_GlobalEnable(false);
 
 
 
 
+	ILevelProperties::SetGlobalInstance(NULL);
 
 
+	TGCoreInterface::GetGCoreInterface()->UncacheCharacters();
 
+	m_isValid = true;
 
+	if (gGame->m_relaunch)
 
+		gGame->m_relaunch = false;
+	else
+		m_name = "";
 
 
+	delete m_pLevelProperties;
+	m_pLevelProperties = NULL;
+}
+bool TGameMapManager::Queue_MapChange(const TString& _name, bool persistItems, bool persistHealth, const TString& message, bool ignoreSequencer) // FUNCTION: SHH 0x101f1d30
+{
+	m_loadMessage = message;
 
+	TString name(_name);
 
+	TMapSequencer* pSequencer = IEngine()->pMapSequencer;
+	if (pSequencer && !ignoreSequencer)
+	{
+		TString base(m_name);
+		base.Path_GetName();
 
+		int nextMapIndex = pSequencer->IndexNext(m_debugNextmap);
+		if (nextMapIndex == -1 || (IStandard->base.pIF->pStaticParams->toShellWhenDone && !IStandard->base.pIF->pStaticParams->nextmap))
+			m_queueMainMenu = true;
+		else
+		{
+			TMapSequencer::TEntry& entry = pSequencer->dEntry[nextMapIndex];
+			name = entry.mapName;
+			IStandard->base.pIF->pStaticParams->spawnIndex = entry.spawnIndex;
+			IStandard->base.pIF->pStaticParams->playerMesh = entry.meshIndex;
+			IStandard->base.pIF->pStaticParams->checkpoint = -1;
+			m_debugNextmap = false;
+		}
+	}
 
 
 
@@ -1189,70 +1226,33 @@ void TGameMapManager::ManageMap_ResetPersistentObject(IObject* pPersistent) // F
 
 
 
+	TString curMapName;
+	TGO::Map_QueryName(curMapName);
+	if (name != curMapName)
 
+		IStandard->base.pIF->pStaticParams->checkpoint = -1;
 
+	if (!name.Length() || m_queueMainMenu)
+	{
 
+		gGame->m_status.mapCompleted = false;
+		return false;
+	}
 
+	TFileName fullPath;
 
 
+	if (!TManager_Base::ConvertMapName(name, fullPath))
+	{
+		gGame->m_status.mapCompleted = false;
+		return false;
+	}
+	m_queueMapChange = true;
+	m_queueMapChangeName = name;
+	TGCoreInterface::GetGCoreInterface()->PlayOutroMovie();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 bool TGameMapManager::Queue_MainMenu() // FUNCTION: SHH 0x101f2030 // Verify the queued menu flag and spawn-index reset.
 {
 	m_queueMainMenu = true;
@@ -1951,20 +1951,20 @@ template void TArray<TSurfacePropsPreCacher::TBasePropertyGroupPreCache::THavokF
 template ILevelProperties* rtti_cast<ILevelProperties>(TRTTI*);
 
 // XML serialization template instances owned by GameMapManager.obj:
-// STUB: SHH 0x101fae90 ??$Res_DeserializeBinary@UTSurfacePropsPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x101fae90 ??$Res_DeserializeBinary@UTSurfacePropsPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeBinary<TSurfacePropsPreCacher>(TArchive&, int, const TFileName&, void*);
-// STUB: SHH 0x101fb8d0 ??$Res_DeserializeBinary@UTProjectilePreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x101fb8d0 ??$Res_DeserializeBinary@UTProjectilePreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeBinary<TProjectilePreCacher>(TArchive&, int, const TFileName&, void*);
-// STUB: SHH 0x101fc310 ??$Res_DeserializeBinary@UTGameDecalsXMLPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x101fc310 ??$Res_DeserializeBinary@UTGameDecalsXMLPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeBinary<TGameDecalsXMLPreCacher>(TArchive&, int, const TFileName&, void*);
 // FUNCTION: SHH 0x101fdf70 ??$XML_DeserializeBinary@UTSurfacePropsPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSurfacePropsPreCacher@@AAUTArchive@@@Z
-// STUB: SHH 0x101fe300 ??$XML_SerializeBinary@UTSurfacePropsPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSurfacePropsPreCacher@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x101fe300 ??$XML_SerializeBinary@UTSurfacePropsPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSurfacePropsPreCacher@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TSurfacePropsPreCacher>(TSurfacePropsPreCacher&, TArchive&);
 // FUNCTION: SHH 0x101fe400 ??$XML_DeserializeBinary@UTProjectilePreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTProjectilePreCacher@@AAUTArchive@@@Z
-// STUB: SHH 0x101fe790 ??$XML_SerializeBinary@UTProjectilePreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTProjectilePreCacher@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x101fe790 ??$XML_SerializeBinary@UTProjectilePreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTProjectilePreCacher@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TProjectilePreCacher>(TProjectilePreCacher&, TArchive&);
 // FUNCTION: SHH 0x101fe890 ??$XML_DeserializeBinary@UTGameDecalsXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTGameDecalsXMLPreCacher@@AAUTArchive@@@Z
-// STUB: SHH 0x101fec20 ??$XML_SerializeBinary@UTGameDecalsXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTGameDecalsXMLPreCacher@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x101fec20 ??$XML_SerializeBinary@UTGameDecalsXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTGameDecalsXMLPreCacher@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TGameDecalsXMLPreCacher>(TGameDecalsXMLPreCacher&, TArchive&);
 // STUB: SHH 0x101ff9d0 ??$Serialize@UTSurfacePropsPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTSurfacePropsPreCacher@@AAUTArchive@@@Z
 // STUB: SHH 0x101ffb30 ??$XML_ElementInstanceList@UTBasePropertyGroupPreCache@TSurfacePropsPreCacher@@UTPropertyGroupControllerPreCache@2@@TXMLPropertyFormatter@@QAEXABUTPropertyGroupControllerPreCache@TSurfacePropsPreCacher@@AAU?$TArray@PAUTBasePropertyGroupPreCache@TSurfacePropsPreCacher@@@@H@Z
@@ -1980,7 +1980,7 @@ template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TGameDecalsXMLPreC
 // STUB: SHH 0x102011c0 ??$XML_DeserializeText@UTSurfacePropsPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTSurfacePropsPreCacher@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSurfacePropsPreCacher>(const char*, TSurfacePropsPreCacher&, TTextReader&, TSaxParserInterface*);
 // STUB: SHH 0x102012b0 ??$Serialize@UTProjectilePreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTProjectilePreCacher@@AAUTArchive@@@Z
-// STUB: SHH 0x10201410 ??$XML_ElementInstanceList@UTWPTemplate@TProjectilePreCacher@@UTWPTemplateController@2@@TXMLPropertyFormatter@@QAEXABUTWPTemplateController@TProjectilePreCacher@@AAU?$TArray@PAUTWPTemplate@TProjectilePreCacher@@@@H@Z
+// FUNCTION: SHH 0x10201410 ??$XML_ElementInstanceList@UTWPTemplate@TProjectilePreCacher@@UTWPTemplateController@2@@TXMLPropertyFormatter@@QAEXABUTWPTemplateController@TProjectilePreCacher@@AAU?$TArray@PAUTWPTemplate@TProjectilePreCacher@@@@H@Z
 // STUB: SHH 0x10201570 ??$XML_ElementInstanceList@UTWPTemplate@TProjectilePreCacher@@UTWPTemplateController@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTWPTemplateController@TProjectilePreCacher@@AAU?$TArray@PAUTWPTemplate@TProjectilePreCacher@@@@H@Z
 // STUB: SHH 0x102016f0 ??$XML_Element@UTRoundInformation@TProjectilePreCacher@@@TXMLPropertyFormatter@@QAEXPBDAAUTRoundInformation@TProjectilePreCacher@@00@Z
 // FUNCTION: SHH 0x10201b10 ??$XML_Attr@UTString@@@TXMLPropertyFormatter@@QAE_NPBDAAUTString@@@Z
@@ -1991,7 +1991,7 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSurfacePropsPreCa
 // STUB: SHH 0x10202400 ??$XML_Element@UTExplosiveInfo@TProjectilePreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTExplosiveInfo@TProjectilePreCacher@@11@Z
 // STUB: SHH 0x102026e0 ??$XML_Element@UTRoundInformation@TProjectilePreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRoundInformation@TProjectilePreCacher@@11@Z
 // STUB: SHH 0x102029b0 ??$XML_ElementInstanceList@UTWPTemplate@TProjectilePreCacher@@UTWPTemplateController@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTWPTemplateController@TProjectilePreCacher@@AAU?$TArray@PAUTWPTemplate@TProjectilePreCacher@@@@H@Z
-// STUB: SHH 0x10202b20 ??$XML_ElementInstanceList@UTWPTemplate@TProjectilePreCacher@@UTWPTemplateController@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTWPTemplateController@TProjectilePreCacher@@AAU?$TArray@PAUTWPTemplate@TProjectilePreCacher@@@@H@Z
+// FUNCTION: SHH 0x10202b20 ??$XML_ElementInstanceList@UTWPTemplate@TProjectilePreCacher@@UTWPTemplateController@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTWPTemplateController@TProjectilePreCacher@@AAU?$TArray@PAUTWPTemplate@TProjectilePreCacher@@@@H@Z
 // STUB: SHH 0x10202d60 ??$XML_ElementInstanceList@UTWPTemplate@TProjectilePreCacher@@UTWPTemplateController@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTWPTemplateController@TProjectilePreCacher@@AAU?$TArray@PAUTWPTemplate@TProjectilePreCacher@@@@H@Z
 // FUNCTION: SHH 0x10202ec0 ??$SerializeAttribute@UTString@@@TXMLPropNodeLink@@QAEXPBDABUTString@@@Z
 // STUB: SHH 0x10203050 ??$XML_DeserializeText@UTProjectilePreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTProjectilePreCacher@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
@@ -2011,7 +2011,7 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TProjectilePreCach
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TGameDecalsXMLPreCacher>(const char*, TGameDecalsXMLPreCacher&, TTextReader&, TSaxParserInterface*);
 // STUB: SHH 0x102053d0 ??$Serialize@UTSurfacePropsPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSurfacePropsPreCacher@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x10205560 ??$Deserialize@UTSurfacePropsPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTSurfacePropsPreCacher@@PBUTXMLPropNodeLink@@@Z
-// STUB: SHH 0x10205740 ??$Serialize@UTProjectilePreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTProjectilePreCacher@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10205740 ??$Serialize@UTProjectilePreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTProjectilePreCacher@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x102058d0 ??$Deserialize@UTProjectilePreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTProjectilePreCacher@@PBUTXMLPropNodeLink@@@Z
 // STUB: SHH 0x10205ab0 ??$Serialize@UTGameDecalsXMLPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTGameDecalsXMLPreCacher@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x10205c40 ??$Deserialize@UTGameDecalsXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTGameDecalsXMLPreCacher@@PBUTXMLPropNodeLink@@@Z
@@ -2029,3 +2029,6 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSurfacePropsPreCa
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TProjectilePreCacher>(char const*, TProjectilePreCacher&, TArchive&, int, TSaxParserInterface*);
 // FUNCTION: SHH 0x101feaf0 ??$XML_DeserializeText@UTGameDecalsXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTGameDecalsXMLPreCacher@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TGameDecalsXMLPreCacher>(char const*, TGameDecalsXMLPreCacher&, TArchive&, int, TSaxParserInterface*);
+#include "IAudio.h"
+// FUNCTION: SHH 0x101f6650 ??$rtti_cast@UIAudio@@@@YAPAUIAudio@@PAUTRTTI@@@Z
+template IAudio* rtti_cast<IAudio>(TRTTI*);

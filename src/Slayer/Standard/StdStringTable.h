@@ -11,14 +11,14 @@ struct TStrTable : public TStdContainerManaged
 	TStrTable(const TStrTable& other);
 	TStrTable& operator=(const TStrTable& other);
 	virtual ~TStrTable();
-	void Reset()
-	{
-		if (!m_pBuffer || !Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(m_pBuffer))
-		{ delete[] m_pBuffer; m_pBuffer = NULL; m_offsetCur = 0; m_bytesFree = 0; m_bytesTotal = 0; }
-		else
-		{ if (m_pBuffer) MemSet(m_pBuffer, 0, m_bytesTotal); m_offsetCur = 0; m_bytesFree = m_bytesTotal; }
-		m_dString.Clear(); m_trackNullString = false;
-	}
+	void Reset();
+
+
+
+
+
+
+
 	void TrackNullString();
 	unsigned short Insert(const char* pData, bool useDuplicateIfAvail);
 	bool Find(const char* pData, unsigned short& idx) const;
@@ -107,6 +107,42 @@ protected:
 
 
 
+inline void TStrTable::SetManagedFlags(unsigned short flags)
+{
+	if (m_eManagedFlags & (MANAGED_Registered | MANAGED_Ignore))
+		Managed_UnRegister();
+	m_eManagedFlags = flags;
+	m_dString.SetManagedFlags(flags);
+}
+
+inline void TStrTable::OnHeapSwitch()
+{
+	if (m_pBuffer && Mem_DataIsInGlobalHeap(m_pBuffer))
+	{
+		m_bytesTotal_Persistent = m_bytesTotal;
+		m_bytesFree_Persistent = m_bytesFree;
+		m_offsetCur_Persistent = m_offsetCur;
+		m_pBuffer_Persistent = m_pBuffer;
+		m_baseSize_Persistent = m_baseSize;
+		m_trackNullString_Persistent = m_trackNullString;
+	}
+}
+
+
+
+inline void TStrTable::OnHeapReset()
+{
+	if (m_pBuffer && !Mem_DataIsInGlobalHeap(m_pBuffer))
+	{
+		delete[] m_pBuffer;
+		m_bytesTotal = m_bytesTotal_Persistent;
+		m_bytesFree = m_bytesFree_Persistent;
+		m_offsetCur = m_offsetCur_Persistent;
+		m_pBuffer = m_pBuffer_Persistent;
+		m_baseSize = m_baseSize_Persistent;
+		m_trackNullString = m_trackNullString_Persistent;
+	}
+}
 
 
 
@@ -133,6 +169,39 @@ inline TStrTable& TStrTable::operator=(const TStrTable& other)
 	m_baseSize = other.m_baseSize;
 	m_trackNullString = other.m_trackNullString;
 	return *this;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TStrTable::Reset()
+{
+	if (!m_pBuffer || !Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(m_pBuffer))
+	{
+		delete[] m_pBuffer;
+		m_pBuffer = NULL;
+		m_offsetCur = 0;
+		m_bytesFree = 0;
+		m_bytesTotal = 0;
+	}
+	else
+	{
+		if (m_pBuffer)
+			MemSet(m_pBuffer, 0, m_bytesTotal);
+		m_offsetCur = 0;
+		m_bytesFree = m_bytesTotal;
+	}
+	m_dString.Clear();
+	m_trackNullString = false;
 }
 
 
@@ -187,6 +256,7 @@ inline TStrTable::~TStrTable()
 
 
 
+
 inline unsigned short TStrTable::Insert(const char* pData, bool useDuplicateIfAvail)
 {
 	ASSERT(pData);
@@ -198,8 +268,11 @@ inline unsigned short TStrTable::Insert(const char* pData, bool useDuplicateIfAv
 			return 0xFFFF;
 	}
 
+			return static_cast<unsigned short>(-1);
+	}
 	return InsertRawString(pData, useDuplicateIfAvail);
 }
+
 
 
 inline unsigned short TStrTable::InsertRawString(const char* pData, bool useDuplicateIfAvail)
@@ -210,6 +283,10 @@ inline unsigned short TStrTable::InsertRawString(const char* pData, bool useDupl
 		if (Find(pData, idx))
 		{
 			return m_dString.Add(m_dString[idx]);
+		unsigned short existingIndex;
+		if (Find(pData, existingIndex))
+		{
+			return m_dString.Add(m_dString[existingIndex]);
 		}
 	}
 	unsigned int len = StrLen(pData) + 1;
@@ -230,11 +307,13 @@ inline unsigned short TStrTable::InsertRawString(const char* pData, bool useDupl
 inline bool TStrTable::Find(const char* pData, unsigned short& idx) const
 {
 	for (int i = 0; i < m_dString.Length(); i++)
+	{
 		if (StrCmp((*this)[i], pData) == 0)
 		{
 			idx = i;
 			return true;
 		}
+	}
 	return false;
 }
 
@@ -270,6 +349,8 @@ inline bool TStrTable::Find(const char* pData, unsigned short& idx) const
 inline void TStrTable::Resize()
 {
 	if (m_bytesTotal == 0)
+{
+	if (!m_bytesTotal)
 	{
 		m_bytesTotal = m_bytesFree = m_baseSize;
 		m_pBuffer = new char[m_bytesTotal];

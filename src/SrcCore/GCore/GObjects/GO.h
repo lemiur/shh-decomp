@@ -309,7 +309,7 @@ struct TGO {
 	static float GetControl(unsigned char com, unsigned char is);
 	static void AppendLanguageString(TString& strFile); // go.cpp:2868
 	static bool ParseXMLFile(const TFileName& xmlFileName, TSaxXMLHandlerInterface* pParseHandler); // go.cpp:2880
-protected:
+protected: friend struct TGame;
 	static void SceneShutdown(); // go.cpp:2749
 	static void PostRender(); // go.cpp:2759
 	static void RenderCollisionInfo(); // go.cpp:2813

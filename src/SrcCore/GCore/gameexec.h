@@ -154,7 +154,7 @@ public:
 	static bool InterceptAbort(const char* pDesc); // gameexec.cpp:3971
 	static void (*EngineWarning)(TWarningCategory, const char*);
 	static bool (*EngineAbort)(const char*);
-protected: friend struct TConsoleCommandKill; friend struct TConsoleCommandKillAll; friend struct TKillAllCheatDisplay; friend struct TKillNearestCheatDisplay; friend struct TKillAllButNearestCheatDisplay;
+protected: friend struct TConsoleCommandKill; friend struct TConsoleCommandKillAll; friend struct TKillAllCheatDisplay; friend struct TKillNearestCheatDisplay; friend struct TKillAllButNearestCheatDisplay; friend struct TGameMapManager;
 	void UniversalInput(); // gameexec.cpp:1709
 	void ForcePlanForNearestCharacterToCamera(); // gameexec.cpp:3770
 	void KillNearestCharacterToCamera(bool bDeleteChar); // gameexec.cpp:3781

@@ -552,7 +552,7 @@ void IMovieTrigger::LoadMovie() // FUNCTION: SHH 0x103759a0
 
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 
-void IMovieTrigger::StopMovie() // STUB: SHH 0x10375ca0 // The scene calls agree. The stack slot for the memory-retention check still differs.
+void IMovieTrigger::StopMovie() // FUNCTION: SHH 0x10375ca0
 {
 	m_stoppedOnce = true;
 

@@ -4,8 +4,8 @@
 
 template void TArray<unsigned int>::Clear();
 #include "StdColor.h"
-#include "StdStringTable.h"
-
+#include "Slayer/standard/STdStringTable.h"
+// include: c:\slayer\PC
 // GLOBAL: SHH 0x118e3734
 bool TGameLoadLog::m_enabled;
 
@@ -84,41 +84,41 @@ void TGameLoadLog::Custom(void (*callback)(float, float, void*), void* pData, bo
 }
 
 
+void TGameLoadLog::Message(const char* string, bool treatAsTemporary, bool updateRender, TRGB color) // FUNCTION: SHH 0x101ec670
+{
+	if (!m_enabled)
+		return;
 
+	if (!m_stringTable)
+	{
+		m_stringTable = new TStrTable(0x10000, 0x100);
+		m_stringTable->SetManagedFlags(TStdContainerManaged::MANAGED_Ignore);
+	}
+	unsigned short idx = m_stringTable->Insert(string, false);
 
+	if (m_nString > 0 && m_overwriteLatestMessage)
+		m_nString--;
 
+	if (m_nString == 24)
+	{
+		m_nString--;
+		for (int i = 0; i < m_nString; i++)
+		{
+			m_dColors[i] = m_dColors[i + 1];
+			m_dString[i] = m_dString[i + 1];
+			m_dType[i] = m_dType[i + 1];
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_dColors[m_nString] = color;
+	m_dType[m_nString] = String;
+	m_dCustomDrawCallbacks[m_nString] = NULL;
+	m_dString[m_nString] = idx;
+	m_nString++;
+	m_overwriteLatestMessage = treatAsTemporary;
+	if (updateRender)
+		Render();
+}
 
 
 
@@ -129,3 +129,13 @@ void TGameLoadLog::SetEnabled(bool enable) // FUNCTION: SHH 0x101ec860
 
 
 // FUNCTION: SHH 0x101ecd50 ?Reset@TStrTable@@QAEXXZ
+// FUNCTION: SHH 0x101ece40 ??0TStrTable@@QAE@HH@Z
+// FUNCTION: SHH 0x101ecf10 ?SetManagedFlags@TStrTable@@UAEXG@Z
+// FUNCTION: SHH 0x101ecf70 ?OnHeapSwitch@TStrTable@@UAEXXZ
+// FUNCTION: SHH 0x101ed000 ?OnHeapReset@TStrTable@@UAEXXZ
+// FUNCTION: SHH 0x101ed0b0 ??_GTStrTable@@UAEPAXI@Z
+// FUNCTION: SHH 0x101ed0f0 ??1TStrTable@@UAE@XZ
+// FUNCTION: SHH 0x101ed1b0 ?Insert@TStrTable@@QAEGPBD_N@Z
+// FUNCTION: SHH 0x101ed240 ?InsertRawString@TStrTable@@IAEGPBD_N@Z
+// FUNCTION: SHH 0x101ed3d0 ?Find@TStrTable@@QBE_NPBDAAG@Z
+// FUNCTION: SHH 0x101ed490 ?Resize@TStrTable@@IAEXXZ

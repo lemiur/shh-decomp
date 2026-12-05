@@ -39,23 +39,23 @@ bool (*TGame::EngineAbort)(const char*); // GLOBAL: SHH 0x11a90b30
 #include "GameInfoManager.h"
 #include "Manager_Object.h"
 #include <stdio.h>
+#include "../GScriptCore/ScriptBind.h"
+#include "GameMapManager.h"
+#include "GOPhysics.h"
+#include "TCine_EventsDef.h"
+#include "DialogueEngine.h"
+#include "../../Slayer/StdGlobal/StdMapSequencer.h"
+#include "../../Slayer/Engine/eShellManager/gamemanager.h"
+static inline TEInterface* IEngine()
+{
+	return IStandard->base.pIF;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "ILevelProperties.h"
+#include "XMLSpecialFXManager.h"
+#include "GObjects/CharScriptImplement.h"
+#include "GObjects/GCharGrappling.h"
+#include "IAudioManager.h"
 
 
 
@@ -374,12 +374,12 @@ bool L_HoldingAlt() // STUB: SHH 0x101bdc60 // Retail tests TStaticParams PC +0x
 }
 
 // L_KeyboardDebugMode
-bool L_KeyboardDebugMode() // STUB: SHH 0x101bdd70
+bool L_KeyboardDebugMode() // FUNCTION: SHH 0x101bdd70
 {
 	if (IStandard->base.pIF->pDynamicParams->noCheat)
 		return false;
 
-	return IStandard->base.pIF->Input()->DebugKeyState(DIK_TAB) && !L_HoldingAlt();
+	return IEngine()->Input()->DebugKeyState(DIK_TAB) && !L_HoldingAlt();
 }
 // L_GamepadDebugMode
 bool L_GamepadDebugMode() // FUNCTION: SHH 0x101bde20
@@ -728,51 +728,51 @@ void TGame::SetGameState(TGAMESTATE newState) // FUNCTION: SHH 0x101bec20
 	m_eGameState = newState;
 }
 
+void TGameManager::LogTimer() // FUNCTION: SHH 0x101bec40
+{
+	if (IStandard->base.pIF->pStaticParams->logLoad)
+	{
+		TTimerManager::LogTimer(TIMERCAT_INIT, NULL);
+
+		Log(TString("==================================================================="));
+		Log(TString("Synchronous CPU blocking serialization time : %8.3f", *IStandard->base.m_timeDiskSerialize));
+		Log(TString("==================================================================="));
+		TScriptDef::LogInitTimers();
+	}
+
+}
+
+void TGame::LoadSpecialFX(bool reload) // FUNCTION: SHH 0x101bee20
+{
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->BeginSerialization();
 
 
 
 
+	TFileName fileName;
+	TString strGlobal("Global_sfx");
+	IEngine()->Res()->QueryPath(strGlobal.GetBufPtr(), RESOURCETYPE_XML, fileName);
 
 
 
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SerializeDataFromXML(fileName.GetFullFilePath(), reload);
 
 
+	if (ILevelProperties::GetGlobalInstance()->m_xmlSpecialFXFile.Length())
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SerializeDataFromXML(ILevelProperties::GetGlobalInstance()->m_xmlSpecialFXFile.GetBufPtr(), reload);
+	}
+	else
+	{
+		TString strLevel("%s_sfx", IStandard->base.pIF->pStaticParams->strLevelName.GetBufPtr());
+		IEngine()->Res()->QueryPath(strLevel.GetBufPtr(), RESOURCETYPE_XML, fileName);
+		static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SerializeDataFromXML(fileName.GetFullFilePath(), reload);
+	}
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->EndSerialization();
+	if (reload)
+		static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->ReInitEffects();
+}
 
 
 
@@ -828,45 +828,45 @@ void TSpecialFXXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SH
 
 
 
+void TGame::PreCacheSpecialFX() // FUNCTION: SHH 0x101befe0
+{
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->BeginPreCache();
 
 
 
 
+	TFileName path;
+	TString xmlFileName("Global_sfx");
+
+	if (IEngine()->Res()->QueryPath(xmlFileName.GetBufPtr(), RESOURCETYPE_XML, path))
+	{
+		IStandard->base.pIF->Res()->PreCache(static_cast<const TFileName&>(path.GetFullFilePath()), RESOURCETYPE_XML, 0);
+		static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->PreCacheDataFromXML(path.GetFullFilePath());
+		TSpecialFXXMLPreCacher preCacher;
+		TXMLDataLoader::XML_Deserialize("SpecialFX", preCacher, path, false);
+	}
 
 
 
 
+	if (!ILevelProperties::GetGlobalInstance()->m_xmlSpecialFXFile.IsEmpty())
+		xmlFileName = ILevelProperties::GetGlobalInstance()->m_xmlSpecialFXFile;
+	else
+		xmlFileName = TString("%s_sfx", IStandard->base.pIF->pStaticParams->strLevelName.GetBufPtr());
 
+	xmlFileName.Path_StripPath();
+	xmlFileName.Path_StripExt();
 
+	if (IEngine()->Res()->QueryPath(xmlFileName.GetBufPtr(), RESOURCETYPE_XML, path))
+	{
+		IStandard->base.pIF->Res()->PreCache(static_cast<const TFileName&>(path.GetFullFilePath()), RESOURCETYPE_XML, 0);
+		static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->PreCacheDataFromXML(path.GetFullFilePath());
+		TSpecialFXXMLPreCacher preCacher;
+		TXMLDataLoader::XML_Deserialize("SpecialFX", preCacher, path, false);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->EndPreCache();
+}
 
 bool TGame::IncludePreCacheStep() // STUB: SHH 0x101bf2d0 // Verify the PC static-parameter offsets and string accessor expansion.
 {
@@ -916,6 +916,29 @@ void TGame::PreCacheGlobalSound() // FUNCTION: SHH 0x101bf330
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
+void TGame::PreCacheLevelSound() // FUNCTION: SHH 0x101bf410
+{
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "PreCache_Level_Sound");
+	ASSERT(IStandard->base.pIF);
+	ASSERT(IStandard->base.pIF->pStaticParams);
+	if (IStandard->base.pIF->pStaticParams->soundEnabled)
+	{
+		if (!IStandard->base.pIF->pStaticParams->strLevelAudioConfig.IsEmpty())
+			TSoundAPI::GetSingleton()->PreCacheConfiguration(IStandard->base.pIF->pStaticParams->strLevelAudioConfig);
+		else
+		{
+			TString& levelConfig = ILevelProperties::GetGlobalInstance()->m_soundLevelConfigFile;
+			if (!levelConfig.IsEmpty())
+				TSoundAPI::GetSingleton()->PreCacheConfiguration(levelConfig);
+			else
+			{
+				TString strMap;
+				if (m_pManager_Map && m_pManager_Map->Query_Name(strMap))
+					TSoundAPI::GetSingleton()->PreCacheConfiguration(strMap);
+			}
+		}
+	}
 
 
 
@@ -924,31 +947,8 @@ void TGame::PreCacheGlobalSound() // FUNCTION: SHH 0x101bf330
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 // TGame::ShutdownSound
 void TGame::ShutdownSound() // FUNCTION: SHH 0x101bf610
@@ -987,45 +987,45 @@ bool TGame::AddSingletonsToInstanceContainer(TScriptDef* pScriptDef, int depth, 
 
 
 
+void TGame::TestLoadAllStreamGroups() // FUNCTION: SHH 0x101bf810
+{
 
 
 
 
+	if (!IStandard->base.pIF->pStaticParams || !IStandard->base.pIF->pStaticParams->enableStreaming || IStandard->base.pIF->pStaticParams->emulateStreaming == true)
+		return;
 
 
 
+	Log("--- Test loading stream groups ---");
+	TRndScene::DisableAllActiveLists();
+	int numStreamGroups = IStandard->base.pIF->pStreamMgr->GetNumStreamGroups();
 
+	while (numStreamGroups--)
+	{
 
+		Log(*TString(" %s", IStandard->base.pIF->pStreamMgr->GetStreamGroupNameFromIndex(numStreamGroups)));
 
+		IStandard->base.pIF->pStreamMgr->LoadStreamGroup(numStreamGroups);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		float elapsedTime = 0.04f;
+		unsigned int flags = 0;
+		while (!IStandard->base.pIF->pStreamMgr->IsStreamGroupLoaded(numStreamGroups))
+		{
+			IStandard->base.pIF->pStreamMgr->Update(elapsedTime, flags);
+			PumpRendererForSynch(1);
+		}
+		IStandard->base.pIF->pStreamMgr->UnloadStreamGroup(numStreamGroups);
+		while (!IStandard->base.pIF->pStreamMgr->IsStreamGroupUnloaded(numStreamGroups))
+		{
+			IStandard->base.pIF->pStreamMgr->Update(elapsedTime, flags);
+			PumpRendererForSynch(1);
+		}
+	}
+	TRndScene::RestoreAllActiveLists();
+	Log("---- Test complete ---");
+}
 
 // TGame::StartInitialStreamGroupLoading
 void TGame::StartInitialStreamGroupLoading() // FUNCTION: SHH 0x101bfa90
@@ -1651,93 +1651,93 @@ void TGame::Map_QueueChange(const char* szName) // FUNCTION: SHH 0x101c0170
 
 
 
+void TGame::Map_Clear() // STUB: SHH 0x101c1400 // Same code; retail keeps the TResource temporary of the world reset at [ebp-0x8], ours at [ebp-0x20].
+{
+	TScriptBindInstanceCounter* pCounter = TScriptBindSystem::GetSingleton()->GetInstanceCounter();
+	if (pCounter)
+		pCounter->ClearAll();
 
 
 
 
+	TArray<IObject*>& dObjects = m_pManagerObject->QueryObjects();
 
+	for (int i = 0; i < dObjects.Length(); i++)
 
+		physics::ReleasePhysics(dObjects[i]);
 
 
+	for (int i = 0; i < m_dManager.Length(); i++)
 
+		m_dManager[i]->Map_PreUnload();
 
 
+	TGO::SceneShutdown();
 
+	m_pDialogueEngine->Reset();
+	delete IEngine()->pMapSequencer;
 
+	IEngine()->pMapSequencer = NULL;
 
 
 
+	if (!m_pManager_Map->Query_IsValid())
+		return;
 
 
+	TManager_Base::RemovePersistent();
 
 
 
 
+	m_pManager_Map->ManageMap_Free();
 
 
+	m_dDisplayGameInfo.Clear();
 
 
 
 
+	TCine_Event::ReleaseEventMap();
 
+	IStandard->base.pIF->Res()->Unlock(TRndWorld::GetWorld().m_pResBase, false, false);
+	TRndWorld::GetWorld() = NULL;
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Map_Unloaded();
+}
+// TGame::UniversalInput
+void TGame::UniversalInput() // FUNCTION: SHH 0x101c1610
+{
+	if (!(L_HoldingControl() && L_HoldingShift()))
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_F1) == 1)
+		{
+			if (L_HoldingControl() && !L_HoldingAlt() && !L_HoldingShift())
+				IStandard->base.pIF->pDynamicParams->drawPhysics = !IStandard->base.pIF->pDynamicParams->drawPhysics;
 
+			if (!L_HoldingControl() && L_HoldingAlt() && !L_HoldingShift())
+			{
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.bones++;
+				if (IStandard->base.pIF->pDynamicParams->conRenderOptions.bones >= 3)
+					IStandard->base.pIF->pDynamicParams->conRenderOptions.bones = 0;
+			}
 
+			if (!L_HoldingControl() && !L_HoldingAlt() && !L_HoldingShift())
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.wire = !IStandard->base.pIF->pDynamicParams->conRenderOptions.wire;
+		}
 
+		if (L_HoldingAlt())
+		{
+			if (IEngine()->Input()->DebugKeyState(DIK_F2) == 1)
+				IStandard->base.pIF->pDynamicParams->drawCameras = !IStandard->base.pIF->pDynamicParams->drawCameras;
+			if (IEngine()->Input()->DebugKeyState(DIK_F3) == 1)
+				IStandard->base.pIF->pDynamicParams->debugCamera = !IStandard->base.pIF->pDynamicParams->debugCamera;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!L_HoldingAlt() && !L_HoldingShift() && !L_HoldingControl() && IEngine()->Input()->DebugKeyState(DIK_V) == 1 && !IStandard->base.pIF->lpConsole->GetActive())
+		IStandard->base.pIF->pDynamicParams->conRenderOptions.version = !IStandard->base.pIF->pDynamicParams->conRenderOptions.version;
+}
 
 
 
@@ -2490,6 +2490,45 @@ void TGame::CheckSoftReboot() // FUNCTION: SHH 0x101c6f20
 
 
 
+// TGame::FrameUpdate_Sound
+void TGame::FrameUpdate_Sound(float elapsed) // FUNCTION: SHH 0x101c6f30
+{
+	TTimerManager::PushTimer(__FILE__, __LINE__, "SoundProcessing");
+
+	m_earMatrix = TGO::GetCamera()->Mtx_GetWorld();
+	m_listenerZone = 0;
+	TSoundAPI::GetSingleton()->SetListenerMatrix(TGO::GetCamera()->Mtx_GetWorld());
+	TSoundAPI::GetSingleton()->SetListenerVelocity(TGO::GetCamera()->GetVelocity());
+
+	if (m_notifiedHeadphonesEnabled != IStandard->base.pIF->pDynamicParams->headphones)
+		m_notifiedHeadphonesEnabled = IStandard->base.pIF->pDynamicParams->headphones;
+
+	if (m_prevSoundScale != IStandard->base.pIF->pDynamicParams->soundVolume)
+	{
+		TSoundAPI::GetSingleton()->SetMasterVolume(IStandard->base.pIF->pDynamicParams->soundVolume * m_soundScale);
+		m_prevSoundScale = IStandard->base.pIF->pDynamicParams->soundVolume;
+	}
+
+	if (m_prevMusicScale != IStandard->base.pIF->pDynamicParams->soundVolumeMusic)
+	{
+		TSoundAPI::GetSingleton()->SetMusicVolume(IStandard->base.pIF->pDynamicParams->soundVolumeMusic * m_musicScale);
+		m_prevMusicScale = IStandard->base.pIF->pDynamicParams->soundVolumeMusic;
+	}
+
+	if (m_prevSFXScale != IStandard->base.pIF->pDynamicParams->soundVolumeFX)
+	{
+		TSoundAPI::GetSingleton()->SetSFXVolume(IStandard->base.pIF->pDynamicParams->soundVolumeFX * m_SFXScale);
+		m_prevSFXScale = IStandard->base.pIF->pDynamicParams->soundVolumeFX;
+	}
+
+	if (m_prevVoiceScale != IStandard->base.pIF->pDynamicParams->soundVolumeVoice)
+	{
+		TSoundAPI::GetSingleton()->SetDialogueVolume(IStandard->base.pIF->pDynamicParams->soundVolumeVoice * m_VoiceScale);
+		m_prevVoiceScale = IStandard->base.pIF->pDynamicParams->soundVolumeVoice;
+	}
+
+	TSoundAPI::GetSingleton()->UpdateStatus(&TGO::GetCamera()->Mtx_GetWorld(), elapsed);
+	IAudioManager::GetSingleton()->Update(elapsed);
 
 
 
@@ -2500,47 +2539,8 @@ void TGame::CheckSoftReboot() // FUNCTION: SHH 0x101c6f20
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 
@@ -3389,40 +3389,40 @@ void TGame::EndFrame(bool swap, bool vsync) // FUNCTION: SHH 0x101c8380
 
 
 
+void TGame::GetCameraWorldTransform(float elapsed) // STUB: SHH 0x101ca8e0 // Frame 0x20 vs 0x28: retail declines an inline TRndCameraBase::SetMatrix (rndcamera.hpp:8-13, lines our header gives to includes); SAME with it inline.
+{
+	ICameraControlManager* pCameraManager = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+	if (pCameraManager)
+	{
+		TRndCamera* pCamera = pCameraManager->GetRenderCamera();
+
+		if (pCamera)
+		{
+			if (m_pManager_Map->m_isValid)
+			{
+				pCamera->SetMatrix(pCameraManager->Mtx_GetWorld());
+			}
+			else
+			{
+
+				static TMatrix4 slayedCamera(true);
+
+				ICameraControlManager::Debug_AdjustFrozenCamera(elapsed, slayedCamera);
+
+				pCamera->SetMatrix(slayedCamera);
+			}
 
 
+			pCamera->AddToRenderList(TRndScene::GetDefaultWorldListID());
+			pCamera->AddToRenderList(TRndScene::Get3DDebugList());
+		}
 
 
+		TRndCamera::s_pCurrentCamera = pCamera;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 void TGame::BindPlayerToInputStream(int inputStreamId) // FUNCTION: SHH 0x101ca9f0 // Verify the character binding and core interface call.
 {
 	ICharacter* pCharacter = GetPrimaryCharacter();
@@ -3532,36 +3532,36 @@ ICharacter* TGame::GetPrimaryCharacter() // FUNCTION: SHH 0x101caee0
 }
 
 
+ICharacter* TGame::GetSecondaryCharacter() // FUNCTION: SHH 0x101cb090
+{
+	ICharacter* pPrimary = GetPrimaryCharacter();
+	if (pPrimary->pScriptData->m_grappleManager->IsGrappling())
+	{
+		ICharacter* pPartner = pPrimary->pScriptData->m_grappleManager->GetPartner(0);
+		if (pPartner)
+			return pPartner;
+	}
+	TArray<IObject*> dChar;
+	TGO::List_GetNearObject(dChar, TProximity(), ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
+	if (dChar.Length() == 0)
+		TGO::List_GetNearObject(dChar, TProximity(), ICharacter::GetClassScriptDef(), true, (unsigned int)-1, true);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ICharacter* pBest = NULL;
+	float bestDistance = 1.0e38f;
+	for (int i = 0; i < dChar.Length(); i++)
+	{
+		if (dChar[i] != pPrimary)
+		{
+			float distance = (dChar[i]->Mtx_GetPosition() - pPrimary->Mtx_GetPosition()).Length();
+			if (distance < bestDistance)
+			{
+				pBest = (ICharacter*)dChar[i];
+				bestDistance = distance;
+			}
+		}
+	}
+	return pBest;
+}
 
 // TGame::GetSelectedPlayer
 ICharacter* TGame::GetSelectedPlayer() // FUNCTION: SHH 0x101cb360
@@ -3971,23 +3971,23 @@ bool TGame::InterceptAbort(const char* pDesc) // FUNCTION: SHH 0x101cc7f0
 {
 	return EngineAbort(pDesc);
 }
+void TGame::UpdateRenderEnabledStatus() // FUNCTION: SHH 0x101cc810
+{
+
+	if (!m_renderOptionsDirty)
+		m_renderOptionsDirty = new TConRenderOptions();
+	if (!(*m_renderOptionsDirty == IStandard->base.pIF->pDynamicParams->conRenderOptions))
+	{
+		*m_renderOptionsDirty = IStandard->base.pIF->pDynamicParams->conRenderOptions;
+
+		TArray<IObject*>& dObjects = m_pManagerObject->QueryObjects();
+		for (int i = 0; i < dObjects.Length(); i++)
+			dObjects[i]->SetRenderEnabled(TGO::RenderEnabled(dObjects[i]));
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -6322,3 +6322,8 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TMeshAttachmentInf
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TMeshCapsuleInfo>(char const*, TMeshCapsuleInfo&, TArchive&, int, TSaxParserInterface*);
 // FUNCTION: SHH 0x101e96a0 ??$XML_DeserializeText@UTSpecialFXXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTSpecialFXXMLPreCacher@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSpecialFXXMLPreCacher>(char const*, TSpecialFXXMLPreCacher&, TArchive&, int, TSaxParserInterface*);
+// FUNCTION: SHH 0x101de000 ?GetSingleton@TScriptBindSystem@@SAPAU1@XZ
+// FUNCTION: SHH 0x101de0b0 ??1TScriptBindList@@QAE@XZ
+// FUNCTION: SHH 0x115bde70 ??__FsgSingleton@?1??GetSingleton@TScriptBindSystem@@SAPAU1@XZ@YAXXZ
+// FUNCTION: SHH 0x101ddf50 ?DisableAllActiveLists@TRndScene@@SAXXZ
+// FUNCTION: SHH 0x101ddfa0 ?RestoreAllActiveLists@TRndScene@@SAXXZ
