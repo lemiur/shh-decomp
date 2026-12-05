@@ -17,6 +17,18 @@ struct TString;
 struct TTypeInfoPrim;
 struct TVector2;
 
+
+
+
+
+
+
+
+
+
+
+
+
 struct TI_C_D_D_Base : public TRTTI
 {
 protected:
