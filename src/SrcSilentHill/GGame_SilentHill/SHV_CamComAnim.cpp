@@ -6,7 +6,7 @@
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
 #include "StdDynArray.hpp"
 #include <limits.h>
-#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
+#include "TXMLPropertyFormatter.hpp"
 // include: c:\slayer\PC
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
@@ -586,7 +586,7 @@ template TCamComAnim::TCameraAnim* TArray<TCamComAnim::TCameraAnim>::Allocate(in
 
 
 
-// STUB: SHH 0x10cfe940 ??$XML_ElementList@UTCameraAnim@TCamComAnim@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCameraAnim@TCamComAnim@@@@H@Z // XML helper locals, stack layout or inline boundaries differ from retail.
+// FUNCTION: SHH 0x10cfe940 ??$XML_ElementList@UTCameraAnim@TCamComAnim@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCameraAnim@TCamComAnim@@@@H@Z
 // FUNCTION: SHH 0x10cfedd0 ??$Destroy@PAUTCameraAnim@TCamComAnim@@@opt@@YAXPAUTCameraAnim@TCamComAnim@@0@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10cfee30 ??$XML_ElementList@UTCameraAnim@TCamComAnim@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraAnim@TCamComAnim@@@@H@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10cfefc0 ??$XML_ElementList@UTCameraAnim@TCamComAnim@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraAnim@TCamComAnim@@@@H@Z // Awaiting the owning inline or template body.

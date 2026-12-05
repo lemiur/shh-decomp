@@ -1,7 +1,7 @@
 #include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "SHV_CamComAim.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
+#include "TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
 #include <limits.h>
 // include: c:\slayer\PC
@@ -1287,9 +1287,9 @@ template TCamComAim::TSHVCamComAimPath* TArray<TCamComAim::TSHVCamComAimPath>::A
 template void TArray<TCamComAim::TSHVCamComAimPath>::MoveToNewBuffer();
 
 
-// STUB: SHH 0x10cf4740 ??$XML_ElementList@UTSHVCamComAimPath@TCamComAim@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComAimPath@TCamComAim@@@@H@Z // XML helper locals, stack layout or inline boundaries differ from retail.
+// FUNCTION: SHH 0x10cf4740 ??$XML_ElementList@UTSHVCamComAimPath@TCamComAim@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComAimPath@TCamComAim@@@@H@Z
 // STUB: SHH 0x10cf4940 ??$XML_ElementList@UTSHVCamComAimWaypoint@TCamComAim@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@H@Z // XML helper locals, stack layout or inline boundaries differ from retail.
-// STUB: SHH 0x10cf4b40 ??$XML_ElementList@UTSHVCamComAimPathPoint@TCamComAim@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComAimPathPoint@TCamComAim@@@@H@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cf4b40 ??$XML_ElementList@UTSHVCamComAimPathPoint@TCamComAim@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComAimPathPoint@TCamComAim@@@@H@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ElementList<TCamComAim::TSHVCamComAimPathPoint>(char const*, TArray<TCamComAim::TSHVCamComAimPathPoint>&, int);
 // FUNCTION: SHH 0x10cf51f0 ??$Destroy@PAUTSHVCamComAimPathPoint@TCamComAim@@@opt@@YAXPAUTSHVCamComAimPathPoint@TCamComAim@@0@Z // Awaiting the owning inline or template body.

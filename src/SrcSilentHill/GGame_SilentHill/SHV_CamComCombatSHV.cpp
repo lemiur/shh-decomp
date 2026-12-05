@@ -1,7 +1,7 @@
 #include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "SHV_CamComCombatSHV.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
+#include "TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
 #include <limits.h>
 #include "../GScript_SilentHill/SHV_SequenceCategories.h"
@@ -1543,13 +1543,13 @@ template TCamComCombatSHV::TCombatTarget* TArray<TCamComCombatSHV::TCombatTarget
 // FUNCTION: SHH 0x10d21810 ?MoveToNewBuffer@?$TArray@UTCombatTarget@TCamComCombatSHV@@@@AAEXXZ
 template void TArray<TCamComCombatSHV::TCombatTarget>::MoveToNewBuffer();
 
-// STUB: SHH 0x10d18c40 ??$XML_ElementList@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10d18e40 ??$XML_ElementList@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10d19040 ??$XML_ElementList@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d18c40 ??$XML_ElementList@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@H@Z
+// FUNCTION: SHH 0x10d18e40 ??$XML_ElementList@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@H@Z
+// FUNCTION: SHH 0x10d19040 ??$XML_ElementList@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@H@Z
 // STUB: SHH 0x10d19240 ??$XML_ElementList@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10d19440 ??$XML_ElementList@UTSHVCamComCombatPath@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10d19640 ??$XML_ElementList@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10d19840 ??$XML_ElementList@UTCombatTarget@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCombatTarget@TCamComCombatSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d19440 ??$XML_ElementList@UTSHVCamComCombatPath@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@H@Z
+// FUNCTION: SHH 0x10d19640 ??$XML_ElementList@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@H@Z
+// FUNCTION: SHH 0x10d19840 ??$XML_ElementList@UTCombatTarget@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCombatTarget@TCamComCombatSHV@@@@H@Z
 // FUNCTION: SHH 0x10d1a000 ??$Destroy@PAUTSHVCamComCombatPathPoint@TCamComCombatSHV@@@opt@@YAXPAUTSHVCamComCombatPathPoint@TCamComCombatSHV@@0@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10d1a260 ??$Destroy@PAUTSHVCamComPathSetEntry@TCamComCombatSHV@@@opt@@YAXPAUTSHVCamComPathSetEntry@TCamComCombatSHV@@0@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10d1a4b0 ??$Destroy@PAUTSHVCamComCombatWaypoint@TCamComCombatSHV@@@opt@@YAXPAUTSHVCamComCombatWaypoint@TCamComCombatSHV@@0@Z // Awaiting the owning inline or template body.
