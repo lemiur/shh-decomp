@@ -133,7 +133,7 @@ struct TRndRenderable
 	TRndRenderableType GetRenderableType() const { return m_type; }
 	void SetGhostingStateFlag();
 	void ClearGhostingStateFlag();
-	bool IsGhosted() const;
+	bool IsGhosted() const { return (m_stateFlags & 0x4) != 0; }
 	void DisableFrustumCulling();
 	void EnableFrustumCulling();
 	bool IsCharacter() const;
@@ -506,6 +506,12 @@ inline void TRndRenderable::SetOpacityStateFlag(const float opacity, const unsig
 }
 
 #include "../VisualHints/RndVisualHint_Tint.h"
+inline void TRndRenderable::VisualHint_Tint(const float opacity, const TRGB& tintCol, const TRGB& addCol, const bool bApplyAsAmbient)
+{
+	const unsigned int threadIndex = 0;
+	SetOpacityStateFlag(opacity, threadIndex);
+	m_visualHints[threadIndex].Add(new TRndVisualHint_Tint(opacity, tintCol, addCol, bApplyAsAmbient));
+}
 inline void TRndRenderable::VisualHint_Tint(const float opacity, const TRGBA& tintCol, const TRGBA& addCol, const bool bApplyAsAmbient)
 {
 	const unsigned int threadIndex = 0;

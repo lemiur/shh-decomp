@@ -619,3 +619,5 @@ template _UI::TJournalPage* TArray<_UI::TJournalPage>::Allocate(int);
 // FUNCTION: SHH 0x10d95e30 ?Erase@?$TArray@UTJournalPage@_UI@@@@QAEXPAUTJournalPage@_UI@@0@Z
 template void TArray<_UI::TJournalPage>::Erase(_UI::TJournalPage*, _UI::TJournalPage*);
 // FUNCTION: SHH 0x10d95000 ??_G?$TArray@UTJournalPage@_UI@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10d940f0 ?GetTextTag@TSilentHillObjective@@QBE?AUTIDString@@XZ
+// FUNCTION: SHH 0x10d942c0 ?GetTextTag@TSilentHillJournalEntry@@QBE?AUTIDString@@XZ

@@ -3,10 +3,10 @@
 #include "../../../Standard/StdMathMatrix.h"
 #include "../../../Standard/StdMathBound.h"
 #include "../Scene/RndPortal.h"
-#include "../../../Standard/StdDynArray.h"
+#include "../../../Standard/StdDynArray.hpp"
 #include "../Scene/RndLight.hpp"
-
-
+#include "../Scene/RndSector.h"
+#include "../Scene/RndConvexHull.h"
 
 
 
@@ -152,7 +152,7 @@ void TRndDebug::DrawLightName(TRndCamera* pCamera, TRndLight* pLight, const TRGB
 }
 
 
-void TRndDebug::DrawPortal(TRndPortal* pRndPortal, const TRGBA& debugCol) // STUB: SHH 0x110289a0 // The exception frame still differs for the temporary vertex array.
+void TRndDebug::DrawPortal(TRndPortal* pRndPortal, const TRGBA& debugCol) // FUNCTION: SHH 0x110289a0
 {
 	TArray<TVector> dPoint;
 	for (int i = 0; i < pRndPortal->m_numVertices - 1; ++i)
@@ -166,37 +166,37 @@ void TRndDebug::DrawPortal(TRndPortal* pRndPortal, const TRGBA& debugCol) // STU
 
 
 
-void TRndDebug::DrawSectorBoxes(TRndSector* pSector) // STUB: SHH 0x11028a60 // The sector hierarchy and debug bounds calls are incomplete.
+void TRndDebug::DrawSectorBoxes(TRndSector* pSector) // FUNCTION: SHH 0x11028a60
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	bool bIgnore = false;
+	unsigned char red, green, blue;
+	switch (pSector->m_type)
+	{
+	case RND_SECTOR_INDOOR:
+		red = 0xFF;
+		green = 0x20;
+		blue = 0x20;
+		break;
+	case RND_SECTOR_OUTDOOR:
+		red = 0x20;
+		green = 0xFF;
+		blue = 0x20;
+		break;
+	default:
+		bIgnore = true;
+		break;
+	}
+	if (!bIgnore)
+	{
+		for (unsigned int i = 0; i < pSector->m_numSectorHulls; i++)
+		{
+			TRndConvexHull* pHull = &pSector->m_pSectorHulls[i];
+			red >>= i;
+			green >>= i;
+			blue >>= i;
+			DrawConvexHull(pHull, TRGBA(TColor(0x20, red, green, blue)));
+		}
+	}
 
 
 
@@ -446,7 +446,7 @@ void TRndDebug::DrawOmniVertexLight(const TRndVertexLight* pRndVertexLight) // S
 }
 
 
-void TRndDebug::DrawDebugSweep(TVector* frustumBox) // STUB: SHH 0x1102bf50 // The point list and color temporaries still differ from retail.
+void TRndDebug::DrawDebugSweep(TVector* frustumBox) // FUNCTION: SHH 0x1102bf50
 {
 	TArray<TVector> dPoint;
 	dPoint.Add(frustumBox[0]);
@@ -473,9 +473,9 @@ void TRndDebug::DrawDebugSweep(TVector* frustumBox) // STUB: SHH 0x1102bf50 // T
 	dPoint.Add(frustumBox[6]);
 	dPoint.Add(frustumBox[3]);
 	dPoint.Add(frustumBox[7]);
-	TRGBA debugCol(1.0f, 0.5f, 0.0f, 1.0f);
-	TRnd3DPrim::List(dPoint, CONTEXTPRIM_LINELIST, debugCol, 0.5f, true, -1);
+	TRnd3DPrim::List(dPoint, CONTEXTPRIM_LINELIST, TRGBA(1.0f, 1.0f, 0.5f, 0.0f), 0.5f, true, -1);
 }
+
 
 
 

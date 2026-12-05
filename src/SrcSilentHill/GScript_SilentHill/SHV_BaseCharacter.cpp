@@ -36,9 +36,9 @@ template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_sc
 #include "../GGame_SilentHill/SHV_AIEnumValues.h"
 #include "../../SrcCore/GCore/GObjects/CharScriptImplement.h"
 #include "ICameraAnim.h"
-
-
-
+#include "../../SrcCore/GCore/GObjects/IWoundManager.h"
+#include "SHV_SequenceCategories.h"
+#include "SHV_AlexCharacter.h"
 
 
 
@@ -110,26 +110,27 @@ void char_script_BaseCharacter::AddStates() // FUNCTION: SHH 0x10abfdd0
 	TScriptState_interaction<char_script_BaseCharacter>* new_state_interaction = new TScriptState_interaction<char_script_BaseCharacter>(this); AddState(new_state_interaction);
 
 }
-void char_script_BaseCharacter::PreCache() // STUB: SHH 0x10abfe80
+void char_script_BaseCharacter::PreCache() // FUNCTION: SHH 0x10abfe80
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
-	// statement
-	// statement
+	c.SoundPreCache("Alex_Dodge_Water");
+	c.SoundPreCache("hit_weapon_splash");
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_BLOOD_IMPACT_STAB01"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_BLOOD_TEAR01"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_BLOOD_REMOVE01"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_DUST_BODY_FALL-LG"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LEAVES_TRELLIS01"));
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_WATER_WALK_SPLASH"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_WATER_RUN_SPLASH"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_WATER_ROLL_SPLASH"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_WATER_BODY_FALL-LG"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_WATER_ROLL_SPLASH02"));
 
-	// statement
-	// statement
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_DUST_HUMAN_DODGE_ROLL"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_DUST_HUMAN_BODY_FALL"));
 
 
 
@@ -139,71 +140,71 @@ void char_script_BaseCharacter::PreCache() // STUB: SHH 0x10abfe80
 
 
 
-	// statement
+	c.AnimCam_PreCache("CAM_ALX_OnBack_Recovery_180");
 
 
-	// statement
+	c.AnimCam_PreCache("CAM_Asph_Finisher");
 
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("GA_ALX_Knife_FRL_Finisher_CAM");
+	c.AnimCam_PreCache("GA_ALX_Pipe_FRL_Finisher_CAM");
+	c.AnimCam_PreCache("GR_ALX_Saw_FRL_LSide_Finisher_CAM");
+	c.AnimCam_PreCache("GA_ALX_Axe_FRL_Finisher_Cam");
+	c.AnimCam_PreCache("GA_FRL_ArmMaul_Finisher_CAM");
+	c.AnimCam_PreCache("GA_FRL_ArmMaul_DeathIdle_CAM");
+	c.AnimCam_PreCache("GA_FRL_ArmMaul_KnockOff_CAM");
+	c.AnimCam_PreCache("GA_FRL_ArmMaul_Pounce_CAM");
+	c.AnimCam_PreCache("GA_FRL_ArmMaul_Shake_CAM");
+	c.AnimCam_PreCache("GA_FRL_ArmMaul_ShakeHit_CAM");
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("GA_FRL_FrontMaul_DeathIdle_CAM");
+	c.AnimCam_PreCache("GA_FRL_FrontMaul_Finisher_CAM");
+	c.AnimCam_PreCache("GA_FRL_FrontMaul_KnockOff_CAM");
+	c.AnimCam_PreCache("GA_FRL_FrontMaul_Pounce_CAM");
+	c.AnimCam_PreCache("GA_FRL_FrontMaul_Shake_CAM");
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("GA_FRL_BackMaul_Dismount_CAM");
+	c.AnimCam_PreCache("GA_FRL_BackMaul_Finisher_CAM");
+	c.AnimCam_PreCache("GA_FRL_BackMaul_Pounce_CAM");
+	c.AnimCam_PreCache("GA_FRL_BackMaul_Shake_CAM");
+	c.AnimCam_PreCache("GA_FRL_BackMaul_DeathIdle_CAM");
 
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("GA_AHD_Choke_Finisher_CAM");
+	c.AnimCam_PreCache("GA_AHD_Choke_DeathIdle_CAM");
+	c.AnimCam_PreCache("GA_AHD_Choke_Grab_CAM");
+	c.AnimCam_PreCache("GA_AHD_Choke_Hold_CAM");
+	c.AnimCam_PreCache("GA_AHD_Choke_Release_CAM");
+	c.AnimCam_PreCache("GA_ALX_Knife_AHD_Finisher_CAM");
+	c.AnimCam_PreCache("GA_ALX_Pipe_AHD_Finisher_Cam");
+	c.AnimCam_PreCache("GA_ALX_Axe_AHD_Finisher_CAM");
+	c.AnimCam_PreCache("GA_ALX_Saw_AHD_Finisher_Cam");
 
 
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("GA_ALXNDL_Knife_Fnish_CAM");
+	c.AnimCam_PreCache("GA_ALXNDL_Pipe_Finish_CAM");
+	c.AnimCam_PreCache("GA_ALXNDL_Axe_Finish_CAM");
 
 
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("Cam_alx_knife_nrs_finisher");
+	c.AnimCam_PreCache("Cam_alx_pipe_nrs_finisher");
+	c.AnimCam_PreCache("Cam_Axe_NRS_Finisher");
+	c.AnimCam_PreCache("Cam_alx_saw_nrs_finisher");
 
 
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("ga_alx_knife_sam_finisher_cam");
+	c.AnimCam_PreCache("GA_ALX_Pipe_SAM_Finisher_CAM");
+	c.AnimCam_PreCache("GA_ALX_Axe_SAM_Finisher_CAM");
 
 
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("Cam_alx_knife_smg_finisher");
+	c.AnimCam_PreCache("Cam_alx_pipe_smg_finisher");
+	c.AnimCam_PreCache("Cam_alx_axe_smg_finisher");
 
 
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("GA_ALX_Knife_ODR_Finisher_CAM");
+	c.AnimCam_PreCache("GA_ALX_Pipe_ODR_Finisher_CAM");
+	c.AnimCam_PreCache("GA_ALX_Axe_ODR_Finisher_CAM");
 
 
 
@@ -214,60 +215,60 @@ void char_script_BaseCharacter::PreCache() // STUB: SHH 0x10abfe80
 
 
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("ims_alx_vault_cam");
+	c.AnimCam_PreCache("ims_alx_lever_pull_cam");
+	c.AnimCam_PreCache("IMS_ALX_ElecLever_Pull_cam");
+	c.AnimCam_PreCache("ims_alx_gap_6ft_jump_cam");
+	c.AnimCam_PreCache("ims_alx_push_4fth_6ft_cam");
+	c.AnimCam_PreCache("ims_alx_push_fearreact_cam");
+	c.AnimCam_PreCache("ims_alx_crouch_cam");
+	c.AnimCam_PreCache("ims_helldoor_alx_openin_cam");
+	c.AnimCam_PreCache("ims_alx_hole_bunnyreach_cam");
+	c.AnimCam_PreCache("ims_alx_hole_struggle_cam");
+	c.AnimCam_PreCache("ims_alx_hole_strug_bunnysucc_cam");
+	c.AnimCam_PreCache("ims_alx_hole_strug_fail1_cam");
+	c.AnimCam_PreCache("ims_alx_hole_strug_succ_cam");
+	c.AnimCam_PreCache("ims_alx_hole_reach_cam");
+	c.AnimCam_PreCache("ims_alx_hole_strug_keysucc_cam");
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("ims_alx_ledge_8ft_down_cam");
+	c.AnimCam_PreCache("ims_alx_ledge_8ft_up_cam");
+	c.AnimCam_PreCache("ims_alx_ledge_12ft_down_cam");
+	c.AnimCam_PreCache("ims_alx_ledge_12ft_down_v2_cam");
+	c.AnimCam_PreCache("ims_alx_ladder_12ft_climbdown_cam");
+	c.AnimCam_PreCache("ims_alx_ladder_12ft_climbup_cam");
+	c.AnimCam_PreCache("ims_alx_ladder_20ft_climbdown_cam");
+	c.AnimCam_PreCache("ims_alx_ladder_20ft_climbup_cam");
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("ims_alx_fleshwall_in_cam");
+	c.AnimCam_PreCache("IMS_ALX_FleshWall_Tug_CAM");
+	c.AnimCam_PreCache("IMS_ALX_FleshWall_Struggle_CAM");
+	c.AnimCam_PreCache("ims_alx_fleshwall_cut_cam");
+	c.AnimCam_PreCache("ims_alx_fleshwall_idle_cam");
+	c.AnimCam_PreCache("ims_alx_fleshwall_out_cam");
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("IMS_ALX_Pry_In_Cam");
+	c.AnimCam_PreCache("IMS_ALX_Pry_Tug_Cam");
+	c.AnimCam_PreCache("IMS_ALX_Pry_Cam");
+	c.AnimCam_PreCache("IMS_ALX_Pry_Struggle_Cam");
+	c.AnimCam_PreCache("IMS_ALX_Pry_Idle_Cam");
+	c.AnimCam_PreCache("IMS_ALX_Pry_Out_Cam");
 
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("IMS_BoardedDoor_Idle_Cam");
+	c.AnimCam_PreCache("IMS_BoardedDoor_Swing1_Cam");
+	c.AnimCam_PreCache("IMS_BoardedDoor_Swing2_Cam");
+	c.AnimCam_PreCache("IMS_BoardedDoor_Swing3_Cam");
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("ims_alx_weakwall_in_cam");
+	c.AnimCam_PreCache("ims_alx_weakwall_idle_cam");
+	c.AnimCam_PreCache("ims_alx_weakwall_tug_cam");
+	c.AnimCam_PreCache("ims_alx_weakwall_struggle_cam");
+	c.AnimCam_PreCache("ims_alx_weakwall_break_cam");
+	c.AnimCam_PreCache("ims_alx_weakwall_out_cam");
 
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("cam_ims_gurney_struggle_idle");
+	c.AnimCam_PreCache("CAM_IMS_Gurney_Struggle");
+	c.AnimCam_PreCache("cam_ims_gurney_struggle_suc");
 
 
 
@@ -281,23 +282,22 @@ void char_script_BaseCharacter::PreCache() // STUB: SHH 0x10abfe80
 
 
 
-	// statement
+	c.AnimCam_PreCache("CAM_IMS_Squeeze_Through_Short");
 
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	c.AnimCam_PreCache("IMS_ALX_Dagger_Cam");
+	c.AnimCam_PreCache("ims_alx_elevator_buttonpush_CAM");
+	c.AnimCam_PreCache("IMS_TortureChairS1_Drill_Cam");
+	c.AnimCam_PreCache("IMS_TortureChairS1_Struggle_Cam");
+	c.AnimCam_PreCache("IMS_TortureChairS2_Loose_Cam");
+	c.AnimCam_PreCache("IMS_TortureChairS2_Win_Cam");
+	c.AnimCam_PreCache("IMS_NMD_Turn_CAM");
+	c.AnimCam_PreCache("IMS_NMD_Out_CAM");
 
-	// statement
-	// statement
-	// statement
-	// statement
-
+	c.AnimCam_PreCache("alx_r4_highfu_cam");
+	c.AnimCam_PreCache("alx_r4_highb_cam");
+	c.AnimCam_PreCache("alx_d_onback_cam");
+	c.AnimCam_PreCache("alx_d_onfront_cam");
 }
 void char_script_BaseCharacter::InitScript() // STUB: SHH 0x10ac07d0
 {
@@ -705,17 +705,16 @@ void char_script_BaseCharacter::InitScript() // STUB: SHH 0x10ac07d0
 	// statement
 
 }
-void char_script_BaseCharacter::InitInLevel() // STUB: SHH 0x10ac2700
+void char_script_BaseCharacter::InitInLevel() // FUNCTION: SHH 0x10ac2700
 {
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
+	parent::InitInLevel();
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	NameAIState((EAIState)0, TIDStringLiteral("Goto"));
+	NameAIState((EAIState)1, TIDStringLiteral("Sequence"));
+	NameAIState((EAIState)3, TIDStringLiteral("Stalk"));
+	NameAIState((EAIState)2, TIDStringLiteral("UseHint"));
+	c.sfxSplashDodge = c.SoundCache("Alex_Dodge_Water", -1);
+	c.sfxSplashWeapon = c.SoundCache("hit_weapon_splash", -1);
 }
 
 void char_script_BaseCharacter::StartFX() // FUNCTION: SHH 0x10ac28c0
@@ -1466,18 +1465,19 @@ void char_script_BaseCharacter::DetermineWoundDamageType(bool& bHandled, EAIChar
 
 
 }
-void char_script_BaseCharacter::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // STUB: SHH 0x10ac95b0
+void char_script_BaseCharacter::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10ac95b0
 {
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (damageType != TIDStringLiteral("Undetermined"))
+	{
+		if (!bHandled)
+		{
+			bHandled = true;
+			GetWoundManager()->WoundCharacter(c.m_owner, hitLocation, damageType, boneIndex, impactPos, impactNormal);
+		}
+	}
+	if (!bHandled)
+		parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
 
 
@@ -1798,25 +1798,26 @@ bool char_script_BaseCharacter::BlendTargetLayer(const char* sSequenceName, int 
 
 
 
-void char_script_BaseCharacter::DetermineState(bool setAnim) // STUB: SHH 0x10ac9db0
+void char_script_BaseCharacter::DetermineState(bool setAnim) // FUNCTION: SHH 0x10ac9db0
 {
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
+	scripting::TScriptState* best = 0;
+	for (int i = 0; i < GetNumStates(); ++i)
+	{
+		scripting::TScriptState* state = (i != -1) ? GetState(i) : 0;
+		if (state->ScoreControl())
+		{
+			best = state;
+			break;
+		}
+	}
+	if (best && best != (m_currentState != -1 ? GetState(m_currentState) : 0))
+	{
+		SwitchState(best->GetScore(), true);
+	}
+	else if (setAnim && m_currentState != -1)
+	{
+		GetState(m_currentState)->SetAnim();
+	}
 
 }
 
@@ -1836,20 +1837,20 @@ void char_script_BaseCharacter::SwitchState(int score, bool setAnim) // FUNCTION
 
 
 
-void char_script_BaseCharacter::SetState(int nextState, bool setAnim) // STUB: SHH 0x10ac9f30
+void char_script_BaseCharacter::SetState(int nextState, bool setAnim) // FUNCTION: SHH 0x10ac9f30
 {
+	iNextStateScore = (nextState != -1) ? GetState(nextState)->GetScore() : 0;
+	iPrevStateScore = (m_currentState != -1) ? GetState(m_currentState)->GetScore() : 0;
+	if (m_currentState != -1)
+		GetState(m_currentState)->Exit();
+	if (setAnim && nextState != -1)
+		GetState(nextState)->SetAnim();
+	if (nextState != -1)
+		GetState(nextState)->Enter();
+	m_currentState = nextState;
 
-	// statement
-	// statement
 
 
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
 }
 
 
@@ -1915,138 +1916,138 @@ bool char_script_BaseCharacter::AllowStateSwitch() // FUNCTION: SHH 0x10aca0e0
 
 
 
-void char_script_BaseCharacter::TickStateManager(float elapsed) // STUB: SHH 0x10aca190
+void char_script_BaseCharacter::TickStateManager(float elapsed) // FUNCTION: SHH 0x10aca190
 {
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
+	if (AllowStateSwitch())
+	{
+		DetermineState(false);
+		if (m_currentState != -1)
+			GetState(m_currentState)->ExecuteNavigation(elapsed);
+		if (m_currentState != -1)
+			GetState(m_currentState)->ExecuteMoves(elapsed);
+		ExecuteCommonMoves(elapsed);
+	}
+	else if (m_currentState != -1)
+		GetState(m_currentState)->DuringCommitted(elapsed);
 }
 
 
 
 
 
-void char_script_BaseCharacter::UpdateVariables(float elapsed) // STUB: SHH 0x10aca2b0
+void char_script_BaseCharacter::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10aca2b0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
+	c.UpdateInput(0);
 
-	// statement
+	if (c.bIMS_AttemptingToAttach)
+		c.IMS_HandleAttachAttempt();
 
-	// statement
-	// statement
 
 
 
 
 
+	TVector vWorldPos = c.GetCharacterPosition(-1);
+	c.rWorldPosX = vWorldPos.x;
+	c.rWorldPosY = vWorldPos.y;
+	c.rWorldPosZ = vWorldPos.z;
 
-	// statement
 
+	if (c.stalkTarget != 0)
+	{
+		vWorldPos = c.GetCharacterPosition(c.stalkTarget);
+		c.rTargetWorldPosX = vWorldPos.x;
+		c.rTargetWorldPosY = vWorldPos.y;
+		c.rTargetWorldPosZ = vWorldPos.z;
+		c.rTargetHeightDiff = MathAbs(c.rWorldPosY - c.rTargetWorldPosY);
+	}
+	else
+	{
+		c.rTargetWorldPosX = 0.0f;
+		c.rTargetWorldPosY = 0.0f;
+		c.rTargetWorldPosZ = 0.0f;
+		c.rTargetHeightDiff = 1e+38f;
+	}
 
 
 
 
 
-	// statement
 
-	// statement
+	c.bOnSolidGround = (c.rDistanceToGround = c.DistToGround(bBumpDisplayed, NULL)) <= 10.0;
 
 
 
 
+	if (c.bCharacterShouldDetectLedges)
+	{
+		if (!(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min)
+			|| c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_grab, _sqcat_dodge), -1)
+			|| c.gbCommand_WasOn(6, 0, 0, 2))
+		{
+			c.Nav_DetectObstructions();
+		}
+	}
 
-	// statement
 
-	// statement
 
-	// statement
-	// statement
-	// statement
 
-	// statement
+	if ((c.IsSqCat(_sqcat_reaction, -1) || !(c.Health_GetPoints() > 0.0f))
+		&& !c.IsSqCat(TBitField<96>(_sqcat_grab, _sqcat_grabreact), -1)
+		&& c.Anim_GetSpeed(0) > 0.0f
+		&& c.GetCharacterClass(0) != CHARCLASS_Swarm)
+	{
+		c.React_DetectObstructions();
+	}
+	else if (c.iBump_PowerLevel != 0)
+	{
+		c.React_ClearBumpParameters();
+	}
 
 
 
+	c.bInWater_WalkBound = c.IsInInfoBound(26, NULL, NULL, NULL);
+	c.bInWater_WadeBound = c.IsInInfoBound(27, NULL, NULL, NULL);
+	c.bInBlood_WalkBound = c.IsInInfoBound(9, NULL, NULL, NULL);
 
 
-	// statement
 
 
 
+	if (c.tNavSwitchTimer > 0)
+		c.tNavSwitchTimer--;
+	else if (c.tNavSwitchTimer < 0)
+		c.tNavSwitchTimer = 0;
 
-	// statement
 
-	// statement
-	// statement
 
 
+	c.UpdateReactionTimer();
 
+	if (c.tHitStunTimer > 0)
+		c.tHitStunTimer--;
+	else if (c.bUseImmunityDuringIMS)
+	{
+		if (rStoredPreStunAnimSpeed != -1.0 && ((c.GetCurrentState() && c.GetCurrentState()->GetScore() == 10) || c.IMS_IsUsingIMS(0)))
+			c.Anim_SetSpeed(1.0f, 0);
+	}
+	else if (c.rStoredPreStunAnimSpeed >= 0.0)
+	{
+		c.Anim_SetSpeed(c.rStoredPreStunAnimSpeed, 0);
+		c.rStoredPreStunAnimSpeed = -1.0f;
+		c.tHitStunTimer = 0;
+	}
 
 
-	// statement
-	// statement
-	// statement
-	// statement
 
 
 
+	c.bBump_DetectionAllowed = c.Nav_ObstructionDetectionAllowed();
 
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-
-
+	if (c.tTimeInReaction > 0)
+		c.tTimeInReaction.ticks--;
 }
 
 
@@ -2064,51 +2065,41 @@ void char_script_BaseCharacter::ExecuteFirstScriptTick(float elapsed) // FUNCTIO
 
 
 
-void char_script_BaseCharacter::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x10aca900
+void char_script_BaseCharacter::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10aca900
 {
-
-
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (c.Health_GetPoints() > 0.0f)
+	{
+		if (c.nav_State == IDLING || c.nav_State == STALKING || c.nav_State == WALKING || c.nav_State == RUNNING || c.nav_State == SPLASHING || c.nav_State == WADING || c.nav_State == PRECISION)
+			c.Nav_UpdateFootsteps();
+		c.Stalk_UpdateAndValidateTarget();
+		if (elapsed != 0.0f)
+			c.Bounds_Update();
+		if (bWallHitDisplayed)
+			c.Melee_WallHitDebug_Update();
+		if (c.Stun_GetCurrent() < 1.0f)
+		{
+			if (!c.IsSqCat(TBitField<96>(_sqcat_knockdown, _sqcat_knockedfacedown), 0))
+			{
+				if (!c.IsSqCat(TBitField<96>(_sqcat_reaction, _sqcat_grabreact), 0))
+				{
+					if (c.sStun != 0 && !c.IsCurSequence(c.sStun))
+						c.Blend(c.sStun, 0, 10, false);
+				}
+				if (!c.IsSqCat(_sqcat_stunned, -1) && !c.IsSqCat(TBitField<96>(_sqcat_grab, _sqcat_grabreact), 0))
+					c.SetSqCat(_sqcat_stunned, true);
+			}
+		}
+	}
+	else if (c.bCylinderIsInverted && elapsed != 0.0f)
+	{
+		c.Bounds_Update();
+	}
+	c.tShotgunHitTimer++;
+	if (c.tImmuneToShotgunTime > 0)
+		c.tImmuneToShotgunTime--;
+	if (c.tImmuneToSmogProj > 0)
+		c.tImmuneToSmogProj--;
 
 
 
@@ -2116,11 +2107,20 @@ void char_script_BaseCharacter::ExecuteConditionalScripts(float elapsed) // STUB
 
 
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 }
 
@@ -2163,16 +2163,16 @@ bool char_script_BaseCharacter::IMS_CheckDisengage() // FUNCTION: SHH 0x10acab90
 
 
 
-void char_script_BaseCharacter::IMS_NotifyTrans(short sIndex) // STUB: SHH 0x10acabc0
+void char_script_BaseCharacter::IMS_NotifyTrans(short sIndex) // FUNCTION: SHH 0x10acabc0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (sIndex < 0)
+		return;
+	scripting::TSequence* pSequence = c.GetSeqPtr(sIndex);
+	if (pSequence)
+		c.IMS_NotifyCharacterTrans(pSequence->GetName());
 
 
-	// statement
-
-
-	// statement
-	// statement
-	// statement
 }
 
 
@@ -2204,34 +2204,35 @@ void char_script_BaseCharacter::IMS_PlayerUse(int idIMS, const char* sAttachment
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-float char_script_BaseCharacter::SetTurnSpeed(float rTurnSpeed) // STUB: SHH 0x10acac90
+float char_script_BaseCharacter::SetTurnSpeed(float rTurnSpeed) // FUNCTION: SHH 0x10acac90
 {
-
-
-	// statement
-	// statement
-	return 0; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	ASSERT(rTurnSpeed >= 0.0f);
+	c.turnSpeed = rTurnSpeed;
+	return rTurnSpeed;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2269,15 +2270,16 @@ float char_script_BaseCharacter::GetTurnScale() // FUNCTION: SHH 0x10acad60
 
 
 
-bool char_script_BaseCharacter::Nav_ObstructionDetectionAllowed() // STUB: SHH 0x10acad80
+bool char_script_BaseCharacter::Nav_ObstructionDetectionAllowed() // FUNCTION: SHH 0x10acad80
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	int charClass = c.GetCharacterClass(0);
+	return (charClass == 1 || charClass == 2 || charClass == 3)
+		&& !(c.GetCurrentState() && c.GetCurrentState()->GetScore() == 10)
+		&& !(c.GetCurrentState() && c.GetCurrentState()->GetScore() == 9);
 
 
-	// statement
 
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
@@ -2675,119 +2677,119 @@ void char_script_BaseCharacter::Nav_UpdateFootsteps() // FUNCTION: SHH 0x10accf9
 
 
 
-void char_script_BaseCharacter::Nav_UpdateStickControl() // STUB: SHH 0x10acd0b0
+void char_script_BaseCharacter::Nav_UpdateStickControl() // FUNCTION: SHH 0x10acd0b0
 {
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	const bool bBumpAllowNav = c.bBump_DetectionAllowed ? c.bBump_AllowNav : 1;
+	float rStickSpeed = bBumpAllowNav ? c.replicatedControls.ctrlSpeed : 0.0f;
+	bool bStickInNavState = bBumpAllowNav ? !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : false;
+	float rStickSpeedMin = c.Default_Stick_Min;
+	float rStickSpeedMax = c.Default_Stick_Max;
+	float rAnimSpeedMin = 0.0f;
+	float rAnimSpeedMax = 0.0f;
+	if ((c.nav_State == 5 || c.nav_State == 6 || c.nav_State == 7) && !bStickInNavState && c.Player_Controlled())
+	{
+		rStickSpeed = c.replicatedControls.ctrlCameraSpeed;
+		bStickInNavState = !(c.replicatedControls.ctrlCameraSpeed <= 0.1f);
+	}
+	switch (c.nav_State)
+	{
+	case 3:
+		bStickInNavState = c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max;
+	case 2:
+		rStickSpeedMin = c.Walk_Stick_Min; rStickSpeedMax = c.Run_Stick_Max;
+		rAnimSpeedMin = c.Walk_Anim_Speed_Min; rAnimSpeedMax = c.Run_Anim_Speed_Max;
+		break;
+	case 6:
+		rAnimSpeedMin = c.Stalk_Anim_Speed_Min; rAnimSpeedMax = c.Stalk_Anim_Speed_Max;
+		break;
+	case 7:
+		rAnimSpeedMin = c.Precision_Anim_Speed_Min;
+		rAnimSpeedMax = c.Precision_Anim_Speed_Max;
+		break;
+	case 4: rAnimSpeedMin = c.Splash_Anim_Speed_Min; rAnimSpeedMax = c.Splash_Anim_Speed_Max; break;
+	case 5: rAnimSpeedMin = c.Wade_Anim_Speed_Min; rAnimSpeedMax = c.Wade_Anim_Speed_Max; break;
+	default:
+		ASSERT(0);
+		break;
+	}
+	if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 2)
+	{
+		if (c.nav_State == 3)
+		{
+			rAnimSpeedMin = c.Walk_Anim_Speed_Min;
+			rAnimSpeedMax = 1.5f;
+		}
+		else if (c.nav_State == 2)
+		{
+			rAnimSpeedMin = c.Walk_Anim_Speed_Min;
+			rAnimSpeedMax = c.Walk_Anim_Speed_Max;
+		}
+	}
 
 
 
 
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
+	const bool bStickInIdle = c.replicatedControls.ctrlSpeed == 0.0 && c.bBump_AllowNav;
+	if (c.replicatedControls.ctrlCameraSpeed != 0.0 || !bStickInIdle || c.rLastNavX != 0.0 || c.rLastNavX != 0.0)
+	{
+		const float rAnimSpeed = bStickInNavState ? rStickSpeed : MathMax(MathAbs(c.rLastNavX), MathAbs(c.rLastNavZ));
+		const float rAnimScale = (rAnimSpeed - rStickSpeedMin) / (rStickSpeedMax - rStickSpeedMin);
+		c.Anim_SetSpeed(rAnimSpeedMin + (rAnimSpeedMax - rAnimSpeedMin) * rAnimScale, 0);
+	}
+	else if (c.bIdleStalkTransition)
+	{
+		c.Anim_SetSpeed(1.25f, 0);
+	}
+	else
+	{
+		c.Anim_SetSpeed(1.0f, 0);
+	}
+	if (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6)
+	{
+		if (c.fStickyTimer > 0.0)
+			c.fStickyTimer -= c.GetElapsed();
+		c.rangedTarget = Weapon_GetCharacterUnderCursor(2);
+	}
+	else
+	{
+		c.rangedTarget = 0;
+		c.fStickyTimer = 0.0f;
+	}
+	c.Nav_UpdateRotation();
+	if (!(c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6))
+		c.Nav_UpdateBlendRatio();
 
 
-	// statement
-
-	// statement
 
 
-	// statement
 
 
-	// statement
 
 
-	// statement
-	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
 
 
@@ -2852,33 +2854,33 @@ float char_script_BaseCharacter::Nav_UpdateDecel(float& rLastNav) // FUNCTION: S
 
 
 
-float char_script_BaseCharacter::Nav_UpdateAccel(float rCurNav, float rLastNav) // STUB: SHH 0x10acdab0
+float char_script_BaseCharacter::Nav_UpdateAccel(float rCurNav, float rLastNav) // FUNCTION: SHH 0x10acdab0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	float rNewNav = rLastNav;
+	if (rCurNav != rLastNav)
+	{
+		float rAccelInc = c.Stalk_Accel_Inc;
+		if (c.nav_State == WALKING || c.nav_State == SPLASHING)
+			rAccelInc = c.Walk_Accel_Inc;
+		else if (c.nav_State == RUNNING)
+			rAccelInc = c.Run_Accel_Inc;
+		else if (c.nav_State == PRECISION)
+			rAccelInc = c.Precision_Accel_Inc;
+		rAccelInc *= TTickTime::m_tps * c.GetElapsed();
+		const float rNavDiff = MAbs(rCurNav - rLastNav);
+		if (rNavDiff <= rAccelInc)
+			rNewNav += (rCurNav < rLastNav) ? -rNavDiff : rNavDiff;
+		else
+			rNewNav += (rCurNav < rLastNav) ? -rAccelInc : rAccelInc;
+	}
+	return rNewNav;
 
 
 
 
 
-	// statement
 
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	return 0; // STUB placeholder: the body is not reconstructed yet
 }
 
 
@@ -3197,14 +3199,29 @@ void char_script_BaseCharacter::Nav_UpdateOmniBlend() // FUNCTION: SHH 0x10acfd6
 
 
 
-bool char_script_BaseCharacter::Nav_PushCharacters(float rNudgeDist, float rRadius) // STUB: SHH 0x10acfdf0
+bool char_script_BaseCharacter::Nav_PushCharacters(float rNudgeDist, float rRadius) // FUNCTION: SHH 0x10acfdf0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	bool bPushedACharacter = false;
+	const int iCharID = c.GetID();
+	TArray<scripting::TScriptCharacter*> dCharacters;
+	dCharacters.SetAllocLength(100);
+	c.List_GetNearCharacters(dCharacters, rRadius);
+	for (int i = 0, Count = dCharacters.Length(); i < Count; ++i)
+	{
+		if (dCharacters[i]->Health_GetPoints() <= 0.0f)
+			continue;
+		bPushedACharacter = true;
+		TVector vNudgeDir = -dCharacters[i]->Target_DirLocal(iCharID);
+		vNudgeDir.x *= rNudgeDist;
+		vNudgeDir.y *= rNudgeDist;
+		vNudgeDir.z *= rNudgeDist;
+		dCharacters[i]->Phys_Nudge(vNudgeDir.x, 0.0f, vNudgeDir.z);
+	}
+	return bPushedACharacter;
 
 
-	// statement
-	// statement
 
-	// statement
 
 
 
@@ -3214,212 +3231,9 @@ bool char_script_BaseCharacter::Nav_PushCharacters(float rNudgeDist, float rRadi
 
 
 
-	// statement
 
-	// statement
-	// statement
 
-	// statement
 
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
-}
-
-
-
-
-
-void char_script_BaseCharacter::Melee_ChargeUpAttack(const char* sLabelName, int iStartTick, int iEndTick, int iChargedTick, float rMinAnimSpeed, float rMaxAnimSpeed, float rAnimAccel) // STUB: SHH 0x10ad0010
-{
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-}
-
-
-
-
-void char_script_BaseCharacter::Melee_HoldBlockPose(int iStartTick, int iEndTick, float rMinAnimSpeed, float rMaxAnimSpeed, float rAnimAccel) // STUB: SHH 0x10ad0460
-{
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-}
-
-
-
-
-
-void char_script_BaseCharacter::Melee_OfferPerfectDefense(const char* sDefenseTag, int iAttackArmedFrame, int iForceWindowEndFrame, int iBackFramesFromArmedFrame) // STUB: SHH 0x10ad0840
-{
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
 
 
 }
@@ -3428,43 +3242,233 @@ void char_script_BaseCharacter::Melee_OfferPerfectDefense(const char* sDefenseTa
 
 
 
-void char_script_BaseCharacter::Melee_WallHitDebug_Set(const TVector& vFrom, const TVector& vTo) // STUB: SHH 0x10ad0b40
+void char_script_BaseCharacter::Melee_ChargeUpAttack(const char* sLabelName, int iStartTick, int iEndTick, int iChargedTick, float rMinAnimSpeed, float rMaxAnimSpeed, float rAnimAccel) // FUNCTION: SHH 0x10ad0010
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	const int iLastTick = c.Sequence_GetLength(0);
+	ASSERTMSG((iStartTick >= 0), "The start tick must be greater than zero.");
+	ASSERTMSG((iStartTick < iEndTick), "The start tick must be less than the end tick.");
+	ASSERTMSG((iEndTick < iLastTick), "The end tick must be less than the sequence's length.");
+	const int iCurrentTick = c.Sequence_GetTick(0);
+	const bool bAfterWindow = iCurrentTick > iEndTick;
+	if (iCurrentTick <= iStartTick && c.tTicksSpentInSeq.time != 0.0f)
+	{
+		c.tTicksSpentInSeq = 0;
+	}
+	else if (iCurrentTick >= iStartTick)
+	{
+		c.tTicksSpentInSeq++;
+		if (bAfterWindow)
+		{
+			c.Anim_SetSpeed(rMaxAnimSpeed, 0);
+		}
+		else if (c.tTicksSpentInSeq >= iChargedTick && c.giCommand_On(4, 0) > 0)
+		{
+			c.Anim_SetSpeed(rMaxAnimSpeed, 0);
+			c.SetLabel(sLabelName);
+		}
+		else
+		{
+			const float iAccruedAccel = rAnimAccel * TTickTime::TimeToTicks(c.GetElapsed());
+			const bool bReduceSpeed = c.giCommand_On(4, 0) > 0 && !bAfterWindow;
+			float rAnimSpeed = c.Anim_GetSpeed(0) + (bReduceSpeed ? -iAccruedAccel : iAccruedAccel);
+			rAnimSpeed = MClamp(rAnimSpeed, rMinAnimSpeed, rMaxAnimSpeed);
+			c.Anim_SetSpeed(rAnimSpeed, 0);
+		}
+	}
+	const bool bStartRumble = iCurrentTick >= iStartTick;
+	const bool bEndRumble = iCurrentTick >= iEndTick + 5;
+	if (c.giCommand_On(4, 0) > 0 && bStartRumble && !bEndRumble)
+	{
+		const bool bPlayHeavy = c.tTicksSpentInSeq >= iChargedTick - 1;
+		if (bPlayHeavy)
+		{
+			c.StopRumble("FallLite");
+			c.PlayRumble("FallHeavy", 0.175f, 0.0f, 0.0f, false, 60.0f);
+		}
+		else
+		{
+			c.PlayRumble("FallLite", 0.25f, 0.0f, 0.0f, false, 60.0f);
+		}
+	}
+	else
+	{
+		c.StopRumble("FallLite");
+	}
 
 
-	// statement
-	// statement
-	// statement
-
-	// statement
 
 
-	// statement
-	// statement
-
-	// statement
 
 
-	// statement
-	// statement
-
-	// statement
 
 
-	// statement
-	// statement
-
-	// statement
 
 
-	// statement
-	// statement
 
-	// statement
+}
 
 
-	// statement
-	// statement
+
+
+void char_script_BaseCharacter::Melee_HoldBlockPose(int iStartTick, int iEndTick, float rMinAnimSpeed, float rMaxAnimSpeed, float rAnimAccel) // FUNCTION: SHH 0x10ad0460
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	const int iLastTick = c.Sequence_GetLength(0);
+	ASSERTMSG((iStartTick >= 0), "The start tick must be greater than zero.");
+	ASSERTMSG((iStartTick < iEndTick), "The start tick must be less than the end tick.");
+	ASSERTMSG((iEndTick < iLastTick), "The end tick must be less than the sequence's length.");
+	const int iCurrentTick = c.Sequence_GetTick(0);
+	if (iCurrentTick <= iStartTick && c.tTicksSpentInSeq.time != 0.0f)
+	{
+		c.tTicksSpentInSeq = 0;
+		c.tDefenseHeldTimer = 0;
+	}
+	else if (iCurrentTick >= iStartTick)
+	{
+		const bool bAfterWindow = iCurrentTick > iEndTick;
+		c.tTicksSpentInSeq++;
+		bool bDefenseHeld = c.giCommand_On(6, 0) > 0;
+		if (!c.Player_Controlled())
+		{
+			if (c.tDefenseHeldTimer == 0)
+				c.tDefenseHeldTimer = c.giRandom(10, 25);
+			else if (c.tDefenseHeldTimer > 0)
+				c.tDefenseHeldTimer--;
+			else if (c.tDefenseHeldTimer != -1)
+				c.tDefenseHeldTimer == -1; // Original typo: comparison instead of assignment.
+			bDefenseHeld = c.tDefenseHeldTimer > 0;
+		}
+		const float iAccruedAccel = rAnimAccel * TTickTime::TimeToTicks(c.GetElapsed());
+		const bool bReduceSpeed = bDefenseHeld && !bAfterWindow;
+		float rAnimSpeed = c.Anim_GetSpeed(0) + (bReduceSpeed ? -iAccruedAccel : iAccruedAccel);
+		rAnimSpeed = MClamp(rAnimSpeed, rMinAnimSpeed, rMaxAnimSpeed);
+		c.Anim_SetSpeed(rAnimSpeed, 0);
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+void char_script_BaseCharacter::Melee_OfferPerfectDefense(const char* sDefenseTag, int iAttackArmedFrame, int iForceWindowEndFrame, int iBackFramesFromArmedFrame) // FUNCTION: SHH 0x10ad0840
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (c.GetCharacterClass(c.stalkTarget) == 1 && !bPlayer_PerfecDefenseIsUnlocked)
+		return;
+	const int iLastFrame = c.Sequence_GetLength(0);
+	const int iSequenceTick = c.Sequence_GetTick(0);
+	const int iWindowStart = iAttackArmedFrame - iBackFramesFromArmedFrame;
+	const int iWindowEnd = (iForceWindowEndFrame == -1) ? (iAttackArmedFrame + 5) : iForceWindowEndFrame;
+	const bool bBeforeWindow = iSequenceTick < iWindowStart;
+	const bool bAfterWindow = iSequenceTick > iWindowEnd;
+	const bool bInWindow = !bBeforeWindow && !bAfterWindow;
+	if (bBeforeWindow && c.bOfferingPerfectDefense)
+		c.bOfferingPerfectDefense = false;
+	if (bInWindow)
+	{
+		if (!(c.Player_Controlled() && c.GetID() == c.GetPlayerID()) && c.GetCharacterClass(c.stalkTarget) == 1)
+			c.SetMotionBlurNudge(5.0f, 5.0f, 5.0f, -1);
+		if (!c.bOfferingPerfectDefense)
+		{
+			c.bOfferingPerfectDefense = true;
+			c.AI_Offer_Dodge(sDefenseTag, 0, true);
+		}
+	}
+	else if (c.bOfferingPerfectDefense)
+	{
+		c.bOfferingPerfectDefense = false;
+		c.AI_Offer_Dodge(sDefenseTag, 0, false);
+	}
+	if (bTutorial_IsActive)
+	{
+		const int iTipStart = iWindowStart - 5;
+		const bool bInTipWindow = iSequenceTick >= iTipStart && !bAfterWindow;
+		if (!c.bTutorial_IsTipOn && bInTipWindow && bPlayer_IsReadyForCombat)
+		{
+			c.bTutorial_IsTipOn = true;
+			c.Hud_TriggerTextMessage(TIDStringLiteral("IDS_COMBAT_DEFENSE"), -1.0f);
+		}
+		else if (c.bTutorial_IsTipOn && (!bPlayer_IsReadyForCombat || !bInTipWindow))
+		{
+			c.bTutorial_IsTipOn = false;
+			c.Hud_UntriggerTextMessage(TIDStringLiteral("IDS_COMBAT_DEFENSE"));
+		}
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+void char_script_BaseCharacter::Melee_WallHitDebug_Set(const TVector& vFrom, const TVector& vTo) // FUNCTION: SHH 0x10ad0b40
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.iHitCount++;
+	if (c.iHitCount > 5)
+		c.iHitCount = 1;
+	if (c.iHitCount == 1)
+	{
+		c.bHit_1 = true;
+		c.vHitFrom_1 = vFrom;
+		c.vHitTo_1 = vTo;
+	}
+	else if (c.iHitCount == 2)
+	{
+		c.bHit_2 = true;
+		c.vHitFrom_2 = vFrom;
+		c.vHitTo_2 = vTo;
+	}
+	else if (c.iHitCount == 3)
+	{
+		c.bHit_3 = true;
+		c.vHitFrom_3 = vFrom;
+		c.vHitTo_3 = vTo;
+	}
+	else if (c.iHitCount == 4)
+	{
+		c.bHit_4 = true;
+		c.vHitFrom_4 = vFrom;
+		c.vHitTo_4 = vTo;
+	}
+	else if (c.iHitCount == 5)
+	{
+		c.bHit_5 = true;
+		c.vHitFrom_5 = vFrom;
+		c.vHitTo_5 = vTo;
+	}
+
 
 }
 
@@ -3473,20 +3477,20 @@ void char_script_BaseCharacter::Melee_WallHitDebug_Set(const TVector& vFrom, con
 
 
 
-void char_script_BaseCharacter::Melee_WallHitDebug_Update() // STUB: SHH 0x10ad0d60
+void char_script_BaseCharacter::Melee_WallHitDebug_Update() // FUNCTION: SHH 0x10ad0d60
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	if (c.bHit_1)
+		c.ScriptDebug_Barbell(c.vHitFrom_1, c.vHitTo_1, 0.5f, TRGB(0.0f, 0.0f, 1.0f), TRGB(1.0f, 0.0f, 0.0f), TRGB(1.0f, 0.0f, 0.0f));
+	if (c.bHit_2)
+		c.ScriptDebug_Barbell(c.vHitFrom_2, c.vHitTo_2, 0.5f, TRGB(0.0f, 0.0f, 1.0f), TRGB(1.0f, 0.0f, 0.0f), TRGB(1.0f, 0.0f, 0.0f));
+	if (c.bHit_3)
+		c.ScriptDebug_Barbell(c.vHitFrom_3, c.vHitTo_3, 0.5f, TRGB(0.0f, 0.0f, 1.0f), TRGB(1.0f, 0.0f, 0.0f), TRGB(1.0f, 0.0f, 0.0f));
+	if (c.bHit_4)
+		c.ScriptDebug_Barbell(c.vHitFrom_4, c.vHitTo_4, 0.5f, TRGB(0.0f, 0.0f, 1.0f), TRGB(1.0f, 0.0f, 0.0f), TRGB(1.0f, 0.0f, 0.0f));
+	if (c.bHit_5)
+		c.ScriptDebug_Barbell(c.vHitFrom_5, c.vHitTo_5, 0.5f, TRGB(0.0f, 0.0f, 1.0f), TRGB(1.0f, 0.0f, 0.0f), TRGB(1.0f, 0.0f, 0.0f));
 }
 
 
@@ -3573,91 +3577,90 @@ bool char_script_BaseCharacter::Idle_SelectTurnSequence(short& sequence) // STUB
 
 
 
-bool char_script_BaseCharacter::Idle_SelectIdleSequence(short& sequence) // STUB: SHH 0x10ad2240
+bool char_script_BaseCharacter::Idle_SelectIdleSequence(short& sequence) // FUNCTION: SHH 0x10ad2240
 {
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (!c.bCharacterIsHuman || !c.Weapon_IsAnythingHeld(-1))
+	{
+		c.bIdle_FirstTime = false;
+		return false;
+	}
+	const bool bUsingHurtNav = c.Nav_HurtStateNeeded();
+	const short sIdle = bUsingHurtNav ? c.sIdle_Hurt : c.sIdle;
+	const short sIdle_Look = bUsingHurtNav ? c.sIdle_Hurt : c.sIdle_Look;
+	bool currSeqIsIdleLook = c.GetBaseSeqIndex() == c.sIdle_Look;
+	if (!c.bHeadTracking && c.giCommand_On(7, 0) <= 0 && !c.gbCommand_WasOn(0x22, 0, 0, 2) && !c.gbCommand_WasOn(6, 0, 0, 2)
+		&& !c.gbCommand_WasOn(5, 0, 0, 2) && !c.gbCommand_WasOn(4, 0, 0, 2) && !c.gbCommand_WasOn(0x18, 0, 0, 2)
+		&& !c.gbCommand_WasOn(0x3f, 0, 0, 2) && !c.gbCommand_WasOn(7, 0, 0, 2)
+		&& c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min && c.replicatedControls.ctrlCameraSpeed <= 0.1f
+		&& (currSeqIsIdleLook || (c.giRandom(0, 2) == 0 && c.tTimeInIdle.ticks > 0 && c.tTimeInIdle.ticks % 900 == 0)))
+	{
+		sequence = sIdle_Look;
+		c.tTimeInIdle = 0;
+	}
+	else
+		c.bIdle_ForceLook = false;
+	c.bIdle_FirstTime = false;
+	return sequence != sIdle;
 }
 
 
 
 
-void char_script_BaseCharacter::Idle_UpdateState() // STUB: SHH 0x10ad24b0
+void char_script_BaseCharacter::Idle_UpdateState() // STUB: SHH 0x10ad24b0 // blocked: declined IsCurSequence(short) reserves 12B vs retail 11B (frame 0x88 vs 0x80)
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	const bool bUsingHurtNav = c.Nav_HurtStateNeeded();
+	const short sIdle = bUsingHurtNav ? c.sIdle_Hurt : c.sIdle;
+	const short sIdle_ToStalk = bUsingHurtNav ? c.sIdle_ToStalk_Hurt : c.sIdle_ToStalk;
+	const short sIdle_FromStalk = bUsingHurtNav ? c.sIdle_FromStalk_Hurt : c.sIdle_FromStalk;
+	const bool bUsingKnifeDuck = !c.Item_IsWeaponInHand(4, -1) && !c.Item_IsWeaponInHand(5, -1) && !c.Item_IsWeaponInHand(7, -1);
+	const short sIdle_Duck = bUsingKnifeDuck ? c.sIdle_KnifeDuck : c.sIdle_PipeDuck;
+	short sTargetSequence = sIdle;
+	int iStartFrame = 0;
+	int iBlendFrames = 30;
+	if (c.IsCurSequence(c.sIdle_ToStalk) || c.IsCurSequence(c.sIdle_ToStalk_Hurt) || c.IsCurSequence(c.sIdle_FromStalk) || c.IsCurSequence(c.sIdle_FromStalk_Hurt))
+	{
+		c.Anim_SetSpeed(1.25f, 0);
+		return;
+	}
+	else if (sIdle_Duck != 0 && c.bBump_AllowNav && c.Nav_DefenseValid() && c.gbCommand_WasOn(6, 20, 0, 2) && c.giCommand_On(10, 0) <= 0 && !c.Hud_IsPlayerInTextMessage() && c.tBlockTappedRecently <= 0 && !c.Swarm_IsAnyAttachmentPointOccupied())
+	{
+		sTargetSequence = sIdle_Duck;
+		iStartFrame = 0;
+		iBlendFrames = 10;
+	}
+	c.Idle_SelectTurnSequence(sTargetSequence);
+	c.Idle_SelectIdleSequence(sTargetSequence);
+	if (c.IsCurSequence(c.sOmni_Precision))
+	{
+		sTargetSequence = sIdle_FromStalk;
+		iBlendFrames = 20;
+	}
+	c.Nav_UpdateRotation();
+	if (c.bNeedStateEquipTrans)
+	{
+		c.bNeedStateEquipTrans = false;
+		iBlendFrames = 10;
+	}
+	if (!c.IsCurSequence(sTargetSequence))
+		c.Blend(sTargetSequence, iStartFrame, iBlendFrames, false);
+	else
+		c.tTimeInIdle++;
 
 
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
 
 
 
 
 
-	// statement
-
-	// statement
 
 
 
-	// statement
-
-	// statement
-
-	// statement
 
 
-	// statement
-	// statement
 
 
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
 }
 
 
@@ -3724,79 +3727,78 @@ void char_script_BaseCharacter::Stalk_UpdateState() // STUB: SHH 0x10ad2880
 
 
 
-bool char_script_BaseCharacter::Stalk_UpdateAndValidateTarget() // STUB: SHH 0x10ad2bb0
+bool char_script_BaseCharacter::Stalk_UpdateAndValidateTarget() // FUNCTION: SHH 0x10ad2bb0
 {
-
-
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	const bool bIsPlayer = c.bCharacterIsAlex && c.Player_Controlled() && c.GetID() == c.GetPlayerID();
+	const int oldStalkTargetID = c.stalkTarget;
+	if (c.stalkTarget == 0 && !bIsPlayer)
+		c.stalkTarget = c.GetStalkTarget(false);
+	if (c.stalkTarget == 0)
+		c.stalkTarget = c.GetStalkTarget(bIsPlayer);
+	if (c.stalkTarget != 0)
+	{
+		IObject* pObject = TGO::GetObject(c.stalkTarget, false);
+		const bool bIsCharacter = pObject && (pObject->managerFlags & MANAGERFLAG_UNK100);
+		const bool bTargIsInvalid = !c.ObjectValid(c.stalkTarget) || c.Self() == c.stalkTarget;
+		const bool bTargIsSwarm = c.GetCharacterClass(c.stalkTarget) == 15;
+		const bool bTargIsDead = c.Target_Dead(c.stalkTarget) || c.TargetHealth_GetPoints(c.stalkTarget) <= 0.0f;
+		const bool bTargIsMeatSack = c.GetCharacterClass(c.stalkTarget) == 22;
+		const bool bTargIsNDLOnCeil = c.GetCharacterClass(c.stalkTarget) == 17 && c.Target_IsSqCat(_sqcat_ceiling, -1);
+		const int bTargetIsNotAITarget = !(c.Player_Controlled() && c.GetID() == c.GetPlayerID()) && c.AI_GetBrain().Get_TargetObject() != 0 && c.AI_GetBrain().Get_TargetType() == 1 && c.AI_GetBrain().Get_TargetObject() != c.stalkTarget;
+		c.stalkTargetIsFar = c.Target_DistanceBeyond(c.Stalk_Distance + c.Stalk_Distance, c.stalkTarget);
+		if (bTargetIsNotAITarget || bTargIsInvalid || bTargIsDead || bTargIsSwarm || bTargIsMeatSack || bTargIsNDLOnCeil || !bIsCharacter)
+			c.stalkTarget = 0;
+	}
+	if (c.nav_State == STALKING)
+	{
+		const bool bAllowMovement = (c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0) || c.bIdleStalkTransition || c.replicatedControls.ctrlSpeed >= c.Default_Stick_Min) && !c.bBlockAttackTranslation;
+		c.Anim_Translate(bAllowMovement, false, false);
+	}
+	return c.stalkTarget != oldStalkTargetID;
 
 
 
 
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+
+
+
+
+
+
+
+
+
+
+
 }
 
 
 
 
 
-bool char_script_BaseCharacter::Stalk_UpdateAIInput(TAIBrain& Brain) // STUB: SHH 0x10ad2f90
+bool char_script_BaseCharacter::Stalk_UpdateAIInput(TAIBrain& Brain) // FUNCTION: SHH 0x10ad2f90
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	c.PressButton(7);
+	if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 8)
+	{
+		switch (Brain.Get_StalkMode())
+		{
+		case 1: c.AI_PressMovementLocal(TVector(-1.0f, 0.0f, 0.0f), 1.0f, false); break;
+		case 2: c.AI_PressMovementLocal(TVector(1.0f, 0.0f, 0.0f), 1.0f, false); break;
+		case 3: c.AI_PressMovementLocal(TVector(0.0f, 0.0f, 1.0f), 1.0f, false); break;
+		case 4: c.AI_PressMovementLocal(TVector(0.0f, 0.0f, -1.0f), 1.0f, false); break;
+		}
+		return true;
+	}
+	return false;
 
 
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
 
 
-	// statement
 
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
@@ -3834,38 +3836,71 @@ int char_script_BaseCharacter::GetSwarmCombatStatus(int SwarmID) // FUNCTION: SH
 
 
 
-bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // STUB: SHH 0x10ad3250
+bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // FUNCTION: SHH 0x10ad3250
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
+	if (iTarget == 0 || bCharType <= 0 || bCharType >= 6)
+		return false;
 
+	// Original dead local kept by /Od: iCharID is computed and unused (branches test iTarget directly).
+	const int iCharID = (iTarget > 0) ? iTarget : c.GetID();
+	bool bCharTypeMatches = false;
 
-	// statement
-	// statement
+	switch (bCharType)
+	{
+	case 1:
+		if (iTarget > 0)
+			bCharTypeMatches = (c.GetCharacterClass(iTarget) == CHARCLASS_Elle || c.GetCharacterClass(iTarget) == CHARCLASS_Sheriff);
+		else
+			bCharTypeMatches = (c.GetCharacterClass(0) == CHARCLASS_Elle || c.GetCharacterClass(0) == CHARCLASS_Sheriff);
+		break;
 
+	case 2:
+		if (iTarget > 0)
+			bCharTypeMatches = (c.GetCharacterClass(iTarget) == CHARCLASS_Alex || c.GetCharacterClass(iTarget) == CHARCLASS_Elle || c.GetCharacterClass(iTarget) == CHARCLASS_Mayor || c.GetCharacterClass(iTarget) == CHARCLASS_Judge || c.GetCharacterClass(iTarget) == CHARCLASS_Lillian || c.GetCharacterClass(iTarget) == CHARCLASS_Sheriff || c.GetCharacterClass(iTarget) == CHARCLASS_Doctor || c.GetCharacterClass(iTarget) == CHARCLASS_Curtis || c.GetCharacterClass(iTarget) == CHARCLASS_Joshua || c.GetCharacterClass(iTarget) == CHARCLASS_Adam || c.GetCharacterClass(iTarget) == CHARCLASS_Order);
+		else
+			bCharTypeMatches = (c.GetCharacterClass(0) == CHARCLASS_Alex || c.GetCharacterClass(0) == CHARCLASS_Elle || c.GetCharacterClass(0) == CHARCLASS_Mayor || c.GetCharacterClass(0) == CHARCLASS_Judge || c.GetCharacterClass(0) == CHARCLASS_Lillian || c.GetCharacterClass(0) == CHARCLASS_Sheriff || c.GetCharacterClass(0) == CHARCLASS_Doctor || c.GetCharacterClass(0) == CHARCLASS_Curtis || c.GetCharacterClass(0) == CHARCLASS_Joshua || c.GetCharacterClass(0) == CHARCLASS_Adam || c.GetCharacterClass(0) == CHARCLASS_Order);
+		break;
 
+	case 3:
+		if (iTarget > 0)
+			bCharTypeMatches = (c.GetCharacterClass(iTarget) == CHARCLASS_Alex || c.GetCharacterClass(iTarget) == CHARCLASS_Sheriff || c.GetCharacterClass(iTarget) == CHARCLASS_Doctor || c.GetCharacterClass(iTarget) == CHARCLASS_Curtis || c.GetCharacterClass(iTarget) == CHARCLASS_Joshua || c.GetCharacterClass(iTarget) == CHARCLASS_Adam || c.GetCharacterClass(iTarget) == CHARCLASS_Order);
+		else
+			bCharTypeMatches = (c.GetCharacterClass(0) == CHARCLASS_Alex || c.GetCharacterClass(0) == CHARCLASS_Sheriff || c.GetCharacterClass(0) == CHARCLASS_Doctor || c.GetCharacterClass(0) == CHARCLASS_Curtis || c.GetCharacterClass(0) == CHARCLASS_Joshua || c.GetCharacterClass(0) == CHARCLASS_Adam || c.GetCharacterClass(0) == CHARCLASS_Order);
+		break;
 
-	// statement
+	case 4:
+		if (iTarget > 0)
+			bCharTypeMatches = (c.GetCharacterClass(iTarget) == CHARCLASS_Elle || c.GetCharacterClass(iTarget) == CHARCLASS_Judge || c.GetCharacterClass(iTarget) == CHARCLASS_Lillian || c.GetCharacterClass(iTarget) == CHARCLASS_Mayor);
+		else
+			// Original copy-paste bug: Judge and Lillian checks pass iTarget instead of 0.
+			bCharTypeMatches = (c.GetCharacterClass(0) == CHARCLASS_Elle || c.GetCharacterClass(iTarget) == CHARCLASS_Judge || c.GetCharacterClass(iTarget) == CHARCLASS_Lillian || c.GetCharacterClass(0) == CHARCLASS_Mayor);
+		break;
 
+	case 5:
+		if (iTarget > 0)
+			bCharTypeMatches = !(c.GetCharacterClass(iTarget) == CHARCLASS_Alex || c.GetCharacterClass(iTarget) == CHARCLASS_Elle || c.GetCharacterClass(iTarget) == CHARCLASS_Mayor || c.GetCharacterClass(iTarget) == CHARCLASS_Judge || c.GetCharacterClass(iTarget) == CHARCLASS_Lillian || c.GetCharacterClass(iTarget) == CHARCLASS_Sheriff || c.GetCharacterClass(iTarget) == CHARCLASS_Doctor || c.GetCharacterClass(iTarget) == CHARCLASS_Curtis || c.GetCharacterClass(iTarget) == CHARCLASS_Joshua || c.GetCharacterClass(iTarget) == CHARCLASS_Adam || c.GetCharacterClass(iTarget) == CHARCLASS_Order);
+		else
+			bCharTypeMatches = !(c.GetCharacterClass(0) == CHARCLASS_Alex || c.GetCharacterClass(0) == CHARCLASS_Elle || c.GetCharacterClass(0) == CHARCLASS_Mayor || c.GetCharacterClass(0) == CHARCLASS_Judge || c.GetCharacterClass(0) == CHARCLASS_Lillian || c.GetCharacterClass(0) == CHARCLASS_Sheriff || c.GetCharacterClass(0) == CHARCLASS_Doctor || c.GetCharacterClass(0) == CHARCLASS_Curtis || c.GetCharacterClass(0) == CHARCLASS_Joshua || c.GetCharacterClass(0) == CHARCLASS_Adam || c.GetCharacterClass(0) == CHARCLASS_Order);
+		break;
+	}
 
-	// statement
+	return bCharTypeMatches;
 
 
 
-	// statement
 
 
-	// statement
 
 
 
 
-	// statement
 
 
 
 
 
-	// statement
 
 
 
@@ -3877,7 +3912,6 @@ bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // S
 
 
 
-	// statement
 
 
 
@@ -3891,13 +3925,11 @@ bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // S
 
 
 
-	// statement
 
 
 
 
 
-	// statement
 
 
 
@@ -3905,7 +3937,6 @@ bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // S
 
 
 
-	// statement
 
 
 
@@ -3915,31 +3946,26 @@ bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // S
 
 
 
-	// statement
 
 
 
 
 
-	// statement
 
 
 
 
-	// statement
 
 
 
 
 
 
-	// statement
 
 
 
 
 
-	// statement
 
 
 
@@ -3948,30 +3974,6 @@ bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // S
 
 
 
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
@@ -4000,36 +4002,37 @@ float char_script_BaseCharacter::Health_RestorePercent_UpToMax(float rRestorePer
 
 
 
-bool char_script_BaseCharacter::Damage_AreaEffect(float rAmount, float rRadius) // STUB: SHH 0x10ad3950
+bool char_script_BaseCharacter::Damage_AreaEffect(float rAmount, float rRadius) // FUNCTION: SHH 0x10ad3950
 {
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	bool bDamagedACharacter = false;
+	TArray<scripting::TScriptCharacter*> dCharacters;
+	dCharacters.SetAllocLength(100);
+	c.List_GetNearCharacters(dCharacters, rRadius);
+	for (int i = 0, Count = dCharacters.Length(); i < Count; ++i)
+	{
+		if (dCharacters[i]->Health_GetPoints() <= 0.0f)
+			continue;
+		bDamagedACharacter = true;
+		dCharacters[i]->Damage(rAmount, 0);
+	}
+	return bDamagedACharacter;
 
 
 
-	// statement
 
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+
+
+
+
+
+
+
+
+
+
+
 }
 
 
@@ -4129,52 +4132,52 @@ void char_script_BaseCharacter::Death_SetAnim() // FUNCTION: SHH 0x10ad3ba0
 
 
 
-void char_script_BaseCharacter::Death_UpdateState() // STUB: SHH 0x10ad3c60
+void char_script_BaseCharacter::Death_UpdateState() // FUNCTION: SHH 0x10ad3c60
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (c.Grapple_Target() != 0)
+		return;
+	if (c.Sequence_GetTick(0) < 15)
+		c.Anim_SetSpeed(1.0f, 0);
+	c.Coll_EnableAllOffensive(false);
+	c.Coll_EnableAllDefensive(false);
+	if (!c.bDeathCollisionDisabled && c.Anim_GetSpeed(0) == 0.0f && IsSupported())
+	{
+		c.bDeathCollisionDisabled = true;
+		c.Phys_ScaleVeloc(0.0f, 0.0f, 0.0f);
+		c.Phys_ScaleMyGravity(0.0f);
+		c.CurSequence_SetCategory(_sqcat_suspended, true, -1);
+		c.Phys_TurnOffAllCollisions();
+	}
+	if (!bPlayOnGroundDeath && (float)c.Sequence_GetTick(0) >= (float)c.Sequence_GetLength(0) - 5.0f)
+	{
+		c.Anim_SetSpeed(0.0f, 0);
+	}
+	if (c.Player_Controlled())
+	{
+		c.Phys_SetCharacterCollision(false);
+		if (c.tDeathScreenTimer > 0.0f)
+			c.tDeathScreenTimer--;
+		else if (!c.bTriggeredDeathScreen)
+		{
+			c.Hud_TriggerDeathScreen();
+			c.bTriggeredDeathScreen = true;
+			char_script_Alex* pAlex = (char_script_Alex*)c.GetScriptCharacter(c.Get_PlayerID());
+			if (pAlex)
+				pAlex->SetPlayerDied();
+		}
+	}
 
 
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
 
 
 
-	// statement
-	// statement
-	// statement
-
-	// statement
 
 
 
-	// statement
-
-	// statement
-	// statement
 
 
 
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
 
 
 
@@ -4218,29 +4221,29 @@ void char_script_BaseCharacter::Death_KillCharacter(bool bPlayDeathAnim) // FUNC
 
 
 
-void char_script_BaseCharacter::UpdateReactionTimer() // STUB: SHH 0x10ad3e60
+void char_script_BaseCharacter::UpdateReactionTimer() // FUNCTION: SHH 0x10ad3e60
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (IsSqCat(_sqcat_reaction, -1) && !c.IsSqCat(_sqcat_stunned, -1) && !c.IsSqCat(_sqcat_grabreact, -1)
+		&& (Target_IsSqCat(_sqcat_dodgeAttack, -1) || Target_IsSqCat(_sqcat_heavyAttack, -1) || Target_IsSqCat(_sqcat_groundAttack, -1) || (Target_IsSqCat(_sqcat_lightAttack, -1) && IsSqCat(_sqcat_block, -1))))
+	{
+		c.tReactionBuffer++;
+		c.unkC60 = 60;
+	}
+	else if (c.unkC60.ticks > 0)
+	{
+		c.tReactionBuffer++;
+		c.unkC60--;
+	}
+	else
+	{
+		c.tReactionBuffer = 0;
+		c.unkC60 = 0;
+	}
 
 
 
 
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
 
 
 
@@ -4278,67 +4281,68 @@ float char_script_BaseCharacter::UrgencyToMagnitude(EAIMoveUrgency eUrgency) // 
 
 
 
-bool char_script_BaseCharacter::Control_DetermineStickInput(bool bStick, float rTestAngle, float rAngleWidth) // STUB: SHH 0x10ad4040
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool char_script_BaseCharacter::Control_DetermineStickInput(bool bStick, float rTestAngle, float rAngleWidth) // FUNCTION: SHH 0x10ad4040
 {
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	ASSERTMSG((MAbs(rTestAngle) <= 180.0f), "Angle should not be greater than 180 or less than -180.");
+	ASSERTMSG((rAngleWidth >= 0.0f), "Angle width should be a positive value.");
+	const float rAngleAllowance = rAngleWidth * 0.5f;
+	const float rLowerAngleBound = rTestAngle - rAngleAllowance;
+	const float rUpperAngleBound = rTestAngle + rAngleAllowance;
+	float rStickAngle = bStick ? c.replicatedControls.ctrlAngle : c.replicatedControls.ctrlCameraAngle;
+	while (rStickAngle > rUpperAngleBound)
+		rStickAngle -= 360.0f;
+	while (rStickAngle < rLowerAngleBound)
+		rStickAngle += 360.0f;
+	if (rStickAngle >= rLowerAngleBound && rStickAngle <= rUpperAngleBound)
+		return true;
+	return false;
 }
-
-
-
 
 void char_script_BaseCharacter::DisplayButtonPressPrompt(bool bTrigger, int iButtonID) // STUB: SHH 0x10ad4290
 {
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-
+	// blocked: PC-only TDynamicParams+0x178 check in StdGlobalParams.h
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -4473,46 +4477,45 @@ bool char_script_BaseCharacter::IsCharacterShotgunWheeler() // FUNCTION: SHH 0x1
 }
 
 
-bool char_script_BaseCharacter::GroundEffect(TString, bool, int) // STUB: SHH 0x10ad48e0
+bool char_script_BaseCharacter::GroundEffect(TString boneName, bool bAllowOnDryGround, int actionType) // FUNCTION: SHH 0x10ad48e0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
+	TIDString fxID;
+	TIDString boneID(boneName);
 
+	if (c.InShallowLiquid())
+	{
+		switch (actionType)
+		{
+		case 1: fxID = TIDString("IDS_FX_WATER_WALK_SPLASH"); break;
+		case 2: fxID = TIDString("IDS_FX_WATER_RUN_SPLASH"); break;
+		case 3: fxID = TIDString("IDS_FX_WATER_ROLL_SPLASH"); c.SoundPlay(c.sfxSplashDodge, 1.0f); break;
+		case 4: fxID = TIDString("IDS_FX_WATER_BODY_FALL-LG"); c.SoundPlay(c.sfxSplashDodge, 1.0f); break;
+		case 5: fxID = TIDString("IDS_FX_WATER_ROLL_SPLASH02"); c.SoundPlay(c.sfxSplashWeapon, 1.0f); break;
+		case 6: fxID = TIDString("IDS_FX_WATER_ROLL_SPLASH02"); c.SoundPlay(c.sfxSplashWeapon, 1.0f); break;
+		default: fxID = TIDString("IDS_FX_WATER_ROLL_SPLASH"); break;
+		}
+	}
+	else if (bAllowOnDryGround && actionType >= 3)
+	{
+		switch (actionType)
+		{
+		case 3: fxID = TIDString("IDS_FX_DUST_HUMAN_DODGE_ROLL"); break;
+		case 4: fxID = TIDString("IDS_FX_DUST_HUMAN_BODY_FALL"); break;
+		default: fxID = TIDString("IDS_FX_DUST_HUMAN_DODGE_ROLL"); break;
+		}
+	}
+	else
+	{
+		return false;
+	}
 
+	c.FX_SpawnTransient(c.fxGroundEffect, fxID);
+	c.FX_AttachBone(c.fxGroundEffect, boneID, false, 0);
+	c.FX_SendEvent(c.fxGroundEffect, PEM_TRIGGER);
 
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+	return true;
 }
 
 

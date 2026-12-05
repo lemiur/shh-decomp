@@ -196,11 +196,11 @@ struct TAIAttributes
 	void Set_BlockMinCount(int);
 	int Get_BlockMaxCount() { return m_Data.m_nBlockMaxCount; } // aiattributes.h:321
 	void Set_BlockMaxCount(int);
-	float Get_GuardErosionTime(); // aiattributes.h:324
+	float Get_GuardErosionTime() { return m_Data.m_fGuardErosionTime; } // aiattributes.h:324
 	void Set_GuardErosionTime(float);
 	float Get_GuardResetIncrementTime(); // aiattributes.h:327
 	void Set_GuardResetIncrementTime(float);
-	float Get_GuardErosionTimeCap(); // aiattributes.h:330
+	float Get_GuardErosionTimeCap() { return m_Data.m_fGuardErosionTimeCap; } // aiattributes.h:330
 	void Set_GuardErosionTimeCap(float);
 	TIDString& Get_GuardSequence() { return m_Data.m_guardSequence; } // aiattributes.h:333
 	void Set_GuardSequence(const TIDString&);
@@ -216,19 +216,19 @@ struct TAIAttributes
 	void Set_MinDistForRangedAttacks(float);
 	float Get_Accuracy() { return m_Data.m_fAccuracy; } // aiattributes.h:351
 	void Set_Accuracy(float fAccuracy) { m_Data.m_fAccuracy = fAccuracy; } // aiattributes.h:352
-	float Get_SplineGen_TanOffsetInchesPerFootPerSecond(); // aiattributes.h:358
+	float Get_SplineGen_TanOffsetInchesPerFootPerSecond() { return m_Data.m_fSplineGen_TanOffsetInchesPerFootPerSecond; } // aiattributes.h:358
 	void Set_SplineGen_TanOffsetInchesPerFootPerSecond(float);
-	float Get_SplineGen_MaxTanDistance(); // aiattributes.h:360
+	float Get_SplineGen_MaxTanDistance() { return m_Data.m_fSplineGen_MaxTanDistance; } // aiattributes.h:360
 	void Set_SplineGen_MaxTanDistance(float);
-	float Get_SplineGen_EndTangentLengthFraction(); // aiattributes.h:362
+	float Get_SplineGen_EndTangentLengthFraction() { return m_Data.m_fSplineGen_EndTangentLengthFraction; } // aiattributes.h:362
 	void Set_SplineGen_EndTangentLengthFraction(float);
-	float Get_SplineGen_StartTangentLengthFraction(); // aiattributes.h:364
+	float Get_SplineGen_StartTangentLengthFraction() { return m_Data.m_fSplineGen_StartTangentLengthFraction; } // aiattributes.h:364
 	void Set_SplineGen_StartTangentLengthFraction(float);
-	float Get_SplineNav_DotCompareForTBoost(); // aiattributes.h:367
+	float Get_SplineNav_DotCompareForTBoost() { return m_Data.m_fSplineNav_DotCompareForTBoost; } // aiattributes.h:367
 	void Set_SplineNav_DotCompareForTBoost(float);
-	float Get_SplineNav_TBoostBySampleFactor(); // aiattributes.h:369
+	float Get_SplineNav_TBoostBySampleFactor() { return m_Data.m_fSplineNav_TBoostBySampleFactor; } // aiattributes.h:369
 	void Set_SplineNav_TBoostBySampleFactor(float);
-	float Get_SplineNav_SampleSizeInchesPerFoot(); // aiattributes.h:371
+	float Get_SplineNav_SampleSizeInchesPerFoot() { return m_Data.m_fSplineNav_SampleSizeInchesPerFoot; } // aiattributes.h:371
 	void Set_SplineNav_SampleSizeInchesPerFoot(float);
 	float Get_Nav_NoSplineTurnSpeedMin() { return m_Data.m_fNav_NoSplineTurnSpeedMin; } // aiattributes.h:374
 	void Set_Nav_NoSplineTurnSpeedMin(float);
@@ -244,9 +244,9 @@ struct TAIAttributes
 	void Set_Nav_CharAvoidanceDotCompare(float);
 	unsigned int Get_Nav_StringPullIterations(); // aiattributes.h:386
 	void Set_Nav_StringPullIterations(unsigned int);
-	bool Get_Nav_UseSplines(); // aiattributes.h:388
+	bool Get_Nav_UseSplines() { return m_Data.m_bNav_UseSplines; } // aiattributes.h:388
 	void Set_Nav_UseSplines(bool bUse) { m_Data.m_bNav_UseSplines = bUse; } // aiattributes.h:389
-	float Get_Nav_AllowSplineElapsedMax(); // aiattributes.h:390
+	float Get_Nav_AllowSplineElapsedMax() { return m_Data.m_fNav_AllowSplineElapsedMax; } // aiattributes.h:390
 	void Set_Nav_AllowSplineElapsedMax(float);
 	float Get_MinBlockerWeight() { return m_Data.m_fMinBlockerWeight; } // aiattributes.h:393
 	void Set_MinBlockerWeight(float);
@@ -273,7 +273,7 @@ struct TAIAttributes
 	float Get_InitialAttackDelay() { return m_Data.m_fInitialAttackDelay; } // aiattributes.h:434
 	void Set_InitialAttackDelay(float);
 	const TEventConfidenceEffectList& Get_EventConfidenceEffect() { return m_Data.m_dEventConfidenceEffectList; } // aiattributes.h:437
-	const TMovementControllerEntryList& Get_MovementControllers(); // aiattributes.h:438
+	const TMovementControllerEntryList& Get_MovementControllers() { return m_Data.m_dMovementControllers; } // aiattributes.h:438
 	virtual bool GoalInSet(EAIGoalType) = 0;
 	virtual void AddGoal(EAIGoalType) = 0;
 	virtual void RemoveGoal(EAIGoalType) = 0;

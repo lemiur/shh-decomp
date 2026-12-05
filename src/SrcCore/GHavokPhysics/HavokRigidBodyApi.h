@@ -10,7 +10,7 @@ struct TVector;
 struct TRotation;
 class hkpWorld;
 
-class hkQuaternion;
+__declspec(align(16)) class hkQuaternion { public: hkQuaternion() {} float getReal() const { return m_vec(3); } inline void setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1); hkVector4 m_vec; }; inline void hkQuaternion::setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1) { m_vec.setCross(q1.m_vec, q0.m_vec); m_vec.addMul4(q0.getReal(), q1.m_vec); m_vec.subMul4(q1.getReal(), q0.m_vec); m_vec(3) = q0.m_vec.dot4(q1.m_vec); }
 
 class hkRotation : public hkMatrix3
 {
@@ -235,7 +235,7 @@ public:
 
 __declspec(align(16)) class hkQsTransform {
 public: // Transform export
-	hkQsTransform() {} hkQsTransform(const hkQsTransform& other); void setIdentity(); void setInverse(const hkQsTransform& a); void setMul(const hkQsTransform& a, const hkQsTransform& b); void get4x4ColumnMajor(float* matrix) const; hkBool set4x4ColumnMajor(const float* p); hkQsTransform& operator=(const hkQsTransform& transform);
+	hkQsTransform() {} hkQsTransform(const hkQsTransform& other); void setIdentity(); void setInverse(const hkQsTransform& a); void setMul(const hkQsTransform& a, const hkQsTransform& b); void get4x4ColumnMajor(float* matrix) const; hkBool set4x4ColumnMajor(const float* p); hkQsTransform& operator=(const hkQsTransform& transform); void setTranslation(const hkVector4& t) { m_translation = t; } void setRotation(const hkVector4& r) { m_rotation = r; } void setScale(const hkVector4& s) { m_scale = s; } const hkVector4& getTranslation() const { return m_translation; } const hkQuaternion& getRotation() const { return *reinterpret_cast<const hkQuaternion*>(&m_rotation); } const hkVector4& getScale() const { return m_scale; }
 	hkVector4 m_translation; /* +0x000 */
 	hkVector4 m_rotation; /* +0x010 */
 	hkVector4 m_scale; /* +0x020 */

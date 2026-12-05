@@ -14,7 +14,7 @@ struct TGameNetDebugAttachedClient {
 	struct TInstanceDescriptor {
 		int id; /* +0x000 */
 		unsigned int nSize; /* +0x004 */
-		TInstanceDescriptor(); // gamenetdebug.h:47
+		TInstanceDescriptor() : id(0), nSize(0) {} // gamenetdebug.h:47
 	}; // sizeof 0x8
 	TGameNetDebugAttachedClient(int nClientID, TGameNetDebugServer* pServer, net_tools::TSocket* pSocket); // gamenetdebug.cpp:76
 	~TGameNetDebugAttachedClient(); // gamenetdebug.cpp:99
@@ -26,11 +26,11 @@ struct TGameNetDebugAttachedClient {
 	const net_tools::TIPEndPoint* GetRemoteEndpoint(); // gamenetdebug.cpp:155
 	void FlushTextBuffer(); // gamenetdebug.cpp:243
 	void FlushBinaryBuffer(); // gamenetdebug.cpp:249
-protected:
+protected: friend struct TGameNetDebugServer;
 	void CloseClient(); // gamenetdebug.cpp:218
 	void CheckForIncomingData_Text(); // gamenetdebug.cpp:287
 	void CheckForIncomingData_Binary(); // gamenetdebug.cpp:263
-	TSList<TString>& GetQueuedCommands(); // gamenetdebug.h:74
+	TSList<TString>& GetQueuedCommands() { return m_dQueuedCommands; } // gamenetdebug.h:74
 	TGameNetDebugAttachedClient::TInstanceDescriptor m_instanceDesc; /* +0x000 */
 	int m_nAddr; /* +0x008 */
 	TGameNetDebugServer* m_pServer; /* +0x00C */

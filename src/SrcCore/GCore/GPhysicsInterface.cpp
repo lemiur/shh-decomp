@@ -12,13 +12,13 @@
 #include "GObjects/GPhysicsInterface.h"
 #include "../GHavokPhysics/HavokRigidBodyApi.h"
 #include "../GHavokPhysics/HavokWorldApi.h"
-
-
-
-
-
-
-
+#include "THavokRagdollManager.h"
+#include "../GHavokPhysics/HavokRagdoll.h"
+#include "../GHavokPhysics/HavokCharacterPhysics.h"
+#include "GObjects/ICharacter.h"
+#include "../GMesh/GMMesh.h"
+#include "../GHavokPhysics/HavokCharacterProxyApi.h"
+namespace physics { namespace sim { bool GetCharacterProxyVelocity(IObject* pObject, TVector& vVelocity); } }
 
 
 
@@ -184,7 +184,34 @@ void physics::sim::ApplyTorque(IObject* object, float elapsed, const TRotation& 
 	for (int i = 0; i < rigidBodies.Length(); ++i)
 		rigidBodies[i]->ApplyTorque(elapsed, torque);
 }
-// STUB: SHH 0x10223880 // void physics::sim::SetupRagdoll(IObject* object). Body reconstruction is open.
+void physics::sim::SetupRagdoll(IObject* object) // FUNCTION: SHH 0x10223880
+{
+	if (!object || !object->m_physicsRep)
+		return;
+	if (object->Mesh()->GetRagdollMgr())
+	{
+		THavokRagdollManager* ragdollMgr = object->Mesh()->GetRagdollMgr();
+		physics::TRagdoll* pRagdoll = ragdollMgr->GetRagdoll();
+		if (pRagdoll)
+		{
+			pRagdoll->SetOwner(object);
+			if (!pRagdoll->IsRagdollSetup())
+				pRagdoll->SetupRagdoll();
+		}
+	}
+}
+void physics::sim::StartRagdoll(IObject* object, float elapsed) // FUNCTION: SHH 0x10223920
+{
+	if (!object || !object->m_physicsRep)
+		return;
+	if (object->Mesh()->GetRagdollMgr())
+	{
+		THavokRagdollManager* ragdollMgr = object->Mesh()->GetRagdollMgr();
+		physics::TRagdoll* pRagdoll = ragdollMgr->GetRagdoll();
+		if (pRagdoll)
+			pRagdoll->StartRagdoll(elapsed);
+	}
+}
 
 
 
@@ -200,7 +227,6 @@ void physics::sim::ApplyTorque(IObject* object, float elapsed, const TRotation& 
 
 
 
-// STUB: SHH 0x10223920 // void physics::sim::StartRagdoll(IObject* object, float elapsed). Body reconstruction is open.
 
 
 
@@ -270,8 +296,22 @@ void physics::sim::ApplyTorque(IObject* object, float elapsed, const TRotation& 
 
 
 
+bool physics::sim::GetCharacterProxyVelocity(IObject* pObject, TVector& vVelocity) // FUNCTION: SHH 0x102239b0
+{
+	if (pObject->m_physicsRep && pObject->m_physicsRep->GetCharacterProxy())
+	{
+		hkpCharacterProxy* pProxy = pObject->m_physicsRep->GetCharacterProxy()->GetProxy();
+		if (pProxy)
+		{
+			vVelocity = physics::ToSlayerVector(pProxy->getLinearVelocity());
+			return true;
+		}
+	}
+	return false;
+}
 
 
+// STUB: SHH 0x10223a40 // bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj). Needs hkpShape::getAabb and hkAabb in HavokCharacterProxyApi.h.
 
 
 
@@ -297,7 +337,6 @@ void physics::sim::ApplyTorque(IObject* object, float elapsed, const TRotation& 
 
 
 
-// STUB: SHH 0x102239b0 // bool physics::sim::GetCharacterProxyVelocity(IObject* pObject, TVector& vVelocity). Body reconstruction is open.
 
 
 
@@ -305,62 +344,19 @@ void physics::sim::ApplyTorque(IObject* object, float elapsed, const TRotation& 
 
 
 
+bool physics::helpers::GetCharacterAABB(TBoundBox& bound, const ICharacter* pCharacter) // FUNCTION: SHH 0x10223cf0
+{
+	ASSERT(pCharacter);
+	ASSERT(pCharacter->m_physicsRep);
+	bound.Reset();
 
+	const TCharacterProxy* pProxy = pCharacter->m_physicsRep->GetCharacterProxy();
+	ASSERT(pProxy);
 
+	pProxy->GetBoundShapeManager().CalculateGroupBound(0, bound);
 
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10223a40 // bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10223cf0 // bool physics::helpers::GetCharacterAABB(TBoundBox& bound, const ICharacter* pCharacter). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 

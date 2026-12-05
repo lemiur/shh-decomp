@@ -384,16 +384,16 @@ bool TGameManager::Unload(bool done) // FUNCTION: SHH 0x10f69fd0
 
 
 
-bool TGameManager::Frame() // STUB: SHH 0x10f6a060 // The PC quit flag is at +0x74. The shared static-parameter layout places it at +0x64.
+bool TGameManager::Frame() // FUNCTION: SHH 0x10f6a060
 {
 	enum { quitRequested = 0x01, stopFrameLoop = 0x20 };
 
 	float elapsed = 1.0f / 60.0f;
 
-	unsigned __int64 clocks = TTimerManager::GetClocks();
+	unsigned __int64 curClocks = TTimerManager::GetClocks();
 	if (m_previousFrameMiliseconds)
-		elapsed = TTimerManager::ConvertDeltaClocksToSec(clocks, m_previousFrameMiliseconds);
-	m_previousFrameMiliseconds = clocks;
+		elapsed = TTimerManager::ConvertDeltaClocksToSec(curClocks, m_previousFrameMiliseconds);
+	m_previousFrameMiliseconds = curClocks;
 
 	m_timeElapsed = elapsed;
 	m_tickers.Exec(m_timeElapsed, m_flags);

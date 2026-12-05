@@ -83,7 +83,7 @@ void TNavMesh::GetUniqueFaceVerts(const TNMFaceLocater& areaface, TArray<TVector
 
 
 
-void TNavMesh::GetUniqueFaceVerts(const TNMFaceLocater& areaface, unsigned int* pVerts) // STUB: SHH 0x108a6a70 // The TNMArea::GetUniqueFaceVerts call has a smaller caller frame.
+void TNavMesh::GetUniqueFaceVerts(const TNMFaceLocater& areaface, unsigned int* pVerts) // FUNCTION: SHH 0x108a6a70
 {
 	if (!areaface.IsValid())
 		return;

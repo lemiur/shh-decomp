@@ -241,11 +241,11 @@ inline TArray<TBoneInstance>& TBoneGroupInstance::GetBoneInstances() // FUNCTION
 
 
 
-
-
-
-
-
+inline const TCBoneAnimTarget& TBoneGroupInstance::GetTCBoneAnimTarget() const // FUNCTION: SHH 0x10fca600
+{
+	ASSERTMSG(m_dUnfinishedGroups.Length()==0, TString("Illegal call to GetTCBoneAnimTarget initialization is not complete"));
+	return *m_pAnimTarget;
+}
 
 
 

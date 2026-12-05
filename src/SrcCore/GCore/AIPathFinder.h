@@ -21,8 +21,8 @@ struct TAIPath
 	TArray<TAIPathNode> dPathNodes; /* +0x004 */
 
 	TAIPath() : currentStepIndex(-1) {}
-	bool IsComplete() const;
-	TAIPathNode* CurrentNode();
+	bool IsComplete() const { return dPathNodes.Length() == 0 || currentStepIndex >= dPathNodes.Length(); }
+	TAIPathNode* CurrentNode() { if (currentStepIndex >= dPathNodes.Length() || currentStepIndex < 0) return 0; return &dPathNodes[currentStepIndex]; }
 	unsigned int GetLength() const;
 	TAIPath& operator=(const TAIPath& otherPath);
 	void Output();
