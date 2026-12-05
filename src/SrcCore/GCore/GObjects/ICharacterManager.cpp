@@ -1967,31 +1967,31 @@ int ICharacterManager::FindCharacter(int id) // FUNCTION: SHH 0x10269250
 	return -1;
 }
 
-// STUB: SHH 0x102692c0 ?AddCharacter@ICharacterManager@@QAEXPAUICharacter@@PAUTCharacterTemplate@@PAUTSpawnLocation@@PAUTSpawnEngine@@@Z // Recover the managed-character binding and all three source throttle updates.
+void ICharacterManager::AddCharacter(ICharacter* pCharacter, TCharacterTemplate* pTemplate, TSpawnLocation* pLocation, TSpawnEngine* pEngine) // STUB: SHH 0x102692c0
+{
+	int id = pCharacter->GetID();
+	int index = FindCharacter(id);
+	if (index < 0)
+	{
+		TManagedCharacter c;
+		c.m_pCharacter = pCharacter;
+		c.m_id = id;
+		c.m_template = pTemplate;
+		c.m_engine = pEngine;
+		c.m_location = pLocation;
+		m_dManagedCharacters.Add(c);
 
+		pEngine->IncSpawned();
+		pTemplate->IncSpawned();
+		pLocation->IncSpawned();
+		pLocation->m_lastState = STE_SPAWN;
+		m_triggerThrottle.IncSpawned();
+		pCharacter->SetHordeManager(this);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (g_logEventEngine)
+			g_logEventEngine->Add(TString("SPAWN:%.2f [Engine:%d Template:%d Location:%d] '%s'", m_elapsed, FindEngineIndex(pEngine), FindTemplateIndex(pTemplate), FindLocationIndex(pLocation), pTemplate->m_pCharacter->m_instanceName.ToCharPtr()), false, 0);
+	}
+}
 
 
 
