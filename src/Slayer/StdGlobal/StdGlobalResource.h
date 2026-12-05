@@ -317,7 +317,7 @@ public:
 	void EndStreamGroup(); // stdglobalresource.cpp:3712
 	void BeginGlobalPreCachePhase(); // stdglobalresource.cpp:3723
 	void EndGlobalPreCachePhase(); // stdglobalresource.cpp:3731
-	void* LoadAssetTree(void* pData, unsigned int platform); // stdglobalresource.cpp:3357
+	void* LoadAssetTree(void* pData, unsigned int platform); unsigned int GetPlatform() const { return m_platform; } // stdglobalresource.cpp:3357
 	TTextReader* Lock_Ext(const TFileName& filename, unsigned int type, unsigned int flags, TTextReaderParams& params); // stdglobalresource.cpp:3763
 	TTextReader* Lock_Ext(const TIDString& filename, unsigned int type, unsigned int flags, TTextReaderParams& params); // stdglobalresource.cpp:3775
 	void* _Legacy_FileManualArchive(const TFileName& filename, void*(*callback)(const TFileName&, TArchive&)); // stdglobalresource.cpp:3805

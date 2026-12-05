@@ -1200,7 +1200,6 @@ TSlayEdStreamingCacheManager* TResourceManager::GetSlayEdStreamingCacheManager()
 
 
 
-// STUB: SHH 0x10f14d80 void TResourceManager::LoadFromPakFile(const TStdFileHandle* pakHandle, TResource_Base* resource, TTextReaderParams* textReaderParams) // Open. The pak header checks, compression selection, and payload callback remain open.
 
 
 
@@ -1302,6 +1301,57 @@ TSlayEdStreamingCacheManager* TResourceManager::GetSlayEdStreamingCacheManager()
 
 
 
+
+
+void TResourceManager::LoadFromPakFile(const TStdFileHandle* pakHandle, TResource_Base* resource, TTextReaderParams* textReaderParams) // FUNCTION: SHH 0x10f14d80
+{
+	TArchiveReadFile readArchive(pakHandle, false);
+
+
+
+	ASSERTMSG(resource->m_fileSize > 0, "Trying to load a missing resource!");
+	if (resource->m_fileSize > 0)
+	{
+		readArchive.SetFakeSize(resource->m_fileSize, 0);
+		readArchive.SetRequiresEndianSwap(m_assetRequiresEndianSwap[resource->m_type]);
+		ECompressionMethod compType = (resource->m_flags & RESOURCEFLAG_NO_DOWNRES) ? COMP_LZO : COMP_NONE;
+		StdFile::SetFileCompressionType(pakHandle, compType);
+		TFileName& resFile = resource->m_resourceManagerFilename;
+		readArchive.SetFakeName(TString("%s", resFile.GetFullFilePath()));
+		if (m_callbackLoad[resource->m_type])
+		{
+			if (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->strDebugLoadResource.IsEmpty())
+			{
+				TString strFilename("%s%s", resource->m_filename.ToCharPtr(), QueryResourceTypeExtension(resource->m_type));
+				if (!StrICmp(strFilename.GetBufPtr(), IStandard->base.pIF->pStaticParams->strDebugLoadResource.GetBufPtr()))
+				{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+					ASSERTMSG(0, "Loading debug resource from pak");
+				}
+			}
+			resource->m_pData = m_callbackLoad[resource->m_type](readArchive, resource->m_fileSize, resFile, textReaderParams);
+		}
+	}
+}
 
 bool TResourceManager::LoadFromGlobalPakFile(const TStdFileHandle* pakHandle, TResource_Base* resource, TTextReaderParams* textReaderParams, int& bytesRead) // FUNCTION: SHH 0x10f150d0
 {
@@ -1332,22 +1382,6 @@ bool TResourceManager::LoadFromGlobalPakFile(const TStdFileHandle* pakHandle, TR
 	return resource->m_pData != 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 bool TResourceManager::LoadFromLevelPakFile(const TStdFileHandle* pakHandle, TResource_Base* resource, TTextReaderParams* textReaderParams, int& bytesRead) // FUNCTION: SHH 0x10f151e0
 {
 	if (resource->m_pData)
@@ -1377,19 +1411,6 @@ bool TResourceManager::LoadFromLevelPakFile(const TStdFileHandle* pakHandle, TRe
 	return resource->m_pData != 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 bool ForceLooseAssetMode(TResourceManager* pResMgr, TResource_Base* pResource) // FUNCTION: SHH 0x10f152f0
 {
 	if (!pResource)
@@ -1405,28 +1426,7 @@ bool ForceLooseAssetMode(TResourceManager* pResMgr, TResource_Base* pResource) /
 	return false;
 }
 
-
-
-
-
-
 // STUB: SHH 0x10f15390 bool TResourceManager::LoadFromLooseAsset(TResource_Base* resource, TTextReaderParams* textReaderParams, int& bytesRead) // Open. The loose-file archive path and resource callback lifecycle remain open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -5482,7 +5482,73 @@ int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: 
 
 
 
-// STUB: SHH 0x10f173d0 (no PDB evidence: ?CreateXBox360CompressedFile@@YA_NGAAUTString@@0@Z) // Open. The Windows writer for Xbox 360 compression needs its format and library calls recovered.
+#include "../Standard/StdMalloc.h"
+extern "C" {
+struct XMEMCODEC_PARAMETERS_LZX { unsigned long Flags; unsigned long WindowSize; unsigned long CompressionPartitionSize; };
+long __stdcall XMemCreateCompressionContext(int CodecType, const void* pCodecParams, unsigned long Flags, void** pContext);
+void __stdcall XMemDestroyCompressionContext(void* Context);
+long __stdcall XMemCompress(void* Context, void* pDestination, unsigned long* pDestSize, const void* pSource, unsigned long SrcSize);
+}
+
+TResourceManager* s_pResMgr;
+
+bool CreateXBox360CompressedFile(unsigned short, TString& strInFile, TString& strOutFile) // STUB: SHH 0x10f173d0
+{
+	int fileLen = StdFile::Length(strInFile.GetBufPtr());
+	FILE* pInFile = 0;
+	if (fileLen > 0)
+	{
+		pInFile = fopen(strInFile.GetBufPtr(), "rb");
+		if (!pInFile)
+			Abort(TErrorString("Error opening file to include in pak: %s", strInFile.GetBufPtr()));
+	}
+	unsigned char* pInBuf = (unsigned char*)StdMalloc(fileLen);
+	if (!pInBuf)
+		return false;
+	fread(pInBuf, 1, fileLen, pInFile);
+	fclose(pInFile);
+
+	void* pContext = 0;
+	XMEMCODEC_PARAMETERS_LZX codecParams;
+	codecParams.Flags = 0;
+	codecParams.WindowSize = 0x40000;
+	codecParams.CompressionPartitionSize = 0x80000;
+	long hr = XMemCreateCompressionContext(1, &codecParams, 0, &pContext);
+	if (hr < 0)
+	{
+		StdFree(pInBuf);
+		return false;
+	}
+	unsigned int alignMask = (s_pResMgr->GetPlatform() == RESOURCEFLAG_PLATFORM_PS3 ? 2048 : 2048) - 1;
+	unsigned long destSize = (fileLen * 2 + alignMask) & ~alignMask;
+	unsigned char* pOutBuf = (unsigned char*)StdMalloc(destSize);
+	if (!pOutBuf)
+	{
+		StdFree(pInBuf);
+		XMemDestroyCompressionContext(pContext);
+		return false;
+	}
+	hr = XMemCompress(pContext, pOutBuf, &destSize, pInBuf, fileLen);
+	if (hr < 0 || hr == (long)0x81de2001)
+	{
+		StdFree(pOutBuf);
+		StdFree(pInBuf);
+		XMemDestroyCompressionContext(pContext);
+		return false;
+	}
+	XMemDestroyCompressionContext(pContext);
+
+	unsigned int header[2] = { 0, 0 };
+	header[0] = fileLen;
+	header[1] = destSize;
+	FILE* pOutFile = fopen(strOutFile.GetBufPtr(), "wb");
+	fwrite(header, 1, 8, pOutFile);
+	fwrite(pOutBuf, 1, destSize, pOutFile);
+	fclose(pOutFile);
+	StdFree(pOutBuf);
+	StdFree(pInBuf);
+	return true;
+}
 
 void TResourceManager::SetLoadComplete() // FUNCTION: SHH 0x10f1cfb0
 {
@@ -5522,7 +5588,58 @@ void TResourceManager::SetLoadComplete() // FUNCTION: SHH 0x10f1cfb0
 	}
 }
 
-// STUB: SHH 0x10f17670 (no PDB evidence: ?WritePakFiles@TResourceManager@@QAEXABUTFileName@@@Z) // Open. The platform-specific pak output selection and sorting remain open.
+void TResourceManager::WritePakFiles(const TFileName& mapName) // FUNCTION: SHH 0x10f17670
+{
+	unsigned int resCount = m_numResources;
+	while (resCount--)
+	{
+		TResource_Base* pRes = &m_resources[resCount];
+		if (pRes->m_flags & RESOURCEFLAG_GLOBALPAK)
+		{
+			if (pRes->m_flags & RESOURCEFLAG_STREAMING)
+				pRes->m_flags &= ~RESOURCEFLAG_GLOBALPAK;
+			else
+				pRes->m_streamGroup = -2;
+		}
+	}
+
+	TArray<TResource_Base*> sortedResources;
+	SortResourcesForPakFile(sortedResources);
+
+	TString mode(IStandard->base.pIF->pStaticParams->createPakMode);
+	mode.ToLower();
+	TString globalName("Pak\\");
+	if (mode == "pc")
+		globalName.Append("PC\\");
+	else if (mode == "x360")
+		globalName.Append("X360\\");
+	else if (mode == "ps3")
+		globalName.Append("PS3\\");
+	else
+		Abort(TErrorString("Invalid CreatePack string: %s", mode.GetBufPtr()));
+
+	TString strLevel(globalName);
+	globalName.Append("global");
+	strLevel.Append(mapName.GetFile(REMOVE_EXT));
+	strLevel.ToLower();
+
+	Log("\n\n");
+	if (IStandard->base.pIF->pStaticParams->createGlobalPak)
+	{
+		Log(TString("\n\n=================\n=== Creating pack file %s.\n=================\n\n", globalName.GetBufPtr()));
+		WritePakFile(sortedResources, globalName.GetBufPtr(), PakFileType_Global, -2);
+	}
+	Log(TString("\n\n=================\n=== Creating pack file %s.\n=================\n\n", strLevel.GetBufPtr()));
+	WritePakFile(sortedResources, strLevel.GetBufPtr(), PakFileType_Level, -1);
+
+	int numGroups = IStandard->base.pIF->pStreamMgr->GetNumStreamGroups();
+	for (int j = 0; j < numGroups; ++j)
+	{
+		Log(TString("\n\n=================\n=== Creating pack file %s_%d.\n=================\n\n", strLevel.GetBufPtr(), j));
+		WritePakFile(sortedResources, strLevel.GetBufPtr(), PakFileType_Streaming, j);
+	}
+	Log(TString("\n\nFinished writing pak files\n\n"));
+}
 
 // STUB: SHH 0x10f17c90 (no PDB evidence: ?WritePakFile@TResourceManager@@QAEXAAU?$TArray@PAUTResource_Base@@@@PBDW4EPakFileType@@H@Z) // Open. The pak writer still needs the PC header and compression records, padding, and per-entry lifecycle.
 
