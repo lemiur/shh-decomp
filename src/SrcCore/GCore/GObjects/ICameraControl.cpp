@@ -1411,45 +1411,45 @@ void ICameraControlManager::ReceiveMessage(int MessageId, TScriptMessage* pScrip
 
 
 
+void ICameraControlManager::SetBlending(ICameraControl* oldPrimary) // FUNCTION: SHH 0x10493db0
+{
+	ICameraControl* newPrimary = GetPrimaryCamera();
+
+	if (oldPrimary != newPrimary)
+	{
+		int bestScore = 0;
+		TCameraControlBlenderData* bestBlender = 0;
+
+		oldPrimary->FindBestBlender(oldPrimary, newPrimary, bestScore, &bestBlender);
+		newPrimary->FindBestBlender(oldPrimary, newPrimary, bestScore, &bestBlender);
+
+
+		bool bInstant = true;
+		if (bestBlender) {
+			if (m_blender.IsActive() && m_blender.StillTicking()) {
+
+				m_blender.m_from->Event_BlendFinal(false);
+				m_blender.m_to->Event_BlendFinal(true);
+			}
+
+
+			m_blender.Set(bestBlender->m_interpTime, oldPrimary, newPrimary, m_camData);
+
+			bestBlender->m_effectData.m_duration = bestBlender->m_interpTime.GetDuration();
+
+
+			m_effect.Set(bestBlender->m_effectData);
+
+			bInstant = bestBlender->m_interpTime.GetType() == ITP_NONE;
+		} if (bInstant) {
+			m_blender.m_from->Event_BlendFinal(false);
+			m_blender.m_to->Event_BlendFinal(true);
+		}
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -3466,3 +3466,4 @@ template void TXMLPropertyFormatter::Deserialize<ICameraControl>(char const*, IC
 // FUNCTION: SHH 0x1049ef50 ??4TCamComControlPivot@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x1049f020 ??4TCamComLookAhead@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x1049f140 ??4TCamComOmniNavigation@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1049f660 ??4TEnemyArray@@QAEAAU0@ABU0@@Z

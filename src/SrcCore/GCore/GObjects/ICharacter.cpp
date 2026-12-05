@@ -55,8 +55,8 @@ ICharacterParams ICharacter::m_characterParams;
 #include "IPickup.h"
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
 #include "../../GHavokPhysics/HavokCharacterPhysics.h"
-
-
+#include "../SequenceUsageTracker.h"
+#include "TCinematics.h"
 
 
 
@@ -3357,29 +3357,29 @@ void ICharacter::SetInputStreamId(int id) // FUNCTION: SHH 0x10520070
 
 
 
+void ICharacter::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION: SHH 0x10520440
+{
+	IObject::GatherSequences(pSequences);
+
+	if (m_initialAnimationDesc.Length())
+	{
+		TString sequence;
+		if (GetSequenceByDescription(sequence, m_initialAnimationDesc))
+		{
+			pSequences->Mesh_Begin(this);
+			pSequences->Mesh_InsertSequence(sequence.GetBufPtr());
+			pSequences->Mesh_End();
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pSequences->Mesh_Begin(this);
+	if (m_pCinematics)
+		m_pCinematics->GatherSequences(pSequences);
+	if (!m_excludeCombatAnims)
+		pSequences->Mesh_RequireCombatAnims();
+	pSequences->Mesh_End();
+}
 
 void ICharacter::OfferCounterToTarget(const char* key, bool activate, float chanceToCounterOverride, bool failBlockOnCounterRollFail) // FUNCTION: SHH 0x10520530
 {
