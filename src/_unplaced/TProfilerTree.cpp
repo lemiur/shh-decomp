@@ -1,5 +1,6 @@
 #include "TProfilerTree.h"
 #include "StdHash.h"
+#include "StdSimple.h"
 
 float TProfilerInstance::GetTotalTime() // FUNCTION: SHH 0x10cbfb70
 {
@@ -59,8 +60,31 @@ void TProfilerInstance::EndProfiler() // FUNCTION: SHH 0x10cbfd80
 	m_nTotalTicks += elapsed.QuadPart;
 }
 
-// STUB: SHH 0x10cbfde0 ?CleanUp@TProfilerTreeDescription@@SAXXZ // Needs the original profiler description and placement-owned hash lifetime.
-// STUB: SHH 0x10cbfe40 ?UpdateProfilerInstanceCache@TProfilerTreeDescription@@IAEXXZ // Needs the original profiler description and thread-local engine interface.
+// GLOBAL: SHH 0x11de6464
+TProfilerTreeDescription* TProfilerTreeDescription::sm_pFirst;
+
+void TProfilerTreeDescription::CleanUp() // FUNCTION: SHH 0x10cbfde0
+{
+	for (TProfilerTreeDescription* pDescription = sm_pFirst; pDescription; pDescription = pDescription->m_pNext)
+		pDescription->m_dInstances.Purge();
+}
+
+void TProfilerTreeDescription::UpdateProfilerInstanceCache() // STUB: SHH 0x10cbfe40 // retail keeps the parent description pointer at [ebp-0x24], after the new-expression temps; every local, block and inline form puts it ahead of them
+{
+	TProfilerInstance* pInstance = 0;
+	TProfilerDescription* pParentDescription = IStandard->base.unk68();
+	TProfilerInstance* pParent = pParentDescription ? pParentDescription->m_pCurrentInstance : 0;
+	THash<TProfilerInstance*>::iterator it = m_dInstances.FindItem((unsigned int)pParent);
+	if (it == m_dInstances.end())
+	{
+		pInstance = new TProfilerInstance(this, pParent);
+		m_dInstances.Insert((unsigned int)pParent, pInstance);
+	}
+	else
+		pInstance = it.second();
+	m_pCurrentInstance = pInstance;
+	m_pCurrentParent = pParent;
+}
 
 // FUNCTION: SHH 0x10cc00e0 ??0iterator@?$THash@PAUTProfilerInstance@@@@QAE@PBU1@@Z
 template THash<TProfilerInstance*>::iterator::iterator(const THash<TProfilerInstance*>*);

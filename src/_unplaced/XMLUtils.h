@@ -19,7 +19,7 @@ int RemoveEmptyNodesRecursive(MSXML2::IXMLDOMNodePtr pNode);
 bool UseXPath(MSXML2::IXMLDOMDocument2Ptr pDoc);
 bool UseNewParser(MSXML2::IXMLDOMDocument2Ptr pDoc);
 bool PreserveWhitespace(MSXML2::IXMLDOMDocument2Ptr pDoc);
-MSXML2::IXMLDOMNodePtr GetDOMChildNode(MSXML2::IXMLDOMNodePtr pNode, TString path, TString name, TString value);
+MSXML2::IXMLDOMNodePtr GetDOMChildNode(MSXML2::IXMLDOMNodePtr pParent, TString nodeName, TString attributeValue, TString attributeName);
 void MovePathUpOneNode(TString& path);
 bool CanGoUpOneNode(const TString& path);
 }

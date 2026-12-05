@@ -17,6 +17,18 @@ struct TString;
 struct TTypeInfoPrim;
 struct TVector2;
 
+
+
+
+
+
+
+
+
+
+
+
+
 struct TI_C_D_D_Base : public TRTTI
 {
 protected:
@@ -30,7 +42,7 @@ public:
 	virtual ~TI_C_D_D_Base(); // override
 	TInteractiveConsoleDebugDisplay* GetMasterDisplay() const { return m_pMaster; }
 	virtual void SetMasterDisplay(TInteractiveConsoleDebugDisplay* pMaster); // vtbl slot 5
-	void AddToGroup() { m_bAllreadyAddedToGroup = true; }
+	void AddToGroup() { ASSERT(!m_bAllreadyAddedToGroup); m_bAllreadyAddedToGroup = true; }
 	static bool sm_fieldUpdated;
 protected:
 	void SetGoToNextElement(bool bGoToNextElement) const;

@@ -104,14 +104,14 @@ struct TAIAStarNavMeshPathFind;
 
 struct TAIAStarMapNavMeshPathFind : public TAIAStarMapNavMesh
 {
-	TAIAStarMapNavMeshPathFind();
+	TAIAStarMapNavMeshPathFind() { m_pAStar = 0; }
 	void SetAStar(TAIAStarNavMeshPathFind* pAStar) { m_pAStar = pAStar; }
 	unsigned int GetAStarNeighbor(TAI* pAI, TAIAStarNodeNavMesh* pNode, int iNeighbor, TAIAStarStorageNavMesh* pStorage);
 }; // sizeof 0x44
 
 struct TAIAStarGoalNavMeshPathFind : public TAIAStarGoalNavMesh
 {
-	TAIAStarGoalNavMeshPathFind();
+	TAIAStarGoalNavMeshPathFind() {}
 	float GetHeuristicDistance(TAIAStarNodeNavMesh* pNode);
 	bool IsSearchFinished(TAIAStarNodeNavMesh* pNode);
 	TNMFaceLocater GetCachedGoalFace() { return m_goalFace; }
