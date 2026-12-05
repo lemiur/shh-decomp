@@ -3,17 +3,17 @@
 #include "RndMaterialShaders_DX9.hpp"
 #include "../system/RndDriver.hpp"
 #include "RndMaterial.hpp"
-// STUB: SHH 0x110b89a0 ?ProcessVisualHints@TRndMaterial_Mirror@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // DX9 visual-hint payloads and their state setters need typed reconstruction.
+
 #include "../../../Standard/StdMathHomogeneousMatrix.h"
+#include "../Scene/RndReflectionPlane.h"
 
-
-
-
-
-
-
-
-
+#include "../VisualHints/RndVisualHint_AddLight.h"
+#include "../VisualHints/RndVisualHint_Texture.h"
+#include "../VisualHints/RndVisualHint_Tint.h"
+#include "../VisualHints/RndVisualHint_UVMod.h"
+#include "../Scene/RndCamera.hpp"
+#include "../system/RndDisplayManager.h"
+#include "../platform_specific/dx9/RndDriver_DX9.hpp"
 
 
 
@@ -160,53 +160,53 @@ void TRndMaterial_Mirror::DetachFromRenderable(TRndRenderable* pRenderable) // F
 
 
 
+inline void TRndMaterial_Mirror::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110b89a0
+{
+#include "RndVisualHintProcess.hpp"
+}
 
 
 
+void TRndMaterial_Mirror::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110b8140 // Frame 0x80 vs 0x90, every instruction else matches: waits on the declined-inline reserve of SetTexture2D (TRndDriver::SetTexture and SetSamplerState inline, triage rows 15-16).
+{
+	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
+	const TRndMode mode = TRndDriver::GetRenderMode();
 
+	bool bUseSunlight = false;
+	unsigned int numProjectors = 0;
+	unsigned int numPerPixels = 0;
+	bool bUseLightmaps = false;
+	bool bLightAsStatic = false;
 
+	if (mode == RND_MODE_NORMAL)
+	{
+		ProcessVisualHints(pRenderable, bUseSunlight, numProjectors, numPerPixels, bUseLightmaps, bLightAsStatic);
+		PrepareForLightmapping(pRenderable, renderableType, bUseLightmaps);
+	}
 
+	// The reflection is sampled unless this pass renders into it.
+	if (pRenderable->m_pReflectionPlane && pRenderable->m_pReflectionPlane->m_pTexture != TRndDriver::GetRenderTarget(0))
+	{
+		TRndTexture* pTexture = pRenderable->m_pReflectionPlane->m_pTexture;
+		SetTexture2D(2, pTexture, RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+	}
 
-// STUB: SHH 0x110b8140 ?Render@TRndMaterial_Mirror@@UAEXPAUTRndRenderable@@@Z // Needs the reflection-plane texture and current render target accessors.
+	bool bDisableLighting = false;
+	if (ApplyDebugHints(pRenderable, bDisableLighting))
+	{
+		ApplyDebugLighting(bDisableLighting, MATERIAL_PS_AMBIENT_TINT_AND_LERP, MATERIAL_PS_AMBIENT_ADD,
+			bUseSunlight, numProjectors, numPerPixels);
 
+		const TRndMaterialGeomHint geomMode = ObjectMode(pRenderable);
+		SetMaterialShaders(mode, geomMode, bUseSunlight, numProjectors, numPerPixels, bUseLightmaps, bLightAsStatic);
 
+		CommonRender(pRenderable, MATERIAL_VS_WORLD_VIEW_PROJ, MATERIAL_VS_WORLD,
+			MATERIAL_VS_SKINNING, MATERIAL_VS_FOG);
+		pRenderable->Render();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ResetDebugHints(pRenderable);
+}
 
 
 

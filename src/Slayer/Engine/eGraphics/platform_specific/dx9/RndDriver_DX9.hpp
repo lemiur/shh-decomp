@@ -157,11 +157,11 @@ inline void TRndDriver::DisableTexture(unsigned int stage)
 	gpD3DDevice->SetTexture(d3dSampler, 0);
 }
 
-
-
-
-
-
+inline void TRndDriver::SetVertexTexture(unsigned int stage, TRndTexture* pTexture)
+{
+	enum { VERTEX_TEXTURE_STAGE = 0x80000000 };
+	SetTexture(stage | VERTEX_TEXTURE_STAGE, pTexture);
+}
 inline void TRndDriver::SetVertexShaderConstant(const unsigned int registerID, const float* pConstantData,
 	const int offset, const int count, const int elementSize) // STUB: SHH 0x110765c0 // Execute needs Standard TSList before it can instantiate this inline helper.
 {

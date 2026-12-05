@@ -113,7 +113,7 @@ struct TRndCamID
 enum
 {
 	RND_CAMERA_PROJECTOR = 0x1,
-	RND_CAMERA_2D = 0x4,
+	RND_CAMERA_2D = 0x4, RND_CAMERA_UNK8 = 0x8,
 	RND_CAMERA_POINT_LIGHT = 0x40,
 	RND_CAMERA_REFLECTION = 0x80,
 	RND_CAMUSAGE_PROJECTOR = RND_CAMERA_PROJECTOR,
@@ -196,7 +196,7 @@ public:
 	bool Is2D() const;
 	bool IsPointLight() const { return (m_usageFlags & RND_CAMERA_POINT_LIGHT) != 0; }
 	bool IsLight() const { return (m_usageFlags & (RND_CAMERA_PROJECTOR | RND_CAMERA_POINT_LIGHT)) != 0; }
-	bool IsReflection() const { return (m_usageFlags & RND_CAMERA_REFLECTION) != 0; }
+	bool IsReflection() const { return (m_usageFlags & RND_CAMERA_REFLECTION) != 0; } bool IsUnk8() const { return (m_usageFlags & RND_CAMERA_UNK8) != 0; }
 	ePlaneClipTest GetSphereVisibility(const TBoundSphere& sphere);
 	ePlaneClipTest GetSphereVisibility(const TBoundSphere&, unsigned char&);
 	ePlaneClipTest GetBoxVisibility(const TBoundBox& box);

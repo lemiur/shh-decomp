@@ -414,4 +414,17 @@ inline ERndRenderPass TRndRenderable::GetRenderPassIndex() // STUB: SHH 0x1113f4
 	return static_cast<ERndRenderPass>(passIndex);
 }
 
+// The opaque flag's value is inferred from the overdraw tint, which shows opaque and blended renderables apart.
+inline bool TRndRenderable::IsOpaque()
+{
+	enum { OPAQUE_RENDERABLE = 0x10000000 };
+	return (m_stateFlags & OPAQUE_RENDERABLE) != 0;
+}
+
+inline bool TRndRenderable::IsZPrePassable()
+{
+	enum { NO_Z_PREPASS = 0x20000000 };
+	return (m_stateFlags & NO_Z_PREPASS) == 0;
+}
+
 #endif

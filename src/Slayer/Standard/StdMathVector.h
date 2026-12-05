@@ -209,7 +209,7 @@ __declspec(align(16)) struct TVector4
 	float z;
 	float w;
 	float Normalize();
-	void Set(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; }
+	TVector4() {} TVector4(float pX, float pY, float pZ, float pW) { x = pX; y = pY; z = pZ; w = pW; } TVector4(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; } void Set(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; }
 	TVector4 operator-() const
 	{
 		TVector4 result;
@@ -363,7 +363,7 @@ struct TVector4P {
 namespace opt
 {
 	template <> struct IsPOD<TVector> : public detail::IsPODTrue {};
-	template <> struct IsPOD<TVector2> : public detail::IsPODTrue {};
+	template <> struct IsPOD<TVector2> : public detail::IsPODTrue {}; template <> struct IsPOD<TVector4> : public detail::IsPODTrue {};
 }
 
 inline TArchive& operator<<(TArchive& aArchive, TVector2& aVector)

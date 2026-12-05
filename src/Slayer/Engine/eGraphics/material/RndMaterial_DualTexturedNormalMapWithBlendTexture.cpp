@@ -7,12 +7,12 @@
 
 
 
-
-
-
-
-
-
+#include "../VisualHints/RndVisualHint_AddLight.h"
+#include "../VisualHints/RndVisualHint_Texture.h"
+#include "../VisualHints/RndVisualHint_Tint.h"
+#include "../VisualHints/RndVisualHint_UVMod.h"
+#include "../Scene/RndCamera.hpp"
+#include "../system/RndDisplayManager.h"
 
 
 
@@ -155,10 +155,10 @@ void TRndMaterial_DualTexturedNormalMapWithBlendTexture::DetachFromRenderable(TR
 }
 
 
-
-
-
-
+inline void TRndMaterial_DualTexturedNormalMapWithBlendTexture::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x11091290
+{
+#include "RndVisualHintProcess.hpp"
+}
 
 
 
@@ -200,7 +200,7 @@ void TRndMaterial_DualTexturedNormalMapWithBlendTexture::Render(TRndRenderable* 
 
 
 // FUNCTION: SHH 0x11091250 ??_GTRndMaterial_DualTexturedNormalMapWithBlendTexture@@UAEPAXI@Z
-// STUB: SHH 0x11091290 ?ProcessVisualHints@TRndMaterial_DualTexturedNormalMapWithBlendTexture@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The shared DX9 dispatch needs typed light, tint, and texture hint payloads and state setters.
+
 // FUNCTION: SHH 0x1108f6b0 static LoadMaterialShaders
 // FUNCTION: SHH 0x11090250 static UnloadMaterialShaders
 // FUNCTION: SHH 0x11090ba0 static SetMaterialShaders

@@ -1626,23 +1626,23 @@ TResource<TRndMaterial> TRndMaterial::CreateFromAsset(const char* assetName) // 
 void TRndMaterial::SetupFogConstants(const unsigned int fogCoeffReg, const unsigned int fogColReg, TRndFinalBlendType finalBlendType) // FUNCTION: SHH 0x11063b80
 {
 	// Multiplied and additive blends fog towards their own colours instead of s_fogColour.
-	static TVector4 s_multiplyFogColour;
-	static TVector4 s_additiveFogColour;
-	const TVector4* pFogColour = &s_fogColour;
+	static float s_multiplyFogColour[4];
+	static float s_additiveFogColour[4];
+	const float* pFogColour = &s_fogColour.x;
 	switch (finalBlendType)
 	{
 	case RND_FINALBLEND_ADD:
 	case RND_FINALBLEND_SUBTRACT:
 	case RND_FINALBLEND_ADD_ALPHA:
-		pFogColour = &s_additiveFogColour;
+		pFogColour = s_additiveFogColour;
 		break;
 	case RND_FINALBLEND_MULTIPLY:
-		pFogColour = &s_multiplyFogColour;
+		pFogColour = s_multiplyFogColour;
 		break;
 	}
 
 	TRndDriver::SetVertexShaderConstant(fogCoeffReg, &s_fogCoeffs.x, 0, 1, 1);
-	TRndDriver::SetPixelShaderConstant(fogColReg, &pFogColour->x, 0, 1, 1);
+	TRndDriver::SetPixelShaderConstant(fogColReg, pFogColour, 0, 1, 1);
 }
 
 
