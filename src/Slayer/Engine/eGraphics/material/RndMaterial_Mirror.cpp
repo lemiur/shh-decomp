@@ -1,10 +1,10 @@
 #include "RndMaterial_Mirror.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "RndMaterialShaders_DX9.hpp"
-
-
+#include "../system/RndDriver.hpp"
+#include "RndMaterial.hpp"
 // STUB: SHH 0x110b89a0 ?ProcessVisualHints@TRndMaterial_Mirror@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // DX9 visual-hint payloads and their state setters need typed reconstruction.
-
+#include "../../../Standard/StdMathHomogeneousMatrix.h"
 
 
 
@@ -78,52 +78,52 @@ void TRndMaterial_Mirror::LoadFromArchive(TArchive& archive, bool ignoreTextures
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
+void TRndMaterial_Mirror::Enable() // STUB: SHH 0x110b7ce0 // Frame 0xcc vs 0xc4: the declined SetPixelShaderVPOSToUVScaleConstant reserves 24 bytes here, 16 in retail.
+{
+	const TRndMode mode = TRndDriver::GetRenderMode();
+	float normalMapScale[2];
+	float contrastParams[3];
+	float blurParams[2];
+	const TMatrix4x4* pShaderViewMtx;
 
+	EnableCommon(mode, 0, 1, 211, 94);
 
+	if (mode == RND_MODE_NORMAL && m_pTextures)
+	{
+		s_pLastTexture = m_pTextures[0].GetPtr();
 
+		SetTexture2D(0, m_pTextures[0].GetPtr(), m_pUAddressModes[0], m_pVAddressModes[0]);
+		SetTexture2D(1, m_pTextures[1].GetPtr(), m_pUAddressModes[1], m_pVAddressModes[1]);
 
+		TRndDriver::SetPixelShaderConstant(104, &m_diffuseMultiplier.r, 0, 1, 1);
 
+		normalMapScale[0] = m_normalMapScale;
+		normalMapScale[1] = 0.0f;
+		TRndDriver::SetPixelShaderConstant(105, normalMapScale, 0, 1, 1);
 
+		contrastParams[0] = m_contrastPower;
+		contrastParams[1] = m_contrastScale;
+		contrastParams[2] = m_contrastFresnel;
+		TRndDriver::SetPixelShaderConstant(106, contrastParams, 0, 1, 1);
 
+		blurParams[0] = m_blurScale;
+		blurParams[1] = m_blurFresnel;
+		TRndDriver::SetPixelShaderConstant(107, blurParams, 0, 1, 1);
 
+		TRndDriver::SetPixelShaderVPOSToUVScaleConstant(108, TRndDriver::GetRenderTarget(0)->Height(), TRndDriver::GetRenderTarget(0)->Width(), TRndDriver::GetRenderTarget(0)->Height());
 
-// STUB: SHH 0x110b7ce0 ?Enable@TRndMaterial_Mirror@@UAEXXZ // Needs the DX9 shader-constant and texture-state helpers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pShaderViewMtx = &TRndCameraState::GetShaderViewMatrix();
+		TRndDriver::SetPixelShaderConstant(109, &pShaderViewMtx->rx.x, 0, 1, 3);
+	}
+	else
+	{
+		s_pLastTexture = 0;
+		TRndDriver::DisableTexture(0);
+		TRndDriver::DisableTexture(1);
+		PrepareForShadowMappingRender(mode, 91, 92, 95, 195);
+		SetCommonDepthCoefficients(98);
+	}
+}
 
 
 
