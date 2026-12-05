@@ -89,7 +89,7 @@ struct TTimerManagerPersistent
 
 
 
-void TTimerManagerPersistent::DetectCPUSpeed() // FUNCTION: SHH 0x10c1d140
+inline void TTimerManagerPersistent::DetectCPUSpeed() // FUNCTION: SHH 0x10c1d140
 {
 	LARGE_INTEGER frequency;
 	QueryPerformanceFrequency(&frequency);
@@ -1626,7 +1626,7 @@ float TProfiler::GetRecentMicroseconds() // FUNCTION: SHH 0x10c1c010
 	return elapsed;
 }
 
-// STUB: SHH 0x10c1d020 ?Init@?$TPersistentData@UTTimerManagerPersistent@@@@SA_NXZ // The existing persistent-data template reserves a smaller frame and places the cleanup temporary differently.
+// FUNCTION: SHH 0x10c1d020 ?Init@?$TPersistentData@UTTimerManagerPersistent@@@@SA_NXZ
 // FUNCTION: SHH 0x10c1d280 ?Reset@?$TArray@PAUTTimer@@@@QAEXXZ
 // FUNCTION: SHH 0x10c1d330 ?Add@?$TArray@PAUTTimer@@@@QAEHABQAUTTimer@@@Z
 // FUNCTION: SHH 0x10c1d490 ?Pop@?$TArray@PAUTTimer@@@@QAEPAUTTimer@@XZ
