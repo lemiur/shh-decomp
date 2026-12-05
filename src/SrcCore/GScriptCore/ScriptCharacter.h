@@ -14,7 +14,7 @@
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../GCore/ScriptSystem.h"
 template <class T> struct TArray;
-struct TScrCollision;
+struct TAIEvents; struct TScrCollision;
 struct TScrScript;
 struct ScriptTimer;
 struct TScrWatch
@@ -40,7 +40,7 @@ struct TScrWatch
 	static void Internal_AddWatch(int index, void* pStartAddress, bool& variable, char* pDesc, TArray<TScrWatch>& dList) { dList.Add(TScrWatch(index, type_bool, (char*)&variable - (char*)pStartAddress, pDesc)); }
 	static void Internal_AddWatch(int index, void* pStartAddress, int& variable, char* pDesc, TArray<TScrWatch>& dList) { dList.Add(TScrWatch(index, type_slong, (char*)&variable - (char*)pStartAddress, pDesc)); }
 	static void Internal_AddWatch(int, void*, char*&, char*, TArray<TScrWatch>&);
-	static void Internal_AddWatch(int index, void* pStartAddress, float& variable, char* pDesc, TArray<TScrWatch>& dList);
+	static void Internal_AddWatch(int index, void* pStartAddress, float& variable, char* pDesc, TArray<TScrWatch>& dList) { dList.Add(TScrWatch(index, type_float, (char*)&variable - (char*)pStartAddress, pDesc)); }
 	static void Internal_AddWatch(int, void*, TScrCollision*&, char*, TArray<TScrWatch>&);
 	static void Internal_AddWatch(int, void*, TScrScript*&, char*, TArray<TScrWatch>&);
 	static void Internal_AddWatch(int index, void* pStartAddress, ScriptTimer& variable, char* pDesc, TArray<TScrWatch>& dList) { dList.Add(TScrWatch(index, type_timer, (char*)&variable - (char*)pStartAddress, pDesc)); }
@@ -982,7 +982,7 @@ public:
 	scripting::TScrSequenceInstanceData* GetSequenceData(short index) const { return &m_seqData[index]; } // scriptcharacter.h:288
 	TIDString Weapon_GetName(int idx);
 	TIDString Weapon_TargetGetName(int target, int idx);
-	void InitSequencePoseBlendViewMappers(); void RemapSequence(short seqIndex, const char* names); short GetOverriddenSeqIndex(scripting::TSequence* seqPtr) const; TResource<HavokAnimationAPI::THavokAnimData> FindAnimationByName(const char* name) const; void HandleWound(EAICharClass attackerCharacterClass, TIDString weaponName, unsigned int hitLocation, TIDString damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int powerLevel);
+	void InitSequencePoseBlendViewMappers(); void RemapSequence(short seqIndex, const char* names); short GetOverriddenSeqIndex(scripting::TSequence* seqPtr) const; TResource<HavokAnimationAPI::THavokAnimData> FindAnimationByName(const char* name) const; void HandleWound(EAICharClass attackerCharacterClass, TIDString weaponName, unsigned int hitLocation, TIDString damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int powerLevel); TAIEvents& AI_GetEvents();
 protected:
 	int DefineStickyCapsule(const char* name, float radius, float offset_x, float offset_y, float offset_z, float minTimeToLock, float maxTimeToLock, float minLockDist, float maxLockDist, bool precisionOnly); void DefineStickyHierarchy(const char* name, unsigned int direction, int targetIndex);
 };

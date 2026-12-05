@@ -42,103 +42,97 @@ void char_script_Needler::AddStates() // FUNCTION: SHH 0x109f4720
 	TScriptState_nightmare_death<char_script_Needler>* new_state_nightmare_death = new TScriptState_nightmare_death<char_script_Needler>(this); AddState(new_state_nightmare_death);
 
 }
-void char_script_Needler::InitCollision() // STUB: SHH 0x109f4ab0
+void char_script_Needler::InitCollision() // FUNCTION: SHH 0x109f4ab0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
+	m_capsule_Dbind_leftUpLeg = DefineCollisionCapsule("Dbind_leftUpLeg", 0x8000);
+	m_capsule_Dbind_leftLeg = DefineCollisionCapsule("Dbind_leftLeg", 0x100000);
+	m_capsule_Dbind_leftFoot = DefineCollisionCapsule("Dbind_leftFoot", 0x200100);
+	m_capsule_Dbind_leftBlade = DefineCollisionCapsule("Dbind_leftBlade", 0x400100);
+	m_capsule_Dbind_head = DefineCollisionCapsule("Dbind_head", 0x80);
+	m_capsule_Dbind_rightUpLeg = DefineCollisionCapsule("Dbind_rightUpLeg", 0x8000);
+	m_capsule_Dbind_rightLeg = DefineCollisionCapsule("Dbind_rightLeg", 0x10000);
+	m_capsule_Dbind_rightFoot = DefineCollisionCapsule("Dbind_rightFoot", 0x20100);
+	m_capsule_Dbind_rightBlade = DefineCollisionCapsule("Dbind_rightBlade", 0x40100);
+	m_capsule_Dbind_spine2 = DefineCollisionCapsule("Dbind_spine2", 0xf000);
+	m_capsule_Dbind_leftArm = DefineCollisionCapsule("Dbind_leftArm", 0x20000000);
+	m_capsule_Dbind_leftHand = DefineCollisionCapsule("Dbind_leftHand", 0x40000200);
+	m_capsule_Dbind_rightArm = DefineCollisionCapsule("Dbind_rightArm", 0x2000000);
+	m_capsule_Dbind_rightHand = DefineCollisionCapsule("Dbind_rightHand", 0x4000400);
 
 
 
 
 
-	// statement
-	// statement
-	// statement
-	// statement
 
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
 
 
-	// statement
-
-	// statement
-
-	// statement
 
 
-	// statement
 
-	// statement
+
+
+
 
 
 }
-void char_script_Needler::PreCache() // STUB: SHH 0x109f4c40
+void char_script_Needler::PreCache() // FUNCTION: SHH 0x109f4c40
 {
+	parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_NEEDLER_DUST_12FT"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_NEEDLER_DUST_18FT"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_NEEDLER_DUST_24FT"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_NEEDLER_BODYFALL"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_NEEDLER_IMPACT_CEILING"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_NEEDLER_IMPACT_FLOOR"));
+	c.SoundPreCache("axehead");
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
 
 }
-void char_script_Needler::InitScript() // STUB: SHH 0x109f4e10
+void char_script_Needler::InitScript() // FUNCTION: SHH 0x109f4e10
 {
-	// statement
+	parent::InitScript(); SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
+	c.SoundCache("axehead", -1);
+	c.sfxNDLVocal07 = c.SoundCache("Needler_Vocal7", -1);
+	c.sfxNDLVocal14 = c.SoundCache("Needler_Vocal14", -1);
+	c.sfxNDLVocal16 = c.SoundCache("Needler_Vocal16", -1);
 
-	// statement
-	// statement
-	// statement
+	c.baseGrowingBoundSet = c.GrowingBound_Create(c.CharacterBound_GetRadius() * 0.5, 0.0f, 3, 0.0f);
 
+	if (c.GetCurrentDifficulty() == 1)
+	{
+		c.Health_InitialSetup(135.0f, 135.0f);
+		c.Health_SetCritical(25.0f);
+		c.Stun_Setup(150.0f, 150.0f);
+		c.Stun_SetRegenRate(2.0f);
+	}
+	else
+	{
+		c.Health_InitialSetup(90.0f, 90.0f);
+		c.Health_SetCritical(25.0f);
+		c.Stun_Setup(100.0f, 100.0f);
+		c.Stun_SetRegenRate(1.0f);
+	}
+	c.Stun_SetDamageMultiplier(1.5f);
 
+	c.RemoveCharacterBoundFromWorld();
+	m_onCeilingBoundHandle = c.CreateBoundToOffsetCharacterProxyBoundCylinder(true, 30.0f, TVector(0.0f, -30.0f, -35.0f), TVector(0.0f, -30.0f, 30.0f), TVector::ZERO);
+	m_onGroundBoundHandle = c.CreateBoundToOffsetCharacterProxyBoundCylinder(true, 30.0f, TVector(0.0f, 30.0f, -35.0f), TVector(0.0f, 30.0f, 30.0f), TVector::ZERO);
+	m_onFallingBoundHandle = c.CreateBoundToOffsetCharacterProxyBoundCapsule(true, 15.0f, TVector(15.0f, 30.0f, -10.0f), TVector(15.0f, 30.0f, 10.0f), TVector::ZERO);
+	m_leftBladeBoundHandle = c.CreateBoundToBoneCharacterProxyBoundCapsule(true, 6.0f, TVector(0.0f, 22.0f, 0.0f), TVector(0.0f, -20.0f, 0.0f), TIDStringLiteral("bind_leftBlade"), TVector(0.0f, 32.0f, -5.0f));
+	m_rightBladeBoundHandle = c.CreateBoundToBoneCharacterProxyBoundCapsule(true, 6.0f, TVector(0.0f, 22.0f, 0.0f), TVector(0.0f, -20.0f, 0.0f), TIDStringLiteral("bind_rightBlade"), TVector(0.0f, 32.0f, -5.0f));
+	c.AddBoundToWorld(m_onGroundBoundHandle);
+	c.AddBoundToWorld(m_leftBladeBoundHandle);
+	c.AddBoundToWorld(m_rightBladeBoundHandle);
 
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-	// statement
-	// statement
+	c.iCurrentWatch = 5;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, bIsDeathStateAllowed, "bIsDeathStateAllowed", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, bCylinderIsInverted, "bCylinderIsInverted", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, bInvertedGravityDebug, "bInvertedGravityDebug", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, bIsUsingCeilingNav, "bIsUsingCeilingNav", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rDistanceToCeiling, "rDistanceToCeiling", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, bAllowCeilingBoundToggle, "bAllowCeilingBoundToggle", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
 
 
 
@@ -175,81 +169,89 @@ void char_script_Needler::InitScript() // STUB: SHH 0x109f4e10
 
 
 
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
 
 
-	// statement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 }
 void char_script_Needler::InitInLevel() // FUNCTION: SHH 0x109f57b0
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Needler); }
-
+#include "../../SrcCore/GCore/AIBrain.h"
 void char_script_Needler::StartFX() // FUNCTION: SHH 0x109f57d0
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Needler); }
-
+#include "../GGame_SilentHill/SHV_AIEnumValues.h"
 void char_script_Needler::StopFX() // FUNCTION: SHH 0x109f57f0
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Needler); }
 
 void char_script_Needler::TickScript(float elapsed) // FUNCTION: SHH 0x109f5810
 { parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Needler); }
 
-bool char_script_Needler::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // STUB: SHH 0x109f5840
+bool char_script_Needler::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x109f5840
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Needler); bool pass = true;
+	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun);
+	if (moveCondition & 0x100000)
+		pass &= (Health_GetPoints() <= Health_GetMax() / 2.0);
+	if (moveCondition & 0x200000)
+		pass &= (c.GetCharacterClass(c.stalkTarget) == 1 && c.TargetInFOV(100.0f, 0, false, c.stalkTarget));
+	if (moveCondition & 0x1000000)
+		pass &= (c.tImmuneToShotgunTime > 0);
 
-	// statement
-	// statement
+	return pass;
 
-	// statement
-	// statement
 
-	// statement
-	// statement
-
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
-void char_script_Needler::ExecuteCommonMoves(float elapsed) // STUB: SHH 0x109f5960
+void char_script_Needler::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x109f5960
 {
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_Needler); parent::ExecuteCommonMoves(elapsed);
+	if (!c.bCylinderIsInverted)
+	{
+		if (c.Player_Controlled())
+		{
+			c.AI_Blend(c.gbCommand_WasOn(5, 0, 0, 2) && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 180.0f, 90.0f), sq_idx_NDL_Grab_Attempt, 0, 10, false, 24);
+			c.AI_Blend(c.gbCommand_WasOn(5, 0, 0, 2) && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f), sq_idx_Needler_LegR_Swipe, 0, 10, false, 24);
+			c.AI_Blend(c.gbCommand_WasOn(4, 0, 0, 2) && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f), sq_idx_NDL_HeavyLegAtk_Start, 0, 10, false, 24);
+			c.AI_Blend(c.gbCommand_WasOn(4, 0, 0, 2), sq_idx_Needler_LegL_Stab, 0, 10, false, 24);
+			if (!c.IsInInfoBound(10, 0, 0, 0) && c.rDistanceToCeiling >= 171.0 && c.rDistanceToCeiling <= 400.0)
+				c.AI_Blend(c.gbCommand_WasOn(5, 0, 0, 2), sq_idx_Needler_Ceil_Leap, 0, 10, false, 24);
+		}
+		else
+		{
+			c.AI_Blend(c.gbCommand_WasOn(5, 0, 0, 2) && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, -90.0f, 90.0f), sq_idx_Needler_LegL_AttackL, 0, 10, false, 24);
+			c.AI_Blend(c.gbCommand_WasOn(5, 0, 0, 2) && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 90.0f, 90.0f), sq_idx_Needler_LegR_AttackR, 0, 10, false, 24);
+			if (c.AI_GetBrain().Get_AggressionLevel() > 1)
+				c.AI_Blend(c.gbCommand_WasOn(5, 0, 0, 2) && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 180.0f, 90.0f), sq_idx_NDL_Grab_Attempt, 0, 10, false, 24);
+			c.AI_Blend(c.gbCommand_WasOn(5, 0, 0, 2) && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f), sq_idx_Needler_LegR_Swipe, 0, 10, false, 24);
+			c.AI_Blend(c.gbCommand_WasOn(4, 0, 0, 2) && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f), sq_idx_NDL_HeavyLegAtk_Start, 0, 10, false, 24);
+			c.AI_Blend(c.gbCommand_WasOn(4, 0, 0, 2), sq_idx_Needler_LegL_Stab, 0, 6, false, 24);
+		}
+	}
+	else
+	{
+		c.AI_Blend(c.gbCommand_WasOn(34, 0, 0, 2), sq_idx_Needler_Ceil_Attk, 0, 10, false, 24);
+	}
 
 
-	// statement
 
-	// statement
+
+
+
+
+
+
 
 
 
@@ -260,122 +262,137 @@ bool char_script_Needler::CheckActionPreconditions(EAIActionType action, TAIBrai
 	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
 
 }
-void char_script_Needler::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // STUB: SHH 0x109f61c0
+void char_script_Needler::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x109f61c0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
+	switch (action)
+	{
+	case ACTIONTYPE_INVALID:
+		switch (event) {}
+		break;
+	case ACTIONTYPE_GotoRetreatPosition:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+		case SE_ActionTick:
+			c.bIsNDLRetreating = true;
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), 1.0f, false);
+			break;
+		case SE_ActionEnd:
+			c.bIsNDLRetreating = false;
+			break;
+		}
+		break;
+	case ACTIONTYPE_NeedlerCeilingJump:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+		case SE_ActionTick:
+			c.Nav_JumpToCeiling();
+			if (c.bCylinderIsInverted)
+				c.AI_NotifyActionComplete();
+			break;
+		}
+		break;
+	case ACTIONTYPE_AttackMelee:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_IgnoreQuadrantToAttack(true);
+			break;
+		case SE_ActionTick:
+			if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 8)
+				c.Stalk_UpdateAIInput(Brain);
+			else if (c.bIsUsingCeilingNav)
+			{
+				TVector vToTarget;
+				c.AI_GetFacingToTarget(vToTarget);
+				c.AI_PressMovementWorld(vToTarget, 1.0f, false);
+			}
+			break;
+		}
+		break;
+	default:
+		parent::HandleAction(action, event, timeInAction, elapsedFrame, Brain, interrupted);
+		break;
+	}
+}
+bool char_script_Needler::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x109f6430
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
+	if (ScriptName == TIDStringLiteral("IsNeedler"))
+	{
+		c.IMS_ScriptOverride(true);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("PlayNDLScreamSFX"))
+	{
+		c.SoundPlay(c.sfxNDLVocal07, 1.0f);
+		c.SoundPlay(c.sfxNDLVocal14, 1.0f);
+		c.SoundPlay(c.sfxNDLVocal16, 1.0f);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("NDL_Scr_DieFromCeiling"))
+	{
+		if (!c.GetCurrentState() || c.GetCurrentState()->GetScore() != 12)
+		{
+			c.EnableNormalGravity(true);
+			c.bInvertedGravityDebug = false;
+		}
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("GetCeilingRequirements"))
+	{
+		float* pReqs = (float*)__pOptionalData;
+		pReqs[0] = 400.0f;
+		pReqs[1] = 171.0f;
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("KillOrder"))
+	{
+		c.Rotate_FaceTarget(c.stalkTarget, 2000.0f, 0, 0.0f);
+		c.Blend(sq_idx_NDL_Kill_Start, 0, 10, false);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("LeapForward"))
+	{
+		c.Blend(sq_idx_NDL_LeapF_Start, 0, 10, false);
+		return true;
+	}
+	else
+		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 
 
 
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
 
 
 
-	// statement
-	// statement
-
-	// statement
 
 
 
-	// statement
 
 
 
-	// statement
-
-	// statement
-
-	// statement
 
 
 
-	// statement
-	// statement
-	// statement
 
 
 }
-bool char_script_Needler::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // STUB: SHH 0x109f6430
+void char_script_Needler::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x109f6aa0
 {
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
-}
-void char_script_Needler::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // STUB: SHH 0x109f6aa0
-{
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
+	if (damageType == TIDStringLiteral("Undetermined"))
+	{
+		if (damageType == TIDStringLiteral("Undetermined"))
+			if (c.IsSqCat(_sqcat_block, -1))
+				damageType = TIDStringLiteral("MetalDeflect");
+	}
+	if (!bHandled)
+		parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 
 
 

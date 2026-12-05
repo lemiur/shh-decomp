@@ -806,5 +806,15 @@ extern short sq_idx_Feral_ClawSwipe_StalkLeft;
 extern short sq_idx_Feral_Grapple_Attempt_StalkLeft;
 extern short sq_idx_Feral_ClawSwipe_StalkRight;
 extern short sq_idx_Feral_Grapple_Attempt_StalkRight;
+extern short sq_idx_NDL_Grab_Attempt;
+extern short sq_idx_NDL_HeavyLegAtk_Start;
+extern short sq_idx_Needler_LegL_Stab;
+extern short sq_idx_Needler_LegL_AttackL;
+extern short sq_idx_Needler_LegR_AttackR;
+extern short sq_idx_NDL_Kill_Start;
+extern short sq_idx_NDL_LeapF_Start;
+extern short sq_idx_Nurse_SliceLeft;
+extern short sq_idx_Nurse_SliceLeft_Step;
+extern short sq_idx_Nurse_SliceLeft_Rotate;
 
 #endif
