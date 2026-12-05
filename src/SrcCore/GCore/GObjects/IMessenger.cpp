@@ -1,7 +1,7 @@
 #include "IMessenger.h"
 #include "InstanceManager.h"
 #include "StdDynArray.hpp"
-
+#include "TInstRenderData.h"
 
 
 
@@ -24,6 +24,32 @@ IMessenger::IMessenger() // FUNCTION: SHH 0x10372460
 
 IMessenger::~IMessenger() // FUNCTION: SHH 0x10372530
 {
+}
+
+void IMessenger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x103725c0
+{
+	Parent::SlayEd_QueryDrawInfo(dList);
+	m_dMessageTags.Clear();
+	for (int i = m_dReceivers.Length() - 1; i >= 0; i--)
+	{
+		IObject* pObject = m_dReceivers[i];
+		if (!pObject)
+		{
+			m_dReceivers.Remove(i);
+			continue;
+		}
+		dList.Add(new TInstRenderDataLink(this, pObject, TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+		TArray<TString> dMessages;
+		pObject->QueryMessages(dMessages);
+		for (int n = 0; n < dMessages.Length(); n++)
+		{
+			if (!m_dMessageTags.Contains(dMessages[n]))
+				m_dMessageTags.Add(dMessages.At(n));
+		}
+	}
+	if (m_dMessageTags.IsEmpty())
+		m_dMessageTags.Add("None");
+	dList.Add(new TInstRenderDataSprite("messenger", 32.0f));
 }
 
 
@@ -155,9 +181,6 @@ void IMessenger::UnTrigger() // FUNCTION: SHH 0x10372c90
 		}
 	}
 }
-
-// STUB: SHH 0x103725c0 (no PDB evidence: ?SlayEd_QueryDrawInfo@IMessenger@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z)
-
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x103731b0 ??_GIMessenger@@UAEPAXI@Z

@@ -4,9 +4,8 @@
 #include "../../../Slayer/Engine/eGraphics/particles/FXStripInstance.h"
 #include "../../../Slayer/Engine/eGraphics/particles/FXStripTemplate.h"
 #include "GO.h"
+#include "TFXStripTracer.h"
 // include: c:\slayer\pc\slayer\stdglobal
-
-
 
 
 
@@ -57,24 +56,25 @@ void IStripFX::Object_Remove() // FUNCTION: SHH 0x1073b3f0
 
 
 
-void IStripFX::DumpData() // STUB: SHH 0x1073b420 // Needs the strip instance release and resource ownership checks.
+void IStripFX::DumpData() // FUNCTION: SHH 0x1073b420
 {
-	// Needs the strip instance release and resource ownership checks.
-
-
+	if (m_pTemplate.IsPtrValid())
+		m_pTemplate.Free(false);
+	delete m_pInstance;
+	m_pInstance = 0;
 }
 
 
 
-bool IStripFX::Init() // STUB: SHH 0x1073b4c0 // Needs the FX strip template instantiation and transform setup.
+bool IStripFX::Init() // FUNCTION: SHH 0x1073b4c0
 {
-	// Needs the FX strip template instantiation and transform setup.
-	return false;
+	if (!Parent::Init())
+		return false;
 
+	ASSERTMSG(m_pTemplate.IsPtrValid(), TString("Template was not set before calling IStripFX::Init"));
+	ASSERTMSG(m_pInstance, TString("Template was not set before calling IStripFX::Init"));
 
-
-
-
+	return m_pInstance->Init(reinterpret_cast<TResource<TFXTemplate>&>(m_pTemplate));
 }
 
 
@@ -178,18 +178,16 @@ IStripFX* IStripFX::SpawnCustom(TResource<TFXStripTemplate>& pTemplate, TFXStrip
 	return 0;
 }
 
-
-
-void IStripFX::MoveToNewPositions(const TVector& startPos, const TVector& endPos) // STUB: SHH 0x1073b8f0 // Needs the strip resource ownership, tick policy, or instance spawn path.
+void IStripFX::MoveToNewPositions(const TVector& startPos, const TVector& endPos) // FUNCTION: SHH 0x1073b8f0
 {
+	TFXStripTracer* pTracer = rtti_cast<TFXStripTracer>(m_pInstance);
+	ASSERT(pTracer); if (!pTracer) return;
 
+	ASSERT(pTracer->m_tracerProps.IsPtrValid()); if (!pTracer->m_tracerProps.IsPtrValid()) return;
 
-
-
-
-
-
-
+	pTracer->m_tracerProps->m_startPos = startPos;
+	pTracer->m_tracerProps->m_endPos = endPos;
+	pTracer->Reset();
 }
 
 
@@ -205,4 +203,4 @@ template TFXStripTemplate* TResource<TFXStripTemplate>::operator->();
 
 // FUNCTION: SHH 0x1073be80 ?Free@?$TResource@UTFXStripTemplate@@@@QAE_N_N@Z
 template bool TResource<TFXStripTemplate>::Free(bool);
-// STUB: SHH 0x1073c120 ??$rtti_cast@UTFXStripTracer@@@@YAPAUTFXStripTracer@@PAUTRTTI@@@Z // Needs the strip resource ownership, tick policy, or instance spawn path.
+// FUNCTION: SHH 0x1073c120 ??$rtti_cast@UTFXStripTracer@@@@YAPAUTFXStripTracer@@PAUTRTTI@@@Z

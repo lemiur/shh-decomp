@@ -3,11 +3,11 @@
 #include "IMaterialBlendControl.h"
 #include "TInstRenderData.h"
 #include "StdDynArray.hpp"
+#include "../../GMesh/GMMesh.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 
 INSTANCE_IMPLEMENT(IMorphObject, IAnimatedMesh) // FUNCTION: SHH 0x102affa0 // FUNCTION: SHH 0x102affb0 // FUNCTION: SHH 0x102affc0 // FUNCTION: SHH 0x102affd0 // FUNCTION: SHH 0x102affe0
-
-
-
 
 
 
@@ -63,20 +63,20 @@ void IMorphObject::Prop_Serialize() // FUNCTION: SHH 0x102b02a0
 
 
 
-bool IMorphObject::Init() // STUB: SHH 0x102b0380
+bool IMorphObject::Init() // FUNCTION: SHH 0x102b0380
 {
 	if (!Parent::Init())
 		return false;
 
-	// Allocation and creation of the morphed mesh require the complete TGMMesh declaration.
-
-
-
-
-
+	m_pMorphedMesh = new TGMMesh();
+	if (!m_pMorphedMesh->Load(m_MorphedMeshSpec))
+	{
+		delete m_pMorphedMesh;
+		m_pMorphedMesh = NULL;
+		Warning(WARNING_LevelDesign, TString("IMorphObject %s does not have a MorphedMesh.", *m_instanceName.ToString()));
+	}
 
 	return true;
-
 }
 
 
@@ -117,19 +117,16 @@ void IMorphObject::UnTrigger() // FUNCTION: SHH 0x102b05e0
 
 
 
-void IMorphObject::Event_OnEnd() // STUB: SHH 0x102b0650
+void IMorphObject::Event_OnEnd() // FUNCTION: SHH 0x102b0650
 {
-	// Requires the GMMesh and renderer declarations for transferring render-list entries.
-
-
-
-
-
-
-
-
-
-
+	if (!m_pMorphedMesh)
+		return;
+	if (m_pMesh && m_pMesh->m_pModel.IsPtrValid())
+		m_pMesh->m_pModel->SetVisible(false);
+	TGMMesh* pTemp = m_pMesh;
+	m_pMesh = m_pMorphedMesh;
+	m_pMorphedMesh = pTemp;
+	m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
 }
 
 

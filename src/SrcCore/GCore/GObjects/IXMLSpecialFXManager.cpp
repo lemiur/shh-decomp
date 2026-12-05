@@ -4,7 +4,7 @@
 #include "TInstRenderData.h"
 #include "StdMem_Track.h"
 #include "StdDynArray.hpp"
-
+#include "XMLSpecialFXManager.h"
 
 
 
@@ -39,53 +39,53 @@ void IXMLSpecialFXTrigger::Prop_Serialize() // FUNCTION: SHH 0x1073c5b0
 }
 
 
-void IXMLSpecialFXTrigger::Trigger() // STUB: SHH 0x1073c6f0 // Needs the XML effect activation and warnings.
+void IXMLSpecialFXTrigger::Trigger() // FUNCTION: SHH 0x1073c6f0
 {
-	// Needs the XML effect activation and warnings.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Parent::Trigger();
+	for (int i = 0; i < 4; i++)
+	{
+		if (m_xmlEffectName[i].Length())
+		{
+			int colonPos = m_xmlEffectName[i].InStr(":");
+			if (colonPos == -1)
+				continue;
+			char buf[256];
+			StrCpy(buf, *m_xmlEffectName[i]);
+			buf[colonPos] = '\0';
+			static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SetTriggerableEffect(buf, &buf[colonPos + 1], 2);
+		}
+	}
 }
 
 
-void IXMLSpecialFXTrigger::UnTrigger() // STUB: SHH 0x1073c810 // Needs the XML effect removal and warnings.
+
+
+
+
+
+void IXMLSpecialFXTrigger::UnTrigger() // FUNCTION: SHH 0x1073c810
 {
-	// Needs the XML effect removal and warnings.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Parent::UnTrigger();
+	for (int i = 0; i < 4; i++)
+	{
+		if (m_xmlEffectName[i].Length())
+		{
+			int colonPos = m_xmlEffectName[i].InStr(":");
+			if (colonPos == -1)
+				continue;
+			char buf[256];
+			StrCpy(buf, *m_xmlEffectName[i]);
+			buf[colonPos] = '\0';
+			static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->ResetTriggerableEffect(buf, false);
+		}
+	}
 }
+
+
+
+
+
+
 
 
 void IXMLSpecialFXTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& list) // FUNCTION: SHH 0x1073c930
