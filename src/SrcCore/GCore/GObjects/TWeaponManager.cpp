@@ -6,18 +6,18 @@
 #include "StdAssert.h"
 // GLOBAL: SHH 0x11a9845c
 TWeaponManager* TWeaponManager::m_instance;
-
-
-
-
-
-
-
-
-
-
-
-
+#include "StdSimple.h"
+#include "StdMemory.h"
+#include "StdFileName.h"
+#include "StdIDString.hpp"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "XMLDataLoader.hpp"
+#include "GO.h"
+#include "WpnComMelee.h"
+#include "../gameexec.h"
+#include "../GameMapManager.h"
 
 
 
@@ -64,27 +64,27 @@ void TWeaponManager::DeleteInstance() // FUNCTION: SHH 0x1044f000
 	}
 }
 
+void TWeaponManager::PreCache() // FUNCTION: SHH 0x1044f060
+{
+	TFileName XMLFile("gameinfo\\weapons\\_PickupLoadRules.xml", LOWERCASE);
+
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(XMLFile, RESOURCETYPE_BINARY_XML))
+		IStandard->base.pIF->pRes->PreCache(XMLFile, RESOURCETYPE_BINARY_XML, 0);
+	else
+		IStandard->base.pIF->pRes->PreCache(XMLFile, RESOURCETYPE_XML, 0);
+
+	TString mapName;
+	TGO::Map_QueryName(mapName);
+	m_WeaponsFoundInDirScan.Clear();
+	FindWeaponsToLoad(mapName.GetBufPtr(), m_WeaponsFoundInDirScan);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < m_WeaponsFoundInDirScan.Length(); i++)
+	{
+		m_WeaponsFoundInDirScan.At(i).Path_StripExt();
+		IWeapon::PreCache(m_WeaponsFoundInDirScan.At(i));
+	}
+}
 
 
 void TWeaponManager::PreCache(const char* weaponName) // FUNCTION: SHH 0x1044f1c0
@@ -108,40 +108,40 @@ void TWeaponManager::CleanupSingleton() // FUNCTION: SHH 0x1044f1f0
 	m_CreatedWeapons.Reset();
 }
 
+bool TWeaponManager::Init() // STUB: SHH 0x1044f220
+{
+	Mem_PushCategory("Weapon Manager", MEMORYGROUP_PROGRAMMING);
+
+	if (TGO::RunningEditor())
+		return true;
+
+	m_CurrentLevelWeapons.Clear();
+
+	m_CreatedWeapons.Clear();
+
+
+	TString mapName;
+	gGame->m_pManager_Map->Query_Name(mapName);
+	if (m_WeaponsFoundInDirScan.IsEmpty())
+		FindWeaponsToLoad(mapName.GetBufPtr(), m_WeaponsFoundInDirScan);
+
+	if (!m_WeaponsFoundInDirScan.IsEmpty())
+	{
+		for (int i = 0; i < m_WeaponsFoundInDirScan.Length(); i++)
+		{
+			m_WeaponsFoundInDirScan.At(i).Path_StripExt();
+
+			AddWeapon(*m_WeaponsFoundInDirScan.At(i), -1);
+		}
+	}
 
 
 
+	TWeaponComponentMelee::s_bUseOldCollisionMethod = false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PopCategory("Weapon Manager");
+	return true;
+}
 
 
 
@@ -228,6 +228,25 @@ bool TWeaponManager::IsWeaponLoaded(const TString& WeaponName) // FUNCTION: SHH 
 
 
 
+IWeapon* TWeaponManager::GetWeaponClone(int idx) // FUNCTION: SHH 0x1044f910
+{
+
+	if (idx < 0 || idx >= m_CurrentLevelWeapons.Length())
+	{
+		Warning(WARNING_Programming, TString("Idx OUT OF RANGE in TWeaponManager"));
+		return NULL;
+	}
+
+
+	IWeapon* pWeapon = rtti_cast<IWeapon>(TGO::Object_SpawnBegin(IWeapon::GetClassScriptDef()));
+	pWeapon->m_fileName = m_CurrentLevelWeapons.At(idx).m_fileName;
+	pWeapon->SetPickupID(idx);
+
+
+	if (!TGO::Object_SpawnEnd(pWeapon, NULL, m4Identity, true))
+	{
+		return NULL;
+	}
 
 
 
@@ -235,29 +254,10 @@ bool TWeaponManager::IsWeaponLoaded(const TString& WeaponName) // FUNCTION: SHH 
 
 
 
+	m_CreatedWeapons.Add(pWeapon->GetID());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pWeapon;
+}
 
 
 int TWeaponManager::GetWeaponEquipType(int idx) // FUNCTION: SHH 0x1044fa80
@@ -275,33 +275,33 @@ int TWeaponManager::GetWeaponEquipType(int idx) // FUNCTION: SHH 0x1044fa80
 
 
 
+int TWeaponManager::GetWeaponIDAdd(const char* weaponName) // STUB: SHH 0x1044fad0
+{
+
+	if (StrLen(weaponName) == 0)
+	{
+		Warning(WARNING_Programming, TString("There was no name for the weapon ID lookup"));
+		return -1;
+	}
 
 
+	TString wpnName(weaponName);
+	wpnName.ToLower();
+
+	for (int i = 0; i < m_CurrentLevelWeapons.Length(); i++)
+	{
+		if (wpnName == m_CurrentLevelWeapons.At(i).m_name)
+			return i;
+	}
 
 
+	int id = AddWeapon(wpnName.GetBufPtr(), -1);
+	if (id == -1)
 
+		Log(TString("Couldn't find %s weapon. Weapon doesn't Exist?", wpnName.GetBufPtr()));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return id;
+}
 
 TString TWeaponManager::GetWeaponName(int idx) // FUNCTION: SHH 0x1044fd20
 {
@@ -311,54 +311,54 @@ TString TWeaponManager::GetWeaponName(int idx) // FUNCTION: SHH 0x1044fd20
 	return unk1;
 }
 
+TIDString TWeaponManager::GetWeaponNameTIDString(int idx) // FUNCTION: SHH 0x1044fdc0
+{
+	TIDString unk1;
+	if (idx > -1 && idx < m_CurrentLevelWeapons.Length())
+		unk1 = TIDStringLiteral(m_CurrentLevelWeapons.At(idx).m_name.GetBufPtr());
+	return unk1;
+}
+
+int TWeaponManager::GetWeaponID(const char* weaponName) // STUB: SHH 0x1044fea0
+{
+
+	if (StrLen(weaponName) == 0)
+	{
+		Warning(WARNING_Programming, TString("There was no name for the weapon ID lookup"));
+		return -1;
+	}
 
 
+	TString wpnName(weaponName);
+	wpnName.ToLower();
+	for (int i = 0; i < m_CurrentLevelWeapons.Length(); i++)
+	{
+		if (wpnName == m_CurrentLevelWeapons.At(i).m_name)
+			return i;
+	}
 
 
+	return -1;
+}
+
+int TWeaponManager::GetWeaponID(const TIDString& weaponName) // STUB: SHH 0x10450050
+{
+
+	if (weaponName.IsEmpty())
+	{
+		Warning(WARNING_Programming, TString("There was no name for the weapon ID lookup"));
+		return -1;
+	}
 
 
+	for (int i = 0; i < m_CurrentLevelWeapons.Length(); i++)
+	{
+		if (weaponName == TIDString(m_CurrentLevelWeapons.At(i).m_name))
+			return i;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return -1;
+}
 
 
 
@@ -393,39 +393,205 @@ inline void TPickupLoadRules::XML_Serialize(TXMLPropertyFormatter& f)
 
 
 
+void TWeaponManager::FindWeaponsToLoad(const char* szLevelName, TArray<TString>& weapons) // FUNCTION: SHH 0x10450230
+{
+	TFileName fileName("gameinfo\\weapons\\_PickupLoadRules.xml", LOWERCASE);
+	TPickupLoadRules loadRules;
+	TXMLDataLoader::XML_Deserialize("LoadRules", loadRules, fileName, true);
+
+	for (unsigned int i = 0; i < loadRules.dLevelPickups.Length(); i++)
+	{
+		TPickupLoadRules::TLevelPickups& levelPickups = loadRules.dLevelPickups.At(i);
+
+		if (!szLevelName || StrICmp(szLevelName, levelPickups.levelName.GetBufPtr()) == 0 || StrICmp("Global", levelPickups.levelName.GetBufPtr()) == 0)
+		{
+			weapons.Add(levelPickups.dPickupFilenames);
+		}
+		else
+		{
 
 
+			TFileName mapFilename;
+
+			if (IStandard->base.pIF->pRes->QueryPath(szLevelName, RESOURCETYPE_SLAYEDSCENE, mapFilename) && StrIStr(mapFilename.GetFullFilePath(), "test_levels"))
+				weapons.Add(levelPickups.dPickupFilenames);
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
 int TWeaponManager::GetNumWeapons() const // FUNCTION: SHH 0x104503e0
 {
 	return m_CurrentLevelWeapons.Length();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TArray<TString>& TWeaponManager::GetAllWeaponsList() // FUNCTION: SHH 0x10450ac0
+{
+	if (m_WeaponsFoundInDirScan.IsEmpty())
+	{
+		TString mapName;
+		TGO::Map_QueryName(mapName);
+		FindWeaponsToLoad(mapName.GetBufPtr(), m_WeaponsFoundInDirScan);
+		if (m_WeaponsFoundInDirScan.IsEmpty())
+			m_WeaponsFoundInDirScan.Add(TString("None"));
+	}
+	return m_WeaponsFoundInDirScan;
 }
 
 // FUNCTION: SHH 0x10451cd0 ?Reset@?$TArray@UTWeaponAnimationData@@@@QAEXXZ
