@@ -284,8 +284,8 @@ public:
 	static void Execute(unsigned short idx, bool clearWhenDone); // rndscene.cpp:611
 	static TRndSceneList* GetSceneList(unsigned int group); // rndscene.h:456
 	static TRndAgent* GetAgent(unsigned int group); // rndscene.h:473
-	static void DisableAllActiveLists(); // rndscene.h:479
-	static void RestoreAllActiveLists(); // rndscene.h:487
+	static void DisableAllActiveLists() { for (unsigned short i = 0; i < m_numActiveLists; i++) SetActive(i, false); } // rndscene.h:479
+	static void RestoreAllActiveLists() { for (unsigned short i = 0; i < m_numActiveLists; i++) SetActive(i, m_agentInput[i].m_bPreviousEnabled); } // rndscene.h:487
 	static void SetActive(unsigned short group, bool bIsActive); // rndscene.h:495
 	static void SetDepthClearActive(unsigned short, bool);
 	static void SetThreadOwnership(unsigned short group); // rndscene.cpp:685

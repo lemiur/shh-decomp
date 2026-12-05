@@ -987,45 +987,45 @@ bool TGame::AddSingletonsToInstanceContainer(TScriptDef* pScriptDef, int depth, 
 
 
 
+void TGame::TestLoadAllStreamGroups() // STUB: SHH 0x101bf810
+{
 
 
 
 
+	if (!IStandard->base.pIF->pStaticParams || !IStandard->base.pIF->pStaticParams->enableStreaming || IStandard->base.pIF->pStaticParams->emulateStreaming == true)
+		return;
 
 
 
+	Log("--- Test loading stream groups ---");
+	TRndScene::DisableAllActiveLists();
+	int numStreamGroups = IStandard->base.pIF->pStreamMgr->GetNumStreamGroups();
 
+	while (numStreamGroups--)
+	{
 
+		Log(*TString(" %s", IStandard->base.pIF->pStreamMgr->GetStreamGroupNameFromIndex(numStreamGroups)));
 
+		IStandard->base.pIF->pStreamMgr->LoadStreamGroup(numStreamGroups);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		float elapsedTime = 0.04f;
+		unsigned int flags = 0;
+		while (!IStandard->base.pIF->pStreamMgr->IsStreamGroupLoaded(numStreamGroups))
+		{
+			IStandard->base.pIF->pStreamMgr->Update(elapsedTime, flags);
+			PumpRendererForSynch(1);
+		}
+		IStandard->base.pIF->pStreamMgr->UnloadStreamGroup(numStreamGroups);
+		while (!IStandard->base.pIF->pStreamMgr->IsStreamGroupUnloaded(numStreamGroups))
+		{
+			IStandard->base.pIF->pStreamMgr->Update(elapsedTime, flags);
+			PumpRendererForSynch(1);
+		}
+	}
+	TRndScene::RestoreAllActiveLists();
+	Log("---- Test complete ---");
+}
 
 // TGame::StartInitialStreamGroupLoading
 void TGame::StartInitialStreamGroupLoading() // FUNCTION: SHH 0x101bfa90
@@ -6325,3 +6325,5 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSpecialFXXMLPreCa
 // FUNCTION: SHH 0x101de000 ?GetSingleton@TScriptBindSystem@@SAPAU1@XZ
 // FUNCTION: SHH 0x101de0b0 ??1TScriptBindList@@QAE@XZ
 // FUNCTION: SHH 0x115bde70 ??__FsgSingleton@?1??GetSingleton@TScriptBindSystem@@SAPAU1@XZ@YAXXZ
+// STUB: SHH 0x101ddf50 ?DisableAllActiveLists@TRndScene@@SAXXZ
+// STUB: SHH 0x101ddfa0 ?RestoreAllActiveLists@TRndScene@@SAXXZ
