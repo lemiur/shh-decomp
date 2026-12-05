@@ -11,13 +11,10 @@
 TArray<const char*> g_FontNameMessages;
 #include "TInstRenderData.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+// include: c:\slayer\PC
 #include "GO.h"
 #include "../../GMesh/GMAttachment.h"
 #include "StdTimer.h"
-// include: c:\slayer\PC
-
-
-
 
 
 INSTANCE_IMPLEMENT(ICustomTextManager, IEntity) // FUNCTION: SHH 0x10284970 // FUNCTION: SHH 0x10284980 // FUNCTION: SHH 0x10284990 // FUNCTION: SHH 0x102849a0 // FUNCTION: SHH 0x102849b0
