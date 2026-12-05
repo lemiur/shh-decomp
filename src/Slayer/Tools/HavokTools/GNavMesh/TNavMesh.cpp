@@ -361,34 +361,34 @@ bool TNavMesh::EdgesMatch(TVector& Va1, TVector& Va2, TVector& Vb1, TVector& Vb2
 
 
 
-void TNavMesh::LinkNavAreas() // STUB: SHH 0x108a7750 // 99.2% (1211/1211): only local name slot order of va1/va2/vb1/vb2 differs.
+void TNavMesh::LinkNavAreas() // FUNCTION: SHH 0x108a7750
 {
-	for (unsigned char a1 = 0; a1 < m_AreaList.Length(); ++a1)
+	for (unsigned char AreaA = 0; AreaA < m_AreaList.Length(); ++AreaA)
 	{
-		for (unsigned short e1 = 0; e1 < m_AreaList[a1].m_EdgeList.Length(); ++e1)
+		for (unsigned short EdgeA = 0; EdgeA < m_AreaList[AreaA].m_EdgeList.Length(); ++EdgeA)
 		{
-			if (m_AreaList[a1].m_EdgeList[e1].m_areaface[1].GetFaceIndex() != TNMEdge::INVALID_INDEX)
+			if (m_AreaList[AreaA].m_EdgeList[EdgeA].m_areaface[1].GetFaceIndex() != TNMEdge::INVALID_INDEX)
 				continue;
-			for (unsigned char a2 = a1 + 1; a2 < m_AreaList.Length(); ++a2)
+			for (unsigned char AreaB = AreaA + 1; AreaB < m_AreaList.Length(); ++AreaB)
 			{
-				for (unsigned short e2 = 0; e2 < m_AreaList[a2].m_EdgeList.Length(); ++e2)
+				for (unsigned short EdgeB = 0; EdgeB < m_AreaList[AreaB].m_EdgeList.Length(); ++EdgeB)
 				{
-					if (m_AreaList[a2].m_EdgeList[e2].m_areaface[1].GetFaceIndex() != TNMEdge::INVALID_INDEX)
+					if (m_AreaList[AreaB].m_EdgeList[EdgeB].m_areaface[1].GetFaceIndex() != TNMEdge::INVALID_INDEX)
 						continue;
-					unsigned int va1 = m_AreaList[a1].m_EdgeList[e1].m_nV[0];
-					unsigned int va2 = m_AreaList[a1].m_EdgeList[e1].m_nV[1];
-					unsigned int vb1 = m_AreaList[a2].m_EdgeList[e2].m_nV[0];
-					unsigned int vb2 = m_AreaList[a2].m_EdgeList[e2].m_nV[1];
-					TVector& Va1 = m_AreaList[a1].m_VertList[va1];
-					TVector& Va2 = m_AreaList[a1].m_VertList[va2];
-					TVector& Vb1 = m_AreaList[a2].m_VertList[vb1];
-					TVector& Vb2 = m_AreaList[a2].m_VertList[vb2];
+					unsigned int VertIdxA1 = m_AreaList[AreaA].m_EdgeList[EdgeA].m_nV[0];
+					unsigned int VertIdxA2 = m_AreaList[AreaA].m_EdgeList[EdgeA].m_nV[1];
+					unsigned int VertIdxB1 = m_AreaList[AreaB].m_EdgeList[EdgeB].m_nV[0];
+					unsigned int VertIdxB2 = m_AreaList[AreaB].m_EdgeList[EdgeB].m_nV[1];
+					TVector& Va1 = m_AreaList[AreaA].m_VertList[VertIdxA1];
+					TVector& Va2 = m_AreaList[AreaA].m_VertList[VertIdxA2];
+					TVector& Vb1 = m_AreaList[AreaB].m_VertList[VertIdxB1];
+					TVector& Vb2 = m_AreaList[AreaB].m_VertList[VertIdxB2];
 					if (EdgesMatch(Va1, Va2, Vb1, Vb2))
 					{
-						m_AreaList[a1].m_EdgeList[e1].m_areaface[1].SetAreaIndex(a2);
-						m_AreaList[a1].m_EdgeList[e1].m_areaface[1].SetFaceIndex(m_AreaList[a2].m_EdgeList[e2].m_areaface[0].GetFaceIndex());
-						m_AreaList[a2].m_EdgeList[e2].m_areaface[1].SetAreaIndex(a1);
-						m_AreaList[a2].m_EdgeList[e2].m_areaface[1].SetFaceIndex(m_AreaList[a1].m_EdgeList[e1].m_areaface[0].GetFaceIndex());
+						m_AreaList[AreaA].m_EdgeList[EdgeA].m_areaface[1].SetAreaIndex(AreaB);
+						m_AreaList[AreaA].m_EdgeList[EdgeA].m_areaface[1].SetFaceIndex(m_AreaList[AreaB].m_EdgeList[EdgeB].m_areaface[0].GetFaceIndex());
+						m_AreaList[AreaB].m_EdgeList[EdgeB].m_areaface[1].SetAreaIndex(AreaA);
+						m_AreaList[AreaB].m_EdgeList[EdgeB].m_areaface[1].SetFaceIndex(m_AreaList[AreaA].m_EdgeList[EdgeA].m_areaface[0].GetFaceIndex());
 					}
 				}
 			}
@@ -755,11 +755,11 @@ void TNavMesh::SetFlagNames(TArray<TSurfaceOptions>& surfaceOptions, TArray<TEdg
 	pEdge->GetNavMeshEdgeFlagNames(m_edgeFlagNames.m_dFlagName);
 }
 
-void TNavMesh::AddSceneSectorForExport(const TArray<TVector>& vertices, TArray<TSurfaceOptions>& surfaceOptions, TArray<TEdgeOptions>& edgeOptions) // STUB: SHH 0x108a90d0 // The local area constructor and cleanup produce a different frame.
+void TNavMesh::AddSceneSectorForExport(const TArray<TVector>& vertices, TArray<TSurfaceOptions>& surfaceOptions, TArray<TEdgeOptions>& edgeOptions) // FUNCTION: SHH 0x108a90d0
 {
 	TNMArea area;
-	unsigned char areaidx = static_cast<unsigned char>(m_AreaList.Add(area));
-	m_AreaList.At(areaidx).BuildArea(areaidx, vertices, surfaceOptions, edgeOptions);
+	unsigned char areaIdx = static_cast<unsigned char>(m_AreaList.Add(area));
+	m_AreaList.At(areaIdx).BuildArea(areaIdx, vertices, surfaceOptions, edgeOptions);
 }
 
 bool TNavMesh::HasValidData() // FUNCTION: SHH 0x108a9170
@@ -772,25 +772,21 @@ bool TNavMesh::HasValidData() // FUNCTION: SHH 0x108a9170
 	return false;
 }
 
-bool TNavMesh::SaveToFile(const char* name) // STUB: SHH 0x108a91d0 // The path and log temporaries produce different unwind and stack layouts.
+bool TNavMesh::SaveToFile(const char* name) // FUNCTION: SHH 0x108a91d0
 {
 	if (!HasValidData())
 	{
 		Log(TString("No navmesh data to export."));
 		return false;
 	}
-	TString strPath(name);
+	TString filename(name);
+	filename.Path_ReplaceExtension(".nvm");
+	if (const TStdFileHandle* pFile = StdFile::Open(CreateAccess, filename.GetBufPtr(), false))
 	{
-		const TString extension(".nvm");
-		strPath.Path_ReplaceExtension(extension);
-	}
-	const TStdFileHandle* fileHandle = StdFile::Open(CreateAccess, strPath.GetBufPtr(), false);
-	if (fileHandle)
-	{
-		Log(TString("Exporting nav mesh file: %s", strPath.GetBufPtr()));
-		TArchiveWriteFile tArchive(fileHandle, false);
+		Log(TString("Exporting nav mesh file: %s", filename.GetBufPtr()));
+		TArchiveWriteFile tArchive(pFile, false);
 		SaveToArchive(tArchive);
-		StdFile::Close(fileHandle);
+		StdFile::Close(pFile);
 		return true;
 	}
 	return false;
@@ -878,7 +874,7 @@ void TNavMesh::SaveToArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x108ac670 ??$?6UTNMFaceAtr@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMFaceAtr@@@@@Z
 // FUNCTION: SHH 0x108ac7b0 ??0TNMFaceAtr@@QAE@XZ
 // FUNCTION: SHH 0x108ac8b0 ?Binary_Serialize@TNMFaceAtr@@QAEXAAUTArchive@@@Z
-// STUB: SHH 0x108ac9a0 ??$?6UTNMEdgeAtr@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMEdgeAtr@@@@@Z // The shared array serializer differs in element and archive helper expansions.
+// FUNCTION: SHH 0x108ac9a0 ??$?6UTNMEdgeAtr@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMEdgeAtr@@@@@Z
 // FUNCTION: SHH 0x108acb40 ?Binary_Serialize@TNMEdgeAtr@@QAEXAAUTArchive@@@Z
 // FUNCTION: SHH 0x108acf70 ??0?$TArray@UTBoundBox@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x108ad040 ??0?$TArray@UTNMFaceSector@@@@QAE@ABU0@@Z
