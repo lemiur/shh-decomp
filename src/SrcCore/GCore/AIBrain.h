@@ -363,21 +363,21 @@ public:
 	float Get_TargetChangeTime() const { return m_fTargetChangeTime; }
 	void Set_TargetChangeTime(float fTargetChangeTime) { m_fTargetChangeTime = fTargetChangeTime; }
 	void Set_ShotsFiredAtTarget(unsigned int nFired) { m_nShotsFiredAtTarget = nFired; }
+	void Set_MovementDir(const TVector& vDir) { m_vMoveDir = vDir; }
+	float Get_TargetVisibilityConfidence() const { return m_fTargetVisibilityConfidence; }
+	float Get_TargetAudibilityConfidence() const { return m_fTargetAudibilityConfidence; }
+	void Set_TargetTrackFlags(unsigned int dwTargetTrackFlags) { m_dwTargetTrackFlags = dwTargetTrackFlags; }
+	void Set_TargetLostPosition(const TVector& vLostPos) { m_vTargetLostPos = vLostPos; }
+	void Set_TargetLostTime(float fLostTime) { m_fTargetLostTime = fLostTime; }
+	void Set_LastTimeAttacked(float fTime) { m_fLastTimeAttacked = fTime; }
+	unsigned int Get_Leader() const { return m_hLeader; }
+	void Set_LastTimeSuppressed(float fTime) { m_fLastTimeSuppressed = fTime; }
+	void Set_TargetInContainmentRegion(bool bInRegion) { m_bTargetInContainmentRegion = bInRegion; }
+	float Get_ElapsedTargetAimingAtMe() const { return m_fElapsedTargetAimingAtMe; }
+	void Set_ElapsedTargetAimingAtMe(float fElapased) { m_fElapsedTargetAimingAtMe = fElapased; }
+	EAIAttackQuadrant Get_PreferredStalkQuadrant() const { return m_ePreferredQuadrant; }
+	bool Get_IgnoreQuadrantToAttack() const { return m_bIgnoreAttackQuadrant; }
 }; // sizeof 0x2C0
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

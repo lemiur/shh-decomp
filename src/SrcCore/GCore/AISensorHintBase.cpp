@@ -2,10 +2,10 @@
 #include "StdDynArray.hpp"
 #include "StdDynArray.hpp"
 #include "IAIHint.h"
-
-
-
-
+#include "GObjects/AI.h"
+#include "AIWorkingMemory.h"
+#include "AIDatabase.h"
+#include "AITools.h"
 
 
 
@@ -71,49 +71,49 @@ void TAISensorHintBase::Save() // FUNCTION: SHH 0x10690870
 
 
 
-bool TAISensorHintBase::UpdateSensor() // STUB: SHH 0x10690890
+bool TAISensorHintBase::UpdateSensor() // FUNCTION: SHH 0x10690890
 {
-	// Recover the update calls and state transitions.
+	if (!Parent::UpdateSensor())
+	{
+		return false;
+	}
 
+	// Forget the hints of this type; the valid ones are remembered again below.
+
+	TAIWMFact hintFact;
+	hintFact.SetFactType(FACT_Hint, 1.0f);
+	hintFact.SetHintType(m_pSensorRecord->eHintType, 1.0f);
+	m_pAI->GetWorkingMemory()->ClearWMFacts(hintFact);
+
+	TAIHintValidatorStruct validator;
+
+
+
+
+	if (!SetupValidator(validator))
+	{
+		return false;
+	}
+
+
+
+	m_dHints.Clear();
+	TAITools::FindHints(m_pAI, m_pSensorRecord->eHintType, m_dHints, &validator, 0.0f);
+
+
+
+	if (m_dHints.Length() == 0)
+	{
+		return false;
+	}
+
+
+
+
+
+	m_nKnownNodes = m_dHints.Length();
+	CreateHintMemories(m_dHints);
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 bool TAISensorHintBase::SetupValidator(TAIHintValidatorStruct& validator) // FUNCTION: SHH 0x10690a60
@@ -150,67 +150,67 @@ bool TAISensorHintBase::HintValidatorCallback(TAI* pAI, TAISensorHintBase* pSens
 
 
 
-void TAISensorHintBase::CreateHintMemories(TArray<IInstancePtr<IAIHint> >& dValidNodes) // STUB: SHH 0x10690ac0
+void TAISensorHintBase::CreateHintMemories(TArray<IInstancePtr<IAIHint> >& dValidNodes) // FUNCTION: SHH 0x10690ac0
 {
+	IAIHint* pHint = 0;
+	float fDistSq = 0.0f;
+	float fMaxDistSq = 0.0f;
+	float fConfidence = 0.0f;
+	TAIWMFact* pFact = 0;
+	TVector vToHint;
+
+	// The farthest hint sets the scale for the confidence of the others.
+
+
+	for (int iNode = 0; iNode < dValidNodes.Length(); ++iNode)
+	{
+		pHint = dValidNodes.At(iNode).GetPtr();
+		if (pHint)
+		{
+
+			const TVector& vHintPos = pHint->Mtx_GetPosition();
+			vToHint = vHintPos - m_pAI->GetPosition();
+			fDistSq = vToHint.LengthSquared();
+			if (fDistSq > fMaxDistSq)
+			{
+				fMaxDistSq = fDistSq;
+			}
+		}
+	}
 
 
 
 
 
+	fMaxDistSq += 0.1f;
+
+	for (int iNode = 0; iNode < dValidNodes.Length(); ++iNode)
+	{
+		pHint = dValidNodes.At(iNode).GetPtr();
+
+		if (pHint)
+		{
+			pFact = m_pAI->GetWorkingMemory()->CreateWMFact(FACT_Hint);
+			if (pFact)
+			{
+				pFact->SetHintType(pHint->GetHintType(), 1.0f);
+
+
+				pFact->SetTargetObject(pHint->id, 1.0f);
 
 
 
+				const TVector& vHintPos = pHint->Mtx_GetPosition();
+				vToHint = vHintPos - m_pAI->GetPosition();
+				fDistSq = vToHint.LengthSquared();
+				fConfidence = (fMaxDistSq - fDistSq) / fMaxDistSq;
+				pFact->SetPos(vHintPos, fConfidence);
+			}
+		}
+	}
 
-
-	// Recover the retail control flow and call sites.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (dValidNodes.Length())
+		m_pAI->GetBrain()->Set_SelectAction(true);
 }
 
 

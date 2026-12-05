@@ -186,9 +186,9 @@ struct TAIAttributes
 	void Set_StalkMotionChangeTimeMin(float);
 	float Get_StalkMotionChangeTimeMax() { return m_Data.m_fStalkMotionChangeTimeMax; } // aiattributes.h:301
 	void Set_StalkMotionChangeTimeMax(float);
-	float Get_StalkIdlePercentage(); // aiattributes.h:304
+	float Get_StalkIdlePercentage() { return m_Data.m_fStalkIdlePercentage; } // aiattributes.h:304
 	void Set_StalkIdlePercentage(float fPercent); // aiattributes.h:305
-	float Get_StalkAttackIdlePercentage(); // aiattributes.h:307
+	float Get_StalkAttackIdlePercentage() { return m_Data.m_fStalkAttackIdlePercentage; } // aiattributes.h:307
 	void Set_StalkAttackIdlePercentage(float);
 	float Get_BlockProbability(); // aiattributes.h:315
 	void Set_BlockProbability(float);

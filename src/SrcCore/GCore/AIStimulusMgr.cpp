@@ -844,8 +844,8 @@ void TAIStimulusMgr::Update() // STUB: SHH 0x1060d550
 void TAIStimulusMgr::UpdateSensingList() // STUB: SHH 0x1060d910
 {
 	TAI* pSensing = 0;
-	bool bNewCycle = false;
-	int nRayCastBudget = 0;
+	bool bNewSenseCycle = false;
+	int nRaycastBudget = 0;
 	float fCurTime = TAITools::GetElapsedTime();
 
 	for (int iSensing = 0; iSensing < m_dSensing.Length(); ++iSensing)
@@ -861,8 +861,8 @@ void TAIStimulusMgr::UpdateSensingList() // STUB: SHH 0x1060d910
 			continue;
 		}
 
-		nRayCastBudget = 5;
-		bNewCycle = false;
+		nRaycastBudget = 5;
+		bNewSenseCycle = false;
 
 		if (fCurTime > pSensing->GetNextSenseUpdate())
 		{
@@ -878,7 +878,7 @@ void TAIStimulusMgr::UpdateSensingList() // STUB: SHH 0x1060d910
 				pSensing->HandleSenses(m_nCycle);
 				if (pSensing->GetRayCastCount() < 5)
 				{
-					nRayCastBudget += (5 - pSensing->GetRayCastCount());
+					nRaycastBudget += (5 - pSensing->GetRayCastCount());
 				}
 			}
 			else
@@ -889,7 +889,7 @@ void TAIStimulusMgr::UpdateSensingList() // STUB: SHH 0x1060d910
 
 			pSensing->ClearRayCastCount();
 			pSensing->UpdateSensingMembers();
-			bNewCycle = true;
+			bNewSenseCycle = true;
 		}
 		else if (pSensing->GetDoneProcessingStimuli())
 		{
@@ -915,8 +915,8 @@ void TAIStimulusMgr::UpdateSensingList() // STUB: SHH 0x1060d910
 
 				if (nPrevRayCastCount < TAITools::GetRayCastCounter())
 				{
-					nRayCastBudget -= (TAITools::GetRayCastCounter() - nPrevRayCastCount);
-					if (nRayCastBudget <= 0)
+					nRaycastBudget -= (TAITools::GetRayCastCounter() - nPrevRayCastCount);
+					if (nRaycastBudget <= 0)
 					{
 						break;
 					}

@@ -1,15 +1,15 @@
 #include "AISensorSuppressed.h"
 #include "AIWorldState.h"
 #include <float.h>
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AITools.h"
 #include "AIWorkingMemory.h"
 #include "AIStimulusMgr.h"
-
-
-
-
-
+// include: c:\slayer\PC\SrcCore\GCore\GObjects
+#include "AITriggers.h"
+#include "AIEvents.h"
+#include "AIBrain.h"
+#include "GObjects/ICharacter.h"
 
 
 
@@ -84,40 +84,40 @@ float TAISensorSuppressed::GetSenseDistSq(float fStimRadius) // FUNCTION: SHH 0x
 
 
 
-bool TAISensorSuppressed::StimulateSensor(TAIStimulusRecord* pStimulusRecord) // STUB: SHH 0x10694310
+bool TAISensorSuppressed::StimulateSensor(TAIStimulusRecord* pStimulusRecord) // FUNCTION: SHH 0x10694310
 {
-	// Recover the retail control flow and call sites.
+	if (Parent::StimulateSensor(pStimulusRecord))
+	{
+		ICharacter* pSuppressor = TAITools::GetCharacterObject(pStimulusRecord->m_hStimulusSource);
+		m_pAI->GetBrain()->Set_Awareness(AWARE_Alert);
+
+
+
+		AI_DEBUG_MSG(32, m_pAI, "Senses", TString("An \"%s\" suppressed me !", pSuppressor ? pSuppressor->GetScriptName() : "Unknown", pStimulusRecord->m_fDamageAmount));
+
+		// Fire from anyone but the current target forces a new target choice.
+
+
+
+		unsigned int hSuppressor = pStimulusRecord->m_hStimulusSource;
+
+		if (!IsSuppressorMyTarget(hSuppressor))
+			m_pAI->GetBrain()->Set_InvalidateTarget(true);
+
+
+
+		m_pAI->GetBrain()->Set_SelectAction(true);
+
+
+
+		m_pAI->GetBrain()->Set_LastTimeAttacked(TAITools::GetElapsedTime());
+		m_pAI->GetBrain()->Set_LastTimeSuppressed(TAITools::GetElapsedTime());
+		m_pAI->GetEvents()->HandleEvent(AIEVENT_Suppressed, 0);
+
+		return true;
+	}
 
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 }
 
@@ -274,25 +274,25 @@ void TAISensorSuppressed::SetFactTargetObject(TAIWMFact* pFact, TAIStimulusRecor
 
 
 
-void TAISensorSuppressed::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList) // STUB: SHH 0x10694b10
+void TAISensorSuppressed::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList) // STUB: SHH 0x10694b10 // The iterator erase expansion reserves one fewer temporary than retail.
 {
-	// Recover the retail control flow and call sites.
+	if (!pFactList)
+	{
+		return;
+	}
+
+	m_pAI->GetWorkingMemory()->CollectFactsUnupdated(FACT_Danger, pFactList, TAITools::GetElapsedTime());
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (TAIWMFact** itFact = pFactList->Begin(); itFact != pFactList->End(); ++itFact)
+	{
+		TAIWMFact* pFact = *itFact;
+		if (pFact || pFact->GetDangerType() == DANGERTYPE_Bullet)
+		{
+			pFactList->Erase(itFact);
+			--itFact;
+		}
+	}
 
 }
 
