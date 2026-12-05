@@ -109,6 +109,12 @@ inline TNMFaceAtr* TNMArea::GetFaceAttribute(unsigned short faceidx)
 		? &m_FaceAtrList.At(m_FaceList.At(faceidx).GetAtrIdx()) : 0;
 }
 
+inline TNMEdgeAtr* TNMArea::GetEdgeAttribute(unsigned short edgeidx)
+{
+	return edgeidx != TNMEdge::INVALID_INDEX && m_EdgeList.At(edgeidx).GetAtrIdx() != TNMEdge::INVALID_INDEX
+		? &m_EdgeAtrList.At(m_EdgeList.At(edgeidx).GetAtrIdx()) : 0;
+}
+
 inline void TNMFaceAtr::Binary_Serialize(TArchive& archive)
 {
 	archive << m_vertspace;

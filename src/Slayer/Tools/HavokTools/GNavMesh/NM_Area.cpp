@@ -643,11 +643,11 @@ void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVe
 // FUNCTION: SHH 0x108a5fe0 ??4TNMFaceAtr@@QAEAAU0@ABU0@@Z // The compiler does not emit this out-of-line face attribute assignment.
 // FUNCTION: SHH 0x108a60f0 ??4TNMEdgeAtr@@QAEAAU0@ABU0@@Z // The compiler does not emit this out-of-line edge attribute assignment.
 
-TNMEdgeAtr* TNMArea::GetEdgeAttribute(unsigned short edgeidx) // FUNCTION: SHH 0x108a1180
-{
-	return edgeidx != TNMEdge::INVALID_INDEX && m_EdgeList.At(edgeidx).GetAtrIdx() != TNMEdge::INVALID_INDEX
-		? &m_EdgeAtrList.At(m_EdgeList.At(edgeidx).GetAtrIdx()) : 0;
-}
+// FUNCTION: SHH 0x108a1180 ?GetEdgeAttribute@TNMArea@@QAEPAUTNMEdgeAtr@@G@Z
+
+
+
+
 
 // Header-owned functions emitted by this object.
 // FUNCTION: SHH 0x108a01b0 ?Add@TBoundBox@@QAEXABU1@@Z
