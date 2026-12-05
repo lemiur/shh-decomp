@@ -1056,15 +1056,15 @@ void char_script_BaseCharacter::Dialogue_Interrupt(int interruptID) // FUNCTION:
 
 
 
-// STUB: SHH 0x10ddcb80 ?Weapon_HasAmmo@char_script_BaseCharacter@@UAE_NXZ // Retail body remains to be reconstructed.
+bool char_script_BaseCharacter::Weapon_HasAmmo() // FUNCTION: SHH 0x10ddcb80
+{
 
 
+	if (m_owner->Inventory()->HeldItem())
+		return static_cast<IWeapon*>(m_owner->Inventory()->HeldItem())->Weapon_HasAmmo();
 
-
-
-
-
-
+	return false;
+}
 
 // STUB: SHH 0x10ddcc00 ?Weapon_WillHitFriendly@char_script_BaseCharacter@@UAE_NMM@Z // Retail body remains to be reconstructed.
 
@@ -1344,16 +1344,16 @@ void char_script_BaseCharacter::SetAccuracy(float accuracy) // FUNCTION: SHH 0x1
 			pWeapon->Weapon_SetAccuracyMod(accuracy, 0.0f);
 	}
 }
-// STUB: SHH 0x10dde050 ?SetInaccuracy@char_script_BaseCharacter@@QAEXM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
+void char_script_BaseCharacter::SetInaccuracy(float inaccuracy) // STUB: SHH 0x10dde050 // Slot order: retail puts the MathMax argument temp below both inline return temps; ours above.
+{
+	ICharacter* pCharacter = rtti_cast<ICharacter>(m_owner);
+	if (pCharacter && pCharacter->Inventory() && pCharacter->Inventory()->HeldItem())
+	{
+		IWeapon* pWeapon = rtti_cast<IWeapon>(pCharacter->Inventory()->HeldItem());
+		if (pWeapon)
+			pWeapon->Weapon_SetAccuracyMod(MathMin(MathMax<float>(1.0 - inaccuracy, 0.0), 1.0), 0.0f);
+	}
+}
 
 
 
