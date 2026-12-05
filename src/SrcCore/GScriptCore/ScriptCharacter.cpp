@@ -60,7 +60,34 @@ scripting::TScriptCharacterDef::TScriptCharacterDef(const char* scriptName) : m_
 	m_scriptDefList = this;
 }
 
+// GLOBAL: SHH 0x11eb3675
+namespace scripting { bool s_bInitializedAllClasses; }
+scripting::TScriptCharacter* scripting::TScriptCharacterDef::Construct(const char* scriptName) // FUNCTION: SHH 0x111989a0
+{
+	if (!s_bInitializedAllClasses)
+	{
+		for (TScriptCharacterDef* pDef = m_scriptDefList; pDef; pDef = pDef->m_nextDef)
+		{
+			TScriptCharacter* pCharacter = pDef->Construct();
+			if (!pCharacter->GetClassInfo() || !pCharacter->GetClassInfo()->m_initialized)
+			{
+				pCharacter->SetupClassInfo();
+				pCharacter->InitClassInfo();
+			}
+			delete pCharacter;
+		}
+		s_bInitializedAllClasses = true;
+	}
 
+	for (TScriptCharacterDef* pDef = m_scriptDefList; pDef; pDef = pDef->m_nextDef)
+	{
+		if (StrICmp(scriptName, pDef->m_scriptName) == 0)
+		{
+			return pDef->Construct();
+		}
+	}
+	return 0;
+}
 
 
 
@@ -89,46 +116,19 @@ scripting::TScriptCharacterDef::TScriptCharacterDef(const char* scriptName) : m_
 
 
 
+scripting::TScriptCharacterInfo::TScriptCharacterInfo() : m_initialized(false), m_bodyTable(0), m_soundTable(0), m_reactionTable(0), m_attackTable(0), m_grappleTable(0), m_soundDir1(0), m_soundDir2(0), m_charType1(0), m_charType2(0), m_refCount(0), m_facialAnims(), m_headbone(0), m_sightbone(0), m_lshoulderbone(0), m_rshoulderbone(0) // FUNCTION: SHH 0x11198b20
+{
 
 
 
 
 
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+scripting::TScriptCharacterInfo::~TScriptCharacterInfo() // FUNCTION: SHH 0x11198c80
+{
+}
 void scripting::TScriptCharacterInfo::Cleanup() // FUNCTION: SHH 0x11198d50
 {
 }
@@ -251,19 +251,19 @@ bool scripting::TScriptCharacter::Init() // FUNCTION: SHH 0x111993e0
 	return true;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void scripting::TScriptCharacter::OnMapUnload() // FUNCTION: SHH 0x11199460
+{
+	for (int i = m_dCachedSounds.Length() - 1; i >= 0; i--)
+	{
+		GSound* pSound = m_dCachedSounds.At(i);
+		if (pSound && !Mem_DataIsInGlobalHeap(pSound))
+		{
+			m_dCachedSounds.Remove(i);
+			delete pSound;
+		}
+	}
+	for (int seq = 0; seq < 33; seq++) m_sequences[seq] = 0;
+}
 void scripting::TScriptCharacter::InitInLevel() // FUNCTION: SHH 0x11199530
 {
 	if (Mem_DataIsInGlobalHeap(m_owner))
@@ -272,22 +272,22 @@ void scripting::TScriptCharacter::InitInLevel() // FUNCTION: SHH 0x11199530
 
 
 
+void scripting::TScriptCharacter::InitSequencePoseBlendViewMappers() // FUNCTION: SHH 0x11199560
+{
+	TArray<scripting::TSequence *> mySequences;
+	GatherMySequences(mySequences);
 
+	for (int i = 0; i < mySequences.Length(); i++)
+	{
+		if (mySequences[i]->m_bGeneratePoseMap && mySequences[i]->m_pPoseViewSightBoneName)
+		{
+			ExecuteTransition(mySequences[i], 0, 0, 0, 6, 0.0f, false, false);
+			mySequences[i]->GeneratePoseMap(m_owner);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ExecuteTransition(m_defaultSequence, 0, 0, 0, 6, 0.0f, false, false);
+}
 
 
 
@@ -1307,3 +1307,6 @@ scripting::TSequence* scripting::TScriptCharacter::FindSequence(const TIDString&
 // FUNCTION: SHH 0x111a4e40 (no PDB evidence: ??$pop_heap@PAPAUTScriptState@scripting@@UTScoreSort@?A0x9d2ab680@2@@std@@YAXPAPAUTScriptState@scripting@@0UTScoreSort@?A0x9d2ab680@2@@Z)
 // FUNCTION: SHH 0x111a4ec0 (no PDB evidence: ??$_Push_heap@PAPAUTScriptState@scripting@@HPAU12@UTScoreSort@?A0x9d2ab680@2@@std@@YAXPAPAUTScriptState@scripting@@HHPAU12@UTScoreSort@?A0x9d2ab680@2@@Z)
 // FUNCTION: SHH 0x111a4f70 (no PDB evidence: ??$_Rotate@PAPAUTScriptState@scripting@@HPAU12@@std@@YAXPAPAUTScriptState@scripting@@00PAH0@Z)
+
+// FUNCTION: SHH 0x111a0440 ??0?$TArray@PAUTAttackTable@@@@QAE@H@Z
+template TArray<TAttackTable*>::TArray(int);

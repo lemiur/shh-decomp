@@ -568,3 +568,6 @@ void TGMAnimMesh::BindAttachmentsToSkeleton() // FUNCTION: SHH 0x10bef750
 // FUNCTION: SHH 0x10bf9450 ?GetSkelInst@TGMAnimMesh@@UBEPAXXZ
 // FUNCTION: SHH 0x10bf94a0 ?GetRagdollMgr@TGMAnimMesh@@UAEPAUTHavokRagdollManager@@XZ
 // FUNCTION: SHH 0x10bf94c0 ??_ETGMAnimMesh@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10bf9ab0 ??0?$TArray@M@@QAE@H@Z
+template TArray<float>::TArray(int);

@@ -45,7 +45,7 @@ TArray<T>::TArray(const TArray<T>& srcArray) : maxItem(0), nItem(0), pData(0)
 }
 
 template <class T>
-TArray<T>::TArray(int n) : maxItem(0), nItem(0), pData(0)
+inline TArray<T>::TArray(int n) : maxItem(0), nItem(0), pData(0)
 {
 	SetLength(n, T());
 }

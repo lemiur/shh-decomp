@@ -980,6 +980,9 @@ public:
 	scripting::TScrSequenceInstanceData* GetSequenceData(short index) const { return &m_seqData[index]; } // scriptcharacter.h:288
 	TIDString Weapon_GetName(int idx);
 	TIDString Weapon_TargetGetName(int target, int idx);
+	void InitSequencePoseBlendViewMappers(); void RemapSequence(short seqIndex, const char* names); short GetOverriddenSeqIndex(scripting::TSequence* seqPtr) const; TResource<HavokAnimationAPI::THavokAnimData> FindAnimationByName(const char* name) const; static void MarkTransed(int index);
+protected:
+	int DefineStickyCapsule(const char* name, float radius, float offset_x, float offset_y, float offset_z, float minTimeToLock, float maxTimeToLock, float minLockDist, float maxLockDist, bool precisionOnly); void DefineStickyHierarchy(const char* name, unsigned int direction, int targetIndex);
 };
 } // namespace scripting
 struct TAISquad;
