@@ -151,7 +151,7 @@ const char* ICameraControlManager::s_MASTERCAMERA_MODE_NAMES[4] =
 };
 #include "GOTypes.h"
 
-ICameraControlManager::ICameraControlManager() // STUB: SHH 0x1048da50 // Constructor unwind funclets differ.
+ICameraControlManager::ICameraControlManager() // FUNCTION: SHH 0x1048da50
 	: m_CameraMode(0), m_SlayEdCameraSlowMode(false), m_Debug_IsCameraLocked(false),
 	  m_Debug_LockedInObjectCamera(false), m_DebugKeyHeld(false), m_LockDebugCameraChange(false),
 	  m_InputStreamWasLocked(false), m_Debug_LockedCameraMatrix(true), m_Debug_ObjectCameraFocusId(0),
@@ -173,7 +173,7 @@ ICameraControlManager::ICameraControlManager() // STUB: SHH 0x1048da50 // Constr
 
 	m_pRenderCamera->SetClearFunction(0x71, TColor(255, 0, 0, 0), 1.0f, 0);
 
-	m_dActiveCameras.SetManagedFlags(TStdContainerManaged::MANAGED_UnRegistered);
+	m_dActiveCameras.SetManagedFlags(TStdContainerManaged::MANAGED_Ignore);
 }
 
 
