@@ -1,34 +1,34 @@
 #ifndef RNDCAMERA_HPP
 #define RNDCAMERA_HPP
-
 #include "RndCamera.h"
 #include "../../../Standard/StdSimple.h"
 #include "../../../Standard/StdColor.h"
 #include "../../../Standard/StdMathPlane.h"
-#include "../../../Standard/StdMathHomogeneousMatrix.h"
-#include "../ViewportFX/RndVFXManager.h"
-inline void TRndCameraBase::SetAspectRatio(const float aspectRatio)
+inline void TRndCameraBase::SetMatrix(const TMatrix4& matrix)
 {
 	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
-	_SetAspectRatio(aspectRatio);
-}
 
+	m_bIsDirty = true;
+	m_matrix = matrix;
+}
+#include "../../../Standard/StdMathHomogeneousMatrix.h"
+#include "../ViewportFX/RndVFXManager.h"
 inline void TRndCameraBase::SetFOV(const float fov)
 {
 	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
 	_SetFOV(fov);
 }
 
-enum eFXPassType
+enum eFXPassType { RND_CAMFXPASS_PRE = 0, RND_CAMFXPASS_POST = 1, RND_CAMFXPASS_NUMPASSES = 2, };
+
+inline void TRndCameraBase::SetAspectRatio(const float aspectRatio)
 {
-	RND_CAMFXPASS_PRE = 0,
-	RND_CAMFXPASS_POST = 1,
-	RND_CAMFXPASS_NUMPASSES = 2,
-};
+	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
+	_SetAspectRatio(aspectRatio);
+}
 
 struct TRndVFXLink;
 struct TRndVFX;
-
 inline void TRndCameraBase::SetNearClip(const float innear) // STUB: SHH 0x10297cd0 // Re-laid on the retail assert line; needs a match run over the includers.
 {
 	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
