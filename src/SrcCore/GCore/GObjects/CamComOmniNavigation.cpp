@@ -6,11 +6,11 @@
 #include "StdSimple.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-
+#include "GameCharState.h"
+#include "TMeshInfo.h"
 // FUNCTION: SHH 0x10836540 ?Clear@?$TArray@U?$IInstancePtr@UICharacter@@@@@@QAEXXZ
 template void TArray<IInstancePtr<ICharacter> >::Clear();
-
-
+#include "CharScriptImplement.h"
 
 
 
@@ -183,12 +183,12 @@ void TCamComOmniNavigation::Reset(TCamData& camData) // FUNCTION: SHH 0x10826dc0
 
 
 
+void TCamComOmniNavigation::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10826e30
+{
 
+	dStrings.Add(TColorString(g_colorCyan, "    << OMNI NAVIGATION >>"));
 
-
-
-
-
+}
 
 
 
@@ -304,24 +304,24 @@ bool TCamComOmniNavigation::InDebugMode() // FUNCTION: SHH 0x10827850
 
 
 
+void TCamComOmniNavigation::Activate(bool status) // STUB: SHH 0x10827d80
+{
+
+	if (m_isActive == status)
+		return;
 
 
+	if (status)
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		timeScalar = 1.0f;
+		time = 0.0f;
+		ResetVars();
+		ASSERTMSG((playerMat.rz).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", playerMat.rz.x, playerMat.rz.y, playerMat.rz.z, __LINE__, __FILE__));
+		SnapCamera(playerMat.rz);
+	}
+	m_isActive = status;
+}
 
 
 
@@ -515,19 +515,19 @@ void TCamComOmniNavigation::UpdatePlayerMat() // FUNCTION: SHH 0x10829590
 
 
 
+float TCamComOmniNavigation::GetStandardCameraDistance() // FUNCTION: SHH 0x10829a50
+{
 
 
-
-
-
-
-
-
-
-
-
-
-
+	float distance = IStandard->base.pIF->pDynamicParams->cameraDistance;
+	float pitchOffset = pitch - 0.13f;
+	if (pitchOffset > 0.0f)
+		pitchOffset *= 40.0f;
+	else
+		pitchOffset *= 140.0f;
+	distance += pitchOffset;
+	return MClamp((location - playerFocus).Length(), distance * 0.85f, distance * 1.2f);
+}
 
 
 
@@ -652,23 +652,71 @@ TString TCamComOmniNavigation::Description() // FUNCTION: SHH 0x1082aaf0
 
 
 
+void TCamComOmniNavigation::CalcPlayerToCameraModifier() // FUNCTION: SHH 0x1082ab20
+{
+	float modifier = 0.0f;
+	TVector toCamera = playerFocus - location;
+	float distanceRatio = MathMax(1.0f, toCamera ^ m_worldMat.rz) / (IStandard->base.pIF->pDynamicParams->cameraDistance * 0.5f);
+	if (toCamera.Normalize() != 0.0f)
+	{
+		float facing = MathMax(0.0f, (toCamera ^ m_worldMat.rz) / 0.75f);
+		modifier = MathMin(1.0f, MathMin(facing * facing, distanceRatio * distanceRatio));
+	}
 
+	cameraModifier += (modifier - cameraModifier) * 0.2f;
+}
 
 
 
+void TCamComOmniNavigation::GetMinMaxPitch(float& minPitch, float& maxPitch) // FUNCTION: SHH 0x1082ad10
+{
 
+	minPitch = -24.0f;
+	maxPitch = 60.0f;
 
+	ICharacter* pCharacter = GetCharTarget();
+	if (!pCharacter)
+		return;
+	bool bAiming = pCharacter->pScriptData->pState->GetCurrentStateId() == 64;
 
+	if (bAiming)
+	{
+		minPitch = -70.0f;
+		maxPitch = 70.0f;
+	}
+	else if (bTrackingEnemies)
+	{
+		float horizDist = (oldLocation - playerFocus).LengthHoriz() * 1.4f;
+		minPitch = MathMax(-40.0f, -MATan(horizDist, headFocusOffset) * 57.29578f);
+		maxPitch = MathMin(40.0f, MATan(horizDist, pCharacter->pBaseInformation->m_characterBoundDefaultHeight) * 57.29578f);
+	}
 
+}
 
 
 
 
+void TCamComOmniNavigation::CalcHeadFocusOffset(bool bForceUseCylinder) // FUNCTION: SHH 0x1082af80
+{
+	ICharacter* pCharacter = GetCharTarget();
+	if (pCharacter)
+	{
+		float targetOffset = pCharacter->pBaseInformation->m_characterBoundDefaultHeight * 0.85f;
 
 
 
+		bool bKnockedDown = false;
+		if (pCharacter->pState)
+		{
+			bKnockedDown |= pCharacter->pState->IsCurCategory(_sqcat_knockdown);
+			bKnockedDown |= pCharacter->pState->IsCurCategory(_sqcat_knockedfacedown);
+		}
 
+		if (bKnockedDown)
+			targetOffset -= 35.0f;
 
+		if (headFocusOffset < 0.0f)
+			headFocusOffset = targetOffset;
 
 
 
@@ -683,60 +731,12 @@ TString TCamComOmniNavigation::Description() // FUNCTION: SHH 0x1082aaf0
 
 
 
+		else
+			headFocusOffset += (targetOffset - headFocusOffset) * MathMin(0.5f, timeScalar * 0.1f);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	}
+}
 
 
 
@@ -1759,10 +1759,10 @@ float TEnemyFocus::GetRelDistance(const TVector& hub) // FUNCTION: SHH 0x108314c
 }
 
 
-
-
-
-
+void TEnemyFocus::DumpDebug() // FUNCTION: SHH 0x108314f0
+{
+	Log(TString("%d T:%.2f  V:%.2f  OD:%.2f  Foc[%.2f %.2f %.2f] ID:%d", bTracking, accel.t, accel.GetValue(), oldDistance, focus.x, focus.y, focus.z, charId));
+}
 
 
 
@@ -1786,44 +1786,44 @@ void TEnemyFocus::TurnOnTracking() // FUNCTION: SHH 0x108316e0
 }
 
 
+bool TEnemyFocus::Update(float elapsed, const TVector& hub, bool bTrack, bool bBossFight, bool bCombatArena) // FUNCTION: SHH 0x10831700
+{
+	if (elapsed > 0.0f)
+	{
+
+		if (!bTrack)
+			bTracking = false;
+
+		ICharacter* pChar = GetChar();
+		if (pChar)
+			UpdateLocation(pChar, MathMin(0.5f, elapsed * 6.0f));
+
+
+		float newDistance = GetRelDistance(hub);
 
 
 
 
 
+		float speed = (oldDistance - newDistance) / elapsed;
+		oldDistance = newDistance;
+		if (!bCombatArena && (!bBossFight || !pChar))
+		{
+			if (speed < 0.0f)
+				elapsed += speed * 0.00035f;
+			else if (bTracking)
+				elapsed += speed * 0.00005f;
+		}
+		if (bTracking && elapsed > 0.0f)
+		{
+			accel.TweenIn(elapsed);
+		}
+		else
+			return !accel.TweenOut(MAbs(elapsed)) || bTracking;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -1841,17 +1841,17 @@ TVector TEnemyFocus::GetFocusOffset(const TVector& center) // FUNCTION: SHH 0x10
 }
 
 
+bool TEnemyFocus::InLOS(const TVector& target) // FUNCTION: SHH 0x10831960
+{
+	TCollision collision; // constructed but unused: retail keeps no line-of-sight trace here
+	ASSERTMSG((target).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", target.x, target.y, target.z, __LINE__, __FILE__));
+	ASSERTMSG((focus).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", focus.x, focus.y, focus.z, __LINE__, __FILE__));
+
+	return true;
 
 
 
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1899,6 +1899,17 @@ int TEnemyArray::GetActiveEnemies() // FUNCTION: SHH 0x10831bd0
 }
 
 
+void TEnemyArray::DumpDebug() // FUNCTION: SHH 0x10831c30
+{
+	Log(TString("------------------------------------------------"));
+	Log(TString("#:%d  T:%.2f  V:%.2f  Rad:%.2f  Sphere[%.2f %.2f %.2f]", Length(), accel.t, accel.GetValue(), sphere.radius, sphere.center.x, sphere.center.y, sphere.center.z));
+	Log(TString("------------------------------------------------"));
+	for (int i = 0; i < Length(); i++)
+	{
+		TEnemyFocus& enemy = At(i);
+		enemy.DumpDebug();
+	}
+}
 
 
 
@@ -2006,44 +2017,33 @@ int TEnemyArray::GetActiveEnemies() // FUNCTION: SHH 0x10831bd0
 
 
 
+void TEnemyArray::UpdateSphere(TSphere& _sphere, const TVector& center, bool bBossesOnly) // FUNCTION: SHH 0x10832540
+{
+	_sphere.center = center;
+	_sphere.radius = 0.0f;
+	for (int i = 0; i < Length(); i++)
+	{
+		TEnemyFocus& enemy = At(i);
+		if (bBossesOnly)
+		{
+			ICharacter* pChar = enemy.GetChar();
+			if (!pChar)
+				continue;
+		}
+		TVector offset = enemy.GetFocusOffset(_sphere.center);
 
+		float distance = offset.Length();
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (distance > _sphere.radius)
+		{
+			offset /= distance;
+			float newRadius = (_sphere.radius + distance) * 0.5f;
+			_sphere.center += offset * (newRadius - _sphere.radius);
+			_sphere.radius = newRadius;
+		}
+	}
+}
 
 
 
@@ -2113,29 +2113,29 @@ void TEnemyArray::FadeLOSBrushes(float elapsed, const TVector& viewLocation, boo
 
 
 
+float TEnemyArray::TestCameraLOS(const TVector& viewLocation, TVector& outVector) // FUNCTION: SHH 0x10832c00
+{
+	float maxT = 0.0f;
+	TCollision collision;
 
+	for (int i = 0; i < Length(); i++)
+	{
+		TEnemyFocus& enemy = At(i);
+		if (enemy.bTracking)
+		{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			ASSERTMSG((enemy.focus).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", enemy.focus.x, enemy.focus.y, enemy.focus.z, __LINE__, __FILE__));
+			if (!TGO::TestCollision_LineTrace(collision, enemy.focus, viewLocation, 4.0f, 0x6001c, 0, 0))
+				return 1.0f;
+			else if (collision.t > maxT)
+			{
+				maxT = collision.t;
+				outVector = collision.contactPoint;
+			}
+		}
+	}
+	return maxT;
+}
 
 
 
