@@ -157,7 +157,7 @@ bool XMLUtils::PreserveWhitespace(MSXML2::IXMLDOMDocument2Ptr pDoc) // FUNCTION:
 {
 	return SUCCEEDED(pDoc->put_preserveWhiteSpace(VARIANT_TRUE));
 }
-MSXML2::IXMLDOMNodePtr XMLUtils::GetDOMChildNode(MSXML2::IXMLDOMNodePtr pParent, TString nodeName, TString attributeValue, TString attributeName) // STUB: SHH 0x1089b140 // retail expands the specialised _com_ptr_t::operator=(Interface*) for the sibling step, with _AddRef out of line; ours calls it
+MSXML2::IXMLDOMNodePtr XMLUtils::GetDOMChildNode(MSXML2::IXMLDOMNodePtr pParent, TString nodeName, TString attributeValue, TString attributeName) // FUNCTION: SHH 0x1089b140
 {
 	MSXML2::IXMLDOMNodePtr pNode;
 	attributeValue.ToLower();
@@ -166,9 +166,9 @@ MSXML2::IXMLDOMNodePtr XMLUtils::GetDOMChildNode(MSXML2::IXMLDOMNodePtr pParent,
 	{
 		if (pNode)
 		{
-			BSTR bstrName;
-			pNode->get_nodeName(&bstrName);
-			_bstr_t nameText(bstrName);
+			BSTR bstrNodeName;
+			pNode->get_nodeName(&bstrNodeName);
+			_bstr_t nameText(bstrNodeName);
 			TString name = (char*)nameText;
 			if (name == nodeName)
 			{
@@ -181,7 +181,7 @@ MSXML2::IXMLDOMNodePtr XMLUtils::GetDOMChildNode(MSXML2::IXMLDOMNodePtr pParent,
 		MSXML2::IXMLDOMNodePtr pNext;
 		if (NULL != pNode)
 			pNode->get_nextSibling(&pNext);
-		pNode = pNext.GetInterfacePtr();
+		pNode = pNext;
 	} while (NULL != pNode);
 	return NULL;
 }
@@ -196,15 +196,9 @@ void XMLUtils::MovePathUpOneNode(TString& path) // FUNCTION: SHH 0x1089b540
 		path += '\\';
 }
 
-bool XMLUtils::CanGoUpOneNode(const TString& path) // STUB: SHH 0x1089b5b0 // retail returns through a stack bool (mov [ebp-13]) that return true/false does not produce
+bool XMLUtils::CanGoUpOneNode(const TString& path) // FUNCTION: SHH 0x1089b5b0
 {
-	const char* pPath = path.GetBufPtr();
-	for (int i = 0, nLength = path.Length(); i < nLength; ++i)
-	{
-		if (pPath[i] == '\\')
-			return true;
-	}
-	return false;
+	return path.Contains('\\');
 }
 
 // FUNCTION: SHH 0x1089bd00 ?getNamedItem@IXMLDOMNamedNodeMap@MSXML2@@QAE?AV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@V_bstr_t@@@Z
@@ -224,5 +218,5 @@ bool XMLUtils::CanGoUpOneNode(const TString& path) // STUB: SHH 0x1089b5b0 // re
 // FUNCTION: SHH 0x1089c7e0 ??1?$_com_ptr_t@V?$_com_IIID@UIXMLDOMAttribute@MSXML2@@$1?_GUID_2933bf85_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@QAE@XZ
 // FUNCTION: SHH 0x1089c810 ?CreateInstance@?$_com_ptr_t@V?$_com_IIID@UIXMLDOMDocument2@MSXML2@@$1?_GUID_2933bf95_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@QAEJABU_GUID@@PAUIUnknown@@K@Z
 // FUNCTION: SHH 0x1089c910 ??$?4UIXMLDOMNode@MSXML2@@@?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@QAEAAV0@PAUIXMLDOMNode@MSXML2@@@Z
-// STUB: SHH 0x1089c980 ?_AddRef@?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@AAEXXZ // Needs the original MSXML type-library bindings and node operations.
+// FUNCTION: SHH 0x1089c980 ?_AddRef@?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@AAEXXZ
 // FUNCTION: SHH 0x1089c9b0 ??$?9V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@YA_NHAAV?$_com_ptr_t@V?$_com_IIID@UIXMLDOMNode@MSXML2@@$1?_GUID_2933bf80_7b36_11d2_b20e_00c04f983e60@@3U__s_GUID@@B@@@@@Z
