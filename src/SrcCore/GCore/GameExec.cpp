@@ -55,7 +55,7 @@ static inline TEInterface* IEngine()
 #include "XMLSpecialFXManager.h"
 #include "GObjects/CharScriptImplement.h"
 #include "GObjects/GCharGrappling.h"
-
+#include "IAudioManager.h"
 
 
 
@@ -2490,6 +2490,45 @@ void TGame::CheckSoftReboot() // FUNCTION: SHH 0x101c6f20
 
 
 
+// TGame::FrameUpdate_Sound
+void TGame::FrameUpdate_Sound(float elapsed) // STUB: SHH 0x101c6f30
+{
+	TTimerManager::PushTimer(__FILE__, __LINE__, "SoundProcessing");
+
+	m_earMatrix = TGO::GetCamera()->Mtx_GetWorld();
+	m_listenerZone = 0;
+	TSoundAPI::GetSingleton()->SetListenerMatrix(TGO::GetCamera()->Mtx_GetWorld());
+	TSoundAPI::GetSingleton()->SetListenerVelocity(TGO::GetCamera()->GetVelocity());
+
+	if (m_notifiedHeadphonesEnabled != IStandard->base.pIF->pDynamicParams->headphones)
+		m_notifiedHeadphonesEnabled = IStandard->base.pIF->pDynamicParams->headphones;
+
+	if (m_prevSoundScale != IStandard->base.pIF->pDynamicParams->soundVolume)
+	{
+		TSoundAPI::GetSingleton()->SetMasterVolume(IStandard->base.pIF->pDynamicParams->soundVolume * m_soundScale);
+		m_prevSoundScale = IStandard->base.pIF->pDynamicParams->soundVolume;
+	}
+
+	if (m_prevMusicScale != IStandard->base.pIF->pDynamicParams->soundVolumeMusic)
+	{
+		TSoundAPI::GetSingleton()->SetMusicVolume(IStandard->base.pIF->pDynamicParams->soundVolumeMusic * m_musicScale);
+		m_prevMusicScale = IStandard->base.pIF->pDynamicParams->soundVolumeMusic;
+	}
+
+	if (m_prevSFXScale != IStandard->base.pIF->pDynamicParams->soundVolumeFX)
+	{
+		TSoundAPI::GetSingleton()->SetSFXVolume(IStandard->base.pIF->pDynamicParams->soundVolumeFX * m_SFXScale);
+		m_prevSFXScale = IStandard->base.pIF->pDynamicParams->soundVolumeFX;
+	}
+
+	if (m_prevVoiceScale != IStandard->base.pIF->pDynamicParams->soundVolumeVoice)
+	{
+		TSoundAPI::GetSingleton()->SetDialogueVolume(IStandard->base.pIF->pDynamicParams->soundVolumeVoice * m_VoiceScale);
+		m_prevVoiceScale = IStandard->base.pIF->pDynamicParams->soundVolumeVoice;
+	}
+
+	TSoundAPI::GetSingleton()->UpdateStatus(&TGO::GetCamera()->Mtx_GetWorld(), elapsed);
+	IAudioManager::GetSingleton()->Update(elapsed);
 
 
 
@@ -2500,47 +2539,8 @@ void TGame::CheckSoftReboot() // FUNCTION: SHH 0x101c6f20
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 
