@@ -7,10 +7,9 @@
 #include "AIBrain.h"
 #include "GObjects/ICharacter.h"
 #include "StdSimple.h"
-
-
-
-
+#include "IContainmentRegion.h"
+#include "AIAttributes.h"
+#include "AIDatabase.h"
 
 
 
@@ -86,73 +85,74 @@ void TAIGoalUseHint::Load() // FUNCTION: SHH 0x1068b0c0
 
 
 
-void TAIGoalUseHint::CalculateGoalRelevance() // STUB: SHH 0x1068b0d0
+void TAIGoalUseHint::CalculateGoalRelevance() // FUNCTION: SHH 0x1068b0d0
 {
 
 
 
-	// Recover the relevance checks and thresholds.
+	TAIWMFact* pFact = m_pAI->GetWorkingMemory()->FindFactHintTask(m_pAI, 0);
+	if (pFact && (pFact->GetTargetObject() || !pFact->GetPos().IsZero()) && pFact->GetConfidence(TAIWMFact::FACTMASK_TaskType) == 1.0f)
+	{
+		unsigned int hHint = pFact->GetTargetObject();
+		IAIHint* pHint = static_cast<IAIHint*>(TAITools::GetObject(hHint));
+		if (!pHint)
+		{
+			m_pAI->GetWorkingMemory()->ClearWMFact(pFact);
+			ClearGoalRelevance();
+			return;
+		}
 
+		m_pPrimaryHint = pHint;
+		IAIHint* pDelegate = pHint->SelectDelegateHint(m_pAI, 0, 0, false);
+		if (pDelegate)
+		{
+			pHint = pDelegate;
+		}
 
+		if (pHint->GetHintType() != m_pGoalRecord->eHintType)
+		{
+			ClearGoalRelevance();
+			return;
+		}
 
+		if (m_pAI->GetCurrentHint(true) == pHint)
+		{
+			ClearTasks(true);
+			ClearGoalRelevance();
+			return;
+		}
 
+		const TVector& vHintPos = pHint->GetHintUsePosition(m_pAI);
 
+		if (m_pAI->GetBrain()->Get_ContainmentRegion() && !TAITools::CanMoveToHint(m_pAI, pHint, 6.0f))
+		{
+			Warning(WARNING_LevelDesign, TString("AI %d was sent to hint %d, which is outside containment region %d.", m_pAI->GetHOBJECT(), pHint->GetID(), m_pAI->GetBrain()->Get_ContainmentRegion()->GetID()));
+			m_pAI->GetWorkingMemory()->ClearWMFact(pFact);
+			ClearGoalRelevance();
+			return;
+		}
 
+		if (m_pAI->GetCurrentHint(false) != pHint && !TAITools::CanMoveToHint(m_pAI, pHint, 6.0f))
+		{
+			ClearGoalRelevance();
+			return;
+		}
 
+		if (!IsHintValid(pHint))
+		{
+			Warning(WARNING_Programming, TString("AI %d was ordered to hint %d, which failed tactics tests.", m_pAI->GetHOBJECT(), pHint->GetID()));
+			ClearTasks(false);
+			ClearGoalRelevance();
+			return;
+		}
 
+		m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_pGoalRecord->eGoalType);
+		m_pTaskHint = pHint;
+		m_bScripted = pFact->GetFactFlags() & FLAG_Scripted;
+		return;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ClearGoalRelevance();
 
 
 
