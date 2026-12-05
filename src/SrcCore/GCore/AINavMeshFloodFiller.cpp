@@ -369,13 +369,13 @@ void TAINavMeshFaceFloodFiller::PrepareForAStar(int startNode, float fRadius) //
 
 
 
-int TAINavMeshFaceFloodFiller::GetClosestNode(const TVector& vPos) // STUB: SHH 0x106a5740
+int TAINavMeshFaceFloodFiller::GetClosestNode(const TVector& vPos) // FUNCTION: SHH 0x106a5740
 {
 	unsigned int i = 0; // original unused local (copy-pasted from TAINavMeshFloodFiller::GetClosestNode)
 	float fBestDistSq = FLT_MAX; // original unused local
-	TNMFaceLocater nearestFace;
+	TNMFaceLocater faceLocater;
 	TArray<unsigned int> dPathNodeIndices; // original unused local
-	int iBestNode = -1; // original unused local
+	int nodeId = -1; // original unused local
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();
 	float fNearestDist;
 
@@ -385,9 +385,9 @@ int TAINavMeshFaceFloodFiller::GetClosestNode(const TVector& vPos) // STUB: SHH 
 
 
 
-	pNavMesh->GetNearestFace(vPos, nearestFace, fNearestDist, TVector::UNITY, false);
+	pNavMesh->GetNearestFace(vPos, faceLocater, fNearestDist, TVector::UNITY, false);
 
-	return s_pAStarMap->FaceLocaterToNodeID(nearestFace);
+	return s_pAStarMap->FaceLocaterToNodeID(faceLocater);
 }
 
 // FUNCTION: SHH 0x106a6a30 ??0?$TArray@PAUTAIAStarNodeNavMeshFace@@@@QAE@XZ
