@@ -1,13 +1,20 @@
 #ifndef RNDIMM_HPP
 #define RNDIMM_HPP
-
-// The inline vertex writers of TRndImmStreamAPI. Each writes one attribute of the current vertex through the
-// stream format's byte offset for that attribute; Next moves to the following vertex and emits its index.
-// The bodies sit on the lines of the original header (rndimm.hpp in the X360 PDB), which the asserts record.
-
 #include "RndVtxFormat.h"
+// The inline material setters, the TRndImm begin/end pair and the vertex writers of TRndImmStreamAPI. The bodies
+// sit on the lines of the original header (rndimm.hpp in the X360 PDB), which the asserts record.
+inline bool TRndImmGeometry::SetMaterial(TRndTexture* pTexture, const unsigned int materialType, TRndFinalBlendType blendMode, TRndAlphaTestType alphaTestType, float alphaTestThreshold)
+{
+	TRndImmMaterial* pImmMaterial = CreateMaterial(pTexture, materialType, blendMode, alphaTestType, alphaTestThreshold);
 
+	if (pImmMaterial)
+	{
+		SetMaterial(TResource<TRndMaterial>::Null, pImmMaterial);
+		return true;
+	}
 
+	return false;
+}
 
 
 
@@ -25,15 +32,38 @@
 
 
 
+inline TRndImmStreamAPI* TRndImm::Begin(const int renderPipeID, const unsigned int primType, const int maxVertices, const eRndCoordSystem coordSystem, const unsigned int vtxComponents) // STUB: SHH 0x10199a40
+{
+	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
+	ASSERT(tmpData.m_pIMMGeom==NULL);
 
 
 
 
+	tmpData.m_IMMRenderPipe = renderPipeID;
+	tmpData.m_pIMMGeom = CreateBatch(primType, maxVertices, 0, vtxComponents, coordSystem);
 
 
 
 
+	if (tmpData.m_pIMMGeom)
+	{
+		if (tmpData.m_pIMMGeomMaterial.IsPtrValid() ? tmpData.m_pIMMGeom->SetMaterial(tmpData.m_pIMMGeomMaterial)
+			: tmpData.m_pIMMGeom->SetMaterial(tmpData.m_pIMMTexture, tmpData.m_IMMMaterialType, tmpData.m_FinalBlendType, tmpData.m_alphaTestType, tmpData.m_alphaTestThreshold))
+		{
+			tmpData.m_pIMMStream = &tmpData.m_pIMMGeom->GetStream(IMMSTREAM_VERTEX);
+			if (tmpData.m_pIMMStream->Lock(0, -1))
+			{
+				return tmpData.m_pIMMStream;
+			}
+		}
+	}
 
+	// The batch could not be set up: forget it so that the next Begin starts clean.
+	tmpData.m_pIMMGeom = NULL;
+	tmpData.m_pIMMStream = NULL;
+	return NULL;
+}
 
 
 
@@ -64,7 +94,19 @@
 
 
 
+inline void TRndImm::SetMaterial(TResource<TRndTexture> pTexture, const unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold) // STUB: SHH 0x10199c60
+{
+	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
+	ASSERT(tmpData.m_pIMMGeom==NULL);
+	ASSERT(materialType != IMMMATERIAL_INVALID);
 
+	tmpData.m_pIMMTexture = pTexture.GetPtr();
+	tmpData.m_IMMMaterialType = materialType;
+	tmpData.m_pIMMGeomMaterial = NULL;
+	tmpData.m_FinalBlendType = blendType;
+	tmpData.m_alphaTestType = alphaTestType;
+	tmpData.m_alphaTestThreshold = alphaTestThreshold;
+}
 
 
 
@@ -81,9 +123,19 @@
 
 
 
+inline void TRndImm::End() // STUB: SHH 0x10199d80
+{
+	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
+	ASSERT(tmpData.m_pIMMGeom);
+	ASSERT(tmpData.m_pIMMStream);
 
+	tmpData.m_pIMMStream->Unlock();
 
+	tmpData.m_pIMMGeom->AddToRenderList(tmpData.m_IMMRenderPipe, -1);
 
+	tmpData.m_pIMMGeom = NULL;
+	tmpData.m_pIMMStream = NULL;
+}
 
 
 
@@ -137,65 +189,13 @@
 
 
 
+inline void TRndImm::SetWorldMtx(const TMatrix4* pMatrix) // STUB: SHH 0x10288720
+{
+	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
+	ASSERT(tmpData.m_pIMMGeom);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	tmpData.m_pIMMGeom->SetWorldMtx(pMatrix);
+}
 
 
 

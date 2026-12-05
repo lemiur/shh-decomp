@@ -941,7 +941,7 @@ void TRnd3DPrim::Polygon(TArray<TVector>& dPoint, const TRGBA& color, bool ignor
 }
 
 
-void TRnd3DPrim::QuadTextured(const TRndQuadPrim& aRndQuad, const TRGBA& color, int renderList) // STUB: SHH 0x10fd9f20 // The quad and local vertex helper are recovered, but stream expansion and frame size still differ.
+void TRnd3DPrim::QuadTextured(const TRndQuadPrim& aRndQuad, const TRGBA& color, int renderList) // FUNCTION: SHH 0x10fd9f20
 {
 	struct TInline
 	{
