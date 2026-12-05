@@ -21,7 +21,7 @@ enum HK_MEMORY_CLASS
 	HK_MEMORY_CLASS_ENTITY = 44,
 	HK_MEMORY_CLASS_WORLD = 46,
 	HK_MEMORY_CLASS_PHANTOM = 48,
-	HK_MEMORY_CLASS_VDB = 52
+	HK_MEMORY_CLASS_UTILITIES = 14, HK_MEMORY_CLASS_VDB = 52, HK_MEMORY_CLASS_ANIM_RUNTIME = 56, HK_MEMORY_CLASS_ANIM_RIG = 60
 };
 
 class hkLimitedMemoryListener;
@@ -257,7 +257,7 @@ private: hkPointerMapBase<unsigned long> m_map;
 template <class T>
 class hkArray
 {
-public: hkArray(); ~hkArray(); hkArray& operator=(const hkArray& other); void pushBack(const T& value); void reserve(int n); void setSize(int n); void swap(hkArray& a);
+public: hkArray(); ~hkArray(); hkArray& operator=(const hkArray& other); void pushBack(const T& value); void reserve(int n); void setSize(int n); void setSizeUnchecked(int n) { m_size = n; } void swap(hkArray& a);
 	T* m_data;
 	int m_size; int getSize() const { return m_size; } void popBack() { --m_size; }
 	int m_capacityAndFlags;
@@ -358,7 +358,7 @@ public: void mul4(float); void sub4(const hkVector4&); void setZero4() { m_quad.
 	}
 	float& operator()(int i) { return m_quad.m128_f32[i]; } const float& operator()(int i) const; float dot4(const hkVector4&) const; float dot3(const hkVector4&) const;
 	void setMul4(float r, const hkVector4& a); void subMul4(float r, const hkVector4& a); void setInterpolate4(const hkVector4& a, const hkVector4& b, float t); void addMul4(float, const hkVector4&); void addMul4(const hkVector4&, const hkVector4&); void operator=(const hkVector4& v); __m128 m_quad;
-	inline void set(float a, float b, float c, float d = 0.0f) { m_quad = _mm_set_ps(d, c, b, a); } float lengthInverse3() const; float length3() const; void setTransformedInversePos(const class hkTransform& a, const hkVector4& b); void normalize3() { mul4(lengthInverse3()); }
+	inline void set(float a, float b, float c, float d = 0.0f) { m_quad = _mm_set_ps(d, c, b, a); } float lengthInverse3() const; float lengthInverse4() const; float length3() const; void setTransformedInversePos(const class hkTransform& a, const hkVector4& b); void normalize3() { mul4(lengthInverse3()); } void normalize4() { mul4(lengthInverse4()); }
 };
 inline const float& hkVector4::operator()(int i) const { return m_quad.m128_f32[i]; }
 class hkMatrix3

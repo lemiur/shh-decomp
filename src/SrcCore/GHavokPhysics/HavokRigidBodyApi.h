@@ -24,7 +24,7 @@ public:
 __declspec(align(16)) class hkTransform
 {
 public:
-	hkTransform() {}
+	hkTransform() {} hkTransform(const hkQuaternion& q, const hkVector4& t); void get4x4ColumnMajor(float* p) const;
 	const hkVector4& getTranslation() const { return m_translation; }
 
 private:
@@ -234,7 +234,7 @@ public:
 
 __declspec(align(16)) class hkQsTransform {
 public: // Transform export
-	void get4x4ColumnMajor(float* matrix) const; hkQsTransform& operator=(const hkQsTransform& transform);
+	hkQsTransform() {} hkQsTransform(const hkQsTransform& other); void setIdentity(); void setInverse(const hkQsTransform& a); void setMul(const hkQsTransform& a, const hkQsTransform& b); void get4x4ColumnMajor(float* matrix) const; hkBool set4x4ColumnMajor(const float* p); hkQsTransform& operator=(const hkQsTransform& transform);
 	hkVector4 m_translation; /* +0x000 */
 	hkVector4 m_rotation; /* +0x010 */
 	hkVector4 m_scale; /* +0x020 */
@@ -253,7 +253,7 @@ public:
 class hkaSkeletonUtils
 {
 public:
-	static void transformLocalPoseToModelPose(int numBones, const short* parentIndices, const hkQsTransform* poseLocal, hkQsTransform* poseModelOut);
+	static void transformLocalPoseToModelPose(int numBones, const short* parentIndices, const hkQsTransform* poseLocal, hkQsTransform* poseModelOut); static void transformLocalPoseToWorldPose(int numBones, const short* parentIndices, const hkQsTransform& worldFromModel, const hkQsTransform* poseLocal, hkQsTransform* poseWorldOut);
 };
 
 class hkaSkeleton
@@ -268,12 +268,12 @@ public:
 	int m_numReferencePose; /* +0x018 */
 };
 class hkaPose {
-public: enum PropagateOrNot { DONT_PROPAGATE, PROPAGATE }; private: enum { F_BONE_LOCAL_DIRTY = 1, F_BONE_MODEL_DIRTY = 2 }; int isFlagOn(int boneIdx, signed char flag) const; void makeAllChildrenLocalSpace(int boneIdx) const; void makeFirstChildrenModelSpace(int boneIdx) const; public:
-	~hkaPose(); void syncLocalSpace() const; const hkQsTransform& getBoneModelSpace(int boneIdx) const; void setBoneModelSpace(int boneIdx, const hkQsTransform& transform, PropagateOrNot propagateOrNot);
+public: enum PropagateOrNot { DONT_PROPAGATE, PROPAGATE }; private: enum { F_BONE_LOCAL_DIRTY = 1, F_BONE_MODEL_DIRTY = 2, F_BONE_INTERNAL_FLAG1 = 4 }; int isFlagOn(int boneIdx, signed char flag) const; void setFlagOn(int boneIdx, signed char flag) const; void setFlagOff(int boneIdx, signed char flag) const; void makeAllChildrenLocalSpace(int boneIdx) const; void makeFirstChildrenModelSpace(int boneIdx) const; public:
+	hkaPose(const hkaSkeleton* skeleton); ~hkaPose(); static void* operator new(unsigned int nbytes) { hkThreadMemory& mem = hkThreadMemory::getInstance(); return mem.allocateChunkConstSize(static_cast<int>(nbytes), HK_MEMORY_CLASS_UTILITIES); } static void operator delete(void* p) { if (p) { hkThreadMemory& mem = hkThreadMemory::getInstance(); mem.deallocateChunkConstSize(p, sizeof(hkaPose), HK_MEMORY_CLASS_UTILITIES); } } void syncLocalSpace() const; const hkQsTransform& getBoneLocalSpace(int boneIdx) const; const hkQsTransform& getBoneModelSpace(int boneIdx) const; void setBoneLocalSpace(int boneIdx, const hkQsTransform& transform); void setBoneModelSpace(int boneIdx, const hkQsTransform& transform, PropagateOrNot propagateOrNot);
 	void syncModelSpace() const; void setToReferencePose(); private: const hkQsTransform& calculateBoneModelSpace(int boneIdx) const; public:
 	const hkaSkeleton* m_skeleton; /* +0x000 */
 	const hkaSkeleton* getSkeleton() const { return m_skeleton; }
-	const hkArray<hkQsTransform>& getPoseLocalSpace() const; const hkArray<hkQsTransform>& getPoseModelSpace() const;
+	const hkArray<hkQsTransform>& getPoseLocalSpace() const; const hkArray<hkQsTransform>& getPoseModelSpace() const; hkArray<hkQsTransform>& writeAccessPoseLocalSpace();
 	hkQsTransform& accessBoneLocalSpace(int boneIdx); hkQsTransform& accessBoneModelSpace(int boneIdx, PropagateOrNot propagateOrNot);
 private: mutable hkArray<hkQsTransform> m_localPose, m_modelPose; mutable hkArray<signed char> m_boneFlags; mutable hkBool m_modelInSync, m_localInSync; };
 class hkaRagdollInstance : public hkReferencedObject
@@ -318,6 +318,16 @@ hkVector4 ToHavokVector(const TRotation& rot);
 inline int hkaPose::isFlagOn(int boneIdx, signed char flag) const
 {
 	return m_boneFlags[boneIdx] & flag;
+}
+
+inline void hkaPose::setFlagOn(int boneIdx, signed char flag) const
+{
+	m_boneFlags[boneIdx] |= flag;
+}
+
+inline void hkaPose::setFlagOff(int boneIdx, signed char flag) const
+{
+	m_boneFlags[boneIdx] &= static_cast<signed char>(~flag);
 }
 
 inline const hkQsTransform& hkaPose::getBoneModelSpace(int boneIdx) const

@@ -52,7 +52,7 @@ namespace operator_new
 
 
 
-
+template <class T, class A> T* Instantiate(A& a) { return new T(a); }
 template <class T> void Delete(T* p) { delete p; }
 }
 

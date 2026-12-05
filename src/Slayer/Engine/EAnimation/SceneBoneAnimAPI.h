@@ -163,7 +163,7 @@ void Skel_GetBoneTransformInModelSpace(void* hAnim, int boneIndex, TMatrix4& tra
 void Skel_ProcessCallbacks(void* hAnim, float elapsed);
 void ReleaseBoneGroup(void* boneGroup);
 }
-namespace TAnimationAPI { void Skel_SetToRefPose(void* hAnim); }
+namespace TAnimationAPI { void Skel_SetToRefPose(void* hAnim); void Skel_CopyBoneLocalSpaceTransform(void* hAnimSrc, int boneIndexSrc, void* hAnimDst, int boneIndexDst); void Skel_CopyBoneModelSpaceTransform(void* hAnimSrc, int boneIndexSrc, void* hAnimDst, int boneIndexDst); TString Anim_GetDefaultCharacter(TResource<HavokAnimationAPI::THavokAnimData> handle); }
 namespace TAnimationAPI { int Anim_GetCameraDataIndex(TResource<HavokAnimationAPI::THavokAnimData> animHandle, const char* name); }
 namespace TAnimationAPI { void Skel_GetOriginTransformForAnimInModelSpace(TResource<HavokAnimationAPI::THavokAnimData> animHandle, float time, TMatrix4& transform, bool bIncludeOriginBone); }
 namespace TAnimationAPI
