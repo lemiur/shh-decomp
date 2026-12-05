@@ -151,7 +151,7 @@ struct TPrimaryFocus { // FUNCTION: SHH 0x10483690
     float m_clampDistance; /* +0x068 */
 }; // sizeof 0x70
 
-struct TCamData : public TCameraPFFR /* +0x0 */ { // STUB: SHH 0x104800f0 // The implicit destructor has no emitted copy in the unit.
+struct TCamData : public TCameraPFFR /* +0x0 */ { // FUNCTION: SHH 0x104800f0
     TCamData(); // cameracontrolcomponents.cpp:1640
     TString GetDebugString(); // cameracontrolcomponents.cpp:1649
     float m_elapsed; /* +0x040 */
