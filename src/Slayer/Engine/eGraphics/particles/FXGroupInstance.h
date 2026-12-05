@@ -147,13 +147,14 @@ struct TParticleGroupAssetTrack
 };
 
 inline void TFXGroupInstance::SetGroupID(TIDString id) { m_id = id; }
-inline TIDString TFXGroupInstance::GetGroupID() { return m_id; }
+inline TIDString TFXGroupInstance::GetGroupID() { return m_id; } // FUNCTION: SHH 0x10740530
 inline float TFXGroupInstance::GetBoundSphereRadius() { return m_boundSphere.m_radius; }
 inline void TFXGroupInstance::Enable(bool bEnabled) { m_bEnabled = bEnabled; }
 inline int TFXGroupInstance::GetInstanceCount() { return m_dInstanceArray.Length(); }
 inline TResource<TFXGroupTemplate>& TFXGroupInstance::GetGroupTemplate() { return m_paGroup; }
 inline bool TFXGroupInstance::IsSphereEnabled() { return m_bDebugSphere; }
 inline const TString& TFXGroupInstance::GetGroupName() const { return m_strGroupName; }
+inline void TFXGroupInstance::SetGroupName(TString name) { const char* pName = *name; m_strGroupName.Set(pName); }
 inline TString& TFXGroupInstance::GetGroupNameRef() { return m_strGroupName; }
 inline void TFXGroupInstance::SetOwnerNameDebug(TString name) { m_ownerNameDebug = name; }
 inline void TFXGroupInstance::SetAlwaysTickOffscreen(bool bTick) { m_alwaysTickOffscreen = bTick; }
