@@ -225,90 +225,90 @@ IWoundManager::TWoundXML::TSpawnGroup::TSpawnGroup() : m_numRespawns(0), m_respa
 {}
 
 
-// STUB: SHH 0x102bf080 ?XML_Serialize@TSpawnGroup@TWoundXML@IWoundManager@@QAEXAAUTXMLPropertyFormatter@@@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x102bf2d0 ?PreCache@TSpawnGroup@TWoundXML@IWoundManager@@UAEXXZ // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IWoundManager::TWoundXML::TSpawnGroup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102bf080
+{
+	TBase::XML_Serialize(f);
+	f.XML_Attr("NumberOfRespawns", m_numRespawns);
+	f.XML_Attr("RespawnTime", m_respawnTime);
+	if (f.XML_IsReading() && m_respawnTime == 0.0)
+		m_respawnTime = 0.001f;
+	f.XML_Attr("RespawnTimeVariance", m_respawnTimeVariance);
+	f.XML_Attr("DelayTime", m_delayTime);
+	f.XML_Attr("DelayTimeVariance", m_delayTimeVariance);
+	f.XML_Attr("SpawnOnWorldImpact", m_bSpawnOnWorldImpact);
+	f.XML_Attr("NoWorldDecalTrace", m_bNoWorldDecalTrace);
+	f.XML_Attr("SpawnOnCharacterImpact", m_bSpawnOnCharacterImpact);
+	f.XML_Attr("RandomlyPick", m_numPickRandom);
+	f.XML_ChildValueList("TurnPartOn", m_dTurnPartOn);
+	f.XML_ChildValueList("TurnPartOff", m_dTurnPartOff);
+	f.XML_ChildValueList("SeverConstraintInstance", m_dSeverConstraintInstance);
+	f.XML_ChildValueList("ReattachConstraint", m_dReattachConstraint);
+	f.XML_ChildValueList("WorldDecalInstance", m_dWorldDecalInstance);
+	f.XML_ChildValueList("SoundInstance", m_dSoundInstance);
+	f.XML_ChildValueList("FXInstance", m_dFXInstance);
+	f.XML_ChildValueList("ChunkInstance", m_dChunkInstance);
+	f.XML_ChildValueList("BillboardInstance", m_dBillboardInstance);
+	f.XML_ChildValueList("CharacterDecalInstance", m_dCharacterDecalInstance);
+	f.XML_ChildValueList("SpawnGroupInstance", m_dSpawnGroupInstance);
+	f.XML_ChildValueList("KillGroupInstance", m_dKillGroupInstance);
+}
+
+void IWoundManager::TWoundXML::TSpawnGroup::PreCache() // FUNCTION: SHH 0x102bf2d0
+{
+	for (unsigned int i = 0, max = m_dChunkInstance.Length(); i < max; i++)
+	{
+		if (!m_dChunkInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TChunk* pChunk = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindChunk(m_dChunkInstance[i]);
+			if (pChunk)
+				pChunk->PreCache();
+		}
+	}
+
+
+	for (unsigned int i = 0, max = m_dSpawnGroupInstance.Length(); i < max; i++)
+	{
+		if (!m_dSpawnGroupInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TSpawnGroup* pSpawnGroup = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindSpawnGroup(m_dSpawnGroupInstance[i]);
+			if (pSpawnGroup)
+				pSpawnGroup->PreCache();
+		}
+	}
+
+
+	for (unsigned int i = 0, max = m_dFXInstance.Length(); i < max; i++)
+	{
+		if (!m_dFXInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TFX* pFX = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindFX(m_dFXInstance[i]);
+			if (pFX)
+				pFX->PreCache();
+		}
+	}
+
+
+	for (unsigned int i = 0, max = m_dBillboardInstance.Length(); i < max; i++)
+	{
+		if (!m_dBillboardInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TBillboard* pBillboard = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindBillboard(m_dBillboardInstance[i]);
+			if (pBillboard)
+				pBillboard->PreCache();
+		}
+	}
+
+
+	for (unsigned int i = 0, max = m_dCharacterDecalInstance.Length(); i < max; i++)
+	{
+		if (!m_dCharacterDecalInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TCharacterDecal* pCharacterDecal = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindCharacterDecal(m_dCharacterDecalInstance[i]);
+			if (pCharacterDecal)
+				pCharacterDecal->PreCache();
+		}
+	}
+}
 
 
 // STUB: SHH 0x102bf720 ?Init@TSpawnGroup@TWoundXML@IWoundManager@@UAE_NXZ // The retail body remains to reconstruct.
@@ -3588,36 +3588,37 @@ bool IWoundManager::Reload() // FUNCTION: SHH 0x102d4480
 	return Load();
 }
 
-
-
-
-
-// STUB: SHH 0x102d44b0 ?FindRenderTarget@IWoundManager@@QAEPAUTRndDynamicTexture@@HUTIDString@@AA_N@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TRndDynamicTexture* IWoundManager::FindRenderTarget(int CharID, TIDString idsSubMeshName, bool& bAllocated) // FUNCTION: SHH 0x102d44b0
+{
+	bAllocated = false;
+	for (unsigned int i = 0, max = m_dRenderTargets.Length(); i < max; i++)
+	{
+		TWoundRenderTarget& renderTarget = m_dRenderTargets[i];
+		if (CharID == renderTarget.m_charID)
+		{
+			if (renderTarget.m_dMeshName.IsEmpty())
+			{
+				if (!renderTarget.m_pRenderTarget)
+				{
+					renderTarget.m_pRenderTarget = TRndDynamicTextureManager::AcquireTexture((TRndDynamicTextureFormat)renderTarget.m_renderTargetFormat);
+					bAllocated = true;
+				}
+				return renderTarget.m_pRenderTarget;
+			}
+			for (unsigned int j = 0, meshCount = renderTarget.m_dMeshName.Length(); j < meshCount; j++)
+				if (idsSubMeshName == renderTarget.m_dMeshName[j])
+				{
+					if (!renderTarget.m_pRenderTarget)
+					{
+						renderTarget.m_pRenderTarget = TRndDynamicTextureManager::AcquireTexture((TRndDynamicTextureFormat)renderTarget.m_renderTargetFormat);
+						bAllocated = true;
+					}
+					return renderTarget.m_pRenderTarget;
+				}
+		}
+	}
+	return 0;
+}
 
 void IWoundManager::DumpAllRenderTargets(int CharID) // FUNCTION: SHH 0x102d46c0
 {
@@ -3634,7 +3635,6 @@ void IWoundManager::DumpAllRenderTargets(int CharID) // FUNCTION: SHH 0x102d46c0
 		}
 	}
 }
-
 
 
 
@@ -4418,21 +4418,24 @@ void IWoundManager::TPart::UseDamage(IWoundManager::TWoundXML::TDamage* pDamage)
 IWoundManager::TWounds::TWounds() : m_pICharacter(0), m_bInited(false) // FUNCTION: SHH 0x102d81a0
 {}
 
-
-// STUB: SHH 0x102d8200 ?GetActiveParts@TWounds@IWoundManager@@QAEXPAUICharacter@@IAAU?$TArray@PAUTPart@IWoundManager@@@@@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IWoundManager::TWounds::GetActiveParts(ICharacter* pChar, unsigned int HitLocation, TArray<IWoundManager::TPart *>& dParts) // FUNCTION: SHH 0x102d8200
+{
+	for (unsigned int i = 0, partCount = m_parts.Length(); i < partCount; i++)
+	{
+		TPart& part = m_parts[i];
+		if ((part.m_pDamagablePart->m_hitLocation & HitLocation) || (!HitLocation && !part.m_pDamagablePart->m_hitLocation))
+		{
+			if (part.m_idsMeshName.IsEmpty() || part.m_idsMeshName == TIDStringLiteral("Any"))
+				dParts.Add(&part);
+			else
+			{
+				ICharacterVariationManager* pVariationManager = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton());
+				if (pVariationManager->IsPartOn(pChar, part.m_idsMeshName))
+					dParts.Add(&part);
+			}
+		}
+	}
+}
 
 IWoundManager::TPart* IWoundManager::TWounds::FindMeshPart(TIDString idsMeshName) // FUNCTION: SHH 0x102d83f0
 {
@@ -4454,9 +4457,6 @@ void IWoundManager::TWounds::Reset() // FUNCTION: SHH 0x102d8520
 
 	m_parts.Reset();
 }
-
-
-
 
 
 // STUB: SHH 0x102d8590 ?AddWoundCharacterWounds@TWounds@IWoundManager@@QAE_NPAUICharacter@@AAU?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@@Z // The retail body remains to reconstruct.
