@@ -16,10 +16,15 @@ struct hkpCharacterObjectInteractionResult;
 
 class hkpShape : public hkReferencedObject
 {
+public:
+	unsigned long m_userData; /* +0x008 */
+	unsigned int m_type; /* +0x00c */
 };
 
 class hkpTransformShape : public hkpShape
 {
+public:
+	hkpTransformShape(const hkpShape* childShape, const hkTransform& transform);
 };
 
 class hkpListShape : public hkpShape

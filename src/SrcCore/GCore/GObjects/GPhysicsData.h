@@ -215,6 +215,37 @@ private:
 	TVector m_endPoint2;
 	float m_radius;
 };
+
+struct TBoxProps
+{
+	TBoxProps(const TVector&);
+	const TVector& GetHalfExtents() const { return m_halfExtents; }
+
+private:
+	TVector m_halfExtents;
+};
+
+struct TCapsuleProps
+{
+	TCapsuleProps(const TVector&, const TVector&, float);
+	const TVector& GetEndPoint1() const { return m_endPoint1; }
+	const TVector& GetEndPoint2() const { return m_endPoint2; }
+	float GetRadius() const { return m_radius; }
+
+private:
+	TVector m_endPoint1;
+	TVector m_endPoint2;
+	float m_radius;
+};
+
+struct TTriangleProps
+{
+	TTriangleProps(const TVector&, const TVector&, const TVector&);
+	const TVector* GetVertices() const { return m_v; }
+
+private:
+	TVector m_v[3];
+};
 }
 
 #endif

@@ -1,12 +1,12 @@
 #include "HavokShapes.h"
 #include "StdAssert.h"
 #include "../../Slayer/Tools/HavokTools/HavokSystemApi.h"
-
-
-
-
-
-
+#include "HavokShapeClasses.h"
+#include "../../Slayer/Tools/HavokTools/HavokStandard.h"
+#include "../../Slayer/Tools/HavokTools/HavokFactory.h"
+#include "StdMathTransform.h"
+#include "StdMathTrig.h"
+static const float CONVEX_RADIUS = 0.025f;
 
 
 
@@ -19,82 +19,82 @@ physics::TShape::~TShape() // FUNCTION: SHH 0x10f9e2b0
 }
 
 
-physics::TShape physics::CreateShape(const physics::TSphereProps& sphere, const physics::TShapeProps& props) // STUB: SHH 0x10f9e2c0
+physics::TShape physics::CreateShape(const physics::TSphereProps& sphere, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e2c0
 {
-	return TShape(0);
+	float radius = ToHavokUnits(sphere.GetRadius());
+	hkpSphereShape* shape = factory::InstantiateHavokClass<hkpSphereShape>(radius);
+	return TShape(shape);
 }
 
 
-
-
-physics::TShape physics::CreateShape(const physics::TCylinderProps& cylinder, const physics::TShapeProps& props) // STUB: SHH 0x10f9e320
+physics::TShape physics::CreateShape(const physics::TCylinderProps& cylinder, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e320
 {
-	return TShape(0);
+	hkVector4 ep1 = ToHavokVector(cylinder.GetEndPoint1());
+	hkVector4 ep2 = ToHavokVector(cylinder.GetEndPoint2());
+	float radius = ToHavokUnits(cylinder.GetRadius());
+	hkpCylinderShape* shape = factory::InstantiateHavokClass<hkpCylinderShape>(ep1, ep2, radius);
+	return TShape(shape);
 }
 
 
-
-
-
-
-physics::TShape physics::CreateShape(const physics::TBoxProps& box, const physics::TShapeProps& props) // STUB: SHH 0x10f9e3c0
+physics::TShape physics::CreateShape(const physics::TBoxProps& box, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e3c0
 {
-	return TShape(0);
+	hkVector4 halfExtents = ToHavokVector(box.GetHalfExtents());
+	hkpBoxShape* shape = factory::InstantiateHavokClass<hkpBoxShape>(halfExtents);
+	shape->setRadius(CONVEX_RADIUS);
+	return TShape(shape);
 }
 
 
-
-
-
-physics::TShape physics::CreateShape(const physics::TSphereProps& sphere, const TVector& translation, const physics::TShapeProps& props) // STUB: SHH 0x10f9e430
+physics::TShape physics::CreateShape(const physics::TSphereProps& sphere, const TVector& translation, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e430
 {
-	return TShape(0);
+	float radius = ToHavokUnits(sphere.GetRadius());
+	hkpSphereShape* sphereShape = factory::InstantiateHavokClass<hkpSphereShape>(radius);
+	hkVector4 trans = ToHavokVector(translation);
+	hkpConvexTranslateShape* shape = factory::InstantiateHavokClass<hkpConvexTranslateShape>(sphereShape, trans);
+	return TShape(shape);
+}
+
+physics::TShape physics::CreateShape(const physics::TCylinderProps& cylinder, const TVector& translation, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e4d0
+{
+	hkVector4 ep1 = ToHavokVector(cylinder.GetEndPoint1());
+	hkVector4 ep2 = ToHavokVector(cylinder.GetEndPoint2());
+	float radius = ToHavokUnits(cylinder.GetRadius());
+	hkpCylinderShape* cylinderShape = factory::InstantiateHavokClass<hkpCylinderShape>(ep1, ep2, radius);
+	hkVector4 trans = ToHavokVector(translation);
+	hkpConvexTranslateShape* shape = factory::InstantiateHavokClass<hkpConvexTranslateShape>(cylinderShape, trans);
+	return TShape(shape);
+}
+
+physics::TShape physics::CreateShape(const physics::TBoxProps& box, const TVector& translation, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e5a0
+{
+	hkVector4 halfExtents = ToHavokVector(box.GetHalfExtents());
+	hkpBoxShape* boxShape = factory::InstantiateHavokClass<hkpBoxShape>(halfExtents);
+	boxShape->setRadius(CONVEX_RADIUS);
+	hkVector4 trans = ToHavokVector(translation);
+	hkpConvexTranslateShape* shape = factory::InstantiateHavokClass<hkpConvexTranslateShape>(boxShape, trans);
+	boxShape->removeReference();
+	return TShape(shape);
 }
 
 
-
-
-
-physics::TShape physics::CreateShape(const physics::TCylinderProps& cylinder, const TVector& translation, const physics::TShapeProps& props) // STUB: SHH 0x10f9e4d0
+physics::TShape physics::CreateShape(const physics::TCapsuleProps& capsule, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e650
 {
-	return TShape(0);
+	hkVector4 ep1 = ToHavokVector(capsule.GetEndPoint1());
+	hkVector4 ep2 = ToHavokVector(capsule.GetEndPoint2());
+	float radius = ToHavokUnits(capsule.GetRadius());
+	hkpCapsuleShape* shape = factory::InstantiateHavokClass<hkpCapsuleShape>(ep1, ep2, radius);
+	return TShape(shape);
 }
-
-
-
-
-
-
-
-physics::TShape physics::CreateShape(const physics::TBoxProps& box, const TVector& translation, const physics::TShapeProps& props) // STUB: SHH 0x10f9e5a0
+physics::TShape physics::CreateShape(const physics::TTriangleProps& triangle, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e6f0
 {
-	return TShape(0);
+	hkVector4 v0 = ToHavokVector(triangle.GetVertices()[0]);
+	hkVector4 v1 = ToHavokVector(triangle.GetVertices()[1]);
+	hkVector4 v2 = ToHavokVector(triangle.GetVertices()[2]);
+	hkpTriangleShape* shape = factory::InstantiateHavokClass<hkpTriangleShape>(v0, v1, v2);
+	shape->setRadius(CONVEX_RADIUS);
+	return TShape(shape);
 }
-
-
-
-
-
-
-
-
-physics::TShape physics::CreateShape(const physics::TCapsuleProps& capsule, const physics::TShapeProps& props) // STUB: SHH 0x10f9e650
-{
-	return TShape(0);
-}
-
-
-
-
-physics::TShape physics::CreateShape(const physics::TTriangleProps& triangle, const physics::TShapeProps& props) // STUB: SHH 0x10f9e6f0
-{
-	return TShape(0);
-}
-
-
-
-
-
 physics::TShape physics::CreateShape(const physics::TConvexPolygonProps& poly, const physics::TShapeProps& props) // STUB: SHH 0x10f9e7a0
 {
 	return TShape(0);
@@ -182,36 +182,36 @@ physics::TShape physics::EndCustomShape(physics::TShapeCreator* creator) // FUNC
 	return TShape(shape);
 }
 
-hkpShape* physics::ApplyTransform(hkpShape* shape, const TMatrix4& tm) // STUB: SHH 0x10f9ee20
+hkpShape* physics::ApplyTransform(hkpShape* shape, const TMatrix4& tm) // FUNCTION: SHH 0x10f9ee20
 {
-	return 0;
+	if (tm != TMatrix4::IDENTITY)
+	{
+		if (IsTypeOf(shape, hkpConvexShapeClass))
+		{
+			hkpConvexShape* convexShape = static_cast<hkpConvexShape*>(shape);
+			TRotation rot(*tm.Get_Matrix3());
+			if (MathAbs(rot.angle) <= 0.1f)
+			{
+				hkVector4 trans = ToHavokVector(tm.rl);
+				hkpConvexTranslateShape* translateShape = factory::InstantiateHavokClass<hkpConvexTranslateShape>(convexShape, trans);
+				return translateShape;
+			}
+			else
+			{
+				hkTransform hkTM = ToHavokTransform(tm);
+				hkpConvexTransformShape* transformShape = factory::InstantiateHavokClass<hkpConvexTransformShape>(convexShape, hkTM);
+				return transformShape;
+			}
+		}
+		else
+		{
+			hkTransform hkTM = ToHavokTransform(tm);
+			hkpTransformShape* transformShape = factory::InstantiateHavokClass<hkpTransformShape>(shape, hkTM);
+			return transformShape;
+		}
+	}
+	return shape;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 hkpShape* physics::TShapeCreatorImpl::ConstructShape() // STUB: SHH 0x10f9ef80
 {
