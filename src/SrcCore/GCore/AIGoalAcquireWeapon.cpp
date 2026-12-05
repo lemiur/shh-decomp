@@ -169,20 +169,20 @@ void TAIGoalAcquireWeapon::ClearTasks(bool bForceClear) // FUNCTION: SHH 0x10684
 
 int CompareWeaponConfidence(TAIWMFact* const* ppFact1, TAIWMFact* const* ppFact2) // STUB: SHH 0x10684450
 {
-	// Recover the retail control flow and call sites.
+	if (!ppFact1 || !ppFact2)
+	{
+		return 0;
+	}
 
+	float fConf1 = (*ppFact1)->GetConfidence(TAIWMFact::FACTMASK_Position);
+	float fConf2 = (*ppFact2)->GetConfidence(TAIWMFact::FACTMASK_Position);
 
+	if (fConf1 > fConf2)
+	{
+		return -1;
+	}
 
-
-
-
-
-
-
-
-
-
-	return 0;
+	return 1;
 }
 
 TAIWMFact* TAIGoalAcquireWeapon::FindBetterWeapon() // STUB: SHH 0x106844b0
@@ -318,26 +318,26 @@ void TAIGoalAcquireWeapon::ReleaseWeapon(unsigned int hWeapon) // FUNCTION: SHH 
 
 bool TAIGoalAcquireWeapon::IsWeaponOwned(unsigned int hWeapon) // STUB: SHH 0x10684770
 {
-	// Recover the retail control flow and call sites.
+	IWeapon* pWeapon = static_cast<IWeapon*>(TGO::GetObject(hWeapon, false));
+	if (!pWeapon)
+	{
+		return false;
+	}
+
+
+	if (pWeapon->GetOwnerID() && pWeapon->GetOwnerID() != TAITools::GetAIObjectID(m_pAI))
+	{
+		return true;
+	}
+
+
+
+	if (pWeapon->m_ClaimedID && pWeapon->m_ClaimedID != TAITools::GetAIObjectID(m_pAI) && !TAITools::ObjectIsDead(pWeapon->m_ClaimedID))
+	{
+		return true;
+	}
+
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
