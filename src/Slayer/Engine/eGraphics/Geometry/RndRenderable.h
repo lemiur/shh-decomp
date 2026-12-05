@@ -215,7 +215,7 @@ inline bool TRndRenderable::IsStatic() const
 inline void TRndRenderable::SetAsStatic() { AddAndRemoveStateFlag(0x8000, 0x14000, 0); }
 inline void TRndRenderable::DisableFrustumCulling() { RemoveStateFlag(0x80, 0); }
 inline void TRndRenderable::DisableSectorable() { RemoveStateFlag(0x1000000, 0); }
-
+inline void TRndRenderable::VisualHint_SetDisableBlendShapeFade(bool disable) { if (disable) AddStateFlag(0x40, 0); else RemoveStateFlag(0x40, 0); } // X360 rndrenderable.h:514
 
 
 

@@ -38,6 +38,7 @@ namespace sim
 {
 void ApplyLinearImpulse(IObject* object, const TVector& impulse);
 void ApplyPointImpulse(IObject* object, const TVector& impulse, const TVector& point);
+void SetupRagdoll(IObject* object);
 }
 
 namespace tests
