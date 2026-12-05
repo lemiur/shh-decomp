@@ -50,8 +50,7 @@ namespace StdFile
 	int Seek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPos, int offset);
 	void Init(const char* pRoot);
 	void ShutDown();
-	int SetPackMode(const TStdFileHandle* fileHandle, bool bEnable);
-	int SetStreamedMode(const TStdFileHandle* fileHandle, bool bEnable);
+	int SetPackMode(const TStdFileHandle* fileHandle, bool bEnable); int SetStreamedMode(const TStdFileHandle* fileHandle, bool bEnable);
 	void AsyncClose(const TStdFileHandle* fileHandle, void (*callback)(StdFileCallbackResults&, void*), unsigned int priority, void* pCallbackData);
 	bool AsyncIsBusy(const TStdFileHandle* fileHandle);
 	const char* GetFilePath(const TStdFileHandle* fileHandle);

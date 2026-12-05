@@ -1,5 +1,5 @@
-#include "SHV_HumanInventory.h"
 #include "SHV_BaseCharacter.h"
+#include "SHV_HumanInventory.h"
 
 
 
