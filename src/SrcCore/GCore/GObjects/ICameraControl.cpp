@@ -3473,3 +3473,9 @@ template bool TXMLDataLoader::XML_Deserialize<ICameraControl>(const char*, ICame
 template bool TXMLDataLoader::XML_DeserializeDelegate<ICameraControl>(const char*, ICameraControl&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
 // FUNCTION: SHH 0x104a6090 ??$XML_SerializeBinaryOnlyIfNeeded@UICameraControl@@@TXMLDataLoader@@SAXAAUICameraControl@@ABUTFileName@@I@Z
 template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<ICameraControl>(ICameraControl&, const TFileName&, unsigned int);
+// FUNCTION: SHH 0x104a6400 ??$XML_ElementInstanceList@UTCameraControlComponentBase@@UTCameraControlController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCameraControlController@@AAU?$TArray@PAUTCameraControlComponentBase@@@@H@Z
+// FUNCTION: SHH 0x104a6510 ??$XML_ElementInstanceList@UTCameraControlComponentBase@@UTCameraControlController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCameraControlController@@AAU?$TArray@PAUTCameraControlComponentBase@@@@H@Z
+// FUNCTION: SHH 0x104a6640 ??$XML_ElementInstanceList@UTCameraControlComponentBase@@UTCameraControlController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCameraControlController@@AAU?$TArray@PAUTCameraControlComponentBase@@@@H@Z
+// FUNCTION: SHH 0x104a6840 ??$XML_ElementInstanceList@UTCameraControlComponentBase@@UTCameraControlController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCameraControlController@@AAU?$TArray@PAUTCameraControlComponentBase@@@@H@Z
+// FUNCTION: SHH 0x104a6a50 ??4ICameraControl@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x104a7e10 ??$UninitializedCopy@PAUTFileName@@PAU1@@opt@@YAXPAUTFileName@@00@Z
