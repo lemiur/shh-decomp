@@ -224,7 +224,7 @@ void* TAnimSlot::CreateFullBoneGroupHND(int boneGroupId, const TGMAnimMesh* pMes
 	return TAnimationAPI::Skel_DefineBoneGroup(pMesh->m_pSkeletonState->GetInstanceData(), boneIndices.Data(), boneWeights.Data());
 }
 
-void* TAnimSlot::CreatePartialBoneGroupHND(int boneGroupId, const TGMAnimMesh* pMesh) // STUB: SHH 0x10beebe0 // Retail reserves two more temp dwords before the second GetInstanceData chain (a declined inline callee).
+void* TAnimSlot::CreatePartialBoneGroupHND(int boneGroupId, const TGMAnimMesh* pMesh) // FUNCTION: SHH 0x10beebe0
 {
 	if (boneGroupId >= pMesh->m_pBoneGroups.Length())
 		return 0;

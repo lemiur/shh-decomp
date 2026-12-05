@@ -2,7 +2,7 @@
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 
-TInvitationManager::TInvitationManager() // STUB: SHH 0x10ea6c00
+TInvitationManager::TInvitationManager() // FUNCTION: SHH 0x10ea6c00
 {
 }
 

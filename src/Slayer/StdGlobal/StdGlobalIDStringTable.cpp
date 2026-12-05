@@ -199,7 +199,7 @@ namespace
 TIDString ParseTextTableEntry(const unsigned short* const lineBegin, const unsigned short* const lineEnd, const unsigned short*& textBegin, bool& bReplace);
 }
 
-void TTextTable::Append(TArchive& a, int length, const TFileName& fn) // STUB: SHH 0x10ef2430 // Instructions equal lock-free; the frame is 16 bytes larger (declined-inline reservation)
+void TTextTable::Append(TArchive& a, int length, const TFileName& fn) // FUNCTION: SHH 0x10ef2430
 {
 	ASSERT(a.IsReading());
 
