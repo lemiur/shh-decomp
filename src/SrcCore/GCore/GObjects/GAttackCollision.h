@@ -29,7 +29,7 @@ struct TAttackCollisionBoneData
 	}
 };
 
-struct TAttackCollision
+struct TAttackCollision // FUNCTION: SHH 0x1021b920
 {
 	IObject* m_pAttacker;
 	ICharacter* m_pAttackerCharacter;
@@ -51,7 +51,7 @@ struct TAttackCollision
 	bool m_haltTargetVelocity;
 	unsigned int m_reactionPosition;
 
-	TAttackCollision()
+	TAttackCollision() // FUNCTION: SHH 0x1021b7e0
 	{
 		m_pSpecialReactionTable = 0;
 		m_attackPowerLevel = 0;

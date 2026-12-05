@@ -29,7 +29,7 @@ enum EAIDangerType
 
 struct TAIStimulusRecordCreateStruct
 {
-	TAIStimulusRecordCreateStruct(EAIStimulusType eType, const TVector& vPos, unsigned int hSource)
+	TAIStimulusRecordCreateStruct(EAIStimulusType eType, const TVector& vPos, unsigned int hSource) // FUNCTION: SHH 0x1021c370
 		: m_vStimulusPos(vPos), m_eStimulusType(eType), m_hStimulusSource(hSource),
 		  m_hStimulusTarget(0), m_fAlarmScalar(1.0f), m_fRadiusScalar(1.0f), m_fDurationScalar(1.0f),
 		  m_dwDynamicPosFlags(0), m_dwDetectionFlags(0), m_vOffset(0.0f, 0.0f, 0.0f),
