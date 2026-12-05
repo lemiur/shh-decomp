@@ -111,7 +111,7 @@ struct IInvestigationPuzzleController : public IEntity
 	void MoveMesh(TGMMesh* pMesh, const TMatrix4& from, const TMatrix4& to, float moveTime);
 	void ProcessMeshMovement(float elapsed);
 	bool MeshMoving(TGMMesh* pMesh);
-	bool AMeshIsMoving();
+	bool AMeshIsMoving() { return m_dMeshMovementData.Length() > 0; } // shv_iinvestigationpuzzlecontroller.h:219
 	void SetMeshMovementPaused(bool bPaused);
 	bool GetMeshMovementPaused();
 	struct TMeshFadeData

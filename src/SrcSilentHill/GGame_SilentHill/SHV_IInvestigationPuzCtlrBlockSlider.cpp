@@ -14,10 +14,10 @@
 INSTANCE_IMPLEMENT(IInvestigationPuzzle_BlockSlider, IInvestigationPuzzleController) // FUNCTION: SHH 0x10e767d0 // FUNCTION: SHH 0x10e767e0 // FUNCTION: SHH 0x10e767f0 // FUNCTION: SHH 0x10e76800 // FUNCTION: SHH 0x10e76810
 #include "SHV_ISilentHillGuiManager.h"
 #include "SHV_IInvestigationFocus.h"
-
-
-
-
+#include "SHV_IInvestigation.h"
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../SrcCore/GCore/GObjects/CommandManager.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 IInvestigationPuzzle_BlockSlider::~IInvestigationPuzzle_BlockSlider() // FUNCTION: SHH 0x10e76850
 {
 	delete m_pXMLData;
@@ -26,7 +26,7 @@ IInvestigationPuzzle_BlockSlider::~IInvestigationPuzzle_BlockSlider() // FUNCTIO
 	m_pDebugInfo = 0;
 }
 
-
+#include "SHV_UIScript.h"
 
 
 void IInvestigationPuzzle_BlockSlider::Prop_Serialize() // FUNCTION: SHH 0x10e76900
@@ -1040,7 +1040,7 @@ void TXMLBlockSliderPuzzleControllerData::DeactivateFocusPoints(TXMLBlockSliderP
 	}
 }
 
-void TXMLBlockSliderPuzzleControllerData::TickPieceHighlight(float elapsed, const TXML2DGridLocation& location) // STUB: SHH 0x10e7ad60 // Needs the SHV_TBlurJitter.h inlines SetMesh(TGMMesh*) { m_pTGMMesh = pTGMMesh; m_pIMesh = 0; }, Start(TGMMesh*) { SetMesh(pTGMMesh); Start(); } and AxisDepth(float); 36 units include that header
+void TXMLBlockSliderPuzzleControllerData::TickPieceHighlight(float elapsed, const TXML2DGridLocation& location) // FUNCTION: SHH 0x10e7ad60
 {
 	TXML2DGridLocation pieceOrigin;
 	TXMLBlockSliderPiece* pPiece = GetPiece(location);
@@ -1108,6 +1108,86 @@ TXMLBlockSliderPiece* TXMLBlockSliderPuzzleControllerData::CanMovePiece(const TX
 		}
 	}
 	return pPiece;
+}
+
+const unsigned char COMMAND_MOUSE_LEFT_CLICK = 79; // g_rgpszCommands[79]
+
+void IInvestigationPuzzle_BlockSlider::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e76920
+{
+	IInvestigationPuzzleController::Tick(params);
+	if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+	{
+		const TCommandState& mouseClick = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream), COMMAND_MOUSE_LEFT_CLICK, false, 0);
+		if (mouseClick.m_Info.m_FirstOn)
+		{
+			if (IsCursorInBounds(m_pInvestigation->GetActiveFocusPoint()))
+				static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->LockCursor(true);
+		}
+		if (!mouseClick.m_Info.m_on && !AMeshIsMoving())
+			static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->LockCursor(false);
+	}
+	ProcessPieceMovement(params.elapsed);
+	HighlightPiece(params);
+	DisplayActions();
+	if (m_bSolved || !IsThisControllerActive())
+		GetPuzzleControllerData()->RemovePieceDescription();
+	if (!IInvestigation::GetActiveInvestigation())
+		IInvestigationPuzzleController::End();
+}
+
+void IInvestigationPuzzle_BlockSlider::DisplayActions() // FUNCTION: SHH 0x10e76be0
+{
+	if (m_bSolved)
+	{
+		switch (m_nDisplayState)
+		{
+		case 1:
+			static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Deactivate(3);
+			m_nDisplayState = 0;
+			break;
+		}
+	}
+	else if (!IsThisControllerActive())
+	{
+		switch (m_nDisplayState)
+		{
+		case 1:
+			static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Deactivate(3);
+			m_nDisplayState = 0;
+			break;
+		}
+	}
+	else
+	{
+		_UI::IUIManager* pUI = _UI::IUIManager::Instance();
+		TIDString tidsItemSelect("IDS_INVESTIGATION_SLIDER_SELECT");
+		TIDString tidsItemMove("IDS_INVESTIGATION_SLIDER_MOVE");
+		TIDString tidsBack("IDS_INVESTIGATION_WIRE_BACK");
+		switch (m_nDisplayState)
+		{
+		case 0:
+			m_nDisplayState = 1;
+			break;
+		}
+	}
+}
+
+void IInvestigationPuzzle_BlockSlider::HighlightPiece(const TGTickParams& params) // FUNCTION: SHH 0x10e76aa0
+{
+	if (!IsThisControllerActive())
+		return;
+
+	IInvestigationFocusPoint* pFocusPoint = GetInvestigationPtr()->GetActiveFocusPoint();
+	if (pFocusPoint)
+	{
+		GetPuzzleControllerData()->TickPieceHighlight(params.elapsed, pFocusPoint->GetState()->GetLocation());
+		static_cast<TBlockSliderDebugInfo*>(m_pDebugInfo)->m_highlightLocation = pFocusPoint->GetState()->GetLocation();
+	}
+	else
+	{
+		GetPuzzleControllerData()->TickPieceHighlight(params.elapsed, TXML2DGridLocation::INVALID);
+		static_cast<TBlockSliderDebugInfo*>(m_pDebugInfo)->m_highlightLocation.SetInvalidLocation();
+	}
 }
 
 // FUNCTION: SHH 0x10e7d080 ??_ETXMLBlockSliderPuzzleControllerData@@UAEPAXI@Z
