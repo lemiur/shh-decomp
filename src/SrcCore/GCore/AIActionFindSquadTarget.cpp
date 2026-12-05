@@ -8,9 +8,9 @@
 #include "AISensorMgr.h"
 #include "AISensorSeeCharacter.h"
 #include "GObjects/ICharacter.h"
-
-
-
+#include "AIMgr.h"
+#include "AIPathFinder.h"
+#include "AISquad.h"
 
 
 
@@ -154,69 +154,69 @@ bool TAIActionFindSquadTarget::ValidateContextPreconditions(TAI* pAI, TAIWorldSt
 {
 
 
-	// Recover the condition checks and early returns.
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
+
+
+
+	if (pAI->GetBrain()->Get_TargetVisibleFromEye())
+	{
+		return false;
+	}
+
+
+
+	if (pAI->GetBrain()->Get_TargetVisibleRecently())
+	{
+		return false;
+	}
+
+
+
+	IAIHint* pHint = pAI->GetCurrentHint(false);
+	pHint && pHint->IsCombatHint();
+
+
+
+
+
+
+	TAISquad* pSquad = pAI->GetCurrentSquad();
+	if (pSquad && pSquad->SquadCanSeeTarget(TARGET_Character, pAI->GetBrain()->Get_TargetObject()))
+	{
+
+
+		const TArray<TAI*>& dMembers = pSquad->GetSquadMembers();
+		for (TAI* const* it = dMembers.Begin(); it != dMembers.End(); ++it)
+		{
+			TAI* pMember = *it;
+			if (pMember->GetBrain()->Get_TargetVisibleFromEye())
+			{
+
+
+				if ((pMember->GetPosition() - pAI->GetPosition()).Length() < 6400.0)
+					continue;
+
+
+
+
+
+				if (!TAIMgr::GetPathFinder()->HasPath(pAI, pMember->GetPosition(), pMember->GetBrain()->Get_NavMeshFace(), PATHTYPE_INVALID))
+				{
+					return false;
+				}
+
+
+
+				m_hCachedPartner = TAITools::GetAIObjectID(pMember);
+				return true;
+			}
+		}
+	}
 
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
