@@ -122,7 +122,7 @@ struct TTypeInfoPrim;
 namespace scripting { struct TStyle; }
 struct TIDString;
 namespace scripting { struct TScriptState; }
-namespace scripting { struct TScrSequenceInstanceData; }
+namespace scripting { struct TScrSequenceInstanceData { short attackTableEntry; /* +0x000 */ unsigned char tableIndex; /* +0x002 */ TScrSequenceInstanceData(); }; } // sizeof 0x4
 namespace scripting { struct TScriptCharacterInfo; }
 struct TScrWatch;
 struct TString;
@@ -941,6 +941,7 @@ public:
 	scripting::TStyle* GetRemappedSequence(short seqIndex) { return m_remappedAnims.At(seqIndex); }
 	float GetLengthModSpeed() { return m_lengthModSpeed; }
 	const TArray<scripting::TSequenceMapping>& GetMySequences() const { return m_mySequences; }
+	scripting::TScrSequenceInstanceData* GetSequenceData(short index) const { return &m_seqData[index]; } // scriptcharacter.h:288
 };
 } // namespace scripting
 struct TAISquad;

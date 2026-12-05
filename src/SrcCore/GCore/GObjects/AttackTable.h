@@ -159,8 +159,8 @@ protected:
 	TArray<int> dSound; /* +0x324 */
 	TMap<TIDString,int>* m_attackNameMap; /* +0x344 */
 	static TAttackTable* LoadTable(const TString& fullPath); // attacktable.cpp:1321
-	TAttackEntry* Get_Attack(); // attacktable.h:228
-	const char* Get_String(short index); // attacktable.h:230
+	TAttackEntry* Get_Attack() { return (TAttackEntry*)((char*)this + offset_attack); } // attacktable.h:228
+	const char* Get_String(short index) { short offset = ((short*)((char*)this + offset_string))[index]; return (char*)this + offset_string + offset; } // attacktable.h:230
 private:
 	void LinkSequencesToTable(const scripting::TScriptCharacter* pDst, unsigned char type); // attacktable.cpp:1012
 	bool m_bSpecialModified; /* +0x348 */

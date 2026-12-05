@@ -202,7 +202,7 @@ struct TAIAttributes
 	void Set_GuardResetIncrementTime(float);
 	float Get_GuardErosionTimeCap(); // aiattributes.h:330
 	void Set_GuardErosionTimeCap(float);
-	TIDString& Get_GuardSequence(); // aiattributes.h:333
+	TIDString& Get_GuardSequence() { return m_Data.m_guardSequence; } // aiattributes.h:333
 	void Set_GuardSequence(const TIDString&);
 	float Get_HitCountBeforeBlowbackMin() { return (float)m_Data.m_nHitCountBeforeBlowbackMin; } // aiattributes.h:336
 	void Set_HitCountBeforeBlowbackMin(int);

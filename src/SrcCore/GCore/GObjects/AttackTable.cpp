@@ -1,11 +1,11 @@
 #include "AttackTable.h"
 #include "StdDynArray.hpp"
 #include "../TGCoreInterface.h"
-
+#include "csvtable.h"
 struct TItemBase;
 struct TTableField;
 unsigned int MoveCondition_Get(const char* pName); // defined later in this unit
-
+#include "../../GScriptCore/ScriptCharacter.h"
 // Attack-table statics at PC 0x11a9f890 (attack name) and 0x11a9fb98 (current field); LoadTable uses them too.
 // Provisional names until LoadTable is decoded.
 static const char* s_szCurrentAttack;
@@ -13,7 +13,7 @@ static TTableField* s_pCurrentField;
 static TAttackTable* s_pTableHead;
 int s_nSubClasses;
 char s_szSubClasses[24][32];
-
+static TCSVStringTable* g_pStringTable;
 // FUNCTION: SHH 0x106fb8d0
 TTableField::TTableField(const TString& _fieldName)
 {
@@ -231,36 +231,36 @@ void TItemShort::Process(void* pAddress, const char* source)
 // blocked: TItemModifiedShort::Process 95.8% (480/480 bytes)
 void TItemModifiedShort::Process(void* pAddress, const char* source)
 {
-	const char* pSrc = source;
-	int hi;
-	int lo;
-	int count = TOpCharArray::GetDelimited_Count(pSrc, "()");
-	if (count == 0)
+	const char* pString = source;
+	int upper;
+	int lower;
+	int numEntries = TOpCharArray::GetDelimited_Count(pString, "()");
+	if (numEntries == 0)
 	{
 		if (!optional)
 		{
 			InvalidTableEntry(TString("Table entry must contain a valid number (range %d to %d)", min, max));
 		}
-		lo = hi = defaultValue;
+		lower = upper = defaultValue;
 	}
-	else if (count == 1)
+	else if (numEntries == 1)
 	{
 		char value[256];
-		TOpCharArray::GetDelimited_Value(value, pSrc, "()", 256);
-		lo = hi = AToI(value);
+		TOpCharArray::GetDelimited_Value(value, pString, "()", 256);
+		lower = upper = AToI(value);
 	}
 	else
 	{
 		char value[256];
-		TOpCharArray::GetDelimited_Value(value, pSrc, "()", 256);
-		lo = AToI(value);
-		TOpCharArray::GetDelimited_Value(value, pSrc, "()", 256);
-		hi = AToI(value);
+		TOpCharArray::GetDelimited_Value(value, pString, "()", 256);
+		lower = AToI(value);
+		TOpCharArray::GetDelimited_Value(value, pString, "()", 256);
+		upper = AToI(value);
 	}
-	RangeCheck(lo, min, max);
-	RangeCheck(hi, min, max);
-	*(short*)pAddress = lo;
-	*(short*)((char*)pAddress + offset2 - offset) = hi;
+	RangeCheck(lower, min, max);
+	RangeCheck(upper, min, max);
+	*(short*)pAddress = lower;
+	*(short*)((char*)pAddress + offset2 - offset) = upper;
 }
 
 
@@ -271,13 +271,13 @@ void TItemModifiedShort::Process(void* pAddress, const char* source)
 
 void TItemString::Process(void* pAddress, const char* source) // STUB: SHH 0x106fc160
 {
-	// statement
-	// statement
-
-	// statement
+	if (*source == 0 && mustContainData)
+	{
+		TString error("String value must be non-zero length");
+		InvalidTableEntry(error);
+	}
+	*(unsigned short*)pAddress = g_pStringTable->Insert(source, false);
 }
-
-
 
 
 
@@ -327,12 +327,16 @@ void TItemStandardFlags::Process(void* pAddress, const char* source)
 	};
 	if (*source == 0)
 	{
-		if (!mustContainData)
+		if (mustContainData)
+		{
+			TString error("String value must be non-zero length");
+			InvalidTableEntry(error);
+		}
+		else
 		{
 			*(unsigned int*)pAddress = 0;
 			return;
 		}
-		InvalidTableEntry(TString("String value must be non-zero length"));
 	}
 	const char* pName = source;
 	bool bNotFound = true;
@@ -355,10 +359,6 @@ void TItemStandardFlags::Process(void* pAddress, const char* source)
 		InvalidTableEntry(errorList);
 	}
 }
-
-
-
-
 
 
 
@@ -581,19 +581,19 @@ void TItemCharState::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
 	{
-		if (!mustContainData)
+		if (mustContainData)
+		{
+			TString error("String value must be non-zero length");
+			InvalidTableEntry(error);
+		}
+		else
 		{
 			*(unsigned int*)pAddress = 0;
 			return;
 		}
-		InvalidTableEntry(TString("String value must be non-zero length"));
 	}
 	*(unsigned int*)pAddress |= TGCoreInterface::GetGCoreInterface()->StateNameToBit(source);
 }
-
-
-
-
 
 
 
@@ -607,12 +607,16 @@ void TItemCharSeqCategory::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
 	{
-		if (!mustContainData)
+		if (mustContainData)
+		{
+			TString error("String value must be non-zero length");
+			InvalidTableEntry(error);
+		}
+		else
 		{
 			*(unsigned int*)pAddress = 0;
 			return;
 		}
-		InvalidTableEntry(TString("String value must be non-zero length"));
 	}
 	unsigned int bits = TGCoreInterface::GetGCoreInterface()->SequenceCategoryToBit(source);
 	bool bNegated = false;
@@ -643,30 +647,26 @@ void TItemCharSeqCategory::Process(void* pAddress, const char* source)
 
 
 
-
-
-
-
 // STUB: SHH 0x106fcf40
 // blocked: TItemCounterCategory::Process 35.1% (154 vs 147 bytes)
 void TItemCounterCategory::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
 	{
-		if (!mustContainData)
+		if (mustContainData)
+		{
+			TString error("String value must be non-zero length");
+			InvalidTableEntry(error);
+		}
+		else
 		{
 			*(unsigned int*)pAddress = 0;
 			return;
 		}
-		InvalidTableEntry(TString("String value must be non-zero length"));
 	}
 	unsigned int value = 0;
 	*(unsigned int*)pAddress |= value;
 }
-
-
-
-
 
 
 
@@ -677,19 +677,19 @@ void TItemMoveCondition::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
 	{
-		if (!mustContainData)
+		if (mustContainData)
+		{
+			TString error("String value must be non-zero length");
+			InvalidTableEntry(error);
+		}
+		else
 		{
 			*(unsigned int*)pAddress = 0;
 			return;
 		}
-		InvalidTableEntry(TString("String value must be non-zero length"));
 	}
 	*(unsigned int*)pAddress |= MoveCondition_Get(source);
 }
-
-
-
-
 
 
 
@@ -715,30 +715,30 @@ void TItemCharSubClass::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
 	{
-		if (!mustContainData)
+		if (mustContainData)
+		{
+			TString error("String value must be non-zero length");
+			InvalidTableEntry(error);
+		}
+		else
 		{
 			*(unsigned short*)pAddress = 0xffff;
 			return;
 		}
-		InvalidTableEntry(TString("String value must be non-zero length"));
 	}
-	unsigned short bit = 1;
-	for (int i = 0; i < s_nSubClasses; i++)
+	const char* pSubClass = source;
+	unsigned short mask = 1;
+	int idx;
+	for (idx = 0; idx < s_nSubClasses; idx++)
 	{
-		if (StrICmp(source, s_szSubClasses[i]) == 0)
+		if (StrICmp(s_szSubClasses[idx], pSubClass) == 0)
 		{
-			*(unsigned short*)pAddress |= bit;
+			*(unsigned short*)pAddress |= mask;
 			return;
 		}
-		bit <<= 1;
+		mask <<= 1;
 	}
 }
-
-
-
-
-
-
 
 
 // STUB: SHH 0x106fd7f0
@@ -747,27 +747,27 @@ void TItemPickup::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
 	{
-		if (!mustContainData)
+		if (mustContainData)
+		{
+			TString error("String value must be non-zero length");
+			InvalidTableEntry(error);
+		}
+		else
 		{
 			*(TString*)pAddress = "";
 			return;
 		}
-		InvalidTableEntry(TString("String value must be non-zero length"));
 	}
-	const char* pBuffer = ((TString*)pAddress)->GetBufPtr();
-	bool bEmpty = pBuffer == 0 || ((TString*)pAddress)->Length() == 0;
-	if (bEmpty)
+	if (((TString*)pAddress)->IsEmpty())
 	{
 		*(TString*)pAddress = source;
 	}
 	else
 	{
-		((TString*)pAddress)->Append(TString(", "));
-		((TString*)pAddress)->Append(TString(source));
+		((TString*)pAddress)->Append(", ");
+		((TString*)pAddress)->Append(source);
 	}
 }
-
-
 
 
 
@@ -781,19 +781,19 @@ void TItemStunDamage::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
 	{
-		if (!mustContainData)
+		if (mustContainData)
+		{
+			TString error("String value must be non-zero length");
+			InvalidTableEntry(error);
+		}
+		else
 		{
 			*(int*)pAddress = 0;
 			return;
 		}
-		InvalidTableEntry(TString("String value must be non-zero length"));
 	}
 	*(int*)pAddress = AToI(source);
 }
-
-
-
-
 
 
 
@@ -843,7 +843,7 @@ void TAttackTable::SpecialModification(float radiusChange)
 	}
 	for (int i = 0; i < count_attack; i++)
 	{
-		TAttackEntry* pEntry = (TAttackEntry*)((char*)this + offset_attack + i * sizeof(TAttackEntry));
+		TAttackEntry* pEntry = &Get_Attack()[i];
 		if (pEntry->aiTrans.minRange > 0)
 		{
 			pEntry->aiTrans.minRange += radiusChange;
@@ -868,11 +868,11 @@ const TAttackEntry* TAttackTable::GetAttackEntry(int idxMove)
 {
 	if (idxMove >= 0 && idxMove < count_attack)
 	{
-		return (const TAttackEntry*)((char*)this + offset_attack + idxMove * sizeof(TAttackEntry));
+		return &Get_Attack()[idxMove];
 	}
-	return 0;
+	else
+		return 0;
 }
-
 
 // STUB: SHH 0x106f31b0
 // bool TAttackTable::Get(TAttackInfo& dst, int idxMove)
@@ -882,16 +882,16 @@ const TAttackEntry* TAttackTable::GetAttackEntry(int idxMove)
 // blocked: TAttackTable::GetIndexOf 90.6% (426/426 bytes), EH funclet referent
 int TAttackTable::GetIndexOf(TIDString idString)
 {
-	TAttackEntry* pEntries = (TAttackEntry*)((char*)this + offset_attack);
+	TAttackEntry* pAttackEntries = Get_Attack();
 	int index;
 	if (m_attackNameMap == 0)
 	{
 		m_attackNameMap = new TMap<TIDString,int>;
 		for (int i = 0; i < count_attack; i++)
 		{
-			short nameOffset = ((short*)((char*)this + offset_string))[pEntries[i].sAttack];
-			const char* pName = (char*)this + offset_string + nameOffset;
-			m_attackNameMap->Add(TIDStringLiteral(pName), i);
+			m_attackNameMap->Add(TIDStringLiteral(Get_String(pAttackEntries[i].sAttack)), i);
+
+
 		}
 	}
 	if (m_attackNameMap->Get(idString, index))
@@ -903,20 +903,20 @@ int TAttackTable::GetIndexOf(TIDString idString)
 
 void TAttackTable::LinkSequencesToTable(const scripting::TScriptCharacter* pDst, unsigned char type) // STUB: SHH 0x106f3980
 {
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-
+	const TArray<scripting::TSequenceMapping>& sequences = pDst->GetMySequences();
+	for (int i = 0; i < sequences.Length(); i++)
+	{
+		const scripting::TSequenceMapping& mapping = sequences[i];
+		if (!mapping.IsValid())
+			continue;
+		scripting::TScrSequenceInstanceData* pSequenceData = pDst->GetSequenceData(mapping.GetSequence()->GetSeqIndex());
+		int tableEntry = GetIndexOf(mapping.GetName());
+		if (tableEntry != -1)
+		{
+			pSequenceData->tableIndex = type;
+			pSequenceData->attackTableEntry = tableEntry;
+		}
+	}
 }
 
 // STUB: SHH 0x106f3aa0
@@ -1012,24 +1012,24 @@ void TTableField::Process(TAttackEntry& entry, TArray<char const *>& dList) // S
 // blocked: TTableFieldMomentum::Process 91.9% (223/223 bytes)
 void TTableFieldMomentum::Process(TAttackEntry& entry, TArray<char const *>& dList)
 {
-	TItemBase* pItem0 = dData.At(0);
-	TItemBase* pItem1 = dData.At(1);
-	TItemBase* pItem2 = dData.At(2);
-	TItemBase* pItem3 = dData.At(3);
-	short* pDst0 = (short*)((char*)&entry + pItem0->offset);
-	short* pDst1 = (short*)((char*)&entry + pItem1->offset);
-	short* pDst2 = (short*)((char*)&entry + pItem2->offset);
-	short* pDst3 = (short*)((char*)&entry + pItem3->offset);
+	TItemBase* pItems[4] = { dData.At(0), dData.At(1), dData.At(2), dData.At(3) };
+	short* pFields[4] =
+	{
+		(short*)((char*)&entry + pItems[0]->offset),
+		(short*)((char*)&entry + pItems[1]->offset),
+		(short*)((char*)&entry + pItems[2]->offset),
+		(short*)((char*)&entry + pItems[3]->offset),
+	};
 	TTableField::Process(entry, dList);
 	if (dList.Length() == 1)
 	{
-		*pDst2 = *pDst0;
-		*pDst0 = 0;
+		*pFields[2] = *pFields[0];
+		*pFields[0] = 0;
 	}
 	else if (dList.Length() == 2)
 	{
-		*pDst2 = *pDst1;
-		*pDst1 = 0;
+		*pFields[2] = *pFields[1];
+		*pFields[1] = 0;
 	}
 }
 

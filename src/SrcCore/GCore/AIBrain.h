@@ -340,14 +340,14 @@ public:
 	void Set_HitCountBeforeBlowback(int count) { m_nHitCountBeforeBlowback = count; }
 	void Set_LastStickPressTime(float fTime) { m_fLastStickPressTime = fTime; }
 	void Set_LastSensorUpdateTime(float fTime) { m_fLastSensorUpdateTime = fTime; }
+	bool Get_TargetInContainmentRegion() const { return m_bTargetInContainmentRegion; }
+	int Get_AttackZoneTarget(EAIAttackQuadrant quadrant) const { return m_AttackZones[quadrant]; }
+	float Get_GuardErosionTimer() const { return m_fGuardErosionTimer; }
+	int Get_HitsBlocked() const { return m_nHitsBlocked; }
+	int Get_HitCountBeforeBlocking() const { return m_nHitCountBeforeBlocking; }
+	int Get_BlockCount() const { return m_nBlockCount; }
+	int Get_HitCountBeforeBlowback() const { return m_nHitCountBeforeBlowback; }
 }; // sizeof 0x2C0
-
-
-
-
-
-
-
 
 
 
