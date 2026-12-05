@@ -1,64 +1,435 @@
-#include <xaudio2.h>
+#include "StdAudioSpeakerPCWin32.h"
+#include "../Common/StdAudioDebug.h"
+#include "../Common/StdAudioLockAuto.h"
+#include "../../StdAudioPatch.h"
+
+using namespace StdAudio;
 
 namespace StdAudio
 {
-
-struct StdAudioSpeakerPCWin32VoiceCallback : public IXAudio2VoiceCallback
-{
-	~StdAudioSpeakerPCWin32VoiceCallback();
-	virtual void STDMETHODCALLTYPE OnVoiceProcessingPassStart(UINT32 bytesRequired);
-	virtual void STDMETHODCALLTYPE OnVoiceProcessingPassEnd();
-	virtual void STDMETHODCALLTYPE OnStreamEnd();
-	virtual void STDMETHODCALLTYPE OnBufferStart(void* pBufferContext);
-	virtual void STDMETHODCALLTYPE OnBufferEnd(void* pBufferContext);
-	virtual void STDMETHODCALLTYPE OnLoopEnd(void* pBufferContext);
-	virtual void STDMETHODCALLTYPE OnVoiceError(void* pBufferContext, HRESULT error);
-};
-
-StdAudioSpeakerPCWin32VoiceCallback::~StdAudioSpeakerPCWin32VoiceCallback() // FUNCTION: SHH 0x10c7f140
-{
+// GLOBAL: SHH 0x11b7d5a0
+unsigned int s_nXAudioAcquisitions[9];
+// GLOBAL: SHH 0x11b7d5c4
+unsigned int s_nXAudioReleases[9];
 }
 
-void STDMETHODCALLTYPE StdAudioSpeakerPCWin32VoiceCallback::OnStreamEnd() // FUNCTION: SHH 0x10c7f160
+StdAudioSpeakerPCWin32::StdAudioSpeakerPCWin32() // FUNCTION: SHH 0x10c7e080
 {
+	for (unsigned int i = 0; i < 9; ++i)
+	{
+		s_nXAudioReleases[i] = 0;
+		s_nXAudioAcquisitions[i] = 0;
+	}
+	SetupPatches();
+	SetupXAudio();
 }
 
-void STDMETHODCALLTYPE StdAudioSpeakerPCWin32VoiceCallback::OnVoiceProcessingPassEnd() // FUNCTION: SHH 0x10c7f170
+StdAudioSpeakerPCWin32::~StdAudioSpeakerPCWin32() // FUNCTION: SHH 0x10c7e160
 {
+	TeardownXAudio();
 }
 
-void STDMETHODCALLTYPE StdAudioSpeakerPCWin32VoiceCallback::OnVoiceProcessingPassStart(UINT32 bytesRequired) // FUNCTION: SHH 0x10c7f180
+unsigned int StdAudioSpeakerPCWin32::GetPreferredChannels() const // FUNCTION: SHH 0x10c7e1f0
 {
+	return 6;
 }
 
-void STDMETHODCALLTYPE StdAudioSpeakerPCWin32VoiceCallback::OnBufferStart(void* pBufferContext) // FUNCTION: SHH 0x10c7f190
+SA_ERROR StdAudioSpeakerPCWin32::SetupXAudio() // STUB: SHH 0x10c7e200 // Needs June 2008 DX SDK xaudio2.h (IXAudio2SourceVoice::Start vtable +0x44 vs installed +0x4c).
 {
+	m_pXAudio2 = 0;
+	m_pMasteringVoice = 0;
+	m_nActualChannels = 0;
+	m_nOutstandingBuffers = 4;
+	m_bInitialized = false;
+
+	for (unsigned int i = 0; i < 8; ++i)
+		m_pSourceVoices[i] = 0;
+
+	const unsigned int* pnChannel = saiLegalChannels;
+	UINT32 nFlags = 0;
+	CoInitializeEx(0, COINIT_MULTITHREADED);
+
+	HRESULT hr = XAudio2Create(&m_pXAudio2, nFlags, XAUDIO2_DEFAULT_PROCESSOR);
+	if (FAILED(hr))
+	{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		STDAUDIO_DEBUG("Cannot create XAudio2 interface");
+		return SA_ERROR_DAC_REFUSED_START;
+	}
+
+	UINT32 nDeviceCount;
+	if (FAILED(m_pXAudio2->GetDeviceCount(&nDeviceCount)))
+	{
+
+		STDAUDIO_DEBUG("Cannot obtain XAudio device count");
+		return SA_ERROR_DAC_REFUSED_START;
+	}
+
+	UINT32 nPreferredDevice = 0;
+	for (UINT32 i = 0; i < nDeviceCount; ++i)
+	{
+		m_pXAudio2->GetDeviceDetails(i, &m_DeviceDetails);
+		if (m_DeviceDetails.Role & DefaultGameDevice)
+			nPreferredDevice = i;
+	}
+
+	hr = m_pXAudio2->CreateMasteringVoice(&m_pMasteringVoice, XAUDIO2_DEFAULT_CHANNELS, XAUDIO2_DEFAULT_SAMPLERATE, 0, nPreferredDevice, 0);
+	if (FAILED(hr))
+	{
+
+
+
+
+
+
+		STDAUDIO_DEBUG("Cannot create mastering voice");
+		return SA_ERROR_DAC_REFUSED_START;
+	}
+
+	if (FAILED(m_pXAudio2->GetDeviceDetails(nPreferredDevice, &m_DeviceDetails)))
+	{
+
+		STDAUDIO_DEBUG("Cannot query chosen XAudio device details");
+		return SA_ERROR_DAC_REFUSED_START;
+	}
+
+	m_nActualChannels = m_DeviceDetails.OutputFormat.Format.nChannels;
+
+	while (*pnChannel)
+	{
+		WAVEFORMATEXTENSIBLE wfx = { 0 };
+		wfx.Format.wFormatTag = WAVE_FORMAT_IEEE_FLOAT;
+		wfx.Format.nChannels = static_cast<WORD>(*pnChannel);
+		wfx.Format.nSamplesPerSec = 44100;
+		wfx.Format.nBlockAlign = static_cast<WORD>(*pnChannel * sizeof(float));
+		wfx.Format.wBitsPerSample = 32;
+		wfx.Format.nAvgBytesPerSec = wfx.Format.nBlockAlign * wfx.Format.nSamplesPerSec;
+		wfx.Format.cbSize = 0;
+
+		if (*pnChannel == 6)
+		{
+			wfx.Format.wFormatTag = WAVE_FORMAT_EXTENSIBLE;
+			wfx.Format.cbSize = sizeof(WAVEFORMATEXTENSIBLE);
+			wfx.Samples.wValidBitsPerSample = wfx.Format.wBitsPerSample;
+			wfx.SubFormat = KSDATAFORMAT_SUBTYPE_IEEE_FLOAT;
+			wfx.dwChannelMask = SPEAKER_5POINT1;
+		}
+
+		hr = m_pXAudio2->CreateSourceVoice(&m_pSourceVoices[*pnChannel], reinterpret_cast<WAVEFORMATEX*>(&wfx), 0, 4.0f, &m_VoiceCallback, 0, 0);
+		if (FAILED(hr))
+		{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			STDAUDIO_DEBUG("Cannot create source voice");
+			return SA_ERROR_DAC_REFUSED_START;
+		}
+		hr = m_pSourceVoices[*pnChannel]->Start(0, 0);
+		if (FAILED(hr))
+		{	STDAUDIO_DEBUG("Cannot start source voice");
+			return SA_ERROR_DAC_REFUSED_START;
+		}
+
+		pnChannel++;
+	}
+
+	return SA_ERROR_OK;
 }
 
-// STUB: SHH 0x10c7f1a0 ?OnBufferEnd@StdAudioSpeakerPCWin32VoiceCallback@StdAudio@@UAGXPAX@Z // Needs the original buffer-context type and the per-buffer completion counter.
-
-void STDMETHODCALLTYPE StdAudioSpeakerPCWin32VoiceCallback::OnLoopEnd(void* pBufferContext) // FUNCTION: SHH 0x10c7f1f0
+unsigned int StdAudioSpeakerPCWin32::GetHunger() // FUNCTION: SHH 0x10c7e710
 {
+	unsigned int nChannels = GetPreferredChannels();
+	unsigned int nPending = s_nXAudioAcquisitions[nChannels] - s_nXAudioReleases[nChannels];
+	unsigned int nHunger = (nPending * 127) / m_nOutstandingBuffers;
+	return nHunger;
 }
 
-void STDMETHODCALLTYPE StdAudioSpeakerPCWin32VoiceCallback::OnVoiceError(void* pBufferContext, HRESULT error) // FUNCTION: SHH 0x10c7f200
+bool StdAudioSpeakerPCWin32::HandleXAudioSkip() // FUNCTION: SHH 0x10c7e760
 {
+	if (!m_pXAudio2)
+		return false;
+
+	unsigned int nHunger = GetHunger();
+	if (nHunger > 15 && !m_bInitialized)
+		return false;
+
+	m_bInitialized = true;
+	if (nHunger > 15)
+		return false;
+
+	if (m_nSkipCount++ > 30)
+	{
+		m_nOutstandingBuffers++;
+
+
+
+
+
+
+
+
+
+
+
+
+		STDAUDIO_DEBUG(*TString("Skip detected; increasing outstanding buffer count to %d", m_nOutstandingBuffers));
+		m_nSkipCount = 0;
+		if (m_nOutstandingBuffers > 64)
+		{
+			m_nOutstandingBuffers = 64;
+
+
+			STDAUDIO_DEBUG("Can't increase outstanding packets anymore -- at max!");
+		}
+	}
+
+	m_nLastGlitchCount = m_nGlitchesSinceEngineStarted;
+	return true;
 }
 
-} // namespace StdAudio
-// STUB: SHH 0x10c7e080 ??0StdAudioSpeakerPCWin32@StdAudio@@QAE@XZ // Needs the PC speaker class layout and audio output buffer ownership.
-// STUB: SHH 0x10c7e160 ??1StdAudioSpeakerPCWin32@StdAudio@@UAE@XZ // Needs the PC speaker class layout and audio output buffer ownership.
-// STUB: SHH 0x10c7e1f0 ?GetPreferredChannels@StdAudioSpeakerPCWin32@StdAudio@@UBEIXZ // Needs the PC speaker class layout and audio output buffer ownership.
-// STUB: SHH 0x10c7e200 ?SetupXAudio@StdAudioSpeakerPCWin32@StdAudio@@IAE?AW4SA_ERROR@2@XZ // Needs the PC speaker class layout and audio output buffer ownership.
-// STUB: SHH 0x10c7e710 ?GetHunger@StdAudioSpeakerPCWin32@StdAudio@@UAEIXZ // Needs the PC speaker class layout and audio output buffer ownership.
-// STUB: SHH 0x10c7e760 ?HandleXAudioSkip@StdAudioSpeakerPCWin32@StdAudio@@IAE_NXZ // Needs the PC speaker class layout and audio output buffer ownership.
-// STUB: SHH 0x10c7e920 ?TeardownXAudio@StdAudioSpeakerPCWin32@StdAudio@@IAE?AW4SA_ERROR@2@XZ // Needs the PC speaker class layout and audio output buffer ownership.
-// STUB: SHH 0x10c7e9c0 ?Heartbeat@StdAudioSpeakerPCWin32@StdAudio@@UAE?AW4SA_ERROR@2@ABN@Z // Needs the PC speaker class layout and audio output buffer ownership.
-// STUB: SHH 0x10c7ea40 ?HeartbeatPatch@StdAudioSpeakerPCWin32@StdAudio@@MAE?AW4SA_ERROR@2@ABNPAUStdAudioPatchFloat@2@I@Z // Needs the PC speaker class layout and audio output buffer ownership.
-// STUB: SHH 0x10c7f000 ??0StdAudioXAudioBuffer@StdAudio@@QAE@XZ // Needs the PC speaker class layout and audio output buffer ownership.
-// STUB: SHH 0x10c7f0e0 ??1StdAudioXAudioBuffer@StdAudio@@QAE@XZ // Needs the PC speaker class layout and audio output buffer ownership.
-// STUB: SHH 0x10c7f110 ??1StdAudioXAudioBufferManager@StdAudio@@QAE@XZ // Needs the PC speaker class layout and audio output buffer ownership.
-// STUB: SHH 0x10c7f210 ?XML_GetInstName@StdAudioSpeakerPCWin32@StdAudio@@UBEPBDXZ // Needs the PC speaker class layout and audio output buffer ownership.
-// STUB: SHH 0x10c7f230 ??_GStdAudioSpeakerPCWin32@StdAudio@@UAEPAXI@Z // Needs the PC speaker class layout and audio output buffer ownership.
-// STUB: SHH 0x10c7f270 ?XAudio2Create@@YAJPAPAUIXAudio2@@IW4XAUDIO2_WINDOWS_PROCESSOR_SPECIFIER@@@Z // Needs the PC speaker class layout and audio output buffer ownership.
-// STUB: SHH 0x10c7f320 ?GetBuffer@StdAudioXAudioBufferManager@StdAudio@@QAEPAUStdAudioXAudioBuffer@2@I@Z // Needs the PC speaker class layout and audio output buffer ownership.
+SA_ERROR StdAudioSpeakerPCWin32::TeardownXAudio() // FUNCTION: SHH 0x10c7e920
+{
+	const unsigned int* pChannels = saiLegalChannels;
+	m_pMasteringVoice = 0;
+	m_nActualChannels = 0;
+
+	for (unsigned int i = 0; i < 8; ++i)
+		m_pSourceVoices[i] = 0;
+
+	if (m_pXAudio2)
+	{
+		if (FAILED(m_pXAudio2->Release()))
+			return SA_WARNING_DAC_REFUSED_SHUTDOWN;
+	}
+	m_pXAudio2 = 0;
+	return SA_ERROR_OK;
+}
+
+SA_ERROR StdAudioSpeakerPCWin32::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c7e9c0
+{
+	const unsigned int* pnChannel = saiLegalChannels;
+	SA_ERROR eLastError = SA_ERROR_OK;
+
+	while (*pnChannel)
+	{
+		SA_ERROR eResult = HeartbeatPatch(timeToWork, m_pPatch[*pnChannel], *pnChannel);
+		if (IsError(eResult))
+			eLastError = eResult;
+		pnChannel++;
+	}
+
+	return eLastError;
+}
+
+SA_ERROR StdAudioSpeakerPCWin32::HeartbeatPatch(const double& timeToWork, StdAudioPatchFloat* pPatch, unsigned int nChannels) // STUB: SHH 0x10c7ea40 // 679/679 (99.9%); needs June 2008 DX SDK xaudio2.h (SubmitSourceBuffer vtable +0x4c vs installed +0x54).
+{
+	if (!pPatch)
+		return SA_ERROR_CANNOT_ATTACH;
+
+	StdAudioLockAuto lockPatch(pPatch->m_Lock);
+	pPatch->Heartbeat(0.0);
+
+	IXAudio2SourceVoice* pVoice = m_pSourceVoices[nChannels];
+	if (!pVoice)
+		return SA_ERROR_DAC_REFUSED_PACKET;
+
+	if (s_nXAudioAcquisitions[nChannels] - s_nXAudioReleases[nChannels] >= m_nOutstandingBuffers)
+		return SA_INFORMATION_PATCH_FULL;
+
+	unsigned int nRequestedSamples = (nChannels * 1024) / 2;
+	float* pfSource;
+	unsigned int nNumSamples;
+	pPatch->AcquireOutputBuffer(nRequestedSamples, &pfSource, nNumSamples);
+
+	if (nNumSamples)
+	{
+		if (GetPreferredChannels() == nChannels)
+			HandleXAudioSkip();
+
+		StdAudioXAudioBuffer* pBuf = m_BufferManager.GetBuffer(nChannels);
+		if (!pBuf)
+			return SA_INFORMATION_PATCH_FULL;
+
+		float* pfTarget = pBuf->m_pfData;
+		if (!pfTarget)
+		{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			STDAUDIO_DEBUG("Target buffer vanished");
+			return SA_ERROR_DAC_REFUSED_PACKET;
+		}
+
+		if (nChannels == 6)
+			CopyAndConvertToWAVOrder(pfTarget, pfSource, nNumSamples / nChannels);
+		else
+			memcpy(pfTarget, pfSource, nNumSamples * sizeof(float));
+
+		pBuf->m_Buffer.AudioBytes = nNumSamples * sizeof(float);
+		pBuf->m_nChannels = nChannels;
+		pVoice->SubmitSourceBuffer(&pBuf->m_Buffer, 0);
+	}
+
+	if (GetPreferredChannels() == nChannels)
+		m_nLastGlitchCount = m_nGlitchesSinceEngineStarted;
+
+	pPatch->ReleaseOutputBuffer();
+	return SA_ERROR_OK;
+}
+
+// FUNCTION: SHH 0x10c7f230 ??_GStdAudioSpeakerPCWin32@StdAudio@@UAEPAXI@Z
+// STUB: SHH 0x10c7f270 ?XAudio2Create@@YAJPAPAUIXAudio2@@IW4XAUDIO2_WINDOWS_PROCESSOR_SPECIFIER@@@Z // 130/130 (100%); needs June 2008 DX SDK xaudio2.h CLSIDs.
