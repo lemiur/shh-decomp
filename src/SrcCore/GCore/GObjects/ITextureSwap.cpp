@@ -5,17 +5,17 @@
 #include <limits.h>
 INSTANCE_IMPLEMENT(ITextureSwap, IEntity) // FUNCTION: SHH 0x10381fc0 // FUNCTION: SHH 0x10381fd0 // FUNCTION: SHH 0x10381fe0 // FUNCTION: SHH 0x10381ff0 // FUNCTION: SHH 0x10382000
 
-
+#include "../../../Slayer/StdGlobal/EGInterface.h"
 
 
 ITextureSwap::ITextureSwap() : m_TextureName(""), m_TextureNdx(0), m_MaterialNdx(0), m_MeshNdx(0), m_TextureHandle(0) // FUNCTION: SHH 0x10382040
 {
 	// The resource handle constructor still needs its inline body.
 }
-ITextureSwap::~ITextureSwap() // STUB: SHH 0x10382120
+ITextureSwap::~ITextureSwap() // STUB: SHH 0x10382120 // Retail keeps the resource manager in a return temporary before Unlock, as an unidentified inline helper returning StdGetInterface()->base.pIF->pRes would.
 {
-	// Unlock a valid texture through TResourceManager before destroying the member strings.
-
+	if (m_TextureHandle.IsPtrValid())
+		StdGetInterface()->base.pIF->pRes->Unlock(m_TextureHandle.m_pResBase, false, false);
 }
 
 
