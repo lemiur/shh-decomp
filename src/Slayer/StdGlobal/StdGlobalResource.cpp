@@ -10,7 +10,7 @@
 #include "../StdAssetManagement/AssetTree.h"
 #include "../StdOS/PC/StdThreading_PCXbox.h"
 #include "../StdOS/StdThreading.h"
-
+#include "StdSlayEdStreamingCache.h"
 bool TResourceManager::s_bUseResourceManager = true;
 unsigned int TResourceManager::s_streamingThread;
 TSynchronizationEvent* TResourceManager::s_pIOSyncEvent;
@@ -1000,33 +1000,33 @@ TResource_Base* TResourceManager::PreCache(const TFileName& filename, unsigned i
 	return PreCache(TIDString(filename.GetFile(REMOVE_EXT)), type, flags);
 }
 
-// STUB: SHH 0x10f145b0 void TResourceManager::RecursiveSendDependenciesToSlayEd(const TIDString& filename, unsigned int type, int nDepth) // Open. The SlayEd dependency traversal and streaming-cache callbacks remain open.
+void TResourceManager::RecursiveSendDependenciesToSlayEd(const TIDString& filename, unsigned int type, int nDepth) // FUNCTION: SHH 0x10f145b0
+{
 
 
 
 
 
 
+	if (type == RESOURCETYPE_SECTOR || type == RESOURCETYPE_MODEL || type == RESOURCETYPE_MATERIAL || type == RESOURCETYPE_TEXTURE)
+		m_pSlayEdStreamingCacheManager->SetPreCachedAsset(filename, type, nDepth);
+
+	if (type != RESOURCETYPE_TEXTURE)
+	{
+		TResource_Base aResource;
+		aResource.m_filename = filename;
+		aResource.m_type = type;
+
+		TArray<TFileDependency> aDependencies;
+		GetDependencies(&aResource, aDependencies);
+		for (int i = 0, nDependencies = aDependencies.Length(); i < nDependencies; ++i)
+			RecursiveSendDependenciesToSlayEd(aDependencies[i].m_strFileName, aDependencies[i].m_iFileType, nDepth);
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -3942,30 +3942,30 @@ void TResourceManager::TrackObject(const char* className, int ID, const TIDStrin
 
 
 
-// STUB: SHH 0x10f1d6a0 void TResourceManager::ForEachResourceOfType_DirAndNameOnly(unsigned int type, void (*callback)(const char*, const char*, const char*, void*), void* pAppData) // Open. The path conversion and per-resource callback argument lifetimes remain open.
+void TResourceManager::ForEachResourceOfType_DirAndNameOnly(unsigned int type, void (*callback)(const char*, const char*, const char*, void*), void* pAppData) // FUNCTION: SHH 0x10f1d6a0
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pTree)
+	{
+		TArray<const char*> dAll;
+		m_pTree->QueryAll(dAll, type);
+		for (int i = 0; i < dAll.Length(); ++i)
+		{
+			TFileName filename;
+			QueryPath(dAll[i], type, filename);
+			TString strRoot(filename.GetFilePath(KEEP_EXT));
+			TString strDir;
+			strRoot.Path_GetPath();
+			if (strRoot.Length() > 0)
+				strRoot.SetLength(strRoot.Length() - 1);
+			strDir = strRoot;
+			strDir.Path_GetName();
+			callback(strRoot.GetBufPtr(), strDir.GetBufPtr(), dAll[i], pAppData);
+		}
+	}
+	else
+		Abort("NYI");
+}
 
 int TResourceManager::GetNumResources() // FUNCTION: SHH 0x10f1d8a0
 {
