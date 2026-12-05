@@ -512,10 +512,15 @@ inline void TRndRenderable::VisualHint_Tint(const float opacity, const TRGB& tin
 	SetOpacityStateFlag(opacity, threadIndex);
 	m_visualHints[threadIndex].Add(new TRndVisualHint_Tint(opacity, tintCol, addCol, bApplyAsAmbient));
 }
+#include "../VisualHints/RndVisualHint_UVMod.h"
 inline void TRndRenderable::VisualHint_Tint(const float opacity, const TRGBA& tintCol, const TRGBA& addCol, const bool bApplyAsAmbient)
 {
 	const unsigned int threadIndex = 0;
 	SetOpacityStateFlag(opacity, threadIndex);
 	m_visualHints[threadIndex].Add(new TRndVisualHint_Tint(opacity, tintCol, addCol, bApplyAsAmbient));
+}
+inline void TRndRenderable::VisualHint_UVMod(const TVector2& bias, unsigned int channel, const TResource<TRndMaterial>& pMaterial)
+{
+	AddVisualHintToMaterial(pMaterial, new TRndVisualHint_UVMod(bias, channel));
 }
 #endif
