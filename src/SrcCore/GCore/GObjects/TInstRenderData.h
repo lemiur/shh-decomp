@@ -262,4 +262,19 @@ struct TInstRenderData3DText : public TInstRenderData
 	void UpdatePosition(const TVector& vPosition);
 };
 
+struct TInstRenderDataFOV : public TInstRenderData
+{
+	RTTI_DECLARE(TInstRenderDataFOV, TInstRenderData)
+	float m_angle;
+	float m_radius;
+	float m_facingOffset;
+	TInstRenderDataFOV(float angle, float radius, float facingOffset = 0.0f)
+		: TInstRenderData(RENDER_DEFAULT)
+	{
+		m_angle = angle;
+		m_radius = radius;
+		m_facingOffset = facingOffset;
+	}
+};
+
 #endif

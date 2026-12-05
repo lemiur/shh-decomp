@@ -5,13 +5,13 @@
 #include "TProperty.h"
 #include "StdDynArray.hpp"
 #include "ICharacter.h"
+#include "SHV_ICharacterSilentHill.h"
+#include "IMesh.h"
+#include "GO.h"
+#include "TInstRenderData.h"
+#include "StdMem_Helper.h"
+#include "StdAssert.h"
 INSTANCE_IMPLEMENT(ITriggerLookAt, IBound) // FUNCTION: SHH 0x10e39550 // FUNCTION: SHH 0x10e39560 // FUNCTION: SHH 0x10e39570 // FUNCTION: SHH 0x10e39580 // FUNCTION: SHH 0x10e39590
-
-
-
-
-
-
 
 
 
@@ -57,79 +57,79 @@ void ITriggerLookAt::Prop_Serialize() // FUNCTION: SHH 0x10e39680
 	pProp->SetHelpText("If assigned, the object will motion blur when looked at.");
 }
 
-void ITriggerLookAt::Event_Touch(const TEventParams_Touch& params) // STUB: SHH 0x10e398a0
+void ITriggerLookAt::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10e398a0
 {
-	// Pending registration of the touched object's tracking record.
+	ICharacterSilentHill* pCharSHV = rtti_cast<ICharacterSilentHill>(params.m_pObject);
+	if (pCharSHV)
+	{
+		TObjectTrackingInfo TrackingInfo;
+		IObject* pLookAtObj = rtti_cast<IObject>(m_pLookAtObject.GetPtr());
+
+		if (!m_bTrackGhosted && pLookAtObj && pLookAtObj->Ghosted())
+			return;
+
+		TrackingInfo.m_pTarget = pLookAtObj ? pLookAtObj : this;
+		IMesh* pBlurObj = rtti_cast<IMesh>(m_pBlurObject.GetPtr());
+		if (pBlurObj)
+			TrackingInfo.m_pBlurTarget = rtti_cast<IMesh>(pBlurObj);
+		else
+			TrackingInfo.m_pBlurTarget = rtti_cast<IMesh>(pLookAtObj);
+		TrackingInfo.m_bTrackGhosted = m_bTrackGhosted;
+		TrackingInfo.m_fDelayBeforeLook = m_fDelayBeforeLook;
+		TrackingInfo.m_fLookDuration = m_fLookDuration;
+		TrackingInfo.m_fTrackingDistSq = 160000.0f;
+		TrackingInfo.m_bTestLineOfSight = m_bMustHaveLineOfSight;
+		TrackingInfo.m_fFOV = m_fFOV;
 
 
+		pCharSHV->m_LookAtTracker.RemoveTrackable(TrackingInfo);
 
 
+		pCharSHV->m_LookAtTracker.AddTrackable(TrackingInfo);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+	}
 }
 
-void ITriggerLookAt::Event_UnTouch(const TEventParams_UnTouch& params) // STUB: SHH 0x10e39af0
+void ITriggerLookAt::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x10e39af0
 {
-	// Pending removal of the touched object's tracking record.
+	ICharacterSilentHill* pCharSHV = rtti_cast<ICharacterSilentHill>(params.m_pObject);
+	if (pCharSHV)
+	{
+		TObjectTrackingInfo TrackingInfo;
+		IObject* pLookAtObj = rtti_cast<IObject>(m_pLookAtObject.GetPtr());
+		TrackingInfo.m_pTarget = pLookAtObj ? pLookAtObj : this;
+		IMesh* pBlurObj = rtti_cast<IMesh>(m_pBlurObject.GetPtr());
+		if (pBlurObj)
+			TrackingInfo.m_pBlurTarget = rtti_cast<IMesh>(pBlurObj);
+		else
+			TrackingInfo.m_pBlurTarget = rtti_cast<IMesh>(pLookAtObj);
+		TrackingInfo.m_bTrackGhosted = m_bTrackGhosted;
+		TrackingInfo.m_fDelayBeforeLook = m_fDelayBeforeLook;
+		TrackingInfo.m_fLookDuration = m_fLookDuration;
+		TrackingInfo.m_fTrackingDistSq = 160000.0f;
+		TrackingInfo.m_bTestLineOfSight = m_bMustHaveLineOfSight;
+		TrackingInfo.m_fFOV = m_fFOV;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pCharSHV->m_LookAtTracker.RemoveTrackable(TrackingInfo);
+	}
 }
 
-void ITriggerLookAt::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10e39cd0
+void ITriggerLookAt::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e39cd0
 {
-	// Pending the editor visualization and object references.
+	dList.Add(new TInstRenderDataFOV(m_fFOV, 240.0f, 0.0f));
 
+	if (m_pLookAtObject.GetPtr())
+	{
+		dList.Add(new TInstRenderDataLink(this, m_pLookAtObject, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+	}
 
+	if (m_pBlurObject.GetPtr())
+	{
+		dList.Add(new TInstRenderDataLink(this, m_pBlurObject, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+	}
 
-
-
-
-
-
-
-
-
-
+	Parent::SlayEd_QueryDrawInfo(dList);
 }
 
 const char* ITriggerLookAt::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e3a060
@@ -192,83 +192,83 @@ void ICharHeadTracker::Prop_Serialize() // FUNCTION: SHH 0x10e3a190
 	pProp->SetHelpText("This is the character that will be looked at. [none] means the player character.");
 }
 
-void ICharHeadTracker::Trigger() // STUB: SHH 0x10e3a380
+void ICharHeadTracker::Trigger() // FUNCTION: SHH 0x10e3a380
 {
-	// Pending the target lookup and trigger effects.
+	ICharacterSilentHill* pCharSHV = 0;
 
+	if (!m_pTracker)
+		pCharSHV = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
+	else
+		pCharSHV = rtti_cast<ICharacterSilentHill>(m_pTracker.GetPtr());
 
+	if (pCharSHV)
+	{
+		TObjectTrackingInfo TrackingInfo;
+		IObject* pLookAtObj = rtti_cast<IObject>(m_pTracked.GetPtr());
 
+		TrackingInfo.m_pTarget = pLookAtObj ? pLookAtObj : rtti_cast<IObject>(TGO::GetPlayer());
 
+		ASSERT(pLookAtObj != m_pTracker.GetPtr());
 
+		TrackingInfo.m_pBlurTarget = 0;
+		TrackingInfo.m_bTrackGhosted = false;
+		TrackingInfo.m_fDelayBeforeLook = 0.0f;
+		TrackingInfo.m_fLookDuration = m_fLookDuration;
+		TrackingInfo.m_fTrackingDistSq = m_fTrackingDistance * m_fTrackingDistance;
+		TrackingInfo.m_bTestLineOfSight = m_bMustHaveLineOfSight;
+		TrackingInfo.m_fFOV = m_fFOV;
 
+		pCharSHV->m_LookAtTracker.AddTrackable(TrackingInfo);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+	}
 }
 
-void ICharHeadTracker::UnTrigger() // STUB: SHH 0x10e3a5e0
+void ICharHeadTracker::UnTrigger() // FUNCTION: SHH 0x10e3a5e0
 {
-	// Pending restoration of the target state.
+	ICharacterSilentHill* pCharSHV = 0;
 
+	if (!m_pTracked) // Original checks !m_pTracked instead of !m_pTracker.
+		pCharSHV = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
+	else
+		pCharSHV = rtti_cast<ICharacterSilentHill>(m_pTracker.GetPtr());
 
+	if (pCharSHV)
+	{
+		TObjectTrackingInfo TrackingInfo;
+		IObject* pLookAtObj = rtti_cast<IObject>(m_pTracked.GetPtr());
 
+		TrackingInfo.m_pTarget = pLookAtObj ? pLookAtObj : rtti_cast<IObject>(TGO::GetPlayer());
 
+		ASSERT(pLookAtObj != m_pTracker.GetPtr());
 
+		TrackingInfo.m_pBlurTarget = 0;
+		TrackingInfo.m_bTrackGhosted = false;
+		TrackingInfo.m_fDelayBeforeLook = 0.0f;
+		TrackingInfo.m_fLookDuration = m_fLookDuration;
+		TrackingInfo.m_fTrackingDistSq = m_fTrackingDistance * m_fTrackingDistance;
+		TrackingInfo.m_bTestLineOfSight = m_bMustHaveLineOfSight;
+		TrackingInfo.m_fFOV = m_fFOV;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pCharSHV->m_LookAtTracker.RemoveTrackable(TrackingInfo);
+	}
 }
 
-void ICharHeadTracker::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10e3a830
+void ICharHeadTracker::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e3a830
 {
-	// Pending the editor visualization and object references.
+	dList.Add(new TInstRenderDataFOV(m_fFOV, m_fTrackingDistance, 0.0f));
 
+	if (m_pTracker.GetPtr())
+	{
+		dList.Add(new TInstRenderDataLink(this, m_pTracker, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+	}
 
+	if (m_pTracked.GetPtr())
+	{
+		dList.Add(new TInstRenderDataLink(this, m_pTracked, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+	}
 
-
-
-
-
-
-
-
-
-
+	Parent::SlayEd_QueryDrawInfo(dList);
 }
 
 const char* ICharHeadTracker::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e3abe0
