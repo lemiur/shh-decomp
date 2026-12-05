@@ -29,7 +29,7 @@ struct TAIAttackMgr
 	const scripting::TSequence* GetCurrentAttack();
 	float GetAttackRangeMin();
 	float GetAttackRangeMax();
-	bool IsDoingHelplessAttack();
+	bool IsDoingHelplessAttack() { return m_bDoingHelplessAttack; } // aiattackmgr.h:71
 	bool IsFullyCommitted();
 	bool IsEnemySequence(unsigned int seq);
 	bool IsEnemySequence(unsigned int seq, unsigned int seq2);

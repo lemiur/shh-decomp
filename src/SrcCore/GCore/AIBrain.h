@@ -347,23 +347,23 @@ public:
 	int Get_HitCountBeforeBlocking() const { return m_nHitCountBeforeBlocking; }
 	int Get_BlockCount() const { return m_nBlockCount; }
 	int Get_HitCountBeforeBlowback() const { return m_nHitCountBeforeBlowback; }
+	void Set_PreviousTargetObject(unsigned int hObject) { m_hPreviousTargetObject = hObject; }
+	void Set_TargetType(EAITargetType eTargetType) { m_eTargetType = eTargetType; }
+	void Set_TargetPosUpdateTime(float fUpdateTime) { m_fTargetPosUpdateTime = fUpdateTime; }
+	void Set_TargetVisibleFromEye(bool bVisible) { m_bTargetVisibleFromEye = bVisible; }
+	void Set_TargetVisibilityConfidence(float fConfidence) { m_fTargetVisibilityConfidence = fConfidence; }
+	void Set_TargetVisibleFromWeapon(bool bVisible) { m_bTargetVisibleFromWeapon = bVisible; }
+	void Set_TargetIsWalkable(bool bWalkable) { m_bTargetIsWalkable = bWalkable; }
+	void Set_DistanceToEnemy(float fDistance) { m_fDistanceToEnemy = fDistance; }
+	unsigned int Get_TargetSelectionActionSetID() const { return m_nTargetSelectionActionSetID; }
+	unsigned int Get_TargetTrackFlags() const { return m_dwTargetTrackFlags; }
+	void Set_TargetPosition(const TVector& vPos) { m_vTargetPos = vPos; }
+	bool Get_InvalidateTarget() const { return m_bInvalidateTarget; }
+	bool Get_SelectTarget() const { return m_bSelectTarget; }
+	float Get_TargetChangeTime() const { return m_fTargetChangeTime; }
+	void Set_TargetChangeTime(float fTargetChangeTime) { m_fTargetChangeTime = fTargetChangeTime; }
+	void Set_ShotsFiredAtTarget(unsigned int nFired) { m_nShotsFiredAtTarget = nFired; }
 }; // sizeof 0x2C0
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

@@ -159,9 +159,9 @@ struct TAIAttributes
 	void Set_HintSenseDistance_Cover(float);
 	float Get_HintSenseDistance_InterestPoints(); // aiattributes.h:260
 	void Set_HintSenseDistance_InterestPoints(float);
-	bool Get_AutoDecayAwareness(); // aiattributes.h:263
-	float Get_AwarenessDecayTimeWhenAlert(); // aiattributes.h:264
-	float Get_AwarenessDecayTimeWhenSuspicious(); // aiattributes.h:265
+	bool Get_AutoDecayAwareness() { return m_Data.m_bAutoDecayAwareness; } // aiattributes.h:263
+	float Get_AwarenessDecayTimeWhenAlert() { return m_Data.m_fAwarenessDecayTimeAlert; } // aiattributes.h:264
+	float Get_AwarenessDecayTimeWhenSuspicious() { return m_Data.m_fAwarenessDecayTimeSuspicious; } // aiattributes.h:265
 	float Get_OuterAttackZoneRadius() { return m_Data.m_fOuterAttackZoneRadius; } // aiattributes.h:271
 	void Set_OuterAttackZoneRadius(float fRadius); // aiattributes.h:272
 	float Get_InnerAttackZoneRadius() { return m_Data.m_fInnerAttackZoneRadius; } // aiattributes.h:273

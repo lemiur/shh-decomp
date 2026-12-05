@@ -1,9 +1,9 @@
 #include "AISensorBase.h"
 #include "AIDatabase.h"
-
-
-
-
+#include "GObjects/AI.h"
+#include "GObjects/ICharacter.h"
+#include "../GScriptCore/Scripting.h"
+#include "AIAttackMgr.h"
 
 
 
@@ -162,8 +162,10 @@ bool TAISensorBase::StimulateSensor(TAIStimulusRecord* pStimulusRecord) // FUNCT
 
 
 
-bool TAISensorBase::IsCharacterFullyCommitted(ICharacter* pCharacter) // STUB: SHH 0x1068ca90
-{ /* Recover the retail control flow and call sites. */ return false; }
+bool TAISensorBase::IsCharacterFullyCommitted(ICharacter* pCharacter) // FUNCTION: SHH 0x1068ca90
+{
+	return pCharacter->pState->IsCurCategory(_sqcat_fullycommitted);
+}
 
 
 
@@ -174,12 +176,10 @@ bool TAISensorBase::IsCharacterFullyCommitted(ICharacter* pCharacter) // STUB: S
 
 
 
-
-
-bool TAISensorBase::IsCharacterDoingHelplessAttack(ICharacter* pCharacter) // STUB: SHH 0x1068cac0
-{ /* Recover the retail control flow and call sites. */ return false; }
-
-
+bool TAISensorBase::IsCharacterDoingHelplessAttack(ICharacter* pCharacter) // FUNCTION: SHH 0x1068cac0
+{
+	return pCharacter->GetAI()->GetAttackMgr()->IsDoingHelplessAttack();
+}
 
 void TAISensorBase::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x1068caf0
 {

@@ -38,7 +38,7 @@ TAIPlan::TAIPlan() // FUNCTION: SHH 0x10607560
 {
 }
 
-TAIPlan::~TAIPlan() // STUB: SHH 0x106075e0
+TAIPlan::~TAIPlan() // FUNCTION: SHH 0x106075e0
 {
 	if (!TAITools::ObjectIsDead(TAITools::GetAIObjectID(m_pAI)))
 	{
@@ -48,10 +48,10 @@ TAIPlan::~TAIPlan() // STUB: SHH 0x106075e0
 
 
 
-
+	TAIPlanStep* pPlanStep;
 	for (int i = 0; i < m_dAIPlanSteps.Length(); ++i)
 	{
-		TAIPlanStep* pPlanStep = m_dAIPlanSteps[i];
+		pPlanStep = m_dAIPlanSteps[i];
 		delete pPlanStep;
 	}
 
@@ -467,7 +467,7 @@ void TAIPlanner::InitAIPlanner() // FUNCTION: SHH 0x10608040
 
 
 
-bool TAIPlanner::BuildPlan(TAI* pAI, TAIGoalBase* pGoal) // STUB: SHH 0x10608090
+bool TAIPlanner::BuildPlan(TAI* pAI, TAIGoalBase* pGoal) // FUNCTION: SHH 0x10608090
 {
 
 	TAIDebugMgr::IncrementPlanCounter(pAI);
@@ -506,18 +506,18 @@ bool TAIPlanner::BuildPlan(TAI* pAI, TAIGoalBase* pGoal) // STUB: SHH 0x10608090
 
 
 
-
-
+	EAIActionType eAction;
+	TAIPlanStep* pPlanStep;
 	while (pNode)
 	{
-		EAIActionType eAction = (EAIActionType)pNode->m_AStarNodeID;
+		eAction = (EAIActionType)pNode->m_AStarNodeID;
 		if (eAction == ACTIONTYPE_INVALID)
 		{
 			break;
 		}
 
 
-		TAIPlanStep* pPlanStep = TAIPlanStep::AllocatePlanStep();
+		pPlanStep = TAIPlanStep::AllocatePlanStep();
 		pPlanStep->eAIAction = eAction;
 		AI_DEBUG_MSG(8, pAI, "Planner", TString(" Action: %s", TAITools::ActionNameFromEnum(eAction)));
 
@@ -548,7 +548,7 @@ bool TAIPlanner::BuildPlan(TAI* pAI, TAIGoalBase* pGoal) // STUB: SHH 0x10608090
 
 
 
-void TAIPlanner::MergeWorldStates(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal) // STUB: SHH 0x10608330
+void TAIPlanner::MergeWorldStates(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10608330
 {
 
 
@@ -559,7 +559,7 @@ void TAIPlanner::MergeWorldStates(TAI* pAI, TAIWorldState& worldStateCur, TAIWor
 
 
 
-
+	TAIWorldStateProperty* pPropGoal;
 	TBitField<128>* pFlagsCur = worldStateCur.GetWSPropSetFlags();
 	TBitField<128>* pFlagsGoal = worldStateGoal.GetWSPropSetFlags();
 
@@ -580,7 +580,7 @@ void TAIPlanner::MergeWorldStates(TAI* pAI, TAIWorldState& worldStateCur, TAIWor
 
 
 
-		TAIWorldStateProperty* pPropGoal = worldStateGoal.GetWSProp(iProp);
+		pPropGoal = worldStateGoal.GetWSProp(iProp);
 		if (!pPropGoal)
 		{
 			continue;
@@ -605,7 +605,7 @@ void TAIPlanner::MergeWorldStates(TAI* pAI, TAIWorldState& worldStateCur, TAIWor
 
 
 
-void TAIPlanner::EvaluateWorldStateProp(TAI* pAI, TAIWorldStateProperty& prop) // STUB: SHH 0x10608420
+void TAIPlanner::EvaluateWorldStateProp(TAI* pAI, TAIWorldStateProperty& prop) // FUNCTION: SHH 0x10608420
 {
 	TAIWorldState* pWorldState = pAI->GetWorldState();
 	if (!pWorldState)
@@ -614,14 +614,14 @@ void TAIPlanner::EvaluateWorldStateProp(TAI* pAI, TAIWorldStateProperty& prop) /
 	}
 
 
-	TAIWorldStateProperty* pCurrentProp = pWorldState->GetWSProp(prop.m_eWSKey, 0);
-	if (!pCurrentProp)
+	TAIWorldStateProperty* pWSProp = pWorldState->GetWSProp(prop.m_eWSKey, 0);
+	if (!pWSProp)
 	{
 		ASSERTMSG(0, "TAIPlanner::EvaluateWorldStateprop: Unhandled World State.  Make sure this world state value was initialized in TAI or game-level derivative's Initialize().");
 		return;
 	}
 
-	prop = *pCurrentProp;
+	prop = *pWSProp;
 }
 
 // FUNCTION: SHH 0x10609970 ??0?$TArray@PAUTAIPlanStep@@@@QAE@XZ
