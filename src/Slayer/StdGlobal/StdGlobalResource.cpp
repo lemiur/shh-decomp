@@ -35,8 +35,8 @@ TResource_Base* s_pLastResToLoad;
 static int s_globalPakLoadDepth;
 static int s_levelPakLoadDepth;
 #include "../Standard/StdFileHandle.h"
-
-
+bool g_isThisProgramExemptFromPrecaching;
+unsigned __int64 s_clocksStart;
 
 
 
@@ -576,23 +576,65 @@ void TResourceManager::HandleMissingStreamingResource(const TIDString filename, 
 
 }
 
-// STUB: SHH 0x10f12db0 void TResourceManager::PreCacheDependencies(TResource_Base& resource) // Open. The dependency callback and archive fallback need a complete typed body.
+void TResourceManager::PreCacheDependencies(TResource_Base& resource) // FUNCTION: SHH 0x10f12db0
+{
+	if (resource.m_pakFilePos)
+		return;
 
+	TArray<TFileDependency> fileDependencies;
+	BeginStreamGroup(resource.m_streamGroup);
+	GetDependencies(&resource, fileDependencies);
+	EndStreamGroup();
 
+	int numDeps = fileDependencies.Length();
+	for (int i = 0; i < numDeps; ++i)
+	{
+		TFileDependency& dep = fileDependencies.At(i);
+		bool bPreCache = true;
+		BeginStreamGroup(dep.m_iStreamGroup);
+		TResource_Base* pRes = FindResource(dep.m_strFileName, dep.m_iFileType);
+		EndStreamGroup();
+		if (pRes)
+			continue;
 
-
-
-
-
-
-
-
-
+		if (dep.m_iFileType != RESOURCETYPE_GAT && dep.m_iFileType != RESOURCETYPE_HAVOK_COLLISION && dep.m_iFileType != RESOURCETYPE_HAVOK_DATA)
+		{
+			TFileName fullPath;
+			IStandard->base.pIF->pRes->QueryPath(dep.m_strFileName.ToCharPtr(), dep.m_iFileType, fullPath);
+			TString depName(fullPath.GetPathFromIndex());
+			if (depName.IsEmpty())
+			{
+				depName.Set(dep.m_strFileName.ToCharPtr());
+				depName.Append(IStandard->base.pIF->pRes->QueryResourceTypeExtension(dep.m_iFileType));
+				depName.ToLower();
+				TString resName;
+				resName.Set(resource.m_filename.ToCharPtr());
+				resName.Append(IStandard->base.pIF->pRes->QueryResourceTypeExtension(resource.m_type));
+				resName.ToLower();
+				if (!(resource.m_type & RESOURCETYPE_SKELETON_ANIM))
+					Warning(WARNING_MiscArt, *TString("MISSING \"%s\" expects to find \"%s\", but didn't.", resName.GetBufPtr(), depName.GetBufPtr()));
+				bPreCache = false;
+			}
+		}
+		if (bPreCache)
+		{
+			BeginStreamGroup(dep.m_iStreamGroup);
+			unsigned int prevNum = m_numResources;
+			TResource_Base* pDepRes = PreCache(dep.m_strFileName, dep.m_iFileType, resource.m_flags & RESOURCEFLAG_FORCE_LOOSE);
+			if (resource.m_flags & RESOURCEFLAG_FORCE_LOOSE)
+			{
+				if (prevNum != m_numResources)
+					pDepRes->m_flags |= RESOURCEFLAG_FORCE_LOOSE;
+			}
+			else
+				pDepRes->m_flags &= ~RESOURCEFLAG_FORCE_LOOSE;
+			EndStreamGroup();
+		}
+	}
+}
 
 TResource_Base* TResourceManager::FindResource(const TIDString& filename, unsigned int type) // FUNCTION: SHH 0x10f13230
 {
-
-
 	TResource_Base* pResult = 0;
 	if (filename.IsEmpty())
 		return pResult;
@@ -605,7 +647,6 @@ TResource_Base* TResourceManager::FindResource(const TIDString& filename, unsign
 
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableStreaming)
 	{
-
 		int streamGroup = QueryStreamingGroup();
 		unsigned int streamKey = ((streamGroup + 1) << RESOURCE_KEY_GROUP_SHIFT) + key;
 		pResult = m_resourceHash.Find(streamKey);
@@ -614,47 +655,6 @@ TResource_Base* TResourceManager::FindResource(const TIDString& filename, unsign
 	}
 	return pResult;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -887,7 +887,6 @@ void TResourceManager::AddResourceBatch(TArray<TResource_Base>& dBatchResources)
 
 
 
-// STUB: SHH 0x10f14030 TResource_Base* TResourceManager::GetResource(const TIDString& filename, unsigned int type) // Open. The fallback resource lookup and preload conditions remain open.
 
 
 
@@ -968,79 +967,80 @@ void TResourceManager::AddResourceBatch(TArray<TResource_Base>& dBatchResources)
 
 
 
-void TResourceManager::DisableResource(const TIDString& filename, unsigned int type) // FUNCTION: SHH 0x10f14430
+
+TResource_Base* TResourceManager::GetResource(const TIDString& filename, unsigned int type) // FUNCTION: SHH 0x10f14030
 {
-	TResource_Base* pResource = FindResource(filename, type);
-	if (pResource)
-		DisableResource(pResource);
+	if (filename.IsEmpty())
+		return 0;
 
-
-}
-
-
-
-
-
-
-
-
-void TResourceManager::DisableResource(void* pData) // FUNCTION: SHH 0x10f144c0
-{
-	for (unsigned int i = 0; i < m_numResources; ++i)
+	TResource_Base* pRes = FindResource(filename, type);
+	if (!pRes)
 	{
-		if (pData && m_resources[i].m_pData == pData)
-			DisableResource(&m_resources[i]);
+		if (m_eResourceManagerMode == eGame && !m_debugLock)
+		{
+			TString resourceName = filename.ToString();
+			resourceName.Append(QueryResourceTypeExtension(type));
+			resourceName.ToLower();
+			if (!IStandard->base.pIF->pStaticParams || !IStandard->base.pIF->pStaticParams->bDisablePrecache)
+			{
+				if (QueryResourceExists(filename.ToCharPtr(), type))
+				{
+
+
+
+
+					ASSERTMSG(0, *TString("%s needs to be registered with the Resource Manager during the precache phase so it can be placed on the final game disc.", resourceName.GetBufPtr()));
+				}
+			}
+		}
+
+		if (m_isPrecaching && !m_debugLock)
+		{
+			if (g_isThisProgramExemptFromPrecaching)
+				pRes = PreCache(filename, type, 0);
+			else if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->bDisablePrecache)
+				pRes = PreCache(filename, type, 0);
+		}
+		else if (!IsPackMode())
+		{
+			pRes = AddResource(filename, type, RESOURCEFLAG_PLATFORM_ALL);
+		}
+		else if (!m_debugLock && QueryResourceExists(filename.ToCharPtr(), type))
+		{
+			Log(TErrorString("WARNING: Attempting to retrieve resource that was not in the pack files. %s of type %d", filename.ToCharPtr(), type));
+		}
 	}
-
-
-}
-
-TResource_Base* TResourceManager::PreCache(const TFileName& filename, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f14530
-{
-	return PreCache(TIDString(filename.GetFile(REMOVE_EXT)), type, flags);
-}
-
-void TResourceManager::RecursiveSendDependenciesToSlayEd(const TIDString& filename, unsigned int type, int nDepth) // FUNCTION: SHH 0x10f145b0
-{
-
-
-
-
-
-
-	if (type == RESOURCETYPE_SECTOR || type == RESOURCETYPE_MODEL || type == RESOURCETYPE_MATERIAL || type == RESOURCETYPE_TEXTURE)
-		m_pSlayEdStreamingCacheManager->SetPreCachedAsset(filename, type, nDepth);
-
-	if (type != RESOURCETYPE_TEXTURE)
-	{
-		TResource_Base aResource;
-		aResource.m_filename = filename;
-		aResource.m_type = type;
-
-		TArray<TFileDependency> aDependencies;
-		GetDependencies(&aResource, aDependencies);
-		for (int i = 0, nDependencies = aDependencies.Length(); i < nDependencies; ++i)
-			RecursiveSendDependenciesToSlayEd(aDependencies[i].m_strFileName, aDependencies[i].m_iFileType, nDepth);
-	}
-
-
-
-
-}
-
-
-
-void TResourceManager::SetSlayEdStreamingCacheManager(TSlayEdStreamingCacheManager* pStreamingCacheManager) // FUNCTION: SHH 0x10f14730
-{
-	m_pSlayEdStreamingCacheManager = pStreamingCacheManager;
-}
-
-TSlayEdStreamingCacheManager* TResourceManager::GetSlayEdStreamingCacheManager() // FUNCTION: SHH 0x10f14750
-{
-	return m_pSlayEdStreamingCacheManager;
+	return pRes;
 }
 
 // STUB: SHH 0x10f14770 TResource_Base* TResourceManager::PreCache(const TIDString& filename, unsigned int type, unsigned int flags) // Open. The precache guards, streaming flags, and dependency callbacks need a complete typed body.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1071,54 +1071,54 @@ void TResourceManager::DisableResource(TResource_Base* pResource) // FUNCTION: S
 	pResource->m_flags |= RESOURCEFLAG_DISABLED;
 }
 
+void TResourceManager::DisableResource(const TIDString& filename, unsigned int type) // FUNCTION: SHH 0x10f14430
+{
+	TResource_Base* pResource = FindResource(filename, type);
+	if (pResource)
+		DisableResource(pResource);
+}
 
+void TResourceManager::DisableResource(void* pData) // FUNCTION: SHH 0x10f144c0
+{
+	for (unsigned int i = 0; i < m_numResources; ++i)
+	{
+		if (pData && m_resources[i].m_pData == pData)
+			DisableResource(&m_resources[i]);
+	}
+}
 
+TResource_Base* TResourceManager::PreCache(const TFileName& filename, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f14530
+{
+	return PreCache(TIDString(filename.GetFile(REMOVE_EXT)), type, flags);
+}
 
+void TResourceManager::RecursiveSendDependenciesToSlayEd(const TIDString& filename, unsigned int type, int nDepth) // FUNCTION: SHH 0x10f145b0
+{
+	if (type == RESOURCETYPE_SECTOR || type == RESOURCETYPE_MODEL || type == RESOURCETYPE_MATERIAL || type == RESOURCETYPE_TEXTURE)
+		m_pSlayEdStreamingCacheManager->SetPreCachedAsset(filename, type, nDepth);
 
+	if (type != RESOURCETYPE_TEXTURE)
+	{
+		TResource_Base aResource;
+		aResource.m_filename = filename;
+		aResource.m_type = type;
 
+		TArray<TFileDependency> aDependencies;
+		GetDependencies(&aResource, aDependencies);
+		for (int i = 0, nDependencies = aDependencies.Length(); i < nDependencies; ++i)
+			RecursiveSendDependenciesToSlayEd(aDependencies[i].m_strFileName, aDependencies[i].m_iFileType, nDepth);
+	}
+}
 
+void TResourceManager::SetSlayEdStreamingCacheManager(TSlayEdStreamingCacheManager* pStreamingCacheManager) // FUNCTION: SHH 0x10f14730
+{
+	m_pSlayEdStreamingCacheManager = pStreamingCacheManager;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TSlayEdStreamingCacheManager* TResourceManager::GetSlayEdStreamingCacheManager() // FUNCTION: SHH 0x10f14750
+{
+	return m_pSlayEdStreamingCacheManager;
+}
 
 
 
@@ -3914,7 +3914,7 @@ bool TResourceManager::IsLoadComplete() const // FUNCTION: SHH 0x10f1cf90
 {
 	return m_loadComplete;
 }
-// STUB: SHH 0x10f1cfb0 void TResourceManager::SetLoadComplete() // Open. The load-completion reporting and per-resource callback pass remain open.
+// SetLoadComplete (0x10f1cfb0) defined below to preserve line numbers.
 void TResourceManager::Tick(float& elapsedTime, unsigned int& flags) // FUNCTION: SHH 0x10f1d600
 {
 }
@@ -5281,72 +5281,71 @@ void TResourceManager::OnMapUnload(const TString& prevMapName, const TString& ne
 
 
 
-// STUB: SHH 0x10f22650 void TResourceManager::LogStreamGroups(TString) // Open. The per-group output and file handling remain open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TResourceManager::LogStreamGroups(TString LevelName) // FUNCTION: SHH 0x10f22650
+{
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStreamMgr && IStandard->base.pIF->pStaticParams->enableStreaming && IStandard->base.pIF->pStreamMgr->GetNumStreamGroups())
+	{
+		TString reportName("stream-groups-");
+		reportName.Append(LevelName);
+		reportName.Append(".csv");
+		const TStdFileHandle* outFile = StdFile::Open(CreateAccess, reportName.GetBufPtr(), false);
+		TString text;
+		text.Set("Bucket,Group,Type,Path,Name,Size (KB)\n");
+		StdFile::Serialize(outFile, text.Length(), (void*)text.GetBufPtr());
+
+		int numBuckets = IStandard->base.pIF->pStreamMgr->GetNumStreamBuckets();
+		for (int i = 0; i < numBuckets; ++i)
+		{
+			bool bShowSummary = true;
+			float fBucketSize = IStandard->base.pIF->pStreamMgr->GetStreamBucketSizeFromIndex(i);
+			if (fBucketSize > 0.0)
+			{
+				text.Set("\n\nBucket \"%s\"(%.2f MB)\n", IStandard->base.pIF->pStreamMgr->GetStreamBucketNameFromIndex(i), fBucketSize * 1.0 / (1024.0 * 1024.0));
+				StdFile::Serialize(outFile, text.Length(), (void*)text.GetBufPtr());
+
+				int numGroups = IStandard->base.pIF->pStreamMgr->GetNumStreamGroups();
+				if (bShowSummary)
+				{
+					bShowSummary = false;
+					for (int j = 0; j < numGroups; ++j)
+					{
+						int bucketIdx = IStandard->base.pIF->pStreamMgr->GetStreamBucketIndexFromGroupIndex(j);
+						if (bucketIdx == i)
+						{
+							text.Set(",Group %d: \"%s\" (%.2f MB)\n", j, IStandard->base.pIF->pStreamMgr->GetStreamGroupNameFromIndex(j), IStandard->base.pIF->pStreamMgr->GetStreamGroupEstimatedSizeFromIndex(j) * 1.0 / (1024.0 * 1024.0));
+							StdFile::Serialize(outFile, text.Length(), (void*)text.GetBufPtr());
+						}
+					}
+				}
+
+				for (int j = 0; j < numGroups; ++j)
+				{
+					int bucketIdx = IStandard->base.pIF->pStreamMgr->GetStreamBucketIndexFromGroupIndex(j);
+					if (bucketIdx == i)
+					{
+						text.Set("\n\n,Group %d: \"%s\" (%.2f MB)\n\n", j, IStandard->base.pIF->pStreamMgr->GetStreamGroupNameFromIndex(j), IStandard->base.pIF->pStreamMgr->GetStreamGroupEstimatedSizeFromIndex(j) * 1.0 / (1024.0 * 1024.0));
+						StdFile::Serialize(outFile, text.Length(), (void*)text.GetBufPtr());
+
+						int index, count;
+						IStandard->base.pIF->pStreamMgr->GetGroupOffsetAndCount(j, index, count);
+						for (int k = index; k < count; ++k)
+						{
+							TResource_Base* pRes = IStandard->base.pIF->pStreamMgr->GetStreamingResourceByIndex(k);
+							TFileName resFilename;
+							IStandard->base.pIF->pRes->QueryPath(pRes->m_filename.ToCharPtr(), pRes->m_type, resFilename);
+							TString filename(pRes->m_filename.ToCharPtr());
+							filename.Append(IStandard->base.pIF->pRes->QueryResourceTypeExtension(pRes->m_type));
+							filename.ToLower();
+							TString text(",,%d,\"%s\",\"%s\",%d\n", pRes->m_type, resFilename.GetFullPath(APPEND_SEPARATOR), filename.GetBufPtr(), (int)(pRes->m_origSize / 1024.0));
+							StdFile::Serialize(outFile, text.Length(), (void*)text.GetBufPtr());
+						}
+					}
+				}
+			}
+		}
+		StdFile::Close(outFile);
+	}
+}
 
 
 
@@ -5484,6 +5483,44 @@ int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: 
 
 
 // STUB: SHH 0x10f173d0 (no PDB evidence: ?CreateXBox360CompressedFile@@YA_NGAAUTString@@0@Z) // Open. The Windows writer for Xbox 360 compression needs its format and library calls recovered.
+
+void TResourceManager::SetLoadComplete() // FUNCTION: SHH 0x10f1cfb0
+{
+	m_isPrecaching = false;
+	m_loadComplete = true;
+	if (m_debugOut)
+		StdFile::Close(m_debugOut);
+	m_debugOut = 0;
+
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->logXML)
+	{
+		LogMemoryStats();
+		LogStreamGroups(IStandard->base.pIF->pStaticParams->strLevelName);
+		GenerateDummyLoadedFile();
+	}
+
+	if (IStandard->base.pIF->pStaticParams->logLoad)
+	{
+		float totalGameTime = TTimerManager::GetClocksDeltaAndConvertMs(s_clocksStart) * 0.001f;
+		float assetTime = 0.0f;
+		int totalBytes = 0;
+		Log(TString("\n<*** Logging disk transfer load times ***>\n"));
+		Log(TString("\tTp  Extension    Cnt  Second  Disk-Bytes"));
+		Log(TString("\t--  ----------   ---  ------  ----------"));
+		for (int i = 0; i < RESOURCETYPE_COUNT; ++i)
+		{
+			if (m_dLoadCount[i])
+			{
+				assetTime += m_dLoadTime[i];
+				totalBytes += m_dLoadBytes[i];
+				Log(TString("\t%2d  %-10s   %3d  %6.3f  %5d KB (%5d KB / sec)", i, m_pTree->QueryAssetExt(i), m_dLoadCount[i], m_dLoadTime[i], m_dLoadBytes[i] >> 10, (int)((float)(m_dLoadBytes[i] >> 10) / m_dLoadTime[i])));
+			}
+		}
+		Log(TString("\n\tTotal asset load time      : %.3f seconds", assetTime));
+		Log(TString("\tTotal game load time       : %.3f seconds", totalGameTime));
+		Log(TString("\tTotal bytes read from disk : %d KB\n", totalBytes >> 10));
+	}
+}
 
 // STUB: SHH 0x10f17670 (no PDB evidence: ?WritePakFiles@TResourceManager@@QAEXABUTFileName@@@Z) // Open. The platform-specific pak output selection and sorting remain open.
 
