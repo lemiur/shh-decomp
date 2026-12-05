@@ -7,7 +7,7 @@
 #include "StdTextReader.h"
 #include "CommandManager.h"
 // include: c:\slayer\pc\slayer\stdglobal
-
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -37,10 +37,10 @@ IRumbleRecorder::IRumbleRecorder() // FUNCTION: SHH 0x1037a7c0
 	m_bLogOut = false;
 }
 
-void IRumbleRecorder::PreCache() // STUB: SHH 0x1037a860 // The recovered body still needs a completed retail byte comparison.
+void IRumbleRecorder::PreCache() // STUB: SHH 0x1037a860 // Retail keeps pIF in a temporary and loads pRes at the call; Res() here stores its result before the arguments
 {
 
-	IStandard->base.pIF->Res()->PreCache(TFileName(TString("%s\\%s", "GameInfo", "RumbleRecordings.pin"), LOWERCASE), RESOURCETYPE_PINTEXT, 0);
+	IStandard->base.pIF->Res()->PreCache(TString("%s\\%s", "GameInfo", "RumbleRecordings.pin"), RESOURCETYPE_PINTEXT, 0);
 }
 
 
@@ -247,30 +247,30 @@ void IRumbleRecorder::Render_Debug(const TDebugDrawOptions& options) // FUNCTION
 }
 
 
+bool IRumbleRecorder::PlayRumble(unsigned char stream, const char* pName, float time, float fadeUpTime, float fadeDownTime, bool bLoop, int rumbleSource, float range) // FUNCTION: SHH 0x1037bb90
+{
+	if (stream >= INPUT_STREAM_COUNT)
+		return false;
+
+	if (IStandard->base.pIF->pDynamicParams->logRumble)
+		Log(TString("Playing Rumble: %s Range: %.2f", pName ? pName : "NULL", range));
+
+	for (int i = 0; i < m_dRecordedRumble.Length(); i++)
+	{
+		if (StrICmp(m_dRecordedRumble[i].m_name.GetBufPtr(), pName) == 0)
+		{
+			TRumbleRecorded* pRumble = new TRumbleRecorded(pName, i, time, fadeUpTime, fadeDownTime, bLoop, rumbleSource, range);
+			m_state = RR_Playing;
+			m_recordData.m_name = pName;
+			if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->PlayRumble(stream, pRumble))
+				delete pRumble;
+			return true;
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -310,88 +310,88 @@ void IRumbleRecorder::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1037bf
 	IObject::Tick(params);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IRumbleRecorder::Record(float deltaTime) // FUNCTION: SHH 0x1037bf80
+{
+	float left = LeftMotorInput();
+	float right = RightMotorInput();
+	switch (m_state)
+	{
+	case RR_Record:
+		if (left > 0.0f || right > 0.0f)
+		{
+			NewRecord();
+			RecordSample(left, right);
+		}
+		break;
+	case RR_Recording:
+		m_timeRecordingSample += deltaTime;
+		if (m_timeRecordingSample > 1.0f / m_recordResolution)
+		{
+			m_timeRecordingSample -= 1.0f / m_recordResolution;
+			RecordSample(left, right);
+
+		}
+		if (left <= 0.0f && right <= 0.0f)
+		{
+			m_timeNoInput += deltaTime;
+			if (m_timeNoInput > 0.5f)
+			{
+				SaveRecord();
+				m_state = RR_Record;
+			}
+		}
+		else
+			m_timeNoInput = 0.0f;
+		break;
+	}
+}
+
+void IRumbleRecorder::SaveRecord() // FUNCTION: SHH 0x1037c130
+{
+	m_bLogOut = true;
+
+	while (m_recordData.m_left.Length() > m_lastInterestingIndex)
+	{
+		m_recordData.m_left.Remove(m_recordData.m_left.Length() - 1);
+		m_recordData.m_right.Remove(m_recordData.m_right.Length() - 1);
+	}
+
+
+	for (int i = 0; i < m_dRecordedRumble.Length(); i++)
+	{
+		if (StrICmp(m_dRecordedRumble[i].m_name.GetBufPtr(), m_recordData.m_name.GetBufPtr()) == 0)
+		{
+			m_dRecordedRumble.At(i) = m_recordData;
+			return;
+		}
+	}
+
+	m_dRecordedRumble.Add(m_recordData);
+}
+
+void IRumbleRecorder::NewRecord() // FUNCTION: SHH 0x1037c250
+{
+	m_state = RR_Recording;
+	m_recordData.Clear();
+	m_timeNoInput = 0.0f;
+	m_lastInterestingIndex = 0;
+	m_timeRecordingSample = 0.0f;
+	TRumble* pRumble = new TRumbleRecorded(m_recordData.m_name.GetBufPtr(), -1, 0.0f, 0.0f, 0.0f, false, 0, 0.0f);
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->PlayRumble(m_stream, pRumble);
+}
+
+void IRumbleRecorder::RecordSample(float left, float right) // FUNCTION: SHH 0x1037c370
+{
+	MClamp(left, 0.0f, 1.0f); // the clamped values are discarded: the samples below take the raw inputs
+	MClamp(right, 0.0f, 1.0f);
+	unsigned char leftByte = (unsigned char)(left * 255.0f);
+	unsigned char rightByte = (unsigned char)(right * 255.0f);
+	m_recordData.m_left.Add(leftByte);
+	m_recordData.m_right.Add(rightByte);
+
+	if (left > 0.0f || right > 0.0f)
+		m_lastInterestingIndex = m_recordData.m_left.Length();
+}
 
 float IRumbleRecorder::LeftMotorInput() // FUNCTION: SHH 0x1037c4c0
 {

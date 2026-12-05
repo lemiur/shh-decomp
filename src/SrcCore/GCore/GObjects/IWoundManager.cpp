@@ -4563,7 +4563,7 @@ void IWoundManager::TWounds::Reset() // FUNCTION: SHH 0x102d8520
 // FUNCTION: SHH 0x102f74b0 // ??1TMeshPart@TWoundXML@IWoundManager@@QAE@XZ is emitted by the compiler when used.
 // FUNCTION: SHH 0x102f7510 // ??1TDamagablePart@TWoundXML@IWoundManager@@QAE@XZ is emitted by the compiler when used.
 // FUNCTION: SHH 0x102f7570 // ??1TRenderTarget@TCharacter@TWoundXML@IWoundManager@@QAE@XZ is emitted by the compiler when used.
-// STUB: SHH 0x102f75d0 ??4TWoundXML@IWoundManager@@QAEAAU01@ABU01@@Z // The compiler does not emit this member until its owning caller or copy operation is reconstructed.
+// FUNCTION: SHH 0x102f75d0 ??4TWoundXML@IWoundManager@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x102f7700 // ??1TCharacter@TWoundXML@IWoundManager@@QAE@XZ is emitted by the compiler when used.
 // FUNCTION: SHH 0x102faae0 // ??0TDamage@TWoundXML@IWoundManager@@QAE@ABU012@@Z is emitted by the compiler when used.
 // FUNCTION: SHH 0x102fad80 ??0TWorldDecal@TWoundXML@IWoundManager@@QAE@ABU012@@Z
@@ -5529,3 +5529,9 @@ template void TXMLPropertyFormatter::Serialize<IWoundManager::TWoundXML>(char co
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<IWoundManager::TWoundXML>(char const*, IWoundManager::TWoundXML&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x10306690 ??$Deserialize@UTWoundXML@IWoundManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTWoundXML@IWoundManager@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<IWoundManager::TWoundXML>(char const*, IWoundManager::TWoundXML&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x102e9d20 ??$XML_Deserialize@UTWoundXML@IWoundManager@@@TXMLDataLoader@@SA_NPBDAAUTWoundXML@IWoundManager@@ABUTFileName@@_N@Z
+template bool TXMLDataLoader::XML_Deserialize<IWoundManager::TWoundXML>(const char*, IWoundManager::TWoundXML&, const TFileName&, bool);
+// FUNCTION: SHH 0x102f2940 ??$XML_DeserializeDelegate@UTWoundXML@IWoundManager@@@TXMLDataLoader@@SA_NPBDAAUTWoundXML@IWoundManager@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+template bool TXMLDataLoader::XML_DeserializeDelegate<IWoundManager::TWoundXML>(const char*, IWoundManager::TWoundXML&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+// FUNCTION: SHH 0x102f2e70 ??$XML_SerializeBinaryOnlyIfNeeded@UTWoundXML@IWoundManager@@@TXMLDataLoader@@SAXAAUTWoundXML@IWoundManager@@ABUTFileName@@I@Z
+template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<IWoundManager::TWoundXML>(IWoundManager::TWoundXML&, const TFileName&, unsigned int);

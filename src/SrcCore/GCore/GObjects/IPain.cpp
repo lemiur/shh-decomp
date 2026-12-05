@@ -185,3 +185,5 @@ template void TArray<IPain::TTrackObject>::Expand(int);
 template void TArray<IPain::TTrackObject>::MoveToNewBuffer();
 template void TArray<IPain::TTrackObject>::SetAllocLength(int);
 template IPain::TTrackObject* TArray<IPain::TTrackObject>::Allocate(int);
+// FUNCTION: SHH 0x104d7490 ??$Prop_AddInstPtrList@UICharacter@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UICharacter@@@@@@FG@Z
+template TProperty* TScriptDef::Prop_AddInstPtrList<ICharacter>(const char*, TArray<IInstancePtr<ICharacter> >&, short, unsigned short);

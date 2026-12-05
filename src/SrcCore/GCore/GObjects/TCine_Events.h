@@ -1249,4 +1249,22 @@ struct TCine_EventPersistent
 	TArray<TCine_Event*> m_aDefaultCineEventArray;
 };
 
+enum EScrollingTexturesEvents
+{
+	cineScrollingTexturesBegin = 30000,
+	cineDiffusePosition = 30001,
+	cineDiffuseRotation = 30002,
+	cineDiffuseScale = 30003,
+	cineSpecularPosition = 30004,
+	cineSpecularRotation = 30005,
+	cineSpecularScale = 30006,
+	cineNormalPosition = 30007,
+	cineNormalRotation = 30008,
+	cineNormalScale = 30009,
+	cineAlphaPosition = 30010,
+	cineAlphaRotation = 30011,
+	cineAlphaScale = 30012,
+	cineScrollingTexturesEnd = 30013
+};
+
 #endif
