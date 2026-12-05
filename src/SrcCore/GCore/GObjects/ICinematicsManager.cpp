@@ -594,13 +594,13 @@ template TCineEventInfo* TArray<TCineEventInfo>::Allocate(int);
 
 // FUNCTION: SHH 0x1075b350 ?Add@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QAEXABU1@@Z
 template void TArraySorted<TCinematicInfo, IObject*>::Add(const TArraySorted<TCinematicInfo, IObject*>&);
-// STUB: SHH 0x1075b3c0 ?Add@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QAEHABQAUIObject@@ABUTCinematicInfo@@@Z // The template instance still differs in its compiled body or referents.
+// FUNCTION: SHH 0x1075b3c0 ?Add@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QAEHABQAUIObject@@ABUTCinematicInfo@@@Z // The template instance still differs in its compiled body or referents.
 template int TArraySorted<TCinematicInfo, IObject*>::Add(IObject* const&, const TCinematicInfo&);
 // FUNCTION: SHH 0x1075be70 ?Remove@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QAE_NH@Z
 template bool TArraySorted<TCinematicInfo, IObject*>::Remove(int);
-// STUB: SHH 0x1075bfa0 ?SearchItemIndex@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QBEHABQAUIObject@@@Z // The template instance still differs in its compiled body or referents.
+// FUNCTION: SHH 0x1075bfa0 ?SearchItemIndex@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QBEHABQAUIObject@@@Z // The template instance still differs in its compiled body or referents.
 template int TArraySorted<TCinematicInfo, IObject*>::SearchItemIndex(IObject* const&) const;
-// STUB: SHH 0x1075c100 ?SearchItem@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@IBEHABQAUIObject@@@Z // The template instance still differs in its compiled body or referents.
+// FUNCTION: SHH 0x1075c100 ?SearchItem@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@IBEHABQAUIObject@@@Z // The template instance still differs in its compiled body or referents.
 template int TArraySorted<TCinematicInfo, IObject*>::SearchItem(IObject* const&) const;
 
 

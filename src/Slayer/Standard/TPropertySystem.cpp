@@ -1880,7 +1880,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100d4ff0 ??1?$TArray@UTControllerHandler@@@@UAE@XZ // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100d5090 ?OnHeapReset@?$TArray@UTControllerHandler@@@@UAEXXZ // Container instantiation or its optimized code shape is pending.
 // STUB: SHH 0x100d50e0 ??1?$TArraySorted@UTString@@H@@QAE@XZ // Supporting template or compiler-generated code is pending.
-// STUB: SHH 0x100d5110 ?Add@?$TArraySorted@UTString@@H@@QAEHABHABUTString@@@Z // Supporting template or compiler-generated code is pending.
+// FUNCTION: SHH 0x100d5110 ?Add@?$TArraySorted@UTString@@H@@QAEHABHABUTString@@@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100d52c0 ??_E?$TArray@PBD@@UAEPAXI@Z // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100d52f0 ??_E?$TArray@H@@UAEPAXI@Z // Container instantiation or its optimized code shape is pending.
 // FUNCTION: SHH 0x100d5320 ??_E?$TArray@PAUTProperty_FlagBit@@@@UAEPAXI@Z // Container instantiation or its optimized code shape is pending.
