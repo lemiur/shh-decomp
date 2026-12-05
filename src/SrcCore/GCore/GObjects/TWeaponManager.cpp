@@ -108,7 +108,7 @@ void TWeaponManager::CleanupSingleton() // FUNCTION: SHH 0x1044f1f0
 	m_CreatedWeapons.Reset();
 }
 
-bool TWeaponManager::Init() // STUB: SHH 0x1044f220
+bool TWeaponManager::Init() // FUNCTION: SHH 0x1044f220
 {
 	Mem_PushCategory("Weapon Manager", MEMORYGROUP_PROGRAMMING);
 
@@ -129,9 +129,9 @@ bool TWeaponManager::Init() // STUB: SHH 0x1044f220
 	{
 		for (int i = 0; i < m_WeaponsFoundInDirScan.Length(); i++)
 		{
-			m_WeaponsFoundInDirScan.At(i).Path_StripExt();
+			m_WeaponsFoundInDirScan[i].Path_StripExt();
 
-			AddWeapon(*m_WeaponsFoundInDirScan.At(i), -1);
+			AddWeapon(*m_WeaponsFoundInDirScan[i], -1);
 		}
 	}
 
@@ -275,7 +275,7 @@ int TWeaponManager::GetWeaponEquipType(int idx) // FUNCTION: SHH 0x1044fa80
 
 
 
-int TWeaponManager::GetWeaponIDAdd(const char* weaponName) // STUB: SHH 0x1044fad0
+int TWeaponManager::GetWeaponIDAdd(const char* weaponName) // FUNCTION: SHH 0x1044fad0
 {
 
 	if (StrLen(weaponName) == 0)
@@ -290,17 +290,17 @@ int TWeaponManager::GetWeaponIDAdd(const char* weaponName) // STUB: SHH 0x1044fa
 
 	for (int i = 0; i < m_CurrentLevelWeapons.Length(); i++)
 	{
-		if (wpnName == m_CurrentLevelWeapons.At(i).m_name)
+		if (wpnName == m_CurrentLevelWeapons[i].m_name)
 			return i;
 	}
 
 
-	int id = AddWeapon(wpnName.GetBufPtr(), -1);
-	if (id == -1)
+	int wpn_id = AddWeapon(wpnName.GetBufPtr(), -1);
+	if (wpn_id == -1)
 
 		Log(TString("Couldn't find %s weapon. Weapon doesn't Exist?", wpnName.GetBufPtr()));
 
-	return id;
+	return wpn_id;
 }
 
 TString TWeaponManager::GetWeaponName(int idx) // FUNCTION: SHH 0x1044fd20
@@ -319,7 +319,7 @@ TIDString TWeaponManager::GetWeaponNameTIDString(int idx) // FUNCTION: SHH 0x104
 	return unk1;
 }
 
-int TWeaponManager::GetWeaponID(const char* weaponName) // STUB: SHH 0x1044fea0
+int TWeaponManager::GetWeaponID(const char* weaponName) // FUNCTION: SHH 0x1044fea0
 {
 
 	if (StrLen(weaponName) == 0)
@@ -333,7 +333,7 @@ int TWeaponManager::GetWeaponID(const char* weaponName) // STUB: SHH 0x1044fea0
 	wpnName.ToLower();
 	for (int i = 0; i < m_CurrentLevelWeapons.Length(); i++)
 	{
-		if (wpnName == m_CurrentLevelWeapons.At(i).m_name)
+		if (wpnName == m_CurrentLevelWeapons[i].m_name)
 			return i;
 	}
 
@@ -341,7 +341,7 @@ int TWeaponManager::GetWeaponID(const char* weaponName) // STUB: SHH 0x1044fea0
 	return -1;
 }
 
-int TWeaponManager::GetWeaponID(const TIDString& weaponName) // STUB: SHH 0x10450050
+int TWeaponManager::GetWeaponID(const TIDString& weaponName) // FUNCTION: SHH 0x10450050
 {
 
 	if (weaponName.IsEmpty())
@@ -353,7 +353,7 @@ int TWeaponManager::GetWeaponID(const TIDString& weaponName) // STUB: SHH 0x1045
 
 	for (int i = 0; i < m_CurrentLevelWeapons.Length(); i++)
 	{
-		if (weaponName == TIDString(m_CurrentLevelWeapons.At(i).m_name))
+		if (weaponName == TIDString(m_CurrentLevelWeapons[i].m_name))
 			return i;
 	}
 

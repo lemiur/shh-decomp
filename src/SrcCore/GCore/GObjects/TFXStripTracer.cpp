@@ -1,8 +1,8 @@
 #include "TFXStripTracer.h"
 #include "StdMem_Track.h"
-
-
-
+#include "StdAssert.h"
+#include "StdMathVector.h"
+#include <math.h>
 
 
 
@@ -40,21 +40,22 @@ bool TFXStripTracer::Init(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x
 
 
 
-void TFXStripTracer::UpdateStrip(float elapsed) // STUB: SHH 0x107c91f0 // Needs the strip segment iteration and motion updates.
+void TFXStripTracer::UpdateStrip(float elapsed) // STUB: SHH 0x107c91f0 // 370/370 (92.2%): 8-byte stack slot gap between Begin() and End().
 {
-	// Needs the strip segment iteration and motion updates.
+	bool anyAlive = false;
+	for (TCircularArray<TFXStripSegment>::iterator it = m_segList.Begin(); it != m_segList.End(); ++it)
+	{
+		TFXStripSegment& seg = *it;
+		seg.m_lifetime -= elapsed;
+		seg.m_color.a = MClamp(seg.m_lifetime / m_StripTemplate->m_segLifetime, 0.0f, 1.0f);
+		if (seg.m_lifetime > 0.0f)
+			anyAlive = true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	if (!anyAlive)
+	{
+		UnTrigger();
+	}
 
 }
 
@@ -66,29 +67,28 @@ void TFXStripTracer::Reset() // FUNCTION: SHH 0x107c9370
 
 
 
-bool TFXStripTracer::ResetTracer() // STUB: SHH 0x107c9390 // Needs the strip segment rebuild and interpolator inputs.
+bool TFXStripTracer::ResetTracer() // FUNCTION: SHH 0x107c9390
 {
-	// Needs the strip segment rebuild and interpolator inputs.
-	return false;
+	while (!m_segList.IsEmpty())
+		m_segList.Pop();
+	int numSegments = m_tracerProps->m_numSegments;
+	ASSERT(numSegments > 1);
+	for (int i = 0; i < numSegments; ++i)
+	{
+		float t = (float)i / (float)(numSegments - 1);
+		TVector pos;
+		MVectorLerp(pos, m_tracerProps->m_startPos, m_tracerProps->m_endPos, t);
 
+		TFXStripSegment newPoint;
+		newPoint.m_tip = pos;
+		newPoint.m_color = TRGBA(1.0f, 1.0f, 1.0f, 1.0f);
+		newPoint.m_width = m_tracerProps->m_stripWidth;
+		newPoint.m_lifetime = sqrtf(t) * m_StripTemplate->m_segLifetime;
 
+		PushNewSegment(newPoint);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 // FUNCTION: SHH 0x107c9720 (no PDB evidence: ?FreeData@TFXInstance@@UAEXXZ)
@@ -107,5 +107,5 @@ bool TFXStripTracer::ResetTracer() // STUB: SHH 0x107c9390 // Needs the strip se
 // FUNCTION: SHH 0x107c9800 ?GetNormalizedAge@TFXStripInstance@@UAEMXZ
 // FUNCTION: SHH 0x107c98c0 ?IsTypeOf@TFXStripInstance@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x107c9940 ?IsTypeOf@TFXInstance@@UBE_NUTTypeInfoPrim@@@Z
-// STUB: SHH 0x107c9a70 ??Eiterator@?$TCircularArray@UTFXStripSegment@@@@QAE?AU01@XZ // Needs the strip segment lifecycle or circular-array helper emission.
-// STUB: SHH 0x107c9af0 ?Pop@?$TCircularArray@UTFXStripSegment@@@@QAEXXZ // Needs the strip segment lifecycle or circular-array helper emission.
+// FUNCTION: SHH 0x107c9a70 ??Eiterator@?$TCircularArray@UTFXStripSegment@@@@QAE?AU01@XZ
+// FUNCTION: SHH 0x107c9af0 ?Pop@?$TCircularArray@UTFXStripSegment@@@@QAEXXZ

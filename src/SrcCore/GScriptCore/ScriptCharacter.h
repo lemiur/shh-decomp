@@ -613,7 +613,7 @@ public:
 	bool SetVariable(const TIDString& varName, const TString& sValue);
 	float GetElapsed();
 	bool Player_InGodMode();
-	int GetPlayerID(); int GetTargetingBoneIndex(int targetID); const TVector& GetBonePosByIndex(short boneIndex, int targetID);
+	int GetPlayerID(); int GetTargetingBoneIndex(int targetID); const TVector& GetBonePosByIndex(short boneIndex, int targetID); bool IsCharacterInFrustum(int id); int GetBoneIndex(const char* name, int targetID);
 	int giRawRandom();
 	bool ObjectValid(int id);
 	bool InThreat();

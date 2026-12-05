@@ -16,8 +16,8 @@
 #include "CharEventManager.h"
 #include "GCharGrappling.h"
 #include "TargetFinder.h"
-
-
+#include "TargetProspect.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
 
 
 
@@ -77,88 +77,87 @@ bool scripting::TScriptCharacter::SetVariable(const TIDString& varName, const TS
 	return SetVariable(varName, VARTYPE_String, &sValue);
 }
 
-// STUB: SHH 0x105b7920 ?GetVariable@TScriptCharacter@scripting@@QAE_NABUTIDString@@HPAX@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105b7db0 ?SetVariable@TScriptCharacter@scripting@@QAE_NABUTIDString@@HPBX@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool scripting::TScriptCharacter::GetVariable(const TIDString& varName, int eVarType, void* pDest) // FUNCTION: SHH 0x105b7920
+{
+	unsigned int id = m_owner->GetID();
+	TVariableDefinition varDef;
+	if (TVariableSystem::GetInstance()->GetVariableDefinition(varName, varDef))
+	{
+		if (!varDef.m_bGlobal)
+		{
+			if (!TVariableSystem::GetInstance()->GetCharacterVariable(id, varName, varDef))
+			{
+				Warning(WARNING_Scripting, TString("GetVariable() failed. Unable to locate character variable \"%s\".", varName.ToCharPtr()));
+				return false;
+			}
+		}
+
+		if (varDef.m_eType != eVarType)
+		{
+			Warning(WARNING_Scripting, TString("GetVariable() failed.  Attempted to retrieve variable \"%s\" as wrong type.  Type should be %s", varName.ToCharPtr(), s_varTypeNames[varDef.m_eType]));
+			return false;
+		}
+
+		switch (eVarType)
+		{
+		case VARTYPE_Bool:
+			*(bool*)pDest = varDef.m_bValue;
+			return true;
+		case VARTYPE_Int:
+			*(int*)pDest = varDef.m_nValue;
+			return true;
+		case VARTYPE_Float:
+			*(float*)pDest = varDef.m_fValue;
+			return true;
+		case VARTYPE_String:
+			*(TString*)pDest = varDef.m_sValue;
+			return true;
+		}
+	}
+
+	Warning(WARNING_Scripting, TString("GetVariable() failed. Unable to locate variable \"%s\".", varName.ToCharPtr()));
+	return false;
+}
+
+bool scripting::TScriptCharacter::SetVariable(const TIDString& varName, int eVarType, const void* pSrc) // FUNCTION: SHH 0x105b7db0
+{
+	unsigned int id = m_owner->GetID();
+	TVariableDefinition varDef;
+	if (TVariableSystem::GetInstance()->GetVariableDefinition(varName, varDef))
+	{
+		if (varDef.m_eType != eVarType)
+		{
+			Warning(WARNING_Scripting, TString("SetVariable() failed.  Attempted to update variable \"%s\" as wrong type.  Type should be %s", varName.ToCharPtr(), s_varTypeNames[varDef.m_eType]));
+			return false;
+		}
+
+		switch (eVarType)
+		{
+		case VARTYPE_Bool:
+			varDef.m_bValue = *(const bool*)pSrc;
+			break;
+		case VARTYPE_Int:
+			varDef.m_nValue = *(const int*)pSrc;
+			break;
+		case VARTYPE_Float:
+			varDef.m_fValue = *(const float*)pSrc;
+			break;
+		case VARTYPE_String:
+			varDef.m_sValue = *(const TString*)pSrc;
+			break;
+		}
+
+		if (varDef.m_bGlobal)
+			TVariableSystem::GetInstance()->UpdateGlobalVariable(varDef);
+		else
+			TVariableSystem::GetInstance()->UpdateCharacterVariable(id, varDef);
+
+		return true;
+	}
+
+	Warning(WARNING_Scripting, TString("GetVariable() failed. Unable to locate variable \"%s\".", varName.ToCharPtr()));
+	return false;
+}
 
 
 
@@ -185,20 +184,20 @@ void scripting::TScriptCharacter::GetFacingToTarget(int id, TVector* pDir) // FU
 	}
 }
 
-// STUB: SHH 0x105b81b0 ?IsCharacterInFrustum@TScriptCharacter@scripting@@QAE_NH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool scripting::TScriptCharacter::IsCharacterInFrustum(int id) // FUNCTION: SHH 0x105b81b0
+{
+	ICameraControlManager* pCamManager = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+	TRndCamera* pCamera = pCamManager ? pCamManager->GetRenderCamera() : NULL;
+	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetObject(id, false));
+	if (pCamera && pCharacter)
+	{
+		TBoundSphere boundSphere(pCharacter->Mtx_GetPosition(), pCharacter->GetPrimaryBoundRadius());
+		ePlaneClipTest test = pCamera->GetSphereVisibility(boundSphere);
+		if (test == VISIBILITY_FULL || test == VISIBILITY_PARTIAL)
+			return true;
+	}
+	return false;
+}
 
 
 
@@ -288,79 +287,79 @@ bool scripting::TScriptCharacter::Player_Controlled() // FUNCTION: SHH 0x105b84c
 	return m_owner->inputId >= 0 && !m_owner->IsAIControlled();
 }
 
-// STUB: SHH 0x105b8510 ?GetStalkTarget@TScriptCharacter@scripting@@QAEH_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int scripting::TScriptCharacter::GetStalkTarget(bool indexNext) // STUB: SHH 0x105b8510 // 1046/1055: TTargetFinder::GetProspect inline jump shape differs by 2 bytes per call.
+{
+	static TArray<int> s_dPreviousSelections;
+	static int s_listIndex = 0;
+
+	bool bPlayer = (m_owner == TGO::GetPlayer());
+	if (bPlayer && !indexNext)
+		s_dPreviousSelections.Clear();
+
+	TAI* ai = m_owner->AI();
+	if (ai)
+	{
+		if (!TAITools::CanAttackMelee(ai))
+			return 0;
+		else
+			return ai->GetBrain()->Get_TargetObject();
+	}
+
+	TTargetFinder* targetFinder = m_scriptData->m_pTargetFinder;
+	targetFinder->FindProspects(0, 1);
+
+	TSortProspectsStalk sorter(m_owner);
+	targetFinder->SortProspects(0, sorter);
+
+	int numProspects = targetFinder->NumProspects(0);
+	if (indexNext && bPlayer)
+	{
+		for (int i = 0; i < numProspects; ++i)
+		{
+			const TGTargetProspect* pProspect = targetFinder->GetProspect(0, i);
+			if (!pProspect || s_dPreviousSelections.Contains(pProspect->id))
+				continue;
+
+			if (bPlayer && !s_dPreviousSelections.Contains(pProspect->id))
+				s_dPreviousSelections.Add(pProspect->id);
+			return pProspect->id;
+		}
+
+		for (int i = s_dPreviousSelections.Length() - 1; i > 0; --i)
+		{
+			bool found = false;
+			for (int j = 0; j < numProspects; ++j)
+			{
+				const TGTargetProspect* pProspect = targetFinder->GetProspect(0, i); // Original bug: passes i instead of j.
+				if (pProspect && pProspect->id == s_dPreviousSelections.At(i))
+					found = true;
+			}
+			if (!found)
+				s_dPreviousSelections.Remove(i);
+		}
+
+		if (s_listIndex >= s_dPreviousSelections.Length())
+			s_listIndex = 0;
+
+		if (numProspects && s_listIndex < s_dPreviousSelections.Length())
+			return s_dPreviousSelections.At(s_listIndex++);
+		else
+			s_dPreviousSelections.Clear();
+	}
+
+	if (targetFinder->NumProspects(0) > 0)
+	{
+		const TGTargetProspect* pProspect = targetFinder->GetProspect(0, 0);
+		if (pProspect)
+		{
+			if (bPlayer && !s_dPreviousSelections.Contains(pProspect->id))
+				s_dPreviousSelections.Add(pProspect->id);
+			return pProspect->id;
+		}
+	}
+
+	return 0;
+}
 
 
 
@@ -445,25 +444,26 @@ void scripting::TScriptCharacter::SetGameSpeed(float timeScale, int rampUpTicks,
 
 
 
-// STUB: SHH 0x105b8a90 ?GetTargetingBoneIndex@TScriptCharacter@scripting@@QAEHH@Z // Retail body remains to be reconstructed.
 
+int scripting::TScriptCharacter::GetTargetingBoneIndex(int targetID) // FUNCTION: SHH 0x105b8a90
+{
+	ASSERTMSG(targetID, "Trying to get a bone index for an invalid target.");
+	ICharacter* pTarget;
 
+	if (targetID > 0)
+	{
+		pTarget = rtti_cast<ICharacter>(TGO::GetObject(targetID, false));
 
+		ASSERT(pTarget);
+	}
+	else
+	{
+		pTarget = m_owner;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(pTarget->GetTargetingBoneIndex() != -1, "Targeting Bone Index not set in xml file.");
+	return pTarget->GetTargetingBoneIndex();
+}
 
 
 bool scripting::TScriptCharacter::SetTargetingBone(int BoneIndex, int targetID) // FUNCTION: SHH 0x105b8c20
@@ -526,34 +526,34 @@ void scripting::TScriptCharacter::ResetTargetingBone(int targetID) // FUNCTION: 
 	pTarget->ResetTargetingBone();
 }
 
-// STUB: SHH 0x105b8f50 ?GetBoneIndex@TScriptCharacter@scripting@@QAEHPBDH@Z // Retail body remains to be reconstructed.
+int scripting::TScriptCharacter::GetBoneIndex(const char* name, int targetID) // FUNCTION: SHH 0x105b8f50
+{
+	ASSERTMSG(targetID, "Trying to get a bone index for an invalid target.");
+	ICharacter* pTarget;
+
+	if (targetID > 0)
+	{
+		pTarget = rtti_cast<ICharacter>(TGO::GetObject(targetID, false));
+
+		ASSERT(pTarget);
+	}
+	else
+	{
+		pTarget = m_owner;
+	}
+
+	short index;
+	pTarget->GetBoneIndex(TIDStringLiteral(name), index);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(index != -1, TErrorString("Bone %s is not on %s character's skeleton!", name, *pTarget->m_className));
+	return index;
+}
 bool scripting::TScriptCharacter::SetLabel(const char* label) // FUNCTION: SHH 0x105b9110
 {
 	m_scriptData->pState->m_label = TString("(") + TString(label) + TString(")");
 	return true;
 }
-
-
 
 
 
@@ -2026,7 +2026,7 @@ void scripting::TScriptCharacter::Stun_SetTargetDamageMultiplier(float multi, in
 
 
 
-// STUB: SHH 0x105bbd90 ??$_Push_heap@PAUTGTargetProspect@@HU1@UTSortProspectsStalk@@@std@@YAXPAUTGTargetProspect@@HHU1@UTSortProspectsStalk@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x105bbd90 ??$_Push_heap@PAUTGTargetProspect@@HU1@UTSortProspectsStalk@@@std@@YAXPAUTGTargetProspect@@HHU1@UTSortProspectsStalk@@@Z
 
 
 
@@ -2125,7 +2125,7 @@ void scripting::TScriptCharacter::Stun_SetTargetDamageMultiplier(float multi, in
 
 
 
-// STUB: SHH 0x105bbbf0 ??$_Adjust_heap@PAUTGTargetProspect@@HU1@UTSortProspectsStalk@@@std@@YAXPAUTGTargetProspect@@HHU1@UTSortProspectsStalk@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x105bbbf0 ??$_Adjust_heap@PAUTGTargetProspect@@HU1@UTSortProspectsStalk@@@std@@YAXPAUTGTargetProspect@@HHU1@UTSortProspectsStalk@@@Z
 
 
 
@@ -2215,7 +2215,7 @@ void scripting::TScriptCharacter::Stun_SetTargetDamageMultiplier(float multi, in
 
 
 
-// STUB: SHH 0x105bb3d0 ??$make_heap@PAUTGTargetProspect@@UTSortProspectsStalk@@@std@@YAXPAUTGTargetProspect@@0UTSortProspectsStalk@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x105bb3d0 ??$make_heap@PAUTGTargetProspect@@UTSortProspectsStalk@@@std@@YAXPAUTGTargetProspect@@0UTSortProspectsStalk@@@Z
 
 
 
@@ -2241,7 +2241,7 @@ void scripting::TScriptCharacter::Stun_SetTargetDamageMultiplier(float multi, in
 
 
 
-// STUB: SHH 0x105bb840 ??$_Sort_heap@PAUTGTargetProspect@@UTSortProspectsStalk@@@std@@YAXPAUTGTargetProspect@@0UTSortProspectsStalk@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x105bb840 ??$_Sort_heap@PAUTGTargetProspect@@UTSortProspectsStalk@@@std@@YAXPAUTGTargetProspect@@0UTSortProspectsStalk@@@Z
 
 
 
@@ -3122,7 +3122,7 @@ void scripting::TScriptCharacter::Stun_SetTargetDamageMultiplier(float multi, in
 
 
 
-// STUB: SHH 0x105bb4d0 ??$_Insertion_sort@PAUTGTargetProspect@@UTSortProspectsStalk@@@std@@YAXPAUTGTargetProspect@@0UTSortProspectsStalk@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x105bb4d0 ??$_Insertion_sort@PAUTGTargetProspect@@UTSortProspectsStalk@@@std@@YAXPAUTGTargetProspect@@0UTSortProspectsStalk@@@Z
 
 
 
@@ -3147,7 +3147,7 @@ void scripting::TScriptCharacter::Stun_SetTargetDamageMultiplier(float multi, in
 
 
 
-// STUB: SHH 0x105bb980 ??$_Med3@PAUTGTargetProspect@@UTSortProspectsStalk@@@std@@YAXPAUTGTargetProspect@@00UTSortProspectsStalk@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x105bb980 ??$_Med3@PAUTGTargetProspect@@UTSortProspectsStalk@@@std@@YAXPAUTGTargetProspect@@00UTSortProspectsStalk@@@Z
 
 
 
@@ -3159,7 +3159,7 @@ void scripting::TScriptCharacter::Stun_SetTargetDamageMultiplier(float multi, in
 
 
 
-// STUB: SHH 0x105bb700 ??$_Median@PAUTGTargetProspect@@UTSortProspectsStalk@@@std@@YAXPAUTGTargetProspect@@00UTSortProspectsStalk@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x105bb700 ??$_Median@PAUTGTargetProspect@@UTSortProspectsStalk@@@std@@YAXPAUTGTargetProspect@@00UTSortProspectsStalk@@@Z
 
 
 
@@ -3176,7 +3176,7 @@ void scripting::TScriptCharacter::Stun_SetTargetDamageMultiplier(float multi, in
 
 
 
-// STUB: SHH 0x105baa70 ??$_Unguarded_partition@PAUTGTargetProspect@@UTSortProspectsStalk@@@std@@YA?AU?$pair@PAUTGTargetProspect@@PAU1@@0@PAUTGTargetProspect@@0UTSortProspectsStalk@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x105baa70 ??$_Unguarded_partition@PAUTGTargetProspect@@UTSortProspectsStalk@@@std@@YA?AU?$pair@PAUTGTargetProspect@@PAU1@@0@PAUTGTargetProspect@@0UTSortProspectsStalk@@@Z
 
 
 
@@ -3235,8 +3235,8 @@ void scripting::TScriptCharacter::Stun_SetTargetDamageMultiplier(float multi, in
 
 
 
-// STUB: SHH 0x105ba8e0 ??$_Sort@PAUTGTargetProspect@@HUTSortProspectsStalk@@@std@@YAXPAUTGTargetProspect@@0HUTSortProspectsStalk@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x105ba8e0 ??$_Sort@PAUTGTargetProspect@@HUTSortProspectsStalk@@@std@@YAXPAUTGTargetProspect@@0HUTSortProspectsStalk@@@Z
 
 
 
-// STUB: SHH 0x105ba7c0 ??$SortProspects@UTSortProspectsStalk@@@TTargetFinder@@IAEXAAU?$TArray@UTGTargetProspect@@@@AAUTSortProspectsStalk@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x105ba7c0 ??$SortProspects@UTSortProspectsStalk@@@TTargetFinder@@IAEXAAU?$TArray@UTGTargetProspect@@@@AAUTSortProspectsStalk@@@Z

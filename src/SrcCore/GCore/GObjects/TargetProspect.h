@@ -18,4 +18,16 @@ struct TSortProspectsDefault
 	ICharacter* pMe;
 };
 
+struct TSortProspectsStalk
+{
+	TSortProspectsStalk(ICharacter* pMe) : pMe(pMe) {}
+	float Score(TGTargetProspect& pTarg);
+	bool operator()(TGTargetProspect& target1, TGTargetProspect& target2)
+	{
+		return target1.score < target2.score;
+	}
+
+	ICharacter* pMe;
+};
+
 #endif
