@@ -7,7 +7,7 @@
 #include "InstanceManager.h"
 #include "GO.h"
 // include: c:\slayer\PC
-
+#include "../../GMesh/GMMesh.h"
 INSTANCE_IMPLEMENT(IUVScrollControl, IEntity) // FUNCTION: SHH 0x102b8830 // FUNCTION: SHH 0x102b8840 // FUNCTION: SHH 0x102b8850 // FUNCTION: SHH 0x102b8860 // FUNCTION: SHH 0x102b8870
 
 
@@ -348,20 +348,20 @@ bool IUVScrollControl::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x1
 
 
 
+void IUVScrollControl::StartScroll() // FUNCTION: SHH 0x102b9930
+{
+	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
 
+	for (int i = 0, numMeshes = m_dUVScrollMesh.Length(); i < numMeshes; i++)
+	{
+		TUVScrollMesh& mesh = m_dUVScrollMesh[i];
 
-
-
-
-
-
-
-
-
-
-
-
-
+		if ((!mesh.m_pObject || !mesh.m_pObject->Mesh() || !mesh.m_pObject->Mesh()->m_pModel.IsPtrValid())
+			&& mesh.m_dSubMesh.IsEmpty())
+			continue;
+		mesh.m_IsScrolling = true;
+	}
+}
 
 
 
