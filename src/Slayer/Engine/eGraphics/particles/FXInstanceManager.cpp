@@ -349,27 +349,27 @@ inline void TEffectsInstanceListData::FreeInstance(TFXInstance* pFree)
 	--m_nInstanceActive[type];
 }
 
-void TFXEffectsInstanceManager::Init() // STUB: SHH 0x10ffacc0 // Recover the persistent-data wrapper's retail inline stack frame.
+void TFXEffectsInstanceManager::Init() // FUNCTION: SHH 0x10ffacc0
 {
 	TEffectsInstanceData::Init();
 }
 
-void TFXEffectsInstanceManager::Deinit() // STUB: SHH 0x10ffacd0 // Recover the persistent-data wrapper's retail inline stack frame.
+void TFXEffectsInstanceManager::Deinit() // FUNCTION: SHH 0x10ffacd0
 {
 	TEffectsInstanceData::Deinit();
 }
 
-void TFXEffectsInstanceManager::Reset() // STUB: SHH 0x10fface0 // Recover the persistent-data access helper's retail inline stack frame.
+void TFXEffectsInstanceManager::Reset() // FUNCTION: SHH 0x10fface0
 {
 	TEffectsInstanceData::Get().Reset();
 }
 
-void TFXEffectsInstanceManager::InitParticleInstancePool(unsigned int nSize) // STUB: SHH 0x10ffad20 // Recover the inline frame for persistent-data and pool setup.
+void TFXEffectsInstanceManager::InitParticleInstancePool(unsigned int nSize) // FUNCTION: SHH 0x10ffad20
 {
 	TEffectsInstanceData::Get().SetParticleInstanceSize(nSize);
 }
 
-void TFXEffectsInstanceManager::InitMeshInstancePool(unsigned int nSize) // STUB: SHH 0x10ffad60 // Recover the inline frame for persistent-data and pool setup.
+void TFXEffectsInstanceManager::InitMeshInstancePool(unsigned int nSize) // FUNCTION: SHH 0x10ffad60
 {
 	TEffectsInstanceData::Get().SetMeshInstanceSize(nSize);
 }
@@ -394,25 +394,25 @@ void TFXEffectsInstanceManager::FreeDynamicInstance(TFXInstance* pInstance) // F
 	TEffectsInstanceData::FastGet().FreeInstance(pInstance);
 }
 
-// STUB: SHH 0x10ffaea0 ?Reset@TEffectsInstanceListData@@QAEXXZ // Recover the fixed-pool reset calls' inline stack layout.
+// FUNCTION: SHH 0x10ffaea0 ?Reset@TEffectsInstanceListData@@QAEXXZ
 // STUB: SHH 0x10ffaf20 ?AllocInstance@TEffectsInstanceListData@@QAEPAUTFXInstance@@AAU?$TResource@UTFXTemplate@@@@@Z // Recover object construction and resource lifetime in the instance-type switch.
 // FUNCTION: SHH 0x10ffb240 ?FreeInstance@TEffectsInstanceListData@@QAEXPAUTFXInstance@@@Z
-// STUB: SHH 0x10ffb400 ?Init@?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@QAEXH@Z // Recover the allocation and list initialization inline frame.
-// STUB: SHH 0x10ffb4a0 ?Reset@?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@QAEXXZ // Recover list rebuild and placement construction during reset.
-// STUB: SHH 0x10ffb850 ?Clear@?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@QAEXXZ // Recover fixed-pool array deletion and clearing inline frame.
-// STUB: SHH 0x10ffb8f0 ?Allocate@?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@QAEPAUTFXParticleInstance@@XZ // Recover the lock lifetime and allocation unwind funclet.
-// STUB: SHH 0x10ffba60 ?Free@?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@QAEXPAUTFXParticleInstance@@@Z // Recover lock and list relinking temporary placement.
-// STUB: SHH 0x10ffbc30 ?Init@?$TEffectInstanceFixedPool@UTFXMeshInstance@@@@QAEXH@Z // Recover the allocation and list initialization inline frame.
-// STUB: SHH 0x10ffbcd0 ?Reset@?$TEffectInstanceFixedPool@UTFXMeshInstance@@@@QAEXXZ // Recover list rebuild and placement construction during reset.
-// STUB: SHH 0x10ffc080 ?Clear@?$TEffectInstanceFixedPool@UTFXMeshInstance@@@@QAEXXZ // Recover fixed-pool array deletion and clearing inline frame.
-// STUB: SHH 0x10ffc120 ?Allocate@?$TEffectInstanceFixedPool@UTFXMeshInstance@@@@QAEPAUTFXMeshInstance@@XZ // Recover the lock lifetime and allocation unwind funclet.
-// STUB: SHH 0x10ffc290 ?Free@?$TEffectInstanceFixedPool@UTFXMeshInstance@@@@QAEXPAUTFXMeshInstance@@@Z // Recover lock and list relinking temporary placement.
-// STUB: SHH 0x10ffc460 ?Init@?$TPersistentData@UTEffectsInstanceListData@@@@SA_NXZ // Recover the persistent-data allocation frame.
-// STUB: SHH 0x10ffc540 ??0TEffectsInstanceListData@@QAE@XZ // Recover member construction and its unwind funclet.
-// STUB: SHH 0x10ffc620 ??1?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@QAE@XZ // Recover the fixed-pool destructor's inline Clear frame.
-// STUB: SHH 0x10ffc640 ?Deinit@?$TPersistentData@UTEffectsInstanceListData@@@@SA_NXZ // Recover persistent-data deletion and reference-count frame.
+// FUNCTION: SHH 0x10ffb400 ?Init@?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@QAEXH@Z
+// FUNCTION: SHH 0x10ffb4a0 ?Reset@?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@QAEXXZ
+// FUNCTION: SHH 0x10ffb850 ?Clear@?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@QAEXXZ
+// FUNCTION: SHH 0x10ffb8f0 ?Allocate@?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@QAEPAUTFXParticleInstance@@XZ
+// FUNCTION: SHH 0x10ffba60 ?Free@?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@QAEXPAUTFXParticleInstance@@@Z
+// FUNCTION: SHH 0x10ffbc30 ?Init@?$TEffectInstanceFixedPool@UTFXMeshInstance@@@@QAEXH@Z
+// FUNCTION: SHH 0x10ffbcd0 ?Reset@?$TEffectInstanceFixedPool@UTFXMeshInstance@@@@QAEXXZ
+// FUNCTION: SHH 0x10ffc080 ?Clear@?$TEffectInstanceFixedPool@UTFXMeshInstance@@@@QAEXXZ
+// FUNCTION: SHH 0x10ffc120 ?Allocate@?$TEffectInstanceFixedPool@UTFXMeshInstance@@@@QAEPAUTFXMeshInstance@@XZ
+// FUNCTION: SHH 0x10ffc290 ?Free@?$TEffectInstanceFixedPool@UTFXMeshInstance@@@@QAEXPAUTFXMeshInstance@@@Z
+// FUNCTION: SHH 0x10ffc460 ?Init@?$TPersistentData@UTEffectsInstanceListData@@@@SA_NXZ
+// FUNCTION: SHH 0x10ffc540 ??0TEffectsInstanceListData@@QAE@XZ
+// FUNCTION: SHH 0x10ffc620 ??1?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@QAE@XZ
+// FUNCTION: SHH 0x10ffc640 ?Deinit@?$TPersistentData@UTEffectsInstanceListData@@@@SA_NXZ
 // STUB: SHH 0x10ffc6d0 ??1TEffectsInstanceListData@@QAE@XZ // Recover member destruction and its unwind funclet.
-// STUB: SHH 0x10ffc750 ??1?$TEffectInstanceFixedPool@UTFXMeshInstance@@@@QAE@XZ // Recover the fixed-pool destructor's inline Clear frame.
+// FUNCTION: SHH 0x10ffc750 ??1?$TEffectInstanceFixedPool@UTFXMeshInstance@@@@QAE@XZ
 // FUNCTION: SHH 0x10ffc770 ?GetItem@?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@IAEPAUTDustinIsShit@1@G@Z
 // FUNCTION: SHH 0x10ffc7f0 ?GetIndex@?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@IAEHPAUTDustinIsShit@1@@Z
 // FUNCTION: SHH 0x10ffc880 ?GetItem@?$TEffectInstanceFixedPool@UTFXMeshInstance@@@@IAEPAUTDustinIsShit@1@G@Z

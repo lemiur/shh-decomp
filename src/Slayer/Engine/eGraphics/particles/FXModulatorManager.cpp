@@ -24,18 +24,18 @@ TFXModulatorManagerPersistent* TFXModulatorManager::sm_pData;
 
 
 
-void TFXModulatorManager::Init() // STUB: SHH 0x11022350 // The persistent-data initializer leaves an additional 16 bytes in the caller frame.
+void TFXModulatorManager::Init() // FUNCTION: SHH 0x11022350
 {
 	TPersistentData<TFXModulatorManagerPersistent>::Init();
 	sm_pData = &TPersistentData<TFXModulatorManagerPersistent>::Get();
 }
 
-void TFXModulatorManager::Deinit() // STUB: SHH 0x11022390 // The persistent-data deinitializer leaves an additional 16 bytes in the caller frame.
+void TFXModulatorManager::Deinit() // FUNCTION: SHH 0x11022390
 {
 	TPersistentData<TFXModulatorManagerPersistent>::Deinit();
 }
 
-void TFXModulatorManager::Clear() // STUB: SHH 0x110223a0 // The persistent-data Clear caller still has a different frame and epilogue.
+void TFXModulatorManager::Clear() // FUNCTION: SHH 0x110223a0
 {
 	TPersistentData<TFXModulatorManagerPersistent>::Get().Clear();
 }
@@ -661,8 +661,8 @@ inline void TFXModulatorManagerPersistent::Clear() // FUNCTION: SHH 0x11024a60
 	}
 }
 
-// STUB: SHH 0x11024b00 ?Init@?$TPersistentData@UTFXModulatorManagerPersistent@@@@SA_NXZ // The persistent-data template has differing allocation and unwind metadata.
-// STUB: SHH 0x11024d70 ?Deinit@?$TPersistentData@UTFXModulatorManagerPersistent@@@@SA_NXZ // The persistent-data template has differing cleanup and unwind metadata.
+// FUNCTION: SHH 0x11024b00 ?Init@?$TPersistentData@UTFXModulatorManagerPersistent@@@@SA_NXZ
+// FUNCTION: SHH 0x11024d70 ?Deinit@?$TPersistentData@UTFXModulatorManagerPersistent@@@@SA_NXZ
 
 
 // Out-of-line instances owned by this object.
