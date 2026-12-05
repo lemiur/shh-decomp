@@ -379,7 +379,7 @@ bool L_KeyboardDebugMode() // STUB: SHH 0x101bdd70
 	if (IStandard->base.pIF->pDynamicParams->noCheat)
 		return false;
 
-	return IStandard->base.pIF->Input()->DebugKeyState(DIK_TAB) && !L_HoldingAlt();
+	return IEngine()->Input()->DebugKeyState(DIK_TAB) && !L_HoldingAlt();
 }
 // L_GamepadDebugMode
 bool L_GamepadDebugMode() // FUNCTION: SHH 0x101bde20

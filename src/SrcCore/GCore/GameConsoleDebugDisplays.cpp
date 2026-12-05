@@ -61,7 +61,7 @@ TArray<TConsoleDebugDisplayDamage::TDamageInfo> TConsoleDebugDisplayDamage::m_dI
 #include "ICameraControl.h"
 #include "ICharacter.h"
 #include "TGameFacialAnimation.h"
-
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
@@ -3103,13 +3103,13 @@ TConsoleDebugDisplayInventory::TConsoleDebugDisplayInventory() // FUNCTION: SHH 
 
 
 
+void TConsoleDebugDisplaySleep::Tick(float elapsed) // STUB: SHH 0x1016a430
+{
+	if (IEngine()->Input()->DebugKeyState(DIK_LEFT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD4) == 1 ||
+		IEngine()->Input()->DebugKeyState(DIK_RIGHT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD6) == 1)
+		s_bShowAwake = !s_bShowAwake;
 
-
-
-
-
-
-
+}
 
 
 
@@ -10509,9 +10509,9 @@ TConsoleDebugDisplaySound::TSoundDebugCueElement::TSoundDebugCueElement(const St
 	m_bIsCue = true;
 }
 
-void TConsoleDebugDisplaySound::TSoundDebugCueElement::ProcessInput() // STUB: SHH 0x1018ab70 // TIF_Input::DebugKeyState (input.h) is not expanded here: its ?: return blocks VC8 inlining.
+void TConsoleDebugDisplaySound::TSoundDebugCueElement::ProcessInput() // STUB: SHH 0x1018ab70
 {
-	if (IStandard->base.pIF->Input()->DebugKeyState(DIK_SPACE) == 1 &&
+	if (IEngine()->Input()->DebugKeyState(DIK_SPACE) == 1 &&
 
 		m_pInstance)
 		m_pInstance->PreviewSound(m_pHierarchy->m_Name);
@@ -11274,7 +11274,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 // STUB: SHH 0x10168de0 ?DrawDebugInfo@TConsoleDebugDisplayDebugInfo@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10169090 ?DrawDebugInfo@TConsoleDebugDisplayStandard@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10169eb0 ?DrawDebugInfo@TConsoleDebugDisplaySleep@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x1016a430 ?Tick@TConsoleDebugDisplaySleep@@SAXM@Z // Needs the retail frame update and state changes.
+
 
 
 
