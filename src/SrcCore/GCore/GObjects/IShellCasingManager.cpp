@@ -1,5 +1,6 @@
-#include "IShellCasingManager.h"
 #include "InstanceManager.h"
+#include "StdGlobalResource.h"
+#include "IShellCasingManager.h"
 #include "GPhysicsData.h"
 #include "GOTypes.h"
 #include "GPhysicsInterface.h"
@@ -10,8 +11,7 @@
 #include "StdMem_Track.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 #include "GO.h"
-
-
+// include: c:\slayer\pc\slayer\stdglobal
 
 
 void TShellCasing::Init(int ndxInCasingsArray, TResource<TRndModel>& pModelTemplate, const TMatrix4& startMtx, const TVector& startLinVel, const TVector& startAngVel, float cylRadius, float cylHeight, float stopTime, float deathTime, float mass, float friction, float angularDamping, float linearDamping, const TString& sfxName, float minVelForSfx, float restitution) // FUNCTION: SHH 0x1023af60
@@ -244,7 +244,7 @@ void IShellCasingManager::CreateShellCasing(TResource<TRndModel>& pModelTemplate
 
 // STUB: SHH 0x1023bda0 ?SetWorldTransform@TRndDynamicRenderable@@QAEXABUTMatrix4@@ABUTVector@@@Z // Needs the retail render-transform caller or an explicit emitter.
 void TMatrix3::RetrieveScale(TVector* pDst) const { pDst->x = rx.Length(); pDst->y = ry.Length(); pDst->z = rz.Length(); } // STUB: SHH 0x1023c100 // TVector::Length is inline in StdMathVector.h:95; retail calls it out of line.
-// STUB: SHH 0x1023c340 ?Free@?$TResource@UTRndModel@@@@QAE_N_N@Z // Needs the casing resource teardown caller.
+// FUNCTION: SHH 0x1023c340 ?Free@?$TResource@UTRndModel@@@@QAE_N_N@Z
 template bool TResource<TRndModel>::Free(bool);
 // FUNCTION: SHH 0x1023c5e0 ?CreateInstance@?$TScriptDefTemplate@UIShellCasingManager@@@@UAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IShellCasingManager>::CreateInstance();

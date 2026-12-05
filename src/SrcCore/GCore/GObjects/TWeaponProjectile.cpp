@@ -1,9 +1,9 @@
-#include "TWeaponProjectile.h"
+#include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
+#include "StdGlobalResource.h"
+#include "TWeaponProjectile.h"
 #include "../../../Slayer/Engine/eGraphics/particles/FXStripSupport.h"
-#include "StdDynArray.hpp"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../../Slayer/Engine/eGraphics/material/RndTexture.h"
 #include "../../../Slayer/StdGlobal/StdGlobalMeshProperties.h"
 #include "../../GMesh/GMMesh.h"
@@ -13,7 +13,7 @@
 #include "ICharacter.h"
 #undef GetObject
 #include "GO.h"
-
+// include: c:\slayer\pc\slayer\stdglobal
 
 
 
@@ -2817,7 +2817,7 @@ template IInstance* TScriptDefTemplate<IBulletTracerStripFX>::CreateDefaultInsta
 
 #include "TFXStripTracer.h"
 
-// STUB: SHH 0x104cd7d0 ??C?$TResource@UTFXStripTracerTemplate@@@@QAEPAUTFXStripTracerTemplate@@XZ // The resource assertion resolves to a different header path.
+// FUNCTION: SHH 0x104cd7d0 ??C?$TResource@UTFXStripTracerTemplate@@@@QAEPAUTFXStripTracerTemplate@@XZ
 template TFXStripTracerTemplate* TResource<TFXStripTracerTemplate>::operator->();
 
 // FUNCTION: SHH 0x104cd240 ??1TProjectileTemplate@@QAE@XZ

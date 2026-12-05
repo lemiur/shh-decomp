@@ -1,8 +1,9 @@
+#include "StdDynArray.hpp"
+#include <Slayer\standard\TPropertySystem.h>
 #include "../../SrcCore/GCore/GObjects/BreakProperties.h"
 #include "TProperty.h"
 #include "StdRTTI.h"
 #include "../../SrcCore/GMesh/GMMeshSpec.h"
-#include "StdDynArray.hpp"
 #include "SHV_IBossBreakable.h"
 #include "../../SrcCore/GCore/GObjects/TargetFinder.h"
 #include "StdTimer.h"
@@ -17,8 +18,7 @@
 #include "StdMathBound.h"
 #include "StdAssert.h"
 #include "../../SrcCore/GCore/GObjects/ICharacter.h"
-
-
+// include: c:\slayer\PC
 
 
 
@@ -583,6 +583,6 @@ template ChunkSystem::TBreakController* TArray<ChunkSystem::TBreakController>::A
 // FUNCTION: SHH 0x10e27c40 ?GetTypeInfo@?$TScriptDefTemplate@UIBossBreakable@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10e27c70 ?CreateDefaultInstance@?$TScriptDefTemplate@UIBossBreakable@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10e27e10 ??_G?$TScriptDefTemplate@UIBossBreakable@@@@UAEPAXI@Z
-// STUB: SHH 0x10e262f0 ??$Prop_AddGrpList__@UTBreakController@ChunkSystem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTBreakController@ChunkSystem@@@@FG0H@Z // Every byte agrees; match still reports a referent difference.
+// FUNCTION: SHH 0x10e262f0 ??$Prop_AddGrpList__@UTBreakController@ChunkSystem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTBreakController@ChunkSystem@@@@FG0H@Z
 // FUNCTION: SHH 0x10e27110 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakController@ChunkSystem@@@@UTBreakController@ChunkSystem@@UTProperty_GroupInterface@@PAU23@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e27a00 ??$Move@PAUTBreakController@ChunkSystem@@PAU12@@opt@@YAXPAUTBreakController@ChunkSystem@@00@Z
