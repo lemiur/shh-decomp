@@ -1869,190 +1869,190 @@ void char_script_Alex::Melee_OfferAttacks() // FUNCTION: SHH 0x108c94c0
 
 
 
-void char_script_Alex::Melee_OfferFinishers() // STUB: SHH 0x108c9810
+void char_script_Alex::Melee_OfferFinishers() // FUNCTION: SHH 0x108c9810
 {
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
+
+	if (c.GetCharacterClass(c.stalkTarget) == 21 && c.Target_CurSequence_Named("Sepul_Upr_Finishable", c.stalkTarget))
+	{
+		c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Sepulcher_Finisher_Attempt, 0, 0, false, 8);
+		if (c.bHeavyAttack)
+		{
+			if (c.Hud_IsStrugglePromptActive())
+				c.Hud_UntriggerStrugglePrompt();
+
+			scripting::TScriptCharacter* pTargScriptChar = GetScriptCharacter(c.stalkTarget);
+			if (pTargScriptChar)
+			{
+				char_script_Sepulcher* pTargSepul = rtti_cast<char_script_Sepulcher>(pTargScriptChar);
+				if (pTargSepul)
+					c.SoundStop(pTargSepul->sfxSepulStunLoop);
+			}
+		}
+	}
+	else if (c.GetCharacterClass(c.stalkTarget) == 23 && (c.Target_CurSequence_Named("BloodBoss_Bi_Stunned", c.stalkTarget) || c.Target_CurSequence_Named("BloodBoss_Quad_Stunned", c.stalkTarget)))
+	{
+		if (c.bBipedCanPry)
+			c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Pipe_BiPry_Into_GA, 0, 0, false, 8);
+		else if (c.Target_CurSequence_Named("BloodBoss_Quad_Stunned", c.stalkTarget))
+			c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Pipe_QuadStunStab_GA, 0, 0, false, 8);
+	}
+	else if (c.GetCharacterClass(c.stalkTarget) == 25 && c.Target_CurSequence_Named("Amnion_BF_Stunned", c.stalkTarget))
+	{
+		c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_AmnionFinisherStart, 0, 0, false, 8);
+	}
+	else if (c.Item_IsWeaponInHand(2, -1))
+	{
+		if (c.Melee_IsMoveUnlocked(2, 4))
+		{
+			switch (c.GetCharacterClass(c.stalkTarget))
+			{
+			case 13: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Knife_Finish_Axehead_Attempt, 0, 10, false, 8); break;
+			case 12: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Knife_Finish_Feral_Attempt, 0, 10, false, 8); break;
+			case 17: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Knife_Finish_Needler_Attempt, 0, 10, false, 8);
+			case 19: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Knife_Finish_Siam_Attempt, 0, 10, false, 8);
+			case 18: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Knife_Finish_Nurse_Attempt, 0, 10, false, 8); break;
+			case 16: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Knife_Finish_Smog_Attempt, 0, 10, false, 8); break;
+			case 11: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Knife_Finish_Order_Attempt, 0, 10, false, 8); break;
+			case 5:
+				c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Knife_Finish_Order_Attempt, 0, 10, false, 8);
+				c.AI_Blend(c.bLightAttack, sq_idx_Alex_Knife_Finish_Order_Attempt, 0, 10, false, 8);
+				break;
+			}
+		}
+	}
+	else if (c.Item_IsWeaponInHand(4, -1))
+	{
+		if (c.Melee_IsMoveUnlocked(4, 4))
+		{
+			switch (c.GetCharacterClass(c.stalkTarget))
+			{
+			case 13: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Pipe_Finish_Axehead_Attempt, 0, 10, false, 8); break;
+			case 12: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Pipe_Finish_Feral_Attempt, 0, 10, false, 8); break;
+			case 17: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Pipe_Finish_Needler_Attempt, 0, 10, false, 8);
+			case 19: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Pipe_Finish_Siam_Attempt, 0, 10, false, 8);
+			case 18: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Pipe_Finish_Nurse_Attempt, 0, 10, false, 8); break;
+			case 16: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Pipe_Finish_Smog_Attempt, 0, 10, false, 8); break;
+			case 11: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Pipe_Finish_Order_Attempt, 0, 10, false, 8); break;
+			case 5:
+				c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Pipe_Finish_Order_Attempt, 0, 10, false, 8);
+				c.AI_Blend(c.bLightAttack, sq_idx_Alex_Pipe_Finish_Order_Attempt, 0, 10, false, 8);
+				break;
+			}
+		}
+	}
+	else if (c.Item_IsWeaponInHand(5, -1) || c.Item_IsWeaponInHand(7, -1))
+	{
+		if (c.Melee_IsMoveUnlocked(5, 4))
+		{
+			switch (c.GetCharacterClass(c.stalkTarget))
+			{
+			case 13: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Axe_Finish_Axehead_Attempt, 0, 10, false, 8); break;
+			case 12: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Axe_Finish_Feral_Attempt, 0, 10, false, 8); break;
+			case 17: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Axe_Finish_Needler_Attempt, 0, 10, false, 8);
+			case 19: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Axe_Finish_Siam_Attempt, 0, 10, false, 8);
+			case 18: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Axe_Finish_Nurse_Attempt, 0, 10, false, 8); break;
+			case 16: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Axe_Finish_Smog_Attempt, 0, 10, false, 8); break;
+			case 11: c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Axe_Finish_Order_Attempt, 0, 10, false, 8); break;
+			case 5:
+				c.AI_Blend(c.bHeavyAttack, sq_idx_Alex_Axe_Finish_Order_Attempt, 0, 10, false, 8);
+				c.AI_Blend(c.bLightAttack, sq_idx_Alex_Axe_Finish_Order_Attempt, 0, 10, false, 8);
+				break;
+			}
+		}
+	}
+	else if (c.Item_IsWeaponInHand(6, -1))
+	{
+		if (c.Melee_IsMoveUnlocked(6, 4))
+		{
+			switch (c.GetCharacterClass(c.stalkTarget))
+			{
+			case 5:
+				c.AI_Blend(c.bHeavyAttack, sq_idx_Saw_HeavyEnder_Attempt, 0, 10, false, 8);
+				c.AI_Blend(c.bLightAttack, sq_idx_Saw_HeavyEnder_Attempt, 0, 10, false, 8);
+				break;
+			}
+		}
+	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
