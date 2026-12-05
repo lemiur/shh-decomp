@@ -49,8 +49,8 @@ const char* g_strTriggerCommand[] = { "Pause Spawn Engines", "Resume Spawn Engin
 // GLOBAL: SHH 0x118e3d5c
 const char* g_strUnTriggerType[] = { "Destroy All and Reset \\ Restart", "Release All and Reset \\ Restart" };
 
-
-
+// Six state colours (0x60 bytes); their initial values are not recovered yet.
+extern TRGBA g_spawnDebugColors[];
 
 
 

@@ -588,5 +588,5 @@ extern TLogEngine* g_logErrorEngine;
 extern const char* g_strTriggerType[];
 extern const char* g_strEventType[];
 extern const char* g_strTriggerCommand[];
-extern TRGBA g_spawnDebugColors[]; // six state colours (0x60 bytes at 0x11a91bd8); the initial values are not recovered yet
+
 #endif
