@@ -1,5 +1,5 @@
-#include "../../Slayer/standard/TPropertySystem.h"
-
+// include: c:\slayer\PC
+#include <Slayer\standard\TPropertySystem.h>
 #include "INavMeshSwitch.h"
 #include "GObjects/InstanceManager.h"
 #include "GObjects/GO.h"
@@ -346,9 +346,9 @@ void INavMeshSwitch::TNavMeshSwitchEvent::Prop_Serialize(TScriptDef* pScriptDef)
 
 
 
-bool INavMeshSwitch::TNavMeshSwitchEvent::CacheFlagIndex(const INavMeshSwitch* pParentSwitch, const TArray<TIDString>& dFlags) // STUB: SHH 0x106c60a0 // The flag lookup locals and index comparison still differ.
+bool INavMeshSwitch::TNavMeshSwitchEvent::CacheFlagIndex(const INavMeshSwitch* pParentSwitch, const TArray<TIDString>& dFlags) // FUNCTION: SHH 0x106c60a0
 {
-	int nUnused = 0;
+	int nFlagIndex = 0; // original dead store kept by /Od; bytes require [ebp-0x10] = 0
 
 	if (m_flagName == idsEnabled)
 	{
@@ -358,7 +358,7 @@ bool INavMeshSwitch::TNavMeshSwitchEvent::CacheFlagIndex(const INavMeshSwitch* p
 	{
 		for (unsigned int i = 0; i < (unsigned int)dFlags.Length(); i++)
 		{
-			if (m_flagName == dFlags.At(i))
+			if (dFlags[i] == m_flagName)
 			{
 				m_nFlagIndex = i - 1;
 				break;
@@ -420,7 +420,7 @@ template void TArray<INavMeshSwitch::TNavMeshSwitchEvent>::OnHeapReset();
 template INavMeshSwitch::TNavMeshSwitchEvent& TArray<INavMeshSwitch::TNavMeshSwitchEvent>::At(int);
 // FUNCTION: SHH 0x106c6e10 ??$Destroy@PAUTNavMeshSwitchEvent@INavMeshSwitch@@@opt@@YAXPAUTNavMeshSwitchEvent@INavMeshSwitch@@0@Z
 template void opt::Destroy<INavMeshSwitch::TNavMeshSwitchEvent*>(INavMeshSwitch::TNavMeshSwitchEvent*, INavMeshSwitch::TNavMeshSwitchEvent*);
-// STUB: SHH 0x106c6ec0 ??$Prop_AddGrpList__@UTNavMeshSwitchEvent@INavMeshSwitch@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@FG0H@Z // The property template embeds a different include path.
+// FUNCTION: SHH 0x106c6ec0 ??$Prop_AddGrpList__@UTNavMeshSwitchEvent@INavMeshSwitch@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@FG0H@Z
 // FUNCTION: SHH 0x106c7220 ??1?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UAE@XZ
 template TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>::~TProperty_GroupList();
 // FUNCTION: SHH 0x106c7240 ??1TNavMeshSwitchEvent@INavMeshSwitch@@QAE@XZ
