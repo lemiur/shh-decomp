@@ -11,33 +11,33 @@ struct TRTTI;
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../SrcCore/GMesh/GMAttachment.h"
 #include "StdMathTrig.h"
+#include "GO.h"
+#include "CommandManager.h"
+#include "SHV_DialogueTreeSystem.h"
+#include "../../Slayer/Engine/eGraphics/MoviePlayer/RndPlaybackInterface.h"
+#include "SHV_IInvestigation.h"
+#include "IInteractiveMesh.h"
+#include "ICharacter.h"
+#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "../../SrcCore/GScriptCore/Scripting.h"
 
+namespace
+{
+	const unsigned char COMMAND_USE = 9;
+	const unsigned char COMMAND_CAMERA_X = 19;
+	const unsigned char COMMAND_CAMERA_Y = 20;
+	const unsigned char COMMAND_UI_LEFT = 38;
+	const unsigned char COMMAND_UI_RIGHT = 39;
+	const unsigned char COMMAND_UI_STICK_LEFT = 42;
+	const unsigned char COMMAND_UI_STICK_RIGHT = 43;
+	const unsigned char COMMAND_UI_BACK = 49;
+	const unsigned char COMMAND_UI_X = 54;
+	const unsigned char COMMAND_RIGHT_THUMBSTICK_BUTTON = 68;
+	const unsigned char COMMAND_MOUSE_LEFT_CLICK = 79;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// GLOBAL: SHH 0x118f9150
+static float s_mouseScrollScale = 25.0f; // PC-only: scales mouse panning of the zoomed map
 
 _UI::TUIMapScript::TUIMapScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10d99530
 	: TUISilentHillScript(pMasterScript), m_pCurrentMapScreenItem(0), m_bZoomedIn(false), m_bActive(false), m_bRenderedLastFrame(false)
@@ -69,209 +69,209 @@ bool _UI::TUIMapScript::Call(TIDString) // FUNCTION: SHH 0x10d99680
 }
 
 
-void _UI::TUIMapScript::Tick(float elapsed) // STUB: SHH 0x10d996e0
+void _UI::TUIMapScript::Tick(float elapsed) // FUNCTION: SHH 0x10d996e0
 {
-	// statement
+	unsigned char inputStream = static_cast<unsigned char>(GetSilentHillScriptInterface()->GetPlayerInputStream());
+
+	if (!IsActive())
+	{
+		if (!GetScriptInterface()->GetManager()->IsInputEnabled())
+			return;
 
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
+		if (static_cast<IDialogueTreeManager*>(IDialogueTreeManager::GetSingleton())->IsDialogueTreeActive())
+			return;
+
+		if (!TGO::GetButton(COMMAND_USE, inputStream, true))
+			return;
+
+		if (!GetSilentHillScriptInterface()->IsHUDActive())
+			return;
+
+		if (GetSilentHillScriptInterface()->QuickInventory_IsActive())
+			return;
+
+		if (GetSilentHillScriptInterface()->CombatWheel_IsActive())
+			return;
+
+		if (GetSilentHillScriptInterface()->StrugglePrompt_IsActive())
+			return;
+
+		if (IInvestigation::AnInvestigationIsActive() && !IInvestigation::IsCurrentInvestigationInviting())
+			return;
+
+		if (GetSilentHillScriptInterface()->Inspection_IsActive())
+			return;
+
+		if (TRndPlaybackInterface::GetFullscreenPlaybackInterface())
+			return;
+
+		if (IInteractiveMesh::IsPlayerInInteractiveMesh())
+			return;
+
+		ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+
+		if (!pPlayer)
+			return;
+
+		if (pPlayer->m_script->GetCurrentState()->GetScore() == 8)
+			return;
+
+		if (pPlayer->m_script->GetCurrentState()->GetScore() == 6)
+			return;
+
+		if (TGO::Cine_IsCutsceneRunning())
+			return;
+
+		if (TGO::IsGameFrozen())
+			return;
+
+		TString mapName;
+
+		TGO::Map_QueryName(mapName);
+
+
+		if (!StrICmp(mapName.GetBufPtr(), "m15_010_010")) return;
+		if (!StrICmp(mapName.GetBufPtr(), "M15_020")) return;
+		if (!StrICmp(mapName.GetBufPtr(), "m15_030_010")) return;
+		if (!StrICmp(mapName.GetBufPtr(), "M15_040")) return;
+		if (!StrICmp(mapName.GetBufPtr(), "m15_045_010")) return;
+		if (!StrICmp(mapName.GetBufPtr(), "M15_060")) return;
+		if (!StrICmp(mapName.GetBufPtr(), "m09_050B_Lake")) return;
+
+		Activate();
+		return;
+	}
+	bool bMouseClicked = false; if ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())) bMouseClicked = TGO::GetButton(COMMAND_MOUSE_LEFT_CLICK, inputStream, true);
+	if (TGO::GetButton(COMMAND_UI_BACK, inputStream, true))
+	{
+		if (GetSilentHillScriptInterface()->ObjectiveList_IsActive())
+		{ GetSilentHillScriptInterface()->ObjectiveList_Deactivate(); return; }
+		if ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && IsZoomedIn()) { ToggleZoomIn(); UpdateCurrentMap(); UpdateNavigationArrows(); return; }
+		Deactivate();
+
+		return;
+	}
+	if ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())) { if (bMouseClicked && m_pObjectivesHover && m_pObjectivesHover->IsHovering() && !GetSilentHillScriptInterface()->ObjectiveList_IsActive()) GetSilentHillScriptInterface()->ObjectiveList_Activate(); } else if (TGO::GetButton(COMMAND_UI_X, inputStream, true)) { if (GetSilentHillScriptInterface()->ObjectiveList_IsActive()) GetSilentHillScriptInterface()->ObjectiveList_Deactivate(); else GetSilentHillScriptInterface()->ObjectiveList_Activate(); return; }
+	if (GetSilentHillScriptInterface()->ObjectiveList_IsActive())
+		return;
+
+	if (TGO::GetButton(COMMAND_USE, inputStream, true))
+	{
+		Deactivate();
+		return;
+	}
+	if (m_pCurrentMapScreenItem && (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && bMouseClicked && m_pZoomHover && m_pZoomHover->IsHovering() && !IsZoomedIn()) { ToggleZoomIn(); UpdateCurrentMap(); UpdateNavigationArrows(); }
+	if (m_pCurrentMapScreenItem && TGO::GetButton(COMMAND_RIGHT_THUMBSTICK_BUTTON, inputStream, true))
+	{
+		ToggleZoomIn();
+		UpdateCurrentMap();
+		UpdateNavigationArrows();
+	}
+
+	if (IsZoomedIn())
+	{
+		TVector mapPosition;
+		m_pCurrentMapScreenItem->GetBasePosition(mapPosition);
+
+		float deltaX = 0.0f;
+		float deltaY = 0.0f;
+
+		float controlX = TGO::GetControl(COMMAND_CAMERA_X, inputStream);
+		float controlY = TGO::GetControl(COMMAND_CAMERA_Y, inputStream);
+		if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+		{
+			deltaX = elapsed * 1000.0f * controlX * s_mouseScrollScale;
+			deltaY = elapsed * 1200.0f * controlY * s_mouseScrollScale;
+		}
+		else
+		{
+			if (controlX < -0.25f || controlX > 0.25f)
+				deltaX = elapsed * 1000.0f * controlX;
+
+			if (controlY < -0.25f || controlY > 0.25f)
+				deltaY = elapsed * 1200.0f * controlY;
+		}
+		mapPosition.x -= deltaX;
+		mapPosition.y += deltaY;
+
+		mapPosition.x = MClamp(mapPosition.x, -160.0f, 1440.0f);
+		mapPosition.y = MClamp(mapPosition.y, -740.0f, 1460.0f);
+
+		m_pCurrentMapScreenItem->SetBasePosition(mapPosition);
+	}
+	else
+	{
+
+
+		m_countdownUntilNextInput -= elapsed;
+
+		if (m_countdownUntilNextInput > 0.0f)
+			return;
+
+		if (TGO::GetButton(COMMAND_UI_LEFT, inputStream, false) || TGO::GetControl(COMMAND_UI_STICK_LEFT, inputStream) < -0.5f || ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && bMouseClicked && m_pLeftArrowHover && m_pLeftArrowHover->IsHovering()))
+		{
+			m_countdownUntilNextInput = GetTimeCountdown();
+
+			if (DecrementCurrentIndex())
+			{
+				UpdateCurrentMap();
+				UpdateNoCurrentMapText();
+			}
+		}
+
+		if (TGO::GetButton(COMMAND_UI_RIGHT, inputStream, false) || TGO::GetControl(COMMAND_UI_STICK_RIGHT, inputStream) > 0.5f || ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && bMouseClicked && m_pRightArrowHover && m_pRightArrowHover->IsHovering()))
+		{
+			m_countdownUntilNextInput = GetTimeCountdown();
+
+			if (IncrementCurrentIndex())
+			{
+				UpdateCurrentMap();
+				UpdateNoCurrentMapText();
+			}
+		}
+	}
+
+	if (!m_pCurrentMapScreenItem)
+		return;
+
+
+	m_pCurrentMapScreenItem->UpdateMesh(0.0f);
+
+	UpdatePlayerArrow(elapsed);
+	UpdateNotationList(elapsed);
 }
 
-void _UI::TUIMapScript::Render() // STUB: SHH 0x10d9a500
+void _UI::TUIMapScript::Render() // FUNCTION: SHH 0x10d9a500
 {
-	// statement
+	if (!m_pCurrentMapScreenItem)
+	{
+		m_bRenderedLastFrame = false;
+		return;
+	}
 
-	// statement
+	if (!m_pCurrentMapScreenItem->IsLoaded())
+	{
 
+		m_bRenderedLastFrame = false;
+		return;
+	}
+	if (!m_bRenderedLastFrame)
+	{
+		m_bRenderedLastFrame = true;
+		return;
+	}
 
+	if (!m_pCurrentMapEntity)
+		return;
 
-	// statement
+	for (int i = 0; i < m_dNotationList.Length(); ++i)
+	{
+		if (!m_dNotationList[i]->Ghosted())
+			m_dNotationList[i]->GetMapNotation()->Render(m_pCurrentMapScreenItem->GetRenderAlpha());
+	}
 
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
+	if (m_pCurrentMapEntity == ICurrentMap::GetCurrentMap())
+		m_pCurrentMapEntity->GetPlayerArrow()->Render(m_pCurrentMapScreenItem->GetRenderAlpha());
 }
 
 
@@ -295,135 +295,135 @@ void _UI::TUIMapScript::ClearMapList() // FUNCTION: SHH 0x10d9a6b0
 	m_dMapList.Clear();
 }
 
-void _UI::TUIMapScript::SetupNotationList() // STUB: SHH 0x10d9a6d0
+void _UI::TUIMapScript::SetupNotationList() // FUNCTION: SHH 0x10d9a6d0
 {
-	// statement
+	if (!m_pCurrentMapEntity)
+		return;
 
+	TArray<IInstancePtr<IObject> > dNotationList;
+	m_pCurrentMapEntity->GetLinkedNotations(dNotationList);
 
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
+	for (int i = 0; i < dNotationList.Length(); ++i)
+	{
+		if (rtti_cast<IMapNotation>(dNotationList[i].GetPtr()))
+			m_dNotationList.Add(rtti_cast<IMapNotation>(dNotationList[i].GetPtr()));
+	}
 }
 
-void _UI::TUIMapScript::SetupMapList() // STUB: SHH 0x10d9a7d0
+void _UI::TUIMapScript::SetupMapList() // FUNCTION: SHH 0x10d9a7d0
 {
-	// statement
-	// statement
+	TArray<TSilentHillMap> dMapList;
+	static_cast<ISilentHillMapManager*>(ISilentHillMapManager::GetSingleton())->GetDatabase()->GetMapList(dMapList);
 
-	// statement
+	for (int i = 0; i < dMapList.Length(); ++i)
+	{
+		if (dMapList[i].GetMapState() == MapState_Locked)
+			continue;
 
-	// statement
-
-
-	// statement
-
+		m_dMapList.Add(dMapList[i]);
+	}
 }
 
-void _UI::TUIMapScript::Activate() // STUB: SHH 0x10d9a890
+void _UI::TUIMapScript::Activate() // FUNCTION: SHH 0x10d9a890
 {
-	// statement
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("SwitchToMapScreen"));
 
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
+	if (pController)
+		pController->Trigger(0);
 
 
 
-	// statement
 
-	// statement
-	// statement
+	m_bActive = true;
 
-
-	// statement
-
-	// statement
+	m_bZoomedIn = false;
 
 
-	// statement
-	// statement
-	// statement
-	// statement
+	ClearMapList();
+
+	SetupMapList();
+	m_currentIndex = 0;
+	m_countdownUntilNextInput = 0.0f;
+	ICurrentMap* pCurrentMap = ICurrentMap::GetCurrentMap();
+	if (pCurrentMap)
+	{
+		for (int i = 0; i < m_dMapList.Length(); ++i)
+			if (m_dMapList[i].GetMapName() == pCurrentMap->GetMapName())
+				m_currentIndex = i;
+	}
+	else if (m_dMapList.Length() > 0)
+	{
+		m_currentIndex = -1;
+	}
+
+	UpdateNavigationArrows();
+	UpdateNoMapsText();
+	UpdateNoCurrentMapText();
+	UpdateCurrentMap();
+	m_pLeftArrowHover = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetController("HoverController_LeftArrow")); m_pRightArrowHover = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetController("HoverController_RightArrow")); m_pObjectivesHover = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetController("ObjectivesHover")); m_pZoomHover = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetController("ZoomHover")); unsigned char inputStream = static_cast<unsigned char>(GetSilentHillScriptInterface()->GetPlayerInputStream()); static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(inputStream, COMMAND_UI_STICK_LEFT, true); static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(inputStream, COMMAND_UI_STICK_RIGHT, true);
+}
+void _UI::TUIMapScript::Deactivate() // FUNCTION: SHH 0x10d9ae10
+{
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetController("SwitchToHUD"));
+
+	if (pController)
+		pController->Trigger(0);
+
+	if (GetSilentHillScriptInterface()->ObjectiveList_IsActive())
+		GetSilentHillScriptInterface()->ObjectiveList_Deactivate();
+
+
+
+	m_bActive = false;
+	if (m_pCurrentMapScreenItem)
+		m_pCurrentMapScreenItem->SetVisible(false);
+	m_pCurrentMapScreenItem = NULL;
 }
 
-void _UI::TUIMapScript::Deactivate() // STUB: SHH 0x10d9ae10
+void _UI::TUIMapScript::UpdateNoMapsText() // FUNCTION: SHH 0x10d9af10
 {
-	// statement
+	TUITextScreenItem* pTextScreenItem = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetScreenItem("NoMapsText"));
 
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
+	if (pTextScreenItem)
+	{
+		if (m_dMapList.Length() <= 0)
+			pTextScreenItem->SetVisible(true);
+		else
+			pTextScreenItem->SetVisible(false);
+	}
 }
 
-void _UI::TUIMapScript::UpdateNoMapsText() // STUB: SHH 0x10d9af10
+void _UI::TUIMapScript::UpdateNoCurrentMapText() // FUNCTION: SHH 0x10d9afe0
 {
-	// statement
+	TUITextScreenItem* pTextScreenItem = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetScreenItem("NoCurrentMapText"));
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
+	if (pTextScreenItem)
+	{
+		if (m_currentIndex == -1)
+			pTextScreenItem->SetVisible(true);
+		else
+			pTextScreenItem->SetVisible(false);
+	}
 }
 
-void _UI::TUIMapScript::UpdateNoCurrentMapText() // STUB: SHH 0x10d9afe0
+void _UI::TUIMapScript::UpdateNavigationArrows() // FUNCTION: SHH 0x10d9b0b0
 {
-	// statement
+	TUIScreenItem* pLeftArrow = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetScreenItem("Map_LeftArrow"));
+	TUIScreenItem* pRightArrow = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetScreenItem("Map_RightArrow"));
 
-	// statement
+	if (!pLeftArrow || !pRightArrow)
+		return;
 
-	// statement
-	// statement
-
-	// statement
-
-}
-
-void _UI::TUIMapScript::UpdateNavigationArrows() // STUB: SHH 0x10d9b0b0
-{
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-
+	if (m_dMapList.Length() > 1 && !IsZoomedIn())
+	{
+		pLeftArrow->SetVisible(true);
+		pRightArrow->SetVisible(true);
+	}
+	else
+	{
+		pLeftArrow->SetVisible(false);
+		pRightArrow->SetVisible(false);
+	}
 }
 
 void _UI::TUIMapScript::ToggleZoomIn() // FUNCTION: SHH 0x10d9b220
@@ -434,75 +434,75 @@ void _UI::TUIMapScript::ToggleZoomIn() // FUNCTION: SHH 0x10d9b220
 		if (m_bZoomedIn) IUIManager::Instance()->DisableCursor(); else IUIManager::Instance()->EnableCursor();
 }
 
-ICurrentMap* _UI::TUIMapScript::FindMapInLevel(const TIDString& mapName) // STUB: SHH 0x10d9b2a0
+ICurrentMap* _UI::TUIMapScript::FindMapInLevel(const TIDString& mapName) // FUNCTION: SHH 0x10d9b2a0
 {
-	// statement
-	// statement
+	TArray<IObject *> dObjectList;
+	TGO::List_GetNearObject(dObjectList, TProximity(), ICurrentMap::GetClassScriptDef(), true, (unsigned int)-1, false);
 
-	// statement
+	for (int i = 0; i < dObjectList.Length(); ++i)
+	{
+		ICurrentMap* pCurrentMap = rtti_cast<ICurrentMap>(dObjectList[i]);
 
-	// statement
+		if (pCurrentMap)
+		{
+			if (pCurrentMap->GetMapName() == mapName)
+				return pCurrentMap;
+		}
+	}
 
-	// statement
-
-	// statement
-	// statement
-
-
-
-	return 0;
+	return NULL;
 }
 
-void _UI::TUIMapScript::UpdateCurrentMap() // STUB: SHH 0x10d9b480
+void _UI::TUIMapScript::UpdateCurrentMap() // FUNCTION: SHH 0x10d9b480
 {
-	// statement
-	// statement
+	if (m_pCurrentMapScreenItem)
+		m_pCurrentMapScreenItem->SetVisible(false);
 
-	// statement
+	if (m_dMapList.Length() <= 0)
+		return;
 
+	if (m_currentIndex < 0)
+		return;
 
-	// statement
+	TIDString mapName = m_dMapList[m_currentIndex].GetMapName();
 
+	m_pCurrentMapScreenItem = rtti_cast<TUIMeshScreenItem>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetScreenItem(mapName));
+	m_pCurrentMapEntity = FindMapInLevel(mapName);
 
-	// statement
+	if (!m_pCurrentMapScreenItem)
+		return;
 
-	// statement
-	// statement
+	m_pCurrentMapScreenItem->SetVisible(true);
 
-	// statement
-	// statement
+	ClearNotationList();
 
-	// statement
+	SetupNotationList();
 
-	// statement
+	UpdateNotationList(0.0f);
+	UpdatePlayerArrow(0.0f);
 
-	// statement
+	TUIControllerStreamGroup* pStreamGroup = m_pCurrentMapScreenItem->GetStreamGroup();
 
-	// statement
-	// statement
+	if (pStreamGroup)
+		pStreamGroup->Trigger(0);
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
+	if (IsZoomedIn())
+		m_pCurrentMapScreenItem->SetBaseZCoordinate(m_dMapList[m_currentIndex].GetZoomMapDepth());
+	else
+	{
+		m_pCurrentMapScreenItem->SetBaseXCoordinate(640.0f);
 
 
+		if (m_pCurrentMapScreenItem->GetName() == TIDStringLiteral("M10B_Town_Map"))
+			m_pCurrentMapScreenItem->SetBaseYCoordinate(225.0f);
+		else
+			m_pCurrentMapScreenItem->SetBaseYCoordinate(360.0f);
 
-	// statement
+		m_pCurrentMapScreenItem->SetBaseZCoordinate(m_dMapList[m_currentIndex].GetNormalMapDepth());
+	}
+
+
+	m_pCurrentMapScreenItem->UpdateMesh(0.0f);
 }
 
 TGMAttachment* _UI::TUIMapScript::GetUpperLeftCorner() const // FUNCTION: SHH 0x10d9b850
@@ -549,60 +549,60 @@ float _UI::TUIMapScript::GetMapHeight() const // FUNCTION: SHH 0x10d9bad0
 	return MathAbs(upperLeft.y - lowerRight.y);
 }
 
-void _UI::TUIMapScript::UpdatePlayerArrow(float elapsed) // STUB: SHH 0x10d9bc30
+void _UI::TUIMapScript::UpdatePlayerArrow(float elapsed) // FUNCTION: SHH 0x10d9bc30
 {
-	// statement
+	if (m_pCurrentMapEntity != ICurrentMap::GetCurrentMap())
+		return;
+
+	TVector worldSpacePosition;
+	float rotation;
+
+	if (!GetObjectPosition(TGO::GetPlayer(), worldSpacePosition))
+		return;
+
+	if (!GetObjectRotation(TGO::GetPlayer(), TVector(0.0f, 0.0f, -1.0f), rotation))
+		return;
 
 
 
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
+	worldSpacePosition.z -= 0.01f;
+	m_pCurrentMapEntity->GetPlayerArrow()->SetRenderPosition(worldSpacePosition);
+	m_pCurrentMapEntity->GetPlayerArrow()->SetRotation(rotation);
+	m_pCurrentMapEntity->GetPlayerArrow()->Tick(elapsed);
 }
 
-bool _UI::TUIMapScript::GetObjectPosition(IInstancePtr<IObject>, TVector&) // STUB: SHH 0x10d9be20
+bool _UI::TUIMapScript::GetObjectPosition(IInstancePtr<IObject> pObject, TVector& position) // FUNCTION: SHH 0x10d9be20
 {
-	// statement
-	// statement
+	if (!m_pCurrentMapEntity)
+		return false;
 
-	// statement
-	// statement
+	if (!GetUpperLeftCorner())
+		return false;
 
-	// statement
-	// statement
+	if (!GetLowerRightCorner())
+		return false;
 
+	TVector2 ratio;
+	m_pCurrentMapEntity->GetObjectRatio(pObject, ratio);
 
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-	return false;
+	float mapWidth = GetMapWidth();
+	float mapHeight = GetMapHeight();
+	TVector upperLeft = GetUpperLeftCorner()->GetWorld().GetTranslation();
+	float scaledWidth = mapWidth * (1.0f / GetUpperLeftCorner()->GetScale());
+	float scaledHeight = mapHeight * (1.0f / GetUpperLeftCorner()->GetScale());
+	if (IsMapHorizontal())
+	{
+		upperLeft.x += (scaledWidth - mapWidth) * 0.5f; upperLeft.y += (scaledHeight - mapHeight) * 0.5f;
+		position.x = upperLeft.x - scaledWidth * ratio.y; position.y = upperLeft.y - scaledHeight * ratio.x;
+		position.z = upperLeft.z - 0.01f;
+	}
+	else
+	{
+		upperLeft.x -= (scaledWidth - mapWidth) * 0.5f; upperLeft.y += (scaledHeight - mapHeight) * 0.5f;
+		position.x = upperLeft.x + scaledWidth * ratio.x; position.y = upperLeft.y - scaledHeight * ratio.y;
+		position.z = upperLeft.z - 0.01f;
+	}
+	return true;
 }
 
 bool _UI::TUIMapScript::GetObjectRotation(IInstancePtr<IObject> pObject, const TVector& initialOrientation, float& rotation) // FUNCTION: SHH 0x10d9c200
@@ -620,71 +620,71 @@ bool _UI::TUIMapScript::GetObjectRotation(IInstancePtr<IObject> pObject, const T
 	return true;
 }
 
-bool _UI::TUIMapScript::IncrementCurrentIndex() // STUB: SHH 0x10d9c2b0
+bool _UI::TUIMapScript::IncrementCurrentIndex() // FUNCTION: SHH 0x10d9c2b0
 {
-	// statement
-	// statement
+	if (m_dMapList.Length() <= 1)
+		return false;
 
-	// statement
-	// statement
+	if (m_pCurrentMapScreenItem && !m_pCurrentMapScreenItem->IsLoaded())
+		return false;
 
-	// statement
-	// statement
+	if (!m_bRenderedLastFrame && m_currentIndex != -1)
+		return false;
 
-	// statement
+	++m_currentIndex;
 
-	// statement
-	// statement
+	if (m_currentIndex == m_dMapList.Length())
+		m_currentIndex = 0;
 
-	// statement
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetController("IncrementMap"));
 
-	// statement
-	// statement
+	if (pController)
+		pController->Trigger(0);
 
-	return false;
+	return true;
 }
 
-bool _UI::TUIMapScript::DecrementCurrentIndex() // STUB: SHH 0x10d9c3f0
+bool _UI::TUIMapScript::DecrementCurrentIndex() // FUNCTION: SHH 0x10d9c3f0
 {
-	// statement
-	// statement
+	if (m_dMapList.Length() <= 1)
+		return false;
 
-	// statement
-	// statement
+	if (m_pCurrentMapScreenItem && !m_pCurrentMapScreenItem->IsLoaded())
+		return false;
 
-	// statement
-	// statement
+	if (!m_bRenderedLastFrame && m_currentIndex != -1)
+		return false;
 
-	// statement
+	--m_currentIndex;
 
-	// statement
-	// statement
+	if (m_currentIndex < 0)
+		m_currentIndex = m_dMapList.Length() - 1;
 
-	// statement
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetController("DecrementMap"));
 
-	// statement
-	// statement
+	if (pController)
+		pController->Trigger(0);
 
-	return false;
+	return true;
 }
 
-void _UI::TUIMapScript::UpdateNotationList(float elapsed) // STUB: SHH 0x10d9c530
+void _UI::TUIMapScript::UpdateNotationList(float elapsed) // FUNCTION: SHH 0x10d9c530
 {
-	// statement
+	for (int i = 0; i < m_dNotationList.Length(); ++i)
+	{
+		TVector worldSpacePosition;
+		float rotation;
 
+		if (!GetObjectPosition(m_dNotationList[i], worldSpacePosition))
+			continue;
 
+		if (!GetObjectRotation(m_dNotationList[i], TVector(0.0f, 0.0f, -1.0f), rotation))
+			continue;
 
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
+		m_dNotationList[i]->GetMapNotation()->SetRenderPosition(worldSpacePosition);
+		m_dNotationList[i]->GetMapNotation()->SetRotation(rotation);
+		m_dNotationList[i]->GetMapNotation()->Tick(elapsed);
+	}
 }
 
 float _UI::TUIMapScript::GetTimeCountdown() const // FUNCTION: SHH 0x10d9c7e0

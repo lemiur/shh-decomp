@@ -42,8 +42,8 @@ struct TMapNotation {
 	virtual void Init() {} // FUNCTION: SHH 0x10d79b80
 	virtual void Tick(float elapsed) {} // FUNCTION: SHH 0x10d79b90
 	virtual void Render(float) = 0;
-	void SetRenderPosition(const TVector& renderPosition);
-	void SetRotation(float rotation);
+	void SetRenderPosition(const TVector& renderPosition) { m_renderPosition = renderPosition; }
+	void SetRotation(float rotation) { m_zRotation = rotation; }
 	void SetScale(float scale);
 protected:
 	TVector m_renderPosition; /* +0x010 */

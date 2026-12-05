@@ -1095,6 +1095,7 @@ struct TUICursorHoverController : public TUIControllerScreenItemModifier
 	virtual void Untrigger();
 	virtual void InitInLevel();
 	virtual void Tick(float elapsed);
+	bool IsHovering() const { return m_bHovering; }
 private:
 	TUIScreenItem* m_pScreenItem;
 	TIDString m_enterTrigger;
