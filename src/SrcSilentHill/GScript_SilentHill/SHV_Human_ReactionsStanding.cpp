@@ -2,9 +2,9 @@
 #include "SHV_HumanCharacter.h"
 #include "AutoGenCharSeq.h"
 #include "SHV_SequenceCategories.h"
-
-
-
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
 
 
 
@@ -255,14 +255,14 @@ SCRIPT_SEQUENCE_INIT(seq_Human_Cough_React) // FUNCTION: SHH 0x10bb0050
 
 SCRIPT_SEQUENCE_EVENTS(seq_Human_Cough_React) // FUNCTION: SHH 0x10bb00a0
 	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_React, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb0370
-	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_React, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bb0390 // seqgen: functor statement
-
-
-
-
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_React, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.tTicksSpentInSeq = 0;
+		c.rHumanGrapplePowerPool = 0.0f;
+		c.rEnemyGrapplePower = 0.0f;
+		c.tImmuneToSmogProj = 9999;
+		c.tTicksUntilSmogPwrCountsDown = 0;
+		if (c.Player_Controlled() && c.GetID() == c.GetPlayerID())
+			c.Hud_TriggerStrugglePrompt((static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) ? 6 : 0x4f);) // FUNCTION: SHH 0x10bb0390
 	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_React, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) { c.Hud_UntriggerStrugglePrompt(); } c.tBlockTappedRecently = 15; c.tImmuneToSmogProj = 200;) // FUNCTION: SHH 0x10bb0480
 
 
@@ -284,17 +284,17 @@ SCRIPT_SEQUENCE_EVENTS(seq_Human_Cough_React) // FUNCTION: SHH 0x10bb00a0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_React, char_script_Human, TFrameRangeCondition condition(116, 150, -1), ) // FUNCTION: SHH 0x10bb0770
-SCRIPT_SEQUENCE_TICK(seq_Human_Cough_React, char_script_Human) // STUB: SHH 0x10bb0790 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Human_Cough_React, char_script_Human) // FUNCTION: SHH 0x10bb0790
+	c.tTicksSpentInSeq++;
+	if (c.gbCommand_WasOn((static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) ? 6 : 0x4f, 0, 0, 2))
+		c.rHumanGrapplePowerPool += 1.0f;
+	int iAnimTick = c.Anim_GetTick(0);
+	if (c.rHumanGrapplePowerPool <= 5.0 && ((iAnimTick >= 25 && iAnimTick < 48) || (iAnimTick >= 115 && iAnimTick < 136)))
+		c.Anim_SetSpeed(c.rHumanGrapplePowerPool * 0.3f + 0.3f, 0);
+	else
+		c.Anim_SetSpeed(1.2f, 0);
+	if (!(c.Health_GetPoints() > 0.0f))
+		c.BlendFromCommittedState(-1, -1);
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_Cough_React)
 
 
@@ -312,14 +312,14 @@ SCRIPT_SEQUENCE_INIT(seq_Human_Cough_Short) // FUNCTION: SHH 0x10bb0940
 
 SCRIPT_SEQUENCE_EVENTS(seq_Human_Cough_Short) // FUNCTION: SHH 0x10bb0990
 	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_Short, char_script_Human, TDummyCondition condition, ) // FUNCTION: SHH 0x10bb0b10
-	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_Short, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bb0b30 // seqgen: functor statement
-
-
-
-
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_Short, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		c.tTicksSpentInSeq = 0;
+		c.rHumanGrapplePowerPool = 0.0f;
+		c.rEnemyGrapplePower = 0.0f;
+		c.tImmuneToSmogProj = 9999;
+		c.tTicksUntilSmogPwrCountsDown = 0;
+		if (c.Player_Controlled() && c.GetID() == c.GetPlayerID())
+			c.Hud_TriggerStrugglePrompt((static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) ? 6 : 0x4f);) // FUNCTION: SHH 0x10bb0b30
 	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_Short, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), if (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) { c.Hud_UntriggerStrugglePrompt(); } c.tBlockTappedRecently = 15; c.tImmuneToSmogProj = 200;) // FUNCTION: SHH 0x10bb0c20
 
 
@@ -333,17 +333,17 @@ SCRIPT_SEQUENCE_EVENTS(seq_Human_Cough_Short) // FUNCTION: SHH 0x10bb0990
 	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_Short, char_script_Human, TFrameRangeCondition condition(20, 20, 0), c.FX_SpawnTransient(c.fxSawEngineSmoke, TIDStringLiteral("IDS_FX_HUMAN_COUGH")); c.FX_AttachBone(c.fxSawEngineSmoke, TIDStringLiteral("tongue"), true, 0); c.FX_SendEvent(c.fxSawEngineSmoke, PEM_TRIGGER);) // FUNCTION: SHH 0x10bb0ce0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Human_Cough_Short, char_script_Human, TFrameRangeCondition condition(21, 80, -1), ) // FUNCTION: SHH 0x10bb0dc0
-SCRIPT_SEQUENCE_TICK(seq_Human_Cough_Short, char_script_Human) // STUB: SHH 0x10bb0de0 // seqgen: tick unexpected prologue
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Human_Cough_Short, char_script_Human) // FUNCTION: SHH 0x10bb0de0
+	c.tTicksSpentInSeq++;
+	if (c.gbCommand_WasOn((static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) ? 6 : 0x4f, 0, 0, 2))
+		c.rHumanGrapplePowerPool += 1.0f;
+	int iAnimTick = c.Anim_GetTick(0);
+	if (c.rHumanGrapplePowerPool <= 5.0 && (iAnimTick >= 25 && iAnimTick < 48))
+		c.Anim_SetSpeed(c.rHumanGrapplePowerPool * 0.3f + 0.3f, 0);
+	else
+		c.Anim_SetSpeed(1.2f, 0);
+	if (!(c.Health_GetPoints() > 0.0f))
+		c.BlendFromCommittedState(-1, -1);
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_Cough_Short)
 
 
