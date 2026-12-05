@@ -309,5 +309,10 @@ inline TXMLBoneGroupSkeletonData& TBoneGroupManager::GetBoneGroupSkeletonData(in
 	return m_dBoneGroupSkeletonData.At(skeletonData);
 }
 
+inline TBoneGroupInstance* TBoneGroupManager::GetBoneGroupInstance(const int& boneGroup) // FUNCTION: SHH 0x10faf220
+{
+	ASSERTMSG(((Slong)boneGroup<m_dBoneGroupInstances.Length() && (Slong)boneGroup >= 0), TString("INVALID BONE HANDLE"));
+	return m_dBoneGroupInstances[boneGroup];
+}
 
 #endif
