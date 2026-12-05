@@ -20,12 +20,12 @@
 #include "ICutscene.h"
 INSTANCE_IMPLEMENT(ICinematicsManager, IEntity) // FUNCTION: SHH 0x10758910 // FUNCTION: SHH 0x10758920 // FUNCTION: SHH 0x10758930 // FUNCTION: SHH 0x10758940 // FUNCTION: SHH 0x10758950
 
-ICinematicsManager::ICinematicsManager() // STUB: SHH 0x10758990 // The constructor still differs in the sorted-array initialization or unwind referents.
+ICinematicsManager::ICinematicsManager() // FUNCTION: SHH 0x10758990
 {
 	managerFlags |= MANAGERFLAG_SINGLETON | MANAGERFLAG_UNK8;
 	m_bPaused = false;
 	m_nFadeState = FS_None;
-	m_fCurrentCutsceneElapsed = 0.0f;
+	m_fCurrentCutsceneElapsed = -1.0f;
 	m_bSkipCommandOnLastTick = false;
 	m_holdFadeTicks = 0;
 	m_fFadeTimeLeft = 0.0f;
@@ -112,7 +112,7 @@ unsigned char ICinematicsManager::GetSkipCommand() // FUNCTION: SHH 0x10758d60
 	enum { SKIP_CUTSCENE = 0x45 };
 	return SKIP_CUTSCENE;
 }
-void ICinematicsManager::Tick(const TGTickParams& params) // STUB: SHH 0x10758d70 // Code matches; retail allocates the TColor(TRGBA(0, 0, 0, 0)) temporaries below every other temporary (as in TFullScreenFade::Reset).
+void ICinematicsManager::Tick(const TGTickParams& params) // STUB: SHH 0x10758d70
 {
 	for (int ii = 0; ii < m_dEvent.Length(); ii++)
 	{
@@ -148,7 +148,7 @@ void ICinematicsManager::Tick(const TGTickParams& params) // STUB: SHH 0x10758d7
 					else
 					{
 						m_fadeTime = 0.0f;
-						m_fadeColor = TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f));
+						m_fadeColor = TRGBA::Black();
 						m_fadeColor.a = 1.0f;
 						ICutscene::SkipCutscene();
 						TGO::Interface_DialogueEngine()->SkipDialog(false);
@@ -168,7 +168,7 @@ void ICinematicsManager::Tick(const TGTickParams& params) // STUB: SHH 0x10758d7
 				m_nFadeState = FS_Out;
 				m_fadeTime = 0.5f;
 				m_fFadeTimeLeft = 0.5f;
-				m_fadeColor = TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f));
+				m_fadeColor = TRGBA::Black();
 				m_holdFadeTicks = 0;
 
 				ICutscene* pCutscene = ICutscene::GetCurrent();
@@ -512,15 +512,15 @@ void TFullScreenFade::SetUpFade(float fadeTime, const TRGBA& fadeToColor) // FUN
 }
 
 
-void TFullScreenFade::Reset() // STUB: SHH 0x1075a3c0 // The transparent color assignment still differs in the temporary layout.
+void TFullScreenFade::Reset() // FUNCTION: SHH 0x1075a3c0
 {
 	m_time = 0.0f;
 	m_fadeTime = 0.0f;
-	m_fadeFromColor = TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f));
-	m_fadeToColor = TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f));
+	m_fadeFromColor = TRGBA::Black();
+	m_fadeToColor = TRGBA::Black();
 }
 
-// STUB: SHH 0x1075abb0 ??0TFullScreenFade@@QAE@XZ // The transparent color conversion still differs in the temporary layout.
+// FUNCTION: SHH 0x1075abb0 ??0TFullScreenFade@@QAE@XZ
 // FUNCTION: SHH 0x1075acb0 ?GetTypeInfo@ICinematicsManager@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1075ace0 ?IsTypeOf@ICinematicsManager@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x1075ad70 ?GetParentTypeInfo@ICinematicsManager@@UBE?AUTTypeInfoPrim@@XZ

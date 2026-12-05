@@ -51,8 +51,8 @@ protected:
 	float m_time;
 public:
 	TFullScreenFade()
-		: m_fadeToColor(TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f))), m_fadeTime(0.0f),
-		  m_fadeFromColor(TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f))), m_time(0.0f)
+		: m_fadeToColor(TRGBA::Black()), m_fadeTime(0.0f),
+		  m_fadeFromColor(TRGBA::Black()), m_time(0.0f)
 	{}
 	void Tick(float elapsed);
 	void SetUpFade(float fadeTime, const TRGBA& fadeToColor);
