@@ -147,16 +147,16 @@ struct hkpRootCdBodyPair
 	unsigned int m_shapeKeyB;
 };
 
-template <class T, int N>
-class hkInplaceArray : public hkArray<T>
-{
-public:
-	hkInplaceArray()
-		: hkArray<T>(m_storage, 0, N)
-	{
-	}
-	T m_storage[N];
-};
+
+
+
+
+
+
+
+
+
+
 
 class hkpCdBodyPairCollector
 {
