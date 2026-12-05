@@ -118,7 +118,7 @@ float TAITools::GetElapsedTime() // FUNCTION: SHH 0x10612130
 
 	return 0.0f;
 }
-float TAITools::GetLastDelta() // STUB: SHH 0x10612160
+float TAITools::GetLastDelta() // FUNCTION: SHH 0x10612160
 {
 
 

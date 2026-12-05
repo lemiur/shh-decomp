@@ -1080,7 +1080,7 @@ TString TAttackTable::GetTableName()
 // TAttackTable* TAttackTable::LoadTable(const TString& fullPath)
 
 
-// STUB: SHH 0x106f97c0
+// FUNCTION: SHH 0x106f97c0
 // blocked: TAttackInfo::Clear 92.8% (488/488 bytes)
 void TAttackInfo::Clear()
 {
