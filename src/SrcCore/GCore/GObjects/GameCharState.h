@@ -137,8 +137,8 @@ struct TCharState
 	TMatrix4& GetPreviewMatrix();
 	bool GetForcedVelocityDir(TVector& output, const TVector& attackZAxis, const TVector& incomingVelocity);
 	void SetForcedVelocityDir(float x, float y, float z);
-	int NumHomingBones() const;
-	TArray<short>& GetHomingBones();
+	int NumHomingBones() const { return m_homingBones.Length(); }
+	TArray<short>& GetHomingBones() { return m_homingBones; }
 	void AddHomingBone(short boneIdx) { m_homingBones.Add(boneIdx); }
 	TArray<TString> dClassification; /* +0x000 */
 	int m_iForceTweenTime; /* +0x020 */
