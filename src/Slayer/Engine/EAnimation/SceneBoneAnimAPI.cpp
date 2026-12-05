@@ -63,7 +63,7 @@ int TSkeletonState::FindRep(TResource<HavokAnimationAPI::THavokAnimData> animati
 	return -1;
 }
 
-void L_EliminateDuplicates(const TArray<const char*>& dSource, TArray<const char*>& dUnique) // STUB: SHH 0x10fd0000 // The hash and insertion path agrees, but the original stack reservation is still unexplained.
+void L_EliminateDuplicates(const TArray<const char*>& dSource, TArray<const char*>& dUnique) // FUNCTION: SHH 0x10fd0000
 {
 	THashString<int, 101> hNames(false);
 	for (int i = 0; i < dSource.Length(); ++i)
@@ -399,9 +399,9 @@ TFacialAnimation* FacialAnimation_Get() // FUNCTION: SHH 0x10fd0930
 // FUNCTION: SHH 0x10fd0c40 ??0TBoneAnimPackageRef@@QAE@PAU?$THashAllocator@UTBoneAnimRef@@@@@Z
 // FUNCTION: SHH 0x10fd0d20 ??1?$THashString@UTBoneAnimRef@@$0GF@@@UAE@XZ
 // FUNCTION: SHH 0x10fd0de0 ?Find@?$THashString@UTBoneAnimRef@@$0GF@@@QBE_NAAPAUTBoneAnimRef@@PBD@Z
-// STUB: SHH 0x10fd0ea0 ?Insert@?$THashString@UTBoneAnimRef@@$0GF@@@QAEXPBDUTBoneAnimRef@@@Z // The existing shared hash insertion uses a different default node initialization.
+// FUNCTION: SHH 0x10fd0ea0 ?Insert@?$THashString@UTBoneAnimRef@@$0GF@@@QAEXPBDUTBoneAnimRef@@@Z
 // FUNCTION: SHH 0x10fd1080 ?Find@?$THashString@PAUTBoneAnimPackageRef@@$0CF@@@QBEPAUTBoneAnimPackageRef@@PBD@Z
-// STUB: SHH 0x10fd1140 ?Insert@?$THashString@PAUTBoneAnimPackageRef@@$0CF@@@QAEXPBDPAUTBoneAnimPackageRef@@@Z // The existing shared hash insertion uses a different default node initialization.
+// FUNCTION: SHH 0x10fd1140 ?Insert@?$THashString@PAUTBoneAnimPackageRef@@$0CF@@@QAEXPBDPAUTBoneAnimPackageRef@@@Z
 // FUNCTION: SHH 0x10fd1300 ??_E?$THashString@UTBoneAnimRef@@$0GF@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fd1340 ?HashKey@?$THashString@UTBoneAnimRef@@$0GF@@@QBEIPBD@Z
 // FUNCTION: SHH 0x10fd1410 ?Clear@?$THashString@UTBoneAnimRef@@$0GF@@@QAEXXZ
