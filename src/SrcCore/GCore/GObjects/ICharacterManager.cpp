@@ -477,19 +477,19 @@ TPostSpawnSettings::TPostSpawnSettings() // STUB: SHH 0x10262a80
 	m_pGoto = 0;
 	m_pContainToRegion = 0;
 }
-// STUB: SHH 0x10262bd0 ?Prop_Serialize@TPostSpawnSettings@@QAEXPAUTScriptDef@@@Z // Recover the post-spawn property registrations and complete the AI hint and containment pointee types.
-
-
-
-
-
-
-
-
-
-
-
-
+void TPostSpawnSettings::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10262bd0
+{
+	if (pScriptDef->Prop_AddGrpBegin_(this, "Post Spawn Settings", 0, __FILE__, __LINE__))
+	{
+		pScriptDef->Prop_AddStr("Initial anim sequence", m_initialSequenceName, 0)->SetHelpText("The sequence to play when character spawned");
+		pScriptDef->Prop_AddInstPtrList("Hint List", m_dRandomHints, 256, 0)->SetHelpText("On Spawn, characters will randomly select a destination hint from this list.");
+		pScriptDef->Prop_AddInstPtrList("Containment Region List", m_dRandomContainRegions, 256, 0)->SetHelpText("On Spawn, characters will randomly select a containment region from this list.");
+		pScriptDef->Prop_AddInstPtrList("Force Target Triggers", m_dRandomForceTargetTriggers, 256, 0)->SetHelpText("On Spawn, characters will randomly select an ITriggerForceTarget to activate.");
+		pScriptDef->Prop_AddStr("Initial cinematic", m_initialCinematic, 0)->SetHelpText("The name of a cinematic to play when character spawned");
+		pScriptDef->Prop_AddBool("Containment Requires Trigger", m_bDelayContainmentUntilTriggered, 0)->SetHelpText("If TRUE, character won't be contained until the IContainmentRegion is triggered.");
+		pScriptDef->Prop_AddGrpEnd();
+	}
+}
 
 
 
