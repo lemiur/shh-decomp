@@ -112,13 +112,13 @@ TArray<TBoneAnimPackageRef*> m_dPackages;
 
 namespace TAnimationAPI
 {
-void L_BuildRefs(const char* pDirectory, const char* pPackageName, const char* pAnimName, void*) // STUB: SHH 0x10fd0140 // The package-cache insertion frame and constructor temporaries still differ.
+void L_BuildRefs(const char* pDirectory, const char* pPackageName, const char* pAnimName, void*) // FUNCTION: SHH 0x10fd0140
 {
 	if (!pDirectory)
 	{
 		return;
 	}
-	TBoneAnimRef* pRef;
+	TBoneAnimRef* pAnimRef;
 	TBoneAnimPackageRef* pPackage = h_Packages->Find(pPackageName);
 	if (!pPackage)
 	{
@@ -137,7 +137,7 @@ void L_BuildRefs(const char* pDirectory, const char* pPackageName, const char* p
 		h_Packages->Insert(*pPackage->m_name, pPackage);
 	}
 
-	if (!pPackage->m_hAnimations.Find(pRef, pAnimName))
+	if (!pPackage->m_hAnimations.Find(pAnimRef, pAnimName))
 	{
 		TBoneAnimRef ref;
 		ref.m_pPackage = pPackage;

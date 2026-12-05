@@ -702,31 +702,31 @@ void TRndImmGeometry::OnMapUnload() // STUB: SHH 0x11045d30 // Map-unload cleanu
 
 
 
-// STUB: SHH 0x11046240 ??1TRndImmGeometry@@UAE@XZ // Retail publishes the destructor where the shared declaration is protected.
+TRndImmGeometry::~TRndImmGeometry() // FUNCTION: SHH 0x11046240
+{
+	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_IMMEDIATEMODE_HANDLE));
 
 
+	if (m_flags & RND_IMM_CONSTRUCTED)
+	{
+		if (m_handlePoolIndex != RND_IMM_UNUSED_HANDLE)
+		{
+			// The handle goes back on its pool's free list.
+			TRndImmHandleCoordinator& coordinator = s_handleCoordinator[m_handlePoolIndex];
 
 
+			m_pNextFree = coordinator.m_pFreeHandle;
+			coordinator.m_pFreeHandle = this;
+		}
+
+		m_flags &= ~RND_IMM_CONSTRUCTED;
+	}
 
 
+	FreeVtxData();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_pNextToDie = 0;
+}
 
 
 void TRndImmGeometry::FreeVtxData() // FUNCTION: SHH 0x11046330
@@ -1131,58 +1131,58 @@ void TRndImmGeometry::AddToRenderList(const int renderPipeID, const int numVerts
 
 
 
-void TRndImmGeometry::PrepareRender() // STUB: SHH 0x11047310 // The shared override declaration is private and retail emits a public PrepareRender symbol.
+void TRndImmGeometry::PrepareRender() // FUNCTION: SHH 0x11047310
 {
 	TRndCameraState::SetWorldMtx((m_flags & RND_IMM_HAS_WORLD_MATRIX) ? m_worldTransform : 0);
 }
 
 
-void TRndImmGeometry::SwapBuffers() // STUB: SHH 0x110473a0 // Buffer swapping still needs the pool update and deferred cleanup paths.
+void TRndImmGeometry::SwapBuffers() // FUNCTION: SHH 0x110473a0
 {
+	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_IMMEDIATEMODE_HANDLE));
 
 
 
+	const int poolIndex = 0;
+	unsigned int bufferSet = s_bankBufferIndex[poolIndex];
+	if (bufferSet == RND_IMM_NUM_BUFFER_SETS - 1)
+		bufferSet = 0;
+	else
+		++bufferSet;
 
+	// The banks of the buffer set about to be written start empty again.
+	for (int bankType = 0; bankType < IMMBANKTYPE_MAX; ++bankType)
+	{
+		TRndImmBankPool& bankPool = TRndImmStream::s_bankPool[bankType][poolIndex];
+		unsigned int numBanks = bankPool.m_numBanksAllocated;
+		for (unsigned int bank = 0; bank < numBanks; ++bank)
+			bankPool.m_bank[bufferSet][bank].m_allocatedSpace = 0;
+	}
 
+	// Handles marked for deletion while this buffer set was in flight can now go.
+	TRndImmHandleCoordinator& coord = s_handleCoordinator[poolIndex];
+	TRndImmGeometry* pHandle = coord.m_pDeadHandle[bufferSet];
+	while (pHandle)
+	{
+		TRndImmGeometry* pNext = pHandle->m_pNextToDie;
+		delete pHandle;
+		pHandle = pNext;
+	}
+	coord.m_ppDeadHandle = &coord.m_pDeadHandle[bufferSet];
+	*coord.m_ppDeadHandle = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	s_bankBufferIndex[poolIndex] = bufferSet;
+	TRndImmStream::s_bDiscardDynamicBuffer[poolIndex] = true;
 }
 
 
-void TRndImmGeometry::SynchronizeForMultiThreading() // STUB: SHH 0x11047520 // The shared override declaration is private and retail emits a public synchronization symbol.
+
+
+
+
+
+
+void TRndImmGeometry::SynchronizeForMultiThreading() // FUNCTION: SHH 0x11047520
 {
 
 

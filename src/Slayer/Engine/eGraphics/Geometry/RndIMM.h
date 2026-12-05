@@ -64,7 +64,7 @@ private:
 	static void Init(int memoryAllowance); void RawUnlock();
 	static void ShutDown();
 	static void OnMapUnload();
-	static TRndImmBankPool s_bankPool[2][1];
+public: static TRndImmBankPool s_bankPool[2][1];
 	static bool s_bDiscardDynamicBuffer[1];
 	friend struct TRndImmGeometry;
 public: bool Lock(int rangeStart, int rangeLength); void Unlock(); void Share(TRndImmStream* pStream); void SetElementCount(const unsigned short num); // rndimm.hpp:243
@@ -85,7 +85,7 @@ private:
 	unsigned int m_renderRangeStart;
 	unsigned int m_renderRangeCount;
 
-	virtual void Render();
+public: virtual void Render();
 	virtual void PrepareRender();
 	virtual void SynchronizeForMultiThreading();
 
@@ -104,7 +104,7 @@ protected:
 	void FreeVtxData();
 	void InitialiseBatch(unsigned int, int, unsigned int, unsigned int, eRndCoordSystem);
 	static TRndImmGeometry* CreateBatch(unsigned int, int, unsigned int, unsigned int, eRndCoordSystem);
-	TRndImmGeometry();
+public: TRndImmGeometry();
 	virtual ~TRndImmGeometry();
 
 public:
