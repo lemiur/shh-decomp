@@ -18,8 +18,8 @@
 #include "TInstRenderData.h"
 #include "ICharacterGoto.h"
 #include "../IContainmentRegion.h"
-
-
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 
 
 
@@ -927,22 +927,22 @@ void TCharacterTemplate::PreCache() // FUNCTION: SHH 0x102649d0
 
 
 
-// STUB: SHH 0x10264a10 ?Spawn@TCharacterTemplate@@QAEPAUICharacter@@PAUTSpawnLocation@@@Z // Recover the streaming scope and character-spawn finalization call sequence.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+ICharacter* TCharacterTemplate::Spawn(TSpawnLocation* pLocation) // STUB: SHH 0x10264a10
+{
+	int iStreamGroup = IObject::GetStreamGroupIndexForObject(m_manager);
+	IStandard->base.pIF->pRes->BeginStreamGroup(iStreamGroup);
+	m_lastState = STE_SPAWN;
+	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::Object_SpawnBegin(m_nRuntimeID));
+	TInstanceManager::SetInstanceData(pCharacter, m_pTemplateData, m_nTemplateSize);
+	pCharacter->SetID(-1);
+	TGO::Object_SpawnEnd(pCharacter, 0, pLocation->m_mat, true);
+	if (pLocation->m_pTriggerWhenSpawned)
+		pCharacter->m_pTriggerWhenSpawned = pLocation->m_pTriggerWhenSpawned;
+	pCharacter->Dynamic_Spawn(m_pCharacter);
+	m_manager->SendTrigger(pCharacter, false);
+	IStandard->base.pIF->pRes->EndStreamGroup();
+	return pCharacter;
+}
 
 
 
