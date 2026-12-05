@@ -1,4 +1,4 @@
-
+#include <TXMLPropertyFormatter.hpp>
 #include "../../StdAudioPlayer.h"
 #include "../../StdAudioContext.h"
 #include "../../StdAudioCoder.h"
@@ -9,9 +9,9 @@
 #include "StdAudioLockAuto.h"
 #include "../../../Standard/StdMemory.h"
 #include <string.h>
+#include "../../../Standard/StdFileName.h"
 using namespace StdAudio;
-namespace StdAudio
-{
+namespace StdAudio {
 struct StdAudioConfigPlayerParams
 {
 	char nLoopCount;
@@ -791,7 +791,14 @@ SA_ERROR StdAudioPlayer::DeleteDependents() // FUNCTION: SHH 0x10c4f6c0
 	Detach();
 	return DestroyDependents();
 }
-// STUB: SHH 0x10c4f920 StdAudioPlayer::XML_Serialize needs the XML formatter and inline name validation.
+void StdAudioPlayer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c4f920
+{
+	StdAudioGroup::XML_Serialize(f);
+	f.XML_Attr("LoopCount", m_nLoopCount);
+	f.XML_Attr("IsStreaming", m_bIsStreaming);
+	f.XML_Attr("Source", reinterpret_cast<unsigned int&>(m_Source));
+	f.XML_Attr("Patch", reinterpret_cast<unsigned int&>(m_Patch));
+	f.XML_Attr("Decoder", reinterpret_cast<unsigned int&>(m_Decoder));
 
 
 
@@ -800,29 +807,37 @@ SA_ERROR StdAudioPlayer::DeleteDependents() // FUNCTION: SHH 0x10c4f6c0
 
 
 
+	if (f.XML_IsReading())
+	{
+		STDAUDIO_DEBUG("Setting name to temp id!");
+		TString name(*m_FileName);
+		f.XML_Attr("FileName", name);
+		m_FileName = name.GetBufPtr();
+	}
+	else
+	{
+		TString fileName;
+		if (!m_FileName.IsEmpty())
+		{
+			TFileName tfnFile(*m_FileName, LOWERCASE);
+			fileName = tfnFile.GetFile(REMOVE_EXT);
+		}
+		f.XML_Attr("FileName", fileName);
+	}
+	f.XML_EnumAttr("MinorFormatType", reinterpret_cast<unsigned int&>(m_FormatType), g_MinorPatchFormatTypeMap);
+}
 
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10c4fb60 StdAudioPlayer::SerializeProperties needs the XML property formatter.
-
-
-
-
-
-
-
-
-
-
-
-
-
+void StdAudioPlayer::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c4fb60
+{
+	bool bSerializeDefaults = f.XML_IsReading() || f.XML_IsBinary();
+	bool bIsLooping = false;
+	if (f.XML_IsReading() && !f.XML_IsBinary() && f.XML_Attr("IsLooping", bIsLooping))
+		m_nLoopCount = bIsLooping ? -1 : 0;
+	else if (bSerializeDefaults || m_nLoopCount != 0)
+		f.XML_Attr("LoopCount", m_nLoopCount);
+	if (bSerializeDefaults || m_bIsStreaming)
+		f.XML_Attr("IsStreaming", m_bIsStreaming);
+}
 
 long StdAudioPlayer::SetProperties(const char* pProperties) // FUNCTION: SHH 0x10c4fcb0
 {

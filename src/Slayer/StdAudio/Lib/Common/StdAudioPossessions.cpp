@@ -2,7 +2,7 @@
 #include <TXMLPropertyFormatter.hpp>
 #include <StdDynArray.hpp>
 #include "StdAudioFactory.h"
-
+#include "../../StdAudioContext.h"
 
 
 
@@ -120,20 +120,27 @@ void StdAudio::StdAudioPossessions::FillPtrArray(StdAudio::StdAudioArray<StdAudi
 
 
 
-// void StdAudio::StdAudioPossessions::FillLockedPtrArray(StdAudio::StdAudioArray<StdAudio::StdAudioItem *>& itemList) // STUB: SHH 0x10c53830
-// The bounded lock retry path needs StdAudioContext::IsDying.
-
-
-
-
-
-
-
-
-
-
-
-
-
-// Compiler-generated in this object:
+void StdAudio::StdAudioPossessions::FillLockedPtrArray(StdAudio::StdAudioArray<StdAudio::StdAudioItem*>& itemList) // FUNCTION: SHH 0x10c53830
+{
+	int nNumItems = LengthLockless();
+	itemList.Reserve(nNumItems);
+	if (m_pContext->IsDying())
+	{
+		for (int nItem = 0; nItem < nNumItems; ++nItem)
+		{
+			StdAudioItem* pItem = LockTurn<StdAudioItem>(GetLockless(nItem), 0x4000);
+			if (!IsError(pItem))
+				itemList.Add(pItem);
+		}
+	}
+	else
+	{
+		for (int nItem = 0; nItem < nNumItems; ++nItem)
+		{
+			StdAudioItem* pItem = LockTurn<StdAudioItem>(GetLockless(nItem));
+			if (!IsError(pItem))
+				itemList.Add(pItem);
+		}
+	}
+}// Compiler-generated in this object:
 // FUNCTION: SHH 0x10c53b00 ??_EStdAudioPossessions@StdAudio@@UAEPAXI@Z

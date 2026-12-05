@@ -1,4 +1,5 @@
-
+#include "../../../Standard/StdMathMatrix.h"
+#include "StdAudioSpeaker.h"
 #include "../../StdAudioPositioner.h"
 #include <string.h>
 #include "../../StdAudioPlug.h"
@@ -273,44 +274,44 @@ float StdAudio::StdAudioPositioner::arctan2(float y, float x) // FUNCTION: SHH 0
 
 
 
-// StdAudio::SA_ERROR StdAudio::StdAudioPositioner::PollControlPatches() // STUB: SHH 0x10c510b0
-// The position-to-channel calculation needs the original vector and listener helpers.
+StdAudio::SA_ERROR StdAudio::StdAudioPositioner::PollControlPatches() // FUNCTION: SHH 0x10c510b0
+{
+	TVector vLocation;
+	if (m_pPosition->IsZero())
+	{
+		vLocation.x = 0.0f;
+		vLocation.y = 0.0f;
+		vLocation.z = 1.0f;
+	}
+	else
+	{
+		vLocation = m_pSpeaker->GetListenerMatrix() * (*m_pPosition);
+	}
 
+	float fAngle = arctan2(vLocation.z, vLocation.x);
+	m_pSpeaker->CalculateEarCoefficientsFromAngle(fAngle, m_fScale, m_nChannels);
 
+	float fDistanceScale = 1.0f;
+	float fDistanceSquared = static_cast<float>(
+		static_cast<double>(vLocation.z) * static_cast<double>(vLocation.z) +
+		static_cast<double>(vLocation.y) * static_cast<double>(vLocation.y) +
+		static_cast<double>(vLocation.x) * static_cast<double>(vLocation.x));
 
+	if (m_pFalloffCurve)
+	{
+		float fDb = m_pFalloffCurve->GetValue(fDistanceSquared);
+		fDistanceScale = static_cast<float>(pow(10.0, fDb / 10.0));
+	}
+	else if (fDistanceSquared > 50000.0)
+	{
+		fDistanceScale = static_cast<float>(50000.0 / fDistanceSquared);
+	}
 
+	for (unsigned int t = 0; t < m_nChannels; ++t)
+		m_fScale[t] = static_cast<float>(static_cast<double>(m_fScale[t]) * static_cast<double>(fDistanceScale));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return SA_ERROR_OK;
+}
 
 
 

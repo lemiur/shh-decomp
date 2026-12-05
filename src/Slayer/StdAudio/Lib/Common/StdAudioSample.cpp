@@ -8,10 +8,10 @@
 #include "StdAudioDebug.h"
 #include "StdAudioMemory.h"
 #include "../../../Standard/StdMemory.h"
-
-
-
-
+#include "../../../Standard/StdFile.h"
+#include "../../../Standard/StdFileSystem.h"
+#include "../../../StdOS/PC/StdFilePC.h"
+#include <TXMLPropertyFormatter.hpp>
 
 
 
@@ -38,24 +38,67 @@ StdAudio::StdAudioSample::~StdAudioSample() // FUNCTION: SHH 0x10c5b110
 	FreeBuffer();
 }
 
-// StdAudio::SA_ERROR StdAudio::StdAudioSample::LoadAsStdFile() // STUB: SHH 0x10c5b180
-// The StdFile and StdOSFile file-loading declarations are unresolved.
+StdAudio::SA_ERROR StdAudio::StdAudioSample::LoadAsStdFile() // FUNCTION: SHH 0x10c5b180
+{
+	unsigned int nFileLength;
 
+	if (m_FileName == "")
+		return SA_ERROR_SERIALIZATION_FAILED;
 
+	if (!StdFile::Exists(*m_FileName, false))
+	{
+		STDAUDIO_DEBUG(*TString("File not found: %s", *m_FileName));
+		return SA_ERROR_SERIALIZATION_FAILED;
+	}
 
+	nFileLength = StdFile::Length(*m_FileName);
 
+	m_Length = nFileLength;
 
+	if (!m_Length || m_Length < 0)
+		return SA_ERROR_CANNOT_ATTACH;
 
 
+	if (m_pBuffer)
+		StdAudioMemory::Free(m_pBuffer);
 
 
 
 
+	Mem_PushCategory("StdAudioSample buffer", MEMORYGROUP_AUDIO);
 
+	m_pBuffer = reinterpret_cast<StdAudioObject*>(StdAudioMemory::Malloc(m_Length));
+	if (m_pBuffer)
+	{
+		char pFilename[256];
+		SlayerFileSystem().ConstructFullFilename(pFilename, *m_FileName, false);
 
+		if (!StdOSFile::ReadFileIntoBuffer(pFilename, m_pBuffer, m_Length))
+		{
 
+			Mem_PopCategory("StdAudioSample buffer");
+			return SA_ERROR_OK;
+		}
+		else
+		{
+			STDAUDIO_DEBUG(*TString("Cannot read sample %s", *m_FileName));
+			Mem_PopCategory("StdAudioSample buffer");
+			return SA_ERROR_CANNOT_ATTACH;
+		}
+	}
+	else
+	{
+		STDAUDIO_DEBUG(*TString("Cannot allocate memory for sample %s", *m_FileName));
+		Mem_PopCategory("StdAudioSample buffer");
+		return SA_ERROR_CANNOT_ATTACH;
+	}
+}
 
 
+StdAudio::SA_ERROR StdAudio::StdAudioSample::LoadAsResource() // STUB: SHH 0x10c5b560 // Retail stores GetResource(TFileName, type)'s result before ~TIDString (same blocker as IAlex::LoadSecondaryModel).
+{
+	if (m_pContext->GetFileAccessMethod() == SA_USING_RESOURCE_MANAGER)
+	{
 
 
 
@@ -66,86 +109,43 @@ StdAudio::StdAudioSample::~StdAudioSample() // FUNCTION: SHH 0x10c5b110
 
 
 
+		if (m_FileName == "")
+			return SA_ERROR_SERIALIZATION_FAILED;
 
+		TFileName tfnSampleFileIn(*m_FileName, LOWERCASE);
 
+		TFileName tfnSampleFileOut;
+		if (!IStandard->base.pIF->pRes->QueryPath(tfnSampleFileIn.GetFile(REMOVE_EXT), RESOURCETYPE_OGG_VORBIS, tfnSampleFileOut))
+			return SA_ERROR_SERIALIZATION_FAILED;
 
+		Mem_PushCategory("StdAudioSample resource", MEMORYGROUP_AUDIO);
 
+		if (IStandard->base.pIF->pRes && IStandard->base.pIF->pRes->IsPreCaching())
+			IStandard->base.pIF->pRes->PreCache(tfnSampleFileIn, RESOURCETYPE_OGG_VORBIS, 0);
 
+		m_rSampleMemory.m_pResBase = IStandard->base.pIF->pRes->GetResource(tfnSampleFileIn, RESOURCETYPE_OGG_VORBIS);
+		IStandard->base.pIF->pRes->Lock(tfnSampleFileIn, RESOURCETYPE_OGG_VORBIS, 0);
+		Mem_PopCategory("StdAudioSample resource");
 
+		if (m_rSampleMemory.IsPtrValid())
+		{
+			m_Length = *reinterpret_cast<unsigned int*>(m_rSampleMemory.GetPtr());
+			m_pBuffer = reinterpret_cast<StdAudioObject*>(reinterpret_cast<char*>(m_rSampleMemory.GetPtr()) + 4);
 
+			if (m_Length > 524288)
+			{
+				STDAUDIO_DEBUG(*TString("Memory-resident sample %s length is %d!  Notify audio designer!", *m_FileName, m_Length));
+			}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// StdAudio::SA_ERROR StdAudio::StdAudioSample::LoadAsResource() // STUB: SHH 0x10c5b560
-// The resource manager's precaching state and typed resource access are unresolved.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			return SA_ERROR_OK;
+		}
+		return SA_ERROR_CANNOT_ATTACH;
+	}
+	else
+	{
+		return SA_WARNING_NOT_IMPLEMENTED;
+	}
+}
 
 StdAudio::SA_ERROR StdAudio::StdAudioSample::Prebuffer() // FUNCTION: SHH 0x10c5b9a0
 {
@@ -241,8 +241,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioSample::ProcessEvent(StdAudio::StdAudioEven
 }
 
 
-StdAudio::SA_ERROR StdAudio::StdAudioSample::Heartbeat(const double& timeToWork) // STUB: SHH 0x10c5bb90
-{ // The final Unlock and base-heartbeat calls still use different registers.
+StdAudio::SA_ERROR StdAudio::StdAudioSample::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c5bb90
+{
 	char* pbOutput;
 	unsigned int nActualSamples;
 	bool bSamplesWritten = false;
@@ -280,6 +280,9 @@ StdAudio::SA_ERROR StdAudio::StdAudioSample::Heartbeat(const double& timeToWork)
 		}
 	}
 	m_pbOutput->ReleaseInputBuffer();
+	if (bSamplesWritten)
+	{
+	}
 	m_pbOutput->Unlock();
 	return StdAudioProcess::Heartbeat(timeToWork);
 }
@@ -316,32 +319,30 @@ StdAudio::SA_ERROR StdAudio::StdAudioSample::Heartbeat(const double& timeToWork)
 
 
 
+void StdAudio::StdAudioSample::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c5bd80
+{
+	StdAudioProcess::XML_Serialize(f);
 
+	if (f.XML_IsReading())
+	{
+		STDAUDIO_DEBUG("Serializing into temp space!");
+		TString fileName(*m_FileName);
+		f.XML_Attr("FileName", fileName);
+		m_FileName = fileName.GetBufPtr();
+	}
+	else
+	{
 
-// void StdAudio::StdAudioSample::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5bd80
-// The XML string attribute and possession element templates are unresolved.
+		TString fileName;
+		if (!m_FileName.IsEmpty())
+		{
+			TFileName tfnFile(*m_FileName, LOWERCASE);
+			fileName = tfnFile.GetFile(REMOVE_EXT);
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		f.XML_Attr("FileName", fileName);
+	}
+}
 
 StdAudio::SA_ERROR StdAudio::StdAudioSample::Attach() // FUNCTION: SHH 0x10c5bf10
 {

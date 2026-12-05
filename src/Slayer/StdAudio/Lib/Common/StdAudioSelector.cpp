@@ -2,9 +2,9 @@
 #include "../../StdAudioMath.h"
 #include "StdAudioProperty.h"
 #include <TXMLPropertyFormatter.hpp>
+#include "../../StdAudioContext.h"
+#include "../../StdAudioEvent.h"
 static const char* sg_SelTypeNames[] = { "Random", "RandomNoRepeat", "Sequential", 0 };
-
-
 
 
 
@@ -86,13 +86,47 @@ const char* const* StdAudio::StdAudioSelector::GetSelectionTypeNames() // FUNCTI
 
 
 
-// StdAudio::SA_ERROR StdAudio::StdAudioSelector::EnqueueEvent(StdAudio::StdAudioEvent& theEvent) // STUB: SHH 0x10c5d080
-// The StdAudioContext lookup requires the canonical THashMulti definition.
+StdAudio::SA_ERROR StdAudio::StdAudioSelector::EnqueueEvent(StdAudio::StdAudioEvent& theEvent) // FUNCTION: SHH 0x10c5d080
+{
+	int id;
+	int nSelection;
+	StdAudioProcess* pProcess;
+	SA_ERROR result;
 
+	if (theEvent.m_EventType != SA_EVENT_START)
+	{
+		nSelection = m_nLastSelection;
+	}
+	else
+	{
+		m_nLastSelection = Select();
+		nSelection = m_nLastSelection;
+	}
 
+	if (nSelection < 0)
+	{
+		m_pContext->ReleaseEvent(&theEvent);
+		return SA_ERROR_GROUP_EMPTY;
+	}
 
+	id = GetLockless(nSelection);
+	pProcess = LockTurn<StdAudioProcess>(id);
+	if (IsError(pProcess))
+		return SA_ERROR_EVENT_GROUP_FULL;
 
+	pProcess->SetParent(this);
+	result = pProcess->EnqueueEvent(theEvent);
+	if (pProcess->DoesProduceSound())
+		m_pFavoriteChild = static_cast<StdAudioTimeline*>(pProcess);
+	pProcess->Unlock();
 
+	StdAudioEvent* pEvent = m_pContext->GetFreeEvent();
+	if (IsError(pEvent))
+		return SA_ERROR_OUT_OF_EVENTS;
+	pEvent->m_EventType = theEvent.m_EventType;
+	StdAudioProcess::EnqueueEvent(*pEvent);
+	return result;
+}
 
 
 
@@ -117,52 +151,15 @@ const char* const* StdAudio::StdAudioSelector::GetSelectionTypeNames() // FUNCTI
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// StdAudio::SA_ERROR StdAudio::StdAudioSelector::StopAllExcept(int exceptId) // STUB: SHH 0x10c5d1c0
-// The StdAudioContext lookup requires the canonical THashMulti definition.
-
-
-
-
-
-
-
-
+StdAudio::SA_ERROR StdAudio::StdAudioSelector::StopAllExcept(int exceptId) // FUNCTION: SHH 0x10c5d1c0
+{
+	StdAudioEvent* pNewEvent = m_pContext->GetFreeEvent();
+	if (IsError(pNewEvent))
+		return SA_ERROR_OUT_OF_EVENTS;
+	pNewEvent->m_EventType = SA_EVENT_STOP;
+	StdAudioProcess::EnqueueEvent(*pNewEvent);
+	return SA_ERROR_OK;
+}
 
 
 

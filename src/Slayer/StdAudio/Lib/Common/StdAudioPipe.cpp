@@ -1,5 +1,5 @@
-
 #include "StdAudioPipe.h"
+#include "../../StdAudioContext.h"
 #include "../../StdAudioPatch.h"
 #include "../../StdAudioPlug.h"
 #include "../../StdAudioGroup.h"
@@ -59,102 +59,101 @@ StdAudio::StdAudioPlug* StdAudio::StdAudioPipe::GetOutputPlug() // FUNCTION: SHH
 	return pPlug;
 }
 
-// StdAudio::SA_ERROR StdAudio::StdAudioPipe::Attach() // STUB: SHH 0x10c49260
-// The attach path has several lock/retry branches whose ownership needs checking.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+StdAudio::SA_ERROR StdAudio::StdAudioPipe::Attach() // FUNCTION: SHH 0x10c49260
+{
+	StdAudioGroup* pInputPlugs;
+	StdAudioPlug* pInputFirstPlug;
+	StdAudioGroup* pOutputPlugs;
+	StdAudioPlug* pOutputFirstPlug;
+
+	if (!m_OutputPlugs)
+		AttachToDefaultOutput();
+
+	if (m_InputPlugs)
+	{
+		while (IsError(pInputPlugs = Lock<StdAudioGroup>(m_InputPlugs)))
+		{
+			if (pInputPlugs == reinterpret_cast<StdAudioGroup*>(SA_ERROR_NOT_FOUND))
+				return SA_ERROR_CANNOT_ATTACH;
+			StdAudioRest::Rest();
+		}
+
+		while (IsError(pInputFirstPlug = Lock<StdAudioPlug>(pInputPlugs->GetFirstLockless())))
+		{
+			if (pInputFirstPlug == reinterpret_cast<StdAudioPlug*>(SA_ERROR_NOT_FOUND))
+			{
+				pInputPlugs->Unlock();
+				return SA_ERROR_CANNOT_ATTACH;
+			}
+			StdAudioRest::Rest();
+		}
+
+		if (pInputFirstPlug->m_Type != SA_ITEM_PLUG || !pInputFirstPlug->m_bIsInput)
+		{
+			pInputFirstPlug->Unlock();
+			pInputPlugs->Unlock();
+			return SA_ERROR_CANNOT_ATTACH;
+		}
+
+		pInputFirstPlug->Unlock();
+		pInputPlugs->Unlock();
+	}
+
+	if (m_OutputPlugs)
+	{
+		while (IsError(pOutputPlugs = Lock<StdAudioGroup>(m_OutputPlugs)))
+		{
+			if (pOutputPlugs == reinterpret_cast<StdAudioGroup*>(SA_ERROR_NOT_FOUND))
+				return SA_ERROR_CANNOT_ATTACH;
+			StdAudioRest::Rest();
+		}
+
+		if (pOutputPlugs->LengthLockless() != 1)
+		{
+			pOutputPlugs->Unlock();
+			return SA_ERROR_CANNOT_ATTACH;
+		}
+
+		while (IsError(pOutputFirstPlug = Lock<StdAudioPlug>(pOutputPlugs->GetFirstLockless())))
+		{
+			if (pOutputFirstPlug == reinterpret_cast<StdAudioPlug*>(SA_ERROR_NOT_FOUND))
+				return SA_ERROR_CANNOT_ATTACH;
+			StdAudioRest::Rest();
+		}
+
+		if (pOutputFirstPlug->m_Type != SA_ITEM_PLUG || pOutputFirstPlug->m_bIsInput)
+		{
+			pOutputFirstPlug->Unlock();
+			pOutputPlugs->Unlock();
+			return SA_ERROR_CANNOT_ATTACH;
+		}
+
+		if (pOutputFirstPlug->m_MinorType.m_Intrinsic == SA_INTRINSIC_FLOAT)
+		{
+			m_ppOutput = LockTurn<StdAudioPatchFloat>(pOutputFirstPlug->m_Patch);
+			if (IsError(m_ppOutput))
+			{
+				pOutputFirstPlug->Unlock();
+				pOutputPlugs->Unlock();
+				m_ppOutput = 0;
+				return AttachToDefaultOutput();
+			}
+			if (m_ppOutput->m_Type != SA_ITEM_PATCH)
+			{
+				pOutputFirstPlug->Unlock();
+				pOutputPlugs->Unlock();
+				m_OutputPlugs = 0;
+				return AttachToDefaultOutput();
+			}
+			m_ppOutput->Unlock();
+		}
+
+		pOutputFirstPlug->Unlock();
+		pOutputPlugs->Unlock();
+	}
+
+	return StdAudioProcess::Attach();
+}
 
 
 
@@ -280,32 +279,31 @@ StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreateOutputPlug() // FUNCTION: SHH 0
 
 }
 
-// StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreateInputPatch() // STUB: SHH 0x10c49770
-// Locking the input group and plug needs the PC StdAudioContext declaration.
+StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreateInputPatch() // STUB: SHH 0x10c49770
+{
+	StdAudioPatchFloat* ppfInput = CacheInputPatch<StdAudioPatchFloat>("Input");
+	if (ppfInput)
+		return SA_ERROR_OK;
 
+	ppfInput = new StdAudioPatchFloat;
 
+	StdAudioGroup* pgInputPlugs = m_pContext->LockTurn<StdAudioGroup>(m_InputPlugs);
+	if (IsError(pgInputPlugs))
+		return SA_ERROR_CANNOT_ATTACH;
+	pgInputPlugs->Unlock();
 
+	int idInputPlug = pgInputPlugs->Find("Input");
+	StdAudioPlug* pInputPlug = m_pContext->LockTurn<StdAudioPlug>(idInputPlug);
+	if (IsError(pInputPlug))
+		return SA_ERROR_CANNOT_ATTACH;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ppfInput->Lock();
+	InsertToPossessions(ppfInput->m_Id);
+	pInputPlug->m_Patch = ppfInput->m_Id;
+	ppfInput->Unlock();
+	pInputPlug->Unlock();
+	return SA_ERROR_OK;
+}
 
 
 

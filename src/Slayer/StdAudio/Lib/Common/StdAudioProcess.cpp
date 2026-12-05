@@ -15,7 +15,7 @@ StdAudioString SA_NAME_OUTPUT("Output");
 }
 #include "../../../Standard/StdMemory.h"
 #include "../../StdAudioPatch.h"
-
+#include "XMLDataLoader.hpp"
 
 StdAudioProcess::StdAudioProcess() // FUNCTION: SHH 0x10c53b40
 {
@@ -271,7 +271,7 @@ SA_ERROR StdAudioProcess::ProcessEvent(StdAudioEvent* pCurrentEvent) // FUNCTION
 
 
 
-SA_ERROR StdAudioProcess::ProcessEvents() // STUB: SHH 0x10c543c0 // The event-type temporary and string unwind slots still differ.
+SA_ERROR StdAudioProcess::ProcessEvents() // FUNCTION: SHH 0x10c543c0
 {
 	StdAudioEvent* pCurrentEvent;
 	int result;
@@ -301,15 +301,15 @@ SA_ERROR StdAudioProcess::ProcessEvents() // STUB: SHH 0x10c543c0 // The event-t
 
 
 
-				STDAUDIO_DEBUG(TString("Couldn't attach for process %d; event discarded", m_Id).GetBufPtr());
+				STDAUDIO_DEBUG(*TString("Couldn't attach for process %d; event discarded", m_Id));
 				m_pContext->ReleaseEvent(pCurrentEvent);
 				return result;
 			}
 		}
 
 
-		// NOTE: The PC build leaves the event type and count from its diagnostics.
-		SA_EVENT_TYPE eventType = pCurrentEvent->m_EventType; // NOTE: unused in retail.
+		// Retail retains an empty switch on m_EventType from diagnostics.
+		switch (pCurrentEvent->m_EventType) {}
 		result &= ProcessEvent(pCurrentEvent);
 		m_pContext->ReleaseEvent(pCurrentEvent);
 		++nEventsProcessed;
@@ -572,12 +572,12 @@ SA_ERROR StdAudioProcess::Detach() // FUNCTION: SHH 0x10c54bd0
 
 
 
-SA_ERROR StdAudioProcess::AttachTo(int idDownstreamProcess) // STUB: SHH 0x10c54c20 // The output-plug and lock-retry blocks still differ in code shape.
+SA_ERROR StdAudioProcess::AttachTo(int idDownstreamProcess) // FUNCTION: SHH 0x10c54c20
 {
-	int idCurrentInputPlug;
 	StdAudioPlug* pOutputPlug;
-	StdAudioPlug* pCurrentInputPlug;
+	int idCurrentInputPlug;
 	StdAudioProcess* pDownstreamProcess;
+	StdAudioPlug* pCurrentInputPlug;
 	StdAudioGroup* pInputPlugs;
 	unsigned int nLengthInputPlugs;
 	SA_ERROR eResult;
@@ -1088,37 +1088,37 @@ SA_ERROR StdAudioProcess::BecomeBusProcess() // FUNCTION: SHH 0x10c55a20
 	return SA_ERROR_OK;
 }
 
-// STUB: SHH 0x10c55a30 StdAudioProcess::XML_Serialize needs the XML formatter and possession element templates.
+void StdAudioProcess::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c55a30
+{
+	if (!f.XML_IsReading())
+		Halt();
 
+	StdAudioItem::XML_Serialize(f);
+	f.XML_Attr("InputPlugs", reinterpret_cast<unsigned int&>(m_InputPlugs));
+	f.XML_Attr("OutputPlugs", reinterpret_cast<unsigned int&>(m_OutputPlugs));
+	f.XML_Attr("PossessionGroup", reinterpret_cast<unsigned int&>(m_PossessionGroup));
 
+	if (m_pContext->GetSerializePossessions() && m_PossessionGroup && !IsError(m_PossessionGroup))
+	{
+		StdAudioPossessions* pPossessions;
+		if (f.XML_IsReading())
+		{
+			pPossessions = new StdAudioPossessions;
+			f.XML_Element("Possessions", *pPossessions, 0, "id");
+		}
+		else
+		{
+			pPossessions = LockTurn<StdAudioPossessions>(m_PossessionGroup);
+			if (!IsError(pPossessions))
+			{
+				f.XML_Element("Possessions", *pPossessions, 0, "id");
+				pPossessions->Unlock();
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_bIsAttached = false;
+}
 
 
 
@@ -1143,7 +1143,7 @@ double StdAudioProcess::GetLength() // FUNCTION: SHH 0x10c55c30
 // Verify the compiler-generated deleting destructor with the process vtable.
 
 // FUNCTION: SHH 0x10c56640 ??$XML_Element@UStdAudioPossessions@StdAudio@@@TXMLPropertyFormatter@@QAEXPBDAAUStdAudioPossessions@StdAudio@@00@Z
-#include "XMLDataLoader.hpp"
+
 template void TXMLPropertyFormatter::XML_Element<StdAudio::StdAudioPossessions>(char const*, StdAudio::StdAudioPossessions&, char const*, char const*);
 // Needs the XML formatter element template.
 
