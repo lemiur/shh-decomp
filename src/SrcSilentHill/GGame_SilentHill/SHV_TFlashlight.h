@@ -110,7 +110,7 @@ public:
 	void ClearSourceLightEffect();
 	void HandleModelDestruction(TRndModel* pModel);
 	void OnMapUnload();
-	TRndProjectorLight* GetProjectorLight();
+	TRndProjectorLight* GetProjectorLight() { return m_pLight; }
 	TVector GetLightDirection();
 	void ExcludeLightsFromCharacter(ICharacter* pChar);
 	void RemoveLightExclusionsFromCharacter(ICharacter* pChar);

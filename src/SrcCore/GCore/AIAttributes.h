@@ -138,9 +138,9 @@ struct TAIAttributes
 	float Get_DefaultConfidence(); // aiattributes.h:226
 	void Set_DefaultConfidence(float);
 	float Get_SightRadius() { return m_Data.m_fSightRadius; } // aiattributes.h:233
-	void Set_SightRadius(float fSightRadius); // aiattributes.h:234
+	void Set_SightRadius(float fSightRadius) { m_Data.m_fSightRadius = fSightRadius; } // aiattributes.h:234
 	float Get_HearingRadius() { return m_Data.m_fHearingRadius; } // aiattributes.h:236
-	void Set_HearingRadius(float fRadius); // aiattributes.h:237
+	void Set_HearingRadius(float fRadius) { m_Data.m_fHearingRadius = fRadius; } // aiattributes.h:237
 	float Get_SenseUpdateRate(); // aiattributes.h:239
 	void Set_SenseUpdateRate(float);
 	float Get_TargetRecentlyVisibleTime(); // aiattributes.h:242

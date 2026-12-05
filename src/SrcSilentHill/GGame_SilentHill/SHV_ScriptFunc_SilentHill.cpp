@@ -62,7 +62,7 @@ enum { CAMERA_COMPONENT_GRAPPLE = 0x20, CAMERA_COMPONENT_ALIGNED_MELEE = 0x15 };
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 #include "../../SrcCore/GCore/AIDatabase.h"
 #include "SHV_WpncomSHVInfo.h"
-
+#include "../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
 
 
 
@@ -477,81 +477,81 @@ bool char_script_BaseCharacter::AI_IsInFormation() // FUNCTION: SHH 0x10ddb290
 	return false;
 }
 
-// STUB: SHH 0x10ddb2f0 ?AI_IsAwareOfLight@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddb3a0 ?AI_IsInFlashlight@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddb480 ?AI_RestoreDefaultAttributes@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddb500 ?AI_RestoreDefaultAwarenessRadii@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool char_script_BaseCharacter::AI_IsAwareOfLight() // FUNCTION: SHH 0x10ddb2f0
+{
+	const TArray<TAIWMFact*>& dFacts = m_owner->GetAI()->GetWorkingMemory()->GetFactList();
+	for (unsigned int i = 0; i < dFacts.Length(); ++i)
+	{
+		const TAIWMFact* pFact = dFacts.At(i);
+
+		if (pFact && pFact->GetFactType() == FACT_Disturbance && pFact->IsSet(TAIWMFact::FACTMASK_KnowledgeType))
+		{
+			EAIMemoryFactKnowledge eKnowledge = pFact->GetKnowledgeType();
+
+			if (eKnowledge == KNOWLEDGE_EnvironmentalLight || eKnowledge == KNOWLEDGE_FlashLight)
+			{
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+bool char_script_BaseCharacter::AI_IsInFlashlight() // FUNCTION: SHH 0x10ddb3a0
+{
+
+
+	IAlex* pAlex = rtti_cast<IAlex>(TGO::GetPlayer());
+	if (pAlex && TFlashlight::m_bOn)
+	{
+		TRndProjectorLight* pLight = pAlex->m_LightFlashlight.GetProjectorLight();
+		if (pLight)
+		{
+			TVector vSwarmCenter = TGO::GetCenter(m_owner);
+			TBoundSphere boundSphere(vSwarmCenter, m_owner->GetPrimaryBoundRadius());
+			if (pLight->GetSphereVisibility(boundSphere) == VISIBILITY_FULL)
+			{
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+void char_script_BaseCharacter::AI_RestoreDefaultAttributes() // FUNCTION: SHH 0x10ddb480
+{
+	if (!m_owner->GetAI())
+	{
+
+		return;
+	}
+
+	TAIAttributes* pAttribs = m_owner->GetAI()->GetAttributes();
+
+	TAIDB_AttributeSetRecord* pRecord = TAIDatabaseMgr::GetInstance()->GetAttributeSetRecord(pAttribs->Get_AttributeSetID());
+
+	if (pRecord) pAttribs->SynchToAttribRecord(pRecord);
+
+}
+
+void char_script_BaseCharacter::AI_RestoreDefaultAwarenessRadii() // FUNCTION: SHH 0x10ddb500
+{
+	if (!m_owner->GetAI())
+	{
+
+		return;
+	}
+
+	TAIAttributes* pAttribs = m_owner->GetAI()->GetAttributes();
+
+	TAIDB_AttributeSetRecord* pRecord = TAIDatabaseMgr::GetInstance()->GetAttributeSetRecord(pAttribs->Get_AttributeSetID());
+
+	if (pRecord)
+	{	pAttribs->Set_HearingRadius(pRecord->attributeData.m_fHearingRadius);
+		pAttribs->Set_SightRadius(pRecord->attributeData.m_fSightRadius); }
+}
 
 // STUB: SHH 0x10ddb5a0 ?AI_ElleIsFollowingAlex@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
 
