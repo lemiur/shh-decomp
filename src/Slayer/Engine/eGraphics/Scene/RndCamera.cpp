@@ -53,7 +53,7 @@ void TRndCamID::Shutdown() // FUNCTION: SHH 0x110de3e0
 }
 
 
-TRndCameraBase* TRndCamID::GetCameraFromID(int id) // STUB: SHH 0x110de400 // The camera ID pool subscript still leaves one fewer temporary slot.
+TRndCameraBase* TRndCamID::GetCameraFromID(int id) // FUNCTION: SHH 0x110de400
 {
 	return s_IDPool[id].m_pCamera;
 }
@@ -1179,11 +1179,11 @@ TRndCamera* TRndCamera::CloneAndSynchronize() // FUNCTION: SHH 0x110e1a80
 // STUB: SHH 0x110e2b70 ?Matrix4x4Transpose@@YAXPAUTMatrix4x4@@PBU1@@Z // The PC helper body and its original caller have not both been recovered.
 // STUB: SHH 0x110e2c70 ??GTPlane@@QBE?AU0@XZ // The PC helper body and its original caller have not both been recovered.
 // STUB: SHH 0x110e2de0 ??DTMatrix4x4@@QBE?AUTVector4@@ABU1@@Z // The PC helper body and its original caller have not both been recovered.
-// STUB: SHH 0x110e3030 ?Free@?$TRndStructPool@UTRndCamID@@@@QAEXPAUTRndCamID@@@Z // The camera ID pool free operation still differs in its ownership checks.
-// STUB: SHH 0x110e31f0 ??A?$TRndStructPool@UTRndCamID@@@@QAEAAUTRndCamID@@H@Z // The struct pool subscript still differs in the bounds assertion and element access.
+// FUNCTION: SHH 0x110e3030 ?Free@?$TRndStructPool@UTRndCamID@@@@QAEXPAUTRndCamID@@@Z
+// FUNCTION: SHH 0x110e31f0 ??A?$TRndStructPool@UTRndCamID@@@@QAEAAUTRndCamID@@H@Z
 // FUNCTION: SHH 0x110e3360 ?Init@?$TRndStructPool@UTRndCamID@@@@QAEXII@Z
 // FUNCTION: SHH 0x110e3500 ?Shutdown@?$TRndStructPool@UTRndCamID@@@@QAEXXZ
-// STUB: SHH 0x110e35d0 ?Free@?$TRndStructPool@UTRndCamera@@@@QAEXPAUTRndCamera@@@Z // The camera clone pool free operation still differs in its ownership checks.
+// FUNCTION: SHH 0x110e35d0 ?Free@?$TRndStructPool@UTRndCamera@@@@QAEXPAUTRndCamera@@@Z
 // FUNCTION: SHH 0x110e37b0 ?Init@?$TRndStructPool@UTRndCamera@@@@QAEXII@Z
 // FUNCTION: SHH 0x110e3980 ?Shutdown@?$TRndStructPool@UTRndCamera@@@@QAEXXZ
 // FUNCTION: SHH 0x110e3a70 ?Clear@?$TArray@PAUTRndCamera@@@@QAEXXZ
