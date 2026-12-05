@@ -37,9 +37,11 @@ struct TScriptState_joshua_nav : public scripting::TScriptStateImpl<T>
 	virtual void SetAnim()
 	{
 		T& c = *this->m_character;
-		short seq = c.sIdle;
-		if (!c.IsCurSequence(seq))
-			c.Blend(seq, 0, 10, false);
+		{
+			short sTargetSequence = c.sIdle;
+			if (!c.IsCurSequence(sTargetSequence))
+				c.Blend(sTargetSequence, 0, 10, false);
+		}
 	}
 
 	virtual bool ScoreControl();

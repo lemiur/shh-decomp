@@ -1248,21 +1248,21 @@ void char_script_Human::Ranged_UpdateAccuracy() // FUNCTION: SHH 0x10aeee10
 	}
 }
 
-void char_script_Human::Ranged_CalculateStickInaccuracyMod(float& rAccuracyMod, float rStickSpeed) // STUB: SHH 0x10aef420 // retail puts c at [ebp-4] above both float locals; no name pair tried does that
+void char_script_Human::Ranged_CalculateStickInaccuracyMod(float& rAccuracyMod, float rStickSpeed) // FUNCTION: SHH 0x10aef420
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
-	float rDiff = rAccuracyMod - rStickSpeed;
-	float rAbsDiff = MAbs(rDiff);
+	float rDelta = MAbs(rAccuracyMod - rStickSpeed);
+
 	if (rAccuracyMod > rStickSpeed)
 	{
-		if (rAbsDiff < 0.1f)
+		if (rDelta < 0.1f)
 			rAccuracyMod = rStickSpeed;
 		else
 			rAccuracyMod -= 0.1f;
 	}
 	else
 	{
-		if (rAbsDiff < 0.05f)
+		if (rDelta < 0.05f)
 			rAccuracyMod = rStickSpeed;
 		else
 			rAccuracyMod += 0.05f;

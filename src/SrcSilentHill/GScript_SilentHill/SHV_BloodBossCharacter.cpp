@@ -1388,7 +1388,7 @@ void char_script_BloodBoss::ExecuteConditionalScripts(float elapsed) // STUB: SH
 // FUNCTION: SHH 0x10942690 ?ScoreControl@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAE_NXZ
 // FUNCTION: SHH 0x109426e0 ?ExecuteNavigation@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEXM@Z
 // FUNCTION: SHH 0x10942700 ?ExecuteMoves@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEXM@Z
-// STUB: SHH 0x10942720 ?DuringCommitted@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEXM@Z
+// FUNCTION: SHH 0x10942720 ?DuringCommitted@?$TScriptState_bloodboss_stun@Uchar_script_BloodBoss@@@@UAEXM@Z
 // FUNCTION: SHH 0x109429d0 ?Init@?$TScriptState_nightmare_death@Uchar_script_BloodBoss@@@@UAEXXZ
 // FUNCTION: SHH 0x109429f0 ?Enter@?$TScriptState_nightmare_death@Uchar_script_BloodBoss@@@@UAEXXZ
 // FUNCTION: SHH 0x10942a20 ?Exit@?$TScriptState_nightmare_death@Uchar_script_BloodBoss@@@@UAEXXZ

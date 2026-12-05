@@ -115,7 +115,7 @@ struct TScriptState_bloodboss_stun : public scripting::TScriptStateImpl<T>
 			if (c.IsSqCat(_sqcat_stunned, -1))
 			{
 				float rGameTime = TGO::GetTotalElapsedGameTime();
-				if (rGameTime > c.rStartStunTime + 20.0)
+				if (c.rStartStunTime + 20.0 < rGameTime)
 				{
 					c.Health_SetAmount((float)(c.rQuadHealthStart + 35.0));
 					c.bStayStunned = false;
@@ -153,7 +153,7 @@ struct TScriptState_bloodboss_stun : public scripting::TScriptStateImpl<T>
 		else if (c.IsSqCat(_sqcat_stunned, -1))
 		{
 			float rGameTime = TGO::GetTotalElapsedGameTime();
-			if (rGameTime > c.rStartStunTime + 10.0)
+			if (c.rStartStunTime + 10.0 < rGameTime)
 			{
 				c.Health_RestorePoints(50.0f);
 				c.bStayStunned = false;
