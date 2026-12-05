@@ -557,25 +557,25 @@ void _UI::TUIScreen::Render() // FUNCTION: SHH 0x107ccfc0
 	}
 }
 
-_UI::TUIElement* _UI::TUIScreen::GetElement(const TIDString& name) const // STUB: SHH 0x107cd040
+_UI::TUIElement* _UI::TUIScreen::GetElement(const TIDString& name) const // FUNCTION: SHH 0x107cd040
 {
-	// statement
-	// statement
+	if (name.IsEmpty())
+		return 0;
 
-	// statement
+	for (int i = 0, num = m_dScreenItems.Length(); i < num; ++i)
+	{
+		TUIElement* pElement = m_dScreenItems[i]->Find(name);
+		if (pElement)
+			return pElement;
+	}
 
-	// statement
 
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
+	for (int i = 0, num = m_dControllers.Length(); i < num; ++i)
+	{
+		TUIElement* pElement = m_dControllers[i]->Find(name);
+		if (pElement)
+			return pElement;
+	}
 
 
 	return 0;
@@ -843,20 +843,20 @@ void _UI::TUIScreenList::PreCache() // STUB: SHH 0x107cdcc0
 
 }
 
-void _UI::TUIScreenList::FreeLevelData() // STUB: SHH 0x107cdf00
+void _UI::TUIScreenList::FreeLevelData() // FUNCTION: SHH 0x107cdf00
 {
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
+	for (int i = m_dScreenList.Length() - 1; i >= 0; i--)
+	{
+		if (!Mem_DataIsInGlobalHeap(m_dScreenList[i]))
+		{
+			delete m_dScreenList[i];
+			m_dScreenList.Remove(i);
+		}
+		else
+		{
+			m_dScreenList[i]->FreeLevelData();
+		}
+	}
 }
 
 void _UI::TUIScreenList::Init() // FUNCTION: SHH 0x107cdfd0
@@ -927,27 +927,27 @@ void _UI::TUIScreenList::ChangeCurrentScreen(TIDString screenName) // FUNCTION: 
 	ChangeCurrentScreen(pScreen);
 }
 
-void _UI::TUIScreenList::ChangeCurrentScreen(_UI::TUIScreen* pScreen) // STUB: SHH 0x107ce280
+void _UI::TUIScreenList::ChangeCurrentScreen(_UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ce280
 {
-	// statement
+	if (!pScreen)
+	{
+		Log(TString("UIError: Attempted to Switch to a Screen that does not exist"));
 
-	// statement
+		return;
+	}
 
-	// statement
+	if (m_pCurrentScreen == pScreen)
+		return;
 
+	if (m_pCurrentScreen)
+		m_pCurrentScreen->OnLeaveScreen();
 
-	// statement
+	m_pCurrentScreen = pScreen;
 
+	if (m_pCurrentScreen)
+		m_pCurrentScreen->OnEnterScreen();
 
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-	// statement
+	m_pManager->HandleEvent(UIEvent_ChangeScreen);
 }
 
 _UI::TUIScreen* _UI::TUIScreenList::GetScreen(const TIDString& name) const // FUNCTION: SHH 0x107ce3a0
