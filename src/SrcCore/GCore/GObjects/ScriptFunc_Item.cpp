@@ -13,8 +13,8 @@
 #include "TargetFinder.h"
 #include "ITriggerActivate.h"
 #include "CharScriptImplement.h"
-
-
+#include "InstanceManager.h"
+#include "WpnComAmmo.h"
 
 
 
@@ -828,51 +828,51 @@ bool scripting::TScriptCharacter::Weapon_Upgrade(const char* source, const char*
 	return false;
 }
 
-// STUB: SHH 0x105c3500 ?Weapon_UpgradeClipSize@TScriptCharacter@scripting@@QAE_NPBDH@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::Weapon_UpgradeClipSize(const char* weaponName, int newClipSize) // FUNCTION: SHH 0x105c3500
+{
+	TString realWeaponName(weaponName);
+
+	IWeapon* pWeapon = rtti_cast<IWeapon>(m_owner->Inventory()->FindByName(realWeaponName));
+
+	if (pWeapon && pWeapon->Weapon_HasRangedComponent())
+	{
+		TArray<TWeaponComponentBase*> dComponentList;
+		pWeapon->GetComponents(TWeaponComponentAmmo::XML_GetName(), dComponentList);
+
+		if (dComponentList.Length() > 0)
+		{
+			TWeaponComponentAmmo* pAmmo = static_cast<TWeaponComponentAmmo*>(dComponentList.At(0));
 
 
 
+			pAmmo->SetAmmoPerClip(newClipSize);
+			if (pAmmo->GetCurrentAmmoInClip() > pAmmo->GetAmmoPerClip())
 
 
+				pAmmo->SetCurrentAmmoInClip(newClipSize);
+			pAmmo->SetAmmoToReload(newClipSize);
+			pAmmo->SetMaxUnloadedAmmo(newClipSize * 2);
+		}
+	}
+	return false;
+}
+bool scripting::TScriptCharacter::Weapon_AddAmmo(int amount, const char* weaponName) // FUNCTION: SHH 0x105c3640
+{
+	TString realWeaponName(weaponName);
 
+	if (realWeaponName.IsEmpty() && m_owner->Inventory()->HeldItem())
+		realWeaponName = m_owner->Inventory()->HeldItem()->GetName();
 
+	IWeapon* pWeapon = rtti_cast<IWeapon>(m_owner->Inventory()->FindByName(realWeaponName));
 
+	if (pWeapon)
+	{
+		pWeapon->Weapon_AddAmmo(amount);
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c3640 ?Weapon_AddAmmo@TScriptCharacter@scripting@@QAE_NHPBD@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 bool scripting::TScriptCharacter::Weapon_GetMaxAmmo(const char* weaponName, int& clipSize, int& maxAmmoUnloaded) // FUNCTION: SHH 0x105c3790
 {
@@ -982,17 +982,17 @@ void scripting::TScriptCharacter::Inventory_Delete(const char* name) // FUNCTION
 	}
 }
 
-// STUB: SHH 0x105c3a40 ?Inventory_Add@TScriptCharacter@scripting@@QAEXPBD_NH1@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::Inventory_Add(const char* name, bool bHold, int count, bool bDrop) // FUNCTION: SHH 0x105c3a40
+{
+	TString instanceName("I%s", name);
 
+	TScriptDef* pDef = TInstanceManager::FindScriptDef(instanceName.GetBufPtr());
 
+	ASSERTMSG(pDef, TErrorString("Can't create item %s.", name));
 
-
-
-
-
-
-
-
+	while (count-- > 0)
+		m_owner->LoadInventoryItem(pDef->GetTypeInfo(), bHold ? 2 : 0, bDrop);
+}
 
 void scripting::TScriptCharacter::Inventory_PreCacheWeapon(const char* weaponName) // FUNCTION: SHH 0x105c3b70
 {
