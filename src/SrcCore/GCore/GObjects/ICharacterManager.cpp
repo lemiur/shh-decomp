@@ -698,28 +698,28 @@ TSpawnLocation::~TSpawnLocation() // FUNCTION: SHH 0x10263a90
 
 
 
-// STUB: SHH 0x10263b30 ?Init@TSpawnLocation@@QAEXPAUICharacterManager@@H@Z // Recover manager binding, throttle validation and the spawn-location diagnostic initialization.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TSpawnLocation::Init(ICharacterManager* pManager, int index) // STUB: SHH 0x10263b30
+{
+	m_manager = pManager;
+	m_errors.SetName(TString("Location %d", index));
+	m_triggerThrottle.Validate(m_manager);
+	if (m_exclusiveCharacter != NULL)
+	{
+		int templateIndex = m_manager->FindTemplateIndexUsingCharacter(m_exclusiveCharacter);
+		if (templateIndex >= 0)
+			m_specificTemplate = m_manager->GetTemplateUsingIndex(templateIndex);
+		else
+		{
+			if (g_logErrorEngine)
+			{
+				TString string("    ERROR: Location 'ICharacterSpawnLocation_%d' Disabled. Could not find 'exclusive character' '%s' in the managers template list", m_numId, m_exclusiveCharacter->m_instanceName.ToCharPtr());
+				g_logErrorEngine->Add(string, true, m_manager);
+			}
+			m_bDisabled = true;
+			m_lastState = STE_DISABLED;
+		}
+	}
+}
 
 
 
