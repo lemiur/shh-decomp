@@ -6339,30 +6339,30 @@ void TConsoleDebugDisplayDialogLoad::Line_SetText(const char* pText) // FUNCTION
 }
 
 
+void TConsoleDebugDisplayDialogLoad::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // STUB: SHH 0x10179d00
+{
+	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
+	TVector2 vOffset(0.0f, 0.0f);
 
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("Time Character Class      Char ID     Filename  Text    ").GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("---- -------------------- ----------  --------  --------").GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
 
+	for (int i = 0; i < 16; i++)
+	{
+		int index = nTrack - i - 1;
+		index += 32;
+		index &= 15;
+		TTrackLine& line = dTrack[index];
+		if (line.valid)
+		{
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%4.1f %-20s 0x%08x  %8s  %s", line.miliseconds, line.charClass, line.id, line.filename, line.text).GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -11320,7 +11320,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 
 
-// STUB: SHH 0x10179d00 ?DrawDebugInfo@TConsoleDebugDisplayDialogLoad@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 // STUB: SHH 0x10179fb0 ?DrawDebugInfo@TConsoleDebugDisplayStreamCinematic@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
 // STUB: SHH 0x1017b6b0 ?DrawDebugInfo@TConsoleDebugDisplayParticleProfile@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
