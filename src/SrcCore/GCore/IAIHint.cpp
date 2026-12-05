@@ -1,3 +1,5 @@
+// include: c:\slayer\PC
+#include "Slayer/standard/TPropertySystem.h"
 #include "StdDynArray.hpp"
 #include "IInstancePtr.hpp"
 #include "ICharacter.h"
@@ -18,6 +20,7 @@
 #include <stdio.h>
 #include "AIDebug.h"
 #include "GObjects/IInteractiveMesh.h"
+#include "AIMovement.h"
 
 struct ICharacter;
 struct TAIHintDependency;
@@ -34,9 +37,6 @@ static const char* s_playModeValues[] = {
 	"Once",
 	"Until Notified By Script"
 };
-
-
-
 
 
 
@@ -712,55 +712,55 @@ void IAIHint::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x106afb5
 	IObject::SerializeProperties(aArchive);
 }
 
+void IAIHint::Prop_Serialize() // FUNCTION: SHH 0x106afb70
+{
+	IObject::Prop_Serialize();
+
+	TProperty* pProperty = 0;
+
+	GetClassScriptDef()->Prop_AddGrpList_("Dependencies", m_dDependencies, 0x100, 0, __FILE__, __LINE__)->SetHelpText("Hint requirements that must be completed while using the hint.")->nSlayEdPropType = 1;
+	GetClassScriptDef()->Prop_AddGrpList_("Conditions", m_dConditions, 0x100, 0, __FILE__, __LINE__)->SetHelpText("Conditions that must be met before an AI can use this hint.")->nSlayEdPropType = 1;
+
+	GetClassScriptDef()->Prop_AddFlt("Offset", m_fOffset, 0, 0.0f, FLT_MAX)->SetHelpText("The distance away that the AI should use the point.");
+	GetClassScriptDef()->Prop_AddBool("Allow All Characters", m_bAllCharacters, 0)->SetHelpText("If TRUE, all characters will use this point and the 'Allow Characters' field is ignored.");
+	GetClassScriptDef()->Prop_AddInstPtrList("Allow Characters", m_dAllowCharacters, 0x10, 0)->SetHelpText("If 'Applies To All Characters' is FALSE, this list contains characters that are allowed to use the hint.");
+	GetClassScriptDef()->Prop_AddBool("One At A Time", m_bOneAtATime, 0)->SetHelpText("If TRUE, only one character may use this hint at a time.");
+	GetClassScriptDef()->Prop_AddBool("Obey Facing", m_bObeyFacing, 0)->SetHelpText("If TRUE, characters will always align themselves with the interest point before activating it.")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddBool("Can Use Autonomously", m_bUseAutonomously, 0)->SetHelpText("If FALSE, characters won't use this hint unless triggered to do so by an LD.");
+	GetClassScriptDef()->Prop_AddBool("Requires Armed Weapon", m_bRequiresArmedWeapon, 0)->SetHelpText("If TRUE, characters are required to arm a weapon before coming to the hint.");
+	GetClassScriptDef()->Prop_AddDrp("Urgency", m_eUrgency, 0, s_urgencyValues, 5)->SetHelpText("The urgency level at which characters should approach the hint.");
+
+	GetClassScriptDef()->Prop_AddInstPtrList("Trigger On Use Complete", m_dTriggerOnComplete, 0x100, 0)->SetHelpText("When an AI finishes using this hint, trigger these objects.")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddInstPtrList("Trigger On Arrival", m_dTriggerOnArrival, 0x100, 0)->SetHelpText("When an AI arrives at this hint, trigger these objects.")->nSlayEdPropType = 2;
+
+	pProperty = GetClassScriptDef()->Prop_AddInstPtrList("Task Characters On Trigger", m_dTaskCharacters, 0x100, 0);
+	pProperty->nSlayEdPropType = 1;
+	pProperty->SetHelpText("When triggered, the assigned characters will receive a task to use this hint.");
+
+	GetClassScriptDef()->Prop_AddBool("Send Tasks Only Once", m_bTriggerOnce, 0)->SetHelpText("If TRUE, the assigned characters will only be triggered once.");
+
+	GetClassScriptDef()->Prop_AddFlg_Begin_("Task Flags", m_taskFlags, 0, __FILE__, __LINE__);
+
+	GetClassScriptDef()->Prop_AddFlgBit("Allow Attack During Goto", m_taskFlags, 0, TASKFLAG_AllowAttacking)->SetHelpText("If TRUE, AIs can attack their target while approaching the hint.");
+	GetClassScriptDef()->Prop_AddFlgBit("Disallow Formation During Goto", m_taskFlags, 0, TASKFLAG_DisallowFormation)->SetHelpText("If true, characters will not consider entering formation while on gotos.");
+	GetClassScriptDef()->Prop_AddFlgBit("Cancel Goto If Attacked", m_taskFlags, 0, TASKFLAG_CancelIfAttacked)->SetHelpText("If true, characters will cancel the goto task if an enemy fires at them or encroaches.");
+	GetClassScriptDef()->Prop_AddFlgBit("Cancel Goto If Enemy Spotted", m_taskFlags, 0, TASKFLAG_CancelIfEnemySpotted)->SetHelpText("If true, characters will cancel the goto task if they spot an enemy.");
+	GetClassScriptDef()->Prop_AddFlgBit("Cancel Goto If Enemy Heard", m_taskFlags, 0, TASKFLAG_CancelIfEnemyHeard)->SetHelpText("If true, characters will cancel the goto task if they hear an enemy.");
+	GetClassScriptDef()->Prop_AddFlgBit("Cancel Goto If Enemy Detected", m_taskFlags, 0, TASKFLAG_CancelIfEnemyDetected)->SetHelpText("If true, characters will cancel the goto task if they detect an enemy.");
+	GetClassScriptDef()->Prop_AddFlgBit("Cancel Goto If Squad Member Dies", m_taskFlags, 0, TASKFLAG_CancelIfSquadMemberDies)->SetHelpText("If true, characters will cancel goto of any squad member is killed.");
+	GetClassScriptDef()->Prop_AddFlg_End();
 
 
 
+	GetClassScriptDef()->Prop_AddGrp_("Drive Variables", m_driveVars, 0, __FILE__, __LINE__);
+
+	GetClassScriptDef()->Prop_AddFlt("Avoid After Usage", m_fProhibitTimeAfterCompletionMe, 0, -1.0e38f, 1.0e38f)->SetHelpText("After an AI uses this hint, he is prohibited from using it for the specified time.");
+	GetClassScriptDef()->Prop_AddFlt("Disable Hint After Usage", m_fProhibitTimeAfterCompletionAll, 0, -1.0e38f, 1.0e38f)->SetHelpText("After an AI uses this hint, ALL AIs are prohibited from using it for the specified time.");
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	GetClassScriptDef()->Prop_AddGrpList_("Live Objects", m_dLiveObjects, 0x10, 0, __FILE__, __LINE__)->SetHelpText("For this hint to be valid, all attached objects must be 'alive' (Applies to Multi-Stage Chunks Only).");
+}
 
 void IAIHint::TLiveObjectData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b02d0 // The property registration and its cleanup need original-path comparison.
 {
@@ -1693,3 +1693,8 @@ template void* TControllerItemInterface<TAIHintDependency::TAIHintDependencyInfo
 template void* TControllerItemInterface<TAIHintDependency::TAIHintDependencyInfo_Pause>::PropConstructor();
 // FUNCTION: SHH 0x106b5000 ?PropConstructor@?$TControllerItemInterface@UTAIHintDependencyInfo_Interact@TAIHintDependency@@@@SAPAXXZ
 template void* TControllerItemInterface<TAIHintDependency::TAIHintDependencyInfo_Interact>::PropConstructor();
+// FUNCTION: SHH 0x106b5110 ??$Prop_AddGrpList__@UTAIHintDependency@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAIHintDependency@@@@FG0H@Z
+// FUNCTION: SHH 0x106b5460 ??$Prop_AddGrpList__@UTLiveObjectData@IAIHint@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLiveObjectData@IAIHint@@@@FG0H@Z
+// FUNCTION: SHH 0x106b7640 ??$Prop_Controller_Add__@UTAIHintDependencyInfo_PlaySequence@TAIHintDependency@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTAIHintDependencyInfo_PlaySequence@TAIHintDependency@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x106b7740 ??$Prop_Controller_Add__@UTAIHintDependencyInfo_Pause@TAIHintDependency@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTAIHintDependencyInfo_Pause@TAIHintDependency@@P6APAXXZP6AXPAX@Z0H@Z
+// FUNCTION: SHH 0x106b7840 ??$Prop_Controller_Add__@UTAIHintDependencyInfo_Interact@TAIHintDependency@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTAIHintDependencyInfo_Interact@TAIHintDependency@@P6APAXXZP6AXPAX@Z0H@Z
