@@ -1,6 +1,6 @@
 #ifndef STDPACK_H
 #define STDPACK_H
-
+#include "StdAssert.h"
 struct TArchive;
 struct TFileName;
 
@@ -47,6 +47,38 @@ inline void* TPackFile::GetData(unsigned int index) // FUNCTION: SHH 0x10c9ec60 
 inline const char* TPackFile::GetName(unsigned int index) // FUNCTION: SHH 0x10c9ec80
 {
 	return reinterpret_cast<const char*>(this) + GetFileHeader(index)->m_nameIndex;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline TPackFile::TFileHeader* TPackFile::GetFileHeader(unsigned int index) // STUB: SHH 0x101336a0 // retail __FILE__ spells the folder lowercase (Slayer/standard), from the includer
+{
+	ASSERTMSG(index >= 0 && index < GetHeader()->m_count, TString("Pack file index out of bounds."));
+	return reinterpret_cast<TFileHeader*>(GetHeader() + 1) + index;
 }
 
 #endif

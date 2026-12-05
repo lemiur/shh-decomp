@@ -547,7 +547,7 @@ void TRndShadowMapAgent::PreAllocateTexturesAndShaders() // FUNCTION: SHH 0x1112
 
 
 
-TRndShadowMapAgent::TRndShadowMapAgent() // STUB: SHH 0x11128790 // The first-instance setup is recovered. The retail stack frame and unwind data still differ.
+TRndShadowMapAgent::TRndShadowMapAgent() // FUNCTION: SHH 0x11128790
 {
 
 

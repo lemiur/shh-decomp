@@ -535,7 +535,7 @@ void TCinematics::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107b2b80
 }
 
 
-TArchive& operator<<(TArchive& aArchive, TCinematics*& pCinematics) // STUB: SHH 0x107b2c60
+TArchive& operator<<(TArchive& aArchive, TCinematics*& pCinematics) // FUNCTION: SHH 0x107b2c60
 {
 	bool bValid = pCinematics;
 

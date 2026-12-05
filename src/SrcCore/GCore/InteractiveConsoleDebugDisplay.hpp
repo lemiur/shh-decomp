@@ -453,20 +453,20 @@ inline void TI_C_D_D_ElementEdit::AddField(TI_C_D_D_Field* field) // STUB: SHH 0
 
 
 
+inline void TI_C_D_D_ElementEdit::ValueTickUpFocusElement() // STUB: SHH 0x1011c700
+{
+	if (m_dUserFields.Length() > 0)
+		m_dUserFields[m_focus]->ValueTickUp();
+
+}
 
 
+inline void TI_C_D_D_ElementEdit::ValueTickDownFocusElement() // STUB: SHH 0x1011c770
+{
+	if (m_dUserFields.Length() > 0)
+		m_dUserFields[m_focus]->ValueTickDown();
 
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 

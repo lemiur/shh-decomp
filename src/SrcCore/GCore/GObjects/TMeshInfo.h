@@ -32,4 +32,15 @@ struct TCharacterInformation {
 	char* Get_TextureSuffix(int);
 };
 
+// tmeshinfo.h:90
+inline char* TCharacterInformation::Get_MeshName(int index, bool preferLowRes) // STUB: SHH 0x101333e0
+{
+	for (int i = 0; m_dMeshData[i].m_Description; i++)
+	{
+		if (i == index)
+			return (preferLowRes && m_dMeshData[index].m_pMeshNameLR) ? m_dMeshData[index].m_pMeshNameLR : m_dMeshData[index].m_pMeshNameHR;
+	}
+	return 0;
+}
+
 #endif

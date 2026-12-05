@@ -25,7 +25,7 @@ enum
 {
 	COMPARE_EXT = 1,
 	COMPARE_FILE = 2,
-	COMPARE_PATH = 4,
+	COMPARE_PATH = 4, COMPARE_ALL = 0xF,
 };
 
 struct TFileName {

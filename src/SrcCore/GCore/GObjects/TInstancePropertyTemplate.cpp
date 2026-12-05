@@ -570,7 +570,7 @@ void TInstanceProperty_Mesh::SerializeList(TArchive& aArchive, TArray<TGMMeshSpe
 	}
 }
 
-void TInstanceProperty_Mesh::SerializeItem(TArchive& aArchive, TGMMeshSpec& aMeshSpec) // STUB: SHH 0x10326e40 // The mesh archive call agrees and its caller reserves a different frame.
+void TInstanceProperty_Mesh::SerializeItem(TArchive& aArchive, TGMMeshSpec& aMeshSpec) // FUNCTION: SHH 0x10326e40
 {
 	aArchive << aMeshSpec;
 	if (aArchive.IsReading())

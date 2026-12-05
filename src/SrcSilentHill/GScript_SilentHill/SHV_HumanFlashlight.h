@@ -46,4 +46,14 @@ struct AlexFlashlightVariables
 	void SetGrappleFLTarget(bool bOnTargBone);
 };
 
+// shv_humanflashlight.h:118
+inline AlexFlashlightVariables::AlexFlashlightVariables() // FUNCTION: SHH 0x108d3fe0
+	: pMe(0), TargetState(0), TargetTimerMax(30), TargetTimer(0), TargetLoc(0.0f, 0.0f, 0.0f), TargetOldLoc(0.0f, 0.0f, 0.0f),
+	HasBeenSetUp(false), IsOn(false), PlayerInputBlocked(false), PreBlockState(false), IsPrecisionOn(false), IsSuspended(false),
+	IsLocked(false), iCurStalkTargID(0), iCurFLTargBoneID(0), bInGrappleKeepOnTargBone(true), IsInFlicker(false),
+	IsFlickeringOff(false), FlickerCount(0), FlickerDelay(0), FlickerDuration(500), ColorMaxRed(1.0f), ColorMaxGreen(1.0f),
+	ColorMaxBlue(1.0f), FlashlightPower(100.0f), SwitchSound(0)
+{
+}
+
 #endif

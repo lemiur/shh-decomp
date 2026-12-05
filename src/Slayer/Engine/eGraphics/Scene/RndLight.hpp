@@ -171,6 +171,54 @@ public:
 	virtual TRndLightTechnique GetTechnique() { return RND_LIGHT_TECHNIQUE_PROJECTOR; }
 };
 
+// Retail asserts on rndlight.hpp line 17, where this file still declares TRndVertexLight.
+inline void TRndProjectorLight::SetLightType(TRndLightType lightType) // STUB: SHH 0x10e50780 // the assert's __LINE__ is 17
+{
+	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
+	m_type = lightType;
+	if (lightType == RND_LIGHT_PARALLEL)
+		m_usageFlags |= RND_CAMERA_2D;
+	else
+		m_usageFlags &= ~RND_CAMERA_2D;
+}
+
+// Retail asserts on rndlight.hpp line 30.
+inline void TRndProjectorLight::SetShadowmapContainsStatic(bool enable) // STUB: SHH 0x10e508a0 // the assert's __LINE__ is 30
+{
+	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
+	if (enable)
+		m_flags |= RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_STATIC;
+	else
+		m_flags &= ~RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_STATIC;
+}
+
+// Retail asserts on rndlight.hpp line 41.
+inline void TRndProjectorLight::SetShadowmapContainsDynamic(bool enable) // STUB: SHH 0x10e509a0 // the assert's __LINE__ is 41
+{
+	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
+	if (enable)
+		m_flags |= RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_DYNAMIC;
+	else
+		m_flags &= ~RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_DYNAMIC;
+}
+
+// Retail asserts on rndlight.hpp line 52.
+inline void TRndProjectorLight::SetAttenuationType(TRndLightAttenuationType attenuationType, float power) // STUB: SHH 0x10e50aa0 // the assert's __LINE__ is 52
+{
+	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
+	m_attenuationType = attenuationType;
+	if (m_attenuationType == RND_LIGHT_ATTENUATION_LINEAR)
+		m_attenuationPower = 1.0f;
+	else
+		m_attenuationPower = power;
+}
+
+// rndlight.h:218
+inline void TRndLight::SetName(const char* pName) // STUB: SHH 0x10e50670
+{
+	m_name = TIDString(pName);
+	StrCpy(m_pName, pName);
+}
 
 inline void TRndVertexLight::SetPosition(const TVector& p) // FUNCTION: SHH 0x110ed390
 {
