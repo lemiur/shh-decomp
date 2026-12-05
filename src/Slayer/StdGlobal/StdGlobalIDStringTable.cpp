@@ -398,28 +398,28 @@ namespace
 
 
 
-inline void TStringTable_Implementation::TNameTable::Append(TTextReader& r) // STUB: SHH 0x10ef47a0 // The text append and sort path stages its tag and record temporaries differently.
+inline void TStringTable_Implementation::TNameTable::Append(TTextReader& r) // FUNCTION: SHH 0x10ef47a0
 {
-	int offset = m_Data.Length();
+	int appendPosition = m_Data.Length();
 	ReserveMemory(r);
 
-	unsigned int i = 0;
-	while (i != r.nLines)
+	for (unsigned int i = 0, end = r.nLines; i != end;)
 	{
 		char contents[4096];
 		int len;
 		char tag[256];
-		if (L_ReadString(r, contents, tag, len, i))
-		{
-			char* suffix = StrRChr(tag, '_');
-			if (suffix && StrCmp(suffix, "_PC") == 0)
-				*suffix = '\0';
-			TEntry entry(TIDString(tag), offset);
-			m_Index.Add(entry);
-			StrCpy(&m_Data[offset], contents);
-			offset += StrLen(contents);
-			m_Data[offset++] = '\0';
-		}
+		if (!L_ReadString(r, contents, tag, len, i))
+			continue;
+
+		char* pUnderscore = StrRChr(tag, '_');
+		if (pUnderscore && StrCmp(pUnderscore, "_PC") == 0)
+			*pUnderscore = '\0';
+		TEntry entry(TIDString(tag), appendPosition);
+		m_Index.Add(entry);
+		StrCpy(&m_Data[appendPosition], contents);
+		appendPosition += StrLen(contents);
+		m_Data[appendPosition] = '\0';
+		++appendPosition;
 	}
 	std::sort(m_Index.Begin(), m_Index.End());
 }
@@ -433,14 +433,14 @@ inline void TStringTable_Implementation::TNameTable::Append(TTextReader& r) // S
 
 
 
-inline const char* TStringTable_Implementation::TNameTable::operator[](const TIDString& key) const // STUB: SHH 0x10ef5120 // The lower-bound lookup and temporary entry cleanup expand differently.
+inline const char* TStringTable_Implementation::TNameTable::operator[](const TIDString& key) const // STUB: SHH 0x10ef5120 // Instructions equal; the frame is 32 bytes larger (declined std::lower_bound helpers reserve more)
 {
-	const TEntry* pEntry = std::lower_bound(m_Index.Begin(), m_Index.End(), TEntry(key));
-	if (pEntry == m_Index.End())
+	const TEntry* i = std::lower_bound(m_Index.Begin(), m_Index.End(), TEntry(key));
+	if (m_Index.End() == i)
 		return &m_Data[0];
-	if (pEntry->key.ToUlong() != key.ToUlong())
+	if (i->key != key)
 		return &m_Data[0];
-	return &m_Data[pEntry->idx];
+	return &m_Data[i->idx];
 }
 
 
@@ -463,23 +463,23 @@ inline const char* TStringTable_Implementation::TNameTable::operator[](const TID
 
 
 
-inline void TStringTable_Implementation::TNameTable::ReserveMemory(TTextReader& r) // STUB: SHH 0x10ef4a80 // The reservation loop has a different frame and local layout.
+inline void TStringTable_Implementation::TNameTable::ReserveMemory(TTextReader& r) // FUNCTION: SHH 0x10ef4a80
 {
-	int entryCount = 0;
-	int dataSize = 0;
-	unsigned int i = 0;
-	unsigned int lines = r.nLines;
-	while (i != lines)
+	int nString = 0;
+	int nByteValue = 0;
+	for (unsigned int i = 0, end = r.nLines; i != end;)
 	{
 		int len;
 		if (L_ReadString(r, 0, 0, len, i))
 		{
-			++entryCount;
-			dataSize += len + 1;
+			++nString;
+			nByteValue += len + 1;
 		}
 	}
-	m_Data.SetLength(m_Data.Length() + dataSize, '\0');
-	m_Index.Reserve(m_Index.Length() + entryCount);
+
+	m_Data.SetLength(m_Data.Length() + nByteValue, '\0');
+	m_Index.Reserve(m_Index.Length() + nString);
+
 }
 
 
@@ -489,28 +489,28 @@ inline void TStringTable_Implementation::TNameTable::ReserveMemory(TTextReader& 
 
 
 
-inline bool TStringTable_Implementation::TNameTable::L_ReadString(TTextReader& r, char* pOutput, char* outputTag, int& dataLen, unsigned int& scanLine) // STUB: SHH 0x10ef4bb0 // The multiline parser has different local storage and continuation control flow.
+inline bool TStringTable_Implementation::TNameTable::L_ReadString(TTextReader& r, char* pOutput, char* outputTag, int& dataLen, unsigned int& scanLine) // FUNCTION: SHH 0x10ef4bb0
 {
-	const char* pLine = r.GetLineString(scanLine, 0);
-	if (!pLine || *pLine == '#' || *pLine != '[')
+	const char* pc0 = r.GetLineString(scanLine, 0);
+	if (!pc0 || *pc0 == '#' || *pc0 != '[')
 	{
 		++scanLine;
 		return false;
 	}
 
-	++pLine;
+	++pc0;
 	char szID[1024];
-	char* pID = szID;
-	while (*pLine && *pLine != ']')
+	char* pcTmp = szID;
+	while (*pc0 && *pc0 != ']')
 	{
-		*pID = *pLine;
-		++pID;
-		++pLine;
+		*pcTmp = *pc0;
+		++pcTmp;
+		++pc0;
 	}
-	*pID = '\0';
+	*pcTmp = '\0';
 	enum { MAX_TAG_LEN = 256 };
 	enum { MAX_DATA_LEN = 4096 };
-	int len = pID - szID;
+	int len = pcTmp - szID;
 
 
 
@@ -545,16 +545,16 @@ inline bool TStringTable_Implementation::TNameTable::L_ReadString(TTextReader& r
 
 
 
-	ASSERTMSG(len < MAX_TAG_LEN, TErrorString("String table tags can't be longer than %d bytes, but found string '%s'", MAX_TAG_LEN, szID));
+	ASSERTMSG(len < MAX_TAG_LEN, TErrorString("String table tags can't be longer than %d bytes, but found string '%s'", len, szID));
 	if (outputTag)
 		StrCpy(outputTag, szID);
 
-	++pLine;
-	while (*pLine == ' ' || *pLine == '\t')
-		++pLine;
+	++pc0;
+	while (*pc0 == ' ' || *pc0 == '\t')
+		++pc0;
 	if (pOutput)
 	{
-		StrCpy(pOutput, pLine);
+		StrCpy(pOutput, pc0);
 		++scanLine;
 		for (;;)
 		{
@@ -572,7 +572,7 @@ inline bool TStringTable_Implementation::TNameTable::L_ReadString(TTextReader& r
 
 
 
-			ASSERTMSG(StrLen(pData) + StrLen(pOutput) < MAX_DATA_LEN, TErrorString("String table data can't exceed %d bytes, but limit is exceeded by '%s'", MAX_DATA_LEN, szID));
+			ASSERTMSG(StrLen(pData) + StrLen(pOutput) < MAX_DATA_LEN, TErrorString("String table data can't exceed %d bytes, but limit is exceeded by '%s'", MAX_DATA_LEN, pOutput));
 			StrCat(pOutput, pData);
 			++scanLine;
 		}
@@ -580,7 +580,7 @@ inline bool TStringTable_Implementation::TNameTable::L_ReadString(TTextReader& r
 	}
 	else
 	{
-		dataLen = StrLen(pLine);
+		dataLen = StrLen(pc0);
 		++scanLine;
 		for (;;)
 		{
@@ -668,9 +668,9 @@ int TStringTable_Implementation::LoadLanguageTable(const char* pszFile, int tabl
 
 
 
-TStringTable_Implementation::~TStringTable_Implementation() // STUB: SHH 0x10ef36e0 // Inline delete expansion for the name table changes the unwind frame.
+TStringTable_Implementation::~TStringTable_Implementation() // STUB: SHH 0x10ef36e0 // Instructions equal; the frame is 4 bytes larger (the inlined TNameTable delete)
 {
-	for (int i = 0; i < m_NameTables.Length(); ++i)
+	for (int i = 0, end = m_NameTables.Length(); i < end; ++i)
 		delete m_NameTables[i];
 }
 
@@ -768,10 +768,10 @@ TStringTable::~TStringTable() // FUNCTION: SHH 0x10ef3cc0
 
 
 
-void TStringTable::Init() // STUB: SHH 0x10ef3ce0 // The allocation cleanup and local storage around the first language-table load differ.
+void TStringTable::Init() // FUNCTION: SHH 0x10ef3ce0
 {
-	TStringTable* pTable = new TStringTable_Implementation;
-	IStandard->base.pIF->pStringTable = pTable;
+	IStandard->base.pIF->pStringTable = new TStringTable_Implementation;
+
 	const int tableID = 0;
 	IStandard->base.pIF->pStringTable->LoadLanguageTable("strings", tableID);
 }

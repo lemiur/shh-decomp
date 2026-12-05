@@ -105,7 +105,7 @@ TMovieSubtitleManager* TMovieSubtitleManager::Create() // STUB: SHH 0x10f092d0 /
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10f09b00 ??0TMovieSubtitleManager@@QAE@XZ // The inlined hash constructors reserve different exception-frame temporaries.
+// FUNCTION: SHH 0x10f09b00 ??0TMovieSubtitleManager@@QAE@XZ
 // FUNCTION: SHH 0x10f09c50 ??1TLineEntry@TMovieSubtitleManager@@QAE@XZ
 // FUNCTION: SHH 0x10f0a070 ??_G?$THashString@PAUTMovieSpeakerData@TMovieSubtitleManager@@$0CF@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f0a0b0 ??_G?$THashString@PAUTMovieData@TMovieSubtitleManager@@$0CF@@@UAEPAXI@Z

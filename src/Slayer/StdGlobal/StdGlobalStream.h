@@ -146,8 +146,8 @@ struct TStreamManager
 		void (*pSyncCallback)(const TIDString&, void*); /* +0x010 */
 		void* pUserData; /* +0x014 */
 		TStreamManager::TStreamingJob* pNext; /* +0x018 */
-		TStreamingJob(); // stdglobalstream.h:229
-		void Reset(); // stdglobalstream.h:232
+		TStreamingJob() { Reset(); } // stdglobalstream.h:229
+		void Reset() { pExecCallback = NULL; pSyncCallback = NULL; pNext = NULL; pUserData = NULL; } // stdglobalstream.h:232
 	}; // sizeof 0x1C
 private:
 	TArray<TStreamManager::StreamingBucket> m_Buckets; /* +0x008 */

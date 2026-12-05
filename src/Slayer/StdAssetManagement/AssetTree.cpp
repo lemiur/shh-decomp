@@ -43,7 +43,7 @@ namespace
 }
 TAssetTree::TAssetTree()
 	: m_foundDuplicates(false), m_dSubdirectory(0), m_nSubdirectory(0),
-	  m_timeAndDateSerialized(0), m_fileStringTable(2048, 64) // STUB: SHH 0x10bceca0 // The constructor body has the retail length but its exception frame and unwind offsets differ.
+	  m_timeAndDateSerialized(0), m_fileStringTable(2048, 64) // FUNCTION: SHH 0x10bceca0
 {
 
 	m_pHashAllocator = new THashAllocator<unsigned short>(0);
@@ -55,7 +55,7 @@ TAssetTree::TAssetTree()
 
 
 
-TAssetTree::~TAssetTree() // STUB: SHH 0x10bcee20 // The destructor body has the retail length but its exception frame and unwind offsets differ.
+TAssetTree::~TAssetTree() // FUNCTION: SHH 0x10bcee20
 {
 	for (int i = 0; i < RESOURCETYPE_COUNT_SAFETYMARGIN; ++i)
 	{
@@ -295,9 +295,9 @@ char* TAssetTree::BuildSubPath(const short index, const unsigned int strLength) 
 
 
 
-void TAssetTree::SerializeBinary(TArchive& archive) // STUB: SHH 0x10bcfeb0 // Filename block serialization still differs in stack temporaries and position tracking.
+void TAssetTree::SerializeBinary(TArchive& archive) // FUNCTION: SHH 0x10bcfeb0
 {
-	unsigned int filesPosition;
+	unsigned int nTotalFilesPos;
 	unsigned int magicNum = ASSET_TREE_HEADER_MAGICNUM;
 
 
@@ -310,16 +310,16 @@ void TAssetTree::SerializeBinary(TArchive& archive) // STUB: SHH 0x10bcfeb0 // F
 	archive << m_timeAndDateSerialized;
 	archive << m_nSubdirectory;
 
-	filesPosition = archive.Pos();
+	nTotalFilesPos = archive.Pos();
 
 	archive << m_nTotalFiles;
 	if (archive.IsReading())
 		m_dSubdirectory = new TSubdirectory[m_nSubdirectory];
 
-	for (unsigned int i = 0; i < static_cast<unsigned int>(m_nSubdirectory); ++i)
+	for (unsigned int iDir = 0; iDir < static_cast<unsigned int>(m_nSubdirectory); ++iDir)
 	{
-		m_dSubdirectory[i].SerializeBinary(archive, this);
-		m_dSubdirectory[i].m_idx = i;
+		m_dSubdirectory[iDir].SerializeBinary(archive, this);
+		m_dSubdirectory[iDir].m_idx = iDir;
 	}
 
 	unsigned int magicNumFilenames = ASSET_TREE_FILENAMES_HEADER;
@@ -328,13 +328,13 @@ void TAssetTree::SerializeBinary(TArchive& archive) // STUB: SHH 0x10bcfeb0 // F
 	{
 		int nSize = m_fileStringTable.CharCountUsed();
 		archive << nSize;
-		archive.Pos();
-		unsigned int i = 0;
-		unsigned int nStrings = m_fileStringTable.StringCount();
-		for (; i < nStrings; ++i)
+		unsigned int nStart = archive.Pos();
+
+
+		for (unsigned int i = 0, n = m_fileStringTable.StringCount(); i < n; ++i)
 		{
-			const char* pName = m_fileStringTable[i];
-			archive.Serialize(const_cast<char*>(pName), StrLen(pName) + 1);
+			const char* szEntry = m_fileStringTable[i];
+			archive.Serialize(const_cast<char*>(szEntry), StrLen(szEntry) + 1);
 		}
 	}
 	else
@@ -358,15 +358,15 @@ void TAssetTree::SerializeBinary(TArchive& archive) // STUB: SHH 0x10bcfeb0 // F
 		m_pHashAllocator = new THashAllocator<unsigned short>(m_nTotalFiles);
 
 	unsigned int nFiles = 0;
-	for (unsigned int i = 0; i < RESOURCETYPE_COUNT_SAFETYMARGIN; ++i)
-		nFiles += m_dGroup[i].SerializeBinary(archive, this, m_pHashAllocator);
+	for (unsigned int iGrp = 0; iGrp < RESOURCETYPE_COUNT_SAFETYMARGIN; ++iGrp)
+		nFiles += m_dGroup[iGrp].SerializeBinary(archive, this, m_pHashAllocator);
 
 	if (!archive.IsReading())
 	{
-		unsigned int end = archive.Pos();
-		archive.SeekPosition(filesPosition);
+		unsigned int nPos = archive.Pos();
+		archive.SeekPosition(nTotalFilesPos);
 		archive << nFiles;
-		archive.SeekPosition(end);
+		archive.SeekPosition(nPos);
 	}
 
 	magicNum = ASSET_TREE_FOOTER_MAGICNUM;
@@ -693,35 +693,35 @@ bool TAssetTree::Scan(TScanContext& context) // FUNCTION: SHH 0x10bd15d0
 
 
 
-bool TAssetTree::ReadConfiguration(TScanContext& context) const // STUB: SHH 0x10bd1750 // The configuration enumeration and error callback temporaries differ.
+bool TAssetTree::ReadConfiguration(TScanContext& context) const // FUNCTION: SHH 0x10bd1750
 {
-	TAssetConfiguration configuration(context.m_Platform);
+	TAssetConfiguration config(context.m_Platform);
 	if (StdFile::Exists(TFileName("Resource.cfg", LOWERCASE).GetFilePath(KEEP_EXT), false))
 	{
-		if (configuration.Read("Resource.cfg"))
+		if (config.Read("Resource.cfg"))
 		{
-			TAssetConfiguration::TAssetTypeList types;
-			if (!configuration.EnumerateEntries(context.m_Platform, types))
+			TAssetConfiguration::TAssetTypeList settings;
+			if (!config.EnumerateEntries(context.m_Platform, settings))
 			{
-				context.OutputError("No resources to scan for the given platform!.");
+				context.OutputError(TString("No resources to scan for the given platform!."));
 				return false;
 			}
 
-			for (const TAssetConfiguration::TAssetType* pType = types.Begin(); pType != types.End(); ++pType)
+			for (TAssetConfiguration::TAssetType* it = settings.Begin(); it != settings.End(); ++it)
 			{
-				TAssetGroupProcessor& group = context.m_dGroup[pType->m_Type];
-				StrCpy(group.m_typeDescription, *pType->m_Description);
-				StrCpy(group.m_typeExtension, *pType->m_Extension);
+				const TAssetConfiguration::TAssetType& type = *it;
+				StrCpy(context.m_dGroup[type.m_Type].m_typeDescription, *type.m_Description);
+				StrCpy(context.m_dGroup[type.m_Type].m_typeExtension, *type.m_Extension);
 			}
 			return true;
 		}
-		context.OutputError("Error in resource configuration file!");
-		return false;
+		else
+			context.OutputError(TString("Error in resource configuration file!"));
 	}
-	context.OutputError("Resource configuration file not found!");
+	else
+		context.OutputError(TString("Resource configuration file not found!"));
 	return false;
 }
-
 
 
 
@@ -860,7 +860,7 @@ bool TAssetTree::ScanTree(TScanContext& context) const // STUB: SHH 0x10bd1a40 /
 
 
 
-bool PackageSystem::AreFilesDifferent(TDuplicateTracker* pEntry) // STUB: SHH 0x10bd2330 // The comparison loop has the retail extent, but its locals and exception unwind differ.
+bool PackageSystem::AreFilesDifferent(TDuplicateTracker* pEntry) // FUNCTION: SHH 0x10bd2330
 {
 	if (!memoryBuffer1)
 	{
@@ -873,28 +873,28 @@ bool PackageSystem::AreFilesDifferent(TDuplicateTracker* pEntry) // STUB: SHH 0x
 	{
 		TString file1("%s/%s/%s", *root, pEntry->dLocation[0], pEntry->pName);
 		TString file2("%s/%s/%s", *root, pEntry->dLocation[i], pEntry->pName);
+		int len = StdFile::Length(*file1);
 		if (StdFile::Length(*file1) != StdFile::Length(*file2))
 			return true;
 
-		int length = StdFile::Length(*file1);
-		const TStdFileHandle* pFirst = StdFile::Open(ReadAccess, *file1, false);
-		const TStdFileHandle* pSecond = StdFile::Open(ReadAccess, *file2, false);
+		const TStdFileHandle* readHandle1 = StdFile::Open(ReadAccess, *file1, false);
+		const TStdFileHandle* readHandle2 = StdFile::Open(ReadAccess, *file2, false);
 		bool different = false;
-		for (int offset = 0; offset < length; offset += FILE_COMPARISON_BUFFER_SIZE)
+		for (int iStart = 0; iStart < len; iStart += FILE_COMPARISON_BUFFER_SIZE)
 		{
-			int count = length - offset;
-			if (count > FILE_COMPARISON_BUFFER_SIZE)
-				count = FILE_COMPARISON_BUFFER_SIZE;
-			StdFile::Serialize(pFirst, count, memoryBuffer1);
-			StdFile::Serialize(pSecond, count, memoryBuffer2);
-			if (MemCmp(memoryBuffer1, memoryBuffer2, count))
+			int nBytes = len - iStart;
+			if (nBytes > FILE_COMPARISON_BUFFER_SIZE)
+				nBytes = FILE_COMPARISON_BUFFER_SIZE;
+			StdFile::Serialize(readHandle1, nBytes, memoryBuffer1);
+			StdFile::Serialize(readHandle2, nBytes, memoryBuffer2);
+			if (MemCmp(memoryBuffer1, memoryBuffer2, nBytes))
 			{
 				different = true;
 				break;
 			}
 		}
-		StdFile::Close(pFirst);
-		StdFile::Close(pSecond);
+		StdFile::Close(readHandle1);
+		StdFile::Close(readHandle2);
 		if (different)
 			return true;
 	}
@@ -1137,13 +1137,13 @@ bool TAssetTree::SlayEd_QueryTypeSubtree(unsigned int type, TAssetSubtree::TSubE
 
 
 
-TAssetTree::TAssetGroup::TAssetGroup() : m_pHash(0), m_stringTable(256, 64), m_pDirectoryHash(0) // STUB: SHH 0x10bd4bc0 // Group construction still differs in initializer scheduling and exception unwind.
+TAssetTree::TAssetGroup::TAssetGroup() : m_pHash(0), m_stringTable(256, 64), m_pDirectoryHash(0) // FUNCTION: SHH 0x10bd4bc0
 {
 	m_typeDescription[0] = 0;
 	m_typeExtension[0] = 0;
 }
 
-TAssetTree::TAssetGroup::~TAssetGroup() // STUB: SHH 0x10bd4c90 // Group destruction still differs in this and unwind offsets.
+TAssetTree::TAssetGroup::~TAssetGroup() // FUNCTION: SHH 0x10bd4c90
 {
 	m_pHash = 0;
 }
@@ -1215,7 +1215,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd5980 ??1?$THashAllocator@G@@QAE@XZ
 // FUNCTION: SHH 0x10bd59e0 ??1?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@UAE@XZ
 // FUNCTION: SHH 0x10bd5aa0 ?Find@?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@QBE_NAAPAUTDuplicateTracker@PackageSystem@@PBD@Z
-// STUB: SHH 0x10bd5b60 ?Insert@?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@QAEXPBDPAUTDuplicateTracker@PackageSystem@@@Z // The hash insertion path still differs in node and copied-string temporaries.
+// FUNCTION: SHH 0x10bd5b60 ?Insert@?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@QAEXPBDPAUTDuplicateTracker@PackageSystem@@@Z
 // FUNCTION: SHH 0x10bd5d20 ??_G?$THashString@G$0BDN@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10bd5d60 ??_G?$THashString@PAUTDuplicateTracker@PackageSystem@@$0BDN@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10bd5da0 ?HashKey@?$THashString@G$0BDN@@@QBEIPBD@Z
@@ -1248,7 +1248,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd7310 ??1?$THashMulti@PBD@@QAE@XZ
 // FUNCTION: SHH 0x10bd7360 ?SetDivisor@?$THashMulti@PBD@@QAEXI@Z
 // FUNCTION: SHH 0x10bd74a0 ?Find@?$THashMulti@PBD@@QBEPAU?$THashNodeMulti@PBD@@I@Z
-// STUB: SHH 0x10bd7540 ?Insert@?$THashMulti@PBD@@QAEXIPBD@Z // Hash bucket or node allocation still emits a different inline sequence.
+// FUNCTION: SHH 0x10bd7540 ?Insert@?$THashMulti@PBD@@QAEXIPBD@Z
 // FUNCTION: SHH 0x10bd7600 ?Clear@?$TArray@UTFileName@@@@QAEXXZ
 // FUNCTION: SHH 0x10bd76c0 ?GetNextWithKey@?$THashNodeMulti@PBD@@QAEPAU1@I@Z
 // FUNCTION: SHH 0x10bd7710 ??0?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@QAE@XZ
@@ -1290,7 +1290,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd9200 ?MoveToNewBuffer@?$TArray@UTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@@AAEXXZ
 // FUNCTION: SHH 0x10bd92c0 ??$Destroy@PAUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@@opt@@YAXPAUTSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10bd9370 ??$Destroy@PAUTSubDirPair@TDirectoryTree@PackageSystem@@@opt@@YAXPAUTSubDirPair@TDirectoryTree@PackageSystem@@0@Z
-// STUB: SHH 0x10bd93d0 ?GetNewNode@?$THashMulti@PBD@@AAEPAU?$THashNodeMulti@PBD@@XZ // Hash bucket or node allocation still emits a different inline sequence.
+// FUNCTION: SHH 0x10bd93d0 ?GetNewNode@?$THashMulti@PBD@@AAEPAU?$THashNodeMulti@PBD@@XZ
 // FUNCTION: SHH 0x10bd9480 ?At@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@QAEAAUTFileDirPair@TAssetTree@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bd9570 ?Expand@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@AAEXH@Z
 // FUNCTION: SHH 0x10bd9610 ?MoveToNewBuffer@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@AAEXXZ
