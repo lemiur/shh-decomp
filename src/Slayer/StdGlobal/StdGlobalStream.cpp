@@ -1799,101 +1799,101 @@ void TStreamManager::SortStreamingResources(TArray<TResource_Base *>& Resources)
 
 
 
-// STUB: SHH 0x10f2e510 void TStreamManager::CatalogStreamingResources(TArray<TResource_Base *>& Resources, TArray<TStreamManager::StreamingResourceCatalog>& Catalog) // Open. The duplicate-resource catalog pass and group range construction remain open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TStreamManager::CatalogStreamingResources(TArray<TResource_Base *>& Resources, TArray<TStreamManager::StreamingResourceCatalog>& Catalog) // FUNCTION: SHH 0x10f2e510
+{
+	SortStreamingResources(Resources);
+
+	TArray<TDuplicateResource> tempResources;
+	int iResource = Resources.Length();
+	while (iResource--)
+	{
+		bool bDuplicateResource = false;
+		TResource_Base* pResource = Resources[iResource];
+		int iEntry = tempResources.Length();
+		while (iEntry--)
+		{
+			TDuplicateResource& DupEntry = tempResources[iEntry];
+			if (DupEntry.filename == pResource->m_filename && DupEntry.type == pResource->m_type)
+			{
+				DupEntry.duplicationCount++;
+				bDuplicateResource = true;
+				break;
+			}
+		}
+		if (!bDuplicateResource)
+		{
+			TDuplicateResource DupEntry;
+			DupEntry.filename = pResource->m_filename;
+			DupEntry.type = pResource->m_type;
+			DupEntry.duplicationCount = 0;
+			tempResources.Add(DupEntry);
+		}
+	}
+
+	int iEntry = tempResources.Length();
+	while (iEntry--)
+	{
+		TDuplicateResource& DupEntry = tempResources[iEntry];
+		if (DupEntry.duplicationCount > 0)
+		{
+			TString ResourceName = DupEntry.filename.ToString();
+			ResourceName.Append(IStandard->base.pIF->pRes->QueryResourceTypeExtension(DupEntry.type));
+			ResourceName.ToLower();
+			StreamingLog(TString("%d groups contain duplicates of resource \"%s\"", DupEntry.duplicationCount + 1, *ResourceName));
+		}
+	}
+
+	int iGroup = m_Groups.Length();
+	Catalog.SetLength(iGroup, StreamingResourceCatalog());
+	for (int j = 0; j < Catalog.Length(); ++j)
+	{
+		Catalog[j].groupOffset = -1;
+		Catalog[j].groupCount = 0;
+	}
+
+	while (iGroup--)
+	{
+		int numResources = Resources.Length();
+		while (numResources--)
+		{
+			TResource_Base* pResource = Resources[numResources];
+			if (pResource->m_streamGroup == iGroup)
+			{
+				Catalog[iGroup].groupOffset = numResources;
+				Catalog[iGroup].groupCount++;
+				int size = (int)pResource->m_origSize;
+				if (pResource->m_type == RESOURCETYPE_TEXTURE)
+					size += (size + 4095) & 4096;
+				m_Groups[iGroup].estimatedSize += (float)size;
+			}
+			else if (Catalog[iGroup].groupCount)
+			{
+				break;
+			}
+		}
+	}
+
+	int iBucket = m_Buckets.Length();
+	while (iBucket--)
+	{
+		float fLargestGroupSize = -1.0f;
+		int indexForLargetstGroup = -1;
+		int iGroup = m_Groups.Length();
+		while (iGroup--)
+		{
+			StreamingGroup& Group = m_Groups[iGroup];
+			if (Group.bucketIndex == iBucket && fLargestGroupSize < Group.estimatedSize)
+			{
+				fLargestGroupSize = Group.estimatedSize;
+				indexForLargetstGroup = iGroup;
+			}
+		}
+		if (indexForLargetstGroup != -1)
+			m_Groups[indexForLargetstGroup].flags |= STREAMGROUP_LARGEST;
+	}
+
+
+}
 
 
 
@@ -3208,7 +3208,48 @@ void TStreamManager::ProcessStreamingStateResourceSerialize(TStreamManager::Stre
 
 
 
-// STUB: SHH 0x10f30900 void TStreamManager::ProcessStreamingState() // Open. The streaming state dispatch and transitions remain open.
+#define MAX_DEFERRED_CALLBACK_QUEUE 8
+void TStreamManager::ProcessStreamingState() // FUNCTION: SHH 0x10f30900
+{
+	if (GetCurrentStreamGroup() < 0)
+		return;
+	s_tickFrame++;
+	{
+		TStreamingTransactionTrail& MyLog = StreamingTransactions[StreamingLogEntryIndex];
+		if (MyLog.resource != m_pStreamingResource || MyLog.state != m_StreamingResourceState || MyLog.group != GetCurrentStreamGroup() || MyLog.bAsyncPending != !m_AsyncStreamingResult.bOperationComplete)
+		{
+			StreamingLogEntryIndex++;
+			StreamingLogEntryIndex %= 64;
+			TStreamingTransactionTrail& MyLog = StreamingTransactions[StreamingLogEntryIndex];
+			MyLog.resource = m_pStreamingResource;
+			MyLog.state = m_StreamingResourceState;
+			MyLog.group = GetCurrentStreamGroup();
+			MyLog.groupState = (GetCurrentStreamGroup() == -1) ? STREAM_NOTHING : m_Groups[GetCurrentStreamGroup()].status;
+			MyLog.cancelFrames = s_cancelFrames;
+			MyLog.bAsyncPending = !m_AsyncStreamingResult.bOperationComplete;
+			MyLog.waitFrames = m_waitFrames;
+			MyLog.tickFrame = s_tickFrame;
+		}
+	}
+	StreamingGroup& group = m_Groups[GetCurrentStreamGroup()];
+	switch (m_StreamingResourceState)
+	{
+	case StreamingStateDeactivateGroup:
+	case StreamingStateResetGroup:
+	case StreamingStateActivateGroup:
+		break;
+	case StreamingStateWait:
+		if (m_waitFrames > 4)
+			m_StreamingResourceState = StreamingStateResetGroup;
+		break;
+	case StreamingStateResourceOpen:
+		ProcessStreamingStateResourceOpen(group);
+		break;
+	case StreamingStateResourceSeek:
+		ProcessStreamingStateResourceSeek(group);
+		break;
+	case StreamingStateResourceRead:
+	{
 
 
 
@@ -3317,6 +3358,45 @@ void TStreamManager::ProcessStreamingStateResourceSerialize(TStreamManager::Stre
 
 
 
+		ASSERT(!m_bEmulateStreaming);
+		if (m_AsyncStreamingResult.bOperationComplete)
+		{
+			if (m_AsyncStreamingResult.ErrorCode == 0)
+			{
+				m_AsyncStreamingResult.bOperationComplete = false;
+				ECompressionMethod compType = (m_pStreamingResource->m_flags & RESOURCEFLAG_NO_DOWNRES) ? COMP_LZO : COMP_NONE;
+				StdFile::SetFileCompressionType(m_AsyncFile, compType);
+				m_AsyncStreamingResult.ErrorCode = 0;
+				m_AsyncStreamingResult.TimeSpent = 0.0f;
+				m_AsyncStreamingResult.bOperationComplete = true;
+				m_StreamingResourceState = StreamingStateResourceSerialize;
+			}
+			else
+			{
+				Abort("Stream Manager failed async open operation.");
+			}
+		}
+		break;
+	}
+	case StreamingStateResourceSerialize:
+		if (m_AsyncStreamingResult.bOperationComplete)
+		{
+			if (m_AsyncStreamingResult.ErrorCode == 0)
+				ProcessStreamingStateResourceSerialize(group);
+			else
+				Abort("Stream Manager failed async read operation.");
+		}
+		break;
+	case StreamingStateGroupActivated:
+	{
+		int StreamGroupIndex = GetCurrentStreamGroup();
+		StreamingGroup& Group = m_Groups[StreamGroupIndex];
+		Group.status = STREAM_INMEMORY;
+		if (m_performance.loadTime > 0.0f)
+		{
+			unsigned int LoadSize = (unsigned int)(m_bEmulateStreaming ? Group.totalAssetSize : (float)m_Buckets[Group.bucketIndex].pBuffer->Query_BytesUsed());
+			Group.bandwidth = (float)((double)m_performance.bytesLoaded * (1.0 / 1048576.0) / m_performance.loadTime);
+		}
 
 
 
@@ -3418,6 +3498,22 @@ void TStreamManager::ProcessStreamingStateResourceSerialize(TStreamManager::Stre
 
 
 
+		ASSERT(m_iDeferredCallbackQueuePos < MAX_DEFERRED_CALLBACK_QUEUE + 1);
+		m_aDeferredCallbackQueue[++m_iDeferredCallbackQueuePos] = m_CurrentStreamingGroup;
+		SetCurrentStreamGroup(GlobalStreamingGroup);
+		if (!m_bEmulateStreaming)
+		{
+			StreamingBucket& Bucket = m_Buckets[Group.bucketIndex];
+			float groupSize = (float)Bucket.pBuffer->Query_BytesUsed();
+			if (Bucket.pBuffer->Query_FailedToAllocate())
+				Abort(TErrorString("Stream Group \"%s\" (%.2f MB) has spilled over Stream Bucket \"%s\" (%.2f MB).", Group.name.ToCharPtr(), groupSize / 1048576.0, Bucket.name.ToCharPtr(), Bucket.size / 1048576.0));
+		}
+		m_StreamingResourceState = StreamingStateIdle;
+		break;
+	}
+	case StreamingStateIdle:
+		break;
+	default:
 
 
 
@@ -3446,70 +3542,27 @@ void TStreamManager::ProcessStreamingStateResourceSerialize(TStreamManager::Stre
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(0, "Streaming system is in an unknown state!");
+		break;
+	}
+	{
+		TStreamingTransactionTrail& MyLog = StreamingTransactions[StreamingLogEntryIndex];
+		if (MyLog.resource != m_pStreamingResource || MyLog.state != m_StreamingResourceState || MyLog.group != GetCurrentStreamGroup() || MyLog.bAsyncPending != !m_AsyncStreamingResult.bOperationComplete)
+		{
+			StreamingLogEntryIndex++;
+			StreamingLogEntryIndex %= 64;
+			TStreamingTransactionTrail& MyLog = StreamingTransactions[StreamingLogEntryIndex];
+			MyLog.resource = m_pStreamingResource;
+			MyLog.state = m_StreamingResourceState;
+			MyLog.group = GetCurrentStreamGroup();
+			MyLog.groupState = (GetCurrentStreamGroup() == -1) ? STREAM_NOTHING : m_Groups[GetCurrentStreamGroup()].status;
+			MyLog.cancelFrames = s_cancelFrames;
+			MyLog.bAsyncPending = !m_AsyncStreamingResult.bOperationComplete;
+			MyLog.waitFrames = m_waitFrames;
+			MyLog.tickFrame = s_tickFrame;
+		}
+	}
+}
 
 TStreamGroupState TStreamManager::QueryStreamGroupStatus(int groupIndex, float* pLoadTime) // FUNCTION: SHH 0x10f311f0
 {
@@ -3714,7 +3767,7 @@ void TStreamManager::ProcessPendingGroupList(bool bCheckCancellationOnly) // STU
 	if (Group.status != STREAM_INMEMORY && Group.status != STREAM_LOADING)
 	{
 		if (m_bEmulateStreaming)
-			m_performance.fakeLoadTime = m_Groups[GroupIndex].totalAssetSize * (1.0 / (s_emulatedMegabytesPerSecond * 1048576.0));
+			m_performance.fakeLoadTime = (1.0 / (s_emulatedMegabytesPerSecond * 1048576.0)) * m_Groups[GroupIndex].totalAssetSize;
 
 		m_performance.loadTime = 0.0f;
 		Group.bandwidth = 0.0f;
@@ -3802,59 +3855,6 @@ bool TStreamManager::IsStreamGroupLoaded(int groupIndex) // FUNCTION: SHH 0x10f3
 
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
