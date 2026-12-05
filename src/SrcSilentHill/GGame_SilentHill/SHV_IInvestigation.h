@@ -112,7 +112,7 @@ struct IInvestigation : public ITriggerBound /* +0x0 */ {
 	IInvestigationFocusPoint* GetActiveFocusPoint() { return m_pActiveFocusPoint; } // shv_iinvestigation.h:97
 	bool HasActiveFocusPoint(); // shv_iinvestigation.h:98
 	IInvestigationFocusPoint::TIPActionEnum GetActiveFocusPointAction(); // shv_iinvestigation.cpp:1825
-	void SelectNewFocus(IInvestigationFocusPoint* pObj); // shv_iinvestigation.cpp:1773
+	bool IsCursorInBounds(IInvestigationFocusPoint* pFocusPoint); void SelectNewFocus(IInvestigationFocusPoint* pObj); // shv_iinvestigation.cpp:1773
 	bool IsGrabInitiated(); // shv_iinvestigation.cpp:1834
 	bool IsGrabDone(); // shv_iinvestigation.cpp:1852
 	bool IsSwipeInitiated(); // shv_iinvestigation.cpp:1866
@@ -182,7 +182,7 @@ private:
 	unsigned int GetActiveFocusPoints(TArray<IInvestigationFocusPoint *>& active); // shv_iinvestigation.cpp:2052
 	IInvestigationFocusPoint* GetNearestToCameraAim(TArray<IInvestigationFocusPoint *>& active); // shv_iinvestigation.cpp:2076
 	void SelectNewFocusBasedOnLocation(); // shv_iinvestigation.cpp:1530
-	void SelectNewFocusBasedOnStick(); // shv_iinvestigation.cpp:1637
+	void SelectNewFocusBasedOnCursor(); void SelectNewFocusBasedOnStick(); // shv_iinvestigation.cpp:1637
 	void WakeAllFocusPoints(); // shv_iinvestigation.cpp:1796
 	void SleepAllFocusPoints(); // shv_iinvestigation.cpp:1806
 	void DisableAllFocusPoints(); // shv_iinvestigation.cpp:1815

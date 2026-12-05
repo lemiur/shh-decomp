@@ -2134,17 +2134,17 @@ unsigned int IInvestigation::GetActiveFocusPoints(TArray<IInvestigationFocusPoin
 
 
 
-void IInvestigation::CheckForCharacterNotTouchingBound() // STUB: SHH 0x10e58ad0 // The loop-condition and index temporaries sit in the opposite slots from retail.
+void IInvestigation::CheckForCharacterNotTouchingBound() // FUNCTION: SHH 0x10e58ad0
 {
 	IObject* pPlayer = TGO::GetPlayer();
 	bool bFound = false;
 
 	for (int i = 0; i < pPlayer->m_dTouching.Length(); i++)
 	{
-		if (pPlayer->m_dTouching[i].objectId == id)
+		TOverlapData& overlap = pPlayer->m_dTouching.At(i);
+		if (overlap.objectId == id)
 			bFound = true;
 	}
-
 
 
 
@@ -2354,4 +2354,125 @@ void IInvestigation::GhostAllPlacedItems() // FUNCTION: SHH 0x10e59570
 	for (int i = 0; i < m_dPointsOfFocus.Length(); i++)
 		if (m_dPointsOfFocus.At(i)->GetState()->HasObjectAttached())
 			m_dPointsOfFocus.At(i)->GetState()->GetObject()->Ghost();
+}
+
+#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+
+static const double DEGREES_TO_RADIANS = 0.017453292f;
+
+void IInvestigation::InitInLevel() // FUNCTION: SHH 0x10e53200
+{
+	m_pItemQueuedForFP = 0;
+	m_fSelectionLockoutTimer = 0.0f;
+	m_fFocusAngleCOS = MCos(static_cast<float>(m_fFocusAngle * DEGREES_TO_RADIANS));
+
+	if (m_pRigMesh && m_pRigMesh->m_pModel != 0)
+	{
+		m_pRigMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
+		m_pRigMesh->Update_Base(Mtx_GetWorld(), 0.0f, Render_GetScale(), TVector::ZERO);
+		float fAlpha = 0.0f;
+		if (m_bShowRig)
+			fAlpha = 0.5f;
+	}
+
+	DeactivateTick();
+}
+
+bool IInvestigation::HandleInterrupt() // FUNCTION: SHH 0x10e53340
+{
+	bool bInterrupt = false;
+	if (m_input == INPUT_INTERRUPT)
+		bInterrupt = true;
+
+	if (bInterrupt)
+	{
+		switch (m_eState)
+		{
+		case INVESTIGATION_STATE_SURPRISE:
+			break;
+		case INVESTIGATION_STATE_BEGIN_MOVING_PLAYER_INTO_POSITION:
+			m_eState = INVESTIGATION_STATE_INVITATION_STANDS;
+			break;
+		case INVESTIGATION_STATE_MOVE_PLAYER_INTO_POSITION:
+			m_eState = INVESTIGATION_STATE_INVITATION_STANDS;
+			break;
+		case INVESTIGATION_STATE_INVITATION_EXIT:
+			m_eState = INVESTIGATION_STATE_INVITATION_STANDS;
+			break;
+		case INVESTIGATION_STATE_WAIT_FOR_SURPRISE_END:
+			break;
+		case INVESTIGATION_STATE_BEGIN_FIRST_PERSON:
+			m_eState = INVESTIGATION_STATE_INVITATION_STANDS;
+			break;
+		case INVESTIGATION_STATE_WAIT_FOR_FIRST_PERSON:
+			m_eState = INVESTIGATION_STATE_INVITATION_STANDS;
+			break;
+		case INVESTIGATION_STATE_LOOK_FOR_ACTION_POINTS:
+			m_eState = INVESTIGATION_STATE_END_FIRST_PERSON;
+			break;
+		case INVESTIGATION_STATE_INVITE_TO_ACTION_POINT:
+			m_eState = INVESTIGATION_STATE_END_FIRST_PERSON;
+			break;
+		case INVESTIGATION_STATE_INVITATION_TO_ACTION_POINT_STANDS:
+			m_eState = INVESTIGATION_STATE_END_FIRST_PERSON;
+			break;
+		case INVESTIGATION_STATE_FP_CONSUME_ACTION:
+			m_eState = INVESTIGATION_STATE_END_FIRST_PERSON;
+			break;
+		case INVESTIGATION_STATE_PERFORM_ACTION:
+			m_eState = INVESTIGATION_STATE_END_FIRST_PERSON;
+			break;
+		}
+	}
+	return bInterrupt;
+}
+
+void IInvestigation::HasBeenTriggered() // FUNCTION: SHH 0x10e53810
+{
+	SetActiveInvestigation(this);
+	if (m_eState == INVESTIGATION_STATE_INVITATION_STANDS)
+	{
+		RemoveInvitation();
+		m_lastHighlightedAction = IInvestigationFocusPoint::TYPE_NONE;
+		m_eState = INVESTIGATION_STATE_OFF;
+	}
+	if (NumActiveFocusPoints() > 0 && m_eState == INVESTIGATION_STATE_EXIT)
+		m_eState = INVESTIGATION_STATE_OFF;
+
+	m_input = INPUT_NONE;
+	TInvestigationStateEnum ePrevState = m_eState;
+	m_eState = NextState();
+	if (ePrevState == INVESTIGATION_STATE_WAIT_FOR_ACTION && m_eState == INVESTIGATION_STATE_LOOK_FOR_ACTION_POINTS && GetSequenceIndex(m_CurrentIndex + 1) != -1)
+	{
+		m_CurrentIndex++;
+		m_bTransSeq = true;
+	}
+	ActivateTick();
+}
+
+void IInvestigation::SelectNewFocusBasedOnCursor() // FUNCTION: SHH 0x10e57de0
+{
+	IInvestigationFocusPoint* pCursorFocus = 0;
+	TArray<IInvestigationFocusPoint*> dActiveFPs;
+	GetActiveFocusPoints(dActiveFPs);
+	int numActiveFPs = dActiveFPs.Length();
+	for (int i = 0; i < numActiveFPs; ++i)
+	{
+		IInvestigationFocusPoint* pFP = dActiveFPs.At(i);
+		if (pFP->GetAction() == IInvestigationFocusPoint::TYPE_PUZZLE_LOCK_DIGIT)
+		{
+			if (pFP->GetState()->IsCursorInBounds(i))
+			{
+				pCursorFocus = pFP;
+				break;
+			}
+		}
+		else if (IsCursorInBounds(pFP))
+		{
+			pCursorFocus = pFP;
+			break;
+		}
+	}
+	if (pCursorFocus)
+		SelectNewFocus(pCursorFocus);
 }
