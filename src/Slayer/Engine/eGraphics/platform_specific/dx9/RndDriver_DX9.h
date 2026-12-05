@@ -67,11 +67,11 @@ public:
 	static void StencilTestEnable_Pop();
 	static void StencilTestEnable_Set(unsigned int isEnabled);
 	static void ShutDown();
-	static TRndMode GetRenderMode() { return m_currentRenderMode; }
+	static TRndMode GetRenderMode() { return m_currentRenderMode; } static TRndTexture* GetRenderTarget(unsigned int rtIdx);
 	static void SetVertexShader(TRndVShader* pShader);
 	static void SetPixelShader(TRndPShader* pShader);
 	static void DisableTexture(unsigned int stage);
-	static void SetTexture(unsigned int stage, TRndTexture* pTexture);
+	static void SetTexture(unsigned int stage, TRndTexture* pTexture); static void SetDepthTexture(unsigned int samplerStage, TRndTexture* pTexture, bool bPS3UseRawTexture);
 	static void SetSamplerState(unsigned int stage, TRndSamplerState state, int value);
 	static void DepthTest_Push();
 	static void DepthTest_Set(unsigned int enable, unsigned int compare);
@@ -98,7 +98,7 @@ enum eRndCubeFaceID
 
 struct TRndFrameBuffer
 {
-	friend struct TRndPlatformDriver;
+	friend struct TRndPlatformDriver; friend struct TRndDriver;
 	union TRenderTarget
 	{
 		struct

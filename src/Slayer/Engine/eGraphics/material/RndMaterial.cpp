@@ -1,7 +1,7 @@
 #include "RndMaterial.hpp"
 #include "RndTextureProcedureManager.h"
 #include "../Geometry/RndVtxFormat.h"
-#include "../platform_specific/dx9/RndDriver_DX9.h"
+#include "../platform_specific/dx9/RndDriver_DX9.hpp"
 #include "../system/RndParser.h"
 #include "StdArchive.h"
 #include "StdDynArray.hpp"
@@ -179,8 +179,8 @@ static const char* s_sortingGroupNames[RND_MATERIAL_SORTGROUP_NUMTYPES] =
 	"RND_MATERIAL_SORTGROUP_OVERLAY7",
 };
 
-
-
+// GLOBAL: SHH 0x11900a98
+unsigned int gpUVAddressConversionTable[RND_UVADDRESS_NUMTYPES] = { D3DTADDRESS_WRAP, D3DTADDRESS_CLAMP, D3DTADDRESS_MIRROR, D3DTADDRESS_BORDER, D3DTADDRESS_CLAMP };
 
 
 
@@ -1623,26 +1623,26 @@ TResource<TRndMaterial> TRndMaterial::CreateFromAsset(const char* assetName) // 
 	return TResource<TRndMaterial>();
 }
 
-void TRndMaterial::SetupFogConstants(const unsigned int fogCoeffReg, const unsigned int fogColReg, TRndFinalBlendType finalBlendType) // STUB: SHH 0x11063b80 // Fog constants need their renderer state inputs and the retail public access declaration.
+void TRndMaterial::SetupFogConstants(const unsigned int fogCoeffReg, const unsigned int fogColReg, TRndFinalBlendType finalBlendType) // FUNCTION: SHH 0x11063b80
 {
+	// Multiplied and additive blends fog towards their own colours instead of s_fogColour.
+	static TVector4 s_multiplyFogColour;
+	static TVector4 s_additiveFogColour;
+	const TVector4* pFogColour = &s_fogColour;
+	switch (finalBlendType)
+	{
+	case RND_FINALBLEND_ADD:
+	case RND_FINALBLEND_SUBTRACT:
+	case RND_FINALBLEND_ADD_ALPHA:
+		pFogColour = &s_additiveFogColour;
+		break;
+	case RND_FINALBLEND_MULTIPLY:
+		pFogColour = &s_multiplyFogColour;
+		break;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndDriver::SetVertexShaderConstant(fogCoeffReg, &s_fogCoeffs.x, 0, 1, 1);
+	TRndDriver::SetPixelShaderConstant(fogColReg, &pFogColour->x, 0, 1, 1);
 }
 
 

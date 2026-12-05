@@ -95,7 +95,7 @@ TResource<TFXGroupTemplate> TParticleSynthSlayerInterface::Group_Lock(const char
 	return hGroup;
 }
 
-bool TParticleSynthSlayerInterface::Group_IsLocked(const char* pszGroupName) // STUB: SHH 0x10fe52e0 // The cache lookup instruction sequence agrees apart from the receiver frame allocation.
+bool TParticleSynthSlayerInterface::Group_IsLocked(const char* pszGroupName) // FUNCTION: SHH 0x10fe52e0
 {
 	char lookupName[256];
 

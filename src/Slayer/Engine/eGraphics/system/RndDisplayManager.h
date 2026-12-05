@@ -91,7 +91,7 @@ private:
 	static bool s_bRequestedBlurredBackBufferBands[1];
 	static TRndTexture* m_pBackBufferRenderTarget;
 	static TRndTexture* m_pDefaultBackBuffer;
-	static TRndTexture* m_pDefaultDepthBuffer;
+	static TRndTexture* m_pDefaultDepthBuffer; friend struct TRndMaterial_Particle; friend struct TRndMaterial_Particle_PointSprite;
 	static TRndTexture* m_pDefaultFrontBuffer;
 	static TRndPShader* s_pPShaderStencilMask;
 	static TRndPShader* s_pPSDepthConvert;
@@ -144,7 +144,7 @@ public:
 	static void DisableDebugRenderMode(TRndDebugMode mode) { m_currentDebugRenderMode -= mode; }
 	static unsigned int DebugRenderModeEnabled(TRndDebugMode mode) { return m_currentDebugRenderMode & mode; }
 	static TRndTexture* GetBackBufferRenderTarget() { return m_pBackBufferRenderTarget; }
-
+	static bool s_overrideSamplerFiltering; static unsigned int s_samplerStateMag; static unsigned int s_samplerStateMin; static unsigned int s_samplerStateMip; static float s_samplerMIPLODBias; static unsigned int s_samplerAnisotropy; static TResource<TRndTexture> m_pBlackCubeMap;
 	static void RequestBlurredBackBufferBands()
 	{
 		s_bRequestedBlurredBackBufferBands[0] = true;

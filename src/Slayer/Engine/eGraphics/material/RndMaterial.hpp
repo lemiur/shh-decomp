@@ -177,4 +177,158 @@ inline void TRndMaterial::ApplyDebugLighting(const bool bDisableLighting, const 
 	}
 }
 
+
+#include <d3d9.h>
+#include "RndTexture.hpp"
+#include "../system/RndDisplayManager.h"
+
+// The Direct3D address mode of each TRndUVAddressType; RND_UVADDRESS_NONE clamps. Defined in RndMaterial.cpp.
+extern unsigned int gpUVAddressConversionTable[RND_UVADDRESS_NUMTYPES];
+
+inline void TRndMaterial::SetTexture2D(unsigned int textureID, TRndTexture* pTexture, TRndUVAddressType uAddressType, TRndUVAddressType vAddressType)
+{
+	TRndDriver::SetTexture(textureID, pTexture);
+	TRndDriver::SetSamplerState(textureID, RND_SMP_ADDRESSU, gpUVAddressConversionTable[uAddressType]);
+	TRndDriver::SetSamplerState(textureID, RND_SMP_ADDRESSV, gpUVAddressConversionTable[vAddressType]);
+
+	if (TRndDisplayManager::s_overrideSamplerFiltering)
+	{
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MAGFILTER, TRndDisplayManager::s_samplerStateMag);
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MINFILTER, TRndDisplayManager::s_samplerStateMin);
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MIPFILTER, TRndDisplayManager::s_samplerStateMip);
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MIPLODBIAS, static_cast<int>(TRndDisplayManager::s_samplerMIPLODBias));
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MAXANISOTROPY, TRndDisplayManager::s_samplerAnisotropy);
+	}
+	else if (pTexture)
+	{
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MAGFILTER, pTexture->m_magFilter);
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MINFILTER, pTexture->m_minFilter);
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MIPFILTER, pTexture->m_mipFilter);
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MIPLODBIAS, static_cast<int>(pTexture->m_mipLODBias));
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MAXANISOTROPY, pTexture->m_maxAnistropy);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TRndMaterial::SetTextureCube(unsigned int textureID, TRndTexture* pTexture, TRndUVAddressType uAddressType, TRndUVAddressType vAddressType, TRndUVAddressType wAddressType)
+{
+	TRndTexture* pCubeTexture = (pTexture->m_dimensionType == ST_TEXTUREDIMENSION_CUBE) ? pTexture : TRndDisplayManager::m_pBlackCubeMap.GetPtr();
+	TRndDriver::SetTexture(textureID, pCubeTexture);
+	TRndDriver::SetSamplerState(textureID, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+	TRndDriver::SetSamplerState(textureID, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+	TRndDriver::SetSamplerState(textureID, RND_SMP_ADDRESSW, D3DTADDRESS_CLAMP);
+
+	if (TRndDisplayManager::s_overrideSamplerFiltering)
+	{
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MAGFILTER, TRndDisplayManager::s_samplerStateMag);
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MINFILTER, TRndDisplayManager::s_samplerStateMin);
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MIPFILTER, TRndDisplayManager::s_samplerStateMip);
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MIPLODBIAS, static_cast<int>(TRndDisplayManager::s_samplerMIPLODBias));
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MAXANISOTROPY, TRndDisplayManager::s_samplerAnisotropy);
+	}
+	else if (pTexture)
+	{
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MAGFILTER, pTexture->m_magFilter);
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MINFILTER, pTexture->m_minFilter);
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MIPFILTER, pTexture->m_mipFilter);
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MIPLODBIAS, static_cast<int>(TRndDisplayManager::s_samplerMIPLODBias));
+		TRndDriver::SetSamplerState(textureID, RND_SMP_MAXANISOTROPY, pTexture->m_maxAnistropy);
+	}
+}
+
 #endif

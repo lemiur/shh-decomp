@@ -94,55 +94,55 @@ void TRndMaterial_DualRibbonNormalMapWithBRDF::LoadFromArchive(TArchive& archive
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
+void TRndMaterial_DualRibbonNormalMapWithBRDF::Enable() // FUNCTION: SHH 0x1108a140
+{
+	const TRndMode mode = TRndDriver::GetRenderMode();
+	float normalAndParallaxScale[2];
+	float mEnableParallaxSelfIllum[4];
 
+	EnableCommon(mode, 0, 1, 211, 94);
 
+	if (mode == RND_MODE_NORMAL && m_pTextures)
+	{
+		s_pLastTexture = m_pTextures[0].GetPtr();
 
+		SetTexture2D(0, m_pTextures[0].GetPtr(), m_pUAddressModes[0], m_pVAddressModes[0]);
+		SetTexture2D(1, m_pTextures[1].GetPtr(), m_pUAddressModes[1], m_pVAddressModes[1]);
+		SetTexture2D(2, m_pTextures[2].GetPtr(), m_pUAddressModes[2], m_pVAddressModes[2]);
+		SetTexture2D(3, m_pTextures[3].GetPtr(), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+		SetTexture2D(4, m_pTextures[4].GetPtr(), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+		SetTexture2D(5, m_pTextures[5].GetPtr(), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+		SetTexture2D(6, m_pTextures[6].GetPtr(), m_pUAddressModes[6], m_pVAddressModes[6]);
+		SetTexture2D(7, m_pTextures[7].GetPtr(), m_pUAddressModes[7], m_pVAddressModes[7]);
+		SetTexture2D(8, m_pTextures[8].GetPtr(), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+		SetTexture2D(9, m_pTextures[9].GetPtr(), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
 
+		TRndDriver::SetPixelShaderConstant(104, &m_diffuseMultiplier[0].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(105, &m_specularMultiplier[0].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(108, &m_diffuseMultiplier[1].r, 0, 1, 1);
 
+		normalAndParallaxScale[0] = m_normalMapScale[0];
+		normalAndParallaxScale[1] = m_parallaxScale[0];
+		TRndDriver::SetPixelShaderConstant(106, normalAndParallaxScale, 0, 1, 1);
+		normalAndParallaxScale[0] = m_normalMapScale[1];
+		TRndDriver::SetPixelShaderConstant(109, normalAndParallaxScale, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(110, &m_texLerpScales[0], 0, 1, 1);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (!m_pTextures[1]->m_containsOnlyColor)
+			mEnableParallaxSelfIllum[0] = 1.0f;
+		else
+			mEnableParallaxSelfIllum[0] = 0.0f;
+		TRndDriver::SetPixelShaderConstant(99, mEnableParallaxSelfIllum, 0, 1, 1);
+	}
+	else
+	{
+		s_pLastTexture = 0;
+		for (unsigned int i = 0; i < 12; ++i)
+			TRndDriver::DisableTexture(i);
+		PrepareForShadowMappingRender(mode, 91, 92, 95, 195);
+		SetCommonDepthCoefficients(98);
+	}
+}
 
 
 
@@ -236,7 +236,7 @@ void TRndMaterial_DualRibbonNormalMapWithBRDF::Render(TRndRenderable* pRenderabl
 	ResetDebugHints(pRenderable);
 }
 
-// STUB: SHH 0x1108a140 ?Enable@TRndMaterial_DualRibbonNormalMapWithBRDF@@UAEXXZ // EnableCommon and the inline state setters need their retail public declarations.
+
 // FUNCTION: SHH 0x1108b110 ??_GTRndMaterial_DualRibbonNormalMapWithBRDF@@UAEPAXI@Z
 // STUB: SHH 0x1108b150 ?ProcessVisualHints@TRndMaterial_DualRibbonNormalMapWithBRDF@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The shared DX9 dispatch needs typed light, tint, and texture hint payloads and state setters.
 // FUNCTION: SHH 0x110891a0 static LoadMaterialShaders

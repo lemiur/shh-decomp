@@ -82,7 +82,7 @@ public:
 	static const TRectangle& GetHardwareViewport();
 	static const TVector4& GetViewportConstants();
 	static const TMatrix4x4& GetShaderCameraMatrix();
-	static const TMatrix4x4& GetShaderViewMatrix();
+	static const TMatrix4x4& GetShaderViewMatrix() { if (s_mtxDirty) Update(); return s_shaderViewMtx; }
 	static const TMatrix4x4& GetShaderViewProjMatrix();
 	static const TMatrix4x4& GetShaderInvWorldViewMatrix();
 	static const TMatrix4x4& GetShaderWorldViewMatrix();

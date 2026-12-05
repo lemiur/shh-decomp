@@ -4,8 +4,8 @@
 #include "RndMaterialShaders_DX9.hpp"
 #include "../Geometry/RndRenderable.h"
 // STUB: SHH 0x110b23e0 ?ProcessVisualHints@TRndMaterial_LerpNormalMap@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // DX9 visual-hint payloads and their state setters need typed reconstruction.
-
-
+#include "../platform_specific/dx9/RndDriver_DX9.hpp"
+#include "RndMaterial.hpp"
 
 
 
@@ -83,68 +83,68 @@ void TRndMaterial_LerpNormalMap::LoadFromArchive(TArchive& archive, bool ignoreT
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
+void TRndMaterial_LerpNormalMap::Enable() // FUNCTION: SHH 0x110b1450
+{
+	const TRndMode mode = TRndDriver::GetRenderMode();
+	float normalAndParallaxScale[2];
+	float mEnableParallaxSelfIllum[4];
+	unsigned int blendLayer;
 
+	EnableCommon(mode, 0, 1, 211, 94);
 
+	if (mode == RND_MODE_NORMAL && m_pTextures)
+	{
+		s_pLastTexture = m_pTextures[0].GetPtr();
 
+		for (blendLayer = 0; blendLayer < 2; ++blendLayer)
+		{
+			SetTexture2D(blendLayer * 3, m_pTextures[blendLayer * 3].GetPtr(), m_pUAddressModes[blendLayer * 3], m_pVAddressModes[blendLayer * 3]);
+			SetTexture2D(blendLayer * 3 + 1, m_pTextures[blendLayer * 3 + 1].GetPtr(), m_pUAddressModes[blendLayer * 3 + 1], m_pVAddressModes[blendLayer * 3 + 1]);
+			SetTexture2D(blendLayer * 3 + 2, m_pTextures[blendLayer * 3 + 2].GetPtr(), m_pUAddressModes[blendLayer * 3 + 2], m_pVAddressModes[blendLayer * 3 + 2]);
+		}
 
+		TRndDriver::SetPixelShaderConstant(104, &m_diffuseMultiplier[0].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(105, &m_specularMultiplier[0].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(108, &m_diffuseMultiplier[1].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(109, &m_specularMultiplier[1].r, 0, 1, 1);
 
+		normalAndParallaxScale[0] = m_normalMapScale[0];
+		normalAndParallaxScale[1] = m_parallaxScale[0];
+		TRndDriver::SetPixelShaderConstant(106, normalAndParallaxScale, 0, 1, 1);
+		normalAndParallaxScale[0] = m_normalMapScale[1];
+		normalAndParallaxScale[1] = m_parallaxScale[1];
+		TRndDriver::SetPixelShaderConstant(110, normalAndParallaxScale, 0, 1, 1);
 
+		if (m_specularPower[0] < 1.0)
+			m_specularPower[0] = 1.0f;
+		TRndDriver::SetPixelShaderConstant(107, &m_specularPower[0], 0, 1, 1);
+		if (m_specularPower[1] < 1.0)
+			m_specularPower[1] = 1.0f;
+		TRndDriver::SetPixelShaderConstant(111, &m_specularPower[1], 0, 1, 1);
 
-// STUB: SHH 0x110b1450 ?Enable@TRndMaterial_LerpNormalMap@@UAEXXZ // Needs the DX9 shader-constant and texture-state helpers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (!m_pTextures[1]->m_containsOnlyColor)
+			mEnableParallaxSelfIllum[0] = 1.0f;
+		else
+			mEnableParallaxSelfIllum[0] = 0.0f;
+		if (!m_pTextures[4]->m_containsOnlyColor)
+			mEnableParallaxSelfIllum[1] = 1.0f;
+		else
+			mEnableParallaxSelfIllum[1] = 0.0f;
+		TRndDriver::SetPixelShaderConstant(99, mEnableParallaxSelfIllum, 0, 1, 1);
+	}
+	else
+	{
+		s_pLastTexture = 0;
+		TRndDriver::DisableTexture(0);
+		TRndDriver::DisableTexture(1);
+		TRndDriver::DisableTexture(2);
+		TRndDriver::DisableTexture(3);
+		TRndDriver::DisableTexture(4);
+		TRndDriver::DisableTexture(5);
+		PrepareForShadowMappingRender(mode, 91, 92, 95, 195);
+		SetCommonDepthCoefficients(98);
+	}
+}
 
 
 
@@ -193,7 +193,7 @@ void TRndMaterial_LerpNormalMap::DetachFromRenderable(TRndRenderable* pRenderabl
 
 
 
-void TRndMaterial_LerpNormalMap::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110b1b20 // Unrecovered locals in the PC render frame.
+void TRndMaterial_LerpNormalMap::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110b1b20
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
 	const TRndMode mode = TRndDriver::GetRenderMode();

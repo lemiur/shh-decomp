@@ -4,9 +4,9 @@
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
 #include "../platform_specific/dx9/RndDriver_DX9.h"
 #include "RndMaterial_Particle_PointSprite.h"
-
-
-
+#include "../platform_specific/dx9/RndDriver_DX9.hpp"
+#include "../system/RndCameraState.hpp"
+#include "RndMaterial.hpp"
 
 
 
@@ -209,7 +209,7 @@ inline void TRndParticleShader::Destroy() // FUNCTION: SHH 0x110c51f0
 static TRndParticleMaterialGroup s_materialGroup[RND_MATERIAL_NUMTYPES];
 static TRndParticleShader s_shaders[RND_MATERIAL_NUMTYPES];
 static bool s_depthTest[RND_PARTICLE_DEPTH_NUM_CASES];
-static TRndFinalBlendType s_finalBlend[RND_PARTICLE_BLEND_NUM_CASES];
+static TRndFinalBlendType s_finalBlend[RND_PARTICLE_BLEND_NUM_CASES]; static float s_softParticleConstants[4];
 static unsigned int s_shaderReferenceCount;
 
 
@@ -398,29 +398,29 @@ void TRndMaterial_Particle::LoadFromArchive(TArchive& archive, bool ignoreTextur
 
 
 
-void TRndMaterial_Particle::Enable() // STUB: SHH 0x110c3830 // The material blend and render-state setup are incomplete.
+void TRndMaterial_Particle::Enable() // STUB: SHH 0x110c3830 // Frame 0x24 vs 0x28: retail reserves 4 bytes for the declined SetDepthTexture inline; every instruction matches.
 {
+
+	s_bAffectedBySunlight = false;
+
+	if (TRndDriver::GetRenderMode() == RND_MODE_NORMAL)
+	{
+
+		EnableCommon(RND_MODE_NORMAL, 0, 1, 211, 94);
+
+		// Soft particles fade against the scene depth: register 108 holds one depth texel in UV space
+		// and the fade distance, which Render fills in per renderable.
+		TRndTexture* pDepthBuffer = TRndDisplayManager::m_pDefaultDepthBuffer;
+		TRndDriver::SetDepthTexture(4, pDepthBuffer, false);
+		s_softParticleConstants[0] = 1.0 / (static_cast<float>(pDepthBuffer->Width()) - 1.0);
+		s_softParticleConstants[1] = 1.0 / (static_cast<float>(pDepthBuffer->Height()) - 1.0);
+		s_softParticleConstants[2] = 0.0f;
+
+		float depthCoefficients[4];
+		TRndCameraState::GetDepthCoefficients(depthCoefficients[0], depthCoefficients[1], depthCoefficients[2], depthCoefficients[3]);
+		TRndDriver::SetPixelShaderConstant(109, depthCoefficients, 0, 1, 1);
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

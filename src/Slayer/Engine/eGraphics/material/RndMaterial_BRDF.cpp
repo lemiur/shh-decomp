@@ -78,7 +78,7 @@ void TRndMaterial_BRDF::LoadFromArchive(TArchive& archive, bool ignoreTextures) 
 
 
 
-void TRndMaterial_BRDF::Enable() // STUB: SHH 0x1107f410 // The operator-> and the last pixel-constant upload are expanded here; retail declined them early.
+void TRndMaterial_BRDF::Enable() // FUNCTION: SHH 0x1107f410
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale[2];

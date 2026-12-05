@@ -186,7 +186,7 @@ void TRndMaterial_IMM::DetachFromRenderable(TRndRenderable* pRenderable) // FUNC
 {
 }
 
-// STUB: SHH 0x1109e440 ?Enable@TRndMaterial_IMM@@UAEXXZ // EnableCommon and the inline state setters need their retail public declarations.
+// STUB: SHH 0x1109e440 ?Enable@TRndMaterial_IMM@@UAEXXZ // Needs RndDriver_DX9.hpp's inlines, which grow Render's frame by 16 (declined ApplyDebugLighting); a draft body was 0x58 vs 0x7c.
 // FUNCTION: SHH 0x1109ea10 ??_GTRndMaterial_IMM@@UAEPAXI@Z
 // STUB: SHH 0x1109ea50 ?ProcessVisualHints@TRndMaterial_IMM@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The shared DX9 dispatch needs typed light, tint, and texture hint payloads and state setters.
 

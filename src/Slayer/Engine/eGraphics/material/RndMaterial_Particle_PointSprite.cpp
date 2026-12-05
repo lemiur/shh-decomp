@@ -2,8 +2,8 @@
 #include "../../../Standard/StdMem_Track.h"
 #include "../Geometry/RndVtxFormat.h"
 #include "../Geometry/RndIMM.h"
-
-
+#include "../platform_specific/dx9/RndDriver_DX9.hpp"
+#include "RndMaterial.hpp"
 
 
 
@@ -54,26 +54,26 @@ void TRndMaterial_Particle_PointSprite::LoadFromArchive(TArchive& archive, bool 
 
 
 
-// STUB: SHH 0x110c6f80 ?Enable@TRndMaterial_Particle_PointSprite@@UAEXXZ // Needs the DX9 shader-constant and texture-state helpers.
+void TRndMaterial_Particle_PointSprite::Enable() // STUB: SHH 0x110c6f80 // Frame 0x34 vs 0x4c: retail reserves 24 bytes for the declined SetTexture2D and SetDepthTexture inlines; every instruction matches.
+{
+	if (TRndDriver::GetRenderMode() == RND_MODE_NORMAL)
+	{
+		ASSERTMSG(m_pTextures, "No Texture!");
 
+		SetTexture2D(0, m_pTextures[0].GetPtr(), m_pUAddressModes[0], m_pVAddressModes[0]);
 
+		EnableCommon(TRndDriver::GetRenderMode(), 0, 1, 211, 94);
 
+		// Soft particles fade against the scene depth; register 108 gets the size of one depth texel in UV space.
+		TRndTexture* pDepthBuffer = TRndDisplayManager::m_pDefaultDepthBuffer;
+		TRndDriver::SetDepthTexture(4, pDepthBuffer, false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		float depthTexelSize[4];
+		depthTexelSize[0] = 1.0 / (static_cast<float>(pDepthBuffer->Width()) - 1.0);
+		depthTexelSize[1] = 1.0 / (static_cast<float>(pDepthBuffer->Height()) - 1.0);
+		TRndDriver::SetPixelShaderConstant(108, depthTexelSize, 0, 1, 1);
+	}
+}
 
 
 

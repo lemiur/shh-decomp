@@ -53,23 +53,23 @@ void TRndDynamicTextureManager::Initialize() // FUNCTION: SHH 0x1106ae40
 
 
 
-void TRndDynamicTextureManager::Deinitialize() // STUB: SHH 0x1106af20 // Recover external hash and texture pool shutdown lifetimes.
+void TRndDynamicTextureManager::Deinitialize() // FUNCTION: SHH 0x1106af20
 {
 
 	ASSERT(m_bInitialized == TRUE);
 
 	DeallocatePools();
 	for (THash<TRndDynamicTexture*>::iterator iter = m_pExternalTextureHash->begin();
-		iter != THash<TRndDynamicTexture*>::iterator(0); ++iter)
-		delete iter.second();
+		iter != m_pExternalTextureHash->end(); ++iter)
+	{
+		TRndDynamicTexture* pTexture = iter.second();
+		delete pTexture;
+	}
 	m_pExternalTextureHash->Clear();
 	delete m_pExternalTextureHash;
 	m_pExternalTextureHash = 0;
 	m_bInitialized = false;
 }
-
-
-
 
 
 
@@ -321,7 +321,7 @@ void TRndDynamicTextureManager::OnMapUnload() // FUNCTION: SHH 0x1106b7e0
 // FUNCTION: SHH 0x1106cee0 ?SetDivisor@?$THash@PAUTRndDynamicTexture@@@@QAEXI@Z
 // FUNCTION: SHH 0x1106d0c0 ?Insert@?$THash@PAUTRndDynamicTexture@@@@QAE_NIPAUTRndDynamicTexture@@@Z
 // FUNCTION: SHH 0x1106d150 ?Contains@?$THash@PAUTRndDynamicTexture@@@@QAE_NI@Z
-// STUB: SHH 0x1106d1d0 ?Find@?$THash@PAUTRndDynamicTexture@@@@QAEPAUTRndDynamicTexture@@I@Z // Recover the hash lookup's return path and iterator temporary.
+// FUNCTION: SHH 0x1106d1d0 ?Find@?$THash@PAUTRndDynamicTexture@@@@QAEPAUTRndDynamicTexture@@I@Z
 // FUNCTION: SHH 0x1106d260 ?Remove@?$THash@PAUTRndDynamicTexture@@@@QAE_NI@Z
 // FUNCTION: SHH 0x1106d320 ?Clear@?$THash@PAUTRndDynamicTexture@@@@QAEXXZ
 // FUNCTION: SHH 0x1106d3c0 ?FindItem@?$THash@PAUTRndDynamicTexture@@@@QBE?AUiterator@1@I@Z

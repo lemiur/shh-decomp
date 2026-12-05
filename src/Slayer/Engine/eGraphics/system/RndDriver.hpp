@@ -11,10 +11,10 @@
 
 
 
-
-
-
-
+inline TRndTexture* TRndDriver::GetRenderTarget(unsigned int rtIdx)
+{
+	return TRndPlatformDriver::m_frameBuffer.m_buffer[rtIdx].m_pTexture;
+}
 
 
 
