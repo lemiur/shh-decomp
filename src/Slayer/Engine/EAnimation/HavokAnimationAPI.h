@@ -112,7 +112,7 @@ struct THavokSkeletonInst
 	THavokSkeletonInst(TResource<HavokAnimationAPI::THavokSkeletonData>&);
 	~THavokSkeletonInst();
 	const TString& GetModelName() const { return m_pSkeletonData->GetModelName(); }
-	bool IsSkeletonMapped() const;
+	bool IsSkeletonMapped() const { return m_pSkeletonData->IsMapped(); }
 	int GetNumBones() const { return m_pSkeletonData->GetNumBones(); }
 	void SetModelToWorldTM(const TMatrix4& transform) { m_modelToWorldTM = transform; }
 	const TMatrix4& GetModelToWorldTM() { return m_modelToWorldTM; }
@@ -332,6 +332,14 @@ inline const hkaAnimationBinding* HavokAnimationAPI::THavokAnimData::GetHKAnimat
 		return 0;
 }
 
+inline const hkaSkeletalAnimation* HavokAnimationAPI::THavokAnimData::GetHKAnimationFacial() const
+{
+	if (m_facialAnimIndex == -1)
+		return 0;
+	else
+		return m_pHKAnimContainer->m_animations[m_facialAnimIndex];
+}
+
 template<class Enum, class Storage>
 class hkEnum
 {
@@ -496,7 +504,11 @@ public:
 	static void* operator new(unsigned int nbytes) { hkThreadMemory& mem = hkThreadMemory::getInstance(); hkReferencedObject* b = static_cast<hkReferencedObject*>(mem.allocateChunk(static_cast<int>(nbytes), HK_MEMORY_CLASS_ANIM_RIG)); b->m_memSizeAndFlags = static_cast<unsigned short>(nbytes); return b; }
 	static void operator delete(void* p) { hkReferencedObject* b = static_cast<hkReferencedObject*>(p); hkThreadMemory& mem = hkThreadMemory::getInstance(); mem.deallocateChunk(p, b->m_memSizeAndFlags, HK_MEMORY_CLASS_ANIM_RIG); }
 	hkaAnimatedSkeleton(const hkaSkeleton* skeleton);
+	virtual void stepDeltaTime(float deltaTime);
 	void addAnimationControl(hkaAnimationControl* control);
+	void removeAnimationControl(hkaAnimationControl* control);
+	int getNumAnimationControls() const { return m_animationControls.getSize(); }
+	hkaAnimationControl* getAnimationControl(int i) const { return m_animationControls[i]; }
 	const hkaSkeleton* getSkeleton() const { return m_skeleton; }
 	void setReferencePoseWeightThreshold(float val) { m_referencePoseWeightThreshold = val; }
 	void getDeltaReferenceFrame(float deltaTime, hkQsTransform& deltaMotionOut) const;
@@ -514,5 +526,40 @@ class CustomAnimatedSkeleton : public hkaAnimatedSkeleton
 public:
 	void customSampleAndCombineAnimations(hkQsTransform* poseLocalOut, hkaChunkCache* cache) const;
 };
+
+class hkVersionRegistry : public hkSingleton<hkVersionRegistry>
+{
+};
+
+class hkPackfileReader : public hkReferencedObject
+{
+public:
+	virtual void* getContents(const char* className);
+};
+
+class hkBinaryPackfileReader : public hkPackfileReader
+{
+public:
+	hkBinaryPackfileReader();
+	virtual ~hkBinaryPackfileReader();
+	virtual hkResult loadEntireFileInplace(void* buf, int bufSize);
+	virtual hkPackfileData* getPackfileData();
+	unsigned char m_pad[0x80];
+};
+
+namespace hkVersionUtil
+{
+	hkResult updateToCurrentVersion(hkPackfileReader& reader, const hkVersionRegistry& versionReg);
+}
+
+class hkRootLevelContainer
+{
+public:
+	void* findObjectByType(const char* typeName, const void* prevObject = 0) const;
+	void* findObjectByName(const char* objectName, const void* prevObject = 0) const;
+};
+
+extern const hkClass hkRootLevelContainerClass;
+extern const hkClass hkaAnimationContainerClass;
 
 #endif
