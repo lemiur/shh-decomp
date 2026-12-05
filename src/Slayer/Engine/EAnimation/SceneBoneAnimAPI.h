@@ -289,6 +289,7 @@ namespace TAnimationAPI { void Initialize(); void Shutdown(); }
 namespace TAnimationAPI
 {
 void* Resource_LoadSkel(TArchive& archive, int bytes, const TFileName& filename, void* pExtendedData);
+const char* Resource_StatAnim(void* pData, int iIndex, int iSubIndex, char* pBuffer);
 void* CreateNativeSkeletonData(TArchive& archive, int bytes, const TFileName& filename);
 void* CreateNonNativeSkeletonData(TArchive& archive, int bytes, const TFileName& filename);
 }
