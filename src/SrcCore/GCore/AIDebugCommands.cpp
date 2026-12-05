@@ -2,9 +2,9 @@
 #include "StdMem_Helper.h"
 #include "StdDynArray.hpp"
 #include "StdMemory.h"
-
-
-
+#include "GObjects/GO.h"
+#include "GObjects/ICameraControl.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 
 
 
@@ -157,10 +157,10 @@ void TAIDebugCommandMgr::TAIDebugPrim_Line::RenderIMM() // STUB: SHH 0x10670b80
 
 void TAIDebugCommandMgr::TAIDebugPrim::RenderText(const TVector& vPos, const char* szText) // STUB: SHH 0x10670cb0
 {
-	// Recover camera projection and text display.
+	ICameraControlManager* pCamMgr = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+	const char* pBuffer[1] = { szText };
 
-
-
+	TRndFont::DebugText3D(pCamMgr->GetRenderCamera(), 1, pBuffer, vPos, TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
 }
 
 
@@ -390,21 +390,21 @@ bool TConsoleCommandAIDebug::ExecuteCommand_AddPrim(const TArray<TString>& dArgs
 
 bool TConsoleCommandAIDebug::ExecuteCommand_ClearPrim(const TArray<TString>& dArgs) // STUB: SHH 0x10671ab0
 {
-	// Recover primitive identifier parsing and clearing.
-	return false;
+	if (dArgs.Length() < 3)
+		return false;
 
+	if (StrICmp(*dArgs[2], "all") == 0)
+	{
+		TAIDebugCommandMgr::GetInstance()->ClearPrimitives();
+		return true;
+	}
+	else
+	{
+		int nPrim = AToI(*dArgs[2]);
+		TAIDebugCommandMgr::GetInstance()->RemovePrimitive(nPrim);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 
