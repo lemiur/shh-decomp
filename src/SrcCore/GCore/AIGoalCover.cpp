@@ -2,6 +2,12 @@
 #include "AIWorldState.h"
 #include "GObjects/AI.h"
 #include "AIWorkingMemory.h"
+#include "IAIHint.h"
+#include "AITools.h"
+#include "AIBrain.h"
+#include "AIAttributes.h"
+#include "AIDatabase.h"
+#include "GObjects/GO.h"
 
 
 
@@ -19,112 +25,93 @@
 
 
 
-
-
-
-
-
-
-
-void TAIGoalCover::CalculateGoalRelevance() // STUB: SHH 0x106864a0
+void TAIGoalCover::CalculateGoalRelevance() // FUNCTION: SHH 0x106864a0
 {
 
 
-	// Recover the relevance checks and thresholds.
+	IAIHint* pCurrentHint = m_pAI->GetCurrentHint(false);
+	if (pCurrentHint && pCurrentHint->IsCombatHint())
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
 
 
 
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	if (m_pAI->GetWorkingMemory()->FindWMFact(factQuery))
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
 
 
+	if (!TAITools::AllowCover(m_pAI))
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
 
 
 
 
+	if (m_pTaskHint && m_pAI->GetBrain()->Get_DestinationHint() == m_pTaskHint && m_pAI->GetCurrentHint(true) != m_pTaskHint)
+	{
+		m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_pGoalRecord->eGoalType);
+		return;
+	}
 
 
 
+	if (m_pAI->GetBrain()->Get_DestinationHint())
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
 
 
+	TAIWMFact factDesireQuery;
+	factDesireQuery.SetFactType(FACT_Desire, 1.0f);
+	factDesireQuery.SetDesireType(DESIRE_Cover, 1.0f);
+	TAIWMFact* pDesireFact = m_pAI->GetWorkingMemory()->FindWMFact(factDesireQuery);
+	if (pDesireFact)
+	{
+		unsigned int hCoverHint = 0;
+		if (pDesireFact->IsSet(TAIWMFact::FACTMASK_TargetObject))
+		{
+			hCoverHint = pDesireFact->GetTargetObject();
+		}
+		else
+		{
+			hCoverHint = FindValidCoverHint();
+			if (!hCoverHint)
+			{
+				ClearCoverDesire();
+			}
+		}
 
+		if (hCoverHint)
+		{
+			IAIHint* pHint = static_cast<IAIHint*>(TGO::GetObject(hCoverHint, false));
+			IAIHint* pDelegate = pHint->SelectDelegateHint(m_pAI, 0, 0, false);
+			if (pDelegate)
+			{
+				pHint = pDelegate;
+			}
 
+			m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_pGoalRecord->eGoalType);
+			m_pTaskHint = pHint;
+			m_bScripted = false;
+			return;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ClearGoalRelevance();
 }
 
 
