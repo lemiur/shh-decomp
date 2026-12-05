@@ -7,7 +7,7 @@
 #include "AITriggers.h"
 #include "AIEvents.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
-
+#include "StdTimer.h"
 
 
 
@@ -297,61 +297,31 @@ void TAISquad::Reset() // FUNCTION: SHH 0x106e2470
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TAISquad::UpdateSquadLeader() // FUNCTION: SHH 0x106e29e0
+bool TAISquad::ClearDeadMembers() // FUNCTION: SHH 0x106e2490
 {
-	if (!m_pSquadLeader || !m_dSquadMembers.Contains(m_pSquadLeader))
+	bool bRemovedMember = false;
+	for (int i = m_dSquadMembers.Length() - 1; i >= 0; i--)
 	{
-		ClearSquadLeader();
-		for (unsigned int i = 0; i < GetNumSquadMembers(); ++i)
+		TAI* pAI = m_dSquadMembers.At(i);
+		if (pAI)
 		{
-			TAI* pAI = m_dSquadMembers[i];
-			if (pAI && pAI->GetAttributes()->Get_CanLeadSquads())
+			ICharacter* pCharacter = pAI->m_pCharacter;
+			if (!pCharacter || TAITools::CharacterIsDead(pCharacter))
 			{
-				m_pSquadLeader = pAI;
-				break;
+				m_dSquadMembers.Remove(i);
+				if (m_pCurrentActivity)
+					m_pCurrentActivity->IgnoreMember(pAI);
+				for (unsigned int j = 0; j < m_dActivityList.Length(); j++)
+				{
+					TAIActivity* pActivity = m_dActivityList.At(j);
+					if (pActivity)
+						pActivity->IgnoreMember(pAI);
+				}
+				bRemovedMember = true;
 			}
 		}
 	}
+	return bRemovedMember;
 }
 
 
@@ -374,6 +344,87 @@ void TAISquad::UpdateSquadLeader() // FUNCTION: SHH 0x106e29e0
 
 
 
+
+
+
+
+
+
+
+bool TAISquad::Update() // FUNCTION: SHH 0x106e25a0
+{
+	float fElapsedTime = TAITools::GetElapsedTime();
+
+	if (ClearDeadMembers())
+		return false;
+
+
+	if (m_pCurrentActivity)
+	{
+		TTimerManager::PushTimer(__FILE__, __LINE__, "_Squad_ActivityUpdate");
+		if (!m_pCurrentActivity->Update())
+		{
+			m_pCurrentActivity->Deactivate();
+			m_pCurrentActivity = 0;
+		}
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+
+		return true;
+	}
+
+
+
+
+
+	for (unsigned int i = m_iNextActivityToTest; i < m_dActivityList.Length(); i++)
+	{
+		TAIActivity* pActivity = m_dActivityList.At(i);
+
+		m_iNextActivityToTest++;
+		if (m_iNextActivityToTest >= m_dActivityList.Length())
+		{
+			m_iNextActivityToTest = 0;
+			m_bTestedAllActivities = true;
+		}
+
+		if (!pActivity)
+			continue;
+
+
+
+		if (fElapsedTime < pActivity->GetNextUpdateTime())
+			continue;
+
+
+
+		if (!pActivity->GetNumPotentialParticipants())
+			continue;
+
+
+
+
+
+		TTimerManager::PushTimer(__FILE__, __LINE__, TAITools::ActivityNameFromEnum(pActivity->GetActivityType()));
+
+
+		if (pActivity->IsRelevant() && pActivity->Activate())
+		{
+			pActivity->Update();
+
+			m_pCurrentActivity = pActivity;
+
+			TTimerManager::PopTimer(__FILE__, __LINE__);
+			break;
+		}
+
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+
+		return true;
+	}
+
+	return false;
+
+}
 
 
 
@@ -457,6 +508,68 @@ bool TAISquad::OverlapsSquad(TBoundBox& boundBox) // FUNCTION: SHH 0x106e29a0
 		return false;
 
 	return m_squadBound.CollidesWith(boundBox, 0.0f);
+}
+
+
+
+
+
+
+
+
+
+
+
+void TAISquad::UpdateSquadLeader() // FUNCTION: SHH 0x106e29e0
+{
+	if (!m_pSquadLeader || !m_dSquadMembers.Contains(m_pSquadLeader))
+	{
+		ClearSquadLeader();
+		for (unsigned int i = 0; i < GetNumSquadMembers(); ++i)
+		{
+			TAI* pAI = m_dSquadMembers[i];
+			if (pAI && pAI->GetAttributes()->Get_CanLeadSquads())
+			{
+				m_pSquadLeader = pAI;
+				break;
+			}
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TAISquad::MonitorStanceChanges() // STUB: SHH 0x106e2a80 // retail spills the Erase(T*) argument into a temp before Erase(first, last); the inline in StdDynArray.hpp does not (see the Erase wall)
+{
+
+
+
+	for (TAI** ppAI = m_dSquadMembers.Begin(); ppAI != m_dSquadMembers.End(); ++ppAI)
+	{
+		TAI* pAI = *ppAI;
+
+		if (pAI && pAI->GetAttributes()->Get_CharacterStance(m_eCharClass))
+		{
+			if (pAI == m_pSquadLeader)
+			{
+				ClearSquadLeader();
+				UpdateSquadLeader();
+			}
+
+			m_dSquadMembers.Erase(ppAI);
+			--ppAI;
+		}
+	}
 }
 
 // FUNCTION: SHH 0x106e2f90 ??0?$TArray@PAUTAIActivity@@@@QAE@XZ

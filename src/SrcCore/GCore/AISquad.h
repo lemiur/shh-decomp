@@ -67,6 +67,7 @@ struct TAISquad : public TAIObjectBase
 	void ClearMembers();
 	void Reset();
 	void MonitorStanceChanges();
+	bool ClearDeadMembers();
 	bool HasTarget(EAITargetType eTargetType);
 
 
