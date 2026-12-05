@@ -85,10 +85,10 @@ struct TOverlapData {
 
 struct IObject : public IInstance /* +0x0 */ {
 	INSTANCE_DECLARE(IObject, IInstance, false)
-	// Offsets in the comments are the X360 ones. On PC IInstance is 0x10 larger and unk38 adds 4, so the
+	// Offsets in the comments are the X360 ones. On PC IInstance is 0x10 larger and m_editorScale adds 4, so the
 	// members from strUnit on sit 0x14 higher (0x10 from m_matrix on, where the alignment absorbs the 4).
 	char* m_pInitFailMessage; /* +0x024 */
-	int unk38; /* PC only, +0x038 */
+	float m_editorScale; /* PC only, +0x038: Prop_Serialize's "Editor scale" */
 	TString strUnit; /* +0x028 */
 	TRGBA m_ambient; /* +0x02C */
 	TArray<IInstancePtr<IObject> > m_dLinkedFadingObjects; /* +0x03C */
@@ -309,7 +309,7 @@ public:
 	TArray<IInstancePtr<IObject> >& Hier_GetChildren() { return m_dChildren; } // iobject.h:500
 	const TArray<IInstancePtr<IObject> >& Hier_GetChildren() const;
 	bool Hier_HasChildren() const;
-	bool Hier_IsChild(IObject* pInstance) const; // iobject.h:503
+	bool Hier_IsChild(IObject* pInstance) const { return pInstance && m_dChildren.Contains(pInstance); } // iobject.h:503 // FUNCTION: SHH 0x103460a0
 	void Hier_SetParent(IObject* pParent); // iobject.cpp:2512
 	void Hier_Reorder(IObject* pObject, IObject* pAfter); // iobject.cpp:2527
 	void Hier_ReorderLast(IObject* pObject); // iobject.cpp:2533
@@ -348,12 +348,12 @@ public:
 	void ObjBug(const TString&, bool);
 	const TMatrix4& GetSoundPosition(const TMatrix4& listenerMatrix, GSound* pSound); // iobject.cpp:3009
 	virtual void CleanupSingleton() {} // vtbl slot 122, iobject.h:560 // FUNCTION: SHH 0x101134d0
-	const TVector& GetAverageVelocity(); // iobject.h:564
+	const TVector& GetAverageVelocity() { AllocateTickData(); return m_pObjectTickData->m_averagevelocity; } // iobject.h:564
 	void SetAverageVelocity(const TVector& v); // iobject.cpp:2476
-	const TVector& GetOldLocation(); // iobject.h:566
-	void SetOldLocation(const TVector& v); // iobject.h:567
-	const TVector& GetInstantanousVelocity(); // iobject.h:568
-	void SetInstantanousVelocity(const TVector& v); // iobject.h:569
+	const TVector& GetOldLocation() { AllocateTickData(); return m_pObjectTickData->m_oldLocation; } // iobject.h:566
+	void SetOldLocation(const TVector& v) { AllocateTickData(); m_pObjectTickData->m_oldLocation = v; } // iobject.h:567
+	const TVector& GetInstantanousVelocity() { AllocateTickData(); return m_pObjectTickData->m_instantaniousVelocity; } // iobject.h:568
+	void SetInstantanousVelocity(const TVector& v) { AllocateTickData(); m_pObjectTickData->m_instantaniousVelocity = v; } // iobject.h:569
 	virtual bool AddLightExclusion(TRndLight* pLight); // vtbl slot 123, iobject.cpp:3014
 	virtual bool RemoveLightExclusion(TRndLight* pLight); // vtbl slot 124, iobject.cpp:3029
 	virtual bool RemoveAllExclusions(); // vtbl slot 125, iobject.cpp:3047
@@ -375,7 +375,7 @@ protected:
 	static void MatrixNormalize(TMatrix4& matrix); // iobject.cpp:2504
 	void Set_TickDisabled(); // iobject.cpp:2880
 private:
-	void AllocateTickData(); // iobject.h:602
+	void AllocateTickData() { if (!m_pObjectTickData) m_pObjectTickData = new TObjectTickData; } // iobject.h:602
 }; // sizeof 0x220 (X360: 0x210)
 
 inline CINESTATE IObject::Cine_GetState()

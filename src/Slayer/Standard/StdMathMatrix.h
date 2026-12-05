@@ -46,6 +46,7 @@ struct TMatrix4 {
 	void ExtractScale(TVector* pDst);
 	void WriteToLog(const char* prefix);
 	bool IsEqualTo(const TMatrix4& other, float threshold);
+	bool ValidNumbers() const;
 	TArchive& Serialize(TArchive& archive);
 	static const TMatrix4 IDENTITY;
 	void InsertScale(const TVector& vSrc);

@@ -25,12 +25,12 @@ struct TRTTI;
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "../../../Slayer/Engine/eGraphics/material/RndDynamicTextureManager.h"
-
-
-
-
-
-
+#undef GetObject
+#include "ICharacter.h"
+#include "../../GScriptCore/ScriptCharacter.h"
+#include "GO.h"
+#include "../../GMesh/GMAnimMeshAHO.h"
+#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 
 
 
@@ -478,27 +478,27 @@ IWoundManager::TWoundXML::TKillGroup::TKillGroup() : m_numRekills(0), m_rekillTi
 {}
 
 
-// STUB: SHH 0x102c0880 ?XML_Serialize@TKillGroup@TWoundXML@IWoundManager@@QAEXAAUTXMLPropertyFormatter@@@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IWoundManager::TWoundXML::TKillGroup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c0880
+{
+	TBase::XML_Serialize(f);
+	f.XML_Attr("NumberOfKills", m_numRekills);
+	f.XML_Attr("KillTime", m_rekillTime);
+	if (f.XML_IsReading() && m_rekillTime == 0.0)
+		m_rekillTime = 0.001f;
+	f.XML_Attr("KillTimeVariance", m_rekillTimeVariance);
+	f.XML_Attr("DelayTime", m_delayTime);
+	f.XML_Attr("DelayTimeVariance", m_delayTimeVariance);
+	f.XML_Attr("RandomlyPick", m_numPickRandom);
+	f.XML_ChildValueList("SoundInstance", m_dSoundInstance);
+	f.XML_ChildValueList("FXInstance", m_dFXInstance);
+	f.XML_ChildValueList("ChunkInstance", m_dChunkInstance);
+	f.XML_ChildValueList("BillboardInstance", m_dBillboardInstance);
+	f.XML_ChildValueList("SpawnGroupInstance", m_dSpawnGroupInstance);
+	f.XML_ChildValueList("KillGroupInstance", m_dKillGroupInstance);
+	f.XML_Attr("AllCharacters", m_bAllCharacters);
+	f.XML_Attr("AllBones", m_bAllBones);
+	f.XML_Attr("AllMatches", m_bAllMatches);
+}
 
 
 
@@ -554,24 +554,24 @@ void IWoundManager::TWoundXML::TSound::XML_Serialize(TXMLPropertyFormatter& f) /
 	f.XML_Attr("UpdatePositionTime", m_updatePositionTime);
 }
 
-// STUB: SHH 0x102c0d60 ?Init@TSound@TWoundXML@IWoundManager@@UAE_NXZ // The retail body remains to reconstruct.
+bool IWoundManager::TWoundXML::TSound::Init() // FUNCTION: SHH 0x102c0d60
+{
+	if (m_bInited)
+		return true;
 
+	bool result = TBase::Init();
+	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
+	unsigned int hSound = pSoundAPI->PrepareSound(TString("Bogus"), m_strSoundCueName, true);
+	if (!pSoundAPI->IsValidSoundHandle(hSound))
+	{
+		Warning(WARNING_Scripting, TString("WoundManager Sound Error: Failed to find Sound %s", *m_strSoundCueName));
+		result = false;
+	}
+	else
+		pSoundAPI->ReleaseHandle(hSound);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return result;
+}
 
 
 
@@ -619,51 +619,51 @@ IWoundManager::TWoundXML::TBillboard::TBillboard() : m_color(255, 255, 255, 255)
 {}
 
 
-// STUB: SHH 0x102c1170 ?XML_Serialize@TBillboard@TWoundXML@IWoundManager@@QAEXAAUTXMLPropertyFormatter@@@Z // The retail body remains to reconstruct.
+void IWoundManager::TWoundXML::TBillboard::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102c1170 // Frame 0x3C vs retail 0x44 with the instructions otherwise equal: the unused frame bytes (0x28 ours, 0x30 retail) come from the formatter template inlines, as in TKillGroup::XML_Serialize (0x30 there, matched).
+{
+	TBase::XML_Serialize(f);
+	f.XML_ChildValueList("BillboardMaterialData", m_dMaterialNames);
+	f.XML_ChildValueList("BillboardCenterMaterialData", m_dCenterMaterialNames);
+	f.XML_Attr("SpurtsPerHit", m_NumberOfStrips);
+	f.XML_Attr("HalfHeight", m_HalfHeight);
+	f.XML_Attr("HalfWidth", m_HalfWidth);
+	f.XML_Attr("CenterHalfHeight", m_CenterHalfHeight);
+	f.XML_Attr("CenterHalfWidth", m_CenterHalfWidth);
+	f.XML_Attr("CenterHitDistance", m_fUseCenterTexOrMat);
+	f.XML_Attr("CircleHitDistance", m_fUse360Angle);
+	f.XML_Attr("UseCenterAndOutside", m_bUseCenterAndRectangles);
+	f.XML_Attr("Repeats", m_fTimesThrough);
 
+	// The XML holds percentages; the members hold fractions.
+	float fSquashStretchPercentage;
+	float fSpread;
+	float fCenterSpread;
+	f.XML_Attr("SpurtScalePercentage", fSquashStretchPercentage);
+	f.XML_Attr("SpreadPercentage", fSpread);
+	f.XML_Attr("CenterSpreadPercentage", fCenterSpread);
 
+	if (f.XML_IsReading())
+	{
+		m_fSquashStretchPercentage = fSquashStretchPercentage / 100.0;
+		m_fSpread = fSpread / 100.0;
+		m_fCenterSpread = fCenterSpread / 100.0;
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x102c1340 ?PreCache@TBillboard@TWoundXML@IWoundManager@@UAEXXZ // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
+void IWoundManager::TWoundXML::TBillboard::PreCache() // STUB: SHH 0x102c1340 // Retail allocates both loops' counters before either fileName (frame 0xA0, ours 0xA4); the scope shape that does this is not found.
+{
+	TBase::PreCache();
+	for (int i = 0, nMaterials = m_dMaterialNames.Length(); i < nMaterials; i++)
+	{
+		TFileName fileName(m_dMaterialNames[i], LOWERCASE);
+		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_MATERIAL, 0);
+	}
+	for (int i = 0, nCenterMaterials = m_dCenterMaterialNames.Length(); i < nCenterMaterials; i++)
+	{
+		TFileName fileName(m_dCenterMaterialNames[i], LOWERCASE);
+		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_MATERIAL, 0);
+	}
+}
 // STUB: SHH 0x102c1480 ?Init@TBillboard@TWoundXML@IWoundManager@@UAE_NXZ // The retail body remains to reconstruct.
 
 
@@ -753,21 +753,21 @@ void IWoundManager::TWoundXML::TCharacterDecal::PreCache() // STUB: SHH 0x102c1b
 	TFileName filename(m_strTextureName, LOWERCASE);
 	IStandard->base.pIF->pRes->PreCache(filename, RESOURCETYPE_TEXTURE, 0);
 }
-// STUB: SHH 0x102c1c20 ?Init@TCharacterDecal@TWoundXML@IWoundManager@@UAE_NXZ // The retail body remains to reconstruct.
+bool IWoundManager::TWoundXML::TCharacterDecal::Init() // FUNCTION: SHH 0x102c1c20
+{
+	if (m_bInited)
+		return true;
 
+	bool result = TBase::Init();
+	m_RndTexture = TRndTexture::CreateFromAsset(*m_strTextureName);
+	if (!m_RndTexture.IsPtrValid())
+	{
+		Warning(WARNING_Scripting, TString("IWoundManager CharacterDecal: Failed to Create Texture %s", *m_strTextureName));
+		result = false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return result;
+}
 
 
 
@@ -1712,16 +1712,16 @@ IWoundManager::TChunkInstance::~TChunkInstance() // FUNCTION: SHH 0x102c8040
 
 
 
-// STUB: SHH 0x102c9030 ?Kill@TChunkInstance@IWoundManager@@UAEXXZ // The retail body remains to reconstruct.
+void IWoundManager::TChunkInstance::Kill() // FUNCTION: SHH 0x102c9030
+{
+	const TArray<ChunkSystem::TChunk *>& dActiveChunks = ChunkSystem::IChunkSystemManager::Instance()->GetActiveChunkList();
 
+	for (unsigned int i = 0, chunkCount = m_dpChunk.Length(); i < chunkCount; i++)
+		if (dActiveChunks.Contains(m_dpChunk[i]))
+			m_dpChunk[i]->Kill();
 
-
-
-
-
-
-
-
+	TInstance::Kill();
+}
 
 
 
@@ -1890,85 +1890,85 @@ IWoundManager::TLimitedLifeInstance::TLimitedLifeInstance() : m_delayTime(0.0f),
 {}
 
 
-// STUB: SHH 0x102c9530 ?Init@TLimitedLifeInstance@IWoundManager@@UAE_NPAUICharacter@@PAUTLimitedLife@TWoundXML@2@ABUTMatrix4@@F@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x102c97c0 ?Tick@TLimitedLifeInstance@IWoundManager@@UAEXM@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IWoundManager::TLimitedLifeInstance::Init(ICharacter* pChar, IWoundManager::TWoundXML::TLimitedLife* pLimitedLife, const TMatrix4& matWorldImpact, short boneIndex) // FUNCTION: SHH 0x102c9530
+{
+	if (!pLimitedLife)
+	{
+		Kill();
+		return false;
+	}
+
+	if (!TInstance::Init(pChar, pLimitedLife, matWorldImpact, boneIndex))
+	{
+		Kill();
+		return false;
+	}
+
+	m_delayTime = pLimitedLife->m_delayTime + (pLimitedLife->m_delayTimeVariance - TGO::Rand(pLimitedLife->m_delayTimeVariance) * 2.0f);
+	if (m_delayTime < 0.0)
+		m_delayTime = pLimitedLife->m_delayTime;
+	m_delayTimer = m_delayTime;
+
+	m_fadeInTime = pLimitedLife->m_fadeInTime + (pLimitedLife->m_fadeInTimeVariance - TGO::Rand(pLimitedLife->m_fadeInTimeVariance) * 2.0f);
+	if (m_fadeInTime < 0.0)
+		m_fadeInTime = pLimitedLife->m_fadeInTime;
+	m_fadeInTimer = m_fadeInTime;
+
+	m_lifeTime = pLimitedLife->m_lifeTime + (pLimitedLife->m_lifeTimeVariance - TGO::Rand(pLimitedLife->m_lifeTimeVariance) * 2.0f);
+	if (m_lifeTime < 0.0)
+		m_lifeTime = pLimitedLife->m_lifeTime;
+	m_lifeTimer = m_lifeTime;
+
+	m_delayLifeTime = pLimitedLife->m_delayLifeTime + (pLimitedLife->m_delayLifeTimeVariance - TGO::Rand(pLimitedLife->m_delayLifeTimeVariance) * 2.0f);
+	if (m_delayLifeTime < 0.0)
+		m_delayLifeTime = pLimitedLife->m_delayLifeTime;
+	m_delayLifeTimer = m_delayLifeTime;
+
+	m_fadeOutTime = pLimitedLife->m_fadeOutTime + (pLimitedLife->m_fadeOutTimeVariance - TGO::Rand(pLimitedLife->m_fadeOutTimeVariance) * 2.0f);
+	if (m_fadeOutTime < 0.0)
+		m_fadeOutTime = pLimitedLife->m_fadeOutTime;
+	m_fadeOutTimer = m_fadeOutTime;
+
+	return true;
+}
+
+void IWoundManager::TLimitedLifeInstance::Tick(float elapsed) // FUNCTION: SHH 0x102c97c0
+{
+	TInstance::Tick(elapsed);
+
+	if (m_delayTimer > 0.0)
+	{
+		m_delayTimer -= elapsed;
+		if (m_delayTimer < 0.0)
+			m_delayTimer = 0.0f;
+	}
+	else if (m_fadeInTimer > 0.0)
+	{
+		m_fadeInTimer -= elapsed;
+		if (m_fadeInTimer < 0.0)
+			m_fadeInTimer = 0.0f;
+	}
+	else if (m_lifeTimer > 0.0)
+	{
+		m_lifeTimer -= elapsed;
+		if (m_lifeTimer < 0.0)
+			m_lifeTimer = 0.0f;
+	}
+	else if (m_delayLifeTimer > 0.0)
+	{
+		m_delayLifeTimer -= elapsed;
+		if (m_delayLifeTimer < 0.0)
+			m_delayLifeTimer = 0.0f;
+	}
+	else if (m_fadeOutTimer > 0.0)
+	{
+		m_fadeOutTimer -= elapsed;
+		if (m_fadeOutTimer < 0.0)
+			m_fadeOutTimer = 0.0f;
+	}
+	else
+		Kill();
+}
 
 
 
@@ -2322,61 +2322,61 @@ IWoundManager::TKillGroupInstance::TKillGroupInstance() : m_pKillGroup(0), m_num
 {}
 
 
-// STUB: SHH 0x102cbb80 ?Init@TKillGroupInstance@IWoundManager@@UAE_NPAUICharacter@@UTIDString@@F@Z // The retail body remains to reconstruct.
+bool IWoundManager::TKillGroupInstance::Init(ICharacter* pChar, TIDString idsKillGroup, short boneIndex) // FUNCTION: SHH 0x102cbb80
+{
+	m_pKillGroup = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindKillGroup(idsKillGroup);
+	if (!m_pKillGroup)
+	{
+		Kill();
+		return false;
+	}
 
+	TMatrix4 matIdentity(true);
+	if (!TInstance::Init(pChar, m_pKillGroup, matIdentity, boneIndex))
+	{
+		Kill();
+		return false;
+	}
 
+	m_delayTime = m_pKillGroup->m_delayTime + (m_pKillGroup->m_delayTimeVariance - TGO::Rand(m_pKillGroup->m_delayTimeVariance * 2.0));
+	if (m_delayTime < 0.0)
+		m_delayTime = m_pKillGroup->m_delayTime;
+	m_delayTimer = m_delayTime;
 
+	m_rekillTime = m_pKillGroup->m_rekillTime + (m_pKillGroup->m_rekillTimeVariance - TGO::Rand(m_pKillGroup->m_rekillTimeVariance * 2.0));
+	if (m_rekillTime < 0.0)
+		m_rekillTime = m_pKillGroup->m_rekillTime;
+	m_rekillTimer = m_rekillTime;
 
+	if (m_pKillGroup->m_numRekills > -1)
+		m_numRekills = m_pKillGroup->m_numRekills + 1;
 
+	return true;
+}
 
+void IWoundManager::TKillGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x102cbe20
+{
+	TInstance::Tick(elapsed);
 
+	if (m_delayTimer > 0.0)
+		m_delayTimer -= elapsed;
+	else if (m_rekillTimer > 0.0)
+	{
+		m_rekillTimer -= elapsed;
+		if (m_rekillTimer < 0.0 && m_numRekills)
+		{
+			m_numRekills--;
+			KillGroup();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x102cbe20 ?Tick@TKillGroupInstance@IWoundManager@@UAEXM@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			m_rekillTime = m_pKillGroup->m_rekillTime + (m_pKillGroup->m_rekillTimeVariance - TGO::Rand(m_pKillGroup->m_rekillTimeVariance * 2.0));
+			if (m_rekillTime < 0.0)
+				m_rekillTime = m_pKillGroup->m_rekillTime;
+			m_rekillTimer = m_rekillTime;
+		}
+	}
+	else
+		KillGroup();
+}
 
 
 
@@ -2633,66 +2633,66 @@ IWoundManager::TSoundInstance::TSoundInstance() : m_pSound(0), m_soundHandle(0),
 {}
 
 
-// STUB: SHH 0x102ce410 ?Init@TSoundInstance@IWoundManager@@UAE_NPAUICharacter@@UTIDString@@ABUTMatrix4@@F@Z // The retail body remains to reconstruct.
+bool IWoundManager::TSoundInstance::Init(ICharacter* pChar, TIDString idsSound, const TMatrix4& matWorldImpact, short boneIndex) // FUNCTION: SHH 0x102ce410
+{
+	m_pSound = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindSound(idsSound);
+	if (!m_pSound)
+	{
+		Kill();
+		return false;
+	}
+
+	if (!TInstance::Init(pChar, m_pSound, matWorldImpact, boneIndex))
+	{
+		Kill();
+		return false;
+	}
+
+	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
+	m_soundHandle = pSoundAPI->PrepareSound(TString("BogusBank"), m_pSound->m_strSoundCueName, true);
+	if (!pSoundAPI->IsValidSoundHandle(m_soundHandle))
+	{
+		Kill();
+		return false;
+	}
+
+	float fDelay = (m_pSound->m_delayTime + (m_pSound->m_delayTimeVariance - TGO::Rand(m_pSound->m_delayTimeVariance) * 2.0f)) * 1000.0;
+	m_delayTime = (int)fDelay;
+	if (m_delayTime < 0)
+		m_delayTime = 0;
+
+	return true;
+}
 
 
+void IWoundManager::TSoundInstance::Tick(float elapsed) // FUNCTION: SHH 0x102ce610
+{
+	TInstance::Tick(elapsed);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x102ce610 ?Tick@TSoundInstance@IWoundManager@@UAEXM@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
+	if (!m_bPlayed)
+	{
+		if (m_pSound->m_bIs3D)
+			pSoundAPI->SetSoundEmitterPosition(m_soundHandle, m_matWorldImpact);
+		pSoundAPI->Play(m_soundHandle, TString(), m_pSound->m_strSoundCueName, (int)m_pSound->m_delayTime, true);
+		m_bPlayed = true;
+	}
+	else
+	{
+		m_checkTimer -= elapsed;
+		if (m_checkTimer < 0.0)
+			Kill();
+		else if (m_pSound->m_bIs3D)
+		{
+			m_updatePositionTimer -= elapsed;
+			if (m_updatePositionTimer < 0.0)
+			{
+				pSoundAPI->SetSoundEmitterPosition(m_soundHandle, m_matWorldImpact);
+				m_updatePositionTimer = m_pSound->m_updatePositionTime;
+			}
+		}
+	}
+}
 
 
 
@@ -2726,27 +2726,27 @@ IWoundManager::TFXInstance::~TFXInstance() // FUNCTION: SHH 0x102ce8a0
 	Kill();
 }
 
-// STUB: SHH 0x102ce900 ?Init@TFXInstance@IWoundManager@@UAE_NPAUICharacter@@UTIDString@@ABUTMatrix4@@F@Z // The retail body remains to reconstruct.
+bool IWoundManager::TFXInstance::Init(ICharacter* pChar, TIDString idsFX, const TMatrix4& matWorldImpact, short boneIndex) // FUNCTION: SHH 0x102ce900
+{
+	m_pFX = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindFX(idsFX);
+	if (!m_pFX)
+	{
+		Kill();
+		return false;
+	}
 
+	if (!TLimitedLifeInstance::Init(pChar, m_pFX, matWorldImpact, boneIndex))
+	{
+		Kill();
+		return false;
+	}
 
+	m_numTimes = m_pFX->m_numRespawn;
+	if (m_pFX->m_lifeTime == 0.0)
+		m_lifeTimer = 1.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -3553,31 +3553,31 @@ IWoundManager::~IWoundManager() // FUNCTION: SHH 0x102d3f40
 
 
 
-// STUB: SHH 0x102d41f0 ?Init@IWoundManager@@UAE_NXZ // The retail body remains to reconstruct.
+bool IWoundManager::Init() // FUNCTION: SHH 0x102d41f0
+{
+	bool bResult = IEntity::Init();
 
+	if (!Load())
+		Warning(WARNING_Scripting, TString("WoundManager: Warning load not entirely successful."));
 
+	return bResult;
+}
 
+bool IWoundManager::Load() // FUNCTION: SHH 0x102d42e0
+{
+	bool bResult = true;
 
+	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
+		Warning(WARNING_Scripting, TString("Woundmanager failed to init XML"));
 
+	if (!m_woundXML.m_dCharacter.Length())
+	{
+		Warning(WARNING_Scripting, TString("WoundSystem Failed to find any characters"));
+		return false;
+	}
 
-
-
-
-// STUB: SHH 0x102d42e0 ?Load@IWoundManager@@UAE_NXZ // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bResult;
+}
 
 
 
@@ -3648,9 +3648,26 @@ void IWoundManager::DumpAllRenderTargets(int CharID) // FUNCTION: SHH 0x102d46c0
 
 
 
-// STUB: SHH 0x102d4750 ?PreCacheCharacterWounds@IWoundManager@@UAEXPAUTScriptCharacter@scripting@@@Z // The retail body remains to reconstruct.
+void IWoundManager::PreCacheCharacterWounds(scripting::TScriptCharacter* pScriptChar) // FUNCTION: SHH 0x102d4750
+{
+	if (!pScriptChar)
+		return;
 
+	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
+		return;
 
+	TArray<const char*> dWoundCharacterName;
+	dWoundCharacterName.SetAllocLength(20);
+	pScriptChar->GetHierarchyNames(dWoundCharacterName);
+	// NOTE: retail builds and destroys this list without using it (the X360 build records it too).
+	TArray<IWoundManager::TWoundXML::TCharacter *> dpWoundCharacter;
+	for (unsigned int i = 0, nameCount = dWoundCharacterName.Length(); i < nameCount; i++)
+	{
+		IWoundManager::TWoundXML::TCharacter* pWoundCharacter = FindCharacter(dWoundCharacterName[i]);
+		if (pWoundCharacter)
+			pWoundCharacter->PreCache();
+	}
+}
 
 
 
@@ -3668,8 +3685,27 @@ void IWoundManager::DumpAllRenderTargets(int CharID) // FUNCTION: SHH 0x102d46c0
 
 
 
+bool IWoundManager::InitCharacterWounds(ICharacter* pChar) // FUNCTION: SHH 0x102d4870
+{
+	if (!pChar)
+		return false;
 
+	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
+		return false;
 
+	TArray<const char*> dWoundCharacterName;
+	dWoundCharacterName.SetAllocLength(20);
+	pChar->GetScriptCharacterHierarchyNames(dWoundCharacterName);
+	// NOTE: retail builds and destroys this list without using it (the X360 build records it too).
+	TArray<IWoundManager::TWoundXML::TCharacter *> dpWoundCharacter;
+	for (unsigned int i = 0, nameCount = dWoundCharacterName.Length(); i < nameCount; i++)
+	{
+		IWoundManager::TWoundXML::TCharacter* pWoundCharacter = FindCharacter(dWoundCharacterName[i]);
+		if (pWoundCharacter)
+			pWoundCharacter->Init();
+	}
+	return true;
+}
 
 
 
@@ -3685,13 +3721,34 @@ void IWoundManager::DumpAllRenderTargets(int CharID) // FUNCTION: SHH 0x102d46c0
 
 
 
-// STUB: SHH 0x102d4870 ?InitCharacterWounds@IWoundManager@@UAE_NPAUICharacter@@@Z // The retail body remains to reconstruct.
 
 
 
+bool IWoundManager::ResetCharacterWounds(ICharacter* pChar, bool bResetOnly) // FUNCTION: SHH 0x102d49a0
+{
+	if (!pChar)
+		return false;
 
+	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
+		return false;
 
+	pChar->m_wounds.Reset();
+	DumpAllRenderTargets(pChar->GetID());
+	if (bResetOnly)
+		return true;
 
+	TArray<const char*> dWoundCharacterName;
+	dWoundCharacterName.SetAllocLength(20);
+	pChar->GetScriptCharacterHierarchyNames(dWoundCharacterName);
+	TArray<IWoundManager::TWoundXML::TCharacter *> dpWoundCharacter;
+	for (unsigned int i = 0, nameCount = dWoundCharacterName.Length(); i < nameCount; i++)
+	{
+		IWoundManager::TWoundXML::TCharacter* pWoundCharacter = FindCharacter(dWoundCharacterName[i]);
+		if (pWoundCharacter)
+			dpWoundCharacter.Add(pWoundCharacter);
+	}
+	return pChar->m_wounds.AddWoundCharacterWounds(pChar, dpWoundCharacter);
+}
 
 
 
@@ -3724,7 +3781,6 @@ void IWoundManager::DumpAllRenderTargets(int CharID) // FUNCTION: SHH 0x102d46c0
 
 
 
-// STUB: SHH 0x102d49a0 ?ResetCharacterWounds@IWoundManager@@UAE_NPAUICharacter@@_N@Z // The retail body remains to reconstruct.
 
 
 
@@ -3737,72 +3793,16 @@ void IWoundManager::DumpAllRenderTargets(int CharID) // FUNCTION: SHH 0x102d46c0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x102d4b20 ?Test@IWoundManager@@QAEXUTString@@@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
+void IWoundManager::Test(TString str) // FUNCTION: SHH 0x102d4b20
+{
+	if (str.IsEmpty())
+	{
+		m_bTest = false;
+		return;
+	}
+	m_bTest = true;
+	m_strTestName = str;
+}
 
 
 void IWoundManager::KillAll(int CharID) // STUB: SHH 0x102d4bd0 // Open. The loop and the three instance lookups agree. Retail keeps a larger frame with separate temporaries for each lookup.
@@ -3908,7 +3908,29 @@ void IWoundManager::KillAll(int CharID) // STUB: SHH 0x102d4bd0 // Open. The loo
 
 
 
-// STUB: SHH 0x102d5590 ?CleanupSingleton@IWoundManager@@UAEXXZ // The retail body remains to reconstruct.
+void IWoundManager::CleanupSingleton() // FUNCTION: SHH 0x102d5590
+{
+	KillAll(-1);
+
+	for (unsigned int i = 0, chunkCount = m_woundXML.m_dChunk.Length(); i < chunkCount; i++)
+		m_woundXML.m_dChunk[i].OnMapUnload();
+
+	for (int i = m_dpInstance.Length() - 1; i >= 0; i--)
+	{
+		bool bRemove = false;
+		TInstance* pInstance = m_dpInstance[i];
+		if (!pInstance->m_charID)
+			bRemove = true;
+		else if (!Mem_DataIsInGlobalHeap(TGO::GetObject(pInstance->m_charID, false)))
+			bRemove = true;
+
+		if (bRemove)
+		{
+			delete m_dpInstance[i];
+			m_dpInstance.Remove(i);
+		}
+	}
+}
 
 
 
@@ -3916,42 +3938,20 @@ void IWoundManager::KillAll(int CharID) // STUB: SHH 0x102d4bd0 // Open. The loo
 
 
 
+void IWoundManager::EnableParts(ICharacter* pChar, TArray<TIDString>& dPartName, bool bEnable) // FUNCTION: SHH 0x102d56d0
+{
+	if (!pChar)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x102d56d0 ?EnableParts@IWoundManager@@QAEXPAUICharacter@@AAU?$TArray@UTIDString@@@@_N@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ICharacterVariationManager* pVariationManager = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton());
+	for (unsigned int i = 0, partCount = dPartName.Length(); i < partCount; i++)
+	{
+		if (bEnable)
+			pVariationManager->TurnPartOn(pChar, dPartName[i]);
+		else
+			pVariationManager->TurnPartOff(pChar, dPartName[i]);
+	}
+}
 
 void IWoundManager::ReattachConstraint(ICharacter* pChar, TArray<TString>& dConstraintName) // FUNCTION: SHH 0x102d5790
 {
@@ -3987,25 +3987,25 @@ void IWoundManager::ReattachConstraint(ICharacter* pChar, TArray<TString>& dCons
 }
 
 
-// STUB: SHH 0x102d57a0 ?WoundCharacter@IWoundManager@@UAEXPAUICharacter@@IUTIDString@@1@Z // The retail body remains to reconstruct.
+void IWoundManager::WoundCharacter(ICharacter* pChar, unsigned int hitLocation, TIDString idsDamageType, TIDString idsBoneName) // FUNCTION: SHH 0x102d57a0
+{
+	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
+		return;
 
+	if (!pChar)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pChar->m_wounds.m_bInited)
+	{
+		short boneIndex = 0;
+		if (pChar->GetBoneIndex(idsBoneName, boneIndex))
+		{
+			TMatrix4 matBone;
+			TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pChar->m_pMesh->GetSkelInst(), boneIndex, matBone);
+			WoundCharacter(pChar, hitLocation, idsDamageType, boneIndex, matBone.rl, matBone.rz);
+		}
+	}
+}
 
 
 
@@ -4385,29 +4385,29 @@ IWoundManager::TPart::TPart() : m_pDamagablePart(0), m_pMeshPart(0) // FUNCTION:
 {}
 
 
-// STUB: SHH 0x102d7fd0 ?FindDamageChoices@TPart@IWoundManager@@QAEXUTIDString@@AAU?$TArray@UTDamageChoice@IWoundManager@@@@@Z // The retail body remains to reconstruct.
+void IWoundManager::TPart::FindDamageChoices(TIDString idsType, TArray<IWoundManager::TDamageChoice>& dChoices) // FUNCTION: SHH 0x102d7fd0
+{
+	for (unsigned int i = 0, damageCount = m_dpDamage.Length(); i < damageCount; i++)
+	{
+		IWoundManager::TWoundXML::TDamage* pDamage = m_dpDamage[i];
+		if (pDamage->m_idsType == idsType)
+			dChoices.Add(TDamageChoice(this, pDamage));
+	}
+}
 
-
-
-
-
-
-
-
-
-// STUB: SHH 0x102d80f0 ?UseDamage@TPart@IWoundManager@@QAEXPAUTDamage@TWoundXML@2@@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
+void IWoundManager::TPart::UseDamage(IWoundManager::TWoundXML::TDamage* pDamage) // FUNCTION: SHH 0x102d80f0
+{
+	for (unsigned int i = 0, damageCount = m_dpDamage.Length(); i < damageCount; i++)
+	{
+		if (m_dpDamage[i] == pDamage)
+		{
+			unsigned int nCount = pDamage->m_dDamage.Length();
+			if (nCount)
+				m_dpDamage[i] = &pDamage->m_dDamage[TGO::RandInt(nCount)];
+			return;
+		}
+	}
+}
 
 
 
@@ -4434,16 +4434,16 @@ IWoundManager::TWounds::TWounds() : m_pICharacter(0), m_bInited(false) // FUNCTI
 
 
 
-
-
-
-
-// STUB: SHH 0x102d83f0 ?FindMeshPart@TWounds@IWoundManager@@QAEPAUTPart@2@UTIDString@@@Z // The retail body remains to reconstruct.
-
-
-
-
-
+IWoundManager::TPart* IWoundManager::TWounds::FindMeshPart(TIDString idsMeshName) // FUNCTION: SHH 0x102d83f0
+{
+	for (unsigned int i = 0, partCount = m_parts.Length(); i < partCount; i++)
+	{
+		TPart* pPart = &m_parts[i];
+		if (pPart->m_idsMeshName == idsMeshName)
+			return pPart;
+	}
+	return 0;
+}
 
 void IWoundManager::TWounds::Reset() // FUNCTION: SHH 0x102d8520
 {
@@ -5490,7 +5490,7 @@ template void TArray<IWoundManager::TWoundXML::TKillGroup>::MoveToNewBuffer();
 template TRndTexture* TResource<TRndTexture>::operator->();
 // FUNCTION: SHH 0x10302620 ??$Serialize@UTWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTWoundXML@IWoundManager@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<IWoundManager::TWoundXML>(TXMLPropertyFormatter&, char const*, IWoundManager::TWoundXML&, TArchive&);
-// STUB: SHH 0x102e72a0 ??$XML_ChildValueList@UTIDString@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIDString@@@@@Z
+// FUNCTION: SHH 0x102e72a0 ??$XML_ChildValueList@UTIDString@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIDString@@@@@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ChildValueList<TIDString>(char const*, TArray<TIDString>&);
 // STUB: SHH 0x102e8b60 ??$XML_Element@UTQuat@@@TXMLPropertyFormatter@@QAEXPBDAAUTQuat@@00@Z

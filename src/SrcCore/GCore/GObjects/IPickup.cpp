@@ -2127,7 +2127,7 @@ bool IPickup::IsHeld() const // FUNCTION: SHH 0x10431930
 void IPickup::Event_ComeToRest(IObject* pRestUponObject) // FUNCTION: SHH 0x104319a0
 {
 
-	IObject* pParent = 0;
+
 
 
 	if (pRestUponObject && !Hier_IsChild(pRestUponObject))
