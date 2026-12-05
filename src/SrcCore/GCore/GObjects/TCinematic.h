@@ -285,8 +285,8 @@ struct TCinematic : public TRefLinkBase
 			if (!pCinematic->UpdateEventList(*this, fTime))
 				fTime = FLT_MAX;
 		}
-		int operator==(TCinematic::iterator) const;
-		int operator!=(TCinematic::iterator) const;
+		int operator==(TCinematic::iterator aIterator) const { return (fTime == aIterator.fTime && pCinematic == aIterator.pCinematic); }
+		int operator!=(TCinematic::iterator aIterator) const { return (fTime != aIterator.fTime || pCinematic != aIterator.pCinematic); }
 	};
 	TCinematic();
 	TCinematic(const TCinematic& aCinematic);

@@ -34,6 +34,14 @@ struct TMatrix4x4Methods
 	static bool BuildInverse(const TMatrix4x4& in, TMatrix4x4& tmInverse);
 };
 
+inline void TMatrix4x4::Set(const TMatrix4x4& pMat)
+{
+	rx = pMat.rx;
+	ry = pMat.ry;
+	rz = pMat.rz;
+	rl = pMat.rl;
+}
+
 inline void TMatrix4x4::Identity() // FUNCTION: SHH 0x1007b7b0
 {
 	rx.Set(1.0f, 0.0f, 0.0f, 0.0f);

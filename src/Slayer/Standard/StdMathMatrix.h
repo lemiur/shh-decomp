@@ -107,6 +107,14 @@ inline void TMatrix4::Identity()
 	rl.Zero();
 }
 
+inline void TMatrix4::Normalize()
+{
+	rx.Normalize();
+	rz = rx % ry;
+	rz.Normalize();
+	ry = rz % rx;
+}
+
 inline TArchive& operator<<(TArchive& archive, TMatrix3& matrix) // STUB: SHH 0x110201f0 // The event-map serializer has yet to emit this archive overload.
 {
 	archive.LabelBegin("TMatrix3");
