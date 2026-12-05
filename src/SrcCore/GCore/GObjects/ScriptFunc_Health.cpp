@@ -143,39 +143,39 @@ void scripting::TScriptCharacter::Damage(float amount, int optionalType) // FUNC
 	m_scriptData->pState->ExecuteScript(TIDStringLiteral("DamageReceived"), &dmg);
 }
 
-// STUB: SHH 0x105bc3f0 ?Damage_Target@TScriptCharacter@scripting@@QAEXMHH@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::Damage_Target(float amount, int optionalType, int optionalID) // FUNCTION: SHH 0x105bc3f0
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
 
 
 
 
 
+	int targetID = 0;
+	if (optionalID)
+		targetID = optionalID;
+	else
+		targetID = m_scriptData->m_pTargetFinder->GetTarget();
 
+	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(targetID, false));
+	if (pTarget)
+	{
+		TScriptData_Damage dmg;
+		dmg.m_attackerID = 0;
+		dmg.m_damage = amount;
+		dmg.m_defenderCurrentHealth = pTarget->m_health.current;
+		dmg.m_defenderID = pTarget->GetID();
+		dmg.m_hitLocation = 0;
+		dmg.m_pAttackCollision = NULL;
+		dmg.m_willKill = pTarget->m_health.current - amount <= 0.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pTarget->Health_Change(-amount, false, NULL);
+		pTarget->pScriptData->Activation_Push("Damage_Target");
+		pTarget->pState->ExecuteScript(TIDStringLiteral("DamageReceived"), &dmg);
+		pTarget->pScriptData->Activation_Pop();
+	}
+}
 
 void scripting::TScriptCharacter::Damage_Kill() // FUNCTION: SHH 0x105bc590
 {

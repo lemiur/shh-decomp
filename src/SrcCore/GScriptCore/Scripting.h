@@ -25,7 +25,7 @@ struct TAnimFrameManager
 	float GetDefaultTweenOutLength() const;
 	float GetTweenOutLength() const;
 	float GetTweenOutWeight() const;
-	void SetTweenOutLength(float length);
+	void SetTweenOutLength(float length) { m_tweenOutLength = length; } // scripting.h:167
 	float IsDoneTweeningOut() const;
 	float GetTime() const { return m_currentTime; }
 	float GetFrame() const { return m_currentFrame; }
@@ -397,7 +397,7 @@ struct TSequence
 	int GetFirstAnimFrame() const;
 	int GetLastAnimFrame() const;
 	float GetAnimDuration() const { return m_animDuration; }
-	int GetAnimTicks() const;
+	int GetAnimTicks() const { return TTickTime::TimeToTicks(m_animDuration); } // scripting.h:268
 	float GetSequenceDuration() const { return TTickTime::TicksToTime(m_sequenceTicks); }
 	int GetSequenceTicks() const { return m_sequenceTicks; }
 	void GetAnimTranslationDelta(TVector& translation) const;

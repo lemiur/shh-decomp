@@ -10,10 +10,10 @@ struct IDynamicMesh;
 #include "CharScriptImplement.h"
 #undef GetObject
 #include "GO.h"
-
-
-
-
+#include "../../GMesh/GMAttachment.h"
+static const int SCRIPT_INTERP_ALPHA = 0;
+static const int SCRIPT_INTERP_DIFFUSE = 1;
+#include "IDynamicMesh.h"
 
 
 
@@ -84,7 +84,41 @@ void scripting::TScriptCharacter::Mesh_ShowMaterial(const char* name) // FUNCTIO
 	m_owner->m_pMesh->m_pModel->SetMaterialVisibility(TIDString(name), true);
 }
 
-// STUB: SHH 0x105c5040 ?Mesh_SetAlpha@TScriptCharacter@scripting@@QAE_NMH@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::Mesh_SetAlpha(float targetAlpha, int ticksToInterpolate) // FUNCTION: SHH 0x105c5040
+{
+	ICharacter* pChar = m_owner;
+
+	pChar->m_scriptInterpTarget[SCRIPT_INTERP_ALPHA] = targetAlpha;
+	if (ticksToInterpolate)
+	{
+		float delta = MAbs(pChar->m_scriptInterpTarget[SCRIPT_INTERP_ALPHA] - pChar->m_scriptInterpCurrent[SCRIPT_INTERP_ALPHA]);
+		pChar->m_scriptInterpDelta[SCRIPT_INTERP_ALPHA] = delta * TTickTime::m_tps / ticksToInterpolate;
+	}
+	else
+		pChar->m_scriptInterpCurrent[SCRIPT_INTERP_ALPHA] = pChar->m_scriptInterpTarget[SCRIPT_INTERP_ALPHA];
+
+
+
+
+	return true;
+}
+
+bool scripting::TScriptCharacter::Mesh_SetDiffuse(float r, float g, float b, int ticksToInterpolate) // FUNCTION: SHH 0x105c5120
+{
+	ICharacter* pChar = m_owner;
+	float rgb[3] = { r, g, b };
+
+	for (int i = 0; i < 3; i++)
+	{
+		pChar->m_scriptInterpTarget[SCRIPT_INTERP_DIFFUSE + i] = rgb[i];
+		if (ticksToInterpolate)
+		{
+			float delta = MAbs(pChar->m_scriptInterpTarget[SCRIPT_INTERP_DIFFUSE + i] - pChar->m_scriptInterpCurrent[SCRIPT_INTERP_DIFFUSE + i]);
+			pChar->m_scriptInterpDelta[SCRIPT_INTERP_DIFFUSE + i] = delta * TTickTime::m_tps / ticksToInterpolate;
+		}
+		else
+			pChar->m_scriptInterpCurrent[SCRIPT_INTERP_DIFFUSE + i] = pChar->m_scriptInterpTarget[SCRIPT_INTERP_DIFFUSE + i];
+	}
 
 
 
@@ -93,42 +127,8 @@ void scripting::TScriptCharacter::Mesh_ShowMaterial(const char* name) // FUNCTIO
 
 
 
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c5120 ?Mesh_SetDiffuse@TScriptCharacter@scripting@@QAE_NMMMH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 bool scripting::TScriptCharacter::Mesh_Named(const char* name) // STUB: SHH 0x105c5250
 {
@@ -152,19 +152,19 @@ bool scripting::TScriptCharacter::Mesh_RenderLink(const TIDString& name) // FUNC
 	return true;
 }
 
-// STUB: SHH 0x105c5340 ?Mesh_RenderUnlink@TScriptCharacter@scripting@@QAE_NABUTIDString@@@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::Mesh_RenderUnlink(const TIDString& name) // FUNCTION: SHH 0x105c5340
+{
+	static TIDString id_shadow = TIDStringLiteral("shadow");
+	ASSERTMSG(name!=id_shadow, TErrorString("Should not 'renderlink' on the shadow mesh, as this is not conventionally renderable!"));
+	TResource<TRndModel> pIF = m_owner->m_pMesh->m_pModel;
+	unsigned short idx;
 
+	if (!pIF->GetMesh(name, idx))
+		return false;
 
-
-
-
-
-
-
-
-
-
-
+	pIF->RenderMeshUnlink(m_owner->m_pMesh->m_baseMesh, idx);
+	return true;
+}
 
 
 
@@ -293,41 +293,41 @@ bool scripting::TScriptCharacter::IMS_AttemptNav(int idIMS, bool& bAutoStarting,
 	return pIMS->ReadyToUse(m_owner, bAutoStarting, bAlign, HorizontalDistToIMS, AngleToIMS, Controls, bHasReq, bHasFailSequence, FullSpeedDist, FullSpeedAngle);
 }
 
-// STUB: SHH 0x105c5b30 ?IMS_ClearPath@TScriptCharacter@scripting@@QAEXXZ // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::IMS_ClearPath() // FUNCTION: SHH 0x105c5b30
+{
+	TArray<IDynamicMesh*> dDynamicMesh;
+	TProximity prox(m_owner->Mtx_GetPosition(), m_owner->GetPrimaryBoundRadius() + 10.0, m_owner->GetPrimaryBoundHeight());
+	TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dDynamicMesh), prox, IDynamicMesh::GetClassScriptDef(), false, (unsigned int)-1, false);
+	for (unsigned int i = 0; i < dDynamicMesh.Length(); i++)
+	{
+		if (!dDynamicMesh[i]->m_bAllowBreak)
+			dDynamicMesh[i]->Ghost();
+	}
+}
 
+bool scripting::TScriptCharacter::IMS_Use(int idIMS, const char* attachment) // FUNCTION: SHH 0x105c5cb0
+{
+	IInteractiveMesh* pIMS = rtti_cast<IInteractiveMesh>(TGO::GetObject(idIMS, false));
+	if (!pIMS)
+		return false;
 
+	if (attachment)
+	{
+		pIMS->m_automaticStartAttachment = TIDStringLiteral(attachment);
+		pIMS->m_characterID = m_owner->GetID();
+		return pIMS->AutomaticStartInteraction(false, false);
+	}
+	else
+	{
+		for (unsigned int i = 0; i < m_owner->m_dTouching.Length(); i++)
+		{
+			if (m_owner->m_dTouching[i].objectId == idIMS)
+				return pIMS->StartInteraction(m_owner->GetID(), m_owner->m_dTouching[i].otherBoundIndex, -1, -1, false, false);
+		}
+	}
 
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c5cb0 ?IMS_Use@TScriptCharacter@scripting@@QAE_NHPBD@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 void scripting::TScriptCharacter::IMS_Change(const char* StateName, const char* TypeName, bool bSurpressTriggers) // FUNCTION: SHH 0x105c5e30
 {
@@ -554,14 +554,14 @@ TIDString scripting::TScriptCharacter::IMS_StateName() // FUNCTION: SHH 0x105c66
 	return pIMS->m_pState->m_idsStateName;
 }
 
-// STUB: SHH 0x105c6710 ?IMS_AttachmentName@TScriptCharacter@scripting@@QAE?AUTIDString@@XZ // Retail body remains to be reconstructed.
+TIDString scripting::TScriptCharacter::IMS_AttachmentName() // FUNCTION: SHH 0x105c6710
+{
+	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
+	if (!pIMS)
+		return TIDString();
 
-
-
-
-
-
-
+	return pIMS->m_pMeshAttachment->GetName();
+}
 
 bool scripting::TScriptCharacter::IMS_IsProfile(const char* profileName) // FUNCTION: SHH 0x105c6780
 {
@@ -741,7 +741,7 @@ void scripting::TScriptCharacter::AHO_StopAlignment() // FUNCTION: SHH 0x105c6ff
 	if (m_owner->m_pMesh->IsAHOActive())
 		m_owner->m_pMesh->StopPositioningUsingAHO();
 }
-// STUB: SHH 0x105c78d0 ?GetCurrentDescription@TCharacterInformation@@QAEPBDH@Z // Retail body remains to be reconstructed.
+
 // FUNCTION: SHH 0x105c79f0 ??1?$TArray@UIMSChoice@scripting@@@@UAE@XZ
 template TArray<scripting::IMSChoice>::~TArray();
 // FUNCTION: SHH 0x105c7b00 ?OnHeapSwitch@?$TArray@UIMSChoice@scripting@@@@UAEXXZ
