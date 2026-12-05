@@ -4,6 +4,8 @@
 #include "IAIHint.h"
 
 struct TBoundBox;
+enum EAIWallType { WALLTYPE_INVALID = -1, WALLTYPE_High = 0, WALLTYPE_Low = 1 };
+struct TAICoverWallInfo { EAIWallType eWallType; bool bAtLeftEdge; bool bAtRightEdge; bool bAllowMoveRight; bool bAllowMoveLeft; };
 
 struct ICoverHint : public IAIHint
 {
@@ -27,7 +29,7 @@ struct ICoverHint : public IAIHint
 	void GetRenderBox(TBoundBox& box);
 	float GetFOV();
 	void SetFOV(float fFOV);
-	float GetWidth();
+	float GetWidth() { return m_fWidth; }
 
 protected:
 	void CalculateCoverFlags();
