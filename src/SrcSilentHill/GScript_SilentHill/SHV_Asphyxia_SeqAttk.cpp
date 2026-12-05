@@ -2,6 +2,7 @@
 #include "SHV_AsphyxiaCharacter.h"
 #include "AutoGenCharSeq.h"
 #include "SHV_SequenceCategories.h"
+#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 
 
 
@@ -234,7 +235,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Asph_Scream) // FUNCTION: SHH 0x10a7ea20
 
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Scream, char_script_Asphyxia, TFrameRangeCondition condition(0, 47, -1), ) // FUNCTION: SHH 0x10a7ee60
 	SCRIPT_SEQUENCE_EVENT(seq_Asph_Scream, char_script_Asphyxia, TFrameRangeCondition condition(48, 48, 0), ) // FUNCTION: SHH 0x10a7ee80
-	SCRIPT_SEQUENCE_EVENT(seq_Asph_Scream, char_script_Asphyxia, TFrameRangeCondition condition(49, 116, -1), ) // STUB: SHH 0x10a7eea0 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_Asph_Scream, char_script_Asphyxia, TFrameRangeCondition condition(49, 116, -1), if (c.Target_IsSqCat(_sqcat_perfectDefense, -1)) { c.Anim_SetSpeed(1.5f, 0); c.bShootProjectile = false; } if (c.bShootProjectile && c.Anim_GetTick(0) % 3 != 0 && c.TargetInFOV(180.0f, 0, false, c.stalkTarget)) c.Projectile(8, TProjectileInfo(TIDString("neck1"), 0.0f, 0.0f, 0.0f), TProjectileInfo(0.0f, 0.0f), 0);) // FUNCTION: SHH 0x10a7eea0
 
 
 

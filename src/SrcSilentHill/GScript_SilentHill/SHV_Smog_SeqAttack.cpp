@@ -255,15 +255,15 @@ SCRIPT_SEQUENCE_EVENTS(seq_Smog_BellowAttack_AimBlends) // FUNCTION: SHH 0x109de
 
 		c.rAimDirection = 0.0f;) // FUNCTION: SHH 0x109de720
 	SCRIPT_SEQUENCE_EVENT(seq_Smog_BellowAttack_AimBlends, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x109de750
-SCRIPT_SEQUENCE_TICK(seq_Smog_BellowAttack_AimBlends, char_script_Smog) // STUB: SHH 0x109de770
-	const float rTargetAngle = MMin(MMax(c.Target_Angle(0), -90.0f), 90.0f);
+SCRIPT_SEQUENCE_TICK(seq_Smog_BellowAttack_AimBlends, char_script_Smog) // FUNCTION: SHH 0x109de770
+	const float rTargetAngle = MClamp(c.Target_Angle(0), -90.0f, 90.0f);
 	const float rIntendedAimDir = rTargetAngle / 90.0f;
 	const float rAimDelta = MAbs(c.rAimDirection - rIntendedAimDir);
 	float rAimIncrement = (rAimDelta >= 0.05f) ? 0.05f : rAimDelta;
-	rAimIncrement *= (float)(int)(c.GetElapsed() * (float)TTickTime::m_tps);
+	rAimIncrement *= (float)TTickTime::TimeToTicks(c.GetElapsed());
 
 	c.rAimDirection += (rIntendedAimDir > c.rAimDirection) ? rAimIncrement : -rAimIncrement;
-	c.rAimDirection = MMin(MMax(c.rAimDirection, -1.0f), 1.0f);
+	c.rAimDirection = MClamp(c.rAimDirection, -1.0f, 1.0f);
 
 	c.rPoseParamsInput = c.rAimDirection * -1.0f;
 	c.SetParams2Pose(c.rPoseParamsInput);

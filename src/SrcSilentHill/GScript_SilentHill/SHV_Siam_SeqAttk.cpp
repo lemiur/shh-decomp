@@ -2,6 +2,7 @@
 #include "SHV_SiamCharacter.h"
 #include "SHV_SequenceCategories.h"
 #include "AutoGenCharSeq.h"
+#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 
 
 
@@ -84,7 +85,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_Backhand_Right) // FUNCTION: SHH 0x10a44390
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TFrameRangeCondition condition(95, 95, 0), c.Anim_SetSpeed(1.35f, 0);) // FUNCTION: SHH 0x10a44990
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TFrameRangeCondition condition(96, 99, -1), ) // FUNCTION: SHH 0x10a449c0
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TFrameRangeCondition condition(100, 100, 0), ) // STUB: SHH 0x10a449e0 // seqgen: functor statement
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TFrameRangeCondition condition(100, 100, 0), c.AI_Blend(c.gbCommand_WasOn(4, 0, 0, 2) && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f), sq_idx_SAM_HeadCrusher, 0, 10, false, 24);) // FUNCTION: SHH 0x10a449e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_Backhand_Right, char_script_Siam, TFrameRangeCondition condition(101, -1, -1), ) // FUNCTION: SHH 0x10a44ad0
@@ -130,10 +131,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_SuperPunch) // FUNCTION: SHH 0x10a44bd0
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TFrameRangeCondition condition(52, 52, 0), c.AI_Blend(c.gbCommand_WasOn(5, 15, 0, 2), sq_idx_SAM_Backhand_Right, 15, 15, false, 24);) // FUNCTION: SHH 0x10a45140
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_SuperPunch, char_script_Siam, TFrameRangeCondition condition(53, -1, -1), ) // FUNCTION: SHH 0x10a45180
-SCRIPT_SEQUENCE_TICK(seq_SAM_SuperPunch, char_script_Siam) // STUB: SHH 0x10a451a0
+SCRIPT_SEQUENCE_TICK(seq_SAM_SuperPunch, char_script_Siam) // FUNCTION: SHH 0x10a451a0
 	c.Melee_OfferPerfectDefense("DodgeRoll_L", 31, 31, 15);
 	c.tTicksSpentInSeq++;
-	if (c.Anim_GetTick(0) > 14 && c.Anim_GetTick(0) <= 33 && c.stalkTarget != 0)
+	int iCurTick = c.Anim_GetTick(0);
+	if (iCurTick > 14 && iCurTick <= 33 && c.stalkTarget != 0)
 	{
 		c.Rotate_FaceTarget(c.stalkTarget, 250.0f, 0, 0.0f);
 	}
@@ -172,10 +174,11 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_HeadCrusher) // FUNCTION: SHH 0x10a452c0
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_HeadCrusher, char_script_Siam, TFrameRangeCondition condition(60, 60, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a45790
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_HeadCrusher, char_script_Siam, TFrameRangeCondition condition(61, -1, -1), ) // FUNCTION: SHH 0x10a45870
-SCRIPT_SEQUENCE_TICK(seq_SAM_HeadCrusher, char_script_Siam) // STUB: SHH 0x10a45890
+SCRIPT_SEQUENCE_TICK(seq_SAM_HeadCrusher, char_script_Siam) // FUNCTION: SHH 0x10a45890
 	c.Melee_OfferPerfectDefense("DodgeRoll_R", 40, 40, 20);
 	c.tTicksSpentInSeq++;
-	if (c.Anim_GetTick(0) > 38 && c.Anim_GetTick(0) <= 49 && c.TargetInFOV(120.0f, 0, false, c.stalkTarget) && !c.Target_IsSqCat(_sqcat_dodge, -1))
+	int iCurTick = c.Anim_GetTick(0);
+	if (iCurTick > 38 && iCurTick <= 49 && c.TargetInFOV(120.0f, 0, false, c.stalkTarget) && !c.Target_IsSqCat(_sqcat_dodge, -1))
 	{
 		c.Rotate_FaceTarget(c.stalkTarget, 250.0f, 0, 0.0f);
 	}
@@ -203,7 +206,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_LeftHook) // FUNCTION: SHH 0x10a459f0
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0;) // FUNCTION: SHH 0x10a45c20
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10a45c50 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_LeftHook, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), bool doCombo = c.Target_DistanceWithin(135.0f, -1) && c.TargetInFOV(90.0f, 0, false, c.stalkTarget); if ((!c.Player_Controlled() && doCombo) || (c.Player_Controlled() && c.gbCommand_WasOn(5, 10, 0, 2))) c.Trans(sq_idx_SAM_LeftHook_Combo, 0, 0, 0.0f, false); else c.Trans(sq_idx_SAM_LeftHook_Out, 3, 0, 0.0f, false);) // FUNCTION: SHH 0x10a45c50
 
 
 
@@ -345,20 +348,20 @@ SCRIPT_SEQUENCE_EVENTS(seq_SAM_GroundPummel) // FUNCTION: SHH 0x10a46c70
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(58, 58, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 0.25f, 0.5f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 0.25f, 0.5f);) // FUNCTION: SHH 0x10a473c0
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(59, 59, 0), ) // FUNCTION: SHH 0x10a47450
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(60, 60, 0), ) // STUB: SHH 0x10a47470 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(60, 60, 0), c.FX_SpawnTransient(c.fxSiamArmImpact2, TIDStringLiteral("IDS_FX_BLOOD_SIAM_FLOOR_PUMMEL")); c.FX_AttachBone(c.fxSiamArmImpact2, TIDStringLiteral("bind_leftHand"), false, 0); c.FX_SendEvent(c.fxSiamArmImpact2, PEM_TRIGGER); c.FX_CreateDecal("BloodDecal", TAttachmentInfo(c.GetMyID(), TIDString("bind_leftHand"), 0.0f, 20.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) // FUNCTION: SHH 0x10a47470
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(61, 62, -1), ) // FUNCTION: SHH 0x10a476f0
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(63, 63, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 0.25f, 0.5f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 0.25f, 0.5f); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a47710
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(64, 65, -1), ) // FUNCTION: SHH 0x10a47800
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(66, 66, 0), ) // STUB: SHH 0x10a47820 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(66, 66, 0), c.FX_SpawnTransient(c.fxSiamArmImpact2, TIDStringLiteral("IDS_FX_BLOOD_SIAM_FLOOR_PUMMEL")); c.FX_AttachBone(c.fxSiamArmImpact2, TIDStringLiteral("bind_rightHand"), false, 0); c.FX_SendEvent(c.fxSiamArmImpact2, PEM_TRIGGER); c.FX_CreateDecal("BloodDecal", TAttachmentInfo(c.GetMyID(), TIDString("bind_rightHand"), 0.0f, 20.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) // FUNCTION: SHH 0x10a47820
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(67, 67, 0), ) // FUNCTION: SHH 0x10a47aa0
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(68, 68, 0), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightArmRoll1, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightArmRoll1, 1.0f, 1.0f);) // FUNCTION: SHH 0x10a47ac0
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(69, 107, -1), ) // FUNCTION: SHH 0x10a47b40
-	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(108, 108, 0), ) // STUB: SHH 0x10a47b60 // seqgen: functor unexpected prologue
+	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(108, 108, 0), c.FX_SpawnTransient(c.fxSiamArmImpact1, TIDStringLiteral("IDS_FX_BLOOD_SIAM_FLOOR_SMASH")); c.FX_AttachBone(c.fxSiamArmImpact1, TIDStringLiteral("bind_leftHand"), false, 0); c.FX_SendEvent(c.fxSiamArmImpact1, PEM_TRIGGER); c.FX_CreateDecal("BloodDecal", TAttachmentInfo(c.GetMyID(), TIDString("bind_leftHand"), 0.0f, 20.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) // FUNCTION: SHH 0x10a47b60
 
 	SCRIPT_SEQUENCE_EVENT(seq_SAM_GroundPummel, char_script_Siam, TFrameRangeCondition condition(109, -1, -1), ) // FUNCTION: SHH 0x10a47de0
 SCRIPT_SEQUENCE_TICK(seq_SAM_GroundPummel, char_script_Siam) // FUNCTION: SHH 0x10a47e00

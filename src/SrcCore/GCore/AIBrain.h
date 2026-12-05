@@ -92,7 +92,7 @@ struct TAIBrain
 	TAIBrain();
 	virtual ~TAIBrain();
 	void Initialize(TAI* pAI);
-	void Set_Confidence(float fConfidence) // STUB: SHH 0x10a01240
+	void Set_Confidence(float fConfidence) // FUNCTION: SHH 0x10a01240
 	{
 		m_fConfidence = fConfidence;
 		m_fConfidence = MClamp(m_fConfidence, 0.0f, 200.0f);

@@ -7,6 +7,10 @@
 #include "SHV_NightmareState_Death.h"
 #include "../../Slayer/Standard/StdDynArray.hpp"
 #include "../../SrcCore/GScriptCore/Scripting.h"
+#include "SHV_SequenceCategories.h"
+#include "GO.h"
+#include "../../SrcCore/GCore/AIBrain.h"
+#include "../../SrcCore/GCore/GObjects/IWoundManager.h"
 // flags: /D GCORE_IMPORT
 // FUNCTION: SHH 0x10942d40 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_BloodBoss@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 static scripting::TScriptCharacterDefImpl<char_script_BloodBoss> tmp_cs_BloodBoss_("BloodBoss");
@@ -48,114 +52,87 @@ void char_script_BloodBoss::AddStates() // FUNCTION: SHH 0x1093a9f0
 	TScriptState_nightmare_death<char_script_BloodBoss>* new_state_nightmare_death = new TScriptState_nightmare_death<char_script_BloodBoss>(this); AddState(new_state_nightmare_death);
 
 }
-void char_script_BloodBoss::InitCollision() // STUB: SHH 0x1093ad60
+void char_script_BloodBoss::InitCollision() // FUNCTION: SHH 0x1093ad60
 {
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	m_capsule_Dbind_spine1 = DefineCollisionCapsule("Dbind_spine1", 0x1010);
+	m_capsule_Dbind_hips = DefineCollisionCapsule("Dbind_hips", 0x8010);
+	m_capsule_Dbind_leftUpLeg = DefineCollisionCapsule("Dbind_leftUpLeg", 0x100000);
+	m_capsule_Dbind_leftleg = DefineCollisionCapsule("Dbind_leftleg", 0x200000);
+	m_capsule_Dbind_rightUpLeg = DefineCollisionCapsule("Dbind_rightUpLeg", 0x10000);
+	m_capsule_Dbind_rightleg = DefineCollisionCapsule("Dbind_rightleg", 0x20000);
+	m_capsule_Dbind_leftArm = DefineCollisionCapsule("Dbind_leftArm", 0x20000000);
+	m_capsule_Dbind_leftForearm = DefineCollisionCapsule("Dbind_leftForearm", 0x10000000);
+	m_capsule_Dbind_leftHand = DefineCollisionCapsule("Dbind_leftHand", 0x40000000);
+	m_capsule_Dbind_neck = DefineCollisionCapsule("Dbind_neck", 0x80);
+	m_capsule_Dbind_head = DefineCollisionCapsule("Dbind_head", 0x80);
+	m_capsule_Dbind_jaw = DefineCollisionCapsule("Dbind_jaw", 0x80);
+	m_capsule_Dbind_rightArm = DefineCollisionCapsule("Dbind_rightArm", 0x2000000);
+	m_capsule_Dbind_rightForearm = DefineCollisionCapsule("Dbind_rightForearm", 0x1000000);
+	m_capsule_Dbind_rightHand = DefineCollisionCapsule("Dbind_rightHand", 0x4000000);
 }
-void char_script_BloodBoss::PreCache() // STUB: SHH 0x1093af10
+void char_script_BloodBoss::PreCache() // FUNCTION: SHH 0x1093af10
 {
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
+	parent::PreCache();
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	c.AnimCam_PreCache("CAM_BB_Biped_TransToStun");
+	c.AnimCam_PreCache("CAM_ALX_Pipe_BB_Pry");
+	c.AnimCam_PreCache("CAM_ALX_Pipe_BB_Pry_Fail");
+	c.AnimCam_PreCache("CAM_ALX_Pipe_BB_SemiFin_Att");
+	c.AnimCam_PreCache("CAM_BB_Struggle_Into");
+	c.AnimCam_PreCache("CAM_BB_OnTopStruggle");
+	c.AnimCam_PreCache("CAM_BB_Struggle_Fail");
+	c.AnimCam_PreCache("CAM_BB_Struggle_Suc");
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_BB_GROUNDPOUND"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_BB_CEILGRABDUST"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_BB_MOUTHBLOODDRIP"));
+	c.SoundPreCache("bloodboss");
 }
-void char_script_BloodBoss::InitScript() // STUB: SHH 0x1093b080
+void char_script_BloodBoss::InitScript() // FUNCTION: SHH 0x1093b080
 {
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
+	parent::InitScript();
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	c.SoundCache("bloodboss", -1);
+	c.sfxCeilingBloodDrip = c.SoundCache("Scarlet_Blood_Drip", -1);
+	c.sfxStruggleGrunt = c.SoundCache("Scarlet_Grapple", -1);
+	c.sfxBipedIdleToWalk1 = c.SoundCache("Scarlet_Start_Walk1", -1);
+	c.sfxBipedIdleToWalk2 = c.SoundCache("Scarlet_Start_Walk2", -1);
+	c.sfxBipedTurn1 = c.SoundCache("Scarlet_Turn1", -1);
+	c.sfxBipedTurn2 = c.SoundCache("Scarlet_Turn2", -1);
+	c.Health_InitialSetup(c.rMaxHealth, c.rMaxHealth);
+	c.Health_SetCritical(rQuadHealthStart);
+	c.RemoveCharacterBoundFromWorld();
+	c.RemoveCombatBoundFromWorld();
+	m_BiGroundWBoundHandle = c.CreateBoundToOffsetCharacterProxyBoundSphere(true, 60.0f, TVector(0.0f, 60.0f, 0.0f));
+	m_BiNormCBoundHandle = c.CreateBoundToBoneCharacterProxyBoundCylinder(false, 18.0f, TVector(0.0f, 100.0f, 0.0f), TVector(0.0f, 0.0f, 0.0f), TIDStringLiteral("origin"), TVector::ZERO);
+	m_BiStunnedCBoundHandle = c.CreateBoundToBoneCharacterProxyBoundCylinder(false, 28.0f, TVector(0.0f, 50.0f, 0.0f), TVector(0.0f, 0.0f, 0.0f), TIDStringLiteral("origin"), TVector::ZERO);
+	m_BiLeftLegCBoundHandle = c.CreateBoundToBoneCharacterProxyBoundCylinder(false, 0.5f, TVector(0.0f, 50.0f, 0.0f), TVector(0.0f, 0.0f, 0.0f), TIDStringLiteral("bind_leftLeg"), TVector::ZERO);
+	m_BiRightLegCBoundHandle = c.CreateBoundToBoneCharacterProxyBoundCylinder(false, 0.5f, TVector(0.0f, -50.0f, 0.0f), TVector(0.0f, 0.0f, 0.0f), TIDStringLiteral("bind_rightLeg"), TVector::ZERO);
+	m_QuadGroundWBoundHandle = c.CreateBoundToOffsetCharacterProxyBoundSphere(true, 60.0f, TVector(0.0f, 60.0f, 0.0f));
+	m_QuadCeilingWBoundHandle = c.CreateBoundToOffsetCharacterProxyBoundSphere(true, 20.0f, TVector(0.0f, -20.0f, 0.0f));
+	m_QuadGroundCBoundHandle = c.CreateBoundToOffsetCharacterProxyBoundCylinder(false, 40.0f, TVector(0.0f, 0.0f, 0.0f), TVector(0.0f, 50.0f, 0.0f), TVector::ZERO);
+	m_QuadStunnedCBoundHandle = c.CreateBoundToOffsetCharacterProxyBoundCylinder(false, 30.0f, TVector(0.0f, 0.0f, 0.0f), TVector(0.0f, 50.0f, 0.0f), TVector::ZERO);
+	c.AddBoundToWorld(m_BiGroundWBoundHandle);
+	c.AddBoundToWorld(m_BiNormCBoundHandle);
+	c.AddBoundToWorld(m_BiLeftLegCBoundHandle);
+	c.AddBoundToWorld(m_BiRightLegCBoundHandle);
+	c.AnimCam_Load("CAM_BB_Biped_TransToStun");
+	c.AnimCam_Load("CAM_ALX_Pipe_BB_Pry");
+	c.AnimCam_Load("CAM_ALX_Pipe_BB_Pry_Fail");
+	c.AnimCam_Load("CAM_ALX_Pipe_BB_SemiFin_Att");
+	c.AnimCam_Load("CAM_BB_Struggle_Into");
+	c.AnimCam_Load("CAM_BB_OnTopStruggle");
+	c.AnimCam_Load("CAM_BB_Struggle_Fail");
+	c.AnimCam_Load("CAM_BB_Struggle_Suc");
+	Bi_TransToStunShowBack_CAM = c.AnimCam_GetId("CAM_BB_Biped_TransToStun");
+	GA_ALX_Pipe_BiPry_Into_CAM = c.AnimCam_GetId("CAM_ALX_Pipe_BB_Pry");
+	GA_ALX_Pipe_BiPry_Fail_CAM = c.AnimCam_GetId("CAM_ALX_Pipe_BB_Pry_Fail");
+	GA_ALX_Pipe_QuadHeartStab_CAM = c.AnimCam_GetId("CAM_ALX_Pipe_BB_SemiFin_Att");
+	GA_BB_StruggleInto_CAM = c.AnimCam_GetId("CAM_BB_Struggle_Into");
+	GA_BB_OnTopStruggle_CAM = c.AnimCam_GetId("CAM_BB_OnTopStruggle");
+	GA_BB_StruggleFail_CAM = c.AnimCam_GetId("CAM_BB_Struggle_Fail");
+	GA_BB_StruggleSuc_CAM = c.AnimCam_GetId("CAM_BB_Struggle_Suc");
+	c.baseGrowingBoundSet = c.GrowingBound_Create(20.0f, 0.0f, 4, 0.0f);
 }
 void char_script_BloodBoss::InitInLevel() // FUNCTION: SHH 0x1093b9f0
 {
@@ -170,239 +147,173 @@ void char_script_BloodBoss::StartFX() // FUNCTION: SHH 0x1093ba50
 void char_script_BloodBoss::StopFX() // FUNCTION: SHH 0x1093ba70
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss); }
 
-void char_script_BloodBoss::TickScript(float elapsed) // STUB: SHH 0x1093ba90
+void char_script_BloodBoss::TickScript(float elapsed) // FUNCTION: SHH 0x1093ba90
 {
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
+	parent::TickScript(elapsed);
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	if (!c.bFirstTickHappened)
+	{
+		c.bFirstTickHappened = true;
+		c.SetOldMeleeWeaponCollisionFlag(true);
+	}
+	if (c.bIsBiped)
+	{
+		if (c.Health_GetPoints() <= c.rQuadHealthStart)
+			c.Health_SetAmount(c.rQuadHealthStart + 10.0);
+		if (c.bBiStunTwoPast || c.Health_GetPoints() < c.rQuadHealthStart)
+		{
+			c.SwitchToBBQuadStance();
+			c.BloodBoss_TriggerCine(1);
+			c.Health_SetAmount(c.rQuadHealthStart);
+			c.TriggerAppropriateGoto();
+		}
+		else if (!c.GetCurrentState() || c.GetCurrentState()->GetScore() != 11)
+		{
+			int iLegCtr = 0;
+			for (int i = 0; i < 4; i++)
+				if (BiBodyPartsBroken[i])
+					iLegCtr++;
+			if (!bBiStunOnePast && (iLegCtr == 4 || c.bChestFBroke))
+			{
+				if (!bBiEnteredStunOne)
+				{
+					bBiEnteredStunOne = true;
+					c.SwitchState(11, true);
+					c.bStayStunned = true;
+				}
+				else
+				{
+					float rHealth = c.Health_GetPoints();
+					if (c.rQuadHealthStart + 10.0 >= rHealth)
+					{
+						c.SwitchState(11, true);
+						c.bStayStunned = true;
+					}
+				}
+			}
+		}
+	}
+	else
+	{
+		if ((!c.GetCurrentState() || c.GetCurrentState()->GetScore() != 11) && (!c.GetCurrentState() || c.GetCurrentState()->GetScore() != 13))
+		{
+			c.BBQuadSetLevelSide();
+			float rHealth = c.Health_GetPoints();
+			if (!bQuadStunOnePast)
+			{
+				if (rHealth <= c.rHealthQuadStunOne)
+				{
+					c.SwitchState(11, true);
+					c.bStayStunned = true;
+				}
+			}
+			else if (!bQuadStunTwoPast)
+			{
+				if (rHealth <= c.rHealthQuadStunTwo)
+				{
+					c.SwitchState(11, true);
+					c.bStayStunned = true;
+				}
+			}
+			else if (rHealth <= c.rQuadFinalStunHealth)
+			{
+				c.SwitchState(11, true);
+				c.bStayStunned = true;
+			}
+		}
+	}
 }
-bool char_script_BloodBoss::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // STUB: SHH 0x1093bea0
+bool char_script_BloodBoss::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x1093bea0
 {
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	return false; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	bool pass = true;
+	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun);
+	if (moveCondition & 0x4000)
+		pass &= c.bIsBiped;
+	if (moveCondition & 0x1000000)
+	{
+		bool bLegsBroke = true;
+		for (int ctr = 0; ctr <= 3; ctr++)
+			if (!BiBodyPartsBroken[ctr])
+				bLegsBroke = false;
+		if (c.Target_IsSqCat(_sqcat_dodgeAttack, -1))
+			bLegsBroke = false;
+		pass &= bLegsBroke;
+	}
+	if (moveCondition & 0x8000)
+		pass &= (c.IsCurSequence(sq_idx_BloodBoss_Quad_IMS_WallCharge_Loop) || c.IsCurSequence(sq_idx_BloodBoss_Quad_IMS_WallCharge_Out));
+	if (moveCondition & 0x10000)
+		pass &= c.bOnCeiling;
+	return pass;
 }
-void char_script_BloodBoss::ExecuteCommonMoves(float elapsed) // STUB: SHH 0x1093bfe0
+void char_script_BloodBoss::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x1093bfe0
 {
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	parent::ExecuteCommonMoves(elapsed);
+	const bool bLightAttack = c.gbCommand_WasOn(5, 10, 0, 2);
+	const bool bBackAttack = bLightAttack && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 180.0f, 90.0f);
+	const bool bLeftAttack = bLightAttack && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, -90.0f, 90.0f);
+	const bool bRightAttack = bLightAttack && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 90.0f, 90.0f);
+	const bool bFrontAttack = bLightAttack && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f);
+	const bool bHeavyAttack = c.gbCommand_WasOn(4, 10, 0, 2);
+	const bool bGrab = bHeavyAttack && bLightAttack;
+	if (c.bIsBiped)
+	{
+		if (c.bForceTaunt)
+		{
+			c.AI_Blend(bHeavyAttack, sq_idx_BloodBoss_Bi_TauntAfterKnockDown, 0, 10, false, 24);
+		}
+		else
+		{
+			c.AI_Blend(bLightAttack, sq_idx_BloodBoss_Bi_SwingLArm, 0, 10, false, 24);
+			c.AI_Blend(bLightAttack, sq_idx_BloodBoss_Bi_SwingRArm, 0, 10, false, 24);
+			c.AI_Blend(bRightAttack, sq_idx_BloodBoss_Bi_BackhandLArm, 0, 10, false, 24);
+			c.AI_Blend(bLeftAttack, sq_idx_BloodBoss_Bi_BackhandRArm, 0, 10, false, 24);
+			c.AI_Blend(bHeavyAttack && bRightAttack, sq_idx_BloodBoss_Bi_LungeSwingLArm, 0, 10, false, 24);
+			c.AI_Blend(bHeavyAttack && bRightAttack, sq_idx_BloodBoss_Bi_LungeSwingRArm, 0, 10, false, 24);
+			int ctr = 0;
+			for (int i = 0; i < 9; i++)
+				if (BiBodyPartsBroken[i])
+					ctr++;
+			if (ctr > 1)
+			{
+				c.AI_Blend(bHeavyAttack, sq_idx_BloodBoss_Bi_OverheadSwing, 0, 10, false, 24);
+				c.AI_Blend(bHeavyAttack, sq_idx_BloodBoss_Bi_Taunt, 0, 10, false, 24);
+			}
+		}
+	}
+	else if (!c.bOnCeiling)
+	{
+		if (c.bForceTaunt)
+		{
+			c.bForceTaunt = false;
+			c.Blend(sq_idx_BloodBoss_Quad_TauntThree, 0, 10, false);
+		}
+		else
+		{
+			int iCurAction = c.AI_GetCurrentActionID(0);
+			if (iCurAction != ACTIONTYPE_GotoCharacterGoto && iCurAction != ACTIONTYPE_UseCharacterGoto)
+			{
+				bool bDoingTurn = c.IsCurSequence(sq_idx_BloodBoss_Quad_StrafeHopL) || c.IsCurSequence(sq_idx_BloodBoss_Quad_StrafeHopR);
+				int iCurFrame = c.Anim_GetTick(0);
+				if (!bDoingTurn || iCurFrame >= 50)
+				{
+					c.AI_Blend(bHeavyAttack, sq_idx_BloodBoss_Quad_SpinFierceAttack, 0, 10, false, 24);
+					c.AI_Blend(bHeavyAttack, sq_idx_BloodBoss_Quad_SwipeLArm, 0, 10, false, 24);
+					c.AI_Blend(bHeavyAttack, sq_idx_BloodBoss_Quad_SwipeRArm, 0, 10, false, 24);
+				}
+			}
+			else if (iCurAction == ACTIONTYPE_UseCharacterGoto)
+			{
+				c.AI_Blend(bHeavyAttack, sq_idx_BloodBoss_Quad_PushBackAttack, 0, 10, false, 24);
+				if (TGO::GetTotalElapsedGameTime() - c.rUseHintStartTimer > 9.0)
+				{
+					c.rStartStalkTime = TGO::GetTotalElapsedGameTime();
+					c.AI_NotifyActionComplete();
+				}
+			}
+		}
+	}
 }
 bool char_script_BloodBoss::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x1093c630
 {
@@ -410,143 +321,124 @@ bool char_script_BloodBoss::CheckActionPreconditions(EAIActionType action, TAIBr
 	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
 
 }
-void char_script_BloodBoss::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // STUB: SHH 0x1093c660
+void char_script_BloodBoss::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x1093c660
 {
-
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	switch (action)
+	{
+	case ACTIONTYPE_INVALID:
+		switch (event) { default: break; }
+		break;
+	case ACTIONTYPE_AttackMelee:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_IgnoreQuadrantToAttack(true);
+			break;
+		case SE_ActionTick:
+			if (!c.bIsBiped && c.bOnCeiling)
+				c.Blend(sq_idx_BloodBoss_Quad_CeilingGrab_Dive, 50, 10, false);
+			c.Stalk_UpdateAIInput(Brain);
+			break;
+		}
+		break;
+	case ACTIONTYPE_GotoCharacterGoto:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+		case SE_ActionTick:
+		{
+			if (c.IMS_CheckDisengage())
+				return;
+			float urgency = UrgencyToMagnitude(Brain.Get_MoveUrgency());
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), urgency, !c.AI_IsSuppressed(0.0f));
+			break;
+		}
+		case SE_ActionEnd:
+			c.eAINavMode = SCRIPTNAV_Normal;
+			break;
+		}
+		break;
+	case ACTIONTYPE_UseCharacterGoto:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			if (!c.bClimbWall)
+				c.Blend(sq_idx_BloodBoss_Quad_Turn180, 0, 5, false);
+			c.rUseHintStartTimer = TGO::GetTotalElapsedGameTime();
+			break;
+		case SE_ActionTick:
+		{
+			bool bIsHackFixSeq = c.IsCurSequence(sq_idx_BloodBoss_Quad_StrafeHopL) || c.IsCurSequence(sq_idx_BloodBoss_Quad_StrafeHopR);
+			bool bIsAttack = c.IsSqCat(_sqcat_attack, -1) && !bIsHackFixSeq;
+			if (bIsAttack || c.bOnCeiling || (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 11))
+			{
+				c.AI_NotifyActionComplete();
+				return;
+			}
+			if (!c.IMS_IsUsingIMS(0))
+			{
+				bool bDoingTaunt = c.IsCurSequence(sq_idx_BloodBoss_Quad_TauntOne) || c.IsCurSequence(sq_idx_BloodBoss_Quad_TauntTwo) || c.IsCurSequence(sq_idx_BloodBoss_Quad_TauntThree);
+				bool bDoingTurn = c.IsCurSequence(sq_idx_BloodBoss_Quad_Turn180);
+				if (!bDoingTurn)
+				{
+					TVector vIntendedFacing;
+					c.AI_GetFacingToTarget(vIntendedFacing);
+					c.Rotate_TowardsFacing(vIntendedFacing, 800.0f, false, false);
+				}
+				if (!bDoingTaunt && !bDoingTurn)
+					c.BBQuadStrafeBehavior();
+			}
+			break;
+		}
+		}
+		break;
+	case ACTIONTYPE_RushEnemy:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_MovementRigidity(10.0f);
+			c.eAINavMode = SCRIPTNAV_CombatRush;
+			break;
+		case SE_ActionTick:
+		{
+			float rUrgencySpeed = c.UrgencyToMagnitude(Brain.Get_MoveUrgency());
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), rUrgencySpeed, false);
+			break;
+		}
+		case SE_ActionEnd:
+			c.eAINavMode = SCRIPTNAV_Normal;
+			break;
+		}
+		break;
+	default:
+		parent::HandleAction(action, event, timeInAction, elapsedFrame, Brain, interrupted);
+		break;
+	}
 }
-bool char_script_BloodBoss::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // STUB: SHH 0x1093cb40
+bool char_script_BloodBoss::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // STUB: SHH 0x1093cb40 // 99.1% reg-rotation edx/ecx at 00bc
 {
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	if (ScriptName == TIDStringLiteral("DoBBWallCharge"))
+	{
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("KilledEnemy"))
+	{
+		static int deathCounter = 0;
+		deathCounter++;
+		if (deathCounter % 2)
+			c.Hud_SetLoadingScreenTip("ScarletTip_1");
+		else
+			c.Hud_SetLoadingScreenTip("ScarletTip_2");
+		return true;
+	}
+	else
+		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
 
 void char_script_BloodBoss::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // STUB: SHH 0x1093ccf0
@@ -1183,36 +1075,19 @@ void char_script_BloodBoss::DetermineWoundDamageType(bool& bHandled, EAICharClas
 
 }
 
-void char_script_BloodBoss::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // STUB: SHH 0x1093fb80
+void char_script_BloodBoss::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x1093fb80
 {
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	if (damageType != TIDStringLiteral("Undetermined"))
+	{
+		if (!bHandled)
+		{
+			bHandled = true;
+			GetWoundManager()->WoundCharacter(c.m_owner, hitLocation, damageType, boneIndex, impactPos, impactNormal);
+		}
+	}
+	if (!bHandled)
+		parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
 
 
@@ -1278,69 +1153,43 @@ void char_script_BloodBoss::ExecuteFirstScriptTick(float elapsed) // FUNCTION: S
 
 
 
-void char_script_BloodBoss::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x1093fe00
+void char_script_BloodBoss::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x1093fe00
 {
-
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	parent::ExecuteConditionalScripts(elapsed);
+	if (c.Health_GetPoints() > 0.0f)
+	{
+		c.Coll_EnableDefensive(c.m_capsule_Dbind_leftHand, false);
+		c.Coll_EnableDefensive(c.m_capsule_Dbind_rightHand, false);
+		if (c.bIsBiped)
+		{
+			if (!c.GetCurrentState() || c.GetCurrentState()->GetScore() != 11)
+			{
+				if (!c.Item_IsRangedInHand(c.GetPlayerID()))
+				{
+					c.Coll_EnableDefensive(c.m_capsule_Dbind_leftArm, false);
+					c.Coll_EnableDefensive(c.m_capsule_Dbind_leftForearm, false);
+					c.Coll_EnableDefensive(c.m_capsule_Dbind_rightArm, false);
+					c.Coll_EnableDefensive(c.m_capsule_Dbind_rightForearm, false);
+					if (BiBodyPartsBroken[1] && BiBodyPartsBroken[3])
+					{
+						c.Coll_EnableDefensive(c.m_capsule_Dbind_leftleg, false);
+						c.Coll_EnableDefensive(c.m_capsule_Dbind_rightleg, false);
+					}
+				}
+			}
+			else
+			{
+				if (!c.Item_IsRangedInHand(c.GetPlayerID()))
+				{
+					c.Coll_EnableDefensive(c.m_capsule_Dbind_leftUpLeg, false);
+					c.Coll_EnableDefensive(c.m_capsule_Dbind_leftleg, false);
+					c.Coll_EnableDefensive(c.m_capsule_Dbind_rightUpLeg, false);
+					c.Coll_EnableDefensive(c.m_capsule_Dbind_rightleg, false);
+				}
+			}
+		}
+	}
 }
 
 

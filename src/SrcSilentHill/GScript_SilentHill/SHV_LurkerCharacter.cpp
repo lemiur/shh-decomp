@@ -1,5 +1,9 @@
+// flags: /D GCORE_IMPORT
 #include "SHV_LurkerCharacter.h"
 #include "../../SrcCore/GScriptCore/Scripting.h"
+#include "GO.h"
+#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
+#include "../../Slayer/Standard/StdMathTrig.h"
 #include "SHV_NightmareState_Death.h"
 #include "SHV_LurkerState_Idle.h"
 #include "SHV_LurkerState_Nav.h"
@@ -39,143 +43,91 @@ SCRIPT_CHARACTER_CLASS_INFO(char_script_Lurker) // FUNCTION: SHH 0x109aa9b0 // F
 
 
 
-void char_script_Lurker::AddStates() // STUB: SHH 0x109aaae0
+void char_script_Lurker::AddStates() // FUNCTION: SHH 0x109aaae0
 {
-
-
-	// statement
-	// statement
-	// statement
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	TScriptState_lurker_idle<char_script_Lurker>* new_state_lurker_idle = new TScriptState_lurker_idle<char_script_Lurker>(this); AddState(new_state_lurker_idle);
+	TScriptState_lurker_navigation<char_script_Lurker>* new_state_lurker_navigation = new TScriptState_lurker_navigation<char_script_Lurker>(this); AddState(new_state_lurker_navigation);
+	TScriptState_nightmare_death<char_script_Lurker>* new_state_nightmare_death = new TScriptState_nightmare_death<char_script_Lurker>(this); AddState(new_state_nightmare_death);
 }
-void char_script_Lurker::InitCollision() // STUB: SHH 0x109aacb0
+void char_script_Lurker::InitCollision() // FUNCTION: SHH 0x109aacb0
 {
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	m_capsule_Dbind_head = DefineCollisionCapsule("Dbind_head", 0x80);
+	m_capsule_Dbind_spine3 = DefineCollisionCapsule("Dbind_spine3", 0x1000);
+	m_capsule_Dbind_hips = DefineCollisionCapsule("Dbind_hips", 0x8000);
+	m_capsule_DcenterUpLeg = DefineCollisionCapsule("DcenterUpLeg", 0x110000);
+	m_capsule_DcenterLeg = DefineCollisionCapsule("DcenterLeg", 0x220000);
+	m_capsule_DcenterFoot = DefineCollisionCapsule("DcenterFoot", 0x440000);
+	m_capsule_Dbind_leftArm = DefineCollisionCapsule("Dbind_leftArm", 0x20000000);
+	m_capsule_Dbind_leftForearm = DefineCollisionCapsule("Dbind_leftForearm", 0x10000000);
+	m_capsule_Dbind_leftHand = DefineCollisionCapsule("Dbind_leftHand", 0x40000000);
+	m_capsule_Dbind_rightArm = DefineCollisionCapsule("Dbind_rightArm", 0x2000000);
+	m_capsule_Dbind_rightForearm = DefineCollisionCapsule("Dbind_rightForearm", 0x1000000);
+	m_capsule_Dbind_rightHand = DefineCollisionCapsule("Dbind_rightHand", 0x4000000);
 }
-void char_script_Lurker::PreCache() // STUB: SHH 0x109aae10
+void char_script_Lurker::PreCache() // FUNCTION: SHH 0x109aae10
 {
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
+	parent::PreCache();
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	c.SoundPreCache("BLT_hit_water");
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERBUBBLES"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERRISE"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERSCRATCHLEFT"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERSWIPELEFT"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERSWIPERIGHT"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERLEAP"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERLAND"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERBUBBLES_BLOOD"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERRISE_BLOOD"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERSCRATCHLEFT_BLOOD"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERSWIPELEFT_BLOOD"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERSWIPERIGHT_BLOOD"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERLEAP_BLOOD"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERLAND_BLOOD"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERGROUNDIMPACT"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERSPARKS"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERMOUTHDROOL"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_LURKERSWIPELEFT"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_WATER_BUBBLES01"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_WATER_BUBBLES02"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_BLOOD_SPRAY03"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_BLOOD_DECAP02"));
+	c.SoundPreCache("lurker");
 }
-void char_script_Lurker::InitScript() // STUB: SHH 0x109ab4f0
+void char_script_Lurker::InitScript() // FUNCTION: SHH 0x109ab4f0
 {
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-
+	parent::InitScript();
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	c.SoundCache("lurker", -1);
+	c.sfxWaterSplash = c.SoundCache("BLT_hit_water", -1);
+	c.sfxLurkerVocal02 = c.SoundCache("Lurker_Vocal02", -1);
+	c.sfxLurkerVocal04 = c.SoundCache("Lurker_Vocal04", -1);
+	c.sfxLurkerVocal07 = c.SoundCache("Lurker_Vocal07", -1);
+	c.sfxLurkerAttack3 = c.SoundCache("Lurker_Attack3", -1);
+	if (c.GetCurrentDifficulty() == 1)
+	{
+		c.Health_InitialSetup(60.0f, 60.0f);
+		c.Health_SetCritical(15.0f);
+	}
+	else
+	{
+		c.Health_InitialSetup(40.0f, 40.0f);
+		c.Health_SetCritical(15.0f);
+	}
+	c.RemoveCharacterBoundFromWorld();
+	m_onGroundLurkerWorld = c.CreateBoundToOffsetCharacterProxyBoundCapsule(true, 12.0f, TVector(0.0f, 12.0f, -10.0f), TVector(0.0f, 12.0f, 42.0f), TVector::ZERO);
+	m_onGroundLurker = c.CreateBoundToOffsetCharacterProxyBoundCapsule(false, 12.0f, TVector(0.0f, 12.0f, -10.0f), TVector(0.0f, 12.0f, 42.0f), TVector::ZERO);
+	c.AddBoundToWorld(m_onGroundLurkerWorld);
+	c.AddBoundToWorld(m_onGroundLurker);
+	c.OverrideCharacterBoundRadius(10.0f);
+	m_lurkerLeapBoundSmall = c.CreateBoundToOffsetCharacterProxyBoundCapsule(false, 14.0f, TVector(0.0f, 14.0f, -12.0f), TVector(0.0f, 14.0f, 48.0f), TVector::ZERO);
+	m_lurkerLeapBoundMedium = c.CreateBoundToOffsetCharacterProxyBoundCapsule(false, 20.0f, TVector(0.0f, 20.0f, -16.0f), TVector(0.0f, 20.0f, 52.0f), TVector::ZERO);
+	m_lurkerLeapBoundLarge = c.CreateBoundToOffsetCharacterProxyBoundCapsule(false, 32.0f, TVector(0.0f, 32.0f, -20.0f), TVector(0.0f, 32.0f, 60.0f), TVector::ZERO);
+	c.iCurrentWatch = 5;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, iTicksSinceLastHealthDrop, "iTicksSinceLastHealthDrop", m_watchList);
+	c.iWatchSeparator = c.iCurrentWatch;
+	c.bLastWatchWasSeparator = false;
 }
 void char_script_Lurker::InitInLevel() // FUNCTION: SHH 0x109aba10
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Lurker); }
@@ -193,20 +145,18 @@ void char_script_Lurker::TickScript(float elapsed) // FUNCTION: SHH 0x109aba70
 bool char_script_Lurker::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x109abaa0
 { SCRIPT_CHARACTER_CONTEXT(char_script_Lurker); bool pass = true;
 	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun); return pass; }
-void char_script_Lurker::ExecuteCommonMoves(float elapsed) // STUB: SHH 0x109abaf0
+void char_script_Lurker::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x109abaf0
 {
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	parent::ExecuteCommonMoves(elapsed);
+	if (c.tAttackTimer.time >= 0.85 || (c.bLurkerHeadless && c.tAttackTimer.time > 0.05))
+	{
+		c.AI_Blend(true, sq_idx_Lurker_Scratch_Left, 0, 10, false, 24);
+		c.AI_Blend(true, sq_idx_Lurker_Scratch_Right, 0, 10, false, 24);
+		c.AI_Blend(true, sq_idx_Lurker_Swipe_Left, 0, 10, false, 24);
+		if (c.tLeapTimer.time >= 15.0 && !c.bLurkerHeadless)
+			c.AI_Blend(true, sq_idx_Lurker_Leap, 0, 10, false, 24);
+	}
 }
 bool char_script_Lurker::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x109abbe0
 { SCRIPT_CHARACTER_CONTEXT(char_script_Lurker); return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
@@ -366,77 +316,67 @@ void char_script_Lurker::TickStateManager(float elapsed) // FUNCTION: SHH 0x109a
 
 
 
-void char_script_Lurker::UpdateVariables(float elapsed) // STUB: SHH 0x109ad2b0
+void char_script_Lurker::UpdateVariables(float elapsed) // FUNCTION: SHH 0x109ad2b0
 {
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	parent::UpdateVariables(elapsed);
+	c.tAttackTimer++;
+	c.tLeapTimer++;
+	if (c.tBoundIncreaseTimer > 0)
+	{
+		c.tBoundIncreaseTimer--;
+		if (c.tBoundIncreaseTimer < 15)
+		{
+			c.RemoveBoundFromWorld(c.m_lurkerLeapBoundLarge);
+			c.RemoveBoundFromWorld(c.m_lurkerLeapBoundMedium);
+			c.RemoveBoundFromWorld(c.m_lurkerLeapBoundSmall);
+		}
+		else if (c.tBoundDelayTimer < 50)
+		{
+			c.AddBoundToWorld(c.m_lurkerLeapBoundLarge);
+			c.RemoveBoundFromWorld(c.m_lurkerLeapBoundMedium);
+		}
+		else if (c.tBoundIncreaseTimer < 100)
+		{
+			c.AddBoundToWorld(c.m_lurkerLeapBoundMedium);
+			c.RemoveBoundFromWorld(c.m_lurkerLeapBoundSmall);
+		}
+		else if (c.tBoundIncreaseTimer < 150)
+		{
+			c.AddBoundToWorld(c.m_lurkerLeapBoundSmall);
+		}
+	}
+	if (c.IsSqCat(_sqcat_knockedfacedown, -1) || c.IsSqCat(_sqcat_low, -1))
+	{
+		c.sDeath = sq_idx_Lurker_Death_Low;
+		c.sFakeDeath = sq_idx_Lurker_FakeDeath_Low;
+		c.SetTargetingBone("bind_head", -1);
+	}
+	else
+	{
+		c.sDeath = sq_idx_Lurker_Death_Raised;
+		c.sFakeDeath = sq_idx_Lurker_FakeDeath_Raised;
+		c.SetTargetingBone("bind_spine1", -1);
+	}
+	int iCurrHealth = (int)c.Health_GetPoints();
+	if (c.iPrevHealthLevel < 0)
+		c.iPrevHealthLevel = iCurrHealth;
+	if (c.iPrevHealthLevel > iCurrHealth)
+	{
+		if (c.iTicksSinceLastHealthDrop < 0)
+			c.iTicksSinceLastHealthDrop = 0;
+		if (c.iLongestHealthRun < c.iTicksSinceLastHealthDrop)
+			c.iLongestHealthRun = c.iTicksSinceLastHealthDrop;
+		c.iTicksSinceLastHealthDrop = 0;
+		c.iPrevHealthLevel = iCurrHealth;
+	}
+	else
+	{
+		if (c.iTicksSinceLastHealthDrop >= 0)
+			c.iTicksSinceLastHealthDrop++;
+	}
+	if (!c.bDeathFaked && c.iLongestHealthRun <= 240 && c.Health_Critical())
+		c.bCanFakeDeath = true;
 }
 
 
@@ -454,108 +394,86 @@ void char_script_Lurker::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 
 
 
 
-void char_script_Lurker::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x109ad5f0
+void char_script_Lurker::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x109ad5f0
 {
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	parent::ExecuteConditionalScripts(elapsed);
+	float timeElapsed = TGO::GetTotalElapsedGameTime();
+	int iTicksElapsed = TTickTime::TimeToTicks(timeElapsed);
+	if (c.Health_GetPoints() > 0.0f)
+	{
+		if (c.bLurkerHeadless)
+		{
+			if (c.tHeadlessTimer.ticks % 120 == 0)
+			{
+				c.FX_SpawnTransient(c.fxDecapFount, TIDStringLiteral("IDS_FX_BLOOD_DECAP02"));
+				c.FX_AttachBone(c.fxDecapFount, TIDStringLiteral("bind_neck2"), false, 0);
+				c.FX_SendEvent(c.fxDecapFount, PEM_TRIGGER);
+			}
+			if (c.tHeadlessTimer.time <= 0.0)
+			{
+				c.Health_SetAmount(-1.0f);
+				c.FX_SpawnTransient(c.fxDecapFount, TIDStringLiteral("IDS_FX_BLOOD_DECAP02"));
+				c.FX_AttachBone(c.fxDecapFount, TIDStringLiteral("bind_neck2"), false, 0);
+				c.FX_SendEvent(c.fxDecapFount, PEM_TRIGGER);
+			}
+			c.tHeadlessTimer--;
+		}
+		TVector vCurrPos = c.GetCharacterPosition(-1);
+		float fDistTraveled = (vCurrPos - c.vLastKnownPosition).LengthHoriz();
+		if (fDistTraveled >= 12.0)
+		{
+			c.FX_CreateDecal("SlimeDecal01", TAttachmentInfo(c.GetMyID(), TIDString("centerLeg"), 0.0f, 0.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);
+			c.vLastKnownPosition = vCurrPos;
+		}
+		if (iTicksElapsed % 47 == 0 && !c.bLurkerHeadless)
+		{
+			c.FX_SpawnTransient(c.fxDrool, TIDStringLiteral("IDS_FX_LURKERMOUTHDROOL"));
+			c.FX_SetOffset(c.fxDrool, 0.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 1);
+			c.FX_AttachBone(c.fxDrool, TIDStringLiteral("leftJaw"), false, 0);
+			c.FX_SendEvent(c.fxDrool, PEM_TRIGGER);
+		}
+	}
+	else
+	{
+		c.iTicksDead++;
+		c.FX_SendEvent(c.fxWaterSplash, PEM_UNTRIGGER);
+	}
+	if (c.bLurkerHeadless)
+	{
+		if (iTicksElapsed % 11 == 0 && c.iTicksDead <= 100)
+		{
+			c.FX_CreateDecal(c.RandomBloodDecalStringID(), TAttachmentInfo(c.GetMyID(), 0.0f, 10.0f, 60.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);
+			c.FX_CreateDecal(c.RandomBloodDecalStringID(), TAttachmentInfo(c.GetMyID(), TIDString("bind_neck2"), 0.0f, 0.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);
+		}
+		c.Coll_EnableDefensive(c.m_capsule_Dbind_head, false);
+		c.FX_SendEvent(c.fxDrool, PEM_UNTRIGGER);
+	}
 }
-void char_script_Lurker::UpdateLurkerFacing(float fDegsToFacing) // STUB: SHH 0x109ae110
+void char_script_Lurker::UpdateLurkerFacing(float fDegsToFacing) // FUNCTION: SHH 0x109ae110
 {
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	short sTargetSequence = c.CurSequence_GetIndex();
+	if (!c.bLurkerTurning)
+	{
+		if (MAbs(fDegsToFacing) > 135.0 && !c.IsSqCat(_sqcat_fullycommitted, -1))
+		{
+			if (fDegsToFacing < 0.0)
+				sTargetSequence = c.InShallowLiquid() ? c.sTurnL180Down : c.sTurnL180;
+			else
+				sTargetSequence = c.InShallowLiquid() ? c.sTurnR180Down : c.sTurnR180;
+		}
+		else if (MAbs(fDegsToFacing) > 45.0 && !c.IsSqCat(_sqcat_fullycommitted, -1))
+		{
+			if (fDegsToFacing < 0.0)
+				sTargetSequence = c.InShallowLiquid() ? c.sTurnLDown : c.sTurnL;
+			else
+				sTargetSequence = c.InShallowLiquid() ? c.sTurnRDown : c.sTurnR;
+		}
+		else
+			return;
+		c.Blend(sTargetSequence, 0, 15, false);
+	}
 }
 
 short char_script_Lurker::SelectLurkerAmbientSequence() // FUNCTION: SHH 0x109ae320
@@ -605,56 +523,41 @@ short char_script_Lurker::RandomLurkerCrawlSequence() // FUNCTION: SHH 0x109ae38
 	return sCrawlSequence;
 }
 
-bool char_script_Lurker::LurkerSplashEffect(TString, TString, bool) // STUB: SHH 0x109ae3f0
+bool char_script_Lurker::LurkerSplashEffect(TString boneName, TString FXName, bool bGroundEffect) // FUNCTION: SHH 0x109ae3f0
 {
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	TIDString fxID(FXName);
+	TIDString boneID(boneName);
+	if (c.bInBlood_WalkBound)
+		fxID = TIDString(FXName + "_BLOOD");
+	else if (!c.bInWater_WalkBound && !bGroundEffect)
+		return false;
+	c.SoundPlay(c.sfxWaterSplash, 1.0f);
+	c.FX_SpawnTransient(c.fxWaterSplash, fxID);
+	c.FX_AttachBone(c.fxWaterSplash, boneID, false, 0);
+	c.FX_SendEvent(c.fxWaterSplash, PEM_TRIGGER);
+	return true;
 }
 
-void char_script_Lurker::LurkerPlayNavSound() // STUB: SHH 0x109ae5c0
+void char_script_Lurker::LurkerPlayNavSound() // FUNCTION: SHH 0x109ae5c0
 {
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	int iRandomSound = c.giRandom(0, 4);
+	switch (iRandomSound)
+	{
+	case 0:
+		c.SoundPlay(c.sfxLurkerVocal02, 1.0f);
+		break;
+	case 1:
+		c.SoundPlay(c.sfxLurkerVocal04, 1.0f);
+		break;
+	case 2:
+		c.SoundPlay(c.sfxLurkerVocal07, 1.0f);
+		break;
+	case 3:
+		c.SoundPlay(c.sfxLurkerAttack3, 1.0f);
+		break;
+	}
 }
 
 bool char_script_Lurker::LurkerFakeDeath() // FUNCTION: SHH 0x109ae670
