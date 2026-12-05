@@ -2083,65 +2083,65 @@ bool TConsoleCommandSetProp::Execute(const TArray<TString>& dArguments) // FUNCT
 
 
 
+bool TConsoleCommandTrigger::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10152a10
+{
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf("TRIGGER: Sends a trigger event to an object.");
+		IStandard->base.pIF->lpConsole->printf("Usage: trigger <Object ID>\" [options]");
+		IStandard->base.pIF->lpConsole->printf("       trigger \"<Object Name>\" [options]");
+		IStandard->base.pIF->lpConsole->printf("  -u : sends an untrigger.");
+		IStandard->base.pIF->lpConsole->printf("  -c : sends a cinematic trigger.  Cinematic name is optional but must be in quotes.");
+		return true;
+	}
 
+	IObject* pObject = NULL;
+	TString strObject(dArguments[1]);
+	if ((*strObject)[0] == '"')
+	{
+		strObject = *strObject + 1;
+		strObject.SetLength(strObject.Length() - 1);
+		pObject = TGO::GetObjectByName(TIDString(strObject));
+	}
+	else
+		pObject = TGO::GetObject(strObject.ToInt(), false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pObject)
+	{
+		bool bUntrigger = false;
+		bool bCinematic = false;
+		TString strCinematic;
+		int iArg = 2;
+		while (dArguments.Length() > iArg && (*dArguments[iArg])[0] == '-')
+		{
+			switch ((*dArguments[iArg++])[1])
+			{
+			case 'u':
+			case 'U':
+				bUntrigger = true;
+				break;
+			case 'c':
+			case 'C':
+				bCinematic = true;
+				if (iArg < dArguments.Length() - 1 && (*dArguments[iArg])[0] != '-')
+				{
+					strCinematic = dArguments[iArg++];
+				}
+				break;
+			default:
+				IStandard->base.pIF->lpConsole->printf(TString("ERROR: unknown option '%c'.", (*dArguments[iArg - 1])[1]));
+				return false;
+			}
+		}
+		IObject::GlobalSendTrigger(pObject, bUntrigger, NULL, bCinematic, strCinematic.Length() ? &strCinematic : NULL, false);
+	}
+	else
+	{
+		IStandard->base.pIF->lpConsole->printf("Object not found.");
+		return false;
+	}
+	return true;
+}
 
 
 
