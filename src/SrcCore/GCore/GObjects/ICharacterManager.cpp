@@ -1016,56 +1016,56 @@ TSpawnEngine::~TSpawnEngine() // FUNCTION: SHH 0x10265100
 
 
 
-// STUB: SHH 0x10265240 ?Prop_Serialize@TSpawnEngine@@QAEXPAUTScriptDef@@@Z // Recover spawn-engine list registration and editor property metadata.
+void TSpawnEngine::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10265240
+{
 
 
 
 
+	if (pScriptDef->Prop_AddGrpBegin_(this, "Timing", 0, __FILE__, __LINE__))
+	{
+		pScriptDef->Prop_AddFlt("Start Delay", m_startDelay, 0, 0.0f, 1.0e38f)->SetHelpText("Amount of time to delay from when character manager is first triggered before being active");
+		pScriptDef->Prop_AddFlt("Min elapsed time", m_minElapsedTime, 0, 0.0f, 1.0e38f)->SetHelpText("Minimum amount of time that must elapse before spawn occurs");
+		pScriptDef->Prop_AddFlt("Max elapsed time", m_maxElapsedTime, 0, 0.0f, 1.0e38f)->SetHelpText("Maximum amount of time that can elapse before spawn occurs");
+		pScriptDef->Prop_AddGrpEnd();
+	}
 
+	if (pScriptDef->Prop_AddGrpBegin_(this, "Quantity", 0, __FILE__, __LINE__))
+	{
+		pScriptDef->Prop_AddInt("Number to spawn first", m_numberToSpawnFirst, 0, 0, INT_MAX)->SetHelpText("Number to spawn the first time timers allow");
+		pScriptDef->Prop_AddInt("Number to spawn subsequent", m_numberToSpawnSubsequent, 0, 0, INT_MAX)->SetHelpText("Number to spawn on subsequent times timers allow (allows spawn flow rather than single burst)");
+		pScriptDef->Prop_AddGrpEnd();
+	}
 
+	if (pScriptDef->Prop_AddGrpBegin_(this, "Receive Triggers", 0, __FILE__, __LINE__))
+	{
+		pScriptDef->Prop_AddBool("Only Spawn Every Trigger", m_bOnlySpawnEveryTrigger, 0)->SetHelpText("Only execute a spawn every time a trigger event is received");
+		pScriptDef->Prop_AddInstPtrList("Specific Trigger Senders", m_dSpecificTriggerSenders, 20, 0)->SetHelpText("A list of objects to listen for sending trigger/untrigger to the manager to turn this engine on and off, or release a spawn. If the manager receives a trigger event from one of these objects, it passes it through to this engine and ignores it itself.");
+		pScriptDef->Prop_AddGrpEnd();
+	}
 
+	if (pScriptDef->Prop_AddGrpBegin_(this, "Spawn Location", 0, __FILE__, __LINE__))
+	{
+		pScriptDef->Prop_AddFlt("Next Location Weight", m_nextLocationWeight, 0, 0.0f, 100.0f)->SetHelpText("How likely to use the next location in series");
+		pScriptDef->Prop_AddFlt("Random Location Weight", m_randomLocationWeight, 0, 0.0f, 100.0f)->SetHelpText("How likely to use a random location");
+		pScriptDef->Prop_AddFlt("Closest Location Weight", m_closestLocationWeight, 0, 0.0f, 100.0f)->SetHelpText("How likely to use the closest location to player");
+		pScriptDef->Prop_AddInstPtrList("Specific Locations", m_dSpecificCharacterLocations, 30, 0, ICharacterSpawnLocation::GetRTTI())->SetHelpText("An optional list of specific ICharacterSpawnLocations to use instead of the global list of locations. The ICharacterSpawnLocations must also be linked to the manager as valid spawn locations.");
+		pScriptDef->Prop_AddBool("Only use 'Exclusive Character' locations", m_onlyUseExclusiveCharacter, 0)->SetHelpText("Whether this engine will only use ICharacterSpawnLocations where the 'Exclusive Character' setting is valid");
+		pScriptDef->Prop_AddGrpEnd();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pScriptDef->Prop_AddGrpBegin_(this, "Character Template", 0, __FILE__, __LINE__))
+	{
+		pScriptDef->Prop_AddFlt("Next Character Weight", m_nextTemplateWeight, 0, 0.0f, 100.0f)->SetHelpText("How likely to use the next character template in series");
+		pScriptDef->Prop_AddFlt("Random Template Weight", m_randomTemplateWeight, 0, 0.0f, 100.0f)->SetHelpText("How likely to use a random template");
+		pScriptDef->Prop_AddInstPtrList("Specific Characters", m_dSpecificCharacters, 20, 0, ICharacter::GetRTTI())->SetHelpText("An optional list of specific ICharacters to use as opposed to the global list. The character must also be linked to from one of the character templates.");
+		pScriptDef->Prop_AddGrpEnd();
+	}
+	m_triggerThrottle.Prop_Serialize(pScriptDef);
+	m_postSpawnSettings.Prop_Serialize(pScriptDef);
+	pScriptDef->Prop_AddIntList("Specific Location Indices", m_dSpecificLocationIndices, 30, 2, INT_MIN, INT_MAX);
+	pScriptDef->Prop_AddInt("Specific Location Count", m_specificLocationCount, 2, INT_MIN, INT_MAX);
+}
 
 
 // STUB: SHH 0x10265820 ?Init@TSpawnEngine@@QAEXPAUICharacterManager@@H@Z // Recover the location and character selection initialization and odds setup.
