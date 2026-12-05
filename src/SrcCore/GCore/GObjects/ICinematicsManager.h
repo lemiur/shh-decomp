@@ -57,6 +57,8 @@ public:
 	void Tick(float elapsed);
 	void SetUpFade(float fadeTime, const TRGBA& fadeToColor);
 	bool IsFading() { return m_time < m_fadeTime; }
+	// PC-only: the fade has finished on an opaque colour. Name invented.
+	bool IsFadedOut() { return m_time >= m_fadeTime && m_fadeToColor.a != 0.0f; }
 	TRGBA FadeToColor() const;
 	float FadeTime() const;
 	TRGBA FadeFromColor() const;

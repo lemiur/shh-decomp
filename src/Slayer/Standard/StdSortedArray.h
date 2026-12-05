@@ -147,11 +147,11 @@ protected:
 
 
 
-
-
-
-
-
+template <class T, class Key> inline T& TArraySorted<T, Key>::operator[](int pIdx)
+{
+	ASSERT(pIdx >= 0 && pIdx < nNode);
+	return datNode[pIdx].data;
+}
 
 
 
@@ -167,19 +167,19 @@ inline bool TArraySorted<T, Key>::Get(const Key& pKey, T& data) const
 	data = datNode[idx].data;
 	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T, class Key> inline T TArraySorted<T, Key>::Get(int pIdx, Key& pKey) const
+{
+	ASSERTMSG(pIdx >= 0 && pIdx < nNode, TErrorString("Array index (%d) out of bounds on TArraySorted", pIdx));
+	pKey = datNode[pIdx].key;
+	return datNode[pIdx].data;
+}
+template <class T, class Key> inline void TArraySorted<T, Key>::Clear()
+{
+	delete[] datNode;
+	maxNode = 0;
+	nNode = 0;
+	datNode = 0;
+}
 
 
 

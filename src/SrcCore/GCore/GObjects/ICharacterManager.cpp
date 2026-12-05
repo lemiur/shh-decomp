@@ -49,8 +49,8 @@ const char* g_strTriggerCommand[] = { "Pause Spawn Engines", "Resume Spawn Engin
 // GLOBAL: SHH 0x118e3d5c
 const char* g_strUnTriggerType[] = { "Destroy All and Reset \\ Restart", "Release All and Reset \\ Restart" };
 
-
-
+// GLOBAL: SHH 0x118e3d08
+const char* g_strStateType[] = { "Disabled", "Sleeping", "Ticking", "Trying", "Trying", "Spawning", NULL };
 
 
 
@@ -1068,61 +1068,61 @@ void TSpawnEngine::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x102
 }
 
 
-// STUB: SHH 0x10265820 ?Init@TSpawnEngine@@QAEXPAUICharacterManager@@H@Z // Recover the location and character selection initialization and odds setup.
+void TSpawnEngine::Init(ICharacterManager* pManager, int index) // FUNCTION: SHH 0x10265820
+{
 
+	m_manager = pManager;
+	m_errors.SetName(TString("Spawn Engine %d", index));
 
+	m_triggerThrottle.Validate(m_manager);
 
+	if (!m_dSpecificCharacters.IsEmpty())
+	{
+		for (unsigned int i = 0, max = m_dSpecificCharacters.Length(); i < max; ++i)
+		{
+			ICharacter* pCharacter = m_dSpecificCharacters[i];
+			int index = m_manager->FindTemplateIndexUsingCharacter(pCharacter);
 
+			if (index != -1)
+			{
 
+				m_dSpecificTemplateIndices.Add(index);
+			}
+			else if (g_logErrorEngine)
+			{
+				TString string("    ERROR: Unable to find 'Specific Character' '%s' in template list. Removing it.", pCharacter ? pCharacter->m_instanceName.ToCharPtr() : "NULL");
+				g_logErrorEngine->Add(string, true, m_manager);
+			}
+		}
+	}
 
+	if (g_logErrorEngine && m_specificLocationCount != m_dSpecificLocationIndices.Length())
+		g_logErrorEngine->Add("    ERROR: Unable to find all 'Specific Locations' specified. Check links from spawn locations to the manager.", true, m_manager);
 
+	m_locationOdds.RegisterOdds(m_randomLocationWeight, 0);
+	m_locationOdds.RegisterOdds(m_nextLocationWeight, 1);
+	m_locationOdds.RegisterOdds(m_closestLocationWeight, 2);
+	if (!m_locationOdds.Init())
+	{
 
+		if (g_logErrorEngine)
+			g_logErrorEngine->Add("    ERROR: Weights for location randomizer are bad. Check at least one is non-zero. Ideally, they should all add up tp 100.0f (100/%)", true, m_manager);
 
+		m_bDisabled = true;
+	}
 
+	m_characterOdds.RegisterOdds(m_randomTemplateWeight, 0);
+	m_characterOdds.RegisterOdds(m_nextTemplateWeight, 1);
+	if (!m_characterOdds.Init())
+	{
 
+		if (g_logErrorEngine)
+			g_logErrorEngine->Add("    ERROR: Weights for template randomizer are bad. Check at least one is non-zero. Ideally, they should all add up tp 100.0f (100/%)", true, m_manager);
 
+		m_bDisabled = true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 void TSpawnEngine::ConvertLocationPointersToIndices(ICharacterSpawnLocation* object, int index) // FUNCTION: SHH 0x10265b50
@@ -1428,15 +1428,15 @@ int TSpawnEngine::GetNextClosestLocationIndex(int currentIndex) // FUNCTION: SHH
 
 
 
-// STUB: SHH 0x102667b0 ?GetDebugStrings@TSpawnEngine@@QAEXAAU?$TArray@UTColorString@@@@@Z // Recover engine state colors and debug format arguments.
+void TSpawnEngine::GetDebugStrings(TArray<TColorString>& dStrings) // STUB: SHH 0x102667b0 // Code agrees; the MathMax temporaries swap: retail puts the return slot above the materialised time argument, ours the reverse.
+{
 
+	m_colorFlash.Set(g_spawnDebugColors[m_lastState]);
+	TString tempString("%s - [%.2f] <ERR:%d> %s [%s]", m_errors.m_name.GetBufPtr(), MathMax(0.0f, m_nextSpawnTime - m_manager->GetTotalElapsed()), m_errors.NumEntries(), *m_triggerThrottle.GetDebugString(), g_strStateType[m_lastState]);
+	dStrings.Add(TColorString(m_colorFlash.Get(), tempString));
+	m_errors.GetColorStrings(dStrings, g_colorRed, 0, 0.0f);
 
-
-
-
-
-
-
+}
 
 
 
@@ -2044,48 +2044,48 @@ TSpawnLocation* ICharacterManager::GetLocationUsingIndex(int index) // FUNCTION:
 
 
 
-// STUB: SHH 0x10269680 ?SortLocationsByDistanceToPlayer@ICharacterManager@@QAEHXZ // Recover the distance-sorted location chain and its closest-index traversal.
+int ICharacterManager::SortLocationsByDistanceToPlayer() // FUNCTION: SHH 0x10269680
+{
+	if (!m_bSortedLocationsThisTick)
+	{
+		TVector playerPos = TGO::GetPlayer()->Mtx_GetPosition();
+		float closestDistance = 1.0e38f;
 
+		for (unsigned int i = 0, max = m_dSpawnLocations.Length(); i < max; ++i)
+		{
+			float distance = m_dSpawnLocations[i].CalcDistanceToPoint(playerPos);
+			if (distance < closestDistance)
+			{
+				closestDistance = distance;
+				m_closestLocationIndex = i;
+			}
+		}
 
+		for (unsigned int i = 0, max = m_dSpawnLocations.Length(); i < max; ++i)
+		{
+			TSpawnLocation& location = m_dSpawnLocations[i];
+			location.SetClosestIndex(m_closestLocationIndex);
+			float distance = location.GetDistanceToPoint();
+			closestDistance = 1.0e38f;
+			for (unsigned int j = 0; j < max; ++j)
+			{
+				if (i != j)
+				{
+					float otherDistance = m_dSpawnLocations[j].GetDistanceToPoint();
+					if (otherDistance > distance && otherDistance < closestDistance)
+					{
+						closestDistance = otherDistance;
+						location.SetClosestIndex(j);
+					}
+				}
+			}
+		}
 
+		m_bSortedLocationsThisTick = true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return m_closestLocationIndex;
+}
 
 
 
@@ -2175,50 +2175,50 @@ void ICharacterManager::ReceiveCommand(ECharManCommand command, float minActive,
 
 
 
-// STUB: SHH 0x10269b40 ?UpdateList@ICharacterManager@@QAEXXZ // Recover managed-character scoring, list ordering and retirement control flow.
+void ICharacterManager::UpdateList() // FUNCTION: SHH 0x10269b40
+{
+	bool bResort = false;
+
+	for (int i = m_dManagedCharacters.Length() - 1; i >= 0; --i)
+	{
+		TManagedCharacter& managedChar = m_dManagedCharacters[i];
+		ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(managedChar.m_id, false));
+
+		if (pChar && !pChar->IsDeathInitiated())
+		{
+
+
+			float newScore = ScoreCharacter(pChar);
+			float change = (newScore - managedChar.m_score) / newScore;
+			if (change < -0.05f || change > 0.05f)
+				bResort = true;
+			managedChar.m_score = newScore;
+		}
+		else
+		{
+
+			RemoveCharacter(i);
+		}
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (bResort)
+	{
+		for (int i = 0, max = m_dManagedCharacters.Length(); i < max; ++i)
+		{
+			for (int j = i + 1; j < max; ++j)
+			{
+				if (m_dManagedCharacters[i].m_score > m_dManagedCharacters[j].m_score)
+				{
+					TManagedCharacter temp = m_dManagedCharacters[i];
+					m_dManagedCharacters[i] = m_dManagedCharacters[j];
+					m_dManagedCharacters[j] = temp;
+				}
+			}
+		}
+	}
+}
 
 
 float ICharacterManager::ScoreCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x10269e60
@@ -2318,26 +2318,26 @@ void ICharacterManager::ShutdownList() // FUNCTION: SHH 0x1026a120
 
 
 
-// STUB: SHH 0x1026a1e0 ?GetDebugStrings@ICharacterManager@@QAEXAAU?$TArray@UTColorString@@@@@Z // Recover manager debug-string formatting and temporary lifetimes.
+void ICharacterManager::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x1026a1e0
+{
 
+	TString tempString("%s - <ERR:%d> %s", m_instanceName.ToCharPtr(), m_errors.NumEntries(), *m_triggerThrottle.GetDebugString());
+	dStrings.Add(TColorString(tempString));
+	m_errors.GetColorStrings(dStrings, g_colorRed, 0, 0.0f);
+	dStrings.Add(TColorString("--- ENGINES ---"));
+	for (int i = 0, max = m_dSpawnEngines.Length(); i < max; ++i)
+		m_dSpawnEngines[i].GetDebugStrings(dStrings);
+	dStrings.Add(TColorString("--- TEMPLATES ---"));
+	for (int i = 0, max = m_dCharacterTemplates.Length(); i < max; ++i)
+		m_dCharacterTemplates[i].GetDebugStrings(dStrings);
+	dStrings.Add(TColorString("--- LOCATIONS ---"));
+	for (int i = 0, max = m_dSpawnLocations.Length(); i < max; ++i)
+		m_dSpawnLocations[i].GetDebugStrings(dStrings);
+	dStrings.Add(TColorString("--- EVENTS ---"));
+	m_events.GetColorStrings(dStrings, g_colorWhite, 8, 20.0f);
+	dStrings.Add(TColorString("--------------"));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 

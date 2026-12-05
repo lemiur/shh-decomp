@@ -40,7 +40,7 @@ protected:
 	TArray<int> m_dChunkArray; /* +0x340 */
 	TArray<TMatrix4*> m_dEmissionArray; /* +0x360 */
 	bool m_bBoneOrientation; /* +0x380 */
-	int m_attachmentObjectId; /* +0x384 */
+	mutable int m_attachmentObjectId; /* +0x384 */
 	int m_nObjectID; /* +0x388 */
 	bool m_bPlaced; /* +0x38C */
 	TMatrix4 m_tmRotation; /* +0x390 */
