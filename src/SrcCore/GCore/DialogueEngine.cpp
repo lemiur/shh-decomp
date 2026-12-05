@@ -38,9 +38,9 @@ TFeedbackEngine g_feedbackEngine;
 #include "ILetterBox.h"
 #include "CharScriptImplement.h"
 #include "../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
-
-
-
+#include "GameConsoleDebugDisplays.h"
+#define DIALOGUE_DATABASE_FILEVERSION 0xabcd0003
+#define DIALOGUE_DATABASE_FILEVERSION_1 0xabcd0004
 
 
 
@@ -724,39 +724,39 @@ void TDialogueEngine::StopThread(int index) // FUNCTION: SHH 0x10123a90
 
 
 
-// int TDialogueEngine::PlayDialog(IObject* Actor, const TString& Type, const TString& Tag, const TString& ListenerTag, const TString& SpeakerTag, const TString& LineID) // STUB: SHH 0x101244a0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int TDialogueEngine::PlayDialog(IObject* Actor, const TString& Type, const TString& Tag, const TString& ListenerTag, const TString& SpeakerTag, const TString& LineID) // FUNCTION: SHH 0x101244a0
+{
+	if (!m_bEnabled || !Lines.Length())
+		return 0;
+	g_feedbackEngine.Add(TFeedbackEngine::E_FB_INFO, "PLAY: ", TString("Actor:%s SpkrTag:%s Type:%s Tag:%s LstnrTag:%s LineID:%s", Actor ? Actor->m_instanceName.ToCharPtr() : "NULL", *SpeakerTag, *Type, *Tag, *ListenerTag, *LineID));
+	if (Type.Length() != 3)
+	{
+		g_feedbackEngine.Add(TFeedbackEngine::E_FB_ERROR, "  ", TString("Invalid 'Type' specified ['%s']", *Type));
+		return 0;
+	}
+	ICharacter* pChar = rtti_cast<ICharacter>(Actor);
+	if (pChar)
+	{
+		if (pChar->DLG.m_bDisabled)
+		{
+			g_feedbackEngine.Add(TFeedbackEngine::E_FB_ERROR, "  ", TString("Character cannot speak as his dialogue has been disabled"));
+			return 0;
+		}
+		if (!CanCharacterPlayType(pChar, Type))
+			return 0;
+	}
+	TString LineSpec;
+	int count = CreateLineSpec(LineSpec, Actor, Type, ListenerTag, SpeakerTag, LineID);
+	if (count < 4 && Tag == "")
+	{
+		g_feedbackEngine.Add(TFeedbackEngine::E_FB_ERROR, "  ", TString("Could not determine enough information to query database. ['%s']", *LineSpec));
+		return 0;
+	}
+	TConsoleDebugDisplayDialogLoad::BeginAddLine(Actor);
+	int ret = PlayDialogLine(Actor, LineSpec, Tag, 1, -1);
+	TConsoleDebugDisplayDialogLoad::EndAddLine();
+	return ret;
+}
 
 
 
@@ -2476,48 +2476,48 @@ int TDialogueEngine::FindMatchingLines(const TString& LineSpec, TArray<TDialogue
 
 
 
-// void TDialogueEngine::Reset() // STUB: SHH 0x1012aed0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TDialogueEngine::Reset() // FUNCTION: SHH 0x1012aed0
+{
+	for (int i = 0; i < Playing.Length(); i++)
+		StopLine(i, true);
+	for (int i = 0; i < m_dAudioPendingDelete.Length(); i++)
+		delete m_dAudioPendingDelete[i].m_pSound;
+	m_dAudioPendingDelete.Reset();
+	m_audioLatency = 0.0f;
+	lastStoppedIndex = -1;
+	CurrentLineIndex = -1;
+	DefaultCameraDirectionIndex = -1;
+	DefaultSoundDirectionIndex = -1;
+	ClearTalkerData();
+	CurrentCameraEvent = 0;
+	CurrentAnimationEvent = 0;
+	CurrentSoundEvent = 0;
+	m_pConditionOverride = 0;
+	m_bSkipping = false;
+	m_cinematicLockCount = 0;
+	m_cameraLockCount = 0;
+	m_letterBoxLockCount = 0;
+	bInitialized = false;
+	Missions.Reset();
+	Types.Reset();
+	Speakers.Reset();
+	Expressions.Reset();
+	Actions.Reset();
+	Channels.Reset();
+	Lines.Reset();
+	Playing.Reset();
+	Queued.Reset();
+	Stopped.Reset();
+	DialogueDirections.Reset();
+	Shortcuts.Reset();
+	m_bDialogTablesLoaded = false;
+	ExpressionData.Reset();
+	IStandard->base.pIF->pStringTable->UnloadLanguageTable(3);
+	dQueryTalkerList.Reset();
+	dQueryObjectList.Reset();
+	delete m_cameraAdaptor;
+	m_cameraAdaptor = 0;
+}
 
 
 
@@ -2597,35 +2597,35 @@ void TDialogueEngine::SetPlayedTimers(IObject* pObject, int index) // FUNCTION: 
 	}
 }
 
-// bool TDialogueEngine::WillPlayingLineBlock(const IObject* pObject, const TDialogueType& t) // STUB: SHH 0x1012b500 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TDialogueEngine::WillPlayingLineBlock(const IObject* pObject, const TDialogueType& t) // FUNCTION: SHH 0x1012b500
+{
+	unsigned int queuedCount = Queued.Length();
+	for (int i = 0, numPlaying = Playing.Length(); i < numPlaying; i++)
+	{
+		TDialogueType& curType = Types[Lines[Playing[i].Index].TypeIndex];
+		int priorityDiff = Lines[Playing[i].Index].Priority - t.m_priority;
+		if (priorityDiff <= 0)
+		{
+			if (Playing[i].Actor == pObject)
+			{
+				if (priorityDiff < 0 || (!t.m_bCanOverride && !t.m_bCanQueue) || (!t.m_bCanOverride && queuedCount > 2))
+				{
+					g_feedbackEngine.Add(TFeedbackEngine::E_FB_WARNING, "  ", TString("Already playing line '%s' blocked this line from playing", *Lines[Playing[i].Index].Name));
+					return true;
+				}
+			}
+			else
+			{
+				if ((priorityDiff < 0 && !curType.m_bMultipleSpeak) || (!curType.m_bMultipleSpeak && !t.m_bMultipleSpeak))
+				{
+					g_feedbackEngine.Add(TFeedbackEngine::E_FB_WARNING, "  ", TString("Already playing line '%s' blocked this line from playing", *Lines[Playing[i].Index].Name));
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
 
 
 
@@ -3734,7 +3734,12 @@ bool TDialogueEngine::IsHudType(int thread) // FUNCTION: SHH 0x1012f6c0
 
 
 
-// void* TDialogueEngine::SerializeBinary(TArchive& aArchive, int archiveLength, const TFileName& filename, void* pExtendedData) // STUB: SHH 0x1012f6e0 // The retail body remains to reconstruct.
+void* TDialogueEngine::SerializeBinary(TArchive& aArchive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x1012f6e0
+{
+	unsigned int ver = DIALOGUE_DATABASE_FILEVERSION;
+	aArchive << ver;
+	if (aArchive.IsReading())
+	{
 
 
 
@@ -3745,37 +3750,31 @@ bool TDialogueEngine::IsHudType(int thread) // FUNCTION: SHH 0x1012f6c0
 
 
 
+		ASSERTMSG(ver == DIALOGUE_DATABASE_FILEVERSION || ver == DIALOGUE_DATABASE_FILEVERSION_1, TErrorString("DDB version out of date!  Rebuild DDB files (dialogue database)"));
+	}
+	TDialogueEngine* engine = TGO::Interface_DialogueEngine();
+	aArchive << engine->DialogueDirections;
+	aArchive << engine->DefaultCameraDirectionIndex;
+	aArchive << engine->DefaultSoundDirectionIndex;
+	aArchive << engine->Shortcuts;
+	aArchive << engine->Expressions;
+	if (ver == DIALOGUE_DATABASE_FILEVERSION_1)
+		aArchive << engine->ExpressionData;
+	aArchive << engine->Actions;
+	aArchive << engine->Conditions;
+	aArchive << engine->Types;
+	aArchive << engine->Lines;
+	aArchive << engine->Speakers;
+	aArchive << engine->Missions;
+	aArchive << ver;
+	if (aArchive.IsReading())
+	{
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(ver == DIALOGUE_DATABASE_FILEVERSION || ver == DIALOGUE_DATABASE_FILEVERSION_1, TErrorString("DDB version out of date!  Rebuild DDB files (dialogue database)"));
+	}
+	return 0;
+}
 
 
 
