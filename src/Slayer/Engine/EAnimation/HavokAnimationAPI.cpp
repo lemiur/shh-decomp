@@ -265,6 +265,8 @@ HavokAnimationAPI::THavokTrackMask::~THavokTrackMask() // FUNCTION: SHH 0x10fc1e
 	m_BoneIndices.Clear();
 	m_TrackWeights.Clear();
 }
+static hkaDefaultChunkCache* spHavokCache;
+static TArray<void (*)(const TMatrix4&, TVector&)> sExtractEulerFunc;
 
 
 
@@ -643,21 +645,51 @@ HavokAnimationAPI::THavokTrackMask::~THavokTrackMask() // FUNCTION: SHH 0x10fc1e
 
 
 
+#include "../../StdGlobal/EGInterface.h"
+#include "StdOperatorNew.h"
+class hkTypeInfoRegistry;
+namespace hkNativePackfileUtils
+{
+int getRequiredBufferSize(const void* packfileData, int dataSize);
+void* load(const void* packfileData, int dataSize, void* outBuffer, int outBufferSize, const hkTypeInfoRegistry* userRegistry = 0);
+}
+void Error(const TErrorString& msg);
 
 
+void* TAnimationAPI::CreateNativeSkeletonData(TArchive& archive, int archiveLength, const TFileName& file) // STUB: SHH 0x10fbc230 // Error must be the stdassert.h inline (lines 98-105) for its 0x18-byte frame reserve; matches with it.
+{
+	Mem_PushCategory("Skeleton Data", MEMORYGROUP_CHARACTER_ART);
 
 
+	int AnimationDataSize = archiveLength;
+	char* pAnimationData = new char[AnimationDataSize];
 
 
+	archive.Serialize(pAnimationData, AnimationDataSize);
 
 
 
+	int ContainerBufferSize = hkNativePackfileUtils::getRequiredBufferSize(pAnimationData, AnimationDataSize);
+	char* pContainerBuffer = new char[ContainerBufferSize];
 
+	hkaAnimationContainer* pHKAnimContainer = static_cast<hkaAnimationContainer*>(hkNativePackfileUtils::load(pAnimationData, AnimationDataSize, pContainerBuffer, ContainerBufferSize));
 
+	delete[] pAnimationData;
 
+	if (!pHKAnimContainer || pHKAnimContainer->m_numSkeletons <= 0)
+	{
+		Error(TErrorString("ERROR => failed to load hkaSkeleton node!"));
+		Mem_PopCategory("Skeleton Data");
+		return NULL;
+	}
 
+	HavokAnimationAPI::THavokSkeletonData* skelData = new HavokAnimationAPI::THavokSkeletonData(file.GetFile(REMOVE_EXT), pHKAnimContainer->m_skeletons[0], pContainerBuffer, ContainerBufferSize);
+	ASSERT(skelData != NULL);
 
+	Mem_PopCategory("Skeleton Data");
 
+	return skelData;
+}
 
 
 
@@ -712,83 +744,51 @@ HavokAnimationAPI::THavokTrackMask::~THavokTrackMask() // FUNCTION: SHH 0x10fc1e
 
 
 
+void* TAnimationAPI::CreateSkeletonInstance(const TFileName& filename, TAnimationAPI::TSkeletonState* pState) // STUB: SHH 0x10fbc8a0 // The TFileName copy inlines in retail (its body is in StdRPE.cpp, not StdFileName.h); retail also stores the resource straight into skelData with Res() evaluated before the TIDString; no spelling found yet.
+{
+	TFileName fileName(filename, LOWERCASE);
+	TResource<HavokAnimationAPI::THavokSkeletonData> skelData;
+	skelData.m_pResBase = IStandard->base.pIF->Res()->GetResource(TIDString(fileName.GetFile(REMOVE_EXT)), RESOURCETYPE_SKELETON_MODEL);
+	IStandard->base.pIF->Res()->Lock(skelData.m_pResBase, 0);
 
 
+	if (!skelData.IsPtrValid())
+	{
+		Error(TErrorString("ERROR => failed to create a THavokSkeletonInst node from %s!", filename.GetFile(REMOVE_EXT)));
+		return NULL;
+	}
+	skelData->RegisterSkeletonWithBoneGroupManager(filename.GetFile(REMOVE_EXT));
 
+	HavokAnimationAPI::THavokSkeletonInst* myInst = new HavokAnimationAPI::THavokSkeletonInst(skelData);
+	ASSERT(pState);
+	myInst->m_pSkeletonState = pState;
 
+	return myInst;
+}
 
+void* TAnimationAPI::CreateSkeletonInstance(TResource<HavokAnimationAPI::THavokSkeletonData>& skelData, TAnimationAPI::TSkeletonState* pState, TFileName filename) // STUB: SHH 0x10fbcaa0 // Error must be the stdassert.h inline (lines 98-105) for its 0x18-byte frame reserve; matches with it.
+{
+	if (!skelData.IsPtrValid())
+	{
+		Error(TErrorString("ERROR => failed to create a THavokSkeletonInst node from Skeleton Data!"));
+		return NULL;
+	}
 
+	if (filename.GetFileLen() == 0)
+	{
+		Error(TErrorString("ERROR => failed to Register Skeleton with Bone Group Manager"));
+	}
+	else
+	{
+		skelData->RegisterSkeletonWithBoneGroupManager(filename.GetFile(REMOVE_EXT));
+	}
 
+	HavokAnimationAPI::THavokSkeletonInst* myInst = new HavokAnimationAPI::THavokSkeletonInst(skelData);
+	ASSERT(pState);
+	myInst->m_pSkeletonState = pState;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return myInst;
+}
 
 
 
@@ -1114,24 +1114,24 @@ bool TAnimationAPI::Anim_HasFacialAnimData(TResource<HavokAnimationAPI::THavokAn
 
 
 
+TAnimationAPI::TSkeletonState* TAnimationAPI::CreateSkeletonState(void* inst, TResource<HavokAnimationAPI::THavokAnimData> anim, float weight, void* group) // FUNCTION: SHH 0x10fbdb00
+{
+	if (!inst)
+		return NULL;
+
+	TSkeletonState* state = new TSkeletonState;
+	ASSERT(state != NULL);
+	state->SetInstanceData(inst);
 
 
+	if (anim != NULL)
+	{
+		TAnimationRep animRep(anim, group, 0.0f, weight);
+		state->AddRep(animRep);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return state;
+}
 
 
 
@@ -1216,18 +1216,18 @@ void TAnimationAPI::Skel_SetBoneRenderTransform(void* hAnim, int boneIndex, cons
 	hInst->SetBoneRenderMatrix(boneIndex, transform, renderTransforms);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
+int TAnimationAPI::Skel_GetBoneIndexFromRenderIndex(void* inst, int renderMatrixIndex) // FUNCTION: SHH 0x10fbdf70
+{
+	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(inst);
+	ASSERT(hInst != NULL);
+	HavokAnimationAPI::THavokSkeletonData* data = hInst->GetSkeletonData().GetPtr();
+	for (int i = 0; i < data->GetNumBones(); i++)
+	{
+		if (data->GetMappedId(i) == renderMatrixIndex)
+			return i;
+	}
+	return -1;
+}
 
 void TAnimationAPI::Skel_GetBoneTransformInLocalSpace(void* hAnim, int boneIndex, TMatrix4& transform) // FUNCTION: SHH 0x10fbe050
 {
@@ -2557,7 +2557,16 @@ void HavokAnimationAPI::THavokAnimData::GetAHOTransformTM(TMatrix4& transform) /
 
 
 
+void HavokAnimationAPI::Shutdown() // FUNCTION: SHH 0x10fc0700
+{
+	operator_new::Delete(spHavokCache);
+	spHavokCache = NULL;
+}
 
+void HavokAnimationAPI::ExtractEulerFunc(TEulerRotationOrder eRotOrder, const TMatrix4& iM, TVector& E) // FUNCTION: SHH 0x10fc0080
+{
+	sExtractEulerFunc.At(eRotOrder)(iM, E);
+}
 
 
 
@@ -2629,43 +2638,34 @@ void HavokAnimationAPI::THavokAnimData::GetAHOTransformTM(TMatrix4& transform) /
 
 
 
+HavokAnimationAPI::THavokSkeletonInst::~THavokSkeletonInst() // FUNCTION: SHH 0x10fc35b0
+{
 
+	if (m_pHKAnimatedSkeleton)
+	{
+		m_pHKAnimatedSkeleton->removeReference();
+		m_pHKAnimatedSkeleton = NULL;
+	}
 
+	if (m_pHKPose)
+	{
+		operator_new::Delete(m_pHKPose);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pAnimationCallbackHead)
+	{
+		TAnimationAPI::TAnimationCallback* pNode = m_pAnimationCallbackHead;
+		m_pAnimationCallbackHead = NULL;
+		while (pNode)
+		{
+			TAnimationAPI::TAnimationCallback* pDelete = pNode;
+			pNode = pNode->m_pNext;
+			delete pDelete;
+		}
+	}
+
+}
 
 
 
@@ -2985,15 +2985,15 @@ void HavokAnimationAPI::THavokSkeletonInst::PostAnimUpdate(const TAnimationAPI::
 
 
 
-
-
-
-
-
-
-
-
-
+void HavokAnimationAPI::THavokSkeletonInst::SetBoneRenderMatrix(int boneIndex, const TMatrix4& tm, TMatrix4* renderTMs) // FUNCTION: SHH 0x10fc4210
+{
+	m_dGameplayTransforms[boneIndex] = tm;
+	unsigned short mappedId = m_pSkeletonData->GetMappedId(boneIndex);
+	if (mappedId != 0xffff)
+	{
+		renderTMs[mappedId] = m_pSkeletonData->GetBindPoseInverseTM(boneIndex) * m_dGameplayTransforms[boneIndex];
+	}
+}
 
 
 

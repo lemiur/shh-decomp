@@ -11,7 +11,6 @@ template <class T>
 struct StdAudioPool : public StdAudioGroup
 {
 	StdAudioPool();
-	virtual ~StdAudioPool();
 	T* Acquire();
 	SA_ERROR Release(T* pItemToRelease);
 protected:
@@ -19,41 +18,42 @@ protected:
 	volatile unsigned int m_nNextFreeEvent; // volatile: PDB records the shared pool counters as volatile
 	volatile unsigned int m_nAcquisitions; // volatile: PDB records the shared pool counters as volatile
 	volatile unsigned int m_nReleases; // volatile: PDB records the shared pool counters as volatile
+public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+	virtual ~StdAudioPool()
+	{
+		int id;
+		StdAudioItem* pItem;
+		LockTurn();
+
+
+		for (unsigned int i = 0; i < POOL_SIZE; ++i) {
+			id = GetFirstLockless();
+			RemoveLockless(id);
+			pItem = Lock<StdAudioItem>(id);
+
+			if (!IsError(pItem))
+			{
+				delete pItem;
+			} else {
+				STDAUDIO_DEBUG("Event pool could not lock event for destruction; event may be leaked");
+			}
+		}
+		Unlock();
+	}
 };
-
-template <class T>
-StdAudioPool<T>::StdAudioPool()
-{
-	LockTurn();
-	m_bSerializeInContext = false;
-	m_nNextFreeEvent = 0;
-	m_nReleases = 0;
-	m_nAcquisitions = 0;
-	for (unsigned int i = 0; i < POOL_SIZE; ++i)
-	{
-		T* pItem = new T;
-		InsertLockless(pItem->m_Id);
-	}
-	Unlock();
-}
-
-template <class T>
-StdAudioPool<T>::~StdAudioPool()
-{
-	LockTurn();
-	for (unsigned int i = 0; i < POOL_SIZE; ++i)
-	{
-		int id = GetFirstLockless();
-		RemoveLockless(id);
-		StdAudioItem* pItem = Lock<StdAudioItem>(id);
-		if (!IsError(pItem))
-			delete pItem;
-		else
-
-			STDAUDIO_DEBUG("Event pool could not lock event for destruction; event may be leaked");
-	}
-	Unlock();
-}
 
 
 
@@ -127,21 +127,21 @@ SA_ERROR StdAudioPool<T>::Release(T* pItemToRelease)
 	Unlock();
 	return pItemToRelease->Unlock();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T>
+StdAudioPool<T>::StdAudioPool()
+{
+	LockTurn();
+	m_bSerializeInContext = false;
+	m_nNextFreeEvent = 0;
+	m_nReleases = 0;
+	m_nAcquisitions = 0;
+	for (unsigned int i = 0; i < POOL_SIZE; ++i)
+	{
+		T* pItem = new T;
+		InsertLockless(pItem->m_Id);
+	}
+	Unlock();
+}
 
 
 

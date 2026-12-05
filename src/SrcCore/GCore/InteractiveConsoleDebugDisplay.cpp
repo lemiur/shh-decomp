@@ -157,6 +157,11 @@ namespace
 
 
 
+#include "GObjects/CommandManager.h"
+#include "IUIManager.h"
+#include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
 
 
 
@@ -168,30 +173,25 @@ namespace
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// DirectInput scan code (DIK_*) to character, without and with shift; names invented.
+static char s_dikToChar[84] =
+{
+	0, 0, '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 0, '\t',
+	'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '[', ']', 0, 0,
+	'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', '\'', '`', 0, '\\',
+	'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/', 0, '*', 0, ' ',
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	'7', '8', '9', '-', '4', '5', '6', '+', '1', '2', '3', '0', '.'
+};
+static char s_dikToCharShifted[84] =
+{
+	0, 0, '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '_', '+', 0, '\t',
+	'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '{', '}', 0, 0,
+	'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ':', '"', '~', 0, '|',
+	'Z', 'X', 'C', 'V', 'B', 'N', 'M', '<', '>', '?', 0, '*', 0, ' ',
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	'7', '8', '9', '-', '4', '5', '6', '+', '1', '2', '3', '0', '.'
+};
 
 
 void AddIndent(TString& text, int indent) // FUNCTION: SHH 0x10224c50
@@ -524,17 +524,17 @@ void TI_C_D_D_KeyboardInput::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x1
 
 
 
+void TI_C_D_D_KeyboardInput::ExcludeKey(char key) // FUNCTION: SHH 0x10225dc0
+{
 
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < sizeof(s_dikToChar); i++)
+	{
+		if (key == s_dikToCharShifted[i] || key == s_dikToChar[i])
+		{
+			m_dExcludedKeys.AddUnique(i); break;
+		}
+	}
+}
 void TI_C_D_D_KeyboardInput::Reset() // FUNCTION: SHH 0x10225e50
 {
 	m_dExcludedKeys.Clear();
@@ -588,21 +588,21 @@ bool TI_C_D_D_Element::Init() // FUNCTION: SHH 0x10226100
 }
 
 
+void TI_C_D_D_Element::Tick() // FUNCTION: SHH 0x10226110
+{
+	if (GetDrawThis())
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (m_bDrawFocusPrefix && m_focusPrefix.Length() > 0 && m_bFocus)
+		{
+			DrawLine(m_focusPrefix + TString(" ") + m_text, m_indent - m_focusPrefix.Length() - 1, m_color, false);
+		}
+		else
+		{
+			DrawLine(m_text, m_indent, m_color, false);
+		}
+	}
+}
 
 
 
@@ -2321,41 +2321,41 @@ void TI_C_D_D_ElementGroup::DeleteAllElements() // FUNCTION: SHH 0x1022b400
 
 
 
+void TI_C_D_D_ElementGroup::TickDoFilter() // FUNCTION: SHH 0x1022bf60
+{	if (m_pFilterByStringFunction)
+	{
+		if (m_bFocus)
+		{
+			m_keyboard.GetInput(m_filterString, m_filterString.Length(), true);
+		}
+		for (int i = m_dpElements.Length() - 1; i >= 0; i--)
+		{
+			if (m_filterString.Length() && !m_pFilterByStringFunction(m_dpElements[i], m_filterString))
+			{
+				m_dpElements[i]->SetDrawThis(false);
+			}
+			else
+			{
+				m_dpElements[i]->SetDrawThis(true);
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pFilterByFunction)
+	{
+		for (int i = m_dpElements.Length() - 1; i >= 0; i--)
+		{
+			if (!m_pFilterByFunction(m_dpElements[i]))
+			{
+				m_dpElements[i]->SetDrawThis(false);
+			}
+			else
+			{
+				m_dpElements[i]->SetDrawThis(true);
+			}
+		}
+	}
+}
 
 void TI_C_D_D_ElementGroup::Tick() // FUNCTION: SHH 0x1022c120
 {
@@ -2477,28 +2477,28 @@ TI_C_D_D_ElementGroup& TI_C_D_D_ElementGroup::operator=(TI_C_D_D_ElementGroup& o
 
 
 
+void TI_C_D_D_ElementGroup::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x1022c740
+{	TI_C_D_D_Element::CopyThis(other);
+	DeleteAllElements();
+	TI_C_D_D_ElementGroup* otr = rtti_cast<TI_C_D_D_ElementGroup>(other);
+	ASSERT(otr);
+	m_dpElements = otr->m_dpElements;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_focus = otr->m_focus;
+	m_upCommands = otr->m_upCommands;
+	m_downCommands = otr->m_downCommands;
+	m_collapseCommands = otr->m_collapseCommands;
+	m_expandCommands = otr->m_expandCommands;
+	m_elementIndent = otr->m_elementIndent;
+	m_collapsedPrefix = otr->m_collapsedPrefix;
+	m_expandedPrefix = otr->m_expandedPrefix;
+	m_bCollapsable = otr->m_bCollapsable;
+	m_bCollapsed = otr->m_bCollapsed;
+	m_bUseFocusPrefixForAll = otr->m_bUseFocusPrefixForAll;
+	m_bDrawParent = otr->m_bDrawParent;
+	m_pFilterByFunction = otr->m_pFilterByFunction; m_pFilterByStringFunction = otr->m_pFilterByStringFunction;
+	m_keyboard = otr->m_keyboard;
+}
 
 TI_C_D_D_Element* TI_C_D_D_ElementGroup::GetFocusElement() // FUNCTION: SHH 0x1022c8e0
 {
@@ -2550,28 +2550,28 @@ TI_C_D_D_ElementToggle::TI_C_D_D_ElementToggle(TInteractiveConsoleDebugDisplay* 
 
 
 
+void TI_C_D_D_ElementToggle::Tick() // FUNCTION: SHH 0x1022cae0
+{	if (!m_bDrawThis)
+		return;
 
 
+	TI_C_D_D_Element::Tick();
+	if (m_toggleCommand.On(false) && m_bFocus)
+	{
+		SetInputHasBeenUsed(true);
+		m_on = !m_on;
+	}
+	DrawSameLine();
+	if (m_on && m_bDisplayFieldValue)
 
+		DrawLine(TString(" TRUE"), 0, m_color, false);
 
+	else if (m_bDisplayFieldValue)
 
+		DrawLine(TString(" FALSE"), 0, m_color, false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	EndDrawSameLine();
+}
 void TI_C_D_D_ElementToggle::SetStandardKeyboardInput(TI_C_D_D_ElementToggle* toggle) // FUNCTION: SHH 0x1022cca0
 {
 	toggle->AddToggleCommand(DIK_RETURN);
@@ -3006,53 +3006,53 @@ TInteractiveConsoleDebugDisplay::~TInteractiveConsoleDebugDisplay() // FUNCTION:
 
 }
 
+void TInteractiveConsoleDebugDisplay::Show() // FUNCTION: SHH 0x1022e510
+{
+
+	if (!m_pMainGroup)
+	{
+		CreateMainGroup(0);
+	}
+
+	if (!m_bInited)
+	{
+		m_bInited = Init();
+	}
+
+	if (!m_bInited)
+	{
+
+		delete m_pMainGroup;
+	}
+
+	if (m_bLockInput && m_playerInputStream < INPUT_STREAM_COUNT)
+	{
+		static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(m_playerInputStream, true, true);
+		_UI::IUIManager::Instance()->SetManagerEnabled(false);
+	}
+	else if (m_bLockInput && m_playerInputStream >= INPUT_STREAM_COUNT)
+	{
+		ErrorMessage(TString("PLAYER INPUT STREAM IS INVALID PLEASE TRY CLOSING AND REOPENING THE DEBUG WINDOW FOR INPUT TO FUNCTION CORRECTLY"), 180);
+	}
+
+	if (!m_pMainGroup->Init())
+	{
+		ErrorMessage(TString("MAIN GROUP INIT FALILED"), 180);
+		delete m_pMainGroup;
+		m_pMainGroup = 0;
+	}
+}
 
 
+void TInteractiveConsoleDebugDisplay::Hide() // FUNCTION: SHH 0x1022e6f0
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_bLockInput && m_playerInputStream < INPUT_STREAM_COUNT)
+	{
+		static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(m_playerInputStream, false, true);
+		_UI::IUIManager::Instance()->SetManagerEnabled(true);
+	}
+}
 
 
 
@@ -3067,50 +3067,50 @@ TInteractiveConsoleDebugDisplay::TInteractiveConsoleDebugDisplay() : m_pMainGrou
 }
 
 
+bool TInteractiveConsoleDebugDisplay::DrawLine(const TString& text, const int indent, const TColor& color, bool bDrawSameLine) // FUNCTION: SHH 0x1022e920
+{
+	TI_C_D_D_LineEntry newEntry;
+	newEntry.m_text = text;
+	if (!m_bDrawSameLine || (m_bDrawSameLine && bDrawSameLine))
+
+		Indent(newEntry.m_text, indent);
+
+
+	newEntry.m_color = color;
+	if (bDrawSameLine || m_bDrawSameLine)
+	{
+		m_dLines.At(m_dLines.Length() - 1).m_dEntries.Add(newEntry);
+	}
+	else
+	{
+
+		TI_C_D_D_Line newLine;
+		newLine.m_dEntries.Add(newEntry);
+		m_dLines.Add(newLine);
+	}
+	return true;
+}
+
+
+void TInteractiveConsoleDebugDisplay::CreateMainGroup(TI_C_D_D_ElementGroup* pMainGroup) // FUNCTION: SHH 0x1022ea30
+{	ASSERTMSG(!m_pMainGroup, TErrorString("Error TInteractiveConsoleDebugDisplay trying to create a main group when one is already created"));
+
+	m_pMainGroup = pMainGroup;
+	if (!m_pMainGroup)
+	{
+		m_pMainGroup = new TI_C_D_D_ElementGroup(this, TString(""));
+		TI_C_D_D_ElementGroup::SetStandard(m_pMainGroup, m_bUseControllerInput);
+	}
+
+	m_pMainGroup->SetDrawFocusPrefix(false);
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_pMainGroup->SetFocus(true);
+	m_pMainGroup->SetIndent(0);
+	m_pMainGroup->SetElementIndent(0);
+	m_pMainGroup->DrawTitle(false);
+}
 
 bool TInteractiveConsoleDebugDisplay::Init() // FUNCTION: SHH 0x1022ec30
 {
@@ -3135,26 +3135,26 @@ void TInteractiveConsoleDebugDisplay::ErrorMessage(const TString& errorMessage, 
 }
 
 
+void TInteractiveConsoleDebugDisplay::DrawDebugInfoResizeThis(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1022ed10
+{	if (!m_bDynamicResize)
+		return;
+
+	float height;
+	float width;
+	TRndDeviceManager::GetCanvasResolution(width, height, 0);
+	m_maxNumberOfLines = Floor((height - m_position.y - 24.0 - 1.0 - 20.0) / textExtent.y) - 1;
+	m_maxLineLength = Floor((width - m_position.x - 20.0 - 1.0) / textExtent.x) - 1;
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveConsoleDebugDisplay::DrawDebugInfoResetParams() // FUNCTION: SHH 0x1022ee30
+{	ASSERT(!m_bDrawSameLine);
+	m_bInputUsed = false || m_bIgnoreInput; // R36: retail tests a constant false ahead of m_bIgnoreInput
+	m_bGoToNextElement = false;
+	m_bGoToPreviousElement = false;
+	m_startScroll = 0;
+	m_dLines.Clear();
+}
 
 
 
@@ -3222,26 +3222,26 @@ void TInteractiveConsoleDebugDisplay::DrawDebugInfoTickMainGroup() // FUNCTION: 
 
 
 
+void TInteractiveConsoleDebugDisplay::DrawDebugInfoErrorMessages(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1022f3f0
+{	if (!m_bDrawText)
+		return;
 
 
+	TString errorText;
 
+	for (int i = 0; i < m_dErrorMessages.Length(); i++)
+	{
+		errorText.Set("ERROR MESSAGE: %s", m_dErrorMessages[i].m_message.GetBufPtr());
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *errorText, TVector2(0.0f, i * textExtent.y), TColor(255, 255, 0, 0), m_align);
+		m_dErrorMessages[i].m_counter = m_dErrorMessages[i].m_counter + 1;
+		if (m_dErrorMessages[i].m_counter > m_dErrorMessages[i].m_numberOfTicks)
+		{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			m_dErrorMessages.Remove(i);
+			i--;
+		}
+	}
+}
 void TInteractiveConsoleDebugDisplay::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1022f5b0
 {
 	if (!m_pMainGroup)
@@ -3259,30 +3259,30 @@ void TInteractiveConsoleDebugDisplay::DrawDebugInfo(const TRectangle& rectangle,
 
 
 
+void TInteractiveConsoleDebugDisplay::Reset() // FUNCTION: SHH 0x1022f630
+{	if (m_pMainGroup)
+	{
+		delete m_pMainGroup;
+		m_pMainGroup = 0;
+	}
+	m_dLines.Clear();
+	m_bInputUsed = false;
+	m_position = TVector2(0.0f, 0.0f);
+	m_maxNumberOfLines = 56;
+	m_maxLineLength = INT_MAX;
+	m_startScroll = 0;
+	m_currentLine = 0;
+	m_align = DBGALIGN_LEFT;
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveConsoleDebugDisplay::SetWindowPosition(const TVector2& windowPosition) // FUNCTION: SHH 0x1022f700
+{	m_position = windowPosition;
+	m_position.x = MathMax(m_position.x, 0.0);
+	m_position.y = MathMax(m_position.y, 0.0);
+	TConsoleWindow* pWindow = static_cast<TConsoleWindow*>(m_hDbgWnd);
+	pWindow->ResizeWindow((int)m_position.x, (int)m_position.y, (int)pWindow->GetExtent().x, (int)pWindow->GetExtent().y);
+}
 
 const TString& TInteractiveConsoleDebugDisplay::GetDisplayName() // FUNCTION: SHH 0x1022f800
 {
@@ -3560,8 +3560,6 @@ template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::Reset
 // STUB: SHH 0x10224fd0 ?On@TI_C_D_D_CommandList@@QAE_N_N@Z // Needs the PC command and input-routing behavior.
 // STUB: SHH 0x102252e0 ?Held@TI_C_D_D_CommandList@@QAE_N_N@Z // Needs the PC command and input-routing behavior.
 // STUB: SHH 0x102259d0 ?GetInput@TI_C_D_D_KeyboardInput@@QAE_NAAUTString@@H_N@Z // Needs the PC command and input-routing behavior.
-// STUB: SHH 0x10225dc0 ?ExcludeKey@TI_C_D_D_KeyboardInput@@QAEXD@Z // Needs reconstruction of the retail body and its call sites.
-// STUB: SHH 0x10226110 ?Tick@TI_C_D_D_Element@@UAEXXZ // Needs the retail frame update and state changes.
 void TI_C_D_D_Element::UpdateIndent() // FUNCTION: SHH 0x102262d0
 {
 	if (m_bDrawFocusPrefix)
@@ -3647,7 +3645,6 @@ void TI_C_D_D_ElementEdit::UpdateIndent() // FUNCTION: SHH 0x1022ab70
 // STUB: SHH 0x1022b490 ?TickCollapsedOrNoElementsInput@TI_C_D_D_ElementGroup@@MAE_NXZ // Needs the retail frame update and state changes.
 // STUB: SHH 0x1022b820 ?TickDrawElements@TI_C_D_D_ElementGroup@@MAEXXZ // Needs the retail frame update and state changes.
 // STUB: SHH 0x1022baf0 ?TickDoInput@TI_C_D_D_ElementGroup@@MAEXXZ // Needs the retail frame update and state changes.
-// STUB: SHH 0x1022bf60 ?TickDoFilter@TI_C_D_D_ElementGroup@@MAEXXZ // Needs the retail frame update and state changes.
 
 
 void TI_C_D_D_ElementGroup::SetStandardPrefixAndColor(TI_C_D_D_ElementGroup* group) // FUNCTION: SHH 0x1022c1c0
@@ -3709,7 +3706,6 @@ void TI_C_D_D_ElementGroup::SetFocusPrefixForAll(const TString& focusPrefix) // 
 }
 
 
-// STUB: SHH 0x1022c740 ?CopyThis@TI_C_D_D_ElementGroup@@MAEXPAUTI_C_D_D_Base@@@Z // Needs reconstruction of the retail body and its call sites.
 
 
 
@@ -3718,7 +3714,6 @@ void TI_C_D_D_ElementGroup::SetFocusPrefixForAll(const TString& focusPrefix) // 
 
 
 
-// STUB: SHH 0x1022cae0 ?Tick@TI_C_D_D_ElementToggle@@UAEXXZ // Needs the retail frame update and state changes.
 
 void TI_C_D_D_ElementToggle::SetStandardPrefixAndColor(TI_C_D_D_ElementToggle* toggle) // FUNCTION: SHH 0x1022ccf0
 {
@@ -3760,17 +3755,8 @@ void TI_C_D_D_ElementToggleEnum::SetStandardPrefixAndColor(TI_C_D_D_ElementToggl
 }
 
 
-// STUB: SHH 0x1022e510 ?Show@TInteractiveConsoleDebugDisplay@@UAEXXZ // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x1022e6f0 ?Hide@TInteractiveConsoleDebugDisplay@@UAEXXZ // Needs reconstruction of the retail body and its call sites.
-// STUB: SHH 0x1022e920 ?DrawLine@TInteractiveConsoleDebugDisplay@@IAE_NABUTString@@HABUTColor@@_N@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x1022ea30 ?CreateMainGroup@TInteractiveConsoleDebugDisplay@@UAEXPAUTI_C_D_D_ElementGroup@@@Z // Needs reconstruction of the retail body and its call sites.
 
-// STUB: SHH 0x1022ed10 ?DrawDebugInfoResizeThis@TInteractiveConsoleDebugDisplay@@MAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x1022ee30 ?DrawDebugInfoResetParams@TInteractiveConsoleDebugDisplay@@MAEXXZ // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x1022eed0 ?DrawDebugInfoLines@TInteractiveConsoleDebugDisplay@@MAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x1022f3f0 ?DrawDebugInfoErrorMessages@TInteractiveConsoleDebugDisplay@@MAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x1022f630 ?Reset@TInteractiveConsoleDebugDisplay@@UAEXXZ // Needs the retail cleanup order and ownership behavior.
-// STUB: SHH 0x1022f700 ?SetWindowPosition@TInteractiveConsoleDebugDisplay@@QAEXABUTVector2@@@Z // Needs reconstruction of the retail body and its call sites.
 // STUB: SHH 0x1022f920 ?Show@TBoneGroupConsoleDisplay@@UAEXXZ // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x1022fd50 ?Init@TTestDisplay@@UAE_NXZ // Needs reconstruction of the retail body and its call sites.
 // STUB: SHH 0x1022ff80 ?DrawDebugInfo@TTestDisplay@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.

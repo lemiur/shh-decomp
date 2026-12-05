@@ -1,19 +1,19 @@
+#include "Slayer/Standard/StdHashString.h"
 #include "AssetTree.h"
 #include "AssetConfiguration.h"
 #include "DirectoryTree.h"
 #include "ScanContext.h"
-#include "../Standard/StdAssert.h"
 #include "../Standard/StdDynArray.hpp"
 #include "../Standard/StdFile.h"
 #include "../Standard/StdFileName.h"
-#include "StdHashMulti.h"
+#include "Slayer/Standard/StdHashMulti.h"
 #include "../Standard/StdTrivialMemoryPool.h"
-#include <TXMLPropertyFormatter.h>
+#include "Slayer/Standard/TXMLPropertyFormatter.h"
 #include "TXMLPropertyFormatter.hpp"
 #include <stdio.h>
 #include "../Standard/StdTimer.h"
 #include <algorithm>
-// include: c:\slayer\PC\Slayer\Standard
+// include: c:\slayer\PC
 using namespace PackageSystem;
 using namespace PackageSystem::Helpers;
 namespace PackageSystem
@@ -1244,7 +1244,7 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd70a0 ??1?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10bd71a0 ?OnHeapSwitch@?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10bd71e0 ?OnHeapReset@?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@UAEXXZ
-// STUB: SHH 0x10bd72b0 ??0?$THashMulti@PBD@@QAE@XZ // Hash bucket or node allocation still emits a different inline sequence.
+// FUNCTION: SHH 0x10bd72b0 ??0?$THashMulti@PBD@@QAE@XZ
 // FUNCTION: SHH 0x10bd7310 ??1?$THashMulti@PBD@@QAE@XZ
 // FUNCTION: SHH 0x10bd7360 ?SetDivisor@?$THashMulti@PBD@@QAEXI@Z
 // FUNCTION: SHH 0x10bd74a0 ?Find@?$THashMulti@PBD@@QBEPAU?$THashNodeMulti@PBD@@I@Z
@@ -1256,9 +1256,9 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bd7890 ?OnHeapSwitch@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10bd78d0 ?OnHeapReset@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10bd79a0 ?Add@?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@QAEHABUTFileDirPair@TAssetTree@PackageSystem@@@Z
-// STUB: SHH 0x10bd7b60 ??$XML_ElementList@UTSubdirectory@TAssetTree@PackageSystem@@@TXMLPropertyFormatter@@QAEXPBDPAUTSubdirectory@TAssetTree@PackageSystem@@AAHH@Z // XML list dispatch and binary size serialization differ.
-// STUB: SHH 0x10bd7d70 ??$XML_ElementList@UTAssetGroup@TAssetTree@PackageSystem@@@TXMLPropertyFormatter@@QAEXPBDPAUTAssetGroup@TAssetTree@PackageSystem@@AAHH@Z // XML list dispatch and binary size serialization differ.
-// STUB: SHH 0x10bd7f80 ??$XML_ElementList@UTFileDirPair@TAssetTree@PackageSystem@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@H@Z // XML list dispatch and binary size serialization differ.
+// FUNCTION: SHH 0x10bd7b60 ??$XML_ElementList@UTSubdirectory@TAssetTree@PackageSystem@@@TXMLPropertyFormatter@@QAEXPBDPAUTSubdirectory@TAssetTree@PackageSystem@@AAHH@Z
+// FUNCTION: SHH 0x10bd7d70 ??$XML_ElementList@UTAssetGroup@TAssetTree@PackageSystem@@@TXMLPropertyFormatter@@QAEXPBDPAUTAssetGroup@TAssetTree@PackageSystem@@AAHH@Z
+// FUNCTION: SHH 0x10bd7f80 ??$XML_ElementList@UTFileDirPair@TAssetTree@PackageSystem@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTFileDirPair@TAssetTree@PackageSystem@@@@H@Z
 // FUNCTION: SHH 0x10bd8180 ??0?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@QAE@XZ
 // FUNCTION: SHH 0x10bd8200 ??1?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10bd8300 ?OnHeapSwitch@?$TArray@UTAssetType@TAssetConfiguration@PackageSystem@@@@UAEXXZ

@@ -37,7 +37,7 @@ StdAudio::StdAudioDecoder::~StdAudioDecoder() // FUNCTION: SHH 0x10c31c50
 	}
 }
 
-StdAudio::SA_ERROR StdAudio::StdAudioDecoder::CreatePlugs() // STUB: SHH 0x10c31d20
+StdAudio::SA_ERROR StdAudio::StdAudioDecoder::CreatePlugs() // FUNCTION: SHH 0x10c31d20
 { // The input plug construction path has an unresolved stack slot.
 	if (m_InputPlugs == 0)
 	{

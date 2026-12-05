@@ -37,7 +37,7 @@ template void TScriptState_death<char_script_Elle>::ExecuteNavigation(float);
 template void TScriptState_death<char_script_Elle>::ExecuteMoves(float);
 // FUNCTION: SHH 0x10911b80 ?DuringCommitted@?$TScriptState_death@Uchar_script_Elle@@@@UAEXM@Z
 template void TScriptState_death<char_script_Elle>::DuringCommitted(float);
-
+#include "../../Slayer/Standard/StdDynArray.hpp"
 
 // FUNCTION: SHH 0x10911cf0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Elle@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Elle>::Construct();
@@ -585,4 +585,4 @@ void char_script_Elle::InitLocals() // FUNCTION: SHH 0x10911f50
 	iTurnTimer = 0;
 }
 
-// STUB: SHH 0x10911fd0 ??_Echar_script_Elle@@UAEPAXI@Z
+// FUNCTION: SHH 0x10911fd0 ??_Echar_script_Elle@@UAEPAXI@Z

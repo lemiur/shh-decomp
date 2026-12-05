@@ -1,7 +1,7 @@
-// include: c:\slayer\PC\Slayer\Standard
+// include: c:\slayer\PC
 #include "../../StdAudioCurve.h"
 #include "StdAudioDebug.h"
-#include <TXMLPropertyFormatter.h>
+#include "Slayer/Standard/TXMLPropertyFormatter.h"
 #include <TXMLPropertyFormatter.hpp>
 #include "../../../Standard/StdDynArray.hpp"
 #include <math.h>
@@ -377,7 +377,7 @@ float StdAudioCurvePoint::__InterpFunction_Falloff(float fX1, float fY1, float f
 // Needs the array or XML instance emitted by curve serialization.
 // FUNCTION: SHH 0x10c31280 ?OnHeapReset@?$TArray@UStdAudioCurvePoint@StdAudio@@@@UAEXXZ
 // Needs the array or XML instance emitted by curve serialization.
-// STUB: SHH 0x10c31380 ??$XML_ElementList@UStdAudioCurvePoint@StdAudio@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UStdAudioCurvePoint@StdAudio@@@@H@Z
+// FUNCTION: SHH 0x10c31380 ??$XML_ElementList@UStdAudioCurvePoint@StdAudio@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UStdAudioCurvePoint@StdAudio@@@@H@Z
 // Needs the array or XML instance emitted by curve serialization.
 // FUNCTION: SHH 0x10c314f0 ??_G?$TArray@UStdAudioCurvePoint@StdAudio@@@@UAEPAXI@Z
 // Needs the array or XML instance emitted by curve serialization.

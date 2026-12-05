@@ -49,7 +49,7 @@ TDbgXmlPropertyReader::TDbgFieldBool::TDbgFieldBool(bool& data, const char* fiel
 {
 
 }
-void TDbgXmlPropertyReader::TDbgFieldBool::SetDbgFieldValues(TSpecialFXFieldDbgDisplay* field) // STUB: SHH 0x1080b0b0 // Verify the bool editor-field allocation, constructor arguments, and AddField call.
+void TDbgXmlPropertyReader::TDbgFieldBool::SetDbgFieldValues(TSpecialFXFieldDbgDisplay* field) // FUNCTION: SHH 0x1080b0b0
 {
 	TI_C_D_D_FieldBool* newField = new TI_C_D_D_FieldBool(field->GetMasterDisplay(), m_name, m_data);
 	field->AddField(newField);
@@ -72,7 +72,7 @@ TDbgXmlPropertyReader::TDbgFieldInt::TDbgFieldInt(int& data, const char* fieldNa
 {
 
 }
-void TDbgXmlPropertyReader::TDbgFieldInt::SetDbgFieldValues(TSpecialFXFieldDbgDisplay* field) // STUB: SHH 0x1080b210 // Verify the signed integer editor-field allocation and bounds.
+void TDbgXmlPropertyReader::TDbgFieldInt::SetDbgFieldValues(TSpecialFXFieldDbgDisplay* field) // FUNCTION: SHH 0x1080b210
 {
 	TI_C_D_D_FieldSlong* newField = new TI_C_D_D_FieldSlong(field->GetMasterDisplay(), m_name, m_data, 1);
 	field->AddField(newField);
@@ -100,7 +100,7 @@ TDbgXmlPropertyReader::TDbgFieldUInt::TDbgFieldUInt(unsigned int& data, const ch
 {
 
 }
-void TDbgXmlPropertyReader::TDbgFieldUInt::SetDbgFieldValues(TSpecialFXFieldDbgDisplay* field) // STUB: SHH 0x1080b3b0 // Verify the unsigned integer editor-field allocation and bounds.
+void TDbgXmlPropertyReader::TDbgFieldUInt::SetDbgFieldValues(TSpecialFXFieldDbgDisplay* field) // FUNCTION: SHH 0x1080b3b0
 {
 	TI_C_D_D_FieldUlong* newField = new TI_C_D_D_FieldUlong(field->GetMasterDisplay(), m_name, m_data, 1);
 	field->AddField(newField);
@@ -129,7 +129,7 @@ TDbgXmlPropertyReader::TDbgFieldFlt::TDbgFieldFlt(float& data, const char* field
 
 }
 
-void TDbgXmlPropertyReader::TDbgFieldFlt::SetDbgFieldValues(TSpecialFXFieldDbgDisplay* field) // STUB: SHH 0x1080b560 // Verify the float editor-field allocation and bounds.
+void TDbgXmlPropertyReader::TDbgFieldFlt::SetDbgFieldValues(TSpecialFXFieldDbgDisplay* field) // FUNCTION: SHH 0x1080b560
 {
 	TI_C_D_D_FieldFloat* newField = new TI_C_D_D_FieldFloat(field->GetMasterDisplay(), m_name, m_data, 0.1f);
 	field->AddField(newField);
@@ -158,7 +158,7 @@ TDbgXmlPropertyReader::TDbgFieldStr::TDbgFieldStr(TString& data, const char* fie
 
 }
 
-void TDbgXmlPropertyReader::TDbgFieldStr::SetDbgFieldValues(TSpecialFXFieldDbgDisplay* field) // STUB: SHH 0x1080b710 // Verify the string editor-field allocation and constructor arguments.
+void TDbgXmlPropertyReader::TDbgFieldStr::SetDbgFieldValues(TSpecialFXFieldDbgDisplay* field) // FUNCTION: SHH 0x1080b710
 {
 	TI_C_D_D_FieldTString* newField = new TI_C_D_D_FieldTString(field->GetMasterDisplay(), m_name, m_data);
 	field->AddField(newField);
@@ -1167,7 +1167,7 @@ TSpecialFXDbgDisplay::TSpecialFXDbgDisplay(TInteractiveConsoleDebugDisplay* pMas
 	SetCollapsable(true);
 	m_oldIndent = GetIndent();
 }
-void TSpecialFXDbgDisplay::AddElement(TI_C_D_D_Element* element) // STUB: SHH 0x1080fc40 // Retail reserves two additional stack slots in the focus-setting path.
+void TSpecialFXDbgDisplay::AddElement(TI_C_D_D_Element* element) // FUNCTION: SHH 0x1080fc40
 {
 	element->SetCanHaveFocus(false);
 	TI_C_D_D_ElementGroup::AddElement(element);
