@@ -22,7 +22,7 @@ scripting::TScriptCharacterDef* scripting::TScriptCharacterDef::m_scriptDefList;
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../GCore/GObjects/AI.h"
-
+#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 
 void DeleteSequenceStyles(const char* pName) { // FUNCTION: SHH 0x111988c0
 	int numSequences = scripting::TSequenceTable::GetNumSequences();
@@ -706,17 +706,17 @@ bool scripting::TScriptCharacter::CheckActionPreconditions(EAIActionType eAction
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+void scripting::TScriptCharacter::HandleWound(EAICharClass attackerCharacterClass, TIDString weaponName, unsigned int hitLocation, TIDString damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int powerLevel) // FUNCTION: SHH 0x1119b370
+{
+	EAICharClass newAttackerCharacterClass = attackerCharacterClass;
+	TIDString newWeaponName = weaponName;
+	TIDString newDamageType = damageType; // NOTE: the original copies damageType and powerLevel but passes the parameters themselves.
+	int newPowerLevel = powerLevel;
+	unsigned int newHitLocation = hitLocation;
+	bool bHandled = false;
+	DetermineWoundDamageType(bHandled, newAttackerCharacterClass, newWeaponName, newHitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
+	HandleWoundDamageType(bHandled, newAttackerCharacterClass, newWeaponName, newHitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
+}
 
 void scripting::TScriptCharacter::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& DamageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x1119b480
 {
@@ -829,33 +829,33 @@ void scripting::TScriptCharacter::RestoreOverriddenSequence(short seqIndex) // F
 	m_mySequences[seqIndex].SetBaseIndex(-1);
 }
 
+void scripting::TScriptCharacter::RemapSequence(short seqIndex, const char* names) // STUB: SHH 0x1119ba90 // Retail places the two anim handles after the new-expression temps (-0x24/-0x28); ours before them.
+{
+	TStyle* pNewStyle = new TStyle;
 
 
 
 
 
 
+	TSequence* pSeq = TSequenceTable::GetSequence(seqIndex);
+	ASSERT(pSeq);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TStyle* pSeqIndexStyle = pSeq->GetStyleData();
+	ASSERT(pSeqIndexStyle);
+	if (!pSeqIndexStyle)
+		return;
+	pNewStyle->SetType(pSeqIndexStyle->m_type);
+	pNewStyle->LoadAnimations(names);
+	pNewStyle->InitializeStyle();
+	{
+		TResource<HavokAnimationAPI::THavokAnimData> remappedAnim = pNewStyle->m_animRef[0].hAnim;
+		TResource<HavokAnimationAPI::THavokAnimData> originalAnim = TSequenceTable::GetSequence(seqIndex)->GetStyleData()->m_animRef[0].hAnim;
+		if (TAnimationAPI::Anim_GetLength(remappedAnim) < TAnimationAPI::Anim_GetLength(originalAnim))
+			Warning(WARNING_Scripting, TString("Remapped animation (%s) has a length shorter than original animation (%s) for sequence '%s'!  This is will cause glitchy looking animations and other asserts down the road!", names, TSequenceTable::GetSequence(seqIndex)->GetAnimName(), TSequenceTable::GetSequence(seqIndex)->GetName()));
+	}
+	m_remappedAnims.At(seqIndex) = pNewStyle;
+}
 
 void scripting::TScriptCharacter::RestoreRemappedSequence(short seqIndex) // FUNCTION: SHH 0x1119bd40
 {
