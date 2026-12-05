@@ -9,7 +9,7 @@
 #include "../StdOS/StdThreading.h"
 
 enum { GlobalStreamingGroup = -1 };
-enum { STREAMGROUP_INITIALLY_LOADED = 1, STREAMGROUP_LARGEST = 0x10, STREAMGROUP_ACTIVATION_DEFERRED = 0x20 };
+enum { STREAMGROUP_INITIALLY_LOADED = 1, STREAMGROUP_UI_OWNED = 4, STREAMGROUP_LARGEST = 0x10, STREAMGROUP_ACTIVATION_DEFERRED = 0x20 };
 static const STD_CRITSEC_CATEGORY STD_CRITSEC_STREAMGROUPTRIGGERLIST_PC = static_cast<STD_CRITSEC_CATEGORY>(35); // The PC build locks the trigger list with 35; the shared enum's STREAMGROUPTRIGGERLIST is 34.
 TSynchronizationEvent* TStreamManager::s_pIOSyncEvent;
 TSynchronizationEvent* TStreamManager::s_pStreamThreadSignal;
@@ -1390,114 +1390,114 @@ TStreamManager::~TStreamManager() // FUNCTION: SHH 0x10f2c6b0
 
 
 
+// The PC frame orders the group and sector loop locals as other names do: the X360 PDB's groupIndex, iGroupParent and sectorIndex give the reverse slots.
+bool TStreamManager::ValidateStreamingScheme() // FUNCTION: SHH 0x10f2d660
+{
+	int numErrors = 0;
+	int numAbortErrors = 0;
+	bool bEmptyEntries = false;
+
+	int iEntry = m_Buckets.Length();
+	while (iEntry--)
+	{
+		if (m_Buckets[iEntry].pBuffer == NULL)
+		{
+			bEmptyEntries = true;
+		}
+		else
+		{
+			bool bIsOrphan = true;
+			bool bParentIsOrphan = true;
+			int iParentGroup = -1;
+			int groupNo = m_Groups.Length();
+			int GroupLoadingCount = 0;
+
+			while (groupNo--)
+			{
+				if (m_Groups[groupNo].bucketIndex == iEntry)
+				{
+					bIsOrphan = false;
+					iParentGroup = groupNo;
+
+					if (m_Groups[groupNo].flags & STREAMGROUP_INITIALLY_LOADED)
+						GroupLoadingCount++;
+
+					if (m_Groups[groupNo].flags & STREAMGROUP_UI_OWNED)
+						bParentIsOrphan = false;
+
+					int iSectorParent = -1;
+					int iSector = m_Sectors.Length();
+					while (iSector--)
+					{
+						if (m_Sectors[iSector].groupIndex == iParentGroup)
+						{
+							iSectorParent = iSector;
+							bParentIsOrphan = false;
+							break;
+						}
+					}
+				}
+			}
+
+			if (bIsOrphan)
+			{
+				m_validationWarnings.Add(TString("Stream Bucket \"%s\" is wasting %.0f bytes of memory. No streaming groups link to it!", m_Buckets[iEntry].name.ToCharPtr(), m_Buckets[iEntry].size));
+				Warning(WARNING_LevelDesign, m_validationWarnings[m_validationWarnings.Length() - 1]);
+				numErrors++;
+			}
+
+			if (GroupLoadingCount > 1 || bParentIsOrphan)
+			{
+				groupNo = m_Groups.Length();
+				while (groupNo--)
+				{
+					if (m_Groups[groupNo].bucketIndex == iEntry)
+					{
+						if (GroupLoadingCount > 1 && (m_Groups[groupNo].flags & STREAMGROUP_INITIALLY_LOADED))
+						{
+							m_validationWarnings.Add(TString("\"%s\" is flagged to be loaded on level start but shares bucket \"%s\" with others that are also flagged!", m_Groups[groupNo].name.ToCharPtr(), m_Buckets[iEntry].name.ToCharPtr()));
+							Warning(WARNING_LevelDesign, m_validationWarnings[m_validationWarnings.Length() - 1]);
+							numErrors++;
+							numAbortErrors++;
+						}
+
+						if (bParentIsOrphan)
+						{
+							int iSectorParent = -1;
+							int iSector = m_Sectors.Length();
+							while (iSector--)
+							{
+								if (m_Sectors[iSector].groupIndex == iParentGroup)
+								{
+									iSectorParent = iSector;
+									break;
+								}
+							}
+
+							if (iSectorParent == -1)
+							{
+								int index;
+								int count;
+								GetGroupOffsetAndCount(groupNo, index, count);
+								if (count == 0)
+								{
+									m_validationWarnings.Add(TString("Stream Bucket \"%s\" is wasting %.0f bytes of memory. No assets found in group \"%s\"!", m_Buckets[iEntry].name.ToCharPtr(), m_Buckets[iEntry].size, m_Groups[groupNo].name.ToCharPtr()));
+									Warning(WARNING_LevelDesign, m_validationWarnings[m_validationWarnings.Length() - 1]);
+									numErrors++;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
 
+	if (numAbortErrors > 0)
+		Abort("More than one stream group is flagged to load into the same bucket at level start. See message log for details.");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f2d660 bool TStreamManager::ValidateStreamingScheme() // Open. The streaming-scheme validation rules and diagnostic reporting remain open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return numErrors == 0;
+}
 
 
 
