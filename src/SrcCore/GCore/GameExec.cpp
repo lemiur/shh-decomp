@@ -359,16 +359,16 @@ bool L_PositionOrientationUp(float* pPosition, float* pOrientation, float* pUp, 
 
 
 // L_HoldingControl
-bool L_HoldingControl() // STUB: SHH 0x101bda50
+bool L_HoldingControl() // FUNCTION: SHH 0x101bda50
 {
 	return !IStandard->base.pIF->pStaticParams->noControl && (IEngine()->Input()->DebugKeyState(DIK_LCONTROL) || IEngine()->Input()->DebugKeyState(DIK_RCONTROL));
 }
-bool L_HoldingShift() // STUB: SHH 0x101bdb60
+bool L_HoldingShift() // FUNCTION: SHH 0x101bdb60
 {
 	return !IStandard->base.pIF->pStaticParams->noControl && (IEngine()->Input()->DebugKeyState(DIK_LSHIFT) || IEngine()->Input()->DebugKeyState(DIK_RSHIFT));
 }
 // L_HoldingAlt
-bool L_HoldingAlt() // STUB: SHH 0x101bdc60
+bool L_HoldingAlt() // FUNCTION: SHH 0x101bdc60
 {
 	return !IStandard->base.pIF->pStaticParams->noControl && (IEngine()->Input()->DebugKeyState(DIK_LMENU) || IEngine()->Input()->DebugKeyState(DIK_RMENU));
 }
@@ -1230,7 +1230,7 @@ void TGame::ResetLevelHeap() // FUNCTION: SHH 0x101bfe90
 	TStdContainerManager::GetInstance()->OnHeapResetComplete();
 }
 
-void TGame::OutputMemoryStats(bool bOutputStats, bool bGenFragReport, bool bMapLoaded) // STUB: SHH 0x101bff20
+void TGame::OutputMemoryStats(bool bOutputStats, bool bGenFragReport, bool bMapLoaded) // FUNCTION: SHH 0x101bff20
 {
 
 
@@ -1325,7 +1325,7 @@ void TGame::Map_QueueReset() // FUNCTION: SHH 0x101c00e0
 
 
 
-bool TGame::ReloadMap(TString& outputMessage, bool log) // STUB: SHH 0x101c0250
+bool TGame::ReloadMap(TString& outputMessage, bool log) // FUNCTION: SHH 0x101c0250
 {
 
 
@@ -3278,7 +3278,7 @@ void TGame::EndFrame(bool swap, bool vsync) // FUNCTION: SHH 0x101c8380
 
 
 
-void TGame::RenderWatermark() // STUB: SHH 0x101ca1d0
+void TGame::RenderWatermark() // FUNCTION: SHH 0x101ca1d0
 {
 
 	if (IStandard->base.pIF->pStaticParams->secretSwitch)
@@ -3342,7 +3342,7 @@ void TGame::RenderWatermark() // STUB: SHH 0x101ca1d0
 
 }
 
-void TGame::RenderVersion() // STUB: SHH 0x101ca4f0
+void TGame::RenderVersion() // FUNCTION: SHH 0x101ca4f0
 {
 	char version[256];
 
