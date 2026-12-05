@@ -15,6 +15,9 @@
 #include "GOTypes.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "StdMathInclude.h"
+#include "GO.h"
+#include "../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
+#include "TInstRenderData.h"
 struct TWaterRippleParticleData;
 struct TRTTI;
 
@@ -433,5 +436,68 @@ void IWaterRippleTrigger::UnTrigger() // FUNCTION: SHH 0x10e3d560
 	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
 }
 
+void IWaterRippleTrigger::PreCache() // STUB: SHH 0x10e3c5d0 // 94.1%: TIDStringLiteral temp at [ebp-0x24] vs [ebp-0x3c] (inline TResource PreCache wrapper)
+{
+	m_pSplatTexture.m_pResBase = IStandard->base.pIF->Res()->PreCache(TIDStringLiteral("watersplat"), RESOURCETYPE_TEXTURE, 0);
+	if (!m_projectileParticleEffectName.IsEmpty())
+		IFXHandleManager::PreCacheEffect(m_projectileParticleEffectName);
+	if (!m_characterParticleEffectName.IsEmpty())
+		IFXHandleManager::PreCacheEffect(m_characterParticleEffectName);
+	for (int i = 0; i < m_dParticleEffectList.Length(); ++i)
+		m_dParticleEffectList[i].PreCache();
+}
+
+void IWaterRippleTrigger::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x10e3d5f0
+{
+	params.m_bDestroyObject = false;
+	params.m_healthAfter->current = params.m_healthBefore->current;
+	TMatrix4 mtx;
+	mtx.Identity();
+	mtx.rl = *params.m_vImpactPoint;
+	m_sound.Set3DPosition(mtx);
+	m_sound.Play();
+	if (m_pProjectileFXEvent)
+	{
+		m_pProjectileFXEvent->SetPosition(mtx);
+		m_pProjectileFXEvent->ProcEvent(TFXEvent((EParticleEventMsg)4));
+	}
+	float width = 2.0f;
+	float velocity = (float)(TGO::RandInt(100) + 300);
+	AddSplat(mtx.rl, TVector(0.0f, -1.0f, 0.0f), width, CalculatePower(velocity, width));
+}
+
+void IWaterRippleTrigger::AddSplat(const TVector& position, const TVector& direction, float width, float magnitude) // FUNCTION: SHH 0x10e3e880
+{
+	static const float MIN_MAGNITUDE = 0.05f;
+	static const float MIN_WIDTH = 5.0f;
+	TRndTextureProcedure_DynamicWater::Splat splat;
+	splat.position = position;
+	splat.direction = direction;
+	splat.width = width * m_widthModifier;
+	splat.magnitude = magnitude * m_magnitudeModifier;
+	if (splat.width < MIN_WIDTH)
+		splat.width = MIN_WIDTH;
+	if (MAbs(splat.magnitude) < MIN_MAGNITUDE)
+		return;
+	splat.m_pSplatTexture = m_pSplatTexture;
+	splat.model = GetModel();
+	splat.meshID = m_SceneMeshID;
+	TRndTextureProcedure_DynamicWater* pProc = GetDynamicWaterProcedure();
+	if (pProc)
+	{
+		if (pProc && pProc->SplatsAreAvailable())
+			pProc->PeturbWater(splat);
+	}
+}
+
+void IWaterRippleTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e3f890
+{
+	ITrigger::SlayEd_QueryDrawInfo(dList);
+	TInstRenderDataBox* pBox = new TInstRenderDataBox(m_dimensions, false, TVector(0.0f, 0.0f, 0.0f));
+	pBox->m_nFilter = (ERenderFilter)5;
+	dList.Add(pBox);
+}
+
+// FUNCTION: SHH 0x10e40ce0 ??0Splat@TRndTextureProcedure_DynamicWater@@QAE@XZ
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10e44220 ??_G?$TScriptDefTemplate@UIWaterRipplePoint@@@@UAEPAXI@Z
