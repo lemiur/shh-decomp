@@ -1,0 +1,59 @@
+// StdOperatorNew.h -- heap construction and destruction helpers (X360 PDB: slayer\standard\stdoperatornew.h).
+#ifndef STDOPERATORNEW_H
+#define STDOPERATORNEW_H
+
+namespace operator_new
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T> void Delete(T* p) { delete p; }
+}
+
+#endif

@@ -25,7 +25,7 @@ class hkpTransformShape : public hkpShape
 class hkpListShape : public hkpShape
 {
 };
-
+class hkpSphereRepShape : public hkpShape {}; class hkpConvexShape : public hkpSphereRepShape {}; class hkpSphereShape : public hkpConvexShape {}; class hkpCapsuleShape : public hkpConvexShape {}; class hkpCylinderShape : public hkpConvexShape {};
 class hkpPhantom : public hkpWorldObject
 { public: void removePhantomOverlapListener(class hkpPhantomOverlapListener* listener);
 };
@@ -43,16 +43,16 @@ public:
 	const hkVector4& getPosition() const;
 	void setPosition(const hkVector4& pos);
 	const hkVector4& getLinearVelocity() const;
-	hkpShapePhantom* getShapePhantom();
+	hkpShapePhantom* getShapePhantom(); void setLinearVelocity(const hkVector4& vel); void checkSupport(const hkVector4& direction, struct hkpSurfaceInfo& ground);
 };
 struct hkpSurfaceInfo
 {
 	enum SupportedState
 	{
-		SUPPORTED = 0,
+		UNSUPPORTED = 0,
 		SLIDING = 1,
-		UNSUPPORTED = 2
-	};
+		SUPPORTED = 2
+	}; hkpSurfaceInfo() : m_supportedState(SUPPORTED), m_surfaceNormal(0.0f, 0.0f, 1.0f, 0.0f), m_surfaceVelocity(0.0f, 0.0f, 0.0f, 0.0f), m_surfaceDistance(0.0f), m_surfaceMotionType(hkpMotion::MOTION_FIXED) {} SupportedState m_supportedState; hkVector4 m_surfaceNormal; hkVector4 m_surfaceVelocity; float m_surfaceDistance; hkpMotion::MotionType m_surfaceMotionType;
 };
 class hkpCharacterProxyListener
 {
@@ -71,9 +71,9 @@ struct TProxyMoveCheckInfo
 {
 	enum TSupportedState
 	{
-		Supported = 0,
+		Unsupported = 0,
 		Sliding = 1,
-		Unsupported = 2
+		Supported = 2
 	};
 };
 
@@ -92,6 +92,10 @@ namespace factory
 {
 	template <class T, class A1, class A2>
 	T* InstantiateHavokClass(A1& a1, A2& a2);
+	template <class T, class A1>
+	T* InstantiateHavokClass(A1& a1);
+	template <class T, class A1, class A2, class A3>
+	T* InstantiateHavokClass(A1& a1, A2& a2, A3& a3);
 }
 }
 
