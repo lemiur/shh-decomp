@@ -11,9 +11,9 @@
 #include "AIBrain.h"
 #include "AIWorkingMemory.h"
 #include "AIAttributes.h"
-
-
-
+#include <Slayer\standard\TPropertySystem.h>
+#include "GObjects/InstanceManager.h"
+// include: c:\slayer\PC
 
 
 
@@ -97,10 +97,10 @@ void TAIEvents::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x105f6cd0
 {
 
 
-	// statement
-
-	// statement
-
+	for (unsigned int i = 0; i < 15; i++)
+	{
+		pScriptDef->Prop_AddGrpList_(s_AIEventNamesCore[i], m_dEventHandlerArrays[i], 0x100, 0, __FILE__, __LINE__);
+	}
 }
 
 
@@ -384,11 +384,11 @@ TAIEventHandler::TAIEventHandler() : m_bExecuteOnce(false), m_bExecuted(false) /
 
 }
 
-void TAIEventHandler::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x105f7500
+void TAIEventHandler::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x105f7500 // Frame 4 bytes larger with the same instructions; the TAIConditionProps default constructor (aiconditions.h:129) is empty here, retail also stores 0 to the trait (see Prop_AddGrpList__<TAIConditionProps> at 0x105f8da0).
 {
-	// statement
-	// statement
-	// statement
+	pScriptDef->Prop_AddGrpList_("Conditions", m_dConditionProps, 0x100, 0, __FILE__, __LINE__)->SetHelpText("Conditions that must be TRUE for this trigger to fire.");
+	pScriptDef->Prop_AddGrpList_("Triggers", m_dTriggers, 0x100, 0, __FILE__, __LINE__)->SetHelpText("Triggers to fire when all conditions are met.");
+	pScriptDef->Prop_AddBool("Execute Only Once", m_bExecuteOnce, 0)->SetHelpText("If true, the event handlers will only execute once.");
 }
 
 void TAIEventHandler::UpdateProperties() // STUB: SHH 0x105f75b0
@@ -442,8 +442,8 @@ void TAIEventHandler::ExecuteIfValid(TAI* pAI) // STUB: SHH 0x105f7610
 
 	// statement
 }
-
-
+// STUB: SHH 0x105f8a40 ??$Prop_AddGrpList__@UTAIEventHandler@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAIEventHandler@@@@FG0H@Z
+// STUB: SHH 0x105f91a0 ??$Prop_AddGrpList__@UTAITriggerBase@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAITriggerBase@@@@FG0H@Z
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x105f7b30 ??1TAIEventDef@@QAE@XZ
 // FUNCTION: SHH 0x105f83e0 ??_G?$TArray@UTAIEventHandler@@@@UAEPAXI@Z
