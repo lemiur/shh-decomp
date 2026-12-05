@@ -59,7 +59,7 @@ INSTANCE_IMPLEMENT(IInteractiveMesh, IMesh) // FUNCTION: SHH 0x10383aa0 // FUNCT
 INSTANCE_IMPLEMENT(IInteractiveMeshTrigger, IEntity) // FUNCTION: SHH 0x10383b20 // FUNCTION: SHH 0x10383b30 // FUNCTION: SHH 0x10383b40 // FUNCTION: SHH 0x10383b50 // FUNCTION: SHH 0x10383b60
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "TWeaponManager.h"
-
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 void GetCharacterClasses(TArray<EAICharClass>& dCharacterClass, TArray<TString>& dCharacterClassNames) // FUNCTION: SHH 0x10383ba0
 {
 	int nCharClasses = TGCoreInterface::GetGCoreInterface()->AI_GetNumberOfCharacterClasses();
@@ -2177,48 +2177,48 @@ void TInteractiveFeedback::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 
 
 
+void TInteractiveAttachment::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad) // FUNCTION: SHH 0x1038f730
+{
+	if (m_bScriptBound)
+		return;
+	m_bScriptBound = true;
 
+	if (m_pFailedSequence)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_pFailedSequence->m_dProfileName))
+			m_pFailedSequence->ScriptBind(pInteractiveMesh, pBind, bForceLoad);
+	}
 
+	if (!m_idsTypeOnSucess.IsEmpty())
+	{
+		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, m_idsTypeOnSucess);
+		if (pType)
+		{
+			TInteractiveMeshType* pOldType = pInteractiveMesh->m_pType;
+			pInteractiveMesh->m_pType = pType;
+			pType->ScriptBind(pInteractiveMesh, pBind, bForceLoad);
+			pInteractiveMesh->m_pType = pOldType;
+		}
+	}
 
+	if (!m_idsTypeOnRewind.IsEmpty())
+	{
+		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, m_idsTypeOnRewind);
+		if (pType)
+		{
+			TInteractiveMeshType* pOldType = pInteractiveMesh->m_pType;
+			pInteractiveMesh->m_pType = pType;
+			pType->ScriptBind(pInteractiveMesh, pBind, bForceLoad);
+			pInteractiveMesh->m_pType = pOldType;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0, num = m_dScriptOverride.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dScriptOverride[i].m_dProfileName))
+			m_dScriptOverride.At(i).ScriptBind(pInteractiveMesh, pBind, bForceLoad);
+	}
+}
 
 
 
@@ -2885,71 +2885,71 @@ TInteractiveMeshProfile::TInteractiveMeshProfile() : m_bInited(false), m_strDefa
 {
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveMeshProfile::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103930b0
+{
+	TProfiled::XML_Serialize(f);
+	TCharacterClassRestrictions::XML_Serialize(f);
+	f.XML_ChildValueList("MeshName", m_dMeshName);
+	f.XML_Attr("DefaultType", m_idsDefaultType);
+	f.XML_Attr("DefaultState", m_idsDefaultState);
+	f.XML_Attr("DefaultCollisionMaterial", m_strDefaultCollisionMaterial);
+	if (f.XML_IsReading())
+	{
+		if (f.XML_IsBinary())
+		{
+			f.XML_Attr("HasRequirements", m_bHasRequirements);
+			if (m_bHasRequirements)
+			{
+				m_pRequirements = new TInteractiveRequirements;
+				f.XML_Element("Requirements", *m_pRequirements, 0, "id");
+			}
+		}
+		else if (f.XML_ChildValueExists("Requirements"))
+		{
+			f.XML_Attr("HasRequirements", m_bHasRequirements);
+			m_bHasRequirements = true;
+			m_pRequirements = new TInteractiveRequirements;
+			f.XML_Element("Requirements", *m_pRequirements, 0, "id");
+		}
+	}
+	else if (m_pRequirements)
+	{
+		m_bHasRequirements = true;
+		f.XML_Attr("HasRequirements", m_bHasRequirements);
+		m_pRequirements->XML_Serialize(f);
+	}
+	else
+	{
+		m_bHasRequirements = false;
+		f.XML_Attr("HasRequirements", m_bHasRequirements);
+	}
+	f.XML_ChildValueList("SelectableProfile", m_dSelectableProfile);
+}
+
+
+
+
+
+bool TInteractiveMeshProfile::Init(IInteractiveMesh* pInteractiveMesh) // FUNCTION: SHH 0x10393370
+{
+	if (m_bInited) return true;
+	m_bInited = true;
+
+	bool bResult = true;
+
+	if (m_idsDefaultType.IsEmpty())
+	{
+		Warning(WARNING_Scripting, TString("IInteractiveMesh< %s > Profile Error: Default Type is Empty", pInteractiveMesh->mesh.m_file.GetFile(REMOVE_EXT)));
+		bResult = false;
+	}
+	if (m_idsDefaultState.IsEmpty())
+	{
+		Warning(WARNING_Scripting, TString("IInteractiveMesh< %s > Profile Error: Default State is Empty", pInteractiveMesh->mesh.m_file.GetFile(REMOVE_EXT)));
+		bResult = false;
+	}
+
+	return bResult;
+}
 
 
 
@@ -3053,22 +3053,22 @@ TInteractiveMeshGroup::TInteractiveMeshGroup() : m_bInited(false), m_bPreCached(
 
 
 
+void TInteractiveMeshGroup::PreCache() // STUB: SHH 0x10393c10
+{
+	if (m_bPreCached)
+		return;
+	m_bPreCached = true;
 
+	if (!m_strProxyMeshName.IsEmpty())
+	{
+		TFileName GATFileName(m_strProxyMeshName, LOWERCASE);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->Res()->QueryResourceExists(GATFileName, RESOURCETYPE_BINARY_GAT))
+			IStandard->base.pIF->Res()->PreCache(GATFileName, RESOURCETYPE_BINARY_GAT, 0);
+		else if (IStandard->base.pIF->Res()->QueryResourceExists(GATFileName, RESOURCETYPE_GAT))
+			IStandard->base.pIF->Res()->PreCache(GATFileName, RESOURCETYPE_GAT, 0);
+	}
+}
 
 bool TInteractiveMeshGroup::Init(IInteractiveMesh* pInteractiveMesh) // FUNCTION: SHH 0x10393d60
 {
@@ -4375,7 +4375,7 @@ void TInteractiveItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0
 
 
 
-void TInteractiveItem::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1039a2d0
+void TInteractiveItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1039a2d0
 {
 
 
@@ -4533,20 +4533,20 @@ TInteractiveRequirements::TInteractiveRequirements() : m_idsStateName(TIDStringL
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveRequirements::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1039b1f0
+{
+	f.XML_Attr("StateName", m_idsStateName);
+	f.XML_Attr("AttachmentName", m_idsAttachmentName);
+	f.XML_Attr("AutoEquipNeededItem", m_bAutoEquipNeededItem);
+	f.XML_Attr("EquipLastHeldItem", m_bEquipLastHeldItem);
+	f.XML_Attr("PackHeldItem", m_bPackHeldItem);
+	f.XML_Element("RequiredHeldItem", m_heldItem, 0, "id");
+	f.XML_ElementList("RequiredIventoryItem", m_requiredInventoryItems, INT_MAX);
+	f.XML_Attr("OnlyGiveToPlayer", m_bOnlyGiveToPlayer);
+	f.XML_Attr("OnlyGiveOnce", m_bOnlyGiveOnce);
+	f.XML_ElementList("SuccessItem", m_dSucessItem, INT_MAX);
+	f.XML_ElementList("FailedItem", m_dFailedItem, INT_MAX);
+}
 
 
 
