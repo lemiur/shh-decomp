@@ -2388,7 +2388,7 @@ void IPickup::Inventory_UnGhost() // FUNCTION: SHH 0x104326c0
 	s_bInventoryGhosting = false;
 }
 
-void IPickup::Ghost() // STUB: SHH 0x10432710 // Same lock-free (whole unit same); the real match run did not get the lock before the pass ended.
+void IPickup::Ghost() // FUNCTION: SHH 0x10432710
 {
 	if (!s_bInventoryGhosting)
 		m_bGhostedByInventory = false;
@@ -2425,7 +2425,7 @@ void IPickup::Ghost() // STUB: SHH 0x10432710 // Same lock-free (whole unit same
 
 }
 
-void IPickup::UnGhost() // STUB: SHH 0x10432840
+void IPickup::UnGhost() // FUNCTION: SHH 0x10432840
 {
 	if (!s_bInventoryGhosting)
 		m_bGhostedByInventory = false;
@@ -2762,7 +2762,7 @@ void IPickup::AttachToObjectAt(IObject* pAttachTo, const TIDString idsAttachPntN
 	Position();
 }
 
-void IPickup::Event_TakeDamage(TEventParams_TakeDamage& params) // STUB: SHH 0x10433060
+void IPickup::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x10433060
 {
 	if (m_bPlayerCannotDrop)
 	{
@@ -3115,7 +3115,7 @@ void IPickup::AddSpin(float spin) // FUNCTION: SHH 0x10434050
 }
 
 
-bool IPickup::Ignores(const IObject* pObject) const // STUB: SHH 0x10434150
+bool IPickup::Ignores(const IObject* pObject) const // FUNCTION: SHH 0x10434150
 {
 	for (int i = 0; i < m_dIgnoreObjects.Length(); i++)
 	{
