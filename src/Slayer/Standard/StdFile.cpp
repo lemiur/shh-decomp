@@ -1122,10 +1122,10 @@ void SwapEndian(int& data) // FUNCTION: SHH 0x100a8140
 	SwapEndian4(&data);
 }
 
-void TArchiveReadFile::SetRequiresEndianSwap(bool requiresSwap) // FUNCTION: SHH 0x100aafb0
-{
-	m_requiresEndianSwap = requiresSwap;
-}
+
+
+
+
 
 bool TArchiveReadFile::GetRequiresEndianSwap() const // FUNCTION: SHH 0x100aafc0
 {
