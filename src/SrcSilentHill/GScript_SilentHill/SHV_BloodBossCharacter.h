@@ -105,7 +105,7 @@ names.Add("BloodBoss"); names.Add("Nightmare"); names.Add("BaseCharacter"); name
 	int GA_BB_StruggleSuc_CAM;
 	bool bFirstTickHappened;
 	bool bCamResetAlready;
-	virtual void InitLocals() // STUB: SHH 0x109432a0
+	virtual void InitLocals() // FUNCTION: SHH 0x109432a0
 	{
 		parent::InitLocals();
 		bIsBiped = true;
@@ -114,7 +114,7 @@ names.Add("BloodBoss"); names.Add("Nightmare"); names.Add("BaseCharacter"); name
 		rStartStunTime = 0.0f;
 		bStunDone = false;
 		bStayStunned = false;
-		rHealthBiStunOne = (float)(rMaxHealth - ((rMaxHealth - rQuadHealthStart) / 2.0));
+		rHealthBiStunOne = rMaxHealth - (rMaxHealth - rQuadHealthStart) / 2.0f;
 		rHealthBiStunTwo = rQuadHealthStart;
 		bBiStunTwoPast = false;
 		bBiStunOnePast = false;

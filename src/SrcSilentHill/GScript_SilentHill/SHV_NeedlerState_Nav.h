@@ -51,14 +51,14 @@ struct TScriptState_needler_navigation : public scripting::TScriptStateImpl<T>
 
 			if (c.bCylinderIsInverted)
 			{
-				if (c.replicatedControls.ctrlSpeed < c.Walk_Stick_Max)
+				if (!(c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max))
 					sTargetSequence = sq_idx_Needler_Ceil_WalkF;
 				else
 					sTargetSequence = sq_idx_Needler_Ceil_RunF;
 			}
 			else
 			{
-				if (c.replicatedControls.ctrlSpeed < c.Walk_Stick_Max)
+				if (!(c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max))
 				{
 					sTargetSequence = sq_idx_Needler_WalkF;
 				}
@@ -103,14 +103,14 @@ struct TScriptState_needler_navigation : public scripting::TScriptStateImpl<T>
 			const float bInnerRunDist = 200.0f;
 			const float bOuterRunDist = (float)(bInnerRunDist + 100.0);
 
-			TBitField<96> bf;
-			bf.Set(_sqcat_attack);
-			bf.Set(_sqcat_reaction);
-			bf.Set(_sqcat_grab);
-			bf.Set(_sqcat_grabreact);
-			bf.Set(_sqcat_block);
-			bf.Set(_sqcat_counter);
-			if (c.IsSqCat(bf, 0))
+			TBitField<96> sqCategories;
+			sqCategories.Set(_sqcat_attack);
+			sqCategories.Set(_sqcat_reaction);
+			sqCategories.Set(_sqcat_grab);
+			sqCategories.Set(_sqcat_grabreact);
+			sqCategories.Set(_sqcat_block);
+			sqCategories.Set(_sqcat_counter);
+			if (c.IsSqCat(sqCategories, 0))
 				return;
 
 			const bool bIsWalkingSeq = c.IsCurSequence(sq_idx_Needler_WalkF) || c.IsCurSequence(sq_idx_Needler_Ceil_WalkF);

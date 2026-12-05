@@ -618,7 +618,6 @@ public:
 	void InvalidateMemory() { m_pResBase->m_flags &= ~RESOURCEFLAG_IN_MEMORY; } // stdglobalresource.h:565
 	void SetPtr(T* pData); // stdglobalresource.h:568
 
-	bool Allocate(T* data, RESOURCETYPE resourceType); // stdglobalresource.h:578
 
 
 
@@ -630,21 +629,22 @@ public:
 
 
 
+	bool Allocate(T* data, RESOURCETYPE resourceType) // stdglobalresource.h:578
+	{
+		ASSERT(m_pResBase == NULL);
+		m_pResBase = new TResource_Base;
+		if (!m_pResBase)
+			return false;
 
+
+		m_pResBase->m_type = resourceType;
+		m_pResBase->m_pData = data;
+		m_pResBase->m_flags |= RESOURCEFLAG_UNLOCK_DURING_MAP_UNLOAD;
+		return m_pResBase->m_pData != NULL;
+	}
 
 
 	bool Allocate(RESOURCETYPE resourceType); // stdglobalresource.h:593
-
-
-
-
-
-
-
-
-
-
-
 
 
 

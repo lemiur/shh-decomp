@@ -76,13 +76,13 @@ struct TScriptState_nurse_navigation : public scripting::TScriptStateImpl<T>
 			int iBlendFrames = 10;
 			c.Nav_UpdateFootsteps();
 
-			const bool bWalking = (c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Min)
+			const bool bWalking = (!(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min))
 				&& (c.IsCurSequence(sq_idx_Nurse_WalkF_1) || c.IsCurSequence(sq_idx_Nurse_WalkF_2) || c.IsCurSequence(sq_idx_Nurse_WalkF_3));
 
 			short sTargetSequence = sq_idx_Nurse_Idle;
 			c.Nav_SelectIdleSequence(sTargetSequence, iStartFrame, iBlendFrames);
 
-			if (c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Min)
+			if (!(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min))
 			{
 				c.Nav_SelectWalkSequence(sTargetSequence, iStartFrame, iBlendFrames);
 				if (c.tAnimSpeedTimer == 0)

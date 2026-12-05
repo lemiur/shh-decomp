@@ -75,7 +75,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_AxeHead_Knife_GR) // FUNCTION: SHH 0x10
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Knife_GR, char_script_AxeHead, TFrameRangeCondition condition(45, 45, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("neckslice"), TIDStringLiteral("bind_neck2"));) // FUNCTION: SHH 0x10998b80
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Knife_GR, char_script_AxeHead, TFrameRangeCondition condition(46, 85, -1), ) // FUNCTION: SHH 0x10998c70
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Knife_GR, char_script_AxeHead, TFrameRangeCondition condition(86, 86, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_AXEHEADSMASH")); c.FX_CreateDecal("AxeheadSmash", TAttachmentInfo(c.GetMyID(), TIDString("bind_tongue2")), TXYZ(0.0f, -1.0f, 0.0f), 300.0f); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("bind_tongue3"), false, 0); c.FX_SetOffset(c.fxBodyFall, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) // STUB: SHH 0x10998c90
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Knife_GR, char_script_AxeHead, TFrameRangeCondition condition(86, 86, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_AXEHEADSMASH")); c.FX_CreateDecal("AxeheadSmash", TAttachmentInfo(c.GetMyID(), TIDString("bind_tongue2"), 0.0f, 0.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("bind_tongue3"), false, 0); c.FX_SetOffset(c.fxBodyFall, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) // FUNCTION: SHH 0x10998c90
 
 
 

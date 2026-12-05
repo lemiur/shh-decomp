@@ -506,7 +506,8 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	int AI_GetCharClass();
 	bool Target_CurSequence_Named(const char* name, int optionalID);
 	void Damage_Kill();
-	bool IsNextSequence(short seqIndex);
+	bool IsNextSequence(TSequence* seqPtr) { return NextSequence_Get() == seqPtr; }
+	bool IsNextSequence(short seqIndex) { return IsNextSequence(GetSeqPtr(seqIndex)); } // STUB: SHH 0x10a095d0
 	void ResetIntendedFacingDir();
 	bool Anim_Translate(bool enabled, bool yOnly, bool RotationOnly);
 	void IMS_MeshAnimation(const char* MeshAnimationName, bool bPlayBackward, int skip, int lowFrame, int highFrame, float speed, float tween, bool bSyncToCharacter, bool bLoopingIfNotSynced);

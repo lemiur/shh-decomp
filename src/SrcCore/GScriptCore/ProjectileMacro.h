@@ -72,4 +72,20 @@ struct TEventParams_ProjImpact
 	TEventParams_ProjImpact(unsigned int);
 }; // sizeof 0x40
 
+inline TProjectileInfo::TProjectileInfo(TIDString _boneName, float x, float y, float z) // FUNCTION: SHH 0x109e0910
+	: offset(0.0f, 0.0f, 0.0f), pan(0.0f), tilt(0.0f), bAngledShot(false), vDirection(0.0f, 0.0f, 1.0f), m_pAttach(0), bUseDirection(false), m_bWorldDirection(false), m_specialFlags(0)
+{
+	offset.x = x; offset.y = y; offset.z = z;
+	boneName = _boneName;
+}
+
+inline TProjectileInfo::TProjectileInfo(float _pan, float _tilt) // FUNCTION: SHH 0x109e0aa0
+	: offset(0.0f, 0.0f, 0.0f), pan(0.0f), tilt(0.0f), bAngledShot(false), vDirection(0.0f, 0.0f, 1.0f), m_pAttach(0), bUseDirection(false), m_bWorldDirection(false), m_specialFlags(0)
+{
+	boneName = TIDString();
+	pan = _pan;
+	tilt = _tilt;
+	bAngledShot = true;
+}
+
 #endif
