@@ -35,7 +35,7 @@ template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_sc
 #include "../../SrcCore/GCore/AIBrain.h"
 #include "../GGame_SilentHill/SHV_AIEnumValues.h"
 #include "../../SrcCore/GCore/GObjects/CharScriptImplement.h"
-
+#include "ICameraAnim.h"
 
 
 
@@ -2597,52 +2597,52 @@ void char_script_BaseCharacter::FootLeveling_Enable(bool bEnable) // FUNCTION: S
 
 
 
-// Not reconstructed yet: AnimCam_StandardPlay (TINTERPTYPE and the AnimCam members are not declared)
+int char_script_BaseCharacter::AnimCam_StandardPlay(int AnimCamID, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType, bool bPlayerIsGA) // STUB: SHH 0x10accac0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+
+	if (bPlayerIsGA ? (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) : c.GetCharacterClass(c.stalkTarget) == 1)
+	{
+		TAnimatedCameraPotentialPathSet pathSet(AnimCamID);
+		c.AnimCam_FillInPathSetBasedOnQuadrant(pathSet, blendIn, blendOut, bMoveWhileBlending, interpType);
+		return c.AnimCam_Play(pathSet);
+	}
+	return -1;
+}
 
 
+int char_script_BaseCharacter::AnimCam_RandomPlay(int AnimCamID, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType, bool bPlayerIsGA) // STUB: SHH 0x10accc00
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+
+	if (bPlayerIsGA ? (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) : c.GetCharacterClass(c.stalkTarget) == 1)
+	{
+		TAnimatedCameraPotentialPathSet pathSet(AnimCamID);
+		for (int i = 0; i < 5; i++)
+		{
+			pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(0, i, blendIn, blendOut, bMoveWhileBlending, interpType));
+		}
+		return c.AnimCam_Play(pathSet);
+	}
+	return -1;
+}
 
 
+int char_script_BaseCharacter::AnimCam_PreferLastPath(int AnimCamID, int nLastPath, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType, bool bPlayerIsGA) // STUB: SHH 0x10accdc0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 
-
-
-
-
-
-
-
-
-// Not reconstructed yet: AnimCam_RandomPlay (TINTERPTYPE and the AnimCam members are not declared)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// Not reconstructed yet: AnimCam_PreferLastPath (TINTERPTYPE and the AnimCam members are not declared)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (bPlayerIsGA ? (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) : c.GetCharacterClass(c.stalkTarget) == 1)
+	{
+		TAnimatedCameraPotentialPathSet pathSet(AnimCamID);
+		for (int i = 0; i < 5; i++)
+		{
+			pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(i != nLastPath, i, blendIn, blendOut, bMoveWhileBlending, interpType));
+		}
+		return c.AnimCam_Play(pathSet);
+	}
+	return -1;
+}
 
 
 
