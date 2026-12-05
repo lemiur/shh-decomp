@@ -382,11 +382,11 @@ public:
 	bool Get_InvalidatePlan() const { return m_bInvalidatePlan; }
 	void Set_LastGoalRelevanceCalcTime(float fTime) { m_fLastGoalRelevanceCalcTime = fTime; }
 	void Set_LastEvaluationTime(float fTime) { m_fLastEvaluationTime = fTime; }
+	void Set_GoalSetID(unsigned int nGoalSetID) { m_nGoalSetID = nGoalSetID; }
+	void Set_ActionSetID(unsigned int nActionSetID) { m_nActionSetID = nActionSetID; }
+	void Set_TargetSelectionActionSetID(unsigned int nActionSetID) { m_nTargetSelectionActionSetID = nActionSetID; }
+	void Set_ActivitySetID(unsigned int nActivitySetID) { m_nActivitySetID = nActivitySetID; }
 }; // sizeof 0x2C0
-
-
-
-
 
 
 
