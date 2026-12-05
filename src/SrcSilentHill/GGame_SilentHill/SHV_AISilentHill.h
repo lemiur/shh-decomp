@@ -28,7 +28,7 @@ struct TAISilentHill : public TAI
 	void NotifyScript_NearMiss(const TVector& pos);
 	void NotifyScript_FirstEnemySighted();
 	void NotifyScript_NoiseHeard(const TVector& pos, int severity, float fVolume);
-	TAIBrainSHV* GetBrain() const;
+	TAIBrainSHV* GetBrain() const { return (TAIBrainSHV*)m_pBrain; }
 	TAIEvents* GetEvents() const;
 	ICharacterSilentHill* GetCharacter() const;
 	static void Script_Setup();

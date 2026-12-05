@@ -1,14 +1,13 @@
 #include "SHV_AISensorSafeFirePosition.h"
-
-
-
-
-
-
-
-
-
-
+#include "AI.h"
+#include "GO.h"
+#include "SHV_AIDatabaseSHV.h"
+#include "../../SrcCore/GCore/AITools.h"
+#include "../../SrcCore/GCore/AIActionAttack.h"
+#include "../../SrcCore/GCore/GObjects/ICharacter.h"
+#include "StdCollision.h"
+#include "StdMathMatrix.h"
+#undef GetObject
 
 
 
@@ -45,57 +44,55 @@ void TAISensorSafeFirePosition::ResetPosition() // FUNCTION: SHH 0x10e00260
 	m_bPositionValid = false;
 }
 
-bool TAISensorSafeFirePosition::UpdateSensor() // STUB: SHH 0x10e00280
+bool TAISensorSafeFirePosition::UpdateSensor() // FUNCTION: SHH 0x10e00280
 {
-	// Pending the firing position search.
-	return false;
+	if (!m_pAI->GetBrain()->Get_TargetObject() ||
+		!m_pAI->GetBrain()->Get_TargetVisibleRecently() ||
+		m_pAI->GetBrain()->Get_TargetType() != TARGET_Character)
+	{
+		m_bPositionValid = false;
+		return false;
+	}
 
+	float fDistance = TGO::RandInRange(
+		static_cast<TAIDB_ConstantsRecordSHV*>(TAIDatabaseMgr::GetInstance()->GetConstantsRecord())->m_fDodgeStrafeDistanceMin,
+		static_cast<TAIDB_ConstantsRecordSHV*>(TAIDatabaseMgr::GetInstance()->GetConstantsRecord())->m_fDodgeStrafeDistanceMax);
 
+	static const TVector Directions[6] =
+	{
+		TVector(-1.0f, 0.0f, 0.0f),
+		TVector(1.0f, 0.0f, 0.0f),
+		TVector(0.5f, 0.0f, 0.5f),
+		TVector(-0.5f, 0.0f, 0.5f),
+		TVector(0.5f, 0.0f, -0.5f),
+		TVector(-0.5f, 0.0f, -0.5f),
+	};
 
+	static const unsigned short Orders[3][6] =
+	{
+		{ 0, 1, 4, 5, 2, 3 },
+		{ 1, 2, 4, 3, 5, 0 },
+		{ 2, 5, 3, 4, 1, 0 },
+	};
 
+	unsigned int iOrder = TGO::RandInt(2);
+	const unsigned short* pOrder = Orders[iOrder];
 
+	TVector vDest;
+	for (unsigned int iDir = 0; iDir < 6; ++iDir)
+	{
+		TVector vDir = Directions[pOrder[iDir]].Normal();
+		if (IsGoodMovement(m_pAI, vDir, fDistance, vDest))
+		{
+			m_pAI->GetBrain()->Set_SelectAction(true);
+			m_vSafeFirePosition = vDest;
+			m_bPositionValid = true;
+			return true;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_bPositionValid = false;
+	return true;
 
 
 
@@ -116,48 +113,46 @@ bool TAISensorSafeFirePosition::UpdateSensor() // STUB: SHH 0x10e00280
 
 }
 
-bool TAISensorSafeFirePosition::IsGoodMovement(TAI* pAI, const TVector& vMoveDir, const float fDist, TVector& vGoodDest) // STUB: SHH 0x10e00560
+bool TAISensorSafeFirePosition::IsGoodMovement(TAI* pAI, const TVector& vMoveDir, const float fDist, TVector& vGoodDest) // STUB: SHH 0x10e00560 // VC8 inlines TVector::Normal() on unused vRight while retail calls it out of line; rest of body matches
 {
-	// Pending the movement and collision tests for a candidate firing position.
+	TVector vToTarget = pAI->GetBrain()->Get_TargetPosition() - pAI->GetPosition();
+	TVector vRight = (vToTarget % TVector::UNITY).Normal();
+
+	TMatrix4 mChar = pAI->m_pCharacter->Mtx_GetWorld();
+	TMatrix4 mCharInverse;
+	Matrix4Inverse(&mCharInverse, &mChar);
+
+	TVector vMoveDirLocal;
+	Matrix3Transform(&vMoveDirLocal, mChar.Get_Matrix3(), &vMoveDir);
+
+	TVector vDestPos = mChar.rl + vMoveDirLocal * fDist;
+	TVector vNewEyePos = mChar.rl + vMoveDirLocal * (pAI->m_pCharacter->GetPrimaryBoundRadius() + fDist);
+	TVector vCharacterEyeDelta = TGO::GetEyeLocation(pAI->m_pCharacter) - pAI->GetPosition();
+	vNewEyePos += vCharacterEyeDelta;
+
+	TCollision coll;
+	IObject* pHitObject = 0;
+
+	if (TAITools::CanMoveTo(m_pAI, vNewEyePos, 6.0f))
+	{
+		IObject* pTarget = TGO::GetObject(m_pAI->GetBrain()->Get_TargetObject(), false);
+		if (pTarget)
+		{
+			if (TAITools::TargetVisibleFrom(m_pAI, &vNewEyePos, 0, 0, 0))
+			{
+				if (TAIActionAttack::SafeToAttack(pAI, &vNewEyePos))
+				{
+					if (pAI->IsWalkable(vNewEyePos, 0, true, 0.0f))
+					{
+						vGoodDest = vDestPos;
+						return true;
+					}
+				}
+			}
+		}
+	}
+
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

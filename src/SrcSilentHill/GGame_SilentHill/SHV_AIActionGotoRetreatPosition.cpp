@@ -1,12 +1,12 @@
 #include "SHV_AIActionGotoRetreatPosition.h"
-
+#include "AI.h"
 #include "SHV_AIEnumValues.h"
-
-
-
-
-
-
+#include "SHV_AIBrainSHV.h"
+#include "../../SrcCore/GCore/AIStateGoto.h"
+#include "../../SrcCore/GCore/AITools.h"
+#include "../../SrcCore/GCore/AIMgr.h"
+#include "../../SrcCore/GCore/AIPathFinder.h"
+#include "StdDynArray.hpp"
 
 
 
@@ -71,21 +71,20 @@ void TAIActionGotoRetreatPosition::InitAction(TAIDB_ActionRecord* pActionRecord)
 
 
 
-bool TAIActionGotoRetreatPosition::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x10e02380
+bool TAIActionGotoRetreatPosition::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10e02380
 {
-	// Pending the planner context and action prerequisites.
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+		return false;
+
+	TAIBrainSHV* pBrain = (TAIBrainSHV*)pAI->GetBrain();
+	if (pBrain->Get_IsRetreatPositionValid())
+	{
+		if (!TAITools::CanMoveTo(pAI, pBrain->Get_RetreatPosition(), 6.0f))
+			return false;
+		if (TAIMgr::GetPathFinder()->HasSafePath(pAI, pBrain->Get_RetreatPosition()))
+			return true;
+	}
 	return false;
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -111,17 +110,16 @@ bool TAIActionGotoRetreatPosition::ValidateContextPreconditions(TAI* pAI, TAIWor
 
 
 
-void TAIActionGotoRetreatPosition::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x10e02480
+void TAIActionGotoRetreatPosition::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10e02480
 {
-	// Pending the action-specific state and navigation setup.
-
-
-
-
-
-
-
-
+	TAIBrainSHV* pBrain = (TAIBrainSHV*)pAI->GetBrain();
+	pAI->SetState(STATE_Goto);
+	TAIStateGoto* pStateGoto = (TAIStateGoto*)pAI->GetActiveState(STATE_Goto);
+	if (pStateGoto)
+	{
+		pStateGoto->SetDestPosition(pBrain->Get_RetreatPosition(), TVector::ZERO, false);
+	}
+	Parent::ActivateAction(pAI, worldState);
 
 }
 
@@ -176,14 +174,13 @@ bool TAIActionGotoRetreatPosition::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0
 
 
 
-void TAIActionGotoRetreatPosition::DebugText(TArray<TString>& debugText, TAI* pAI) const // STUB: SHH 0x10e02550
+void TAIActionGotoRetreatPosition::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10e02550
 {
-	// Pending debug formatting for the retreat state.
+	Parent::DebugText(debugText, pAI);
 
-
-
-
-
+	TAIBrainSHV* pBrain = (TAIBrainSHV*)pAI->GetBrain();
+	const TVector& vPos = pBrain->Get_RetreatPosition();
+	debugText.Add(TString("Retreating to %.2f,%.2f,%.2f", vPos.x, vPos.y, vPos.z));
 }
 
 

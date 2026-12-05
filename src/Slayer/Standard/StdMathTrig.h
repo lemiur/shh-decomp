@@ -105,4 +105,12 @@ inline int Floor(const float value)
 	return r;
 }
 
+inline int Ceil(const float value)
+{
+	int r = (int)value;
+	if (r < value)
+		return r + 1;
+	return r;
+}
+
 #endif

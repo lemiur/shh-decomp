@@ -1,16 +1,16 @@
+// include: c:\slayer\PC
 #include "SHV_AIActionGotoEnemyVisiblePosition.h"
-
-
-
-
-
-
-
-
-
-
-
-
+#include "SrcCore/GCore/GObjects/AI.h"
+#include "SHV_AIEnumValues.h"
+#include "SHV_AISensorEnemyVisiblePosition.h"
+#include "../../SrcCore/GCore/AIWorkingMemory.h"
+#include "../../SrcCore/GCore/AISensorMgr.h"
+#include "../../SrcCore/GCore/AITools.h"
+#include "../../SrcCore/GCore/AIMgr.h"
+#include "../../SrcCore/GCore/AIPathFinder.h"
+#include "../../SrcCore/GCore/AITriggers.h"
+#include "../../SrcCore/GCore/AIEvents.h"
+#include "../../SrcCore/GCore/AIStateGoto.h"
 
 
 
@@ -50,39 +50,37 @@ void TAIActionGotoEnemyVisiblePosition::InitAction(TAIDB_ActionRecord* pActionRe
 
 }
 
-bool TAIActionGotoEnemyVisiblePosition::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x10e01dc0
+bool TAIActionGotoEnemyVisiblePosition::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10e01dc0
 {
-	// Pending the planner context and action prerequisites.
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+		return false;
+
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	if (pAI->GetWorkingMemory()->FindWMFact(factQuery))
+		return false;
+
+	IAIHint* pCurrentHint = pAI->GetCurrentHint(false);
+	if (pCurrentHint)
+		return false;
+
+	TAISensorEnemyVisiblePosition* pSensor = (TAISensorEnemyVisiblePosition*)pAI->GetSensorMgr()->FindSensor(static_cast<EAISensorType>(SENSORTYPE_EnemyVisiblePosition));
+	if (pSensor && pSensor->IsPositionValid())
+	{
+		if (TAITools::CanMoveTo(pAI, pSensor->GetEnemyVisibleFromPosition(), 6.0f))
+		{
+			if (pSensor->GetEnemyVisibleFromPosition() != pAI->GetPosition())
+			{
+				if (TAIMgr::GetPathFinder()->HasPath(pAI, pSensor->GetEnemyVisibleFromPosition(), PATHTYPE_INVALID))
+				{
+					pAI->GetEvents()->HandleEvent(AIEVENT_CantPathToEnemy, 0);
+					return true;
+				}
+			}
+		}
+	}
+
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -100,26 +98,25 @@ bool TAIActionGotoEnemyVisiblePosition::ValidateContextPreconditions(TAI* pAI, T
 
 }
 
-void TAIActionGotoEnemyVisiblePosition::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x10e02070
+void TAIActionGotoEnemyVisiblePosition::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10e02070
 {
-	// Pending the action-specific state and navigation setup.
+	TAISensorEnemyVisiblePosition* pSensor = (TAISensorEnemyVisiblePosition*)pAI->GetSensorMgr()->FindSensor(static_cast<EAISensorType>(SENSORTYPE_EnemyVisiblePosition));
+	if (pSensor && pSensor->IsPositionValid())
+	{
+		pAI->LayerState(STATE_Goto);
+		TAIStateGoto* pStateGoto = (TAIStateGoto*)pAI->GetActiveState(STATE_Goto);
+		if (pStateGoto)
+		{
+			pSensor->ResetPosition();
+			pStateGoto->SetDestPosition(pSensor->GetEnemyVisibleFromPosition(), TVector::ZERO, false);
+			pStateGoto->SetDistanceThreshold(12.0f);
 
+			pAI->GetBrain()->Set_HeadTrackTarget(true);
+			pAI->GetBrain()->Set_MovementUrgency(MOVEURGENCY_Run);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Parent::ActivateAction(pAI, worldState);
 
 }
 
