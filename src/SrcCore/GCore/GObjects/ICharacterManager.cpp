@@ -567,31 +567,31 @@ bool TPostSpawnSettings::InitTriggerForcedTarget(ICharacter* pCharacter) // FUNC
 
 
 
-// STUB: SHH 0x10262fd0 ?InitGoto@TPostSpawnSettings@@QAE_NPAUICharacter@@@Z // Needs complete ICharacterGoto and IAIHint declarations from the AI lane and recovery of the random-hint fallback.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TPostSpawnSettings::InitGoto(ICharacter* pCharacter) // STUB: SHH 0x10262fd0
+{
+	if (!m_dRandomHints.Length())
+		return false;
+	TArray<unsigned int> dTried;
+	dTried.Reserve(m_dRandomHints.Length());
+	while (true)
+	{
+		if (dTried.Length() == m_dRandomHints.Length())
+			return false;
+		unsigned int index = TGO::RandInt(m_dRandomHints.Length());
+		if (!dTried.Contains(index))
+		{
+			IAIHint* pHint = m_dRandomHints[index];
+			if (pHint->ValidForCharacter(pCharacter))
+			{
+				dTried.Reset();
+				pHint->TriggerCharacter(pCharacter);
+				return true;
+			}
+			dTried.Add(index);
+		}
+	}
+	return false;
+}
 
 
 
