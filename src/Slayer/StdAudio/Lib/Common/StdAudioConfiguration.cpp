@@ -622,22 +622,22 @@ long StdAudioItem::GetProperties(char*, bool) const { return 0; }
 
 const char* StdAudioProcess::XML_GetInstName() const { return "StdAudioProcess"; }
 
-StdAudioPlug::StdAudioPlug()
-{
-	m_Process = 0;
-	m_Type = SA_ITEM_PLUG;
-	m_Size = sizeof(StdAudioPlug);
-	m_Patch = 0;
-	m_bIsInput = false;
-	m_bControlDataRate = false;
-	m_MajorType = SA_PATCH_AUDIO;
-	m_MinorType.m_Intrinsic = SA_INTRINSIC_FLOAT;
-	m_MinorType.m_Format = SA_PATCH_RAW;
-	m_MinorType.m_Intrinsic = SA_INTRINSIC_FLOAT;
-	m_MinorType.m_BitsPerSample = 32;
-	m_MinorType.m_NumChannels = 1;
-	m_MinorType.m_SampleRate = 44100;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 const char* StdAudioPlug::XML_GetInstName() const { return "StdAudioPlug"; }
 void StdAudioPlug::XML_Serialize(TXMLPropertyFormatter& f)
 {
@@ -749,7 +749,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c255b0 ?Set@?$StdAudioSafeBase@_N@StdAudio@@QAEAB_NAB_N@Z
 // STUB: SHH 0x10c25610 ??1?$StdAudioPatchBase@M@StdAudio@@UAE@XZ // Recover typed buffer teardown and exception frame.
 // FUNCTION: SHH 0x10c25780 ?Get@?$StdAudioSafeBase@_N@StdAudio@@QAE_NXZ
-// STUB: SHH 0x10c257e0 ?Reset@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@XZ // Resolve buffer reset ordering and inline safe-bool temporaries.
+// FUNCTION: SHH 0x10c257e0 ?Reset@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c25980 ?AddReader@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@H@Z
 // STUB: SHH 0x10c259c0 ?ChangeImpedance@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@PAW4SA_PATCH_MAJOR_TYPE@2@PAUStdAudioPatchMinorType@2@@Z // Recover the sample format and buffer conversion paths.
 // FUNCTION: SHH 0x10c25ca0 ?RemoveReader@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@H@Z
@@ -766,7 +766,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c26430 ?XML_Serialize@?$StdAudioPatchBase@M@StdAudio@@UAEXAAUTXMLPropertyFormatter@@@Z // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 // STUB: SHH 0x10c26540 ??0?$StdAudioPatchBase@F@StdAudio@@QAE@XZ // Resolve base construction and safe-buffer initialization slots.
 // STUB: SHH 0x10c26700 ??1?$StdAudioPatchBase@F@StdAudio@@UAE@XZ // Recover typed buffer teardown and exception frame.
-// STUB: SHH 0x10c26870 ?Reset@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@XZ // Resolve buffer reset ordering and inline safe-bool temporaries.
+// FUNCTION: SHH 0x10c26870 ?Reset@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c26a00 ?AddReader@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@H@Z
 // STUB: SHH 0x10c26a40 ?ChangeImpedance@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@PAW4SA_PATCH_MAJOR_TYPE@2@PAUStdAudioPatchMinorType@2@@Z // Recover the sample format and buffer conversion paths.
 // FUNCTION: SHH 0x10c26d20 ?RemoveReader@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@H@Z
@@ -783,7 +783,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c274b0 ?XML_Serialize@?$StdAudioPatchBase@F@StdAudio@@UAEXAAUTXMLPropertyFormatter@@@Z // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 // STUB: SHH 0x10c275c0 ??0?$StdAudioPatchBase@D@StdAudio@@QAE@XZ // Resolve base construction and safe-buffer initialization slots.
 // STUB: SHH 0x10c27780 ??1?$StdAudioPatchBase@D@StdAudio@@UAE@XZ // Recover typed buffer teardown and exception frame.
-// STUB: SHH 0x10c278f0 ?Reset@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@XZ // Resolve buffer reset ordering and inline safe-bool temporaries.
+// FUNCTION: SHH 0x10c278f0 ?Reset@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c27a80 ?AddReader@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@H@Z
 // STUB: SHH 0x10c27ac0 ?ChangeImpedance@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@PAW4SA_PATCH_MAJOR_TYPE@2@PAUStdAudioPatchMinorType@2@@Z // Recover the sample format and buffer conversion paths.
 // FUNCTION: SHH 0x10c27da0 ?RemoveReader@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@H@Z
