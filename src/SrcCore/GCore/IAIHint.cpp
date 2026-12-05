@@ -12,6 +12,10 @@
 #include "AITools.h"
 #include "AIBrain.h"
 #include "AIWorkingMemory.h"
+#include "GObjects/ICameraControl.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include <stdio.h>
 
 struct ICharacter;
 struct TAIHintDependency;
@@ -22,31 +26,78 @@ struct TRTTI;
 // FUNCTION: SHH 0x106b4860 ?FindItem@?$TArray@I@@QBE_NABIAAH@Z
 template bool TArray<unsigned int>::FindItem(unsigned int const&, int&)const ;
 
+
+// GLOBAL: SHH 0x118e7778
+static const char* s_playModeValues[] = {
+	"Once",
+	"Until Notified By Script"
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 INSTANCE_IMPLEMENT(IAIHint, IEntity) // FUNCTION: SHH 0x106add00 // FUNCTION: SHH 0x106add10 // FUNCTION: SHH 0x106add20 // FUNCTION: SHH 0x106add30 // FUNCTION: SHH 0x106add40
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 IAIHint::IAIHint() // FUNCTION: SHH 0x106add80
-	: m_bAlignToGround(true)
-	, m_bEnabled(true)
-	, m_eHintType(HINTTYPE_INVALID)
-	, m_fOffset(12.0f)
-	, m_bAllCharacters(true)
-	, m_bOneAtATime(true)
-	, m_bObeyFacing(true)
-	, m_bRequiresArmedWeapon(false)
-	, m_bUseAutonomously(true)
-	, m_eUrgency(1)
-	, m_taskFlags(TASKFLAG_None)
-	, m_bTriggerOnce(false)
-	, m_bTriggered(false)
-	, m_fProhibitTimeAfterCompletionAll(0.0f)
-	, m_fProhibitTimeAfterCompletionMe(0.0f)
-	, m_fDisabledUntil(0.0f)
+	: m_bAlignToGround(true), m_bEnabled(true), m_eHintType(HINTTYPE_INVALID), m_fOffset(12.0f), m_bAllCharacters(true), m_bOneAtATime(true), m_bObeyFacing(true), m_bRequiresArmedWeapon(false), m_bUseAutonomously(true), m_eUrgency(1), m_taskFlags(TASKFLAG_None), m_bTriggerOnce(false), m_bTriggered(false), m_fProhibitTimeAfterCompletionAll(0.0f), m_fProhibitTimeAfterCompletionMe(0.0f), m_fDisabledUntil(0.0f)
 {
 }
-
 IAIHint::~IAIHint() // FUNCTION: SHH 0x106adf40
 {
 }
+
+
+
+
+
+
+
+
+
+
 
 bool IAIHint::Init() // FUNCTION: SHH 0x106ae040
 {
@@ -59,63 +110,19 @@ bool IAIHint::Init() // FUNCTION: SHH 0x106ae040
 	return true;
 }
 
-const TVector& IAIHint::Facing() const // FUNCTION: SHH 0x106aea80
-{
-	return Mtx_GetWorld().rz;
-}
 
-void IAIHint::HandleUseBegin(TAI* pAI) // FUNCTION: SHH 0x106aeed0
-{
-}
 
-const TVector& IAIHint::GetHintUsePosition(TAI* pAI) // FUNCTION: SHH 0x106af0d0
-{
-	return Mtx_GetPosition();
-}
 
-bool IAIHint::IsClaimedBy(TAI* pAI) // FUNCTION: SHH 0x106af0f0
-{
-	return m_dCharactersUsingNode.Contains(pAI->m_pCharacter->GetID());
-}
 
-bool IAIHint::ClaimHint(TAI* pAI) // FUNCTION: SHH 0x106af140
-{
-	if (!ValidForCharacter(pAI->m_pCharacter))
-		return false;
-	if (!IsClaimedBy(pAI))
-		m_dCharactersUsingNode.Add(pAI->m_pCharacter->GetID());
-	return true;
-}
 
-void IAIHint::UnclaimHint(TAI* pAI) // FUNCTION: SHH 0x106af1d0
-{
-	int index = 0;
-	if (m_dCharactersUsingNode.FindItem(pAI->m_pCharacter->GetID(), index))
-		m_dCharactersUsingNode.Erase(m_dCharactersUsingNode.Begin() + index);
-}
 
-void IAIHint::Trigger() // FUNCTION: SHH 0x106b1140
-{
-	IObject::Trigger();
-	if (m_bTriggerOnce && m_bTriggered)
-		return;
-	for (unsigned int i = 0; i < m_dTaskCharacters.Length(); i++)
-	{
-		ICharacter* pCharacter = TAITools::FastCharacterCast(m_dTaskCharacters[i].GetPtr());
-		TriggerCharacter(pCharacter);
-	}
-	m_bTriggered = true;
-}
 
-void IAIHint::UnTrigger() // FUNCTION: SHH 0x106b1270
-{
-	IObject::UnTrigger();
-	for (unsigned int i = 0; i < m_dTaskCharacters.Length(); i++)
-	{
-		ICharacter* pCharacter = TAITools::FastCharacterCast(m_dTaskCharacters[i].GetPtr());
-		UnTriggerCharacter(pCharacter);
-	}
-}
+
+
+
+
+
+
 
 void IAIHint::Tick(const TGTickParams& params) // FUNCTION: SHH 0x106ae090
 {
@@ -129,6 +136,213 @@ void IAIHint::Tick(const TGTickParams& params) // FUNCTION: SHH 0x106ae090
 	}
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const TVector& IAIHint::Facing() const // FUNCTION: SHH 0x106aea80
+{
+	return Mtx_GetWorld().rz;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IAIHint::VerifyLiveObjects() // FUNCTION: SHH 0x106aebf0
+{
+	for (TLiveObjectData* it = m_dLiveObjects.Begin(); it != m_dLiveObjects.End(); it++)
+	{
+		TLiveObjectData& rData = *it;
+		if (rData.m_pLiveObject)
+		{
+			IMesh* pMesh = rData.m_pLiveObject;
+			if (!pMesh)
+				return false;
+			if (pMesh->m_breakController.GetTrait() == ChunkSystem::TBreakTrait::TYPE_MultiStageChunk)
+			{
+				ChunkSystem::TMultiStageBreakChunkTrait* pTrait = (ChunkSystem::TMultiStageBreakChunkTrait*)pMesh->m_breakController.GetData();
+				if (pTrait && pTrait->GetTotalHealthPercent() < rData.m_fMinHealth)
+					return false;
+			}
+		}
+	}
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool IAIHint::GetUsageParams(TAI* pAI, const THintUsageRequest& request, THintUsageResponse& response) // FUNCTION: SHH 0x106aecb0
 {
 	TVector vPosition = GetHintUsePosition(pAI);
@@ -139,20 +353,205 @@ bool IAIHint::GetUsageParams(TAI* pAI, const THintUsageRequest& request, THintUs
 	return true;
 }
 
-void IAIHint::UnTriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106b1300
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IAIHint::HandleUseBegin(TAI* pAI) // FUNCTION: SHH 0x106aeed0
 {
-	if (pCharacter)
-	{
-		TAI* pAI = pCharacter->GetAI();
-		if (pAI->GetBrain()->Get_ScriptedHint() == GetID())
-		{
-			TAIWMFact fact;
-			fact.SetFactType(FACT_Task, 1.0f);
-			fact.SetTargetObject(GetID(), 1.0f);
-			pAI->GetWorkingMemory()->ClearWMFact(fact);
-		}
-	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const TVector& IAIHint::GetHintUsePosition(TAI* pAI) // FUNCTION: SHH 0x106af0d0
+{
+	return Mtx_GetPosition();
+}
+
+
+
+
+
+
+
+
+
+bool IAIHint::IsClaimedBy(TAI* pAI) // FUNCTION: SHH 0x106af0f0
+{
+	return m_dCharactersUsingNode.Contains(pAI->m_pCharacter->GetID());
+}
+
+
+
+
+
+
+
+
+
+
+bool IAIHint::ClaimHint(TAI* pAI) // FUNCTION: SHH 0x106af140
+{
+	if (!ValidForCharacter(pAI->m_pCharacter))
+		return false;
+	if (!IsClaimedBy(pAI))
+		m_dCharactersUsingNode.Add(pAI->m_pCharacter->GetID());
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+void IAIHint::UnclaimHint(TAI* pAI) // FUNCTION: SHH 0x106af1d0
+{
+	int index = 0;
+	if (m_dCharactersUsingNode.FindItem(pAI->m_pCharacter->GetID(), index))
+		m_dCharactersUsingNode.Erase(m_dCharactersUsingNode.Begin() + index);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool IAIHint::VariableConditionsMet(TAI* pAI) // FUNCTION: SHH 0x106af560
 {
@@ -169,6 +568,14 @@ bool IAIHint::VariableConditionsMet(TAI* pAI) // FUNCTION: SHH 0x106af560
 	return true;
 }
 
+
+
+
+
+
+
+
+
 bool IAIHint::SatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106af5f0
 {
 	return m_driveVars.SatisfiesVariables(pAI);
@@ -179,6 +586,107 @@ bool IAIHint::DisatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106af610
 	return m_driveVars.DisatisfiesVariables(pAI);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool IAIHint::ValidForClass(EAICharClass eClass) // FUNCTION: SHH 0x106afb20
 {
 	if (AllCharactersAllowed())
@@ -186,10 +694,73 @@ bool IAIHint::ValidForClass(EAICharClass eClass) // FUNCTION: SHH 0x106afb20
 	return false;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 void IAIHint::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x106afb50
 {
 	IObject::SerializeProperties(aArchive);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void IAIHint::TLiveObjectData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b02d0 // The property registration and its cleanup need original-path comparison.
 {
@@ -199,14 +770,45 @@ void IAIHint::TLiveObjectData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTIO
 	pScriptDef->Prop_AddFlt("Min. Health", m_fMinHealth, 0, 0.0f, 100.0f)->SetHelpText("If object's health is below this value, the hint will be invalid.");
 }
 
+
+
+
+
+
+
 void IAIHint::Script_Setup() // FUNCTION: SHH 0x106b03a0
 {
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void IAIHint::SlayEd_Init() // FUNCTION: SHH 0x106b03b0
 {
 	SlayEdRefresh();
 }
+
+
 
 void IAIHint::SlayEd_Select(bool bSelected) // FUNCTION: SHH 0x106b03d0
 {
@@ -214,10 +816,342 @@ void IAIHint::SlayEd_Select(bool bSelected) // FUNCTION: SHH 0x106b03d0
 		SlayEdRefresh();
 }
 
+
+
+void IAIHint::SlayEdRefresh() // FUNCTION: SHH 0x106b03f0
+{
+	if (TGO::RunningEditor())
+	{
+		for (unsigned int i = 0; i < m_dDependencies.Length(); i++)
+		{
+			m_dDependencies.At(i).UpdateProperties();
+			if (m_dDependencies[i].GetTrait() == HINTDEP_Interact)
+			{
+				TAIHintDependency::TAIHintDependencyInfo_Interact* pInteract = (TAIHintDependency::TAIHintDependencyInfo_Interact*)m_dDependencies[i].GetData();
+				if (pInteract && pInteract->m_bForceAlignToHint)
+					m_bObeyFacing = true;
+			}
+		}
+		for (unsigned int i = 0; i < m_dConditions.Length(); i++)
+			m_dConditions.At(i).UpdateProps();
+		if (m_dTaskCharacters.Length() > 1 && m_bOneAtATime)
+			m_bOneAtATime = false;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 const char* IAIHint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106b1020
 {
 	return "Cover";
 }
+
+
+
+
+
+
+
+
+
+
+void IAIHint::RenderDebug() // FUNCTION: SHH 0x106b1030
+{
+	ICameraControlManager* pCameraMgr = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+	const TMatrix4& mWorld = Mtx_GetWorld();
+	if (!TGO::InViewFrustum(mWorld.rl, 0.0f))
+		return;
+	TRnd3DPrim::Matrix(mWorld, 6.0f, 1.0f);
+	char szText[16] = { 0 };
+	sprintf(szText, "%d", GetID());
+	const char* pBuffer[1] = { szText };
+	TRndFont::DebugText3D(pCameraMgr->GetRenderCamera(), 1, pBuffer, mWorld.rl, TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IAIHint::Trigger() // FUNCTION: SHH 0x106b1140
+{
+	IObject::Trigger();
+	if (m_bTriggerOnce && m_bTriggered)
+		return;
+	for (unsigned int i = 0; i < m_dTaskCharacters.Length(); i++)
+	{
+		ICharacter* pCharacter = TAITools::FastCharacterCast(m_dTaskCharacters[i].GetPtr());
+		TriggerCharacter(pCharacter);
+	}
+	m_bTriggered = true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IAIHint::TriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106b11f0
+{
+	if (pCharacter)
+	{
+		pCharacter->GetAI()->ProcOrder_ClearTasks();
+		pCharacter->GetAI()->ProcOrder_UseHint(m_eHintType, TASK_UseHint, false, FLAG_Scripted, GetID());
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+void IAIHint::UnTrigger() // FUNCTION: SHH 0x106b1270
+{
+	IObject::UnTrigger();
+	for (unsigned int i = 0; i < m_dTaskCharacters.Length(); i++)
+	{
+		ICharacter* pCharacter = TAITools::FastCharacterCast(m_dTaskCharacters[i].GetPtr());
+		UnTriggerCharacter(pCharacter);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+void IAIHint::UnTriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106b1300
+{
+	if (pCharacter)
+	{
+		TAI* pAI = pCharacter->GetAI();
+		if (pAI->GetBrain()->Get_ScriptedHint() == GetID())
+		{
+			TAIWMFact fact;
+			fact.SetFactType(FACT_Task, 1.0f);
+			fact.SetTargetObject(GetID(), 1.0f);
+			pAI->GetWorkingMemory()->ClearWMFact(fact);
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool IAIHint::IsCombatHint() // FUNCTION: SHH 0x106b1770
 {
@@ -230,6 +1164,13 @@ bool IAIHint::IsCombatHint() // FUNCTION: SHH 0x106b1770
 	return false;
 }
 
+
+
+
+
+
+
+
 TAIHintDependency::TAIHintDependency() // FUNCTION: SHH 0x106b17b0
 {
 	SetTrait(HINTDEP_None);
@@ -240,51 +1181,53 @@ TAIHintDependency::~TAIHintDependency() // FUNCTION: SHH 0x106b1830
 	SetTrait(HINTDEP_None);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void TAIHintDependency::SetTrait(EAIHintDependencyType eTrait) // FUNCTION: SHH 0x106b1aa0
 {
-	switch (m_nTrait)
-	{
-	case HINTDEP_None:
-		m_pData = 0;
-		break;
-	case HINTDEP_PlaySequence:
-		TAIHintDependencyInfo_PlaySequence::Destructor(m_pData);
-		m_pData = 0;
-		break;
-	case HINTDEP_Pause:
-		TAIHintDependencyInfo_Pause::Destructor(m_pData);
-		m_pData = 0;
-		break;
-	case HINTDEP_Interact:
-		TAIHintDependencyInfo_Interact::Destructor(m_pData);
-		m_pData = 0;
-		break;
-	default:
-		m_pData = 0;
-		break;
-	}
-
+	switch (m_nTrait) {
+	case HINTDEP_None: m_pData = 0; break;
+	case HINTDEP_PlaySequence: TAIHintDependencyInfo_PlaySequence::Destructor(m_pData); m_pData = 0; break;
+	case HINTDEP_Pause: TAIHintDependencyInfo_Pause::Destructor(m_pData); m_pData = 0; break;
+	case HINTDEP_Interact: TAIHintDependencyInfo_Interact::Destructor(m_pData); m_pData = 0; break;
+	default: m_pData = 0; break; }
 	m_nTrait = eTrait;
-	switch (m_nTrait)
-	{
-	case HINTDEP_None:
-		m_pData = 0;
-		break;
-	case HINTDEP_PlaySequence:
-		m_pData = TAIHintDependencyInfo_PlaySequence::Constructor();
-		break;
-	case HINTDEP_Pause:
-		m_pData = TAIHintDependencyInfo_Pause::Constructor();
-		break;
-	case HINTDEP_Interact:
-		m_pData = TAIHintDependencyInfo_Interact::Constructor();
-		break;
-	default:
-		m_pData = 0;
-		break;
+	switch (m_nTrait) {
+	case HINTDEP_None: m_pData = 0; break;
+	case HINTDEP_PlaySequence: m_pData = TAIHintDependencyInfo_PlaySequence::Constructor(); break;
+	case HINTDEP_Pause: m_pData = TAIHintDependencyInfo_Pause::Constructor(); break;
+	case HINTDEP_Interact: m_pData = TAIHintDependencyInfo_Interact::Constructor(); break;
+	default: m_pData = 0; break;
 	}
 }
-
 void TAIHintDependency::UpdateProperties() // FUNCTION: SHH 0x106b1bf0
 {
 	if (GetData())
@@ -293,11 +1236,7 @@ void TAIHintDependency::UpdateProperties() // FUNCTION: SHH 0x106b1bf0
 	}
 }
 
-// GLOBAL: SHH 0x118e7778
-static const char* s_playModeValues[] = {
-	"Once",
-	"Until Notified By Script"
-};
+
 
 void TAIHintDependency::TAIHintDependencyInfo_PlaySequence::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b1c30 // The play-mode table's data relocation needs verification.
 {
@@ -305,10 +1244,33 @@ void TAIHintDependency::TAIHintDependencyInfo_PlaySequence::Prop_Serialize(TScri
 	pScriptDef->Prop_AddDrp("Play Mode", m_ePlayMode, 0, s_playModeValues, 2);
 }
 
+void TAIHintDependency::TAIHintDependencyInfo_Pause::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b1c80
+{
+	pScriptDef->Prop_AddFlt("Pause Time Min", m_fPauseTimeMin, 0, 0.0f, 1.0e38f)
+		->SetHelpText("Actual pause time will be random, but between these min and max values.");
+	pScriptDef->Prop_AddFlt("Pause Time Max", m_fPauseTimeMax, 0, 0.0f, 1.0e38f);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void TAIHintDependency::TAIHintDependencyInfo_PlaySequence::UpdateProperties() // FUNCTION: SHH 0x106b1e50
 {
 	m_seqController.Serialize();
 }
+
 
 void TAIHintDependency::TAIHintDependencyInfo_Interact::UpdateProperties() // FUNCTION: SHH 0x106b1e70
 {
@@ -321,6 +1283,62 @@ void TAIHintDependency::TAIHintDependencyInfo_Interact::UpdateProperties() // FU
 		}
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool TDriveVariables::VariableConditionsMet(TAI* pAI) // FUNCTION: SHH 0x106b2370
 {
@@ -336,27 +1354,65 @@ bool TDriveVariables::VariableConditionsMet(TAI* pAI) // FUNCTION: SHH 0x106b237
 	return true;
 }
 
-bool TDriveVariables::SatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106b2900
-{
-	if (pAI->GetBrain()->Get_AlphaDrive() > 0.0f && (m_fAlphaDelta < 0.0f || m_fAlphaInstant < pAI->GetBrain()->Get_AlphaDrive() || m_fAlphaChangeRate < 0.0f))
-		return true;
-	if (pAI->GetBrain()->Get_BetaDrive() > 0.0f && (m_fBetaDelta < 0.0f || m_fBetaInstant < pAI->GetBrain()->Get_BetaDrive() || m_fBetaChangeRate < 0.0f))
-		return true;
-	if (pAI->GetBrain()->Get_GammaDrive() > 0.0f && (m_fGammaDelta < 0.0f || m_fGammaInstant < pAI->GetBrain()->Get_GammaDrive() || m_fGammaChangeRate < 0.0f))
-		return true;
-	return false;
-}
 
-bool TDriveVariables::DisatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106b2ab0
-{
-	if (m_fAlphaDelta > 0.0f || m_fAlphaInstant > pAI->GetBrain()->Get_AlphaDrive() || m_fAlphaChangeRate > 0.0f)
-		return true;
-	if (m_fBetaDelta > 0.0f || m_fBetaInstant > pAI->GetBrain()->Get_BetaDrive() || m_fBetaChangeRate > 0.0f)
-		return true;
-	if (m_fGammaDelta > 0.0f || m_fGammaInstant > pAI->GetBrain()->Get_GammaDrive() || m_fGammaChangeRate > 0.0f)
-		return true;
-	return false;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void TDriveVariables::UpdateVariables_Tick(TAI* pAI, float fElapsed) // FUNCTION: SHH 0x106b27b0
 {
@@ -373,6 +1429,64 @@ void TDriveVariables::UpdateVariables_Tick(TAI* pAI, float fElapsed) // FUNCTION
 	pAI->GetBrain()->Set_BetaDrive(fBeta);
 	pAI->GetBrain()->Set_GammaDrive(fGamma);
 }
+
+
+
+
+
+
+
+
+
+
+
+bool TDriveVariables::SatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106b2900
+{
+	if (pAI->GetBrain()->Get_AlphaDrive() > 0.0f && (m_fAlphaDelta < 0.0f || m_fAlphaInstant < pAI->GetBrain()->Get_AlphaDrive() || m_fAlphaChangeRate < 0.0f))
+		return true;
+	if (pAI->GetBrain()->Get_BetaDrive() > 0.0f && (m_fBetaDelta < 0.0f || m_fBetaInstant < pAI->GetBrain()->Get_BetaDrive() || m_fBetaChangeRate < 0.0f))
+		return true;
+	if (pAI->GetBrain()->Get_GammaDrive() > 0.0f && (m_fGammaDelta < 0.0f || m_fGammaInstant < pAI->GetBrain()->Get_GammaDrive() || m_fGammaChangeRate < 0.0f))
+		return true;
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TDriveVariables::DisatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106b2ab0
+{
+	if (m_fAlphaDelta > 0.0f || m_fAlphaInstant > pAI->GetBrain()->Get_AlphaDrive() || m_fAlphaChangeRate > 0.0f)
+		return true;
+	if (m_fBetaDelta > 0.0f || m_fBetaInstant > pAI->GetBrain()->Get_BetaDrive() || m_fBetaChangeRate > 0.0f)
+		return true;
+	if (m_fGammaDelta > 0.0f || m_fGammaInstant > pAI->GetBrain()->Get_GammaDrive() || m_fGammaChangeRate > 0.0f)
+		return true;
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
 
 bool TDriveVariables::ShouldTick() // FUNCTION: SHH 0x106b2bc0
 {
@@ -579,832 +1693,3 @@ template void* TControllerItemInterface<TAIHintDependency::TAIHintDependencyInfo
 template void* TControllerItemInterface<TAIHintDependency::TAIHintDependencyInfo_Pause>::PropConstructor();
 // FUNCTION: SHH 0x106b5000 ?PropConstructor@?$TControllerItemInterface@UTAIHintDependencyInfo_Interact@TAIHintDependency@@@@SAPAXXZ
 template void* TControllerItemInterface<TAIHintDependency::TAIHintDependencyInfo_Interact>::PropConstructor();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TAIHintDependency::TAIHintDependencyInfo_Pause::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b1c80
-{
-	pScriptDef->Prop_AddFlt("Pause Time Min", m_fPauseTimeMin, 0, 0.0f, 1.0e38f)
-		->SetHelpText("Actual pause time will be random, but between these min and max values.");
-	pScriptDef->Prop_AddFlt("Pause Time Max", m_fPauseTimeMax, 0, 0.0f, 1.0e38f);
-}
