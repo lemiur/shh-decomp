@@ -3,6 +3,8 @@
 
 #include "../../Slayer/Standard/StdFileName.h"
 #include "../../Slayer/Standard/StdIDString.hpp"
+#include "../../Slayer/Standard/StdString.h"
+#include "../../Slayer/Standard/StdArchive.h"
 struct TArchive;
 struct TXMLPropertyFormatter;
 struct TGMMeshSpec {
@@ -35,6 +37,35 @@ struct TGMMeshSpec {
 	void XML_Serialize(TXMLPropertyFormatter& f); // gmmeshspec.h:66
 }; // sizeof 0x58
 
-TArchive& operator<<(TArchive& aArchive, TGMMeshSpec& aMeshSpec);
+// gmmeshspec.h:46
+inline bool TGMMeshSpec::operator==(const TGMMeshSpec& rhs) const // FUNCTION: SHH 0x1050b310
+{
+	return m_file.Compare(rhs.m_file, COMPARE_ALL) && m_baseMeshName == rhs.m_baseMeshName;
+}
+
+// gmmeshspec.h:84
+inline TArchive& operator<<(TArchive& aArchive, TGMMeshSpec& aMeshSpec) // FUNCTION: SHH 0x1031a950
+{
+	if (aArchive.IsReading())
+	{
+		TString fileName;
+		aArchive << fileName;
+		aMeshSpec.m_file.SetFile(fileName);
+		if (aArchive.version >= 0x42015)
+		{
+			TString pathName;
+			aArchive << pathName;
+			aMeshSpec.m_file.SetPath(pathName);
+		}
+	}
+	else
+	{
+		TString fileName(aMeshSpec.m_file.GetFile(REMOVE_EXT));
+		aArchive << fileName;
+		TString pathName(aMeshSpec.m_file.GetPath());
+		aArchive << pathName;
+	}
+	return aArchive;
+}
 
 #endif
