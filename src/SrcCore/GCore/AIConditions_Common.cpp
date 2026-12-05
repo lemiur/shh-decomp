@@ -2,9 +2,9 @@
 #include "GObjects/AI.h"
 #include "GObjects/GO.h"
 #include "StdAssert.h"
-
-
-
+#include "GObjects/ICharacter.h"
+#include "GObjects/CharacterInventory.h"
+#include "AITools.h"
 
 
 
@@ -49,21 +49,18 @@ float TAICondition_Util_RandPercent::Evaluate(TAI* pAI, TAIConditionControllerBa
 
 
 
-bool TAICondition_Inv_ItemInInventory::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // STUB: SHH 0x10628c30
-{
+bool TAICondition_Inv_ItemInInventory::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // FUNCTION: SHH 0x10628c30
+{ ASSERT(pAI);
 
-	return false; /* placeholder: TAI is not declared */
+	if (pCondition->m_dArguments.Length() > 0 && 0 >= 0)
+	{
+		if (pAI->m_pCharacter->Inventory()->FindByName(pCondition->m_dArguments[0].m_eArgumentType == AICONDITIONARGTYPE_String ? pCondition->m_dArguments[0].GetAsString().GetBufPtr() : ""))
+		{
+			return true;
+		}
+	}
 
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
+	return false;
 }
 
 
@@ -71,27 +68,28 @@ bool TAICondition_Inv_ItemInInventory::Evaluate(TAI* pAI, TAIConditionController
 
 
 
-bool TAICondition_Obj_CheckProximityToObject::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // STUB: SHH 0x10628d40
-{
-
-
-	return false; /* placeholder: TAI is not declared */
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
 
 
 
+bool TAICondition_Obj_CheckProximityToObject::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // FUNCTION: SHH 0x10628d40
+{ ASSERT(pAI);
 
+	if (!(pCondition->m_dArguments.Length() > 0 && 0 >= 0) || !(pCondition->m_dArguments.Length() > 1 && 1 >= 0))
+	{
+		return false;
+	}
 
+	IObject* pObject = pCondition->m_dArguments[0].m_eArgumentType == AICONDITIONARGTYPE_InstPtr ? pCondition->m_dArguments[0].GetAsInstPtr() : 0;
+	if (pObject)
+	{
+		float fDist = pCondition->m_dArguments[1].m_eArgumentType == AICONDITIONARGTYPE_Float ? pCondition->m_dArguments[1].GetAsFloat() : 0.0f;
+		if (TAITools::DistanceWithinThreshold(pAI, pObject->Mtx_GetPosition(), pAI->GetPosition(), fDist))
+		{
+			return true;
+		}
+	}
+
+	return false;
 }
 
 
@@ -99,20 +97,21 @@ bool TAICondition_Obj_CheckProximityToObject::Evaluate(TAI* pAI, TAIConditionCon
 
 
 
-float TAICondition_Obj_GetProximityToObject::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // STUB: SHH 0x10628e90
-{
-
-	return 0.0f; /* placeholder: TAI is not declared */
-
-	// statement
 
 
-	// statement
-	// statement
+float TAICondition_Obj_GetProximityToObject::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // FUNCTION: SHH 0x10628e90
+{ ASSERT(pAI);
 
-	// statement
+	if (!(pCondition->m_dArguments.Length() > 0 && 0 >= 0))
+	{
+		return 0.0f;
+	}
 
+	IObject* pObject = pCondition->m_dArguments[0].m_eArgumentType == AICONDITIONARGTYPE_InstPtr ? pCondition->m_dArguments[0].GetAsInstPtr() : 0;
+	if (pObject)
+	{
+		return (pAI->GetPosition() - pObject->Mtx_GetPosition()).Length();
+	}
 
-
-
+	return 0.0f;
 }
