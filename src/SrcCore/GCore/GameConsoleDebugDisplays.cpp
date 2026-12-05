@@ -9919,42 +9919,42 @@ TConsoleDebugDisplaySound::TSoundDebugListElement::TSoundDebugListElement(const 
 }
 
 
+void TConsoleDebugDisplaySound::TSoundDebugListElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // STUB: SHH 0x101880f0
+{
+	TArray<TString> dList;
+	GetList(dList);
+
+	TSoundDebugTextElement::Draw(bActive, vPosition, vTextExtents, nSkipLines, nMaxLines, nProcessedLines, vDrawExtents);
+
+
+	TVector2 vEntryPosition = vPosition;
+	vEntryPosition.x += vTextExtents.x * 3.0f;
+	for (int i = 0, nCount = dList.Length(); i < nCount; i++)
+	{
+		if (nSkipLines > 0)
+			nSkipLines--;
+		else if (nMaxLines > 0)
+		{
+			vEntryPosition.y += vTextExtents.y;
+			const TString& entry = dList[i];
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_pInstance->m_hDbgWnd, *entry, vEntryPosition, TColor(255, 160, 160, 160), DBGALIGN_LEFT);
 
 
 
+			TVector2 vEnd = vEntryPosition;
+			vEnd.y += vTextExtents.y;
+			vEnd.x += entry.Length() * vTextExtents.x;
+			if (vEnd.x > vDrawExtents.x)
+				vDrawExtents.x = vEnd.x;
+			if (vEnd.y > vDrawExtents.y)
+				vDrawExtents.y = vEnd.y;
 
+			nMaxLines--;
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		nProcessedLines++;
+	}
+}
 
 
 
@@ -11413,7 +11413,7 @@ void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
 
 
 // STUB: SHH 0x10187e10 ?Draw@TSoundDebugTextElement@TConsoleDebugDisplaySound@@UAEX_NABUTVector2@@1AAH22AAU3@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
-// STUB: SHH 0x101880f0 ?Draw@TSoundDebugListElement@TConsoleDebugDisplaySound@@UAEX_NABUTVector2@@1AAH22AAU3@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
+
 
 
 
