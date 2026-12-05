@@ -3342,6 +3342,9 @@ void TGame::RenderWatermark() // STUB: SHH 0x101ca1d0
 
 }
 
+void TGame::RenderVersion() // STUB: SHH 0x101ca4f0
+{
+	char version[256];
 
 
 
@@ -3350,44 +3353,41 @@ void TGame::RenderWatermark() // STUB: SHH 0x101ca1d0
 
 
 
+	sprintf(version, "[RELEASE] v%d.%d %s %s", IStandard->base.pIF->pStaticParams->version_major, IStandard->base.pIF->pStaticParams->version_minor, IStandard->base.pIF->pStaticParams->pVersion_SubString ? IStandard->base.pIF->pStaticParams->pVersion_SubString : "", IStandard->base.pIF->pStaticParams->pVersion_Name ? IStandard->base.pIF->pStaticParams->pVersion_Name : "(Unknown)");
 
 
+	TArray<TString> dList;
+	TGCoreInterface::GetGCoreInterface()->GetOnscreenDebugText(dList);
 
 
+	int nLines = dList.Length() + 1;
+	int displayWidth = (int)TRndFont::GetASCIIStringWidth(NULL, version, 0.5f);
+	int displayHeight = ((int)TRndFont::GetHeight(NULL, 0.5f) + 2) * nLines;
 
 
+	int LineSpacing = (int)TRndFont::GetHeight(NULL, 0.5f) + 2;
+
+	TRectangle SafeRect;
+	TRnd2DPrim::GetSafeRect(SafeRect, false);
+
+	int TextX = (int)(SafeRect.x + SafeRect.width - displayWidth);
+	int TextY = (int)(SafeRect.y + SafeRect.height - displayHeight);
 
 
+	TextX = (int)SafeRect.x;
 
+	TColor VersionColor(255, 255, 255, 255);
 
+	TRnd2DPrim::Rectangle(TRectangle((float)(TextX - 5), (float)(TextY - 5), (float)(displayWidth + 5), (float)(displayHeight + 5)), true, TColor(255, 0, 0, 0), true, 0.0f, false, -1);
 
+	for (int i = 0; i <= dList.Length(); i++)
+	{
+		const char* pLine = i == dList.Length() ? version : dList[i].GetBufPtr();
+		TVector2 vPos((float)TextX, (float)(i * LineSpacing + TextY));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TRndFont::DrawASCIIString(vPos.x, vPos.y, pLine, VersionColor, 0.5f, 0.5f, -1, -1);
+	}
+}
 
 void TGame::GetCameraWorldTransform(float elapsed) // STUB: SHH 0x101ca8e0 // Frame 0x20 vs 0x28: retail declines an inline TRndCameraBase::SetMatrix (rndcamera.hpp:8-13, lines our header gives to includes); SAME with it inline.
 {
