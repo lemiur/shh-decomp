@@ -33,25 +33,25 @@ private:
 	float m_fCurrentRatio;
 	float m_fRampRatio;
 };
+inline TOnOffCycle::TOnOffCycle()
+{
+	m_eState = STATE_OFF;
+	m_bRandomize = false;
+	m_fMinOnTime = 0.0f;
+	m_fMaxOnTime = 0.0f;
+	m_fMinOffTime = 0.0f;
+	m_fMaxOffTime = 0.0f;
+	m_fRemainingOffTime = 0.0f;
+	m_fRemainingONtime = 0.0f;
+	m_fTotalOnTime = 0.0f;
+	m_fCurrentRatio = 0.0f;
+	m_fRampRatio = 0.0f;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline bool TOnOffCycle::IsOn() { return m_eState == STATE_ON; }
+inline bool TOnOffCycle::IsOff() { return m_eState == STATE_OFF; }
+inline bool TOnOffCycle::IsRunning() { return m_fRemainingOffTime > 0.0; }
+inline float TOnOffCycle::RampRatio() const { return m_fRampRatio; }
 
 
 

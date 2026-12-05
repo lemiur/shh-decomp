@@ -12,6 +12,11 @@ struct TGTickParams;
 struct TMatrix4;
 struct TXMLPropertyFormatter;
 
+struct TWeaponAttachMsg {
+	IObject* m_pAttachTo; /* +0x000 */
+	TIDString m_idsAttachPntName; /* +0x004 */
+}; // sizeof 0x10
+
 struct TWeaponComponentAttach : public TWeaponComponentBase {
 	static const char* XML_GetName() { return "Attach"; }
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10440fd0

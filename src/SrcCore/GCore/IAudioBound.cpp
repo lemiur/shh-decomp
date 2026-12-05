@@ -1,9 +1,8 @@
 #include "IAudioBound.h"
 #include "GObjects/InstanceManager.h"
-
-
-
-
+#include "GObjects/TInstRenderData.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "StdDynArray.hpp"
 
 
 
@@ -30,14 +29,12 @@ void IAudioBound::SlayEd_Init() // FUNCTION: SHH 0x104b5230
 }
 
 
-// void IAudioBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x104b5250 // Needs the owning type declarations and the retail body.
-// {
-
-
-
-
-
-// }
+void IAudioBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104b5250
+{
+	dList.Add(new TInstRenderDataSprite("audio", 32.0f));
+	mBound.SlayEd_QueryDrawInfo(dList, 0);
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}
 
 
 void IAudioBound::Prop_Serialize() // FUNCTION: SHH 0x104b5380
@@ -57,23 +54,21 @@ IAudioBound::IAudioBound() // FUNCTION: SHH 0x104b53b0
 }
 
 
-// void IAudioBound::DisplayDebugInfo() // STUB: SHH 0x104b5450 // Needs the owning type declarations and the retail body.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void IAudioBound::DisplayDebugInfo() // FUNCTION: SHH 0x104b5450
+{
+	switch (mBound.m_type)
+	{
+	case TCollisionBound::CB_SPHERE:
+		TRnd3DPrim::Sphere(Mtx_GetWorld(), mBound.m_radius, g_colorGreen, 10, 10, true, false, -1);
+		break;
+	case TCollisionBound::CB_BOX:
+		TRnd3DPrim::Box(Mtx_GetWorld(), mBound.m_length, mBound.m_height, mBound.m_width, g_colorGreen, true, false, -1);
+		break;
+	case TCollisionBound::CB_CYLINDER:
+		TRnd3DPrim::Cylinder(Mtx_GetWorld(), mBound.m_radius, mBound.m_height, g_colorGreen, 10, 10, true, false, -1);
+		break;
+	}
+}
 
 // FUNCTION: SHH 0x104b5740 (no PDB evidence: ?SlayEd_IsLinkable@IAudioBound@@UBE_NXZ)
 

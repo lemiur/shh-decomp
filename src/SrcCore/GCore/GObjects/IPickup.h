@@ -156,7 +156,7 @@ struct IPickup : public IMesh /* +0x0 */ {
 	virtual bool Sleep_AttemptToSleep(); // override, ipickup.cpp:419
 	virtual bool AutoGhostForGiveController(); // vtbl slot 247, ipickup.cpp:2366
 	virtual int SpecialPickupCode() { return 0; } // vtbl slot 248, ipickup.h:210 // FUNCTION: SHH 0x10437700
-	void SetHandedness(int Handedness); // ipickup.h:212
+	void SetHandedness(int Handedness) { m_handedness = Handedness; } // ipickup.h:212
 	void SetHoldPosition(bool);
 	virtual int GetHand() const; // vtbl slot 249, ipickup.cpp:1142
 	virtual TMatrix4 UpdateHeldPosition(float elapsedTime, bool bApplyNewMatrix); // vtbl slot 250, ipickup.cpp:673

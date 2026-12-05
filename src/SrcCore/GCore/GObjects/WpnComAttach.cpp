@@ -1,6 +1,6 @@
 #include "WpnComAttach.h"
-
-
+#include "StdAssert.h"
+#include "../../GMesh/GMAttachment.h"
 
 
 
@@ -41,35 +41,35 @@ TWeaponComponentAttach::~TWeaponComponentAttach() // FUNCTION: SHH 0x1045ad30
 
 
 
-// bool TWeaponComponentAttach::BeginAction(const int actionToFulfill, void* actionData) // STUB: SHH 0x1045ad90 // Needs the retail control flow and member operations.
-// {
+bool TWeaponComponentAttach::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1045ad90
+{
+	if (actionToFulfill == WEAPON_ACTION_ATTACH)
+	{
+		TWeaponAttachMsg* pMsg = static_cast<TWeaponAttachMsg*>(actionData);
+		m_pAttachTo = pMsg->m_pAttachTo;
+		m_idsAttachPntName = pMsg->m_idsAttachPntName;
+		SetInUse(true);
+		UpdateHeldPosition();
+		GetOwner()->SetVelocity(TVector(0.0f, 0.0f, 0.0f));
+		GetOwner()->SetCollision(false, false, true, false);
+		return true;
+	}
+	else if (actionToFulfill == WEAPON_ACTION_UPDATEHOLD)
+	{
+		if (actionData)
+		{
+			TMatrix4* pMtx = static_cast<TMatrix4*>(actionData);
+			if (pMtx)
+			{
+				*pMtx = UpdateHeldPosition();
+			}
+		}
+		return true;
+	}
+	return true;
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
 
 
 bool TWeaponComponentAttach::EndAction(const int actionToFinish) // FUNCTION: SHH 0x1045aed0
@@ -144,38 +144,38 @@ void TWeaponComponentAttach::Tick(const TGTickParams& params) // FUNCTION: SHH 0
 
 }
 
-// TMatrix4 TWeaponComponentAttach::UpdateHeldPosition() // STUB: SHH 0x1045b050 // Needs the retail control flow and member operations.
-// {
+TMatrix4 TWeaponComponentAttach::UpdateHeldPosition() // FUNCTION: SHH 0x1045b050
+{
+	TMatrix4 tmAdjustedForAttachment(GetOwner()->Mtx_GetWorld());
+	IObject* pOwner = GetOwner()->Owner();
+	if (!pOwner)
+	{
+		GetOwner()->BeDropped();
+	}
+	if (m_pAttachTo)
+	{
+		TMatrix4 mtx(true);
+		const TGMAttachment* pAtt = m_pAttachTo->Attachment_Get(m_idsAttachPntName, false);
+
+
+		ASSERTMSG(pAtt, TErrorString("Unable to find attachment point %s on pickup to hold this object.", m_idsAttachPntName.ToCharPtr()));
+		if (pAtt)
+		{
+			mtx = pAtt->GetWorld();
+			GetOwner()->Mtx_SetWorld(mtx, true);
+			GetOwner()->SetVelocity(TVector(0.0f, 0.0f, 0.0f));
+			GetOwner()->SetCollision(false, false, true, false);
+		}
+		tmAdjustedForAttachment = mtx;
+	}
+	return tmAdjustedForAttachment;
+}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
 
 
 

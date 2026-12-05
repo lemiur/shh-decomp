@@ -496,4 +496,20 @@ inline const TRndSMData* TRndStaticRenderable::GetLightReceiverExclusionFlags() 
 inline const TRndSMData* TRndStaticRenderable::GetShadowCasterExclusionFlags() { return 0; } // FUNCTION: SHH 0x10fe9170
 
 inline void TRndRenderable::VisualHint_SetDisableBlendShapeFade(bool disable) { if (disable) AddStateFlag(0x40, 0); else RemoveStateFlag(0x40, 0); } // X360 rndrenderable.h:514
+
+inline void TRndRenderable::SetOpacityStateFlag(const float opacity, const unsigned int threadIndex)
+{
+	unsigned int invisibleFlag = (opacity < 0.01f) ? 2 : 0;
+	unsigned int transparentFlag = (opacity < 1.0) ? 1 : 0;
+	m_stateFlags[threadIndex] -= 3;
+	m_stateFlags[threadIndex] += transparentFlag | invisibleFlag | 0x200000;
+}
+
+#include "../VisualHints/RndVisualHint_Tint.h"
+inline void TRndRenderable::VisualHint_Tint(const float opacity, const TRGBA& tintCol, const TRGBA& addCol, const bool bApplyAsAmbient)
+{
+	const unsigned int threadIndex = 0;
+	SetOpacityStateFlag(opacity, threadIndex);
+	m_visualHints[threadIndex].Add(new TRndVisualHint_Tint(opacity, tintCol, addCol, bApplyAsAmbient));
+}
 #endif
