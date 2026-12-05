@@ -28,7 +28,7 @@ struct TTagList
 // GLOBAL: SHH 0x11a729c0
 TFeedbackEngine g_feedbackEngine;
 #include "StdIDString.hpp"
-
+#include "TGameFacialAnimation.h"
 
 
 
@@ -195,24 +195,24 @@ void TFeedbackEngine::GetColorStrings(TArray<TColorString>& dStrings, const int 
 
 
 
-// void TDialogueEngine::GatherSequences(TSequenceUsageTracker* pSequences) // STUB: SHH 0x10121910 // The retail body remains to reconstruct.
+void TDialogueEngine::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION: SHH 0x10121910
+{
+	// Every character in the world, and the player, may speak a line.
+	TArray<ICharacter*> dList;
+	TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dList), TProximity(), ICharacter::GetClassScriptDef(), true, (unsigned int)-1, true);
 
+	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (pCharacter)
+		dList.Add(pCharacter);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// Only lines with events can start sequences.
+	for (int i = 0; i < Lines.Length(); i++)
+	{
+		const TDialogueLine& line = Lines.At(i);
+		if (line.DialogueEvents.GetHead())
+			Lines.At(i).GatherSequences(pSequences, dList, *this);
+	}
+}
 
 
 
@@ -2983,7 +2983,22 @@ TPhonemeData* TDialogueEngine::GetPhonemeData(const char* name) // FUNCTION: SHH
 
 	return pData;
 }
-// TPhonemeData* TDialogueEngine::PlayPhonemeData(IObject* talker, const char* name, GSound* pSound) // STUB: SHH 0x1012d220 // The retail body remains to reconstruct.
+TPhonemeData* TDialogueEngine::PlayPhonemeData(IObject* talker, const char* name, GSound* pSound) // FUNCTION: SHH 0x1012d220
+{
+
+
+	TPhonemeData* pData = 0;
+	if (talker && name)
+	{
+
+		// A character plays the phonemes on its mesh's facial animation.
+		ICharacter* pCharacter = rtti_cast<ICharacter>(talker);
+		if (pCharacter && pCharacter->m_pMesh)
+		{
+			pData = GetPhonemeData(name);
+			if (pData)
+				pCharacter->GetFA().PlayPhonemeData(pData, pSound);
+		}
 
 
 
@@ -2999,40 +3014,25 @@ TPhonemeData* TDialogueEngine::GetPhonemeData(const char* name) // FUNCTION: SHH
 
 
 
+		else
+		{
+
+			// Any other animated mesh plays them directly.
+
+			IAnimatedMesh* pMesh = rtti_cast<IAnimatedMesh>(talker);
+			if (pMesh)
+			{
+				pData = GetPhonemeData(name);
+				if (pData)
+					pMesh->GetFA()->PlayPhonemeData(pData, pSound);
+			}
+		}
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pData;
+}
 
 
 
@@ -3094,64 +3094,64 @@ void TDialogueEngine::GetExpressionData(const char* name, unsigned char& eyebrow
 
 
 
-// const char* L_FindPhonemeMatch(TResource<TPackFile>& pPackFile, const char* pSpeakerName, int& index) // STUB: SHH 0x1012d530 // The retail body remains to reconstruct.
+const char* L_FindPhonemeMatch(TResource<TPackFile>& pPackFile, const char* pSpeakerName, int& index) // STUB: SHH 0x1012d530 // Retail reserves 20 more frame bytes (0x34 against 0x20); the extra space is not yet explained.
+{
+	if (pPackFile.IsPtrValid())
+	{
+		unsigned int numFiles = pPackFile->GetHeader()->m_count;
+		for (;;)
+		{
+			index++;
+			if (index >= numFiles)
+			{
+				index = -1;
+				break;
+			}
+			const char* pName = pPackFile->GetName(index);
+			if (StrNICmp(pSpeakerName, pName, 3) == 0)
+				return pName;
+		}
+	}
+	return 0;
+}
 
 
 
 
 
+void TDialogueEngine::DebugPlayPhonemeLine(ICharacter* pCharacter) // FUNCTION: SHH 0x1012d5f0
+{
+	// Alternate between the generic and the speaker's own phoneme packs, one line per call.
+	static bool bSearchingGen = true;
+	static int index1 = -1;
+	static int index2 = -1;
+	const char* pSpeakerName = *pCharacter->m_SpeakerTag;
+	if (pSpeakerName)
+	{
+		const char* pLine = 0;
+		for (unsigned int i = 0; i < 2; i++)
+		{
+			if (bSearchingGen)
+			{
+				pLine = L_FindPhonemeMatch(m_genericPhonemeData, pSpeakerName, index1);
+				if (index1 == -1)
+					bSearchingGen = false;
+			}
+			if (!bSearchingGen)
+			{
+				pLine = L_FindPhonemeMatch(m_specificPhonemeData, pSpeakerName, index2);
+				if (index2 == -1)
+					bSearchingGen = true;
+			}
+			if (pLine)
+			{
+				StartExplicitLine(pCharacter, TString(pLine));
+				break;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// void TDialogueEngine::DebugPlayPhonemeLine(ICharacter* pCharacter) // STUB: SHH 0x1012d5f0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
