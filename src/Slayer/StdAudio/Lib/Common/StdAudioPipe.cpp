@@ -215,7 +215,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreatePlugs() // FUNCTION: SHH 0x10c4
 
 }
 
-StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreateInputPlug() // STUB: SHH 0x10c495d0
+StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreateInputPlug() // FUNCTION: SHH 0x10c495d0
 { // The plug and group construction still differs in its exception frame.
 	if (!m_InputPlugs)
 	{

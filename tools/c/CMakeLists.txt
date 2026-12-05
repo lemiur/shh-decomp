@@ -72,6 +72,10 @@ if(SHHPDB_SOURCES AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/pdb_main.c")
     add_executable(report tools/report_main.c)
     target_compile_options(report PRIVATE ${SHH_C_FLAGS})
     target_link_libraries(report PRIVATE shhcore shhpdb dbghelp)
+    # triage: why functions differ; reads the debug PDB for the home files of inline functions.
+    add_executable(triage tools/triage_main.c)
+    target_compile_options(triage PRIVATE ${SHH_C_FLAGS})
+    target_link_libraries(triage PRIVATE shhcore shhpdb dbghelp)
     # harvest: template instances whose body matches elsewhere, instantiated in their objects' units.
     add_executable(harvest tools/harvest_main.c)
     target_compile_options(harvest PRIVATE ${SHH_C_FLAGS})

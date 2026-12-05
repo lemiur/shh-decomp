@@ -52,10 +52,10 @@ struct THavokSkeletonData
 	~THavokSkeletonData();
 	bool IsMapped() const { return m_mapped; }
 	int GetNumBones() const { return m_numBones; }
-	unsigned short GetMappedId(int) const;
+	unsigned short GetMappedId(int boneIndex) const { return m_mapIndices.At(boneIndex); }
 	const TString& GetModelName() const { return m_skeletonName; }
 	const hkaSkeleton* GetHKSkeleton() const;
-	const TMatrix4& GetBindPoseInverseTM(int) const;
+	const TMatrix4& GetBindPoseInverseTM(int boneIndex) const { return m_bindPoseInverseTMs.At(boneIndex); }
 	const char* GetBoneName(int) const;
 	int GetBoneParentIndex(int) const;
 	int* GetParentIndices() const;
@@ -235,6 +235,22 @@ void Init();
 void Shutdown();
 }
 
+enum TEulerRotationOrder
+{
+	kEulerRotationOrder_XYZ = 0,
+	kEulerRotationOrder_YZX = 1,
+	kEulerRotationOrder_ZXY = 2,
+	kEulerRotationOrder_XZY = 3,
+	kEulerRotationOrder_YXZ = 4,
+	kEulerRotationOrder_ZYX = 5,
+	kEulerRotationOrder_TOTAL = 6
+};
+
+namespace HavokAnimationAPI
+{
+void ExtractEulerFunc(TEulerRotationOrder eRotOrder, const TMatrix4& iM, TVector& E);
+}
+
 class hkaBoneAttachment;
 class hkaMeshBinding;
 struct hkInternalClassMember;
@@ -359,6 +375,18 @@ struct hkaDefaultChunkCacheCinfo
 	unsigned int m_numberOfCachePools;
 	hkArray<hkaChunkPoolCinfo> m_cachePools;
 	~hkaDefaultChunkCacheCinfo();
+};
+
+class hkaChunkCache : public hkReferencedObject
+{
+};
+
+class hkaDefaultChunkCache : public hkaChunkCache
+{
+};
+
+class hkaAnimatedSkeleton : public hkReferencedObject
+{
 };
 
 #endif

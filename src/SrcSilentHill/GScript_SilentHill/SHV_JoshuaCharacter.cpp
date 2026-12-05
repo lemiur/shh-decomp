@@ -3,7 +3,7 @@
 #include "SHV_JoshuaState_Idle.h"
 #include "SHV_JoshuaState_Nav.h"
 #include "AutoGenCharSeq.h"
-
+#include "../../Slayer/Standard/StdDynArray.hpp"
 // FUNCTION: SHH 0x10920390 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Joshua@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Joshua>::GetTypeInfo() const;
 // FUNCTION: SHH 0x109203c0 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_Joshua@@@scripting@@UBE_NUTTypeInfoPrim@@@Z
@@ -180,7 +180,7 @@ void char_script_Joshua::InitLocals() // FUNCTION: SHH 0x10920da0
 	Run_Anim_Speed_Max = 1.0f;
 }
 
-// STUB: SHH 0x10920e90 ??_Gchar_script_Joshua@@UAEPAXI@Z
+// FUNCTION: SHH 0x10920e90 ??_Gchar_script_Joshua@@UAEPAXI@Z
 
 void char_script_Joshua::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x1091fa00
 {

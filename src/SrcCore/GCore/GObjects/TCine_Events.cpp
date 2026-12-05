@@ -97,7 +97,7 @@ TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // STUB: SHH
 }
 
 
-TCine_EventPersistent::~TCine_EventPersistent() // FUNCTION: SHH 0x10796ff0
+inline TCine_EventPersistent::~TCine_EventPersistent() // FUNCTION: SHH 0x10796ff0
 {
 	ClearAndDelete(m_aDefaultCineEventArray);
 }
@@ -349,7 +349,7 @@ void TCine_Event::Init() // STUB: SHH 0x10777310 // The persistent-data initiali
 
 
 
-void TCine_Event::Deinit() // STUB: SHH 0x107773a0 // The retail persistent-data deinitialization reserves a larger frame.
+void TCine_Event::Deinit() // FUNCTION: SHH 0x107773a0
 {
 	TPersistentDataPrim::DebugLog("TPersistentData deinit", __FILE__, __LINE__);
 	TPersistentData<TCine_EventPersistent>::Deinit();
@@ -2292,7 +2292,7 @@ template THash<TCine_Event*>::THashNode* THash<TCine_Event*>::AllocNode();
 
 // STUB: SHH 0x10796da0 ?Init@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ // The shared persistent-data initializer uses a smaller frame and a different allocation temporary.
 template bool TPersistentData<TCine_EventPersistent>::Init();
-// STUB: SHH 0x10796f60 ?Deinit@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ // The shared persistent-data cleanup uses a smaller frame and a different deletion temporary.
+// FUNCTION: SHH 0x10796f60 ?Deinit@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ
 template bool TPersistentData<TCine_EventPersistent>::Deinit();
 
 // FUNCTION: SHH 0x1079da40 ??$?8U?$IInstancePtr@UIObject@@@@@@YA_NABU?$TArray@U?$IInstancePtr@UIObject@@@@@@0@Z

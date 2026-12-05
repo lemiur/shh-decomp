@@ -103,12 +103,15 @@ THashNodeMulti<T>* THashNodeMulti<T>::GetNextWithKey(unsigned int key)
 	return 0;
 }
 
-
-
 template <class T>
 THashMulti<T>::THashMulti()
-	: m_count(0), m_divisor(0), m_ppNodes(0), m_pfnAllocate(0), m_pfnDeallocate(0), m_bMemoryIsVolatile(false)
 {
+	m_pfnAllocate = 0;
+	m_pfnDeallocate = 0;
+	m_count = 0;
+	m_divisor = 0;
+	m_ppNodes = 0;
+	m_bMemoryIsVolatile = false;
 }
 
 template <class T>
@@ -117,9 +120,6 @@ THashMulti<T>::THashMulti(unsigned int divisor)
 {
 	SetDivisor(divisor);
 }
-
-
-
 
 
 
