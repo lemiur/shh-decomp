@@ -25,7 +25,7 @@
 #include "../TGameFacialAnimation.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
 
-
+static const double DEGREES_TO_RADIANS = 0.017453292f;
 
 
 
@@ -217,53 +217,53 @@ float scripting::TScriptCharacter::L_EnumToFacing(const int facing) // FUNCTION:
 
 
 
-// STUB: SHH 0x105a2aa0 ?L_Target_IsInRange@TScriptCharacter@scripting@@QAE_NABUTVector@@MMMMH@Z // The retail branch, member or helper accesses still need reconstruction.
+bool scripting::TScriptCharacter::L_Target_IsInRange(const TVector& targetPos, float distMin, float distMax, float vertMin, float vertMax, int targetable) // FUNCTION: SHH 0x105a2aa0
+{
+
+
+	TVector diff = targetPos - m_owner->Mtx_GetPosition();
+	float yDist = diff.y;
+
+	diff.y = 0.0f;
+	float xzDistSq = diff.LengthSquared();
 
 
 
+	if (vertMin <= yDist && vertMax >= yDist)
+	{
+		float minRangeSq = distMin * distMin;
+		float maxRangeSq = distMax * distMax;
+
+		if (xzDistSq < minRangeSq && !(targetable & 0x40000000))
+			return false;
+
+		if (xzDistSq > maxRangeSq && !(targetable & 0x80000000))
+			return false;
+
+		return true;
+	}
+
+	return false;
+}
+
+bool scripting::TScriptCharacter::L_Target_IsOnGround(const TGTargetProspect* pProspect) // FUNCTION: SHH 0x105a2b90
+{
 
 
+	ASSERT(pProspect != NULL);
 
+	if (pProspect->type == GTARGETTYPE_CHARACTER)
+	{
+		ICharacter* pCharacter = static_cast<ICharacter*>(TGO::GetObject(pProspect->id, false));
 
+		if (pCharacter)
+		{
+			return pCharacter->pState->IsCurCategory(_sqcat_knockdown, _sqcat_knockedfacedown);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105a2b90 ?L_Target_IsOnGround@TScriptCharacter@scripting@@QAE_NPBUTGTargetProspect@@@Z // The retail branch, member or helper accesses still need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 bool scripting::TScriptCharacter::L_Target_IsInRange(const TVector& targetPos, float angleCenter, float angleRange, float distance, bool useHeadDirection) // FUNCTION: SHH 0x105a2c50
 {
@@ -1046,38 +1046,38 @@ bool scripting::TScriptCharacter::Target_CurSequence_IsCategories(const TBitFiel
 	{
 		target = rtti_cast<ICharacter>(TGO::GetObject(optionalID, false));
 	}
+
 	return DoCategoryCheck(target, categories, slot);
-
-
-
-// STUB: SHH 0x105a58f0 ?DoCategoryCheck@TScriptCharacter@scripting@@QAE_NPAUICharacter@@ABU?$TBitField@$0GA@@@H@Z // The retail branch, member or helper accesses still need reconstruction.
-
-
-
-
-
 }
 
+bool scripting::TScriptCharacter::DoCategoryCheck(ICharacter* pTarget, const TBitField<96>& categories, int slot) // FUNCTION: SHH 0x105a58f0
+{
+	if (!pTarget)
+		return false;
+
+	if (slot < 0)
+	{
+
+		for (int i = 0; i < MaxSequences; ++i)
+		{
+			if (pTarget->m_script->m_sequences[i] && pTarget->m_script->m_scriptData->pState->IsCategory(pTarget->m_script->m_sequences[i], categories))
+				return true;
+		}
+		return false;
+	}
+	else
+	{
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERT(slot >= 0);
+		ASSERT(slot < MaxSequences);
+		if (pTarget->m_script->m_sequences[slot] && pTarget->m_script->m_scriptData->pState->IsCategory(pTarget->m_script->m_sequences[slot], categories))
+			return true;
+	}
+	return false;
+}
 
 bool scripting::TScriptCharacter::Target_CurSequence_IsSeqIndex(short seqIndex, int optionalID) // FUNCTION: SHH 0x105a5a30
 {
@@ -1119,28 +1119,28 @@ bool scripting::TScriptCharacter::Target_CurSequence_Named(const char* name, int
 	return false;
 }
 
-// STUB: SHH 0x105a5b90 ?SetOrUnsetCatOverride@TScriptCharacter@scripting@@AAEX_NHABU?$TBitField@$0GA@@@H@Z // The retail branch, member or helper accesses still need reconstruction.
+void scripting::TScriptCharacter::SetOrUnsetCatOverride(bool shouldSet, int targetID, const TBitField<96>& categories, int slot) // FUNCTION: SHH 0x105a5b90
+{
+	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(targetID, false));
+
+	if (!pTarget)
+	{
+		return;
+	}
+
+	if (slot < 0) slot = 0;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (shouldSet)
+	{
+		pTarget->m_script->m_scriptData->pState->AddCatOverrideToSeq(pTarget->m_script->m_sequences[slot], categories);
+	}
+	else
+	{
+		pTarget->m_script->m_scriptData->pState->RemoveCatOverrideFromSeq(pTarget->m_script->m_sequences[slot], categories);
+	}
+	pTarget->UpdateLayerRule();
+}
 
 void scripting::TScriptCharacter::Target_CurSequence_SetCategory(unsigned int category, bool bAdd, int optionalID, int slot) // FUNCTION: SHH 0x105a5ca0 // Verify the category temporary and virtual target lookup.
 {
@@ -1256,18 +1256,18 @@ bool scripting::TScriptCharacter::Target_CurState(const char* name) // FUNCTION:
 }
 
 
-// STUB: SHH 0x105a6280 ?Rotate_TowardsFacing@TScriptCharacter@scripting@@QAEXABUTVector@@M_N1@Z // The retail branch, member or helper accesses still need reconstruction.
+void scripting::TScriptCharacter::Rotate_TowardsFacing(const TVector& facing, float speed, bool forceLeftTurn, bool forceRightTurn) // STUB: SHH 0x105a6280 // Open: every instruction agrees; retail reserves 20 more frame bytes for MValidFloat as a declined inline (StdMathTrig.h only declares it; an inline probe gives 12 of the 20).
+{
 
 
 
 
-
-
-
-
-
-
-
+	ASSERT(MValidFloat(speed));
+	m_scriptData->nav.vScriptDir = facing;
+	m_scriptData->nav.fScriptOffset = 0.0f;
+	m_scriptData->nav.fScriptSpeed = speed * DEGREES_TO_RADIANS;
+	m_scriptData->nav.iScriptDir = forceLeftTurn ? -1 : (forceRightTurn ? 1 : 0);
+}
 
 
 // STUB: SHH 0x105a6360 ?Rotate_FaceTarget@TScriptCharacter@scripting@@QAE_NHMHM@Z // The retail branch, member or helper accesses still need reconstruction.
@@ -1492,7 +1492,6 @@ TVector scripting::TScriptCharacter::ConvertAngleToFacing(float angle) // FUNCTI
 	return TVector(MCos(angle), 0.0f, MSin(angle));
 }
 
-// STUB: SHH 0x105a71a0 ?Target_Set@TScriptCharacter@scripting@@QAEXH@Z // The retail branch, member or helper accesses still need reconstruction.
 
 
 
@@ -1508,13 +1507,14 @@ TVector scripting::TScriptCharacter::ConvertAngleToFacing(float angle) // FUNCTI
 
 
 
-
-
+void scripting::TScriptCharacter::Target_Set(int target) // FUNCTION: SHH 0x105a71a0
+{
+	ASSERTMSG(0, "Deprecated! See Graeme.");
+}
 int scripting::TScriptCharacter::Target_GetID() // FUNCTION: SHH 0x105a7240 // Pending comparison with the retail body.
 {
 	return m_scriptData->m_pTargetFinder->GetTarget();
 }
-
 
 // STUB: SHH 0x105a7260 ?ForceTarget_Enemy@TScriptCharacter@scripting@@QAE_NXZ // The retail branch, member or helper accesses still need reconstruction.
 
@@ -1554,7 +1554,6 @@ int scripting::TScriptCharacter::Target_GetID() // FUNCTION: SHH 0x105a7240 // P
 
 
 
-// STUB: SHH 0x105a7540 ?AcquireTarget@TScriptCharacter@scripting@@QAEHMMH_NHM0@Z // The retail branch, member or helper accesses still need reconstruction.
 
 
 
@@ -1637,12 +1636,13 @@ int scripting::TScriptCharacter::Target_GetID() // FUNCTION: SHH 0x105a7240 // P
 
 
 
+int scripting::TScriptCharacter::AcquireTarget(float distance, float angle, int direction, bool UseHeadDirection, int ignoreID, float verticalDist, bool includeFriendlyTargets) // FUNCTION: SHH 0x105a7540
+{
+	ASSERTMSG(0, "Deprecated. See Graeme");
 
+	return 0;
 
-
-
-
-
+}
 
 
 
@@ -1807,7 +1807,7 @@ void scripting::TScriptCharacter::UpdateCharacters() // FUNCTION: SHH 0x105a7a40
 
 
 
-// STUB: SHH 0x105a7a60 ?Target_FindCharacterProspects@TScriptCharacter@scripting@@QAE_NXZ // The transition and target-selection logic still needs reconstruction.
+// STUB: SHH 0x105a7a60 ?Target_FindCharacterProspects@TScriptCharacter@scripting@@QAE_NXZ // Open: retail sorts m_dCharacters through a public inline TTargetFinder template whose this-temp sits at ebp-0x7c (a wrapper calling SortProspects(m_dCharacters, sorter) matches every byte); the X360 debug PDB has no such wrapper, so its name is unknown.
 
 
 
@@ -2112,29 +2112,29 @@ void scripting::TScriptCharacter::Target_SetTarget(int id) // FUNCTION: SHH 0x10
 
 
 
+bool scripting::TScriptCharacter::TargetInFOV(float angleRange, int facing, bool bUseHeadAlignment, int iOptionalTargetID) // FUNCTION: SHH 0x105a8590
+{
 
 
+	float angleCenter = facing ? L_EnumToFacing(facing) : 0.0f;
+
+	IObject* pObject = 0;
+	if (iOptionalTargetID == -1)
+		pObject = TGO::GetObject(m_scriptData->m_pTargetFinder->GetTarget(), false);
+	else
+		pObject = TGO::GetObject(iOptionalTargetID, false);
+
+	ICharacter* pEnemy = m_owner->GetAI()->Enemy();
+	if (m_owner->AI() && pEnemy)
+
+		pObject = m_owner->GetAI()->Enemy();
 
 
+	if (!pObject)
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return m_owner->ObjectInFOV(pObject, angleCenter, angleRange, bUseHeadAlignment);
+}
 
 bool scripting::TScriptCharacter::InTargetFOV(float angleRange, int facing, bool bUseHeadAlignment) // FUNCTION: SHH 0x105a8690
 {
@@ -2279,86 +2279,86 @@ bool scripting::TScriptCharacter::MoveSafe(float x, float z, bool bCheckGround) 
 	return m_owner->GetAI()->IsMoveSafe(target, bCheckGround, 8.0f);
 }
 
-// STUB: SHH 0x105a8e20 ?Target_Dir@TScriptCharacter@scripting@@QAE?AUTVector@@H@Z // The retail branch, member or helper accesses still need reconstruction.
+TVector scripting::TScriptCharacter::Target_Dir(int optionalTarget) // FUNCTION: SHH 0x105a8e20
+{
 
 
+	int targetID = optionalTarget ? optionalTarget : m_scriptData->m_pTargetFinder->GetTarget();
 
+	IObject* pTarget = TGO::GetObject(targetID, false);
 
+	if (!pTarget && m_scriptData->pState->pLocals->stalkTarget)
+		pTarget = TGO::GetObject(m_scriptData->pState->pLocals->stalkTarget, false);
 
+	if (!pTarget)
+		return TVector(0.0f, 0.0f, 0.0f);
 
+	TVector delta = pTarget->Mtx_GetPosition() - m_owner->Mtx_GetPosition();
+	delta.y = 0.0f;
 
+	return delta.Normal();
+}
 
+TVector scripting::TScriptCharacter::Target_DirLocal(int optionalTarget) // FUNCTION: SHH 0x105a8f40
+{
 
 
+	int targetID = optionalTarget ? optionalTarget : m_scriptData->m_pTargetFinder->GetTarget();
 
+	IObject* pTarget = TGO::GetObject(targetID, false);
 
+	if (!pTarget && m_scriptData->pState->pLocals->stalkTarget)
+		pTarget = TGO::GetObject(m_scriptData->pState->pLocals->stalkTarget, false);
 
+	if (!pTarget)
+		return TVector(0.0f, 0.0f, 0.0f);
 
+	TVector delta = pTarget->Mtx_GetPosition() - m_owner->Mtx_GetPosition();
+	delta.y = 0.0f;
+	delta.Normalize();
 
+	TMatrix3 mCharMat = *m_owner->Mtx_GetWorld().Get_Matrix3();
+	TMatrix3 mCharMatInv;
+	Matrix3Inverse(&mCharMatInv, &mCharMat);
 
+	TVector deltaLocal;
+	Matrix3Transform(&deltaLocal, &mCharMatInv, &delta);
 
+	return deltaLocal;
+}
 
+bool scripting::TScriptCharacter::Target_Behind(float angleRange, int optionalTarget) // STUB: SHH 0x105a9160 // Open: retail computes the MCos argument (angleRange * 0.5 * DEGREES_TO_RADIANS) on the x87 stack, ours in SSE2 (0.5L does not change it); everything else agrees.
+{
 
-// STUB: SHH 0x105a8f40 ?Target_DirLocal@TScriptCharacter@scripting@@QAE?AUTVector@@H@Z // The retail branch, member or helper accesses still need reconstruction.
 
+	int targetID = optionalTarget ? optionalTarget : m_scriptData->m_pTargetFinder->GetTarget();
 
+	IObject* pTarget = TGO::GetObject(targetID, false);
 
+	if (!pTarget && m_scriptData->pState->pLocals->stalkTarget)
+		pTarget = TGO::GetObject(m_scriptData->pState->pLocals->stalkTarget, false);
 
+	if (pTarget)
+	{
+		TVector facing = m_owner->Mtx_GetWorld().rz;
+		TVector delta = pTarget->Mtx_GetPosition() - m_owner->Mtx_GetPosition();
 
+		facing.y = 0.0f;
+		facing.Normalize();
+		delta.y = 0.0f;
+		delta.Normalize();
 
+		float angle = MCos(angleRange * 0.5 * DEGREES_TO_RADIANS);
 
+		if ((facing ^ delta) <= -angle)
+		{
+			return true;
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105a9160 ?Target_Behind@TScriptCharacter@scripting@@QAE_NMH@Z // The retail branch, member or helper accesses still need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 // STUB: SHH 0x105a92e0 ?Target_Angle@TScriptCharacter@scripting@@QAEMH@Z // The retail branch, member or helper accesses still need reconstruction.
 
@@ -2854,34 +2854,34 @@ bool scripting::TScriptCharacter::AI_Trans(bool inputCondition, short seqIndex, 
 
 
 
-// STUB: SHH 0x105abaf0 ?Anim_Translate@TScriptCharacter@scripting@@QAE_N_N00@Z // The retail branch, member or helper accesses still need reconstruction.
+bool scripting::TScriptCharacter::Anim_Translate(bool enabled, bool yOnly, bool RotationOnly) // FUNCTION: SHH 0x105abaf0
+{
 
 
+	if (RotationOnly)
+	{
+		if (enabled)
+			m_scriptData->flags |= 0x10;
+		else
+			m_scriptData->flags &= ~0x10;
 
+		return (m_scriptData->flags & 0x10) == 0x10;
+	}
 
+	bool ret = (m_scriptData->flags & 8) != 0;
 
+	if (enabled)
+		m_scriptData->flags |= 8;
+	else
+		m_scriptData->flags &= ~8;
 
+	if (yOnly)
+		m_scriptData->flags |= 4;
+	else
+		m_scriptData->flags &= ~4;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return ret;
+}
 
 void scripting::TScriptCharacter::Setup1AnimAnd1AdditiveBlend(float additiveweight) // FUNCTION: SHH 0x105abbe0
 {
@@ -2894,7 +2894,25 @@ void scripting::TScriptCharacter::Setup2AnimBlend(float ratio) // FUNCTION: SHH 
 }
 
 
-// STUB: SHH 0x105abc20 ?Setup2PoseBlend@TScriptCharacter@scripting@@QAEMABUTVector@@AAMMMUTIDString@@M@Z // The animation slot and camera state accesses still need reconstruction.
+float scripting::TScriptCharacter::Setup2PoseBlend(const TVector& targetLoc, float& lastAimY, float maxChange, float yRange, TIDString boneID, float weight) // FUNCTION: SHH 0x105abc20
+{
+	float xResult, yResult;
+	Test5AnimBlend(targetLoc, 0.0f, yRange, boneID, 0.0f, &xResult, &yResult);
+
+	float change = yResult - lastAimY;
+	if (MAbs(change) > maxChange)
+	{
+		if (change > 0)
+			change = maxChange;
+		else
+			change = -maxChange;
+		yResult = lastAimY + change;
+	}
+	lastAimY = yResult;
+
+	TStyle::SetParams2Pose(yResult);
+	return yResult;
+}
 
 
 
@@ -2914,43 +2932,25 @@ void scripting::TScriptCharacter::Setup2AnimBlend(float ratio) // FUNCTION: SHH 
 
 
 
+float scripting::TScriptCharacter::Setup2PoseBlend(const TVector& targetLoc, float& lastAimY, float maxChange, float yRange, const TVector& sourceLoc, float weight) // FUNCTION: SHH 0x105abd70
+{
+	float xResult, yResult;
+	Test5AnimBlend(targetLoc, 0.0f, yRange, sourceLoc, 0.0f, &xResult, &yResult);
 
+	float change = yResult - lastAimY;
+	if (MAbs(change) > maxChange)
+	{
+		if (change > 0)
+			change = maxChange;
+		else
+			change = -maxChange;
+		yResult = lastAimY + change;
+	}
+	lastAimY = yResult;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105abd70 ?Setup2PoseBlend@TScriptCharacter@scripting@@QAEMABUTVector@@AAMMM0M@Z // The animation slot and camera state accesses still need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TStyle::SetParams2Pose(yResult);
+	return yResult;
+}
 
 
 
@@ -3235,45 +3235,45 @@ void scripting::TScriptCharacter::Setup5AnimRatio(float x, float y) // FUNCTION:
 {
 	TStyle::SetParams5Anim(x, y);
 }
-// STUB: SHH 0x105acae0 ?UpdateBlendRatio@TScriptCharacter@scripting@@QAEXHM@Z // The animation slot and camera state accesses still need reconstruction.
+
+void scripting::TScriptCharacter::UpdateBlendRatio(int slot, float weight) // FUNCTION: SHH 0x105acae0
+{
+
+	if (slot >= m_owner->m_pMesh->GetNumSlots() || !m_sequences[slot])
+		return;
+
+	TAnimPlayState* playstate = &m_owner->m_pMesh->GetSlotState(slot).GetPlayState();
+
+	TStyle* remappedanim = GetRemappedSequence(m_sequences[slot]->GetSeqIndex());
+
+	if (remappedanim)
+		remappedanim->UpdateWeight(playstate, weight);
+	else
+		m_sequences[slot]->GetStyleData()->UpdateWeight(playstate, weight);
+}
 
 
 
 
 
+void scripting::TScriptCharacter::UpdateGrappleTargetBlendRatio(int slot, float weight) // FUNCTION: SHH 0x105acbc0
+{
+	ASSERT(!ScriptFunc_GetStreamMode());
+
+	ICharacter* pTarget = 0;
 
 
 
 
+	pTarget = m_scriptData->m_grappleManager->GetPartner(0);
 
+	if (!pTarget)
+		pTarget = rtti_cast<ICharacter>(TGO::GetObject(m_scriptData->m_pTargetFinder->GetTarget(), false));
 
+	ASSERT((pTarget != NULL) && !pTarget->Disabled());
 
-
-
-
-
-
-// STUB: SHH 0x105acbc0 ?UpdateGrappleTargetBlendRatio@TScriptCharacter@scripting@@QAEXHM@Z // The animation slot and camera state accesses still need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pTarget->m_script->UpdateBlendRatio(slot, weight);
+}
 void scripting::TScriptCharacter::GetPositionOfTarget(int id, TVector* vec) // FUNCTION: SHH 0x105accb0
 {
 	if (IObject* o = TGO::GetObject(id, false))
@@ -3394,7 +3394,7 @@ void scripting::TScriptCharacter::LayerRule(int layerID, const char* pAnimName, 
 
 
 
-const TVector& scripting::TScriptCharacter::GetBonePos(TIDString boneID) // STUB: SHH 0x105ad1b0 // Open: after GetBoneIndex retail starts the next statement in ecx, ours in eax; same instructions otherwise.
+const TVector& scripting::TScriptCharacter::GetBonePos(TIDString boneID) // STUB: SHH 0x105ad1b0 // Open: retail consumes GetBoneIndex's bool as a condition whose body emits nothing (an empty if reproduces every byte, R17); the real body is unknown.
 {
 
 
@@ -3432,22 +3432,22 @@ const TVector& scripting::TScriptCharacter::GetBonePos(TIDString boneID) // STUB
 
 
 
-// STUB: SHH 0x105ad3a0 ?GetBoneMat@TScriptCharacter@scripting@@QAE?AUTMatrix4@@UTIDString@@@Z // The retail branch, member or helper accesses still need reconstruction.
+TMatrix4 scripting::TScriptCharacter::GetBoneMat(TIDString boneID) // STUB: SHH 0x105ad3a0 // Open: retail consumes GetBoneIndex's bool as a condition whose body emits nothing (an empty if reproduces every byte, R17); the real body is unknown.
+{
+
+
+	short blendPivotIndex = 0;
+
+	m_owner->GetBoneIndex(boneID, blendPivotIndex);
+
+	TMatrix4 aimBone;
 
 
 
+	TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_owner->m_pMesh->GetSkelInst(), blendPivotIndex, aimBone);
 
-
-
-
-
-
-
-
-
-
-
-
+	return aimBone;
+}
 
 TVector scripting::TScriptCharacter::GetOffsetWorldPos(float xOffset, float yOffset, float zOffset) // FUNCTION: SHH 0x105ad450
 {
@@ -3461,17 +3461,17 @@ TVector scripting::TScriptCharacter::GetOffsetWorldPos(float xOffset, float yOff
 	return vOffsetWorldLoc;
 }
 
-// STUB: SHH 0x105ad4e0 ?GetOffsetBonePos@TScriptCharacter@scripting@@QAE?AUTVector@@UTIDString@@MMM@Z // The retail branch, member or helper accesses still need reconstruction.
+TVector scripting::TScriptCharacter::GetOffsetBonePos(TIDString boneID, float xOffset, float yOffset, float zOffset) // FUNCTION: SHH 0x105ad4e0
+{
 
 
+	TMatrix4 mBoneMat = GetBoneMat(boneID);
+	TVector vOffset(xOffset, yOffset, zOffset);
+	TVector vOffsetBoneLoc;
+	Matrix4TransformList(&vOffsetBoneLoc, &mBoneMat, &vOffset, 1, sizeof(TVector));
 
-
-
-
-
-
-
-
+	return vOffsetBoneLoc;
+}
 
 void scripting::TScriptCharacter::AddHomingBone(TIDString boneID) // FUNCTION: SHH 0x105ad5c0
 {
@@ -3532,14 +3532,14 @@ void scripting::TScriptCharacter::RegisterBoneGroup(int slot, const char* boneGr
 
 
 
-// STUB: SHH 0x105ad980 ?IsLayeredSequencePlaying@TScriptCharacter@scripting@@QAE_NH_NF@Z // The retail branch, member or helper accesses still need reconstruction.
+bool scripting::TScriptCharacter::IsLayeredSequencePlaying(int slot, bool bIgnoreTweeningOut, short optionalSequenceMatchIndex) // FUNCTION: SHH 0x105ad980
+{
 
 
-
-
-
-
-
+	if (optionalSequenceMatchIndex < 0)
+		return m_sequences[slot] && (!bIgnoreTweeningOut || !m_frameManagers[slot].IsTweeningOut());
+	return m_sequences[slot] == GetSeqPtr(optionalSequenceMatchIndex) && (!bIgnoreTweeningOut || !m_frameManagers[slot].IsTweeningOut());
+}
 
 bool scripting::TScriptCharacter::IsLayeredSeqPtrPlaying(int slot, bool bIgnoreTweeningOut, scripting::TSequence* seqPtrMatchIndex) // FUNCTION: SHH 0x105ada90
 {
@@ -3638,20 +3638,20 @@ int scripting::TScriptCharacter::AnimCam_Play(const TAnimatedCameraPotentialPath
 	return static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->Play(pathSet);
 }
 
-// STUB: SHH 0x105ade00 ?AnimCam_PlayLast@TScriptCharacter@scripting@@QAEHXZ // The animation slot and camera state accesses still need reconstruction.
+int scripting::TScriptCharacter::AnimCam_PlayLast() // FUNCTION: SHH 0x105ade00
+{
+
+
+	if (TInGameSequenceEditor::Instance()->CharacterSelected() && TInGameSequenceEditor::Instance()->GetSelectedCharacterScriptCharacter() == this)
+
+		return 0;
 
 
 
-
-
-
-
-
-
-
-
-
-
+	TAnimatedCameraPotentialPathSet lastPath = static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->GetLastPathSet();
+	lastPath.SetRelativeToCharacterID(m_owner->GetID());
+	return static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->PlayLast();
+}
 
 void scripting::TScriptCharacter::AnimCam_Stop() // FUNCTION: SHH 0x105adf20
 {
@@ -3726,33 +3726,33 @@ int scripting::TScriptCharacter::AnimCam_WhichPathWouldYouPlayNow(TAnimatedCamer
 	return static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->Choose(pathSet);
 }
 
-// STUB: SHH 0x105ae8a0 ?AnimCam_PlayPath@TScriptCharacter@scripting@@QAEHHHMM_NW4TINTERPTYPE@@@Z // The animation slot and camera state accesses still need reconstruction.
+int scripting::TScriptCharacter::AnimCam_PlayPath(int animCamHandle, int path, float blendInSecs, float blendOutSecs, bool bMoveWhileTweening, TINTERPTYPE interpType) // FUNCTION: SHH 0x105ae8a0
+{
 
 
+	if (TInGameSequenceEditor::Instance()->CharacterSelected() && TInGameSequenceEditor::Instance()->GetSelectedCharacterScriptCharacter() == this)
+
+		return 0;
 
 
+	TAnimatedCameraPotentialPathSet pathSet(animCamHandle);
+	pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(1, path, blendInSecs, blendOutSecs, bMoveWhileTweening, interpType));
+	return AnimCam_Play(pathSet);
+}
+
+int scripting::TScriptCharacter::AnimCam_PlayBestPathBasedOnQuadrant(int animCamHandle, float blendInSecs, float blendOutSecs, bool bMoveWhileTweening, TINTERPTYPE interpType) // FUNCTION: SHH 0x105ae9e0
+{
 
 
+	if (TInGameSequenceEditor::Instance()->CharacterSelected() && TInGameSequenceEditor::Instance()->GetSelectedCharacterScriptCharacter() == this)
+
+		return 0;
 
 
-
-
-
-
-
-// STUB: SHH 0x105ae9e0 ?AnimCam_PlayBestPathBasedOnQuadrant@TScriptCharacter@scripting@@QAEHHMM_NW4TINTERPTYPE@@@Z // The animation slot and camera state accesses still need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
+	TAnimatedCameraPotentialPathSet pathSet(animCamHandle);
+	AnimCam_FillInPathSetBasedOnQuadrant(pathSet, blendInSecs, blendOutSecs, bMoveWhileTweening, interpType);
+	return AnimCam_Play(pathSet);
+}
 
 bool scripting::TScriptCharacter::AnimCam_IsLockedToCharAnimTimeScale() // FUNCTION: SHH 0x105aead0
 {
@@ -3870,7 +3870,7 @@ template void TTargetFinder::SortProspects<TSortProspectsDefault>(TArray<TGTarge
 // FUNCTION: SHH 0x105b5a20 ??$_Adjust_heap@PAUTGTargetProspect@@HU1@UTSortProspectsDefault@@@std@@YAXPAUTGTargetProspect@@HHU1@UTSortProspectsDefault@@@Z // Verify the comparator and VC8 sort expansion.
 // FUNCTION: SHH 0x105b5bc0 ??$_Push_heap@PAUTGTargetProspect@@HU1@UTSortProspectsDefault@@@std@@YAXPAUTGTargetProspect@@HHU1@UTSortProspectsDefault@@@Z // Verify the comparator and VC8 sort expansion.
 
-// STUB: SHH 0x105a8590 ?TargetInFOV@TScriptCharacter@scripting@@QAE_NMH_NH@Z // The retail branch, member or helper accesses still need reconstruction.
+
 // STUB: SHH 0x105a8a70 ?Target_DistanceSquared@TScriptCharacter@scripting@@QAEMHMMM@Z // The retail branch, member or helper accesses still need reconstruction.
 // STUB: SHH 0x105ac380 ?Setup5AnimBlendLookDir@TScriptCharacter@scripting@@QAEMABUTVector@@AAM1MMMMMM@Z // The animation slot and camera state accesses still need reconstruction.
 // STUB: SHH 0x105ac550 ?Test5AnimBlend@TScriptCharacter@scripting@@QAEMABUTVector@@MMUTIDString@@MPAM2@Z // The animation slot and camera state accesses still need reconstruction.

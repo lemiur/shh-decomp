@@ -135,7 +135,7 @@ struct IAnimCamManager : public IEntity
 	static int VectorToQuadrant(const TVector& fromVec);
 	static bool IsCamLockedToCharAnimTimeScale() { return m_isCamLockedToCharAnimTimeScale; }
 	static void SetLockedToCharAnimTimeScale(bool bLocked) { m_isCamLockedToCharAnimTimeScale = bLocked; }
-	const TAnimatedCameraPotentialPathSet& GetLastPathSet() const;
+	const TAnimatedCameraPotentialPathSet& GetLastPathSet() const { return m_lastPathSet; }
 	void SetLooping(bool bLooping);
 protected:
 	static bool m_isCamLockedToCharAnimTimeScale;

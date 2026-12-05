@@ -398,7 +398,7 @@ struct TSequence
 	short GetSeqIndex() const { return m_seqIndex; }
 	void SetAnim(TResource<HavokAnimationAPI::THavokAnimData>);
 	void SetupStyle();
-	scripting::TStyle* GetStyleData();
+	scripting::TStyle* GetStyleData() { return m_styleData; }
 	void PrepareMesh(TGMAnimMeshAHO* mesh, int slot, float tweenTicks, float firstFrame, float minFrame, float maxFrame, bool looping, scripting::TStyle* overriddenanim);
 	bool IsLoopingByDefault() const;
 	bool IsDefaultSequenceCategory(unsigned int cat) const;
