@@ -80,31 +80,31 @@ void GetCharacterClasses(TArray<EAICharClass>& dCharacterClass, TArray<TString>&
 	}
 }
 
+void ModfiyMeshParts(IInteractiveMesh* pIMesh, TArray<TInteractiveMeshModify>& dMeshModify, float LowFrame, float HighFrame) // STUB: SHH 0x10383c70 // Loop skeleton only: each part toggle looks the part up with TRndModel::GetMesh (by name, then by index; the index overload is a declined inline) and sets or clears flag 4 of the TRndMeshStatic word at +0x6c through a reference helper.
+{
+	for (unsigned int i = 0, numi = dMeshModify.Length(); i < numi; ++i)
+	{
+		if (dMeshModify[i].m_frame >= LowFrame && dMeshModify[i].m_frame <= HighFrame)
+		{
+			for (unsigned int j = 0, numj = dMeshModify[i].m_dTurnPartOff.Length(); j < numj; ++j)
+			{
 
 
 
 
 
+			}
+			for (unsigned int j = 0, numj = dMeshModify[i].m_dTurnPartOn.Length(); j < numj; ++j)
+			{
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			}
+		}
+	}
+}
 
 
 
@@ -3053,7 +3053,7 @@ TInteractiveMeshGroup::TInteractiveMeshGroup() : m_bInited(false), m_bPreCached(
 
 
 
-void TInteractiveMeshGroup::PreCache() // STUB: SHH 0x10393c10
+void TInteractiveMeshGroup::PreCache() // FUNCTION: SHH 0x10393c10
 {
 	if (m_bPreCached)
 		return;
@@ -3063,10 +3063,10 @@ void TInteractiveMeshGroup::PreCache() // STUB: SHH 0x10393c10
 	{
 		TFileName GATFileName(m_strProxyMeshName, LOWERCASE);
 
-		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->Res()->QueryResourceExists(GATFileName, RESOURCETYPE_BINARY_GAT))
-			IStandard->base.pIF->Res()->PreCache(GATFileName, RESOURCETYPE_BINARY_GAT, 0);
-		else if (IStandard->base.pIF->Res()->QueryResourceExists(GATFileName, RESOURCETYPE_GAT))
-			IStandard->base.pIF->Res()->PreCache(GATFileName, RESOURCETYPE_GAT, 0);
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(GATFileName, RESOURCETYPE_BINARY_GAT))
+			IStandard->base.pIF->pRes->PreCache(GATFileName, RESOURCETYPE_BINARY_GAT, 0);
+		else if (IStandard->base.pIF->pRes->QueryResourceExists(GATFileName, RESOURCETYPE_GAT))
+			IStandard->base.pIF->pRes->PreCache(GATFileName, RESOURCETYPE_GAT, 0);
 	}
 }
 
@@ -3960,7 +3960,7 @@ TInternalLinkedMesh::TInternalLinkedMesh() : m_animationSpeed(1.0f), m_totalAnim
 
 
 
-
+#include "../../GMesh/GMAnimMeshAHO.h"
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
 #include "../../GHavokPhysics/HavokPhantom.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
@@ -5870,34 +5870,34 @@ bool IInteractiveMesh::IsPlayerInInteractiveMesh() // FUNCTION: SHH 0x103a4010
 
 
 
+void IInteractiveMesh::DisableStateBounds() // FUNCTION: SHH 0x103a4a40
+{
+	for (unsigned int stateIndex = 0, numStates = m_dStateBounds.Length(); stateIndex < numStates; ++stateIndex)
+	{
+		for (unsigned int j = 0, nBounds = m_dStateBounds[stateIndex].m_dBound.Length(); j < nBounds; ++j)
+		{
+			physics::TPhantom* pPhantom = m_dStateBounds[stateIndex].m_dBound.At(j).m_pPhantom;
+			if (pPhantom && pPhantom->IsEnabled())
+				pPhantom->Disable();
+		}
+	}
+}
 
+bool IInteractiveMesh::EnableCurrentStateBounds() // FUNCTION: SHH 0x103a4b20
+{
+	int stateIndex = GetStateBoundIndex(m_idsState);
+	if (stateIndex < 0)
+		return false;
 
+	for (unsigned int i = 0, num = m_dStateBounds[stateIndex].m_dBound.Length(); i < num; ++i)
+	{
+		physics::TPhantom* pPhantom = m_dStateBounds[stateIndex].m_dBound.At(i).m_pPhantom;
+		if (pPhantom && !pPhantom->IsEnabled())
+			pPhantom->Enable();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 int IInteractiveMesh::GetStateBoundIndex(const TIDString& stateName) // FUNCTION: SHH 0x103a4bf0
 {
@@ -9532,29 +9532,29 @@ void IInteractiveMesh::Interrupt(int mode) // FUNCTION: SHH 0x103b9140
 	SetInterruptionMode(mode);
 	Interrupt();
 }
+void IInteractiveMesh::Interrupt() // FUNCTION: SHH 0x103b9170
+{
 
+	if (m_imsState == IMS_STATE_INTERRUPTING || m_imsState == IMS_STATE_ATTEMPT_INTERRUPTED)
+		return;
 
+	m_bHasBeenInterrupted = true;
+	m_imsState = IMS_STATE_INTERRUPTING;
+	m_bIsInSequence = false;
 
+	ICharacter* pCharacter = static_cast<ICharacter*>(TGO::GetObject(m_characterID, false));
+	if (pCharacter)
+	{
+		if (pCharacter->m_pMesh->IsAHOActive())
+			pCharacter->m_pMesh->StopPositioningUsingAHO();
+		pCharacter->Event_IMSInterrupt();
+	}
 
+	if (m_dTriggerOnInterruption.Length())
+		ActivateTriggerList(m_dTriggerOnInterruption, 100.0f);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TickState(0.0f);
+}
 
 
 
@@ -9697,16 +9697,16 @@ void IInteractiveMesh::StopAttachmentSounds() // FUNCTION: SHH 0x103b9840
 
 
 
+void IInteractiveMesh::CheckChangeStateModifyMesh(float BeginingFrame, float Endframe) // STUB: SHH 0x103b9c00
+{
+	if (!m_pChangeState)
+		return;
 
+	float LowFrame = MathMin(BeginingFrame, Endframe);
+	float HighFrame = MathMax(BeginingFrame, Endframe);
 
-
-
-
-
-
-
-
-
+	ModfiyMeshParts(this, m_pChangeState->m_dMeshModify, LowFrame, HighFrame);
+}
 
 
 void IInteractiveMesh::StopLinkedMeshSounds() // FUNCTION: SHH 0x103b9cb0
@@ -9773,14 +9773,14 @@ void IInteractiveMesh::StopAllSounds() // FUNCTION: SHH 0x103b9d70
 
 
 
+void IInteractiveMesh::CheckLinkedMeshModifyMesh(float BeginingFrame, float Endframe) // STUB: SHH 0x103ba1c0
+{
+	float LowFrame = MathMin(BeginingFrame, Endframe);
+	float HighFrame = MathMax(BeginingFrame, Endframe);
 
-
-
-
-
-
-
-
+	for (unsigned int i = 0; i < m_dInternalLinkedMesh.Length(); ++i)
+		ModfiyMeshParts(this, m_dInternalLinkedMesh.At(i).m_dMeshModify, LowFrame, HighFrame);
+}
 
 
 
@@ -9959,18 +9959,18 @@ void IInteractiveMesh::StopAttachmentFX() // FUNCTION: SHH 0x103baab0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::StopLinkedMeshFX() // FUNCTION: SHH 0x103bae70
+{
+	for (unsigned int i = 0, numi = m_ddLinkedMeshFXState.Length(); i < numi; ++i)
+	{
+		for (unsigned int j = 0, numj = m_ddLinkedMeshFXState[i].Length(); j < numj; ++j)
+		{
+			TInteractivePlayState& playState = m_ddLinkedMeshFXState[i].At(j);
+			if (playState.m_pFX)
+				playState.m_pFX->ProcEvent(TFXEvent(PEM_UNTRIGGER));
+		}
+	}
+}
 
 
 void IInteractiveMesh::StopAllFX() // FUNCTION: SHH 0x103baf60
@@ -10281,21 +10281,21 @@ void IInteractiveMesh::StopAttachmentChunks() // FUNCTION: SHH 0x103bc2d0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::StopLinkedMeshChunks() // FUNCTION: SHH 0x103bc540
+{
+	for (unsigned int i = 0, numi = m_ddLinkedMeshChunkState.Length(); i < numi; ++i)
+	{
+		for (unsigned int j = 0, numj = m_ddLinkedMeshChunkState[i].Length(); j < numj; ++j)
+		{
+			TInteractivePlayState& state = m_ddLinkedMeshChunkState[i].At(j);
+			if (state.m_pChunk)
+			{
+				state.m_pChunk->Kill();
+				state.m_pChunk = 0;
+			}
+		}
+	}
+}
 
 
 void IInteractiveMesh::StopAllChunks() // FUNCTION: SHH 0x103bc630
