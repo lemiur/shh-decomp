@@ -17,7 +17,7 @@ void TConsoleInterface::OnMapUnload() // FUNCTION: SHH 0x10f59570
 
 // GLOBAL: SHH 0x11df4d64
 TConsoleInterface* g_lpConsole;
-
+// include: c:\slayer\PC\Slayer\standard
 
 
 #include "../gamemanager.h"
@@ -2868,11 +2868,11 @@ void TConsoleBase::VariableFinalImpl::GetSortedList(TArray<TString>* lpdVariable
 // FUNCTION: SHH 0x10f5bed0 ?Clear@?$THashString@PAUTConsoleCommand@@$0CF@@@QAEXXZ
 // FUNCTION: SHH 0x10f5c020 ?HashKey@?$THashString@UTString@@$0CF@@@QBEIPBD@Z
 // FUNCTION: SHH 0x10f5c0f0 ??1?$THashAllocator@PAUcvar@@@@QAE@XZ
-// STUB: SHH 0x10f5c150 ?Allocate@?$THashAllocator@PAUcvar@@@@QAEPAU?$THashNode@PAUcvar@@@@XZ
+// FUNCTION: SHH 0x10f5c150 ?Allocate@?$THashAllocator@PAUcvar@@@@QAEPAU?$THashNode@PAUcvar@@@@XZ
 // FUNCTION: SHH 0x10f5c210 ??1?$THashAllocator@PAUTConsoleCommand@@@@QAE@XZ
-// STUB: SHH 0x10f5c270 ?Allocate@?$THashAllocator@PAUTConsoleCommand@@@@QAEPAU?$THashNode@PAUTConsoleCommand@@@@XZ
+// FUNCTION: SHH 0x10f5c270 ?Allocate@?$THashAllocator@PAUTConsoleCommand@@@@QAEPAU?$THashNode@PAUTConsoleCommand@@@@XZ
 // FUNCTION: SHH 0x10f5c330 ??1?$THashAllocator@UTString@@@@QAE@XZ
-// STUB: SHH 0x10f5c3a0 ?Allocate@?$THashAllocator@UTString@@@@QAEPAU?$THashNode@UTString@@@@XZ
+// FUNCTION: SHH 0x10f5c3a0 ?Allocate@?$THashAllocator@UTString@@@@QAEPAU?$THashNode@UTString@@@@XZ
 // FUNCTION: SHH 0x10f5c460 ?Free@?$THashAllocator@UTString@@@@QAEPAU?$THashNode@UTString@@@@PAU2@@Z
 // FUNCTION: SHH 0x10f5c590 ?Free@?$THashAllocator@PAUcvar@@@@QAEPAU?$THashNode@PAUcvar@@@@PAU2@@Z
 // FUNCTION: SHH 0x10f5c610 ?Free@?$THashAllocator@PAUTConsoleCommand@@@@QAEPAU?$THashNode@PAUTConsoleCommand@@@@PAU2@@Z

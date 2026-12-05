@@ -9,7 +9,7 @@ namespace TAnimationAPI
 TAnimationRep::~TAnimationRep() // FUNCTION: SHH 0x10fcfd40
 {
 }
-
+// include: c:\slayer\PC\Slayer\Standard
 TAnimationRep& TAnimationRep::operator=(const TAnimationRep& other) // FUNCTION: SHH 0x10fcfd50
 {
 	m_animation = other.m_animation;
@@ -407,8 +407,8 @@ TFacialAnimation* FacialAnimation_Get() // FUNCTION: SHH 0x10fd0930
 // FUNCTION: SHH 0x10fd1410 ?Clear@?$THashString@UTBoneAnimRef@@$0GF@@@QAEXXZ
 // FUNCTION: SHH 0x10fd1560 ?HashKey@?$THashString@PAUTBoneAnimPackageRef@@$0CF@@@QBEIPBD@Z
 // FUNCTION: SHH 0x10fd1630 ??1?$THashAllocator@UTBoneAnimRef@@@@QAE@XZ
-// STUB: SHH 0x10fd1690 ?Allocate@?$THashAllocator@UTBoneAnimRef@@@@QAEPAU?$THashNode@UTBoneAnimRef@@@@XZ // The shared allocator uses a different counter and free-list update sequence.
-// STUB: SHH 0x10fd1750 ?Allocate@?$THashAllocator@PAUTBoneAnimPackageRef@@@@QAEPAU?$THashNode@PAUTBoneAnimPackageRef@@@@XZ // The shared allocator uses a different counter and free-list update sequence.
+// FUNCTION: SHH 0x10fd1690 ?Allocate@?$THashAllocator@UTBoneAnimRef@@@@QAEPAU?$THashNode@UTBoneAnimRef@@@@XZ
+// FUNCTION: SHH 0x10fd1750 ?Allocate@?$THashAllocator@PAUTBoneAnimPackageRef@@@@QAEPAU?$THashNode@PAUTBoneAnimPackageRef@@@@XZ
 // FUNCTION: SHH 0x10fd1810 ?Free@?$THashAllocator@UTBoneAnimRef@@@@QAEPAU?$THashNode@UTBoneAnimRef@@@@PAU2@@Z
 
 template THashString<TBoneAnimRef, 101>::~THashString();

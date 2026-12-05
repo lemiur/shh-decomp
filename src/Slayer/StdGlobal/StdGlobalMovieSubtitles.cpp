@@ -4,7 +4,7 @@
 #include "../Standard/StdDynArray.hpp"
 #include "../Standard/StdTextReader.h"
 #include "../Standard/StdSimple.h"
-
+// include: c:\slayer\PC\Slayer\Standard
 bool TMovieSubtitleManager::Query(const char* pMovieName, TArray<TMovieSubtitleManager::TLineEntry>& dEntry) // FUNCTION: SHH 0x10f091d0
 {
 	TMovieData* pDst;
@@ -119,7 +119,7 @@ TMovieSubtitleManager* TMovieSubtitleManager::Create() // STUB: SHH 0x10f092d0 /
 // FUNCTION: SHH 0x10f0a310 ?Clear@?$THashString@PAUTMovieData@TMovieSubtitleManager@@$0CF@@@QAEXXZ
 // FUNCTION: SHH 0x10f0a460 ??1?$THashAllocator@PAUTMovieSpeakerData@TMovieSubtitleManager@@@@QAE@XZ
 // FUNCTION: SHH 0x10f0a4c0 ??1?$THashAllocator@PAUTMovieData@TMovieSubtitleManager@@@@QAE@XZ
-// STUB: SHH 0x10f0a520 ?Allocate@?$THashAllocator@PAUTMovieData@TMovieSubtitleManager@@@@QAEPAU?$THashNode@PAUTMovieData@TMovieSubtitleManager@@@@XZ // The assertion location and debug-fill check still differ.
+// FUNCTION: SHH 0x10f0a520 ?Allocate@?$THashAllocator@PAUTMovieData@TMovieSubtitleManager@@@@QAEPAU?$THashNode@PAUTMovieData@TMovieSubtitleManager@@@@XZ
 // FUNCTION: SHH 0x10f0a5e0 ?Free@?$THashAllocator@PAUTMovieSpeakerData@TMovieSubtitleManager@@@@QAEPAU?$THashNode@PAUTMovieSpeakerData@TMovieSubtitleManager@@@@PAU2@@Z
 // FUNCTION: SHH 0x10f0a660 ?Free@?$THashAllocator@PAUTMovieData@TMovieSubtitleManager@@@@QAEPAU?$THashNode@PAUTMovieData@TMovieSubtitleManager@@@@PAU2@@Z
 // FUNCTION: SHH 0x10f0a6e0 ??4?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEAAU0@ABU0@@Z // The current caller and inline paths do not emit this template instance out of line.
