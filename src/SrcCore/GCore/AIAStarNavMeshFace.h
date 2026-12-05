@@ -112,8 +112,15 @@ struct TAIAStarMapNavMeshFaceStraightPath : public TAIAStarMapNavMeshFace
 
 struct TAIAStarGoalNavMeshFaceStraightPath : public TAIAStarGoalNavMeshFace
 {
-	TAIAStarGoalNavMeshFaceStraightPath() : m_nStartNodeID(0) { m_vStart.Zero(); m_vEnd.Zero(); } // STUB: SHH 0x106aaa00
-	void Initialize(TAIAStarMapNavMeshFace* pMap, const TVector& vStart, const TVector& vEnd, int nStartNodeID, int nEndNodeID);
+	TAIAStarGoalNavMeshFaceStraightPath() : m_nStartNodeID(0) { m_vStart.Zero(); m_vEnd.Zero(); } // FUNCTION: SHH 0x106aaa00
+	void Initialize(TAIAStarMapNavMeshFace* pMap, const TVector& vStart, const TVector& vEnd, int nStartNodeID, int nEndNodeID)
+	{
+		m_pMap = pMap;
+		m_vStart = vStart;
+		m_vEnd = vEnd;
+		m_nStartNodeID = nStartNodeID;
+		m_destNodeID = nEndNodeID;
+	}
 	const TVector& GetStraightPathStart() { return m_vStart; }
 	const TVector& GetStraightPathEnd() { return m_vEnd; }
 	int GetStartNodeID() { return m_nStartNodeID; }

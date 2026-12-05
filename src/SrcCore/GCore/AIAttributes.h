@@ -131,7 +131,7 @@ struct TAIAttributes
 	void Set_InitialBeta(float);
 	float Get_InitialGamma(); // aiattributes.h:213
 	void Set_InitialGamma(float);
-	float Get_VerticalDisregardDistance(); // aiattributes.h:216
+	float Get_VerticalDisregardDistance() { return m_Data.m_fVerticalDisregardDistance; } // aiattributes.h:216
 	void Set_VerticalDisregardDistance(float fVal); // aiattributes.h:217
 	const TIDString& Get_DefaultAggressionLevel(); // aiattributes.h:223
 	void Set_DefaultAggressionLevel(TIDString&);
