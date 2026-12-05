@@ -8,24 +8,43 @@
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "GO.h"
 
+// GLOBAL: SHH 0x118f9344
+const char* UI_POPUP_MESSAGE_STATES[] = { "Confirmed", "Denied", NULL };
 
+// GLOBAL: SHH 0x118f93bc
+const char* UI_POPUP_MESSAGE_TYPES[] = { "Automatic", "Confirmation", "Decision", NULL };
 
+#include "SHV_SHELL_GameScript.h"
+// FUNCTION: SHH 0x10db8d30 ??$ClearAndDelete@U?$TArray@PAUTPopupMessageData@@@@@@YAXAAU?$TArray@PAUTPopupMessageData@@@@@Z
+template void ClearAndDelete<TArray<TPopupMessageData*> >(TArray<TPopupMessageData*>&);
 
+const char* _UI::TUIControllerPopupMessageTrigger::XML_GetInstName() const // FUNCTION: SHH 0x10db8690
+{
+	return "PopupMessageTrigger";
+}
 
+// FUNCTION: SHH 0x10db87b0 ??_ETUIControllerPopupMessageTrigger@_UI@@UAEPAXI@Z
 
+void _UI::TUIPopupMessageScript::OnMapUnload() // FUNCTION: SHH 0x10db6860
+{
+	ClearOutAllPopups();
+}
 
+#include "SHV_Main.h"
+#include "SHV_ISilentHillGuiManager.h"
+#include "SHV_UIScript.h"
+#include <TXMLPropertyFormatter.h>
+#include "TXMLPropertyFormatter.hpp"
 
-
-
-
-
-
-
-
-
-
-
-
+namespace
+{
+	const unsigned char COMMAND_UI_UP = 40;
+	const unsigned char COMMAND_UI_DOWN = 41;
+	const unsigned char COMMAND_UI_STICK_UP = 44;
+	const unsigned char COMMAND_UI_STICK_DOWN = 45;
+	const unsigned char COMMAND_UI_SELECT = 46;
+	const unsigned char COMMAND_MOUSE_LEFT_CLICK = 79;
+}
 
 
 
@@ -43,70 +62,51 @@ _UI::TUIPopupMessageScript::TUIPopupMessageScript(_UI::TUIScriptInterface* pScri
 
 _UI::TUIPopupMessageScript::~TUIPopupMessageScript() // FUNCTION: SHH 0x10db5900
 {
+
 }
-
-_UI::TUIControllerPopupMessageTrigger::TUIControllerPopupMessageTrigger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // STUB: SHH 0x10db7820
-	: TUIController(pParent, pScreen)
-{
-}
-
-_UI::TUIControllerPopupMessageTrigger::~TUIControllerPopupMessageTrigger() // FUNCTION: SHH 0x10db78d0
-{
-}
-
-void _UI::TUIControllerPopupMessageTrigger::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10db7950
-{
-}
-
-void _UI::TUIControllerPopupMessageTrigger::Trigger(_UI::TUIElement* pCaller) // STUB: SHH 0x10db7a00
-{
-}
-
-const char* _UI::TUIControllerPopupMessageTrigger::XML_GetInstName() const // FUNCTION: SHH 0x10db8690
-{
-	return "PopupMessageTrigger";
-}
-
-// FUNCTION: SHH 0x10db87b0 ??_ETUIControllerPopupMessageTrigger@_UI@@UAEPAXI@Z
-
 
 bool _UI::TUIPopupMessageScript::IsActive() const // FUNCTION: SHH 0x10db5960
 {
 	if (GetCurrentPopupMessage())
 		return true;
+
 	return m_dPopupMessageDataList.Length() > 0;
 }
 
-void _UI::TUIPopupMessageScript::ClearOutAllPopups() // FUNCTION: SHH 0x10db6830
+bool _UI::TUIPopupMessageScript::IsCurrent(TIDString textTag) const // FUNCTION: SHH 0x10db59a0
 {
-	ClearAndDelete(m_dPopupMessageDataList);
-	EndCurrentPopupMessage(true);
+	if (!GetCurrentPopupMessage())
+		return false;
+
+	return GetCurrentPopupMessage()->textTag == textTag;
 }
 
-void _UI::TUIPopupMessageScript::OnMapUnload() // FUNCTION: SHH 0x10db6860
+bool _UI::TUIPopupMessageScript::IsInQueue(TIDString textTag) const // FUNCTION: SHH 0x10db5a90
 {
-	ClearOutAllPopups();
+	for (int i = 0; i < m_dPopupMessageDataList.Length(); ++i)
+	{
+		if (m_dPopupMessageDataList[i]->textTag == textTag)
+			return true;
+	}
+
+	return false;
 }
 
-#include "SHV_SHELL_GameScript.h"
-// FUNCTION: SHH 0x10db8d30 ??$ClearAndDelete@U?$TArray@PAUTPopupMessageData@@@@@@YAXAAU?$TArray@PAUTPopupMessageData@@@@@Z
-template void ClearAndDelete<TArray<TPopupMessageData*> >(TArray<TPopupMessageData*>&);
-
-TPopupMessageData* _UI::TUIPopupMessageScript::GetPopupMessage(TIDString) const // STUB: SHH 0x10db5bb0
+TPopupMessageData* _UI::TUIPopupMessageScript::GetPopupMessage(TIDString textTag) const // FUNCTION: SHH 0x10db5bb0
 {
-	// statement
+	if (GetCurrentPopupMessage())
+	{
+		if (GetCurrentPopupMessage()->textTag == textTag)
+			return GetCurrentPopupMessage();
+	}
 
-	// statement
-	// statement
+	for (int i = 0; i < m_dPopupMessageDataList.Length(); ++i)
+	{
+		if (m_dPopupMessageDataList[i]->textTag == textTag)
+			return m_dPopupMessageDataList[i];
+	}
 
-
-	// statement
-
-	// statement
-	// statement
-
-
-	return 0;
+	return NULL;
 }
 
 
@@ -127,44 +127,44 @@ void _UI::TUIPopupMessageScript::TickCurrentPopupMessage(float elapsed) // FUNCT
 }
 
 
-void _UI::TUIPopupMessageScript::CheckCurrentPopupInput() // STUB: SHH 0x10db5e10
+void _UI::TUIPopupMessageScript::CheckCurrentPopupInput() // FUNCTION: SHH 0x10db5e10
 {
-	// statement
+	TPopupMessageData* pCurrentPopupMessage = GetCurrentPopupMessage();
+	if (!pCurrentPopupMessage)
+		return;
 
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
+	unsigned char inputStream = static_cast<unsigned char>(GetScriptInterface()->GetPlayerInputStream());
+	TUICursorHoverController* pHoverYes = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("PopupMessageHover_Yes"));
+	TUICursorHoverController* pHoverNo = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("PopupMessageHover_No"));
+	if (pCurrentPopupMessage->eType != PopupType_Automatic)
+	{
+		if (TGO::GetButton(COMMAND_UI_SELECT, inputStream, true) || ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && TGO::GetButton(COMMAND_MOUSE_LEFT_CLICK, inputStream, false) && (pCurrentPopupMessage->eType == PopupType_Confirmation || (pHoverNo && pHoverNo->IsHovering()) || (pHoverYes && pHoverYes->IsHovering()))))
+			EndCurrentPopupMessage(false);
+	}
+	if (pCurrentPopupMessage->eType == PopupType_Decision)
+	{
+		if (pCurrentPopupMessage->eState == PopupState_Confirmed)
+		{
+			if (TGO::GetButton(COMMAND_UI_DOWN, inputStream, true) || TGO::GetButton(COMMAND_UI_STICK_DOWN, inputStream, true))
+			{
+				pCurrentPopupMessage->eState = PopupState_Denied; TurnYesOff(); TurnNoOn();
+				TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("Vertical_Sound"));
+				if (pController) pController->Trigger(0);
+			}
+			else if ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && pHoverNo && pHoverNo->IsHovering()) { pCurrentPopupMessage->eState = PopupState_Denied; TurnYesOff(); TurnNoOn(); }
+		}
+		else if (pCurrentPopupMessage->eState == PopupState_Denied)
+		{
+			if (TGO::GetButton(COMMAND_UI_UP, inputStream, true) || TGO::GetButton(COMMAND_UI_STICK_UP, inputStream, true))
+			{
+				pCurrentPopupMessage->eState = PopupState_Confirmed; TurnYesOn(); TurnNoOff();
+				TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("Vertical_Sound"));
+				if (pController) pController->Trigger(0);
+			}
+			else if ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && pHoverYes && pHoverYes->IsHovering()) { pCurrentPopupMessage->eState = PopupState_Confirmed; TurnYesOn(); TurnNoOff(); }
+		}
+	}
 }
-
 
 void _UI::TUIPopupMessageScript::Tick(float elapsed) // FUNCTION: SHH 0x10db6350
 {
@@ -200,22 +200,22 @@ void _UI::TUIPopupMessageScript::ForceRender() // FUNCTION: SHH 0x10db63d0
 
 void _UI::TUIPopupMessageScript::QueueMessage(const TPopupMessageData& popupData, bool bForceAsCurrent) // STUB: SHH 0x10db6490
 {
-	// statement
+	if (GetCurrentPopupMessage() && bForceAsCurrent)
+	{
+		TurnOffPopupUI();
 
-	// statement
+		if (m_pCurrentMessageData->bDisableInput)
+			GetScriptInterface()->GetManager()->SetInputEnabled(true);
 
-	// statement
-	// statement
+		m_dPopupMessageDataList.InsertAtIndex(0, m_pCurrentMessageData);
+		m_dPopupMessageDataList.InsertAtIndex(0, new TPopupMessageData(popupData));
 
-	// statement
-	// statement
-
-	// statement
-
-
+		m_pCurrentMessageData = NULL;
+		return;
+	}
 
 
-	// statement
+	m_dPopupMessageDataList.Add(new TPopupMessageData(popupData));
 }
 
 void _UI::TUIPopupMessageScript::StartPopupMessage() // FUNCTION: SHH 0x10db65b0
@@ -240,33 +240,33 @@ void _UI::TUIPopupMessageScript::StartPopupMessage() // FUNCTION: SHH 0x10db65b0
 			m_pCurrentMessageData->bPauseGame = false;
 }
 
-void _UI::TUIPopupMessageScript::RemoveMessage(TIDString) // STUB: SHH 0x10db6660
+void _UI::TUIPopupMessageScript::RemoveMessage(TIDString textTag) // FUNCTION: SHH 0x10db6660
 {
-	// statement
+	if (GetCurrentPopupMessage())
+	{
+		if (GetCurrentPopupMessage()->textTag == textTag)
+		{
+			EndCurrentPopupMessage(false);
+			return;
+		}
+	}
 
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
+	for (int i = 0; i < m_dPopupMessageDataList.Length(); ++i)
+	{
+		if (m_dPopupMessageDataList[i]->textTag == textTag)
+		{
+			m_dPopupMessageDataList.Remove(i);
+			return;
+		}
+	}
 }
 
+void _UI::TUIPopupMessageScript::ClearOutAllPopups() // FUNCTION: SHH 0x10db6830
+{
+	ClearAndDelete(m_dPopupMessageDataList);
 
-
-
-
-
-
+	EndCurrentPopupMessage(true);
+}
 
 void _UI::TUIPopupMessageScript::TurnOnPopupUI() // FUNCTION: SHH 0x10db6880
 {
@@ -343,32 +343,32 @@ void _UI::TUIPopupMessageScript::TurnOffPopupUI() // FUNCTION: SHH 0x10db6a60
 	m_cooldownBetweenMessages = 0.35f;
 }
 
-void _UI::TUIPopupMessageScript::SendTriggers() // STUB: SHH 0x10db6b30
+void _UI::TUIPopupMessageScript::SendTriggers() // FUNCTION: SHH 0x10db6b30
 {
-	// statement
+	TPopupMessageData* pPopupData = GetCurrentPopupMessage();
 
-	// statement
+	if (!pPopupData)
+		return;
 
+	TUIController* pController = NULL;
 
+	if (pPopupData->eState == PopupState_Confirmed)
+	{
+		pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(GetScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetName())->GetController(pPopupData->triggerOnConfirmed));
 
+		if (!pPopupData->triggerScriptOnConfirmed.IsEmpty())
+			GetScriptInterface()->CallScript(pPopupData->triggerScriptOnConfirmed, pPopupData->triggerScriptMessageOnConfirmed);
+	}
+	else
+	{
+		pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(GetScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetName())->GetController(pPopupData->triggerOnDenied));
 
-	// statement
+		if (!pPopupData->triggerScriptOnDenied.IsEmpty())
+			GetScriptInterface()->CallScript(pPopupData->triggerScriptOnDenied, pPopupData->triggerScriptMessageOnDenied);
+	}
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
+	if (pController)
+		pController->Trigger(NULL);
 }
 
 void _UI::TUIPopupMessageScript::EndCurrentPopupMessage(bool bIgnoreTriggers) // FUNCTION: SHH 0x10db6e40
@@ -493,6 +493,41 @@ _UI::TUIController* _UI::TUIPopupMessageScript::GetPopupDeactivateController() c
 
 
 
+_UI::TUIControllerPopupMessageTrigger::TUIControllerPopupMessageTrigger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x10db7820
+	: TUIController(pParent, pScreen), m_eStartState(PopupState_Denied), m_ePopupType(PopupType_Decision), m_activeTime(-1.0f)
+{
+}
+
+_UI::TUIControllerPopupMessageTrigger::~TUIControllerPopupMessageTrigger() // FUNCTION: SHH 0x10db78d0
+{
+
+}
+
+void _UI::TUIControllerPopupMessageTrigger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10db7950
+{
+	TUIController::XML_Serialize(f);
+	f.XML_Attr("TextTag", m_messageTextTag);
+	f.XML_Attr("TriggerOnConfirmed", m_triggerOnConfirmed);
+	f.XML_Attr("TriggerOnDenied", m_triggerOnDenied);
+	f.XML_Attr("ActiveTime", m_activeTime);
+	f.XML_EnumAttr("PopupType", reinterpret_cast<int&>(m_ePopupType), UI_POPUP_MESSAGE_TYPES);
+	f.XML_EnumAttr("StartState", reinterpret_cast<int&>(m_eStartState), UI_POPUP_MESSAGE_STATES);
+}
+
+void _UI::TUIControllerPopupMessageTrigger::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x10db7a00
+{
+	TUIController::Trigger(pCaller);
+
+	TPopupMessageData popupData;
+	popupData.textTag = m_messageTextTag;
+	popupData.triggerOnConfirmed = m_triggerOnConfirmed;
+	popupData.triggerOnDenied = m_triggerOnDenied;
+	popupData.activeTime = m_activeTime;
+	popupData.eState = m_eStartState;
+	popupData.eType = m_ePopupType;
+	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell) { if (ISilentHillShellManager::GetSingleton()) static_cast<ISilentHillShellManager*>(ISilentHillShellManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_Queue(popupData, false); }
+	else if (ISilentHillUIManager::GetSingleton()) static_cast<ISilentHillUIManager*>(ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_Queue(popupData, false);
+}
 
 // FUNCTION: SHH 0x10db8650 ??_GTUIPopupMessageScript@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10db90b0 ?Insert@?$TArray@PAUTPopupMessageData@@@@QAEPAPAUTPopupMessageData@@PAPAU2@ABQAU2@@Z
@@ -513,6 +548,7 @@ _UI::TUIController* _UI::TUIPopupMessageScript::GetPopupDeactivateController() c
 // FUNCTION: SHH 0x10db94f0 ?MoveToNewBuffer@?$TArray@PAUTPopupMessageData@@@@AAEXXZ
 // FUNCTION: SHH 0x10db95a0 ?SetAllocLength@?$TArray@PAUTPopupMessageData@@@@QAEXH@Z
 // FUNCTION: SHH 0x10db9750 ?Allocate@?$TArray@PAUTPopupMessageData@@@@CAPAPAUTPopupMessageData@@H@Z
+// STUB: SHH 0x10db7b00 static ValidateName
 
 template TArray<TPopupMessageData*>::TArray();
 template TArray<TPopupMessageData*>::~TArray();
