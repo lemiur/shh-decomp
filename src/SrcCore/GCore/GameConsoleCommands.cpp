@@ -31,12 +31,12 @@
 #include "ICinematicsManager.h"
 #include "ICutscene.h"
 #include "IPoint.h"
+#include "InstanceManager.h"
 
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-
 
 
 
@@ -1599,44 +1599,44 @@ bool TConsoleCommandReportMem::Execute(const TArray<TString>& dArgs) // FUNCTION
 	return true;
 }
 
+static void L_FindScriptDefs(TArray<TString>& dString, TScriptDef* pRoot, int indent) // FUNCTION: SHH 0x10150920 static L_FindScriptDefs
+{
+	if (!pRoot)
+		return;
 
+	TString output;
+	for (int i = 0; i < indent; i++)
+		output.Append('.');
+	output.Append(pRoot->m_szScript);
+	dString.Add(output);
 
+	for (TScriptDef* pChild = pRoot->m_pScriptDefChild; pChild; pChild = pChild->m_pScriptDefNextSibling)
 
+		L_FindScriptDefs(dString, pChild, indent + 1);
 
+}
+bool TConsoleCommandLogClass::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x101506a0
+{
+	TString name("IObject");
+	if (dArgs.Length() >= 2)
+		name = dArgs[1];
 
+	TScriptDef* pDef = TInstanceManager::FindScriptDef(*name);
+	if (!pDef)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Couldn't find class of name '%s'", *name));
+		return false;
+	}
 
+	TArray<TString> dString;
+	L_FindScriptDefs(dString, pDef, 0);
+	for (int i = 0; i < dString.Length(); i++)
+		Log(TString("%s", *dString[i]));
 
+	IStandard->base.pIF->lpConsole->printf(TString("Classes starting at root '%s' (%d items)were logged to your message.log file", *name, dString.Length()));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 // TConsoleCommandCrash::Execute
 bool TConsoleCommandCrash::Execute(const TArray<TString>&) // FUNCTION: SHH 0x10150a10
 {
@@ -1937,50 +1937,50 @@ bool TConsoleLockStream::Execute(const TArray<TString>& dArguments) // FUNCTION:
 
 
 
+bool SetProperty(TProperty* pProperty, IObject* pObject, const TArray<TString>& dValues) // FUNCTION: SHH 0x101520c0
+{
+	if (dValues.Length() == 0)
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	bool bResult = false;
+	switch (pProperty->GetPropType())
+	{
+	case eptBool:
+		{
+			const char* pValue = dValues[0].GetBufPtr();
+			bool bValue = false;
+			if (*pValue == 't' || *pValue == 'T')
+				bValue = true;
+			else if (*pValue == 'f' || *pValue == 'F')
+				bValue = false;
+			else
+				bValue = AToI(pValue) != 0;
+			*(bool*)pProperty->GetPropertyDataPtr(pObject) = bValue;
+			bResult = true;
+		}
+		break;
+	case eptInteger:
+		*(int*)pProperty->GetPropertyDataPtr(pObject) = AToI(*dValues[0]);
+		bResult = true;
+		break;
+	case eptFloat:
+		*(float*)pProperty->GetPropertyDataPtr(pObject) = AToF(*dValues[0]);
+		bResult = true;
+		break;
+	case eptString:
+		((TString*)pProperty->GetPropertyDataPtr(pObject))->Set(*dValues[0]);
+		bResult = true;
+		break;
+	case eptColor:
+		if (dValues.Length() == 3)
+		{
+			((TRGB*)pProperty->GetPropertyDataPtr(pObject))->Set(AToF(*dValues[0]), AToF(*dValues[1]), AToF(*dValues[2]));
+			bResult = true;
+		}
+		break;
+	}
+	return bResult;
+}
 
 
 
