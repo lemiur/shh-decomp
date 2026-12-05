@@ -196,11 +196,11 @@ struct TAIAttributes
 	void Set_BlockMinCount(int);
 	int Get_BlockMaxCount() { return m_Data.m_nBlockMaxCount; } // aiattributes.h:321
 	void Set_BlockMaxCount(int);
-	float Get_GuardErosionTime(); // aiattributes.h:324
+	float Get_GuardErosionTime() { return m_Data.m_fGuardErosionTime; } // aiattributes.h:324
 	void Set_GuardErosionTime(float);
 	float Get_GuardResetIncrementTime(); // aiattributes.h:327
 	void Set_GuardResetIncrementTime(float);
-	float Get_GuardErosionTimeCap(); // aiattributes.h:330
+	float Get_GuardErosionTimeCap() { return m_Data.m_fGuardErosionTimeCap; } // aiattributes.h:330
 	void Set_GuardErosionTimeCap(float);
 	TIDString& Get_GuardSequence() { return m_Data.m_guardSequence; } // aiattributes.h:333
 	void Set_GuardSequence(const TIDString&);

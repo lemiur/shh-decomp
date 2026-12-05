@@ -19,7 +19,7 @@
 #include "TMeshInfo.h"
 #include "DialogueEngine.h"
 #include "CharEventManager.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 #include "../../../Slayer/StdGlobal/StdGlobalStream.h"
 struct TReactionGenericTable;
 struct TDodgeTable;
@@ -57,12 +57,12 @@ ICharacterParams ICharacter::m_characterParams;
 #include "../../GHavokPhysics/HavokCharacterPhysics.h"
 #include "../SequenceUsageTracker.h"
 #include "TCinematics.h"
-
-
-
-
-
-
+#include "../gameexec.h"
+#include "../GameMapManager.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
+#include "../AIBrain.h"
+#include "../AIAttributes.h"
+static const TIDString g_idsDefault("Default");
 
 
 
@@ -452,13 +452,13 @@ const char* IModifyCharacter::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1051
 }
 
 
-
-
-
-
-
-
-
+void IModifyCharacter::TCharacterModification::SlayEd_QueryDrawInfo(IModifyCharacter* pIModifyCharacter, TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10512ab0
+{
+	if (m_pCharacter)
+	{
+		dList.Add(new TInstRenderDataLink(pIModifyCharacter, m_pCharacter, TRGB(0.5f, 0.5f, 0.0f), true, 1.0f, false));
+	}
+}
 void IModifyCharacter::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10512c10
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
@@ -540,31 +540,30 @@ bool ICharacterVariationManager::Init() // FUNCTION: SHH 0x105130f0
 }
 
 
+void ICharacterVariationManager::PreCache() // FUNCTION: SHH 0x10513130
+{
+	TFileName finalFile("gameinfo\\FinalCharacterVariations.xml");
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+		IStandard->base.pIF->pRes->QueryResourceExists(finalFile, RESOURCETYPE_BINARY_XML))
+	{
+		IStandard->base.pIF->pRes->PreCache(finalFile, RESOURCETYPE_BINARY_XML, 0);
+		if (!IStandard->base.pIF->pStaticParams->genBinaryXML && !IStandard->base.pIF->pStaticParams->forceGenBinaryXML)
+			return;
+	}
 
+	TFileName fileName("gameinfo\\CharacterVariations.xml");
+	IStandard->base.pIF->pRes->PreCache("CharacterVariations.xml", RESOURCETYPE_XML, 0);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TArray<TFileName> dSearch;
+	TFileName PathFilename("gameinfo\\CharacterVariations\\*.*");
+	if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, RESOURCETYPE_XML, dSearch))
+	{
+		for (int i = 0; i < dSearch.Length(); ++i)
+		{
+			IStandard->base.pIF->pRes->PreCache(dSearch[i], RESOURCETYPE_XML, 0);
+		}
+	}
+}
 
 
 
@@ -675,27 +674,27 @@ void ICharacterVariationManager::SlayEd_SetVariation(ICharacter* pChar, TInstRen
 
 
 
+void ICharacterVariationManager::GetVariationNamesForCharacter(ICharacter* pChar, TArray<TIDString>& dVariatonNames) // FUNCTION: SHH 0x105139f0
+{
+	if (!m_bInited && !InitXML())
+		return;
+	if (!pChar || !pChar->pBaseInformation)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TIDString name = TIDStringLiteral(pChar->pBaseInformation->m_ScriptName);
+	dVariatonNames.Clear();
+	for (unsigned int i = 0, num = m_XML.m_dCharacter.Length(); i < num; ++i)
+	{
+		TXML::TCharacter& charVar = m_XML.m_dCharacter.At(i);
+		if (charVar.m_idsCharacterName == name)
+		{
+			for (unsigned int j = 0, numj = charVar.m_dVariation.Length(); j < numj; ++j)
+				dVariatonNames.Add(charVar.m_dVariation.At(j).m_idsVariationName);
+			return;
+		}
+	}
+	dVariatonNames.Add(g_idsDefault);
+}
 
 
 
@@ -831,96 +830,97 @@ void ICharacterVariationManager::GetPartList(ICharacter* pChar, TArray<TIDString
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacterVariationManager::GetPartList(TIDString idsCharName, TArray<TIDString>& dPartList) // FUNCTION: SHH 0x10514780
+{
+	for (unsigned int i = 0, numi = m_XML.m_dCharacter.Length(); i < numi; ++i)
+	{
+		TXML::TCharacter& Character = m_XML.m_dCharacter.At(i);
+		if (Character.m_idsCharacterName == idsCharName)
+		{
+			for (unsigned int j = 0, numj = Character.m_dCharacterParts.Length(); j < numj; ++j)
+			{
+				TXML::TCharacter::TLod& lod = Character.m_dCharacterParts.At(j);
+				dPartList.Add(lod.m_idsMeshPartName);
+			}
+			return;
+		}
+	}
+}
+
+bool ICharacterVariationManager::IsPartOn(ICharacter* pChar, TIDString idsMeshPartName) // FUNCTION: SHH 0x105148f0
+{
+	if (!pChar->m_pCharacterVarition)
+		return false;
+
+	for (unsigned int j = 0, numj = pChar->m_pCharacterVarition->m_dCharacterParts.Length(); j < numj; ++j)
+	{
+		TXML::TCharacter::TLod& lod = pChar->m_pCharacterVarition->m_dCharacterParts[j];
+		if (lod.m_idsMeshPartName == idsMeshPartName)
+		{
+			for (unsigned int k = 0, numk = lod.m_dMeshPartLodNames.Length(); k < numk; ++k)
+			{
+				unsigned short index;
+				if (pChar->m_pMesh->m_pModel->GetMesh(lod.m_dMeshPartLodNames[k], index))
+				{
+					TRndMeshStatic* pRndMesh = pChar->m_pMesh->m_pModel->GetMesh(index);
+					if (pRndMesh && !pRndMesh->IsGhosted())
+						return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+
+void ICharacterVariationManager::TurnPartOn(ICharacter* pChar, TIDString idsMeshPartName) // FUNCTION: SHH 0x10514b20
+{
+	if (!pChar->m_pCharacterVarition)
+		return;
+
+	for (unsigned int j = 0, numj = pChar->m_pCharacterVarition->m_dCharacterParts.Length(); j < numj; ++j)
+	{
+		TXML::TCharacter::TLod& lod = pChar->m_pCharacterVarition->m_dCharacterParts[j];
+		if (lod.m_idsMeshPartName == idsMeshPartName)
+		{
+			for (unsigned int k = 0, numk = lod.m_dMeshPartLodNames.Length(); k < numk; ++k)
+			{
+				unsigned short index;
+				if (pChar->m_pMesh->m_pModel->GetMesh(lod.m_dMeshPartLodNames[k], index))
+				{
+					TRndMeshStatic* pRndMesh = pChar->m_pMesh->m_pModel->GetMesh(index);
+					if (pRndMesh)
+						pRndMesh->ClearGhostingStateFlag();
+				}
+			}
+		}
+	}
+}
+
+
+void ICharacterVariationManager::TurnPartOff(ICharacter* pChar, TIDString idsMeshPartName) // FUNCTION: SHH 0x10514d20
+{
+	if (!pChar->m_pCharacterVarition)
+		return;
+
+	for (unsigned int j = 0, numj = pChar->m_pCharacterVarition->m_dCharacterParts.Length(); j < numj; ++j)
+	{
+		TXML::TCharacter::TLod& lod = pChar->m_pCharacterVarition->m_dCharacterParts[j];
+		if (lod.m_idsMeshPartName == idsMeshPartName)
+		{
+			for (unsigned int k = 0, numk = lod.m_dMeshPartLodNames.Length(); k < numk; ++k)
+			{
+				unsigned short index;
+				if (pChar->m_pMesh->m_pModel->GetMesh(lod.m_dMeshPartLodNames[k], index))
+				{
+					TRndMeshStatic* pRndMesh = pChar->m_pMesh->m_pModel->GetMesh(index);
+					if (pRndMesh)
+						pRndMesh->SetGhostingStateFlag();
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -1875,12 +1875,12 @@ void ICharacter::LockToTriggerSequence(ITriggerSequence* pTriggerSequence) // FU
 }
 
 
-
-
-
-
-
-
+void ICharacter::SlayEd_Init() // FUNCTION: SHH 0x10519e10
+{
+	static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->GetVariationNamesForCharacter(this, m_dVariationNames);
+	if (m_idsVariationName.IsEmpty())
+		m_idsVariationName = g_idsDefault;
+}
 
 
 
@@ -3424,76 +3424,76 @@ void ICharacter::OfferCounterToTarget(const char* key, bool activate, float chan
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::OfferCounterToGroup(const char* key, bool activate, float Radius, bool checkHalfCircle, int coolDownTicks, float chanceToCounterOverride, bool failBlockOnCounterRollFail) // STUB: SHH 0x105205c0
+{
+	if (!IStandard->base.pIF->pDynamicParams->counters)
+		return;
+
+	float RadiusSquared = Radius * Radius;
+	const TArray<unsigned int>& dEnemies = ai->GetWorkingMemory()->GetCachedEnemies(ai);
+	const TMatrix4& MyWorld = Mtx_GetWorld();
+	for (const unsigned int* Index = dEnemies.Begin(), *End = dEnemies.End(); Index != End; ++Index)
+	{
+		IObject* pObject = TGO::GetObject(*Index, false);
+		if (!pObject || pObject->m_health.isDead)
+			continue;
+
+		ICharacter* pCharacter = static_cast<ICharacter*>(pObject);
+		if (!pCharacter->GetAI())
+			continue;
+
+		const TMatrix4& World = pCharacter->Mtx_GetWorld();
+		TVector ThreatDirection = World.rl - MyWorld.rl;
+		float DistanceSquared = ThreatDirection.LengthSquared();
+		if (DistanceSquared < RadiusSquared)
+		{
+			if (checkHalfCircle)
+			{
+				float Dot = MyWorld.rz ^ ThreatDirection;
+				if (Dot > 0.0f)
+				{
+					pCharacter->GetAI()->OfferCounter(this, key, activate, coolDownTicks, chanceToCounterOverride);
+				}
+			}
+			else
+			{
+				pCharacter->GetAI()->OfferCounter(this, key, activate, coolDownTicks, chanceToCounterOverride);
+			}
+		}
+	}
+}
+
+
+void ICharacter::OfferDodgeToTarget(const char* key, bool activate, int index) // FUNCTION: SHH 0x105207b0
+{
+	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(pScriptData->m_pTargetFinder->GetTarget(), false));
+	if (pTarget)
+	{
+		if (pTarget->GetAI())
+		{
+			pTarget->GetAI()->OfferDodge(this, key, activate, index);
+		}
+	}
+	else if (this == TGO::GetPlayer())
+	{
+		const TArray<unsigned int>& dChar = GetAI()->GetWorkingMemory()->GetCachedFriendlies(GetAI());
+		for (int i = 0; i < dChar.Length(); ++i)
+		{
+			ICharacter* pFriend = rtti_cast<ICharacter>(TGO::GetObject(dChar[i], false));
+			if (pFriend)
+			{
+				TVector toTarget = pFriend->Mtx_GetPosition() - Mtx_GetPosition();
+				if (toTarget.LengthHorizSquared() < 90000.0)
+				{
+					if ((toTarget.Normal() ^ Mtx_GetWorld().rz) > 0.5)
+					{
+						pFriend->GetAI()->OfferDodge(this, key, activate, index);
+					}
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -3974,30 +3974,30 @@ void ICharacter::Event_Delete() // FUNCTION: SHH 0x10522020
 }
 
 
+void ICharacter::Object_Remove() // FUNCTION: SHH 0x105220b0
+{
+	if (m_pMesh && m_pMesh->m_pModel.CanBeStreamed())
+	{
+		TResource_Base* pResourceInstance = m_pMesh->m_pModel.GetResourceBase();
+		pResourceInstance->m_filename = TIDString("");
+	}
 
+	IObject::Object_Remove();
 
+	if (!m_templateForCharacterManager || gGame->m_pManager_Map->IsReinitializing())
+	{
+		Warning(WARNING_Programming, TErrorString("Character '%s' (id=%d) is being destroyed in-level, but this is used as a template for the character manager!  If the character manager using this template tries to spawn a character it will cause trouble.", GetScriptName(), id));
+	}
 
+	if (IStandard->base.pIF->pStaticParams->dumpData)
+	{
+		if (GetAI())
+			GetAI()->Event_Delete();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (!pState || pState->m_idxCinematic == -1)
+			DumpData();
+	}
+}
 
 
 
@@ -4756,23 +4756,23 @@ void ICharacter::DeathBegin(float delayTime) // FUNCTION: SHH 0x10523800
 
 
 
+bool ICharacter::GetSequenceByDescription(TString& output, const TString& input) // FUNCTION: SHH 0x10525d80
+{
+	if (input.IsEmpty() || !pBaseInformation)
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TArray<TString> names;
+	TArray<const char*> desc;
+	for (int i = 0; i < names.Length(); ++i)
+	{
+		if (input == TString(desc[i]))
+		{
+			output = names.At(i);
+			return true;
+		}
+	}
+	return false;
+}
 
 
 void ICharacter::Ghost() // FUNCTION: SHH 0x10525f10
@@ -5875,18 +5875,18 @@ bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::QueryAdditionalSimpleDebugInfo(TArray<TString>& dInfo) // FUNCTION: SHH 0x1052a760
+{
+	TAIBrain* brain = GetAI()->GetBrain();
+	TString guardInfo("Guard Erosion Timer: %f [%f]", brain->Get_GuardErosionTimer(), GetAI()->GetAttributes()->Get_GuardErosionTimeCap());
+	TString hitsInfo("Guard Hits: %d [%d]", brain->Get_HitsBlocked(), brain->Get_HitCountBeforeBlocking());
+	TString blocksInfo("Blocks: %d [%d]", brain->Get_BlockCount(), brain->Get_HitCountBeforeBlowback());
+	TString stunInfo("Stun %f", m_StunCurrentPoints);
+	dInfo.Add(guardInfo);
+	dInfo.Add(hitsInfo);
+	dInfo.Add(blocksInfo);
+	dInfo.Add(stunInfo);
+}
 
 
 
@@ -7229,23 +7229,23 @@ TGMAttachment* ICharacter::Attachment_AddWorld(const TIDString& strName, const T
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+ICharacter* ICharacter::GetEnemy(bool bIncludeSearchEnemy) // FUNCTION: SHH 0x1052ede0
+{
+	if (TGO::GetPlayer() == this)
+	{
+		ICharacter* pEnemy = pScriptData->m_pTargetFinder->GetCharacterTarget();
+		if (!AI() || !GetAI()->Targets(pEnemy, false))
+		{
+			pEnemy = NULL;
+			const TArray<unsigned int>& dID = GetAI()->GetWorkingMemory()->GetCachedEnemies(GetAI());
+			if (dID.Length())
+				pEnemy = static_cast<ICharacter*>(TGO::GetObject(dID[0], false));
+		}
+		return pEnemy;
+	}
+	ICharacter* pEnemy = AI() ? GetAI()->Enemy() : NULL;
+	return pEnemy;
+}
 
 
 
@@ -7268,39 +7268,39 @@ void ICharacter::GetCharacterAnimationData(const TString& scriptName, TArray<TSt
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::GetCharacterSequences(const TString& scriptName, TArray<const char*>& sequenceNames, TArray<const char*>& animationNames) // FUNCTION: SHH 0x1052efb0
+{
+	const scripting::TScriptCharacterSequenceInfo* info = GetScriptCharacterSequenceInfo();
+	if (info)
+	{
+		int i = 0;
+		while (info[i].name)
+		{
+			if (StrICmp(scriptName.GetBufPtr(), info[i].name) == 0)
+			{
+				int j = 0;
+				if (info[i].sequences)
+				{
+					while (info[i].sequences[j])
+					{
+						sequenceNames.Add(info[i].sequences[j]);
+						j++;
+					}
+				}
+				else
+				{
+					sequenceNames.Add("None");
+				}
+			}
+			i++;
+		}
+	}
+	if (sequenceNames.Length() == 0)
+	{
+		sequenceNames.Add("None");
+	}
+	animationNames.Add("None");
+}
 
 
 
@@ -7549,19 +7549,19 @@ TVector ICharacter::GetAimAtPosition() // FUNCTION: SHH 0x10530060
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::GetAnimTime(float& time) const // FUNCTION: SHH 0x105300b0
+{
+	pState->GetAnimTime(time);
+	float tickFraction = (double)m_elapsedSinceTick / (double)TTickTime::m_tickTime;
+	if ((int)time >= 0)
+	{
+		time = (int)time + tickFraction;
+	}
+	else if (m_script->GetTweenLength(0) != 0.0)
+	{
+		time = (int)time + (m_script->GetTweenElapsed(0) + tickFraction) / m_script->GetTweenLength(0);
+	}
+}
 
 
 
