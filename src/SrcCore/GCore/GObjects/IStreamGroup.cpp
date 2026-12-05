@@ -6,8 +6,8 @@
 #include <limits.h>
 #include "IPoint.h"
 INSTANCE_IMPLEMENT(IStreamGroup, IEntity) // FUNCTION: SHH 0x102b7460 // FUNCTION: SHH 0x102b7470 // FUNCTION: SHH 0x102b7480 // FUNCTION: SHH 0x102b7490 // FUNCTION: SHH 0x102b74a0
-
-
+#include "../../../Slayer/StdGlobal/StdGlobalStream.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
 
 
 IStreamGroup::IStreamGroup() // FUNCTION: SHH 0x102b74e0
@@ -52,28 +52,28 @@ void IStreamGroup::StreamGroupLoadCallback(int groupIndex, void* pData) // FUNCT
 
 
 
-bool IStreamGroup::Init() // STUB: SHH 0x102b77a0
+bool IStreamGroup::Init() // FUNCTION: SHH 0x102b77a0
 {
 	if (!Parent::Init())
 		return false;
 
 
-	// Resolve the group name and register StreamGroupLoadCallback through TStreamManager.
+	m_index = IStandard->base.pIF->pStreamMgr->GetStreamGroupIndexFromGroupName(m_instanceName);
 
 
-
-
+	if (IStandard->base.pIF->pStreamMgr)
+		IStandard->base.pIF->pStreamMgr->RegisterStreamingCallback(StreamGroupLoadCallback, this);
 
 	return m_index != -1;
 }
 
 
 
-void IStreamGroup::Trigger() // STUB: SHH 0x102b7830
+void IStreamGroup::Trigger() // FUNCTION: SHH 0x102b7830
 {
 	Parent::Trigger();
 
-	// Request the group by index through TStreamManager::LoadStreamGroup.
+	IStandard->base.pIF->pStreamMgr->LoadStreamGroup(m_index);
 }
 
 

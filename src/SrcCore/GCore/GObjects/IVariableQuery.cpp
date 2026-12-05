@@ -2,13 +2,13 @@
 #include "IVariableQuery.h"
 #include "InstanceManager.h"
 #include "GO.h"
-#include "StdDynArray.hpp"
+#include <slayer/standard/StdDynArray.hpp>
 #include "../VariableDefinition.h"
 INSTANCE_IMPLEMENT(IVariableQuery, IEntity) // FUNCTION: SHH 0x1084ceb0 // FUNCTION: SHH 0x1084cec0 // FUNCTION: SHH 0x1084ced0 // FUNCTION: SHH 0x1084cee0 // FUNCTION: SHH 0x1084cef0
 // include: c:\slayer\PC\Slayer\standard
-#include <limits.h>
+// include: c:\slayer\pc
 TArray<TString> IVariableQuery::s_dVariable1Array;
-
+#include <limits.h>
 
 
 
@@ -1161,7 +1161,7 @@ template void TArray<IVariableQuery::TVariableQuery>::OnHeapReset();
 
 // FUNCTION: SHH 0x10851e10 ??_G?$TArray@UTVariableQuery@IVariableQuery@@@@UAEPAXI@Z
 
-// STUB: SHH 0x10851e50 ?At@?$TArray@UTVariableQuery@IVariableQuery@@@@QAEAAUTVariableQuery@IVariableQuery@@H@Z
+// FUNCTION: SHH 0x10851e50 ?At@?$TArray@UTVariableQuery@IVariableQuery@@@@QAEAAUTVariableQuery@IVariableQuery@@H@Z
 template IVariableQuery::TVariableQuery& TArray<IVariableQuery::TVariableQuery>::At(int);
 
 // FUNCTION: SHH 0x10851f50 ??$Destroy@PAUTVariableQuery@IVariableQuery@@@opt@@YAXPAUTVariableQuery@IVariableQuery@@0@Z

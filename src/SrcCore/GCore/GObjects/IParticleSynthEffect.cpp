@@ -10,7 +10,7 @@
 #include "../../../Slayer/Engine/eGraphics/particles/rndParticleSynthImplement.h"
 #include "GWatchState.h"
 
-
+const float EFFECT_ACTIVE_CHECK_DELAY = 0.5f;
 
 
 
@@ -107,7 +107,7 @@ void TFXDataController::CopyTrait(unsigned int trait, TFXDataTrait* pTrait) // F
 
 INSTANCE_IMPLEMENT(IParticleSynthEffect, IFXGroup) // FUNCTION: SHH 0x1073d5c0 // FUNCTION: SHH 0x1073d5d0 // FUNCTION: SHH 0x1073d5e0 // FUNCTION: SHH 0x1073d5f0 // FUNCTION: SHH 0x1073d600
 
-IParticleSynthEffect::IParticleSynthEffect() // STUB: SHH 0x1073d640 // The 0.5f constant has a separate, unmapped retail address.
+IParticleSynthEffect::IParticleSynthEffect() // FUNCTION: SHH 0x1073d640
 	: m_ghostWhenInactive(true),
 	  m_glowEffect(false),
 	  m_usePlacedWorldToCreateLocalOffset(true),
@@ -119,7 +119,7 @@ IParticleSynthEffect::IParticleSynthEffect() // STUB: SHH 0x1073d640 // The 0.5f
 	  m_loaded(false),
 	  m_triggerOnlyEffect(false),
 	  m_hasLocalParentOffset(false),
-	  m_effectActiveCheckDelay(0.5f)
+	  m_effectActiveCheckDelay(EFFECT_ACTIVE_CHECK_DELAY)
 {
 	managerFlags |= 0x80088;
 	m_localParentOffset.Identity();
@@ -185,7 +185,7 @@ bool IParticleSynthEffect::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned
 	return true;
 }
 
-void IParticleSynthEffect::RenderSetup(const TGTickParams& params) // STUB: SHH 0x1073e7a0 // The 0.5f constant has a separate, unmapped retail address.
+void IParticleSynthEffect::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x1073e7a0
 {
 	if (TGO::GetTotalElapsedGameTime() <= 0.0f)
 	{
@@ -207,7 +207,7 @@ void IParticleSynthEffect::RenderSetup(const TGTickParams& params) // STUB: SHH 
 			{
 				Ghost();
 			}
-			m_effectActiveCheckDelay = 0.5f;
+			m_effectActiveCheckDelay = EFFECT_ACTIVE_CHECK_DELAY;
 		}
 	}
 

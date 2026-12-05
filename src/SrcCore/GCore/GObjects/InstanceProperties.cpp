@@ -1,14 +1,12 @@
-#include "StdDynArray.hpp"
+// include: c:\slayer\PC\Slayer\standard
+// include: c:\slayer\pc
 #include "InstanceProperties.h"
-
-#include "TXMLPropertyFormatter.hpp"
+#include <slayer/standard/TXMLPropertyFormatter.hpp>
 #include "IInstance.h"
 #include "TProperty.h"
-
-namespace InstanceTemplates
-{
+#include "InstanceManager.h"
+namespace InstanceTemplates {
 TXMLPropertyFormatter* TXMLPropertyTemplate::m_formatter; // GLOBAL: SHH 0x11a93294
-
 void TXMLPropertyTemplate::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102b1100
 {
 	f.XML_Attr("Name", m_name);
@@ -18,7 +16,6 @@ void TXMLPropertyTemplate::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 	m_formatter = 0;
 }
 
-
 void TXMLPropertyTemplate::SetData(void* const dataPtr) const // FUNCTION: SHH 0x102b1170
 {
 	if (m_parent)
@@ -27,7 +24,6 @@ void TXMLPropertyTemplate::SetData(void* const dataPtr) const // FUNCTION: SHH 0
 		m_props[i]->SetData(dataPtr);
 }
 
-
 void TXMLPropertyTemplate::SetDefault(void* const dataPtr, void* const defaultPtr) const // FUNCTION: SHH 0x102b11f0
 {
 	if (m_parent)
@@ -35,7 +31,6 @@ void TXMLPropertyTemplate::SetDefault(void* const dataPtr, void* const defaultPt
 	for (int i = 0; i < m_props.Length(); ++i)
 		m_props[i]->SetDefault(dataPtr, defaultPtr);
 }
-
 
 bool TXMLPropertyTemplate::IsDefaultProperty(const TProperty* prop, void* const dataPtr) const // FUNCTION: SHH 0x102b1270
 {
@@ -47,21 +42,41 @@ bool TXMLPropertyTemplate::IsDefaultProperty(const TProperty* prop, void* const 
 	return false;
 }
 
-
 void TXMLPropertyTemplateContainer::SetDefaults(void* const dataPtr, void* const defaultPtr) const // FUNCTION: SHH 0x102b1310
 {
 	for (int i = 0; i < m_templates.Length(); ++i)
 		m_templates.At(i).SetDefault(dataPtr, defaultPtr);
 }
 
-const TXMLPropertyTemplate* TXMLPropertyTemplateContainer::FindTemplate(const TIDString& name) const // FUNCTION: SHH 0x102b1b10
+void TXMLPropertyTemplateContainer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102b1370
 {
+	f.XML_ElementList("Template", m_templates, TXMLPropertyTemplate(m_instance));
+}
+
+void TXMLPropertyTemplateContainer::XML_PostSerialize() // STUB: SHH 0x102b1450
+{
+	TScriptDef* scriptDef = m_instance->GetScriptDef();
+
 	for (int i = 0; i < m_templates.Length(); ++i)
-		if (m_templates[i].GetName() == name)
-			return &m_templates.At(i);
-	return 0;
+	{
+		TXMLPropertyTemplate& t = m_templates[i];
+		if (!t.GetParentName().IsEmpty() && t.GetParentName() != t.GetName())
+		{
+			ASSERTMSG(t.GetParentName() != t.GetName(), TString("Template %s inherits from itself!", t.GetParentName().ToString()));
+			for (TScriptDef* parentScript = scriptDef; parentScript; parentScript = parentScript->m_pScriptDefParent)
+			{
+				const TXMLPropertyTemplate* p = parentScript->GetPropertyTemplateContainer().FindTemplate(t.GetParentName());
+				if (p)
+				{
+					t.SetParent(p);
+					break;
+				}
+			}
+		}
+	}
 }
 }
+#include <slayer/standard/StdDynArray.hpp>
 
 // FUNCTION: SHH 0x102b1ba0 ??0?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@QAE@XZ
 // FUNCTION: SHH 0x102b1c20 ??1?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@UAE@XZ
@@ -122,5 +137,9 @@ template TArray<InstanceTemplates::TXMLPropertyBase*>& TArray<InstanceTemplates:
 // FUNCTION: SHH 0x102b3030 ??4TXMLPropertyTemplate@InstanceTemplates@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x102b3100 ??$UninitializedCopy@PAUTXMLPropertyTemplate@InstanceTemplates@@PAU12@@opt@@YAXPAUTXMLPropertyTemplate@InstanceTemplates@@00@Z
 // FUNCTION: SHH 0x102b31c0 ??$Move@PAUTXMLPropertyTemplate@InstanceTemplates@@PAU12@@opt@@YAXPAUTXMLPropertyTemplate@InstanceTemplates@@00@Z
-// STUB: SHH 0x102b1e10 ??$XML_ElementList@UTXMLPropertyTemplate@InstanceTemplates@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@ABUTXMLPropertyTemplate@InstanceTemplates@@H@Z
+// FUNCTION: SHH 0x102b1e10 ??$XML_ElementList@UTXMLPropertyTemplate@InstanceTemplates@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@ABUTXMLPropertyTemplate@InstanceTemplates@@H@Z
+// FUNCTION: SHH 0x102b2300 ??$XML_ElementList@UTXMLPropertyTemplate@InstanceTemplates@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@ABUTXMLPropertyTemplate@InstanceTemplates@@H@Z
+// FUNCTION: SHH 0x102b2440 ??$XML_ElementList@UTXMLPropertyTemplate@InstanceTemplates@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@ABUTXMLPropertyTemplate@InstanceTemplates@@H@Z
+// FUNCTION: SHH 0x102b2510 ??$XML_ElementList@UTXMLPropertyTemplate@InstanceTemplates@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@ABUTXMLPropertyTemplate@InstanceTemplates@@H@Z
+// FUNCTION: SHH 0x102b1780 static ValidateName
 #include "XMLDataLoader.hpp"

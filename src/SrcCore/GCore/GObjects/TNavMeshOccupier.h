@@ -10,6 +10,7 @@ struct TNavMeshOccupier {
 	bool m_bManagedTick; /* +0x002 */
 	bool m_bFloodFillBlocking; /* +0x003 */
 	TNMFaceLocater m_NM_NearestFace; /* +0x004 */
+	unsigned char unk08[0x64]; /* +0x008..+0x06B */
 	void UpdateOnce() { m_bNMUpdateOnce = true; } // tnavmeshoccupier.h:57
 	void UpdateOn() { m_bNMUpdateEveryTick = true; }
 	static float GetObjectMass(IObject* pObject);
