@@ -2,13 +2,12 @@
 #include "GObjects/InstanceManager.h"
 #include "GObjects/IAudio.h"
 #include "StdDynArray.hpp"
+#include "GObjects/TInstRenderData.h"
 
-
-
-
-
-
-
+static const float MAX_VOLUME = 102.0f;
+static const float MIN_VOLUME = -102.0f;
+static const float MIN_RAMP = 0.0f;
+static const float MAX_RAMP = 10.0f;
 
 
 
@@ -28,22 +27,18 @@ INSTANCE_IMPLEMENT(IAudioSetVolume, IEntity) // FUNCTION: SHH 0x104b8610 // FUNC
 
 
 
-// bool IAudioSetVolume::Init() // STUB: SHH 0x104b8690 // Needs the owning type declarations and the retail body.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+bool IAudioSetVolume::Init() // FUNCTION: SHH 0x104b8690
+{
+	mfTriggerVolume = (mfTriggerVolume < MIN_VOLUME) ? MIN_VOLUME : mfTriggerVolume;
+	mfTriggerVolume = (mfTriggerVolume > MAX_VOLUME) ? MAX_VOLUME : mfTriggerVolume;
+	mfUnTriggerVolume = (mfUnTriggerVolume < MIN_VOLUME) ? MIN_VOLUME : mfUnTriggerVolume;
+	mfUnTriggerVolume = (mfUnTriggerVolume > MAX_VOLUME) ? MAX_VOLUME : mfUnTriggerVolume;
+	mfTriggerRampTime = (mfTriggerRampTime < MIN_RAMP) ? MIN_RAMP : mfTriggerRampTime;
+	mfTriggerRampTime = (mfTriggerRampTime > MAX_RAMP) ? MAX_RAMP : mfTriggerRampTime;
+	mfUnTriggerRampTime = (mfUnTriggerRampTime < MIN_RAMP) ? MIN_RAMP : mfUnTriggerRampTime;
+	mfUnTriggerRampTime = (mfUnTriggerRampTime > MAX_RAMP) ? MAX_RAMP : mfUnTriggerRampTime;
+	return true;
+}
 
 
 void IAudioSetVolume::SlayEd_Init() // FUNCTION: SHH 0x104b88e0
@@ -52,16 +47,18 @@ void IAudioSetVolume::SlayEd_Init() // FUNCTION: SHH 0x104b88e0
 }
 
 
-// void IAudioSetVolume::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x104b8900 // Needs the owning type declarations and the retail body.
-// {
-
-
-
-
-
-
-
-// }
+void IAudioSetVolume::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x104b8900 // 679/670: IInstancePtr::operator!= calls GetPtr() adding 4-byte temp.
+{
+	dList.Add(new TInstRenderDataSprite("audio", 32.0f));
+	for (unsigned int i = 0; i < mSoundList.Length(); ++i)
+	{
+		if (mSoundList.At(i) != 0)
+		{
+			dList.Add(new TInstRenderDataLink(this, mSoundList.At(i), TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+		}
+	}
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}
 
 
 void IAudioSetVolume::Prop_Serialize() // FUNCTION: SHH 0x104b8ba0

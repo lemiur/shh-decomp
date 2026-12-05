@@ -2,7 +2,7 @@
 #include "GObjects/InstanceManager.h"
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "StdDynArray.hpp"
-
+#include "GObjects/TInstRenderData.h"
 
 
 
@@ -27,29 +27,23 @@ IAudioSpace::IAudioSpace() // FUNCTION: SHH 0x104b97b0
 	m_dReverbPresets.Add(TIDString());
 }
 
-// void IAudioSpace::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x104b9880 // Needs the owning type declarations and the retail body.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void IAudioSpace::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104b9880
+{
+	dList.Add(new TInstRenderDataSprite("reverbsource", 32.0f));
+	IEntity::SlayEd_QueryDrawInfo(dList);
+	if (!unk24C)
+	{
+		m_dReverbPresets.Clear();
+		for (int i = 0, len = TSoundAPI::GetSingleton()->GetReverbPresetNameStringIds().Length(); i < len; ++i)
+		{
+			m_dReverbPresets.Add(TSoundAPI::GetSingleton()->GetReverbPresetNameStringIds()[i]);
+		}
+		if (m_dReverbPresets.Length() > 0)
+			unk24C = true;
+		else
+			m_dReverbPresets.Add(TIDString());
+	}
+}
 
 void IAudioSpace::Prop_Serialize() // FUNCTION: SHH 0x104b9a70
 {
