@@ -175,15 +175,15 @@ void _UI::TUIScreenItem::GetRenderPosition(TVector& renderPosition) const // FUN
 	renderPosition += parentPosition;
 }
 
-void _UI::TUIScreenItem::GetChildren(TArray<_UI::TUIScreenItem *>& dChildren, bool bIncludeRoot) // STUB: SHH 0x107fb4a0
+void _UI::TUIScreenItem::GetChildren(TArray<_UI::TUIScreenItem *>& dChildren, bool bIncludeRoot) // FUNCTION: SHH 0x107fb4a0
 {
+	int count = m_dChildren.Length();
+	for (int i = 0; i < count; ++i)
+		m_dChildren[i]->GetChildren(dChildren, true);
 
+	if (bIncludeRoot)
+		dChildren.Add(this);
 
-	// statement
-	// statement
-
-	// statement
-	// statement
 }
 
 _UI::TUIScreenItem* _UI::TUIScreenItem::GetChild(TIDString) const // STUB: SHH 0x107fb510
