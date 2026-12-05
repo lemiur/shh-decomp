@@ -359,18 +359,18 @@ bool L_PositionOrientationUp(float* pPosition, float* pOrientation, float* pUp, 
 
 
 // L_HoldingControl
-bool L_HoldingControl() // STUB: SHH 0x101bda50 // Retail tests TStaticParams PC +0x154 (taken as noControl, X360 +0x147); the PC layout of TStaticParams is open.
+bool L_HoldingControl() // STUB: SHH 0x101bda50
 {
-	return !IStandard->base.pIF->pStaticParams->noControl && (IStandard->base.pIF->Input()->DebugKeyState(DIK_LCONTROL) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RCONTROL));
+	return !IStandard->base.pIF->pStaticParams->noControl && (IEngine()->Input()->DebugKeyState(DIK_LCONTROL) || IEngine()->Input()->DebugKeyState(DIK_RCONTROL));
 }
-bool L_HoldingShift() // STUB: SHH 0x101bdb60 // Retail tests TStaticParams PC +0x154 (taken as noControl, X360 +0x147); the PC layout of TStaticParams is open.
+bool L_HoldingShift() // STUB: SHH 0x101bdb60
 {
-	return !IStandard->base.pIF->pStaticParams->noControl && (IStandard->base.pIF->Input()->DebugKeyState(DIK_LSHIFT) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RSHIFT));
+	return !IStandard->base.pIF->pStaticParams->noControl && (IEngine()->Input()->DebugKeyState(DIK_LSHIFT) || IEngine()->Input()->DebugKeyState(DIK_RSHIFT));
 }
 // L_HoldingAlt
-bool L_HoldingAlt() // STUB: SHH 0x101bdc60 // Retail tests TStaticParams PC +0x154 (taken as noControl, X360 +0x147); the PC layout of TStaticParams is open.
+bool L_HoldingAlt() // STUB: SHH 0x101bdc60
 {
-	return !IStandard->base.pIF->pStaticParams->noControl && (IStandard->base.pIF->Input()->DebugKeyState(DIK_LMENU) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RMENU));
+	return !IStandard->base.pIF->pStaticParams->noControl && (IEngine()->Input()->DebugKeyState(DIK_LMENU) || IEngine()->Input()->DebugKeyState(DIK_RMENU));
 }
 
 // L_KeyboardDebugMode
