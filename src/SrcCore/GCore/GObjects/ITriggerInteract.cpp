@@ -4,20 +4,20 @@
 #include "StdArchive.h"
 #include "ICharacter.h"
 #include "GameCharState.h"
+#include "IMesh.h"
+#include "../../GMesh/GMAnimMesh.h"
+#include "../../GMesh/GMAnimMeshAHO.h"
+#include "CharacterInventory.h"
+#include "IPickup.h"
+#include "StdAssert.h"
+#include "StdMathTransform.h"
+#include "StdMathQuat.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "CharScriptImplement.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+const float c_fSlideDelay = 0.1f;
 
 
 
@@ -63,42 +63,44 @@ void ITriggerInteract::Event_Delete() // FUNCTION: SHH 0x104f3500
 
 }
 
-// bool ITriggerInteract::Init() // STUB: SHH 0x104f3540 // Needs the owning type declarations and the retail body.
-// {
+bool ITriggerInteract::Init() // FUNCTION: SHH 0x104f3540
+{
+	m_meshToTriggerMat.rl = m_vMeshOffset;
+
+	if (!ITriggerActivate::Init())
+		return false;
+
+	if (m_bHasCollision)
+	{
+		m_pCollisionContainer = TGO::Object_Spawn(IObject::GetClassScriptDef(), this, GetMeshMatrix());
+		if (m_pCollisionContainer)
+		{
+			m_pCollisionContainer->m_health.max = 9999999.0f;
+			m_pCollisionContainer->m_health.current = 9999999.0f;
+
+
+			IMesh::InitBounds(m_pCollisionContainer, m_pMesh, PHYSICS_CLASS(2), 3, true, false);
 
 
 
+			TGO::Hier_SetParent(this, m_pCollisionContainer);
+		}
+	}
+
+	if (!InitAnimation())
+		return false;
+
+	if (m_bPingpongMode && m_bStartAtPong && GetAnimationName() && m_pMesh)
+	{
+		m_pMesh->Update_Base(GetMeshMatrix(), 0.0f, 1.0f, TVector::ZERO);
+		if (m_bPingpongMode)
+			m_pingpongState = MOVE_TO_PONG;
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return true;
+}
 
 void ITriggerInteract::Prop_Serialize() // FUNCTION: SHH 0x104f3790
 {
@@ -109,13 +111,21 @@ void ITriggerInteract::Prop_Serialize() // FUNCTION: SHH 0x104f3790
 	GetClassScriptDef()->Prop_AddBool("Has collision", m_bHasCollision, 0);
 }
 
-// void ITriggerInteract::Start(ICharacter* pCharacter) // STUB: SHH 0x104f3860 // Needs the owning type declarations and the retail body.
-// {
+void ITriggerInteract::Start(ICharacter* pCharacter) // FUNCTION: SHH 0x104f3860
+{
+	ITriggerActivate::Start(pCharacter);
 
 
+	if (pCharacter->Inventory() && pCharacter->Inventory()->HeldItem())
+		pCharacter->Inventory()->HeldItem()->FadeDown(5.0f);
 
 
+	m_fSlideTimer = m_SlideTime;
+	m_fSlideDelayTimer = c_fSlideDelay;
+	if (m_pSlideCharacter)
+		{ ICharacter* pChar = m_pSlideCharacter; pChar->SetVelocity(TVector(0.0f, 0.0f, 0.0f)); }
 
+	StartAnimation();
 
 
 
@@ -126,19 +136,29 @@ void ITriggerInteract::Prop_Serialize() // FUNCTION: SHH 0x104f3790
 
 
 
+}
 
+void ITriggerInteract::StartAnimation() // FUNCTION: SHH 0x104f39a0
+{
 
+	if (GetAnimationName() && m_pMesh)
+	{
+		m_pMesh->Update_Base(GetMeshMatrix(), 0.0f, 1.0f, TVector::ZERO);
+		if (m_bPingpongMode)
+			m_pingpongState = MOVE_TO_PONG;
+	}
 
+}
 
+TMatrix4 ITriggerInteract::GetDesiredCharacterMatrix(ICharacter* pCharacter, float fElapsed) // FUNCTION: SHH 0x104f3a40
+{
+	pCharacter->m_pMesh->Update_Base(pCharacter->Mtx_GetWorld(), 0.0f, 1.0f, TVector::ZERO);
 
 
 
 
 
-// }
 
-// void ITriggerInteract::StartAnimation() // STUB: SHH 0x104f39a0 // Needs the owning type declarations and the retail body.
-// {
 
 
 
@@ -146,114 +166,87 @@ void ITriggerInteract::Prop_Serialize() // FUNCTION: SHH 0x104f3790
 
 
 
+	TMatrix4 mTemp; // Quirk: retail passes an uninitialized local TMatrix4 to Matrix4Inverse (lines 156-168 removed).
+	TMatrix4 deltaInv;
+	Matrix4Inverse(&deltaInv, &mTemp);
+	TMatrix4 mLever = pCharacter->Mtx_GetWorld() * deltaInv;
 
 
-// }
 
-// TMatrix4 ITriggerInteract::GetDesiredCharacterMatrix(ICharacter* pCharacter, float fElapsed) // STUB: SHH 0x104f3a40 // Needs the owning type declarations and the retail body.
-// {
+	TMatrix4 m = mLever * GetMeshMatrix();
 
 
+	m.ry.Set(0.0f, 1.0f, 0.0f); m.rx = m.ry % m.rz; m.rx.Normalize(); m.rz = m.rx % m.ry; return m;
+}
 
+void ITriggerInteract::SlideCharacter(float elapsed) // FUNCTION: SHH 0x104f3be0
+{
+	ASSERTMSG(m_pSlideCharacter, "Don't disable the \"use direction\"property for ITriggerInteract");
 
 
 
+	m_fSlideDelayTimer -= elapsed;
+	if (m_fSlideDelayTimer > 0.0f)
+		return;
 
+	m_targetCharacterMat = GetDesiredCharacterMatrix(m_pSlideCharacter, elapsed);
 
 
+	TVector vTargetPosition = m_targetCharacterMat.rl;
 
 
+	TVector vOldPosition = m_pSlideCharacter->Mtx_GetPosition();
+	TQuat qTarget = MQuatFromMatrix(m_targetCharacterMat);
 
 
 
 
 
+	TQuat qOld = MQuatFromMatrix(m_pSlideCharacter->Mtx_GetWorld());
 
 
 
 
+	TQuat qCurrent(false);
 
+	float bDone = 0.0f;
+	TVector vCurrentPosition;
+	m_fSlideTimer -= elapsed;
+	if (m_fSlideTimer <= 0.0f) { vCurrentPosition = vTargetPosition; qCurrent = qTarget; bDone = 1.0f; }
+	else { float t = 1.0f - m_fSlideTimer / m_SlideTime; vCurrentPosition = vOldPosition + (vTargetPosition - vOldPosition) * t; qCurrent = MQuatSlerp(qOld, qTarget, t, true); }
 
 
+	ASSERTMSG((vCurrentPosition).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", vCurrentPosition.x, vCurrentPosition.y, vCurrentPosition.z, __LINE__, __FILE__));
 
 
-// }
+	TCollision output;
+	TVector vOffset(0.0f, 50.0f, 0.0f); TGO::TestCollision_LineTrace(output, vCurrentPosition + vOffset, vCurrentPosition - vOffset, 0.0f, 0x6001c, 0, 0);
 
-// void ITriggerInteract::SlideCharacter(float elapsed) // STUB: SHH 0x104f3be0 // Needs the owning type declarations and the retail body.
-// {
+	if (output.detected)
+		vCurrentPosition.y = output.contactPoint.y;
 
 
+	TRotation rot(qCurrent / qOld);
+	TGO::MoveRelative(m_pSlideCharacter, elapsed, vCurrentPosition - vOldPosition, &rot, true);
 
+	m_pSlideCharacter->m_intendedFacingDir = m_pSlideCharacter->Mtx_GetWorld().rz;
+	m_pSlideCharacter->pScriptData->nav.vScriptDir = m_pSlideCharacter->Mtx_GetWorld().rz;
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (bDone)
+		Execute(m_pSlideCharacter);
+}
 
 TMatrix4 ITriggerInteract::GetMeshMatrix() // FUNCTION: SHH 0x104f46d0
 {
 	return m_meshToTriggerMat * Mtx_GetWorld();
 }
 
-// void ITriggerInteract::RenderSetup(const TGTickParams& params) // STUB: SHH 0x104f4720 // Needs the owning type declarations and the retail body.
-// {
+void ITriggerInteract::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x104f4720
+{
 
 
 
@@ -288,12 +281,12 @@ TMatrix4 ITriggerInteract::GetMeshMatrix() // FUNCTION: SHH 0x104f46d0
 
 
 
-
-
-
-
-
-// }
+	if (IStandard->base.pIF->pDynamicParams->drawMeshOrigin)
+	{
+		TRnd3DPrim::CoordinateSystem(m_targetCharacterMat, TVector(20.0f, 20.0f, 20.0f), TVector(0.0f, 0.0f, 0.0f), 1.0f, false, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(1.0f, 0.0f, 1.0f, 0.0f), TRGBA(1.0f, 0.0f, 0.0f, 1.0f), -1);
+		TRnd3DPrim::CoordinateSystem(Mtx_GetWorld(), TVector(20.0f, 20.0f, 20.0f), TVector(0.0f, 0.0f, 0.0f), 1.0f, false, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(1.0f, 0.0f, 1.0f, 0.0f), TRGBA(1.0f, 0.0f, 0.0f, 1.0f), -1);
+	}
+}
 
 void ITriggerInteract::UnTrigger() // FUNCTION: SHH 0x104f49f0
 {
@@ -350,7 +343,7 @@ bool ITriggerInteract::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x104f51b0 ?InitAnimation@ITriggerInteract@@MAE_NXZ // Needs the corresponding declaration, inline body or caller.
 // FUNCTION: SHH 0x104f51c0 ?GetAnimationName@ITriggerInteract@@MAEPBDXZ // Needs the corresponding declaration, inline body or caller.
 // FUNCTION: SHH 0x104f51d0 ?GetPingPongSwitchTime@ITriggerInteract@@MAEMXZ // Needs the corresponding declaration, inline body or caller.
-// STUB: SHH 0x104f5220 ??0TRotation@@QAE@ABUTQuat@@@Z // Needs the corresponding declaration, inline body or caller.
+// FUNCTION: SHH 0x104f5220 ??0TRotation@@QAE@ABUTQuat@@@Z
 // FUNCTION: SHH 0x104f52e0 ?CreateInstance@?$TScriptDefTemplate@VITriggerInteract@@@@UAEPAUIInstance@@XZ // Needs the corresponding declaration, inline body or caller.
 // FUNCTION: SHH 0x104f5460 ?GetTypeInfo@?$TScriptDefTemplate@VITriggerInteract@@@@UAE?AUTTypeInfoPrim@@XZ // Needs the corresponding declaration, inline body or caller.
 // FUNCTION: SHH 0x104f5490 ?CreateDefaultInstance@?$TScriptDefTemplate@VITriggerInteract@@@@MAEPAUIInstance@@XZ // Needs the corresponding declaration, inline body or caller.
