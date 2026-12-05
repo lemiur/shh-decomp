@@ -428,5 +428,17 @@ inline float TCinematic::GetLastEventTime() const
 {
 	return m_lastEventTime;
 }
+inline TCineScrollingTextureDiffusePositionList& TCinematic::GetCineDiffusePositionList() { return m_aCineDiffusePositionList; }
+inline TCineScrollingTextureDiffuseRotationList& TCinematic::GetCineDiffuseRotationList() { return m_aCineDiffuseRotationList; }
+inline TCineScrollingTextureDiffuseScaleList& TCinematic::GetCineDiffuseScaleList() { return m_aCineDiffuseScaleList; }
+inline TCineScrollingTextureSpecularPositionList& TCinematic::GetCineSpecularPositionList() { return m_aCineSpecularPositionList; }
+inline TCineScrollingTextureSpecularRotationList& TCinematic::GetCineSpecularRotationList() { return m_aCineSpecularRotationList; }
+inline TCineScrollingTextureSpecularScaleList& TCinematic::GetCineSpecularScaleList() { return m_aCineSpecularScaleList; }
+inline TCineScrollingTextureNormalPositionList& TCinematic::GetCineNormalPositionList() { return m_aCineNormalPositionList; }
+inline TCineScrollingTextureNormalRotationList& TCinematic::GetCineNormalRotationList() { return m_aCineNormalRotationList; }
+inline TCineScrollingTextureNormalScaleList& TCinematic::GetCineNormalScaleList() { return m_aCineNormalScaleList; }
+inline TCineScrollingTextureAlphaPositionList& TCinematic::GetCineAlphaPositionList() { return m_aCineAlphaPositionList; }
+inline TCineScrollingTextureAlphaRotationList& TCinematic::GetCineAlphaRotationList() { return m_aCineAlphaRotationList; }
+inline TCineScrollingTextureAlphaScaleList& TCinematic::GetCineAlphaScaleList() { return m_aCineAlphaScaleList; }
 TArchive& operator<<(TArchive& aArchive, TCinematic*& pCinematic);
 #endif

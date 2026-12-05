@@ -9,10 +9,10 @@
 // include: c:\slayer\PC
 #include "../../GMesh/GMMesh.h"
 INSTANCE_IMPLEMENT(IUVScrollControl, IEntity) // FUNCTION: SHH 0x102b8830 // FUNCTION: SHH 0x102b8840 // FUNCTION: SHH 0x102b8850 // FUNCTION: SHH 0x102b8860 // FUNCTION: SHH 0x102b8870
+#include "TCinematic.h"
+#include "TCinematics.h"
 
-
-
-
+static const double DEGREES_TO_RADIANS = 0.017453292f;
 
 
 
@@ -208,41 +208,41 @@ bool IUVScrollControl::Init() // FUNCTION: SHH 0x102b8da0
 
 
 
+void IUVScrollControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x102b93a0
+{
+	if (m_pCinematics)
+	{
+		TCinematic* pCinematic = m_pCinematics->GetCinematicList()[0];
+
+		for (int i = 0, numMeshes = m_dUVScrollMesh.Length(); i < numMeshes; i++)
+		{
+			TUVScrollMesh& UVScrollMesh = m_dUVScrollMesh.At(i);
+			if (!UVScrollMesh.m_IsScrolling)
+				continue;
 
 
+			if (!UVScrollMesh.m_Model.IsResourceValid())
+				continue;
 
 
+			ControlTexture(UVScrollMesh, 0, pCinematic->GetCineDiffusePositionList(), pCinematic->GetCineDiffuseRotationList(), pCinematic->GetCineDiffuseScaleList());
+			ControlTexture(UVScrollMesh, 1, pCinematic->GetCineNormalPositionList(), pCinematic->GetCineNormalRotationList(), pCinematic->GetCineNormalScaleList());
+			ControlTexture(UVScrollMesh, 2, pCinematic->GetCineSpecularPositionList(), pCinematic->GetCineSpecularRotationList(), pCinematic->GetCineSpecularScaleList());
+			ControlTexture(UVScrollMesh, 3, pCinematic->GetCineAlphaPositionList(), pCinematic->GetCineAlphaRotationList(), pCinematic->GetCineAlphaScaleList());
+		}
 
 
+		m_Timer += params.elapsed;
+		if (m_Timer > pCinematic->GetLastEventTime())
+		{
+			if (pCinematic->IsLooping())
+				m_Timer = 0.0f;
+			else
+				m_Timer = pCinematic->GetLastEventTime();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		}
+	}
+}
 
 
 
@@ -383,116 +383,116 @@ void IUVScrollControl::EndScroll() // FUNCTION: SHH 0x102b9a50 // The revised lo
 
 
 
+void IUVScrollControl::ProcessEvents(TCineList& List, TMatrix3& Matrix, void (*ProcessEventFunction)(float, TCine_Event*, TCine_Event*, TMatrix3&)) // STUB: SHH 0x102b9ac0 // Retail computes the sine argument on x87 (fmul/fsub) where ours uses SSE2, and iEnd/pPrevEvent and the float slots are ordered differently
+{
+	TCineList::TEventIterator i = List.Begin();
+	TCineList::TEventIterator iEnd;
 
 
+	TCine_Interp* pPrevEvent = rtti_cast<TCine_Interp>(*i);
+	for (; !pPrevEvent && i != iEnd; ++i)
+	{
+	}
 
+	for (; i != iEnd; ++i)
+	{
+		TCine_Interp* pEvent = rtti_cast<TCine_Interp>(*i);
+		if (!pEvent)
+			continue;
 
 
 
 
+		if (pEvent->GetBeginTime() >= m_Timer && m_Timer > pPrevEvent->GetBeginTime())
+		{
 
+			float Scale = (m_Timer - pPrevEvent->GetBeginTime()) / (pEvent->GetBeginTime() - pPrevEvent->GetBeginTime());
+			float SmoothScale = (MSin((Scale * 180.0 - 90.0) * DEGREES_TO_RADIANS) + 1.0) * 0.5;
+			float Blend = Scale < 0.5 ? pPrevEvent->m_fTimeInterp : pEvent->m_fTimeInterp;
 
+			float FinalScale = SmoothScale * Blend + Scale * (1.0 - Blend);
 
+			ProcessEventFunction(FinalScale, pPrevEvent, pEvent, Matrix);
+			break;
+		}
 
 
+		pPrevEvent = pEvent;
+	}
+}
 
 
 
 
 
+void IUVScrollControl::ProcessPositionEvent(float Scale, TCine_Event* pPrevEvent, TCine_Event* pEvent, TMatrix3& Matrix) // FUNCTION: SHH 0x102b9cf0
+{
+	ASSERT( ( cineDiffusePosition == pEvent->GetEventType() ) || ( cineSpecularPosition == pEvent->GetEventType() ) || ( cineNormalPosition == pEvent->GetEventType() ) || ( cineAlphaPosition == pEvent->GetEventType() ) );
+	ASSERT( pEvent->IsTypeOf( GETID( TCine_ScrollingTexturePosition ) ) );
+	ASSERT( pPrevEvent->IsTypeOf( GETID( TCine_ScrollingTexturePosition ) ) );
 
 
+	TCine_ScrollingTexturePosition* pPosition = static_cast<TCine_ScrollingTexturePosition*>(pEvent);
+	TCine_ScrollingTexturePosition* pPrevPosition = static_cast<TCine_ScrollingTexturePosition*>(pPrevEvent);
+	Matrix.rz.x += pPrevPosition->m_Position.x + (pPosition->m_Position.x - pPrevPosition->m_Position.x) * Scale;
+	Matrix.rz.y += pPrevPosition->m_Position.y + (pPosition->m_Position.y - pPrevPosition->m_Position.y) * Scale;
+}
 
 
 
 
 
+void IUVScrollControl::ProcessRotationEvent(float Scale, TCine_Event* pPrevEvent, TCine_Event* pEvent, TMatrix3& Matrix) // FUNCTION: SHH 0x102b9ec0
+{
+	ASSERT( ( cineDiffuseRotation == pEvent->GetEventType() ) || ( cineSpecularRotation == pEvent->GetEventType() ) || ( cineNormalRotation == pEvent->GetEventType() ) || ( cineAlphaRotation == pEvent->GetEventType() ) );
+	ASSERT( pEvent->IsTypeOf( GETID( TCine_ScrollingTextureRotation ) ) );
+	ASSERT( pPrevEvent->IsTypeOf( GETID( TCine_ScrollingTextureRotation ) ) );
 
 
+	TCine_ScrollingTextureRotation* pCurrRotation = static_cast<TCine_ScrollingTextureRotation*>(pEvent);
+	TCine_ScrollingTextureRotation* pPrevRotation = static_cast<TCine_ScrollingTextureRotation*>(pPrevEvent);
 
+	float NewAngle = (pPrevRotation->m_Angle + (pCurrRotation->m_Angle - pPrevRotation->m_Angle) * Scale) * DEGREES_TO_RADIANS;
+	float CosAngle = cosf(NewAngle);
+	float SinAngle = sinf(NewAngle);
 
+	float x = Matrix.rz.x * CosAngle + Matrix.rz.y * -SinAngle;
+	float y = Matrix.rz.x * SinAngle + Matrix.rz.y * CosAngle;
 
+	Matrix.rx.x = CosAngle;
+	Matrix.ry.y = CosAngle;
+	Matrix.rx.y = SinAngle;
+	Matrix.ry.x = -SinAngle;
 
+	Matrix.rz.x = x;
+	Matrix.rz.y = y;
+}
 
 
 
 
 
+void IUVScrollControl::ProcessScaleEvent(float Scale, TCine_Event* pPrevEvent, TCine_Event* pEvent, TMatrix3& Matrix) // FUNCTION: SHH 0x102ba120
+{
+	ASSERT( ( cineDiffuseScale == pEvent->GetEventType() ) || ( cineSpecularScale == pEvent->GetEventType() ) || ( cineNormalScale == pEvent->GetEventType() ) || ( cineAlphaScale == pEvent->GetEventType() ) );
+	ASSERT( pEvent->IsTypeOf( GETID( TCine_ScrollingTextureScale ) ) );
+	ASSERT( pPrevEvent->IsTypeOf( GETID( TCine_ScrollingTextureScale ) ) );
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TCine_ScrollingTextureScale* pScale = static_cast<TCine_ScrollingTextureScale*>(pEvent);
+	TCine_ScrollingTextureScale* pPrevScale = static_cast<TCine_ScrollingTextureScale*>(pPrevEvent);
+	float ScaleX = pPrevScale->m_Scale.x + (pScale->m_Scale.x - pPrevScale->m_Scale.x) * Scale;
+	float ScaleY = pPrevScale->m_Scale.y + (pScale->m_Scale.y - pPrevScale->m_Scale.y) * Scale;
+	Matrix.rx.x *= ScaleX;
+	Matrix.rx.y *= ScaleY;
+	Matrix.ry.x *= ScaleX;
+	Matrix.ry.y *= ScaleY;
+	Matrix.rz.x *= ScaleX;
+	Matrix.rz.y *= ScaleY;
+}
 
 
 
