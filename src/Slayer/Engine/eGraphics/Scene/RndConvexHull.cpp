@@ -88,17 +88,17 @@ ePlaneClipTest TRndConvexHull::TestSphere(const TVector& centre, const float rad
 
 inline ePlaneClipTest TRndConvexHull::TestPointsWithPlane(const TVector* pCorner, const int numPoints, TPlane& plane) const
 {
-	int numOutside = 0;
+	int outsideCount = 0;
 	int remaining = numPoints;
 	while (remaining--)
 	{
 		if (plane.DistanceToPlane(*pCorner) > 0.0f)
-			++numOutside;
+			++outsideCount;
 		++pCorner;
 	}
-	if (numOutside == numPoints)
+	if (outsideCount == numPoints)
 		return VISIBILITY_INVISIBLE;
-	else if (numOutside)
+	else if (outsideCount)
 		return VISIBILITY_PARTIAL;
 	return VISIBILITY_FULL;
 }
@@ -107,25 +107,25 @@ inline ePlaneClipTest TRndConvexHull::TestPointsWithPlane(const TVector* pCorner
 
 
 
-ePlaneClipTest TRndConvexHull::TestPoints(const TVector* pPoints, const int numPoints, unsigned char& coherencyTest) const // STUB: SHH 0x110e4dc0 // Inlined plane-test argument and temporary layout differs.
+ePlaneClipTest TRndConvexHull::TestPoints(const TVector* pPoints, const int numPoints, unsigned char& coherencyTest) const // FUNCTION: SHH 0x110e4dc0
 {
-	ePlaneClipTest visibility = VISIBILITY_FULL;
+	ePlaneClipTest result = VISIBILITY_FULL;
 	TPlane* pPlane = m_pPlanes;
 	unsigned int numPlanes = m_numPlanes;
-	unsigned int previousPlane = coherencyTest;
+	unsigned int cachedPlane = coherencyTest;
 	ePlaneClipTest planeVisibility;
 
 	if (coherencyTest < numPlanes)
 	{
-		planeVisibility = TestPointsWithPlane(pPoints, numPoints, pPlane[previousPlane]);
+		planeVisibility = TestPointsWithPlane(pPoints, numPoints, pPlane[cachedPlane]);
 		if (planeVisibility == VISIBILITY_INVISIBLE)
 			return VISIBILITY_INVISIBLE;
 		else if (planeVisibility == VISIBILITY_PARTIAL)
-			visibility = VISIBILITY_PARTIAL;
+			result = VISIBILITY_PARTIAL;
 	}
 	for (unsigned int plane = 0; plane < numPlanes; ++plane)
 	{
-		if (plane != previousPlane)
+		if (plane != cachedPlane)
 		{
 			planeVisibility = TestPointsWithPlane(pPoints, numPoints, pPlane[plane]);
 			if (planeVisibility == VISIBILITY_INVISIBLE)
@@ -134,11 +134,11 @@ ePlaneClipTest TRndConvexHull::TestPoints(const TVector* pPoints, const int numP
 				return VISIBILITY_INVISIBLE;
 			}
 			else if (planeVisibility == VISIBILITY_PARTIAL)
-				visibility = VISIBILITY_PARTIAL;
+				result = VISIBILITY_PARTIAL;
 		}
 	}
 	coherencyTest = RND_PLANECACHE_UNKNOWN_PLANE;
-	return visibility;
+	return result;
 }
 
 
@@ -150,25 +150,25 @@ ePlaneClipTest TRndConvexHull::TestPoints(const TVector* pPoints, const int numP
 
 
 
-ePlaneClipTest TRndConvexHull::TestBox(TVector* pTestBox, unsigned char& coherencyTest) const // STUB: SHH 0x110e4f80 // Inlined plane-test argument and temporary layout differs.
+ePlaneClipTest TRndConvexHull::TestBox(TVector* pTestBox, unsigned char& coherencyTest) const // FUNCTION: SHH 0x110e4f80
 {
-	ePlaneClipTest visibility = VISIBILITY_FULL;
+	ePlaneClipTest result = VISIBILITY_FULL;
 	TPlane* pPlane = m_pPlanes;
 	unsigned int numPlanes = m_numPlanes;
-	unsigned int previousPlane = coherencyTest;
+	unsigned int cachedPlane = coherencyTest;
 	ePlaneClipTest planeVisibility;
 
 	if (coherencyTest < numPlanes)
 	{
-		planeVisibility = TestPointsWithPlane(pTestBox, 8, pPlane[previousPlane]);
+		planeVisibility = TestPointsWithPlane(pTestBox, 8, pPlane[cachedPlane]);
 		if (planeVisibility == VISIBILITY_INVISIBLE)
 			return VISIBILITY_INVISIBLE;
 		else if (planeVisibility == VISIBILITY_PARTIAL)
-			visibility = VISIBILITY_PARTIAL;
+			result = VISIBILITY_PARTIAL;
 	}
 	for (unsigned int plane = 0; plane < numPlanes; ++plane)
 	{
-		if (plane != previousPlane)
+		if (plane != cachedPlane)
 		{
 			planeVisibility = TestPointsWithPlane(pTestBox, 8, pPlane[plane]);
 			if (planeVisibility == VISIBILITY_INVISIBLE)
@@ -177,11 +177,11 @@ ePlaneClipTest TRndConvexHull::TestBox(TVector* pTestBox, unsigned char& coheren
 				return VISIBILITY_INVISIBLE;
 			}
 			else if (planeVisibility == VISIBILITY_PARTIAL)
-				visibility = VISIBILITY_PARTIAL;
+				result = VISIBILITY_PARTIAL;
 		}
 	}
 	coherencyTest = RND_PLANECACHE_UNKNOWN_PLANE;
-	return visibility;
+	return result;
 }
 
 
@@ -283,7 +283,7 @@ ePlaneClipTest TRndConvexHull::TestLocalSphere(const TMatrix4& worldMatrix, cons
 }
 
 
-ePlaneClipTest TRndConvexHull::TestPoint(const TVector& worldPoint) const // STUB: SHH 0x110e6030 // The distance loop compares correctly but the retail frame reserves additional space.
+ePlaneClipTest TRndConvexHull::TestPoint(const TVector& worldPoint) const // FUNCTION: SHH 0x110e6030
 {
 	TPlane* pPlane = m_pPlanes;
 	unsigned int numPlanes = m_numPlanes;

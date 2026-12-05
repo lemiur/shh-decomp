@@ -129,7 +129,7 @@ void TRndPlaybackInterface::CreateMoviePlaybackQuadAndMaterial() // STUB: SHH 0x
 
 
 
-void TRndPlaybackInterface::DeleteMoviePlaybackQuadAndMaterial() // STUB: SHH 0x1117a7a0 // Retail also reserves the 28-byte frame of the declined inline TResource::Free, whose shared body is not recovered.
+void TRndPlaybackInterface::DeleteMoviePlaybackQuadAndMaterial() // FUNCTION: SHH 0x1117a7a0
 {
 	if (m_pFullscreenMovieMaterial)
 	{
@@ -317,7 +317,7 @@ TRndPlaybackInterface* TRndPlaybackInterface::LoadMovieFromMemoryFile(const void
 
 
 
-void TRndPlaybackInterface::Free(TRndPlaybackInterface* pPlaybackInterfaceToFree) // STUB: SHH 0x1117aef0 // The deferred enqueue has the expected instructions and a different caller frame size.
+void TRndPlaybackInterface::Free(TRndPlaybackInterface* pPlaybackInterfaceToFree) // FUNCTION: SHH 0x1117aef0
 {
 	unsigned int hashKey = GetHashKey(pPlaybackInterfaceToFree);
 
@@ -474,7 +474,7 @@ void TRndPlaybackInterface::RenderIntoBackBuffer() // FUNCTION: SHH 0x1117b6f0
 // FUNCTION: SHH 0x1117bb70 ?Insert@?$THash@PAUTRndPlaybackInterface@@@@QAE_NIPAUTRndPlaybackInterface@@@Z
 // FUNCTION: SHH 0x1117bc00 ?Contains@?$THash@PAUTRndPlaybackInterface@@@@QAE_NI@Z
 // FUNCTION: SHH 0x1117bc80 ??0iterator@?$THash@PAUTRndPlaybackInterface@@@@QAE@PBU1@@Z
-// STUB: SHH 0x1117bcd0 ?Find@?$THash@PAUTRndPlaybackInterface@@@@QAEPAUTRndPlaybackInterface@@I@Z // The shared THash code emits this instance with different locals, call boundaries or unwind data.
+// FUNCTION: SHH 0x1117bcd0 ?Find@?$THash@PAUTRndPlaybackInterface@@@@QAEPAUTRndPlaybackInterface@@I@Z
 // FUNCTION: SHH 0x1117bd60 ?Remove@?$THash@PAUTRndPlaybackInterface@@@@QAE_NI@Z
 // FUNCTION: SHH 0x1117be20 ?Clear@?$THash@PAUTRndPlaybackInterface@@@@QAEXXZ
 // FUNCTION: SHH 0x1117bec0 ?Accumulate@?$THash@PAUTRndPlaybackInterface@@@@QBEHAAU?$TArray@PAUTRndPlaybackInterface@@@@@Z
