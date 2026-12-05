@@ -95,7 +95,7 @@ struct TMatrix3
 };
 inline TMatrix4::TMatrix4(const TMatrix3& pMat, const TVector& pLoc)
 {
-	*Get_Matrix3() = pMat;
+	rx = pMat.rx; ry = pMat.ry; rz = pMat.rz;
 	rl = pLoc;
 }
 
