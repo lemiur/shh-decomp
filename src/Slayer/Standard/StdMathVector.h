@@ -36,7 +36,7 @@ __declspec(align(16)) struct TVector {
 	TVector operator-(const TVector& pSrc) const; // stdmathvector_x360.hpp:115
 	TVector operator*(float pMul) const; // stdmathvector_x360.hpp:57
 	TVector operator*(const TVector& pSrc) const;
-	TVector& operator*=(float pMul);
+	TVector& operator*=(float pMul); TVector& operator*=(const TVector& pSrc);
 	TVector& operator/=(float pDiv); TVector operator/(float pDiv) const;
 	TVector& operator+=(const TVector& pSrc);
 	TVector& operator-=(const TVector& pSrc); // stdmathvector_x360.hpp:142
@@ -394,6 +394,13 @@ inline float TVector4::Normalize() // FUNCTION: SHH 0x107b3a40
 	z *= inverseLength;
 	w *= inverseLength;
 	return length;
+}
+inline TVector& TVector::operator*=(const TVector& pSrc) // FUNCTION: SHH 0x105ed410
+{
+	x *= pSrc.x;
+	y *= pSrc.y;
+	z *= pSrc.z;
+	return *this;
 }
 extern const TVector g_vZero;
 #endif

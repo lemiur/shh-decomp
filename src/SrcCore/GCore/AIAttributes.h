@@ -258,11 +258,11 @@ struct TAIAttributes
 	void Set_CharClass(EAICharClass);
 	virtual EAIStance Get_CharacterStance(EAICharClass) = 0;
 	virtual void Set_CharacterStance(EAICharClass, EAIStance) = 0;
-	unsigned int Get_OptimizeFlags(); // aiattributes.h:416
+	unsigned int Get_OptimizeFlags() { return m_Data.m_optimizeFlags; } // aiattributes.h:416
 	void Set_OptimizeFlags(unsigned int);
 	float Get_RetreatCombatTime();
 	void Set_RetreatCombatTime(float);
-	bool Get_AllowRetreatRangeAttacks(); // aiattributes.h:422
+	bool Get_AllowRetreatRangeAttacks() { return m_Data.m_bAllowRetreatRangeAttacks; } // aiattributes.h:422
 	void Set_AllowRetreatRangeAttacks(bool);
 	bool Get_CanBlockWithWeapon();
 	void Set_CanBlockWithWeapon(bool);
@@ -270,7 +270,7 @@ struct TAIAttributes
 	void Set_EnemyRecoveryTime(float);
 	float Get_BiasBoost_Kill() { return m_Data.m_fAttackBias_Kill; } // aiattributes.h:431
 	void Set_BiasBoost_Kill(float);
-	float Get_InitialAttackDelay(); // aiattributes.h:434
+	float Get_InitialAttackDelay() { return m_Data.m_fInitialAttackDelay; } // aiattributes.h:434
 	void Set_InitialAttackDelay(float);
 	const TEventConfidenceEffectList& Get_EventConfidenceEffect() { return m_Data.m_dEventConfidenceEffectList; } // aiattributes.h:437
 	const TMovementControllerEntryList& Get_MovementControllers(); // aiattributes.h:438
