@@ -243,6 +243,6 @@ inline TResource<TRndMaterial>* TRndMesh::GetMaterialList() const { return m_pMa
 inline void TRndMeshStatic::PrepareRender() {} // FUNCTION: SHH 0x1104f5b0
 inline void TRndMeshDynamic::PrepareRender() {} // FUNCTION: SHH 0x1104f6c0
 inline void TRndMeshRef::PrepareRender() {} // FUNCTION: SHH 0x1104f830
-inline TRndMeshDynamic::~TRndMeshDynamic() {} // STUB: SHH 0x1104f710 // The base-destructor and exception frame still differ.
+inline TRndMeshDynamic::~TRndMeshDynamic() {} // FUNCTION: SHH 0x1104f710
 
 #endif
