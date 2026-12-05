@@ -2525,13 +2525,13 @@ void IObject::Hier_SetParent(IObject* pParent) // FUNCTION: SHH 0x10341580
 	TGO::Hier_SetParent(pParent, this);
 }
 
-void IObject::Hier_Reorder(IObject* pObject, IObject* pAfter) // STUB: SHH 0x10341640 // Retail reserves 12 more bytes of frame.
+void IObject::Hier_Reorder(IObject* pObject, IObject* pAfter) // FUNCTION: SHH 0x10341640
 {
 	m_dChildren.RemoveItem(pObject);
 	m_dChildren.InsertAtIndex(m_dChildren.Idx(pAfter) + 1, pObject);
 }
 
-void IObject::Hier_ReorderLast(IObject* pObject) // STUB: SHH 0x10341770 // Retail reserves 12 more bytes of frame.
+void IObject::Hier_ReorderLast(IObject* pObject) // FUNCTION: SHH 0x10341770
 {
 	m_dChildren.RemoveItem(pObject);
 	m_dChildren.InsertAtIndex(m_dChildren.Length(), pObject);

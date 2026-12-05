@@ -28,6 +28,23 @@ struct StdAudioPlug : public StdAudioItem
 	SA_ERROR CanConnectTo(const StdAudioPlug* otherPlug) const;
 	SA_ERROR ConnectTo(StdAudioPlug* otherPlug);
 };
+
+inline StdAudioPlug::StdAudioPlug()
+{
+	m_Process = 0;
+	m_Type = SA_ITEM_PLUG;
+	m_Size = sizeof(StdAudioPlug);
+	m_Patch = 0;
+	m_bIsInput = false;
+	m_bControlDataRate = false;
+	m_MajorType = SA_PATCH_AUDIO;
+	m_MinorType.m_Intrinsic = SA_INTRINSIC_FLOAT;
+	m_MinorType.m_Format = SA_PATCH_RAW;
+	m_MinorType.m_Intrinsic = SA_INTRINSIC_FLOAT;
+	m_MinorType.m_BitsPerSample = 32;
+	m_MinorType.m_NumChannels = 1;
+	m_MinorType.m_SampleRate = 44100;
+}
 }
 
 #endif

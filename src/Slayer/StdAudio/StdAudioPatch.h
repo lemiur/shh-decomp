@@ -758,7 +758,7 @@ inline StdAudioPatchBase<T>::~StdAudioPatchBase()
 }
 
 template <class T>
-SA_ERROR StdAudioPatchBase<T>::Reset()
+inline SA_ERROR StdAudioPatchBase<T>::Reset()
 {
 	m_InputRangeBegin = 0;
 	m_InputRangeEnd = 0;

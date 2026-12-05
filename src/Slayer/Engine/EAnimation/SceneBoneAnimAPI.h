@@ -218,7 +218,7 @@ struct TSkeletonState
 	~TSkeletonState();
 	void SetDirty();
 	void SetClean() { m_dirty = false; }
-	void SetInstanceData(void*);
+	void SetInstanceData(void* instanceData) { m_instanceData = instanceData; m_dirty = true; }
 	void AddRep(const TAnimationRep& rep)
 	{
 		m_dAnimation.Add(rep);
@@ -295,5 +295,14 @@ namespace TAnimationAPI { int Anim_GetNumCameraPaths(TResource<HavokAnimationAPI
 
 struct TCineCameraNode;
 namespace TAnimationAPI { bool Anim_GetCameraData(TResource<HavokAnimationAPI::THavokAnimData> animHandle, float time, TCineCameraNode& data, int index); }
+
+namespace HavokAnimationAPI { struct THavokSkeletonData; }
+namespace TAnimationAPI
+{
+void* CreateSkeletonInstance(const TFileName& filename, TSkeletonState* pState);
+void* CreateSkeletonInstance(TResource<HavokAnimationAPI::THavokSkeletonData>& skelData, TSkeletonState* pState, TFileName filename);
+TSkeletonState* CreateSkeletonState(void* inst, TResource<HavokAnimationAPI::THavokAnimData> anim, float weight, void* group);
+int Skel_GetBoneIndexFromRenderIndex(void* inst, int renderMatrixIndex);
+}
 
 #endif
