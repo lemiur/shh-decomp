@@ -249,7 +249,7 @@ inline TProperty* TPropertySystem::Prop_AddGrpList__(const char* pFieldName, TAr
 }
 
 template <class T, class TPropSystem>
-TProperty* TPropertySystem::Prop_Controller_Add__(const char* pszDesc, T& field, void* (*aConstructor)(), void (*aDestructor)(void*), const char* pFile, int line)
+inline TProperty* TPropertySystem::Prop_Controller_Add__(const char* pszDesc, T& field, void* (*aConstructor)(), void (*aDestructor)(void*), const char* pFile, int line)
 {
 	TProperty* pProperty = 0;
 

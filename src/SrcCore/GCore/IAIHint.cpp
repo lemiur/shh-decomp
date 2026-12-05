@@ -16,6 +16,8 @@
 #include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include <stdio.h>
+#include "AIDebug.h"
+#include "GObjects/IInteractiveMesh.h"
 
 struct ICharacter;
 struct TAIHintDependency;
@@ -32,8 +34,6 @@ static const char* s_playModeValues[] = {
 	"Once",
 	"Until Notified By Script"
 };
-
-
 
 
 
@@ -237,53 +237,53 @@ const TVector& IAIHint::Facing() const // FUNCTION: SHH 0x106aea80
 
 
 
+bool IAIHint::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // FUNCTION: SHH 0x106aeaa0
+{
+	if (!pAI)
+	{
+		return false;
+
+	}
+
+	if (pAI->GetBrain()->Get_ScriptedHint() == GetID())
+	{
+		return true;
+	}
+
+
+
+
+	if (!ValidForCharacter(pAI->m_pCharacter))
+	{
+		return false;
+	}
+
+
+
+	if (!VerifyLiveObjects())
+	{
+		return false;
+	}
 
 
 
 
 
+	TVector vTestPos = Mtx_GetPosition();
+
+	if (!TAITools::CanMoveToHint(pAI, this, 6.0f))
+	{
+
+		return false;
+	}
 
 
+	if (pResponse)
+	{ pResponse->m_coverFlags = 0; pResponse->m_coverSlot = 0; pResponse->m_vPosition = vTestPos; pResponse->m_fOffset = m_fOffset; }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -363,33 +363,33 @@ bool IAIHint::GetUsageParams(TAI* pAI, const THintUsageRequest& request, THintUs
 
 
 
+void IAIHint::HandleArrival(TAI* pAI) // FUNCTION: SHH 0x106aed50
+{
+
+
+	if (!ValidForCharacter(pAI->m_pCharacter))
+		return;
 
 
 
 
 
+	pAI->GetWorldState()->SetWSProp(WSK_AtNode, TAITools::GetAIObjectID(pAI), WST_HObject, id);
+	pAI->GetWorldState()->SetWSProp(WSK_AtNodeType, TAITools::GetAIObjectID(pAI), WST_EnumNodeType, NODETYPE_Hint);
+
+
+
+	for (unsigned int i = 0; i < m_dTriggerOnArrival.Length(); i++)
+	{
+		IObject* pObject = m_dTriggerOnArrival.At(i);
+		if (pObject) IObject::GlobalSendTrigger(pObject, false, this, false, 0, false);
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	AI_DEBUG_MSG(AIDEBUG_FLAG_ALL, pAI, "\"Hint\"", TString("Arrived at hint %d", GetID()));
+}
 
 void IAIHint::HandleUseBegin(TAI* pAI) // FUNCTION: SHH 0x106aeed0
 {
@@ -1181,35 +1181,35 @@ TAIHintDependency::~TAIHintDependency() // FUNCTION: SHH 0x106b1830
 	SetTrait(HINTDEP_None);
 }
 
+void TAIHintDependency::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b18b0
+{
+	pScriptDef->Prop_Controller_Begin_("Dependency", *GetController(), 0, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_AddNull("None");
+
+	SerializeControllers(pScriptDef);
+
+	pScriptDef->Prop_Controller_End();
+
+
+	pScriptDef->Prop_AddGrpList_("Conditions", m_dConditions, 0x100, 0, __FILE__, __LINE__)->SetHelpText("Conditions that must succeed for this dependency to run.");
+}
+
+void TAIHintDependency::SerializeControllers(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b1960
+{
 
 
 
 
 
+	TAIHintDependencyInfo_PlaySequence tPlaySeq;
+	pScriptDef->Prop_Controller_Add_("Play Sequence", tPlaySeq, __FILE__, __LINE__);
+	TAIHintDependencyInfo_Pause tPause;
+	pScriptDef->Prop_Controller_Add_("Pause", tPause, __FILE__, __LINE__);
+	TAIHintDependencyInfo_Interact tInteract;
+	pScriptDef->Prop_Controller_Add_("Interact", tInteract, __FILE__, __LINE__);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void TAIHintDependency::SetTrait(EAIHintDependencyType eTrait) // FUNCTION: SHH 0x106b1aa0
 {
@@ -1290,23 +1290,23 @@ void TAIHintDependency::TAIHintDependencyInfo_Interact::UpdateProperties() // FU
 
 
 
+void TAIHintDependency::TAIHintDependencyInfo_Interact::UpdateStates() // FUNCTION: SHH 0x106b1ef0
+{
+	static TIDString s_none = TIDStringLiteral("(None)");
+	m_dStates.Clear();
+	m_dStates.Add(s_none);
+	IInteractiveMesh* pMesh = rtti_cast<IInteractiveMesh>(m_pInteractiveMesh);
+	if (pMesh)
+	{
+		TArray<TIDString>& dStates = pMesh->m_dStateNames;
+		for (unsigned int i = 0; i < dStates.Length(); i++)
+			m_dStates.Add(dStates.At(i));
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1508,7 +1508,7 @@ bool TDriveVariables::ShouldTick() // FUNCTION: SHH 0x106b2bc0
 // FUNCTION: SHH 0x106b4300 ?UpdateProperties@TAIHintDependencyInfo@@UAEXXZ
 // FUNCTION: SHH 0x106b4310 ??0TAIHintDependencyInfo_Interact@TAIHintDependency@@QAE@XZ
 // FUNCTION: SHH 0x106b4400 ??1TAIHintDependencyInfo_PlaySequence@TAIHintDependency@@QAE@XZ
-// STUB: SHH 0x106b4490 ??1TAIHintDependencyInfo_Interact@TAIHintDependency@@QAE@XZ // The object lacks an out-of-line destructor.
+// FUNCTION: SHH 0x106b4490 ??1TAIHintDependencyInfo_Interact@TAIHintDependency@@QAE@XZ
 // FUNCTION: SHH 0x106b4510 ??1?$TControllerInterface@W4EAIHintDependencyType@@UTAIHintDependencyInfo@@@@QAE@XZ
 // FUNCTION: SHH 0x106b4520 ?Constructor@?$TControllerItemInterface@UTAIHintDependencyInfo_PlaySequence@TAIHintDependency@@@@SAPAUTAIHintDependencyInfo_PlaySequence@TAIHintDependency@@XZ
 // FUNCTION: SHH 0x106b45e0 ?Destructor@?$TControllerItemInterface@UTAIHintDependencyInfo_PlaySequence@TAIHintDependency@@@@SAXPAX@Z
