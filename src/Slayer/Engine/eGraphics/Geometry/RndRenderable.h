@@ -133,7 +133,7 @@ struct TRndRenderable
 	TRndRenderableType GetRenderableType() const { return m_type; }
 	void SetGhostingStateFlag();
 	void ClearGhostingStateFlag();
-	bool IsGhosted() const;
+	bool IsGhosted() const { return (m_stateFlags & 0x4) != 0; }
 	void DisableFrustumCulling();
 	void EnableFrustumCulling();
 	bool IsCharacter() const;
