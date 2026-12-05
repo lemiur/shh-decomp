@@ -74,7 +74,7 @@ struct TRndRenderable
 	void MergeFlags();
 	void CopyFlags(const TRndRenderable* pTemplate);
 	void CopyAndMergeFlags(const TRndRenderable* pTemplate);
-	void SetLightmappedSortFlag();
+	void SetLightmappedSortFlag() { m_sortFlags += 2; }
 	unsigned char GetLightmappedSortFlag() const { return static_cast<unsigned char>(m_sortFlags & 2); }
 	void ClearLightmappedSortFlag();
 	void SetStaticlyLitSortFlag();
@@ -96,7 +96,7 @@ struct TRndRenderable
 	bool IsDisabledRadianceGrid() const;
 	void SetDisableBlendShapeFade();
 	void ClearDisableBlendShapeFade();
-	bool IsDisabledBlendShapeFade() const;
+	bool IsDisabledBlendShapeFade() const { return (m_stateFlags & 0x40) != 0; }
 	bool IsCullable() const;
 	void SetGroupedRenderFlag();
 	void DisableZPrePass();
@@ -279,7 +279,7 @@ protected:
 	TBoundBox m_boundBox[1];
 	unsigned int m_lodBitField;
 	float m_lodScale;
-	float m_lodBlendAmount;
+	float m_lodBlendAmount; friend struct TRndGeometry;
 	friend struct TRndPortalHull; friend struct TRndPortalAgent; friend struct TRndSector; friend struct TParticleSynthSlayerInterface;
 public:
 	TRndStaticRenderable();
@@ -341,7 +341,7 @@ struct TRndBlendShapeData
 	char** m_pBlendShapeNames;
 private:
 	float* m_pBlendShapeWeights[1]; // The PC renderer has one render thread.
-};
+public: float* GetBlendShapeWeights() const { return m_pBlendShapeWeights[0]; } };
 struct TRndPSDData;
 
 struct TRndDynamicRenderable : public TRndStaticRenderable
