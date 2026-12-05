@@ -612,7 +612,7 @@ public:
 	T* GetNonConstPtr() const;
 
 	const T* operator->() const { const T* pData = GetPtr(); ASSERT(pData); return pData; } // stdglobalresource.h:559
-	T& operator*(); // stdglobalresource.h:560
+	T& operator*() { T* pData = GetPtr(); ASSERT(pData); return *pData; } // stdglobalresource.h:560
 
 	TResource_Base* GetResourceBase() { return m_pResBase; } // stdglobalresource.h:562
 	void InvalidateMemory() { m_pResBase->m_flags &= ~RESOURCEFLAG_IN_MEMORY; } // stdglobalresource.h:565

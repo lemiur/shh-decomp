@@ -10,9 +10,9 @@
 // include: c:\slayer\PC
 
 TArray<TString> TSectorPortalEntry::s_dLevelSectorPortalList; // GLOBAL: SHH 0x11a932a8
-
-
-
+#include "../../../Slayer/Engine/eGraphics/Scene/RndWorld.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndSector.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndPortal.h"
 
 
 TSectorPortalEntry::TSectorPortalEntry() : m_IsEnabled(true), m_SectorIndex(-1) // FUNCTION: SHH 0x102b3a80
@@ -162,38 +162,38 @@ void IPortalTrigger::InitInLevel() // FUNCTION: SHH 0x102b3dc0
 
 
 
+void IPortalTrigger::UpdatePortals() // FUNCTION: SHH 0x102b43b0
+{
 
 
 
 
+	TResource<TRndWorld>& world = TRndWorld::GetWorld();
+
+
+	if (!world.IsPtrValid())
+		return;
+	TRndWorld& rndWorld = *world;
+
+	for (unsigned int i = 0; i < m_dSectorPortalList.Length(); i++)
+	{
+
+		TSectorPortalEntry& entry = m_dSectorPortalList.At(i);
+
+
+		if (entry.m_SectorIndex == -1)
+			continue;
+		const TResource<TRndSector> Sector = rndWorld.GetSector(entry.m_SectorIndex, false);
 
 
 
+		if (!Sector.IsPtrValid())
+			continue;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TRndPortal* pPortal = Sector.GetPtr()->GetPortal(entry.m_PortalNameId);
+		if (pPortal) pPortal->SetActive(entry.m_IsEnabled);
+	}
+}
 
 
 
