@@ -506,6 +506,12 @@ inline void TRndRenderable::SetOpacityStateFlag(const float opacity, const unsig
 }
 
 #include "../VisualHints/RndVisualHint_Tint.h"
+inline void TRndRenderable::VisualHint_Tint(const float opacity, const TRGB& tintCol, const TRGB& addCol, const bool bApplyAsAmbient)
+{
+	const unsigned int threadIndex = 0;
+	SetOpacityStateFlag(opacity, threadIndex);
+	m_visualHints[threadIndex].Add(new TRndVisualHint_Tint(opacity, tintCol, addCol, bApplyAsAmbient));
+}
 inline void TRndRenderable::VisualHint_Tint(const float opacity, const TRGBA& tintCol, const TRGBA& addCol, const bool bApplyAsAmbient)
 {
 	const unsigned int threadIndex = 0;
