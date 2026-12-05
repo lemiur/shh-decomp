@@ -25,9 +25,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_Gurney_Struggle_Pre_Idle) // FUNCTION: SHH 0x10bc9390
 SCRIPT_SEQUENCE_TICK(seq_Gurney_Struggle_Pre_Idle, char_script_Alex) // FUNCTION: SHH 0x10bc9490
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Gurney_Struggle_Pre_Idle)
-
-
-
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
 
 short sq_idx_Gurney_Struggle_Idle;
 SCRIPT_SEQUENCE(seq_Gurney_Struggle_Idle, char_script_Alex, "Gurney_Struggle_Idle", sq_idx_Gurney_Struggle_Idle) // FUNCTION: SHH 0x10bc94c0
@@ -68,19 +68,19 @@ SCRIPT_SEQUENCE_EVENTS(seq_Gurney_Struggle_Idle) // FUNCTION: SHH 0x10bc9550
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle_Idle, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bc9820
-SCRIPT_SEQUENCE_TICK(seq_Gurney_Struggle_Idle, char_script_Alex) // STUB: SHH 0x10bc9840 // blocked: PC-only TDynamicParams+0x178 check in StdGlobalParams.h
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_Gurney_Struggle_Idle, char_script_Alex) // FUNCTION: SHH 0x10bc9840
+	c.tTimeInIMSTimer++;
+	if (c.bGurneyIdleStartedOnce || c.tTimeInIMSTimer.time > 11.0)
+	{
+		c.bGurneyIdleStartedOnce = true;
+		if (s_bGurneyPrompt)
+		{
+			c.Hud_TriggerStrugglePrompt((static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) ? 5 : 0x4f);
+			s_bGurneyPrompt = false;
+		}
+		if (c.gbCommand_WasOn((static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) ? 5 : 0x4f, 5, 0, 2))
+			c.IMS_SwitchState("Struggle", "attachmentPoint1", false);
+	}
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Gurney_Struggle_Idle)
@@ -111,9 +111,9 @@ SCRIPT_SEQUENCE_EVENTS(seq_Gurney_Struggle) // FUNCTION: SHH 0x10bc9a00
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Gurney_Struggle, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bc9c90
-SCRIPT_SEQUENCE_TICK(seq_Gurney_Struggle, char_script_Alex) // STUB: SHH 0x10bc9cb0 // blocked: PC-only TDynamicParams+0x178 check in StdGlobalParams.h
-
-
+SCRIPT_SEQUENCE_TICK(seq_Gurney_Struggle, char_script_Alex) // FUNCTION: SHH 0x10bc9cb0
+	if (c.Sequence_GetTick(0) > 15 && !c.gbCommand_WasOn((static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) ? 5 : 0x4f, 15, 0, 2))
+		c.IMS_SwitchState("Idle", "attachmentPoint1", false);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Gurney_Struggle)
 
@@ -177,18 +177,18 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Chair_Idle_GA) // FUNCTION: SHH 0x10bca150
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Idle_GA) // FUNCTION: SHH 0x10bca1b0
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bca270
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bca290 // blocked: SHV_AlexCharacter.h +4 offset shift at +0x16f0..+0x16fc
-
-
-
-
-
-
-
-
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		if (!c.unk16F0) { c.SoundPlay(c.sfxTortureChairDrilling, 1.0f); c.unk16F0 = true; }
+		if (s_bChairEnter) { c.FV.PlayerInputBlocked = true; s_bChairEnter = false; }
+		c.AnimCam_StandardPlay(c.IMS_TortureChairS1_Drill_Cam, 0.0f, 0.0f, false, ITP_NONE, true);
+		c.FX_SpawnTransient(c.fxLegBlood, TIDStringLiteral("IDS_FX_BLOOD_SPRAY06"));
+		c.FX_AttachBone(c.fxLegBlood, TIDStringLiteral("bind_leftUpLegroll"), false, 0);
+		c.FX_SetOffset(c.fxLegBlood, -2.0f, 4.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1);
+		c.FX_SendEvent(c.fxLegBlood, PEM_TRIGGER);
+		c.Target_SetTarget(0x293c);
+		c.stalkTarget = 0x293c;
+		c.Target_Trans("IMS_Alex_Chair_Idle_GR", 0, c.Sequence_GetTick(0), false, c.stalkTarget, 0.0f, false, 0);
+		c.Grapple_Grab(false, false, false);) // FUNCTION: SHH 0x10bca290
 
 
 
@@ -205,33 +205,33 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Idle_GA) // FUNCTION: SHH 0x10bca1b0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bca4b0
-SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex) // STUB: SHH 0x10bca4d0 // blocked: PC-only TDynamicParams+0x178 and SHV_AlexCharacter.h +4 offset shift at +0x16f4/+0x16fc
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex) // FUNCTION: SHH 0x10bca4d0
+	c.Damage(0.25f, 0);
+	c.tTimeInIMSTimer++;
+	if (c.Health_GetPoints() <= 2.0f)
+	{
+		c.FX_SendEvent(c.fxLegBlood, PEM_UNTRIGGER);
+		c.Damage_Target(10000.0f, 0, 0x293c);
+		c.Health_SetAmount(2.0f);
+		c.SoundStop(c.sfxTortureChairDrilling);
+		c.IMS_SwitchState("AlexDiesStage1", "attachmentPoint1", false);
+		c.Hud_DeactivateHealthBar();
+		c.Hud_UntriggerStrugglePrompt();
+		c.Phys_TurnOffAllCollisions();
+		c.IMS_ClearIMS();
+		c.Damage_Kill();
+		c.Death_Begin(15);
+	}
+	else if (c.tTimeInIMSTimer.time > 4.0)
+	{
+		if (s_bChairPrompt)
+		{
+			c.Hud_TriggerStrugglePrompt((static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) ? 5 : 0x4f);
+			s_bChairPrompt = false;
+		}
+		if (c.gbCommand_WasOn((static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) ? 5 : 0x4f, 5, 0, 2))
+			c.IMS_SwitchState("Struggle", "attachmentPoint1", false);
+	}
 
 
 
@@ -260,13 +260,13 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Struggle_Straps_GA) // FUNCTION: SHH 0
 
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // STUB: SHH 0x10bca950 // blocked: fxLegBlood is at +0x16fc in PC vs +0x16f8 in SHV_AlexCharacter.h
-
-
-
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd),
+		c.FX_SendEvent(c.fxLegBlood, PEM_UNTRIGGER);
+		c.Hud_UntriggerStrugglePrompt();
+		c.Grapple_Release();
+		c.Hud_DeactivateHealthBar();
+		c.SoundStop(c.sfxTortureChairDrilling);
+		c.IMS_SwitchState("AlexBreaksStraps", "attachmentPoint1", false);) // FUNCTION: SHH 0x10bca950
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), ) // FUNCTION: SHH 0x10bca9c0
 
 
@@ -275,31 +275,31 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Struggle_Straps_GA) // FUNCTION: SHH 0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TFrameRangeCondition condition(0, 264, -1), ) // FUNCTION: SHH 0x10bca9e0
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TFrameRangeCondition condition(265, 265, 0), ) // STUB: SHH 0x10bcaa00 // blocked: fxLegBlood is at +0x16fc in PC vs +0x16f8 in SHV_AlexCharacter.h
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TFrameRangeCondition condition(265, 265, 0), c.FX_SendEvent(c.fxLegBlood, PEM_UNTRIGGER);) // FUNCTION: SHH 0x10bcaa00
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, TFrameRangeCondition condition(266, -1, -1), ) // FUNCTION: SHH 0x10bcaa30
-SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex) // STUB: SHH 0x10bcaa50 // blocked: PC-only TDynamicParams+0x178 and SHV_AlexCharacter.h +4 offset shift at +0x16f4/+0x16fc
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex) // FUNCTION: SHH 0x10bcaa50
+	if (c.Anim_GetTick(0) < 220)
+		c.Damage(0.05f, 0);
+	if (c.Health_GetPoints() <= 2.0f)
+	{
+		c.FX_SendEvent(c.fxLegBlood, PEM_UNTRIGGER);
+		c.Damage_Target(10000.0f, 0, 0x293c);
+		c.Health_SetAmount(2.0f);
+		c.SoundStop(c.sfxTortureChairDrilling);
+		c.IMS_SwitchState("AlexDiesStage1", "attachmentPoint1", false);
+		c.Hud_DeactivateHealthBar();
+		c.Hud_UntriggerStrugglePrompt();
+		c.Phys_TurnOffAllCollisions();
+		c.IMS_ClearIMS();
+		c.Damage_Kill();
+		c.Death_Begin(15);
+	}
+	if (c.Sequence_GetTick(0) > 15 && !c.gbCommand_WasOn((static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) ? 5 : 0x4f, 15, 0, 2) && c.Anim_GetTick(0) < 265)
+	{
+		c.Trans(sq_idx_IMS_Alex_Chair_Straps_Reverse_GA, 0, c.Sequence_GetLength(0) - c.Sequence_GetTick(0), 0.0f, false);
+		c.IMS_NotifyTrans(sq_idx_IMS_Alex_Chair_Straps_Reverse_GA);
+	}
 
 
 
@@ -341,21 +341,21 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Chair_Straps_Reverse_GA) // FUNCTION: SHH 0x
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex, TFrameRangeCondition condition(-1, 0, -1), ) // FUNCTION: SHH 0x10bcae90
-SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex) // STUB: SHH 0x10bcaeb0 // blocked: fxLegBlood is at +0x16fc in PC vs +0x16f8 in SHV_AlexCharacter.h
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex) // FUNCTION: SHH 0x10bcaeb0
+	c.Damage(0.05f, 0);
+	if (c.Health_GetPoints() <= 2.0f)
+	{
+		c.Damage_Target(10000.0f, 0, 0x293c);
+		c.FX_SendEvent(c.fxLegBlood, PEM_UNTRIGGER);
+		c.Health_SetAmount(2.0f);
+		c.Hud_DeactivateHealthBar();
+		c.SoundStop(c.sfxTortureChairDrilling);
+		c.IMS_SwitchState("AlexDiesStage1", "attachmentPoint1", false);
+		c.Hud_UntriggerStrugglePrompt();
+		c.IMS_ClearIMS();
+		c.Damage_Kill();
+		c.Death_Begin(15);
+	}
 
 
 
@@ -384,14 +384,14 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Alex_Losing_GA) // FUNCTION: SHH 0x10bcaff0
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Losing_GA) // FUNCTION: SHH 0x10bcb030
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x10bcb110
-	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), ) // STUB: SHH 0x10bcb130 // blocked: SHV_AlexCharacter.h +4 offset shift at +0x16f1/+0x16f8
-
-
-
-
-
-
-
+	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter),
+		if (!c.unk16F1) { c.SoundPlay(c.sfxTortureChairStanding, 1.0f); c.unk16F1 = true; }
+		c.iButtonPressCounter = 0;
+		c.AnimCam_StandardPlay(c.IMS_TortureChairS2_Loose_Cam, 0.0f, 0.0f, false, ITP_NONE, true);
+		c.Grapple_Grab(false, false, false);
+		c.Target_Trans("IMS_Alex_Losing_GR", 0, c.Sequence_GetTick(0), false, 0, 0.0f, false, 0);
+		c.IMS_MeshAnimation("IMS_TortureChairS2_Loose_Chair", false, c.Sequence_GetTick(0), -1, -1, 1.0f, 0.0f, true, false);
+		c.Hud_TriggerStrugglePrompt(4);) // FUNCTION: SHH 0x10bcb130
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Hud_UntriggerStrugglePrompt(); c.iButtonPressCounter = 0;) // FUNCTION: SHH 0x10bcb220
 
@@ -401,31 +401,31 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Losing_GA) // FUNCTION: SHH 0x10bcb030
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), ) // FUNCTION: SHH 0x10bcb250
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Losing_GA, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10bcb270
-SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Losing_GA, char_script_Alex) // STUB: SHH 0x10bcb290 // blocked: SHV_AlexCharacter.h +4 offset shift at +0x16f8 (sfxTortureChairStanding)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Losing_GA, char_script_Alex) // FUNCTION: SHH 0x10bcb290
+	if (c.bFirstTimeLosing) { c.Anim_SetSpeed(0.1f, 0); c.bFirstTimeLosing = false; }
+	float fAnimSpeed = c.Anim_GetSpeed(0);
+	if (c.iForcedPushBack > 0) { c.bFirstTimeWinning = false; fAnimSpeed += 0.5f; c.iForcedPushBack--; }
+	else if (!c.gbCommand_WasOn(4, 10, 0, 2)) fAnimSpeed += 0.1f;
+	else if (c.gbCommand_WasOn(4, 0, 0, 2)) fAnimSpeed -= 0.15f;
+	if (fAnimSpeed < 0.0f) fAnimSpeed = 0.0f;
+	if (fAnimSpeed > 1.5f) fAnimSpeed = 1.5f;
+	if (fAnimSpeed >= 0.0f) c.Anim_SetSpeed(fAnimSpeed, 0);
+	if (c.Anim_GetSpeed(0) <= 0.3f)
+	{
+		c.iForcedPushBack = 0;
+		c.Trans(sq_idx_IMS_Alex_Losing_Reverse_GA, 0, c.Sequence_GetLength(0) - c.Sequence_GetTick(0), 0.0f, false);
+		c.IMS_NotifyTrans(sq_idx_IMS_Alex_Losing_Reverse_GA);
+	}
+	else if (c.Anim_GetTick(0) >= 188)
+	{
+		c.bDoNotSetDeathAnimation = true;
+		c.Hud_UntriggerStrugglePrompt();
+		c.SoundStop(c.sfxTortureChairStanding);
+		c.IMS_SwitchState("AlexDiesStage2", "attachmentPoint1", false);
+		c.IMS_ClearIMS();
+		c.Damage_Kill();
+		c.Death_Begin(1);
+	}
 
 
 
@@ -580,27 +580,27 @@ SCRIPT_SEQUENCE_EVENTS(seq_IMS_Alex_Winning_GA) // FUNCTION: SHH 0x10bcb990
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TFrameRangeCondition condition(100, 100, 0), c.Hud_UntriggerStrugglePrompt();) // FUNCTION: SHH 0x10bcbd40
 
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Alex_Winning_GA, char_script_Alex, TFrameRangeCondition condition(101, -1, -1), ) // FUNCTION: SHH 0x10bcbd60
-SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Winning_GA, char_script_Alex) // STUB: SHH 0x10bcbd80 // blocked: SHV_AlexCharacter.h +4 offset shift at +0x16f8 (sfxTortureChairStanding)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Winning_GA, char_script_Alex) // FUNCTION: SHH 0x10bcbd80
+	float fAnimSpeed = c.Anim_GetSpeed(0);
+	if (c.iForcedPushBack > 0) { fAnimSpeed -= 0.125f; c.iForcedPushBack--; }
+	else if (!c.gbCommand_WasOn(4, 10, 0, 2)) fAnimSpeed -= 0.1f;
+	else if (c.gbCommand_WasOn(4, 0, 0, 2)) fAnimSpeed += 0.15f;
+	if (fAnimSpeed < 0.0f) fAnimSpeed = 0.0f;
+	if (fAnimSpeed > 1.5f) fAnimSpeed = 1.5f;
+	if (fAnimSpeed >= 0.0f) c.Anim_SetSpeed(fAnimSpeed, 0);
+	if (c.Anim_GetSpeed(0) <= 0.2f)
+	{
+		c.Trans(sq_idx_IMS_Alex_Winning_Reverse_GA, 0, c.Sequence_GetLength(0) - c.Sequence_GetTick(0), 0.0f, false);
+		c.IMS_NotifyTrans(sq_idx_IMS_Alex_Winning_Reverse_GA);
+	}
+	else if (c.Anim_GetTick(0) >= 100)
+	{
+		c.Hud_UntriggerStrugglePrompt();
+		c.SoundStop(c.sfxTortureChairStanding);
+		c.IMS_SwitchState("JudgeDies", "attachmentPoint1", false);
+		c.FV.PlayerInputBlocked = false;
+		c.BlendFromCommittedState(-1, -1);
+	}
 
 
 
