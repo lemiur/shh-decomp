@@ -1,8 +1,9 @@
+#include "StdDynArray.hpp"
+#include <Slayer\standard\TPropertySystem.h>
 #include "SHV_ISilentHillTextMessageBound.h"
 #include "SHV_SHELL_OnScreenText.h"
 #include <InstanceManager.h>
 #include <limits.h>
-
 enum { MANAGERFLAG_UNK2000000 = 0x2000000 };
 #include "SHV_ISilentHillGuiManager.h"
 #include "SHV_UIScript.h"
@@ -15,13 +16,12 @@ enum { MANAGERFLAG_UNK2000000 = 0x2000000 };
 // Command IDs used by the bound's interaction and back controls.
 enum { TEXT_MESSAGE_ACTION_COMMAND = 0x22, TEXT_MESSAGE_BACK_COMMAND = 6 };
 enum { INVESTIGATION_BLUR_CHANNEL = 6 };
-
 #include "../../SrcCore/GCore/GObjects/ICameraControl.h"
 #include "../../SrcCore/GCore/GObjects/CommandManager.h"
 #include "../../SrcCore/GCore/GObjects/ICharacter.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
-
+// include: c:\slayer\PC
 
 
 
@@ -2086,13 +2086,13 @@ template IInstance* TScriptDefTemplate<ISHTextMessageBoundManager>::CreateDefaul
 // FUNCTION: SHH 0x10d6a5c0 ??$MoveOpt@PAUTTextMessageBoundHull@@PAU1@@detail@opt@@YAXPAUTTextMessageBoundHull@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10d6a690 ??$MoveOpt@PAUTTextMessageBoundSector@@PAU1@@detail@opt@@YAXPAUTTextMessageBoundSector@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10d6a760 ??$MoveOpt@PAUTTextMessageBound@@PAU1@@detail@opt@@YAXPAUTTextMessageBound@@00U?$IsPODTag@$0A@@01@@Z
-// STUB: SHH 0x10d63f60 ??$Prop_AddGrpList__@UTTextMessageBoundData@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTTextMessageBoundData@@@@FG0H@Z // The formatter assertion embeds a different TPropertySystem.h path.
+// FUNCTION: SHH 0x10d63f60 ??$Prop_AddGrpList__@UTTextMessageBoundData@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTTextMessageBoundData@@@@FG0H@Z
 template TProperty* TPropertySystem::Prop_AddGrpList__<TTextMessageBoundData, TScriptDef>(const char*, TArray<TTextMessageBoundData>&, short, unsigned short, const char*, int);
-// STUB: SHH 0x10d64490 ??$Prop_AddGrpList__@UTTextMessageBoundSector@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTTextMessageBoundSector@@@@FG0H@Z // The formatter assertion embeds a different TPropertySystem.h path.
+// FUNCTION: SHH 0x10d64490 ??$Prop_AddGrpList__@UTTextMessageBoundSector@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTTextMessageBoundSector@@@@FG0H@Z
 template TProperty* TPropertySystem::Prop_AddGrpList__<TTextMessageBoundSector, TScriptDef>(const char*, TArray<TTextMessageBoundSector>&, short, unsigned short, const char*, int);
-// STUB: SHH 0x10d647b0 ??$Prop_AddGrpList__@UTTextMessageBound@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTTextMessageBound@@@@FG0H@Z // The formatter assertion embeds a different TPropertySystem.h path.
+// FUNCTION: SHH 0x10d647b0 ??$Prop_AddGrpList__@UTTextMessageBound@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTTextMessageBound@@@@FG0H@Z
 template TProperty* TPropertySystem::Prop_AddGrpList__<TTextMessageBound, TScriptDef>(const char*, TArray<TTextMessageBound>&, short, unsigned short, const char*, int);
-// STUB: SHH 0x10d64bb0 ??$Prop_AddGrpList__@UTTextMessageBoundHull@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTTextMessageBoundHull@@@@FG0H@Z // The formatter assertion embeds a different TPropertySystem.h path.
+// FUNCTION: SHH 0x10d64bb0 ??$Prop_AddGrpList__@UTTextMessageBoundHull@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTTextMessageBoundHull@@@@FG0H@Z
 template TProperty* TPropertySystem::Prop_AddGrpList__<TTextMessageBoundHull, TScriptDef>(const char*, TArray<TTextMessageBoundHull>&, short, unsigned short, const char*, int);
 
 // Compiler-generated in this object:

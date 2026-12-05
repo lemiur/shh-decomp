@@ -1,6 +1,7 @@
+#include "StdDynArray.hpp"
+#include <Slayer\standard\TPropertySystem.h>
 #include "ICustomText.h"
 #include "InstanceManager.h"
-#include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TProperty.h"
 #include "TXMLPropertyFormatter.hpp"
@@ -13,6 +14,8 @@ TArray<const char*> g_FontNameMessages;
 #include "GO.h"
 #include "../../GMesh/GMAttachment.h"
 #include "StdTimer.h"
+// include: c:\slayer\PC
+
 
 
 
@@ -1280,7 +1283,7 @@ template void TArray<TXMLFontGroup>::Add<TXMLFontGroup const*>(TXMLFontGroup con
 // FUNCTION: SHH 0x10294800 ??$MoveOpt@PAUTXMLFontTexture@@PAU1@@detail@opt@@YAXPAUTXMLFontTexture@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10294910 ??$MoveOpt@PAUTXMLFontGroup@@PAU1@@detail@opt@@YAXPAUTXMLFontGroup@@00U?$IsPODTag@$0A@@01@@Z
 
-// STUB: SHH 0x1028d6a0 ??$Prop_AddGrpList__@UTCustomText@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCustomText@@@@FG0H@Z // The assertion path for TPropertySystem.h has different casing and directory spelling.
+// FUNCTION: SHH 0x1028d6a0 ??$Prop_AddGrpList__@UTCustomText@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCustomText@@@@FG0H@Z
 
 // STUB: SHH 0x10294120 ??$Serialize@UTXMLFont@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLFont@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TXMLFont>(TXMLPropertyFormatter&, char const*, TXMLFont&, TArchive&);
