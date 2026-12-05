@@ -3666,7 +3666,7 @@ void TResourceManager::InitPackMode(const char* szMapName) // FUNCTION: SHH 0x10
 }
 
 
-// STUB: SHH 0x10f1c4e0 void TResourceManager::Reset() // Open. The asset-tree replacement path and retail assertion anchoring remain open.
+
 
 
 
@@ -4211,26 +4211,26 @@ void TResourceManager::_StdText_Unload(void* pData) // FUNCTION: SHH 0x10f1e2b0
 
 
 
-void TResourceManager::RegisterQueryLooseAssetPath(bool (*fnQueryLooseAssetPath)(const char*, unsigned int, TFileName*)) // FUNCTION: SHH 0x10f1e3b0
+
+void TResourceManager::Reset() // FUNCTION: SHH 0x10f1c4e0
 {
-	m_fnQueryLooseAssetPath = fnQueryLooseAssetPath;
+
+	ASSERTMSG(m_platform == RESOURCEFLAG_PLATFORM_PC, "You can only reset the Resource Manager on PC!");
+
+	if (m_pTree)
+		delete m_pTree;
+
+	m_pTree = new PackageSystem::TAssetTree;
+	ASSERT(m_pTree != NULL);
+	if (m_pTree)
+		m_pTree = (PackageSystem::TAssetTree*)LoadAssetTree(m_pTree, m_platform);
 }
 
-bool TResourceManager::QueryRefinementCallback(int size, short refinement, short category) // FUNCTION: SHH 0x10f1e3f0
-{
-	TResourceManager* pResMgr = IStandard->base.pIF->pRes;
-	if (pResMgr->m_dRefinement.Length() <= pResMgr->m_refinementCategory)
-	{
-		int start = pResMgr->m_dRefinement.Length();
-		pResMgr->m_dRefinement.SetLength(pResMgr->m_refinementCategory + 1, TMemoryRefinement());
-		for (int i = start; i < pResMgr->m_dRefinement.Length(); ++i)
-			MemSet(&pResMgr->m_dRefinement[i], 0, sizeof(TMemoryRefinement));
-	}
-	pResMgr->m_dRefinement[refinement].bytes += (size + 31) & ~15;
-	pResMgr->m_dRefinement[refinement].category = category;
-	++pResMgr->m_dRefinement[refinement].allocs;
-	return true;
-}
+
+
+
+
+
 void TResourceManager::SuspendStreamGroup(bool suspended) // FUNCTION: SHH 0x10f1c690
 {
 	if (suspended)
@@ -4269,10 +4269,10 @@ void TResourceManager::EndStreamGroup() // FUNCTION: SHH 0x10f1c950
 	m_dStackSegment[iThreadContext][m_nStackSegment[iThreadContext]] = -1;
 }
 
-
-
-
-
+void TResourceManager::RegisterQueryLooseAssetPath(bool (*fnQueryLooseAssetPath)(const char*, unsigned int, TFileName*)) // FUNCTION: SHH 0x10f1e3b0
+{
+	m_fnQueryLooseAssetPath = fnQueryLooseAssetPath;
+}
 char* GetAssetSubcategoryString(int subcategory) // FUNCTION: SHH 0x10f1e510
 {
 	switch (subcategory)
@@ -4536,21 +4536,21 @@ void TResourceManager::ApproximateAggregateAssetTotals(TResourceManager::TApprox
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TResourceManager::QueryRefinementCallback(int size, short refinement, short category) // FUNCTION: SHH 0x10f1e3f0
+{
+	TResourceManager* pResMgr = IStandard->base.pIF->pRes;
+	if (pResMgr->m_dRefinement.Length() <= pResMgr->m_refinementCategory)
+	{
+		int start = pResMgr->m_dRefinement.Length();
+		pResMgr->m_dRefinement.SetLength(pResMgr->m_refinementCategory + 1, TMemoryRefinement());
+		for (int i = start; i < pResMgr->m_dRefinement.Length(); ++i)
+			MemSet(&pResMgr->m_dRefinement[i], 0, sizeof(TMemoryRefinement));
+	}
+	pResMgr->m_dRefinement[refinement].bytes += (size + 31) & ~15;
+	pResMgr->m_dRefinement[refinement].category = category;
+	++pResMgr->m_dRefinement[refinement].allocs;
+	return true;
+}
 
 bool TResourceManager::QueryPath(const char* pResName, unsigned int type, TFileName& filename, void* pData) // FUNCTION: SHH 0x10f1d9e0
 {
