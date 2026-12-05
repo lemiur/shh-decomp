@@ -113,17 +113,17 @@ void TAIConditionController_Float::Prop_Serialize(TScriptDef* pScriptDef) // STU
 
 
 
+void TAIConditionController_Var::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10627030
+{
+	Parent::Prop_Serialize(pScriptDef);
+
+	m_variable.Prop_Serialize(pScriptDef);
+}
+
 void TAIConditionController_Var::UpdateProps() // FUNCTION: SHH 0x10627060
 {
 	m_variable.UpdateProps();
 }
-
-
-
-
-
-
-
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x106274d0 ??1?$TProperty_GroupList@UTAIConditionArg@TAIConditionControllerBase@@@@UAE@XZ
