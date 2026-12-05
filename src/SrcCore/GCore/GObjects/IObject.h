@@ -234,7 +234,7 @@ public:
 	virtual void Render_DebugAttachments(const TDebugDrawOptions& options); // vtbl slot 69, iobject.cpp:1964
 	virtual float Render_ComputeAlphaFadeDistance(const TMatrix4& cameraMatrix); // vtbl slot 70, iobject.cpp:2028
 	float Render_GetScale() const { return m_objectScale; } // iobject.h:395
-	void Render_SetScale(float value); // iobject.h:396
+	void Render_SetScale(float value) { m_objectScale = value; } // iobject.h:396
 	virtual TRGBA Render_QueryDebugColor() const; // vtbl slot 71, iobject.h:397
 	virtual bool Mesh_Get(TGMMeshSpec*& spec, TGMMesh*& mesh) { return false; } // vtbl slot 72, iobject.h:398 // FUNCTION: SHH 0x10113240
 	virtual TGMMesh* Mesh(); // vtbl slot 73, iobject.cpp:361

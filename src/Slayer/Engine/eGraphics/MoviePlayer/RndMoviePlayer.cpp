@@ -253,16 +253,16 @@ void TRndMoviePlayerPlatformSpecificData::Open(const char* pFilename, bool bSoun
 
 
 
-void TRndMoviePlayerPlatformSpecificData::OpenPreview(const char* pFilename, unsigned int& width, unsigned int& height, unsigned int& numFrames, float& frameRate, bool bOpenFromMemoryFile) // STUB: SHH 0x11175b40 // The open flags and metadata reads are present. The Bink handle and assertion use different frame slots.
+void TRndMoviePlayerPlatformSpecificData::OpenPreview(const char* pFilename, unsigned int& width, unsigned int& height, unsigned int& numFrames, float& frameRate, bool bOpenFromMemoryFile) // FUNCTION: SHH 0x11175b40
 {
 	BinkSetSoundTrack(0, NULL);
-
 	enum { RND_BINK_PREVIEW_FLAGS = 0x08204400 };
+	const unsigned int flags = RND_BINK_PREVIEW_FLAGS;
 	BINK* binkHandle;
 	if (bOpenFromMemoryFile)
-		binkHandle = BinkOpen(pFilename, RND_BINK_PREVIEW_FLAGS | BINKFROMMEMORY);
+		binkHandle = BinkOpen(pFilename, flags | BINKFROMMEMORY);
 	else
-		binkHandle = BinkOpen(pFilename, RND_BINK_PREVIEW_FLAGS);
+		binkHandle = BinkOpen(pFilename, flags);
 
 
 

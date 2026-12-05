@@ -2829,3 +2829,38 @@ template TFXStripTracerTemplate* TResource<TFXStripTracerTemplate>::operator->()
 // FUNCTION: SHH 0x104d2cb0 ?IsTypeOf@IStripFX@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x104cd3e0 ??_GTProjectile@@UAEPAXI@Z
 // FUNCTION: SHH 0x104cd420 ??_GTWeaponProjectile@@UAEPAXI@Z
+// STUB: SHH 0x104ce790 ??$XML_Element@UTRoundTemplate@@@TXMLPropertyFormatter@@QAEXPBDAAUTRoundTemplate@@00@Z
+#include "XMLDataLoader.hpp"
+template void TXMLPropertyFormatter::XML_Element<TRoundTemplate>(char const*, TRoundTemplate&, char const*, char const*);
+// FUNCTION: SHH 0x104ceed0 ??$XML_ElementList@UTRoundRangeInformation@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRoundRangeInformation@@@@H@Z
+template void TXMLPropertyFormatter::XML_ElementList<TRoundRangeInformation>(char const*, TArray<TRoundRangeInformation>&, int);
+// FUNCTION: SHH 0x104cf0d0 ??$XML_Element@UTRoundBehaviorMotion@@@TXMLPropertyFormatter@@QAEXPBDAAUTRoundBehaviorMotion@@00@Z
+template void TXMLPropertyFormatter::XML_Element<TRoundBehaviorMotion>(char const*, TRoundBehaviorMotion&, char const*, char const*);
+// FUNCTION: SHH 0x104cf210 ??$XML_Element@UTRoundBehaviorHoming@@@TXMLPropertyFormatter@@QAEXPBDAAUTRoundBehaviorHoming@@00@Z
+template void TXMLPropertyFormatter::XML_Element<TRoundBehaviorHoming>(char const*, TRoundBehaviorHoming&, char const*, char const*);
+// FUNCTION: SHH 0x104cf350 ??$XML_Element@UTRoundBehaviorExplosive@@@TXMLPropertyFormatter@@QAEXPBDAAUTRoundBehaviorExplosive@@00@Z
+template void TXMLPropertyFormatter::XML_Element<TRoundBehaviorExplosive>(char const*, TRoundBehaviorExplosive&, char const*, char const*);
+// FUNCTION: SHH 0x104cf490 ??$XML_Element@UTRoundBehaviorCollision@@@TXMLPropertyFormatter@@QAEXPBDAAUTRoundBehaviorCollision@@00@Z
+template void TXMLPropertyFormatter::XML_Element<TRoundBehaviorCollision>(char const*, TRoundBehaviorCollision&, char const*, char const*);
+// FUNCTION: SHH 0x104cf5d0 ??$XML_Element@UTRoundBehaviorGrow@@@TXMLPropertyFormatter@@QAEXPBDAAUTRoundBehaviorGrow@@00@Z
+template void TXMLPropertyFormatter::XML_Element<TRoundBehaviorGrow>(char const*, TRoundBehaviorGrow&, char const*, char const*);
+// FUNCTION: SHH 0x104cf710 ??$XML_Element@UTRoundBehaviorLight@@@TXMLPropertyFormatter@@QAEXPBDAAUTRoundBehaviorLight@@00@Z
+template void TXMLPropertyFormatter::XML_Element<TRoundBehaviorLight>(char const*, TRoundBehaviorLight&, char const*, char const*);
+// FUNCTION: SHH 0x104cf850 ??$XML_Element@UTAreaInformation@@@TXMLPropertyFormatter@@QAEXPBDAAUTAreaInformation@@00@Z
+template void TXMLPropertyFormatter::XML_Element<TAreaInformation>(char const*, TAreaInformation&, char const*, char const*);
+// FUNCTION: SHH 0x104d0170 ??$XML_Element@UTRoundTemplate@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRoundTemplate@@11@Z
+template void TXMLPropertyTextStreamWriter::XML_Element<TRoundTemplate>(TXMLPropertyFormatter&, char const*, TRoundTemplate&, char const*, char const*);
+// FUNCTION: SHH 0x104d0a90 ??$XML_Element@UTRoundBehaviorMotion@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRoundBehaviorMotion@@11@Z
+template void TXMLPropertyTextStreamWriter::XML_Element<TRoundBehaviorMotion>(TXMLPropertyFormatter&, char const*, TRoundBehaviorMotion&, char const*, char const*);
+// FUNCTION: SHH 0x104d0d30 ??$XML_Element@UTRoundBehaviorHoming@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRoundBehaviorHoming@@11@Z
+template void TXMLPropertyTextStreamWriter::XML_Element<TRoundBehaviorHoming>(TXMLPropertyFormatter&, char const*, TRoundBehaviorHoming&, char const*, char const*);
+// FUNCTION: SHH 0x104d0fd0 ??$XML_Element@UTRoundBehaviorExplosive@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRoundBehaviorExplosive@@11@Z
+template void TXMLPropertyTextStreamWriter::XML_Element<TRoundBehaviorExplosive>(TXMLPropertyFormatter&, char const*, TRoundBehaviorExplosive&, char const*, char const*);
+// FUNCTION: SHH 0x104d1270 ??$XML_Element@UTRoundBehaviorCollision@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRoundBehaviorCollision@@11@Z
+template void TXMLPropertyTextStreamWriter::XML_Element<TRoundBehaviorCollision>(TXMLPropertyFormatter&, char const*, TRoundBehaviorCollision&, char const*, char const*);
+// FUNCTION: SHH 0x104d1510 ??$XML_Element@UTRoundBehaviorGrow@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRoundBehaviorGrow@@11@Z
+template void TXMLPropertyTextStreamWriter::XML_Element<TRoundBehaviorGrow>(TXMLPropertyFormatter&, char const*, TRoundBehaviorGrow&, char const*, char const*);
+// FUNCTION: SHH 0x104d17b0 ??$XML_Element@UTRoundBehaviorLight@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRoundBehaviorLight@@11@Z
+template void TXMLPropertyTextStreamWriter::XML_Element<TRoundBehaviorLight>(TXMLPropertyFormatter&, char const*, TRoundBehaviorLight&, char const*, char const*);
+// FUNCTION: SHH 0x104d1a50 ??$XML_Element@UTAreaInformation@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAreaInformation@@11@Z
+template void TXMLPropertyTextStreamWriter::XML_Element<TAreaInformation>(TXMLPropertyFormatter&, char const*, TAreaInformation&, char const*, char const*);

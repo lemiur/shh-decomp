@@ -192,9 +192,9 @@ struct TAIAttributes
 	void Set_StalkAttackIdlePercentage(float);
 	float Get_BlockProbability(); // aiattributes.h:315
 	void Set_BlockProbability(float);
-	int Get_BlockMinCount(); // aiattributes.h:318
+	int Get_BlockMinCount() { return m_Data.m_nBlockMinCount; } // aiattributes.h:318
 	void Set_BlockMinCount(int);
-	int Get_BlockMaxCount(); // aiattributes.h:321
+	int Get_BlockMaxCount() { return m_Data.m_nBlockMaxCount; } // aiattributes.h:321
 	void Set_BlockMaxCount(int);
 	float Get_GuardErosionTime(); // aiattributes.h:324
 	void Set_GuardErosionTime(float);
@@ -204,9 +204,9 @@ struct TAIAttributes
 	void Set_GuardErosionTimeCap(float);
 	TIDString& Get_GuardSequence(); // aiattributes.h:333
 	void Set_GuardSequence(const TIDString&);
-	float Get_HitCountBeforeBlowbackMin(); // aiattributes.h:336
+	float Get_HitCountBeforeBlowbackMin() { return (float)m_Data.m_nHitCountBeforeBlowbackMin; } // aiattributes.h:336
 	void Set_HitCountBeforeBlowbackMin(int);
-	float Get_HitCountBeforeBlowbackMax(); // aiattributes.h:339
+	float Get_HitCountBeforeBlowbackMax() { return (float)m_Data.m_nHitCountBeforeBlowbackMax; } // aiattributes.h:339
 	void Set_HitCountBeforeBlowbackMax(int);
 	TIDString& Get_BlowbackSequence(); // aiattributes.h:342
 	void Set_BlowbackSequence(const TIDString&);
@@ -214,7 +214,7 @@ struct TAIAttributes
 	void Set_BlockRange(float);
 	float Get_MinDistForRangedAttacks(); // aiattributes.h:348
 	void Set_MinDistForRangedAttacks(float);
-	float Get_Accuracy(); // aiattributes.h:351
+	float Get_Accuracy() { return m_Data.m_fAccuracy; } // aiattributes.h:351
 	void Set_Accuracy(float fAccuracy) { m_Data.m_fAccuracy = fAccuracy; } // aiattributes.h:352
 	float Get_SplineGen_TanOffsetInchesPerFootPerSecond(); // aiattributes.h:358
 	void Set_SplineGen_TanOffsetInchesPerFootPerSecond(float);
@@ -252,7 +252,7 @@ struct TAIAttributes
 	void Set_MinBlockerWeight(float);
 	bool Get_CanJoinSquads(); // aiattributes.h:400
 	void Set_CanJoinSquads(bool);
-	bool Get_CanLeadSquads(); // aiattributes.h:403
+	bool Get_CanLeadSquads() { return m_Data.m_bCanLeadSquads; } // aiattributes.h:403
 	void Set_CanLeadSquads(bool);
 	EAICharClass Get_CharClass() { return static_cast<EAICharClass>(m_Data.m_eCharClass); } // aiattributes.h:406
 	void Set_CharClass(EAICharClass);

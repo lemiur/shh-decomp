@@ -916,7 +916,7 @@ TXMLKeypadButton* TXMLKeypadPuzzleControllerData::GetButton(const TXML2DGridLoca
 
 
 
-void TXMLKeypadButton::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e87ae0 // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
+void TXMLKeypadButton::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e87ae0
 {
 	f.XML_Attr("MeshName", m_meshName);
 	f.XML_Attr("ButtonValue", m_buttonValue);
@@ -982,7 +982,7 @@ template void TArray<TXMLKeypadButton>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10e8b8b0 ??_G?$TScriptDefTemplate@UIInvestigationPuzzle_Keypad@@@@UAEPAXI@Z
 
 
-// STUB: SHH 0x10e89fd0 ??$XML_ElementList@UTXMLKeypadButton@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLKeypadButton@@@@H@Z // Open. The keypad controller XML serializer must emit this formatter instantiation.
+// FUNCTION: SHH 0x10e89fd0 ??$XML_ElementList@UTXMLKeypadButton@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLKeypadButton@@@@H@Z
 // STUB: SHH 0x10e8b3c0 ??$UninitializedCopy@PAUTXMLKeypadButton@@PAU1@@opt@@YAXPAUTXMLKeypadButton@@00@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
 // FUNCTION: SHH 0x10e8b490 ??$MoveOpt@PAUTXMLKeypadButton@@PAU1@@detail@opt@@YAXPAUTXMLKeypadButton@@00U?$IsPODTag@$0A@@01@@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
 

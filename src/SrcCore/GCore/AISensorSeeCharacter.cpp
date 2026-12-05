@@ -5,3 +5,441 @@
 template bool const& TArray<bool>::At(int)const ;
 
 // STUB: SHH 0x10693c60 ??1?$TMap@I_N@@QAE@XZ // The implicit destructor needs the original sensor-map lifetime to emit its body.
+
+#include "AISensorSeeCharacter.h"
+#include "GObjects/AI.h"
+#include "GObjects/GO.h"
+#include "AISensorMgr.h"
+#include "AIWorkingMemory.h"
+#include "GObjects/ICharacter.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TAISensorSeeCharacter::TAISensorSeeCharacter() // STUB: SHH 0x10692900
+	: m_bUseFOV(false)
+{
+	m_bUseFOV = true;
+	m_hForceNoCacheObject = 0;
+
+
+}
+
+
+
+
+
+
+
+
+
+void TAISensorSeeCharacter::Save() // STUB: SHH 0x106929b0
+{
+
+}
+
+void TAISensorSeeCharacter::Load() // STUB: SHH 0x106929c0
+{
+
+}
+
+
+
+
+
+
+
+
+
+
+float TAISensorSeeCharacter::GetSenseDistSq(float fStimRadius) // STUB: SHH 0x106929d0
+{
+	float fSenseDist = m_pAI->GetSightRange() + fStimRadius;
+	fSenseDist *= fSenseDist;
+	return fSenseDist;
+}
+
+
+
+
+
+
+
+
+
+TAIWMFact* TAISensorSeeCharacter::CreateWorkingMemoryFact(TAIStimulusRecord* pStimRecord) // STUB: SHH 0x10692a20
+{
+
+	TAIWMFact* pFact = 0;
+
+	TAIWMFact charFactQuery;
+	charFactQuery.SetFactType(FACT_Character, 1.0f);
+	charFactQuery.SetTargetObject(pStimRecord->m_hStimulusSource, 1.0f);
+	pFact = m_pAI->GetWorkingMemory()->FindWMFact(charFactQuery);
+
+
+
+	if (!pFact)
+
+		pFact = m_pAI->GetWorkingMemory()->CreateWMFact(FACT_Character);
+
+
+	return pFact;
+}
+
+
+
+
+
+
+
+
+
+
+
+float TAISensorSeeCharacter::IncreaseStimulation(float fCurrentStim, float fRateModifier, TAIStimulusRecord* pStimRecord, TAIDB_StimulusRecord* pStimulus) // STUB: SHH 0x10692b20
+{
+	// Blocked: retail inlines TAI::GetEvents with ASSERT(m_pEvents) at ai.h:162; the AI.h accessor has no assert.
+	return 0;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+float TAISensorSeeCharacter::DecreaseStimulation(float fCurrentStim, TAIDB_StimulusRecord* pStimulus) // STUB: SHH 0x10692c40
+{
+
+
+	if (m_pAI->GetCharacter() == TGO::GetPlayer())
+
+		return 0.0f;
+
+
+	return Parent::DecreaseStimulation(fCurrentStim, pStimulus);
+}
+
+
+
+
+
+
+
+
+
+void TAISensorSeeCharacter::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList) // STUB: SHH 0x10692c80
+{
+	if (!pFactList)
+	{
+		return;
+	}
+
+
+
+	float fCompareTime = (float)m_pAI->GetSensorMgr()->GetStimulusListNewIterationTime();
+	m_pAI->GetWorkingMemory()->CollectFactsUnupdated(FACT_Character, pFactList, fCompareTime);
+}
+
+
+
+
+
+
+
+
+
+
+
+bool TAISensorSeeCharacter::DoComplexCheck(TAIStimulusRecord* pRecord, float& fRateModifier) // STUB: SHH 0x10692cf0
+{
+	// Recover the retail control flow and call sites.
+	return false;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+bool TAISensorSeeCharacter::CheckVisibility(const TVector& vMyPos, float fSeeDistSq, unsigned int hObject, bool bHostile) // STUB: SHH 0x10693650
+{
+	// Recover the retail control flow and call sites.
+	return false;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+// STUB: SHH 0x10693c20 ??_ETAISensorSeeCharacter@@UAEPAXI@Z
+
+// STUB: SHH 0x10693cc0 ??1TAISensorSeeCharacter@@UAE@XZ

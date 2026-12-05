@@ -65,7 +65,7 @@ bool TAIMovementControllerBase::Initialize(TAI* pAI, const TMovementControllerEn
 
 
 
-void TMovementControllerEntryList::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1069e910
+void TMovementControllerEntryList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1069e910
 {
 	// Resolve the serializer frame around the XML_ElementList instantiation.
 	f.XML_ElementList("Controller", m_dEntries, INT_MAX);
@@ -101,7 +101,7 @@ void TMovementControllerEntry::XML_Serialize(TXMLPropertyFormatter& f) // STUB: 
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1069ed50 ??_GTAIMovementControllerBase@@UAEPAXI@Z
-// STUB: SHH 0x1069ed90 ??$XML_ElementList@UTMovementControllerEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMovementControllerEntry@@@@H@Z
+// FUNCTION: SHH 0x1069ed90 ??$XML_ElementList@UTMovementControllerEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMovementControllerEntry@@@@H@Z
 // FUNCTION: SHH 0x1069ef00 ??$XML_ElementList@UTMovementControllerEntry@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMovementControllerEntry@@@@H@Z
 template void TXMLPropertyTextStreamReader::XML_ElementList<TMovementControllerEntry>(TXMLPropertyFormatter&, char const*, TArray<TMovementControllerEntry>&, int);
 // FUNCTION: SHH 0x1069f0d0 ??$XML_ElementList@UTMovementControllerEntry@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMovementControllerEntry@@@@H@Z

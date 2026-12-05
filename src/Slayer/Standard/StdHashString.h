@@ -29,14 +29,37 @@ struct THashAllocator
 	int m_nAllocated;
 
 	THashAllocator(int preallocCount);
+
+
+
+
+
+
+
+
 	~THashAllocator()
 	{
 		if (!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(m_dNodeAlloc))
 			delete[] m_dNodeAlloc;
 	}
 
-	THashNode<T>* Allocate();
+	THashNode<T>* Allocate()
+	{
+		ASSERT(m_pFreeList);
 
+		++m_nAllocated;
+
+		THashNode<T>* pRet = m_pFreeList;
+		m_pFreeList = m_pFreeList->m_lpNext;
+		if (m_pFreeList)
+			m_pFreeList->m_lpPrev = 0;
+
+		pRet->m_lpNext = 0;
+
+		if (pRet == reinterpret_cast<THashNode<T>*>(0xcdcdcdcd))
+			int i = 1; // a node the free list never initialised: somewhere to break
+		return pRet;
+	}
 	THashNode<T>* Free(THashNode<T>* pNode)
 	{
 		THashNode<T>* pNext = pNode->m_lpNext;
@@ -52,6 +75,7 @@ struct THashAllocator
 	void PreAllocate(int count);
 	void OnMapUnload();
 };
+
 
 template<class T, int N>
 struct THashString
@@ -115,7 +139,9 @@ inline THashAllocator<T>::THashAllocator(int preallocCount)
 template<class T>
 inline void THashAllocator<T>::PreAllocate(int count)
 {
-	if (count <= 0 || m_preallocCount)
+	if (count <= 0)
+		return;
+	if (m_preallocCount)
 		return;
 
 	m_preallocCount = count;
@@ -159,19 +185,6 @@ inline void THashString<T, N>::AccumulateNames(TArray<const char*>& dName) const
 			pNode = pNode->m_lpNext;
 		}
 	}
-}
-
-template<class T>
-inline THashNode<T>* THashAllocator<T>::Allocate()
-{
-	ASSERT(m_pFreeList);
-	++m_nAllocated;
-	THashNode<T>* pNode = m_pFreeList;
-	m_pFreeList = m_pFreeList->m_lpNext;
-	if (m_pFreeList)
-		m_pFreeList->m_lpPrev = 0;
-	pNode->m_lpNext = 0;
-	return pNode;
 }
 
 template<class T, int N>
@@ -235,9 +248,8 @@ inline void THashString<T, N>::Insert(const char* lpszKey, T lpData)
 	pNode->m_lpData = lpData;
 	if (m_copyStrings)
 	{
-		char* pCopy = new char[StrLen(lpszKey) + 1];
-		StrCpy(pCopy, lpszKey);
-		pNode->m_lpszKey = pCopy;
+		pNode->m_lpszKey = new char[StrLen(lpszKey) + 1];
+		StrCpy(const_cast<char*>(pNode->m_lpszKey), lpszKey);
 	}
 	else
 		pNode->m_lpszKey = lpszKey;
@@ -296,18 +308,6 @@ inline bool THashString<T, N>::Find(T*& outData, const char* lpszKey) const
 	}
 	return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

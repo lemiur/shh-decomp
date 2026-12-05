@@ -38,15 +38,13 @@ static TSplashParticleSystem* s_pSplashParticleSystem;
 
 
 
-
-
-
-TSplashParticleSystem::TSplashParticleSystem(const unsigned short availableParticles) // STUB: SHH 0x11184da0 // Particle-system initialization uses different temporaries around the inherited setup calls.
+TSplashParticleSystem::TSplashParticleSystem(const unsigned short availableParticles) // FUNCTION: SHH 0x11184da0
 {
 	m_numParticlesAllocated = availableParticles;
 	unsigned int size = availableParticles * sizeof(TSplashParticle);
-	m_pParticlesBase = static_cast<char*>(__Mem_Allocate(size, 128, __FILE__, __LINE__));
-	TSplashParticle* pParticle = reinterpret_cast<TSplashParticle*>(m_pParticlesBase);
+	char* pAlloc = static_cast<char*>(__Mem_Allocate(size, 128, __FILE__, __LINE__));
+	m_pParticlesBase = pAlloc;
+	TSplashParticle* pParticle = reinterpret_cast<TSplashParticle*>(pAlloc);
 	m_pParticles = pParticle;
 	for (int i = 0; i < availableParticles; ++i)
 	{
@@ -65,6 +63,8 @@ TSplashParticleSystem::TSplashParticleSystem(const unsigned short availableParti
 	SystemRenderFunc = TPointSpriteParticle::RenderParticles;
 	SystemRenderFunc = TSplashParticle::RenderParticles;
 }
+
+
 
 
 void TSplashParticleSystem::Reset() // FUNCTION: SHH 0x11184ef0

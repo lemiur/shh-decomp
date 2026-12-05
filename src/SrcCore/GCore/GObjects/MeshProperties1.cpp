@@ -17,3 +17,5 @@ template void TArray<mesh::TPropertiesBaseContainer*>::MoveToNewBuffer();
 template void TArray<mesh::TPropertiesBaseContainer*>::SetAllocLength(int);
 template mesh::TPropertiesBaseContainer** TArray<mesh::TPropertiesBaseContainer*>::Allocate(int);
 template void TArray<mesh::TPropertiesBaseContainer*>::Erase(mesh::TPropertiesBaseContainer**, mesh::TPropertiesBaseContainer**);
+// STUB: SHH 0x10308a20 ??$XML_ElementInstanceList@UTPropertiesBaseContainer@mesh@@UTPropertyController@2@@TXMLPropertyFormatter@@QAEXABUTPropertyController@mesh@@AAU?$TArray@PAUTPropertiesBaseContainer@mesh@@@@H@Z
+#include "XMLDataLoader.hpp"

@@ -2,9 +2,9 @@
 #include "AIWorldState.h"
 #include "GObjects/AI.h"
 #include "AITools.h"
-
-
-
+#include "AIBrain.h"
+#include "AIAttributes.h"
+#include "AIDatabase.h"
 
 
 
@@ -45,19 +45,19 @@ TAIGoalKillEnemy::~TAIGoalKillEnemy() // FUNCTION: SHH 0x10687e90
 
 
 
-void TAIGoalKillEnemy::CalculateGoalRelevance() // STUB: SHH 0x10687eb0
+void TAIGoalKillEnemy::CalculateGoalRelevance() // FUNCTION: SHH 0x10687eb0
 {
 
 
 
-	// Recover the relevance checks and thresholds.
-
-
-
-
-
-
-
+	if (m_pAI->GetBrain()->Get_TargetObject() && m_pAI->GetBrain()->Get_TargetType() != TARGET_Disturbance)
+	{
+		m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_pGoalRecord->eGoalType);
+	}
+	else
+	{
+		ClearGoalRelevance();
+	}
 
 }
 

@@ -167,7 +167,7 @@ class TErrorString {
 public:
 	TErrorString(const TString& string) { PushStringMemory(); Copy(string.GetBufPtr(), StrLen(string.GetBufPtr())); }
 	TErrorString(const char* string) { PushStringMemory(); Copy(string, StrLen(string)); }
-	TErrorString(int, const char*);
+	TErrorString(int len, const char* string) { PushStringMemory(); Copy(string, len); }
 	TErrorString(char* fmt, ...); // stdstring.cpp:1996
 private:
 	TErrorString();

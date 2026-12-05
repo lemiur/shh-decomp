@@ -185,6 +185,19 @@ inline void TRGB::Set(unsigned int nColor) // FUNCTION: SHH 0x10c94580
 	b = (nColor & 0xff) / 255.0f;
 }
 
+inline void TRGB::Set(const TColor& tcColor) // FUNCTION: SHH 0x102887f0
+{
+	const float scale = 1.0f / 255.0f;
+	r = tcColor.r * scale;
+	g = tcColor.g * scale;
+	b = tcColor.b * scale;
+}
+
+inline TRGB TRGB::operator*(float fMul) const // FUNCTION: SHH 0x10297710
+{
+	return TRGB(r * fMul, g * fMul, b * fMul);
+}
+
 inline unsigned short TRGB::ConvertToShort() const // STUB: SHH 0x10c945f0 // Optimised RGB565 scaling uses different floating-point scheduling and integer conversions.
 {
 	int nRed = static_cast<int>(r * 31.0f);
@@ -215,6 +228,11 @@ inline unsigned int TColor::GetUlong() const
 inline void TColor::Set(unsigned int col)
 {
 	reinterpret_cast<unsigned int&>(*this) = col;
+}
+
+inline TColor::TColor(unsigned int color)
+{
+	Set(color);
 }
 
 inline bool TColor::operator!=(const TColor& pSrc) const
@@ -314,6 +332,14 @@ inline void TRGB::Clamp() // FUNCTION: SHH 0x100f4c10
 		b = 0.0f;
 }
 
+inline TRGB& TRGB::operator*=(float fMul) // STUB: SHH 0x10e5bd30
+{
+	r *= fMul;
+	g *= fMul;
+	b *= fMul;
+	return *this;
+}
+
 inline TArchive& operator<<(TArchive& archive, TRGB& rgb) { archive << rgb.r << rgb.g << rgb.b; return archive; }
 TArchive& operator<<(TArchive& aArchive, TRGBA& rgbaColor);
 
@@ -350,6 +376,11 @@ inline TRGBA& TRGBA::operator+=(const TRGBA& rgbColor) // FUNCTION: SHH 0x1026c9
 inline TRGBA TRGBA::operator-(const TRGBA& rgbColor) const // FUNCTION: SHH 0x1026ca50
 {
 	return TRGBA(a - rgbColor.a, r - rgbColor.r, g - rgbColor.g, b - rgbColor.b);
+}
+
+inline TRGBA TRGBA::operator+(const TRGBA& rgbColor) const // FUNCTION: SHH 0x1075af90
+{
+	return TRGBA(a + rgbColor.a, r + rgbColor.r, g + rgbColor.g, b + rgbColor.b);
 }
 
 inline TRGBA TRGBA::operator*(float fMul) const // FUNCTION: SHH 0x1026cb40

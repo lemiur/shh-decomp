@@ -219,4 +219,9 @@ struct TSpecialFXXMLPreCacher
 	void XML_Serialize(TXMLPropertyFormatter& f); // gameexec.cpp:825
 }; // sizeof 0x1
 
+// The debug-key modifier tests (GameExec.cpp)
+bool L_HoldingControl();
+bool L_HoldingShift();
+bool L_HoldingAlt();
+
 #endif

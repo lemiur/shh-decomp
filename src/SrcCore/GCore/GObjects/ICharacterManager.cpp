@@ -784,10 +784,10 @@ TSpawnLocation::~TSpawnLocation() // FUNCTION: SHH 0x10263a90
 
 
 
-float TSpawnLocation::CalcDistanceToPoint(TVector& pos) // STUB: SHH 0x10264020 // Retail calls TVector subtraction and Length out of line. The existing shared inline forms expand in this caller.
+float TSpawnLocation::CalcDistanceToPoint(TVector& pos) // FUNCTION: SHH 0x10264020
 {
 	m_distanceToPoint = (pos - m_mat.GetTranslation()).Length();
-	m_distanceToPoint *= TGO::Rand(1.0f) + 1.0f;
+	m_distanceToPoint *= 1.0f + TGO::Rand(1.0f);
 	return m_distanceToPoint;
 }
 
@@ -1684,34 +1684,34 @@ void ICharacterManager::QueryMessages(TArray<TString>& dMessageList) // FUNCTION
 }
 
 
-// STUB: SHH 0x10268410 ?OnMessageRestart@ICharacterManager@@IAEXXZ // Recover the restart trigger-sender routing and object-tick scheduling calls.
+void ICharacterManager::OnMessageRestart() // FUNCTION: SHH 0x10268410
+{
+	m_bPaused = false;
+	if (m_messageRecieved == 3 && m_bTriggered)
+		return;
+
+	if (EnablerEnabled())
+	{
+		if (!m_bTriggered)
+		{
+
+			Reset();
+			m_elapsed = 0.0f;
+			m_bTriggered = true;
+			m_bUnTriggered = false;
+
+			SetManagerFlags(managerFlags | 8);
+		}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		bool bTriggered = false;
+		for (unsigned int i = 0, max = m_dReceiveTriggerEvents.Length(); i < max; ++i)
+			bTriggered |= m_dReceiveTriggerEvents[i].TestEvent(this, m_pPreviousTrigger, true);
+		for (unsigned int i = 0, max = m_dSpawnEngines.Length(); i < max; ++i)
+			bTriggered |= m_dSpawnEngines[i].Trigger(m_pPreviousTrigger);
+	}
+	m_messageRecieved = 3;
+}
 
 
 void ICharacterManager::OnMessagePause() // FUNCTION: SHH 0x102685b0
@@ -1721,93 +1721,93 @@ void ICharacterManager::OnMessagePause() // FUNCTION: SHH 0x102685b0
 }
 
 
-// STUB: SHH 0x102685e0 ?OnMessageReset@ICharacterManager@@IAEXXZ // Recover the deferred reset state transition and managed-character release sequence.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x102687e0 ?OnMessageDestroy@ICharacterManager@@IAEXXZ // Recover the deferred destroy state transition and managed-character deletion sequence.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacterManager::OnMessageReset() // FUNCTION: SHH 0x102685e0
+{
+	if (m_bTriggered)
+	{
+		bool bTriggered = false;
+
+		if (!m_bUnTriggered)
+		{
+			for (unsigned int i = 0, max = m_dReceiveTriggerEvents.Length(); i < max; ++i)
+				bTriggered |= m_dReceiveTriggerEvents[i].TestEvent(this, m_pPreviousTrigger, false);
+			for (unsigned int i = 0, max = m_dSpawnEngines.Length(); i < max; ++i)
+				bTriggered |= m_dSpawnEngines[i].UnTrigger(m_pPreviousTrigger);
+		}
+
+		if (!bTriggered)
+		{
+
+			m_bUnTriggered = true;
+
+
+			if (!m_bExecuting)
+			{
+
+				m_bTriggered = false;
+				SetManagerFlags(managerFlags & ~8);
+
+				for (int i = 0, num = m_dManagedCharacters.Length(); i < num; ++i)
+				{
+					TManagedCharacter& managedChar = m_dManagedCharacters[i];
+					ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(managedChar.m_id, false));
+					if (pChar)
+					{
+						pChar->SetHordeManager(0);
+						pChar->HordeManage(false);
+					}
+				}
+				m_dManagedCharacters.Clear();
+			}
+		}
+	}
+	m_messageRecieved = 1;
+}
+
+
+void ICharacterManager::OnMessageDestroy() // FUNCTION: SHH 0x102687e0
+{
+	if (m_bTriggered)
+	{
+		bool bTriggered = false;
+
+		if (!m_bUnTriggered)
+		{
+			for (unsigned int i = 0, max = m_dReceiveTriggerEvents.Length(); i < max; ++i)
+				bTriggered |= m_dReceiveTriggerEvents[i].TestEvent(this, m_pPreviousTrigger, false);
+			for (unsigned int i = 0, max = m_dSpawnEngines.Length(); i < max; ++i)
+				bTriggered |= m_dSpawnEngines[i].UnTrigger(m_pPreviousTrigger);
+		}
+
+		if (!bTriggered)
+		{
+
+			m_bUnTriggered = true;
+
+
+			if (!m_bExecuting)
+			{
+
+				m_bTriggered = false;
+				SetManagerFlags(managerFlags & ~8);
+
+				for (int i = 0, num = m_dManagedCharacters.Length(); i < num; ++i)
+				{
+					TManagedCharacter& managedChar = m_dManagedCharacters[i];
+					ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(managedChar.m_id, false));
+					if (pChar)
+					{
+						pChar->SetHordeManager(0);
+						pChar->HordeManage(false);
+						TGO::Object_Delete(pChar);
+					}
+				}
+				m_dManagedCharacters.Clear();
+			}
+		}
+	}
+	m_messageRecieved = 2;
+}
 
 
 // STUB: SHH 0x102689e0 ?InitInLevel@ICharacterManager@@UAEXXZ // Recover level initialization of the spawn arrays and tick registration.

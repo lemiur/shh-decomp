@@ -2,9 +2,9 @@
 #include "CharScriptImplement.h"
 #include "StdDynArray.hpp"
 #include "ICharacter.h"
-
-
-
+#include "ITriggerActivate.h"
+#undef GetObject
+#include "GO.h"
 
 
 
@@ -131,21 +131,21 @@ bool scripting::TScriptCharacter::InFallingDeath() // FUNCTION: SHH 0x105c8990
 
 
 
-// STUB: SHH 0x105c89b0 ?UseTrigger@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::UseTrigger() // FUNCTION: SHH 0x105c89b0
+{
 
 
+	for (int i = 0; i < m_owner->m_dTouching.Length(); i++)
+	{
+		ITriggerActivate* pTrigger = rtti_cast<ITriggerActivate>(TGO::GetObject(m_owner->m_dTouching[i].objectId, false));
+
+		if (pTrigger && pTrigger->CanApplyTo(m_owner))
+			return true;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -207,7 +207,7 @@ bool scripting::TScriptCharacter::Phys_IsActive() // FUNCTION: SHH 0x105c8de0
 // FUNCTION: SHH 0x105c9170 ??1TRule_WallSplat@TCharScript_Navigation@@QAE@XZ
 // FUNCTION: SHH 0x105c9190 ?Add@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@QAEHABUTRule_WallSplat@TCharScript_Navigation@@@Z
 // FUNCTION: SHH 0x105c93b0 ?InsertAtIndex@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@QAEXHABUTRule_WallSplat@TCharScript_Navigation@@@Z
-// STUB: SHH 0x105c94b0 ??$rtti_cast@UITriggerActivate@@@@YAPAUITriggerActivate@@PAUTRTTI@@@Z // Template emission or compiler-generated body remains to be verified.
+// FUNCTION: SHH 0x105c94b0 ??$rtti_cast@UITriggerActivate@@@@YAPAUITriggerActivate@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x105c9520 ??0TRule_WallSplat@TCharScript_Navigation@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x105c9670 ?Insert@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@QAEPAUTRule_WallSplat@TCharScript_Navigation@@PAU23@ABU23@@Z
 // FUNCTION: SHH 0x105c99c0 ?Expand@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@AAEXH@Z

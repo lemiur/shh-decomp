@@ -33,7 +33,13 @@
 #include "GPhysicsInterface.h"
 #include "ILetterBox.h"
 #include "ILevelProperties.h"
-
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "../../../Slayer/StdGlobal/StdGlobalStream.h"
+#include "ICinematicsManager.h"
+#include <string.h>
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
 struct TBindSectorChild
 {
 	TArray<IObject*> dChild;
@@ -53,12 +59,6 @@ enum
 
 // The nUpdateTypes bit for parent and child links (IsInstanceRef, UpdateInstanceRef, AccumulateInstanceRef, UpdateIDLinks).
 enum { UpdateHierarchy = 0x10000 };
-
-
-
-
-
-
 
 
 
@@ -504,12 +504,12 @@ bool IObject::InitRequest() // FUNCTION: SHH 0x1033ada0
 
 
 
-
-
-
-
-
-
+void IObject::SetRenderEnabled(bool value) // FUNCTION: SHH 0x1033b040
+{
+	TGMMesh* pMesh = Mesh();
+	if (pMesh && pMesh->m_pModel.IsPtrValid())
+		pMesh->m_pModel->SetVisible(value);
+}
 
 
 void IObject::InitInLevel() // FUNCTION: SHH 0x1033b0f0
@@ -1760,25 +1760,25 @@ bool IObject::Cine_IsOnSpline() // FUNCTION: SHH 0x1033eea0
 	return Cine_IsPlaying() && m_pCinematics && m_pCinematics->IsTransformationApplicable();
 }
 
+bool IObject::Cine_SetTimeScale(float fScale) // FUNCTION: SHH 0x1033ef00
+{
 
 
+	bool bResult = false;
 
+	if (m_pCinematics)
+	{
+		char num[64];
+		char buf[256] = "SetTimeScale ";
 
+		strcat(buf, FToA(fScale, num, 2));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->_LogObjEvent(buf, this, TCineEventInfo::CE_Adjust);
+		m_pCinematics->SetTimeScale(fScale);
+		bResult = true;
+	}
+	return bResult;
+}
 
 float IObject::Cine_GetTimeScale() // FUNCTION: SHH 0x1033f080
 {
@@ -1797,25 +1797,25 @@ float IObject::Cine_GetTime() // FUNCTION: SHH 0x1033f0c0
 	return m_pCinematics ? m_pCinematics->GetTime() : 0.0f;
 }
 
+bool IObject::Cine_SetTime(float fTime) // FUNCTION: SHH 0x1033f100
+{
 
 
+	bool bResult = false;
 
+	if (m_pCinematics)
+	{
+		char num[64];
+		char buf[256] = "SetTime ";
 
+		strcat(buf, FToA(fTime, num, 2));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->_LogObjEvent(buf, this, TCineEventInfo::CE_Adjust);
+		m_pCinematics->SetTime(fTime);
+		bResult = true;
+	}
+	return bResult;
+}
 
 float IObject::Cine_GetLastEventTime() // FUNCTION: SHH 0x1033f270
 {
@@ -1962,10 +1962,29 @@ bool IObject::Cine_IsFinished() // FUNCTION: SHH 0x1033f2c0
 
 
 
+void IObject::Render_DebugAttachments(const TDebugDrawOptions& options) // FUNCTION: SHH 0x1033f8e0
+{
 
+	TGMMesh* pMesh = Mesh();
 
+	if (pMesh)
+	{
+		int nAttachments = pMesh->m_dAttachment.Length();
 
+		for (int i = 0; i < nAttachments; i++)
+		{
+			TGMAttachment* pAttachment = pMesh->m_dAttachment[i];
+			if (pAttachment)
+			{
+				const char* pName = pAttachment->GetName().ToCharPtr();
+				TMatrix4 mWorld = pAttachment->GetWorld();
+				TRnd3DPrim::Matrix(pAttachment->GetWorld(), 10.0f, 1.0f);
+				TRndFont::DebugText3D(TRndCamera::GetCurrent(), 1, &pName, mWorld.rl, TColor(0xffffffff));
+			}
+		}
+	}
 
+}
 
 
 
@@ -2007,52 +2026,33 @@ bool IObject::Cine_IsFinished() // FUNCTION: SHH 0x1033f2c0
 
 
 
+float IObject::Render_ComputeAlphaFadeDistance(const TMatrix4& cameraMatrix) // FUNCTION: SHH 0x10340040
+{
 
+	TVector vDelta = cameraMatrix.rl - m_matrix.rl;
 
+	if (vDelta.y > 0.0f)
+		vDelta.y = MathMax(0.0f, vDelta.y - 60.0f);
 
+	float fDist = IStandard->base.pIF->pDynamicParams->tanfov * vDelta.Length();
+	fDist *= 0.01f;
 
+	float fNear = 0.06f;
+	float fFar = 0.15f;
+	ILevelProperties* pLevel = ILevelProperties::GetGlobalInstance();
+	if (pLevel && pLevel->m_noActionLevel)
+		fFar = 0.1f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (fDist < fFar)
+	{
+		if (fDist < fNear)
+			return 0.0f;
+		fDist -= fNear;
+		float fAlpha = fDist / (fFar - fNear);
+		return fAlpha;
+	}
+	return 1.0f;
+}
 
 void IObject::Event_Bump(const TEventParams_Bump& bump, TEventOutput_Bump& output) // FUNCTION: SHH 0x103401c0
 {
@@ -3088,6 +3088,29 @@ bool IObject::IsLightExcluded(TRndLight* pLight) // FUNCTION: SHH 0x10343380
 	return false;
 }
 
+int IObject::GetStreamGroupIndexForObject(IObject* pObject) // STUB: SHH 0x10343440 // Retail materialises the m_tieToStreamGroup test as a bool (neg/sbb/neg); the helper that does it is unknown.
+{
+	int nIndex = -1;
+
+	if (pObject && pObject->m_tieToStreamGroup)
+	{
+		if (pObject->m_dontAssignToStreamGroup)
+		{
+
+
+
+			if (IStandard->base.pIF->pStreamMgr)
+
+				IStandard->base.pIF->pStreamMgr->StreamingLog(TString("Resource \"%s\" forced to the global non-streaming group by LD.", pObject->m_instanceName.ToCharPtr()));
+		}
+		else
+		{
+
+
+
+			nIndex = IStandard->base.pIF->pStreamMgr->GetStreamGroupIndexFromGroupName(pObject->m_tieToStreamGroup->m_instanceName);
+		}
+	}
 
 
 
@@ -3112,31 +3135,8 @@ bool IObject::IsLightExcluded(TRndLight* pLight) // FUNCTION: SHH 0x10343380
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return nIndex;
+}
 
 
 

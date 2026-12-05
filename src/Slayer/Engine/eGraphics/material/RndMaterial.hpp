@@ -5,6 +5,7 @@
 #include "../RndColor.h"
 #include "../platform_specific/dx9/RndDriver_DX9.h"
 #include "../Geometry/RndIMM.h"
+#include "../system/RndCameraState.hpp"
 inline bool TRndMaterial::PreProcessVisualHints(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11066ee0
 {
 	return !pRenderable->IsInvisible();
@@ -112,13 +113,12 @@ inline bool TRndMaterial::PreProcessVisualHints(TRndRenderable* pRenderable) // 
 
 
 
-
-
-
-
-
-
-
+inline void TRndMaterial::SetCommonDepthCoefficients(const unsigned int commonDepthCoefficientsReg) // FUNCTION: SHH 0x110806a0
+{
+	float depthCoefficients[4];
+	TRndCameraState::GetDepthCoefficientsForDepthTextureRendering(depthCoefficients[0], depthCoefficients[1], depthCoefficients[2], depthCoefficients[3]);
+	TRndDriver::SetPixelShaderConstant(commonDepthCoefficientsReg, depthCoefficients, 0, 1, 1);
+}
 
 
 
