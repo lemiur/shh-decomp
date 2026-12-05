@@ -18,7 +18,7 @@
 
 #ifndef XMLCH_DEFINED
 	#define XMLCH_DEFINED
-	typedef unsigned char XMLCH;
+	typedef char XMLCH; // the studio build: char (X360 PDB signatures, TParsifalSaxParser)
 #endif
 
 #ifndef COUNTBUFSIZE
@@ -26,14 +26,16 @@
 ((!(cBytes)) ? (blocksize) : (!( (cBytes) % (blocksize) ) ? (int)(cBytes) : (int)( (((cBytes) / (blocksize)) + 1) * (blocksize) )) )
 #endif
 
+#define XMLSTRINGBUF_STATICSIZE 128
+
 typedef struct tagXMLSTRINGBUF
 {
 	int capacity;
 	int blocksize;
 	int len;
-	int usePool;
+	int useStatic;
 	XMLCH *str;
-	LPXMLPOOL pool;
+	XMLCH storage[XMLSTRINGBUF_STATICSIZE];
 } XMLSTRINGBUF, *LPXMLSTRINGBUF;
 
 #ifdef __cplusplus
@@ -43,7 +45,6 @@ typedef struct tagXMLSTRINGBUF
 XMLCH XMLAPI *XMLStringbuf_Append(LPXMLSTRINGBUF sbuf, XMLCH *str, int len);
 XMLCH XMLAPI *XMLStringbuf_AppendCh(LPXMLSTRINGBUF sbuf, XMLCH c);
 XMLCH XMLAPI *XMLStringbuf_Init(LPXMLSTRINGBUF sbuf, int blockSize, int initSize);
-XMLCH XMLAPI *XMLStringbuf_InitUsePool(LPXMLSTRINGBUF sbuf, int blockSize, int initSize, LPXMLPOOL pool);
 XMLCH XMLAPI *XMLStringbuf_ToString(LPXMLSTRINGBUF sbuf);
 int XMLAPI XMLStringbuf_SetLength(LPXMLSTRINGBUF sbuf, int len);
 void XMLAPI XMLStringbuf_Free(LPXMLSTRINGBUF sbuf);

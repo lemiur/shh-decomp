@@ -24,15 +24,13 @@
 #endif
 
 #define GROWSBUF_OPT(l) \
-if (sbuf->usePool) { \
-  if ((sbuf->len + (l)) > sbuf->pool->itemSize) { \
-    XMLCH *ts = sbuf->str; \
-    sbuf->usePool = 0; \
+if (sbuf->useStatic) { \
+  if ((sbuf->len + (l)) > XMLSTRINGBUF_STATICSIZE) { \
+    sbuf->useStatic = 0; \
     sbuf->capacity = COUNTBUFSIZE((sbuf->len + (l)), sbuf->blocksize); \
     sbuf->str = (XMLCH*)malloc(sbuf->capacity * sizeof(XMLCH)); \
     if (!sbuf->str) return ((XMLCH*)NULL); \
-    memcpy(sbuf->str, ts, sbuf->len); \
-    XMLPool_Free(sbuf->pool, ts); \
+    memcpy(sbuf->str, sbuf->storage, sbuf->len); \
   } \
 } \
 else if ((sbuf->len + (l)) > sbuf->capacity) { \
