@@ -176,7 +176,7 @@ struct IPickup : public IMesh /* +0x0 */ {
 	virtual bool PlayPickupSound(); // vtbl slot 264, ipickup.cpp:567
 	virtual bool CanPlayerDrop() { return !m_bPlayerCannotDrop; } // vtbl slot 265, ipickup.h:237 // FUNCTION: SHH 0x10437810
 	virtual void SetDroppable(bool bDrop) { m_bDrop = bDrop; } // vtbl slot 266, ipickup.h:238 // FUNCTION: SHH 0x10437840
-	const bool& CanBeDropped(); // ipickup.h:239
+	const bool& CanBeDropped() { return m_bDrop; } // ipickup.h:239
 	virtual void Event_TakeDamage(TEventParams_TakeDamage& params); // override, ipickup.cpp:2766
 	virtual void SetSetupMode(const SETUPMODE mode) { m_nSetupMode = mode; } // vtbl slot 267, ipickup.h:242 // FUNCTION: SHH 0x10437860
 	void TerminateFX();

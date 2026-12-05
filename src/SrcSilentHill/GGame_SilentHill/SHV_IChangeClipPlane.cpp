@@ -1,8 +1,8 @@
 #include "SHV_IChangeClipPlane.h"
 #include "InstanceManager.h"
-
-
-
+#include "GO.h"
+#include "ICameraControl.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
 
 INSTANCE_IMPLEMENT(IChangeClipPlane, IEntity) // FUNCTION: SHH 0x10e27e60 // FUNCTION: SHH 0x10e27e70 // FUNCTION: SHH 0x10e27e80 // FUNCTION: SHH 0x10e27e90 // FUNCTION: SHH 0x10e27ea0
 
@@ -16,45 +16,45 @@ IChangeClipPlane::IChangeClipPlane() : m_fNearClipValue(0.0f), m_fFarClipValue(0
 
 }
 
-void IChangeClipPlane::Trigger() // STUB: SHH 0x10e27f60
+void IChangeClipPlane::Trigger() // FUNCTION: SHH 0x10e27f60
 {
-	// Pending the TRndCamera definition in RndCamera.hpp.
+	Parent::Trigger();
 
+	ICameraControlManager* pCamera = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+	if (pCamera)
+	{
+		TRndCamera* pRndCamera = pCamera->GetRenderCamera();
+		if (pRndCamera)
+		{
+			if (m_fFarClipValue != 0.0)
+			{
+				m_fOldFarClipValue = pRndCamera->GetFarClip();
+				pRndCamera->SetFarClip(m_fFarClipValue);
+			}
 
+			if (m_fNearClipValue != 0.0)
+			{
+				m_fOldNearClipValue = pRndCamera->GetNearClip();
+				pRndCamera->SetNearClip(m_fNearClipValue);
+			}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			m_pSetOnCamera = pRndCamera;
+		}
+	}
 }
 
-void IChangeClipPlane::UnTrigger() // STUB: SHH 0x10e28050
+void IChangeClipPlane::UnTrigger() // FUNCTION: SHH 0x10e28050
 {
-	// Pending the TRndCamera definition in RndCamera.hpp.
+	Parent::UnTrigger();
 
+	if (m_pSetOnCamera)
+	{
+		if (m_fOldFarClipValue != 0.0)
+			m_pSetOnCamera->SetFarClip(m_fOldFarClipValue);
 
-
-
-
-
-
-
-
+		if (m_fOldNearClipValue != 0.0)
+			m_pSetOnCamera->SetNearClip(m_fOldNearClipValue);
+	}
 }
 
 void IChangeClipPlane::Prop_Serialize() // FUNCTION: SHH 0x10e280e0

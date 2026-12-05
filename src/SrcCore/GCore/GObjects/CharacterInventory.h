@@ -69,7 +69,7 @@ struct TCharacterInventory
 	ITriggerActivate* GetTriggerActivate();
 	int GetLastHeld() { return m_lastHeldItem; } // characterinventory.h:98
 	void SetLastHeld(int lLastHeld) { m_lastHeldItem = lLastHeld; } // characterinventory.h:102
-	bool IsLoading() const; // characterinventory.h:106
+	bool IsLoading() const { return m_bIsLoading; } // characterinventory.h:106
 	void IsLoading(bool val); // characterinventory.h:107
 protected:
 	void CancelInteraction(); // characterinventory.cpp:417

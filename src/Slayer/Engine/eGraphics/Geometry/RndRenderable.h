@@ -139,8 +139,8 @@ struct TRndRenderable
 	bool IsCharacter() const;
 	void DisablePixelLightReceiving();
 	void DisableProjectorLightReceiving();
-	void EnableMotionBlur();
-	void DisableMotionBlur();
+	void EnableMotionBlur() { AddStateFlag(0x2000000, 0); }
+	void DisableMotionBlur() { RemoveStateFlag(0x2000000, 0); }
 	bool IsMotionBlurred() const;
 	virtual void SetAsCharacter();
 	void DisableSectorable();
