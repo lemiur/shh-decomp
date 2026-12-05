@@ -18,13 +18,13 @@
 #include "StdIDString.hpp"
 #include "TWeaponManager.h"
 #include "ICharacter.h"
-
-
-
-
-
-
-
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "NetworkManager.h"
+#include "CommandManager.h"
+#undef GetObject
+#include "AI.h"
+#include "AIWorkingMemory.h"
+#include "StdTimer.h"
 
 
 
@@ -736,21 +736,21 @@ bool TConsoleCommandQuit::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 
 
 
+bool TConsoleCommandRumbleScale::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014b760
+{
+	if (dArgs.Length() > 1)
+	{
+		float fScale = dArgs[1].ToFloat();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (fScale > 1.0f)
+			fScale = 1.0f;
+		else if (fScale < 0.0f)
+			fScale = 0.0f;
+		IStandard->base.pIF->pDynamicParams->rumbleScale = fScale;
+	}
+	IStandard->base.pIF->lpConsole->printf(TString("Rumble scale: %f", IStandard->base.pIF->pDynamicParams->rumbleScale));
+	return true;
+}
 
 
 
@@ -1001,6 +1001,7 @@ bool TConsoleCommandKillAll::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 	return true;
 }
 
+void ShowFiles(const char* directory, const char* extension, const char* desc);
 
 
 
@@ -1036,31 +1037,30 @@ bool TConsoleCommandKillAll::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 
 
 
+bool TConsoleCommandChangeMap::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014d180
+{
+	if (dArgs.Length() == 1)
+	{
+		TString strMap;
+		if (gGame->m_pManager_Map->Query_Name(strMap))
+			IStandard->base.pIF->lpConsole->printf(TString("   (current map is '%s')", *strMap));
+		else
+			IStandard->base.pIF->lpConsole->printf("   (currently no map is loaded)");
+
+		ShowFiles("Levels", "ses", "maps");
+		return true;
+	}
 
 
+	IMapTrigger::s_mapWasCompleted = true;
 
 
+	TVariableSystem::GetInstance()->LoadVariableDefinitions(0);
 
+	TGO::Map_Set(TParamsMapSet(*dArgs[1], -1));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 // TConsoleCommandReload::Execute
 bool TConsoleCommandReload::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014d300
 {
@@ -1179,6 +1179,24 @@ bool TConsoleCommandDie::Execute(const TArray<TString>&) // FUNCTION: SHH 0x1014
 
 
 
+bool TConsoleCommandVideo::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014da10
+{
+	bool bShowUsage = false;
+	if (dArgs.Length() == 2)
+	{
+		// Retail compiles no code for the single-argument form.
+	}
+	else if (dArgs.Length() == 3)
+	{
+		int nWidth = dArgs[1].ToInt();
+		int nHeight = dArgs[2].ToInt();
+		if (nWidth > 0 && nHeight > 0)
+			IStandard->base.pIF->lpConsole->printf(TString("   Failed to switch to window mode resolution %d x %d", nWidth, nHeight));
+	}
+	else
+		bShowUsage = true;
+	return true;
+}
 
 
 
@@ -1280,33 +1298,15 @@ bool TConsoleCommandDie::Execute(const TArray<TString>&) // FUNCTION: SHH 0x1014
 
 
 
+bool TConsoleCommandGod::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014e010
+{
+	if (dArgs.Length() > 1)
+		IStandard->base.pIF->pDynamicParams->godMode = dArgs[1].ToInt() != 0;
 
+	IStandard->base.pIF->lpConsole->printf(TString("God mode : %d", IStandard->base.pIF->pDynamicParams->godMode ? "on" : "off"));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -1674,8 +1674,22 @@ bool TConsoleCommandCrash::Execute(const TArray<TString>&) // FUNCTION: SHH 0x10
 
 
 
+bool TConsoleCommandExecuteScript::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10150c20
+{
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Usage: %s <scriptname>", *dArguments[0]));
+		return true;
+	}
 
+	ICharacter* pCharacter = gGame->GetPrimaryCharacter();
+	if (dArguments.Length() > 2)
+		pCharacter = rtti_cast<ICharacter>(TGO::GetObject(AToI(*dArguments[2]), false));
+	if (pCharacter)
+		pCharacter->ExecuteScript(TIDString(dArguments[1]), 0.0f, NULL);
 
+	return true;
+}
 
 
 
@@ -1709,40 +1723,26 @@ bool TConsoleCommandCrash::Execute(const TArray<TString>&) // FUNCTION: SHH 0x10
 
 
 
+bool TConsoleCommandExecuteScriptTarget::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10151010
+{
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Usage: %s <scriptname>", *dArguments[0]));
+		return true;
+	}
 
+	ICharacter* pPlayer = gGame->GetPrimaryCharacter();
+	if (!pPlayer)
+		return true;
 
+	TAIWMFact* pFact = pPlayer->GetAI()->GetWorkingMemory()->FindFactCharacterNearest(pPlayer->GetAI(), pPlayer->Mtx_GetPosition(), false, false);
+	ICharacter* pTarget = pFact ? (ICharacter*)TGO::GetObject(pFact->GetTargetObject(), false) : NULL;
 
+	if (pTarget)
+		pTarget->ExecuteScript(TIDString(dArguments[1]), 0.0f, NULL);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -1819,9 +1819,25 @@ bool TConsoleLogStrings::Execute(const TArray<TString>& dArguments) // FUNCTION:
 }
 
 
+bool TConsoleProfile::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x101518a0
+{
+	if (dArguments.Length() < 2)
+	{
+		if (!TTimerManager::GetProfileName())
+			IStandard->base.pIF->lpConsole->printf("Not current profiling...");
+		else
+			IStandard->base.pIF->lpConsole->printf(TString("Currently profiling timer '%s'", TTimerManager::GetProfileName()));
+		return true;
+	}
 
 
+	if (!TTimerManager::SetProfileTimerName(*dArguments[1]))
+		IStandard->base.pIF->lpConsole->printf(TString("Timer '%s' could not be found for profiling", *dArguments[1]));
+	else
+		IStandard->base.pIF->lpConsole->printf(TString("Profile timer set to '%s'", *dArguments[1]));
 
+	return true;
+}
 
 
 
@@ -1891,43 +1907,27 @@ bool TConsoleLogStrings::Execute(const TArray<TString>& dArguments) // FUNCTION:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TConsoleLockStream::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10151f90
+{
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf("Format: lockstream <stream> <true/false>");
+		return true;
+	}
+	unsigned char stream = (unsigned char)AToI(*dArguments[1]);
+	bool bLock = true;
+	if (dArguments.Length() > 2)
+	{
+		if (StrICmp(*dArguments[2], "true") == 0)
+			bLock = true;
+		else if (StrICmp(*dArguments[2], "false") == 0)
+			bLock = false;
+		else
+			bLock = AToI(*dArguments[2]) > 0;
+	}
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(stream, bLock, true);
+	return true;
+}
 
 
 
@@ -2354,16 +2354,17 @@ bool TConsoleCommandNetSimulator::Execute(const TArray<TString>& args) // FUNCTI
 
 	return true;
 }
-
-
-
-
-
-
-
-
-
-bool TConsoleCommandVariableOutput::Execute(const TArray<TString>& dParams) // STUB: SHH 0x101538c0 // The recovered body still needs a completed retail byte comparison.
+bool TConsoleCommandNetChat::Execute(const TArray<TString>& args) // FUNCTION: SHH 0x101537f0
+{
+	if (args.Length() != 2)
+	{
+		IStandard->base.pIF->lpConsole->printf("Broadcast a chat message.");
+		return true;
+	}
+	TGO::NetworkManager()->Chat(TString(*args[1]));
+	return true;
+}
+bool TConsoleCommandVariableOutput::Execute(const TArray<TString>& dParams) // FUNCTION: SHH 0x101538c0
 {
 	if (dParams.Length() <= 1)
 		TVariableSystem::GetInstance()->SaveVariableDefinitions(0);
@@ -2371,7 +2372,6 @@ bool TConsoleCommandVariableOutput::Execute(const TArray<TString>& dParams) // S
 		TVariableSystem::GetInstance()->SaveVariableDefinitions(dParams[1].GetBufPtr());
 	return true;
 }
-
 
 bool TConsoleCommandSetCameraFrame::Execute(const TArray<TString>& dParams) // FUNCTION: SHH 0x10153920
 {
@@ -2505,21 +2505,21 @@ bool TConsoleCommandSetCameraFrame::Execute(const TArray<TString>& dParams) // F
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TConsoleCommandIMSInterrupt::Execute(const TArray<TString>& dParams) // FUNCTION: SHH 0x10154e50
+{
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (pPlayer)
+	{
+		IInteractiveMesh* pIMS = pPlayer->GetInteractiveMesh();
+		if (pIMS)
+		{
+			pIMS->Interrupt();
+			pPlayer->ExecuteScript(TIDStringLiteral("CallBlendFromCommittedState"), 0.0f, NULL);
+			return true;
+		}
+	}
+	return false;
+}
 
 // TConsoleCommandIMSGenScriptBind::Execute
 bool TConsoleCommandIMSGenScriptBind::Execute(const TArray<TString>& dParams) // FUNCTION: SHH 0x10154f00
@@ -2552,7 +2552,7 @@ bool TConsoleCommandReverbPreset::Execute(const TArray<TString>& params) // FUNC
 	return false;
 }
 
-bool TConsoleCommandReloadMap::Execute(const TArray<TString>& params) // STUB: SHH 0x10154fd0 // Retail reserves 0xc bytes of frame (this at [ebp-0xc]); no source local accounts for the 8 unused bytes.
+bool TConsoleCommandReloadMap::Execute(const TArray<TString>& params) // FUNCTION: SHH 0x10154fd0
 {
 
 
@@ -2585,7 +2585,7 @@ struct ICutscene;
 struct IStreamedCinematicManager;
 struct TRTTI;
 struct TRefFile;
-
+// FUNCTION: SHH 0x10158730 ?GetInstance@TVariableSystem@@SAPAU1@XZ
 // FUNCTION: SHH 0x101588b0 ??1?$THashString@I$0GF@@@UAE@XZ
 // FUNCTION: SHH 0x10158970 ?AccumulateNames@?$THashString@I$0GF@@@QBEXAAU?$TArray@PBD@@@Z
 // FUNCTION: SHH 0x10158c60 ??_E?$THashString@I$0GF@@@UAEPAXI@Z

@@ -214,8 +214,8 @@ _UI::TUIScriptInterface* _UI::TInventoryHealthItem::GetScriptInterface() const /
 
 
 
-_UI::TUIInventoryWheelScript::TUIInventoryWheelScript(_UI::TUISilentHillScriptInterface* pMasterScript) // STUB: SHH 0x10dba2c0
-	: TUISilentHillScript(pMasterScript)
+_UI::TUIInventoryWheelScript::TUIInventoryWheelScript(_UI::TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dba2c0
+	: TUISilentHillScript(pMasterScript), m_pInspectItem(0), m_wheelButtonHeldElapsed(0.0f), m_currentSelectedIndex(-1), m_wheelDisabledCounter(0), m_bWheelActive(false), m_bLockedOn(false)
 {
 }
 
@@ -234,15 +234,15 @@ void _UI::TUIInventoryWheelScript::InitInLevel() // FUNCTION: SHH 0x10dba4a0
 	SetupHealthItems();
 }
 
-void _UI::TUIInventoryWheelScript::DisableWheel(bool bDisable) // STUB: SHH 0x10dba4c0
+void _UI::TUIInventoryWheelScript::DisableWheel(bool bDisable) // FUNCTION: SHH 0x10dba4c0
 {
-	// statement
-	// statement
-	// statement
-	// statement
+	if (bDisable)
+		m_wheelDisabledCounter++;
+	else
+		m_wheelDisabledCounter--;
 
-	// statement
-	// statement
+	if (m_wheelDisabledCounter < 0)
+		Log(TString("UIError: Input Disable Count reduced below 0"));
 
 }
 

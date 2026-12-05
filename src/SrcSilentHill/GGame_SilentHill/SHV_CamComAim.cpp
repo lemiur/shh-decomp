@@ -1290,6 +1290,8 @@ template void TArray<TCamComAim::TSHVCamComAimPath>::MoveToNewBuffer();
 // STUB: SHH 0x10cf4740 ??$XML_ElementList@UTSHVCamComAimPath@TCamComAim@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComAimPath@TCamComAim@@@@H@Z // XML helper locals, stack layout or inline boundaries differ from retail.
 // STUB: SHH 0x10cf4940 ??$XML_ElementList@UTSHVCamComAimWaypoint@TCamComAim@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@H@Z // XML helper locals, stack layout or inline boundaries differ from retail.
 // STUB: SHH 0x10cf4b40 ??$XML_ElementList@UTSHVCamComAimPathPoint@TCamComAim@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComAimPathPoint@TCamComAim@@@@H@Z // Not emitted by the reconstructed callers.
+#include "XMLDataLoader.hpp"
+template void TXMLPropertyFormatter::XML_ElementList<TCamComAim::TSHVCamComAimPathPoint>(char const*, TArray<TCamComAim::TSHVCamComAimPathPoint>&, int);
 // FUNCTION: SHH 0x10cf51f0 ??$Destroy@PAUTSHVCamComAimPathPoint@TCamComAim@@@opt@@YAXPAUTSHVCamComAimPathPoint@TCamComAim@@0@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10cf5390 ??$Destroy@PAUTSHVCamComAimPath@TCamComAim@@@opt@@YAXPAUTSHVCamComAimPath@TCamComAim@@0@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10cf56b0 ??$Destroy@PAUTSHVCamComAimWaypoint@TCamComAim@@@opt@@YAXPAUTSHVCamComAimWaypoint@TCamComAim@@0@Z // Awaiting the owning inline or template body.
@@ -1299,9 +1301,12 @@ template void TArray<TCamComAim::TSHVCamComAimPath>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10cf5be0 ??$XML_ElementList@UTSHVCamComAimWaypoint@TCamComAim@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@H@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10cf5db0 ??$XML_ElementList@UTSHVCamComAimWaypoint@TCamComAim@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@H@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10cf5f00 ??$XML_ElementList@UTSHVCamComAimWaypoint@TCamComAim@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@H@Z // Awaiting the owning inline or template body.
-// STUB: SHH 0x10cf60d0 ??$XML_ElementList@UTSHVCamComAimPathPoint@TCamComAim@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComAimPathPoint@TCamComAim@@@@H@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cf6270 ??$XML_ElementList@UTSHVCamComAimPathPoint@TCamComAim@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComAimPathPoint@TCamComAim@@@@H@Z // Not emitted by the reconstructed callers.
-// STUB: SHH 0x10cf63a0 ??$XML_ElementList@UTSHVCamComAimPathPoint@TCamComAim@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComAimPathPoint@TCamComAim@@@@H@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10cf60d0 ??$XML_ElementList@UTSHVCamComAimPathPoint@TCamComAim@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComAimPathPoint@TCamComAim@@@@H@Z // Not emitted by the reconstructed callers.
+template void TXMLPropertyTextStreamReader::XML_ElementList<TCamComAim::TSHVCamComAimPathPoint>(TXMLPropertyFormatter&, char const*, TArray<TCamComAim::TSHVCamComAimPathPoint>&, int);
+// FUNCTION: SHH 0x10cf6270 ??$XML_ElementList@UTSHVCamComAimPathPoint@TCamComAim@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComAimPathPoint@TCamComAim@@@@H@Z // Not emitted by the reconstructed callers.
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TCamComAim::TSHVCamComAimPathPoint>(TXMLPropertyFormatter&, char const*, TArray<TCamComAim::TSHVCamComAimPathPoint>&, int);
+// FUNCTION: SHH 0x10cf63a0 ??$XML_ElementList@UTSHVCamComAimPathPoint@TCamComAim@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSHVCamComAimPathPoint@TCamComAim@@@@H@Z // Not emitted by the reconstructed callers.
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TCamComAim::TSHVCamComAimPathPoint>(TXMLPropertyFormatter&, char const*, TArray<TCamComAim::TSHVCamComAimPathPoint>&, int);
 // FUNCTION: SHH 0x10cf6a10 ??$Add@PBUTSHVCamComAimWaypoint@TCamComAim@@@?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@QAEXPBUTSHVCamComAimWaypoint@TCamComAim@@0@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10cf8000 ??$UninitializedCopy@PAUTSHVCamComAimPathPoint@TCamComAim@@PAU12@@opt@@YAXPAUTSHVCamComAimPathPoint@TCamComAim@@00@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10cf8190 ??$UninitializedCopy@PAUTSHVCamComAimPath@TCamComAim@@PAU12@@opt@@YAXPAUTSHVCamComAimPath@TCamComAim@@00@Z // Awaiting the owning inline or template body.

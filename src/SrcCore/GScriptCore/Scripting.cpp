@@ -2,15 +2,15 @@
 #include "StdDynArray.hpp"
 #include "StdMathTrig.h"
 #include "Style.h"
-#include "../GMesh/GMMesh.h"
+#include "../GMesh/GMAnimMeshAHO.h"
 #include <algorithm>
 #include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "ScriptCharacter.h"
+#include "ICharacter.h"
+#include "CharEventManager.h"
 namespace scripting
 {
 TSequence* TSequence::m_sequenceList;
-
-
-
 
 
 
@@ -84,30 +84,30 @@ void TAnimFrameManager::UpdatePrevFrame() // FUNCTION: SHH 0x111a5400
 	m_prevFrame = static_cast<int>(m_currentFrame);
 }
 
+void TAnimFrameManager::Enter(int endFrame, float duration, float tweenLength, int defaultTweenOutLength, int currentFrame, float tweenAnimSpeed, bool looping, float speed) // STUB: SHH 0x111a5420 // Retail evaluates the tween-out division left operand first; every MathMax argument spelling tried evaluates m_tps first, and a named local takes the wrong slot.
+{
 
 
 
+	m_endFrame = endFrame;
+	m_endTime = TTickTime::TicksToTime(m_endFrame);
 
+	m_currentFrame = static_cast<float>(MathMin(MathMax(currentFrame, 0), endFrame));
+	UpdatePrevFrame();
+	m_duration = duration;
+	m_currentTime = TTickTime::TicksToTime(static_cast<int>(m_currentFrame));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_tweenLength = tweenLength;
+	m_tween = 0.0f;
+	m_tweenAnimSpeed = tweenAnimSpeed;
+	m_defaultTweenOutLength = MathMax(0.0001f, static_cast<float>(defaultTweenOutLength) / static_cast<float>(TTickTime::m_tps));
+	m_tweenOutLength = 0.0f;
+	m_tweenOut = 0.0f;
+	m_speed = speed;
+	m_bLooping = looping;
+	m_totalElapsed = 0.0f;
+	m_lastFrameEvent = -1;
+}
 
 
 
@@ -593,14 +593,14 @@ TSequence::TSequence(short& seqIndex, const TTypeInfoPrim& ownerType) // FUNCTIO
 	m_sequenceList = this;
 }
 
-void TSequence::Trans(TAnimFrameManager& frameManager, int tweenTicks, int skipTicks, int defaultTweenOutLength, float tweenAnimSpeed) // STUB: SHH 0x111a6880 // Verify the transition parameters and timing helper expansion.
+void TSequence::Trans(TAnimFrameManager& frameManager, int tweenTicks, int skipTicks, int defaultTweenOutLength, float tweenAnimSpeed) // FUNCTION: SHH 0x111a6880
 {
 	ASSERT(m_frameEvents.Length() > 0);
 
-	int endFrame = m_sequenceTicks;
-	float duration = TTickTime::TicksToTime(endFrame);
+	int ticks = m_sequenceTicks;
+	float duration = TTickTime::TicksToTime(ticks);
 
-	frameManager.Enter(endFrame, duration, TTickTime::TicksToTime(tweenTicks), defaultTweenOutLength, skipTicks, tweenAnimSpeed, m_defaultCategory.IsSet(_sqcat_looped), m_speed);
+	frameManager.Enter(ticks, duration, TTickTime::TicksToTime(tweenTicks), defaultTweenOutLength, skipTicks, tweenAnimSpeed, IsLoopingByDefault(), GetDefaultSpeed());
 }
 template <class T> struct TSortEvents {
 	bool operator()(const T& a, const T& b) const { return a.m_condition.m_animStartFrame < b.m_condition.m_animStartFrame; }
@@ -610,19 +610,19 @@ void TSequence::SortEvents() { // FUNCTION: SHH 0x111a6970 // Verify the VC8 sor
 }
 
 
+void TSequence::Validate() // FUNCTION: SHH 0x111a6a20
+{
 
 
 
+	ASSERTMSG(m_frameEvents.Length() > 0, TString("Sequence %s has no frame list!  Sequences must contain a frame list.", m_name));
+
+
+	ASSERTMSG(GetSequenceDuration() > 0.0f, TString("Sequence %s is of length 0.  This assertion is here to see if this is ever necessary.", m_name));
 
 
 
-
-
-
-
-
-
-
+}
 
 
 
@@ -925,8 +925,17 @@ void TSequence::InitFrameList() // FUNCTION: SHH 0x111a6ce0
 
 
 
+void TSequence::RunCharEventManagers(TScriptCharacter* c, int startFrame, int endFrame) // FUNCTION: SHH 0x111a6cf0
+{
+	ASSERT(c->GetCurrentlyEvaluatingSlot() >= 0 && c->GetCurrentlyEvaluatingSlot() < TScriptCharacter::MaxSequences);
 
+	for (int frame = startFrame; frame <= endFrame; ++frame)
+	{
+		for (int i = 0; i < c->GetOwner()->m_eventManagers.Length(); ++i)
+			c->GetOwner()->m_eventManagers[i]->ExecuteFrame(frame, c->GetCurrentlyEvaluatingSlot());
+	}
 
+}
 
 
 
@@ -1102,16 +1111,7 @@ void TSequence::InitFrameList() // FUNCTION: SHH 0x111a6ce0
 
 
 
-
-
-
-
-
-
-
-
-
-int TSequence::GetEventBlockAtAnimFrame(int animFrame) const // STUB: SHH 0x111a7710 // Verify the forward and backward range branches.
+int TSequence::GetEventBlockAtAnimFrame(int animFrame) const // FUNCTION: SHH 0x111a7710
 {
 	int i = 0;
 	for (const TSequenceEvent<TFrameRangeCondition>* e = m_frameEvents.Begin(); e != m_frameEvents.End(); ++e, ++i)
@@ -1121,6 +1121,7 @@ int TSequence::GetEventBlockAtAnimFrame(int animFrame) const // STUB: SHH 0x111a
 			if (animFrame >= e->m_condition.m_animStartFrame && animFrame <= e->m_condition.m_animEndFrame)
 			{
 				return i;
+				break; // Retail retains this break after the return.
 			}
 		}
 		else
@@ -1128,6 +1129,7 @@ int TSequence::GetEventBlockAtAnimFrame(int animFrame) const // STUB: SHH 0x111a
 			if (animFrame <= e->m_condition.m_animStartFrame && animFrame >= e->m_condition.m_animEndFrame)
 			{
 				return i;
+				break; // Retail retains this break after the return.
 			}
 		}
 	}
@@ -1135,9 +1137,7 @@ int TSequence::GetEventBlockAtAnimFrame(int animFrame) const // STUB: SHH 0x111a
 	return -1;
 }
 
-
-
-int TSequence::GetEventBlockAtAnimTime(float animTime) const // STUB: SHH 0x111a77c0 // Verify the forward and backward range branches.
+int TSequence::GetEventBlockAtAnimTime(float animTime) const // FUNCTION: SHH 0x111a77c0
 {
 	int i = 0;
 	for (const TSequenceEvent<TFrameRangeCondition>* e = m_frameEvents.Begin(); e != m_frameEvents.End(); ++e, ++i)
@@ -1147,6 +1147,7 @@ int TSequence::GetEventBlockAtAnimTime(float animTime) const // STUB: SHH 0x111a
 			if (animTime >= e->m_condition.m_animStart && animTime <= e->m_condition.m_animEnd)
 			{
 				return i;
+				break; // Retail retains this break after the return.
 			}
 		}
 		else
@@ -1154,11 +1155,45 @@ int TSequence::GetEventBlockAtAnimTime(float animTime) const // STUB: SHH 0x111a
 			if (animTime <= e->m_condition.m_animStart && animTime >= e->m_condition.m_animEnd)
 			{
 				return i;
+				break; // Retail retains this break after the return.
 			}
 		}
 	}
 
 	return -1;
+}
+
+
+
+void TSequence::RunSpecialEvents(int frame, int frameEventIndex, int sequenceSlot, TScriptCharacter* c) // FUNCTION: SHH 0x111a78a0
+{
+	if (frame >= 0 && m_slot == sequenceSlot)
+	{
+		if (frameEventIndex + 1 < m_frameEvents.Length() && m_frameEvents[frameEventIndex + 1].m_condition.IsMiniTween() && frame == m_frameEvents[frameEventIndex + 1].m_condition.m_seqStartFrame)
+		{
+
+
+
+			PrepareMesh(c->GetOwner()->m_pMesh, sequenceSlot, m_frameEvents[frameEventIndex + 1].m_condition.m_durationFrame, m_frameEvents[frameEventIndex + 1].m_condition.m_animStartFrame, GetMinAnimFrame(), GetMaxAnimFrame(), IsLoopingByDefault(), c->GetRemappedSequence(GetSeqIndex()));
+		}
+
+
+
+
+
+
+
+
+
+
+
+
+		if (frame >= GetLengthModBegin() && frame < GetLengthModEnd())
+			c->Anim_SetSpeed(c->GetLengthModSpeed(), sequenceSlot);
+		else if (frame == GetLengthModEnd())
+			c->Anim_SetSpeed(m_speed, sequenceSlot);
+	}
+
 }
 
 
@@ -1170,108 +1205,73 @@ int TSequence::GetEventBlockAtAnimTime(float animTime) const // STUB: SHH 0x111a
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TSequence::OnEvent(TScriptCharacter* c, TAnimEventCondition::Type e) // STUB: SHH 0x111a7d90 // Verify the event dispatch loop and expanded callback.
+void TSequence::RunFrameEvents(int frame, int& frameEventIndex, int sequenceSlot, TScriptCharacter* c) // FUNCTION: SHH 0x111a7a90
 {
-	for (int i = 0, count = m_animEvents.Length(); i < count; ++i)
+	if (frame >= 0 && m_slot == sequenceSlot)
+	{
+
+
+
+		if (!m_frameEvents[frameEventIndex].m_condition.IsLinker())
+			m_frameEvents[frameEventIndex].Execute(this, c);
+
+
+
+		for (int i = frameEventIndex + 1; i < m_frameEvents.Length() && frame == m_frameEvents[i].m_condition.m_seqStartFrame; ++i)
+		{
+			if (!m_frameEvents[i].m_condition.IsLinker())
+				m_frameEvents[i].Execute(this, c);
+			frameEventIndex = i;
+		}
+	}
+
+
+
+
+}
+
+
+
+void TSequence::RunFrameEvent(int frame, TScriptCharacter* c, int sequenceSlot) // FUNCTION: SHH 0x111a7be0
+{
+	if (m_slot == sequenceSlot)
+	{
+
+
+
+		int found = -1;
+		for (int i = 0; i < m_frameEvents.Length(); ++i)
+		{
+			if (frame >= m_frameEvents[i].m_condition.m_seqStartFrame && frame <= m_frameEvents[i].m_condition.m_seqEndFrame)
+			{
+				found = i;
+				break;
+			}
+		}
+
+
+		if (found < 0)
+			return;
+
+
+
+		if (!m_frameEvents[found].m_condition.IsLinker())
+			m_frameEvents[found].Execute(this, c);
+
+
+
+		for (int j = found + 1; j < m_frameEvents.Length() && frame == m_frameEvents[j].m_condition.m_seqStartFrame; ++j)
+		{
+			if (!m_frameEvents[j].m_condition.IsLinker())
+				m_frameEvents[j].Execute(this, c);
+			found = j;
+		}
+	}
+}
+
+void TSequence::OnEvent(TScriptCharacter* c, TAnimEventCondition::Type e) // FUNCTION: SHH 0x111a7d90
+{
+	for (int i = 0; i < m_animEvents.Length(); ++i)
 		if (m_animEvents[i].m_condition.m_event == e)
 			m_animEvents[i].Execute(this, c);
 }
@@ -1291,23 +1291,23 @@ void TSequence::SetAnim(TResource<HavokAnimationAPI::THavokAnimData> anim) // ST
 	m_endFrame = static_cast<int>(m_animDuration * static_cast<float>(TTickTime::m_tps));
 }
 
+void TSequence::SetupStyle() // FUNCTION: SHH 0x111a7e90
+{
+	if (!m_styleData)
+	{
+		m_styleData = new TStyle;
+
+		m_styleData->SetType(m_style);
+
+		if (m_style == SEQ_STYLE_N_ANIM)
+			m_styleData->SetNumberOfPoseFrames(m_stylePoseCounts[0], m_stylePoseCounts[1], m_stylePoseCounts[2], m_stylePoseCounts[3]);
+
+		m_styleData->LoadAnimations(m_animName);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_styleData->InitializeStyle();
+	}
+}
 
 
 
@@ -1365,37 +1365,37 @@ void TSequence::GetAnimTranslationDelta(TVector& translation) const // FUNCTION:
 
 
 
+void TSequence::PrepareMesh(TGMAnimMeshAHO* mesh, int slot, float tweenTicks, float firstFrame, float minFrame, float maxFrame, bool looping, TStyle* overriddenanim) // FUNCTION: SHH 0x111a8320
+{
+	ASSERTMSG((firstFrame >= minFrame) && (firstFrame <= maxFrame), "The skiptick specified is out of bounds of the animation.");
 
 
 
 
+	float firstTime = firstFrame * TTickTime::m_tickTime;
+	float minTime = minFrame * TTickTime::m_tickTime;
+	float maxTime = maxFrame * TTickTime::m_tickTime;
 
 
 
+	mesh->TweenToAnimation(slot, NULL, tweenTicks, firstFrame, minTime, maxTime, looping, 1.0f);
 
 
+	TAnimPlayState& playstate = mesh->GetSlotState(slot).GetPlayState();
 
 
+	if (overriddenanim)
+		overriddenanim->InitializeMesh(&playstate, tweenTicks, firstFrame, minTime, maxTime, looping);
+	else
+		m_styleData->InitializeMesh(&playstate, tweenTicks, firstFrame, minTime, maxTime, looping);
 
 
+	mesh->UpdatePlayState(playstate, 0.0f, 0.0f);
 
+	if (slot == 0)
+		mesh->RefreshAHOTransformMtx();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 void TSequence::AddEvent(int& curSeqFrame, TAnimEventCondition condition, void (*code)(TSequence*, TScriptCharacter*)) // FUNCTION: SHH 0x111a8510 // Verify the inline event construction and array insertion referent.

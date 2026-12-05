@@ -106,52 +106,52 @@ void _UI::TUIObjectiveScript::UpdateCurrentPage() // STUB: SHH 0x10d91500
 
 }
 
-void _UI::TUIObjectiveScript::Activate() // STUB: SHH 0x10d91900
+void _UI::TUIObjectiveScript::Activate() // FUNCTION: SHH 0x10d91900
 {
-	// statement
+	if (IsActive())
+		return;
 
+	m_bActive = true;
 
-	// statement
+	SetupLocalObjectiveList();
+	UpdateCurrentPage();
 
-	// statement
-	// statement
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetController("ObjectiveList_Activate"));
 
-	// statement
-
-	// statement
-	// statement
+	if (pController)
+		pController->Trigger(0);
 }
 
-void _UI::TUIObjectiveScript::Deactivate() // STUB: SHH 0x10d919e0
+void _UI::TUIObjectiveScript::Deactivate() // FUNCTION: SHH 0x10d919e0
 {
-	// statement
+	if (!IsActive())
+		return;
 
+	m_bActive = false;
 
-	// statement
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetController("ObjectiveList_Deactivate"));
 
-	// statement
-
-	// statement
-	// statement
+	if (pController)
+		pController->Trigger(0);
 }
 
-void _UI::TUIObjectiveScript::GetObjectiveScreenItemList(TArray<_UI::TUITextScreenItem *>& dObjectiveScreenItemList) const // STUB: SHH 0x10d91ab0
+void _UI::TUIObjectiveScript::GetObjectiveScreenItemList(TArray<_UI::TUITextScreenItem *>& dObjectiveScreenItemList) const // FUNCTION: SHH 0x10d91ab0
 {
-	// statement
+	TUIScreenItem* pObjectiveList = GetObjectiveListScreenItem();
 
-	// statement
+	if (!pObjectiveList)
+		return;
 
+	TArray<TUIScreenItem *> dChildren;
+	pObjectiveList->GetChildren(dChildren, false);
 
-	// statement
-	// statement
+	for (int i = 0; i < dChildren.Length(); i++)
+	{
+		TUITextScreenItem* pTextScreenItem = rtti_cast<TUITextScreenItem>(dChildren[i]);
 
-	// statement
-
-	// statement
-
-
-	// statement
-
+		if (pTextScreenItem)
+			dObjectiveScreenItemList.Add(pTextScreenItem);
+	}
 }
 
 _UI::TUIScreenItem* _UI::TUIObjectiveScript::GetObjectiveListScreenItem() const // FUNCTION: SHH 0x10d91b80
@@ -350,23 +350,23 @@ bool _UI::TUIJournalScript::DecrementPage() // FUNCTION: SHH 0x10d92a20
 	return true;
 }
 
-bool _UI::TUIJournalScript::UpdatePhoto(const TIDString& photoName) // STUB: SHH 0x10d92a90
+bool _UI::TUIJournalScript::UpdatePhoto(const TIDString& photoName) // FUNCTION: SHH 0x10d92a90
 {
-	// statement
+	m_pCurrentPhoto = rtti_cast<TUIMeshScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("JournalScreen"))->GetScreenItem(photoName));
 
-	// statement
-	// statement
+	if (!m_pCurrentPhoto)
+		return false;
 
-	// statement
+	m_pCurrentPhoto->SetVisible(true);
 
-	// statement
+	TUIControllerStreamGroup* pStreamGroup = m_pCurrentPhoto->GetStreamGroup();
 
-	// statement
-	// statement
+	if (!pStreamGroup)
+		return false;
 
-	// statement
+	pStreamGroup->Trigger(0);
 
-	return false;
+	return true;
 }
 
 void _UI::TUIJournalScript::ClearPhoto() // FUNCTION: SHH 0x10d92b80
@@ -469,20 +469,20 @@ void _UI::TUIJournalScript::Tick(float elapsed) // STUB: SHH 0x10d93090
 
 }
 
-void _UI::TUIJournalScript::GetJournalTextList(TArray<_UI::TUIWordWrappedTextScreenItem *>& dJournalTextList) const // STUB: SHH 0x10d93390
+void _UI::TUIJournalScript::GetJournalTextList(TArray<_UI::TUIWordWrappedTextScreenItem *>& dJournalTextList) const // FUNCTION: SHH 0x10d93390
 {
-	// statement
+	TUIScreenItem* pContainer = GetJournalTextContainer();
 
-	// statement
+	if (!pContainer)
+		return;
 
+	TArray<TUIScreenItem *> dChildren;
+	pContainer->GetChildren(dChildren, false);
 
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
+	for (int i = 0; i < dChildren.Length(); i++)
+	{
+		dJournalTextList.Add(rtti_cast<TUIWordWrappedTextScreenItem>(dChildren[i]));
+	}
 }
 
 _UI::TUIScreenItem* _UI::TUIJournalScript::GetJournalTextContainer() const // FUNCTION: SHH 0x10d93450

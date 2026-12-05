@@ -1,4 +1,7 @@
 #include "AIConditions_Common.h"
+#include "GObjects/AI.h"
+#include "GObjects/GO.h"
+#include "StdAssert.h"
 
 
 
@@ -22,13 +25,10 @@
 
 
 
+bool TAICondition_Util_VarTest::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // FUNCTION: SHH 0x10628b90
+{ ASSERT(pAI);
 
-
-
-bool TAICondition_Util_VarTest::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // STUB: SHH 0x10628b90
-{
-
-	return false; /* placeholder: TAI is not declared */
+	return static_cast<TAIConditionController_Var*>(pCondition)->m_variable.DoTest(pAI->m_pCharacter);
 
 }
 
@@ -37,10 +37,10 @@ bool TAICondition_Util_VarTest::Evaluate(TAI* pAI, TAIConditionControllerBase* p
 
 
 
-float TAICondition_Util_RandPercent::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // STUB: SHH 0x10628be0
-{
+float TAICondition_Util_RandPercent::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // FUNCTION: SHH 0x10628be0
+{ ASSERT(pAI);
 
-	return 0.0f; /* placeholder: TAI is not declared */
+	return TGO::RandInRange(0.0f, 100.0f);
 
 }
 

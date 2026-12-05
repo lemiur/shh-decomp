@@ -62,29 +62,29 @@ bool scripting::TScriptCharacter::SoundPlayOnce(const char* name) // FUNCTION: S
 
 
 
-// STUB: SHH 0x105cfbe0 ?SoundCache@TScriptCharacter@scripting@@QAEPAUGSound@@PBDH@Z // Retail body remains to be reconstructed.
+GSound* scripting::TScriptCharacter::SoundCache(const char* name, int optionalID) // FUNCTION: SHH 0x105cfbe0
+{
+	if (!name)
+		return NULL;
 
+	GSound* pSound = new GSound;
+	if (!pSound)
+		return NULL;
 
+	if (optionalID >= 0 && TGO::GetObject(optionalID, false))
+		pSound->LinkToObject(optionalID);
+	else
+		pSound->LinkToObject(m_owner->GetID());
 
+	if (!pSound->Init(m_owner->GetScriptDef(), name))
+	{
+		delete pSound;
+		return NULL;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_dCachedSounds.Add(pSound);
+	return pSound;
+}
 
 
 

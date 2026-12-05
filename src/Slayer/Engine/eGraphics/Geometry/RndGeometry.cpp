@@ -1090,7 +1090,7 @@ void TRndGeometryRef::Render() // FUNCTION: SHH 0x11043df0 // The byte-exact cal
 // Compiler-generated in this object:
 // STUB: SHH 0x11044a80 ??_GTRndGeometry@@UAEPAXI@Z // Emission depends on the PC geometry destructor and vtable.
 // STUB: SHH 0x11044ac0 ??_ETRndVtxStream@@QAEPAXI@Z // The vector deleting destructor needs the original vertex-stream array caller.
-// STUB: SHH 0x11044b50 ??_GTRndGeometryRef@@UAEPAXI@Z // The deleting destructor needs the original geometry-reference construction path.
+// FUNCTION: SHH 0x11044b50 ??_GTRndGeometryRef@@UAEPAXI@Z
 // STUB: SHH 0x11044ba0 ??$array_pool_new@UTRndBlendShape@@@@YAPAUTRndBlendShape@@I@Z // Blend-shape allocation needs the canonical array_pool_new body.
 // STUB: SHH 0x11044c00 ??$array_pool_new@UTRndBlendVector@@@@YAPAUTRndBlendVector@@I@Z // Blend-vector allocation needs the canonical array_pool_new body.
 // STUB: SHH 0x11044cc0 ??$array_pool_new@UTTRndMiniBBox@@@@YAPAUTTRndMiniBBox@@I@Z // Bounding-box allocation needs the canonical array_pool_new body.

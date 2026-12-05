@@ -20,7 +20,7 @@ namespace _UI { struct TUILightScreenItem; }
 #include "GO.h"
 #include "TFontManager.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-
+#include "../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
 
 
 
@@ -53,7 +53,7 @@ _UI::TUIScreenItem::~TUIScreenItem() // FUNCTION: SHH 0x107facc0
 	ClearAndDelete(m_dChildren);
 }
 
-void _UI::TUIScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107fad40
+void _UI::TUIScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107fad40
 {
 	TUIElement::XML_Serialize(f);
 	f.XML_Attr("X", m_position.x);
@@ -558,27 +558,27 @@ void _UI::TUINonLocalizedTextScreenItem::FreeLevelData() // FUNCTION: SHH 0x107f
 }
 
 
+void _UI::TUIWordWrappedTextScreenItem::Init() // FUNCTION: SHH 0x107fd360
+{
+	TUITextScreenItem::Init();
 
 
+	if (m_lineSpacing == 0)
+	{
+		TFont* pFont = TGO::GetFontManager()->GetFontByName(GetFontName());
+
+		if (pFont)
+			m_lineSpacing = (int)pFont->GetCellHeight();
+	}
+}
 
 
+void _UI::TUIWordWrappedTextScreenItem::SetText(TIDString textTag) // FUNCTION: SHH 0x107fd420
+{
+	TUITextScreenItem::SetText(textTag);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	SetText(IStandard->base.pIF->pStringTable->GetLocalText(textTag, 0));
+}
 
 
 
@@ -1158,15 +1158,15 @@ unsigned int _UI::TUITextureScreenItem::GetNumberOfTextureFrames() const // FUNC
 }
 
 
-
-
-
-
-
-
-
-
-
+void _UI::TUITextureScreenItem::GetRenderBounds(TRectangle& bounds) const // FUNCTION: SHH 0x107ff100
+{
+	TVector renderPosition;
+	GetRenderPosition(renderPosition);
+	bounds.width = (float)GetRenderWidth();
+	bounds.height = (float)GetRenderHeight();
+	bounds.x = renderPosition.x - bounds.width * 0.5f;
+	bounds.y = renderPosition.y - bounds.height * 0.5f;
+}
 
 
 unsigned int _UI::TUITextureScreenItem::GetFinalBlendType() const // FUNCTION: SHH 0x107fefd0
@@ -1987,3 +1987,10 @@ void _UI::TUIScreenItem::GetRenderBounds(TRectangle& bounds) const // FUNCTION: 
 // Compiler-generated in this object:
 // STUB: SHH 0x10804b60 ??1TFontRenderParams@@QAE@XZ
 // FUNCTION: SHH 0x10804bd0 ??_ETTextModified@localization@@UAEPAXI@Z
+// STUB: SHH 0x108068b0 ??$XML_EnumAttr@I@TXMLPropertyFormatter@@QAE_NPBDAAIPBQBD@Z
+#include "XMLDataLoader.hpp"
+template bool TXMLPropertyFormatter::XML_EnumAttr<unsigned int>(char const*, unsigned int&, char const* const*);
+// FUNCTION: SHH 0x10807510 ??$XML_EnumAttr@I@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAIPBQBD@Z
+template bool TXMLPropertyTextStreamReader::XML_EnumAttr<unsigned int>(TXMLPropertyFormatter&, char const*, unsigned int&, char const* const*);
+// FUNCTION: SHH 0x108076a0 ??$XML_EnumAttr@I@TXMLPropertyTextStreamWriter@@QAE_NAAUTXMLPropertyFormatter@@PBDAAIPBQBD@Z
+template bool TXMLPropertyTextStreamWriter::XML_EnumAttr<unsigned int>(TXMLPropertyFormatter&, char const*, unsigned int&, char const* const*);

@@ -1,7 +1,7 @@
 #include "AIActionTargetBase.h"
-
-
-
+#include "AITools.h"
+#include "StdAssert.h"
+#include "StdString.h"
 
 
 
@@ -59,51 +59,51 @@ void TAIActionTargetBase::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal
 
 
 
-bool TAIActionTargetBase::CanSolvePlanWS(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal) // STUB: SHH 0x10680de0
+bool TAIActionTargetBase::CanSolvePlanWS(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10680de0
 {
 
 
-	// Recover the retail control flow and call sites.
+	ASSERTMSG(0, TString("%s: CanSolvePlanWS() is not valid for target-finding actions.  Target-finding actions should never be used during planning.", TAITools::ActionNameFromEnum(m_eActionType)));
 
 	return false;
 }
 
-void TAIActionTargetBase::SolvePlanWSVariable(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal) // STUB: SHH 0x10680ed0
+void TAIActionTargetBase::SolvePlanWSVariable(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10680ed0
 {
 
 
-	// Recover the retail control flow and call sites.
+	ASSERTMSG(0, TString("%s: SolvePlanWSVariable() is not valid for target-finding actions.  Target-finding actions should never be used during planning.", TAITools::ActionNameFromEnum(m_eActionType)));
 }
 
-void TAIActionTargetBase::SetPlanWSPreconditions(TAI* pAI, TAIWorldState& worldStateGoal) // STUB: SHH 0x10680fc0
+void TAIActionTargetBase::SetPlanWSPreconditions(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10680fc0
 {
 
 
-	// Recover the retail control flow and call sites.
+	ASSERTMSG(0, TString("%s: SetPlanWSPreconditions() is not valid for target-finding actions.  Target-finding actions should never be used during planning.", TAITools::ActionNameFromEnum(m_eActionType)));
 }
 
-void TAIActionTargetBase::ApplyWSEffect(TAI* pAI, TAIWorldState* pWorldStateCur, TAIWorldState* pWorldStateGoal) // STUB: SHH 0x106810b0
+void TAIActionTargetBase::ApplyWSEffect(TAI* pAI, TAIWorldState* pWorldStateCur, TAIWorldState* pWorldStateGoal) // FUNCTION: SHH 0x106810b0
 {
 
 
-	// Recover the retail control flow and call sites.
+	ASSERTMSG(0, TString("%s: ApplyWSEffect() is not valid for target-finding actions.  Target-finding actions should never be used during planning.", TAITools::ActionNameFromEnum(m_eActionType)));
 }
 
-bool TAIActionTargetBase::ValidateWSEffects(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal) // STUB: SHH 0x106811a0
+bool TAIActionTargetBase::ValidateWSEffects(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x106811a0
 {
 
 
-	// Recover the condition checks and early returns.
+	ASSERTMSG(0, TString("%s: ValidateWSEffects() is not valid for target-finding actions.  Target-finding actions should never be used during planning.", TAITools::ActionNameFromEnum(m_eActionType)));
 
 	return false;
 
 }
 
-bool TAIActionTargetBase::ValidateWSPreconditions(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal, EAIWorldStatePropKey* pFailedWSK) // STUB: SHH 0x10681290
+bool TAIActionTargetBase::ValidateWSPreconditions(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal, EAIWorldStatePropKey* pFailedWSK) // FUNCTION: SHH 0x10681290
 {
 
 
-	// Recover the condition checks and early returns.
+	ASSERTMSG(0, TString("%s: ValidateWSPreconditions() is not valid for target-finding actions.  Target-finding actions should never be used during planning.", TAITools::ActionNameFromEnum(m_eActionType)));
 
 	return false;
 

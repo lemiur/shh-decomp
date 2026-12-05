@@ -648,7 +648,7 @@ public:
 
 
 
-	bool Free(bool onlyFreeBase); // stdglobalresource.h:608
+	// Inline: /Ob1 keeps it out of line, and every caller reserves its locals.
 
 
 
@@ -659,41 +659,41 @@ public:
 
 
 
+	bool Free(bool onlyFreeBase) // stdglobalresource.h:608
+	{
+		if (m_pResBase)
+		{
+			ASSERTMSG((onlyFreeBase || m_pResBase->m_pData), "Freeing unallocated resource.");
+			ASSERTMSG(m_pResBase->m_filename.IsEmpty(), "Freeing managed resource.");
 
 
-
-
-
-
-
-
-
+			if (m_pResBase && m_pResBase->m_pData && !onlyFreeBase)
+			{
+				if (TResourceManager::s_bUseResourceManager)
+					TResourceManager::AddAssetForDelete(m_pResBase);
+				else
+					delete static_cast<T*>(m_pResBase->m_pData);
+			}
+			if (m_pResBase)
+				delete m_pResBase;
+			m_pResBase = 0;
+		}
+		return true;
+	}
 	static const TResource<T> Null;
 }; // sizeof 0x4
 
 template <class T>
-inline void TResource<T>::SetPtr(T* pData)
-{
-	m_pResBase->m_pData = pData;
-}
-
+inline void TResource<T>::SetPtr(T* pData) { m_pResBase->m_pData = pData; }
 template <class T>
-inline T* TResource<T>::GetPtr()
-{
-	return IsPtrValid() ? static_cast<T*>(m_pResBase->m_pData) : 0;
-}
-
+inline T* TResource<T>::GetPtr() { return IsPtrValid() ? static_cast<T*>(m_pResBase->m_pData) : 0; }
 template <class T>
-inline bool TResource<T>::operator==(const TResource<T>& other) const
-{
-	return m_pResBase == other.m_pResBase;
-}
-
+inline bool TResource<T>::operator==(const TResource<T>& other) const { return m_pResBase == other.m_pResBase; }
 template <class T>
-inline bool TResource<T>::operator!=(const TResource<T>& other) const
-{
-	return m_pResBase != other.m_pResBase;
-}
+inline bool TResource<T>::operator!=(const TResource<T>& other) const { return m_pResBase != other.m_pResBase; }
+
+
+
 
 template <>
 struct TResource<void>

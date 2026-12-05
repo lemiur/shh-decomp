@@ -17,3 +17,6 @@ template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TEventConfidenceEf
 template void TArray<TEventConfidenceEffect>::SetLength(int, TEventConfidenceEffect const&);
 // FUNCTION: SHH 0x105f66f0 ?At@?$TArray@UTEventConfidenceEffect@@@@QAEAAUTEventConfidenceEffect@@H@Z
 template TEventConfidenceEffect& TArray<TEventConfidenceEffect>::At(int);
+// STUB: SHH 0x105f5e50 ??$XML_ElementList@UTEventConfidenceEffect@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTEventConfidenceEffect@@@@H@Z
+#include "XMLDataLoader.hpp"
+template void TXMLPropertyFormatter::XML_ElementList<TEventConfidenceEffect>(char const*, TArray<TEventConfidenceEffect>&, int);

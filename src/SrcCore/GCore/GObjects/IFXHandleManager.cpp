@@ -855,7 +855,7 @@ template int TArray<TFXHandle*>::Idx(TFXHandle* const&)const ;
 template bool THash<TFXHandle*>::Remove(unsigned int);
 
 // FUNCTION: SHH 0x1072d650 ??_GIFXHandleManager@@UAEPAXI@Z
-// STUB: SHH 0x1072db60 ?Find@?$THash@PAUTFXHandle@@@@QAEPAUTFXHandle@@I@Z // The shared THash expansion differs from this retail instance.
+// FUNCTION: SHH 0x1072db60 ?Find@?$THash@PAUTFXHandle@@@@QAEPAUTFXHandle@@I@Z
 template TFXHandle* THash<TFXHandle*>::Find(unsigned int);
 
 // FUNCTION: SHH 0x1072de90 ?CreateInstance@?$TScriptDefTemplate@UIFXHandleManager@@@@UAEPAUIInstance@@XZ

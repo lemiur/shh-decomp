@@ -20,6 +20,8 @@ struct TRndImmVtxElementData
 	unsigned char m_size;
 };
 
+enum { IMM_INVALID_OFFSET = 0xFF };
+
 struct TRndImmStreamFormat
 {
 	TRndImmVtxElementData m_element[13][4];
@@ -44,7 +46,8 @@ struct TRndImmStreamAPI : public TRndImmPlatformStream
 	void SetColor(const TColor& color);
 	void SetColor(unsigned int r, unsigned int g, unsigned int b, unsigned int a);
 	void Next();
-	void NextAndBreakStrip();
+	void BreakStrip();
+	void NextAndBreakStrip(); void SetData(void* pData);
 protected:
 	TRndImmStreamFormat m_format;
 	unsigned int m_numVertsAllocated;
@@ -115,7 +118,7 @@ public:
 	virtual void MarkForDeletion();
 	bool IsLightAsStatic();
 	void SetVertexFormat(const TRndVtxFormat* pFormat);
-	unsigned int GetPrimType() { return m_primType; }
+	unsigned int GetPrimType() { return m_primType; } bool SetMaterial(TResource<TRndMaterial> material) { SetMaterial(material, 0); return true; }
 	TRndImmStream& GetStream(eIMMStream streamID) { return m_dataStream[m_renderBufferIndex][streamID]; } // rndimm.h:372
 	void AddToRenderList(int renderList, int sortGroup);
 };
@@ -158,5 +161,8 @@ public:
 	static void SetMaterial(TResource<TRndTexture> pTexture, unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold);
 	static void EndAndRenderNow();
 };
+
+#include "RndImm.hpp"
+#include "../platform_specific/dx9/RndImm_DX9.hpp"
 
 #endif

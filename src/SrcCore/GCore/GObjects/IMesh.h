@@ -5,7 +5,7 @@
 #include "GPhysicsData.h"
 #include "MeshProperties.h"
 #include "../../GMesh/GMMeshSpec.h"
-#include "../../../Slayer/Standard/TXMLPropertyFormatter.hpp"
+#include "TXMLPropertyFormatter.hpp"
 #include "BreakProperties.h"
 struct TGMMesh;
 struct TRndMeshRef;

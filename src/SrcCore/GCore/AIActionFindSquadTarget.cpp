@@ -1,9 +1,9 @@
 #include "AIActionFindSquadTarget.h"
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
-
-
-
+#include "AIBrain.h"
+#include "AITools.h"
+#include "AIWeaponTools.h"
 
 
 
@@ -80,16 +80,16 @@ void TAIActionFindSquadTarget::InitAction(TAIDB_ActionRecord* pActionRecord) // 
 
 
 
-void TAIActionFindSquadTarget::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldStateGoal) // STUB: SHH 0x1067add0
+void TAIActionFindSquadTarget::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x1067add0
 {
-	// Recover the retail control flow and call sites.
+	Parent::SetDynPlanWSPreconditions(pAI, worldStateGoal);
 
 
-
-
-
-
-
+	if (TAIWeaponTools::HasRangedWeapon(pAI, false) && TAITools::ShouldAttack(pAI, pAI->GetBrain()->Get_TargetObject(), true))
+	{
+		m_dynWorldStatePreconditions.SetWSProp(WSK_WeaponArmed, 0, WST_Int, 1);
+		m_dynWorldStatePreconditions.SetWSProp(WSK_WeaponLoaded, 0, WST_Int, 1);
+	}
 }
 
 

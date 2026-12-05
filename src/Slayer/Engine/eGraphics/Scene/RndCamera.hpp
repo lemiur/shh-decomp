@@ -74,7 +74,7 @@ template <class T> struct TArray;
 struct TVector2;
 struct TRndCamera : public TRndCameraBase
 {
-protected:
+protected: friend struct TGame; // TGame::GetCameraWorldTransform sets s_pCurrentCamera directly.
 	TRectangle m_viewport;
 	TRectangle m_textureViewport;
 	float m_vpDepthScale;

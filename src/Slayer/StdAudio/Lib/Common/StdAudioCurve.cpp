@@ -114,7 +114,7 @@ StdAudioCurve::~StdAudioCurve() // FUNCTION: SHH 0x10c30040
 }
 
 
-void StdAudioCurve::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c300b0 // Curve list serialization retains a 12-byte stack-frame difference.
+void StdAudioCurve::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c300b0
 {
 	StdAudioItem::XML_Serialize(f);
 	TArray<StdAudioCurvePoint> points;
@@ -124,7 +124,7 @@ void StdAudioCurve::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c30
 }
 
 
-void StdAudioCurve::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c30150 // Curve list serialization retains a 12-byte stack-frame difference.
+void StdAudioCurve::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c30150
 {
 	TArray<StdAudioCurvePoint> points;
 	m_Points.ToTArray(points);

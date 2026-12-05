@@ -4,11 +4,11 @@
 #include "StdMem_Track.h"
 enum { MANAGERFLAG_UNK400 = 0x400 };
 #include "SHV_Main.h"
-
-
-
-
-
+#include "../../SrcCore/GCore/UIScreenItems.h"
+#include "CommandManager.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdOS/StdThreading.h"
 
 
 
@@ -248,147 +248,147 @@ _UI::TUIScreenItem* _UI::ISilentHillUIManager::ConstructCustomScreenItems(TXMLPr
 	return 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool _UI::ISilentHillUIManager::UntriggerTip(TIDString) // STUB: SHH 0x10d54320
+void _UI::ISilentHillUIManager::TriggerTip(TIDString tidTip, float time, bool, unsigned char) // FUNCTION: SHH 0x10d54260
 {
-	// statement
-	// statement
+	GetSilentHillUIScript()->TextMessage_Queue(tidTip, TIDStringLiteral("White"), time, 1, 3, false);
+}
 
-	// statement
+bool _UI::ISilentHillUIManager::UntriggerTip(TIDString tidTip) // FUNCTION: SHH 0x10d54320
+{
+	if (tidTip.IsEmpty())
+		return false;
+
+	GetSilentHillUIScript()->TextMessage_Remove(tidTip);
 	return false;
 }
 
-void _UI::ISilentHillUIManager::TriggerText(TIDString) // STUB: SHH 0x10d543d0
+void _UI::ISilentHillUIManager::TriggerText(TIDString tidText) // FUNCTION: SHH 0x10d543d0
 {
-	// statement
+	GetSilentHillUIScript()->TextMessage_Queue(tidText, TIDStringLiteral("White"), -1.0f, 1, 3, false);
 }
 
-void _UI::ISilentHillUIManager::UntriggerText(TIDString) // STUB: SHH 0x10d54490
+void _UI::ISilentHillUIManager::UntriggerText(TIDString tidText) // FUNCTION: SHH 0x10d54490
 {
-	// statement
-	// statement
+	if (tidText.IsEmpty())
+		return;
 
-	// statement
+	GetSilentHillUIScript()->TextMessage_Remove(tidText);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 _UI::TUISilentHillScriptInterface* _UI::ISilentHillUIManager::GetSilentHillUIScript() const // FUNCTION: SHH 0x10d54530 // The retail body inlines IUIManager::GetScriptInterface.
 {
 	TUIScriptInterface* pScriptInterface = m_pScriptInterface;
 	return rtti_cast<TUISilentHillScriptInterface>(pScriptInterface);
 }
-bool _UI::ISilentHillUIManager::IsInspectionMeshActive() const // STUB: SHH 0x10d54560
+bool _UI::ISilentHillUIManager::IsInspectionMeshActive() const // FUNCTION: SHH 0x10d54560
 {
-	// statement
+	TUIMeshScreenItem* pMesh = rtti_cast<TUIMeshScreenItem>(GetScreenItem(TIDStringLiteral("InspectionMesh")));
 
-	// statement
+	if (pMesh)
 
-	// statement
+		return pMesh->IsVisible();
 
 
 	return false;
 }
 
-void _UI::ISilentHillUIManager::TriggerInspectionMesh(const TString& meshName) // STUB: SHH 0x10d54610
+void _UI::ISilentHillUIManager::TriggerInspectionMesh(const TString& meshName) // FUNCTION: SHH 0x10d54610
 {
-	// statement
+	TUIMeshScreenItem* pMesh = rtti_cast<TUIMeshScreenItem>(GetScreenItem(TIDStringLiteral("InspectionMesh")));
 
-	// statement
-
-	// statement
-	// statement
-
+	if (pMesh)
+	{
+		pMesh->SetMesh(meshName);
+		pMesh->SetVisible(true);
+	}
 }
 
-void _UI::ISilentHillUIManager::UntriggerInspectionMesh() // STUB: SHH 0x10d546c0
+void _UI::ISilentHillUIManager::UntriggerInspectionMesh() // FUNCTION: SHH 0x10d546c0
 {
-	// statement
+	TUIMeshScreenItem* pMesh = rtti_cast<TUIMeshScreenItem>(GetScreenItem(TIDStringLiteral("InspectionMesh")));
 
-	// statement
-
-	// statement
-	// statement
-
+	if (pMesh)
+	{
+		pMesh->SetVisible(false);
+		pMesh->Release();
+	}
 }
 
-void _UI::ISilentHillUIManager::TriggerInspectionWeapon(const IWeapon* pWeapon, TIDString& glowName) // STUB: SHH 0x10d54770
+void _UI::ISilentHillUIManager::TriggerInspectionWeapon(const IWeapon* pWeapon, TIDString& glowName) // FUNCTION: SHH 0x10d54770
 {
-	// statement
+	TUIMeshScreenItem* pMesh = rtti_cast<TUIMeshScreenItem>(GetScreenItem(TIDStringLiteral("InspectionMesh")));
 
-	// statement
-
-	// statement
-	// statement
-
-}
-
-
-void _UI::ISilentHillUIManager::SetInspectionMeshOrientation(int xRotation, int yRotation, int zRotation) // STUB: SHH 0x10d54830
-{
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-}
-
-void _UI::ISilentHillUIManager::SetInspectionMeshDepth(float depth) // STUB: SHH 0x10d54910
-{
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-}
-
-void _UI::ISilentHillUIManager::SetInspectionMeshOffset(TVector& offset) // STUB: SHH 0x10d54a20
-{
-	// statement
-
-	// statement
-
-
-	// statement
-
+	if (pMesh)
+	{
+		pMesh->SetWeapon(pWeapon, glowName);
+		pMesh->SetVisible(true);
+	}
 }
 
 
-bool _UI::ISilentHillUIManager::IsHudScreenActive() const // STUB: SHH 0x10d54af0
+void _UI::ISilentHillUIManager::SetInspectionMeshOrientation(int xRotation, int yRotation, int zRotation) // FUNCTION: SHH 0x10d54830
 {
-	// statement
+	TUIMeshScreenItem* pMesh = rtti_cast<TUIMeshScreenItem>(GetScreenItem(TIDStringLiteral("InspectionMesh")));
 
-	// statement
-	// statement
+	if (pMesh)
+	{
+		pMesh->SetXRotation(static_cast<float>(xRotation));
+		pMesh->SetYRotation(static_cast<float>(yRotation));
+		pMesh->SetZRotation(static_cast<float>(zRotation));
+		pMesh->UpdateMesh(0.0f);
+	}
+}
 
-	return false;
+void _UI::ISilentHillUIManager::SetInspectionMeshDepth(float depth) // FUNCTION: SHH 0x10d54910
+{
+	TUIMeshScreenItem* pMesh = rtti_cast<TUIMeshScreenItem>(GetScreenItem(TIDStringLiteral("InspectionMesh")));
+
+	if (pMesh)
+	{
+		TVector position;
+		pMesh->GetBasePosition(position);
+		position.z = depth;
+		pMesh->SetBasePosition(position);
+		pMesh->UpdateMesh(0.0f);
+	}
+}
+
+void _UI::ISilentHillUIManager::SetInspectionMeshOffset(TVector& offset) // FUNCTION: SHH 0x10d54a20
+{
+	TUIMeshScreenItem* pMesh = rtti_cast<TUIMeshScreenItem>(GetScreenItem(TIDStringLiteral("InspectionMesh")));
+
+	if (pMesh)
+	{
+		pMesh->SetBasePosition(offset);
+		pMesh->UpdateMesh(0.0f);
+	}
+}
 
 
+bool _UI::ISilentHillUIManager::IsHudScreenActive() const // FUNCTION: SHH 0x10d54af0
+{
+	TUIScreen* pScreen = GetScreenList()->GetCurrentScreen();
 
+	if (!pScreen)
+		return false;
+
+	if (pScreen->GetName() != TIDStringLiteral("HUD"))
+		return false;
+
+	return true;
 }
 
 
@@ -425,31 +425,31 @@ void _UI::ISilentHillShellManager::PreCache() // FUNCTION: SHH 0x10d54db0
 }
 
 
-void _UI::ISilentHillShellManager::PreCacheForLevelSpecificSingleton() // STUB: SHH 0x10d54dc0
+void _UI::ISilentHillShellManager::PreCacheForLevelSpecificSingleton() // FUNCTION: SHH 0x10d54dc0
 {
-	// statement
+	if (TManager_SilentHill::GameMode() != GAMEMODE_Shell)
+		return;
 
 
-
-	// statement
-	// statement
+	SetXMLFileName(GetSilentHillXMLFileName());
+	IUIManager::PreCache();
 }
 
-bool _UI::ISilentHillShellManager::Init() // STUB: SHH 0x10d54e40
+bool _UI::ISilentHillShellManager::Init() // FUNCTION: SHH 0x10d54e40
 {
 
 
-	// statement
-	// statement
+	if (!m_pObjectTickData)
+		m_pObjectTickData = new TObjectTickData;
 
 
-	// statement
+	CreateUICamera();
 
 
-	// statement
-	// statement
+	if (Mem_IsInLevelHeap())
+		IUIManager::Init();
 
-	return false;
+	return true;
 }
 
 void _UI::ISilentHillShellManager::InitInLevel() // FUNCTION: SHH 0x10d54ef0
@@ -476,30 +476,30 @@ void _UI::ISilentHillShellManager::RenderSetup(const TGTickParams& params) // FU
 }
 
 
-void _UI::ISilentHillShellManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // STUB: SHH 0x10d54f70
+void _UI::ISilentHillShellManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x10d54f70
 {
-	// statement
+	if (TManager_SilentHill::GameMode() != GAMEMODE_Shell)
+		return;
+
+	if (eEvent == IObject::MAPEVENT_PreStart)
+	{
+		if (m_xmlFileName.IsEmpty())
+			SetXMLFileName(GetSilentHillXMLFileName());
+
+		InitializeFonts();
+	}
+	else if (eEvent == IObject::MAPEVENT_PostStart)
+	{
+		for (int i = 0; i < 4; i++)
+			static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(i, true, true);
+	}
+	else if (eEvent == IObject::MAPEVENT_Unload)
+	{
+		static_cast<TCommandManager*>(TCommandManager::GetSingleton())->ClearLockedInputStream();
+	}
 
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
+	IUIManager::Singleton_OnMapEvent(szMapName, eEvent, flags);
 }
 
 void _UI::ISilentHillShellManager::CleanupSingleton() // FUNCTION: SHH 0x10d55090
@@ -713,22 +713,22 @@ bool _UI::ISilentHillLoadingScreenManager::LoadingScreen_Init() // FUNCTION: SHH
 
 
 
-void _UI::ISilentHillLoadingScreenManager::LoadingScreen_Disable() // STUB: SHH 0x10d55c70
+void _UI::ISilentHillLoadingScreenManager::LoadingScreen_Disable() // FUNCTION: SHH 0x10d55c70
 {
 
-	// statement
+	if (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->createPakMode.IsEmpty())
+	{
+		// Retail leaves this branch empty: pak creation skips the title-screen wait.
+	}
+	else
+	{
+		while (GetSilentHillLoadingScreenScript()->LoadingScreen_IsTitleScreenLoading())
+		{
+			Threading_Sleep(50.0f, true);
+		}
+	}
 
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
+	ILoadingScreenManager::LoadingScreen_Disable();
 
 }
 

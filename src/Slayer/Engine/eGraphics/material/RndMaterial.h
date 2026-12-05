@@ -226,11 +226,11 @@ private:
 public:
 	bool ApplyDebugHints(const TRndRenderable* pRenderable, bool& bDisableProjectors); // rndmaterial.cpp:347
 	void ResetDebugHints(const TRndRenderable* pRenderable); // rndmaterial.cpp:438
-private:
+public:
 	void EnableCommon(const unsigned int renderMode, const unsigned int eyePosReg, const unsigned int eyeDirReg, const unsigned int fogCoeffReg, const unsigned int fogColReg); // rndmaterial.cpp:1653
 	void PrepareForShadowMappingRender(const unsigned int mode, const unsigned int const_shadowScale, const unsigned int const_shadowBias, const unsigned int const_shadowPixTest, const unsigned int const_uvBias); // rndmaterial.hpp:53
 	void SetCommonDepthCoefficients(const unsigned int commonDepthCoefficientsReg); // rndmaterial.hpp:116
-public:
+
 	void PrepareForLightmapping(const TRndRenderable* pRenderable, TRndRenderableType renderableType, bool& bUseLightmaps); // rndmaterial.cpp:1902
 private:
 	void ProcessUVModMapper(); // rndmaterial.hpp:24
@@ -269,7 +269,7 @@ private:
 	static void SetupFogConstants(const unsigned int fogCoeffReg, const unsigned int fogColReg, TRndFinalBlendType finalBlendType); // rndmaterial.cpp:1627
 public:
 	void* LoadParameterBlockFromArchive(TArchive& archive); // rndmaterial.cpp:608
-private:
+public:
 	static void SetTexture2D(unsigned int textureID, TRndTexture* pTexture, TRndUVAddressType uAddressType, TRndUVAddressType vAddressType); // rndmaterial.hpp:188
 	static void SetShadowmap(unsigned int textureID, TRndTexture* pTexture); // rndmaterial.hpp:214
 	static void SetShadowmapAtlas(unsigned int, TRndTexture*, TRndUVAddressType, TRndUVAddressType);
@@ -279,7 +279,7 @@ private:
 	static void SetTextureDepth(unsigned int textureID, TRndTexture* pTexture); // rndmaterial.hpp:335
 	static void SetTextureDynamicCubemap(unsigned int textureID, TRndRenderable* pRenderable); // rndmaterial.hpp:343
 	static void SetBlendMode(const TRndFinalBlendType); // rndmaterial.hpp:14
-public:
+
 	TRndMaterialGeomHint ObjectMode(TRndRenderable* pRenderable); // rndmaterial.hpp:126
 	static void CommonRender(TRndRenderable* pRenderable, const unsigned int worldViewProjMtxConstID, const unsigned int worldMtxConstID, const unsigned int skinningMtxConstID, const unsigned int fogConstReg); // rndmaterial.cpp:1757
 	void ApplyDebugLighting(const bool bDisableLighting, const unsigned int ambientTintAndLerp, const unsigned int ambientAdd, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels); // rndmaterial.hpp:162

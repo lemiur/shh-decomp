@@ -324,23 +324,23 @@ static const char* XML_HEADER = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T>
+void* TXMLDataLoader::Res_DeserializeText(TArchive& archive, int archiveLength, const TFileName& filePath, void* pExtendedData)
+{
+	TEInterface* pIF = IStandard->base.pIF;
+	ASSERTMSG(pIF->pXMLPropertySystem, TString("TXMLPropertyArchiveHandler has not been initialized"));
+	m_lastSerializationStatus = false;
+	T& data = *static_cast<T*>(m_serializedData);
+	Mem_PushCategory("XML", MEMORYGROUP_PROGRAMMING);
+	if (pIF->pXMLPropertySystem->XML_DeserializeText(m_rootName, data, archive, archiveLength, IStandard->base.pIF->pSaxParser))
+	{
+		m_lastSerializationStatus = true;
+		Mem_PopCategory("XML");
+		return &TTextReader::s_NullReader;
+	}
+	Mem_PopCategory("XML");
+	return 0;
+}
 
 
 
@@ -357,9 +357,9 @@ void* TXMLDataLoader::Res_DeserializeBinary(TArchive& archive, int archiveLength
 	TEInterface* pIF = IStandard->base.pIF;
 	ASSERTMSG(pIF->pXMLPropertySystem, TString("TXMLPropertyArchiveHandler has not been initialized"));
 	m_lastSerializationStatus = false;
-	T* pData = static_cast<T*>(m_serializedData);
+	T& data = *static_cast<T*>(m_serializedData);
 	Mem_PushCategory("XMB", MEMORYGROUP_PROGRAMMING);
-	if (pIF->pXMLPropertySystem->XML_DeserializeBinary(*pData, archive))
+	if (pIF->pXMLPropertySystem->XML_DeserializeBinary(data, archive))
 	{
 		m_lastSerializationStatus = true;
 		Mem_PopCategory("XMB");

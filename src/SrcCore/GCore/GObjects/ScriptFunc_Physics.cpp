@@ -13,7 +13,7 @@
 
 static const double DEGREES_TO_RADIANS = 0.017453292f;
 
-
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 
 
 
@@ -92,35 +92,35 @@ void scripting::TScriptCharacter::GetOffsetLocalPos(TVector& vDestination, const
 
 	Matrix4Transform(&vDestination, &matRotatedOrigin, &vOffsetPos);
 }
-// STUB: SHH 0x105ca050 ?ConvertStickInputToCamRel@TScriptCharacter@scripting@@QAEXAAM0@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::ConvertStickInputToCamRel(float& rNavX, float& rNavZ) // STUB: SHH 0x105ca050 // Open: retail frame is 32 bytes larger and reads the cross product from its temporary, not eax (as in grCtrlAngle).
+{
+	TVector vCharVec = grCharFacingDir(NULL);
 
+	TVector vCamVec = TGO::GetCamera()->Mtx_GetWorld().rz;
+	vCamVec.y = 0.0f;
+	vCamVec.Normalize();
 
+	TVector vStickVec(rNavX, 0.0f, rNavZ);
+	vStickVec.Normalize();
 
+	TMatrix3 mCameraOmniMat;
+	mCameraOmniMat.ry.Set(0.0f, 1.0f, 0.0f);
+	mCameraOmniMat.rz = vCamVec;
+	mCameraOmniMat.rz.y = 0.0f;
+	mCameraOmniMat.rx = mCameraOmniMat.ry % mCameraOmniMat.rz;
 
+	TVector vCamSpaceStick = mCameraOmniMat.rx * vStickVec.x + mCameraOmniMat.rz * vStickVec.z;
 
+	const TMatrix3* pmCharMat = GetCharacterMatrix(-1).Get_Matrix3();
+	TMatrix3 mInvCharMat;
+	Matrix3Inverse(&mInvCharMat, pmCharMat);
 
+	TVector vCharRelStick;
+	Matrix3Transform(&vCharRelStick, &mInvCharMat, &vCamSpaceStick);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	rNavX = vCharRelStick.x;
+	rNavZ = vCharRelStick.z;
+}
 
 
 
@@ -251,81 +251,81 @@ const TVector& scripting::TScriptCharacter::Phys_GetVelocity() // FUNCTION: SHH 
 	return m_owner->GetVelocity();
 }
 
-// STUB: SHH 0x105ca6d0 ?Phys_SetVeloc@TScriptCharacter@scripting@@QAEXMMM@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::Phys_SetVeloc(float x, float y, float z) // FUNCTION: SHH 0x105ca6d0
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
 
 
 
+	if (m_owner->BlockVelocityChanges())
+		return;
 
+	TVector charSpace(x, y, z);
+	TVector globSpace;
 
+	m_scriptData->ConvertCharToGlob(charSpace, globSpace);
 
+	m_owner->SetVelocity(globSpace);
+	ASSERTMSG((m_owner->GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", m_owner->GetVelocity().x, m_owner->GetVelocity().y, m_owner->GetVelocity().z, __LINE__, __FILE__));
+}
 
+void scripting::TScriptCharacter::Phys_AddVeloc(float x, float y, float z) // FUNCTION: SHH 0x105ca880
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
 
 
 
+	if (m_owner->BlockVelocityChanges())
+		return;
 
+	TVector charSpace(x, y, z);
+	TVector globSpace;
 
+	m_scriptData->ConvertCharToGlob(charSpace, globSpace);
 
+	m_owner->AddVelocity(globSpace);
+	ASSERTMSG((m_owner->GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", m_owner->GetVelocity().x, m_owner->GetVelocity().y, m_owner->GetVelocity().z, __LINE__, __FILE__));
+}
 
+void scripting::TScriptCharacter::Phys_ScaleVeloc(float x, float y, float z) // FUNCTION: SHH 0x105caa30
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
 
 
 
+	if (m_owner->BlockVelocityChanges())
+		return;
 
-// STUB: SHH 0x105ca880 ?Phys_AddVeloc@TScriptCharacter@scripting@@QAEXMMM@Z // Retail body remains to be reconstructed.
+	TVector velocity = m_owner->GetVelocity();
+	TVector charSpace;
+	m_scriptData->ConvertGlobToChar(velocity, charSpace);
 
+	charSpace.x *= x;
+	charSpace.y *= y;
+	charSpace.z *= z;
 
+	m_scriptData->ConvertCharToGlob(charSpace, velocity);
+	m_owner->SetVelocity(velocity);
+	ASSERTMSG((velocity).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", velocity.x, velocity.y, velocity.z, __LINE__, __FILE__));
+}
 
 
+void scripting::TScriptCharacter::Phys_Nudge(float x, float y, float z) // FUNCTION: SHH 0x105cac10
+{
+	if (ScriptFunc_GetStreamMode())
+		return;
 
 
 
+	ASSERTMSG(MAbs(x) < 1000000 && MAbs(y) < 1000000 && MAbs(z) < 1000000, "Huge velocity passed to Phys_Nudge()");
 
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105caa30 ?Phys_ScaleVeloc@TScriptCharacter@scripting@@QAEXMMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105cac10 ?Phys_Nudge@TScriptCharacter@scripting@@QAEXMMM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
+	TVector globSpace;
+	m_scriptData->ConvertCharToGlob(TVector(x, y, z), globSpace);
+	m_scriptData->physical.queuedDeltas += globSpace;
+}
 
 void scripting::TScriptCharacter::Coll_CapsuleScale(int capIndex, float relativeRadius, float relativeLength) // FUNCTION: SHH 0x105cae50
 {
@@ -1163,14 +1163,14 @@ void scripting::TScriptCharacter::SetStickToGround(bool enabled) // FUNCTION: SH
 
 
 
-// STUB: SHH 0x105cd520 ?Debug_DisplayTrace@TScriptCharacter@scripting@@QAEXAAUTVector@@0UTRGB@@11@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::Debug_DisplayTrace(TVector& vPoint1, TVector& vPoint2, const TRGB rgbPoint1, const TRGB rgbPoint2, const TRGB rgbLine) // FUNCTION: SHH 0x105cd520
+{
 
+	TRnd3DPrim::Sphere(vPoint1, 0.65f, TRGBA(rgbPoint1), 6, 6, false, false, -1);
+	TRnd3DPrim::Sphere(vPoint2, 0.65f, TRGBA(rgbPoint2), 6, 6, false, false, -1);
+	TRnd3DPrim::Line(vPoint1, vPoint2, 0.35f, TRGBA(rgbLine), false, -1);
 
-
-
-
-
-
+}
 
 
 // STUB: SHH 0x105cd620 ?DownwardCast@TScriptCharacter@scripting@@IAEMIABUTVector@@MM_N@Z // Retail body remains to be reconstructed.

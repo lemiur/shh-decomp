@@ -149,7 +149,7 @@ void ILensGlow::PreCache() // FUNCTION: SHH 0x10738e10
 }
 #include "../../../Slayer/Engine/eGraphics/material/RndMaterial_Particle.h"
 
-bool ILensGlow::Init() // STUB: SHH 0x10738e90 // Retail reserves 4 more bytes: the locals of TRndImmStream::SetElementCount, an inline declined from RndImm.hpp, which the tree lacks.
+bool ILensGlow::Init() // FUNCTION: SHH 0x10738e90
 {
 	if (!IEntity::Init())
 		return false;

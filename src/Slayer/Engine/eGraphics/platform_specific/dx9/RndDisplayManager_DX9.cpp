@@ -7,22 +7,22 @@
 #include "../../material/RndTexture.h"
 #include "../../system/RndResourceManager.h"
 #include "../../../../Standard/StdAssert.h"
-bool GetValidFullscreenMode(float width, float height, IDirect3D9* pD3D, unsigned int adapter, D3DDISPLAYMODE* pMode) // STUB: SHH 0x1116c540 // The PC local layout for refresh-rate and mode selection still differs.
+bool GetValidFullscreenMode(float width, float height, IDirect3D9* pD3D, unsigned int adapter, D3DDISPLAYMODE* pMode) // FUNCTION: SHH 0x1116c540
 {
 	const D3DFORMAT formats[] = { D3DFMT_X8R8G8B8 };
 	const unsigned int formatCount = sizeof(formats) / sizeof(formats[0]);
 	bool modeFound = false; // RULE-EXCEPTION: R36, retail initializes this unused search result.
-	D3DDISPLAYMODE mode = { 0 };
+	D3DDISPLAYMODE displayMode = { 0 };
 	for (unsigned int i = 0; i < formatCount; ++i)
 	{
 		D3DFORMAT format = formats[i];
 		unsigned int modeCount = pD3D->GetAdapterModeCount(adapter, format);
 		for (unsigned int j = 0; j < modeCount; ++j)
 		{
-			pD3D->EnumAdapterModes(adapter, format, j, &mode);
-			if (mode.Width == width && mode.Height == height && mode.Format == format)
+			pD3D->EnumAdapterModes(adapter, format, j, &displayMode);
+			if (displayMode.Width == width && displayMode.Height == height && displayMode.Format == format)
 			{
-				*pMode = mode;
+				*pMode = displayMode;
 				return true;
 			}
 		}

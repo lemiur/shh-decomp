@@ -59,7 +59,12 @@ struct TScriptState_hurt_nav : public scripting::TScriptStateImpl<T>
 		T& c = *this->m_character;
 	}
 
-	virtual void DuringCommitted(float elapsed);
+	virtual void DuringCommitted(float elapsed)
+	{
+		T& c = *this->m_character;
+		if (c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0))
+			c.SwitchState(0, false);
+	}
 };
 
 #endif

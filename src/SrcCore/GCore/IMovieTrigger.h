@@ -47,7 +47,7 @@ struct IMovieTrigger : public ITrigger /* +0x0 */ {
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList); // override, imovietrigger.cpp:756
 	virtual const char* SlayEd_QueryDrawSpriteID(); // override, imovietrigger.cpp:779
 	bool IsLooping() const;
-	bool IsFullScreen() const; // imovietrigger.h:54
+	bool IsFullScreen() const { return m_bFullScreen; } // imovietrigger.h:54
 	bool PlayBehindUI() const;
 	bool IsKeptInMemory() const { return m_bKeepMovieInMemory; } // imovietrigger.h:56
 protected:

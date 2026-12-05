@@ -79,6 +79,7 @@ struct TAITools
 	static bool CanMySquadSeeTarget(TAI* pAI, EAITargetType eType); // aitools.cpp:1835
 	static ICharacter* GetClosestSquadMember(TAI* pAI, const TVector& direction, float angle, float range); // aitools.cpp:1850
 	static bool CanMoveTo(TAI* pAI, const TVector& vLocation); // aitools.cpp:1971
+	static bool CanMoveTo(TAI* pAI, const TVector& vLocation, float fBloat);
 	static bool CanMoveToHint(TAI* pAI, IAIHint* pHint); // aitools.cpp:1926
 	static bool CanMoveToTarget(TAI* pAI); // aitools.cpp:1997
 	static bool CanAttackMelee(TAI* pAI); // aitools.cpp:2031
