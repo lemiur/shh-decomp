@@ -91,6 +91,19 @@ struct TScriptData_ValidCeilingInfo
 	float fMinCeilingHeight;
 };
 
+struct TSackData
+{
+	float health;
+	float damage;
+	int facing;
+};
+
+struct TBossBreakableData
+{
+	float health;
+	float damage;
+};
+
 #include "../../SrcSilentHill/GScript_SilentHill/SHV_ScriptMessage.h"
 
 enum CORE_SCRIPT_MESSAGES
