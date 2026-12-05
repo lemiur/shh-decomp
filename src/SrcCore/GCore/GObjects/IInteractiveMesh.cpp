@@ -58,7 +58,7 @@ struct IInteractiveMesh;
 INSTANCE_IMPLEMENT(IInteractiveMesh, IMesh) // FUNCTION: SHH 0x10383aa0 // FUNCTION: SHH 0x10383ab0 // FUNCTION: SHH 0x10383ac0 // FUNCTION: SHH 0x10383ad0 // FUNCTION: SHH 0x10383ae0
 INSTANCE_IMPLEMENT(IInteractiveMeshTrigger, IEntity) // FUNCTION: SHH 0x10383b20 // FUNCTION: SHH 0x10383b30 // FUNCTION: SHH 0x10383b40 // FUNCTION: SHH 0x10383b50 // FUNCTION: SHH 0x10383b60
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
-
+#include "TWeaponManager.h"
 
 void GetCharacterClasses(TArray<EAICharClass>& dCharacterClass, TArray<TString>& dCharacterClassNames) // FUNCTION: SHH 0x10383ba0
 {
@@ -856,26 +856,26 @@ TInteractionFailedSequence::TInteractionFailedSequence() : m_bInited(false), m_b
 
 
 
-
-
-
-
-
-
-
-
-
-
-void TInteractionFailedSequence::Cleanup() // FUNCTION: SHH 0x10388390
+void TInteractionFailedSequence::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad) // FUNCTION: SHH 0x10388250
 {
-	ClearFlags();
-	m_AnimationHandle = TResource<HavokAnimationAPI::THavokAnimData>::Null;
-	for (unsigned int i = 0, nLength = m_dLinkedMesh.Length(); i < nLength; ++i)
-		m_dLinkedMesh.At(i).Cleanup();
+	if (m_bScriptBound)
+		return;
+	m_bScriptBound = true;
+
+	if (!m_idsTypeOnFail.IsEmpty())
+	{
+		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, m_idsTypeOnFail);
+		if (pType != pInteractiveMesh->m_pType)
+			pType->ScriptBind(pInteractiveMesh, pBind, bForceLoad);
+	}
+
+	if (!m_idsTypeOnRewind.IsEmpty())
+	{
+		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, m_idsTypeOnRewind);
+		if (pType != pInteractiveMesh->m_pType)
+			pType->ScriptBind(pInteractiveMesh, pBind, bForceLoad);
+	}
 }
-
-
-
 
 void TInteractionFailedSequence::ClearFlags() // FUNCTION: SHH 0x10388400
 {
@@ -1217,42 +1217,42 @@ TInteractiveScriptOverride::TInteractiveScriptOverride() : m_bInited(false), m_b
 
 
 
+void TInteractiveScriptOverride::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad) // FUNCTION: SHH 0x1038a040
+{
+	if (m_bScriptBound)
+		return;
+	m_bScriptBound = true;
 
+	if (!m_idsTypeOnSucess.IsEmpty())
+	{
+		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, m_idsTypeOnSucess);
+		if (pType)
+		{
+			TInteractiveMeshType* pOldType = pInteractiveMesh->m_pType;
+			pInteractiveMesh->m_pType = pType;
+			pType->ScriptBind(pInteractiveMesh, pBind, bForceLoad);
+			pInteractiveMesh->m_pType = pOldType;
+		}
+	}
 
+	if (!m_idsTypeOnRewind.IsEmpty())
+	{
+		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, m_idsTypeOnRewind);
+		if (pType)
+		{
+			TInteractiveMeshType* pOldType = pInteractiveMesh->m_pType;
+			pInteractiveMesh->m_pType = pType;
+			pType->ScriptBind(pInteractiveMesh, pBind, bForceLoad);
+			pInteractiveMesh->m_pType = pOldType;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pFailedSequence)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_pFailedSequence->m_dProfileName))
+			m_pFailedSequence->ScriptBind(pInteractiveMesh, pBind, bForceLoad);
+	}
+}
 
 
 
@@ -2436,24 +2436,24 @@ void TInteractiveMeshState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bF
 
 
 
+void TInteractiveMeshState::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad) // FUNCTION: SHH 0x10390970
+{
+	if (m_bScriptBound)
+		return;
+	m_bScriptBound = true;
 
+	for (unsigned int i = 0, num = m_dMeshAttachment.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dMeshAttachment[i].m_dProfileName))
+			m_dMeshAttachment.At(i).ScriptBind(pInteractiveMesh, pBind, bForceLoad);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0, num = m_dChangeState.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dChangeState[i].m_dProfileName))
+			m_dChangeState.At(i).ScriptBind(pInteractiveMesh, pBind, bForceLoad);
+	}
+}
 
 void TInteractiveMeshState::ClearFlags() // FUNCTION: SHH 0x10390b70
 {
@@ -2837,26 +2837,26 @@ void TInteractiveMeshType::PreCache(IInteractiveMesh* pInteractiveMesh, bool bFo
 
 
 
+void TInteractiveMeshType::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad) // FUNCTION: SHH 0x10392ca0
+{
+	if (m_bScriptBound)
+		return;
+	m_bScriptBound = true;
 
+	pBind->m_IMSNames.AddName(m_idsTypeName);
 
+	for (unsigned int i = 0, num = m_dMeshState.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dMeshState[i].m_dProfileName))
+			m_dMeshState.At(i).ScriptBind(pInteractiveMesh, pBind, bForceLoad);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0, num = m_dScriptBind.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dScriptBind[i].m_dProfileName))
+			m_dScriptBind.At(i).ScriptBind(pInteractiveMesh, pBind, bForceLoad);
+	}
+}
 
 void TInteractiveMeshType::ClearFlags() // FUNCTION: SHH 0x10392ee0
 {
@@ -4347,6 +4347,9 @@ TInteractiveItem::TInteractiveItem() // FUNCTION: SHH 0x10399fe0
 {
 }
 
+void TInteractiveItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1039a050
+{
+	pScriptDef->Prop_AddClassList("Item Type Requirement", m_dItemType, 16, 0, IPickup::GetRTTI())->SetHelpText("Type of IPickup Item");
 
 
 
@@ -4357,6 +4360,12 @@ TInteractiveItem::TInteractiveItem() // FUNCTION: SHH 0x10399fe0
 
 
 
+	if (TGO::RunningEditor())
+		pScriptDef->Prop_AddDynDrpStrList("Weapon Name Requirement", m_dWeaponName, 16, 0, TWeaponManager::GetInstance()->GetAllWeaponsList())->SetHelpText("The Name of the IWeapon");
+	else
+		pScriptDef->Prop_AddStrList("Weapon Name Requirement", m_dWeaponName, 16, 0)->SetHelpText("The Name of the IWeapon");
+	pScriptDef->Prop_AddInstPtrList("Specific Item Requirement", m_dpSpecificItem, 16, 0)->SetHelpText("Specific IPickup or IWeapon placed in the level.");
+}
 
 
 
@@ -4366,29 +4375,20 @@ TInteractiveItem::TInteractiveItem() // FUNCTION: SHH 0x10399fe0
 
 
 
+void TInteractiveItem::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1039a2d0
+{
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	f.XML_ChildValueList("ItemType", dItemType);
+	if (f.XML_IsReading())
+	{
+		for (unsigned int i = 0, num = dItemType.Length(); i < num; ++i)
+			m_dItemType.Add(TGO::TypeIdFromString(dItemType.At(i).GetBufPtr()));
+	}
+	f.XML_ChildValueList("WeaponName", m_dWeaponName);
+}
 
 
 
@@ -4403,27 +4403,27 @@ TInteractiveRequiredItem::TInteractiveRequiredItem() : m_bRequiredForAttempt(fal
 {
 }
 
+void TInteractiveRequiredItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1039a420
+{
+	Parent::Prop_Serialize(pScriptDef);
+	pScriptDef->Prop_AddBool("Item Required For Attempt", m_bRequiredForAttempt, 0)->SetHelpText("If set the character will not attempt if he does have this item.");
+	pScriptDef->Prop_AddBool("Item must be Ready to be Used", m_bCheckIfReady, 0)->SetHelpText("Will check to make sure the item is ready to be used.");
+	pScriptDef->Prop_AddBool("Destroy after Successful Attempt", m_bDestroyAfterSuccessfullAttempt, 0)->SetHelpText("If set the item will be destroyed after a Sucessfull attempt.");
+	pScriptDef->Prop_AddBool("Destroy after Failed Attempt", m_bDestroyAfterFailedAttempt, 0)->SetHelpText("If set the item will be destroyed after a Failed attempt.");
+	pScriptDef->Prop_AddBool("Remove Requirement after Successful Attempt", m_bRemoveRequirementAfterSuccessfullAttempt, 0)->SetHelpText("If the item is destroyed after successful use and you no longer want this requirement set to true and this item will no longer be required.");
+	pScriptDef->Prop_AddBool("Remove Requirement after Failed Attempt", m_bRemoveRequirementAfterFailedAttempt, 0)->SetHelpText("If the item is destroyed after failed use and you no longer want this requirment set to true and this item will no longer be required.");
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveRequiredItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1039a540
+{
+	Parent::XML_Serialize(f);
+	f.XML_Attr("ItemRequiredForAttempt", m_bRequiredForAttempt);
+	f.XML_Attr("CheckIfReady", m_bCheckIfReady);
+	f.XML_Attr("DestroyAfterSuccessfullAttempt", m_bDestroyAfterSuccessfullAttempt);
+	f.XML_Attr("DestroyAfterFailedAttempt", m_bDestroyAfterFailedAttempt);
+	f.XML_Attr("RemoveRequirementAfterSucessfullAttempt", m_bRemoveRequirementAfterSuccessfullAttempt);
+	f.XML_Attr("RemoveRequirementAfterFailedAttempt", m_bRemoveRequirementAfterFailedAttempt);
+}
 
 
 
@@ -14261,6 +14261,14 @@ void TInteractiveMeshType::Cleanup() // FUNCTION: SHH 0x10392df0
 		m_dScriptBind.At(i).Cleanup();
 	for (unsigned int i = 0, num = m_dMeshState.Length(); i < num; ++i)
 		m_dMeshState.At(i).Cleanup();
+}
+
+void TInteractionFailedSequence::Cleanup() // FUNCTION: SHH 0x10388390
+{
+	ClearFlags();
+	m_AnimationHandle = TResource<HavokAnimationAPI::THavokAnimData>::Null;
+	for (unsigned int i = 0, nLength = m_dLinkedMesh.Length(); i < nLength; ++i)
+		m_dLinkedMesh.At(i).Cleanup();
 }
 // FUNCTION: SHH 0x103dfc80 ??$XML_ElementList@UTInteractiveSound@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveSound@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList<TInteractiveSound>(char const*, TArray<TInteractiveSound>&, int);

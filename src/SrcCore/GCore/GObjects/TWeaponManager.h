@@ -48,6 +48,7 @@ struct TWeaponManager
 	void CleanupSingleton(); // tweaponmanager.cpp:103
 	bool ReInitialize(); // tweaponmanager.cpp:431
 	bool ReloadWeaponXML(const char* weaponName); // tweaponmanager.cpp:503
+	TArray<TString>& GetAllWeaponsList(); // PC only
 private:
 	TWeaponManager(); // tweaponmanager.cpp:30
 	TWeaponManager(const TWeaponManager& copyWpn); // tweaponmanager.cpp:35
