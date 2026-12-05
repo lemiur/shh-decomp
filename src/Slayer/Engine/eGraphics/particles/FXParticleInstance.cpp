@@ -2479,7 +2479,7 @@ inline void TFXParticleInstance::CleanUpParticleGeom()
 
 // Out-of-line instances owned by this object.
 // STUB: SHH 0x11009610 ?Set@TRFNormal@@QAEXABUTVector@@@Z // The packed normal setter needs the original rounded float-to-integer helper.
-// STUB: SHH 0x11009ba0 ?GetModulatorByIndex@TFXModulatorManager@@SAPAUTModulator@@H@Z // The unrecovered attribute dispatch has yet to emit this modulator lookup.
+
 // STUB: SHH 0x1100a420 ??GTVector@@QBE?AU0@M@Z // The unrecovered render or simulation path has yet to emit this vector operator instance.
 // STUB: SHH 0x1100a4d0 ?GetEmitter@TFXParticleTemplate@@QAE?AVTFXParticleEmitterObject@@XZ // The template installation path has yet to emit the emitter getter.
 // FUNCTION: SHH 0x1100aa70 ??C?$TResource@UTFXParticleTemplate@@@@QAEPAUTFXParticleTemplate@@XZ // The shared resource operator currently resolves to another object. Its lane-owned emission is still open.

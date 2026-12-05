@@ -20,7 +20,7 @@ struct TRndImmVtxElementData
 	unsigned char m_size;
 };
 
-enum { IMM_INVALID_OFFSET = 0xFF };
+enum { IMM_INVALID_OFFSET = 0xFF }; enum { IMMMATERIAL_INVALID = -1 };
 
 struct TRndImmStreamFormat
 {
@@ -130,7 +130,7 @@ public:
 	virtual void MarkForDeletion();
 	bool IsLightAsStatic();
 	void SetVertexFormat(const TRndVtxFormat* pFormat);
-	unsigned int GetPrimType() { return m_primType; } bool SetMaterial(TResource<TRndMaterial> material) { SetMaterial(material, 0); return true; }
+	unsigned int GetPrimType() { return m_primType; } bool SetMaterial(TResource<TRndMaterial> material) { SetMaterial(material, 0); return true; } bool SetMaterial(TRndTexture* pTexture, const unsigned int materialType, TRndFinalBlendType blendMode, TRndAlphaTestType alphaTestType, float alphaTestThreshold);
 	TRndImmStream& GetStream(eIMMStream streamID) { return m_dataStream[m_renderBufferIndex][streamID]; } // rndimm.h:372
 	void AddToRenderList(int renderList, int sortGroup);
 };

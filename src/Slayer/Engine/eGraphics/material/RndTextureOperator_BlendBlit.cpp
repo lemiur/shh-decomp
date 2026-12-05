@@ -297,7 +297,7 @@ void TRndTextureOperator_BlendBlit::Execute() // STUB: SHH 0x11074320 // The bli
 // STUB: SHH 0x11074f10 ?PopCurrent@TRndCameraState@@SAXXZ // The blit path does not yet emit camera-state save and restore.
 // STUB: SHH 0x11074f80 ?SetRenderTarget@TRndCameraState@@SAXABUTRndFrameBuffer@@_N@Z // The blit path does not yet emit the camera render-target binding helper.
 // STUB: SHH 0x11075120 ?SetViewport@TRndCameraState@@SAXABUTRectangle@@_NMM@Z // The blit path does not yet emit viewport setup.
-// STUB: SHH 0x11075230 ?ColorWrite_Set@TRndDriver@@SAXII@Z // The blit path does not yet emit per-target color write masks.
+
 // STUB: SHH 0x11075420 ?SetRenderTarget@TRndFrameBuffer@@QAEXIPAUTRndTexture@@IW4eRndCubeFaceID@@_N@Z // The blit path does not yet emit the texture-backed framebuffer slot helper.
 // STUB: SHH 0x11075540 ?SetPixelShaderConstant@TRndDriver@@SAXIPBMHHH@Z // The blit path does not yet emit pixel-shader constant upload.
 // STUB: SHH 0x110755a0 ?GetFrameBufferDimension@TRndDriver@@SA_NAAI0@Z // The blit path does not yet emit framebuffer dimension lookup.

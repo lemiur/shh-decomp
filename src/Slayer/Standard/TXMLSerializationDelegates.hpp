@@ -181,4 +181,22 @@ inline void XML_SerializationDelegate<TAxisAngle>(TAxisAngle& aa, TXMLPropertyFo
 	f.XML_Attr("angle", aa.w);
 }
 
+inline void TBoxBound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103e1420
+{
+	f.XML_Attr("Length", m_length);
+	f.XML_Attr("Width", m_width);
+	f.XML_Attr("Height", m_height);
+}
+
+inline void TSphereBound::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	f.XML_Attr("Radius", m_radius);
+}
+
+inline void TCylinderBound::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	f.XML_Attr("Height", m_height);
+	f.XML_Attr("Radius", m_radius);
+}
+
 #endif

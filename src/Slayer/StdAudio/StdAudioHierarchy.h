@@ -3,8 +3,7 @@
 
 #include "../Standard/StdDynArray.h"
 #include "../Standard/StdString.h"
-
-struct TXMLPropertyFormatter;
+#include "../Standard/TXMLPropertyFormatter.h"
 
 namespace StdAudio
 {
@@ -17,6 +16,15 @@ struct StdAudioHierarchy
 
 	void XML_Serialize(TXMLPropertyFormatter& f);
 };
+
+
+inline void StdAudioHierarchy::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c89a60
+{
+	f.XML_Attr("Name", m_Name);
+	f.XML_Attr("ID", m_Id);
+	f.XML_Attr("IsGroup", m_bIsGroup);
+	f.XML_ElementList("Child", m_Children, 0x7FFFFFFF);
+}
 }
 
 #endif
