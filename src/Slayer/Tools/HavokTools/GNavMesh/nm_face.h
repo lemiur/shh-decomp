@@ -52,7 +52,8 @@ public:
 
 inline unsigned short TNMFace::GetEdgeIdx(unsigned char faceedge) const
 {
-	return m_edgeindex[MMin(MMax(faceedge, 0), EDGE_COUNT - 1)];
+	faceedge = MathRange(faceedge, static_cast<unsigned char>(0), EDGE_COUNT - 1);
+	return m_edgeindex[faceedge];
 }
 
 inline TBoundBox& TNMFace::GetBound()
