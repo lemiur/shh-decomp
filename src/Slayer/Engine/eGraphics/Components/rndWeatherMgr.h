@@ -26,6 +26,7 @@ private:
 
 public:
 	void Init();
+	void SetIntensity(float intensityMin, float changeTimeMin, float changeTimeMax, float intensity);
 	float Tick(float elapseTime);
 };
 
@@ -74,8 +75,18 @@ public:
 	void SynchronizeForMultithreading();
 	void SetSnowTextures(TResource<TRndTexture> texture);
 	void SetRainTextures(TResource<TRndTexture> diffuse, TResource<TRndTexture> normal, TResource<TRndTexture> splash);
+	TRndWeatherSnow& GetSnowManager() { return m_SnowMgr; }
 	TRndWeatherFog& GetFogManager() { return m_fog[0]; }
 	TRndWeatherParticleFog& GetParticleFogManager() { return m_particleFog; }
+	void SetIntensity(float intensityMin, float changeTimeMin, float changeTimeMax, float intensity) { m_intensityMgr.SetIntensity(intensityMin, changeTimeMin, changeTimeMax, intensity); }
+	void SetFogIntensity(float fogIntensity) {}
+	void SetWind(float windDirInDegrees, float windMagnitude, float windChangeMinInSecond, float windChangeMaxInSecond) { m_windMgr.SetWind(windDirInDegrees, windMagnitude, windChangeMinInSecond, windChangeMaxInSecond); }
+	void SetRainSplashOpacity(float rainSplashOpacity) { m_RainMgr.GetRainSplashManager().SetRainSplashOpacity(rainSplashOpacity); }
+	void SetRainSplashSizeStart(float rainSplashSizeStart) { m_RainMgr.GetRainSplashManager().SetRainSplashSizeStart(rainSplashSizeStart); }
+	void SetRainSplashSizeEndRange(float rainSplashSizeEndMin, float rainSplashSizeEndMax) { m_RainMgr.GetRainSplashManager().SetRainSplashSizeEndRange(rainSplashSizeEndMin, rainSplashSizeEndMax); }
+	void SetRainSplashLifeSpanRange(float rainSplashLifeSpanMin, float rainSplashLifeSpanMax) { m_RainMgr.GetRainSplashManager().SetRainSplashLifeSpanRange(rainSplashLifeSpanMin, rainSplashLifeSpanMax); }
+	void SetRainSplashSpawningCharacterBias(float rainSplashSpawningCharacterBias) { m_RainMgr.GetRainSplashManager().SetRainSplashSpawningCharacterBias(rainSplashSpawningCharacterBias); }
+	void SetBlockableByGeometryState(bool bBlockableState) { m_RainMgr.SetBlockableByGeometryState(bBlockableState); m_RainMgr.GetRainSplashManager().SetBlockableByGeometryState(bBlockableState); m_SnowMgr.SetBlockableByGeometryState(bBlockableState); }
 	void EnableParticleFog(bool enable) { m_particleFog.Enable(enable); }
 	void SetFogTexture(const char* textureRootName);
 	void Enable(unsigned int type, bool enable, bool fog_on, bool force);
@@ -113,6 +124,83 @@ inline TVector2 TRndWeatherManager::RandInUnitCircle() // FUNCTION: SHH 0x1118ba
 		ret.y = verticalNoise * 2.0 - 1.0;
 		if (ret.LengthSquared() <= 1.0)
 			return ret;
+	}
+}
+
+inline void TRndWeathrIntensityMgr::SetIntensity(float intensityMin, float changeTimeMin, float changeTimeMax, float intensity) // FUNCTION: SHH 0x10809b80
+{
+	m_intensityScalar = intensity;
+	if (m_intensityScalar > 1.0)
+		m_intensityScalar = 1.0f;
+
+	m_intensityMin = intensityMin;
+	if (m_intensityMin > 1.0)
+		m_intensityMin = 1.0f;
+
+	m_intensityMax = intensity;
+
+	m_changeTimeMin = (changeTimeMin <= changeTimeMax) ? changeTimeMin : changeTimeMax;
+	if (m_changeTimeMin < 1.0)
+		m_changeTimeMin = 1.0f;
+	if (m_changeTimeMin > 120.0)
+		m_changeTimeMin = 120.0f;
+
+	m_changeTimeMax = (changeTimeMin <= changeTimeMax) ? changeTimeMax : changeTimeMin;
+	if (m_changeTimeMax < 1.0)
+		m_changeTimeMax = 1.0f;
+	if (m_changeTimeMax > 120.0)
+		m_changeTimeMax = 120.0f;
+}
+
+inline void TRndWeatherManager::Enable(unsigned int type, bool enable, bool fog_on, bool force) // FUNCTION: SHH 0x10809a20
+{
+	if (type < 3)
+	{
+		if (force || enable)
+		{
+			switch (type)
+			{
+			case 1:
+				m_RainMgr.SetForce(force);
+				m_RainMgr.Enable(enable);
+				if (enable)
+				{
+					m_SnowMgr.TurnOff();
+					m_SnowMgr.Enable(false);
+				}
+				else
+				{
+					m_RainMgr.TurnOff();
+				}
+				break;
+			case 2:
+				m_SnowMgr.SetForce(force);
+				m_SnowMgr.Enable(enable);
+				if (enable)
+				{
+					m_RainMgr.TurnOff();
+					m_RainMgr.Enable(false);
+				}
+				else
+				{
+					m_SnowMgr.TurnOff();
+				}
+				break;
+			}
+		}
+		else
+		{
+			switch (type)
+			{
+			case 1:
+				m_RainMgr.SetForce(force);
+				break;
+			case 2:
+				m_SnowMgr.SetForce(force);
+				break;
+			}
+		}
+		m_fog[0].SetEnabled(fog_on);
 	}
 }
 
