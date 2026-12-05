@@ -223,7 +223,7 @@ struct TGO {
 	static ICharacter* GetPrimaryCharacter(); // go.cpp:1274
 	static ICharacter* GetSecondaryCharacter(); // go.cpp:1281
 	static void SetPlayer(ICharacter* player); // go.cpp:1288
-	static GCORE_API IObject* GetObject(int id, bool bIncludeDisabled); // go.cpp:1316
+	static GCORE_API IObject* GetObject(int id, bool bIncludeDisabled = false); // go.cpp:1316
 	static bool AIDisabled(); // go.cpp:1335
 	static void ToggleAI(); // go.cpp:1341
 	static int GetMaxLights(); // go.cpp:1348

@@ -476,7 +476,7 @@ void TWeaponComponentAmmo::InitInLevel() // FUNCTION: SHH 0x104582a0
 {
 }
 
-bool TWeaponComponentAmmo::Question(eWeaponQuestions questionAsked, void* questionData) // STUB: SHH 0x104582b0 // Needs inline ICharacter::GetUnlimitedAmmo() in ICharacter.h.
+bool TWeaponComponentAmmo::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x104582b0
 {
 	switch (questionAsked)
 	{
