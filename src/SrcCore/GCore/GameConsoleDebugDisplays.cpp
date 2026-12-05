@@ -2716,23 +2716,23 @@ void TConsoleLayeredAnimationDebugInfo::DrawDebugInfo(const TRectangle& rcArea, 
 
 
 
+void TConsoleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10168de0
+{
+	TVector2 vOffset(0.0f, 0.0f);
+	TArray<IObject*> dObjects;
+	TProximity prox(TGO::GetPlayer() ? TVector(TGO::GetPlayer()->Mtx_GetPosition()) : TVector(0.0f, 0.0f, 0.0f), TGO::GetPlayer() ? 1000.0f : 1.0e38f);
+	TGO::List_GetNearObject(dObjects, prox, ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
 
+	if (TGO::GetPlayer())
+		dObjects.Sort(CompareCharacterDistance);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < dObjects.Length(); i++)
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		DrawCharDebug(vOffset, static_cast<ICharacter*>(dObjects[i]), false, vTextExtent);
+	}
+}
 
 
 
@@ -11271,7 +11271,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 // STUB: SHH 0x10167bc0 ?DrawCharDebug@TConsoleLayeredAnimationDebugInfo@@QAEXAAUTVector2@@PAUICharacter@@_NABU2@2@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10168240 ?DrawCharDebug@TConsoleDebugDisplayDebugInfo@@QAEXAAUTVector2@@PAUICharacter@@_NABU2@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10168de0 ?DrawDebugInfo@TConsoleDebugDisplayDebugInfo@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 // STUB: SHH 0x10169090 ?DrawDebugInfo@TConsoleDebugDisplayStandard@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10169eb0 ?DrawDebugInfo@TConsoleDebugDisplaySleep@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
