@@ -2,7 +2,7 @@
 #define FXMODULATORMANAGER_H
 
 #include "TModulatorFunction.h"
-
+#include "../../../Standard/StdAssert.h"
 enum EModType
 {
 	emtModulator = 0,
@@ -13,7 +13,7 @@ enum EModType
 	emtLinear = 5
 };
 
-enum { MODULATOR_MAX = 256 };
+enum { MODULATOR_MAX = 256, MODULATOR_SIZE = 256 };
 
 struct TFXModulatorManagerPersistent;
 struct TArchive;
@@ -62,5 +62,52 @@ struct TFXModulatorManagerPersistent
 	int m_nModCount;
 	TString m_strLastError;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline TModulator* TFXModulatorManager::GetModulatorByIndex(int index) // STUB: SHH 0x11009ba0
+{
+	ASSERTMSG((index >= 0) && (index < MODULATOR_SIZE), TString("TModulatorManager::GetModulatorByIndex(%d) out of bounds", index));
+	ASSERTMSG(TFXModulatorManager::sm_pData, TString("TModulatorManager persistent data is NULL!"));
+	return sm_pData->m_pModulatorList[index];
+}
 
 #endif

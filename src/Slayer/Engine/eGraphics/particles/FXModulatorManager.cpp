@@ -387,7 +387,7 @@ bool TFXModulatorManager::SaveModulator(int index, const char* dir) // STUB: SHH
 	return false;
 }
 
-bool TFXModulatorManager::DeleteModulator(int index) // STUB: SHH 0x11023790 // The deletion flow agrees and the frame still differs around the index lookup.
+bool TFXModulatorManager::DeleteModulator(int index) // FUNCTION: SHH 0x11023790
 {
 	bool bResult = false;
 	if (index >= MF_LAST && index < MODULATOR_MAX && GetModulatorByIndex(index))
@@ -406,7 +406,7 @@ bool TFXModulatorManager::DeleteModulator(int index) // STUB: SHH 0x11023790 // 
 
 }
 
-int TFXModulatorManager::FindAvailableModulator() // STUB: SHH 0x11023880 // The search stops at the expected slot and the index lookup leaves a larger retail frame.
+int TFXModulatorManager::FindAvailableModulator() // FUNCTION: SHH 0x11023880
 {
 	int index;
 	for (index = 0; index < MODULATOR_MAX; ++index)
@@ -426,7 +426,7 @@ int TFXModulatorManager::FindAvailableModulator() // STUB: SHH 0x11023880 // The
 
 
 
-const char* TFXModulatorManager::GetModulatorName(int index) // STUB: SHH 0x110238d0 // The two index lookups produce the expected call sequence and different frame extents.
+const char* TFXModulatorManager::GetModulatorName(int index) // FUNCTION: SHH 0x110238d0
 {
 	const char* pszName = 0;
 	if (index >= 0 && index < MODULATOR_MAX && GetModulatorByIndex(index))
