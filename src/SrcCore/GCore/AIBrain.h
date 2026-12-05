@@ -376,7 +376,7 @@ public:
 	float Get_ElapsedTargetAimingAtMe() const { return m_fElapsedTargetAimingAtMe; }
 	void Set_ElapsedTargetAimingAtMe(float fElapased) { m_fElapsedTargetAimingAtMe = fElapased; }
 	EAIAttackQuadrant Get_PreferredStalkQuadrant() const { return m_ePreferredQuadrant; }
-	bool Get_IgnoreQuadrantToAttack() const { return m_bIgnoreAttackQuadrant; }
+	bool Get_IgnoreQuadrantToAttack() const { return m_bIgnoreAttackQuadrant; } void Set_MovementRigidity(float fRigidity) { m_fMovementRigidity = fRigidity; }
 }; // sizeof 0x2C0
 
 
