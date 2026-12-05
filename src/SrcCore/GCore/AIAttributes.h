@@ -163,9 +163,9 @@ struct TAIAttributes
 	float Get_AwarenessDecayTimeWhenAlert() { return m_Data.m_fAwarenessDecayTimeAlert; } // aiattributes.h:264
 	float Get_AwarenessDecayTimeWhenSuspicious() { return m_Data.m_fAwarenessDecayTimeSuspicious; } // aiattributes.h:265
 	float Get_OuterAttackZoneRadius() { return m_Data.m_fOuterAttackZoneRadius; } // aiattributes.h:271
-	void Set_OuterAttackZoneRadius(float fRadius); // aiattributes.h:272
+	void Set_OuterAttackZoneRadius(float fRadius) { m_Data.m_fOuterAttackZoneRadius = fRadius; } // aiattributes.h:272
 	float Get_InnerAttackZoneRadius() { return m_Data.m_fInnerAttackZoneRadius; } // aiattributes.h:273
-	void Set_InnerAttackZoneRadius(float fRadius); // aiattributes.h:274
+	void Set_InnerAttackZoneRadius(float fRadius) { m_Data.m_fInnerAttackZoneRadius = fRadius; } // aiattributes.h:274
 	float Get_OuterWaitRadius() { return m_Data.m_fOuterWaitRadius; } // aiattributes.h:275
 	void Set_OuterWaitRadius(float);
 	float Get_InnerWaitRadius() { return m_Data.m_fInnerWaitRadius; } // aiattributes.h:277
