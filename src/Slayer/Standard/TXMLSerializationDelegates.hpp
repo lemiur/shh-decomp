@@ -188,4 +188,15 @@ inline void TBoxBound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 
 	f.XML_Attr("Height", m_height);
 }
 
+inline void TSphereBound::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	f.XML_Attr("Radius", m_radius);
+}
+
+inline void TCylinderBound::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	f.XML_Attr("Height", m_height);
+	f.XML_Attr("Radius", m_radius);
+}
+
 #endif
