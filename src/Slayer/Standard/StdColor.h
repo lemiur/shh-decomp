@@ -456,4 +456,5 @@ inline TArchive& operator<<(TArchive& aArchive, TRGBA& rgbaColor) // FUNCTION: S
 	aArchive.LabelEnd();
 	return aArchive;
 }
+inline const TColor TRGBA::Black() { return TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f)); }
 #endif
