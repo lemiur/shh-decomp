@@ -132,72 +132,72 @@ void TRndMaterial_LerpMaskNormalMap::SetLerpThreshold(float min, float range) //
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRndMaterial_LerpMaskNormalMap::Enable() // FUNCTION: SHH 0x110a4cd0
+{
+	const TRndMode mode = TRndDriver::GetRenderMode();
+	float normalAndParallaxScale0[2];
+	float normalAndParallaxScale1[2];
+	float mEnableParallaxSelfIllum[4];
+	float lerpParams[4];
+
+	EnableCommon(mode, 0, 1, 211, 94);
+
+	if (mode == RND_MODE_NORMAL && m_pTextures)
+	{
+		s_pLastTexture = m_pTextures[0].GetPtr();
+
+		for (int i = 0; i < 7; ++i)
+			SetTexture2D(i, m_pTextures[i].GetPtr(), m_pUAddressModes[i], m_pVAddressModes[i]);
+
+		TRndDriver::SetPixelShaderConstant(104, &m_diffuseMultiplier[0].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(108, &m_diffuseMultiplier[1].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(105, &m_specularMultiplier[0].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(109, &m_specularMultiplier[1].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(107, &m_specularPower[0], 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(111, &m_specularPower[1], 0, 1, 1);
+
+		normalAndParallaxScale0[0] = m_normalMapScale[0];
+		normalAndParallaxScale0[1] = m_parallaxScale[0];
+		TRndDriver::SetPixelShaderConstant(106, normalAndParallaxScale0, 0, 1, 1);
+		normalAndParallaxScale1[0] = m_normalMapScale[1];
+		normalAndParallaxScale1[1] = m_parallaxScale[1];
+		TRndDriver::SetPixelShaderConstant(110, normalAndParallaxScale1, 0, 1, 1);
+
+		if (!m_pTextures[1]->m_containsOnlyColor)
+			mEnableParallaxSelfIllum[0] = 1.0f;
+		else
+			mEnableParallaxSelfIllum[0] = 0.0f;
+		if (!m_pTextures[4]->m_containsOnlyColor)
+			mEnableParallaxSelfIllum[1] = 1.0f;
+		else
+			mEnableParallaxSelfIllum[1] = 0.0f;
+		TRndDriver::SetPixelShaderConstant(99, mEnableParallaxSelfIllum, 0, 1, 1);
+
+		lerpParams[0] = 1.0f;
+		lerpParams[1] = 0.0f;
+		lerpParams[2] = 0.0f;
+		lerpParams[3] = 0.0f;
+		TRndDriver::SetPixelShaderConstant(112, lerpParams, 0, 1, 1);
+	}
+	else
+	{
+		s_pLastTexture = 0;
+		TRndDriver::DisableTexture(0);
+		TRndDriver::DisableTexture(1);
+		TRndDriver::DisableTexture(2);
+		TRndDriver::DisableTexture(3);
+		TRndDriver::DisableTexture(4);
+		TRndDriver::DisableTexture(5);
+		TRndDriver::DisableTexture(6);
+		if (m_pTextures)
+		{
+			SetTexture2D(3, m_pTextures[3].GetPtr(), m_pUAddressModes[3], m_pVAddressModes[3]);
+			SetTexture2D(6, m_pTextures[6].GetPtr(), m_pUAddressModes[6], m_pVAddressModes[6]);
+		}
+		PrepareForShadowMappingRender(mode, 91, 92, 95, 195);
+		SetCommonDepthCoefficients(98);
+	}
+}
 
 
 
@@ -330,7 +330,7 @@ void TRndMaterial_LerpMaskNormalMap::Render(TRndRenderable* pRenderable) // FUNC
 	ResetDebugHints(pRenderable);
 }
 
-// STUB: SHH 0x110a4cd0 ?Enable@TRndMaterial_LerpMaskNormalMap@@UAEXXZ // EnableCommon and the inline state setters need their retail public declarations.
+
 // FUNCTION: SHH 0x110a5d50 ??_ETRndMaterial_LerpMaskNormalMap@@UAEPAXI@Z
 // STUB: SHH 0x110a5d90 ?ProcessVisualHints@TRndMaterial_LerpMaskNormalMap@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The shared DX9 dispatch needs typed light, tint, and texture hint payloads and state setters.
 // FUNCTION: SHH 0x110a3c10 static LoadMaterialShaders

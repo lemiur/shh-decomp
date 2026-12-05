@@ -75,7 +75,7 @@ void TRndMaterial_NormalMapWithBRDF::LoadFromArchive(TArchive& archive, bool ign
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-void TRndMaterial_NormalMapWithBRDF::Enable() // STUB: SHH 0x110be070
+void TRndMaterial_NormalMapWithBRDF::Enable() // FUNCTION: SHH 0x110be070
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale[2];
@@ -156,7 +156,7 @@ void TRndMaterial_NormalMapWithBRDF::DetachFromRenderable(TRndRenderable* pRende
 
 
 
-void TRndMaterial_NormalMapWithBRDF::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110be4b0 // Unrecovered locals in the PC render frame.
+void TRndMaterial_NormalMapWithBRDF::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110be4b0
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
 	const TRndMode mode = TRndDriver::GetRenderMode();

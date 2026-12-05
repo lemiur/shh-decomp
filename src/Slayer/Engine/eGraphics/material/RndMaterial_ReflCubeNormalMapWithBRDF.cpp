@@ -82,7 +82,7 @@ void TRndMaterial_ReflCubeNormalMapWithBRDF::LoadFromArchive(TArchive& archive, 
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-void TRndMaterial_ReflCubeNormalMapWithBRDF::Enable() // STUB: SHH 0x110cc510
+void TRndMaterial_ReflCubeNormalMapWithBRDF::Enable() // FUNCTION: SHH 0x110cc510
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale[2];

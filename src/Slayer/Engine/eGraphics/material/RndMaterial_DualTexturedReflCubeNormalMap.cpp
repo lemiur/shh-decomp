@@ -84,7 +84,7 @@ void TRndMaterial_DualTexturedReflCubeNormalMap::LoadFromArchive(TArchive& archi
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-void TRndMaterial_DualTexturedReflCubeNormalMap::Enable() // STUB: SHH 0x11093730
+void TRndMaterial_DualTexturedReflCubeNormalMap::Enable() // FUNCTION: SHH 0x11093730
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale[2];

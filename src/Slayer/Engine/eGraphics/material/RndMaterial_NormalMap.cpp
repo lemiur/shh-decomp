@@ -80,7 +80,7 @@ void TRndMaterial_NormalMap::LoadFromArchive(TArchive& archive, bool ignoreTextu
 
 
 
-void TRndMaterial_NormalMap::Enable() // STUB: SHH 0x110bb0a0
+void TRndMaterial_NormalMap::Enable() // FUNCTION: SHH 0x110bb0a0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale[2];
@@ -155,7 +155,7 @@ void TRndMaterial_NormalMap::DetachFromRenderable(TRndRenderable* pRenderable) /
 
 
 
-void TRndMaterial_NormalMap::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110bb480 // Unrecovered locals in the PC render frame.
+void TRndMaterial_NormalMap::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110bb480
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
 	const TRndMode mode = TRndDriver::GetRenderMode();

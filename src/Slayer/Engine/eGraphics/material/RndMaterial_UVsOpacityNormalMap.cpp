@@ -75,7 +75,7 @@ void TRndMaterial_UVsOpacityNormalMap::LoadFromArchive(TArchive& archive, bool i
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-void TRndMaterial_UVsOpacityNormalMap::Enable() // STUB: SHH 0x110db700
+void TRndMaterial_UVsOpacityNormalMap::Enable() // FUNCTION: SHH 0x110db700
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale[2];
@@ -157,7 +157,7 @@ void TRndMaterial_UVsOpacityNormalMap::DetachFromRenderable(TRndRenderable* pRen
 
 
 
-void TRndMaterial_UVsOpacityNormalMap::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110dbb30 // Unrecovered locals in the PC render frame.
+void TRndMaterial_UVsOpacityNormalMap::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110dbb30
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
 	const TRndMode mode = TRndDriver::GetRenderMode();

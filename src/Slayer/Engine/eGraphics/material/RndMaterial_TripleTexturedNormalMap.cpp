@@ -77,7 +77,7 @@ void TRndMaterial_TripleTexturedNormalMap::LoadFromArchive(TArchive& archive, bo
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-void TRndMaterial_TripleTexturedNormalMap::Enable() // STUB: SHH 0x110d8610
+void TRndMaterial_TripleTexturedNormalMap::Enable() // FUNCTION: SHH 0x110d8610
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale[2];

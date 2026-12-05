@@ -77,7 +77,7 @@ void TRndMaterial_DualTexturedNormalMapWithBlendTexture::LoadFromArchive(TArchiv
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-void TRndMaterial_DualTexturedNormalMapWithBlendTexture::Enable() // STUB: SHH 0x110905e0
+void TRndMaterial_DualTexturedNormalMapWithBlendTexture::Enable() // FUNCTION: SHH 0x110905e0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale[2];

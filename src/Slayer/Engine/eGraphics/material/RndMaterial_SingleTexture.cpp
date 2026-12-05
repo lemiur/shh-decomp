@@ -68,7 +68,7 @@ void TRndMaterial_SingleTexture::LoadFromArchive(TArchive& archive, bool ignoreT
 
 
 
-void TRndMaterial_SingleTexture::Enable() // STUB: SHH 0x110cf610 // Frame 88 vs 124: retail also declines SetTexture2D and PrepareForShadowMappingRender (RndMaterial.hpp inlines not yet written).
+void TRndMaterial_SingleTexture::Enable() // STUB: SHH 0x110cf610 // Frame 0x58 vs 0x7c: retail reserves more declined-inline space; every instruction matches.
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 
@@ -132,7 +132,7 @@ void TRndMaterial_SingleTexture::DetachFromRenderable(TRndRenderable* pRenderabl
 
 
 
-void TRndMaterial_SingleTexture::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110cf890 // Unrecovered locals in the PC render frame.
+void TRndMaterial_SingleTexture::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110cf890
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
 	const TRndMode mode = TRndDriver::GetRenderMode();

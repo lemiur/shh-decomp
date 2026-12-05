@@ -120,61 +120,61 @@ void TRndMaterial_DisplacedNormalMap::LoadFromArchive(TArchive& archive, bool ig
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
+void TRndMaterial_DisplacedNormalMap::Enable() // STUB: SHH 0x11083080 // Frame 0xd4 vs 0xdc: retail reserves more declined-inline space; every instruction matches.
+{
+	const TRndMode mode = TRndDriver::GetRenderMode();
+	float normalAndParallaxScale[2];
+	float mEnableParallaxSelfIllum[4];
+	float displacementMapParams[4];
 
+	EnableCommon(mode, 0, 1, 211, 94);
 
+	if (mode == RND_MODE_NORMAL && m_pTextures)
+	{
+		s_pLastTexture = m_pTextures[0].GetPtr();
 
+		for (int i = 0; i < 3; ++i)
+			SetTexture2D(i, m_pTextures[i].GetPtr(), m_pUAddressModes[i], m_pVAddressModes[i]);
 
+		TRndDriver::SetPixelShaderConstant(104, &m_diffuseMultiplier.r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(105, &m_specularMultiplier.r, 0, 1, 1);
 
+		normalAndParallaxScale[0] = m_normalMapScale;
+		normalAndParallaxScale[1] = m_parallaxScale;
+		TRndDriver::SetPixelShaderConstant(106, normalAndParallaxScale, 0, 1, 1);
 
+		if (m_specularPower < 1.0)
+			m_specularPower = 1.0f;
+		TRndDriver::SetPixelShaderConstant(107, &m_specularPower, 0, 1, 1);
 
+		if (!m_pTextures[1]->m_containsOnlyColor)
+			mEnableParallaxSelfIllum[0] = 1.0f;
+		else
+			mEnableParallaxSelfIllum[0] = 0.0f;
+		TRndDriver::SetPixelShaderConstant(99, mEnableParallaxSelfIllum, 0, 1, 1);
 
+		TRndDriver::SetPixelShaderConstant(108, &m_ambientOcclusionRange, 0, 1, 1);
 
+		displacementMapParams[0] = m_pTextures[3].GetPtr()->Width();
+		displacementMapParams[1] = m_pTextures[3].GetPtr()->Height();
+		displacementMapParams[2] = 1.0 / displacementMapParams[0];
+		displacementMapParams[3] = 1.0 / displacementMapParams[1];
+		TRndDriver::SetPixelShaderConstant(109, displacementMapParams, 0, 1, 1);
+	}
+	else
+	{
+		s_pLastTexture = 0;
+		TRndDriver::DisableTexture(0);
+		TRndDriver::DisableTexture(1);
+		TRndDriver::DisableTexture(2);
+		TRndDriver::DisableTexture(3);
+		PrepareForShadowMappingRender(mode, 91, 92, 95, 195);
+		SetCommonDepthCoefficients(98);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (m_pTextures[3].IsPtrValid())
+			SetTexture2D(2, m_pTextures[3].GetPtr(), m_pUAddressModes[3], m_pVAddressModes[3]);
+	}
+}
 
 
 
@@ -516,7 +516,7 @@ void TRndMaterial_DisplacedNormalMap::Render(TRndRenderable* pRenderable) // STU
 	ResetDebugHints(pRenderable);
 }
 
-// STUB: SHH 0x11083080 ?Enable@TRndMaterial_DisplacedNormalMap@@UAEXXZ // EnableCommon and the inline state setters need their retail public declarations.
+
 // STUB: SHH 0x110836c0 ?PreProcessVisualHints@TRndMaterial_DisplacedNormalMap@@UAE_NPAUTRndRenderable@@@Z // The displacement prepass needs the inline texture animation and opacity-state accessors.
 // FUNCTION: SHH 0x11084230 ??_GTRndMaterial_DisplacedNormalMap@@UAEPAXI@Z
 // STUB: SHH 0x11084270 ?ProcessVisualHints@TRndMaterial_DisplacedNormalMap@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The shared DX9 dispatch needs typed light, tint, and texture hint payloads and state setters.

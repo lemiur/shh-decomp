@@ -83,7 +83,7 @@ void TRndMaterial_Skin::LoadFromArchive(TArchive& archive, bool ignoreTextures) 
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-void TRndMaterial_Skin::Enable() // STUB: SHH 0x110d2540
+void TRndMaterial_Skin::Enable() // FUNCTION: SHH 0x110d2540
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale[2];
@@ -184,7 +184,7 @@ void TRndMaterial_Skin::DetachFromRenderable(TRndRenderable* pRenderable) // FUN
 
 
 
-void TRndMaterial_Skin::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110d2a10 // Unrecovered locals in the PC render frame.
+void TRndMaterial_Skin::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110d2a10
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
 	const TRndMode mode = TRndDriver::GetRenderMode();

@@ -87,7 +87,7 @@ void TRndMaterial_ReflCubeNormalMap::LoadFromArchive(TArchive& archive, bool ign
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-void TRndMaterial_ReflCubeNormalMap::Enable() // STUB: SHH 0x110c9330
+void TRndMaterial_ReflCubeNormalMap::Enable() // FUNCTION: SHH 0x110c9330
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale[2];

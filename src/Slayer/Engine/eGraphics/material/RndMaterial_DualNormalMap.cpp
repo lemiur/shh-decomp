@@ -83,7 +83,7 @@ void TRndMaterial_DualNormalMap::LoadFromArchive(TArchive& archive, bool ignoreT
 
 
 
-void TRndMaterial_DualNormalMap::Enable() // STUB: SHH 0x11086fd0
+void TRndMaterial_DualNormalMap::Enable() // FUNCTION: SHH 0x11086fd0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale[3];

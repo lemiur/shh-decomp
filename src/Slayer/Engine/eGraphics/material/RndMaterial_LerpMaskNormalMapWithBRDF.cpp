@@ -4,8 +4,8 @@
 
 #include "../Geometry/RndRenderable.h"
 // STUB: SHH 0x110a9af0 ?ProcessVisualHints@TRndMaterial_LerpMaskNormalMapWithBRDF@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // DX9 visual-hint payloads and their state setters need typed reconstruction.
-
-
+#include "../platform_specific/dx9/RndDriver_DX9.hpp"
+#include "RndMaterial.hpp"
 
 
 
@@ -104,75 +104,75 @@ void TRndMaterial_LerpMaskNormalMapWithBRDF::LoadFromArchive(TArchive& archive, 
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-
-
-
-
-
-
-
-
-// STUB: SHH 0x110a88a0 ?Enable@TRndMaterial_LerpMaskNormalMapWithBRDF@@UAEXXZ // Needs the DX9 shader-constant and texture-state helpers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRndMaterial_LerpMaskNormalMapWithBRDF::Enable() // STUB: SHH 0x110a88a0 // With the read-mask test, one more pixel-constant upload is expanded than in retail.
+{
+	const TRndMode mode = TRndDriver::GetRenderMode();
+	float normalAndParallaxScale0[2];
+	float normalAndParallaxScale1[2];
+	float mEnableParallaxSelfIllum[4];
+
+	EnableCommon(mode, 0, 1, 211, 94);
+
+	if (mode == RND_MODE_NORMAL && m_pTextures)
+	{
+		s_pLastTexture = m_pTextures[0].GetPtr();
+
+		SetTexture2D(0, m_pTextures[0].GetPtr(), m_pUAddressModes[0], m_pVAddressModes[0]);
+		SetTexture2D(1, m_pTextures[1].GetPtr(), m_pUAddressModes[1], m_pVAddressModes[1]);
+		SetTexture2D(2, m_pTextures[2].GetPtr(), m_pUAddressModes[2], m_pVAddressModes[2]);
+		SetTexture2D(3, m_pTextures[3].GetPtr(), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+		SetTexture2D(4, m_pTextures[4].GetPtr(), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+		SetTexture2D(5, m_pTextures[5].GetPtr(), m_pUAddressModes[5], m_pVAddressModes[5]);
+		SetTexture2D(6, m_pTextures[6].GetPtr(), m_pUAddressModes[6], m_pVAddressModes[6]);
+		SetTexture2D(7, m_pTextures[7].GetPtr(), m_pUAddressModes[7], m_pVAddressModes[7]);
+		SetTexture2D(8, m_pTextures[8].GetPtr(), m_pUAddressModes[8], m_pUAddressModes[8]);
+
+		TRndDriver::SetPixelShaderConstant(104, &m_diffuseMultiplier[0].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(107, &m_diffuseMultiplier[1].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(105, &m_specularMultiplier[0].r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(108, &m_specularMultiplier[1].r, 0, 1, 1);
+
+		normalAndParallaxScale0[0] = m_normalMapScale[0];
+		normalAndParallaxScale0[1] = m_parallaxScale[0];
+		TRndDriver::SetPixelShaderConstant(106, normalAndParallaxScale0, 0, 1, 1);
+		normalAndParallaxScale1[0] = m_normalMapScale[1];
+		normalAndParallaxScale1[1] = m_parallaxScale[1];
+		TRndDriver::SetPixelShaderConstant(109, normalAndParallaxScale1, 0, 1, 1);
+
+		if (!m_pTextures[1]->m_containsOnlyColor)
+			mEnableParallaxSelfIllum[0] = 1.0f;
+		else
+			mEnableParallaxSelfIllum[0] = 0.0f;
+		if (!m_pTextures[6]->m_containsOnlyColor)
+			mEnableParallaxSelfIllum[1] = 1.0f;
+		else
+			mEnableParallaxSelfIllum[1] = 0.0f;
+		TRndDriver::SetPixelShaderConstant(99, mEnableParallaxSelfIllum, 0, 1, 1);
+
+		if (!m_textureReadMaskWasHinted)
+			TRndDriver::SetPixelShaderConstant(110, &m_textureReadMask.r, 0, 1, 1);
+	}
+	else
+	{
+		s_pLastTexture = 0;
+		TRndDriver::DisableTexture(0);
+		TRndDriver::DisableTexture(1);
+		TRndDriver::DisableTexture(2);
+		TRndDriver::DisableTexture(3);
+		TRndDriver::DisableTexture(4);
+		TRndDriver::DisableTexture(5);
+		TRndDriver::DisableTexture(6);
+		TRndDriver::DisableTexture(7);
+		TRndDriver::DisableTexture(8);
+		if (m_pTextures)
+		{
+			SetTexture2D(5, m_pTextures[5].GetPtr(), m_pUAddressModes[5], m_pVAddressModes[5]);
+			SetTexture2D(8, m_pTextures[8].GetPtr(), m_pUAddressModes[8], m_pVAddressModes[8]);
+		}
+		PrepareForShadowMappingRender(mode, 91, 92, 95, 195);
+		SetCommonDepthCoefficients(98);
+	}
+}
 
 
 
@@ -230,7 +230,7 @@ void TRndMaterial_LerpMaskNormalMapWithBRDF::DetachFromRenderable(TRndRenderable
 
 
 
-void TRndMaterial_LerpMaskNormalMapWithBRDF::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110a90f0 // Unrecovered locals in the PC render frame.
+void TRndMaterial_LerpMaskNormalMapWithBRDF::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110a90f0
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
 	const TRndMode mode = TRndDriver::GetRenderMode();

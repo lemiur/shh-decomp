@@ -73,7 +73,7 @@ void TRndMaterial_Specular::LoadFromArchive(TArchive& archive, bool ignoreTextur
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-void TRndMaterial_Specular::Enable() // STUB: SHH 0x110d5680
+void TRndMaterial_Specular::Enable() // STUB: SHH 0x110d5680 // Frame 0x80 vs 0x8c: retail reserves more declined-inline space; every instruction matches.
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale[2];
@@ -151,7 +151,7 @@ void TRndMaterial_Specular::DetachFromRenderable(TRndRenderable* pRenderable) //
 
 
 
-void TRndMaterial_Specular::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110d5a20 // Unrecovered locals in the PC render frame.
+void TRndMaterial_Specular::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110d5a20
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
 	const TRndMode mode = TRndDriver::GetRenderMode();

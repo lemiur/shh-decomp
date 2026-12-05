@@ -76,7 +76,7 @@ void TRndMaterial_NormalMapWithDualBRDF::LoadFromArchive(TArchive& archive, bool
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-void TRndMaterial_NormalMapWithDualBRDF::Enable() // STUB: SHH 0x110c10b0
+void TRndMaterial_NormalMapWithDualBRDF::Enable() // FUNCTION: SHH 0x110c10b0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale[2];
