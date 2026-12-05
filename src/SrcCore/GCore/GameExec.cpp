@@ -56,8 +56,8 @@ static inline TEInterface* IEngine()
 #include "GObjects/CharScriptImplement.h"
 #include "GObjects/GCharGrappling.h"
 #include "IAudioManager.h"
-
-
+#include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
 
 
 
@@ -3278,6 +3278,11 @@ void TGame::EndFrame(bool swap, bool vsync) // FUNCTION: SHH 0x101c8380
 
 
 
+void TGame::RenderWatermark() // STUB: SHH 0x101ca1d0
+{
+
+	if (IStandard->base.pIF->pStaticParams->secretSwitch)
+		return;
 
 
 
@@ -3288,59 +3293,54 @@ void TGame::EndFrame(bool swap, bool vsync) // FUNCTION: SHH 0x101c8380
 
 
 
+	char version[256];
+	sprintf(version, "Babel-%d.%d", IStandard->base.pIF->pStaticParams->version_major, IStandard->base.pIF->pStaticParams->version_minor);
 
 
 
 
 
+	if (IStandard->base.pIF->pStaticParams)
+	{
+		if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 1)
+		{
+			if (IStandard->base.pIF->pStaticParams->version_major || IStandard->base.pIF->pStaticParams->version_minor)
+				sprintf(version, "DPS-%d.%d", IStandard->base.pIF->pStaticParams->version_major, IStandard->base.pIF->pStaticParams->version_minor);
+			else
+				sprintf(version, "DPS");
+		}
+		else if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 2)
+			sprintf(version, "PRESS 0220");
+		else if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 3)
+			sprintf(version, "Konami Gamer's Day SHH WIP");
+		else if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 4)
+			sprintf(version, "Konami GD Special SHH WIP");
+		else if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 5)
+			sprintf(version, "Konami E3 SHH WIP");
+	}
+	else if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 3)
+		sprintf(version, "Konami Gamer's Day 5/08");
+	else if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 4)
+		sprintf(version, "Konami GD Special 5/08");
 
 
 
 
+	int displayWidth = (int)TRndFont::GetASCIIStringWidth(NULL, version, 0.5f);
+	int displayHeight = (int)TRndFont::GetHeight(NULL, 0.5f);
+
+	TColor VersionColor(50, 255, 255, 255);
+
+	TRectangle SafeRect;
+	TRnd2DPrim::GetSafeRect(SafeRect, false);
+
+	int xVersion = (int)(SafeRect.x + SafeRect.width - displayWidth);
+	int yVersion = (int)(SafeRect.y + SafeRect.height - displayHeight);
+
+	TRndFont::DrawASCIIString((float)xVersion, (float)yVersion, version, VersionColor, 0.5f, 0.5f, -1, -1);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
