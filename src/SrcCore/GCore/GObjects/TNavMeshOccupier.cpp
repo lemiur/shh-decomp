@@ -1,9 +1,988 @@
-#include "../../../Slayer/Tools/HavokTools/GNavMesh/nm_types.h"
+#include "TNavMeshOccupier.h"
 #include "StdDynArray.hpp"
+#include "IObject.h"
+#include "ICharacter.h"
 #include "IInteractiveMesh.h"
+#include "GO.h"
 #include "StdRTTI.h"
+#include "StdTimer.h"
+#include "../AIDatabase.h"
+#include "../AITools.h"
+#include "../AIBrain.h"
+#include "AI.h"
+#include "../../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
+#include "../../../Slayer/Tools/HavokTools/GNavMesh/nm_pathnode.h"
+#include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "../../GHavokPhysics/HavokRigidBody.h"
+#include <float.h>
 
-struct TNMFaceLocater;
+static int s_nUnblockTimerOffset = 0;
+static int s_nRetestTimerOffset = 0;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TNavMeshOccupier::TNavMeshOccupier() : // FUNCTION: SHH 0x1032ca40
+	m_bNMUpdateOnce(false),
+	m_bNMUpdateEveryTick(false),
+	m_bManagedTick(false),
+	m_bFloodFillBlocking(true),
+	m_NM_NearestFace(),
+	m_NM_NearestEdge(),
+	m_NavFaceSearch(),
+	m_AStarCallback_FaceBlocked(&m_NavFaceSearch),
+	m_AStarCallback_AABBOverlap(&m_NavFaceSearch),
+	m_TickTimerUnBlock(s_nUnblockTimerOffset == 30 ? (s_nUnblockTimerOffset = 0) : ++s_nUnblockTimerOffset),
+	m_TickTimerReTest(-1),
+	m_bDoUnBlocking(false),
+	m_bForceUpdateIfMoving(false),
+	m_bUseRigidBodyVel(true),
+	m_fNodeShiftEdgeBuffer(20.0f),
+	m_blockerID(-1),
+	m_BlockedFaces()
+{
+}
+
+TNavMeshOccupier::~TNavMeshOccupier() // FUNCTION: SHH 0x1032cc20
+{
+	m_BlockedFaces.Reset();
+}
+
+void TNavMeshOccupier::Reset() // FUNCTION: SHH 0x1032cc80
+{
+	m_NM_NearestFace = TNMFaceLocater();
+	m_NM_NearestEdge = TNMEdgeLocater();
+	m_BlockedFaces.Clear();
+}
+
+void TNavMeshOccupier::RegisterObject(IObject* pObj) // FUNCTION: SHH 0x1032ccc0
+{
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	if (pNavMesh)
+	{
+		m_blockerID = pNavMesh->RegisterBlocker(pObj);
+	}
+
+	TAIDB_ConstantsRecord* pRecord = TAIDatabaseMgr::GetInstance()->GetConstantsRecord();
+	if (pRecord)
+	{
+		m_fNodeShiftEdgeBuffer = pRecord->fDynBlocking_NodeShiftBuffer;
+	}
+}
+
+void TNavMeshOccupier::UnregisterBlocker() // FUNCTION: SHH 0x1032cd20
+{
+	if (m_blockerID == -1)
+		return;
+
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	if (pNavMesh)
+	{
+		pNavMesh->UnregisterBlocker(GetBlockerID());
+	}
+
+	m_blockerID = -1;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TNavMeshOccupier::ResetBlockedFaces(IObject* pObj) // FUNCTION: SHH 0x1032f4c0
+{
+	TTimerManager::PushTimer(__FILE__, __LINE__, "ResetBlockedFaces");
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	TNMArea* pArea = 0;
+	static TArray<unsigned int> dNodes;
+	TArray<TNM_PathNode>& dPathNodes = TNMPathNodeManager::GetPathNodeList();
+	for (TNMFaceLocater* pFaceLoc = m_BlockedFaces.Begin(); pFaceLoc != m_BlockedFaces.End(); ++pFaceLoc)
+	{
+		TNMFaceLocater& faceLoc = *pFaceLoc;
+		pArea = pNavMesh->GetArea(faceLoc);
+		TNMFace* pFace = pArea->GetFace(faceLoc.m_face);
+		unsigned int flags = pFace->GetFaceFlags();
+		flags &= ~1;
+		flags &= ~2;
+		pFace->SetBlockerStatusChangeTime(TAITools::GetElapsedTime());
+		pFace->SetFaceFlags(flags);
+		dNodes.Clear();
+		TNMPathNodeManager::GetPathNodeIdx(faceLoc, dNodes);
+		unsigned short pEdgeIndices[3];
+		pArea->GetFaceEdges(faceLoc.m_face, 0, pEdgeIndices);
+		for (unsigned int iEdge = 0; iEdge < 3; ++iEdge)
+		{
+			unsigned short nEdgeIdx = pEdgeIndices[iEdge];
+			TNMEdge& edge = pArea->m_EdgeList.At(nEdgeIdx);
+			unsigned int nV1 = edge.m_nV[0];
+			TVector& v1 = pArea->m_VertList.At(nV1);
+			unsigned int nV2 = edge.m_nV[1];
+			TVector& v2 = pArea->m_VertList.At(nV2);
+			for (unsigned int iNode = 0; iNode < 3; ++iNode)
+			{
+				TNM_PathNode& node = dPathNodes[dNodes[iNode]];
+				node.m_flags &= ~1;
+				if ((node.m_flags & 4) > 0 && node.m_data.m_area == faceLoc.m_area && node.m_data.m_edge == nEdgeIdx)
+				{
+					node.m_vLocation = v1 + (v2 - v1) * 0.5f;
+					node.m_flags &= ~4;
+					break;
+				}
+			}
+		}
+	}
+	m_BlockedFaces.Clear();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
+
+
+void TNavMeshOccupier::UnBlockNavMesh(IObject* pObj) // FUNCTION: SHH 0x1032fa90
+{
+	if (!m_NM_NearestFace.IsValid())
+		return;
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "__UnBlocknavmesh");
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+
+	for (unsigned int i = 0; i < (unsigned int)m_BlockedFaces.Length(); ++i)
+	{
+		pNavMesh->UnBlockFace(m_BlockedFaces.At(i), pObj->m_pNavMeshBlocker->GetBlockerID());
+	}
+
+	ResetBlockedFaces(pObj);
+
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
+
+void TNavMeshOccupier::UpdateCurrentFace(IObject* pObj) // FUNCTION: SHH 0x1032fb70
+{
+	m_NM_NearestFace.Set(-1, -1);
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+
+	TVector vPos;
+	GetObjectPosition(pObj, vPos);
+	vPos += pObj->Mtx_GetWorld().ry * 1.0f;
+
+	float dist;
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "_Blocker_NearestFace3");
+	pNavMesh->GetNearestFace(vPos, m_NM_NearestFace, dist, TVector::UNITY, false);
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
+
+
+void TNavMeshOccupier::GetObjectPosition(IObject* pObj, TVector& vPos) // FUNCTION: SHH 0x1032fc30
+{
+	TBoundBox ObjBound;
+	if (!(pObj->managerFlags & MANAGERFLAG_UNK100) && pObj->Phys_GetAABB(ObjBound))
+	{
+		vPos = ObjBound.GetCenter();
+		vPos.y = pObj->Mtx_GetPosition().y;
+	}
+	else
+	{
+		vPos = pObj->Mtx_GetPosition();
+	}
+}
+
+
+
+
+
+void TNavMeshOccupier::UpdateNavmesh(IObject* pObj) // FUNCTION: SHH 0x1032fcd0
+{
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	if (!pNavMesh)
+		return;
+	TTimerManager::PushTimer(__FILE__, __LINE__, "__TIckInternal");
+	float dist = 0.0f;
+	TVector pos;
+	GetObjectPosition(pObj, pos);
+	bool bDoBlock = false;
+	if (!m_NM_NearestFace.IsValid())
+	{
+		TNMFaceLocater newFace;
+
+
+
+
+
+		TTimerManager::PushTimer(__FILE__, __LINE__, "_Blocker_NearestFace1");
+		pNavMesh->GetNearestFace(pos, newFace, dist, TVector::UNITY, false);
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		if (newFace.IsValid() && MAbs(dist) > 80.0)
+		{
+			m_NM_NearestFace = newFace;
+			if (MAbs(dist) <= 80.0)
+				bDoBlock = true;
+		}
+		else if (newFace.IsValid())
+		{
+			m_NM_NearestFace = newFace;
+			bDoBlock = true;
+		}
+		else
+		{
+			if (TGO::GetPlayer()->GetID() != pObj->GetID())
+			{
+				if ((pObj->managerFlags & MANAGERFLAG_UNK100) > 0)
+				{
+
+
+
+
+
+
+
+
+
+					TTimerManager::PopTimer(__FILE__, __LINE__);
+					return;
+				}
+				m_bNMUpdateEveryTick = false;
+				m_bNMUpdateOnce = false;
+			}
+		}
+	}
+	else
+	{
+		TNMArea* pArea = pNavMesh->GetArea(m_NM_NearestFace);
+		if (pArea)
+		{
+			bool bForceUpdate = false;
+			if (IsMoving(pObj))
+			{
+				if (m_TickTimerReTest < 0)
+				{
+					m_TickTimerReTest = (s_nRetestTimerOffset == 4 ? (s_nRetestTimerOffset = 0) : ++s_nRetestTimerOffset);
+				}
+				m_TickTimerUnBlock = 30;
+			}
+			if (m_TickTimerReTest == 0)
+			{
+				bForceUpdate = true;
+				m_TickTimerReTest = -1;
+			}
+			if (m_TickTimerReTest >= 0)
+			{
+				--m_TickTimerReTest;
+			}
+			if (pObj->managerFlags & MANAGERFLAG_UNK100)
+			{
+				ICharacter* pChar = static_cast<ICharacter*>(pObj);
+				if (pChar->IsAIControlled() && pChar->GetAI()->GetBrain()->Get_InvalidatePath())
+				{
+					bForceUpdate = true;
+				}
+			}
+			if (bForceUpdate || !pArea->PointInFace(pos, m_NM_NearestFace.GetFaceIndex(), dist))
+			{
+				UnBlockNavMesh(pObj);
+				m_TickTimerUnBlock = 30;
+
+
+				TTimerManager::PushTimer(__FILE__, __LINE__, "_Blocker_NearestFace2");
+				pNavMesh->GetNearestFace(pos, m_NM_NearestFace, dist, TVector::UNITY, false);
+				TTimerManager::PopTimer(__FILE__, __LINE__);
+				if (m_NM_NearestFace.IsValid() && MAbs(dist) <= 80.0)
+				{
+					bDoBlock = true;
+				}
+			}
+		}
+	}
+	if (bDoBlock && !pObj->Ghosted())
+	{
+		BlockNavMesh(pObj);
+	}
+	--m_TickTimerUnBlock;
+
+
+
+
+
+
+
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
+
+
+void TNavMeshOccupier::Tick(IObject* pObj) // FUNCTION: SHH 0x10330210
+{
+	if (m_bManagedTick)
+		return;
+	if (!TNavMesh::GetInstance())
+		return;
+
+	ManagedTick(pObj);
+}
+
+void TNavMeshOccupier::ManagedTick(IObject* pObj) // FUNCTION: SHH 0x10330250
+{
+	if (m_bNMUpdateOnce)
+	{
+		m_bNMUpdateOnce = false;
+		UpdateNavmesh(pObj);
+	}
+	else if (m_bNMUpdateEveryTick || pObj->Ghosted())
+	{
+		UpdateNavmesh(pObj);
+	}
+}
+
+
+
+float TNavMeshOccupier::GetObjectMass(IObject* pObj) // FUNCTION: SHH 0x103302b0
+{
+	ASSERT(pObj);
+	if (!pObj || !pObj->m_physicsRep)
+		return FLT_MAX;
+
+	if ((pObj->managerFlags & 0x4000) > 0)
+		return FLT_MAX;
+
+	float fMass = 0.0f;
+	const TArray<physics::TRigidBody*>& dBodies = pObj->m_physicsRep->GetRigidBodies();
+	for (unsigned int i = 0; i < (unsigned int)dBodies.Length(); ++i)
+	{
+		physics::TRigidBody* pBody = dBodies.At(i);
+		if (pBody && pBody->GetRigidBody())
+		{
+			fMass += MathMax(pBody->GetMass(), pBody->GetProps().m_data.m_mass);
+		}
+	}
+
+	if (fMass == 0.0f)
+		return FLT_MAX;
+
+	return fMass;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TNavMeshOccupier::IsMoving(IObject* pObj) // FUNCTION: SHH 0x10330410
+{
+	ASSERT(pObj);
+	if (!m_bUseRigidBodyVel)
+	{
+		return pObj->GetVelocity().LengthSquared() > 0.1f;
+	}
+
+	if (!pObj || !pObj->m_physicsRep)
+		return false;
+
+	const TArray<physics::TRigidBody*>& dBodies = pObj->m_physicsRep->GetRigidBodies();
+	for (unsigned int i = 0; i < (unsigned int)dBodies.Length(); ++i)
+	{
+		physics::TRigidBody* pBody = dBodies.At(i);
+		if (pBody)
+		{
+			if (pBody->GetLinearVelocity().LengthSquared() > 0.1f || pBody->GetAngularVelocity().LengthSquared() > 0.1f)
+				return true;
+		}
+	}
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x10331420 ?ValidateStartNode@TAIAStarGetNeighborCallback@@UAE_NPAUTAIAStarNodeBase@@@Z
+// FUNCTION: SHH 0x10331440 ?GetHeuristicDistance@TFaceNode_FloodFill_FaceAABBToObjectAABB_Overlap@@UAEMPAUTAIAStarNodeBase@@@Z
+// FUNCTION: SHH 0x10331460 ?IsSearchFinished@TFaceNode_FloodFill_FaceAABBToObjectAABB_Overlap@@UAE_NPAUTAIAStarNodeBase@@@Z
+// FUNCTION: SHH 0x10331480 ?GetHeuristicDistance@TFaceNode_FloodFill_FaceBlockedByObject@@UAEMPAUTAIAStarNodeBase@@@Z
+// FUNCTION: SHH 0x103314a0 ?IsSearchFinished@TFaceNode_FloodFill_FaceBlockedByObject@@UAE_NPAUTAIAStarNodeBase@@@Z
+
 struct TNMEdge;
 
 // FUNCTION: SHH 0x10332930 ??0?$TArray@UTNMFaceLocater@@@@QAE@XZ
@@ -60,3 +1039,12 @@ template void TArray<TNMEdge*>::Erase(TNMEdge**, TNMEdge**);
 
 // FUNCTION: SHH 0x103332d0 ??$rtti_cast@UIInteractiveMesh@@@@YAPAUIInteractiveMesh@@PAUTRTTI@@@Z
 template IInteractiveMesh* rtti_cast<IInteractiveMesh>(TRTTI*);
+
+
+
+
+
+
+
+
+

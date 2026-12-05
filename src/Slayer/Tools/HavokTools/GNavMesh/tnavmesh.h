@@ -35,8 +35,8 @@ public:
 	void LinkNavAreas();
 	void CondenseAttributes();
 	void CacheBounds();
-	unsigned int RegisterBlocker(IObject* pObj);
-	void UnregisterBlocker(unsigned int id);
+	unsigned int RegisterBlocker(IObject* pObj) { return s_BlockerMgr.RegisterBlocker(pObj); }
+	void UnregisterBlocker(unsigned int id) { s_BlockerMgr.UnregisterBlocker(id); }
 	unsigned int GetBlockerID(IObject*);
 	bool FindAreaAndSector(TVector& pos, unsigned char& areaidx, unsigned short& sector);
 	void GetNearestFace(const TVector& location, TNMFaceLocater& nearestface, float& fnearestdist, const TVector& vUpVector, bool bStrict);

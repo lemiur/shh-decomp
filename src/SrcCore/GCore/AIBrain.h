@@ -111,7 +111,7 @@ struct TAIBrain
 	void Set_SelectTarget(bool bSelect) { m_bSelectTarget = bSelect; }
 	void Set_SelectAction(bool bSelect) { m_bSelectAction = bSelect; }
 	void Set_InvalidatePlan(bool bInvalidate) { m_bInvalidatePlan = bInvalidate; }
-	void Set_InvalidatePath(bool bInvalidate) { m_bInvalidatePath = bInvalidate; }
+	void Set_InvalidatePath(bool bInvalidate) { m_bInvalidatePath = bInvalidate; } bool Get_InvalidatePath() const { return m_bInvalidatePath; }
 	float Get_AlphaDrive() const { return m_fAlphaDrive; }
 	float Get_BetaDrive() const { return m_fBetaDrive; }
 	float Get_GammaDrive() const { return m_fGammaDrive; }

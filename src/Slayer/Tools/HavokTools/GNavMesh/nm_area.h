@@ -69,11 +69,13 @@ public:
 
 	TNMEdge* GetEdge(unsigned short edgeidx)
 	{
-		return edgeidx == TNMEdge::INVALID_INDEX ? 0 : &m_EdgeList.At(edgeidx);
+		return edgeidx != TNMEdge::INVALID_INDEX ? &m_EdgeList.At(edgeidx) : 0;
 	}
+	const TArray<TBoundBox>& GetSectorBounds() { return m_AreaSectors; }
+	const TArray<TNMFaceSector>& GetSectors() { return m_SectorList; }
 	TNMFace* GetFace(unsigned short faceidx)
 	{
-		return faceidx == TNMEdge::INVALID_INDEX ? 0 : &m_FaceList.At(faceidx);
+		return faceidx != TNMEdge::INVALID_INDEX ? &m_FaceList.At(faceidx) : 0;
 	}
 	void Binary_Serialize(TArchive& archive);
 	void SetAreaIdx(unsigned char areaidx) { m_areaidx = areaidx; }
