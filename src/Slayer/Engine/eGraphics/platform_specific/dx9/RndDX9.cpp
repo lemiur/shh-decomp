@@ -99,8 +99,8 @@ void TRndPlatformDriver::CheckRenderTargetsAgainstTextures() // FUNCTION: SHH 0x
 		{
 			if (m_samplers[i].m_pTexture && m_frameBuffer.m_buffer[j].m_pTexture)
 			{
-				IDirect3DSurface9* pColSurface0 = m_samplers[i].m_pTexture->m_platformSpecific.m_pDX9ColorSurfaceHandle;
-				IDirect3DSurface9* pColSurface1 = m_frameBuffer.m_buffer[j].m_pTexture->m_platformSpecific.m_pDX9ColorSurfaceHandle;
+				IDirect3DBaseTexture9* pColSurface0 = m_samplers[i].m_pTexture->m_platformSpecific.m_ActivepDX9Handle;
+				IDirect3DBaseTexture9* pColSurface1 = m_frameBuffer.m_buffer[j].m_pTexture->m_platformSpecific.m_ActivepDX9Handle;
 				if (pColSurface0 && pColSurface1)
 					ASSERT(pColSurface0 != pColSurface1);
 			}
