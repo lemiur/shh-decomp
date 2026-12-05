@@ -74,7 +74,7 @@ struct IInvestigationFocusPoint : public IEntity
 	bool IsThisInputConsumed(TInvestigationInputEnum input);
 	bool DoesThisInputActivateThisFocusPoint();
 	IInvestigation* GetInvestigationObject() { return m_pInvestigationObject.GetPtr(); }
-	void SwitchedStates();
+	void SwitchedStates() { m_bSwitchedStates = true; }
 	TInvestigationInputEnum GetInput() const;
 protected:
 	TInvestigationInputEnum m_input;
