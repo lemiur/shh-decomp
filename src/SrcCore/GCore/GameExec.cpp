@@ -51,8 +51,8 @@ static inline TEInterface* IEngine()
 	return IStandard->base.pIF;
 }
 
-
-
+#include "ILevelProperties.h"
+#include "XMLSpecialFXManager.h"
 
 
 
@@ -742,37 +742,37 @@ void TGameManager::LogTimer() // STUB: SHH 0x101bec40
 
 }
 
+void TGame::LoadSpecialFX(bool reload) // STUB: SHH 0x101bee20
+{
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->BeginSerialization();
 
 
 
 
+	TFileName fileName;
+	TString strGlobal("Global_sfx");
+	IEngine()->Res()->QueryPath(strGlobal.GetBufPtr(), RESOURCETYPE_XML, fileName);
 
 
 
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SerializeDataFromXML(fileName.GetFullFilePath(), reload);
 
 
+	if (ILevelProperties::GetGlobalInstance()->m_xmlSpecialFXFile.Length())
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SerializeDataFromXML(ILevelProperties::GetGlobalInstance()->m_xmlSpecialFXFile.GetBufPtr(), reload);
+	}
+	else
+	{
+		TString strLevel("%s_sfx", IStandard->base.pIF->pStaticParams->strLevelName.GetBufPtr());
+		IEngine()->Res()->QueryPath(strLevel.GetBufPtr(), RESOURCETYPE_XML, fileName);
+		static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SerializeDataFromXML(fileName.GetFullFilePath(), reload);
+	}
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->EndSerialization();
+	if (reload)
+		static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->ReInitEffects();
+}
 
 
 
@@ -916,6 +916,29 @@ void TGame::PreCacheGlobalSound() // FUNCTION: SHH 0x101bf330
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
+void TGame::PreCacheLevelSound() // STUB: SHH 0x101bf410
+{
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "PreCache_Level_Sound");
+	ASSERT(IStandard->base.pIF);
+	ASSERT(IStandard->base.pIF->pStaticParams);
+	if (IStandard->base.pIF->pStaticParams->soundEnabled)
+	{
+		if (!IStandard->base.pIF->pStaticParams->strLevelAudioConfig.IsEmpty())
+			TSoundAPI::GetSingleton()->PreCacheConfiguration(IStandard->base.pIF->pStaticParams->strLevelAudioConfig);
+		else
+		{
+			TString& levelConfig = ILevelProperties::GetGlobalInstance()->m_soundLevelConfigFile;
+			if (!levelConfig.IsEmpty())
+				TSoundAPI::GetSingleton()->PreCacheConfiguration(levelConfig);
+			else
+			{
+				TString strMap;
+				if (m_pManager_Map && m_pManager_Map->Query_Name(strMap))
+					TSoundAPI::GetSingleton()->PreCacheConfiguration(strMap);
+			}
+		}
+	}
 
 
 
@@ -924,31 +947,8 @@ void TGame::PreCacheGlobalSound() // FUNCTION: SHH 0x101bf330
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 // TGame::ShutdownSound
 void TGame::ShutdownSound() // FUNCTION: SHH 0x101bf610
