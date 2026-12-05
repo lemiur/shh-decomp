@@ -929,85 +929,85 @@ void char_script_Alex::TickStateManager(float elapsed) // FUNCTION: SHH 0x108c68
 
 
 
-void char_script_Alex::UpdateVariables(float elapsed) // STUB: SHH 0x108c6960
+void char_script_Alex::UpdateVariables(float elapsed) // FUNCTION: SHH 0x108c6960
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
 
+	if (c.tExitInvestigationTimer > 0)
+	{
+		c.tExitInvestigationTimer--;
+		c.EatButtonInput(6);
+	}
 
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
+	parent::UpdateVariables(elapsed);
 
 
 
+	if (c.Player_Controlled())
+	{
+
+		c.bFacingDisplayed = c.IntendedFacing != 0;
+		c.bTargetDisplayed = c.TargetDebug != 0;
+		c.bFlashDisplayed = c.FlashDebug != 0;
+		c.bWallHitDisplayed = c.WallHitDebug != 0;
+
+		c.bBumpDisplayed = c.BumpDebug != 0;
+		c.iBumpPollRate = c.BumpPollRate;
+
+		c.bTutorial_IsActive = c.TutorialActive != 0;
+
+		c.Unlockable_OverrideStatus(bKnife_Heavy, Knife_Heavy);
+		c.Unlockable_OverrideStatus(bKnife_Combo, Knife_Combo);
+		c.Unlockable_OverrideStatus(bKnife_Stun, Knife_Stun);
+		c.Unlockable_OverrideStatus(bKnife_Finisher, Knife_Finisher);
+		c.Unlockable_OverrideStatus(bKnife_Defense, Knife_Defense);
+		c.Unlockable_OverrideStatus(bKnife_PerfectDefense, Knife_PerfectDefense);
+		c.Unlockable_OverrideStatus(bKnife_CounterAttack, Knife_CounterAttack);
+		c.Unlockable_OverrideStatus(bKnife_CounterStun, Knife_CounterStun);
+		c.Unlockable_OverrideStatus(bKnife_InstantFinisher, Knife_InstantFinisher);
+
+		c.Unlockable_OverrideStatus(bPipe_Heavy, Pipe_Heavy);
+		c.Unlockable_OverrideStatus(bPipe_Combo, Pipe_Combo);
+		c.Unlockable_OverrideStatus(bPipe_Stun, Pipe_Stun);
+		c.Unlockable_OverrideStatus(bPipe_Finisher, Pipe_Finisher);
+		c.Unlockable_OverrideStatus(bPipe_Defense, Pipe_Defense);
+		c.Unlockable_OverrideStatus(bPipe_PerfectDefense, Pipe_PerfectDefense);
+		c.Unlockable_OverrideStatus(bPipe_CounterAttack, Pipe_CounterAttack);
+		c.Unlockable_OverrideStatus(bPipe_CounterStun, Pipe_CounterStun);
+		c.Unlockable_OverrideStatus(bPipe_InstantFinisher, Pipe_InstantFinisher);
+
+		c.Unlockable_OverrideStatus(bAxe_Heavy, Axe_Heavy);
+		c.Unlockable_OverrideStatus(bAxe_Combo, Axe_Combo);
+		c.Unlockable_OverrideStatus(bAxe_Stun, Axe_Stun);
+		c.Unlockable_OverrideStatus(bAxe_Finisher, Axe_Finisher);
+		c.Unlockable_OverrideStatus(bAxe_Defense, Axe_Defense);
+		c.Unlockable_OverrideStatus(bAxe_PerfectDefense, Axe_PerfectDefense);
+		c.Unlockable_OverrideStatus(bAxe_CounterAttack, Axe_CounterAttack);
+		c.Unlockable_OverrideStatus(bAxe_CounterStun, Axe_CounterStun);
+		c.Unlockable_OverrideStatus(bAxe_InstantFinisher, Axe_InstantFinisher);
+
+		c.Unlockable_OverrideStatus(bSaw_Heavy, Saw_Heavy);
+		c.Unlockable_OverrideStatus(bSaw_Combo, Saw_Combo);
+		c.Unlockable_OverrideStatus(bSaw_Stun, Saw_Stun);
+		c.Unlockable_OverrideStatus(bSaw_Finisher, Saw_Finisher);
+		c.Unlockable_OverrideStatus(bSaw_Defense, Saw_Defense);
+		c.Unlockable_OverrideStatus(bSaw_PerfectDefense, Saw_PerfectDefense);
+		c.Unlockable_OverrideStatus(bSaw_CounterAttack, Saw_CounterAttack);
+		c.Unlockable_OverrideStatus(bSaw_CounterStun, Saw_CounterStun);
+		c.Unlockable_OverrideStatus(bSaw_InstantFinisher, Saw_InstantFinisher);
 
 
 
 
 
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+		c.bPlayer_PerfecDefenseIsUnlocked = (c.Item_IsWeaponInHand(2, -1) && c.Melee_IsMoveUnlocked(2, 6)) || (c.Item_IsWeaponInHand(4, -1) && c.Melee_IsMoveUnlocked(4, 6)) || (c.Item_IsWeaponInHand(5, -1) && c.Melee_IsMoveUnlocked(5, 6)) || (c.Item_IsWeaponInHand(6, -1) && c.Melee_IsMoveUnlocked(6, 6)) || (c.Item_IsWeaponInHand(7, -1) && c.Melee_IsMoveUnlocked(5, 6));
 
 
+		c.bPlayer_IsReadyForCombat = c.GetCurrentState() && c.GetCurrentState()->GetScore() == 8 && !c.IV.IsBusy() && !c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0) && c.tCoughTimer.time == 0.0;
 
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
+		c.iControlScheme = c.ControlScheme;
+	}
 }
 
 
