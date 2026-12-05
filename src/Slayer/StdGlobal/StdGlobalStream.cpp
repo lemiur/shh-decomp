@@ -2827,10 +2827,20 @@ void TStreamManager::ProcessStreamingStateResourceSeek(TStreamManager::Streaming
 	}
 }
 
+void TStreamManager::ProcessStreamingStateResourceSerialize(TStreamManager::StreamingGroup& group) // FUNCTION: SHH 0x10f2fee0
+{
 
+	ASSERT(!m_bEmulateStreaming);
+	ASSERT(m_pStreamingResource != NULL);
 
+	Mem_PushCategory("StreamingMisc", MEMORYGROUP_UNCATEGORIZED);
 
+	ECompressionMethod compType = (ECompressionMethod)((m_pStreamingResource->m_flags & RESOURCEFLAG_NO_DOWNRES) != 0);
+	StdFile::SetFileCompressionType(m_AsyncFile, compType);
 
+	int nFileSize = (int)(m_pStreamingResource->m_fileSize ? m_pStreamingResource->m_fileSize : m_pStreamingResource->m_origSize);
+	TArchiveReadFile archiveRead(m_AsyncFile, false);
+	archiveRead.SetRequiresEndianSwap(TResourceManager::QueryAssetEndianSwap(m_pStreamingResource->m_type));
 
 
 
@@ -2841,7 +2851,6 @@ void TStreamManager::ProcessStreamingStateResourceSeek(TStreamManager::Streaming
 
 
 
-// STUB: SHH 0x10f2fee0 void TStreamManager::ProcessStreamingStateResourceSerialize(TStreamManager::StreamingGroup& group) // Open. The streaming serialization state, format selection, and callback ordering remain open.
 
 
 
@@ -2868,9 +2877,31 @@ void TStreamManager::ProcessStreamingStateResourceSeek(TStreamManager::Streaming
 
 
 
+	ASSERTMSG(m_LoadCallback[m_pStreamingResource->m_type] != NULL, TString("Streaming resource type %d is not yet implemented.", m_pStreamingResource->m_type));
+	if (m_LoadCallback)
+	{
+		TFileName streamingResourceFilename;
+		TTrivialMemoryPool* pBuffer = m_Buckets[group.bucketIndex].pBuffer;
+		ASSERT(group.bucketIndex == m_Groups[m_pStreamingResource->m_streamGroup].bucketIndex);
+		IStandard->base.pIF->pRes->GetResourceFilename(m_pStreamingResource, streamingResourceFilename);
+		IStandard->base.pIF->pRes->BeginStreamGroup(GetCurrentStreamGroup());
+		TTrivialMemoryPool::PushMemoryPool(pBuffer);
 
+		char BucketName[64];
+		char GroupName[64];
+		StrNCpy(BucketName, m_Buckets[group.bucketIndex].name.ToCharPtr(), 64);
+		StrNCpy(GroupName, group.name.ToCharPtr(), 64);
+		pBuffer->BeginGroup(BucketName, GroupName);
 
+		TString resourceName(m_pStreamingResource->m_filename.ToCharPtr());
+		resourceName.Append(IStandard->base.pIF->pRes->QueryResourceTypeExtension(m_pStreamingResource->m_type));
+		resourceName.ToLower();
+		pBuffer->BeginAsset(*resourceName, false);
 
+		if (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->strDebugLoadResource.IsEmpty())
+		{
+			TString strFilename("%s%s", m_pStreamingResource->m_filename.ToCharPtr(), IStandard->base.pIF->pRes->QueryResourceTypeExtension(m_pStreamingResource->m_type));
+			if (StrICmp(*strFilename, *IStandard->base.pIF->pStaticParams->strDebugLoadResource) == 0)
 
 
 
@@ -2882,111 +2913,80 @@ void TStreamManager::ProcessStreamingStateResourceSeek(TStreamManager::Streaming
 
 
 
+				ASSERTMSG(0, "Streaming debug resource");
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		unsigned int nBytesUsed = pBuffer->Query_BytesUsed();
+		unsigned int nAssetBytesLoaded = 0;
+		unsigned int nAssetBytesAlloc = 0;
+		unsigned int nAssetDiscReadTime = 0;
+		unsigned int nAssetDecTime = 0;
+		unsigned int nAssetSerTime = 0;
+		{
+			int pos = archiveRead.Pos();
+			m_pStreamingResource->m_pStreamedData = m_LoadCallback[m_pStreamingResource->m_type](archiveRead, nFileSize, streamingResourceFilename, NULL);
+			nAssetBytesLoaded = archiveRead.Pos() - pos;
+		}
+		pBuffer->EndAsset();
+		pBuffer->EndGroup();
+
+		m_performance.bytesLoaded += nFileSize;
+		if (m_pStreamingResource->m_type != RESOURCETYPE_SECTOR)
+			m_pStreamingResource->m_pData = m_pStreamingResource->m_pStreamedData;
+		if (m_pStreamingResource->m_pStreamedData)
+			m_pStreamingResource->m_flags |= RESOURCEFLAG_IN_MEMORY;
+		if (m_pStreamingResource->m_flags & RESOURCEFLAG_HAS_STREAMING_INSTANCES)
+			NotifyInstances(m_pStreamingResource, StreamingCallbackTypeLoad);
+
+		if (m_bPackModeEnabled)
+			StdFile::SetFileCompressionType(m_AsyncFile, (ECompressionMethod)0);
+		TTrivialMemoryPool::PopMemoryPool();
+		IStandard->base.pIF->pRes->EndStreamGroup();
+		if (m_bPackModeEnabled)
+			StdFile::SetFileCompressionType(m_AsyncFile, (ECompressionMethod)0);
+
+		float elapsed = TTimerManager::GetClocksDeltaAndConvertMs(m_performance.timeMark) / 1000.0;
+		m_performance.timeMark = TTimerManager::GetClocks();
+		if (!m_bEmulateStreaming)
+			m_performance.loadTime += elapsed;
+	}
+
+	if (!m_bPackModeEnabled)
+	{
+		StdFile::Close(m_AsyncFile);
+		m_AsyncFile = NULL;
+	}
+
+	ProcessPendingGroupList(true);
+
+	if (group.flags & STREAMGROUP_CANCELLED)
+	{
+		group.status = STREAM_UNLOAD;
+		group.flags &= ~STREAMGROUP_CANCELLED;
+		if (!m_bEmulateStreaming)
+		{
+			group.totalAssetSize = 0.0f;
+			if (m_AsyncFile)
+			{
+				StdFile::Close(m_AsyncFile);
+				m_AsyncFile = NULL;
+			}
+		}
+		m_pStreamingResource = NULL;
+		SetCurrentStreamGroup(-1);
+		m_StreamingResourceState = StreamingStateIdle;
+	}
+	else if (m_pStreamingResource->m_pStreamedData && (m_pStreamingResource->m_flags & RESOURCEFLAG_IN_MEMORY))
+	{
+		m_pStreamingResource = NULL;
+		if (m_bPackModeEnabled)
+			m_StreamingResourceState = StreamingStateResourceSeek;
+		else
+			m_StreamingResourceState = StreamingStateResourceOpen;
+	}
+
+	Mem_PopCategory("StreamingMisc");
+}
 
 
 
