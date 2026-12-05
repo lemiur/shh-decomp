@@ -11,8 +11,8 @@
 
 // include: c:\slayer\PC
 
-
-
+#include "StdMathBound.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 
 
 
@@ -239,15 +239,15 @@ bool IBreakable::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10354020 // void IBreakable::Trigger(). Body reconstruction is open.
-
-
-
-
-
-
-
-
+void IBreakable::Trigger() // FUNCTION: SHH 0x10354020
+{
+	TGDamage damage = m_breakController.CreateBreakDamage(this, 0);
+	TEventParams_Die params;
+	params.m_pKilledBy = 0;
+	params.m_pDamage = &damage;
+	params.m_allowDeath = true;
+	Event_Die(params);
+}
 
 
 
@@ -458,69 +458,69 @@ void IBreakable::GetAsTarget(TGTargetProspect& prospect, const IObject* triggere
 
 
 
-// STUB: SHH 0x10354b10 // void IBreakable::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData). Body reconstruction is open.
+void IBreakable::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10354b10
+{
+	IBreakable* pThis = static_cast<IBreakable*>(pThisInstance);
+
+	if (!pThis || pThis->IsDead())
+		return;
+
+	pThis->m_bHandledStreamUnload = false;
+
+	IMesh::StreamingCallbackLoad(pMasterResource, pThisInstance, pData);
+	Mem_PushCategory("Stream_BreakableLoad", MEMORYGROUP_PROGRAMMING);
 
 
+	if (pThis->m_pMesh->m_pModel->GetNumMeshes())
+	{
+		TBoundBox box;
+		pThis->m_pMesh->GetLocalBounds(pThis->m_pMesh->m_baseMesh, box);
+		pThis->m_offsetToCenter = box.GetCenter();
+	}
+	Mem_PopCategory("Stream_BreakableLoad");
+}
+
+void IBreakable::StreamingCallbackActivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10354c10
+{
+
+	IBreakable* pThis = static_cast<IBreakable*>(pThisInstance);
+	if (!pThis || pThis->IsDead())
+		return;
+
+	TGMMesh* pPrevMesh = pThis->m_pMesh;
+	pThis->m_pMesh = pThis->m_pOriginalMesh ? pThis->m_pOriginalMesh : pThis->m_pMesh;
+	IMesh::StreamingCallbackActivate(pMasterResource, pThisInstance, pData);
+	pThis->m_pMesh = pPrevMesh;
+}
+void IBreakable::StreamingCallbackDeactivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10354ca0
+{
+
+	IBreakable* pThis = static_cast<IBreakable*>(pThisInstance);
+
+	if (!pThis || (pThis->m_bHandledStreamUnload && pThis->IsDead()))
+		return;
+
+	TGMMesh* pPrevMesh = pThis->m_pMesh;
+	pThis->m_pMesh = pThis->m_pOriginalMesh ? pThis->m_pOriginalMesh : pThis->m_pMesh;
+	IMesh::StreamingCallbackDeactivate(pMasterResource, pThisInstance, pData);
+	pThis->m_pMesh = pPrevMesh;
+}
+void IBreakable::StreamingCallbackUnload(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10354d40
+{
+
+	IBreakable* pThis = static_cast<IBreakable*>(pThisInstance);
+
+	if (!pThis || (pThis->m_bHandledStreamUnload && pThis->IsDead()))
+		return;
 
 
+	TGMMesh* pPrevMesh = pThis->m_pMesh;
+	pThis->m_pMesh = pThis->m_pOriginalMesh ? pThis->m_pOriginalMesh : pThis->m_pMesh;
+	IMesh::StreamingCallbackUnload(pMasterResource, pThisInstance, pData);
+	pThis->m_pMesh = pPrevMesh;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10354c10 // void IBreakable::StreamingCallbackActivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10354ca0 // void IBreakable::StreamingCallbackDeactivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10354d40 // void IBreakable::StreamingCallbackUnload(TResource_Base* pMasterResource, void* pThisInstance, void* pData). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pThis->m_bHandledStreamUnload = true;
+}
 
 
 // Compiler-generated in this object:

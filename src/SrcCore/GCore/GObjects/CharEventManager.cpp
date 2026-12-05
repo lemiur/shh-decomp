@@ -1,5 +1,5 @@
 #include "StdContainerManager.h"
-#include "StdHashString.h"
+#include "Slayer/standard/StdHashString.h"
 #include "StdDynArray.hpp"
 #include "../GSound.h"
 #include "IFXHandleManager.h"
@@ -22,7 +22,7 @@ struct TCharEventTree;
 TArray<TCharEventTree*> TCharEventTreeSerializer::m_treeCache;
 #include "XMLDataLoader.h"
 #include "StdFileName.h"
-
+// include: c:\slayer\PC
 
 
 TCharEventTree::~TCharEventTree() // FUNCTION: SHH 0x10715110
@@ -896,3 +896,36 @@ template bool TXMLPropertyArchiveHandler::SerializeMain<TCharEventTree>(char con
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TCharEventTree>(char const*, TCharEventTree&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x10722ba0 ??$Deserialize@UTCharEventTree@@@TXMLPropertyFormatter@@AAEXPBDAAUTCharEventTree@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TCharEventTree>(char const*, TCharEventTree&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x1071a1a0 ??$XML_Serialize@UTCharEventTree@@@TXMLDataLoader@@SA_NPBDAAUTCharEventTree@@ABUTFileName@@PAX@Z
+template bool TXMLDataLoader::XML_Serialize<TCharEventTree>(const char*, TCharEventTree&, const TFileName&, void*);
+// FUNCTION: SHH 0x1071a230 ??$XML_Deserialize@UTCharEventTree@@@TXMLDataLoader@@SA_NPBDAAUTCharEventTree@@ABUTFileName@@_N@Z
+template bool TXMLDataLoader::XML_Deserialize<TCharEventTree>(const char*, TCharEventTree&, const TFileName&, bool);
+// FUNCTION: SHH 0x1071f040 ??$XML_DeserializeDelegate@UTCharEventTree@@@TXMLDataLoader@@SA_NPBDAAUTCharEventTree@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+template bool TXMLDataLoader::XML_DeserializeDelegate<TCharEventTree>(const char*, TCharEventTree&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+// FUNCTION: SHH 0x1071f570 ??$XML_SerializeBinaryOnlyIfNeeded@UTCharEventTree@@@TXMLDataLoader@@SAXAAUTCharEventTree@@ABUTFileName@@I@Z
+template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TCharEventTree>(TCharEventTree&, const TFileName&, unsigned int);
+// FUNCTION: SHH 0x1071b8a0 ?Find@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAEPAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@I@Z
+template TArray<TCharEventManager::THashTemplate<GSound*>::TPair>* THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::Find(unsigned int);
+// FUNCTION: SHH 0x1071c5f0 ?Allocate@?$THashAllocator@PAUTCharEvent_Sequence@@@@QAEPAU?$THashNode@PAUTCharEvent_Sequence@@@@XZ
+template THashNode<TCharEvent_Sequence*>* THashAllocator<TCharEvent_Sequence*>::Allocate();
+// FUNCTION: SHH 0x1071c6b0 ?PreAllocate@?$THashAllocator@PAUTCharEvent_Sequence@@@@QAEXH@Z
+template void THashAllocator<TCharEvent_Sequence*>::PreAllocate(int);
+// FUNCTION: SHH 0x1071c8b0 ?Allocate@?$THashAllocator@PAUGSound@@@@QAEPAU?$THashNode@PAUGSound@@@@XZ
+template THashNode<GSound*>* THashAllocator<GSound*>::Allocate();
+// FUNCTION: SHH 0x1071c970 ?PreAllocate@?$THashAllocator@PAUGSound@@@@QAEXH@Z
+template void THashAllocator<GSound*>::PreAllocate(int);
+// FUNCTION: SHH 0x1071cb70 ?Allocate@?$THashAllocator@PAUTFXHandle@@@@QAEPAU?$THashNode@PAUTFXHandle@@@@XZ
+template THashNode<TFXHandle*>* THashAllocator<TFXHandle*>::Allocate();
+// FUNCTION: SHH 0x1071cc30 ?PreAllocate@?$THashAllocator@PAUTFXHandle@@@@QAEXH@Z
+template void THashAllocator<TFXHandle*>::PreAllocate(int);
+// FUNCTION: SHH 0x10720400 ?FindItem@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QBE?AUiterator@1@I@Z
+template THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::iterator THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::FindItem(unsigned int)const ;
+// STUB: SHH 0x1071ba40 ?OnMapUnload@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAEXXZ
+template void THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::OnMapUnload();
+// FUNCTION: SHH 0x1071c0b0 ?Insert@?$THashString@PAUTCharEvent_Sequence@@$0GF@@@QAEXPBDPAUTCharEvent_Sequence@@@Z
+template void THashString<TCharEvent_Sequence*, 101>::Insert(const char*, TCharEvent_Sequence*);
+// FUNCTION: SHH 0x1071c270 ?Insert@?$THashString@PAUGSound@@$0GF@@@QAEXPBDPAUGSound@@@Z
+template void THashString<GSound*, 101>::Insert(const char*, GSound*);
+// FUNCTION: SHH 0x1071c430 ?Insert@?$THashString@PAUTFXHandle@@$0GF@@@QAEXPBDPAUTFXHandle@@@Z
+template void THashString<TFXHandle*, 101>::Insert(const char*, TFXHandle*);
+// FUNCTION: SHH 0x107207a0 ??4TCharEventTree@@QAEAAU0@ABU0@@Z

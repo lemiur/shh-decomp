@@ -8,6 +8,9 @@
 #include "StdRTTI.h"
 #include "StdMathBound.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "GPhysicsInterface.h"
+#include "../THavokRagdollManager.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 INSTANCE_IMPLEMENT(IAnimatedMesh, IMesh) // FUNCTION: SHH 0x1034b550 // FUNCTION: SHH 0x1034b560 // FUNCTION: SHH 0x1034b570 // FUNCTION: SHH 0x1034b580 // FUNCTION: SHH 0x1034b590
 
 IAnimatedMesh::~IAnimatedMesh() // FUNCTION: SHH 0x1034b710
@@ -41,6 +44,26 @@ void IAnimatedMesh::PreCache() // FUNCTION: SHH 0x1034bac0
 	m_SequenceManager.PreCache();
 }
 
+bool IAnimatedMesh::Init() // STUB: SHH 0x1034baf0 // Retail reserves four more frame bytes around the blend-shape flag call.
+{
+	Mem_PushCategory("AnimatedMesh", MEMORYGROUP_ENVIRONMENT_ART);
+	if (!IMesh::Init())
+	{
+		Mem_PopCategory("AnimatedMesh");
+		return false;
+	}
+
+	if (m_pMesh)
+	{
+		m_SequenceManager.Init(this, m_pMesh);
+		if (m_pMesh->m_pModel.IsResourceValid())
+			m_pMesh->m_pModel->VisualHint_SetDisableBlendShapeFade(true);
+	}
+
+	Mem_PopCategory("AnimatedMesh");
+	return true;
+}
+
 void IAnimatedMesh::InitInLevel() // FUNCTION: SHH 0x1034bbc0
 {
 	IObject::InitInLevel();
@@ -57,6 +80,17 @@ float IAnimatedMesh::GetRadius() // STUB: SHH 0x1034bc00
 void IAnimatedMesh::PostLoadMesh() // FUNCTION: SHH 0x1034bc50
 {
 	IMesh::PostLoadMesh();
+}
+
+void IAnimatedMesh::InitBounds() // FUNCTION: SHH 0x1034bc70
+{
+	if (m_pMesh->GetRagdollMgr() && m_pMesh->GetRagdollMgr()->HasRagdoll())
+	{
+		physics::InitPhysics(this);
+		physics::sim::SetupRagdoll(this);
+	}
+	else
+		IMesh::InitBounds();
 }
 
 void IAnimatedMesh::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x1034bff0
@@ -95,6 +129,21 @@ TGameFacialAnimation* IAnimatedMesh::GetFA() // FUNCTION: SHH 0x1034c0b0
 		}
 	}
 	return 0;
+}
+
+void IAnimatedMesh::QueryMessages(TArray<TString>& dMessageList) // FUNCTION: SHH 0x1034c530
+{
+	dMessageList.Add("StartAnimation");
+	dMessageList.Add("StopAnimation");
+}
+
+void IAnimatedMesh::PlaySequence(const TString& sequenceName) // STUB: SHH 0x1034c5c0 // Retail places the At() temporary above the inlined operator== locals.
+{
+	for (int i = 0, nSequences = m_SequenceManager.m_dSequences.Length(); i < nSequences; i++)
+	{
+		if (sequenceName == m_SequenceManager.m_dSequences.At(i).m_SequenceName)
+			m_SequenceManager.Trans(m_SequenceManager.m_dSequences.At(i).m_SequenceName, 0, 0, 0.0f, false);
+	}
 }
 
 void IAnimatedMesh::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x1034c890
@@ -376,55 +425,6 @@ template TGMAnimMesh* rtti_cast<TGMAnimMesh>(TRTTI*);
 // FUNCTION: SHH 0x103513d0 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMesh_HitReaction@@@@UTMesh_HitReaction@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10351410 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMesh_Sequence@@@@UTMesh_Sequence@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10352d00 ??_E?$TScriptDefTemplate@UIAnimatedMesh@@@@UAEPAXI@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
