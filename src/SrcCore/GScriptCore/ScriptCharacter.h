@@ -904,6 +904,7 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	bool Target_CurSequence_IsSeqIndex(short seqIndex, int optionalID);
 	bool MoveSafe(float x, float z, bool bCheckGround);
 	void TransByName(const char* name, int tween, int skip, float tweenAnimSpeed, bool allowTransToSelf);
+	bool IMS_ReadyToUse(int& idIMS, bool& bAutoStarting, bool& bAlign, float& HorizontalDistToIMS, float& AngleToIMS, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailedSeq, float FullSpeedDist, float FullSpeedAngle);
 	bool IMS_AttemptNav(int idIMS, bool& bAutoStarting, bool& bAlign, float& HorizontalDistToIMS, float& AngleToIMS, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailSequence, float FullSpeedDist, float FullSpeedAngle);
 	float IntendedFacingDirAngle();
 	float WorldFacingAngle();

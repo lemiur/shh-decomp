@@ -165,7 +165,7 @@ struct TCinePositionList : public TCineInterpolatedEventList
 	virtual void ApplyEvent(TCine_Event* pEvent);
 	virtual void RemoveEvent(TCine_Event* pEvent, bool bDelete);
 	virtual void Transform(TMatrix4x4& tm);
-	bool CanSkip() const;
+	bool CanSkip() const { return m_canSkip; }
 	static bool IsValidPositionType(int nType) { return nType == 1001; }
 	virtual bool IsValidType(int nType) { return IsValidPositionType(nType); }
 	virtual const char* GetName() { return "Position"; }
@@ -328,7 +328,7 @@ struct TCinematic : public TRefLinkBase
 	void SetInvertRotations(bool);
 	bool IsInvertRotations() const;
 	bool IsPlaying();
-	bool IsPlaying(float fTime);
+	bool IsPlaying(float fTime) { return fTime >= GetFirstEventTime() && fTime <= GetLastEventTime(); }
 	virtual bool IsInterruptable(TCinematic* pCinematic, float& fTime);
 	virtual bool Elapse(float fTime);
 protected:
@@ -385,7 +385,7 @@ public:
 	TCineEventData* GetEventData() { return m_pCineEventData; }
 protected:
 	TMatrix4 GetParentMatrix(float fTime);
-	int GetElapseZones(float fPrevTime, float fNextTime, TElapseZone* aElapseZoneList);
+	int GetElapseZones(float fPrevTime, float fNextTime, TElapseZone aElapseZoneList[2]);
 	float GetElapseTime(float fTime);
 	TArray<TCineList *> m_aCineListList;
 	TCineEventData* m_pCineEventData;
