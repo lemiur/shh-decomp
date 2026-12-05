@@ -479,44 +479,44 @@ bool TConsoleCommandAIDebug::ExecuteCommand_TriggerHint(const TArray<TString>& d
 bool TConsoleCommandAIDebug::ParsePosition(const TString& arg, TVector& vPos, int& hAttachTo) // STUB: SHH 0x10671d10
 {
 
-	// Recover coordinate and instance argument parsing.
-	return false;
+	static TArray<TString> dTokens;
+	dTokens.Clear();
+	arg.GetDelimited(dTokens, ',', false);
 
 
+	if (dTokens.Length() == 1 && StrStr(*dTokens[0], "cam"))
+	{
+		vPos = TGO::GetCamera()->Mtx_GetPosition();
+	}
+	else if (dTokens.Length() == 1 && StrStr(*dTokens[0], "player"))
+	{
+		vPos = TGO::GetPlayer()->Mtx_GetPosition();
+	}
+	else if (dTokens.Length() == 2 && StrStr(*dTokens[0], "id"))
+	{
+		int hObject = AToI(*dTokens[1]);
+		IObject* pObject = TGO::GetObject(hObject, false);
 
+		if (pObject)
+		{
+			hAttachTo = hObject;
+			vPos = pObject->Mtx_GetPosition();
+		}
+		else
+		{
+			PrintUsage(*TString("Unable to find object %d", hObject));
+			return false;
+		}
+	}
+	else if (dTokens.Length() < 3)
+	{
+		PrintUsage("Invalid position. Should be x,y,z w/o spaces.");
+		return false;
+	}
+	else
+	{
+		vPos = TVector(AToF(*dTokens[0]), AToF(*dTokens[1]), AToF(*dTokens[2]));
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
