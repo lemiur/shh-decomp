@@ -58,22 +58,6 @@ struct cvbool : public cvar_type<bool>
 	virtual const char* GetType() const { return "boolean"; } // FUNCTION: SHH 0x10f58a70
 };
 
-struct cvstring : public cvar_type<TString>
-{
-	cvstring(TString* lpcValue) : cvar_type<TString>(lpcValue) {}
-	virtual void setstring(const TString& strValue);
-	virtual void getstring(TString* lpstrValue) const;
-	virtual const char* GetType() const { return "string"; } // FUNCTION: SHH 0x10f58bb0
-};
-
-struct cvcolor : public cvar_type<TColor>
-{
-	cvcolor(TColor* lpstrValue) : cvar_type<TColor>(lpstrValue) {}
-	virtual void setstring(const TString& strValue);
-	virtual void getstring(TString* lpstrValue) const;
-	virtual const char* GetType() const { return "color"; } // FUNCTION: SHH 0x10f59550
-};
-
 template<class T>
 inline void cvar_type<T>::setstring(const TString&)
 {
@@ -82,6 +66,22 @@ inline void cvar_type<T>::setstring(const TString&)
 	if (OnChange)
 		OnChange(m_lpLink);
 }
+#include "../../../Standard/StdSimple.h"
+#include "../../../Standard/StdMathTrig.h"
+inline void cvfloat::setstring(const TString& strValue) { // STUB: SHH 0x10f58bd0 // The abort argument temporaries (TErrorString reference, GetBuffer result) take swapped slots.
+	ASSERT(m_lpLink);
+	*m_lpLink = AToF(*strValue);
+
+
+	float value = *m_lpLink;
+	if (MAbs(value) > 1e12f)
+	{
+		IStandard->base.pAbort(TErrorString("You have a vars.cfg console value of '%s', which is beyond reasonability!  It is likely corrupted, please delete.", *strValue).GetBuffer());
+	}
+	cvar_type<float>::setstring(strValue);
+}
+
+
 inline void cvfloat::getstring(TString* lpstrValue) const { // FUNCTION: SHH 0x10f58d80
 	ASSERT(m_lpLink);
 	lpstrValue->Set("%f", *m_lpLink);
@@ -152,13 +152,13 @@ inline void cvbool::getstring(TString* lpstrValue) const // FUNCTION: SHH 0x10f5
 
 
 
-
-
-
-
-
-
-
+struct cvstring : public cvar_type<TString>
+{
+	cvstring(TString* lpcValue) : cvar_type<TString>(lpcValue) {}
+	virtual void setstring(const TString& strValue);
+	virtual void getstring(TString* lpstrValue) const;
+	virtual const char* GetType() const { return "string"; } // FUNCTION: SHH 0x10f58bb0
+};
 
 inline void cvstring::setstring(const TString& strValue) // FUNCTION: SHH 0x10f58a90
 {
@@ -177,13 +177,13 @@ inline void cvstring::getstring(TString* lpstrValue) const // FUNCTION: SHH 0x10
 
 
 
-
-
-
-
-
-
-
+struct cvcolor : public cvar_type<TColor>
+{
+	cvcolor(TColor* lpstrValue) : cvar_type<TColor>(lpstrValue) {}
+	virtual void setstring(const TString& strValue);
+	virtual void getstring(TString* lpstrValue) const;
+	virtual const char* GetType() const { return "color"; } // FUNCTION: SHH 0x10f59550
+};
 
 
 

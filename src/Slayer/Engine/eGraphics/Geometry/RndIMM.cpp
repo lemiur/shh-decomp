@@ -84,16 +84,16 @@ struct TRndImmHandleCoordinator
 	TRndImmHandleCoordinator();
 };
 
-struct TRndInstancedImmGeometry : public TRndDynamicRenderable
-{
-	TRndImmGeometry* m_pTemplateGeometry;
-	TRndInstancedImmGeometry();
-	virtual ~TRndInstancedImmGeometry();
-	void AddToRenderList(int renderPipeID);
-	virtual void Render();
-	virtual void PrepareRender();
-	virtual void SynchronizeForMultiThreading();
-};
+
+
+
+
+
+
+
+
+
+
 
 // GLOBAL: SHH 0x11dfd6c0
 TRndImmBankPool TRndImmStream::s_bankPool[IMMBANKTYPE_MAX][RND_IMM_NUM_BUFFER_SETS];

@@ -73,6 +73,20 @@ public:
 	void SetSpecularPower(const float pwr);
 };
 
+// The particle synth copies its render attributes into the geometry through these (X360 rndparticlegeom.h:71-111).
+inline void TRndParticleGeom::SetFrameCount(unsigned int FrameCount) { m_FrameCount = static_cast<unsigned short>(FrameCount); }
+inline void TRndParticleGeom::SetFrameCountAcross(unsigned int FrameCountAcross) { m_FrameCountAcross = static_cast<unsigned char>(FrameCountAcross); }
+inline void TRndParticleGeom::SetFrameCountDown(unsigned int FrameCountDown) { m_FrameCountDown = static_cast<unsigned char>(FrameCountDown); }
+inline void TRndParticleGeom::SetFadeMult(float fadeMult) { m_fadeMult = fadeMult; }
+inline void TRndParticleGeom::SetTexture(TResource<TRndTexture>& pTex) { m_pTexture = pTex; }
+inline void TRndParticleGeom::SetNormalMap(TResource<TRndTexture>& pTex) { m_pNormalMap = pTex; }
+inline void TRndParticleGeom::SetDensityMap(TResource<TRndTexture>& pTex) { m_pDensityMap = pTex; }
+inline void TRndParticleGeom::SetRefractionScale(const float scale) { m_refractionScale = scale; }
+inline void TRndParticleGeom::SetSpinOffset(const TVector& offset) { m_spinOffset = offset; }
+inline void TRndParticleGeom::SetDiffuseMultiplier(const TRndColor& col) { m_diffuseMultiplier = col; }
+inline void TRndParticleGeom::SetSpecularMultiplier(const TRndColor& col) { m_specularMultiplier = col; }
+inline void TRndParticleGeom::SetSpecularPower(const float pwr) { m_specularPower = pwr; }
+
 struct TRndParticleGroup : public TRndDynamicRenderable
 {
 	virtual void Render();
@@ -89,18 +103,14 @@ struct TRndParticleGroup : public TRndDynamicRenderable
 	void AddToGroup(TRndParticleGeom* pGeom, unsigned short renderList);
 };
 
-inline TRndParticleGroup::TRndParticleGroup() // STUB: SHH 0x10ff6e20 // The particle group's base initialization and constructor code generation still differ.
+inline TRndParticleGroup::TRndParticleGroup() // FUNCTION: SHH 0x10ff6e20
 {
-	// The constructor sets the particle group's render state on thread zero.
-	enum { DEPTH_WRITE = 0x10, BLENDED = 0x20, CULLABLE = 0x80,
-		SHADOW_RECEIVER = 0x1000000, PARTICLE_FLAGS = 0x40000000,
-		LIGHTING_FLAGS = 0x83c000 };
 	m_type = RND_RENDERABLE_PARTICLEGROUP;
-	RemoveStateFlag(DEPTH_WRITE, 0);
-	AddStateFlag(BLENDED, 0);
-	RemoveStateFlag(CULLABLE, 0);
-	RemoveStateFlag(SHADOW_RECEIVER, 0);
-	AddAndRemoveStateFlag(PARTICLE_FLAGS, LIGHTING_FLAGS, 0);
+	ClearCalcRadianceAndLightingFlag();
+	SetDisableRadianceGridFlag();
+	DisableFrustumCulling();
+	DisableSectorable();
+	SetAsParticle();
 }
 
 inline void TRndParticleGroup::Render() {} // FUNCTION: SHH 0x10ff6f40

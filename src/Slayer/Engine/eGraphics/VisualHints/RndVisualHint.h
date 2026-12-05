@@ -53,8 +53,8 @@ public:
 struct TRndVisualHintQueue : public TRndVisualHint
 {
 	const TRndVisualHint* m_pParent;
-	TRndVisualHintQueue() { m_pNext = 0; m_pParent = 0; }
-	virtual ~TRndVisualHintQueue() { m_pNext = 0; m_pParent = 0; m_type = RND_VISUALHINT_NUMTYPES; }
+	TRndVisualHintQueue() { m_pNext = 0; m_pParent = 0; } // FUNCTION: SHH 0x10fe9920
+	virtual ~TRndVisualHintQueue() { m_pNext = 0; m_pParent = 0; m_type = RND_VISUALHINT_NUMTYPES; } // FUNCTION: SHH 0x10fe9990
 	void Clean();
 	TRndVisualHint* GetHead() const;
 	void Remove(eRndVisualHintType hintType);
@@ -77,7 +77,7 @@ private:
 
 
 
-inline void TRndVisualHintQueue::Clean()
+inline void TRndVisualHintQueue::Clean() // FUNCTION: SHH 0x10fe8e40
 {
 	ASSERTMSG(m_type == RND_VISUALHINT_NONE, "Deleted!");
 	m_pNext = const_cast<TRndVisualHint*>(m_pParent);
@@ -118,7 +118,7 @@ inline void TRndVisualHintManager::Remove(eRndVisualHintType hintType)
 }
 
 // The temporary queue's parent is the persistent queue.
-inline TRndVisualHintManager::TRndVisualHintManager()
+inline TRndVisualHintManager::TRndVisualHintManager() // FUNCTION: SHH 0x10fe9880
 {
 	m_threadIndex = -1;
 	m_hintQueue[RND_VISUALHINTLIFE_TEMPORARY].m_pParent = &m_hintQueue[RND_VISUALHINTLIFE_PERSISTENT];
@@ -126,7 +126,7 @@ inline TRndVisualHintManager::TRndVisualHintManager()
 	m_hintQueue[RND_VISUALHINTLIFE_TEMPORARY].Clean();
 }
 
-inline TRndVisualHintManager::~TRndVisualHintManager()
+inline TRndVisualHintManager::~TRndVisualHintManager() // FUNCTION: SHH 0x10fe9a50
 {
 	Remove(RND_VISUALHINT_NUMTYPES);
 	m_threadIndex = -1;
