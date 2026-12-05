@@ -176,7 +176,7 @@ struct TGO {
 	static TVector RandNormal(); // go.cpp:664
 	static TVector2 RandInUnitCircle(); // go.cpp:671
 	static TVector RandInUnitSphere(); // go.cpp:679
-	static TVector Interpolate(const TVector& v1, const TVector& v2, float t); // go.h:314
+	static TVector Interpolate(const TVector& v1, const TVector& v2, float t) { return v1 * (1.0f - t) + v2 * t; } // go.h:314
 	static float Interpolate(float a, float b, float t) { return a * (1.0f - t) + b * t; } // go.h:310
 	static TVector InterpolateNormal(const TVector& normal1, const TVector& normal2, float t); // go.cpp:686
 	static void Transform_GetDelta(const TMatrix4& matrixFrom, const TMatrix4& matrixTo, TVector& output_delta, TRotation& output_rotation); // go.cpp:705
