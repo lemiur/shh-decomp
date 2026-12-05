@@ -42,9 +42,9 @@ struct TAIDebugCommandMgr
 
 		TAIDebugPrim() : m_ePrimType(INVALID), m_id(-1), m_hAttachedTo(0) // STUB: SHH 0x10672790
 		{
-			TColor color;
-			color.Set(TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
-			m_color = TRGBA(color);
+			m_color = TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
+
+
 			m_pos.Set(0.0f, 0.0f, 0.0f);
 		}
 		virtual void RenderIMM() = 0;
