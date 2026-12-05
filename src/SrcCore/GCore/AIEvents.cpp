@@ -1,69 +1,69 @@
 #include "AIEvents.h"
 #include "StdDynArray.hpp"
+#include "TProperty.h"
+#include <Slayer\standard\TPropertySystem.h>
 #include "AITriggers.h"
 #include "AIConditions.h"
 #include "AIConfidence.h"
 #include "StdSequenceOptimizers.hpp"
-#include "TProperty.h"
 #include "StdRTTI.h"
 #include "GObjects/AI.h"
 #include "GObjects/ICharacter.h"
+#include "AIBrain.h"
+#include "AIWorkingMemory.h"
+#include "AIAttributes.h"
+#include "GObjects/InstanceManager.h"
+// include: c:\slayer\PC
+#include "AIConditionMgr.h"
 
+#define _AI_NAME_ARRAY_LENGTH(names) (sizeof(names) / sizeof((names)[0]) - 1)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-TAIEvents::TAIEvents() // STUB: SHH 0x105f6ad0
+// GLOBAL: SHH 0x118e61b8
+const char* s_AIEventNamesCore[] =
 {
+	"First Threat Detected",
+	"First Threat Spotted",
+	"Damage Taken",
+	"Squad Member Took Damage",
+	"Squad Member Died",
+	"Suppressed",
+	"Heard Enemy",
+	"Damaged Enemy",
+	"Attacked Enemy via Melee",
+	"Weapon Acquired",
+	"New Threat Spotted",
+	"New Threat Detected",
+	"Heard Noise",
+	"Every Frame",
+	"Can't Path To Enemy",
+	0
+};
 
 
 
-	// statement
 
-	// statement
 
+
+
+
+
+
+
+
+
+
+
+
+
+TAIEvents::TAIEvents() : m_pAI(0) // FUNCTION: SHH 0x105f6ad0
+{
+	ASSERTMSG(AIEVENT_MAX_CORE == _AI_NAME_ARRAY_LENGTH(s_AIEventNamesCore), "Events enumeration and events name array are out of sync!");
+
+
+	for (unsigned int i = 0; i < AIEVENT_MAX_CORE; i++)
+	{
+		m_dEventDefs[i].idsEventName = TIDString(s_AIEventNamesCore[i]);
+	}
 }
 
 
@@ -74,15 +74,16 @@ TAIEvents::TAIEvents() // STUB: SHH 0x105f6ad0
 
 
 
-bool TAIEvents::Initialize(TAI* pAI) // STUB: SHH 0x105f6c20
+bool TAIEvents::Initialize(TAI* pAI) // FUNCTION: SHH 0x105f6c20
 {
-	// statement
+	ASSERTMSG(pAI, "Invalid AI ptr sent to AI events.");
 
 
 
-	// statement
+	m_pAI = pAI;
 
-	return false; // TAI is not declared yet
+	m_dEventDefs[0].szDlgType = "FSE";
+	return true;
 }
 
 
@@ -92,52 +93,14 @@ bool TAIEvents::Initialize(TAI* pAI) // STUB: SHH 0x105f6c20
 
 
 
-
-void TAIEvents::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x105f6cd0
+void TAIEvents::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x105f6cd0
 {
 
 
-	// statement
-
-	// statement
-
-}
-
-
-
-
-
-
-
-
-
-
-void TAIEvents::HandleEvent(int eEvent, void* pScriptData) // STUB: SHH 0x105f6d40
-{
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
+	for (unsigned int i = 0; i < 15; i++)
+	{
+		pScriptDef->Prop_AddGrpList_(s_AIEventNamesCore[i], m_dEventHandlerArrays[i], 0x100, 0, __FILE__, __LINE__);
+	}
 }
 
 
@@ -149,22 +112,32 @@ void TAIEvents::HandleEvent(int eEvent, void* pScriptData) // STUB: SHH 0x105f6d
 
 
 
-void TAIEvents::ApplyConfidenceEffects(const TAIEventDef& eventDef) // STUB: SHH 0x105f6ec0
+void TAIEvents::HandleEvent(int eEvent, void* pScriptData) // FUNCTION: SHH 0x105f6d40
 {
 
 
+	ASSERTMSG(eEvent >= 0, "TAIEvents::NotifyEvent(): Invalid event.");
+	if (eEvent < 15)
+	{
+
+		ApplyConfidenceEffects(m_dEventDefs[eEvent]);
 
 
 
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
+		TriggerObject(m_dEventDefs[eEvent].pTriggerObject);
+		TriggerScript(m_dEventDefs[eEvent].sScriptName, pScriptData);
+		TriggerDialog(m_dEventDefs[eEvent].szDlgType);
 
 
+
+		TArray<TAIEventHandler>& dHandlers = m_dEventHandlerArrays[eEvent];
+		for (unsigned int i = 0; i < dHandlers.Length(); i++)
+		{
+			dHandlers[i].ExecuteIfValid(m_pAI);
+		}
+	}
+
+	HandleEventSpecial(eEvent, pScriptData);
 }
 
 
@@ -175,13 +148,40 @@ void TAIEvents::ApplyConfidenceEffects(const TAIEventDef& eventDef) // STUB: SHH
 
 
 
-void TAIEvents::AttachScript(int eEvent, const TIDString& scriptName) // STUB: SHH 0x105f6f50
+
+void TAIEvents::ApplyConfidenceEffects(const TAIEventDef& eventDef) // FUNCTION: SHH 0x105f6ec0
 {
-	// statement
-	// statement
 
-	// statement
 
+
+
+
+
+	const TArray<TEventConfidenceEffect>& dEffects = m_pAI->GetAttributes()->Get_EventConfidenceEffect().m_dConfidenceEffects;
+
+	for (unsigned int i = 0; i < dEffects.Length(); i++)
+	{
+		const TEventConfidenceEffect& effect = dEffects[i];
+		if (effect.m_eventName == eventDef.idsEventName)
+			effect.Apply(m_pAI);
+	}
+}
+
+
+
+
+
+
+
+
+
+void TAIEvents::AttachScript(int eEvent, const TIDString& scriptName) // FUNCTION: SHH 0x105f6f50
+{
+	ASSERTMSG(eEvent >= 0, "TAIEvents::AttachScript(): Invalid event.");
+	if (eEvent < 15)
+	{
+		m_dEventDefs[eEvent].sScriptName = scriptName;
+	}
 }
 
 
@@ -272,10 +272,10 @@ void TAIEvents::HandleEventSpecial(int eEvent, void* pScriptData) // STUB: SHH 0
 
 
 
-void TAIEvents::TriggerScript(const TIDString& scriptName, void* pScriptData) // STUB: SHH 0x105f7230
+void TAIEvents::TriggerScript(const TIDString& scriptName, void* pScriptData) // FUNCTION: SHH 0x105f7230
 {
-	// statement
-
+	if (!scriptName.IsEmpty())
+		m_pAI->m_pCharacter->ExecuteScript(scriptName, 0.0f, pScriptData);
 }
 
 
@@ -320,12 +320,12 @@ void TAIEvents::TriggerDialog(char* dlgType) // FUNCTION: SHH 0x105f72d0
 
 
 
-void TAIEvents::ClearHintTasks() // STUB: SHH 0x105f7300
+void TAIEvents::ClearHintTasks() // FUNCTION: SHH 0x105f7300
 {
-	// statement
-	// statement
-	// statement
-	// statement
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	factQuery.SetTaskType(TASK_UseHint, 1.0f);
+	m_pAI->GetWorkingMemory()->ClearWMFacts(factQuery);
 }
 
 
@@ -336,11 +336,11 @@ void TAIEvents::ClearHintTasks() // STUB: SHH 0x105f7300
 
 
 
-IAIHint* TAIEvents::GetDestinationHint() // STUB: SHH 0x105f73b0
+IAIHint* TAIEvents::GetDestinationHint() // FUNCTION: SHH 0x105f73b0
 {
-	return 0; // m_pDestHint is protected in TAIBrain; its getter is not in AIBrain.h
+	IAIHint* pHint = m_pAI->GetBrain()->Get_DestinationHint();
+	return pHint;
 }
-
 
 
 
@@ -355,18 +355,18 @@ IAIHint* TAIEvents::GetCurrentHint() // FUNCTION: SHH 0x105f73f0
 	return m_pAI->GetCurrentHint(false);
 }
 
-void TAIEvents::UpdateProperties() // STUB: SHH 0x105f7410
+void TAIEvents::UpdateProperties() // FUNCTION: SHH 0x105f7410
 {
 
 
-	// statement
+	for (unsigned int i = 0; i < 15; i++)
+	{
 
+		TArray<TAIEventHandler>& dHandlers = m_dEventHandlerArrays[i];
 
-	// statement
-
-	// statement
-
-
+		for (unsigned int j = 0; j < dHandlers.Length(); j++)
+			dHandlers.At(j).UpdateProperties();
+	}
 }
 
 
@@ -384,21 +384,21 @@ TAIEventHandler::TAIEventHandler() : m_bExecuteOnce(false), m_bExecuted(false) /
 
 }
 
-void TAIEventHandler::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x105f7500
+void TAIEventHandler::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x105f7500 // Frame 4 bytes larger with the same instructions; the TAIConditionProps default constructor (aiconditions.h:129) is empty here, retail also stores 0 to the trait (see Prop_AddGrpList__<TAIConditionProps> at 0x105f8da0).
 {
-	// statement
-	// statement
-	// statement
+	pScriptDef->Prop_AddGrpList_("Conditions", m_dConditionProps, 0x100, 0, __FILE__, __LINE__)->SetHelpText("Conditions that must be TRUE for this trigger to fire.");
+	pScriptDef->Prop_AddGrpList_("Triggers", m_dTriggers, 0x100, 0, __FILE__, __LINE__)->SetHelpText("Triggers to fire when all conditions are met.");
+	pScriptDef->Prop_AddBool("Execute Only Once", m_bExecuteOnce, 0)->SetHelpText("If true, the event handlers will only execute once.");
 }
 
-void TAIEventHandler::UpdateProperties() // STUB: SHH 0x105f75b0
+void TAIEventHandler::UpdateProperties() // FUNCTION: SHH 0x105f75b0
 {
 
 
-	// statement
-
-	// statement
-
+	for (unsigned int i = 0; i < m_dTriggers.Length(); i++)
+	{
+		m_dTriggers.At(i).UpdateProperties();
+	}
 }
 
 void TAIConditionProps::UpdateProps() // FUNCTION: SHH 0x105f9110
@@ -409,41 +409,41 @@ void TAIConditionProps::UpdateProps() // FUNCTION: SHH 0x105f9110
 	}
 }
 
-void TAIEventHandler::ExecuteIfValid(TAI* pAI) // STUB: SHH 0x105f7610
+void TAIEventHandler::ExecuteIfValid(TAI* pAI) // STUB: SHH 0x105f7610 // Frame 4 bytes short with the same instructions; retail likely reserves the locals of the declined inline TAIConditionMgr::GetInstance (aiconditionmgr.h:41).
 {
 
 
-	// statement
+	if (m_bExecuteOnce && m_bExecuted)
+		return;
+
+
+
+	TAIConditionMgr* pConditionMgr = TAIConditionMgr::GetInstance();
+	ASSERT(pConditionMgr);
+
+	for (unsigned int i = 0; i < m_dConditionProps.Length(); i++)
+	{
+		TAIConditionProps& conditionProps = m_dConditionProps[i];
+		if (!pConditionMgr->EvaluateCondition(pAI, &conditionProps))
+			return;
+	}
 
 
 
 
-	// statement
-	// statement
 
-	// statement
+	for (unsigned int i = 0; i < m_dTriggers.Length(); i++)
+	{
+		TAITriggerBase& trigger = m_dTriggers[i];
+		ASSERT(trigger.GetData());
+		if (trigger.GetData())
+			trigger.GetData()->Execute(pAI);
+	}
 
-	// statement
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
+	m_bExecuted = true;
 }
-
-
+// FUNCTION: SHH 0x105f8a40 ??$Prop_AddGrpList__@UTAIEventHandler@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAIEventHandler@@@@FG0H@Z
+// FUNCTION: SHH 0x105f91a0 ??$Prop_AddGrpList__@UTAITriggerBase@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAITriggerBase@@@@FG0H@Z
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x105f7b30 ??1TAIEventDef@@QAE@XZ
 // FUNCTION: SHH 0x105f83e0 ??_G?$TArray@UTAIEventHandler@@@@UAEPAXI@Z

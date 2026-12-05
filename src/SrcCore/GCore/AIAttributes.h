@@ -272,7 +272,7 @@ struct TAIAttributes
 	void Set_BiasBoost_Kill(float);
 	float Get_InitialAttackDelay(); // aiattributes.h:434
 	void Set_InitialAttackDelay(float);
-	const TEventConfidenceEffectList& Get_EventConfidenceEffect(); // aiattributes.h:437
+	const TEventConfidenceEffectList& Get_EventConfidenceEffect() { return m_Data.m_dEventConfidenceEffectList; } // aiattributes.h:437
 	const TMovementControllerEntryList& Get_MovementControllers(); // aiattributes.h:438
 	virtual bool GoalInSet(EAIGoalType) = 0;
 	virtual void AddGoal(EAIGoalType) = 0;

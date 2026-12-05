@@ -4,8 +4,8 @@
 #include "AIWorkingMemory.h"
 #include "AIStateGoto.h"
 #include "GObjects/ICharacter.h"
-
-
+#include "AIMgr.h"
+#include "AIPathFinder.h"
 
 
 
@@ -199,23 +199,23 @@ void TAIActionObeyMoveOrder::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067d
 
 
 
-bool TAIActionObeyMoveOrder::ValidateAction(TAI* pAI) // STUB: SHH 0x1067df20
+bool TAIActionObeyMoveOrder::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067df20
 {
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (StateFailed(pAI, STATE_Goto))
+	{
+		return false;
+	}
 
 
 
 
 
+	if (!TAIMgr::GetPathFinder()->StraightPathExists(pAI, m_vCacheDest, 0, 0))
+	{
+		return false;
+	}
 
-
-
-
+	return true;
 }
 
 

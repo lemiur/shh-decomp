@@ -4,13 +4,13 @@
 #include "AIBrain.h"
 #include "AITools.h"
 #include "AIWeaponTools.h"
-
-
-
-
-
-
-
+#include "AIStateGoto.h"
+#include "AISensorMgr.h"
+#include "AISensorSeeCharacter.h"
+#include "GObjects/ICharacter.h"
+#include "AIMgr.h"
+#include "AIPathFinder.h"
+#include "AISquad.h"
 
 
 
@@ -100,9 +100,33 @@ void TAIActionFindSquadTarget::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState
 
 
 
-void TAIActionFindSquadTarget::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x1067ae60
+void TAIActionFindSquadTarget::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067ae60
 {
-	// Recover the activation and state-machine calls.
+	Parent::ActivateAction(pAI, worldState);
+
+
+
+	pAI->SetState(STATE_Goto);
+	TAIStateGoto* pGoto = static_cast<TAIStateGoto*>(pAI->GetActiveState(STATE_Goto));
+
+	if (m_hCachedPartner && pGoto)
+	{
+		pGoto->SetDestObject(m_hCachedPartner, TVector::ZERO);
+
+		pGoto->SetDistanceThreshold(80.0f);
+		pAI->GetBrain()->Set_MovementUrgency(MOVEURGENCY_Run);
+
+		pAI->GetBrain()->Set_HeadTrackTarget(true);
+		TAISensorSeeCharacter* pSensor = static_cast<TAISensorSeeCharacter*>(pAI->GetSensorMgr()->FindSensor(SENSORTYPE_SeeCharacter));
+
+
+		if (pSensor)
+		{
+			ICharacter* pPartner = TAITools::GetCharacterObject(m_hCachedPartner);
+
+			pSensor->SetForceNoCacheObject(pPartner->GetAI()->GetBrain()->Get_TargetObject());
+		}
+	}
 
 
 
@@ -112,34 +136,10 @@ void TAIActionFindSquadTarget::ActivateAction(TAI* pAI, TAIWorldState& worldStat
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	else if (pGoto)
+	{
+		pGoto->ForceFail();
+	}
 }
 
 
@@ -150,73 +150,73 @@ void TAIActionFindSquadTarget::ActivateAction(TAI* pAI, TAIWorldState& worldStat
 
 
 
-bool TAIActionFindSquadTarget::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067af70
+bool TAIActionFindSquadTarget::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067af70
 {
 
 
-	// Recover the condition checks and early returns.
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
+
+
+
+	if (pAI->GetBrain()->Get_TargetVisibleFromEye())
+	{
+		return false;
+	}
+
+
+
+	if (pAI->GetBrain()->Get_TargetVisibleRecently())
+	{
+		return false;
+	}
+
+
+
+	IAIHint* pHint = pAI->GetCurrentHint(false);
+	pHint && pHint->IsCombatHint(); // Retail evaluates this test and discards the result.
+
+
+
+
+
+
+	TAISquad* pSquad = pAI->GetCurrentSquad();
+	if (pSquad && pSquad->SquadCanSeeTarget(TARGET_Character, pAI->GetBrain()->Get_TargetObject()))
+	{
+
+
+		const TArray<TAI*>& dMembers = pSquad->GetSquadMembers();
+		for (TAI* const* it = dMembers.Begin(); it != dMembers.End(); ++it)
+		{
+			TAI* pMember = *it;
+			if (pMember->GetBrain()->Get_TargetVisibleFromEye())
+			{
+
+
+				if ((pMember->GetPosition() - pAI->GetPosition()).Length() < 6400.0)
+					continue;
+
+
+
+
+
+				if (!TAIMgr::GetPathFinder()->HasPath(pAI, pMember->GetPosition(), pMember->GetBrain()->Get_NavMeshFace(), PATHTYPE_INVALID))
+				{
+					return false;
+				}
+
+
+
+				m_hCachedPartner = TAITools::GetAIObjectID(pMember);
+				return true;
+			}
+		}
+	}
 
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -227,29 +227,29 @@ bool TAIActionFindSquadTarget::ValidateContextPreconditions(TAI* pAI, TAIWorldSt
 
 
 
-bool TAIActionFindSquadTarget::ValidateAction(TAI* pAI) // STUB: SHH 0x1067b170
+bool TAIActionFindSquadTarget::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067b170
 {
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateAction(pAI))
+	{
+		return false;
+	}
 
 
 
+	TAIStateBase* pState = pAI->GetActiveState(STATE_Goto);
+	if (pState && pState->GetStatus() == STATESTATUS_Failed)
+	{
+		return false;
+	}
 
 
 
+	if (pAI->GetBrain()->Get_TargetVisibleFromEye())
+	{
+		return false;
+	}
 
-
-
-
-
-
-
-
-
+	return true;
 
 
 }
@@ -285,24 +285,24 @@ bool TAIActionFindSquadTarget::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x106
 
 
 
-void TAIActionFindSquadTarget::DeactivateAction(TAI* pAI) // STUB: SHH 0x1067b220
+void TAIActionFindSquadTarget::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067b220
 {
-	// Recover the activation and state-machine calls.
+	Parent::DeactivateAction(pAI);
+
+	if (!pAI) return;
 
 
 
 
+	pAI->GetBrain()->Set_HeadTrackTarget(false);
 
 
+	TAISensorSeeCharacter* pSensor = static_cast<TAISensorSeeCharacter*>(pAI->GetSensorMgr()->FindSensor(SENSORTYPE_SeeCharacter));
 
-
-
-
-
-
-
-
-
+	if (pSensor)
+	{
+		pSensor->SetForceNoCacheObject(0);
+	}
 }
 
 

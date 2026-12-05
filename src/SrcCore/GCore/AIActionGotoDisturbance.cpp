@@ -3,12 +3,12 @@
 #include "AIBrain.h"
 #include "AITools.h"
 #include "AIWeaponTools.h"
-
-
-
-
-
-
+#include "GObjects/ICharacter.h"
+#include "AIStateGoto.h"
+#include "AIWorkingMemory.h"
+#include "AIMgr.h"
+#include "AIPathFinder.h"
+#include "IAIHint.h"
 
 
 
@@ -97,43 +97,43 @@ void TAIActionGotoDisturbance::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState
 
 
 
-float GetDisturbanceDistanceThreshold(TAI* pAI) // STUB: SHH 0x1067b500
+float GetDisturbanceDistanceThreshold(TAI* pAI) // STUB: SHH 0x1067b500 // Retail copies the MathMax result through a temporary before the local; this form writes the local directly.
 {
-	// Recover the movement-distance threshold from the character state.
-	return 0.0f;
+	float fThreshold = MathMax(pAI->m_pCharacter->GetPrimaryBoundRadius() * 4.0f, 48.0);
+	return fThreshold;
 }
 
-void TAIActionGotoDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x1067b570
+void TAIActionGotoDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067b570
 {
-	// Recover the activation and state-machine calls.
+	Parent::ActivateAction(pAI, worldState);
 
 
 
+	pAI->SetState(STATE_Goto);
+	TAIStateGoto* pGoto = static_cast<TAIStateGoto*>(pAI->GetActiveState(STATE_Goto));
+	if (pGoto)
+	{
 
 
+		TAIWMFact factDisturbance;
+		factDisturbance.SetFactType(FACT_Disturbance, 1.0f);
+		factDisturbance.SetTargetObject(pAI->GetBrain()->Get_TargetObject(), 1.0f);
+		TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factDisturbance);
+		if (pFact && pFact->IsSet(TAIWMFact::FACTMASK_Position))
+		{
+			pGoto->SetDestPosition(pFact->GetPos(), TVector::ZERO, false);
+		}
+		else
+		{
+			pGoto->SetDestObject(pAI->GetBrain()->Get_TargetObject(), TVector::ZERO);
+		}
 
+		pGoto->SetDistanceThreshold(GetDisturbanceDistanceThreshold(pAI));
+	}
 
+	pAI->GetBrain()->Set_MovementUrgency(MOVEURGENCY_Jog);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Parent::ActivateAction(pAI, worldState);
 }
 
 void TAIActionGotoDisturbance::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067b720
@@ -157,67 +157,67 @@ void TAIActionGotoDisturbance::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x106
 
 
 
-bool TAIActionGotoDisturbance::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067b760
+bool TAIActionGotoDisturbance::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067b760
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
 
 
+	if (pAI->GetBrain()->Get_TargetType() != TARGET_Disturbance)
+	{
+		return false;
+	}
 
 
 
+	IAIHint* pHint = pAI->GetCurrentHint(false);
+	if (pHint && pHint->GetHintType() == HINTTYPE_AmbushPoint)
+	{
+		return false;
+	}
+
+
+	TVector vDisturbancePosition;
+
+	TAIWMFact factDisturbance;
+	factDisturbance.SetFactType(FACT_Disturbance, 1.0f);
+	factDisturbance.SetTargetObject(pAI->GetBrain()->Get_TargetObject(), 1.0f);
+	TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factDisturbance);
+	if (pFact && pFact->IsSet(TAIWMFact::FACTMASK_Position))
+	{
+		vDisturbancePosition = pFact->GetPos();
+	}
+	else
+	{
+		vDisturbancePosition = pAI->GetBrain()->Get_TargetPosition();
+	}
+
+	if (TAITools::DistanceWithinThreshold(pAI, vDisturbancePosition, pAI->GetPosition(), GetDisturbanceDistanceThreshold(pAI)))
+	{
+		return false;
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!TAITools::CanMoveTo(pAI, pAI->GetBrain()->Get_TargetPosition(), 6.0f))
+	{
+		return false;
+	}
 
 
 
 
+	if (!TAIMgr::GetPathFinder()->HasPath(pAI, pAI->GetBrain()->Get_TargetPosition(), PATHTYPE_INVALID))
+	{
+		return false;
+	}
 
-
-
-
+	return true;
 }
 
 

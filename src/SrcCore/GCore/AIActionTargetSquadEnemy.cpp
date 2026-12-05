@@ -3,9 +3,9 @@
 #include "AITools.h"
 #include "AIBrain.h"
 #include "AIWorkingMemory.h"
-
-
-
+#include "AIMgr.h"
+#include "AISquadMgr.h"
+#include "AISquad.h"
 
 
 
@@ -122,50 +122,50 @@ void TAIActionTargetSquadEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldSta
 
 
 
-TAIWMFact* TAIActionTargetSquadEnemy::FindSquadTarget(TAI* pAI) // STUB: SHH 0x10682c90
+TAIWMFact* TAIActionTargetSquadEnemy::FindSquadTarget(TAI* pAI) // FUNCTION: SHH 0x10682c90
 {
 
 
-	// Recover the retail control flow and call sites.
+	if (!pAI)
+	{
+		return 0;
+	}
+
+
+
+	unsigned int squadID = TAIMgr::GetSquadMgr()->GetSquadID(pAI);
+	if (squadID == -1)
+	{
+		return 0;
+	}
+
+
+
+	TAISquad* pSquad = TAIMgr::GetSquadMgr()->FindSquad(squadID);
+	if (pSquad)
+	{
+
+		for (unsigned int i = 0; i < pSquad->GetNumSquadMembers(); ++i)
+		{
+			TAI* pMember = pSquad->GetSquadMembers()[i];
+			if (pMember)
+			{
+
+
+				if (pMember->GetBrain()->Get_TargetObject() && pMember->GetBrain()->Get_TargetVisibleRecently() && TAITools::ShouldAttack(pAI, pMember->GetBrain()->Get_TargetObject(), true))
+				{
+
+
+					TAIWMFact factQuery;
+					factQuery.SetFactType(FACT_Character, 1.0f);
+					factQuery.SetTargetObject(pMember->GetBrain()->Get_TargetObject(), 1.0f);
+					return pMember->GetWorkingMemory()->FindWMFact(factQuery);
+				}
+			}
+		}
+	}
 
 	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 

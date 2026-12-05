@@ -6,11 +6,11 @@
 #include "GObjects/IWeapon.h"
 #undef GetObject
 #include "AIWorkingMemory.h"
-
-
-
-
-
+#include "AIWeaponTools.h"
+#include "GObjects/ICharacter.h"
+#include "GObjects/CharacterInventory.h"
+#include "AIDatabase.h"
+#include "AIAttributes.h"
 
 
 
@@ -41,45 +41,45 @@ TAIGoalAcquireWeapon::~TAIGoalAcquireWeapon() // FUNCTION: SHH 0x10683ee0
 
 }
 
-void TAIGoalAcquireWeapon::CalculateGoalRelevance() // STUB: SHH 0x10683f40
+void TAIGoalAcquireWeapon::CalculateGoalRelevance() // FUNCTION: SHH 0x10683f40
 {
 
 
 
-	// Recover the relevance checks and thresholds.
+	if (m_pAI->GetCurrentHint(false) && TAIWeaponTools::HasRangedWeapon(m_pAI, false))
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
 
 
+	TAIWMFact taskQuery;
+	taskQuery.SetFactType(FACT_Task, 1.0f);
+	taskQuery.SetTaskType(TASK_PickupWeapon, 1.0f);
+	TAIWMFact* pTask = m_pAI->GetWorkingMemory()->FindWMFact(taskQuery);
+	if (pTask)
+	{
+
+		m_pTask = pTask;
+		m_hWeaponToPickup = pTask->GetTargetObject();
+		m_bScripted = (pTask->GetFactFlags() & FLAG_Scripted) > 0;
+		m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_pGoalRecord->eGoalType);
+		return;
+	}
 
 
 
+	TAIWMFact* pWeaponFact = FindBetterWeapon();
+	if (pWeaponFact)
+	{
+		m_pTask = 0;
+		m_hWeaponToPickup = pWeaponFact->GetTargetObject();
+		m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_pGoalRecord->eGoalType);
+		return;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ClearGoalRelevance();
 }
 
 bool TAIGoalAcquireWeapon::ReplanRequired() // FUNCTION: SHH 0x10684180
@@ -165,133 +165,133 @@ void TAIGoalAcquireWeapon::ClearTasks(bool bForceClear) // FUNCTION: SHH 0x10684
 	}
 }
 
+static TAI* __pAI = 0;
 
-
-int CompareWeaponConfidence(TAIWMFact* const* ppFact1, TAIWMFact* const* ppFact2) // STUB: SHH 0x10684450
+int CompareWeaponConfidence(TAIWMFact* const* ppFact1, TAIWMFact* const* ppFact2) // FUNCTION: SHH 0x10684450
 {
-	// Recover the retail control flow and call sites.
+	if (!ppFact1 || !ppFact2)
+	{
+		return 0;
+	}
 
+	float fConf1 = (*ppFact1)->GetConfidence(TAIWMFact::FACTMASK_Position);
+	float fConf2 = (*ppFact2)->GetConfidence(TAIWMFact::FACTMASK_Position);
 
+	if (fConf1 > fConf2)
+	{
+		return -1;
+	}
 
-
-
-
-
-
-
-
-
-
-	return 0;
+	return 1;
 }
 
-TAIWMFact* TAIGoalAcquireWeapon::FindBetterWeapon() // STUB: SHH 0x106844b0
+TAIWMFact* TAIGoalAcquireWeapon::FindBetterWeapon() // FUNCTION: SHH 0x106844b0
 {
 
 
 
 
-	// Recover the retail control flow and call sites.
+	TAIWMFact* pFact = 0;
+	TAIWMFact* pBestFact = 0;
+
+
+	float fBestRank = TAIWeaponTools::GetCurrentWeaponRank(m_pAI);
+	m_dWeaponFactList.Reserve(8);
+
+
+	m_dWeaponFactList.Clear();
+
+	const TArray<TAIWMFact*>& dFacts = m_pAI->GetWorkingMemory()->GetFactList();
+
+	for (unsigned int i = 0; i < dFacts.Length(); i++)
+	{
+
+
+		pFact = dFacts.At(i);
 
 
 
+
+		if (pFact->GetFactType() == FACT_Knowledge && pFact->GetKnowledgeType() == KNOWLEDGE_WeaponItem)
+		{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			if (IsWeaponOwned(pFact->GetTargetObject()))
+			{
+
+
+				continue;
+			}
+
+
+
+
+
+
+			if (!TAITools::CanMoveTo(m_pAI, pFact->GetPos(), 6.0f))
+			{
+
+
+				continue;
+			}
+			m_dWeaponFactList.Add(pFact);
+		}
+	}
+
+	if (m_dWeaponFactList.Length() == 0)
+		return 0;
+	__pAI = m_pAI;
+	m_dWeaponFactList.Sort(CompareWeaponConfidence);
+	for (unsigned int j = 0; j < m_dWeaponFactList.Length(); j++)
+	{
+		pFact = m_dWeaponFactList.At(j);
+		float fRank = TAIWeaponTools::GetWeaponRank(m_pAI, pFact->GetTargetObject());
+		if (fRank > fBestRank)
+		{
+			pBestFact = pFact;
+			fBestRank = fRank;
+		}
+	}
+	if (pBestFact)
+	{
+		IWeapon* pWeapon = rtti_cast<IWeapon>(m_pAI->m_pCharacter->Inventory()->HeldItem());
+		if (!pWeapon || TAIWeaponTools::CompareWeapons(m_pAI, pWeapon->GetID(), pBestFact->GetTargetObject()) > 0)
+		{
+			return pBestFact;
+		}
+	}
 	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 void TAIGoalAcquireWeapon::ClaimWeapon(unsigned int hWeapon) // FUNCTION: SHH 0x106846f0
@@ -316,28 +316,28 @@ void TAIGoalAcquireWeapon::ReleaseWeapon(unsigned int hWeapon) // FUNCTION: SHH 
 	pWeapon->m_ClaimedID = 0;
 }
 
-bool TAIGoalAcquireWeapon::IsWeaponOwned(unsigned int hWeapon) // STUB: SHH 0x10684770
+bool TAIGoalAcquireWeapon::IsWeaponOwned(unsigned int hWeapon) // FUNCTION: SHH 0x10684770
 {
-	// Recover the retail control flow and call sites.
+	IWeapon* pWeapon = static_cast<IWeapon*>(TGO::GetObject(hWeapon, false));
+	if (!pWeapon)
+	{
+		return false;
+	}
+
+
+	if (pWeapon->GetOwnerID() && pWeapon->GetOwnerID() != TAITools::GetAIObjectID(m_pAI))
+	{
+		return true;
+	}
+
+
+
+	if (pWeapon->m_ClaimedID && pWeapon->m_ClaimedID != TAITools::GetAIObjectID(m_pAI) && !TAITools::ObjectIsDead(pWeapon->m_ClaimedID))
+	{
+		return true;
+	}
+
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 

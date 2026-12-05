@@ -2,12 +2,12 @@
 #include "GObjects/AI.h"
 #include "AIStateBase.h"
 #include "AIDatabase.h"
-
-
-
-
-
-
+#include "AIBrain.h"
+#include "AISensorMgr.h"
+#include "AISensorSeeCharacter.h"
+#include "AIWorldState.h"
+#include "AITools.h"
+#include "IAIHint.h"
 
 
 
@@ -74,52 +74,52 @@ void TAIActionPeekFromHint::InitAction(TAIDB_ActionRecord* pActionRecord) // FUN
 
 
 
-bool TAIActionPeekFromHint::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067e2a0
+bool TAIActionPeekFromHint::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067e2a0
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
 
 
+	TAIWorldStateProperty* pWSProp = pAI->GetWorldState()->GetWSProp(WSK_AtNode);
+	if (!pWSProp)
+	{
+		return false;
+	}
 
-
-
-
-
-
-
-
-
-
-
+	IAIHint* pHint = static_cast<IAIHint*>(TAITools::GetObject(pWSProp->m_hWSValue));
+	if (!pHint)
+	{
+		return false;
+	}
 
 
 
 
+	if (m_pActionRecord->eHintType != HINTTYPE_INVALID && pHint->GetHintType() != m_pActionRecord->eHintType)
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_HintUsageInfo().m_coverFlags)
+	{
+		return false;
+	}
 
 
 
+	if (!AtValidHint(pAI, 0, m_pActionRecord->eHintType, true, TACTICS_Standard))
+	{
+		return false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 
 }
 
@@ -179,26 +179,26 @@ bool TAIActionPeekFromHint::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067e3
 
 
 
-void TAIActionPeekFromHint::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x1067e430
+void TAIActionPeekFromHint::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067e430
 {
 
 
-	// Recover the activation and state-machine calls.
+	RefreshHintFlags(pAI);
+
+
+
+	pAI->SetState(STATE_Sequence);
 
 
 
 
+	TAISensorSeeCharacter* pSensor = static_cast<TAISensorSeeCharacter*>(pAI->GetSensorMgr()->FindSensor(SENSORTYPE_SeeCharacter));
+	if (pSensor)
+	{
+		pSensor->SetForceNoCacheObject(pAI->GetBrain()->Get_TargetObject());
+	}
 
-
-
-
-
-
-
-
-
-
-
+	Parent::ActivateAction(pAI, worldState);
 }
 
 
@@ -209,18 +209,18 @@ void TAIActionPeekFromHint::ActivateAction(TAI* pAI, TAIWorldState& worldState) 
 
 
 
-void TAIActionPeekFromHint::DeactivateAction(TAI* pAI) // STUB: SHH 0x1067e4a0
+void TAIActionPeekFromHint::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067e4a0
 {
-	// Recover the activation and state-machine calls.
+	Parent::DeactivateAction(pAI);
 
 
 
 
-
-
-
-
-
+	TAISensorSeeCharacter* pSensor = static_cast<TAISensorSeeCharacter*>(pAI->GetSensorMgr()->FindSensor(SENSORTYPE_SeeCharacter));
+	if (pSensor)
+	{
+		pSensor->SetForceNoCacheObject(0);
+	}
 }
 
 

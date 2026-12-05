@@ -1,10 +1,15 @@
-#include "AIConditions.h"
 #include "TProperty.h"
+#include <Slayer\standard\TPropertySystem.h>
+#include "AIConditions.h"
 #include "StdRTTI.h"
 #include "StdDynArray.hpp"
 struct TArchive;
 struct TProperty;
 struct TRTTI;
+#include "AIConditionMgr.h"
+#include "GObjects/InstanceManager.h"
+#include <limits.h>
+// include: c:\slayer\PC
 
 
 
@@ -12,79 +17,58 @@ struct TRTTI;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-TAIConditionProps::~TAIConditionProps() // STUB: SHH 0x10626c80
+// GLOBAL: SHH 0x118e6494
+const char* s_conditionOpFloat_Names[5] =
+{
+	"Greater Than",
+	"Less Than",
+	"Equal To",
+	"Not Equal To",
+	0
+};
+TAIConditionProps::~TAIConditionProps() // FUNCTION: SHH 0x10626c80
 {
 
-	// statement
-	// statement
-	// statement
+	delete GetData();
+	m_pData = 0;
+	m_nTrait = 0;
 }
 
-void TAIConditionProps::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10626d40
+void TAIConditionProps::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10626d40 // Frame 4 bytes short with the same instructions; retail likely reserves the locals of the declined inline TAIConditionMgr::GetInstance (aiconditionmgr.h:41).
 {
-	// statement
-	// statement
+	pScriptDef->Prop_Controller_Begin_("Condition Type", *GetController(), 0, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_AddNull("None");
 
 
-	// statement
+	TAIConditionMgr::GetInstance()->SerializeConditionControllers(pScriptDef);
 
-	// statement
+	pScriptDef->Prop_Controller_End();
 }
 
-void TAIConditionControllerBase::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10626dc0
+void TAIConditionControllerBase::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10626dc0
 {
 
+	pScriptDef->Prop_AddGrpList_("Arguments", m_dArguments, 0x100, 0, __FILE__, __LINE__)->SetHelpText("Arguments to pass to AICondition.");
 }
 
-
-void TAIConditionControllerBase::TAIConditionArg::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10626e10
+void TAIConditionControllerBase::TAIConditionArg::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10626e10
 {
-	// statement
+	if (pScriptDef->Prop_AddFltrGrpBegin_("Variable Type", m_eArgumentType, 0, __FILE__, __LINE__))
+	{
+		pScriptDef->Prop_AddFltrGrp_Label("[None]");
+		pScriptDef->Prop_AddFltrGrp_Label("Boolean");
+		pScriptDef->Prop_AddBool("Bool Value", m_bValue, 0);
+		pScriptDef->Prop_AddFltrGrp_Label("Float");
+		pScriptDef->Prop_AddFlt("Float Value", m_fValue, 0, -1.0e38f, 1.0e38f);
+		pScriptDef->Prop_AddFltrGrp_Label("Integer");
+		pScriptDef->Prop_AddInt("Integer Value", m_nValue, 0, INT_MIN, INT_MAX);
+		pScriptDef->Prop_AddFltrGrp_Label("String");
+		pScriptDef->Prop_AddStr("String Value", m_sValue, 0);
+		pScriptDef->Prop_AddFltrGrp_Label("Object");
+		pScriptDef->Prop_AddInstPtr("Object Value", m_pValue, 0);
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-}
-
-
-
-
-
-
-
-
-
-
-void TAIConditionController_Bool::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10626f80
-{
-	// statement
-
-	// statement
+		pScriptDef->Prop_AddFltrGrp_End();
+	}
 }
 
 
@@ -96,12 +80,11 @@ void TAIConditionController_Bool::Prop_Serialize(TScriptDef* pScriptDef) // STUB
 
 
 
-void TAIConditionController_Float::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10626fc0
+void TAIConditionController_Bool::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10626f80
 {
-	// statement
+	Parent::Prop_Serialize(pScriptDef);
 
-	// statement
-	// statement
+	pScriptDef->Prop_AddBool("Value", m_bValue, 0);
 }
 
 
@@ -112,18 +95,35 @@ void TAIConditionController_Float::Prop_Serialize(TScriptDef* pScriptDef) // STU
 
 
 
+
+void TAIConditionController_Float::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10626fc0
+{
+	Parent::Prop_Serialize(pScriptDef);
+
+	pScriptDef->Prop_AddDrp("Op", m_eOp, 0, s_conditionOpFloat_Names, 4);
+	pScriptDef->Prop_AddFlt("Value", m_fValue, 0, -1.0e38f, 1.0e38f);
+}
+
+
+
+
+
+
+
+
+
+
+void TAIConditionController_Var::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10627030
+{
+	Parent::Prop_Serialize(pScriptDef);
+
+	m_variable.Prop_Serialize(pScriptDef);
+}
 
 void TAIConditionController_Var::UpdateProps() // FUNCTION: SHH 0x10627060
 {
 	m_variable.UpdateProps();
 }
-
-
-
-
-
-
-
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x106274d0 ??1?$TProperty_GroupList@UTAIConditionArg@TAIConditionControllerBase@@@@UAE@XZ
@@ -133,7 +133,7 @@ template TProperty_GroupList<TAIConditionControllerBase::TAIConditionArg>::~TPro
 // FUNCTION: SHH 0x10628030 ??4TAIConditionArg@TAIConditionControllerBase@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x106280b0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAIConditionArg@TAIConditionControllerBase@@@@UTAIConditionArg@TAIConditionControllerBase@@UTProperty_GroupInterface@@PAU23@@@UAEPAXI@Z
 // FUNCTION: SHH 0x106284d0 ??0TAIConditionArg@TAIConditionControllerBase@@QAE@ABU01@@Z
-
+// FUNCTION: SHH 0x10627190 ??$Prop_AddGrpList__@UTAIConditionArg@TAIConditionControllerBase@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAIConditionArg@TAIConditionControllerBase@@@@FG0H@Z
 // FUNCTION: SHH 0x10627180 ??1?$TControllerInterface@IUTAIConditionControllerBase@@@@QAE@XZ
 template TControllerInterface<unsigned int, TAIConditionControllerBase>::~TControllerInterface();
 // FUNCTION: SHH 0x10627510 ?GetTypeInfo@?$TProperty_GroupList@UTAIConditionArg@TAIConditionControllerBase@@@@UBE?AUTTypeInfoPrim@@XZ

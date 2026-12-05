@@ -2,10 +2,10 @@
 #include "GObjects/AI.h"
 #include "AIStateGoto.h"
 #include "AIBrain.h"
-
-
-
-
+#include "AITools.h"
+#include "AIMgr.h"
+#include "AIPathFinder.h"
+#include "AIGoalAcquireWeapon.h"
 
 
 
@@ -71,46 +71,46 @@ void TAIActionGotoObject::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCT
 
 
 
-bool TAIActionGotoObject::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067c5a0
+bool TAIActionGotoObject::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067c5a0
 {
 
 
-	// Recover the condition checks and early returns.
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
+
+
+
+	unsigned int hObject = GetWorldStateObject(worldStateGoal);
+	if (hObject)
+	{
+		TVector vObjectPos;
+
+
+
+		if (!TAITools::GetObjectPosition(hObject, vObjectPos))
+		{
+			return false;
+		}
+
+
+
+		if (!TAITools::CanMoveTo(pAI, vObjectPos, 6.0f))
+		{
+			return false;
+		}
+
+
+
+
+		if (TAIMgr::GetPathFinder()->HasSafePath(pAI, vObjectPos))
+		{
+			return true;
+		}
+	}
 
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -208,16 +208,16 @@ bool TAIActionGotoObject::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067c750
 
 
 
-void TAIActionGotoObject::DebugText(TArray<TString>& debugText, TAI* pAI) const // STUB: SHH 0x1067c780
+void TAIActionGotoObject::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x1067c780
 {
-	// Recover the debug formatting and output calls.
+	Parent::DebugText(debugText, pAI);
 
-
-
-
-
-
-
+	TAIGoalBase* pGoal = pAI->GetBrain()->Get_CurrentGoal();
+	if (pGoal && pGoal->GetGoalType() == GOALTYPE_AcquireWeapon)
+	{
+		TAIGoalAcquireWeapon* pAcquireGoal = static_cast<TAIGoalAcquireWeapon*>(pGoal);
+		debugText.Add(TString("Approaching object %d", pAcquireGoal->GetWeapon()));
+	}
 }
 
 

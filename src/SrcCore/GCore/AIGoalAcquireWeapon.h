@@ -19,7 +19,7 @@ struct TAIGoalAcquireWeapon : public TAIGoalBase
 	virtual bool IsWSSatisfied(TAIWorldState& worldState); // override, aigoalacquireweapon.cpp:128
 	virtual void UpdateTaskStatus(); // override, aigoalacquireweapon.cpp:141
 	virtual void HandleBuildPlanFailure(); // override, aigoalacquireweapon.cpp:150
-	unsigned int GetWeapon() const; // aigoalacquireweapon.h:51
+	unsigned int GetWeapon() const { return m_hWeaponToPickup; } // aigoalacquireweapon.h:51
 protected:
 	TAIWMFact* FindBetterWeapon(); // aigoalacquireweapon.cpp:189
 	void ClearTasks(bool bForceClear); // aigoalacquireweapon.cpp:158

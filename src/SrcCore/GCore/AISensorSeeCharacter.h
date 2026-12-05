@@ -24,7 +24,7 @@ protected:
 	virtual float DecreaseStimulation(float fCurrentStim, TAIDB_StimulusRecord* pStimulus); // override, aisensorseecharacter.cpp:161
 	virtual void FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList); // override, aisensorseecharacter.cpp:181
 public:
-	void SetForceNoCacheObject(unsigned int hObject);
+	void SetForceNoCacheObject(unsigned int hObject) { m_hForceNoCacheObject = hObject; } // aisensorseecharacter.h:52
 	unsigned int GetForceNoCacheObject();
 protected:
 	bool m_bUseFOV; /* +0x070 */
