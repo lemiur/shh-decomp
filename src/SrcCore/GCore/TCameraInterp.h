@@ -85,7 +85,7 @@ struct TCameraPFF {
 
 
     ~TCameraPFF() {} // tcamerainterp.h:87
-    void Set(const TVector& pos, const TVector& foc, float fov); // tcamerainterp.h:89
+    void Set(const TVector& pos, const TVector& foc, float fov) { m_pos = pos; m_foc = foc; m_fov = fov; } // tcamerainterp.h:89
     void Interp(const TCameraPFF& to, float t, TCameraPFF& out) const; // tcamerainterp.cpp:153
     void GetMat(TMatrix4& out) const; // tcamerainterp.cpp:162
     float GetFov() const { return m_fov; } // tcamerainterp.h:92
@@ -154,7 +154,7 @@ struct TCameraInterpPRF {
 }; // sizeof 0x70
 struct TMatrix4;
 struct TCameraInterpPFF {
-    TCameraInterpPFF(); // tcamerainterp.h:162
+    TCameraInterpPFF() {} // tcamerainterp.h:162
 
 
 
@@ -164,7 +164,7 @@ struct TCameraInterpPFF {
     void Init(TCameraPFF& start, TCameraPFF& end, TINTERPTYPE type, float duration); // tcamerainterp.cpp:279
     void SetEnd(TCameraPFF&);
     void SetStart(TCameraPFF&);
-    void Tick(float elapsed); // tcamerainterp.h:168
+    void Tick(float elapsed) { m_elapsed += elapsed; } // tcamerainterp.h:168
     float GetInterp() const; // tcamerainterp.h:169
     void Get(TCameraPFF& out) const; // tcamerainterp.cpp:288
     void GetMat(TMatrix4& out) const; // tcamerainterp.cpp:295
