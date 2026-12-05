@@ -2476,3 +2476,55 @@ void IInvestigation::SelectNewFocusBasedOnCursor() // FUNCTION: SHH 0x10e57de0
 	if (pCursorFocus)
 		SelectNewFocus(pCursorFocus);
 }
+
+void IInvestigation::PlayerInput_LStick(E_DIRECTION dir) // FUNCTION: SHH 0x10e55dd0
+{
+	if (m_pItemQueuedForFP)
+		return;
+	if (m_fSelectionLockoutTimer > 0.0 || dir == NONE)
+		return;
+	PlayerInput_SetLStickInputFromDirection(dir);
+	if (GetActiveFocusPoint() && m_eState == INVESTIGATION_STATE_INVITATION_TO_ACTION_POINT_STANDS)
+	{
+		if (GetActiveFocusPoint()->IsPuzzle() && GetActiveFocusPoint()->IsThisInputConsumed(m_input))
+			GetActiveFocusPoint()->PlayerInput(m_input);
+		else if (!m_PuzzleController.GetPtr() || !m_PuzzleController->IsThisInputConsumed(m_input))
+		{
+			if (m_FocusPointSelectionMode == FP_SELECTION_MODE_LEFT_STICK_GRID)
+				SelectNewFocusBasedOnLocation();
+			else if (m_FocusPointSelectionMode == FP_SELECTION_MODE_LEFT_STICK_DIRECTION)
+				SelectNewFocusBasedOnStick();
+		}
+	}
+}
+
+#include <float.h>
+#include "SHV_CamComInvestigation.h"
+
+IInvestigationFocusPoint* IInvestigation::GetNearestToCameraAim(TArray<IInvestigationFocusPoint *>& active) // STUB: SHH 0x10e58890 // retail keeps the At(i) reference in the temp and dereferences it after the operator- pushes; the inline Mtx_GetPosition binds the pointer first
+{
+	enum { INVESTIGATION_COMPONENT_ID = 0x24 };
+	ICameraControl* pDefaultCamera = TGO::GetCameraManager()->FindDefaultCamera("Investigation");
+	TCamComInvestigation* pInvestigationCam = static_cast<TCamComInvestigation*>(pDefaultCamera->FindComponent(INVESTIGATION_COMPONENT_ID));
+	TVector vCameraSource = pInvestigationCam->GetAimSource();
+	TVector vCameraFocus = pInvestigationCam->GetAimFocus();
+	TVector vCameraDir = vCameraFocus - vCameraSource;
+	vCameraDir.Normalize();
+
+	IInvestigationFocusPoint* pNearest = 0;
+	float fBestDot = FLT_MIN;
+	for (int i = 0; i < active.Length(); ++i)
+	{
+		TVector vToFocus = active.At(i)->Mtx_GetPosition() - vCameraSource;
+		vToFocus.Normalize();
+		float fDot = vToFocus ^ vCameraDir;
+		if (fDot > fBestDot)
+		{
+			pNearest = active.At(i);
+			fBestDot = fDot;
+		}
+	}
+	if (m_FocusPointSelectionMode == FP_SELECTION_MODE_LOOK && fBestDot < m_fFocusAngleCOS)
+		pNearest = 0;
+	return pNearest;
+}
