@@ -600,5 +600,5 @@ public:
 
 	T* m_localMemory;
 };
-
+inline void hkVector4::mul4(float r) { const float s = r; m_quad.m128_f32[0] *= s; m_quad.m128_f32[1] *= s; m_quad.m128_f32[2] *= s; m_quad.m128_f32[3] *= s; }
 #endif

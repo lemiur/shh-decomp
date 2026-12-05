@@ -1148,7 +1148,7 @@ void physics::TCharacterProxy::UpdatePosition(const TVector& position) // FUNCTI
 	m_proxy->setPosition(ToHavokVector(position));
 }
 
-TVector physics::TCharacterProxy::GetPosition() const // STUB: SHH 0x10f72f80
+TVector physics::TCharacterProxy::GetPosition() const // FUNCTION: SHH 0x10f72f80
 {
 	return ToSlayerVector(m_proxy->getPosition());
 }
@@ -1212,12 +1212,12 @@ void physics::TCharacterProxy::CheckMovement(physics::TProxyMoveCheckInfo& outpu
 
 }
 
-TVector physics::TCharacterProxy::GetVelocity() const // STUB: SHH 0x10f73290
+TVector physics::TCharacterProxy::GetVelocity() const // FUNCTION: SHH 0x10f73290
 {
 	return ToSlayerVector(m_proxy->getLinearVelocity());
 }
 
-float physics::TCharacterProxy::GetSpeed() const // STUB: SHH 0x10f732c0
+float physics::TCharacterProxy::GetSpeed() const // FUNCTION: SHH 0x10f732c0
 {
 	return GetVelocity().Length();
 }
@@ -1305,7 +1305,7 @@ void physics::TCharacterProxy::GetBoundEndPoint2(int boundHandle, TVector& ep2) 
 
 }
 
-TVector physics::TCharacterProxy::GetSlayerPosition() const // STUB: SHH 0x10f73700
+TVector physics::TCharacterProxy::GetSlayerPosition() const // FUNCTION: SHH 0x10f73700
 {
 	if (m_proxy)
 		return ToSlayerVector(m_proxy->getPosition());
