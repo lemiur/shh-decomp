@@ -30,7 +30,7 @@ TSequenceUsageTracker::TSequenceUsageTracker() : m_hMesh(false) // FUNCTION: SHH
 
 
 
-void TSequenceUsageTracker::Mesh_Begin(const ICharacter* pCharacter) // STUB: SHH 0x1024f470 // The record setup and assertion temporaries still differ from retail.
+void TSequenceUsageTracker::Mesh_Begin(const ICharacter* pCharacter) // FUNCTION: SHH 0x1024f470
 {
 	char scriptName[64];
 	StrCpy(scriptName, pCharacter->pBaseInformation->m_ScriptName);
