@@ -238,6 +238,8 @@ __declspec(align(16)) struct TVector4
 	}
 	bool Compare(const TVector4& v, float fEpsilon) const;
 	TVector4& operator*=(float pMul);
+	TVector4 operator*(float pMul) const;
+	TVector4 operator+(const TVector4& pSrc) const;
 };
 
 inline TVector4& TVector4::operator*=(float pMul) // FUNCTION: SHH 0x1007b700
@@ -247,6 +249,16 @@ inline TVector4& TVector4::operator*=(float pMul) // FUNCTION: SHH 0x1007b700
 	z *= pMul;
 	w *= pMul;
 	return *this;
+}
+
+inline TVector4 TVector4::operator*(float pMul) const
+{
+	return TVector4(x * pMul, y * pMul, z * pMul, w * pMul);
+}
+
+inline TVector4 TVector4::operator+(const TVector4& pSrc) const
+{
+	return TVector4(x + pSrc.x, y + pSrc.y, z + pSrc.z, w + pSrc.w);
 }
 
 inline TVector::TVector(const TVectorP& pSrc)
