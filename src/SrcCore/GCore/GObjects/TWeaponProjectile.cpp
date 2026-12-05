@@ -14,10 +14,10 @@
 #undef GetObject
 #include "GO.h"
 // include: c:\slayer\pc\slayer\stdglobal
-
-
-
-
+#include "ICharacterCapsules.h"
+#include "../AIMgr.h"
+#include "../AIStimulusMgr.h"
+#include "TFXStripTracer.h"
 
 
 
@@ -232,24 +232,24 @@ TWeaponProjectile::~TWeaponProjectile() // FUNCTION: SHH 0x104c35b0
 
 
 
+void TWeaponProjectile::BroadcastAILineEvent(const TVector& start, const TVector& end) // FUNCTION: SHH 0x104c3870
+{
 
 
 
+	unsigned int sourceID = m_ownerID;
+	if (m_characterOwnerID)
+		sourceID = m_characterOwnerID;
+	TAIStimulusRecordCreateStruct dangerStruct(STIMTYPE_ProjectileVisible, start, m_ownerID);
+	dangerStruct.m_eDangerType = DANGERTYPE_Bullet;
+	dangerStruct.m_vStimulusPos2 = end;
+	dangerStruct.m_hStimulusTarget = m_ownerID;
+	dangerStruct.m_hStimulusSource = sourceID;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+	TAIMgr::GetStimulusMgr()->RegisterStimulus(dangerStruct);
+}
 
 
 
@@ -350,27 +350,27 @@ void TWeaponProjectile::Event_TakeDamage(TEventParams_TakeDamage& params) // FUN
 
 
 
+void TWeaponProjectile::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x104c3b40
+{
+	if (m_bDeleteMe)
+		return;
 
 
 
 
 
+	if (Ignores(params.m_pObject))
+		return;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRegisterCapsule* pCapsule = NULL;
+	ICharacterCapsules* pCapsules = rtti_cast<ICharacterCapsules>(params.m_pObject);
+	if (pCapsules && params.m_subIndex >= 0)
+	{
+		pCapsule = &pCapsules->m_dList[params.m_otherSubIndex]; // the capsule is looked up but never used
+	}
+}
 
 
 
@@ -2702,6 +2702,23 @@ void TRoundBehaviorCollision::UpdateProjectile(TWeaponProjectile* proj, float el
 
 
 INSTANCE_IMPLEMENT(IBulletTracerStripFX, IStripFX) // FUNCTION: SHH 0x104cae20 // FUNCTION: SHH 0x104cae30 // FUNCTION: SHH 0x104cae40 // FUNCTION: SHH 0x104cae50 // FUNCTION: SHH 0x104cae60
+bool IBulletTracerStripFX::Init() // FUNCTION: SHH 0x104caea0
+{
+	m_pTemplate = (TResource<TFXStripTemplate>&)m_props;
+	m_pInstance = m_props->CreateInstance(m_pTemplate);
+
+	if (!IStripFX::Init())
+		return false;
+	return true;
+}
+void IBulletTracerStripFX::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104caf10
+{
+	IStripFX::Tick(params);
+	if (!m_pInstance->IsActive())
+	{
+		TGO::Object_Delete(this);
+	}
+}
 // FUNCTION: SHH 0x104d2e00 ??_GIBulletTracerStripFX@@UAEPAXI@Z
 
 
