@@ -272,4 +272,88 @@ inline void TRndDriver::DepthFunc_Set(unsigned int val) // FUNCTION: SHH 0x11075
 	}
 }
 
+inline void TRndDriver::FillMode_Pop() // STUB: SHH 0x11067510
+{
+	if (InternalPop(RND_STID_FILLMODE))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_FILLMODE, Current(RND_STID_FILLMODE).iValue);
+	}
+}
+
+inline void TRndDriver::BlendEnable_Pop() // STUB: SHH 0x11067690
+{
+	if (InternalPop(RND_STID_ALPHABLENDENABLE))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, Current(RND_STID_ALPHABLENDENABLE).iValue);
+	}
+}
+
+inline void TRndDriver::AlphaTestEnable_Pop() // STUB: SHH 0x11067700
+{
+	if (InternalPop(RND_STID_ALPHATESTENABLE))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_ALPHATESTENABLE, Current(RND_STID_ALPHATESTENABLE).iValue);
+	}
+}
+
+inline void TRndDriver::DepthTest_Set(unsigned int enable, unsigned int compare) // STUB: SHH 0x11067a40
+{
+	unsigned int testEnable = enable & TRndPlatformDriver::m_depthEnableMask;
+	unsigned int writeEnable = testEnable ? compare : 0;
+	if (InternalSet(RND_STID_ZTESTENABLE, testEnable))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_ZENABLE, testEnable);
+	}
+	if (InternalSet(RND_STID_ZWRITEENABLE, writeEnable))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_ZWRITEENABLE, writeEnable);
+	}
+	if (writeEnable == 0)
+	{
+		TRndPlatformDriver::m_frameBufferWriteable &= ~(1 << 4);
+	}
+	else
+	{
+		TRndPlatformDriver::m_frameBufferWriteable |= 1 << 4;
+	}
+	// The requested states keep what the caller asked for, before the platform masks.
+	InternalSet(RND_STID_REQUESTED_ZTESTENABLE, enable);
+	InternalSet(RND_STID_REQUESTED_ZWRITEENABLE, compare);
+}
+
+inline void TRndDriver::ColorWrite_Set(unsigned int rtidx, unsigned int mask) // FUNCTION: SHH 0x11075230
+{
+	if (rtidx != 0)
+		return;
+	unsigned int enableMask = 0 - ((TRndPlatformDriver::m_colourEnableMask >> rtidx) & 1);
+	unsigned int writeMask = mask & enableMask;
+	if (InternalSet(RND_STID_COLORWRITEENABLE0 + rtidx, writeMask))
+	{
+		switch (rtidx)
+		{
+		case 0:
+			gpD3DDevice->SetRenderState(D3DRS_COLORWRITEENABLE, writeMask);
+			break;
+		case 1:
+			gpD3DDevice->SetRenderState(D3DRS_COLORWRITEENABLE1, writeMask);
+			break;
+		case 2:
+			gpD3DDevice->SetRenderState(D3DRS_COLORWRITEENABLE2, writeMask);
+			break;
+		case 3:
+			gpD3DDevice->SetRenderState(D3DRS_COLORWRITEENABLE3, writeMask);
+			break;
+		}
+	}
+	if (writeMask == 0)
+	{
+		TRndPlatformDriver::m_frameBufferWriteable &= ~(1 << rtidx);
+	}
+	else
+	{
+		TRndPlatformDriver::m_frameBufferWriteable |= 1 << rtidx;
+	}
+	InternalSet(RND_STID_REQUESTED_COLORWRITEENABLE0 + rtidx, mask);
+}
+
 #endif
