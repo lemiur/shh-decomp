@@ -26,6 +26,7 @@ struct TRndImmStreamFormat
 {
 	TRndImmVtxElementData m_element[13][4];
 	unsigned char m_stride;
+	TRndImmStreamFormat() { Clean(); }
 	void Clean();
 	void SetStreamFormat(TRndVtxFormat* pVtxFormat, unsigned short streamID);
 };
@@ -111,6 +112,17 @@ public:
 	static void Init(int, int, int, int, int, int, int, int); void SetCreateVertexBufferCallback(void* (*callBack)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int&, TRndPool*&, TMutex**));
 	static void ShutDown(); void SetCreateControlBufferCallback(void* (*callBack)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int&, TRndPool*&, TMutex**));
 	static void OnMapUnload(); void SetCreateIndexBufferCallback(void* (*callBack)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int&, TRndPool*&));
+	// Handles come from the coordinator batches: placement new hands back the pooled slot and delete frees nothing (rndimm.h:332-339).
+	static void* operator new(unsigned int, const char*, int);
+	static void* operator new(unsigned int s);
+	static void* operator new(unsigned int s, void* addr) { return addr; }
+	static void* operator new[](unsigned int, const char*, int);
+	static void* operator new[](unsigned int);
+	static void* operator new[](unsigned int, void*);
+	static void operator delete(void*, const char*, int);
+	static void operator delete(void* p) {}
+	static void operator delete[](void*, const char*, int);
+	static void operator delete[](void*);
 	static void SwapBuffers(); void SetDestroyVertexBufferCallback(void (*callBack)(void*, TRndPool*));
 	void SetWorldMtx(const TMatrix4* pMatrix); void SetDestroyControlBufferCallback(void (*callBack)(void*, TRndPool*));
 	void SetBound(const TBoundSphere& bound); void SetDestroyIndexBufferCallback(void (*callBack)(void*, TRndPool*));

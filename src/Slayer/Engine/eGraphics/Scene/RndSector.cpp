@@ -10,7 +10,7 @@
 #include "RndLight.hpp"
 #include "rndWorld.h"
 #include "../../../Standard/StdCriticalSection.h"
-TRndSector::TRndSector() // STUB: SHH 0x110f5830 // The sector initializer still differs in member construction and unwind code.
+TRndSector::TRndSector() // STUB: SHH 0x110f5830 // Instructions agree; the frame is 0x48 against 0x54: retail reserves three more dwords for the declined TRndStaticRenderable constructor (TRndDynamicRenderable 0x10fe9180 is short by the same 12 bytes).
 {
 	m_type = RND_SECTOR_INDOOR;
 	m_numPortals = 0;
@@ -36,7 +36,7 @@ TRndSector::TRndSector() // STUB: SHH 0x110f5830 // The sector initializer still
 	m_pVolumetrics = 0;
 	m_numReflectionPlanes = 0;
 	m_pReflectionPlanes = 0;
-	TRndRenderable::m_type = RND_RENDERABLE_SECTOR;
+	SetRenderableType(RND_RENDERABLE_SECTOR);
 	m_smStaticLightList.Clear();
 	m_smDynamicLightList.Clear();
 	m_smFlags.SetBits(0x80);
@@ -54,8 +54,8 @@ TRndSector::TRndSector() // STUB: SHH 0x110f5830 // The sector initializer still
 	m_bEnableBeautyLightScaling = false;
 	m_bDisableLights = false;
 	m_resource.Allocate(this, RESOURCETYPE_SECTOR);
-	AddStateFlag(0x80, 0);
-	AddStateFlag(0x01000000, 0);
+	DisableFrustumCulling();
+	DisableSectorable();
 
 
 

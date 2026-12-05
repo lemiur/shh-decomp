@@ -674,7 +674,7 @@ void TRndImmGeometry::OnMapUnload() // STUB: SHH 0x11045d30 // Map-unload cleanu
 }
 
 
-TRndImmGeometry::TRndImmGeometry() // STUB: SHH 0x11046050 // With TRndImmStreamFormat() { Clean(); } (rndimm.h:45) the member loop matches; the frame is still 0x50 against 0x44 (the declined TRndDynamicRenderable constructor), and retail calls the three state-flag virtuals through the vtable.
+TRndImmGeometry::TRndImmGeometry() // FUNCTION: SHH 0x11046050
 {
 	m_pImmMaterial = 0;
 	m_pMaterial = 0;
@@ -697,9 +697,9 @@ TRndImmGeometry::TRndImmGeometry() // STUB: SHH 0x11046050 // With TRndImmStream
 	}
 
 	SetRenderableType(RND_RENDERABLE_IMMBATCH);
-	AddStateFlag(0x80, 0);
-	AddStateFlag(0x1000000, 0);
-	AddAndRemoveStateFlag(0x8000, 0x14000, 0);
+	DisableFrustumCulling();
+	DisableSectorable();
+	SetAsStatic();
 }
 
 TRndImmGeometry::~TRndImmGeometry() // FUNCTION: SHH 0x11046240
@@ -1015,15 +1015,36 @@ void TRndImmGeometry::InitialiseBatch(const unsigned int primType, const int max
 }
 
 
-TRndImmGeometry* TRndImmGeometry::CreateBatch(const unsigned int primType, const int maxVertices, const unsigned int buffType, const unsigned int vtxComponents, const eRndCoordSystem) // STUB: SHH 0x11046e60 // The batch creator still needs the handle allocation paths and pool coordinator.
+TRndImmGeometry* TRndImmGeometry::CreateBatch(const unsigned int primType, const int maxVertices, const unsigned int buffType, const unsigned int vtxComponents, const eRndCoordSystem coordSystem) // FUNCTION: SHH 0x11046e60
 {
 
+	TCriticalSectionLocker locker(TCriticalSection::StdCriticalSection(STD_CRITSEC_IMMEDIATEMODE_HANDLE));
 
+	const int poolIndex = 0;
+	TRndImmHandleCoordinator& coord = s_handleCoordinator[poolIndex];
 
+	// Out of free handles: chain another batch of them onto the coordinator.
+	if (!coord.m_pFreeHandle)
+	{
+		Mem_PushCategory("IMM Handles", MEMORYGROUP_RENDERER_SYSTEM);
 
+		TRndImmGeometryBatch* pBatch = new TRndImmGeometryBatch(32);
 
+		Mem_PopCategory("IMM Handles");
 
+		if (pBatch && pBatch->m_pHandles)
+		{
+			*coord.m_ppGeomHandleBatch = pBatch;
+			coord.m_ppGeomHandleBatch = &pBatch->m_pNext;
+			coord.m_pFreeHandle = pBatch->m_pHandles;
+		}
+		else
+		{
+			return 0;
+		}
 
+		Log(TErrorString("RND MEM WARNING: had to allocate an extra IMM handle batch!"));
+	}
 
 
 
@@ -1035,6 +1056,7 @@ TRndImmGeometry* TRndImmGeometry::CreateBatch(const unsigned int primType, const
 
 
 
+	TRndImmGeometry* pGeom = new (coord.m_pFreeHandle) TRndImmGeometry;
 
 
 
@@ -1042,6 +1064,8 @@ TRndImmGeometry* TRndImmGeometry::CreateBatch(const unsigned int primType, const
 
 
 
+	if (pGeom)
+	{
 
 
 
@@ -1056,51 +1080,27 @@ TRndImmGeometry* TRndImmGeometry::CreateBatch(const unsigned int primType, const
 
 
 
+		coord.m_pFreeHandle = pGeom->m_pNextFree;
+		pGeom->m_pNextFree = 0;
 
+		pGeom->m_flags = RND_IMM_CONSTRUCTED;
+		pGeom->m_handlePoolIndex = poolIndex;
+		// A zero buffer type is a one-frame batch: it joins the dead list that SwapBuffers frees.
+		if (buffType == 0)
+		{
+			pGeom->m_pNextToDie = 0;
+			pGeom->m_renderBufferIndex = 0;
+			*coord.m_ppDeadHandle = pGeom;
+			coord.m_ppDeadHandle = &pGeom->m_pNextToDie;
+		}
+		else
+		{
+			pGeom->m_renderBufferIndex = 0;
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return 0;
+		pGeom->InitialiseBatch(primType, maxVertices, buffType, vtxComponents, coordSystem);
+	}
+	return pGeom;
 }
 
 
@@ -1430,7 +1430,7 @@ void TRndImmGeometry::AddSquare(const TVector& p0, const TVector& p1, const TVec
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x11048d70 ??_ETRndImmGeometry@@UAEPAXI@Z // The geometry deleting destructor inherits the protected-versus-public symbol discrepancy.
+// FUNCTION: SHH 0x11048d70 ??_GTRndImmGeometry@@UAEPAXI@Z
 
 TRndImm::TRndImmHelperData::TRndImmHelperData() // FUNCTION: SHH 0x11049510
 	: m_pIMMTexture(0), m_IMMMaterialType(-1), m_pIMMGeom(0), m_IMMRenderPipe(0), m_pIMMStream(0),
