@@ -237,64 +237,64 @@ bool TXMLBoneGroupSkeletonData::operator!=(const TXMLBoneGroupSkeletonData& othe
 	return !(*this == other);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void TXMLBoneGroupSkeletonData::AddBoneGroup(const TXMLBoneGroup& boneGroup) // FUNCTION: SHH 0x10fa6fa0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	ASSERTMSG(m_dBoneGroups.AddUnique(boneGroup) != -1, TString("Bone Group %s is not unique for skeleton %s", boneGroup.GetName().ToCharPtr(), m_name.ToCharPtr()));
 }
 
@@ -400,73 +400,73 @@ bool THierarchicalBoneInstance::operator!=(const THierarchicalBoneInstance& othe
 	return !(*this == other);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 TBoneGroupInstance::TBoneGroupInstance(int boneGroup, HavokAnimationAPI::THavokSkeletonData* skeleton, int skeletonData)
-	: m_iBoneGroup(boneGroup), m_pBoneAnimTarget(0), m_pSkeleton(skeleton), m_bBonesFound(false) // FUNCTION: SHH 0x10fa7b10
+	: m_iBoneGroup(boneGroup), m_pAnimTarget(0), m_pSkeleton(skeleton), m_bBonesFound(false) // FUNCTION: SHH 0x10fa7b10
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	ASSERTMSG(m_pSkeleton, TString("THavokSkeletonData pointer is NULL in bone group instance this is not allowed"));
 	ASSERTMSG(skeletonData!=INVALID_BONE_GROUP_SKELETON_DATA, TString("Invalid skeleton data this skeleton does not exists in bone group manager"));
 	m_iSkeletonData = skeletonData;
@@ -475,138 +475,138 @@ TBoneGroupInstance::TBoneGroupInstance(int boneGroup, HavokAnimationAPI::THavokS
 	m_dUnfinishedGroups.Add(NULL);
 }
 
+
+
+
+TBoneGroupInstance::TBoneGroupInstance(const TBoneGroupInstance& other)
+	: m_iBoneGroup(other.m_iBoneGroup), m_pSkeleton(other.m_pSkeleton), m_bBonesFound(other.m_bBonesFound) // STUB: SHH 0x10fa7d20 // Open. Body and calls agree; ours reserves one more temporary slot in the second copy loop (frame 0xdc against 0xd8).
+{
+	ASSERTMSG(m_pSkeleton, TString("THavokSkeletonData pointer is NULL in bone group instance this is not allowed"));
+	m_dBones.Clear();
+	m_dUnfinishedGroups.Clear();
+	m_dExcludedBones.Clear();
+	for (int i = other.m_dBones.Length() - 1; i >= 0; --i)
+	{
+		m_dBones.Add(TBoneInstance(other.m_dBones[i]));
+	}
+	for (int i = other.m_dUnfinishedGroups.Length() - 1; i >= 0; --i)
+	{
+		m_dUnfinishedGroups.Add(other.m_dUnfinishedGroups.At(i));
+	}
+	for (int i = other.m_dExcludedBones.Length() - 1; i >= 0; --i)
+	{
+		m_dExcludedBones.Add(other.m_dExcludedBones.At(i));
+	}
+	if (m_pAnimTarget && other.m_pAnimTarget)
+	{
+		*m_pAnimTarget = *other.m_pAnimTarget;
+	}
+	else if (!m_pAnimTarget)
+	{
+		m_pAnimTarget = new TCBoneAnimTarget(*other.m_pAnimTarget);
+	}
+	else
+	{
+		delete m_pAnimTarget;
+		m_pAnimTarget = 0;
+	}
+	m_iSkeletonData = other.m_iSkeletonData;
+}
+
 TBoneGroupInstance::~TBoneGroupInstance() // FUNCTION: SHH 0x10fa8130
 {
-	if (m_pBoneAnimTarget)
+	if (m_pAnimTarget)
 	{
-		delete m_pBoneAnimTarget;
-		m_pBoneAnimTarget = 0;
+		delete m_pAnimTarget;
+		m_pAnimTarget = 0;
 	}
 }
 
+TBoneGroupInstance& TBoneGroupInstance::operator=(const TBoneGroupInstance& other) // STUB: SHH 0x10fa81e0 // Open. Body and calls agree; ours reserves an extra temporary slot after the first copy loop (frame 0x94 against 0x90).
+{
+	m_iSkeletonData = other.m_iSkeletonData;
+	m_pSkeleton = other.m_pSkeleton;
+	if (m_pAnimTarget && other.m_pAnimTarget)
+	{
+		*m_pAnimTarget = *other.m_pAnimTarget;
+	}
+	else if (!m_pAnimTarget)
+	{
+		m_pAnimTarget = new TCBoneAnimTarget(*other.m_pAnimTarget);
+	}
+	else
+	{
+		delete m_pAnimTarget;
+		m_pAnimTarget = 0;
+	}
+	m_dBones.Clear();
+	m_dUnfinishedGroups.Clear();
+	// The original then shares the other instance's target pointer, dropping the copy made above.
+	m_pAnimTarget = other.m_pAnimTarget;
+	for (int i = other.m_dBones.Length() - 1; i >= 0; --i)
+	{
+		m_dBones.Add(other.m_dBones.At(i));
+	}
+	for (int i = other.m_dUnfinishedGroups.Length() - 1; i >= 0; --i)
+	{
+		m_dUnfinishedGroups.Add(other.m_dUnfinishedGroups.At(i));
+	}
+	for (int i = other.m_dExcludedBones.Length() - 1; i >= 0; --i)
+	{
+		m_dExcludedBones.Add(other.m_dExcludedBones.At(i));
+	}
+	if (m_dUnfinishedGroups.Length() == 0)
+	{
+		m_dUnfinishedGroups.Shrink();
+	}
+	m_iBoneGroup = other.m_iBoneGroup;
+	return *this;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TBoneGroupInstance::CreateTCBoneAnimTarget() // FUNCTION: SHH 0x10fa8470
+{
+	ASSERTMSG(!m_pAnimTarget, TString("TCBoneAnimTarget already exists in bone group &s for skeleton", TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(m_iBoneGroup).GetName().ToCharPtr()));
+	m_pAnimTarget = new TCBoneAnimTarget;
+	m_pAnimTarget->m_name = GetName();
+	m_pAnimTarget->m_nBones = m_dBones.Length();
+	m_pAnimTarget->m_bones = new int[m_pAnimTarget->m_nBones];
+	for (int i = m_dBones.Length() - 1; i >= 0; --i)
+	{
+		m_pAnimTarget->m_bones[i] = m_dBones.At(i).GetIndex();
+	}
+}
+
+
+
+
 int TBoneGroupInstance::GetBoneIndex(const TIDString& name) const // FUNCTION: SHH 0x10fa86e0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	ASSERTMSG(m_dUnfinishedGroups.Length()==0, TString("Illegal call to GetBoneIndex initialization is not complete"));
 	ASSERTMSG(m_bBonesFound, TString("Trying to initialize bone group without calling GetBonesFromSkeleton this is not allowed"));
 	for (int i = m_dBones.Length() - 1; i >= 0; --i)
@@ -619,10 +619,10 @@ int TBoneGroupInstance::GetBoneIndex(const TIDString& name) const // FUNCTION: S
 	return -1;
 }
 
+
+
 void TBoneGroupInstance::GetBoneIndices(TArray<int>& indices) const // FUNCTION: SHH 0x10fa8940
 {
-
-
 	ASSERTMSG(m_dUnfinishedGroups.Length()==0, TString("Illegal call to GetBoneInstances initialization is not complete"));
 	ASSERTMSG(m_bBonesFound, TString("Trying to initialize bone group %s without calling GetBonesFromSkeleton this is not allowed"));
 	for (int i = m_dBones.Length() - 1; i >= 0; --i)
@@ -631,9 +631,9 @@ void TBoneGroupInstance::GetBoneIndices(TArray<int>& indices) const // FUNCTION:
 	}
 }
 
+
 const int TBoneGroupInstance::GetBoneHandle(const TIDString& name) const // FUNCTION: SHH 0x10fa8b20
 {
-
 	ASSERTMSG(m_dUnfinishedGroups.Length()==0, TString("Illegal call to GetBoneHandle initialization is not complete"));
 	ASSERTMSG(m_bBonesFound, TString("Trying to initialize bone group without calling GetBonesFromSkeleton this is not allowed"));
 	for (int i = m_dBones.Length() - 1; i >= 0; --i)
@@ -862,10 +862,10 @@ void TBoneGroupInstance::CleanupLevelData() // FUNCTION: SHH 0x10faa100
 	m_dUnfinishedGroups.Reset();
 	m_dExcludedBones.Reset();
 	m_dBones.Reset();
-	if (m_pBoneAnimTarget)
+	if (m_pAnimTarget)
 	{
-		delete m_pBoneAnimTarget;
-		m_pBoneAnimTarget = 0;
+		delete m_pAnimTarget;
+		m_pAnimTarget = 0;
 	}
 }
 

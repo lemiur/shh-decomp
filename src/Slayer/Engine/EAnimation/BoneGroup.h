@@ -143,7 +143,7 @@ protected:
 	TArray<TBoneInstance> m_dBones;
 	TArray<TBoneGroupInstance*> m_dUnfinishedGroups;
 	TArray<TIDString> m_dExcludedBones;
-	TCBoneAnimTarget* m_pBoneAnimTarget;
+	TCBoneAnimTarget* m_pAnimTarget;
 	HavokAnimationAPI::THavokSkeletonData* m_pSkeleton;
 	bool m_bBonesFound;
 };
