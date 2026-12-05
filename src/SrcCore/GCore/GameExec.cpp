@@ -1706,7 +1706,7 @@ void TGame::Map_Clear() // STUB: SHH 0x101c1400 // Same code; retail keeps the T
 		m_dManager[i]->Map_Unloaded();
 }
 // TGame::UniversalInput
-void TGame::UniversalInput() // STUB: SHH 0x101c1610
+void TGame::UniversalInput() // FUNCTION: SHH 0x101c1610
 {
 	if (!(L_HoldingControl() && L_HoldingShift()))
 	{
@@ -2491,7 +2491,7 @@ void TGame::CheckSoftReboot() // FUNCTION: SHH 0x101c6f20
 
 
 // TGame::FrameUpdate_Sound
-void TGame::FrameUpdate_Sound(float elapsed) // STUB: SHH 0x101c6f30
+void TGame::FrameUpdate_Sound(float elapsed) // FUNCTION: SHH 0x101c6f30
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "SoundProcessing");
 
@@ -3532,7 +3532,7 @@ ICharacter* TGame::GetPrimaryCharacter() // FUNCTION: SHH 0x101caee0
 }
 
 
-ICharacter* TGame::GetSecondaryCharacter() // STUB: SHH 0x101cb090
+ICharacter* TGame::GetSecondaryCharacter() // FUNCTION: SHH 0x101cb090
 {
 	ICharacter* pPrimary = GetPrimaryCharacter();
 	if (pPrimary->pScriptData->m_grappleManager->IsGrappling())

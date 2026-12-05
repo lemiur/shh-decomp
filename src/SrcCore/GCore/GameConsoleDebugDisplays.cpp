@@ -2226,7 +2226,7 @@ TConsoleDebugDisplayInventory::TConsoleDebugDisplayInventory() // FUNCTION: SHH 
 
 
 
-void TConsoleSimpleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x101661f0
+void TConsoleSimpleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x101661f0
 {
 
 	TVector2 vOffset(0.0f, 0.0f);
@@ -2444,7 +2444,7 @@ void TConsoleLayeredAnimationDebugInfo::Tick(float fElapsed) // FUNCTION: SHH 0x
 }
 
 
-void TConsoleLayeredAnimationDebugInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10167980
+void TConsoleLayeredAnimationDebugInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10167980
 {
 
 	TVector2 vOffset(0.0f, 0.0f);
@@ -2716,7 +2716,7 @@ void TConsoleLayeredAnimationDebugInfo::DrawDebugInfo(const TRectangle& rcArea, 
 
 
 
-void TConsoleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10168de0
+void TConsoleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10168de0
 {
 	TVector2 vOffset(0.0f, 0.0f);
 	TArray<IObject*> dObjects;
@@ -3037,7 +3037,7 @@ void TConsoleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea, cons
 
 
 
-void TConsoleDebugDisplaySleep::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10169eb0
+void TConsoleDebugDisplaySleep::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10169eb0
 {
 	TSleepStats sleepStats;
 	TVector2 vOffset(0.0f, 0.0f);
@@ -6339,7 +6339,7 @@ void TConsoleDebugDisplayDialogLoad::Line_SetText(const char* pText) // FUNCTION
 }
 
 
-void TConsoleDebugDisplayDialogLoad::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // STUB: SHH 0x10179d00
+void TConsoleDebugDisplayDialogLoad::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10179d00
 {
 	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
 	TVector2 vOffset(0.0f, 0.0f);
@@ -7315,7 +7315,7 @@ TConsoleDebugDisplayStatistics::TConsoleDebugDisplayStatistics() : groupIndex(0)
 
 }
 
-void TConsoleDebugDisplayStatistics::ShowGroup(EStatCategory cat, TVector2& vOffset, const TVector2& vTextExtent) // STUB: SHH 0x1017e000
+void TConsoleDebugDisplayStatistics::ShowGroup(EStatCategory cat, TVector2& vOffset, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017e000
 {
 	char buffer[256];
 	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
@@ -7365,7 +7365,7 @@ void TConsoleDebugDisplayStatistics::ShowGroup(EStatCategory cat, TVector2& vOff
 
 
 
-void TConsoleDebugDisplayStatistics::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // STUB: SHH 0x1017e520
+void TConsoleDebugDisplayStatistics::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017e520
 {
 	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
 	TVector2 vOffset(0.0f, 0.0f);
@@ -7601,7 +7601,7 @@ void TConsoleDebugDisplayPhysicsEngine::DrawDebugInfo(const TRectangle& __formal
 
 
 
-void TConsoleDebugDisplayStreaming::DrawLineString(TVector2& vOffset, const TVector2& vTextExtent, const TRGBA& color, const TString& str) // STUB: SHH 0x1017ea20
+void TConsoleDebugDisplayStreaming::DrawLineString(TVector2& vOffset, const TVector2& vTextExtent, const TRGBA& color, const TString& str) // FUNCTION: SHH 0x1017ea20
 {
 	if (str.Length() < 60)
 	{
@@ -8875,7 +8875,7 @@ TInteractiveConsoleDisplay::TElementCollapsibleGroup::TElementCollapsibleGroup(c
 
 
 
-void TInteractiveConsoleDisplay::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // STUB: SHH 0x10184560
+void TInteractiveConsoleDisplay::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // FUNCTION: SHH 0x10184560
 {
 	ms_textExtent = textExtent;
 	ms_textPosition.Set(0.0f, 0.0f);
@@ -9374,7 +9374,7 @@ TExampleConsoleDisplay::TExampleConsoleDisplay() // FUNCTION: SHH 0x10184830
 
 
 
-void TConsoleDebugDisplayGamma::PostRender() // STUB: SHH 0x101860b0
+void TConsoleDebugDisplayGamma::PostRender() // FUNCTION: SHH 0x101860b0
 {
 	TRndGammaRamp ramp;
 	TRndDeviceManager::GetGammaRamp(ramp);
@@ -11564,7 +11564,7 @@ void TConsoleDebugDisplaySound::TSoundDebugActiveSoundsElement::GetList(TArray<T
 // FUNCTION: SHH 0x10199740 ??0TInteractiveConsoleDisplay@@QAE@XZ // Needs the original member initializers and construction order.
 // FUNCTION: SHH 0x10199850 ??1TInteractiveConsoleDisplay@@UAE@XZ // Needs the original member lifetime and teardown.
 // FUNCTION: SHH 0x10199900 ??_GTInteractiveConsoleDisplay@@UAEPAXI@Z // Needs the retail constructor or destructor path that emits this compiler-generated function.
-// STUB: SHH 0x10199940 ??0TRndGammaRamp@@QAE@XZ // Needs the original member initializers and construction order.
+// FUNCTION: SHH 0x10199940 ??0TRndGammaRamp@@QAE@XZ
 // FUNCTION: SHH 0x1019a370 ?GetTypeInfo@TConsoleDebugDisplaySound@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1019a3a0 ?IsTypeOf@TConsoleDebugDisplaySound@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x1019a420 ?GetParentTypeInfo@TConsoleDebugDisplaySound@@UBE?AUTTypeInfoPrim@@XZ
@@ -11597,8 +11597,8 @@ template TCamComAnimatedCamera* rtti_cast<TCamComAnimatedCamera>(TRTTI*);
 // FUNCTION: SHH 0x101a6d60 ??1TTriggerInfo@@QAE@XZ
 // FUNCTION: SHH 0x101a9c80 ??_GTTriggerInfo@@QAEPAXI@Z
 // FUNCTION: SHH 0x101ac310 ??0TAnimCamPlayAttempt@@QAE@XZ
-// STUB: SHH 0x10197dd0 ??1TSleepStats@@QAE@XZ // Needs the sleep display lifetime that emits the record destructor.
-// STUB: SHH 0x10197df0 ??1TType@TSleepStats@@QAE@XZ // Needs the sleep display lifetime that emits the record destructor.
+// FUNCTION: SHH 0x10197dd0 ??1TSleepStats@@QAE@XZ
+// FUNCTION: SHH 0x10197df0 ??1TType@TSleepStats@@QAE@XZ
 // FUNCTION: SHH 0x1019b8c0 ??0?$TArray@UTType@TSleepStats@@@@QAE@XZ
 template TArray<TSleepStats::TType>::TArray();
 // FUNCTION: SHH 0x1019b940 ??1?$TArray@UTType@TSleepStats@@@@UAE@XZ
