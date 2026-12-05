@@ -388,6 +388,7 @@ public:
 	void Set_ActivitySetID(unsigned int nActivitySetID) { m_nActivitySetID = nActivitySetID; }
 	void Set_MovementRigidity(float fRigidity) { m_fMovementRigidity = fRigidity; } void Set_EnemyAttacksBlocked(unsigned int n) { m_nEnemyAttacksBlocked = n; } void Set_EnemyRecoverTime(float fTime) { m_fEnemyRecoverTime = fTime; } void Inc_EnemyBlockedUs() { m_nEnemyBlockedUs++; }
 	void Set_PatrolPath(IPatrolPath* pPath);
+	void Set_PreferredStalkDirection(EAIStalkMode eMode) { m_ePreferredStalkDirection = eMode; }
 }; // sizeof 0x2C0
 
 

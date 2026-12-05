@@ -76,7 +76,32 @@ struct TScriptData_FormationSector
 	unsigned int m_flags;
 	bool m_continue;
 
-	void Continue();
+	void Continue() { m_continue = true; }
+};
+
+struct TScriptData_FormationAllowQuery
+{
+	TIDString m_formationName;
+	bool m_allow;
+};
+
+struct TScriptData_ValidCeilingInfo
+{
+	float fMaxCeilingHeight;
+	float fMinCeilingHeight;
+};
+
+struct TSackData
+{
+	float health;
+	float damage;
+	int facing;
+};
+
+struct TBossBreakableData
+{
+	float health;
+	float damage;
 };
 
 #include "../../SrcSilentHill/GScript_SilentHill/SHV_ScriptMessage.h"
