@@ -86,6 +86,7 @@ protected:
 	TRGB m_fadeColor; /* +0x274 */
 	int m_numHoldFadeTicks; /* +0x280 */
 	bool m_bDelayStop; /* +0x284 */
+	bool m_bPendingTrigger; /* PC only, +0x295 */
 	IInstancePtr<ICharacter> m_pCharWithItemForPlayer; /* +0x288 */
 };
 

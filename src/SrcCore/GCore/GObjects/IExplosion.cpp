@@ -11,8 +11,8 @@
 #include "IFXHandleManager.h"
 #include "ReactionSystem.h"
 #include "StdFileName.h"
-
-
+#include "GAttackCollision.h"
+#include "StdMathInclude.h"
 
 
 
@@ -68,37 +68,37 @@ void TExplosionProperties::PreCache(IObject* pParent) // FUNCTION: SHH 0x10357eb
 
 
 
-// STUB: SHH 0x10357f10 // void TExplosionProperties::Prop_Serialize(TScriptDef* pDef). Body reconstruction is open.
+void TExplosionProperties::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10357f10
+{
+	pDef->Prop_AddBool("Attenuate Damage?", m_attenuateDamage, 0);
+	pDef->Prop_AddBool("Attenuate Force?", m_attenuateForce, 0);
+	pDef->Prop_AddFlt("Start Radius", m_startRadius, 0, 0.0f, 1e38f)->nSlayEdPropType = 2;
+	pDef->Prop_AddFlt("End Radius", m_endRadius, 0, 0.0f, 1e38f)->nSlayEdPropType = 2;
+	pDef->Prop_AddFlt("Lifetime", m_lifetime, 0, 0.0f, 1e38f);
+	pDef->Prop_AddFlt("Damage", m_maxDamage, 0, 0.0f, 1e38f);
+	pDef->Prop_AddFlt("Min Damage", m_minDamage, 0, 0.0f, 1e38f);
+	pDef->Prop_AddDrpIDStr("Explosion FX", m_fxID, 0, IFXHandleManager::GetStringTable()->GetIDList());
+	pDef->Prop_AddFlt("X Offset", m_offset.x, 0, -1e38f, 1e38f)->nSlayEdPropType = 2;
+	pDef->Prop_AddFlt("Y Offset", m_offset.y, 0, -1e38f, 1e38f)->nSlayEdPropType = 2;
+	pDef->Prop_AddFlt("Z Offset", m_offset.z, 0, -1e38f, 1e38f)->nSlayEdPropType = 2;
+	pDef->Prop_AddFlt("Pitch", m_fxRotationOffset.x, 0, -1e38f, 1e38f)->nSlayEdPropType = 2;
+	pDef->Prop_AddFlt("Yaw", m_fxRotationOffset.y, 0, -1e38f, 1e38f)->nSlayEdPropType = 2;
+	pDef->Prop_AddFlt("Roll", m_fxRotationOffset.z, 0, -1e38f, 1e38f)->nSlayEdPropType = 2;
+	pDef->Prop_AddFlt("Explosion Force", m_explosionForce, 0, 0.0f, 1e38f)->nSlayEdPropType = 2;
+	pDef->Prop_AddBool("Explode Once?", m_explodeOnce, 0)->SetHelpText("If FALSE, can be re-triggered more than once");
 
+	pDef->Prop_AddGrp_("Sound", mSound, 0, __FILE__, __LINE__);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TExplosionProperties::SlayEd_QueryDrawInfo(IObject* pParent, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10358220
+{
+	TInstRenderDataSphere* pSphere = new TInstRenderDataSphere(m_offset, m_startRadius, TRGB(0.0f, 1.0f, 0.0f));
+	pSphere->m_nFilter = RENDER_BOUND;
+	dList.Add(pSphere);
+	pSphere = new TInstRenderDataSphere(m_offset, m_endRadius, TRGB(1.0f, 0.0f, 0.0f));
+	pSphere->m_nFilter = RENDER_BOUND;
+	dList.Add(pSphere);
+}
 
 
 
@@ -121,12 +121,12 @@ IExplosion::IExplosion() // FUNCTION: SHH 0x103584e0
 }
 
 
-// STUB: SHH 0x103585d0 // IExplosion::~IExplosion(). Requires TReactionTable and TAttackCollision definitions.
-
-
-
-
-
+IExplosion::~IExplosion() // FUNCTION: SHH 0x103585d0
+{
+	if (m_pReactionTable)
+		TReactionTable::Uncache(m_pReactionTable, true);
+	delete m_pReaction;
+}
 
 
 
@@ -145,7 +145,39 @@ void IExplosion::PreCache() // STUB: SHH 0x103586e0 // The TFileName local is tw
 }
 
 
-// STUB: SHH 0x10358760 // bool IExplosion::Init(). Body reconstruction is open.
+bool IExplosion::Init() // FUNCTION: SHH 0x10358760
+{
+	if (!IObject::Init())
+		return false;
+
+	m_enableGravity = false;
+	m_scaleGravity = 0.0f;
+
+	m_props.Init(this);
+
+	m_pReactionTable = TReactionTable::Cache("r_projectile", 0);
+	ASSERT(m_pReactionTable);
+	m_pReactionTable->InitAfterLoad();
+
+	m_pReaction = new TAttackCollision();
+	m_pReaction->m_attackPowerLevel = 3;
+	m_pReaction->m_forceReactionName.Set("EXPLOSION");
+	m_pReaction->m_pAttacker = this;
+	m_pReaction->m_pDefender = 0;
+	m_pReaction->m_pAttackSequence = 0;
+	m_pReaction->m_pUseWeaponTable = m_pReactionTable;
+	m_pReaction->m_attackerWorldPoint = Mtx_GetPosition();
+	m_pReaction->m_attackerWorldVelocity = TVector::ZERO;
+	m_pReaction->m_boneData.Set(0, 0);
+
+	Ghost();
+
+	return true;
+}
+
+
+void IExplosion::Tick(const TGTickParams& params) // STUB: SHH 0x10358980 // 98.6%: xmm0/xmm1 swap on lerp expression
+{
 
 
 
@@ -155,61 +187,27 @@ void IExplosion::PreCache() // STUB: SHH 0x103586e0 // The TFileName local is tw
 
 
 
+	if (m_active && m_elapsed < m_props.m_lifetime)
+	{
+		m_elapsed += params.elapsed;
+
+		float ratio = MathRange(m_elapsed / m_props.m_lifetime, 0.0f, 1.0f);
+
+
+
+		m_radius = ratio * m_props.m_endRadius + m_props.m_startRadius * (1.0f - ratio);
 
 
 
 
+		Mtx_SetWorld(Mtx_GetWorld(), true);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10358980 // void IExplosion::Tick(const TGTickParams& params). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (m_elapsed >= m_props.m_lifetime)
+		{
+			Extinguish();
+		}
+	}
+}
 
 
 
@@ -462,18 +460,16 @@ void IExplosion::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: 
 	params.m_bDestroyObject = false;
 }
 
-// STUB: SHH 0x10358220 (no PDB evidence: ?SlayEd_QueryDrawInfo@TExplosionProperties@@QAEXPAUIObject@@AAU?$TArray@PAUTInstRenderData@@@@@Z)
-
-void IExplosion::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x10359ff0 // Verify the inline sprite construction and temporary cleanup.
+void IExplosion::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10359ff0
 {
-	dList.Add(new TInstRenderDataSprite(TString("P_Fire"), 32.0f));
+	dList.Add(new TInstRenderDataSprite("P_Fire", 32.0f));
 	m_props.SlayEd_QueryDrawInfo(this, dList);
 }
 
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1035ab60 ??_GIExplosion@@UAEPAXI@Z
-// STUB: SHH 0x1035aba0 ??_GTAttackCollision@@QAEPAXI@Z
+// FUNCTION: SHH 0x1035aba0 ??_GTAttackCollision@@QAEPAXI@Z
 // FUNCTION: SHH 0x1035b270 ??_E?$TScriptDefTemplate@UIExplosion@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1035aa40 ?GetTypeInfo@IExplosion@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1035aa70 ?IsTypeOf@IExplosion@@UBE_NUTTypeInfoPrim@@@Z
@@ -495,4 +491,4 @@ template ICharacterCapsules* rtti_cast<ICharacterCapsules>(TRTTI*);
 template ChunkSystem::IChunkSystemManager* rtti_cast<ChunkSystem::IChunkSystemManager>(TRTTI*);
 // FUNCTION: SHH 0x1035ad90 ?At@?$TArray@UTRegisterCapsule@@@@QAEAAUTRegisterCapsule@@H@Z
 template TRegisterCapsule& TArray<TRegisterCapsule>::At(int);
-// STUB: SHH 0x1035ae80 ??$Prop_AddGrp__@UGSound@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUGSound@@G0H@Z // The template calls GSound::Prop_Serialize(TScriptDef*), which GSound.h declares with a second argument.
+// FUNCTION: SHH 0x1035ae80 ??$Prop_AddGrp__@UGSound@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUGSound@@G0H@Z

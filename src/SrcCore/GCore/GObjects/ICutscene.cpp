@@ -12,8 +12,8 @@
 #include "ICharacter.h"
 #include "ILetterBox.h"
 #include "../TGCoreInterface.h"
-
-
+#include "../IUIManager.h"
+#include "../UIControllers.h"
 
 
 
@@ -30,12 +30,14 @@ static const char* s_dSkipModeDesc[] =
 }; // GLOBAL: SHH 0x118e8ad8
 
 enum { CUTSCENE_SKIP_FAST_FORWARD = 3 };
-
-
-
-
-
-
+static const char* s_dPlayerItemFadeDesc[] =
+{
+	"No Change",
+	"Instant Fade",
+	"Normal Fade",
+	"Put Item Away",
+	"Put Item Away Instantly"
+}; // GLOBAL: SHH 0x118e8af4
 
 ICutscene* ICutscene::s_pCurrent; // GLOBAL: SHH 0x11aa1758
 bool ICutscene::s_bLastCutsceneWasSkipped; // GLOBAL: SHH 0x11aa175c
@@ -130,37 +132,35 @@ bool ICutscene::SkipCutscene() // FUNCTION: SHH 0x1075e170
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+ICutscene::ICutscene() // FUNCTION: SHH 0x1075e1b0
+	: m_bPendingTrigger(false)
+{
+	m_playerItemFadeMode = 2;
+	m_nState = CUTSCENE_STOPPED;
+	m_fElapsed = 0.0f;
+	m_fLetterBoxOpenTime = 0.5f;
+	m_fLetterBoxCloseTime = 0.0f;
+	m_fLetterBoxClosePercentage = 0.217f;
+	m_bStopWhenTriggered = false;
+	m_aFlags = 3;
+	m_timerGroup = 0x11;
+	m_nSkipMode = 5;
+	m_bFadeUponSkip = true;
+	m_fadeTime = 0.5f;
+	m_fadeColor = TColor::Black();
+	m_numHoldFadeTicks = 5;
+	m_pMapTrigger = 0;
+	m_pSetupObject = 0;
+	m_strSetupSequence.Set("");
+	m_pAllowSkipWhenStreamGroupIsLoaded = 0;
+	managerFlags = 8;
+	m_bRestoreHeldItem = true;
+	m_bDelayStop = false;
+	m_nTicksUntilStop = 0;
+	m_pCharWithItemForPlayer = 0;
+	m_bAllowCombat = false;
+	m_bCanSleep = false;
+}
 
 
 
@@ -187,31 +187,31 @@ ICutscene::~ICutscene() // FUNCTION: SHH 0x1075e540
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICutscene::Prop_Serialize() // FUNCTION: SHH 0x1075e600
+{
+	IObject::Prop_Serialize();
+	GetScriptDef()->Prop_AddFlg_Begin_("CutScene Flags", m_aFlags, 0, __FILE__, __LINE__);
+	GetScriptDef()->Prop_AddFlgBit("Hide HUD", m_aFlags, 0, 1);
+	GetScriptDef()->Prop_AddFlgBit("Activate Letterbox", m_aFlags, 0, 2);
+	GetScriptDef()->Prop_AddFlg_End();
+	GetScriptDef()->Prop_AddFlt("Letterbox slide time", m_fLetterBoxOpenTime, 0, 0.0f, 1e38f)->SetHelpText("The number of seconds to take opening the letterbox.");
+	GetScriptDef()->Prop_AddFlt("Letterbox close time", m_fLetterBoxCloseTime, 0, 0.0f, 1e38f)->SetHelpText("The number of seconds to take closing the letterbox.");
+	GetScriptDef()->Prop_AddFlt("Letterbox Closed Screen Percentage", m_fLetterBoxClosePercentage, 0, 0.0f, 1e38f)->SetHelpText("The percentage of screen height each half of the letterbox will take up.");
+	GetScriptDef()->Prop_AddDrp("Skip Mode", m_nSkipMode, 0, s_dSkipModeDesc, 6)->SetHelpText("What mechanism to use to skip this cutscene.")->nSlayEdPropType = 2;
+	GetScriptDef()->Prop_AddBool("Fade Upon Skip", m_bFadeUponSkip, 0)->SetHelpText("If TRUE, the screen will fade in and out upon skipping this cutscene.");
+	GetClassScriptDef()->Prop_AddFlt("Fade Time", m_fadeTime, 0, -1e38f, 1e38f);
+	GetClassScriptDef()->Prop_AddClr("Fade Color", m_fadeColor, 0);
+	GetClassScriptDef()->Prop_AddInt("Hold Fade Ticks", m_numHoldFadeTicks, 0, 0, 0x7fffffff);
+	GetScriptDef()->Prop_AddInstPtr("Only skip when segment is loaded", m_pAllowSkipWhenStreamGroupIsLoaded, 0)->SetHelpText("Some cinematics should only be able to skip when a certain segment is loaded, else the player will see undesirables.  Point this to a required-load segment, and the user won't be able to skip until it is loaded");
+	GetScriptDef()->Prop_AddDrp("Fade Player Held Item", m_playerItemFadeMode, 0, s_dPlayerItemFadeDesc, 5)->SetHelpText("How to deal with any items in buffy's hand during cinematic.");
+	GetScriptDef()->Prop_AddInstPtr("Map Trigger", m_pMapTrigger, 0)->SetHelpText("The IMapTrigger entity to trigger when this cutscene is skipped.")->nSlayEdPropType = 2;
+	GetScriptDef()->Prop_AddInstPtr("Setup Object", m_pSetupObject, 0)->SetHelpText("The instance to send a cinematic trigger to when this cutscene is skipped.")->nSlayEdPropType = 2;
+	GetScriptDef()->Prop_AddStr("Setup Sequence", m_strSetupSequence, 0)->SetHelpText("The name of the sequence to start on the Setup Object.");
+	GetScriptDef()->Prop_AddInstPtrList("Trigger Upon Skip", m_dTriggerUponSkip, 16, 0)->SetHelpText("These items will be immediately triggered at the start of cutscene skipping.")->nSlayEdPropType = 2;
+	GetScriptDef()->Prop_AddBool("Stop if Triggered", m_bStopWhenTriggered, 0)->SetHelpText("When this property is true, a trigger event will stop this cutscene if it is running.");
+	GetScriptDef()->Prop_AddInstPtr("Character With Item For Player", m_pCharWithItemForPlayer, 0)->SetHelpText("For Buffy to fix some bad cinematics.")->nSlayEdPropType = 2;
+	GetScriptDef()->Prop_AddBool("Allow Combat?", m_bAllowCombat, 0)->SetHelpText("If TRUE, ai combat continues.");
+}
 
 
 
@@ -276,35 +276,55 @@ bool ICutscene::Init() // FUNCTION: SHH 0x1075f1f0
 }
 
 
+void ICutscene::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1075f3d0
+{
+	if (m_bPendingTrigger)
+	{
+		_UI::IUIManager* pUIManager = _UI::IUIManager::Instance();
+		if (pUIManager->GetScreenList()->GetCurrentScreen()->GetName() == TIDStringLiteral("HUD"))
+		{
+			m_bPendingTrigger = false;
+			Trigger();
+		}
+		return;
+	}
 
+	if (m_nState == CUTSCENE_PLAYING)
+	{
+		_UI::IUIManager* pUIManager = _UI::IUIManager::Instance();
+		if (pUIManager->GetScreenList()->GetCurrentScreen()->GetName() != TIDStringLiteral("HUD"))
+		{
+			_UI::TUIController* pController = pUIManager->GetScreenList()->GetCurrentScreen()->GetController("SwitchToHUD");
+			if (pController)
+				pController->Trigger(0);
+			else
+				SkipCutscene();
+		}
+	}
 
+	if (m_nTicksUntilStop > 0)
+	{
+		--m_nTicksUntilStop;
+		if (m_nTicksUntilStop == 0)
+		{
+			m_bDelayStop = false;
+			DoStop(true);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_nState == CUTSCENE_PLAYING)
+	{
+	}
+	else if (m_nState == CUTSCENE_SKIPPING)
+	{
+		if (m_nSkipMode == 4)
+		{
+			--m_nTicksUntilStop;
+			if (m_nTicksUntilStop <= 0)
+				DoStop(true);
+		}
+	}
+}
 
 bool L_PlayIfPlayerIsDead(IObject* obj) // FUNCTION: SHH 0x1075f780 // The director cast's retail call boundary awaits matching.
 {
@@ -314,33 +334,45 @@ bool L_PlayIfPlayerIsDead(IObject* obj) // FUNCTION: SHH 0x1075f780 // The direc
 	return true;
 }
 
+void ICutscene::Trigger() // FUNCTION: SHH 0x1075f7c0
+{
+	static bool s_bPauseHack = false;
+	if (s_bPauseHack)
+	{
+		_UI::IUIManager* pManager = _UI::IUIManager::Instance();
+		_UI::TUIController* pPauseController = pManager->GetScreenList()->GetCurrentScreen()->GetController("SwitchToPauseScreen");
+		if (pPauseController)
+			pPauseController->Trigger(0);
+	}
 
+	_UI::IUIManager* pUIManager = _UI::IUIManager::Instance();
+	if (pUIManager->GetScreenList()->GetCurrentScreen()->GetName() != TIDStringLiteral("HUD"))
+	{
+		m_bPendingTrigger = true;
+		return;
+	}
 
+	if (TGO::GetPlayer() && TGO::GetPlayer()->m_health.current <= 0.0f)
+	{
+		for (int i = 0; i < m_dPassthroughTrigger.Length(); ++i)
+		{
+			if (!L_PlayIfPlayerIsDead(m_dPassthroughTrigger[i]))
+				return;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool ICutscene::StreamingEnabledSkip() // FUNCTION: SHH 0x1075fa10 // The instance-pointer and streaming state checks await matching.
+	switch (m_nState)
+	{
+	case CUTSCENE_STOPPED:
+		DoStart();
+		break;
+	case CUTSCENE_PLAYING:
+	case CUTSCENE_SKIPPING:
+		if (m_bStopWhenTriggered)
+			DoStop(true);
+		break;
+	}
+}bool ICutscene::StreamingEnabledSkip() // FUNCTION: SHH 0x1075fa10 // The instance-pointer and streaming state checks await matching.
 {
 	if (!m_pAllowSkipWhenStreamGroupIsLoaded)
 		return true;

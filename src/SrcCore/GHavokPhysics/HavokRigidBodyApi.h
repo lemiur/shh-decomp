@@ -76,6 +76,7 @@ public:
 	unsigned int m_shapeKey; /* +0x004 */
 	const void* m_motion; /* +0x008 */
 	const hkpCdBody* m_parent; /* +0x00C */
+	const class hkpShape* getShape() const { return m_shape; }
 };
 
 class hkpCollidable : public hkpCdBody
