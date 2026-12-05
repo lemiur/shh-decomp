@@ -44,13 +44,13 @@ namespace
 }
 
 bool Editor_GetMapName(TString& name);
-
-
-
-
-
-
-
+#include "GObjects/GOTypes.h"
+#include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndClothMeshInterface.h"
+#include "../../Slayer/Engine/eShellManager/input/input.h"
+#include "../../Slayer/Standard/StdTextReader.h"
+#include "../../SrcOptionalLibs/TSaxParser/TSaxParser.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
 
 
 
@@ -513,22 +513,22 @@ bool TGO::Map_QueryName(TString& dst) // FUNCTION: SHH 0x10211f00
 	return gGame->m_pManager_Map->Query_Name(dst);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TGO::Map_Set(const TParamsMapSet& params) // FUNCTION: SHH 0x10211f60
+{
+	((TCommandManager*)TCommandManager::GetSingleton())->StopAllRumble();
+	if (params.mapCompleted)
+	{
+		gGame->Map_Completed();
+	}
+	bool ignoreSequencer = false;
+	if (params.pNewName && StrLen(params.pNewName))
+	{
+		ignoreSequencer = true;
+	}
+	return gGame->m_pManager_Map->Queue_MapChange(
+		params.nextInSequence ? "" : params.pNewName,
+		true, true, "", ignoreSequencer);
+}
 
 
 
@@ -555,23 +555,23 @@ void TGO::WakeObject(IObject* pObject) // FUNCTION: SHH 0x10212080
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TGO::PlayerDeathReload(const char* message) // FUNCTION: SHH 0x102120e0
+{
+	TString curName;
+	if (gGame->m_pManager_Map->Query_Name(curName))
+	{
+		gGame->m_pManager_Map->m_sameMap = true;
+		if (!gGame->m_pManager_Map->Queue_MapChange(curName, false, false, message, true))
+		{
+			return false;
+		}
+		return true;
+	}
+	else
+	{
+		return false;
+	}
+}
 
 
 
@@ -838,6 +838,19 @@ void TGO::Object_UpdateManagerFlags(IObject* pObject, bool bForceUpdate) // FUNC
 }
 
 
+IObject* TGO::Object_Spawn(TTypeInfoPrim id, IObject* pOwner, const TMatrix4& matrix) // FUNCTION: SHH 0x102129c0
+{
+	TScriptDef* pDef = TInstanceManager::FindScriptDef(id);
+	if (!pDef)
+	{
+		if (id != TTypeInfoPrim())
+		{
+			Warning(WARNING_Programming, TString("Unable to create IInstance - unknown runtime ID: %d", id));
+		}
+		return 0;
+	}
+	return Object_Spawn(pDef, pOwner, matrix);
+}
 
 
 
@@ -885,32 +898,19 @@ void TGO::Object_UpdateManagerFlags(IObject* pObject, bool bForceUpdate) // FUNC
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+IObject* TGO::Object_SpawnBegin(TTypeInfoPrim id) // FUNCTION: SHH 0x10212e60
+{
+	TScriptDef* pDef = TInstanceManager::FindScriptDef(id);
+	if (!pDef)
+	{
+		if (id != TTypeInfoPrim())
+		{
+			Warning(WARNING_Programming, TString("Unable to create IInstance - unknown runtime ID: %d", id));
+		}
+		return 0;
+	}
+	return Object_SpawnBegin(pDef);
+}
 
 
 
@@ -1641,54 +1641,54 @@ void TGO::ResumeFreezeState() // FUNCTION: SHH 0x10215010
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGO::FreezeGame(bool bPauseGame, bool bPauseSound, bool bPauseDialog, bool bPauseMusic) // FUNCTION: SHH 0x102150a0
+{
+	if (!gGame)
+		return;
+	if (bPauseGame && !gGame->m_bFrozen)
+	{
+		TimeScalePush(0, 0.0f);
+	}
+	else if (!bPauseGame && gGame->m_bFrozen)
+	{
+		TimeScalePop(0);
+	}
+	if (bPauseSound && !gGame->m_bSoundFrozen)
+	{
+		TSoundAPI::GetSingleton()->PauseCategory("SFX Gain", true);
+		TSoundAPI::GetSingleton()->PauseCategory("Cinematic Gain", true);
+	}
+	else if (!bPauseSound && gGame->m_bSoundFrozen)
+	{
+		TSoundAPI::GetSingleton()->PauseCategory("SFX Gain", false);
+		TSoundAPI::GetSingleton()->PauseCategory("Cinematic Gain", false);
+	}
+	if (bPauseDialog && !gGame->m_bDialogFrozen)
+	{
+		TSoundAPI::GetSingleton()->PauseCategory("Dialog Gain", true);
+	}
+	else if (!bPauseDialog && gGame->m_bDialogFrozen)
+	{
+		TSoundAPI::GetSingleton()->PauseCategory("Dialog Gain", false);
+	}
+	if (bPauseMusic && !gGame->m_bMusicFrozen)
+	{
+		TSoundAPI::GetSingleton()->PauseCategory("Music Gain", true);
+	}
+	else if (!bPauseMusic && gGame->m_bMusicFrozen)
+	{
+		TSoundAPI::GetSingleton()->PauseCategory("Music Gain", false);
+	}
+	gGame->m_bFrozen = bPauseGame;
+	gGame->m_bSoundFrozen = bPauseSound;
+	gGame->m_bDialogFrozen = bPauseDialog;
+	gGame->m_bMusicFrozen = bPauseMusic;
+	TRndClothMeshInterface::SetEnabledAllClothMeshes(!gGame->m_bFrozen);
+	INPUT_DEVICE device;
+	unsigned char devID;
+	((TCommandManager*)TCommandManager::GetSingleton())->GetStreamDeviceInfo(0, &device, &devID);
+	IEngine()->Input()->SetMotorSpeed(device, devID, 0.0f, 0.0f);
+}
 
 
 
@@ -2466,48 +2466,48 @@ bool TGO::RenderHUDEnabled() // FUNCTION: SHH 0x10217da0 // Awaiting byte verifi
 
 
 
+void TGO::List_GetTypeNames(TArray<TString>& dName, TTypeInfoPrim runTimeId, bool includeSlayerOnlyInstances) // FUNCTION: SHH 0x10218630
+{
+	TScriptDef* pDef = TInstanceManager::FindScriptDef(runTimeId);
+	if (!pDef)
+		return;
+	TArray<TScriptDef*> dSearch;
+	dSearch.Add(pDef);
+	while (dSearch.Length())
+	{
+		TScriptDef* pPop = dSearch.Pop();
+		if (includeSlayerOnlyInstances || pPop->GetDefaultInstance()->IsEditorType())
+		{
+			dName.Add(TString(pPop->m_szScript));
+		}
+		for (TScriptDef* pScan = pPop->m_pScriptDefChild; pScan; pScan = pScan->m_pScriptDefNextSibling)
+		{
+			dSearch.Add(pScan);
+		}
+	}
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGO::List_GetTypeNames(TArray<const char*>& dName, TTypeInfoPrim runTimeId, bool includeSlayerOnlyInstances) // FUNCTION: SHH 0x10218760
+{
+	TScriptDef* pDef = TInstanceManager::FindScriptDef(runTimeId);
+	if (!pDef)
+		return;
+	TArray<TScriptDef*> dSearch;
+	dSearch.Add(pDef);
+	while (dSearch.Length())
+	{
+		TScriptDef* pPop = dSearch.Pop();
+		if (includeSlayerOnlyInstances || pPop->GetDefaultInstance()->IsEditorType())
+		{
+			dName.Add(pPop->m_szScript);
+		}
+		for (TScriptDef* pScan = pPop->m_pScriptDefChild; pScan; pScan = pScan->m_pScriptDefNextSibling)
+		{
+			dSearch.Add(pScan);
+		}
+	}
+}
 
 void TGO::List_GetAllObjects(TArray<IObject *>& dOutput) // FUNCTION: SHH 0x10218870
 {
@@ -2877,25 +2877,24 @@ void TGO::AppendLanguageString(TString& strFile) // FUNCTION: SHH 0x10219440
 
 
 
+bool TGO::ParseXMLFile(const TFileName& xmlFileName, TSaxXMLHandlerInterface* pParseHandler) // FUNCTION: SHH 0x102194b0
+{
+	TTextReaderParams textReaderParams("", "", "", "#");
+	textReaderParams.bLeaveNewLinesInBuffer = true;
 
+	TTextReader* pReader = IEngine()->pRes->Lock_Ext(xmlFileName, RESOURCETYPE_XML, 0, textReaderParams);
+	ASSERTMSG(pReader != NULL, TErrorString("Failed in locking resource %s required to parse xml file", xmlFileName.GetFilePath()));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!pReader)
+	{
+		return false;
+	}
+	TSaxParserInterface* pParser = TSaxParser::CreateParser(SAX_PARSIFAL);
+	bool parsed = pParser->Parse(pParseHandler, pReader);
+	IEngine()->pRes->Unlock(pReader);
+	TSaxParser::DestroyParser(pParser);
+	return parsed;
+}
 
 
 
