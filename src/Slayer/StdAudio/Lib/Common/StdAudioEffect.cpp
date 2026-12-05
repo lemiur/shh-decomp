@@ -390,7 +390,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioEffect::KickInputPatch() // FUNCTION: SHH 0
 
 
 
-StdAudio::SA_ERROR StdAudio::StdAudioEffect::ChangeImpedance(StdAudio::SA_PATCH_MAJOR_TYPE* pMajorType, StdAudio::StdAudioPatchMinorType* pMinorType) // STUB: SHH 0x10c37a80 // Matches 465/465 bytes; m_MinorType = *pMinorType evaluates RHS before LHS in our build.
+StdAudio::SA_ERROR StdAudio::StdAudioEffect::ChangeImpedance(StdAudio::SA_PATCH_MAJOR_TYPE* pMajorType, StdAudio::StdAudioPatchMinorType* pMinorType) // FUNCTION: SHH 0x10c37a80
 {
 	if (m_bIsBusProcess)
 	{
@@ -400,7 +400,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioEffect::ChangeImpedance(StdAudio::SA_PATCH_
 
 	if (pMinorType && *pMinorType != m_MinorType)
 	{
-		m_MinorType = *pMinorType;
+		memcpy(&m_MinorType, pMinorType, sizeof(StdAudioPatchMinorType));
 
 		StdAudioPlug* pPlug = GetInputPlug();
 		if (!IsError(pPlug))
