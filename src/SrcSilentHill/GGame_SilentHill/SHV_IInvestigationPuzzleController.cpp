@@ -3,8 +3,8 @@
 #include "StdDynArray.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include "StdSequenceOptimizers.hpp"
-
-
+#include "XMLDataLoader.hpp"
+#include "../../SrcCore/GMesh/GMMesh.h"
 
 
 
@@ -64,21 +64,21 @@ void IInvestigationPuzzleController::SendActivateFPTriggers() // FUNCTION: SHH 0
 		m_dSuccessActivateFPList.At(i)->Activate();
 }
 
+void IInvestigationPuzzleController::SendDeactivateFPTriggers() // FUNCTION: SHH 0x10e9f950
+{
+
+	for (int i = 0; i < m_dSuccessDeactivateFPList.Length(); ++i)
+	{
+		m_dSuccessDeactivateFPList.At(i)->Deactivate();
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < m_dPuzzleFPList.Length(); ++i)
+	{
+		m_dPuzzleFPList.At(i)->Deactivate();
+	}
+}
 void IInvestigationPuzzleController::SendSuccessTriggers() // FUNCTION: SHH 0x10e9fa10
 {
 
@@ -168,17 +168,17 @@ void IInvestigationPuzzleController::SendAllTriggers() // FUNCTION: SHH 0x10e9fa
 
 
 
+int IInvestigationPuzzleController::SlayEd_Tick(float elapsed) // FUNCTION: SHH 0x10ea09c0
+{
+	enum { SLAYED_UPDATE_DRAW_INFO = 2 };
 
-
-
-
-
-
-
-
-
-
-
+	if (unk330)
+	{
+		unk330 = false;
+		return IEntity::SlayEd_Tick(elapsed) | SLAYED_UPDATE_DRAW_INFO;
+	}
+	return IEntity::SlayEd_Tick(elapsed);
+}
 
 void IInvestigationPuzzleController::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x10ea0a10
 {
@@ -189,17 +189,17 @@ void IInvestigationPuzzleController::Mtx_SetWorld(const TMatrix4& input, bool bU
 	IObject::Mtx_SetWorld(input, bUpdateRigidBodies);
 	UpdateFPLocations(input);
 }
+void IInvestigationPuzzleController::SelectFocusPoint(IInstancePtr<IInvestigationFocusPoint> pFP) // FUNCTION: SHH 0x10ea0a60
+{
+	if (pFP->IsPuzzle())
+		m_dSelectedFPList.Add(pFP);
 
-
-
-
-
-
-
-
-
-
-
+	if (m_dSelectedFPList.Length() >= m_nNumSelectForAction)
+	{
+		PerformSelectionAction();
+		m_dSelectedFPList.Clear();
+	}
+}
 
 void IInvestigationPuzzleController::PerformSelectionAction() // FUNCTION: SHH 0x10ea0b10
 {
@@ -221,136 +221,136 @@ bool IInvestigationPuzzleController::IsSolved() // FUNCTION: SHH 0x10ea0b30
 }
 
 
+bool IInvestigationPuzzleController::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10ea0b70
+{
+	if (m_pInvestigation->GetActiveFocusPoint())
+	{
+		m_pInvestigation->GetActiveFocusPoint()->GetState()->ProcessState(input, elapsed);
+		return true;
+	}
+	else
+	{
+		return false;
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInvestigationPuzzleController::Prop_Serialize() // FUNCTION: SHH 0x10ea0c00
+{
+	IObject::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddInstPtr("Investigation", m_pInvestigation, 6);
+	GetClassScriptDef()->Prop_AddInstPtrList("Puzzle Focus Points", m_dPuzzleFPList, 255, 6);
+	GetClassScriptDef()->Prop_AddInstPtrList("Focus Points to Activate on puzzle completion", m_dSuccessActivateFPList, 255, 0);
+	GetClassScriptDef()->Prop_AddInstPtrList("Focus Points to Deactivate on puzzle completion", m_dSuccessDeactivateFPList, 255, 0);
+	GetClassScriptDef()->Prop_AddInstPtrList("Objects to trigger on puzzle completion", m_dSuccessTriggerList, 255, 0);
+	GetClassScriptDef()->Prop_AddBool("Disable On Success", m_bDisableOnSuccess, 0)->SetHelpText("Should this puzzle controller disables all its focus points when the puzzles is solved");
+	if (m_pXMLData)
+	{
+		GetScriptDef()->Prop_AddRes("Puzzle File Name", "gameinfo\\puzzles", "gameinfo\\puzzles", ".xml", m_puzzleXMLFile, 0)->nSlayEdPropType = 3;
+		GetScriptDef()->Prop_AddFlt("Puzzle Scale X", m_puzzleScaleX, 0, 0.001f, 1.0e38f)->nSlayEdPropType = 2;
+		GetScriptDef()->Prop_AddFlt("Puzzle Scale Y", m_puzzleScaleY, 0, 0.001f, 1.0e38f)->nSlayEdPropType = 2;
+		GetScriptDef()->Prop_AddBool("Draw Direction Arrow", m_bDrawArrow, 0)->nSlayEdPropType = 2;
+	}
+}
 
 
 
 INSTANCE_IMPLEMENT(IInvestigationPuzzleController, IEntity) // FUNCTION: SHH 0x10ea0e80 // FUNCTION: SHH 0x10ea0e90 // FUNCTION: SHH 0x10ea0ea0 // FUNCTION: SHH 0x10ea0eb0 // FUNCTION: SHH 0x10ea0ec0
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInvestigationPuzzleController::SetFocusPoints(const TArray<IInstancePtr<IInvestigationFocusPoint> >& dPuzzleFPList) // FUNCTION: SHH 0x10ea0f00
+{
+	m_dPuzzleFPList.Clear();
+	for (int i = dPuzzleFPList.Length() - 1; i >= 0; --i)
+	{
+		if (dPuzzleFPList.At(i) && dPuzzleFPList.At(i)->IsPuzzle())
+		{
+			m_dPuzzleFPList.Add(dPuzzleFPList.At(i));
+		}
+	}
+}
+
+void IInvestigationPuzzleController::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ea0fb0
+{
+	ProcessMeshMovement(params.elapsed);
+	ProcessMeshFade(params.elapsed);
+
+
+	if (m_bDrawDebug)
+	{
+		if (m_pXMLData)
+		{
+			m_pXMLData->DebugRender();
+		}
+		if (m_pDebugInfo)
+		{
+			m_pDebugInfo->DrawDebugInfo();
+		}
+	}
+
+
+	if (m_bSolved && !m_bAlreadySolved)
+	{
+		m_bAlreadySolved = true;
+		if (m_bDisableOnSuccess)
+			for (int i = m_dPuzzleFPList.Length() - 1; i >= 0; --i)
+			{
+				m_dPuzzleFPList.At(i)->Deactivate();
+			}
+
+		End();
+	}
+}
+
+void IInvestigationPuzzleController::PreCache() // FUNCTION: SHH 0x10ea10d0
+{
+	if (TGO::RunningEditor())
+		return;
+
+
+
+	TFileName fileName(m_puzzleXMLFile);
+	bool bPreCached = false;
+
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(fileName, RESOURCETYPE_BINARY_XML))
+	{
+		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_BINARY_XML, 0);
+		bPreCached = true;
+	}
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(fileName, RESOURCETYPE_XML))
+	{
+		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_XML, 0);
+		bPreCached = true;
+	}
+
+	m_bPuzzleValid = (m_pXMLData == 0);
+	if (!m_bPuzzleValid && bPreCached)
+	{
+		LoadXML();
+		if (m_pXMLData)
+			PreCacheDataFromXML();
+	}
+}
+
+
+
+
+void IInvestigationPuzzleController::LoadXML() // FUNCTION: SHH 0x10ea1230
+{
+	TFileName fileName(m_puzzleXMLFile);
+	if (!m_puzzleXMLFile.IsEmpty())
+		m_bPuzzleValid = TXMLDataLoader::XML_Deserialize("Puzzle", *m_pXMLData, fileName, true);
+}
+
+bool IInvestigationPuzzleController::ValidateXML() // FUNCTION: SHH 0x10ea12f0
+{
+	if (!m_pXMLData)
+		return true;
+
+	m_pXMLData->GetFocusPointGrid().SetPuzzleScaleX(m_puzzleScaleX);
+	m_pXMLData->GetFocusPointGrid().SetPuzzleScaleY(m_puzzleScaleY);
+
+	m_bPuzzleValid &= m_pXMLData->ValidatePuzzleData();
+
+	return m_bPuzzleValid;
+}
 
 void IInvestigationPuzzleController::PreCacheDataFromXML() // FUNCTION: SHH 0x10ea13b0
 {
@@ -362,60 +362,60 @@ void IInvestigationPuzzleController::CreateXMLAssets() // FUNCTION: SHH 0x10ea13
 	m_pXMLData->CreateXMLAssets();
 }
 
+bool IInvestigationPuzzleController::Init() // FUNCTION: SHH 0x10ea1410
+{
+	if (!m_bPuzzleValid)
+		LoadXML();
+
+	if (!ValidateXML())
+		return false;
+
+
+
+	if (!IObject::Init())
+		return false;
+
+	if (m_bTickAlways)
+	{
+		SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+	}
+
+	if (m_pXMLData && m_bPuzzleValid)
+	{
+		CreateXMLAssets();
 
 
 
 
 
+		m_bPuzzleValid = m_pXMLData->Init();
 
 
 
+		if (GetInvestigationPtr() && m_bPuzzleValid)
+		{
+			m_bPuzzleValid &= m_pXMLData->CreateFocusPoints(GetInvestigationPtr());
 
+			IObject* pParent = Hier_GetParent();
+			if (pParent)
+			{
+				m_pXMLData->SetFocusPointParent(pParent);
+				pParent->Hier_ReorderLast(this);
+			}
+		}
+		else
+		{
+			m_bPuzzleValid = false;
+		}
+		if (!m_bPuzzleValid)
+		{
+			m_pXMLData->Clear();
+			Warning(WARNING_Programming, TString("Invalid Puzzle tell Neal or Kurt"));
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 void IInvestigationPuzzleController::Start() // FUNCTION: SHH 0x10ea16f0
@@ -452,68 +452,68 @@ bool IInvestigationPuzzleController::IsThisControllerActive() // FUNCTION: SHH 0
 }
 
 
+bool IInvestigationPuzzleController::ProcessInterrupt() // FUNCTION: SHH 0x10ea17b0
+{
+	bool bPlayerDying = TGO::GetPlayer()->IsDeathInitiated(); // the original reads it and never uses it
+
+	if (!m_bTickAlways)
+		SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+
+	return true;
+}
+
+void IInvestigationPuzzleController::InitInLevel() // FUNCTION: SHH 0x10ea1800
+{
+	IObject::InitInLevel();
 
 
 
+	if (m_bSolved && !m_bAlreadySolved)
+	{
+		m_bAlreadySolved = true;
+		if (m_bDisableOnSuccess)
+		{
+			for (int i = m_dPuzzleFPList.Length() - 1; i >= 0; --i)
+				m_dPuzzleFPList.At(i)->Deactivate();
+		}
+
+		SendSuccessTriggers();
+	}
+}
+
+void IInvestigationPuzzleController::MoveMesh(TGMMesh* pMesh, const TMatrix4& from, const TMatrix4& to, float moveTime) // FUNCTION: SHH 0x10ea18b0
+{
+	TMeshMovementData newData;
+
+	ASSERT(pMesh);
+	newData.m_meshMovementTimer = 0.0f;
+	newData.m_meshMovementTime = moveTime;
+	newData.m_pCurrentlyMovingMesh = pMesh;
+	newData.m_meshFrom = from;
+	newData.m_meshTo = to;
+	m_dMeshMovementData.Add(newData);
+}
+void IInvestigationPuzzleController::ProcessMeshMovement(float elapsed) // STUB: SHH 0x10ea1950 // Retail spills both At() results of the division and copies the clamp result through a temp; ours holds one in esi (frame 0x6c+esi against 0x80)
+{
+	if (m_bMeshMovementPaused)
+		return;
 
 
 
+	for (int i = m_dMeshMovementData.Length() - 1; i >= 0; --i)
+	{
+		m_dMeshMovementData.At(i).m_meshMovementTimer += elapsed;
 
+		float fraction = m_dMeshMovementData.At(i).m_meshMovementTimer / m_dMeshMovementData.At(i).m_meshMovementTime;
+		fraction = MathMin(MathMax(fraction, 0.0), 1.0);
+		TMatrix4 newPosition;
+		Matrix4Interpolate(newPosition, m_dMeshMovementData.At(i).m_meshFrom, m_dMeshMovementData.At(i).m_meshTo, fraction);
+		m_dMeshMovementData.At(i).m_pCurrentlyMovingMesh->Update_Base(newPosition, elapsed, 1.0f, TVector::ZERO);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (fraction >= 1.0)
+			m_dMeshMovementData.Remove(i);
+	}
+}
 
 bool IInvestigationPuzzleController::MeshMoving(TGMMesh* pMesh) // FUNCTION: SHH 0x10ea1b80
 {
@@ -527,17 +527,17 @@ bool IInvestigationPuzzleController::MeshMoving(TGMMesh* pMesh) // FUNCTION: SHH
 	return false;
 }
 
+void IInvestigationPuzzleController::FadeMesh(TGMMesh* pMesh, bool bFadeOut, float fadeOutTime) // FUNCTION: SHH 0x10ea1be0
+{
+	TMeshFadeData newData;
 
-
-
-
-
-
-
-
-
-
-
+	ASSERT(pMesh);
+	newData.m_meshFadeOutTimer = 0.0f;
+	newData.m_meshFadeOutTime = fadeOutTime;
+	newData.m_pCurrentlyFadingOutMesh = pMesh;
+	newData.m_bFadingOut = bFadeOut;
+	m_dMeshFadeData.Add(newData);
+}
 
 
 
