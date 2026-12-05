@@ -10,7 +10,7 @@
 #include "GObjects/ICharacter.h"
 #include "AIBrain.h"
 #include "AIWorkingMemory.h"
-
+#include "AIAttributes.h"
 
 
 
@@ -76,15 +76,15 @@ TAIEvents::TAIEvents() // STUB: SHH 0x105f6ad0
 
 bool TAIEvents::Initialize(TAI* pAI) // STUB: SHH 0x105f6c20
 {
-	// statement
+	ASSERTMSG(pAI, "Invalid AI ptr sent to AI events.");
 
 
 
-	// statement
+	m_pAI = pAI;
 
-	return false; // TAI is not declared yet
+	m_dEventDefs[0].szDlgType = "FSE";
+	return true;
 }
-
 
 
 
@@ -157,14 +157,14 @@ void TAIEvents::ApplyConfidenceEffects(const TAIEventDef& eventDef) // STUB: SHH
 
 
 
-	// statement
+	const TArray<TEventConfidenceEffect>& dEffects = m_pAI->GetAttributes()->Get_EventConfidenceEffect().m_dConfidenceEffects;
 
-	// statement
-	// statement
-
-	// statement
-
-
+	for (unsigned int i = 0; i < dEffects.Length(); i++)
+	{
+		const TEventConfidenceEffect& effect = dEffects[i];
+		if (effect.m_eventName == eventDef.idsEventName)
+			effect.Apply(m_pAI);
+	}
 }
 
 
@@ -177,11 +177,11 @@ void TAIEvents::ApplyConfidenceEffects(const TAIEventDef& eventDef) // STUB: SHH
 
 void TAIEvents::AttachScript(int eEvent, const TIDString& scriptName) // STUB: SHH 0x105f6f50
 {
-	// statement
-	// statement
-
-	// statement
-
+	ASSERTMSG(eEvent >= 0, "TAIEvents::AttachScript(): Invalid event.");
+	if (eEvent < 15)
+	{
+		m_dEventDefs[eEvent].sScriptName = scriptName;
+	}
 }
 
 
