@@ -27,7 +27,7 @@ namespace _UI { struct TUIFont; }
 #include "../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "GO.h"
 #include "TFontManager.h"
-
+#include "../../Slayer/Engine/eGraphics/system/RndDisplayManager.h"
 
 
 
@@ -1412,26 +1412,26 @@ void _UI::IUIManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107cf4
 	HandleEvent(UIEvent_Tick);
 }
 
-void _UI::IUIManager::RenderSetup(const TGTickParams& params) // STUB: SHH 0x107cf4c0
+void _UI::IUIManager::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x107cf4c0
 {
 
 
-	// statement
+	if (!TGO::IsHUDEnabled())
+		return;
+
+	if (IStandard->base.pIF->pDynamicParams->drawHUD == 0.0)
+		return;
 
 
-	// statement
+	if (params.elapsed == 0.0)
+		return;
 
+	if (!IsManagerEnabled())
+		return;
 
+	m_pScreenList->Render();
 
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
+	HandleEvent(UIEvent_Render);
 }
 
 
@@ -1448,28 +1448,28 @@ bool _UI::IUIManager::TriggerScript(TIDString scriptName, TIDString scriptMessag
 
 	return false;
 }
-bool _UI::IUIManager::TriggerUIController(TIDString) // STUB: SHH 0x107cf660
+bool _UI::IUIManager::TriggerUIController(TIDString name) // FUNCTION: SHH 0x107cf660
 {
 
 
-
-	// statement
-	// statement
-
-	// statement
-	// statement
+	TUIController* pController = GetController(name);
+	if (pController)
+	{
+		pController->Trigger(0);
+		return true;
+	}
 
 	return false;
 }
 
-bool _UI::IUIManager::UnTriggerUIController(TIDString) // STUB: SHH 0x107cf710
+bool _UI::IUIManager::UnTriggerUIController(TIDString name) // FUNCTION: SHH 0x107cf710
 {
-	// statement
-	// statement
-
-	// statement
-	// statement
-
+	TUIController* pController = GetController(name);
+	if (pController)
+	{
+		pController->Untrigger();
+		return true;
+	}
 	return false;
 }
 
@@ -2205,24 +2205,24 @@ void _UI::ILoadingScreenManager::LoadingScreen_Tick(float elapsed) // FUNCTION: 
 	m_pScreenList->Tick(elapsed);
 	HandleEvent(UIEvent_Tick);
 }
-void _UI::ILoadingScreenManager::LoadingScreen_Render() // STUB: SHH 0x107d3280
+void _UI::ILoadingScreenManager::LoadingScreen_Render() // FUNCTION: SHH 0x107d3280
 {
 
 
 
 
 
-	// statement
+	if (!m_bGameIsLoading)
+		return;
+
+	m_pScreenList->Render();
+
+	HandleEvent(UIEvent_Render);
 
 
-	// statement
+	TRndDisplayManager::GetDefault2DCamera()->AddToRenderList(Get2DRenderList(false));
 
-	// statement
-
-
-	// statement
-
-	// statement
+	TRndDisplayManager::Present();
 }
 
 
@@ -2245,30 +2245,30 @@ void _UI::ILoadingScreenManager::LoadingScreen_Disable() // FUNCTION: SHH 0x107d
 
 
 
-void _UI::ILoadingScreenManager::LoadingScreen_Destroy() // STUB: SHH 0x107d34a0
+void _UI::ILoadingScreenManager::LoadingScreen_Destroy() // FUNCTION: SHH 0x107d34a0
 {
 
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
+	m_bShutdownThread = true;
+	m_bGameIsLoading = false;
 
 
+	if (m_spInstance->m_pThread)
+	{
+		if (m_bLoadingScreenActive)
+		{
+			s_pLoadingThreadSync->WaitDone();
+			s_pLoadingThreadSync->Reset();
+		}
+		s_pLoadingThreadSignal->Set();
+		m_bWtf = true;
 
-	// statement
-	// statement
+		m_pThread->WaitForThread(INFINITE);
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
+		delete m_pThread;
+		m_pThread = 0;
+	}
+	delete m_spInstance;
+	m_spInstance = 0;
 }
 
 int _UI::ILoadingScreenManager::Get2DRenderList(bool bPost3D) // FUNCTION: SHH 0x107d35a0

@@ -143,7 +143,7 @@ public:
 	static void EnableDebugRenderMode(TRndDebugMode mode) { m_currentDebugRenderMode += mode; }
 	static void DisableDebugRenderMode(TRndDebugMode mode) { m_currentDebugRenderMode -= mode; }
 	static unsigned int DebugRenderModeEnabled(TRndDebugMode mode) { return m_currentDebugRenderMode & mode; }
-	static TRndTexture* GetBackBufferRenderTarget() { return m_pBackBufferRenderTarget; }
+	static TRndTexture* GetBackBufferRenderTarget() { return m_pBackBufferRenderTarget; } static TRndCamera* GetDefault2DCamera() { return &s_default2DCamera; }
 
 	static void RequestBlurredBackBufferBands()
 	{
