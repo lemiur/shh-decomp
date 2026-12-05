@@ -8740,64 +8740,64 @@ void TInteractiveConsoleDisplay::TElementGroup::DeleteElements() // FUNCTION: SH
 	}
 	m_elements.Reset();
 }
+void TInteractiveConsoleDisplay::TElementGroup::TickAndDraw(bool hasFocus) // STUB: SHH 0x101839b0
+{
+	for (int i = 0; i < m_elements.Length(); i++)
+	{
+		if (i == 1 && m_indentAfterFirst)
+			ms_indent += 2;
+
+		ms_curElementHasFocus = m_focus == i && hasFocus;
+		m_elements[i]->TickAndDraw(ms_curElementHasFocus);
+	}
+
+	if (m_indentAfterFirst && m_elements.Length() > 1)
+		ms_indent -= 2;
+
+	if (hasFocus && !ms_inputUsed)
+	{
+		unsigned int oldFocus = m_focus;
+		if (IEngine()->Input()->DebugKeyState(DIK_UP) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD8) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 40, false, 0) && ms_bUseControllerInput))
+		{
+			int i = m_focus - 1;
+			while (i != m_focus)
+			{
+				if (i < 0)
+					break;
+				if (m_elements[i]->m_canHaveFocus)
+				{
+					m_focus = i;
+					m_elements[i]->GainedFocus(false);
+					break;
+				}
+				i--;
+			}
+		}
+		else if (IEngine()->Input()->DebugKeyState(DIK_DOWN) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD2) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 41, false, 0) && ms_bUseControllerInput))
+		{
+			int i = m_focus + 1;
+			while (i != m_focus)
+			{
+				if (i >= m_elements.Length())
+					break;
+				if (m_elements[i]->m_canHaveFocus)
+				{
+					m_focus = i;
+					m_elements[i]->GainedFocus(true);
+					break;
+				}
+				i++;
+			}
+		}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (oldFocus != m_focus)
+			ms_inputUsed = true;
+	}
+}
 
 void TInteractiveConsoleDisplay::TElementGroup::GainedFocus(bool fromTop) // FUNCTION: SHH 0x10183e90
 {
@@ -11375,7 +11375,7 @@ void TInteractiveConsoleDisplay::TElement::TickAndDraw(bool hasFocus) // FUNCTIO
 
 
 
-// STUB: SHH 0x101839b0 ?TickAndDraw@TElementGroup@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
+
 
 
 
