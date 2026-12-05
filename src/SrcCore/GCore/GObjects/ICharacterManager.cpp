@@ -224,7 +224,7 @@ void TReceiveTriggerEvent::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: S
 
 
 
-bool TReceiveTriggerEvent::TestEvent(ICharacterManager* pManager, IObject* pEventSender, bool bTrigger) // STUB: SHH 0x10261fb0 // Recover the inline instance-pointer equality helper that materializes a Boolean before branching.
+bool TReceiveTriggerEvent::TestEvent(ICharacterManager* pManager, IObject* pEventSender, bool bTrigger) // FUNCTION: SHH 0x10261fb0
 {
 	if (pEventSender == m_pEventSender)
 	{
@@ -1125,7 +1125,7 @@ TSpawnEngine::~TSpawnEngine() // FUNCTION: SHH 0x10265100
 
 
 
-void TSpawnEngine::ConvertLocationPointersToIndices(ICharacterSpawnLocation* object, int index) // STUB: SHH 0x10265b50 // Recover the inline instance-pointer equality helper used for the location comparison.
+void TSpawnEngine::ConvertLocationPointersToIndices(ICharacterSpawnLocation* object, int index) // FUNCTION: SHH 0x10265b50
 {
 	unsigned int count = m_dSpecificCharacterLocations.Length();
 	m_specificLocationCount = count;
@@ -1190,7 +1190,7 @@ void TSpawnEngine::Tick(float totalElapsed, bool bJustUpdateState) // FUNCTION: 
 
 
 
-bool TSpawnEngine::IsTriggerValid(IObject* pSender) // STUB: SHH 0x10265e90 // Recover the inline instance-pointer equality helper used for sender matching.
+bool TSpawnEngine::IsTriggerValid(IObject* pSender) // FUNCTION: SHH 0x10265e90
 {
 	unsigned int count = m_dSpecificTriggerSenders.Length();
 	if (!count)
@@ -2090,7 +2090,7 @@ TSpawnLocation* ICharacterManager::GetLocationUsingIndex(int index) // FUNCTION:
 
 
 
-int ICharacterManager::FindTemplateIndexUsingCharacter(ICharacter* pCharacter) // STUB: SHH 0x102698c0 // Recover the inline instance-pointer equality helper used for template lookup.
+int ICharacterManager::FindTemplateIndexUsingCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x102698c0
 {
 	for (unsigned int i = 0, max = m_dCharacterTemplates.Length(); i < max; ++i)
 	{

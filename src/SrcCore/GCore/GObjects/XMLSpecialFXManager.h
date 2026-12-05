@@ -61,7 +61,7 @@ struct TTriggerableEffectsList : public TXMLEffectsGroup
 
 struct TXMLEffectsGroupList
 {
-	TXMLEffectsGroup* operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x10361f90
+	TXMLEffectsGroup* operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10361f90
 	{
 		if (StrICmp(name, TGlobalEffectsList::XML_GetName()) == 0)
 		{
