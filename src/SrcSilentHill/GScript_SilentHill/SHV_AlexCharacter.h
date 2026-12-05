@@ -255,6 +255,7 @@ public:
 	void LoadTertiaryModel(const char* modelName);
 	void SwapForTertiaryModel();
 	bool IsUsingTertiaryModel();
+	bool IsRadioVisible();
 	static bool m_unDeadStripped;
 };
 

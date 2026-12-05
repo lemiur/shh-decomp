@@ -8,7 +8,7 @@ struct TScriptState_lookat : public scripting::TScriptStateImpl<T>
 {
 	enum
 	{
-		score = 0,
+		score = 5,
 	};
 
 	TScriptState_lookat(T* owner)

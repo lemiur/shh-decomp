@@ -8,11 +8,11 @@ struct TScriptState_investigation : public scripting::TScriptStateImpl<T>
 {
 	enum
 	{
-		score = 0,
+		score = 9,
 	};
 
 	TScriptState_investigation(T* owner)
-		: scripting::TScriptStateImpl<T>(owner, "investigation", 1, score)
+		: scripting::TScriptStateImpl<T>(owner, "investigation", 0x10000000, score)
 	{
 	}
 
