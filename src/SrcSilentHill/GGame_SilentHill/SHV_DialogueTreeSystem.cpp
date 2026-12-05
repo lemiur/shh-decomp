@@ -22,10 +22,10 @@
 		return pTrigger; \
 	}
 #include "SHV_Swarm.h"
-
-
-
-
+#include "../../SrcCore/GCore/GObjects/XMLSpecialFXManager.h"
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -790,13 +790,13 @@ void TDialogueTreeData::SetActiveTopic(TDialogueTreeTopic* pTopic) // FUNCTION: 
 }
 
 
+void TDialogueTreeData::SetActiveConversation(TIDString name) // FUNCTION: SHH 0x10d41dd0
+{
+	TDialogueTreeConversation* pConversation = GetConversation(name);
 
-
-
-
-
-
-
+	ASSERTMSG(pConversation != NULL, TString("Trying to activate invalid conversation %s please fix the Dialogue Trigger xml", name.ToCharPtr()));
+	SetActiveConversation(pConversation);
+}
 
 
 void TDialogueTreeData::SetActiveConversation(TDialogueTreeConversation* pConversation) // FUNCTION: SHH 0x10d41ef0
@@ -840,6 +840,24 @@ TDialogueTreeConversation* TDialogueTreeData::GetConversation(TIDString name) co
 		if (m_dConversationList[i]->GetConversationName() == name)
 			return m_dConversationList[i];
 	}
+	return 0;
+}
+
+TDialogueTreeTopic* TDialogueTreeData::GetFirstTopic() const // FUNCTION: SHH 0x10d42250
+{
+	if (!m_firstConversation.IsEmpty())
+	{
+		TDialogueTreeConversation* pConversation = GetConversation(m_firstConversation);
+		if (pConversation)
+		{
+			TIDString topicName = pConversation->GetNextTopicName();
+			return GetTopic(topicName);
+		}
+	}
+
+	if (!m_firstTopic.IsEmpty())
+		return GetTopic(m_firstTopic);
+
 	return 0;
 }
 
@@ -1010,26 +1028,26 @@ void IDialogueTree::OpenTree() // FUNCTION: SHH 0x10d430d0
 	}
 }
 
+void IDialogueTree::CloseTree() // FUNCTION: SHH 0x10d431d0
+{
+	if (IDialogueTreeManager::Instance()->GetActiveTree() != this)
+		return;
 
+	g_bHackStickyHeadTracking = false;
+	g_bHackForceProceduralFacial = false;
+	IDialogueTreeManager::m_spInstance->ClearCurrentTree();
+	m_pTree->Close();
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->CombatWheel_DisableWheel(false);
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->QuickInventory_DisableWheel(false);
 
+	if (m_pTriggerOnCloseTree.GetPtr())
+		IObject::GlobalSendTrigger(m_pTriggerOnCloseTree, false, 0, 0, 0, 0);
 
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SHVDOFHackFunction(0.0f, 0.0f, 0.0f, 0.0f, false, 0.0f, 6);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+		_UI::IUIManager::Instance()->DisableCursor();
+}
 
 
 
@@ -1295,142 +1313,142 @@ IDialogueTreePoint* IDialogueTreeManager::FindBestDialoguePoint() // FUNCTION: S
 
 	return dPointList[0];
 }
+void IDialogueTreeManager::FindCharacters(TArray<ICharacterSilentHill*>& dCharacterList) // FUNCTION: SHH 0x10d43f40
+{
+	IObject* pPlayer = TGO::GetPlayer();
 
+	if (!pPlayer)
+	{
 
+		return;
+	}
+	TProximity proximity(pPlayer->Mtx_GetWorld().rl, 80.0f);
+	m_dObjectList.Clear();
 
+	TGO::List_GetNearObject(m_dObjectList, proximity, ICharacterSilentHill::GetClassScriptDef(), true, (unsigned int)-1, false);
 
+	for (int i = 0, maxLength = m_dObjectList.Length(); i < maxLength; ++i) dCharacterList.Add(rtti_cast<ICharacterSilentHill>(m_dObjectList[i]));
 
+}
 
+void IDialogueTreeManager::FilterCharacters(TArray<ICharacterSilentHill*>& dCharacterList) // FUNCTION: SHH 0x10d44050
+{
+	ICharacterSilentHill* pPlayer = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
 
+	for (int i = dCharacterList.Length() - 1; i >= 0; i--)
+	{
 
+		if (pPlayer == dCharacterList[i])
+		{
+			dCharacterList.Remove(i);
+			continue;
+		}
 
 
+		if (!dCharacterList[i]->Dialogue_GetLinkedTree())
+		{
+			dCharacterList.Remove(i);
+			continue;
+		}
 
 
+		if (!dCharacterList[i]->Dialogue_GetLinkedTree()->GetTreeData())
+		{
+			dCharacterList.Remove(i);
+			continue;
+		}
 
 
+		if (dCharacterList[i]->Dialogue_GetLinkedTree()->GetTreeData()->IsRefusalPlaying())
+		{
+			dCharacterList.Remove(i);
+			continue;
+		}
 
 
+		if (!dCharacterList[i]->Dialogue_IsConversationEnabled())
+		{
+			dCharacterList.Remove(i);
+			continue;
+		}
 
 
+		if (!pPlayer->ObjectInFOV(dCharacterList[i], 180.0f, 120.0f, true))
+		{
+			dCharacterList.Remove(i);
+			continue;
+		}
 
 
+		if (!dCharacterList[i]->ObjectInFOV(pPlayer, 180.0f, 120.0f, true))
+		{
+			dCharacterList.Remove(i);
+			continue;
+		}
+	}
+}
 
+void IDialogueTreeManager::FindDialoguePoints(TArray<IDialogueTreePoint*>& dPointList) // FUNCTION: SHH 0x10d44280
+{
+	IObject* pPlayer = TGO::GetPlayer();
 
+	if (!pPlayer)
+	{
 
+		return;
+	}
+	TProximity proximity(pPlayer->Mtx_GetWorld().rl, 80.0f);
+	m_dObjectList.Clear();
 
+	TGO::List_GetNearObject(m_dObjectList, proximity, IDialogueTreePoint::GetClassScriptDef(), true, (unsigned int)-1, false);
 
+	for (int i = 0, maxLength = m_dObjectList.Length(); i < maxLength; ++i) dPointList.Add(rtti_cast<IDialogueTreePoint>(m_dObjectList[i]));
 
+}
 
+void IDialogueTreeManager::FilterDialoguePoints(TArray<IDialogueTreePoint*>& dPointList) // FUNCTION: SHH 0x10d44390
+{
+	ICharacterSilentHill* pPlayer = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
 
+	for (int i = dPointList.Length() - 1; i >= 0; i--)
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (!dPointList[i]->Dialogue_GetLinkedTree())
+		{
+			dPointList.Remove(i);
+			continue;
+		}
+
+
+		if (!dPointList[i]->Dialogue_GetLinkedTree()->GetTreeData())
+		{
+			dPointList.Remove(i);
+			continue;
+		}
+
+
+		if (dPointList[i]->Dialogue_GetLinkedTree()->GetTreeData()->IsRefusalPlaying())
+		{
+			dPointList.Remove(i);
+			continue;
+		}
+
+		TProximity proximity(pPlayer->Mtx_GetWorld().rl, dPointList[i]->GetAllowedDistanceFromPlayer());
+
+		if (!proximity.InProximity(dPointList[i]->Mtx_GetWorld().GetTranslation()))
+		{
+			dPointList.Remove(i);
+			continue;
+		}
+
+
+		if (!pPlayer->ObjectInFOV(dPointList[i], 180.0f, 120.0f, true))
+		{
+			dPointList.Remove(i);
+			continue;
+		}
+	}
+}
 
 
 
@@ -1545,15 +1563,15 @@ void TDialogueTreeTriggerGameObject::XML_Serialize(TXMLPropertyFormatter& f) // 
 {
 	f.XML_Attr("GameObjectName", m_gameObjectName);
 }
+void TDialogueTreeTriggerGameObject::Trigger() // FUNCTION: SHH 0x10d44be0
+{
+	IObject* pObject = TGO::GetObjectByName(m_gameObjectName);
 
-
-
-
-
-
-
-
-
+	if (!pObject)
+		Warning(WARNING_Design, TString("GameObjectTrigger trying to trigger invalid object %s please fix the Dialogue Trigger xml", m_gameObjectName.ToCharPtr()));
+	else
+		IObject::GlobalSendTrigger(pObject, false, 0, 0, 0, 0);
+}
 
 
 
@@ -1650,6 +1668,11 @@ void TDialogueTreeTriggerChangeRefusal::XML_Serialize(TXMLPropertyFormatter& f) 
 	f.XML_Attr("NewRefusalLineID", m_newRefusalLineID);
 	f.XML_Attr("NewRefusalSpeakerTag", m_newRefusalSpeakerTag);
 	f.XML_Attr("NewRefusalListenerTag", m_newRefusalListenerTag);
+}
+
+void TDialogueTreeTriggerChangeRefusal::Trigger() // FUNCTION: SHH 0x10d45120
+{
+	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->ChangeRefusal(m_newRefusalDialogueType, m_newRefusalDialogueTag, m_newRefusalLineID, m_newRefusalSpeakerTag, m_newRefusalListenerTag);
 }
 
 struct TDialogueTreeTrigger;

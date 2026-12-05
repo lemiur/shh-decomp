@@ -126,7 +126,7 @@ struct IInvestigationPuzzleController : public IEntity
 	void FadeMesh(TGMMesh* pMesh, bool bFadeOut, float fadeOutTime);
 	void ProcessMeshFade(float elapsed);
 	bool MeshFading(TGMMesh* pMesh);
-	bool AMeshIsFading();
+	bool AMeshIsFading() { return m_dMeshFadeData.Length() > 0; } // shv_iinvestigationpuzzlecontroller.h:240
 	void SetFadePaused(bool);
 	bool GetFadePaused();
 	virtual void PuzzleStateMachineMessage(TPuzzleStateMachineMessage* pMessage) {} // FUNCTION: SHH 0x10e7cc10

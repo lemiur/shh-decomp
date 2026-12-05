@@ -145,7 +145,7 @@ struct TDialogueTreeData
 	void EnableTree() { m_bDisabled = false; }
 	void ChangeFirstConversation(TIDString newConversation) { m_firstConversation = newConversation; } // shv_dialoguetreesystem.h:210
 	void ChangeFirstTopic(TIDString newTopic) { m_firstTopic = newTopic; } // shv_dialoguetreesystem.h:211
-	void ChangeRefusal(const TString& newRefusalDialogueType, const TString& newRefusalDialogueTag, const TString& newRefusalLineID, const TString& newRefusalSpeakerTag, const TString& newRefusalListenerTag); // shv_dialoguetreesystem.h:212
+	void ChangeRefusal(const TString& newRefusalDialogueType, const TString& newRefusalDialogueTag, const TString& newRefusalLineID, const TString& newRefusalSpeakerTag, const TString& newRefusalListenerTag) { m_refusalDialogueType = newRefusalDialogueType; m_refusalDialogueTag = newRefusalDialogueTag; m_refusalLineID = newRefusalLineID; m_refusalSpeakerTag = newRefusalSpeakerTag; m_refusalListenerTag = newRefusalListenerTag; } // shv_dialoguetreesystem.h:212
 	bool ScanTreeInput(); // shv_dialoguetreesystem.cpp:792
 	bool IsDisabled() const; // shv_dialoguetreesystem.cpp:609
 	bool IsRefusalPlaying() const; // shv_dialoguetreesystem.cpp:641

@@ -14,6 +14,8 @@
 #include "../../SrcCore/GCore/MouseCursor.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 #include "SHV_IInvestigationFocus.h"
+#include "SHV_IInvestigation.h"
+#include "ICameraControl.h"
 
 
 
@@ -22,51 +24,49 @@
 
 
 
+void IInvestigationPuzzle_WireSwap::PuzzleStateMachineMessage(TPuzzleStateMachineMessage* pMessage) // FUNCTION: SHH 0x10e8c020
+{
+	TPuzzleWireSwapActionMessage* pActionMessage = rtti_cast<TPuzzleWireSwapActionMessage>(pMessage);
+	if (pActionMessage)
+	{
+		pActionMessage->m_bStartActionDelay = true;
 
 
+		if (!m_startLocation.IsValidLocation() && pActionMessage->m_location.IsValidLocation())
+		{
 
 
+			ASSERT(pActionMessage->m_location.GetYCoord() == 0);
+			Log(TString("Starting Move - State (%d)", m_eMoveState));
+
+			StartMove(pActionMessage->m_location);
+		}
+		else
+		{
+			if (pActionMessage->m_location.GetYCoord() != 1)
+				return;
+
+			Move(pActionMessage->m_location);
+		}
+	}
+
+	TPuzzleWireSwapSwitchMessage* pSwitchMessage = rtti_cast<TPuzzleWireSwapSwitchMessage>(pMessage);
+	if (pSwitchMessage)
+		GetPuzzleControllerData()->m_nSwitchState = TXMLWireSwapPuzzleControllerData::SWITCH_TURN_ON;
+
+	TWireSwapMessageUnhideWire* pUnhideWireMessage = rtti_cast<TWireSwapMessageUnhideWire>(pMessage);
+	if (pUnhideWireMessage && GetPuzzleControllerData()->m_wires.Length() >= pUnhideWireMessage->nWireIdx)
+	{
+		TXMLWirePuzzleWireData* pWireData = &GetPuzzleControllerData()->m_wires[pUnhideWireMessage->nWireIdx - 1];
+		if (pWireData)
+		{
+			pWireData->m_bHidden = false;
+			pWireData->m_pMesh->AddToDefaultWorldRenderList(0);
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -350,45 +350,60 @@ void IInvestigationPuzzle_WireSwap::GrabSnapshot() // FUNCTION: SHH 0x10e8d550
 
 
 
+bool IInvestigationPuzzle_WireSwap::ProcessMove(float elapsed) // FUNCTION: SHH 0x10e8e320
+{
+	if (!AMeshIsFading())
+	{
+		switch (m_eMoveState)
+		{
+		case MOVE_STATE_STARTED_MOVE:
+		{
+			TWireSwapMessageActionOver message;
+			GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(m_startLocation)->GetFocusPoint()->GetState()->PuzzleControllerMessage(&message);
+
+			GetPuzzleControllerData()->FlipFlopActiveFocusPoints();
+
+			TXML2DGridLocation loc = GetPuzzleControllerData()->GetWire(m_startLocation)->m_to;
+			if (!loc.IsValidLocation())
+			{
+				loc = m_startLocation;
+				loc.SetYCoord(1);
+			}
+
+			if (loc.IsValidLocation())
+			{
+				IInvestigationFocusPoint* pFP = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(loc)->GetFocusPoint();
+				m_pInvestigation->SelectNewFocus(pFP);
+			}
+
+
+			m_eMoveState = MOVE_STATE_INVITE_CONNECT;
+		}
+		break;
+
+		case MOVE_STATE_FADING_OUT_ALREADY_ATTACHED:
+			m_eMoveState = MOVE_STATE_FADING_IN_NEW_ATTACHED;
+			break;
+
+		case MOVE_STATE_FADING_IN_NEW_ATTACHED:
+		{
+
+			TWireSwapMessageActionOver message;
+			TXMLWirePuzzleWireData* wire = GetPuzzleControllerData()->GetWire(m_startLocation);
+
+			ASSERT(wire);
+
+			GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(wire->m_to)->GetFocusPoint()->GetState()->PuzzleControllerMessage(&message);
+			SwitchToUpperConnectors();
+		}
+		break;
+		}
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 bool IInvestigationPuzzle_WireSwap::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e8e5f0
 {
@@ -492,11 +507,59 @@ bool IInvestigationPuzzle_WireSwap::DoesThisInputCauseAction(TInvestigationInput
 
 
 
+void IInvestigationPuzzle_WireSwap::SelectNextConnector() // FUNCTION: SHH 0x10e8eaa0
+{
+	enum { INVESTIGATION_COMPONENT_ID = 0x24 };
+	ICameraControl* pDefaultCamera = TGO::GetCameraManager()->FindDefaultCamera("Investigation");
+	TCameraControlComponentBase* pCameraComponent = pDefaultCamera->FindComponent(INVESTIGATION_COMPONENT_ID);
+
+	IInvestigationFocusPoint* pSelected = m_pInvestigation->GetActiveFocusPoint();
+	TXML2DGridLocation location(0, 0);
+	TXML2DGridLocation currentLocation;
 
+	if (pSelected)
+	{
+		currentLocation = pSelected->GetState()->GetLocation();
+		if (currentLocation.IsValidLocation())
+		{
+			TXML2DGridLocation newLocation = currentLocation;
+			switch (m_LastInput)
+			{
+			case INPUT_LSTICK_LT:
+			case INPUT_LDPAD_LT:
+			case INPUT_RSTICK_LT:
+				newLocation.x = currentLocation.x - 1;
+				break;
 
+			case INPUT_LSTICK_RT:
+			case INPUT_LDPAD_RT:
+			case INPUT_RSTICK_RT:
+				newLocation.x = currentLocation.x + 1;
+				break;
+			}
 
+			if (newLocation.IsValidLocation())
+				location = newLocation;
+			else
+				return;
+		}
+	}
 
+	if (location.IsValidLocation())
+	{
+		if (location.ValidateData(m_pXMLData->GetFocusPointGrid().GetGridXSize(), m_pXMLData->GetFocusPointGrid().GetGridYSize()))
+		{
+			m_ActionTimer = 0.0f;
+			IInvestigationFocusPoint* pNextFocusPoint = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(location)->GetFocusPoint();
+			m_pInvestigation->SelectNewFocus(pNextFocusPoint);
+			m_ActionTimer = 0.1f;
+			GetPuzzleControllerData()->HighlightSwitch(0.0f, false);
 
+			if (m_eMoveState == MOVE_STATE_WAITING_FOR_MOVE)
+				Swap(m_startLocation, location);
+		}
+	}
+}
 
 
 
@@ -506,14 +569,47 @@ bool IInvestigationPuzzle_WireSwap::DoesThisInputCauseAction(TInvestigationInput
 
 
 
+void IInvestigationPuzzle_WireSwap::SwitchToUpperConnectors() // FUNCTION: SHH 0x10e8ed40
+{
+	IInvestigationFocusPoint* pFP = m_pInvestigation->GetActiveFocusPoint();
+	if (!pFP)
+	{
 
+		return;
+	}
 
+	TXML2DGridLocation location = pFP->GetState()->GetLocation();
 
+	if (location.GetYCoord() == 1)
+	{
+		Log(TString("Toggling active focus point row to the top"));
+		GetPuzzleControllerData()->FlipFlopActiveFocusPoints();
+	}
 
+	if (GetPuzzleControllerData()->m_nSwitchState == TXMLWireSwapPuzzleControllerData::SWITCH_ON || GetPuzzleControllerData()->m_nSwitchState == TXMLWireSwapPuzzleControllerData::SWITCH_TURN_ON)
+	{
+		GetPuzzleControllerData()->m_nSwitchState = TXMLWireSwapPuzzleControllerData::SWITCH_TURN_OFF;
+		GetPuzzleControllerData()->HighlightLights();
+		GetPuzzleControllerData()->HighlightSwitch(10.0f, false);
+		GetPuzzleControllerData()->m_lightClickCounter = 0;
+		GetPuzzleControllerData()->m_fSwitchtimer = 0.0f;
+	}
 
+	m_eMoveState = MOVE_STATE_DISPLAY_INVITE;
 
+	if (m_startLocation.IsValidLocation() && m_startLocation.GetYCoord() == 1)
+		m_startLocation.SetYCoord(0);
 
+	TXML2DGridLocation loc = m_startLocation;
+	if (loc.IsValidLocation())
+	{
+		IInvestigationFocusPoint* pNewFocus = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(loc)->GetFocusPoint();
+		Log(TString("Selecting Location X(%d), Y(%d)", loc.GetXCoord(), loc.GetYCoord()));
+		m_pInvestigation->SelectNewFocus(pNewFocus);
+	}
 
+	m_startLocation.SetInvalidLocation();
+}
 
 
 
@@ -526,7 +622,23 @@ bool IInvestigationPuzzle_WireSwap::DoesThisInputCauseAction(TInvestigationInput
 
 
 
+void IInvestigationPuzzle_WireSwap::ResetCurrentToUpperConnector() // FUNCTION: SHH 0x10e8f150
+{
+	IInvestigationFocusPoint* pFP = m_pInvestigation->GetActiveFocusPoint();
+	if (!pFP)
+	{
 
+		return;
+	}
+	TXML2DGridLocation location = pFP->GetState()->GetLocation();
+	switch (m_eMoveState)
+	{
+	case MOVE_STATE_DISPLAY_INVITE: case MOVE_STATE_WAITING:
+		if (location.IsValidLocation() && location.GetYCoord() == 1)
+			SwitchToUpperConnectors();
+		break;
+	}
+}
 
 
 
@@ -621,155 +733,43 @@ bool IInvestigationPuzzle_WireSwap::DoesThisInputCauseAction(TInvestigationInput
 
 
 
+bool IInvestigationPuzzle_WireSwap::TestForSolution() // FUNCTION: SHH 0x10e8f620
+{
+	m_bSolved = GetPuzzleControllerData()->IsSolved();
 
+	if (m_bSolved)
+	{
+		GetPuzzleControllerData()->PlaySuccessSound(m_pWiringBox->Mtx_GetWorld());
 
 
+		for (int i = 0; i < m_dSwitchSuccessTriggerList.Length(); i++)
+			SendTrigger(m_dSwitchSuccessTriggerList.At(i).GetPtr(), false);
+	}
+	else
+	{
+		GetPuzzleControllerData()->PlayFailSound(m_pWiringBox->Mtx_GetWorld());
 
 
+		for (int i = 0; i < m_dSwitchFailTriggerList.Length(); i++)
+			SendTrigger(m_dSwitchFailTriggerList.At(i).GetPtr(), false);
+	}
 
+	return m_bSolved;
+}
 
+IInvestigationPuzzle_WireSwap::IInvestigationPuzzle_WireSwap() : m_nDisplayState(0), m_ActionTimer(0.0f), m_pWiringBox(0), m_eMoveState(MOVE_STATE_DISPLAY_INVITE) // FUNCTION: SHH 0x10e8f7a0
+{
+	m_bTickAlways = true;
+	m_pXMLData = new TXMLWireSwapPuzzleControllerData;
+	m_startLocation.SetInvalidLocation();
+	GetPuzzleControllerData()->SetFocusPointType(TYPE_PUZZLE_WIRE_SWAP);
+	m_timerGroup = 16;
+	unk331 = true;
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1533,7 +1533,7 @@ void TXMLWireSwapPuzzleControllerData::FlipFlopActiveFocusPoints() // STUB: SHH 
 		}
 	}
 }
-// STUB: SHH 0x10e98980 ??$XML_ElementList@UTXMLWirePuzzleMeshData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLWirePuzzleMeshData@@@@H@Z
+// FUNCTION: SHH 0x10e98980 ??$XML_ElementList@UTXMLWirePuzzleMeshData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLWirePuzzleMeshData@@@@H@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ElementList<TXMLWirePuzzleMeshData>(char const*, TArray<TXMLWirePuzzleMeshData>&, int);
 // FUNCTION: SHH 0x10e98b80 ??$XML_ElementList@UTXMLWirePuzzleWireData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLWirePuzzleWireData@@@@H@Z
