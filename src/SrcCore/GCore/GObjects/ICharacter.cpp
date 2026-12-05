@@ -6815,8 +6815,43 @@ bool ICharacter::GetCameraShotLocation(TMatrix4& m) // FUNCTION: SHH 0x1052dd70
 
 
 
+bool ICharacter::SetTargetingBone(short boneIndex) // FUNCTION: SHH 0x1052ddb0
+{
+	ASSERTMSG(boneIndex >= 0, TErrorString("Cannot find targeting bone %d. Targeting bone will not be changed!", boneIndex));
+
+	if (boneIndex >= 0)
+
+		m_idTargetingBone = boneIndex;
 
 
+	return boneIndex >= 0;
+}
+
+bool ICharacter::SetTargetingBone(const char* name) // FUNCTION: SHH 0x1052de70
+{
+	short boneIndex;
+
+	GetBoneIndex(TIDStringLiteral(name), boneIndex);
+
+	ASSERTMSG(boneIndex >= 0, TErrorString("Cannot find targeting bone %s. Targeting bone will not be changed!", name));
+
+	if (boneIndex >= 0)
+
+		m_idTargetingBone = boneIndex;
+
+
+	return boneIndex >= 0;
+}
+
+void ICharacter::ResetTargetingBone() // FUNCTION: SHH 0x1052df70
+{
+	ASSERTMSG(m_pBoneInfo != NULL, "No bone info to reset the targeting bone to!");
+
+	if (m_pBoneInfo)
+
+		GetBoneIndex(m_pBoneInfo->m_targetingBone, m_idTargetingBone);
+
+}
 
 bool ICharacter::GetBoneIndex(const TIDString& pBoneName, short& boneOut) // FUNCTION: SHH 0x1052e040
 {
@@ -6927,25 +6962,25 @@ bool ICharacter::GetTargetingBoneWorldMatrix(TMatrix4& m) // FUNCTION: SHH 0x105
 	return false;
 }
 
+bool ICharacter::IsMoving(bool ignoreParent) // FUNCTION: SHH 0x1052e460
+{
+	if (!ignoreParent)
+	{
+
+		if (Hier_GetParent() && m_parentMovement.IsNonZero())
+			return true;
 
 
+		if (GetAverageVelocity().LengthSquared() > 10.0)
+			return true;
+	}
 
 
+	if (pState->IsCurCategory(_sqcat_idle, _sqcat_idletrans, _sqcat_notmoving))
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -7008,19 +7043,19 @@ bool ICharacter::ExecutingGoto(IObject* pGotoPt) const // FUNCTION: SHH 0x1052e7
 }
 
 
+bool ICharacter::AI_Init() // FUNCTION: SHH 0x1052e760
+{
 
 
 
 
 
+	ASSERTMSG(ai, "No AI was assigned for this character.");
 
+	ai->Initialize(this);
 
-
-
-
-
-
-
+	return true;
+}
 unsigned int ICharacter::GetTargetTypes() // FUNCTION: SHH 0x1052e820
 {
 	if (TGO::GetPlayer() == this)
@@ -7078,41 +7113,6 @@ void ICharacter::Health_SetAmount(float amt) // FUNCTION: SHH 0x1052e950
 		amt = 0.0f;
 	m_health.current = amt;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
