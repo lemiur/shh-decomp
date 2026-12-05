@@ -946,7 +946,7 @@ EAIAttackQuadrant TAITools::GetNearestQuadrant(const TVector& facing, unsigned i
 	return (EAIAttackQuadrant)0; // STUB: body not yet reconstructed
 }
 
-EAIAttackQuadrant TAITools::GetOccupiedQuadrant(unsigned int source, unsigned int target) // STUB: SHH 0x106133d0
+EAIAttackQuadrant TAITools::GetOccupiedQuadrant(unsigned int source, unsigned int target) // FUNCTION: SHH 0x106133d0
 {
 	TAI* pAI = GetCharacterAI(target);
 	if (pAI)
@@ -1579,7 +1579,7 @@ void TAITools::ScriptSendActionMsg(TAI* pAI, EAIActionType eActionType, EAIScrip
 	pAI->m_pCharacter->m_script->HandleAction(eActionType, eEvent, fTimeInAction, fElapsedFrame, brain, bInterrupted);
 }
 
-void TAITools::HandleAIInCombat(TAI* pAI) // STUB: SHH 0x10614d40
+void TAITools::HandleAIInCombat(TAI* pAI) // FUNCTION: SHH 0x10614d40
 {
 
 
@@ -1661,7 +1661,7 @@ void TAITools::HandleDeadAI(TAI* pAI, bool bCharacterDeleted) // STUB: SHH 0x106
 
 }
 
-bool TAITools::CheckGuardLogic(TAI* pAI) // STUB: SHH 0x10614fc0
+bool TAITools::CheckGuardLogic(TAI* pAI) // FUNCTION: SHH 0x10614fc0
 {
 	if (pAI && !pAI->GetAttributes()->Get_GuardSequence().IsEmpty() && pAI->GetBrain()->Get_GuardErosionTimer() > 0.0 &&
 		pAI->GetBrain()->Get_HitsBlocked() >= pAI->GetBrain()->Get_HitCountBeforeBlocking() && pAI->GetBrain()->Get_HitCountBeforeBlocking() > 0)
@@ -1676,7 +1676,7 @@ bool TAITools::CheckGuardLogic(TAI* pAI) // STUB: SHH 0x10614fc0
 
 }
 
-bool TAITools::CheckBlowbackLogic(TAI* pAI) // STUB: SHH 0x10615090
+bool TAITools::CheckBlowbackLogic(TAI* pAI) // FUNCTION: SHH 0x10615090
 {
 	if (pAI && !pAI->GetAttributes()->Get_GuardSequence().IsEmpty() && pAI->GetBrain()->Get_GuardErosionTimer() > 0.0 &&
 		pAI->GetBrain()->Get_BlockCount() >= pAI->GetBrain()->Get_HitCountBeforeBlowback() && pAI->GetBrain()->Get_HitCountBeforeBlowback() > 0)
@@ -1831,7 +1831,7 @@ bool TAITools::GetObjectExtents(unsigned int hObject, TArray<TVector>& dExtents,
 	return false; // STUB: body not yet reconstructed
 }
 
-bool TAITools::CanMySquadSeeTarget(TAI* pAI, EAITargetType eType) // STUB: SHH 0x10615ed0
+bool TAITools::CanMySquadSeeTarget(TAI* pAI, EAITargetType eType) // FUNCTION: SHH 0x10615ed0
 {
 	unsigned int squadID = TAIMgr::GetSquadMgr()->GetSquadID(pAI);
 	if (squadID != -1)
@@ -1993,7 +1993,7 @@ void TAITools::OfferDialog(TAI* pAI, char* dialogType) // STUB: SHH 0x10616380
 
 
 
-bool TAITools::CanMoveToTarget(TAI* pAI) // STUB: SHH 0x106166a0
+bool TAITools::CanMoveToTarget(TAI* pAI) // FUNCTION: SHH 0x106166a0
 {
 	if (pAI->GetBrain()->Get_ContainmentRegion() && !pAI->GetBrain()->Get_TargetInContainmentRegion())
 	{

@@ -56,7 +56,7 @@ static void InvalidTableEntry(const TString& data)
 	Abort(TErrorString(display));
 }
 // FUNCTION: SHH 0x106f9680 static ?RangeCheck@@YAXHHH@Z
-// blocked: static RangeCheck(int): object reports no definition (tool MISSING)static RangeCheck(int,int,int)
+
 static void RangeCheck(int value, int min, int max)
 {
 	if (value < min || value > max)
@@ -66,7 +66,7 @@ static void RangeCheck(int value, int min, int max)
 }
 
 // FUNCTION: SHH 0x106f9710 static ?RangeCheck@@YAXMMM@Z
-// blocked: static RangeCheck(float): object reports no definition (tool MISSING)static RangeCheck(float,float,float)
+
 static void RangeCheck(float value, float min, float max)
 {
 	if (value < min || value > max)
@@ -227,8 +227,8 @@ void TItemShort::Process(void* pAddress, const char* source)
 
 
 
-// STUB: SHH 0x106fbec0
-// blocked: TItemModifiedShort::Process 95.8% (480/480 bytes)
+// FUNCTION: SHH 0x106fbec0 // MATCH-PENDING: R4, offset2 is a runtime field offset from the attack-table schema (field-description table), not a fixed struct offset
+
 void TItemModifiedShort::Process(void* pAddress, const char* source)
 {
 	const char* pString = source;
@@ -269,7 +269,7 @@ void TItemModifiedShort::Process(void* pAddress, const char* source)
 
 
 
-void TItemString::Process(void* pAddress, const char* source) // STUB: SHH 0x106fc160
+void TItemString::Process(void* pAddress, const char* source) // FUNCTION: SHH 0x106fc160
 {
 	if (*source == 0 && mustContainData)
 	{
@@ -575,8 +575,8 @@ void TItemAggression::Process(void* pAddress, const char* source)
 
 
 
-// STUB: SHH 0x106fcbb0
-// blocked: TItemCharState::Process 31.8% (173 vs 165 bytes)
+// FUNCTION: SHH 0x106fcbb0
+
 void TItemCharState::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
@@ -647,8 +647,8 @@ void TItemCharSeqCategory::Process(void* pAddress, const char* source)
 
 
 
-// STUB: SHH 0x106fcf40
-// blocked: TItemCounterCategory::Process 35.1% (154 vs 147 bytes)
+// FUNCTION: SHH 0x106fcf40
+
 void TItemCounterCategory::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
@@ -671,8 +671,8 @@ void TItemCounterCategory::Process(void* pAddress, const char* source)
 
 
 
-// STUB: SHH 0x106fd040
-// blocked: TItemMoveCondition::Process 34.0% (156 vs 149 bytes)
+// FUNCTION: SHH 0x106fd040
+
 void TItemMoveCondition::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
@@ -709,8 +709,8 @@ void TItemMoveRequirement::Process(void* pAddress, const char* source)
 
 
 
-// STUB: SHH 0x106fd690
-// blocked: TItemCharSubClass::Process 24.1% (232 vs 229 bytes), EH funclet referent
+// FUNCTION: SHH 0x106fd690
+
 void TItemCharSubClass::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
@@ -741,8 +741,8 @@ void TItemCharSubClass::Process(void* pAddress, const char* source)
 }
 
 
-// STUB: SHH 0x106fd7f0
-// blocked: TItemPickup::Process 18.0% (322 vs 291 bytes), EH funclet referent
+// FUNCTION: SHH 0x106fd7f0
+
 void TItemPickup::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
@@ -775,8 +775,8 @@ void TItemPickup::Process(void* pAddress, const char* source)
 
 
 
-// STUB: SHH 0x106fd9a0
-// blocked: TItemStunDamage::Process 35.1% (151 vs 144 bytes)
+// FUNCTION: SHH 0x106fd9a0
+
 void TItemStunDamage::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
@@ -828,13 +828,13 @@ TAttackTable::TAttackTable()
 }
 
 // FUNCTION: SHH 0x106f3020
-// blocked: TAttackTable::~TAttackTable 81.1% (89 vs 90 bytes)
+
 TAttackTable::~TAttackTable()
 {
 }
 
-// STUB: SHH 0x106f3080
-// blocked: TAttackTable::SpecialModification 91.9% (209/209 bytes)
+// FUNCTION: SHH 0x106f3080
+
 void TAttackTable::SpecialModification(float radiusChange)
 {
 	if (m_bSpecialModified)
@@ -862,8 +862,8 @@ void TAttackTable::InitAfterLoad()
 {
 }
 
-// STUB: SHH 0x106f3170
-// blocked: TAttackTable::GetAttackEntry 44.8% (54 vs 58 bytes)
+// FUNCTION: SHH 0x106f3170
+
 const TAttackEntry* TAttackTable::GetAttackEntry(int idxMove)
 {
 	if (idxMove >= 0 && idxMove < count_attack)
@@ -878,8 +878,8 @@ const TAttackEntry* TAttackTable::GetAttackEntry(int idxMove)
 // bool TAttackTable::Get(TAttackInfo& dst, int idxMove)
 
 
-// STUB: SHH 0x106f37d0
-// blocked: TAttackTable::GetIndexOf 90.6% (426/426 bytes), EH funclet referent
+// FUNCTION: SHH 0x106f37d0
+
 int TAttackTable::GetIndexOf(TIDString idString)
 {
 	TAttackEntry* pAttackEntries = Get_Attack();
@@ -901,7 +901,7 @@ int TAttackTable::GetIndexOf(TIDString idString)
 	return -1;
 }
 
-void TAttackTable::LinkSequencesToTable(const scripting::TScriptCharacter* pDst, unsigned char type) // STUB: SHH 0x106f3980
+void TAttackTable::LinkSequencesToTable(const scripting::TScriptCharacter* pDst, unsigned char type) // FUNCTION: SHH 0x106f3980
 {
 	const TArray<scripting::TSequenceMapping>& sequences = pDst->GetMySequences();
 	for (int i = 0; i < sequences.Length(); i++)
@@ -1008,8 +1008,8 @@ void TTableField::Process(TAttackEntry& entry, TArray<char const *>& dList) // S
 
 
 }
-// STUB: SHH 0x106f4c80
-// blocked: TTableFieldMomentum::Process 91.9% (223/223 bytes)
+// FUNCTION: SHH 0x106f4c80 // MATCH-PENDING: R4, the item offsets are runtime field offsets from the attack-table schema (field-description table), not fixed struct offsets
+
 void TTableFieldMomentum::Process(TAttackEntry& entry, TArray<char const *>& dList)
 {
 	TItemBase* pItems[4] = { dData.At(0), dData.At(1), dData.At(2), dData.At(3) };
