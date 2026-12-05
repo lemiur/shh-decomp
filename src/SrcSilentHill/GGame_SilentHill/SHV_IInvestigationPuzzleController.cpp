@@ -5,8 +5,8 @@
 #include "StdSequenceOptimizers.hpp"
 #include "XMLDataLoader.hpp"
 #include "../../SrcCore/GMesh/GMMesh.h"
-
-
+#include "StdMathInclude.h"
+#include "StdMathBound.h"
 
 
 
@@ -493,7 +493,7 @@ void IInvestigationPuzzleController::MoveMesh(TGMMesh* pMesh, const TMatrix4& fr
 	newData.m_meshTo = to;
 	m_dMeshMovementData.Add(newData);
 }
-void IInvestigationPuzzleController::ProcessMeshMovement(float elapsed) // STUB: SHH 0x10ea1950 // Retail spills both At() results of the division and copies the clamp result through a temp; ours holds one in esi (frame 0x6c+esi against 0x80)
+void IInvestigationPuzzleController::ProcessMeshMovement(float elapsed) // FUNCTION: SHH 0x10ea1950
 {
 	if (m_bMeshMovementPaused)
 		return;
@@ -502,13 +502,13 @@ void IInvestigationPuzzleController::ProcessMeshMovement(float elapsed) // STUB:
 
 	for (int i = m_dMeshMovementData.Length() - 1; i >= 0; --i)
 	{
-		m_dMeshMovementData.At(i).m_meshMovementTimer += elapsed;
+		m_dMeshMovementData[i].m_meshMovementTimer += elapsed;
 
-		float fraction = m_dMeshMovementData.At(i).m_meshMovementTimer / m_dMeshMovementData.At(i).m_meshMovementTime;
-		fraction = MathMin(MathMax(fraction, 0.0), 1.0);
+		float fraction = m_dMeshMovementData[i].m_meshMovementTimer / m_dMeshMovementData[i].m_meshMovementTime;
+		fraction = MClamp(fraction, 0.0f, 1.0f);
 		TMatrix4 newPosition;
-		Matrix4Interpolate(newPosition, m_dMeshMovementData.At(i).m_meshFrom, m_dMeshMovementData.At(i).m_meshTo, fraction);
-		m_dMeshMovementData.At(i).m_pCurrentlyMovingMesh->Update_Base(newPosition, elapsed, 1.0f, TVector::ZERO);
+		Matrix4Interpolate(newPosition, m_dMeshMovementData[i].m_meshFrom, m_dMeshMovementData[i].m_meshTo, fraction);
+		m_dMeshMovementData[i].m_pCurrentlyMovingMesh->Update_Base(newPosition, elapsed, 1.0f, TVector::ZERO);
 
 		if (fraction >= 1.0)
 			m_dMeshMovementData.Remove(i);
@@ -584,7 +584,6 @@ void IInvestigationPuzzleController::FadeMesh(TGMMesh* pMesh, bool bFadeOut, flo
 
 
 
-
 bool IInvestigationPuzzleController::MeshFading(TGMMesh* pMesh) // FUNCTION: SHH 0x10ea22a0
 {
 	// The original uses the movement list's length to scan the fade list.
@@ -611,7 +610,17 @@ bool IInvestigationPuzzleController::SerializePersistentData(TArchive& aArchive)
 	return aArchive.errorMessage == 0;
 }
 
-
+void IInvestigationPuzzleController::ConvertToScreenBounds(TBoundBox& bounds, TVector2& min, TVector2& max) // FUNCTION: SHH 0x10ea2370
+{
+	TVector2 p1;
+	TGO::WorldToScreen(p1, TVector(bounds.m_vMin), false);
+	TVector2 p2;
+	TGO::WorldToScreen(p2, TVector(bounds.m_vMax), false);
+	min.x = MathMin(p1.x, p2.x);
+	min.y = MathMin(p1.y, p2.y);
+	max.x = MathMax(p1.x, p2.x);
+	max.y = MathMax(p1.y, p2.y);
+}
 
 void TXMLPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ea2540
 {
@@ -647,15 +656,6 @@ void TXMLPuzzleControllerData::SlayEdRender(TArray<TInstRenderData*>& renderData
 {
 	m_focusPointGrid.SlayEdRender(renderData, worldMat);
 }
-
-
-
-
-
-
-
-
-
 
 
 
