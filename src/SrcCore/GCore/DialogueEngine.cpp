@@ -34,10 +34,10 @@ TFeedbackEngine g_feedbackEngine;
 #include "../../Slayer/Standard/StdThreading.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "ICameraControl.h"
-
-
-
-
+#include "ICinematicsManager.h"
+#include "ILetterBox.h"
+#include "CharScriptImplement.h"
+#include "../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
 
 
 
@@ -991,69 +991,69 @@ void TDialogueEngine::SetCameraAdaptor(TDialogueCameraFuncAdaptor* newAdaptor) /
 
 
 
-// void TDialogueEngine::CheckThreadFlags(int flags, int incdec) // STUB: SHH 0x10125010 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TDialogueEngine::CheckThreadFlags(int flags, int incdec) // FUNCTION: SHH 0x10125010
+{
+	if ((flags & 0x01000000) && incdec)
+	{
+		m_cinematicLockCount += incdec;
+		if (m_cinematicLockCount == 0)
+		{
+			((ICinematicsManager*)ICinematicsManager::GetSingleton())->Pause(false);
+		}
+		else if (incdec > 0 && m_cinematicLockCount == 1)
+		{
+			((ICinematicsManager*)ICinematicsManager::GetSingleton())->Pause(true);
+		}
+	}
+	if (flags & 0x02000000)
+	{
+		if (incdec)
+		{
+			m_cameraLockCount += incdec;
+			ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+			if (pPlayer)
+			{
+				pPlayer->pScriptData->lCommandLockCount += incdec;
+				if (pPlayer->pScriptData->lCommandLockCount < 0)
+					pPlayer->pScriptData->lCommandLockCount = 0;
+			}
+		}
+		TCameraDirection* pDefaultCam = 0;
+		if (DefaultCameraDirectionIndex != -1 && !m_bDialogueTreeActive)
+		{
+			pDefaultCam = &DialogueDirections.m_cameraDirections[DefaultCameraDirectionIndex];
+		}
+		if (m_cameraLockCount == 0 && incdec)
+		{
+			if (CurrentCameraDirection == pDefaultCam)
+				CurrentCameraDirection = 0;
+			m_cameraAdaptor->OnEndDialogue();
+		}
+		else if (m_cameraLockCount > 0 && !CurrentCameraDirection)
+		{
+			CurrentCameraDirection = pDefaultCam;
+			CurrentCameraFocusTag.Empty();
+		}
+		if (m_cameraLockCount == 1 && incdec)
+		{
+			m_cameraAdaptor->OnBeginDialogue();
+		}
+	}
+	if ((flags & 0x04000000) && incdec)
+	{
+		m_letterBoxLockCount += incdec;
+		if (m_letterBoxLockCount == 0)
+		{
+			if (((ILetterBox*)ILetterBox::GetSingleton())->IsClosed())
+				((ILetterBox*)ILetterBox::GetSingleton())->Activate(false, 0.5f, 0.125f);
+		}
+		else if (incdec > 0 && m_letterBoxLockCount == 1)
+		{
+			if (!((ILetterBox*)ILetterBox::GetSingleton())->IsClosed())
+				((ILetterBox*)ILetterBox::GetSingleton())->Activate(true, 0.5f, 0.125f);
+		}
+	}
+}
 
 
 
@@ -1336,27 +1336,27 @@ bool TDialogueEngine::HasCinematicElapsed(float time) // FUNCTION: SHH 0x101252c
 
 
 
-// int TDialogueEngine::CreateLineSpec(TString& LineSpec, IObject* Actor, const TString& Type, const TString& ListenerTag, const TString& m_SpeakerTag, const TString& LineID) // STUB: SHH 0x101264d0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int TDialogueEngine::CreateLineSpec(TString& LineSpec, IObject* Actor, const TString& Type, const TString& ListenerTag, const TString& m_SpeakerTag, const TString& LineID) // FUNCTION: SHH 0x101264d0
+{
+	TString speakerTag = (m_SpeakerTag == "") ? ((Actor && Actor->m_SpeakerTag != "") ? *Actor->m_SpeakerTag : "") : *m_SpeakerTag;
+	LineSpec = Type.Caps() + speakerTag.Caps();
+	if (ListenerTag != "")
+	{
+		if (LineSpec.Length() == 3)
+			LineSpec += "???";
+		LineSpec += TString(*ListenerTag).Caps();
+	}
+	if (LineID.Length() == 3)
+	{
+		int len = LineSpec.Length();
+		if (len == 3)
+			LineSpec += "??????";
+		else if (len == 6)
+			LineSpec += "???";
+		LineSpec += LineID;
+	}
+	return LineSpec.Length();
+}
 
 
 
@@ -1810,18 +1810,18 @@ IObject* TDialogueEngine::GetActorFromTag(const TString& tag) // FUNCTION: SHH 0
 
 
 
-// int TDialogueEngine::StartExplicitLine(IObject* Actor, TString) // STUB: SHH 0x101282a0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
+int TDialogueEngine::StartExplicitLine(IObject* Actor, TString ID) // STUB: SHH 0x101282a0
+{
+	if (!m_bEnabled)
+		return 0;
+	for (int i = 0; i < Lines.Length() - 1; i++)
+	{
+		if (StrICmp(*ID, *Lines[i].SoundName) == 0)
+			return StartLine(Actor, i, -1, 0, false);
+	}
+	IStandard->base.pIF->Console()->printf(TString("Unable to play dialogue line '%s'", *ID));
+	return -1;
+}
 
 
 
@@ -2403,55 +2403,55 @@ int StrNCmpWild(const char* A, const char* B, int Count) // FUNCTION: SHH 0x1012
 
 
 
-// int TDialogueEngine::FindMatchingLines(const TString& LineSpec, TArray<TDialogueLine *>& Matches, short ExcludeFlags) // STUB: SHH 0x1012ac90 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int TDialogueEngine::FindMatchingLines(const TString& LineSpec, TArray<TDialogueLine *>& Matches, short ExcludeFlags) // FUNCTION: SHH 0x1012ac90
+{
+	int i = 0;
+	int lastLine = -1;
+	int Len = LineSpec.Length();
+	int wildPos = LineSpec.InStr("?");
+	if (wildPos >= 0)
+		wildPos = MMin(6, wildPos);
+	else
+		wildPos = MMin(6, Len);
+	if (wildPos > 0 && Lines.Length() > 1)
+	{
+		int best = 0;
+		int low = 0;
+		int high = Lines.Length() - 1;
+		while (low <= high)
+		{
+			i = low + (high - low) / 2;
+			int cmp = StrNCmp(*LineSpec, *Lines[i].Name, wildPos);
+			if (cmp == 0)
+			{
+				best = i;
+				cmp--;
+			}
+			if (cmp < 0)
+				high = i - 1;
+			else
+				low = i + 1;
+		}
+		i = best;
+	}
+	for (; i < Lines.Length(); i++)
+	{
+		int matchLen = StrNCmpWild(*LineSpec, *Lines[i].Name, Len);
+		if (matchLen == Len)
+		{
+			if (!(ExcludeFlags & Lines[i].Flags))
+			{
+				Matches.Add(&Lines[i]);
+				lastLine = i;
+			}
+		}
+		else if (matchLen < wildPos)
+		{
+			break;
+		}
+	}
+	return lastLine;
+}
 
 
 
