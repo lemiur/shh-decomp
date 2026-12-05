@@ -46,10 +46,10 @@ void DeleteSequenceStyles(const char* pName) { // FUNCTION: SHH 0x111988c0
 	}
 }
 
-
-
-
-
+#include "../GCore/GObjects/CamComAnimatedCamera.h"
+#include "../GCore/GObjects/GameCharState.h"
+#include "../GCore/GObjects/CharScriptImplement.h"
+#include "../GMesh/GMAnimMeshAHO.h"
 
 
 
@@ -743,7 +743,14 @@ bool scripting::TScriptCharacter::ExecuteTransition(short seqIndex, int tweenTic
 	return ExecuteTransition(m_mySequences.At(seqIndex).GetSequence(), tweenTicks, skipTicks, slot, defaultTweenOutLength, tweenAnimSpeed, calledFromNetCode, allowTransToSelf);
 }
 
+bool scripting::TScriptCharacter::ExecuteTransition(scripting::TSequence* seq, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf) // STUB: SHH 0x1119b530 // Retail evaluates m_scriptData->pState into a temp before IsCategory's arguments (an inline accessor the PDB lacks) and reserves 8 more frame bytes.
+{
+	if (!allowTransToSelf && m_sequences[slot] == seq)
+	{
 
+		return false;
+	}
+	TCamComAnimatedCamera::AnimatedCamera_ExecuteTransition(slot, GetOwner());
 
 
 
@@ -754,16 +761,28 @@ bool scripting::TScriptCharacter::ExecuteTransition(short seqIndex, int tweenTic
 
 
 
+	if (m_sequences[slot])
+	{
+		m_sequences[slot]->OnEvent(this, TAnimEventCondition::Exit);
 
+		m_owner->InformLeavingSequence(m_sequences[slot], slot);
+	}
 
 
 
 
 
+	ASSERT(seq);
 
 
 
+	if (slot == 0)
+		m_owner->pState->SetCurrentSequence(seq);
+	m_sequences[slot] = seq;
+	m_owner->InformEnteringSequence(seq, tweenTicks, skipTicks, slot);
 
+	ASSERTMSG(skipTicks >= 0, TString("%s: Skip ticks value (%d) is not supposed to be negative.  Use tick 0 for the first frame of the sequence.", seq->GetName(), skipTicks));
+	ASSERTMSG(skipTicks <= seq->GetSequenceTicks(), TString("%s: Skip ticks value (%d) is beyond the end of the sequence.", seq->GetName(), skipTicks));
 
 
 
@@ -773,42 +792,23 @@ bool scripting::TScriptCharacter::ExecuteTransition(short seqIndex, int tweenTic
 
 
 
+	seq->Trans(m_frameManagers[slot], tweenTicks, skipTicks, defaultTweenOutLength, tweenAnimSpeed);
+	MarkTransed(slot);
+	seq->SetSlot(slot);
+	m_owner->m_pMesh->SetFadeSpeedMod(tweenAnimSpeed);
 
+	float firstFrame = seq->GetRemappedAnimationFrame((float)skipTicks);
 
+	seq->PrepareMesh(m_owner->m_pMesh, slot, (float)tweenTicks, firstFrame, (float)seq->GetMinAnimFrame(), (float)seq->GetMaxAnimFrame(), m_scriptData->pState->IsCategory(seq, _sqcat_looped), GetRemappedSequence(seq->GetSeqIndex()));
 
 
 
+	seq->OnEvent(this, TAnimEventCondition::Enter);
+	m_owner->pState->SeqCollision_ClearDisable();
+	seq->RunFrameEvent(skipTicks, this, slot);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 void scripting::TScriptCharacter::OverrideSequence(short original, short override) // FUNCTION: SHH 0x1119b990
 {

@@ -429,7 +429,7 @@ struct TSequence
 	scripting::TSequence* GetNext() { return m_next; }
 	int GetBoneGroup();
 	int GetSlot();
-	void SetSlot(int slot);
+	void SetSlot(int slot) { m_slot = slot; }
 	const TArray<TString>& GetScriptBinds() { return m_ScriptBinds; }
 	bool IsExcluded() const { return m_bExcluded; }
 	void Validate();
