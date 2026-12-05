@@ -39,8 +39,8 @@ struct TBlurJitter
 	bool IsManagingMesh(TGMMesh* pTGMMesh);
 	bool IsRunning();
 	void Tick(float fElapsed);
-	const TOnOffCycle& BlurOnOff();
-	void BlurOnOff(const TOnOffCycle& val);
+	const TOnOffCycle& BlurOnOff() { return m_BlurOnOff; }
+	void BlurOnOff(const TOnOffCycle& val) { m_BlurOnOff = val; }
 	bool UseWeaponGlow() const;
 	void UseWeaponGlow(bool);
 private:

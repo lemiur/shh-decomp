@@ -77,38 +77,38 @@ void IInvestigationFocusState::SendAllTriggers() // FUNCTION: SHH 0x10e74950
 
 
 
+void IInvestigationFocusState::HighlightAdditionalObjects(float elapsed, const TRGB& color) // STUB: SHH 0x10e74990 // retail keeps the At(i) result in a temp before IsRunning (one extra slot); no plain spelling found
+{
+	if (m_dBlurJitters.Length() != m_dAdditionalHighlightObjects.Length())
+
+		for (int i = 0; i < m_dAdditionalHighlightObjects.Length(); ++i)
+
+			m_dBlurJitters.Add(TBlurJitter());
 
 
 
+	for (int i = 0; i < m_dAdditionalHighlightObjects.Length(); ++i)
+	{
+		TGMMesh* pMesh = m_dAdditionalHighlightObjects.At(i)->Mesh();
+		if (pMesh)
+		{
 
+			if (!m_dBlurJitters.At(i).IsRunning())
+			{
+				m_dBlurJitters.At(i).Start(pMesh);
+				m_dBlurJitters.At(i).AxisDepth(0.26f);
+				if (i > 0)
+				{
+					TOnOffCycle onOffCycle = m_dBlurJitters.At(0).BlurOnOff();
+					m_dBlurJitters.At(i).BlurOnOff(onOffCycle);
+				}
+			}
 
+			m_dBlurJitters.At(i).Tick(elapsed);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void IInvestigationFocusState::Display_InvitationTID() // FUNCTION: SHH 0x10e74c00
 {
