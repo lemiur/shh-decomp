@@ -23,7 +23,7 @@
 // FUNCTION: SHH 0x107b96c0 ?Expand@?$TArray@PAUTMatrix4@@@@AAEXH@Z
 // FUNCTION: SHH 0x107b9760 ?SetAllocLength@?$TArray@PAUTMatrix4@@@@QAEXH@Z
 // FUNCTION: SHH 0x107b9910 ?Allocate@?$TArray@PAUTMatrix4@@@@CAPAPAUTMatrix4@@H@Z
-
+#include <StdGlobalParams.h>
 template TArray<TMatrix4*>::TArray();
 template TArray<TMatrix4*>::~TArray();
 template void TArray<TMatrix4*>::OnHeapSwitch();
@@ -165,9 +165,13 @@ void IFXGroup::SetMatrixSeries(TMatrix4* pMatrixList, int numMatrices) // FUNCTI
 	m_GroupInstance.SetMatrixSeries(pMatrixList, numMatrices);
 }
 
-void IFXGroup::RenderSetup(const TGTickParams& params) // STUB: SHH 0x107b4f40 // The engine render options used by the particle group are unresolved.
+void IFXGroup::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x107b4f40
 {
-	// TODO: reconstruct body
+	bool bDrawBoundSphere = IStandard->base.pIF->pDynamicParams->conRenderOptions.particleBoundSphere;
+	bool bRenderParticleAxis = IStandard->base.pIF->pDynamicParams->conRenderOptions.particleAxis;
+	float fParticleAxisSize = IStandard->base.pIF->pDynamicParams->particleAxisSize;
+	const TMatrix4& tmCamera = TGO::GetCamera()->Mtx_GetWorld();
+	m_GroupInstance.RenderSetup(bDrawBoundSphere, tmCamera, Mtx_GetWorld(), bRenderParticleAxis, fParticleAxisSize);
 }
 
 bool IFXGroup::SetupMatrixSeries() // FUNCTION: SHH 0x107b4fd0
@@ -223,10 +227,17 @@ void IFXGroup::SlayEd_Init() // FUNCTION: SHH 0x107b5490 // The editor resource 
 	}
 }
 
-int IFXGroup::SlayEd_Tick(float fElapsed) // STUB: SHH 0x107b5520 // Editor transform and inactivity handling are incomplete.
+int IFXGroup::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x107b5520
 {
-	// TODO: reconstruct body
-	return 0;
+	IInstance::SlayEd_Tick(fElapsed);
+	// The original keeps the tick result and returns a constant.
+	int nTickResult = m_GroupInstance.DoTick(fElapsed, Mtx_GetWorld(), m_tmLastPosition.rl - Mtx_GetWorld().rl, m_vMovementNorm, IsPositionDirty());
+	bool bActive = false;
+	if (m_GroupInstance.GetGroupTemplate().IsPtrValid())
+		bActive = IsActive();
+	if (!bActive && !Ghosted())
+		Ghost();
+	return 2;
 }
 
 void IFXGroup::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x107b5630 // The editor render-data construction is incomplete.
@@ -799,10 +810,28 @@ void IFXGroup::Attach_Bone(int nObjectID, short nBoneIndex, bool bBoneOrientatio
 	m_bBoneOrientation = bBoneOrientation;
 }
 
-TGMAttachment* IFXGroup::Attachment() const // STUB: SHH 0x107b6e80 // The file-static cache written after mesh validation is unresolved.
+static IObject* g_pLastAttached;
+
+TGMAttachment* IFXGroup::Attachment() const // FUNCTION: SHH 0x107b6e80
 {
-	// TODO: reconstruct body
-	return 0;
+	if (!m_attachmentObjectId)
+		return 0;
+
+	IObject* pObject = TGO::GetObject(m_attachmentObjectId, false);
+	if (!pObject)
+	{
+		m_attachmentObjectId = 0;
+		return 0;
+	}
+
+	if (pObject->Mesh() != m_pAttachmentSafetyMesh)
+	{
+		m_attachmentObjectId = 0;
+		return 0;
+	}
+
+	g_pLastAttached = pObject;
+	return m_pInternalAttachmentPtr;
 }
 
 void IFXGroup::Attach_Attachment(int nObjectID, const TIDString& strAttachmentName) // STUB: SHH 0x107b6f10 // Attachment-point lookup and assertion source position are unresolved.
