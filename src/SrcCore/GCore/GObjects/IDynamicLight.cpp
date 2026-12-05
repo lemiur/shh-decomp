@@ -23,7 +23,7 @@ IDynamicLight::IDynamicLight() // FUNCTION: SHH 0x102951e0
 	managerFlags |= MANAGERFLAG_UNK80;
 }
 
-void IDynamicLight::Prop_Serialize() // STUB: SHH 0x10295340
+void IDynamicLight::Prop_Serialize() // FUNCTION: SHH 0x10295340
 {
 	IObject::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddClr("Color", m_color, 0);
@@ -58,6 +58,39 @@ bool IDynamicLight::Init() { // FUNCTION: SHH 0x10295500
 	return true;
 }
 
+#include "TInstRenderData.h"
+#include "GWatchState.h"
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "StdDynArray.hpp"
+
+void IDynamicLight::InitInLevel() // FUNCTION: SHH 0x10295640
+{
+	IObject::InitInLevel();
+
+	if (m_attachTo)
+	{
+		if (!m_attachmentName.IsEmpty())
+		{
+			if (TGObjectBind::HasAttachment(m_attachTo->GetID(), m_attachmentName))
+			{
+				m_binding = TGObjectBind(m_attachTo->GetID(), m_attachmentName);
+			}
+			else if (TGObjectBind::HasBone(m_attachTo->GetID(), m_attachmentName))
+			{
+				m_binding = TGObjectBind(m_attachTo->GetID(), m_attachmentName, m_attachmentOffset);
+			}
+			else
+			{
+				m_binding = TGObjectBind(m_attachTo->GetID(), m_attachmentOffset);
+			}
+		}
+		else
+		{
+			m_binding = TGObjectBind(m_attachTo->GetID(), m_attachmentOffset);
+		}
+	}
+}
+
 void IDynamicLight::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10295910
 {
 	m_light->AddToRenderList(TRndScene::GetDefaultWorldListID());
@@ -73,6 +106,35 @@ void IDynamicLight::UnTrigger() // FUNCTION: SHH 0x10295970
 {
 	IObject::UnTrigger();
 	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+}
+
+void IDynamicLight::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& renderList) // FUNCTION: SHH 0x102959a0
+{
+	renderList.Add(new TInstRenderDataSprite("Light", 32.0f));
+}
+
+bool IDynamicLight::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x10295ab0
+{
+	IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
+	switch (mode)
+	{
+	case 0:
+	case 8:
+		{
+			worldOrigin = Mtx_GetWorld().GetTranslation();
+			TWatchText text;
+			text.color = TColor(255, 0, 0, 255);
+			text.string = TString("Intensity: %f", m_intensity);
+			dList.Add(text);
+			text.string = TString("Attenuation: %s", s_attenuationTypes[m_attenuationType]);
+			dList.Add(text);
+			text.string = TString("Color: R=%.2f G=%.2f B=%.2f", m_color.r, m_color.g, m_color.b);
+			dList.Add(text);
+			TRnd3DPrim::Sphere(worldOrigin, 10.0f, TRGBA(1.0f, 1.0f, 1.0f, 1.0f), 8, 8, true, true, -1);
+		}
+		break;
+	}
+	return true;
 }
 
 INSTANCE_IMPLEMENT(IOmniLight, IDynamicLight) // FUNCTION: SHH 0x10295cf0 // FUNCTION: SHH 0x10295d00 // FUNCTION: SHH 0x10295d10 // FUNCTION: SHH 0x10295d20 // FUNCTION: SHH 0x10295d30
@@ -129,6 +191,15 @@ TRndLight* IOmniLight::CreateLight() // FUNCTION: SHH 0x10295fa0
 	return m_light = new TRndPixelLight();
 }
 
+void IOmniLight::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& renderList) // FUNCTION: SHH 0x10296030
+{
+	IDynamicLight::SlayEd_QueryDrawInfo(renderList);
+	TInstRenderDataSphere* pSphere = new TInstRenderDataSphere(TVector(0.0f, 0.0f, 0.0f), m_range);
+	pSphere->m_rgbColor = m_color;
+	pSphere->m_nFilter = RENDER_BOUND;
+	renderList.Add(pSphere);
+}
+
 INSTANCE_IMPLEMENT(IProjectorLight, IDynamicLight) // FUNCTION: SHH 0x102961a0 // FUNCTION: SHH 0x102961b0 // FUNCTION: SHH 0x102961c0 // FUNCTION: SHH 0x102961d0 // FUNCTION: SHH 0x102961e0
 
 IProjectorLight::IProjectorLight() // FUNCTION: SHH 0x10296220
@@ -169,6 +240,33 @@ void IProjectorLight::PreCache() // STUB: SHH 0x102964f0
 	}
 }
 
+bool IProjectorLight::Init() // STUB: SHH 0x102965b0
+{
+	if (!IDynamicLight::Init())
+		return false;
+
+	if (!m_texturePath.IsEmpty())
+	{
+		m_texturePath.Path_StripExt();
+		TFileName filename(m_texturePath, LOWERCASE);
+		m_resTexture.m_pResBase = IStandard->base.pIF->Res()->GetResource(TIDString(filename.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE);
+		IStandard->base.pIF->Res()->Lock(m_resTexture.m_pResBase, 0);
+		if (!m_resTexture.IsPtrValid())
+		{
+			Warning(WARNING_FXArt, TString("Could not load spotlight texture '%s'", *m_texturePath));
+		}
+		else
+		{
+			m_light->SetTexture(m_resTexture);
+		}
+	}
+
+	m_light->SetNearClip(m_nearClip);
+	m_light->SetFarClip(m_farClip);
+	m_light->SetFOV(static_cast<float>(m_fov * 3.14159265358979323846f / 180.0));
+	return true;
+}
+
 void IProjectorLight::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x102968d0
 {
 	TMatrix4 lightMatrix(Mtx_GetWorld());
@@ -192,6 +290,58 @@ void IProjectorLight::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0
 TRndLight* IProjectorLight::CreateLight() // FUNCTION: SHH 0x10296970
 {
 	return m_light = new TRndProjectorLight(RND_LIGHT_SPOT, m_attenuationType, m_castShadowsStatic, m_castShadowsDynamic, true);
+}
+
+void IProjectorLight::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& renderList) // FUNCTION: SHH 0x10296a20
+{
+	IDynamicLight::SlayEd_QueryDrawInfo(renderList);
+	renderList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
+}
+
+bool IProjectorLight::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x10296b10
+{
+	IDynamicLight::GetDebugWatchInfo(dList, mode, worldOrigin);
+	switch (mode)
+	{
+	case 0:
+	case 8:
+		{
+			worldOrigin = Mtx_GetWorld().GetTranslation();
+			TWatchText text;
+			text.color = TColor(255, 0, 0, 255);
+			if (m_castShadowsStatic)
+			{
+				text.string = TString("Static Shadows: TRUE");
+				dList.Add(text);
+			}
+			else
+			{
+				text.string = TString("Static Shadows: FALSE");
+				dList.Add(text);
+			}
+			if (m_castShadowsDynamic)
+			{
+				text.string = TString("Dynamic Shadows: TRUE");
+				dList.Add(text);
+			}
+			else
+			{
+				text.string = TString("Dynamic Shadows: FALSE");
+				dList.Add(text);
+			}
+			text.string = TString("Near Clip Distance: %.2f", m_nearClip);
+			dList.Add(text);
+			text.string = TString("Far Clip Distance: %.2f", m_farClip);
+			dList.Add(text);
+			if (m_texturePath.Length())
+			{
+				text.string = TString("Custom Texture: %s", m_texturePath);
+				dList.Add(text);
+			}
+		}
+		break;
+	}
+	return true;
 }
 
 // FUNCTION: SHH 0x10297510 ?GetTypeInfo@IDynamicLight@@UBE?AUTTypeInfoPrim@@XZ
@@ -235,3 +385,4 @@ template IInstance* TScriptDefTemplate<IProjectorLight>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<IProjectorLight>::GetTypeInfo();
 // FUNCTION: SHH 0x10298780 ?CreateDefaultInstance@?$TScriptDefTemplate@UIProjectorLight@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IProjectorLight>::CreateDefaultInstance();
+// STUB: SHH 0x10297db0 ?SetTexture@TRndProjectorLight@@QAEXU?$TResource@UTRndTexture@@@@@Z
