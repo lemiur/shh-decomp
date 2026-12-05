@@ -165,7 +165,7 @@ struct TCinePositionList : public TCineInterpolatedEventList
 	virtual void ApplyEvent(TCine_Event* pEvent);
 	virtual void RemoveEvent(TCine_Event* pEvent, bool bDelete);
 	virtual void Transform(TMatrix4x4& tm);
-	bool CanSkip() const;
+	bool CanSkip() const { return m_canSkip; }
 	static bool IsValidPositionType(int nType) { return nType == 1001; }
 	virtual bool IsValidType(int nType) { return IsValidPositionType(nType); }
 	virtual const char* GetName() { return "Position"; }

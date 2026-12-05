@@ -1383,6 +1383,54 @@ TCinematic::TCinematic() // STUB: SHH 0x107a5a00 // The inlining decisions for t
 
 
 
+TCinematic::~TCinematic() // STUB: SHH 0x107a6f10
+{
+	int i = m_aCineListList.Length();
+	while (i--)
+	{
+		TCineList* pList = m_aCineListList.At(i);
+		TCineList::TEventIterator iEvent = pList->Begin();
+		while (iEvent != pList->End())
+		{
+			TCine_Event* pEvent = *iEvent;
+			if (!Mem_DataIsInGlobalHeap(pEvent))
+			{
+				iEvent = pList->Remove(iEvent);
+				delete pEvent;
+			}
+			else
+				++iEvent;
+		}
+		if (!Mem_DataIsInGlobalHeap(pList) && !IsStatic(pList))
+		{
+			delete pList;
+			m_aCineListList.Remove(i);
+		}
+	}
+}
+
+void TCinematic::Copy(const TCinematic& aCinematic) // FUNCTION: SHH 0x107a7930
+{
+	m_isLocalIdentity = false;
+	m_noScalePresent = false;
+	m_firstEventTime = aCinematic.m_firstEventTime;
+	m_lastEventTime = aCinematic.m_lastEventTime;
+	m_nSingleEventCount = aCinematic.m_nSingleEventCount;
+	m_strName = aCinematic.m_strName;
+	m_vPivot = aCinematic.m_vPivot;
+	m_bLoop = aCinematic.m_bLoop;
+	m_bInvertRotations = aCinematic.m_bInvertRotations;
+	for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
+		m_aCineListList[i]->RemoveAllEvents();
+	for (int i = 0, nCount = aCinematic.m_aCineListList.Length(); i < nCount; ++i)
+	{
+		TCineList* pList = aCinematic.m_aCineListList.At(i);
+		for (TCineList::TEventIterator iEvent = pList->Begin(); iEvent != pList->End(); ++iEvent)
+			AddEvent((*iEvent)->Duplicate(), true, false);
+	}
+	UpdateLargestSingleEventCount();
+}
+
 bool TCinematic::IsStatic(TCineList* pList) // FUNCTION: SHH 0x107a7ae0
 {
 	if (pList == &m_aCinePositionList ||
@@ -1417,6 +1465,70 @@ bool TCinematic::IsStatic(TCineList* pList) // FUNCTION: SHH 0x107a7ae0
 void TCinematic::InitInLevel() // FUNCTION: SHH 0x107a7c50
 {
 	m_aCinePositionList.InitInLevel();
+}
+
+void TCinematic::Serialize(TArchive& aArchive) // STUB: SHH 0x107a7c70
+{
+	aArchive << m_strName;
+	aArchive << m_vPivot;
+	aArchive << m_bLoop;
+	if (m_strName.Length() == 0)
+	{
+		m_strName = TString("Default", this);
+		Warning(WARNING_LevelDesign, TString("ERROR: Cinematic sequence has no name: naming it %s.", m_strName.GetBufPtr()));
+	}
+	if (aArchive.version < 0x5200e)
+	{
+		if (aArchive.IsReading())
+		{
+			TDList<TCine_Event*> aAllList;
+			int nCount = 0;
+			aArchive << nCount;
+			for (int i = 0; i < nCount; ++i)
+			{
+				TString strName;
+				aArchive << strName;
+				TDList<TCine_Event*> aList;
+				aList.Serialize(aArchive);
+				aAllList.Insert(aAllList.End(), aList);
+			}
+			for (TCineList::TEventIterator iEvent = aAllList.Begin(); iEvent != aAllList.End(); ++iEvent)
+				AddEvent(*iEvent, true, false);
+			EnableLooping(m_bLoop);
+		}
+		else
+		{
+			ASSERT(false);
+		}
+	}
+	else
+	{
+		if (aArchive.IsReading())
+		{
+			m_aCinePositionList.EnableSplineReset(false);
+			int nCount = 0;
+			aArchive << nCount;
+			for (int i = 0; i < nCount; ++i)
+			{
+				TCine_Event* pEvent = 0;
+				aArchive << pEvent;
+				AddEvent(pEvent, true, false);
+			}
+			m_aCinePositionList.EnableSplineReset(true);
+			EnableLooping(m_bLoop);
+		}
+		else
+		{
+			int nCount = GetEventCount();
+			aArchive << nCount;
+			for (TCinematic::iterator iEvent = begin(); iEvent != end(); ++iEvent)
+			{
+				for (int i = 0, nEventCount = iEvent.Length(); i < nEventCount; ++i)
+					aArchive << iEvent.At(i);
+			}
+		}
+	}
+	UpdateLargestSingleEventCount();
 }
 
 
@@ -2653,6 +2765,32 @@ TMatrix4 TCinematic::Mtx_GetLocal(float fTime) // FUNCTION: SHH 0x107aab00
 // FUNCTION: SHH 0x107ae610 ?IsValidType@TCineFadeList@@UAE_NH@Z
 // FUNCTION: SHH 0x107ae630 ?GetName@TCineFadeList@@UAEPBDXZ
 // FUNCTION: SHH 0x107ae650 ??_GTCineFadeList@@UAEPAXI@Z
+TMatrix4 TCinematic::Mtx_GetKeyframeRelative(float fTime) // STUB: SHH 0x107aaba0
+{
+	TMatrix4 tmReturn(true);
+	tmReturn.rl = -(m_vPivot + m_pCineEventData->m_tmInitial.rl);
+	TVector vRotation = GetLocalRotation(fTime);
+	if (vRotation.IsNonZero())
+	{
+		if (vRotation.x != 0.0)
+			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.rx.Normal(), vRotation.x * 0.017453292f);
+		if (vRotation.y != 0.0)
+			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.ry.Normal(), vRotation.y * 0.017453292f);
+		if (vRotation.z != 0.0)
+			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.rz.Normal(), vRotation.z * 0.017453292f);
+	}
+	vRotation = GetRotation(fTime);
+	if (vRotation.IsNonZero())
+		ApplyRotationAnglesToMatrix(tmReturn, vRotation);
+	if (m_aCinePositionList.CanSkip())
+		tmReturn.rl += m_vPivot + m_pCineEventData->m_tmInitial.rl;
+	else
+		tmReturn.rl += m_vPivot + m_pCineEventData->m_tmInitial.rl + GetPosition(fTime);
+	if (GetOwner()->Hier_GetParent())
+		tmReturn *= GetParentMatrix(fTime);
+	return tmReturn;
+}
+
 TVector TCinematic::GetAnimationPivot(float fTime) // FUNCTION: SHH 0x107ab130
 {
 	return GetParentMatrix(fTime) * (m_pCineEventData->m_tmInitial.rl + m_vPivot + GetPosition(fTime));
@@ -2696,8 +2834,8 @@ TVector TCinematic::GetAnimationPivot(float fTime) // FUNCTION: SHH 0x107ab130
 // FUNCTION: SHH 0x107af040 ??_GTCineScrollingTextureAlphaRotationList@@UAEPAXI@Z
 // FUNCTION: SHH 0x107af080 ??_GTCineScrollingTextureAlphaScaleList@@UAEPAXI@Z
 // STUB: SHH 0x107af0c0 ??4TCinePositionList@@QAEAAU0@ABU0@@Z // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
-// STUB: SHH 0x107af1e0 ??Eiterator@TCinematic@@QAE?AU01@XZ // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
-// STUB: SHH 0x107af280 ??1iterator@TCinematic@@UAE@XZ // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
+// FUNCTION: SHH 0x107af1e0 ??Eiterator@TCinematic@@QAE?AU01@XZ
+// FUNCTION: SHH 0x107af280 ??1iterator@TCinematic@@UAE@XZ
 void TCinematic::OnPropChanged() // FUNCTION: SHH 0x107ab3c0
 {
 	for (int ii = 0, iTotal = m_aCineListList.Length(); ii < iTotal; ++ii)
@@ -2765,26 +2903,20 @@ template TArray<T_Keyframe*>& TArray<T_Keyframe*>::operator=(TArray<T_Keyframe*>
 
 
 // STUB: SHH 0x107a64a0 ??0TCinematic@@QAE@ABU0@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a6f10 ??1TCinematic@@UAE@XZ // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
 // STUB: SHH 0x107a73e0 ??4TCinematic@@UAEAAU0@ABU0@@Z // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
-// STUB: SHH 0x107a7930 ?Copy@TCinematic@@UAEXABU1@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-
-// STUB: SHH 0x107a7c70 ?Serialize@TCinematic@@UAEXAAUTArchive@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 
 
 
 
 // STUB: SHH 0x107a8bd0 ?UpdateLargestSingleEventCount@TCinematic@@QAEXXZ // Needs the original event traversal, interpolation, or timeline state updates.
 
-// STUB: SHH 0x107aaba0 ?Mtx_GetKeyframeRelative@TCinematic@@UAE?AUTMatrix4@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
-
 // STUB: SHH 0x107ad900 ??DTMatrix4x4@@QBE?AUTVector@@ABU1@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // FUNCTION: SHH 0x107aec00 ??_ETCinematic@@UAEPAXI@Z
 // STUB: SHH 0x107af160 ??4TSpline@@QAEAAU0@ABU0@@Z // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
 // FUNCTION: SHH 0x107af2a0 ??0TCineEventData@@QAE@ABU0@@Z
 
-// STUB: SHH 0x107af3b0 ?ApplyRotationToMatrix@@YAXAAUTMatrix4@@ABUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107af7c0 ?ApplyRotationAnglesToMatrix@@YAXAAUTMatrix4@@ABUTVector@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// FUNCTION: SHH 0x107af3b0 ?ApplyRotationToMatrix@@YAXAAUTMatrix4@@ABUTVector@@M@Z
+// FUNCTION: SHH 0x107af7c0 ?ApplyRotationAnglesToMatrix@@YAXAAUTMatrix4@@ABUTVector@@@Z
 // STUB: SHH 0x107b0680 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@00@Z // Needs the original template body or its instantiating caller.
 
 bool TCinematic::IsTransformationApplicable() // FUNCTION: SHH 0x107ab210
