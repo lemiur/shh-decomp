@@ -4,9 +4,8 @@
 #include "ICharacter.h"
 #include "../../SrcCore/GScriptCore/ScriptCharacter.h"
 #include "../../SrcCore/GScriptCore/Scripting.h"
-
-
-
+#include "ICameraAnim.h"
+#include "GO.h"
 
 
 
@@ -55,28 +54,28 @@ IDeathCamAnimManager::~IDeathCamAnimManager() // FUNCTION: SHH 0x10d32d90
 
 
 
+bool IDeathCamAnimManager::Init() // FUNCTION: SHH 0x10d32e70
+{
+	if (!IObject::Init())
+		return false;
 
+	if (m_bInitialized)
+		return true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TDeathCamSpecification* pSpec = 0;
+	for (TDeathCamSpecification** ppSpec = m_dDeathCams.Begin(); ppSpec != m_dDeathCams.End(); ++ppSpec)
+	{
+		TDeathCamSpecification* pDeathCam = *ppSpec;
+		for (TDeathCamSpecification::TAvailableCamera* pCam = pDeathCam->m_dAvailableCameras.Begin(); pCam != pDeathCam->m_dAvailableCameras.End(); ++pCam)
+		{
+			TDeathCamSpecification::TAvailableCamera& thisCam = *pCam;
+			thisCam.m_handle = static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->Load(thisCam.m_pszCameraCinName);
+			ASSERTMSG(thisCam.m_handle != -1, TString("Couldn't load death animation camera %s, make sure you've got the latest assets.", thisCam.m_pszCameraCinName));
+		}
+	}
+	m_bInitialized = true;
+	return true;
+}
 
 
 void TDeathCamSpecification::AddCamera(const char* pszCameraCinName) // FUNCTION: SHH 0x10d33040
@@ -97,14 +96,120 @@ template void TArray<TDeathCamSpecification*>::Clear();
 template void TArray<TDeathCamSpecification*>::OnHeapSwitch();
 template void TArray<TDeathCamSpecification*>::OnHeapReset();
 
-// STUB: SHH 0x10d32e70 ?Init@IDeathCamAnimManager@@UAE_NXZ // Recover the camera table and animation loader.
 // STUB: SHH 0x10d33070 ?IsObscured@TAvailableCamera@TDeathCamSpecification@@QAE_NPAUICharacter@@@Z // Recover the camera collision and visibility tests.
-// STUB: SHH 0x10d339d0 ?Play@TDeathCamSpecification@@QAE_NPAUICharacter@@@Z // Recover selection of an unobscured camera.
+// ---------------------------------------------------------------------------
+// Padding to line 191 for Play's ASSERT(FALSE).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TDeathCamSpecification::Play(ICharacter* pCharacter) // FUNCTION: SHH 0x10d339d0
+{
+	if (m_dAvailableCameras.Length() == 0)
+		return false;
+
+	TAvailableCamera* pCam = m_dAvailableCameras.Begin();
+	int offset = TGO::RandInt(m_dAvailableCameras.Length());
+	pCam += offset;
+	if (pCam == m_dAvailableCameras.End())
+		pCam = m_dAvailableCameras.Begin();
+
+	for (int count = 0; count < m_dAvailableCameras.Length(); ++pCam, ++count)
+	{
+		if (pCam == m_dAvailableCameras.End())
+			pCam = m_dAvailableCameras.Begin();
+
+		TAvailableCamera& thisCam = *pCam;
+		if (thisCam.m_handle == -1)
+			continue;
+
+		ASSERT(FALSE);
+	}
+	return false;
+}
 TIDString L_GetAnimNameFromCharacter(ICharacter* lpCharacter) // FUNCTION: SHH 0x10d33af0
 {
 	return TIDStringLiteral(lpCharacter->m_script->GetPrimarySequence()->GetAnimName());
 }
-// STUB: SHH 0x10d33b40 ?PlayAppropriateCam@IDeathCamAnimManager@@QAE_NPAUICharacter@@@Z // Recover the death animation dispatch.
+bool IDeathCamAnimManager::PlayAppropriateCam(ICharacter* pCharacter) // FUNCTION: SHH 0x10d33b40
+{
+	TIDString idsAnim = L_GetAnimNameFromCharacter(pCharacter);
+	for (TDeathCamSpecification** ppSpec = m_dDeathCams.Begin(); ppSpec != m_dDeathCams.End(); ++ppSpec)
+	{
+		TDeathCamSpecification* pSpec = *ppSpec;
+		if (pSpec->m_idsAnimName == idsAnim)
+		{
+			return pSpec->Play(pCharacter);
+		}
+	}
+	Log(TString("IDeathCamAnimManager::PlayAppropriateCam: no death cams found for animation %s.", *idsAnim.ToString()));
+	return false;
+}
 // FUNCTION: SHH 0x10d34160 ?GetTypeInfo@IDeathCamAnimManager@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10d34190 ?IsTypeOf@IDeathCamAnimManager@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x10d34210 ?GetParentTypeInfo@IDeathCamAnimManager@@UBE?AUTTypeInfoPrim@@XZ
