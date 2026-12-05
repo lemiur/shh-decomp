@@ -266,7 +266,7 @@ private:
 
 	static void SetSourceShadowmap(TRndTexture* pShadowmap, TRectangle* pSrcArea, TRectangle* pDstArea); // rndmaterial.h:260
 	static TRndTexture* GetSourceShadowmap(TRectangle*&, TRectangle*&);
-	static void SetupFogConstants(const unsigned int fogCoeffReg, const unsigned int fogColReg, TRndFinalBlendType finalBlendType); // rndmaterial.cpp:1627
+public:	static void SetupFogConstants(const unsigned int fogCoeffReg, const unsigned int fogColReg, TRndFinalBlendType finalBlendType); // rndmaterial.cpp:1627
 public:
 	void* LoadParameterBlockFromArchive(TArchive& archive); // rndmaterial.cpp:608
 public:
