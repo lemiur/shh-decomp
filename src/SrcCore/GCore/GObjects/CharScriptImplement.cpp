@@ -18,8 +18,8 @@ struct TCapsuleRef;
 #include "../../GMesh/GMMeshSpec.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
-
-
+#include "StdAssert.h"
+TCharScriptData* TCharScriptData::pScriptDataList = 0; // GLOBAL: SHH 0x11a9d1c8
 
 
 
@@ -757,6 +757,77 @@ void TCharScriptData::ConvertCharToCtrl(const TVector& charSpace, TVector& ctrlS
 	ConvertCharToGlob(charSpace, globSpace);
 	ConvertGlobToCtrl(globSpace, ctrlSpace);
 }
+
+TCharScriptData::TCharScriptData(ICharacter* pCharacter) // FUNCTION: SHH 0x1058b2c0
+	: m_bUsingCharacterRelativeControls(true)
+{
+	lCommandLockCount = 0;
+	flags = 24;
+	this->pCharacter = pCharacter;
+	pMatrix = &pCharacter->Mtx_GetWorld();
+	pState = 0;
+	hitWallAngle = 0.0f;
+	pCapsules = 0;
+	pPrev = 0;
+	pNext = pScriptDataList;
+	if (pScriptDataList)
+		pScriptDataList->pPrev = this;
+	pScriptDataList = this;
+	m_bForceStateSwitch = false;
+	m_pTargetFinder = 0;
+	m_pInteractRecord = 0;
+	m_grappleManager = 0;
+	m_pLocalHealthManager = 0;
+	m_pGroupMeshRender = 0;
+	lastHitWallLocation.Set(0.0f, 0.0f, 0.0f);
+	lastHitWallFacing.Set(0.0f, 1.0f, 0.0f);
+	FinishInit();
+}
+
+
+
+
+
+
+
+
+
+
+
+TCharScriptData::~TCharScriptData() // FUNCTION: SHH 0x1058b4b0
+{
+	if (pPrev)
+		pPrev->pNext = pNext;
+	else {
+		ASSERT(pScriptDataList == this);
+		pScriptDataList = pNext;
+	}
+	if (pNext)
+		pNext->pPrev = pPrev;
+	delete m_pTargetHomer;
+	delete m_pTargetFinder;
+	delete m_grappleManager;
+	delete m_pLocalHealthManager;
+	delete m_pGroupMeshRender;
+}
+
+void TCharScriptData::FinishInit() // FUNCTION: SHH 0x1058b770
+{
+	m_pTargetFinder = new TTargetFinder(pCharacter);
+	m_pTargetHomer = new TTargetHomer(pCharacter);
+	m_grappleManager = new TGrappleManager(pCharacter);
+	m_pInteractRecord = 0;
+}
+
+// FUNCTION: SHH 0x1058c670 ??0TCharScript_Physical@@QAE@XZ
+// FUNCTION: SHH 0x1058c780 ??0TCharScript_Navigation@@QAE@XZ
+// FUNCTION: SHH 0x1058c960 ??1TCharScript_Navigation@@UAE@XZ
+// FUNCTION: SHH 0x1058cb20 ??_GTCharScript_Navigation@@UAEPAXI@Z
+// FUNCTION: SHH 0x1058cb70 ??0TCharScript_Interact@@QAE@XZ
+// FUNCTION: SHH 0x1058cc00 ??1TCharScript_Interact@@QAE@XZ
+// FUNCTION: SHH 0x1058cc80 ??_GTCharScriptData@@UAEPAXI@Z
+// FUNCTION: SHH 0x1058ccc0 ??1TCharScript_Physical@@QAE@XZ
+// FUNCTION: SHH 0x1058cce0 ??1TTargetFinder@@QAE@XZ
 
 // FUNCTION: SHH 0x1058f000 ??0?$TArray@PAUTReactionTable@@@@QAE@XZ
 // FUNCTION: SHH 0x1058f080 ??0?$TArray@PAUTAttackTable@@@@QAE@XZ
