@@ -14,12 +14,16 @@ class hkContactPoint;
 struct hkpCharacterObjectInteractionEvent;
 struct hkpCharacterObjectInteractionResult;
 
+enum hkpShapeType {};
+const char* hkGetShapeTypeName(hkpShapeType type);
+
 class hkpShape : public hkReferencedObject
 {
 public:
 	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE);
 	unsigned long m_userData; /* +0x008 */
 	unsigned int m_type; /* +0x00c */
+	hkpShapeType getType() const { return static_cast<hkpShapeType>(m_type); }
 };
 
 class hkpTransformShape : public hkpShape

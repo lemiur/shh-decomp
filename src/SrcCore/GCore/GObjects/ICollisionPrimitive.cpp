@@ -6,9 +6,10 @@
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
 #include "StdArchive.h"
 #include "StdMathMatrix.h"
-
-
-
+#include "../../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
+#include "../../GHavokPhysics/HavokRigidBody.h"
+#include "../../GHavokPhysics/HavokCharacterProxyApi.h"
+#include "GO.h"
 
 
 
@@ -92,8 +93,13 @@ void ICollisionPrimitive::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) 
 
 
 
+void ICollisionPrimitive::Prop_Serialize() // FUNCTION: SHH 0x102803a0
+{
+	IObject::Prop_Serialize();
 
+	TScriptDef* pSD = GetClassScriptDef();
 
+	pSD->Prop_AddBool("Is Invulnerable", m_Invulnerable, 0)->SetHelpText("If TRUE it will not take any damage");
 
 
 
@@ -123,11 +129,20 @@ void ICollisionPrimitive::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) 
 
 
 
+	TArray<const char*> BoundsType;
+	BoundsType.Add("Sphere");
+	BoundsType.Add("Cylinder");
+	BoundsType.Add("Box");
 
+	pSD->Prop_AddDrp("Primitive", reinterpret_cast<unsigned int&>(m_BoundType), 0, BoundsType)->nSlayEdPropType = 2;
 
 
 
 
+	pSD->Prop_AddFlt("Radius", m_BoundRadius, 0, -1e38f, 1e38f)->nSlayEdPropType = 2;
+	pSD->Prop_AddFlt("Width", m_BoundDepth, 0, -1e38f, 1e38f)->nSlayEdPropType = 2; // R36: retail binds Width to m_BoundDepth and Depth to m_BoundWidth.
+	pSD->Prop_AddFlt("Height", m_BoundHeight, 0, -1e38f, 1e38f)->nSlayEdPropType = 2;
+	pSD->Prop_AddFlt("Depth", m_BoundWidth, 0, -1e38f, 1e38f)->nSlayEdPropType = 2;
 
 
 
@@ -145,28 +160,18 @@ void ICollisionPrimitive::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pSD->Prop_AddDrpStr("Collision Filter Name", m_MyClassName, 0, g_CollisionFilterMapName, PHYSICS_CLASS_MAX)->SetHelpText("Refer to the wiki page http://wiki/index.php/CollisionFilters for info.");
+	if (TGO::RunningEditor())
+	{
+		TSurfaceEdgePropertyManager* pSurfaceManager = TSurfaceEdgePropertyManager::GetToolInstance();
+		pSD->Prop_AddDrpStr("Collision Material Name", m_SurfaceMaterialName, 0, pSurfaceManager->unk54);
+	}
+	else
+		pSD->Prop_AddStr("Collision Material Name", m_SurfaceMaterialName, 0);
+	pSD->Prop_AddInstPtr("Trigger When Hit", m_pTriggerWhenHit, 0);
+	pSD->Prop_AddInstPtr("Trigger When Take Damage", m_pTriggerWhenTakeDamage, 0);
+	pSD->Prop_AddInstPtr("Trigger When Die", m_pTriggerWhenDie, 0);
+}
 
 
 
@@ -370,19 +375,60 @@ void ICollisionPrimitive::Event_TakeDamage(TEventParams_TakeDamage& params) // F
 
 
 
+bool ICollisionPrimitive::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x102816c0
+{
+	IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
 
+	if (GetPhysics())
+	{
+		TArray<physics::TRigidBody*>& dRigidBodyList = GetPhysics()->GetRigidBodies();
 
+		bool PrintDefaultPhysClass = true;
 
+		if (!dRigidBodyList.IsEmpty())
+		{
+			PHYSICS_CLASS ActualPhysClass = (PHYSICS_CLASS)dRigidBodyList[0]->GetActualPhysClass();
+			if (ActualPhysClass != m_MyClass)
+			{
+				dList.Add(TWatchText(TString("Physics Class = %s Actual = %s", GetCollisionFilterMapName(m_MyClass), GetCollisionFilterMapName(ActualPhysClass)), TColor(0xffff0000)));
+				PrintDefaultPhysClass = false;
+			}
+		}
 
+		if (PrintDefaultPhysClass)
+		{
+			dList.Add(TWatchText(TString("Physics Class = %s", GetCollisionFilterMapName(m_MyClass)), TColor(0xffffffff)));
+		}
 
+		dList.Add(TWatchText(TString("Material = %s", m_SurfaceMaterialName.GetBufPtr()), TColor(0xffffffff)));
 
+		if (!dRigidBodyList.IsEmpty())
+		{
+			if (dRigidBodyList[0]->GetRigidBody()->isActive())
+			{
+				TWatchText aText;
+				aText.color.a = 255;
+				aText.color.r = 255;
+				aText.color.g = 85;
+				aText.color.b = 85;
+				aText.string.Set("Collision = Active   Shape = %s", hkGetShapeTypeName(dRigidBodyList[0]->GetRigidBody()->getCollidable()->getShape()->getType()));
+				dList.Add(aText);
+			}
+			else
+			{
+				TWatchText aText;
+				aText.color.a = 255;
+				aText.color.r = 85;
+				aText.color.g = 255;
+				aText.color.b = 85;
+				aText.string.Set("Collision = Inactive   Shape = %s", hkGetShapeTypeName(dRigidBodyList[0]->GetRigidBody()->getCollidable()->getShape()->getType()));
+				dList.Add(aText);
+			}
+		}
+	}
 
-
-
-
-
-
-
+	return true;
+}
 
 // FUNCTION: SHH 0x10283b80 ?GetTypeInfo@ICollisionPrimitive@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10283bb0 ?IsTypeOf@ICollisionPrimitive@@UBE_NUTTypeInfoPrim@@@Z
