@@ -517,7 +517,9 @@ static char *describe(const Row *r, const FdCode *a, const FdCode *b, const FdDi
             return xsprintf("%s: ours %s, retail %s%s", r->opers.data[0].where, r->opers.data[0].ours,
                             r->opers.data[0].retail, r->opers.len > 1 ? ", ..." : "");
         break;
-    case FD_SAME: return xstrdup(note);
+    case FD_SAME:
+        return xsprintf("the instructions agree; a call or jump goes through another thunk of the same function, or a "
+                        "referent or funclet differs%s%s", *note ? ": " : "", note);
     default: break;
     }
     if (r->cls == T_EMPTY) return xsprintf("a placeholder body: %zu instructions, retail %zu", a->ins.len, b->ins.len);
@@ -753,18 +755,39 @@ static void home_open(void)
 
 // "src\Slayer\Standard\StdDynArray.hpp:633": the file and line of the X360 copy's body, as our file of that name, or
 // the original path when we have none. NULL when neither X360 build has a copy.
-static char *home_of(uint32_t va)
+static bool x360_proc(uint32_t va, pdb_proc *pr)
 {
     if (!x.tried) home_open();
-    pdb_proc pr;
-    memset(&pr, 0, sizeof(pr));
-    bool found = false;
-    for (int k = 0; k < 2 && !found; k++) {
+    memset(pr, 0, sizeof(*pr));
+    for (int k = 0; k < 2; k++) {
         if (!x.b[k].ok) continue;
         const MapSym *xs = map_pair_x360(&x.b[k].map, func_sym(va)->name);
-        found = xs && pdb_proc_at(&x.b[k].pdb, xs->va - x.b[k].map.base, &pr);
+        if (xs && pdb_proc_at(&x.b[k].pdb, xs->va - x.b[k].map.base, pr)) return true;
     }
-    if (!found) return NULL;
+    return false;
+}
+
+// The locals the X360 debug build records for the function (it keeps every local on the stack), or NULL. VC8 orders a
+// frame's slots by these names.
+static char *x360_locals(uint32_t va)
+{
+    pdb_proc pr;
+    if (!func_sym(va) || !x360_proc(va, &pr)) return NULL;
+    char *res = NULL;
+    for (uint32_t i = 0; i < pr.nvars; i++) {
+        if (pr.vars[i].is_param || !pr.vars[i].decl) continue;
+        char *n = res ? xsprintf("%s, %s", res, pr.vars[i].decl) : xstrdup(pr.vars[i].decl);
+        free(res);
+        res = n;
+    }
+    pdb_proc_free(&pr);
+    return res;
+}
+
+static char *home_of(uint32_t va)
+{
+    pdb_proc pr;
+    if (!x360_proc(va, &pr)) return NULL;
     char *res = NULL;
     const char *src = pr.nfiles ? pr.files[0] : pr.source;
     if (src) {
@@ -926,7 +949,7 @@ static void over_inlined(void)
             printf("\n== calls only ours makes (%zu functions called): retail expands the function (inline), or lacks the call.\n"
                    "retail: f i = a COMDAT copy, f = an ordinary function, absent = never out of line (inline everywhere)\n", v.len);
         printf("%5s %5s %-7s %s\n", "funcs", "frame", side ? "ours" : "retail", "function");
-        static const char *const states[] = {"?", "body", "frame", "none", "opt"};
+        static const char *const states[] = {"f", "body", "frame", "none", "opt"}; // f: not COMDAT in retail
         for (size_t i = 0; i < v.len && i < (size_t)g.top; i++) {
             const Group *q = &v.data[i];
             const MapSym *ms = q->va ? func_sym(q->va) : NULL;
@@ -969,6 +992,22 @@ static int cmp_candidate(const void *a, const void *b)
     const Group *x_ = a, *y = b;
     if (x_->total != y->total) return cmp_long_desc(x_->total, y->total);
     return strcmp(x_->key, y->key);
+}
+
+static int cmp_sole(const void *a, const void *b)
+{
+    const Group *x_ = a, *y = b;
+    if (x_->sole != y->sole) return x_->sole > y->sole ? -1 : 1;
+    return cmp_candidate(a, b);
+}
+
+// Functions explained, against the matching callers (in far_) that contradict it.
+static int cmp_weighed(const void *a, const void *b)
+{
+    const Group *x_ = a, *y = b;
+    double wx = x_->total / (1.0 + x_->far_), wy = y->total / (1.0 + y->far_);
+    if (wx != wy) return wx > wy ? -1 : 1;
+    return cmp_candidate(a, b);
 }
 
 static void deltas(bool show)
@@ -1046,7 +1085,12 @@ static void deltas(bool show)
             }
         }
     }
-    if (cand.len) qsort(cand.data, cand.len, sizeof(Group), cmp_candidate);
+    for (size_t i = 0; i < cand.len; i++) {
+        int64_t n = 0;
+        strmap_get(&gok, cand.data[i].key + 1, &n);
+        cand.data[i].far_ = (int)n; // the matching callers
+    }
+    if (cand.len) qsort(cand.data, cand.len, sizeof(Group), cmp_weighed);
     if (show) {
     printf("\n== FRAME functions whose difference one callee's reservation explains (%zu callees)\n"
            "+: retail reserves it and ours does not (declare it inline, or give it the body retail has);\n"
@@ -1091,7 +1135,8 @@ static void operands(void)
     StrMap ix = {0};
     for (size_t i = 0; i < g.rows.len; i++) {
         const Row *r = &g.rows.data[i];
-        if (r->cls == T_MISSING || r->cls == T_EMPTY) continue;
+        // Elsewhere a misaligned body pairs unrelated instructions.
+        if (r->cls != FD_OPERAND && (r->cls == T_MISSING || r->cls == T_EMPTY || r->same * 10 < r->total * 9)) continue;
         StrMap once = {0};
         for (size_t k = 0; k < r->opers.len; k++) {
             const OperDiff *o = &r->opers.data[k];
@@ -1104,7 +1149,8 @@ static void operands(void)
         }
         strmap_free(&once);
     }
-    if (v.len) qsort(v.data, v.len, sizeof(Group), cmp_candidate);
+    for (size_t i = 0; i < v.len; i++) v.data[i].sole = v.data[i].n[FD_OPERAND];
+    if (v.len) qsort(v.data, v.len, sizeof(Group), cmp_sole);
     printf("== operand differences, by what the base register holds (a class, \"X->+0x1c\" for a member's pointee, a global)\n"
            "and the two values (%zu); funcs: functions with it, OPERAND: those it is the only kind of difference in\n"
            "%5s %7s\n", v.len, "funcs", "OPERAND");
@@ -1147,7 +1193,7 @@ static void write_tsv(const char *path)
     FILE *f = fopen(path, "wb");
     if (!f) die("cannot write %s", path);
     fprintf(f, "va\tsize\tunit\tname\tclass\tours_frame\tretail_frame\tsame\ttotal\tdetail\tcause\tretail_only_calls\t"
-               "ours_only_calls\tmissing_inlines\n");
+               "ours_only_calls\tmissing_inlines\tx360_locals\n");
     for (size_t i = 0; i < g.rows.len; i++) {
         const Row *r = &g.rows.data[i];
         fprintf(f, "%08x\t%u\t%s\t%s\t%s\t%d\t%d\t%u\t%u", r->va, r->size, r->u->unit, r->name, class_name(r->cls), r->fo, r->fr,
@@ -1161,6 +1207,9 @@ static void write_tsv(const char *path)
         }
         fputc('\t', f);
         for (size_t k = 0; k < r->undef.len; k++) fprintf(f, "%s%s", k ? " " : "", func_sym(r->undef.data[k])->name);
+        char *locals = r->cls == FD_FRAME || r->cls == FD_SLOTS ? x360_locals(r->va) : NULL;
+        put_field(f, locals);
+        free(locals);
         fputc('\n', f);
     }
     fclose(f);

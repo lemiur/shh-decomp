@@ -78,6 +78,8 @@ uint32_t fd_sym_va(FdObj *f, uint32_t sym);
 void fd_decode_ours(FdObj *f, uint32_t sym, FdCode *out);
 // Decodes retail's function at va.
 void fd_decode_retail(const PeImage *pe, const MapFile *map, uint32_t va, FdCode *out);
+// Decodes bytes that carry no relocations and no map (a check's own code); va is where they would sit.
+void fd_decode_raw(const uint8_t *code, uint32_t size, FdCode *out);
 void fd_code_free(FdCode *c);
 
 // One step of the alignment: an instruction of ours (a) and of retail (b); -1 when the other side has none.

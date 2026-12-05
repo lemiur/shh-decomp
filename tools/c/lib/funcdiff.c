@@ -332,6 +332,13 @@ void fd_decode_retail(const PeImage *pe, const MapFile *map, uint32_t va, FdCode
     decode(&s, pe->data + off, out);
 }
 
+void fd_decode_raw(const uint8_t *code, uint32_t size, FdCode *out)
+{
+    static const PeImage none = {0};
+    Side s = {.pe = &none, .size = size};
+    decode(&s, code, out);
+}
+
 void fd_code_free(FdCode *c) { VEC_FREE(c->ins); }
 
 // ---- values --------------------------------------------------------------------------------------------------------
