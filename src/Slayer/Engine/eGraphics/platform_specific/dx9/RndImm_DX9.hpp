@@ -20,7 +20,9 @@ inline void TRndImmStreamAPI::SetColor(const TColor& col)
 
 }
 
-
-
+inline void TRndImmStreamAPI::SetColor(const TRGBA& col)
+{
+	SetColor(TColor(((unsigned int)(col.a * 255.0f) << 24) | ((unsigned int)(col.r * 255.0f) << 16) | ((unsigned int)(col.g * 255.0f) << 8) | (unsigned int)(col.b * 255.0f)));
+}
 
 #endif
