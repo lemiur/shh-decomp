@@ -13,8 +13,8 @@ struct TRTTI;
 // include: c:\slayer\PC\Slayer
 #include "TInstRenderData.h"
 #include "StdMem_Helper.h"
-
-
+#include "../../SrcCore/GCore/GObjects/AI.h"
+#include "../../SrcCore/GCore/AIGoalMgr.h"
 // GLOBAL: SHH 0x11dedb60
 TArray<const char*> ITriggerAIGoalEnabled::TGoalSwitch::s_dGoalNames;
 INSTANCE_IMPLEMENT(ITriggerAIGoalEnabled, IEntity) // FUNCTION: SHH 0x10e355e0 // FUNCTION: SHH 0x10e355f0 // FUNCTION: SHH 0x10e35600 // FUNCTION: SHH 0x10e35610 // FUNCTION: SHH 0x10e35620
@@ -48,28 +48,28 @@ void ITriggerAIGoalEnabled::Prop_Serialize() // FUNCTION: SHH 0x10e35740
 
 }
 
-void ITriggerAIGoalEnabled::Trigger() // STUB: SHH 0x10e357f0 // Needs the TAIGoalMgr declaration (AddGoal, RemoveGoal) at its PDB home AIGoalMgr.h.
+void ITriggerAIGoalEnabled::Trigger() // STUB: SHH 0x10e357f0 // FRAME +4: m_dGoalSwitches.At(iSwitch) reserves 4 bytes from inline TArray::At in StdDynArray.hpp; all 309 bytes match
 {
-	// statement
+	Parent::Trigger();
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-
+	for (unsigned int iSwitch = 0, nSwitches = m_dGoalSwitches.Length(); iSwitch < nSwitches; ++iSwitch)
+	{
+		TGoalSwitch& goalSwitch = m_dGoalSwitches.At(iSwitch);
+		for (unsigned int iChar = 0, nChars = m_dCharacters.Length(); iChar < nChars; ++iChar)
+		{
+			ICharacter* pChar = m_dCharacters.At(iChar);
+			if (pChar && pChar->GetAI())
+			{
+				TAIGoalMgr* pGoalMgr = pChar->GetAI()->GetGoalMgr();
+				if (goalSwitch.m_bEnable)
+					pGoalMgr->AddGoal(static_cast<EAIGoalType>(goalSwitch.m_eGoalType), 0.0f);
+				else
+					pGoalMgr->RemoveGoal(static_cast<EAIGoalType>(goalSwitch.m_eGoalType));
+			}
+			// Original dereferences pChar->GetAI() outside the null check above.
+			pChar->GetAI()->GetBrain()->Set_SelectAction(true);
+		}
+	}
 }
 
 void ITriggerAIGoalEnabled::SlayEd_Init() // FUNCTION: SHH 0x10e35930

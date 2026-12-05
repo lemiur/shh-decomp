@@ -5,14 +5,14 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "SHV_TFlashlight.h"
-
 #include "SHV_IAlex.h"
+#include "SHV_IType.h"
+#include "SHV_ISepulcher.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
-
-
-
-
-
+#include "../../SrcCore/GCore/GObjects/AI.h"
+#include "../../SrcCore/GCore/GObjects/TargetFinder.h"
+#include "../../SrcCore/GCore/GObjects/CharScriptImplement.h"
+#include "../../SrcCore/GCore/GObjects/ICameraControl.h"
 
 
 
@@ -42,114 +42,112 @@ void char_script_Alex::InitCharacterSpecific() // FUNCTION: SHH 0x10de5990
 	m_pAlex = rtti_cast<IAlex>(m_owner);
 }
 
-
-// STUB: SHH 0x10de59c0 ?IsSwarmInTargetList@char_script_Alex@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de5af0 ?IsAsphyxiaInTargetList@char_script_Alex@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de5be0 ?IsSepulcherInTargetList@char_script_Alex@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de5cd0 ?IsBloodBossInTargetList@char_script_Alex@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10de5dc0 ?IsAmnionInTargetList@char_script_Alex@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool char_script_Alex::IsSwarmInTargetList() // FUNCTION: SHH 0x10de59c0
+{
+	const TArray<unsigned int>& dChar = m_owner->GetAI()->GetWorkingMemory()->GetCachedEnemies(m_owner->GetAI());
+
+	for (int i = 0; i < dChar.Length(); ++i)
+	{
+		IObject* pTarget = TGO::GetObject(dChar[i], false);
+
+		if (pTarget && pTarget->IsTypeOf(ISwarm::GetRTTI()))
+		{
+			TVector diff = pTarget->Mtx_GetPosition() - m_owner->Mtx_GetPosition();
+			if (diff.LengthSquared() < 67600.0)
+				return true;
+		}
+	}
+
+	return false;
+}
+
+bool char_script_Alex::IsAsphyxiaInTargetList() // FUNCTION: SHH 0x10de5af0
+{
+	int numProspects = m_scriptData->m_pTargetFinder->NumProspects(0);
+
+	for (int i = 0; i < numProspects; ++i)
+	{
+		const TGTargetProspect* pProspect = m_scriptData->m_pTargetFinder->GetProspect(0, i);
+
+		if (pProspect)
+		{
+			IObject* pTarget = TGO::GetObject(pProspect->id, false);
+
+			if (pTarget && pTarget->IsTypeOf(IAsphyxia::GetRTTI()))
+			{
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+bool char_script_Alex::IsSepulcherInTargetList() // FUNCTION: SHH 0x10de5be0
+{
+	int numProspects = m_scriptData->m_pTargetFinder->NumProspects(0);
+
+	for (int i = 0; i < numProspects; ++i)
+	{
+		const TGTargetProspect* pProspect = m_scriptData->m_pTargetFinder->GetProspect(0, i);
+
+		if (pProspect)
+		{
+			IObject* pTarget = TGO::GetObject(pProspect->id, false);
+
+			if (pTarget && pTarget->IsTypeOf(ISepulcher::GetRTTI()))
+			{
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+bool char_script_Alex::IsBloodBossInTargetList() // FUNCTION: SHH 0x10de5cd0
+{
+	int numProspects = m_scriptData->m_pTargetFinder->NumProspects(0);
+
+	for (int i = 0; i < numProspects; ++i)
+	{
+		const TGTargetProspect* pProspect = m_scriptData->m_pTargetFinder->GetProspect(0, i);
+
+		if (pProspect)
+		{
+			IObject* pTarget = TGO::GetObject(pProspect->id, false);
+
+			if (pTarget && pTarget->IsTypeOf(IBloodBoss::GetRTTI()))
+			{
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+bool char_script_Alex::IsAmnionInTargetList() // FUNCTION: SHH 0x10de5dc0
+{
+	int numProspects = m_scriptData->m_pTargetFinder->NumProspects(0);
+
+	for (int i = 0; i < numProspects; ++i)
+	{
+		const TGTargetProspect* pProspect = m_scriptData->m_pTargetFinder->GetProspect(0, i);
+
+		if (pProspect)
+		{
+			IObject* pTarget = TGO::GetObject(pProspect->id, false);
+
+			if (pTarget && pTarget->IsTypeOf(IAmnion::GetRTTI()))
+			{
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
 
 int char_script_Alex::GetAlexCostumeIndex() // FUNCTION: SHH 0x10de5eb0
 {
@@ -158,17 +156,42 @@ int char_script_Alex::GetAlexCostumeIndex() // FUNCTION: SHH 0x10de5eb0
 
 
 
-void char_script_Alex::Flashlight_Suspend() // FUNCTION: SHH 0x10de5ed0 // Pending comparison with the retail body.
+void char_script_Alex::Flashlight_Suspend() // FUNCTION: SHH 0x10de5ed0
 {
 	FV.IsSuspended = true;
 }
 
-void char_script_Alex::Flashlight_Release() // FUNCTION: SHH 0x10de5ef0 // Pending comparison with the retail body.
+void char_script_Alex::Flashlight_Release() // FUNCTION: SHH 0x10de5ef0
 {
 	FV.IsSuspended = false;
 }
 
-// STUB: SHH 0x10de5f10 ?Flashlight_Init@char_script_Alex@@QAEXXZ // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.
+void char_script_Alex::Flashlight_Init() // FUNCTION: SHH 0x10de5f10
+{
+	float fFarDistance = 480.0f;
+
+
+	m_pAlex->m_LightFlashlight.m_SourceMtx.SetCharacter(0);
+
+
+
+	TVector FarGoodVec(204.0f, 108.0f, 1680.0f);
+	float fFarDistRatioToGood = fFarDistance / 1680.0;
+
+
+
+
+
+
+	m_FlashlightDefaults.sourceJointName.Set("bind_flashlight");
+	m_FlashlightDefaults.sourceOffset.Set(-1.9f, -2.924965f, 0.0f);
+
+	m_FlashlightDefaults.targetOffset.Set(FarGoodVec * fFarDistRatioToGood);
+	m_FlashlightDefaults.targetCameraOffset.Set(0.0f, 0.0f, fFarDistance);
+
+
+	m_FlashlightDefaults.precisionTargetOffset.Set(42.0f, 0.0f, fFarDistance);
+	m_FlashlightDefaults.fDistToTarget = m_FlashlightDefaults.targetOffset.Length();
 
 
 
@@ -196,39 +219,14 @@ void char_script_Alex::Flashlight_Release() // FUNCTION: SHH 0x10de5ef0 // Pendi
 
 
 
+	m_pAlex->m_LightFlashlight.SetSourceTrackCharacterJoint(m_pAlex, m_FlashlightDefaults.sourceJointName, m_FlashlightDefaults.sourceOffset);
+	m_pAlex->m_LightFlashlight.SetTargetTrackCharRelativeWithCamPitch(m_pAlex, TGO::GetCamera(), m_FlashlightDefaults.targetOffset);
 
+	m_pAlex->m_LightFlashlight.SetTargetModeNormal();
 
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool char_script_Alex::Flashlight_IsOn() // FUNCTION: SHH 0x10de6140 // Pending comparison with the retail body.
+bool char_script_Alex::Flashlight_IsOn() // FUNCTION: SHH 0x10de6140
 {
 	return TFlashlight::m_bOn;
 }
@@ -238,6 +236,16 @@ void char_script_Alex::Flashlight_Snap() // FUNCTION: SHH 0x10de6150
 {
 	m_pAlex->m_LightFlashlight.SnapInterpToTarget();
 }
+
+void char_script_Alex::Flashlight_SetTargetBoneFacing() // FUNCTION: SHH 0x10de6170
+{
+	m_pAlex->m_LightFlashlight.m_TargetMtx.ConvertToCharacterJointRelative(m_pAlex, m_pAlex->m_LightFlashlight.m_SourceMtx.GetJoint());
+	m_pAlex->m_LightFlashlight.SetInterpTargetMode(true);
+	TVector offset = m_FlashlightDefaults.sourceOffset;
+	offset.y = -24.0f;
+	m_pAlex->m_LightFlashlight.SetTargetTrackCharacterJoint(m_pAlex, m_FlashlightDefaults.sourceJointName, offset);
+}
+
 void char_script_Alex::Flashlight_SetSourceAndTargetToDefault() // FUNCTION: SHH 0x10de6250
 {
 	m_pAlex->m_LightFlashlight.SetInterpTargetMode(true);
@@ -268,8 +276,18 @@ void char_script_Alex::Flashlight_SetTargetToLookAt() // FUNCTION: SHH 0x10de63a
 	m_pAlex->m_LightFlashlight.SetTargetTrackObject(TGO::GetCamera(), TVector(0.0f, 0.0f, 500.0f));
 }
 
-// STUB: SHH 0x10de6410 ?Flashlight_EnableParticleFogHighlighting@char_script_Alex@@UAEX_NM@Z // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.
-void char_script_Alex::Flashlight_Log(char* message) // FUNCTION: SHH 0x10de6490 // Verify emission of the out-of-line logging helper.
+
+
+
+
+void char_script_Alex::Flashlight_EnableParticleFogHighlighting(bool enabled, float interpTime) // FUNCTION: SHH 0x10de6410
+{
+	ASSERT(m_pAlex);
+	m_pAlex->m_LightFlashlight.EnableParticleFogHighlighting(enabled, interpTime);
+}
+
+
+void char_script_Alex::Flashlight_Log(char* message) // FUNCTION: SHH 0x10de6490
 {
 	TErrorString error(message);
 	Log(error);
@@ -423,15 +441,20 @@ void char_script_Alex::InventoryItem_Restore(const TString& sWeaponName) // FUNC
 
 
 
-// STUB: SHH 0x10de69a0 ?InvestigationCamera_SetFOV@char_script_Alex@@QAEXMM@Z // Retail body remains to be reconstructed.
 
 
 
 
+void char_script_Alex::InvestigationCamera_SetFOV(float fov, float filterRatio) // FUNCTION: SHH 0x10de69a0
+{
+	ICameraControl* pCamCtl = TGO::GetCameraManager()->FindDefaultCamera("Investigation");
+	TCamComInvestigation* pCCI = rtti_cast<TCamComInvestigation>(pCamCtl->FindComponent(0x24));
 
+	ASSERT(pCamCtl != NULL);
+	ASSERT(pCCI != NULL);
 
-
-
+	pCCI->SetFOV(fov, filterRatio);
+}
 
 
 
@@ -488,11 +511,20 @@ bool char_script_Alex::IsUsingTertiaryModel() // FUNCTION: SHH 0x10de6b50
 	return m_pAlex->IsUsingTertiaryModel();
 }
 
+bool char_script_Alex::IsRadioVisible() // FUNCTION: SHH 0x10de6b80
+{
+	return m_pAlex->unk2379 || m_pAlex->unk237A;
+}
+
+bool char_script_Alex::IsFlashLightVisible() // FUNCTION: SHH 0x10de6bd0
+{
+	return m_pAlex->unk2379 || m_pAlex->unk237B;
+}
+
+void char_script_Alex::SetPlayerDied() // FUNCTION: SHH 0x10de6c20
+{
+	m_pAlex->unk237C = true;
+}
+
 // FUNCTION: SHH 0x10de70f0 ??$rtti_cast@UTCamComInvestigation@@@@YAPAUTCamComInvestigation@@PAUTRTTI@@@Z
 template TCamComInvestigation* rtti_cast<TCamComInvestigation>(TRTTI*);
-
-
-// STUB: SHH 0x10de6170 ?Flashlight_SetTargetBoneFacing@char_script_Alex@@QAEXXZ // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.
-// STUB: SHH 0x10de6b80 ?IsRadioVisible@char_script_Alex@@QAE_NXZ // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.
-// STUB: SHH 0x10de6bd0 ?IsFlashLightVisible@char_script_Alex@@QAE_NXZ // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.
-// STUB: SHH 0x10de6c20 ?SetPlayerDied@char_script_Alex@@QAEXXZ // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.

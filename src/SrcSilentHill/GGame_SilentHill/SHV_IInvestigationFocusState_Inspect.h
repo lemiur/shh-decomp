@@ -14,11 +14,11 @@ struct IInvestigationFocusState_Inspect : public IInvestigationFocusState
 	virtual bool IsDone() { return m_eState == INSPECT_DONE; } // FUNCTION: SHH 0x10e6ab80
 	virtual void Prop_Serialize(TScriptDef* pDef);
 	virtual bool SerializePersistentData(TArchive& aArchive);
-	void SetToRunOutsideOfInvestigation();
-	void SetObjectDistance(float fDist);
-	void SetObjectRotation(float fXRot, float fYRot);
-	void SetUIMode(bool bUIMode);
-	void SetInspectFromInventory(bool bInspectFromInventory);
+	void SetToRunOutsideOfInvestigation() { m_bOutsideOfInvestigation = true; }
+	void SetObjectDistance(float fDist) { m_fObjectDistance = fDist; }
+	void SetObjectRotation(float fXRot, float fYRot) { m_XInitialRot = fXRot; m_YInitialRot = fYRot; }
+	void SetUIMode(bool bUIMode) { m_bUIMode = bUIMode; }
+	void SetInspectFromInventory(bool bInspectFromInventory) { m_bInspectFromInventory = bInspectFromInventory; }
 	int GetState();
 	enum TInspectStateEnum
 	{

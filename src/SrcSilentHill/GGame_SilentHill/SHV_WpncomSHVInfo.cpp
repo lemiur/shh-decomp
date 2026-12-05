@@ -1,15 +1,15 @@
 #include "SHV_WpncomSHVInfo.h"
 #include "StdDynArray.hpp"
-
-
-
-
-
-
-
-
-
-
+#include "TXMLPropertyFormatter.hpp"
+#include "StdFileName.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../SrcCore/GCore/GObjects/GO.h"
+#include "SHV_ICharacterSilentHill.h"
+#include "../../SrcCore/GCore/GObjects/IMesh.h"
+#include "../../SrcCore/GCore/GObjects/ICharacterCapsules.h"
+#include "../../SrcCore/GCore/GObjects/CharacterInventory.h"
+#include "StdString.h"
 
 
 
@@ -34,30 +34,31 @@ TWeaponComponentSHVInfo::~TWeaponComponentSHVInfo() // FUNCTION: SHH 0x10ee6c50
 
 }
 
-void TWeaponComponentSHVInfo::PreCache(TXMLPropertyFormatter& f) // STUB: SHH 0x10ee6d00
+void TWeaponComponentSHVInfo::PreCache(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ee6d00
 {
-	// Pending icon resource precaching and base serialization.
 
 
 
 
-
-
+	f.XML_Attr("SmallIconFileName", iconFileName);
+	if (f.XML_IsReading() && iconFileName.Length())
+		IStandard->base.pIF->pRes->PreCache(iconFileName, RESOURCETYPE_TEXTURE, 0);
 }
 
-bool TWeaponComponentSHVInfo::Init(IWeapon* owner) // STUB: SHH 0x10ee6db0
+bool TWeaponComponentSHVInfo::Init(IWeapon* owner) // FUNCTION: SHH 0x10ee6db0
 {
-	// Pending the icon load and owner initialization.
-	return false;
+	Parent::Init(owner);
+
+	if (m_smallIconFileName.Length())
+	{
+		IStandard->base.pIF->pRes->Lock(m_smallIconFileName, RESOURCETYPE_TEXTURE, 0);
+		m_pSmallIconTexture = IStandard->base.pIF->pRes->GetResource(m_smallIconFileName, RESOURCETYPE_TEXTURE);
+	}
 
 
+	ReInitialize();
 
-
-
-
-
-
-
+	return true;
 }
 
 bool TWeaponComponentSHVInfo::ReInitialize() // FUNCTION: SHH 0x10ee6f00
@@ -106,13 +107,13 @@ void TWeaponComponentSHVInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 	f.XML_Attr("QuickInventoryItem", m_bQuickInventoryItem);
 }
 
-void TWeaponComponentSHVInfo::Tick(const TGTickParams& params) // STUB: SHH 0x10ee70c0
+void TWeaponComponentSHVInfo::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ee70c0
 {
-	// Pending the owner look-at and inspection state update.
+	if (m_bAddedToCharacterLookAt)
+		return;
 
-
-
-
+	if (!GetOwner()->IsHeld() && !m_bStopped && GetOwner()->CanBeDropped() && !GetOwner()->HasOwner())
+		StartHeadTracking();
 }
 
 bool TWeaponComponentSHVInfo::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10ee7160
@@ -172,49 +173,49 @@ bool TWeaponComponentSHVInfo::EndAction(const int actionToFinish) // FUNCTION: S
 	return Parent::EndAction(actionToFinish);
 }
 
-void TWeaponComponentSHVInfo::StopHeadTracking() // STUB: SHH 0x10ee72c0
+void TWeaponComponentSHVInfo::StopHeadTracking() // FUNCTION: SHH 0x10ee72c0
 {
-	// Pending removal of the weapon from its owner's head tracker.
+	if (!m_bAddedToCharacterLookAt)
+		return;
 
 
+	ICharacterSilentHill* pCharSHV = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
+	if (pCharSHV)
+	{
+		TObjectTrackingInfo TrackingInfo;
+		TrackingInfo.m_pTarget = rtti_cast<IObject>(GetOwner());
+		TrackingInfo.m_pBlurTarget = rtti_cast<IMesh>(TrackingInfo.m_pTarget.GetPtr());
+		TrackingInfo.m_bTrackGhosted = false;
+		TrackingInfo.m_fDelayBeforeLook = 0.0f;
+		TrackingInfo.m_fLookDuration = 0.0f;
+		TrackingInfo.m_fTrackingDistSq = 21025.0f;
+		TrackingInfo.m_fFOV = 115.0f;
+		TrackingInfo.m_offset.y = 4.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pCharSHV->m_LookAtTracker.RemoveTrackable(TrackingInfo);
+	}
 }
 
-void TWeaponComponentSHVInfo::StartHeadTracking() // STUB: SHH 0x10ee7430
+void TWeaponComponentSHVInfo::StartHeadTracking() // FUNCTION: SHH 0x10ee7430
 {
-	// Pending creation of the weapon's tracking record.
+	m_bAddedToCharacterLookAt = true;
 
 
+	ICharacterSilentHill* pCharSHV = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
+	if (pCharSHV)
+	{
+		TObjectTrackingInfo TrackingInfo;
+		TrackingInfo.m_pTarget = rtti_cast<IObject>(GetOwner());
+		TrackingInfo.m_pBlurTarget = rtti_cast<IMesh>(TrackingInfo.m_pTarget.GetPtr());
+		TrackingInfo.m_bTrackGhosted = false;
+		TrackingInfo.m_fDelayBeforeLook = 0.0f;
+		TrackingInfo.m_fLookDuration = 0.0f;
+		TrackingInfo.m_fTrackingDistSq = 21025.0f;
+		TrackingInfo.m_fFOV = 115.0f;
+		TrackingInfo.m_offset.y = 4.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pCharSHV->m_LookAtTracker.AddTrackable(TrackingInfo);
+	}
 }
 
 
@@ -239,65 +240,63 @@ void TWeaponComponentAmmoSource::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 	f.XML_ChildValueList("ReloadWeaponName", m_dReloadWeaponNames);
 }
 
-void TWeaponComponentAmmoSource::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // STUB: SHH 0x10ee76b0
+void TWeaponComponentAmmoSource::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x10ee76b0
 {
-	// Pending ammo delivery to a bumped character and their weapon.
+	Parent::Event_Bump(params, output);
+
+	if (!params.m_pTouched)
+		return;
 
 
 
+	ICharacterCapsules* pCapsules = rtti_cast<ICharacterCapsules>(params.m_pTouched);
+	ICharacter* pCharTouched = 0;
+	if (pCapsules)
+		pCharTouched = rtti_cast<ICharacter>(pCapsules->m_pOwner);
+	else
+		pCharTouched = rtti_cast<ICharacter>(params.m_pTouched);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pCharTouched)
+	{
+		const TArray<IPickup*> dItems = pCharTouched->Inventory()->Items();
+		for (unsigned int iItem = 0; iItem < dItems.Length(); ++iItem)
+		{
+			IWeapon* pWeapon = rtti_cast<IWeapon>(dItems[iItem]);
+			if (pWeapon)
+			{
+				if (ShouldReloadWeapon(pWeapon))
+				{
+					int nMaxInClip;
+					int nMaxUnloaded;
+					pWeapon->Weapon_GetAmmoMaximums(nMaxInClip, nMaxUnloaded);
+					pWeapon->Weapon_AddAmmo(nMaxUnloaded);
+					pWeapon->Weapon_ReloadAmmo(false);
+					pWeapon->Weapon_AddAmmo(nMaxUnloaded);
+				}
+			}
+		}
+	}
 }
 
-bool TWeaponComponentAmmoSource::ShouldReloadWeapon(IWeapon* pWeapon) // STUB: SHH 0x10ee7850
+bool TWeaponComponentAmmoSource::ShouldReloadWeapon(IWeapon* pWeapon) // FUNCTION: SHH 0x10ee7850
 {
-	// Pending the reload name and weapon state checks.
+
+
+
+	if (m_dReloadWeaponNames.Length() == 0 && pWeapon->Weapon_HasRangedComponent())
+	{
+		return true;
+	}
+
+	for (unsigned int iName = 0; iName < m_dReloadWeaponNames.Length(); ++iName)
+	{
+		if (StrICmp(pWeapon->GetName(), m_dReloadWeaponNames.At(iName).GetBufPtr()) == 0)
+		{
+			return true;
+		}
+	}
+
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 

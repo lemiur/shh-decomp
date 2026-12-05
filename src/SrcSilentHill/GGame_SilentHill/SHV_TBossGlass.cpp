@@ -1,7 +1,7 @@
 #include "SHV_TBossGlass.h"
 #include "InstanceManager.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
-
+#include "../../SrcCore/GCore/GObjects/GO.h"
 
 
 
@@ -58,35 +58,35 @@ bool TBossGlass::Init() // FUNCTION: SHH 0x10e4ae00
 }
 
 
-void TBossGlass::Tick(const TGTickParams& params) // STUB: SHH 0x10e4ae20
+void TBossGlass::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e4ae20
 {
-	// Pending the glass flight time and impact update.
+	Parent::Tick(params);
+
+	m_curDuration += params.elapsed;
+
+	if (m_curDuration < m_fallDuration)
+	{
+		TVector destPoint = Mtx_GetPosition() + m_direction * (m_curDuration * m_velocity);
+
+		TCollision collision;
 
 
 
 
 
+		if (TGO::TestCollision_LineTrace(collision, Mtx_GetPosition(), destPoint, m_projectileRadius, 0x20, 0, 0))
+		{
+			m_curDuration = 0.0f;
+			m_fallDuration = 0.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			SetHitTarget(true);
+		}
+	}
+	else
+	{
+		m_curDuration = 0.0f;
+		m_fallDuration = 0.0f;
+	}
 }
 
 
