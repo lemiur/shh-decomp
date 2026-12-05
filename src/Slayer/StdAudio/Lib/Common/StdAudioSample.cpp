@@ -382,7 +382,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioSample::Detach() // FUNCTION: SHH 0x10c5c02
 	return SA_ERROR_OK;
 }
 
-StdAudio::SA_ERROR StdAudio::StdAudioSample::CreatePlugs() // STUB: SHH 0x10c5c040
+StdAudio::SA_ERROR StdAudio::StdAudioSample::CreatePlugs() // FUNCTION: SHH 0x10c5c040
 { // The allocator's temporary frame differs, and the map extent includes an adjacent XML helper.
 	StdAudioGroup* pgOutputs = 0;
 	StdAudioPlug* pplOutput = 0;

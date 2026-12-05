@@ -80,6 +80,11 @@ if errorlevel 1 (echo FAIL  StdFilePC assertion function & type "%W%\unit-path-m
 "%T%\shh_tool_tests.exe" "build\match\%FILE_OBJ%" "build\sweep\0\%FILE_OBJ%"
 if errorlevel 1 (echo FAIL  symbol pairing or original unit path & type "%W%\unit-path-sweep.log" & set FAIL=1)
 
+rem ---- triage: one unit, a class per differing function and its TSV ----
+"%T%\triage.exe" "%FILE_UNIT%" --tsv "%W%\triage.tsv" > "%W%\triage.log" 2>&1
+findstr /b /l /c:"units 1, not matching" "%W%\triage.log" >nul
+if errorlevel 1 (echo FAIL  triage on one unit & type "%W%\triage.log" & set FAIL=1) else echo ok    triage classes the differing functions of one unit and writes its TSV
+
 rem ---- command lines ----
 "%T%\match.exe" x.cpp "--flags=C:/Program Files/Git/Oi" > "%W%\flags.log" 2>&1
 if not errorlevel 2 (echo FAIL  match accepts a --flags value Git Bash rewrote & set FAIL=1) else (

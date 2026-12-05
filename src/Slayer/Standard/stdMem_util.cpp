@@ -53,7 +53,7 @@ TSystemMemoryTracker::TSystemMemoryTracker()
 
 
 
-void TSystemMemoryTracker::CreateFreeBlocks() // FUNCTION: SHH 0x100fc150
+inline void TSystemMemoryTracker::CreateFreeBlocks() // FUNCTION: SHH 0x100fc150
 {
 	Mem_PushCategory("SystemMemTrackBlocks", MEMORYGROUP_PROGRAMMING);
 	TSystemMemoryNode* pNodes = m_dNodeAllocatedLists[m_nNodeAllocatedLists] = new TSystemMemoryNode[SYSTEM_MEMORY_NODES_PER_BLOCK];
@@ -67,7 +67,7 @@ void TSystemMemoryTracker::CreateFreeBlocks() // FUNCTION: SHH 0x100fc150
 	}
 	pNodes[SYSTEM_MEMORY_NODES_PER_BLOCK - 1].m_pListNext = 0;
 }
-inline void TSystemMemoryTracker::Init() // STUB: SHH 0x100fc0d0 // Open. The hash initialization agrees, but the retail stack frame is larger.
+inline void TSystemMemoryTracker::Init() // FUNCTION: SHH 0x100fc0d0
 {
 	m_initialized = true;
 	m_nAllocated = 0;
@@ -79,7 +79,7 @@ inline void TSystemMemoryTracker::Init() // STUB: SHH 0x100fc0d0 // Open. The ha
 }
 
 
-void TSystemMemoryTracker::Query(short minIndex, short maxIndex, bool (*cbfn)(int, short, short), bool (*cbfn_extended)(int, short, short, const char*, int)) // FUNCTION: SHH 0x100fc250
+inline void TSystemMemoryTracker::Query(short minIndex, short maxIndex, bool (*cbfn)(int, short, short), bool (*cbfn_extended)(int, short, short, const char*, int)) // FUNCTION: SHH 0x100fc250
 {
 	for (int i = 0; i < m_nNodeAllocatedLists; i++)
 	{
@@ -231,7 +231,7 @@ void TSystemMemoryTracker::Free(void* pBuffer) // STUB: SHH 0x100fca30 // Open. 
 
 
 
-void StdSystemMemTracker::Enable(bool enable) // STUB: SHH 0x100fbc40 // Open. The enable flag update agrees, but the retail wrapper reserves additional stack space.
+void StdSystemMemTracker::Enable(bool enable) // FUNCTION: SHH 0x100fbc40
 {
 	s_bTrackSystemMemory = enable;
 	if (s_bTrackSystemMemory)
@@ -241,14 +241,14 @@ void StdSystemMemTracker::Enable(bool enable) // STUB: SHH 0x100fbc40 // Open. T
 
 
 
-void StdSystemMemTracker::Init() // STUB: SHH 0x100fbc70 // Open. The wrapped call agrees, but the retail wrapper reserves additional stack space.
+void StdSystemMemTracker::Init() // FUNCTION: SHH 0x100fbc70
 {
 	if (s_bTrackSystemMemory) gExtendedSystemMemory.Init();
 }
 
 
 
-void StdSystemMemTracker::QueryRefinementCategory(short minIndex, short maxIndex, bool (*cbfn)(int, short, short), bool (*cbfn_extended)(int, short, short, const char*, int)) // STUB: SHH 0x100fbc90 // Open. The callback dispatch agrees, but the retail wrapper reserves additional stack space.
+void StdSystemMemTracker::QueryRefinementCategory(short minIndex, short maxIndex, bool (*cbfn)(int, short, short), bool (*cbfn_extended)(int, short, short, const char*, int)) // FUNCTION: SHH 0x100fbc90
 {
 	if (s_bTrackSystemMemory) gExtendedSystemMemory.Query(minIndex, maxIndex, cbfn, cbfn_extended);
 }
