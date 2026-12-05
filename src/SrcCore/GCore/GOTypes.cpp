@@ -588,3 +588,5 @@ template physics::TPhantom* rtti_cast<physics::TPhantom>(TRTTI*);
 // FUNCTION: SHH 0x1021fef0 ?GetParentTypeInfo@TInstRenderDataCylinder@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1021ff20 ?GetTypeName@TInstRenderDataCylinder@@UAEPBDXZ
 // FUNCTION: SHH 0x1021ff40 ??_ETInstRenderDataCylinder@@UAEPAXI@Z
+// FUNCTION: SHH 0x10222690 ??$rtti_cast@UTInstHandleDataPosition@@@@YAPAUTInstHandleDataPosition@@PAUTRTTI@@@Z
+template TInstHandleDataPosition* rtti_cast<TInstHandleDataPosition>(TRTTI*);
