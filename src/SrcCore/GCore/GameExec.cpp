@@ -3971,23 +3971,23 @@ bool TGame::InterceptAbort(const char* pDesc) // FUNCTION: SHH 0x101cc7f0
 {
 	return EngineAbort(pDesc);
 }
+void TGame::UpdateRenderEnabledStatus() // STUB: SHH 0x101cc810
+{
+
+	if (!m_renderOptionsDirty)
+		m_renderOptionsDirty = new TConRenderOptions();
+	if (!(*m_renderOptionsDirty == IStandard->base.pIF->pDynamicParams->conRenderOptions))
+	{
+		*m_renderOptionsDirty = IStandard->base.pIF->pDynamicParams->conRenderOptions;
+
+		TArray<IObject*>& dObjects = m_pManagerObject->QueryObjects();
+		for (int i = 0; i < dObjects.Length(); i++)
+			dObjects[i]->SetRenderEnabled(TGO::RenderEnabled(dObjects[i]));
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
