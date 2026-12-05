@@ -1866,38 +1866,38 @@ void TWeaponProjectile::RenderSetup(const TGTickParams& params) // FUNCTION: SHH
 
 
 
+TRoundTemplate::TRoundTemplate() // FUNCTION: SHH 0x104c8030
+	: m_lifeTime(0.0f), m_maxNumCanHit(1), m_RoundDamageType(0), m_motionBehavior(0), m_bHasHoming(false), m_homingBehavior(0), m_bHasStick(false), m_stickBehavior(0), m_bHasExplosive(false), m_explosiveBehavior(0)
+	, m_bHasCollision(false), m_collisionBehavior(0), m_bHasGrow(false), m_growBehavior(0), m_bHasLight(false), m_lightBehavior(0), m_TracerRate(0.0f), m_tracerWidth(1.0f), m_tracerLifetime(0.4f), m_tracerTexLength(30.0f)
+	, m_tracerNumSegments(5.0f), m_tracerBaseAlphaMax(1.0f), m_tracerBaseAlphaMin(0.0f), m_traceFromActualPos(false)
+{ m_MeshInfo.m_file.Set(""); }
+TRoundTemplate::~TRoundTemplate() // FUNCTION: SHH 0x104c8210
+{
 
+	delete m_Mesh;
+	m_Mesh = 0;
 
+	delete m_motionBehavior;
+	m_motionBehavior = 0;
 
+	delete m_homingBehavior;
+	m_homingBehavior = 0;
 
+	delete m_stickBehavior;
+	m_stickBehavior = 0;
 
+	delete m_explosiveBehavior;
+	m_explosiveBehavior = 0;
 
+	delete m_collisionBehavior;
+	m_collisionBehavior = 0;
 
+	delete m_growBehavior;
+	m_growBehavior = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	delete m_lightBehavior;
+	m_lightBehavior = 0;
+}
 
 
 
@@ -2720,6 +2720,7 @@ void IBulletTracerStripFX::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1
 	}
 }
 // FUNCTION: SHH 0x104d2e00 ??_GIBulletTracerStripFX@@UAEPAXI@Z
+// FUNCTION: SHH 0x104cd590 ??1TRoundBehaviorExplosive@@QAE@XZ
 
 
 // FUNCTION: SHH 0x104ce080 ??1?$TArray@UTStripFXSineWave@@@@UAE@XZ
