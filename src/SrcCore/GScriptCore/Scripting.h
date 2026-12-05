@@ -25,7 +25,7 @@ struct TAnimFrameManager
 	float GetDefaultTweenOutLength() const;
 	float GetTweenOutLength() const;
 	float GetTweenOutWeight() const;
-	void SetTweenOutLength(float length);
+	void SetTweenOutLength(float length) { m_tweenOutLength = length; } // scripting.h:167
 	float IsDoneTweeningOut() const;
 	float GetTime() const { return m_currentTime; }
 	float GetFrame() const { return m_currentFrame; }
