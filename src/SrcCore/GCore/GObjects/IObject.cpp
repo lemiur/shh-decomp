@@ -397,7 +397,7 @@ void IObject::SlayEd_Transform(TMatrix4x4& tm) // FUNCTION: SHH 0x1033abb0
 
 
 
-void IObject::SetupNavMeshOccupier() // STUB: SHH 0x1033abf0 // Only the allocation size differs: TNavMeshOccupier.h is partial (sizeof 4, retail news 0x6C).
+void IObject::SetupNavMeshOccupier() // FUNCTION: SHH 0x1033abf0
 {
 	if (m_pNavMeshBlocker)
 		return;
