@@ -63,10 +63,10 @@ ICharacterParams ICharacter::m_characterParams;
 #include "../AIBrain.h"
 #include "../AIAttributes.h"
 static const TIDString g_idsDefault("Default");
-
-
-
-
+#include "../../GHavokPhysics/HavokPhantom.h"
+#include "../../GHavokPhysics/HavokShapes.h"
+#include "../../GScriptCore/ScriptTimer.h"
+#include "Slayer/standard/StdBitField.h"
 
 
 
@@ -2036,32 +2036,32 @@ bool ICharacter::CanDieFromDamage(const TGDamage* damage) // FUNCTION: SHH 0x105
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool ICharacter::Set_Mesh(int index) // FUNCTION: SHH 0x1051b220
+{
+	if (!pBaseInformation)
+	{
+		Warning(WARNING_Scripting, TString("This character class '%s' has not set up the 'base information' pointer!", GetScriptName()));
+		return false;
+	}
+	m_className = pBaseInformation->m_ScriptName;
+	bool found = false;
+	int i;
+	for (i = 0; pBaseInformation->m_dMeshData[i].m_Description; ++i)
+	{
+		if (i == index)
+		{
+			found = true;
+			break;
+		}
+	}
+	if (!found)
+		return false;
+	m_MeshIdentifier = index;
+	pBaseInformation->CreateMeshSpec(m_meshSpec, "Chars", m_MeshIdentifier, m_lowresMesh);
+	if (m_SpeakerTag == "NPC")
+		m_SpeakerTag = pBaseInformation->Get_DialogueTag(m_MeshIdentifier);
+	return true;
+}
 
 
 
@@ -2098,31 +2098,31 @@ bool ICharacter::IsMatchForDialogName(const char* pName) // FUNCTION: SHH 0x1051
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int ICharacter::PlayDialogLine(const char* type, const char* tag, bool bForceTime, bool bPlayDuringCine, const char* conditionOverride) // FUNCTION: SHH 0x1051b510
+{
+	if (DLG.m_bDisabled)
+		return 0;
+	bool bDieDialog = false;
+	if (StrICmp("DIE", type) == 0)
+		bDieDialog = true;
+	if (!bDieDialog && !bPlayDuringCine && TGO::Cine_IsCutsceneRunning())
+		return 0;
+	TString sType(type);
+	TString sTag(tag);
+	if (bForceTime)
+		TGO::Interface_DialogueEngine()->ClearTypeTimer(this, sType);
+	if (bDieDialog && m_lastDieDialogThread != 0)
+		return m_lastDieDialogThread;
+	if (conditionOverride)
+		TGO::Interface_DialogueEngine()->SetConditionOverride(conditionOverride);
+	TString sDummy;
+	int thread = TGO::Interface_DialogueEngine()->PlayDialog(this, sType, sTag, sDummy, m_SpeakerTag, sDummy);
+	if (conditionOverride)
+		TGO::Interface_DialogueEngine()->SetConditionOverride(NULL);
+	if (bDieDialog)
+		m_lastDieDialogThread = thread;
+	return thread;
+}
 
 
 
@@ -3000,24 +3000,24 @@ bool ICharacter::InitRequest() // FUNCTION: SHH 0x1051dd20
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool ICharacter::InitScriptMinimal() // STUB: SHH 0x1051ee50
+{
+	delete pScriptData;
+	pScriptData = NULL;
+	ScriptTimer::elapsed = 0.0f;
+	pScriptData = new TCharScriptData(this);
+	m_script = scripting::CreateScript(this);
+	if (!m_script)
+		return false;
+	if (!m_script->Init())
+	{
+		TGO::UIMessage(TString("Failed to initialize script '%s' for '%s_%d'", m_className.GetBufPtr(), GetScriptName(), GetID()).GetBufPtr(), true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		return false;
+	}
+	pScriptData->nav.pOmniFace = &TGO::GetCamera()->Mtx_GetWorld().rz;
+	pState = new TCharState(m_script, m_pMesh, pScriptData, m_meshSpec.m_file);
+	return true;
+}
 
 
 
@@ -3161,23 +3161,23 @@ void ICharacter::ToggleInputStreamId() // FUNCTION: SHH 0x1051f8a0
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::InitPhysics() // FUNCTION: SHH 0x1051f980
+{
+	if (pBaseInformation)
+		m_primaryBoundHeight = (float)pBaseInformation->m_characterBoundDefaultHeight;
+	else
+		m_primaryBoundHeight = 69.0f;
+	if (pBaseInformation)
+	{
+		physics::TCylinderProps phantomCylinderProps((float)pBaseInformation->m_characterPhantomRadius, m_primaryBoundHeight);
+		physics::TPhantomProps phantomProps(this == TGO::GetPlayer() ? PHYSICS_CLASS_CHARACTER_PHANTOM : PHYSICS_CLASS_NPC_CHARACTER_PHANTOM);
+		m_pAttachedPhantom = physics::collision::CreatePhantom(this, phantomProps, physics::CreateShape(phantomCylinderProps, physics::TShapeProps()));
+		if (Ghosted())
+			m_pAttachedPhantom->Disable();
+		else
+			m_pAttachedPhantom->Enable();
+	}
+}
 
 
 
@@ -3515,6 +3515,36 @@ void ICharacter::InformEnteredSequence(const scripting::TSequence* pSequence) //
 
 
 
+void ICharacter::UpdateLayerRule() // STUB: SHH 0x10520a00
+{
+	for (int n = 0; n < pScriptData->nav.dRule_LayerRule.Length(); ++n)
+	{
+		TRule_LayerRule& rule = pScriptData->nav.dRule_LayerRule[n];
+		if (rule.m_animSlot > 0)
+		{
+			bool bMatchedAnim = false;
+			if (rule.m_bStatus)
+			{
+				for (int x = 0; x < rule.m_dData.Length(); ++x)
+				{
+					const TRule_LayerRuleData& data = rule.m_dData.At(x);
+					if ((data.m_requiredCategory.IsZero() || pState->IsCurCategory(data.m_requiredCategory)) &&
+						(data.m_preventCategory.IsZero() || !pState->IsCurCategory(data.m_preventCategory)))
+					{
+						if (data.m_pAnimName)
+						{
+							int optionalFrameMatch = (data.m_speed > 0.0f) ? data.m_startFrame : -1;
+							bMatchedAnim = true;
+						}
+						break;
+					}
+				}
+			}
+			if (!rule.m_bStatus)
+				rule.m_animSlot = -1;
+		}
+	}
+}
 
 
 
@@ -3661,59 +3691,29 @@ void ICharacter::InformEnteredSequence(const scripting::TSequence* pSequence) //
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::InformLeavingSequence(const scripting::TSequence* pSequence, int slot) // FUNCTION: SHH 0x10521720
+{
+	m_hitScriptExecute = TIDString();
+	m_script->wallSplat = 0;
+	if (pCapsules && slot == 0 && !PlayingCinematic() && !Ghosted())
+	{
+		pCapsules->Cap_OffenseStatusAll(false);
+		pCapsules->Cap_DefenseStatusAll(true);
+	}
+	pScriptData->physical.dQueuedMomentum.Clear();
+	pScriptData->pState->pLocals->fallingMode = 1;
+	m_antiHoming = 0.0f;
+	if (m_pTriggerSequence)
+		m_pTriggerSequence->InformLeavingSequence(pSequence);
+	if (Inventory())
+		Inventory()->InformLeavingSequence(pSequence);
+	while (pScriptData->nav.dRule_WallSplat.Length() && pScriptData->nav.dRule_WallSplat[0].m_bTempRule)
+		pScriptData->nav.dRule_WallSplat.Remove(0);
+	CheckSequenceExitTriggers(pSequence);
+	for (int i = 0; i < m_eventManagers.Length(); ++i)
+		m_eventManagers[i]->ExitSequence(slot);
+	m_buddyCharacterID = 0;
+}
 
 
 
@@ -4421,40 +4421,40 @@ void ICharacter::DeathBegin(float delayTime) // FUNCTION: SHH 0x10523800
 	m_deathCountdown = delayTime;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::InstantKill(IObject* pKilledBy) // FUNCTION: SHH 0x10523840
+{
+	if (m_bInvincible)
+		return;
+	m_health.current = 0.0f;
+	if (m_script)
+		m_script->StopFX();
+	if (this == TGO::GetPlayer())
+	{
+		TEventParams_Die params;
+		params.m_pKilledBy = NULL;
+		params.m_allowDeath = true;
+		params.m_pDamage = NULL;
+		Event_Die(params);
+		return;
+	}
+	float fadeTime = m_fadeTime;
+	for (int i = 0; i < m_dFadeSequence.Length(); ++i)
+	{
+		if (m_dFadeSequence[i].flags & 1)
+		{
+			fadeTime = m_dFadeSequence[i].total - m_dFadeSequence[i].elapsed;
+			if (fadeTime > m_fadeTime)
+				fadeTime = m_fadeTime;
+		}
+	}
+	if (m_physicsRep && m_physicsRep->GetCharacterProxy())
+		m_physicsRep->GetCharacterProxy()->SetEnabled(false);
+	TAITools::HandleDeadAI(GetAI(), false);
+	if (m_delayDestroy != -1.0)
+	{
+		TGO::Object_DestroyDelayed(this, m_delayDestroy + fadeTime + 0.1f, TGDamage());
+	}
+}
 
 
 
@@ -6388,45 +6388,45 @@ void ICharacter::QueryAdditionalSimpleDebugInfo(TArray<TString>& dInfo) // FUNCT
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::HandleRumble(IObject* pAttackObject, ICharacter* pAttackerCharacter, float damage) // FUNCTION: SHH 0x1052cbe0
+{
+	if (pAttackerCharacter && pAttackerCharacter->inputId < 4 && m_lastReactionPowerLevel > 1)
+	{
+		switch (m_lastReactionPowerLevel)
+		{
+		case 1:
+		case 2:
+			pAttackerCharacter->Rumble("Attack1", 0.0f, 0.0f, 0.0f, false, 0, 0.0f);
+			break;
+		case 3:
+			pAttackerCharacter->Rumble("Attack2", 0.0f, 0.0f, 0.0f, false, 0, 0.0f);
+			break;
+		case 4:
+		case 5:
+			pAttackerCharacter->Rumble("Attack3", 0.0f, 0.0f, 0.0f, false, 0, 0.0f);
+			break;
+		}
+	}
+	if (pAttackerCharacter != this && inputId < 4)
+	{
+		switch (m_lastReactionPowerLevel)
+		{
+		case 1:
+			Rumble("Hit1", 0.0f, 0.0f, 0.0f, false, 0, 0.0f);
+			break;
+		case 2:
+			Rumble("Hit2", 0.0f, 0.0f, 0.0f, false, 0, 0.0f);
+			break;
+		case 3:
+			Rumble("Hit3", 0.0f, 0.0f, 0.0f, false, 0, 0.0f);
+			break;
+		case 4:
+		case 5:
+			Rumble("Hit4", 0.0f, 0.0f, 0.0f, false, 0, 0.0f);
+			break;
+		}
+	}
+}
 
 
 
@@ -8825,7 +8825,7 @@ template void TArray<ICharacter::TFadeSequence>::OnHeapReset();
 template void TArray<ICharacter::TObjectTriggerSeqBind>::Expand(int);
 // FUNCTION: SHH 0x10547f50 ?MoveToNewBuffer@?$TArray@UTObjectTriggerSeqBind@ICharacter@@@@AAEXXZ
 template void TArray<ICharacter::TObjectTriggerSeqBind>::MoveToNewBuffer();
-// STUB: SHH 0x10548040 ?At@?$TArray@UTFadeSequence@ICharacter@@@@QAEAAUTFadeSequence@ICharacter@@H@Z // Needs the fade-sequence caller to emit this protected nested instantiation.
+// FUNCTION: SHH 0x10548040 ?At@?$TArray@UTFadeSequence@ICharacter@@@@QAEAAUTFadeSequence@ICharacter@@H@Z
 // FUNCTION: SHH 0x10552ba0 ?SetAllocLength@?$TArray@UTObjectTriggerSeqBind@ICharacter@@@@QAEXH@Z
 template void TArray<ICharacter::TObjectTriggerSeqBind>::SetAllocLength(int);
 // FUNCTION: SHH 0x10552e00 ?Allocate@?$TArray@UTObjectTriggerSeqBind@ICharacter@@@@CAPAUTObjectTriggerSeqBind@ICharacter@@H@Z // VC8 rejects the protected nested return type in an explicit instantiation.
