@@ -49,8 +49,8 @@ const char* g_strTriggerCommand[] = { "Pause Spawn Engines", "Resume Spawn Engin
 // GLOBAL: SHH 0x118e3d5c
 const char* g_strUnTriggerType[] = { "Destroy All and Reset \\ Restart", "Release All and Reset \\ Restart" };
 
-
-
+// Six state colours (0x60 bytes); their initial values are not recovered yet.
+extern TRGBA g_spawnDebugColors[];
 
 
 
@@ -794,15 +794,15 @@ float TSpawnLocation::CalcDistanceToPoint(TVector& pos) // FUNCTION: SHH 0x10264
 
 
 
-// STUB: SHH 0x10264090 ?GetDebugStrings@TSpawnLocation@@QAEXAAU?$TArray@UTColorString@@@@@Z // Recover the spawn-location debug color and format arguments.
-
-
-
-
-
-
-
-
+void TSpawnLocation::GetDebugStrings(TArray<TColorString>& dStrings) // STUB: SHH 0x10264090
+{
+	m_colorFlash.Set(g_spawnDebugColors[m_lastState]);
+	TString string("%s - <ERR:%d> %s [ICharacterSpawnLocation_%d]", m_errors.m_name.GetBufPtr(), m_errors.NumEntries(), *m_triggerThrottle.GetDebugString(), m_numId);
+	dStrings.Add(TColorString(m_colorFlash.Get(), string));
+	m_errors.GetColorStrings(dStrings, g_colorRed, 0, 0.0f);
+	if (!m_bDisabled)
+		m_lastState = STE_NORMAL;
+}
 
 
 
