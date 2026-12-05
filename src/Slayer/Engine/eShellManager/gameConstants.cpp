@@ -1082,7 +1082,7 @@ void TConstantContainer::SetValue(const char* const name, const char* const valu
 
 
 
-void TGameManager::ParseConstantParams(const TArray<TString>& dArg) // STUB: SHH 0x10f65d60 // Slots match retail; retail compares the two strchr results signed (jge), ours unsigned (jae).
+void TGameManager::ParseConstantParams(const TArray<TString>& dArg) // FUNCTION: SHH 0x10f65d60
 {
 	char* pSep;
 	char* pEqual;
@@ -1108,7 +1108,7 @@ void TGameManager::ParseConstantParams(const TArray<TString>& dArg) // STUB: SHH
 		StrCpy(str, *arg);
 		pSep = strchr(str, ':');
 		pEqual = strchr(str, '=');
-		if (pEqual && (!pSep || pEqual < pSep))
+		if (pEqual && (!pSep || (int)pEqual < (int)pSep))
 			pSep = pEqual;
 
 		if (!pSep)

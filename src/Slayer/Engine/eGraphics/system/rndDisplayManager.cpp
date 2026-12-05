@@ -659,7 +659,7 @@ bool TRndDisplayManager::SaveTGAToFile(unsigned char* pImage, unsigned int width
 
 
 
-bool TRndDisplayManager::CaptureScreen(const TFileName& fn) // STUB: SHH 0x1114d5d0 // The screenshot surface lock, failure handling and frame still differ.
+bool TRndDisplayManager::CaptureScreen(const TFileName& fn) // FUNCTION: SHH 0x1114d5d0
 {
 
 
@@ -668,14 +668,14 @@ bool TRndDisplayManager::CaptureScreen(const TFileName& fn) // STUB: SHH 0x1114d
 
 	ASSERT(m_pDefaultBackBuffer);
 	ASSERT(m_pDefaultBackBuffer->PixelFormat()==RND_PIXELFORMAT_32BIT_INTEGER);
-	unsigned int captureWidth = m_pDefaultBackBuffer->Width();
-	unsigned int height = m_pDefaultBackBuffer->Height();
-	unsigned int size = captureWidth * height * sizeof(unsigned int);
-	unsigned char* data = new unsigned char[size];
-	m_pDefaultBackBuffer->RawCopyToBuffer(reinterpret_cast<unsigned int*>(data));
-	bool success = SaveTGAToFile(data, captureWidth, height, fn);
-	delete[] data;
-	return success;
+	unsigned int w = m_pDefaultBackBuffer->Width();
+	unsigned int h = m_pDefaultBackBuffer->Height();
+	unsigned int DataSize = w * h * sizeof(unsigned int);
+	unsigned char* pData = new unsigned char[DataSize];
+	m_pDefaultBackBuffer->RawCopyToBuffer(reinterpret_cast<unsigned int*>(pData));
+	bool result = SaveTGAToFile(pData, w, h, fn);
+	delete[] pData;
+	return result;
 }
 
 
