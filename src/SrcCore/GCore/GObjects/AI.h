@@ -198,7 +198,7 @@ protected:
 public:
 	bool OfferDodge(ICharacter* pFromCharacter, const char* key, bool bActivate, int index);
 	void AcceptCurrentDodge();
-	bool IsCurrentDodge() { return m_pCurrentDodge != 0; }
+	bool IsCurrentDodge() { return m_pCurrentDodge != 0; } bool IsDodgeActive() const { return m_pCurrentDodge != 0 && m_dDefensePending > -1; }
 	void ClearDodgeStatus();
 protected:
 	void GenerateDodgeList(TArray<TDodgeEntry*>& dEntries, const TIDString& key);
