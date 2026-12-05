@@ -167,7 +167,7 @@ struct TCollisionRep : public TRTTI
 	virtual void Enable() = 0;
 	virtual void Disable() = 0;
 	virtual bool IsEnabled() const { return m_enabled; }
-	void SetEnabled(bool enable) { m_enabled = enable; }
+	void SetEnabled(bool enable) { if (enable) Enable(); else Disable(); }
 	int GetID() const { return m_id; }
 	IObject* GetOwner() { return m_owner; }
 	const IObject* GetOwner() const { return m_owner; }
