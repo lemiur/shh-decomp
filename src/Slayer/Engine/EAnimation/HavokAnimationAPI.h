@@ -323,6 +323,15 @@ inline const hkaSkeletalAnimation* HavokAnimationAPI::THavokAnimData::GetHKAnima
 		return 0;
 }
 
+inline const hkaAnimationBinding* HavokAnimationAPI::THavokAnimData::GetHKAnimationBinding(unsigned char index) const
+{
+	// Original quirk: checks m_numAnimations instead of m_numBindings.
+	if (index >= 0 && index < m_pHKAnimContainer->m_numAnimations)
+		return m_pHKAnimContainer->m_bindings[index];
+	else
+		return 0;
+}
+
 template<class Enum, class Storage>
 class hkEnum
 {
@@ -445,16 +454,40 @@ public:
 class hkaAnimationControl : public hkReferencedObject
 {
 public:
+	static void* operator new(unsigned int nbytes) { hkThreadMemory& mem = hkThreadMemory::getInstance(); hkReferencedObject* b = static_cast<hkReferencedObject*>(mem.allocateChunk(static_cast<int>(nbytes), static_cast<HK_MEMORY_CLASS>(0x3b))); b->m_memSizeAndFlags = static_cast<unsigned short>(nbytes); return b; }
+	static void operator delete(void* p) { hkReferencedObject* b = static_cast<hkReferencedObject*>(p); hkThreadMemory& mem = hkThreadMemory::getInstance(); mem.deallocateChunk(p, b->m_memSizeAndFlags, static_cast<HK_MEMORY_CLASS>(0x3b)); }
 	const hkaAnimationBinding* getAnimationBinding() const { return m_binding; }
+	void setLocalTime(float t) { m_localTime = t; }
 	void setTrackWeight(int track, unsigned char weight) { m_trackWeights[track] = weight; }
 	float m_localTime;
 	float m_weight;
 	hkArray<unsigned char> m_trackWeights;
 	const hkaAnimationBinding* m_binding;
+	hkArray<void*> m_listeners;
+	float m_motionTrackWeight;
 };
 
 class hkaDefaultAnimationControl : public hkaAnimationControl
 {
+public:
+	hkaDefaultAnimationControl(const hkaAnimationBinding* binding, hkBool startEaseIn = true, int maxCycles = -1);
+	void setMasterWeight(float weight) { m_masterWeight = weight; }
+	void setPlaybackSpeed(float speed) { m_playbackSpeed = speed; }
+protected:
+	float m_masterWeight;
+	float m_playbackSpeed;
+	unsigned int m_overflowCount;
+	unsigned int m_underflowCount;
+	int m_maxCycles;
+	int m_pad44[3];
+	hkVector4 m_easeInCurve;
+	hkVector4 m_easeOutCurve;
+	float m_easeInvDuration;
+	float m_easeT;
+	int m_easeStatus;
+	float m_cropStartAmountLocalTime;
+	float m_cropEndAmountLocalTime;
+	hkArray<void*> m_defaultListeners;
 };
 
 class hkaAnimatedSkeleton : public hkReferencedObject
@@ -463,6 +496,7 @@ public:
 	static void* operator new(unsigned int nbytes) { hkThreadMemory& mem = hkThreadMemory::getInstance(); hkReferencedObject* b = static_cast<hkReferencedObject*>(mem.allocateChunk(static_cast<int>(nbytes), HK_MEMORY_CLASS_ANIM_RIG)); b->m_memSizeAndFlags = static_cast<unsigned short>(nbytes); return b; }
 	static void operator delete(void* p) { hkReferencedObject* b = static_cast<hkReferencedObject*>(p); hkThreadMemory& mem = hkThreadMemory::getInstance(); mem.deallocateChunk(p, b->m_memSizeAndFlags, HK_MEMORY_CLASS_ANIM_RIG); }
 	hkaAnimatedSkeleton(const hkaSkeleton* skeleton);
+	void addAnimationControl(hkaAnimationControl* control);
 	const hkaSkeleton* getSkeleton() const { return m_skeleton; }
 	void setReferencePoseWeightThreshold(float val) { m_referencePoseWeightThreshold = val; }
 	void getDeltaReferenceFrame(float deltaTime, hkQsTransform& deltaMotionOut) const;

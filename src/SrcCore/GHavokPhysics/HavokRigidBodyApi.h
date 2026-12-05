@@ -235,7 +235,7 @@ public:
 
 __declspec(align(16)) class hkQsTransform {
 public: // Transform export
-	hkQsTransform() {} hkQsTransform(const hkQsTransform& other); void setIdentity(); void setInverse(const hkQsTransform& a); void setMul(const hkQsTransform& a, const hkQsTransform& b); void get4x4ColumnMajor(float* matrix) const; hkBool set4x4ColumnMajor(const float* p); hkQsTransform& operator=(const hkQsTransform& transform);
+	hkQsTransform() {} hkQsTransform(const hkQsTransform& other); void setIdentity(); void setInverse(const hkQsTransform& a); void setMul(const hkQsTransform& a, const hkQsTransform& b); void get4x4ColumnMajor(float* matrix) const; hkBool set4x4ColumnMajor(const float* p); hkQsTransform& operator=(const hkQsTransform& transform); void setTranslation(const hkVector4& t) { m_translation = t; } void setRotation(const hkVector4& r) { m_rotation = r; } void setScale(const hkVector4& s) { m_scale = s; }
 	hkVector4 m_translation; /* +0x000 */
 	hkVector4 m_rotation; /* +0x010 */
 	hkVector4 m_scale; /* +0x020 */
