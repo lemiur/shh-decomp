@@ -474,7 +474,7 @@ inline TAIDB_ActivityRecord::TAIDB_ActivityRecord(TAIXMLActivity& data)
 	InitFromXmlData(data);
 }
 
-inline TAIDatabaseMgr* TAIDatabaseMgr::GetInstance()
+inline TAIDatabaseMgr* TAIDatabaseMgr::GetInstance() // FUNCTION: SHH 0x101587e0
 {
 	if (!s_pDBMGR)
 	{

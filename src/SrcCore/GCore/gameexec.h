@@ -69,7 +69,7 @@ protected:
 	static void LogFragReport(TFragReport* pReport); // gameexec.cpp:1156
 	void Map_Clear(); // gameexec.cpp:1655
 public:
-	void Map_Completed(); // gameexec.h:193
+	void Map_Completed() { m_status.mapCompleted = true; } // gameexec.h:193
 	void NotifyRenderFrameComplete(); // gameexec.cpp:1301
 	void GetCameraWorldTransform(float elapsed); // gameexec.cpp:3393
 	TMatrix4* GetListenerTransform();

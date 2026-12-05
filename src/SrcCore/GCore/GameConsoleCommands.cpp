@@ -25,7 +25,21 @@
 #include "AI.h"
 #include "AIWorkingMemory.h"
 #include "StdTimer.h"
+#include "StdFile.h"
+#include "DialogueEngine.h"
+#include "../../Slayer/StdOS/PC/pcStdFile.h"
+#include "ICinematicsManager.h"
+#include "ICutscene.h"
+#include "IPoint.h"
+#include "InstanceManager.h"
+#include "IStreamedCinematicManager.h"
+#include "IRumbleRecorder.h"
+#include "CharacterInventory.h"
 
+static inline TEInterface* IEngine()
+{
+	return IStandard->base.pIF;
+}
 
 
 
@@ -49,14 +63,76 @@
 
 
 
+bool TConsoleCommandSetBind::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10148c20
+{
+	if (dArgs.Length() < 6)
+		return false;
 
+	unsigned char stream = (unsigned char)AToI(*dArgs[1]);
+	if (stream >= INPUT_STREAM_COUNT)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Invalid input stream ID %d", stream));
+		return false;
+	}
 
+	unsigned char cmd;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToCommand(&cmd, *dArgs[2]))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Invalid command ID %d", cmd));
+		return false;
+	}
 
+	unsigned char id;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToInputDevice(&id, *dArgs[3]))
+	{
+		id = (unsigned char)AToI(*dArgs[3]);
+		if (id >= INPUT_DEVICE_COUNT)
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("Invalid input device %d", id));
+			return false;
+		}
+	}
 
+	if (!IEngine()->Input()->GetPortCount(id) && id != INPUT_DEVICE_COUNT)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("No devices of type %d available", id));
+		return false;
+	}
 
+	unsigned char bDevID;
+	if (StrICmp(*dArgs[4], "ANY") == 0)
+		bDevID = INPUT_DEVID_ANY;
+	else
+		bDevID = (unsigned char)AToI(*dArgs[4]);
 
+	unsigned char bBinding;
+	unsigned char object;
+	if (id != INPUT_DEVICE_COUNT)
+	{
+		if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToBindTarget(&bBinding, &object, id, *dArgs[5]))
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("Invalid bind target %s", *dArgs[5]));
+			return false;
+		}
+	}
 
+	float rMinRange = -1.0f;
+	float rMaxRange = 1.0f;
+	float rScaler = 1.0f;
+	if (dArgs.Length() > 6)
+	{
+		rMinRange = AToF(*dArgs[6]);
+		if (dArgs.Length() > 7)
+		{
+			rMaxRange = AToF(*dArgs[7]);
+			if (dArgs.Length() > 8)
+				rScaler = AToF(*dArgs[8]);
+		}
+	}
 
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->SetBinding(stream, cmd, id, bDevID, object, bBinding, rMinRange, rMaxRange, rScaler);
+	return true;
+}
 
 
 
@@ -77,14 +153,73 @@
 
 
 
+bool TConsoleCommandAddBind::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10149190
+{
+	if (dArgs.Length() < 6)
+		return false;
 
+	unsigned char stream = (unsigned char)AToI(*dArgs[1]);
+	if (stream >= INPUT_STREAM_COUNT)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Invalid input stream ID %d", stream));
+		return false;
+	}
 
+	unsigned char cmd;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToCommand(&cmd, *dArgs[2]))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Invalid command ID %d", cmd));
+		return false;
+	}
 
+	unsigned char id;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToInputDevice(&id, *dArgs[3]))
+	{
+		id = (unsigned char)AToI(*dArgs[3]);
+		if (id >= INPUT_DEVICE_COUNT)
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("Invalid input device %d", id));
+			return false;
+		}
+	}
 
+	if (!IEngine()->Input()->GetPortCount(id))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("No devices of type %d available", id));
+		return false;
+	}
 
+	unsigned char bDevID;
+	if (StrICmp(*dArgs[4], "ANY") == 0)
+		bDevID = INPUT_DEVID_ANY;
+	else
+		bDevID = (unsigned char)AToI(*dArgs[4]);
 
+	unsigned char bBinding;
+	unsigned char object;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToBindTarget(&bBinding, &object, id, *dArgs[5]))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Invalid bind target %s", *dArgs[5]));
+		return false;
+	}
 
+	float rMinRange = -1.0f;
+	float rMaxRange = 1.0f;
+	float rScaler = 1.0f;
+	if (dArgs.Length() > 6)
+	{
+		rMinRange = AToF(*dArgs[6]);
+		if (dArgs.Length() > 7)
+		{
+			rMaxRange = AToF(*dArgs[7]);
+			if (dArgs.Length() > 8)
+				rScaler = AToF(*dArgs[8]);
+		}
+	}
 
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->AddBinding(stream, cmd, id, bDevID, object, bBinding, rMinRange, rMaxRange, rScaler);
+	return true;
+}
 
 
 
@@ -109,192 +244,57 @@
 
 
 
+bool TConsoleCommandSetConfig::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x101496f0
+{
+	if (dArgs.Length() < 5)
+		return false;
 
+	int deviceUID = AToI(*dArgs[1]);
+	int configID = AToI(*dArgs[2]);
 
+	unsigned char cmd;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToCommand(&cmd, *dArgs[3]))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("[TConsoleCommandSetConfig] Invalid command ID %d", cmd));
+		return false;
+	}
 
+	unsigned char device;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToInputDevice(&device, *dArgs[4]))
+	{
+		device = (unsigned char)AToI(*dArgs[4]);
+		if (device >= INPUT_DEVICE_COUNT)
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("[TConsoleCommandSetConfig] Invalid input device %d", device));
+			return false;
+		}
+	}
 
+	unsigned char binding;
+	unsigned char inputObject;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToBindTarget(&binding, &inputObject, device, *dArgs[5]))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Invalid bind target %s", *dArgs[5]));
+		return false;
+	}
 
+	float minRange = -1.0f;
+	float maxRange = 1.0f;
+	float scalar = 1.0f;
+	if (dArgs.Length() > 6)
+	{
+		minRange = AToF(*dArgs[6]);
+		if (dArgs.Length() > 7)
+		{
+			maxRange = AToF(*dArgs[7]);
+			if (dArgs.Length() > 8)
+				scalar = AToF(*dArgs[8]);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->SetConfigBinding(deviceUID, configID, cmd, device, inputObject, binding, minRange, maxRange, scalar);
+	return true;
+}
 
 
 
@@ -304,6 +304,245 @@ bool TConsoleCommandQuit::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 {
 	return true;
 
+}
+
+
+
+
+
+
+bool TConsoleCommandGhost::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10149ae0
+{
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf("Ghost: (Default:Ghost)/UnGhost an IObject.");
+		IStandard->base.pIF->lpConsole->printf("Usage: ghost <Object ID>\" [options]");
+		IStandard->base.pIF->lpConsole->printf("       tick \"<Object Name>\" [options]");
+		IStandard->base.pIF->lpConsole->printf("  -g -ghost  : Ghosts the IObject.");
+		IStandard->base.pIF->lpConsole->printf("  -u -unghost : Unghosts the IObject.");
+		return true;
+	}
+
+	IObject* pObject = NULL;
+	TString strObject(dArguments[1]);
+	if ((*strObject)[0] == '"')
+	{
+		strObject = *strObject + 1;
+		strObject.SetLength(strObject.Length() - 1);
+		pObject = TGO::GetObjectByName(TIDString(strObject));
+	}
+	else
+		pObject = TGO::GetObject(strObject.ToInt(), false);
+
+	if (pObject)
+	{
+		bool bGhost = true;
+		int i = 2;
+		while (dArguments.Length() > i && (*dArguments[i])[0] == '-')
+		{
+			switch ((*dArguments[i++])[1])
+			{
+			case 'g':
+			case 'G':
+				bGhost = true;
+				break;
+			case 'u':
+			case 'U':
+				bGhost = false;
+				break;
+			default:
+				IStandard->base.pIF->lpConsole->printf(TString("ERROR: unknown option '%c'.", (*dArguments[i - 1])[1]));
+				return false;
+			}
+		}
+		if (bGhost)
+			pObject->Ghost();
+		else
+			pObject->UnGhost();
+	}
+	else
+	{
+		IStandard->base.pIF->lpConsole->printf("Object not found.");
+		return false;
+	}
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+// Tick stays a stub: retail reserves 4 unused bytes after the first Length() temporary (frame 0x74, ours 0x70).
+bool TConsoleCommandTick::Execute(const TArray<TString>& dArguments) // STUB: SHH 0x10149e80
+{
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf("Tick: (Default:Enables)/Disables the MANAGERFLAGS_TICK for an IObject.");
+		IStandard->base.pIF->lpConsole->printf("Usage: tick <Object ID>\" [options]");
+		IStandard->base.pIF->lpConsole->printf("       tick \"<Object Name>\" [options]");
+		IStandard->base.pIF->lpConsole->printf("  -e -enable  : Enables the tick flag.");
+		IStandard->base.pIF->lpConsole->printf("  -d -disable : Disables the tick flag.");
+		return true;
+	}
+
+	IObject* pObject = NULL;
+	TString strObject = dArguments[1];
+	if ((*strObject)[0] == '"')
+	{
+		strObject = *strObject + 1;
+		strObject.SetLength(strObject.Length() - 1);
+		pObject = TGO::GetObjectByName(TIDString(strObject));
+	}
+	else
+		pObject = TGO::GetObject(strObject.ToInt(), false);
+
+	if (pObject)
+	{
+		bool bDisable = false;
+		for (int i = 2; dArguments.Length() > i && (*dArguments[i])[0] == '-'; )
+		{
+			switch ((*dArguments[i++])[1])
+			{
+			case 'e':
+			case 'E':
+				bDisable = false;
+				break;
+			case 'd':
+			case 'D':
+				bDisable = true;
+				break;
+			default:
+				IStandard->base.pIF->lpConsole->printf(TString("ERROR: unknown option '%c'.", (*dArguments[i - 1])[1]));
+				return false;
+			}
+		}
+		if (bDisable)
+			pObject->SetManagerFlags(pObject->managerFlags & ~MANAGERFLAG_UNK8);
+		else
+			pObject->SetManagerFlags(pObject->managerFlags | MANAGERFLAG_UNK8);
+	}
+	else
+	{
+		IStandard->base.pIF->lpConsole->printf("Object not found.");
+		return false;
+	}
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TConsoleCommandBugsave::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014a210
+{
+	if (dArgs.Length() <= 1)
+	{
+		IStandard->base.pIF->lpConsole->printf("You must specify the name of the bug file to save to");
+		return true;
+	}
+
+	TString fname("%s\\%s.bug", "..\\Bugs", *dArgs[1]);
+
+	Dir_Create("..\\Bugs");
+
+	const TStdFileHandle* hFile = StdFile::Open(CreateAccess, *fname, false);
+	if (StdFile::GetError(hFile))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Couldn't create file '%s'", *fname));
+		return true;
+	}
+
+	TString mapName;
+	TGO::Map_QueryName(mapName);
+	TMatrix4 mtx = TGO::GetCamera()->Mtx_GetWorld();
+	TString str("\"%s\" <%.5f, %.5f, %.5f> <%.5f, %.5f, %.5f> <%.5f, %.5f, %.5f> <%8.3f, %8.3f, %8.3f>", *mapName,
+		mtx.rx.x, mtx.rx.y, mtx.rx.z,
+		mtx.ry.x, mtx.ry.y, mtx.ry.z,
+		mtx.rz.x, mtx.rz.y, mtx.rz.z,
+		mtx.rl.x, mtx.rl.y, mtx.rl.z);
+
+	StdFile::Serialize(hFile, str.Length(), (void*)*str);
+	StdFile::Close(hFile);
+
+	return true;
+}
+
+
+bool TConsoleCommandBugload::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014a550
+{
+	if (dArgs.Length() <= 1)
+	{
+		IStandard->base.pIF->lpConsole->printf("You must specify the name of the bug file to load from");
+		return true;
+	}
+
+	TString fname("%s\\%s.bug", "..\\Bugs", *dArgs[1]);
+
+	if (!StdFile::Exists(*fname, false))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Couldn't find bug file '%s'", *fname));
+		return true;
+	}
+
+	char* pBuffer;
+	int size;
+	StdFile::ReadAll(*fname, (void*&)pBuffer, size, 0);
+
+	TString str(size, pBuffer);
+
+
+
+
+
+	TArray<TString> dInfo;
+	str.GetMultiDelimited(dInfo, 5, "<> ,\n", false);
+	if (dInfo.Length() < 13)
+	{
+
+		IStandard->base.pIF->lpConsole->printf("Data in file appears to be in incorrect format");
+
+		return false;
+	}
+	TString mapName;
+
+
+	TGO::Map_QueryName(mapName);
+	if (!EqualsI(mapName, dInfo[0]))
+		IStandard->base.pIF->lpConsole->printf(TString("This point is associated with map '%s', but you are running map '%s': info may not be valid", *dInfo[0], *mapName));
+
+	TMatrix4 mtx;
+
+
+	mtx.rx.x = dInfo[1].ToFloat();
+	mtx.rx.y = dInfo[2].ToFloat();
+	mtx.rx.z = dInfo[3].ToFloat();
+	mtx.ry.x = dInfo[4].ToFloat();
+	mtx.ry.y = dInfo[5].ToFloat();
+	mtx.ry.z = dInfo[6].ToFloat();
+	mtx.rz.x = dInfo[7].ToFloat();
+	mtx.rz.y = dInfo[8].ToFloat();
+	mtx.rz.z = dInfo[9].ToFloat();
+	mtx.rl.x = dInfo[10].ToFloat();
+	mtx.rl.y = dInfo[11].ToFloat();
+	mtx.rl.z = dInfo[12].ToFloat();
+
+	IStandard->base.pIF->lpConsole->printf(TString("Swithchec to location <%8.3f, %8.3f, %8.3f>", mtx.rl.x, mtx.rl.y, mtx.rl.z));
+
+	return true;
 }
 
 
@@ -432,295 +671,56 @@ bool TConsoleCommandQuit::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TConsoleCommandRumble::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014b360
+{
+	ICharacter* pPlayer = gGame->GetPrimaryCharacter();
+	if (!pPlayer)
+		return false;
+
+	if (dArgs.Length() == 3 && StrICmp(*dArgs[1], "record") == 0)
+	{
+		static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->StartRecording(pPlayer->QueryInputStreamId(), *dArgs[2]);
+		return true;
+	}
+	if (dArgs.Length() == 2 && StrICmp(*dArgs[1], "log") == 0)
+	{
+		static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->LogData();
+		return true;
+	}
+	if (dArgs.Length() == 2 && StrICmp(*dArgs[1], "quit") == 0)
+	{
+		static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->Quit();
+		return true;
+	}
+	if (dArgs.Length() == 2 && StrICmp(*dArgs[1], "stop") == 0)
+	{
+		static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->StopRecording();
+		return true;
+	}
+	if (dArgs.Length() == 3 && StrICmp(*dArgs[1], "resolution") == 0)
+	{
+		static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->SetResolution(dArgs[2].ToFloat());
+		return true;
+	}
+	if (StrICmp(*dArgs[1], "test") == 0)
+	{
+		if (dArgs.Length() == 3)
+			static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->SetTestString(*dArgs[2]);
+		else
+			static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->SetTestString(NULL);
+		return true;
+	}
+	if ((dArgs.Length() == 3 || dArgs.Length() == 4) && StrICmp(*dArgs[1], "play") == 0)
+	{
+		// The original parses the play time and then passes 0 for it.
+		float time = 0.0f;
+		if (dArgs.Length() == 4)
+			time = dArgs[3].ToFloat();
+		static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->PlayRumble(pPlayer->QueryInputStreamId(), *dArgs[2], 0.0f, 0.0f, 0.0f, false, 0, 0.0f);
+		return true;
+	}
+	return false;
+}
 
 
 
@@ -755,6 +755,41 @@ bool TConsoleCommandRumbleScale::Execute(const TArray<TString>& dArgs) // FUNCTI
 
 
 
+bool TConsoleCommandDelete::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014b880
+{
+	if (dArgs.Length() >= 2)
+	{
+		TScriptDef* pDef = TInstanceManager::FindScriptDef(*dArgs[1]);
+		if (!pDef)
+			pDef = TInstanceManager::FindScriptDef(*TString("i%s", *dArgs[1]));
+		if (pDef)
+		{
+			TArray<IObject*> dList;
+			TGO::List_GetAllObjects(dList);
+			int count = 0;
+			for (int i = 0; i < dList.Length(); i++)
+			{
+				if (dList[i]->IsTypeOf(pDef->GetTypeInfo()))
+				{
+					count++;
+					TGO::Object_DestroyDelayed(dList[i], 0.25f, TGDamage());
+				}
+			}
+			IStandard->base.pIF->lpConsole->printf(TString("Total %s deleted: %i:", *dArgs[1], count));
+			return true;
+		}
+		else
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("Can't find type %s:", *dArgs[1]));
+			return false;
+		}
+	}
+	else
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Must enter 'delete itype'"));
+		return false;
+	}
+}
 
 
 
@@ -917,66 +952,31 @@ bool TConsoleCommandRumbleScale::Execute(const TArray<TString>& dArgs) // FUNCTI
 
 
 
+bool TConsoleCommandTestCondition::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014cbd0
+{
+	TString x;
 
+	for (int i = 1; i < dArgs.Length(); i++)
+	{
+		x.Append(*dArgs[i]);
+		x.Append(" ");
+	}
 
+	ICharacter* pPlayer = gGame->GetPrimaryCharacter();
 
+	if (!pPlayer)
+		return false;
 
+	int result = TGO::Interface_DialogueEngine()->Conditional(pPlayer, *x, NULL);
+	if (result == -1)
+		TGO::UIMessage("FAILED", false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+	else if (result == 1)
+		TGO::UIMessage("TRUE", false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+	else if (result == 0)
+		TGO::UIMessage("FALSE", false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 // TConsoleCommandKill::Execute
 bool TConsoleCommandKill::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014ce10
@@ -1001,42 +1001,42 @@ bool TConsoleCommandKillAll::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 	return true;
 }
 
-void ShowFiles(const char* directory, const char* extension, const char* desc);
+void ShowFiles(const char* directory, const char* extension, const char* desc) // FUNCTION: SHH 0x1014ce50
+{
+	ASSERT(directory);
+	ASSERT(extension);
+	ASSERT(desc);
 
+	IStandard->base.pIF->lpConsole->printf("");
 
+	TString filespec("%s\\*.%s", directory, extension);
+	TArray<TRefFile*> dRef;
+	Dir_Find(dRef, filespec, true, false, false);
+	if (dRef.Length())
+	{
 
+		for (int i = 0; i < dRef.Length(); )
+		{
+			TString message;
 
+			for (int j = 0; j < 3 && i < dRef.Length(); j++, i++)
+			{
+				TString append(dRef[i]->name);
+				append.Path_StripExt();
+				message += TString("%-24s", *append);
+			}
 
+			IStandard->base.pIF->lpConsole->printf(*message);
+		}
+		ClearAndDelete(dRef);
+	}
+	else
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("<no valid %s in directory>", desc));
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IStandard->base.pIF->lpConsole->printf("");
+}
 bool TConsoleCommandChangeMap::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014d180
 {
 	if (dArgs.Length() == 1)
@@ -1080,22 +1080,22 @@ bool TConsoleCommandDie::Execute(const TArray<TString>&) // FUNCTION: SHH 0x1014
 	pPlayer->Event_Die(params);
 	return true;
 }
+bool TConsoleCommandNextmap::Execute(const TArray<TString>&) // FUNCTION: SHH 0x1014d370
+{
+	if (!gGame->m_pManager_Map->Queue_MapChange("", false, true, "", false))
+	{
+		TString curName;
+		gGame->m_pManager_Map->Query_Name(curName);
 
+		IStandard->base.pIF->lpConsole->printf(TString("Couldn't find 'next' map past map '%s'", *curName));
+	}
+	else
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		gGame->Map_Completed();
+	}
+	return true;
+}
 
 
 
@@ -1209,79 +1209,79 @@ bool TConsoleCommandVideo::Execute(const TArray<TString>& dArgs) // FUNCTION: SH
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TConsoleCommandWatch::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014db10
+{
+	// Counts the watch modes; the original tests each entry twice.
+
+	int newMode = -1;
+
+	if (dArgs.Length() > 1)
+	{
+		newMode = dArgs[1].ToInt();
+
+		if (newMode < 0)
+			newMode = -1;
+		else
+		{
+			int count;
+			for (count = 0; pWatchDesc[count]; count++)
+			{
+				if (!pWatchDesc[count])
+					break;
+			}
+			if (newMode >= count)
+				newMode = -1;
+		}
+	}
+
+	if (newMode == -1)
+	{
+		IStandard->base.pIF->lpConsole->printf("Watch modes:");
+		for (int i = 0; pWatchDesc[i]; i++)
+			IStandard->base.pIF->lpConsole->printf(TString("  %d - %s", i, pWatchDesc[i]));
+		return false;
+	}
+
+	if (newMode == IStandard->base.pIF->pDynamicParams->watchMode)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Watch mode already set to %s", pWatchDesc[newMode]));
+		return true;
+	}
+
+	int oldMode = IStandard->base.pIF->pDynamicParams->watchMode;
+	IStandard->base.pIF->lpConsole->Variables().SetDelayed("watchmode", *dArgs[1], false);
+	IStandard->base.pIF->lpConsole->printf(TString("Watch mode changed from %s to %s", pWatchDesc[oldMode], pWatchDesc[newMode]));
+	return true;
+}
+bool TConsoleCommandCutscene::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014ddc0
+{
+
+	int index = -1;
+	TArray<ICutscene*> dCutscene;
+	static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetCutsceneList(dCutscene);
+
+	if (dArgs.Length() > 1)
+	{
+		index = dArgs[1].ToInt();
+		if (index < 0)
+			index = -1;
+		else if (index >= dCutscene.Length())
+			index = -1;
+	}
+
+	if (index == -1)
+	{
+		IStandard->base.pIF->lpConsole->printf("Cutscenes:");
+		for (int i = 0; i < dCutscene.Length(); i++)
+			IStandard->base.pIF->lpConsole->printf(TString("%d - '%s'", i, dCutscene[i]->m_instanceName.ToString().GetBufPtr()));
+		return false;
+	}
+	else
+	{
+		dCutscene[index]->SendTrigger(dCutscene[index], false);
+		return true;
+	}
+}
 
 
 
@@ -1309,36 +1309,36 @@ bool TConsoleCommandGod::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 
 }
 
 
+bool TConsoleCommandWarp::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014e100
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (dArgs.Length() == 1)
+	{
+		TArray<IPointWarp::TWarpData> dList;
+		IPointWarp::GetList(dList);
+		if (dList.Length() == 0)
+			IStandard->base.pIF->lpConsole->printf("Couldn't find any warp-to location!");
+		else
+		{
+			IStandard->base.pIF->lpConsole->printf("The following are valid warp locations:");
+			for (int i = 0; i < dList.Length(); i++)
+			{
+				IPointWarp::TWarpData data = dList[i];
+				IStandard->base.pIF->lpConsole->printf(TString("  (idx%4d), (object id %08X), Desc: %s", data.index, data.id, *data.pData->m_desc));
+			}
+		}
+	}
+	else
+	{
+		int idx = AToI(*dArgs[1]);
+		IPointWarp* pTarget = IPointWarp::Get(idx);
+		if (pTarget)
+			IPointWarp::WarpTo(pTarget);
+		else
+			IStandard->base.pIF->lpConsole->printf(TString("Couldn't find warp index %d", idx));
+	}
+	return true;
+}
 
 
 
@@ -1599,44 +1599,44 @@ bool TConsoleCommandReportMem::Execute(const TArray<TString>& dArgs) // FUNCTION
 	return true;
 }
 
+static void L_FindScriptDefs(TArray<TString>& dString, TScriptDef* pRoot, int indent) // FUNCTION: SHH 0x10150920 static L_FindScriptDefs
+{
+	if (!pRoot)
+		return;
 
+	TString output;
+	for (int i = 0; i < indent; i++)
+		output.Append('.');
+	output.Append(pRoot->m_szScript);
+	dString.Add(output);
 
+	for (TScriptDef* pChild = pRoot->m_pScriptDefChild; pChild; pChild = pChild->m_pScriptDefNextSibling)
 
+		L_FindScriptDefs(dString, pChild, indent + 1);
 
+}
+bool TConsoleCommandLogClass::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x101506a0
+{
+	TString name("IObject");
+	if (dArgs.Length() >= 2)
+		name = dArgs[1];
 
+	TScriptDef* pDef = TInstanceManager::FindScriptDef(*name);
+	if (!pDef)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Couldn't find class of name '%s'", *name));
+		return false;
+	}
 
+	TArray<TString> dString;
+	L_FindScriptDefs(dString, pDef, 0);
+	for (int i = 0; i < dString.Length(); i++)
+		Log(TString("%s", *dString[i]));
 
+	IStandard->base.pIF->lpConsole->printf(TString("Classes starting at root '%s' (%d items)were logged to your message.log file", *name, dString.Length()));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 // TConsoleCommandCrash::Execute
 bool TConsoleCommandCrash::Execute(const TArray<TString>&) // FUNCTION: SHH 0x10150a10
 {
@@ -1645,30 +1645,30 @@ bool TConsoleCommandCrash::Execute(const TArray<TString>&) // FUNCTION: SHH 0x10
 	return true;
 }
 
+bool TConsoleTrans::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10150a30
+{
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Usage: %s <sequencename> [tween ticks] [skip ticks]", *dArguments[0]));
+		return true;
+	}
 
+	ICharacter* pPlayer = gGame->GetPrimaryCharacter();
+	if (!pPlayer)
+		return true;
 
+	int tween = 0;
+	int skip = 0;
+	if (dArguments.Length() >= 3)
+		tween = dArguments[2].ToInt();
+	if (dArguments.Length() >= 4)
+		skip = dArguments[3].ToInt();
 
+	if (!pPlayer->TriggerToSequence(NULL, *dArguments[1], static_cast<float>(tween) * static_cast<double>(TTickTime::m_tickTime), skip, false, 1.0f, false))
+		IStandard->base.pIF->lpConsole->printf(TString("Couldn't find sequence %s to transition to", *dArguments[1]));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -1691,35 +1691,35 @@ bool TConsoleCommandExecuteScript::Execute(const TArray<TString>& dArguments) //
 	return true;
 }
 
+bool TConsoleTransTarget::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10150d80
+{
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Usage: %s <sequencename> [tween ticks]", *dArguments[0]));
+		return true;
+	}
 
+	ICharacter* pPlayer = gGame->GetPrimaryCharacter();
+	if (!pPlayer)
+		return true;
 
+	TAIWMFact* pFact = pPlayer->GetAI()->GetWorkingMemory()->FindFactCharacterNearest(pPlayer->GetAI(), pPlayer->Mtx_GetPosition(), false, false);
+	ICharacter* pTarget = pFact ? (ICharacter*)TGO::GetObject(pFact->GetTargetObject(), false) : NULL;
+	if (!pTarget)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Couldn't find valid target"));
+		return true;
+	}
 
+	int tween = 0;
+	if (dArguments.Length() >= 3)
+		tween = dArguments[2].ToInt();
 
+	if (!pTarget->TriggerToSequence(NULL, *dArguments[1], static_cast<float>(tween) * static_cast<double>(TTickTime::m_tickTime), 0, false, 1.0f, false))
+		IStandard->base.pIF->lpConsole->printf(TString("Couldn't find sequence %s to transition to", *dArguments[1]));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -1847,64 +1847,64 @@ bool TConsoleProfile::Execute(const TArray<TString>& dArguments) // FUNCTION: SH
 
 
 
+bool TConsoleMoveto::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10151a80
+{
+	if (dArguments.Length() < 4)
+	{
+		IStandard->base.pIF->lpConsole->printf("Format: moveto x y z");
+		return true;
+	}
+	TVector v(dArguments[1].ToFloat(), dArguments[2].ToFloat(), dArguments[3].ToFloat());
+
+	IStandard->base.pIF->lpConsole->printf(TString("Moving to %.2f %.2f %.2f", v.x, v.y, v.z));
+
+	ICharacter* pPlayer = gGame->GetPrimaryCharacter();
+	if (!pPlayer)
+		return false;
+
+	TMatrix4 matrix = pPlayer->Mtx_GetWorld();
+	matrix.rl = v;
+	pPlayer->Mtx_SetWorld(matrix, true);
+	return true;
+}
 
 
+bool TConsoleFace::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10151c60
+{
+	if (dArguments.Length() < 4)
+	{
+		IStandard->base.pIF->lpConsole->printf("Format: face x y z (y is ignored)");
+		return true;
+	}
 
+	TVector v(dArguments[1].ToFloat(), dArguments[2].ToFloat(), dArguments[3].ToFloat());
 
+	ICharacter* pCharacter = gGame->GetPrimaryCharacter();
+	if (!pCharacter)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("pCharacter is NULL!"));
+		return false;
+	}
 
+	v.y = 0.0f;
+	v.Normalize();
+	if (v.Length() == 0.0f)
+	{
+		IStandard->base.pIF->lpConsole->printf("Don't be dumb.");
+		return false;
+	}
 
+	IStandard->base.pIF->lpConsole->printf(TString("Making player face %.2f %.2f %.2f", v.x, v.y, v.z));
 
+	TMatrix4 matrix = pCharacter->Mtx_GetWorld();
 
+	matrix.rz = v;
+	matrix.ry = TVector::UNITY;
+	matrix.rx = TVector::UNITY % matrix.rz;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pCharacter->Mtx_SetWorld(matrix, true);
+	return true;
+}
 
 
 bool TConsoleLockStream::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10151f90
@@ -1937,211 +1937,211 @@ bool TConsoleLockStream::Execute(const TArray<TString>& dArguments) // FUNCTION:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool SetProperty(TProperty* pProperty, IObject* pObject, const TArray<TString>& dValues) // FUNCTION: SHH 0x101520c0
+{
+	if (dValues.Length() == 0)
+		return false;
+
+	bool bResult = false;
+	switch (pProperty->GetPropType())
+	{
+	case eptBool:
+		{
+			const char* pValue = dValues[0].GetBufPtr();
+			bool bValue = false;
+			if (*pValue == 't' || *pValue == 'T')
+				bValue = true;
+			else if (*pValue == 'f' || *pValue == 'F')
+				bValue = false;
+			else
+				bValue = AToI(pValue) != 0;
+			*(bool*)pProperty->GetPropertyDataPtr(pObject) = bValue;
+			bResult = true;
+		}
+		break;
+	case eptInteger:
+		*(int*)pProperty->GetPropertyDataPtr(pObject) = AToI(*dValues[0]);
+		bResult = true;
+		break;
+	case eptFloat:
+		*(float*)pProperty->GetPropertyDataPtr(pObject) = AToF(*dValues[0]);
+		bResult = true;
+		break;
+	case eptString:
+		((TString*)pProperty->GetPropertyDataPtr(pObject))->Set(*dValues[0]);
+		bResult = true;
+		break;
+	case eptColor:
+		if (dValues.Length() == 3)
+		{
+			((TRGB*)pProperty->GetPropertyDataPtr(pObject))->Set(AToF(*dValues[0]), AToF(*dValues[1]), AToF(*dValues[2]));
+			bResult = true;
+		}
+		break;
+	}
+	return bResult;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TConsoleCommandSetProp::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10152340
+{
+	if (dArguments.Length() < 4)
+	{
+		IStandard->base.pIF->lpConsole->printf("SETPROP: Sets a property for all instances of a class.");
+		IStandard->base.pIF->lpConsole->printf("     Note that the property name is case-sensitive.");
+		IStandard->base.pIF->lpConsole->printf("     -c option specifies to include child classes.");
+		IStandard->base.pIF->lpConsole->printf("Usage: setprop [-c] <classname> \"<property>\" <value>");
+		return true;
+	}
+
+	bool bIncludeChildren = false;
+	int i = 1;
+	while ((*dArguments[i])[0] == '-')
+	{
+		switch ((*dArguments[i])[1])
+		{
+		case 'C':
+		case 'c':
+			bIncludeChildren = true;
+			break;
+		default:
+			IStandard->base.pIF->lpConsole->printf(TString("ERROR: unknown option '%c'.", (*dArguments[i])[1]));
+			return false;
+		}
+		i++;
+	}
+	TScriptDef* pDef = TInstanceManager::FindScriptDef(*dArguments[i]);
+	if (pDef)
+	{
+		TString strProperty(*dArguments[i + 1] + 1);
+		strProperty.SetLength(strProperty.Length() - 1);
+		TProperty* pProperty = pDef->FindProperty(*strProperty, true);
+		if (pProperty)
+		{
+			TArray<IObject*> dList;
+			TProximity proximity;
+			TGO::List_GetNearObject(dList, proximity, pDef, bIncludeChildren, (unsigned int)-1, true);
+			if (dList.Length())
+			{
+				TArray<TString> dValues;
+				for (int j = i + 2; j < dArguments.Length(); j++)
+					dValues.Add(dArguments[j]);
+
+				for (int k = 0; k < dList.Length(); k++)
+				{
+					IObject* pObject = dList[k];
+					if (SetProperty(pProperty, pObject, dValues))
+						IStandard->base.pIF->lpConsole->printf(*TString("%s(%d'%s')::\"%s\" Type='%s' set", pObject->GetScriptName(), pObject->id, pObject->m_instanceName, *strProperty, pProperty->GetTypeName()));
+					else
+						IStandard->base.pIF->lpConsole->printf(*TString("ERROR %s(%d:'%s')::\"%s\" Type='%s' NOT set", pObject->GetScriptName(), pObject->id, pObject->m_instanceName, *strProperty, pProperty->GetTypeName()));
+				}
+			}
+			else
+				IStandard->base.pIF->lpConsole->printf("No instances of that class exist");
+		}
+		else
+		{
+			IStandard->base.pIF->lpConsole->printf("Class does not contain that property");
+			return false;
+		}
+	}
+	else
+	{
+		IStandard->base.pIF->lpConsole->printf("No class found by that name");
+		return false;
+	}
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TConsoleCommandTrigger::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10152a10
+{
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf("TRIGGER: Sends a trigger event to an object.");
+		IStandard->base.pIF->lpConsole->printf("Usage: trigger <Object ID>\" [options]");
+		IStandard->base.pIF->lpConsole->printf("       trigger \"<Object Name>\" [options]");
+		IStandard->base.pIF->lpConsole->printf("  -u : sends an untrigger.");
+		IStandard->base.pIF->lpConsole->printf("  -c : sends a cinematic trigger.  Cinematic name is optional but must be in quotes.");
+		return true;
+	}
+
+	IObject* pObject = NULL;
+	TString strObject(dArguments[1]);
+	if ((*strObject)[0] == '"')
+	{
+		strObject = *strObject + 1;
+		strObject.SetLength(strObject.Length() - 1);
+		pObject = TGO::GetObjectByName(TIDString(strObject));
+	}
+	else
+		pObject = TGO::GetObject(strObject.ToInt(), false);
+
+	if (pObject)
+	{
+		bool bUntrigger = false;
+		bool bCinematic = false;
+		TString strCinematic;
+		int iArg = 2;
+		while (dArguments.Length() > iArg && (*dArguments[iArg])[0] == '-')
+		{
+			switch ((*dArguments[iArg++])[1])
+			{
+			case 'u':
+			case 'U':
+				bUntrigger = true;
+				break;
+			case 'c':
+			case 'C':
+				bCinematic = true;
+				if (iArg < dArguments.Length() - 1 && (*dArguments[iArg])[0] != '-')
+				{
+					strCinematic = dArguments[iArg++];
+				}
+				break;
+			default:
+				IStandard->base.pIF->lpConsole->printf(TString("ERROR: unknown option '%c'.", (*dArguments[iArg - 1])[1]));
+				return false;
+			}
+		}
+		IObject::GlobalSendTrigger(pObject, bUntrigger, NULL, bCinematic, strCinematic.Length() ? &strCinematic : NULL, false);
+	}
+	else
+	{
+		IStandard->base.pIF->lpConsole->printf("Object not found.");
+		return false;
+	}
+	return true;
+}
 
 
 
@@ -2173,71 +2173,71 @@ bool TConsoleCommandMessageBox::Execute(const TArray<TString>& dArguments) // FU
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TConsoleCommnadPlaycin::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10152e80
+{
+	TArray<IStreamedCinematicManager*> dCinematic;
+	TProximity proximity;
+	TGO::List_GetNearObject((TArray<IObject*>&)dCinematic, proximity, IStreamedCinematicManager::GetClassScriptDef(), true, (unsigned int)-1, false);
+	for (int i = dCinematic.Length() - 1; i >= 0; i--)
+	{
+		IStreamedCinematicManager* pCinematic = dCinematic[i];
+		if (pCinematic->m_strCinematicStream.Length())
+			continue;
+		dCinematic.Remove(i);
+	}
+
+	if (dArguments.Length() < 2)
+	{
+		if (dCinematic.Length() == 0)
+			IStandard->base.pIF->lpConsole->printf("No valid loaded cinematics on this level!");
+		else
+		{
+			IStandard->base.pIF->lpConsole->printf("You must specify a cin name.  Valid names are:");
+			for (int i = 0; i < dCinematic.Length(); i++)
+				IStandard->base.pIF->lpConsole->printf(TString("   %s", *dCinematic[i]->m_strCinematicStream));
+		}
+		return false;
+	}
+
+	for (int i = 0; i < dCinematic.Length(); i++)
+	{
+		if (StrICmp(*dCinematic[i]->m_strCinematicStream, *dArguments[1]) == 0)
+		{
+			IStreamedCinematicManager* pCinematic = dCinematic[i];
+			ICutscene* pCutscene = NULL;
+			if (pCinematic->IsPlaying())
+				pCinematic->UnTrigger();
+
+			TArray<ICutscene*> dCutscene;
+			TProximity cutsceneProximity;
+			TGO::List_GetNearObject((TArray<IObject*>&)dCutscene, cutsceneProximity, ICutscene::GetClassScriptDef(), true, (unsigned int)-1, false);
+			for (int j = 0; j < dCutscene.Length(); j++)
+			{
+				for (int k = 0; k < dCutscene[j]->m_dPassthroughTrigger.Length(); k++)
+				{
+					if (dCutscene[j]->m_dPassthroughTrigger[k].GetPtr() == pCinematic)
+					{
+						pCutscene = dCutscene[j];
+						break;
+					}
+				}
+			}
+
+			if (pCutscene)
+				IObject::GlobalSendTrigger(pCutscene, false, NULL, false, NULL, false);
+			else
+				pCinematic->Trigger();
+
+			IStandard->base.pIF->lpConsole->printf("Triggering cinematic!");
+			return true;
+		}
+	}
+
+	IStandard->base.pIF->lpConsole->printf(TString("Couldn't find that cinematic named '%s'.  Valid names are:", *dArguments[1]));
+	for (int i = 0; i < dCinematic.Length(); i++)
+		IStandard->base.pIF->lpConsole->printf(TString("   %s", *dCinematic[i]->m_strCinematicStream));
+	return true;
+}
 
 // TConsoleCommandAnimState::Execute
 bool TConsoleCommandAnimState::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10153570
@@ -2570,6 +2570,57 @@ bool TConsoleCommandStartSequenceEditor::Execute(const TArray<TString>& dArgs) /
 	TInGameSequenceEditor::Instance()->ExecuteConsoleCommand();
 	return true;
 }
+
+bool TConsoleCommandAddAmmoToWeapon::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10155030
+{
+	TString realWeaponName;
+	realWeaponName.Empty();
+	if (dArgs.Length() < 2 || !dArgs[1].IsInt())
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Usage: AddAmmoToWeapon <ammo amount> [weapon name]"));
+		return true;
+	}
+
+	int nAmmo = dArgs[1].ToInt();
+	if (dArgs.Length() > 2)
+		realWeaponName = dArgs[2];
+
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pPlayer)
+		return false;
+
+	if (realWeaponName.IsEmpty() && pPlayer->Inventory()->HeldItem())
+		realWeaponName = pPlayer->Inventory()->HeldItem()->GetName();
+	else if (realWeaponName.IsEmpty())
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Usage: AddAmmoToWeapon <ammo amount> [weapon name]"));
+		IStandard->base.pIF->lpConsole->printf(TString("No Weapon specified and no in hand weapon"));
+		return true;
+	}
+
+	IWeapon* pWeapon = rtti_cast<IWeapon>(pPlayer->Inventory()->FindByName(realWeaponName));
+	if (pWeapon)
+	{
+		pWeapon->Weapon_AddAmmo(nAmmo);
+		return true;
+	}
+	else
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Usage: AddAmmoToWeapon <ammo amount> [weapon name]"));
+		IStandard->base.pIF->lpConsole->printf(TString("No Weapon with the specified name"));
+	}
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
 #include "StdHashString.h"
 #include "StdDynArray.hpp"
 #include "StdContainerManager.h"

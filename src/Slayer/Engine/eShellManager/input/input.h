@@ -429,5 +429,11 @@ inline TInputDevice* TIF_Input::GetDevice(INPUT_DEVICE device, unsigned char bDe
 	return m_rgdlpDevices[device].At(bDevID);
 }
 
+enum INPUT_DEVID
+{
+	INPUT_DEVID_INVALID = 255,
+	INPUT_DEVID_ANY = 254
+};
+
 #endif
 
