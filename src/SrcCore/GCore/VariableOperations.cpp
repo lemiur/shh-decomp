@@ -114,10 +114,10 @@ void TUpdateVariableController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTI
 }
 
 
-void TUpdateVariable::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10254330 // Verify controller dispatch and the variable definition loop.
+void TUpdateVariable::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10254330
 {	const TArray<TVariableDefinition>& dVariables = TVariableSystem::GetInstance()->GetDefinitionList();
 
-	pScriptDef->Prop_AddIDStr("__varUpdateHidden", m_varName, 2);
+	pScriptDef->Prop_AddIDStr("___varUpdateHidden", m_varName, 2);
 
 	pScriptDef->Prop_Controller_Begin_("Variable", reinterpret_cast<TControllerInterface<int, void>&>(*this), 0, __FILE__, __LINE__);
 	pScriptDef->Prop_Controller_AddNull("None");
@@ -347,10 +347,10 @@ void IVariableTest::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x1
 	m_varTest.UpdateProps();
 }
 
-void TTestVariable::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10254c30 // Verify controller dispatch and the variable definition loop.
+void TTestVariable::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10254c30
 {	const TArray<TVariableDefinition>& dVariables = TVariableSystem::GetInstance()->GetDefinitionList();
 
-	pScriptDef->Prop_AddIDStr("__varTestHidden", m_varName, 2);
+	pScriptDef->Prop_AddIDStr("___varTestHidden", m_varName, 2);
 
 	pScriptDef->Prop_Controller_Begin_("Variable", reinterpret_cast<TControllerInterface<int, void>&>(*this), 0, __FILE__, __LINE__);
 	pScriptDef->Prop_Controller_AddNull("None");

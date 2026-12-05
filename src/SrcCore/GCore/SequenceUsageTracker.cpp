@@ -19,17 +19,17 @@
 
 
 
-
 TSequenceUsageTracker::TSequenceUsageTracker() : m_hMesh(false) // FUNCTION: SHH 0x1024f350
 {
 	m_pCurrent = 0;
 }
 
-
-
-
-
-
+TSequenceUsageTracker::~TSequenceUsageTracker() // FUNCTION: SHH 0x1024f3c0
+{
+	TArray<TSequenceUsageForMesh*> dData;
+	m_hMesh.AccumulateData(dData);
+	ClearAndDelete(dData);
+}
 void TSequenceUsageTracker::Mesh_Begin(const ICharacter* pCharacter) // FUNCTION: SHH 0x1024f470
 {
 	char scriptName[64];
@@ -73,24 +73,26 @@ void TSequenceUsageTracker::Mesh_End() // FUNCTION: SHH 0x1024f770
 }
 
 
+void TSequenceUsageTracker::GetDataForScript(TArray<THashString<unsigned int, 53>*>& dData, const char* pScriptName, bool& requiresCombat) // FUNCTION: SHH 0x1024f790
+{
+	requiresCombat = false;
 
+	TArray<TSequenceUsageForMesh*> dAll;
+	m_hMesh.AccumulateData(dAll);
 
+	TString compare(pScriptName);
+	compare.ToLower();
+	for (int i = 0; i < dAll.Length(); ++i)
+	{
+		if (compare == dAll[i]->m_scriptName)
+		{
+			if (dAll[i]->m_requiresCombat)
+				requiresCombat = true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			dData.Add(&dAll[i]->m_hUsed);
+		}
+	}
+}
 
 THashString<unsigned int, 53>* TSequenceUsageTracker::GetDataForMesh(const TFileName& filename) // FUNCTION: SHH 0x1024f8f0
 {
@@ -99,6 +101,30 @@ THashString<unsigned int, 53>* TSequenceUsageTracker::GetDataForMesh(const TFile
 		return 0;
 
 	return &pMesh->m_hUsed;
+}
+
+void TSequenceUsageTracker::GetAllScripts(TArray<const char*>& dScripts) const // FUNCTION: SHH 0x1024f930
+{
+	dScripts.Clear();
+
+	TArray<TSequenceUsageForMesh*> dTemp;
+	m_hMesh.AccumulateData(dTemp);
+
+	for (int i = 0; i < dTemp.Length(); ++i)
+	{
+		bool found = false;
+		for (int j = 0; j < dScripts.Length(); ++j)
+		{
+			if (StrICmp(dScripts[j], dTemp[i]->m_scriptName) == 0)
+			{
+				found = true;
+				break;
+			}
+		}
+
+		if (!found)
+			dScripts.Add(dTemp[i]->m_scriptName);
+	}
 }
 
 // FUNCTION: SHH 0x10250290 ??_E?$THashString@I$0DF@@@UAEPAXI@Z
