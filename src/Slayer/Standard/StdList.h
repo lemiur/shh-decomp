@@ -63,7 +63,7 @@ private:
 	unsigned int m_allocSize;
 	T* m_buffer;
 
-	unsigned int _NextIndex(unsigned int _el) const { return _el >= m_size - 1 ? 0 : _el + 1; }
+	unsigned int _NextIndex(unsigned int _el) const { if (_el >= m_size - 1) return 0; return _el + 1; }
 	unsigned int _PrevIndex(unsigned int _el) const;
 };
 
@@ -2020,7 +2020,7 @@ void TCircularArray<T>::Pop()
 		--m_allocSize;
 	}
 }
-
+template <class T> typename TCircularArray<T>::iterator TCircularArray<T>::iterator::operator++() { m_index = m_container->_NextIndex(m_index); return *this; }
 template <class T>
 inline void TCircularArray<T>::Expand(int size)
 {
