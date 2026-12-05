@@ -9036,3 +9036,21 @@ template void TXMLPropertyFormatter::Deserialize<ICharacterVariationManager::TXM
 template void TXMLPropertyFormatter::Deserialize<TCharacterLoadInfo>(char const*, TCharacterLoadInfo&, TXMLPropNodeLink const*);
 // FUNCTION: SHH 0x1055b440 ??$Deserialize@UTCharacterBoneInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTCharacterBoneInfo@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TCharacterBoneInfo>(char const*, TCharacterBoneInfo&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x10540bd0 ??$XML_Deserialize@UTXML@ICharacterVariationManager@@@TXMLDataLoader@@SA_NPBDAAUTXML@ICharacterVariationManager@@ABUTFileName@@_N@Z
+template bool TXMLDataLoader::XML_Deserialize<ICharacterVariationManager::TXML>(const char*, ICharacterVariationManager::TXML&, const TFileName&, bool);
+// FUNCTION: SHH 0x10549150 ??$XML_DeserializeDelegate@UTXML@ICharacterVariationManager@@@TXMLDataLoader@@SA_NPBDAAUTXML@ICharacterVariationManager@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+template bool TXMLDataLoader::XML_DeserializeDelegate<ICharacterVariationManager::TXML>(const char*, ICharacterVariationManager::TXML&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+// FUNCTION: SHH 0x105496d0 ??$XML_SerializeBinaryOnlyIfNeeded@UTXML@ICharacterVariationManager@@@TXMLDataLoader@@SAXAAUTXML@ICharacterVariationManager@@ABUTFileName@@I@Z
+template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<ICharacterVariationManager::TXML>(ICharacterVariationManager::TXML&, const TFileName&, unsigned int);
+// FUNCTION: SHH 0x10542e70 ??$XML_Deserialize@UTCharacterLoadInfo@@@TXMLDataLoader@@SA_NPBDAAUTCharacterLoadInfo@@ABUTFileName@@_N@Z
+template bool TXMLDataLoader::XML_Deserialize<TCharacterLoadInfo>(const char*, TCharacterLoadInfo&, const TFileName&, bool);
+// FUNCTION: SHH 0x1054c820 ??$XML_DeserializeDelegate@UTCharacterLoadInfo@@@TXMLDataLoader@@SA_NPBDAAUTCharacterLoadInfo@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+template bool TXMLDataLoader::XML_DeserializeDelegate<TCharacterLoadInfo>(const char*, TCharacterLoadInfo&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+// FUNCTION: SHH 0x1054cd50 ??$XML_SerializeBinaryOnlyIfNeeded@UTCharacterLoadInfo@@@TXMLDataLoader@@SAXAAUTCharacterLoadInfo@@ABUTFileName@@I@Z
+template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TCharacterLoadInfo>(TCharacterLoadInfo&, const TFileName&, unsigned int);
+// FUNCTION: SHH 0x10543c30 ??$XML_Deserialize@UTCharacterBoneInfo@@@TXMLDataLoader@@SA_NPBDAAUTCharacterBoneInfo@@ABUTFileName@@_N@Z
+template bool TXMLDataLoader::XML_Deserialize<TCharacterBoneInfo>(const char*, TCharacterBoneInfo&, const TFileName&, bool);
+// FUNCTION: SHH 0x1054d260 ??$XML_DeserializeDelegate@UTCharacterBoneInfo@@@TXMLDataLoader@@SA_NPBDAAUTCharacterBoneInfo@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+template bool TXMLDataLoader::XML_DeserializeDelegate<TCharacterBoneInfo>(const char*, TCharacterBoneInfo&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+// FUNCTION: SHH 0x1054d790 ??$XML_SerializeBinaryOnlyIfNeeded@UTCharacterBoneInfo@@@TXMLDataLoader@@SAXAAUTCharacterBoneInfo@@ABUTFileName@@I@Z
+template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TCharacterBoneInfo>(TCharacterBoneInfo&, const TFileName&, unsigned int);
