@@ -25,285 +25,10 @@
 #include "AI.h"
 #include "AIWorkingMemory.h"
 #include "StdTimer.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// TConsoleCommandQuit::Execute
-bool TConsoleCommandQuit::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10149ad0
+#include "StdFile.h"
+static inline TEInterface* IEngine()
 {
-	return true;
-
+	return IStandard->base.pIF;
 }
 
 
@@ -338,12 +63,76 @@ bool TConsoleCommandQuit::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 
 
 
+bool TConsoleCommandSetBind::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10148c20
+{
+	if (dArgs.Length() < 6)
+		return false;
 
+	unsigned char stream = (unsigned char)AToI(*dArgs[1]);
+	if (stream >= INPUT_STREAM_COUNT)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Invalid input stream ID %d", stream));
+		return false;
+	}
 
+	unsigned char cmd;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToCommand(&cmd, *dArgs[2]))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Invalid command ID %d", cmd));
+		return false;
+	}
 
+	unsigned char id;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToInputDevice(&id, *dArgs[3]))
+	{
+		id = (unsigned char)AToI(*dArgs[3]);
+		if (id >= INPUT_DEVICE_COUNT)
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("Invalid input device %d", id));
+			return false;
+		}
+	}
 
+	if (!IEngine()->Input()->GetPortCount(id) && id != INPUT_DEVICE_COUNT)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("No devices of type %d available", id));
+		return false;
+	}
 
+	unsigned char bDevID;
+	if (StrICmp(*dArgs[4], "ANY") == 0)
+		bDevID = INPUT_DEVID_ANY;
+	else
+		bDevID = (unsigned char)AToI(*dArgs[4]);
+
+	unsigned char bBinding;
+	unsigned char object;
+	if (id != INPUT_DEVICE_COUNT)
+	{
+		if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToBindTarget(&bBinding, &object, id, *dArgs[5]))
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("Invalid bind target %s", *dArgs[5]));
+			return false;
+		}
+	}
+
+	float rMinRange = -1.0f;
+	float rMaxRange = 1.0f;
+	float rScaler = 1.0f;
+	if (dArgs.Length() > 6)
+	{
+		rMinRange = AToF(*dArgs[6]);
+		if (dArgs.Length() > 7)
+		{
+			rMaxRange = AToF(*dArgs[7]);
+			if (dArgs.Length() > 8)
+				rScaler = AToF(*dArgs[8]);
+		}
+	}
 
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->SetBinding(stream, cmd, id, bDevID, object, bBinding, rMinRange, rMaxRange, rScaler);
+	return true;
+}
 
 
 
@@ -364,14 +153,73 @@ bool TConsoleCommandQuit::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 
 
 
+bool TConsoleCommandAddBind::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10149190
+{
+	if (dArgs.Length() < 6)
+		return false;
 
+	unsigned char stream = (unsigned char)AToI(*dArgs[1]);
+	if (stream >= INPUT_STREAM_COUNT)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Invalid input stream ID %d", stream));
+		return false;
+	}
 
+	unsigned char cmd;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToCommand(&cmd, *dArgs[2]))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Invalid command ID %d", cmd));
+		return false;
+	}
 
+	unsigned char id;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToInputDevice(&id, *dArgs[3]))
+	{
+		id = (unsigned char)AToI(*dArgs[3]);
+		if (id >= INPUT_DEVICE_COUNT)
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("Invalid input device %d", id));
+			return false;
+		}
+	}
 
+	if (!IEngine()->Input()->GetPortCount(id))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("No devices of type %d available", id));
+		return false;
+	}
 
+	unsigned char bDevID;
+	if (StrICmp(*dArgs[4], "ANY") == 0)
+		bDevID = INPUT_DEVID_ANY;
+	else
+		bDevID = (unsigned char)AToI(*dArgs[4]);
 
+	unsigned char bBinding;
+	unsigned char object;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToBindTarget(&bBinding, &object, id, *dArgs[5]))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Invalid bind target %s", *dArgs[5]));
+		return false;
+	}
 
+	float rMinRange = -1.0f;
+	float rMaxRange = 1.0f;
+	float rScaler = 1.0f;
+	if (dArgs.Length() > 6)
+	{
+		rMinRange = AToF(*dArgs[6]);
+		if (dArgs.Length() > 7)
+		{
+			rMaxRange = AToF(*dArgs[7]);
+			if (dArgs.Length() > 8)
+				rScaler = AToF(*dArgs[8]);
+		}
+	}
 
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->AddBinding(stream, cmd, id, bDevID, object, bBinding, rMinRange, rMaxRange, rScaler);
+	return true;
+}
 
 
 
@@ -396,23 +244,129 @@ bool TConsoleCommandQuit::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 
 
 
+bool TConsoleCommandSetConfig::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x101496f0
+{
+	if (dArgs.Length() < 5)
+		return false;
 
+	int deviceUID = AToI(*dArgs[1]);
+	int configID = AToI(*dArgs[2]);
 
+	unsigned char cmd;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToCommand(&cmd, *dArgs[3]))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("[TConsoleCommandSetConfig] Invalid command ID %d", cmd));
+		return false;
+	}
 
+	unsigned char device;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToInputDevice(&device, *dArgs[4]))
+	{
+		device = (unsigned char)AToI(*dArgs[4]);
+		if (device >= INPUT_DEVICE_COUNT)
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("[TConsoleCommandSetConfig] Invalid input device %d", device));
+			return false;
+		}
+	}
 
+	unsigned char binding;
+	unsigned char inputObject;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToBindTarget(&binding, &inputObject, device, *dArgs[5]))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Invalid bind target %s", *dArgs[5]));
+		return false;
+	}
 
+	float minRange = -1.0f;
+	float maxRange = 1.0f;
+	float scalar = 1.0f;
+	if (dArgs.Length() > 6)
+	{
+		minRange = AToF(*dArgs[6]);
+		if (dArgs.Length() > 7)
+		{
+			maxRange = AToF(*dArgs[7]);
+			if (dArgs.Length() > 8)
+				scalar = AToF(*dArgs[8]);
+		}
+	}
 
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->SetConfigBinding(deviceUID, configID, cmd, device, inputObject, binding, minRange, maxRange, scalar);
+	return true;
+}
 
 
 
 
+// TConsoleCommandQuit::Execute
+bool TConsoleCommandQuit::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10149ad0
+{
+	return true;
 
+}
 
 
 
 
 
 
+bool TConsoleCommandGhost::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10149ae0
+{
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf("Ghost: (Default:Ghost)/UnGhost an IObject.");
+		IStandard->base.pIF->lpConsole->printf("Usage: ghost <Object ID>\" [options]");
+		IStandard->base.pIF->lpConsole->printf("       tick \"<Object Name>\" [options]");
+		IStandard->base.pIF->lpConsole->printf("  -g -ghost  : Ghosts the IObject.");
+		IStandard->base.pIF->lpConsole->printf("  -u -unghost : Unghosts the IObject.");
+		return true;
+	}
+
+	IObject* pObject = NULL;
+	TString strObject(dArguments[1]);
+	if ((*strObject)[0] == '"')
+	{
+		strObject = *strObject + 1;
+		strObject.SetLength(strObject.Length() - 1);
+		pObject = TGO::GetObjectByName(TIDString(strObject));
+	}
+	else
+		pObject = TGO::GetObject(strObject.ToInt(), false);
+
+	if (pObject)
+	{
+		bool bGhost = true;
+		int i = 2;
+		while (dArguments.Length() > i && (*dArguments[i])[0] == '-')
+		{
+			switch ((*dArguments[i++])[1])
+			{
+			case 'g':
+			case 'G':
+				bGhost = true;
+				break;
+			case 'u':
+			case 'U':
+				bGhost = false;
+				break;
+			default:
+				IStandard->base.pIF->lpConsole->printf(TString("ERROR: unknown option '%c'.", (*dArguments[i - 1])[1]));
+				return false;
+			}
+		}
+		if (bGhost)
+			pObject->Ghost();
+		else
+			pObject->UnGhost();
+	}
+	else
+	{
+		IStandard->base.pIF->lpConsole->printf("Object not found.");
+		return false;
+	}
+	return true;
+}
 
 
 
@@ -424,8 +378,62 @@ bool TConsoleCommandQuit::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 
 
 
+// Tick stays a stub: retail reserves 4 unused bytes after the first Length() temporary (frame 0x74, ours 0x70).
+bool TConsoleCommandTick::Execute(const TArray<TString>& dArguments) // STUB: SHH 0x10149e80
+{
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf("Tick: (Default:Enables)/Disables the MANAGERFLAGS_TICK for an IObject.");
+		IStandard->base.pIF->lpConsole->printf("Usage: tick <Object ID>\" [options]");
+		IStandard->base.pIF->lpConsole->printf("       tick \"<Object Name>\" [options]");
+		IStandard->base.pIF->lpConsole->printf("  -e -enable  : Enables the tick flag.");
+		IStandard->base.pIF->lpConsole->printf("  -d -disable : Disables the tick flag.");
+		return true;
+	}
 
+	IObject* pObject = NULL;
+	TString strObject = dArguments[1];
+	if ((*strObject)[0] == '"')
+	{
+		strObject = *strObject + 1;
+		strObject.SetLength(strObject.Length() - 1);
+		pObject = TGO::GetObjectByName(TIDString(strObject));
+	}
+	else
+		pObject = TGO::GetObject(strObject.ToInt(), false);
 
+	if (pObject)
+	{
+		bool bDisable = false;
+		for (int i = 2; dArguments.Length() > i && (*dArguments[i])[0] == '-'; )
+		{
+			switch ((*dArguments[i++])[1])
+			{
+			case 'e':
+			case 'E':
+				bDisable = false;
+				break;
+			case 'd':
+			case 'D':
+				bDisable = true;
+				break;
+			default:
+				IStandard->base.pIF->lpConsole->printf(TString("ERROR: unknown option '%c'.", (*dArguments[i - 1])[1]));
+				return false;
+			}
+		}
+		if (bDisable)
+			pObject->SetManagerFlags(pObject->managerFlags & ~MANAGERFLAG_UNK8);
+		else
+			pObject->SetManagerFlags(pObject->managerFlags | MANAGERFLAG_UNK8);
+	}
+	else
+	{
+		IStandard->base.pIF->lpConsole->printf("Object not found.");
+		return false;
+	}
+	return true;
+}
 
 
 
@@ -439,47 +447,39 @@ bool TConsoleCommandQuit::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 
 
 
+bool TConsoleCommandBugsave::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014a210
+{
+	if (dArgs.Length() <= 1)
+	{
+		IStandard->base.pIF->lpConsole->printf("You must specify the name of the bug file to save to");
+		return true;
+	}
 
+	TString fname("%s\\%s.bug", "..\\Bugs", *dArgs[1]);
 
+	Dir_Create("..\\Bugs");
 
+	const TStdFileHandle* hFile = StdFile::Open(CreateAccess, *fname, false);
+	if (StdFile::GetError(hFile))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Couldn't create file '%s'", *fname));
+		return true;
+	}
 
+	TString mapName;
+	TGO::Map_QueryName(mapName);
+	TMatrix4 mtx = TGO::GetCamera()->Mtx_GetWorld();
+	TString str("\"%s\" <%.5f, %.5f, %.5f> <%.5f, %.5f, %.5f> <%.5f, %.5f, %.5f> <%8.3f, %8.3f, %8.3f>", *mapName,
+		mtx.rx.x, mtx.rx.y, mtx.rx.z,
+		mtx.ry.x, mtx.ry.y, mtx.ry.z,
+		mtx.rz.x, mtx.rz.y, mtx.rz.z,
+		mtx.rl.x, mtx.rl.y, mtx.rl.z);
 
+	StdFile::Serialize(hFile, str.Length(), (void*)*str);
+	StdFile::Close(hFile);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
