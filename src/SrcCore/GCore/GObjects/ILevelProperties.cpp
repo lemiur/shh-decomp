@@ -729,11 +729,11 @@ template IInstance* TScriptDefTemplate<ILevelProperties>::CreateDefaultInstance(
 // FUNCTION: SHH 0x10372390
 // FUNCTION: SHH 0x1035e910
 
-// STUB: SHH 0x10361d40
+// FUNCTION: SHH 0x10361d40
 template void TXMLPropertyFormatter::XML_ElementInstanceList(const TXMLEffectsGroupList&, TArray<TXMLEffectsGroup*>&, int);
 // FUNCTION: SHH 0x10361ea0
 template void TXMLPropertyTextStreamReader::XML_ElementInstanceList(TXMLPropertyFormatter&, const TXMLEffectsGroupList&, TArray<TXMLEffectsGroup*>&, int);
-// STUB: SHH 0x10362300
+// FUNCTION: SHH 0x10362300
 template void TXMLPropertyFormatter::XML_ElementInstanceList(const TXMLSpecialFXGroupList&, TArray<TXMLSpecialFX*>&, int);
 // FUNCTION: SHH 0x10362460
 template void TXMLPropertyTextStreamReader::XML_ElementInstanceList(TXMLPropertyFormatter&, const TXMLSpecialFXGroupList&, TArray<TXMLSpecialFX*>&, int);
@@ -756,7 +756,7 @@ void ILevelProperties::GetScriptDefNames(TArray<TString>& nameArray, TScriptDef*
 	}
 }
 
-// STUB: SHH 0x103719e0 ??$Serialize@UTXMLEffectsGroupManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLEffectsGroupManager@@AAUTArchive@@@Z // The manager serialization expands a different set of helpers.
+// FUNCTION: SHH 0x103719e0 ??$Serialize@UTXMLEffectsGroupManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLEffectsGroupManager@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(TXMLPropertyFormatter&, char const*, TXMLEffectsGroupManager&, TArchive&);
 
 // FUNCTION: SHH 0x10363200 ??_ETXMLSpecialFX@@UAEPAXI@Z
@@ -812,9 +812,11 @@ template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(T
 // FUNCTION: SHH 0x10370f60 ??$XML_Element@UTRGB@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRGB@@11@Z
 // STUB: SHH 0x103707a0 ??$XML_ElementInstanceList@UTXMLSpecialFX@@UTXMLSpecialFXGroupList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLSpecialFXGroupList@@AAU?$TArray@PAUTXMLSpecialFX@@@@H@Z // The text writer emits the same extent with different instructions.
 // STUB: SHH 0x103709a0 ??$XML_ElementInstanceList@UTXMLSpecialFX@@UTXMLSpecialFXGroupList@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLSpecialFXGroupList@@AAU?$TArray@PAUTXMLSpecialFX@@@@H@Z // The binary writer emits the same extent with different instructions.
+// FUNCTION: SHH 0x103707a0 ??$XML_ElementInstanceList@UTXMLSpecialFX@@UTXMLSpecialFXGroupList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLSpecialFXGroupList@@AAU?$TArray@PAUTXMLSpecialFX@@@@H@Z
+// FUNCTION: SHH 0x103709a0 ??$XML_ElementInstanceList@UTXMLSpecialFX@@UTXMLSpecialFXGroupList@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLSpecialFXGroupList@@AAU?$TArray@PAUTXMLSpecialFX@@@@H@Z
 // FUNCTION: SHH 0x10370ad0 ??$XML_ElementInstanceList@UTXMLEffectsGroup@@UTXMLEffectsGroupList@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLEffectsGroupList@@AAU?$TArray@PAUTXMLEffectsGroup@@@@H@Z
-// STUB: SHH 0x10370bf0 ??$XML_ElementInstanceList@UTXMLEffectsGroup@@UTXMLEffectsGroupList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLEffectsGroupList@@AAU?$TArray@PAUTXMLEffectsGroup@@@@H@Z // The group text writer expands a shorter serialization path.
-// STUB: SHH 0x10370e10 ??$XML_ElementInstanceList@UTXMLEffectsGroup@@UTXMLEffectsGroupList@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLEffectsGroupList@@AAU?$TArray@PAUTXMLEffectsGroup@@@@H@Z // The group binary writer expands a shorter serialization path.
+// FUNCTION: SHH 0x10370bf0 ??$XML_ElementInstanceList@UTXMLEffectsGroup@@UTXMLEffectsGroupList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLEffectsGroupList@@AAU?$TArray@PAUTXMLEffectsGroup@@@@H@Z
+// FUNCTION: SHH 0x10370e10 ??$XML_ElementInstanceList@UTXMLEffectsGroup@@UTXMLEffectsGroupList@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLEffectsGroupList@@AAU?$TArray@PAUTXMLEffectsGroup@@@@H@Z
 // FUNCTION: SHH 0x10370680 ??$XML_ElementInstanceList@UTXMLSpecialFX@@UTXMLSpecialFXGroupList@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTXMLSpecialFXGroupList@@AAU?$TArray@PAUTXMLSpecialFX@@@@H@Z
 
 // FUNCTION: SHH 0x10363ca0 ??4TCinemaFilterBloomFX@@QAEAAU0@ABU0@@Z

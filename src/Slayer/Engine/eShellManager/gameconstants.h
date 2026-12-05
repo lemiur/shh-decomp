@@ -1,7 +1,7 @@
 #ifndef GAMECONSTANTS_H
 #define GAMECONSTANTS_H
 
-#include "../../Standard/StdHashString.h"
+#include "StdHashString.h"
 
 struct cvar;
 

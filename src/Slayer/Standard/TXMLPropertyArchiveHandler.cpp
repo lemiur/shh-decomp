@@ -59,7 +59,7 @@ bool TXMLPropertyArchiveHandler::Event_EndDocument() // FUNCTION: SHH 0x10cb2110
 
 
 
-bool TXMLPropertyArchiveHandler::Event_StartElement(const TSaxNode& node) // STUB: SHH 0x10cb2130 // The attribute construction and exception temporary layout differ.
+bool TXMLPropertyArchiveHandler::Event_StartElement(const TSaxNode& node) // FUNCTION: SHH 0x10cb2130
 {
 	TXMLPropNodeLink* pNode = new TXMLPropNodeLink(node.GetQualifiedName());
 	m_nodeStack.Back()->AddChild(pNode);

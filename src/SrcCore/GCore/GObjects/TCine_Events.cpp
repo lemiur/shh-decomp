@@ -369,7 +369,7 @@ void TCine_Event::RemoveEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x10777460
 	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Remove(pEvent->GetID());
 }
 
-TCine_Event* TCine_Event::FindEvent(int nID) // STUB: SHH 0x107774b0 // The persistent hash lookup reserves additional stack storage in retail.
+TCine_Event* TCine_Event::FindEvent(int nID) // FUNCTION: SHH 0x107774b0
 {
 	return TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Find(nID);
 }
@@ -758,7 +758,7 @@ void TCine_LookAt::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107783a0
 	}
 }
 
-void TCine_LookAt::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // STUB: SHH 0x10778480 // Retail retains more stack storage around the hash lookup.
+void TCine_LookAt::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // FUNCTION: SHH 0x10778480
 {
 
 
@@ -969,7 +969,7 @@ void TCine_Trigger::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10778a50
 
 
 
-void TCine_Trigger::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // STUB: SHH 0x10778cf0 // Retail reserves another stack slot around the converted instance reference.
+void TCine_Trigger::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // FUNCTION: SHH 0x10778cf0
 {
 	if (nRefType == ertiInstance)
 	{
@@ -1178,7 +1178,7 @@ void TCine_SequenceTrigger::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107
 
 
 
-void TCine_SequenceTrigger::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // STUB: SHH 0x10779510 // Retail retains more stack storage around the hash lookup.
+void TCine_SequenceTrigger::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // FUNCTION: SHH 0x10779510
 {
 
 
@@ -2073,7 +2073,7 @@ TString TCine_Dialog::GetValue() // FUNCTION: SHH 0x1077be70
 
 
 
-void TCine_SequenceSwitch::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // STUB: SHH 0x1077c520 // Retail retains more stack storage around the hash lookup.
+void TCine_SequenceSwitch::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // FUNCTION: SHH 0x1077c520
 {
 
 
@@ -2271,7 +2271,7 @@ template THash<TCine_Event*>::THash(unsigned int);
 template THash<TCine_Event*>::~THash();
 // FUNCTION: SHH 0x1079d1a0 ?Replace@?$THash@PAUTCine_Event@@@@QAE_NIPAUTCine_Event@@@Z
 template bool THash<TCine_Event*>::Replace(unsigned int, TCine_Event*);
-// STUB: SHH 0x1079d290 ?Find@?$THash@PAUTCine_Event@@@@QAEPAUTCine_Event@@I@Z // Retail uses a different iterator comparison and result path.
+// FUNCTION: SHH 0x1079d290 ?Find@?$THash@PAUTCine_Event@@@@QAEPAUTCine_Event@@I@Z
 template TCine_Event* THash<TCine_Event*>::Find(unsigned int);
 // FUNCTION: SHH 0x1079d320 ?Remove@?$THash@PAUTCine_Event@@@@QAE_NI@Z
 template bool THash<TCine_Event*>::Remove(unsigned int);

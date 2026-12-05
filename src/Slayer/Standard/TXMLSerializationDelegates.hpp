@@ -69,7 +69,7 @@ inline void XML_SerializationDelegate(T& data, TXMLPropertyFormatter& f)
 	data.XML_Serialize(f);
 }
 
-// Specialised out of line further down the original file (TVector at 84, TMatrix4 at 224, TQuat at 349,
+// Specialised further down the original file (TVector at 84, TMatrix4 at 224, TQuat at 349,
 // TAxisAngle at 360, TRGB at 382, TRGBA at 392, TRectangle at 403).
 struct TVector;
 struct TMatrix4;
@@ -125,6 +125,7 @@ struct TBounds
 
 #include "StdColor.h"
 #include "TXMLPropertyFormatter.h"
+#include "StdSimple.h"
 
 template <>
 inline void XML_SerializationDelegate<TRGB>(TRGB& rgb, TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10370620
@@ -132,6 +133,52 @@ inline void XML_SerializationDelegate<TRGB>(TRGB& rgb, TXMLPropertyFormatter& f)
 	f.XML_Attr("r", rgb.r);
 	f.XML_Attr("g", rgb.g);
 	f.XML_Attr("b", rgb.b);
+}
+
+template <>
+inline void XML_SerializationDelegate<TRGBA>(TRGBA& rgba, TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e7e5e0
+{
+	f.XML_Attr("r", rgba.r);
+	f.XML_Attr("g", rgba.g);
+	f.XML_Attr("b", rgba.b);
+	f.XML_Attr("a", rgba.a);
+}
+
+template <>
+inline void XML_SerializationDelegate<TRectangle>(TRectangle& rect, TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102e92f0
+{
+	f.XML_Attr("x", rect.x);
+	f.XML_Attr("y", rect.y);
+	f.XML_Attr("w", rect.width);
+	f.XML_Attr("h", rect.height);
+}
+
+#include "StdMathQuat.h"
+
+template <>
+inline void XML_SerializationDelegate<TVector>(TVector& vector, TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102e2bd0
+{
+	f.XML_Attr("x", vector.x);
+	f.XML_Attr("y", vector.y);
+	f.XML_Attr("z", vector.z);
+}
+
+template <>
+inline void XML_SerializationDelegate<TQuat>(TQuat& quat, TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102e8cb0
+{
+	f.XML_Attr("x", quat.x);
+	f.XML_Attr("y", quat.y);
+	f.XML_Attr("z", quat.z);
+	f.XML_Attr("w", quat.w);
+}
+
+template <>
+inline void XML_SerializationDelegate<TAxisAngle>(TAxisAngle& aa, TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102e8e70
+{
+	f.XML_Attr("x", aa.x);
+	f.XML_Attr("y", aa.y);
+	f.XML_Attr("z", aa.z);
+	f.XML_Attr("angle", aa.w);
 }
 
 #endif

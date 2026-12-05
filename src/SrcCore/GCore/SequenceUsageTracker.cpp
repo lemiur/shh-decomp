@@ -166,8 +166,8 @@ template void TArray<TSequenceUsageTracker::TSequenceUsageForMesh*>::Erase(TSequ
 template void ClearAndDelete<TArray<TSequenceUsageTracker::TSequenceUsageForMesh*> >(TArray<TSequenceUsageTracker::TSequenceUsageForMesh*>&);
 
 // FUNCTION: SHH 0x1024fd00 ?Find@?$THashString@I$0DF@@@QBE_NAAIPBD@Z
-// STUB: SHH 0x1024fdc0 ?Insert@?$THashString@I$0DF@@@QAEXPBDI@Z // The shared hash insertion emits a different call sequence.
+// FUNCTION: SHH 0x1024fdc0 ?Insert@?$THashString@I$0DF@@@QAEXPBDI@Z
 
 // FUNCTION: SHH 0x1024fc70 ??0TSequenceUsageForMesh@TSequenceUsageTracker@@QAE@XZ
-// STUB: SHH 0x102500e0 ?Insert@?$THashString@PAUTSequenceUsageForMesh@TSequenceUsageTracker@@$0BB@@@QAEXPBDPAUTSequenceUsageForMesh@TSequenceUsageTracker@@@Z // The shared hash insert template still differs in the iterator path.
+// FUNCTION: SHH 0x102500e0 ?Insert@?$THashString@PAUTSequenceUsageForMesh@TSequenceUsageTracker@@$0BB@@@QAEXPBDPAUTSequenceUsageForMesh@TSequenceUsageTracker@@@Z
 // STUB: SHH 0x10250860 ?Allocate@?$THashAllocator@PAUTSequenceUsageForMesh@TSequenceUsageTracker@@@@QAEPAU?$THashNode@PAUTSequenceUsageForMesh@TSequenceUsageTracker@@@@XZ

@@ -816,7 +816,7 @@ template int TArray<TAIEventDef>::Add(TAIEventDef const&);
 template void TXMLPropertyTextStreamReader::XML_ElementList<TAIXMLAttributeSetStanceData>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAttributeSetStanceData>&, int);
 // FUNCTION: SHH 0x1088e260 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIXMLAttributeSetStanceData>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAttributeSetStanceData>&, int);
-// STUB: SHH 0x1088e3d0 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
+// FUNCTION: SHH 0x1088e3d0 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLAttributeSetStanceData>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAttributeSetStanceData>&, int);
 // FUNCTION: SHH 0x1088e5c0 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TAIXMLAttributeSetStanceData>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAttributeSetStanceData>&, int);
@@ -952,7 +952,7 @@ template void TArray<TCBoneAnimTarget>::Erase(TCBoneAnimTarget*, TCBoneAnimTarge
 template void TArray<TCBoneAnimTarget>::Expand(int);
 // FUNCTION: SHH 0x10890ac0 ??1TAIXMLAttributeSetStanceData@@QAE@XZ // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
 // FUNCTION: SHH 0x10890cd0 ??$UninitializedCopy@PAU?$TArray@PAUTAIStateBase@@@@PAU1@@opt@@YAXPAU?$TArray@PAUTAIStateBase@@@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x108911f0 ??$SerializeValue@I@TXMLPropNodeLink@@QAEXABI@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// FUNCTION: SHH 0x108911f0 ??$SerializeValue@I@TXMLPropNodeLink@@QAEXABI@Z
 // FUNCTION: SHH 0x10891460 ?SetAllocLength@?$TArray@UTCBoneAnimTarget@@@@QAEXH@Z
 template void TArray<TCBoneAnimTarget>::SetAllocLength(int);
 // FUNCTION: SHH 0x10891780 ??$UninitializedCopy@PAUTAIEventDef@@PAU1@@opt@@YAXPAUTAIEventDef@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.

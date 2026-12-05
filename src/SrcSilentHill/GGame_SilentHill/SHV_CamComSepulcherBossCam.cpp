@@ -40,7 +40,7 @@ void TSHVCamComSepulcherBossCam::ResetVariables() // FUNCTION: SHH 0x10ede8b0
 
 
 
-void TSHVCamComSepulcherBossCam::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10edec50 // The XML formatter leaves eight more bytes of caller stack storage in retail.
+void TSHVCamComSepulcherBossCam::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10edec50
 {
 	f.XML_Element("Center", m_center);
 	f.XML_Element("NearOffset", m_nearOffset);

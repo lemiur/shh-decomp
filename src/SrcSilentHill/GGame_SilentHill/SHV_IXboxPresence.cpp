@@ -836,7 +836,7 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TSilentHillRP_Locati
 // FUNCTION: SHH 0x10e4a320 ??$UninitializedCopy@PAUTSilentHillRP_Mode@@PAU1@@opt@@YAXPAUTSilentHillRP_Mode@@00@Z
 // FUNCTION: SHH 0x10e4a750 ??$MoveOpt@PAUTSilentHillRP_LocationEntry@@PAU1@@detail@opt@@YAXPAUTSilentHillRP_LocationEntry@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10e4a840 ??$MoveOpt@PAUTSilentHillRP_Mode@@PAU1@@detail@opt@@YAXPAUTSilentHillRP_Mode@@00U?$IsPODTag@$0A@@01@@Z
-// STUB: SHH 0x10e46d00 ??$XML_ElementList@UTSilentHillRP_Mode@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSilentHillRP_Mode@@@@H@Z
+// FUNCTION: SHH 0x10e46d00 ??$XML_ElementList@UTSilentHillRP_Mode@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSilentHillRP_Mode@@@@H@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ElementList<TSilentHillRP_Mode>(char const*, TArray<TSilentHillRP_Mode>&, int);
 // FUNCTION: SHH 0x10e46f00 ??$XML_ElementList@UTSilentHillRP_LocationEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSilentHillRP_LocationEntry@@@@H@Z
@@ -845,11 +845,11 @@ template void TXMLPropertyFormatter::XML_ElementList<TSilentHillRP_LocationEntry
 template void* TXMLDataLoader::Res_DeserializeBinary<TSilentHillRichPresenceDatabase>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x10e47980 ??$Res_DeserializeText@UTSilentHillRichPresenceDatabase@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeText<TSilentHillRichPresenceDatabase>(TArchive&, int, TFileName const&, void*);
-// STUB: SHH 0x10e48c90 ??$XML_DeserializeBinary@UTSilentHillRichPresenceDatabase@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSilentHillRichPresenceDatabase@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10e48c90 ??$XML_DeserializeBinary@UTSilentHillRichPresenceDatabase@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSilentHillRichPresenceDatabase@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TSilentHillRichPresenceDatabase>(TSilentHillRichPresenceDatabase&, TArchive&);
 // FUNCTION: SHH 0x10e48ee0 ??$XML_DeserializeText@UTSilentHillRichPresenceDatabase@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTSilentHillRichPresenceDatabase@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSilentHillRichPresenceDatabase>(char const*, TSilentHillRichPresenceDatabase&, TArchive&, int, TSaxParserInterface*);
-// STUB: SHH 0x10e49010 ??$XML_SerializeBinary@UTSilentHillRichPresenceDatabase@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSilentHillRichPresenceDatabase@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10e49010 ??$XML_SerializeBinary@UTSilentHillRichPresenceDatabase@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSilentHillRichPresenceDatabase@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TSilentHillRichPresenceDatabase>(TSilentHillRichPresenceDatabase&, TArchive&);
 // FUNCTION: SHH 0x10e49e10 ??$Serialize@UTSilentHillRichPresenceDatabase@@@TXMLPropertyFormatter@@AAEXPBDAAUTSilentHillRichPresenceDatabase@@AAUTArchive@@@Z
 template void TXMLPropertyFormatter::Serialize<TSilentHillRichPresenceDatabase>(char const*, TSilentHillRichPresenceDatabase&, TArchive&);

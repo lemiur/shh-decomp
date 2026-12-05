@@ -67,7 +67,7 @@ void TMeshBoundInfo::TBound::Binary_Serialize(TArchive& archive) // FUNCTION: SH
 
 
 
-void TMeshBoundInfo::TSphere::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10efc7a0 // The shared XML formatter helpers leave different inline stack reservations.
+void TMeshBoundInfo::TSphere::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efc7a0
 {
 	TBound::XML_Serialize(f);
 	f.XML_Attr("radius", m_radius);
@@ -121,7 +121,7 @@ void TMeshBoundInfo::TCylinder::Binary_Serialize(TArchive& archive) // FUNCTION:
 
 
 
-void TMeshBoundInfo::TBox::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10efca30 // The shared XML formatter helpers leave different inline stack reservations.
+void TMeshBoundInfo::TBox::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efca30
 {
 	TBound::XML_Serialize(f);
 	f.XML_Element("vector3", m_offset, "Offset", "id");

@@ -1848,7 +1848,7 @@ bool TSplineCR::PrependControlPoint(TVector& Position, const TVector& Up, bool b
 
 
 
-TSplineCR* TSplineCR::GenerateRandomSpline() // STUB: SHH 0x10eb37f0 // Retail reserves a smaller frame for allocation and the continuation link.
+TSplineCR* TSplineCR::GenerateRandomSpline() // FUNCTION: SHH 0x10eb37f0
 {
 	TArray<TVector> dControlPoint;
 	TArray<TVector> dControlUp;
@@ -1866,7 +1866,7 @@ TSplineCR* TSplineCR::GenerateRandomSpline() // STUB: SHH 0x10eb37f0 // Retail r
 }
 
 
-TSplineCR* TSplineCR::GenerateRandomSpline(TVector& startPoint) // STUB: SHH 0x10eb3950 // Retail reserves a smaller frame for allocation and the continuation link.
+TSplineCR* TSplineCR::GenerateRandomSpline(TVector& startPoint) // FUNCTION: SHH 0x10eb3950
 {
 	TArray<TVector> dControlPoint;
 	TArray<TVector> dControlUp;

@@ -1,6 +1,6 @@
 #include "SHV_CamComInvestigation.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/standard/TXMLPropertyFormatter.hpp"
+#include "TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
 #include "GO.h"
 #include <limits.h>

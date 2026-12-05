@@ -1478,7 +1478,7 @@ inline TGameDecalsXMLPreCacher::TGenericDecalTemplate::~TGenericDecalTemplate() 
 
 
 
-TGameDecalsXMLPreCacher::TGenericDecalTemplate* TGameDecalsXMLPreCacher::TGenericDecalTemplateController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10203500
+inline TGameDecalsXMLPreCacher::TGenericDecalTemplate* TGameDecalsXMLPreCacher::TGenericDecalTemplateController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10203500
 {
 	if (StrICmp(name, TGenericDecalTemplate::XML_GetName()) == 0)
 	{
@@ -1997,14 +1997,14 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSurfacePropsPreCa
 // STUB: SHH 0x10203050 ??$XML_DeserializeText@UTProjectilePreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTProjectilePreCacher@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TProjectilePreCacher>(const char*, TProjectilePreCacher&, TTextReader&, TSaxParserInterface*);
 // STUB: SHH 0x10203140 ??$Serialize@UTGameDecalsXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTGameDecalsXMLPreCacher@@AAUTArchive@@@Z
-// STUB: SHH 0x102032a0 ??$XML_ElementInstanceList@UTGenericDecalTemplate@TGameDecalsXMLPreCacher@@UTGenericDecalTemplateController@2@@TXMLPropertyFormatter@@QAEXABUTGenericDecalTemplateController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTGenericDecalTemplate@TGameDecalsXMLPreCacher@@@@H@Z
-// STUB: SHH 0x10203410 ??$XML_ElementInstanceList@UTGenericDecalTemplate@TGameDecalsXMLPreCacher@@UTGenericDecalTemplateController@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTGenericDecalTemplateController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTGenericDecalTemplate@TGameDecalsXMLPreCacher@@@@H@Z
+// FUNCTION: SHH 0x102032a0 ??$XML_ElementInstanceList@UTGenericDecalTemplate@TGameDecalsXMLPreCacher@@UTGenericDecalTemplateController@2@@TXMLPropertyFormatter@@QAEXABUTGenericDecalTemplateController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTGenericDecalTemplate@TGameDecalsXMLPreCacher@@@@H@Z
+// FUNCTION: SHH 0x10203410 ??$XML_ElementInstanceList@UTGenericDecalTemplate@TGameDecalsXMLPreCacher@@UTGenericDecalTemplateController@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTGenericDecalTemplateController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTGenericDecalTemplate@TGameDecalsXMLPreCacher@@@@H@Z
 // STUB: SHH 0x102036d0 ??$XML_ElementInstanceList@UTSurface@TGameDecalsXMLPreCacher@@UTSurfaceController@2@@TXMLPropertyFormatter@@QAEXABUTSurfaceController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTSurface@TGameDecalsXMLPreCacher@@@@H@Z
 // STUB: SHH 0x10203830 ??$XML_ElementInstanceList@UTSurface@TGameDecalsXMLPreCacher@@UTSurfaceController@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTSurfaceController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTSurface@TGameDecalsXMLPreCacher@@@@H@Z
 // STUB: SHH 0x10203bd0 ??$XML_ElementInstanceList@UTSurface@TGameDecalsXMLPreCacher@@UTSurfaceController@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTSurfaceController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTSurface@TGameDecalsXMLPreCacher@@@@H@Z
 // STUB: SHH 0x10203d40 ??$XML_ElementInstanceList@UTSurface@TGameDecalsXMLPreCacher@@UTSurfaceController@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTSurfaceController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTSurface@TGameDecalsXMLPreCacher@@@@H@Z
 // STUB: SHH 0x10203f60 ??$XML_ElementInstanceList@UTSurface@TGameDecalsXMLPreCacher@@UTSurfaceController@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTSurfaceController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTSurface@TGameDecalsXMLPreCacher@@@@H@Z
-// STUB: SHH 0x102040a0 ??$XML_ElementInstanceList@UTGenericDecalTemplate@TGameDecalsXMLPreCacher@@UTGenericDecalTemplateController@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTGenericDecalTemplateController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTGenericDecalTemplate@TGameDecalsXMLPreCacher@@@@H@Z
+// FUNCTION: SHH 0x102040a0 ??$XML_ElementInstanceList@UTGenericDecalTemplate@TGameDecalsXMLPreCacher@@UTGenericDecalTemplateController@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTGenericDecalTemplateController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTGenericDecalTemplate@TGameDecalsXMLPreCacher@@@@H@Z
 // STUB: SHH 0x102041c0 ??$XML_ElementInstanceList@UTGenericDecalTemplate@TGameDecalsXMLPreCacher@@UTGenericDecalTemplateController@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTGenericDecalTemplateController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTGenericDecalTemplate@TGameDecalsXMLPreCacher@@@@H@Z
 // STUB: SHH 0x10204400 ??$XML_ElementInstanceList@UTGenericDecalTemplate@TGameDecalsXMLPreCacher@@UTGenericDecalTemplateController@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTGenericDecalTemplateController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTGenericDecalTemplate@TGameDecalsXMLPreCacher@@@@H@Z
 // STUB: SHH 0x10204820 ??$XML_DeserializeText@UTGameDecalsXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTGameDecalsXMLPreCacher@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
@@ -2013,7 +2013,7 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TGameDecalsXMLPreC
 // FUNCTION: SHH 0x10205560 ??$Deserialize@UTSurfacePropsPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTSurfacePropsPreCacher@@PBUTXMLPropNodeLink@@@Z
 // FUNCTION: SHH 0x10205740 ??$Serialize@UTProjectilePreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTProjectilePreCacher@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x102058d0 ??$Deserialize@UTProjectilePreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTProjectilePreCacher@@PBUTXMLPropNodeLink@@@Z
-// STUB: SHH 0x10205ab0 ??$Serialize@UTGameDecalsXMLPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTGameDecalsXMLPreCacher@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10205ab0 ??$Serialize@UTGameDecalsXMLPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTGameDecalsXMLPreCacher@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x10205c40 ??$Deserialize@UTGameDecalsXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTGameDecalsXMLPreCacher@@PBUTXMLPropNodeLink@@@Z
 // FUNCTION: SHH 0x101f65e0 ??$rtti_cast@UIBreakable@@@@YAPAUIBreakable@@PAUTRTTI@@@Z
 template IBreakable* rtti_cast<IBreakable>(TRTTI*);

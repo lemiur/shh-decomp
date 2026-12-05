@@ -256,31 +256,31 @@ inline bool THashMulti<T>::Contains(unsigned int key, T object) const
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 template <class T>
 inline void THashMulti<T>::Remove(unsigned int key)
 {
-	THashNodeMulti<T>* pNode = Find(key);
-	if (pNode)
-		Remove(pNode);
+	ASSERT(m_ppNodes);
+	unsigned int idx = key % m_divisor;
+	THashNodeMulti<T>* pCurrentNode = m_ppNodes[idx];
+	THashNodeMulti<T>* pPreviousNode = 0;
+	while (pCurrentNode)
+	{
+		THashNodeMulti<T>* pNode = pCurrentNode;
+		pCurrentNode = pCurrentNode->m_pNext;
+		if (pNode->m_key == key)
+		{
+			if (pPreviousNode)
+				pPreviousNode->m_pNext = pCurrentNode;
+			else
+				m_ppNodes[idx] = pCurrentNode;
+			FreeNode(pNode);
+			--m_count;
+		}
+		else
+		{
+			pPreviousNode = pNode;
+		}
+	}
 }
 
 

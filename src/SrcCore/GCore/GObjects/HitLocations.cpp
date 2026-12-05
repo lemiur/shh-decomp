@@ -287,8 +287,8 @@ THitLocations::THitLocationMember THitLocations::m_hitLocationMember[] =
 // FUNCTION: SHH 0x107041d0 ??0?$THashString@I$0EN@@@QAE@_NH@Z
 // FUNCTION: SHH 0x10704330 ?Find@?$THashString@I$0EN@@@QBE_NAAIPBD@Z
 template bool THashString<unsigned int, 77>::Find(unsigned int&, const char*) const;
-// STUB: SHH 0x107043f0 ?Insert@?$THashString@I$0EN@@@QAEXPBDI@Z // The shared insertion template emits three extra bytes.
-// STUB: SHH 0x107048d0 ?PreAllocate@?$THashAllocator@I@@QAEXH@Z // The shared preallocation helper still emits a shorter sequence.
+// FUNCTION: SHH 0x107043f0 ?Insert@?$THashString@I$0EN@@@QAEXPBDI@Z
+// FUNCTION: SHH 0x107048d0 ?PreAllocate@?$THashAllocator@I@@QAEXH@Z
 
 
 // FUNCTION: SHH 0x107045b0 ??_G?$THashString@I$0EN@@@UAEPAXI@Z

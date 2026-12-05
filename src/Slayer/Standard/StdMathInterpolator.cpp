@@ -351,15 +351,15 @@ template void opt::detail::MoveOpt(TVector*, TVector*, TVector*, opt::detail::Is
 // FUNCTION: SHH 0x1007c5f0 ??GTVector@@QBE?AU0@ABU0@@Z
 // FUNCTION: SHH 0x1007c670 ??0TQuat@@QAE@_N@Z
 // FUNCTION: SHH 0x1007ce30 ??$Destroy@PAUTVector@@@opt@@YAXPAUTVector@@0@Z
-// STUB: SHH 0x1007ce40 ??$UninitializedCopy@PAUTVector@@PAU1@@opt@@YAXPAUTVector@@00@Z // The shared uninitialized-copy helper chooses a different vector copy path.
-// STUB: SHH 0x1007ce80 ??$Move@PAUTVector@@PAU1@@opt@@YAXPAUTVector@@00@Z // The shared Move expansion stages the range and call differently.
+// FUNCTION: SHH 0x1007ce40 ??$UninitializedCopy@PAUTVector@@PAU1@@opt@@YAXPAUTVector@@00@Z
+// FUNCTION: SHH 0x1007ce80 ??$Move@PAUTVector@@PAU1@@opt@@YAXPAUTVector@@00@Z
 // FUNCTION: SHH 0x1007ceb0 ??1?$TArray@UTVector@@@@UAE@XZ
 // FUNCTION: SHH 0x1007cf50 ?Clear@?$TArray@UTVector@@@@QAEXXZ
 // FUNCTION: SHH 0x1007cf80 ?OnHeapReset@?$TArray@UTVector@@@@UAEXXZ
 // FUNCTION: SHH 0x1007cfd0 ??_G?$TArray@UTVector@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1007d000 ?Erase@?$TArray@UTVector@@@@QAEXPAUTVector@@0@Z
-// STUB: SHH 0x1007d080 ?MoveToNewBuffer@?$TArray@UTVector@@@@AAEXXZ // The shared buffer migration expands a different sequence copy.
-// STUB: SHH 0x1007d100 ?SetAllocLength@?$TArray@UTVector@@@@QAEXH@Z // The shared resize expands a different vector migration path.
+// FUNCTION: SHH 0x1007d080 ?MoveToNewBuffer@?$TArray@UTVector@@@@AAEXXZ
+// FUNCTION: SHH 0x1007d100 ?SetAllocLength@?$TArray@UTVector@@@@QAEXH@Z
 // FUNCTION: SHH 0x1007d310 ?Pop@?$TArray@UTVector@@@@QAE?AUTVector@@XZ
 // FUNCTION: SHH 0x1007d360 ?Expand@?$TArray@UTVector@@@@AAEXH@Z
 // FUNCTION: SHH 0x1007d490 ?Add@?$TArray@UTVector@@@@QAEHABUTVector@@@Z

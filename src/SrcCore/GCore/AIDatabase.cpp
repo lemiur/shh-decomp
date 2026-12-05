@@ -2460,11 +2460,11 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIXMLGoalList>(
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLGoalList>(char const*, TAIXMLGoalList&, TArchive&, int, TSaxParserInterface*);
 // FUNCTION: SHH 0x10655b20 ??$XML_SerializeBinary@UTAIXMLGoalList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLGoalList@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIXMLGoalList>(TAIXMLGoalList&, TArchive&);
-// STUB: SHH 0x10655c30 ??$XML_DeserializeBinary@UTAIDB_ConstantsRecord@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIDB_ConstantsRecord@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10655c30 ??$XML_DeserializeBinary@UTAIDB_ConstantsRecord@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIDB_ConstantsRecord@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIDB_ConstantsRecord>(TAIDB_ConstantsRecord&, TArchive&);
 // FUNCTION: SHH 0x10655e80 ??$XML_DeserializeText@UTAIDB_ConstantsRecord@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIDB_ConstantsRecord@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIDB_ConstantsRecord>(char const*, TAIDB_ConstantsRecord&, TArchive&, int, TSaxParserInterface*);
-// STUB: SHH 0x10655fb0 ??$XML_SerializeBinary@UTAIDB_ConstantsRecord@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIDB_ConstantsRecord@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10655fb0 ??$XML_SerializeBinary@UTAIDB_ConstantsRecord@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIDB_ConstantsRecord@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIDB_ConstantsRecord>(TAIDB_ConstantsRecord&, TArchive&);
 // FUNCTION: SHH 0x106560b0 ??$XML_DeserializeBinary@UTAIXMLActionList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLActionList@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIXMLActionList>(TAIXMLActionList&, TArchive&);
@@ -2472,11 +2472,11 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIXMLActionList
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLActionList>(char const*, TAIXMLActionList&, TArchive&, int, TSaxParserInterface*);
 // FUNCTION: SHH 0x10656440 ??$XML_SerializeBinary@UTAIXMLActionList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLActionList@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIXMLActionList>(TAIXMLActionList&, TArchive&);
-// STUB: SHH 0x10656550 ??$XML_DeserializeBinary@UTAIXMLAttributeSetList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLAttributeSetList@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10656550 ??$XML_DeserializeBinary@UTAIXMLAttributeSetList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLAttributeSetList@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIXMLAttributeSetList>(TAIXMLAttributeSetList&, TArchive&);
 // FUNCTION: SHH 0x106567a0 ??$XML_DeserializeText@UTAIXMLAttributeSetList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLAttributeSetList@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLAttributeSetList>(char const*, TAIXMLAttributeSetList&, TArchive&, int, TSaxParserInterface*);
-// STUB: SHH 0x106568d0 ??$XML_SerializeBinary@UTAIXMLAttributeSetList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLAttributeSetList@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x106568d0 ??$XML_SerializeBinary@UTAIXMLAttributeSetList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLAttributeSetList@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIXMLAttributeSetList>(TAIXMLAttributeSetList&, TArchive&);
 // FUNCTION: SHH 0x106569d0 ??$XML_DeserializeBinary@UTAIXMLStimulusList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLStimulusList@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIXMLStimulusList>(TAIXMLStimulusList&, TArchive&);

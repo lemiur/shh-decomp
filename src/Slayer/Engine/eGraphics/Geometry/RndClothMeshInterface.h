@@ -20,7 +20,7 @@ struct TRndClothMeshInterface
 	virtual ~TRndClothMeshInterface();
 	struct TRndClothSharedResource
 	{
-		TRndClothSharedResource() {}
+		TRndClothSharedResource() : m_refCount(0), m_pData(0), m_bDeleteOnRelease(true) {}
 		TRndClothSharedResource(unsigned int refCount, void* pData, bool bDeleteOnRelease)
 			: m_refCount(refCount), m_pData(pData), m_bDeleteOnRelease(bDeleteOnRelease) {}
 		unsigned int m_refCount;

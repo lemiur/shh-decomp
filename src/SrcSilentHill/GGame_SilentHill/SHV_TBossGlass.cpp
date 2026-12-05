@@ -112,7 +112,7 @@ void TBossGlass::SetDropDirection(const TVector& direction, float velocity) // F
 
 
 
-void TBossGlass::SetTargetPos(const TVector& targetPos) // STUB: SHH 0x10e4b030
+void TBossGlass::SetTargetPos(const TVector& targetPos) // FUNCTION: SHH 0x10e4b030
 {
 	// Pending TVector::Length out of line: retail calls it, StdMathVector.h inlines it.
 	m_targetPos = targetPos;

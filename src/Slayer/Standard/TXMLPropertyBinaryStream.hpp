@@ -206,7 +206,7 @@ template <class T, class Factory> inline void TXMLPropertyBinaryStreamWriter::XM
 	{
 		TString instName(list[i]->XML_GetInstName());
 		*m_archive << instName;
-		XML_SerializationDelegate(*list[i], f);
+		list[i]->XML_Serialize(f);
 	}
 }
 

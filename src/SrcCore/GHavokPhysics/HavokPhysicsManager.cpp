@@ -317,7 +317,7 @@ void physics::TPhysicsManager::RemoveFromActiveList(physics::TCharacterProxy* pP
 	pProxy->RemoveFromList();
 }
 
-physics::TCollisionRep* physics::TPhysicsManager::GetInstance(int id) // STUB: SHH 0x10f95950 // Retail calls THash::Find. The shared definition expands inline.
+physics::TCollisionRep* physics::TPhysicsManager::GetInstance(int id) // FUNCTION: SHH 0x10f95950
 {
 	return m_instanceTable.Find(id);
 }
@@ -403,7 +403,7 @@ template void TEntityNode<physics::TCharacterProxy>::RemoveFromList();
 template void TEntityNode<physics::TCharacterProxy>::AddToList(TEntityNode<physics::TCharacterProxy>*);
 // STUB: SHH 0x10f96270 ?RemoveFromList@?$TEntityNode@UTRigidBody@physics@@@@QAEXXZ
 template void TEntityNode<physics::TRigidBody>::RemoveFromList();
-// STUB: SHH 0x10f96820 ?Find@?$THash@PAUTCollisionRep@physics@@@@QAEPAUTCollisionRep@physics@@I@Z
+// FUNCTION: SHH 0x10f96820 ?Find@?$THash@PAUTCollisionRep@physics@@@@QAEPAUTCollisionRep@physics@@I@Z
 template physics::TCollisionRep* THash<physics::TCollisionRep*>::Find(unsigned int);
 
 // FUNCTION: SHH 0x10f969b0 ?FindItem@?$THash@PAUTCollisionRep@physics@@@@QBE?AUiterator@1@I@Z

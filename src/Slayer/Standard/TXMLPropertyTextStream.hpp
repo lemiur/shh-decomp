@@ -250,7 +250,7 @@ template <class T> inline void TXMLPropertyTextStreamWriter::Serialize(TXMLPrope
 {
 	TXMLPropNodeLink* pRoot = new TXMLPropNodeLink(rootName);
 	m_pCurrent = pRoot;
-	XML_SerializationDelegate(data, f);
+	data.XML_Serialize(f);
 	pRoot->Serialize(archive, 0);
 	delete pRoot;
 	m_pCurrent = 0;
@@ -353,7 +353,7 @@ template <class T, class Factory> inline void TXMLPropertyTextStreamWriter::XML_
 		TXMLPropNodeLink* pChild = new TXMLPropNodeLink(list[i]->XML_GetInstName());
 		const_cast<TXMLPropNodeLink*>(m_pCurrent)->AddChild(pChild);
 		m_pCurrent = pChild;
-		XML_SerializationDelegate(*list[i], f);
+		list[i]->XML_Serialize(f);
 		m_pCurrent = pParent;
 	}
 }

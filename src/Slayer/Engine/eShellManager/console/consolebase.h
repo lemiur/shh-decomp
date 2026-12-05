@@ -3,7 +3,7 @@
 
 #include "../../../StdGlobal/EGlobalConsoleInterface.h"
 #include "../../../Standard/StdDynArray.hpp"
-#include "../../../Standard/StdHashString.h"
+#include "StdHashString.h"
 
 #include <windows.h>
 

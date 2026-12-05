@@ -1883,16 +1883,16 @@ template TProperty* TScriptDef::Prop_AddInstPtrList<IBound>(const char*, TArray<
 
 // FUNCTION: SHH 0x10ed88e0 ??$Serialize@UIVerminManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUIVerminManager@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<IVerminManager>(TXMLPropertyFormatter&, char const*, IVerminManager&, TArchive&);
-// STUB: SHH 0x10ed1430 ??$Res_DeserializeBinary@UIVerminManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x10ed1430 ??$Res_DeserializeBinary@UIVerminManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 #include "XMLDataLoader.hpp"
 template void* TXMLDataLoader::Res_DeserializeBinary<IVerminManager>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x10ed1990 ??$Res_DeserializeText@UIVerminManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeText<IVerminManager>(TArchive&, int, TFileName const&, void*);
-// STUB: SHH 0x10ed4dd0 ??$XML_DeserializeBinary@UIVerminManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUIVerminManager@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10ed4dd0 ??$XML_DeserializeBinary@UIVerminManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUIVerminManager@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<IVerminManager>(IVerminManager&, TArchive&);
 // FUNCTION: SHH 0x10ed5020 ??$XML_DeserializeText@UIVerminManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUIVerminManager@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<IVerminManager>(char const*, IVerminManager&, TArchive&, int, TSaxParserInterface*);
-// STUB: SHH 0x10ed5150 ??$XML_SerializeBinary@UIVerminManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUIVerminManager@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10ed5150 ??$XML_SerializeBinary@UIVerminManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUIVerminManager@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<IVerminManager>(IVerminManager&, TArchive&);
 // FUNCTION: SHH 0x10ed7710 ??$Serialize@UIVerminManager@@@TXMLPropertyFormatter@@AAEXPBDAAUIVerminManager@@AAUTArchive@@@Z
 template void TXMLPropertyFormatter::Serialize<IVerminManager>(char const*, IVerminManager&, TArchive&);

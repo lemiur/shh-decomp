@@ -388,15 +388,15 @@ bool TXMLDataLoader::XML_SerializeBinary(T& data, const TFileName& outputPath)
 {
 	TEInterface* pIF = IStandard->base.pIF;
 	ASSERTMSG(pIF->pXMLPropertySystem, TString("TXMLPropertyArchiveHandler has not been initialized"));
-	bool result = false;
-	const TStdFileHandle* xmbfile = StdFile::Open(CreateAccess, outputPath.GetFullFilePath(), false);
-	if (xmbfile)
+	bool bSuccess = false;
+	if (const TStdFileHandle* xmbfile = StdFile::Open(CreateAccess, outputPath.GetFullFilePath(), false))
 	{
 		TArchiveWriteFile archive(xmbfile, false);
-		result = pIF->pXMLPropertySystem->XML_SerializeBinary(data, archive);
+		bSuccess = pIF->pXMLPropertySystem->XML_SerializeBinary(data, archive);
 		StdFile::Close(xmbfile);
 	}
-	return result;
+
+	return bSuccess;
 }
 
 template <class T>

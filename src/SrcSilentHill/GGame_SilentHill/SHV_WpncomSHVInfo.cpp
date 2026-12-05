@@ -233,7 +233,7 @@ TWeaponComponentAmmoSource::~TWeaponComponentAmmoSource() // FUNCTION: SHH 0x10e
 {
 }
 
-void TWeaponComponentAmmoSource::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10ee7660 // Needs the inline TXMLPropertyFormatter::XML_ChildValueList body; retail reserves its locals (frame 0x88).
+void TWeaponComponentAmmoSource::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ee7660
 {
 	Parent::XML_Serialize(f);
 	f.XML_ChildValueList("ReloadWeaponName", m_dReloadWeaponNames);

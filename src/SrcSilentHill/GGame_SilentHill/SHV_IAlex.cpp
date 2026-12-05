@@ -74,7 +74,7 @@ IAlex::IAlex() // FUNCTION: SHH 0x10cc90d0
 	m_UseHiResShadows = true;
 	m_pSwarmAttachmentManager = new TSwarmAttachmentManager(GetID());
 }
-IAlex::~IAlex() // STUB: SHH 0x10cc9310
+IAlex::~IAlex() // FUNCTION: SHH 0x10cc9310
 {
 	delete m_pModelMemoryPool;
 	m_pModelMemoryPool = 0;
@@ -1532,7 +1532,7 @@ bool IAlex::ReplicateObjectExclusions(IObject* pObj) // FUNCTION: SHH 0x10ccfa80
 // FUNCTION: SHH 0x10cd18a0 ?IsEditorType@IAlex@@UBE_NXZ
 // FUNCTION: SHH 0x10cd18c0 ??_GIAlex@@UAEPAXI@Z
 // FUNCTION: SHH 0x10cd1900 ??1TAlexFlashlight@@QAE@XZ
-// STUB: SHH 0x10cd1dd0 ??$XML_Element@UTAlexFlashlight@@@TXMLPropertyFormatter@@QAEXPBDAAUTAlexFlashlight@@00@Z
+// FUNCTION: SHH 0x10cd1dd0 ??$XML_Element@UTAlexFlashlight@@@TXMLPropertyFormatter@@QAEXPBDAAUTAlexFlashlight@@00@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_Element<TAlexFlashlight>(char const*, TAlexFlashlight&, char const*, char const*);
 // FUNCTION: SHH 0x10cd20c0 ??$XML_Element@UTAlexFlashlight@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAlexFlashlight@@11@Z
