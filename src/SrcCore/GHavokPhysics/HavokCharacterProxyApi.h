@@ -37,6 +37,13 @@ class hkpPhantom : public hkpWorldObject
 { public: void removePhantomOverlapListener(class hkpPhantomOverlapListener* listener);
 };
 
+inline hkpPhantom* hkGetPhantom(const hkpCollidable* collidable)
+{
+	if (collidable->getType() == hkpWorldObject::BROAD_PHASE_PHANTOM)
+		return static_cast<hkpPhantom*>(hkGetWorldObject(collidable));
+	return 0;
+}
+
 class hkpShapePhantom : public hkpPhantom
 {
 public:

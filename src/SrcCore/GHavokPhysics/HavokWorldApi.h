@@ -43,5 +43,8 @@ public:
 	class hkpSimulationIsland* m_fixedIsland; /* +0x020 */
 	hkpRigidBody* m_fixedRigidBody; /* +0x024 */
 	hkpRigidBody* getFixedRigidBody() const { return m_fixedRigidBody; }
+	unsigned char unk28[0xB8]; /* +0x028..+0x0DF */
+	hkArray<hkpPhantom*> m_phantoms; /* +0x0E0 */
+	const hkArray<hkpPhantom*>& getPhantoms() const { return m_phantoms; }
 };
 #endif

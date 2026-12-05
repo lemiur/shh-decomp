@@ -264,6 +264,15 @@ public: hkArray(); ~hkArray(); hkArray& operator=(const hkArray& other); void pu
 	T* begin() { return m_data; }
 	const T* begin() const { return m_data; }
 	T& operator[](int i) { return m_data[i]; }
+	int indexOf(const T& t) const
+	{
+		for (int i = 0; i < m_size; ++i)
+		{
+			if (m_data[i] == t)
+				return i;
+		}
+		return -1;
+	}
 	const T& operator[](int i) const { return m_data[i]; } int getCapacity() const; protected: void releaseMemory(); enum { CAPACITY_MASK = 0x3fffffff, DONT_DEALLOCATE_FLAG = 0x80000000 }; private: hkArray(const hkArray& other);
 };
 
