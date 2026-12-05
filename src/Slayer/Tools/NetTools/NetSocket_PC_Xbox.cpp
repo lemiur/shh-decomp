@@ -448,7 +448,7 @@ unsigned int net_tools::TSocket_Implement::Winsock_GetSocketFlags(unsigned int f
 
 }
 
-void net_tools::TSocket_Implement::PopulateLocalEndPoint() // STUB: SHH 0x111ba250 // The temporary TIPAddress and the Winsock switch's unwind records occupy different stack slots.
+void net_tools::TSocket_Implement::PopulateLocalEndPoint() // FUNCTION: SHH 0x111ba250
 {
 	if (m_socket)
 	{
@@ -483,8 +483,7 @@ void net_tools::TSocket_Implement::PopulateLocalEndPoint() // STUB: SHH 0x111ba2
 			}
 		}
 
-		TIPAddress localAddr(htonl(addr.sin_addr.s_addr));
-		m_localEndPoint = TIPEndPoint(localAddr, htons(addr.sin_port));
+		m_localEndPoint = TIPEndPoint(htonl(addr.sin_addr.s_addr), htons(addr.sin_port));
 	}
 
 

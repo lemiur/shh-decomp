@@ -6,7 +6,8 @@
 #include "../Standard/StdSimple.h"
 #include "../Standard/StdString.h"
 #include "StdThreading.h"
-
+#include "../Standard/StdFile.h"
+#include "../Standard/StdFileName.h"
 enum { TIMER_CONTEXT_COUNT = 10 };
 static TTimerManagerContext* s_timerManagerContext[TIMER_CONTEXT_COUNT];
 static bool s_timerEnabled;
@@ -37,7 +38,6 @@ inline unsigned __int64 TTimerManager::GetTimeStamp()
 	QueryPerformanceCounter(&counter);
 	return counter.QuadPart;
 }
-
 
 
 
@@ -664,7 +664,6 @@ float TTimerManager::ConvertDeltaClocksToSec(unsigned __int64 endTime, unsigned 
 
 
 
-
 TString TTimerManager::GetDate() // FUNCTION: SHH 0x10c18dc0
 {
 	char buf[128];
@@ -673,85 +672,40 @@ TString TTimerManager::GetDate() // FUNCTION: SHH 0x10c18dc0
 	ret.Set("%s", buf);
 	return ret;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 float TTimerManager::GetCPUClocksPerMillisecond() // FUNCTION: SHH 0x10c1bc90
 {
 	return s_cpuClocksPerMillisecond;
 }
-
-
-
-
 unsigned __int64 TTimerManager::GetClocks() // FUNCTION: SHH 0x10c1bca0
 {
 	return GetTimeStamp();
 }
-
 unsigned __int64 TTimerManager::GetClocksPerSecond() // FUNCTION: SHH 0x10c1bcc0
 {
 	return (unsigned __int64)(s_cpuClocksPerMillisecond * 1000.0 * 256.0);
 }
-
-
-
-
-
-
-
-
-
-
-
-
 float TTimerManager::AdjustClocksForResolution(unsigned __int64 clocks) // FUNCTION: SHH 0x10c1bce0
 {
 	return (float)clocks;
 }
-
 float TTimerManager::GetTimeStampInSec() // FUNCTION: SHH 0x10c1bd20
 {
 	unsigned __int64 clocks = GetTimeStamp();
 	return ConvertClocksToSec(clocks);
 }
-
-
 float TTimerManager::GetTimeStampInMS() // FUNCTION: SHH 0x10c1bd50
 {
 	unsigned __int64 clocks = GetTimeStamp();
 	return ConvertClocksToMs(clocks);
 }
-
-
 float TTimerManager::ConvertClocksToMs(unsigned __int64 clocks) // FUNCTION: SHH 0x10c1bd80
 {
 	return (float)clocks * s_cpuClocksPerMillisecondRcp;
 }
-
-
-
-
 float TTimerManager::ConvertClocksToSec(unsigned __int64 clocks) // FUNCTION: SHH 0x10c1bdd0
 {
 	return (float)clocks * s_cpuClocksPerSecondRcp;
 }
-
-
-
-
 const char* TTimerManager::CategoryEnumName(ETimerGroup group) // FUNCTION: SHH 0x10c18e60
 {
 	switch (group)
@@ -773,34 +727,9 @@ const char* TTimerManager::CategoryEnumName(ETimerGroup group) // FUNCTION: SHH 
 		case TIMERCAT_AUDIO: return "Audio";
 		case TIMERCAT_RENDERTHREAD: return "GPUThread";
 	}
-
 	Abort("Name not defined!!!");
 	return "";
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 static unsigned int L_HashKey(const char* lpszKey) // FUNCTION: SHH 0x10c192e0 static L_HashKey
 {
 	const unsigned char* lpszTmp = reinterpret_cast<const unsigned char*>(lpszKey);
@@ -812,29 +741,11 @@ static unsigned int L_HashKey(const char* lpszKey) // FUNCTION: SHH 0x10c192e0 s
 	}
 	return iHash;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TTimerInfo::Reset() // FUNCTION: SHH 0x10c18fd0
 {
 	time = 0.0f;
 	count = 0;
 }
-
-
-
-
-
 TTimer::TTimer() // FUNCTION: SHH 0x10c19000
 {
 	pChild = 0;
@@ -869,9 +780,6 @@ TTimer::TTimer(TTimer* pParent, const char* pDesc, ETimerGroup _group) // FUNCTI
 	enabled = true;
 	depth = pParent->depth + 1;
 }
-
-
-
 void TTimer::Update() // FUNCTION: SHH 0x10c19380
 {
 	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_STDTIMER_THREAD_START));
@@ -881,7 +789,6 @@ void TTimer::Update() // FUNCTION: SHH 0x10c19380
 		ownedInfo.Reset();
 		return;
 	}
-
 	TTimer* pScan = pChild;
 	while (pScan)
 	{
@@ -889,21 +796,9 @@ void TTimer::Update() // FUNCTION: SHH 0x10c19380
 		results.Accumulate(pScan->results, false);
 		pScan = pScan->pSibling;
 	}
-
 	results.Accumulate(ownedInfo, true);
 	results.aveTime = results.aveTime * 0.95f + results.time * 0.05f;
 }
-
-
-
-
-
-
-
-
-
-
-
 void TTimer::Clear() // FUNCTION: SHH 0x10c19500
 {
 	ownedInfo.Reset();
@@ -912,57 +807,42 @@ void TTimer::Clear() // FUNCTION: SHH 0x10c19500
 		p->Clear();
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TTimer::SortChildren(TTimerManagerContext* pManager, bool sortByTime) // FUNCTION: SHH 0x10c19540
+{
+	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_STDTIMER_THREAD_START));
+	if (!pChild || !pChild->pSibling) return;
+	TArray<TTimer*> dChild;
+	TTimer* pDefault = 0;
+	for (TTimer* pScan = pChild; pScan; pScan = pScan->pSibling)
+	{
+		if (pScan == &pManager->dDefaultChild[group])
+			pDefault = pScan;
+		else
+			dChild.Add(pScan);
+	}
+	if (!pDefault) pDefault = &pManager->dDefaultChild[group];
+	for (int i = 0; i < dChild.Length() - 1; ++i)
+	{
+		for (int j = i + 1; j < dChild.Length(); ++j)
+		{
+			if ((sortByTime && dChild[i]->ownedInfo.time < dChild[j]->ownedInfo.time) || (!sortByTime && StrICmp(dChild[i]->desc, dChild[j]->desc) > 0))
+			{
+				TTimer* pTemp = dChild[i];
+				dChild[i] = dChild[j];
+				dChild[j] = pTemp;
+			}
+		}
+	}
+	ASSERT(pDefault);
+	pChild = pDefault;
+	pDefault->pSibling = 0;
+	while (!dChild.IsEmpty())
+	{
+		TTimer* pTimer = dChild.Pop();
+		pTimer->pSibling = pDefault->pSibling;
+		pDefault->pSibling = pTimer;
+	}
+}
 
 TTimerManagerContext::TTimerManagerContext() // FUNCTION: SHH 0x10c19820
 {
@@ -1032,15 +912,75 @@ TTimerManagerContext::~TTimerManagerContext() // FUNCTION: SHH 0x10c19aa0
 
 
 
+void TTimerManagerContext::PushGroup(char* pFile, int line, ETimerGroup group) // FUNCTION: SHH 0x10c19b50
+{
+	if (iTimerGroupStackCount >= TIMER_STACK_SIZE)
+	{
+		TString msg("Too many timer GROUPS on the stack!  The first 16 are as follows:");
+		for (int i = 0; i < iTimerGroupStackCount && i < 16; ++i)
+			msg.Append(TString("\n%d", dGroupStack[i]));
+		Abort(msg);
+		return;
+	}
+	dGroupStack[iTimerGroupStackCount] = currentGroup;
+	dStack[iTimerStackCount] = pCurrent;
+	dStack_File[iTimerStackCount] = pFile;
+	dStack_Line[iTimerStackCount] = line;
+	iTimerStackCount++;
+	iTimerGroupStackCount++;
+	ASSERT(iTimerStackCount < 255);
+	if (groupLocked) return;
+	currentGroup = group;
+	ActivateTimer(&dDefaultChild[currentGroup], true);
+}
 
 
 
 
 
+
+void TTimerManagerContext::PopGroup(ETimerGroup group) // FUNCTION: SHH 0x10c19d90
+{
+	ASSERTMSG(iTimerGroupStackCount > 0, TString("Attempting to pop from empty timer GROUP stack!  Last set timer was %d", currentGroup));
+
+
+	if (!groupLocked)
+		ASSERTMSG(currentGroup == group, TString("Push group %d, but you popped group %d!", group, currentGroup));
+	unsigned char iPrevGroup = iTimerGroupStackCount - 1;
+	unsigned char iActiveTimer = iTimerStackCount - 1;
+	ETimerGroup oldGrp = dGroupStack[iPrevGroup];
+	TTimer* pCur = 0;
+	if (iTimerStackCount > 0)
+	{
+		iTimerStackCount--;
+		pCur = dStack[iTimerStackCount];
+	}
+	iTimerGroupStackCount--;
+	if (groupLocked) return;
+	currentGroup = oldGrp;
+	ActivateTimer(pCur, false);
+}
 
 void TTimerManagerContext::XboxPushTimer(char* pFile, int line, const char* pValue) // FUNCTION: SHH 0x10c1a000
 {
 	PushTimer(pFile, line, pValue);
+}
+
+void TTimerManagerContext::PushTimer(char* pFile, int line, const char* pValue) // FUNCTION: SHH 0x10c1a030
+{
+	if (iTimerStackCount >= TIMER_STACK_SIZE)
+	{
+		TString msg("Too many timers on the stack!  The first 16 are as follows:");
+		for (int i = 0; i < iTimerStackCount && i < 16; ++i)
+			msg.Append(TString("\n%s (file %s, line %d)", dStack[i]->desc, dStack_File[i], dStack_Line[i]));
+		Abort(msg);
+		return;
+	}
+	dStack[iTimerStackCount] = pCurrent;
+	dStack_File[iTimerStackCount] = pFile;
+	dStack_Line[iTimerStackCount] = line;
+	iTimerStackCount++;
+	if (pValue) SetTimer(pValue);
 }
 
 
@@ -1064,6 +1004,66 @@ void TTimerManagerContext::XboxPushTimer(char* pFile, int line, const char* pVal
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TTimerManagerContext::PopTimer(char* pFile, int line) // FUNCTION: SHH 0x10c1a210
+{
+	ASSERTMSG(iTimerStackCount > 0, TString("Attempting to pop from empty timer stack!  Last set timer was '%s'", pCurrent->desc));
+	unsigned char idx = iTimerStackCount - 1;
+
+
+
+
+
+	ASSERT(iTimerStackCount > 0);
+	iTimerStackCount--;
+	TTimer* pPrev = dStack[idx];
+	int _line = dStack_Line[idx];
+	char* _pFile = dStack_File[idx];
+
+
+
+
+
+	ASSERTMSG(!_pFile || !StrICmp(pFile, _pFile), TString("Timer is being pushed and popped in different files!  (push in file %s, line %d) (pop in file %s, line %d)", _pFile, _line, pFile, line));
+	ActivateTimer(pPrev, false);
+}
 
 
 
@@ -1177,60 +1177,6 @@ void TTimerManagerContext::XboxPopTimer(char* pFile, int line) // FUNCTION: SHH 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 bool TTimerManagerContext::MakeTimerActive(TTimer* pTimer) // FUNCTION: SHH 0x10c1a840
 {
 	ActivateTimer(pTimer, true);
@@ -1240,12 +1186,10 @@ TTimer* TTimerManagerContext::GetCurrent() // FUNCTION: SHH 0x10c1a860
 {
 	return pCurrent;
 }
-
 void TTimerManagerContext::LockGroup(bool locked) // FUNCTION: SHH 0x10c1a880
 {
 	groupLocked = locked;
 }
-
 TTimer* TTimerManagerContext::CacheTimer(ETimerGroup group, const char* pDesc) // FUNCTION: SHH 0x10c1a8a0
 {
 	ETimerGroup previousGroup = currentGroup;
@@ -1259,45 +1203,101 @@ TTimer* TTimerManagerContext::CacheTimer(ETimerGroup group, const char* pDesc) /
 	currentGroup = previousGroup;
 	return pRet;
 }
-
-
-
-
-
-
-
-
 void TTimerManagerContext::DisableGroup(ETimerGroup group) // FUNCTION: SHH 0x10c1a980
 {
 	dGroup[group].enabled = false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TTimerManagerContext::LogTimer(ETimerGroup group, const TFileName* pOutputFile) // FUNCTION: SHH 0x10c1a9a0
+{
+	TTimer* pTimer = &dGroup[group];
+	TArray<TTimer*> dTimer;
+	if (pOutputFile)
+	{
+		const TStdFileHandle* fileHandle = StdFile::Open(WriteAccess, pOutputFile->GetFilePath(), false);
+		if (!StdFile::GetError(fileHandle))
+		{
+			TString text("--> Logging timer info");
+			StdFile::Serialize(fileHandle, text.Length(), (void*)text.GetBufPtr());
+			text.Set("   ** times are in seconds");
+			StdFile::Serialize(fileHandle, text.Length(), (void*)text.GetBufPtr());
+			text.Set("   ** brackets define [mem allocations, mem frees]");
+			StdFile::Serialize(fileHandle, text.Length(), (void*)text.GetBufPtr());
+			text.Set("   ** braces define loads {# atomic load calls, bytes transferred, bytes-per-transfer}");
+			StdFile::Serialize(fileHandle, text.Length(), (void*)text.GetBufPtr());
+			if (pTimer) LogTimer(dTimer, pTimer, 1, &fileHandle);
+			text.Set("--> Done logging timer info");
+			StdFile::Serialize(fileHandle, text.Length(), (void*)text.GetBufPtr());
+			StdFile::Close(fileHandle);
+		}
+	}
+	else
+	{
+		Log(TString("--> Logging timer info"));
+		Log(TString("   ** times are in seconds"));
+		Log(TString("   ** brackets define [mem allocations, mem frees]"));
+		Log(TString("   ** braces define loads {# atomic load calls, bytes transferred, bytes-per-transfer}"));
+		if (pTimer)
+		{
+			pTimer->SortChildren(this, true);
+			LogTimer(dTimer, pTimer, 1, 0);
+		}
+		int totalCalls = 0;
+		int numBytes = 0;
+		int totalAllocs = 0;
+		int totalFrees = 0;
+		float totalTime = 0.0f;
+		for (int i = 0; i < dTimer.Length(); ++i)
+		{
+			totalCalls += dTimer[i]->loadCallCount;
+			numBytes += dTimer[i]->loadByteCount;
+			totalAllocs += dTimer[i]->allocCount;
+			totalFrees += dTimer[i]->freeCount;
+			totalTime += dTimer[i]->ownedInfo.time * 0.001f;
+		}
+		Log(TString("   -----------------------------------------------------------"));
+		Log(TString("   [%6d,%6d] {%7d,%5dk,%6d}  %6.3f ----- TOTAL ----",
+			totalAllocs, totalFrees, totalCalls, numBytes >> 10,
+			totalCalls ? numBytes / totalCalls : 0, totalTime));
+		Log(TString("   -----------------------------------------------------------"));
+		Log(TString("--> Done logging timer info"));
+	}
+	trackLoadStats = false;
+}
+void TTimerManagerContext::LogTimer(TArray<TTimer*>& dOutTimer, TTimer* pTimer, int indent, const TStdFileHandle** pFileHandle) // FUNCTION: SHH 0x10c1b230
+{
+	TString display;
+	dOutTimer.Add(pTimer);
+	display.Append(TString("   [%6d,%6d] {%7d,%5dk,%6d}  ",
+		pTimer->allocCount, pTimer->freeCount, pTimer->loadCallCount, pTimer->loadByteCount >> 10,
+		pTimer->loadCallCount ? pTimer->loadByteCount / pTimer->loadCallCount : 0));
+	for (int i = 0; i < indent; ++i)
+		display.Append(TString("   "));
+	float childrenTime = SumChildrenTime(pTimer);
+	if (childrenTime != 0.0 || pTimer->ownedInfo.time != 0.0)
+	{
+		if (childrenTime != 0.0)
+			display.Append(TString("%6.3f x%3d  (%6.3f uncategorized) '%s'",
+				(pTimer->ownedInfo.time + childrenTime) * 0.001f, pTimer->ownedInfo.count,
+				pTimer->ownedInfo.time * 0.001f, pTimer->desc));
+		else
+			display.Append(TString("%6.3f x%3d  '%s'",
+				pTimer->ownedInfo.time * 0.001f, pTimer->ownedInfo.count, pTimer->desc));
+		if (pFileHandle)
+			StdFile::Serialize(*pFileHandle, display.Length(), (void*)display.GetBufPtr());
+		else
+			Log(display);
+	}
+	if (pTimer->pChild)
+	{
+		TTimer* pScan = pTimer->pChild;
+		pScan->SortChildren(this, false);
+		while (pScan)
+		{
+			LogTimer(dOutTimer, pScan, indent + 1, pFileHandle);
+			pScan = pScan->pSibling;
+		}
+	}
+}
 bool TTimerManagerContext::GetTimerStack(const char** dDesc, int& count, int maxCount) // FUNCTION: SHH 0x10c1b620
 {
 	count = 0;
@@ -1450,40 +1450,39 @@ TTimer* TTimerManagerContext::Find(const char* pName) // FUNCTION: SHH 0x10c1b72
 	return 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TTimerManagerContext::ActivateTimer(TTimer* pTimer, bool incCounter) // FUNCTION: SHH 0x10c1b860
+{
+	float elapsed = 0.0f;
+	unsigned __int64 timeStamp = TTimerManager::GetTimeStamp();
+	if (timerMark)
+	{
+		unsigned __int64 delta;
+		if (suspend)
+		{
+			delta = suspend - timerMark;
+			suspend = 0;
+		}
+		else
+		{
+			delta = timeStamp - timerMark;
+		}
+		if (pCurrent)
+		{
+			pCurrent->ownedInfo.Accumulate(delta, TPersistentData<TTimerManagerPersistent>::FastGet().cpuClocksPerMillisecondRcp, false);
+		}
+	}
+	timerMark = timeStamp;
+	pCurrent = pTimer;
+	if (pCurrent)
+	{
+		pCurrent->ownedInfo.count++;
+		pCurrent->ownedInfo.count--;
+	}
+	if (incCounter)
+	{
+		pCurrent->ownedInfo.count++;
+	}
+}
 
 
 
@@ -1627,18 +1626,10 @@ float TProfiler::GetRecentMicroseconds() // FUNCTION: SHH 0x10c1c010
 	return elapsed;
 }
 
-// STUB: SHH 0x10c19540 ?SortChildren@TTimer@@QAEXPAUTTimerManagerContext@@_N@Z // The sibling sorting and timer context aggregation still need recovery.
-// STUB: SHH 0x10c19b50 ?PushGroup@TTimerManagerContext@@AAEXPADHW4ETimerGroup@@@Z // The group stack update, enable guard, and timestamp transition still need recovery.
-// STUB: SHH 0x10c19d90 ?PopGroup@TTimerManagerContext@@AAEXW4ETimerGroup@@@Z // The group restoration and timer stack transition still need recovery.
-// STUB: SHH 0x10c1a030 ?PushTimer@TTimerManagerContext@@AAEXPADHPBD@Z // The name lookup and stack assertion path still need recovery.
-// STUB: SHH 0x10c1a210 ?PopTimer@TTimerManagerContext@@AAEXPADH@Z // The stack diagnostics and active timer restoration still need recovery.
-// STUB: SHH 0x10c1a9a0 ?LogTimer@TTimerManagerContext@@AAEXW4ETimerGroup@@PBUTFileName@@@Z // The report stream setup and profiler output format still need recovery.
-// STUB: SHH 0x10c1b230 ?LogTimer@TTimerManagerContext@@AAEXAAU?$TArray@PAUTTimer@@@@PAUTTimer@@HPAPBUTStdFileHandle@@@Z // The recursive report formatting and file output still need recovery.
-// STUB: SHH 0x10c1b860 ?ActivateTimer@TTimerManagerContext@@AAEXPAUTTimer@@_N@Z // The active timer accounting and suspension deltas still need recovery.
 // STUB: SHH 0x10c1d020 ?Init@?$TPersistentData@UTTimerManagerPersistent@@@@SA_NXZ // The existing persistent-data template reserves a smaller frame and places the cleanup temporary differently.
 // FUNCTION: SHH 0x10c1d280 ?Reset@?$TArray@PAUTTimer@@@@QAEXXZ
 // FUNCTION: SHH 0x10c1d330 ?Add@?$TArray@PAUTTimer@@@@QAEHABQAUTTimer@@@Z
-// STUB: SHH 0x10c1d490 ?Pop@?$TArray@PAUTTimer@@@@QAEPAUTTimer@@XZ // The retail caller that emits this template instance still needs recovery.
+// FUNCTION: SHH 0x10c1d490 ?Pop@?$TArray@PAUTTimer@@@@QAEPAUTTimer@@XZ
 // FUNCTION: SHH 0x10c1d4f0 ??$ClearAndDelete@U?$TArray@PAUTTimer@@@@@@YAXAAU?$TArray@PAUTTimer@@@@@Z
 // FUNCTION: SHH 0x10c1d5d0 ?Clear@?$TArray@PAUTTimer@@@@QAEXXZ
 // FUNCTION: SHH 0x10c1d650 ?Erase@?$TArray@PAUTTimer@@@@QAEXPAPAUTTimer@@0@Z

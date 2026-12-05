@@ -104,7 +104,7 @@ struct TTimerInfo
 		displayTime = 0.0f;
 		count = 0;
 	}
-	void Accumulate(unsigned __int64 timeUnit, float clksPerMs, bool incCounter);
+	void Accumulate(unsigned __int64 timeUnit, float clksPerMs, bool incCounter) { time += (float)timeUnit * clksPerMs; }
 	void Accumulate(TTimerInfo& other, bool accumCount)
 	{
 		time += other.time;
@@ -148,7 +148,7 @@ struct TTimerManagerContext
 	TTimer root;
 	int m_threadIndex;
 private:
-	friend struct TTimerManager;
+	friend struct TTimerManager; friend struct TTimer;
 	TTimer dDefaultChild[TIMER_GROUP_COUNT];
 	unsigned __int64 timerStart;
 	bool enabled;

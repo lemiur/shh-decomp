@@ -259,7 +259,7 @@ class hkArray
 {
 public: hkArray(); ~hkArray(); hkArray& operator=(const hkArray& other); void pushBack(const T& value); void reserve(int n); void setSize(int n); void setSizeUnchecked(int n) { m_size = n; } void swap(hkArray& a);
 	T* m_data;
-	int m_size; int getSize() const { return m_size; } void popBack() { --m_size; }
+	int m_size; int getSize() const { return m_size; } hkBool isEmpty() const { return m_size == 0; } void popBack() { --m_size; }
 	int m_capacityAndFlags;
 	T* begin() { return m_data; }
 	const T* begin() const { return m_data; }

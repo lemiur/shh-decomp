@@ -330,7 +330,7 @@ public:
 	hkEnum() {}
 	hkEnum(Enum value) : m_storage(static_cast<Storage>(value)) {}
 	operator Enum() const;
-	hkBool operator==(Enum value) const;
+	hkBool operator==(Enum value) const { return m_storage == static_cast<Storage>(value); }
 	hkBool operator!=(Enum value) const;
 
 private:
