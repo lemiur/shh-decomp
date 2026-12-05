@@ -30,7 +30,7 @@ struct TMap
 		{
 			if (pList[i] == key)
 			{
-				dataOut = m_dData.At(i);
+				dataOut = m_dData[i];
 				return true;
 			}
 		}
