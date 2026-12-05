@@ -7261,14 +7261,14 @@ void TConsoleDebugDisplayMemory::PostRender() // FUNCTION: SHH 0x1017ce60
 
 
 
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplayMemory::ReportLog(const char* pBuffer, bool flagerror, bool rsxMemory) // STUB: SHH 0x1017d9c0
+{
+	TColor okCol = rsxMemory ? TColor(255, 255, 255, 0) : TColor(255, 255, 255, 255);
+	TColor failCol = rsxMemory ? TColor(255, 255, 0, 255) : TColor(255, 255, 0, 0);
+	TColor col = flagerror ? failCol : okCol;
+	IStandard->base.pIF->lpConsole->DrawDebugString(s_pGlobal->m_hDbgWnd, pBuffer, s_pGlobal->vOffset, col, DBGALIGN_LEFT);
+	s_pGlobal->vOffset.y += s_pGlobal->vTextExtent.y;
+}
 
 
 
@@ -11334,7 +11334,7 @@ void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
 	IStandard->base.QueryStringAllocs(nString, true);
 }
 // STUB: SHH 0x1017ce70 ?Report@TConsoleDebugDisplayMemory@@SAXP6AXPBD_N1@ZH@Z // Needs reconstruction of the retail body and its call sites.
-// STUB: SHH 0x1017d9c0 ?ReportLog@TConsoleDebugDisplayMemory@@SAXPBD_N1@Z // Needs reconstruction of the retail body and its call sites.
+
 // STUB: SHH 0x1017daf0 ?Tick@TConsoleDebugDisplayMemory@@SAXM@Z // Needs the retail frame update and state changes.
 
 // STUB: SHH 0x1017e000 ?ShowGroup@TConsoleDebugDisplayStatistics@@QAEXW4EStatCategory@@AAUTVector2@@ABU3@@Z // Needs the retail display formatting, renderer calls, or branch structure.
