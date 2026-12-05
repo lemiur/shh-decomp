@@ -117,6 +117,7 @@ struct TTextMessageBound {
 
 struct ISilentHillTextMessageBound : public IBound
 {
+	friend struct TTextMessageBound; // TTextMessageBound::SetData copies the bound's settings
 	static ISilentHillTextMessageBound* GetCurrentBound() { return m_spCurrentBound; }
 	INSTANCE_DECLARE(ISilentHillTextMessageBound, IBound, true) // FUNCTION: SHH 0x10d615a0 // FUNCTION: SHH 0x10d615d0 // FUNCTION: SHH 0x10d61670 // FUNCTION: SHH 0x10d616a0 // FUNCTION: SHH 0x10d616c0
 	ISilentHillTextMessageBound();

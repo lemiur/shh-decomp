@@ -16,7 +16,7 @@
 #include "SHV_IInvestigationFocus.h"
 #include "SHV_IInvestigation.h"
 #include "ICameraControl.h"
-
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -328,25 +328,25 @@ void IInvestigationPuzzle_WireSwap::GrabSnapshot() // FUNCTION: SHH 0x10e8d550
 
 
 
+bool IInvestigationPuzzle_WireSwap::Move(const TXML2DGridLocation& to) // FUNCTION: SHH 0x10e8e250
+{
+	if ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && m_eMoveState == MOVE_STATE_WAITING_FOR_MOVE)
+	{
+		IInvestigationFocusPoint* pFP = m_pInvestigation->GetActiveFocusPoint();
+		TXML2DGridLocation location(0, 0);
+
+		if (pFP)
+		{
+			location = pFP->GetState()->GetLocation();
+			Swap(m_startLocation, location);
+		}
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_eMoveState = MOVE_STATE_FADING_OUT_ALREADY_ATTACHED;
+	return true;
+}
 
 
 
@@ -469,43 +469,65 @@ bool IInvestigationPuzzle_WireSwap::DoesThisInputCauseAction(TInvestigationInput
 	return false;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInvestigationPuzzle_WireSwap::ActionStart() // FUNCTION: SHH 0x10e8e720
+{
+	switch (m_LastInput)
+	{
+	case INPUT_LSTICK_LT: case INPUT_LSTICK_RT: case INPUT_LDPAD_LT: case INPUT_LDPAD_RT: case INPUT_RSTICK_LT: case INPUT_RSTICK_RT:
+		if (static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+			SelectNextConnector();
+		break;
+	case INPUT_ACTION:
+	{
+		if ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && m_eMoveState == MOVE_STATE_WAITING)
+		{
+			float x, y;
+			static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->GetCursorPos(x, y);
+			float boundsMinX, boundsMaxX, boundsMinY, boundsMaxY;
+			if (StrICmp("M11_Prison", IStandard->base.pIF->pStaticParams->strLevelName.GetBufPtr()) == 0)
+			{
+				boundsMinX = 0.273689f; boundsMaxX = 0.322733f; boundsMinY = 0.396564f; boundsMaxY = 0.540005f;
+			}
+			else
+			{
+				boundsMinX = 0.19842142f; boundsMaxX = 0.2502963f; boundsMinY = 0.37580356f; boundsMaxY = 0.53258067f;
+			}
+			if (x > boundsMinX && x < boundsMaxX && y > boundsMinY && y < boundsMaxY)
+			{
+				GetPuzzleControllerData()->m_nSwitchState = TXMLWireSwapPuzzleControllerData::SWITCH_TURN_ON;
+				m_eMoveState = MOVE_STATE_SWITCH_ON;
+				break;
+			}
+		}
+		IInvestigationFocusPoint* pFP = m_pInvestigation->GetActiveFocusPoint();
+		TXML2DGridLocation currentFPlocation = pFP->GetState()->GetLocation();
+		if ((static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) || IsCursorInBounds(pFP))
+		{
+			switch (m_eMoveState)
+			{
+			case MOVE_STATE_WAITING:
+				if (!m_startLocation.IsValidLocation() && currentFPlocation.IsValidLocation() && currentFPlocation.GetYCoord() == 0)
+					StartMove(currentFPlocation);
+				break;
+			case MOVE_STATE_WAITING_FOR_MOVE:
+				if (currentFPlocation.GetYCoord() == 1)
+					Move(currentFPlocation);
+				break;
+			}
+		}
+		break;
+	}
+	case INPUT_ACTION2:
+		GetPuzzleControllerData()->m_nSwitchState = TXMLWireSwapPuzzleControllerData::SWITCH_TURN_ON;
+		m_eMoveState = MOVE_STATE_SWITCH_ON;
+		break;
+	case INPUT_BACK:
+		m_eMoveState = MOVE_STATE_FADING_OUT_ALREADY_ATTACHED;
+		DisplayActions();
+		SwitchToUpperConnectors();
+		break;
+	}
+}
 
 void IInvestigationPuzzle_WireSwap::SelectNextConnector() // FUNCTION: SHH 0x10e8eaa0
 {
@@ -643,6 +665,8 @@ void IInvestigationPuzzle_WireSwap::ResetCurrentToUpperConnector() // FUNCTION: 
 
 
 
+void IInvestigationPuzzle_WireSwap::Tick(const TGTickParams& params) // STUB: SHH 0x10e8f250 // Both investigation checks need the iinstanceptr.hpp:465/:479 operator==(IInstancePtr<T>, T*) templates; the wire hint TU-emits TRndVisualHint, whose Duplicate is protected in retail
+{
 
 
 
@@ -681,31 +705,7 @@ void IInvestigationPuzzle_WireSwap::ResetCurrentToUpperConnector() // FUNCTION: 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 

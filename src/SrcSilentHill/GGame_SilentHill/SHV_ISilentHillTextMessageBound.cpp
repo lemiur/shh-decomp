@@ -18,9 +18,9 @@ enum { INVESTIGATION_BLUR_CHANNEL = 6 };
 
 #include "../../SrcCore/GCore/GObjects/ICameraControl.h"
 #include "../../SrcCore/GCore/GObjects/CommandManager.h"
-
-
-
+#include "../../SrcCore/GCore/GObjects/ICharacter.h"
+#include "../../SrcCore/GMesh/GMMesh.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 
 
 
@@ -410,31 +410,31 @@ void ISilentHillTextMessageBound::Deactivate() // FUNCTION: SHH 0x10d5b920
 		GlobalSendTrigger(m_pTriggerOnExit.GetPtr(), false, 0, false, 0, false);
 }
 
-void ISilentHillTextMessageBound::SetupInspectItem() // STUB: SHH 0x10d5b9e0
+void ISilentHillTextMessageBound::SetupInspectItem() // FUNCTION: SHH 0x10d5b9e0
 {
-	// statement
+	if (!m_pLinkedObject.GetPtr())
+		return;
+	EnableBackgroundVeil();
+
+	IObject* pObject = m_pLinkedObject.GetPtr();
+	TGMMesh* pMesh = pObject->Mesh();
+
+	if (!pMesh)
+		return;
+	if (!pMesh->m_pModel.IsPtrValid())
+		return;
+
+	IStandard->base.pIF->pRes->BeginStreamGroup(IObject::GetStreamGroupIndexForObject(pObject));
+
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->TriggerInspectionMesh(pMesh->m_pModel->GetName());
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->SetInspectionMeshDepth(m_linkedItemDepth);
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->SetInspectionMeshOrientation((int)m_linkedItemXRotation, (int)m_linkedItemYRotation, (int)m_linkedItemZRotation);
+
+	IStandard->base.pIF->pRes->EndStreamGroup();
 
 
-	// statement
-
-	// statement
 
 
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
 }
 
 void ISilentHillTextMessageBound::ClearInspectItem() // FUNCTION: SHH 0x10d5bb60
@@ -447,15 +447,22 @@ void ISilentHillTextMessageBound::ClearInspectItem() // FUNCTION: SHH 0x10d5bb60
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->UntriggerInspectionMesh();
 }
 
-void ISilentHillTextMessageBound::RemovePlayerControl() // STUB: SHH 0x10d5bba0
+void ISilentHillTextMessageBound::RemovePlayerControl() // FUNCTION: SHH 0x10d5bba0
 {
-	// statement
+	if (!m_bImmobilizePlayer) return;
 
 
-	// statement
+	TGO::Interface_MasterCamera()->SetCameraInputLocked(true);
 
-	// statement
-	// statement
+	unsigned char nInputStream = IStandard->base.pIF->pDynamicParams->inputstream;
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(nInputStream, true, true);
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (pPlayer)
+	{
+		pPlayer->SetVelocity(TVector(0.0f, 0.0f, 0.0f));
+		pPlayer->SetAverageVelocity(TVector(0.0f, 0.0f, 0.0f));
+		pPlayer->TriggerToSequence(pPlayer, "Idle", 0.0f, 0, false, 1.0f, false);
+	}
 }
 
 void ISilentHillTextMessageBound::ReturnPlayerControl() // FUNCTION: SHH 0x10d5bcc0
@@ -495,18 +502,18 @@ void ISilentHillTextMessageBound::DisableMessageTick() // FUNCTION: SHH 0x10d5bd
 	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
 }
 
-void ISilentHillTextMessageBound::EnableActionPrompt() // STUB: SHH 0x10d5bdd0
+void ISilentHillTextMessageBound::EnableActionPrompt() // FUNCTION: SHH 0x10d5bdd0
 {
-	// statement
+	if (m_actionPromptTag.IsEmpty())
+		return;
 
+	if (IsActionPromptDisplaying())
+		return;
 
-	// statement
+	if (!CheckOrientation())
+		return;
 
-
-	// statement
-
-
-	// statement
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Queue(m_actionPromptTag, TIDStringLiteral("White"), 0.0f, 1, 3, false);
 }
 
 
@@ -517,26 +524,26 @@ void ISilentHillTextMessageBound::DisableActionPrompt() // FUNCTION: SHH 0x10d5b
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_actionPromptTag);
 }
 
-bool ISilentHillTextMessageBound::IsActionPromptDisplaying() // STUB: SHH 0x10d5bf70
+bool ISilentHillTextMessageBound::IsActionPromptDisplaying() // FUNCTION: SHH 0x10d5bf70
 {
-	// statement
-	// statement
+	if (m_actionPromptTag.IsEmpty())
+		return false;
 
-	// statement
-	// statement
+	if (static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsCurrent(m_actionPromptTag))
+		return true;
+
+	if (static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsInQueue(m_actionPromptTag))
+		return true;
 
 	return false;
-
-
-
 }
 
-void ISilentHillTextMessageBound::QueueTextMessage() // STUB: SHH 0x10d5c030
+void ISilentHillTextMessageBound::QueueTextMessage() // FUNCTION: SHH 0x10d5c030
 {
-	// statement
+	if (m_currentIndex >= m_dTextTagList.Length())
+		return;
 
-
-	// statement
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Queue(m_dTextTagList[m_currentIndex].Tag, m_dTextTagList[m_currentIndex].ColorName, m_dTextTagList[m_currentIndex].TimeToDisplay, m_dTextTagList[m_currentIndex].Location, 3, false);
 }
 
 void ISilentHillTextMessageBound::RemoveTextMessage() // FUNCTION: SHH 0x10d5c140
@@ -546,7 +553,6 @@ void ISilentHillTextMessageBound::RemoveTextMessage() // FUNCTION: SHH 0x10d5c14
 
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_dTextTagList[m_currentIndex].Tag);
 }
-
 
 void ISilentHillTextMessageBound::DeactivateThroughPlayerAction() // FUNCTION: SHH 0x10d5c1c0
 {
@@ -559,47 +565,47 @@ void ISilentHillTextMessageBound::DeactivateThroughPlayerAction() // FUNCTION: S
 		GlobalSendTrigger(m_pTriggerOnFinished.GetPtr(), false, 0, false, 0, false);
 }
 
-void ISilentHillTextMessageBound::IncrementCurrentIndex() // STUB: SHH 0x10d5c250
+void ISilentHillTextMessageBound::IncrementCurrentIndex() // STUB: SHH 0x10d5c250 // Retail's else-branch after the deactivate path loads m_dTextTagList.Length() into an unused temporary
 {
 
-	// statement
+	if (m_dTextTagList.Length() != 0 && !static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsCurrent(m_dTextTagList[m_currentIndex].Tag))
+		return;
 
 
-	// statement
+	if (m_currentIndex >= m_dTextTagList.Length() - 1)
+	{
+		if (!m_bRequiresBackButtonToExit && !m_bCannotExitManually)
 
-	// statement
-	// statement
-
-	// statement
-
-
-
+			DeactivateThroughPlayerAction();
+		return;
+	}
 
 
 
-	// statement
 
-	// statement
 
-	// statement
+	RemoveTextMessage();
+
+	m_currentIndex++;
+
+	QueueTextMessage();
 }
-
-void ISilentHillTextMessageBound::DecrementCurrentIndex() // STUB: SHH 0x10d5c340
+void ISilentHillTextMessageBound::DecrementCurrentIndex() // FUNCTION: SHH 0x10d5c340
 {
 
-	// statement
+	if (m_dTextTagList.Length() != 0 && !static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsCurrent(m_dTextTagList[m_currentIndex].Tag))
+		return;
+
+	if (m_currentIndex <= 0)
+		return;
 
 
-	// statement
 
+	RemoveTextMessage();
 
+	m_currentIndex--;
 
-
-	// statement
-
-	// statement
-
-	// statement
+	QueueTextMessage();
 }
 
 void ISilentHillTextMessageBound::ResetCurrentIndex() // FUNCTION: SHH 0x10d5c3f0
@@ -607,7 +613,7 @@ void ISilentHillTextMessageBound::ResetCurrentIndex() // FUNCTION: SHH 0x10d5c3f
 	m_currentIndex = 0;
 }
 
-void ISilentHillTextMessageBound::EnableHelpButtons() // STUB: SHH 0x10d5c410
+void ISilentHillTextMessageBound::EnableHelpButtons() // STUB: SHH 0x10d5c410 // TUIHelpButtonData ctor: retail default-constructs and assigns m_textTag; the GameScript.h:162 inline uses an init list
 {
 
 	// statement
@@ -664,9 +670,6 @@ bool ISilentHillTextMessageBound::CheckActionButton() // FUNCTION: SHH 0x10d5c7b
 	return false;
 }
 
-
-
-
 bool ISilentHillTextMessageBound::CheckBackButton() // FUNCTION: SHH 0x10d5c7f0
 {
 	if (m_bCannotExitManually)
@@ -682,45 +685,42 @@ bool ISilentHillTextMessageBound::CheckBackButton() // FUNCTION: SHH 0x10d5c7f0
 	return false;
 }
 
-
-
-
-void ISilentHillTextMessageBound::HandleStickInput() // STUB: SHH 0x10d5c860
+void ISilentHillTextMessageBound::HandleStickInput() // FUNCTION: SHH 0x10d5c860
 {
-	// statement
+	enum { PREVIOUS_MESSAGE_BUTTON = 0x26, NEXT_MESSAGE_BUTTON = 0x27, PREVIOUS_MESSAGE_STICK = 0x2a, NEXT_MESSAGE_STICK = 0x2b };
+	if (!m_bAllowStickInput)
+		return;
 
+	unsigned char inputStream = static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
 
-	// statement
+	if (TGO::GetButton(PREVIOUS_MESSAGE_BUTTON, inputStream, true) || TGO::GetControl(PREVIOUS_MESSAGE_STICK, inputStream) < -0.25)
+		DecrementCurrentIndex();
 
-	// statement
+	else if (TGO::GetButton(NEXT_MESSAGE_BUTTON, inputStream, true) || TGO::GetControl(NEXT_MESSAGE_STICK, inputStream) > 0.25)
+		IncrementCurrentIndex();
 
-	// statement
-
-	// statement
-
-	// statement
 
 }
 
-bool ISilentHillTextMessageBound::CheckOrientation() // STUB: SHH 0x10d5c910
+bool ISilentHillTextMessageBound::CheckOrientation() // FUNCTION: SHH 0x10d5c910
 {
-	// statement
+	IObject* pPlayer = TGO::GetPlayer();
 
-	// statement
-	// statement
+	TVector playerFacing = pPlayer->Mtx_GetWorld().rz;
+	TVector boundFacing = Mtx_GetWorld().rz;
 
-	// statement
-	// statement
+	playerFacing.Normalize();
+	boundFacing.Normalize();
 
-	// statement
+	float angle = MACos((playerFacing ^ boundFacing) / (playerFacing.Length() * boundFacing.Length())) * 57.29578f;
 
-	// statement
-	// statement
+	if (angle > 180.0)
+		angle = 360.0 - angle;
 
-	// statement
-	// statement
+	if (angle > m_acceptableAngle)
+		return false;
 
-	return false;
+	return true;
 }
 
 INSTANCE_IMPLEMENT(ISHTextMessageBoundManager, IEntity) // FUNCTION: SHH 0x10d5ca50 // FUNCTION: SHH 0x10d5ca60 // FUNCTION: SHH 0x10d5ca70 // FUNCTION: SHH 0x10d5ca80 // FUNCTION: SHH 0x10d5ca90
@@ -1277,31 +1277,27 @@ void TTextMessageBound::Deactivate() // FUNCTION: SHH 0x10d5e630
 		IObject::GlobalSendTrigger(m_pTriggerOnExit.GetPtr(), false, 0, false, 0, false);
 }
 
-void TTextMessageBound::SetupInspectItem() // STUB: SHH 0x10d5e6e0
+void TTextMessageBound::SetupInspectItem() // FUNCTION: SHH 0x10d5e6e0
 {
-	// statement
+	if (!m_pLinkedObject.GetPtr())
+		return;
+	EnableBackgroundVeil();
 
+	IObject* pObject = m_pLinkedObject.GetPtr();
+	TGMMesh* pMesh = pObject->Mesh();
 
-	// statement
+	if (!pMesh)
+		return;
+	if (!pMesh->m_pModel.IsPtrValid())
+		return;
 
-	// statement
+	IStandard->base.pIF->pRes->BeginStreamGroup(IObject::GetStreamGroupIndexForObject(pObject));
 
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->TriggerInspectionMesh(pMesh->m_pModel->GetName());
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->SetInspectionMeshDepth(m_linkedItemDepth);
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->SetInspectionMeshOrientation((int)m_linkedItemXRotation, (int)m_linkedItemYRotation, (int)m_linkedItemZRotation);
 
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
+	IStandard->base.pIF->pRes->EndStreamGroup();
 }
 
 void TTextMessageBound::ClearInspectItem() // FUNCTION: SHH 0x10d5e860
@@ -1314,15 +1310,22 @@ void TTextMessageBound::ClearInspectItem() // FUNCTION: SHH 0x10d5e860
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->UntriggerInspectionMesh();
 }
 
-void TTextMessageBound::RemovePlayerControl() // STUB: SHH 0x10d5e8a0
+void TTextMessageBound::RemovePlayerControl() // FUNCTION: SHH 0x10d5e8a0
 {
-	// statement
+	if (!m_bImmobilizePlayer) return;
 
 
-	// statement
+	TGO::Interface_MasterCamera()->SetCameraInputLocked(true);
 
-	// statement
-	// statement
+	unsigned char nInputStream = IStandard->base.pIF->pDynamicParams->inputstream;
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(nInputStream, true, true);
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (pPlayer)
+	{
+		pPlayer->SetVelocity(TVector(0.0f, 0.0f, 0.0f));
+		pPlayer->SetAverageVelocity(TVector(0.0f, 0.0f, 0.0f));
+		pPlayer->TriggerToSequence(pPlayer, "Idle", 0.0f, 0, false, 1.0f, false);
+	}
 }
 
 void TTextMessageBound::ReturnPlayerControl() // FUNCTION: SHH 0x10d5e9c0
@@ -1352,18 +1355,18 @@ void TTextMessageBound::ClearScreenBlur() // FUNCTION: SHH 0x10d5ea60
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->ClearEffectChannel(INVESTIGATION_BLUR_CHANNEL);
 }
 
-void TTextMessageBound::EnableActionPrompt() // STUB: SHH 0x10d5ea90
+void TTextMessageBound::EnableActionPrompt() // FUNCTION: SHH 0x10d5ea90
 {
-	// statement
+	if (m_actionPromptTag.IsEmpty())
+		return;
 
+	if (IsActionPromptDisplaying())
+		return;
 
-	// statement
+	if (!CheckOrientation(TGO::GetPlayer()->Mtx_GetWorld()))
+		return;
 
-
-	// statement
-
-
-	// statement
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Queue(m_actionPromptTag, TIDStringLiteral("White"), 0.0f, 1, 3, false);
 }
 
 
@@ -1374,26 +1377,26 @@ void TTextMessageBound::DisableActionPrompt() // FUNCTION: SHH 0x10d5ebb0
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_actionPromptTag);
 }
 
-bool TTextMessageBound::IsActionPromptDisplaying() // STUB: SHH 0x10d5ec30
+bool TTextMessageBound::IsActionPromptDisplaying() // FUNCTION: SHH 0x10d5ec30
 {
-	// statement
-	// statement
+	if (m_actionPromptTag.IsEmpty())
+		return false;
 
-	// statement
-	// statement
+	if (static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsCurrent(m_actionPromptTag))
+		return true;
+
+	if (static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsInQueue(m_actionPromptTag))
+		return true;
 
 	return false;
-
-
-
 }
 
-void TTextMessageBound::QueueTextMessage() // STUB: SHH 0x10d5ecf0
+void TTextMessageBound::QueueTextMessage() // FUNCTION: SHH 0x10d5ecf0
 {
-	// statement
+	if (m_currentIndex >= m_dTextTagList.Length())
+		return;
 
-
-	// statement
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Queue(m_dTextTagList[m_currentIndex].Tag, m_dTextTagList[m_currentIndex].ColorName, m_dTextTagList[m_currentIndex].TimeToDisplay, m_dTextTagList[m_currentIndex].Location, 3, false);
 }
 
 void TTextMessageBound::RemoveTextMessage() // FUNCTION: SHH 0x10d5edf0
@@ -1438,22 +1441,17 @@ void TTextMessageBound::IncrementCurrentIndex() // STUB: SHH 0x10d5eee0
 	// statement
 }
 
-void TTextMessageBound::DecrementCurrentIndex() // STUB: SHH 0x10d5efd0
+void TTextMessageBound::DecrementCurrentIndex() // FUNCTION: SHH 0x10d5efd0
 {
+	if (m_dTextTagList.Length() != 0 && !static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsCurrent(m_dTextTagList[m_currentIndex].Tag))
+		return;
 
-	// statement
+	if (m_currentIndex <= 0)
+		return;
 
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
+	RemoveTextMessage();
+	m_currentIndex--;
+	QueueTextMessage();
 }
 
 void TTextMessageBound::ResetCurrentIndex() // FUNCTION: SHH 0x10d5f080
@@ -1539,84 +1537,76 @@ bool TTextMessageBound::CheckBackButton() // FUNCTION: SHH 0x10d5f480
 
 
 
-void TTextMessageBound::HandleStickInput() // STUB: SHH 0x10d5f4f0
+void TTextMessageBound::HandleStickInput() // FUNCTION: SHH 0x10d5f4f0
 {
-	// statement
+	enum { PREVIOUS_MESSAGE_BUTTON = 0x26, NEXT_MESSAGE_BUTTON = 0x27, PREVIOUS_MESSAGE_STICK = 0x2a, NEXT_MESSAGE_STICK = 0x2b };
+	if (!m_bAllowStickInput)
+		return;
 
+	unsigned char inputStream = static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
 
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
+	if (TGO::GetButton(PREVIOUS_MESSAGE_BUTTON, inputStream, true) || TGO::GetControl(PREVIOUS_MESSAGE_STICK, inputStream) < -0.25)
+		DecrementCurrentIndex();
+	else if (TGO::GetButton(NEXT_MESSAGE_BUTTON, inputStream, true) || TGO::GetControl(NEXT_MESSAGE_STICK, inputStream) > 0.25)
+		IncrementCurrentIndex();
 }
 
-bool TTextMessageBound::CheckOrientation(const TMatrix4& playerMatrix) // STUB: SHH 0x10d5f5a0
+bool TTextMessageBound::CheckOrientation(const TMatrix4& playerMatrix) // FUNCTION: SHH 0x10d5f5a0
 {
+	TVector playerFacing = playerMatrix.rz;
+	TVector boundFacing = m_bound.m_matrix.rz;
 
-	// statement
+	playerFacing.Normalize();
+	boundFacing.Normalize();
 
-	// statement
-	// statement
+	float angle = MACos((playerFacing ^ boundFacing) / (playerFacing.Length() * boundFacing.Length())) * 57.29578f;
 
-	// statement
+	if (angle > 180.0)
+		angle = 360.0 - angle;
 
-	// statement
-	// statement
+	if (angle > m_acceptableAngle)
+		return false;
 
-	// statement
-	// statement
-
-	return false;
+	return true;
 }
 
-void TTextMessageBound::SetData(ISilentHillTextMessageBound* pBound) // STUB: SHH 0x10d5f6d0
+void TTextMessageBound::SetData(ISilentHillTextMessageBound* pBound) // FUNCTION: SHH 0x10d5f6d0
 {
-	// statement
+	if (!pBound)
+		return;
 
+	m_dTextTagList.Clear();
+	for (int i = 0, maxLength = pBound->m_dTextTagList.Length(); i < maxLength; ++i)
+		m_dTextTagList.Add(pBound->m_dTextTagList.At(i));
 
+	m_pTriggerOnExit = pBound->m_pTriggerOnExit;
+	m_pTriggerOnFinished = pBound->m_pTriggerOnFinished;
+	m_pTriggerOnUse = pBound->m_pTriggerOnUse;
+	m_pLinkedObject = pBound->m_pLinkedObject;
 
+	m_acceptableAngle = pBound->m_acceptableAngle;
+	m_linkedItemDepth = pBound->m_linkedItemDepth;
+	m_linkedItemXRotation = pBound->m_linkedItemXRotation;
+	m_linkedItemYRotation = pBound->m_linkedItemYRotation;
+	m_linkedItemZRotation = pBound->m_linkedItemZRotation;
 
-	// statement
-	// statement
+	m_bDisplayAutomatically = pBound->m_bDisplayAutomatically;
+	m_bImmobilizePlayer = pBound->m_bImmobilizePlayer;
+	m_bBlurScreen = pBound->m_bBlurScreen;
+	m_bAllowStickInput = pBound->m_bAllowStickInput;
+	m_bRequiresBackButtonToExit = pBound->m_bRequiresBackButtonToExit;
+	m_bCannotExitManually = pBound->m_bCannotExitManually;
+	m_bExitWhenCombatWheelActive = pBound->m_bExitWhenCombatWheelActive;
+	m_bExitWhenQuickInventoryActive = pBound->m_bExitWhenQuickInventoryActive;
+	m_actionPromptTag = pBound->m_actionPromptTag;
 
-	// statement
+	m_bound.m_BoundRadius = pBound->m_BoundRadius;
+	m_bound.m_BoundWidth = pBound->m_BoundWidth;
+	m_bound.m_BoundDepth = pBound->m_BoundDepth;
+	m_bound.m_BoundHeight = pBound->m_BoundHeight;
+	m_bound.m_BoundType = pBound->m_BoundType;
 
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
+	m_bound.m_matrix = pBound->Mtx_GetWorld();
 }
 
 bool TBoundInfo::PointInBound(const TVector& point) // STUB: SHH 0x10d5f910

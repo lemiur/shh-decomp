@@ -26,9 +26,9 @@
 #include "../../SrcCore/GCore/MouseCursor.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-
-
-
+#include "../../SrcCore/GCore/GObjects/CommandManager.h"
+#include "../../SrcCore/GCore/VariableSystem.h"
+#include "../../SrcCore/GCore/VariableDefinition.h"
 // GLOBAL: SHH 0x118f8538
 const char* DIALOGUE_TREE_COMMANDS[] = { "Up", "Right", "Down", "Left", 0 };
 // GLOBAL: SHH 0x118f854c
@@ -166,19 +166,19 @@ void TDialogueTreeVariableListener::Stimulate() // FUNCTION: SHH 0x10d3fe40
 		SendTriggers();
 }
 
+bool TDialogueTreeVariableListener::TestVariable() const // FUNCTION: SHH 0x10d3fe70
+{
+	TVariableDefinition variable;
+	if (TVariableSystem::GetInstance()->GetVariableDefinition(m_variableName, variable))
+	{
+		if (variable.m_eType == VARTYPE_Bool)
+			return variable.m_bValue;
 
-
-
-
-
-
-
-
-
-
-
-
-
+		Warning(WARNING_LevelDesign, TString("Dialogue Tree Testing variable which is not a boolean."));
+		return false;
+	}
+	return false;
+}
 
 
 void TDialogueTreeVariableListener::SendTriggers() // FUNCTION: SHH 0x10d40000
@@ -699,33 +699,33 @@ bool TDialogueTreeData::IsRefusalPlaying() const // FUNCTION: SHH 0x10d418d0
 
 
 
+void TDialogueTreeData::Close() // STUB: SHH 0x10d41b30 // TTC_DialogDirectorControl::SetDialogueTreeMode needs its inline body (ttargetconditionbase.h:153) in a header every ICharacter.h includer sees
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->DialogueTree_Deactivate();
+	TGO::Interface_MasterCamera()->SetCameraInputLocked(false);
 
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (pPlayer)
+	{
+		pPlayer->ExecuteScript(TIDStringLiteral("GUI_ExitDialogueTree"), 0.0f, 0);
 
+		TTargetConditionBase* pCondition = pPlayer->m_headtrackmgr.GetTargetSelector().GetConditionWithName("TTC_DialogDirectorControl");
+		TTC_DialogDirectorControl* pDirector = rtti_cast<TTC_DialogDirectorControl>(pCondition);
+		if (pDirector)
+		{
+			pDirector->TurnOff();
+			pDirector->SetDialogueTreeMode(false);
+		}
+	}
 
+	unsigned char inputStream = IStandard->base.pIF->pDynamicParams->inputstream;
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(inputStream, false, false);
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->FlushStream(inputStream, false);
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(inputStream, 6, true);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pPlayer)
+		pPlayer->ExecuteScript(TIDStringLiteral("CallReturnFromCommittedState"), 0.0f, 0);
+}
 
 
 
