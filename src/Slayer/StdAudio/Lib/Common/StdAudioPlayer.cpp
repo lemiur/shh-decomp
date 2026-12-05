@@ -105,7 +105,7 @@ SA_ERROR StdAudioPlayer::AttachTo(int idDownstreamProcess) // FUNCTION: SHH 0x10
 
 
 
-SA_ERROR StdAudioPlayer::CreateOutputPlug() // STUB: SHH 0x10c4e060 // The output-plug creation frame still differs by one stack slot.
+SA_ERROR StdAudioPlayer::CreateOutputPlug() // FUNCTION: SHH 0x10c4e060
 {
 	if (!m_OutputPlugs)
 	{
