@@ -6,9 +6,9 @@
 #include "GObjects/IWeapon.h"
 #undef GetObject
 #include "AIWorkingMemory.h"
-
-
-
+#include "AIWeaponTools.h"
+#include "GObjects/ICharacter.h"
+#include "GObjects/CharacterInventory.h"
 
 
 
@@ -165,7 +165,7 @@ void TAIGoalAcquireWeapon::ClearTasks(bool bForceClear) // FUNCTION: SHH 0x10684
 	}
 }
 
-
+static TAI* __pAI = 0;
 
 int CompareWeaponConfidence(TAIWMFact* const* ppFact1, TAIWMFact* const* ppFact2) // STUB: SHH 0x10684450
 {
@@ -191,107 +191,107 @@ TAIWMFact* TAIGoalAcquireWeapon::FindBetterWeapon() // STUB: SHH 0x106844b0
 
 
 
-	// Recover the retail control flow and call sites.
+	TAIWMFact* pFact = 0;
+	TAIWMFact* pBestFact = 0;
+
+
+	float fBestRank = TAIWeaponTools::GetCurrentWeaponRank(m_pAI);
+	m_dWeaponFactList.Reserve(8);
+
+
+	m_dWeaponFactList.Clear();
+
+	const TArray<TAIWMFact*>& dFacts = m_pAI->GetWorkingMemory()->GetFactList();
+
+	for (unsigned int i = 0; i < dFacts.Length(); i++)
+	{
+
+
+		pFact = dFacts.At(i);
 
 
 
+
+		if (pFact->GetFactType() == FACT_Knowledge && pFact->GetKnowledgeType() == KNOWLEDGE_WeaponItem)
+		{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			if (IsWeaponOwned(pFact->GetTargetObject()))
+			{
+
+
+				continue;
+			}
+
+
+
+
+
+
+			if (!TAITools::CanMoveTo(m_pAI, pFact->GetPos(), 6.0f))
+			{
+
+
+				continue;
+			}
+			m_dWeaponFactList.Add(pFact);
+		}
+	}
+
+	if (m_dWeaponFactList.Length() == 0)
+		return 0;
+	__pAI = m_pAI;
+	m_dWeaponFactList.Sort(CompareWeaponConfidence);
+	for (unsigned int j = 0; j < m_dWeaponFactList.Length(); j++)
+	{
+		pFact = m_dWeaponFactList.At(j);
+		float fRank = TAIWeaponTools::GetWeaponRank(m_pAI, pFact->GetTargetObject());
+		if (fRank > fBestRank)
+		{
+			pBestFact = pFact;
+			fBestRank = fRank;
+		}
+	}
+	if (pBestFact)
+	{
+		IWeapon* pWeapon = rtti_cast<IWeapon>(m_pAI->m_pCharacter->Inventory()->HeldItem());
+		if (!pWeapon || TAIWeaponTools::CompareWeapons(m_pAI, pWeapon->GetID(), pBestFact->GetTargetObject()) > 0)
+		{
+			return pBestFact;
+		}
+	}
 	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 void TAIGoalAcquireWeapon::ClaimWeapon(unsigned int hWeapon) // FUNCTION: SHH 0x106846f0
