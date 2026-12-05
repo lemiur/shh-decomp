@@ -3037,72 +3037,72 @@ void TConsoleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea, cons
 
 
 
+void TConsoleDebugDisplaySleep::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10169eb0
+{
+	TSleepStats sleepStats;
+	TVector2 vOffset(0.0f, 0.0f);
+	char szBuf[256];
 
 
 
 
+	gGame->m_pManagerObject->Sleep_QueryStats(sleepStats, s_bShowAwake);
 
+	for (int i = 0; i < sleepStats.dType.Length() - 1; i++)
+	{
+		for (int j = i + 1; j < sleepStats.dType.Length(); j++)
+		{
 
+			bool bSwapped = false;
+			int nCountI = sleepStats.dType[i].count;
+			int nCountJ = sleepStats.dType[j].count;
+			if (nCountI < nCountJ || (nCountI == nCountJ && sleepStats.dType[i].className == sleepStats.dType[j].className))
+			{
+				TSleepStats::TType temp = sleepStats.dType[i];
+				sleepStats.dType[i] = sleepStats.dType[j];
+				sleepStats.dType[j] = temp;
+			}
+		}
+	}
 
 
 
+	sprintf(szBuf, "%d awake objects, %d asleep objects", sleepStats.nAwake, sleepStats.nAsleep);
 
 
 
 
 
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuf, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
 
 
 
 
+	vOffset.y += vTextExtent.y;
 
 
 
 
 
+	sprintf(szBuf, "*** %s objects: ***", s_bShowAwake ? "AWAKE" : "ASLEEP");
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuf, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
 
+	vOffset.y += vTextExtent.y;
 
 
 
 
+	for (int i = 0; i < sleepStats.dType.Length(); i++)
+	{
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		sprintf(szBuf, "%-20s : %d", *sleepStats.dType[i].className, sleepStats.dType[i].count);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuf, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+}
 void TConsoleDebugDisplaySleep::Tick(float elapsed) // FUNCTION: SHH 0x1016a430
 {
 	if (IEngine()->Input()->DebugKeyState(DIK_LEFT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD4) == 1 ||
@@ -11273,7 +11273,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 // STUB: SHH 0x10168240 ?DrawCharDebug@TConsoleDebugDisplayDebugInfo@@QAEXAAUTVector2@@PAUICharacter@@_NABU2@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
 // STUB: SHH 0x10169090 ?DrawDebugInfo@TConsoleDebugDisplayStandard@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10169eb0 ?DrawDebugInfo@TConsoleDebugDisplaySleep@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 
 
 
