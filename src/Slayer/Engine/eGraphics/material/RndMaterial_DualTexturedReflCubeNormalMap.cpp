@@ -4,6 +4,12 @@
 #include "../Geometry/RndRenderable.h"
 #include "../platform_specific/dx9/RndDriver_DX9.hpp"
 #include "RndMaterial.hpp"
+#include "../VisualHints/RndVisualHint_AddLight.h"
+#include "../VisualHints/RndVisualHint_Texture.h"
+#include "../VisualHints/RndVisualHint_Tint.h"
+#include "../VisualHints/RndVisualHint_UVMod.h"
+#include "../Scene/RndCamera.hpp"
+#include "../system/RndDisplayManager.h"
 
 
 
@@ -165,11 +171,52 @@ void TRndMaterial_DualTexturedReflCubeNormalMap::DetachFromRenderable(TRndRender
 }
 
 
-// STUB: SHH 0x11093be0 ?Render@TRndMaterial_DualTexturedReflCubeNormalMap@@UAEXPAUTRndRenderable@@@Z // Cubemap binding needs the retail public declarations and inline resource getter.
+inline void TRndMaterial_DualTexturedReflCubeNormalMap::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110948e0
+{
+#include "RndVisualHintProcess.hpp"
+}
+
+void TRndMaterial_DualTexturedReflCubeNormalMap::Render(TRndRenderable* pRenderable) // STUB: SHH 0x11093be0
+{
+	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
+	const TRndMode mode = TRndDriver::GetRenderMode();
+
+	bool bUseSunlight = false;
+	unsigned int numProjectors = 0;
+	unsigned int numPerPixels = 0;
+	bool bUseLightmaps = false;
+	bool bLightAsStatic = false;
+
+	if (mode == RND_MODE_NORMAL)
+	{
+		ProcessVisualHints(pRenderable, bUseSunlight, numProjectors, numPerPixels, bUseLightmaps, bLightAsStatic);
+		PrepareForLightmapping(pRenderable, renderableType, bUseLightmaps);
+	}
+
+	if (m_bUseDynamicCubemaps)
+		SetTextureDynamicCubemap(4, pRenderable);
+	else
+		SetTextureCube(4, m_pTextures[4].GetPtr(), RND_UVADDRESS_WRAP, RND_UVADDRESS_WRAP, RND_UVADDRESS_WRAP);
+
+	bool bDisableLighting = false;
+	if (ApplyDebugHints(pRenderable, bDisableLighting))
+	{
+		ApplyDebugLighting(bDisableLighting, MATERIAL_PS_AMBIENT_TINT_AND_LERP, MATERIAL_PS_AMBIENT_ADD,
+			bUseSunlight, numProjectors, numPerPixels);
+
+		const TRndMaterialGeomHint geomMode = ObjectMode(pRenderable);
+		SetMaterialShaders(mode, geomMode, bUseSunlight, numProjectors, numPerPixels, bUseLightmaps, bLightAsStatic);
+
+		CommonRender(pRenderable, MATERIAL_VS_WORLD_VIEW_PROJ, MATERIAL_VS_WORLD,
+			MATERIAL_VS_SKINNING, MATERIAL_VS_FOG);
+		pRenderable->Render();
+	}
+
+	ResetDebugHints(pRenderable);
+}
+
 // FUNCTION: SHH 0x11094490 ??_GTRndMaterial_DualTexturedReflCubeNormalMap@@UAEPAXI@Z
 // STUB: SHH 0x110944d0 ?SetTextureCube@TRndMaterial@@SAXIPAUTRndTexture@@W4TRndUVAddressType@@11@Z // RndMaterial.h needs the retail public declaration and typed cube sampler state.
-// STUB: SHH 0x11094700 ?SetTextureDynamicCubemap@TRndMaterial@@SAXIPAUTRndRenderable@@@Z // RndMaterial.h needs the retail public declaration and typed reflection-plane access.
-// STUB: SHH 0x110948e0 ?ProcessVisualHints@TRndMaterial_DualTexturedReflCubeNormalMap@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The shared DX9 dispatch needs typed light, tint, and texture hint payloads and state setters.
 // FUNCTION: SHH 0x110927b0 static LoadMaterialShaders
 // FUNCTION: SHH 0x11093350 static UnloadMaterialShaders
-// STUB: SHH 0x11093da0 static SetMaterialShaders // Cubemap binding needs the retail public declarations and inline resource getter.
+// FUNCTION: SHH 0x11093da0 static SetMaterialShaders
