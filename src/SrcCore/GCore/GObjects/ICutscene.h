@@ -19,7 +19,7 @@ enum CUTSCENE_STATE
 
 struct ICutscene : public IEntity
 {
-	static void SetLastCutSceneWasSkipped(bool bState);
+	static void SetLastCutSceneWasSkipped(bool bState) { s_bLastCutsceneWasSkipped = bState; }
 	static bool SkipCutscene();
 	static ICutscene* GetCurrent() { return s_pCurrent; }
 	static bool IsCurrentSkipping();
