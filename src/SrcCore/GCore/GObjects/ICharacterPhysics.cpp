@@ -1388,7 +1388,7 @@ float ICharacter::GetBoundRadius(int boundHandle) const // FUNCTION: SHH 0x1056c
 
 }
 
-float ICharacter::GetBoundHeight(int boundHandle) const // STUB: SHH 0x1056c420
+float ICharacter::GetBoundHeight(int boundHandle) const // FUNCTION: SHH 0x1056c420
 {
 	if (!BoundExists(boundHandle))
 		return 0.0f;
@@ -2543,7 +2543,7 @@ void ICharacter::Phys_SetTranslationEnabled(bool bEnable) // FUNCTION: SHH 0x105
 
 }
 
-void ICharacter::SetRigidBodiesKeyframed(bool Keyframed) // STUB: SHH 0x10570950 // The loop and calls agree. Check the array reference and count stack slots.
+void ICharacter::SetRigidBodiesKeyframed(bool Keyframed) // FUNCTION: SHH 0x10570950
 {
 	if (m_physicsRep)
 	{

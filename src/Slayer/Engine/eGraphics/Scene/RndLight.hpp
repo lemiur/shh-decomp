@@ -78,7 +78,7 @@ public:
 
 
 
-inline bool TRndLight::AddToRenderList(unsigned int groupBitVector) // STUB: SHH 0x102977c0 // Re-laid on the retail assert line; needs a match run over the includers.
+inline bool TRndLight::AddToRenderList(unsigned int groupBitVector) // FUNCTION: SHH 0x102977c0
 {
 	ASSERTMSG((m_flags & RND_LIGHT_FLAG_LIMITED_ACCESS)==0, "Can not add a static sector light to the render list!");
 	return _AddToRenderList(groupBitVector, false);

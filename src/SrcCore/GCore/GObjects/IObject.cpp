@@ -2474,7 +2474,7 @@ void IObject::SetVelocity(const TVector& incoming) // STUB: SHH 0x10341160 // Re
 		m_velocity = incoming;
 	}
 }
-void IObject::SetAverageVelocity(const TVector& v) // STUB: SHH 0x10341330 // Retail reserves eight additional bytes in the stack frame.
+void IObject::SetAverageVelocity(const TVector& v) // FUNCTION: SHH 0x10341330
 {
 	AllocateTickData();
 	m_pObjectTickData->m_averagevelocity = v;

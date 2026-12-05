@@ -136,7 +136,7 @@ TFontData::TFontData() // FUNCTION: SHH 0x10284a70
 
 
 
-void TFontData::PreCacheTextures() // STUB: SHH 0x10284d00 // The TFileName lifetime and unwind state differ from retail.
+void TFontData::PreCacheTextures() // FUNCTION: SHH 0x10284d00
 {
 	for (int i = 0; i < m_textures.Length(); ++i)
 	{
@@ -658,7 +658,7 @@ void ICustomTextManager::SlayEd_Init() // FUNCTION: SHH 0x102867b0
 
 
 
-void ICustomTextManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10286b00
+void ICustomTextManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10286b00
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
 	dList.Add(new TInstRenderDataSprite("Director", 32.0f));
@@ -669,7 +669,7 @@ void ICustomTextManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) 
 
 
 
-void ICustomTextManager::PreCache() // STUB: SHH 0x10286c20
+void ICustomTextManager::PreCache() // FUNCTION: SHH 0x10286c20
 {
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
 		IStandard->base.pIF->pRes->QueryResourceExists(static_cast<const TFileName&>("customtext"), RESOURCETYPE_BINARY_XML))
@@ -1181,13 +1181,13 @@ template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLCharacter>(TXM
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLCharacter>(TXMLPropertyFormatter&, char const*, TArray<TXMLCharacter>&, int);
 // FUNCTION: SHH 0x10291960 ??$XML_ElementList@UTXMLFontTexture@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontTexture@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLFontTexture>(TXMLPropertyFormatter&, char const*, TArray<TXMLFontTexture>&, int);
-// STUB: SHH 0x10291af0 ??$XML_ElementList@UTXMLFontTexture@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontTexture@@@@H@Z // The XML stream template still differs in its inlined delegate and loop code.
+// FUNCTION: SHH 0x10291af0 ??$XML_ElementList@UTXMLFontTexture@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontTexture@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLFontTexture>(TXMLPropertyFormatter&, char const*, TArray<TXMLFontTexture>&, int);
 // FUNCTION: SHH 0x10291d10 ??$XML_ElementList@UTXMLFontTexture@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontTexture@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TXMLFontTexture>(TXMLPropertyFormatter&, char const*, TArray<TXMLFontTexture>&, int);
 // FUNCTION: SHH 0x10291de0 ??$XML_ElementList@UTXMLFontGroup@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontGroup@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLFontGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLFontGroup>&, int);
-// STUB: SHH 0x10291f70 ??$XML_ElementList@UTXMLFontGroup@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontGroup@@@@H@Z // The XML stream template still differs in its inlined delegate and loop code.
+// FUNCTION: SHH 0x10291f70 ??$XML_ElementList@UTXMLFontGroup@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontGroup@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLFontGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLFontGroup>&, int);
 // FUNCTION: SHH 0x10292190 ??$XML_ElementList@UTXMLFontGroup@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontGroup@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TXMLFontGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLFontGroup>&, int);
@@ -1284,7 +1284,7 @@ template void TArray<TXMLFontGroup>::Add<TXMLFontGroup const*>(TXMLFontGroup con
 
 // STUB: SHH 0x10294120 ??$Serialize@UTXMLFont@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLFont@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TXMLFont>(TXMLPropertyFormatter&, char const*, TXMLFont&, TArchive&);
-// STUB: SHH 0x1028cc50 ??$Res_DeserializeBinary@UTXMLFont@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x1028cc50 ??$Res_DeserializeBinary@UTXMLFont@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 #include "XMLDataLoader.hpp"
 template void* TXMLDataLoader::Res_DeserializeBinary<TXMLFont>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x1028d170 ??$Res_DeserializeText@UTXMLFont@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z

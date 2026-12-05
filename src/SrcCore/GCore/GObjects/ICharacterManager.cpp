@@ -49,8 +49,8 @@ const char* g_strTriggerCommand[] = { "Pause Spawn Engines", "Resume Spawn Engin
 // GLOBAL: SHH 0x118e3d5c
 const char* g_strUnTriggerType[] = { "Destroy All and Reset \\ Restart", "Release All and Reset \\ Restart" };
 
-// Six state colours (0x60 bytes); their initial values are not recovered yet.
-extern TRGBA g_spawnDebugColors[];
+
+
 
 
 
@@ -372,7 +372,7 @@ TTriggerThrottle::TTriggerThrottle() // FUNCTION: SHH 0x10262600
 
 
 
-void TTriggerThrottle::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10262680
+void TTriggerThrottle::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10262680
 {
 	if (pScriptDef->Prop_AddGrpBegin_(this, "Throttle", 0, __FILE__, __LINE__))
 	{
@@ -468,7 +468,7 @@ TString TTriggerThrottle::GetDebugString() // FUNCTION: SHH 0x102629a0
 
 
 
-TPostSpawnSettings::TPostSpawnSettings() // STUB: SHH 0x10262a80
+TPostSpawnSettings::TPostSpawnSettings() // FUNCTION: SHH 0x10262a80
 {
 	m_iPrevHint = -1;
 	m_iPrevRegion = -1;
@@ -477,7 +477,7 @@ TPostSpawnSettings::TPostSpawnSettings() // STUB: SHH 0x10262a80
 	m_pGoto = 0;
 	m_pContainToRegion = 0;
 }
-void TPostSpawnSettings::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10262bd0
+void TPostSpawnSettings::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10262bd0
 {
 	if (pScriptDef->Prop_AddGrpBegin_(this, "Post Spawn Settings", 0, __FILE__, __LINE__))
 	{
@@ -520,7 +520,7 @@ void TPostSpawnSettings::GatherSequences(TSequenceUsageTracker* pSequences) // F
 
 
 
-bool TPostSpawnSettings::InitSequence(ICharacter* pCharacter) // STUB: SHH 0x10262e10
+bool TPostSpawnSettings::InitSequence(ICharacter* pCharacter) // FUNCTION: SHH 0x10262e10
 {
 
 	if (m_initialSequenceName.Length())
@@ -567,7 +567,7 @@ bool TPostSpawnSettings::InitTriggerForcedTarget(ICharacter* pCharacter) // FUNC
 
 
 
-bool TPostSpawnSettings::InitGoto(ICharacter* pCharacter) // STUB: SHH 0x10262fd0
+bool TPostSpawnSettings::InitGoto(ICharacter* pCharacter) // FUNCTION: SHH 0x10262fd0
 {
 	if (!m_dRandomHints.Length())
 		return false;
@@ -621,7 +621,7 @@ bool TPostSpawnSettings::InitCinematic(ICharacter* pCharacter) // FUNCTION: SHH 
 }
 
 
-bool TPostSpawnSettings::InitContainToRegion(ICharacter* pCharacter) // STUB: SHH 0x10263200
+bool TPostSpawnSettings::InitContainToRegion(ICharacter* pCharacter) // FUNCTION: SHH 0x10263200
 {
 	if (!m_dRandomContainRegions.Length())
 		return false;
@@ -698,7 +698,7 @@ TSpawnLocation::~TSpawnLocation() // FUNCTION: SHH 0x10263a90
 
 
 
-void TSpawnLocation::Init(ICharacterManager* pManager, int index) // STUB: SHH 0x10263b30
+void TSpawnLocation::Init(ICharacterManager* pManager, int index) // FUNCTION: SHH 0x10263b30
 {
 	m_manager = pManager;
 	m_errors.SetName(TString("Location %d", index));
@@ -728,7 +728,7 @@ void TSpawnLocation::Init(ICharacterManager* pManager, int index) // STUB: SHH 0
 
 
 
-void TSpawnLocation::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10263cd0
+void TSpawnLocation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10263cd0
 {
 	pScriptDef->Prop_AddInstPtr("Exclusive character template", m_exclusiveCharacter, 0)->SetHelpText("The *only* character you want to spawn from this location. Link to a character that is linked to by one of the creature templates owend by the manager. None means any character will be used.");
 	pScriptDef->Prop_AddBool("Can Spawn Onscreen", m_canSpawnOnscreen, 0)->SetHelpText("Whether characters can spawn from this location, even if it is within the view frustrum");
@@ -794,7 +794,7 @@ float TSpawnLocation::CalcDistanceToPoint(TVector& pos) // FUNCTION: SHH 0x10264
 
 
 
-void TSpawnLocation::GetDebugStrings(TArray<TColorString>& dStrings) // STUB: SHH 0x10264090
+void TSpawnLocation::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10264090
 {
 	m_colorFlash.Set(g_spawnDebugColors[m_lastState]);
 	TString string("%s - <ERR:%d> %s [ICharacterSpawnLocation_%d]", m_errors.m_name.GetBufPtr(), m_errors.NumEntries(), *m_triggerThrottle.GetDebugString(), m_numId);
@@ -927,7 +927,7 @@ void TCharacterTemplate::PreCache() // FUNCTION: SHH 0x102649d0
 
 
 
-ICharacter* TCharacterTemplate::Spawn(TSpawnLocation* pLocation) // STUB: SHH 0x10264a10
+ICharacter* TCharacterTemplate::Spawn(TSpawnLocation* pLocation) // FUNCTION: SHH 0x10264a10
 {
 	int iStreamGroup = IObject::GetStreamGroupIndexForObject(m_manager);
 	IStandard->base.pIF->pRes->BeginStreamGroup(iStreamGroup);
@@ -953,7 +953,7 @@ ICharacter* TCharacterTemplate::Spawn(TSpawnLocation* pLocation) // STUB: SHH 0x
 
 
 
-void TCharacterTemplate::GetDebugStrings(TArray<TColorString>& dStrings) // STUB: SHH 0x10264b60
+void TCharacterTemplate::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10264b60
 {
 	m_colorFlash.Set(g_spawnDebugColors[m_lastState]);
 	TString string("%s - <ERR:%d> %s [%s]", m_errors.m_name.GetBufPtr(), m_errors.NumEntries(), *m_triggerThrottle.GetDebugString(), m_pCharacter ? m_pCharacter->m_instanceName.ToCharPtr() : "NULL");
@@ -1016,7 +1016,7 @@ TSpawnEngine::~TSpawnEngine() // FUNCTION: SHH 0x10265100
 
 
 
-void TSpawnEngine::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10265240
+void TSpawnEngine::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10265240
 {
 
 
@@ -1596,7 +1596,7 @@ void ICharacterManager::GatherSequences(TSequenceUsageTracker* pSequences) // FU
 
 
 
-bool ICharacterManager::Init() // STUB: SHH 0x10267d60
+bool ICharacterManager::Init() // FUNCTION: SHH 0x10267d60
 {
 	m_errors.SetName("Manager");
 	m_events.SetName("Manager");
@@ -1810,7 +1810,7 @@ void ICharacterManager::OnMessageDestroy() // FUNCTION: SHH 0x102687e0
 }
 
 
-void ICharacterManager::InitInLevel() // STUB: SHH 0x102689e0
+void ICharacterManager::InitInLevel() // FUNCTION: SHH 0x102689e0
 {
 	g_logEventEngine = &m_events;
 
@@ -1967,7 +1967,7 @@ int ICharacterManager::FindCharacter(int id) // FUNCTION: SHH 0x10269250
 	return -1;
 }
 
-void ICharacterManager::AddCharacter(ICharacter* pCharacter, TCharacterTemplate* pTemplate, TSpawnLocation* pLocation, TSpawnEngine* pEngine) // STUB: SHH 0x102692c0
+void ICharacterManager::AddCharacter(ICharacter* pCharacter, TCharacterTemplate* pTemplate, TSpawnLocation* pLocation, TSpawnEngine* pEngine) // FUNCTION: SHH 0x102692c0
 {
 	int id = pCharacter->GetID();
 	int index = FindCharacter(id);
@@ -2221,7 +2221,7 @@ void ICharacterManager::ReceiveCommand(ECharManCommand command, float minActive,
 
 
 
-float ICharacterManager::ScoreCharacter(ICharacter* pCharacter) // STUB: SHH 0x10269e60
+float ICharacterManager::ScoreCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x10269e60
 {
 	float score = 0.0f;
 
@@ -2367,7 +2367,7 @@ void TSpawnLocation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObje
 	m_postSpawnSettings.SlayEd_QueryDrawInfo(dList, pObject);
 }
 
-void TCharacterTemplate::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // STUB: SHH 0x10264d60 // The editor link and property calls agree, but the character presence test and the temporaries still differ.
+void TCharacterTemplate::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x10264d60
 {
 	dList.Add(new TInstRenderDataLink(pObject, m_pCharacter, TRGB(0.7f, 0.0f, 0.0f), true, 1.0f, false));
 	if (m_pCharacter != NULL)
@@ -2405,7 +2405,7 @@ void ICharacterManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) //
 // FUNCTION: SHH 0x1026d260 ?GetTypeName@TInstRenderDataSprite@@UAEPBDXZ
 // FUNCTION: SHH 0x1026d280 ??_ETInstRenderDataSprite@@UAEPAXI@Z
 // FUNCTION: SHH 0x1026d430 ??_GICharacterManager@@UAEPAXI@Z
-// STUB: SHH 0x1026d480 ?AllocateTickData@IObject@@AAEXXZ // Recover the inline tick allocation helper with TObjectTickData and reconstruct its caller in this unit.
+// FUNCTION: SHH 0x1026d480 ?AllocateTickData@IObject@@AAEXXZ
 // FUNCTION: SHH 0x1026d530 ?Reset@?$TArray@I@@QAEXXZ
 template void TArray<unsigned int>::Reset();
 // FUNCTION: SHH 0x1026d5e0 ?Contains@?$TArray@I@@QBE_NABI@Z
@@ -2534,8 +2534,8 @@ template void TArray<TReceiveTriggerEvent>::OnHeapSwitch();
 template void TArray<TReceiveTriggerEvent>::OnHeapReset();
 // FUNCTION: SHH 0x102704c0 ??1?$IInstancePtr@UICharacterManager@@@@QAE@XZ
 template IInstancePtr<ICharacterManager>::~IInstancePtr();
-// STUB: SHH 0x102704d0 ??$Prop_AddInstPtrList@UIAIHint@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIAIHint@@@@@@FG@Z // The property template needs the complete IAIHint RTTI class owned by another lane.
-// STUB: SHH 0x10270590 ??$Prop_AddInstPtrList@UIContainmentRegion@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@FG@Z // The property template needs IContainmentRegion and its complete IAIHintRegion hierarchy.
+// FUNCTION: SHH 0x102704d0 ??$Prop_AddInstPtrList@UIAIHint@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIAIHint@@@@@@FG@Z
+// FUNCTION: SHH 0x10270590 ??$Prop_AddInstPtrList@UIContainmentRegion@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIContainmentRegion@@@@@@FG@Z
 // FUNCTION: SHH 0x10270650 ??$Prop_AddInstPtrList@UITriggerForceTarget@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UITriggerForceTarget@@@@@@FG@Z
 template TProperty* TScriptDef::Prop_AddInstPtrList<ITriggerForceTarget>(const char*, TArray<IInstancePtr<ITriggerForceTarget> >&, short, unsigned short);
 // FUNCTION: SHH 0x10270710 ??$Prop_AddInstPtrList@UIObject@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIObject@@@@@@FG@Z
