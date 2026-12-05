@@ -19,7 +19,7 @@ class hkpShape : public hkReferencedObject
 public:
 	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE);
 	unsigned long m_userData; /* +0x008 */
-	unsigned int m_type; /* +0x00c */
+	unsigned int m_type; /* +0x00c */ unsigned int getType() const { return m_type; }
 };
 
 class hkpTransformShape : public hkpShape
