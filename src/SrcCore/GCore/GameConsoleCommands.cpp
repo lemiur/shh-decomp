@@ -1645,30 +1645,30 @@ bool TConsoleCommandCrash::Execute(const TArray<TString>&) // FUNCTION: SHH 0x10
 	return true;
 }
 
+bool TConsoleTrans::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10150a30
+{
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Usage: %s <sequencename> [tween ticks] [skip ticks]", *dArguments[0]));
+		return true;
+	}
 
+	ICharacter* pPlayer = gGame->GetPrimaryCharacter();
+	if (!pPlayer)
+		return true;
 
+	int tween = 0;
+	int skip = 0;
+	if (dArguments.Length() >= 3)
+		tween = dArguments[2].ToInt();
+	if (dArguments.Length() >= 4)
+		skip = dArguments[3].ToInt();
 
+	if (!pPlayer->TriggerToSequence(NULL, *dArguments[1], static_cast<float>(tween) * static_cast<double>(TTickTime::m_tickTime), skip, false, 1.0f, false))
+		IStandard->base.pIF->lpConsole->printf(TString("Couldn't find sequence %s to transition to", *dArguments[1]));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -1691,35 +1691,35 @@ bool TConsoleCommandExecuteScript::Execute(const TArray<TString>& dArguments) //
 	return true;
 }
 
+bool TConsoleTransTarget::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10150d80
+{
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Usage: %s <sequencename> [tween ticks]", *dArguments[0]));
+		return true;
+	}
 
+	ICharacter* pPlayer = gGame->GetPrimaryCharacter();
+	if (!pPlayer)
+		return true;
 
+	TAIWMFact* pFact = pPlayer->GetAI()->GetWorkingMemory()->FindFactCharacterNearest(pPlayer->GetAI(), pPlayer->Mtx_GetPosition(), false, false);
+	ICharacter* pTarget = pFact ? (ICharacter*)TGO::GetObject(pFact->GetTargetObject(), false) : NULL;
+	if (!pTarget)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Couldn't find valid target"));
+		return true;
+	}
 
+	int tween = 0;
+	if (dArguments.Length() >= 3)
+		tween = dArguments[2].ToInt();
 
+	if (!pTarget->TriggerToSequence(NULL, *dArguments[1], static_cast<float>(tween) * static_cast<double>(TTickTime::m_tickTime), 0, false, 1.0f, false))
+		IStandard->base.pIF->lpConsole->printf(TString("Couldn't find sequence %s to transition to", *dArguments[1]));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -1847,64 +1847,64 @@ bool TConsoleProfile::Execute(const TArray<TString>& dArguments) // FUNCTION: SH
 
 
 
+bool TConsoleMoveto::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10151a80
+{
+	if (dArguments.Length() < 4)
+	{
+		IStandard->base.pIF->lpConsole->printf("Format: moveto x y z");
+		return true;
+	}
+	TVector v(dArguments[1].ToFloat(), dArguments[2].ToFloat(), dArguments[3].ToFloat());
+
+	IStandard->base.pIF->lpConsole->printf(TString("Moving to %.2f %.2f %.2f", v.x, v.y, v.z));
+
+	ICharacter* pPlayer = gGame->GetPrimaryCharacter();
+	if (!pPlayer)
+		return false;
+
+	TMatrix4 matrix = pPlayer->Mtx_GetWorld();
+	matrix.rl = v;
+	pPlayer->Mtx_SetWorld(matrix, true);
+	return true;
+}
 
 
+bool TConsoleFace::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10151c60
+{
+	if (dArguments.Length() < 4)
+	{
+		IStandard->base.pIF->lpConsole->printf("Format: face x y z (y is ignored)");
+		return true;
+	}
 
+	TVector v(dArguments[1].ToFloat(), dArguments[2].ToFloat(), dArguments[3].ToFloat());
 
+	ICharacter* pCharacter = gGame->GetPrimaryCharacter();
+	if (!pCharacter)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("pCharacter is NULL!"));
+		return false;
+	}
 
+	v.y = 0.0f;
+	v.Normalize();
+	if (v.Length() == 0.0f)
+	{
+		IStandard->base.pIF->lpConsole->printf("Don't be dumb.");
+		return false;
+	}
 
+	IStandard->base.pIF->lpConsole->printf(TString("Making player face %.2f %.2f %.2f", v.x, v.y, v.z));
 
+	TMatrix4 matrix = pCharacter->Mtx_GetWorld();
 
+	matrix.rz = v;
+	matrix.ry = TVector::UNITY;
+	matrix.rx = TVector::UNITY % matrix.rz;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pCharacter->Mtx_SetWorld(matrix, true);
+	return true;
+}
 
 
 bool TConsoleLockStream::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10151f90
