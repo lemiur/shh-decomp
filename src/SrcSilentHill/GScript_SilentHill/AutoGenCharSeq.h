@@ -802,5 +802,9 @@ extern short sq_idx_Swarm_ATT_Land_RightLeg;
 extern short sq_idx_Swarm_ATT_Land_LeftLeg;
 extern short sq_idx_Swarm_ATT_Land_RightLeg2;
 extern short sq_idx_Swarm_ATT_Land_LeftLeg2;
+extern short sq_idx_Feral_ClawSwipe_StalkLeft;
+extern short sq_idx_Feral_Grapple_Attempt_StalkLeft;
+extern short sq_idx_Feral_ClawSwipe_StalkRight;
+extern short sq_idx_Feral_Grapple_Attempt_StalkRight;
 
 #endif

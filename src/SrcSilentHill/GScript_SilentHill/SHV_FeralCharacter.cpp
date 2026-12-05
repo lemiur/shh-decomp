@@ -5,6 +5,9 @@
 #include "SHV_FeralState_Stalk.h"
 #include "SHV_NightmareState_Death.h"
 #include "../../Slayer/Standard/StdDynArray.hpp"
+#include "../../SrcCore/GCore/AIBrain.h"
+#include "../../SrcCore/GCore/AIAttributes.h"
+#include "SHV_SequenceCategories.h"
 // FUNCTION: SHH 0x10962f20 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Feral@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 static scripting::TScriptCharacterDefImpl<char_script_Feral> tmp_cs_Feral_("Feral"); bool char_script_Feral::m_unDeadStripped; SCRIPT_CHARACTER_CLASS_INFO(char_script_Feral) // FUNCTION: SHH 0x1095f680 // FUNCTION: SHH 0x1095f700
 	m_classInfo->m_attackTable.Add("a_Feral");
@@ -29,114 +32,77 @@ void char_script_Feral::AddStates() // FUNCTION: SHH 0x1095f7c0
 	TScriptState_nightmare_death<char_script_Feral>* new_state_nightmare_death = new TScriptState_nightmare_death<char_script_Feral>(this); AddState(new_state_nightmare_death);
 
 }
-void char_script_Feral::InitCollision() // STUB: SHH 0x1095fac0
+void char_script_Feral::InitCollision() // FUNCTION: SHH 0x1095fac0
 {
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
+	m_capsule_Dhips = DefineCollisionCapsule("Dhips", 0xf040);
+	m_capsule_DLeftUpLeg = DefineCollisionCapsule("DLeftUpLeg", 0x700040);
+	m_capsule_DLeftLeg = DefineCollisionCapsule("DLeftLeg", 0x200040);
+	m_capsule_DLeftFoot = DefineCollisionCapsule("DLeftFoot", 0x400020);
+	m_capsule_DRightUpLeg = DefineCollisionCapsule("DRightUpLeg", 0x70040);
+	m_capsule_DRightLeg = DefineCollisionCapsule("DRightLeg", 0x20040);
+	m_capsule_DRightFoot = DefineCollisionCapsule("DRightFoot", 0x40020);
+	m_capsule_Dspine1 = DefineCollisionCapsule("Dspine1", 0xf040);
+	m_capsule_Dspine4 = DefineCollisionCapsule("Dspine4", 0xf040);
+	m_capsule_DLeftArm = DefineCollisionCapsule("DLeftArm", 0x20000040);
+	m_capsule_DLeftForeArm = DefineCollisionCapsule("DLeftForeArm", 0x10000040);
+	m_capsule_Dhead = DefineCollisionCapsule("Dhead", 0xc0);
+	m_capsule_DRightArm = DefineCollisionCapsule("DRightArm", 0x2000040);
+	m_capsule_DRightForeArm = DefineCollisionCapsule("DRightForeArm", 0x1000040);
 }
-void char_script_Feral::PreCache() // STUB: SHH 0x1095fc50
+void char_script_Feral::PreCache() // FUNCTION: SHH 0x1095fc50
 {
-	// statement
-	// statement
-	// statement
-
+	parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
+	c.SoundPreCache("feral");
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_FERAL_DROOL01"));
+	c.FX_PreCache(TIDStringLiteral("IDS_FX_DUST_BODY_FALL-SM"));
 }
-void char_script_Feral::InitScript() // STUB: SHH 0x1095fd10
+void char_script_Feral::InitScript() // FUNCTION: SHH 0x1095fd10
 {
+	parent::InitScript(); SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
+	c.SoundCache("feral", -1);
+	c.sfxFeralSprint = c.SoundCache("feral_sprint", -1);
+	c.sfxFeralRun = c.SoundCache("feral_run", -1);
+	c.sfxFeralWalk = c.SoundCache("feral_walk", -1);
+	c.DisableHeadTracking();
 
+	if (c.GetCurrentDifficulty() == 1)
+	{
+		c.Health_InitialSetup(67.0f, 67.0f);
+		c.Health_SetCritical(10.0f);
+	}
+	else
+	{
+		c.Health_InitialSetup(45.0f, 45.0f);
+		c.Health_SetCritical(10.0f);
+	}
 
+	float CombatBoundHeight = c.CombatBound_GetHeight();
+	float CombatBoundRadius = c.CombatBound_GetRadius();
+	combatBound = c.CreateBoundToOffsetCharacterProxyBoundCapsule(false, CombatBoundRadius, TVector(0.0f, CombatBoundRadius, CombatBoundHeight * 0.5), TVector(0.0f, CombatBoundRadius, CombatBoundHeight * -0.5), TVector::ZERO);
+	combatBoundStalk = c.CreateBoundToOffsetCharacterProxyBoundCapsule(false, CombatBoundRadius, TVector(CombatBoundHeight * 0.5, CombatBoundRadius, 0.0f), TVector(CombatBoundHeight * -0.5, CombatBoundRadius, 0.0f), TVector::ZERO);
+	CombatBoundHeight *= 0.6f;
+	combatBoundGrapple = c.CreateBoundToOffsetCharacterProxyBoundCapsule(false, CombatBoundRadius, TVector(0.0f, CombatBoundRadius, CombatBoundHeight * 0.5), TVector(0.0f, CombatBoundRadius, CombatBoundHeight * -0.5), TVector::ZERO);
+	c.AddBoundToWorld(combatBound);
+	c.RemoveCombatBoundFromWorld();
 
-	// statement
-	// statement
-	// statement
-	// statement
+	c.baseGrowingBoundSet = c.GrowingBound_Create(c.CharacterBound_GetRadius() * 0.75, 0.0f, 5, 0.0f);
 
+	float CharacterBoundHeight = c.CharacterBound_GetHeight();
+	float CharacterBoundRadius = c.CharacterBound_GetRadius();
+	worldBound = c.CreateBoundToOffsetCharacterProxyBoundCapsule(true, CharacterBoundRadius, TVector(0.0f, CharacterBoundRadius, CharacterBoundHeight * 0.5), TVector(0.0f, CharacterBoundRadius, CharacterBoundHeight * -0.5), TVector::ZERO);
+	c.RemoveCharacterBoundFromWorld();
+	c.AddBoundToWorld(worldBound);
 
-	// statement
+	c.Feral_SetRetreatEnabled(true);
 
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-
+	c.iCurrentWatch = 5;
+	if (c.iCurrentWatch == c.iWatchSeparator && !c.bLastWatchWasSeparator)
+	{
+		TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, _________________________, "_________________________", m_watchList);
+		c.bLastWatchWasSeparator = true;
+	}
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, iButtonPressCounter, "iButtonPressCounter", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
 }
 void char_script_Feral::InitInLevel() // FUNCTION: SHH 0x10960310
 {
@@ -150,27 +116,18 @@ void char_script_Feral::StartFX() // FUNCTION: SHH 0x109603a0
 void char_script_Feral::StopFX() // FUNCTION: SHH 0x109603c0
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Feral); }
 
-void char_script_Feral::TickScript(float elapsed) // STUB: SHH 0x109603e0
+void char_script_Feral::TickScript(float elapsed) // FUNCTION: SHH 0x109603e0
 {
+	parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
+	if (c.IsSqCat(TBitField<96>(_sqcat_knockedfacedown, _sqcat_knockdown), -1))
+		c.SetTargetingBone("spine3", -1);
+	else
+		c.SetTargetingBone("head", -1);
 
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
+	if (c.AI_GetBrain().Get_TargetObject() != 0 && c.AI_GetBrain().Get_DistanceToEnemy() < 200.0)
+		c.AI_GetAttributes().Set_Nav_UseSplines(false);
+	else
+		c.AI_GetAttributes().Set_Nav_UseSplines(true);
 }
 bool char_script_Feral::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x109604e0
 {
@@ -191,33 +148,28 @@ bool char_script_Feral::IsMoveConditionMet(unsigned int moveCondition, float dam
 
 }
 
-void char_script_Feral::ExecuteCommonMoves(float elapsed) // STUB: SHH 0x10960550
+void char_script_Feral::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10960550
 {
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Feral); parent::ExecuteCommonMoves(elapsed);
+	if (!c.AI_FriendlyInWayOfTarget(c.stalkTarget, 30.0f))
+	{
+		if (c.IsSqCat(_sqcat_Stalk_Left, -1))
+		{
+			c.AI_Blend(c.IsSqCat(_sqcat_Stalk_Left, -1), sq_idx_Feral_ClawSwipe_StalkLeft, 0, 10, true, 24);
+			c.AI_Blend(c.IsSqCat(_sqcat_Stalk_Right, -1), sq_idx_Feral_Grapple_Attempt_StalkLeft, 0, 10, true, 24); // original checks _sqcat_Stalk_Right
+		}
+		else if (c.IsSqCat(_sqcat_Stalk_Right, -1))
+		{
+			c.AI_Blend(c.IsSqCat(_sqcat_Stalk_Right, -1), sq_idx_Feral_ClawSwipe_StalkRight, 0, 10, true, 24);
+			c.AI_Blend(c.IsSqCat(_sqcat_Stalk_Right, -1), sq_idx_Feral_Grapple_Attempt_StalkRight, 0, 10, true, 24);
+		}
+		else if (!c.bInTransition && !c.IsSqCat(TBitField<96>(_sqcat_Stalk_Left, _sqcat_Stalk_Right), -1))
+		{
+			c.AI_Blend(c.gbCommand_WasOn(4, 10, 0, 2), sq_idx_Feral_ClawSwipe, 0, 10, true, 24);
+			c.AI_Blend(c.gbCommand_WasOn(4, 10, 0, 2), sq_idx_Feral_QuickBite, 0, 10, true, 24);
+			c.AI_Blend(c.gbCommand_WasOn(4, 10, 0, 2), sq_idx_Feral_Grapple_Attempt, 0, 10, true, 24);
+		}
+	}
 }
 bool char_script_Feral::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x10960730
 {
@@ -228,13 +180,16 @@ bool char_script_Feral::CheckActionPreconditions(EAIActionType action, TAIBrain&
 
 
 }
-bool char_script_Feral::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // STUB: SHH 0x10960760
+bool char_script_Feral::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x10960760
 {
-
-	// statement
-	// statement
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
+	if (ScriptName == TIDStringLiteral("IsFeral"))
+	{
+		c.IMS_ScriptOverride(true);
+		return true;
+	}
+	else
+		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
 
 

@@ -387,6 +387,7 @@ public:
 	void Set_TargetSelectionActionSetID(unsigned int nActionSetID) { m_nTargetSelectionActionSetID = nActionSetID; }
 	void Set_ActivitySetID(unsigned int nActivitySetID) { m_nActivitySetID = nActivitySetID; }
 	void Set_MovementRigidity(float fRigidity) { m_fMovementRigidity = fRigidity; }
+	void Set_PreferredStalkDirection(EAIStalkMode eMode) { m_ePreferredStalkDirection = eMode; }
 }; // sizeof 0x2C0
 
 

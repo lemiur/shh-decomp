@@ -245,7 +245,7 @@ struct TAIAttributes
 	unsigned int Get_Nav_StringPullIterations(); // aiattributes.h:386
 	void Set_Nav_StringPullIterations(unsigned int);
 	bool Get_Nav_UseSplines(); // aiattributes.h:388
-	void Set_Nav_UseSplines(bool bUse); // aiattributes.h:389
+	void Set_Nav_UseSplines(bool bUse) { m_Data.m_bNav_UseSplines = bUse; } // aiattributes.h:389
 	float Get_Nav_AllowSplineElapsedMax(); // aiattributes.h:390
 	void Set_Nav_AllowSplineElapsedMax(float);
 	float Get_MinBlockerWeight() { return m_Data.m_fMinBlockerWeight; } // aiattributes.h:393

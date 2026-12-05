@@ -1,7 +1,9 @@
 // SHV_Feral_Functions.cpp
+// flags: /D GCORE_IMPORT
 #include "SHV_FeralCharacter.h"
 #include "SHV_SequenceCategories.h"
 #include "AutoGenCharSeq.h"
+#include "IWoundManager.h"
 
 
 
@@ -94,8 +96,21 @@ void char_script_Feral::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0
 
 
 
-// STUB: SHH 0x1095ddb0 ?ExecuteConditionalScripts@char_script_Feral@@UAEXM@Z
-// ExecuteConditionalScripts - Requires the game-module import for GetWoundManager and the wound recording path.
+void char_script_Feral::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x1095ddb0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
+	parent::ExecuteConditionalScripts(elapsed);
+	if (c.Health_GetPoints() > 0.0f)
+	{
+		TVector vCurrPos = c.GetCharacterPosition(-1);
+		float fDistTraveled = (vCurrPos - c.vLastKnownPosition).LengthHoriz();
+		if (fDistTraveled >= 25.0 && !c.CurSequence_IsCategory(_sqcat_attack, -1))
+		{
+			GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("DroolDrip"), TIDStringLiteral("jaw"));
+			c.vLastKnownPosition = vCurrPos;
+		}
+	}
+}
 
 
 
