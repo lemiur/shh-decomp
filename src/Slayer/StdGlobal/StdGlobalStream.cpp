@@ -4,7 +4,7 @@
 
 #include "StdDynArray.hpp"
 #include "../Standard/StdTrivialMemoryPool.h"
-
+#include "StdGlobalParams.h"
 #include "../StdOS/PC/StdThreading_PCXbox.h"
 #include "../StdOS/StdThreading.h"
 
@@ -31,7 +31,7 @@ struct TDuplicateResource
 };
 
 static const char* g_groupStateNames[7] = { "In Memory", "Loading", "Triggered", "Unloaded", "Unload", "Nothing" };
-
+static const char s_lineEnd[] = "\r\n"; // One unpooled copy at 0x1174840c serves StreamingLog and EnableStreaming.
 
 
 
@@ -207,9 +207,9 @@ void TStreamManager::StreamingLog(TString logString) // FUNCTION: SHH 0x10f2a3e0
 		const TStdFileHandle* logFile = StdFile::Open(AppendAccess, "streaming.log", true);
 		if (logFile)
 		{
-			static const char lineEnd[] = "\r\n";
+
 			StdFile::Serialize(logFile, logString.Length(), (void*)*logString);
-			StdFile::Serialize(logFile, sizeof(lineEnd) - 1, (void*)lineEnd);
+			StdFile::Serialize(logFile, sizeof(s_lineEnd) - 1, (void*)s_lineEnd);
 			StdFile::Close(logFile);
 		}
 	}
@@ -1547,7 +1547,7 @@ bool TStreamManager::GroupIsInitiallyLoaded(int groupIndex) // FUNCTION: SHH 0x1
 }
 
 
-void TStreamManager::EnableStreaming(bool bEnable, bool bEmulate, bool bFromPak, bool bLogEnabled) // STUB: SHH 0x10f2dde0 // Instructions equal lock-free; match reports 98.9%, a referent differs.
+void TStreamManager::EnableStreaming(bool bEnable, bool bEmulate, bool bFromPak, bool bLogEnabled) // FUNCTION: SHH 0x10f2dde0
 {
 	m_bStreamingEnabled = bEnable;
 	m_bStreamLogEnabled = bLogEnabled != 0;
@@ -1605,8 +1605,8 @@ void TStreamManager::EnableStreaming(bool bEnable, bool bEmulate, bool bFromPak,
 		else
 		{
 			StdFile::Serialize(pLogFile, startMessage.Length(), const_cast<char*>(*startMessage));
-			StdFile::Serialize(pLogFile, 2, "\r\n");
-			StdFile::Serialize(pLogFile, 2, "\r\n");
+			StdFile::Serialize(pLogFile, sizeof(s_lineEnd) - 1, (void*)s_lineEnd);
+			StdFile::Serialize(pLogFile, sizeof(s_lineEnd) - 1, (void*)s_lineEnd);
 			StdFile::Close(pLogFile);
 		}
 	}
@@ -2612,78 +2612,78 @@ void TStreamManager::Tick(float& elapsedTime, unsigned int& flags) // FUNCTION: 
 
 
 
-// STUB: SHH 0x10f2f630 void TStreamManager::ProcessStreamingStateResourceOpen(TStreamManager::StreamingGroup& group) // Open. The streaming open state and pack-file setup remain open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TStreamManager::ProcessStreamingStateResourceOpen(TStreamManager::StreamingGroup& group) // FUNCTION: SHH 0x10f2f630
+{
+	if (m_bEmulateStreaming)
+	{
+		if (m_performance.loadTime > m_performance.fakeLoadTime)
+			m_StreamingResourceState = StreamingStateActivateGroup;
+	}
+	else if (m_bPackModeEnabled)
+	{
+		m_AsyncStreamingResult.bOperationComplete = false;
+		TString pakFilename("pak\\pc\\");
+		pakFilename.Append(m_PakFilename.GetFile(REMOVE_EXT));
+		pakFilename.Append(TString("_%02d.pak", m_CurrentStreamingGroup));
+		m_AsyncFile = StdFile::Open(ReadAccess, *pakFilename, false);
+		StdFile::SetStreamedMode(m_AsyncFile, true);
+		m_AsyncStreamingResult.TimeSpent = 0.0f;
+		m_AsyncStreamingResult.bOperationComplete = true;
+		m_AsyncStreamingResult.ErrorCode = StdFile::GetError(m_AsyncFile);
+		StdFile::SetPackMode(m_AsyncFile, true);
+		if (m_AsyncFile)
+			m_StreamingResourceState = StreamingStateResourceSeek;
+	}
+	else
+	{
+		if (!m_pStreamingResource)
+		{
+			int index, count;
+			GetGroupOffsetAndCount(GetCurrentStreamGroup(), index, count);
+			const char* pGroupName = m_Groups[GetCurrentStreamGroup()].name.ToCharPtr();
+			const char* pBufferName = m_Buckets[m_Groups[GetCurrentStreamGroup()].bucketIndex].name.ToCharPtr();
+			for (int iResource = index; iResource < count; ++iResource)
+			{
+				GetNextAssetInGroupCallback(m_StreamingResources[iResource], &m_pStreamingResource);
+				if (m_pStreamingResource)
+					break;
+			}
+		}
+
+		if (!m_pStreamingResource)
+		{
+			if (!m_bAllowGroupActivation)
+			{
+				int nGroup = m_CurrentStreamingGroup;
+				m_dQueuedGroupsForActivation.Add(nGroup);
+				m_CurrentStreamingGroup = GlobalStreamingGroup;
+				group.status = STREAM_NOTHING;
+				group.flags |= STREAMGROUP_ACTIVATION_DEFERRED;
+				m_StreamingResourceState = StreamingStateIdle;
+				Log(TString("STREAMING: Group %d has loaded but activation has been deferred.", nGroup));
+			}
+			else
+			{
+				m_StreamingResourceState = StreamingStateActivateGroup;
+			}
+		}
+		else
+		{
+			TFileName fullPath;
+			IStandard->base.pIF->pRes->GetResourceFilename(m_pStreamingResource, fullPath);
+			m_AsyncStreamingResult.bOperationComplete = false;
+			if (m_pStreamingResource->m_type == RESOURCETYPE_MODEL && (!IStandard->base.pIF->pStaticParams || (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->disableMemoryImages)))
+				fullPath.SetExt("pc_mdl");
+			m_AsyncFile = StdFile::Open(ReadAccess, fullPath.GetFullFilePath(), false);
+			StdFile::SetStreamedMode(m_AsyncFile, true);
+			m_AsyncStreamingResult.TimeSpent = 0.0f;
+			m_AsyncStreamingResult.bOperationComplete = true;
+			m_AsyncStreamingResult.ErrorCode = StdFile::GetError(m_AsyncFile);
+			if (m_AsyncFile)
+				m_StreamingResourceState = StreamingStateResourceSerialize;
+		}
+	}
+}
 
 
 
