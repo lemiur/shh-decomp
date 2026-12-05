@@ -46,9 +46,9 @@ bool ITriggerMonitorHealth::Init() // FUNCTION: SHH 0x106d4a90
 	return true;
 }
 
-void ITriggerMonitorHealth::Trigger() // STUB: SHH 0x106d4b40 // Needs the original instance-pointer truth test and register order.
+void ITriggerMonitorHealth::Trigger() // FUNCTION: SHH 0x106d4b40
 {
-	if (m_pEnableCharacter)
+	if (m_pEnableCharacter != 0)
 	{
 		s_MonitorCharacterID = m_pEnableCharacter->GetID();
 	}

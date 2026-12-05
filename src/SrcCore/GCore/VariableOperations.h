@@ -109,7 +109,7 @@ protected:
 public:
 	TTestVariableController(const TIDString& varName);
 	void Prop_Serialize(TScriptDef* pScriptDef);
-
+	friend struct TTestVariable;
 
 
 

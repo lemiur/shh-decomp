@@ -2780,3 +2780,15 @@ template TManager_Object::TObjectInitting* TArray<TManager_Object::TObjectInitti
 // FUNCTION: SHH 0x1024d8e0 ??$MoveOpt@PAUTType@TSleepStats@@PAU12@@detail@opt@@YAXPAUTType@TSleepStats@@00U?$IsPODTag@$0A@@01@@Z
 template void T_TriSortList<IObject>::OnHeapSwitch();
 template void T_TriSortList<IObject>::OnHeapReset();
+// STUB: SHH 0x1024a110 ?Allocate@?$THashAllocator@PAUTClassType@@@@QAEPAU?$THashNode@PAUTClassType@@@@XZ
+template THashNode<TClassType*>* THashAllocator<TClassType*>::Allocate();
+// FUNCTION: SHH 0x1024ad60 ?Contains@?$THash@PAUIObject@@@@QAE_NI@Z
+template bool THash<IObject*>::Contains(unsigned int);
+// FUNCTION: SHH 0x1024ade0 ?Find@?$THash@PAUIObject@@@@QAEPAUIObject@@I@Z
+template IObject* THash<IObject*>::Find(unsigned int);
+// FUNCTION: SHH 0x1024c1a0 ?FindItem@?$THash@PAUIObject@@@@QBE?AUiterator@1@I@Z
+template THash<IObject*>::iterator THash<IObject*>::FindItem(unsigned int) const;
+// FUNCTION: SHH 0x1024c2b0 ?AllocNode@?$THash@PAUIObject@@@@IAEPAUTHashNode@1@XZ
+template THash<IObject*>::THashNode* THash<IObject*>::AllocNode();
+// FUNCTION: SHH 0x1024cd40 ?Insert@?$TArray@PAUIObject@@@@QAEPAPAUIObject@@PAPAU2@ABQAU2@@Z
+template IObject** TArray<IObject*>::Insert(IObject**, IObject* const&);
