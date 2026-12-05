@@ -22,20 +22,16 @@ enum { INVESTIGATION_BLUR_CHANNEL = 6 };
 #include "../../SrcCore/GMesh/GMMesh.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 // include: c:\slayer\PC
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
+#include "../../SrcCore/GCore/GObjects/CharScriptImplement.h"
+#include "../../SrcCore/GCore/GObjects/GameCharState.h"
+#include "StdMathPlane.h"
+// GLOBAL: SHH 0x118f8918
+const char* g_TextMessageLocations[] = { "Bottom", "Center" };
+#include "../../Slayer/Engine/eGraphics/Scene/RndWorld.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndSector.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndConvexHull.h"
 
 
 
@@ -51,13 +47,13 @@ TTextMessageBoundData::TTextMessageBoundData() // FUNCTION: SHH 0x10d5a580
 	TimeToDisplay = -1.0f;
 }
 
-void TTextMessageBoundData::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10d5a640
+void TTextMessageBoundData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d5a640
 {
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	pScriptDef->Prop_AddIDStr("Text Tag", Tag, 0)->SetHelpText("The Text Tag from the strings file.");
+	pScriptDef->Prop_AddIDStr("Text Color", ColorName, 0)->SetHelpText("The name of the text color defined in the UI");
+	pScriptDef->Prop_AddDrp("Location", Location, 0, g_TextMessageLocations, 2)->SetHelpText("The location this block of text should render in the UI.");
+	pScriptDef->Prop_AddDrp("Justification", Justification, 0, _UI::UI_HORIZONTAL_TEXT_JUSTIFICATION, 4)->SetHelpText("The justification of this block of text.");
+	pScriptDef->Prop_AddFlt("Time To Display", TimeToDisplay, 0, -1.0e38f, 1.0e38f)->SetHelpText("The time to display the text.  Any number less than 0 will be displayed until untriggered.");
 }
 
 
@@ -147,134 +143,124 @@ const char* ISilentHillTextMessageBound::SlayEd_QueryDrawSpriteID() // FUNCTION:
 	return "text";
 }
 
-void ISilentHillTextMessageBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10d5af20
+void ISilentHillTextMessageBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10d5af20
 {
-	// statement
+	IBound::SlayEd_QueryDrawInfo(dList);
 
-	// statement
+	if (m_pLinkedObject)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_pLinkedObject, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+	}
 
-	// statement
-
-
-	// statement
-
-	// statement
-
+	if (m_pTriggerOnExit)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerOnExit, TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
+	}
 }
 
-void ISilentHillTextMessageBound::Tick(const TGTickParams& params) // STUB: SHH 0x10d5b210
+void ISilentHillTextMessageBound::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10d5b210
 {
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
+	if (!(managerFlags & 8))
+		return;
+
+	m_bActivatedThisFrame = false;
+
+	IObject::Tick(params);
+
+	if (!static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->IsHudScreenActive())
+		return;
+
+	if (static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Inspection_IsActive())
+		return;
+
+	if (static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_IsActive())
+		return;
+
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pPlayer)
+	{
+		Deactivate();
+		DisableMessageTick();
+		return;
+	}
+
+	if (pPlayer->m_health.isDead || pPlayer->m_health.current <= 0.0)
+	{
+		Deactivate();
+		DisableMessageTick();
+		return;
+	}
+
+	if (static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->QuickInventory_IsActive())
+	{
+		if (m_bExitWhenQuickInventoryActive)
+		{
+			Deactivate();
+			DisableMessageTick();
+		}
+		return;
+	}
+
+	if (static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->CombatWheel_IsActive())
+	{
+		if (m_bExitWhenCombatWheelActive)
+		{
+			Deactivate();
+			DisableMessageTick();
+		}
+		return;
+	}
+
+	if (!IsTextMessageActive())
+	{
+		if (CheckOrientation() && !m_bDisplayAutomatically && CheckActionButton())
+		{
+			Activate();
+			return;
+		}
+	}
+	else
+	{
+		if (CheckActionButton())
+		{
+			IncrementCurrentIndex();
+			return;
+		}
+		if (!static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsActive())
+		{
+			Deactivate();
+			if (m_bUnderLDControl)
+				DisableMessageTick();
+			return;
+		}
+		else if (CheckBackButton())
+		{
+			Deactivate();
+			if (m_bUnderLDControl)
+				DisableMessageTick();
+			return;
+		}
+		else
+		{
+			HandleStickInput();
+		}
+	}
+
+	if (!IsTextMessageActive() && !IsActionPromptDisplaying() && CheckOrientation() && !m_bUnderLDControl)
+		EnableActionPrompt();
+
+	if (IsActionPromptDisplaying() && !CheckOrientation())
+		DisableActionPrompt();
+
+	if (IsTextMessageActive() && !CheckOrientation() && !m_bUnderLDControl)
+	{
+		Deactivate();
+		return;
+	}
+	else if (!IsTextMessageActive() && CheckOrientation() && m_bDisplayAutomatically)
+	{
+		Activate();
+	}
 }
 
 void ISilentHillTextMessageBound::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10d5b540
@@ -326,64 +312,53 @@ void ISilentHillTextMessageBound::UnTrigger() // FUNCTION: SHH 0x10d5b640
 	Deactivate();
 	DisableMessageTick();
 }
-void ISilentHillTextMessageBound::Activate() // STUB: SHH 0x10d5b670
+void ISilentHillTextMessageBound::Activate() // FUNCTION: SHH 0x10d5b670
 {
-	// statement
+	if (m_bActive)
+		return;
 
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pPlayer)
+		return;
 
-	// statement
+	if (pPlayer->m_health.isDead)
+		return;
 
-	// statement
+	if (!m_bUnderLDControl && pPlayer->m_script->m_scriptData->pState->IsCurCategory(_sqcat_fullycommitted))
+		return;
 
+	if (!m_bUnderLDControl && pPlayer->m_script->GetCurrentState()->GetScore() == 8)
+		return;
 
-	// statement
+	if (!m_bUnderLDControl && TGO::Cine_IsCutsceneRunning())
+		return;
 
+	if (!m_bUnderLDControl && m_actionPromptTag.IsEmpty() && static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsActive())
+		return;
 
-	// statement
+	if (!m_bUnderLDControl && !m_actionPromptTag.IsEmpty() && !static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsCurrent(m_actionPromptTag))
+		return;
 
+	m_bActive = true;
+	m_spCurrentBound = this;
+	m_bActivatedThisFrame = true;
 
-	// statement
+	if (m_bImmobilizePlayer)
+		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->SetInputEnabled(false);
 
+	ResetCurrentIndex();
+	DisableActionPrompt();
+	QueueTextMessage();
+	SetupInspectItem();
+	RemovePlayerControl();
+	StartScreenBlur();
+	EnableHelpButtons();
 
+	if (m_pTriggerOnUse)
+		IObject::GlobalSendTrigger(m_pTriggerOnUse, false, 0, false, 0, false);
 
-	// statement
-
-
-
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
+	if (!m_bImmobilizePlayer)
+		m_bActivatedThisFrame = false;
 }
 
 
@@ -739,70 +714,68 @@ void ISHTextMessageBoundManager::Prop_Serialize() // STUB: SHH 0x10d5cb70
 	// statement
 }
 
-bool ISHTextMessageBoundManager::SlayEd_BorrowData(IObject* pObject) // STUB: SHH 0x10d5cc00
+bool ISHTextMessageBoundManager::SlayEd_BorrowData(IObject* pObject) // FUNCTION: SHH 0x10d5cc00
 {
+	ISilentHillTextMessageBound* pBound = rtti_cast<ISilentHillTextMessageBound>(pObject);
+	if (!pBound)
+		return false;
 
-	// statement
+	TResource<TRndWorld> hWorld = TRndWorld::GetWorld();
+	if (!hWorld.IsPtrValid())
+		return false;
 
+	if (!m_bInitialized)
+	{
+		m_bInitialized = true;
+		m_dBounds.Clear();
+		m_dSectors.Clear();
+		m_dSectors.SetLength(hWorld->GetNumOfSectors(), TTextMessageBoundSector());
+		for (int i = 0, nSectors = m_dSectors.Length(); i < nSectors; ++i)
+		{
+			TTextMessageBoundSector& sector = m_dSectors.At(i);
+			sector.m_dHulls.Clear();
+			TResource<TRndSector> hSector = hWorld->GetSector(i, false);
+			if (hSector.IsPtrValid())
+			{
+				sector.m_dHulls.SetLength(hSector->GetNumVisibilityHulls(), TTextMessageBoundHull());
+			}
+		}
+	}
 
-	// statement
+	bool bAdded = false;
+	int nBoundIndex = m_dBounds.Length();
+	TTextMessageBound& bound = m_dBounds.AddAndGet(TTextMessageBound());
+	bound.SetData(pBound);
 
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-
-	return false;
-
-
-
+	for (int i = 0, nSectors = hWorld->GetNumOfSectors(); i < nSectors; ++i)
+	{
+		TResource<TRndSector> hSector = hWorld->GetSector(i, false);
+		if (hSector.IsPtrValid())
+		{
+			TRndConvexHull* pHull = hSector->GetVisibilityHull(0);
+			if (pHull && pHull->TestPoint(bound.m_bound.m_matrix.rl) != VISIBILITY_INVISIBLE)
+			{
+				bool bAddedToHull = false;
+				bAdded = true;
+				for (int j = 1, nHulls = hSector->GetNumVisibilityHulls(); j < nHulls; ++j)
+				{
+					pHull = hSector->GetVisibilityHull(j);
+					if (pHull && pHull->TestPoint(bound.m_bound.m_matrix.rl) != VISIBILITY_INVISIBLE)
+					{
+						bAddedToHull = true;
+						TTextMessageBoundSector& sector = m_dSectors.At(i);
+						sector.m_dHulls.At(j).m_dBoundIndices.Add(nBoundIndex);
+					}
+				}
+				if (!bAddedToHull)
+				{
+					TTextMessageBoundSector& sector = m_dSectors.At(i);
+					sector.m_dHulls.At(0).m_dBoundIndices.Add(nBoundIndex);
+				}
+			}
+		}
+	}
+	return bAdded;
 }
 
 void ISHTextMessageBoundManager::Tick(const TGTickParams& params) // STUB: SHH 0x10d5d1a0
@@ -1030,133 +1003,116 @@ void TTextMessageBound::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10
 	// statement
 }
 
-void TTextMessageBound::Tick(const TMatrix4& playerMatrix) // STUB: SHH 0x10d5dee0
+void TTextMessageBound::Tick(const TMatrix4& playerMatrix) // FUNCTION: SHH 0x10d5dee0
 {
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
+	if (m_bound.PointInBound(TVector(playerMatrix.rl)))
+	{
+		if (!m_InBound)
+			Event_Touch();
+	}
+	else
+	{
+		if (m_InBound)
+			Event_UnTouch();
+	}
+
+	if (!m_TickEnabled)
+		return;
+
+	if (!static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->IsHudScreenActive())
+		return;
+
+	if (static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Inspection_IsActive())
+		return;
+
+	if (static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_IsActive())
+		return;
+
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pPlayer)
+	{
+		Deactivate();
+		DisableMessageTick();
+		return;
+	}
+
+	if (pPlayer->m_health.isDead || pPlayer->m_health.current <= 0.0)
+	{
+		Deactivate();
+		DisableMessageTick();
+		return;
+	}
+
+	if (static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->QuickInventory_IsActive())
+	{
+		if (m_bExitWhenQuickInventoryActive)
+		{
+			Deactivate();
+			DisableMessageTick();
+		}
+		return;
+	}
+
+	if (static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->CombatWheel_IsActive())
+	{
+		if (m_bExitWhenCombatWheelActive)
+		{
+			Deactivate();
+			DisableMessageTick();
+		}
+		return;
+	}
+
+	if (!IsTextMessageActive())
+	{
+		if (CheckOrientation(TGO::GetPlayer()->Mtx_GetWorld()) && !m_bDisplayAutomatically && CheckActionButton())
+		{
+			Activate();
+			return;
+		}
+	}
+	else
+	{
+		if (CheckActionButton())
+		{
+			IncrementCurrentIndex();
+			return;
+		}
+		if (!static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsActive())
+		{
+			Deactivate();
+			if (m_bUnderLDControl)
+				DisableMessageTick();
+			return;
+		}
+		else if (CheckBackButton())
+		{
+			Deactivate();
+			if (m_bUnderLDControl)
+				DisableMessageTick();
+			return;
+		}
+		else
+		{
+			HandleStickInput();
+		}
+	}
+
+	if (!IsTextMessageActive() && !IsActionPromptDisplaying() && CheckOrientation(TGO::GetPlayer()->Mtx_GetWorld()) && !m_bUnderLDControl)
+		EnableActionPrompt();
+
+	if (IsActionPromptDisplaying() && !CheckOrientation(TGO::GetPlayer()->Mtx_GetWorld()))
+		DisableActionPrompt();
+
+	if (IsTextMessageActive() && !CheckOrientation(TGO::GetPlayer()->Mtx_GetWorld()) && !m_bUnderLDControl)
+	{
+		Deactivate();
+		return;
+	}
+	else if (!IsTextMessageActive() && CheckOrientation(TGO::GetPlayer()->Mtx_GetWorld()) && m_bDisplayAutomatically)
+	{
+		Activate();
+	}
 }
 
 
@@ -1201,59 +1157,54 @@ void TTextMessageBound::DisableMessageTick() // FUNCTION: SHH 0x10d5e3a0
 }
 
 
-void TTextMessageBound::Activate() // STUB: SHH 0x10d5e3c0
+void TTextMessageBound::Activate() // FUNCTION: SHH 0x10d5e3c0
 {
-	// statement
+	if (m_bActive)
+		return;
+
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pPlayer)
+		return;
+
+	if (pPlayer->m_health.isDead)
+		return;
+
+	if (pPlayer->m_script->m_scriptData->pState->IsCurCategory(_sqcat_fullycommitted))
+		return;
+
+	if (pPlayer->m_script->GetCurrentState()->GetScore() == 8)
+		return;
+
+	if (!m_bUnderLDControl && TGO::Cine_IsCutsceneRunning())
+		return;
+
+	if (!m_bUnderLDControl && m_actionPromptTag.IsEmpty() && static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsActive())
+		return;
+
+	if (!m_bUnderLDControl && !m_actionPromptTag.IsEmpty() && !static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsCurrent(m_actionPromptTag))
+		return;
+
+	m_bActive = true;
+
+	if (m_bImmobilizePlayer)
+		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->SetInputEnabled(false);
+
+	ResetCurrentIndex();
+	DisableActionPrompt();
+	QueueTextMessage();
+	SetupInspectItem();
+	RemovePlayerControl();
+	StartScreenBlur();
+	EnableHelpButtons();
+
+	if (m_pTriggerOnUse)
+		IObject::GlobalSendTrigger(m_pTriggerOnUse, false, 0, false, 0, false);
 
 
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
 
 
 
 
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
 }
 
 
@@ -1609,62 +1560,61 @@ void TTextMessageBound::SetData(ISilentHillTextMessageBound* pBound) // FUNCTION
 	m_bound.m_matrix = pBound->Mtx_GetWorld();
 }
 
-bool TBoundInfo::PointInBound(const TVector& point) // STUB: SHH 0x10d5f910
+bool TBoundInfo::PointInBound(const TVector& point) // FUNCTION: SHH 0x10d5f910
 {
+	float fXZFudge = 15.0f;
+	float fYFudge = 60.0f;
+	if (m_BoundType == 2)
+	{
+		TPlane plane;
+		plane.Set(m_matrix.rx, m_matrix.rl);
+		float fDist = plane.DistanceToPlane(point);
+		if ((fDist < 0.0f ? -fDist : fDist) >= m_BoundHalfDepth + fXZFudge)
+			return false;
 
+		plane.Set(m_matrix.rz, m_matrix.rl);
+		fDist = plane.DistanceToPlane(point);
+		if ((fDist < 0.0f ? -fDist : fDist) >= m_BoundHalfWidth + fXZFudge)
+			return false;
 
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-	return false;
-
+		plane.Set(m_matrix.ry, m_matrix.rl);
+		fDist = plane.DistanceToPlane(point);
+		if (fDist >= m_BoundHeight || fDist <= -fYFudge)
+			return false;
+		return true;
+	}
+	else if (m_BoundType == 1)
+	{
+		float fYDist = point.y - m_matrix.rl.y;
+		if (fYDist >= m_BoundHeight || fYDist <= -fYFudge)
+		{
+			return false;
+		}
+		else
+		{
+			TVector vDiff = point - m_matrix.rl;
+			float fRad = m_BoundRadius + fXZFudge;
+			fRad *= fRad;
+			return vDiff.LengthHorizSquared() <= fRad;
+		}
+	}
+	else
+	{
+		TVector vDiff = point - m_matrix.rl;
+		float fRad = m_BoundRadius + fXZFudge;
+		fRad *= fRad;
+		return vDiff.LengthSquared() <= fRad;
+	}
 }
 
-void TBoundInfo::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10d5fda0
+void TBoundInfo::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d5fda0
 {
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	pScriptDef->Prop_AddFlt("Bound Radius", m_BoundRadius, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Bound Width", m_BoundWidth, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Bound Height", m_BoundHeight, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Bound Depth", m_BoundDepth, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddInt("Bounds Type", m_BoundType, 0, INT_MIN, INT_MAX);
+	pScriptDef->Prop_AddTfm("Matrix", m_matrix, 0);
 }
 
 void TBoundInfo::Init() // FUNCTION: SHH 0x10d5feb0

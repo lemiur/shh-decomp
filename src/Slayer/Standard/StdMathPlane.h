@@ -11,6 +11,7 @@ __declspec(align(16)) struct TPlane
 	TPlane() {}
 	TPlane(const TPlane& pSrc) : n(pSrc.n), d(pSrc.d) {} // STUB: SHH 0x10c8d230 // The inline definition is present, but VC8 does not emit it from this unit yet.
 	TPlane(const TVector& pN, float pD) { Set(pN, pD); } // FUNCTION: SHH 0x10c91950
+	void Set(const TVector& pNormal, const TVector& pPoint);
 	void Set(const TVector& pN, float pD);
 	void Compute(const TVector& pA, const TVector& pB, const TVector& pC, float fOffset);
 	float DistanceToPlane(const TVector& point) const { float distance = (point ^ TVector(n)) - d; return distance; } // stdmathplane.h:56
@@ -22,6 +23,12 @@ __declspec(align(16)) struct TPlane
 		Projected = Vector - TVector(n * (Vector ^ TVector(n)));
 	}
 };
+
+inline void TPlane::Set(const TVector& pNormal, const TVector& pPoint)
+{
+	n = TVectorP(pNormal);
+	d = pNormal ^ pPoint;
+}
 
 inline void TPlane::Set(const TVector& pN, float pD) // FUNCTION: SHH 0x10c8b260
 {

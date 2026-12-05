@@ -44,7 +44,7 @@ enum UIJustification
 	Justify_Center = 2,
 	Justify_Center_Left_Aligned = 3
 };
-
+extern const char* UI_HORIZONTAL_TEXT_JUSTIFICATION[];
 struct TUITextureVertex
 {
 	TColor color;

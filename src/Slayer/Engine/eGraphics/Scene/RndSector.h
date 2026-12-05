@@ -136,7 +136,7 @@ struct TRndSector : public TRndStaticRenderable
 	TRndVertexLight* GetVertexLights();
 	int GetNumSectorCubemapProbes() { return m_numCubemapProbes; }
 	const TResource<TRndTexture>& GetClosestCubemap(const TVector& position);
-	int GetNumVisibilityHulls();
+	int GetNumVisibilityHulls() { return m_numSectorHulls; }
 	TRndConvexHull* GetVisibilityHull(const int index);
 	TRndConvexHull* GetVisibilityHull(const TIDString& name);
 	TRndConvexHull* GetVisibilityHulls();
