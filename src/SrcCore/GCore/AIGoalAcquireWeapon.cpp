@@ -9,8 +9,8 @@
 #include "AIWeaponTools.h"
 #include "GObjects/ICharacter.h"
 #include "GObjects/CharacterInventory.h"
-
-
+#include "AIDatabase.h"
+#include "AIAttributes.h"
 
 
 
@@ -46,40 +46,40 @@ void TAIGoalAcquireWeapon::CalculateGoalRelevance() // STUB: SHH 0x10683f40
 
 
 
-	// Recover the relevance checks and thresholds.
+	if (m_pAI->GetCurrentHint(false) && TAIWeaponTools::HasRangedWeapon(m_pAI, false))
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
 
 
+	TAIWMFact taskQuery;
+	taskQuery.SetFactType(FACT_Task, 1.0f);
+	taskQuery.SetTaskType(TASK_PickupWeapon, 1.0f);
+	TAIWMFact* pTask = m_pAI->GetWorkingMemory()->FindWMFact(taskQuery);
+	if (pTask)
+	{
+
+		m_pTask = pTask;
+		m_hWeaponToPickup = pTask->GetTargetObject();
+		m_bScripted = (pTask->GetFactFlags() & FLAG_Scripted) > 0;
+		m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_pGoalRecord->eGoalType);
+		return;
+	}
 
 
 
+	TAIWMFact* pWeaponFact = FindBetterWeapon();
+	if (pWeaponFact)
+	{
+		m_pTask = 0;
+		m_hWeaponToPickup = pWeaponFact->GetTargetObject();
+		m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_pGoalRecord->eGoalType);
+		return;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ClearGoalRelevance();
 }
 
 bool TAIGoalAcquireWeapon::ReplanRequired() // FUNCTION: SHH 0x10684180
