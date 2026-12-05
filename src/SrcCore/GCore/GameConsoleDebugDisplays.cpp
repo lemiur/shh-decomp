@@ -63,8 +63,8 @@ TArray<TConsoleDebugDisplayDamage::TDamageInfo> TConsoleDebugDisplayDamage::m_dI
 #include "TGameFacialAnimation.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include <stdio.h>
-
-
+#include "GObjects/CharacterInventory.h"
+#include "GObjects/IPickup.h"
 
 
 
@@ -2203,28 +2203,28 @@ TConsoleDebugDisplayInventory::TConsoleDebugDisplayInventory() // FUNCTION: SHH 
 
 }
 
+void TConsoleDebugDisplayInventory::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10165ee0
+{
+	TVector2 vOffset(0.0f, 0.0f);
+	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pCharacter)
+		return;
 
+	if (pCharacter->Inventory()->HeldItem())
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("Held Item: %s", pCharacter->Inventory()->HeldItem()->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	const TArray<IPickup*> dItems = pCharacter->Inventory()->Items();
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "Inventory Items:", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	for (int i = 0; i < dItems.Length(); i++)
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%d: %s", i, dItems[i]->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+}
 
 void TConsoleSimpleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x101661f0
 {
@@ -11264,7 +11264,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 // STUB: SHH 0x1015c5b0 ?DrawDebugInfo@TConsoleDebugDisplayGOAP@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10163cf0 ?DrawDebugInfo@TConsoleDebugDisplayAIInfo@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x101652a0 ?DrawDebugInfo@TConsoleDebugDisplayUserInterface@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10165ee0 ?DrawDebugInfo@TConsoleDebugDisplayInventory@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 
 // STUB: SHH 0x101664e0 ?DrawCharDebug@TConsoleSimpleDebugDisplayDebugInfo@@QAEXAAUTVector2@@PAUICharacter@@_NABU2@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
