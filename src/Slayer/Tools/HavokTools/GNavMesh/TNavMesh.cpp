@@ -171,7 +171,7 @@ void TNavMesh::GetFaceCenter(const TNMFaceLocater& areaface, TVector& center) //
 }
 
 
-unsigned char TNavMesh::GetNumConnectedFaces(const TNMFaceLocater& areaface) // STUB: SHH 0x108a6e20 // The shared face-edge clamp and area-edge accessor expand differently.
+unsigned char TNavMesh::GetNumConnectedFaces(const TNMFaceLocater& areaface) // FUNCTION: SHH 0x108a6e20
 {
 	unsigned char numConnectedFaces;
 	TNMFace* pFace = GetFace(areaface);
@@ -179,7 +179,8 @@ unsigned char TNavMesh::GetNumConnectedFaces(const TNMFaceLocater& areaface) // 
 	numConnectedFaces = 0;
 	for (unsigned char i = 0; i < TNMFace::EDGE_COUNT; ++i)
 	{
-		TNMEdge* pEdge = pArea->GetEdge(pFace->GetEdgeIdx(i));
+		unsigned short edgeidx = pFace->GetEdgeIdx(i);
+		TNMEdge* pEdge = pArea->GetEdge(edgeidx);
 		TNMFaceLocater areafacecnx = pEdge->GetAreaFace1();
 		if (areafacecnx.IsValid() && areafacecnx != areaface)
 			++numConnectedFaces;
@@ -195,15 +196,14 @@ unsigned char TNavMesh::GetNumConnectedFaces(const TNMFaceLocater& areaface) // 
 
 
 
-
-
-void TNavMesh::GetConnectedFaces(const TNMFaceLocater& areaface, TArray<TNMFaceLocater>& dFaceList) // STUB: SHH 0x108a6fc0 // The shared face-edge clamp and area-edge accessor expand differently.
+void TNavMesh::GetConnectedFaces(const TNMFaceLocater& areaface, TArray<TNMFaceLocater>& dFaceList) // FUNCTION: SHH 0x108a6fc0
 {
 	TNMFace* pFace = GetFace(areaface);
 	TNMArea* pArea = GetArea(areaface);
 	for (unsigned char i = 0; i < TNMFace::EDGE_COUNT; ++i)
 	{
-		TNMEdge* pEdge = pArea->GetEdge(pFace->GetEdgeIdx(i));
+		unsigned short edgeidx = pFace->GetEdgeIdx(i);
+		TNMEdge* pEdge = pArea->GetEdge(edgeidx);
 		TNMFaceLocater areafacecnx = pEdge->GetAreaFace1();
 		if (areafacecnx.IsValid() && areafacecnx != areaface)
 			dFaceList.Add(areafacecnx);
@@ -219,13 +219,14 @@ void TNavMesh::GetConnectedFaces(const TNMFaceLocater& areaface, TArray<TNMFaceL
 
 
 
-void TNavMesh::GetConnectedFace(const TNMFaceLocater& areaface, unsigned char iFaceEdge, TNMFaceLocater& face) // STUB: SHH 0x108a7160 // The shared face-edge clamp and area-edge accessor expand differently.
+void TNavMesh::GetConnectedFace(const TNMFaceLocater& areaface, unsigned char iFaceEdge, TNMFaceLocater& face) // FUNCTION: SHH 0x108a7160
 {
 	TNMFace* pFace = GetFace(areaface);
 	TNMArea* pArea = GetArea(areaface);
 	if (iFaceEdge < TNMFace::EDGE_COUNT)
 	{
-		TNMEdge* pEdge = pArea->GetEdge(pFace->GetEdgeIdx(iFaceEdge));
+		unsigned short edgeidx = pFace->GetEdgeIdx(iFaceEdge);
+		TNMEdge* pEdge = pArea->GetEdge(edgeidx);
 		TNMFaceLocater areafacecnx = pEdge->GetAreaFace1();
 		if (areafacecnx.IsValid() && areafacecnx != areaface)
 			face = areafacecnx;
@@ -276,7 +277,6 @@ bool TNavMesh::IsEdgeBlocked(const TNMEdgeLocater& areaedge) // FUNCTION: SHH 0x
 {
 	return false;
 }
-
 
 
 
@@ -361,7 +361,7 @@ bool TNavMesh::EdgesMatch(TVector& Va1, TVector& Va2, TVector& Vb1, TVector& Vb2
 
 
 
-void TNavMesh::LinkNavAreas() // STUB: SHH 0x108a7750 // The four nested loops and link stores are present, with differences in accessor temporaries.
+void TNavMesh::LinkNavAreas() // STUB: SHH 0x108a7750 // 99.2% (1211/1211): only local name slot order of va1/va2/vb1/vb2 differs.
 {
 	for (unsigned char a1 = 0; a1 < m_AreaList.Length(); ++a1)
 	{
@@ -375,12 +375,15 @@ void TNavMesh::LinkNavAreas() // STUB: SHH 0x108a7750 // The four nested loops a
 				{
 					if (m_AreaList[a2].m_EdgeList[e2].m_areaface[1].GetFaceIndex() != TNMEdge::INVALID_INDEX)
 						continue;
-					unsigned int v11 = m_AreaList[a1].m_EdgeList[e1].m_nV[0];
-					unsigned int v12 = m_AreaList[a1].m_EdgeList[e1].m_nV[1];
-					unsigned int v21 = m_AreaList[a2].m_EdgeList[e2].m_nV[0];
-					unsigned int v22 = m_AreaList[a2].m_EdgeList[e2].m_nV[1];
-					if (EdgesMatch(m_AreaList[a1].m_VertList[v11], m_AreaList[a1].m_VertList[v12],
-						m_AreaList[a2].m_VertList[v21], m_AreaList[a2].m_VertList[v22]))
+					unsigned int va1 = m_AreaList[a1].m_EdgeList[e1].m_nV[0];
+					unsigned int va2 = m_AreaList[a1].m_EdgeList[e1].m_nV[1];
+					unsigned int vb1 = m_AreaList[a2].m_EdgeList[e2].m_nV[0];
+					unsigned int vb2 = m_AreaList[a2].m_EdgeList[e2].m_nV[1];
+					TVector& Va1 = m_AreaList[a1].m_VertList[va1];
+					TVector& Va2 = m_AreaList[a1].m_VertList[va2];
+					TVector& Vb1 = m_AreaList[a2].m_VertList[vb1];
+					TVector& Vb2 = m_AreaList[a2].m_VertList[vb2];
+					if (EdgesMatch(Va1, Va2, Vb1, Vb2))
 					{
 						m_AreaList[a1].m_EdgeList[e1].m_areaface[1].SetAreaIndex(a2);
 						m_AreaList[a1].m_EdgeList[e1].m_areaface[1].SetFaceIndex(m_AreaList[a2].m_EdgeList[e2].m_areaface[0].GetFaceIndex());
@@ -392,9 +395,6 @@ void TNavMesh::LinkNavAreas() // STUB: SHH 0x108a7750 // The four nested loops a
 		}
 	}
 }
-
-
-
 
 
 
@@ -485,8 +485,8 @@ void TNavMesh::CondenseEdgeAttributes() // STUB: SHH 0x108a8050 // The post-dedu
 			else
 				uniqueEdgeAtrMap.Add(index);
 		}
-		for (unsigned short i = 0; i < m_AreaList[areaidx].m_EdgeList.Length(); ++i)
-			m_AreaList[areaidx].m_EdgeList[i].SetAtrIdx(uniqueEdgeAtrMap[i]);
+		for (unsigned short e = 0; e < m_AreaList[areaidx].m_EdgeList.Length(); ++e)
+			m_AreaList[areaidx].m_EdgeList[e].SetAtrIdx(uniqueEdgeAtrMap[e]);
 		m_AreaList[areaidx].m_EdgeAtrList.Clear();
 		m_AreaList[areaidx].m_EdgeAtrList = uniqueEdgeAtrList;
 	}
@@ -607,7 +607,7 @@ void TNavMesh::GetFaceEdgesAndConnectedFaces(const TNMFaceLocater& areaface, TLi
 
 
 
-void TNavMesh::FindNearestFace(const TVector& location, TNMFaceLocater& nearestface, float& fnearestdist) // STUB: SHH 0x108a88a0 // The recursive face walk differs in local storage and vector temporary construction.
+void TNavMesh::FindNearestFace(const TVector& location, TNMFaceLocater& nearestface, float& fnearestdist) // FUNCTION: SHH 0x108a88a0
 {
 	fnearestdist = FLT_MAX;
 	if (!nearestface.IsValid())
@@ -646,7 +646,7 @@ void TNavMesh::FindNearestFace(const TVector& location, TNMFaceLocater& nearestf
 			}
 		}
 	}
-	GetNearestFace(location, nearestface, fnearestdist, TVector::UNITY, false);
+	GetNearestFace(location, startingface, fnearestdist, TVector::UNITY, false); // BUG: Passes the local copy startingface instead of output nearestface.
 }
 
 
@@ -659,7 +659,7 @@ void TNavMesh::FindNearestFace(const TVector& location, TNMFaceLocater& nearestf
 
 
 
-void TNavMesh::GetNearestFace(const TVector& location, TNMFaceLocater& nearestface, float& fnearestdist, const TVector& vUpVector, bool bStrict) // STUB: SHH 0x108a8c70 // The static array and face-locator helpers produce different stack slots.
+void TNavMesh::GetNearestFace(const TVector& location, TNMFaceLocater& nearestface, float& fnearestdist, const TVector& vUpVector, bool bStrict) // FUNCTION: SHH 0x108a8c70
 {
 	fnearestdist = FLT_MAX;
 	nearestface.SetAreaIndex(static_cast<unsigned char>(-1));
@@ -678,8 +678,7 @@ void TNavMesh::GetNearestFace(const TVector& location, TNMFaceLocater& nearestfa
 		if (MAbs(fDistToNearestInArea) < fnearestdist)
 		{
 			fnearestdist = MAbs(fDistToNearestInArea);
-			nearestface.SetAreaIndex(i);
-			nearestface.SetFaceIndex(nearestFaceInArea);
+			nearestface.Set(i, nearestFaceInArea);
 		}
 	}
 }
@@ -747,13 +746,13 @@ unsigned int TNavMesh::GetTotalEdges() // FUNCTION: SHH 0x108a9020
 	return total;
 }
 
-void TNavMesh::SetFlagNames(TArray<TSurfaceOptions>& surfaceOptions, TArray<TEdgeOptions>& edgeOptions) // STUB: SHH 0x108a9080 // The surface and edge option pointers occupy the opposite stack slots.
+void TNavMesh::SetFlagNames(TArray<TSurfaceOptions>& surfaceOptions, TArray<TEdgeOptions>& edgeOptions) // FUNCTION: SHH 0x108a9080
 {
-	TSurfaceOptions* pSurfaceOptions = &surfaceOptions.At(0);
-	TEdgeOptions* pEdgeOptions = &edgeOptions.At(0);
+	TSurfaceOptions* pSurface = &surfaceOptions.At(0);
+	TEdgeOptions* pEdge = &edgeOptions.At(0);
 
-	pSurfaceOptions->GetNavMeshSurfaceFlagNames(m_faceFlagNames.m_dFlagName);
-	pEdgeOptions->GetNavMeshEdgeFlagNames(m_edgeFlagNames.m_dFlagName);
+	pSurface->GetNavMeshSurfaceFlagNames(m_faceFlagNames.m_dFlagName);
+	pEdge->GetNavMeshEdgeFlagNames(m_edgeFlagNames.m_dFlagName);
 }
 
 void TNavMesh::AddSceneSectorForExport(const TArray<TVector>& vertices, TArray<TSurfaceOptions>& surfaceOptions, TArray<TEdgeOptions>& edgeOptions) // STUB: SHH 0x108a90d0 // The local area constructor and cleanup produce a different frame.
