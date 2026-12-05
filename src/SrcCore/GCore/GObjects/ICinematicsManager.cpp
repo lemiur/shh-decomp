@@ -16,8 +16,8 @@
 #include "IStreamedCinematicManager.h"
 #include "TCinematic.h"
 #include "TCine_EventsDef.h"
-
-
+#include "IProjectileManager.h"
+#include "ICutscene.h"
 INSTANCE_IMPLEMENT(ICinematicsManager, IEntity) // FUNCTION: SHH 0x10758910 // FUNCTION: SHH 0x10758920 // FUNCTION: SHH 0x10758930 // FUNCTION: SHH 0x10758940 // FUNCTION: SHH 0x10758950
 
 ICinematicsManager::ICinematicsManager() // STUB: SHH 0x10758990 // The constructor still differs in the sorted-array initialization or unwind referents.
@@ -309,58 +309,58 @@ void ICinematicsManager::RemoveObject(IObject* pObject) // FUNCTION: SHH 0x10759
 
 
 
+void ICinematicsManager::Event_CutsceneStart(ICutscene* pCutscene) // FUNCTION: SHH 0x10759770
+{
+	TCineEventInfo aEventInfo;
+	aEventInfo.nType = TCineEventInfo::CE_Cutscene;
 
 
 
+	aEventInfo.strDesc.Set("Cutscene Start : %s('%s')", pCutscene->GetScriptName(), pCutscene->m_instanceName.ToCharPtr());
+
+	AddEvent(aEventInfo);
+
+	for (int ii = m_dInfo.Length() - 1; ii >= 0; ii--)
+	{
+		m_dInfo[ii].bRunningBeforeCurrentCutscene = true;
+	}
+
+
+	TProjectileManager::GetInstance()->Event_CutsceneStart();
+
+	TArray<ICharacter*> dChar;
+	TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dChar), TProximity(), ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
+	for (int n = 0; n < dChar.Length(); n++)
+		dChar[n]->Event_CutSceneStart();
+
+	m_fCurrentCutsceneElapsed = 0.0f;
+}
+
+void ICinematicsManager::Event_CutsceneStop(ICutscene* pCutscene) // FUNCTION: SHH 0x10759980
+{
+	TCineEventInfo aEventInfo;
+	aEventInfo.nType = TCineEventInfo::CE_Cutscene;
 
 
 
+	aEventInfo.strDesc.Set("Cutscene Stop : %s('%s')", pCutscene->GetScriptName(), pCutscene->m_instanceName.ToCharPtr());
 
+	AddEvent(aEventInfo);
 
+	for (int ii = m_dUntriggerAtEndOfCutscene.Length() - 1; ii >= 0; ii--)
+	{
+		SendTrigger(m_dUntriggerAtEndOfCutscene[ii], true);
+	}
 
+	m_dUntriggerAtEndOfCutscene.Clear();
 
+	TArray<ICharacter*> dChar;
+	TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dChar), TProximity(), ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
+	for (int n = 0; n < dChar.Length(); n++)
+		dChar[n]->Event_CutSceneStop();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_fCurrentCutsceneElapsed = -1.0f;
+}
 
 void ICinematicsManager::GetActiveCinematicObjects(TArray<IObject*>& dObjects) // FUNCTION: SHH 0x10759b80
 {
@@ -606,8 +606,8 @@ template int TArraySorted<TCinematicInfo, IObject*>::SearchItem(IObject* const&)
 
 
 // STUB: SHH 0x10758d70 ?Tick@ICinematicsManager@@UAEXABUTGTickParams@@@Z // Needs the original cutscene transition, logging, or event queue implementation.
-// STUB: SHH 0x10759770 ?Event_CutsceneStart@ICinematicsManager@@UAEXPAUICutscene@@@Z // Needs the cutscene layout and the original event or transition calls.
-// STUB: SHH 0x10759980 ?Event_CutsceneStop@ICinematicsManager@@UAEXPAUICutscene@@@Z // Needs the cutscene layout and the original event or transition calls.
+
+
 
 
 

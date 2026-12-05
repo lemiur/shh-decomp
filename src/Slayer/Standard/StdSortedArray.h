@@ -147,11 +147,11 @@ protected:
 
 
 
-
-
-
-
-
+template <class T, class Key> inline T& TArraySorted<T, Key>::operator[](int pIdx)
+{
+	ASSERT(pIdx >= 0 && pIdx < nNode);
+	return datNode[pIdx].data;
+}
 
 
 
