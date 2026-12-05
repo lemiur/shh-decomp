@@ -65,12 +65,12 @@ enum RESOURCETYPE {
 
 
 
-
-
-
-
-
-
+// The buffer a raw-data resource holds (TResourceManager::_RawData_Load); the file image follows the header.
+struct TRawResourceData
+{
+	int size;
+	void* pBuffer;
+};
 
 
 
@@ -186,7 +186,7 @@ struct TResourceManager
 	bool QueryPath(const char* filename, unsigned int type, TFileName& path);
 	const char* QueryResourceTypeExtension(unsigned int type);
 	int QueryStreamingGroup();
-
+	static bool QueryAssetIsRawData(unsigned int type) { return m_assetIsRawData[type]; } // name invented: inline in every PC caller
 	static unsigned int s_streamingThread;
 	void PreCacheGlobalResources(); // stdglobalresource.cpp:313
 	void BeginPreCaching(); // stdglobalresource.cpp:415
@@ -288,7 +288,7 @@ protected:
 	typedef void (*TResourcePreLoadCallback)(TResource_Base&);
 	typedef void (*TResourcePostLoadCallback)(TResource_Base&);
 public:
-
+	static bool QueryAssetIsStandardText(unsigned int type) { return m_assetIsStandardText[type]; } // name invented: inline in every PC caller
 	static unsigned int GetPackedAssetPadBytes();
 	static unsigned int GetCompressionBufferSize();
 	static unsigned int GetDecompressionBufferSize();

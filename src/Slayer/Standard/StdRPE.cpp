@@ -13,11 +13,11 @@ TArray<TResourcePack::TRPEGroup*> TResourcePack::s_dRPEGroup;
 TResourcePack::TLoadCallback TResourcePack::s_loadCallback;
 #include "StdSeparator.h"
 #include <stdio.h>
-inline TFileName::TFileName(const TFileName& name, CaseType eLowerCase) // FUNCTION: SHH 0x10c9ef60
-{
-	useCase = eLowerCase;
-	Set(name);
-}
+
+
+
+
+
 
 
 

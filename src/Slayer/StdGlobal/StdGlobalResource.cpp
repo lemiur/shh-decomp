@@ -35,11 +35,11 @@ TResource_Base* s_pLastResToLoad;
 static int s_globalPakLoadDepth;
 static int s_levelPakLoadDepth;
 
-struct TRawResourceData
-{
-	int size;
-	void* pBuffer;
-};
+
+
+
+
+
 
 enum { PACKED_ASSET_PAD_BYTES = 2048, RESOURCE_KEY_GROUP_SHIFT = 24 };
 
