@@ -306,7 +306,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sepul_Susp_GlassAttack) // FUNCTION: SHH 0x10a6cbb0
 	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TFrameRangeCondition condition(54, 54, 0), GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("GlassLeftHand"), TIDStringLiteral("bind_leftHandThumb2")); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("GlassRightHand"), TIDStringLiteral("bind_rightHandThumb2"));) // FUNCTION: SHH 0x10a6ceb0
 
 
-	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TFrameRangeCondition condition(55, 55, 0), c.FX_ScreenShake(0, 0.5f, 15.0f, 100.0f, 0.4f); c.FX_CreateDecal("EarthDecal01", TAttachmentInfo(c.GetMyID(), TIDString("bind_leftHandIndex1")), TXYZ(0.0f, -5.0f, 0.0f), 300.0f); c.FX_CreateDecal("EarthDecal01", TAttachmentInfo(c.GetMyID(), TIDString("bind_rightHandIndex1")), TXYZ(0.0f, -5.0f, 0.0f), 300.0f);) // STUB: SHH 0x10a6d050
+	SCRIPT_SEQUENCE_EVENT(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, TFrameRangeCondition condition(55, 55, 0), c.FX_ScreenShake(0, 0.5f, 15.0f, 100.0f, 0.4f); c.FX_CreateDecal("EarthDecal01", TAttachmentInfo(c.GetMyID(), TIDString("bind_leftHandIndex1"), 0.0f, 0.0f, 0.0f), TXYZ(0.0f, -5.0f, 0.0f), 300.0f); c.FX_CreateDecal("EarthDecal01", TAttachmentInfo(c.GetMyID(), TIDString("bind_rightHandIndex1"), 0.0f, 0.0f, 0.0f), TXYZ(0.0f, -5.0f, 0.0f), 300.0f);) // FUNCTION: SHH 0x10a6d050
 
 
 

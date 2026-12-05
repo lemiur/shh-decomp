@@ -1166,7 +1166,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_AcidSpit) // FUNCTION: SHH 0x10a9aea0
 		c.CurSequence_SetCategory(41, false, -1);
 		c.CurSequence_SetCategory(65, true, -1);) // FUNCTION: SHH 0x10a9b700
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_AcidSpit, char_script_Amnion, TFrameRangeCondition condition(69, -1, -1), ) // FUNCTION: SHH 0x10a9b740
-SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_AcidSpit, char_script_Amnion) // STUB: SHH 0x10a9b760
+SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_AcidSpit, char_script_Amnion) // FUNCTION: SHH 0x10a9b760
 	float time = TGO::GetTotalElapsedGameTime();
 	if (c.bAllowAcidProjectile && time > c.rAcidSpitTimer)
 	{
@@ -1178,13 +1178,13 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_AcidSpit, char_script_Amnion) // STUB: SHH 0x
 			c.bFirstAcidProjFired = true;
 		}
 		int i = c.giRandom(-25, 25);
-		c.Projectile(iProjType, TProjectileInfo(TIDString("ambilicalUpper9"), 0.0f, (float)(i * 2) - 200.0f, 25.0f), TProjectileInfo(0.0f, -66.0f), 0);
+		c.Projectile(iProjType, TProjectileInfo(TIDString("ambilicalUpper9"), 0.0f, (float)(i * 2) + -200.0f, 25.0f), TProjectileInfo(0.0f, -66.0f), 0);
 		i = c.giRandom(-25, 25);
-		c.Projectile(iProjType, TProjectileInfo(TIDString("ambilicalUpper9"), 25.0f, (float)(i * 2) - 200.0f, 25.0f), TProjectileInfo(33.0f, -66.0f), 0);
+		c.Projectile(iProjType, TProjectileInfo(TIDString("ambilicalUpper9"), 25.0f, (float)(i * 2) + -200.0f, 25.0f), TProjectileInfo(33.0f, -66.0f), 0);
 		i = c.giRandom(-25, 25);
-		c.Projectile(iProjType, TProjectileInfo(TIDString("ambilicalUpper9"), -25.0f, (float)(i * 2) - 200.0f, 25.0f), TProjectileInfo(-33.0f, -66.0f), 0);
+		c.Projectile(iProjType, TProjectileInfo(TIDString("ambilicalUpper9"), -25.0f, (float)(i * 2) + -200.0f, 25.0f), TProjectileInfo(-33.0f, -66.0f), 0);
 		i = c.giRandom(0, 25);
-		c.Projectile(iProjType, TProjectileInfo(TIDString("ambilicalUpper9"), 0.0f, (float)i - 250.0f, 37.5f), TProjectileInfo(0.0f, -50.0f), 0);
+		c.Projectile(iProjType, TProjectileInfo(TIDString("ambilicalUpper9"), 0.0f, (float)i + -250.0f, 37.5f), TProjectileInfo(0.0f, -50.0f), 0);
 		i = c.giRandom(0, 25);
 		c.Projectile(iProjType, TProjectileInfo(TIDString("ambilicalUpper9"), 0.0f, (float)(-150.0 - i), 18.75f), TProjectileInfo(0.0f, -80.0f), 0);
 	}
@@ -1280,7 +1280,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_TwoArmSmash) // FUNCTION: SHH 0x10a9c1e0
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(46, 47, -1), ) // FUNCTION: SHH 0x10a9c9e0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(48, 48, 0), c.FX_ScreenShake(0, 1.0f, 20.0f, 100.0f, 0.2f); c.FX_SpawnTransient(c.fxAmnFootDust, TIDStringLiteral("IDS_FX_AMN_HF_FOOTSTOMP")); c.FX_AttachBone(c.fxAmnFootDust, TIDStringLiteral("rightBottomHand_pullerMain4"), false, 0); c.FX_SendEvent(c.fxAmnFootDust, PEM_TRIGGER); c.FX_CreateDecal("AmnionDecal", TAttachmentInfo(c.GetMyID(), TIDString("rightBottomHand_pullerMain4")), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) // STUB: SHH 0x10a9ca00
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(48, 48, 0), c.FX_ScreenShake(0, 1.0f, 20.0f, 100.0f, 0.2f); c.FX_SpawnTransient(c.fxAmnHFClearOutDust, TIDStringLiteral("IDS_FX_AMN_HF_FOOTSTOMP")); c.FX_AttachBone(c.fxAmnHFClearOutDust, TIDStringLiteral("rightBottomHand_pullerMain4"), false, 0); c.FX_SendEvent(c.fxAmnHFClearOutDust, PEM_TRIGGER); c.FX_CreateDecal("AmnionDecal", TAttachmentInfo(c.GetMyID(), TIDString("rightBottomHand_pullerMain4"), 0.0f, 0.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) // FUNCTION: SHH 0x10a9ca00
 
 
 
@@ -1350,7 +1350,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_GroundTwoArmSmash) // FUNCTION: SHH 0x10a9c
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_GroundTwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(46, 47, -1), ) // FUNCTION: SHH 0x10a9d5d0
-	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_GroundTwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(48, 48, 0), c.FX_ScreenShake(0, 1.0f, 20.0f, 100.0f, 0.2f); c.FX_SpawnTransient(c.fxAmnFootDust, TIDStringLiteral("IDS_FX_AMN_HF_FOOTSTOMP")); c.FX_AttachBone(c.fxAmnFootDust, TIDStringLiteral("rightBottomHand_pullerMain4"), false, 0); c.FX_SendEvent(c.fxAmnFootDust, PEM_TRIGGER); c.FX_CreateDecal("AmnionDecal", TAttachmentInfo(c.GetMyID(), TIDString("rightBottomHand_pullerMain4")), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) // STUB: SHH 0x10a9d5f0
+	SCRIPT_SEQUENCE_EVENT(seq_Amnion_BF_GroundTwoArmSmash, char_script_Amnion, TFrameRangeCondition condition(48, 48, 0), c.FX_ScreenShake(0, 1.0f, 20.0f, 100.0f, 0.2f); c.FX_SpawnTransient(c.fxAmnHFClearOutDust, TIDStringLiteral("IDS_FX_AMN_HF_FOOTSTOMP")); c.FX_AttachBone(c.fxAmnHFClearOutDust, TIDStringLiteral("rightBottomHand_pullerMain4"), false, 0); c.FX_SendEvent(c.fxAmnHFClearOutDust, PEM_TRIGGER); c.FX_CreateDecal("AmnionDecal", TAttachmentInfo(c.GetMyID(), TIDString("rightBottomHand_pullerMain4"), 0.0f, 0.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) // FUNCTION: SHH 0x10a9d5f0
 
 
 
