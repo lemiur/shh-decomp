@@ -7,7 +7,7 @@
 #include "SHV_TFlashlight.h"
 
 #include "SHV_IAlex.h"
-
+#include "../../SrcCore/GCore/GObjects/GO.h"
 
 
 
@@ -238,35 +238,35 @@ void char_script_Alex::Flashlight_Snap() // FUNCTION: SHH 0x10de6150
 {
 	m_pAlex->m_LightFlashlight.SnapInterpToTarget();
 }
-// STUB: SHH 0x10de6250 ?Flashlight_SetSourceAndTargetToDefault@char_script_Alex@@UAEXXZ // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.
+void char_script_Alex::Flashlight_SetSourceAndTargetToDefault() // FUNCTION: SHH 0x10de6250
+{
+	m_pAlex->m_LightFlashlight.SetInterpTargetMode(true);
+	m_pAlex->m_LightFlashlight.SetSourceTrackCharacterJoint(m_pAlex, m_FlashlightDefaults.sourceJointName, m_FlashlightDefaults.sourceOffset);
+	m_pAlex->m_LightFlashlight.SetTargetTrackCharRelativeWithCamPitch(m_pAlex, TGO::GetCamera(), m_FlashlightDefaults.targetOffset);
+
+	m_pAlex->m_LightFlashlight.SetTargetModeNormal();
+}
+
+void char_script_Alex::Flashlight_SetTargetToPrecision() // FUNCTION: SHH 0x10de62f0
+{
+	m_pAlex->m_LightFlashlight.SetInterpTargetMode(true);
+	m_pAlex->m_LightFlashlight.SetTargetTrackCharRelativeWithCamPitch(m_pAlex, TGO::GetCamera(), m_FlashlightDefaults.precisionTargetOffset);
+}
+
+void char_script_Alex::Flashlight_SetTargetPrecision() // FUNCTION: SHH 0x10de6340
+{
+	m_pAlex->m_LightFlashlight.SetInterpTargetMode(true);
+	m_pAlex->m_LightFlashlight.SetTargetTrackObject(TGO::GetCamera(), m_FlashlightDefaults.precisionTargetOffset);
+	m_pAlex->m_LightFlashlight.SetTargetModePrecision();
+}
 
 
+void char_script_Alex::Flashlight_SetTargetToLookAt() // FUNCTION: SHH 0x10de63a0
+{
+	m_pAlex->m_LightFlashlight.SetInterpTargetMode(true);
 
-
-
-
-
-
-// STUB: SHH 0x10de62f0 ?Flashlight_SetTargetToPrecision@char_script_Alex@@UAEXXZ // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.
-
-
-
-
-
-// STUB: SHH 0x10de6340 ?Flashlight_SetTargetPrecision@char_script_Alex@@UAEXXZ // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.
-
-
-
-
-
-
-
-// STUB: SHH 0x10de63a0 ?Flashlight_SetTargetToLookAt@char_script_Alex@@UAEXXZ // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.
-
-
-
-
-
+	m_pAlex->m_LightFlashlight.SetTargetTrackObject(TGO::GetCamera(), TVector(0.0f, 0.0f, 500.0f));
+}
 
 // STUB: SHH 0x10de6410 ?Flashlight_EnableParticleFogHighlighting@char_script_Alex@@UAEX_NM@Z // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.
 void char_script_Alex::Flashlight_Log(char* message) // FUNCTION: SHH 0x10de6490 // Verify emission of the out-of-line logging helper.
@@ -274,34 +274,34 @@ void char_script_Alex::Flashlight_Log(char* message) // FUNCTION: SHH 0x10de6490
 	TErrorString error(message);
 	Log(error);
 }
-// STUB: SHH 0x10de64f0 ?Flashlight_Enable@char_script_Alex@@QAEX_N@Z // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.
+void char_script_Alex::Flashlight_Enable(bool bEnable) // FUNCTION: SHH 0x10de64f0
+{
+	if (bEnable != TFlashlight::m_bOn)
+	{
+		if (bEnable) m_pAlex->m_LightFlashlight.TurnOn();
+		else m_pAlex->m_LightFlashlight.TurnOff();
+	}
+}
 
 
 
+void char_script_Alex::Flashlight_SetColor(float rRed, float rGreen, float rBlue) // FUNCTION: SHH 0x10de6560
+{
+	TRGB newColor(rRed, rGreen, rBlue);
 
-
-
-
-
-
-
-// STUB: SHH 0x10de6560 ?Flashlight_SetColor@char_script_Alex@@QAEXMMM@Z // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TFlashlightProperties* pProps = m_pAlex->m_LightFlashlight.GetProperties();
+	if (pProps)
+	{
+		pProps->m_rgbColor = newColor;
+		m_pAlex->m_LightFlashlight.UpdateProjectorProperties();
+	}
+	TFlashlightOmniProperties* pOmni = m_pAlex->m_LightFlashlight.GetOmniProperties();
+	if (pOmni)
+	{
+		pOmni->m_color = newColor;
+		m_pAlex->m_LightFlashlight.UpdateOmniProperties();
+	}
+}
 
 void char_script_Alex::Flashlight_SetFOV(float rNewFOV) // FUNCTION: SHH 0x10de6620
 {
@@ -335,11 +335,11 @@ void char_script_Alex::Flashlight_SetLightOriginMatrix(TMatrix4& mat) // FUNCTIO
 {
 	m_pAlex->m_LightFlashlight.SetSourceTrackWorldMtx(mat);
 }
-// STUB: SHH 0x10de6750 ?Flashlight_LockRelativeToChar@char_script_Alex@@QAEXXZ // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.
-
-
-
-
+void char_script_Alex::Flashlight_LockRelativeToChar() // FUNCTION: SHH 0x10de6750
+{
+	m_pAlex->m_LightFlashlight.SetSourceTrackCharacterJoint(m_pAlex, m_FlashlightDefaults.sourceJointName, m_FlashlightDefaults.sourceOffset);
+	m_pAlex->m_LightFlashlight.m_TargetMtx.ConvertToCharacterJointRelative(m_pAlex, m_pAlex->m_LightFlashlight.m_SourceMtx.GetJoint());
+}
 
 void char_script_Alex::Flashlight_UnlockRelativeToChar() // FUNCTION: SHH 0x10de67d0
 {
@@ -347,27 +347,27 @@ void char_script_Alex::Flashlight_UnlockRelativeToChar() // FUNCTION: SHH 0x10de
 }
 
 
-// STUB: SHH 0x10de67f0 ?Flashlight_TargetLockRelativeToEnemyJoint_Interp@char_script_Alex@@QAEXHH@Z // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.
+void char_script_Alex::Flashlight_TargetLockRelativeToEnemyJoint_Interp(int CharID, int nJointID) // FUNCTION: SHH 0x10de67f0
+{
+	m_pAlex->m_LightFlashlight.SetInterpTargetMode(true);
+	ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(CharID, false));
+	if (pChar)
+	{
 
+		m_pAlex->m_LightFlashlight.SetTargetTrackCharacterJoint(pChar, nJointID, TVector(0.0f, 0.0f, 0.0f));
+	}
+}
 
+void char_script_Alex::Flashlight_TargetLockRelativeToEnemyJoint_NoInterp(int CharID, int nJointID) // FUNCTION: SHH 0x10de6890
+{
+	m_pAlex->m_LightFlashlight.SetInterpTargetMode(false);
+	ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(CharID, false));
+	if (pChar)
+	{
 
-
-
-
-
-
-
-
-// STUB: SHH 0x10de6890 ?Flashlight_TargetLockRelativeToEnemyJoint_NoInterp@char_script_Alex@@QAEXHH@Z // Requires the complete IAlex and ICharacterSilentHill types, including the lane-owned TAI base.
-
-
-
-
-
-
-
-
-
+		m_pAlex->m_LightFlashlight.SetTargetTrackCharacterJoint(pChar, nJointID, TVector(0.0f, 0.0f, 0.0f));
+	}
+}
 
 
 void char_script_Alex::Flashlight_LockoutCinematicOverride(bool bLockout) // FUNCTION: SHH 0x10de6930

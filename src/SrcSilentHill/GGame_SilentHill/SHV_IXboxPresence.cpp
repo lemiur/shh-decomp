@@ -1,3 +1,4 @@
+// include: c:\slayer\PC\Slayer\StdOs
 #include <limits.h>
 #include "SHV_IXboxPresence.h"
 #include "InstanceManager.h"
@@ -5,6 +6,14 @@
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
+#include "XMLDataLoader.h"
+#include "StdArchive.h"
+#include "StdFileName.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
+#include "SHV_TSilentHillLoadSaveInterface.h"
 
 struct TSilentHillRP_LocationEntry;
 struct TSilentHillRP_Mode;
@@ -42,20 +51,18 @@ template void opt::Destroy<TSilentHillRP_Mode*>(TSilentHillRP_Mode*, TSilentHill
 template void TArray<TSilentHillRP_LocationEntry>::SetLength(int, TSilentHillRP_LocationEntry const&);
 // FUNCTION: SHH 0x10e48b20 ?SetLength@?$TArray@UTSilentHillRP_Mode@@@@QAEXHABUTSilentHillRP_Mode@@@Z
 template void TArray<TSilentHillRP_Mode>::SetLength(int, TSilentHillRP_Mode const&);
-void ISilentHillRichPresence::PreCache() // STUB: SHH 0x10e443a0
+void ISilentHillRichPresence::PreCache() // FUNCTION: SHH 0x10e443a0
 {
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
+	TFileName RichPresenceXMLFile("RichPresence.xml", LOWERCASE);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+		IStandard->base.pIF->pRes->QueryResourceExists(RichPresenceXMLFile, RESOURCETYPE_BINARY_XML))
+	{
+		IStandard->base.pIF->pRes->PreCache(RichPresenceXMLFile, RESOURCETYPE_BINARY_XML, 0);
+	}
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(RichPresenceXMLFile, RESOURCETYPE_XML))
+	{
+		IStandard->base.pIF->pRes->PreCache(RichPresenceXMLFile, RESOURCETYPE_XML, 0);
+	}
 }
 
 
@@ -144,6 +151,22 @@ void ISilentHillRichPresence::Prop_Serialize() // FUNCTION: SHH 0x10e444b0
 	GetClassScriptDef()->Prop_AddBool("Nightmare", m_bNightmare, 0);
 }
 
+void ISilentHillRichPresence::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10e445c0
+{
+	Parent::Serialize(aArchive);
+	if (aArchive.version > 0xb0035)
+	{
+		aArchive << m_RichPresenceId;
+		aArchive << m_LocationId;
+		aArchive << m_EnemyId;
+		aArchive << m_bNightmare;
+	}
+	else
+	{
+		Warning(WARNING_LevelDesign, TString("Rich Presence for this level may not work correctly.  Please re-export this level."));
+	}
+}
+
 void ISilentHillRichPresence::LoadIfNeeded() // FUNCTION: SHH 0x10e44700
 {
 	if (!m_Database.HasLocations())
@@ -170,6 +193,16 @@ bool ISilentHillRichPresence::VerifyLocation(unsigned int nLocationId) // FUNCTI
 
 void ISilentHillRichPresence::CleanupSingleton() // FUNCTION: SHH 0x10e447f0
 {
+}
+
+void ISilentHillRichPresence::LoadXMLFile() // FUNCTION: SHH 0x10e44800
+{
+	if (m_Database.HasLocations())
+		return;
+
+	TFileName xmlFilename(TString("gameinfo\\%s", "RichPresence.xml"), LOWERCASE);
+	if (!TXMLDataLoader::XML_Deserialize("RichPresence", m_Database, xmlFilename, true))
+		Warning(WARNING_Programming, TString("RichPresence Database %s did not deserialize correctly", "RichPresence.xml"));
 }
 
 void ISilentHillRichPresence::SlayEd_GetNameList(TArray<const char*>& aList) // FUNCTION: SHH 0x10e44950
@@ -214,6 +247,12 @@ void ISilentHillRichPresence::SlayEd_GetLocationList(TArray<const char*>& aList)
 	}
 }
 
+void ISilentHillRichPresence::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e44b30
+{
+	dList.Add(new TInstRenderDataSprite("InterestPoints", 32.0f));
+	Parent::SlayEd_QueryDrawInfo(dList);
+}
+
 void ISilentHillRichPresence::Trigger() // FUNCTION: SHH 0x10e44c50
 {
 	Parent::Trigger();
@@ -230,6 +269,11 @@ void TSilentHillRP_Mode::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SH
 {
 	f.XML_Attr("Name", m_Name);
 	f.XML_Attr("ID", m_Id);
+}
+
+void TSilentHillRP_Mode::Set() // FUNCTION: SHH 0x10e44d30
+{
+	Sessions::TSilentHillLoadSaveInterface::Instance()->GetStorageManager()->RichPresence(m_Id, 0, false);
 }
 
 TSilentHillRP_LocationEntry::TSilentHillRP_LocationEntry() : m_Name("") // FUNCTION: SHH 0x10e44d70
@@ -315,11 +359,12 @@ void TSilentHillRichPresenceDatabase::SlayEd_GetNameList(TArray<const char*>& dE
 
 // FUNCTION: SHH 0x10e45740 ?GetTypeInfo@ISilentHillRichPresence@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10e45770 ?IsTypeOf@ISilentHillRichPresence@@UBE_NUTTypeInfoPrim@@@Z
-void TSilentHillRP_LocationEntry::Set(bool bNightmare) // STUB: SHH 0x10e44df0
+void TSilentHillRP_LocationEntry::Set(bool bNightmare) // FUNCTION: SHH 0x10e44df0
 {
-	// statement
-	// statement
-
+	if (bNightmare)
+		Sessions::TSilentHillLoadSaveInterface::Instance()->GetStorageManager()->RichPresence(2, m_Id, true);
+	else
+		Sessions::TSilentHillLoadSaveInterface::Instance()->GetStorageManager()->RichPresence(1, m_Id, false);
 }
 
 
@@ -425,13 +470,11 @@ template void TXMLPropertyTextStreamWriter::Serialize<TSilentHillRichPresenceDat
 
 
 
-void TSilentHillRichPresenceDatabase::SlayEd_GetLocationList(TArray<char const *>& dEntryNameList) // STUB: SHH 0x10e45180
+void TSilentHillRichPresenceDatabase::SlayEd_GetLocationList(TArray<char const *>& dEntryNameList) // FUNCTION: SHH 0x10e45180
 {
-	// statement
-	// statement
-
-	// statement
-
+	dEntryNameList.Clear();
+	for (int i = 0; i < m_dLocation.Length(); ++i)
+		dEntryNameList.Add(m_dLocation[i].GetName());
 }
 
 // FUNCTION: SHH 0x10e49110 ?Reset@?$TArray@UTSilentHillRP_LocationEntry@@@@QAEXXZ
@@ -857,3 +900,6 @@ template void TXMLPropertyFormatter::Serialize<TSilentHillRichPresenceDatabase>(
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSilentHillRichPresenceDatabase>(char const*, TSilentHillRichPresenceDatabase&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x10e4a570 ??$Deserialize@UTSilentHillRichPresenceDatabase@@@TXMLPropertyFormatter@@AAEXPBDAAUTSilentHillRichPresenceDatabase@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TSilentHillRichPresenceDatabase>(char const*, TSilentHillRichPresenceDatabase&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x10e45f40 ??$XML_Deserialize@UTSilentHillRichPresenceDatabase@@@TXMLDataLoader@@SA_NPBDAAUTSilentHillRichPresenceDatabase@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x10e475e0 ??$XML_DeserializeDelegate@UTSilentHillRichPresenceDatabase@@@TXMLDataLoader@@SA_NPBDAAUTSilentHillRichPresenceDatabase@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x10e47b40 ??$XML_SerializeBinaryOnlyIfNeeded@UTSilentHillRichPresenceDatabase@@@TXMLDataLoader@@SAXAAUTSilentHillRichPresenceDatabase@@ABUTFileName@@I@Z

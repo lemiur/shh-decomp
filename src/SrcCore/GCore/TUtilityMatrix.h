@@ -33,7 +33,7 @@ struct TUtilityMatrix
 	void SetCharacterAndJoint(const ICharacter* pNewChar, const int nJointID);
 	IObject* GetObject() const;
 	ICharacter* GetCharacter() const { return m_pChar.GetPtr(); }
-	int GetJoint() const;
+	int GetJoint() const { return m_nJointID; }
 	ENUM_MATRIX_MODE GetMode() const;
 	bool IsUsingCharacter() const;
 	bool IsUsingObject() const;

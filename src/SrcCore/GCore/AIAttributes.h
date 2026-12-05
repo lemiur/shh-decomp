@@ -120,10 +120,10 @@ struct TAIAttributes
 	const TString& Get_ActionSetName(); // aiattributes.h:198
 	const TString& Get_TargetActionSetName(); // aiattributes.h:199
 	const TString& Get_ActivitySetName(); // aiattributes.h:200
-	void Set_GoalSetName(const char* goalSetName); // aiattributes.h:202
-	void Set_ActionSetName(const char* actionSetName); // aiattributes.h:203
-	void Set_TargetActionSetName(const char* actionSetName); // aiattributes.h:204
-	void Set_ActivitySetName(const char* activitySetName); // aiattributes.h:205
+	void Set_GoalSetName(const char* goalSetName) { m_goalSetName = goalSetName; } // aiattributes.h:202
+	void Set_ActionSetName(const char* actionSetName) { m_actionSetName = actionSetName; } // aiattributes.h:203
+	void Set_TargetActionSetName(const char* actionSetName) { m_targetActionSetName = actionSetName; } // aiattributes.h:204
+	void Set_ActivitySetName(const char* activitySetName) { m_activitySetName = activitySetName; } // aiattributes.h:205
 	int Get_AttributeSetID() { return m_nCharacterSetHash; } // aiattributes.h:207
 	float Get_InitialAlpha(); // aiattributes.h:209
 	void Set_InitialAlpha(float);
