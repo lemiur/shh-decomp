@@ -3211,58 +3211,58 @@ void HavokAnimationAPI::THavokSkeletonInst::GetBoneModelSpaceScale(int boneID, T
 
 
 
+void HavokAnimationAPI::THavokSkeletonInst::GetFacialBlendWeights(int numBlendShapes, float* weights) // FUNCTION: SHH 0x10fc5100
+{
+	const hkArray<hkQsTransform>& poses = m_pHKPose->getPoseLocalSpace();
 
 
 
+	int numMappedBlendShapes = m_pSkeletonData->GetNumBlendShapes();
+
+	ASSERT(numMappedBlendShapes == numBlendShapes);
+	s_TempWeights.SetLength(numBlendShapes, 0.0f);
+
+	int weightIndex = 0;
+	int numFacialWeightBones = m_pSkeletonData->GetNumFacialWeightBones();
+	for (int i = 0; i < numFacialWeightBones; ++i)
+	{
+		unsigned short boneId = m_pSkeletonData->GetFacialWeightBoneId(i);
+		const hkVector4& T = poses[boneId].getTranslation();
+		const hkVector4& S = poses[boneId].getScale();
+		float Tx = -T(0);
+		float Sx = static_cast<float>(S(0) - 1.0);
+		float Sy = static_cast<float>(S(1) - 1.0);
+		float Sz = static_cast<float>(S(2) - 1.0);
+
+		hkQuaternion hkQ; hkQ = poses[boneId].getRotation();
+		TVector E; ExtractEulerFunc(kEulerRotationOrder_XYZ, hkQ, E);
+
+		s_TempWeights.At(weightIndex++) = (Tx < 0.0) ? 0.0f : ((Tx > 1.0) ? 1.0f : Tx);
+		s_TempWeights.At(weightIndex++) = (T(1) < 0.0) ? 0.0f : ((T(1) > 1.0) ? 1.0f : T(1));
+		s_TempWeights.At(weightIndex++) = (T(2) < 0.0) ? 0.0f : ((T(2) > 1.0) ? 1.0f : T(2));
+		s_TempWeights.At(weightIndex++) = (E.x < 0.0) ? 0.0f : ((E.x > 1.0) ? 1.0f : E.x);
+		s_TempWeights.At(weightIndex++) = (E.y < 0.0) ? 0.0f : ((E.y > 1.0) ? 1.0f : E.y);
+		s_TempWeights.At(weightIndex++) = (E.z < 0.0) ? 0.0f : ((E.z > 1.0) ? 1.0f : E.z);
 
 
 
+		s_TempWeights.At(weightIndex++) = (Sx < 0.0) ? 0.0f : ((Sx > 1.0) ? 1.0f : Sx);
+		s_TempWeights.At(weightIndex++) = (Sy < 0.0) ? 0.0f : ((Sy > 1.0) ? 1.0f : Sy);
+		s_TempWeights.At(weightIndex++) = (Sz < 0.0) ? 0.0f : ((Sz > 1.0) ? 1.0f : Sz);
+
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// Original quirk: clears numBlendShapes bytes rather than numBlendShapes floats.
+	MemSet(weights, 0, numBlendShapes);
+	for (int i = 0; i < numBlendShapes; ++i)
+	{
+		unsigned short mappedId = m_pSkeletonData->GetBlendShapeId(i);
+		if (mappedId != 0xffff)
+			weights[i] = s_TempWeights.At(mappedId);
+	}
+}
 
 void HavokAnimationAPI::THavokSkeletonInst::GetPSDDriverBoneEulerAngles(const TRndBoneData* boneData, TRndPSDData* psdData) // FUNCTION: SHH 0x10fc59f0
 {
