@@ -980,6 +980,7 @@ public:
 	scripting::TScrSequenceInstanceData* GetSequenceData(short index) const { return &m_seqData[index]; } // scriptcharacter.h:288
 	TIDString Weapon_GetName(int idx);
 	TIDString Weapon_TargetGetName(int target, int idx);
+	short GetOverriddenSeqIndex(scripting::TSequence* seqPtr) const;
 };
 } // namespace scripting
 struct TAISquad;

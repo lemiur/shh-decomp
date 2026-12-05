@@ -22,7 +22,7 @@ struct TTableRep_Homing {
 	short degreesPerSecond; /* +0x002 */
 	short scootDistance; /* +0x004 */
 	short maxScootMove; /* +0x006 */
-	void Clear(); // attacktable.h:97
+	void Clear() { scootDistance = -1; degreesPerSecond = 0; maxScootMove = -1; offset = 0; nTicks = 0; } // attacktable.h:97
 }; // sizeof 0x8
 
 struct TTableRep_MomentumAttack {
@@ -51,8 +51,8 @@ struct TAttackRep_AITrans {
 	unsigned char enemyFacingAngle; /* +0x016 */
 	short facingArcLength; /* +0x018 */
 	TTableRep_Homing homing; /* +0x01A */
-	TAttackRep_AITrans(); // attacktable.h:120
-	void Clear(); // attacktable.h:125
+	TAttackRep_AITrans() { Clear(); } // attacktable.h:120
+	void Clear() { autoGenGroup = 0; targetAngle = 0; arcLength = 0; minRange = 0; minPlayerRange = 0; maxRange = 32767; minVRange = -32; maxVRange = 72; speed = 0; open = 0; safeCheckX = 0; safeCheckZ = 0; enemyFacingAngle = 0; facingArcLength = 0; homing.Clear(); } // attacktable.h:125
 }; // sizeof 0x22
 
 struct TPowerLevelRank {
@@ -132,7 +132,7 @@ struct TAttackInfo {
 	float delaymax; /* +0x0F8 */
 	float probability; /* +0x0FC */
 	TIDString woundDamageType; /* +0x100 */
-	TAttackInfo(); // attacktable.h:180
+	TAttackInfo() { Clear(); } // attacktable.h:180
 	void Clear(); // attacktable.cpp:1578
 }; // sizeof 0x10C
 

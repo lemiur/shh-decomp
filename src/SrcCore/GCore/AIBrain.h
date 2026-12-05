@@ -129,7 +129,7 @@ struct TAIBrain
 	const TVector& Get_TargetPosition() const { return m_vTargetPos; }
 	float Get_DistanceToEnemy() const { return m_fDistanceToEnemy; } float Get_LastAttackTimeMelee() const { return m_fLastAttackTimeMelee; } float Get_LastTimeAttacked() const { return m_fLastTimeAttacked; }
 	bool Get_IsBlocking() const { return m_bIsBlocking; }
-	void Set_IsBlocking(bool bBlocking) { m_bIsBlocking = bBlocking; }
+	void Set_IsBlocking(bool bBlocking) { m_bIsBlocking = bBlocking; } void Set_LastAttackTimeMelee(float fTime) { m_fLastAttackTimeMelee = fTime; }
 	unsigned int Get_FaceObject() const { return m_hFaceObject; }
 	void Set_FaceObject(unsigned int hObject) { m_hFaceObject = hObject; }
 	void Set_FaceType(EAIFaceType eFaceType) { m_eFaceType = eFaceType; }

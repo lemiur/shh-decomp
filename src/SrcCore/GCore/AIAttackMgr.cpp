@@ -11,12 +11,12 @@
 
 TArray<int> TAIAttackMgr::TDecisionGroup::s_dApproach;
 TArray<int> TAIAttackMgr::TDecisionGroup::s_dRetreat;
-
-
-
-
-
-
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "GObjects/CharacterInventory.h"
+#include "GObjects/AttackTable.h"
+#include "AITools.h"
+#include "GObjects/CharScriptImplement.h"
 
 
 
@@ -226,47 +226,47 @@ void TAIAttackMgr::FailBlock() // FUNCTION: SHH 0x105e66b0
 
 
 
+void TAIAttackMgr::InformTransAccepted(const TAITrans& trans) // FUNCTION: SHH 0x105e6940
+{
+
+	TAITools::HandleAIInCombat(m_pAI);
+
+
+
+	TAttackInfo attackInfo;
+	if (!GetInfo(trans.pSequence, attackInfo))
+		return;
+
+	m_pSelectedAttack = trans.pSequence;
 
 
 
 
+	CancelPlannedAttack();
+
+
+	if (m_pAI->m_pCharacter->m_script->m_scriptData->pState->IsCategory(trans.pSequence, _sqcat_counter))
+	{
+		m_pAI->ClearCounterStatus();
+	}
+
+	m_pAI->GetBrain()->Set_LastAttackTimeMelee(TAITools::GetElapsedTime());
 
 
 
 
+	if (attackInfo.flags & 0x800) // the attack table's "Helpless" flag
+	{
+		m_bCanAttackHelpless = false;
+	}
+	else if (!(attackInfo.flags & 0x4)) // the attack table's "Taunt" flag
+	{
+		m_bCanAttackHelpless = true;
+	}
 
+	m_bDoingHelplessAttack = (attackInfo.flags & 0x800) > 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -932,31 +932,31 @@ void TAIAttackMgr::ResetAutoBlockVars() // FUNCTION: SHH 0x105e8ed0
 
 
 
+bool TAIAttackMgr::PrepareWeapon(const TString& weaponName) // FUNCTION: SHH 0x105e9490
+{
+
+
+	if (weaponName == "")
+		return false;
+
+
+	TString scriptName("I%s", weaponName);
+
+	IPickup* pWeapon = m_pAI->m_pCharacter->Inventory()->Find(scriptName, 0);
+
+	if (!pWeapon)
+		return false;
 
 
 
 
 
 
+	m_pAI->m_pCharacter->Inventory()->Equip(pWeapon, false, false);
 
+	return true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 bool TAIAttackMgr::IsMySequence(unsigned int seq) // FUNCTION: SHH 0x105e95a0 // Compare the inlined category test.
 {
@@ -994,15 +994,31 @@ bool TAIAttackMgr::IsEnemySequence(unsigned int seq, unsigned int seq2, unsigned
 	return pEnemy ? pEnemy->pState->IsCurCategory(seq, seq2, seq3) : 0;
 }
 
+scripting::TSequence* TAIAttackMgr::GetAttackSequence(short index, short& outIndex) // FUNCTION: SHH 0x105e97c0
+{
 
 
+	scripting::TSequence* pSequence = scripting::TSequenceTable::GetSequence(index);
 
 
 
 
+	short overrideIndex = m_pAI->m_pCharacter->m_script->GetOverriddenSeqIndex(pSequence);
+	outIndex = index;
 
+	if (overrideIndex != -1)
+	{
 
+		outIndex = overrideIndex;
+		pSequence = scripting::TSequenceTable::GetSequence(overrideIndex);
+	}
 
+	if (m_pAI->m_pCharacter->pState->IsCategory(pSequence, _sqcat_attack))
+	{
+		return pSequence;
+	}
+	return 0;
+}
 
 
 
@@ -1021,11 +1037,16 @@ bool TAIAttackMgr::IsEnemySequence(unsigned int seq, unsigned int seq2, unsigned
 
 
 
+float TAIAttackMgr::GetBiasAdjustments(scripting::TSequence* pAttack) // FUNCTION: SHH 0x105e9b50
+{
 
 
 
 
 
+	float fBiasAdjustment = 1.0f;
+	TAttackInfo attackInfo;
+	GetInfo(pAttack, attackInfo);
 
 
 
@@ -1033,7 +1054,11 @@ bool TAIAttackMgr::IsEnemySequence(unsigned int seq, unsigned int seq2, unsigned
 
 
 
+	if ((attackInfo.flags & 0x20) && GetCurrentEnemy() && GetCurrentEnemy()->Health_Critical()) // the attack table's "Kill" flag
+	{
 
+		fBiasAdjustment *= m_pAI->GetAttributes()->Get_BiasBoost_Kill();
+	}
 
 
 
@@ -1048,33 +1073,8 @@ bool TAIAttackMgr::IsEnemySequence(unsigned int seq, unsigned int seq2, unsigned
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return fBiasAdjustment;
+}
 bool TAIAttackMgr::IsEnemyDown() // FUNCTION: SHH 0x105e9ca0
 {
 	return m_pAI->IsEnemyDown();
@@ -1174,6 +1174,28 @@ void TAIAttackMgr::ClearAttack() // FUNCTION: SHH 0x105e9fa0
 	}
 }
 
+bool TAIAttackMgr::DoGrabs(bool bLog) // FUNCTION: SHH 0x105e9fd0 // MATCH-PENDING: R17, retail tests a constant-false condition after GetCurrentEnemy and the original condition is not recoverable
+{
+
+
+	if (IsFullyCommitted())
+	{
+		if (bLog && IStandard->base.pIF->pDynamicParams->logTransInfo)
+		{
+			Log("AI is allowed to grab because it is in a committed sequence and will never block branching grabs.");
+		}
+		return true;
+	}
+
+
+
+
+
+	ICharacter* pEnemy = GetCurrentEnemy();
+	if (false)
+	{
+		return false;
+	}
 
 
 
@@ -1182,31 +1204,9 @@ void TAIAttackMgr::ClearAttack() // FUNCTION: SHH 0x105e9fa0
 
 
 
+	return true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1530,58 +1530,58 @@ bool TAIAttackMgr::IsBlocking() // FUNCTION: SHH 0x105ea7b0
 
 
 
+bool TAIAttackMgr::SelectBlock() // FUNCTION: SHH 0x105eb3c0
+{
+	ICharacter* pEnemy = GetCurrentEnemy();
+
+
+
+	bool bEnemyAttacking = IsEnemySequence(_sqcat_attack) && !IsEnemySequence(_sqcat_dodge);
+	if (!bEnemyAttacking)
+		m_bEnemyWasAttacking = false;
+
+	if (!CanSelectBlock())
+		return false;
+
+
+	if (!m_bEnemyWasAttacking && bEnemyAttacking)
+	{
+		m_bEnemyWasAttacking = true;
+
+
+		if (m_pAI->IsOverriddenSequence(pEnemy->pState->GetCurrentSequence()->GetName(), 0))
+		{
+			FailBlock();
+			return false;
+		}
+
+		if (m_pAI->GetAttributes()->Get_BlockProbability() > TGO::Rand(1.0f))
+		{
+		}
+		else
+		{
+			return false;
+		}
+	}
+	else
+	{
+
+
+
+
+		return false;
+	}
 
 
 
 
 
+	m_bPlanningBlock = true;
+	m_pAI->GetBrain()->Set_IsBlocking(false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_fBlockChargeTime = 0.0f;
+	return true;
+}
 
 
 
