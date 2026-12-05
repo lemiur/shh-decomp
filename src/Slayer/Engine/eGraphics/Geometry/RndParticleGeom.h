@@ -56,7 +56,7 @@ public:
 	TResource<TRndTexture>& GetNormalMap();
 	void SetDensityMap(TResource<TRndTexture>& pTex);
 	TResource<TRndTexture>& GetDensityMap();
-	void SetBrightness(const float brightness);
+	void SetBrightness(const float brightness) { m_brightness = brightness; }
 	float GetBrightness();
 	void SetRefractionScale(const float scale);
 	float GetRefractionScale();

@@ -14,7 +14,7 @@ enum eIMMBankType
 	IMMBANKTYPE_INDEX = 1,
 	IMMBANKTYPE_MAX = 2
 };
-
+#include "../material/RndMaterial_IMM.h"
 enum
 {
 	RND_IMM_NUM_BUFFER_SETS = 1,
@@ -1327,29 +1327,28 @@ TRndImmMaterialBatch::TRndImmMaterialBatch(unsigned int numMaterials) // STUB: S
 }
 
 
-TRndImmMaterialBatch::~TRndImmMaterialBatch() // STUB: SHH 0x11047a00 // Material-batch destruction still needs the allocation teardown loop.
+TRndImmMaterialBatch::~TRndImmMaterialBatch() // STUB: SHH 0x11047a00 // 343/343B: all instructions match; retail frame is 4 bytes larger (0x50 vs 0x4c).
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0; i < m_numMaterials; ++i)
+	{
+		TResource<TRndMaterial_IMM>& material = m_pMaterials[i];
+		for (int j = 0; j < material->m_numTextures; ++j)
+		{
+			TResource_Base* pResBase = material->m_pTextures[j].m_pResBase;
+			if (pResBase && (pResBase->m_flags & 0x8000))
+			{
+				material->m_pTextures[j].Free(true);
+			}
+		}
+		if (!Mem_DataIsInGlobalHeap(m_pMaterials[i].GetPtr()))
+		{
+			m_pMaterials[i].Free(false);
+		}
+	}
+	delete[] m_pImmMaterials;
+	delete[] m_pMaterials;
+	m_pImmMaterials = 0;
+	m_pMaterials = 0;
 
 
 
@@ -1443,9 +1442,9 @@ TRndImm::TRndImmHelperData TRndImm::s_helperData[RND_IMM_NUM_BUFFER_SETS];
 
 // Out-of-line instances owned by this object.
 // STUB: SHH 0x11048e30 ?SetColor@TRndImmStreamAPI@@QAEXIIII@Z // The packed-color overload needs the TColor overload in the shared stream declaration.
-// STUB: SHH 0x11048e80 ??C?$TResource@UTRndMaterial_IMM@@@@QAEPAUTRndMaterial_IMM@@XZ // This material handle instance is emitted by the unrecovered material pool paths.
+// FUNCTION: SHH 0x11048e80 ??C?$TResource@UTRndMaterial_IMM@@@@QAEPAUTRndMaterial_IMM@@XZ
 // STUB: SHH 0x11048fe0 ?Allocate@?$TResource@UTRndMaterial_IMM@@@@QAE_NW4RESOURCETYPE@@@Z // This material handle instance is emitted by the unrecovered material pool paths.
-// STUB: SHH 0x110491c0 ?Free@?$TResource@UTRndMaterial_IMM@@@@QAE_N_N@Z // This material handle instance is emitted by the unrecovered material pool paths.
+// FUNCTION: SHH 0x110491c0 ?Free@?$TResource@UTRndMaterial_IMM@@@@QAE_N_N@Z
 
 TRndImmHandleCoordinator::TRndImmHandleCoordinator() // FUNCTION: SHH 0x11049460
 {
