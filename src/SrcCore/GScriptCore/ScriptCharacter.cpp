@@ -19,9 +19,9 @@ struct GSound;
 scripting::TScriptCharacterDef* scripting::TScriptCharacterDef::m_scriptDefList;
 #include "ICharacter.h"
 #include "StdTimer.h"
-
-
-
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "../GCore/GObjects/AI.h"
 
 
 void DeleteSequenceStyles(const char* pName) { // FUNCTION: SHH 0x111988c0
@@ -186,30 +186,30 @@ scripting::TScriptCharacter::~TScriptCharacter() // FUNCTION: SHH 0x11198f80
 
 
 
+void scripting::TScriptCharacter::Setup(ICharacter* owner) // FUNCTION: SHH 0x11199170
+{
 
 
+	m_owner = owner;
+	SetupClassInfo();
+
+	if (!m_classInfoInitialized)
+	{
+		m_classInfo->m_refCount++;
+		m_classInfoInitialized = true;
+	}
+	InitLocals();
+	InitCollision();
+	InitStickyCapsules();
+	PreCacheAnimations();
 
 
+	m_classifications.Add(m_classInfo->m_charType1 ? m_classInfo->m_charType1 : "<Unassigned>");
+	m_classifications.Add(m_classInfo->m_charType2 ? m_classInfo->m_charType2 : "<Unassigned>");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < m_classInfo->m_categories.Length(); i++)
+		m_classifications.Add(m_classInfo->m_categories[i]);
+}
 
 void scripting::TScriptCharacter::InitStates() // FUNCTION: SHH 0x11199340
 {
@@ -288,32 +288,32 @@ void scripting::TScriptCharacter::InitSequencePoseBlendViewMappers() // FUNCTION
 
 	ExecuteTransition(m_defaultSequence, 0, 0, 0, 6, 0.0f, false, false);
 }
+void scripting::TScriptCharacter::PreCacheAnimations() // FUNCTION: SHH 0x11199690
+{
+	TArray<scripting::TSequence *> mySequences;
+	GatherMySequences(mySequences);
+
+	TArray<TString> animNames;
+	TArray<TResource<HavokAnimationAPI::THavokAnimData> > handles;
+	for (int i = 0; i < mySequences.Length(); i++)
+	{
+		const char* animName = mySequences[i]->GetAnimName();
+		scripting::TStyle::GenerateNames(animName, animNames);
+	}
+	for (int i = 0; i < animNames.Length(); i++)
+		IStandard->base.pIF->pRes->PreCache(animNames[i], RESOURCETYPE_SKELETON_ANIM, 0);
+
+	for (int i = 0; i < m_classInfo->m_extraAnims.Length(); i++)
+	{
+		IStandard->base.pIF->pRes->PreCache(m_classInfo->m_extraAnims[i], RESOURCETYPE_SKELETON_ANIM, 0);
+	}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 void scripting::TScriptCharacter::Cleanup() // STUB: SHH 0x111998e0 // Retail spills the sequence-data pointer before freeing it.
 {
 	m_classifications.Reset();
@@ -482,24 +482,24 @@ const scripting::TCollisionDef* scripting::TScriptCharacter::FindCollisionDef(co
 
 
 
+int scripting::TScriptCharacter::DefineStickyCapsule(const char* name, float radius, float offset_x, float offset_y, float offset_z, float minTimeToLock, float maxTimeToLock, float minLockDist, float maxLockDist, bool precisionOnly) // FUNCTION: SHH 0x1119a900
+{
+	TStickyCapsule stickyToAdd;
+	if (!FindCollisionDef(TIDStringLiteral(name)))
+	{
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERT(FALSE);
+	}
+	stickyToAdd.m_name = TIDStringLiteral(name);
+	stickyToAdd.radius = radius;
+	stickyToAdd.offset = TVector(offset_x, offset_y, offset_z);
+	stickyToAdd.minTime = minTimeToLock; stickyToAdd.maxTime = maxTimeToLock;
+	stickyToAdd.minDist = minLockDist; stickyToAdd.maxDist = maxLockDist; stickyToAdd.precisionOnly = precisionOnly;
+	return m_stickyCaps.Add(stickyToAdd);
+}
 
 
 const scripting::TStickyCapsule* scripting::TScriptCharacter::FindStickyCapDef(const TIDString& name) const // FUNCTION: SHH 0x1119ab10
@@ -517,24 +517,24 @@ scripting::TStickyCapsule* scripting::TScriptCharacter::GetStickyCapDef(const TI
 			return &m_stickyCaps.At(i);
 	return 0;
 }
+void scripting::TScriptCharacter::DefineStickyHierarchy(const char* name, unsigned int direction, int targetIndex) // FUNCTION: SHH 0x1119ac10
+{
+
+	TStickyCapsule* pCapDef = GetStickyCapDef(TIDStringLiteral(name));
+
+	if (!pCapDef)
+	{
 
 
 
 
+		ASSERT(FALSE);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TStickyCapHierDef hierDef;
+	hierDef.capIndex = targetIndex; hierDef.direction = direction;
+	pCapDef->m_capHierarchy.Add(hierDef);
+}
 
 int scripting::TStickyCapsule::GetNextCapsule(unsigned int direction) const // FUNCTION: SHH 0x1119acd0
 {
@@ -885,6 +885,21 @@ short scripting::TScriptCharacter::GetSeqIndex(scripting::TSequence* seqPtr) con
 
 
 
+short scripting::TScriptCharacter::GetOverriddenSeqIndex(scripting::TSequence* seqPtr) const // FUNCTION: SHH 0x1119be30
+{
+
+	if (!seqPtr)
+		return -1;
+
+	TSequence* mySeq = m_mySequences.At(seqPtr->GetSeqIndex()).GetSequence();
+
+	if (mySeq == seqPtr || !mySeq)
+		return -1;
+
+
+
+
+	ASSERTMSG(mySeq, TString("Character %s Script %s: Sequence override for %s has not been loaded, possibly a script bind issue. Tell a scripter.", m_owner->m_instanceName.ToCharPtr(), GetScriptName(), seqPtr->GetName()));
 
 
 
@@ -902,23 +917,8 @@ short scripting::TScriptCharacter::GetSeqIndex(scripting::TSequence* seqPtr) con
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return mySeq->GetSeqIndex();
+}
 short scripting::TScriptCharacter::GetDefaultSeqIndex(scripting::TSequence* seqPtr) const // FUNCTION: SHH 0x1119bfa0
 {
 
@@ -1005,46 +1005,46 @@ int scripting::TScriptCharacter::FindSequenceIndex(const char* seqName) const //
 	return -1;
 }
 
-// FUNCTION: SHH 0x1119e3b0 ??0?$TArray@UTScrWatch@@@@QAE@XZ
-template TArray<TScrWatch>::TArray();
-// FUNCTION: SHH 0x1119e430 ??1?$TArray@UTScrWatch@@@@UAE@XZ
-template TArray<TScrWatch>::~TArray();
-// FUNCTION: SHH 0x1119e540 ?OnHeapSwitch@?$TArray@UTScrWatch@@@@UAEXXZ
-template void TArray<TScrWatch>::OnHeapSwitch();
-// FUNCTION: SHH 0x1119e580 ?OnHeapReset@?$TArray@UTScrWatch@@@@UAEXXZ
-template void TArray<TScrWatch>::OnHeapReset();
-// FUNCTION: SHH 0x1119e660 ??0?$TArray@UTStickyCapHierDef@scripting@@@@QAE@XZ
-template TArray<scripting::TStickyCapHierDef>::TArray();
-// FUNCTION: SHH 0x1119e6e0 ??1?$TArray@UTStickyCapHierDef@scripting@@@@UAE@XZ
-template TArray<scripting::TStickyCapHierDef>::~TArray();
-// FUNCTION: SHH 0x1119e7f0 ?OnHeapSwitch@?$TArray@UTStickyCapHierDef@scripting@@@@UAEXXZ
-template void TArray<scripting::TStickyCapHierDef>::OnHeapSwitch();
-// FUNCTION: SHH 0x1119e830 ?OnHeapReset@?$TArray@UTStickyCapHierDef@scripting@@@@UAEXXZ
-template void TArray<scripting::TStickyCapHierDef>::OnHeapReset();
-// FUNCTION: SHH 0x1119e910 ?Add@?$TArray@UTStickyCapHierDef@scripting@@@@QAEHABUTStickyCapHierDef@scripting@@@Z
-template int TArray<scripting::TStickyCapHierDef>::Add(scripting::TStickyCapHierDef const&);
-// FUNCTION: SHH 0x1119ea70 ??0?$TArray@UTSequenceMapping@scripting@@@@QAE@XZ
-template TArray<scripting::TSequenceMapping>::TArray();
-// FUNCTION: SHH 0x1119eaf0 ??1?$TArray@UTSequenceMapping@scripting@@@@UAE@XZ
-template TArray<scripting::TSequenceMapping>::~TArray();
-// FUNCTION: SHH 0x1119ebf0 ?Reset@?$TArray@UTSequenceMapping@scripting@@@@QAEXXZ
-template void TArray<scripting::TSequenceMapping>::Reset();
-// FUNCTION: SHH 0x1119ecb0 ?OnHeapSwitch@?$TArray@UTSequenceMapping@scripting@@@@UAEXXZ
-template void TArray<scripting::TSequenceMapping>::OnHeapSwitch();
-// FUNCTION: SHH 0x1119ecf0 ?OnHeapReset@?$TArray@UTSequenceMapping@scripting@@@@UAEXXZ
-template void TArray<scripting::TSequenceMapping>::OnHeapReset();
-// FUNCTION: SHH 0x1119edc0 ?SetLength@?$TArray@UTSequenceMapping@scripting@@@@QAEXHABUTSequenceMapping@scripting@@@Z
-template void TArray<scripting::TSequenceMapping>::SetLength(int, scripting::TSequenceMapping const&);
-// FUNCTION: SHH 0x1119eef0 ??0?$TArray@PAUTStyle@scripting@@@@QAE@XZ
-template TArray<scripting::TStyle*>::TArray();
-// FUNCTION: SHH 0x1119ef70 ??1?$TArray@PAUTStyle@scripting@@@@UAE@XZ
-template TArray<scripting::TStyle*>::~TArray();
-// FUNCTION: SHH 0x1119f060 ?Reset@?$TArray@PAUTStyle@scripting@@@@QAEXXZ
-template void TArray<scripting::TStyle*>::Reset();
-// FUNCTION: SHH 0x1119f110 ?OnHeapSwitch@?$TArray@PAUTStyle@scripting@@@@UAEXXZ
-template void TArray<scripting::TStyle*>::OnHeapSwitch();
-// FUNCTION: SHH 0x1119f150 ?OnHeapReset@?$TArray@PAUTStyle@scripting@@@@UAEXXZ
-template void TArray<scripting::TStyle*>::OnHeapReset();
+
+
+
+
+
+
+
+
+
+
+
+
+
+TResource<HavokAnimationAPI::THavokAnimData> scripting::TScriptCharacter::FindAnimationByName(const char* name) const // FUNCTION: SHH 0x1119c440
+{
+
+	for (int i = 0; i < m_mySequences.Length(); i++)
+		if (m_mySequences[i].IsValid() && StrICmp(m_mySequences[i].GetSequence()->GetAnimName(), name) == 0)
+			return m_mySequences[i].GetSequence()->GetAnim();
+
+	for (int i = 0; i < m_secondaryAnims.Length(); i++)
+		if (StrICmp(m_secondaryAnims[i].m_name, name) == 0)
+			return m_secondaryAnims[i].m_anim;
+
+	return TResource<HavokAnimationAPI::THavokAnimData>();
+}
+
+void scripting::TScriptCharacter::NameAIState(EAIState eState, TIDString name) // FUNCTION: SHH 0x1119c5a0
+{
+
+
+
+	ASSERT(m_owner && m_owner->GetAI());
+	m_owner->GetAI()->NameState(eState, name);
+}
+
+
+
+
+
 // FUNCTION: SHH 0x1119f210 ?SetLength@?$TArray@PAUTStyle@scripting@@@@QAEXHABQAUTStyle@scripting@@@Z
 template void TArray<scripting::TStyle*>::SetLength(int, scripting::TStyle* const&);
 // FUNCTION: SHH 0x1119f310 ??0?$TArray@PAUTScriptState@scripting@@@@QAE@XZ
@@ -1249,7 +1249,7 @@ template void TArray<scripting::TStickyCapsule>::SetAllocLength(int);
 // FUNCTION: SHH 0x111a0a70 ??_G?$TArray@UTAnimRef@TStyle@scripting@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x111a0ab0 ??_E?$TArray@UTStyle@scripting@@@@UAEPAXI@Z
 
-// STUB: SHH 0x111a1e20 ?At@?$TArray@UTSecondaryAnim@TScriptCharacter@scripting@@@@QBEABUTSecondaryAnim@TScriptCharacter@scripting@@H@Z // Its original caller must emit the private TSecondaryAnim return type.
+// FUNCTION: SHH 0x111a1e20 ?At@?$TArray@UTSecondaryAnim@TScriptCharacter@scripting@@@@QBEABUTSecondaryAnim@TScriptCharacter@scripting@@H@Z
 
 // FUNCTION: SHH 0x111a33d0 ?Allocate@?$TArray@UTSecondaryAnim@TScriptCharacter@scripting@@@@CAPAUTSecondaryAnim@TScriptCharacter@scripting@@H@Z // Its original caller must emit the private TSecondaryAnim return type.
 
@@ -1310,3 +1310,43 @@ scripting::TSequence* scripting::TScriptCharacter::FindSequence(const TIDString&
 
 // FUNCTION: SHH 0x111a0440 ??0?$TArray@PAUTAttackTable@@@@QAE@H@Z
 template TArray<TAttackTable*>::TArray(int);
+// FUNCTION: SHH 0x1119e3b0 ??0?$TArray@UTScrWatch@@@@QAE@XZ
+template TArray<TScrWatch>::TArray();
+// FUNCTION: SHH 0x1119e430 ??1?$TArray@UTScrWatch@@@@UAE@XZ
+template TArray<TScrWatch>::~TArray();
+// FUNCTION: SHH 0x1119e540 ?OnHeapSwitch@?$TArray@UTScrWatch@@@@UAEXXZ
+template void TArray<TScrWatch>::OnHeapSwitch();
+// FUNCTION: SHH 0x1119e580 ?OnHeapReset@?$TArray@UTScrWatch@@@@UAEXXZ
+template void TArray<TScrWatch>::OnHeapReset();
+// FUNCTION: SHH 0x1119e660 ??0?$TArray@UTStickyCapHierDef@scripting@@@@QAE@XZ
+template TArray<scripting::TStickyCapHierDef>::TArray();
+// FUNCTION: SHH 0x1119e6e0 ??1?$TArray@UTStickyCapHierDef@scripting@@@@UAE@XZ
+template TArray<scripting::TStickyCapHierDef>::~TArray();
+// FUNCTION: SHH 0x1119e7f0 ?OnHeapSwitch@?$TArray@UTStickyCapHierDef@scripting@@@@UAEXXZ
+template void TArray<scripting::TStickyCapHierDef>::OnHeapSwitch();
+// FUNCTION: SHH 0x1119e830 ?OnHeapReset@?$TArray@UTStickyCapHierDef@scripting@@@@UAEXXZ
+template void TArray<scripting::TStickyCapHierDef>::OnHeapReset();
+// FUNCTION: SHH 0x1119e910 ?Add@?$TArray@UTStickyCapHierDef@scripting@@@@QAEHABUTStickyCapHierDef@scripting@@@Z
+template int TArray<scripting::TStickyCapHierDef>::Add(scripting::TStickyCapHierDef const&);
+// FUNCTION: SHH 0x1119ea70 ??0?$TArray@UTSequenceMapping@scripting@@@@QAE@XZ
+template TArray<scripting::TSequenceMapping>::TArray();
+// FUNCTION: SHH 0x1119eaf0 ??1?$TArray@UTSequenceMapping@scripting@@@@UAE@XZ
+template TArray<scripting::TSequenceMapping>::~TArray();
+// FUNCTION: SHH 0x1119ebf0 ?Reset@?$TArray@UTSequenceMapping@scripting@@@@QAEXXZ
+template void TArray<scripting::TSequenceMapping>::Reset();
+// FUNCTION: SHH 0x1119ecb0 ?OnHeapSwitch@?$TArray@UTSequenceMapping@scripting@@@@UAEXXZ
+template void TArray<scripting::TSequenceMapping>::OnHeapSwitch();
+// FUNCTION: SHH 0x1119ecf0 ?OnHeapReset@?$TArray@UTSequenceMapping@scripting@@@@UAEXXZ
+template void TArray<scripting::TSequenceMapping>::OnHeapReset();
+// FUNCTION: SHH 0x1119edc0 ?SetLength@?$TArray@UTSequenceMapping@scripting@@@@QAEXHABUTSequenceMapping@scripting@@@Z
+template void TArray<scripting::TSequenceMapping>::SetLength(int, scripting::TSequenceMapping const&);
+// FUNCTION: SHH 0x1119eef0 ??0?$TArray@PAUTStyle@scripting@@@@QAE@XZ
+template TArray<scripting::TStyle*>::TArray();
+// FUNCTION: SHH 0x1119ef70 ??1?$TArray@PAUTStyle@scripting@@@@UAE@XZ
+template TArray<scripting::TStyle*>::~TArray();
+// FUNCTION: SHH 0x1119f060 ?Reset@?$TArray@PAUTStyle@scripting@@@@QAEXXZ
+template void TArray<scripting::TStyle*>::Reset();
+// FUNCTION: SHH 0x1119f110 ?OnHeapSwitch@?$TArray@PAUTStyle@scripting@@@@UAEXXZ
+template void TArray<scripting::TStyle*>::OnHeapSwitch();
+// FUNCTION: SHH 0x1119f150 ?OnHeapReset@?$TArray@PAUTStyle@scripting@@@@UAEXXZ
+template void TArray<scripting::TStyle*>::OnHeapReset();
