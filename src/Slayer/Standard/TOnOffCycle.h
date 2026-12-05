@@ -15,8 +15,8 @@ struct TOnOffCycle
 	void SetOn();
 	void SetOff();
 	ECYCLE_STATE Tick(float fElapsed);
-	float CurrentRatio() const;
-	float RampRatio() const;
+	float CurrentRatio() const { return m_fCurrentRatio; }
+	float RampRatio() const { return m_fRampRatio; }
 	TOnOffCycle& operator=(const TOnOffCycle& src);
 
 private:

@@ -1,10 +1,10 @@
 #include "SHV_WpnComSHVWear.h"
-
-
-
-
-
-
+#include "TXMLPropertyFormatter.hpp"
+#include "ICharacter.h"
+#include "../../SrcCore/GMesh/GMMesh.h"
+#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "StdAssert.h"
+#include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
 
 
 
@@ -18,64 +18,64 @@ TWeaponComponentSHVWear::TWeaponComponentSHVWear() : m_attachBone(""), m_pAttach
 {
 }
 
-bool TWeaponComponentSHVWear::BeginAction(const int actionToFulfill, void* actionData) // STUB: SHH 0x10ee8120
+bool TWeaponComponentSHVWear::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10ee8120
 {
-	// Pending the equip action's attachment and visibility changes.
-	return false;
+
+	if (actionToFulfill == WEAPON_ACTION_EQUIP)
+	{
+
+		if (GetOwner()->m_currentState != WEAPONSTATE_READY && GetOwner()->m_currentState != WEAPONSTATE_EXIST)
+		{
+			Log("Weapon was busy");
+			return false;
+		}
+
+		SetInUse(true);
+		GetOwner()->ChangeState(WEAPONSTATE_READY);
+
+		ASSERTMSG(GetOwner()->Owner(), "Can't detect owner.");
+
+		GetOwner()->Attach(m_attachBone, m_attachBone);
 
 
+		UpdateHeldPosition();
+	}
+	else if (actionToFulfill == WEAPON_ACTION_UPDATEHOLD)
+	{
+		if (actionData)
+		{
+			TMatrix4* heldMat = static_cast<TMatrix4*>(actionData);
 
+			if (heldMat)
+			{
+				*heldMat = UpdateHeldPosition();
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
-bool TWeaponComponentSHVWear::EndAction(const int actionToFinish) // STUB: SHH 0x10ee83b0
+bool TWeaponComponentSHVWear::EndAction(const int actionToFinish) // FUNCTION: SHH 0x10ee83b0
 {
-	// Pending the attachment cleanup at the end of equip.
-	return false;
 
+	if (actionToFinish == WEAPON_ACTION_EQUIP)
+	{
+		if (GetInUse())
+		{
+			SetInUse(false);
+		}
+		return true;
+	}
+	else if (actionToFinish == WEAPON_ACTION_PICKUP)
+	{
+		if (GetInUse())
+		{
+			SetInUse(false);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 
@@ -102,43 +102,44 @@ void TWeaponComponentSHVWear::Tick(const TGTickParams& params) // FUNCTION: SHH 
 
 }
 
-TMatrix4 TWeaponComponentSHVWear::UpdateHeldPosition() // STUB: SHH 0x10ee8490
+TMatrix4 TWeaponComponentSHVWear::UpdateHeldPosition() // FUNCTION: SHH 0x10ee8490
 {
-	// Pending the worn weapon's bone transform and fallback position.
-	return TMatrix4();
+	TMatrix4 tmReturn = GetOwner()->Mtx_GetWorld();
+	IObject* pOwner = GetOwner()->Owner();
+
+	if (!pOwner)
+	{
+		GetOwner()->BeDropped();
+	}
+
+	ASSERTMSG(!m_attachBone.IsEmpty(), "Attachment bone not set!");
+
+	ICharacter* pCharacter = GetOwner()->CharacterOwner();
+
+	if (pCharacter)
+	{
 
 
+		int boneIndex = TAnimationAPI::Skel_GetBoneIndex(pCharacter->m_pMesh->GetSkelInst(), m_attachBone);
 
+		if (boneIndex != -1)
+		{
+			TMatrix4 attachmentWorld;
+			attachmentWorld = TAnimationAPI::Skel_GetWorldMatrices(pCharacter->m_pMesh->GetSkelInst())[boneIndex];
+			attachmentWorld.Normalize();
+			GetOwner()->Mtx_SetWorld(attachmentWorld, true);
 
+			return attachmentWorld;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return tmReturn;
 }
 
 
-void TWeaponComponentSHVWear::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10ee8710
+void TWeaponComponentSHVWear::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ee8710
 {
-	// Pending the XML fields for the worn weapon's bone.
+	f.XML_Attr("Bone", m_attachBone);
 }
 
 // Compiler-generated in this object:

@@ -55,4 +55,9 @@ private:
 	void TickFade(float elapsed);
 };
 
+struct TWpnComMsgSetHighlightScale
+{
+	float fScale;
+};
+
 #endif
