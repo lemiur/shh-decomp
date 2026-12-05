@@ -812,66 +812,66 @@ void IWoundManager::TWoundXML::TDamage::XML_Serialize(TXMLPropertyFormatter& f) 
 	f.XML_ElementList("Damage", m_dDamage, INT_MAX);
 }
 
-// STUB: SHH 0x102c20f0 ?PreCache@TDamage@TWoundXML@IWoundManager@@QAEXXZ // The retail body remains to reconstruct.
+void IWoundManager::TWoundXML::TDamage::PreCache() // FUNCTION: SHH 0x102c20f0
+{
+	for (unsigned int i = 0, max = m_dChunkInstance.Length(); i < max; i++)
+	{
+		if (!m_dChunkInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TChunk* pChunk = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindChunk(m_dChunkInstance[i]);
+			if (pChunk)
+				pChunk->PreCache();
+		}
+	}
 
 
+	for (unsigned int i = 0, max = m_dSpawnGroupInstance.Length(); i < max; i++)
+	{
+		if (!m_dSpawnGroupInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TSpawnGroup* pSpawnGroup = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindSpawnGroup(m_dSpawnGroupInstance[i]);
+			if (pSpawnGroup)
+				pSpawnGroup->PreCache();
+		}
+	}
 
 
+	for (unsigned int i = 0, max = m_dFXInstance.Length(); i < max; i++)
+	{
+		if (!m_dFXInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TFX* pFX = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindFX(m_dFXInstance[i]);
+			if (pFX)
+				pFX->PreCache();
+		}
+	}
 
 
+	for (unsigned int i = 0, max = m_dBillboardInstance.Length(); i < max; i++)
+	{
+		if (!m_dBillboardInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TBillboard* pBillboard = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindBillboard(m_dBillboardInstance[i]);
+			if (pBillboard)
+				pBillboard->PreCache();
+		}
+	}
 
 
+	for (unsigned int i = 0, max = m_dCharacterDecalInstance.Length(); i < max; i++)
+	{
+		if (!m_dCharacterDecalInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TCharacterDecal* pCharacterDecal = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindCharacterDecal(m_dCharacterDecalInstance[i]);
+			if (pCharacterDecal)
+				pCharacterDecal->PreCache();
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0, max = m_dDamage.Length(); i < max; i++)
+		m_dDamage[i].PreCache();
+}
 
 
 // STUB: SHH 0x102c2590 ?Init@TDamage@TWoundXML@IWoundManager@@QAE_NXZ // The retail body remains to reconstruct.
