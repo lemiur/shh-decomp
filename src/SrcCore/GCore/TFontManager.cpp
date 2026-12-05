@@ -502,79 +502,79 @@ void TFontManager::AddFont(TFont* pFont) // FUNCTION: SHH 0x107e3df0 // Verify t
 		m_dFontList.Add(pFont);
 	}
 }
-void TFontManager::RemoveFont(TFont* pFont) // STUB: SHH 0x107e3ee0
+void TFontManager::RemoveFont(TFont* pFont) // FUNCTION: SHH 0x107e3ee0
 {
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-}
-
-void TFontManager::LoadFont(const char* fontName) // STUB: SHH 0x107e40a0
-{
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-}
-
-void TFontManager::UnloadFont(TIDString) // STUB: SHH 0x107e4270
-{
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-}
-
-
-TFont* TFontManager::GetFontByName(TIDString fontName) const // STUB: SHH 0x107e43e0 // The name comparison and search-string lifetimes still produce a smaller frame.
-{
-	const int nFonts = m_dFontList.Length();
-	TString searchName; // NOTE: The original constructs a string before the search.
-	for (int i = 0; i < nFonts; ++i)
+	if (!pFont)
 	{
-		const TIDString searchName = m_dFontList.At(i)->GetFontName();
-
-		if (searchName == fontName)
-		{
-			return m_dFontList.At(i);
-		}
+		Warning(WARNING_Design, TString("Font does not exist"));
+		return;
 	}
+
+	if (!m_dFontList.Contains(pFont))
+	{
+		Warning(WARNING_Design, TString("Font not in font list."));
+		return;
+	}
+
+	pFont->DecrementLoadCount();
+
+	if (pFont->GetLoadCount() <= 0)
+		m_dFontList.Remove(m_dFontList.Idx(pFont));
+}
+
+void TFontManager::LoadFont(const char* fontName) // FUNCTION: SHH 0x107e40a0
+{
+	TFont* pFont = GetFontByName(TIDString(fontName));
+
+	if (pFont)
+	{
+		pFont->IncrementLoadCount();
+		return;
+	}
+
+	pFont = new TFont(fontName);
+
+	if (!pFont)
+	{
+		Warning(WARNING_Design, TString("Font does not exist"));
+	}
+	else
+
+		AddFont(pFont);
+}
+
+void TFontManager::UnloadFont(TIDString fontName) // FUNCTION: SHH 0x107e4270
+{
+	TFont* pFont = GetFontByName(fontName);
+
+	if (!pFont)
+	{
+		Warning(WARNING_Design, TString("Font does not exist"));
+		return;
+	}
+
+	RemoveFont(pFont);
+
+	if (pFont->GetLoadCount() <= 0)
+		delete pFont;
+}
+
+TFont* TFontManager::GetFontByName(TIDString fontName) const // FUNCTION: SHH 0x107e43e0
+{
+	int length = m_dFontList.Length();
+	TString searchName;
+
+	for (int i = 0; i < length; ++i)
+	{
+		TIDString searchName = m_dFontList[i]->GetFontName();
+
+		if (fontName == searchName)
+			return m_dFontList.At(i);
+	}
+
 	return 0;
 }
+
 
 
 

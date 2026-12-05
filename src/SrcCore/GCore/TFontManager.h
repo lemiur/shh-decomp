@@ -95,8 +95,8 @@ struct TFont {
 	TFontCharacter* FindCharacter(unsigned short character) const; // tfontmanager.cpp:195
 	unsigned int GetRenderFlags() const; // tfontmanager.cpp:244
 	void IncrementLoadCount() { ++m_loadCount; } // tfontmanager.h:131
-	void DecrementLoadCount(); // tfontmanager.h:132
-	int GetLoadCount() const; // tfontmanager.h:133
+	void DecrementLoadCount() { --m_loadCount; } // tfontmanager.h:132
+	int GetLoadCount() const { return m_loadCount; } // tfontmanager.h:133
 protected:
 	void LoadTexture(const TString& textureFile); // tfontmanager.cpp:142
 	void LoadResource(const TString& resourceFile); // tfontmanager.cpp:156
