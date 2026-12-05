@@ -645,6 +645,47 @@ bool TDialogueTreeData::IsRefusalPlaying() const // FUNCTION: SHH 0x10d418d0
 }
 
 
+bool TDialogueTreeData::Open() // FUNCTION: SHH 0x10d41900
+{
+	if (IsRefusalPlaying())
+		return false;
+
+	StimulateVariableListeners();
+	if (IsDisabled())
+	{
+		PlayRefusal();
+		return false;
+	}
+
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (pPlayer)
+	{
+		pPlayer->ExecuteScript(TIDStringLiteral("GUI_PreEnterDialogueTree"), 0.0f, 0);
+
+		TTargetConditionBase* pCondition = pPlayer->m_headtrackmgr.GetTargetSelector().GetConditionWithName("TTC_DialogDirectorControl");
+		TTC_DialogDirectorControl* pDirector = rtti_cast<TTC_DialogDirectorControl>(pCondition);
+		if (pDirector)
+		{
+			pDirector->TurnOn(pPlayer);
+			pDirector->SetDialogueTreeMode(true);
+			pDirector->DisableForExpressiveHeadMovement(true, 1.0e38f);
+		}
+	}
+
+	if (!m_firstConversation.IsEmpty())
+		SetActiveConversation(m_firstConversation);
+	else
+		SetActiveTopic(m_firstTopic);
+
+	TGO::Interface_MasterCamera()->SetCameraInputLocked(true);
+	if (pPlayer)
+		pPlayer->ExecuteScript(TIDStringLiteral("GUI_EnterDialogueTree"), 0.0f, 0);
+
+	unsigned char inputStream = IStandard->base.pIF->pDynamicParams->inputstream;
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(inputStream, true, true);
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->DialogueTree_Activate();
+	return true;
+}
 
 
 
@@ -658,48 +699,7 @@ bool TDialogueTreeData::IsRefusalPlaying() const // FUNCTION: SHH 0x10d418d0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TDialogueTreeData::Close() // STUB: SHH 0x10d41b30 // TTC_DialogDirectorControl::SetDialogueTreeMode needs its inline body (ttargetconditionbase.h:153) in a header every ICharacter.h includer sees
+void TDialogueTreeData::Close() // FUNCTION: SHH 0x10d41b30
 {
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->DialogueTree_Deactivate();
 	TGO::Interface_MasterCamera()->SetCameraInputLocked(false);

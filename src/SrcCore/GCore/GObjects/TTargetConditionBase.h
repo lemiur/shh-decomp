@@ -78,7 +78,7 @@ struct TTC_DialogDirectorControl : public TTargetConditionBase {
 	void TurnOn(IObject* pTarget); // ttargetconditionbase.cpp:158
 	void TurnOff(); // ttargetconditionbase.cpp:163
 	void DisableForExpressiveHeadMovement(bool bState, float fTimer); // ttargetconditionbase.cpp:171
-	void SetDialogueTreeMode(bool bMode); // ttargetconditionbase.h:153
+	void SetDialogueTreeMode(bool bMode) { m_bDialogTree = bMode; } // ttargetconditionbase.h:153
 private:
 	IObject* m_pTarget;
 	bool m_bBlocked;

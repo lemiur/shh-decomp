@@ -11,7 +11,7 @@ struct TBlurJitter
 {
 	TBlurJitter();
 	void SetMesh(IObject* pIMesh);
-	void SetMesh(TGMMesh* pTGMMesh);
+	void SetMesh(TGMMesh* pTGMMesh) { m_pTGMMesh = pTGMMesh; m_pIMesh = 0; } // shv_tblurjitter.h:24
 	void SetAxisX(const TVector&);
 	void SetAxisY(const TVector&);
 	void SetAxisZ(const TVector&);
@@ -20,7 +20,7 @@ struct TBlurJitter
 	bool OrientToCamera() const;
 	void OrientToCamera(bool);
 	void AxisDepth(float, float, float);
-	void AxisDepth(float val);
+	void AxisDepth(float val) { m_AxisDepth.x = val; m_AxisDepth.y = val; m_AxisDepth.z = val; } // shv_tblurjitter.h:39
 	void AxisDepth(const TVector&);
 	float AxisXDepth() const;
 	void AxisXDepth(float);
@@ -30,7 +30,7 @@ struct TBlurJitter
 	void AxisZDepth(float);
 	void Reset();
 	void Start(IObject* pIMesh);
-	void Start(TGMMesh* pTGMMesh);
+	void Start(TGMMesh* pTGMMesh) { SetMesh(pTGMMesh); Start(); } // shv_tblurjitter.h:53
 	void Start();
 	void Stop(IObject* pIMesh);
 	void Stop(TGMMesh* pTGMMesh);

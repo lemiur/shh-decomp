@@ -83,6 +83,7 @@ private:
 protected:
 	void DisplayPieceDescription(const TXML2DGridLocation& location);
 	void RemovePieceDescription();
+	friend struct IInvestigationPuzzle_BlockSlider; // IInvestigationPuzzle_BlockSlider::Tick removes the piece description
 };
 
 struct IInvestigationPuzzle_BlockSlider;
