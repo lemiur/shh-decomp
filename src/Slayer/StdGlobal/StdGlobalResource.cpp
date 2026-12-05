@@ -416,7 +416,34 @@ void TResourceManager::BeginPreCaching() // FUNCTION: SHH 0x10f12940
 	m_isPrecaching = true;
 }
 
-// STUB: SHH 0x10f12960 void TResourceManager::DonePreCaching() // Open. The PC streaming and logging option offsets need reconciliation with TStaticParams.
+void TResourceManager::DonePreCaching() // FUNCTION: SHH 0x10f12960
+{
+
+	ConsolidateStreamingResources();
+
+
+	RegisterStreamingResources();
+
+
+
+
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableStreaming && IStandard->base.pIF->pStreamMgr)
+
+		IStandard->base.pIF->pStreamMgr->InitStreamGroups();
+
+
+	m_isPrecaching = false;
+
+
+
+	if (IStandard->base.pIF->pStaticParams->logLock)
+	{
+		for (unsigned int i = 0; i < m_numResources; ++i)
+		{
+			TResource_Base& res = m_resources[i];
+			Log(TString("ResMgr Precache <idx=%3d> <res->m_type=%2d, %s> %s", i, res.m_type, QueryResourceTypeExtension(res.m_type), res.m_filename.ToCharPtr()));
+		}
+	}
 
 
 
@@ -443,37 +470,10 @@ void TResourceManager::BeginPreCaching() // FUNCTION: SHH 0x10f12940
 
 
 
+	HandlePakCreation();
+	LoadAllResources(false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 // STUB: SHH 0x10f12b00 void TResourceManager::HandleMissingStreamingResource(const TIDString, unsigned int, unsigned int&, int&) // Open. The streaming-group fallback and missing-resource flag changes remain open.
 
 
@@ -589,31 +589,31 @@ void TResourceManager::BeginPreCaching() // FUNCTION: SHH 0x10f12940
 
 
 
-// STUB: SHH 0x10f13230 TResource_Base* TResourceManager::FindResource(const TIDString& filename, unsigned int type) // Open. The fallback hash lookup reads the PC enableStreaming field at +0x85, which the shared layout does not expose.
+TResource_Base* TResourceManager::FindResource(const TIDString& filename, unsigned int type) // FUNCTION: SHH 0x10f13230
+{
 
 
+	TResource_Base* pResult = 0;
+	if (filename.IsEmpty())
+		return pResult;
 
+	unsigned int key = (unsigned int)(filename.ToUlong() + type);
+	pResult = m_resourceHash.Find(key);
 
+	if (pResult)
+		return pResult;
 
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableStreaming)
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		int streamGroup = QueryStreamingGroup();
+		unsigned int streamKey = ((streamGroup + 1) << RESOURCE_KEY_GROUP_SHIFT) + key;
+		pResult = m_resourceHash.Find(streamKey);
+		if (pResult)
+			return pResult;
+	}
+	return pResult;
+}
 
 
 
@@ -1985,7 +1985,22 @@ bool TResourceManager::IsPackMode() // FUNCTION: SHH 0x10f16460
 
 
 
-// STUB: SHH 0x10f16f10 void TResourceManager::ConsolidateStreamingResources() // Open. The streaming deduplication and hash-entry updates remain open.
+void TResourceManager::ConsolidateStreamingResources() // FUNCTION: SHH 0x10f16f10
+{
+
+
+	if (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->setPackMode && IStandard->base.pIF->pStaticParams->enableStreaming)
+	{
+		BeginStreamGroup(GlobalStreamingGroup);
+		unsigned int i = m_numResources;
+
+		while (i--)
+		{
+
+			TResource_Base& res = m_resources[i];
+
+			if (res.m_flags & RESOURCEFLAG_STREAMING)
+			{
 
 
 
@@ -1993,41 +2008,26 @@ bool TResourceManager::IsPackMode() // FUNCTION: SHH 0x10f16460
 
 
 
+				if (FindResource(res.m_filename, res.m_type))
+				{
+					if (IStandard->base.pIF->pStreamMgr)
+					{
+						TString resourcename = res.m_filename.ToString();
+						resourcename.Append(QueryResourceTypeExtension(res.m_type));
 
+						resourcename.ToLower();
+						IStandard->base.pIF->pStreamMgr->StreamingLog(TString("Resource %s set to stream in group %d but a global version exists.", resourcename.GetBufPtr(), res.m_streamGroup));
+					}
 
+					res.m_flags &= ~RESOURCEFLAG_STREAMING;
+					res.m_flags |= RESOURCEFLAG_DISABLED | RESOURCEFLAG_DEAD;
+				}
+			}
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		EndStreamGroup();
+	}
+}
 
 void TResourceManager::RegisterStreamingResources() // FUNCTION: SHH 0x10f170d0
 {
@@ -2044,11 +2044,11 @@ void TResourceManager::RegisterStreamingResources() // FUNCTION: SHH 0x10f170d0
 
 
 
-			if (pResource->m_flags & RESOURCEFLAG_STREAMED)
+			if (pResource->m_flags & RESOURCEFLAG_STREAMING)
 			{
 				if (pResource->m_type == RESOURCETYPE_MATERIAL)
 				{
-					pResource->m_flags &= ~RESOURCEFLAG_STREAMED;
+					pResource->m_flags &= ~RESOURCEFLAG_STREAMING;
 				}
 				else
 					IStandard->base.pIF->pStreamMgr->RegisterStreamingResource(&m_resources[i]);
@@ -4299,48 +4299,48 @@ char* GetAssetSubcategoryString(int subcategory) // FUNCTION: SHH 0x10f1e510
 
 
 
-// STUB: SHH 0x10f1e580 void TResourceManager::ApproximateAggregateAssetTotals(TResourceManager::TApproximatedAggregates& approxAggregates) // Open. The category-specific texture totals and refinement lookup still need reconstruction.
+void TResourceManager::ApproximateAggregateAssetTotals(TResourceManager::TApproximatedAggregates& approxAggregates) // FUNCTION: SHH 0x10f1e580
+{
+	for (unsigned int i = 0; i < m_numResources; ++i)
+	{
+
+		TResource_Base& res = m_resources[i];
+
+
+		int category = m_dRefinement[res.m_refinementCategory].category;
+
+
+		if (res.m_flags & RESOURCEFLAG_STREAMING)
+			continue;
 
 
 
+		if (!res.m_pData)
+			continue;
+
+		int numTextures = 0; // numTextures and nBytes are never read: the original kept them
+		int nBytes = 0;
+		switch (category)
+		{
+		case MEMORYGROUP_ENVIRONMENT_ART:
+			if (res.GetType() == RESOURCETYPE_TEXTURE)
+				approxAggregates.nGlobalEnvTextures += res.m_origSize;
+			break;
+		case MEMORYGROUP_CHARACTER_ART:
+			if (res.GetType() == RESOURCETYPE_TEXTURE)
+				approxAggregates.nGlobalCharTextures += res.m_origSize;
+			break;
+		case MEMORYGROUP_FX_UI:
+			if (res.GetType() == RESOURCETYPE_TEXTURE)
+				approxAggregates.nGlobalFXTextures += res.m_origSize;
+			break;
+		}
+	}
 
 
+	approxAggregates.nTotalApproxTextures = approxAggregates.nGlobalCharTextures + approxAggregates.nGlobalEnvTextures + approxAggregates.nGlobalFXTextures;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
