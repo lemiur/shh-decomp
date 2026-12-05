@@ -23,9 +23,9 @@ TConsoleInterface* g_lpConsole;
 #include "../gamemanager.h"
 #include "../gameconstants.h"
 #include "../../../Standard/StdTextReader.h"
-
-
-
+#include "../../../StdGlobal/StdGlobalParams.h"
+#include "../../../Standard/StdFile.h"
+#include "../../../StdOS/PC/pcStdFile.h"
 
 
 
@@ -240,24 +240,24 @@ void TConsoleBase::VariableFinalImpl::LateUpdate(const char* const name, cvar* v
 		m_Unprocessed.Remove(name);
 	}
 }
-// STUB: SHH 0x10f4d3e0 ?ReportUnprocessed@VariableFinalImpl@TConsoleBase@@QAEXXZ
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleBase::VariableFinalImpl::ReportUnprocessed() // FUNCTION: SHH 0x10f4d3e0
+{
+	TArray<const char*> names;
+	m_Unprocessed.AccumulateNames(names);
+	if (!names.IsEmpty())
+	{
+		TArray<TString> values;
+		m_Unprocessed.AccumulateData(values);
+		
+		ASSERTMSG(names.Length()==values.Length(), "This really should not happen!  -KB-");
+		Log(TString("You have %d initialization variables that couldn't be parsed:", names.Length()));
+		for (int i = 0; i < names.Length(); ++i)
+		{
+			Log(TString("\t%s:%s", names[i], *values[i]));
+		}
+		m_Unprocessed.Clear();
+	}
+}
 
 bool TConsoleBase::VariableFinalImpl::AddVariable(const char* const name, bool* varRef, const char* const description, void (*onchange)(void*), const bool pack) // FUNCTION: SHH 0x10f4d730
 {
@@ -339,98 +339,95 @@ void TConsoleBase::Shutdown() // FUNCTION: SHH 0x10f4dc80
 {
 }
 
-// STUB: SHH 0x10f4dc90 ?ExecLine@TConsoleBase@@UAEXPBD_N@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f4dfb0 ?ExecFile@TConsoleBase@@UAE_NPBD_N@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleBase::ExecLine(const char* lpszLine, bool fEcho) // FUNCTION: SHH 0x10f4dc90
+{
+	TString strCmd;
+	TArray<TString> dArgs;
+	if (!lpszLine)
+		return;
+	strCmd.Set(lpszLine);
+	strCmd.GetMultiDelimited(dArgs, 2, " \t", false);
+	if (!dArgs.Length())
+	{
+		TArray<TString> dList;
+		strCmd.GetMultiDelimited(dList, 2, ":=", false);
+		if (dList.Length())
+		{
+			strCmd.Set("set %s", lpszLine);
+			ExecLine(*strCmd, true);
+		}
+		return;
+	}
+	if (fEcho)
+	{
+		printf(TString("%s%s", "> ", lpszLine));
+	}
+	TConsoleCommand* lpCommand = Commands().Get(*dArgs[0]);
+	if (!lpCommand)
+	{
+		char buffer[2048];
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		ASSERT(dArgs[0].Length() < 2000);
+		StrCpy(buffer, *dArgs[0]);
+		StrCat(buffer, ": invalid command");
+		printf(buffer);
+		return;
+	}
+	lpCommand->Execute(dArgs);
+}
+
+
+bool TConsoleBase::ExecFile(const char* lpszFile, const bool dvdErrorTest) // FUNCTION: SHH 0x10f4dfb0
+{
+	TString file("%s.cfg", lpszFile);
+	TTextReaderParams params("", "", " \t", "#;");
+	TTextReader reader(file, params);
+	m_fInFile = true;
+	char buffer[2048];
+	for (int i = 0; i < (int)reader.nLines; ++i)
+	{
+		char* pStart = buffer;
+		buffer[0] = 0;
+		TTextReader::TTextLine* pLine = &reader.dLine[i];
+		if (pLine->indexStringCount)
+		{
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			ASSERT((Slong)pStart - (Slong)buffer < 1024);
+			StrCpy(pStart, reader.GetString(pLine->indexFirstString));
+			pStart += StrLen(pStart);
+			for (int j = 1; j < (int)pLine->indexStringCount; ++j)
+			{
+				ASSERT((Slong)pStart - (Slong)buffer < 1024);
+				*pStart++ = ' ';
+				StrCpy(pStart, reader.GetString(pLine->indexFirstString + j));
+				pStart += StrLen(pStart);
+			}
+			ExecLine(buffer, false);
+		}
+	}
+	m_fInFile = false; return true; }
 
 void TConsoleBase::ScriptShutdown() // FUNCTION: SHH 0x10f4e270
 {
@@ -447,36 +444,39 @@ void TConsoleBase::ReportUnprocessed() // FUNCTION: SHH 0x10f4e2a0 // The origin
 
 
 
-// STUB: SHH 0x10f4e2d0 ?ParseCommandLine@TConsoleBase@@UAEXABU?$TArray@UTString@@@@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleBase::ParseCommandLine(const TArray<TString>& dArg) // FUNCTION: SHH 0x10f4e2d0
+{
+	TGameManager::ParseConstantParams(dArg);
+	if (IStandard->base.pIF && IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->execParams.Length())
+	{
+		TString file;
+		Dir_GetCurrent(file);
+		file.Append(TString("\\%s", *IStandard->base.pIF->pStaticParams->execParams));
+		void* pData;
+		int length;
+		if (!StdFile::ReadAll(*file, pData, length, 0x2000))
+		{
+			Warning(WARNING_Programming, TString("Couldn't open file '%s' for command-line parsing!", *IStandard->base.pIF->pStaticParams->execParams));
+			return;
+		}
+		TArray<TString> dAdditionalArgs;
+		char* pBuffer = new char[length + 1];
+		MemCpy(pBuffer, pData, length);
+		pBuffer[length] = 0;
+		for (int i = 0; i < length; ++i)
+		{
+			if (pBuffer[i] == '\n' || pBuffer[i] == '\r')
+			{
+				pBuffer[i] = 0;
+				break;
+			}
+		}
+		TString str(pBuffer);
+		str.GetDelimited(dAdditionalArgs, ' ', false);
+		TGameManager::ParseConstantParams(dAdditionalArgs);
+		delete[] pBuffer;
+	}
+}
 
 
 
