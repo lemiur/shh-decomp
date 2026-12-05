@@ -118,8 +118,8 @@ struct THashString
 	T Find(const char* lpszKey) const;
 	bool Find(T*& outData, const char* lpszKey) const;
 	bool Remove(const char* key);
-	void ClearAndDelete();
-	void AccumulateNames(TArray<const char*>& dName) const;
+	void ClearAndDelete(); template<class F> void ClearAndDelete(const F& f);
+	void AccumulateNames(TArray<const char*>& dName) const; void AccumulateDataPointers(TArray<T*>& dData) const;
 	int TableSize() const { return m_iSize; }
 	const TNode* operator[](int iIndex) const;
 	void Insert(const char* lpszKey, T lpData);
@@ -636,6 +636,43 @@ THashString<T, N>::THashString(bool copyStrings, int preallocate)
 		m_pAllocator = new THashAllocator<T>(preallocate);
 	m_bDeleteAllocator = true;
 	m_hashPointersOnly = false;
+}
+
+template<class T, int N>
+template<class F>
+inline void THashString<T, N>::ClearAndDelete(const F& f)
+{
+	for (int i = 0; i < m_iSize; ++i)
+	{
+		TNode* pNode = m_rglpNodes[i];
+		while (pNode)
+		{
+			TNode* pNext = pNode->m_lpNext;
+			f(pNode->m_lpData);
+			if ((!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(pNode->m_lpszKey)) && m_copyStrings)
+				delete[] pNode->m_lpszKey;
+			if (m_pAllocator)
+				m_pAllocator->Free(pNode);
+			else if (!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(pNode))
+				delete pNode;
+			pNode = pNext;
+		}
+		m_rglpNodes[i] = 0;
+	}
+}
+
+template<class T, int N>
+inline void THashString<T, N>::AccumulateDataPointers(TArray<T*>& dData) const
+{
+	for (int i = 0; i < N; ++i)
+	{
+		TNode* pNode = m_rglpNodes[i];
+		while (pNode)
+		{
+			dData.Add(&pNode->m_lpData);
+			pNode = pNode->m_lpNext;
+		}
+	}
 }
 
 #endif
