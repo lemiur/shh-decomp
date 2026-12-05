@@ -7,7 +7,7 @@ TRndDecalInterface::TDecal TRndDecalInterface::m_Decals[s_MaxDecals]; // GLOBAL:
 
 
 
-bool TRndDecalInterface::AddDecal(const TVector& position, const TVector& normal, const TVector& up, float depth, float width, float height, float surfaceNormalACosTolerance, bool includeNegativeTolerance, TResource<TRndMaterial> material, float lifetimeMS, float fadeTimeMS, bool allowMerge) // STUB: SHH 0x110e7d50 // Slot selection and decal matrix construction need reconstruction.
+bool TRndDecalInterface::AddDecal(const TVector& position, const TVector& normal, const TVector& up, float depth, float width, float height, float surfaceNormalACosTolerance, bool includeNegativeTolerance, TResource<TRndMaterial> material, float lifetimeMS, float fadeTimeMS, bool allowMerge) // FUNCTION: SHH 0x110e7d50
 {
 	TDecal* pDecal = 0;
 	for (int i = 0; i < s_MaxDecals; ++i)
@@ -47,7 +47,7 @@ bool TRndDecalInterface::AddDecal(const TVector& position, const TVector& normal
 	ASSERT(normal!=up);
 
 	TVector decalUp = up;
-	if (!(normal!=up))
+	if (normal == up)
 	{
 		// The fallback in the PC build uses the normal's x component twice.
 		decalUp.x = normal.x;
@@ -55,10 +55,10 @@ bool TRndDecalInterface::AddDecal(const TVector& position, const TVector& normal
 		decalUp.z = normal.y;
 	}
 
-	pDecal->m_decalMatrix.rx = normal;
-	pDecal->m_decalMatrix.rx = normal * decalUp;
+	pDecal->m_decalMatrix.rz = normal;
+	pDecal->m_decalMatrix.rx = normal % decalUp;
 	pDecal->m_decalMatrix.rx.Normalize();
-	pDecal->m_decalMatrix.ry = normal * pDecal->m_decalMatrix.rx;
+	pDecal->m_decalMatrix.ry = normal % pDecal->m_decalMatrix.rx;
 	pDecal->m_decalMatrix.rl = position;
 
 	pDecal->m_width = width;

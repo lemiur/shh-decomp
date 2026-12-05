@@ -94,7 +94,7 @@ float TAIAStarGoalNavMesh::GetHeuristicDistance(TAIAStarNodeNavMesh* pNode) // F
 
 
 
-float TAIAStarGoalNavMesh::GetActualCost(TAI* pAI, TAIAStarNodeNavMesh* pNode, TAIAStarNodeNavMesh* pNeighbor) // STUB: SHH 0x105d9320
+float TAIAStarGoalNavMesh::GetActualCost(TAI* pAI, TAIAStarNodeNavMesh* pNode, TAIAStarNodeNavMesh* pNeighbor) // FUNCTION: SHH 0x105d9320
 {
 
 
@@ -114,8 +114,8 @@ float TAIAStarGoalNavMesh::GetActualCost(TAI* pAI, TAIAStarNodeNavMesh* pNode, T
 
 
 
-
-	float fCost = pFrom->GetCost() + ((vTo - vFrom).Length() * (1.0f / 12.0f));
+	float fDist = (vTo - vFrom).Length();
+	float fCost = pFrom->GetCost() + (fDist * (1.0f / 12.0f));
 
 	if (pMap->GetPathType() == PATHTYPE_PenalizeUnsafe)
 	{
@@ -605,7 +605,7 @@ float TAIAStarGoalNavMeshPathFind::GetHeuristicDistance(TAIAStarNodeNavMesh* pNo
 
 
 
-bool TAIAStarGoalNavMeshPathFind::IsSearchFinished(TAIAStarNodeNavMesh* pNode) // STUB: SHH 0x105da300
+bool TAIAStarGoalNavMeshPathFind::IsSearchFinished(TAIAStarNodeNavMesh* pNode) // FUNCTION: SHH 0x105da300
 {
 
 
@@ -622,7 +622,7 @@ bool TAIAStarGoalNavMeshPathFind::IsSearchFinished(TAIAStarNodeNavMesh* pNode) /
 	if (pAStar->GetAStarGoal()->GetDestNode() == pNode->m_AStarNodeID)
 		return true;
 
-	TAIAStarNodeNavMesh* pCurNode = pMap->GetNodeByID(pNode->m_AStarNodeID);
+	TAIAStarNodeNavMesh* pAStarNode = pMap->GetNodeByID(pNode->m_AStarNodeID);
 
 
 
@@ -630,13 +630,13 @@ bool TAIAStarGoalNavMeshPathFind::IsSearchFinished(TAIAStarNodeNavMesh* pNode) /
 
 
 
-	if (pCurNode)
+	if (pAStarNode)
 	{
 		TNavMesh* pNavMesh = TNavMesh::GetInstance();
-		TNMEdge* pEdge = pNavMesh->GetEdge(pCurNode->m_pPathNode->m_data);
+		TNMEdge* pEdge = pNavMesh->GetEdge(pAStarNode->m_pPathNode->m_data);
 		if (pEdge)
 		{
-			TNMFaceLocater goalFace = pAStar->GetAStarGoal()->GetCachedGoalFace();
+			const TNMFaceLocater& goalFace = pAStar->GetAStarGoal()->GetCachedGoalFace();
 			if (pEdge->GetAreaFace1() == goalFace || pEdge->GetAreaFace2() == goalFace)
 			{
 				return true;

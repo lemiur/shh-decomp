@@ -75,7 +75,7 @@ inline const char* TPackFile::GetName(unsigned int index) // FUNCTION: SHH 0x10c
 
 
 
-inline TPackFile::TFileHeader* TPackFile::GetFileHeader(unsigned int index) // STUB: SHH 0x101336a0 // retail __FILE__ spells the folder lowercase (Slayer/standard), from the includer
+inline TPackFile::TFileHeader* TPackFile::GetFileHeader(unsigned int index) // FUNCTION: SHH 0x101336a0
 {
 	ASSERTMSG(index >= 0 && index < GetHeader()->m_count, TString("Pack file index out of bounds."));
 	return reinterpret_cast<TFileHeader*>(GetHeader() + 1) + index;

@@ -1063,7 +1063,7 @@ struct TDialogueEngine
 	int Conditional(IObject* pObject, const char* pCondition, TDialogueType* pType); // dialogueengine.cpp:3243
 	int EventConditional(IObject* pObject, TArray<char const *>& dCondition, bool bInvert, TDialogueType* pType); // dialogueengine.cpp:3320
 	int TestCondition(IObject* pObject, TArray<char const *>& dCondition, TDialogueType* pType); // dialogueengine.cpp:3383
-	void SetConditionOverride(const char* conditionOverride);
+	void SetConditionOverride(const char* conditionOverride) { m_pConditionOverride = conditionOverride; }
 	void ProcessEvent(const char* pEvent); // dialogueengine.cpp:3192
 	bool SetConditionValue(const char* condition, bool value); // dialogueengine.cpp:3160
 	int GetConditionValue(const char* condition, bool bReportError); // dialogueengine.cpp:3175

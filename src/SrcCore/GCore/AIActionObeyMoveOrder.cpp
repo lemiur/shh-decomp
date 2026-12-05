@@ -6,7 +6,7 @@
 #include "GObjects/ICharacter.h"
 #include "AIMgr.h"
 #include "AIPathFinder.h"
-
+#include "AITools.h"
 
 
 
@@ -55,79 +55,74 @@ void TAIActionObeyMoveOrder::InitAction(TAIDB_ActionRecord* pActionRecord) // FU
 
 
 
-bool TAIActionObeyMoveOrder::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067d5e0
+bool TAIActionObeyMoveOrder::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067d5e0
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
+
+
+
+	if (pAI->GetCurrentHint(true))
+	{
+		return false;
+	}
+
+
+
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Desire, 1.0f);
+	factQuery.SetDesireType(DESIRE_Move, 1.0f);
+	TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factQuery);
+	float fRadius = pAI->GetCharacter()->GetPrimaryBoundRadius();
+
+	if (!pFact)
+	{
+		return false;
+	}
+
+
+
+	if (pFact->IsSet(TAIWMFact::FACTMASK_Direction))
+	{
+		float fDist = pFact->IsSet(TAIWMFact::FACTMASK_Radius) ? pFact->GetRadius() : 24.0f;
+		const TVector& vDir = pFact->GetDir();
+		TVector vTestPos = pAI->GetPosition() + (vDir * fDist) + 24.0f;
+		m_vCacheDest = pAI->GetPosition() + (vDir * fDist);
+
+		if (TAITools::DistanceWithinThreshold(pAI, pAI->GetPosition(), m_vCacheDest, fRadius))
+		{
+			return false;
+		}
+
+		if (!TAIMgr::GetPathFinder()->StraightPathExists(pAI, vTestPos, 0, 0))
+		{
+			return false;
+		}
+	}
+	else if (pFact->IsSet(TAIWMFact::FACTMASK_Position))
+	{
+		m_vCacheDest = pFact->GetPos();
+
+		if (TAITools::DistanceWithinThreshold(pAI, pAI->GetPosition(), m_vCacheDest, fRadius))
+		{
+			return false;
+		}
+
+		if (!TAIMgr::GetPathFinder()->StraightPathExists(pAI, m_vCacheDest, 0, 0))
+		{
+			return false;
+		}
+	}
+	else
+	{
+		return false;
+	}
+
+	return true;
 }
 
 

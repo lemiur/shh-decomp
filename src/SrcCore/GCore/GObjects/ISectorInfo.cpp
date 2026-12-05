@@ -2,40 +2,39 @@
 #include "InstanceManager.h"
 #include "ICharacter.h"
 #include "GO.h"
+#include "TInstRenderData.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// GLOBAL: SHH 0x118e4290
+const char* pSoundDesc[] =
+{
+	"ROOM_ENVIRONMENT_GENERIC",
+	"ROOM_ENVIRONMENT_PADDEDCELL",
+	"ROOM_ENVIRONMENT_ROOM",
+	"ROOM_ENVIRONMENT_BATHROOM",
+	"ROOM_ENVIRONMENT_LIVINGROOM",
+	"ROOM_ENVIRONMENT_STONEROOM",
+	"ROOM_ENVIRONMENT_AUDITORIUM",
+	"ROOM_ENVIRONMENT_CONCERTHALL",
+	"ROOM_ENVIRONMENT_CAVE",
+	"ROOM_ENVIRONMENT_ARENA",
+	"ROOM_ENVIRONMENT_HANGAR",
+	"ROOM_ENVIRONMENT_CARPETEDHALLWAY",
+	"ROOM_ENVIRONMENT_HALLWAY",
+	"ROOM_ENVIRONMENT_STONECORRIDOR",
+	"ROOM_ENVIRONMENT_ALLEY",
+	"ROOM_ENVIRONMENT_FOREST",
+	"ROOM_ENVIRONMENT_CITY",
+	"ROOM_ENVIRONMENT_MOUNTAINS",
+	"ROOM_ENVIRONMENT_QUARRY",
+	"ROOM_ENVIRONMENT_PLAIN",
+	"ROOM_ENVIRONMENT_PARKINGLOT",
+	"ROOM_ENVIRONMENT_SEWERPIPE",
+	"ROOM_ENVIRONMENT_UNDERWATER",
+	"ROOM_ENVIRONMENT_DRUGGED",
+	"ROOM_ENVIRONMENT_DIZZY",
+	"ROOM_ENVIRONMENT_PSYCHOTIC",
+	0
+};
 
 
 
@@ -71,16 +70,15 @@ void TWaterProcess::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10
 	pScriptDef->Prop_AddInstPtr("Water surface", pWaterSurface, 0)->SetHelpText("This should be a brush, and if it is a water brush it will receive splash events");
 	pScriptDef->Prop_AddInstPtr("NPC teleport", pNPCTeleport, 0);
 	pScriptDef->Prop_AddBool("Destroys npcs?", m_destroyNPCs, 0);
+}void TWaterProcess::SlayEd_QueryDrawInfo(IObject* pObject, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1037e780
+{
+	if (pSafeExit)
+		dList.Add(new TInstRenderDataLink(pObject, pSafeExit, TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+	if (pWaterSurface)
+		dList.Add(new TInstRenderDataLink(pObject, pWaterSurface, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+	if (pNPCTeleport)
+		dList.Add(new TInstRenderDataLink(pObject, pNPCTeleport, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
 }
-
-
-
-
-
-
-
-
-
 
 
 
@@ -117,32 +115,30 @@ void TWaterProcess::ProcessExit(IObject* pObject, const ISectorInfo* pNewSector)
 
 void TWaterProcess::ProcessFootstep(IObject* pObject, int indexSector) // FUNCTION: SHH 0x1037ec30
 {
+}void TWaterProcess::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1037ec40
+{
+	for (int i = m_dAction.Length() - 1; i >= 0; --i)
+	{
+		m_dAction[i].m_timeRemaining -= params.elapsed;
+		if (m_dAction[i].m_timeRemaining <= 0.0)
+		{
+			ICharacter* pChar = (ICharacter*)TGO::GetObject(m_dAction[i].m_id, false);
+			if (!pChar)
+			{
+			}
+			else if (m_destroyNPCs)
+			{
+				TGO::Object_Destroy(pChar, 0, TGDamage(), false);
+			}
+			else if (pNPCTeleport)
+			{
+				pChar->SetVelocity(TVector(0.0f, 0.0f, 0.0f));
+				pChar->Teleport(pNPCTeleport->Mtx_GetWorld(), true, false, true, false, true, true);
+			}
+			m_dAction.Remove(i);
+		}
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -184,12 +180,11 @@ bool ISectorInfo::Init() // FUNCTION: SHH 0x1037f070
 void ISectorInfo::Trigger() // FUNCTION: SHH 0x1037f0a0
 {
 	Parent::Trigger();
+}void ISectorInfo::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1037f0c0
+{
+	dList.Add(new TInstRenderDataSprite("SectorInfo", 32.0f));
+	dList.Add(new TInstRenderDataLink(this, m_tieToStreamGroup, TRGB(0.5f, 1.0f, 1.0f), true, 1.0f, false));
 }
-
-
-
-
-
 
 
 
@@ -205,35 +200,35 @@ bool ISectorInfo::QueryReactionClassify(TArray<TString>& dList) const // FUNCTIO
 
 
 
+void ISectorInfo::Prop_Serialize() // FUNCTION: SHH 0x1037f350
+{
+	Parent::Prop_Serialize();
 
+	GetClassScriptDef()->Prop_AddBool("Use auto sector assignment?", m_bUseAutomaticSectorAssignment, 2);
+	GetClassScriptDef()->Prop_AddStr("Assign to sector", descOfSector, 2);
 
+	TProperty* pProp = GetClassScriptDef()->Prop_AddFltrGrpBegin_("Auto assign sector", m_bUseAutomaticSectorAssignment, 0, __FILE__, __LINE__);
+	if (pProp)
+	{
+		pProp->SetHelpText("If \"Yes\" then SlayEd assigns this ISectorInfo to a sector based on the placement (location) of this entity within a sector bound.");
+		GetClassScriptDef()->Prop_AddFltrGrp_Label("No");
+		GetClassScriptDef()->Prop_AddComp("Attach to sector", descOfSector, 0, esctSector)->SetHelpText("When automatic sector assignment is disabled, the game assigns this ISectorInfo to named sector.");
+		GetClassScriptDef()->Prop_AddFltrGrp_Label("Yes");
+		GetClassScriptDef()->Prop_AddFltrGrp_End();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	GetClassScriptDef()->Prop_AddStr("Use Skybox", descOfSkybox, 0);
+	GetClassScriptDef()->Prop_AddFlt("Scroll U", scrollSpeedU, 0, -10000.0f, 10000.0f);
+	GetClassScriptDef()->Prop_AddFlt("Scroll V", scrollSpeedV, 0, -10000.0f, 10000.0f);
+	m_aEnvAttack.Prop_Serialize(GetClassScriptDef());
+	GetClassScriptDef()->Prop_AddInstPtrList("Trigger when player enters", m_dTriggerWhenPlayerEnters, 256, 0);
+	GetClassScriptDef()->Prop_AddBool("Trigger once only?", m_triggerOnceOnly, 0)->SetHelpText("This applies to the trigger list (the previous property)");
+	GetClassScriptDef()->Prop_AddDrp("Sound Room Type", sound_typeRoom, 0, pSoundDesc, 26);
+	GetClassScriptDef()->Prop_AddFlt("Sound Effect Factor", sound_effectFactor, 0, 0.0f, 1.0f);
+	GetClassScriptDef()->Prop_AddInt("__indexSector", indexSector, 2, INT_MIN, INT_MAX);
+	GetClassScriptDef()->Prop_AddInt("__indexStreamBucket", indexStreamGroup, 2, INT_MIN, INT_MAX);
+	GetClassScriptDef()->Prop_AddBool("Enable Bloom?", m_EnableBloom, 0);
+}
 
 
 

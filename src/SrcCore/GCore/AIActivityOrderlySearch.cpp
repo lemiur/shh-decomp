@@ -3,14 +3,13 @@
 #include "AIBrain.h"
 #include "StdDynArray.hpp"
 #include "AIWorkingMemory.h"
-
-
-
-
-
-
-
-
+#include "AIWeaponTools.h"
+#include "AIMgr.h"
+#include "AIPathFinder.h"
+#include "AITools.h"
+#include "GObjects/GO.h"
+#include "StdAssert.h"
+#include <float.h>
 
 
 
@@ -66,113 +65,70 @@ bool TAIActivityOrderlySearch::InitializeSquad() // FUNCTION: SHH 0x106e0740
 
 
 
-bool TAIActivityOrderlySearch::FindActivityParticipants() // STUB: SHH 0x106e07d0 // Needs the orderly search candidate selection pass.
+bool TAIActivityOrderlySearch::FindActivityParticipants() // FUNCTION: SHH 0x106e07d0
 {
-	// Needs the orderly search candidate selection pass.
-	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TAI* pAI = 0;
+	TAI* pPointAI = 0;
+	float fBestDistSq = FLT_MAX;
+	m_dSearchingAI.Clear();
+
+	for (unsigned int i = 0; i < (unsigned int)m_dPotentialParticipants.Length(); ++i)
+	{
+		pAI = m_dPotentialParticipants.At(i);
+		if (!pAI)
+			continue;
+
+		unsigned int hTarget = pAI->GetBrain()->Get_TargetObject();
+		if (!hTarget)
+			continue;
+
+		EAITargetType eTargetType = pAI->GetBrain()->Get_TargetType();
+		if (m_hSearchTarget != 0 && hTarget != m_hSearchTarget && eTargetType == TARGET_Character)
+			continue;
+
+		m_hSearchTarget = hTarget;
+		IObject* pTarget = TGO::GetObject(hTarget, false);
+
+		if (!TAIWeaponTools::CanShoot(pAI))
+			continue;
+
+		if (pAI->GetBrain()->Get_TargetVisibleFromWeapon() && pAI->GetBrain()->Get_TargetType() == TARGET_Character)
+			return false;
+
+		TAIWMFact factQuery;
+		factQuery.SetFactType(FACT_Task, 1.0f);
+		factQuery.SetFactFlags(1, 1.0f);
+		TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factQuery);
+		if (pFact)
+			continue;
+
+		if (!pAI->GetBrain()->Get_TargetVisibleFromWeapon())
+		{
+			const TVector& vAIPos = pAI->GetPosition();
+			const TVector& vTargetPos = pTarget->Mtx_GetPosition();
+			float fDistSq = (vTargetPos - vAIPos).LengthSquared();
+			if (fDistSq < fBestDistSq)
+			{
+				if (TAIMgr::GetPathFinder()->HasPath(pAI, pAI->GetBrain()->Get_TargetLastVisiblePosition(), (EAIPathType)-1))
+				{
+					fBestDistSq = fDistSq;
+					pPointAI = pAI;
+					m_vSearchDest = pAI->GetBrain()->Get_TargetLastVisiblePosition();
+				}
+			}
+		}
+
+		if (m_vSearchDest.IsNonZero() && !TAITools::CanMoveTo(pAI, m_vSearchDest, 6.0f))
+			continue;
+
+		m_dSearchingAI.Add(pAI);
+	}
+
+	if (!pPointAI || m_dSearchingAI.Length() < 2)
+		return false;
+
+	m_pPointAI = pPointAI;
+	return m_dSearchingAI.Length() > 0;
 }
 
 
@@ -238,17 +194,59 @@ void TAIActivityOrderlySearch::Deactivate() // FUNCTION: SHH 0x106e0d80
 
 
 
-bool TAIActivityOrderlySearch::Update() // STUB: SHH 0x106e0e40 // Needs the search and regroup state transitions.
+bool TAIActivityOrderlySearch::Update() // FUNCTION: SHH 0x106e0e40
 {
-	// Needs the search and regroup state transitions.
-	return false;
+	unsigned int nOrders = 0;
 
+	if (!Parent::Update())
+		return false;
 
+	if (!ValidParticipantsRemain())
+		return false;
 
+	switch (m_eStatus)
+	{
+	case ACTIVITYSTATUS_Ready:
+		{
+			if (!m_pNullTask)
+			{
+				m_pNullTask = m_pPointAI->GetWorkingMemory()->CreateWMFact(FACT_Task);
+				m_pNullTask->SetIndex(-1, 1.0f);
+			}
 
+			m_eStatus = ACTIVITYSTATUS_Advancing;
+			nOrders = SendRegroupOrders();
+			if (nOrders == 0)
+			{
+				m_eStatus = ACTIVITYSTATUS_Failed;
+			}
+			m_bWaitingForRegroup = true;
+		}
+		break;
 
+	case ACTIVITYSTATUS_Advancing:
+		{
+			if (m_bWaitingForRegroup && AllCharactersReachedPoint())
+			{
+				m_bWaitingForRegroup = false;
+				if (m_pNullTask)
+				{
+					m_pPointAI->GetWorkingMemory()->ClearWMFact(m_pNullTask);
+					m_pNullTask = 0;
+				}
 
+				nOrders = SendSearchOrders();
+				if (nOrders == 0)
+				{
+					m_eStatus = ACTIVITYSTATUS_Failed;
+				}
+			}
 
+			if (!m_bWaitingForRegroup)
+			{
+				if (ClearCompleted() == 0)
+				{
+					m_eStatus = ACTIVITYSTATUS_Complete;
 
 
 
@@ -308,6 +306,109 @@ bool TAIActivityOrderlySearch::Update() // STUB: SHH 0x106e0e40 // Needs the sea
 
 
 
+
+
+					AI_DEBUG_MSG(4, 0, "Activity", TString("Activity: OrderlySearch", "Target lost or acquired."));
+					return false;
+				}
+			}
+		}
+		break;
+	}
+
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+unsigned int TAIActivityOrderlySearch::ClearCompleted() // STUB: SHH 0x106e1030
+{
+	for (TArray<TAI*>::iterator it = m_dSearchingAI.Begin(); it != m_dSearchingAI.End(); ++it)
+	{
+		TAI* pAI = *it;
+		if (pAI->GetBrain()->Get_TargetVisibleFromWeapon() || !pAI->GetBrain()->Get_TargetObject())
+		{
+			ClearSearchTasks(pAI);
+			m_dSearchingAI.Erase(it);
+			--it;
+		}
+	}
+	return m_dSearchingAI.Length();
+}
+
+
+
+
+
+
+
+
+
+unsigned int TAIActivityOrderlySearch::SendRegroupOrders() // FUNCTION: SHH 0x106e1100
+{
+	SetAllMembersAlert();
+
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Desire, 1.0f);
+	factQuery.SetDesireType(DESIRE_Move, 1.0f);
+
+	unsigned int nOrders = 0;
+	for (TArray<TAI*>::iterator it = m_dSearchingAI.Begin(); it != m_dSearchingAI.End(); ++it)
+	{
+		TAI* pAI = *it;
+		TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factQuery);
+		if (!pFact)
+		{
+			pFact = pAI->GetWorkingMemory()->CreateWMFact(FACT_Desire);
+			pFact->SetDesireType(DESIRE_Move, 1.0f);
+			pFact->SetPos(m_pPointAI->GetPosition(), 1.0f);
+			pFact->SetIndex(4, 1.0f);
+			pAI->GetBrain()->Set_SelectAction(true);
+			nOrders++;
+		}
+	}
+
+	return nOrders;
+}
+
+
+
+
+
+
+
+
+
+unsigned int TAIActivityOrderlySearch::SendSearchOrders() // FUNCTION: SHH 0x106e12a0
+{
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	factQuery.SetTaskType(TASK_Search, 1.0f);
+
+	unsigned int nOrders = 0;
+	for (TArray<TAI*>::iterator it = m_dSearchingAI.Begin(); it != m_dSearchingAI.End(); ++it)
+	{
+		TAI* pAI = *it;
+		TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factQuery);
+		if (!pFact)
+		{
+			pFact = pAI->GetWorkingMemory()->CreateWMFact(FACT_Task);
+			pFact->SetTaskType(TASK_Search, 1.0f);
+			pFact->SetPos(m_vSearchDest, 1.0f);
+			pFact->SetIndex(1, 1.0f);
+			pAI->GetBrain()->Set_SelectAction(true);
+			nOrders++;
+		}
+	}
+
+	return nOrders;
 
 
 
@@ -329,112 +430,31 @@ bool TAIActivityOrderlySearch::Update() // STUB: SHH 0x106e0e40 // Needs the sea
 
 
 
-unsigned int TAIActivityOrderlySearch::ClearCompleted() // STUB: SHH 0x106e1030 // Needs the completed search task filters.
+
+bool TAIActivityOrderlySearch::AllCharactersReachedPoint() // FUNCTION: SHH 0x106e1430
 {
-	// Needs the completed search task filters.
-	return 0;
-
-
-
-
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
-
-
-
-unsigned int TAIActivityOrderlySearch::SendRegroupOrders() // STUB: SHH 0x106e1100 // Needs regroup task dispatch.
-{
-	// Needs regroup task dispatch.
-	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
-
-
-
-unsigned int TAIActivityOrderlySearch::SendSearchOrders() // STUB: SHH 0x106e12a0 // Needs search task dispatch.
-{
-	// Needs search task dispatch.
-	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
-
-
-
-
-bool TAIActivityOrderlySearch::AllCharactersReachedPoint() // STUB: SHH 0x106e1430 // Needs the participant arrival checks.
-{
-	// Needs the participant arrival checks.
-	return false;
+	if (!m_pPointAI)
+	{
+		ASSERT(0);
+		return true;
+	}
+
+	if (!ValidParticipantsRemain())
+		return true;
+
+	for (TArray<TAI*>::iterator it = m_dSearchingAI.Begin(); it != m_dSearchingAI.End(); ++it)
+	{
+		TAI* pAI = *it;
+		TAIWMFact factQuery;
+		factQuery.SetFactType(FACT_Desire, 1.0f);
+		factQuery.SetDesireType(DESIRE_Move, 1.0f);
+		if (pAI->GetWorkingMemory()->FindWMFact(factQuery))
+		{
+			return false;
+		}
+	}
+
+	return true;
 
 
 
@@ -504,10 +524,18 @@ void TAIActivityOrderlySearch::IgnoreMember(TAI* pAI) // FUNCTION: SHH 0x106e15d
 
 
 
-bool TAIActivityOrderlySearch::ValidParticipantsRemain() // STUB: SHH 0x106e1680 // Needs the search completion and participant checks.
+bool TAIActivityOrderlySearch::ValidParticipantsRemain() // FUNCTION: SHH 0x106e1680
 {
-	// Needs the search completion and participant checks.
-	return false;
+	for (TArray<TAI*>::iterator it = m_dSearchingAI.Begin(); it != m_dSearchingAI.End(); ++it)
+	{
+		TAI* pAI = *it;
+		if (pAI->GetBrain()->Get_TargetVisibleFromWeapon() && pAI->GetBrain()->Get_TargetObject() == m_hSearchTarget)
+		{
+			return false;
+		}
+	}
+
+	return m_dSearchingAI.Length() > 0;
 
 
 

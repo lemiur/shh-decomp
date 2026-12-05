@@ -123,19 +123,21 @@ void TConsoleWindow::SetDocking(unsigned int ulDocking) // FUNCTION: SHH 0x10f61
 
 
 
-void TConsoleWindow::Dock() // STUB: SHH 0x10f61890 // The PC window origin and docking coordinate staging remain unresolved.
+void TConsoleWindow::Dock() // FUNCTION: SHH 0x10f61890
 {
-	float width, height;
-	TRndDeviceManager::GetCanvasResolution(width, height, 0);
+	TVector2 vCanvasExtent;
+	TVector2 vCanvasOffset;
+	// Original quirk: vCanvasOffset is uninitialized on PC (safe-area offset was console-only).
+	TRndDeviceManager::GetCanvasResolution(vCanvasExtent.x, vCanvasExtent.y, 0);
 
 	if (m_ulFlags & DBGWFLAG_DOCK_TOP)
-		SetOffset(int(m_vOffset.x), 0);
+		SetOffset(int(m_vOffset.x), int(vCanvasOffset.y));
 	if (m_ulFlags & DBGWFLAG_DOCK_LEFT)
-		SetOffset(0, int(m_vOffset.y));
+		SetOffset(int(vCanvasOffset.x), int(m_vOffset.y));
 	if (m_ulFlags & DBGWFLAG_DOCK_RIGHT)
-		SetOffset(int(width - m_vExtent.x), int(m_vOffset.y));
+		SetOffset(int(vCanvasOffset.x + vCanvasExtent.x - m_vExtent.x), int(m_vOffset.y));
 	if (m_ulFlags & DBGWFLAG_DOCK_BOTTOM)
-		SetOffset(int(m_vOffset.x), int(height - m_vExtent.y));
+		SetOffset(int(m_vOffset.x), int(vCanvasOffset.y + vCanvasExtent.y - m_vExtent.y));
 
 
 

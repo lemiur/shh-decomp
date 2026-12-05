@@ -2,10 +2,9 @@
 #include "../../SrcCore/GCore/GObjects/InstanceManager.h"
 #include "InstanceManager.h"
 #include "SHV_IInvestigation.h"
-
-
-
-
+#include "SHV_IInvestigationPuzzleController.h"
+#include "../../SrcCore/GMesh/GMMesh.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
 
 
 
@@ -44,46 +43,46 @@ IInvestigationFocusPoint::IInvestigationFocusPoint() // FUNCTION: SHH 0x10e5f600
 
 
 
+void IInvestigationFocusPoint::Prop_Serialize() // FUNCTION: SHH 0x10e5f7d0
+{
+	IObject::Prop_Serialize();
+	TScriptDef* pDef = GetClassScriptDef();
+	TProperty* pProperty = 0;
+
+	pProperty = pDef->Prop_AddBool("Active", m_bActive, 0);
+	pProperty->SetHelpText("Is this focus initially active.");
+
+	pProperty = pDef->Prop_AddInstPtrList("Action Triggers", m_dActionTriggerList, 256, 0);
+	pProperty->SetHelpText("List of object to trigger when the user takes action.");
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pProperty = pDef->Prop_AddFltrGrpBegin_("Action Type", (int&)m_eAction, 0, __FILE__, __LINE__);
+	if (pProperty)
+	{
+		pProperty->SetHelpText("The action of this focus point.");
+		m_InspectStateMachine.Prop_Serialize(pDef);
+		m_InspectStateMachine.SetFocusPoint(this);
+		m_ExamineStateMachine.Prop_Serialize(pDef);
+		m_ExamineStateMachine.SetFocusPoint(this);
+		m_MovementStateMachine.Prop_Serialize(pDef);
+		m_MovementStateMachine.SetFocusPoint(this);
+		m_TakeStateMachine.Prop_Serialize(pDef);
+		m_TakeStateMachine.SetFocusPoint(this);
+		m_PlacementStateMachine.Prop_Serialize(pDef);
+		m_PlacementStateMachine.SetFocusPoint(this);
+		pDef->Prop_AddFltrGrp_Label("Interact");
+		m_puzzleKeyPadStateMachine.Prop_Serialize(pDef);
+		m_puzzleKeyPadStateMachine.SetFocusPoint(this);
+		m_puzzleDigitLockStateMachine.Prop_Serialize(pDef);
+		m_puzzleDigitLockStateMachine.SetFocusPoint(this);
+		m_puzzleBlockSliderStateMachine.Prop_Serialize(pDef);
+		m_puzzleBlockSliderStateMachine.SetFocusPoint(this);
+		m_puzzleWireSwapStateMachine.Prop_Serialize(pDef);
+		m_puzzleWireSwapStateMachine.SetFocusPoint(this);
+		GetScriptDef()->Prop_AddFltrGrp_End();
+	}
+}
 
 
 
@@ -93,6 +92,172 @@ void IInvestigationFocusPoint::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x
 
 	if (aArchive.IsReading())
 		CreateStateMachine();
+}
+
+bool IInvestigationFocusPoint::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e5fa70
+{
+	unsigned int startPos = aArchive.Pos();
+	IObject::SerializePersistentData(aArchive);
+
+	if (aArchive.IsReading())
+	{
+		unsigned char action;
+		aArchive << action;
+		m_eAction = static_cast<TIPActionEnum>(action);
+	}
+	else
+	{
+		unsigned char action = static_cast<unsigned char>(m_eAction);
+		aArchive << action;
+	}
+
+	aArchive << m_bActive;
+
+	if (aArchive.IsReading())
+		CreateStateMachine();
+
+	m_pStateMachine->SerializePersistentData(aArchive);
+
+	if (m_eAction == TYPE_TAKE)
+	{
+		bool bSwitch = m_TakeStateMachine.WillSwitchToPlaceWhenDone();
+		if (bSwitch)
+		{
+			m_PlacementStateMachine.SerializePersistentData(aArchive);
+			if (aArchive.IsReading())
+			{
+				m_eAction = TYPE_PLACE;
+				ConvertToAction(TYPE_TAKE, true);
+			}
+		}
+	}
+
+	return !aArchive.errorMessage;
+}
+
+void IInvestigationFocusPoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e5fbc0
+{
+	IEntity::SlayEd_QueryDrawInfo(dList);
+
+	switch (m_eAction)
+	{
+	case TYPE_EXAMINE:
+		m_ExamineStateMachine.SlayEd_QueryDrawInfo(dList);
+		break;
+	case TYPE_INSPECT:
+		m_InspectStateMachine.SlayEd_QueryDrawInfo(dList);
+		break;
+	case TYPE_MOVE:
+		m_MovementStateMachine.SlayEd_QueryDrawInfo(dList);
+		break;
+	case TYPE_PLACE:
+		m_PlacementStateMachine.SlayEd_QueryDrawInfo(dList);
+		break;
+	case TYPE_TAKE:
+		m_TakeStateMachine.SlayEd_QueryDrawInfo(dList);
+		break;
+	case TYPE_PUZZLE_KEYPAD:
+		m_puzzleKeyPadStateMachine.SlayEd_QueryDrawInfo(dList);
+		break;
+	case TYPE_PUZZLE_BLOCK_SLIDER:
+		m_puzzleBlockSliderStateMachine.SlayEd_QueryDrawInfo(dList);
+		break;
+	case TYPE_PUZZLE_LOCK_DIGIT:
+		m_puzzleDigitLockStateMachine.SlayEd_QueryDrawInfo(dList);
+		break;
+	case TYPE_PUZZLE_WIRE_SWAP:
+		m_puzzleWireSwapStateMachine.SlayEd_QueryDrawInfo(dList);
+		break;
+	}
+}
+
+void IInvestigationFocusPoint::CreateStateMachine() // FUNCTION: SHH 0x10e5fd40
+{
+	switch (m_eAction)
+	{
+	case TYPE_EXAMINE:
+		m_pStateMachine = &m_ExamineStateMachine;
+		break;
+	case TYPE_INSPECT:
+		m_pStateMachine = &m_InspectStateMachine;
+		break;
+	case TYPE_MOVE:
+		m_pStateMachine = &m_MovementStateMachine;
+		break;
+	case TYPE_PLACE:
+		m_pStateMachine = &m_PlacementStateMachine;
+		break;
+	case TYPE_TAKE:
+		m_pStateMachine = &m_TakeStateMachine;
+		break;
+	case TYPE_PUZZLE_KEYPAD:
+		m_pStateMachine = &m_puzzleKeyPadStateMachine;
+		break;
+	case TYPE_PUZZLE_BLOCK_SLIDER:
+		m_pStateMachine = &m_puzzleBlockSliderStateMachine;
+		break;
+	case TYPE_PUZZLE_LOCK_DIGIT:
+		m_pStateMachine = &m_puzzleDigitLockStateMachine;
+		break;
+	case TYPE_PUZZLE_WIRE_SWAP:
+		m_pStateMachine = &m_puzzleWireSwapStateMachine;
+		break;
+	}
+	Sleep();
+}
+
+void IInvestigationFocusPoint::Tick(const TGTickParams& params) // STUB: SHH 0x10e5fe60 // VisualHint_Tint missing inline body in RndRenderable.h:484 (120 bytes frame reserve)
+{
+	if (!m_pInvestigationObject || m_pInvestigationObject != IInvestigation::GetActiveInvestigation())
+		return;
+
+	if (IInvestigation::AnInvestigationIsActive() && !IInvestigation::GetActiveInvestigation()->IsOverInteractionTarget())
+		return;
+
+	if (m_bPerformingAction)
+	{
+		bool bExternalAction = false;
+		if (CheckForExternalActions())
+			bExternalAction = true;
+
+		if (IsPuzzle() && m_pInvestigationObject->GetPuzzleController())
+		{
+			if (!m_pInvestigationObject->GetPuzzleController()->ProcessState(m_input, params.elapsed))
+			{
+				if (m_pStateMachine && !bExternalAction)
+					m_pStateMachine->ProcessState(INPUT_NONE, params.elapsed);
+			}
+		}
+		else
+		{
+			if (m_pStateMachine && !bExternalAction)
+				m_pStateMachine->ProcessState(m_input, params.elapsed);
+		}
+
+		if (m_bSwitchedStates || IsActionDone() || bExternalAction)
+		{
+			if (m_pInvestigationObject.GetPtr())
+				m_pInvestigationObject->Trigger();
+			if (!bExternalAction)
+				CompleteAction();
+		}
+	}
+
+	if (m_pStateMachine && m_pInvestigationObject->GetActiveFocusPoint() == this)
+	{
+		TRGB color(0.996f, 0.9098f, 0.4196f);
+		if (m_pStateMachine->HasObjectAttached())
+		{
+			TGMMesh* pMesh = m_pStateMachine->GetObject()->Mesh();
+			if (pMesh && pMesh->m_pModel.IsResourceValid())
+			{
+				pMesh->m_pModel->VisualHint_Tint(1.0f, color, TRGB(0.0f, 0.0f, 0.0f), false);
+			}
+		}
+		m_pStateMachine->HighlightAdditionalObjects(params.elapsed, color);
+	}
+
+	m_input = INPUT_NONE;
 }
 
 
@@ -447,6 +612,54 @@ bool IInvestigationFocusPoint::IsThisInputConsumed(TInvestigationInputEnum input
 
 
 	return m_pStateMachine->IsThisInputConsumed(input);
+}
+
+void IInvestigationFocusPoint::ConvertToAction(TIPActionEnum eNewAction, bool bSetForTransitionBack) // FUNCTION: SHH 0x10e607f0
+{
+	IInvestigationFocusState* pNewState = 0;
+
+	switch (eNewAction)
+	{
+	case TYPE_INSPECT:
+		pNewState = &m_InspectStateMachine;
+		break;
+	case TYPE_EXAMINE:
+		pNewState = &m_ExamineStateMachine;
+		break;
+	case TYPE_MOVE:
+		pNewState = &m_MovementStateMachine;
+		break;
+	case TYPE_TAKE:
+		if (bSetForTransitionBack && m_eAction == TYPE_PLACE)
+		{
+			m_TakeStateMachine.SetHoldInHand(false);
+			m_TakeStateMachine.SwitchToPlaceWhenDone();
+			if (!m_TakeStateMachine.m_SndTake.IsValid() && !m_PlacementStateMachine.m_takeSound.IsEmpty())
+				m_TakeStateMachine.m_SndTake.Init(m_PlacementStateMachine.m_takeSound);
+			m_TakeStateMachine.ReplicateTriggerList(m_PlacementStateMachine.GetTakeTriggers());
+		}
+		pNewState = &m_TakeStateMachine;
+		break;
+	case TYPE_PLACE:
+		pNewState = &m_PlacementStateMachine;
+		break;
+	}
+
+	if (pNewState)
+	{
+		pNewState->SetObject(m_pStateMachine->m_pObject.GetPtr());
+		pNewState->m_dAdditionalHighlightObjects.Clear();
+		for (int i = 0; i < m_pStateMachine->m_dAdditionalHighlightObjects.Length(); ++i)
+			pNewState->m_dAdditionalHighlightObjects.Add(m_pStateMachine->m_dAdditionalHighlightObjects[i]);
+		pNewState->m_pAttachTo = m_pStateMachine->m_pAttachTo;
+		pNewState->m_idsAttachPntName = m_pStateMachine->m_idsAttachPntName;
+		m_pStateMachine = pNewState;
+	}
+
+	m_pStateMachine->SetFocusPoint(this);
+	m_eAction = eNewAction;
+	m_bSwitchedStates = true;
+	Activate();
 }
 
 

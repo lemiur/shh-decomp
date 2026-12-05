@@ -88,10 +88,10 @@ enum ResourceFlags
 struct TResource_Base
 {
 
-	TResource_Base(); // stdglobalresource.h:77
-
-
-
+	TResource_Base() : m_type(0), m_lockCount(0), m_streamGroup(-1), m_flags(0), m_pData(0), m_pStreamedData(0), m_origSize(0.0f), m_fileSize(0), m_pakFilePos(0), m_refinementCategory(0), m_hasBeenLoaded(false) // stdglobalresource.h:77
+	{
+		MemSet(m_untrackedBytes, 0, sizeof(m_untrackedBytes));
+	}
 
 
 
@@ -644,18 +644,18 @@ public:
 	}
 
 
-	bool Allocate(RESOURCETYPE resourceType); // stdglobalresource.h:593
+	bool Allocate(RESOURCETYPE resourceType) // stdglobalresource.h:593
+	{
+		ASSERTMSG(m_pResBase == NULL, "Allocating already allocated resource.");
+		m_pResBase = new TResource_Base;
+		if (!m_pResBase)
+			return false;
 
-
-
-	// Inline: /Ob1 keeps it out of line, and every caller reserves its locals.
-
-
-
-
-
-
-
+		m_pResBase->m_type = resourceType;
+		m_pResBase->m_pData = new T;
+		m_pResBase->m_flags |= RESOURCEFLAG_UNLOCK_DURING_MAP_UNLOAD;
+		return m_pResBase->m_pData != NULL;
+	}
 
 
 

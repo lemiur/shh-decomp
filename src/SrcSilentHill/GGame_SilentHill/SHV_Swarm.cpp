@@ -66,48 +66,48 @@ bool TSwarmAttachmentManager::AreAttachmentPointsAvailable() const // FUNCTION: 
 	}
 	return false;
 }
+#include "../../SrcCore/GHavokPhysics/HavokCharacterPhysics.h"
 
 
+bool TSwarmAttachmentManager::IsAnyAttachmentPointOccupied() const // FUNCTION: SHH 0x10ce9300
+{
+	int count = 0;
+	for (int i = 0; i < sm_bones.Length(); ++i)
+	{
+		if (sm_bones[i].IsOccupied())
+		{
+			ISwarm* pBug = rtti_cast<ISwarm>(TGO::GetObject(sm_bones[i].GetOccupant(), false));
+			if (!pBug || pBug->m_health.current <= 0.0f || pBug->m_health.isDead)
+			{
+				sm_bones[i].SetClaimed(0);
+				sm_bones[i].SetOccupant(0);
+			}
+			else
+				++count;
+		}
+	}
+	return count > 0;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TSwarmAttachmentManager::IsAnyAttachmentPointClaimed() const // FUNCTION: SHH 0x10ce9410
+{
+	int count = 0;
+	for (int i = 0; i < sm_bones.Length(); ++i)
+	{
+		if (sm_bones[i].IsClaimed())
+		{
+			ISwarm* pBug = rtti_cast<ISwarm>(TGO::GetObject(sm_bones[i].GetClaimed(), false));
+			if (!pBug || pBug->m_health.current <= 0.0f || pBug->m_health.isDead)
+			{
+				sm_bones[i].SetClaimed(0);
+				sm_bones[i].SetOccupant(0);
+			}
+			else
+				++count;
+		}
+	}
+	return count > 0;
+}
 
 
 
@@ -303,6 +303,25 @@ int TSwarmAttachmentManager::GetNextAttachment(bool available, int startingSwarm
 
 
 
+bool TSwarmAttachmentManager::DetachBugOnAttachment(int bone) // FUNCTION: SHH 0x10ce9b80
+{
+	if (bone < 0)
+		return false;
+	ASSERTMSG(bone >= 0 && bone < sm_bones.Length(), "invalid bone id in TSwarmAttachmentManager::DetachBugOnAttachment");
+	if (bone < 0 || bone >= sm_bones.Length())
+		return false;
+	TSwarmBone& theBone = sm_bones[bone];
+	if (theBone.GetClaimed())
+	{
+		ICharacter* pBug = rtti_cast<ICharacter>(TGO::GetObject(theBone.GetClaimed(), false));
+		if (pBug)
+			pBug->Phys_RemoveController();
+	}
+	theBone.SetOccupant(0);
+	theBone.SetClaimed(0);
+	m_flyingToBone = -1;
+	return true;
+}
 
 
 
@@ -310,6 +329,17 @@ int TSwarmAttachmentManager::GetNextAttachment(bool available, int startingSwarm
 
 
 
+void TSwarmAttachmentManager::ClaimOrUnClaimBone(bool claim, int bone) // FUNCTION: SHH 0x10ce9cd0
+{
+	ASSERTMSG(bone >= 0 && bone < sm_bones.Length(), "invalid bone id in TSwarmAttachmentManager::ClaimOrUnClaimBone");
+	if (bone < 0 || bone >= sm_bones.Length())
+		return;
+	TSwarmBone& theBone = sm_bones[bone];
+	if (claim)
+		theBone.SetClaimed(m_ownerID);
+	else
+		theBone.SetClaimed(0);
+}
 
 
 
@@ -318,82 +348,52 @@ int TSwarmAttachmentManager::GetNextAttachment(bool available, int startingSwarm
 
 
 
+bool TSwarmAttachmentManager::StartFlyingToAttachment(int bone, float travelTimeInSecs) // FUNCTION: SHH 0x10ce9dd0
+{
+	ASSERTMSG(bone >= 0 && bone < sm_bones.Length(), "invalid bone id in TSwarmAttachmentManager::StartFlyingToAttachment");
+	if (bone < 0 || bone >= sm_bones.Length())
+		return false;
 
+	TSwarmBone& theBone = sm_bones[bone];
+	m_flyingToBone = bone;
 
 
 
+	ASSERT(!theBone.IsOccupied() || (theBone.GetClaimed() != 0 && theBone.GetClaimed() == m_ownerID));
+	theBone.SetClaimed(m_ownerID);
 
 
+	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
+	ASSERT(pMe);
+	if (!pMe)
+		return false;
 
+	pMe->Phys_RemoveController();
+	pMe->m_pPhysicsControl = new TCommit_FlyToTarget(pMe, travelTimeInSecs, theBone.GetBoneName(), TGO::GetPlayer()->GetID());
+	return true;
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TSwarmAttachmentManager::StartFlyingToCharacter(int targetID, const TVector& offset, float speed) // FUNCTION: SHH 0x10cea060
+{
+	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
+	ASSERT(pMe);
+	if (!pMe)
+		return;
+	pMe->Phys_RemoveController();
+	TCommit_FlyToTarget* pPhys = new TCommit_FlyToTarget(pMe, 1.0f, TIDString("origin"), targetID);
+	pMe->m_pPhysicsControl = pPhys;
+	SetOffset(false, offset, 0.0f);
+	pPhys->SetUseSpeedNotTravelTime(speed);
+	pPhys->SetFaceFlightPath(false);
+	pMe->m_worldCollisionRep->Enable();
+	pMe->Phys_SetCharacterCollisions(true);
+	pMe->Phys_SetEnvironCollisions(true);
+	pPhys->Tick(0.00001f);
+}
 
 
 
@@ -417,105 +417,105 @@ void TSwarmAttachmentManager::StopFlying() // FUNCTION: SHH 0x10cea230
 
 
 
+void TSwarmAttachmentManager::SetTangentOffset(bool startTangent, const TVector& value, float blendTime) // FUNCTION: SHH 0x10cea2d0
+{
+	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
+	ASSERT(pMe);
+	if (!pMe)
+		return;
 
+	TCommit_FlyToTarget* pPhys = rtti_cast<TCommit_FlyToTarget>(pMe->m_pPhysicsControl);
 
+	ASSERT(pPhys);
+	if (!pPhys)
+		return;
 
+	pPhys->SetTangentOffset(startTangent, value, blendTime);
+}
 
 
+void TSwarmAttachmentManager::SetOffset(bool start, const TVector& value, float blendTime) // FUNCTION: SHH 0x10cea3a0
+{
+	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
+	ASSERT(pMe);
+	if (!pMe)
+		return;
 
+	TCommit_FlyToTarget* pPhys = rtti_cast<TCommit_FlyToTarget>(pMe->m_pPhysicsControl);
 
+	ASSERT(pPhys);
+	if (!pPhys)
+		return;
 
+	pPhys->SetOffset(start, value, blendTime);
+}
 
 
+void TSwarmAttachmentManager::SetBlendToAttachment(bool blendToAttachment) // FUNCTION: SHH 0x10cea470
+{
+	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
+	ASSERT(pMe);
+	if (!pMe)
+		return;
 
+	TCommit_FlyToTarget* pPhys = rtti_cast<TCommit_FlyToTarget>(pMe->m_pPhysicsControl);
 
+	ASSERT(pPhys);
+	if (!pPhys)
+		return;
 
+	pPhys->SetBlendToAttachment(blendToAttachment);
+}
 
 
+void TSwarmAttachmentManager::SetBlendAmount(float amount) // FUNCTION: SHH 0x10cea530
+{
+	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
+	ASSERT(pMe);
+	if (!pMe)
+		return;
 
+	TCommit_FlyToTarget* pPhys = rtti_cast<TCommit_FlyToTarget>(pMe->m_pPhysicsControl);
 
+	ASSERT(pPhys);
+	if (!pPhys)
+		return;
 
+	pPhys->SetBlendAmount(amount);
+}
 
 
 
+bool TSwarmAttachmentManager::MidairCollision() // FUNCTION: SHH 0x10cea5f0
+{
+	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
+	ASSERT(pMe);
+	if (!pMe)
+		return false;
 
+	TCommit_FlyToTarget* pPhys = rtti_cast<TCommit_FlyToTarget>(pMe->m_pPhysicsControl);
 
+	ASSERT(pPhys);
+	if (!pPhys)
+		return false;
 
+	return pPhys->MidairCollision();
+}
 
 
+float TSwarmAttachmentManager::HowMuchFlightIsComplete() const // FUNCTION: SHH 0x10cea6b0
+{
+	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
+	ASSERT(pMe);
+	if (!pMe)
+		return -1.0f;
 
+	TCommit_FlyToTarget* pPhys = rtti_cast<TCommit_FlyToTarget>(pMe->m_pPhysicsControl);
+	if (!pPhys)
+		return -1.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pPhys->HowMuchFlightIsComplete();
+}
 
 
 
@@ -558,22 +558,22 @@ const char* TSwarmAttachmentManager::GetDetachSequence(int attachID) const // FU
 
 
 
+void TSwarmAttachmentManager::SetFlightSpeed(float speed0to1) // FUNCTION: SHH 0x10ceaae0
+{
+	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
+	ASSERT(pMe);
+	if (!pMe)
+		return;
+
+	TCommit_FlyToTarget* pPhys = rtti_cast<TCommit_FlyToTarget>(pMe->m_pPhysicsControl);
 
 
+	ASSERT(pPhys);
+	if (!pPhys)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pPhys->SetFlightSpeed(speed0to1);
+}
 
 
 
@@ -618,13 +618,13 @@ int TSwarmAttachmentManager::GetBugOnAttachment(int attachmentID) const // FUNCT
 }
 
 
-int TSwarmAttachmentManager::GetBugOnClaimedAttachment(int attachmentID) const // STUB: SHH 0x10ceaf00 // Attachment bounds assert and claim accessor await byte verification.
+int TSwarmAttachmentManager::GetBugOnClaimedAttachment(int attachmentID) const // FUNCTION: SHH 0x10ceaf00
 {
 	ASSERTMSG(sm_bones.Length() == 0 || (attachmentID >= 0 && attachmentID < sm_bones.Length()), "invalid bone id in TSwarmAttachmentManager::GetBugOnAttachment");
 	if (sm_bones.Length() == 0 || attachmentID < 0 || attachmentID >= sm_bones.Length())
 		return 0;
-
-	return sm_bones[attachmentID].GetClaimed();
+	TSwarmBone& theBone = sm_bones[attachmentID];
+	return theBone.GetClaimed();
 }
 
 int TSwarmAttachmentManager::GetNumAttachmentPoints() const // FUNCTION: SHH 0x10ceb000
@@ -634,13 +634,13 @@ int TSwarmAttachmentManager::GetNumAttachmentPoints() const // FUNCTION: SHH 0x1
 
 
 
-bool TSwarmAttachmentManager::IsBugOnAttachment(int attachmentID) const // STUB: SHH 0x10ceb020 // Attachment bounds assert and occupancy query await byte verification.
+bool TSwarmAttachmentManager::IsBugOnAttachment(int attachmentID) const // FUNCTION: SHH 0x10ceb020
 {
 	ASSERTMSG(sm_bones.Length() == 0 || (attachmentID >= 0 && attachmentID < sm_bones.Length()), "invalid bone id in TSwarmAttachmentManager::GetBugOnAttachment");
 	if (sm_bones.Length() == 0 || attachmentID < 0 || attachmentID >= sm_bones.Length())
 		return false;
-
-	return sm_bones[attachmentID].IsOccupied();
+	TSwarmBone& theBone = sm_bones[attachmentID];
+	return theBone.IsOccupied();
 }
 
 bool TSwarmAttachmentManager::IsCharacterAttached(int characterID) const // FUNCTION: SHH 0x10ceb120
@@ -657,7 +657,54 @@ bool TSwarmAttachmentManager::IsCharacterAttached(int characterID) const // FUNC
 	return attached;
 }
 
+
+
+
+
+
+
 // Template and compiler-generated instances in this object:
+
+TCommit_FlyToTarget::~TCommit_FlyToTarget() // FUNCTION: SHH 0x10ceb760
+{
+	pCharacter->m_canBeATarget = true;
+	if (pCharacter->m_worldCollisionRep)
+		pCharacter->m_worldCollisionRep->Enable();
+	pCharacter->SetVelocityZero();
+	pCharacter->Phys_SetStickToGround(false);
+}
+
+void TCommit_FlyToTarget::SetTangentOffset(bool startTangent, const TVector& value, float blendTime) // FUNCTION: SHH 0x10cec680
+{
+	if (startTangent)
+	{
+		m_startTan.SetNewTarget(value);
+		m_startTan.SetSmoothTime(blendTime);
+	}
+	else
+	{
+		m_endTan.SetNewTarget(value);
+		m_endTan.SetSmoothTime(blendTime);
+	}
+}
+
+void TCommit_FlyToTarget::SetOffset(bool start, const TVector& value, float blendTime) // FUNCTION: SHH 0x10cec700
+{
+	if (start)
+	{
+		m_startOffset.SetNewTarget(value);
+		m_startOffset.SetSmoothTime(blendTime);
+	}
+	else
+	{
+		m_endOffset.SetNewTarget(value);
+		m_endOffset.SetSmoothTime(blendTime);
+	}
+}
+
+// FUNCTION: SHH 0x10ced5d0 ??1TCommitCharacterPhysics@@UAE@XZ
+// FUNCTION: SHH 0x10ced740 ??_GTCommit_FlyToTarget@@UAEPAXI@Z
+// FUNCTION: SHH 0x10cedb50 ??$rtti_cast@UTCommit_FlyToTarget@@@@YAPAUTCommit_FlyToTarget@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x10ced560 ??1TSwarmBone@TSwarmAttachmentManager@@QAE@XZ
 // STUB: SHH 0x10ced780 ??GTVector@@QBE?AU0@XZ // The unary operator is unreferenced by the reconstructed bodies.
 // FUNCTION: SHH 0x10ced900 ??1?$TSmoother@UTVector@@@@QAE@XZ

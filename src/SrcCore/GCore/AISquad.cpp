@@ -587,6 +587,7 @@ void TAISquad::MonitorStanceChanges() // STUB: SHH 0x106e2a80 // retail spills t
 // FUNCTION: SHH 0x106e37a0 ?SetAllocLength@?$TArray@PAUTAIActivity@@@@QAEXH@Z
 // FUNCTION: SHH 0x106e3950 ?Allocate@?$TArray@PAUTAIActivity@@@@CAPAPAUTAIActivity@@H@Z
 // FUNCTION: SHH 0x106e39a0 ?Erase@?$TArray@PAUTAIActivity@@@@QAEXPAPAUTAIActivity@@0@Z
+// FUNCTION: SHH 0x106e2ed0 ??_GTAISquad@@UAEPAXI@Z
 
 template TArray<TAIActivity*>::TArray();
 template TArray<TAIActivity*>::~TArray();

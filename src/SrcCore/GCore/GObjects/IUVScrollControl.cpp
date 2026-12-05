@@ -12,7 +12,7 @@ INSTANCE_IMPLEMENT(IUVScrollControl, IEntity) // FUNCTION: SHH 0x102b8830 // FUN
 #include "TCinematic.h"
 #include "TCinematics.h"
 
-static const double DEGREES_TO_RADIANS = 0.017453292f;
+#define DEGREES_TO_RADIANS 0.017453292f
 
 
 
@@ -90,11 +90,11 @@ const char* IUVScrollControl::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x102b
 
 
 
-void IUVScrollControl::Prop_Serialize() // STUB: SHH 0x102b8d30 // The group-list property helper still needs the retail expansion.
+void IUVScrollControl::Prop_Serialize() // FUNCTION: SHH 0x102b8d30
 {
 	IEntity::Prop_Serialize();
 
-	GetScriptDef()->Prop_AddGrpList_("Meshes", m_dUVScrollMesh, 256, 0, __FILE__, __LINE__);
+	TProperty* pProp = GetScriptDef()->Prop_AddGrpList_("Meshes", m_dUVScrollMesh, 256, 0, __FILE__, __LINE__);
 }
 
 
@@ -383,14 +383,14 @@ void IUVScrollControl::EndScroll() // FUNCTION: SHH 0x102b9a50 // The revised lo
 
 
 
-void IUVScrollControl::ProcessEvents(TCineList& List, TMatrix3& Matrix, void (*ProcessEventFunction)(float, TCine_Event*, TCine_Event*, TMatrix3&)) // STUB: SHH 0x102b9ac0 // Retail computes the sine argument on x87 (fmul/fsub) where ours uses SSE2, and iEnd/pPrevEvent and the float slots are ordered differently
+void IUVScrollControl::ProcessEvents(TCineList& List, TMatrix3& Matrix, void (*ProcessEventFunction)(float, TCine_Event*, TCine_Event*, TMatrix3&)) // FUNCTION: SHH 0x102b9ac0
 {
 	TCineList::TEventIterator i = List.Begin();
 	TCineList::TEventIterator iEnd;
 
 
-	TCine_Interp* pPrevEvent = rtti_cast<TCine_Interp>(*i);
-	for (; !pPrevEvent && i != iEnd; ++i)
+	TCine_Interp* pLastEvent = rtti_cast<TCine_Interp>(*i);
+	for (; !pLastEvent && i != iEnd; ++i)
 	{
 	}
 
@@ -403,21 +403,21 @@ void IUVScrollControl::ProcessEvents(TCineList& List, TMatrix3& Matrix, void (*P
 
 
 
-		if (pEvent->GetBeginTime() >= m_Timer && m_Timer > pPrevEvent->GetBeginTime())
+		if (pEvent->GetBeginTime() >= m_Timer && m_Timer > pLastEvent->GetBeginTime())
 		{
 
-			float Scale = (m_Timer - pPrevEvent->GetBeginTime()) / (pEvent->GetBeginTime() - pPrevEvent->GetBeginTime());
-			float SmoothScale = (MSin((Scale * 180.0 - 90.0) * DEGREES_TO_RADIANS) + 1.0) * 0.5;
-			float Blend = Scale < 0.5 ? pPrevEvent->m_fTimeInterp : pEvent->m_fTimeInterp;
+			float fScale = (m_Timer - pLastEvent->GetBeginTime()) / (pEvent->GetBeginTime() - pLastEvent->GetBeginTime());
+			float SmoothScale = (sinf((fScale * 180.0 - 90.0) * DEGREES_TO_RADIANS) + 1.0) * 0.5;
+			float Blend = fScale < 0.5 ? pLastEvent->m_fTimeInterp : pEvent->m_fTimeInterp;
 
-			float FinalScale = SmoothScale * Blend + Scale * (1.0 - Blend);
+			float Scale = SmoothScale * Blend + fScale * (1.0f - Blend);
 
-			ProcessEventFunction(FinalScale, pPrevEvent, pEvent, Matrix);
+			ProcessEventFunction(Scale, pLastEvent, pEvent, Matrix);
 			break;
 		}
 
 
-		pPrevEvent = pEvent;
+		pLastEvent = pEvent;
 	}
 }
 
@@ -509,12 +509,12 @@ void IUVScrollControl::ProcessScaleEvent(float Scale, TCine_Event* pPrevEvent, T
 
 
 
-TUVScrollMesh::TUVScrollMesh() : m_CenterPoint(0.5f, 0.5f) // STUB: SHH 0x102ba380 // The member construction leaves different exception cleanup and temporary storage.
+TUVScrollMesh::TUVScrollMesh() : m_pObject(0), m_CenterPoint(0.5f, 0.5f) // FUNCTION: SHH 0x102ba380
 {
 	m_IsScrolling = false;
 	if (TGO::RunningEditor())
 	{
-		m_dMeshNameList.Add(TString("None"));
+		TString str("None"); m_dMeshNameList.Add(str);
 	}
 }
 

@@ -281,34 +281,34 @@ public:
 	virtual ~TWeaponProjectile(); // override, tweaponprojectile.cpp:175
 	void Reset(); // tweaponprojectile.cpp:184
 	const scripting::TSequence* GetAttackerSequence() const;
-	const TWeaponProjectileTemplate* GetData(); // tweaponprojectile.h:502
-	bool GetExplosiveArmed(); // tweaponprojectile.h:503
-	float GetLifeTimeElapsed(); // tweaponprojectile.h:504
+	const TWeaponProjectileTemplate* GetData() { return m_templateData; } // tweaponprojectile.h:502
+	bool GetExplosiveArmed() { return m_explosiveArmed; } // tweaponprojectile.h:503
+	float GetLifeTimeElapsed() { return m_lifetimeElapsedTime; } // tweaponprojectile.h:504
 	int GetOwnerID() const;
 	const TString& GetProjectileName();
-	bool GetProximityArmed(); // tweaponprojectile.h:507
-	const TVector& GetSpawnPosition(); // tweaponprojectile.h:508
+	bool GetProximityArmed() { return m_proximityArmed; } // tweaponprojectile.h:507
+	const TVector& GetSpawnPosition() { return m_spawnPosition; } // tweaponprojectile.h:508
 	const TVector& GetTargetDirection() const;
 	const TVector& GetDirection() const;
 	physics::TCollisionRep* GetCollisionRep() { return m_collisionRep; } // tweaponprojectile.h:511
-	const TVector& GetPosition(); // tweaponprojectile.h:512
+	const TVector& GetPosition() { return m_position; } // tweaponprojectile.h:512
 	int GetID() { return m_id; } // tweaponprojectile.h:513
-	TRndPixelLight* GetLight(); // tweaponprojectile.h:514
-	float GetLightLifetimeElapsed(); // tweaponprojectile.h:515
-	float GetLightFadeElapsed(); // tweaponprojectile.h:516
-	bool GetLightFadeUp(); // tweaponprojectile.h:517
-	bool GetDeleteLight(); // tweaponprojectile.h:518
+	TRndPixelLight* GetLight() { return m_pLight; } // tweaponprojectile.h:514
+	float GetLightLifetimeElapsed() { return m_lightLifetimeElapsedTime; } // tweaponprojectile.h:515
+	float GetLightFadeElapsed() { return m_lightFadeElapsedTime; } // tweaponprojectile.h:516
+	bool GetLightFadeUp() { return m_lightFadeUp; } // tweaponprojectile.h:517
+	bool GetDeleteLight() { return m_deleteLight; } // tweaponprojectile.h:518
 	TGMMesh* GetMesh() const;
 	void SetCharacterOwnerID(const int);
-	void SetExplosiveArmed(bool Arm); // tweaponprojectile.h:525
+	void SetExplosiveArmed(bool Arm) { m_explosiveArmed = Arm; } // tweaponprojectile.h:525
 	void SetOwnerID(const int);
-	void SetProximityArmed(bool Arm); // tweaponprojectile.h:527
+	void SetProximityArmed(bool Arm) { m_proximityArmed = Arm; } // tweaponprojectile.h:527
 	void SetId(int id) { m_id = id; } // tweaponprojectile.h:528
-	void SetLight(TRndPixelLight* pLight); // tweaponprojectile.h:529
-	void SetLightLifetimeElapsed(float time); // tweaponprojectile.h:530
-	void SetLightFadeElapsed(float time); // tweaponprojectile.h:531
-	void SetLightFadeUp(bool fadeUp); // tweaponprojectile.h:532
-	void SetDeleteLight(bool bDelete); // tweaponprojectile.h:533
+	void SetLight(TRndPixelLight* pLight) { m_pLight = pLight; } // tweaponprojectile.h:529
+	void SetLightLifetimeElapsed(float time) { m_lightLifetimeElapsedTime = time; } // tweaponprojectile.h:530
+	void SetLightFadeElapsed(float time) { m_lightFadeElapsedTime = time; } // tweaponprojectile.h:531
+	void SetLightFadeUp(bool fadeUp) { m_lightFadeUp = fadeUp; } // tweaponprojectile.h:532
+	void SetDeleteLight(bool bDelete) { m_deleteLight = bDelete; } // tweaponprojectile.h:533
 	virtual void BroadcastAILineEvent(const TVector& start, const TVector& end); // vtbl slot 3, tweaponprojectile.cpp:236
 	void DeleteNextTick(); // tweaponprojectile.h:539
 	void Detonate(); // tweaponprojectile.cpp:258

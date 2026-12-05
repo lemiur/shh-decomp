@@ -15,13 +15,13 @@
 #include "CharacterInventory.h"
 #include "IWeapon.h"
 #include "SHV_TInspectItem.h"
-
+#include "SHV_ControllerRemap.h"
+#include "../../Slayer/Engine/eGraphics/MoviePlayer/RndPlaybackInterface.h"
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
-
-
-
-
-
+#include "WpnComAmmo.h"
+#include "SHV_WpncomSHVInfo.h"
+#include "CommandManager.h"
+#undef GetObject
 
 
 
@@ -164,37 +164,38 @@ void _UI::TUISubtitleScript::QueueSubtitle(localization::TText speakerTag, local
 	m_dSubtitleDataList.Add(pSubtitleData);
 }
 
-void _UI::TUISubtitleScript::StartSubtitle() // STUB: SHH 0x10d9e7a0
+void _UI::TUISubtitleScript::StartSubtitle() // FUNCTION: SHH 0x10d9e7a0
 {
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
+	TUITextScreenItem* pSpeakerText = GetSpeakerTextScreenItem();
+	TUIWordWrappedTextScreenItem* pDialogueText = GetDialogueTextScreenItem();
+	TUIScreenItem* pSubContainer = GetSubtitleContainer();
+	TUIScreenItem* pSpeakerContainer = GetSpeakerContainer();
+	m_pCurrentSubtitle = m_dSubtitleDataList[0];
+	m_dSubtitleDataList.Remove(0);
+	if (pSpeakerText)
+		pSpeakerText->SetText(m_pCurrentSubtitle->speakerTag.UnicodeString());
+	if (pDialogueText)
+		pDialogueText->SetText(m_pCurrentSubtitle->dialogueTag);
+	int totalWidth = pDialogueText->GetWidth() + 15;
+	if (pSubContainer)
+		pSubContainer->SetBaseXCoordinate((float)(640 - totalWidth / 2));
+	if (pSpeakerContainer && pDialogueText)
+	{
+		int height = (pDialogueText->GetNumberLines() - 1) * pDialogueText->GetLineSpacing();
+		pSpeakerContainer->SetBaseYCoordinate((float)(-height));
+	}
+	ActivateSubtitleScreenItem();
 }
+
+
+
+
+
+
+
+
+
+
 
 void _UI::TUISubtitleScript::EndSubtitle() // FUNCTION: SHH 0x10d9e930
 {
@@ -610,33 +611,23 @@ _UI::TUIController* _UI::TUIStrugglePromptScript::GetStrugglePromptAnimationList
 	return rtti_cast<TUIController>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(TIDStringLiteral("StrugglePromptAnimationList")));
 }
 
-_UI::TUIControllerTextureSwitcher* _UI::TUIStrugglePromptScript::GetTextureSwitcherByCommand(int eCommand) const // STUB: SHH 0x10da0470
+_UI::TUIControllerTextureSwitcher* _UI::TUIStrugglePromptScript::GetTextureSwitcherByCommand(int eCommand) const // FUNCTION: SHH 0x10da0470
 {
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
+	TUIController* pList = GetStrugglePromptAnimationListController();
+	if (pList)
+	{
+		TArray<TUIController*> dChildren;
+		pList->GetChildren(dChildren, false);
+		const char* pIconName = static_cast<ISilentHillControllerRemapManager*>(ISilentHillControllerRemapManager::GetSingleton())->GetIconFileNameFromCommand((unsigned char)eCommand, true);
+		if (!pIconName)
+			return 0;
+		for (int i = 0; i < dChildren.Length(); ++i)
+		{
+			TUIControllerTextureSwitcher* pSwitcher = rtti_cast<TUIControllerTextureSwitcher>(dChildren[i]);
+			if (pSwitcher && !StrICmp(pIconName, pSwitcher->GetNewTextureFilename()))
+				return pSwitcher;
+		}
+	}
 	return 0;
 }
 
@@ -644,15 +635,27 @@ _UI::TUIControllerTextureSwitcher* _UI::TUIStrugglePromptScript::GetTextureSwitc
 
 
 
-_UI::TResponseData::TResponseData(_UI::TUISilentHillScriptInterface* pScriptInterface, TIDString, TIDString, TIDString, TIDString, int) // STUB: SHH 0x10da05b0
+
+
+
+
+
+
+
+
+
+
+
+
+_UI::TResponseData::TResponseData(_UI::TUISilentHillScriptInterface* pScriptInterface, TIDString containerName, TIDString activateControllerName, TIDString deactivateControllerName, TIDString animateControllerName, int eCommand) // FUNCTION: SHH 0x10da05b0
+	: m_pScriptInterface(0), m_pContainer(0), m_pActivateController(0), m_pDeactivateController(0), m_pAnimateController(0), m_bActive(false), m_eCommand(0)
 {
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
+	m_pScriptInterface = pScriptInterface;
+	m_eCommand = eCommand;
+	m_pContainer = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(containerName));
+	m_pActivateController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(activateControllerName));
+	m_pDeactivateController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(deactivateControllerName));
+	m_pAnimateController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(animateControllerName));
 }
 
 _UI::TUISilentHillScriptInterface* _UI::TResponseData::GetScriptInterface() // FUNCTION: SHH 0x10da08a0
@@ -835,44 +838,45 @@ _UI::TUIAmmoCountScript::~TUIAmmoCountScript() // FUNCTION: SHH 0x10da1670
 
 
 
-void _UI::TUIAmmoCountScript::Tick(float elapsed) // STUB: SHH 0x10da1c70
+void _UI::TUIAmmoCountScript::Tick(float elapsed) // FUNCTION: SHH 0x10da1c70
 {
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
+	if (!GetSilentHillScriptInterface()->IsHUDActive())
+		return;
+	if (TGO::Cine_IsCutsceneRunning())
+	{
+		if (IsActive())
+			DeactivateAmmoCount();
+		return;
+	}
+	if (TRndPlaybackInterface::GetFullscreenPlaybackInterface())
+	{
+		if (IsActive())
+			DeactivateAmmoCount();
+		return;
+	}
+	if (m_bAutoControl)
+	{
+		IWeapon* pWeapon = GetPlayerHeldWeapon();
+		if (IsActive())
+		{
+			if (!pWeapon || !pWeapon->Weapon_HasRangedComponent())
+				DeactivateAmmoCount();
+		}
+		else
+		{
+			if (pWeapon && pWeapon->Weapon_HasRangedComponent())
+				ActivateAmmoCount();
+		}
+	}
+	if (IsActive())
+		UpdateAmmoCount();
 }
+
+
+
+
+
+
 
 
 IWeapon* _UI::TUIAmmoCountScript::GetPlayerHeldWeapon() const // FUNCTION: SHH 0x10da1d80
@@ -884,94 +888,68 @@ IWeapon* _UI::TUIAmmoCountScript::GetPlayerHeldWeapon() const // FUNCTION: SHH 0
 	return rtti_cast<IWeapon>(pPlayer->Inventory()->HeldItem());
 }
 
-void _UI::TUIAmmoCountScript::UpdateAmmoCount() // STUB: SHH 0x10da1dd0
+void _UI::TUIAmmoCountScript::UpdateAmmoCount() // STUB: SHH 0x10da1dd0 (956/956 exact instructions; local-name slot order only)
 {
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
+	IWeapon* pWeapon = GetPlayerHeldWeapon();
+	if (!pWeapon)
+		return;
+	if (!pWeapon->Weapon_HasRangedComponent())
+		return;
+	TArray<TWeaponComponentBase*> dComponentList;
+	pWeapon->GetComponents("Ammo", dComponentList);
+	if (dComponentList.Length() < 1)
+		return;
+	TWeaponComponentAmmo* pWpnAmmo = (TWeaponComponentAmmo*)dComponentList[0];
+	if (!pWpnAmmo)
+		return;
+	TUINonLocalizedTextScreenItem* pCurrentAmmo = GetCurrentAmmoScreenItem();
+	TUINonLocalizedTextScreenItem* pTotalAmmo = GetTotalAmmoScreenItem();
+	TUINonLocalizedTextScreenItem* pOldAmmo = GetOldAmmoScreenItem();
+	TUINonLocalizedTextScreenItem* pAmmoSlash = m_pAmmoSlashScreenItem;
+	TString wpnName(pWeapon->GetName());
+	bool isLaser = (wpnName == "laser");
+	if (isLaser)
+	{
+		pCurrentAmmo->SetVisible(false);
+		pTotalAmmo->SetVisible(false);
+		pAmmoSlash->SetVisible(false);
+	}
+	else
+	{
+		pCurrentAmmo->SetVisible(true);
+		pTotalAmmo->SetVisible(true);
+		pAmmoSlash->SetVisible(true);
+	}
+	if (pOldAmmo && !pOldAmmo->IsVisible())
+	{
+		if (m_lastKnownAmmoInClip - 1 == pWpnAmmo->GetCurrentAmmoInClip() && m_lastKnownWeaponID == pWeapon->GetID())
+		{
+			TString oldAmmo("%d", m_lastKnownAmmoInClip);
+			pOldAmmo->SetNonLocalizedText(oldAmmo);
+			TurnOnFireAnimation();
+		}
+		m_lastKnownAmmoInClip = pWpnAmmo->GetCurrentAmmoInClip();
+		m_lastKnownWeaponID = pWeapon->GetID();
+	}
+	if (pCurrentAmmo)
+	{
+		TString ammoClip("%d", pWpnAmmo->GetCurrentAmmoInClip());
+		pCurrentAmmo->SetNonLocalizedText(ammoClip);
+	}
+	if (pTotalAmmo)
+	{
+		TString ammoMax("%d", pWpnAmmo->GetUnloadedAmmo());
+		pTotalAmmo->SetNonLocalizedText(ammoMax);
+	}
+	for (int i = 0; i < 4; ++i)
+	{
+		if (!m_dAmmoDataListScreenItem[i])
+			continue;
+		if (!StrICmp(pWeapon->GetName(), m_dAmmoDataList[i].weaponName))
+			m_dAmmoDataListScreenItem[i]->SetVisible(true);
+		else
+			m_dAmmoDataListScreenItem[i]->SetVisible(false);
+	}
 }
 
 void _UI::TUIAmmoCountScript::ActivateAmmoCount() // FUNCTION: SHH 0x10da2190
@@ -1112,68 +1090,47 @@ void _UI::TUIInspectionScript::OnMapUnload() // FUNCTION: SHH 0x10da2670
 
 
 
-void _UI::TUIInspectionScript::Activate(int entityID, bool bPauseGame) // STUB: SHH 0x10da28d0
+void _UI::TUIInspectionScript::Activate(int entityID, bool bPauseGame) // STUB: SHH 0x10da28d0 (1065/1065 exact instructions; local-name slot order only)
 {
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
+	if (IsActive())
+		return;
+	m_pInspectItem = new TInspectItem;
+	m_timeUntilCanInteract = 0.5f;
+	IObject* pEntity = TGO::GetObject(entityID, false);
+	IInstancePtr<IObject> entityPtr(pEntity);
+	float inspectionDepth = 20.0f;
+	float inspectionXRot = 0.0f;
+	float inspectionYRot = 0.0f;
+	float inspectionZRot = 0.0f;
+	IWeapon* pWeapon = rtti_cast<IWeapon>(pEntity);
+	if (pWeapon)
+	{
+		TArray<TWeaponComponentBase*> dComponents;
+		pWeapon->GetComponents("SHVInfo", dComponents);
+		if (dComponents.Length())
+		{
+			TWeaponComponentSHVInfo* pInfo = rtti_cast<TWeaponComponentSHVInfo>(dComponents[0]);
+			if (pInfo)
+			{
+				inspectionDepth = pInfo->GetInspectionDepth();
+				inspectionXRot = pInfo->GetInspectionXRotation();
+				inspectionYRot = pInfo->GetInspectionYRotation();
+				inspectionZRot = pInfo->GetInspectionZRotation();
+				m_pickupTextTag = pInfo->GetPickupTextTag();
+				GetSilentHillScriptInterface()->TextMessage_Remove(TIDStringLiteral("IDS_PICKUP_TAKE"));
+				GetSilentHillScriptInterface()->TextMessage_Queue(m_pickupTextTag, TIDStringLiteral("White"), -1.0f, 1, 3, false);
+			}
+		}
+		pWeapon->PlayPickupSound();
+	}
+	m_pInspectItem->Init(entityPtr, inspectionDepth, inspectionXRot, inspectionYRot, inspectionZRot, false);
+	m_pInspectItem->StartInspect();
+	m_bGamePaused = bPauseGame;
+	if (m_bGamePaused)
+		TGO::FreezeGame(true, false, true, false);
+	EnableHelpButtons();
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(GetSilentHillScriptInterface()->GetPlayerInputStream(), 0x22, true);
+	GetSilentHillScriptInterface()->GetManager()->SetInputEnabled(false);
 }
 
 void _UI::TUIInspectionScript::Deactivate() // FUNCTION: SHH 0x10da2d00
@@ -1558,44 +1515,44 @@ bool _UI::TUIBurnInTextScript::Call(TIDString message) // FUNCTION: SHH 0x10da4f
 }
 
 
-void _UI::TUIBurnInTextScript::Activate(TIDString) // STUB: SHH 0x10da4f70
+void _UI::TUIBurnInTextScript::Activate(TIDString screenItemName) // FUNCTION: SHH 0x10da4f70
 {
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-	// statement
+	TUIScreenItem* pItem = GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetScreenItem(screenItemName);
+	if (!pItem)
+		return;
+	if (!m_pBurnInText_Container)
+		return;
+	if (!pItem->IsVisible())
+		return;
+	TArray<TUIScreenItem*> dTextList;
+	m_pBurnInText_Container->GetChildren(dTextList, false);
+	for (int i = 0; i < dTextList.Length(); ++i)
+	{
+		TUITextScreenItem* pText = rtti_cast<TUITextScreenItem>(dTextList[i]);
+		if (pText)
+		{
+			pText->Clone(rtti_cast<TUITextScreenItem>(pItem));
+			pText->SetBaseAlpha(0.65f);
+			pText->SetTextColorName(TIDStringLiteral("PureWhite"));
+			switch (i)
+			{
+			case 0:
+				pText->SetBaseYCoordinate((float)(pText->GetBaseYCoordinate() - 5.0));
+				break;
+			case 1:
+				pText->SetBaseYCoordinate((float)(pText->GetBaseYCoordinate() + 5.0));
+				break;
+			case 2:
+				pText->SetBaseXCoordinate((float)(pText->GetBaseXCoordinate() - 5.0));
+				break;
+			case 3:
+				pText->SetBaseXCoordinate((float)(pText->GetBaseXCoordinate() + 5.0));
+				break;
+			}
+		}
+	}
+	if (m_pBurnInText_AlphaTimer)
+		m_pBurnInText_AlphaTimer->Trigger(0);
 }
 
 
@@ -1640,29 +1597,27 @@ void _UI::TUIHelpButtonScript::Deactivate(int numberOfButtons) // FUNCTION: SHH 
 	TurnOffButtons(numberOfButtons);
 }
 
-_UI::TUITextScreenItem* _UI::TUIHelpButtonScript::GetButtonTextScreenItem(int buttonIndex) const // STUB: SHH 0x10da5450
+_UI::TUITextScreenItem* _UI::TUIHelpButtonScript::GetButtonTextScreenItem(int buttonIndex) const // FUNCTION: SHH 0x10da5450
 {
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
+	switch (buttonIndex)
+	{
+	case 0: return rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("Foreground_FirstButton_Text"));
+	case 1: return rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("Foreground_SecondButton_Text"));
+	case 2: return rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("Foreground_ThirdButton_Text"));
+	case 3: return rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("Foreground_FourthButton_Text"));
+	}
 	return 0;
 }
 
-_UI::TUITextureScreenItem* _UI::TUIHelpButtonScript::GetButtonIconScreenItem(int buttonIndex) const // STUB: SHH 0x10da56f0
+_UI::TUITextureScreenItem* _UI::TUIHelpButtonScript::GetButtonIconScreenItem(int buttonIndex) const // FUNCTION: SHH 0x10da56f0
 {
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
+	switch (buttonIndex)
+	{
+	case 0: return rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("Foreground_FirstButton_Icon"));
+	case 1: return rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("Foreground_SecondButton_Icon"));
+	case 2: return rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("Foreground_ThirdButton_Icon"));
+	case 3: return rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("Foreground_FourthButton_Icon"));
+	}
 	return 0;
 }
 

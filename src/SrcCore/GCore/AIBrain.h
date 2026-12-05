@@ -133,7 +133,7 @@ struct TAIBrain
 	unsigned int Get_FaceObject() const { return m_hFaceObject; }
 	void Set_FaceObject(unsigned int hObject) { m_hFaceObject = hObject; }
 	void Set_FaceType(EAIFaceType eFaceType) { m_eFaceType = eFaceType; }
-	EAIFaceType Get_FaceType() const { return m_eFaceType; }
+	EAIFaceType Get_FaceType() const { return m_eFaceType; } const TVector& Get_FacePos() const { return m_vFacePos; } const TVector& Get_FaceDir() const { return m_vFaceDir; }
 	float Get_LastActionUpdateTime() const { return m_fLastActionUpdateTime; }
 	void Set_LastActionUpdateTime(float fTime) { m_fLastActionUpdateTime = fTime; }
 	float Get_LastActionChangeTime() const { return m_fLastActionChangeTime; }
@@ -153,7 +153,7 @@ struct TAIBrain
 	TAIGoalBase* Get_CurrentGoal() const { return m_pCurrentGoal; }
 	void Set_CurrentGoal(TAIGoalBase* pGoal) { m_pCurrentGoal = pGoal; }
 	float Get_LastPlanTime() const { return m_fLastPlanTime; }
-	void Set_LastPlanTime(float fTime) { m_fLastPlanTime = fTime; } void Set_DisallowBrawlOwnerUntil(float fTime) { m_fDisallowBrawlOwnerUntil = fTime; }
+	void Set_LastPlanTime(float fTime) { m_fLastPlanTime = fTime; } void Set_DisallowBrawlOwnerUntil(float fTime) { m_fDisallowBrawlOwnerUntil = fTime; } float Get_DisallowBrawlOwnerUntil() const { return m_fDisallowBrawlOwnerUntil; }
 	EAISeqStatus Get_SequenceStatus() const { return m_eSeqStatus; }
 	void Set_SequenceStatus(EAISeqStatus eSeqStatus) { m_eSeqStatus = eSeqStatus; }
 	const TVector& Get_DestPos() const { return m_vDest; }
@@ -161,8 +161,8 @@ struct TAIBrain
 	EAIMoveUrgency Get_MoveUrgency() const { return m_eMoveUrgency; }
 	EAINavStatus Get_NavStatus() const { return m_eNavStatus; }
 	void Set_NavStatus(EAINavStatus eNavStatus) { m_eNavStatus = eNavStatus; }
-	void Set_AdvancePath(bool bAdvance) { m_bAdvancePath = bAdvance; }
-	void Set_NavMode(EAINavMode eNavMode) { m_eNavMode = eNavMode; }
+	void Set_AdvancePath(bool bAdvance) { m_bAdvancePath = bAdvance; } bool Get_AdvancePath() const { return m_bAdvancePath; } void Set_DistanceToDest(float fDist) { m_fDistanceToDest = fDist; }
+	void Set_NavMode(EAINavMode eNavMode) { m_eNavMode = eNavMode; } EAINavMode Get_NavMode() const { return m_eNavMode; } float Get_DestDistanceThreshold() const { return m_fDestDistanceThreshold; } bool Get_DestIsDynamic() const { return m_bDestIsDynamic; } float Get_DynamicRepathThreshold() const { return m_fDynamicRepathThreshold; }
 	const TNMFaceLocater& Get_NavMeshFace() const { return m_navMeshFace; }
 	void Set_NavMeshFace(const TNMFaceLocater& face) { m_navMeshFace = face; }
 	EAIPathType Get_PathType() const { return m_ePathType; }
@@ -361,7 +361,7 @@ public:
 	bool Get_InvalidateTarget() const { return m_bInvalidateTarget; }
 	bool Get_SelectTarget() const { return m_bSelectTarget; }
 	float Get_TargetChangeTime() const { return m_fTargetChangeTime; }
-	void Set_TargetChangeTime(float fTargetChangeTime) { m_fTargetChangeTime = fTargetChangeTime; }
+	void Set_TargetChangeTime(float fTargetChangeTime) { m_fTargetChangeTime = fTargetChangeTime; } float Get_TargetFirstThreatTime() const { return m_fTargetFirstThreatTime; } void Set_TargetFirstThreatTime(float fTime) { m_fTargetFirstThreatTime = fTime; }
 	void Set_ShotsFiredAtTarget(unsigned int nFired) { m_nShotsFiredAtTarget = nFired; }
 	void Set_MovementDir(const TVector& vDir) { m_vMoveDir = vDir; }
 	float Get_TargetVisibilityConfidence() const { return m_fTargetVisibilityConfidence; }

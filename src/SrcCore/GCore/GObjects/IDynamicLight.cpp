@@ -6,7 +6,7 @@
 #include <RndLight.hpp>
 #include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 // include: c:\slayer\pc\slayer\engine\egraphics\scene
-static const char* s_attenuationTypes[RND_LIGHT_ATTENUATION_NUMTYPES] = { "None", "Linear", "Exponential" };
+static inline TEInterface* IEngine() { return IStandard->base.pIF; } static const char* s_attenuationTypes[RND_LIGHT_ATTENUATION_NUMTYPES] = { "None", "Linear", "Exponential" };
 INSTANCE_IMPLEMENT(IDynamicLight, IEntity) // FUNCTION: SHH 0x10295160 // FUNCTION: SHH 0x10295170 // FUNCTION: SHH 0x10295180 // FUNCTION: SHH 0x10295190 // FUNCTION: SHH 0x102951a0
 
 IDynamicLight::IDynamicLight() // FUNCTION: SHH 0x102951e0
@@ -230,13 +230,12 @@ void IProjectorLight::Prop_Serialize() // FUNCTION: SHH 0x102963a0
 	GetClassScriptDef()->Prop_AddImg("Custom Texture", "Textures", m_texturePath, 0)->nSlayEdPropType = 2;
 }
 
-void IProjectorLight::PreCache() // STUB: SHH 0x102964f0
+void IProjectorLight::PreCache() // FUNCTION: SHH 0x102964f0
 {
 	if (!m_texturePath.IsEmpty())
 	{
 		m_texturePath.Path_StripExt();
-		TFileName filename(m_texturePath, LOWERCASE);
-		IStandard->base.pIF->Res()->PreCache(filename, RESOURCETYPE_TEXTURE, 0);
+		IEngine()->pRes->PreCache(m_texturePath, RESOURCETYPE_TEXTURE, 0);
 	}
 }
 
@@ -248,9 +247,8 @@ bool IProjectorLight::Init() // STUB: SHH 0x102965b0
 	if (!m_texturePath.IsEmpty())
 	{
 		m_texturePath.Path_StripExt();
-		TFileName filename(m_texturePath, LOWERCASE);
-		m_resTexture.m_pResBase = IStandard->base.pIF->Res()->GetResource(TIDString(filename.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE);
-		IStandard->base.pIF->Res()->Lock(m_resTexture.m_pResBase, 0);
+		IEngine()->Res()->GetResource(m_resTexture, m_texturePath, RESOURCETYPE_TEXTURE);
+		IEngine()->Res()->Lock(m_resTexture.m_pResBase, 0);
 		if (!m_resTexture.IsPtrValid())
 		{
 			Warning(WARNING_FXArt, TString("Could not load spotlight texture '%s'", *m_texturePath));

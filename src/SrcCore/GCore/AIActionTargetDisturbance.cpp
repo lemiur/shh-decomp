@@ -1,11 +1,12 @@
+// include: c:\slayer\PC
 #include "AIActionTargetDisturbance.h"
-#include "GObjects/AI.h"
+#include "SrcCore/GCore/GObjects/AI.h"
 #include "AIWorkingMemory.h"
 #include "AIBrain.h"
 #include "AITools.h"
 #include "AISquad.h"
-
-
+#include "AITriggers.h"
+#include "AIEvents.h"
 
 
 
@@ -147,11 +148,27 @@ TAIWMFact* TAIActionTargetDisturbance::FindValidTarget(TAI* pAI) // FUNCTION: SH
 
 
 
-void TAIActionTargetDisturbance::TargetDisturbance(TAI* pAI, TAIWMFact* pFact) // STUB: SHH 0x106820d0
+void TAIActionTargetDisturbance::TargetDisturbance(TAI* pAI, TAIWMFact* pFact) // FUNCTION: SHH 0x106820d0
 {
+	if (!pAI)
+		return;
 
+	float fTime = TAITools::GetElapsedTime();
+	unsigned int hTarget = pFact->GetTargetObject();
 
-	// Recover the retail control flow and call sites.
+	pAI->GetBrain()->Set_TargetType(TARGET_Disturbance);
+	pAI->GetBrain()->Set_TargetChangeTime(fTime);
+	pAI->GetBrain()->Set_PreviousTargetObject(pAI->GetBrain()->Get_TargetObject());
+	pAI->GetBrain()->Set_TargetObject(hTarget);
+	pAI->GetBrain()->Set_TargetPosition(pFact->GetPos());
+
+	pAI->GetWorldState()->SetWSProp(WSK_DisturbanceExists, 0, WST_Int, 1);
+
+	if (pAI->GetBrain()->Get_TargetFirstThreatTime() == 0.0 && TAITools::ShouldAttack(pAI, hTarget, true))
+	{
+		pAI->GetBrain()->Set_TargetFirstThreatTime(fTime);
+		pAI->GetEvents()->HandleEvent(0, 0);
+	}
 
 
 

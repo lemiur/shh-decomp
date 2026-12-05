@@ -10,6 +10,24 @@
 #include "GO.h"
 #include "../AIAttributes.h"
 #include "CommandManager.h"
+#include "CharScriptImplement.h"
+#include "GCharGrappling.h"
+#include "IWeapon.h"
+#include "../AIPathKnowledgeMgr.h"
+#include "../AIAttackMgr.h"
+#include "TNavMeshOccupier.h"
+#ifdef GetObject
+#undef GetObject
+#endif
+#include "DodgeTable.h"
+#include "../AIPathFinder.h"
+#include "CharacterInventory.h"
+#include "TCinematics.h"
+#include "TCinematic.h"
+#include "../../GScriptCore/ScriptCharacter.h"
+#ifdef GetObject
+#undef GetObject
+#endif
 
 
 
@@ -67,207 +85,103 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TAI::Enable(bool bEnabled) // FUNCTION: SHH 0x105d1310
+TAI::TAI() // FUNCTION: SHH 0x105d0890
+: m_bHandledDeath(false)
+, m_pAttributes(0)
+, m_pEvents(0)
+, m_pDialogMgr(0)
+, m_pPathKnowledgeMgr(0)
+, m_pWeaponMgr(0)
+, m_pAttackMgr(0)
+, m_pTarget(0)
+, m_pMovement(0)
+, m_pWorkingMemory(0)
+, m_pBrain(0)
+, m_pSensorMgr(0)
+, m_pWorldState(0)
+, m_pGoalMgr(0)
+, m_pNavigationMgr(0)
+, m_nSenseFlags(0xffffffff)
+, m_bRegistered(false)
+, m_bExecutingGoto(false)
+, m_pCharacter(0)
+, m_elapsed(0.0f)
+, m_bDisabled(false)
+, m_pLastSequence(0)
+, m_counterCharacterID(0)
+, m_pCounterSequence(0)
+, m_bCurrentlyCountering(false)
+, m_dodgeCharacterID(0)
+, m_pEnemySrcSequence(0)
+, m_dDefensePending(-1)
+, m_controlSecX(0.0f)
+, m_controlSecZ(0.0f)
+, m_controlX(0.0f)
+, m_controlZ(0.0f)
+, m_pSpecialLaunchTarget(0)
 {
-	m_bDisabled = !bEnabled;
+}
+
+TAI::~TAI() // FUNCTION: SHH 0x105d0b20
+{
+	DestroyObjects();
+	m_pCharacter = 0;
+}
+
+
+
+
+
+
+bool TAI::Initialize(ICharacter* pCharacter) // FUNCTION: SHH 0x105d0c60
+{
+	ASSERTMSG(pCharacter, "No Character defined for AI.");
+	m_pCharacter = pCharacter;
+	Mem_PushCategory("AI", MEMORYGROUP_PROGRAMMING);
 	ClearControls();
+	CreateObjects();
+	m_pWorldState->SetWSProp(WSK_TargetFound, GetHOBJECT(), WST_Bool, 0);
+	m_pWorldState->SetWSProp(WSK_AtNode, GetHOBJECT(), WST_HObject, 0);
+	m_pWorldState->SetWSProp(WSK_AtNodeType, GetHOBJECT(), WST_EnumNodeType, -1);
+	m_pWorldState->SetWSProp(WSK_AtTargetPos, GetHOBJECT(), WST_Bool, 0);
+	m_pWorldState->SetWSProp(WSK_CoverStatus, GetHOBJECT(), WST_EnumCoverStatus, 0);
+	m_pWorldState->SetWSProp(WSK_DisturbanceExists, GetHOBJECT(), WST_Bool, 0);
+	m_pWorldState->SetWSProp(WSK_Idling, GetHOBJECT(), WST_Bool, 0);
+	m_pWorldState->SetWSProp(WSK_ReactedToWorldStateEvent, GetHOBJECT(), WST_WorldStateEvent, -1);
+	m_pWorldState->SetWSProp(WSK_SurveyedArea, GetHOBJECT(), WST_Bool, 0);
+	m_pWorldState->SetWSProp(WSK_TargetIsAimingAtMe, GetHOBJECT(), WST_Bool, 0);
+	m_pWorldState->SetWSProp(WSK_TargetIsLookingAtMe, GetHOBJECT(), WST_Bool, 0);
+	m_pWorldState->SetWSProp(WSK_TargetIsDead, GetHOBJECT(), WST_Bool, 0);
+	m_pWorldState->SetWSProp(WSK_TargetIsSuppressed, GetHOBJECT(), WST_Bool, 0);
+	m_pWorldState->SetWSProp(WSK_UsingNode, GetHOBJECT(), WST_HObject, 0);
+	m_pWorldState->SetWSProp(WSK_WeaponArmed, GetHOBJECT(), WST_Bool, 0);
+	m_pWorldState->SetWSProp(WSK_WeaponLoaded, GetHOBJECT(), WST_Bool, 0);
+	m_pWorldState->SetWSProp(WSK_ObjectUsed, GetHOBJECT(), WST_HObject, 0);
+	m_pWorldState->SetWSProp(WSK_AtObjectPos, GetHOBJECT(), WST_HObject, 0);
+	m_pWorldState->SetWSProp(WSK_ObjectDestroyed, GetHOBJECT(), WST_HObject, 0);
+	m_pWorldState->SetWSProp(WSK_AmbushedEnemy, GetHOBJECT(), WST_Bool, 0);
+
+
+
+
+
+
+
+
+
+
+	if (!InitObjects())
+	{
+		ASSERTMSG(0, "Failed to initialize GOAP AI managers.");
+	}
+	if (!m_pCharacter->Ghosted())
+	{
+		TAIMgr::RegisterAI(this);
+		m_bRegistered = true;
+	}
+	Mem_PopCategory("AI");
+	UpdateOrientationPlane();
+	return true;
 }
 
 
@@ -292,6 +206,92 @@ void TAI::Enable(bool bEnabled) // FUNCTION: SHH 0x105d1310
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TAI::Tick(float deltaTime) // FUNCTION: SHH 0x105d1120
+{
+	if (!m_pCharacter)
+		return;
+
+	m_elapsed += deltaTime;
+	if (m_counterCharacterID)
+		UpdateCounterStatus(deltaTime);
+
+	UpdateOrientationPlane();
+	TickDodgeScripts();
+
+	m_bExecutingGoto = false;
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	factQuery.SetFactFlags(FLAG_Scripted, 1.0f);
+	TAIWMFact* pFact = m_pWorkingMemory->FindWMFact(factQuery);
+	if (pFact)
+		m_bExecutingGoto = true;
+
+	if (m_pCharacter->inputId < 4 && !m_pCharacter->IsAIControlled())
+		return;
+
+	if (m_pCharacter->m_script->m_scriptData)
+	{
+		Mem_PushCategory("AI", MEMORYGROUP_PROGRAMMING);
+		TickGoap(m_elapsed);
+		Mem_PopCategory("AI");
+	}
+	m_elapsed = 0.0f;
+}
+
+void TAI::Enable(bool bEnabled) // FUNCTION: SHH 0x105d1310
+{
+	m_bDisabled = !bEnabled;
+	ClearControls();
+}
+
+
+
+
+
+
+bool TAI::IsWalkable(const TVector& target, const TVector* pOptionalSource, bool bWalkTo, float clampMax) // STUB: SHH 0x105d1340 // 97.3%, 896/896; x*x+y*y+z*z evaluates x,y,z left-to-right where retail evaluates z,y,x then adds (x+y)+z.
+{
+	ASSERTMSG((target).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (target).x, (target).y, (target).z, __LINE__, __FILE__));
+	TAIDebugMgr::IncrementWalkableCounter(this);
+	TVector source = pOptionalSource ? *pOptionalSource : m_pCharacter->Mtx_GetPosition();
+
+	float radius = GetCharacter()->GetPrimaryBoundRadius();
+	float height = GetCharacter()->GetPrimaryBoundHeight();
+	TVector vDelta = target - source;
+	m_orientationPlane.ProjectVector(vDelta, vDelta);
+	source += vDelta.Normal() * radius;
+	radius *= 0.9f;
+	float fDistSq = (vDelta.x * vDelta.x) + (vDelta.y * vDelta.y) + (vDelta.z * vDelta.z);
+	if (clampMax > 0.0f && fDistSq > clampMax * clampMax)
+		return false;
+	return TAIMgr::GetPathFinder()->StraightPathExists(this, target, 0, 0);
+}
 
 
 
@@ -390,61 +390,61 @@ bool TAI::ExecutingGoto(IObject* pGotoPt) const // FUNCTION: SHH 0x105d1830
 
 
 
+bool TAI::OfferCounter(ICharacter* pFromCharacter, const char* key, bool bActivate, int coolDownTicks, float chanceToCounterOverride) // FUNCTION: SHH 0x105d1850
+{
+	bool bAccepted = false;
+	if (!key && !bActivate)
+		ClearCounterStatus();
 
+	for (int n = 0; n < m_dCounterRule.Length(); ++n)
+	{
+		TAICounterRule& rule = m_dCounterRule[n];
+		if (StrICmp(*rule.m_key, key) == 0)
+		{
+			if (bActivate)
+			{
+				bool bCounter;
+				if (!m_pCharacter->IsAIControlled())
+				{
+					bCounter = true;
+				}
+				else if (IsOverriddenSequence(key, &chanceToCounterOverride))
+				{
+					bCounter = chanceToCounterOverride > 0.0f && TGO::Rand(1.0f) <= chanceToCounterOverride;
+				}
+				else if (chanceToCounterOverride > 0.0f)
+				{
+					bCounter = TGO::Rand(1.0f) <= chanceToCounterOverride;
+				}
+				else
+				{
+					bCounter = rule.m_chanceUse > 0.0f && TGO::Rand(1.0f) <= rule.m_chanceUse;
+				}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				if (bCounter)
+				{
+					m_pCounterSequence = pFromCharacter->pState->GetCurrentSequence();
+					m_dCounterRuleIndex.Add(n);
+					m_counterCharacterID = pFromCharacter->GetID();
+					m_coolDownTicks = coolDownTicks;
+					bAccepted = true;
+					m_bPlanningCounter = true;
+				}
+			}
+			else
+			{
+				for (int i = m_dCounterRuleIndex.Length() - 1; i >= 0; --i)
+				{
+					if (m_dCounterRuleIndex[i] == n)
+						m_dCounterRuleIndex.Remove(i);
+				}
+				if (m_dCounterRuleIndex.Length() == 0)
+					ClearCounterStatus();
+			}
+		}
+	}
+	return bAccepted;
+}
 
 
 
@@ -499,17 +499,50 @@ void TAI::ClearCounterStatus() // FUNCTION: SHH 0x105d1b60
 
 
 
+bool TAI::OfferDodge(ICharacter* pFromCharacter, const char* key, bool bActivate, int index) // FUNCTION: SHH 0x105d1ba0
+{
+	ASSERT(pFromCharacter);
+	ASSERT(key);
 
+	if (m_dodgeCharacterID && m_dodgeCharacterID != pFromCharacter->GetID())
+		return false;
 
+	if (bActivate)
+	{
 
 
 
+		ASSERTMSG(index > m_dDefensePending, "Attempting to activate a defense that has already been activated!");
+		if (index > m_dDefensePending)
+		{
+			if (m_dEntries.Length() == 0)
+			{
+				m_dodgeKey = TIDStringLiteral(key);
+				m_dodgeCharacterID = pFromCharacter->GetID();
+				m_pEnemySrcSequence = pFromCharacter->pState->GetCurrentSequence();
+				GenerateDodgeList(m_dEntries, m_dodgeKey);
+			}
+			m_dDefensePending++;
+		}
+	}
+	else
+	{
+		if (m_dDefensePending != -1)
+		{
 
 
 
 
 
+			ASSERTMSG(index == m_dDefensePending, "Attempting to deactivate a defense that has already been deactivated!");
+			m_dDefensePending--;
+		}
+	}
 
+	if (m_dDefensePending < 0)
+		ClearDodgeStatus();
+	return false;
+}
 
 
 
@@ -525,19 +558,74 @@ void TAI::ClearCounterStatus() // FUNCTION: SHH 0x105d1b60
 
 
 
+void TAI::AttemptAIDodge(int index) // FUNCTION: SHH 0x105d1eb0
+{
+	ASSERTMSG(index > -1, "Somehow we're dodging off an invalid index. See Graeme.");
+	if (m_pCharacter->IsAIControlled() && !m_pCharacter->m_script->m_scriptData->pState->IsCurCategory(_sqcat_fullycommitted))
+	{
+		for (int i = 0; i < m_dEntries.Length(); ++i)
+		{
+			TDodgeEntry* pEntry = m_dEntries[i];
+			if (ValidateDodgeEntry(pEntry))
+			{
+				if (TGO::RandInt(100) <= pEntry->aiDefenseEntries[index].aiDefensePercent)
+				{
+					if (!m_dEntries[i]->commandScript.IsEmpty())
+					{
+						m_pCurrentDodge = m_dEntries[i];
+						m_pCharacter->ExecuteScript(m_dEntries[i]->commandScript, 0.0f, 0);
+					}
+					else
+					{
+						scripting::TSequence* dodge = m_pCharacter->m_script->FindSequence(pEntry->aiDefenseEntries[index].dodgeSequence);
 
 
 
 
 
 
+						ASSERTMSG(dodge != NULL, TErrorString("Cannot find dodge sequence %s", pEntry->aiDefenseEntries[index].dodgeSequence.ToCharPtr()));
+						if (dodge)
+							m_pCharacter->m_script->ExecuteTransition(dodge, pEntry->aiDefenseEntries[index].blend, pEntry->aiDefenseEntries[index].skip, 0, 6, pEntry->aiDefenseEntries[index].blendWeight, false, false);
+					}
+				}
+			}
+		}
+	}
+}
 
 
 
 
 
+void TAI::GenerateDodgeList(TArray<TDodgeEntry*>& dEntries, const TIDString& key) // FUNCTION: SHH 0x105d21b0
+{
+	for (int t = 0; t < m_pCharacter->m_script->m_dodgeTable.Length(); ++t)
+	{
+		TDodgeTable* pTable = m_pCharacter->m_script->m_dodgeTable[t];
 
+		ASSERTMSG(pTable, "Dodge table resource must not have loaded correctly. Run AssetScan and try again.");
+		for (int e = 0; e < pTable->dodgeEntries.Length(); ++e)
+		{
+			TDodgeEntry* pEntry = pTable->dodgeEntries[e];
+			if (pEntry->attackType == key)
+				dEntries.Add(pEntry);
+		}
+	}
 
+	for (int i = 0; i < dEntries.Length(); ++i)
+	{
+		for (int j = i + 1; j < dEntries.Length(); ++j)
+		{
+			if (dEntries[i]->priority < dEntries[j]->priority)
+			{
+				TDodgeEntry* pTemp = dEntries[i];
+				dEntries[i] = dEntries[j];
+				dEntries[j] = pTemp;
+			}
+		}
+	}
+}
 
 
 
@@ -546,11 +634,49 @@ void TAI::ClearCounterStatus() // FUNCTION: SHH 0x105d1b60
 
 
 
+bool TAI::ValidateDodgeEntry(TDodgeEntry* pEntry) // STUB: SHH 0x105d2450 // StdMathVector.h inlines TVector::Normal() here where retail calls it out of line.
+{
+	ASSERT(pEntry);
+	ICharacter* pEnemy = rtti_cast<ICharacter>(TGO::GetObject(m_dodgeCharacterID, false));
+	if (!pEnemy)
+		return false;
 
+	float dist = (pEnemy->Mtx_GetPosition() - m_pCharacter->Mtx_GetPosition()).Length();
+	if (dist < pEntry->minRange || dist > pEntry->maxRange)
+		return false;
 
+	float targetAngle = (float)((pEntry->targetAngle * 360) / 256);
+	float arcLength = (float)pEntry->arcLength;
+	const TVector& vToEnemy = (pEnemy->Mtx_GetPosition() - m_pCharacter->Mtx_GetPosition()).Normal();
+	float myAngle = MATan(m_pCharacter->Mtx_GetWorld().rz.x, m_pCharacter->Mtx_GetWorld().rz.z);
+	float enemyAngle = MATan(vToEnemy.x, vToEnemy.z);
+	float diffAngle = (myAngle - enemyAngle) * 57.29578f;
+	float minAngle = targetAngle - arcLength * 0.5f;
+	float maxAngle = targetAngle + arcLength * 0.5f;
+	while (diffAngle > maxAngle)
+		diffAngle -= 360.0f;
+	while (diffAngle < minAngle)
+		diffAngle += 360.0f;
+	if (diffAngle < minAngle || diffAngle > maxAngle)
+		return false;
 
+	if (!pEntry->attacker.IsEmpty() && pEntry->attacker != TIDStringLiteral(pEnemy->m_script->GetScriptName()))
+		return false;
 
+	if (pEntry->weapon != TIDStringLiteral("!"))
+	{
+		IPickup* pWeapon = m_pCharacter->Inventory()->HeldItem();
+		if (pWeapon)
+		{
+			if (pEntry->weapon.IsEmpty())
+				return false;
+			if (pEntry->weapon != TIDStringLiteral(pWeapon->GetName()))
+				return false;
+		}
+	}
 
+	return true;
+}
 
 
 
@@ -579,8 +705,31 @@ void TAI::ClearCounterStatus() // FUNCTION: SHH 0x105d1b60
 
 
 
+void TAI::TickDodgeScripts() // FUNCTION: SHH 0x105d2d50
+{
+	if (m_pEnemySrcSequence)
+	{
+		ICharacter* pEnemy = rtti_cast<ICharacter>(TGO::GetObject(m_dodgeCharacterID, false));
+		if (pEnemy && m_pEnemySrcSequence != pEnemy->pState->GetCurrentSequence())
+			ClearDodgeStatus();
+	}
 
+	if (m_pCharacter->IsAIControlled())
+	{
+		if (m_dDefensePending >= 0)
+			AttemptAIDodge(m_dDefensePending);
+		return;
+	}
 
+	for (int i = 0; i < m_dEntries.Length(); ++i)
+	{
+		if (ValidateDodgeEntry(m_dEntries[i]) && !m_dEntries[i]->commandScript.IsEmpty())
+		{
+			m_pCurrentDodge = m_dEntries[i];
+			m_pCharacter->ExecuteScript(m_dEntries[i]->commandScript, 0.0f, 0);
+		}
+	}
+}
 
 
 
@@ -599,193 +748,44 @@ void TAI::ClearCounterStatus() // FUNCTION: SHH 0x105d1b60
 
 
 
+void TAI::AcceptCurrentDodge() // FUNCTION: SHH 0x105d2ef0
+{
+	ASSERTMSG(m_dDefensePending > -1, "Somehow we're dodging off an invalid index. See Graeme.");
+	if (m_pCurrentDodge)
+	{
+		scripting::TSequence* dodge = m_pCharacter->m_script->FindSequence(m_pCurrentDodge->aiDefenseEntries[m_dDefensePending].dodgeSequence);
+		ICharacter* attacker;
 
+		ASSERTMSG(dodge != NULL, TErrorString("Cannot find dodge sequence %s", m_pCurrentDodge->aiDefenseEntries[m_dDefensePending].dodgeSequence.ToCharPtr()));
+		if (dodge)
+		{
+			unsigned char blend = m_pCurrentDodge->aiDefenseEntries[m_dDefensePending].blend;
+			unsigned char skip = m_pCurrentDodge->aiDefenseEntries[m_dDefensePending].skip;
+			float blendWeight = m_pCurrentDodge->aiDefenseEntries[m_dDefensePending].blendWeight;
+			m_pCharacter->m_script->ExecuteTransition(dodge, blend, skip, 0, 6, blendWeight, false, false);
 
+			attacker = rtti_cast<ICharacter>(TGO::GetObject(m_dodgeCharacterID, false));
+			if (attacker)
+			{
+				TIDString attackerSequence = m_pCurrentDodge->aiDefenseEntries[m_dDefensePending].attackerSequence;
+				if (!attackerSequence.IsEmpty())
+				{
+					scripting::TSequence* atkSeq = attacker->m_script->FindSequence(attackerSequence);
 
 
 
 
 
+					ASSERTMSG(atkSeq != NULL, TErrorString("Cannot find attacker sequence %s", attackerSequence.ToCharPtr()));
+					attacker->m_script->ExecuteTransition(atkSeq, blend, skip, 0, 6, blendWeight, false, false);
+				}
+			}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			m_dEntries.Clear();
+			m_pCurrentDodge = 0;
+		}
+	}
+}
 
 
 
@@ -835,24 +835,22 @@ void TAI::PressMovementSecondary(const TVector& v, float speed) // FUNCTION: SHH
 	PressMovementSecondary(v.x, v.z, speed);
 }
 
+void TAI::PressMovementSecondary(float x, float z, float speed) // FUNCTION: SHH 0x105d3480
+{
+	TVector v;
+	v.x = x;
+	v.y = 0.0f;
+	v.z = z;
 
+	TVector out;
+	Matrix3Transform(&out, &m_pCharacter->pScriptData->inverse_charMatrix, &v);
 
+	out.x = MClamp(out.x, -1.0f, 1.0f);
+	out.z = MClamp(out.z, -1.0f, 1.0f);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_controlSecX = out.x;
+	m_controlSecZ = out.z;
+}
 
 void TAI::PressStickSecondary(float x, float z) // FUNCTION: SHH 0x105d35e0
 {
@@ -875,11 +873,46 @@ void TAI::PressMovement(const TVector& v, float speed) // FUNCTION: SHH 0x105d36
 
 
 
+void TAI::PressMovement(float x, float z, float speed) // FUNCTION: SHH 0x105d3710
+{
+	TVector v;
+	v.x = x;
+	v.y = 0.0f;
+	v.z = z;
 
+	if (x != 0.0f || z != 0.0f)
+	{
+		v.Normalize();
+		v *= speed;
+	}
 
+	TVector out;
+	Matrix3Transform(&out, &m_pCharacter->pScriptData->inverse_charMatrix, &v);
 
+	if (out.LengthSquared() > 0.0f)
+	{
+		if (MAbs(out.x) > MAbs(out.z))
+		{
+			if (out.x > 0.0f)
+				PressButton(3);
+			else
+				PressButton(2);
+		}
+		else
+		{
+			if (out.z > 0.0f)
+				PressButton(0);
+			else
+				PressButton(1);
+		}
+	}
 
+	out.x = MClamp(out.x, -1.0f, 1.0f);
+	out.z = MClamp(out.z, -1.0f, 1.0f);
 
+	m_controlX = out.x;
+	m_controlZ = out.z;
+}
 
 
 
@@ -896,65 +929,29 @@ void TAI::PressMovement(const TVector& v, float speed) // FUNCTION: SHH 0x105d36
 
 
 
+void TAI::PressStick(float x, float z) // FUNCTION: SHH 0x105d39a0
+{
+	x = MClamp(x, -1.0f, 1.0f);
+	z = MClamp(z, -1.0f, 1.0f);
 
+	if (MAbs(x) > MAbs(z))
+	{
+		if (x > 0.0f)
+			PressButton(3);
+		else
+			PressButton(2);
+	}
+	else
+	{
+		if (z > 0.0f)
+			PressButton(0);
+		else
+			PressButton(1);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_controlX = x;
+	m_controlZ = z;
+}
 
 void TAI::ClearControls() // FUNCTION: SHH 0x105d3b60
 {
@@ -1002,12 +999,115 @@ void TAI::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x105d64d0
 {
 }
 
+void TAI::Event_Teleport() // FUNCTION: SHH 0x105d3cc0
+{
+	if (GetPathKnowledgeMgr())
+		GetPathKnowledgeMgr()->ClearPathKnowledge();
+
+	if (m_pWorkingMemory)
+	{
+		TAIWMFact factQuery;
+		factQuery.SetFactType(FACT_Task, 1.0f);
+		m_pWorkingMemory->ClearWMFacts(factQuery);
+
+		GetBrain()->Set_InvalidatePath(true);
+		GetBrain()->Set_InvalidatePlan(true);
+		GetBrain()->Set_InvalidateTarget(true);
+
+		if (m_pCharacter->m_pNavMeshBlocker)
+			m_pCharacter->m_pNavMeshBlocker->Tick(m_pCharacter);
+
+		UpdateNavMeshPoly();
+	}
+}
+
+void TAI::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x105d3e20
+{
+	IObject* pAttacker = params.m_pAttacker;
+	if (!pAttacker)
+		return;
+
+	TAIStimulusRecordCreateStruct damageDesc(STIMTYPE_DamageBullet, GetPosition(), m_pCharacter->id);
+	damageDesc.m_eDamageType = DAMAGETYPE_Character;
+	damageDesc.m_fDamageAmount = 0.0f;
+	if (params.m_pDamage)
+		damageDesc.m_fDamageAmount = params.m_pDamage->damage;
 
+	if (pAttacker)
+	{
+		int nAttackerID = pAttacker->GetID();
+		IWeapon* pWeapon = rtti_cast<IWeapon>(pAttacker);
+		if (pWeapon)
+			nAttackerID = pWeapon->GetOwnerID();
 
+		damageDesc.m_vDamageDir = pAttacker->Mtx_GetPosition() - m_pCharacter->Mtx_GetPosition();
+		damageDesc.m_hStimulusTarget = nAttackerID;
+		damageDesc.m_hStimulusSource = TAITools::GetAIObjectID(this);
+	}
 
+	TAIMgr::GetStimulusMgr()->RegisterStimulus(damageDesc);
+	m_fNextSenseUpdate = 0.0f;
+}
 
+void TAI::InformEnteringSequence(const scripting::TSequence* pSequence) // FUNCTION: SHH 0x105d3fc0
+{
+	bool bWasCommitted = m_pLastSequence ? m_pLastSequence->IsDefaultSequenceCategory(_sqcat_fullycommitted) : 0;
+	bool bIsCommitted = pSequence ? pSequence->IsDefaultSequenceCategory(_sqcat_fullycommitted) : 0;
+	m_pLastSequence = pSequence;
 
+	if (GetAttackMgr() && m_pCharacter && m_pCharacter->pState && !bWasCommitted && bIsCommitted)
+	{
+		m_pCharacter->pState->ClearBufferedTrans();
+		GetAttackMgr()->ClearAttack();
+	}
+}
 
+void TAI::DebugGetInfo(TArray<TString>& dList) // FUNCTION: SHH 0x105d40a0
+{
+	if (m_bDisabled)
+		dList.Add("AI Disabled For This Character");
+	dList.Add(TString("Enemy visible: %s", Enemy() ? "TRUE" : "FALSE"));
+	if (m_pCharacter->IsAICinematicDisabled())
+	{
+		if (m_pCharacter->m_pCinematics)
+		{
+			if (m_pCharacter->IsAIGotoAllowed())
+				dList.Add(TString("While cinematic plays(%.1f/%.1f) AI is disabled, except gotos.", m_pCharacter->m_pCinematics->GetTime(), m_pCharacter->m_pCinematics->GetCurrentCinematic()->GetLastEventTime()));
+			else
+				dList.Add(TString("While cinematic plays(%.1f/%.1f) AI is disabled, including gotos.", m_pCharacter->m_pCinematics->GetTime(), m_pCharacter->m_pCinematics->GetCurrentCinematic()->GetLastEventTime()));
+		}
+		else
+		{
+			if (m_pCharacter->IsAIGotoAllowed())
+				dList.Add(TString("While cinematic plays AI is disabled, except gotos."));
+			else
+				dList.Add(TString("While cinematic plays AI is disabled, including gotos."));
+		}
+	}
+	dList.Add("");
+	dList.Add(TString("Control ( X %.2f ) ( Z %.2f )", m_controlX, m_controlZ));
+	dList.Add(TString("Control Angle %.2f", m_pCharacter->pState->pLocals->replicatedControls.ctrlAngle));
+	for (int i = 0; i < COMMAND_COUNT; ++i)
+	{
+		if (m_buttonState[i])
+		{
+			switch (i)
+			{
+			case 7: dList.Add(TString("Button: %s", "STALK")); break;
+			case 6: dList.Add(TString("Button: %s", "JUMP")); break;
+			case 4: dList.Add(TString("Button: %s", "PUNCH")); break;
+			case 0: dList.Add(TString("Button: %s", "FORWARD")); break;
+			case 1: dList.Add(TString("Button: %s", "BACKWARD")); break;
+			case 2: dList.Add(TString("Button: %s", "LEFT")); break;
+			case 3: dList.Add(TString("Button: %s", "RIGHT")); break;
+			case 5: dList.Add(TString("Button: %s", "KICK")); break;
+			case 9: dList.Add(TString("Button: %s", "USE")); break;
+			default: dList.Add(TString("Button: Unknown index %i", i)); break;
+			}
+		}
+	}
+	dList.Add("");
+}
 
 
 
@@ -1096,6 +1196,53 @@ void TAI::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x105d64d0
 
 
 
+
+
+
+bool TAI::IsMoveSafe(const TVector& target, bool bCheckGround, float radiusOfCheck) const // FUNCTION: SHH 0x105d4a00
+{
+	TVector start = m_pCharacter->Mtx_GetPosition();
+	TVector finish = target;
+	m_orientationPlane.ProjectPoint(finish);
+	TVector vUp = TVector(m_orientationPlane.n * (radiusOfCheck + 16.0f));
+	start += vUp;
+	finish += vUp;
+	TCollision coll;
+
+
+
+
+
+	ASSERTMSG((start).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (start).x, (start).y, (start).z, __LINE__, __FILE__));
+	ASSERTMSG((finish).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (finish).x, (finish).y, (finish).z, __LINE__, __FILE__));
+	if (TGO::TestCollision_LineTrace(coll, start, finish, radiusOfCheck, GetCollisionFlags(true), 0, 0))
+		return false;
+	if (bCheckGround)
+	{
+		coll.Reset();
+		if (!TGO::TestCollision_LineTrace(coll, finish, finish - TVector(m_orientationPlane.n * 72.0f), 0.0f, GetCollisionFlags(true), 0, 0))
+			return false;
+	}
+	return true;
+}
+
+bool TAI::IsEnemyDown() const // FUNCTION: SHH 0x105d4870
+{
+	ICharacter* pEnemy = Enemy();
+	if (!pEnemy)
+		return false;
+
+	if (pEnemy->m_health.isDead)
+		return true;
+
+	if (Enemy()->pScriptData->m_grappleManager->IsFollower())
+		return !Enemy()->pScriptData->m_grappleManager->IsPartner(m_pCharacter->GetID());
+
+	if (IsEnemySequenceCat(_sqcat_reaction) && Enemy()->DLG.m_lastHitBy != m_pCharacter->GetID())
+		return true;
+
+	return IsEnemySequenceCat(_sqcat_knockdown, _sqcat_knockedfacedown);
+}
 
 bool TAI::IsEnemySequenceCat(const TBitField<96>& seq) const // STUB: SHH 0x105d5070 // Retail expands the three-word category test inline here, re-reading pEnemy->pState each pass; the inline route is unknown.
 {
@@ -1182,6 +1329,7 @@ ICharacter* TAI::Enemy() const // FUNCTION: SHH 0x105d49a0
 {
 	return TAITools::FastCharacterCast(GetBrain()->Get_TargetObject());
 }
+
 
 struct TAIStateBase;
 struct TDodgeEntry;

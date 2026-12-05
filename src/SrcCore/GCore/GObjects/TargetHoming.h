@@ -66,7 +66,7 @@ protected:
 	float NormalizeAngle(float angle);
 public:
 	TTargetHomer(ICharacter* pCharacter);
-	bool IsHoming();
+	bool IsHoming() { return m_moveElapsed < m_moveDuration || m_rotateElapsed < m_rotateDuration; }
 	void LockOnTarget(const THoming& homing);
 	void Tick(float elapsed);
 	void UnlockTarget()

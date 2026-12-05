@@ -635,6 +635,8 @@ template void TScriptState_smog_idle<char_script_Smog>::Exit();
 template void TScriptState_smog_idle<char_script_Smog>::SetAnim();
 // FUNCTION: SHH 0x109db1c0 ?ScoreControl@?$TScriptState_smog_idle@Uchar_script_Smog@@@@UAE_NXZ
 template bool TScriptState_smog_idle<char_script_Smog>::ScoreControl();
+// FUNCTION: SHH 0x109db1e0 ?ExecuteNavigation@?$TScriptState_smog_idle@Uchar_script_Smog@@@@UAEXM@Z
+template void TScriptState_smog_idle<char_script_Smog>::ExecuteNavigation(float);
 // FUNCTION: SHH 0x109db2c0 ?ExecuteMoves@?$TScriptState_smog_idle@Uchar_script_Smog@@@@UAEXM@Z
 template void TScriptState_smog_idle<char_script_Smog>::ExecuteMoves(float);
 // FUNCTION: SHH 0x109db2e0 ?DuringCommitted@?$TScriptState_smog_idle@Uchar_script_Smog@@@@UAEXM@Z

@@ -1855,7 +1855,7 @@ bool TEnemyFocus::InLOS(const TVector& target) // FUNCTION: SHH 0x10831960
 
 
 
-bool TEnemyFocus::ShouldCameraTrack(ICharacter* pPlayer, const TProximity& range, const TProximity& bossRange, bool bCombatArena) // STUB: SHH 0x10831b10 // The proximity calls retain more inline stack storage in retail.
+bool TEnemyFocus::ShouldCameraTrack(ICharacter* pPlayer, const TProximity& range, const TProximity& bossRange, bool bCombatArena) // FUNCTION: SHH 0x10831b10
 {
 	ICharacter* pCharacter = GetChar();
 	if (!pCharacter)

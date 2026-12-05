@@ -3,6 +3,7 @@
 
 #include "RndVisualHint.h"
 #include "../../../Standard/StdMathVector.h"
+#include "../system/RndMemory.h"
 
 struct TMatrix3;
 struct TVector2;
@@ -20,8 +21,8 @@ struct TRndVisualHint_UVMod : public TRndVisualHint
 	TRndVisualHint_UVMod();
 	TRndVisualHint_UVMod(TRndVisualHint_UVMod* pHint);
 	virtual ~TRndVisualHint_UVMod();
-	static void* operator new(unsigned int size);
-	static void operator delete(void* ptr);
+	static void* operator new(unsigned int size) { return TRndStackPool::Alloc(size, RND_MEM_ALIGN_16); }
+	static void operator delete(void* ptr) {}
 	virtual TRndVisualHint* Duplicate();
 };
 
