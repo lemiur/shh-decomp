@@ -1,30 +1,30 @@
 #include "SHV_AchievementSystem.h"
+#include "../../SrcCore/GCore/GObjects/GO.h"
 #include "../../SrcCore/GCore/GObjects/InstanceManager.h"
+#include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
+#include "../../SrcCore/GCore/TGCoreInterface.h"
+#include "../../SrcCore/GCore/VariableSystem.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
+#include "../../Slayer/StdGlobal/StdGlobalLocalizedText.h"
+#include "SHV_TSilentHillLoadSaveInterface.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
+#include "XMLDataLoader.hpp"
+#include "StdAssert.h"
 // include: c:\slayer\PC\Slayer\StdOs
 // GLOBAL: SHH 0x11dec370
 TSilentHillAchievementsDatabase* ISilentHillAchievement::m_pDatabase = 0;
-
-
-
-
-
-
-
-
-
-
+// GLOBAL: SHH 0x11dec754
+TArray<const char*> dDescAchievements;
 INSTANCE_IMPLEMENT(ISilentHillAchievement, IEntity) // FUNCTION: SHH 0x10e181b0 // FUNCTION: SHH 0x10e181c0 // FUNCTION: SHH 0x10e181d0 // FUNCTION: SHH 0x10e181e0 // FUNCTION: SHH 0x10e181f0
 INSTANCE_IMPLEMENT(ISilentHillCostumeUnlockTrigger, IEntity) // FUNCTION: SHH 0x10e18230 // FUNCTION: SHH 0x10e18240 // FUNCTION: SHH 0x10e18250 // FUNCTION: SHH 0x10e18260 // FUNCTION: SHH 0x10e18270
 INSTANCE_IMPLEMENT(ISilentHillCreditsTrigger, IEntity) // FUNCTION: SHH 0x10e182b0 // FUNCTION: SHH 0x10e182c0 // FUNCTION: SHH 0x10e182d0 // FUNCTION: SHH 0x10e182e0 // FUNCTION: SHH 0x10e182f0
 INSTANCE_IMPLEMENT(ISilentHillTriggerSavePrompt, IEntity) // FUNCTION: SHH 0x10e18330 // FUNCTION: SHH 0x10e18340 // FUNCTION: SHH 0x10e18350 // FUNCTION: SHH 0x10e18360 // FUNCTION: SHH 0x10e18370
 INSTANCE_IMPLEMENT(ISilentHillSubtitleTrigger, IEntity) // FUNCTION: SHH 0x10e183b0 // FUNCTION: SHH 0x10e183c0 // FUNCTION: SHH 0x10e183d0 // FUNCTION: SHH 0x10e183e0 // FUNCTION: SHH 0x10e183f0
-
-
-
-
 
 
 
@@ -53,20 +53,20 @@ ISilentHillAchievement::~ISilentHillAchievement() // FUNCTION: SHH 0x10e18470
 
 
 
-void ISilentHillAchievement::PreCache() // STUB: SHH 0x10e18510
+void ISilentHillAchievement::PreCache() // FUNCTION: SHH 0x10e18510
 {
 
 
-	// statement
+	TFileName achievementXMLFile("Achievements.xml");
 
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(achievementXMLFile, RESOURCETYPE_BINARY_XML))
+	{
+		IStandard->base.pIF->pRes->PreCache(achievementXMLFile, RESOURCETYPE_BINARY_XML, 0);
+	}
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(achievementXMLFile, RESOURCETYPE_XML))
+	{
+		IStandard->base.pIF->pRes->PreCache(achievementXMLFile, RESOURCETYPE_XML, 0);
+	}
 }
 
 
@@ -85,88 +85,89 @@ bool ISilentHillAchievement::Init() // FUNCTION: SHH 0x10e185f0
 
 
 
-void ISilentHillAchievement::Prop_Serialize() // STUB: SHH 0x10e18620
+void ISilentHillAchievement::Prop_Serialize() // FUNCTION: SHH 0x10e18620
 {
-	// statement
+	IObject::Prop_Serialize();
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	dDescAchievements.Clear();
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_ANGELAS_CHOICE");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_FORGIVENESS");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_COMPASSION");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_MERCY");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_LOCK_N_LOAD");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_SCIENCE_FICTION");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_RISING_TENSION");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_SIGHTSEEING");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_JOSHS_GALLERY");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_ALCHEMILLAS_FINEST");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_EDDIES_LEGACY");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_LURK_NO_MORE");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_TO_THE_POINT");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_SPLIT_PERSONALITY");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_SHADES_OF_JAMES");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_CLEAR_THE_AIR");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_CREEPER_REAPER");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_HEAD_ABOVE_WATER");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_OUT_OF_ORDER");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_CATCH_YOUR_BREATH");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_BLOOD_DONOR");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_SIX_FEET_UNDER");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_KAUFMANNS_HANDIWORK");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_HEALTH_JUNKIE");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_IN_WATER");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_SMILE");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_INTENSIVE_CARE");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_JUDGEMENT");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_NO_DOGS_ALLOWED");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_OLD_GODS");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_ABOUT_THOSE_DRINKS");
+	dDescAchievements.Add("ACHIEVEMENT_ACHV_NURSERY_RHYMES");
 
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
+	if (TGO::RunningEditor())
+	{
 
 
 
 
 
 
-	// statement
+		TScriptDef* pDef = GetClassScriptDef();
 
-	// statement
+		TProperty* pProp = pDef->Prop_AddDrp("Achievement", m_achievementId, 0x44, dDescAchievements);
+		pProp->nSlayEdPropType |= 2;
 
+		pProp = pDef->Prop_AddInt("HackAchievementIdx", m_achievementIdxHack, 0x46, INT_MIN, INT_MAX);
+	}
+	else
+	{
+
+
+
+		TScriptDef* pDef = GetClassScriptDef();
+
+		pDef->Prop_AddDrp("Achievement", m_achievementId, 0x44, dDescAchievements);
+
+		pDef->Prop_AddInt("HackAchievementIdx", m_achievementIdxHack, 0x46, INT_MIN, INT_MAX);
+	}
 }
 
-void ISilentHillAchievement::Serialize(TArchive& aArchive) // STUB: SHH 0x10e189e0
+void ISilentHillAchievement::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10e189e0
 {
-	// statement
+	IObject::Serialize(aArchive);
 
-
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
+	if (aArchive.version >= 0xb0034)
+	{
+		if (!aArchive.IsReading())
+		{
+			m_achievementIdxHack = m_achievementId;
+		}
+		aArchive << m_achievementId;
+		aArchive << m_achievementIdxHack;
+	}
+	else
+	{
+		Warning(WARNING_LevelDesign, TString("Achievements for this level may not work correctly.  Please re-export this level."));
+	}
 }
 
 
@@ -180,75 +181,75 @@ void ISilentHillAchievement::LoadIfNeeded() // FUNCTION: SHH 0x10e18b10
 
 
 
-void ISilentHillAchievement::LoadXMLFile() // STUB: SHH 0x10e18b30
+void ISilentHillAchievement::LoadXMLFile() // FUNCTION: SHH 0x10e18b30
 {
-	// statement
+	if (m_pDatabase)
+	{
+		delete m_pDatabase;
+		m_pDatabase = 0;
+	}
 
-	// statement
-	// statement
+	m_pDatabase = new TSilentHillAchievementsDatabase();
 
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
+	TFileName xmlFilename(TString("gameinfo\\%s", "Achievements.xml"));
+	if (!TXMLDataLoader::XML_Deserialize("Achievements", *m_pDatabase, xmlFilename, true))
+	{
+		Warning(WARNING_Programming, TString("Achievements Database %s did not deserialize correctly", "Achievements.xml"));
+		delete m_pDatabase;
+	}
 }
 
 
 
 
-void ISilentHillAchievement::SlayEd_GetNameList(TArray<char const *>& dEntryNameList) // STUB: SHH 0x10e18d80
+void ISilentHillAchievement::SlayEd_GetNameList(TArray<char const *>& dEntryNameList) // FUNCTION: SHH 0x10e18d80
 {
-	// statement
-	// statement
+	if (!m_pDatabase)
+		LoadXMLFile();
 
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
+	if (m_pDatabase)
+		m_pDatabase->SlayEd_GetNameList(dEntryNameList);
+	else
+	{
+		dEntryNameList.Add("ERROR!");
+		dEntryNameList.Add("You");
+		dEntryNameList.Add("dont");
+		dEntryNameList.Add("have");
+		dEntryNameList.Add("the");
+		dEntryNameList.Add("achievements");
+		dEntryNameList.Add("XML");
+		dEntryNameList.Add("file");
+	}
 }
 
 
 
 
-void ISilentHillAchievement::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10e18e50
+void ISilentHillAchievement::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e18e50
 {
-	// statement
+	dList.Add(new TInstRenderDataSprite("InterestPoints", 32.0f));
 
-	// statement
+	IEntity::SlayEd_QueryDrawInfo(dList);
 
-	// statement
+	m_achievementIdxHack = m_achievementId;
 }
 
 
 
 
 
-void ISilentHillAchievement::Trigger() // STUB: SHH 0x10e18f80
+void ISilentHillAchievement::Trigger() // FUNCTION: SHH 0x10e18f80
 {
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
+	IObject::Trigger();
+	if (m_pDatabase)
+	{
+		TSilentHillAchievementEntry* pEntry = m_pDatabase->GetEntry(m_achievementIdxHack);
+		if (pEntry)
+		{
+			ASSERTMSG(pEntry->GetId()!=-1, TErrorString("Achievement ID   "));
+			Sessions::TSilentHillLoadSaveInterface::Instance()->GetStorageManager()->RegisterAchievement(pEntry->GetId());
+		}
+	}
 
 }
 
@@ -463,38 +464,39 @@ void ISilentHillTriggerSavePrompt::Prop_Serialize() // FUNCTION: SHH 0x10e19790
 
 
 
-void ISilentHillTriggerSavePrompt::Trigger() // STUB: SHH 0x10e197f0
+void ISilentHillTriggerSavePrompt::Trigger() // FUNCTION: SHH 0x10e197f0
 {
 
 
 
 
-	// statement
+	TGO::OverrideFreezeState(true, true, true, false);
+
+	m_sCurrentTriggerSavePrompt = this;
 
 
+	Sessions::TSilentHillLoadSaveInterface::Instance()->SetGameBeaten();
 
 
+	TVariableDefinition variableDef;
+	TVariableSystem::GetInstance()->GetVariableDefinition(TIDStringLiteral("Got_UFO"), variableDef);
+	if (variableDef.m_bValue == true)
+	{
+		Sessions::TSilentHillLoadSaveInterface::Instance()->SetHaveSeenUFOEnding();
+	}
 
 
+	TPopupMessageData popupMessage;
+	popupMessage.activeTime = -1.0f;
+	popupMessage.textTag = TIDStringLiteral("IDS_SHELL_END_GAME_SAVE_PROMPT");
+	popupMessage.eType = PopupType_Decision;
+	popupMessage.eState = PopupState_Confirmed;
+	popupMessage.triggerScriptOnConfirmed = TIDStringLiteral("SaveGameScript");
+	popupMessage.triggerScriptOnDenied = TIDStringLiteral("SaveGameScript");
+	popupMessage.triggerScriptMessageOnConfirmed = TIDStringLiteral("PlayerWantedToSave");
+	popupMessage.triggerScriptMessageOnDenied = TIDStringLiteral("PlayerDidntWantToSave");
 
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_Queue(popupMessage, false);
 }
 
 void ISilentHillTriggerSavePrompt::FinishSavePrompt() // FUNCTION: SHH 0x10e19ac0
@@ -553,22 +555,23 @@ template TArray<TSilentHillAchievementEntry>::~TArray();
 template void TArray<TSilentHillAchievementEntry>::OnHeapSwitch();
 // FUNCTION: SHH 0x10e1b0a0 ?OnHeapReset@?$TArray@UTSilentHillAchievementEntry@@@@UAEXXZ
 template void TArray<TSilentHillAchievementEntry>::OnHeapReset();
-void ISilentHillSubtitleTrigger::Tick(const TGTickParams& params) // STUB: SHH 0x10e19cd0
+void ISilentHillSubtitleTrigger::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e19cd0
 {
-	// statement
+	if (m_currentSubtitle == m_dSubtitleLines.Length())
+	{
+		SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+		return;
+	}
 
-	// statement
 
+	m_elapsedTime += params.elapsed;
 
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
+	if (m_elapsedTime > m_dSubtitleLines[m_currentSubtitle].m_startTime)
+	{
+		TMovieSubtitleManager::TLineEntry& thisLine = m_dSubtitleLines[m_currentSubtitle];
+		TGCoreInterface::GetGCoreInterface()->DisplayDialogText(0, IStandard->base.pIF->pStringTable->GetLocalText(TIDString(IStandard->base.pIF->pMovieSubtitleManager->String(thisLine.m_speaker)), 0), IStandard->base.pIF->pStringTable->GetLocalText(thisLine.m_stringID, 0), 0, 0, 0, thisLine.m_duration);
+		m_currentSubtitle++;
+	}
 }
 
 

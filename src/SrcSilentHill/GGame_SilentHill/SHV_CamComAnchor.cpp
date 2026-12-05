@@ -4,9 +4,9 @@
 #include "InstanceManager.h"
 // include: c:\slayer\PC\Slayer\standard
 #include <limits.h>
-#include <TXMLPropertyFormatter.hpp>
 #include "GO.h"
 #include "IObject.h"
+#include "StdColor.h"
 
 TCamComAnchor::TCamComAnchor() : m_Offset(0.0f, 0.0f, 0.0f), m_bRotateWithCharacter(true) // FUNCTION: SHH 0x10cfb180
 {
@@ -16,7 +16,7 @@ TCamComAnchor::~TCamComAnchor() // FUNCTION: SHH 0x10cfb1e0
 {
 }
 
-void TCamComAnchor::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cfb200 // XML helper locals, stack layout or inline boundaries differ from retail.
+void TCamComAnchor::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cfb200 // TXMLPropertyFormatter.hpp XML_Element has int Test = 0 causing +10B frame diff.
 {
 	f.XML_Element("Offset", m_Offset, 0, "id");
 	f.XML_Attr("RotateWithCharacter", m_bRotateWithCharacter);
@@ -41,7 +41,33 @@ void TCamComAnchor::ModifyCameraData(TCamData& modified, TControlInput& input, b
 	}
 }
 
-// STUB: SHH 0x10cfb2f0 ?GetDebugStrings@TCamComAnchor@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
+void TCamComAnchor::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10cfb2f0
+{
+	dStrings.Add(TColorString(g_colorCyan, "    << ANCHOR >>"));
+
+	TString tStr("      Rotate with character: %s", m_bRotateWithCharacter ? "TRUE" : "FALSE");
+	dStrings.Add(TColorString(tStr));
+
+	{
+		IObject* player = TGO::GetPlayer();
+		TMatrix4 world = player->Mtx_GetWorld();
+		TString TempString("      Player = <%.3f, %.3f, %.3f>", world.rl.x, world.rl.y, world.rl.z);
+		dStrings.Add(TColorString(TempString));
+	}
+
+	{
+		TString TempString("      Offset = <%.3f, %.3f, %.3f>", m_Offset.x, m_Offset.y, m_Offset.z);
+		dStrings.Add(TColorString(TempString));
+	}
+
+	{
+		TMatrix4 mat = TGO::GetCamera()->Mtx_GetWorld();
+		TString TempString("      World RL = <%.3f, %.3f, %.3f>", mat.rl.x, mat.rl.y, mat.rl.z);
+		dStrings.Add(TColorString(TempString));
+	}
+}
+
+#include <TXMLPropertyFormatter.hpp>
 
 
 

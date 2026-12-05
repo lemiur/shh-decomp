@@ -1,14 +1,17 @@
+// include: c:\slayer\pc\srccore\gcore
 #include "SHV_AIMovementControllerMelee.h"
 #include "AI.h"
-#include "../../SrcCore/GCore/AIActionBase.h"
-#include "../../SrcCore/GCore/AIGoalBase.h"
-
-
-
-
-
-
-
+#include "AIActionBase.h"
+#include "AIGoalBase.h"
+#include "AIMovement.h"
+#include "AISquad.h"
+#include "AITools.h"
+#include "AIXML.h"
+#include "ICharacter.h"
+#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "StdDynArray.hpp"
+#include <float.h>
 
 
 
@@ -57,18 +60,37 @@ bool TAIMovementControllerMelee::Initialize(TAI* pAI, const TMovementControllerE
 
 
 
-// STUB: SHH 0x10e0d0e0 // Evaluate. Recover the brain predicates and formation-leader checks.
+unsigned int TAIMovementControllerMelee::Evaluate(bool bControllersBypassed) // FUNCTION: SHH 0x10e0d0e0
+{
 
 
+	if ((m_pAI->GetBrain()->Get_TargetType() == TARGET_None) == true)
+	{
+		return CONTROLLERBEHAVIOR_Bypass;
+	}
 
 
 
 
+	TAIMovementControllerFormationBase* pController = GetActiveControllerForSquad(m_eController, m_pAI->GetCurrentSquad(), 0);
+	if (pController || InValidAction(m_pAI))
+	{
 
 
 
+		if (pController == this && m_hFormationLeader == m_pAI->GetHOBJECT() && !m_pAI->GetBrain()->Get_CanAttackMelee())
+		{
+			if (!VerifyBestLeader(m_pAI))
+			{
+				m_bIsActive = false;
+			}
+		}
 
+		return Parent::Evaluate(bControllersBypassed);
+	}
 
+	return CONTROLLERBEHAVIOR_Bypass;
+}
 
 
 
@@ -78,39 +100,91 @@ bool TAIMovementControllerMelee::Initialize(TAI* pAI, const TMovementControllerE
 
 
 
+bool TAIMovementControllerMelee::VerifyBestLeader(TAI* pAI) // FUNCTION: SHH 0x10e0d1f0
+{
+	TAISquad* pSquad = pAI->GetCurrentSquad();
+	if (!pSquad)
+	{
+		return false;
+	}
 
 
+	const TArray<TAI*>& dSquadMembers = pSquad->GetSquadMembers();
 
+	const TVector& vDest = pAI->GetBrain()->Get_DestPos();
 
+	float fBestDist = FLT_MAX;
+	TAI* pClosestMemberToTarget = 0;
+	TAI* const* itMember;
+	for (itMember = dSquadMembers.Begin(); itMember != dSquadMembers.End(); itMember++)
+	{
+		TAI* pMember = *itMember;
 
 
 
 
 
+		if (!pMember->GetCharacter()->m_hackInitialized)
+		{
+			return false;
+		}
 
 
 
 
+		if (!IsValidParticipant(pMember, vDest))
+		{
+			continue;
+		}
 
 
 
 
-// STUB: SHH 0x10e0d1f0 // VerifyBestLeader. Recover the squad eligibility and leader selection conditions.
+		if ((m_dFormationSectors[0].m_flags & 0x20) > 0 && pMember != pSquad->GetSquadLeader())
+		{
+			continue;
+		}
 
 
 
 
 
+		if (pMember->GetBrain()->Get_CanAttackMelee())
+		{
+			if (pMember != pAI)
+			{
+				return false;
+			}
+			else
+			{
+				m_hFormationLeader = TAITools::GetAIObjectID(pAI);
+				return true;
+			}
+		}
 
 
 
 
 
+		float fDist = pMember->GetBrain()->Get_DistanceToEnemy();
+		if (fDist < fBestDist)
+		{
+			fBestDist = fDist;
+			pClosestMemberToTarget = pMember;
+		}
+	}
 
+	if (pClosestMemberToTarget != pAI)
+	{
+		return false;
+	}
 
 
 
 
+	m_hFormationLeader = TAITools::GetAIObjectID(pAI);
+	return true;
+}
 
 
 
@@ -120,22 +194,42 @@ bool TAIMovementControllerMelee::Initialize(TAI* pAI, const TMovementControllerE
 
 
 
+bool TAIMovementControllerMelee::IsValidParticipant(TAI* pAI, const TVector& vLeaderDest) // FUNCTION: SHH 0x10e0d3a0
+{
 
 
+	if (!pAI->GetBrain()->Get_TargetObject())
+	{
+		return false;
+	}
 
 
 
 
+	if (pAI->GetMovement()->IsMoving())
+	{
 
 
 
 
+		if (!m_hFormationLeader)
+		{
+			return false;
+		}
 
 
 
 
 
+		ICharacter* pLeader = TAITools::FastCharacterCast(m_hFormationLeader);
+		if (pLeader && !pLeader->GetAI()->GetMovement()->IsMoving() && !TAITools::DistanceWithinThreshold(pAI, pLeader->GetAI()->GetBrain()->Get_TargetPosition(), pAI->GetBrain()->Get_DestPos(), 48.0f))
+		{
+			return false;
+		}
+	}
 
+	return true;
+}
 
 
 
@@ -145,142 +239,59 @@ bool TAIMovementControllerMelee::Initialize(TAI* pAI, const TMovementControllerE
 
 
 
+void TAIMovementControllerMelee::DefineFormation() // FUNCTION: SHH 0x10e0d4a0
+{
+	TMovementControllerEntry& xmlData = m_xmlData;
 
 
 
+	const TXMLCustomField* pFieldScript = xmlData.GetCustomField(TIDStringLiteral("SetupScript"));
+	const TXMLCustomField* pFieldFormationName = xmlData.GetCustomField(TIDStringLiteral("FormationName"));
+	if (pFieldScript && pFieldFormationName)
+	{
+		TIDString scriptFunc(pFieldScript->GetAsString());
+		TIDString formationName(pFieldFormationName->GetAsString());
+		if (!scriptFunc.ToUlong() || !formationName.ToUlong())
+			return;
 
 
+		TScriptData_FormationSector sectorInfo;
 
 
+		sectorInfo.m_formationName = formationName;
+		sectorInfo.m_nPositionID = 1;
+		sectorInfo.m_flags = 3;
+		sectorInfo.m_continue = false;
 
+		while (m_pAI->GetCharacter()->m_script->Script_ExecuteScript(scriptFunc, &sectorInfo) && sectorInfo.m_continue)
+		{
+			TFormationSector newSector;
+			newSector.m_vCenter = sectorInfo.m_vCenter;
+			newSector.m_fSectorWidth = sectorInfo.m_fWidth;
+			newSector.m_fSectorLength = sectorInfo.m_fLength;
 
+			m_dFormationSectors.Add(newSector);
+			sectorInfo.m_nPositionID++;
+			sectorInfo.m_flags = 3;
+			sectorInfo.m_continue = false;
+		}
+	}
+	else
+	{
+		TFormationSector leftFlank;
+		leftFlank.m_vCenter.Set(-36.0f, 0.0f, -36.0f);
+		leftFlank.m_fSectorWidth = 36.0f;
+		leftFlank.m_fSectorLength = 36.0f;
 
+		TFormationSector rightFlank;
+		rightFlank.m_vCenter.Set(36.0f, 0.0f, -36.0f);
+		rightFlank.m_fSectorWidth = 36.0f;
+		rightFlank.m_fSectorLength = 36.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10e0d3a0 // IsValidParticipant. Recover the participant validity and destination tests.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10e0d4a0 // DefineFormation. Recover the melee formation sector selection and flags.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_dFormationSectors.Add(leftFlank);
+		m_dFormationSectors.Add(rightFlank);
+	}
+}
 
 
 
@@ -323,7 +334,50 @@ bool TAIMovementControllerMelee::InValidAction(TAI* pAI) // FUNCTION: SHH 0x10e0
 
 
 
-// STUB: SHH 0x10e0da30 // UpdateFormationMatrix. Recover the direction selection and matrix interpolation.
+void TAIMovementControllerMelee::UpdateFormationMatrix(unsigned int hRelativeTo, bool bInterp) // STUB: SHH 0x10e0da30 // Blocked on TVector::Normal() inlining (lever #25).
+{
+	ICharacter* pLeader = TAITools::FastCharacterCast(m_hFormationLeader);
+	if (!pLeader)
+		return;
+
+
+	ICharacter* pTarget = TAITools::FastCharacterCast(pLeader->GetAI()->GetBrain()->Get_TargetObject());
+	if (!pTarget)
+		return;
+
+
+
+	TVector vTargetPos = pTarget->Mtx_GetPosition();
+	pLeader->GetAI()->GetOrientationPlane().ProjectPoint(vTargetPos);
+	TMatrix4 mNewMtx;
+	mNewMtx.rz = (pLeader->Mtx_GetPosition() - vTargetPos).Normal();
+	mNewMtx.rx = TVector::UNITY % mNewMtx.rz;
+	mNewMtx.ry = mNewMtx.rz % mNewMtx.rx;
+	mNewMtx.rl = vTargetPos;
+
+
+	if (!bInterp || m_formationMtx.rl.IsZero())
+	{
+		m_formationMtx = mNewMtx;
+		return;
+	}
+
+
+
+
+	if ((m_formationMtx.rz ^ mNewMtx.rz) < 0.9f)
+	{
+		TRotator prevRotation(m_formationMtx);
+		TRotator nextRotation(mNewMtx);
+		TRotator adjusted = prevRotation.Interpolate(nextRotation, 0.1f);
+		m_formationMtx = adjusted.ToMatrix4(1, 2, 3);
+		m_formationMtx.rl = mNewMtx.rl;
+	}
+	else
+	{
+		m_formationMtx = mNewMtx;
+	}
+}
 
 
 
@@ -333,58 +387,15 @@ bool TAIMovementControllerMelee::InValidAction(TAI* pAI) // FUNCTION: SHH 0x10e0
 
 
 
+void TAIMovementControllerMelee::RenderDebug(TAI* pAI) const // FUNCTION: SHH 0x10e0dea0
+{
+	Parent::RenderDebug(pAI);
+	if (m_bIsActive)
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10e0dea0 // RenderDebug. Recover the formation debug text and renderer calls.
-
-
-
-
-
-
-
-
+		TRnd3DPrim::Sphere(GetSectorWorldPosition(m_hFormationLeader, 0, Center), 3.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), 5, 5, false, false, -1);
+	}
+}
 
 
 // Compiler-generated in this object:
