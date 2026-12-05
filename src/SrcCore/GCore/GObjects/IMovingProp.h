@@ -46,7 +46,7 @@ struct IMovingProp : public IMesh
 	virtual void Event_CineStart(IStreamedCinematicManager* cine);
 	virtual void Event_CineEnd();
 	virtual void Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output);
-	virtual bool SlayEd_CanBeStreamed();
+	virtual bool SlayEd_CanBeStreamed() { return (m_tieToStreamGroup != 0) || (m_tieToSector != 0); }
 
 private:
 	void GenerateBound(TMeshBoundInfo::TBox& bound, TGMMesh* mesh);
