@@ -6,10 +6,9 @@
 // include: c:\slayer\PC
 #include <limits.h>
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-
-
-
-
+#include "GO.h"
+#include "ICharacter.h"
+#include "CameraTools.h"
 
 
 
@@ -40,18 +39,18 @@ TCamComFocus::~TCamComFocus() // FUNCTION: SHH 0x10d23ca0
 
 
 
-// STUB: SHH 0x10d23cd0 ?Prop_Serialize@TCamComFocus@@UAEXPAUTScriptDef@@@Z // Property or editor behavior needs reconstruction.
+void TCamComFocus::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d23cd0
+{
 
-
-
-
-
-
-
-
-
-
-
+	pScriptDef->Prop_AddGrp_("Focus Object", m_Focus, 0, __FILE__, __LINE__)->SetHelpText("A focal object.");
+	pScriptDef->Prop_AddFlt("FocusXUpdateRateScale", m_FocusXUpdateRateScale, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("FocusXUpdateRateMinimum", m_FocusXUpdateRateMinimum, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("FocusYUpdateRateScale", m_FocusYUpdateRateScale, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("FocusYUpdateRateMinimum", m_FocusYUpdateRateMinimum, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("FocusZUpdateRateScale", m_FocusZUpdateRateScale, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("FocusZUpdateRateMinimum", m_FocusZUpdateRateMinimum, 0, -1.0e38f, 1.0e38f);
+	Parent::Prop_Serialize(pScriptDef);
+}
 
 
 
@@ -112,34 +111,33 @@ void TCamComFocus::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x10d24030 ?ModifyCameraData@TCamComFocus@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComFocus::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10d24030
+{
+	float fElapsed = TGO::GetElapsedTimeThisFrame();
+	m_Focus.Update(0);
+	TVector vTarget;
+	m_Focus.GetFocalPoint(vTarget);
+	TVector vDiff = vTarget - m_FocusPoint;
+	TVector vRate;
+	vRate.x = m_FocusXUpdateRateScale * MAbs(vDiff.x) * fElapsed;
+	vRate.y = m_FocusYUpdateRateScale * MAbs(vDiff.y) * fElapsed;
+	vRate.z = m_FocusZUpdateRateScale * MAbs(vDiff.z) * fElapsed;
+	vRate.x = MClamp(vRate.x, m_FocusXUpdateRateMinimum * fElapsed, 1.0e38f);
+	vRate.y = MClamp(vRate.y, m_FocusYUpdateRateMinimum * fElapsed, 1.0e38f);
+	vRate.z = MClamp(vRate.z, m_FocusZUpdateRateMinimum * fElapsed, 1.0e38f);
+	IObject* pObj = m_Focus.m_point.m_pObject;
+	if (m_Focus.m_point.m_bUsePlayer)
+		pObj = TGO::GetPlayer();
+	if (pObj->Hier_GetParent() && pObj->IsTypeOf(ICharacter::GetRTTI()))
+	{
+		ICharacter* pChar = static_cast<ICharacter*>(pObj);
+		vRate.x += MAbs(pChar->m_parentMovement.x);
+		vRate.y += MAbs(pChar->m_parentMovement.y);
+		vRate.z += MAbs(pChar->m_parentMovement.z);
+	}
+	TCameraTools::AddRate(m_FocusPoint, m_FocusPoint, vDiff, vRate);
+	modified.m_foc = m_FocusPoint;
+}
 
 
 

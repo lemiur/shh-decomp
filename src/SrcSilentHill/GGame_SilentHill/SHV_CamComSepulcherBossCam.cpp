@@ -6,41 +6,41 @@
 // include: c:\slayer\PC
 #include <limits.h>
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
+#include "GO.h"
+#include "ICharacter.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 void TSHVCamComSepulcherBossCam::ResetVariables() // FUNCTION: SHH 0x10ede8b0
 {
 }
 
-// STUB: SHH 0x10ede8c0 ?ModifyCameraData@TSHVCamComSepulcherBossCam@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
+void TSHVCamComSepulcherBossCam::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10ede8c0
+{
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pPlayer)
+		return;
 
+	TMatrix4 playerTM(pPlayer->Mtx_GetWorld());
+	TVector vToCenter = m_center - playerTM.rl;
+	float fDist = vToCenter.Normalize();
+	playerTM.rz = vToCenter;
+	playerTM.ry = TVector::UNITY;
+	playerTM.rx = playerTM.rz % playerTM.ry;
+	playerTM.rx.Normalize();
 
+	float fLerp = MClamp((fDist - m_nearDistance) / (m_farDistance - m_nearDistance), 0.0f, 1.0f);
 
+	TVector vOffset = m_nearOffset * (1.0f - fLerp) + m_farOffset * fLerp;
+	float fOffsetY = vOffset.y;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TSHVCamComSepulcherBossCam::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10edec50
+	modified.m_foc = m_center;
+	modified.m_pos = playerTM.rl;
+	playerTM.rl = TVector::ZERO;
+	vOffset = playerTM * vOffset;
+	vOffset.y = fOffsetY;
+	modified.m_pos += vOffset;
+	modified.m_roll *= 0.5f;
+	m_position = modified.m_pos;
+}void TSHVCamComSepulcherBossCam::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10edec50
 {
 	f.XML_Element("Center", m_center);
 	f.XML_Element("NearOffset", m_nearOffset);
@@ -49,16 +49,11 @@ void TSHVCamComSepulcherBossCam::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 	f.XML_Attr("FarDistance", m_farDistance);
 }
 
-// STUB: SHH 0x10edece0 ?GetDebugStrings@TSHVCamComSepulcherBossCam@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-
-
-
-TSHVCamComSepulcherBossCam::TSHVCamComSepulcherBossCam() : m_center(0.0f, 0.0f, 0.0f), m_nearOffset(0.0f, 0.0f, 0.0f), m_nearDistance(0.0f), m_farOffset(0.0f, 0.0f, 0.0f), m_farDistance(0.0f) // FUNCTION: SHH 0x10eded40
+void TSHVCamComSepulcherBossCam::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10edece0
+{
+	TRnd3DPrim::Sphere(m_position, 2.5f, g_colorWhite, 6, 6, false, false, -1);
+	TRnd3DPrim::Sphere(m_center, 2.5f, g_colorRed, 6, 6, false, false, -1);
+}TSHVCamComSepulcherBossCam::TSHVCamComSepulcherBossCam() : m_center(0.0f, 0.0f, 0.0f), m_nearOffset(0.0f, 0.0f, 0.0f), m_nearDistance(0.0f), m_farOffset(0.0f, 0.0f, 0.0f), m_farDistance(0.0f) // FUNCTION: SHH 0x10eded40
 {
 }
 

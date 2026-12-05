@@ -9,6 +9,8 @@
 #include "../GScript_SilentHill/SHV_AlexCharacter.h"
 #include "SHV_IAlex.h"
 #include "IPoint.h"
+#include "TInstRenderData.h"
+#include "ICameraControl.h"
 TSHVCamComFlashlight::TSHVCamComFlashlight() : m_pointSource(0), m_pointTarget(0) // FUNCTION: SHH 0x10d233e0
 {
 }
@@ -74,7 +76,18 @@ void TSHVCamComFlashlight::GetDebugStrings(TArray<TColorString>& dStrings) // FU
 
 
 
-// STUB: SHH 0x10d23540 ?SlayEd_QueryDrawInfo@TSHVCamComFlashlight@@UAEXAAU?$TArray@PAUTInstRenderData@@@@PAUICameraControl@@@Z // Not emitted by the reconstructed callers.
+void TSHVCamComFlashlight::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10d23540
+{
+	if (m_pointSource && pOwner)
+	{
+		dList.Add(new TInstRenderDataLink(pOwner, m_pointSource, g_colorMagenta, true, 1.0f, false));
+	}
+	if (m_pointTarget && pOwner)
+	{
+		dList.Add(new TInstRenderDataLink(pOwner, m_pointTarget, g_colorMagenta, true, 1.0f, false));
+	}
+	Parent::SlayEd_QueryDrawInfo(dList, pOwner);
+}
 
 
 
