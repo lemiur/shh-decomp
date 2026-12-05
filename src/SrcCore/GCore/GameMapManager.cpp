@@ -18,12 +18,12 @@
 #include "gameexec.h"
 #include "Manager_Object.h"
 #include "TGCoreInterface.h"
+#include "../../Slayer/StdGlobal/StdMapSequencer.h"
 
-
-
-
-
-
+static inline TEInterface* IEngine()
+{
+	return IStandard->base.pIF;
+}
 
 
 
@@ -1194,6 +1194,31 @@ void TGameMapManager::ManageMap_Free() // FUNCTION: SHH 0x101f1c50
 	delete m_pLevelProperties;
 	m_pLevelProperties = NULL;
 }
+bool TGameMapManager::Queue_MapChange(const TString& _name, bool persistItems, bool persistHealth, const TString& message, bool ignoreSequencer) // STUB: SHH 0x101f1d30
+{
+	m_loadMessage = message;
+
+	TString name(_name);
+
+	TMapSequencer* pSequencer = IEngine()->pMapSequencer;
+	if (pSequencer && !ignoreSequencer)
+	{
+		TString base(m_name);
+		base.Path_GetName();
+
+		int nextMapIndex = pSequencer->IndexNext(m_debugNextmap);
+		if (nextMapIndex == -1 || (IStandard->base.pIF->pStaticParams->toShellWhenDone && !IStandard->base.pIF->pStaticParams->nextmap))
+			m_queueMainMenu = true;
+		else
+		{
+			TMapSequencer::TEntry& entry = pSequencer->dEntry[nextMapIndex];
+			name = entry.mapName;
+			IStandard->base.pIF->pStaticParams->spawnIndex = entry.spawnIndex;
+			IStandard->base.pIF->pStaticParams->playerMesh = entry.meshIndex;
+			IStandard->base.pIF->pStaticParams->checkpoint = -1;
+			m_debugNextmap = false;
+		}
+	}
 
 
 
@@ -1201,58 +1226,33 @@ void TGameMapManager::ManageMap_Free() // FUNCTION: SHH 0x101f1c50
 
 
 
+	TString curMapName;
+	TGO::Map_QueryName(curMapName);
+	if (name != curMapName)
+
+		IStandard->base.pIF->pStaticParams->checkpoint = -1;
+
+	if (!name.Length() || m_queueMainMenu)
+	{
+
+		gGame->m_status.mapCompleted = false;
+		return false;
+	}
+
+	TFileName fullPath;
 
 
+	if (!TManager_Base::ConvertMapName(name, fullPath))
+	{
+		gGame->m_status.mapCompleted = false;
+		return false;
+	}
+	m_queueMapChange = true;
+	m_queueMapChangeName = name;
+	TGCoreInterface::GetGCoreInterface()->PlayOutroMovie();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 bool TGameMapManager::Queue_MainMenu() // FUNCTION: SHH 0x101f2030 // Verify the queued menu flag and spawn-index reset.
 {
 	m_queueMainMenu = true;
