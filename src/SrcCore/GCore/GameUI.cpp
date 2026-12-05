@@ -1,5 +1,18 @@
 #include "StdDynArray.hpp"
 #include "GameUI.h"
+#include "GameExec.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
+#include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
+
+struct TStatusBarColorSet
+{
+	TRGBA text;
+	TRGBA border;
+	TRGBA inner[2];
+};
 
 
 
@@ -140,22 +153,17 @@ template TGTargetProspect const& TArray<TGTargetProspect>::At(int)const ;
 
 TGameInterface::TGameInterface() // STUB: SHH 0x1020ad80
 {
-
-
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
+	pImmediate = NULL;
+	pTimed = NULL;
+	pWatch = NULL;
+	nReaction = 0;
+	frameQueueCount = 0;
+	frameQueueMax = 0;
+	frameQueueDisplayElapse = 1.0e38f;
+	frameQueueDisplay_Full = frameQueueDisplay_Novsync = 0.0f;
+	timerElapseFrameDisplay = timerElapseFrameCount = 0;
+	clocksAtLastFrame = 0;
+	Reset();
 }
 TGameInterface::~TGameInterface() // FUNCTION: SHH 0x1020aeb0
 {
@@ -167,38 +175,34 @@ void TGameInterface::OnMapUnload() // FUNCTION: SHH 0x1020af30
 	Reset();
 }
 
-void TGameInterface::Reset() // STUB: SHH 0x1020af50
+void TGameInterface::Reset() // FUNCTION: SHH 0x1020af50
 {
-	// statement
+	while (pWatch)
+	{
+		TWatch* pNext = pWatch->pNext;
+		delete pWatch;
+		pWatch = pNext;
+	}
 
-	// statement
-	// statement
-	// statement
+	DeleteList(pTimed);
+	DeleteList(pImmediate);
+	pTimed = NULL;
+	pImmediate = NULL;
 
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
+	unsigned int i;
+	for (i = 0; i < 4; i++)
+	{
+		m_pSlowestTimers[i] = NULL;
+		m_pSlowestValues[i] = 0.0f;
+	}
+	m_showLowFPSTimer = 0.0f;
+	m_showLowFPSDisplaySwap = 0.0f;
+	m_numberOfElementsToShow = 0;
+	for (i = 0; i < 4; i++)
+	{
+		m_pSpikeTimers[i] = NULL;
+		m_pSpikeDisplayTimes[i] = 0.0f;
+	}
 }
 
 
@@ -219,18 +223,18 @@ void TGameInterface::Reset() // STUB: SHH 0x1020af50
 
 
 
-void TGameInterface::Message_Timed(const char* message, float time, const TRGBA& color, bool treatAsGameplay) // STUB: SHH 0x1020b0b0
+void TGameInterface::Message_Timed(const char* message, float time, const TRGBA& color, bool treatAsGameplay) // FUNCTION: SHH 0x1020b0b0
 {
-	// statement
+	if (gGame && IStandard->base.pIF->pDynamicParams && IStandard->base.pIF->pDynamicParams->showNoText && !treatAsGameplay)
+		return;
 
-
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
+	TMessage* pMsg = new TMessage(message);
+	pMsg->pNext = pTimed;
+	pMsg->timeRemaining = time;
+	pMsg->nLines = 0;
+	pMsg->color = color;
+	pMsg->treatAsGameplayText = treatAsGameplay;
+	pTimed = pMsg;
 }
 
 
@@ -246,37 +250,37 @@ void TGameInterface::Message_Warning(const char* message) // FUNCTION: SHH 0x102
 
 void TGameInterface::DrawStatusBar(const char* label, int position, float current, float max, const TStatusBarColorSet& color) // STUB: SHH 0x1020b230
 {
+	float w, h;
+	TRndDeviceManager::GetCanvasResolution(w, h, NULL);
+	int widthBlock = static_cast<int>(w * 0.2f);
+	int heightBlock = static_cast<int>(h * 0.025f);
+	int x1 = 16;
+	int y1 = static_cast<int>(h - 16.0 - static_cast<float>((heightBlock + 6) * (position + 2)));
+	int x2 = x1 + widthBlock;
+	int y2 = y1 + heightBlock;
+	if (y1 < 0)
+		return;
 
-	// statement
+	TRectangle rect;
+	rect.x = static_cast<float>(x1);
+	rect.y = static_cast<float>(y1);
+	rect.width = static_cast<float>(x2 - x1 + 1);
+	rect.height = static_cast<float>(y2 - y1 + 1);
+	TRnd2DPrim::Rectangle(rect, false, TColor(color.border), true, 0.0f, false, -1);
 
+	float scale = TRndFont::GetDesiredScaleX(NULL, 8);
+	TRndFont::DrawASCIIString(rect.x + rect.width + 10.0, rect.y + (rect.height - 16.0) / 2.0, label, TColor(color.text), scale, scale, -1, -1);
 
-	// statement
+	rect.x += 2.0;
+	rect.y += 2.0;
+	rect.width -= 4.0;
+	rect.height -= 4.0;
 
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
+	if (current < 0.0)
+		current = 0.0f;
+	float ratio = current / max;
+	rect.width = static_cast<float>(static_cast<int>(rect.width * ratio));
+	TRnd2DPrim::Rectangle(rect, true, TColor((ratio <= 0.2f) ? color.inner[1] : color.inner[0]), true, 0.0f, false, -1);
 }
 
 void TGameInterface::DrawOverlayInfo() // STUB: SHH 0x1020b4c0
@@ -1249,28 +1253,30 @@ void TGameInterface::DrawOverlay_Misc(bool left, const TRGBA& color, TGameInterf
 
 }
 
-void TGameInterface::DrawOverlay_String(const char* value, const TRGBA& color, bool leftSide, TGameInterface::TOverlay& overlay, int indent, bool large) // STUB: SHH 0x1020ec30
+void TGameInterface::DrawOverlay_String(const char* value, const TRGBA& color, bool leftSide, TGameInterface::TOverlay& overlay, int indent, bool large) // FUNCTION: SHH 0x1020ec30
 {
-	// statement
-	// statement
+	float scale = IStandard->base.pIF->pDynamicParams->drawScreenText;
+	if (scale == 0.0)
+		return;
 
+	if (large)
+		scale *= 1.4f;
 
-	// statement
-	// statement
+	float yScale, xScale;
+	xScale = scale * 8.0 / 15.0;
+	yScale = scale * 12.0 / 24.0;
 
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
+	if (leftSide)
+	{
+		TRndFont::DrawASCIIString(static_cast<float>(IStandard->base.pIF->pDynamicParams->drawBorderX + indent * 8 + 30), overlay.leftY, value, TColor(color), xScale, yScale, -1, -1);
+		overlay.leftY += static_cast<float>(static_cast<int>(scale * 16.0));
+	}
+	else
+	{
+		int w = static_cast<int>(TRndFont::GetASCIIStringWidth(NULL, value, xScale));
+		TRndFont::DrawASCIIString(overlay.w - 30.0 - static_cast<float>(IStandard->base.pIF->pDynamicParams->drawBorderX) - static_cast<float>(w) - static_cast<float>(indent * 8), overlay.rightY, value, TColor(color), xScale, yScale, -1, -1);
+		overlay.rightY += static_cast<float>(static_cast<int>(scale * 16.0));
+	}
 }
 
 // Compiler-generated in this object:
