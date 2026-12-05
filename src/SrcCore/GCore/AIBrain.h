@@ -145,7 +145,7 @@ struct TAIBrain
 	bool Get_OverrideAnims() const { return m_bOverrideAnims; }
 	EAIMemoryFactTaskStatus Get_TaskStatus() const { return m_eTaskStatus; }
 	void Set_TaskStatus(EAIMemoryFactTaskStatus eTaskStatus) { m_eTaskStatus = eTaskStatus; }
-	float Get_Confidence() const { return m_fConfidence; }
+	float Get_Confidence() const { return m_fConfidence; } float Get_LastTimeSuppressed() const { return m_fLastTimeSuppressed; }
 	EAIAggressionLevel Get_AggressionLevel() { return m_eAggressionLevel; }
 	void Set_AggressionLevel(EAIAggressionLevel eAggression) { m_eAggressionLevel = eAggression; }
 	TAIPlan* Get_CurrentPlan() const { return m_pCurrentPlan; }

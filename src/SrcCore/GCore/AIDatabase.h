@@ -275,7 +275,7 @@ public:
 	TAIDB_ActivitySetRecord* GetActivitySetRecord(const char* activitySetName);
 	TAIDB_ActivityRecord* GetActivityRecord(EAIActivityType eActivityType);
 	TAIDB_ActivityRecord* GetActivityRecord(const char*);
-	TAIDB_ConstantsRecord* GetConstantsRecord();
+	TAIDB_ConstantsRecord* GetConstantsRecord() { ASSERTMSG(m_pConstantsRecord, "AIDatabase constants record has not been loaded or found."); return m_pConstantsRecord; }
 	TAIDB_NavMeshFlagsRecord* GetNavMeshFlagsRecord();
 	struct TAIXMLAttributeSetListCore : public TAIXMLAttributeSetListBase<TAIDB_AttributeSetRecord>
 	{

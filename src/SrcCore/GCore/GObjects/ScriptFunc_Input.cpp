@@ -225,7 +225,6 @@ float scripting::TScriptCharacter::grCtrlAngle(float x, float z) // STUB: SHH 0x
 
 
 
-// STUB: SHH 0x105bd570 ?AngleBetween2d@TScriptCharacter@scripting@@QAEMABUTVector@@0@Z // Retail body remains to be reconstructed.
 
 
 
@@ -241,6 +240,18 @@ float scripting::TScriptCharacter::grCtrlAngle(float x, float z) // STUB: SHH 0x
 
 
 
+float scripting::TScriptCharacter::AngleBetween2d(const TVector& A, const TVector& B) // STUB: SHH 0x105bd570 // Open: every instruction agrees; retail frame is 40 bytes larger: TVector::ValidNumbers and MValidFloat are declined inline candidates in retail (out-of-line ValidNumbers reserves 3 x 0x14 for MValidFloat); StdMathTrig.h only declares MValidFloat.
+{
+
+	ASSERTMSG((A).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", A.x, A.y, A.z, __LINE__, __FILE__));
+	ASSERTMSG((B).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", B.x, B.y, B.z, __LINE__, __FILE__));
+	float diff = MATan(A.x, A.z) - MATan(B.x, B.z);
+	if (diff > 3.1415927f)
+		diff -= 6.2831855f;
+	else if (diff < -3.1415927f)
+		diff += 6.2831855f;
+	return diff * 57.29578f;
+}
 
 float scripting::TScriptCharacter::grFacingAngle(const TVector& facing) // STUB: SHH 0x105bd830 // Open: retail stores the dot product in a float temporary before passing it to MACos; ours passes it directly.
 {
@@ -258,17 +269,6 @@ float scripting::TScriptCharacter::grFacingAngle(const TVector& facing) // STUB:
 
 	return angle * 57.29578f;
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -913,42 +913,42 @@ void scripting::TScriptCharacter::UpdateInput(int backticks) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x105bf6b0 ?grCtrl_CameraX@TScriptCharacter@scripting@@QAEMH@Z // Retail body remains to be reconstructed.
+float scripting::TScriptCharacter::grCtrl_CameraX(int backtick) // FUNCTION: SHH 0x105bf6b0
+{
 
 
+	ICharacter* pCharacter = m_owner;
+
+	if (pCharacter->IsAIControlled())
+		return 0.0f;
+
+	TCommandManager* pCommandManager = static_cast<TCommandManager*>(TCommandManager::GetSingleton());
+
+	unsigned char InputStream = pCharacter->inputId;
+
+	const TCommandState& CommandCamera = pCommandManager->GetCommandState(InputStream, 0x13, true, backtick); // command 0x13: the id is not named in the evidence
+
+	return CommandCamera.m_Info.m_value;
+}
 
 
+float scripting::TScriptCharacter::grCtrl_CameraZ(int backtick) // FUNCTION: SHH 0x105bf710
+{
 
 
+	ICharacter* pCharacter = m_owner;
 
+	if (pCharacter->IsAIControlled())
+		return 0.0f;
 
+	TCommandManager* pCommandManager = static_cast<TCommandManager*>(TCommandManager::GetSingleton());
 
+	unsigned char InputStream = pCharacter->inputId;
 
+	const TCommandState& CommandCamera = pCommandManager->GetCommandState(InputStream, 0x14, true, backtick); // command 0x14: the id is not named in the evidence
 
-
-
-
-
-
-
-
-// STUB: SHH 0x105bf710 ?grCtrl_CameraZ@TScriptCharacter@scripting@@QAEMH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return CommandCamera.m_Info.m_value;
+}
 
 
 
