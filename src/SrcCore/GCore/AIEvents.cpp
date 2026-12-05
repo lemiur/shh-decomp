@@ -443,7 +443,9 @@ void TAIEventHandler::ExecuteIfValid(TAI* pAI) // FUNCTION: SHH 0x105f7610
 	m_bExecuted = true;
 }
 // FUNCTION: SHH 0x105f8a40 ??$Prop_AddGrpList__@UTAIEventHandler@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAIEventHandler@@@@FG0H@Z
+// FUNCTION: SHH 0x105f8da0 ??$Prop_AddGrpList__@UTAIConditionProps@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAIConditionProps@@@@FG0H@Z
 // FUNCTION: SHH 0x105f91a0 ??$Prop_AddGrpList__@UTAITriggerBase@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAITriggerBase@@@@FG0H@Z
+// FUNCTION: SHH 0x105f7ba0 ?GetInstance@TAIConditionMgr@@SAPAU1@XZ
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x105f7b30 ??1TAIEventDef@@QAE@XZ
 // FUNCTION: SHH 0x105f83e0 ??_G?$TArray@UTAIEventHandler@@@@UAEPAXI@Z
@@ -557,9 +559,9 @@ template TProperty* TProperty_GroupList<TAIConditionProps>::NewProperty()const ;
 template void* TProperty_GroupList<TAIConditionProps>::GetPropertyDataPtrForItem(void* const, short)const ;
 // FUNCTION: SHH 0x105fa3a0 ?GetValue@?$TProperty_GroupList@UTAIConditionProps@@@@UBEPAUTAIConditionProps@@QAXF@Z
 template TAIConditionProps* TProperty_GroupList<TAIConditionProps>::GetValue(void* const, short)const ;
-// STUB: SHH 0x105fa440 ?SetValue@?$TProperty_GroupList@UTAIConditionProps@@@@UAEXPAXABQAUTAIConditionProps@@F@Z
+// FUNCTION: SHH 0x105fa440 ?SetValue@?$TProperty_GroupList@UTAIConditionProps@@@@UAEXPAXABQAUTAIConditionProps@@F@Z
 template void TProperty_GroupList<TAIConditionProps>::SetValue(void*, TAIConditionProps* const&, short);
-// STUB: SHH 0x105fa570 ?SerializeList@?$TProperty_GroupList@UTAIConditionProps@@@@MAEXAAUTArchive@@PAX1@Z
+// FUNCTION: SHH 0x105fa570 ?SerializeList@?$TProperty_GroupList@UTAIConditionProps@@@@MAEXAAUTArchive@@PAX1@Z
 template void TProperty_GroupList<TAIConditionProps>::SerializeList(TArchive&, void*, void*);
 // FUNCTION: SHH 0x105fa6c0 ?SerializeItem@?$TProperty_GroupList@UTAIConditionProps@@@@MAEXAAUTArchive@@PAX1F@Z
 template void TProperty_GroupList<TAIConditionProps>::SerializeItem(TArchive&, void*, void*, short);
@@ -567,7 +569,7 @@ template void TProperty_GroupList<TAIConditionProps>::SerializeItem(TArchive&, v
 template void TProperty_GroupList<TAIConditionProps>::ConstrainItem(void*, short);
 // FUNCTION: SHH 0x105fa760 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAIConditionProps@@@@UTAIConditionProps@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
 template TProperty* TPropertyTemplateBase<TProperty_GroupList<TAIConditionProps>, TAIConditionProps, TProperty_GroupInterface, TAIConditionProps*>::NewProperty()const ;
-// STUB: SHH 0x105fa810 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAIConditionProps@@@@UTAIConditionProps@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+// FUNCTION: SHH 0x105fa810 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAIConditionProps@@@@UTAIConditionProps@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
 template int TPropertyTemplateBase<TProperty_GroupList<TAIConditionProps>, TAIConditionProps, TProperty_GroupInterface, TAIConditionProps*>::AddItem(void* const, void* const);
 // FUNCTION: SHH 0x105fa8f0 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAIConditionProps@@@@UTAIConditionProps@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
 template void TPropertyTemplateBase<TProperty_GroupList<TAIConditionProps>, TAIConditionProps, TProperty_GroupInterface, TAIConditionProps*>::RemoveItem(void* const, short);

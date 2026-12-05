@@ -128,7 +128,7 @@ struct TAIConditionControllerBase {
 
 struct TAIConditionProps : public TControllerInterface<unsigned int,TAIConditionControllerBase> /* +0x4 */ {
 	// vfptr /* +0x000 */, 3-slot vtable
-	TAIConditionProps() {} // aiconditions.h:129
+	TAIConditionProps() { m_nTrait = 0; } // aiconditions.h:129
 	virtual ~TAIConditionProps(); // vtbl slot 0, aiconditions.cpp:30
 	virtual void Prop_Serialize(TScriptDef* pScriptDef); // vtbl slot 1, aiconditions.cpp:38
 	virtual void UpdateProps(); // vtbl slot 2, aiconditions.h:133
