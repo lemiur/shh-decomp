@@ -9806,25 +9806,25 @@ void TConsoleDebugDisplaySound::TSoundDebugKeyRepeater::Reset() // FUNCTION: SHH
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplaySound::TSoundDebugKeyRepeater::Update(float fTime) // STUB: SHH 0x10187a80
+{
+	m_bKeyPress = false;
+	if (IEngine()->Input()->DebugKeyState(m_nKey) == 1 || IEngine()->Input()->DebugKeyState(m_nAlternateKey) == 1)
+	{
+		m_bKeyPress = true;
+		m_fNextRepeatTime = fTime + 0.5f;
+	}
+	else if (IEngine()->Input()->DebugKeyState(m_nKey) || IEngine()->Input()->DebugKeyState(m_nAlternateKey))
+	{
+		if (fTime >= m_fNextRepeatTime)
+		{
+			m_bKeyPress = true;
+			m_fNextRepeatTime = fTime + 0.06125f;
+		}
+	}
+	else
+		m_fNextRepeatTime = 0.0f;
+}
 
 
 TConsoleDebugDisplaySound::TSoundDebugTextElement::TSoundDebugTextElement(const char* lpszText)
@@ -11409,7 +11409,7 @@ void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
 
 
 
-// STUB: SHH 0x10187a80 ?Update@TSoundDebugKeyRepeater@TConsoleDebugDisplaySound@@QAEXM@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
+
 
 
 // STUB: SHH 0x10187e10 ?Draw@TSoundDebugTextElement@TConsoleDebugDisplaySound@@UAEX_NABUTVector2@@1AAH22AAU3@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
