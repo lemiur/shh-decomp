@@ -390,7 +390,7 @@ void IInvestigationPuzzle_WireSwap::GrabSnapshot() // FUNCTION: SHH 0x10e8d550
 
 
 
-bool IInvestigationPuzzle_WireSwap::IsThisInputConsumed(TInvestigationInputEnum input) // STUB: SHH 0x10e8e5f0 // Lock-free equal except the jump table; awaiting a match run.
+bool IInvestigationPuzzle_WireSwap::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e8e5f0
 {
 	switch (input)
 	{

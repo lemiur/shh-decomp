@@ -369,7 +369,7 @@ void TSilentHillPersistentDataManager::SerializePersistentSingletons(TArchive& a
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->SerializePersistentData(archive);
 }
 
-void TSilentHillPersistentDataManager::SerializeVariableSystem(TArchive& archive) // STUB: SHH 0x10e304b0 // Lock-free differs only by the stack probe name (__chkstk vs retail __alloca_probe); awaiting a match run.
+void TSilentHillPersistentDataManager::SerializeVariableSystem(TArchive& archive) // FUNCTION: SHH 0x10e304b0
 {
 	TString variableString;
 	char szFixedVarSpace[MAX_VARIABLESYSTEM_STRING_LENGTH];
