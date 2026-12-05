@@ -714,7 +714,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c247f0 ?XML_Serialize@StdAudioKnobInt@StdAudio@@UAEXAAUTXMLPropertyFormatter@@@Z // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 // FUNCTION: SHH 0x10c24880 ??_EStdAudioKnobInt@StdAudio@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c248d0 ??_G?$StdAudioKnobBase@H@StdAudio@@UAEPAXI@Z
-// STUB: SHH 0x10c24910 ??0StdAudioPatchFloat@StdAudio@@QAE@XZ // Resolve patch construction scratch slots and base constructor expansion.
+// FUNCTION: SHH 0x10c24910 ??0StdAudioPatchFloat@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c249a0 ?XML_GetInstName@StdAudioPatchFloat@StdAudio@@UBEPBDXZ
 // FUNCTION: SHH 0x10c249c0 ??_EStdAudioPatchFloat@StdAudio@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c24a10 ?XML_GetInstName@StdAudioPatchInt16@StdAudio@@UBEPBDXZ
@@ -743,7 +743,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c250c0 ??_EStdAudioRateConverter@StdAudio@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c25150 ?Set@?$StdAudioKnobBase@H@StdAudio@@UAE?AW4SA_ERROR@2@ABH@Z
 // STUB: SHH 0x10c25240 ?Heartbeat@?$StdAudioKnobBase@H@StdAudio@@UAE?AW4SA_ERROR@2@ABN@Z // Recover integer knob interpolation and range handling.
-// STUB: SHH 0x10c253b0 ??0?$StdAudioPatchBase@M@StdAudio@@QAE@XZ // Resolve base construction and safe-buffer initialization slots.
+// FUNCTION: SHH 0x10c253b0 ??0?$StdAudioPatchBase@M@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c25570 ??1StdAudioPatchMinorType@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c25590 ??1StdAudioSafeBool@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c255b0 ?Set@?$StdAudioSafeBase@_N@StdAudio@@QAEAB_NAB_N@Z
@@ -764,7 +764,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c26300 ?ProcessEvent@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@PAUStdAudioEvent@2@@Z
 // FUNCTION: SHH 0x10c263e0 ?Detach@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c26430 ?XML_Serialize@?$StdAudioPatchBase@M@StdAudio@@UAEXAAUTXMLPropertyFormatter@@@Z // The existing XML_Attr dispatch expands differently from the retail stream helpers.
-// STUB: SHH 0x10c26540 ??0?$StdAudioPatchBase@F@StdAudio@@QAE@XZ // Resolve base construction and safe-buffer initialization slots.
+// FUNCTION: SHH 0x10c26540 ??0?$StdAudioPatchBase@F@StdAudio@@QAE@XZ
 // STUB: SHH 0x10c26700 ??1?$StdAudioPatchBase@F@StdAudio@@UAE@XZ // Recover typed buffer teardown and exception frame.
 // STUB: SHH 0x10c26870 ?Reset@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@XZ // Resolve buffer reset ordering and inline safe-bool temporaries.
 // FUNCTION: SHH 0x10c26a00 ?AddReader@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@H@Z
@@ -781,7 +781,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c27380 ?ProcessEvent@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@PAUStdAudioEvent@2@@Z
 // FUNCTION: SHH 0x10c27460 ?Detach@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c274b0 ?XML_Serialize@?$StdAudioPatchBase@F@StdAudio@@UAEXAAUTXMLPropertyFormatter@@@Z // The existing XML_Attr dispatch expands differently from the retail stream helpers.
-// STUB: SHH 0x10c275c0 ??0?$StdAudioPatchBase@D@StdAudio@@QAE@XZ // Resolve base construction and safe-buffer initialization slots.
+// FUNCTION: SHH 0x10c275c0 ??0?$StdAudioPatchBase@D@StdAudio@@QAE@XZ
 // STUB: SHH 0x10c27780 ??1?$StdAudioPatchBase@D@StdAudio@@UAE@XZ // Recover typed buffer teardown and exception frame.
 // STUB: SHH 0x10c278f0 ?Reset@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@XZ // Resolve buffer reset ordering and inline safe-bool temporaries.
 // FUNCTION: SHH 0x10c27a80 ?AddReader@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@H@Z
