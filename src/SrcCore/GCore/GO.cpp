@@ -682,21 +682,21 @@ TVector TGO::RandInUnitSphere() // FUNCTION: SHH 0x10212450
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TVector TGO::InterpolateNormal(const TVector& normal1, const TVector& normal2, float t) // STUB: SHH 0x10212470
+{
+	TVector axis = normal1 % normal2;
+	if (axis.x == 0.0f && axis.y == 0.0f && axis.z == 0.0f)
+		return normal2;
+	TVector n1 = normal1.Normal();
+	float dot = n1 ^ normal2.Normal();
+	float ang = MACos(dot);
+	TAxisAngle axisAng(axis.Normal(), -ang * t);
+	TQuat quat = MQuatFromAxisAng(axisAng);
+	TMatrix3 matrix = MMatrix3FromQuat(quat);
+	TVector res;
+	Matrix3Transform(&res, &matrix, &n1);
+	return res;
+}
 
 
 
@@ -1097,41 +1097,41 @@ bool TGO::Object_DestroyAllOwned(IObject* pObject) // FUNCTION: SHH 0x102139a0
 }
 
 
+inline void TypeQuery_GetClassNames_Recursive(TArray<TString>& dOutput, TScriptDef* pRoot) // FUNCTION: SHH 0x1021bd40
+{
+	if (!pRoot)
+		return;
+	for (TScriptDef* pScan = pRoot; pScan; pScan = pScan->m_pScriptDefNextSibling)
+	{
+		dOutput.Add(TString(pScan->m_szScript));
+		TypeQuery_GetClassNames_Recursive(dOutput, pScan->m_pScriptDefChild);
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TGO::TypeQuery_GetClassNames(TArray<TString>& dList, TTypeInfoPrim idRoot, bool sortOutput) // FUNCTION: SHH 0x102139e0
+{
+	TScriptDef* pDef = TInstanceManager::FindScriptDef(idRoot);
+	if (!pDef)
+		return false;
+	dList.Add(TString(pDef->m_szScript));
+	TypeQuery_GetClassNames_Recursive(dList, pDef->m_pScriptDefChild);
+	if (sortOutput)
+	{
+		for (int i = 0; i < dList.Length() - 1; i++)
+		{
+			for (int j = i + 1; j < dList.Length(); j++)
+			{
+				if (StrICmp(*dList[i], *dList[j]) > 0)
+				{
+					TString tmp = dList[i];
+					dList[i] = dList[j];
+					dList[j] = tmp;
+				}
+			}
+		}
+	}
+	return true;
+}
 
 
 
@@ -1921,25 +1921,25 @@ IObject* TGO::GetObjectByName(const TIDString& name) // FUNCTION: SHH 0x10216290
 		if (dObjects[i]->m_instanceName == name)
 			return dObjects.At(i);
 	return 0;
+}void TGO::GetObjectsByName(TArray<IObject *> dpObjects, const TArray<TIDString>& names) // FUNCTION: SHH 0x10216310
+{
+	TArray<IObject *> dpAll;
+	List_GetAllObjects(dpAll);
+	dpObjects.SetLength(names.Length(), 0);
+	for (int i = 0, nNames = names.Length(); i < nNames; i++)
+	{
+		dpObjects.At(i) = 0;
+		for (int j = 0, m = dpAll.Length(); j < m; j++)
+		{
+			if (names[i] == dpAll[j]->m_instanceName)
+			{
+				dpObjects.At(i) = dpAll[j];
+				dpAll.Remove(j);
+				break;
+			}
+		}
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2232,54 +2232,54 @@ void TGO::MoveTo(IObject* pObject, float dynamicsTime, const TVector& worldPos, 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TGO::RenderEnabled(IObject* pObject) // STUB: SHH 0x10217bd0
+{
+	if (pObject->Disabled() || pObject->WaitingForDeletion())
+		return false;
+	if (pObject->Ghosted())
+		return false;
+	if (IStandard->base.pIF->pDynamicParams->conRenderOptions.idOnly)
+		return pObject->id == IStandard->base.pIF->pDynamicParams->conRenderOptions.idOnly;
+	bool bRender = true;
+	bool bCheckMesh = false;
+	switch (pObject->m_renderClassify)
+	{
+	default:
+		break;
+	case 1:
+		bRender = IStandard->base.pIF->pDynamicParams->conRenderOptions.standardMeshes;
+		bCheckMesh = true;
+		break;
+	case 2:
+		bRender = IStandard->base.pIF->pDynamicParams->conRenderOptions.skinnedMeshes;
+		bCheckMesh = true;
+		break;
+	case 3:
+		bRender = IStandard->base.pIF->pDynamicParams->conRenderOptions.skinnedMeshes;
+		bCheckMesh = true;
+		break;
+	case 4:
+		bRender = IStandard->base.pIF->pDynamicParams->conRenderOptions.instanceMeshes;
+		bCheckMesh = true;
+		break;
+	case 5:
+		bRender = IStandard->base.pIF->pDynamicParams->conRenderOptions.particles;
+		break;
+	case 12:
+		bRender = IStandard->base.pIF->pDynamicParams->conRenderOptions.particleSynth;
+		break;
+	case 6:
+		bRender = IStandard->base.pIF->pDynamicParams->conRenderOptions.stripFX;
+		break;
+	}
+	if (bRender && bCheckMesh)
+	{
+		TGMMeshSpec* pSpec;
+		TGMMesh* pMesh;
+		bRender = pObject->Mesh_Get(pSpec, pMesh);
+	}
+	return bRender;
+}
 
 
 
