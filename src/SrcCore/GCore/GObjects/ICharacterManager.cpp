@@ -1810,41 +1810,41 @@ void ICharacterManager::OnMessageDestroy() // FUNCTION: SHH 0x102687e0
 }
 
 
-// STUB: SHH 0x102689e0 ?InitInLevel@ICharacterManager@@UAEXXZ // Recover level initialization of the spawn arrays and tick registration.
+void ICharacterManager::InitInLevel() // STUB: SHH 0x102689e0
+{
+	g_logEventEngine = &m_events;
 
+	for (int i = 0, max = m_dCharacterTemplates.Length(); i < max; ++i)
+	{
+		g_logErrorEngine = &m_dCharacterTemplates[i].m_errors;
+		m_dCharacterTemplates[i].Init(this, i);
+	}
 
+	for (int i = 0, max = m_dSpawnLocations.Length(); i < max; ++i)
+	{
+		g_logErrorEngine = &m_dSpawnLocations[i].m_errors;
+		m_dSpawnLocations[i].Init(this, i);
+	}
 
+	for (int i = 0, max = m_dSpawnEngines.Length(); i < max; ++i)
+	{
+		g_logErrorEngine = &m_dSpawnEngines[i].m_errors;
+		m_dSpawnEngines[i].Init(this, i);
+	}
 
+	g_logErrorEngine = &m_errors;
+	if (g_logErrorEngine)
+	{
+		if (m_dCharacterTemplates.IsEmpty())
+			g_logErrorEngine->Add("    ERROR: There are no templates specified!", true, this);
+		if (m_dSpawnLocations.IsEmpty())
+			g_logErrorEngine->Add("    ERROR: There are no locations specified!", true, this);
+		if (m_dSpawnEngines.IsEmpty())
+			g_logErrorEngine->Add("    ERROR: There are no spawn engines specified!", true, this);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Parent::InitInLevel();
+}
 
 
 
