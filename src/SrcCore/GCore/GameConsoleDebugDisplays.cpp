@@ -7315,53 +7315,53 @@ TConsoleDebugDisplayStatistics::TConsoleDebugDisplayStatistics() : groupIndex(0)
 
 }
 
+void TConsoleDebugDisplayStatistics::ShowGroup(EStatCategory cat, TVector2& vOffset, const TVector2& vTextExtent) // STUB: SHH 0x1017e000
+{
+	char buffer[256];
+	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "   --------------------", vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y * 1.0f;
+
+	static TArray<const TStatisticsManager::TStatisticsNode*> dMatch;
+	dMatch.Clear();
+	for (const TStatisticsManager::TStatisticsNode* pScan = TStatisticsManager::Query(cat); pScan; pScan = pScan->pNext)
+	{
+		if (pScan->category == cat)
+			dMatch.Add(pScan);
+	}
+
+	for (int i = 0; i < dMatch.Length() - 1; i++)
+	{
+		for (int j = i + 1; j < dMatch.Length(); j++)
+		{
+			if (StrICmp(dMatch[i]->name.ToCharPtr(), dMatch[j]->name.ToCharPtr()) > 0)
+			{
+				const TStatisticsManager::TStatisticsNode* pTemp = dMatch[i];
+				dMatch[i] = dMatch[j];
+				dMatch[j] = pTemp;
+			}
+		}
+	}
+
+	int total = 0;
+
+	for (int k = 0; k < dMatch.Length(); k++)
+	{
+		sprintf(buffer, "     %5d %s", dMatch[k]->value, dMatch[k]->name.ToCharPtr());
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buffer, vOffset, useColor, DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y * 1.0f;
+		total += dMatch[k]->value;
+	}
+	vOffset.y += vTextExtent.y * 0.5f;
 
 
+	sprintf(buffer, "     %5d == Total ==", total);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buffer, vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y * 1.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "   --------------------", vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y * 1.0f;
+}
 
 
 
@@ -11337,7 +11337,7 @@ void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
 
 // STUB: SHH 0x1017daf0 ?Tick@TConsoleDebugDisplayMemory@@SAXM@Z // Needs the retail frame update and state changes.
 
-// STUB: SHH 0x1017e000 ?ShowGroup@TConsoleDebugDisplayStatistics@@QAEXW4EStatCategory@@AAUTVector2@@ABU3@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 
 
 
