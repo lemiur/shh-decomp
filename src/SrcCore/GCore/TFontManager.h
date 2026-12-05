@@ -83,8 +83,8 @@ struct TFont {
 	~TFont(); // tfontmanager.cpp:122
 	void XML_Serialize(TXMLPropertyFormatter& f); // tfontmanager.cpp:130
 	TIDString GetFontName() const { return m_fontName; } // FUNCTION: SHH 0x107e5030 // The original-unit byte and referent check is pending.
-	float GetKerning() const; // tfontmanager.h:113
-	float GetSpaceWidth() const; // tfontmanager.h:114
+	float GetKerning() const { return m_kerning; } // tfontmanager.h:113
+	float GetSpaceWidth() const { return m_spaceWidth; } // tfontmanager.h:114
 	int GetTextureHeight() const { return m_textureHeight; } // tfontmanager.h:116
 	int GetTextureWidth() const { return m_textureWidth; } // tfontmanager.h:117
 	int GetStringLength(const unsigned short* pString, bool bIncludeSpaces, bool bIncludeSpecialFormatting) const; // tfontmanager.cpp:250

@@ -210,34 +210,34 @@ TFontCharacter* TFont::FindCharacter(unsigned short character) const // FUNCTION
 	return 0;
 }
 
-float TFont::GetStringWidth(const unsigned short* pString, float widthScale) const // STUB: SHH 0x107e2f30
+float TFont::GetStringWidth(const unsigned short* pString, float widthScale) const // FUNCTION: SHH 0x107e2f30
 {
+	float totalWidth = 0.0f;
+	float kerning = GetKerning() * widthScale;
+	float spaceWidth = GetSpaceWidth() * widthScale;
+	float charWidth;
+
+	for (const unsigned short* nextchar = pString; *nextchar; ++nextchar)
+	{
+		TFontCharacter* pCharacter = FindCharacter(*nextchar);
+
+		if (!pCharacter)
+		{
+			totalWidth += spaceWidth;
+			continue;
+		}
 
 
+		if (ClearSpecialFormatting(nextchar))
+			continue;
 
+		charWidth = pCharacter->GetWidth() * widthScale;
 
+		totalWidth += charWidth;
+		totalWidth += kerning;
+	}
 
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-	return 0.0f;
+	return totalWidth;
 }
 
 
@@ -286,72 +286,72 @@ bool TFont::ClearSpecialFormatting(const unsigned short*& nextChar) const // FUN
 	return true;
 }
 
-bool TFont::ParseSpecialFormatting(TFontRenderParams& params, const unsigned short*& nextChar) const // STUB: SHH 0x107e3180
+bool TFont::ParseSpecialFormatting(TFontRenderParams& params, const unsigned short*& nextChar) const // FUNCTION: SHH 0x107e3180
 {
+	if (*nextChar != '<')
+		return false;
+
+	++nextChar;
+
+	long commandIndex = 0;
+	unsigned short command[64];
+	bool bError = true;
+	TFontCharacter* pCharacter;
+
+	for (; *nextChar; ++nextChar)
+	{
+		pCharacter = FindCharacter(*nextChar);
+
+		if (!pCharacter)
+		{
+			continue;
+		}
+
+		if (pCharacter->GetCharacter() == '>')
+		{
+			bError = false;
+			command[commandIndex] = 0;
+			break;
+		}
+
+		command[commandIndex] = pCharacter->GetCharacter();
+		++commandIndex;
+	}
+
+	TString commandString(command);
+
+	if (commandString.FindNext("COLOR", 0, true) == 0)
+	{
+		TArray<TString> dColors;
+		commandString.GetDelimited(dColors, ',', false);
+
+		if (dColors.Length() == 4)
+		{
+			params.renderColor.r = dColors[1].ToInt();
+			params.renderColor.g = dColors[2].ToInt();
+			params.renderColor.b = dColors[3].ToInt();
+		}
+		else
+		{
+			bError = true;
+		}
+	}
 	// statement
-	// statement
+	else if (commandString.FindNext("CLEARCOLOR", 0, true) == 0)
+	{
+		params.renderColor = params.startColor;
+	}
+	else
+	{
+		bError = true;
+	}
 
-	// statement
+	if (bError)
+	{
+		Warning(WARNING_LevelDesign, TString("Invalid formatting code in strings file: %s.", *commandString));
+	}
 
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	return false;
+	return true;
 }
 
 void TFont::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e3520
