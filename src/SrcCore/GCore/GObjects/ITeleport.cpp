@@ -67,27 +67,27 @@ void ITeleportTarget::Trigger() // FUNCTION: SHH 0x10380f80
 	TeleportCharacter(pCharacter, m_bResetSequence);
 }
 
-// STUB: SHH 0x10381000 ?TeleportCharacter@ITeleportTarget (lines 71-94): needs TCollision and ICharacter members
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ITeleportTarget::TeleportCharacter(ICharacter* pCharacter, bool bResetSequence) // FUNCTION: SHH 0x10381000
+{
+	TMatrix4 m(Mtx_GetWorld());
+	bool bOnGround = false;
+	if (m_bSnapToGround)
+	{
+		TCollision col;
+		TVector vStart = m.rl + TVector(0.0f, 50.0f, 0.0f);
+		TVector vEnd = m.rl + TVector(0.0f, -50.0f, 0.0f);
+		if (TGO::TestCollision_LineTrace(col, vStart, vEnd, 0.0f, 0x6001c, NULL, NULL))
+		{
+			bOnGround = true;
+			m.rl = col.contactPoint;
+		}
+	}
+	if (!pCharacter->Disabled())
+	{
+		pCharacter->SetVelocity(TVector(0.0f, 0.0f, 0.0f));
+		pCharacter->Teleport(m, m_affectRotation, m_teleportCamera, bResetSequence, bOnGround, true, true);
+	}
+}
 
 
 
@@ -103,13 +103,13 @@ void ITeleportTarget::Prop_Serialize() // FUNCTION: SHH 0x103811d0
 	GetClassScriptDef()->Prop_AddBool("Snap To Ground?", m_bSnapToGround, 0)->SetHelpText("Should the teleport location be snapped to the ground.");
 	GetClassScriptDef()->Prop_AddBool("Reset Sequence?", m_bResetSequence, 0)->SetHelpText("Should the character's sequence be reset to their default idle as soon as they teleport.");
 }
-// STUB: SHH 0x103812c0 ?SlayEd_QueryDrawInfo@ITeleportTarget (lines 107-114): byte-exact in scratch; parked on TMatrix4(bool), TMatrix4() and /Oy (lane report)
-
-
-
-
-
-
+void ITeleportTarget::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x103812c0
+{
+	dList.Add(new TInstRenderDataSprite("Teleporter", 32.0f));
+	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
+	dList.Add(new TInstRenderDataLink(this, m_pCharacter, TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+	Parent::SlayEd_QueryDrawInfo(dList);
+}
 
 
 
