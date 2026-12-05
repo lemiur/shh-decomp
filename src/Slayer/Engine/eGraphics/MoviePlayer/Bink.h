@@ -1,6 +1,14 @@
 #ifndef RNDMOVIE_BINK_H
 #define RNDMOVIE_BINK_H
 
+struct BINKRECT
+{
+	int Left;
+	int Top;
+	int Width;
+	int Height;
+};
+
 // Public prefix of the Bink handle consumed by the renderer.
 struct BINK
 {
@@ -11,6 +19,13 @@ struct BINK
 	unsigned int LastFrameNum;
 	unsigned int FrameRate;
 	unsigned int FrameRateDiv;
+	unsigned int ReadError;
+	unsigned int OpenFlags;
+	unsigned int BinkType;
+	unsigned int Size;
+	unsigned int FrameSize;
+	unsigned int SndSize;
+	BINKRECT FrameRects[8];
 };
 
 struct BINKPLANE
@@ -111,6 +126,7 @@ extern "C"
 	__declspec(dllimport) int __stdcall BinkControlBackgroundIO(BINK* bink, unsigned int command);
 	__declspec(dllimport) void __stdcall BinkSetSoundTrack(unsigned int trackCount, unsigned int* tracks);
 	__declspec(dllimport) BINK* __stdcall BinkOpen(const char* filename, unsigned int flags);
+	__declspec(dllimport) int __stdcall BinkGetRects(BINK* bink, unsigned int flags);
 }
 
 enum

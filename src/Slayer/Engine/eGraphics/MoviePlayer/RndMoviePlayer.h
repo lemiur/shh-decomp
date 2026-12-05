@@ -34,6 +34,7 @@ struct TRndMoviePlayerPlatformSpecificData
 	void DecodeNextFrame();
 	void PrintUsageInformation();
 private:
+	void AllocateTexturesForBink();
 	void LockTexturesForBink();
 	void UnlockTexturesForBink();
 	void CopyDecompressedFrameToRenderableFrame();

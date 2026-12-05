@@ -1,9 +1,97 @@
 // path: Slayer\Engine\eGraphics\platform_specific\DX9\RndMoviePlayer_DX9.cpp
 #include "../../MoviePlayer/RndMoviePlayer.h"
 #include "../../material/RndTexture.h"
+#include "../../material/RndDynamicTexture.h"
+#include "RndDriver_DX9.hpp"
+#include "StdAssert.h"
+#include "StdMemory.h"
 #include <d3d9.h>
 
-// STUB: SHH 0x111748f0 // Recover the decode and render texture allocation paths.
+enum
+{
+	RND_MOVIE_BINK_DECODE_USAGE = 0x000C0009,
+	RND_MOVIE_BINK_RENDER_USAGE = 0x00000409
+};
+
+void TRndMoviePlayerPlatformSpecificData::AllocateTexturesForBink() // FUNCTION: SHH 0x111748f0
+{
+	unsigned int yaBufferWidth = m_BinkBuffers.YABufferWidth;
+	unsigned int yaBufferHeight = m_BinkBuffers.YABufferHeight;
+	unsigned int cRcBWidth = m_BinkBuffers.cRcBBufferWidth;
+	unsigned int cRcBHeight = m_BinkBuffers.cRcBBufferHeight;
+
+
+
+
+	for (unsigned int i = 0; i < 2; ++i)
+	{
+		ASSERT( m_BinkBuffers.Frames[ i ].YPlane.Allocate != FALSE );
+		ASSERT( m_BinkBuffers.Frames[ i ].cRPlane.Allocate != FALSE );
+		ASSERT( m_BinkBuffers.Frames[ i ].cBPlane.Allocate != FALSE );
+
+		m_bHasAlpha = (m_BinkBuffers.Frames[i].APlane.Allocate == 1);
+
+		m_PtrMovieFrame[i][0] = new TRndTexture;
+		m_PtrMovieFrame[i][0]->Allocate("_YTex_", static_cast<unsigned short>(yaBufferWidth), static_cast<unsigned short>(yaBufferHeight), 0, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_8BIT_INTEGER, RND_MOVIE_BINK_DECODE_USAGE, 1);
+
+		m_PtrMovieFrame[i][1] = new TRndTexture;
+		m_PtrMovieFrame[i][1]->Allocate("_cRTex_", static_cast<unsigned short>(cRcBWidth), static_cast<unsigned short>(cRcBHeight), 0, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_8BIT_INTEGER, RND_MOVIE_BINK_DECODE_USAGE, 1);
+
+		m_PtrMovieFrame[i][2] = new TRndTexture;
+		m_PtrMovieFrame[i][2]->Allocate("_cBTex_", static_cast<unsigned short>(cRcBWidth), static_cast<unsigned short>(cRcBHeight), 0, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_8BIT_INTEGER, RND_MOVIE_BINK_DECODE_USAGE, 1);
+
+		if (m_bHasAlpha)
+		{
+			m_PtrMovieFrame[i][3] = new TRndTexture;
+			m_PtrMovieFrame[i][3]->Allocate("_alpTex_", static_cast<unsigned short>(yaBufferWidth), static_cast<unsigned short>(yaBufferHeight), 0, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_8BIT_INTEGER, RND_MOVIE_BINK_DECODE_USAGE, 1);
+		}
+
+		IDirect3DTexture9* pTexture = 0;
+		D3DLOCKED_RECT sourceRect;
+
+		pTexture = static_cast<IDirect3DTexture9*>(m_PtrMovieFrame[i][0]->m_platformSpecific.m_pDX9Handle[0]);
+		pTexture->LockRect(0, &sourceRect, 0, D3DLOCK_READONLY);
+		m_BinkBuffers.Frames[i].YPlane.BufferPitch = sourceRect.Pitch;
+		m_BinkBuffers.Frames[i].YPlane.Buffer = sourceRect.pBits;
+		pTexture->UnlockRect(0);
+
+		pTexture = static_cast<IDirect3DTexture9*>(m_PtrMovieFrame[i][1]->m_platformSpecific.m_pDX9Handle[0]);
+		pTexture->LockRect(0, &sourceRect, 0, D3DLOCK_READONLY);
+		m_BinkBuffers.Frames[i].cRPlane.BufferPitch = sourceRect.Pitch;
+		m_BinkBuffers.Frames[i].cRPlane.Buffer = sourceRect.pBits;
+		pTexture->UnlockRect(0);
+
+		pTexture = static_cast<IDirect3DTexture9*>(m_PtrMovieFrame[i][2]->m_platformSpecific.m_pDX9Handle[0]);
+		pTexture->LockRect(0, &sourceRect, 0, D3DLOCK_READONLY);
+		m_BinkBuffers.Frames[i].cBPlane.BufferPitch = sourceRect.Pitch;
+		m_BinkBuffers.Frames[i].cBPlane.Buffer = sourceRect.pBits;
+		pTexture->UnlockRect(0);
+
+		if (m_bHasAlpha)
+		{
+			pTexture = static_cast<IDirect3DTexture9*>(m_PtrMovieFrame[i][3]->m_platformSpecific.m_pDX9Handle[0]);
+			pTexture->LockRect(0, &sourceRect, 0, D3DLOCK_READONLY);
+			m_BinkBuffers.Frames[i].APlane.BufferPitch = sourceRect.Pitch;
+			m_BinkBuffers.Frames[i].APlane.Buffer = sourceRect.pBits;
+			pTexture->UnlockRect(0);
+		}
+	}
+
+	m_pDecodeTextures[0] = new TRndTexture;
+	m_pDecodeTextures[0]->Allocate("_YTex_", static_cast<unsigned short>(yaBufferWidth), static_cast<unsigned short>(yaBufferHeight), 0, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_8BIT_INTEGER, RND_MOVIE_BINK_RENDER_USAGE, 1);
+
+	m_pDecodeTextures[1] = new TRndTexture;
+	m_pDecodeTextures[1]->Allocate("_cRTex_", static_cast<unsigned short>(cRcBWidth), static_cast<unsigned short>(cRcBHeight), 0, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_8BIT_INTEGER, RND_MOVIE_BINK_RENDER_USAGE, 1);
+
+	m_pDecodeTextures[2] = new TRndTexture;
+	m_pDecodeTextures[2]->Allocate("_cBTex_", static_cast<unsigned short>(cRcBWidth), static_cast<unsigned short>(cRcBHeight), 0, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_8BIT_INTEGER, RND_MOVIE_BINK_RENDER_USAGE, 1);
+
+	if (m_bHasAlpha)
+	{
+		m_pDecodeTextures[3] = new TRndTexture;
+		m_pDecodeTextures[3]->Allocate("_alpTex_", static_cast<unsigned short>(yaBufferWidth), static_cast<unsigned short>(yaBufferHeight), 0, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_8BIT_INTEGER, RND_MOVIE_BINK_RENDER_USAGE, 1);
+	}
+}
 
 void TRndMoviePlayerPlatformSpecificData::LockTexturesForBink() // FUNCTION: SHH 0x11175020
 {
@@ -52,4 +140,53 @@ void TRndMoviePlayerPlatformSpecificData::UnlockTexturesForBink() // FUNCTION: S
 	}
 }
 
-// STUB: SHH 0x11175280 // Recover the BINK dirty-rectangle fields and the PC texture update path.
+void TRndMoviePlayerPlatformSpecificData::CopyDecompressedFrameToRenderableFrame() // STUB: SHH 0x11175280 // 574/574 bytes; 9 local slots in if-block need original names
+{
+	int numRects = BinkGetRects(m_BinkHandle, 0);
+	if (numRects > 0)
+	{
+		unsigned int frameID = GetFinishedFrameID();
+		IDirect3DTexture9* pSrcY = static_cast<IDirect3DTexture9*>(m_PtrMovieFrame[frameID][0]->m_platformSpecific.m_pDX9Handle[0]);
+		IDirect3DTexture9* pSrcCr = static_cast<IDirect3DTexture9*>(m_PtrMovieFrame[frameID][1]->m_platformSpecific.m_pDX9Handle[0]);
+		IDirect3DTexture9* pSrcCb = static_cast<IDirect3DTexture9*>(m_PtrMovieFrame[frameID][2]->m_platformSpecific.m_pDX9Handle[0]);
+		IDirect3DTexture9* pSrcA = 0;
+		IDirect3DTexture9* pDstY = static_cast<IDirect3DTexture9*>(m_pDecodeTextures[0]->m_platformSpecific.m_pDX9Handle[0]);
+		IDirect3DTexture9* pDstCr = static_cast<IDirect3DTexture9*>(m_pDecodeTextures[1]->m_platformSpecific.m_pDX9Handle[0]);
+		IDirect3DTexture9* pDstCb = static_cast<IDirect3DTexture9*>(m_pDecodeTextures[2]->m_platformSpecific.m_pDX9Handle[0]);
+		IDirect3DTexture9* pDstA = 0;
+
+		if (m_bHasAlpha)
+		{
+			pSrcA = static_cast<IDirect3DTexture9*>(m_PtrMovieFrame[frameID][3]->m_platformSpecific.m_pDX9Handle[0]);
+			pDstA = static_cast<IDirect3DTexture9*>(m_pDecodeTextures[3]->m_platformSpecific.m_pDX9Handle[0]);
+		}
+
+		for (unsigned int i = 0; i < static_cast<unsigned int>(numRects); ++i)
+		{
+			BINKRECT* pBinkRect = &m_BinkHandle->FrameRects[i];
+			RECT rect;
+			rect.left = pBinkRect->Left;
+			rect.top = pBinkRect->Top;
+			rect.right = rect.left + pBinkRect->Width;
+			rect.bottom = rect.top + pBinkRect->Height;
+
+			pSrcY->AddDirtyRect(&rect);
+			if (m_bHasAlpha)
+				pSrcA->AddDirtyRect(&rect);
+
+			rect.left >>= 1;
+			rect.top >>= 1;
+			rect.right >>= 1;
+			rect.bottom >>= 1;
+
+			pSrcCr->AddDirtyRect(&rect);
+			pSrcCb->AddDirtyRect(&rect);
+		}
+
+		gpD3DDevice->UpdateTexture(pSrcY, pDstY);
+		gpD3DDevice->UpdateTexture(pSrcCr, pDstCr);
+		gpD3DDevice->UpdateTexture(pSrcCb, pDstCb);
+		if (m_bHasAlpha)
+			gpD3DDevice->UpdateTexture(pSrcA, pDstA);
+	}
+}
