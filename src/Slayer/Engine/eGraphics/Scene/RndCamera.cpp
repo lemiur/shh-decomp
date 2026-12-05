@@ -9,15 +9,15 @@ int TRndCamID::s_id; // GLOBAL: SHH 0x11e06b98
 static TArray<TRndCamera*> s_deferredCameraDeleteList; // GLOBAL: SHH 0x11e06b9c
 static TRndStructPool<TRndCamera> s_clonedCameras; // GLOBAL: SHH 0x11e06bbc
 static TRndStructPool<TRndCamID> s_IDPool; // GLOBAL: SHH 0x11e06bcc
-
-
-
-
-
-
-
-
-
+#include "../ViewportFX/RndVFXHeatHaze.h"
+#include "../ViewportFX/RndVFXMotionBlur.h"
+#include "../ViewportFX/RndVFXCinemaFilters.h"
+#include "../ViewportFX/RndVFXDepthOfField.h"
+#include "../ViewportFX/RndVFXFog.h"
+#include <math.h>
+#include <new>
+#include "../system/rndDeviceManager.h"
+#include "../material/RndTexture.h"
 
 
 
@@ -285,23 +285,23 @@ void TRndCamera::SetClearColor(const TColor colour) // FUNCTION: SHH 0x110dedd0
 }
 
 
-void TRndCameraBase::_SetLookAtMatrix(const TVector& orig, const TVector& target) // STUB: SHH 0x110dedf0 // The projection or clipping math and its inline vector operations are incomplete.
+void TRndCameraBase::_SetLookAtMatrix(const TVector& orig, const TVector& target) // STUB: SHH 0x110dedf0 // 614/624B: operator% copies from [eax] instead of [esp+0x70]/[esp+0x50].
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_bIsDirty = true;
+	TMatrix4& matrix = m_matrix;
+	TVector z;
+	z = target - orig;
+	z.Normalize();
+	TVector up;
+	if ((z.y < 0.0 ? -z.y : z.y) >= 0.99999f)
+		up.Set(0.0f, 0.0f, 1.0f);
+	else
+		up.Set(0.0f, 1.0f, 0.0f);
+	TVector x;
+	x = up % z;
+	x.Normalize();
+	up = z % x;
+	matrix = TMatrix4(x, up, z, orig);
 }
 
 
@@ -497,44 +497,43 @@ void TRndCamera::Update() // STUB: SHH 0x110df380 // The original PC camera stat
 
 void TRndCamera::BuildProjectionMatrix(float& xScale, float& yScale) // STUB: SHH 0x110dfae0 // The projection or clipping math and its inline vector operations are incomplete.
 {
+	float a = 1.0f;
+	float zOffset = 0.0f;
+	float h = static_cast<float>(m_projection.m_fov * 0.5);
+	unsigned short b2D = m_usageFlags & RND_CAMERA_2D;
 
+	if (!(m_usageFlags & RND_CAMERA_UNK8))
+	{
+		if (b2D)
+		{
+			a = static_cast<float>(1.0 / (m_projection.m_far - m_projection.m_near));
+			zOffset = static_cast<float>(m_projection.m_near / (m_projection.m_near - m_projection.m_far));
+		}
+		else
+		{
+			h = static_cast<float>(tan(h));
+			a = static_cast<float>(m_projection.m_far / (m_projection.m_far - m_projection.m_near));
+			zOffset = static_cast<float>(-a * m_projection.m_near);
+		}
+	}
 
+	float w = static_cast<float>(h / m_projection.m_aspect);
 
+	m_projMatrix.Identity();
+	m_projMatrix.rx.x = static_cast<float>(m_projection.m_aspect / h);
+	m_projMatrix.ry.y = static_cast<float>(1.0 / h);
 
+	if (!b2D)
+	{
+		m_projMatrix.rz.w = 1.0f;
+		m_projMatrix.rl.w = 0.0f;
+	}
 
+	m_projMatrix.rz.z = a;
+	m_projMatrix.rl.z = zOffset;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	xScale = w;
+	yScale = h;
 
 
 
@@ -723,154 +722,152 @@ void TRndCamera::BuildFrustumBox(const float nearPlane, const float farPlane, TV
 
 
 
-bool TRndCamera::ProjectWorld2Screen(TVector2& screenPoint, const TVector& worldPoint, const bool ignoreFrustrum) // STUB: SHH 0x110e1080 // The projection or clipping math and its inline vector operations are incomplete.
+bool TRndCamera::ProjectWorld2Screen(TVector2& screenPoint, const TVector& worldPoint, const bool ignoreFrustrum) // FUNCTION: SHH 0x110e1080
 {
+	if (m_bIsDirty)
+		Update();
+
+	if (ignoreFrustrum || m_frustumHull.TestPoint(worldPoint) == VISIBILITY_FULL)
+	{
+		TRectangle viewport;
+		if (m_dependencyFlags & 2)
+		{
+			viewport = m_viewport;
+		}
+		else
+		{
+			TRndTexture* pTex = m_pRenderBuffer;
+			if (pTex)
+			{
+				viewport = TRectangle(0.0f, 0.0f, static_cast<float>(pTex->Width()), static_cast<float>(pTex->Height()));
+			}
+			else
+			{
+				viewport.x = 0.0f;
+				viewport.y = 0.0f;
+				TRndDeviceManager::GetDisplayResolution(viewport.width, viewport.height, 0);
+			}
+		}
+
+		TVector4 finalVec = m_viewProjMatrix * TVector4(worldPoint.x, worldPoint.y, worldPoint.z, 1.0f);
+		float invW = static_cast<float>(1.0 / finalVec.w);
+		float halfW = static_cast<float>(viewport.width * 0.5);
+		float halfH = static_cast<float>(viewport.height * 0.5);
+		float centerX = static_cast<float>(viewport.x + halfW);
+		float centerY = static_cast<float>(viewport.y + halfH);
+		screenPoint.x = static_cast<float>(finalVec.x * halfW * invW + centerX);
+		screenPoint.y = static_cast<float>(centerY - finalVec.y * halfH * invW);
+		return true;
+	}
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
 
-void TRndCamera::ProjectScreen2World(TVector& worldPoint, const TVector2& screenPoint, const bool clipNearDepth, const float depth) // STUB: SHH 0x110e1330 // The projection or clipping math and its inline vector operations are incomplete.
+void TRndCamera::ProjectScreen2World(TVector& worldPoint, const TVector2& screenPoint, const bool clipNearDepth, const float depth) // FUNCTION: SHH 0x110e1330
+{
+	if (m_bIsDirty)
+		Update();
+
+	float z;
+	if (clipNearDepth)
+		z = m_projection.m_near;
+	else
+		z = depth;
+
+	TRectangle viewport;
+	if (m_dependencyFlags & 2)
+	{
+		viewport = m_viewport;
+	}
+	else
+	{
+		TRndTexture* pTex = m_pRenderBuffer;
+		if (pTex)
+		{
+			viewport = TRectangle(0.0f, 0.0f, static_cast<float>(pTex->Width()), static_cast<float>(pTex->Height()));
+		}
+		else
+		{
+			viewport.x = 0.0f;
+			viewport.y = 0.0f;
+			TRndDeviceManager::GetDisplayResolution(viewport.width, viewport.height, 0);
+		}
+	}
+
+	float halfW = static_cast<float>(viewport.width * 0.5);
+	float halfH = static_cast<float>(viewport.height * 0.5);
+	float centerX = static_cast<float>(viewport.x + halfW);
+	float centerY = static_cast<float>(viewport.y + halfH);
+
+	TVector camPos;
+	camPos.x = static_cast<float>((screenPoint.x - centerX) * z / (halfW * m_projMatrix.rx.x));
+	camPos.y = static_cast<float>((centerY - screenPoint.y) * z / (halfH * m_projMatrix.ry.y));
+	camPos.z = z;
+	worldPoint = m_matrix * camPos;
+}
+
+static bool CompareVFXLinks(TRndVFXLink* pLink0, TRndVFXLink* pLink1) // FUNCTION: SHH 0x110e16e0 static CompareVFXLinks
 {
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERT(pLink0 != NULL);
+	ASSERT(pLink1 != NULL);
+	if (static_cast<unsigned int>(pLink0->m_pFX->m_type) > static_cast<unsigned int>(pLink1->m_pFX->m_type))
+		return true;
+	else
+		return false;
 }
 
 
-
-static bool CompareVFXLinks(TRndVFXLink* pLink0, TRndVFXLink* pLink1) // static: not in the PC map
+void TRndCameraVFX::AddVisualFX(TRndVFX* pFX) // STUB: SHH 0x110e15d0 // Map extent 399B includes file-static CompareVFXLinks at 0x110e16e0 (258B body itself).
 {
+	TRndVFXLink* pLink = m_pVFX;
+	while (pLink)
+	{
+		if (pLink->m_pFX == pFX)
+			break;
+		pLink = pLink->m_pNext;
+	}
 
+	if (!pLink)
+	{
+		TRndVFXLink* pNewLink = TRndVFXLink::Alloc(pFX);
+		TRndVFXLink* pCur = m_pVFX;
+		TRndVFXLink* pPrev = pNewLink;
+		bool bInserted = false;
 
+		while (pCur)
+		{
+			if (CompareVFXLinks(pCur, pNewLink))
+			{
+				if (pPrev != pNewLink)
+					pPrev->m_pNext = pNewLink;
+				else if (pPrev == pNewLink)
+					m_pVFX = pNewLink;
+				pNewLink->m_pNext = pCur;
+				pPrev = pCur;
+				bInserted = true;
+				break;
+			}
+			pPrev = pCur;
+			pCur = pCur->m_pNext;
+		}
 
+		while (pCur)
+		{
+			pPrev = pCur;
+			pCur = pCur->m_pNext;
+		}
 
+		if (!bInserted)
+		{
+			pPrev = pNewLink;
+			*m_ppVFX = pPrev;
+		}
 
-
-
-
-
-}
-
-
-void TRndCameraVFX::AddVisualFX(TRndVFX* pFX) // STUB: SHH 0x110e15d0 // The effect or render-list state propagation path is incomplete.
-{
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_ppVFX = &pPrev->m_pNext;
+	}
 
 
 
@@ -1008,12 +1005,12 @@ void TRndCamera::SyncFromRenderer() // FUNCTION: SHH 0x110e1900
 
 
 
-template <class T> TRndVFX* DuplicateFX(T* pOriginal) // STUB: SHH 0x110e3c50 // The effect duplication body and its original caller have not both been recovered.
+template <class T> TRndVFX* DuplicateFX(T* pOriginal) // FUNCTION: SHH 0x110e3c50
 {
-
-
-
-
+	T* pDup = new (TRndStackPool::Alloc(sizeof(T), RND_MEM_ALIGN_16)) T;
+	pDup->UnRegister();
+	*pDup = *pOriginal;
+	return pDup;
 
 
 
@@ -1024,6 +1021,34 @@ template <class T> TRndVFX* DuplicateFX(T* pOriginal) // STUB: SHH 0x110e3c50 //
 
 void TRndCameraVFX::SynchronizeForMultithreading(TRndCameraVFX& original) // STUB: SHH 0x110e1910 // The effect or render-list state propagation path is incomplete.
 {
+	Reset();
+
+	TRndVFXLink* pLink = original.m_pVFX;
+	while (pLink)
+	{
+		TRndVFX* pFX = pLink->m_pFX;
+		if (pFX->IsEnabled())
+		{
+			TRndVFX* pDupFX = 0;
+
+			switch (pFX->GetType())
+			{
+			case RND_VFX_HEATHAZE:
+				pDupFX = DuplicateFX(static_cast<TRndVFXHeatHaze*>(pFX));
+				break;
+			case RND_VFX_MOTIONBLUR:
+				pDupFX = DuplicateFX(static_cast<TRndVFXMotionBlur*>(pFX));
+				break;
+			case RND_VFX_CINEMAFILTERS:
+				pDupFX = DuplicateFX(static_cast<TRndVFXCinemaFilters*>(pFX));
+				break;
+			case RND_VFX_DEPTHOFFIELD:
+				pDupFX = DuplicateFX(static_cast<TRndVFXDepthOfField*>(pFX));
+				break;
+			case RND_VFX_FOG:
+				pDupFX = DuplicateFX(static_cast<TRndVFXFog*>(pFX));
+				break;
+			}
 
 
 
@@ -1038,47 +1063,16 @@ void TRndCameraVFX::SynchronizeForMultithreading(TRndCameraVFX& original) // STU
 
 
 
+			ASSERT(pDupFX);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			TRndVFXLink* pNewLink = static_cast<TRndVFXLink*>(TRndStackPool::Alloc(sizeof(TRndVFXLink), RND_MEM_ALIGN_16));
+			*m_ppVFX = pNewLink;
+			pNewLink->m_pFX = pDupFX;
+			pNewLink->m_pNext = 0;
+			m_ppVFX = &pNewLink->m_pNext;
+		}
+		pLink = pLink->m_pNext;
+	}
 
 
 
@@ -1167,10 +1161,10 @@ TRndCamera* TRndCamera::CloneAndSynchronize() // FUNCTION: SHH 0x110e1a80
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x110e2850 ??_GTRndCameraBase@@MAEPAXI@Z
 // FUNCTION: SHH 0x110e2ab0 ??_GTRndCamera@@UAEPAXI@Z
-// STUB: SHH 0x110e4000 ??4TRndVFXHeatHaze@@QAEAAU0@ABU0@@Z // The PC helper body and its original caller have not both been recovered.
-// STUB: SHH 0x110e41e0 ??4TRndVFXCinemaFilters@@QAEAAU0@ABU0@@Z // The PC helper body and its original caller have not both been recovered.
-// STUB: SHH 0x110e4480 ??4TRndVFXDepthOfField@@QAEAAU0@ABU0@@Z // The PC helper body and its original caller have not both been recovered.
-// STUB: SHH 0x110e4520 ??4TRndVFXFog@@QAEAAU0@ABU0@@Z // The PC helper body and its original caller have not both been recovered.
+// FUNCTION: SHH 0x110e4000 ??4TRndVFXHeatHaze@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x110e41e0 ??4TRndVFXCinemaFilters@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x110e4480 ??4TRndVFXDepthOfField@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x110e4520 ??4TRndVFXFog@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x110e4c90 ??_E?$TArray@PAUTRndCamera@@@@UAEPAXI@Z
 
 // Additional functions owned by this object.
@@ -1198,7 +1192,7 @@ TRndCamera* TRndCamera::CloneAndSynchronize() // FUNCTION: SHH 0x110e1a80
 // FUNCTION: SHH 0x110e4b90 ?OnHeapSwitch@?$TArray@PAUTRndCamera@@@@UAEXXZ
 // FUNCTION: SHH 0x110e4bd0 ?OnHeapReset@?$TArray@PAUTRndCamera@@@@UAEXXZ
 // FUNCTION: SHH 0x110e4cd0 ??1?$TArray@PAUTRndCamera@@@@UAE@XZ
-// STUB: SHH 0x110e3d00 ??$DuplicateFX@UTRndVFXMotionBlur@@@@YAPAUTRndVFX@@PAUTRndVFXMotionBlur@@@Z // The PC helper body and its original caller have not both been recovered.
-// STUB: SHH 0x110e3df0 ??$DuplicateFX@UTRndVFXCinemaFilters@@@@YAPAUTRndVFX@@PAUTRndVFXCinemaFilters@@@Z // The PC helper body and its original caller have not both been recovered.
-// STUB: SHH 0x110e3ea0 ??$DuplicateFX@UTRndVFXDepthOfField@@@@YAPAUTRndVFX@@PAUTRndVFXDepthOfField@@@Z // The PC helper body and its original caller have not both been recovered.
-// STUB: SHH 0x110e3f50 ??$DuplicateFX@UTRndVFXFog@@@@YAPAUTRndVFX@@PAUTRndVFXFog@@@Z // The PC helper body and its original caller have not both been recovered.
+// FUNCTION: SHH 0x110e3d00 ??$DuplicateFX@UTRndVFXMotionBlur@@@@YAPAUTRndVFX@@PAUTRndVFXMotionBlur@@@Z
+// FUNCTION: SHH 0x110e3df0 ??$DuplicateFX@UTRndVFXCinemaFilters@@@@YAPAUTRndVFX@@PAUTRndVFXCinemaFilters@@@Z
+// FUNCTION: SHH 0x110e3ea0 ??$DuplicateFX@UTRndVFXDepthOfField@@@@YAPAUTRndVFX@@PAUTRndVFXDepthOfField@@@Z
+// FUNCTION: SHH 0x110e3f50 ??$DuplicateFX@UTRndVFXFog@@@@YAPAUTRndVFX@@PAUTRndVFXFog@@@Z
