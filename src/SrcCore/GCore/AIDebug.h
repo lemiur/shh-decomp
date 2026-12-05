@@ -42,6 +42,21 @@ struct TAIDebugMgr
 	static void OnMapUnload();
 	static void Initialize(unsigned int msgHashSize, char* logFileName); // aidebug.cpp:54
 	static void Cleanup(); // aidebug.cpp:38
+	static TString GetAIDebugSummary(); // aidebug.cpp:469
+	static void RenderDebug(); // aidebug.cpp:496
+	static void ClearMessages(); // aidebug.cpp:169
+	static void ClearMessages(TAI* pAI); // aidebug.cpp:205
+	static int GetNumMessages(TAI* pAI); // aidebug.cpp:249
+	static TAIDebugMsg* GetMessages(TAI* pAI); // aidebug.cpp:278
+	static void DeleteOldMessages(float fSecondsOld, TAI* pAI, unsigned int nMaxNumMessages); // aidebug.cpp:301
+	static void DumpMessagesToFile(TAI* pAI); // aidebug.cpp:366
+	static TString TimeAsString(__int64 time, bool bIncludeDate); // aidebug.cpp:510
+protected:
+	static TMap<TAI*, TAIDebugMsg*>* m_pMessageStorage;
+	static char* m_logFilename;
+	static TMap<void*, TAIObjectBase*> m_dDebugRenderObjects;
+	static TMap<void*, TAIObjectBase*> m_dDebugTextObjects;
+	static void InsertMessage(TAIDebugMsg* pMsg); // aidebug.cpp:139
 };
 #define AI_DEBUG_MSG(level, pAI, cat, msg) \
 	if ((TAIDebugMgr::m_nDebugLevelFlags & (level)) > 0) \
