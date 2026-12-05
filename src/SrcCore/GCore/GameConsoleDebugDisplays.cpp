@@ -2422,26 +2422,26 @@ TConsoleDebugDisplayInventory::TConsoleDebugDisplayInventory() // FUNCTION: SHH 
 
 
 
+void TConsoleLayeredAnimationDebugInfo::Tick(float fElapsed) // STUB: SHH 0x10167790
+{
+	if (IEngine()->Input()->DebugKeyState(DIK_DOWN) == 1)
+		expandIndex++;
+
+	if (IEngine()->Input()->DebugKeyState(DIK_UP) == 1)
+
+		expandIndex--;
+
+	if (IEngine()->Input()->DebugKeyState(DIK_LEFT) == 1 && dumpMode > 0)
 
 
+		dumpMode--;
+
+	if (IEngine()->Input()->DebugKeyState(DIK_RIGHT) == 1 && dumpMode < 1)
 
 
+		dumpMode++;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -11267,7 +11267,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 // STUB: SHH 0x10165ee0 ?DrawDebugInfo@TConsoleDebugDisplayInventory@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x101661f0 ?DrawDebugInfo@TConsoleSimpleDebugDisplayDebugInfo@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x101664e0 ?DrawCharDebug@TConsoleSimpleDebugDisplayDebugInfo@@QAEXAAUTVector2@@PAUICharacter@@_NABU2@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10167790 ?Tick@TConsoleLayeredAnimationDebugInfo@@SAXM@Z // Needs the retail frame update and state changes.
+
 // STUB: SHH 0x10167980 ?DrawDebugInfo@TConsoleLayeredAnimationDebugInfo@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10167bc0 ?DrawCharDebug@TConsoleLayeredAnimationDebugInfo@@QAEXAAUTVector2@@PAUICharacter@@_NABU2@2@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10168240 ?DrawCharDebug@TConsoleDebugDisplayDebugInfo@@QAEXAAUTVector2@@PAUICharacter@@_NABU2@@Z // Needs the retail display formatting, renderer calls, or branch structure.
