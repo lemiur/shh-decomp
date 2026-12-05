@@ -199,7 +199,7 @@ void TAIActionObeyMoveOrder::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067d
 
 
 
-bool TAIActionObeyMoveOrder::ValidateAction(TAI* pAI) // STUB: SHH 0x1067df20
+bool TAIActionObeyMoveOrder::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067df20
 {
 	if (StateFailed(pAI, STATE_Goto))
 	{

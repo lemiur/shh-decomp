@@ -75,7 +75,7 @@ void TAIActionUseHint::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldS
 
 }
 
-bool TAIActionUseHint::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x106836c0
+bool TAIActionUseHint::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x106836c0
 {
 
 
@@ -112,7 +112,7 @@ bool TAIActionUseHint::ValidateContextPreconditions(TAI* pAI, TAIWorldState& wor
 
 }
 
-bool TAIActionUseHint::ValidateWSPreconditions(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal, EAIWorldStatePropKey* pFailedWSK) // STUB: SHH 0x10683760
+bool TAIActionUseHint::ValidateWSPreconditions(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal, EAIWorldStatePropKey* pFailedWSK) // FUNCTION: SHH 0x10683760
 {
 	if (!Parent::ValidateWSPreconditions(pAI, worldStateCur, worldStateGoal, pFailedWSK))
 	{
@@ -231,7 +231,7 @@ bool TAIActionUseHint::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10683990
 
 }
 
-bool TAIActionUseHint::ValidateAction(TAI* pAI) // STUB: SHH 0x106839c0
+bool TAIActionUseHint::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x106839c0
 {
 	if (!Parent::ValidateAction(pAI))
 	{

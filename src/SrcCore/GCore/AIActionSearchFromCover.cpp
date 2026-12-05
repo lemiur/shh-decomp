@@ -200,7 +200,7 @@ void TAIActionSearchFromCover::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x106
 
 
 
-void TAIActionSearchFromCover::SetSearchTarget(TAI* pAI, unsigned int hTarget) // STUB: SHH 0x10680070
+void TAIActionSearchFromCover::SetSearchTarget(TAI* pAI, unsigned int hTarget) // FUNCTION: SHH 0x10680070
 {
 
 	TAISensorSeeCharacter* pSensor = static_cast<TAISensorSeeCharacter*>(pAI->GetSensorMgr()->FindSensor(SENSORTYPE_SeeCharacter));

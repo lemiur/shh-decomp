@@ -73,7 +73,7 @@ bool TAIActionTargetCharacter::ValidateContextPreconditions(TAI* pAI, TAIWorldSt
 
 
 
-void TAIActionTargetCharacter::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // STUB: SHH 0x106815c0
+void TAIActionTargetCharacter::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x106815c0
 {
 
 	Parent::ActivateAction(pAI, worldStateGoal);
@@ -299,7 +299,7 @@ void TAIActionTargetCharacter::TargetCharacter(TAI* pAI, TAIWMFact* pFact) // ST
 
 
 
-bool TAIActionTargetCharacter::ValidateAction(TAI* pAI) // STUB: SHH 0x10681ba0
+bool TAIActionTargetCharacter::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10681ba0
 {
 
 

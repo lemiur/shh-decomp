@@ -100,7 +100,7 @@ void TAIActionFindSquadTarget::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState
 
 
 
-void TAIActionFindSquadTarget::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x1067ae60
+void TAIActionFindSquadTarget::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067ae60
 {
 	Parent::ActivateAction(pAI, worldState);
 
@@ -227,7 +227,7 @@ bool TAIActionFindSquadTarget::ValidateContextPreconditions(TAI* pAI, TAIWorldSt
 
 
 
-bool TAIActionFindSquadTarget::ValidateAction(TAI* pAI) // STUB: SHH 0x1067b170
+bool TAIActionFindSquadTarget::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067b170
 {
 	if (!Parent::ValidateAction(pAI))
 	{
@@ -285,7 +285,7 @@ bool TAIActionFindSquadTarget::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x106
 
 
 
-void TAIActionFindSquadTarget::DeactivateAction(TAI* pAI) // STUB: SHH 0x1067b220
+void TAIActionFindSquadTarget::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067b220
 {
 	Parent::DeactivateAction(pAI);
 

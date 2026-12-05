@@ -74,7 +74,7 @@ void TAIActionPeekFromHint::InitAction(TAIDB_ActionRecord* pActionRecord) // FUN
 
 
 
-bool TAIActionPeekFromHint::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067e2a0
+bool TAIActionPeekFromHint::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067e2a0
 {
 
 
@@ -179,7 +179,7 @@ bool TAIActionPeekFromHint::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067e3
 
 
 
-void TAIActionPeekFromHint::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x1067e430
+void TAIActionPeekFromHint::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067e430
 {
 
 
@@ -209,7 +209,7 @@ void TAIActionPeekFromHint::ActivateAction(TAI* pAI, TAIWorldState& worldState) 
 
 
 
-void TAIActionPeekFromHint::DeactivateAction(TAI* pAI) // STUB: SHH 0x1067e4a0
+void TAIActionPeekFromHint::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067e4a0
 {
 	Parent::DeactivateAction(pAI);
 

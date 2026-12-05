@@ -103,7 +103,7 @@ void TAIActionSearch::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldSt
 
 
 
-void TAIActionSearch::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STUB: SHH 0x1067f210
+void TAIActionSearch::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067f210
 {
 	Parent::ActivateAction(pAI, worldState);
 
@@ -163,7 +163,7 @@ void TAIActionSearch::ActivateAction(TAI* pAI, TAIWorldState& worldState) // STU
 
 
 
-bool TAIActionSearch::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067f460
+bool TAIActionSearch::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067f460
 {
 
 
@@ -330,7 +330,7 @@ void TAIActionSearch::ClearSearchTask(TAI* pAI, TAIWMFact* pFact) // FUNCTION: S
 
 
 
-void TAIActionSearch::SetSearchTarget(TAI* pAI, unsigned int hTarget) // STUB: SHH 0x1067f980
+void TAIActionSearch::SetSearchTarget(TAI* pAI, unsigned int hTarget) // FUNCTION: SHH 0x1067f980
 {
 
 	TAISensorSeeCharacter* pSensor = static_cast<TAISensorSeeCharacter*>(pAI->GetSensorMgr()->FindSensor(SENSORTYPE_SeeCharacter));
