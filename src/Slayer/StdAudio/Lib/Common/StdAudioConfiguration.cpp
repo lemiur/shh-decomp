@@ -2,25 +2,25 @@
 #include <TXMLPropertyFormatter.hpp>
 #include <StdMathVector.h>
 #include "../../../StdGlobal/EGInterface.h"
-#include "../../StdAudioConfiguration.h"
-#include "../../StdAudioCoder.h"
-#include "../../StdAudioContext.h"
-#include "../../StdAudioCurve.h"
-#include "../../StdAudioEffect.h"
-#include "../../StdAudioEvent.h"
-#include "../../StdAudioFilter.h"
-#include "../../StdAudioGenerator.h"
-#include "../../StdAudioKnob.h"
-#include "../../StdAudioPatch.h"
-#include "../../StdAudioPlayer.h"
-#include "../../StdAudioPlug.h"
-#include "../../StdAudioPositioner.h"
+#include "StdAudioConfiguration.h"
+#include "StdAudioCoder.h"
+#include "StdAudioContext.h"
+#include "StdAudioCurve.h"
+#include "StdAudioEffect.h"
+#include "StdAudioEvent.h"
+#include "StdAudioFilter.h"
+#include "StdAudioGenerator.h"
+#include "StdAudioKnob.h"
+#include "StdAudioPatch.h"
+#include "StdAudioPlayer.h"
+#include "StdAudioPlug.h"
+#include "StdAudioPositioner.h"
 #include "StdAudioConfigItems.h"
 #include "StdAudioReaper.h"
 #include "StdAudioSpeaker.h"
 #include "../../../StdGlobal/StdGlobalResource.h"
 #include "../../../Standard/StdSimple.h"
-
+// include: c:\slayer\pc\slayer\stdaudio
 using namespace StdAudio;
 
 int StdAudio::s_nLowHungerChokePoint = 86; // GLOBAL: SHH 0x118f3558
@@ -747,7 +747,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c25570 ??1StdAudioPatchMinorType@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c25590 ??1StdAudioSafeBool@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c255b0 ?Set@?$StdAudioSafeBase@_N@StdAudio@@QAEAB_NAB_N@Z
-// STUB: SHH 0x10c25610 ??1?$StdAudioPatchBase@M@StdAudio@@UAE@XZ // Recover typed buffer teardown and exception frame.
+// FUNCTION: SHH 0x10c25610 ??1?$StdAudioPatchBase@M@StdAudio@@UAE@XZ
 // FUNCTION: SHH 0x10c25780 ?Get@?$StdAudioSafeBase@_N@StdAudio@@QAE_NXZ
 // FUNCTION: SHH 0x10c257e0 ?Reset@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c25980 ?AddReader@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@H@Z
@@ -765,7 +765,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c263e0 ?Detach@?$StdAudioPatchBase@M@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c26430 ?XML_Serialize@?$StdAudioPatchBase@M@StdAudio@@UAEXAAUTXMLPropertyFormatter@@@Z // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 // FUNCTION: SHH 0x10c26540 ??0?$StdAudioPatchBase@F@StdAudio@@QAE@XZ
-// STUB: SHH 0x10c26700 ??1?$StdAudioPatchBase@F@StdAudio@@UAE@XZ // Recover typed buffer teardown and exception frame.
+// FUNCTION: SHH 0x10c26700 ??1?$StdAudioPatchBase@F@StdAudio@@UAE@XZ
 // FUNCTION: SHH 0x10c26870 ?Reset@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c26a00 ?AddReader@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@H@Z
 // STUB: SHH 0x10c26a40 ?ChangeImpedance@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@PAW4SA_PATCH_MAJOR_TYPE@2@PAUStdAudioPatchMinorType@2@@Z // Recover the sample format and buffer conversion paths.
@@ -782,7 +782,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c27460 ?Detach@?$StdAudioPatchBase@F@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c274b0 ?XML_Serialize@?$StdAudioPatchBase@F@StdAudio@@UAEXAAUTXMLPropertyFormatter@@@Z // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 // FUNCTION: SHH 0x10c275c0 ??0?$StdAudioPatchBase@D@StdAudio@@QAE@XZ
-// STUB: SHH 0x10c27780 ??1?$StdAudioPatchBase@D@StdAudio@@UAE@XZ // Recover typed buffer teardown and exception frame.
+// FUNCTION: SHH 0x10c27780 ??1?$StdAudioPatchBase@D@StdAudio@@UAE@XZ
 // FUNCTION: SHH 0x10c278f0 ?Reset@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@XZ
 // FUNCTION: SHH 0x10c27a80 ?AddReader@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@H@Z
 // STUB: SHH 0x10c27ac0 ?ChangeImpedance@?$StdAudioPatchBase@D@StdAudio@@UAE?AW4SA_ERROR@2@PAW4SA_PATCH_MAJOR_TYPE@2@PAUStdAudioPatchMinorType@2@@Z // Recover the sample format and buffer conversion paths.
