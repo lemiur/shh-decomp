@@ -149,7 +149,7 @@ public:
 	void RenderMeshUnlink(unsigned short base, unsigned short& linkTo);
 	void RenderMeshUnlinkAll();
 	void Update();
-	void SetVisible(bool bActive); // rndmodel.hpp:30
+	void SetVisible(bool bActive); void EnableHiResSunLighting() { m_flags |= 0x8; } void DisableHiResSunLighting() { m_flags &= ~0x8; } // rndmodel.hpp:30
 	void ClearPSDs();
 	void ProcessPSDs();
 	bool SetMaterialVisibility(const TIDString& name, bool visible);

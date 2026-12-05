@@ -1176,25 +1176,25 @@ void ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff::XML_S
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacterVariationManager::GetIKTuningParameters(ICharacterVariationManager::TXML::TIKTuningParameters& IKParams, TIDString idsScriptName) // FUNCTION: SHH 0x10516160
+{
+	if (!m_bInited && !InitXML())
+	{
+		IKParams = m_XML.m_IK_TuningParams;
+		return;
+	}
+	for (unsigned int i = 0, num = m_XML.m_dCharacter.Length(); i < num; ++i)
+	{
+		TXML::TCharacter& charVar = m_XML.m_dCharacter.At(i);
+		if (charVar.m_idsCharacterName == idsScriptName && charVar.m_IK_TuningParams.Length())
+		{
+			IKParams = charVar.m_IK_TuningParams[0];
+			return;
+		}
+	}
+	IKParams = m_XML.m_IK_TuningParams;
+	return;
+}
 
 
 
@@ -2688,18 +2688,18 @@ void ICharacter::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pT
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::StreamingCallbackDeactivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1051d8d0
+{
+	Mem_PushCategory("Stream_CharDeact", MEMORYGROUP_PROGRAMMING);
+	ICharacter* pCharacter = static_cast<ICharacter*>(pThisInstance); ASSERT(pCharacter != NULL);
+	ASSERTMSG(pCharacter->m_pMesh != NULL, TErrorString("Invalid mesh for character \"%s\"", pCharacter->m_instanceName.ToCharPtr()));
+	ASSERT(pMasterResource != NULL && pMasterResource->m_type == RESOURCETYPE_MODEL);
+	pCharacter->m_pMesh->HandleStreamingUnload();
+	pCharacter->m_pMesh->m_pModel->RemoveFromAllRenderLists();
+	pCharacter->m_pMesh->m_pModel.InvalidateMemory();
+	pCharacter->m_pMesh->m_pModel.GetResourceBase()->m_pStreamedData = NULL;
+	Mem_PopCategory("Stream_CharDeact");
+}
 
 
 
@@ -3863,53 +3863,53 @@ void ICharacter::Event_InitiateDeathFade() // FUNCTION: SHH 0x10521ac0
 
 
 
+void ICharacter::Event_InitiateDeath(TEventParams_InitiateDeath& params) // FUNCTION: SHH 0x10521be0
+{
+	if (m_isDeathInitiated)
+		return;
+	if (m_bCinematicDeath)
+	{
+		params.m_disallow = true;
+		SendTrigger(m_pTriggerWhenDead, false);
+	}
+	IObject::Event_InitiateDeath(params);
+	if (m_pTriggerWhenNoHealth)
+	{
+		SendTrigger(m_pTriggerWhenNoHealth, false);
+		m_pTriggerWhenNoHealth = NULL;
+	}
+	if (m_pTriggerWhenDying)
+		SendTrigger(m_pTriggerWhenDying, false);
+	if (TGO::GetPlayer() && DLG.m_lastHitBy == TGO::GetPlayer()->GetID())
+	{
+		if (m_pTriggerWhenDyingFromPlayer)
+			SendTrigger(m_pTriggerWhenDyingFromPlayer, false);
+	}
+}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::Respawn(TEventParams_Die& params) // FUNCTION: SHH 0x10521d80
+{
+	TMatrix4 newPosition; newPosition = Mtx_GetWorld();
+	newPosition.rl.Set(0.0f, 0.0f, 0.0f);
+	Teleport(newPosition, false, true, true, false, true, true);
+	m_script->Anim_SetSpeed(1.0f, 0);
+	TriggerToSequence(this, "Idle", 0.0f, 0, false, 1.0f, false);
+	m_health.current = 25.0f;
+	m_health.isDead = false;
+	params.m_allowDeath = false;
+	Render_InitiateFadeSequence(0.0f, 1.0f, 1.0f, 1);
+	m_isDeathInitiated = false;
+	m_delayDestroy = 0.0f;
+	m_deathCountdown = 0.0f;
+	m_script->Phys_ScaleMyGravity(1.0f);
+	m_script->CharacterBound_ResetParams();
+	Phys_SetDeathCollision(false);
+}
 
 
 
@@ -4281,24 +4281,24 @@ void ICharacter::Cine_AdjustAnimationSpeed(float fElapsed) // FUNCTION: SHH 0x10
 	ASSERTMSG(m_pCinematics, TErrorString("NULL m_pCinematics. Internal Error. Tell Michel."));
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::Cine_Tick(float fElapsed) // FUNCTION: SHH 0x105232e0
+{
+	if (IStandard->base.pIF->pStaticParams->disableNPC && TGO::GetPlayer() != this)
+		return;
+	IObject::Cine_Tick(fElapsed);
+	if (Cine_IsPlaying() && !Ghosted() && !Disabled())
+	{
+		if (m_pCinematics && m_pCinematics->IsTransformationApplicable())
+			Cine_AdjustAnimationSpeed(fElapsed);
+		if (m_cineSaveInfo.bInitialized)
+		{
+			m_scaleGravity = 0.0f;
+			Phys_SetEnvironCollisions(false);
+			pScriptData->m_pTargetFinder->SetTarget(0);
+			SetVelocity(TVector(0.0f, 0.0f, 0.0f));
+		}
+	}
+}
 
 
 
@@ -4327,6 +4327,22 @@ void ICharacter::Event_CutSceneStop() // FUNCTION: SHH 0x10523500
 }
 
 
+void ICharacter::Event_CineStart(IStreamedCinematicManager* cine) // FUNCTION: SHH 0x10523510
+{
+	if (!m_cineSaveInfo.bInitialized)
+	{
+		m_cineSaveInfo.bInitialized = true;
+		m_cineSaveInfo.bAnimTranslate = (pScriptData->flags & 8) != 0;
+		m_cineSaveInfo.fScaleGravity = m_scaleGravity;
+		m_scaleGravity = 0.0f;
+		m_cineSaveInfo.bEnvironCollisions = Phys_SetEnvironCollisions(false);
+	}
+	if (m_UseHiResShadows && m_pMesh && m_pMesh->m_pModel.IsPtrValid())
+		m_pMesh->m_pModel->EnableHiResSunLighting();
+	if (pCapsules)
+		pCapsules->Ghost();
+	IObject::Event_CineStart(cine);
+}
 
 
 
@@ -4344,37 +4360,21 @@ void ICharacter::Event_CutSceneStop() // FUNCTION: SHH 0x10523500
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::Event_CineEnd() // FUNCTION: SHH 0x10523640
+{
+	if (pCapsules)
+		pCapsules->UnGhost();
+	if (m_cineSaveInfo.bInitialized)
+	{
+		m_scaleGravity = m_cineSaveInfo.fScaleGravity;
+		Phys_SetEnvironCollisions(m_cineSaveInfo.bEnvironCollisions || TGO::GetPlayer() == this);
+		m_cineSaveInfo.bInitialized = false;
+	}
+	m_intendedFacingDir = Mtx_GetWorld().rz;
+	if (m_UseHiResShadows && m_pMesh && TGO::GetPlayer() != this && m_pMesh->m_pModel.IsPtrValid())
+		m_pMesh->m_pModel->DisableHiResSunLighting();
+	IObject::Event_CineEnd();
+}
 
 
 
@@ -5064,32 +5064,32 @@ bool ICharacter::GetInfoByTable(const scripting::TSequence* pSequence, TAttackIn
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool ICharacter::ModifyAttackerPowerLevel(ICharacter* pAttacker, int& powerLevel) // FUNCTION: SHH 0x105275e0
+{
+	int newPower = powerLevel;
+	if (pAttacker && pAttacker->m_setAttackPowerLevel)
+		newPower = pAttacker->m_setAttackPowerLevel;
+	if (pState->IsCurCategory(4))
+	{
+		newPower -= m_shiftDefenseBlockPowerLevel;
+		if (pAttacker)
+			newPower += pAttacker->m_shiftAttackBlockPowerLevel;
+	}
+	else
+	{
+		newPower -= m_shiftDefensePowerLevel;
+		if (pAttacker)
+			newPower += pAttacker->m_shiftAttackPowerLevel;
+	}
+	bool bModified = false;
+	if (newPower != powerLevel)
+	{
+		newPower = MClamp(newPower, 1, 255);
+		powerLevel = newPower;
+		bModified = true;
+	}
+	return bModified;
+}
 
 
 
@@ -6438,26 +6438,26 @@ void ICharacter::Event_HitByProjectile(IScriptProjectile* pProjectile, TImmunity
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+unsigned int ICharacter::SetDialogHitZone(const TVector& defenderLocalHitPos, const TRegisterCapsule* pCapsule) // FUNCTION: SHH 0x1052cdf0
+{
+	unsigned int zone = (pCapsule && pCapsule->m_scriptDef) ? pCapsule->m_scriptDef->m_zone : 4;
+	if (zone & 1)
+	{
+		if (defenderLocalHitPos.y < GetPrimaryBoundHeight() * m_dynamicHeightData.p1)
+			DLG.m_lastHitZone = HZ_Low;
+		else if (defenderLocalHitPos.y < GetPrimaryBoundHeight() * m_dynamicHeightData.p2)
+			DLG.m_lastHitZone = HZ_Middle;
+		else
+			DLG.m_lastHitZone = HZ_Head;
+	}
+	else if (zone & 0xc0)
+		DLG.m_lastHitZone = HZ_Head;
+	else if (zone & 0x10)
+		DLG.m_lastHitZone = HZ_Middle;
+	else if (zone & 0x20)
+		DLG.m_lastHitZone = HZ_Low;
+	return DLG.m_lastHitZone;
+}
 
 
 bool ICharacter::Blocking() // FUNCTION: SHH 0x1052cf00
@@ -7722,35 +7722,35 @@ void ICharacter::BindSequenceTrigger(int objID, const scripting::TSequence* pSeq
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::CheckSequenceTriggers(int tick) // FUNCTION: SHH 0x10531120
+{
+	for (int i = 0; i < m_dSeqBoundTriggers.Length(); ++i)
+	{
+		int startObjID = 0;
+		int stopObjID = 0;
+		const TObjectTriggerSeqBind& bind = m_dSeqBoundTriggers.At(i);
+		if (pState->GetCurrentSequence() == bind.m_pSequence)
+		{
+			if (bind.m_onAnimTick == tick)
+				startObjID = bind.m_objectID;
+			if (bind.m_offAnimTick == tick)
+				stopObjID = bind.m_objectID;
+		}
+		IObject* pObj = NULL;
+		if (startObjID)
+		{
+			pObj = TGO::GetObject(startObjID, false);
+			if (pObj)
+				pObj->Trigger();
+		}
+		if (stopObjID)
+		{
+			pObj = TGO::GetObject(stopObjID, false);
+			if (pObj)
+				pObj->UnTrigger();
+		}
+	}
+}
 
 
 
