@@ -79,7 +79,7 @@ struct TGameMapManager
 	ILevelProperties* m_pLevelProperties; /* +0x4C0 */
 	bool m_fJustLoadedMap; /* +0x4C4 */
 	bool m_sameMap; /* +0x4C5 */
-protected:
+protected: friend struct TGame; // TGame::GetCameraWorldTransform reads m_isValid directly.
 	bool m_isValid; /* +0x4C6 */
 	TString m_name; /* +0x4C8 */
 	bool m_queueMainMenu; /* +0x4CC */

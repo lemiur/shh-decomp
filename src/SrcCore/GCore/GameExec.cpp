@@ -3389,40 +3389,40 @@ void TGame::EndFrame(bool swap, bool vsync) // FUNCTION: SHH 0x101c8380
 
 
 
+void TGame::GetCameraWorldTransform(float elapsed) // STUB: SHH 0x101ca8e0 // Frame 0x20 vs 0x28: retail declines an inline TRndCameraBase::SetMatrix (rndcamera.hpp:8-13, lines our header gives to includes); SAME with it inline.
+{
+	ICameraControlManager* pCameraManager = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+	if (pCameraManager)
+	{
+		TRndCamera* pCamera = pCameraManager->GetRenderCamera();
+
+		if (pCamera)
+		{
+			if (m_pManager_Map->m_isValid)
+			{
+				pCamera->SetMatrix(pCameraManager->Mtx_GetWorld());
+			}
+			else
+			{
+
+				static TMatrix4 slayedCamera(true);
+
+				ICameraControlManager::Debug_AdjustFrozenCamera(elapsed, slayedCamera);
+
+				pCamera->SetMatrix(slayedCamera);
+			}
 
 
+			pCamera->AddToRenderList(TRndScene::GetDefaultWorldListID());
+			pCamera->AddToRenderList(TRndScene::Get3DDebugList());
+		}
 
 
+		TRndCamera::s_pCurrentCamera = pCamera;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 void TGame::BindPlayerToInputStream(int inputStreamId) // FUNCTION: SHH 0x101ca9f0 // Verify the character binding and core interface call.
 {
 	ICharacter* pCharacter = GetPrimaryCharacter();
