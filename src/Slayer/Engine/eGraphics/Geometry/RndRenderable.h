@@ -293,7 +293,7 @@ protected:
 public:
 	// Name inferred from ClearSceneManagementFlags.
 	const TRndSMData& GetSceneManagementFlags() const { return m_smFlags; }
-	void GetBoundSphere(TBoundSphere& bound) const;
+	void GetBoundSphere(TBoundSphere& bound) const { bound = m_boundSphere[0]; }
 	void GetBoundBox(TBoundBox& bound) const { bound = m_boundBox[0]; }
 	void SetBoundSphere(const TBoundSphere& bound);
 	void SetBoundBox(const TBoundBox& bound);

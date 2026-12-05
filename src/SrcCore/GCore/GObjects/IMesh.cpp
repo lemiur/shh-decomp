@@ -7,6 +7,8 @@
 #include "InstanceManager.h"
 #include "StdSimple.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "GO.h"
@@ -18,6 +20,7 @@
 
 #include "TargetFinder.h"
 #include "IProjectileManager.h"
+#include "IStreamedCinematicManager.h"
 #include "../../GScriptCore/ProjectileMacro.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 
@@ -94,6 +97,27 @@ void IMesh::Event_Delete() // FUNCTION: SHH 0x1041a3a0
 	IObject::Event_Delete();
 }
 
+void IMesh::Object_Remove() // FUNCTION: SHH 0x1041a3e0
+{
+	if (IStandard->base.pIF->pStreamMgr)
+	{
+		IStandard->base.pIF->pStreamMgr->RemoveInstanceCallbacks(this);
+	}
+	IObject::Object_Remove();
+	if (IStandard->base.pIF->pStaticParams->dumpData && m_pMesh)
+	{
+		if (!PlayingCinematic())
+		{
+			delete m_pMesh;
+		}
+		else
+		{
+			IStreamedCinematicManager::AddDeletableMesh(m_pMesh);
+		}
+		m_pMesh = 0;
+	}
+}
+
 void IMesh::InitProperties() // FUNCTION: SHH 0x1041a4b0
 {
 	if (!m_overrideMeshProperties)
@@ -132,6 +156,44 @@ void IMesh::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, 
 	{
 		aProspect.type |= GTARGETTYPE_BREAKABLE;
 	}
+}
+
+void IMesh::SlayEd_Init() // FUNCTION: SHH 0x1041ab50
+{
+	static_cast<IMeshVariationManager*>(IMeshVariationManager::GetSingleton())->GetVariationNamesForMesh(this, m_dVariationNames);
+	if (m_dVariationNames.Length())
+	{
+		if (m_idsVariationName.IsEmpty() || !m_dVariationNames.Contains(m_idsVariationName))
+		{
+			m_idsVariationName = TIDStringLiteral("Default");
+		}
+	}
+	else
+	{
+		m_idsVariationName = TIDStringLiteral("Default");
+	}
+}
+
+void IMesh::PreCache() // FUNCTION: SHH 0x1041ac90
+{
+	IStandard->base.pIF->pRes->PreCache(mesh.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, 0);
+
+	TFileName attachmentXMLFile(mesh.m_file.GetFile(REMOVE_EXT), LOWERCASE);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(attachmentXMLFile, RESOURCETYPE_BINARY_GAT))
+	{
+		IStandard->base.pIF->pRes->PreCache(attachmentXMLFile, RESOURCETYPE_BINARY_GAT, 0);
+	}
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(attachmentXMLFile, RESOURCETYPE_GAT))
+	{
+		IStandard->base.pIF->pRes->PreCache(attachmentXMLFile, RESOURCETYPE_GAT, 0);
+	}
+
+	if (IStandard->base.pIF->pRes->QueryResourceExists(mesh.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_MODEL))
+	{
+		IStandard->base.pIF->pRes->PreCache(mesh.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_MODEL, 0);
+	}
+
+	m_breakController.PreCache();
 }
 
 void IMesh::SetVisible(bool Enable) // FUNCTION: SHH 0x1041b7c0
@@ -256,6 +318,24 @@ bool IMesh::SlayEd_DeInitPhysics() // FUNCTION: SHH 0x1041cda0
 	return false;
 }
 
+int IMesh::FindMeshPropertiesIndex() // FUNCTION: SHH 0x1041ca00
+{
+	TString meshName(mesh.m_file.GetFilePath(KEEP_EXT));
+	for (int i = m_meshProperties.m_propList.Length() - 1; i >= 0; --i)
+	{
+		if (UsesPropertyType(m_meshProperties.m_propList[i]) && !m_meshProperties.m_propList[i]->m_props.m_path.IsEmpty())
+		{
+			TString propName(m_meshProperties.m_propList[i]->m_props.m_path);
+			propName.Path_GetName();
+			if (StrICmp(*meshName, *propName) == 0)
+			{
+				return i + 1;
+			}
+		}
+	}
+	return 0;
+}
+
 TRGBA IMesh::Render_QueryDebugColor() const // FUNCTION: SHH 0x1041d550
 {
 	return TRGBA(0.3f, 0.25f, 0.75f, 1.0f);
@@ -282,6 +362,24 @@ void IMesh::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0
 	{
 		*params.m_healthAfter = *params.m_healthBefore;
 		params.m_bDestroyObject = false;
+	}
+}
+
+void IMesh::Event_CineStart(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1041dc50
+{
+	IObject::Event_CineStart(pCine);
+	if (m_UseHiResShadows && m_pMesh && m_pMesh->m_pModel.IsPtrValid())
+	{
+		m_pMesh->m_pModel->EnableHiResSunLighting();
+	}
+}
+
+void IMesh::Event_CineEnd() // FUNCTION: SHH 0x1041dcf0
+{
+	IObject::Event_CineEnd();
+	if (m_UseHiResShadows && m_pMesh && m_pMesh->m_pModel.IsPtrValid())
+	{
+		m_pMesh->m_pModel->DisableHiResSunLighting();
 	}
 }
 
@@ -348,6 +446,29 @@ void IMesh::Trigger() // FUNCTION: SHH 0x1041e340
 	{
 		IObject::Trigger();
 	}
+}
+
+namespace physics
+{
+namespace helpers
+{
+float CalculateMeshMass(TGMMesh* pMesh) // FUNCTION: SHH 0x1041ed80
+{
+	TBoundSphere sphere;
+	pMesh->m_pModel->GetLocalBoundSphere(pMesh->m_baseMesh, sphere);
+	return (sphere.m_radius * 2.0f / 12.0 * 10.0) * 0.45f;
+}
+
+TVector CalculateCenterOfMass(TGMMesh* pMesh) // FUNCTION: SHH 0x1041ee50
+{
+	// Original fetches the bounding box into a local and never uses it.
+	TBoundBox tempBox;
+	pMesh->m_pModel->GetLocalBoundBox(pMesh->m_baseMesh, tempBox);
+	TBoundSphere sphere;
+	pMesh->m_pModel->GetLocalBoundSphere(pMesh->m_baseMesh, sphere);
+	return sphere.GetCenter();
+}
+}
 }
 
 // FUNCTION: SHH 0x10422240 ??_GIMesh@@UAEPAXI@Z
@@ -433,8 +554,61 @@ bool IMeshVariationManager::Init() // FUNCTION: SHH 0x1041f120
 	return IObject::Init();
 }
 
+void IMeshVariationManager::PreCache() // FUNCTION: SHH 0x1041f160
+{
+	TFileName finalFile("gameinfo\\FinalMeshVariation.xmb", LOWERCASE);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(finalFile, RESOURCETYPE_BINARY_XML))
+	{
+		IStandard->base.pIF->pRes->PreCache(finalFile, RESOURCETYPE_BINARY_XML, 0);
+		if (!IStandard->base.pIF->pStaticParams->genBinaryXML && !IStandard->base.pIF->pStaticParams->forceGenBinaryXML)
+		{
+			return;
+		}
+	}
+
+	IStandard->base.pIF->pRes->PreCache("MeshVariations.xml", RESOURCETYPE_XML, 0);
+
+	TArray<TFileName> dSearch;
+	TFileName PathFilename("gameinfo\\MeshVariations\\*.*", LOWERCASE);
+	if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, RESOURCETYPE_XML, dSearch))
+	{
+		for (int i = 0; i < dSearch.Length(); ++i)
+		{
+			IStandard->base.pIF->pRes->PreCache(dSearch[i], RESOURCETYPE_XML, 0);
+		}
+	}
+}
+
 void IMeshVariationManager::SlayEd_SetVariation(IMesh* pIMesh, TInstRenderDataMesh* pMesh, TIDString variationName) // FUNCTION: SHH 0x1041fa50
 {
+}
+
+static const TIDString s_idsDefaultVariation("Default");
+
+void IMeshVariationManager::GetVariationNamesForMesh(IMesh* pIMesh, TArray<TIDString>& dVariationNames) // FUNCTION: SHH 0x1041ff50
+{
+	if (!m_bInited && !InitXML())
+		return;
+	if (!pIMesh)
+		return;
+
+	TIDString name = TIDStringLiteral(pIMesh->mesh.m_file.GetFile(REMOVE_EXT));
+	dVariationNames.Clear();
+
+	for (unsigned int i = 0, max = m_XML.m_dMesh.Length(); i < max; ++i)
+	{
+		TXML::TMesh& meshEntry = m_XML.m_dMesh[i];
+		if (meshEntry.m_idsMeshName == name)
+		{
+			for (unsigned int j = 0, vcount = meshEntry.m_dVariation.Length(); j < vcount; ++j)
+			{
+				dVariationNames.Add(meshEntry.m_dVariation[j].m_idsVariationName);
+			}
+			return;
+		}
+	}
+
+	dVariationNames.Add(s_idsDefaultVariation);
 }
 
 void IMesh::Teleport(const TMatrix4& mWorld) // FUNCTION: SHH 0x10420110
