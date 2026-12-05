@@ -85,7 +85,7 @@ public:
 	void Reset();
 	void SetEnabled(bool enabled) { m_bEnabled = enabled; }
 	bool Enabled() const;
-	void SetAndCommands(bool bAndCommand);
+	void SetAndCommands(bool bAndCommand) { m_bAndCommands = bAndCommand; }
 	bool GetAndCommands() const;
 	void SetHoldThrottle(int commandThrottle);
 	int GetHoldThrottle();
@@ -581,11 +581,11 @@ public:
 	void RemoveDownCommand(const unsigned char&);
 	void RemoveDownCommand(const int);
 	void AddFlag(const TString& flagName);
-	int GetNumberOfFlags() const;
+	int GetNumberOfFlags() const { return m_toggleNames.Length(); }
 	void RemoveFlag(const TString&);
 	int GetFlagIndent() const;
 	void SetFlagIndent(int flagIndent) { m_flagIndent = flagIndent; }
-	void SetMutuallyExclusive(bool bMutuallyExclusive);
+	void SetMutuallyExclusive(bool bMutuallyExclusive) { m_bMutuallyExclusive = bMutuallyExclusive; }
 	bool GetMutuallyExclusive() const;
 	void SetDisplayFieldValue(bool);
 	bool GetDisplayFieldValue() const;

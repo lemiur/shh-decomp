@@ -11,13 +11,13 @@
 #include "CommandManager.h"
 // GLOBAL: SHH 0x11a72878
 TControllerCheatDisplay* TControllerCheatDisplay::ms_pInstance;
-
-
-
-
-
-
-
+// include: c:\slayer\pc\srccore\gcore
+#include "InteractiveConsoleDebugDisplay.hpp"
+#include "../../Slayer/Engine/eShellManager/console/consolewindows.h"
+#include "ICameraControl.h"
+#include "StdMathTrig.h"
+static char* g_cameraDebugModes[4] = { "Camera Debug Mode Normal", "Camera Debug Mode SlayEd", "Camera Debug Mode Object Camera", 0 };
+static CAMERA_DEBUG_MODES g_eCameraModes[3] = { CAMERA_DEBUG_MODE_NORMAL, CAMERA_DEBUG_MODE_SLAYED, CAMERA_DEBUG_MODE_OBJECT_CAM };
 
 // TControllerCheatDisplay::~TControllerCheatDisplay
 TControllerCheatDisplay::~TControllerCheatDisplay() // FUNCTION: SHH 0x10118470
@@ -25,6 +25,61 @@ TControllerCheatDisplay::~TControllerCheatDisplay() // FUNCTION: SHH 0x10118470
 	for (int i = 0; i < m_dCheats.Length(); i++)
 	{
 		delete m_dCheats.At(i).m_pCheat;
+	}
+}
+void TControllerCheatDisplay::Tick() // FUNCTION: SHH 0x10118550
+{
+	if (!Instance()->CanDisplay())
+	{
+		((TConsoleWindow*)Instance()->m_hDbgWnd)->SetVisible(false);
+		Instance()->m_bCanDisplay = true;
+		ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
+		if (pCharacter)
+		{
+			Instance()->m_playerInputStream = pCharacter->QueryInputStreamId();
+			Instance()->m_dInputStreams.Add(Instance()->m_playerInputStream);
+			Instance()->m_dInputStreams.Add((unsigned char&)IStandard->base.pIF->pDynamicParams->inputstream);
+			Instance()->m_bLockInput = true;
+		}
+	}
+
+	if (Instance()->m_bDoDisplay)
+		return;
+
+	if (Instance()->m_inputTimer > 0)
+	{
+		Instance()->m_inputTimer = Instance()->m_inputTimer - 1;
+	}
+	else if (Instance()->m_inputTimer == 0)
+	{
+		Instance()->m_displayCommand.SetEnabled(true);
+		Instance()->m_inputTimer = Instance()->m_inputTimer - 1;
+	}
+
+	Instance()->DrawDebugInfoResetParams();
+
+	if (Instance()->m_displayCommand.Held(true))
+	{
+		if (!((TConsoleWindow*)Instance()->m_hDbgWnd)->GetVisible())
+		{
+			((TConsoleWindow*)Instance()->m_hDbgWnd)->SetVisible(true);
+		}
+		else
+		{
+			Instance()->Show();
+		}
+		Instance()->m_bDoDisplay = true;
+		Instance()->m_inputTimer = 10;
+		Instance()->m_displayCommand.SetEnabled(false);
+		return;
+	}
+
+	for (int i = Instance()->m_dCheats.Length() - 1; i >= 0; i--)
+	{
+		if ((Instance()->m_cheatModeFlags & Instance()->m_dCheats[i].m_flag) && Instance()->m_dCheats[i].m_pCheat->m_bTick)
+		{
+			Instance()->m_dCheats[i].m_pCheat->Tick();
+		}
 	}
 }
 
@@ -40,62 +95,7 @@ TControllerCheatDisplay::~TControllerCheatDisplay() // FUNCTION: SHH 0x10118470
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool TControllerCheatDisplay::Init() // STUB: SHH 0x10118810 // The recovered body still needs a completed retail byte comparison.
+bool TControllerCheatDisplay::Init() // FUNCTION: SHH 0x10118810
 {
 	if (!TInteractiveConsoleDebugDisplay::Init())
 		return false;
@@ -106,7 +106,7 @@ bool TControllerCheatDisplay::Init() // STUB: SHH 0x10118810 // The recovered bo
 	m_displayCommand.AddCommand(static_cast<unsigned char>(pGameInfoManager->m_CHEATWINDOW_Start2));
 	m_displayCommand.AddCommand(static_cast<unsigned char>(pGameInfoManager->m_CHEATWINDOW_Start3));
 	m_displayCommand.AddCommand(static_cast<unsigned char>(pGameInfoManager->m_CHEATWINDOW_Start4));
-
+	m_displayCommand.SetAndCommands(true);
 
 
 	AddCheat(new TCameraCheatDisplay);
@@ -116,7 +116,7 @@ bool TControllerCheatDisplay::Init() // STUB: SHH 0x10118810 // The recovered bo
 	AddCheat(new TKillNearestCheatDisplay);
 	AddCheat(new TGodModeCheatDisplay);
 	AddCheat(new TPauseCheatDisplay);
-
+	m_bInited = true;
 
 	return true;
 }
@@ -132,182 +132,182 @@ TControllerCheatDisplay* TControllerCheatDisplay::Instance() // FUNCTION: SHH 0x
 	return ms_pInstance;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TControllerCheatDisplay::AddCheat(TCheatDisplayEntry* pCheat) // FUNCTION: SHH 0x10118bb0
+{
+	ASSERT(!m_pJustExecutedCheat);
+	TCheatDisplayEntryWithFlag newCheat;
+	newCheat.m_pCheat = pCheat;
+
+	if (!m_pMainGroup)
+	{
+		CreateMainGroup(0);
+	}
+
+	TI_C_D_D_ElementToggleFlags* pFlags = rtti_cast<TI_C_D_D_ElementToggleFlags>(m_pMainGroup->GetFocusElement());
+	ASSERT(pFlags);
+
+	newCheat.m_flag = 1 << pFlags->GetNumberOfFlags();
+
+	if (pCheat->m_pCheatDisplay)
+	{
+		pCheat->m_pCheatDisplay->SetMasterDisplay(this);
+	}
+
+	newCheat.m_bOn = false;
+	m_dCheats.Add(newCheat);
+
+	pFlags->AddFlag(pCheat->m_name);
+}
+
+void TControllerCheatDisplay::CreateMainGroup(TI_C_D_D_ElementGroup* pMainGroup) // FUNCTION: SHH 0x10118cc0
+{
+	TInteractiveConsoleDebugDisplay::CreateMainGroup(pMainGroup);
+	TI_C_D_D_ElementToggleFlags* pFlags = new TI_C_D_D_ElementToggleFlags(this, TString("In Game Cheats"), m_cheatModeFlags);
+	TI_C_D_D_ElementToggleFlags::SetStandardPrefixAndColor(pFlags);
+	TI_C_D_D_ElementToggleFlags::SetStandardControllerInput(pFlags);
+	m_pMainGroup->AddElement(pFlags);
+}
+
+void TControllerCheatDisplay::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x10118dd0
+{
+	ASSERT(m_visibilityLockCount >=0);
+
+	if (!m_bDoDisplay)
+	{
+		DrawDebugInfoLines(rectangle, textExtent);
+		DrawDebugInfoErrorMessages(rectangle, textExtent);
+		return;
+	}
+
+	if (Instance()->m_inputTimer > 0)
+	{
+		Instance()->m_inputTimer = Instance()->m_inputTimer - 1;
+	}
+	else if (Instance()->m_inputTimer == 0)
+	{
+		Instance()->m_displayCommand.SetEnabled(true);
+		Instance()->m_inputTimer = Instance()->m_inputTimer - 1;
+	}
+
+	if (m_displayCommand.Held(true))
+	{
+		if (m_pJustExecutedCheat)
+		{
+			m_pJustExecutedCheat->m_pCheat->EndDisplay();
+			m_cheatModeFlags &= !m_pJustExecutedCheat->m_flag; // original quirk: logical ! instead of ~
+			m_pJustExecutedCheat->m_bOn = false;
+			if (m_pJustExecutedCheat->m_pCheat->m_bLockVisibility)
+			{
+				m_visibilityLockCount--;
+			}
+			m_pJustExecutedCheat = 0;
+		}
+		if (m_visibilityLockCount == 0)
+		{
+			((TConsoleWindow*)m_hDbgWnd)->SetVisible(false);
+		}
+		else
+		{
+			Hide();
+		}
+		m_bDoDisplay = false;
+		Instance()->m_inputTimer = 10;
+		Instance()->m_displayCommand.SetEnabled(false);
+	}
+
+	if (m_pJustExecutedCheat)
+	{
+		if (!m_pJustExecutedCheat->m_pCheat->ContinueDisplay() || !m_pJustExecutedCheat->m_pCheat->m_pCheatDisplay)
+		{
+			m_pJustExecutedCheat = 0;
+			if (m_visibilityLockCount == 0)
+			{
+				((TConsoleWindow*)m_hDbgWnd)->SetVisible(false);
+			}
+			else
+			{
+				Hide();
+			}
+			m_bDoDisplay = false;
+		}
+		else
+		{
+			TInteractiveConsoleDebugDisplay::DrawDebugInfoResizeThis(rectangle, textExtent);
+			TInteractiveConsoleDebugDisplay::DrawDebugInfoResetParams();
+			m_pJustExecutedCheat->m_pCheat->m_pCheatDisplay->SetFocus(true);
+			m_pJustExecutedCheat->m_pCheat->m_pCheatDisplay->Tick();
+			TInteractiveConsoleDebugDisplay::DrawDebugInfoLines(rectangle, textExtent);
+			TInteractiveConsoleDebugDisplay::DrawDebugInfoErrorMessages(rectangle, textExtent);
+		}
+		return;
+	}
+
+	TInteractiveConsoleDebugDisplay::DrawDebugInfo(rectangle, textExtent);
+
+	for (int i = m_dCheats.Length() - 1; i >= 0; i--)
+	{
+		if (!m_dCheats[i].m_bOn && (m_cheatModeFlags & m_dCheats[i].m_flag))
+		{
+			if (m_bIsMutualyExclusiveCheat)
+			{
+				ErrorMessage(TString("CURRENTLY ACTIVE CHEAT REQUIRES THAT NO OTHER CHEATS ARE ACTIVE"), 180);
+				m_cheatModeFlags &= ~m_dCheats[i].m_flag;
+			}
+			else
+			{
+				m_pJustExecutedCheat = &m_dCheats[i];
+				if (m_dCheats[i].m_pCheat->m_bMutualyExclusive)
+				{
+					m_bIsMutualyExclusiveCheat = true;
+					m_cheatModeFlags = m_dCheats[i].m_flag;
+					for (int j = m_dCheats.Length() - 1; j >= 0; j--)
+					{
+						if (m_dCheats[j].m_bOn)
+						{
+							m_dCheats[j].m_pCheat->EndDisplay();
+							m_dCheats[j].m_bOn = false;
+							m_cheatModeFlags &= ~m_dCheats[i].m_flag; // original quirk: indexes by i instead of j
+						}
+					}
+					m_visibilityLockCount = 0;
+				}
+				if (m_dCheats[i].m_pCheat->Init())
+				{
+					m_dCheats[i].m_bOn = true;
+					if (m_dCheats[i].m_pCheat->m_bLockVisibility)
+					{
+						m_visibilityLockCount++;
+					}
+				}
+				else
+				{
+					m_cheatModeFlags &= ~m_dCheats[i].m_flag;
+				}
+			}
+		}
+
+		if (m_dCheats[i].m_bOn && !(m_cheatModeFlags & m_dCheats[i].m_flag))
+		{
+			if (m_dCheats[i].m_pCheat->m_bLockVisibility)
+			{
+				m_visibilityLockCount--;
+			}
+			m_bIsMutualyExclusiveCheat = false;
+			m_dCheats[i].m_bOn = false;
+			m_dCheats[i].m_pCheat->EndDisplay();
+			m_cheatModeFlags &= ~m_dCheats[i].m_flag;
+			if (m_visibilityLockCount == 0)
+			{
+				((TConsoleWindow*)m_hDbgWnd)->SetVisible(false);
+			}
+			else
+			{
+				Hide();
+			}
+			m_bDoDisplay = false;
+		}
+	}
+}
 
 
 
@@ -386,149 +386,148 @@ TCheatDisplayEntry::~TCheatDisplayEntry() // FUNCTION: SHH 0x10119810
 
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TCameraCheatDisplay::Init() // FUNCTION: SHH 0x101198a0
+{
+	ICameraControlManager* pCam = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+	if (pCam)
+	{
+		pCam->Debug_SetLockDebugCameraChange(true);
+		if (m_pInitEdit)
+		{
+			TI_C_D_D_Field* pField = new TI_C_D_D_FieldFloat(TControllerCheatDisplay::Instance(), TString("Camera Movement Speed"), pCam->m_MovementScale, 0.1f);
+			m_pInitEdit->AddField(pField);
+			pField = new TI_C_D_D_FieldFloat(TControllerCheatDisplay::Instance(), TString("Camera Rotation Speed"), pCam->m_RotationScale, 0.1f);
+			m_pInitEdit->AddField(pField);
+			m_pInitEdit = 0;
+		}
+	}
+	return true;
+}
+
+TCameraCheatDisplay::TCameraCheatDisplay() // FUNCTION: SHH 0x10119a80
+	: m_eDebugMode(CAMERA_DEBUG_MODE_NORMAL), m_flags(1), m_bDrawCameraMenu(false), m_pCameraMenu(0),
+	  m_bPauseGame(false), m_bIncrementLightComplexity(false), m_pInitEdit(0), m_cameraObjectIndex(0)
+{
+	m_bTick = true;
+	TI_C_D_D_ElementToggleFlags* pFlags = new TI_C_D_D_ElementToggleFlags(TControllerCheatDisplay::Instance(), TString("CAMERA DEBUG MODES"), m_flags);
+	TI_C_D_D_ElementToggleFlags::SetStandardControllerInput(pFlags);
+	TI_C_D_D_ElementToggleFlags::SetStandardPrefixAndColor(pFlags);
+	pFlags->SetMutuallyExclusive(true);
+	for (int i = 0; g_cameraDebugModes[i] && i < CAMERA_DEBUG_MODE_MAX; i++)
+	{
+		pFlags->AddFlag(TString(g_cameraDebugModes[i]));
+	}
+	m_name.Set("Camera Cheat");
+	m_pCameraMenu = new TI_C_D_D_ElementGroup(TControllerCheatDisplay::Instance(), TString("Camera Menu"));
+	TI_C_D_D_ElementGroup::SetStandardControllerInput(m_pCameraMenu);
+	TI_C_D_D_ElementGroup::SetStandardPrefixAndColor(m_pCameraMenu);
+	m_pCameraMenu->SetIndent(0);
+	m_pCameraMenu->AddElement(pFlags);
+
+	TI_C_D_D_ElementToggle* toggle = new TI_C_D_D_ElementToggle(TControllerCheatDisplay::Instance(), TString("Pause Game"), m_bPauseGame);
+	m_pCameraMenu->AddElement(toggle);
+	TI_C_D_D_ElementToggle::SetStandardControllerInput(toggle);
+	TI_C_D_D_ElementToggle::SetStandardPrefixAndColor(toggle);
+
+	toggle = new TI_C_D_D_ElementToggle(TControllerCheatDisplay::Instance(), TString("Toggle Wire Frame"), IStandard->base.pIF->pDynamicParams->conRenderOptions.wire);
+	m_pCameraMenu->AddElement(toggle);
+	TI_C_D_D_ElementToggle::SetStandardControllerInput(toggle);
+	TI_C_D_D_ElementToggle::SetStandardPrefixAndColor(toggle);
+
+	toggle = new TI_C_D_D_ElementToggle(TControllerCheatDisplay::Instance(), TString("Toggle Dynamic Lighting"), IStandard->base.pIF->pDynamicParams->conRenderOptions.lighting);
+	m_pCameraMenu->AddElement(toggle);
+	TI_C_D_D_ElementToggle::SetStandardControllerInput(toggle);
+	TI_C_D_D_ElementToggle::SetStandardPrefixAndColor(toggle);
+
+	toggle = new TI_C_D_D_ElementToggle(TControllerCheatDisplay::Instance(), TString("Toggle Show Physics"), IStandard->base.pIF->pDynamicParams->drawPhysics);
+	m_pCameraMenu->AddElement(toggle);
+	TI_C_D_D_ElementToggle::SetStandardControllerInput(toggle);
+	TI_C_D_D_ElementToggle::SetStandardPrefixAndColor(toggle);
+
+	toggle = new TI_C_D_D_ElementToggle(TControllerCheatDisplay::Instance(), TString("Toggle Show Sector Bound"), IStandard->base.pIF->pDynamicParams->conRenderOptions.sectorBounds);
+	m_pCameraMenu->AddElement(toggle);
+	TI_C_D_D_ElementToggle::SetStandardControllerInput(toggle);
+	TI_C_D_D_ElementToggle::SetStandardPrefixAndColor(toggle);
+
+	toggle = new TI_C_D_D_ElementToggle(TControllerCheatDisplay::Instance(), TString("Toggle Show Portals"), IStandard->base.pIF->pDynamicParams->conRenderOptions.portals);
+	m_pCameraMenu->AddElement(toggle);
+	TI_C_D_D_ElementToggle::SetStandardControllerInput(toggle);
+	TI_C_D_D_ElementToggle::SetStandardPrefixAndColor(toggle);
+
+	toggle = new TI_C_D_D_ElementToggle(TControllerCheatDisplay::Instance(), TString("Toggle Show Real Time Lights"), IStandard->base.pIF->pDynamicParams->conRenderOptions.lightFrustums);
+	m_pCameraMenu->AddElement(toggle);
+	TI_C_D_D_ElementToggle::SetStandardControllerInput(toggle);
+	TI_C_D_D_ElementToggle::SetStandardPrefixAndColor(toggle);
+
+	TI_C_D_D_ElementEdit* pEdit = new TCameraCheatDisplayEditElement(TControllerCheatDisplay::Instance());
+	TI_C_D_D_ElementEdit::SetStandardControllerInput(pEdit);
+	TI_C_D_D_ElementEdit::SetStandardPrefixAndColor(pEdit);
+
+	TI_C_D_D_Field* pField = new TI_C_D_D_FieldUlong(TControllerCheatDisplay::Instance(), TString("Light Complexity"), IStandard->base.pIF->pDynamicParams->conRenderOptions.lightComplexity, 1);
+	pEdit->AddField(pField);
+
+	pField = new TI_C_D_D_FieldSlong(TControllerCheatDisplay::Instance(), TString("Object Camera Target Index"), m_cameraObjectIndex, 1);
+	pEdit->AddField(pField);
+
+	m_pInitEdit = pEdit;
+	m_pCameraMenu->AddElement(pEdit);
+	m_pCameraMenu->SetFocus(true);
+	m_bLockVisibility = true;
+	m_bMutualyExclusive = true;
+}
+
+void TCameraCheatDisplay::Tick() // FUNCTION: SHH 0x1011a7c0
+{
+	int oldCameraIndex = m_cameraObjectIndex;
+	unsigned int oldFlags = m_flags;
+	m_pCameraMenu->Tick();
+	if (oldFlags != m_flags)
+	{
+		int i;
+		for (i = 0; i < CAMERA_DEBUG_MODE_MAX; i++)
+		{
+			if ((1 << i) & m_flags)
+			{
+				m_eDebugMode = g_eCameraModes[i];
+				ICameraControlManager* pCam = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+				if (pCam)
+				{
+					pCam->Debug_SetLockDebugCameraChange(false);
+					pCam->Debug_SetCameraMode(m_eDebugMode);
+					m_cameraObjectIndex = pCam->Debug_GetObjectCameraTarget();
+				}
+				else
+				{
+					TControllerCheatDisplay::Instance()->ErrorMessage(TString("CANT FIND CAMERA MANAGER"), 180);
+				}
+				break;
+			}
+		}
+		if (i == CAMERA_DEBUG_MODE_MAX)
+		{
+			TControllerCheatDisplay::Instance()->ErrorMessage(TString("UNKNOWN CAMERA MODE GOING TO NORMAL"), 180);
+			m_eDebugMode = CAMERA_DEBUG_MODE_NORMAL;
+			ICameraControlManager* pCam = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+			if (pCam)
+			{
+				pCam->Debug_SetLockDebugCameraChange(false);
+				pCam->Debug_SetCameraMode(m_eDebugMode);
+				m_cameraObjectIndex = pCam->Debug_GetObjectCameraTarget();
+			}
+			else
+			{
+				TControllerCheatDisplay::Instance()->ErrorMessage(TString("CANT FIND CAMERA MANAGER"), 180);
+			}
+		}
+	}
+	if (oldCameraIndex != m_cameraObjectIndex)
+	{
+		ICameraControlManager* pCam = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+		if (pCam) pCam->Debug_UpdateObjectCameraTarget(m_cameraObjectIndex);
+	}
+	gGame->m_pManagerTime->SetFrozen(m_bPauseGame);
+	IStandard->base.pIF->pDynamicParams->conRenderOptions.lightComplexity = MClamp((int)IStandard->base.pIF->pDynamicParams->conRenderOptions.lightComplexity, 0, 2);
+}
 
 TCameraCheatDisplay::~TCameraCheatDisplay() // FUNCTION: SHH 0x1011aa60
 {
@@ -536,7 +535,7 @@ TCameraCheatDisplay::~TCameraCheatDisplay() // FUNCTION: SHH 0x1011aa60
 	delete m_pCameraMenu;
 }
 
-TCameraCheatDisplay::TCameraCheatDisplayEditElement::TCameraCheatDisplayEditElement(TInteractiveConsoleDebugDisplay* pMaster) // STUB: SHH 0x1011aaf0 // The recovered body still needs a completed retail byte comparison.
+TCameraCheatDisplay::TCameraCheatDisplayEditElement::TCameraCheatDisplayEditElement(TInteractiveConsoleDebugDisplay* pMaster) // FUNCTION: SHH 0x1011aaf0
 	: TI_C_D_D_ElementEdit(pMaster), m_valueTickUpCommands(pMaster), m_valueTickDownCommands(pMaster)
 {
 	m_bDrawParent = false;
@@ -544,7 +543,7 @@ TCameraCheatDisplay::TCameraCheatDisplayEditElement::TCameraCheatDisplayEditElem
 	m_valueTickUpCommands.AddCommand(4);
 }
 
-void TCameraCheatDisplay::TCameraCheatDisplayEditElement::Tick() // STUB: SHH 0x1011ac00 // The recovered body still needs a completed retail byte comparison.
+void TCameraCheatDisplay::TCameraCheatDisplayEditElement::Tick() // FUNCTION: SHH 0x1011ac00
 {
 	TI_C_D_D_ElementEdit::Tick();
 	if (m_valueTickDownCommands.On(false) && m_bFocus)
@@ -741,7 +740,7 @@ template void TArray<TControllerCheatDisplay::TCheatDisplayEntryWithFlag>::Erase
 // FUNCTION: SHH 0x1011c8a0 ??_ETKillAllButNearestCheatDisplay@@UAEPAXI@Z
 // FUNCTION: SHH 0x1011c8e0 ??_ETGodModeCheatDisplay@@UAEPAXI@Z
 // FUNCTION: SHH 0x1011c920 ??_ETPauseCheatDisplay@@UAEPAXI@Z
-#include "ICameraControl.h"
+
 // FUNCTION: SHH 0x1011d2c0 ??$rtti_cast@UICameraControlManager@@@@YAPAUICameraControlManager@@PAUTRTTI@@@Z
 template ICameraControlManager* rtti_cast<ICameraControlManager>(TRTTI*);
 
@@ -754,3 +753,13 @@ template ICameraControlManager* rtti_cast<ICameraControlManager>(TRTTI*);
 // FUNCTION: SHH 0x1011c400 ?IsTypeOf@TI_C_D_D_ElementEdit@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x1011c480 ?IsTypeOf@TI_C_D_D_Element@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x1011c500 ?IsTypeOf@TI_C_D_D_Base@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x1011bbd0 ?HasInputBeenUsed@TInteractiveConsoleDebugDisplay@@MBE_NXZ
+// FUNCTION: SHH 0x1011bbf0 ?SetInputHasBeenUsed@TInteractiveConsoleDebugDisplay@@MAEX_N@Z
+// FUNCTION: SHH 0x1011be70 ?AddCommand@TI_C_D_D_CommandList@@QAEXABE@Z
+// FUNCTION: SHH 0x1011c0b0 ?AddFlag@TI_C_D_D_ElementToggleFlags@@QAEXABUTString@@@Z
+// FUNCTION: SHH 0x1011c1d0 ?AddToGroup@TI_C_D_D_Base@@QAEXXZ
+// FUNCTION: SHH 0x1011c270 ?HasInputBeenUsed@TI_C_D_D_Base@@MBE_NXZ
+// FUNCTION: SHH 0x1011c2d0 ?SetFocusPrefix@TI_C_D_D_Element@@UAEXABUTString@@@Z
+// FUNCTION: SHH 0x1011c310 ?SetIndent@TI_C_D_D_ElementEdit@@UAEXH@Z
+// FUNCTION: SHH 0x1011c690 ?SetInputHasBeenUsed@TI_C_D_D_Base@@IBEX_N@Z
+// FUNCTION: SHH 0x115bdbf0 ??__FsgManager@?1??GetSingleton@TGameInfoManager@@SAPAU1@XZ@YAXXZ

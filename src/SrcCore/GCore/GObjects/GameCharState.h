@@ -79,7 +79,7 @@ struct TCharState
 	bool IsInSequence(const TString&) const;
 	bool IsInSequence(const TIDString name) const { return pCurrentSequence->GetIdsName() == name; } // FUNCTION: SHH 0x1053ab30
 	void ExecuteScript(const TIDString& ScriptName, void* pData);
-	const TBitField<96>& CurCategoryWithOverrides() const;
+	const TBitField<96>& CurCategoryWithOverrides() const { return m_curSeqCategoryWithOverrides; }
 	bool IsCurCategory(const TBitField<96>& seq) const;
 	bool IsCurCategory(unsigned int seq) const { return m_curSeqCategoryWithOverrides.IsSet(seq); }
 	bool IsCurCategory(unsigned int seq, unsigned int seq2) const { return m_curSeqCategoryWithOverrides.IsSet(seq) || m_curSeqCategoryWithOverrides.IsSet(seq2); }
