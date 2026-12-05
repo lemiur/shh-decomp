@@ -1411,45 +1411,45 @@ void ICameraControlManager::ReceiveMessage(int MessageId, TScriptMessage* pScrip
 
 
 
+void ICameraControlManager::SetBlending(ICameraControl* oldPrimary) // FUNCTION: SHH 0x10493db0
+{
+	ICameraControl* newPrimary = GetPrimaryCamera();
+
+	if (oldPrimary != newPrimary)
+	{
+		int bestScore = 0;
+		TCameraControlBlenderData* bestBlender = 0;
+
+		oldPrimary->FindBestBlender(oldPrimary, newPrimary, bestScore, &bestBlender);
+		newPrimary->FindBestBlender(oldPrimary, newPrimary, bestScore, &bestBlender);
+
+
+		bool bInstant = true;
+		if (bestBlender) {
+			if (m_blender.IsActive() && m_blender.StillTicking()) {
+
+				m_blender.m_from->Event_BlendFinal(false);
+				m_blender.m_to->Event_BlendFinal(true);
+			}
+
+
+			m_blender.Set(bestBlender->m_interpTime, oldPrimary, newPrimary, m_camData);
+
+			bestBlender->m_effectData.m_duration = bestBlender->m_interpTime.GetDuration();
+
+
+			m_effect.Set(bestBlender->m_effectData);
+
+			bInstant = bestBlender->m_interpTime.GetType() == ITP_NONE;
+		} if (bInstant) {
+			m_blender.m_from->Event_BlendFinal(false);
+			m_blender.m_to->Event_BlendFinal(true);
+		}
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -2136,36 +2136,36 @@ bool ICameraControlManager::IsDefaultCameraActive(const char* queryName) // FUNC
 
 
 
+// The copy cases repeat the same assertion and typed assignment.
+#define COPY_CAMERA_TRAIT(Id, Component) case Id: ASSERT(CopyTraitDst.GetData()); *static_cast<Component*>(CopyTraitDst.GetData()) = static_cast<const Component&>(CopyTraitSrc); break;
+void ICameraControlManager::CopyTrait(const unsigned int Trait, const TCameraControlComponentBase& Src, TCameraControlComponentController& Dst) // STUB: SHH 0x10496d80 // Retail calls TCamComFirstPerson::operator= out of line in case 14; ours expands it (frame 0xa4 vs 0x9c). The other 15 cases match.
+{
+	const TCameraControlComponentBase& CopyTraitSrc = Src;
+	TCameraControlComponentController& CopyTraitDst = Dst;
 
 
+	SetTrait(Trait, CopyTraitDst); switch (Trait) { default: break;
 
+		COPY_CAMERA_TRAIT(1, TCamComPrimaryFocusList)
+		COPY_CAMERA_TRAIT(2, TCamComPositioning)
+		COPY_CAMERA_TRAIT(3, TCamComConstrainDistance)
+		COPY_CAMERA_TRAIT(4, TCamComConstrainPosition)
+		COPY_CAMERA_TRAIT(5, TCamComConstrainRotation)
+		COPY_CAMERA_TRAIT(6, TCamComConstrainFOV)
+		COPY_CAMERA_TRAIT(7, TCamComControlOrientation)
+		COPY_CAMERA_TRAIT(8, TCamComControlPivot)
+		COPY_CAMERA_TRAIT(9, TCamComCollideGeometry)
+		COPY_CAMERA_TRAIT(10, TCamComSmoothing)
+		COPY_CAMERA_TRAIT(11, TCamComFraming)
+		COPY_CAMERA_TRAIT(12, TCamComLookAhead)
+		COPY_CAMERA_TRAIT(13, TCamComBlending)
+		COPY_CAMERA_TRAIT(14, TCamComFirstPerson)
+		COPY_CAMERA_TRAIT(16, TCamComAnimatedCamera)
+		COPY_CAMERA_TRAIT(17, TCamComOmniNavigation)
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
+#undef COPY_CAMERA_TRAIT
 
 void ICameraControlManager::SortCameras() // FUNCTION: SHH 0x10497500
 {
@@ -2304,34 +2304,34 @@ void ICameraControlManager::TickCombatEffectCamera(float elapsed) // FUNCTION: S
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// The macro expands one component type per line in the controller.
+#define CAMERA_COMPONENT(Name) \
+	if (!StrICmp(name, TCamCom##Name::XML_GetName())) \
+	{ \
+		TCameraControlComponentBase* p = new TCamCom##Name; \
+		p->XML_Serialize(f); \
+		return p; \
+	}
+TCameraControlComponentBase* ICameraControlManager::SetupInstanceController(TXMLPropertyFormatter& f, const char* name) // FUNCTION: SHH 0x10497d70
+{
+	CAMERA_COMPONENT(PrimaryFocusList)
+	CAMERA_COMPONENT(Positioning)
+	CAMERA_COMPONENT(ConstrainDistance)
+	CAMERA_COMPONENT(ConstrainPosition)
+	CAMERA_COMPONENT(ConstrainRotation)
+	CAMERA_COMPONENT(ConstrainFOV)
+	CAMERA_COMPONENT(ControlOrientation)
+	CAMERA_COMPONENT(ControlPivot)
+	CAMERA_COMPONENT(CollideGeometry)
+	CAMERA_COMPONENT(Smoothing)
+	CAMERA_COMPONENT(Framing)
+	CAMERA_COMPONENT(LookAhead)
+	CAMERA_COMPONENT(Blending)
+	CAMERA_COMPONENT(FirstPerson)
+	CAMERA_COMPONENT(AnimatedCamera)
+	CAMERA_COMPONENT(OmniNavigation)
+	return 0;
+}
 
 
 
@@ -2551,6 +2551,17 @@ void ICameraControl::Prop_Serialize() // FUNCTION: SHH 0x10498dd0
 }
 
 
+struct TCameraControlController
+{
+	TCameraControlComponentBase* operator()(TXMLPropertyFormatter& f, const char* name) const { return ICameraControlManager::GetCameraControlManager()->SetupInstanceController(f, name); }
+};
+
+
+
+
+
+void ICameraControl::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10498eb0
+{
 
 
 
@@ -2559,40 +2570,29 @@ void ICameraControl::Prop_Serialize() // FUNCTION: SHH 0x10498dd0
 
 
 
+	formatter.XML_Attr("Name", m_name);
+	formatter.XML_Attr("Priority", priority);
+
+
+	formatter.XML_ElementInstanceList(TCameraControlController(), dComponentList, INT_MAX);
+
+	if (formatter.XML_IsReading())
+	{
+		m_priority = GetPriorityByString(priority.GetBufPtr());
+
+		for (int i = 0; i < dComponentList.Length(); ++i)
+		{
+			m_dComponentList.Add(TCameraControlComponentController());
+			ICameraControlManager::GetCameraControlManager()->CopyTrait(dComponentList[i]->GetComponentId(), *dComponentList[i], m_dComponentList.Back());
+		}
+	}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -3461,3 +3461,9 @@ template void TXMLPropertyFormatter::Serialize<ICameraControl>(char const*, ICam
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<ICameraControl>(char const*, ICameraControl&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x104aa190 ??$Deserialize@UICameraControl@@@TXMLPropertyFormatter@@AAEXPBDAAUICameraControl@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<ICameraControl>(char const*, ICameraControl&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x1049ee20 ??4TCamComConstrainRotation@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1049ee90 ??4TCamComConstrainFOV@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1049ef50 ??4TCamComControlPivot@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1049f020 ??4TCamComLookAhead@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1049f140 ??4TCamComOmniNavigation@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1049f660 ??4TEnemyArray@@QAEAAU0@ABU0@@Z

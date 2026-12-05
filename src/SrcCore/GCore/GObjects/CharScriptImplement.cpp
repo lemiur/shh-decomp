@@ -10,14 +10,14 @@ struct TCapsuleRef;
 #include "ICharacter.h"
 #include "ICharacterCapsules.h"
 #include "GCharGrappling.h"
-
-
-
-
-
-
-
-
+#include "ICameraControl.h"
+#include "IPickup.h"
+#include "InstanceManager.h"
+#include "../../GScriptCore/ScriptCharacter.h"
+#include "ChunkSystem.h"
+#include "../../GMesh/GMMeshSpec.h"
+#include "../../GMesh/GMAnimMeshAHO.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
 
 
 
@@ -68,24 +68,24 @@ TRegisterCapsule* TCapsuleRef::Find(ICharacter* pCharacter, const TIDString& nam
 	return pCharacter->FindCapsule(name);
 }
 
+TCharScript_Navigation::TRule_WallNav* TCharScript_Navigation::Search_WallNav(float distance, const TVector& _velocity, const TVector& normal, const char* category, float height) // STUB: SHH 0x10588a30 // Retail calls TVector::Normal out of line; the shared inline body expands here (as in IRigidBodyRadialImpulse::Event_Touch).
+{
+	TVector velocity = _velocity;
 
+	velocity.y = 0.0f; float cosAngle = -(normal ^ velocity.Normal());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < dRule_WallNav.Length(); ++i)
+	{
+		TRule_WallNav* pRule = dRule_WallNav[i];
+		bool bCategoryMatch = !category || !*category || TString(category) == pRule->category;
+		if (bCategoryMatch && cosAngle > pRule->cosAngleOfIncidence &&
+			distance < pRule->maxDistance &&
+			distance > pRule->minDistance &&
+			height > pRule->minHeight)
+			return pRule;
+	}
+	return 0;
+}
 
 TRule_PickupRule* TCharScript_Navigation::GetPickupRule(TTypeInfoPrim typeInfo) // FUNCTION: SHH 0x10588c50
 {
@@ -98,19 +98,19 @@ TRule_PickupRule* TCharScript_Navigation::GetPickupRule(TTypeInfoPrim typeInfo) 
 	return 0;
 }
 
+TRule_PickupRule* TCharScript_Navigation::GetPickupRule(IPickup* pPickup) // FUNCTION: SHH 0x10588cc0
+{
+	for (int i = 0; i < dPickupRules.Length(); ++i)
+	{
+		for (TScriptDef* pScriptDef = pPickup->GetScriptDef(); pScriptDef; pScriptDef = pScriptDef->m_pScriptDefParent)
+		{
+			if (pScriptDef->GetTypeInfo() == dPickupRules[i].m_typeInfo)
+				return &dPickupRules[i];
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 
 
 
@@ -215,27 +215,27 @@ void TCharScript_LocalHealth::HPGroup::ResetToInitalState() // FUNCTION: SHH 0x1
 
 
 
+TCharScript_LocalHealth::TCharScript_LocalHealth(ICharacter* pRefChar, const TCharScript_LocalHealth& copy) : m_pEventHandler(0) // FUNCTION: SHH 0x10589360
+{
+
+	for (int i = 0; i < copy.m_dHPGroups.Length(); ++i)
+	{
+		HPGroup* pGroup = copy.m_dHPGroups[i];
 
 
+		DefineGroup(pGroup->m_GroupName, pGroup->m_InitHitPoints);
 
 
+		for (int j = 0; j < pGroup->m_dHPGroup.Length(); ++j)
+		{
+			if (pGroup->m_dHPGroup[j].GetCapsuleIndex() >= 0)
+			{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				m_pCurrentGroup->m_dHPGroup.Add(TCapsuleRef(pRefChar, pGroup->m_dHPGroup[j]));
+			}
+		}
+	}
+}
 
 TCharScript_LocalHealth::~TCharScript_LocalHealth() // FUNCTION: SHH 0x10589490
 {
@@ -245,46 +245,46 @@ TCharScript_LocalHealth::~TCharScript_LocalHealth() // FUNCTION: SHH 0x10589490
 }
 
 
+bool TCharScript_LocalHealth::AddToGroup(const TCapsuleRef& capsule, const TIDString& pGroupName) // FUNCTION: SHH 0x10589530
+{
+	HPGroup* pGroup = FindGroup(pGroupName);
+	if (pGroup)
+	{
+		pGroup->m_dHPGroup.Add(capsule);
+		return true;
+	}
+	else
+	{
+		Warning(WARNING_Programming, TString("Attempting to add to HitPoints Group( %s ) but the group does not exist", pGroupName.ToCharPtr()));
+		return false;
+	}
+}
+bool TCharScript_LocalHealth::SetGroupHitPoints(const TIDString& pGroupName, float newHitPoints) // FUNCTION: SHH 0x10589630
+{
+	HPGroup* pGroup = FindGroup(pGroupName);
+	if (pGroup)
+	{
+		pGroup->m_InitHitPoints = pGroup->m_HitPoints = newHitPoints;
+		return true;
+	}
+	else
+	{
+		Warning(WARNING_Programming, TString("Attempting to set the HitPoints for a HitPoint Group which does not exist.  GroupName=%s", pGroupName.ToCharPtr()));
+		return false;
+	}
+}
+bool TCharScript_LocalHealth::DefineGroup(const TIDString& pGroupName, float hitPoints) // FUNCTION: SHH 0x10589740
+{
 
 
+	HPGroup* newGroup = new HPGroup;
+	newGroup->m_GroupName = pGroupName;
 
+	newGroup->m_InitHitPoints = newGroup->m_HitPoints = hitPoints; newGroup->m_partState = hitPoints <= 0.0f ? HPGroup::PART_DESTROYED : HPGroup::PART_ACTIVE;
+	m_dHPGroups.Add(newGroup);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_pCurrentGroup = newGroup; return true;
+}
 float TCharScript_LocalHealth::GetHitPoints(const TIDString& pGroupName) // FUNCTION: SHH 0x10589830
 {
 	HPGroup* pGroup = FindGroup(pGroupName);
@@ -296,49 +296,49 @@ float TCharScript_LocalHealth::GetHitPoints(const TIDString& pGroupName) // FUNC
 
 
 
+bool TCharScript_LocalHealth::UpdateGroupHitPoints(const TIDString& pGroupName, float hpDelta) // FUNCTION: SHH 0x10589860
+{
+	HPGroup* pGroup = FindGroup(pGroupName);
+
+	if (pGroup)
+	{
+
+		pGroup->m_HitPoints += hpDelta;
+		static TIDString id = TIDStringLiteral("INTERNAL_MODIFICATION"); NotifyEventHandler(pGroup->m_GroupName, id);
+		return true;
+	}
+	else
+	{
+		Warning(WARNING_Scripting, TString("Attempting to modify a HitPoint Group that does not exist.  GroupName =%s", pGroupName.ToCharPtr()));
+		return false;
+	}
+}
+bool TCharScript_LocalHealth::UpdateHitPoints(const TIDString& BoneName, float HPDelta) // FUNCTION: SHH 0x105899d0
+{
+
+	for (int i = 0; i < m_dHPGroups.Length(); ++i)
+	{
+
+		for (int j = 0; j < m_dHPGroups[i]->m_dHPGroup.Length(); ++j)
+		{
+
+			TRegisterCapsule* pCapsule = m_dHPGroups[i]->m_dHPGroup[j].GetCapsule();
+			const scripting::TCollisionDef* pCollisionDef = pCapsule ? pCapsule->m_scriptDef : 0;
+			if (pCollisionDef && pCollisionDef->m_name == BoneName)
+			{
+
+				m_dHPGroups[i]->m_HitPoints += HPDelta;
 
 
+				NotifyEventHandler(m_dHPGroups[i]->m_GroupName, BoneName);
+				return true;
+			}
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 void TCharScript_LocalHealth::NotifyEventHandler(const TIDString& groupName, const TIDString& boneName) // FUNCTION: SHH 0x10589b20
@@ -381,32 +381,32 @@ bool TCharScript_LocalHealth::BlockPartDestruction(const TIDString& groupName) /
 	return false;
 }
 
+bool TCharScript_LocalHealth::UnblockPartDestruction(const TIDString& groupName) // FUNCTION: SHH 0x10589c10
+{
+	HPGroup* pGroup = FindGroup(groupName);
+	if (pGroup)
+	{
+		switch (pGroup->m_partState)
+		{
+		case HPGroup::PART_ACTIVE:
+			return true;
 
 
 
 
+		case HPGroup::PART_BLOCKED:
+			pGroup->m_partState = HPGroup::PART_ACTIVE;
+
+			if (pGroup->m_HitPoints <= 0.0f)
+			{ static TIDString id = TIDStringLiteral("INTERNAL_MODIFICATION"); NotifyEventHandler(groupName, id); }
 
 
+			return true;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 TCharScript_LocalHealth::HPGroup* TCharScript_LocalHealth::FindGroup(const TIDString& pGroupName) // FUNCTION: SHH 0x10589cf0
 {
@@ -443,78 +443,78 @@ bool TCharScript_LocalHealth::RemoveGroup(const TIDString& pGroupName) // FUNCTI
 
 
 
+TCharScript_Render::TBoneCreator::TBoneCreator() : m_bUseGinFile(false), m_boneId(-1), m_effectID(0), m_randomScale(0.0f), m_meshHandle(-1), m_chunkGravity(1.5f) // FUNCTION: SHH 0x10589df0
+{
+}
+
+
+
+TCharScript_Render::TCharScript_Render() : m_chunksAssignedName(NULL), m_pCurrent(NULL) // FUNCTION: SHH 0x10589e90
+{
+	m_dGroup.Reset();
+	m_dBoneCreator.Reset();
+}
+
+TCharScript_Render::TCharScript_Render(ICharacter* pCharRef, const TCharScript_Render& copy) // FUNCTION: SHH 0x10589f50
+{
+
+	SetChunksFilename(pCharRef, copy.m_chunksAssignedName);
+	for (int i = 0; i < copy.m_dGroup.Length(); ++i)
+	{
+		TGroup* pGroup = copy.m_dGroup[i];
+
+
+		DefMaterialGroup(pGroup->m_name);
+
+
+		for (int j = 0; j < pGroup->m_dMaterialName.Length(); ++j)
+			AddMaterialToGroup(pGroup->m_dMaterialName[j]);
+
+
+		for (int k = 0; k < pGroup->m_dBones.Length(); ++k)
+		{
+			if (pGroup->m_dBones[k].GetCapsuleIndex() >= 0)
+				AddBoneToGroup(TCapsuleRef(pCharRef, pGroup->m_dBones[k]));
+		}
+
+
+		int nBodyParts = pGroup->m_dBodyParts.Length();
+		m_dBoneCreator.SetAllocLength(m_dBoneCreator.Length() + nBodyParts);
+		for (int m = 0; m < nBodyParts; ++m)
+		{
+
+			int index = pGroup->m_dBodyParts[m];
+			const TBoneCreator& boneCreator = copy.m_dBoneCreator[index];
 
 
 
 
 
 
+			int newIndex = AddBodyPartName(pCharRef, boneCreator.m_nameOfMesh, boneCreator.m_nameOfBone, boneCreator.m_effectID, false);
+			AddBodyPartToGroup(newIndex);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			m_dBoneCreator[newIndex] = boneCreator;
+		}
+	}
+}
 TCharScript_Render::~TCharScript_Render() // FUNCTION: SHH 0x1058a200
 {
 	ClearAndDelete(m_dGroup);
 }
 
-
-
-
-
-
-
-
-
-
-
-
+void TCharScript_Render::DefMaterialGroup(const TIDString& pName) // FUNCTION: SHH 0x1058a270
+{
+	TGroup* pGroup = FindGroup(pName);
+	if (!pGroup)
+	{
+		pGroup = new TGroup;
+		pGroup->m_name = pName;
+		m_dGroup.Add(pGroup);
+	}
+	m_pCurrent = pGroup;
+}
 
 bool TCharScript_Render::AddMaterialToGroup(const char* pMaterial) // FUNCTION: SHH 0x1058a330
 {
@@ -540,42 +540,42 @@ bool TCharScript_Render::SetChunksFilename(ICharacter* pCharacter, const char* p
 
 
 
+int TCharScript_Render::AddBodyPartName(ICharacter* pCharacter, const TIDString& meshname, const TIDString& nameOfBone, int effectId, bool bPrecache) // FUNCTION: SHH 0x1058a3c0
+{
+
+	if (!StrLen(m_chunksFilename.GetFile(REMOVE_EXT)))
+	{
+		Warning(WARNING_Scripting, TString("No chunks file name specified (mesh name %s): Use the ScriptAPI call 'Mesh_BodyPartFile'", meshname));
+		return -1;
+	}
+
+	TBoneCreator aCreator;
+	aCreator.m_nameOfBone = nameOfBone;
+	aCreator.m_nameOfMesh = meshname;
+
+	aCreator.m_effectID = effectId;
+
+	pCharacter->GetBoneIndex(nameOfBone, aCreator.m_boneId);
+
+
+
+	TGMMeshSpec aMeshSpec;
+	aMeshSpec.m_file.SetPath(m_chunksFilename);
+	aMeshSpec.m_file.SetFile(m_chunksFilename);
 
 
 
 
 
 
+	aMeshSpec.m_baseMeshName = meshname;
 
+	if (bPrecache)
+		if ((aCreator.m_meshHandle = ChunkSystem::IChunkSystemManager::Instance()->CacheChunkMesh(0, aMeshSpec, -1, false)) == -1)
+			return -1;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return m_dBoneCreator.Add(aCreator);
+}
 
 
 bool TCharScript_Render::AddBodyPartToGroup(int index) // FUNCTION: SHH 0x1058a650
@@ -634,32 +634,32 @@ bool TCharScript_Render::DisableMaterialGroup(const TIDString& pGroupName, IChar
 	return SetMaterialGroupState(pGroupName, pCharacter, false);
 }
 
+bool TCharScript_Render::SetMaterialGroupState(const TIDString& pGroupName, ICharacter* pCharacter, bool bActive) // FUNCTION: SHH 0x1058ad80
+{
+	TGroup* pGroup = FindGroup(pGroupName);
+	if (!pGroup)
+		return false;
 
 
 
+	for (int i = 0; i < pGroup->m_dMaterialName.Length(); ++i)
+	{
+		if (!pCharacter->m_pMesh->m_pModel->SetMaterialVisibility(TIDString(pGroup->m_dMaterialName[i]), bActive))
+		{
+			Warning(WARNING_EnvironmentalArt, TString("Material '%s' not found in '%s'.", pGroup->m_dMaterialName[i], pCharacter->m_instanceName.ToCharPtr()));
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int j = 0; j < pGroup->m_dBones.Length(); ++j)
+	{
+		if (!bActive)
+			pCharacter->pCapsules->Cap_DisablePermanent(pGroup->m_dBones[j].GetCapsule());
+		else
+			pCharacter->pCapsules->Cap_EnablePermanent(pGroup->m_dBones[j].GetCapsule());
+	}
+	return true;
+}
 
 TCharScript_Render::TGroup* TCharScript_Render::FindGroup(const TIDString& pName) // FUNCTION: SHH 0x1058afb0
 {
@@ -710,16 +710,16 @@ bool TCharScriptData::IsActive() // FUNCTION: SHH 0x1058b110
 }
 
 
+void TCharScriptData::Activate() // FUNCTION: SHH 0x1058b120
+{
+	omniMatrix = *TGO::Interface_MasterCamera()->GetCachedCameraMatrix().Get_Matrix3();
 
+	Matrix3Inverse(&inverse_omniMatrix, &omniMatrix);
 
+	charMatrix = *reinterpret_cast<const TMatrix3*>(pMatrix);
 
-
-
-
-
-
-
-
+	Matrix3Inverse(&inverse_charMatrix, &charMatrix);
+}
 
 
 void TCharScriptData::Activation_Push(const char* pSource) // FUNCTION: SHH 0x1058b1a0
@@ -1036,7 +1036,7 @@ template void TArray<TCharScript_Render::TGroup*>::Erase(TCharScript_Render::TGr
 // FUNCTION: SHH 0x10590e00 ??_E?$TArray@UTBoneCreator@TCharScript_Render@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10590e40 ??_E?$TArray@PAUHPGroup@TCharScript_LocalHealth@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x105912e0 ??_E?$TArray@UTIKRule@@@@UAEPAXI@Z
-
+// FUNCTION: SHH 0x1058c580 ??0TGroup@TCharScript_Render@@QAE@XZ
 // FUNCTION: SHH 0x1058c4e0 ??4TBoneCreator@TCharScript_Render@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x1058c610 ??1TBoneCreator@TCharScript_Render@@QAE@XZ
 // FUNCTION: SHH 0x10590ec0 ??1TGroup@TCharScript_Render@@QAE@XZ

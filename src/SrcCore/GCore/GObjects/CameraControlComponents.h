@@ -269,7 +269,7 @@ struct TCameraControlBlender {
     void Tick(float elapsed); // cameracontrolcomponents.cpp:2167
     void Set(TInterpTime& time, ICameraControl* from, ICameraControl* to, TCamData& current); // cameracontrolcomponents.cpp:2180
     void GetData(TCamData& data); // cameracontrolcomponents.cpp:2197
-    bool StillTicking(); // cameracontrolcomponents.h:272
+    bool StillTicking() { return m_elapsed <= m_time.GetDuration(); } // cameracontrolcomponents.h:272
     bool m_bActive; /* +0x000 */
     bool m_bCacheActive; /* +0x001 */
     float m_elapsed; /* +0x004 */

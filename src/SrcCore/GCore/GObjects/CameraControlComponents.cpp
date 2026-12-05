@@ -72,7 +72,7 @@ const char* g_pOffsetType[3] = { "Object Relative", "World Relative", 0 };
 #include "IPoint.h"
 #include "StdMathInclude.h"
 #include "../../GScriptCore/ScriptAPIDefs.h"
-
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 
 
 
@@ -284,18 +284,18 @@ void TCamComPrimaryFocusList::GetDebugStrings(TArray<TColorString>& dStrings) //
 
 
 
+void TCamComPrimaryFocusList::RenderCameraDebug() // FUNCTION: SHH 0x104727c0
+{
 
+	TMatrix4 mat(true);
+	mat.rl = m_sphere.center;
+	TRnd3DPrim::Sphere(mat, m_sphere.radius, g_colorCyan, 8, 8, true, false, -1);
 
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0, numFocus = m_dFocusList.Length(); i < numFocus; i++) {
+		TPrimaryFocus& focus = m_dFocusList.At(i);
+		mat.rl = focus.m_focalPoint; TRnd3DPrim::Sphere(mat, focus.m_point.GetRadius(), g_colorYellow, 8, 8, true, false, -1);
+	}
+}
 
 
 
@@ -334,30 +334,30 @@ void TCamComPositioning::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH
 
 
 
+void TCamComPositioning::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10472c00
+{
 
 
+	if (formatter.XML_IsReading())
+	{
+		TString TypeString;
+		formatter.XML_Attr("Type", TypeString);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		for (int i = 0; g_pPresetDesc[i]; ++i)
+		{
+			if (!StrICmp(g_pPresetDesc[i], TypeString.GetBufPtr()))
+			{
+				m_type = i;
+				break;
+			}
+		}
+	}
+	else
+	{
+		TString TypeString(g_pPresetDesc[m_type]);
+		formatter.XML_Attr("Type", TypeString);
+	}
+}
 
 
 
@@ -717,14 +717,14 @@ void TCamComConstrainRotation::XML_Serialize(TXMLPropertyFormatter& formatter) /
 
 
 
+void TCamComConstrainRotation::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10474810
+{
 
+	dStrings.Add(TColorString(g_colorCyan, "    << CONSTRAIN ROTATION >>"));
+	TString TempString("      Helper:%s  MaxPitch:%.2f  MaxYaw:%.2f", m_helper ? *m_helper->GetDebugString() : "NULL", m_maxPitch, m_maxYaw);
+	dStrings.Add(TColorString(TempString));
 
-
-
-
-
-
-
+}
 
 
 
@@ -1131,19 +1131,19 @@ void TCamComCollideGeometry::XML_Serialize(TXMLPropertyFormatter& formatter) // 
 
 
 
+void TCamComCollideGeometry::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x104767f0
+{
+
+	dStrings.Add(TColorString(g_colorCyan, "    << COLLIDE GEOMETRY >>"));
+	TString TempString("      TraceRadius:%.2f", m_traceRadius);
+	dStrings.Add(TColorString(TempString));
 
 
+	if (m_IsColliding) dStrings.Add(TColorString(g_colorCyan, TString("      Is Colliding: YES (t=%.3f)", m_t0to1)));
+	else
+		dStrings.Add(TColorString(g_colorCyan, TString("      Is Colliding: NO", m_t0to1)));
 
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1713,33 +1713,33 @@ void TObjectPoint::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104
 
 
 
+void TObjectPoint::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10478f20
+{
+	formatter.XML_Attr("UsePlayer", m_bUsePlayer);
+	formatter.XML_Element("Offset", m_offset.m_v);
+
+	if (formatter.XML_IsReading())
+	{
+		TString OffsetType;
+		formatter.XML_Attr("OffsetType", OffsetType);
+
+		for (int i = 0; g_pOffsetType[i]; ++i)
+		{
+			if (!StrICmp(g_pOffsetType[i], OffsetType.GetBufPtr()))
+			{
+				m_objectOrWorldRelative = i;
+				break;
+			}
+		}
+	}
+	else
+	{
+		TString OffsetType(g_pOffsetType[m_objectOrWorldRelative]);
+		formatter.XML_Attr("OffsetType", OffsetType);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1831,15 +1831,15 @@ void TObjectPoint::InitObjects() // FUNCTION: SHH 0x10479110
 
 
 
+TString TObjectPoint::GetDebugString() // FUNCTION: SHH 0x10479410
+{
 
 
 
 
+	return TString("Obj:'%s' Type:'%s' Off:%s", m_bUsePlayer ? "PLAYER" : (m_pObject ? *m_pObject->m_instanceName.ToString() : "NULL"), g_pOffsetType[m_objectOrWorldRelative], *m_offset.GetDebugString());
 
-
-
-
-
+}
 
 
 
@@ -1929,8 +1929,8 @@ TString TPrimaryFocus::GetDebugString() // FUNCTION: SHH 0x10479910
 
 // GLOBAL: SHH 0x118e4ae0
 const char* g_pDescBounds[6] = { "Point", "Cylinder", "Sphere", "Box", "Plane", 0 };
-
-
+// GLOBAL: SHH 0x118e4af8
+const char* g_pDescBlendDir[4] = { "In", "Out", "In and Out", 0 };
 
 
 
@@ -2011,25 +2011,25 @@ void THelperBound::Init(IObject* pOwner) // FUNCTION: SHH 0x10479a50
 
 
 
+bool THelperBound::ContainsPoint(const TVector& v) const // STUB: SHH 0x1047a1c0 // Open: retail rounds both sides of the cylinder radius test to float before comparing; ours compares in double.
+{
+	switch (m_type)
+	{
+	case HB_CYLINDER:
+		return v.y >= 0.0f && v.y <= m_height && m_radius * m_radius >= v.z * v.z + v.x * v.x;
+	case HB_SPHERE:
+		return v.LengthSquared() <= m_radius * m_radius;
+	case HB_BOX:
+		{
+			float halfLength = m_length * 0.5f;
+			float halfWidth = m_width * 0.5f;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			return v.y >= 0.0f && v.y <= m_height && -halfLength <= v.x && v.x <= halfLength && -halfWidth <= v.z && v.z <= halfWidth;
+		}
+	}
+	return false;
+}
 
 
 
@@ -2258,15 +2258,15 @@ inline TCameraControlBlenderData::TCameraControlBlenderData() // FUNCTION: SHH 0
 
 
 
+TString TCameraControlBlenderData::GetDebugString() // FUNCTION: SHH 0x1047b520
+{
 
 
 
 
+	return TString("Dir:'%s'  Specific:'%s'  Dur:%.2f  Type:'%s'", g_pDescBlendDir[m_dir], m_specificCamera ? m_specificCamera->GetName() : "NULL", m_interpTime.GetDuration(), g_pInterpModes[m_interpTime.GetType()]);
 
-
-
-
-
+}
 
 
 
@@ -2373,43 +2373,43 @@ void TFullscreenEffectData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: 
 
 
 
+void TFullscreenEffectData::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1047b900
+{
+	if (formatter.XML_IsReading())
+	{
+		TString EffectTypeString;
+		formatter.XML_Attr("Type", EffectTypeString);
 
+		for (int i = 0; g_pDescFullscreenEffectType[i]; ++i)
+		{
+			if (!StrICmp(EffectTypeString.GetBufPtr(), g_pDescFullscreenEffectType[i]))
+				reinterpret_cast<unsigned int&>(m_type) = i;
+		}
+	}
+	else
+	{
+		TString EffectTypeString(g_pDescFullscreenEffectType[m_type]);
+		formatter.XML_Attr("Type", EffectTypeString);
+	}
 
+	if (formatter.XML_IsReading())
+	{
+		TString WipeDirectionString;
+		formatter.XML_Attr("WipeDirection", WipeDirectionString);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		for (int i = 0; g_pDescWipeDirection[i]; ++i)
+		{
+			if (!StrICmp(WipeDirectionString.GetBufPtr(), g_pDescWipeDirection[i]))
+				reinterpret_cast<unsigned int&>(m_dir) = i;
+		}
+	}
+	else
+	{
+		TString WipeDirectionString(g_pDescWipeDirection[m_dir]);
+		formatter.XML_Attr("WipeDirection", WipeDirectionString);
+	}
+	formatter.XML_Attr("EffectName", m_EffectName);
+}
 
 
 
@@ -2529,23 +2529,23 @@ void TCameraControlComponentController::SetData(unsigned int Trait, TCameraContr
 
 
 
+bool TCameraUtility::InterpolateCameraMatrix(float t, const TMatrix4& From, TMatrix4& To) // FUNCTION: SHH 0x1047bd70
+{
+
+	TVector pos = From.rl * (1.0f - t) + To.rl * t;
+
+	TQuat q1 = MQuatFromMatrix(From);
+	TQuat q2 = MQuatFromMatrix(To);
+	TQuat q3 = MQuatSlerp(q1, q2, t, true);
+	To = MMatrixFromQuat(q3);
+	To.rl = pos;
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	bool bSettled = (To.rl - From.rl).LengthSquared() < 0.0004f && MAbs(q1.x - q2.x) < 0.01f && MAbs(q1.y - q2.y) < 0.01f && MAbs(q1.z - q2.z) < 0.01f && MAbs(q1.w - q2.w) < 0.01f;
+	return bSettled;
+}
 
 
 
@@ -2857,7 +2857,7 @@ template TProperty* TProperty_GroupList<TPrimaryFocus>::NewProperty()const ;
 template void* TProperty_GroupList<TPrimaryFocus>::GetPropertyDataPtrForItem(void* const, short)const ;
 // FUNCTION: SHH 0x104854f0 ?GetValue@?$TProperty_GroupList@UTPrimaryFocus@@@@UBEPAUTPrimaryFocus@@QAXF@Z
 template TPrimaryFocus* TProperty_GroupList<TPrimaryFocus>::GetValue(void* const, short)const ;
-// STUB: SHH 0x10482860 ??$XML_Element@UTInterpTime@@@TXMLPropertyFormatter@@QAEXPBDAAUTInterpTime@@00@Z
+// FUNCTION: SHH 0x10482860 ??$XML_Element@UTInterpTime@@@TXMLPropertyFormatter@@QAEXPBDAAUTInterpTime@@00@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_Element<TInterpTime>(char const*, TInterpTime&, char const*, char const*);
 // FUNCTION: SHH 0x104829a0 ??$XML_Element@UTFullscreenEffectData@@@TXMLPropertyFormatter@@QAEXPBDAAUTFullscreenEffectData@@00@Z

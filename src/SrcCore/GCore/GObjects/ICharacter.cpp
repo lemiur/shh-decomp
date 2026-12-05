@@ -55,8 +55,8 @@ ICharacterParams ICharacter::m_characterParams;
 #include "IPickup.h"
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
 #include "../../GHavokPhysics/HavokCharacterPhysics.h"
-
-
+#include "../SequenceUsageTracker.h"
+#include "TCinematics.h"
 
 
 
@@ -203,7 +203,7 @@ TCharacterLoadInfo::~TCharacterLoadInfo() // FUNCTION: SHH 0x10512280
 {
 }
 
-void TCharacterLoadInfo::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10512300 // The XML child-value helpers still need their inline definitions.
+void TCharacterLoadInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10512300
 {
 	f.XML_ChildValue("FootstepRuleFile", m_customFootstepRuleFile);
 	f.XML_ChildValueList("EventFile", m_eventFiles);
@@ -700,31 +700,31 @@ void ICharacterVariationManager::SlayEd_SetVariation(ICharacter* pChar, TInstRen
 
 
 
+bool ICharacterVariationManager::InitCharacterVariation(ICharacter* pChar) // FUNCTION: SHH 0x10513bc0
+{
+	if (!m_bInited)
+		if (!InitXML())
+			return false;
 
+	TIDString name = TIDStringLiteral(pChar->pBaseInformation->m_ScriptName);
+	return m_XML.InitCharacterVariation(pChar, name);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool ICharacterVariationManager::TXML::InitCharacterVariation(ICharacter* pChar, TIDString name) // FUNCTION: SHH 0x10513c70
+{
+	for (unsigned int i = 0, nCharacters = m_dCharacter.Length(); i < nCharacters; i++)
+	{
+		ICharacterVariationManager::TXML::TCharacter& character = m_dCharacter[i];
+		if (name == character.m_idsCharacterName)
+		{
+			if (!character.m_meshNames.Contains(pChar->m_pMesh->GetNameID()))
+				character.CreateLodNames(pChar);
+			character.InitCharacterVariation(pChar);
+			return true;
+		}
+	}
+	return false;
+}
 
 void ICharacterVariationManager::TXML::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10513dd0
 {
@@ -733,23 +733,23 @@ void ICharacterVariationManager::TXML::XML_Serialize(TXMLPropertyFormatter& f) /
 	f.XML_Element("IKTuningParameters", m_IK_TuningParams, 0, "id");
 }
 
+bool ICharacterVariationManager::TXML::TCharacter::InitCharacterVariation(ICharacter* pChar) // FUNCTION: SHH 0x10513e50
+{
 
 
+	pChar->m_pCharacterVarition = this;
 
+	m_sharedVariation.InitCharacterVariation(pChar);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0, nVariations = m_dVariation.Length(); i < nVariations; i++) {
+		ICharacterVariationManager::TXML::TCharacter::TVariation& variation = m_dVariation[i];
+		if (pChar->m_idsVariationName == variation.m_idsVariationName) {
+			variation.InitCharacterVariation(pChar);
+			return true;
+		}
+	}
+	return false;
+}
 
 void ICharacterVariationManager::TXML::TCharacter::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10513ef0
 {
@@ -803,198 +803,31 @@ void ICharacterVariationManager::TXML::TCharacter::XML_Serialize(TXMLPropertyFor
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x105153b0 // The XML child-value list helper still needs its inline definition.
+bool ICharacterVariationManager::PartExists(ICharacter* pChar, TIDString idsMeshPartName) // FUNCTION: SHH 0x105145a0
 {
-	f.XML_ChildValueList("TurnPartOn", m_dTurnPartOn);
+	if (!pChar->m_pCharacterVarition)
+		return false;
+
+	for (unsigned int i = 0, count = pChar->m_pCharacterVarition->m_dCharacterParts.Length(); i < count; i++)
+	{
+		ICharacterVariationManager::TXML::TCharacter::TLod& lod = pChar->m_pCharacterVarition->m_dCharacterParts[i];
+		if (lod.m_idsMeshPartName == idsMeshPartName)
+			return true;
+	}
+
+	return false;
+}
+
+void ICharacterVariationManager::GetPartList(ICharacter* pChar, TArray<TIDString>& dPartList) // FUNCTION: SHH 0x10514700
+{
+	if (!pChar->m_pCharacterVarition)
+		return;
+
+	for (unsigned int i = 0, count = pChar->m_pCharacterVarition->m_dCharacterParts.Length(); i < count; i++)
+	{
+		ICharacterVariationManager::TXML::TCharacter::TLod& lod = pChar->m_pCharacterVarition->m_dCharacterParts[i];
+		dPartList.Add(lod.m_idsMeshPartName);
+	}
 }
 
 
@@ -1015,7 +848,174 @@ void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn
 
 
 
-void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x105154d0 // The XML child-value list helper still needs its inline definition.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ICharacterVariationManager::TXML::TCharacter::TVariation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105151f0
+{
+	f.XML_Attr("Name", m_idsVariationName);
+	f.XML_ChildValueList("TurnPartOn", m_dTurnPartOn);
+	f.XML_ChildValueList("TurnPartOff", m_dTurnPartOff);
+	f.XML_ChildValueList("RandomPartOnOff", m_dRandomPartOnOff);
+	f.XML_ElementList("RandomPickPartOff", m_dRandomPickPartOff, INT_MAX);
+	f.XML_ElementList("RandomPickPartOn", m_dRandomPickPartOn, INT_MAX);
+	f.XML_ElementList("IfPartOff", m_dIfPartOff, INT_MAX);
+	f.XML_ElementList("IfPartOn", m_dIfPartOn, INT_MAX);
+}
+
+bool ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn::InitCharacterVariation(ICharacter* pChar) // FUNCTION: SHH 0x105152c0
+{
+	if (m_dTurnPartOn.IsEmpty())
+		return true;
+
+	int pick = TGO::RandInt(m_dTurnPartOn.Length());
+
+	ICharacterVariationManager* pManager = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton());
+
+	for (unsigned int i = 0, nParts = m_dTurnPartOn.Length(); i < nParts; i++)
+	{
+		if (pick == i)
+			pManager->TurnPartOn(pChar, m_dTurnPartOn[i]);
+		else
+			pManager->TurnPartOff(pChar, m_dTurnPartOn[i]);
+	}
+	return true;
+}
+
+void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105153b0
+{
+	f.XML_ChildValueList("TurnPartOn", m_dTurnPartOn);
+}
+bool ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff::InitCharacterVariation(ICharacter* pChar) // FUNCTION: SHH 0x105153e0
+{
+	if (m_dTurnPartOff.IsEmpty())
+		return true;
+
+	int pick = TGO::RandInt(m_dTurnPartOff.Length());
+
+	ICharacterVariationManager* pManager = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton());
+
+	for (unsigned int i = 0, nParts = m_dTurnPartOff.Length(); i < nParts; i++)
+	{
+		if (pick == i)
+			pManager->TurnPartOff(pChar, m_dTurnPartOff[i]);
+		else
+			pManager->TurnPartOn(pChar, m_dTurnPartOff[i]);
+	}
+	return true;
+}
+
+void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105154d0
 {
 	f.XML_ChildValueList("TurnPartOff", m_dTurnPartOff);
 }
@@ -1065,6 +1065,17 @@ void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOf
 
 
 
+void ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10515830
+{
+	f.XML_Attr("Name", m_name);
+	f.XML_ChildValueList("TurnPartOn", m_dTurnPartOn);
+	f.XML_ChildValueList("TurnPartOff", m_dTurnPartOff);
+	f.XML_ChildValueList("RandomPartOnOff", m_dRandomPartOnOff);
+	f.XML_ElementList("RandomPickPartOff", m_dRandomPickPartOff, INT_MAX);
+	f.XML_ElementList("RandomPickPartOn", m_dRandomPickPartOn, INT_MAX);
+	f.XML_ElementList("IfPartOff", m_dIfPartOff, INT_MAX);
+	f.XML_ElementList("IfPartOn", m_dIfPartOn, INT_MAX);
+}
 
 
 
@@ -1108,6 +1119,17 @@ void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOf
 
 
 
+void ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10515c00
+{
+	f.XML_Attr("Name", m_name);
+	f.XML_ChildValueList("TurnPartOn", m_dTurnPartOn);
+	f.XML_ChildValueList("TurnPartOff", m_dTurnPartOff);
+	f.XML_ChildValueList("RandomPartOnOff", m_dRandomPartOnOff);
+	f.XML_ElementList("RandomPickPartOff", m_dRandomPickPartOff, INT_MAX);
+	f.XML_ElementList("RandomPickPartOn", m_dRandomPickPartOn, INT_MAX);
+	f.XML_ElementList("IfPartOff", m_dIfPartOff, INT_MAX);
+	f.XML_ElementList("IfPartOn", m_dIfPartOn, INT_MAX);
+}
 
 
 
@@ -1180,47 +1202,25 @@ void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOf
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacterVariationManager::TXML::TIKTuningParameters::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10516310
+{
+	f.XML_Attr("toeBoneScalar", m_toeBoneScalar);
+	f.XML_Attr("invertKneeRtVector", m_KneeTmInvertRtVec);
+	f.XML_Attr("minAnkleHeightMS", m_minAnkleHeightMS);
+	f.XML_Attr("maxAnkleHeightMS", m_maxAnkleHeightMS);
+	f.XML_Attr("footPlantedAnkleHeightMS", m_footPlantedAnkleHeightMS);
+	f.XML_Attr("footRaisedAnkleHeightMS", m_footRaisedAnkleHeightMS);
+	f.XML_Attr("MinKneeAngle", m_MinKneeAngle);
+	f.XML_Attr("MaxKneeAngle", m_MaxKneeAngle);
+	f.XML_Attr("raycastDistanceUp", m_raycastDistanceUp);
+	f.XML_Attr("raycastDistanceDown", m_raycastDistanceDown);
+	f.XML_Attr("groundDescendingGain", m_groundDescendingGain);
+	f.XML_Attr("groundAscendingGain", m_groundAscendingGain);
+	f.XML_Attr("footPlantedGain", m_footPlantedGain);
+	f.XML_Attr("footRaisedGain", m_footRaisedGain);
+	f.XML_Attr("onOffGain", m_onOffGain);
+	f.XML_Attr("footPlacementOn", m_footPlacementOn);
+}
 
 
 
@@ -2219,12 +2219,12 @@ void ICharacter::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1051b860
 
 
 
-
-
-
-
-
-
+TRegisterCapsule* ICharacter::QueryCapsule(int index) // FUNCTION: SHH 0x1051b9d0
+{
+	ASSERT(pCapsules);
+	ASSERTMSG(index >= 0 && index < pCapsules->m_dList.Length(), TErrorString("Your capsule index is out of bounds!"));
+	return &pCapsules->m_dList[index];
+}
 
 TRegisterCapsule* ICharacter::QueryCapsule(const physics::TCollisionRep* rep) // FUNCTION: SHH 0x1051bae0
 {
@@ -3142,23 +3142,23 @@ void ICharacter::DumpCapsules() // FUNCTION: SHH 0x1051f860
 	pCapsules = 0;
 }
 
+void ICharacter::ToggleInputStreamId() // FUNCTION: SHH 0x1051f8a0
+{
+	if (QueryInputStreamId() >= 4)
+	{
+		if (TGO::GetPrimaryCharacter() == this && IStandard->base.pIF->pStaticParams->debugInputStream1 >= 0)
+			SetInputStreamId(IStandard->base.pIF->pStaticParams->debugInputStream1);
+		else if (IStandard->base.pIF->pStaticParams->debugInputStream2 >= 0)
+			SetInputStreamId(IStandard->base.pIF->pStaticParams->debugInputStream2);
+		else if (IStandard->base.pIF->pStaticParams->debugInputStream1 >= 0)
+			SetInputStreamId(IStandard->base.pIF->pStaticParams->debugInputStream1);
+		else
+			SetInputStreamId(0);
+	}
+	else
+		SetInputStreamId(4);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -3357,29 +3357,29 @@ void ICharacter::SetInputStreamId(int id) // FUNCTION: SHH 0x10520070
 
 
 
+void ICharacter::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION: SHH 0x10520440
+{
+	IObject::GatherSequences(pSequences);
+
+	if (m_initialAnimationDesc.Length())
+	{
+		TString sequence;
+		if (GetSequenceByDescription(sequence, m_initialAnimationDesc))
+		{
+			pSequences->Mesh_Begin(this);
+			pSequences->Mesh_InsertSequence(sequence.GetBufPtr());
+			pSequences->Mesh_End();
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pSequences->Mesh_Begin(this);
+	if (m_pCinematics)
+		m_pCinematics->GatherSequences(pSequences);
+	if (!m_excludeCombatAnims)
+		pSequences->Mesh_RequireCombatAnims();
+	pSequences->Mesh_End();
+}
 
 void ICharacter::OfferCounterToTarget(const char* key, bool activate, float chanceToCounterOverride, bool failBlockOnCounterRollFail) // FUNCTION: SHH 0x10520530
 {
@@ -5030,14 +5030,14 @@ void ICharacter::StopRumble(const char* pName) // FUNCTION: SHH 0x10527410
 	static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->StopRumble(inputId, pName);
 }
 
+bool ICharacter::GetInfo(const scripting::TSequence* pSequence, TAttackInfo& info) // FUNCTION: SHH 0x10527450
+{
+	if (!pSequence)
+		return false;
 
-
-
-
-
-
-
-
+	scripting::TScrSequenceInstanceData* pData = m_script->GetSequenceData(pSequence->GetSeqIndex());
+	return GetInfoByTable(pSequence, info, m_script->m_attackTable[pData->tableIndex]);
+}
 
 void ICharacter::Stun_Change(float amount) // FUNCTION: SHH 0x105274e0
 {
@@ -5052,16 +5052,16 @@ void ICharacter::Stun_Change(float amount) // FUNCTION: SHH 0x105274e0
 	}
 }
 
+bool ICharacter::GetInfoByTable(const scripting::TSequence* pSequence, TAttackInfo& info, TAttackTable* pTable) // FUNCTION: SHH 0x10527570
+{
+	if (!pTable)
+		return false;
 
-
-
-
-
-
-
-
-
-
+	scripting::TScrSequenceInstanceData* pData = m_script->GetSequenceData(pSequence->GetSeqIndex());
+	if (pData->attackTableEntry == -1)
+		return false;
+	return pTable->Get(info, pData->attackTableEntry);
+}
 
 
 
@@ -5141,27 +5141,27 @@ void ICharacter::Immunity_Clear(unsigned int options) // FUNCTION: SHH 0x105276e
 
 
 
+void ICharacter::Immunity_Add(const TImmunityEntry& immunity) // FUNCTION: SHH 0x105278f0
+{
 
+	for (int i = 0; i < m_dImmunity.Length(); ++i)
+	{
+		TImmunityEntry& entry = m_dImmunity[i];
 
+		if (m_dImmunity[i].m_immunityLevel == immunity.m_immunityLevel &&
+			m_dImmunity[i].m_immunityRankFlags == immunity.m_immunityRankFlags &&
+			m_dImmunity[i].m_immunityOptions == immunity.m_immunityOptions)
+		{
+			m_dImmunity[i].m_immunityDamagePercent = immunity.m_immunityDamagePercent;
+			m_dImmunity[i].m_immunityMomentumPercent = immunity.m_immunityMomentumPercent;
+			m_dImmunity[i].m_pScript = immunity.m_pScript;
+			m_dImmunity[i].m_bPlayReactions = immunity.m_bPlayReactions;
+			return;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_dImmunity.Add(immunity);
+}
 
 bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION: SHH 0x10527a40
 {
@@ -7579,16 +7579,16 @@ void ICharacter::Cinematic_Play(short idxBoneAnim) // FUNCTION: SHH 0x105301c0
 	pState->PushRunMode(3);
 	m_applyGravity = false;
 }
+void ICharacter::Cinematic_Stop() // FUNCTION: SHH 0x10530250
+{
+	pState->m_idxCinematic = -1;
+	pState->PopRunMode();
+	m_applyGravity = true;
 
-
-
-
-
-
-
-
-
-
+	if (IStandard->base.pIF->pStaticParams->dumpData)
+		if (WaitingForDeletion())
+			DumpData();
+}
 
 
 
@@ -8942,13 +8942,13 @@ template void TDataCache<TCharacterBoneInfo>::OnMapUnload();
 template void THashString<TCharacterLoadInfo const*, 37>::OnMapUnload();
 // FUNCTION: SHH 0x1053c7a0 ?Find@?$THashString@PBUTCharacterLoadInfo@@$0CF@@@QBE_NAAPBUTCharacterLoadInfo@@PBD@Z
 template bool THashString<TCharacterLoadInfo const*, 37>::Find(TCharacterLoadInfo const*&, const char*) const;
-// STUB: SHH 0x1053c860 ?Insert@?$THashString@PBUTCharacterLoadInfo@@$0CF@@@QAEXPBDPBUTCharacterLoadInfo@@@Z // The shared THashString insertion emits a different node and key copy sequence.
+// FUNCTION: SHH 0x1053c860 ?Insert@?$THashString@PBUTCharacterLoadInfo@@$0CF@@@QAEXPBDPBUTCharacterLoadInfo@@@Z
 template void THashString<TCharacterLoadInfo const*, 37>::Insert(const char*, TCharacterLoadInfo const*);
 // FUNCTION: SHH 0x1053ca20 ?OnMapUnload@?$THashString@PBUTCharacterBoneInfo@@$0CF@@@QAEXXZ
 template void THashString<TCharacterBoneInfo const*, 37>::OnMapUnload();
 // FUNCTION: SHH 0x1053cb70 ?Find@?$THashString@PBUTCharacterBoneInfo@@$0CF@@@QBE_NAAPBUTCharacterBoneInfo@@PBD@Z
 template bool THashString<TCharacterBoneInfo const*, 37>::Find(TCharacterBoneInfo const*&, const char*) const;
-// STUB: SHH 0x1053cc30 ?Insert@?$THashString@PBUTCharacterBoneInfo@@$0CF@@@QAEXPBDPBUTCharacterBoneInfo@@@Z // The shared THashString insertion emits a different node and key copy sequence.
+// FUNCTION: SHH 0x1053cc30 ?Insert@?$THashString@PBUTCharacterBoneInfo@@$0CF@@@QAEXPBDPBUTCharacterBoneInfo@@@Z
 template void THashString<TCharacterBoneInfo const*, 37>::Insert(const char*, TCharacterBoneInfo const*);
 // STUB: SHH 0x1053cf90 ?Allocate@?$THashAllocator@PBUTCharacterLoadInfo@@@@QAEPAU?$THashNode@PBUTCharacterLoadInfo@@@@XZ // The shared THashAllocator allocation path differs from the retail instance.
 template THashNode<TCharacterLoadInfo const*>* THashAllocator<TCharacterLoadInfo const*>::Allocate();
@@ -8964,7 +8964,7 @@ template void TXMLPropertyFormatter::XML_Element(const char*, ICharacterVariatio
 template void TXMLPropertyFormatter::XML_Element(const char*, ICharacterVariationManager::TXML::TCharacter::TVariation&, const char*, const char*);
 // FUNCTION: SHH 0x10542200 ??$XML_ElementList@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>&, int);
-// STUB: SHH 0x10542400 ??$XML_ElementList@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@H@Z // The shared XML formatter dispatcher differs from retail.
+// FUNCTION: SHH 0x10542400 ??$XML_ElementList@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TIKTuningParameters>&, int);
 // FUNCTION: SHH 0x10542600 ??$XML_ElementList@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>&, int);
@@ -8977,7 +8977,7 @@ template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharac
 // FUNCTION: SHH 0x10548c80 ??$Prop_AddGrpList__@UTCharacterModification@IModifyCharacter@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCharacterModification@IModifyCharacter@@@@FG0H@Z
 // FUNCTION: SHH 0x1055c580 ??0?$TDataCache@UTCharacterLoadInfo@@@@QAE@XZ
 // FUNCTION: SHH 0x1055c930 ??0?$TDataCache@UTCharacterBoneInfo@@@@QAE@XZ
-// STUB: SHH 0x1053d280 ??$XML_ChildValue@UTString@@@TXMLPropertyFormatter@@QAEXPBDAAUTString@@@Z
+// FUNCTION: SHH 0x1053d280 ??$XML_ChildValue@UTString@@@TXMLPropertyFormatter@@QAEXPBDAAUTString@@@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ChildValue<TString>(char const*, TString&);
 // STUB: SHH 0x10541990 ??$XML_SerializeBinary@UTXML@ICharacterVariationManager@@@TXMLDataLoader@@SA_NAAUTXML@ICharacterVariationManager@@ABUTFileName@@@Z
