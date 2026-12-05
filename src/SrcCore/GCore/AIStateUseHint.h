@@ -22,7 +22,7 @@ struct TAIStateUseHint : public TAIStateBase
 	virtual void OnMapUnload(); // aistateusehint.cpp:815
 	virtual TAIStateBase* Clone(); // aistateusehint.cpp:224
 	void SetHint(IAIHint* pHint); // aistateusehint.cpp:303
-	IAIHint* GetHint();
+	IAIHint* GetHint() { return m_pUseHint.GetPtr(); }
 	void SetUseHintBegun(); // aistateusehint.cpp:445
 	void SetUseHintComplete(); // aistateusehint.cpp:426
 	bool IsCommitted(); // aistateusehint.cpp:330

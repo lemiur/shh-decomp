@@ -10,8 +10,8 @@
 static int s_defaultRenderList;
 static bool s_bIgnoreZBuffer;
 #define Int(value) static_cast<int>(value)
-
-
+#include "../Geometry/RndIMM.h"
+struct TRndRectanglePrim { TVector2 pos[4]; TVector2 uv[4]; };
 
 
 
@@ -187,26 +187,26 @@ void TRnd2DPrim::Rectangle(const TRectangle& rect, bool bFill, TColor, bool, flo
 }
 
 
-void TRnd2DPrim::RectangleTextured(const TRndRectanglePrim& aVertexInfo, const TColor& color, int renderList, float depth) // STUB: SHH 0x10fd3d60 // The textured-quad batch and render-state setup remain incomplete.
+void TRnd2DPrim::RectangleTextured(const TRndRectanglePrim& aVertexInfo, const TColor& color, int renderList, float depth) // FUNCTION: SHH 0x10fd3d60
 {
-	// The textured-quad batch and render-state setup need recovery.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned int stripOrder[4] = { 0, 3, 1, 2 };
+	if (renderList == -1)
+		renderList = s_defaultRenderList;
+	TRndImmStreamAPI* pVtx = TRndImm::Begin(renderList, 1, 4, RND2DCOORD_VIRTUAL, 3);
+	if (pVtx)
+	{
+		for (unsigned int i = 0; i < 4; ++i)
+		{
+			pVtx->SetPosition(aVertexInfo.pos[stripOrder[i]].x, aVertexInfo.pos[stripOrder[i]].y, depth);
+			pVtx->SetColor(color);
+			pVtx->SetUV(aVertexInfo.uv[stripOrder[i]].x, aVertexInfo.uv[stripOrder[i]].y);
+			pVtx->Next();
+		}
+		TRndImm::End();
+	}
 }
+
+
 
 
 void TRnd2DPrim::GetSafeRect(TRectangle& safeRect, bool isText) // FUNCTION: SHH 0x10fd3e50

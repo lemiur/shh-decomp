@@ -741,31 +741,31 @@ void TRnd3DPrim::Line(const TVector& p1, const TVector& p2, float thickness, con
 }
 
 
-void TRnd3DPrim::RealLine(const TMatrix4& matrix, const TVector& p1, const TVector& p2, const TRGBA& color, bool ignoreZbuffer, int renderList) // STUB: SHH 0x10fd8e50 // The material and two-vertex submission are recovered, but inline helper and temporary generation still differs.
+void TRnd3DPrim::RealLine(const TMatrix4& matrix, const TVector& p1, const TVector& p2, const TRGBA& color, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd8e50
 {
 
 	enum { IgnoreDepthTest = 1, DisableDepthWrite = 2, LineList = 2, PositionAndColor = 1 };
-	unsigned int materialType = 0;
+	unsigned int nMaterialType = 0;
 	if (ignoreZbuffer || s_bIgnoreZBuffer)
 	{
-		materialType |= IgnoreDepthTest | DisableDepthWrite;
+		nMaterialType |= IgnoreDepthTest | DisableDepthWrite;
 	}
-	TRndImm::SetMaterial(TResource<TRndTexture>::Null, materialType,
+	TRndImm::SetMaterial(TResource<TRndTexture>::Null, nMaterialType,
 		color.a >= 1.0 ? RND_FINALBLEND_REPLACE : RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
 	if (renderList == -1)
 	{
 		renderList = s_defaultRenderList;
 	}
-	TRndImmStreamAPI* pStream = TRndImm::Begin(renderList, LineList, 2, RND3DCOORD, PositionAndColor);
-	if (pStream)
+	TRndImmStreamAPI* pVtx = TRndImm::Begin(renderList, LineList, 2, RND3DCOORD, PositionAndColor);
+	if (pVtx)
 	{
 		TRndImm::SetWorldMtx(&matrix);
-		pStream->SetPosition(p1);
-		pStream->SetColor(color);
-		pStream->Next();
-		pStream->SetPosition(p2);
-		pStream->SetColor(color);
-		pStream->Next();
+		pVtx->SetPosition(p1);
+		pVtx->SetColor(color);
+		pVtx->Next();
+		pVtx->SetPosition(p2);
+		pVtx->SetColor(color);
+		pVtx->Next();
 		TRndImm::End();
 	}
 

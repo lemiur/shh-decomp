@@ -11,6 +11,7 @@
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 #include "ICameraControl.h"
+#include "ICinematicsManager.h"
 
 
 
@@ -412,6 +413,60 @@ TCineList::iterator TCineList::GetLastEventOfType(float fTime, int nType) // FUN
 
 
 
+bool TCineInstantEventList::Elapse(TCineElapse& aCineElapse) // FUNCTION: SHH 0x107a3790
+{
+	bool bReturn = false;
+	if (aCineElapse.m_aElapseZone.m_fBeginTime <= aCineElapse.m_aElapseZone.m_fEndTime)
+	{
+		if (aCineElapse.m_aElapseZone.m_fBeginTime <= GetLastEventTime())
+		{
+			for (iterator iEvent = Begin(); iEvent != End(); ++iEvent)
+			{
+				float fBeginTime = (*iEvent)->GetBeginTime();
+				float fEndTime = (*iEvent)->GetEndTime();
+				if (IStandard->base.pIF->pStaticParams)
+					fEndTime = fBeginTime;
+				if (aCineElapse.m_aElapseZone.m_fBeginTime <= fEndTime &&
+					(aCineElapse.m_aElapseZone.m_fEndTime > fBeginTime ||
+					(aCineElapse.m_aElapseZone.m_fEndTime == fBeginTime && aCineElapse.m_aElapseZone.m_fEndTime >= GetLastEventTime())))
+				{
+					if (!aCineElapse.m_bJog || (*iEvent)->IsJoggable())
+					{
+						static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->_LogEvent(*iEvent, &aCineElapse);
+						if ((*iEvent)->DoEvent(aCineElapse.m_pEventData->m_pObject, aCineElapse.m_aElapseZone.m_fBeginTime, aCineElapse.m_aElapseZone.m_fEndTime))
+							bReturn = true;
+					}
+				}
+			}
+		}
+	}
+	else
+	{
+		if (aCineElapse.m_aElapseZone.m_fBeginTime >= GetFirstEventTime())
+		{
+			for (iterator iEvent = Begin(); iEvent != End(); ++iEvent)
+			{
+				float fBeginTime = (*iEvent)->GetBeginTime();
+				float fEndTime = (*iEvent)->GetEndTime();
+				if (IStandard->base.pIF->pStaticParams)
+					fEndTime = fBeginTime;
+				if (aCineElapse.m_aElapseZone.m_fBeginTime >= fBeginTime &&
+					(aCineElapse.m_aElapseZone.m_fEndTime < fEndTime ||
+					(aCineElapse.m_aElapseZone.m_fEndTime == fEndTime && aCineElapse.m_aElapseZone.m_fEndTime <= GetFirstEventTime())))
+				{
+					if (!aCineElapse.m_bJog || (*iEvent)->IsJoggable())
+					{
+						static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->_LogEvent(*iEvent, &aCineElapse);
+						if ((*iEvent)->DoEvent(aCineElapse.m_pEventData->m_pObject, aCineElapse.m_aElapseZone.m_fBeginTime, aCineElapse.m_aElapseZone.m_fEndTime))
+							bReturn = true;
+					}
+				}
+			}
+		}
+	}
+	return bReturn;
+}
+
 bool TCineAnimationTriggerList::Elapse(TCineElapse& aCineElapse) // FUNCTION: SHH 0x107a3ba0
 {
 	bool bElapsed = TCineInstantEventList::Elapse(aCineElapse);
@@ -425,6 +480,59 @@ bool TCineAnimationTriggerList::Elapse(TCineElapse& aCineElapse) // FUNCTION: SH
 	}
 
 	return bElapsed;
+}
+
+void TCineInterpolatedEventList::AddEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a3c00
+{
+	if (IsValidType(pEvent->GetEventType()))
+	{
+		TDList<TCine_Event*>::iterator iEvent = GetFirstEvent(pEvent->m_fTime);
+		if (iEvent != End() && MathIsEqual((*iEvent)->m_fTime, pEvent->m_fTime, 0.001f))
+		{
+			pEvent->SetID((*iEvent)->GetID());
+			RemoveEvent(*iEvent, true);
+		}
+		TCineList::AddEvent(pEvent);
+	}
+}
+
+bool TCineInterpolatedEventList::GetInterpolation(float fTime, TCineInterpolatedEventList::TEventInterp& aEventInterp) // FUNCTION: SHH 0x107a3d40
+{
+	bool bReturn = false;
+	TCine_Event::AdjustTick(fTime, false);
+	TDList<TCine_Event*>::iterator iNext = GetFirstEvent(fTime);
+	if (iNext == End())
+		iNext = Last();
+	if (iNext != End())
+	{
+		TDList<TCine_Event*>::iterator iPrev = iNext;
+		if ((*iNext)->m_fTime > fTime)
+		{
+			--iPrev;
+			if (iPrev == End())
+				iPrev = iNext;
+		}
+		aEventInterp.m_pInterpPrev = static_cast<TCine_Interp*>(*iPrev);
+		aEventInterp.m_pInterpNext = static_cast<TCine_Interp*>(*iNext);
+		if (iNext == iPrev || aEventInterp.m_pInterpPrev->m_bHoldToNextEvent)
+			aEventInterp.m_fPercentage = 0.0f;
+		else
+		{
+			float fLinear = (fTime - aEventInterp.m_pInterpPrev->m_fTime) / (aEventInterp.m_pInterpNext->m_fTime - aEventInterp.m_pInterpPrev->m_fTime);
+			float fSmooth = (MSin((fLinear * 180.0 - 90.0) * 0.017453292f) + 1.0) * 0.5;
+			float fTimeInterp = (fLinear < 0.5) ? aEventInterp.m_pInterpPrev->m_fTimeInterp : aEventInterp.m_pInterpNext->m_fTimeInterp;
+			aEventInterp.m_fPercentage = fSmooth * fTimeInterp + fLinear * (1.0f - fTimeInterp);
+		}
+		bReturn = true;
+	}
+	return bReturn;
+}
+
+void TCinePositionList::InitInLevel() // FUNCTION: SHH 0x107a3f90
+{
+	if (m_aSpline.userFrames.Length() == 1 && m_aSpline.userFrames[0]->time == 0.0 && static_cast<TKBPosKeyframe*>(m_aSpline.userFrames[0])->position.IsZero())
+		m_aSpline.RemoveAll();
+	m_canSkip = m_aSpline.IsEmpty();
 }
 
 
@@ -766,6 +874,55 @@ void TCinePositionList::EnableSplineReset(bool bEnable) // FUNCTION: SHH 0x107a4
 	m_bSplineResetEnabled = bEnable;
 }
 
+TVector TCineOrientationList::GetRotation(float fTime) // FUNCTION: SHH 0x107a4d50
+{
+	TVector vReturn(0.0f, 0.0f, 0.0f);
+	int nLength = Length();
+	if (nLength == 1)
+		return static_cast<TCine_Orientation*>(*Begin())->GetOrientation();
+	if (nLength == 0)
+		return vReturn;
+	TEventInterp aEventInterp;
+	if (GetInterpolation(fTime, aEventInterp))
+	{
+		TCine_Orientation* pPrev = static_cast<TCine_Orientation*>(aEventInterp.m_pInterpPrev);
+		TCine_Orientation* pNext = static_cast<TCine_Orientation*>(aEventInterp.m_pInterpNext);
+		vReturn = pPrev->GetOrientation() + (pNext->GetOrientation() - pPrev->GetOrientation()) * aEventInterp.m_fPercentage;
+	}
+	return vReturn;
+}
+
+TVector TCineLocalRotationList::GetRotation(float fTime) // FUNCTION: SHH 0x107a4fa0
+{
+	TVector vReturn(0.0f, 0.0f, 0.0f);
+	int nLength = Length();
+	if (nLength == 1)
+		return static_cast<TCine_LocalRotation*>(*Begin())->GetOrientation();
+	if (nLength == 0)
+		return vReturn;
+	TEventInterp aEventInterp;
+	if (GetInterpolation(fTime, aEventInterp))
+	{
+		TCine_LocalRotation* pPrev = static_cast<TCine_LocalRotation*>(aEventInterp.m_pInterpPrev);
+		TCine_LocalRotation* pNext = static_cast<TCine_LocalRotation*>(aEventInterp.m_pInterpNext);
+		vReturn = pPrev->GetOrientation() + (pNext->GetOrientation() - pPrev->GetOrientation()) * aEventInterp.m_fPercentage;
+	}
+	return vReturn;
+}
+
+TVector TCineScaleList::GetScale(float fTime) // FUNCTION: SHH 0x107a51f0
+{
+	TVector vReturn(1.0f, 1.0f, 1.0f);
+	TEventInterp aEventInterp;
+	if (GetInterpolation(fTime, aEventInterp))
+	{
+		TCine_Scale* pPrev = static_cast<TCine_Scale*>(aEventInterp.m_pInterpPrev);
+		TCine_Scale* pNext = static_cast<TCine_Scale*>(aEventInterp.m_pInterpNext);
+		vReturn = pPrev->GetScale() + (pNext->GetScale() - pPrev->GetScale()) * aEventInterp.m_fPercentage;
+	}
+	return vReturn;
+}
+
 
 
 
@@ -981,6 +1138,17 @@ float TCineAlphaList::GetAlpha(float fTime) // FUNCTION: SHH 0x107a5620
 
 
 
+bool TCineFadeList::Elapse(TCineElapse& aCineElapse) // FUNCTION: SHH 0x107a56c0
+{
+	if (Length() > 0)
+	{
+		TRGBA rgbaFade = GetFade(aCineElapse.m_aElapseZone.m_fEndTime);
+		if (IStandard->base.pIF->pStaticParams && !static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().IsFading() && !aCineElapse.m_bJog)
+			TRnd2DPrim::FullScreenRectangle(rgbaFade, true, 0.0f, true, TRndScene::GetDefaultUI2DListID());
+	}
+	return false;
+}
+
 void TCineFadeList::PausedTick() // FUNCTION: SHH 0x107a57b0
 {
 	TRGBA fadeColor(0.0f, 0.0f, 0.0f, 0.0f);
@@ -1023,6 +1191,22 @@ void TCineFadeList::PausedTick() // FUNCTION: SHH 0x107a57b0
 
 
 
+
+TRGBA TCineFadeList::GetFade(float fTime) // FUNCTION: SHH 0x107a5880
+{
+	TRGBA aReturn(0.0f, 0.0f, 0.0f, 0.0f);
+	TEventInterp aEventInterp;
+	if (GetInterpolation(fTime, aEventInterp))
+	{
+		TCine_Fade* pFadePrev = static_cast<TCine_Fade*>(aEventInterp.m_pInterpPrev);
+		TCine_Fade* pFadeNext = static_cast<TCine_Fade*>(aEventInterp.m_pInterpNext);
+		if (!pFadePrev->IsEventDataEqual(pFadeNext))
+			aReturn = pFadePrev->GetFade() + (pFadeNext->GetFade() - pFadePrev->GetFade()) * aEventInterp.m_fPercentage;
+		else
+			aReturn = pFadePrev->GetFade();
+	}
+	return aReturn;
+}
 
 TCinematic::TCinematic() // STUB: SHH 0x107a5a00 // The inlining decisions for the embedded list constructors and their unwind referents still differ.
 {
@@ -1199,6 +1383,54 @@ TCinematic::TCinematic() // STUB: SHH 0x107a5a00 // The inlining decisions for t
 
 
 
+TCinematic::~TCinematic() // STUB: SHH 0x107a6f10
+{
+	int i = m_aCineListList.Length();
+	while (i--)
+	{
+		TCineList* pList = m_aCineListList.At(i);
+		TCineList::TEventIterator iEvent = pList->Begin();
+		while (iEvent != pList->End())
+		{
+			TCine_Event* pEvent = *iEvent;
+			if (!Mem_DataIsInGlobalHeap(pEvent))
+			{
+				iEvent = pList->Remove(iEvent);
+				delete pEvent;
+			}
+			else
+				++iEvent;
+		}
+		if (!Mem_DataIsInGlobalHeap(pList) && !IsStatic(pList))
+		{
+			delete pList;
+			m_aCineListList.Remove(i);
+		}
+	}
+}
+
+void TCinematic::Copy(const TCinematic& aCinematic) // FUNCTION: SHH 0x107a7930
+{
+	m_isLocalIdentity = false;
+	m_noScalePresent = false;
+	m_firstEventTime = aCinematic.m_firstEventTime;
+	m_lastEventTime = aCinematic.m_lastEventTime;
+	m_nSingleEventCount = aCinematic.m_nSingleEventCount;
+	m_strName = aCinematic.m_strName;
+	m_vPivot = aCinematic.m_vPivot;
+	m_bLoop = aCinematic.m_bLoop;
+	m_bInvertRotations = aCinematic.m_bInvertRotations;
+	for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
+		m_aCineListList[i]->RemoveAllEvents();
+	for (int i = 0, nCount = aCinematic.m_aCineListList.Length(); i < nCount; ++i)
+	{
+		TCineList* pList = aCinematic.m_aCineListList.At(i);
+		for (TCineList::TEventIterator iEvent = pList->Begin(); iEvent != pList->End(); ++iEvent)
+			AddEvent((*iEvent)->Duplicate(), true, false);
+	}
+	UpdateLargestSingleEventCount();
+}
+
 bool TCinematic::IsStatic(TCineList* pList) // FUNCTION: SHH 0x107a7ae0
 {
 	if (pList == &m_aCinePositionList ||
@@ -1233,6 +1465,70 @@ bool TCinematic::IsStatic(TCineList* pList) // FUNCTION: SHH 0x107a7ae0
 void TCinematic::InitInLevel() // FUNCTION: SHH 0x107a7c50
 {
 	m_aCinePositionList.InitInLevel();
+}
+
+void TCinematic::Serialize(TArchive& aArchive) // STUB: SHH 0x107a7c70
+{
+	aArchive << m_strName;
+	aArchive << m_vPivot;
+	aArchive << m_bLoop;
+	if (m_strName.Length() == 0)
+	{
+		m_strName = TString("Default", this);
+		Warning(WARNING_LevelDesign, TString("ERROR: Cinematic sequence has no name: naming it %s.", m_strName.GetBufPtr()));
+	}
+	if (aArchive.version < 0x5200e)
+	{
+		if (aArchive.IsReading())
+		{
+			TDList<TCine_Event*> aAllList;
+			int nCount = 0;
+			aArchive << nCount;
+			for (int i = 0; i < nCount; ++i)
+			{
+				TString strName;
+				aArchive << strName;
+				TDList<TCine_Event*> aList;
+				aList.Serialize(aArchive);
+				aAllList.Insert(aAllList.End(), aList);
+			}
+			for (TCineList::TEventIterator iEvent = aAllList.Begin(); iEvent != aAllList.End(); ++iEvent)
+				AddEvent(*iEvent, true, false);
+			EnableLooping(m_bLoop);
+		}
+		else
+		{
+			ASSERT(false);
+		}
+	}
+	else
+	{
+		if (aArchive.IsReading())
+		{
+			m_aCinePositionList.EnableSplineReset(false);
+			int nCount = 0;
+			aArchive << nCount;
+			for (int i = 0; i < nCount; ++i)
+			{
+				TCine_Event* pEvent = 0;
+				aArchive << pEvent;
+				AddEvent(pEvent, true, false);
+			}
+			m_aCinePositionList.EnableSplineReset(true);
+			EnableLooping(m_bLoop);
+		}
+		else
+		{
+			int nCount = GetEventCount();
+			aArchive << nCount;
+			for (TCinematic::iterator iEvent = begin(); iEvent != end(); ++iEvent)
+			{
+				for (int i = 0, nEventCount = iEvent.Length(); i < nEventCount; ++i)
+					aArchive << iEvent.At(i);
+			}
+		}
+	}
+	UpdateLargestSingleEventCount();
 }
 
 
@@ -1422,6 +1718,35 @@ bool TCinematic::AddEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a8460
 
 
 
+bool TCinematic::AddEvent(TCine_Event* pEvent, bool bMinTick, bool bUpdateLargest) // FUNCTION: SHH 0x107a8490
+{
+	bool bReturn = false;
+	if (pEvent)
+	{
+		if (!m_pCineEventData || GetOwner()->Cine_IsEventTypeSupported(pEvent->GetEventType()))
+		{
+			if (TCine_Event::IsValidTime(pEvent))
+			{
+				TCine_Event::AdjustTick(pEvent->m_fTime, !bMinTick);
+				for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
+				{
+					if (m_aCineListList[i]->IsValidType(pEvent->GetEventType()))
+					{
+						m_aCineListList[i]->AddEvent(pEvent);
+						break;
+					}
+				}
+				if (bUpdateLargest)
+					UpdateLargestSingleEventCount();
+				pEvent->OnPropChanged(this);
+				bReturn = true;
+			}
+		}
+	}
+	CacheFirstLastEventTimes();
+	return bReturn;
+}
+
 void TCinematic::ApplyEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a85f0
 {
 	TCine_Event::AdjustTick(pEvent->m_fTime, true);
@@ -1549,6 +1874,75 @@ void TCinematic::RemoveEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a86c0
 
 
 
+
+void TCinematic::ApplyPosition(TCine_Position& aCinePosition) // FUNCTION: SHH 0x107a8770
+{
+	bool shouldAdd = true;
+	TCine_Position* pPos = static_cast<TCine_Position*>(GetSimilarEvent(&aCinePosition, eventCurrent));
+	if (pPos)
+	{
+		if (MathIsEqual(pPos->m_fTime, aCinePosition.m_fTime, 0.001f))
+			shouldAdd = false;
+		else if (pPos->m_fTime > aCinePosition.m_fTime)
+			pPos = static_cast<TCine_Position*>(GetSimilarEvent(&aCinePosition, eventPrev));
+	}
+	else
+		pPos = static_cast<TCine_Position*>(GetSimilarEvent(&aCinePosition, eventPrev));
+
+	if (shouldAdd)
+	{
+		if (pPos)
+			aCinePosition.m_fContinuity = pPos->m_fContinuity;
+		AddEvent(aCinePosition.Duplicate());
+	}
+	else
+	{
+		pPos->m_vPosition = aCinePosition.m_vPosition;
+		ApplyEvent(pPos);
+	}
+}
+
+TCine_Event* TCinematic::GetSimilarEvent(TCine_Event* pEvent, TCinematic::EEventOrder eOrder) // STUB: SHH 0x107a88d0
+{
+	TCine_Event* pReturn = 0;
+	if (!pEvent->IsInstantEvent())
+	{
+		for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
+		{
+			TCineList* pList = m_aCineListList.At(i);
+			if (!pList->IsEmpty() && pList->IsValidType(pEvent->GetEventType()))
+			{
+				TCineList::TEventIterator iEvent = pList->GetFirstEvent(pEvent->m_fTime);
+				if (eOrder == eventPrev)
+				{
+					if (iEvent != pList->Begin() && iEvent != pList->End())
+					{
+						--iEvent;
+						pReturn = *iEvent;
+					}
+				}
+				else
+				{
+					if (iEvent != pList->End())
+					{
+						if (iEvent != pList->Begin() && (*iEvent)->m_fTime > pEvent->m_fTime)
+							--iEvent;
+						if (eOrder == eventNext)
+						{
+							while (iEvent != pList->End() && (*iEvent)->m_fTime <= pEvent->m_fTime)
+								++iEvent;
+						}
+					}
+					if (iEvent == pList->End())
+						iEvent = pList->Last();
+					pReturn = *iEvent;
+				}
+				break;
+			}
+		}
+	}
+	return pReturn;
+}
 
 void TCinematic::EnableLooping(bool bEnable) // FUNCTION: SHH 0x107a8b60
 {
@@ -1715,6 +2109,31 @@ int TCinematic::GetSingleEventCount() // FUNCTION: SHH 0x107a9470
 
 
 
+int TCinematic::GetEventLevel(TCine_Event* pEvent) // FUNCTION: SHH 0x107a9490
+{
+	int nLevel = 0;
+	for (int i = 0, nCount = m_aCineListList.Length() - 1; i < nCount; ++i)
+	{
+		TCineList* pList = m_aCineListList.At(i);
+		if (pList->IsValidType(pEvent->GetEventType()))
+			break;
+		else if (pList->GetEventCount() != 0)
+			++nLevel;
+	}
+	if (pEvent->IsInstantEvent())
+	{
+		TArray<TCine_Event*> aEventList;
+		m_aCineEventList.UpdateEventList(aEventList, pEvent->m_fTime);
+		for (int i = 0, nCount = aEventList.Length(); i < nCount; ++i)
+		{
+			if (aEventList[i] == pEvent)
+				break;
+			++nLevel;
+		}
+	}
+	return nLevel;
+}
+
 float TCinematic::GetEventBeginTime(TCine_Event* pEvent) // FUNCTION: SHH 0x107a95f0
 {
 	return pEvent->GetBeginTime();
@@ -1832,6 +2251,25 @@ bool TCinematic::UpdateEventList(TArray<TCine_Event*>& aEventList, float fTime) 
 
 
 
+
+bool TCinematic::IsInterruptable(TCinematic* pCinematic, float& fTime) // FUNCTION: SHH 0x107a9a50
+{
+	bool bReturn = false;
+	if (pCinematic->IsPlaying(fTime))
+	{
+		if (!IsPlaying(fTime))
+		{
+			fTime = GetLastEventTime();
+			bReturn = true;
+		}
+		else if (GetFirstEventTime() < pCinematic->GetFirstEventTime())
+		{
+			fTime = pCinematic->GetFirstEventTime();
+			bReturn = true;
+		}
+	}
+	return bReturn;
+}
 
 bool TCinematic::Elapse(float fTime) // FUNCTION: SHH 0x107a9bb0
 {
@@ -2007,6 +2445,106 @@ bool TCinematic::SetTime(float fTime) // FUNCTION: SHH 0x107a9c50
 
 
 
+bool TCinematic::Elapse(float fTime, bool bJog) // FUNCTION: SHH 0x107a9c70
+{
+	bool bReturn = false;
+	if ((!bJog && fTime == 0.0 && m_pCineEventData->m_fTime == 0.0) || m_pCineEventData->m_fTime != fTime)
+	{
+		TElapseZone aElapseZoneList[2];
+		int count = GetElapseZones(m_pCineEventData->m_fTime, fTime, aElapseZoneList);
+		float fElapsed = 0.0f;
+		for (int i = 0; i < count; ++i)
+			fElapsed += aElapseZoneList[i].m_fEndTime - aElapseZoneList[i].m_fBeginTime;
+		m_pCineEventData->m_pObject->m_pCinematics->GetAnimPreviewData().Tick(fElapsed);
+		TCineElapse aCineElapse;
+		aCineElapse.m_pEventData = m_pCineEventData;
+		aCineElapse.m_bJog = bJog;
+		m_pCineEventData->m_fTime = fTime;
+		for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
+		{
+			for (int j = 0; j < count; ++j)
+			{
+				aCineElapse.m_aElapseZone = aElapseZoneList[j];
+				if (m_aCineListList[i]->Elapse(aCineElapse))
+					bReturn = true;
+			}
+		}
+	}
+	return bReturn;
+}
+
+bool TCinematic::TriggerEvents(float TimeStart, float TimeEnd) // FUNCTION: SHH 0x107a9e30
+{
+	bool bReturn = false;
+	TElapseZone aElapseZoneList[2];
+	int nZoneCount = GetElapseZones(TimeStart, TimeEnd, aElapseZoneList);
+	TCineEventData CineEventData(*m_pCineEventData);
+	CineEventData.m_fTime = TimeEnd;
+	TCineElapse aCineElapse;
+	aCineElapse.m_pEventData = &CineEventData;
+	aCineElapse.m_bJog = false;
+	for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
+	{
+		for (int j = 0; j < nZoneCount; ++j)
+		{
+			aCineElapse.m_aElapseZone = aElapseZoneList[j];
+			if (m_aCineListList[i]->Elapse(aCineElapse))
+				bReturn = true;
+		}
+	}
+	return bReturn;
+}
+
+int TCinematic::GetElapseZones(float fPrevTime, float fNextTime, TElapseZone aElapseZoneList[2]) // FUNCTION: SHH 0x107a9f70
+{
+	int nReturn = 0;
+	if (TGO::RunningEditor() && MAbs(fPrevTime - fNextTime) > MathMax(MathMax(fPrevTime, fNextTime), GetLastEventTime()) * 0.75f)
+	{
+		float fTemp = fPrevTime;
+		fPrevTime = fNextTime;
+		fNextTime = fTemp;
+	}
+	float fBeginTime = GetElapseTime(fPrevTime);
+	float fEndTime = GetElapseTime(fNextTime);
+	if (fPrevTime <= fNextTime)
+	{
+		if (fBeginTime <= fEndTime)
+		{
+			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
+			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
+			++nReturn;
+		}
+		else
+		{
+			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
+			aElapseZoneList[nReturn].m_fEndTime = GetLastEventTime();
+			++nReturn;
+			aElapseZoneList[nReturn].m_fBeginTime = GetFirstEventTime();
+			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
+			++nReturn;
+		}
+	}
+	else
+	{
+		if (fBeginTime >= fEndTime)
+		{
+			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
+			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
+			++nReturn;
+		}
+		else
+		{
+			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
+			aElapseZoneList[nReturn].m_fEndTime = GetFirstEventTime();
+			++nReturn;
+			aElapseZoneList[nReturn].m_fBeginTime = GetLastEventTime();
+			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
+			++nReturn;
+		}
+	}
+	return nReturn;
+}
+
 float TCinematic::GetElapseTime(float fTime) // FUNCTION: SHH 0x107aa220
 {
 	if (m_bLoop && fTime > GetLastEventTime())
@@ -2100,6 +2638,27 @@ TVector TCinematic::GetLocalRotation(float fTime) // FUNCTION: SHH 0x107aa5f0
 
 
 
+
+static const TVector s_unitScale(1.0f, 1.0f, 1.0f);
+
+TVector TCinematic::GetScale(float fTime) // FUNCTION: SHH 0x107aa6f0
+{
+	if (m_noScalePresent)
+		return s_unitScale;
+	int nLength = m_aCineScaleList.Length();
+	if (nLength == 1)
+	{
+		TVector ret = static_cast<TCine_Scale*>(*m_aCineScaleList.Begin())->GetScale();
+		m_noScalePresent = ret.Compare(s_unitScale, 0.001f);
+		return ret;
+	}
+	else if (nLength == 0)
+	{
+		m_noScalePresent = true;
+		return s_unitScale;
+	}
+	return m_aCineScaleList.GetScale(GetElapseTime(fTime));
+}
 
 float TCinematic::GetFOV(float fTime) // FUNCTION: SHH 0x107aa8a0
 {
@@ -2206,6 +2765,32 @@ TMatrix4 TCinematic::Mtx_GetLocal(float fTime) // FUNCTION: SHH 0x107aab00
 // FUNCTION: SHH 0x107ae610 ?IsValidType@TCineFadeList@@UAE_NH@Z
 // FUNCTION: SHH 0x107ae630 ?GetName@TCineFadeList@@UAEPBDXZ
 // FUNCTION: SHH 0x107ae650 ??_GTCineFadeList@@UAEPAXI@Z
+TMatrix4 TCinematic::Mtx_GetKeyframeRelative(float fTime) // STUB: SHH 0x107aaba0
+{
+	TMatrix4 tmReturn(true);
+	tmReturn.rl = -(m_vPivot + m_pCineEventData->m_tmInitial.rl);
+	TVector vRotation = GetLocalRotation(fTime);
+	if (vRotation.IsNonZero())
+	{
+		if (vRotation.x != 0.0)
+			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.rx.Normal(), vRotation.x * 0.017453292f);
+		if (vRotation.y != 0.0)
+			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.ry.Normal(), vRotation.y * 0.017453292f);
+		if (vRotation.z != 0.0)
+			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.rz.Normal(), vRotation.z * 0.017453292f);
+	}
+	vRotation = GetRotation(fTime);
+	if (vRotation.IsNonZero())
+		ApplyRotationAnglesToMatrix(tmReturn, vRotation);
+	if (m_aCinePositionList.CanSkip())
+		tmReturn.rl += m_vPivot + m_pCineEventData->m_tmInitial.rl;
+	else
+		tmReturn.rl += m_vPivot + m_pCineEventData->m_tmInitial.rl + GetPosition(fTime);
+	if (GetOwner()->Hier_GetParent())
+		tmReturn *= GetParentMatrix(fTime);
+	return tmReturn;
+}
+
 TVector TCinematic::GetAnimationPivot(float fTime) // FUNCTION: SHH 0x107ab130
 {
 	return GetParentMatrix(fTime) * (m_pCineEventData->m_tmInitial.rl + m_vPivot + GetPosition(fTime));
@@ -2249,8 +2834,8 @@ TVector TCinematic::GetAnimationPivot(float fTime) // FUNCTION: SHH 0x107ab130
 // FUNCTION: SHH 0x107af040 ??_GTCineScrollingTextureAlphaRotationList@@UAEPAXI@Z
 // FUNCTION: SHH 0x107af080 ??_GTCineScrollingTextureAlphaScaleList@@UAEPAXI@Z
 // STUB: SHH 0x107af0c0 ??4TCinePositionList@@QAEAAU0@ABU0@@Z // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
-// STUB: SHH 0x107af1e0 ??Eiterator@TCinematic@@QAE?AU01@XZ // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
-// STUB: SHH 0x107af280 ??1iterator@TCinematic@@UAE@XZ // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
+// FUNCTION: SHH 0x107af1e0 ??Eiterator@TCinematic@@QAE?AU01@XZ
+// FUNCTION: SHH 0x107af280 ??1iterator@TCinematic@@UAE@XZ
 void TCinematic::OnPropChanged() // FUNCTION: SHH 0x107ab3c0
 {
 	for (int ii = 0, iTotal = m_aCineListList.Length(); ii < iTotal; ++ii)
@@ -2317,81 +2902,21 @@ template TArray<T_Keyframe*>& TArray<T_Keyframe*>::operator=(TArray<T_Keyframe*>
 
 
 
-// STUB: SHH 0x107a3790 ?Elapse@TCineInstantEventList@@UAE_NAAUTCineElapse@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-
-// STUB: SHH 0x107a3c00 ?AddEvent@TCineInterpolatedEventList@@UAEXPAUTCine_Event@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a3d40 ?GetInterpolation@TCineInterpolatedEventList@@MAE_NMAAUTEventInterp@1@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a3f90 ?InitInLevel@TCinePositionList@@UAEXXZ // Needs the original event traversal, interpolation, or timeline state updates.
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x107a4d50 ?GetRotation@TCineOrientationList@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a4fa0 ?GetRotation@TCineLocalRotationList@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a51f0 ?GetScale@TCineScaleList@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
-
-
-
-
-
-// STUB: SHH 0x107a56c0 ?Elapse@TCineFadeList@@UAE_NAAUTCineElapse@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a5880 ?GetFade@TCineFadeList@@UAE?AUTRGBA@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // STUB: SHH 0x107a64a0 ??0TCinematic@@QAE@ABU0@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a6f10 ??1TCinematic@@UAE@XZ // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
 // STUB: SHH 0x107a73e0 ??4TCinematic@@UAEAAU0@ABU0@@Z // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
-// STUB: SHH 0x107a7930 ?Copy@TCinematic@@UAEXABU1@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-
-// STUB: SHH 0x107a7c70 ?Serialize@TCinematic@@UAEXAAUTArchive@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 
 
 
-
-// STUB: SHH 0x107a8490 ?AddEvent@TCinematic@@UAE_NPAUTCine_Event@@_N1@Z // Needs the original event traversal, interpolation, or timeline state updates.
-
-
-// STUB: SHH 0x107a8770 ?ApplyPosition@TCinematic@@UAEXAAUTCine_Position@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a88d0 ?GetSimilarEvent@TCinematic@@UAEPAUTCine_Event@@PAU2@W4EEventOrder@1@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 
 // STUB: SHH 0x107a8bd0 ?UpdateLargestSingleEventCount@TCinematic@@QAEXXZ // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a9490 ?GetEventLevel@TCinematic@@UAEHPAUTCine_Event@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-
-
-
-
-
-
-// STUB: SHH 0x107a9a50 ?IsInterruptable@TCinematic@@UAE_NPAU1@AAM@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a9c70 ?Elapse@TCinematic@@IAE_NM_N@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a9e30 ?TriggerEvents@TCinematic@@QAE_NMM@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a9f70 ?GetElapseZones@TCinematic@@IAEHMMQAUTElapseZone@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-
-
-
-
-// STUB: SHH 0x107aa6f0 ?GetScale@TCinematic@@UAE?AUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
-
-
-// STUB: SHH 0x107aaba0 ?Mtx_GetKeyframeRelative@TCinematic@@UAE?AUTMatrix4@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
-
-
-
-
-
 
 // STUB: SHH 0x107ad900 ??DTMatrix4x4@@QBE?AUTVector@@ABU1@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // FUNCTION: SHH 0x107aec00 ??_ETCinematic@@UAEPAXI@Z
 // STUB: SHH 0x107af160 ??4TSpline@@QAEAAU0@ABU0@@Z // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
-// STUB: SHH 0x107af2a0 ??0TCineEventData@@QAE@ABU0@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// FUNCTION: SHH 0x107af2a0 ??0TCineEventData@@QAE@ABU0@@Z
 
-// STUB: SHH 0x107af3b0 ?ApplyRotationToMatrix@@YAXAAUTMatrix4@@ABUTVector@@M@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107af7c0 ?ApplyRotationAnglesToMatrix@@YAXAAUTMatrix4@@ABUTVector@@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+// FUNCTION: SHH 0x107af3b0 ?ApplyRotationToMatrix@@YAXAAUTMatrix4@@ABUTVector@@M@Z
+// FUNCTION: SHH 0x107af7c0 ?ApplyRotationAnglesToMatrix@@YAXAAUTMatrix4@@ABUTVector@@@Z
 // STUB: SHH 0x107b0680 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@00@Z // Needs the original template body or its instantiating caller.
 
 bool TCinematic::IsTransformationApplicable() // FUNCTION: SHH 0x107ab210

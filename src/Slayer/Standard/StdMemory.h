@@ -128,7 +128,23 @@ void Mem_ReportAndClearLevelHeapAllocations();
 class MemHeapTracker
 {
 public:
+	struct TMemHeapTrackerNode
+	{
+		unsigned int start;
+		unsigned int end;
+		TMemHeapTrackerNode* next;
+	};
+	MemHeapTracker() { m_list = 0; }
+	~MemHeapTracker();
+	TMemHeapTrackerNode* GetPersistentNode(unsigned int start, unsigned int size, TMemHeapTrackerNode** pPrev);
+	void ActivateLevelHeap();
 	void ResetLevelHeap();
+	bool IsInGlobalHeap(const void* ptr) { return GetPersistentNode(reinterpret_cast<unsigned int>(ptr), 1, 0) != 0; }
+	void AddAllocation(unsigned int start, unsigned int size);
+	void RemoveAllocation(unsigned int start, unsigned int size);
+private:
+	TMemHeapTrackerNode* m_savedList;
+	TMemHeapTrackerNode* m_list;
 };
 extern MemHeapTracker g_MemHeapTracker;
 void Mem_ForceMemoryCleanup(bool);

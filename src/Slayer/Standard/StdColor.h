@@ -193,6 +193,16 @@ inline void TRGB::Set(const TColor& tcColor) // FUNCTION: SHH 0x102887f0
 	b = tcColor.b * scale;
 }
 
+inline TRGB TRGB::operator+(const TRGB& rgbColor) const
+{
+	return TRGB(r + rgbColor.r, g + rgbColor.g, b + rgbColor.b);
+}
+
+inline TRGB TRGB::operator-(const TRGB& rgbColor) const
+{
+	return TRGB(r - rgbColor.r, g - rgbColor.g, b - rgbColor.b);
+}
+
 inline TRGB TRGB::operator*(float fMul) const // FUNCTION: SHH 0x10297710
 {
 	return TRGB(r * fMul, g * fMul, b * fMul);
@@ -446,4 +456,5 @@ inline TArchive& operator<<(TArchive& aArchive, TRGBA& rgbaColor) // FUNCTION: S
 	aArchive.LabelEnd();
 	return aArchive;
 }
+inline const TColor TRGBA::Black() { return TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f)); }
 #endif

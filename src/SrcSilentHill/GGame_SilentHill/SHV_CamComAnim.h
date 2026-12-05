@@ -30,6 +30,7 @@ struct TCamComAnim : public TCameraControlComponentBase /* +0x0 */, public TCont
         float m_TimeScale; /* +0x004 */
         TResource<HavokAnimationAPI::THavokAnimData> m_AnimationHandle; /* +0x008 */
         IInstancePtr<IObject> m_pTriggerWhenAnimationIsDone; /* +0x00C */
+        static TArray<TString> s_dAnimationNames;
         TCameraAnim(); // shv_camcomanim.cpp:347
         void XML_Serialize(TXMLPropertyFormatter& f); // shv_camcomanim.cpp:355
         void Prop_Serialize(TScriptDef* pScriptDef); // shv_camcomanim.cpp:365
@@ -92,12 +93,11 @@ public:
 
 
 
-
     virtual int GetComponentId() const { return 0x1c; } // override, shv_camcomanim.h:96 // FUNCTION: SHH 0x10cfe490
     virtual void Trigger(); // override, shv_camcomanim.cpp:220
     virtual void ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage); // override, shv_camcomanim.cpp:275
     virtual void Reset(TCamData& camData, float resetTime); // override, shv_camcomanim.cpp:234
-    const TArray<TCamComAnim::TCameraAnim>& GetAnimations() const;
+    const TArray<TCamComAnim::TCameraAnim>& GetAnimations() const { return m_dAnimations; }
     void PlayAnimation(const TString& AnimationName); // shv_camcomanim.cpp:285
     void PlayAnimation(int Index); // shv_camcomanim.cpp:301
 }; // sizeof 0x110

@@ -46,7 +46,28 @@ struct TScriptState_smog_idle : public scripting::TScriptStateImpl<T>
 		return true;
 	}
 
-	virtual void ExecuteNavigation(float elapsed);
+	virtual void ExecuteNavigation(float elapsed)
+	{
+		T& c = *this->m_character;
+		// The script generator wraps the state body in its own block (Slayer_d.pdb block +0x20).
+		{
+			short sTargetSequence = c.sIdle;
+			int iBlendFrames = 10;
+			if (c.Idle_SelectTurnSequence(sTargetSequence))
+			{
+				c.Nav_UpdateRotation();
+			}
+			else if (!c.IsCurSequence(c.sIdle))
+			{
+				c.sIdle = c.Nav_GetRandom_Idle(true);
+				iBlendFrames = 40;
+			}
+			if (!c.IsCurSequence(sTargetSequence))
+			{
+				c.Blend(sTargetSequence, 0, iBlendFrames, true);
+			}
+		}
+	}
 
 	virtual void ExecuteMoves(float elapsed)
 	{

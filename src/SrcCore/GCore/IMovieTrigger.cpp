@@ -178,7 +178,7 @@ void IMovieTrigger::PreCache() // FUNCTION: SHH 0x10374680
 {
 }
 
-void IMovieTrigger::Object_Remove() // STUB: SHH 0x103747b0
+void IMovieTrigger::Object_Remove() // FUNCTION: SHH 0x103747b0
 {
 	IObject::Object_Remove();
 	if (IsMoviePlaying())
@@ -930,5 +930,5 @@ void IMovieTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FU
 // FUNCTION: SHH 0x10379d80 ??0TMovieMesh@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1037a220 ??$UninitializedCopy@PAUTMovieMesh@@PAU1@@opt@@YAXPAUTMovieMesh@@00@Z
 // FUNCTION: SHH 0x1037a2e0 ??$MoveOpt@PAUTMovieMesh@@PAU1@@detail@opt@@YAXPAUTMovieMesh@@00U?$IsPODTag@$0A@@01@@Z
-// STUB: SHH 0x10377db0 ?Free@?$TResource@UTRndTexture@@@@QAE_N_N@Z
+// FUNCTION: SHH 0x10377db0 ?Free@?$TResource@UTRndTexture@@@@QAE_N_N@Z
 template bool TResource<TRndTexture>::Free(bool);

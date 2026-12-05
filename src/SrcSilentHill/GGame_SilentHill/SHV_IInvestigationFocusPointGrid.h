@@ -8,6 +8,7 @@
 struct TArchive;
 struct TIDString;
 struct TInstRenderData;
+struct TInstRenderDataSphere;
 struct TMatrix4;
 struct TXMLPropertyFormatter;
 struct IInvestigation;
@@ -61,7 +62,7 @@ protected:
 	TXML2DGridLocation m_location;
 	IInvestigationFocusPoint* m_pFP;
 	TString m_name;
-	TInstRenderData* unk10; // PC editor render data
+	TInstRenderDataSphere* unk10; // PC editor render data
 
 public:
 	TXMLFocusPointref(const TString& name = TString("DefaultName"))

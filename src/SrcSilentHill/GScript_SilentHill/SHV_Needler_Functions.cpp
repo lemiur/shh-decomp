@@ -196,8 +196,57 @@ void char_script_Needler::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH
 
 
 
-// STUB: SHH 0x109f3080 ?Bounds_Update@char_script_Needler@@UAEXXZ
-// Bounds_Update - The collision bound toggles and timers still need reconstruction.
+void char_script_Needler::Bounds_Update() // FUNCTION: SHH 0x109f3080
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
+	if (c.bAllowCeilingBoundToggle)
+		c.tBoundUpdateTimer = 0;
+
+	if (c.Needler_StartOnCeiling() && !c.bNeedlerStartedOnCeiling)
+	{
+		c.tBoundUpdateTimer = 10;
+		c.Bounds_SetEndPoints(true);
+		c.bNeedlerStartedOnCeiling = true;
+		c.bCylinderIsInverted = true;
+		c.bCeilingNavIntended = true;
+		c.RemoveBoundFromWorld(c.m_leftBladeBoundHandle);
+		c.RemoveBoundFromWorld(c.m_rightBladeBoundHandle);
+		c.HandleNeedlerNavSeqs();
+		c.Needler_SnapToCeiling(400.0f);
+		c.bCharBoundInitialized = true;
+		c.EnableInvertedGravity(false);
+	}
+
+	if (c.tBoundUpdateTimer > 0)
+	{
+		c.tBoundUpdateTimer--;
+	}
+	else
+	{
+		c.tBoundUpdateTimer = 10;
+		if (c.bAllowCeilingBoundToggle)
+		{
+			if (c.bIsInvertedOnIMSFinish || (!c.bCylinderIsInverted && c.rNDLDistanceToGround >= 50.0))
+			{
+				c.Bounds_SetEndPoints(true);
+				c.bIsInvertedOnIMSFinish = false;
+				c.bCylinderIsInverted = true;
+			}
+			else if (c.bCylinderIsInverted && c.rDistanceToCeiling >= 40.0 && c.rDistanceToCeiling <= 400.0)
+			{
+				c.Bounds_SetEndPoints(false);
+				c.bCylinderIsInverted = false;
+				c.CurSequence_SetCategory(_sqcat_ceiling, false, -1);
+			}
+			c.HandleNeedlerNavSeqs();
+		}
+		else if (!c.bCharBoundInitialized)
+		{
+			c.Bounds_SetEndPoints(false);
+			c.bCharBoundInitialized = true;
+		}
+	}
+}
 
 
 

@@ -15,9 +15,9 @@ struct IInvestigationFocusState_Take : public IInvestigationFocusState
 	virtual void Prop_Serialize(TScriptDef* pDef);
 	virtual bool SerializePersistentData(TArchive& aArchive);
 	virtual bool IsDone();
-	void SwitchToPlaceWhenDone();
-	bool WillSwitchToPlaceWhenDone();
-	void SetHoldInHand(const bool bState);
+	void SwitchToPlaceWhenDone() { m_bSwitchToPlaceWhenDone = true; }
+	bool WillSwitchToPlaceWhenDone() { return m_bSwitchToPlaceWhenDone; }
+	void SetHoldInHand(const bool bState) { m_bHoldInHand = bState; }
 	void Detach();
 	GSound m_SndTake;
 private:

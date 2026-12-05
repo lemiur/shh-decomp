@@ -70,6 +70,12 @@ void TWeaponRecoilData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH
 	f.XML_Attr("EnvironmentAttackName", m_environmentAttackName);
 }
 
+void TWeaponComponentWallRecoil::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ee9330
+{
+	TWeaponComponentBase::XML_Serialize(f);
+	f.XML_ElementList("RecoilData", m_dRecoilList);
+}
+
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10ee97f0 ??_GTWeaponComponentWallRecoil@@UAEPAXI@Z
 // FUNCTION: SHH 0x10eea380 ??1TWeaponRecoilData@@QAE@XZ

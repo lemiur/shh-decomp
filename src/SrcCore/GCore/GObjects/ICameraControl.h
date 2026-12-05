@@ -461,7 +461,7 @@ struct ICameraControl : public IEntity /* +0x0 */ {
     TCameraControlComponentBase* FindComponent(int CameraId); // icameracontrol.cpp:2929
     void SetCameraData(const TCamData& camData); // icameracontrol.h:474
     const char* GetName(); // icameracontrol.cpp:2942
-    void SetPriority(ECameraPriority _priority); // icameracontrol.h:477
+    void SetPriority(ECameraPriority _priority) { m_priority = _priority; } // icameracontrol.h:477
     ECameraPriority GetPriority() { return m_priority; } // icameracontrol.h:478
     void NormalizeCameraData(); // icameracontrol.cpp:2968
     TArray<TCameraControlComponentController> m_dComponentList; /* +0x210 */

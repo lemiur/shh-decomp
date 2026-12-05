@@ -73,7 +73,7 @@ struct TGameMapManager
 	static void PreCacheGlobalSpecialCases(); // gamemapmanager.cpp:1754
 	static void PreCacheLevelSpecialCases(TString); // gamemapmanager.cpp:1686
 	ISectorInfo* GetSectorInfo(int indexSector); // gamemapmanager.h:119
-	bool IsReinitializing(); // gamemapmanager.h:121
+	bool IsReinitializing() { return m_bReinitializing; } // gamemapmanager.h:121
 	TPerformanceTracker m_performanceTracker; /* +0x000 */ // check alignment (holds TMatrix4)
 	TArray<ISectorInfo *> m_dSectorInfo; /* +0x4A0 */
 	ILevelProperties* m_pLevelProperties; /* +0x4C0 */

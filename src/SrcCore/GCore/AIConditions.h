@@ -35,12 +35,12 @@ struct TAIConditionControllerBase {
 	char* m_szConditionDesc; /* +0x00C */
 	struct TAIConditionArg {
 		TAIConditionArg() : m_eArgumentType(0), m_nValue(0), m_pValue(0) {} // aiconditions.h:100
-		EAIConditionArgType GetType();
-		const TString& GetAsString(); // aiconditions.h:104
-		float GetAsFloat(); // aiconditions.h:105
-		bool GetAsBool();
-		int GetAsSint();
-		IObject* GetAsInstPtr(); // aiconditions.h:108
+		EAIConditionArgType GetType() { return (EAIConditionArgType)m_eArgumentType; }
+		const TString& GetAsString() { return m_sValue; } // aiconditions.h:104
+		float GetAsFloat() { return m_fValue; } // aiconditions.h:105
+		bool GetAsBool() { return m_bValue; }
+		int GetAsSint() { return m_nValue; }
+		IObject* GetAsInstPtr() { return m_pValue.GetPtr(); } // aiconditions.h:108
 		int m_eArgumentType; /* +0x000 */
 		union {
 			float m_fValue; /* +0x004 */
@@ -128,7 +128,7 @@ struct TAIConditionControllerBase {
 
 struct TAIConditionProps : public TControllerInterface<unsigned int,TAIConditionControllerBase> /* +0x4 */ {
 	// vfptr /* +0x000 */, 3-slot vtable
-	TAIConditionProps() {} // aiconditions.h:129
+	TAIConditionProps() { m_nTrait = 0; } // aiconditions.h:129
 	virtual ~TAIConditionProps(); // vtbl slot 0, aiconditions.cpp:30
 	virtual void Prop_Serialize(TScriptDef* pScriptDef); // vtbl slot 1, aiconditions.cpp:38
 	virtual void UpdateProps(); // vtbl slot 2, aiconditions.h:133

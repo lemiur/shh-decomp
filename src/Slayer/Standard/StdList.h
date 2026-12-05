@@ -9,7 +9,7 @@
 template <class T>
 struct TParticlePool
 {
-private:
+private: friend struct TGO;
 	T* m_pMasterList;
 	T* m_pFreeList;
 	int m_nCount;
@@ -21,7 +21,7 @@ public:
 	T* Allocate();
 	T* Free(T* pItem);
 	void FreeChain(T* pHeadToFree);
-	int GetIndex(T* pItem);
+	int GetIndex(T* pItem); void Init(int nCount); void Clear(); void Reset(); T* GetMasterList() { return m_pMasterList; }
 };
 
 template <class T>
@@ -2259,6 +2259,48 @@ inline int TDList<T>::GetIndex(const T& item) const
 		++index;
 	}
 	return -1;
+}
+
+template <class T>
+inline void TParticlePool<T>::Init(int nCount) // FUNCTION: SHH 0x1021c500 // FUNCTION: SHH 0x1021c720
+{
+	Clear();
+	m_nCount = nCount;
+	if (nCount == 0)
+	{
+		m_pMasterList = 0;
+	}
+	else
+	{
+		m_pMasterList = new T[nCount];
+		Reset();
+	}
+	m_pFreeList = m_pMasterList;
+}
+
+template <class T>
+inline void TParticlePool<T>::Clear() // FUNCTION: SHH 0x1021c6a0 // FUNCTION: SHH 0x1021c810
+{
+	if (m_pMasterList)
+		delete[] m_pMasterList;
+	m_pMasterList = 0;
+	m_pFreeList = 0;
+	m_nCount = 0;
+	m_nActive = 0;
+	m_nAllocated = 0;
+	m_nFreed = 0;
+}
+
+template <class T>
+inline void TParticlePool<T>::Reset() // FUNCTION: SHH 0x1021c890 // FUNCTION: SHH 0x1021c940
+{
+	T* pCur = m_pMasterList;
+	for (int i = 0; i < m_nCount - 1; ++i)
+		pCur[i].SetNextIndex(i + 1);
+	m_nActive = 0;
+	m_nAllocated = 0;
+	m_nFreed = 0;
+	pCur[m_nCount - 1].SetNextIndex(0xffff);
 }
 
 #endif

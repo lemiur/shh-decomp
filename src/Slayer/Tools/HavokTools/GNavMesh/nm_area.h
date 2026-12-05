@@ -35,7 +35,7 @@ struct TNMFaceAtr
 
 struct TNMEdgeAtr
 {
-	TNMEdgeAtr() : m_Cost(0.0f) {}
+	TNMEdgeAtr() : m_Cost(100.0f) {}
 	TNMEdgeAtr(TEdgeOptions& edgeopt);
 
 	TBitField<64> m_Flags;
@@ -115,6 +115,20 @@ inline TNMEdgeAtr* TNMArea::GetEdgeAttribute(unsigned short edgeidx)
 {
 	return edgeidx != TNMEdge::INVALID_INDEX && m_EdgeList.At(edgeidx).GetAtrIdx() != TNMEdge::INVALID_INDEX
 		? &m_EdgeAtrList.At(m_EdgeList.At(edgeidx).GetAtrIdx()) : 0;
+}
+
+inline void TNMArea::GetUniqueFaceVerts(unsigned short faceidx, unsigned int* pVerts) // FUNCTION: SHH 0x1069ae90
+{
+	TNMFace* pFace = GetFace(faceidx);
+	TNMEdge* pEdge[2];
+	for (unsigned int i = 0; i < 2; ++i)
+		pEdge[i] = GetEdge(pFace->GetEdgeIdx(i));
+	pVerts[0] = pEdge[0]->m_nV[0];
+	pVerts[1] = pEdge[0]->m_nV[1];
+	if (pEdge[0]->m_nV[1] != pEdge[1]->m_nV[0] && pEdge[0]->m_nV[0] != pEdge[1]->m_nV[0])
+		pVerts[2] = pEdge[1]->m_nV[0];
+	else
+		pVerts[2] = pEdge[1]->m_nV[1];
 }
 
 inline void TNMFaceAtr::Binary_Serialize(TArchive& archive)

@@ -28,7 +28,7 @@ template void TArray<TAISensorBase*>::Expand(int);
 template void TArray<TAISensorBase*>::MoveToNewBuffer();
 template void TArray<TAISensorBase*>::SetAllocLength(int);
 template TAISensorBase** TArray<TAISensorBase*>::Allocate(int);
-
+#include "TGCoreInterface.h"
 #include "AISensorBase.h"
 #include "AIStimulusMgr.h"
 #include "GObjects/AI.h"
@@ -224,15 +224,15 @@ TAISensorBase* TAISensorMgr::FindSensor(EAISensorType eSensorType) // FUNCTION: 
 
 
 
-
-
-
-
-
-
-
-
-
+TAISensorBase* TAISensorMgr::AllocateSensor(EAISensorType eSensorType) // FUNCTION: SHH 0x1060adc0
+{
+	TAISensorBase* pSensor = TGCoreInterface::GetGCoreInterface()->AI_AllocateSensor(eSensorType);
+	if (!pSensor)
+	{
+		ASSERTMSG(0, TString("TAISensorMgr::AllocateSensor(): Failed to allocate sensor \"%s\".  Update TGCoreInterface::AllocateAISensor().", TAITools::SensorTypeNameFromEnum(eSensorType)));
+	}
+	return pSensor;
+}
 
 
 

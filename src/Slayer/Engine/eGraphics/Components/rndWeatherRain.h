@@ -93,7 +93,7 @@ public:
 	void Enable(bool enable) { m_enable = enable; }
 	void TurnOff();
 	void SetForce(bool force) { m_force = force; }
-	bool IsEnabled();
+	bool IsEnabled() { return m_enable; }
 	void AddSplash(const TVector& pos);
 	TRndRainSplash& GetRainSplashManager();
 	void SetTextures(TResource<TRndTexture>& diffuse, TResource<TRndTexture>& normal, TResource<TRndTexture>& splash);

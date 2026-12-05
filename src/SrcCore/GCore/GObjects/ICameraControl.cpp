@@ -125,8 +125,8 @@ template TArray<const char*>::TArray(int);
 // GLOBAL: SHH 0x11a98d78
 ICameraControlManager* ICameraControlManager::m_pSingleton = 0;
 INSTANCE_IMPLEMENT(ICameraControlManager, IEntity) // FUNCTION: SHH 0x1048d9d0 // FUNCTION: SHH 0x1048d9e0 // FUNCTION: SHH 0x1048d9f0 // FUNCTION: SHH 0x1048da00 // FUNCTION: SHH 0x1048da10
-
-
+#include "XMLDataLoader.h"
+#include "TInstRenderData.h"
 // GLOBAL: SHH 0x118e4d00
 const char* g_pPresetDesc[10] =
 {
@@ -150,7 +150,7 @@ const char* ICameraControlManager::s_MASTERCAMERA_MODE_NAMES[4] =
 	0
 };
 #include "GOTypes.h"
-
+#include "CommandManager.h"
 ICameraControlManager::ICameraControlManager() // FUNCTION: SHH 0x1048da50
 	: m_CameraMode(0), m_SlayEdCameraSlowMode(false), m_Debug_IsCameraLocked(false),
 	  m_Debug_LockedInObjectCamera(false), m_DebugKeyHeld(false), m_LockDebugCameraChange(false),
@@ -744,32 +744,32 @@ const char* ICameraControlManager::Debug_ObjectCameraUpdate_GetFocusMeshName() /
 
 
 
+bool ICameraControlManager::Debug_ObjectCameraUpdate_UpdateFocus() // FUNCTION: SHH 0x10490da0
+{
+	if (!m_Debug_ObjectCameraFocusId)
+		return false;
 
+	IObject* pObject = TGO::GetObject(m_Debug_ObjectCameraFocusId, false);
+	if (!pObject)
+		return false;
 
+	TGMMesh* pMesh = pObject->Mesh();
+	if (!pMesh)
+		return false;
 
+	if (!pMesh->m_pModel.IsPtrValid())
+		return false;
 
+	TRndModel* pModel = pMesh->m_pModel.GetPtr();
 
+	m_Debug_Focus = pObject->Mtx_GetWorld() * TVector(pModel->GetTemplateBoundSphere().m_center);
+	m_Debug_Zoom = pModel->GetTemplateBoundSphere().GetRadius();
 
+	m_Debug_Pitch = 0.0f;
+	m_Debug_Yaw = MATan(pObject->Mtx_GetWorld().rz.x, pObject->Mtx_GetWorld().rz.z) * (double)57.29577951308232f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -969,55 +969,55 @@ const char* ICameraControlManager::Debug_GetCameraModeName() // FUNCTION: SHH 0x
 
 
 
+void ICameraControlManager::Debug_SetCameraMode(int mode) // FUNCTION: SHH 0x10492950
+{
+	if (mode == m_CameraMode)
+		return;
 
+	if (mode < 0 || mode >= 3)
+		return;
 
+	int PreviousMode = m_CameraMode;
+	m_CameraMode = mode;
 
+	m_SlayEdCameraSlowMode = false;
 
+	switch (m_CameraMode)
+	{
+	case 0: break;
+	case 2:
+		{
+			m_Debug_ObjectCameraFocusId = TGO::GetPlayer()->GetID();
 
+			m_dDebug_FocusObjects.Clear();
+			TGO::List_GetNearObject(m_dDebug_FocusObjects, TProximity(Mtx_GetPosition(), 500.0f), IObject::GetClassScriptDef(), true, -1, false);
+			for (int i = m_dDebug_FocusObjects.Length() - 1; i >= 0; --i)
+			{
+				IObject* pObject = m_dDebug_FocusObjects[i];
+				if (!pObject->Mesh() || !pObject->Mesh()->m_pModel.IsPtrValid())
+				{ m_dDebug_FocusObjects.Remove(i); continue; }
+			}
 
+			if (!m_dDebug_FocusObjects.IsEmpty())
+			{
+				TGO::List_SortByDistance(m_dDebug_FocusObjects, Mtx_GetPosition());
+				m_Debug_ObjectCameraFocusId = m_dDebug_FocusObjects[0]->GetID();
+			}
 
+			Debug_ObjectCameraUpdate_UpdateFocus();
+		}
+		break;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (pCharacter)
+	{
+		if (m_CameraMode == 0)
+			static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(pCharacter->inputId, false, false);
+		else if (PreviousMode == 0)
+			static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(pCharacter->inputId, true, true);
+	}
+}
 
 
 
@@ -1615,51 +1615,51 @@ void ICameraControlManager::GetDebugStrings(TArray<TColorString>& dStrings) // F
 
 
 
+void ICameraControlManager::GetCameraInput(bool& isMouse, TVector& move, TVector2& rot, TVector2& fovZoom, bool bFirstPerson, bool bBuffered, unsigned char eIS) // FUNCTION: SHH 0x10494540
+{
+	isMouse = false;
 
+	unsigned char CameraInputStream;
+	if (eIS < 4)
+		CameraInputStream = eIS;
+	else
+		CameraInputStream = (unsigned char)IStandard->base.pIF->pDynamicParams->inputstream;
 
+	move.x = 0.0f; move.y = 0.0f; move.z = 0.0f;
+	rot.x = 0.0f; rot.y = 0.0f;
+	fovZoom.x = 0.0f; fovZoom.y = 0.0f;
 
+	TCommandManager* pComMan = static_cast<TCommandManager*>(TCommandManager::GetSingleton());
 
+	const TCommandState& ComUp = pComMan->GetCommandState(CameraInputStream, 0, bBuffered, 0);
+	const TCommandState& ComDown = pComMan->GetCommandState(CameraInputStream, 1, bBuffered, 0);
+	const TCommandState& ComRight = pComMan->GetCommandState(CameraInputStream, 3, bBuffered, 0);
+	const TCommandState& ComLeft = pComMan->GetCommandState(CameraInputStream, 2, bBuffered, 0);
+	const TCommandState& CameraX = pComMan->GetCommandState(CameraInputStream, 0x13, bBuffered, 0);
+	const TCommandState& CameraY = pComMan->GetCommandState(CameraInputStream, 0x14, bBuffered, 0);
 
+	if (CameraX.m_Info.m_device == 1 || CameraY.m_Info.m_device == 1)
+		isMouse = true;
 
+	if (MAbs(ComUp.m_Info.m_value) > 0.0)
+		move.z = ComUp.m_Info.m_value;
+	else if (MAbs(ComDown.m_Info.m_value) > 0.0)
+		move.z = ComDown.m_Info.m_value;
 
+	if (MAbs(ComRight.m_Info.m_value) > 0.0)
+		move.x = ComRight.m_Info.m_value;
+	else if (MAbs(ComLeft.m_Info.m_value) > 0.0)
+		move.x = ComLeft.m_Info.m_value;
 
+	rot.x = CameraX.m_Info.m_value;
+	rot.y = CameraY.m_Info.m_value;
 
+	if (IStandard->base.pIF->pDynamicParams->cameraInvertThirdVert)
+		rot.y *= -1.0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (IStandard->base.pIF->pDynamicParams->cameraInvertThirdHoriz)
+		rot.x *= -1.0;
+}
 
 
 
@@ -1814,60 +1814,60 @@ void ICameraControlManager::Singleton_OnMapEvent(const char* szMapName, IObject:
 
 
 
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+void ICameraControlManager::ReloadDefaultCameras() // FUNCTION: SHH 0x10495130
+{
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML)
+		return;
 
+	IEngine()->Res()->BeginDebugLock();
 
+	int activeCameraNdx = -1;
+	for (int i = 0; i < m_dDefaultCameras.Length(); ++i)
+	{
+		ICameraControl* pCamera = m_dDefaultCameras[i];
+		if (pCamera->m_bTriggered)
+		{
+			activeCameraNdx = i;
+			break;
+		}
+	}
 
+	for (int i = 0; i < m_dDefaultCameras.Length(); ++i)
+	{
+		ICameraControl* pCamera = m_dDefaultCameras[i];
+		TFileName PathFilename(TString("gameinfo\\camera\\%s.xml", pCamera->m_name.GetBufPtr()), LOWERCASE);
+		if (!IEngine()->Res()->QueryResourceExists(PathFilename, 0x15))
+			continue;
 
+		pCamera->m_dComponentList.Reset();
+		TXMLDataLoader::XML_Deserialize("Camera", *pCamera, PathFilename, false);
 
+		for (int ii = pCamera->m_dComponentList.Length() - 1; ii >= 0; --ii)
+		{
+			if (pCamera->m_dComponentList[ii].GetData())
+				pCamera->m_dComponentList[ii].GetData()->Init(pCamera);
+			else
+				pCamera->m_dComponentList.Remove(ii);
+		}
+	}
 
+	for (int i = 0; i < m_dDefaultCameras.Length(); ++i)
+	{
+		ICameraControl* pCamera = m_dDefaultCameras[i];
+		if (i == activeCameraNdx)
+		{
+			pCamera->UnTrigger();
+			pCamera->Trigger();
+		}
+		else
+		{
+			pCamera->UnTrigger();
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IEngine()->Res()->EndDebugLock();
+}
 
 
 
@@ -2699,17 +2699,17 @@ bool ICameraControl::CheckForPresetSwitch() // FUNCTION: SHH 0x104991f0
 	return bSwitched;
 }
 
-
-
-
-
-
-
-
-
-
-
-
+void ICameraControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10499420
+{
+	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_all));
+	dList.Add(new TInstRenderDataSprite("Camera", 32.0f));
+	for (int i = 0, len = m_dComponentList.Length(); i < len; ++i)
+	{
+		if (m_dComponentList[i].GetData())
+			m_dComponentList[i].GetData()->SlayEd_QueryDrawInfo(dList, this);
+	}
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}
 
 
 
@@ -3278,6 +3278,20 @@ void ICameraControlTriggerBound::Prop_Serialize() // FUNCTION: SHH 0x1049afe0
 bool ICameraControlTriggerBound::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1049b070
 {
 	return IEntity::GetDebugWatchInfo(dList, mode, worldOrigin);
+}
+
+void ICameraControlTriggerBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1049b0a0
+{
+	dList.Add(new TInstRenderDataSprite("triggercamera", 32.0f));
+	m_bound.SlayEd_QueryDrawInfo(dList, 0);
+	if (m_pCameraControl)
+		dList.Add(new TInstRenderDataLink(this, m_pCameraControl, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}
+
+void ICameraControlTriggerBound::Resize(float units) // FUNCTION: SHH 0x1049b300
+{
+	m_bound.Resize(units);
 }
 
 // FUNCTION: SHH 0x1049faf0 ??_GICameraControlTriggerBound@@UAEPAXI@Z

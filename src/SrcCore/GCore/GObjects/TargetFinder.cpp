@@ -4,27 +4,110 @@
 #include "StdAssert.h"
 #include "CharScriptImplement.h"
 #include "GCharGrappling.h"
+#include "TargetProspect.h"
+#include "IPickup.h"
+#include "GPhysicsData.h"
+#include "ITriggerActivate.h"
+#include "../AIAttributes.h"
+#include "../AIWorkingMemory.h"
+#include "../../GScriptCore/ScriptCharacter.h"
+#include "../../../Slayer/Standard/StdMathTrig.h"
+#ifdef GetObject
+#undef GetObject
+#endif
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-TTargetFinder::TTargetFinder(ICharacter* pCharacter) // STUB: SHH 0x106e9e70 // Needs the character/proximity query, prospect filters or grapple state.
+struct TGTargeterTransform
 {
+	TVector pos;
+	TMatrix3 invRotation;
+};
+
+TTargetFinder::TTargetFinder(ICharacter* pCharacter) // FUNCTION: SHH 0x106e9e70
+{
+	m_defaultProspect.type = GTARGETTYPE_NONE;
+	m_defaultProspect.id = 0;
+	m_defaultProspect.angle = 0;
+	m_defaultProspect.xzDistSq = 0.0f;
+	m_defaultProspect.y = 0.0f;
+	m_pMe = pCharacter;
+	m_idTarget = 0;
+
+	m_proximity[0] = TProximity(m_pMe->Mtx_GetPosition(), 300.0f);
+	m_proximity[1] = TProximity(m_pMe->Mtx_GetPosition(), 128.0f);
+}
+
+
+
+
+void TTargetFinder::UpdateCharacters() // FUNCTION: SHH 0x106ea0b0
+{
+	bool bChanged = false;
+	for (int i = m_dCharacters.Length() - 1; i >= 0; i--)
+	{
+		IObject* pObj = TGO::GetObject(m_dCharacters[i].id, false);
+		if (!pObj || pObj->m_health.current <= 0.0 ||
+			(pObj->Mtx_GetPosition() - m_pMe->Mtx_GetPosition()).LengthSquared() > m_pMe->GetAI()->GetAttributes()->Get_OuterWaitRadius() * m_pMe->GetAI()->GetAttributes()->Get_OuterWaitRadius())
+		{
+			m_dCharacters.Remove(i);
+			bChanged = true;
+		}
+		else if (!m_pMe->m_script->AI_ShouldAttack(m_dCharacters[i].id, false))
+		{
+			m_dCharacters.Remove(i);
+			bChanged = true;
+		}
+	}
+
+	const TArray<unsigned int>& dEnemies = m_pMe->GetAI()->GetWorkingMemory()->GetCachedEnemies(m_pMe->GetAI());
+	TGTargeterTransform aTransform;
+	aTransform.pos = m_pMe->Mtx_GetWorld().rl;
+	Matrix3Inverse(&aTransform.invRotation, m_pMe->Mtx_GetWorld().Get_Matrix3());
+	for (int i = 0, n = dEnemies.Length(); i < n; i++)
+	{
+		ICharacter* pChar = static_cast<ICharacter*>(TGO::GetObject(dEnemies[i], false));
+		if (pChar)
+		{
+			if (pChar->m_health.current <= 0.0)
+				continue;
+			if (m_pMe == TGO::GetPlayer() && !pChar->GetAI()->Enabled())
+				continue;
+
+			float maxY = 50.0f;
+			if (MAbs(pChar->Mtx_GetPosition().y - m_pMe->Mtx_GetPosition().y) < maxY)
+			{
+				TGTargetProspect aProspect;
+				aProspect.type = GTARGETTYPE_NONE;
+				pChar->GetAsTarget(aProspect, m_pMe, aTransform);
+				bool bFound = false;
+				for (int j = m_dCharacters.Length() - 1; j >= 0; j--)
+				{
+					if (m_dCharacters[j].id == aProspect.id)
+					{
+						bFound = true;
+						break;
+					}
+				}
+				if (bFound)
+					continue;
+
+				if (aProspect.type != GTARGETTYPE_NONE)
+				{
+					m_dCharacters.Add(aProspect);
+					bChanged = true;
+				}
+			}
+		}
+	}
+
+	if (bChanged)
+	{
+		TSortProspectsDefault sorter(m_pMe);
+		SortProspects(m_dCharacters, sorter);
+	}
+
+
+
+
 
 
 
@@ -38,111 +121,28 @@ TTargetFinder::TTargetFinder(ICharacter* pCharacter) // STUB: SHH 0x106e9e70 // 
 
 }
 
-
-void TTargetFinder::UpdateCharacters() // STUB: SHH 0x106ea0b0 // Needs the character prospect update and validity filters.
+int TTargetFinder::GetClosestTarget(const TVector& direction, float cosAngle, int excludeTarget) // STUB: SHH 0x106ea600
 {
-	// Needs the character prospect update and validity filters.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-int TTargetFinder::GetClosestTarget(const TVector& direction, float cosAngle, int excludeTarget) // STUB: SHH 0x106ea600 // Needs the angle and distance filtering of character prospects.
-{
-	// Needs the angle and distance filtering of character prospects.
-	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	float bestDot = -1.0f;
+	int bestTarget = 0;
+	for (int i = 0; i < m_dCharacters.Length(); i++)
+	{
+		if (m_dCharacters[i].id != excludeTarget)
+		{
+			IObject* pObj = TGO::GetObject(m_dCharacters[i].id, false);
+			if (pObj)
+			{
+				const TVector& vDir = (pObj->Mtx_GetPosition() - m_pMe->Mtx_GetPosition()).Normal();
+				float dot = m_pMe->Mtx_GetWorld().rz ^ vDir;
+				if (dot > cosAngle && (vDir ^ direction) > 0.0f && dot > bestDot)
+				{
+					bestDot = dot;
+					bestTarget = m_dCharacters.At(i).id;
+				}
+			}
+		}
+	}
+	return bestTarget;
 
 
 
@@ -193,29 +193,28 @@ bool TTargetFinder::AddCharacterProspect(IObject* pObject, TGTargeterTransform& 
 }
 
 
-bool TTargetFinder::AddBreakableProspect(IObject* pObject, TGTargeterTransform& transform, TArray<TGTargetProspect>& prospectList) // STUB: SHH 0x106ea8d0 // Needs the breakable object prospect filters.
+bool TTargetFinder::AddBreakableProspect(IObject* pObject, TGTargeterTransform& transform, TArray<TGTargetProspect>& prospectList) // FUNCTION: SHH 0x106ea8d0
 {
-	// Needs the breakable object prospect filters.
+	if (pObject)
+	{
+		TGTargetProspect prospect;
+		prospect.type = GTARGETTYPE_NONE;
+		pObject->GetAsTarget(prospect, m_pMe, transform);
+		if (prospect.type & GTARGETTYPE_BREAKABLE)
+		{
+			TCollision coll;
+			TVector target = pObject->Mtx_GetPosition();
+			TVector source = m_pMe->Mtx_GetPosition();
+			source.y += 24.0;
+			target.y = source.y;
+			if (!TGO::TestCollision_LineTrace(coll, source, target, 0.0f, 4, 0, 0))
+			{
+				prospectList.Add(prospect);
+				return true;
+			}
+		}
+	}
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -228,72 +227,125 @@ bool TTargetFinder::AddBreakableProspect(IObject* pObject, TGTargeterTransform& 
 
 }
 
-bool TTargetFinder::AddPickupProspect(IObject* pObject, TGTargetProspect& prospect, TArray<TGTargetProspect>& prospectList) // STUB: SHH 0x106eaa20 // Needs the pickup object prospect filters.
+bool TTargetFinder::AddPickupProspect(IObject* pObject, TGTargetProspect& prospect, TArray<TGTargetProspect>& prospectList) // FUNCTION: SHH 0x106eaa20
 {
-	// Needs the pickup object prospect filters.
+	IPickup* pPickup = rtti_cast<IPickup>(pObject);
+	if (pPickup && (!m_pMe->AI() || pPickup->CanAIPickup()))
+	{
+		TVector targetPos = pPickup->Mtx_GetPosition();
+		TVector match = m_pMe->Mtx_GetPosition();
+		targetPos.y = 0.0f;
+		match.y = 0.0f;
+		TVector diff(targetPos.x - match.x, targetPos.y - match.y, targetPos.z - match.z);
+		float xzDistSq = diff.LengthSquared();
+		targetPos.y = pPickup->Mtx_GetPosition().y;
+		match.y = m_pMe->Mtx_GetPosition().y;
+
+		if (xzDistSq < 2025.0)
+		{
+			float yDiff = targetPos.y - match.y;
+			if (yDiff > -1.0 && yDiff < 74.0)
+			{
+				prospectList.Add(prospect);
+				return true;
+			}
+		}
+
+		targetPos.y += 3.0;
+
+
+
+
+
+
+
+
+
+
+
+		ASSERTMSG((targetPos).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", targetPos.x, targetPos.y, targetPos.z, __LINE__, __FILE__));
+
+
+
+
+
+		match.y += 40.0;
+		ASSERTMSG((match).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", match.x, match.y, match.z, __LINE__, __FILE__));
+
+		physics::tests::TWorldTraceOutput info;
+		if (!TGO::TestCollision_LineTrace(info, match, targetPos, 0.0f, 0x14, 0, 0) || info.m_hitObject == pPickup)
+		{
+			prospectList.Add(prospect);
+			return true;
+		}
+	}
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
-void TTargetFinder::FindProspects(unsigned int mode, TArray<TGTargetProspect>& dProspects, unsigned int type) // STUB: SHH 0x106eaf30 // Needs the proximity query and prospect selection.
+
+
+
+
+void TTargetFinder::FindProspects(unsigned int mode, TArray<TGTargetProspect>& dProspects, unsigned int type) // FUNCTION: SHH 0x106eaf30
 {
-	// Needs the proximity query and prospect selection.
+	TTimerManager::PushTimer(__FILE__, __LINE__, "FindProspects");
+	dProspects.Clear();
 
+	TGTargeterTransform aTransform;
+	aTransform.pos = m_pMe->Mtx_GetWorld().rl;
+	Matrix3Inverse(&aTransform.invRotation, m_pMe->Mtx_GetWorld().Get_Matrix3());
 
+	switch (mode)
+	{
+	case 0:
+		m_proximity[0].location = m_pMe->Mtx_GetPosition();
+		if ((type & GTARGETTYPE_CHARACTER) && m_pMe->GetAI())
+		{
+			if (m_pMe->AI())
+			{
+				if (m_pMe->GetAI()->GetBrain()->Get_TargetType() == TARGET_Character)
+				{
+					AddCharacterProspect(TGO::GetObject(m_pMe->GetAI()->GetBrain()->Get_TargetObject(), false), aTransform, dProspects);
+				}
+			}
+			else
+			{
+				const TArray<unsigned int>& dEnemies = m_pMe->GetAI()->GetWorkingMemory()->GetCachedEnemies(m_pMe->GetAI());
+				for (int i = 0; i < dEnemies.Length(); i++)
+				{
+					AddCharacterProspect(TGO::GetObject(dEnemies[i], false), aTransform, dProspects);
+				}
+			}
+		}
 
+		if ((type & GTARGETTYPE_BREAKABLE) && TGO::GetPlayer() == m_pMe)
+		{
+			m_dObjectList.Clear();
+			TGO::List_GetNearObject(m_dObjectList, m_proximity[0], 0x200);
+			for (int i = 0; i < m_dObjectList.Length(); i++)
+			{
+				AddBreakableProspect(m_dObjectList[i], aTransform, dProspects);
+			}
+		}
+		break;
 
+	case 1:
+		m_dObjectList.Clear();
+		m_proximity[1].location = m_pMe->Mtx_GetPosition() + TVector(0.0f, 50.0f, 0.0f);
+		TGO::List_GetNearObject(m_dObjectList, m_proximity[1], 0x4000);
+		for (int i = 0; i < m_dObjectList.Length(); i++)
+		{
+			IObject* pObj = m_dObjectList.At(i);
+			TGTargetProspect aProspect;
+			aProspect.type = GTARGETTYPE_NONE;
+			pObj->GetAsTarget(aProspect, m_pMe, aTransform);
+			if (aProspect.type & GTARGETTYPE_PICKUP)
+			{
+				AddPickupProspect(pObj, aProspect, dProspects);
+			}
+			else if (aProspect.type & GTARGETTYPE_TRIGGERACTIVATE)
+			{
+				ITriggerActivate* trigger = rtti_cast<ITriggerActivate>(pObj);
 
 
 
@@ -317,70 +369,17 @@ void TTargetFinder::FindProspects(unsigned int mode, TArray<TGTargetProspect>& d
 
 
 
+				ASSERTMSG(trigger != NULL, "Attempting to target TRIGGERACTIVATE interaction which is not an ITriggerActivate!");
+				dProspects.Add(aProspect);
+			}
+		}
+		break;
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
 ICharacter* TTargetFinder::GetCharacterTarget() const // FUNCTION: SHH 0x106eb570

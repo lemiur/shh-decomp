@@ -70,7 +70,7 @@ public:
 	void Enable(bool enable) { m_enable = enable; }
 	void TurnOff();
 	void SetForce(bool force) { m_force = force; }
-	bool IsEnabled();
+	bool IsEnabled() { return m_enable; }
 	void Release();
 	virtual void OnMapUnload();
 	virtual void OnMapLoad();

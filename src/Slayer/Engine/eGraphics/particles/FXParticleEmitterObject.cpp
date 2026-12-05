@@ -11,6 +11,9 @@
 
 #include "TOption.h"
 
+TArray<TString> TFXParticleEmitterObject::m_strEmitterTypes;
+TArray<TString> TFXParticleEmitterObject::m_strLiveUntilUntriggerTypes;
+
 
 
 
@@ -152,7 +155,62 @@ void TFXParticleEmitterObject::Copy(TFXParticleEmitter* pSrcEmitter) // FUNCTION
 }
 
 
-// STUB: SHH 0x10feca00 // void TFXParticleEmitterObject::GenerateBox() // The box face selection and bounds branches are unresolved.
+void TFXParticleEmitterObject::GenerateBox() // FUNCTION: SHH 0x10feca00
+{
+	GetPoint() = TVector(0.0f, 0.0f, 0.0f);
+	TFXParticleEmitter::GetVector() = TRandom::RandNormal();
+	if (m_Flags & EMIT_SHELL)
+	{
+		int nSides = 4;
+		if (m_Flags & EMIT_TOP)
+			nSides++;
+		if (m_Flags & EMIT_BOTTOM)
+			nSides++;
+		int iSide = TRandom::RandInt(nSides);
+		GetPoint().x = TRandom::RandInRange(-m_Dims.x, m_Dims.x);
+		GetPoint().y = TRandom::RandInRange(-m_Dims.y, m_Dims.y);
+		GetPoint().z = m_Dims.z;
+		if (m_Flags & EMIT_ALONG_NORMAL)
+		{
+			TFXParticleEmitter::GetVector().Set(0.0f, 0.0f, 1.0f);
+			if (m_Flags & EMIT_NORMAL_INWARD)
+				TFXParticleEmitter::GetVector().z *= -1.0;
+		}
+		else
+			TFXParticleEmitter::GetVector() = TRandom::RandNormal();
+
+		switch (iSide)
+		{
+			case 1:
+				GetPoint().z *= -1.0;
+				TFXParticleEmitter::GetVector().z *= -1.0;
+				break;
+			case 2:
+				GetPoint().Set(GetPoint().z, GetPoint().y, GetPoint().x);
+				TFXParticleEmitter::GetVector().Set(TFXParticleEmitter::GetVector().z, TFXParticleEmitter::GetVector().y, TFXParticleEmitter::GetVector().x);
+				break;
+			case 3:
+				GetPoint().Set(-GetPoint().z, GetPoint().y, GetPoint().x);
+				TFXParticleEmitter::GetVector().Set(-TFXParticleEmitter::GetVector().z, TFXParticleEmitter::GetVector().y, TFXParticleEmitter::GetVector().x);
+				break;
+		}
+	}
+	else
+	{
+		GetPoint().x = TRandom::RandInRange(-m_Dims.x, m_Dims.x);
+		GetPoint().y = TRandom::RandInRange(-m_Dims.y, m_Dims.y);
+		GetPoint().z = TRandom::RandInRange(-m_Dims.z, m_Dims.z);
+		if (m_Flags & EMIT_ALONG_NORMAL)
+		{
+			TFXParticleEmitter::GetVector() = GetPoint();
+			TFXParticleEmitter::GetVector().Normalize();
+			if (m_Flags & EMIT_NORMAL_INWARD)
+				TFXParticleEmitter::GetVector() *= -1.0f;
+		}
+		else
+			TFXParticleEmitter::GetVector() = TRandom::RandNormal();
+	}
+}
 
 
 
@@ -491,11 +549,76 @@ void TFXParticleEmitterObject::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x
 
 }
 
-// STUB: SHH 0x10feb800 (no PDB evidence: ?GetOptionsList@TFXParticleEmitterObject@@UAEXAAUTOptionsList@@@Z) // The PC options-list construction API is unresolved.
+void TFXParticleEmitterObject::GetOptionsList(TOptionsList& aOptionsList) // FUNCTION: SHH 0x10feb800
+{
+	if (!m_strEmitterTypes.Length())
+	{
+		m_strEmitterTypes.Add("Sphere");
+		m_strEmitterTypes.Add("Plane");
+		m_strEmitterTypes.Add("Box");
+		m_strEmitterTypes.Add("Cylinder");
+		m_strEmitterTypes.Add("Cone");
+	}
+	if (!m_strLiveUntilUntriggerTypes.Length())
+	{
+		m_strLiveUntilUntriggerTypes.Add("Off");
+		m_strLiveUntilUntriggerTypes.Add("Mirror");
+		m_strLiveUntilUntriggerTypes.Add("Repeat");
+		m_strLiveUntilUntriggerTypes.Add("Constant");
+	}
+	aOptionsList.Opt_AddInteger("Creation Maximum", m_nEmissionCap, 0, 0x7fffffff, 0);
+	aOptionsList.Opt_AddIntDropList("Live Until Untrigger", m_liveUntilUntrigger, m_strLiveUntilUntriggerTypes, 0);
+	aOptionsList.Opt_AddMod("Emission Rate", m_fEmissionRate, -1e38f, 1e38f, "%0.2f", 0);
+	aOptionsList.Opt_AddIntDropList("Emitter Shape", reinterpret_cast<int&>(m_iObjectType), m_strEmitterTypes, 0);
+	aOptionsList.Opt_AddGroupPush("Emitter Size", 0);
+	aOptionsList.Opt_AddMod("Width", m_Width, -1e38f, 1e38f, "%0.2f", 0);
+	aOptionsList.Opt_AddMod("Height", m_Height, -1e38f, 1e38f, "%0.2f", 0);
+	aOptionsList.Opt_AddMod("Depth", m_Depth, -1e38f, 1e38f, "%0.2f", 0);
+	aOptionsList.Opt_AddGroupPop("Emitter Size", 0);
+	aOptionsList.Opt_AddFlagBit("Cap - Top", m_Flags, EMIT_TOP, 0);
+	aOptionsList.Opt_AddFlagBit("Cap - Bottom", m_Flags, EMIT_BOTTOM, 0);
+	aOptionsList.Opt_AddFlagBit("Normal - Direction", m_Flags, EMIT_ALONG_NORMAL, 0);
+	aOptionsList.Opt_AddFlagBit("Normal - Flip", m_Flags, EMIT_NORMAL_INWARD, 0);
+	aOptionsList.Opt_AddFlagBit("Surface", m_Flags, EMIT_SHELL, 0);
+	aOptionsList.Opt_AddMod("Initial Velocity", m_fVelocity, -1e38f, 1e38f, "%0.2f", 0);
+}
 
-// STUB: SHH 0x10febe70 (no PDB evidence: ?GetEmitterOptionsList@TFXParticleEmitterObject@@QAEXAAUTOptionsList@@@Z) // The emitter options-list entries and defaults are unresolved.
+void TFXParticleEmitterObject::GetEmitterOptionsList(TOptionsList& aOptionsList) // FUNCTION: SHH 0x10febe70
+{
+	if (!m_strEmitterTypes.Length())
+	{
+		m_strEmitterTypes.Add("Sphere");
+		m_strEmitterTypes.Add("Plane");
+		m_strEmitterTypes.Add("Box");
+		m_strEmitterTypes.Add("Cylinder");
+		m_strEmitterTypes.Add("Cone");
+	}
+	if (!m_strLiveUntilUntriggerTypes.Length())
+	{
+		m_strLiveUntilUntriggerTypes.Add("Off");
+		m_strLiveUntilUntriggerTypes.Add("Mirror");
+		m_strLiveUntilUntriggerTypes.Add("Repeat");
+		m_strLiveUntilUntriggerTypes.Add("Constant");
+	}
+	aOptionsList.Opt_AddInteger("Creation Maximum", m_nEmissionCap, 0, 0x7fffffff, 0)->SetHelpText("The maximum number of total particles to emit.  Once this maximum is reached, the particle system is deactivated.  0 = Unlimited.");
+	aOptionsList.Opt_AddIntDropList("Live Until Untrigger", m_liveUntilUntrigger, m_strLiveUntilUntriggerTypes, 0)->SetHelpText("This influences the alpha of particles.  Usually you want it off.");
+	aOptionsList.Opt_AddMod("Emission Rate", m_fEmissionRate, -1e38f, 1e38f, "%0.2f", 0)->SetHelpText("The total number of particles to emit every second.");
+	aOptionsList.Opt_AddIntDropList("Emitter Shape", reinterpret_cast<int&>(m_iObjectType), m_strEmitterTypes, 0)->SetHelpText("The shape of the volume from which particles can be emitted.");
+	aOptionsList.Opt_AddGroupPush("Emitter Size", 0)->SetHelpText("The size of the emitting volume.");
+	aOptionsList.Opt_AddMod("Width", m_Width, -1e38f, 1e38f, "%0.2f", 0)->SetHelpText("The width of the emitting volume (X-Axis)");
+	aOptionsList.Opt_AddMod("Height", m_Height, -1e38f, 1e38f, "%0.2f", 0)->SetHelpText("The height of the emitting volume (Y-Axis)");
+	aOptionsList.Opt_AddMod("Depth", m_Depth, -1e38f, 1e38f, "%0.2f", 0)->SetHelpText("The depth of the emitting volume (Z-Axis)");
+	aOptionsList.Opt_AddGroupPop("Emitter Size", 0);
+}
 
-// STUB: SHH 0x10fec540 (no PDB evidence: ?GetFlagOptionsList@TFXParticleEmitterObject@@QAEXAAUTOptionsList@@@Z) // The options-list flags and entry layout are unresolved.
+void TFXParticleEmitterObject::GetFlagOptionsList(TOptionsList& aOptionsList) // FUNCTION: SHH 0x10fec540
+{
+	aOptionsList.Opt_AddFlagBit("Cap - Top", m_Flags, EMIT_TOP, 0)->SetHelpText("When enabled, the top half of the emitting volume will emit particles (shape-permitting).");
+	aOptionsList.Opt_AddFlagBit("Cap - Bottom", m_Flags, EMIT_BOTTOM, 0)->SetHelpText("When enabled, the bottom half of the emitting volume will emit particles (shape-permitting).");
+	aOptionsList.Opt_AddFlagBit("Normal - Direction", m_Flags, EMIT_ALONG_NORMAL, 0)->SetHelpText("When enabled, the initial vector of a particle is determined by the normal of the location it was spawned from in the emitter.");
+	aOptionsList.Opt_AddFlagBit("Normal - Flip", m_Flags, EMIT_NORMAL_INWARD, 0)->SetHelpText("When enabled, all particle starting directions are reversed.  This effectively causes particles to move in towards the emitter.");
+	aOptionsList.Opt_AddFlagBit("Surface", m_Flags, EMIT_SHELL, 0)->SetHelpText("When enabled, particles will only spawn on the surface of the emitting volume.");
+}
 
 void TFXParticleEmitterObject::GetVelocityOptionsList(TOptionsList& aOptionsList) // FUNCTION: SHH 0x10fec710
 {

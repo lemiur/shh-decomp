@@ -153,7 +153,32 @@ struct TRotator {
 }; // sizeof 0xC
 
 TArchive& operator<<(TArchive& aArchive, TTransform& tt);
-void ApplyRotationToMatrix(TMatrix4& applyTo, const TVector& vAxis, float fAlpha);
+inline void ApplyRotationToMatrix(TMatrix4& applyTo, const TVector& vAxis, float fAlpha)
+{
+	float fSin = sinf(fAlpha);
+	float fCos = cosf(fAlpha);
+	TMatrix4 tmRotation;
+	tmRotation.rx.x = vAxis.x * vAxis.x * (1.0f - fCos) + fCos;
+	tmRotation.rx.y = vAxis.x * vAxis.y * (1.0f - fCos) - vAxis.z * fSin;
+	tmRotation.rx.z = vAxis.x * vAxis.z * (1.0f - fCos) + vAxis.y * fSin;
+	tmRotation.ry.x = vAxis.x * vAxis.y * (1.0f - fCos) + vAxis.z * fSin;
+	tmRotation.ry.y = vAxis.y * vAxis.y * (1.0f - fCos) + fCos;
+	tmRotation.ry.z = vAxis.y * vAxis.z * (1.0f - fCos) - vAxis.x * fSin;
+	tmRotation.rz.x = vAxis.x * vAxis.z * (1.0f - fCos) - vAxis.y * fSin;
+	tmRotation.rz.y = vAxis.y * vAxis.z * (1.0f - fCos) + vAxis.x * fSin;
+	tmRotation.rz.z = vAxis.z * vAxis.z * (1.0f - fCos) + fCos;
+	tmRotation.rl.x = 0.0f;
+	tmRotation.rl.y = 0.0f;
+	tmRotation.rl.z = 0.0f;
+	applyTo *= tmRotation;
+}
+
+inline void ApplyRotationAnglesToMatrix(TMatrix4& applyTo, const TVector& vAngle)
+{
+	ApplyRotationToMatrix(applyTo, TVector(1.0f, 0.0f, 0.0f), vAngle.x * 0.017453292f);
+	ApplyRotationToMatrix(applyTo, TVector(0.0f, 1.0f, 0.0f), vAngle.y * 0.017453292f);
+	ApplyRotationToMatrix(applyTo, TVector(0.0f, 0.0f, 1.0f), vAngle.z * 0.017453292f);
+}
 
 inline void TRotator::Set(const TVector* v)
 {

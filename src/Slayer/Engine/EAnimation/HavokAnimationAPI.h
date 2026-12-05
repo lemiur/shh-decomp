@@ -61,14 +61,14 @@ struct THavokSkeletonData
 	const char* GetBoneName(int) const;
 	int GetBoneParentIndex(int) const;
 	int* GetParentIndices() const;
-	int GetNumFacialWeightBones() const;
-	unsigned short GetFacialWeightBoneId(int) const;
+	int GetNumFacialWeightBones() const { return m_facialWeightBoneIndices.Length(); }
+	unsigned short GetFacialWeightBoneId(int i) const { return m_facialWeightBoneIndices.At(i); }
 	int GetNumEyeBones() const { return m_eyeBoneIndices.Length(); }
 	unsigned short GetEyeBoneId(int eyeIndex) const { return m_eyeBoneIndices[eyeIndex]; }
-	int GetNumBlendShapes() const;
-	unsigned short GetBlendShapeId(int) const;
-	unsigned short GetMappedPSDDriverId(int) const;
-	int GetNumMappedPSDDrivers() const;
+	int GetNumBlendShapes() const { return m_blendShapeIndices.Length(); }
+	unsigned short GetBlendShapeId(int i) const { return m_blendShapeIndices.At(i); }
+	unsigned short GetMappedPSDDriverId(int i) const { return m_PSDDriverBoneIndices.At(i); }
+	int GetNumMappedPSDDrivers() const { return m_PSDDriverBoneIndices.Length(); }
 	int GetBoneIndex(const char*);
 	int GetBoneIndex(const TIDString&);
 	void AttachBoneGroup(const char*, const char*);
@@ -112,7 +112,7 @@ struct THavokSkeletonInst
 	THavokSkeletonInst(TResource<HavokAnimationAPI::THavokSkeletonData>&);
 	~THavokSkeletonInst();
 	const TString& GetModelName() const { return m_pSkeletonData->GetModelName(); }
-	bool IsSkeletonMapped() const;
+	bool IsSkeletonMapped() const { return m_pSkeletonData->IsMapped(); }
 	int GetNumBones() const { return m_pSkeletonData->GetNumBones(); }
 	void SetModelToWorldTM(const TMatrix4& transform) { m_modelToWorldTM = transform; }
 	const TMatrix4& GetModelToWorldTM() { return m_modelToWorldTM; }
@@ -323,6 +323,23 @@ inline const hkaSkeletalAnimation* HavokAnimationAPI::THavokAnimData::GetHKAnima
 		return 0;
 }
 
+inline const hkaAnimationBinding* HavokAnimationAPI::THavokAnimData::GetHKAnimationBinding(unsigned char index) const
+{
+	// Original quirk: checks m_numAnimations instead of m_numBindings.
+	if (index >= 0 && index < m_pHKAnimContainer->m_numAnimations)
+		return m_pHKAnimContainer->m_bindings[index];
+	else
+		return 0;
+}
+
+inline const hkaSkeletalAnimation* HavokAnimationAPI::THavokAnimData::GetHKAnimationFacial() const
+{
+	if (m_facialAnimIndex == -1)
+		return 0;
+	else
+		return m_pHKAnimContainer->m_animations[m_facialAnimIndex];
+}
+
 template<class Enum, class Storage>
 class hkEnum
 {
@@ -445,16 +462,40 @@ public:
 class hkaAnimationControl : public hkReferencedObject
 {
 public:
+	static void* operator new(unsigned int nbytes) { hkThreadMemory& mem = hkThreadMemory::getInstance(); hkReferencedObject* b = static_cast<hkReferencedObject*>(mem.allocateChunk(static_cast<int>(nbytes), static_cast<HK_MEMORY_CLASS>(0x3b))); b->m_memSizeAndFlags = static_cast<unsigned short>(nbytes); return b; }
+	static void operator delete(void* p) { hkReferencedObject* b = static_cast<hkReferencedObject*>(p); hkThreadMemory& mem = hkThreadMemory::getInstance(); mem.deallocateChunk(p, b->m_memSizeAndFlags, static_cast<HK_MEMORY_CLASS>(0x3b)); }
 	const hkaAnimationBinding* getAnimationBinding() const { return m_binding; }
+	void setLocalTime(float t) { m_localTime = t; }
 	void setTrackWeight(int track, unsigned char weight) { m_trackWeights[track] = weight; }
 	float m_localTime;
 	float m_weight;
 	hkArray<unsigned char> m_trackWeights;
 	const hkaAnimationBinding* m_binding;
+	hkArray<void*> m_listeners;
+	float m_motionTrackWeight;
 };
 
 class hkaDefaultAnimationControl : public hkaAnimationControl
 {
+public:
+	hkaDefaultAnimationControl(const hkaAnimationBinding* binding, hkBool startEaseIn = true, int maxCycles = -1);
+	void setMasterWeight(float weight) { m_masterWeight = weight; }
+	void setPlaybackSpeed(float speed) { m_playbackSpeed = speed; }
+protected:
+	float m_masterWeight;
+	float m_playbackSpeed;
+	unsigned int m_overflowCount;
+	unsigned int m_underflowCount;
+	int m_maxCycles;
+	int m_pad44[3];
+	hkVector4 m_easeInCurve;
+	hkVector4 m_easeOutCurve;
+	float m_easeInvDuration;
+	float m_easeT;
+	int m_easeStatus;
+	float m_cropStartAmountLocalTime;
+	float m_cropEndAmountLocalTime;
+	hkArray<void*> m_defaultListeners;
 };
 
 class hkaAnimatedSkeleton : public hkReferencedObject
@@ -463,6 +504,11 @@ public:
 	static void* operator new(unsigned int nbytes) { hkThreadMemory& mem = hkThreadMemory::getInstance(); hkReferencedObject* b = static_cast<hkReferencedObject*>(mem.allocateChunk(static_cast<int>(nbytes), HK_MEMORY_CLASS_ANIM_RIG)); b->m_memSizeAndFlags = static_cast<unsigned short>(nbytes); return b; }
 	static void operator delete(void* p) { hkReferencedObject* b = static_cast<hkReferencedObject*>(p); hkThreadMemory& mem = hkThreadMemory::getInstance(); mem.deallocateChunk(p, b->m_memSizeAndFlags, HK_MEMORY_CLASS_ANIM_RIG); }
 	hkaAnimatedSkeleton(const hkaSkeleton* skeleton);
+	virtual void stepDeltaTime(float deltaTime);
+	void addAnimationControl(hkaAnimationControl* control);
+	void removeAnimationControl(hkaAnimationControl* control);
+	int getNumAnimationControls() const { return m_animationControls.getSize(); }
+	hkaAnimationControl* getAnimationControl(int i) const { return m_animationControls[i]; }
 	const hkaSkeleton* getSkeleton() const { return m_skeleton; }
 	void setReferencePoseWeightThreshold(float val) { m_referencePoseWeightThreshold = val; }
 	void getDeltaReferenceFrame(float deltaTime, hkQsTransform& deltaMotionOut) const;
@@ -480,5 +526,40 @@ class CustomAnimatedSkeleton : public hkaAnimatedSkeleton
 public:
 	void customSampleAndCombineAnimations(hkQsTransform* poseLocalOut, hkaChunkCache* cache) const;
 };
+
+class hkVersionRegistry : public hkSingleton<hkVersionRegistry>
+{
+};
+
+class hkPackfileReader : public hkReferencedObject
+{
+public:
+	virtual void* getContents(const char* className);
+};
+
+class hkBinaryPackfileReader : public hkPackfileReader
+{
+public:
+	hkBinaryPackfileReader();
+	virtual ~hkBinaryPackfileReader();
+	virtual hkResult loadEntireFileInplace(void* buf, int bufSize);
+	virtual hkPackfileData* getPackfileData();
+	unsigned char m_pad[0x80];
+};
+
+namespace hkVersionUtil
+{
+	hkResult updateToCurrentVersion(hkPackfileReader& reader, const hkVersionRegistry& versionReg);
+}
+
+class hkRootLevelContainer
+{
+public:
+	void* findObjectByType(const char* typeName, const void* prevObject = 0) const;
+	void* findObjectByName(const char* objectName, const void* prevObject = 0) const;
+};
+
+extern const hkClass hkRootLevelContainerClass;
+extern const hkClass hkaAnimationContainerClass;
 
 #endif

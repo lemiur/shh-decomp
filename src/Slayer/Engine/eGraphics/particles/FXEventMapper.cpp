@@ -3,6 +3,13 @@
 #include "FXEventMapper.h"
 #include "StdSimple.h"
 #include "StdArchive.h"
+#include "StdMathQuat.h"
+#include "../../../StdGlobal/EGInterface.h"
+
+static inline TEInterface* IEngine()
+{
+	return IStandard->base.pIF;
+}
 
 
 
@@ -136,7 +143,22 @@ void TFXEventMapper::Clear() // FUNCTION: SHH 0x1101f350
 	m_pszEventLayerName[0] = 0;
 }
 
-// STUB: SHH 0x1101f410 // bool TFXEventMapper::UpdateOffset() // The quaternion and rotation helpers still need typed definitions.
+bool TFXEventMapper::UpdateOffset() // STUB: SHH 0x1101f410 // Blocked on StdMathQuat.h TAxisAngle(axis, angle) storing w before x,y,z without breaking StdMathTransform.cpp (outside lane).
+{
+	m_bHasOffset = true;
+	if (m_tmOffset.rl.x == 0.0 && m_tmOffset.rl.y == 0.0 && m_tmOffset.rl.z == 0.0 && m_vRotation == m_tmOffset.rl)
+	{
+		m_bHasOffset = false;
+	}
+	TVector vHoldOffset(m_tmOffset.rl);
+	TQuat spinx(TAxisAngle(m4Identity.rx, m_vRotation.x * static_cast<float>(3.14159265358979323846 / 180.0)));
+	TQuat spiny(TAxisAngle(m4Identity.ry, m_vRotation.y * static_cast<float>(3.14159265358979323846 / 180.0)));
+	TQuat spinz(TAxisAngle(m4Identity.rz, m_vRotation.z * static_cast<float>(3.14159265358979323846 / 180.0)));
+	spinx = spinx * spiny * spinz;
+	spinx.MakeMatrix(m_tmOffset);
+	m_tmOffset.rl = vHoldOffset;
+	return m_bHasOffset;
+}
 
 
 
@@ -177,7 +199,112 @@ bool TFXEventMapper::IsEventLayerNamed(const char* pszName) // FUNCTION: SHH 0x1
 	return static_cast<bool>(StrICmp(m_pszEventLayerName, pszName) == 0);
 }
 
-// STUB: SHH 0x1101f800 // bool TFXEventMapper::Serialize(TArchive& aArchive) // The event-map version branches and archive field conversions are unresolved.
+bool TFXEventMapper::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1101f800
+{
+	bool bResult = false;
+	int nVer = 0;
+	TString strMsg;
+	if (aArchive.IsReading())
+	{
+		if (aArchive.Tag("EventMapVer"))
+		{
+			aArchive << nVer;
+		}
+		else
+		{
+			TString msg("Loading particle group '%s', the version is obsolete - please close and reopen in the editor... (PACK MODE WILL NOT WORK)", aArchive.GetName());
+			Abort(msg);
+		}
+		if (nVer >= 1)
+		{
+			aArchive << m_strTemplateName;
+			if (IEngine() && IEngine()->pStaticParams)
+			{
+				m_strTemplateName.Path_GetName();
+			}
+			aArchive << strMsg;
+			m_Start.m_nMsg = TFXEventMap::GetEventMsgID(strMsg);
+			aArchive << m_Start.m_nSubMsg;
+			aArchive << m_Start.m_fTime;
+			aArchive << strMsg;
+			m_Stop.m_nMsg = TFXEventMap::GetEventMsgID(strMsg);
+			aArchive << m_Stop.m_nSubMsg;
+			aArchive << m_Stop.m_fTime;
+			aArchive << strMsg;
+			m_Drop.m_nMsg = TFXEventMap::GetEventMsgID(strMsg);
+			aArchive << m_Drop.m_nSubMsg;
+			aArchive << m_Drop.m_fTime;
+			if (nVer == 1)
+			{
+				TMatrix3 mtxOffset;
+				aArchive << mtxOffset;
+			}
+			if (nVer >= 2)
+			{
+				aArchive << m_tmOffset.rl;
+			}
+			aArchive << m_fScale;
+			if (nVer >= 3)
+			{
+				unsigned int nTemplateType;
+				aArchive << nTemplateType;
+				m_aTemplateType = static_cast<TFXType>(nTemplateType);
+				aArchive << m_strParentMesh;
+			}
+			else
+			{
+				m_aTemplateType = FXPARTICLE;
+				m_strParentMesh.Empty();
+			}
+			if (nVer >= 4)
+			{
+				aArchive << m_vRotation;
+			}
+			if (nVer == 5)
+			{
+				int nDeprecated;
+				aArchive << nDeprecated;
+				aArchive << nDeprecated;
+			}
+			if (nVer >= 6)
+			{
+				TString strLayerName;
+				aArchive << strLayerName;
+				SetEventLayerName(*strLayerName);
+			}
+		}
+		UpdateOffset();
+	}
+	else
+	{
+		aArchive.Tag("EventMapVer");
+		int nVersion = 6;
+		aArchive << nVersion;
+		aArchive << m_strTemplateName;
+		TFXEventMap::GetEventMsgName(static_cast<EParticleEventMsg>(m_Start.m_nMsg), strMsg);
+		aArchive << strMsg;
+		aArchive << m_Start.m_nSubMsg;
+		aArchive << m_Start.m_fTime;
+		TFXEventMap::GetEventMsgName(static_cast<EParticleEventMsg>(m_Stop.m_nMsg), strMsg);
+		aArchive << strMsg;
+		aArchive << m_Stop.m_nSubMsg;
+		aArchive << m_Stop.m_fTime;
+		TFXEventMap::GetEventMsgName(static_cast<EParticleEventMsg>(m_Drop.m_nMsg), strMsg);
+		aArchive << strMsg;
+		aArchive << m_Drop.m_nSubMsg;
+		aArchive << m_Drop.m_fTime;
+		aArchive << m_tmOffset.rl;
+		aArchive << m_fScale;
+		unsigned int nTemplateType = m_aTemplateType;
+		aArchive << nTemplateType;
+		aArchive << m_strParentMesh;
+		aArchive << m_vRotation;
+		TString strLayerName(GetEventLayerName());
+		aArchive << strLayerName;
+	}
+	bResult = true;
+	return bResult;
+}
 
 
 

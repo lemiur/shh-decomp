@@ -12,14 +12,14 @@
 #include "../../SrcCore/GMesh/GMMesh.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalStream.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.hpp"
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 #include "StdMemory.h"
 #include "StdMathBound.h"
 #include "StdAssert.h"
 #include "../../SrcCore/GCore/GObjects/ICharacter.h"
 // include: c:\slayer\PC
-
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 INSTANCE_IMPLEMENT(IBossBreakable, IDynamicMesh) // FUNCTION: SHH 0x10e22ea0 // FUNCTION: SHH 0x10e22eb0 // FUNCTION: SHH 0x10e22ec0 // FUNCTION: SHH 0x10e22ed0 // FUNCTION: SHH 0x10e22ee0
@@ -62,111 +62,111 @@ void IBossBreakable::Object_Remove() // FUNCTION: SHH 0x10e231b0
 }
 
 
+void IBossBreakable::PreCache() // FUNCTION: SHH 0x10e23280
+{
+	IDynamicMesh::PreCache();
 
 
+	IStandard->base.pIF->pRes->PreCache(m_destroyedMeshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, 0);
 
+	TFileName attachmentXMLFile(m_destroyedMeshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE);
 
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(attachmentXMLFile, RESOURCETYPE_BINARY_GAT))
+		IStandard->base.pIF->pRes->PreCache(attachmentXMLFile, RESOURCETYPE_BINARY_GAT, 0);
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(attachmentXMLFile, RESOURCETYPE_GAT))
+		IStandard->base.pIF->pRes->PreCache(attachmentXMLFile, RESOURCETYPE_GAT, 0);
 
+	if (IStandard->base.pIF->pRes->QueryResourceExists(m_destroyedMeshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_MODEL))
+	{
+		IStandard->base.pIF->pRes->PreCache(m_destroyedMeshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_MODEL, 0);
+	}
 
 
+	for (int i = 0; i < m_dChildBreakableMeshes.Length(); i++)
+	{
+		IStandard->base.pIF->pRes->PreCache(m_dChildBreakableMeshes[i].m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, 0);
 
+		TFileName attachmentXMLFile(m_dChildBreakableMeshes[i].m_file.GetFile(REMOVE_EXT), LOWERCASE);
 
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(attachmentXMLFile, RESOURCETYPE_BINARY_GAT))
+			IStandard->base.pIF->pRes->PreCache(attachmentXMLFile, RESOURCETYPE_BINARY_GAT, 0);
+		else if (IStandard->base.pIF->pRes->QueryResourceExists(attachmentXMLFile, RESOURCETYPE_GAT))
+			IStandard->base.pIF->pRes->PreCache(attachmentXMLFile, RESOURCETYPE_GAT, 0);
 
+		if (IStandard->base.pIF->pRes->QueryResourceExists(m_dChildBreakableMeshes[i].m_file.GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_MODEL))
+		{
+			IStandard->base.pIF->pRes->PreCache(m_dChildBreakableMeshes[i].m_file.GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_MODEL, 0);
+		}
+	}
 
 
+	for (int i = 0; i < m_dChildBreakables.Length(); i++)
+	{
+		m_dChildBreakables.At(i).PreCache();
+	}
+}
 
 
 
 
+bool IBossBreakable::Init() // FUNCTION: SHH 0x10e236f0
+{
+	memory::TScopeMemTracker memTracker("IBossBreakable", MEMORYGROUP_LEVEL_DESIGN);
 
 
 
+	if (!IDynamicMesh::Init())
+	{
+		return false;
+	}
 
+	if (StrLen(m_destroyedMeshSpec.m_file.GetFilePath()))
+	{
+		m_pDestroyedMesh = new TGMMesh;
 
+		m_pDestroyedMesh->Update_Base(Mtx_GetWorld(), 0.0f, Render_GetScale(), TVector::ZERO);
 
+		if (!m_pDestroyedMesh->Load(m_destroyedMeshSpec))
+		{
+			ASSERTMSG(0, TString("IBossBreakable could not load specified destroyed mesh '%s'", m_destroyedMeshSpec.m_file.GetFilePath()));
 
+			return false;
+		}
+	}
 
 
+	if (!m_pMesh->m_pModel.CanBeStreamed())
+	{
+		TBoundBox box;
+		m_pMesh->GetLocalBounds(m_pMesh->m_baseMesh, box);
+		m_offsetToCenter = box.GetCenter();
+	}
 
 
+	for (int i = 0; i < m_dChildBreakableMeshes.Length(); i++)
+	{
+		ASSERT(StrLen(m_dChildBreakableMeshes[i].m_file.GetFilePath()));
 
+		m_dChildMeshes.Add(new TGMMesh);
 
+		m_dChildMeshes[i]->Update_Base(Mtx_GetWorld(), 0.0f, Render_GetScale(), TVector::ZERO);
 
+		if (!m_dChildMeshes[i]->Load(m_dChildBreakableMeshes[i]))
+		{
+			ASSERTMSG(0, TString("IBossBreakable could not load specified destroyed mesh '%s'", m_dChildBreakableMeshes[i].m_file.GetFilePath()));
 
+			return false;
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < m_dChildBreakables.Length(); i++)
+	{
+		m_dChildBreakables.At(i).Init(this);
+	}
+
+	return true;
+}
 
 
 
@@ -207,24 +207,24 @@ void IBossBreakable::Prop_Serialize() // FUNCTION: SHH 0x10e24000
 
 
 
+void IBossBreakable::Trigger() // FUNCTION: SHH 0x10e24170
+{
+	TGDamage damage = m_breakController.CreateBreakDamage(this, 0);
+	TEventParams_Die params;
+	params.m_pKilledBy = 0;
+	params.m_pDamage = &damage;
+	params.m_allowDeath = true;
 
 
+	if (m_pMesh && m_pMesh != m_pDestroyedMesh)
+	{
+		m_pMesh->m_pModel->SetVisible(false);
+		delete m_pMesh;
+		m_pMesh = 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Event_Die(params);
+}
 
 
 
@@ -270,103 +270,103 @@ void IBossBreakable::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10e2
 	IStandard->base.pIF->pRes->EndStreamGroup();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IBossBreakable::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x10e243f0
+{
+	bool ignoreDamage = false;
+
+	IStandard->base.pIF->pRes->BeginStreamGroup(IObject::GetStreamGroupIndexForObject(this));
+
+	if (m_pBoss && params.m_pAttacker && params.m_pAttacker->GetID() != m_pBoss->GetID())
+	{
+		ignoreDamage = true;
+	}
+
+	if (!EnablerEnabled())
+	{
+		ignoreDamage = true;
+	}
+
+	if (params.m_healthBefore->current - params.m_healthAfter->current < m_damageThreshold)
+	{
+		ignoreDamage = true;
+	}
+
+	if (ignoreDamage)
+	{
+		*params.m_healthAfter = *params.m_healthBefore;
+		params.m_bDestroyObject = false;
+	}
+	else
+	{
+		TGDamage damage = *params.m_pDamage;
+
+		damage.vImpactVelocity = Mtx_GetWorld().rz * TGO::RandInRange(600.0f, 800.0f);
+
+		if (m_childBreakableIndex < 0)
+		{
+			m_breakController.TakeDamage(damage);
+			m_breakController.Break(damage);
+
+			if (m_dTriggerWhenDestroyed.Length() != 0)
+			{
+				SendTrigger(m_dTriggerWhenDestroyed[0], 0);
+			}
+		}
+		else if (m_childBreakableIndex < m_dChildBreakables.Length())
+		{
+			m_dChildBreakables[m_childBreakableIndex].TakeDamage(damage);
+			m_dChildBreakables[m_childBreakableIndex].Break(damage);
+
+			if (m_childBreakableIndex + 1 < m_dTriggerWhenDestroyed.Length())
+			{
+				SendTrigger(m_dTriggerWhenDestroyed[m_childBreakableIndex + 1], 0);
+			}
+		}
+
+		if (params.m_healthAfter->current < params.m_healthBefore->current)
+		{
+			SendTrigger(m_triggerWhenHit, 0);
+
+			if (m_pMesh)
+			{
+				m_pMesh->m_pModel->SetVisible(false);
+				delete m_pMesh;
+				m_pMesh = 0;
+			}
+
+			m_childBreakableIndex++;
+			if (m_childBreakableIndex < m_dChildMeshes.Length())
+			{
+				m_pMesh = m_dChildMeshes[m_childBreakableIndex];
+				m_pMesh->Update_Base(Mtx_GetWorld(), 0.0f, Render_GetScale(), TVector::ZERO);
+				m_pMesh->m_pModel->SetVisible(true);
+				m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
+				m_destroyedCollisionInit = true;
+				m_dChildMeshes[m_childBreakableIndex] = 0;
+			}
+
+			if (m_pBoss != 0 && m_childBreakableIndex < m_dChildMeshes.Length())
+			{
+				float scriptParams[2];
+				scriptParams[0] = params.m_healthAfter->current;
+				scriptParams[1] = params.m_healthBefore->current - params.m_healthAfter->current;
+				m_pBoss->ExecuteScript(TIDStringLiteral("HitBossBreakable"), 0.0f, 0);
+			}
+
+			if (m_childBreakableIndex == m_dChildMeshes.Length())
+			{
+				TGDamage damage = m_breakController.CreateBreakDamage(this, 0);
+				TEventParams_Die params;
+				params.m_pKilledBy = 0;
+				params.m_pDamage = &damage;
+				params.m_allowDeath = true;
+				Event_Die(params);
+			}
+		}
+	}
+
+	IStandard->base.pIF->pRes->EndStreamGroup();
+}
 
 
 
@@ -398,7 +398,7 @@ void IBossBreakable::RegisterStreamingMesh() // STUB: SHH 0x10e24d90 // Retail s
 	mesh.GetResourceLockName(fileName);
 
 
-	pResource = IStandard->base.pIF->Res()->GetResource(TFileName(fileName.GetFile(REMOVE_EXT)), RESOURCETYPE_MODEL);
+	pResource = IStandard->base.pIF->Res()->GetResource(fileName.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL);
 
 
 

@@ -25,7 +25,7 @@ struct TEventParams_Touch;
 struct TEventParams_UnTouch;
 struct TRndLight;
 namespace physics { struct TPhantom; }
-struct TCharacterInformation;
+#include "TMeshInfo.h"
 namespace physics { struct TCharacterProxy; }
 struct TCharacterProfile;
 struct TGMAnimMeshAHO;
@@ -1434,7 +1434,7 @@ public:
 
 
 
-	bool GetUnlimitedAmmo(); // icharacter.h:1437
+	bool GetUnlimitedAmmo() { return m_UnlimitedAmmo; } // icharacter.h:1437
 	void SetUnlimitedAmmo(bool unlimited) { m_UnlimitedAmmo = unlimited; } // icharacter.h:1438
 
 	void SetAnimTranslationOnlyScalingFactor(float factor) { m_animTranslationOnlyScalingFactor = factor; } // icharacter.h:1440
@@ -1468,7 +1468,7 @@ public:
 
 
 
-	bool IsMeshNamed(const char* name) const; // icharacter.h:1471
+	bool IsMeshNamed(const char* name) const { return pBaseInformation == 0 ? false : StrICmp(pBaseInformation->GetCurrentDescription(m_MeshIdentifier), name) == 0; } // icharacter.h:1471
 	void BeginScriptProfiler(const char* name); // icharacter.cpp:7695
 	void EndScriptProfiler(const char* name); // icharacter.cpp:7702
 	unsigned int m_buddyCharacterID;
