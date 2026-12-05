@@ -287,7 +287,7 @@ protected:
 	virtual void DrawDebugInfoTickMainGroup(); // vtbl slot 20
 	virtual void DrawDebugInfoLines(const TRectangle& rectangle, const TVector2& textExtent); // vtbl slot 21
 	virtual void DrawDebugInfoErrorMessages(const TRectangle& rectangle, const TVector2& textExtent); // vtbl slot 22
-	const TArray<unsigned char>& GetInputStreams() const;
+	const TArray<unsigned char>& GetInputStreams() const { return m_dInputStreams; }
 }; // sizeof 0xAC
 
 struct TBoneGroupConsoleDisplay : public TInteractiveConsoleDebugDisplay

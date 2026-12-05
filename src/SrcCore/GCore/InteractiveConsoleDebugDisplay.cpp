@@ -15,7 +15,7 @@
 template <class T> struct IInstancePtr;
 #include "GObjects/GO.h"
 bool TI_C_D_D_Base::sm_fieldUpdated;
-
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 // The default controller key identifiers used by the console display.
 namespace
 {
@@ -3621,8 +3621,123 @@ template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::Reset
 
 
 
-// STUB: SHH 0x10224fd0 ?On@TI_C_D_D_CommandList@@QAE_N_N@Z // Needs the PC command and input-routing behavior.
-// STUB: SHH 0x102252e0 ?Held@TI_C_D_D_CommandList@@QAE_N_N@Z // Needs the PC command and input-routing behavior.
+bool TI_C_D_D_CommandList::On(bool bInputUsed) // FUNCTION: SHH 0x10224fd0
+{
+	if (HasInputBeenUsed() || (m_dCommands.Length() == 0 && m_dKeys.Length() == 0) || !m_bEnabled)
+		return false;
+
+	bool bResult = GetInputStreams().Length() > 0;
+	for (int i = GetInputStreams().Length() - 1; i >= 0; --i)
+	{
+		for (int j = m_dCommands.Length() - 1; j >= 0 && GetInputStreams()[i] < INPUT_STREAM_COUNT; --j)
+		{
+			if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(GetInputStreams()[i], m_dCommands[j], false, 0))
+			{
+				if (!m_bAndCommands)
+				{
+					SetInputHasBeenUsed(bInputUsed);
+					return true;
+				}
+			}
+			else
+			{
+				bResult = false;
+			}
+		}
+	}
+
+	for (int k = m_dKeys.Length() - 1; k >= 0; --k)
+	{
+		if (IEngine()->Input()->DebugKeyState(m_dKeys[k]) == 1)
+		{
+			if (!m_bAndCommands)
+			{
+				SetInputHasBeenUsed(bInputUsed);
+				return true;
+			}
+		}
+		else
+		{
+			bResult = false;
+		}
+	}
+
+	SetInputHasBeenUsed(bResult);
+	return bResult;
+}
+
+bool TI_C_D_D_CommandList::Held(bool bInputUsed) // FUNCTION: SHH 0x102252e0
+{
+	if (HasInputBeenUsed() || (m_dCommands.Length() == 0 && m_dKeys.Length() == 0) || !m_bEnabled)
+		return false;
+
+	bool bResult = GetInputStreams().Length() > 0;
+	for (int i = GetInputStreams().Length() - 1; i >= 0; --i)
+	{
+		for (int j = m_dCommands.Length() - 1; j >= 0 && GetInputStreams()[i] < INPUT_STREAM_COUNT; --j)
+		{
+			if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandOn(GetInputStreams()[i], m_dCommands[j], true, 1))
+			{
+				if (!m_bAndCommands)
+				{
+					SetInputHasBeenUsed(bInputUsed);
+					if (m_commandThrottleTimer <= 0)
+					{
+						m_commandThrottleTimer = m_commandThrottle;
+						return true;
+					}
+					else
+					{
+						--m_commandThrottleTimer;
+					}
+				}
+			}
+			else
+			{
+				bResult = false;
+			}
+		}
+	}
+
+	for (int k = m_dKeys.Length() - 1; k >= 0; --k)
+	{
+		if (IEngine()->Input()->DebugKeyState(m_dKeys[k]) == 2)
+		{
+			if (!m_bAndCommands)
+			{
+				SetInputHasBeenUsed(bInputUsed);
+				if (m_commandThrottleTimer <= 0)
+				{
+					m_commandThrottleTimer = m_commandThrottle;
+					return true;
+				}
+				else
+				{
+					--m_commandThrottleTimer;
+				}
+			}
+		}
+		else
+		{
+			bResult = false;
+		}
+	}
+
+	if (bResult)
+	{
+		SetInputHasBeenUsed(bInputUsed);
+		if (m_commandThrottleTimer <= 0)
+		{
+			m_commandThrottleTimer = m_commandThrottle;
+			return true;
+		}
+		else
+		{
+			--m_commandThrottleTimer;
+		}
+	}
+	return false;
+}
 // STUB: SHH 0x102259d0 ?GetInput@TI_C_D_D_KeyboardInput@@QAE_NAAUTString@@H_N@Z // Needs the PC command and input-routing behavior.
 void TI_C_D_D_Element::UpdateIndent() // FUNCTION: SHH 0x102262d0
 {
@@ -3704,8 +3819,96 @@ void TI_C_D_D_ElementEdit::UpdateIndent() // FUNCTION: SHH 0x1022ab70
 }
 
 
-// STUB: SHH 0x1022b490 ?TickCollapsedOrNoElementsInput@TI_C_D_D_ElementGroup@@MAE_NXZ // Needs the retail frame update and state changes.
-// STUB: SHH 0x1022b820 ?TickDrawElements@TI_C_D_D_ElementGroup@@MAEXXZ // Needs the retail frame update and state changes.
+bool TI_C_D_D_ElementGroup::TickCollapsedOrNoElementsInput() // FUNCTION: SHH 0x1022b490
+{
+	if (m_dpElements.Length() == 0 || (m_bCollapsed && m_bCollapsable))
+	{
+		if (m_bFocus)
+		{
+			TString prefix;
+			prefix.Empty();
+			if (m_focusPrefix.Length() > 0 && m_bCollapsable)
+				prefix.Append(m_focusPrefix);
+			if (m_collapsedPrefix.Length() > 0 && m_bCollapsable && m_bCollapsed)
+				prefix.Append(m_collapsedPrefix);
+			else if (m_expandedPrefix.Length() > 0 && m_bCollapsable && !m_bCollapsed)
+				prefix.Append(m_expandedPrefix);
+
+			DrawLine(prefix, m_indent - prefix.Length(), m_color, false);
+			DrawSameLine();
+			m_bDrawFocusPrefix = false;
+			if (m_bDrawParent)
+				TI_C_D_D_Element::Tick();
+			m_bDrawFocusPrefix = true;
+			EndDrawSameLine();
+
+			if (m_expandCommands.On(false) && m_bCollapsed)
+			{
+				SetInputHasBeenUsed(true);
+				m_bCollapsed = false;
+			}
+			else if (m_collapseCommands.On(false) && !m_bCollapsed)
+			{
+				SetInputHasBeenUsed(true);
+				m_bCollapsed = true;
+			}
+		}
+		else
+		{
+			TString prefix;
+			prefix.Empty();
+			if (m_collapsedPrefix.Length() > 0 && m_bCollapsable && m_bCollapsed)
+				prefix.Append(m_collapsedPrefix);
+			else if (m_expandedPrefix.Length() > 0 && m_bCollapsable && !m_bCollapsed)
+				prefix.Append(m_expandedPrefix);
+
+			DrawLine(prefix, m_indent - prefix.Length(), m_color, false);
+			DrawSameLine();
+			if (m_bDrawParent)
+				TI_C_D_D_Element::Tick();
+			EndDrawSameLine();
+		}
+		return true;
+	}
+	return false;
+}
+
+void TI_C_D_D_ElementGroup::TickDrawElements() // FUNCTION: SHH 0x1022b820
+{
+	TString prefix;
+	prefix.Empty();
+	if (m_expandedPrefix.Length() > 0 && m_bCollapsable)
+	{
+		prefix.Append(m_expandedPrefix);
+		DrawLine(prefix, m_indent - prefix.Length(), m_color, false);
+		DrawSameLine();
+	}
+	if (m_bDrawParent)
+		TI_C_D_D_Element::Tick();
+	EndDrawSameLine();
+
+	if (m_pFilterByStringFunction)
+	{
+		prefix.Set("Filter String = ");
+		prefix.Append(m_filterString);
+		DrawLine(prefix, m_indent + m_elementIndent, m_color, false);
+	}
+
+	for (int i = 0; i < m_dpElements.Length(); ++i)
+	{
+		if (i == m_focus && m_bFocus)
+		{
+			StartDisplayAll();
+			m_dpElements[i]->SetFocus(true);
+			m_dpElements[i]->Tick();
+		}
+		else
+		{
+			m_dpElements[i]->SetFocus(false);
+			m_dpElements[i]->Tick();
+		}
+	}
+}
 // STUB: SHH 0x1022baf0 ?TickDoInput@TI_C_D_D_ElementGroup@@MAEXXZ // Needs the retail frame update and state changes.
 
 
@@ -3819,7 +4022,37 @@ void TI_C_D_D_ElementToggleEnum::SetStandardPrefixAndColor(TI_C_D_D_ElementToggl
 
 
 // STUB: SHH 0x1022eed0 ?DrawDebugInfoLines@TInteractiveConsoleDebugDisplay@@MAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x1022f920 ?Show@TBoneGroupConsoleDisplay@@UAEXXZ // Needs the retail display formatting, renderer calls, or branch structure.
+void TBoneGroupConsoleDisplay::Show() // FUNCTION: SHH 0x1022f920
+{
+	TInteractiveConsoleDebugDisplay::Show();
+	if (!m_pMainGroup)
+		return;
+
+	m_pMainGroup->DeleteAllElements();
+	TArray<TSkeletonBoneGroupsDebugInfo> dInfo;
+	TAnimationAPI::GetBoneGroupDebugInfo(dInfo);
+
+	for (int i = dInfo.Length() - 1; i >= 0; --i)
+	{
+		TI_C_D_D_ElementGroup* pSkelGroup = new TI_C_D_D_ElementGroup(this, dInfo[i].m_name);
+		for (int j = dInfo[i].m_dBoneGroups.Length() - 1; j >= 0; --j)
+		{
+			TI_C_D_D_ElementGroup* pBoneGroup = new TI_C_D_D_ElementGroup(this, dInfo[i].m_dBoneGroups[j].m_name);
+			for (int k = dInfo[i].m_dBoneGroups[j].m_dBones.Length() - 1; k >= 0; --k)
+			{
+				TI_C_D_D_Element* pBone = new TI_C_D_D_Element(this);
+				pBone->SetText(dInfo[i].m_dBoneGroups[j].m_dBones[k].m_name + TString(" %d", dInfo[i].m_dBoneGroups[j].m_dBones[k].m_index));
+				pBoneGroup->AddElement(pBone);
+			}
+			TI_C_D_D_ElementGroup::SetStandard(pBoneGroup, false);
+			pBoneGroup->SetCollapsable(true);
+			pSkelGroup->AddElement(pBoneGroup);
+		}
+		TI_C_D_D_ElementGroup::SetStandard(pSkelGroup, false);
+		pSkelGroup->SetCollapsable(true);
+		m_pMainGroup->AddElement(pSkelGroup);
+	}
+}
 // FUNCTION: SHH 0x10232ce0 ?GetTypeInfo@TI_C_D_D_Base@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10232d10 ?GetParentTypeInfo@TI_C_D_D_Base@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10232d40 ?GetTypeName@TI_C_D_D_Base@@UAEPBDXZ

@@ -12,15 +12,15 @@
 
 TVariableSystem* TVariableSystem::s_pVariableSystem;
 
+#include "GObjects/GO.h"
+#include "GObjects/ICharacter.h"
+#include "AITools.h"
 
-
-
-
-
-
-
-
-
+struct TScriptData_VarChange
+{
+	const TVariableDefinition* pOldVar;
+	const TVariableDefinition* pNewVar;
+};
 
 
 
@@ -84,7 +84,7 @@ void TVariableSystem::ClearAllVariables() // FUNCTION: SHH 0x10257610
 
 
 
-void TVariableSystem::PreCache(const char* pFilename) // STUB: SHH 0x10257760 // The compiled body has a different extent from retail.
+void TVariableSystem::PreCache(const char* pFilename) // FUNCTION: SHH 0x10257760
 {
 
 	TFileName fileName;
@@ -95,10 +95,10 @@ void TVariableSystem::PreCache(const char* pFilename) // STUB: SHH 0x10257760 //
 
 
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
-		IStandard->base.pIF->Res()->QueryResourceExists(fileName, RESOURCETYPE_BINARY_XML))
-		IStandard->base.pIF->Res()->PreCache(fileName, RESOURCETYPE_BINARY_XML, 0);
+		IStandard->base.pIF->pRes->QueryResourceExists(fileName, RESOURCETYPE_BINARY_XML))
+		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_BINARY_XML, 0);
 	else
-		IStandard->base.pIF->Res()->PreCache(fileName, RESOURCETYPE_XML, 0);
+		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_XML, 0);
 }
 
 
@@ -209,46 +209,45 @@ void TVariableSystem::RestoreVariableMapFromXMLData(TXMLVariableList& xmlVarList
 
 
 
-// void TVariableSystem::UpdateGlobalVariable(const TVariableDefinition& varDef) // STUB: SHH 0x10257c00 // The retail body remains to reconstruct.
+void TVariableSystem::UpdateGlobalVariable(const TVariableDefinition& varDef) // FUNCTION: SHH 0x10257c00
+{
+	ASSERTMSG(varDef.IsValid(), "Invalid variable definition.");
 
 
 
+	TVariableDefinition globalVarDef;
+	if (!m_dVariableDefinitions.Get(varDef.m_name.ToUlong(), globalVarDef))
+	{
+		ASSERTMSG(0, TErrorString("The variable %s is not in the definition list.", varDef.m_name.ToCharPtr()));
+		return;
+	}
+
+	TVariableDefinition varOrig(globalVarDef);
+	m_dVariableDefinitions.Set(varDef.m_name.ToUlong(), varDef);
 
 
 
+	void (*pfnCallback)(const TIDString&, int, const TVariableDefinition&, const TVariableDefinition&);
+	if (m_dCallbacks.Get(varDef.m_name.ToUlong(), pfnCallback) && pfnCallback)
+	{
+		pfnCallback(varDef.m_name, 0, varOrig, varDef);
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TIDString scriptName;
+	if (m_dScripts.Get(varDef.m_name.ToUlong(), scriptName))
+	{
+		ICharacter* pPlayer = static_cast<ICharacter*>(TGO::GetPlayer());
+		if (pPlayer)
+		{
+			TScriptData_VarChange varChangeInfo;
+			varChangeInfo.pNewVar = &varDef;
+			varChangeInfo.pOldVar = &varOrig;
+			pPlayer->m_script->Script_ExecuteScript(scriptName, &varChangeInfo);
+		}
+	}
+}
 
 
 
@@ -299,34 +298,35 @@ bool TVariableSystem::GetVariableDefinition(unsigned __int64 idString, TVariable
 
 
 
-// bool TVariableSystem::GetCharacterVariable(unsigned int hCharacter, const TIDString& idString, TVariableDefinition& varDef) // STUB: SHH 0x10258040 // The retail body remains to reconstruct.
 
+bool TVariableSystem::GetCharacterVariable(unsigned int hCharacter, const TIDString& idString, TVariableDefinition& varDef) // FUNCTION: SHH 0x10258040
+{
 
+	TMap<unsigned __int64, TVariableDefinition>* pCharacterVars = 0;
 
+	TVariableDefinition globalVarDef;
 
+	if (!m_dVariableDefinitions.Get(idString.ToUlong(), globalVarDef))
+	{
+		ASSERTMSG(0, TErrorString("The variable %s is not in the definition list.", idString.ToCharPtr()));
+		return false;
+	}
+	ASSERTMSG(!varDef.m_bGlobal, TErrorString("The variable %s is global, but is being associated with a character.", idString.ToCharPtr()));
 
+	if (!m_dCharacterVariables.Get(hCharacter, pCharacterVars))
+	{
+		CreateCharacterVariableMap(hCharacter);
+		SetCharacterVariable(hCharacter, varDef);
+		return true;
+	}
 
+	if (!pCharacterVars->Get(idString.ToUlong(), varDef))
+	{
+		SetCharacterVariable(hCharacter, varDef);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -343,11 +343,9 @@ void TVariableSystem::CreateCharacterVariableMap(unsigned int hCharacter) // FUN
 	m_dCharacterVariables.Set(hCharacter, pCharacterVars);
 }
 
-
-void TVariableSystem::SetCharacterVariable(unsigned int hCharacter, const TVariableDefinition& varDef) // STUB: SHH 0x10258430 // The shared map Get expands here and retail calls it.
+void TVariableSystem::SetCharacterVariable(unsigned int hCharacter, const TVariableDefinition& varDef) // FUNCTION: SHH 0x10258430
 {
 	ASSERTMSG(varDef.IsValid(), "Invalid variable definition.");
-
 	TMap<unsigned __int64, TVariableDefinition>* pCharacterVars = 0;
 	bool bExists = m_dCharacterVariables.Get(hCharacter, pCharacterVars);
 	ASSERTMSG(bExists, "The character's variable map doesn't exist.");
@@ -355,44 +353,45 @@ void TVariableSystem::SetCharacterVariable(unsigned int hCharacter, const TVaria
 	pCharacterVars->Set(varDef.m_name.ToUlong(), varDef);
 }
 
-// void TVariableSystem::UpdateCharacterVariable(unsigned int hCharacter, const TVariableDefinition& varDef) // STUB: SHH 0x102585b0 // The retail body remains to reconstruct.
 
 
+void TVariableSystem::UpdateCharacterVariable(unsigned int hCharacter, const TVariableDefinition& varDef) // FUNCTION: SHH 0x102585b0
+{
+	TVariableDefinition globalVarDef;
+	if (!m_dVariableDefinitions.Get(varDef.m_name.ToUlong(), globalVarDef))
+	{
+		ASSERTMSG(0, TErrorString("The variable %s is not in the definition list.", varDef.m_name.ToCharPtr()));
+		return;
+	}
+	ASSERTMSG(!varDef.m_bGlobal, TErrorString("The variable %s is global, but is being associated with a character.", varDef.m_name.ToCharPtr()));
 
+	TMap<unsigned __int64, TVariableDefinition>* pCharacterVars = 0;
+	if (!m_dCharacterVariables.Get(hCharacter, pCharacterVars))
+		CreateCharacterVariableMap(hCharacter);
 
+	TVariableDefinition varOrig;
+	TVariableDefinition varNew;
+	GetCharacterVariable(hCharacter, varDef.m_name, varOrig);
+	SetCharacterVariable(hCharacter, varDef);
+	GetCharacterVariable(hCharacter, varDef.m_name, varNew);
 
+	void (*pfnCallback)(const TIDString&, int, const TVariableDefinition&, const TVariableDefinition&);
+	if (m_dCallbacks.Get(varDef.m_name.ToUlong(), pfnCallback) && pfnCallback)
+		pfnCallback(varDef.m_name, hCharacter, varOrig, varNew);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TIDString scriptName;
+	if (m_dScripts.Get(varDef.m_name.ToUlong(), scriptName))
+	{
+		ICharacter* pChar = TAITools::FastCharacterCast(hCharacter);
+		if (pChar)
+		{
+			TScriptData_VarChange varChangeInfo;
+			varChangeInfo.pNewVar = &varNew;
+			varChangeInfo.pOldVar = &varOrig;
+			pChar->m_script->Script_ExecuteScript(scriptName, &varChangeInfo);
+		}
+	}
+}
 
 
 

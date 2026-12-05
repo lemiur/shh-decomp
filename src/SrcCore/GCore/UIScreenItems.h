@@ -137,14 +137,14 @@ struct TUITextScreenItem : public TUIScreenItem
 	TIDString GetFontName() const;
 
 	TIDString GetColorName() const { return m_colorName; } // FUNCTION: SHH 0x10804b10
-	TIDString GetTextTag() const { return m_textTag; } // STUB: SHH 0x10804b80 // No current caller emits the out-of-line accessor.
+	TIDString GetTextTag() const { return m_textTag; } // FUNCTION: SHH 0x10804b80
 
 	const unsigned short* GetText() const { return m_pText; }
 	void GetColor(TColor& color) const;
 
 
-	UIJustification GetHorizontalJustification() const;
-	UIJustification GetVerticalJustification() const;
+	UIJustification GetHorizontalJustification() const { return m_eHorizontalJustification; }
+	UIJustification GetVerticalJustification() const { return m_eVerticalJustification; }
 
 	bool RenderPost3D() const;
 	float GetHeightScale() const;
@@ -383,8 +383,8 @@ struct TUIHeavyTextureScreenItem : public TUITextureScreenItem
 	int GetRotation() const;
 
 
-	UIJustification GetHorizontalJustification() const;
-	UIJustification GetVerticalJustification() const;
+	UIJustification GetHorizontalJustification() const { return m_eHorizontalJustification; }
+	UIJustification GetVerticalJustification() const { return m_eVerticalJustification; }
 
 	bool IsVerticallyInverted() const;
 	bool IsHorizontallyInverted() const;
@@ -508,7 +508,9 @@ struct TUIMouseCursorScreenItem : public TUIHeavyTextureScreenItem
 	virtual void Init();
 };
 
-
+extern const char* UI_HORIZONTAL_TEXT_JUSTIFICATION[];
+extern const char* UI_VERTICAL_TEXT_JUSTIFICATION[];
+extern const char* FINALBLEND_TYPES[];
 } // namespace _UI
 
 #endif
