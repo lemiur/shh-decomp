@@ -3242,123 +3242,125 @@ bool char_script_BaseCharacter::Nav_PushCharacters(float rNudgeDist, float rRadi
 
 
 
-void char_script_BaseCharacter::Melee_ChargeUpAttack(const char* sLabelName, int iStartTick, int iEndTick, int iChargedTick, float rMinAnimSpeed, float rMaxAnimSpeed, float rAnimAccel) // STUB: SHH 0x10ad0010
+void char_script_BaseCharacter::Melee_ChargeUpAttack(const char* sLabelName, int iStartTick, int iEndTick, int iChargedTick, float rMinAnimSpeed, float rMaxAnimSpeed, float rAnimAccel) // FUNCTION: SHH 0x10ad0010
 {
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	const int iLastTick = c.Sequence_GetLength(0);
+	ASSERTMSG((iStartTick >= 0), "The start tick must be greater than zero.");
+	ASSERTMSG((iStartTick < iEndTick), "The start tick must be less than the end tick.");
+	ASSERTMSG((iEndTick < iLastTick), "The end tick must be less than the sequence's length.");
+	const int iCurrentTick = c.Sequence_GetTick(0);
+	const bool bAfterWindow = iCurrentTick > iEndTick;
+	if (iCurrentTick <= iStartTick && c.tTicksSpentInSeq.time != 0.0f)
+	{
+		c.tTicksSpentInSeq = 0;
+	}
+	else if (iCurrentTick >= iStartTick)
+	{
+		c.tTicksSpentInSeq++;
+		if (bAfterWindow)
+		{
+			c.Anim_SetSpeed(rMaxAnimSpeed, 0);
+		}
+		else if (c.tTicksSpentInSeq >= iChargedTick && c.giCommand_On(4, 0) > 0)
+		{
+			c.Anim_SetSpeed(rMaxAnimSpeed, 0);
+			c.SetLabel(sLabelName);
+		}
+		else
+		{
+			const float iAccruedAccel = rAnimAccel * TTickTime::TimeToTicks(c.GetElapsed());
+			const bool bReduceSpeed = c.giCommand_On(4, 0) > 0 && !bAfterWindow;
+			float rAnimSpeed = c.Anim_GetSpeed(0) + (bReduceSpeed ? -iAccruedAccel : iAccruedAccel);
+			rAnimSpeed = MClamp(rAnimSpeed, rMinAnimSpeed, rMaxAnimSpeed);
+			c.Anim_SetSpeed(rAnimSpeed, 0);
+		}
+	}
+	const bool bStartRumble = iCurrentTick >= iStartTick;
+	const bool bEndRumble = iCurrentTick >= iEndTick + 5;
+	if (c.giCommand_On(4, 0) > 0 && bStartRumble && !bEndRumble)
+	{
+		const bool bPlayHeavy = c.tTicksSpentInSeq >= iChargedTick - 1;
+		if (bPlayHeavy)
+		{
+			c.StopRumble("FallLite");
+			c.PlayRumble("FallHeavy", 0.175f, 0.0f, 0.0f, false, 60.0f);
+		}
+		else
+		{
+			c.PlayRumble("FallLite", 0.25f, 0.0f, 0.0f, false, 60.0f);
+		}
+	}
+	else
+	{
+		c.StopRumble("FallLite");
+	}
 
 
 
-	// statement
+
+
+
+
+
+
+
 
 }
 
 
 
 
-void char_script_BaseCharacter::Melee_HoldBlockPose(int iStartTick, int iEndTick, float rMinAnimSpeed, float rMaxAnimSpeed, float rAnimAccel) // STUB: SHH 0x10ad0460
+void char_script_BaseCharacter::Melee_HoldBlockPose(int iStartTick, int iEndTick, float rMinAnimSpeed, float rMaxAnimSpeed, float rAnimAccel) // FUNCTION: SHH 0x10ad0460
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	const int iLastTick = c.Sequence_GetLength(0);
+	ASSERTMSG((iStartTick >= 0), "The start tick must be greater than zero.");
+	ASSERTMSG((iStartTick < iEndTick), "The start tick must be less than the end tick.");
+	ASSERTMSG((iEndTick < iLastTick), "The end tick must be less than the sequence's length.");
+	const int iCurrentTick = c.Sequence_GetTick(0);
+	if (iCurrentTick <= iStartTick && c.tTicksSpentInSeq.time != 0.0f)
+	{
+		c.tTicksSpentInSeq = 0;
+		c.tDefenseHeldTimer = 0;
+	}
+	else if (iCurrentTick >= iStartTick)
+	{
+		const bool bAfterWindow = iCurrentTick > iEndTick;
+		c.tTicksSpentInSeq++;
+		bool bDefenseHeld = c.giCommand_On(6, 0) > 0;
+		if (!c.Player_Controlled())
+		{
+			if (c.tDefenseHeldTimer == 0)
+				c.tDefenseHeldTimer = c.giRandom(10, 25);
+			else if (c.tDefenseHeldTimer > 0)
+				c.tDefenseHeldTimer--;
+			else if (c.tDefenseHeldTimer != -1)
+				c.tDefenseHeldTimer == -1; // Original typo: comparison instead of assignment.
+			bDefenseHeld = c.tDefenseHeldTimer > 0;
+		}
+		const float iAccruedAccel = rAnimAccel * TTickTime::TimeToTicks(c.GetElapsed());
+		const bool bReduceSpeed = bDefenseHeld && !bAfterWindow;
+		float rAnimSpeed = c.Anim_GetSpeed(0) + (bReduceSpeed ? -iAccruedAccel : iAccruedAccel);
+		rAnimSpeed = MClamp(rAnimSpeed, rMinAnimSpeed, rMaxAnimSpeed);
+		c.Anim_SetSpeed(rAnimSpeed, 0);
+	}
 
 
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
 
 
 
 
-	// statement
-
-	// statement
-
-	// statement
 
 
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
 
 
-	// statement
-	// statement
 
-	// statement
-	// statement
 
-	// statement
+
+
+
+
 
 }
 
@@ -3605,61 +3607,60 @@ bool char_script_BaseCharacter::Idle_SelectIdleSequence(short& sequence) // FUNC
 
 
 
-void char_script_BaseCharacter::Idle_UpdateState() // STUB: SHH 0x10ad24b0
+void char_script_BaseCharacter::Idle_UpdateState() // STUB: SHH 0x10ad24b0 // blocked: declined IsCurSequence(short) reserves 12B vs retail 11B (frame 0x88 vs 0x80)
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	const bool bUsingHurtNav = c.Nav_HurtStateNeeded();
+	const short sIdle = bUsingHurtNav ? c.sIdle_Hurt : c.sIdle;
+	const short sIdle_ToStalk = bUsingHurtNav ? c.sIdle_ToStalk_Hurt : c.sIdle_ToStalk;
+	const short sIdle_FromStalk = bUsingHurtNav ? c.sIdle_FromStalk_Hurt : c.sIdle_FromStalk;
+	const bool bUsingKnifeDuck = !c.Item_IsWeaponInHand(4, -1) && !c.Item_IsWeaponInHand(5, -1) && !c.Item_IsWeaponInHand(7, -1);
+	const short sIdle_Duck = bUsingKnifeDuck ? c.sIdle_KnifeDuck : c.sIdle_PipeDuck;
+	short sTargetSequence = sIdle;
+	int iStartFrame = 0;
+	int iBlendFrames = 30;
+	if (c.IsCurSequence(c.sIdle_ToStalk) || c.IsCurSequence(c.sIdle_ToStalk_Hurt) || c.IsCurSequence(c.sIdle_FromStalk) || c.IsCurSequence(c.sIdle_FromStalk_Hurt))
+	{
+		c.Anim_SetSpeed(1.25f, 0);
+		return;
+	}
+	else if (sIdle_Duck != 0 && c.bBump_AllowNav && c.Nav_DefenseValid() && c.gbCommand_WasOn(6, 20, 0, 2) && c.giCommand_On(10, 0) <= 0 && !c.Hud_IsPlayerInTextMessage() && c.tBlockTappedRecently <= 0 && !c.Swarm_IsAnyAttachmentPointOccupied())
+	{
+		sTargetSequence = sIdle_Duck;
+		iStartFrame = 0;
+		iBlendFrames = 10;
+	}
+	c.Idle_SelectTurnSequence(sTargetSequence);
+	c.Idle_SelectIdleSequence(sTargetSequence);
+	if (c.IsCurSequence(c.sOmni_Precision))
+	{
+		sTargetSequence = sIdle_FromStalk;
+		iBlendFrames = 20;
+	}
+	c.Nav_UpdateRotation();
+	if (c.bNeedStateEquipTrans)
+	{
+		c.bNeedStateEquipTrans = false;
+		iBlendFrames = 10;
+	}
+	if (!c.IsCurSequence(sTargetSequence))
+		c.Blend(sTargetSequence, iStartFrame, iBlendFrames, false);
+	else
+		c.tTimeInIdle++;
 
 
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
 
 
 
 
 
-	// statement
-
-	// statement
 
 
 
-	// statement
-
-	// statement
-
-	// statement
 
 
-	// statement
-	// statement
 
 
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
 }
 
 
@@ -3726,52 +3727,51 @@ void char_script_BaseCharacter::Stalk_UpdateState() // STUB: SHH 0x10ad2880
 
 
 
-bool char_script_BaseCharacter::Stalk_UpdateAndValidateTarget() // STUB: SHH 0x10ad2bb0
+bool char_script_BaseCharacter::Stalk_UpdateAndValidateTarget() // FUNCTION: SHH 0x10ad2bb0
 {
-
-
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	const bool bIsPlayer = c.bCharacterIsAlex && c.Player_Controlled() && c.GetID() == c.GetPlayerID();
+	const int oldStalkTargetID = c.stalkTarget;
+	if (c.stalkTarget == 0 && !bIsPlayer)
+		c.stalkTarget = c.GetStalkTarget(false);
+	if (c.stalkTarget == 0)
+		c.stalkTarget = c.GetStalkTarget(bIsPlayer);
+	if (c.stalkTarget != 0)
+	{
+		IObject* pObject = TGO::GetObject(c.stalkTarget, false);
+		const bool bIsCharacter = pObject && (pObject->managerFlags & MANAGERFLAG_UNK100);
+		const bool bTargIsInvalid = !c.ObjectValid(c.stalkTarget) || c.Self() == c.stalkTarget;
+		const bool bTargIsSwarm = c.GetCharacterClass(c.stalkTarget) == 15;
+		const bool bTargIsDead = c.Target_Dead(c.stalkTarget) || c.TargetHealth_GetPoints(c.stalkTarget) <= 0.0f;
+		const bool bTargIsMeatSack = c.GetCharacterClass(c.stalkTarget) == 22;
+		const bool bTargIsNDLOnCeil = c.GetCharacterClass(c.stalkTarget) == 17 && c.Target_IsSqCat(_sqcat_ceiling, -1);
+		const int bTargetIsNotAITarget = !(c.Player_Controlled() && c.GetID() == c.GetPlayerID()) && c.AI_GetBrain().Get_TargetObject() != 0 && c.AI_GetBrain().Get_TargetType() == 1 && c.AI_GetBrain().Get_TargetObject() != c.stalkTarget;
+		c.stalkTargetIsFar = c.Target_DistanceBeyond(c.Stalk_Distance + c.Stalk_Distance, c.stalkTarget);
+		if (bTargetIsNotAITarget || bTargIsInvalid || bTargIsDead || bTargIsSwarm || bTargIsMeatSack || bTargIsNDLOnCeil || !bIsCharacter)
+			c.stalkTarget = 0;
+	}
+	if (c.nav_State == STALKING)
+	{
+		const bool bAllowMovement = (c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0) || c.bIdleStalkTransition || c.replicatedControls.ctrlSpeed >= c.Default_Stick_Min) && !c.bBlockAttackTranslation;
+		c.Anim_Translate(bAllowMovement, false, false);
+	}
+	return c.stalkTarget != oldStalkTargetID;
 
 
 
 
 
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+
+
+
+
+
+
+
+
+
+
+
 }
 
 
