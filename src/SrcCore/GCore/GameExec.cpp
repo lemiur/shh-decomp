@@ -53,8 +53,8 @@ static inline TEInterface* IEngine()
 
 #include "ILevelProperties.h"
 #include "XMLSpecialFXManager.h"
-
-
+#include "GObjects/CharScriptImplement.h"
+#include "GObjects/GCharGrappling.h"
 
 
 
@@ -3532,36 +3532,36 @@ ICharacter* TGame::GetPrimaryCharacter() // FUNCTION: SHH 0x101caee0
 }
 
 
+ICharacter* TGame::GetSecondaryCharacter() // STUB: SHH 0x101cb090
+{
+	ICharacter* pPrimary = GetPrimaryCharacter();
+	if (pPrimary->pScriptData->m_grappleManager->IsGrappling())
+	{
+		ICharacter* pPartner = pPrimary->pScriptData->m_grappleManager->GetPartner(0);
+		if (pPartner)
+			return pPartner;
+	}
+	TArray<IObject*> dChar;
+	TGO::List_GetNearObject(dChar, TProximity(), ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
+	if (dChar.Length() == 0)
+		TGO::List_GetNearObject(dChar, TProximity(), ICharacter::GetClassScriptDef(), true, (unsigned int)-1, true);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ICharacter* pBest = NULL;
+	float bestDistance = 1.0e38f;
+	for (int i = 0; i < dChar.Length(); i++)
+	{
+		if (dChar[i] != pPrimary)
+		{
+			float distance = (dChar[i]->Mtx_GetPosition() - pPrimary->Mtx_GetPosition()).Length();
+			if (distance < bestDistance)
+			{
+				pBest = (ICharacter*)dChar[i];
+				bestDistance = distance;
+			}
+		}
+	}
+	return pBest;
+}
 
 // TGame::GetSelectedPlayer
 ICharacter* TGame::GetSelectedPlayer() // FUNCTION: SHH 0x101cb360
