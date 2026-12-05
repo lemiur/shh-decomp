@@ -4,7 +4,7 @@
 #include "../Standard/StdTimer.h"
 #include "../Standard/StdMem_util.h"
 #include "../Engine/eGraphics/material/RndSTImageBase.h"
-
+#include "StdGlobalParams.h"
 #include "StdDynArray.hpp"
 #include "../Standard/StdTextReader.h"
 #include "../StdAssetManagement/AssetTree.h"
@@ -41,7 +41,7 @@ static int s_levelPakLoadDepth;
 
 
 
-enum { PACKED_ASSET_PAD_BYTES = 2048, RESOURCE_KEY_GROUP_SHIFT = 24 };
+enum { PACKED_ASSET_PAD_BYTES = 2048, RESOURCE_KEY_GROUP_SHIFT = 24, MAX_SEGMENT_INIT_STACK = 64 };
 
 #define RunningFromMainThread (Threading_GetCurrentThreadIndex() == 0)
 
@@ -1747,10 +1747,10 @@ bool TResourceManager::Unlock(TResource_Base* resource, bool unlockAll, bool unl
 
 
 
-// STUB: SHH 0x10f16460 bool TResourceManager::IsPackMode() // Open. The PC setPackMode field at +0x180 does not line up with the shared TStaticParams declaration.
-
-
-
+bool TResourceManager::IsPackMode() // FUNCTION: SHH 0x10f16460
+{
+	return IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->setPackMode;
+}
 
 // STUB: SHH 0x10f164b0 void TResourceManager::GetDependencies(TResource_Base* resource, TArray<TFileDependency>& fileDependencies) // Open. The dependency archive parsing and callbacks remain open.
 
@@ -2029,43 +2029,43 @@ bool TResourceManager::Unlock(TResource_Base* resource, bool unlockAll, bool unl
 
 
 
-// STUB: SHH 0x10f170d0 void TResourceManager::RegisterStreamingResources() // Open. The PC enableStreaming field at +0x85 does not line up with the shared TStaticParams declaration.
+void TResourceManager::RegisterStreamingResources() // FUNCTION: SHH 0x10f170d0
+{
+
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStreamMgr && IStandard->base.pIF->pStaticParams->enableStreaming)
+	{
+		for (unsigned int i = 0; i < m_numResources; ++i)
+		{
+
+
+			TResource_Base* pResource = &m_resources[i];
 
 
 
 
 
+			if (pResource->m_flags & RESOURCEFLAG_STREAMED)
+			{
+				if (pResource->m_type == RESOURCETYPE_MATERIAL)
+				{
+					pResource->m_flags &= ~RESOURCEFLAG_STREAMED;
+				}
+				else
+					IStandard->base.pIF->pStreamMgr->RegisterStreamingResource(&m_resources[i]);
+			}
+		}
+	}
+}
 
+void TResourceManager::LoadGlobalResources() // FUNCTION: SHH 0x10f171a0
+{
+	LoadAllResources(true);
 
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->logXML)
 
+		LogMemoryStats();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f171a0 void TResourceManager::LoadGlobalResources() // Open. The PC log-memory option at +0x150 needs a canonical TStaticParams member.
-
-
-
-
-
-
-
-
+}
 
 // STUB: SHH 0x10f171f0 void TResourceManager::LoadAllResources(bool bGlobalOnly) // Open. The resource-type selection table and PC streaming options remain open.
 
@@ -3644,26 +3644,26 @@ TResourceManager::~TResourceManager() // FUNCTION: SHH 0x10f1c210
 
 
 
-// STUB: SHH 0x10f1c3d0 void TResourceManager::InitPackMode(const char* szMapName) // Open. The PC pack-mode guard reads setPackMode at +0x180, outside its location in the shared layout.
+void TResourceManager::InitPackMode(const char* szMapName) // FUNCTION: SHH 0x10f1c3d0
+{
+
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->setPackMode)
+	{
+
+		TFileName mapName(szMapName);
+		mapName.SetExt(".pak");
+		unsigned int startNumResources = m_numResources; // unused in the PC build
+		TString pakPath("Pak\\PC\\");
+		mapName.SetPath(pakPath);
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ReadPakFile(mapName, PakFileType_Level);
+		m_levelPakHandle = StdFile::Open(ReadAccess, mapName.GetFullFilePath(), false);
+	}
+}
 
 
 // STUB: SHH 0x10f1c4e0 void TResourceManager::Reset() // Open. The asset-tree replacement path and retail assertion anchoring remain open.
@@ -3694,7 +3694,6 @@ TResourceManager::~TResourceManager() // FUNCTION: SHH 0x10f1c210
 
 
 
-// STUB: SHH 0x10f1c710 void TResourceManager::BeginStreamGroup(int idxGroup) // Open. The PC streaming-option access and nested group checks remain open.
 
 
 
@@ -3713,7 +3712,8 @@ TResourceManager::~TResourceManager() // FUNCTION: SHH 0x10f1c210
 
 
 
-// STUB: SHH 0x10f1c950 void TResourceManager::EndStreamGroup() // Open. The PC streaming-option access and stack-pop checks remain open.
+
+
 
 
 
@@ -3919,18 +3919,18 @@ void TResourceManager::Tick(float& elapsedTime, unsigned int& flags) // FUNCTION
 }
 
 
-// STUB: SHH 0x10f1d610 int TResourceManager::QueryStreamingGroup() // Open. The PC enableStreaming field at +0x85 conflicts with the shared TStaticParams layout.
+int TResourceManager::QueryStreamingGroup() // FUNCTION: SHH 0x10f1d610
+{
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableStreaming)
+	{
+		unsigned short iThreadContext = Threading_GetCurrentThreadIndex() != 0;
+		int iStackTop;
+		if ((iStackTop = m_nStackSegment[iThreadContext] - 1) >= 0)
+			return m_dStackSegment[iThreadContext][iStackTop];
+	}
 
-
-
-
-
-
-
-
-
-
-
+	return -1;
+}
 
 
 void TResourceManager::TrackObject(const char* className, int ID, const TIDString& instanceName, TRACKING_STAGE stage) // FUNCTION: SHH 0x10f1d690
@@ -4216,21 +4216,21 @@ void TResourceManager::RegisterQueryLooseAssetPath(bool (*fnQueryLooseAssetPath)
 	m_fnQueryLooseAssetPath = fnQueryLooseAssetPath;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TResourceManager::QueryRefinementCallback(int size, short refinement, short category) // FUNCTION: SHH 0x10f1e3f0
+{
+	TResourceManager* pResMgr = IStandard->base.pIF->pRes;
+	if (pResMgr->m_dRefinement.Length() <= pResMgr->m_refinementCategory)
+	{
+		int start = pResMgr->m_dRefinement.Length();
+		pResMgr->m_dRefinement.SetLength(pResMgr->m_refinementCategory + 1, TMemoryRefinement());
+		for (int i = start; i < pResMgr->m_dRefinement.Length(); ++i)
+			MemSet(&pResMgr->m_dRefinement[i], 0, sizeof(TMemoryRefinement));
+	}
+	pResMgr->m_dRefinement[refinement].bytes += (size + 31) & ~15;
+	pResMgr->m_dRefinement[refinement].category = category;
+	++pResMgr->m_dRefinement[refinement].allocs;
+	return true;
+}
 void TResourceManager::SuspendStreamGroup(bool suspended) // FUNCTION: SHH 0x10f1c690
 {
 	if (suspended)
@@ -4240,34 +4240,34 @@ void TResourceManager::SuspendStreamGroup(bool suspended) // FUNCTION: SHH 0x10f
 	ASSERT(m_suspendStreamingCount <= 1);
 }
 
-
-
-bool TResourceManager::QueryRefinementCallback(int size, short refinement, short category) // FUNCTION: SHH 0x10f1e3f0
+void TResourceManager::BeginStreamGroup(int idxGroup) // FUNCTION: SHH 0x10f1c710
 {
-	TResourceManager* pResMgr = IStandard->base.pIF->pRes;
-	if (pResMgr->m_dRefinement.Length() <= pResMgr->m_refinementCategory)
-	{
-		int start = pResMgr->m_dRefinement.Length();
-		pResMgr->m_dRefinement.SetLength(pResMgr->m_refinementCategory + 1, TMemoryRefinement());
+	if (!IStandard->base.pIF->pStaticParams || !IStandard->base.pIF->pStaticParams->enableStreaming)
+		idxGroup = GlobalStreamingGroup;
 
-		for (int i = start; i < pResMgr->m_dRefinement.Length(); ++i)
-			MemSet(&pResMgr->m_dRefinement[i], 0, sizeof(TMemoryRefinement));
-	}
+	unsigned short iThreadContext = Threading_GetCurrentThreadIndex() != 0;
 
-	pResMgr->m_dRefinement[refinement].bytes += (size + 31) & ~15;
-	pResMgr->m_dRefinement[refinement].category = category;
-	++pResMgr->m_dRefinement[refinement].allocs;
-	return true;
+
+
+
+
+	ASSERTMSG(m_nStackSegment[iThreadContext] < MAX_SEGMENT_INIT_STACK, TString("No room on the begin-end segment stack!"));
+	ASSERTMSG(GlobalStreamingGroup <= idxGroup, "Invalid stream group index specified.");
+	ASSERTMSG(idxGroup < 100, "Invalid stream group index specified");
+	m_dStackSegment[iThreadContext][m_nStackSegment[iThreadContext]] = idxGroup;
+	m_nStackSegment[iThreadContext]++;
 }
 
+void TResourceManager::EndStreamGroup() // FUNCTION: SHH 0x10f1c950
+{
+	unsigned short iThreadContext = Threading_GetCurrentThreadIndex() != 0;
 
 
 
-
-
-
-
-
+	ASSERTMSG(m_nStackSegment[ iThreadContext ] > 0, TString("Nothing on the segment stack!"));
+	m_nStackSegment[iThreadContext]--;
+	m_dStackSegment[iThreadContext][m_nStackSegment[iThreadContext]] = -1;
+}
 
 
 

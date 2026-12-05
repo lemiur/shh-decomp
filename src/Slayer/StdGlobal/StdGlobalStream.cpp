@@ -8,7 +8,7 @@
 #include "../StdOS/PC/StdThreading_PCXbox.h"
 #include "../StdOS/StdThreading.h"
 #include "../Standard/StdTimer.h"
-enum { GlobalStreamingGroup = -1, InvalidStreamingBucket = -1 };
+
 enum { STREAMGROUP_INITIALLY_LOADED = 1, STREAMGROUP_UI_OWNED = 4, STREAMGROUP_CANCELLED = 8, STREAMGROUP_LARGEST = 0x10, STREAMGROUP_ACTIVATION_DEFERRED = 0x20 };
 static const STD_CRITSEC_CATEGORY STD_CRITSEC_STREAMGROUPTRIGGERLIST_PC = static_cast<STD_CRITSEC_CATEGORY>(35); // The PC build locks the trigger list with 35; the shared enum's STREAMGROUPTRIGGERLIST is 34.
 TSynchronizationEvent* TStreamManager::s_pIOSyncEvent;

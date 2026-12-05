@@ -16,7 +16,7 @@ struct StreamingStatusAttributes
 	TRGBA color;
 	float percent;
 };
-
+enum { GlobalStreamingGroup = -1, InvalidStreamingBucket = -1 };
 extern int s_cancelFrames;
 extern int StreamingLogEntryIndex;
 extern int s_tickFrame;
