@@ -422,20 +422,20 @@ void TNMArea::GetNearestFaceInSector(unsigned short nSector, const TVector& vLoc
 
 
 
-void TNMArea::GetFaceEdges(unsigned short faceidx, TLineSegment* pEdges, unsigned short* pEdgeIdxs) // STUB: SHH 0x1089e8c0 // Edge index clamping and temporary spills differ.
+void TNMArea::GetFaceEdges(unsigned short faceidx, TLineSegment* pEdges, unsigned short* pEdgeIdxs) // FUNCTION: SHH 0x1089e8c0
 {
-	TNMFace* face = GetFace(faceidx);
-	for (unsigned int i = 0; i < TNMFace::EDGE_COUNT; ++i)
+	TNMFace* pFace = GetFace(faceidx);
+	for (unsigned int nEdge = 0; nEdge < TNMFace::EDGE_COUNT; ++nEdge)
 	{
-		unsigned short edgeidx = face->GetEdgeIdx(i);
+		unsigned short edgeIndex = pFace->GetEdgeIdx(nEdge);
 		if (pEdgeIdxs)
-			pEdgeIdxs[i] = edgeidx;
+			pEdgeIdxs[nEdge] = edgeIndex;
 
-		TNMEdge* edge = GetEdge(edgeidx);
-		unsigned int vert1 = edge->m_nV[0];
-		unsigned int vert2 = edge->m_nV[1];
+		TNMEdge* pEdge = GetEdge(edgeIndex);
+		unsigned int nV0 = pEdge->m_nV[0];
+		unsigned int nV1 = pEdge->m_nV[1];
 		if (pEdges)
-			pEdges[i].SetWithEndPoints(m_VertList.At(vert1), m_VertList.At(vert2));
+			pEdges[nEdge].SetWithEndPoints(m_VertList[nV0], m_VertList[nV1]);
 	}
 }
 
@@ -488,14 +488,14 @@ void TNMArea::GetConnectedEdgesAtVert(unsigned int vertidx, TArray<unsigned shor
 
 
 
-TNMEdgeAtr* TNMArea::CreateEdgeAttribute(unsigned short edgeidx) // STUB: SHH 0x1089ec50 // The edge attribute temporary uses different stack slots.
+TNMEdgeAtr* TNMArea::CreateEdgeAttribute(unsigned short edgeidx) // STUB: SHH 0x1089ec50
 {
-	TNMEdgeAtr* pAtr = GetEdgeAttribute(edgeidx);
+	TNMEdgeAtr* pOldEdgeAtr = GetEdgeAttribute(edgeidx);
 	TNMEdge* pEdge = GetEdge(edgeidx);
 
-	if (pAtr && pEdge)
+	if (pOldEdgeAtr && pEdge)
 	{
-		pEdge->SetAtrIdx(m_EdgeAtrList.Add(*pAtr));
+		pEdge->SetAtrIdx(m_EdgeAtrList.Add(*pOldEdgeAtr));
 		return GetEdgeAttribute(edgeidx);
 	}
 

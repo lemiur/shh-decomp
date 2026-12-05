@@ -35,7 +35,7 @@ struct TNMFaceAtr
 
 struct TNMEdgeAtr
 {
-	TNMEdgeAtr() : m_Cost(0.0f) {}
+	TNMEdgeAtr() : m_Cost(100.0f) {}
 	TNMEdgeAtr(TEdgeOptions& edgeopt);
 
 	TBitField<64> m_Flags;
