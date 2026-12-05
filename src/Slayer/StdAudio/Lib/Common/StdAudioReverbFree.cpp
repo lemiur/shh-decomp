@@ -81,7 +81,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioReverbFree::Detach() // FUNCTION: SHH 0x10c
 	m_ppfDry = 0;
 	return StdAudioPipe::Detach();
 }
-StdAudio::SA_ERROR StdAudio::StdAudioReverbFree::PollControlPatches() // STUB: SHH 0x10c57d60
+StdAudio::SA_ERROR StdAudio::StdAudioReverbFree::PollControlPatches() // FUNCTION: SHH 0x10c57d60
 { // The room-size and damping calls still use different registers.
 	if (PollControlPatch(m_ppfDry, m_Params.m_fDry))
 		pReverbEngine->setdry(m_Params.m_fDry);
@@ -92,7 +92,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioReverbFree::PollControlPatches() // STUB: S
 	if (PollControlPatch(m_ppfWidth, m_Params.m_fWidth))
 		pReverbEngine->setwidth(m_Params.m_fWidth);
 
-	PollControlPatch(m_ppfMode, m_Params.m_fMode);
+	if (PollControlPatch(m_ppfMode, m_Params.m_fMode))
+		; // setmode not called in retail
 
 	if (PollControlPatch(m_ppfRoomSize, m_Params.m_fRoomSize))
 		pReverbEngine->setroomsize(m_Params.m_fRoomSize);
@@ -373,53 +374,51 @@ void StdAudio::StdAudioReverbFree::SetPlugControlVariable(StdAudio::StdAudioStri
 		StdAudioProcess::SetPlugControlVariable(plugName, fValue);
 }
 
-// void StdAudio::StdAudioReverbFree::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c58f40
-// The XML float attribute template is unresolved.
+void StdAudio::StdAudioReverbFree::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c58f40
+{
+	StdAudioProcess::XML_Serialize(f);
+	f.XML_Attr("Dry", m_Params.m_fDry);
+	f.XML_Attr("Wet", m_Params.m_fWet);
+	f.XML_Attr("Width", m_Params.m_fWidth);
+	f.XML_Attr("Mode", m_Params.m_fMode);
+	f.XML_Attr("RoomSize", m_Params.m_fRoomSize);
+	f.XML_Attr("Damp", m_Params.m_fDamp);
 
+	if (f.XML_IsReading())
+	{
+		pReverbEngine->setdry(m_Params.m_fDry);
+		pReverbEngine->setwet(m_Params.m_fWet);
+		pReverbEngine->setwidth(m_Params.m_fWidth);
+		pReverbEngine->setroomsize(m_Params.m_fRoomSize);
+		pReverbEngine->setdamp(m_Params.m_fDamp);
+	}
+}
+void StdAudio::StdAudioReverbFree::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c59080
+{
+	bool bSerializeDefaults = f.XML_IsReading() || f.XML_IsBinary();
 
+	if (bSerializeDefaults || m_Params.m_fDry != s_DefaultDry)
+		f.XML_Attr("Dry", m_Params.m_fDry);
+	if (bSerializeDefaults || m_Params.m_fWet != s_DefaultWet)
+		f.XML_Attr("Wet", m_Params.m_fWet);
+	if (bSerializeDefaults || m_Params.m_fWidth != s_DefaultWidth)
+		f.XML_Attr("Width", m_Params.m_fWidth);
+	if (bSerializeDefaults || m_Params.m_fMode != s_DefaultMode)
+		f.XML_Attr("Mode", m_Params.m_fMode);
+	if (bSerializeDefaults || m_Params.m_fRoomSize != s_DefaultRoomSize)
+		f.XML_Attr("RoomSize", m_Params.m_fRoomSize);
+	if (bSerializeDefaults || m_Params.m_fDamp != s_DefaultDamp)
+		f.XML_Attr("Damp", m_Params.m_fDamp);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// void StdAudio::StdAudioReverbFree::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c59080
-// The XML formatter mode and float attribute templates are unresolved.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (f.XML_IsReading())
+	{
+		pReverbEngine->setdry(m_Params.m_fDry);
+		pReverbEngine->setwet(m_Params.m_fWet);
+		pReverbEngine->setwidth(m_Params.m_fWidth);
+		pReverbEngine->setroomsize(m_Params.m_fRoomSize);
+		pReverbEngine->setdamp(m_Params.m_fDamp);
+	}
+}
 
 long StdAudio::StdAudioReverbFree::SetProperties(const char* pProperties) // FUNCTION: SHH 0x10c592e0
 {

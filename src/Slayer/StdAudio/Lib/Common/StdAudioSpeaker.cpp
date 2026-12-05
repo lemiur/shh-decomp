@@ -392,11 +392,10 @@ StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::CopyAndConvertToWAVOrder(float* pf
 
 
 
-// void StdAudio::StdAudioSpeaker::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c5e200
-// The TXMLPropertyFormatter layout and the attribute serializer are unresolved.
-
-
-
+void StdAudio::StdAudioSpeaker::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c5e200
+{
+	Halt();
+}
 
 
 
