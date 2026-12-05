@@ -6,12 +6,26 @@
 
 struct TNavMesh;
 
+enum ENMRenderFlags
+{
+	NMRENDER_SHOWEDGES = 1,
+	NMRENDER_SHOWNODES = 2,
+	NMRENDER_COSTCOLOR = 4,
+	NMRENDER_SHOWBLOCKED = 8,
+	NMRENDER_SHOWFACEIDS = 16,
+	NMRENDER_SHOWSHADED = 32,
+	NMRENDER_SHOWSECTORS = 64,
+	NMRENDER_COUNT = 65,
+};
+
 struct TNavMeshRenderer
 {
 	TNavMeshRenderer(); // tnavmeshrenderer.cpp:29
 	~TNavMeshRenderer(); // tnavmeshrenderer.cpp:41
 	void Initialize(TNavMesh* pNavMesh); // tnavmeshrenderer.cpp:46
 	void Render(); // tnavmeshrenderer.cpp:51
+	void SetHighCostThreshold(unsigned int nCost) { m_nHighCostThreshold = nCost; } // tnavmeshrenderer.h:46
+	void RenderFlag_Set(ENMRenderFlags eFlag) { m_renderBits.Set(eFlag); } // tnavmeshrenderer.h:49
 
 protected:
 	void RenderEdges(); // tnavmeshrenderer.cpp:251

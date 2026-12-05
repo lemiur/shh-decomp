@@ -1,17 +1,20 @@
 #include "StdDynArray.hpp"
 #include "IInstancePtr.hpp"
 #include "StdMap.h"
-struct TAIObjectBase;
-struct TAIDebugMsg;
-struct TAI;
-struct IAIHint;
+#include <stdio.h>
+#include <time.h>
+#include "IAIHint.h"
+#include "AIMgr.h"
 #include "AIDebug.h"
 #include "StdMemory.h"
 #include "StdMem_Track.h"
 #include "AITools.h"
 #include "AI.h"
-inline TAIDebugMsg::TAIDebugMsg(int nDebugLevel, TAI* pAI, char* category, char* msg, char* fileName, int lineNum)
-	: m_pNext(0)
+#include "GObjects/GO.h"
+#include "GObjects/TNavMeshRenderer.h"
+#include "AIDebugCommands.h"
+
+inline TAIDebugMsg::TAIDebugMsg(int nDebugLevel, TAI* pAI, char* category, char* msg, char* fileName, int lineNum) : m_pNext(0)
 {
 	m_category = category;
 	m_debugMsg = msg;
@@ -21,8 +24,7 @@ inline TAIDebugMsg::TAIDebugMsg(int nDebugLevel, TAI* pAI, char* category, char*
 	m_pAI = pAI;
 	m_fTime = TAITools::GetElapsedTime();
 }
-inline TAIDebugMsg::TAIDebugMsg(int nDebugLevel, TAI* pAI, char* category, const TString& msg, char* fileName, int lineNum)
-	: m_pNext(0)
+inline TAIDebugMsg::TAIDebugMsg(int nDebugLevel, TAI* pAI, char* category, const TString& msg, char* fileName, int lineNum) : m_pNext(0)
 {
 	m_category = category;
 	m_debugMsg = msg;
@@ -32,8 +34,6 @@ inline TAIDebugMsg::TAIDebugMsg(int nDebugLevel, TAI* pAI, char* category, const
 	m_pAI = pAI;
 	m_fTime = TAITools::GetElapsedTime();
 }
-
-
 void TAIDebugMgr::Cleanup() // FUNCTION: SHH 0x1066d710
 {
 	ClearMessages();
@@ -59,41 +59,41 @@ void TAIDebugMgr::Initialize(unsigned int msgHashSize, char* logFileName) // FUN
 	m_logFilename = logFileName;
 }
 
+void TAIDebugMgr::Update() // FUNCTION: SHH 0x1066d860
+{
+	IObject* pCamera = TGO::GetCamera(); // original dead store: the camera is not used
+
+	if (m_nRenderDebugFlags & AIDEBUGRND_SHOWHINTS)
+	{
+
+
+		static TArray<IInstancePtr<IAIHint> > dHints;
+		dHints.Reserve(128);
+		dHints.Clear();
+		TGO::List_GetNearObject(reinterpret_cast<TArray<IInstancePtr<IObject> >&>(dHints), TProximity(), IAIHint::GetClassScriptDef(), true, (unsigned int)-1, false);
+
+		for (int i = 0; i < dHints.Length(); ++i)
+		{
+			dHints[i]->RenderDebug();
+		}
+	}
 
 
 
 
+	if (m_nRenderDebugFlags & AIDEBUGRND_NAVMESH)
+	{
 
 
+		TAIMgr::GetNavMeshRenderer()->RenderFlag_Set(NMRENDER_SHOWEDGES);
+		TAIMgr::GetNavMeshRenderer()->RenderFlag_Set(NMRENDER_SHOWNODES);
+		TAIMgr::GetNavMeshRenderer()->RenderFlag_Set(NMRENDER_SHOWBLOCKED);
+		TAIMgr::GetNavMeshRenderer()->SetHighCostThreshold(101);
+		TAIMgr::GetNavMeshRenderer()->Render();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TAIDebugCommandMgr::GetInstance()->RenderPrimitives();
+}
 
 
 
@@ -362,12 +362,25 @@ void TAIDebugMgr::DeleteOldMessages(float fSecondsOld, TAI* pAI, unsigned int nM
 
 
 
+void TAIDebugMgr::DumpMessagesToFile(TAI* pAI) // FUNCTION: SHH 0x1066e120
+{
+	unsigned int hAIObject = pAI ? pAI->GetHOBJECT() : 0;
 
 
 
+	if (!m_logFilename)
+	{
+		ASSERTMSG(0, TErrorString("AI: Unable to log debug messages because no log file was specified.", m_logFilename));
+		return;
+	}
 
 
 
+	FILE* pFileHandle = fopen(m_logFilename, "a+");
+	if (!pFileHandle)
+	{
+		ASSERTMSG(0, TErrorString("AI: Unable to log debug messages because the log file \"%s\" could not be opened for writing.", m_logFilename));
+	}
 
 
 
@@ -376,59 +389,46 @@ void TAIDebugMgr::DeleteOldMessages(float fSecondsOld, TAI* pAI, unsigned int nM
 
 
 
+	__time64_t now = 0;
+	_time64(&now);
 
 
 
+	TAIDebugMsg* pMsg = 0;
+	m_pMessageStorage->Get(pAI, pMsg);
 
+	TString dumpMsgHeader("==============================================\nID: %d\nDumping Messages @ %s\n==============================================\n", hAIObject, TimeAsString(now, false).GetBufPtr());
 
 
 
+	TString dumpMsgStr;
 
+	while (pMsg)
+	{
+		dumpMsgStr = TString("%.2f", pMsg->m_fTime) + ": " + pMsg->m_debugMsg + "\n" + dumpMsgStr;
+		pMsg = pMsg->m_pNext;
+	}
 
 
 
 
+	dumpMsgStr = dumpMsgHeader + dumpMsgStr;
 
+	const char* pszBuffer = dumpMsgStr.GetBufPtr();
 
 
 
+	fwrite(pszBuffer, strlen(pszBuffer), 1, pFileHandle);
 
 
 
+	fclose(pFileHandle);
+	if (pAI)
+		ClearMessages(pAI);
+	else
+		ClearMessages();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 void TAIDebugMgr::RegisterDebugRenderObject(TAIObjectBase* pObject) // FUNCTION: SHH 0x1066e580
 {
 	TAIObjectBase* pTmp;
@@ -465,32 +465,32 @@ void TAIDebugMgr::UnregisterDebugTextObject(TAIObjectBase* pObject) // FUNCTION:
 	}
 }
 
+TString TAIDebugMgr::GetAIDebugSummary() // FUNCTION: SHH 0x1066e6a0
+{
+
+
+	TString summary;
+	TArray<TString> dDebugMessages;
+	TAIObjectBase* pObject;
+
+
+
+	TArray<TAIObjectBase*> dObjects(m_dDebugTextObjects.EnumerateData());
+	for (int i = 0; i < dObjects.Length(); ++i)
+	{
+		pObject = dObjects.At(i); // original dead store: the debug text call is compiled out of this build
+	}
 
 
 
 
+	for (int i = 0; i < dDebugMessages.Length(); ++i)
+	{
+		summary += dDebugMessages[i] + "\n";
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return summary;
+}
 
 void TAIDebugMgr::RenderDebug() // FUNCTION: SHH 0x1066e800
 {
@@ -506,6 +506,27 @@ void TAIDebugMgr::RenderDebug() // FUNCTION: SHH 0x1066e800
 }
 
 
+TString TAIDebugMgr::TimeAsString(__int64 time, bool bIncludeDate) // FUNCTION: SHH 0x1066e880
+{
+
+
+	char* pTime = _ctime64(&time);
+	TString returnStr;
+
+	char szDayName[4] = { 0 };
+	char szMonthName[4] = { 0 };
+	char szDayNum[3] = { 0 };
+	char szTime[9] = { 0 };
+	char szYearNum[5] = { 0 };
+	sscanf(pTime, "%s %s %s %s %s\n", szDayName, szMonthName, szDayNum, szTime, szYearNum);
+
+
+
+	if (bIncludeDate)
+	{
+		returnStr.Set("%s %s %s ", szMonthName, szTime, szYearNum);
+	}
+	returnStr += szTime;
 
 
 
@@ -513,33 +534,12 @@ void TAIDebugMgr::RenderDebug() // FUNCTION: SHH 0x1066e800
 
 
 
+	returnStr = "(Time N/A)"; // original: the formatted time is always replaced
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return returnStr;
+}
 
 
 
