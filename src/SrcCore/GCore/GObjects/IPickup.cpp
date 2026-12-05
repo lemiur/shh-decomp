@@ -32,7 +32,7 @@
 #include "GameCharState.h"
 #include "../../GScriptCore/ScriptCharacter.h"
 #include "../../../Slayer/StdGlobal/StdGlobalStream.h"
-
+#include "TInstRenderData.h"
 template<bool bEnabled> struct TCrashDataGuard {
 	TCrashDataGuard(TCrashArea crashArea, int crashId, const char* crashData) : m_savedContext(crashArea, crashId, crashData) { m_savedContext = IStandard->base.pIF->PushCrashDataContext(TCrashDataContext(crashArea, crashId, crashData)); }
 	~TCrashDataGuard() { IStandard->base.pIF->PopCrashDataContext(m_savedContext); } // FUNCTION: SHH 0x10437ca0
@@ -173,8 +173,8 @@ void PhysicsLog(IPickup* pPickup, int nIndentDelta, const TString& string) // FU
 
 
 
-
-
+static int s_nTestMatrixCount;
+static IPickup* s_pTestMatrixPickup;
 void AddTestMatrix(IPickup* pThis, const TMatrix4& target, float elapsedTime) // FUNCTION: SHH 0x1042c9a0
 {
 }
@@ -1261,21 +1261,21 @@ TMatrix4 IPickup::GetTwoHandedTransform() // FUNCTION: SHH 0x1042fed0
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TMatrix4 IPickup::GetAlignmentMatrix(const TVector& path) // STUB: SHH 0x1042ff80 // TVector::Normal expanded in retail (StdMathVector.h lever #25)
+{
+	TMatrix4 mat;
+	mat.rl = Mtx_GetWorld().rl;
+	mat.rz = path.Normal();
+	if (MathAbs(mat.rz.y) < 0.5)
+		mat.ry = TVector(0.0f, 1.0f, 0.0f);
+	else
+		mat.ry = TVector(0.0f, 0.0f, 1.0f);
+	mat.rx = mat.ry % mat.rz;
+	mat.rx.Normalize();
+	mat.ry = mat.rz % mat.rx;
+	mat.ry.Normalize();
+	return mat;
+}
 
 
 
@@ -1584,68 +1584,68 @@ void IPickup::Event_MakeNoise(const TEventParams_Bump* pBumpParams) // FUNCTION:
 }
 
 
+void IPickup::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x104302b0
+{
+	const char* pName = "World";
+	if (params.m_pTouched)
+	{
+		pName = params.m_pTouched->GetScriptName();
+		ICharacterCapsules* pCapsules = rtti_cast<ICharacterCapsules>(params.m_pTouched);
+		if (pCapsules)
+			pName = pCapsules->m_pOwner->GetScriptName();
+	}
+	PhysicsLog(this, 0, TString("::Event_Bump() : hit '%s'", pName, rand()));
 
+	if (!Owner() && !IsHeld() && m_dIgnoreObjects.Length())
+		Event_MakeNoise(&params);
 
+	if (m_bHoldPosition)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (params.m_pTouched)
+	{
+		ICharacter* pChar = rtti_cast<ICharacter>(params.m_pTouched);
+		if (pChar)
+		{
+			output.m_ignoreCollision = true;
+		}
+		else
+		{
+			ICharacterCapsules* pCapsules = rtti_cast<ICharacterCapsules>(params.m_pTouched);
+			if (pCapsules)
+			{
+				if (pCapsules->m_pOwner->GetID() == m_owner)
+				{
+					output.m_ignoreCollision = true;
+				}
+				else
+				{
+					bool bStopped = false;
+					if (m_moveMode == 1)
+						bStopped = true;
+					if (m_bIgnoreCharacters || bStopped)
+					{
+						output.m_ignoreCollision = true;
+					}
+					else
+					{
+						Event_HitChar(pCapsules, pCapsules->GetCapsuleIndex(params.m_otherRep));
+						if (m_moveMode == 1)
+							IObject::Event_Bump(params, output);
+					}
+				}
+			}
+			else if (params.m_pTouched)
+			{
+				Event_BumpOther(params, output);
+			}
+		}
+	}
+	else
+	{
+		Event_BumpEnv(params, output);
+	}
+}
 
 
 
@@ -1714,6 +1714,49 @@ void IPickup::Reset() // FUNCTION: SHH 0x10430530
 }
 
 
+void IPickup::SetCollision(bool bEnable, bool bIgnoreCharacters, bool bAllowSelfDamage, bool bKeyframe) // FUNCTION: SHH 0x104305a0
+{
+	ASSERT(!Disabled());
+	Mem_PushCategory("IPickup::SetCollision", MEMORYGROUP_PROGRAMMING);
+
+	if (m_bHoldPosition)
+		bEnable = false;
+
+	m_bIgnoreCharacters = bIgnoreCharacters;
+	m_keyframedPhysics = bKeyframe;
+
+	if (!bEnable)
+		GetPhysics()->EnableAllCollision(bEnable);
+
+	if (m_physicsRep)
+	{
+		const TArray<physics::TRigidBody*>& rigidBodies = m_physicsRep->GetRigidBodies();
+		unsigned int numRigidBodies = rigidBodies.Length();
+		for (unsigned int i = 0; i < numRigidBodies; ++i)
+		{
+			rigidBodies[i]->SetMotionType(bKeyframe ? physics::TRigidBodyProps::Keyframed : physics::TRigidBodyProps::Dynamic);
+			if (rigidBodies[i]->GetMotionType() == physics::TRigidBodyProps::Dynamic)
+			{
+				if ((bEnable && bKeyframe) || !bEnable)
+				{
+					rigidBodies[i]->SetWorldTransform(Mtx_GetWorld());
+					if (!bKeyframe)
+					{
+						rigidBodies[i]->SetLinearVelocity(TVector::ZERO);
+						rigidBodies[i]->SetAngularVelocity(TVector::ZERO);
+					}
+				}
+			}
+		}
+		if (bEnable)
+			GetPhysics()->EnableAllCollision(bEnable);
+	}
+
+	if (!bEnable)
+		ClearAttackData();
+
+	if (bEnable && IsHeld() && m_hSphereBound >= 0)
+	{
 
 
 
@@ -1721,61 +1764,18 @@ void IPickup::Reset() // FUNCTION: SHH 0x10430530
 
 
 
+		ASSERT(!Disabled());
+	}
 
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pDynamicParams->drawDebug.drawHeldPhysics && bEnable && IsHeld())
+	{
+		s_pTestMatrixPickup = this;
+		s_nTestMatrixCount = 0;
+		AddTestMatrix(this, Mtx_GetWorld(), 0.03f);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PopCategory("IPickup::SetCollision");
+}
 
 
 
@@ -2321,14 +2321,14 @@ bool IPickup::Reaction_Handle(const TReactionExt& reaction, const TAttackCollisi
 }
 
 
-
-
-
-
-
-
-
-
+void IPickup::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10432270
+{
+	IMesh::SlayEd_QueryDrawInfo(dList);
+	if (m_pTriggerWhenPickedUp)
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenPickedUp, TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+	if (m_pInitToThisInventory)
+		dList.Add(new TInstRenderDataLink(this, m_pInitToThisInventory, TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+}
 
 
 
@@ -3339,6 +3339,25 @@ void IPickup::ApplyAccuracy(TVector& vDir, float fAccuracy) // FUNCTION: SHH 0x1
 	vDir.y += fInaccuracy * fSpread * TGO::RandUnit();
 	vDir.z += fInaccuracy * fSpread * TGO::RandUnit();
 	vDir.Normalize();
+}
+
+void IPickup::RenderSetup(const TGTickParams& params) // STUB: SHH 0x10434e20 // frame 0x70 vs 0xb4 (TRndRenderable::VisualHint_Tint missing inline body in RndRenderable.h)
+{
+	if (!m_pMesh || !m_pMesh->m_pModel.IsResourceValid())
+		return;
+
+	if (IStandard->base.pIF->pDynamicParams->conRenderOptions.wire)
+	{
+		m_pMesh->m_pModel->VisualHint_Tint(1.0f, TRGB(0.0f, 0.0f, 0.0f), TRGB(1.0f, 1.0f, 0.5f), false);
+	}
+	else if (!MathIsEqual(m_fadePercent, 0.0f, 0.01f))
+	{
+		m_pMesh->m_pModel->VisualHint_Tint(1.0 - m_fadePercent, TRGB(1.0f, 1.0f, 1.0f), TRGB(m_ambient), false);
+	}
+	else if (IsHeld())
+	{
+		m_pMesh->m_pModel->VisualHint_Tint(1.0f, TRGB(1.0f, 1.0f, 1.0f), TRGB(m_ambient), false);
+	}
 }
 
 // FUNCTION: SHH 0x10438050 ?GetTypeInfo@?$TScriptDefTemplate@UIPickup@@@@UAE?AUTTypeInfoPrim@@XZ
