@@ -62,7 +62,7 @@ TArray<TConsoleDebugDisplayDamage::TDamageInfo> TConsoleDebugDisplayDamage::m_dI
 #include "ICharacter.h"
 #include "TGameFacialAnimation.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
-
+#include <stdio.h>
 
 
 
@@ -7365,30 +7365,30 @@ TConsoleDebugDisplayStatistics::TConsoleDebugDisplayStatistics() : groupIndex(0)
 
 
 
+void TConsoleDebugDisplayStatistics::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // STUB: SHH 0x1017e520
+{
+	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
+	TVector2 vOffset(0.0f, 0.0f);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "== Statistics types ==", vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y * 1.0f;
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "======================", vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y * 1.0f;
+	for (int i = 0; i < ESTATCATEGORY_COUNT; i++)
+	{
+		bool isSelected = i == groupIndex;
+		char buffer[256];
+		sprintf(buffer, "%2s %s", isSelected ? "=>" : "", TStatisticsManager::Instance()->m_dCategoryName[i]);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buffer, vOffset, i == groupIndex ? TRGBA(1.0f, 0.0f, 1.0f, 0.0f) : useColor, DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y * 1.0f;
+
+		if (i == groupIndex)
+			ShowGroup((EStatCategory)i, vOffset, vTextExtent);
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TStatisticsManager::ResetStandard();
+}
 
 void TConsoleDebugDisplayStatistics::Tick(float elapsed) // FUNCTION: SHH 0x1017e7f0
 {
@@ -11338,7 +11338,7 @@ void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
 // STUB: SHH 0x1017daf0 ?Tick@TConsoleDebugDisplayMemory@@SAXM@Z // Needs the retail frame update and state changes.
 
 // STUB: SHH 0x1017e000 ?ShowGroup@TConsoleDebugDisplayStatistics@@QAEXW4EStatCategory@@AAUTVector2@@ABU3@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x1017e520 ?DrawDebugInfo@TConsoleDebugDisplayStatistics@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 
 
 
