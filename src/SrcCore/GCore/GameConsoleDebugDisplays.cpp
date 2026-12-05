@@ -8842,37 +8842,37 @@ TInteractiveConsoleDisplay::TElementCollapsibleGroup::TElementCollapsibleGroup(c
 	pTitle->m_canHaveFocus = true;
 	AddElement(pTitle);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveConsoleDisplay::TElementCollapsibleGroup::TickAndDraw(bool hasFocus) // STUB: SHH 0x10184130
+{
+	if (hasFocus && (m_focus == 0 || m_collapsed))
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_LEFT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD4) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 38, false, 0) && ms_bUseControllerInput))
+		{
+			m_collapsed = true;
+			m_focus = 0;
+		}
+		else if (IEngine()->Input()->DebugKeyState(DIK_RIGHT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD6) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 39, false, 0) && ms_bUseControllerInput))
+		{
+			m_collapsed = false;
+			m_focus = 0;
+		}
+	}
+	TElementText* pTitle = static_cast<TElementText*>(m_elements[0]);
+	if (m_collapsed)
+	{
+		pTitle->m_title = TString("+ ") + pTitle->m_title;
+		pTitle->TickAndDraw(hasFocus);
+		pTitle->m_title.Remove(0, 2);
+	}
+	else
+	{
+		pTitle->m_title = TString("- ") + pTitle->m_title;
+		TElementGroup::TickAndDraw(hasFocus);
+		pTitle->m_title.Remove(0, 2);
+	}
+}
 
 
 void TInteractiveConsoleDisplay::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // FUNCTION: SHH 0x10184560
@@ -11378,7 +11378,7 @@ void TInteractiveConsoleDisplay::TElement::TickAndDraw(bool hasFocus) // FUNCTIO
 // STUB: SHH 0x101839b0 ?TickAndDraw@TElementGroup@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
 
 
-// STUB: SHH 0x10184130 ?TickAndDraw@TElementCollapsibleGroup@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
+
 
 
 // STUB: SHH 0x10184890 ?CreateElements@TExampleConsoleDisplay@@QAEXXZ // Needs reconstruction of the retail body and its call sites.
