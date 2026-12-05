@@ -79,7 +79,7 @@ StdAudioConfiguration::~StdAudioConfiguration() // FUNCTION: SHH 0x10c22240
 }
 
 
-bool StdAudioConfiguration::InitializeFileData(StdAudioConfigFile* pConfigFileData) // STUB: SHH 0x10c222a0 // Fix-ups use integer offsets as retail does; the child-item loop index and count still take swapped slots.
+bool StdAudioConfiguration::InitializeFileData(StdAudioConfigFile* pConfigFileData) // FUNCTION: SHH 0x10c222a0
 {
 	m_pConfigFileData = pConfigFileData;
 	if (pConfigFileData)
@@ -127,7 +127,7 @@ bool StdAudioConfiguration::InitializeFileData(StdAudioConfigFile* pConfigFileDa
 					pCue->m_pChildItems = reinterpret_cast<StdAudioConfigLocalItem*>(
 						pFile + reinterpret_cast<unsigned long>(pCue->m_pChildItems));
 					char* pChildData = reinterpret_cast<char*>(pCue->m_pChildItems);
-					for (int j = 0, nNumChildren = pCue->m_nNumChildren; j < nNumChildren; ++j)
+					for (int iChild = 0, nNumChildren = pCue->m_nNumChildren; iChild < nNumChildren; ++iChild)
 					{
 						StdAudioConfigLocalItem* pChild = reinterpret_cast<StdAudioConfigLocalItem*>(pChildData);
 						if (pChild->m_pName)
