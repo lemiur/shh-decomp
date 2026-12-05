@@ -239,8 +239,8 @@ float TFont::GetStringWidth(const unsigned short* pString, float widthScale) con
 
 	return totalWidth;
 }
-
-
+#include "StdTimer.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
 unsigned int TFont::GetRenderFlags() const // FUNCTION: SHH 0x107e3060 // The original-unit byte and referent check is pending.
 {
 	unsigned int renderFlags = 0x0f;
@@ -354,85 +354,85 @@ bool TFont::ParseSpecialFormatting(TFontRenderParams& params, const unsigned sho
 	return true;
 }
 
-void TFont::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e3520
+void TFont::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e3520 // the getter temporaries of the four SetUV calls sit 0x20/0xc/4 bytes deeper in retail (slots -0x7c..-0xa0)
 {
-	// statement
+	TScopeTimer st_TFontRenderString(__FILE__, __LINE__, "TFontRenderString");
+	enum { TEXTURED_TRIANGLE_STRIP = 0x41, POSITION_COLOR_UV = 3 };
+	float kerning = GetKerning() * params.widthScale;
+	float spaceWidth = GetSpaceWidth() * params.widthScale;
+	float xPosition, yPosition, charWidth, charHeight;
+	int totalVerts = GetStringLength(params.pUnicodeString, false, false) * 4;
+	TFontCharacter* pCharacter = 0;
 
-	// statement
+	if (totalVerts <= 0)
+		return;
 
+	TRndImm::SetMaterial(m_pFontTexture, params.renderFlags, RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
 
-	// statement
+	TRndImmStreamAPI* pVtx = TRndImm::Begin(params.renderList, TEXTURED_TRIANGLE_STRIP, totalVerts, (eRndCoordSystem)params.coordinateSystem, POSITION_COLOR_UV);
 
+	if (pVtx)
+	{
+		switch (params.coordinateSystem)
+		{
+		case RND3DCOORD:
+			TRndImm::SetWorldMtx(&params.matrix);
+			xPosition = 0.0f;
+			yPosition = 0.0f;
+			break;
+		case RND2DCOORD_VIRTUAL:
+			xPosition = params.vector.x;
+			yPosition = params.vector.y;
+			break;
+		}
 
-	// statement
-	// statement
+		for (const unsigned short* nextchar = params.pUnicodeString; *nextchar; ++nextchar)
+		{
+			pCharacter = FindCharacter(*nextchar);
 
-	// statement
+			if (!pCharacter)
+			{
+				xPosition += spaceWidth;
+				continue;
+			}
 
-	// statement
+			if (ParseSpecialFormatting(params, nextchar))
+				continue;
 
-	// statement
+			charWidth = pCharacter->GetWidth() * params.widthScale;
+			charHeight = pCharacter->GetHeight() * params.heightScale;
 
-	// statement
+			if (params.coordinateSystem == RND3DCOORD)
+			{
+				charHeight = -charHeight;
+			}
 
+			pVtx->SetPosition(xPosition, yPosition, 0.0f);
+			pVtx->SetColor(params.renderColor);
+			pVtx->SetUV(pCharacter->GetMinU(), pCharacter->GetMinV());
+			pVtx->Next();
 
-	// statement
-	// statement
-	// statement
+			pVtx->SetPosition(xPosition, yPosition + charHeight, 0.0f);
+			pVtx->SetColor(params.renderColor);
+			pVtx->SetUV(pCharacter->GetMinU(), pCharacter->GetMaxV());
+			pVtx->Next();
 
+			pVtx->SetPosition(xPosition + charWidth, yPosition, 0.0f);
+			pVtx->SetColor(params.renderColor);
+			pVtx->SetUV(pCharacter->GetMaxU(), pCharacter->GetMinV());
+			pVtx->Next();
 
-	// statement
-	// statement
-	// statement
+			pVtx->SetPosition(xPosition + charWidth, yPosition + charHeight, 0.0f);
+			pVtx->SetColor(params.renderColor);
+			pVtx->SetUV(pCharacter->GetMaxU(), pCharacter->GetMaxV());
+			pVtx->NextAndBreakStrip();
 
+			xPosition += charWidth;
+			xPosition += kerning;
+		}
 
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-
+		TRndImm::End();
+	}
 }
 
 
@@ -689,3 +689,4 @@ template void TXMLPropertyFormatter::Deserialize<TFont>(char const*, TFont&, TXM
 // FUNCTION: SHH 0x107e77a0 ??$XML_DeserializeDelegate@UTFont@@@TXMLDataLoader@@SA_NPBDAAUTFont@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
 // FUNCTION: SHH 0x107e7cd0 ??$XML_SerializeBinaryOnlyIfNeeded@UTFont@@@TXMLDataLoader@@SAXAAUTFont@@ABUTFileName@@I@Z
 // FUNCTION: SHH 0x107e8040 ??4TFont@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x107e4fd0 ?NextAndBreakStrip@TRndImmStreamAPI@@QAEXXZ
