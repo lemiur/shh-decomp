@@ -92,4 +92,7 @@ protected:
 	TArray<TAIMovementControllerBase*> m_dBypassControllers; /* +0x108 */
 }; // sizeof 0x130
 
+// The movement urgency names (defined in AIMovement.cpp; the PC build only).
+extern const char* s_urgencyValues[];
+
 #endif

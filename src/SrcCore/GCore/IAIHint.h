@@ -159,13 +159,13 @@ struct IAIHint : public IEntity /* +0x0 */ {
 	float GetOffset() const { return m_fOffset; } // iaihint.h:266
 	EAIHintType GetHintType() const { return m_eHintType; } // iaihint.h:267
 	EAIMoveUrgency GetMoveUrgency() const { return (EAIMoveUrgency)m_eUrgency; } // iaihint.h:268
-	bool CanAttackDuringTask() const { return (m_taskFlags & TASKFLAG_AllowAttacking) != 0; } // iaihint.h:269
+	bool CanAttackDuringTask() const { return (m_taskFlags & TASKFLAG_AllowAttacking) > 0; } // iaihint.h:269
 	bool AllowFormationsDuringTask() const { return (m_taskFlags & TASKFLAG_DisallowFormation) == 0; } // iaihint.h:270
-	bool CancelIfAttacked() const { return (m_taskFlags & TASKFLAG_CancelIfAttacked) != 0; } // iaihint.h:271
-	bool CancelIfEnemySpotted() const { return (m_taskFlags & TASKFLAG_CancelIfEnemySpotted) != 0; } // iaihint.h:272
-	bool CancelIfEnemyDetected() const { return (m_taskFlags & TASKFLAG_CancelIfEnemyDetected) != 0; } // iaihint.h:273
-	bool CancelIfSquadMemberDies() const { return (m_taskFlags & TASKFLAG_CancelIfSquadMemberDies) != 0; } // iaihint.h:274
-	bool CancelIfEnemyHeard() const { return (m_taskFlags & TASKFLAG_CancelIfEnemyHeard) != 0; } // iaihint.h:275
+	bool CancelIfAttacked() const { return (m_taskFlags & TASKFLAG_CancelIfAttacked) > 0; } // iaihint.h:271
+	bool CancelIfEnemySpotted() const { return (m_taskFlags & TASKFLAG_CancelIfEnemySpotted) > 0; } // iaihint.h:272
+	bool CancelIfEnemyDetected() const { return (m_taskFlags & TASKFLAG_CancelIfEnemyDetected) > 0; } // iaihint.h:273
+	bool CancelIfSquadMemberDies() const { return (m_taskFlags & TASKFLAG_CancelIfSquadMemberDies) > 0; } // iaihint.h:274
+	bool CancelIfEnemyHeard() const { return (m_taskFlags & TASKFLAG_CancelIfEnemyHeard) > 0; } // iaihint.h:275
 	bool CanUseAutonomously() const { return m_bUseAutonomously; } // iaihint.h:276
 	const TArray<TAIHintDependency>& GetDependencies() { return m_dDependencies; } // iaihint.h:278
 	bool IsEnabled() { return m_bEnabled; } // iaihint.h:280
