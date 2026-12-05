@@ -9,26 +9,26 @@ enum { MANAGERFLAG_UNK400 = 0x400 };
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/StdOS/StdThreading.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "../../SrcCore/GCore/TFontManager.h"
+#include "../../SrcCore/GCore/GObjects/IInteractiveMesh.h"
+#include "SHV_ITip.h"
+#include "SHV_SHELL_PopupMessage.h"
 
+// GLOBAL: SHH 0x118f8650
+static const char* g_AllFonts[] = { "shv_digital_font", "shv_fontcento01", "shv_font_japanese", 0 };
+// GLOBAL: SHH 0x118f8660
+static const char* g_NormalFonts[] = { "shv_digital_font", "shv_fontcento01", 0 };
+// GLOBAL: SHH 0x118f866c
+static const char* g_JapaneseFonts[] = { "shv_digital_font", "shv_font_japanese", 0 };
+// GLOBAL: SHH 0x118f8678
+static const char* g_AllLoadingScreenFonts[] = { "shv_fontcento01", "shv_font_japanese", 0 };
+// GLOBAL: SHH 0x118f8684
+static const char* g_NormalLoadingScreenFonts[] = { "shv_fontcento01", 0 };
+// GLOBAL: SHH 0x118f868c
+static const char* g_JapaneseLoadingScreenFonts[] = { "shv_font_japanese", 0 };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+enum { RESOURCEFLAG_FONT_UNK2000 = 0x2000 };
 
 
 
@@ -120,54 +120,83 @@ bool _UI::ISilentHillUIManager::Init() // FUNCTION: SHH 0x10d53890
 
 	return IUIManager::Init();
 }
+
+void _UI::ISilentHillUIManager::InitInLevel() // FUNCTION: SHH 0x10d53940
+{
+	bool bDisableWheel = false;
+	char levelName[4];
+	StrNCpy(levelName, *IStandard->base.pIF->pStaticParams->levelName, 3);
+	levelName[3] = 0;
+	if (StrICmp(levelName, "m15") == 0)
+		bDisableWheel = true;
+	if (bDisableWheel)
+	{
+		GetSilentHillUIScript()->CombatWheel_DisableWheel(true);
+		GetSilentHillUIScript()->QuickInventory_DisableWheel(true);
+	}
+	IUIManager::InitInLevel();
+}
+
 void _UI::ISilentHillUIManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10d539d0
 {
 	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
 		return;
 	IUIManager::Tick(params);
-
-
-
-
-
-
-
-
 }
 
 
-void _UI::ISilentHillUIManager::RenderSetup(const TGTickParams& params) // STUB: SHH 0x10d53a00
+void _UI::ISilentHillUIManager::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10d53a00
 {
-	// statement
+	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
+		return;
 
+	if (!TGO::IsHUDEnabled())
+	{
+		GetSilentHillUIScript()->Subtitle_ForceRender();
+		GetSilentHillUIScript()->PopupMessage_ForceRender();
 
+		IUIManager* pManager = IUIManager::Instance();
+		if (pManager && pManager->GetScreenList())
+		{
+			TUIScreen* pScreen = pManager->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"));
+			if (pScreen)
+			{
+				TUIScreenItem* pItem = pScreen->GetScreenItem("GamePaused_Title");
+				if (pItem && pItem->IsVisible())
+					pItem->Render();
+			}
+		}
+	}
 
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
+	IUIManager::RenderSetup(params);
 }
 
-void _UI::ISilentHillUIManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // STUB: SHH 0x10d53b30
+void _UI::ISilentHillUIManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x10d53b30
 {
-	// statement
+	if (eEvent == IObject::MAPEVENT_PreStart)
+	{
+		TInteractiveMeshManager::GetSingleton()->m_pGuiManager = this;
+	}
+	else if (eEvent == IObject::MAPEVENT_Unload)
+	{
+		if (!IsInputEnabled())
+			SetInputEnabled(true);
 
-	// statement
+		bool bDisableWheel = false;
+		char levelName[4];
+		StrNCpy(levelName, *IStandard->base.pIF->pStaticParams->levelName, 3);
+		levelName[3] = 0;
+		if (StrICmp(levelName, "m15") == 0)
+			bDisableWheel = true;
+		if (bDisableWheel)
+		{
+			GetSilentHillUIScript()->CombatWheel_DisableWheel(false);
+			GetSilentHillUIScript()->QuickInventory_DisableWheel(false);
+		}
+		m_pScriptInterface->OnMapUnload();
+	}
 
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
+	IUIManager::Singleton_OnMapEvent(szMapName, eEvent, flags);
 }
 
 void _UI::ISilentHillUIManager::CleanupSingleton() // FUNCTION: SHH 0x10d53c20
@@ -176,76 +205,68 @@ void _UI::ISilentHillUIManager::CleanupSingleton() // FUNCTION: SHH 0x10d53c20
 	IUIManager::CleanupSingleton();
 }
 
-void _UI::ISilentHillUIManager::PreCacheFonts() // STUB: SHH 0x10d53c50
+void _UI::ISilentHillUIManager::PreCacheFonts() // FUNCTION: SHH 0x10d53c50
 {
-	// statement
+	for (unsigned int i = 0; g_AllFonts[i] != 0; ++i)
+	{
+		TResource_Base* pResource = IStandard->base.pIF->pRes->PreCache(g_AllFonts[i], RESOURCETYPE_TEXTURE, 0);
+		if (pResource)
+			pResource->m_flags |= RESOURCEFLAG_FONT_UNK2000;
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+			IStandard->base.pIF->pRes->QueryResourceExists(g_AllFonts[i], RESOURCETYPE_BINARY_XML))
+		{
+			IStandard->base.pIF->pRes->PreCache(g_AllFonts[i], RESOURCETYPE_BINARY_XML, 0);
+		}
+		else
+		{
+			IStandard->base.pIF->pRes->PreCache(g_AllFonts[i], RESOURCETYPE_XML, 0);
+		}
+	}
 }
 
-void _UI::ISilentHillUIManager::InitializeFonts() // STUB: SHH 0x10d53e50
+void _UI::ISilentHillUIManager::InitializeFonts() // FUNCTION: SHH 0x10d53e50
 {
-	// statement
+	if (!m_bFirstInit)
+		return;
 
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
+	if (GetUILanguage() == UILanguage_Japanese)
+	{
+		for (unsigned int i = 0; g_JapaneseFonts[i] != 0; ++i)
+			TGO::GetFontManager()->LoadFont(g_JapaneseFonts[i]);
+	}
+	else
+	{
+		for (unsigned int i = 0; g_NormalFonts[i] != 0; ++i)
+			TGO::GetFontManager()->LoadFont(g_NormalFonts[i]);
+	}
 }
 
-void _UI::ISilentHillUIManager::DestroyFonts() // STUB: SHH 0x10d53ef0
+void _UI::ISilentHillUIManager::DestroyFonts() // FUNCTION: SHH 0x10d53ef0
 {
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
+	if (GetUILanguage() == UILanguage_Japanese)
+	{
+		for (unsigned int i = 0; g_JapaneseFonts[i] != 0; ++i)
+			TGO::GetFontManager()->UnloadFont(TIDStringLiteral(g_JapaneseFonts[i]));
+	}
+	else
+	{
+		for (unsigned int i = 0; g_NormalFonts[i] != 0; ++i)
+			TGO::GetFontManager()->UnloadFont(TIDStringLiteral(g_NormalFonts[i]));
+	}
 }
 
-_UI::TUIController* _UI::ISilentHillUIManager::ConstructCustomControllers(TXMLPropertyFormatter& f, const char* name, _UI::TUIController* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // STUB: SHH 0x10d54020
+_UI::TUIController* _UI::ISilentHillUIManager::ConstructCustomControllers(TXMLPropertyFormatter& f, const char* name, _UI::TUIController* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // FUNCTION: SHH 0x10d54020
 {
-	// statement
-	// statement
-	return 0;
+	if (StrICmp(name, "PopupMessageTrigger") == 0) { TUIControllerPopupMessageTrigger* p = new TUIControllerPopupMessageTrigger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, TUIControllerButtonIconChanger::XML_GetName()) == 0) { TUIControllerButtonIconChanger* p = new TUIControllerButtonIconChanger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	return IUIManager::ConstructCustomControllers(f, name, pParent, pScreen, bSerialize);
 }
 
-_UI::TUIScreenItem* _UI::ISilentHillUIManager::ConstructCustomScreenItems(TXMLPropertyFormatter& f, const char* name, _UI::TUIScreenItem* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // STUB: SHH 0x10d54180
+_UI::TUIScreenItem* _UI::ISilentHillUIManager::ConstructCustomScreenItems(TXMLPropertyFormatter& f, const char* name, _UI::TUIScreenItem* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // FUNCTION: SHH 0x10d54180
 {
-	// statement
-	return 0;
+	if (StrICmp(name, TUITipScreenItem::XML_GetName()) == 0) { TUITipScreenItem* p = new TUITipScreenItem(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	return IUIManager::ConstructCustomScreenItems(f, name, pParent, pScreen, bSerialize);
 }
 
 void _UI::ISilentHillUIManager::TriggerTip(TIDString tidTip, float time, bool, unsigned char) // FUNCTION: SHH 0x10d54260
@@ -508,76 +529,68 @@ void _UI::ISilentHillShellManager::CleanupSingleton() // FUNCTION: SHH 0x10d5509
 	IUIManager::CleanupSingleton();
 }
 
-void _UI::ISilentHillShellManager::PreCacheFonts() // STUB: SHH 0x10d550c0
+void _UI::ISilentHillShellManager::PreCacheFonts() // FUNCTION: SHH 0x10d550c0
 {
-	// statement
+	for (unsigned int i = 0; g_AllFonts[i] != 0; ++i)
+	{
+		TResource_Base* pResource = IStandard->base.pIF->pRes->PreCache(g_AllFonts[i], RESOURCETYPE_TEXTURE, 0);
+		if (pResource)
+			pResource->m_flags |= RESOURCEFLAG_FONT_UNK2000;
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+			IStandard->base.pIF->pRes->QueryResourceExists(g_AllFonts[i], RESOURCETYPE_BINARY_XML))
+		{
+			IStandard->base.pIF->pRes->PreCache(g_AllFonts[i], RESOURCETYPE_BINARY_XML, 0);
+		}
+		else
+		{
+			IStandard->base.pIF->pRes->PreCache(g_AllFonts[i], RESOURCETYPE_XML, 0);
+		}
+	}
 }
 
-void _UI::ISilentHillShellManager::InitializeFonts() // STUB: SHH 0x10d552c0
+void _UI::ISilentHillShellManager::InitializeFonts() // FUNCTION: SHH 0x10d552c0
 {
-	// statement
+	if (!m_bFirstInit)
+		return;
 
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
+	if (GetUILanguage() == UILanguage_Japanese)
+	{
+		for (unsigned int i = 0; g_JapaneseFonts[i] != 0; ++i)
+			TGO::GetFontManager()->LoadFont(g_JapaneseFonts[i]);
+	}
+	else
+	{
+		for (unsigned int i = 0; g_NormalFonts[i] != 0; ++i)
+			TGO::GetFontManager()->LoadFont(g_NormalFonts[i]);
+	}
 }
 
-void _UI::ISilentHillShellManager::DestroyFonts() // STUB: SHH 0x10d55360
+void _UI::ISilentHillShellManager::DestroyFonts() // FUNCTION: SHH 0x10d55360
 {
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
+	if (GetUILanguage() == UILanguage_Japanese)
+	{
+		for (unsigned int i = 0; g_JapaneseFonts[i] != 0; ++i)
+			TGO::GetFontManager()->UnloadFont(TIDStringLiteral(g_JapaneseFonts[i]));
+	}
+	else
+	{
+		for (unsigned int i = 0; g_NormalFonts[i] != 0; ++i)
+			TGO::GetFontManager()->UnloadFont(TIDStringLiteral(g_NormalFonts[i]));
+	}
 }
 
-_UI::TUIController* _UI::ISilentHillShellManager::ConstructCustomControllers(TXMLPropertyFormatter& f, const char* name, _UI::TUIController* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // STUB: SHH 0x10d55490
+_UI::TUIController* _UI::ISilentHillShellManager::ConstructCustomControllers(TXMLPropertyFormatter& f, const char* name, _UI::TUIController* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // FUNCTION: SHH 0x10d55490
 {
-	// statement
-	// statement
-	return 0;
+	if (StrICmp(name, "PopupMessageTrigger") == 0) { TUIControllerPopupMessageTrigger* p = new TUIControllerPopupMessageTrigger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, TUIControllerButtonIconChanger::XML_GetName()) == 0) { TUIControllerButtonIconChanger* p = new TUIControllerButtonIconChanger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	return IUIManager::ConstructCustomControllers(f, name, pParent, pScreen, bSerialize);
 }
 
-_UI::TUIScreenItem* _UI::ISilentHillShellManager::ConstructCustomScreenItems(TXMLPropertyFormatter& f, const char* name, _UI::TUIScreenItem* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // STUB: SHH 0x10d555f0
+_UI::TUIScreenItem* _UI::ISilentHillShellManager::ConstructCustomScreenItems(TXMLPropertyFormatter& f, const char* name, _UI::TUIScreenItem* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // FUNCTION: SHH 0x10d555f0
 {
-	// statement
-	return 0;
+	if (StrICmp(name, TUITipScreenItem::XML_GetName()) == 0) { TUITipScreenItem* p = new TUITipScreenItem(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	return IUIManager::ConstructCustomScreenItems(f, name, pParent, pScreen, bSerialize);
 }
 
 
@@ -647,60 +660,52 @@ _UI::TUIScriptInterface* _UI::ISilentHillLoadingScreenManager::CreateScriptInter
 	return new TUISilentHillLoadingScreenScriptInterface(this);
 }
 
-void _UI::ISilentHillLoadingScreenManager::PreCacheFonts() // STUB: SHH 0x10d55880
+void _UI::ISilentHillLoadingScreenManager::PreCacheFonts() // FUNCTION: SHH 0x10d55880
 {
-	// statement
+	for (unsigned int i = 0; g_AllLoadingScreenFonts[i] != 0; ++i)
+	{
+		TResource_Base* pResource = IStandard->base.pIF->pRes->PreCache(g_AllLoadingScreenFonts[i], RESOURCETYPE_TEXTURE, 0);
+		if (pResource)
+			pResource->m_flags |= RESOURCEFLAG_FONT_UNK2000;
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+			IStandard->base.pIF->pRes->QueryResourceExists(g_AllLoadingScreenFonts[i], RESOURCETYPE_BINARY_XML))
+		{
+			IStandard->base.pIF->pRes->PreCache(g_AllLoadingScreenFonts[i], RESOURCETYPE_BINARY_XML, 0);
+		}
+		else
+		{
+			IStandard->base.pIF->pRes->PreCache(g_AllLoadingScreenFonts[i], RESOURCETYPE_XML, 0);
+		}
+	}
 }
 
-void _UI::ISilentHillLoadingScreenManager::InitializeFonts() // STUB: SHH 0x10d55a80
+void _UI::ISilentHillLoadingScreenManager::InitializeFonts() // FUNCTION: SHH 0x10d55a80
 {
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
+	if (GetUILanguage() == UILanguage_Japanese)
+	{
+		for (unsigned int i = 0; g_JapaneseLoadingScreenFonts[i] != 0; ++i)
+			TGO::GetFontManager()->LoadFont(g_JapaneseLoadingScreenFonts[i]);
+	}
+	else
+	{
+		for (unsigned int i = 0; g_NormalLoadingScreenFonts[i] != 0; ++i)
+			TGO::GetFontManager()->LoadFont(g_NormalLoadingScreenFonts[i]);
+	}
 }
 
-void _UI::ISilentHillLoadingScreenManager::DestroyFonts() // STUB: SHH 0x10d55b10
+void _UI::ISilentHillLoadingScreenManager::DestroyFonts() // FUNCTION: SHH 0x10d55b10
 {
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
+	if (GetUILanguage() == UILanguage_Japanese)
+	{
+		for (unsigned int i = 0; g_JapaneseLoadingScreenFonts[i] != 0; ++i)
+			TGO::GetFontManager()->UnloadFont(TIDStringLiteral(g_JapaneseLoadingScreenFonts[i]));
+	}
+	else
+	{
+		for (unsigned int i = 0; g_NormalLoadingScreenFonts[i] != 0; ++i)
+			TGO::GetFontManager()->UnloadFont(TIDStringLiteral(g_NormalLoadingScreenFonts[i]));
+	}
 }
 
 bool _UI::ISilentHillLoadingScreenManager::LoadingScreen_Init() // FUNCTION: SHH 0x10d55c40
