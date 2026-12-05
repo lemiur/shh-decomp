@@ -37,7 +37,7 @@ void Mem_PopCategory(const char* pBuffer); // stdmemory.cpp:668
 
 struct TMemoryCategory;
 TMemoryGroup Mem_GetCategory();
-TMemoryCategory* Mem_GetCurrentCategory();
+TMemoryCategory* Mem_GetCurrentCategory(); const TMemoryCategory* Mem_QueryCurrentCategory();
 
 namespace memory
 {
