@@ -885,25 +885,25 @@ TConsoleDebugDisplayActiveFX::TConsoleDebugDisplayActiveFX() // FUNCTION: SHH 0x
 	s_pGlobal = this;
 }
 
+void TConsoleDebugDisplayActiveFX::Tick(float elapsed) // STUB: SHH 0x1015b740
+{
+	if (IEngine()->Input()->DebugKeyState(DIK_UP) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD8) == 1 ||
+		IEngine()->Input()->DebugKeyState(DIK_RIGHT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD6) == 1)
+	{
+		if (--s_nSortOrder < 0)
+			s_nSortOrder = 2;
+	}
+	else if (IEngine()->Input()->DebugKeyState(DIK_DOWN) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD2) == 1 ||
+		IEngine()->Input()->DebugKeyState(DIK_LEFT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD4) == 1)
+	{
+		if (++s_nSortOrder >= 3)
+			s_nSortOrder = 0;
+	}
+}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -11257,7 +11257,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 
 // STUB: SHH 0x1015b120 ?DrawDebugInfo@TConsoleDebugDisplayActiveCharacters@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x1015b740 ?Tick@TConsoleDebugDisplayActiveFX@@SAXM@Z // Needs the retail frame update and state changes.
+
 // STUB: SHH 0x1015bb20 ?DrawDebugInfo@TConsoleDebugDisplayActiveFX@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x1015c1e0 ?GetCharacterClosestToCamera@TConsoleDebugDisplayGOAP@@SAPAUICharacter@@XZ // Needs reconstruction of the retail body and its call sites.
 
