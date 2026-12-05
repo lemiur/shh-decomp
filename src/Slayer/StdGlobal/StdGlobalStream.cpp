@@ -7,9 +7,9 @@
 #include "StdGlobalParams.h"
 #include "../StdOS/PC/StdThreading_PCXbox.h"
 #include "../StdOS/StdThreading.h"
-
+#include "../Standard/StdTimer.h"
 enum { GlobalStreamingGroup = -1 };
-enum { STREAMGROUP_INITIALLY_LOADED = 1, STREAMGROUP_UI_OWNED = 4, STREAMGROUP_LARGEST = 0x10, STREAMGROUP_ACTIVATION_DEFERRED = 0x20 };
+enum { STREAMGROUP_INITIALLY_LOADED = 1, STREAMGROUP_UI_OWNED = 4, STREAMGROUP_CANCELLED = 8, STREAMGROUP_LARGEST = 0x10, STREAMGROUP_ACTIVATION_DEFERRED = 0x20 };
 static const STD_CRITSEC_CATEGORY STD_CRITSEC_STREAMGROUPTRIGGERLIST_PC = static_cast<STD_CRITSEC_CATEGORY>(35); // The PC build locks the trigger list with 35; the shared enum's STREAMGROUPTRIGGERLIST is 34.
 TSynchronizationEvent* TStreamManager::s_pIOSyncEvent;
 TSynchronizationEvent* TStreamManager::s_pStreamThreadSignal;
@@ -18,7 +18,7 @@ volatile bool TStreamManager::s_bDestroyThread; // volatile: X360 PDB streaming 
 
 static bool s_bStreamingStarted;
 static int s_pendingGroupList[8];
-static int s_numPendingGroups;
+static volatile int s_numPendingGroups;
 int s_cancelFrames;
 int StreamingLogEntryIndex;
 int s_tickFrame;
@@ -32,7 +32,7 @@ struct TDuplicateResource
 
 static const char* g_groupStateNames[7] = { "In Memory", "Loading", "Triggered", "Unloaded", "Unload", "Nothing" };
 static const char s_lineEnd[] = "\r\n"; // One unpooled copy at 0x1174840c serves StreamingLog and EnableStreaming.
-
+static const float s_emulatedMegabytesPerSecond = 5.5f; // Emulated streaming rate; unpooled at 0x11748410.
 
 
 #include <windows.h>
@@ -3623,115 +3623,115 @@ void TStreamManager::LoadStreamGroup(int GroupIndex) // FUNCTION: SHH 0x10f31370
 
 
 
-// STUB: SHH 0x10f314c0 void TStreamManager::ProcessPendingGroupList(bool bCheckCancellationOnly) // Open. The pending-group cancellation and activation transitions still need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TStreamManager::ProcessPendingGroupList(bool bCheckCancellationOnly) // STUB: SHH 0x10f314c0 // Instructions equal lock-free except the fakeLoadTime product: retail computes the 1.0/rate factor before loading the group size.
+{
+	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_STREAMGROUPTRIGGERLIST_PC));
+	int GroupIndex = -1;
+	int currentGroupIndex = GetCurrentStreamGroup();
+
+	if (s_numPendingGroups >= 8)
+		IStandard->base.pLog(TErrorString("OMG List Full %d\n", s_numPendingGroups).GetBuffer());
+	else if (s_numPendingGroups < 0 || s_numPendingGroups >= 8)
+		IStandard->base.pLog(TErrorString("OMG0 %d\n", s_numPendingGroups).GetBuffer());
+
+	for (unsigned int iSlot = 0; iSlot < s_numPendingGroups; iSlot++)
+	{
+		if (iSlot >= 8)
+			IStandard->base.pLog(TErrorString("OMG1 %d\n", iSlot).GetBuffer());
+
+		int iTestGroupIndex = s_pendingGroupList[iSlot];
+		if (iTestGroupIndex < 0 || iTestGroupIndex >= m_Groups.Length())
+			IStandard->base.pLog(TErrorString("OMG2 %d\n", iTestGroupIndex).GetBuffer());
+
+		if (m_bInitialLoadPhase && !(m_Groups[iTestGroupIndex].flags & STREAMGROUP_INITIALLY_LOADED))
+			continue;
+
+		if (iTestGroupIndex != -1)
+		{
+			if (bCheckCancellationOnly && (currentGroupIndex < 0 || currentGroupIndex >= m_Groups.Length()))
+				IStandard->base.pLog(TErrorString("OMG3 %d\n", currentGroupIndex).GetBuffer());
+
+			if (bCheckCancellationOnly && currentGroupIndex >= 0 && currentGroupIndex < m_Groups.Length() && m_Groups[iTestGroupIndex].bucketIndex != m_Groups[currentGroupIndex].bucketIndex)
+				continue;
+
+			GroupIndex = iTestGroupIndex;
+			if (bCheckCancellationOnly)
+				break;
+
+			int iMaxIndex = s_numPendingGroups;
+			for (; iSlot < iMaxIndex; iSlot++)
+			{
+				if (iSlot + 1 >= 8)
+					IStandard->base.pLog(TErrorString("OMG4 %d\n", iSlot).GetBuffer());
+				s_pendingGroupList[iSlot] = s_pendingGroupList[iSlot + 1];
+			}
+			s_numPendingGroups--;
+			break;
+		}
+	}
+
+	if (GroupIndex == -1)
+		return;
+
+	if (GroupIndex < 0 || GroupIndex >= m_Groups.Length())
+		IStandard->base.pLog(TErrorString("OMG5 %d\n", GroupIndex).GetBuffer());
+
+	StreamingGroup& Group = m_Groups[GroupIndex];
+	if (Group.status != STREAM_UNLOADED)
+		return;
+
+	int bucketIndex = Group.bucketIndex;
+	int iGroup = m_Groups.Length();
+	while (iGroup--)
+	{
+		if (iGroup < 0 || iGroup >= m_Groups.Length())
+			IStandard->base.pLog(TErrorString("OMG6 %d\n", iGroup).GetBuffer());
+
+		StreamingGroup& Occupant = m_Groups[iGroup];
+		if (Occupant.bucketIndex == bucketIndex)
+		{
+			if (m_bEmulateStreaming && (Occupant.status == STREAM_LOADING || Occupant.status == STREAM_TRIGGERED))
+				Log(TString("Triggering IStreamGroup \"%s\" cancels loading of previously triggered IStreamGroup \"%s\"", Group.name.ToCharPtr(), Occupant.name.ToCharPtr()));
+
+			if (Occupant.status == STREAM_LOADING)
+			{
+				Occupant.flags |= STREAMGROUP_CANCELLED;
+				s_cancelFrames = 0;
+			}
+			else
+			{
+				Occupant.status = STREAM_UNLOADED;
+			}
+		}
+	}
+
+	if (bCheckCancellationOnly)
+		return;
+
+	if (Group.status == STREAM_LOADING)
+		Warning(WARNING_LevelDesign, TErrorString("Something is triggering group %d too frequently!", Group.name.ToCharPtr()));
+
+	if (Group.status != STREAM_INMEMORY && Group.status != STREAM_LOADING)
+	{
+		if (m_bEmulateStreaming)
+			m_performance.fakeLoadTime = m_Groups[GroupIndex].totalAssetSize * (1.0 / (s_emulatedMegabytesPerSecond * 1048576.0));
+
+		m_performance.loadTime = 0.0f;
+		Group.bandwidth = 0.0f;
+		m_performance.bytesLoaded = 0;
+		unsigned int iResourceType = 5;
+		while (iResourceType--)
+		{
+			StreamingAssetPerformance& stats = m_performance.assetStats[iResourceType];
+			stats.totalBytes = 0.0f;
+			stats.totalTime = 0.0f;
+			stats.numResources = 0;
+			stats.numSerializeOps = 0;
+		}
+		m_performance.timeMark = TTimerManager::GetClocks();
+		Group.status = STREAM_TRIGGERED;
+	}
+}
 
 
 
