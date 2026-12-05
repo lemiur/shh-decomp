@@ -663,7 +663,7 @@ template bool TXMLPropertyFormatter::XML_EnumAttr<int>(char const*, int&, char c
 template void TXMLPropertyFormatter::XML_Element<TWeaponAttackCapsule>(char const*, TWeaponAttackCapsule&, char const*, char const*);
 // FUNCTION: SHH 0x104657f0 ??$XML_EnumAttr@H@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAHPBQBD@Z
 template bool TXMLPropertyTextStreamReader::XML_EnumAttr<int>(TXMLPropertyFormatter&, char const*, int&, char const* const*);
-// STUB: SHH 0x10465980 ??$XML_EnumAttr@H@TXMLPropertyTextStreamWriter@@QAE_NAAUTXMLPropertyFormatter@@PBDAAHPBQBD@Z
+// FUNCTION: SHH 0x10465980 ??$XML_EnumAttr@H@TXMLPropertyTextStreamWriter@@QAE_NAAUTXMLPropertyFormatter@@PBDAAHPBQBD@Z
 template bool TXMLPropertyTextStreamWriter::XML_EnumAttr<int>(TXMLPropertyFormatter&, char const*, int&, char const* const*);
 // FUNCTION: SHH 0x10465ae0 ??$XML_Element@UTWeaponAttackCapsule@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTWeaponAttackCapsule@@11@Z
 template void TXMLPropertyTextStreamWriter::XML_Element<TWeaponAttackCapsule>(TXMLPropertyFormatter&, char const*, TWeaponAttackCapsule&, char const*, char const*);
