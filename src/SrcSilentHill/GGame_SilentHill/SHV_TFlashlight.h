@@ -120,7 +120,7 @@ public:
 	const TMatrix4& GetCurrentTargetMat();
 	const TMatrix4& GetCurrentSourceMat();
 	const TVector& GetCurrentDirection();
-	void EnableParticleFogHighlighting(bool enabled, float interpTime);
+	void EnableParticleFogHighlighting(bool enabled, float interpTime) { m_partFogHighlighting = enabled; m_partFogHighlightingInterpTime = interpTime; }
 	void SnapInterpToTarget();
 private:
 	void SetLightExclusion(ICharacter* pNewChar);

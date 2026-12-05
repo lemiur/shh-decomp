@@ -255,7 +255,7 @@ public:
 	void LoadTertiaryModel(const char* modelName);
 	void SwapForTertiaryModel();
 	bool IsUsingTertiaryModel();
-	bool IsRadioVisible();
+	bool IsRadioVisible(); bool IsFlashLightVisible(); void SetPlayerDied(); void Flashlight_SetTargetBoneFacing();
 	static bool m_unDeadStripped;
 };
 
