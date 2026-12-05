@@ -1045,43 +1045,43 @@ void ICameraControlManager::Debug_SetLockDebugCameraChange(bool LockDebugCameraC
 
 
 
+void ICameraControlManager::Debug_UpdateObjectCameraTarget(bool Increment) // FUNCTION: SHH 0x10492c40
+{
+	if (Increment)
+	{
+		for (int i = 0, nObjects = m_dDebug_FocusObjects.Length(); i < nObjects; i++)
+		{
+			if (m_Debug_ObjectCameraFocusId == m_dDebug_FocusObjects[i]->GetID())
+			{
+				if (i == nObjects - 1)
+					m_Debug_ObjectCameraFocusId = m_dDebug_FocusObjects[0]->GetID();
+				else
+					m_Debug_ObjectCameraFocusId = m_dDebug_FocusObjects[i + 1]->GetID();
 
+				Debug_ObjectCameraUpdate_UpdateFocus();
+				break;
+			}
+		}
+	}
 
+	else
+	{
+		for (int i = 0, nObjects = m_dDebug_FocusObjects.Length(); i < nObjects; i++)
+		{
+			if (m_Debug_ObjectCameraFocusId == m_dDebug_FocusObjects[i]->GetID())
+			{
+				if (i == 0)
+					m_Debug_ObjectCameraFocusId = m_dDebug_FocusObjects[nObjects - 1]->GetID();
+				else
+					m_Debug_ObjectCameraFocusId = m_dDebug_FocusObjects[i - 1]->GetID();
 
+				Debug_ObjectCameraUpdate_UpdateFocus();
+				break;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1481,6 +1481,28 @@ ICameraControl* ICameraControlManager::GetPrimaryCamera() // FUNCTION: SHH 0x104
 
 
 
+bool ICameraControlManager::AddCamera(ICameraControl* pCamera) // FUNCTION: SHH 0x10494040
+{
+
+
+
+
+
+	if (pCamera == m_pDefaultCamera)
+	{
+		ICameraControl* pPrimary = GetPrimaryCamera();
+		if (s_bBlendToNewCamera)
+			SetBlending(pPrimary);
+		else if (pPrimary != pCamera)
+		{
+			pPrimary->Event_BlendFinal(false);
+			pCamera->Event_BlendFinal(true);
+		}
+
+		return true;
+	}
+
+	ICameraControl* pPrimary = GetPrimaryCamera();
 
 
 
@@ -1489,53 +1511,31 @@ ICameraControl* ICameraControlManager::GetPrimaryCamera() // FUNCTION: SHH 0x104
 
 
 
+	ECameraPriority priority = pCamera->GetPriority();
+	TArray<TActiveCameraControl>::iterator it = m_dActiveCameras.Begin(), end = m_dActiveCameras.End();
 
 
 
+	for (; it != end; ++it) {
+		TActiveCameraControl& active = *it;
+		if (priority < active.m_camera->GetPriority()) break;
+	}
 
 
 
+	m_dActiveCameras.Insert(it, TActiveCameraControl(pCamera));
 
 
+	if (s_bBlendToNewCamera)
+		SetBlending(pPrimary);
+	else if (pPrimary != pCamera)
+	{
+		pPrimary->Event_BlendFinal(false);
+		pCamera->Event_BlendFinal(true);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -2630,10 +2630,25 @@ void ICameraControl::AddDefaultPositioning(int type) // FUNCTION: SHH 0x104991b0
 
 
 
+bool ICameraControl::CheckForPresetSwitch() // FUNCTION: SHH 0x104991f0
+{
+	bool bSwitched = false;
+	if (m_preset != m_oldPreset && (m_dComponentList.IsEmpty() || m_oldPreset != -1))
+	{
 
 
+		m_dComponentList.Clear();
 
+		switch (m_preset) {
+		case 0: break; // <Custom>
+		case 1: // Point
+			AddDefaultPositioning(m_preset);
+			break;
 
+		case 2: // Point Tracking
+			AddDefaultPrimaryFocus();
+			AddDefaultPositioning(m_preset);
+			break;
 
 
 
@@ -2642,62 +2657,47 @@ void ICameraControl::AddDefaultPositioning(int type) // FUNCTION: SHH 0x104991b0
 
 
 
+		case 3: // Horizon Tracking
+			AddDefaultPrimaryFocus();
+			AddDefaultPositioning(m_preset);
+			AddComponent(3);
+			break;
 
+		case 4: // Orientation Tracking
+			AddDefaultPrimaryFocus();
+			AddDefaultPositioning(m_preset);
+			AddComponent(3);
+			break;
 
+		case 5: // Rail
+			AddDefaultPositioning(m_preset);
+			break;
 
+		case 6: // Rail Tracking
+			AddDefaultPrimaryFocus();
+			AddDefaultPositioning(m_preset);
+			break;
 
+		case 7: // Rail Anim
+			AddDefaultPositioning(m_preset);
+			break;
 
 
 
 
 
 
+		case 8: // Rail Anim Tracking
+			AddDefaultPrimaryFocus();
+			AddDefaultPositioning(m_preset);
+			break;
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		bSwitched = true;
+	}
+	m_oldPreset = m_preset;
+	return bSwitched;
+}
 
 
 
