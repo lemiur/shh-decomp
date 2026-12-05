@@ -231,7 +231,7 @@ struct TConsoleDebugDisplayDamage : public TConsoleDebugDisplay
 		float fTimeSinceEvent; /* +0x000 */
 		char* pszDesc1; /* +0x004 */
 		char* pszDesc2; /* +0x008 */
-		TDamageInfo();
+		TDamageInfo() : fTimeSinceEvent(0.0f), pszDesc1(NULL), pszDesc2(NULL) {} // gameconsoledebugdisplays.h:547
 		void Free() { delete[] pszDesc1; delete[] pszDesc2; }
 	}; // sizeof 0xC
 	virtual ~TConsoleDebugDisplayDamage() { m_dInfo.Reset(); } // override

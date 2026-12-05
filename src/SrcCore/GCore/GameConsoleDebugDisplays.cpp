@@ -5729,30 +5729,30 @@ void TConsoleDebugDisplayFacialAnimation::DrawDebugInfo(const TRectangle& __form
 
 
 
+void TConsoleDebugDisplayDamage::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // STUB: SHH 0x10176310
+{
+	TVector2 vOffset(0.0f, 0.0f);
+	TRGBA useColor(0.8f, 1.0f, 1.0f, 1.0f);
+	TRGBA useColor2(0.8f, 0.7f, 0.7f, 0.7f);
+
+
+	for (int i = m_dInfo.Length() - 1; i >= 0; --i)
+	{
+		TString strFullDesc("-%6.2f %s", m_dInfo[i].fTimeSinceEvent, m_dInfo[i].pszDesc1);
+
+
+
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *strFullDesc, vOffset, TColor(useColor), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, m_dInfo[i].pszDesc2, vOffset, TColor(useColor2), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+}
 
 void TConsoleDebugDisplayDamage::Tick(float fElapsed) // FUNCTION: SHH 0x10176510
 {
@@ -5768,77 +5768,77 @@ void TConsoleDebugDisplayDamage::Tick(float fElapsed) // FUNCTION: SHH 0x1017651
 }
 
 
+void TConsoleDebugDisplayDamage::AddDamageInfo(const TGDamage& aDamage) // STUB: SHH 0x101765e0
+{
 
 
 
+	TDamageInfo aInfo;
+	aInfo.fTimeSinceEvent = 0.0f;
 
+	TString strAttackerName;
+	if (aDamage.pObjectAttacker)
+		strAttackerName.Set("%s('%s')", aDamage.pObjectAttacker->GetScriptName(), aDamage.pObjectAttacker->m_instanceName.ToCharPtr());
+	else
+		strAttackerName.Set("[NULL]");
 
+	TString strObjectName;
+	if (aDamage.pObject)
+		strObjectName.Set("%s('%s')", aDamage.pObject->GetScriptName(), aDamage.pObject->m_instanceName.ToCharPtr());
+	else
+		strObjectName.Set("[NULL]");
 
+	char buf[256];
+	char num[64];
 
 
+	FToA(aDamage.damage, buf, 2);
+	strcat(buf, "  ");
+	strcat(buf, *strAttackerName);
+	strcat(buf, " -> ");
+	strcat(buf, *strObjectName);
+	TString strDesc1(buf);
 
+	strcat(buf, FToA(aDamage.vImpactPoint.x, num, 6));
+	strcat(buf, ", ");
+	strcat(buf, FToA(aDamage.vImpactPoint.y, num, 6));
+	strcat(buf, ", ");
+	strcat(buf, FToA(aDamage.vImpactPoint.z, num, 6));
+	strcat(buf, ")  V(");
+	strcat(buf, FToA(aDamage.vImpactVelocity.x, num, 6));
+	strcat(buf, ", ");
+	strcat(buf, FToA(aDamage.vImpactVelocity.y, num, 6));
+	strcat(buf, ", ");
+	strcat(buf, FToA(aDamage.vImpactVelocity.z, num, 6));
+	strcat(buf, ")");
+	TString strDesc2(buf);
 
 
 
 
 
+	aInfo.pszDesc1 = new char[strDesc1.Length() + 1];
+	StrCpy(aInfo.pszDesc1, *strDesc1);
+	aInfo.pszDesc2 = new char[strDesc2.Length() + 1];
+	StrCpy(aInfo.pszDesc2, *strDesc2);
+	m_dInfo.Add(aInfo);
 
 
 
 
 
+	if (m_dInfo.Length() > 10)
+	{
+		m_dInfo[0].Free();
+		m_dInfo.Remove(0);
+	}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void TConsoleDebugDisplayDamage::OnMapUnload() // FUNCTION: SHH 0x10177040
 {
@@ -11303,9 +11303,9 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 // STUB: SHH 0x10175b70 ?DrawDebugInfo@TConsoleDebugDisplaySpawner@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10176090 ?DrawDebugInfo@TConsoleDebugDisplayCinematicEvents@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10176310 ?DrawDebugInfo@TConsoleDebugDisplayDamage@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
-// STUB: SHH 0x101765e0 ?AddDamageInfo@TConsoleDebugDisplayDamage@@SAXABUTGDamage@@@Z // Needs reconstruction of the retail body and its call sites.
+
+
 
 // STUB: SHH 0x10177110 ?DrawDebugInfo@TConsoleDebugDisplayScriptTime@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
