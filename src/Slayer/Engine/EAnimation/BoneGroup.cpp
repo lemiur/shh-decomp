@@ -790,70 +790,70 @@ void TBoneGroupInstance::RemoveReferences() // FUNCTION: SHH 0x10fa8db0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TBoneGroupInstance::Init() // STUB: SHH 0x10fa9b40 // Open. Calls and control flow agree; the declined inline reservations of GetBoneGroupInstance and GetBoneInstances leave the frame 8 bytes larger than retail.
+{
+	ASSERTMSG(m_bBonesFound, TString("Trying to initialize a bone group without calling GetBonesFromSkeleton this is not allowed"));
+	m_dUnfinishedGroups.Clear();
+	for (int i = TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(m_iBoneGroup).GetBoneGroupRefs().Length() - 1; i >= 0; --i)
+	{
+		int handle = TBoneGroupManager::Instance()->GetBoneGroupInstanceHandle(TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(m_iBoneGroup).GetBoneGroupRefs().At(i).GetName(), m_pSkeleton);
+		if (handle != -1 && !TBoneGroupManager::Instance()->GetBoneGroupInstance(handle)->InitComplete())
+		{
+			m_dUnfinishedGroups.Add(TBoneGroupManager::Instance()->GetBoneGroupInstance(handle));
+		}
+		else if (handle != -1)
+		{
+			for (int j = TBoneGroupManager::Instance()->GetBoneGroupInstance(handle)->GetBoneInstances().Length() - 1; j >= 0; --j)
+			{
+				if (!IsExcluded(TBoneGroupManager::Instance()->GetBoneGroupInstance(handle)->GetBoneInstances()[j].GetName()))
+				{
+					m_dBones.Add(TBoneGroupManager::Instance()->GetBoneGroupInstance(handle)->GetBoneInstances()[j]);
+				}
+			}
+		}
+	}
+	if (m_dUnfinishedGroups.Length() == 0)
+	{
+		m_dUnfinishedGroups.Shrink();
+		m_dExcludedBones.Clear();
+		m_dExcludedBones.Shrink();
+		CreateTCBoneAnimTarget();
+	}
+	return m_dUnfinishedGroups.Length() == 0;
+}
+
+
+
+
+
+
+
+
+bool TBoneGroupInstance::FinishInit() // FUNCTION: SHH 0x10fa9ee0
+{
+	for (int i = m_dUnfinishedGroups.Length() - 1; i >= 0; --i)
+	{
+		if (m_dUnfinishedGroups[i]->InitComplete())
+		{
+			for (int j = m_dUnfinishedGroups[i]->GetBoneInstances().Length() - 1; j >= 0; --j)
+			{
+				if (!IsExcluded(m_dUnfinishedGroups[i]->GetBoneInstances()[j].GetName()))
+				{
+					m_dBones.Add(m_dUnfinishedGroups[i]->GetBoneInstances()[j]);
+				}
+			}
+			m_dUnfinishedGroups.Remove(i);
+		}
+	}
+	if (m_dUnfinishedGroups.Length() == 0)
+	{
+		m_dExcludedBones.Clear();
+		m_dUnfinishedGroups.Shrink();
+		m_dExcludedBones.Shrink();
+		CreateTCBoneAnimTarget();
+	}
+	return m_dUnfinishedGroups.Length() == 0;
+}
 
 
 
@@ -1125,32 +1125,32 @@ void TBoneGroupManager::InsertNewEntries(TBoneGroupXmlList& groups, int index) /
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+const int TBoneGroupManager::RegisterBoneGroupInstance(const TIDString& name, HavokAnimationAPI::THavokSkeletonData* skeleton, const TString& skeletonName) // FUNCTION: SHH 0x10fab780
+{
+	int handle = GetBoneGroupInstanceHandle(name, skeleton);
+	if (handle == -1)
+	{
+		int skeletonData = GetBoneGroupSkeletonDataHandle(skeletonName);
+		if (skeletonData == INVALID_BONE_GROUP_SKELETON_DATA)
+		{
+			Warning(WARNING_Scripting, TString("Invalid skeleton data %s trying to create a bone group from a skeleton without a bone group xml file", *skeletonName));
+		}
+		else
+		{
+			int boneGroup = GetBoneGroupSkeletonData(skeletonData).GetBoneGroupHandle(name);
+			if (boneGroup != -1)
+			{
+				handle = CreateBoneGroupInstance(boneGroup, skeleton, skeletonName, true);
+			}
+			else
+			{
+				Warning(WARNING_Scripting, TString("INVALID BONE GROUP REFERENCE: when trying to create bone group %s", name.ToCharPtr()));
+				return -1;
+			}
+		}
+	}
+	return handle;
+}
 
 
 

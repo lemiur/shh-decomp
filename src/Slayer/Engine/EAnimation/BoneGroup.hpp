@@ -203,11 +203,11 @@ inline const TXMLBoneGroup& TXMLBoneGroupSkeletonData::GetBoneGroup(int boneGrou
 
 
 
-
-
-
-
-
+inline TArray<TBoneInstance>& TBoneGroupInstance::GetBoneInstances() // FUNCTION: SHH 0x10faf100
+{
+	ASSERTMSG(m_dUnfinishedGroups.Length()==0, TString("Illegal call to GetBoneInstances initialization is not complete"));
+	return m_dBones;
+}
 
 
 

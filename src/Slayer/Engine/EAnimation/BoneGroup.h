@@ -43,6 +43,7 @@ struct TXMLBoneGroup
 	void GetHierarchicalBoneNames(TArray<TString>& names) const;
 	void GetExcludedHierarchicalBoneNames(TArray<TString>& names) const;
 	void GetBoneGroupRefNames(TArray<TString>& names) const;
+	const TArray<TXMLIDSRef>& GetBoneGroupRefs() const { return m_boneGroupRefs; }
 	const TIDString& GetName() const { return m_name; }
 
 	TArray<TXMLIDSRef> m_bones;
@@ -135,6 +136,7 @@ public:
 	void RemoveReferences();
 	void CleanupLevelData();
 	const TCBoneAnimTarget& GetTCBoneAnimTarget() const;
+	TArray<TBoneInstance>& GetBoneInstances();
 protected:
 	int m_iSkeletonData;
 	int m_iBoneGroup;
@@ -163,6 +165,7 @@ struct TBoneGroupManager
 	void GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo);
 	void AddBoneGroupSkeletonData(const TXMLBoneGroupSkeletonData& skeletonData);
 	const int GetBoneGroupSkeletonDataHandle(const TIDString& name) const;
+	const int GetBoneGroupSkeletonDataHandle(const TString& name) const { return GetBoneGroupSkeletonDataHandle(TIDString(name)); }
 	const int GetBoneGroupInstanceHandle(const TIDString& name, const HavokAnimationAPI::THavokSkeletonData* skeleton) const;
 	const int RegisterBoneGroupInstance(const TIDString& name, HavokAnimationAPI::THavokSkeletonData* skeleton, const TString& skeletonName);
 	void GetAttachedBoneGroupInstances(HavokAnimationAPI::THavokSkeletonData* skeleton, TArray<int>& indices);
