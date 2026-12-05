@@ -10,8 +10,8 @@ private:
 	friend TIDString TIDStringLiteralCaseSensitive(const char* stringLiteral);
 	TIDString(const char* stringLiteral, TIDString::string_literal_initialization_helper); // stdidstring.cpp:342
 public:
-	TIDString(const TString& s); // stdidstring.cpp:435
-	TIDString(const char* s); // stdidstring.cpp:398
+	explicit TIDString(const TString& s); // stdidstring.cpp:435
+	explicit TIDString(const char* s); // stdidstring.cpp:398
 	TIDString(); // stdidstring.cpp:360
 	~TIDString(); // stdidstring.cpp:444
 	bool IsEmpty() const { return m_CRC_1 == 0 && m_CRC_2 == 0; } // stdidstring.hpp:20

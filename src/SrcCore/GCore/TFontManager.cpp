@@ -3,7 +3,7 @@
 #include "TXMLPropertyFormatter.hpp"
 #include "StdMem_Track.h"
 #include "StdString.h"
-
+#include "XMLDataLoader.h"
 struct TFontCharacterSerializer
 {
 	TFontCharacterSerializer();
@@ -13,8 +13,8 @@ struct TFontCharacterSerializer
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-
-
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/Engine/eGraphics/material/RndTexture.h"
 void TFontRenderParams::Initialize() // FUNCTION: SHH 0x107e2190
 {
 	startColor = TColor(255, 255, 255, 255);
@@ -104,18 +104,18 @@ TFontCharacter* TFontCharacterSerializer::operator()(TXMLPropertyFormatter& f, c
 
 
 
-TFont::TFont(const TString& fontName) // STUB: SHH 0x107e25f0
+TFont::TFont(const TString& fontName) : m_pFontTexture(0), m_textureHeight(0), m_textureWidth(0), m_loadCount(0) // FUNCTION: SHH 0x107e25f0
 {
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	TFileName path(TString("interface\\fonts\\%s", *fontName));
+	path.SetExt("xml");
+	TString tempFontName(fontName);
+	tempFontName.Path_StripPath();
+	m_fontName = TIDString(tempFontName);
 
-	// statement
-	// statement
+	LoadTexture(path.GetFullFilePath());
+	LoadResource(path.GetFullFilePath());
 
-	// statement
+	CreateHashTable(path.GetFullFilePath());
 }
 
 
@@ -138,57 +138,57 @@ void TFont::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107e2890 
 	f.XML_ElementInstanceList(TFontCharacterSerializer(), m_dCharacterList, INT_MAX);
 }
 
-void TFont::LoadTexture(const TString& textureFile) // STUB: SHH 0x107e2950
+void TFont::LoadTexture(const TString& textureFile) // FUNCTION: SHH 0x107e2950
 {
-	// statement
+	m_pFontTexture = static_cast<TRndTexture*>(IStandard->base.pIF->pRes->Lock(textureFile, RESOURCETYPE_TEXTURE, 0));
 
-	// statement
+	if (!m_pFontTexture)
+	{
+		Warning(WARNING_Design, TString("Font %s texture does not exist", *textureFile));
+		return;
+	}
 
-	// statement
-
-
-
-	// statement
-	// statement
+		m_textureWidth = m_pFontTexture->Width();
+		m_textureHeight = m_pFontTexture->Height();
 }
 
-void TFont::LoadResource(const TString& resourceFile) // STUB: SHH 0x107e2ab0
+void TFont::LoadResource(const TString& resourceFile) // FUNCTION: SHH 0x107e2ab0
 {
 
-	// statement
-	// statement
-	// statement
-	// statement
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(resourceFile, RESOURCETYPE_BINARY_XML))
+		IStandard->base.pIF->pRes->PreCache(resourceFile, RESOURCETYPE_BINARY_XML, 0);
+	else
+		IStandard->base.pIF->pRes->PreCache(resourceFile, RESOURCETYPE_XML, 0);
 
-	// statement
+	TXMLDataLoader::XML_Deserialize("TNextGenFont", *this, resourceFile, true);
 
-	// statement
+	for (int i = 0, maxLength = m_dCharacterList.Length(); i < maxLength; ++i)
 
-	// statement
+		m_dCharacterList[i]->CreateUVs((float)GetTextureWidth(), (float)GetTextureHeight());
 
 }
 
-void TFont::CreateHashTable(const TString& resourceFile) // STUB: SHH 0x107e2ce0
+void TFont::CreateHashTable(const TString& resourceFile) // FUNCTION: SHH 0x107e2ce0
 {
-	// statement
+	int length = m_dCharacterList.Length();
 
-	// statement
+	if (length < 1)
+	{
+		Warning(WARNING_Design, TString("Font %s resource file does not exist", *resourceFile));
+		return;
+	}
 
-	// statement
+	for (int i = 0; i < length; ++i)
+	{
 
+		if (m_dCharacterList[i]->GetCharacter() == ' ')
+			continue;
 
+		int hashIndex = m_dCharacterList[i]->GetHashIndex();
+		m_dCharacterListHashTable[hashIndex].Add(m_dCharacterList.At(i));
+	}
 
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
+	m_dCharacterList.Clear();
 }
 
 
@@ -210,37 +210,37 @@ TFontCharacter* TFont::FindCharacter(unsigned short character) const // FUNCTION
 	return 0;
 }
 
-float TFont::GetStringWidth(const unsigned short* pString, float widthScale) const // STUB: SHH 0x107e2f30
+float TFont::GetStringWidth(const unsigned short* pString, float widthScale) const // FUNCTION: SHH 0x107e2f30
 {
+	float totalWidth = 0.0f;
+	float kerning = GetKerning() * widthScale;
+	float spaceWidth = GetSpaceWidth() * widthScale;
+	float charWidth;
+
+	for (const unsigned short* nextchar = pString; *nextchar; ++nextchar)
+	{
+		TFontCharacter* pCharacter = FindCharacter(*nextchar);
+
+		if (!pCharacter)
+		{
+			totalWidth += spaceWidth;
+			continue;
+		}
 
 
+		if (ClearSpecialFormatting(nextchar))
+			continue;
 
+		charWidth = pCharacter->GetWidth() * widthScale;
 
+		totalWidth += charWidth;
+		totalWidth += kerning;
+	}
 
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-	return 0.0f;
+	return totalWidth;
 }
-
-
+#include "StdTimer.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
 unsigned int TFont::GetRenderFlags() const // FUNCTION: SHH 0x107e3060 // The original-unit byte and referent check is pending.
 {
 	unsigned int renderFlags = 0x0f;
@@ -286,153 +286,153 @@ bool TFont::ClearSpecialFormatting(const unsigned short*& nextChar) const // FUN
 	return true;
 }
 
-bool TFont::ParseSpecialFormatting(TFontRenderParams& params, const unsigned short*& nextChar) const // STUB: SHH 0x107e3180
+bool TFont::ParseSpecialFormatting(TFontRenderParams& params, const unsigned short*& nextChar) const // FUNCTION: SHH 0x107e3180
 {
+	if (*nextChar != '<')
+		return false;
+
+	++nextChar;
+
+	long commandIndex = 0;
+	unsigned short command[64];
+	bool bError = true;
+	TFontCharacter* pCharacter;
+
+	for (; *nextChar; ++nextChar)
+	{
+		pCharacter = FindCharacter(*nextChar);
+
+		if (!pCharacter)
+		{
+			continue;
+		}
+
+		if (pCharacter->GetCharacter() == '>')
+		{
+			bError = false;
+			command[commandIndex] = 0;
+			break;
+		}
+
+		command[commandIndex] = pCharacter->GetCharacter();
+		++commandIndex;
+	}
+
+	TString commandString(command);
+
+	if (commandString.FindNext("COLOR", 0, true) == 0)
+	{
+		TArray<TString> dColors;
+		commandString.GetDelimited(dColors, ',', false);
+
+		if (dColors.Length() == 4)
+		{
+			params.renderColor.r = dColors[1].ToInt();
+			params.renderColor.g = dColors[2].ToInt();
+			params.renderColor.b = dColors[3].ToInt();
+		}
+		else
+		{
+			bError = true;
+		}
+	}
 	// statement
-	// statement
+	else if (commandString.FindNext("CLEARCOLOR", 0, true) == 0)
+	{
+		params.renderColor = params.startColor;
+	}
+	else
+	{
+		bError = true;
+	}
 
-	// statement
+	if (bError)
+	{
+		Warning(WARNING_LevelDesign, TString("Invalid formatting code in strings file: %s.", *commandString));
+	}
 
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	return false;
+	return true;
 }
 
-void TFont::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e3520
+void TFont::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e3520 // the getter temporaries of the four SetUV calls sit 0x20/0xc/4 bytes deeper in retail (slots -0x7c..-0xa0)
 {
-	// statement
+	TScopeTimer st_TFontRenderString(__FILE__, __LINE__, "TFontRenderString");
+	enum { TEXTURED_TRIANGLE_STRIP = 0x41, POSITION_COLOR_UV = 3 };
+	float kerning = GetKerning() * params.widthScale;
+	float spaceWidth = GetSpaceWidth() * params.widthScale;
+	float xPosition, yPosition, charWidth, charHeight;
+	int totalVerts = GetStringLength(params.pUnicodeString, false, false) * 4;
+	TFontCharacter* pCharacter = 0;
 
-	// statement
+	if (totalVerts <= 0)
+		return;
 
+	TRndImm::SetMaterial(m_pFontTexture, params.renderFlags, RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
 
-	// statement
+	TRndImmStreamAPI* pVtx = TRndImm::Begin(params.renderList, TEXTURED_TRIANGLE_STRIP, totalVerts, (eRndCoordSystem)params.coordinateSystem, POSITION_COLOR_UV);
 
+	if (pVtx)
+	{
+		switch (params.coordinateSystem)
+		{
+		case RND3DCOORD:
+			TRndImm::SetWorldMtx(&params.matrix);
+			xPosition = 0.0f;
+			yPosition = 0.0f;
+			break;
+		case RND2DCOORD_VIRTUAL:
+			xPosition = params.vector.x;
+			yPosition = params.vector.y;
+			break;
+		}
 
-	// statement
-	// statement
+		for (const unsigned short* nextchar = params.pUnicodeString; *nextchar; ++nextchar)
+		{
+			pCharacter = FindCharacter(*nextchar);
 
-	// statement
+			if (!pCharacter)
+			{
+				xPosition += spaceWidth;
+				continue;
+			}
 
-	// statement
+			if (ParseSpecialFormatting(params, nextchar))
+				continue;
 
-	// statement
+			charWidth = pCharacter->GetWidth() * params.widthScale;
+			charHeight = pCharacter->GetHeight() * params.heightScale;
 
-	// statement
+			if (params.coordinateSystem == RND3DCOORD)
+			{
+				charHeight = -charHeight;
+			}
 
+			pVtx->SetPosition(xPosition, yPosition, 0.0f);
+			pVtx->SetColor(params.renderColor);
+			pVtx->SetUV(pCharacter->GetMinU(), pCharacter->GetMinV());
+			pVtx->Next();
 
-	// statement
-	// statement
-	// statement
+			pVtx->SetPosition(xPosition, yPosition + charHeight, 0.0f);
+			pVtx->SetColor(params.renderColor);
+			pVtx->SetUV(pCharacter->GetMinU(), pCharacter->GetMaxV());
+			pVtx->Next();
 
+			pVtx->SetPosition(xPosition + charWidth, yPosition, 0.0f);
+			pVtx->SetColor(params.renderColor);
+			pVtx->SetUV(pCharacter->GetMaxU(), pCharacter->GetMinV());
+			pVtx->Next();
 
-	// statement
-	// statement
-	// statement
+			pVtx->SetPosition(xPosition + charWidth, yPosition + charHeight, 0.0f);
+			pVtx->SetColor(params.renderColor);
+			pVtx->SetUV(pCharacter->GetMaxU(), pCharacter->GetMaxV());
+			pVtx->NextAndBreakStrip();
 
+			xPosition += charWidth;
+			xPosition += kerning;
+		}
 
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-
+		TRndImm::End();
+	}
 }
 
 
@@ -502,79 +502,79 @@ void TFontManager::AddFont(TFont* pFont) // FUNCTION: SHH 0x107e3df0 // Verify t
 		m_dFontList.Add(pFont);
 	}
 }
-void TFontManager::RemoveFont(TFont* pFont) // STUB: SHH 0x107e3ee0
+void TFontManager::RemoveFont(TFont* pFont) // FUNCTION: SHH 0x107e3ee0
 {
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-}
-
-void TFontManager::LoadFont(const char* fontName) // STUB: SHH 0x107e40a0
-{
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-}
-
-void TFontManager::UnloadFont(TIDString) // STUB: SHH 0x107e4270
-{
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-}
-
-
-TFont* TFontManager::GetFontByName(TIDString fontName) const // STUB: SHH 0x107e43e0 // The name comparison and search-string lifetimes still produce a smaller frame.
-{
-	const int nFonts = m_dFontList.Length();
-	TString searchName; // NOTE: The original constructs a string before the search.
-	for (int i = 0; i < nFonts; ++i)
+	if (!pFont)
 	{
-		const TIDString searchName = m_dFontList.At(i)->GetFontName();
-
-		if (searchName == fontName)
-		{
-			return m_dFontList.At(i);
-		}
+		Warning(WARNING_Design, TString("Font does not exist"));
+		return;
 	}
+
+	if (!m_dFontList.Contains(pFont))
+	{
+		Warning(WARNING_Design, TString("Font not in font list."));
+		return;
+	}
+
+	pFont->DecrementLoadCount();
+
+	if (pFont->GetLoadCount() <= 0)
+		m_dFontList.Remove(m_dFontList.Idx(pFont));
+}
+
+void TFontManager::LoadFont(const char* fontName) // FUNCTION: SHH 0x107e40a0
+{
+	TFont* pFont = GetFontByName(TIDString(fontName));
+
+	if (pFont)
+	{
+		pFont->IncrementLoadCount();
+		return;
+	}
+
+	pFont = new TFont(fontName);
+
+	if (!pFont)
+	{
+		Warning(WARNING_Design, TString("Font does not exist"));
+	}
+	else
+
+		AddFont(pFont);
+}
+
+void TFontManager::UnloadFont(TIDString fontName) // FUNCTION: SHH 0x107e4270
+{
+	TFont* pFont = GetFontByName(fontName);
+
+	if (!pFont)
+	{
+		Warning(WARNING_Design, TString("Font does not exist"));
+		return;
+	}
+
+	RemoveFont(pFont);
+
+	if (pFont->GetLoadCount() <= 0)
+		delete pFont;
+}
+
+TFont* TFontManager::GetFontByName(TIDString fontName) const // FUNCTION: SHH 0x107e43e0
+{
+	int length = m_dFontList.Length();
+	TString searchName;
+
+	for (int i = 0; i < length; ++i)
+	{
+		TIDString searchName = m_dFontList[i]->GetFontName();
+
+		if (fontName == searchName)
+			return m_dFontList.At(i);
+	}
+
 	return 0;
 }
+
 
 
 
@@ -685,3 +685,8 @@ template void TXMLPropertyFormatter::Serialize<TFont>(char const*, TFont&, TArch
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TFont>(char const*, TFont&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x107e9280 ??$Deserialize@UTFont@@@TXMLPropertyFormatter@@AAEXPBDAAUTFont@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TFont>(char const*, TFont&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x107e5b00 ??$XML_Deserialize@UTFont@@@TXMLDataLoader@@SA_NPBDAAUTFont@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x107e77a0 ??$XML_DeserializeDelegate@UTFont@@@TXMLDataLoader@@SA_NPBDAAUTFont@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x107e7cd0 ??$XML_SerializeBinaryOnlyIfNeeded@UTFont@@@TXMLDataLoader@@SAXAAUTFont@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x107e8040 ??4TFont@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x107e4fd0 ?NextAndBreakStrip@TRndImmStreamAPI@@QAEXXZ

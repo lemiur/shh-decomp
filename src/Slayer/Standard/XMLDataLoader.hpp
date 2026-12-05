@@ -11,7 +11,7 @@
 #include "../StdGlobal/EGInterface.h"
 #include "../StdGlobal/StdGlobalParams.h"
 #include "../StdGlobal/StdGlobalResource.h"
-static const char* XML_HEADER = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
+
 
 
 template <class T>
@@ -378,7 +378,7 @@ bool TXMLDataLoader::XML_SerializeText(const char* rootName, T& data, const TFil
 	TEInterface* pIF = IStandard->base.pIF;
 	ASSERTMSG(pIF->pSaxParser, TString("TSaxParser has not been initialized"));
 	ASSERTMSG(pIF->pXMLPropertySystem, TString("TXMLPropertyArchiveHandler has not been initialized"));
-	return pIF->pXMLPropertySystem->SerializeMain(rootName, data, TString(XML_HEADER), outputPath, pIF->pSaxParser);
+	return pIF->pXMLPropertySystem->XML_SerializeText(rootName, data, outputPath, pIF->pSaxParser);
 }
 
 
@@ -403,7 +403,7 @@ template <class T>
 bool TXMLDataLoader::XML_Serialize(const char* rootName, T& data, const TFileName& outputPath, void* pExtendedData)
 {
 	TEInterface* pIF = IStandard->base.pIF;
-	if (pIF->pStaticParams && (pIF->pStaticParams->forceGenBinaryXML || pIF->pStaticParams->enableBinaryXML))
+	if (pIF->pStaticParams && (pIF->pStaticParams->genBinaryXML || pIF->pStaticParams->forceGenBinaryXML))
 		return XML_SerializeBinary(data, outputPath);
 	else
 		return XML_SerializeText(rootName, data, outputPath, pExtendedData);

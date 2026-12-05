@@ -170,7 +170,7 @@ public:
 	static void SetDebugVisualHintWireFrame(bool w);
 	static void SetMaterial(TResource<TRndMaterial> material);
 	static void SetTextureOverride(TResource<TRndTexture>& pTexture);
-	static void SetMaterial(TResource<TRndTexture> pTexture, unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold);
+	static void SetMaterial(TResource<TRndTexture> pTexture, unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold); static void SetMaterial(TRndTexture* pTexture, unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold);
 	static void EndAndRenderNow();
 };
 

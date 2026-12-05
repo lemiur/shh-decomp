@@ -83,10 +83,10 @@ struct TFont {
 	~TFont(); // tfontmanager.cpp:122
 	void XML_Serialize(TXMLPropertyFormatter& f); // tfontmanager.cpp:130
 	TIDString GetFontName() const { return m_fontName; } // FUNCTION: SHH 0x107e5030 // The original-unit byte and referent check is pending.
-	float GetKerning() const; // tfontmanager.h:113
-	float GetSpaceWidth() const; // tfontmanager.h:114
-	int GetTextureHeight() const; // tfontmanager.h:116
-	int GetTextureWidth() const; // tfontmanager.h:117
+	float GetKerning() const { return m_kerning; } // tfontmanager.h:113
+	float GetSpaceWidth() const { return m_spaceWidth; } // tfontmanager.h:114
+	int GetTextureHeight() const { return m_textureHeight; } // tfontmanager.h:116
+	int GetTextureWidth() const { return m_textureWidth; } // tfontmanager.h:117
 	int GetStringLength(const unsigned short* pString, bool bIncludeSpaces, bool bIncludeSpecialFormatting) const; // tfontmanager.cpp:250
 	void RenderString(TFontRenderParams& params) const; // tfontmanager.cpp:358
 	float GetStringWidth(const unsigned short* pString, float widthScale) const; // tfontmanager.cpp:214
@@ -95,8 +95,8 @@ struct TFont {
 	TFontCharacter* FindCharacter(unsigned short character) const; // tfontmanager.cpp:195
 	unsigned int GetRenderFlags() const; // tfontmanager.cpp:244
 	void IncrementLoadCount() { ++m_loadCount; } // tfontmanager.h:131
-	void DecrementLoadCount(); // tfontmanager.h:132
-	int GetLoadCount() const; // tfontmanager.h:133
+	void DecrementLoadCount() { --m_loadCount; } // tfontmanager.h:132
+	int GetLoadCount() const { return m_loadCount; } // tfontmanager.h:133
 protected:
 	void LoadTexture(const TString& textureFile); // tfontmanager.cpp:142
 	void LoadResource(const TString& resourceFile); // tfontmanager.cpp:156

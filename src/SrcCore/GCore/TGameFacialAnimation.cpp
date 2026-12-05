@@ -15,6 +15,10 @@ TEmotionSystem TGameFacialAnimation::m_EmotionSystem;
 enum { FACIAL_GROUP_MOUTH = 3, FACIAL_GROUP_HEAD = 4 };
 // GLOBAL: SHH 0x11aa3be0
 TPhonemeInfo TGameFacialAnimation::m_phonemeInfo[256];
+#include "XMLDataLoader.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
 
 
 
@@ -58,24 +62,20 @@ TPhonemeInfo TGameFacialAnimation::m_phonemeInfo[256];
 
 
 
+void TGameFacialAnimation::PreCache() // STUB: SHH 0x10872eb0 // retail keeps pIF in a temporary and reads pRes at each PreCache call; the inline Res() reads pRes first
+{
+	IStandard->base.pIF->Res()->PreCache("VisemeMapping.csv", RESOURCETYPE_CSVFILE, 0);
 
 
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists("EmotionSystem", RESOURCETYPE_BINARY_XML))
 
+		IStandard->base.pIF->Res()->PreCache("EmotionSystem", RESOURCETYPE_BINARY_XML, 0);
 
+	else
 
+		IStandard->base.pIF->Res()->PreCache("EmotionSystem", RESOURCETYPE_XML, 0);
 
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 bool TGameFacialAnimation::InitData() // FUNCTION: SHH 0x10873070
@@ -201,22 +201,22 @@ bool TGameFacialAnimation::InitData() // FUNCTION: SHH 0x10873070
 
 
 
+bool TGameFacialAnimation::InitEmotionSystem() // FUNCTION: SHH 0x108734e0
+{
+	TFileName filePath;
 
 
 
+	if ((IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryPath("EmotionSystem", RESOURCETYPE_BINARY_XML, filePath)) || IStandard->base.pIF->pRes->QueryPath("EmotionSystem", RESOURCETYPE_XML, filePath))
+	{
+		TXMLDataLoader::XML_Deserialize("EmotionSystem", m_EmotionSystem, filePath, true);
+		m_EmotionSystem.Init();
 
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -1734,3 +1734,7 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TEmotionSystem>(ch
 template void TXMLPropertyFormatter::Deserialize<TEmotionSystem>(char const*, TEmotionSystem&, TXMLPropNodeLink const*);
 // STUB: SHH 0x10881ed0 ??$Deserialize@UTEmotionSystem@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEmotionSystem@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyTextStreamReader::Deserialize<TEmotionSystem>(TXMLPropertyFormatter&, char const*, TEmotionSystem&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x1087a1a0 ??$XML_Deserialize@UTEmotionSystem@@@TXMLDataLoader@@SA_NPBDAAUTEmotionSystem@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x1087b6a0 ??$XML_DeserializeDelegate@UTEmotionSystem@@@TXMLDataLoader@@SA_NPBDAAUTEmotionSystem@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x1087bbd0 ??$XML_SerializeBinaryOnlyIfNeeded@UTEmotionSystem@@@TXMLDataLoader@@SAXAAUTEmotionSystem@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x1087bf30 ??4TEmotionSystem@@QAEAAU0@ABU0@@Z

@@ -22,7 +22,7 @@ struct TCinMeshRenderLink
 {
 	TCinMeshRenderLink() {}
 	void XML_Serialize(TXMLPropertyFormatter& formatter);
-	TIDString GetSubMeshName() const { return m_subMeshName; }
+	TIDString GetSubMeshName() const { return TIDString(m_subMeshName); }
 
 private:
 	TString m_subMeshName;

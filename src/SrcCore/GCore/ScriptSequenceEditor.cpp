@@ -3241,12 +3241,12 @@ template TInGameSequenceEditorSoundNameField* rtti_cast<TInGameSequenceEditorSou
 template TCharEvent_TickEvent* rtti_cast<TCharEvent_TickEvent>(TRTTI*);
 
 // XML serialization template instances owned by ScriptSequenceEditor.obj:
-// STUB: SHH 0x1086e3a0 ??$XML_Serialize@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SA_NPBDAAUTInGameSequenceEditorXMLUserOptions@@ABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x1086e3a0 ??$XML_Serialize@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SA_NPBDAAUTInGameSequenceEditorXMLUserOptions@@ABUTFileName@@PAX@Z
 template bool TXMLDataLoader::XML_Serialize<TInGameSequenceEditorXMLUserOptions>(const char*, TInGameSequenceEditorXMLUserOptions&, const TFileName&, void*);
 // FUNCTION: SHH 0x1086f1f0 ??$Res_DeserializeBinary@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeBinary<TInGameSequenceEditorXMLUserOptions>(TArchive&, int, const TFileName&, void*);
 // FUNCTION: SHH 0x1086fc40 ??$XML_SerializeBinary@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SA_NAAUTInGameSequenceEditorXMLUserOptions@@ABUTFileName@@@Z
-// STUB: SHH 0x1086fe30 ??$XML_SerializeText@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SA_NPBDAAUTInGameSequenceEditorXMLUserOptions@@ABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x1086fe30 ??$XML_SerializeText@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SA_NPBDAAUTInGameSequenceEditorXMLUserOptions@@ABUTFileName@@PAX@Z
 // FUNCTION: SHH 0x108703a0 ??$XML_DeserializeBinary@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInGameSequenceEditorXMLUserOptions@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x10870720 ??$XML_SerializeBinary@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInGameSequenceEditorXMLUserOptions@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x10870820 ??$Serialize@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyFormatter@@AAEXPBDAAUTInGameSequenceEditorXMLUserOptions@@AAUTArchive@@@Z

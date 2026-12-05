@@ -23,9 +23,9 @@ struct TXMLPropertyArchiveHandler : public TSaxXMLHandlerInterface
 	template <class T> bool XML_DeserializeBinary(T& data, TArchive& archive);
 	template <class T> bool XML_DeserializeText(const char* rootName, T& data, TArchive& archive, int archiveLength, TSaxParserInterface* pParser);
 	template <class T> bool XML_DeserializeText(const char* rootName, T& data, TTextReader& textReader, TSaxParserInterface* pParser);
-
+	template <class T> inline bool XML_SerializeText(const char* rootName, T& data, const TFileName& fileName, TSaxParserInterface* pParser);
 private:
-	template <class T> bool SerializeMain(const char* rootName, T& data, const TString& preTag, const TFileName& fileName, TSaxParserInterface* pParser);
+	template <class T> inline bool SerializeMain(const char* rootName, T& data, const TString& preTag, const TFileName& fileName, TSaxParserInterface* pParser);
 	void Cleanup();
 	virtual bool Event_StartDocument();
 	virtual bool Event_EndDocument();

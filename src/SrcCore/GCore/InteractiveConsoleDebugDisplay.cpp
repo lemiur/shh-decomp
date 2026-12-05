@@ -1593,10 +1593,10 @@ TI_C_D_D_ElementEdit::TI_C_D_D_ElementEdit(TInteractiveConsoleDebugDisplay* pMas
 
 
 
-
-
-
-
+TI_C_D_D_ElementEdit::TI_C_D_D_ElementEdit(TI_C_D_D_ElementEdit& other) : TI_C_D_D_Element(other.m_pMaster), m_startEditCommands(other.m_pMaster), m_endEditCommands(other.m_pMaster), m_cancelEditCommands(other.m_pMaster), m_upCommands(other.m_pMaster), m_downCommands(other.m_pMaster), m_inputScrollRightCommands(other.m_pMaster), m_inputScrollLeftCommands(other.m_pMaster), m_selectInputCommands(other.m_pMaster), m_keyboard(other.m_pMaster), m_backspace(other.m_pMaster) // FUNCTION: SHH 0x10228ef0
+{	CopyThis(&other);
+	m_backspace.AddCommand(DIK_BACK);
+}
 
 TI_C_D_D_ElementEdit::~TI_C_D_D_ElementEdit() // FUNCTION: SHH 0x102290d0
 {
@@ -2043,31 +2043,31 @@ TI_C_D_D_ElementEdit& TI_C_D_D_ElementEdit::operator=(TI_C_D_D_ElementEdit& othe
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TI_C_D_D_ElementEdit::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x1022ade0
+{	TI_C_D_D_Element::CopyThis(other);
+	DeleteAllFields();
+	TI_C_D_D_ElementEdit* otr = rtti_cast<TI_C_D_D_ElementEdit>(other);
+	ASSERT(otr);
+	m_bEditing = otr->m_bEditing;
+	m_startEditCommands = otr->m_startEditCommands;
+	m_endEditCommands = otr->m_endEditCommands;
+	m_cancelEditCommands = otr->m_cancelEditCommands;
+	m_upCommands = otr->m_upCommands;
+	m_downCommands = otr->m_downCommands;
+	m_keyboard = otr->m_keyboard;
+	m_spacing = otr->m_spacing;
+	m_focus = otr->m_focus;
+	m_editText = otr->m_editText;
+	m_editColor = otr->m_editColor;
+	m_editPrefix = otr->m_editPrefix;
+	m_inputScrollRightCommands = otr->m_inputScrollRightCommands;
+	m_inputScrollLeftCommands = otr->m_inputScrollLeftCommands;
+	m_selectInputCommands = otr->m_selectInputCommands;
+	m_beginningOfUserSelection = otr->m_beginningOfUserSelection;
+	m_cursorPosition = otr->m_cursorPosition;
+	m_bUserSelectedText = otr->m_bUserSelectedText;
+	m_cursor = otr->m_cursor; m_bDrawParent = otr->m_bDrawParent;
+}
 
 
 
@@ -3319,6 +3319,70 @@ void TInteractiveConsoleDebugDisplay::SetFocus(bool bFocus) // FUNCTION: SHH 0x1
 	m_pMainGroup->SetFocus(bFocus);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TTestDisplay::Init() // STUB: SHH 0x1022fd50 // retail reserves 4 unused bytes ahead of `this`
+{
+	m_flag = false; m_flags = 0;
+
+	TI_C_D_D_ElementToggle* pToggle = new TI_C_D_D_ElementToggle(this, TString("TEST"), m_flag);
+	TI_C_D_D_ElementToggleFlags* pFlags = new TI_C_D_D_ElementToggleFlags(this, TString("TEST"), m_flags);
+	TI_C_D_D_ElementToggle::SetStandard(pToggle, false);
+	TI_C_D_D_ElementToggleFlags::SetStandard(pFlags, false);
+	m_pMainGroup->AddElement(pToggle);
+	m_pMainGroup->AddElement(pFlags);
+	for (int i = 0; i < 5; i++)
+	{
+		pFlags->AddFlag(TString("%d", i));
+	}
+	return true;
+}
+
+
+void TTestDisplay::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1022ff80
+{	bool oldFlag = m_flag; unsigned int oldFlags = m_flags; TInteractiveConsoleDebugDisplay::DrawDebugInfo(rectangle, textExtent);
+	if (oldFlag != m_flag) { int breakHere = 54; breakHere++; } // R36: test display, a place for a breakpoint
+	if (oldFlags != m_flags) { int breakHere = 54; breakHere++; }
+}
+
+
+
+
+
+
+
 // Explicit template instances
 struct TRTTI;
 struct TSkeletonBoneGroupsDebugInfo;
@@ -3586,7 +3650,6 @@ void TI_C_D_D_FieldUnit::ValueTickDown() // FUNCTION: SHH 0x10228580
 	m_field -= m_valueTick;
 	m_field = MClamp(m_field, 0.0f, 1.0f);
 }
-// STUB: SHH 0x10228ef0 ??0TI_C_D_D_ElementEdit@@QAE@AAU0@@Z // Needs the original member initializers and construction order.
 // STUB: SHH 0x10229220 ?TickDoInput@TI_C_D_D_ElementEdit@@MAEXXZ // Needs the retail frame update and state changes.
 // STUB: SHH 0x10229d70 ?TickDrawFields@TI_C_D_D_ElementEdit@@MAEXXZ // Needs the retail frame update and state changes.
 
@@ -3641,7 +3704,6 @@ void TI_C_D_D_ElementEdit::UpdateIndent() // FUNCTION: SHH 0x1022ab70
 }
 
 
-// STUB: SHH 0x1022ade0 ?CopyThis@TI_C_D_D_ElementEdit@@MAEXPAUTI_C_D_D_Base@@@Z // Needs reconstruction of the retail body and its call sites.
 // STUB: SHH 0x1022b490 ?TickCollapsedOrNoElementsInput@TI_C_D_D_ElementGroup@@MAE_NXZ // Needs the retail frame update and state changes.
 // STUB: SHH 0x1022b820 ?TickDrawElements@TI_C_D_D_ElementGroup@@MAEXXZ // Needs the retail frame update and state changes.
 // STUB: SHH 0x1022baf0 ?TickDoInput@TI_C_D_D_ElementGroup@@MAEXXZ // Needs the retail frame update and state changes.
@@ -3758,8 +3820,6 @@ void TI_C_D_D_ElementToggleEnum::SetStandardPrefixAndColor(TI_C_D_D_ElementToggl
 
 // STUB: SHH 0x1022eed0 ?DrawDebugInfoLines@TInteractiveConsoleDebugDisplay@@MAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x1022f920 ?Show@TBoneGroupConsoleDisplay@@UAEXXZ // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x1022fd50 ?Init@TTestDisplay@@UAE_NXZ // Needs reconstruction of the retail body and its call sites.
-// STUB: SHH 0x1022ff80 ?DrawDebugInfo@TTestDisplay@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // FUNCTION: SHH 0x10232ce0 ?GetTypeInfo@TI_C_D_D_Base@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10232d10 ?GetParentTypeInfo@TI_C_D_D_Base@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10232d40 ?GetTypeName@TI_C_D_D_Base@@UAEPBDXZ
