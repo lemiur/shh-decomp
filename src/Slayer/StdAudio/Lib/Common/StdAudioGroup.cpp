@@ -1,6 +1,6 @@
 #include "../../StdAudioContext.h"
 #include "../../StdAudioEvent.h"
-
+#include "XMLDataLoader.hpp"
 #include "StdAudioDebug.h"
 
 using namespace StdAudio;
@@ -591,16 +591,16 @@ SA_ERROR StdAudioGroup::DeleteDependents() // FUNCTION: SHH 0x10c3f8b0
 
 
 
-// STUB: SHH 0x10c3f9e0 StdAudioGroup::XML_Serialize needs the XML formatter and value-list templates.
-
-
-
-
-
-
-
-
-
+void StdAudioGroup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c3f9e0
+{
+	int nItems = m_Group.Length();
+	StdAudioProcess::XML_Serialize(f);
+	f.XML_Attr("Length", nItems);
+	TArray<int> tempArray;
+	m_Group.ToTArray(tempArray);
+	f.XML_ChildValueList("GroupEntry", tempArray);
+	m_Group.FromTArray(tempArray);
+}
 
 
 
@@ -609,7 +609,7 @@ SA_ERROR StdAudioGroup::DeleteDependents() // FUNCTION: SHH 0x10c3f8b0
 // Verify the compiler-generated deleting destructor with the group vtable.
 
 // FUNCTION: SHH 0x10c40050 ??$XML_ChildValueList@H@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@H@@@Z
-#include "XMLDataLoader.hpp"
+
 template void TXMLPropertyFormatter::XML_ChildValueList<int>(char const*, TArray<int>&);
 // Needs the XML formatter value-list template.
 

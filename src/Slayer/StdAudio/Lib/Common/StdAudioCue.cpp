@@ -163,40 +163,38 @@ void StdAudio::StdAudioCue::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 
 
 
-// void StdAudio::StdAudioCue::SerializeProperties(TXMLPropertyFormatter& f) // STUB: SHH 0x10c2f010
-// The XML attribute templates and child property serialization are unresolved.
+void StdAudio::StdAudioCue::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c2f010
+{
+	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();
+	if (bReadOrBinary || GetPriority() != 127)
+		f.XML_Attr("Priority", m_nPriority);
 
+	bool bLowFrequencyEffect = GetLowFrequencyEffectChannel();
+	if (bReadOrBinary || bLowFrequencyEffect)
+		f.XML_Attr("LFEChannel", bLowFrequencyEffect);
+	SetLowFrequencyEffectChannel(bLowFrequencyEffect);
 
+	StdAudioPitchGainStripped* pPitchGain = LockTurn<StdAudioPitchGainStripped>(m_idPitchGain);
+	if (!IsError(pPitchGain))
+	{
+		pPitchGain->SerializeProperties(f);
+		pPitchGain->Unlock();
+	}
 
+	StdAudioPositioner* pPositioner = LockTurn<StdAudioPositioner>(m_idPositioner);
+	if (!IsError(pPositioner))
+	{
+		pPositioner->SerializeProperties(f);
+		pPositioner->Unlock();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	StdAudioTimeline* pTimeline = LockTurn<StdAudioTimeline>(m_idInternalTimeline);
+	if (!IsError(pTimeline))
+	{
+		pTimeline->SerializeProperties(f);
+		pTimeline->Unlock();
+	}
+}
 
 
 
