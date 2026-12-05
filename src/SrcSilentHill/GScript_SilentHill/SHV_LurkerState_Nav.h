@@ -8,11 +8,11 @@ struct TScriptState_lurker_navigation : public scripting::TScriptStateImpl<T>
 {
 	enum
 	{
-		score = 0,
+		score = 1,
 	};
 
 	TScriptState_lurker_navigation(T* owner)
-		: scripting::TScriptStateImpl<T>(owner, "lurker_navigation", 1, score)
+		: scripting::TScriptStateImpl<T>(owner, "lurker_navigation", 0x10000000, score)
 	{
 	}
 

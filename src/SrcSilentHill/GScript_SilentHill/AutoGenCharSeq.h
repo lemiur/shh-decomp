@@ -895,5 +895,11 @@ extern short sq_idx_SAM_Turn90_L_Atk;
 extern short sq_idx_SAM_Turn90_R_Atk;
 extern short sq_idx_SAM_TurnL_180;
 extern short sq_idx_SAM_TurnR_180;
+extern short sq_idx_Lurker_Scratch_Left;
+extern short sq_idx_Lurker_Scratch_Right;
+extern short sq_idx_Lurker_Swipe_Left;
+extern short sq_idx_Lurker_Leap;
+extern short sq_idx_Lurker_Death_Low;
+extern short sq_idx_Lurker_FakeDeath_Low;
 
 #endif
