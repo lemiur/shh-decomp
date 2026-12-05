@@ -165,6 +165,7 @@ void ReleaseBoneGroup(void* boneGroup);
 }
 namespace TAnimationAPI { void Skel_SetToRefPose(void* hAnim); }
 namespace TAnimationAPI { int Anim_GetCameraDataIndex(TResource<HavokAnimationAPI::THavokAnimData> animHandle, const char* name); }
+namespace TAnimationAPI { void Skel_GetOriginTransformForAnimInModelSpace(TResource<HavokAnimationAPI::THavokAnimData> animHandle, float time, TMatrix4& transform, bool bIncludeOriginBone); }
 namespace TAnimationAPI
 {
 struct TAnimationRep

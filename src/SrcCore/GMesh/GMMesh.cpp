@@ -822,6 +822,16 @@ void TGMMesh::MatrixDelta(TMatrix4& dst, const TMatrix4& from, const TMatrix4& t
 	Matrix4Mul(&dst, &to, &inverse);
 }
 
+#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+void TGMMesh::AnimMatrixDelta(TMatrix4& dst, float time1, float time2, TResource<HavokAnimationAPI::THavokAnimData> animHandle, bool bIncludeOriginBone) // FUNCTION: SHH 0x10c09250
+{
+	TMatrix4 before(true);
+	TMatrix4 after(true);
+	TAnimationAPI::Skel_GetOriginTransformForAnimInModelSpace(animHandle, time1, before, bIncludeOriginBone);
+	TAnimationAPI::Skel_GetOriginTransformForAnimInModelSpace(animHandle, time2, after, bIncludeOriginBone);
+	MatrixDelta(dst, before, after);
+}
+
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../Slayer/StdGlobal/StdGlobalMeshProperties.h"
 #include "StdHashString.h"
