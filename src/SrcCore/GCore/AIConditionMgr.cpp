@@ -208,7 +208,7 @@ bool TAIConditionMgr::EvaluateCondition_Bool(TAI* pAI, const TAIConditionProps* 
 		break;
 	default:
 
-		ASSERTMSG(0, TErrorString("Invalid boolean condition type: %d for condition \"s\"", pCondition->GetType(), *pCondition->GetName().ToString()));
+		ASSERTMSG(0, TErrorString("Invalid boolean condition type: %d for condition \"s\"", pCondition->GetType(), pCondition->GetName().ToString().GetBufPtr()));
 		return false;
 	}
 
@@ -229,8 +229,8 @@ bool TAIConditionMgr::EvaluateCondition_Float(TAI* pAI, const TAIConditionProps*
 
 
 
-	float fValue = 0.0f;
 	float (*pfnEvaluator)(TAI*, TAIConditionControllerBase*) = 0;
+	float fValue = 0.0f;
 
 	switch (pCondition->GetType())
 	{
@@ -240,7 +240,7 @@ bool TAIConditionMgr::EvaluateCondition_Float(TAI* pAI, const TAIConditionProps*
 		break;
 	default:
 
-		ASSERTMSG(0, TErrorString("Invalid float condition type: %d for condition \"s\"", pCondition->GetType(), *pCondition->GetName().ToString()));
+		ASSERTMSG(0, TErrorString("Invalid float condition type: %d for condition \"s\"", pCondition->GetType(), pCondition->GetName().ToString().GetBufPtr()));
 		return false;
 	}
 
@@ -258,7 +258,7 @@ bool TAIConditionMgr::EvaluateCondition_Float(TAI* pAI, const TAIConditionProps*
 		return (fValue <= pFloatProps->m_fValue);
 	default:
 
-		ASSERTMSG(0, TErrorString("Invalid condition op: %d for condition \"s\"", pCondition->GetType(), *pCondition->GetName().ToString()));
+		ASSERTMSG(0, TErrorString("Invalid condition op: %d for condition \"s\"", pCondition->GetType(), pCondition->GetName().ToString().GetBufPtr()));
 		break;
 	}
 	return false;
