@@ -16,8 +16,8 @@
 #include <limits.h>
 #include "../SequenceUsageTracker.h"
 #include "TInstRenderData.h"
-
-
+#include "ICharacterGoto.h"
+#include "../IContainmentRegion.h"
 
 
 
@@ -468,15 +468,15 @@ TString TTriggerThrottle::GetDebugString() // FUNCTION: SHH 0x102629a0
 
 
 
-// STUB: SHH 0x10262a80 ??0TPostSpawnSettings@@QAE@XZ // The pointer assignments need complete ICharacterGoto and IContainmentRegion inheritance through the other lane's IAIHint types.
-
-
-
-
-
-
-
-
+TPostSpawnSettings::TPostSpawnSettings() // STUB: SHH 0x10262a80
+{
+	m_iPrevHint = -1;
+	m_iPrevRegion = -1;
+	m_iPrevTargetTrigger = -1;
+	m_bDelayContainmentUntilTriggered = false;
+	m_pGoto = 0;
+	m_pContainToRegion = 0;
+}
 // STUB: SHH 0x10262bd0 ?Prop_Serialize@TPostSpawnSettings@@QAEXPAUTScriptDef@@@Z // Recover the post-spawn property registrations and complete the AI hint and containment pointee types.
 
 
