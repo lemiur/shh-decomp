@@ -1186,18 +1186,18 @@ bool _UI::TUICamera::ProjectWorldToScreen(TVector2& outPoint, const TVector& inP
 
 namespace _UI
 {
-enum { UI_MANAGER_SORT_ORDER = 23 };
+
 INSTANCE_IMPLEMENT(IUIManager, IEntity) // FUNCTION: SHH 0x107ceb40 // FUNCTION: SHH 0x107ceb50 // FUNCTION: SHH 0x107ceb60 // FUNCTION: SHH 0x107ceb70 // FUNCTION: SHH 0x107ceb80
 IUIManager* IUIManager::m_spInstance = 0;
 }
 
 
 
-_UI::IUIManager::IUIManager() // STUB: SHH 0x107cebc0 // The inherited managerSortOrder member is one byte earlier than retail.
+_UI::IUIManager::IUIManager() // FUNCTION: SHH 0x107cebc0
 	: m_pScreenList(0), m_pScriptInterface(0), m_pUICamera(0), m_bManagerEnabled(true), m_bXmlFileDirty(false), m_bFirstInit(true)
 {
 	managerFlags |= MANAGERFLAG_UNK8;
-	managerSortOrder = UI_MANAGER_SORT_ORDER;
+	m_timerGroup = 23;
 }
 
 
@@ -2082,10 +2082,10 @@ TSynchronizationEvent* _UI::ILoadingScreenManager::s_pLoadingThreadSignal = 0;
 TSynchronizationEvent* _UI::ILoadingScreenManager::s_pLoadingThreadSync = 0;
 
 
-_UI::ILoadingScreenManager::ILoadingScreenManager() // STUB: SHH 0x107d2cd0 // The inherited managerSortOrder member is one byte earlier than retail.
+_UI::ILoadingScreenManager::ILoadingScreenManager() // FUNCTION: SHH 0x107d2cd0
 	: m_pThread(0), m_bInitialized(false)
 {
-	managerSortOrder = UI_MANAGER_SORT_ORDER;
+	m_timerGroup = 23;
 }
 _UI::ILoadingScreenManager::~ILoadingScreenManager() // FUNCTION: SHH 0x107d2d10
 {
