@@ -1,7 +1,7 @@
 #include "RndVFXFog.h"
 #include "../material/RndMaterial.h"
 #include "../../../Standard/StdMathVector.h"
-
+#include "../system/RndDisplayManager.h"
 
 
 
@@ -44,17 +44,18 @@ TRndVFXFog::TRndVFXFog() : m_tint(1.0f, 1.0f, 1.0f) // FUNCTION: SHH 0x1115f0f0
 }
 
 
-void TRndVFXFog::Render() // STUB: SHH 0x1115f2e0 // Fog coefficient updates require access to the material fog state and its original update path.
+void TRndVFXFog::Render() // FUNCTION: SHH 0x1115f2e0
 {
-	// The fog coefficient calculation and material updates need recovery.
-
-
-
-
-
-
-
-
+	TRndMaterial::s_fogDensity = m_bIsEnabled ? m_scale : 0.0f;
+	TRndMaterial::s_fogColour = TVector4(m_tint.r, m_tint.g, m_tint.b, 1.0f);
+	TRndMaterial::s_fogCoeffs = TVector4(
+		static_cast<float>(1.0 / (static_cast<double>(m_far) - m_near)),
+		static_cast<float>(m_near / (static_cast<double>(m_near) - m_far)),
+		0.0f, 0.0f);
+	TRndMaterial::s_fogVolFarPlane = m_volfar;
+	TRndMaterial::s_fogVolNearPlane = m_volnear;
+	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOFOG) || TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_SHOWOVERDRAW))
+		TRndMaterial::s_fogDensity = 0.0f;
 
 }
 
@@ -77,7 +78,11 @@ void TRndVFXFog::SetScale(const float scale) // FUNCTION: SHH 0x1115f580
 }
 
 
-void TRndVFXFog::Release() // STUB: SHH 0x1115f1e0 // The retail release accesses material fog globals that are protected in the shared declaration.
+void TRndVFXFog::Release() // FUNCTION: SHH 0x1115f1e0
 {
-	// The retail fog globals are public on PC. The shared material header declares them protected.
+	TRndMaterial::s_fogDensity = 0.0f;
+	TRndMaterial::s_fogColour = TVector4(0.0f, 0.0f, 0.0f, 1.0f);
+	TRndMaterial::s_fogCoeffs = TVector4(1.0f, 0.0f, 0.0f, 0.0f);
+	TRndMaterial::s_fogVolFarPlane = 0.0f;
+	TRndMaterial::s_fogVolNearPlane = 0.0f;
 }

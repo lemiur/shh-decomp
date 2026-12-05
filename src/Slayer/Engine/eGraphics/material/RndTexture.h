@@ -56,7 +56,7 @@ struct TRndTexture
 	void Allocate(const char* name, unsigned short width, unsigned short height, unsigned short depth,
 		TImageDimensionType dimType, TRndPixelFormat pixelFormat, unsigned int usageFlags, unsigned short mipLevels);
 	void Deallocate();
-	void BindDepth(TRndTexture* pDepth);
+	void BindDepth(TRndTexture* pDepth); void ReAllocate(unsigned short width, unsigned short height);
 	bool LoadFromArchive(TArchiveReadFile& archive);
 	bool LoadFromArchivePrivate(TArchiveReadFile& archive, bool bReadingFromFileMemoryBlock);
 	bool LoadFromFileMemoryBlock(void* pFileMemoryBlock, unsigned int memBlockSize);

@@ -197,12 +197,12 @@ class TRndStructPool
 	unsigned int m_numElements;
 	unsigned int m_flags;
 public:
-	T* New();
+	T* GetHead(); T* GetNext(T* pData); T* New(); void Delete(T* pData);
 	TRndStructPool() : m_pStack(0), m_pFree(0), m_numElements(0), m_flags(0) {}
 	~TRndStructPool() { Shutdown(); }
 	T* Alloc();
 	void Free(T* pData);
-	T& operator[](int index);
+	T& operator[](int index); bool IsValid(); void Reset();
 	void Init(unsigned int numElements, unsigned int creationFlags);
 	void Shutdown();
 };
@@ -235,9 +235,9 @@ inline void TRndStructPool<T>::Shutdown()
 	m_pFree = 0;
 	m_numElements = 0;
 }
-
-
-
+template <class T> inline T* TRndStructPool<T>::GetHead() { if (m_pStack) return &reinterpret_cast<TRndElement*>(m_pStack)->m_data; return 0; }
+template <class T> inline T* TRndStructPool<T>::GetNext(T* pData) { if (pData) { TRndElement* pElement = reinterpret_cast<TRndElement*>(pData); if (pElement->m_pNext) return &pElement->m_pNext->m_data; } return 0; }
+template <class T> inline bool TRndStructPool<T>::IsValid() { return m_pStack != 0; }
 
 
 
@@ -391,17 +391,17 @@ inline T* TRndStructPool<T>::Alloc()
 	}
 	return 0;
 }
-
-
-
-
-
-
-
-
-
-
-
+template <class T> inline void TRndStructPool<T>::Delete(T* pData)
+{ if (pData && m_pStack) {
+		TRndElement* pElement = reinterpret_cast<TRndElement*>(pData);
+		ASSERTMSG(((pElement-((TRndElement*)m_pStack))<m_numElements), "Not a member!");
+		ASSERTMSG((pElement->m_status & ELEMENTSTAT_ALIVE)==ELEMENTSTAT_ALIVE, "Element already free!");
+		if (pElement->m_status & ELEMENTSTAT_DESTRUCTABLE)
+			delete pElement;
+		pElement->m_status = ELEMENTSTAT_DEAD;
+		pElement->m_pNext = m_pFree;
+		m_pFree = pElement;
+} }
 
 
 
@@ -474,24 +474,24 @@ inline T& TRndStructPool<T>::operator[](int index)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T>
+inline void TRndStructPool<T>::Reset()
+{
+	if (m_numElements)
+	{
+		TRndElement* pElement = reinterpret_cast<TRndElement*>(m_pStack);
+		unsigned int count = m_numElements;
+		while (count--)
+		{
+			pElement->m_status &= ~ELEMENTSTAT_ALIVE;
+			pElement->m_pNext = pElement + 1;
+			++pElement;
+		}
+		--pElement;
+		pElement->m_pNext = 0;
+		m_pFree = reinterpret_cast<TRndElement*>(m_pStack);
+	}
+}
 
 
 
