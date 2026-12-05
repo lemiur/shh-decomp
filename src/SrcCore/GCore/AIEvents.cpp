@@ -8,8 +8,8 @@
 #include "StdRTTI.h"
 #include "GObjects/AI.h"
 #include "GObjects/ICharacter.h"
-
-
+#include "AIBrain.h"
+#include "AIWorkingMemory.h"
 
 
 
@@ -274,8 +274,8 @@ void TAIEvents::HandleEventSpecial(int eEvent, void* pScriptData) // STUB: SHH 0
 
 void TAIEvents::TriggerScript(const TIDString& scriptName, void* pScriptData) // STUB: SHH 0x105f7230
 {
-	// statement
-
+	if (!scriptName.IsEmpty())
+		m_pAI->m_pCharacter->ExecuteScript(scriptName, 0.0f, pScriptData);
 }
 
 
@@ -322,10 +322,10 @@ void TAIEvents::TriggerDialog(char* dlgType) // FUNCTION: SHH 0x105f72d0
 
 void TAIEvents::ClearHintTasks() // STUB: SHH 0x105f7300
 {
-	// statement
-	// statement
-	// statement
-	// statement
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	factQuery.SetTaskType(TASK_UseHint, 1.0f);
+	m_pAI->GetWorkingMemory()->ClearWMFacts(factQuery);
 }
 
 
@@ -338,9 +338,9 @@ void TAIEvents::ClearHintTasks() // STUB: SHH 0x105f7300
 
 IAIHint* TAIEvents::GetDestinationHint() // STUB: SHH 0x105f73b0
 {
-	return 0; // m_pDestHint is protected in TAIBrain; its getter is not in AIBrain.h
+	IAIHint* pHint = m_pAI->GetBrain()->Get_DestinationHint();
+	return pHint;
 }
-
 
 
 
@@ -359,14 +359,14 @@ void TAIEvents::UpdateProperties() // STUB: SHH 0x105f7410
 {
 
 
-	// statement
+	for (unsigned int i = 0; i < 15; i++)
+	{
 
+		TArray<TAIEventHandler>& dHandlers = m_dEventHandlerArrays[i];
 
-	// statement
-
-	// statement
-
-
+		for (unsigned int j = 0; j < dHandlers.Length(); j++)
+			dHandlers.At(j).UpdateProperties();
+	}
 }
 
 
@@ -395,10 +395,10 @@ void TAIEventHandler::UpdateProperties() // STUB: SHH 0x105f75b0
 {
 
 
-	// statement
-
-	// statement
-
+	for (unsigned int i = 0; i < m_dTriggers.Length(); i++)
+	{
+		m_dTriggers.At(i).UpdateProperties();
+	}
 }
 
 void TAIConditionProps::UpdateProps() // FUNCTION: SHH 0x105f9110
