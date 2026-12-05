@@ -51,7 +51,6 @@ inline TOnOffCycle::TOnOffCycle()
 inline bool TOnOffCycle::IsOn() { return m_eState == STATE_ON; }
 inline bool TOnOffCycle::IsOff() { return m_eState == STATE_OFF; }
 inline bool TOnOffCycle::IsRunning() { return m_fRemainingOffTime > 0.0; }
-inline float TOnOffCycle::RampRatio() const { return m_fRampRatio; }
 
 
 
