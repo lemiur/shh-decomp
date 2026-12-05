@@ -75,7 +75,7 @@ private:
 	TRndGeometryBoundData m_boundData;
 public:
 	bool BlendShapesActive();
-private:
+public:
 	void LoadFromArchive(TArchive& archive);
 	void LoadBlendShapeData(TArchive& archive);
 	void LoadHackForVertexBufferSkinning();

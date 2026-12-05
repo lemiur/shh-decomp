@@ -207,13 +207,13 @@ public:
 	void Shutdown();
 };
 
-template <class T>
-inline T& TRndStructPool<T>::operator[](int index)
-{
-	ASSERTMSG(m_flags & RND_STRUCTPOOLFLAG_ALLOWARRAYBACKDOOR, "Cannot access this as an array!");
-	ASSERTMSG(index >= 0 && index < m_numElements, "Array element out of range!");
-	return reinterpret_cast<TRndElement*>(m_pStack)[index].m_data;
-}
+
+
+
+
+
+
+
 
 template <class T>
 inline void TRndStructPool<T>::Shutdown()
@@ -236,19 +236,19 @@ inline void TRndStructPool<T>::Shutdown()
 	m_numElements = 0;
 }
 
-template <class T>
-inline void TRndStructPool<T>::Free(T* pData)
-{
-	if (pData && m_pStack)
-	{
-		TRndElement* pElement = reinterpret_cast<TRndElement*>(pData);
-		ASSERTMSG(pElement - reinterpret_cast<TRndElement*>(m_pStack) < m_numElements, "Not a member!");
-		ASSERTMSG((pElement->m_status & ELEMENTSTAT_ALIVE) == ELEMENTSTAT_ALIVE, "Element already free!");
-		pElement->m_status &= ~ELEMENTSTAT_ALIVE;
-		pElement->m_pNext = m_pFree;
-		m_pFree = pElement;
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -432,6 +432,23 @@ inline T* TRndStructPool<T>::Alloc()
 
 
 
+extern bool g_ShuttingDown; // gamemodules.h: a pool freed during shutdown skips its membership checks
+
+template <class T>
+inline void TRndStructPool<T>::Free(T* pData)
+{
+	if (pData && m_pStack)
+	{
+		TRndElement* pElement = reinterpret_cast<TRndElement*>(pData);
+		if (!g_ShuttingDown) {
+			ASSERTMSG(((pElement-((TRndElement*)m_pStack))<m_numElements), "Not a member!");
+			ASSERTMSG((pElement->m_status & ELEMENTSTAT_ALIVE)==ELEMENTSTAT_ALIVE, "Element already free!");
+		}
+		pElement->m_status &= ~ELEMENTSTAT_ALIVE;
+		pElement->m_pNext = m_pFree;
+		m_pFree = pElement;
+	}
+}
 
 
 
@@ -441,32 +458,15 @@ inline T* TRndStructPool<T>::Alloc()
 
 
 
+template <class T>
+inline T& TRndStructPool<T>::operator[](int index)
+{
+	ASSERTMSG(m_flags & RND_STRUCTPOOLFLAG_ALLOWARRAYBACKDOOR, "Cannot access this as an array!");
+	ASSERTMSG(index >= 0 && index < m_numElements, "Array element out of range!");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndElement* pElement = &reinterpret_cast<TRndElement*>(m_pStack)[index];
+	return pElement->m_data;
+}
 
 
 

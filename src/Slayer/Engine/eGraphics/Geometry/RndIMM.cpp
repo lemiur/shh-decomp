@@ -674,59 +674,59 @@ void TRndImmGeometry::OnMapUnload() // STUB: SHH 0x11045d30 // Map-unload cleanu
 }
 
 
-// STUB: SHH 0x11046050 ??0TRndImmGeometry@@QAE@XZ // Retail publishes the constructor where the shared declaration is protected.
+TRndImmGeometry::TRndImmGeometry() // FUNCTION: SHH 0x11046050
+{
+	m_pImmMaterial = 0;
+	m_pMaterial = 0;
+	m_pLightmap = TResource<TRndTexture>::Null;
+	m_primType = 0;
+	m_pVtxFmt = 0;
+	m_setConstants = 0;
+	m_renderListFlags = 0;
+
+	m_handlePoolIndex = RND_IMM_UNUSED_HANDLE;
+	m_renderBufferIndex = 0;
+	m_flags = 0;
+	m_renderRangeStart = 0xffffffff;
+	m_renderRangeCount = 0xffffffff;
+
+	for (int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
+	{
+		m_dataStream[i][IMMSTREAM_VERTEX].Clean();
+		m_dataStream[i][IMMSTREAM_CONTROL].Clean();
+	}
+
+	SetRenderableType(RND_RENDERABLE_IMMBATCH);
+	DisableFrustumCulling();
+	DisableSectorable();
+	SetAsStatic();
+}
+
+TRndImmGeometry::~TRndImmGeometry() // FUNCTION: SHH 0x11046240
+{
+	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_IMMEDIATEMODE_HANDLE));
 
 
+	if (m_flags & RND_IMM_CONSTRUCTED)
+	{
+		if (m_handlePoolIndex != RND_IMM_UNUSED_HANDLE)
+		{
+			// The handle goes back on its pool's free list.
+			TRndImmHandleCoordinator& coordinator = s_handleCoordinator[m_handlePoolIndex];
 
 
+			m_pNextFree = coordinator.m_pFreeHandle;
+			coordinator.m_pFreeHandle = this;
+		}
+
+		m_flags &= ~RND_IMM_CONSTRUCTED;
+	}
 
 
+	FreeVtxData();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x11046240 ??1TRndImmGeometry@@UAE@XZ // Retail publishes the destructor where the shared declaration is protected.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_pNextToDie = 0;
+}
 
 
 void TRndImmGeometry::FreeVtxData() // FUNCTION: SHH 0x11046330
@@ -1015,15 +1015,36 @@ void TRndImmGeometry::InitialiseBatch(const unsigned int primType, const int max
 }
 
 
-TRndImmGeometry* TRndImmGeometry::CreateBatch(const unsigned int primType, const int maxVertices, const unsigned int buffType, const unsigned int vtxComponents, const eRndCoordSystem) // STUB: SHH 0x11046e60 // The batch creator still needs the handle allocation paths and pool coordinator.
+TRndImmGeometry* TRndImmGeometry::CreateBatch(const unsigned int primType, const int maxVertices, const unsigned int buffType, const unsigned int vtxComponents, const eRndCoordSystem coordSystem) // FUNCTION: SHH 0x11046e60
 {
 
+	TCriticalSectionLocker locker(TCriticalSection::StdCriticalSection(STD_CRITSEC_IMMEDIATEMODE_HANDLE));
 
+	const int poolIndex = 0;
+	TRndImmHandleCoordinator& coord = s_handleCoordinator[poolIndex];
 
+	// Out of free handles: chain another batch of them onto the coordinator.
+	if (!coord.m_pFreeHandle)
+	{
+		Mem_PushCategory("IMM Handles", MEMORYGROUP_RENDERER_SYSTEM);
 
+		TRndImmGeometryBatch* pBatch = new TRndImmGeometryBatch(32);
 
+		Mem_PopCategory("IMM Handles");
 
+		if (pBatch && pBatch->m_pHandles)
+		{
+			*coord.m_ppGeomHandleBatch = pBatch;
+			coord.m_ppGeomHandleBatch = &pBatch->m_pNext;
+			coord.m_pFreeHandle = pBatch->m_pHandles;
+		}
+		else
+		{
+			return 0;
+		}
 
+		Log(TErrorString("RND MEM WARNING: had to allocate an extra IMM handle batch!"));
+	}
 
 
 
@@ -1035,6 +1056,7 @@ TRndImmGeometry* TRndImmGeometry::CreateBatch(const unsigned int primType, const
 
 
 
+	TRndImmGeometry* pGeom = new (coord.m_pFreeHandle) TRndImmGeometry;
 
 
 
@@ -1042,6 +1064,8 @@ TRndImmGeometry* TRndImmGeometry::CreateBatch(const unsigned int primType, const
 
 
 
+	if (pGeom)
+	{
 
 
 
@@ -1056,51 +1080,27 @@ TRndImmGeometry* TRndImmGeometry::CreateBatch(const unsigned int primType, const
 
 
 
+		coord.m_pFreeHandle = pGeom->m_pNextFree;
+		pGeom->m_pNextFree = 0;
 
+		pGeom->m_flags = RND_IMM_CONSTRUCTED;
+		pGeom->m_handlePoolIndex = poolIndex;
+		// A zero buffer type is a one-frame batch: it joins the dead list that SwapBuffers frees.
+		if (buffType == 0)
+		{
+			pGeom->m_pNextToDie = 0;
+			pGeom->m_renderBufferIndex = 0;
+			*coord.m_ppDeadHandle = pGeom;
+			coord.m_ppDeadHandle = &pGeom->m_pNextToDie;
+		}
+		else
+		{
+			pGeom->m_renderBufferIndex = 0;
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return 0;
+		pGeom->InitialiseBatch(primType, maxVertices, buffType, vtxComponents, coordSystem);
+	}
+	return pGeom;
 }
 
 
@@ -1131,58 +1131,58 @@ void TRndImmGeometry::AddToRenderList(const int renderPipeID, const int numVerts
 
 
 
-void TRndImmGeometry::PrepareRender() // STUB: SHH 0x11047310 // The shared override declaration is private and retail emits a public PrepareRender symbol.
+void TRndImmGeometry::PrepareRender() // FUNCTION: SHH 0x11047310
 {
 	TRndCameraState::SetWorldMtx((m_flags & RND_IMM_HAS_WORLD_MATRIX) ? m_worldTransform : 0);
 }
 
 
-void TRndImmGeometry::SwapBuffers() // STUB: SHH 0x110473a0 // Buffer swapping still needs the pool update and deferred cleanup paths.
+void TRndImmGeometry::SwapBuffers() // FUNCTION: SHH 0x110473a0
 {
+	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_IMMEDIATEMODE_HANDLE));
 
 
 
+	const int poolIndex = 0;
+	unsigned int bufferSet = s_bankBufferIndex[poolIndex];
+	if (bufferSet == RND_IMM_NUM_BUFFER_SETS - 1)
+		bufferSet = 0;
+	else
+		++bufferSet;
 
+	// The banks of the buffer set about to be written start empty again.
+	for (int bankType = 0; bankType < IMMBANKTYPE_MAX; ++bankType)
+	{
+		TRndImmBankPool& bankPool = TRndImmStream::s_bankPool[bankType][poolIndex];
+		unsigned int numBanks = bankPool.m_numBanksAllocated;
+		for (unsigned int bank = 0; bank < numBanks; ++bank)
+			bankPool.m_bank[bufferSet][bank].m_allocatedSpace = 0;
+	}
 
+	// Handles marked for deletion while this buffer set was in flight can now go.
+	TRndImmHandleCoordinator& coord = s_handleCoordinator[poolIndex];
+	TRndImmGeometry* pHandle = coord.m_pDeadHandle[bufferSet];
+	while (pHandle)
+	{
+		TRndImmGeometry* pNext = pHandle->m_pNextToDie;
+		delete pHandle;
+		pHandle = pNext;
+	}
+	coord.m_ppDeadHandle = &coord.m_pDeadHandle[bufferSet];
+	*coord.m_ppDeadHandle = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	s_bankBufferIndex[poolIndex] = bufferSet;
+	TRndImmStream::s_bDiscardDynamicBuffer[poolIndex] = true;
 }
 
 
-void TRndImmGeometry::SynchronizeForMultiThreading() // STUB: SHH 0x11047520 // The shared override declaration is private and retail emits a public synchronization symbol.
+
+
+
+
+
+
+void TRndImmGeometry::SynchronizeForMultiThreading() // FUNCTION: SHH 0x11047520
 {
 
 
@@ -1430,7 +1430,7 @@ void TRndImmGeometry::AddSquare(const TVector& p0, const TVector& p1, const TVec
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x11048d70 ??_ETRndImmGeometry@@UAEPAXI@Z // The geometry deleting destructor inherits the protected-versus-public symbol discrepancy.
+// FUNCTION: SHH 0x11048d70 ??_GTRndImmGeometry@@UAEPAXI@Z
 
 TRndImm::TRndImmHelperData::TRndImmHelperData() // FUNCTION: SHH 0x11049510
 	: m_pIMMTexture(0), m_IMMMaterialType(-1), m_pIMMGeom(0), m_IMMRenderPipe(0), m_pIMMStream(0),

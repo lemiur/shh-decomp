@@ -945,7 +945,7 @@ void TRnd3DPrim::QuadTextured(const TRndQuadPrim& aRndQuad, const TRGBA& color, 
 {
 	struct TInline
 	{
-		static void SetPolyPoint(TRndImmStreamAPI* pStream, const TRndQuadPrim& aRndQuad, const TRGBA& color, int index) // STUB: SHH 0x10fd9fc0 // The quad and local vertex helper are recovered, but stream expansion and frame size still differ.
+		static void SetPolyPoint(TRndImmStreamAPI* pStream, const TRndQuadPrim& aRndQuad, const TRGBA& color, int index) // FUNCTION: SHH 0x10fd9fc0
 		{
 			pStream->SetPosition(aRndQuad.m_dVertex[index]);
 

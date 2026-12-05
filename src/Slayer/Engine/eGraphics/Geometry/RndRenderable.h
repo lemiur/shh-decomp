@@ -211,10 +211,10 @@ inline bool TRndRenderable::IsStatic() const
 	return (m_stateFlags & STATIC_RENDERABLE) != 0;
 }
 
-
-
-
-
+// One-line flag helpers; X360 rndrenderable.h keeps them at lines 374, 461 and 473. The flag names are not recorded.
+inline void TRndRenderable::SetAsStatic() { AddAndRemoveStateFlag(0x8000, 0x14000, 0); }
+inline void TRndRenderable::DisableFrustumCulling() { RemoveStateFlag(0x80, 0); }
+inline void TRndRenderable::DisableSectorable() { RemoveStateFlag(0x1000000, 0); }
 
 
 
@@ -278,6 +278,7 @@ inline TRndRenderable::~TRndRenderable()
 
 
 inline void TRndRenderable::SetRenderableType(TRndRenderableType type) { m_type = type; }
+inline bool TRndRenderable::IsGroupedRender() const { return (m_stateFlags & 0x4000000) != 0; }
 
 struct TRndStaticRenderable : public TRndRenderable
 {

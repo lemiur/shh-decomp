@@ -156,7 +156,7 @@ public:
 	virtual void SyncToRenderer(TRndCameraBase* pOriginalBase);
 	void SynchronizeForMultiThreading();
 	virtual TRndLight* CloneAndSynchronize();
-	virtual ~TRndProjectorLight() { DefaultDestructor(); }
+	virtual ~TRndProjectorLight() { ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!"); DefaultDestructor(); } // retail rndlight.h:578-582, the assert on line 581
 public:
 	virtual void MarkForDeletion();
 	void SetLightType(TRndLightType lightType);

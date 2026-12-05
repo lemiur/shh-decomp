@@ -163,7 +163,7 @@ TRndWeatherParticleFog::~TRndWeatherParticleFog() // FUNCTION: SHH 0x1117e710
 
 
 
-void TRndWeatherParticleFog::PreAllocateTexturesAndShaders() // STUB: SHH 0x1117e770 // The shared declaration's access differs from retail, leaving the public specialization un-emitted.
+void TRndWeatherParticleFog::PreAllocateTexturesAndShaders() // FUNCTION: SHH 0x1117e770
 {
 	CreateOffscreenBuffer();
 	LoadShaders();

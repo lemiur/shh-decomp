@@ -1077,7 +1077,7 @@ void TBoneGroupManager::AddBoneGroupSkeletonData(const TXMLBoneGroupSkeletonData
 	ASSERTMSG(GetBoneGroupSkeletonDataHandle(skeletonData.GetName())==INVALID_BONE_GROUP_SKELETON_DATA, TString("Trying to add non unique skeleton data %s to the bone group manager", skeletonData.GetName().ToCharPtr()));
 	m_dBoneGroupSkeletonData.Add(skeletonData);
 }
-// STUB: SHH 0x10fb5f50 ??$Res_DeserializeBinary@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x10fb5f50 ??$Res_DeserializeBinary@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 #include "XMLDataLoader.hpp"
 template void* TXMLDataLoader::Res_DeserializeBinary<TBoneGroupManager::TBoneGroupXmlList>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x10fb6490 ??$Res_DeserializeText@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z

@@ -679,10 +679,10 @@ inline bool TRndFont::RenderString(const TVector2& position, const T* string, co
 		return true;
 
 	int numDrawnChars = 0;
-	const T* pChar = string;
-	for (int i = 0; i != nChars && *pChar; ++pChar, ++i)
+	const T* pScan = string;
+	for (int i = 0; i != nChars && *pScan; ++pScan, ++i)
 	{
-		if (*pChar != ' ')
+		if (*pScan != ' ')
 			++numDrawnChars;
 	}
 
@@ -696,12 +696,12 @@ inline bool TRndFont::RenderString(const TVector2& position, const T* string, co
 		if (pStream)
 		{
 			TRndImm::SetTextureOverride(m_pTexture);
-			float x = position.x;
-			float y = position.y;
-			float bottom = y + CharHeight() * scaleY;
+			float posX = position.x;
+			float posY = position.y;
+			float bottom = posY + CharHeight() * scaleY;
 			float spacing = Kerning() * scaleX;
-			int drawnChars = 0;
-			for (const T* current = string; drawnChars < numDrawnChars; ++current)
+			int numDrawn = 0;
+			for (const T* current = string; numDrawn < numDrawnChars; ++current)
 			{
 				unsigned short c = static_cast<unsigned short>(*current);
 
@@ -711,35 +711,35 @@ inline bool TRndFont::RenderString(const TVector2& position, const T* string, co
 
 
 				ASSERT(c);
-				int charIndex = CharIndexByUnicode(c);
-				float width = ExactCharWidthByIndex(charIndex) * scaleX;
-				float right = x + width;
+				int glyph = CharIndexByUnicode(c);
+				float charWidth = ExactCharWidthByIndex(glyph) * scaleX;
+				float right = posX + charWidth;
 				if (c != ' ')
 				{
-					const TUV& uv = NormalizedUVsByIndex(charIndex);
+					const TUV& uv = NormalizedUVsByIndex(glyph);
 					float u0 = uv[0];
 					float v0 = uv[1];
 					float u1 = uv[2];
 					float v1 = uv[3];
 					pStream->SetColor(color);
-					pStream->SetPosition(x, y, 0.0f);
+					pStream->SetPosition(posX, posY, 0.0f);
 					pStream->SetUV(u0, v0);
 					pStream->Next();
 					pStream->SetColor(color);
-					pStream->SetPosition(x, bottom, 0.0f);
+					pStream->SetPosition(posX, bottom, 0.0f);
 					pStream->SetUV(u0, v1);
 					pStream->Next();
 					pStream->SetColor(color);
-					pStream->SetPosition(right, y, 0.0f);
+					pStream->SetPosition(right, posY, 0.0f);
 					pStream->SetUV(u1, v0);
 					pStream->Next();
 					pStream->SetColor(color);
 					pStream->SetPosition(right, bottom, 0.0f);
 					pStream->SetUV(u1, v1);
 					pStream->NextAndBreakStrip();
-					++drawnChars;
+					++numDrawn;
 				}
-				x = right + spacing;
+				posX = right + spacing;
 			}
 			TRndImm::End();
 		}
