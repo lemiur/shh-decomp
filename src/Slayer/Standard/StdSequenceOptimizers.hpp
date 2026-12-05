@@ -196,8 +196,8 @@ namespace opt
 			typedef typename ValueOf<In>::Type T;
 			while (first != last)
 			{
-				--last;
 				--where;
+				--last;
 				placement_new<typename ValueOf<Out>::Type>(where, *last);
 				last->~T();
 			}
