@@ -4,7 +4,7 @@
 #include "HavokReflection.h"
 #include <xmmintrin.h>
 #include <windows.h>
-
+#include <math.h>
 enum hkResult
 {
 	HK_SUCCESS = 0,
@@ -343,7 +343,7 @@ public: void mul4(float); void sub4(const hkVector4&); void setZero4() { m_quad.
 	}
 	float& operator()(int i) { return m_quad.m128_f32[i]; } const float& operator()(int i) const; float dot4(const hkVector4&) const; float dot3(const hkVector4&) const;
 	void setMul4(float r, const hkVector4& a); void subMul4(float r, const hkVector4& a); void setInterpolate4(const hkVector4& a, const hkVector4& b, float t); void addMul4(float, const hkVector4&); void addMul4(const hkVector4&, const hkVector4&); void operator=(const hkVector4& v); __m128 m_quad;
-	inline void set(float a, float b, float c, float d = 0.0f) { m_quad = _mm_set_ps(d, c, b, a); }
+	inline void set(float a, float b, float c, float d = 0.0f) { m_quad = _mm_set_ps(d, c, b, a); } float lengthInverse3() const;
 };
 inline const float& hkVector4::operator()(int i) const { return m_quad.m128_f32[i]; }
 class hkMatrix3
@@ -398,7 +398,7 @@ inline void hkThreadMemory::operator delete(void* p)
 {
 	hkSystemFree(p);
 }
-
+inline float hkVector4::lengthInverse3() const { float len = m_quad.m128_f32[0] * m_quad.m128_f32[0] + m_quad.m128_f32[1] * m_quad.m128_f32[1] + m_quad.m128_f32[2] * m_quad.m128_f32[2]; return len ? float(1.0f / sqrtf(len)) : 0.0f; }
 template <class T>
 class hkThreadLocalData
 {

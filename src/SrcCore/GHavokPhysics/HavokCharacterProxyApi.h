@@ -74,16 +74,16 @@ struct TProxyMoveCheckInfo
 		Unsupported = 0,
 		Sliding = 1,
 		Supported = 2
-	};
+	}; TSupportedState m_supportedState; TVector m_surfaceNormal; TVector m_surfaceVelocity;
 };
 
 hkVector4 ToHavokVector(const TVector& v);
 
 inline hkVector4 CastVector(const TVector& v) // STUB: SHH 0x10f76f40
 {
-	hkVector4 r;
-	r.set(v.x, v.y, v.z, 0.0f);
-	return r;
+
+	return hkVector4(v.x, v.y, v.z, 0.0f);
+
 }
 
 TProxyMoveCheckInfo::TSupportedState ConvertState(hkpSurfaceInfo::SupportedState state);

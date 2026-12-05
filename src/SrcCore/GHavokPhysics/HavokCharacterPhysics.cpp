@@ -1200,15 +1200,15 @@ physics::TProxyMoveCheckInfo::TSupportedState physics::ConvertState(hkpSurfaceIn
 	return TProxyMoveCheckInfo::Unsupported;
 }
 
-void physics::TCharacterProxy::CheckMovement(physics::TProxyMoveCheckInfo& output, const TVector& direction) const // STUB: SHH 0x10f73170
+void physics::TCharacterProxy::CheckMovement(physics::TProxyMoveCheckInfo& output, const TVector& direction) const // FUNCTION: SHH 0x10f73170
 {
-
-
-
-
-
-
-
+	hkpSurfaceInfo groundInfo;
+	hkVector4 dir = CastVector(direction);
+	dir.mul4(dir.lengthInverse3());
+	m_proxy->checkSupport(dir, groundInfo);
+	output.m_supportedState = ConvertState(groundInfo.m_supportedState);
+	output.m_surfaceNormal = CastVector(groundInfo.m_surfaceNormal);
+	output.m_surfaceVelocity = ToSlayerVector(groundInfo.m_surfaceVelocity);
 
 }
 
@@ -1316,6 +1316,7 @@ TVector physics::TCharacterProxy::GetSlayerPosition() const // FUNCTION: SHH 0x1
 // Compiler-generated and template instances in this object:
 // FUNCTION: SHH 0x10f76350 ??1TCollisionRep@physics@@MAE@XZ
 // FUNCTION: SHH 0x10f766a0 ??_ETCharacterProxy@physics@@UAEPAXI@Z
+// FUNCTION: SHH 0x10f766e0 ?lengthInverse3@hkVector4@@QBEMXZ
 // FUNCTION: SHH 0x10f76e40 ??0hkpSurfaceInfo@@QAE@XZ
 // FUNCTION: SHH 0x10f772c0 ??0?$TArray@UTBoundTransform@physics@@@@QAE@XZ
 // FUNCTION: SHH 0x10f77340 ??1?$TArray@UTBoundTransform@physics@@@@UAE@XZ
