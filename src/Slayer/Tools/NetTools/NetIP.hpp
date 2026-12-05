@@ -7,7 +7,7 @@ namespace net_tools
 {
 struct TIPAddress
 {
-	TIPAddress(unsigned int addr);
+	TIPAddress(unsigned int addr) : m_addr(addr) {} // FUNCTION: SHH 0x111b7fe0
 	unsigned int GetAddr() const { return m_addr; } // FUNCTION: SHH 0x111bad30
 
 	static bool IsLoopback(const TIPAddress& addr);
@@ -18,6 +18,13 @@ struct TIPAddress
 private:
 	unsigned int m_addr;
 };
+
+inline TString TIPAddress::GenerateIPString(const TIPAddress& addr) // FUNCTION: SHH 0x111b7e50
+{
+	TString str;
+	str.Set("%d.%d.%d.%d", (addr.m_addr >> 24) & 0xff, (addr.m_addr >> 16) & 0xff, (addr.m_addr >> 8) & 0xff, addr.m_addr & 0xff);
+	return str;
+}
 
 inline TIPAddress TIPAddress::Parse(const char* addr) // FUNCTION: SHH 0x111b86f0
 {

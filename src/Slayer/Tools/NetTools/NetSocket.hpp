@@ -65,7 +65,7 @@ struct TSocket
 	bool IsListening() const { return m_listening; }
 	bool IsBlocking() const { return m_blocking; }
 	const TIPEndPoint& GetLocalEndPoint() const { return m_localEndPoint; }
-	const TIPEndPoint& GetRemoteEndPoint() const { return m_remoteEndPoint; }
+	const TIPEndPoint& GetRemoteEndPoint() const { return m_remoteEndPoint; } // FUNCTION: SHH 0x111b7f60
 
 protected:
 	friend void socket::Close(TSocket* socket);
