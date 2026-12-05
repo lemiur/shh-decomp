@@ -11,11 +11,11 @@
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 #include "StdMathInclude.h"
-
-
-
-
-
+#include "ICharacter.h"
+#include "CommandManager.h"
+#include "IStreamedCinematicManager.h"
+#include "TCinematic.h"
+#include "TCine_EventsDef.h"
 
 
 INSTANCE_IMPLEMENT(ICinematicsManager, IEntity) // FUNCTION: SHH 0x10758910 // FUNCTION: SHH 0x10758920 // FUNCTION: SHH 0x10758930 // FUNCTION: SHH 0x10758940 // FUNCTION: SHH 0x10758950
@@ -44,6 +44,36 @@ bool ICinematicsManager::Init() // FUNCTION: SHH 0x10758ae0
 
 
 
+bool ICinematicsManager::DoesUserWantToSkip() // FUNCTION: SHH 0x10758b00
+{
+	if (IsSkipCommandOn() && !m_bSkipCommandOnLastTick)
+	{
+		ICharacter* pPlayer = static_cast<ICharacter*>(TGO::GetPlayer());
+		if (pPlayer)
+		{
+			TCommandState* pCommandState = NULL;
+			enum { COMMAND_KICK = 5, COMMAND_GAME_START = 22, COMMAND_UI_START = 48 };
+			static_cast<TCommandManager*>(TCommandManager::GetSingleton())->FlushStream(static_cast<unsigned char>(pPlayer->inputId), true);
+			static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(static_cast<unsigned char>(pPlayer->inputId), GetSkipCommand(), true);
+
+
+
+
+
+			static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(static_cast<unsigned char>(pPlayer->inputId), COMMAND_GAME_START, true);
+			static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(static_cast<unsigned char>(pPlayer->inputId), COMMAND_KICK, true);
+			static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(static_cast<unsigned char>(pPlayer->inputId), COMMAND_UI_START, true);
+		}
+
+		return true;
+	}
+
+	return false;
+}
+bool ICinematicsManager::IsSkipCommandOn() // FUNCTION: SHH 0x10758bf0
+{
+	if (m_fader.IsFading() || m_fader.IsFadedOut())
+		return false;
 
 
 
@@ -52,60 +82,30 @@ bool ICinematicsManager::Init() // FUNCTION: SHH 0x10758ae0
 
 
 
+	ICharacter* pPlayer = static_cast<ICharacter*>(TGO::GetPlayer());
+	if (pPlayer && pPlayer->inputId != -1)
+	{
+		const TCommandState& CommandState = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(static_cast<unsigned char>(pPlayer->inputId), GetSkipCommand(), false, 0);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (CommandState.m_Info.m_on)
+		{
+			return true;
+		}
+	}
+	else
+	{
+		for (int i = 0; i < INPUT_STREAM_COUNT; i++)
+		{
+			if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetActive(static_cast<unsigned char>(i)))
+			{
+				const TCommandState& CommandState = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(static_cast<unsigned char>(i), GetSkipCommand(), false, 0);
+				if (CommandState.m_Info.m_on)
+					return true;
+			}
+		}
+	}
+	return false;
+}
 
 unsigned char ICinematicsManager::GetSkipCommand() // FUNCTION: SHH 0x10758d60
 {
@@ -362,7 +362,7 @@ void ICinematicsManager::RemoveObject(IObject* pObject) // FUNCTION: SHH 0x10759
 
 
 
-void ICinematicsManager::GetActiveCinematicObjects(TArray<IObject*>& dObjects) // STUB: SHH 0x10759b80 // Retail reserves an extra stack slot around the sorted-array lookup.
+void ICinematicsManager::GetActiveCinematicObjects(TArray<IObject*>& dObjects) // FUNCTION: SHH 0x10759b80
 {
 	dObjects.Clear();
 
@@ -375,28 +375,28 @@ void ICinematicsManager::GetActiveCinematicObjects(TArray<IObject*>& dObjects) /
 	}
 }
 
+void ICinematicsManager::CleanupSingleton() // FUNCTION: SHH 0x10759bf0
+{
+	static_cast<ICinematicsManager*>(GetSingleton())->m_dInfo.Clear();
+	static_cast<ICinematicsManager*>(GetSingleton())->m_bPaused = false;
+	static_cast<ICinematicsManager*>(GetSingleton())->m_dUntriggerAtEndOfCutscene.Clear();
+	static_cast<ICinematicsManager*>(GetSingleton())->m_dCutscene.Clear();
+	static_cast<ICinematicsManager*>(GetSingleton())->m_dEvent.Clear();
+	static_cast<ICinematicsManager*>(GetSingleton())->GetFader().Reset();
+	static_cast<ICinematicsManager*>(GetSingleton())->ResetFadeState();
 
+	if (!m_playingStreamedCinematics.IsEmpty())
+		Warning(WARNING_Programming, "Leaked cinematic is still playing!");
 
+	for (unsigned int i = 0; i < m_playingStreamedCinematics.Length(); i++)
+	{
+		m_playingStreamedCinematics[i]->StopStreamedCinematic(true, false, true);
+	}
 
+	m_playingStreamedCinematics.Clear();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IStreamedCinematicManager::ClearDeletableMeshes();
+}
 
 bool ICinematicsManager::Pause(bool bPause) // FUNCTION: SHH 0x10759de0
 {
@@ -443,23 +443,23 @@ bool ICinematicsManager::GetCutsceneList(TArray<ICutscene *>& dCutscene) // FUNC
 
 
 
+void ICinematicsManager::_LogEvent(TCine_Event* pEvent, const TCineElapse* pElapse) // FUNCTION: SHH 0x10759f20
+{
+	if (IStandard->base.pIF->pStaticParams && pEvent)
+
+	{
+		IObject* pOwner = pElapse->m_pEventData->m_pObject;
+
+		TCineEventInfo aEventInfo;
+
+		aEventInfo.strDesc.Set("%s : %s('%s') : %s", pEvent->GetDescription().GetBufPtr(), pOwner->GetScriptName(), pOwner->m_instanceName.ToCharPtr(), pEvent->GetValue().GetBufPtr());
 
 
+		aEventInfo.nType = TCineEventInfo::CE_Event;
+		AddEvent(aEventInfo);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -603,15 +603,15 @@ template int TArraySorted<TCinematicInfo, IObject*>::SearchItemIndex(IObject* co
 // STUB: SHH 0x1075c100 ?SearchItem@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@IBEHABQAUIObject@@@Z // The template instance still differs in its compiled body or referents.
 template int TArraySorted<TCinematicInfo, IObject*>::SearchItem(IObject* const&) const;
 
-// STUB: SHH 0x10758b00 ?DoesUserWantToSkip@ICinematicsManager@@UAE_NXZ // Needs the original cutscene transition, logging, or event queue implementation.
-// STUB: SHH 0x10758bf0 ?IsSkipCommandOn@ICinematicsManager@@UAE_NXZ // Needs the original cutscene transition, logging, or event queue implementation.
+
+
 // STUB: SHH 0x10758d70 ?Tick@ICinematicsManager@@UAEXABUTGTickParams@@@Z // Needs the original cutscene transition, logging, or event queue implementation.
 // STUB: SHH 0x10759770 ?Event_CutsceneStart@ICinematicsManager@@UAEXPAUICutscene@@@Z // Needs the cutscene layout and the original event or transition calls.
 // STUB: SHH 0x10759980 ?Event_CutsceneStop@ICinematicsManager@@UAEXPAUICutscene@@@Z // Needs the cutscene layout and the original event or transition calls.
 
-// STUB: SHH 0x10759bf0 ?CleanupSingleton@ICinematicsManager@@UAEXXZ // Needs the original cutscene transition, logging, or event queue implementation.
 
-// STUB: SHH 0x10759f20 ?_LogEvent@ICinematicsManager@@UAEXPAUTCine_Event@@PBUTCineElapse@@@Z // Needs the original cutscene transition, logging, or event queue implementation.
+
+
 
 
 
