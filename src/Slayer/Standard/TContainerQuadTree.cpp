@@ -230,7 +230,7 @@ void TContainerQuadTree::CalculateNodeObjects(TContainerQuadTree* node) // FUNCT
 
 }
 
-void TContainerQuadTree::ComputeLeafBound(TContainerQuadTree* node) // STUB: SHH 0x100a2e40 // TVector::Length expands from the shared header where retail calls it out of line.
+void TContainerQuadTree::ComputeLeafBound(TContainerQuadTree* node) // FUNCTION: SHH 0x100a2e40
 {
 	if (node->m_data->Length() == 1)
 	{
@@ -258,9 +258,9 @@ void TContainerQuadTree::ComputeLeafBound(TContainerQuadTree* node) // STUB: SHH
 		fCircleRadius += (*node->m_data)[i]->GetObjectRadiusBound();
 		fSphereRadius = (center - (*node->m_data)[i]->GetWorldPosition()).Length() / 2.0f;
 		fSphereRadius += (*node->m_data)[i]->GetObjectRadiusBound();
-		if (fSphereRadius > fMaxSphereRadius)
+		if (fMaxSphereRadius < fSphereRadius)
 			fMaxSphereRadius = fSphereRadius;
-		if (fCircleRadius > fMaxCircleRadius)
+		if (fMaxCircleRadius < fCircleRadius)
 			fMaxCircleRadius = fCircleRadius;
 	}
 	node->m_boundingSphere.m_center = center;
