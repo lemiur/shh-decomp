@@ -314,30 +314,30 @@ void TAIStateStalk::SelectStalkZone(TAI* pAI, TAI* pTargetAI, EAIAttackQuadrant 
 
 
 
-TVector TAIStateStalk::GetStalkModeDirection(EAIStalkMode dir) // STUB: SHH 0x106d8d30 // Needs the stalk direction, quadrant or path checks.
+TVector TAIStateStalk::GetStalkModeDirection(EAIStalkMode dir) // STUB: SHH 0x106d8d30 // Retail calls TVector::Normal; this unit expands it inline (frame 0xf0 against 0x110).
 {
+	unsigned int hTarget = m_pAI->GetBrain()->Get_TargetObject();
+	TVector vTargetPos;
+	bool bHasTarget = TAITools::GetObjectPosition(hTarget, vTargetPos);
 
+	switch (dir)
+	{
+	case STALK_Approach:
+		return bHasTarget ? (vTargetPos - m_pAI->GetPosition()).Normal() : m_pAI->m_pCharacter->Mtx_GetWorld().rz;
 
+	case STALK_Retreat:
+		return bHasTarget ? (m_pAI->GetPosition() - vTargetPos).Normal() : -m_pAI->m_pCharacter->Mtx_GetWorld().rz;
 
+	case STALK_Right:
+		return m_pAI->m_pCharacter->Mtx_GetWorld().rx;
 
+	case STALK_Left:
+		return -m_pAI->m_pCharacter->Mtx_GetWorld().rx;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return TVector();
+	default:
+		ASSERTMSG(0, "Invalid stalk mode!");
+	}
+	return TVector(0.0f, 0.0f, 0.0f);
 }
 
 
