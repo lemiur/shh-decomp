@@ -655,23 +655,23 @@ void TRndDecalAgent::Execute() // STUB: SHH 0x11102c30 // The decal work-data, c
 }
 
 
-static TResource<TRndTexture> GetGeometryLightmap(TRndGeometry* pRenderable) // STUB: SHH 0x11104ad0 static GetGeometryLightmap // The two checked parent pointers still use different stack slots.
+static TResource<TRndTexture> GetGeometryLightmap(TRndGeometry* pRenderable) // FUNCTION: SHH 0x11104ad0 static GetGeometryLightmap
 {
 	if (!pRenderable->GetLightmappedSortFlag())
 	{
 		return TResource<TRndTexture>();
 	}
-	const TRndStaticRenderable* pGeometryParent = pRenderable->m_pParent;
-	if (!pGeometryParent)
+	const TRndStaticRenderable* parent = pRenderable->m_pParent;
+	if (!parent)
 	{
 		return TResource<TRndTexture>();
 	}
-	const TRndModel* pModel = static_cast<const TRndModel*>(pGeometryParent->m_pParent);
-	if (!pModel)
+	const TRndModel* model = static_cast<const TRndModel*>(parent->m_pParent);
+	if (!model)
 	{
 		return TResource<TRndTexture>();
 	}
-	return pModel->GetLightmap();
+	return model->GetLightmap();
 
 
 }
