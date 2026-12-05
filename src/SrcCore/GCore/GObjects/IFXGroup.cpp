@@ -42,7 +42,7 @@ struct TInstRenderDataMeshEffect : public TInstRenderDataMesh
 	TInstRenderDataMeshEffect(const char* path, const char* name, TFXMeshInstance* mesh);
 };
 INSTANCE_IMPLEMENT(IFXGroup, IGroupEntity) // FUNCTION: SHH 0x107b4780 // FUNCTION: SHH 0x107b4790 // FUNCTION: SHH 0x107b47a0 // FUNCTION: SHH 0x107b47b0 // FUNCTION: SHH 0x107b47c0
-
+#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 IFXGroup::IFXGroup() // FUNCTION: SHH 0x107b4800
 	: m_nBoneIndex(-1),
 	  m_pMesh(0),
@@ -56,7 +56,7 @@ IFXGroup::IFXGroup() // FUNCTION: SHH 0x107b4800
 	Ghost();
 	Reset();
 }
-
+#include "../../GMesh/GMMesh.h"
 IFXGroup::~IFXGroup() // FUNCTION: SHH 0x107b4900
 {
 }
@@ -340,14 +340,70 @@ void IFXGroup::UpdatePosition(const TMatrix4& mat) // FUNCTION: SHH 0x107b6280
 	}
 }
 
-void IFXGroup::UpdateGroupPosition_Mesh(IObject* pAttachedTo, bool bIsEPTMeshOrigin) // STUB: SHH 0x107b62e0 // Mesh attachment transform composition is incomplete.
+void IFXGroup::UpdateGroupPosition_Mesh(IObject* pAttachedTo, bool bIsEPTMeshOrigin) // FUNCTION: SHH 0x107b62e0
 {
-	// TODO: reconstruct body
+	TMatrix4 tmObject(true);
+	if (bIsEPTMeshOrigin)
+	{
+		if (pAttachedTo)
+		{
+			TMatrix4 tmRot(m_tmRotation);
+			tmRot.rl.Set(m_vOffsetPos);
+			tmObject = tmRot * pAttachedTo->Mtx_GetWorld();
+			m_pMesh = pAttachedTo->Mesh();
+		}
+	}
+	else if (pAttachedTo)
+	{
+		m_pMesh = pAttachedTo->Mesh();
+		tmObject = pAttachedTo->Mtx_GetWorld();
+	}
+	else
+	{
+		Attach_MeshToInstances(0);
+		m_aAttachmentType = EPT_Default;
+	}
+
+	if (!m_bPlaced)
+	{
+		UpdateLastPosition();
+		m_bPlaced = true;
+	}
+
+	Mtx_SetWorld(tmObject, true);
 }
 
-void IFXGroup::UpdateGroupPosition_Bone(IObject* pAttachedTo) // STUB: SHH 0x107b64c0 // Bone attachment transform composition is incomplete.
+void IFXGroup::UpdateGroupPosition_Bone(IObject* pAttachedTo) // FUNCTION: SHH 0x107b64c0
 {
-	// TODO: reconstruct body
+	TGMMesh* mesh = pAttachedTo->Mesh();
+	if (mesh)
+	{
+		m_pMesh = mesh;
+		TMatrix4 tmObject;
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_pMesh->GetSkelInst(), m_nBoneIndex, tmObject);
+		if (m_bBoneOrientation)
+		{
+			TMatrix4 tmRot(m_tmRotation);
+			tmRot.rl.Set(m_vOffsetPos);
+			tmObject = tmRot * tmObject;
+		}
+		else
+		{
+			TMatrix4 tmCharacter(pAttachedTo->Mtx_GetWorld());
+			tmCharacter.rl = tmObject.rl;
+			TMatrix4 tmRot(m_tmRotation);
+			tmRot.rl.Set(m_vOffsetPos);
+			tmObject = tmRot * tmCharacter;
+		}
+
+		if (!m_bPlaced)
+		{
+			UpdateLastPosition();
+			m_bPlaced = true;
+		}
+
+		Mtx_SetWorld(tmObject, true);
+	}
 }
 
 void IFXGroup::UpdateGroupPosition_Attachment(IObject* pAttachedTo) // FUNCTION: SHH 0x107b6780
@@ -491,62 +547,6 @@ void IFXGroup::Attach_Mesh(int nObjectID, const TIDString& meshName, TGMMesh* pM
 	if (pMeshToAttach)
 		Attach_MeshToInstances(pMeshToAttach);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
