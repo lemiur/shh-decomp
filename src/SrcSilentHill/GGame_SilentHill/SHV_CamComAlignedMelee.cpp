@@ -1,20 +1,22 @@
+// include: c:\slayer\PC\Slayer\standard
+#include <TXMLPropertyFormatter.h>
 #include "SHV_CamComAlignedMelee.h"
+#include "SHV_CamComInterpPosOverride.h"
 #include "StdDynArray.hpp"
-#include "TXMLPropertyFormatter.hpp"
+#include <TXMLPropertyFormatter.hpp>
 #include "InstanceManager.h"
-
+#undef GetObject
+#include "GO.h"
+#include "ICharacter.h"
+#include "CharScriptImplement.h"
+#include "TargetFinder.h"
+#include "AI.h"
+#include "../../SrcCore/GCore/AIAttributes.h"
+#include "StdColor.h"
+#include "StdAssert.h"
+#include "StdRTTI.h"
+#include "../../SrcCore/GCore/GObjects/ICameraControl.h"
 #include <limits.h>
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -56,77 +58,73 @@ void TCamComAlignedMelee::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SH
 
 
 
-// STUB: SHH 0x10cf88c0 ?XML_Serialize@TCamComAlignedMelee@@UAEXAAUTXMLPropertyFormatter@@@Z // Retail body needs reconstruction.
+void TCamComAlignedMelee::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10cf88c0 // TXMLPropertyFormatter XML_Element frame size 0x40 vs 0x34.
+{
+	formatter.XML_Element("OffsetNear", m_relativeOffsetNear, 0, "id");
+	formatter.XML_Element("OffsetFar", m_relativeOffsetFar, 0, "id");
+	formatter.XML_Element("TargetOffsetNear", m_targetOffsetNear, 0, "id");
+	formatter.XML_Element("TargetOffsetFar", m_targetOffsetFar, 0, "id");
+	formatter.XML_Element("StickAdjRange", m_stickOffset, 0, "id");
+	formatter.XML_Element("OutOffset", m_outOffset, 0, "id");
 
+	formatter.XML_Attr("NearDist", m_nearDist);
 
 
 
 
+	formatter.XML_Attr("HorzRotSpeedDegPerSec", m_horzRotSpeedDegPerSec);
+	formatter.XML_Attr("VertRotSpeedDegPerSec", m_vertRotSpeedDegPerSec);
 
 
+}
 
 
 
 
 
 
+void TCamComAlignedMelee::InterpRelOffsets() // FUNCTION: SHH 0x10cf89c0
+{
 
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	IObject* pTargetObject = TGO::GetObject(pPlayer->pScriptData->m_pTargetFinder->GetTarget(), false);
+	ICharacter* pTarget = rtti_cast<ICharacter>(pTargetObject);
+	static int lastTargetID = 0;
 
 
+	if (pTarget)
+	{
+		lastTargetID = pTarget->GetID();
+	}
+	else
+	{
+		pTarget = rtti_cast<ICharacter>(TGO::GetObject(lastTargetID, false));
+	}
 
 
-
-
-
-
-
-// STUB: SHH 0x10cf89c0 ?InterpRelOffsets@TCamComAlignedMelee@@IAEXXZ // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10cf8e00 ?ModifyCameraData@TCamComAlignedMelee@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
+	if (!pTarget)
+	{
+		return;
+	}
+	m_farDist = pTarget->GetAI()->GetAttributes()->Get_InnerAttackZoneRadius();
+	TVector v = pPlayer->Mtx_GetWorld().rl - pTarget->Mtx_GetWorld().rl;
+	m_curDist = v.Length();
+	m_curDistAlpha = (m_curDist - m_nearDist) / (m_farDist - m_nearDist);
+	if (m_curDistAlpha < 0.0f) m_curDistAlpha = 0.0f;
+	if (m_curDistAlpha > 1.0f) m_curDistAlpha = 1.0f;
+	m_thisRelativeOffset = m_relativeOffsetNear * (1.0f - m_curDistAlpha) + m_relativeOffsetFar * m_curDistAlpha;
+	m_thisTargetOffset = m_targetOffsetNear * (1.0f - m_curDistAlpha) + m_targetOffsetFar * m_curDistAlpha;
+	if (m_scriptedOffsetInterpSecs != 0.0f)
+	{
+		float a = m_scriptedOffsetCurTime / m_scriptedOffsetInterpSecs;
+		m_thisScriptedOffset = m_lastScriptedOffset * (1.0f - a) + m_scriptedOffset * a;
+	}
+	else
+	{
+		m_thisScriptedOffset = m_lastScriptedOffset;
+	}
+	m_thisRelativeOffset += m_thisScriptedOffset;
+}// STUB: SHH 0x10cf8e00 ?ModifyCameraData@TCamComAlignedMelee@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
 
 
 
@@ -192,27 +190,28 @@ void TCamComAlignedMelee::Trigger() // FUNCTION: SHH 0x10cf91b0
 	m_lastScriptedOffset.Zero();
 	m_lockedTargetID = 0;
 }
-// STUB: SHH 0x10cf9230 ?UnTrigger@TCamComAlignedMelee@@UAEXXZ // Retail body needs reconstruction.
+void TCamComAlignedMelee::UnTrigger() // FUNCTION: SHH 0x10cf9230
+{
+	TCamComInterpPosOverride* pInterpPosOverrideComponent = rtti_cast<TCamComInterpPosOverride>(TGO::GetCameraManager()->GetPrimaryCamera()->FindComponent(0x1d));
+	if (pInterpPosOverrideComponent)
+	{
 
 
+		ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
 
+		ASSERT(pPlayer);
 
+		TMatrix4 matPlayer = pPlayer->Mtx_GetWorld();
 
+		TVector outOffsetXform;
+		Matrix4TransformList(&outOffsetXform, &matPlayer, &m_outOffset, 1, sizeof(TVector));
 
+		TVector foc = outOffsetXform;
+		foc += matPlayer.rz * 100.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-void TCamComAlignedMelee::Move(const TVector& offset, float seconds) // FUNCTION: SHH 0x10cf9350
+		pInterpPosOverrideComponent->SetStartPosAndFoc(outOffsetXform, foc);
+	}
+}void TCamComAlignedMelee::Move(const TVector& offset, float seconds) // FUNCTION: SHH 0x10cf9350
 {
 	if (m_scriptedOffsetInterpSecs != 0.0)
 	{
@@ -236,26 +235,27 @@ void TCamComAlignedMelee::UnlockTarget() // FUNCTION: SHH 0x10cf93f0
 
 
 
-// STUB: SHH 0x10cf9410 ?GetDebugStrings@TCamComAlignedMelee@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComAlignedMelee::GetDebugStrings(TArray<TColorString>& dStrings) // STUB: SHH 0x10cf9410 // 4-byte frame diff (0x35c vs 0x360, unused slot at ebp-0x218).
+{
+	dStrings.Add(TColorString(g_colorCyan, "    << ALIGNED MELEE >>"));
+	dStrings.Add(TColorString(g_colorWhite, *TString("      horz: %.3f vert: %.3f", m_horzOffsetDeg, m_vertOffsetDeg)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      near/far/cur dist: %.3f/%.3f/%.3f", m_nearDist, m_farDist, m_curDist)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      dist from Harry to enemy: <%.3f>", m_playerToEnemy.Length())));
+	dStrings.Add(TColorString(g_colorWhite, TString("      dist prcnt near/far: %.3f", m_curDistAlpha * 100.0f)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      -----------------------------------")));
+	dStrings.Add(TColorString(g_colorWhite, TString("      near offset: <%.3f %.3f %.3f>", m_relativeOffsetNear.x, m_relativeOffsetNear.y, m_relativeOffsetNear.z)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      far  offset: <%.3f %.3f %.3f>", m_relativeOffsetFar.x, m_relativeOffsetFar.y, m_relativeOffsetFar.z)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      blended offset: <%.3f/%.3f/%.3f>", m_thisRelativeOffset.x, m_thisRelativeOffset.y, m_thisRelativeOffset.z)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      -----------------------------------")));
+	dStrings.Add(TColorString(g_colorWhite, TString("      cur script offset: <%.3f/%.3f/%.3f>", m_thisScriptedOffset.x, m_thisScriptedOffset.y, m_thisScriptedOffset.z)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      scripted offset time: %.3f", m_scriptedOffsetCurTime)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      last scripted offset: <%.3f/%.3f/%.3f>", m_lastScriptedOffset.x, m_lastScriptedOffset.y, m_lastScriptedOffset.z)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      -----------------------------------")));
+	dStrings.Add(TColorString(g_colorWhite, TString("      near targ offset: <%.3f %.3f %.3f>", m_targetOffsetNear.x, m_targetOffsetNear.y, m_targetOffsetNear.z)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      far  targ offset: <%.3f %.3f %.3f>", m_targetOffsetFar.x, m_targetOffsetFar.y, m_targetOffsetFar.z)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      blended target offset: <%.3f/%.3f/%.3f>", m_thisTargetOffset.x, m_thisTargetOffset.y, m_thisTargetOffset.z)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      target locked: %c", m_lockedTargetID ? 'Y' : 'N')));
+}
 
 
 
@@ -264,12 +264,10 @@ void TCamComAlignedMelee::UnlockTarget() // FUNCTION: SHH 0x10cf93f0
 
 
 // FUNCTION: SHH 0x10cfb0d0 ??_GTCamComAlignedMelee@@UAEPAXI@Z // Body requires reconstruction. 
-#include "SHV_CamComInterpPosOverride.h"
-#include "StdRTTI.h"
 
 struct TRTTI;
 
 // FUNCTION: SHH 0x10cfb110 ??$rtti_cast@UTCamComInterpPosOverride@@@@YAPAUTCamComInterpPosOverride@@PAUTRTTI@@@Z
 template TCamComInterpPosOverride* rtti_cast<TCamComInterpPosOverride>(TRTTI*);
 
-// STUB: SHH 0x10cfa660 static ValidateName // Assertion file-path spelling differs from retail.
+// FUNCTION: SHH 0x10cfa660 static ValidateName
