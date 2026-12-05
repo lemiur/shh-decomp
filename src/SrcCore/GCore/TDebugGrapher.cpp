@@ -1,48 +1,47 @@
 #include "TDebugGrapher.h"
 #include "StdMathTrig.h"
+#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 
-
-
-TVector TDebugGraph_Locator_Relative::GetRelativeAxisVecN() // STUB: SHH 0x10872790 // Needs the character and camera basis selectors.
+TVector TDebugGraph_Locator_Relative::GetRelativeAxisVecN() // FUNCTION: SHH 0x10872790
 {
-	// Needs the character and camera basis selectors.
-	return TVector();
+	TMatrix4 parentMtx = m_parent.GetMatrix();
+	TVector axis(0.0f, 0.0f, 0.0f);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	switch (m_relativeDir)
+	{
+	case X_POS:
+		axis = parentMtx.rx;
+		break;
+	case X_NEG:
+		axis = -parentMtx.rx;
+		break;
+	case Y_POS:
+		axis = parentMtx.ry;
+		break;
+	case Y_NEG:
+		axis = -parentMtx.ry;
+		break;
+	case Z_POS:
+		axis = parentMtx.rz;
+		break;
+	case Z_NEG:
+		axis = -parentMtx.rz;
+		break;
+	}
+	axis.Normalize();
+	return axis;
 }
 
-void TDebugGraph_Locator_Relative::CalcRelativePos() // STUB: SHH 0x10872aa0 // Needs the graph locator or renderer geometry.
+void TDebugGraph_Locator_Relative::CalcRelativePos() // FUNCTION: SHH 0x10872aa0
 {
+	TMatrix4 parentMtx = m_parent.GetMatrix();
+	TVector dirVec = GetRelativeAxisVecN();
 
+	float dist = (float)(m_parent.GetWidth() * 0.5 + GetWidth() * 0.5);
+	dirVec *= dist;
 
-
-
-
-
-
-
+	m_mtx.Set(parentMtx.Get_Matrix3()->rx, parentMtx.Get_Matrix3()->ry, parentMtx.Get_Matrix3()->rz, parentMtx.rl + dirVec);
 }
 
 void TDebugGraph_Bar::RenderNormalizedValue(float value) // FUNCTION: SHH 0x10872bf0
@@ -52,10 +51,11 @@ void TDebugGraph_Bar::RenderNormalizedValue(float value) // FUNCTION: SHH 0x1087
 }
 
 
-void TDebugGraph_Bar::RenderValue(float value) // STUB: SHH 0x10872c70 // Needs the graph locator or renderer geometry.
+void TDebugGraph_Bar::RenderValue(float value) // FUNCTION: SHH 0x10872c70
 {
+	TMatrix4 mtx = m_location.GetMatrix();
+	TVector VisRepPosFrom = mtx.rl;
 
-
-
-
+	TVector VisRepPosTo = VisRepPosFrom + mtx.ry * value * m_scale;
+	TRnd3DPrim::Line(VisRepPosFrom, VisRepPosTo, 0.2f, m_color, false, -1);
 }

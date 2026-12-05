@@ -4,10 +4,10 @@
 #include "StdMathMatrix.h"
 #include "StdDynArray.hpp"
 #include "../GHavokPhysics/HavokMapper.h"
-
-
-
-
+#include "../../Slayer/Tools/HavokTools/HavokSerialization.h"
+#include "../GHavokPhysics/HavokRigidBodyApi.h"
+#include "../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
+#include "GObjects/IObject.h"
 
 
 
@@ -51,47 +51,51 @@ void THavokRagdollManager::Load(const physics::TMeshCollisionData* pCollisionFil
 	LoadRagdollMapping(pHkSkelChar);
 }
 
-bool THavokRagdollManager::LoadRagdoll(const physics::TMeshCollisionData* pCollisionFileData) // STUB: SHH 0x10894420 // Needs Havok ragdoll creation and ownership.
+bool THavokRagdollManager::LoadRagdoll(const physics::TMeshCollisionData* pCollisionFileData) // FUNCTION: SHH 0x10894420
 {
-	// Needs Havok ragdoll creation and ownership.
-	return false;
+
+
+	if (pCollisionFileData->m_ragdollInstance)
+	{
+		hkaRagdollInstance* pInst = pCollisionFileData->m_ragdollInstance->clone(0);
+		m_pRagdoll = new physics::TRagdoll(pInst);
+	}
 
 
 
-
-
-
-
-
+	return true;
 }
 
-bool THavokRagdollManager::LoadRagdollMapping(hkaSkeleton* pHkSkelChar) // STUB: SHH 0x108944d0 // Needs the Havok skeleton mapping resource.
+bool THavokRagdollManager::LoadRagdollMapping(hkaSkeleton* pHkSkelChar) // FUNCTION: SHH 0x108944d0
 {
-	// Needs the Havok skeleton mapping resource.
-	return false;
 
+	if (m_pRagdoll)
+	{
+		m_pMapping = new physics::TRagdollMapper(pHkSkelChar, const_cast<hkaSkeleton*>(m_pRagdoll->m_RagdollInstance->m_skeleton));
+	}
 
-
-
+	return true;
 }
 
-TVector THavokRagdollManager::GetRenderOffset() // STUB: SHH 0x10894570 // Needs the ragdoll root-pose extraction.
+TVector THavokRagdollManager::GetRenderOffset() // FUNCTION: SHH 0x10894570
 {
-	// Needs the ragdoll root-pose extraction.
-	return TVector();
+	if (m_pRagdoll && m_pMapping && m_pRagdoll->m_hvkSkel && m_pRagdoll->GetActive())
+	{
+
+		unsigned int ragBone = (unsigned int)-1;
+		for (unsigned int i = 1; ragBone == (unsigned int)-1 && i < (unsigned int)m_pRagdoll->m_hvkSkel->GetNumBones(); ++i)
+		{
+			ragBone = m_pMapping->MapSkelBoneToRagdollBone(i);
+		}
 
 
+		if (ragBone != (unsigned int)-1)
+		{
 
-
-
-
-
-
-
-
-
-
-
+			return m_pRagdoll->GetPositionOfRagdollBone(ragBone) - m_pRagdoll->GetOwner()->Mtx_GetWorld().rl;
+		}
+	}
+	return TVector::ZERO;
 }
 
 bool THavokRagdollManager::FreezeTranslationOfRagdollBone(const TIDString& boneName) // FUNCTION: SHH 0x108946b0
@@ -122,13 +126,13 @@ bool THavokRagdollManager::UnfreezeTranslationOfRagdollBone(const TIDString& bon
 }
 
 
-void THavokRagdollManager::GetRagdollBoneNames(TArray<TIDString>& ragdollBoneNames) // STUB: SHH 0x10894770 // Needs the Havok resource/mapping or bone-pose API.
+void THavokRagdollManager::GetRagdollBoneNames(TArray<TIDString>& ragdollBoneNames) // FUNCTION: SHH 0x10894770
 {
-
-
-
-
-
+	ragdollBoneNames.Clear();
+	for (int i = 0, numberOfBones = GetRagdoll()->GetNumRagdollBones(); i < numberOfBones; ++i)
+	{
+		ragdollBoneNames.Add(TIDString(GetRagdoll()->GetRagdollBoneName(i)));
+	}
 }
 
 bool THavokRagdollManager::NoRagdollOrAtRest() const // FUNCTION: SHH 0x10894820
@@ -137,4 +141,4 @@ bool THavokRagdollManager::NoRagdollOrAtRest() const // FUNCTION: SHH 0x10894820
 	return !HasRagdoll() && (!HasRagdoll() || !m_pRagdoll->GetActive());
 }
 
-// STUB: SHH 0x10894a00 (no PDB evidence: ??C?$TResource@UTHavokSkeletonData@HavokAnimationAPI@@@@QBEPBUTHavokSkeletonData@HavokAnimationAPI@@XZ) // Needs the Havok resource/mapping or bone-pose API.
+// FUNCTION: SHH 0x10894a00 ??C?$TResource@UTHavokSkeletonData@HavokAnimationAPI@@@@QBEPBUTHavokSkeletonData@HavokAnimationAPI@@XZ

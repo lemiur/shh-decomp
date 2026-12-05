@@ -283,6 +283,7 @@ public:
 	hkArray<void*> m_constraints; /* +0x014 */
 	hkArray<int> m_boneToRigidBodyMap; /* +0x020 */
 	const hkaSkeleton* m_skeleton; /* +0x02C */
+	virtual hkaRagdollInstance* clone(int mode = 0) const;
 
 	int getNumBones() const { return m_skeleton->m_numBones; }
 	const hkaSkeleton* getSkeleton() const { return m_skeleton; }

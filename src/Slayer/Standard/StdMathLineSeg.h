@@ -13,11 +13,16 @@ private:
 	float m_fDirSq;
 
 public:
-	TLineSegment() : m_vEnd(0.0f, 0.0f, 0.0f), m_vDir(0.0f, 0.0f, 0.0f) {}
+	TLineSegment() : m_vEnd(0.0f, 0.0f, 0.0f) { m_vDir.Zero(); } // FUNCTION: SHH 0x10882ed0
 	TLineSegment(const TVector& vEndpnt1, const TVector& vEndpnt2)
 		: m_vEnd(vEndpnt1), m_vDir(vEndpnt2 - vEndpnt1), m_fDirSq(m_vDir.LengthSquared()) {}
 	TLineSegment(const TLineSegment& other);
-	void SetWithEndPoints(TVector& vStart, TVector& vEnd);
+	void SetWithEndPoints(TVector& vStart, TVector& vEnd) // FUNCTION: SHH 0x10882f70
+	{
+		m_vEnd.Set(vStart);
+		m_vDir.Set(vEnd - vStart);
+		m_fDirSq = m_vDir ^ m_vDir;
+	}
 	void SetWithPointAndOffset(TVector&, TVector&);
 	const TVector& GetStart() { return m_vEnd; }
 	TVector GetEnd() { return m_vEnd + m_vDir; }
