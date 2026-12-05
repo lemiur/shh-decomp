@@ -153,7 +153,7 @@ struct TAIBrain
 	TAIGoalBase* Get_CurrentGoal() const { return m_pCurrentGoal; }
 	void Set_CurrentGoal(TAIGoalBase* pGoal) { m_pCurrentGoal = pGoal; }
 	float Get_LastPlanTime() const { return m_fLastPlanTime; }
-	void Set_LastPlanTime(float fTime) { m_fLastPlanTime = fTime; } void Set_DisallowBrawlOwnerUntil(float fTime) { m_fDisallowBrawlOwnerUntil = fTime; }
+	void Set_LastPlanTime(float fTime) { m_fLastPlanTime = fTime; } void Set_DisallowBrawlOwnerUntil(float fTime) { m_fDisallowBrawlOwnerUntil = fTime; } float Get_DisallowBrawlOwnerUntil() const { return m_fDisallowBrawlOwnerUntil; }
 	EAISeqStatus Get_SequenceStatus() const { return m_eSeqStatus; }
 	void Set_SequenceStatus(EAISeqStatus eSeqStatus) { m_eSeqStatus = eSeqStatus; }
 	const TVector& Get_DestPos() const { return m_vDest; }
@@ -361,7 +361,7 @@ public:
 	bool Get_InvalidateTarget() const { return m_bInvalidateTarget; }
 	bool Get_SelectTarget() const { return m_bSelectTarget; }
 	float Get_TargetChangeTime() const { return m_fTargetChangeTime; }
-	void Set_TargetChangeTime(float fTargetChangeTime) { m_fTargetChangeTime = fTargetChangeTime; }
+	void Set_TargetChangeTime(float fTargetChangeTime) { m_fTargetChangeTime = fTargetChangeTime; } float Get_TargetFirstThreatTime() const { return m_fTargetFirstThreatTime; } void Set_TargetFirstThreatTime(float fTime) { m_fTargetFirstThreatTime = fTime; }
 	void Set_ShotsFiredAtTarget(unsigned int nFired) { m_nShotsFiredAtTarget = nFired; }
 	void Set_MovementDir(const TVector& vDir) { m_vMoveDir = vDir; }
 	float Get_TargetVisibilityConfidence() const { return m_fTargetVisibilityConfidence; }

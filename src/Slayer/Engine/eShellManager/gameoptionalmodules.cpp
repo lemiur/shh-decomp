@@ -5,11 +5,11 @@
 #include "../../StdGlobal/EGInterface.h"
 #include "../../StdGlobal/StdGlobalParams.h"
 #include "../../StdGlobal/StdGlobalIDStringTable.h"
-
-
-
-
-
+#include "../../StdGlobal/StdGlobalResource.h"
+#include "../../StdGlobal/StdMapSequencer.h"
+#include "../../Standard/StdTextReader.h"
+#include "../../Standard/StdDynArray.hpp"
+#include "console/console.h"
 
 
 // GLOBAL: SHH 0x11df4fcc
@@ -30,58 +30,57 @@ static TRndWeatherManager* s_pWeatherManager;
 
 
 
-// STUB: SHH 0x10f6af70 // The map sequencer and shell interface call chain remain open. (void GAMEMODULES::GameInitMapSequence(float& elapse, unsigned int& flags))
+void GAMEMODULES::GameInitMapSequence(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f6af70
+{
+	TTextReaderParams textParams("", "'\"", " \t", "#");
+	textParams.bReturnSeparators = textParams.bReturnDelimiters = false;
 
+	TString strFile;
+	strFile.Set("%s\\MissionList", "GameInfo");
 
+	TResource<TTextReader> pTextReader;
+	IStandard->base.pIF->pRes->GetResource(pTextReader, *strFile, RESOURCETYPE_STANDARDTEXT);
+	IStandard->base.pIF->Res()->Lock(pTextReader.m_pResBase, &textParams);
 
+	TMapSequencer* pSeq = 0;
+	if (pTextReader.IsPtrValid())
+	{
+		pSeq = new TMapSequencer(&(*pTextReader));
+		IStandard->base.pIF->pMapSequencer = pSeq;
+		IStandard->base.pIF->Res()->Unlock(pTextReader.m_pResBase, false, false);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pSeq && IStandard->base.pIF->pStaticParams->strLevelName.Length())
+	{
+		TString mapName = IStandard->base.pIF->pStaticParams->strLevelName;
+		mapName.Path_GetName();
+		if (pSeq->SetCurrentMap(mapName, IStandard->base.pIF->pStaticParams->spawnIndex))
+		{
+			TArray<TString> dList;
+			pSeq->dEntry[pSeq->GetIndexOfCurrentMap()].mapParams.GetDelimited(dList, ' ', false);
+			if (dList.Length())
+			{
+				IStandard->base.pIF->Console()->ParseCommandLine(dList);
+			}
+		}
+	}
+	else if (pSeq)
+	{
+		for (int i = 0; i < pSeq->dEntry.Length(); i++)
+		{
+			if (pSeq->dEntry[i].shell)
+			{
+				TArray<TString> dList;
+				pSeq->dEntry[i].mapParams.GetDelimited(dList, ' ', false);
+				if (dList.Length())
+				{
+					IStandard->base.pIF->Console()->ParseCommandLine(dList);
+				}
+				break;
+			}
+		}
+	}
+}
 
 
 

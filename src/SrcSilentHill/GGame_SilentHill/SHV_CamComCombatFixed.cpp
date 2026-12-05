@@ -6,6 +6,22 @@
 #include <limits.h>
 // include: c:\slayer\PC
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
+#ifdef GetObject
+#undef GetObject
+#endif
+#include "GO.h"
+#include "ICharacter.h"
+#include "../../SrcCore/GCore/TGCoreInterface.h"
+#include "CameraTools.h"
+#include "StdMathTrig.h"
+#include "SHV_ICharacterSilentHill.h"
+#include "TMeshInfo.h"
+#include "TargetFinder.h"
+#include "GCharGrappling.h"
+#include "StdBitField.h"
+#include "CharScriptImplement.h"
+#include "StdColor.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 
 
 
@@ -28,28 +44,10 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d06490 ??0TCamComCombatFixed@@QAE@XZ // Not emitted by the reconstructed callers.
-
-
-
-
+TCamComCombatFixed::TCamComCombatFixed() // FUNCTION: SHH 0x10d06490
+	: m_InitialOffset(0.0f, 0.0f, 0.0f), m_InitialFocus(0.0f, 0.0f, 0.0f), m_CameraFocus(0.0f, 0.0f, 0.0f), m_CameraFocusSmoothing(0.0f, 0.0f, 0.0f), m_CameraPosition(0.0f, 0.0f, 0.0f), m_CameraPositionSmoothing(0.0f, 0.0f, 0.0f)
+{
+}
 
 
 
@@ -73,8 +71,28 @@ void TCamComCombatFixed::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x
 
 
 
-// STUB: SHH 0x10d06730 ?Init@TCamComCombatFixed@@UAEXPAUICameraControl@@@Z // Retail body needs reconstruction.
+void TCamComCombatFixed::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10d06730
+{
+	TCameraControlComponentBase::Init(pOwner);
 
+	for (int i = 0, Count = m_dTargetOffsets.Length(); i < Count; ++i)
+	{
+		TCombatTarget& Offset = m_dTargetOffsets[i];
+		for (int j = 0, CountJ = Offset.m_dTargetOffsets.Length(); j < CountJ; ++j)
+		{
+			TCombatTargetOffset& TargetOffset = Offset.m_dTargetOffsets[j];
+			for (int k = 0, CountK = m_dTargetSequenceCategory.Length(); k < CountK; ++k)
+			{
+				TCombatTargetSequenceCategory& TargetCategory = m_dTargetSequenceCategory[k];
+				if (TargetOffset.m_Name == TargetCategory.m_Name)
+				{
+					TargetOffset.m_pCategory = &TargetCategory;
+					break;
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -84,72 +102,44 @@ void TCamComCombatFixed::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x
 
 
 
+void TCamComCombatFixed::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10d06820
+{	float Elapsed = TGO::Time_GetModifiedElapsed();
 
 
+	IObject* pObject = TGO::GetPlayer();
+	ASSERT( pObject->IsTypeOf( GETID( ICharacter ) ) );
+	ICharacter* pPlayer = (ICharacter*)pObject;
+	const TMatrix4& PlayerMatrix = pPlayer->Mtx_GetWorld();
 
+	GetOffsets(m_InitialOffset, m_InitialFocus);
 
+	TVector CameraFocus = PlayerMatrix * m_InitialFocus;
+	TVector CameraPosition = PlayerMatrix * m_InitialOffset;
 
 
 
+	{
+		TVector CollisionFoc = PlayerMatrix * m_InitialFocus;
+		TVector CollisionPos = PlayerMatrix * m_InitialOffset;
 
+		if (TGO::TestCollision_LineTrace(m_CollisionInfo, CameraFocus, CameraPosition, 4.0f, 0x6001c, 0, 0))
+		{
+			m_CollisionInfo.t = MClamp(m_CollisionInfo.t, 0.01f, 1.0f);
+			CameraPosition = CameraFocus + (CameraPosition - CameraFocus) * m_CollisionInfo.t;
+			m_CameraPositionSmoothing.Zero();
+		}
+		else
+		{
+			m_CollisionInfo.Reset();
+		}
+	}
 
+	m_CameraFocus = Smooth(m_CameraFocus, CameraFocus, m_CameraFocusSmoothing, 0.1f, Elapsed);
+	m_CameraPosition = Smooth(m_CameraPosition, CameraPosition, m_CameraPositionSmoothing, 0.1f, Elapsed);
 
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d06820 ?ModifyCameraData@TCamComCombatFixed@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	modified.m_foc = m_CameraFocus;
+	modified.m_pos = m_CameraPosition;
+}
 
 
 
@@ -173,7 +163,6 @@ void TCamComCombatFixed::Reset(TCamData& camData, float resetTime) // FUNCTION: 
 
 
 
-// STUB: SHH 0x10d06d40 ?ResetVariables@TCamComCombatFixed@@IAEXXZ // Retail body needs reconstruction.
 
 
 
@@ -184,11 +173,34 @@ void TCamComCombatFixed::Reset(TCamData& camData, float resetTime) // FUNCTION: 
 
 
 
+void TCamComCombatFixed::ResetVariables() // FUNCTION: SHH 0x10d06d40
+{
+	m_CameraFocusSmoothing.Zero();
+	m_CameraPositionSmoothing.Zero();
 
+	IObject* pObject = TGO::GetPlayer();
+	ASSERT( pObject->IsTypeOf( GETID( ICharacter ) ) );
+	ICharacter* pPlayer = (ICharacter*)pObject;
+	const TMatrix4& PlayerMatrix = pPlayer->Mtx_GetWorld();
 
+	GetOffsets(m_InitialOffset, m_InitialFocus);
 
+	TVector CameraFocus = PlayerMatrix * m_InitialFocus;
+	TVector CameraPosition = PlayerMatrix * m_InitialOffset;
 
+	if (TGO::TestCollision_LineTrace(m_CollisionInfo, CameraFocus, CameraPosition, 4.0f, 0x6001c, 0, 0))
+	{
+		m_CollisionInfo.t = MClamp(m_CollisionInfo.t, 0.01f, 1.0f);
+		CameraPosition = CameraFocus + (CameraPosition - CameraFocus) * m_CollisionInfo.t;
+	}
+	else
+	{
+		m_CollisionInfo.Reset();
+	}
 
+	m_CameraFocus = CameraFocus;
+	m_CameraPosition = CameraPosition;
+}
 
 
 
@@ -208,137 +220,124 @@ void TCamComCombatFixed::Reset(TCamData& camData, float resetTime) // FUNCTION: 
 
 
 
+void TCamComCombatFixed::GetOffsets(TVector& Position, TVector& Focus) // FUNCTION: SHH 0x10d070c0
+{	Position.Set(75.0f, 55.0f, -60.0f);
+	Focus.Set(0.0f, 25.0f, 50.0f);
 
+	IObject* pObject = TGO::GetPlayer();
+	ASSERT( pObject->IsTypeOf( GETID( ICharacterSilentHill ) ) );
+	ICharacterSilentHill* pPlayer = (ICharacterSilentHill*)pObject;
 
+	if (pPlayer->pScriptData && pPlayer->pScriptData->m_pTargetFinder)
+	{
+		ICharacter* pTargetTemp = pPlayer->pScriptData->m_pTargetFinder->GetCharacterTarget();
+		if (!pTargetTemp && pPlayer->pScriptData->m_grappleManager && pPlayer->pScriptData->m_grappleManager->IsGrappling())
+		{
+			pTargetTemp = pPlayer->pScriptData->m_grappleManager->GetPartner(0);
+		}
+		if (!pTargetTemp)
+		{
+			pTargetTemp = rtti_cast<ICharacter>(TGO::GetObject(pPlayer->pScriptData->m_pTargetFinder->GetProspectId(0, 0), false));
+		}
 
 
+		if (pTargetTemp)
+		{
 
 
 
+			ASSERT( pTargetTemp->IsTypeOf( GETID( ICharacterSilentHill ) ) );
+			ICharacterSilentHill* pTarget = (ICharacterSilentHill*)pTargetTemp;
+			if (pTarget)
+			{
+				for (int i = 0, Count = m_dTargetOffsets.Length(); i < Count; ++i)
+				{
+					TCombatTarget& Offset = m_dTargetOffsets[i];
+					if (Offset.m_Name == TIDString(pTarget->pBaseInformation->m_ScriptName))
+					{
+						for (int j = 0, CountJ = Offset.m_dTargetOffsets.Length(); j < CountJ; ++j)
+						{
+							TCombatTargetOffset& TargetOffset = Offset.m_dTargetOffsets[j];
+							if (!TargetOffset.m_pCategory)
+								continue;
 
+							if (TargetOffset.m_pCategory->m_Category.IsZero() || pTarget->pState->IsCurCategory(TargetOffset.m_pCategory->m_Category))
+							{
+								Position = TargetOffset.m_PositionOffset;
+								Focus = TargetOffset.m_FocusOffset;
+								return;
+							}
+						}
+						break;
+					}
+				}
+			}
+		}
+	}
+}
 
 
 
-// STUB: SHH 0x10d070c0 ?GetOffsets@TCamComCombatFixed@@IAEXAAUTVector@@0@Z // Retail body needs reconstruction.
 
 
 
 
+void TCamComCombatFixed::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d07550
+{
 
 
 
+	dStrings.Add(TColorString(g_colorCyan, "    << COMBAT FIXED >>"));
 
+	IObject* pObject = TGO::GetPlayer();
+	ASSERT( pObject->IsTypeOf( GETID( ICharacterSilentHill ) ) );
+	ICharacterSilentHill* pPlayer = (ICharacterSilentHill*)pObject;
 
+	if (pPlayer->pScriptData && pPlayer->pScriptData->m_pTargetFinder)
+	{
+		ICharacter* pTargetTemp = pPlayer->pScriptData->m_pTargetFinder->GetCharacterTarget();
+		if (!pTargetTemp && pPlayer->pScriptData->m_grappleManager && pPlayer->pScriptData->m_grappleManager->IsGrappling())
+		{
+			pTargetTemp = pPlayer->pScriptData->m_grappleManager->GetPartner(0);
+		}
+		if (!pTargetTemp)
+		{
+			pTargetTemp = rtti_cast<ICharacter>(TGO::GetObject(pPlayer->pScriptData->m_pTargetFinder->GetProspectId(0, 0), false));
+		}
 
+		if (pTargetTemp)
+		{
 
 
 
 
+			ASSERT( pTargetTemp->IsTypeOf( GETID( ICharacterSilentHill ) ) );
+			ICharacterSilentHill* pTarget = (ICharacterSilentHill*)pTargetTemp;
+			if (pTarget)
+			{
+				dStrings.Add(TColorString(g_colorWhite, TString("      Target %s", pTarget->pBaseInformation->m_ScriptName)));
+			}
+		}
+		else
+		{
+			dStrings.Add(TColorString(g_colorWhite, "      No Target"));
+		}
+	}
 
+	if (m_CollisionInfo.detected)
+	{
+		dStrings.Add(TColorString(g_colorRed, TString("      Collision:  YES")));
+		dStrings.Add(TColorString(g_colorRed, TString("      Collision Normal: <%.3f %.3f %.3f>", m_CollisionInfo.normal.x, m_CollisionInfo.normal.y, m_CollisionInfo.normal.z)));
+		dStrings.Add(TColorString(g_colorRed, TString("      Collision Point: <%.3f %.3f %.3f>", m_CollisionInfo.contactPoint.x, m_CollisionInfo.contactPoint.y, m_CollisionInfo.contactPoint.z)));
+	}
+	else
+	{
+		dStrings.Add(TColorString(g_colorWhite, TString("      Collision:  NO")));
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d07550 ?GetDebugStrings@TCamComCombatFixed@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRnd3DPrim::Sphere(m_CameraFocus, 4.0f, TRGBA(1.0f, 0.9f, 0.9f, 0.9f), 12, 12, false, false, -1);
+	TRnd3DPrim::Sphere(m_CameraPosition, 4.0f, TRGBA(1.0f, 1.0f, 1.0f, 1.0f), 12, 12, false, false, -1);
+}
 
 
 
@@ -379,31 +378,30 @@ TCamComCombatFixed::TCombatTargetSequenceCategory::TCombatTargetSequenceCategory
 
 
 
-// STUB: SHH 0x10d07f60 ?XML_Serialize@TCombatTargetSequenceCategory@TCamComCombatFixed@@QAEXAAUTXMLPropertyFormatter@@@Z // Retail body needs reconstruction.
+void TCamComCombatFixed::TCombatTargetSequenceCategory::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d07f60
+{
+	f.XML_Attr("Name", m_Name);
+	f.XML_Attr("Categories", Categories);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (f.XML_IsReading() && StrLen(*Categories))
+	{
+		char buffer[256];
+		StrCpy(buffer, *Categories);
+		TOpCharArray::RemoveCharacter(buffer, ' ');
+		const char* pScan = buffer;
+		int nString = TOpCharArray::GetDelimited_Count(pScan, ",");
+		for (int i = 0; i < nString; ++i)
+		{
+			char myString[256];
+			TOpCharArray::GetDelimited_Value(myString, pScan, ",", 256);
+			unsigned int value = TGCoreInterface::GetGCoreInterface()->SequenceCategoryToBit(myString);
+			if (value)
+			{
+				m_Category.Set(value);
+			}
+		}
+	}
+}
 
 
 
@@ -456,12 +454,11 @@ TCamComCombatFixed::TCombatTarget::TCombatTarget() // FUNCTION: SHH 0x10d08200
 
 
 
-// STUB: SHH 0x10d08250 ?XML_Serialize@TCombatTarget@TCamComCombatFixed@@QAEXAAUTXMLPropertyFormatter@@@Z // Retail body needs reconstruction.
-
-
-
-
-
+void TCamComCombatFixed::TCombatTarget::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d08250
+{
+	f.XML_Attr("Name", m_Name);
+	f.XML_ElementList("CombatTargetOffset", m_dTargetOffsets, INT_MAX);
+}
 
 
 // FUNCTION: SHH 0x10d08cd0 ??_GTCamComCombatFixed@@UAEPAXI@Z // Body requires reconstruction. 

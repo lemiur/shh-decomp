@@ -23,7 +23,7 @@ static int L_StringSort(const TString* p1, const TString* p2) // FUNCTION: SHH 0
 	return StrICmp(**p1, **p2);
 }
 
-bool TConsoleCommandHelp::Execute(const TArray<TString>& dArgs) // STUB: SHH 0x10f5fbb0 // The original loop count staging and exception state for the command list remain open.
+bool TConsoleCommandHelp::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10f5fbb0
 {
 	g_lpConsole->printf("");
 	g_lpConsole->printf("Available commands:");
@@ -33,10 +33,10 @@ bool TConsoleCommandHelp::Execute(const TArray<TString>& dArgs) // STUB: SHH 0x1
 	dCommands.Reserve(g_lpConsole->Commands().Count());
 	g_lpConsole->Commands().GetCommandStrings(dCommands);
 	dCommands.Sort(L_StringSort);
-	for (int i = 0; i < dCommands.Length(); i++)
+	for (int i = 0, len = dCommands.Length(); i < len; i++)
 	{
-		Log(dCommands.At(i));
-		g_lpConsole->printf(*dCommands.At(i));
+		Log(dCommands[i]);
+		g_lpConsole->printf(*dCommands[i]);
 	}
 	g_lpConsole->printf("");
 	return true;

@@ -96,6 +96,12 @@ bool IInstance::IsDefaultTemplateProperty(const TProperty* prop) // FUNCTION: SH
 	return false;
 }
 
+#include "GO.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "TXMLPropertyFormatter.hpp"
+#include "XMLDataLoader.hpp"
 
 
 
@@ -108,12 +114,60 @@ bool IInstance::IsDefaultTemplateProperty(const TProperty* prop) // FUNCTION: SH
 
 
 
+void IInstance::Prop_Serialize() // FUNCTION: SHH 0x10334c40
+{
+	GetClassScriptDef()->Prop_AddInt("ID", id, 0x18, -1, 2000000000);
+	GetClassScriptDef()->Prop_AddIDStr("Name", m_instanceName, 8);
 
+	const char* scriptName = GetScriptName();
+	InstanceTemplates::TXMLPropertyTemplateContainer& container = GetScriptDef()->GetPropertyTemplateContainer();
+	container.m_instance = this;
 
+	TString templateFilename;
+	templateFilename.Set("gameinfo\\templates\\%sProperties.xml", scriptName);
+	TFileName xmlFile(templateFilename, LOWERCASE);
 
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(xmlFile, RESOURCETYPE_BINARY_XML))
+	{
+		IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_BINARY_XML, 0);
+		if (TXMLDataLoader::XML_Deserialize(*TString("%sTemplates", scriptName), container, xmlFile, true))
+		{
+			container.XML_PostSerialize();
+			Log(TString("Loaded XML Templates for %s", scriptName));
+		}
+	}
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(xmlFile, RESOURCETYPE_XML))
+	{
+		IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_XML, 0);
+		if (TXMLDataLoader::XML_Deserialize(*TString("%sTemplates", scriptName), container, xmlFile, true))
+		{
+			container.XML_PostSerialize();
+			Log(TString("Loaded XML Templates for %s", scriptName));
+		}
+	}
 
+	static TArray<TIDString> templateNames;
+	static TIDString none_id = TIDStringLiteral(g_szDefaultTemplateName);
+	templateNames.Clear();
+	templateNames.Add(none_id);
 
+	static TArray<TScriptDef*> scriptDefs;
+	scriptDefs.Clear();
+	for (TScriptDef* pDef = GetScriptDef(); pDef; pDef = pDef->m_pScriptDefParent)
+	{
+		scriptDefs.Add(pDef);
+	}
+	for (int i = scriptDefs.Length() - 1; i >= 0; --i)
+	{
+		const InstanceTemplates::TXMLPropertyTemplateContainer& c = scriptDefs[i]->GetPropertyTemplateContainer();
+		for (int j = 0; j < c.m_templates.Length(); ++j)
+		{
+			templateNames.Add(c.m_templates.At(j).GetName());
+		}
+	}
 
+	GetClassScriptDef()->Prop_AddDrpIDStr("Template", m_templateName, 0x40, templateNames)->nSlayEdPropType = 2;
+}
 
 
 
@@ -123,90 +177,36 @@ bool IInstance::IsDefaultTemplateProperty(const TProperty* prop) // FUNCTION: SH
 
 
 
+void IInstance::AssignTemplateProperties() // FUNCTION: SHH 0x10335230
+{
+	static TIDString none_id = TIDStringLiteral(g_szDefaultTemplateName);
+	if (m_templateName == none_id)
+	{
+		IInstance* pDefault = GetScriptDef()->GetDefaultInstance();
+		for (TScriptDef* pDef = GetScriptDef(); pDef; pDef = pDef->m_pScriptDefParent)
+		{
+			pDef->GetPropertyTemplateContainer().SetDefaults(this, pDefault);
+		}
+	}
+	if (const InstanceTemplates::TXMLPropertyTemplate* pTemplate = FindPropertyTemplate(m_templateName))
+	{
+		pTemplate->SetData(Prop_GetPropertyDataPtr());
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+const InstanceTemplates::TXMLPropertyTemplate* IInstance::FindPropertyTemplate(const TIDString& name) // FUNCTION: SHH 0x103353c0
+{
+	static TIDString none_id = TIDStringLiteral(g_szDefaultTemplateName);
+	if (name == none_id)
+		return 0;
+	for (TScriptDef* pDef = GetScriptDef(); pDef; pDef = pDef->m_pScriptDefParent)
+	{
+		const InstanceTemplates::TXMLPropertyTemplate* pTemplate = pDef->GetPropertyTemplateContainer().FindTemplate(name);
+		if (pTemplate)
+			return pTemplate;
+	}
+	return 0;
+}
 
 
 
@@ -360,6 +360,180 @@ void IInstance::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTI
 {
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TArchive& operator<<(TArchive& aArchive, IInstance*& pInstance) // FUNCTION: SHH 0x10335b70
+{	CRASH_TRACE();
+	TString strName;
+	TString strOrig;
+
+	IInstance::SetSceneArchiveVersion(aArchive.version);
+	if (aArchive.IsReading())
+	{
+		aArchive << strName;
+		if (TGO::MPDedicatedClient())
+		{
+			TScriptDef* pDef = TInstanceManager::FindScriptDef(*strName);
+			if (pDef && pDef->IsDynamicMultiplayerInstance())
+				pInstance = 0;
+			else
+				pInstance = TInstanceManager::CreateInstance(*strName);
+		}
+		else
+		{
+			pInstance = TInstanceManager::CreateInstance(*strName);
+		}
+		if (!pInstance)
+		{
+			Warning(WARNING_LevelDesign, TString("Instance type '%s' could not be created. It may be removed from the code base. Tell DaveB or Nathan.", *strName));
+		}
+	}
+	else
+	{
+		TString temp(pInstance->GetScriptName());
+		aArchive << temp;
+	}
+
+	if (aArchive.version > 0x20010)
+		aArchive.SizePush();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	if (pInstance)
+	{	CRASH_TRACE(); CRASH_TRACE_LABEL(pInstance->GetTypeName());
+		pInstance->Serialize(aArchive);
+		if (aArchive.IsReading() && pInstance && !strOrig.IsEmpty())
+		{
+			if (TInstanceManager::BuildName(*strOrig, pInstance->GetID()) == pInstance->m_instanceName)
+			{
+				pInstance->ResetNameToDefault();
+			}
+			Log(TString("ID[%d]: Class %s has been changed to %s", pInstance->GetID(), *strOrig, *strName));
+		}
+	}
+
+	if (aArchive.version > 0x20010)
+		aArchive.SizePop();
+
+	return aArchive;
+}
+
 // FUNCTION: SHH 0x10336770 ?GetTypeInfo@TDataInterface@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x103367a0 ?GetParentTypeInfo@TDataInterface@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x103367d0 ?GetTypeName@TDataInterface@@UAEPBDXZ
@@ -401,11 +575,9 @@ template void TArray<InstanceTemplates::TXMLPropertyTemplate>::Add(TArray<Instan
 template TArray<InstanceTemplates::TXMLPropertyTemplate>& TArray<InstanceTemplates::TXMLPropertyTemplate>::operator=(TArray<InstanceTemplates::TXMLPropertyTemplate> const&);
 
 // FUNCTION: SHH 0x10339320 ??_G?$TScriptDefTemplate@UIInstance@@@@UAEPAXI@Z
-#include "TXMLPropertyFormatter.hpp"
 // FUNCTION: SHH 0x10338c90 ??$Serialize@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLPropertyTemplateContainer@InstanceTemplates@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<InstanceTemplates::TXMLPropertyTemplateContainer>(TXMLPropertyFormatter&, char const*, InstanceTemplates::TXMLPropertyTemplateContainer&, TArchive&);
 // FUNCTION: SHH 0x10337910 ??$Res_DeserializeBinary@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-#include "XMLDataLoader.hpp"
 template void* TXMLDataLoader::Res_DeserializeBinary<InstanceTemplates::TXMLPropertyTemplateContainer>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x10337e50 ??$Res_DeserializeText@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeText<InstanceTemplates::TXMLPropertyTemplateContainer>(TArchive&, int, TFileName const&, void*);

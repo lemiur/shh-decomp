@@ -8,13 +8,35 @@
 #include <float.h>
 #include "GObjects/GO.h"
 #include <stdio.h>
-
+#include "../../Slayer/Standard/StdMathTrig.h"
 
 
 
 
 // GLOBAL: SHH 0x11a910c8
 TGameNetDebugServer* TGameNetDebugServer::s_pInstance;
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/Engine/eGraphics/Scene/rndWorld.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndSector.h"
+#include "GObjects/IParticleSynthEffect.h"
+#include "GObjects/IFXGroup.h"
+#include "IInstancePtr.hpp"
+#include "IObject.h"
+#include "StdDynArray.hpp"
+#include "IMesh.h"
+#include "StdRTTI.h"
+#undef FindResource
+#define STREAM_BUFFER_SIZE 4096
+#define DATA_BUFFER_SIZE 16384
+#include "GObjects/ICharacter.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
+#include "../../Slayer/StdGlobal/StdGlobalStream.h"
+#include "../GMesh/GMMesh.h"
+#include "../GMesh/GMAnimMeshAHO.h"
+#undef FindResource
 
 
 
@@ -50,46 +72,25 @@ TGameNetDebugServer* TGameNetDebugServer::s_pInstance;
 
 
 
+TGameNetDebugAttachedClient::TGameNetDebugAttachedClient(int nClientID, TGameNetDebugServer* pServer, net_tools::TSocket* pSocket) // FUNCTION: SHH 0x10205fe0
+: m_nAddr(0), m_pServer(pServer), m_pSocket(pSocket), m_nBufferPos(0), m_pBinaryStreamListener(NULL), m_pBinarySocket(NULL), m_pBinaryStream(NULL), m_nClientID(nClientID)
+{
+	m_pStream = new net_tools::TNetStream(pSocket, net_tools::MODE_Read);
+	MemSet(m_aInputBuffer, 0, sizeof(m_aInputBuffer));
 
+	if (pSocket)
+		m_nAddr = pSocket->GetRemoteEndPoint().GetAddr().GetAddr();
 
+	int nBinaryPort = nClientID + 35011;
+	m_pBinaryStreamListener = new net_tools::TTCPListener(nBinaryPort);
+	if (!m_pBinaryStreamListener->IsActive())
+	{
+		delete m_pBinaryStreamListener;
+		m_pBinaryStreamListener = NULL;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	SendCommand(TString("clientbinaryport %d", nBinaryPort).GetBufPtr());
+}
 
 
 
@@ -169,31 +170,31 @@ const net_tools::TIPEndPoint* TGameNetDebugAttachedClient::GetRemoteEndpoint() /
 
 
 
+void TGameNetDebugAttachedClient::Update() // FUNCTION: SHH 0x102063c0
+{
+	if (m_pBinarySocket)
+	{
+		if (!m_pBinarySocket->IsValid())
+		{
+			delete m_pBinaryStream;
+			net_tools::socket::Close(m_pBinarySocket);
+			m_pBinarySocket = NULL;
+			m_pBinaryStream = NULL;
+		}
+	}
+	else if (m_pBinaryStreamListener && m_pBinaryStreamListener->IsPending())
+	{
+		FlushBinaryBuffer();
+		m_pBinarySocket = m_pBinaryStreamListener->AcceptSocket();
+		m_pBinaryStream = new net_tools::TNetStream(m_pBinarySocket, net_tools::MODE_Read);
+		return;
+	}
 
+	if (m_pBinarySocket)
+		CheckForIncomingData_Binary();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	CheckForIncomingData_Text();
+}
 
 
 
@@ -257,9 +258,22 @@ void TGameNetDebugAttachedClient::FlushBinaryBuffer() // FUNCTION: SHH 0x1020668
 
 
 
+void TGameNetDebugAttachedClient::CheckForIncomingData_Binary() // FUNCTION: SHH 0x102066b0
+{
+	while (m_pBinarySocket->IsValid() && m_pBinaryStream->IsDataAvailable())
+	{
+		int nSize = m_pBinaryStream->GetAvailableSize();
+		if (nSize == 0)
+			break;
 
 
+		ASSERTMSG(m_nDataBufferPos + nSize < DATA_BUFFER_SIZE, TErrorString("Data overflow! (%d bytes so far, %d incoming)", m_nDataBufferPos, nSize));
+		char* pDst = &m_aDataBuffer[m_nDataBufferPos];
+		int nBytesRead = m_pBinaryStream->Read(pDst, nSize);
 
+		m_nDataBufferPos += nBytesRead;
+	}
+}
 
 
 
@@ -270,66 +284,51 @@ void TGameNetDebugAttachedClient::FlushBinaryBuffer() // FUNCTION: SHH 0x1020668
 
 
 
+void TGameNetDebugAttachedClient::CheckForIncomingData_Text() // FUNCTION: SHH 0x10206800
+{
+	while (m_pStream->IsDataAvailable())
+	{
 
 
 
+		int nSize = m_pStream->GetAvailableSize();
+		if (nSize == 0)
+			break;
 
+		nSize = MClamp(nSize, 0, STREAM_BUFFER_SIZE);
 
+		char buf[4096];
+		int nBytesRead = m_pStream->Read(buf, nSize);
+		for (int i = 0; i < nBytesRead; ++i)
+		{
+			char c = buf[i];
+			if (c == '\n' || c == '\0')
+			{
+				if (m_nBufferPos > 0)
+				{
+					m_aInputBuffer[m_nBufferPos] = '\0';
+					const char* pCmd = m_aInputBuffer;
+					m_dQueuedCommands.PushBack(pCmd);
+					FlushTextBuffer();
+				}
+			}
+			else if (c == '\r')
+			{
+			}
+			else
+			{
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				m_aInputBuffer[m_nBufferPos] = c;
+				m_nBufferPos++;
+				ASSERT(m_nBufferPos < STREAM_BUFFER_SIZE - 1);
+			}
+		}
+	}
+}
 
 
 
@@ -583,29 +582,30 @@ void TGameNetDebugServer::KillClient(TGameNetDebugAttachedClient* pClient) // FU
 
 
 
+void TGameNetDebugServer::ProcessClientCommands(TGameNetDebugAttachedClient* pClient) // FUNCTION: SHH 0x10207070
+{
+	TSList<TString>& dCmds = pClient->GetQueuedCommands();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TNodeS_<TString>* pNode = dCmds.GetHead();
+	while (pNode)
+	{
+		TString cmd(pNode->item);
+		TNodeS_<TString>* pNextNode = pNode->pNext;
+		dCmds.Remove(TSList<TString>::iterator(pNode));
+		if (IsKillCommand(cmd))
+		{
+			KillClient(pClient);
+			return;
+		}
+		if (!ProcessInternalCommand(pClient, cmd))
+		{
+			if (IStandard->base.pIF->lpConsole)
+				IStandard->base.pIF->lpConsole->ExecLine(*cmd, true);
+		}
+		pNode = pNextNode;
+	}
+	dCmds.Clear();
+}
 
 
 
@@ -974,18 +974,17 @@ bool TGameNetDebugServer::IsKillCommand(TString& cmd) const // FUNCTION: SHH 0x1
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+void TGameNetDebugServer::UnpackMatrix(const TString& s1, const TString& s2, const TString& s3, const TString& s4, const TString& s5, const TString& s6, TMatrix4& m) // FUNCTION: SHH 0x10208360
+{
+	TMatrix4 mTemp(true);
+	TVector vAxis(AToF(*s1), AToF(*s2), AToF(*s3));
+	float fAngle = vAxis.Length();
+	vAxis.Normalize();
+	TRotation rot(TVector(vAxis.x, vAxis.y, vAxis.z), fAngle);
+	*m.Get_Matrix3() = rot.ToMatrix();
+	TVector vPos(AToF(*s4), AToF(*s5), AToF(*s6));
+	m.rl = vPos;
+}
 
 
 
@@ -1077,78 +1076,79 @@ bool TGameNetDebugServer::AssetRequiresPreparation(const TString& assetName) // 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGameNetDebugServer::PrepareForAssetReload(const TString& assetName) // FUNCTION: SHH 0x10208610
+{
+	TResource_Base* pRes = GetAssetResource(assetName);
+	if (!pRes)
+		return;
+
+	if (pRes->GetType() == RESOURCETYPE_MODEL)
+	{
+		TRndModel* pModel = (TRndModel*)pRes->m_pData;
+		if (pModel)
+		{
+			TRndWorld* pWorld = TRndWorld::GetWorld().GetPtr();
+			if (pWorld && pWorld->GetNumOfSectors())
+			{
+				for (unsigned int i = 0; i < pWorld->GetNumOfSectors(); ++i)
+				{
+					TRndSector* pSector = pWorld->GetSector(i, false).GetPtr();
+					if (pSector && pSector->GetModelCount())
+					{
+						for (unsigned int j = 0; j < pSector->GetModelCount(); ++j)
+						{
+							TRndModel* pSectorModel = pSector->GetModel(j).GetPtr();
+							if (pSectorModel && pSectorModel == pModel)
+							{
+								pSector->SetEnabled(false);
+								m_pReloadingSector = pSector;
+								m_nWaitFrames = 5;
+								return;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+void TGameNetDebugServer::HandleResourceLoadComplete(TResource_Base* pRes) // FUNCTION: SHH 0x10208820
+{
+	if (!pRes)
+		return;
+
+	if (pRes->GetType() == RESOURCETYPE_MODEL)
+	{
+		TRndModel* pModel = (TRndModel*)pRes->m_pData;
+		if (pRes)
+		{
+			TRndSector* pSector = m_pReloadingSector;
+			if (pSector && pSector->GetModelCount())
+			{
+				for (unsigned int i = 0; i < pSector->GetModelCount(); ++i)
+				{
+					TResource_Base* pModelRes = pSector->GetModel(i).m_pResBase;
+					if (pModelRes == pRes)
+					{
+						pSector->SetEnabled(true);
+						m_pReloadingSector = NULL;
+						return;
+					}
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -1209,11 +1209,216 @@ int TGameNetDebugServer::GetAssetType(const TString& assetName) // FUNCTION: SHH
 	return type;
 }
 
-#include "IInstancePtr.hpp"
-#include "IObject.h"
-#include "StdDynArray.hpp"
-#include "IMesh.h"
-#include "StdRTTI.h"
+
+
+
+
+
+
+
+
+
+// STUB: SHH 0x10209db0 ?Allocate@?$TResource@UTRndModel@@@@QAE_NW4RESOURCETYPE@@@Z // 384/384 (100%): __FILE__ in rndModel.h needs c:\slayer\pc\slayer\engine\egraphics\geometry in target.tsv include_dirs
+// FUNCTION: SHH 0x10209f90 ??0TResource_Base@@QAE@XZ
+void TGameNetDebugServer::ReloadAsset(const TString& assetName) // STUB: SHH 0x10208aa0 // 1248/1248 bytes (98.0%); only local-variable stack slot order differs.
+{
+	TString sResName(assetName);
+	TString sExt(sResName);
+	sExt.Path_GetExt();
+	sResName.Path_StripExt();
+
+	bool bLoaded = false; // RULE-EXCEPTION: R36, retail initializes an unused local bool at [ebp-0x19]
+	int eResType = GetAssetType(assetName);
+	if (eResType != -1)
+	{
+		int nStreamGroup = IStandard->base.pIF->pStreamMgr->GetNumStreamGroups();
+		while (nStreamGroup > -1)
+		{
+			nStreamGroup--;
+			IStandard->base.pIF->pRes->BeginStreamGroup(nStreamGroup);
+			TResource_Base* pRes = GetAssetResource(assetName);
+			if (pRes && (pRes->m_streamGroup == -1 || pRes->m_pData != NULL))
+			{
+				switch (eResType)
+				{
+				case RESOURCETYPE_MATERIAL:
+				case RESOURCETYPE_TEXTURE:
+					ReloadResource(pRes, sResName);
+					TRndProjectorLight::ResetProjectors();
+					break;
+				case RESOURCETYPE_PARTICLE_TEMPLATE:
+				case RESOURCETYPE_PARTICLE_GROUP:
+					ReloadParticleOwners(pRes, sResName);
+					break;
+				case RESOURCETYPE_MODEL:
+					{
+						static TArray<IObject*> dAllObjects;
+						dAllObjects.Clear();
+						TGO::List_GetAllObjects(dAllObjects);
+						bool bAssetReloaded = false;
+						bool bFoundOwner = false;
+						for (unsigned int i = 0; i < (unsigned int)dAllObjects.Length(); ++i)
+						{
+							IObject* pObj = dAllObjects.At(i);
+							if (pObj)
+							{
+								ICharacter* pChar = rtti_cast<ICharacter>(pObj);
+								IMesh* meshObj = NULL;
+								if (!pChar)
+								{
+									meshObj = rtti_cast<IMesh>(pObj);
+									if (!meshObj)
+										continue;
+								}
+								TResource<TRndModel> pTemplate;
+								TFileName fileName;
+								TGMMeshSpec& spec = pChar ? pChar->m_meshSpec : meshObj->mesh;
+								TResource<TRndModel>& destModel = pChar ? pChar->m_pMesh->m_pModel : meshObj->m_pMesh->m_pModel;
+								void (*streamingActivate)(TResource_Base*, void*, void*) = pChar ? ICharacter::StreamingCallbackActivate : IMesh::StreamingCallbackActivate;
+								void (*fnDeactivate)(TResource_Base*, void*, void*) = pChar ? ICharacter::StreamingCallbackDeactivate : IMesh::StreamingCallbackDeactivate;
+								spec.GetResourceLockName(fileName);
+								IStandard->base.pIF->pRes->GetResource(pTemplate, fileName.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL);
+								if (pTemplate.m_pResBase == pRes)
+								{
+									bFoundOwner = true;
+									fnDeactivate(pRes, pObj, NULL);
+									if (!bAssetReloaded)
+									{
+										ReloadResource(pRes, sResName);
+										bAssetReloaded = true;
+									}
+									TResource<TRndModel> pNewModel;
+									pNewModel.Allocate(RESOURCETYPE_MODEL);
+									pNewModel->CreateFromTemplate(pTemplate, (char*)fileName.GetFile(REMOVE_EXT));
+									destModel = pNewModel;
+									streamingActivate(pRes, pObj, NULL);
+								}
+							}
+						}
+						if (!bFoundOwner && !bAssetReloaded)
+						{
+							ReloadResource(pRes, sResName);
+							HandleResourceLoadComplete(pRes);
+						}
+					}
+					break;
+				}
+			}
+			IStandard->base.pIF->pRes->EndStreamGroup();
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGameNetDebugServer::ReloadResource(TResource_Base* pRes, const TString& sResName) // FUNCTION: SHH 0x10208f80
+{
+	int type = pRes->GetType();
+	unsigned int nLocks = pRes->m_lockCount;
+	IStandard->base.pIF->pRes->Unlock(pRes, true, true);
+	bool bOldEmulate = IStandard->base.pIF->pStaticParams->emulateStreaming;
+	IStandard->base.pIF->pStaticParams->emulateStreaming = true;
+	while (pRes->m_lockCount < nLocks)
+	{
+		IStandard->base.pIF->pRes->Lock(pRes, NULL);
+	}
+	IStandard->base.pIF->pStaticParams->emulateStreaming = bOldEmulate;
+	if (pRes->m_streamGroup != -1)
+	{
+		pRes->m_pStreamedData = pRes->m_pData;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+void TGameNetDebugServer::ReloadParticleOwners(TResource_Base* pResBase, const TString& sResName) // FUNCTION: SHH 0x10209040
+{
+	static TArray<IInstancePtr<IObject> > dParticleOwners;
+	dParticleOwners.Clear();
+	TProximity prox;
+	TGO::List_GetNearObject(dParticleOwners, prox, IParticleSynthEffect::GetClassScriptDef(), true, -1, true);
+	ReloadResource(pResBase, sResName);
+	for (unsigned int i = 0; i < (unsigned int)dParticleOwners.Length(); ++i)
+	{
+		IObject* pObj = dParticleOwners.At(i);
+		if (pObj)
+			((IFXGroup*)pObj)->OnResourceReloaded();
+	}
+}
+
+
+
+
 
 // FUNCTION: SHH 0x1020a190 ?Remove@?$TSList@UTString@@@@QAE?AUiterator@1@U21@@Z
 template TSList<TString>::iterator TSList<TString>::Remove(TSList<TString>::iterator);

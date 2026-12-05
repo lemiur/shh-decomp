@@ -16,14 +16,14 @@ private:
 	unsigned short m_aBehavior;
 public:
 	TFXModBehavior() { m_aBehavior = 0; }
-	unsigned short SetTime(int nMilliseconds);
+	unsigned short SetTime(int nMilliseconds) { m_aBehavior = static_cast<unsigned short>(nMilliseconds & 0x1FFF); return m_aBehavior; }
 	unsigned short SetTime(float);
-	unsigned short GetTimeMS() const;
+	unsigned short GetTimeMS() const { return m_aBehavior & 0x1FFF; }
 	float GetTimeFloat() const;
 	void Enable(unsigned short);
-	unsigned short GetEnabled() const;
+	unsigned short GetEnabled() const { return m_aBehavior & 0xE000; }
 	unsigned short& GetBehavior() { return m_aBehavior; }
-	void FixLeftover();
+	void FixLeftover() { if (m_aBehavior == 0xFFFF) m_aBehavior = 0; }
 };
 
 struct TFXModMapper : public TRefLinkBase
@@ -39,9 +39,9 @@ public:
 
 	virtual void Serialize(TArchive& aArchive);
 	static void SetModAge(float fAge);
-	static float GetModAge();
+	static float GetModAge() { return sm_fAge; }
 	static void SetModNormalizedAge(float fNormalizedAge);
-	static float GetModNormalizedAge();
+	static float GetModNormalizedAge() { return sm_fNormalizedAge; }
 
 };
 

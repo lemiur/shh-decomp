@@ -15,7 +15,7 @@ struct TRndCameraBase;
 struct TRndClothMeshInterface;
 struct TRndMesh {
 	// vfptr /* +0x000 */, 1-slot vtable
-	friend struct TRndModel;
+	friend struct TRndModel; friend struct TRndGeometry;
 	friend struct TRndProcGeometryAgent;
 	friend struct TRndMeshRef;
 protected:
@@ -162,7 +162,7 @@ struct TRndMeshStatic : public TRndMesh, public TRndStaticRenderable
 private:
 	TRndSector* m_pRootSector;
 	TRndConvexHull m_sunSweep;
-	friend struct TRndModel;
+	friend struct TRndModel; friend struct TRndGeometry;
 	friend struct TRndProcGeometryAgent;
 
 public:
@@ -207,7 +207,7 @@ struct TRndMeshDynamic : public TRndMesh, public TRndDynamicRenderable
 struct TRndGeometryRef;
 struct TRndMeshRef : public TRndDynamicRenderable
 {
-	friend struct TRndModel;
+	friend struct TRndModel; friend struct TRndGeometry;
 private:
 	const TRndMesh* m_pTemplate;
 	TRndGeometryRef* m_pGeometries;

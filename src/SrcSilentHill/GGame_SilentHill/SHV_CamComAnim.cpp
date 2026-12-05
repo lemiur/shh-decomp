@@ -11,13 +11,15 @@
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
+#include "ICameraControl.h"
+#include "CameraTools.h"
+#include "TInstRenderData.h"
+#include "XMLDataLoader.hpp"
+#include "StdMathQuat.h"
+#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
 
-
-
-
-
-
-// Register the camera animation trigger with the instance manager.
+TArray<TString> TCamComAnim::TCameraAnim::s_dAnimationNames;// Register the camera animation trigger with the instance manager.
 INSTANCE_IMPLEMENT(ITriggerCamComAnim, IEntity) // FUNCTION: SHH 0x10cfbb30 // FUNCTION: SHH 0x10cfbb40 // FUNCTION: SHH 0x10cfbb50 // FUNCTION: SHH 0x10cfbb60 // FUNCTION: SHH 0x10cfbb70
 
 
@@ -83,10 +85,10 @@ void TCamComAnim::Init(ICameraControl* pOwner) // STUB: SHH 0x10cfbd40 // File-n
 		TCameraAnim& CamAnim = m_dAnimations.At(i);
 
 
-		if (IStandard->base.pIF->Res()->QueryResourceExists(TFileName(CamAnim.m_AnimationName, LOWERCASE), RESOURCETYPE_SKELETON_ANIM))
+		if (IStandard->base.pIF->Res()->QueryResourceExists(CamAnim.m_AnimationName, RESOURCETYPE_SKELETON_ANIM))
 		{
 			TResource<HavokAnimationAPI::THavokAnimData> animHandle;
-			animHandle = IStandard->base.pIF->Res()->GetResource(TFileName(CamAnim.m_AnimationName, LOWERCASE), RESOURCETYPE_SKELETON_ANIM);
+			animHandle = IStandard->base.pIF->Res()->GetResource(CamAnim.m_AnimationName, RESOURCETYPE_SKELETON_ANIM);
 
 			IStandard->base.pIF->Res()->Lock(animHandle.GetResourceBase(), 0);
 
@@ -117,78 +119,77 @@ void TCamComAnim::PreCache(ICameraControl* pOwner) // STUB: SHH 0x10cfc0c0 // Th
 		TCameraAnim& CamAnim = m_dAnimations.At(i);
 
 
-		if (IStandard->base.pIF->Res()->QueryResourceExists(TFileName(CamAnim.m_AnimationName, LOWERCASE), RESOURCETYPE_SKELETON_ANIM))
+		if (IStandard->base.pIF->Res()->QueryResourceExists(CamAnim.m_AnimationName, RESOURCETYPE_SKELETON_ANIM))
 		{
 			TResource<HavokAnimationAPI::THavokAnimData> animHandle;
 			animHandle = IStandard->base.pIF->Res()->PreCache( // The original discards the precached handle.
-				TIDString(TFileName(CamAnim.m_AnimationName, LOWERCASE).GetFile(REMOVE_EXT)), RESOURCETYPE_SKELETON_ANIM, 0);
+				TFileName(CamAnim.m_AnimationName, LOWERCASE).GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_ANIM, 0);
 		}
 	}
 }
 
 
-// STUB: SHH 0x10cfc220 ?ModifyCameraData@TCamComAnim@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
+void TCamComAnim::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10cfc220
+{
+	if (m_CurrentAnimation >= m_dAnimations.Length())
+		return;
 
+	float Elapsed = TGO::Time_GetModifiedElapsed();
+	TCameraAnim& CamAnim = m_dAnimations[m_CurrentAnimation];
+	TResource<HavokAnimationAPI::THavokAnimData>& animHandle = CamAnim.m_AnimationHandle;
+	if (!animHandle.IsPtrValid())
+		return;
 
+	float AnimLength = TAnimationAPI::Anim_GetLength(animHandle);
+	m_ElapsedTime += Elapsed * CamAnim.m_TimeScale;
+	if (m_ElapsedTime >= AnimLength)
+	{
+		if (CamAnim.m_pTriggerWhenAnimationIsDone)
+			m_pOwner->SendTrigger(CamAnim.m_pTriggerWhenAnimationIsDone, false);
 
+		m_ElapsedTime = 0.0f;
+		PlayAnimation(0);
+	}
 
+	if (!TAnimationAPI::Anim_GetCameraData(animHandle, m_ElapsedTime, m_AnimationData, 0))
+		return;
 
+	{
+		TQuat q(m_AnimationData.rotation.x, m_AnimationData.rotation.y, m_AnimationData.rotation.z, m_AnimationData.rotation.w);
+		m_AnimationMatrix = MMatrixFromQuat(q);
+		m_AnimationMatrix.rl = m_AnimationData.translation;
+	}
 
+	m_Fov = ConvertFOV(m_AnimationData.fov);
 
+	if (m_AnimationTweenTime < m_AnimationTotalTweenTime)
+	{
+		float Scale = m_AnimationTweenTime / m_AnimationTotalTweenTime;
+		TCameraUtility::InterpolateCameraMatrix(Scale, m_LastAnimationMatrix, m_AnimationMatrix);
+		m_Fov = m_LastFov + (m_Fov - m_LastFov) * Scale;
+		m_AnimationTweenTime += Elapsed;
+	}
 
+	float interpIn = 1.0f;
+	if (m_CameraTweenTime < m_CameraTotalTweenTime)
+	{
+		interpIn = m_CameraTweenTime / m_CameraTotalTweenTime;
+		m_CameraTweenTime += Elapsed;
+	}
 
+	TVector Direction = modified.m_foc - modified.m_pos;
+	TVector focDirection = (*m_AnimationMatrix.Get_Matrix3()) * Direction;
+	modified.m_foc = modified.m_pos + focDirection * interpIn + Direction * (1.0f - interpIn);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_bTweenFov)
+	{
+		modified.m_fov = modified.m_fov + (m_Fov - modified.m_fov) * interpIn;
+	}
+	else
+	{
+		modified.m_fov = m_Fov;
+	}
+}
 
 
 
@@ -252,17 +253,16 @@ void TCamComAnim::ResetVariables() // FUNCTION: SHH 0x10cfc8c0
 
 
 
-// STUB: SHH 0x10cfc900 ?GetDebugStrings@TCamComAnim@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-
-
-
-
-
+void TCamComAnim::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10cfc900
+{
+	dStrings.Add(TColorString(g_colorCyan, "    << Anim >>"));
+	if (m_CurrentAnimation < m_dAnimations.Length())
+	{
+		dStrings.Add(TColorString(g_colorWhite, TString("      anim: %s time: %.2f", *m_dAnimations[m_CurrentAnimation].m_AnimationName, m_ElapsedTime)));
+	}
+	dStrings.Add(TColorString(g_colorWhite, TString("      anim offset: <%.3f %.3f %.3f> fov %.3f", m_AnimationData.translation.x, m_AnimationData.translation.y, m_AnimationData.translation.z, ConvertFOV(m_AnimationData.fov))));
+	dStrings.Add(TColorString(g_colorWhite, TString("      anim rotation:  <%.3f %.3f %.3f %.3f>", m_AnimationData.rotation.x, m_AnimationData.rotation.y, m_AnimationData.rotation.z, m_AnimationData.rotation.w)));
+}
 
 
 
@@ -361,40 +361,39 @@ void TCamComAnim::TCameraAnim::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 
 
 
-// STUB: SHH 0x10cfcfc0 ?Prop_Serialize@TCameraAnim@TCamComAnim@@QAEXPAUTScriptDef@@@Z // Property or editor behavior needs reconstruction.
+void TCamComAnim::TCameraAnim::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10cfcfc0
+{
+	if (TGO::RunningEditor())
+	{
+		if (s_dAnimationNames.IsEmpty() || s_dAnimationNames[0] == TString("None"))
+		{
+			ICameraControl cam;
+			TXMLDataLoader::XML_Deserialize("Camera", cam, "navigation", false);
+			TCamComAnim* pCamComAnim = rtti_cast<TCamComAnim>(cam.FindComponent(0x1c));
+			if (pCamComAnim)
+			{
+				const TArray<TCameraAnim>& dAnims = pCamComAnim->GetAnimations();
+				for (int i = 0, Count = dAnims.Length(); i < Count; ++i)
+				{
+					s_dAnimationNames.Add(dAnims[i].m_AnimationName);
+				}
+			}
+		}
 
+		if (s_dAnimationNames.IsEmpty())
+		{
+			s_dAnimationNames.Add(TString("None"));
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pScriptDef->Prop_AddDynDrpStr("Camera Animation", m_AnimationName, 0, s_dAnimationNames);
+	}
+	else
+	{
+		pScriptDef->Prop_AddStr("Camera Animation", m_AnimationName, 0);
+	}
+	pScriptDef->Prop_AddFlt("Time Scale", m_TimeScale, 0, 0.0f, 1e38f);
+	pScriptDef->Prop_AddInstPtr("Trigger When Animation Is Done", m_pTriggerWhenAnimationIsDone, 0);
+}
 
 
 
@@ -420,29 +419,28 @@ ITriggerCamComAnim::ITriggerCamComAnim() : m_pCamera(0) // FUNCTION: SHH 0x10cfd
 {
 }
 
-// STUB: SHH 0x10cfd3c0 ?SlayEd_QueryDrawInfo@ITriggerCamComAnim@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z // Needs ICameraControl and TCamComAnim for the editor list. // Not emitted by the reconstructed callers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ITriggerCamComAnim::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10cfd3c0
+{
+	Parent::SlayEd_QueryDrawInfo(dList);
+	if (m_pCamera)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_pCamera, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
+	}
+	if (m_dAnimationNames.IsEmpty() || m_dAnimationNames[0] == TString("None"))
+	{
+		ICameraControl cam;
+		TXMLDataLoader::XML_Deserialize("Camera", cam, "navigation", false);
+		TCamComAnim* pCamComAnim = rtti_cast<TCamComAnim>(cam.FindComponent(0x1c));
+		if (pCamComAnim)
+		{
+			const TArray<TCamComAnim::TCameraAnim>& dAnims = pCamComAnim->GetAnimations();
+			for (int i = 0, Count = dAnims.Length(); i < Count; ++i)
+			{
+				m_dAnimationNames.Add(dAnims[i].m_AnimationName);
+			}
+		}
+	}
+}
 
 
 
@@ -487,26 +485,25 @@ void ITriggerCamComAnim::Prop_Serialize() // FUNCTION: SHH 0x10cfd830
 
 
 
-// STUB: SHH 0x10cfd970 ?Trigger@ITriggerCamComAnim@@UAEXXZ // Needs ICameraControl and TCamComAnim. // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ITriggerCamComAnim::Trigger() // FUNCTION: SHH 0x10cfd970
+{
+	Parent::Trigger();
+	if (m_AnimationName.IsEmpty())
+		return;
+	if (!m_pCamera)
+	{
+		ICameraControlManager* pManager = TGO::Interface_MasterCamera();
+		ICameraControl* pCamera = pManager->GetPrimaryCamera();
+		if (StrCmp("Navigation", pCamera->GetName()) == 0)
+		{
+			TCamComAnim* pCamComAnim = rtti_cast<TCamComAnim>(pCamera->FindComponent(0x1c));
+			if (pCamComAnim)
+			{
+				pCamComAnim->PlayAnimation(m_AnimationName);
+			}
+		}
+	}
+}
 
 
 

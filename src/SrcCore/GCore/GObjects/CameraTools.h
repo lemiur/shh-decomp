@@ -55,7 +55,7 @@ protected:
 
 void SpinViewAroundX(float deg, TVector& v);
 void SpinViewAroundY(float deg, TVector& v);
-
+float ConvertFOV(float horizAngle);
 
 
 

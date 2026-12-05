@@ -212,7 +212,7 @@ void SerializeXML(const char* szFilename, const char* szNodeName, TSurfaceEdgePr
 		TXMLDataLoader::XML_Deserialize(szNodeName, groupList, filePath, true);
 	}
 }
-bool TSurfaceEdgePropertyManager::Init() // STUB: SHH 0x108b81b0 // Verify the fallback loops and array calls against retail.
+bool TSurfaceEdgePropertyManager::Init() // FUNCTION: SHH 0x108b81b0 // Verify the fallback loops and array calls against retail.
 {
 	CRASH_TRACE();
 
@@ -287,13 +287,14 @@ bool TSurfaceEdgePropertyManager::Init() // STUB: SHH 0x108b81b0 // Verify the f
 		for (int iEntry = 0, EntryCount = pGroup->m_properties.Length(); iEntry < EntryCount; ++iEntry)
 		{
 			const TBaseProperty* pMaterial = pGroup->m_properties[iEntry];
-			if (pMaterial->GetType() == PROPERTY_FACE_BASE ||
-				pMaterial->GetType() == PROPERTY_FACE_HAVOK ||
-				pMaterial->GetType() == PROPERTY_FACE_GAME ||
-				pMaterial->GetType() == PROPERTY_FACE_SPECIAL)
+			if (pMaterial->GetType() != PROPERTY_FACE_BASE &&
+				pMaterial->GetType() != PROPERTY_FACE_HAVOK &&
+				pMaterial->GetType() != PROPERTY_FACE_GAME &&
+				pMaterial->GetType() != PROPERTY_FACE_SPECIAL)
 			{
-				unk54.Add(pMaterial->m_name.ToCharPtr());
+				continue;
 			}
+			unk54.Add(pMaterial->m_name.ToCharPtr());
 		}
 	}
 

@@ -98,7 +98,7 @@ struct TEInterface {
 	TIF_Input* Input() { return pInput; } // eginterface.h:299
 	TCollisionInterface* Collision(); // eginterface.h:311
 	TGameManager* Game() { return pGame; } // eginterface.h:316
-	TConsoleInterface* Console(); // eginterface.h:321
+	TConsoleInterface* Console() { return lpConsole; } // eginterface.h:321
 	THavokUtilInterface* HavokUtil();
 }; // sizeof 0x19C
 

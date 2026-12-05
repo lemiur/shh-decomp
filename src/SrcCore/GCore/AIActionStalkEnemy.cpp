@@ -1,15 +1,15 @@
+// include: c:\slayer\PC
 #include "AIActionStalkEnemy.h"
-#include "GObjects/AI.h"
+#include "SrcCore/GCore/GObjects/AI.h"
 #include "AIStateBase.h"
 #include "AIStateStalk.h"
 #include "AIBrain.h"
 #include "AIAttributes.h"
-
-
-
-
-
-
+#include "AITools.h"
+#include "AIMgr.h"
+#include "AIPathFinder.h"
+#include "AITriggers.h"
+#include "AIEvents.h"
 
 
 
@@ -123,73 +123,75 @@ void TAIActionStalkEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldState) //
 
 
 
-bool TAIActionStalkEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x106803a0
+bool TAIActionStalkEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x106803a0
 {
 
 
-	// Recover the condition checks and early returns.
-
-	return false;
-
-
-
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
 
 
+	if (!TAITools::CanAttackMelee(pAI))
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_TargetObject())
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_TargetType())
+	{
+		return false;
+	}
 
 
 
+	if (!TargetInMeleeRange(pAI))
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_TargetVisibleRecently())
+	{
+		return false;
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!TAITools::CanMoveToTarget(pAI))
+	{
+		return false;
+	}
 
 
 
 
+	TVector vEnemyPos;
+	if (TAITools::GetObjectPosition(pAI->GetBrain()->Get_TargetObject(), vEnemyPos))
+	{
+		if (!pAI->GetBrain()->Get_TargetIsWalkable())
+		{
+			if (!TAIMgr::GetPathFinder()->HasPath(pAI, vEnemyPos, PATHTYPE_INVALID))
+			{
+				pAI->GetEvents()->HandleEvent(AIEVENT_CantPathToEnemy, 0);
+				return false;
+			}
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
+	return true;
 
 }
 

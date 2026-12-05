@@ -13,21 +13,21 @@
 #include "ICharacter.h"
 #include "../../SrcCore/GScriptCore/ScriptCharacter.h"
 #include <Slayer\standard\StdBitField.h>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../SrcCore/GCore/TGCoreInterface.h"
+#include "StdMathTrig.h"
+#include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
+#include "TMeshInfo.h"
+#include "GameCharState.h"
+#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#define EPSILON 0.01f
+#include "StdMathLineSeg.h"
+#include "StdColor.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "CharacterInventory.h"
+#include "ICameraControl.h"
+#include "CameraTools.h"
+#include "StdCollision.h"
+#include "IPickup.h"
 
 
 
@@ -113,34 +113,34 @@ void TCamComCombatSHV::TSHVCamComCombatPath::XML_Serialize(TXMLPropertyFormatter
 		m_dPath.Sort(TSHVCamComCombatPathPoint::ComparePathPoints);
 }
 
-// STUB: SHH 0x10d0d460 ?CheckPath@TSHVCamComCombatPath@TCamComCombatSHV@@QAE_NAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+bool TCamComCombatSHV::TSHVCamComCombatPath::CheckPath(TArray<TSHVCamComCombatWaypoint>& dWaypoints) // FUNCTION: SHH 0x10d0d460
+{
+	for (int i = m_dPath.Length() - 1; i >= 0; --i)
+	{
+		if (m_dPath[i].m_locationInRange < m_rangeMin || m_dPath[i].m_locationInRange > m_rangeMax || !m_dPath[i].CheckPathPoint(dWaypoints))
+		{
+			Warning(WARNING_Scripting, TString("Ivalid Path Specified in CamComCombat"));
+			return false;
+		}
+	}
 
+	TSHVCamComCombatPathPoint& pathPoint = m_dPath[m_dPath.Length() - 1];
+	TSHVCamComCombatWaypoint& waypoint = dWaypoints[pathPoint.m_waypointIndex];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(MathIsEqual(pathPoint.m_locationInRange,m_rangeMax,EPSILON), TErrorString("Ivalid Path Specified in CamComCombat path locations must occupy the entire path"));
+	ASSERTMSG(MathIsEqual(m_dPath[0].m_locationInRange,m_rangeMin,EPSILON), TErrorString("Ivalid Path Specified in CamComCombat path locations must occupy the entire path"));
+	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
+	ASSERT(pCharacter);
+	float playerRadiusSquared = pCharacter->GetPrimaryBoundRadius();
+	playerRadiusSquared *= playerRadiusSquared;
+	float xzDistanceSquared = waypoint.m_offset.x * waypoint.m_offset.x + waypoint.m_offset.z * waypoint.m_offset.z;
+	if (xzDistanceSquared > playerRadiusSquared)
+	{
+		Warning(WARNING_Scripting, TErrorString("CamComCombat path %s does not meet the restriction that all the last path point must be in the players world collision", m_name.ToCharPtr()));
+	}
+	m_bPathValid = true;
+	return true;
+}
 
 
 
@@ -151,39 +151,39 @@ TCamComCombatSHV::TSHVCamComCombatPath::TSHVCamComCombatPath() : m_name(TIDStrin
 }
 
 
-// STUB: SHH 0x10d0d9c0 ?GetTargetPositionByTValue@TSHVCamComCombatPath@TCamComCombatSHV@@QAE?AUTVector@@MAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+TVector TCamComCombatSHV::TSHVCamComCombatPath::GetTargetPositionByTValue(float t, TArray<TSHVCamComCombatWaypoint>& dWaypoints) // FUNCTION: SHH 0x10d0d9c0
+{
+	if (t * GetPathLength() < m_dPath[0].m_locationInRange)
+		return dWaypoints[m_dPath[0].m_waypointIndex].m_targetOffset;
+
+	int index = GetStartPointIndexByTValue(t);
+	if (index >= 0)
+	{
+		float localT = (t * GetPathLength() - m_dPath[index].m_locationInRange) / (m_dPath[index + 1].m_locationInRange - m_dPath[index].m_locationInRange);
+		return TGO::Interpolate(dWaypoints[m_dPath[index].m_waypointIndex].m_targetOffset, dWaypoints[m_dPath[index + 1].m_waypointIndex].m_targetOffset, localT);
+	}
+
+	return dWaypoints[m_dPath[m_dPath.Length() - 1].m_waypointIndex].m_targetOffset;
+}
 
 
 
 
 
+TVector TCamComCombatSHV::TSHVCamComCombatPath::GetPositionByTValue(float t, TArray<TSHVCamComCombatWaypoint>& dWaypoints) // FUNCTION: SHH 0x10d0dc90
+{
+	if (t * GetPathLength() < m_dPath[0].m_locationInRange)
+		return dWaypoints[m_dPath[0].m_waypointIndex].m_offset;
 
+	int index = GetStartPointIndexByTValue(t);
+	if (index >= 0)
+	{
+		float localT = (t * GetPathLength() - m_dPath[index].m_locationInRange) / (m_dPath[index + 1].m_locationInRange - m_dPath[index].m_locationInRange);
+		return TGO::Interpolate(dWaypoints[m_dPath[index].m_waypointIndex].m_offset, dWaypoints[m_dPath[index + 1].m_waypointIndex].m_offset, localT);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d0dc90 ?GetPositionByTValue@TSHVCamComCombatPath@TCamComCombatSHV@@QAE?AUTVector@@MAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return dWaypoints[m_dPath[m_dPath.Length() - 1].m_waypointIndex].m_offset;
+}
 
 
 
@@ -276,37 +276,37 @@ void TCamComCombatSHV::TSHVCamComCombatPathSet::XML_Serialize(TXMLPropertyFormat
 	}
 }
 
-// STUB: SHH 0x10d0e300 ?GetPositionByTValue@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAE?AUTVector@@MAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@AAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+TVector TCamComCombatSHV::TSHVCamComCombatPathSet::GetPositionByTValue(float t, TArray<TSHVCamComCombatWaypoint>& dWaypoint, TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0e300
+{
 
 
+	ASSERT(m_bPathSetValid);
+	return TGO::Interpolate(dPaths[m_dPaths[m_nearPathIndex].m_pathIndex].GetPositionByTValue(t, dWaypoint), dPaths[m_dPaths[m_farPathIndex].m_pathIndex].GetPositionByTValue(t, dWaypoint), m_t);
+}
+
+TVector TCamComCombatSHV::TSHVCamComCombatPathSet::GetTargetPositionByTValue(float t, TArray<TSHVCamComCombatWaypoint>& dWaypoint, TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0e490
+{
 
 
+	ASSERT(m_bPathSetValid);
+	return TGO::Interpolate(dPaths[m_dPaths[m_nearPathIndex].m_pathIndex].GetTargetPositionByTValue(t, dWaypoint), dPaths[m_dPaths[m_farPathIndex].m_pathIndex].GetTargetPositionByTValue(t, dWaypoint), m_t);
+}
+
+TVector TCamComCombatSHV::TSHVCamComCombatPathSet::GetPositionByPathPointIndex(int index, TArray<TSHVCamComCombatWaypoint>& dWaypoint, TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0e620
+{
 
 
+	ASSERT(m_bPathSetValid);
+	return TGO::Interpolate(dPaths[m_dPaths[m_nearPathIndex].m_pathIndex].GetPositionByPathPointIndex(index, dWaypoint), dPaths[m_dPaths[m_farPathIndex].m_pathIndex].GetPositionByPathPointIndex(index, dWaypoint), m_t);
+}
 
-// STUB: SHH 0x10d0e490 ?GetTargetPositionByTValue@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAE?AUTVector@@MAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@AAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-
-
-// STUB: SHH 0x10d0e620 ?GetPositionByPathPointIndex@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAE?AUTVector@@HAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@AAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+TVector TCamComCombatSHV::TSHVCamComCombatPathSet::GetTargetPositionByPathPointIndex(int index, TArray<TSHVCamComCombatWaypoint>& dWaypoint, TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0e7a0
+{
 
 
-
-
-
-
-
-// STUB: SHH 0x10d0e7a0 ?GetTargetPositionByPathPointIndex@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAE?AUTVector@@HAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@AAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-
+	ASSERT(m_bPathSetValid);
+	return TGO::Interpolate(dPaths[m_dPaths[m_nearPathIndex].m_pathIndex].GetTargetPositionByPathPointIndex(index, dWaypoint), dPaths[m_dPaths[m_farPathIndex].m_pathIndex].GetTargetPositionByPathPointIndex(index, dWaypoint), m_t);
+}
 
 int TCamComCombatSHV::TSHVCamComCombatPathSet::GetNearPathIndexByDistance(float distance, TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0e920 // Verify interval comparison order and the path-set assertion.
 {
@@ -361,25 +361,25 @@ TCamComCombatSHV::TSHVCamComCombatPathSet::TSHVCamComCombatPathSet() : m_name(TI
 }
 
 
-// STUB: SHH 0x10d0ebe0 ?CheckPathSet@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAE_NAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@AAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+bool TCamComCombatSHV::TSHVCamComCombatPathSet::CheckPathSet(TArray<TSHVCamComCombatWaypoint>& dWaypoints, TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0ebe0
+{
+	bool bValid = true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(m_dPaths.Length() > 0, TErrorString("Combat Camera Path Set With no paths this is illegal"));
+	for (int i = 0, nPaths = m_dPaths.Length(); i < nPaths; ++i)
+	{
+		if (!m_dPaths[i].CheckPath(dPaths))
+		{
+			bValid = false;
+		}
+		else if (i > 0 && bValid)
+		{
+			ASSERTMSG(dPaths[m_dPaths[i-1].m_pathIndex].GetNumberOfPathPoints() == dPaths[m_dPaths[i].m_pathIndex].GetNumberOfPathPoints(), TErrorString("Combat Camera Path set number of path points differs for paths this is illegal"));
+		}
+	}
+	m_bPathSetValid = bValid;
+	return bValid;
+}
 
 
 float TCamComCombatSHV::TSHVCamComCombatPathSet::GetPathLength(TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0edf0
@@ -406,34 +406,34 @@ int TCamComCombatSHV::TSHVCamComCombatPathSet::GetStartPointIndexByTValue(float 
 	return (int)TGO::Interpolate((float)dPaths[m_dPaths[m_nearPathIndex].m_pathIndex].GetStartPointIndexByTValue(t),
 		(float)dPaths[m_dPaths[m_farPathIndex].m_pathIndex].GetStartPointIndexByTValue(t), m_t);
 }
-// STUB: SHH 0x10d0f110 ?UpdateSetTAndIndices@TSHVCamComCombatPathSet@TCamComCombatSHV@@QAEXAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@@Z // Not emitted by the reconstructed callers.
+void TCamComCombatSHV::TSHVCamComCombatPathSet::UpdateSetTAndIndices(TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0f110
+{
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERT(m_bPathSetValid);
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pPlayer)
+	{
+		m_t = 0.0f;
+		m_nearPathIndex = m_dPaths.Length() - 1;
+		m_farPathIndex = m_dPaths.Length() - 1;
+		return;
+	}
+	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(pPlayer->m_script->stalkTarget, false));
+	if (!pTarget)
+	{
+		m_t = 0.0f;
+		m_nearPathIndex = m_dPaths.Length() - 1;
+		m_farPathIndex = m_dPaths.Length() - 1;
+		return;
+	}
+	TVector toTarget = pTarget->Mtx_GetWorld().rl - pPlayer->Mtx_GetWorld().rl;
+	toTarget.y = 0.0f;
+	float dist = toTarget.Normalize();
+	m_nearPathIndex = GetNearPathIndexByDistance(dist, dPaths);
+	m_farPathIndex = GetFarPathIndexByDistance(dist, dPaths);
+	m_t = MClamp((dist - m_dPaths[m_nearPathIndex].m_startDistanceToTarget) / (m_dPaths[m_farPathIndex].m_startDistanceToTarget - m_dPaths[m_nearPathIndex].m_startDistanceToTarget), 0.0f, 1.0f);
+}
 
 
 
@@ -451,48 +451,47 @@ TCamComCombatSHV::TCombatTargetSequenceCategory::TCombatTargetSequenceCategory()
 	m_targetCategory.Set(_SQCAT_SHV_MAX);
 }
 
-// STUB: SHH 0x10d0f500 ?XML_Serialize@TCombatTargetSequenceCategory@TCamComCombatSHV@@QAEXAAUTXMLPropertyFormatter@@@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComCombatSHV::TCombatTargetSequenceCategory::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d0f500
+{
+	f.XML_Attr("PlayerCategories", PlayerCategories);
+	f.XML_Attr("CollisionTraceRadius", m_collisionTraceRadius);
+	if (f.XML_IsReading() && !PlayerCategories.IsEmpty())
+	{
+		MemSet(&m_playerCategory, 0, sizeof(m_playerCategory));
+		char buffer[256];
+		StrCpy(buffer, *PlayerCategories);
+		TOpCharArray::RemoveCharacter(buffer, ' ');
+		const char* pScan = buffer;
+		int nString = TOpCharArray::GetDelimited_Count(pScan, ",");
+		for (int i = 0; i < nString; ++i)
+		{
+			char myString[256];
+			TOpCharArray::GetDelimited_Value(myString, pScan, ",", 256);
+			unsigned int value = TGCoreInterface::GetGCoreInterface()->SequenceCategoryToBit(myString);
+			if (value)
+				m_playerCategory.Set(value);
+		}
+	}
+	f.XML_Attr("TargetCategories", TargetCategories);
+	if (f.XML_IsReading() && !TargetCategories.IsEmpty())
+	{
+		MemSet(&m_targetCategory, 0, sizeof(m_targetCategory));
+		char buffer[256];
+		StrCpy(buffer, *TargetCategories);
+		TOpCharArray::RemoveCharacter(buffer, ' ');
+		const char* pScan = buffer;
+		int nString = TOpCharArray::GetDelimited_Count(pScan, ",");
+		for (int i = 0; i < nString; ++i)
+		{
+			char myString[256];
+			TOpCharArray::GetDelimited_Value(myString, pScan, ",", 256);
+			unsigned int value = TGCoreInterface::GetGCoreInterface()->SequenceCategoryToBit(myString);
+			if (value)
+				m_targetCategory.Set(value);
+		}
+	}
+	f.XML_Attr("PathName", m_pathSetName);
+}
 
 
 
@@ -586,31 +585,31 @@ bool TCamComCombatSHV::TCombatTarget::CheckCombatTarget(const TArray<TSHVCamComC
 	return true;
 }
 
-// STUB: SHH 0x10d0fc30 ?GetCurrentPath@TCombatTarget@TCamComCombatSHV@@QAE_NABU?$TBitField@$0GA@@@0AAUTIDString@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TCamComCombatSHV::TCombatTarget::GetCurrentPath(const TBitField<96>& playerCategory, const TBitField<96>& targetCategory, TIDString& pathName) // FUNCTION: SHH 0x10d0fc30
+{
+	if (m_currentCategoryIndex >= 0 && m_dCategoryOffsets[m_currentCategoryIndex].CheckCategories(playerCategory, targetCategory) == MATCHED_BOTH)
+	{
+		pathName = m_dCategoryOffsets[m_currentCategoryIndex].m_pathSetName;
+		return true;
+	}
+	m_currentCategoryIndex = -1;
+	pathName = m_defaultPathSetName;
+	SEQUENCE_CATEGORY_PRIORITY eMaxPriority = NO_MATCH;
+	SEQUENCE_CATEGORY_PRIORITY ePriority;
+	for (int i = m_dCategoryOffsets.Length() - 1; i >= 0; --i)
+	{
+		ePriority = m_dCategoryOffsets[i].CheckCategories(playerCategory, targetCategory);
+		if (ePriority > eMaxPriority)
+		{
+			m_currentCategoryIndex = i;
+			pathName = m_dCategoryOffsets[i].m_pathSetName;
+			eMaxPriority = ePriority;
+		}
+		if (eMaxPriority == MATCHED_BOTH)
+			return true;
+	}
+	return eMaxPriority != NO_MATCH || m_defaultPathSetName != TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS");
+}
 
 
 
@@ -702,167 +701,166 @@ void TCamComCombatSHV::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10
 	}
 }
 
-// STUB: SHH 0x10d10590 ?ModifyCameraData@TCamComCombatSHV@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComCombatSHV::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // STUB: SHH 0x10d10590 // Complete body; TMatrix4::operator* TVector copy/Set inline-budget cutoff differs from retail.
+{
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pPlayer)
+		return;
+
+	TMatrix4 playerMat = pPlayer->Mtx_GetWorld();
+	if (m_bCalculatePlayerZ)
+	{
+		ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(pPlayer->m_script->stalkTarget, false));
+		if (pTarget)
+		{
+			const TMatrix4& targetMat = pTarget->Mtx_GetWorld();
+			playerMat.rz = targetMat.rl - playerMat.rl;
+			playerMat.rz.Normalize();
+			m_smoothedPlayerZ = Smooth(m_smoothedPlayerZ, playerMat.rz, m_playerZSmoothingVelocity, m_playerZSmoothing, modified.m_elapsed);
+			m_smoothedPlayerZ.Normalize();
+			playerMat.rz = m_smoothedPlayerZ;
+			playerMat.rx = playerMat.ry % playerMat.rz;
+			playerMat.rx.Normalize();
+		}
+	}
+	else
+	{
+		m_smoothedPlayerZ = Smooth(m_smoothedPlayerZ, playerMat.rz, m_playerZSmoothingVelocity, m_playerZSmoothing, modified.m_elapsed);
+		m_smoothedPlayerZ.Normalize();
+		playerMat.rz = m_smoothedPlayerZ;
+		playerMat.rx = playerMat.ry % playerMat.rz;
+		playerMat.rx.Normalize();
+	}
+
+	if (m_bDoFollowBone && m_boneIndex >= 0)
+	{
+		TMatrix4 followBoneMat;
+		TAnimationAPI::Skel_GetBoneTransformInModelSpace(pPlayer->m_pMesh->GetSkelInst(), m_boneIndex, followBoneMat);
+		TVector boneOffsetDelta = followBoneMat.rl - m_followBoneOffset;
+		m_followBoneDeltaSmoothed = Smooth(m_followBoneDeltaSmoothed, boneOffsetDelta, m_followBoneDeltaVelocity, m_boneFollowSmoothing, modified.m_elapsed);
+	}
+
+	UpdateTargetAndPathInfo();
+
+	TArray<IObject*> dIgnoreArray;
+	dIgnoreArray.Add(pPlayer);
+	IObject* pHeldItem = pPlayer->Inventory()->HeldItem();
+	if (pHeldItem)
+	{
+		dIgnoreArray.Add(pHeldItem);
+	}
+	IObject* pStalkTarget = TGO::GetObject(pPlayer->m_script->stalkTarget, false);
+	if (pStalkTarget)
+	{
+		dIgnoreArray.Add(pStalkTarget);
+	}
+
+	TVector currentPosition;
+	TVector currentTargetPosition;
+	if (m_bInterpolateOverTime)
+	{
+		currentPosition = GetCurrentPosition();
+		currentTargetPosition = GetCurrentTargetPosition();
+		if (m_bColliding)
+		{
+			TCollision collision;
+			if (TGO::TestCollision_LineTrace(collision, playerMat * currentPosition, playerMat * currentTargetPosition, GetCollisionTraceRadius(), 0x2081c, 0, &dIgnoreArray))
+			{
+				UpdatePathLocation(modified.m_elapsed);
+				m_collisionCoolDownTimer = m_collisionCoolDownTime;
+			}
+			else
+			{
+				UpdatePathLocation(-modified.m_elapsed);
+				TVector newPosition = GetCurrentPosition();
+				TVector newTargetPosition = GetCurrentTargetPosition();
+				if (TGO::TestCollision_LineTrace(collision, playerMat * newPosition, playerMat * newTargetPosition, GetCollisionTraceRadius(), 0x2081c, 0, &dIgnoreArray))
+				{
+					UpdatePathLocation(modified.m_elapsed);
+					m_collisionCoolDownTimer = m_collisionCoolDownTime;
+				}
+				else
+				{
+					m_collisionCoolDownTimer -= modified.m_elapsed;
+					if (m_collisionCoolDownTimer <= 0.0f)
+					{
+						m_bColliding = false;
+					}
+				}
+			}
+			currentPosition = GetCurrentPosition();
+			currentTargetPosition = GetCurrentTargetPosition();
+		}
+		else
+		{
+			TCollision collision;
+			if (TGO::TestCollision_LineTrace(collision, playerMat * currentPosition, playerMat * currentTargetPosition, GetCollisionTraceRadius(), 0x2081c, 0, &dIgnoreArray))
+			{
+				m_bColliding = true;
+				m_collisionCoolDownTimer = m_collisionCoolDownTime;
+				UpdatePathLocation(modified.m_elapsed);
+			}
+			else
+			{
+				UpdatePathLocation(-modified.m_elapsed);
+			}
+		}
+	}
+	else
+	{
+		if (m_collisionCoolDownTimer <= 0.0f || m_pathInterpolationTimer > 0.0f)
+		{
+			m_t = 0.0f;
+		}
+		else
+		{
+			m_collisionCoolDownTimer -= modified.m_elapsed;
+		}
+		int currentStartIndex = GetCurrentStartPointIndex();
+		currentPosition = GetCurrentPosition();
+		currentTargetPosition = GetCurrentTargetPosition();
+		TCollision collision;
+		if (TGO::TestCollision_LineTrace(collision, playerMat * currentPosition, playerMat * currentTargetPosition, GetCollisionTraceRadius(), 0x2081c, 0, &dIgnoreArray))
+		{
+			TVector collisionPosition = GetCurrentPosition();
+			bool bFoundAnotherCollision = false;
+			for (int i = GetNumberOfPathPoints() - 2; i >= 0; --i)
+			{
+				TVector startPosition = GetPathPointPositionByIndex(i);
+				TVector endPosition = GetPathPointPositionByIndex(i + 1);
+				TCollision pathCollision;
+				if (TGO::TestCollision_LineTrace(pathCollision, playerMat * endPosition, playerMat * startPosition, GetCollisionTraceRadius(), 0x2081c, 0, &dIgnoreArray))
+				{
+					bFoundAnotherCollision = true;
+					collisionPosition = pathCollision.contactPoint;
+					break;
+				}
+			}
+			if (bFoundAnotherCollision)
+			{
+				TMatrix4 playerMatInv;
+				Matrix4Inverse(&playerMatInv, &playerMat);
+				FindClosestPointOnPathAndSetT(playerMatInv * collisionPosition);
+				AddToT(0.1f);
+			}
+			else
+			{
+				AddToT(0.1f);
+			}
+			currentPosition = GetCurrentPosition();
+			currentTargetPosition = GetCurrentTargetPosition();
+		}
+	}
+
+	m_position = Smooth(m_position, currentPosition, m_positionSmoothingVelocity, m_offsetSmoothingTime, modified.m_elapsed);
+	m_targetPosition = Smooth(m_targetPosition, currentTargetPosition, m_targetPositionSmoothingVelocity, m_targetOffsetSmoothingTime, modified.m_elapsed);
+	modified.m_pos = playerMat * m_position + m_followBoneDeltaSmoothed;
+	modified.m_foc = playerMat * m_targetPosition + m_followBoneDeltaSmoothed;
+	if (m_pathInterpolationTimer > 0.0f)
+	{
+		m_pathInterpolationTimer -= modified.m_elapsed;
+	}
+}
 
 
 
@@ -900,73 +898,74 @@ void TCamComCombatSHV::Trigger() // FUNCTION: SHH 0x10d11730
 }
 
 
-// STUB: SHH 0x10d11750 ?GetDebugStrings@TCamComCombatSHV@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComCombatSHV::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d11750
+{
+	TCameraControlComponentBase::GetDebugStrings(dStrings);
+
+	if (TGO::InTimeFreezeMode())
+	{
+		TMatrix4 cameraMat = TGO::GetCamera()->Mtx_GetWorld();
+		TMatrix4 playerMat = TGO::GetPlayer()->Mtx_GetWorld();
+		TMatrix4 playerMatInverse;
+		Matrix4Inverse(&playerMatInverse, &playerMat);
+		TVector camFoc = cameraMat.rl + cameraMat.rz * 10.0f;
+		TVector dist;
+		Matrix4Transform(&dist, &playerMatInverse, &camFoc);
+		TString str("  Focus point distance from player: <%.3f %.3f %.3f>", dist.x, dist.y, dist.z);
+		dStrings.Add(TColorString(g_colorGreen, str));
+	}
+
+	dStrings.Add(TColorString(g_colorCyan, "  << COMBAT >>"));
+	dStrings.Add(TColorString(TRGBA(1.0f, 1.0f, 1.0f, 1.0f), TString("Current Path Set Name %s", m_dPathSets[m_currentPathIndex].m_name.ToCharPtr())));
+	dStrings.Add(TColorString(TRGBA(1.0f, 1.0f, 1.0f, 1.0f), TString("Position in Path%f", m_dPathSets[m_currentPathIndex].GetPathLength(m_dPaths) * m_t)));
+	dStrings.Add(TColorString(TRGBA(1.0f, 1.0f, 1.0f, 1.0f), TString("Current Near Path %s", m_dPathSets[m_currentPathIndex].m_dPaths[m_dPathSets[m_currentPathIndex].m_nearPathIndex].m_pathName.ToCharPtr())));
+	dStrings.Add(TColorString(TRGBA(1.0f, 1.0f, 1.0f, 1.0f), TString("Current Far Path %s", m_dPathSets[m_currentPathIndex].m_dPaths[m_dPathSets[m_currentPathIndex].m_farPathIndex].m_pathName.ToCharPtr())));
+	dStrings.Add(TColorString(TRGBA(1.0f, 1.0f, 1.0f, 1.0f), TString("Position in Path Set%f", m_dPathSets[m_currentPathIndex].m_t)));
+
+	TVector currentPosition = GetCurrentPosition();
+	TVector currentTargetPosition = GetCurrentTargetPosition();
+	dStrings.Add(TColorString(TRGBA(1.0f, 1.0f, 1.0f, 1.0f), TString("Current Offset x=%f y=%f z=%f", currentPosition.x, currentPosition.y, currentPosition.z)));
+	dStrings.Add(TColorString(TRGBA(1.0f, 1.0f, 1.0f, 1.0f), TString("Current Target Offset x=%f y=%f z=%f", currentTargetPosition.x, currentTargetPosition.y, currentTargetPosition.z)));
+
+	if (m_currentTargetIndex >= 0)
+	{
+		dStrings.Add(TColorString(TRGBA(1.0f, 1.0f, 1.0f, 1.0f), TString("Current Target %s", m_dTargets[m_currentTargetIndex].m_name.ToCharPtr())));
+		if (m_dTargets[m_currentTargetIndex].m_currentCategoryIndex >= 0)
+		{
+			TString playerCategory = TGCoreInterface::GetGCoreInterface()->BitsToSequenceCategoryString(m_dTargets[m_currentTargetIndex].m_dCategoryOffsets[m_dTargets[m_currentTargetIndex].m_currentCategoryIndex].m_playerCategory);
+			TString targetCategory = TGCoreInterface::GetGCoreInterface()->BitsToSequenceCategoryString(m_dTargets[m_currentTargetIndex].m_dCategoryOffsets[m_dTargets[m_currentTargetIndex].m_currentCategoryIndex].m_targetCategory);
+			if (!playerCategory.IsEmpty())
+			{
+				dStrings.Add(TColorString(TRGBA(1.0f, 1.0f, 1.0f, 1.0f), TString("Player Current Seq Cat %s", *playerCategory)));
+			}
+			if (!targetCategory.IsEmpty())
+			{
+				dStrings.Add(TColorString(TRGBA(1.0f, 1.0f, 1.0f, 1.0f), TString("Target Current Seq Cat %s", *targetCategory)));
+			}
+		}
+		else
+		{
+			dStrings.Add(TColorString(TRGBA(1.0f, 1.0f, 1.0f, 1.0f), TString("Using Target Default Path")));
+		}
+	}
+
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pPlayer)
+		return;
+
+	TMatrix4 playerMat = pPlayer->Mtx_GetWorld();
+	playerMat.rz = m_smoothedPlayerZ;
+	playerMat.rx = playerMat.ry % playerMat.rz;
+	playerMat.rx.Normalize();
+
+	for (int i = m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths) - 1; i >= 0; --i)
+	{
+		TRnd3DPrim::Sphere(playerMat * m_dPathSets[m_currentPathIndex].GetPositionByPathPointIndex(i, m_dWaypoints, m_dPaths), 2.5f, TRGBA(1.0f, 0.0f, 1.0f, 0.0f), 6, 6, false, false, -1);
+	}
+
+	TRnd3DPrim::Sphere(playerMat * currentPosition, 2.5f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), 6, 6, false, false, -1);
+	TRnd3DPrim::Sphere(playerMat * currentTargetPosition, 2.5f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), 6, 6, false, false, -1);
+}
 
 
 
@@ -994,200 +993,207 @@ void TCamComCombatSHV::UpdateTargetAndPathInfo() // FUNCTION: SHH 0x10d12ff0
 
 
 
-// STUB: SHH 0x10d130a0 ?GetCurrentPosition@TCamComCombatSHV@@IAE?AUTVector@@XZ // Retail body needs reconstruction.
+TVector TCamComCombatSHV::GetCurrentPosition() // FUNCTION: SHH 0x10d130a0
+{
+	if (m_pathInterpolationTimer > 0.0f)
+	{
+		float t = 1.0f - m_pathInterpolationTimer / m_pathInterpolationTime;
+		t = MClamp(t, 0.0f, 1.0f);
+		return TGO::Interpolate(m_oldPathLocation, m_dPathSets[m_currentPathIndex].GetPositionByTValue(m_t, m_dWaypoints, m_dPaths), t);
+	}
+	return m_dPathSets[m_currentPathIndex].GetPositionByTValue(m_t, m_dWaypoints, m_dPaths);
+}
 
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d13270 ?GetCurrentTargetPosition@TCamComCombatSHV@@IAE?AUTVector@@XZ // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TVector TCamComCombatSHV::GetCurrentTargetPosition() // FUNCTION: SHH 0x10d13270
+{
+	if (m_currentTargetIndex >= 0)
+	{
+		if (m_pathInterpolationTimer > 0.0f)
+		{
+			float t = 1.0f - m_pathInterpolationTimer / m_pathInterpolationTime;
+			t = MClamp(t, 0.0f, 1.0f);
+			return TGO::Interpolate(m_oldPathTarget, m_dPathSets[m_currentPathIndex].GetTargetPositionByTValue(m_t, m_dWaypoints, m_dPaths) + m_dTargets[m_currentTargetIndex].GetCurrentTargetOffset(), t);
+		}
+		return m_dPathSets[m_currentPathIndex].GetTargetPositionByTValue(m_t, m_dWaypoints, m_dPaths) + m_dTargets[m_currentTargetIndex].GetCurrentTargetOffset();
+	}
+	if (m_pathInterpolationTimer > 0.0f)
+	{
+		float t = 1.0f - m_pathInterpolationTimer / m_pathInterpolationTime;
+		t = MClamp(t, 0.0f, 1.0f);
+		return TGO::Interpolate(m_oldPathTarget, m_dPathSets[m_currentPathIndex].GetTargetPositionByTValue(m_t, m_dWaypoints, m_dPaths), t);
+	}
+	return m_dPathSets[m_currentPathIndex].GetTargetPositionByTValue(m_t, m_dWaypoints, m_dPaths);
+}
 void TCamComCombatSHV::UpdatePathLocation(float pathDelta) // FUNCTION: SHH 0x10d13760
 {
 	m_t += pathDelta / m_dPathSets[m_currentPathIndex].GetPathLength(m_dPaths);
 	m_t = MathRange(m_t, 0.0f, 1.0f);
 }
 
-// STUB: SHH 0x10d13830 ?ResetVariables@TCamComCombatSHV@@IAEXXZ // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d13ad0 ?SetUsePath@TCamComCombatSHV@@IAE_NABUTIDString@@@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d13d60 ?SetTarget@TCamComCombatSHV@@IAEXPAUICharacter@@0@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d14250 ?GetPathBasePosition@TCamComCombatSHV@@IAE?AUTVector@@XZ // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d14480 ?GetPathBaseTargetPosition@TCamComCombatSHV@@IAE?AUTVector@@XZ // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d146b0 ?FindClosestPointOnPathAndSetT@TCamComCombatSHV@@IAEXABUTVector@@@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComCombatSHV::ResetVariables() // FUNCTION: SHH 0x10d13830
+{
+	m_currentPathIndex = -1;
+	m_targetPositionSmoothingVelocity = TVector::ZERO;
+	m_positionSmoothingVelocity = TVector::ZERO;
+	m_t = 0.0f;
+	m_bColliding = false;
+	UpdateTargetAndPathInfo();
+	IObject* pCamera = TGO::GetCamera();
+	if (pCamera)
+	{
+		FindClosestPointOnPathAndSetT(pCamera->Mtx_GetWorld().rl);
+	}
+	m_position = GetCurrentPosition();
+	m_targetPosition = GetCurrentTargetPosition();
+	m_smoothedPlayerZ = TVector::ZERO;
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (pPlayer)
+	{
+		m_smoothedPlayerZ = pPlayer->Mtx_GetWorld().rz;
+	}
+	m_boneIndex = TAnimationAPI::Skel_GetBoneIndex(pPlayer->m_pMesh->GetSkelInst(), m_boneName);
+	TMatrix4 boneTransform;
+	TAnimationAPI::Skel_GetBoneTransformInModelSpace(pPlayer->m_pMesh->GetSkelInst(), m_boneIndex, boneTransform);
+	m_followBoneOffset = boneTransform.rl;
+	m_followBoneDeltaVelocity = TVector::ZERO;
+	m_followBoneDeltaSmoothed = TVector::ZERO;
+	m_pathInterpolationTimer = 0.0f;
+}
+
+bool TCamComCombatSHV::SetUsePath(const TIDString& pathName) // FUNCTION: SHH 0x10d13ad0
+{
+	for (int i = m_dPathSets.Length() - 1; i >= 0; --i)
+	{
+		if (m_dPathSets[i].m_name == pathName)
+		{
+
+
+
+
+
+
+
+
+
+
+
+
+			ASSERTMSG(m_dPathSets[i].m_bPathSetValid, TString("Invalid Path Being used"));
+			if (m_currentPathIndex >= 0 && m_currentPathIndex != i)
+			{
+				m_oldPathLocation = GetCurrentPosition();
+				m_oldPathTarget = GetCurrentTargetPosition();
+				m_pathInterpolationTimer = m_pathInterpolationTime;
+			}
+			m_currentPathIndex = i;
+			return true;
+		}
+	}
+	m_currentPathIndex = -1;
+	return false;
+}
+
+void TCamComCombatSHV::SetTarget(ICharacter* pPlayer, ICharacter* pTarget) // FUNCTION: SHH 0x10d13d60
+{
+	TBitField<96> playerCategory = pPlayer->pState->CurCategoryWithOverrides();
+	TBitField<96> targetCategory = pTarget->pState->CurCategoryWithOverrides();
+	TIDString currentPath = TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS");
+	if (m_currentTargetIndex >= 0)
+	{
+		if (m_dTargets[m_currentTargetIndex].m_name == TIDString(pTarget->pBaseInformation->m_ScriptName))
+		{
+			m_dTargets[m_currentTargetIndex].GetCurrentPath(playerCategory, targetCategory, currentPath);
+		}
+	}
+	if (currentPath == TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS"))
+	{
+		m_currentTargetIndex = -1;
+		currentPath = m_defualtPath;
+	}
+	for (int i = m_dTargets.Length() - 1; i >= 0 && m_currentTargetIndex < 0; --i)
+	{
+		if (m_dTargets[i].m_name == TIDString(pTarget->pBaseInformation->m_ScriptName))
+		{
+			if (m_dTargets[i].GetCurrentPath(playerCategory, targetCategory, currentPath))
+			{
+				m_currentTargetIndex = i;
+			}
+			else
+			{
+				currentPath = m_defualtPath;
+				break;
+			}
+		}
+	}
+	if (!SetUsePath(currentPath))
+	{
+
+
+
+		ASSERT(FALSE);
+	}
+}
+TVector TCamComCombatSHV::GetPathBasePosition() // FUNCTION: SHH 0x10d14250
+{
+	if (m_currentPathIndex >= 0 && m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths) > 0)
+	{
+		if (m_pathInterpolationTimer > 0.0f)
+		{
+			float t = 1.0f - m_pathInterpolationTimer / m_pathInterpolationTime;
+			t = MClamp(t, 0.0f, 1.0f);
+			return TGO::Interpolate(m_oldPathLocation, m_dPathSets[m_currentPathIndex].GetPositionByPathPointIndex(0, m_dWaypoints, m_dPaths), t);
+		}
+		return m_dPathSets[m_currentPathIndex].GetPositionByPathPointIndex(0, m_dWaypoints, m_dPaths);
+	}
+	return TVector::ZERO;
+}
+
+TVector TCamComCombatSHV::GetPathBaseTargetPosition() // FUNCTION: SHH 0x10d14480
+{
+	if (m_currentPathIndex >= 0 && m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths) > 0)
+	{
+		if (m_pathInterpolationTimer > 0.0f)
+		{
+			float t = 1.0f - m_pathInterpolationTimer / m_pathInterpolationTime;
+			t = MClamp(t, 0.0f, 1.0f);
+			return TGO::Interpolate(m_oldPathTarget, m_dPathSets[m_currentPathIndex].GetTargetPositionByPathPointIndex(0, m_dWaypoints, m_dPaths), t);
+		}
+		return m_dPathSets[m_currentPathIndex].GetTargetPositionByPathPointIndex(0, m_dWaypoints, m_dPaths);
+	}
+	return TVector::ZERO;
+}
+void TCamComCombatSHV::FindClosestPointOnPathAndSetT(const TVector& position) // FUNCTION: SHH 0x10d146b0
+{
+	int numberOfPathPoints = m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths);
+	if (numberOfPathPoints <= 1)
+		return;
+
+	int closestIndex = 1;
+	TVector closestPoint = m_dPathSets[m_currentPathIndex].GetPositionByPathPointIndex(0, m_dWaypoints, m_dPaths);
+
+	for (int i = 1; i < numberOfPathPoints; ++i)
+	{
+		TLineSegment lineSegment(m_dPathSets[m_currentPathIndex].GetPositionByPathPointIndex(i - 1, m_dWaypoints, m_dPaths),
+			m_dPathSets[m_currentPathIndex].GetPositionByPathPointIndex(i, m_dWaypoints, m_dPaths));
+		TVector pos = position;
+		TVector closestPointToLineSegment = lineSegment.ClosestPoint(pos);
+		float distance = (closestPointToLineSegment - position).LengthSquared();
+		float minDistance = (closestPoint - position).LengthSquared();
+		if (minDistance > distance)
+		{
+			closestIndex = i;
+			closestPoint = closestPointToLineSegment;
+		}
+	}
+
+	float distanceFromPathPoint = (m_dPathSets[m_currentPathIndex].GetPositionByPathPointIndex(closestIndex - 1, m_dWaypoints, m_dPaths) - closestPoint).LengthSquared();
+	float pathLineSegmentDistance = (m_dPathSets[m_currentPathIndex].GetPositionByPathPointIndex(closestIndex, m_dWaypoints, m_dPaths) - m_dPathSets[m_currentPathIndex].GetPositionByPathPointIndex(closestIndex - 1, m_dWaypoints, m_dPaths)).LengthSquared();
+	float pathDistanceMultiplier = MSqrt(distanceFromPathPoint / pathLineSegmentDistance);
+	float distanceAlongPath = (m_dPathSets[m_currentPathIndex].GetLocationInRangeByPathPointIndex(closestIndex, m_dPaths) - m_dPathSets[m_currentPathIndex].GetLocationInRangeByPathPointIndex(closestIndex - 1, m_dPaths)) * pathDistanceMultiplier;
+	float oldT = m_t;
+	m_t = (m_dPathSets[m_currentPathIndex].GetLocationInRangeByPathPointIndex(closestIndex - 1, m_dPaths) + distanceAlongPath) / m_dPathSets[m_currentPathIndex].GetPathLength(m_dPaths);
+	m_t = MClamp(m_t, oldT, 1.0f);
+}
 
 
 
@@ -1232,72 +1238,72 @@ TVector TCamComCombatSHV::GetCurrentEndPathPointPosition() // FUNCTION: SHH 0x10
 	return TVector::ZERO;
 }
 
-// STUB: SHH 0x10d15050 ?GoToNextPathPosition@TCamComCombatSHV@@IAEXXZ // Retail body needs reconstruction.
+void TCamComCombatSHV::GoToNextPathPosition() // FUNCTION: SHH 0x10d15050
+{
+	if (m_currentPathIndex >= 0 && m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths) > 0)
+	{
+		int index = m_dPathSets[m_currentPathIndex].GetStartPointIndexByTValue(m_t, m_dPaths);
+		if (index >= 0)
+		{
+			m_t = m_dPathSets[m_currentPathIndex].GetLocationInRangeByPathPointIndex(index + 1, m_dPaths);
+			m_t /= m_dPathSets[m_currentPathIndex].GetPathLength(m_dPaths);
+		}
+		else
+		{
+			m_t = 1.0f;
+		}
+		while ((index + 1 != m_dPathSets[m_currentPathIndex].GetStartPointIndexByTValue(m_t, m_dPaths) || m_dPathSets[m_currentPathIndex].GetStartPointIndexByTValue(m_t, m_dPaths) == -1) && m_t < 1.0f)
+		{
+			m_t += EPSILON;
+		}
+		m_t = MClamp(m_t, 0.0f, 1.0f);
+	}
+}
 
 
 
 
+void TCamComCombatSHV::GoToPreviousPathPosition() // FUNCTION: SHH 0x10d152c0
+{
+	if (m_currentPathIndex >= 0 && m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths) > 0)
+	{
+		int index = m_dPathSets[m_currentPathIndex].GetStartPointIndexByTValue(m_t, m_dPaths);
+		if (index > 0)
+		{
+			m_t = m_dPathSets[m_currentPathIndex].GetLocationInRangeByPathPointIndex(index - 1, m_dPaths) / m_dPathSets[m_currentPathIndex].GetPathLength(m_dPaths);
+		}
+		else if (index == 0)
+		{
+			m_t = 0.0f;
+		}
+		else
+		{
+			int numberOfPathPoints = m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths);
 
 
 
+			ASSERT(numberOfPathPoints != 0);
+			if (numberOfPathPoints == 1)
+				m_t = 0.0f;
+			m_t = m_dPathSets[m_currentPathIndex].GetLocationInRangeByPathPointIndex(numberOfPathPoints - 2, m_dPaths) / m_dPathSets[m_currentPathIndex].GetPathLength(m_dPaths);
+		}
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d152c0 ?GoToPreviousPathPosition@TCamComCombatSHV@@IAEXXZ // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10d154d0 ?GetPathPointPositionByIndex@TCamComCombatSHV@@IAE?AUTVector@@H@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TVector TCamComCombatSHV::GetPathPointPositionByIndex(int index) // FUNCTION: SHH 0x10d154d0
+{
+	if (m_currentPathIndex >= 0 && m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths) > 0)
+	{
+		if (m_pathInterpolationTimer > 0.0f)
+		{
+			float t = 1.0f - m_pathInterpolationTimer / m_pathInterpolationTime;
+			t = MClamp(t, 0.0f, 1.0f);
+			return TGO::Interpolate(m_oldPathTarget, m_dPathSets[m_currentPathIndex].GetPositionByPathPointIndex(index, m_dWaypoints, m_dPaths), t);
+		}
+		return m_dPathSets[m_currentPathIndex].GetPositionByPathPointIndex(index, m_dWaypoints, m_dPaths);
+	}
+	return TVector::ZERO;
+}
 int TCamComCombatSHV::GetCurrentStartPointIndex() // FUNCTION: SHH 0x10d15700
 {
 	if (m_currentPathIndex >= 0 && m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths) > 0)

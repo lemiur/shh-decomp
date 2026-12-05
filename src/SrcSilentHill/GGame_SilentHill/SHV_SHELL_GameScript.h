@@ -121,7 +121,7 @@ struct TPopupMessageData
 
 
 
-inline TPopupMessageData::TPopupMessageData() // STUB: SHH 0x10db4310 (requires the options script caller to emit)
+inline TPopupMessageData::TPopupMessageData() // FUNCTION: SHH 0x10db4310
 	: eType(PopupType_Decision), eState(PopupState_Denied), bDisableInput(true), bPauseGame(true)
 {
 }

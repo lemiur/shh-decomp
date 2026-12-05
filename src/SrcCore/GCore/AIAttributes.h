@@ -145,9 +145,9 @@ struct TAIAttributes
 	void Set_SenseUpdateRate(float);
 	float Get_TargetRecentlyVisibleTime(); // aiattributes.h:242
 	void Set_TargetRecentlyVisibleTime(float);
-	float Get_CarefulFriendlyShootAngle(); // aiattributes.h:245
+	float Get_CarefulFriendlyShootAngle() { return m_Data.m_fCarefulFriendlyShootAngle; } // aiattributes.h:245
 	void Set_CarefulFriendlyShootAngle(float);
-	bool Get_CarefulWithRangedAttacks(); // aiattributes.h:248
+	bool Get_CarefulWithRangedAttacks() { return m_Data.m_bCarefulWithRangedAttacks; } // aiattributes.h:248
 	void Set_CarefulWithRangedAttacks(bool);
 	float Get_SightFOV() const; // aiattributes.h:251
 	void Set_SightFOV(float);
@@ -196,11 +196,11 @@ struct TAIAttributes
 	void Set_BlockMinCount(int);
 	int Get_BlockMaxCount() { return m_Data.m_nBlockMaxCount; } // aiattributes.h:321
 	void Set_BlockMaxCount(int);
-	float Get_GuardErosionTime(); // aiattributes.h:324
+	float Get_GuardErosionTime() { return m_Data.m_fGuardErosionTime; } // aiattributes.h:324
 	void Set_GuardErosionTime(float);
 	float Get_GuardResetIncrementTime(); // aiattributes.h:327
 	void Set_GuardResetIncrementTime(float);
-	float Get_GuardErosionTimeCap(); // aiattributes.h:330
+	float Get_GuardErosionTimeCap() { return m_Data.m_fGuardErosionTimeCap; } // aiattributes.h:330
 	void Set_GuardErosionTimeCap(float);
 	TIDString& Get_GuardSequence() { return m_Data.m_guardSequence; } // aiattributes.h:333
 	void Set_GuardSequence(const TIDString&);
