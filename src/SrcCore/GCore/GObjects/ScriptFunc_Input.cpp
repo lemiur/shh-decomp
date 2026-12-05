@@ -253,7 +253,7 @@ float scripting::TScriptCharacter::AngleBetween2d(const TVector& A, const TVecto
 	return diff * 57.29578f;
 }
 
-float scripting::TScriptCharacter::grFacingAngle(const TVector& facing) // STUB: SHH 0x105bd830 // Open: retail stores the dot product in a float temporary before passing it to MACos; ours passes it directly.
+float scripting::TScriptCharacter::grFacingAngle(const TVector& facing) // FUNCTION: SHH 0x105bd830
 {
 	if (facing.IsZero())
 		return 0.0f;
@@ -261,8 +261,8 @@ float scripting::TScriptCharacter::grFacingAngle(const TVector& facing) // STUB:
 	TVector intended = m_scriptData->charMatrix.rz;
 	TVector UnitFacing = facing.Normal();
 	intended.Normalize();
-
-	float angle = MACos(intended ^ UnitFacing);
+	float dot = intended ^ UnitFacing;
+	float angle = MACos(dot);
 	float sign = intended.x * UnitFacing.z - intended.z * UnitFacing.x;
 	if (angle != 0.0f && sign < 0.0f)
 		angle = -angle;
@@ -504,7 +504,8 @@ float scripting::TScriptCharacter::grCharToCtrl_Z(float x, float z) // FUNCTION:
 	L_CharToCtrl(vChar, vCtrl);
 	return vCtrl.z;
 }
-// STUB: SHH 0x105be0e0 ?grCharToCtrl_Angle@TScriptCharacter@scripting@@QAEMMM@Z // Retail body remains to be reconstructed.
+float scripting::TScriptCharacter::grCharToCtrl_Angle(float x, float z) // STUB: SHH 0x105be0e0 // Open: retail copies the cross product from its return temporary at a fixed frame address; the assignment here copies through eax.
+{
 
 
 
@@ -512,28 +513,27 @@ float scripting::TScriptCharacter::grCharToCtrl_Z(float x, float z) // FUNCTION:
 
 
 
+	float angle = 0.0f;
 
+	TVector axis(0.0f, 0.0f, 1.0f);
 
+	TVector ctrl;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	L_CharToCtrl(axis, ctrl);
+	if (x != 0.0f || z != 0.0f)
+	{
+		TVector facing(x, 0.0f, z);
+		facing.Normalize();
+		TVector cross;
+		float dot = facing ^ ctrl;
+		angle = MACos(dot);
+		cross = facing % ctrl;
+		if (cross.y > 0.0f)
+			angle = -angle;
+		angle *= 57.29578f;
+	}
+	return angle;
+}
 
 void scripting::TScriptCharacter::StartUsingCharacterRelativeControls() // FUNCTION: SHH 0x105be230
 {
@@ -819,18 +819,39 @@ void scripting::TScriptCharacter::UpdateInput(int backticks) // FUNCTION: SHH 0x
 
 
 
-// STUB: SHH 0x105bf210 ?grCtrl_X@TScriptCharacter@scripting@@QAEMH@Z // Retail body remains to be reconstructed.
+float scripting::TScriptCharacter::grCtrl_X(int backtick) // FUNCTION: SHH 0x105bf210
+{
 
 
 
 
+	if (m_owner->IsAIControlled())
+	{
+		TVector omniControl(m_owner->GetAI()->ControlX(), 0.0f, m_owner->GetAI()->ControlZ());
 
+		TVector v;
+		Matrix3Transform(&v, &m_owner->pScriptData->inverse_omniMatrix, &omniControl);
 
 
+		return v.x;
+	}
+	float rValue = 0.0f;
+	const TCommandState& cs1 = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(m_owner->inputId, 3, true, backtick); // command 3: the id is not named in the evidence
+	if (cs1.m_Info.m_on)
+		rValue += cs1.m_Info.m_value;
 
+	const TCommandState& cs2 = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(m_owner->inputId, 2, true, backtick); // command 2: the id is not named in the evidence
 
 
+	if (cs2.m_Info.m_on)
+		if (cs2.m_Info.m_value > 0.0f)
+			rValue -= cs2.m_Info.m_value;
+		else
+			rValue += cs2.m_Info.m_value;
 
+	const TCommandState& cs3 = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(m_owner->inputId, 0x46, true, backtick); // command 0x46: the id is not named in the evidence
+	if (cs3.m_Info.m_on)
+		rValue = rValue < 0.0f ? -0.5f : (rValue > 0.0f ? 0.5f : 0.0f);
 
 
 
@@ -843,15 +864,39 @@ void scripting::TScriptCharacter::UpdateInput(int backticks) // FUNCTION: SHH 0x
 
 
 
+	return rValue;
+}
 
+float scripting::TScriptCharacter::grCtrl_Z(int backtick) // FUNCTION: SHH 0x105bf460
+{
 
 
+	if (m_owner->IsAIControlled())
+	{
+		TVector omniControl(m_owner->GetAI()->ControlX(), 0.0f, m_owner->GetAI()->ControlZ());
 
+		TVector v;
+		Matrix3Transform(&v, &m_owner->pScriptData->inverse_omniMatrix, &omniControl);
 
 
+		return v.z;
+	}
+	float rValue = 0.0f;
+	const TCommandState& cs1 = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(m_owner->inputId, 0, true, backtick); // command 0: the id is not named in the evidence
+	if (cs1.m_Info.m_on)
+		rValue += cs1.m_Info.m_value;
 
+	const TCommandState& cs2 = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(m_owner->inputId, 1, true, backtick); // command 1: the id is not named in the evidence
 
+	if (cs2.m_Info.m_on)
+		if (cs2.m_Info.m_value > 0.0f)
+			rValue -= cs2.m_Info.m_value;
+		else
+			rValue += cs2.m_Info.m_value;
 
+	const TCommandState& cs3 = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(m_owner->inputId, 0x46, true, backtick); // command 0x46: the id is not named in the evidence
+	if (cs3.m_Info.m_on)
+		rValue = rValue < 0.0f ? -0.5f : (rValue > 0.0f ? 0.5f : 0.0f);
 
 
 
@@ -863,53 +908,8 @@ void scripting::TScriptCharacter::UpdateInput(int backticks) // FUNCTION: SHH 0x
 
 
 
-
-
-
-
-// STUB: SHH 0x105bf460 ?grCtrl_Z@TScriptCharacter@scripting@@QAEMH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return rValue;
+}
 
 
 
@@ -952,7 +952,7 @@ float scripting::TScriptCharacter::grCtrl_CameraZ(int backtick) // FUNCTION: SHH
 
 
 
-// STUB: SHH 0x105bf770 ?grCtrl_Speed@TScriptCharacter@scripting@@QAEMH@Z // Retail body remains to be reconstructed.
+// STUB: SHH 0x105bf770 ?grCtrl_Speed@TScriptCharacter@scripting@@QAEMH@Z // Blocked: retail asserts MValidFloat(rX)/(rZ) at lines 985-986, past this skeleton slot, and reserves 0x14 per declined MValidFloat inline (StdMathTrig.h only declares it).
 
 
 
@@ -971,7 +971,7 @@ float scripting::TScriptCharacter::grCtrl_CameraZ(int backtick) // FUNCTION: SHH
 
 
 
-// STUB: SHH 0x105bf930 ?grCtrl_CameraSpeed@TScriptCharacter@scripting@@QAEMH@Z // Retail body remains to be reconstructed.
+// STUB: SHH 0x105bf930 ?grCtrl_CameraSpeed@TScriptCharacter@scripting@@QAEMH@Z // Blocked: retail asserts MValidFloat(rX)/(rZ) at lines 1010-1011, inside PlayRumble's slot, and reserves 0x14 per declined MValidFloat inline (StdMathTrig.h only declares it).
 
 
 

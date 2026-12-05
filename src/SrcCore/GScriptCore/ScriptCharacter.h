@@ -966,6 +966,7 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	float grCtrl_CameraZ(int backtick);
 	float grCtrl_Speed(int backtick);
 	float grCtrl_CameraSpeed(int backtick);
+	float grCharToCtrl_Angle(float x, float z);
 private:
 	void FindDefaultSequence();
 	void GatherMySequences(TArray<scripting::TSequence *>& sequences);
