@@ -108,7 +108,7 @@ struct TXMLSpecialFX {
 	virtual void UnlockResources() {} // FUNCTION: SHH 0x103631e0
 	virtual void PreCacheResources() {} // FUNCTION: SHH 0x103631f0
 	float GetRampTime() { return m_rampTime; } // xmlspecialfxobjects.h:115
-	float SetRampTime(float newTime); // xmlspecialfxobjects.h:116
+	float SetRampTime(float newTime) { return m_rampTime = newTime; } // xmlspecialfxobjects.h:116
 	XMLSpecialFXType GetType() const { return m_type; } // xmlspecialfxobjects.h:118
 	const char* GetTypeName() const;
 	bool IsType(XMLSpecialFXType type) const { return type == m_type; }

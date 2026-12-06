@@ -255,10 +255,10 @@ void TXMLSpecialFXManager::PreCacheDataFromXML(const char* pFilename) // STUB: S
 {
 	TFileName xmlFile(pFilename, LOWERCASE);
 
-	if (StdGetInterface()->base.pIF->pStaticParams && StdGetInterface()->base.pIF->pStaticParams->enableBinaryXML && StdGetInterface()->base.pIF->pRes->QueryResourceExists(xmlFile, RESOURCETYPE_BINARY_XML))
-		StdGetInterface()->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_BINARY_XML, 0);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(xmlFile, RESOURCETYPE_BINARY_XML))
+		IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_BINARY_XML, 0);
 	else
-		StdGetInterface()->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_XML, 0);
+		IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_XML, 0);
 	TXMLEffectsGroupManager xmlEffects;
 
 	if (!TXMLDataLoader::XML_Deserialize("SpecialFX", xmlEffects, xmlFile, true))
@@ -337,10 +337,10 @@ bool TXMLSpecialFXManager::SetEffect(const char* groupName, const char* effectTy
 bool TXMLSpecialFXManager::ResetTriggerableEffect(const char* effectTypeName, bool firstTime) // STUB: SHH 0x10819100
 {
 
-	XMLSpecialFXType effectType = GetEffectEnumeration(effectTypeName);
+	XMLSpecialFXType type = GetEffectEnumeration(effectTypeName);
 
 
-	int groupIdx = GetEffectsGroup(TGlobalEffectsList::XML_GetName(), m_effectsGroupMgr);
+	int groupIdx = GetEffectsGroup("Global", m_effectsGroupMgr);
 	if (groupIdx == -1)
 	{
 
@@ -359,7 +359,7 @@ bool TXMLSpecialFXManager::ResetTriggerableEffect(const char* effectTypeName, bo
 		TPersistentData<TXMLStateManager>::Get_(__FILE__, __LINE__).Init(pGroup->m_effects[indices[0]]);
 	}
 
-	TPersistentData<TXMLStateManager>::Get_(__FILE__, __LINE__).ClearEffectToGlobal(effectType);
+	TPersistentData<TXMLStateManager>::Get_(__FILE__, __LINE__).ClearEffectToGlobal(type);
 
 	return true;
 }
@@ -571,7 +571,7 @@ const char* TXMLSpecialFXManager::GetEffectGroupNameByType(int type) // FUNCTION
 
 
 
-void TXMLSpecialFXManager::SHVDOFHackFunction(float Near, float FocusPoint, float Far, float Power, bool bEnabled, float rampTime, int channel) // STUB: SHH 0x10819e80
+void TXMLSpecialFXManager::SHVDOFHackFunction(float Near, float FocusPoint, float Far, float Power, bool bEnabled, float rampTime, int channel) // FUNCTION: SHH 0x10819e80
 {
 	if (bEnabled)
 	{
