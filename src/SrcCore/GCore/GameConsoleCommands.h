@@ -401,4 +401,6 @@ struct TConsoleCommnadPlaycin : public TConsoleCommand
 	virtual bool Execute(const TArray<TString>& dArgs);
 };
 
+bool IsAlpha(char c); // declared here rather than StdMem_Helper.h to avoid /O2 scheduling drift in MXML.cpp
+
 #endif

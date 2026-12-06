@@ -40,9 +40,9 @@ static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-
-
-
+#include "Manager_Object.h"
+#include "CharScriptImplement.h"
+#include <stdio.h>
 
 
 
@@ -1096,56 +1096,56 @@ bool TConsoleCommandNextmap::Execute(const TArray<TString>&) // FUNCTION: SHH 0x
 	}
 	return true;
 }
+bool TConsoleCommandSay::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014d4c0
+{
+	if (dArgs.Length() != 2 || EqualsI(*dArgs[1], "-h"))
+	{
+		IStandard->base.pIF->lpConsole->printf("<Help> Enter a recording ID (eg.BFY001), or type text you want to say surrounded by quotes.");
+		return true;
+	}
 
+	ICharacter* pChar = gGame->GetPrimaryCharacter();
+	if (!pChar)
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	int played = 0;
+	if (dArgs[1].Length() == 6 && IsDigit((*dArgs[1])[3]) && IsDigit((*dArgs[1])[4]) && IsDigit((*dArgs[1])[5]))
+	{
+		played = TGO::Interface_DialogueEngine()->StartExplicitLine(pChar, dArgs[1]);
+	}
+	else if (dArgs[1].Length() == 3 && IsAlpha((*dArgs[1])[0]) && IsAlpha((*dArgs[1])[1]) && IsAlpha((*dArgs[1])[2]))
+	{
+		TString Uppercase = dArgs[1];
+		Uppercase.ToUpper();
+		played = pChar->PlayDialogLine(*Uppercase, NULL, false, false, NULL);
+	}
+	else
+	{
+		TString Dummy = "";
+		TString DialogueType;
+		TString SpeakerTag;
+		for (int i = 0, numLines = TGO::Interface_DialogueEngine()->Lines.Length(); i < numLines; ++i)
+		{
+			TDialogueLine& line = TGO::Interface_DialogueEngine()->Lines[i];
+			if (StrICmp(*line.Tag, *dArgs[1]) == 0)
+			{
+				SpeakerTag.Set(*line.Name.Mid(3, 3));
+				line.LastTimePlayed = 0.0f;
+				DialogueType.Set(*TGO::Interface_DialogueEngine()->Types[line.TypeIndex].m_name);
+				DialogueType.ToUpper();
+				break;
+			}
+		}
+		if (!Dummy.IsEmpty()) // original bug: checks Dummy instead of DialogueType
+		{
+			TGO::Interface_DialogueEngine()->ClearTypeTimer(pChar, Dummy);
+			played = TGO::Interface_DialogueEngine()->PlayDialog(pChar, DialogueType, Dummy, Dummy, SpeakerTag, dArgs[1]);
+		}
+	}
+	if (!played)
+		IStandard->base.pIF->lpConsole->printf("Could not find dialogue to play.");
+	return true;
+}
 
 
 
@@ -1341,54 +1341,54 @@ bool TConsoleCommandWarp::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TConsoleCommandLogInstances::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014e350
+{
+	TArray<IObject*>* objects = &gGame->m_pManagerObject->QueryObjects();
+	THashString<unsigned int, 101> dHash;
+	unsigned int* value;
+	for (int i = 0; i < objects->Length(); ++i)
+	{
+		const char* pName = (*objects)[i]->GetScriptName();
+		if (dHash.Find(value, pName))
+			(*value)++;
+		else
+			dHash.Insert(pName, 1);
+	}
+	TArray<const char*> dName;
+	TArray<unsigned int> dCount;
+	dHash.AccumulateNames(dName);
+	dHash.AccumulateData(dCount);
+	for (int i = 0; i < dName.Length() - 1; ++i)
+	{
+		for (int j = i + 1; j < dName.Length(); ++j)
+		{
+			if (StrICmp(dName[i], dName[j]) > 0)
+			{
+				const char* temp = dName[i];
+				dName[i] = dName[j];
+				dName[j] = temp;
+				unsigned int tempCount = dCount[i];
+				dCount[i] = dCount[j];
+				dCount[j] = tempCount;
+			}
+		}
+	}
+	int total = 0;
+	for (int i = 0; i < dCount.Length(); ++i)
+		total += dCount[i];
+	Log(TString("---> Logging instance count (%d total)", total));
+	IStandard->base.pIF->lpConsole->printf("---------------------");
+	for (int i = 0; i < dName.Length(); ++i)
+	{
+		char buffer[256];
+		sprintf(buffer, "%3d %s", dCount[i], dName[i]);
+		IStandard->base.pIF->lpConsole->printf(buffer);
+		IStandard->base.pLog(buffer);
+	}
+	IStandard->base.pIF->lpConsole->printf("---------------------");
+	IStandard->base.pIF->lpConsole->printf("%d instances logged");
+	return true;
+}
 
 
 
@@ -1745,59 +1745,59 @@ bool TConsoleCommandExecuteScriptTarget::Execute(const TArray<TString>& dArgumen
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TConsoleDismember::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x101511a0
+{
+	ICharacter* pPrimaryChar = gGame->GetPrimaryCharacter();
+	if (!pPrimaryChar)
+		return false;
+	if (!pPrimaryChar->pScriptData)
+		return false;
+	if (!pPrimaryChar->pScriptData->m_pLocalHealthManager)
+		return false;
+	TIDString pMask[40];
+	int count = 0;
+	for (int i = 0; i < pPrimaryChar->pScriptData->m_pLocalHealthManager->m_dHPGroups.Length(); ++i)
+	{
+		if (pPrimaryChar->pScriptData->m_pLocalHealthManager->m_dHPGroups[i]->m_HitPoints != 0.0)
+			pMask[count++] = pPrimaryChar->pScriptData->m_pLocalHealthManager->m_dHPGroups[i]->m_GroupName;
+	}
+	if (!count)
+		return true;
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf("Usage: dismember bitmask");
+		for (int i = 0; !pMask[i].IsEmpty(); ++i)
+			IStandard->base.pIF->lpConsole->printf(TString("  0x%03X %s", 1 << i, pMask[i].ToString().GetBufPtr()));
+		return true;
+	}
+	int mask = 0;
+	int maskIdx = 0;
+	while ((*dArguments[1])[maskIdx])
+	{
+		mask <<= 4;
+		switch ((*dArguments[1])[maskIdx])
+		{
+		case '0': case '1': case '2': case '3': case '4':
+		case '5': case '6': case '7': case '8': case '9':
+			mask += (*dArguments[1])[maskIdx] - '0';
+			break;
+		case 'A': case 'B': case 'C': case 'D': case 'E': case 'F':
+			mask += (*dArguments[1])[maskIdx] - 'A' + 10;
+			break;
+		case 'a': case 'b': case 'c': case 'd': case 'e': case 'f':
+			mask += (*dArguments[1])[maskIdx] - 'A' + 10; // original bug: 'A' instead of 'a'
+			break;
+		}
+		++maskIdx;
+	}
+	for (int i = 0; !pMask[i].IsEmpty(); ++i)
+	{
+		if ((1 << i) & mask)
+			pPrimaryChar->pScriptData->m_pLocalHealthManager->SetGroupHitPoints(pMask[i], 0.0f);
+	}
+	Log(TString("Processed 0x%03X", mask));
+	return true;
+}
 
 
 
