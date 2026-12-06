@@ -35,7 +35,7 @@ float IWeapon::sm_shootFromModeParam;
 struct TWeaponComponentController
 {
 	TWeaponComponentBase* operator()(TXMLPropertyFormatter& f, const char* name) const;
-}; static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+}; static inline TEInterface* IEngine() { return IStandard->base.pIF; } struct TWeaponFirePointQuestionInfo { TWeaponFirePointQuestionInfo() : m_out_firePoint(true), m_out_projectilePath(0.0f, 0.0f, 0.0f), m_out_projectileOffset(0.0f, 0.0f, 0.0f) {} TMatrix4 m_out_firePoint; TVector m_out_projectilePath; TVector m_out_projectileOffset; };
 #include "../../../SrcOptionalLibs/TSaxParser/TSaxParser.h"
 #include "StdRTTI.h"
 #include "WpnComCasing.h"
@@ -612,59 +612,59 @@ void IWeapon::ChangeState(eWeaponStates newState) // FUNCTION: SHH 0x1043adb0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IWeapon::DoesBallisticHitTarget(int targetID) // STUB: SHH 0x1043ae90 // Body complete; TVector::Normal() expands inline vs retail call (StdMathVector.h lever #25).
+{
+	TVector dir = Mtx_GetWorld().rz;
+	TWeaponMuzzleVelocityQuestionInfo info;
+	TWeaponMaxRangeQuestionInfo range;
+	info.fireGroup = m_defaultFireGroup;
+	info.fireMode = m_defaultFireMode;
+	range.fireGroup = m_defaultFireGroup;
+	range.fireMode = m_defaultFireMode;
+	for (int i = 0, count = m_components.Length(); i < count; ++i)
+	{
+		m_components[i]->Question(WEAPON_QUESTION_MUZZLEVELOCITY, &info);
+		m_components[i]->Question(WEAPON_QUESTION_MAXRANGE, &range);
+	}
+	float dt = 0.0333f;
+	float velocity = info.m_out_velocity;
+	float maxRange = range.m_out_max_range;
+	if (velocity == 0.0f)
+	{
+		velocity = 100000.0f;
+		maxRange = 3000.0f;
+	}
+	float totalTime = maxRange / velocity;
+	int numIter = (int)(totalTime / dt);
+	if (numIter < 1)
+		numIter = 1;
+	TCollision coll;
+	TArray<IObject*> ignoreList;
+	ICharacter* pCharOwner = CharacterOwner();
+	if (pCharOwner)
+		ignoreList.Add((IObject*)pCharOwner->pCapsules);
+	ignoreList.Add(Owner());
+	TWeaponFirePointQuestionInfo fpinfo;
+	for (int i = 0, count = m_components.Length(); i < count; ++i)
+		m_components[i]->Question(WEAPON_QUESTION_FIREPOINT, &fpinfo);
+	TVector startPos = fpinfo.m_out_firePoint.rl;
+	TVector endPos = fpinfo.m_out_firePoint.rl;
+	TVector vel = fpinfo.m_out_projectilePath.Normal() * velocity;
+	IObject* pObjectHit = 0;
+	for (int i = 0; i < numIter; ++i)
+	{
+		startPos = endPos;
+		endPos = startPos + vel * dt;
+		TCollision lineColl;
+		if (TGO::TestCollision_LineTrace(lineColl, startPos, endPos, 0.0f, 0x451c, &pObjectHit, &ignoreList))
+		{
+			if (pObjectHit && pObjectHit->GetID() == targetID)
+				return true;
+		}
+		vel += TVector(0.0f, -385.82678f, 0.0f) * dt;
+	}
+	return false;
+}
 
 
 
@@ -2221,6 +2221,7 @@ template IInstance* TScriptDefTemplate<IWeapon>::CreateDefaultInstance();
 // FUNCTION: SHH 0x104432b0 ??0TWeaponXMLPreCacher@@QAE@XZ
 // FUNCTION: SHH 0x10443360 ??1TWeaponXMLPreCacher@@QAE@XZ
 // FUNCTION: SHH 0x10448f00 ??4TWeaponXMLPreCacher@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10442cf0 ??0TWeaponFirePointQuestionInfo@@QAE@XZ
 // FUNCTION: SHH 0x10446440 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentController@@@TXMLPropertyFormatter@@QAEXABUTWeaponComponentController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
 // FUNCTION: SHH 0x104489c0 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
 // FUNCTION: SHH 0x10448ab0 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
