@@ -7,9 +7,9 @@
 #include "../../../Standard/StdTrivialMemoryPool.h"
 #include "../../../StdGlobal/EGInterface.h"
 // path: Slayer\Engine\eGraphics\scene\RndLight.cpp
-
+#include "../material/RndMaterial.h"
 unsigned int TRndProjectorLight::s_shaderConstantKey; // GLOBAL: SHH 0x11e0cc10
-
+static inline TResourceManager* IResourceManager() { return IStandard->base.pIF->pRes; }
 static TRndStructPool<TRndProjectorLight> s_clonedProjectorLights; // GLOBAL: SHH 0x11e0cc14
 static TRndStructPool<TRndPixelLight> s_clonedPixelLights; // GLOBAL: SHH 0x11e0cc24
 static TArray<TRndLightAssociation> s_deferredLightAssociationRemoveList; // GLOBAL: SHH 0x11e0cc34
@@ -274,141 +274,141 @@ TRndLight::TRndLight() // FUNCTION: SHH 0x110e90e0
 }
 
 
-void TRndLight::LoadFromArchive(TArchive& archive) // STUB: SHH 0x110e91e0 // The base light archive field order and legacy version branches are incomplete.
+void TRndLight::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110e91e0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	archive.Serialize(m_pName, 32);
+	m_name = TIDString(m_pName);
+
+	unsigned int lightTypeUlong;
+	archive << lightTypeUlong;
+	m_type = static_cast<TRndLightType>(lightTypeUlong);
+
+	if (archive.version > 0xb0013)
+	{
+		unsigned int transformabilityUlong;
+		archive << transformabilityUlong;
+		m_transformability = static_cast<TRndLightTransformabilityType>(transformabilityUlong);
+	}
+	else
+	{
+		bool isStatic;
+		archive << isStatic;
+		if (isStatic)
+			m_transformability = RND_LIGHT_TRANFORMABILITY_STATIC;
+		else
+			m_transformability = RND_LIGHT_TRANFORMABILITY_TRANSLATABLE;
+	}
+
+	if (archive.version > 0xb002a)
+	{
+		unsigned int affectsSector;
+		archive << affectsSector;
+		m_affectsSector = static_cast<TRndLightAffectsSectorType>(affectsSector);
+
+		unsigned int numModelIDs;
+		archive << numModelIDs;
+		for (unsigned int i = 0; i < numModelIDs; ++i)
+		{
+			unsigned int dummy;
+			archive << dummy;
+		}
+	}
+
+	bool affectsStatic;
+	archive << affectsStatic;
+	if (affectsStatic)
+		m_flags |= RND_LIGHT_FLAG_AFFECTSSTATIC;
+	else
+		m_flags &= ~RND_LIGHT_FLAG_AFFECTSSTATIC;
+
+	if (archive.version > 0xb0013)
+	{
+		bool affectsCharacters;
+		bool affectsProps;
+		archive << affectsCharacters;
+		archive << affectsProps;
+		if (affectsCharacters)
+			m_flags |= RND_LIGHT_FLAG_AFFECTSCHARACTERS;
+		else
+			m_flags &= ~RND_LIGHT_FLAG_AFFECTSCHARACTERS;
+		if (affectsProps)
+			m_flags |= RND_LIGHT_FLAG_AFFECTSPROPS;
+		else
+			m_flags &= ~RND_LIGHT_FLAG_AFFECTSPROPS;
+	}
+	else
+	{
+		bool affectsDynamic;
+		archive << affectsDynamic;
+		if (affectsDynamic)
+		{
+			m_flags |= RND_LIGHT_FLAG_AFFECTSCHARACTERS;
+			m_flags |= RND_LIGHT_FLAG_AFFECTSPROPS;
+		}
+		else
+		{
+			m_flags &= ~RND_LIGHT_FLAG_AFFECTSCHARACTERS;
+			m_flags &= ~RND_LIGHT_FLAG_AFFECTSPROPS;
+		}
+	}
+
+	if (archive.version > 0xb001c)
+	{
+		bool affectsParticles;
+		archive << affectsParticles;
+		if (affectsParticles)
+			m_flags |= RND_LIGHT_FLAG_AFFECTS_PARTICLES;
+		else
+			m_flags &= ~RND_LIGHT_FLAG_AFFECTS_PARTICLES;
+	}
+
+	if (archive.version > 0xb0019)
+	{
+		bool isLightmapped;
+		archive << isLightmapped;
+		if (isLightmapped)
+			m_flags |= RND_LIGHT_FLAG_LIGHTMAPPED;
+		bool isLightmapShadowcaster;
+		archive << isLightmapShadowcaster;
+	}
+
+	if (archive.version > 0xb001b)
+	{
+		bool isAffectingSubsurfaceAndRim;
+		archive << isAffectingSubsurfaceAndRim;
+		if (isAffectingSubsurfaceAndRim)
+			m_flags |= RND_LIGHT_FLAG_AFFECTS_SUBSURFACE_AND_RIM;
+	}
+
+	TRndColor color;
+	archive << color.r;
+	archive << color.g;
+	archive << color.b;
+	color.a = 1.0f;
+	for (int i = 0; i < 1; ++i)
+		m_color[i] = color;
+
+	unsigned int attenuationTypeUlong;
+	archive << attenuationTypeUlong;
+	m_attenuationType = static_cast<TRndLightAttenuationType>(attenuationTypeUlong);
+
+	if (archive.version > 0xb0028)
+		archive << m_attenuationPower;
+	else
+		m_attenuationPower = 1.0f;
+
+	if (m_attenuationType == RND_LIGHT_ATTENUATION_LINEAR)
+		m_attenuationPower = 1.0f;
+
+	if (archive.version > 0xb0019)
+	{
+		float indirectStrength;
+		archive << indirectStrength;
+		unsigned int numJitterSamples;
+		archive << numJitterSamples;
+		float jitterRadius;
+		archive << jitterRadius;
+	}
 
 
 
@@ -890,125 +890,125 @@ void TRndProjectorLight::DefaultDestructor() // FUNCTION: SHH 0x110ea860
 
 
 
-void TRndProjectorLight::LoadFromArchive(TArchive& archive, bool bSkipTextureLoading) // STUB: SHH 0x110eaab0 // The projector archive reader still needs the versioned resource and transform branches.
+void TRndProjectorLight::LoadFromArchive(TArchive& archive, bool bSkipTextureLoading) // FUNCTION: SHH 0x110eaab0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndLight::LoadFromArchive(archive);
+	float nearPlane;
+	float farPlane;
+	float aspect;
+	float fov;
+	TMatrix4 worldMatrix;
+	archive << nearPlane;
+	archive << farPlane;
+	archive << aspect;
+	archive << fov;
+	worldMatrix.Serialize(archive);
+	if (nearPlane < 1.0f)
+		nearPlane = 1.0f;
+	SetNearClip(nearPlane);
+	SetFarClip(farPlane);
+	SetFOV(fov);
+	SetAspectRatio(aspect);
+	SetMatrix(worldMatrix);
+	SetLightType(m_type);
+
+	unsigned int colorSourceTypeUlong;
+	archive << colorSourceTypeUlong;
+	m_colorSourceType = static_cast<TRndLightColorSourceType>(colorSourceTypeUlong);
+
+	bool shadowmapContainsStatic = false;
+	bool shadowmapContainsDynamic = false;
+	if (archive.version > 0xb0019)
+	{
+		archive << shadowmapContainsStatic;
+		archive << shadowmapContainsDynamic;
+	}
+	else
+	{
+		bool isAShadowCaster;
+		archive << isAShadowCaster;
+		if (isAShadowCaster)
+		{
+			shadowmapContainsStatic = true;
+			shadowmapContainsDynamic = true;
+		}
+	}
+	float shadowmapDepthBias;
+	archive << shadowmapDepthBias;
+	SetShadowmapContainsStatic(shadowmapContainsStatic);
+	SetShadowmapContainsDynamic(shadowmapContainsDynamic);
+
+	TResource<TRndMaterial> pMaterial;
+	TResource<TRndTexture> pTexture;
+	unsigned int numLights = 1;
+	if (m_type == RND_LIGHT_OMNI)
+		numLights = 6;
+
+	if (TResourceManager::s_bUseResourceManager)
+		IResourceManager()->BeginStreamGroup(-1);
+
+	for (unsigned int i = 0; i < numLights; ++i)
+	{
+		char assetName[33];
+		assetName[32] = '\0';
+		pTexture = TRndDisplayManager::m_pWhiteTexture;
+		pMaterial = TResource<TRndMaterial>::Null;
+
+		if (m_colorSourceType == RND_LIGHT_COLORSOURCE_MATERIAL)
+		{
+			if (archive.version < 0xb0022)
+				archive.Serialize(assetName, 16);
+			else
+				archive.Serialize(assetName, 32);
+			pMaterial = TRndMaterial::CreateFromAsset(assetName);
+		}
+		else if (m_colorSourceType == RND_LIGHT_COLORSOURCE_TEXTURE)
+		{
+			if (archive.version < 0xb0022)
+				archive.Serialize(assetName, 16);
+			else
+				archive.Serialize(assetName, 32);
+			if (!bSkipTextureLoading)
+				pTexture = TRndTexture::CreateFromAsset(assetName);
+		}
+
+		if (i == 0)
+		{
+			m_pTexture = pTexture;
+			m_pMaterial = pMaterial;
+		}
+		else
+		{
+			TRndProjectorLight* pSubLight = new TRndProjectorLight(true);
+			m_pSubLight[i] = pSubLight;
+			pSubLight->SetNearClip(nearPlane);
+			pSubLight->SetFarClip(farPlane);
+			pSubLight->SetFOV(fov);
+			pSubLight->SetAspectRatio(aspect);
+			pSubLight->SetMatrix(worldMatrix);
+			pSubLight->SetLightType(RND_LIGHT_SPOT);
+			pSubLight->SetClearFunction(0x11, TColor(0xff, 0xff, 0xff, 0xff), 1.0f, 0);
+			pSubLight->m_flags = m_flags;
+			pSubLight->SetAttenuationType(m_attenuationType, m_attenuationPower);
+			pSubLight->m_colorSourceType = m_colorSourceType;
+			pSubLight->m_pTexture = pTexture;
+			pSubLight->m_pMaterial = pMaterial;
+			for (int j = 0; j < 1; ++j)
+				pSubLight->m_color[j] = m_color[j];
+		}
+	}
+
+	if (TResourceManager::s_bUseResourceManager)
+		IResourceManager()->EndStreamGroup();
+
+	// Original bug: ORs 0x2000000 (RND_LIGHT_FLAG_LIMIT_ACCESS) into 8-bit m_usageFlags.
+	m_usageFlags |= 0x2000000;
+	SetClearFunction(0x11, TColor(0xff, 0xff, 0xff, 0xff), 1.0f, 0);
+	if (m_flags & 0x2000000)
+	{
+		m_usageFlags |= RND_CAMUSAGE_LIMITED_ACCESS;
+		m_flags |= RND_LIGHT_FLAG_LIMITED_ACCESS;
+	}
 
 
 
