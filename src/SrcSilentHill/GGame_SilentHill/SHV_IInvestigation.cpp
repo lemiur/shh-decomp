@@ -11,9 +11,9 @@
 #include "TProperty.h"
 #include "StdRTTI.h"
 #include "ICameraControl.h"
-struct IInvestigationFocusPoint;
-struct IInvestigation;
-struct IInvestigationPuzzleController;
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../SrcCore/GCore/IUIManager.h"
 #include "SHV_IAlex.h"
 // FUNCTION: SHH 0x10e5c5e0 ??0?$TArray@PAUIInvestigationFocusPoint@@@@QAE@XZ
 // FUNCTION: SHH 0x10e5c660 ??1?$TArray@PAUIInvestigationFocusPoint@@@@UAE@XZ
@@ -877,299 +877,321 @@ void IInvestigation::UnGhost() // FUNCTION: SHH 0x10e54920
 			m_eState = INVESTIGATION_STATE_INVITE;
 		}
 	}
+}inline bool IInvestigation::Camera_IsTweenDone() { return true; }
+inline bool IInvestigation::ActiveFPHasChanged() { return m_pLastFP != m_pActiveFocusPoint; }
+inline void IInvestigation::AcceptNewFP() { m_pLastFP = m_pActiveFocusPoint; m_lastHighlightedAction = m_pActiveFocusPoint->GetAction(); }
+
+void IInvestigation::ProcessState(float elapsed) // FUNCTION: SHH 0x10e54a20
+{
+	bool bDone = false;
+	if (CheckForExternalActions())
+	{
+		if (GetActiveFocusPoint())
+		{
+			GetActiveFocusPoint()->RemoveAllMessages();
+			GetActiveFocusPoint()->Deactivate();
+		}
+		RemoveInvitation();
+		m_lastHighlightedAction = IInvestigationFocusPoint::TYPE_NONE;
+		m_eState = INVESTIGATION_STATE_LOOK_FOR_ACTION_POINTS;
+	}
+
+	m_bInterrupted |= HandleInterrupt();
+
+	while (!bDone)
+	{
+		if (m_pItemQueuedForFP)
+		{
+			if (m_eState == INVESTIGATION_STATE_INVITATION_STANDS)
+			{
+				m_eState = INVESTIGATION_STATE_ITEM_PLACED_EXTERNALLY;
+				m_nCountDown = 5;
+			}
+			if (m_eState == INVESTIGATION_STATE_INVITE)
+			{
+				PlayerInput_Action();
+			}
+			else if (m_eState == INVESTIGATION_STATE_INVITATION_TO_ACTION_POINT_STANDS)
+			{
+				IWeapon* pItem = m_pItemQueuedForFP;
+				m_pItemQueuedForFP = 0;
+				bool bPlaced = PlaceItem(pItem);
+				m_pItemQueuedForFP = pItem;
+				if (!bPlaced)
+				{
+					ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+					if (pPlayer)
+					{
+						m_pItemQueuedForFP->SetOwner(0);
+						pPlayer->Inventory()->Pack(m_pItemQueuedForFP);
+					}
+				}
+			}
+		}
+
+		switch (m_eState)
+		{
+		case INVESTIGATION_STATE_INVITE:
+			if (CharacterStatePreventsEntry())
+			{
+				bDone = true;
+				break;
+			}
+			m_bInterrupted = false;
+			m_highlightedAction = IInvestigationFocusPoint::TYPE_NONE;
+			m_lastHighlightedAction = IInvestigationFocusPoint::TYPE_NONE;
+			SetNewActiveFP(0);
+			if (!CharWithinAcceptableAngle())
+			{
+				bDone = true;
+				break;
+			}
+			if (FindActiveFocusPoint(false))
+			{
+				DisplayInvitation(INVITE_TO_INVESTIGATE);
+				Character_SetInvestigationBound(this);
+				Character_InformOfInvitation();
+				m_eState = NextState();
+			}
+			else
+			{
+				m_eState = INVESTIGATION_STATE_EXIT;
+			}
+			break;
+
+		case INVESTIGATION_STATE_ITEM_PLACED_EXTERNALLY:
+			--m_nCountDown;
+			if (m_nCountDown != 0)
+				break;
+			{
+				ICharacter* pPlayer = (ICharacter*)TGO::GetPlayer();
+				if (pPlayer->m_script)
+					pPlayer->m_script->SwitchState(9, true);
+				m_eState = INVESTIGATION_STATE_BEGIN_MOVING_PLAYER_INTO_POSITION;
+			}
+			break;
+
+		case INVESTIGATION_STATE_INVITATION_STANDS:
+			if (!CharWithinAcceptableAngle())
+			{
+				RemoveInvitation();
+				m_lastHighlightedAction = IInvestigationFocusPoint::TYPE_NONE;
+				Character_SetInvestigationBound(0);
+				Character_ClearInvestigationBound();
+				m_eState = INVESTIGATION_STATE_INVITE;
+				bDone = false;
+			}
+			else
+			{
+				m_eState = NextState();
+				if (m_eState == INVESTIGATION_STATE_INVITATION_STANDS)
+					bDone = true;
+				else
+					bDone = false;
+			}
+			break;
+
+		case INVESTIGATION_STATE_BEGIN_MOVING_PLAYER_INTO_POSITION:
+			Character_BeginTween();
+			Character_StopHeadTracking();
+			SetInputLockoutTimer();
+			m_eState = NextState();
+			break;
+
+		case INVESTIGATION_STATE_MOVE_PLAYER_INTO_POSITION:
+			m_eState = NextState();
+			bDone = false;
+			break;
+
+		case INVESTIGATION_STATE_INVITATION_EXIT:
+			RemoveInvitation();
+			m_lastHighlightedAction = IInvestigationFocusPoint::TYPE_NONE;
+			if (m_dSurpriseTriggerList.Length() != 0)
+				m_eState = INVESTIGATION_STATE_SURPRISE;
+			else
+				m_eState = NextState();
+			bDone = false;
+			break;
+
+		case INVESTIGATION_STATE_SURPRISE:
+			SendSurpriseTriggers();
+			m_eState = NextState();
+			bDone = false;
+			break;
+
+		case INVESTIGATION_STATE_WAIT_FOR_SURPRISE_END:
+			bDone = true;
+			break;
+
+		case INVESTIGATION_STATE_BEGIN_FIRST_PERSON:
+			StartFirstPersonCamera();
+			StartFlashlight();
+			WakeAllFocusPoints();
+			m_eState = NextState();
+			bDone = true;
+			break;
+
+		case INVESTIGATION_STATE_WAIT_FOR_FIRST_PERSON:
+			bDone = true;
+			{
+				ICameraControl* pInvCam = TGO::GetCameraManager()->FindDefaultCamera("Investigation");
+				TCameraControlComponentBase* pCamCom = pInvCam->FindComponent(0x24); // R36: unused local kept by /Od
+				m_eState = NextState();
+				if (m_PuzzleController.GetPtr())
+					m_PuzzleController.GetPtr()->Start();
+			}
+			break;
+
+		case INVESTIGATION_STATE_LOOK_FOR_ACTION_POINTS:
+			bDone = true;
+			if (Camera_IsTweenDone())
+			{
+				if (FindActiveFocusPoint(!m_bFixedCameraView))
+				{
+					if (m_input != INPUT_NONE && m_input != INPUT_ACTION)
+					{
+						m_eState = NextState();
+					}
+					else if (m_highlightedAction != IInvestigationFocusPoint::TYPE_NONE)
+					{
+						m_eState = INVESTIGATION_STATE_INVITE_TO_ACTION_POINT;
+						bDone = false;
+					}
+				}
+				else
+				{
+					m_eState = INVESTIGATION_STATE_END_FIRST_PERSON;
+				}
+			}
+			break;
+
+		case INVESTIGATION_STATE_INVITE_TO_ACTION_POINT:
+			if (ActiveFPHasChanged())
+			{
+				if (m_pLastFP)
+				{
+					m_pLastFP->RemoveAllMessages();
+					RemoveInvitation();
+				}
+				AcceptNewFP();
+				bDone = false;
+			}
+			bDone = false;
+			DisplayInvitation(INVITE_TO_ACTION);
+			m_eState = NextState();
+			break;
+
+		case INVESTIGATION_STATE_INVITATION_TO_ACTION_POINT_STANDS:
+			bDone = true;
+			if (m_PuzzleController.GetPtr())
+				m_PuzzleController.GetPtr()->Tick();
+			if (FindActiveFocusPoint(!m_bFixedCameraView))
+			{
+				if (m_highlightedAction == IInvestigationFocusPoint::TYPE_NONE)
+				{
+					RemoveInvitation();
+					m_lastHighlightedAction = IInvestigationFocusPoint::TYPE_NONE;
+					m_eState = INVESTIGATION_STATE_LOOK_FOR_ACTION_POINTS;
+				}
+				else
+				{
+					if (m_lastHighlightedAction != m_highlightedAction || m_pLastFP != m_pActiveFocusPoint)
+					{
+						if (m_pLastFP)
+							RemoveInvitation();
+						AcceptNewFP();
+						bDone = false;
+						m_eState = INVESTIGATION_STATE_INVITE_TO_ACTION_POINT;
+						break;
+					}
+					m_eState = NextState();
+					if ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) ||
+						static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) &&
+						m_highlightedAction != IInvestigationFocusPoint::TYPE_PUZZLE_BLOCK_SLIDER)
+					{
+						_UI::IUIManager::Instance()->EnableCursor();
+					}
+					if (m_eState == INVESTIGATION_STATE_PERFORM_PUZZLE_CONTROLLER_ACTION)
+						bDone = false;
+				}
+			}
+			else
+			{
+				m_eState = INVESTIGATION_STATE_END_FIRST_PERSON;
+			}
+			break;
+
+		case INVESTIGATION_STATE_PERFORM_ACTION:
+			RemoveInvitation();
+			m_lastHighlightedAction = IInvestigationFocusPoint::TYPE_NONE;
+			if (PerformAction())
+				m_eState = NextState();
+			else
+				m_eState = INVESTIGATION_STATE_INVITATION_TO_ACTION_POINT_STANDS;
+			break;
+
+		case INVESTIGATION_STATE_WAIT_FOR_ACTION:
+			bDone = true;
+			if (!m_pActiveFocusPoint->IsPreformingAction())
+			{
+				HideInactiveInvitations();
+				m_eState = NextState();
+			}
+			break;
+
+		case INVESTIGATION_STATE_PERFORM_PUZZLE_CONTROLLER_ACTION:
+			if (m_PuzzleController.GetPtr())
+				m_PuzzleController.GetPtr()->ActionStart();
+			m_eState = NextState();
+			break;
+
+		case INVESTIGATION_STATE_WAIT_FOR_PUZZLE_CONTROLLER_ACTION:
+			bDone = true;
+			if (m_PuzzleController.GetPtr())
+			{
+				if (!m_PuzzleController.GetPtr()->ActionTick(elapsed))
+					m_eState = NextState();
+			}
+			else
+			{
+				m_eState = NextState();
+			}
+			break;
+
+		case INVESTIGATION_STATE_END_FIRST_PERSON:
+			Character_EndTween();
+			RemoveInvitation();
+			m_lastHighlightedAction = IInvestigationFocusPoint::TYPE_NONE;
+			StopFlashlight();
+			RestoreCamera();
+			SendExitTriggers();
+			Character_StartHeadTracking();
+			if (FindActiveFocusPoint(false))
+				m_eState = NextState();
+			else
+				m_eState = INVESTIGATION_STATE_EXIT;
+			break;
+
+		case INVESTIGATION_STATE_EXIT:
+			bDone = true;
+			Character_EndTween();
+			HasBeenUnTriggered();
+			SleepAllFocusPoints();
+			if (Ghosted())
+				DeactivateTick();
+			break;
+
+		default:
+			bDone = true;
+			break;
+		}
+
+		if (m_pItemQueuedForFP)
+			bDone = true;
+	}
+
+	m_input = INPUT_NONE;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
