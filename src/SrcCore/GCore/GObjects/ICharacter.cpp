@@ -72,10 +72,10 @@ static const TIDString g_idsDefault("Default");
 #include "ScriptFX.h"
 #include "GameCharState.h"
 #include "ReactionSystem.h"
+#include "XMLDataLoader.hpp"
 
-
-
-
+static const char* g_pCharacterTextureSuffix = 0;
+#include "DodgeTable.h"
 
 
 
@@ -576,98 +576,98 @@ void ICharacterVariationManager::PreCache() // FUNCTION: SHH 0x10513130
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool ICharacterVariationManager::InitXML() // FUNCTION: SHH 0x10513330
+{
+	m_bInited = true;
+	bool bForceGen = false;
+	TFileName fileName("gameinfo\\CharacterVariations.xml");
+	TFileName PathFilename("gameinfo\\CharacterVariations\\*.*");
+	TFileName finalFile("gameinfo\\FinalCharacterVariation.xmb");
+
+
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML)
+	{
+		bForceGen = IStandard->base.pIF->pStaticParams->forceGenBinaryXML;
+		if (!bForceGen && IStandard->base.pIF->pStaticParams->genBinaryXML)
+		{
+			unsigned int binTime = 0;
+			if (const TStdFileHandle* pFinalFile = StdFile::Open(ReadAccess, finalFile.GetFullFilePath(), false))
+			{
+				binTime = StdFile::TimeAndDate(pFinalFile);
+				StdFile::Close(pFinalFile);
+			}
+			unsigned int fileTime = 0;
+			if (const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, fileName.GetFullFilePath(), false))
+			{
+				fileTime = StdFile::TimeAndDate(fileHandle);
+				if (fileTime > binTime)
+					bForceGen = true;
+				StdFile::Close(fileHandle);
+			}
+
+
+			if (!bForceGen)
+			{
+				TArray<TFileName> dSearch;
+				if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, RESOURCETYPE_XML, dSearch))
+				{
+					for (int i = 0; !bForceGen && i < dSearch.Length(); i++)
+					{
+						const TStdFileHandle* pSearchFile = StdFile::Open(ReadAccess, dSearch[i].GetFullFilePath(), false);
+						if (pSearchFile)
+						{
+							fileTime = StdFile::TimeAndDate(pSearchFile);
+							if (fileTime > binTime)
+								bForceGen = true;
+							StdFile::Close(pSearchFile);
+						}
+					}
+				}
+			}
+		}
+		if (!bForceGen && IStandard->base.pIF->pRes->QueryResourceExists(finalFile, RESOURCETYPE_BINARY_XML))
+		{
+			if (!TXMLDataLoader::XML_Deserialize("CharacterList", m_XML, finalFile, true))
+			{
+				Warning((TWarningCategory)7, TString("CharacterVariationManager: Parse failed for %s file", finalFile));
+			}
+			return true;
+		}
+	}
+	if (!TXMLDataLoader::XML_Deserialize("CharacterList", m_XML, fileName, false))
+	{
+		Warning((TWarningCategory)7, "Parse failed for CharacterVariations.xml file");
+	}
+
+
+
+
+
+
+
+	TArray<TFileName> dSearch;
+
+	if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, RESOURCETYPE_XML, dSearch))
+	{
+
+
+		for (int i = 0; i < dSearch.Length(); i++)
+		{
+
+			if (!TXMLDataLoader::XML_Deserialize("CharacterList", m_XML, dSearch[i], false))
+			{
+				Warning((TWarningCategory)7, TString("CharacterVariationManager: Parse failed for %s file", dSearch[i]));
+			}
+		}
+	}
+
+
+
+
+	if (bForceGen)
+		TXMLDataLoader::XML_SerializeBinary(m_XML, finalFile);
+	return true;
+}
 void ICharacterVariationManager::SlayEd_SetVariation(ICharacter* pChar, TInstRenderDataMesh* pMesh, TIDString) // FUNCTION: SHH 0x105139d0
 {
 }
@@ -761,47 +761,47 @@ void ICharacterVariationManager::TXML::TCharacter::XML_Serialize(TXMLPropertyFor
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pChar) // STUB: SHH 0x10513fa0 // 1533/1533 (96.9%): 4B extra frame slot at [ebp-0x138] and pName/nPos/name slot order
+{
+	m_meshNames.Add(pChar->m_pMesh->GetNameID());
+	for (unsigned short i = 0, num = pChar->m_pMesh->m_pModel->GetNumMeshes(); i < num; ++i)
+	{
+		TRndMeshStatic* pMesh = 0;
+		pMesh = pChar->m_pMesh->m_pModel->GetMesh(i);
+		if (pMesh)
+		{
+			const char* pName = pMesh->GetName();
+			TString name(pName);
+			int nPos = name.InStr("_LOD");
+			if (nPos == -1) nPos = name.InStr("LOD");
+			if (nPos == -1)
+			{
+				TIDString idsName(pName);
+				bool bFound = false;
+				for (unsigned int j = 0, count = m_dCharacterParts.Length(); !bFound && j < count; j++)
+					if (idsName == m_dCharacterParts[j].m_idsMeshPartName) bFound = true;
+				if (!bFound)
+				{
+					TLod& lod = m_dCharacterParts.AddAndGet(TLod());
+					lod.m_idsMeshPartName = TIDString(idsName);
+					lod.m_dMeshPartLodNames.Add(lod.m_idsMeshPartName);
+				}
+			}
+			else
+			{
+				name.SetLength(nPos);
+				TIDString idsName(name.GetBufPtr());
+				bool bFound = false;
+				for (unsigned int j = 0, count = m_dCharacterParts.Length(); !bFound && j < count; j++)
+					if (idsName == m_dCharacterParts[j].m_idsMeshPartName) { bFound = true; TIDString idsLodName(pName); m_dCharacterParts.At(j).m_dMeshPartLodNames.Add(idsLodName); }
+				if (!bFound)
+				{
+					TLod& lod = m_dCharacterParts.AddAndGet(TLod());
+					lod.m_idsMeshPartName = idsName;
+					TIDString idsLodName(pName); lod.m_dMeshPartLodNames.Add(idsLodName);
+				}
+			}
+		} } }
 bool ICharacterVariationManager::PartExists(ICharacter* pChar, TIDString idsMeshPartName) // FUNCTION: SHH 0x105145a0
 {
 	if (!pChar->m_pCharacterVarition)
@@ -2235,12 +2235,30 @@ TRegisterCapsule* ICharacter::QueryCapsule(const physics::TCollisionRep* rep) //
 
 
 
+bool ICharacter::InitMinimal() // FUNCTION: SHH 0x1051bb40
+{	if (initialized) return true;
+	TTimerManager::PushTimer(__FILE__, __LINE__, "InitCharMin");
+	if (!pBaseInformation) return false;
+	m_className = pBaseInformation->m_ScriptName;
+	if (!Set_Mesh(m_MeshIdentifier))
 
 
 
 
 
+	{
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		return false;
+	}
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "InitCharMesh");
+	Mem_PushCategory("Char", (TMemoryGroup)1);
+	if (m_TextureIndexStart)
+		g_pCharacterTextureSuffix = pBaseInformation->m_textureSet[m_TextureIndexStart - 1];
+	if (m_pTextureSuffixOverride)
+		g_pCharacterTextureSuffix = m_pTextureSuffixOverride;
+	bool loaded = Load_Mesh();
+	g_pCharacterTextureSuffix = 0;
 
 
 
@@ -2249,7 +2267,40 @@ TRegisterCapsule* ICharacter::QueryCapsule(const physics::TCollisionRep* rep) //
 
 
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	if (!loaded)
+	{
+		TFileName name;
+		m_meshSpec.GetResourceLockName(name);
+		Warning((TWarningCategory)3, TString("Character mesh failed to load from filespec '%s'", name.GetFile((AppendFileType)1)));
 
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		Mem_PopCategory("Char");
+		return false;
+	}
+	if (m_pBoneInfo)
+	{
+		SetHeadBoneIndex(m_pBoneInfo->m_headBoneName);
+		SetChestBoneIndex(m_pBoneInfo->m_chestBoneName);
+		SetTargetingBoneIndex(m_pBoneInfo->m_targetingBone);
+	}
+	if (Mem_IsInLevelHeap())
+		InitCharacterAndCombatBounds();
+	if (!InitScriptMinimal())
+	{
+		Mem_PopCategory("Char");
+		return false;
+	}
+	const scripting::TScriptCharacterInfo* pInfo = m_script->GetClassInfo();
+	for (int i = 0; i < pInfo->m_boneGroups.Length(); ++i)
+		m_pMesh->RegisterBoneGroup(pInfo->m_boneGroups[i].slot, pInfo->m_boneGroups[i].boneGroupName);
+	m_pMesh->FacialAnimation_Setup(pInfo->m_facialAnims[0] ? pInfo->m_facialAnims[0] : "", pInfo->m_facialAnims[1] ? pInfo->m_facialAnims[1] : "", pInfo->m_facialAnims[2] ? pInfo->m_facialAnims[2] : "", pInfo->m_facialAnims[3] ? pInfo->m_facialAnims[3] : "", pInfo->m_facialAnims[4] ? pInfo->m_facialAnims[4] : "");
+	m_pMesh->FacialAnimation_SetupHeadTracking(pInfo->m_sightbone, pInfo->m_headbone, pInfo->m_lshoulderbone, pInfo->m_rshoulderbone);
+	m_pMesh->Update_Base(Mtx_GetWorld(), 0.0f, Render_GetScale(), m_vRndBoundOffset);
+	if (this == TGO::GetPlayer())
+		m_renderClassify = 3;
+	initialized = true;
+	Mem_PopCategory("Char");
 
 
 
@@ -2284,46 +2335,12 @@ TRegisterCapsule* ICharacter::QueryCapsule(const physics::TCollisionRep* rep) //
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	return true;
+}
 
 bool ICharacter::SetHeadBoneIndex(const TIDString& bonename) // FUNCTION: SHH 0x1051c0d0
 {
-
 	if (m_headtrackmgr.HeadBoneIndex() == -1)
 	{
 		short headBoneIndex;
@@ -2338,33 +2355,16 @@ bool ICharacter::SetChestBoneIndex(const TIDString& bonename) // FUNCTION: SHH 0
 		GetBoneIndex(bonename, m_chestBoneIndex);
 	return m_chestBoneIndex != -1;
 }
-
 bool ICharacter::SetTargetingBoneIndex(const TIDString& bonename) // FUNCTION: SHH 0x1051c190
 {
 	if (m_idTargetingBone == -1)
 		GetBoneIndex(bonename, m_idTargetingBone);
 	return m_idTargetingBone != -1;
 }
-
-
-
-
-
 TCharacterInventory* ICharacter::SpawnInventory() // FUNCTION: SHH 0x1051c1e0
 {
 	return new TCharacterInventory(this);
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -3062,6 +3062,36 @@ bool ICharacter::InitScriptMinimal() // FUNCTION: SHH 0x1051ee50
 
 
 
+bool ICharacter::InitScript() // FUNCTION: SHH 0x1051f0c0
+{	TTimerManager::PushTimer(__FILE__, __LINE__, "InitCharCSVTables");
+	TReactionTable* pBodyTable = 0;
+	TReactionTable* pGrappleTable = 0;
+	TArray<TReactionTable*> pReactionTable;
+	TArray<TAttackTable*> pAttackTable;
+	TArray<TDodgeTable*> pDodgeTable;
+	if (!TGO::InShellMode())
+	{
+		pBodyTable = TReactionTable::Cache(m_script->GetClassInfo()->m_bodyTable, 1);
+		for (int i = 0; i < m_script->GetClassInfo()->m_reactionTable.Length(); ++i)
+			pReactionTable.Add(TReactionTable::Cache(m_script->GetClassInfo()->m_reactionTable[i], 0));
+		pGrappleTable = TReactionTable::Cache(m_script->GetClassInfo()->m_grappleTable, 0);
+		for (int i = 0; i < m_script->GetClassInfo()->m_attackTable.Length(); ++i)
+			pAttackTable.Add(TAttackTable::Cache(m_script->GetClassInfo()->m_attackTable[i], m_script, (unsigned char)i));
+		for (int i = 0; i < m_script->GetClassInfo()->m_dodgeTable.Length(); ++i)
+			pDodgeTable.Add(TDodgeTable::Cache(m_script->GetClassInfo()->m_dodgeTable[i], m_script, (unsigned char)i));
+	}
+	if (m_pLoadInfo)
+	{
+		TTimerManager::SetTimer("InitCharXMLTables");
+		for (int i = 0, num = m_pLoadInfo->m_eventFiles.Length(); i < num; ++i)
+		{
+			TCharEventManager* pEventManager = TCharEventManager::Create(m_pLoadInfo->m_eventFiles[i], this);
+			if (pEventManager) m_eventManagers.Add(pEventManager);
+		}
+		Mem_PushCategory("Footsteps", (TMemoryGroup)7);
+		m_pFootstepManager = new TFootstepManager(this, m_pLoadInfo->m_customFootstepRuleFile);
+		Mem_PopCategory("Footsteps");
+	}
 
 
 
@@ -3089,59 +3119,38 @@ bool ICharacter::InitScriptMinimal() // FUNCTION: SHH 0x1051ee50
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	m_script->m_attackTable = pAttackTable;
+	for (int i = 0; i < pReactionTable.Length(); ++i) m_script->m_reactTable.Add(pReactionTable[i]);
+	m_script->m_dodgeTable = pDodgeTable;
+	pScriptData->InitState(pState, pBodyTable, pReactionTable, pGrappleTable, pAttackTable, pDodgeTable);
+	if (!Ghosted()) m_script->StartFX();
+	m_script->InitSequencePoseBlendViewMappers();
+	return true;
+}
 
 void ICharacter::SpawnCapsules() // FUNCTION: SHH 0x1051f740
 {
 	if (!m_UseCharacterCapsules) return;
-
-
-
-
 	if (!pCapsules)
 	{
 		pCapsules = static_cast<ICharacterCapsules*>(TGO::Object_SpawnBegin(ICharacterCapsules::GetClassScriptDef()));
 		pCapsules->Mtx_SetWorld(Mtx_GetWorld(), true);
 		pCapsules->m_pOwner = this;
-
 		if (Ghosted())
 			pCapsules->Ghost();
 		else pCapsules->UnGhost();
-
-
 		pScriptData->pCapsules = pCapsules;
-
 		TGO::Object_SpawnEnd(pCapsules, this, m4Identity, true);
 		if (m_bInitialCapsuleDefensiveEnabled) pCapsules->Cap_DefenseStatusAll(true);
 	}
 }
-
 void ICharacter::DumpCapsules() // FUNCTION: SHH 0x1051f860
 {
 	if (pCapsules)
 		TGO::Object_Delete(pCapsules);
 	pCapsules = 0;
 }
-
 void ICharacter::ToggleInputStreamId() // FUNCTION: SHH 0x1051f8a0
 {
 	if (QueryInputStreamId() >= 4)
@@ -3157,10 +3166,7 @@ void ICharacter::ToggleInputStreamId() // FUNCTION: SHH 0x1051f8a0
 	}
 	else
 		SetInputStreamId(4);
-
 }
-
-
 void ICharacter::InitPhysics() // FUNCTION: SHH 0x1051f980
 {
 	if (pBaseInformation)
@@ -3178,23 +3184,17 @@ void ICharacter::InitPhysics() // FUNCTION: SHH 0x1051f980
 			m_pAttachedPhantom->Enable();
 	}
 }
-
-
-
-
-
-
 void ICharacter::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x1051fbc0
 {
 }
-
 void ICharacter::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x1051fbd0
 {
 }
-
 void ICharacter::DynamicSpawnSetIndex(int index) // FUNCTION: SHH 0x1051fbe0
 {
 }
+
+
 
 
 void ICharacter::SetPlayerHealth(void* lpvData) // FUNCTION: SHH 0x1051fbf0
@@ -8875,7 +8875,7 @@ template IInstance* TScriptDefTemplate<ICharacter>::CreateDefaultInstance();
 // STUB: SHH 0x10517bf0 ??1ICharacter@@UAE@XZ // Needs the attack-table, character-state, profile, and physics cleanup dependencies.
 
 
-// STUB: SHH 0x10539df0 ??0TLod@TCharacter@TXML@ICharacterVariationManager@@QAE@XZ // A LOD-building caller still needs to emit the implicit record constructor.
+// FUNCTION: SHH 0x10539df0 ??0TLod@TCharacter@TXML@ICharacterVariationManager@@QAE@XZ
 // FUNCTION: SHH 0x10539e60 ??1TLod@TCharacter@TXML@ICharacterVariationManager@@QAE@XZ
 // FUNCTION: SHH 0x1053a6a0 ??1TDialogueData@@QAE@XZ
 // FUNCTION: SHH 0x1053a720 ??1TCharacterHeadTracker@@QAE@XZ
