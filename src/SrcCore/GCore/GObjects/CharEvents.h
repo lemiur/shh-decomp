@@ -29,7 +29,7 @@ struct TCharEvent_TickEvent : public TCharEventNode
 	unsigned short GetTick() const { return m_tick; }
 	unsigned char GetFlags() const { return m_flags; }
 private:
-	friend struct TTimeScrubberSequenceEventBase;
+	friend struct TTimeScrubberSequenceEventBase; friend struct TInGameCreateTickEventGroup;
 	void SetTick(unsigned short tick) { m_tick = tick; }
 	unsigned short m_tick;
 	unsigned char m_flags;
@@ -88,7 +88,7 @@ struct TCharEvent_Sequence : public TCharEventNode, public TCharEventPool<TCharE
 	void OnEnter(TCharEventManager* pParent);
 	void OnExit(TCharEventManager* pParent);
 	const TString& GetName() { return m_seqName; }
-	const TArray<TCharEvent_TickEvent *>& GetEvents();
+	const TArray<TCharEvent_TickEvent *>& GetEvents() { return m_events; }
 	bool IsAnim() { return m_isAnim; }
 private:
 	static int TickSort(TCharEvent_TickEvent* const* p1, TCharEvent_TickEvent* const* p2);
@@ -101,7 +101,7 @@ public:
 	void InGameSequenceEditorRequestReSort();
 	void SetUpdated() { m_pParent->SetUpdated(); }
 private:
-	friend struct TCharEventManager;
+	friend struct TCharEventManager; friend struct TInGameCreateTickEventGroup;
 	void SetParent(TCharEventTree* pParent) { m_pParent = pParent; }
 	TCharEventTree* m_pParent;
 };
