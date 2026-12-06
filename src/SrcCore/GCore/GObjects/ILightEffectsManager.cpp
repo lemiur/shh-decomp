@@ -49,8 +49,8 @@ void TLightEffectTemplate::PreCache() // FUNCTION: SHH 0x107ba630
 #include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 #include "StdTimer.h"
 #include "GO.h"
-
-
+#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 
 
 
@@ -898,191 +898,189 @@ void ILightEffectsManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1
 
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ILightEffectsManager::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x107bd9b0
+{
+	TMatrix4 cam(*sm_pCameraTransform);
+
+	for (TLightEffectInstance* itor = m_dLightEffectInstances.Begin(), *iEnd = m_dLightEffectInstances.End(); itor != iEnd; ++itor)
+	{
+		if (itor->m_bEnabled && !itor->m_bGhosted && itor->m_instanceID != INVALID_LIGHT_EFFECT_ID)
+		{
+			TMatrix4 tmAttachment(true);
+			if (itor->m_pAttachment)
+			{
+				tmAttachment = itor->m_pAttachment->GetWorld();
+			}
+			else if (itor->m_boneIndex != -1)
+			{
+				TAnimationAPI::Skel_GetBoneTransformInWorldSpace(itor->m_pObject->Mesh()->GetSkelInst(), itor->m_boneIndex, tmAttachment);
+			}
+			else if (itor->m_pObject)
+			{
+				tmAttachment = itor->m_pObject->Mtx_GetWorld();
+			}
+
+			if (itor->m_bUseOffset)
+			{
+				TMatrix4 tmTemp;
+				Matrix4Mul(&tmTemp, &itor->m_matOffset, &tmAttachment);
+				tmAttachment = tmTemp;
+			}
+
+			TLightEffectTemplate* pTemplate = itor->m_pTemplate;
+			if (TGO::InViewFrustum(tmAttachment.rl, pTemplate->m_fBoundingSphere))
+			{
+				if (itor->m_state == LIGHT_EFFECT_FADE_IN)
+				{
+					itor->m_timer += params.elapsed;
+					if (itor->m_timer > itor->m_time)
+					{
+						itor->m_state = LIGHT_EFFECT_ON;
+						itor->m_currentColor = itor->m_color;
+						itor->m_timer = itor->m_time;
+					}
+					else
+					{
+						InterpColor(itor->m_currentColor, TRGB(0.0f, 0.0f, 0.0f), itor->m_color, itor->m_timer / itor->m_time);
+					}
+				}
+				else if (itor->m_state == LIGHT_EFFECT_FADE_OUT)
+				{
+					itor->m_timer -= params.elapsed;
+					if (itor->m_timer < 0.0f)
+					{
+						itor->m_bEnabled = false;
+						itor->m_state = LIGHT_EFFECT_OFF;
+						itor->m_currentColor = TRGB(0.0f, 0.0f, 0.0f);
+						itor->m_timer = 0.0f;
+					}
+					else
+					{
+						InterpColor(itor->m_currentColor, TRGB(0.0f, 0.0f, 0.0f), itor->m_color, itor->m_timer / itor->m_time);
+					}
+				}
+				else if (itor->m_state == LIGHT_EFFECT_PULSE_UP)
+				{
+					itor->m_cycleTimer += params.elapsed;
+					if (itor->m_cycleTimer > itor->m_halfCycleTime)
+					{
+						itor->m_state = LIGHT_EFFECT_PULSE_DOWN;
+						itor->m_cycleTimer = itor->m_halfCycleTime;
+					}
+					float range = itor->m_maxAlpha - itor->m_minAlpha;
+					InterpColor(itor->m_currentColor, TRGB(0.0f, 0.0f, 0.0f), itor->m_color, itor->m_minAlpha + (itor->m_cycleTimer / itor->m_halfCycleTime) * range);
+				}
+				else if (itor->m_state == LIGHT_EFFECT_PULSE_DOWN)
+				{
+					itor->m_cycleTimer -= params.elapsed;
+					if (itor->m_cycleTimer < 0.0f)
+					{
+						itor->m_state = LIGHT_EFFECT_PULSE_UP;
+						itor->m_cycleTimer = 0.0f;
+					}
+					float range = itor->m_maxAlpha - itor->m_minAlpha;
+					InterpColor(itor->m_currentColor, TRGB(0.0f, 0.0f, 0.0f), itor->m_color, itor->m_minAlpha + (itor->m_cycleTimer / itor->m_halfCycleTime) * range);
+				}
+				else if (itor->m_state == LIGHT_EFFECT_FADE_OUT_PULSE_UP)
+				{
+					itor->m_timer -= params.elapsed;
+					itor->m_cycleTimer += params.elapsed;
+					if (itor->m_cycleTimer > itor->m_halfCycleTime)
+					{
+						itor->m_state = LIGHT_EFFECT_FADE_OUT_PULSE_DOWN;
+						itor->m_cycleTimer = itor->m_halfCycleTime;
+					}
+					itor->m_maxAlpha -= params.elapsed / itor->m_time;
+					if (itor->m_maxAlpha < 0.0f)
+					{
+						itor->m_maxAlpha = 0.0f;
+						itor->m_state = LIGHT_EFFECT_OFF;
+					}
+					itor->m_minAlpha -= params.elapsed / itor->m_time;
+					if (itor->m_minAlpha < 0.0f)
+					{
+						itor->m_minAlpha = 0.0f;
+					}
+					float range = itor->m_maxAlpha - itor->m_minAlpha;
+					InterpColor(itor->m_currentColor, TRGB(0.0f, 0.0f, 0.0f), itor->m_color, itor->m_minAlpha + (itor->m_cycleTimer / itor->m_halfCycleTime) * range);
+				}
+				else if (itor->m_state == LIGHT_EFFECT_FADE_OUT_PULSE_DOWN)
+				{
+					itor->m_timer -= params.elapsed;
+					itor->m_cycleTimer -= params.elapsed;
+					if (itor->m_cycleTimer < 0.0f)
+					{
+						itor->m_state = LIGHT_EFFECT_FADE_OUT_PULSE_UP;
+						itor->m_cycleTimer = 0.0f;
+					}
+					itor->m_maxAlpha -= params.elapsed / itor->m_time;
+					if (itor->m_maxAlpha < 0.0f)
+					{
+						itor->m_maxAlpha = 0.0f;
+						itor->m_state = LIGHT_EFFECT_OFF;
+					}
+					itor->m_minAlpha -= params.elapsed / itor->m_time;
+					if (itor->m_minAlpha < 0.0f)
+					{
+						itor->m_minAlpha = 0.0f;
+					}
+					float range = itor->m_maxAlpha - itor->m_minAlpha;
+					InterpColor(itor->m_currentColor, TRGB(0.0f, 0.0f, 0.0f), itor->m_color, itor->m_minAlpha + (itor->m_cycleTimer / itor->m_halfCycleTime) * range);
+				}
+
+				if (itor->m_pLensFlare)
+				{
+					itor->m_pLensFlare->UpdatePosition(tmAttachment);
+					itor->m_pLensFlare->Apply_ScreenEdgeFade();
+					itor->m_pLensFlare->UpdateLens(params.elapsed, cam);
+					itor->m_pLensFlare->Render(cam, TRGBA(itor->m_currentColor));
+				}
+
+				TLightFan* pLightFan = pTemplate->m_aLightEffect.GetLightFan();
+				if (pLightFan)
+				{
+					if (!pLightFan->m_bDisableLightFan)
+					{
+						pLightFan->Render(tmAttachment);
+					}
+
+					TLightFanProjector* pProjector = &pLightFan->m_aProjector;
+					if (itor->m_pProjectorLight)
+					{
+						TVector vSrcPos(tmAttachment.rl);
+						TVector vEndPos = tmAttachment * TVector(0.0f, pProjector->m_fFarClip, 0.0f);
+						itor->m_pProjectorLight->SetActive(true);
+						itor->m_pProjectorLight->SetLookAtMatrix(vSrcPos, vEndPos);
+						itor->m_pProjectorLight->SetColor(itor->m_currentColor);
+						itor->m_pProjectorLight->SetNearClip(1.0f);
+						itor->m_pProjectorLight->SetFarClip(pLightFan->m_fLength + 50.0);
+						itor->m_pProjectorLight->TRndLight::AddToRenderList(TRndScene::GetDefaultWorldListID());
+					}
+				}
+			}
+
+			if (itor->m_pMesh)
+			{
+				itor->m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 1);
+				itor->m_pMesh->Update_Base(tmAttachment, params.elapsed, 1.0f, TVector::ZERO);
+			}
+		}
+		else
+		{
+			if (itor->m_pProjectorLight)
+			{
+				itor->m_pProjectorLight->SetActive(false);
+			}
+		}
+	}
+
+	for (int i = m_dLensFlares.Length() - 1; i >= 0; --i)
+	{
+		m_dLensFlares[i].m_flare.SetFade(1.0f);
+		m_dLensFlares[i].m_flare.UpdateLens(params.elapsed, cam);
+		m_dLensFlares[i].m_flare.Render(cam, m_dLensFlares[i].m_color);
+	}
+}
 
 
 
@@ -1725,7 +1723,6 @@ template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
 
 
 
-// STUB: SHH 0x107bd9b0 ?RenderSetup@ILightEffectsManager@@UAEXABUTGTickParams@@@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
 
 
 
