@@ -5,6 +5,7 @@
 #include "HavokWorld.h"
 #include "HavokWorldApi.h"
 #include "StdMathVector.h"
+#include "../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
 
 template <class T> class hkArray;
 struct hkpCdPoint;
@@ -14,7 +15,7 @@ class hkContactPoint;
 struct hkpCharacterObjectInteractionEvent;
 struct hkpCharacterObjectInteractionResult;
 
-enum hkpShapeType { HK_SHAPE_SPHERE = 3, HK_SHAPE_CAPSULE = 7, HK_SHAPE_MOPP = 0xb, HK_SHAPE_MESH = 0x14 };
+enum hkpShapeType { HK_SHAPE_SPHERE = 3, HK_SHAPE_CYLINDER = 4, HK_SHAPE_CAPSULE = 7, HK_SHAPE_MOPP = 0xb, HK_SHAPE_MESH = 0x14 };
 const char* hkGetShapeTypeName(hkpShapeType type);
 
 class hkpShape : public hkReferencedObject
@@ -22,7 +23,7 @@ class hkpShape : public hkReferencedObject
 public:
 	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE);
 	unsigned long m_userData; /* +0x008 */
-	unsigned int m_type; /* +0x00c */
+	hkEnum<hkpShapeType, unsigned int> m_type; /* +0x00c */
 	hkpShapeType getType() const { return static_cast<hkpShapeType>(m_type); }
 };
 
@@ -36,8 +37,10 @@ public:
 
 class hkpListShape : public hkpShape
 {
+public:
+	void setCollisionFilterInfo(unsigned int index, unsigned int filterInfo);
 };
-extern float hkConvexShapeDefaultRadius; class hkpSphereRepShape : public hkpShape {}; class hkpConvexShape : public hkpSphereRepShape { public: void setRadius(float radius) { m_radius = radius; } protected: float m_radius; /* +0x010 */ }; class hkpSphereShape : public hkpConvexShape { public: hkpSphereShape(float radius); }; class hkpCapsuleShape : public hkpConvexShape { public: hkpCapsuleShape(const hkVector4& vertexA, const hkVector4& vertexB, float radius); void setVertex(int i, const hkVector4& position) { (&m_vertexA)[i] = position; (&m_vertexA)[i](3) = m_radius; } protected: hkVector4 m_vertexA; hkVector4 m_vertexB; }; class hkpCylinderShape : public hkpConvexShape { public: hkpCylinderShape(const hkVector4& vertexA, const hkVector4& vertexB, float cylinderRadius, float paddingRadius = hkConvexShapeDefaultRadius); void setCylinderRadius(float radius); void setVertex(int i, const hkVector4& position) { (&m_vertexA)[i] = position; } protected: hkVector4 m_vertexA; hkVector4 m_vertexB; };
+extern float hkConvexShapeDefaultRadius; class hkpSphereRepShape : public hkpShape {}; class hkpConvexShape : public hkpSphereRepShape { public: float getRadius() const { return m_radius; } void setRadius(float radius) { m_radius = radius; } protected: float m_radius; /* +0x010 */ }; class hkpSphereShape : public hkpConvexShape { public: hkpSphereShape(float radius); unsigned int m_pad16[3]; }; class hkpCapsuleShape : public hkpConvexShape { public: hkpCapsuleShape(const hkVector4& vertexA, const hkVector4& vertexB, float radius); const hkVector4& getVertex(int i) const { return (&m_vertexA)[i]; } void setVertex(int i, const hkVector4& position) { (&m_vertexA)[i] = position; (&m_vertexA)[i](3) = m_radius; } protected: hkVector4 m_vertexA; hkVector4 m_vertexB; }; class hkpCylinderShape : public hkpConvexShape { public: hkpCylinderShape(const hkVector4& vertexA, const hkVector4& vertexB, float cylinderRadius, float paddingRadius = hkConvexShapeDefaultRadius); float getCylinderRadius() const; void setCylinderRadius(float radius); const hkVector4& getVertex(int i) const { return (&m_vertexA)[i]; } void setVertex(int i, const hkVector4& position) { (&m_vertexA)[i] = position; } protected: float m_cylRadius; float m_cylBaseRadiusFactorForHeightFieldCollisions; hkVector4 m_vertexA; hkVector4 m_vertexB; hkVector4 m_perpendicular1; hkVector4 m_perpendicular2; };
 class hkpPhantom : public hkpWorldObject
 { public: void addPhantomOverlapListener(class hkpPhantomOverlapListener* listener); void removePhantomOverlapListener(class hkpPhantomOverlapListener* listener);
 	virtual int setShape(const hkpShape* shape); virtual void* getMotionState(); virtual int getType() const; virtual void calcAabb(class hkAabb&); virtual void addOverlappingCollidable(hkpCollidable*); virtual hkBool isOverlappingCollidableAdded(hkpCollidable*); virtual void removeOverlappingCollidable(hkpCollidable*); virtual hkpPhantom* clone() const; virtual void updateShapeCollectionFilter(); virtual void deallocateInternalArrays(); unsigned char m_padPhantom[0x18];
@@ -199,6 +202,30 @@ public:
 	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_PHANTOM);
 	hkpCachingShapePhantom(const hkpShape* shape, const hkTransform& transform, unsigned int collisionFilterInfo = 0);
 	unsigned char m_padCachingShape[0x80];
+};
+
+struct hkpCdPoint
+{
+	hkContactPoint m_contact;
+	const hkpCdBody& m_cdBodyA;
+	const hkpCdBody& m_cdBodyB;
+};
+
+struct hkpCharacterObjectInteractionEvent
+{
+	hkVector4 m_position;
+	hkVector4 m_normal;
+	float m_objectImpulse;
+	float m_timestep;
+	float m_projectedVelocity;
+	float m_objectMassInv;
+	hkpRigidBody* m_body;
+};
+
+struct hkpCharacterObjectInteractionResult
+{
+	hkVector4 m_objectImpulse;
+	hkVector4 m_impulsePosition;
 };
 
 #endif

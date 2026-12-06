@@ -13,12 +13,13 @@ namespace physics
 {
 struct TCharacterProxyListener : public hkReferencedObject, public hkpCharacterProxyListener
 {
-	TCharacterProxyListener(TCharacterProxy* proxy) : m_proxy(proxy) {}
+	TCharacterProxyListener(TCharacterProxy* owner) : m_owner(owner) {}
 	virtual void processConstraintsCallback(const hkArray<hkpRootCdPoint>& manifold, hkpSimplexSolverInput& input);
 	virtual void objectInteractionCallback(hkpCharacterProxy* proxy, const hkpCharacterObjectInteractionEvent& input, hkpCharacterObjectInteractionResult& output);
 	virtual void characterInteractionCallback(hkpCharacterProxy* proxy, hkpCharacterProxy* otherProxy, const hkContactPoint& contact);
-	TCharacterProxy* m_proxy;
+	TCharacterProxy* m_owner;
 };
+struct TCharacterProxyPointCollector : public hkpAllCdPointCollector { virtual void addCdPoint(const hkpCdPoint& event); };
 }
 #include "../../Slayer/Tools/HavokTools/HavokFactory.h"
 
@@ -89,16 +90,14 @@ struct TCharacterProxyListener : public hkReferencedObject, public hkpCharacterP
 
 
 
-
-
-
-
-
-
-
-
-
-
+void physics::TCharacterProxyPointCollector::addCdPoint(const hkpCdPoint& event) // FUNCTION: SHH 0x10f6db00
+{
+	const hkpCollidable* collidable = event.m_cdBodyB.getRootCollidable();
+	if (hkGetRigidBody(collidable) || GetCharacterProxy(collidable))
+	{
+		hkpAllCdPointCollector::addCdPoint(event);
+	}
+}
 
 void physics::TCharacterProxyListener::processConstraintsCallback(const hkArray<hkpRootCdPoint>& manifold, hkpSimplexSolverInput& input) // STUB: SHH 0x10f6db80
 {
@@ -131,26 +130,27 @@ void physics::TCharacterProxyListener::processConstraintsCallback(const hkArray<
 
 }
 
-void physics::TCharacterProxyListener::objectInteractionCallback(hkpCharacterProxy* proxy, const hkpCharacterObjectInteractionEvent& input, hkpCharacterObjectInteractionResult& output) // STUB: SHH 0x10f6dd80
+void physics::TCharacterProxyListener::objectInteractionCallback(hkpCharacterProxy* proxy, const hkpCharacterObjectInteractionEvent& input, hkpCharacterObjectInteractionResult& output) // FUNCTION: SHH 0x10f6dd80
 {
+	if (input.m_body)
+	{
+		IObject* self = GetOwner(proxy);
+		IObject* other;
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+		ASSERT(self == m_owner->GetOwner());
+		other = GetOwner(input.m_body->getCollidable());
+		if (self && other)
+			self->Event_ProxyObjectInteraction(input, output);
+	}
+	else
+	{
+		output.m_objectImpulse.setZero4();
+	}
 }
-
 void physics::TCharacterProxyListener::characterInteractionCallback(hkpCharacterProxy* proxy, hkpCharacterProxy* otherProxy, const hkContactPoint& contact) // FUNCTION: SHH 0x10f6de70
 {
 
@@ -427,15 +427,15 @@ void physics::TBoundTransform::SetBoundInPhantom(bool bInPhantom) // FUNCTION: S
 
 
 
-void physics::TBoundShapeManager::CreatePhantom() // STUB: SHH 0x10f6f680
+void physics::TBoundShapeManager::CreatePhantom() // FUNCTION: SHH 0x10f6f680
 {
-
-
-
-
-
-
-
+	SetupListShape(&m_pListShape);
+	TMatrix4 dummy;
+	dummy.Identity();
+	dummy.rl = m_pOwner->Mtx_GetWorld().rl;
+	hkTransform transform = ToHavokTransform(dummy);
+	m_pPhantom = new hkpSimpleShapePhantom(m_pListShape, transform, 0);
+	m_pPhantom->setUserData((unsigned long)m_pProxyOwner);
 
 
 
@@ -679,14 +679,14 @@ void physics::TBoundShapeManager::CalculateGroupBound(unsigned int groupID, TBou
 
 }
 
-void physics::TBoundShapeManager::ChangeFilterInfo(int boundHandle, PHYSICS_CLASS myClass) // STUB: SHH 0x10f70720
+void physics::TBoundShapeManager::ChangeFilterInfo(int boundHandle, PHYSICS_CLASS myClass) // FUNCTION: SHH 0x10f70720
 {
-
-
-
-
-
-
+	ASSERTMSG((boundHandle < m_dBoundTransforms.Length())&&(boundHandle >= 0), TString("Invalid TBoundHandle in functionName"));
+	m_dBoundTransforms[boundHandle].SetPhysicsClass(myClass);
+	if (BoundShapeInPhantom(boundHandle))
+	{
+		m_pListShape->setCollisionFilterInfo(m_dBoundTransforms[boundHandle].GetShapeKey(), m_dBoundTransforms[boundHandle].GetPhysicsClass());
+	}
 }
 
 hkpShape* physics::TBoundSphereSetupData::CreateShape() // FUNCTION: SHH 0x10f708a0
@@ -1222,23 +1222,50 @@ float physics::TCharacterProxy::GetSpeed() const // FUNCTION: SHH 0x10f732c0
 	return GetVelocity().Length();
 }
 
-float physics::TCharacterProxy::GetBoundRadius(int boundHandle) // STUB: SHH 0x10f732f0
+float physics::TCharacterProxy::GetBoundRadius(int boundHandle) // FUNCTION: SHH 0x10f732f0
 {
-	return 0.0f;
+	const hkpShape* pShape = m_boundShapeManager.GetBoundShape(boundHandle);
+	if (pShape->m_type == HK_SHAPE_SPHERE)
+	{
+		const hkpSphereShape* pSphere = static_cast<const hkpSphereShape*>(pShape);
+		return ToSlayerUnits(pSphere->getRadius());
+	}
+	if (pShape->m_type == HK_SHAPE_CYLINDER)
+	{
+		const hkpCylinderShape* pCylinder = static_cast<const hkpCylinderShape*>(pShape);
+		return ToSlayerUnits(pCylinder->getCylinderRadius());
+	}
+	if (pShape->m_type == HK_SHAPE_CAPSULE)
+	{
+		const hkpCapsuleShape* pCapsule = static_cast<const hkpCapsuleShape*>(pShape);
+		return ToSlayerUnits(pCapsule->getRadius());
+	}
+	return -1.0f;
 
 
 
 
 
+}
 
-
-
-
-
-
-
-
-
+void physics::TCharacterProxy::GetBoundEndPoint1(int boundHandle, TVector& ep1) // FUNCTION: SHH 0x10f73400
+{
+	const hkpShape* pShape = m_boundShapeManager.GetBoundShape(boundHandle);
+	if (pShape->m_type == HK_SHAPE_SPHERE)
+	{
+		const hkpSphereShape* pSphere = static_cast<const hkpSphereShape*>(pShape);
+		ep1 = TVector(0.0f, 0.0f, 0.0f);
+	}
+	else if (pShape->m_type == HK_SHAPE_CYLINDER)
+	{
+		const hkpCylinderShape* pCylinder = static_cast<const hkpCylinderShape*>(pShape);
+		ep1 = ToSlayerVector(pCylinder->getVertex(0));
+	}
+	else if (pShape->m_type == HK_SHAPE_CAPSULE)
+	{
+		const hkpCapsuleShape* pCapsule = static_cast<const hkpCapsuleShape*>(pShape);
+		ep1 = ToSlayerVector(pCapsule->getVertex(0));
+	}
 
 
 
@@ -1249,50 +1276,24 @@ float physics::TCharacterProxy::GetBoundRadius(int boundHandle) // STUB: SHH 0x1
 
 }
 
-void physics::TCharacterProxy::GetBoundEndPoint1(int boundHandle, TVector& ep1) // STUB: SHH 0x10f73400
+void physics::TCharacterProxy::GetBoundEndPoint2(int boundHandle, TVector& ep2) // FUNCTION: SHH 0x10f73580
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-void physics::TCharacterProxy::GetBoundEndPoint2(int boundHandle, TVector& ep2) // STUB: SHH 0x10f73580
-{
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	const hkpShape* pShape = m_boundShapeManager.GetBoundShape(boundHandle);
+	if (pShape->m_type == HK_SHAPE_SPHERE)
+	{
+		const hkpSphereShape* pSphere = static_cast<const hkpSphereShape*>(pShape);
+		ep2 = TVector(0.0f, 0.0f, 0.0f);
+	}
+	else if (pShape->m_type == HK_SHAPE_CYLINDER)
+	{
+		const hkpCylinderShape* pCylinder = static_cast<const hkpCylinderShape*>(pShape);
+		ep2 = ToSlayerVector(pCylinder->getVertex(1));
+	}
+	else if (pShape->m_type == HK_SHAPE_CAPSULE)
+	{
+		const hkpCapsuleShape* pCapsule = static_cast<const hkpCapsuleShape*>(pShape);
+		ep2 = ToSlayerVector(pCapsule->getVertex(1));
+	}
 
 
 
@@ -1359,8 +1360,8 @@ template void hkArray<hkpRootCdPoint>::releaseMemory();
 // STUB: SHH 0x10f76fd0 ?Instance@TPhysicsManager@physics@@SAPAU12@XZ
 // FUNCTION: SHH 0x10f77780 ??$InstantiateHavokClass@VhkpTransformShape@@PAVhkpShape@@VhkTransform@@@factory@physics@@YAPAVhkpTransformShape@@AAPAVhkpShape@@AAVhkTransform@@@Z
 // FUNCTION: SHH 0x10f77840 ??3hkpTransformShape@@SAXPAX@Z
-// STUB: SHH 0x10f779e0 ??$InstantiateHavokClass@VhkpSphereShape@@M@factory@physics@@YAPAVhkpSphereShape@@AAM@Z
+// FUNCTION: SHH 0x10f779e0 ??$InstantiateHavokClass@VhkpSphereShape@@M@factory@physics@@YAPAVhkpSphereShape@@AAM@Z
 // FUNCTION: SHH 0x10f77aa0 ??$InstantiateHavokClass@VhkpCapsuleShape@@VhkVector4@@V2@M@factory@physics@@YAPAVhkpCapsuleShape@@AAVhkVector4@@0AAM@Z
-// STUB: SHH 0x10f77b60 ??$InstantiateHavokClass@VhkpCylinderShape@@VhkVector4@@V2@M@factory@physics@@YAPAVhkpCylinderShape@@AAVhkVector4@@0AAM@Z
+// FUNCTION: SHH 0x10f77b60 ??$InstantiateHavokClass@VhkpCylinderShape@@VhkVector4@@V2@M@factory@physics@@YAPAVhkpCylinderShape@@AAVhkVector4@@0AAM@Z
 // STUB: SHH 0x10f77cf0 ??3hkpCharacterProxy@@SAXPAX@Z
 // STUB: SHH 0x10f77d40 ??$InstantiateHavokClass@UTCharacterProxyListener@physics@@QAUTCharacterProxy@2@@factory@physics@@YAPAUTCharacterProxyListener@1@ABQAUTCharacterProxy@1@@Z

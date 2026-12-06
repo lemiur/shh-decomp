@@ -153,7 +153,7 @@ public:
 	unsigned int m_shapeKey; /* +0x004 */
 	const void* m_motion; /* +0x008 */
 	const hkpCdBody* m_parent; /* +0x00C */
-	const class hkpShape* getShape() const { return m_shape; }
+	const class hkpShape* getShape() const { return m_shape; } const class hkpCollidable* getRootCollidable() const { const hkpCdBody* body = this; while (body->m_parent != 0) { body = body->m_parent; } return reinterpret_cast<const hkpCollidable*>(body); }
 };
 
 class hkpCollidable : public hkpCdBody
