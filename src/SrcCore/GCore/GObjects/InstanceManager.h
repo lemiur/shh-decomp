@@ -84,7 +84,7 @@ struct TScriptDef : public TInstanceManager /* +0x10 */, public TPropertySystem 
 		bool m_drawnLastFrame; /* +0x012 */
 		TTimeProfile() { m_sortOrder = -1; m_drawnLastFrame = false; } // instancemanager.h:115
 		void Reset(); // instancemanager.h:116
-		void Accum(float time, int id); // instancemanager.h:117
+		void Accum(float time, int id) { m_objectCount++; m_microSeconds += time; if (time > m_spikeTime) { m_spikeTime = time; m_spikeID = id; } } // instancemanager.h:117
 	}; // sizeof 0x14
 	typedef bool (*TScriptDefCallback)(TScriptDef*, int, void*);
 	static bool ForEachScriptDef(bool (*callback)(TScriptDef*, int, void*), void* pAppData, TScriptDef* pRoot, int depth); // instancemanager.cpp:801

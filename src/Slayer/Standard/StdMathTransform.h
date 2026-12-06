@@ -94,7 +94,7 @@ struct TRotation {
 	TRotation() : axis(0.0f, 1.0f, 0.0f), angle(0.0f) {} // stdmathtransform.h:206
 	TRotation(bool identity);
 	TRotation(const TVector& _axis, float _angle) { axis = _axis; angle = _angle; } // stdmathtransform.h:208
-	TRotation(const TRotation& other);
+	TRotation(const TRotation& other) { axis = other.axis; angle = other.angle; }
 	TRotation(const TQuat& quat) { TAxisAngle aa = MAxisAngFromQuat(quat); axis.Set(aa.x, aa.y, aa.z); angle = aa.w * (float)(180.0 / 3.14159265358979323846); }
 	TRotation(const TMatrix3& matrix); // stdmathtransform.h:211
 	void Identity();
