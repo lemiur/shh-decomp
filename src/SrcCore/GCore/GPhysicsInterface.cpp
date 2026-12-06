@@ -311,29 +311,29 @@ bool physics::sim::GetCharacterProxyVelocity(IObject* pObject, TVector& vVelocit
 }
 
 
-// STUB: SHH 0x10223a40 // bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj). Needs hkpShape::getAabb and hkAabb in HavokCharacterProxyApi.h.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj) // STUB: SHH 0x10223a40
+{
+	ASSERT(pObj);
+	ASSERT(pObj->m_physicsRep);
+	bool bResult = false;
+	bound.Reset();
+	hkTransform identity;
+	identity.setIdentity();
+	TArray<TRigidBody*>& rigidBodies = pObj->m_physicsRep->GetRigidBodies();
+	for (unsigned int i = 0; i < (unsigned int)rigidBodies.Length(); ++i)
+	{
+		TRigidBody* pBody = rigidBodies.At(i);
+		hkpRigidBody* pHkBody = pBody->GetRigidBody();
+		hkTransform worldMtx(pHkBody->getTransform());
+		const hkpShape* pShape = pBody->GetShape();
+		hkAabb AABB;
+		pShape->getAabb(worldMtx, 0.0f, AABB);
+		bound.AddPoint(physics::ToSlayerVector(AABB.m_min));
+		bound.AddPoint(physics::ToSlayerVector(AABB.m_max));
+		bResult = true;
+	}
+	return bResult;
+}
 
 
 
@@ -378,7 +378,7 @@ bool physics::debug::SnapshotWorld() // FUNCTION: SHH 0x10223eb0
 
 
 
-// STUB: SHH 0x102244a0 (no PDB evidence: ??0hkMatrix3@@QAE@XZ)
+// FUNCTION: SHH 0x102244a0 (no PDB evidence: ??0hkMatrix3@@QAE@XZ)
 
 // STUB: SHH 0x102244c0 (no PDB evidence: ??4hkVector4@@QAEXABV0@@Z)
 
