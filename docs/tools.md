@@ -36,6 +36,8 @@ The stand-in definitions are in `tools\c\tests\headers`. They are test input, ne
   `doctor` checks those).
 - `config/vendored.tsv` (versioned) lists the vendored third-party files with their upstream references
   ("rules", below).
+- `config/shaders.tsv` (versioned) is the shader contract: the HLSL compiler and its version string, the compile
+  flags, and the shader paks' paths below `game_dir` with their SHA-256 ([shaders](shaders.md)).
 - `config/local.tsv` (not versioned; template `config/local.example.tsv`) holds machine paths. A key it leaves
   out falls back to an environment variable, then to a default:
   - `retail_dir`: default `<main checkout>\_extracted\WIN`;
@@ -44,9 +46,10 @@ The stand-in definitions are in `tools\c\tests\headers`. They are test input, ne
     `C:\Program Files (x86)\Microsoft Visual Studio 8`;
   - `include_extra` holds extra `INCLUDE` folders, `;`-separated: `%DXSDK_DIR%Include` when the DirectX SDK
     installer set that variable, else none. The renderer units include `d3d9.h`, so it must name a DirectX SDK
-    `Include` folder (the June 2010 SDK works; retail was built against the March 2008 SDK). It must not name
-    folders under `build\`: a header there shadows the one in `src\`, and the tree then compiles only in that
+    `Include` folder (the June 2010 SDK works; retail imports `d3dx9_38.dll`, the June 2008 SDK's). It must not
+    name folders under `build\`: a header there shadows the one in `src\`, and the tree then compiles only in that
     worktree.
+  - `game_dir`: an installed copy of the PC game, whose shader paks `shaderpak match` reads; default none.
 
   A lane worktree without its own `local.tsv` uses the main checkout's.
 - `config/local.md` (not versioned, optional): notes about one machine, such as where its Ghidra, emulators or
@@ -57,13 +60,16 @@ The stand-in definitions are in `tools\c\tests\headers`. They are test input, ne
 ```
 doctor               every check, one line each
 doctor --get <key>   one resolved path: root, main_root, local_tsv, retail_dir, retail_binary, retail_map,
-                     x360_dir, x360_pdb, x360_map, vc8_dir, include_extra, orig_root
+                     x360_dir, x360_pdb, x360_map, vc8_dir, include_extra, orig_root, game_dir
 ```
 
 Checks that the tools are built in this checkout, git, the retail DLL and map and the X360 PDB and map (present,
 and their SHA-256 against `config/target.tsv`), that `cl.exe` in `vc8_dir` reports 14.00.50727.762 and has its
 headers, that `include_extra` holds `d3d9.h`, and that `orig_root` (`c:\slayer\PC`) is a junction or can become
-one. Each line is `ok`, `MISSING` or `WRONG`, with the path and the fix; the machine paths say where they came
+one. It also checks the shader inputs: the paks under `game_dir` against `config/shaders.tsv`, and that the shader
+compiler loads. Those lines say `absent` for a missing input and never fail the run, since only shader work needs
+them. Each line is `ok`, `MISSING`
+or `WRONG`, with the path and the fix; the machine paths say where they came
 from (`local.tsv`, an environment variable, or the default). Exit status 1 when a check fails. Nothing is
 changed. Scripts use `--get` instead of working the paths out themselves (`tests\run.cmd` does).
 
@@ -423,6 +429,41 @@ disasm --xref <0xVA|decorated-name>
 
 Retail disassembly (capstone) with map names on branch and memory targets. `--xref` sweeps every game function
 for references to an address.
+
+## shaderpak
+
+```
+shaderpak list <pak|game folder>... [--match <text>]
+shaderpak extract <pak|game folder>... [--match <text>] [--out <dir>] [--raw]
+shaderpak disasm <file>...
+shaderpak match [<file.hlsl>...] [--summary] [--diff <text>]
+```
+
+The game's shaders, a match target of their own ([shaders](shaders.md)). They ship only as compiled Direct3D 9
+bytecode in `Engine\pak\pc\SHADERS.PAK` and `SHADERSL.PAK` (the low-quality set, used when `LowQualityShaders` is
+on). A game folder argument stands for the `SHADERS*.PAK` files under it.
+- `list`: one row per shader: index, shader model, bytes, name. A `!` marks bytecode whose type disagrees with its
+  entry.
+- `extract`: writes each shader as `<name>.pso` or `<name>.vso`, the names the engine reads in loose-file mode
+  (`TRndShaderLib::LoadPixelShaderIntoSlot`), its disassembly as `<name>.asm` (unless `--raw`), and an `index.tsv`
+  (name, type, model, bytes, pak offset, compiler). The output goes to `build\shaders\<pak name>\`, or under
+  `--out`. Extracted shaders are game data: they stay in the ignored `build\`.
+- `disasm`: disassembles compiled shader files, for example one rebuilt with `fxc` to compare with the original.
+- `match`: compiles each entry point that the HLSL under `shaders\` marks (`// SHADER:`, or `// SHADER-STUB:` for
+  a parked one) with the compiler of `config/shaders.tsv`, and compares it with both paks under `game_dir`. One
+  line per shader (`MATCH`, `DIFF` with the first differing byte, `MISSING`, `ERROR`), then the totals.
+  `--summary` prints only a claimed shader that does not match and a parked one that does; `--diff <text>`
+  prints the two disassemblies of the first marked shader whose name contains the text. Files named on the
+  command line replace the whole tree. Exit status 1 when a claimed shader does not match.
+
+The disassembler is `D3DDisassemble` from `d3dcompiler_47.dll` (Windows 10 and later), loaded at run time. It
+reads shader model 3.0 and prints each shader's constant table (parameter names, types and registers). No other
+debug information survives: each pak holds 885 shaders (681 `ps_3_0`, 204 `vs_3_0`), all built by "Microsoft (R)
+HLSL Shader Compiler 9.23.949.2378". A name is the HLSL file and the entry point joined by `_`
+(`M_BRDF_PS_030`, `BFX_Bloom_VS_Program`); 59 files account for the 885 names.
+
+**Pak format** (`TRndShaderPak::Open`): a 16-byte header (`PAK_`, version 1, entry count, 0), one 76-byte entry
+per shader (name[64], file position, size, type: 0 pixel, 1 vertex), then the shaders.
 
 ## triage
 

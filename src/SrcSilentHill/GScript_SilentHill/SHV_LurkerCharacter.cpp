@@ -701,3 +701,9 @@ void char_script_Lurker::InitLocals() // FUNCTION: SHH 0x109b0b40
 }
 // FUNCTION: SHH 0x109b0eb0 ??_Echar_script_Lurker@@UAEPAXI@Z
 template TScriptState_nightmare_death<char_script_Lurker>::TScriptState_nightmare_death(char_script_Lurker*);
+// FUNCTION: SHH 0x109af830 ?ExecuteNavigation@?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAEXM@Z
+template void TScriptState_lurker_idle<char_script_Lurker>::ExecuteNavigation(float);
+// FUNCTION: SHH 0x109afd40 ?ScoreControl@?$TScriptState_lurker_navigation@Uchar_script_Lurker@@@@UAE_NXZ
+template bool TScriptState_lurker_navigation<char_script_Lurker>::ScoreControl();
+// FUNCTION: SHH 0x109b00e0 ?ExecuteNavigation@?$TScriptState_lurker_navigation@Uchar_script_Lurker@@@@UAEXM@Z
+template void TScriptState_lurker_navigation<char_script_Lurker>::ExecuteNavigation(float);

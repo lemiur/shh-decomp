@@ -20,15 +20,15 @@ struct ICollisionPrimitive : public IEntity
 	virtual void Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output);
 	virtual void Event_TakeDamage(TEventParams_TakeDamage& params);
 
-	float GetRadius() const;
-	float GetWidth() const;
-	float GetHeight() const;
-	float GetDepth() const;
-	void SetRadius(float);
-	void SetWidth(float);
-	void SetHeight(float);
-	void SetDepth(float);
-	int GetBoundType() const;
+	float GetRadius() const { return m_BoundRadius; }
+	float GetWidth() const { return m_BoundWidth; }
+	float GetHeight() const { return m_BoundHeight; }
+	float GetDepth() const { return m_BoundDepth; }
+	void SetRadius(float fRadius) { m_BoundRadius = fRadius; }
+	void SetWidth(float fWidth) { m_BoundWidth = fWidth; }
+	void SetHeight(float fHeight) { m_BoundHeight = fHeight; }
+	void SetDepth(float fDepth) { m_BoundDepth = fDepth; }
+	int GetBoundType() const { return m_BoundType; }
 	const TBaseProperty* GetSurfaceMaterial() const { return m_pSurfaceMaterial; }
 
 private:

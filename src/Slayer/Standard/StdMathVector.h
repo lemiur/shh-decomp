@@ -142,7 +142,7 @@ struct TVectorP
 	TVectorP operator%(const TVectorP& pSrc) const;
 	TVectorP& operator+=(const TVectorP& pSrc);
 	TVectorP& operator-=(const TVectorP& pSrc);
-	TVectorP& operator*=(const TVectorP& pSrc);
+	TVectorP& operator*=(const TVectorP& pSrc); TVectorP& operator*=(float pMul);
 	float Normalize();
 	float LengthSquared() const { return x * x + y * y + z * z; }
 	bool IsZero() const { return x == 0.0f && y == 0.0f && z == 0.0f; }
@@ -192,6 +192,13 @@ inline TVectorP& TVectorP::operator*=(const TVectorP& pSrc) // FUNCTION: SHH 0x1
 	z *= pSrc.z;
 	return *this;
 }
+inline TVectorP& TVectorP::operator*=(float pMul) // FUNCTION: SHH 0x11026980
+{
+	x *= pMul;
+	y *= pMul;
+	z *= pMul;
+	return *this;
+}
 
 inline float TVectorP::operator^(const TVectorP& pSrc) const // FUNCTION: SHH 0x10332790
 {
@@ -221,7 +228,7 @@ inline TVector& TVector::operator+=(const TVector& pSrc) // FUNCTION: SHH 0x1009
 	return *this;
 }
 
-extern const TVector g_vY;
+extern const TVector g_vX; extern const TVector g_vY;
 extern const TVector g_vZ;
 void MVectorLerp(TVector& out, const TVector& from, const TVector& to, float t);
 

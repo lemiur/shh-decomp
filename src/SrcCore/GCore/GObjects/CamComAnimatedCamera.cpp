@@ -9,9 +9,9 @@ TCamComAnimatedCameraState TCamComAnimatedCamera::sm_sharedState;
 #include "CameraTools.h"
 #include "GO.h"
 #include "StdAssert.h"
-
-
-
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "../../GScriptCore/ScriptCharacter.h"
+#include "StdTimer.h"
 
 
 
@@ -38,23 +38,38 @@ void TCamComAnimatedCamera::UnTrigger() // FUNCTION: SHH 0x10470050
 	m_bTickThisComponenet = false;
 }
 
-// void TCamComAnimatedCamera::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // STUB: SHH 0x10470070 // Needs the retail control flow and member operations.
-// {
+void TCamComAnimatedCamera::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10470070
+{
 
+	if (!sm_sharedState.m_cameraPlaying.m_isRunning)
+	{
 
 
+		sm_sharedState.m_bTweenFromAnimCam = false;
+		return;
+	}
 
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_ANIMATEDCAMERA_MODIFYCAMERADATA");
 
 
+	ICharacter* pChar = sm_sharedState.m_cameraPlaying.GetCharacterYouAreRelativeTo();
 
 
+	float elapsed = TGO::Time_GetModifiedElapsed();
 
 
 
+	TCameraPlaying& cam = sm_sharedState.m_cameraPlaying;
 
+	if (pChar)
+	{
+		sm_sharedState.m_previousTime = sm_sharedState.m_animElapsed;
+		scripting::TScriptCharacter* pScript = pChar->m_script; sm_sharedState.m_animElapsed = pScript->GetSeqPtrAtSlot(0)->GetRemappedAnimationTime(pScript->GetSequenceTime(0));
+		sm_sharedState.m_animElapsed = MClamp(sm_sharedState.m_animElapsed, 0.0f, cam.m_totalDuration);
+	}
 
 
 
@@ -77,25 +92,84 @@ void TCamComAnimatedCamera::UnTrigger() // FUNCTION: SHH 0x10470050
 
 
 
+	sm_sharedState.m_lastPos = modified.m_pos;
+	sm_sharedState.m_lastFoc = modified.m_foc;
+	float animCamFOV = sm_sharedState.m_lastFOV;
 
+	sm_sharedState.m_animTotal = cam.m_animEndAt - cam.m_animStartAt;
+	sm_sharedState.m_animToDurRatio = sm_sharedState.m_animTotal / cam.m_totalDuration;
 
 
+	TInterpTime interpolator;
+	interpolator.Set(cam.m_interpType, 1.0f);
 
 
 
 
+	sm_sharedState.m_animTime = sm_sharedState.m_animUnit * (cam.m_animEndAt - cam.m_animStartAt);
+	if (sm_sharedState.m_animUnit < 0.0f) sm_sharedState.m_animUnit = 0.0f;
+	if (sm_sharedState.m_animUnit > 1.0f) sm_sharedState.m_animUnit = 1.0f;
 
 
+	TMatrix4 animCamMat;
+	DoGetCameraModMatrix(0.0f, animCamMat, animCamFOV, sm_sharedState.m_animElapsed, pChar, cam.m_camAnim, cam.m_path, sm_sharedState.m_animElapsed);
 
+	float fovDiff = animCamFOV - sm_sharedState.m_lastFOV;
+	sm_sharedState.m_tweenUnit = 0.0f;
+	if (!sm_sharedState.m_bLooping)
+	{
+		if (cam.m_elapsedTime >= cam.m_tweenOutStartAt && cam.m_tweenInEndAt < cam.m_tweenInStartAt)
+		{
+			sm_sharedState.m_tweenUnit = (cam.m_elapsedTime - cam.m_tweenOutStartAt) / (cam.m_tweenOutEndAt - cam.m_tweenOutStartAt);
+			if (sm_sharedState.m_tweenUnit < 0.0f) sm_sharedState.m_tweenUnit = 1.0f;
+			if (sm_sharedState.m_tweenUnit > 1.0f) sm_sharedState.m_tweenUnit = 0.0f;
+			sm_sharedState.m_tweenUnit = interpolator.Get(1.0f - sm_sharedState.m_tweenUnit);
+		}
+		else
+		{
+			sm_sharedState.m_tweenUnit = interpolator.Get((cam.m_tweenInEndAt != 0.0f) ? ((cam.m_elapsedTime - cam.m_tweenInStartAt) / cam.m_tweenInEndAt) : 1.0f);
+			if (sm_sharedState.m_tweenUnit < 0.0f) sm_sharedState.m_tweenUnit = 0.0f;
+			if (sm_sharedState.m_tweenUnit > 1.0f) sm_sharedState.m_tweenUnit = 1.0f;
+		}
+	}
+	else if (sm_sharedState.m_bLooping && sm_sharedState.m_bFirstTime)
+	{
+		sm_sharedState.m_tweenUnit = interpolator.Get((cam.m_tweenInEndAt != 0.0f) ? ((cam.m_elapsedTime - cam.m_tweenInStartAt) / cam.m_tweenInEndAt) : 1.0f);
+		if (sm_sharedState.m_tweenUnit < 0.0f) sm_sharedState.m_tweenUnit = 0.0f;
+		if (sm_sharedState.m_tweenUnit > 1.0f) sm_sharedState.m_tweenUnit = 1.0f;
+	}
+	else
+	{
+		sm_sharedState.m_tweenUnit = 1.0f;
+	}
 
 
+	TMatrix4 fromMat;
+	if (sm_sharedState.m_bTweenFromAnimCam)
+		fromMat = sm_sharedState.m_tweenFromAnimCamMat;
+	else
+		fromMat = ConstructLookatMatrix(sm_sharedState.m_lastPos, sm_sharedState.m_lastFoc, TGO::GetCamera()->Mtx_GetWorld(), false);
 
+	modified.m_fov = sm_sharedState.m_lastFOV + fovDiff * sm_sharedState.m_tweenUnit;
+	sm_sharedState.m_lastFOV = modified.m_fov;
 
 
 
 
 
 
+	if (true)
+	{
+		TCameraUtility::InterpolateCameraMatrix(sm_sharedState.m_tweenUnit, fromMat, animCamMat);
+		sm_sharedState.m_animatedCameraMatrix = animCamMat;
+	}
+	else
+	{
+		TVector newPos = TGO::Interpolate(sm_sharedState.m_lastPos, animCamMat.rl, sm_sharedState.m_tweenUnit);
+		TVector newFoc = TGO::Interpolate(sm_sharedState.m_lastFoc, animCamMat.rl + animCamMat.rz, sm_sharedState.m_tweenUnit);
+		modified.m_pos = newPos;
+		modified.m_foc = newFoc;
+	}
 
 
 
@@ -110,6 +184,9 @@ void TCamComAnimatedCamera::UnTrigger() // FUNCTION: SHH 0x10470050
 
 
 
+	if (sm_sharedState.m_previousTime > sm_sharedState.m_animElapsed)
+		sm_sharedState.m_bFirstTime = false;
+	sm_sharedState.m_cameraPlaying.m_elapsedTime += elapsed;
 
 
 
@@ -196,85 +273,8 @@ void TCamComAnimatedCamera::UnTrigger() // FUNCTION: SHH 0x10470050
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 void TCamComAnimatedCamera::Play(const TCameraPlaying& newCam) // FUNCTION: SHH 0x10470950
 {
@@ -366,55 +366,55 @@ void TCamComAnimatedCamera::DoGetCameraModMatrix(float elapsed, TMatrix4& newMat
 }
 
 
-// void TCamComAnimatedCamera::GetDebugStrings(TArray<TColorString>& dStrings) // STUB: SHH 0x10470cd0 // Needs the retail control flow and member operations.
-// {
+void TCamComAnimatedCamera::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10470cd0
+{
+	dStrings.Add(TColorString(g_colorCyan, "    << ANIMATED CAMERA >>"));
+
+	const char* pState = "";
+	switch (sm_sharedState.m_state)
+	{
+	case STATE_IDLE: pState = "IDLE"; break;
+	case STATE_PLAYING: pState = "PLAYING"; break;
+	case STATE_TWEENIN: pState = "TWEEN IN"; break;
+	case STATE_TWEENOUT: pState = "TWEEN OUT"; break;
+	}
+	dStrings.Add(TColorString(g_colorWhite, TString("      current state: %s", pState)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      (hit Ctrl+G for more info)")));
+
+	if (sm_sharedState.m_cameraPlaying.m_isRunning)
+	{
+		TRnd3DPrim::Sphere(sm_sharedState.m_animatedCameraMatrix.rl, 0.3f, TRGBA(1.0f, 1.0f, 1.0f, 1.0f), 6, 3, false, false, -1);
+
+		float dummy_time = 0.0f;
 
 
 
 
 
+		float dt = 0.03f;
+		TCameraPlaying& cam = sm_sharedState.m_cameraPlaying;
+		IAnimCamManager* pAnimCam = static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton());
+		float duration = pAnimCam->GetDuration(cam.m_camAnim);
+		TMatrix4 PrevAnimCamMat;
+		TMatrix4 animCamMat;
+		float Fov;
+		for (float t = 0.0f; t < duration; t += dt)
+		{
+			DoGetCameraModMatrix(0.0f, animCamMat, Fov, dummy_time, sm_sharedState.m_cameraPlaying.GetCharacterYouAreRelativeTo(), cam.m_camAnim, cam.m_path, t);
+			TRnd3DPrim::Sphere(animCamMat.rl, 0.2f, TRGBA(1.0f, 0.5f, 1.0f, 0.5f), 6, 3, false, false, -1);
+
+			if (t != 0.0f)
+				TRnd3DPrim::Line(PrevAnimCamMat.rl, animCamMat.rl, 0.1f, TRGBA(1.0f, 0.3f, 0.8f, 0.3f), false, -1);
+
+			PrevAnimCamMat = animCamMat;
+		}
 
 
 
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 bool TCamComAnimatedCamera::AnimatedCameraPlaying(bool bCallFromCameraManager) // FUNCTION: SHH 0x104712c0
 {
@@ -471,7 +471,7 @@ void TCamComAnimatedCamera::AnimatedCamera_ExecuteTransition(int slot, ICharacte
 
 
 
-// STUB: SHH 0x10471ad0 ??1TInterpTime@@QAE@XZ
-// STUB: SHH 0x10471ae0 ?Interpolate@TGO@@SA?AUTVector@@ABU2@0M@Z // Needs the corresponding declaration, inline body or caller.
+// FUNCTION: SHH 0x10471ad0 ??1TInterpTime@@QAE@XZ
+// FUNCTION: SHH 0x10471ae0 ?Interpolate@TGO@@SA?AUTVector@@ABU2@0M@Z
 // FUNCTION: SHH 0x10471b50 ??0TCamComAnimatedCameraState@@QAE@XZ
 // FUNCTION: SHH 0x10471cc0 ??0TCameraPlaying@@QAE@XZ

@@ -10,7 +10,7 @@
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "../../GHavokPhysics/HavokCharacterProxyApi.h"
 #include "GO.h"
-
+#include "../../GHavokPhysics/HavokShapes.h"
 
 
 INSTANCE_IMPLEMENT(ICollisionPrimitive, IEntity) // FUNCTION: SHH 0x10280110 // FUNCTION: SHH 0x10280120 // FUNCTION: SHH 0x10280130 // FUNCTION: SHH 0x10280140 // FUNCTION: SHH 0x10280150
@@ -206,106 +206,82 @@ bool ICollisionPrimitive::SerializePersistentData(TArchive& aArchive) // FUNCTIO
 
 	return aArchive.errorMessage == 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool ICollisionPrimitive::Init() // FUNCTION: SHH 0x10280780
+{
+	if (!IObject::Init())
+		return false;
+
+	physics::InitPhysics(this, physics::TObjectParams());
+
+	physics::TRigidBodyProps props;
+
+	TSurfaceEdgePropertyManager* pSurfaceManager = TSurfaceEdgePropertyManager::GetInstance();
+	m_pSurfaceMaterial = pSurfaceManager->Find(TIDString(m_SurfaceMaterialName));
+	m_MyClass = (PHYSICS_CLASS)GetCollisionFilterIndex(m_MyClassName.GetBufPtr());
+	props.m_myClass = m_MyClass;
+
+	if (Hier_GetParent())
+		props.m_motionType = physics::TRigidBodyProps::Keyframed;
+	else
+		props.m_motionType = physics::TRigidBodyProps::Fixed;
+
+	switch (m_BoundType)
+	{
+	case 1:
+		{
+			TMatrix4 mtx(Mtx_GetWorld());
+			mtx.ry.Set(0.0f, 1.0f, 0.0f);
+			mtx.rx = mtx.ry % mtx.rz;
+			mtx.rx.Normalize();
+			mtx.rz = mtx.rx % mtx.ry;
+			Mtx_SetWorld(mtx, true);
+
+			if (m_BoundHeight <= 0.0f && m_BoundRadius <= 0.0f)
+			{
+				Warning(WARNING_LevelDesign, TString("Object %s has collision with a height, and radius less than or equal to 0. This is invalid.", m_instanceName.ToString().GetBufPtr()));
+				return false;
+			}
+			physics::collision::CreateRigidBody(this, props, physics::CreateShape(physics::TCylinderProps(m_BoundRadius, m_BoundHeight)));
+		}
+		break;
+
+	case 0:
+		{
+			if (m_BoundRadius <= 0.0f)
+			{
+				Warning(WARNING_LevelDesign, TString("Object %s has collision with a radius less than or equal to 0. This is invalid.", m_instanceName.ToString().GetBufPtr()));
+				return false;
+			}
+			TMatrix4 mtx(Mtx_GetWorld());
+			mtx.rl.y += m_BoundRadius;
+			Mtx_SetWorld(mtx, true);
+
+			physics::collision::CreateRigidBody(this, props, physics::CreateShape(physics::TSphereProps(m_BoundRadius)));
+		}
+		break;
+
+	case 2:
+		{
+			if (m_BoundHeight <= 0.0f && m_BoundWidth <= 0.0f && m_BoundDepth <= 0.0f)
+			{
+				Warning(WARNING_LevelDesign, TString("Object %s has collision with a height, width, and depth less than or equal to 0. This is invalid.", m_instanceName.ToString().GetBufPtr()));
+				return false;
+			}
+			TMatrix4 mtx(Mtx_GetWorld());
+			mtx.rl.y += m_BoundHeight * 0.5f;
+			Mtx_SetWorld(mtx, true);
+
+			physics::collision::CreateRigidBody(this, props, physics::CreateShape(physics::TBoxProps(TVector(m_BoundDepth * 0.5f, m_BoundHeight * 0.5f, m_BoundWidth * 0.5f))));
+		}
+		break;
+
+	default:
+		Warning(WARNING_LevelDesign, TString("ICollisionPrimitive: Unknown primitive type for %s id %d", m_instanceName.ToString().GetBufPtr(), GetID()));
+		return false;
+	}
+
+	return true;
+}
 
 void ICollisionPrimitive::Ghost() // FUNCTION: SHH 0x102814c0
 {
@@ -463,3 +439,133 @@ template void TArray<TWatchText>::SetAllocLength(int);
 // FUNCTION: SHH 0x10284750 ?GetTypeInfo@?$TScriptDefTemplate@UICollisionPrimitive@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10284780 ?CreateDefaultInstance@?$TScriptDefTemplate@UICollisionPrimitive@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10284920 ??_G?$TScriptDefTemplate@UICollisionPrimitive@@@@UAEPAXI@Z
+
+// FUNCTION: SHH 0x10283d60 ??0TInstHandleData@@QAE@XZ
+// FUNCTION: SHH 0x10283dc0 ??_GTCollisionPrimitiveShapeHandler@@UAEPAXI@Z
+
+TCollisionPrimitiveShapeHandler::TCollisionPrimitiveShapeHandler(ICollisionPrimitive* pBound) // STUB: SHH 0x10281b30 // Inline-budget flip on 3rd TInstHandleDataPosition (3600/3601).
+{
+	m_pBound = pBound;
+
+	switch (m_pBound->GetBoundType())
+	{
+	case 1:
+		{
+			TInstRenderDataCylinder* pCylinder = new TInstRenderDataCylinder(TVector(0.0f, 0.0f, 0.0f), TVector(0.0f, m_pBound->GetHeight(), 0.0f), m_pBound->GetRadius(), 4, false);
+			pCylinder->m_nFilter = RENDER_BOUND;
+			m_aInstRenderDataArray.Add(pCylinder);
+
+			TInstHandleDataPosition* pHandle = new TInstHandleDataPosition(TVector(m_pBound->GetRadius(), 0.0f, 0.0f));
+			pHandle->m_nHandleAxis = 1;
+			m_aInstHandleDataArray.Add(pHandle);
+
+			pHandle = new TInstHandleDataPosition(TVector(0.0f, m_pBound->GetHeight(), 0.0f));
+			pHandle->m_nHandleAxis = 2;
+			m_aInstHandleDataArray.Add(pHandle);
+		}
+		break;
+
+	case 0:
+		{
+			TInstRenderDataSphere* pSphere = new TInstRenderDataSphere(TVector(0.0f, 0.0f, 0.0f), m_pBound->GetRadius());
+			pSphere->m_nFilter = RENDER_BOUND;
+			m_aInstRenderDataArray.Add(pSphere);
+
+			TInstHandleDataPosition* pHandle = new TInstHandleDataPosition(TVector(m_pBound->GetRadius(), 0.0f, 0.0f));
+			pHandle->m_nHandleAxis = 1;
+			m_aInstHandleDataArray.Add(pHandle);
+		}
+		break;
+
+	case 2:
+		{
+			TInstRenderDataBox* pBox = new TInstRenderDataBox(TVector(m_pBound->GetDepth(), m_pBound->GetHeight(), m_pBound->GetWidth()), false, TVector(0.0f, 0.0f, 0.0f));
+			pBox->originaAtBase = true;
+			pBox->m_nFilter = RENDER_BOUND;
+			m_aInstRenderDataArray.Add(pBox);
+
+			TInstHandleDataPosition* pHandle = new TInstHandleDataPosition(TVector(m_pBound->GetDepth() * 0.5f, 0.0f, 0.0f));
+			pHandle->m_nHandleAxis = 1;
+			m_aInstHandleDataArray.Add(pHandle);
+
+			pHandle = new TInstHandleDataPosition(TVector(0.0f, m_pBound->GetHeight(), 0.0f));
+			pHandle->m_nHandleAxis = 2;
+			m_aInstHandleDataArray.Add(pHandle);
+
+			pHandle = new TInstHandleDataPosition(TVector(0.0f, 0.0f, m_pBound->GetWidth() * 0.5f));
+			pHandle->m_nHandleAxis = 4;
+			m_aInstHandleDataArray.Add(pHandle);
+		}
+		break;
+	}
+}
+
+bool TCollisionPrimitiveShapeHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // STUB: SHH 0x10282950 // Frame 0x104 vs 0x10c (+8B): 2 calls to non-inline TVector::Length().
+{
+	switch (m_pBound->GetBoundType())
+	{
+	case 1:
+		{
+			TInstRenderDataCylinder* pCylinder = rtti_cast<TInstRenderDataCylinder>(m_aInstRenderDataArray[0]);
+			switch (pInstHandleData->m_nHandleAxis)
+			{
+			case 1:
+				{
+					TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+					m_pBound->SetRadius(MathMin(MathMax(1.0f, pPos->m_vPosition.Length()), 1e19f));
+					pCylinder->radius = m_pBound->GetRadius();
+				}
+				break;
+			case 2:
+				{
+					TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+					m_pBound->SetHeight(MathMin(MathMax(1.0f, pPos->m_vPosition.y), 1e38f));
+					pCylinder->v2.y = m_pBound->GetHeight();
+				}
+				break;
+			}
+		}
+		break;
+
+	case 0:
+		{
+			TInstRenderDataSphere* pSphere = rtti_cast<TInstRenderDataSphere>(m_aInstRenderDataArray[0]);
+			TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+			m_pBound->SetRadius(MathMin(MathMax(1.0f, pPos->m_vPosition.Length()), 1e19f));
+			pSphere->radius = m_pBound->GetRadius();
+		}
+		break;
+
+	case 2:
+		{
+			TInstRenderDataBox* pBox = rtti_cast<TInstRenderDataBox>(m_aInstRenderDataArray[0]);
+			switch (pInstHandleData->m_nHandleAxis)
+			{
+			case 1:
+				{
+					TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+					m_pBound->SetDepth(MathMin(MathMax(1.0f, pPos->m_vPosition.x * 2.0f), 1e38f));
+					pBox->vSize.x = m_pBound->GetDepth();
+				}
+				break;
+			case 2:
+				{
+					TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+					m_pBound->SetHeight(MathMin(MathMax(1.0f, pPos->m_vPosition.y), 1e38f));
+					pBox->vSize.y = m_pBound->GetHeight();
+				}
+				break;
+			case 4:
+				{
+					TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+					m_pBound->SetWidth(MathMin(MathMax(1.0f, pPos->m_vPosition.z * 2.0f), 1e38f));
+					pBox->vSize.z = m_pBound->GetWidth();
+				}
+				break;
+			}
+		}
+		break;
+	}
+
+	return true;
+}

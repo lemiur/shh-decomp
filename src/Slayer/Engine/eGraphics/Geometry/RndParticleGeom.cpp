@@ -1,8 +1,16 @@
+// include: c:\slayer\pc\slayer\engine\egraphics
+#include "Geometry/RndImm.h"
 #include "RndParticleGeom.h"
 #include "../system/rndDeviceManager.h"
 #include "../../../Standard/StdDynArray.hpp"
+#include "../material/RndMaterial_Particle.h"
+#include "../Scene/RndScene.h"
+#include "../../../Standard/StdAssert.h"
+#include "../../../Standard/StdMathTrig.h"
 
 static TRndParticleGeom* s_pDummyParticleGeom; // GLOBAL: SHH 0x11dfe028
+struct TParticleDummyVert { float v[8]; };
+static TParticleDummyVert s_dummyVerts[4];
 
 
 
@@ -110,77 +118,26 @@ static TRndParticleGeom* s_pDummyParticleGeom; // GLOBAL: SHH 0x11dfe028
 
 
 
-void TRndParticleGeom::Init(unsigned int particleBudget) // STUB: SHH 0x1105a210 // The PC particle vertex-buffer and pool initialization are incomplete.
+void TRndParticleGeom::Init(unsigned int particleBudget) // FUNCTION: SHH 0x1105a210
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PushCategory("ParticleGeom", MEMORYGROUP_PROGRAMMING);
+	s_pDummyParticleGeom = new TRndParticleGeom(false, true);
+	Mem_PopCategory("ParticleGeom");
+
+	if (s_pDummyParticleGeom)
+	{
+		s_pDummyParticleGeom->SetMaterial(TRndMaterial_Particle::GetMaterial(
+			RND_MATERIAL_PARTICLE_BILLBOARD, RND_PARTICLE_DEPTH_ENABLED, RND_PARTICLE_BLEND_AVERAGE, RND_PARTICLE_SHADER_NORMAL));
+		TRndImmStream& stream = s_pDummyParticleGeom->GetStream(IMMSTREAM_VERTEX);
+		if (stream.Lock(0, -1))
+		{
+			stream.SetData(&s_dummyVerts[0]); stream.Next();
+			stream.SetData(&s_dummyVerts[1]); stream.Next();
+			stream.SetData(&s_dummyVerts[2]); stream.Next();
+			stream.SetData(&s_dummyVerts[3]); stream.Next();
+			stream.Unlock();
+		}
+	}
 }
 
 
@@ -272,9 +229,19 @@ TRndParticleGeom::TRndParticleGeom(bool bIsLit, bool bAllocFromPool) // FUNCTION
 
 
 
-TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, bool bIsLit, bool bAllocFromPool) // STUB: SHH 0x1105a6e0 // The PC pool allocation and material attachment are incomplete.
+TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, bool bIsLit, bool bAllocFromPool) // STUB: SHH 0x1105a6e0
 {
-	return 0;
+	Mem_PushCategory("ParticleGeom", MEMORYGROUP_PROGRAMMING);
+	TRndParticleGeom* pGeom = new TRndParticleGeom(bIsLit, bAllocFromPool);
+	Mem_PopCategory("ParticleGeom");
+
+	if (pGeom)
+	{
+		pGeom->SetMaterial(pMaterial);
+		TRndImmStream& stream = pGeom->GetStream(IMMSTREAM_VERTEX);
+		stream.Share(&s_pDummyParticleGeom->GetStream(IMMSTREAM_VERTEX));
+	}
+	return pGeom;
 }
 
 
@@ -395,8 +362,42 @@ void TRndParticleGroup::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1105a8
 }
 
 
-void TRndParticleGroup::AddToRenderList(const int renderList) // STUB: SHH 0x1105a890 // The particle-array traversal and render-list dispatch still differ.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TRndParticleGroup::AddToRenderList(const int renderList) // FUNCTION: SHH 0x1105a890
 {
+	bool succeeded = TRndScene::GetSceneList(renderList)->AddRenderable(this, 1);
 
 
 
@@ -412,43 +413,49 @@ void TRndParticleGroup::AddToRenderList(const int renderList) // STUB: SHH 0x110
 
 
 
+	ASSERTMSG(succeeded, "Why is this already on the list?");
+	const unsigned int bufferIndex = 0;
+	TArray<TRndParticleGeom*>& particles = m_particle[bufferIndex];
+	TRndParticleGeom* pFirst = particles.At(0);
+	const TBoundSphere* firstBound = pFirst->GetBoundSphere();
+	TVector firstCenter(firstBound->m_center.x, firstBound->m_center.y, firstBound->m_center.z);
+	float firstRadius = firstBound->m_radius;
+	float firstHalf = MSqrt((firstRadius * firstRadius) / 3.0f);
+	TVector minBound(firstCenter.x - firstHalf, firstCenter.y - firstHalf, firstCenter.z - firstHalf);
+	TVector maxBound(firstCenter.x + firstHalf, firstCenter.y + firstHalf, firstCenter.z + firstHalf);
 
+	int count = particles.Length();
+	for (int i = 1; i < count; ++i)
+	{
+		TRndParticleGeom* pGeom = particles.At(i);
+		const TBoundSphere* bound = pGeom->GetBoundSphere();
+		TVector center(bound->m_center.x, bound->m_center.y, bound->m_center.z);
+		float radius = bound->m_radius;
+		float half = MSqrt((radius * radius) / 3.0f);
+		TVector bMin(center.x - half, center.y - half, center.z - half);
+		TVector bMax(center.x + half, center.y + half, center.z + half);
 
+		if (bMin.x < minBound.x) minBound.x = bMin.x;
+		if (bMin.y < minBound.y) minBound.y = bMin.y;
+		if (bMin.z < minBound.z) minBound.z = bMin.z;
+		if (bMin.x > maxBound.x) maxBound.x = bMin.x;
+		if (bMin.y > maxBound.y) maxBound.y = bMin.y;
+		if (bMin.z > maxBound.z) maxBound.z = bMin.z;
 
+		if (bMax.x < minBound.x) minBound.x = bMax.x;
+		if (bMax.y < minBound.y) minBound.y = bMax.y;
+		if (bMax.z < minBound.z) minBound.z = bMax.z;
+		if (bMax.x > maxBound.x) maxBound.x = bMax.x;
+		if (bMax.y > maxBound.y) maxBound.y = bMax.y;
+		if (bMax.z > maxBound.z) maxBound.z = bMax.z;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TVector sum(maxBound.x + minBound.x, maxBound.y + minBound.y, maxBound.z + minBound.z);
+	TVector avg = sum * 0.5f;
+	TVector diff = maxBound - avg;
+	float distSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
+	float rad = MSqrt(distSq);
+	m_boundSphere[0] = TBoundSphere(avg, rad);
 }
 
 
@@ -495,6 +502,6 @@ void TRndParticleGeom::OnMapUnload() // FUNCTION: SHH 0x1105a380
 // FUNCTION: SHH 0x1105b720 ??_ETRndParticleGeom@@UAEPAXI@Z
 // FUNCTION: SHH 0x1105b770 ?Clear@?$TArray@PAUTRndParticleGeom@@@@QAEXXZ
 // FUNCTION: SHH 0x1105b7f0 ?Add@?$TArray@PAUTRndParticleGeom@@@@QAEHABQAUTRndParticleGeom@@@Z
-// STUB: SHH 0x1105b950 ?At@?$TArray@PAUTRndParticleGeom@@@@QAEAAPAUTRndParticleGeom@@H@Z // The array bounds assertion requires the original particle-array instantiation.
+// FUNCTION: SHH 0x1105b950 ?At@?$TArray@PAUTRndParticleGeom@@@@QAEAAPAUTRndParticleGeom@@H@Z
 // FUNCTION: SHH 0x1105ba40 ?Expand@?$TArray@PAUTRndParticleGeom@@@@AAEXH@Z
 // FUNCTION: SHH 0x1105bae0 ?MoveToNewBuffer@?$TArray@PAUTRndParticleGeom@@@@AAEXXZ

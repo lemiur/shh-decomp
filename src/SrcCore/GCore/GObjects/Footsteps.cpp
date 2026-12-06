@@ -1,8 +1,8 @@
 // include: c:\slayer\PC
+#include <Slayer\standard\StdHash.h>
 #include "StdGlobalResource.h"
 #include "Footsteps.h"
 #include "StdDynArray.hpp"
-#include <Slayer\standard\StdHash.h>
 #include "IFXHandleManager.h"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
@@ -543,7 +543,7 @@ template THash<TFXHandle*>::THash(unsigned int);
 struct TFXHandle;
 // FUNCTION: SHH 0x105960f0 ?Insert@?$THash@PAUTFXHandle@@@@QAE_NIPAUTFXHandle@@@Z
 template bool THash<TFXHandle*>::Insert(unsigned int, TFXHandle*);
-// STUB: SHH 0x10597d20 ?SetDivisor@?$THash@PAUTFXHandle@@@@QAEXI@Z // The shared hash resize emits different operands.
+// FUNCTION: SHH 0x10597d20 ?SetDivisor@?$THash@PAUTFXHandle@@@@QAEXI@Z
 template void THash<TFXHandle*>::SetDivisor(unsigned int);
 
 

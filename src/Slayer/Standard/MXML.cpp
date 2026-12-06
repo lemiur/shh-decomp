@@ -243,12 +243,12 @@ CXMLTree* CXMLTree::Add(const char* pszKey) // FUNCTION: SHH 0x10cb8430
 
 
 
-CXMLTree* CXMLTree::Push(const char* pszKey, const char* pszValue) // STUB: SHH 0x10cb7c70 // The child metadata stores are emitted in a different order.
+CXMLTree* CXMLTree::Push(const char* pszKey, const char* pszValue) // FUNCTION: SHH 0x10cb7c70
 {
 	CXMLTree node;
 	node.m_pParent = this;
-	node.m_nChildID = m_node.Length();
 	node.m_nLevel = m_nLevel + 1;
+	node.m_nChildID = m_node.Length();
 	m_node.Add(node);
 
 	CXMLTree* pNode = &m_node.At(m_node.Length() - 1);

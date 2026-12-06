@@ -144,12 +144,36 @@ void project_load(Project *p)
                                 &p->include_extra_from);
     char *def_x360 = path_join(p->main_root, "_extracted\\X360");
     p->x360_dir = local_or(&lk, &lv, "x360_dir", NULL, def_x360, &p->x360_dir_from);
+    p->game_dir = local_or(&lk, &lv, "game_dir", NULL, "", &p->game_dir_from);
     free(def_x360);
     free(def_retail);
     free(def_vc8);
     free(dx);
     free(def_dx);
     strmap_free(&lk);
+}
+
+bool project_load_shaders(const Project *p, ShaderContract *c)
+{
+    memset(c, 0, sizeof(*c));
+    StrMap k = {0};
+    StrVec v = {0};
+    char *path = path_join(p->root, "config\\shaders.tsv");
+    bool found = read_kv(path, &k, &v);
+    free(path);
+    if (!found) return false;
+    c->compiler = kv(&k, &v, "compiler", NULL);
+    c->compiler_version = kv(&k, &v, "compiler_version", NULL);
+    char *flags = kv(&k, &v, "flags", "0");
+    if (!parse_hex_u32(flags, &c->flags)) die("config\\shaders.tsv: bad flags '%s'", flags);
+    free(flags);
+    c->pak = kv(&k, &v, "pak", NULL);
+    c->pak_sha256 = kv(&k, &v, "pak_sha256", NULL);
+    c->pak_low = kv(&k, &v, "pak_low", NULL);
+    c->pak_low_sha256 = kv(&k, &v, "pak_low_sha256", NULL);
+    c->low_defines = kv(&k, &v, "low_defines", "");
+    strmap_free(&k);
+    return true;
 }
 
 char *project_path(const Project *p, const char *rel) { return path_join(p->root, rel); }

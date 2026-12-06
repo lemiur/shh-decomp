@@ -56,11 +56,11 @@ struct TAnimatedCameraPotentialPathSet
 	~TAnimatedCameraPotentialPathSet() {}
 	GCORE_API void AddPotentialPath(const TAnimatedCameraPotentialPath& potentialPath);
 	void RemoveAllPotentialPaths() { m_numPotentialPaths = 0; }
-	int GetNumPotentialPaths() const;
+	int GetNumPotentialPaths() const { return m_numPotentialPaths; }
 	void SetChooseLeastObscuredAsLastResort(bool);
-	bool IsChoosingLeastObscuredOK() const;
+	bool IsChoosingLeastObscuredOK() const { return m_choosingLeastObscuredEnabled; }
 	void SetObscureCollisionRayLength(float);
-	float GetObscureCollisionRayLength() const;
+	float GetObscureCollisionRayLength() const { return m_obscureCollisionRayLength; }
 	int GetAnimCamHandle() const { return m_animCamHandle; }
 
 

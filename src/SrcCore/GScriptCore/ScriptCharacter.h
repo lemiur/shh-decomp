@@ -324,7 +324,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	void Grapple_Grab(bool bKeepAtSameHeight, bool bDontAllowAttakerMovement, bool bSetMinimumY);
 	void Grapple_Release(); int Grapple_Target();
 	bool Inventory_EquipID(int PickupId, bool bInstantEquip, const char* meshName, bool secondary);
-	TSequence* CurSequence_Get(int slot); static void MarkTransed(int slot) { ASSERTMSG(slot >= 0 && slot < MaxSequences, TErrorString("Invalid sequence slot accessing s_transed talk to Neal or Bill")); s_transed[slot] = true; } // FUNCTION: SHH 0x1119dae0
+	TSequence* CurSequence_Get(int slot); static void MarkTransed(int slot) { ASSERTMSG(slot >= 0 && slot < MaxSequences, TErrorString("Invalid sequence slot accessing s_transed talk to Neal or Bill")); s_transed[slot] = true; } static void ClearTransed() { for (int i = 0; i < MaxSequences; ++i) s_transed[i] = false; } // FUNCTION: SHH 0x1119dae0
 	TSequence* GetSeqPtr(short index) const { return index < 0 ? 0 : m_mySequences.At(index).GetSequence(); } TSequence* GetDefaultSeqPtr(short index) const { return index < 0 ? 0 : TSequenceTable::GetSequence(index); }
 	const scripting::TSequenceMapping& GetMySequence(short index) const { return m_mySequences.At(index); }
 	bool IsCurSequence(TSequence* seqPtr) { return CurSequence_Get(0) == seqPtr; }
@@ -340,7 +340,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	float CombatBound_GetHeight();
 	float CombatBound_GetRadius();
 	void RenderBound_Reset();
-	void RenderBound_SetOffset(const TVector& vOffset);
+	void RenderBound_SetOffset(const TVector& vOffset); static bool HasTransed(int slot) { ASSERTMSG(slot >= 0 && slot < MaxSequences, TErrorString("Invalid sequence slot accessing s_transed talk to Neal or Bill")); return s_transed[slot]; } // FUNCTION: SHH 0x111a98f0
 	void ClearImmunity(int options);
 	int AnimCam_Load(const char* filename);
 	bool AnimCam_PreCache(const char* filename);

@@ -244,9 +244,9 @@ void TRndVisualHintQueue::Remove(TRndVisualHint* pDeadHint) // FUNCTION: SHH 0x1
 
 
 
-void TRndVisualHintManager::OnMapUnload() // STUB: SHH 0x1115a650 // Map cleanup still traverses and unlinks queued hints differently.
+void TRndVisualHintManager::OnMapUnload() // FUNCTION: SHH 0x1115a650
 {
-	TRndVisualHintQueue& queue = GetQueue(RND_VISUALHINTLIFE_PERSISTENT);
+	TRndVisualHintQueue& queue = m_hintQueue[RND_VISUALHINTLIFE_PERSISTENT];
 	TRndVisualHint* pHint = queue.GetHead();
 	TRndVisualHint* pPrev = &queue;
 	while (pHint && pHint != queue.m_pParent)
