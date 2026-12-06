@@ -682,17 +682,17 @@ IVariableQuery::TVariableQuery::~TVariableQuery() // FUNCTION: SHH 0x1084e2f0
 
 
 
-void IVariableQuery::TVariableQuery::SlayEd_QueryDrawInfo(IVariableQuery* pVariableQuery, TArray<TInstRenderData*>& dList) // STUB: SHH 0x1084e3b0 // Buffer[256] vs dDefList/found stack-slot ordering (-24 bytes).
+void IVariableQuery::TVariableQuery::SlayEd_QueryDrawInfo(IVariableQuery* pVariableQuery, TArray<TInstRenderData*>& dList) // STUB: SHH 0x1084e3b0 // 4344/4344 (99.6%): bFound at [ebp-0x111] vs retail [ebp-0x121] (after if-block locals).
 {
-	char Buffer[256];
+	char szName[256];
 	const TArray<TVariableDefinition>& dDefList = TVariableSystem::GetInstance()->GetDefinitionList();
 	m_VariableType = 0;
 	if (!m_Variable1.IsEmpty())
 	{
 		int StringLength = StrChr(*m_Variable1, ',') - *m_Variable1;
-		StrNCpy(Buffer, *m_Variable1, StringLength);
-		Buffer[StringLength] = '\0';
-		m_Variable1ID = TIDString(Buffer);
+		StrNCpy(szName, *m_Variable1, StringLength);
+		szName[StringLength] = '\0';
+		m_Variable1ID = TIDString(szName);
 		for (int i = 0, len = dDefList.Length(); i < len; i++)
 		{
 			const TVariableDefinition& def = dDefList.At(i);
@@ -763,16 +763,16 @@ void IVariableQuery::TVariableQuery::SlayEd_QueryDrawInfo(IVariableQuery* pVaria
 	if (m_dOperationArray.IsEmpty())
 		m_dOperationArray.Add("none");
 
-	bool found = false;
+	bool bFound = false;
 	for (int i = 0, len = m_dOperationArray.Length(); i < len; i++)
 	{
 		if (m_dOperationArray[i] == m_OperationTypeString)
 		{
-			found = true;
+			bFound = true;
 			break;
 		}
 	}
-	if (!found)
+	if (!bFound)
 		m_OperationTypeString = m_dOperationArray.At(0);
 
 	m_dVariable2Array.Reset();
