@@ -70,11 +70,95 @@ TRndSector::TRndSector() // STUB: SHH 0x110f5830 // Instructions agree; the fram
 
 
 }
-
-
-
-TRndSector::~TRndSector() // STUB: SHH 0x110f5c80 // Reflection-plane array teardown is recovered. The remaining scene data teardown is incomplete.
+#include "../../../StdGlobal/EGInterface.h"
+#include "../Geometry/RndIMM.h"
+#include "RndRadiance.h"
+TRndSector::~TRndSector() // FUNCTION: SHH 0x110f5c80
 {
+	TRndPortalAgent::FreeCachedSectorLight(m_resource.GetPtr(), true);
+
+	if (m_pPortals)
+	{
+		delete[] m_pPortals;
+		m_pPortals = 0;
+		m_numPortals = 0;
+	}
+	if (m_pAntiPortals)
+	{
+		delete[] m_pAntiPortals;
+		m_pAntiPortals = 0;
+		m_numAntiPortals = 0;
+	}
+	if (m_pModels)
+	{
+		for (unsigned int i = 0; i < m_numModels; ++i)
+		{
+			if (m_pModels[i].IsPtrValid())
+			{
+				if (m_pModels[i].GetResourceBase()->m_flags & RESOURCEFLAG_UNLOCK_DURING_MAP_UNLOAD)
+					m_pModels[i].Free(false);
+				else
+					IStandard->base.pIF->Res()->Unlock(m_pModels[i]);
+				m_pModels[i].m_pResBase = 0;
+			}
+		}
+		delete[] m_pModels;
+		m_pModels = 0;
+	}
+	if (m_pProjectorLights)
+	{
+		for (int i = 0; i < m_numProjectorLights; ++i)
+			m_pProjectorLights[i].UnlockForEdit();
+		delete[] m_pProjectorLights;
+		m_pProjectorLights = 0;
+	}
+	if (m_pVertexLights)
+	{
+		delete[] m_pVertexLights;
+		m_pVertexLights = 0;
+	}
+	if (m_pPixelLights)
+	{
+		delete[] m_pPixelLights;
+		m_pPixelLights = 0;
+	}
+	if (m_pSectorHulls)
+	{
+		delete[] m_pSectorHulls;
+		m_pSectorHulls = 0;
+	}
+	if (m_pGeneralHulls)
+	{
+		delete[] m_pGeneralHulls;
+		m_pGeneralHulls = 0;
+	}
+	if (m_pVolumetrics)
+	{
+		delete[] m_pVolumetrics;
+		m_pVolumetrics = 0;
+	}
+	if (m_pReflectionPlanes)
+	{
+		delete[] m_pReflectionPlanes;
+		m_pReflectionPlanes = 0;
+	}
+	delete m_pRadianceData;
+	if (m_pPortalGeometry)
+	{
+		m_pPortalGeometry->MarkForDeletion();
+		m_pPortalGeometry = 0;
+	}
+	if (m_pHullGeometry)
+	{
+		m_pHullGeometry->MarkForDeletion();
+		m_pHullGeometry = 0;
+	}
+	if (m_pCubemapProbes)
+	{
+		delete[] m_pCubemapProbes;
+		m_pCubemapProbes = 0;
+	}
+	m_resource.Free(true);
 
 
 
@@ -84,90 +168,6 @@ TRndSector::~TRndSector() // STUB: SHH 0x110f5c80 // Reflection-plane array tear
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	delete[] m_pReflectionPlanes;
-	m_pReflectionPlanes = 0;
 
 
 
@@ -1036,55 +1036,55 @@ void TRndSector::Resource_InitStreaming(void* pData) // FUNCTION: SHH 0x110f9cc0
 
 }
 
-
-void TRndSector::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x110f9d20 // The container specialization still differs in the allocation, bounds checking, or ownership path.
+#include "StdDynArray.hpp"
+void TRndSector::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // FUNCTION: SHH 0x110f9d20
 {
+	TFileName path;
+	TFileName filename(archive.GetName());
 
+	if (TResourceManager::s_bUseResourceManager && IStandard->base.pIF->Res()->QueryPath(filename.GetFile(REMOVE_EXT), RESOURCETYPE_TEXTURE, path))
+	{
+		TFileDependency& fileDependency = fileDependencies.AddAndGet(TFileDependency());
+		fileDependency.m_iFileType = RESOURCETYPE_TEXTURE;
+		fileDependency.m_strFileName = TIDString(filename.GetFile(REMOVE_EXT));
+		fileDependency.m_iStreamGroup = IStandard->base.pIF->Res()->QueryStreamingGroup();
+	}
 
+	if (archive.IsFileEIFF())
+	{
+		archive.BeginEIFFMode();
+		if (archive.version >= 0xB0015)
+		{
+			archive.ChunkBegin("SCTR", 0, 255, false);
+			archive.ChunkEnd("SCTR");
+			archive.ChunkBegin("DPND", -1, 255, false);
+			unsigned int numDependencies = 0;
+			archive << numDependencies;
+			for (int i = 0; i < numDependencies; ++i)
+			{
+				unsigned short resourceType = 0xffff;
+				archive << resourceType;
+				char nameBuf[1024];
+				unsigned int nameLength = 0;
+				archive << nameLength;
+				archive.Serialize(nameBuf, nameLength);
+				TFileDependency& fileDependency = fileDependencies.AddAndGet(TFileDependency());
+				fileDependency.m_iStreamGroup = (resourceType == RESOURCETYPE_TEXTURE) ? -1 : IStandard->base.pIF->Res()->QueryStreamingGroup();
+				fileDependency.m_iFileType = resourceType;
+				fileDependency.m_strFileName = TIDString(nameBuf);
+			}
+			archive.ChunkEnd("DPND");
+		}
+		archive.EndEIFFMode();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (TResourceManager::s_bUseResourceManager && IStandard->base.pIF->Res()->QueryPath(filename.GetFile(REMOVE_EXT), RESOURCETYPE_NAVMESH_DATA, path))
+	{
+		TFileDependency& fileDependency = fileDependencies.AddAndGet(TFileDependency());
+		fileDependency.m_iStreamGroup = -1;
+		fileDependency.m_iFileType = RESOURCETYPE_NAVMESH_DATA;
+		fileDependency.m_strFileName = TIDString(filename.GetFile(REMOVE_EXT));
+	}
 
 
 
@@ -1579,7 +1579,7 @@ void TRndSector::PrepareRender() // FUNCTION: SHH 0x110fca80
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x110fca90 ??_GTRndSector@@UAEPAXI@Z
-// STUB: SHH 0x110fcad0 ??_ETRndPortal@@QAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
+// FUNCTION: SHH 0x110fcad0 ??_ETRndPortal@@QAEPAXI@Z
 // FUNCTION: SHH 0x110fcc10 ??_ETRndConvexHull@@QAEPAXI@Z
 // FUNCTION: SHH 0x110fcca0 ??_ETRndReflectionPlane@@QAEPAXI@Z
 // STUB: SHH 0x110fd870 ??_ETRndVolumetric@@UAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
@@ -1589,7 +1589,7 @@ void TRndSector::PrepareRender() // FUNCTION: SHH 0x110fca80
 // FUNCTION: SHH 0x110feaa0 ??0TRndLightObjectCacheElement@@QAE@XZ
 
 // Additional functions owned by this object.
-// STUB: SHH 0x110fcb60 ??1TRndPortal@@QAE@XZ // The portal hull, sector visibility, or traversal path is incomplete.
+// FUNCTION: SHH 0x110fcb60 ??1TRndPortal@@QAE@XZ
 
 // STUB: SHH 0x110fcd90 ??0TRndReflectionPlane@@QAE@XZ // The sector data, bounds, or renderer ownership path is incomplete.
 // STUB: SHH 0x110fce40 ?CommonInitialize@TRndReflectionPlane@@QAEXXZ // The sector data, bounds, or renderer ownership path is incomplete.
