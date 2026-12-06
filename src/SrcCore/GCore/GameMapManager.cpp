@@ -45,9 +45,8 @@ static void ReportMemoryCallback(const char* pText, bool, bool) // FUNCTION: SHH
 	else
 		IStandard->base.pLog(pText);
 }
-
-
-
+#include "IUIManager.h"
+void MainSummarizeMemory(const char* pFileName);
 
 
 
@@ -1261,91 +1260,92 @@ bool TGameMapManager::Queue_MainMenu() // FUNCTION: SHH 0x101f2030 // Verify the
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGameMapManager::Frame_Finalize(TGame* pGame) // FUNCTION: SHH 0x101f2060
+{
+	static bool firstRun = true;
+	if (m_queueMainMenu || m_queueMapChange || firstRun)
+	{
+		firstRun = false;
+		if (IStandard->base.pIF->pStaticParams->logMemory)
+		{
+			MainReportMemory("Memory.log");
+			MainSummarizeMemory("MemorySummary.csv");
+		}
+		m_performanceTracker.LogOutput();
+	}
+	if (m_queueMainMenu)
+	{
+		m_queueMainMenu = false;
+		Console_Save();
+		TArray<TString> dParam;
+		TArray<TString> dRemoveParam;
+		TGCoreInterface::GetGCoreInterface()->GetRelaunchParameters(dParam, dRemoveParam, "");
+		if (!IStandard->base.pIF->pStaticParams || !IStandard->base.pIF->pStaticParams->rebootBetweenLevels)
+		{
+			gGame->Map_QueueChange(*m_queueMapChangeName);
+		}
+		else
+		{
+			if (IStandard->base.pRelaunch)
+			{
+				TString Params;
+				for (int i = 0, num = dParam.Length(); i < num; i++)
+				{
+					Params.Append(TString(" %s", *dParam[i]));
+				}
+				_UI::ILoadingScreenManager::LoadingScreen_Shutdown();
+				IStandard->base.pRelaunch(Params);
+			}
+			gGame->m_relaunch = true;
+		}
+	}
+	if (m_queueMapChange)
+	{
+		m_queueMapChange = false;
+		TString error;
+		if (!IStandard->base.pIF->pStaticParams->sessionName.IsEmpty() && !IStandard->base.pIF->pStaticParams->nextmap && gGame->m_status.mapCompleted)
+		{
+			for (int i = 0; i < gGame->m_dManager.Length(); i++)
+			{
+				gGame->m_dManager[i]->Map_Completed();
+			}
+		}
+		for (int i = 0; i < gGame->m_dManager.Length(); i++)
+		{
+			gGame->m_dManager[i]->Map_Ended();
+		}
+		if (m_queueMapChangeName.Length())
+		{
+			Console_Save();
+			if (m_sameMap)
+				IStandard->base.pIF->pStaticParams->resurrected++;
+			else
+				IStandard->base.pIF->pStaticParams->resurrected = 0;
+			TArray<TString> dParam;
+			TArray<TString> dRemoveParam;
+			TGCoreInterface::GetGCoreInterface()->GetRelaunchParameters(dParam, dRemoveParam, m_queueMapChangeName);
+			if (!IStandard->base.pIF->pStaticParams || !IStandard->base.pIF->pStaticParams->rebootBetweenLevels)
+			{
+				gGame->Map_QueueChange(*m_queueMapChangeName);
+			}
+			else
+			{
+				if (IStandard->base.pRelaunch)
+				{
+					TString Params;
+					for (int i = 0, num = dParam.Length(); i < num; i++)
+					{
+						Params.Append(TString(" %s", *dParam[i]));
+					}
+					_UI::ILoadingScreenManager::LoadingScreen_Shutdown();
+					IStandard->base.pRelaunch(Params);
+				}
+				gGame->m_relaunch = true;
+			}
+			m_queueMapChangeName = "";
+		}
+	}
+}
 
 
 
