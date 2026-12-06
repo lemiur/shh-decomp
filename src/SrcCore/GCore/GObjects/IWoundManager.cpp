@@ -5,15 +5,15 @@
 #include "IWoundManager.h"
 #include "../../../Slayer/Engine/eGraphics/particles/FXInstance.h"
 #include "StdRTTI.h"
-#include "../../../Slayer/Engine/eGraphics/material/RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "StdIDString.hpp"
 #include "../../../Slayer/Engine/eGraphics/material/RndTextureProcedure_TextureHint.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include <limits.h>
 #include "StdSequenceOptimizers.hpp"
-struct TXMLPropertyFormatter;
-struct TRTTI;
+struct TXMLPropertyFormatter; struct TRTTI;
+// include: c:\slayer\pc\slayer\engine\egraphics
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 #include "StdMem_Track.h"
@@ -2384,14 +2384,14 @@ void IWoundManager::TKillGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x1
 
 void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0
 {
-	ICharacter* character = rtti_cast<ICharacter>(TGO::GetObject(m_charID));
-	if (!character)
+	ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(m_charID));
+	if (!pChar)
 	{
 		Kill();
 		return;
 	}
 
-	unsigned int numTotal =
+	unsigned int total =
 		m_pKillGroup->m_dSeverConstraintInstance.Length() +
 		m_pKillGroup->m_dWorldDecalInstance.Length() +
 		m_pKillGroup->m_dChunkInstance.Length() +
@@ -2403,7 +2403,7 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0
 		m_pKillGroup->m_dKillGroupInstance.Length();
 
 	IWoundManager* pWoundManager = (IWoundManager*)IWoundManager::GetSingleton();
-	if (!numTotal)
+	if (!total)
 	{
 		if (m_pKillGroup->m_bAllCharacters)
 			pWoundManager->KillAll(-1);
@@ -2413,29 +2413,29 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0
 	}
 
 	TArray<bool> dPicks;
-	dPicks.SetLength(numTotal, false);
-	for (unsigned int i = 0; i < numTotal; ++i)
+	dPicks.SetLength(total, false);
+	for (unsigned int i = 0; i < total; ++i)
 		dPicks[i] = true;
 
-	if (m_pKillGroup->m_numPickRandom > 0 && m_pKillGroup->m_numPickRandom < numTotal)
+	if (m_pKillGroup->m_numPickRandom > 0 && m_pKillGroup->m_numPickRandom < total)
 	{
-		for (int i = 0, num = numTotal - m_pKillGroup->m_numPickRandom; i < num; ++i)
+		for (int i = 0, num = total - m_pKillGroup->m_numPickRandom; i < num; ++i)
 		{
-			unsigned int idx = TGO::RandInt(numTotal);
-			if (!dPicks[idx])
+			unsigned int pick = TGO::RandInt(total);
+			if (!dPicks[pick])
 			{
 				bool bFound = false;
 				while (!bFound)
 				{
-					++idx;
-					if (idx >= numTotal)
-						idx = 0;
-					if (dPicks[idx])
+					++pick;
+					if (pick >= total)
+						pick = 0;
+					if (dPicks[pick])
 						bFound = true;
 				}
 			}
 
-			dPicks[idx] = false;
+			dPicks[pick] = false;
 		}
 	}
 
@@ -2443,7 +2443,7 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0
 
 	for (unsigned int i = 0, num = m_pKillGroup->m_dSeverConstraintInstance.Length(); i < num; ++i)
 	{
-		if (dPicks[--numTotal])
+		if (dPicks[--total])
 		{
 			for (int j = pWoundManager->m_dpInstance.Length() - 1; j > -1; --j)
 			{
@@ -2465,7 +2465,7 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0
 
 	for (unsigned int i = 0, num = m_pKillGroup->m_dChunkInstance.Length(); i < num; ++i)
 	{
-		if (dPicks[--numTotal])
+		if (dPicks[--total])
 		{
 			for (int j = pWoundManager->m_dpInstance.Length() - 1; j > -1; --j)
 			{
@@ -2487,7 +2487,7 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0
 
 	for (unsigned int i = 0, num = m_pKillGroup->m_dFXInstance.Length(); i < num; ++i)
 	{
-		if (dPicks[--numTotal])
+		if (dPicks[--total])
 		{
 			for (int j = pWoundManager->m_dpInstance.Length() - 1; j > -1; --j)
 			{
@@ -2509,7 +2509,7 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0
 
 	for (unsigned int i = 0, num = m_pKillGroup->m_dSoundInstance.Length(); i < num; ++i)
 	{
-		if (dPicks[--numTotal])
+		if (dPicks[--total])
 		{
 			for (int j = pWoundManager->m_dpInstance.Length() - 1; j > -1; --j)
 			{
@@ -2531,7 +2531,7 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0
 
 	for (unsigned int i = 0, num = m_pKillGroup->m_dBillboardInstance.Length(); i < num; ++i)
 	{
-		if (dPicks[--numTotal])
+		if (dPicks[--total])
 		{
 			for (int j = pWoundManager->m_dpInstance.Length() - 1; j > -1; --j)
 			{
@@ -2553,7 +2553,7 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0
 
 	for (unsigned int i = 0, num = m_pKillGroup->m_dCharacterDecalInstance.Length(); i < num; ++i)
 	{
-		if (dPicks[--numTotal])
+		if (dPicks[--total])
 		{
 			for (int j = pWoundManager->m_dpInstance.Length() - 1; j > -1; --j)
 			{
@@ -2575,7 +2575,7 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0
 
 	for (unsigned int i = 0, num = m_pKillGroup->m_dSpawnGroupInstance.Length(); i < num; ++i)
 	{
-		if (dPicks[--numTotal])
+		if (dPicks[--total])
 		{
 			for (int j = pWoundManager->m_dpInstance.Length() - 1; j > -1; --j)
 			{
@@ -2597,7 +2597,7 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0
 
 	for (unsigned int i = 0, num = m_pKillGroup->m_dKillGroupInstance.Length(); i < num; ++i)
 	{
-		if (dPicks[--numTotal])
+		if (dPicks[--total])
 		{
 			for (int j = pWoundManager->m_dpInstance.Length() - 1; j > -1; --j)
 			{
@@ -2907,113 +2907,113 @@ IWoundManager::TBillboardInstance::TBillboardInstance() : m_FramesElapsed(0) // 
 {}
 
 
-// STUB: SHH 0x102cf190 ?Init@TBillboardInstance@IWoundManager@@UAE_NPAUICharacter@@UTIDString@@ABUTMatrix4@@F@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsBillboard, const TMatrix4& impactMatrix, short boneIndex) // STUB: SHH 0x102cf190
+{
+	m_pInitData = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindBillboard(idsBillboard);
+	if (!m_pInitData)
+	{
+		Kill();
+		return false;
+	}
+
+	if (!TInstance::Init(charHit, m_pInitData, impactMatrix, boneIndex))
+	{
+		Kill();
+		return false;
+	}
+
+	if (!m_pInitData->m_bCreateBillboard)
+	{
+		Kill();
+		return false;
+	}
+
+	m_impactMatrix = m_matWorldImpact;
+	m_FramesElapsed = 0;
+	m_elapsed = 0.0f;
+
+	IObject* camera = TGO::GetCamera();
+	if (!camera)
+	{
+		Kill();
+		return false;
+	}
+
+	float CenterDistanceSquared = (m_impactMatrix.rl - charHit->Mtx_GetWorld().rl).LengthSquared();
+
+	if (CenterDistanceSquared <= m_pInitData->m_fUseCenterTexOrMat * m_pInitData->m_fUseCenterTexOrMat)
+	{
+		m_bUseCenter = true;
+		m_CenterMatIndex = TGO::RandInt(m_pInitData->m_dCenterMaterials.Length());
+		m_NumberOfFrames = m_pInitData->m_dCenterMaterials[m_CenterMatIndex].GetPtr()->GetTexture(0)->NumFrames();
+		m_SPF = (float)m_pInitData->m_dCenterMaterials[m_CenterMatIndex].GetPtr()->GetTexture(0)->GetFPS();
+		for (int j = 1, numTex = m_pInitData->m_dCenterMaterials[m_CenterMatIndex].GetPtr()->GetNumTextures(); j < numTex; ++j)
+		{
+			if (m_pInitData->m_dCenterMaterials[m_CenterMatIndex].GetPtr()->GetTexture(j)->NumFrames() > m_NumberOfFrames)
+			{
+				m_NumberOfFrames = m_pInitData->m_dCenterMaterials[m_CenterMatIndex].GetPtr()->GetTexture(j)->NumFrames();
+				m_SPF = (float)m_pInitData->m_dCenterMaterials[m_CenterMatIndex].GetPtr()->GetTexture(j)->GetFPS();
+			}
+		}
+
+		m_CenterHalfWidth = (int)(m_pInitData->m_CenterHalfWidth + m_pInitData->m_CenterHalfWidth * TGO::RandInRange(-m_pInitData->m_fCenterSpread, m_pInitData->m_fCenterSpread));
+		m_CenterHalfHeight = (int)(m_pInitData->m_CenterHalfHeight + m_pInitData->m_CenterHalfHeight * TGO::RandInRange(-m_pInitData->m_fCenterSpread, m_pInitData->m_fCenterSpread));
+	}
+	else
+	{
+		m_bUseCenter = false;
+	}
+
+	if (!m_bUseCenter || (m_bUseCenter && m_pInitData->m_bUseCenterAndRectangles))
+	{
+		if (m_pInitData->m_dMaterials.Length() > 0)
+		{
+			m_MatIndex = TGO::RandInt(m_pInitData->m_dMaterials.Length());
+			if (!m_bUseCenter)
+			{
+				m_NumberOfFrames = m_pInitData->m_dMaterials[m_MatIndex].GetPtr()->GetTexture(0)->NumFrames();
+				m_SPF = (float)m_pInitData->m_dMaterials[m_MatIndex].GetPtr()->GetTexture(0)->GetFPS();
+			}
+
+			for (int j = 0, numTex = m_pInitData->m_dMaterials[m_MatIndex].GetPtr()->GetNumTextures(); j < numTex; ++j)
+			{
+				if (m_pInitData->m_dMaterials[m_MatIndex].GetPtr()->GetTexture(0)->NumFrames() > m_NumberOfFrames)
+				{
+					m_NumberOfFrames = m_pInitData->m_dMaterials[m_MatIndex].GetPtr()->GetTexture(j)->NumFrames();
+					m_SPF = (float)m_pInitData->m_dMaterials[m_MatIndex].GetPtr()->GetTexture(j)->GetFPS();
+				}
+			}
+		}
+
+		m_dRandomRotationAngles.SetLength(m_pInitData->m_NumberOfStrips, 0.0f);
+		m_dHeight.SetLength(m_pInitData->m_NumberOfStrips, 0.0f);
+		m_dWidth.SetLength(m_pInitData->m_NumberOfStrips, 0.0f);
+
+		bool CenterHit = CenterDistanceSquared <= m_pInitData->m_fUse360Angle * m_pInitData->m_fUse360Angle;
+		float Angle;
+		if (CenterHit)
+			Angle = (float)(m_pInitData->m_fSpread * (double)1.57079637f);
+		else
+			Angle = (float)(m_pInitData->m_fCenterSpread * (double)1.57079637f);
+
+		for (int i = 0; i < m_pInitData->m_NumberOfStrips; ++i)
+		{
+			if (CenterHit && TGO::RandInRange(-1.0f, 1.0f) < 0.0f)
+				m_dRandomRotationAngles[i] = (float)(TGO::RandInRange((float)(Angle * -1.0), Angle) + (double)3.1415927f);
+			else
+				m_dRandomRotationAngles[i] = TGO::RandInRange((float)(Angle * -1.0), Angle);
+
+			m_dWidth[i] = m_pInitData->m_HalfWidth + m_pInitData->m_HalfWidth * TGO::RandInRange(-m_pInitData->m_fSquashStretchPercentage, m_pInitData->m_fSquashStretchPercentage);
+			m_dHeight[i] = m_pInitData->m_HalfHeight + m_pInitData->m_HalfHeight * TGO::RandInRange(-m_pInitData->m_fSquashStretchPercentage, m_pInitData->m_fSquashStretchPercentage);
+		}
+
+		m_bInitialDirectionIsLeft = (charHit->Mtx_GetWorld().rx ^ (m_impactMatrix.rl - charHit->Mtx_GetWorld().rl)) < 0.0f;
+	}
+
+	m_SPF = (float)(1.0 / m_SPF);
+	m_NumberOfFrames = (int)(m_pInitData->m_fTimesThrough * (float)m_NumberOfFrames);
+	return true;
+}
 
 
 
