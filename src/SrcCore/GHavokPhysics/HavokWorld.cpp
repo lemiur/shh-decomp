@@ -18,7 +18,7 @@
 #include "../../Slayer/StdGlobal/EGlobalPhysicsClasses.h"
 #include "../../Slayer/Tools/HavokTools/HavokSerialization.h"
 #include "StdMem_Track.h"
-
+#include "HavokShapeClasses.h"
 namespace physics
 {
 namespace import
@@ -534,41 +534,41 @@ void physics::TWorld::Cleanup() // FUNCTION: SHH 0x10fa2c20
 	DeallocateWorldCollision();
 }
 
-// STUB: SHH 0x10fa2c40 // void physics::TWorld::Init(const TString& map). Body reconstruction is open.
+void physics::TWorld::Init(const TString& map) // FUNCTION: SHH 0x10fa2c40
+{
+	DeallocateWorldCollision();
 
+	if (!map.IsEmpty())
+	{
+		m_sectorShapes.Add(new TSectorShape(TMeshProps(map)));
+	}
 
+	if (m_sectorShapes.IsEmpty())
+		Warning(WARNING_LevelDesign, TString("No collision sectors found in level"));
 
+	if (!m_sectorShapes.IsEmpty())
+	{
+		for (int i = 0; i < m_sectorShapes.Length(); ++i)
+		{
+			if (m_sectorShapes[i]->m_moppShape)
+			{
+				TRigidBodyProps props;
+				props.m_myClass = PHYSICS_CLASS_SCENE;
+				props.m_motionType = TRigidBodyProps::Fixed;
+				props.m_userData = this;
+				props.m_data.m_mass = 0.0f;
 
+				TRigidBody* rbToAdd = new TRigidBody(0, props, m_sectorShapes[i]->m_moppShape);
+				m_bsp.Add(rbToAdd);
+				hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0x80, 0xff, 0x80, 0xff), (unsigned long)rbToAdd->GetRigidBody()->getCollidableRw());
+				m_world->addEntity(rbToAdd->GetRigidBody(), HK_ENTITY_ACTIVATION_DO_ACTIVATE);
+			}
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (m_bsp.Length() == 0)
+			Warning(WARNING_LevelDesign, TString("No collision sectors found in level"));
+	}
+}
 
 
 
@@ -757,7 +757,7 @@ void physics::TWorld::AllocateWorldCollision() // FUNCTION: SHH 0x10fa34c0
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10fa3d00 ??_EhkpWorldCinfo@@UAEPAXI@Z // ~hkBaseObject non-inline in HavokSystemApi.h
 // FUNCTION: SHH 0x10fa3e60 ??_ETBroadPhaseBorder@physics@@UAEPAXI@Z
-// STUB: SHH 0x10fa41d0 ??1TMeshProps@physics@@QAE@XZ
+// FUNCTION: SHH 0x10fa41d0 ??1TMeshProps@physics@@QAE@XZ
 // FUNCTION: SHH 0x10fa4f20 ??_GTCollisionFilter@physics@@UAEPAXI@Z
 
 
