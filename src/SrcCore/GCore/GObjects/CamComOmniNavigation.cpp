@@ -503,15 +503,15 @@ void TCamComOmniNavigation::UpdatePlayerMat() // FUNCTION: SHH 0x10829590
 }
 
 
+void TCamComOmniNavigation::UpdateCameraDistance(const TVector& newLocation) // FUNCTION: SHH 0x10829620
+{
+	ASSERTMSG((location).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", location.x, location.y, location.z, __LINE__, __FILE__));
+	ASSERTMSG((newLocation).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", newLocation.x, newLocation.y, newLocation.z, __LINE__, __FILE__));
+	camDistance = MathMax(4.0f, MathMin(GetCameraDistance(), (newLocation - playerFocus).Length()));
 
 
-
-
-
-
-
-
-
+	ASSERTMSG(MValidFloat(camDistance), TString("Cam distance %.2f invalid:  (%.4f) <%8.5f, %8.5f, %8.5f> <%8.5f, %8.5f, %8.5f>", camDistance, GetCameraDistance(), newLocation.x, newLocation.y, newLocation.z, playerFocus.x, playerFocus.y, playerFocus.z));
+}
 
 
 

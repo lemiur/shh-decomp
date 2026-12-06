@@ -1664,46 +1664,46 @@ void ICameraControlManager::GetCameraInput(bool& isMouse, TVector& move, TVector
 
 
 
+void ICameraControlManager::PrecacheDefaultCameras() // STUB: SHH 0x10494870 -- TArray<TFileName> dSearchBinary ctor not inlined by VC8 /Ob1 with pRes
+{
+	TArray<TFileName> dSearchBinary;
+	TFileName PathFilename("gameinfo\\camera\\*.*", LOWERCASE);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML)
+	{
+		if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, 0x29, dSearchBinary))
+		{
+			for (int i = 0; i < dSearchBinary.Length(); ++i)
+			{
+				IStandard->base.pIF->pRes->PreCache(dSearchBinary[i], 0x29, 0);
+				ICameraControl tempCamera;
+				TXMLDataLoader::XML_Deserialize("Camera", tempCamera, dSearchBinary.At(i), true);
 
+				tempCamera.PreCache();
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TArray<TFileName> dSearchText;
+	if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, 0x15, dSearchText))
+	{
+		for (int i = 0; i < dSearchText.Length(); ++i)
+		{
+			bool bFound = false;
+			for (int j = 0; j < dSearchBinary.Length(); ++j)
+			{
+				if (StrICmp(dSearchBinary[j].GetFile(REMOVE_EXT), dSearchText[i].GetFile(REMOVE_EXT)) == 0)
+					bFound = true;
+			}
+			if (!bFound)
+			{
+				IStandard->base.pIF->pRes->PreCache(dSearchText[i], 0x15, 0);
+				ICameraControl tempCamera;
+				TXMLDataLoader::XML_Deserialize("Camera", tempCamera, dSearchText.At(i), true);
+				tempCamera.PreCache();
+			}
+		}
+	}
+}
 
 
 
@@ -1727,91 +1727,91 @@ void ICameraControlManager::Singleton_OnMapEvent(const char* szMapName, IObject:
 
 
 
+void ICameraControlManager::AddDefaultCameras() // STUB: SHH 0x10494c90 -- 1176/1174, 1-register rotation starting at +0xbe after dSearchText ctor
+{
+	bool bDefaultCameraFound = false;
 
+	m_dActiveCameras.Clear();
+	m_dDefaultCameras.Clear();
 
 
+	TArray<TFileName> dSearch;
+	TFileName PathFilename("gameinfo\\camera\\*.*", LOWERCASE);
 
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML)
+	{
+		IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, 0x29, dSearch);
+	}
 
+	TArray<TFileName> dSearchText;
+	if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, 0x15, dSearchText))
+	{
+		for (int i = 0; i < dSearchText.Length(); ++i)
+		{
+			bool bFound = false;
+			for (int j = 0; j < dSearch.Length(); ++j)
+			{
+				if (StrICmp(dSearch[j].GetFile(REMOVE_EXT), dSearchText[i].GetFile(REMOVE_EXT)) == 0)
+					bFound = true;
+			}
 
+			if (!bFound)
+			{
+				dSearch.Add(dSearchText.At(i));
+			}
+		}
+	}
 
+	for (int i = 0; i < dSearch.Length(); ++i)
+	{
 
 
+		ICameraControl* pNewCamera = static_cast<ICameraControl*>(TGO::Object_SpawnBegin(ICameraControl::GetClassScriptDef()));
+		ASSERT(pNewCamera);
 
 
+		TXMLDataLoader::XML_Deserialize("Camera", *pNewCamera, dSearch.At(i), true);
 
+		if (!TGO::Object_SpawnEnd(pNewCamera, NULL, m4Identity, true))
+			continue;
 
 
+		AddDefaultCamera(pNewCamera);
 
 
+		if (StrICmp("default", pNewCamera->m_name.GetBufPtr()) == 0)
+		{
+			m_pDefaultCamera = pNewCamera;
+			bDefaultCameraFound = true;
+		}
+	}
 
 
 
+	if (!bDefaultCameraFound)
+	{
 
 
+		m_pDefaultCamera = static_cast<ICameraControl*>(TGO::Object_SpawnBegin(ICameraControl::GetClassScriptDef()));
+		ASSERT(m_pDefaultCamera);
+		m_pDefaultCamera->m_name.Set("default");
+		m_pDefaultCamera->AddDefaultPrimaryFocus();
+		m_pDefaultCamera->AddComponent(3);
+		m_pDefaultCamera->AddComponent(7);
 
+		m_pDefaultCamera->AddComponent(9);
 
+		if (TGO::Object_SpawnEnd(m_pDefaultCamera, NULL, m4Identity, true))
+			AddDefaultCamera(m_pDefaultCamera);
+		else
+			m_pDefaultCamera = NULL;
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	InitCombatEffectCamera();
+}
 
 
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
@@ -2872,32 +2872,32 @@ void ICameraControl::Reset(float resetTime) // FUNCTION: SHH 0x1049a0f0
 }
 
 
+void ICameraControl::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x1049a180
+{
 
 
 
+	TString str("  %s - '%s'", GetName(), g_pPresetDesc[m_preset]);
+	dStrings.Add(TColorString(g_colorYellow, str));
+
+	{
+		TVector camPos = TGO::GetCamera()->Mtx_GetWorld().rl;
+		TMatrix4 mtxPlayer = TGO::GetPlayer()->Mtx_GetWorld();
 
 
+		TMatrix4 mtxInverse; Matrix4Inverse(&mtxInverse, &mtxPlayer);
+		TVector dist; Matrix4Transform(&dist, &mtxInverse, &camPos);
 
+		TString TempString("  Distance from player: <%.3f %.3f %.3f>", dist.x, dist.y, dist.z);
+		dStrings.Add(TColorString(g_colorGreen, TempString));
+	}
 
+	str.Set("  %s", *m_camData.GetDebugString());
+	dStrings.Add(TColorString(g_colorYellow, str));
+	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
+		m_dComponentList[i].GetData()->GetDebugStrings(dStrings);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
