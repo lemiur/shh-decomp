@@ -3004,7 +3004,13 @@ TCinematic& TCinematic::operator=(const TCinematic& aCinematic) // FUNCTION: SHH
 
 
 
-// STUB: SHH 0x107ad900 ??DTMatrix4x4@@QBE?AUTVector@@ABU1@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+TVector TMatrix4x4::operator*(const TVector& vec) const // FUNCTION: SHH 0x107ad900
+{
+	return TVector(
+		rx.x * vec.x + ry.x * vec.y + rz.x * vec.z + rl.x,
+		rx.y * vec.x + ry.y * vec.y + rz.y * vec.z + rl.y,
+		rx.z * vec.x + ry.z * vec.y + rz.z * vec.z + rl.z);
+}
 // FUNCTION: SHH 0x107aec00 ??_ETCinematic@@UAEPAXI@Z
 // FUNCTION: SHH 0x107af160 ??4TSpline@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x107af2a0 ??0TCineEventData@@QAE@ABU0@@Z
