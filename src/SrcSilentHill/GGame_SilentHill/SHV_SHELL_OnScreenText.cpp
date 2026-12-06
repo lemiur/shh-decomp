@@ -1038,52 +1038,52 @@ void _UI::TUIInspectionScript::OnMapUnload() // FUNCTION: SHH 0x10da2670
 
 	static_cast<ISilentHillUIManager*>(ISilentHillUIManager::GetSingleton())->UntriggerInspectionMesh();
 	Deactivate();
+}void _UI::TUIInspectionScript::Tick(float elapsed) // FUNCTION: SHH 0x10da26a0
+{
+	if (!IsActive())
+		return;
+	if (!GetSilentHillScriptInterface()->IsHUDActive())
+		return;
+
+	if (m_timeUntilCanInteract >= 0.0)
+		m_timeUntilCanInteract -= elapsed;
+
+	if (m_timeUntilCanInteract < 0.0 && m_pInspectItem->IsInspecting() && TGO::GetButton(0x22, GetSilentHillScriptInterface()->GetPlayerInputStream(), true) == true)
+	{
+		m_timeUntilCanInteract = 1.0f;
+		m_pInspectItem->PlayerInput_Action();
+		if (m_bGamePaused == true)
+		{
+			TGO::FreezeGame(false, false, false, false);
+			m_bGamePaused = false;
+		}
+	}
+	else if (m_timeUntilCanInteract < 0.0 && m_pInspectItem->IsInspecting() && TGO::GetButton(6, GetSilentHillScriptInterface()->GetPlayerInputStream(), true) == true)
+	{
+		m_timeUntilCanInteract = 1.0f;
+		m_pInspectItem->PlayerInput_Action();
+		if (m_bGamePaused == true)
+		{
+			TGO::FreezeGame(false, false, false, false);
+			m_bGamePaused = false;
+		}
+	}
+
+	bool bStateChanged = true;
+	int eState = m_pInspectItem->GetState();
+	float fElapsed = TGO::Time_GetTrueElapsed();
+	while (m_pInspectItem->Tick(fElapsed))
+	{
+		int eNewState = m_pInspectItem->GetState();
+		bool bStateChanged = eNewState != eState;
+		if (!bStateChanged)
+			return;
+		eState = eNewState;
+	}
+
+	if (m_pInspectItem->IsDone())
+		Deactivate();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
