@@ -289,6 +289,10 @@ struct TEventParams_LoseParent {
 	IObject* m_pObject; /* +0x000 */
 }; // sizeof 0x4
 
+struct TEventParams_PostPhysics {
+	TArray<IInstancePtr<IObject> > m_dAttachedSurface; /* +0x000 */
+}; // sizeof 0x20
+
 struct TCollisionResponseParams {
 	TVector vNormal; /* +0x000 */
 	TVector vVelocity; /* +0x010 */
