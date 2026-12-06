@@ -718,6 +718,56 @@ bool IInvestigation::PerformAction() // FUNCTION: SHH 0x10e58a00
 	return false;
 }
 
+
+
+
+
+void IInvestigation::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e53970
+{
+	TScopeTimer st_IInvestigation_Tick(__FILE__, __LINE__, "IInvestigation_Tick");
+	if (CurrentlyActive() && !InvitingOrOff() && TGO::Cine_IsCutsceneRunning())
+	{
+		DisableAllFocusPoints();
+		Character_EndTween();
+		RemoveInvitation();
+		m_lastHighlightedAction = IInvestigationFocusPoint::TYPE_NONE;
+		StopFlashlight();
+		RestoreCamera();
+		SendExitTriggers();
+		Character_StartHeadTracking();
+		Ghost();
+		m_eState = INVESTIGATION_STATE_EXIT;
+	}
+	else if (CurrentlyActive() && TGO::GetPlayer()->IsDeathInitiated())
+	{
+		DisableAllFocusPoints();
+		Character_EndTween();
+		m_InvitationMgr.RemoveAll();
+		m_lastHighlightedAction = IInvestigationFocusPoint::TYPE_NONE;
+		StopFlashlight();
+		RestoreCamera();
+		Character_StartHeadTracking();
+		Ghost();
+		m_eState = INVESTIGATION_STATE_EXIT;
+	}
+
+	if (m_fSelectionLockoutTimer > 0.0f)
+		m_fSelectionLockoutTimer -= params.elapsed;
+	else
+		m_fSelectionLockoutTimer = 0.0f;
+
+	ITrigger::Tick(params);
+	CheckForCharacterNotTouchingBound();
+	if (!m_bAllowStand && !m_bAllowCrouch)
+		m_bAllowStand = true;
+
+	if (GetActiveInvestigation() == this && m_eState != INVESTIGATION_STATE_OFF)
+		ProcessState(params.elapsed);
+
+	if (GetActiveFocusPoint())
+		GetActiveFocusPoint()->HighlightFocusPoint();
+}
+
 bool IInvestigation::CheckForExternalActions() // FUNCTION: SHH 0x10e58a60
 {
 	IInvestigationFocusPoint* pFocusPoint = GetActiveFocusPoint();
@@ -1280,6 +1330,382 @@ void IInvestigation::Character_EndTween() // FUNCTION: SHH 0x10e556e0
 	pChar->m_bStrickToGround = true;
 
 	m_bPlayerPositioned = false;
+}
+
+bool IInvestigation::UseItemOnAllFP(IWeapon* pItem) // STUB: SHH 0x10e523e0 // 197/197 insts, frame 0x90 vs 0x8c (+4 unused slot at ebp-0x38)
+{
+	for (int i = 0; i < m_dPointsOfFocus.Length(); ++i)
+	{
+		if (m_dPointsOfFocus.At(i)->GetAction() == IInvestigationFocusPoint::TYPE_PLACE)
+		{
+			TString mapName;
+			TGO::Map_QueryName(mapName);
+			int nLevel = 0;
+			if (StrICmp(*mapName, "M13_Church") == 0)
+				nLevel = 13;
+			else if (StrICmp(*mapName, "M04_SGTown2") == 0)
+				nLevel = 4;
+
+			IInvestigationFocusState_Place* pPlaceState = static_cast<IInvestigationFocusState_Place*>(m_dPointsOfFocus.At(i)->GetState());
+			switch (nLevel)
+			{
+			case 4:
+				if (pPlaceState->ExpectedItem(pItem))
+				{
+					return pPlaceState->PlaceItemImmediate(pItem);
+				}
+				break;
+			default:
+				if (!pPlaceState->HasObjectAttached())
+				{
+					return pPlaceState->PlaceItemImmediate(pItem);
+				}
+				break;
+			}
+		}
+	}
+	return false;
+}
+
+bool IInvestigation::FindActiveFocusPoint(bool bSelectClosestToCamera) // FUNCTION: SHH 0x10e55810
+{
+	if (m_FocusPointSelectionMode != FP_SELECTION_MODE_LOOK)
+	{
+		IInvestigationFocusPoint* pNewFP = 0;
+		if (HasActiveFocusPoint())
+		{
+			if (!UpdateActiveFPAction())
+				return true;
+		}
+		else
+		{
+			TArray<IInvestigationFocusPoint*> active;
+			GetActiveFocusPoints(active);
+			if (active.Length() != 0)
+			{
+				if (bSelectClosestToCamera)
+					pNewFP = GetNearestToCameraAim(active);
+				else
+					pNewFP = active.At(0);
+			}
+			SetNewActiveFP(pNewFP);
+		}
+		UpdateActiveFPAction();
+		return m_pActiveFocusPoint != 0;
+	}
+
+	TArray<IInvestigationFocusPoint*> active;
+	IInvestigationFocusPoint* pNewFP = 0;
+	if (GetActiveFocusPoints(active) > 0)
+	{
+		if (!InvitingOrOff())
+		{
+			if (bSelectClosestToCamera)
+				pNewFP = GetNearestToCameraAim(active);
+			else
+				pNewFP = active.At(0);
+		}
+		SetNewActiveFP(pNewFP);
+		UpdateActiveFPAction();
+		return true;
+	}
+	SetNewActiveFP(pNewFP);
+	return false;
+}
+
+IInvestigation::TInvestigationStateEnum IInvestigation::NextState() // FUNCTION: SHH 0x10e53470
+{
+	TInvestigationStateEnum eNext = m_eState;
+	switch (m_eState)
+	{
+	case INVESTIGATION_STATE_OFF:
+		eNext = INVESTIGATION_STATE_INVITE;
+		break;
+	case INVESTIGATION_STATE_INVITE:
+		eNext = INVESTIGATION_STATE_INVITATION_STANDS;
+		break;
+	case INVESTIGATION_STATE_INVITATION_STANDS:
+		if (m_input == INPUT_ACTION)
+			eNext = INVESTIGATION_STATE_BEGIN_MOVING_PLAYER_INTO_POSITION;
+		break;
+	case INVESTIGATION_STATE_BEGIN_MOVING_PLAYER_INTO_POSITION:
+		if (m_input == INPUT_INTERRUPT)
+			eNext = INVESTIGATION_STATE_INVITATION_STANDS;
+		else
+			eNext = INVESTIGATION_STATE_MOVE_PLAYER_INTO_POSITION;
+		break;
+	case INVESTIGATION_STATE_MOVE_PLAYER_INTO_POSITION:
+		eNext = INVESTIGATION_STATE_INVITATION_EXIT;
+		break;
+	case INVESTIGATION_STATE_INVITATION_EXIT:
+		eNext = INVESTIGATION_STATE_BEGIN_FIRST_PERSON;
+		break;
+	case INVESTIGATION_STATE_SURPRISE:
+		eNext = INVESTIGATION_STATE_WAIT_FOR_SURPRISE_END;
+		break;
+	case INVESTIGATION_STATE_WAIT_FOR_SURPRISE_END:
+		eNext = INVESTIGATION_STATE_BEGIN_FIRST_PERSON;
+		break;
+	case INVESTIGATION_STATE_BEGIN_FIRST_PERSON:
+		eNext = INVESTIGATION_STATE_WAIT_FOR_FIRST_PERSON;
+		break;
+	case INVESTIGATION_STATE_WAIT_FOR_FIRST_PERSON:
+		eNext = INVESTIGATION_STATE_LOOK_FOR_ACTION_POINTS;
+		break;
+	case INVESTIGATION_STATE_LOOK_FOR_ACTION_POINTS:
+		if (m_PuzzleController && m_PuzzleController->IsThisInputConsumed(m_input))
+		{
+			if (m_PuzzleController && m_PuzzleController->DoesThisInputCauseAction(m_input))
+				eNext = INVESTIGATION_STATE_PERFORM_PUZZLE_CONTROLLER_ACTION;
+		}
+		else if (m_input == INPUT_BACK)
+			eNext = INVESTIGATION_STATE_END_FIRST_PERSON;
+		break;
+	case INVESTIGATION_STATE_INVITE_TO_ACTION_POINT:
+		eNext = INVESTIGATION_STATE_INVITATION_TO_ACTION_POINT_STANDS;
+		break;
+	case INVESTIGATION_STATE_INVITATION_TO_ACTION_POINT_STANDS:
+		if (m_pItemQueuedForFP)
+		{
+			eNext = INVESTIGATION_STATE_PERFORM_ACTION;
+			m_pItemQueuedForFP = 0;
+			break;
+		}
+		if (m_input == INPUT_NONE)
+			break;
+		if (m_PuzzleController && !m_PuzzleController->IsSolved() && m_PuzzleController->IsThisInputConsumed(m_input))
+		{
+			if (m_PuzzleController->DoesThisInputCauseAction(m_input))
+				eNext = INVESTIGATION_STATE_PERFORM_PUZZLE_CONTROLLER_ACTION;
+		}
+		else if (GetActiveFocusPoint() && GetActiveFocusPoint()->IsThisInputConsumed(m_input))
+		{
+			if (GetActiveFocusPoint()->DoesThisInputActivateThisFocusPoint())
+				eNext = INVESTIGATION_STATE_PERFORM_ACTION;
+		}
+		else if (m_input == INPUT_ACTION)
+			eNext = INVESTIGATION_STATE_PERFORM_ACTION;
+		else if (m_input == INPUT_BACK)
+			eNext = INVESTIGATION_STATE_END_FIRST_PERSON;
+		break;
+	case INVESTIGATION_STATE_FP_CONSUME_ACTION:
+		eNext = INVESTIGATION_STATE_WAIT_FOR_ACTION;
+		break;
+	case INVESTIGATION_STATE_PERFORM_ACTION:
+		eNext = INVESTIGATION_STATE_WAIT_FOR_ACTION;
+		break;
+	case INVESTIGATION_STATE_WAIT_FOR_ACTION:
+		eNext = INVESTIGATION_STATE_LOOK_FOR_ACTION_POINTS;
+		break;
+	case INVESTIGATION_STATE_PERFORM_PUZZLE_CONTROLLER_ACTION:
+		eNext = INVESTIGATION_STATE_WAIT_FOR_PUZZLE_CONTROLLER_ACTION;
+		break;
+	case INVESTIGATION_STATE_WAIT_FOR_PUZZLE_CONTROLLER_ACTION:
+		eNext = INVESTIGATION_STATE_LOOK_FOR_ACTION_POINTS;
+		break;
+	case INVESTIGATION_STATE_END_FIRST_PERSON:
+		eNext = INVESTIGATION_STATE_INVITE;
+		break;
+	}
+	return eNext;
+}
+
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+
+bool IInvestigation::Init() // FUNCTION: SHH 0x10e52990
+{
+	Mem_PushCategory("IInvestigation", MEMORYGROUP_LEVEL_DESIGN);
+	if (TGO::RunningEditor() && StrLen(m_RiggingMeshSpec.m_file.GetFilePath(KEEP_EXT)))
+	{
+		m_pRigMesh = new TGMMesh();
+		if (!m_pRigMesh->Load(m_RiggingMeshSpec))
+		{
+			Warning(WARNING_LevelDesign, TString("IInvestigation could not load specified mesh '%s'", m_RiggingMeshSpec.m_file.GetFile(REMOVE_EXT)));
+			delete m_pRigMesh;
+			m_pRigMesh = 0;
+		}
+	}
+	TMatrix4 saveMatrix(Mtx_GetWorld());
+	for (int i = 0; i < m_dPointsOfFocus.Length(); ++i)
+		m_dPointsOfFocus.At(i)->SetInvestigationObject(this);
+	if (ITriggerBound::Init())
+	{
+		Mtx_SetWorld(saveMatrix, true);
+		Mem_PopCategory("IInvestigation");
+		BoundDescriptor PreventDynamicsInterferenceBound;
+		PreventDynamicsInterferenceBound.m_matrix.Set(Mtx_GetWorld());
+		PreventDynamicsInterferenceBound.m_physclass = PHYSICS_CLASS_DYNAMICS_ONLY;
+		PreventDynamicsInterferenceBound.m_boundType = 1;
+		PreventDynamicsInterferenceBound.m_boundShape = 2;
+		PreventDynamicsInterferenceBound.m_length = 54.0f;
+		PreventDynamicsInterferenceBound.CreateBounds(this);
+		return true;
+	}
+	Mem_PopCategory("IInvestigation");
+	return false;
+}
+
+bool IInvestigation::IsCursorInBounds(IInvestigationFocusPoint* pFocusPoint) // FUNCTION: SHH 0x10e59650
+{
+	bool bInBounds = false;
+	if (m_PuzzleController)
+	{
+		if (m_PuzzleController->IsCursorInBounds(pFocusPoint))
+			bInBounds = true;
+	}
+	else
+	{
+		TGMMesh* pMesh = 0;
+		if (pFocusPoint->GetState()->HasObjectAttached())
+			pMesh = pFocusPoint->GetState()->m_pObject->Mesh();
+		else if (pFocusPoint->GetState()->m_dAdditionalHighlightObjects.Length() > 0)
+			pMesh = pFocusPoint->GetState()->m_dAdditionalHighlightObjects[0]->Mesh();
+
+		if (pMesh)
+		{
+			TBoundBox bounds;
+			pMesh->GetLocalBounds(0, bounds);
+			bounds.m_vMin = pMesh->m_pModel->GetWorldTransform() * TVector(bounds.m_vMin);
+			bounds.m_vMax = pMesh->m_pModel->GetWorldTransform() * TVector(bounds.m_vMax);
+			TVector2 min;
+			TVector2 max;
+			IInvestigationPuzzleController::ConvertToScreenBounds(bounds, min, max);
+			float x, y;
+			static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->GetCursorPosScreenSpace(x, y);
+			if (x >= min.x && x < max.x && y >= min.y && y < max.y)
+				bInBounds = true;
+		}
+	}
+	return bInBounds;
+}
+
+#include "../../SrcCore/GCore/GObjects/CommandManager.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../GScript_SilentHill/SHV_ScriptMessage.h"
+
+static const unsigned char COMMAND_MOUSE_LEFT_CLICK = 79;
+static const unsigned char COMMAND_MOUSE_RIGHT_CLICK = 80;
+
+static void ExtractDirection(unsigned int input, E_DIRECTION& dir, int shift);
+
+void IInvestigation::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10e58d90
+{
+	switch (MessageId)
+	{
+	case SCRIPT_MESSAGE_INVESTIGATION_EVENT_INPUT:
+		if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+		{
+			const TCommandState& state = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(IStandard->base.pIF->pDynamicParams->inputstream, COMMAND_MOUSE_LEFT_CLICK, false, 0);
+			if (m_pActiveFocusPoint && m_pActiveFocusPoint->GetID() == 0x350e && state.m_Info.m_FirstOn)
+			{
+				if (static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsInBounds(TRectangle(839.0f, 366.0f, 46.0f, 75.0f)))
+					PlayerInput_Action();
+			}
+			if (state.m_Info.m_FirstOn && (IsCursorInBounds(m_pActiveFocusPoint) || m_highlightedAction == IInvestigationFocusPoint::TYPE_PUZZLE_WIRE_SWAP || m_highlightedAction == IInvestigationFocusPoint::TYPE_PUZZLE_LOCK_DIGIT))
+				PlayerInput_Action();
+			else if (TGO::GetButton(COMMAND_MOUSE_RIGHT_CLICK, 0xff, false))
+				PlayerInput_Action2();
+			else if (TGO::GetButton(0x31, 0xff, false))
+				PlayerInput_Back();
+
+			if (!state.m_Info.m_on && m_eState == INVESTIGATION_STATE_INVITATION_TO_ACTION_POINT_STANDS)
+				SelectNewFocusBasedOnCursor();
+
+			if (state.m_Info.m_on && !state.m_Info.m_FirstOn && m_highlightedAction != IInvestigationFocusPoint::TYPE_TAKE && m_highlightedAction != IInvestigationFocusPoint::TYPE_PLACE)
+			{
+				float dragX, dragY;
+				static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->GetCursorDrag(dragX, dragY);
+				E_DIRECTION dir = NONE;
+				if (dragX > 0.008f)
+				{
+					dir = RIGHT;
+					dragX -= 0.008f;
+				}
+				else if (dragX < -0.008f)
+				{
+					dir = LEFT;
+					dragX += 0.008f;
+				}
+				else if (dragY > 0.008f * (9.0f / 16.0f))
+				{
+					dir = DOWN;
+					dragY -= 0.008f * (9.0f / 16.0f);
+				}
+				else if (dragY < -(0.008f * (9.0f / 16.0f)))
+				{
+					dir = UP;
+					dragY += 0.008f * (9.0f / 16.0f);
+				}
+				if (dir != NONE)
+				{
+					PlayerInput_LStick(dir);
+					static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->SetCursorDrag(dragX, dragY);
+				}
+			}
+		}
+		else
+		{
+			TDualUlongMessage* pMsg = static_cast<TDualUlongMessage*>(pScriptMessage);
+			if (pMsg)
+			{
+				E_DIRECTION LStickDir = NONE;
+				E_DIRECTION RStickDir = NONE;
+				E_DIRECTION DPadDir = NONE;
+				unsigned int LStickAndDPad = (pMsg->m_Value1 & 0xf0) | (pMsg->m_Value2 & 0xf0);
+				unsigned int RStickInput = (pMsg->m_Value1 & 0xf) << 4;
+				E_DIRECTION LStickAndDPadDir = NONE;
+				ExtractDirection(pMsg->m_Value1, LStickDir, 4);
+				ExtractDirection(pMsg->m_Value1, RStickDir, 0);
+				ExtractDirection(pMsg->m_Value2, DPadDir, 4);
+				ExtractDirection(LStickAndDPad, LStickAndDPadDir, 4);
+				switch (m_FocusPointSelectionMode)
+				{
+				case FP_SELECTION_MODE_LOOK:
+					if (LStickAndDPadDir != NONE)
+						PlayerInput_LStick(LStickAndDPadDir);
+					break;
+				case FP_SELECTION_MODE_LEFT_STICK_GRID:
+				case FP_SELECTION_MODE_LEFT_STICK_DIRECTION:
+					LStickAndDPad |= RStickInput;
+					ExtractDirection(LStickAndDPad, LStickAndDPadDir, 4);
+					if (LStickAndDPadDir != NONE)
+						PlayerInput_LStick(LStickAndDPadDir);
+					break;
+				case FP_SELECTION_MODE_RIGHT_STICK:
+					if (RStickDir != NONE)
+						PlayerInput_RStick(RStickDir);
+					else if (LStickAndDPadDir != NONE)
+						PlayerInput_LStick(LStickAndDPadDir);
+					break;
+				}
+			}
+		}
+		break;
+	case SCRIPT_MESSAGE_INVESTIGATION_UNLOCK_FP_MODE_LT_STICK_GRID:
+		m_FocusPointSelectionMode = FP_SELECTION_MODE_LEFT_STICK_GRID;
+		break;
+	case SCRIPT_MESSAGE_INVESTIGATION_UNLOCK_FP_MODE_LT_STICK_DIR:
+		m_FocusPointSelectionMode = FP_SELECTION_MODE_LEFT_STICK_DIRECTION;
+		break;
+	case SCRIPT_MESSAGE_INVESTIGATION_UNLOCK_FP_MODE_RT_STICK:
+		m_FocusPointSelectionMode = FP_SELECTION_MODE_RIGHT_STICK;
+		break;
+	}
+}
+
+static void ExtractDirection(unsigned int input, E_DIRECTION& dir, int shift) // FUNCTION: SHH 0x10e59250 static ExtractDirection
+{
+	dir = NONE;
+	if (input & (1 << (shift + 3)))
+		dir = UP;
+	else if (input & (1 << (shift + 2)))
+		dir = DOWN;
+	else if (input & (1 << (shift + 1)))
+		dir = LEFT;
+	else if (input & (1 << shift))
+		dir = RIGHT;
 }
 
 

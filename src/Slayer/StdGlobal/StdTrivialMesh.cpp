@@ -2,7 +2,9 @@
 #include "../Standard/StdFileName.h"
 #include "../Standard/StdAssert.h"
 #include "../Standard/StdMathMatrix.h"
+#include "../Standard/PC/StdMathMatrix_pc.hpp"
 #include "../Standard/StdMem_Track.h"
+#include "../Standard/StdMemory.h"
 
 
 
@@ -34,20 +36,18 @@
 
 
 
-
-
-TString TTrivialMesh::PathNameFromMeshFilename(const TFileName& file) // STUB: SHH 0x10f42b80 // Open. Path prefix selection and the return buffer still have a different stack layout.
+TString TTrivialMesh::PathNameFromMeshFilename(const TFileName& file) // FUNCTION: SHH 0x10f42b80
 {
 	char strPath[128];
 
 	const char* prefix = "\0";
-	const char* path = file.GetFilePath(KEEP_EXT);
+	const char* pName = file.GetFilePath(KEEP_EXT);
 
-	if (StrNICmp(path, "Meshes", 6))
-		prefix = *path != '\\' && *path != '/' ? "meshes\\" : "meshes";
+	if (StrNICmp(pName, "Meshes", 6))
+		prefix = *pName != '\\' && *pName != '/' ? "meshes\\" : "meshes";
 
 	StrCpy(strPath, prefix);
-	StrCat(strPath, path);
+	StrCat(strPath, pName);
 	return TString(static_cast<const char*>(strPath));
 
 
@@ -131,54 +131,54 @@ void TTrivialMeshRenderList::BuildSubList(const TTrivialMeshRenderList& srcList,
 
 
 
-TTrivialMeshRenderManagedList::TTrivialMeshRenderManagedList(int numToAllocate, unsigned int lightingFlags, bool bAddMode, bool bUsesBias) // STUB: SHH 0x10f42e50 // Open. The managed-list constructor still needs the material and vertex buffer setup.
+TTrivialMeshRenderManagedList::TTrivialMeshRenderManagedList(int numToAllocate, unsigned int lightingFlags, bool bAddMode, bool bUsesBias) // STUB: SHH 0x10f42e50 // Complete body; blocked by TMatrix4::operator= (retail copies 4 TVector rows instead of rep movsd).
 {
-	// Allocation sizes and the lighting and clipping flags in this constructor still need reconstruction.
+	m_nMatrix = numToAllocate;
+	m_numAllocated = numToAllocate;
+	m_lightingMethod = lightingFlags;
+	m_bAddMode = bAddMode;
 
+	m_dMatrix = new TMatrix4[m_nMatrix];
+	m_dClip = new bool[m_nMatrix];
+	m_projector = new void*[m_nMatrix];
 
+	for (int i = 0; i < m_nMatrix; ++i)
+	{
+		m_dMatrix[i] = TMatrix4(true);
+		m_dClip[i] = true;
+		m_projector[i] = 0;
+	}
 
+	if (bUsesBias)
+	{
+		m_dBiasUV = new TVector2[m_nMatrix];
+		for (int i = 0; i < m_nMatrix; ++i)
+			m_dBiasUV[i].Set(0.0f, 0.0f);
+	}
 
+	if (m_lightingMethod & PerMatrixAmbient)
+	{
+		m_dAmbient = new TRGBA[m_nMatrix];
+		for (int i = 0; i < m_nMatrix; ++i)
+			m_dAmbient[i].Set(1.0f, 0.0f, 0.0f, 0.0f);
+	}
+	else
+	{
+		m_dAmbient = new TRGBA[1];
+		m_dAmbient->Set(1.0f, 0.0f, 0.0f, 0.0f);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_lightingMethod & StaticLighting)
+	{
+		m_dStaticLightingHandles = new int[m_nMatrix];
+		for (int i = 0; i < m_nMatrix; ++i)
+			m_dStaticLightingHandles[i] = 0;
+	}
 }
 
 
 
-
-TTrivialMeshRenderManagedList::~TTrivialMeshRenderManagedList() // STUB: SHH 0x10f43500 // Open. The managed-list destructor still differs in release calls and exception cleanup.
+TTrivialMeshRenderManagedList::~TTrivialMeshRenderManagedList() // STUB: SHH 0x10f43500 // Body matches retail; blocked by StdMem_Track.h operator delete[] lacking throw() (causes EH frame).
 {
 	if (m_dAmbient)
 	{

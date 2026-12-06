@@ -361,11 +361,15 @@ public: enum PropagateOrNot { DONT_PROPAGATE, PROPAGATE }; private: enum { F_BON
 	const hkArray<hkQsTransform>& getPoseLocalSpace() const; const hkArray<hkQsTransform>& getPoseModelSpace() const; hkArray<hkQsTransform>& writeAccessPoseLocalSpace();
 	hkQsTransform& accessBoneLocalSpace(int boneIdx); hkQsTransform& accessBoneModelSpace(int boneIdx, PropagateOrNot propagateOrNot);
 private: mutable hkArray<hkQsTransform> m_localPose, m_modelPose; mutable hkArray<signed char> m_boneFlags; mutable hkBool m_modelInSync, m_localInSync; };
+class hkpConstraintInstance;
+class hkpPhysicsSystem;
+class hkpWorldCinfo;
+
 class hkaRagdollInstance : public hkReferencedObject
 {
 public:
 	hkArray<hkpRigidBody*> m_rigidBodies; /* +0x008 */
-	hkArray<void*> m_constraints; /* +0x014 */
+	hkArray<hkpConstraintInstance*> m_constraints; /* +0x014 */
 	hkArray<int> m_boneToRigidBodyMap; /* +0x020 */
 	const hkaSkeleton* m_skeleton; /* +0x02C */
 	virtual hkaRagdollInstance* clone(int mode = 0) const;
@@ -389,12 +393,26 @@ public:
 	hkResult removeFromWorld() const;
 };
 
+class hkpPhysicsData : public hkReferencedObject
+{
+public:
+	const hkArray<hkpPhysicsSystem*>& getPhysicsSystems() const { return m_systems; }
+protected:
+	hkpWorldCinfo* m_worldCinfo;
+	hkArray<hkpPhysicsSystem*> m_systems;
+};
+
+struct hkaRagdollUtils
+{
+	static hkResult reorderAndAlignForRagdoll(hkArray<hkpRigidBody*>& rigidBodies, hkArray<hkpConstraintInstance*>& constraints, hkBool reorderBodies = false);
+};
+
 namespace physics
 {
 void SetAllocationMark(int mark);
 void ClearAllocationMark();
 inline TVector ToSlayerVector(const hkVector4& v); inline TMatrix4 ToSlayerTransform(const hkTransform& tm) { TMatrix4 out; const hkVector4& col0 = tm.getColumn(0); const hkVector4& col1 = tm.getColumn(1); const hkVector4& col2 = tm.getColumn(2); out.rx.Set(col0(0), col0(1), col0(2)); out.ry.Set(col1(0), col1(1), col1(2)); out.rz.Set(col2(0), col2(1), col2(2)); out.rl = ToSlayerVector(tm.getTranslation()); return out; }
-hkTransform ToHavokTransform(const TMatrix4& tm);
+hkTransform ToHavokTransform(const TMatrix4& tm); hkRotation ToHavokRotation(const TMatrix4& tm);
 inline TVector CastVector(const hkVector4& v) { return TVector(v(0), v(1), v(2)); } inline TVector ToSlayerVector(const hkVector4& v) { static const float METER_TO_INCH = 39.37007874f; hkVector4 converted; converted = v; converted.mul4(METER_TO_INCH); return CastVector(converted); }
 hkVector4 ToHavokVector(const TVector& v);
 hkVector4 ToHavokVector(const TRotation& rot);

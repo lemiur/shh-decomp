@@ -150,9 +150,9 @@ bool scripting::TScriptCharacter::UseTrigger() // FUNCTION: SHH 0x105c89b0
 
 
 
-void scripting::TScriptCharacter::WallSplat_DefineRule(scripting::TSequence* sequence, int tween, int skip, bool bUpperBody, bool bLowerBody, float angle, float fov, const TBitField<96>& requiredCategory, const TBitField<96>& preventCategory, float minVelocity, int m_fallMode, bool bTempRule, const char* pScript) // STUB: SHH 0x105c8a50 // The assertion paths and temporary lifetimes still differ from retail.
+void scripting::TScriptCharacter::WallSplat_DefineRule(scripting::TSequence* sequence, int tween, int skip, bool bUpperBody, bool bLowerBody, float angle, float fov, const TBitField<96>& requiredCategory, const TBitField<96>& preventCategory, float minVelocity, int m_fallMode, bool bTempRule, const char* pScript) // FUNCTION: SHH 0x105c8a50
 {
-	ASSERTMSG(bUpperBody || bLowerBody, "You can't have Upper Body and Lower Body false for the WallSplat_DefineRule because that would be no splat.");
+	ASSERTMSG(bUpperBody || bLowerBody, TErrorString("You can't have Upper Body and Lower Body false for the WallSplat_DefineRule because that would be no splat."));
 	
 	if (bTempRule)
 	{

@@ -41,6 +41,11 @@ inline void TRndModel::GetLocalBoundBox(unsigned short meshIdx, TBoundBox& box) 
 	GetMesh(meshIdx)->GetTemplate()->GetBoundBox(box);
 }
 
+inline void TRndModel::GetCurrentBoundBox(unsigned short meshIdx, TBoundBox& box) const
+{
+	GetMesh(meshIdx)->GetBoundBox(box);
+}
+
 
 
 

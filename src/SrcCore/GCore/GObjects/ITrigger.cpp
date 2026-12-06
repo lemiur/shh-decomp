@@ -28,10 +28,10 @@ static const double DEGREES_TO_RADIANS = 0.017453292f;
 #include "TCinematics.h"
 #include "GPhysicsInterface.h"
 #include "../../GHavokPhysics/HavokShapes.h"
-
-
-
-
+struct TInstRenderDataTriggerBoundHandler : public TInstRenderDataHandler { TInstRenderDataTriggerBoundHandler(ITriggerBound* pTriggerBound); virtual bool OnHandleUpdate(TInstHandleData* pInstHandleData); ITriggerBound* m_piTriggerBound; };
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "ICharacterCapsules.h"
 
 
 
@@ -1027,16 +1027,16 @@ void BoundDescriptor::CreateBounds(IObject* pAttachedTo) // FUNCTION: SHH 0x104e
 
 
 
-
-
-
-
-
-
-
-
-
-
+void ITriggerBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104e1520
+{
+	dList.Add(new TInstRenderDataTriggerBoundHandler(this));
+	dList.Add(new TInstRenderDataSprite(GetIconName(), 32.0f));
+	for (int i = 0, Count = m_dTriggerUponExitList.Length(); i < Count; ++i)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_dTriggerUponExitList[i], TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+	}
+	ITrigger::SlayEd_QueryDrawInfo(dList);
+}
 
 
 
@@ -1252,144 +1252,144 @@ ITriggerVisible::~ITriggerVisible() // FUNCTION: SHH 0x104e27e0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ITriggerVisible::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104e2800
+{
+	ITrigger::Tick(params);
+	bool bWasInView = m_bInView;
+	TVector position(Mtx_GetWorld().rl);
+	m_bInView = TGO::InViewFrustum(position, m_radius);
+
+	if (m_bInView)
+	{
+		IObject* pCamera = TGO::GetCamera();
+		ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+		if (!pCamera || !pPlayer)
+		{
+			m_bInView = false;
+		}
+		else if (m_numberOfFramesBetweenRayCasts <= m_numberOfFramesSinceRayCast)
+		{
+			m_numberOfFramesSinceRayCast = 0;
+			TMatrix4 cameraMat(pCamera->Mtx_GetWorld());
+			TMatrix4 playerMat(pPlayer->Mtx_GetWorld());
+
+			TVector dir = position - cameraMat.rl;
+			float distance = dir.Normalize();
+
+			if (distance > m_maxViewableDistance)
+			{
+				m_bInView = false;
+			}
+			else if (MathIsEqual(0.0f, m_radius, 0.01f))
+			{
+				TCollision collision;
+				IObject* pObject = NULL;
+				TArray<IObject*> ignoreList;
+				ignoreList.Add(pPlayer);
+				if (pPlayer->pCapsules)
+					ignoreList.Add(pPlayer->pCapsules);
+				if (TGO::TestCollision_LineTrace(collision, cameraMat.rl, position, 0.0f, 0x6001c, &pObject, &ignoreList))
+					m_bInView = false;
+			}
+			else
+			{
+				TVector right = dir % cameraMat.ry;
+				right.Normalize();
+
+				bool bVisible = false;
+				for (int i = 0; i < m_numberOfRayCasts && !bVisible; ++i)
+				{
+					float fX = TGO::RandInRange(0.0f, 1.0f);
+					float fY = 1.0 - fX;
+					if (TGO::RandInt(2) > 0)
+						fX *= -1.0;
+					if (TGO::RandInt(2) > 0)
+						fY *= -1.0;
+
+					float fRadius = TGO::RandInRange(0.0f, m_radius);
+					TVector testPosition = (((right * fX) + (cameraMat.ry * fY)) * fRadius) + position;
+					if (IStandard->base.pIF->pDynamicParams->bTriggerVisibleDebugRender)
+						TRnd3DPrim::Sphere(testPosition, distance * 0.005f, TRGBA(0.99f, 0.0f, 1.0f, 0.0f), 6, 6, false, true, TRndScene::GetDefaultWorldListID());
+
+					TCollision collision;
+					IObject* pObject = NULL;
+					TArray<IObject*> ignoreList;
+					ignoreList.Add(pPlayer);
+					if (pPlayer->pCapsules)
+						ignoreList.Add(pPlayer->pCapsules);
+					if (!TGO::TestCollision_LineTrace(collision, cameraMat.rl, testPosition, 0.0f, 0x6001c, &pObject, &ignoreList))
+						bVisible = true;
+				}
+				m_bInView = bVisible;
+			}
+		}
+		else
+		{
+			m_bInView = bWasInView;
+			++m_numberOfFramesSinceRayCast;
+		}
+	}
+	else
+	{
+		++m_numberOfFramesSinceRayCast;
+	}
+
+	if (m_bInView && !bWasInView)
+	{
+		if (m_inViewportTimer > 0.0)
+		{
+			m_bUseingTimer = true;
+			m_timer = 0.0f;
+		}
+		else
+		{
+			Trigger();
+		}
+	}
+	else if (!m_bInView && bWasInView && m_bUnTriggerOnExit)
+	{
+		if (m_outViewportTimer > 0.0)
+		{
+			m_bUseingTimer = true;
+			m_timer = 0.0f;
+		}
+		else
+		{
+			if (m_bTriggerOnExit)
+				Trigger();
+			else
+				UnTrigger();
+		}
+	}
+	else if (!m_bUseingTimer && m_bInView && m_bContinuous)
+	{
+		Trigger();
+	}
+
+	if (m_bUseingTimer)
+	{
+		if (m_bInView && m_timer > m_inViewportTimer)
+		{
+			Trigger();
+			m_bUseingTimer = false;
+		}
+		else if (!m_bInView && m_timer > m_outViewportTimer)
+		{
+			if (m_bTriggerOnExit)
+				Trigger();
+			else
+				UnTrigger();
+			m_bUseingTimer = false;
+		}
+		else
+		{
+			m_timer += params.elapsed;
+		}
+	}
+
+	if (IStandard->base.pIF->pDynamicParams->bTriggerVisibleDebugRender)
+		RenderBoundsDebug();
+}
 
 
 
@@ -2158,3 +2158,136 @@ template TProperty* TPropertySystem::Prop_AddGrpList__<TCinematicTriggerData, TS
 
 // FUNCTION: SHH 0x104ebd30 ??$UninitializedCopy@PAUTCinematicTriggerData@@PAU1@@opt@@YAXPAUTCinematicTriggerData@@00@Z
 // FUNCTION: SHH 0x104ebdf0 ??$MoveOpt@PAUTCinematicTriggerData@@PAU1@@detail@opt@@YAXPAUTCinematicTriggerData@@00U?$IsPODTag@$0A@@01@@Z
+
+// FUNCTION: SHH 0x104e96f0 ??_GTInstRenderDataTriggerBoundHandler@@UAEPAXI@Z
+inline TInstRenderDataTriggerBoundHandler::TInstRenderDataTriggerBoundHandler(ITriggerBound* pTriggerBound) // STUB: SHH 0x104e7b90 // blocked on TInstHandleDataPosition ctor (TInstRenderData.h:175)
+{
+	m_piTriggerBound = pTriggerBound;
+	switch (m_piTriggerBound->m_boundproperties.m_boundShape)
+	{
+	case 0:
+		{
+			TInstRenderDataCylinder* pCyl = new TInstRenderDataCylinder(
+				TVector(0.0f, 0.0f, 0.0f),
+				TVector(0.0f, m_piTriggerBound->m_boundproperties.m_height, 0.0f),
+				m_piTriggerBound->m_boundproperties.m_radius, 4, false);
+			pCyl->m_nFilter = RENDER_BOUND;
+			m_aInstRenderDataArray.Add(pCyl);
+
+			TInstHandleDataPosition* pHandle1 = new TInstHandleDataPosition(TVector(m_piTriggerBound->m_boundproperties.m_radius, 0.0f, 0.0f));
+			pHandle1->m_nHandleAxis = 1;
+			m_aInstHandleDataArray.Add(pHandle1);
+
+			TInstHandleDataPosition* pHandle2 = new TInstHandleDataPosition(TVector(0.0f, m_piTriggerBound->m_boundproperties.m_height, 0.0f));
+			pHandle2->m_nHandleAxis = 2;
+			m_aInstHandleDataArray.Add(pHandle2);
+		}
+		break;
+	case 1:
+		{
+			TInstRenderDataSphere* pSphere = new TInstRenderDataSphere(
+				TVector(0.0f, m_piTriggerBound->m_boundproperties.m_radius, 0.0f),
+				m_piTriggerBound->m_boundproperties.m_radius);
+			pSphere->m_nFilter = RENDER_BOUND;
+			m_aInstRenderDataArray.Add(pSphere);
+
+			TInstHandleDataPosition* pHandle = new TInstHandleDataPosition(TVector(m_piTriggerBound->m_boundproperties.m_radius, 0.0f, 0.0f));
+			pHandle->m_nHandleAxis = 1;
+			m_aInstHandleDataArray.Add(pHandle);
+		}
+		break;
+	case 2:
+		{
+			TInstRenderDataBox* pBox = new TInstRenderDataBox(
+				TVector(m_piTriggerBound->m_boundproperties.m_length, m_piTriggerBound->m_boundproperties.m_height, m_piTriggerBound->m_boundproperties.m_width),
+				true,
+				TVector(0.0f, m_piTriggerBound->m_boundproperties.m_height * 0.5, 0.0f));
+			pBox->originaAtBase = false;
+			pBox->m_nFilter = RENDER_BOUND;
+			m_aInstRenderDataArray.Add(pBox);
+
+			TInstHandleDataPosition* pHandle1 = new TInstHandleDataPosition(TVector(m_piTriggerBound->m_boundproperties.m_length * 0.5, 0.0f, 0.0f));
+			pHandle1->m_nHandleAxis = 1;
+			m_aInstHandleDataArray.Add(pHandle1);
+
+			TInstHandleDataPosition* pHandle2 = new TInstHandleDataPosition(TVector(0.0f, m_piTriggerBound->m_boundproperties.m_height, 0.0f));
+			pHandle2->m_nHandleAxis = 2;
+			m_aInstHandleDataArray.Add(pHandle2);
+
+			TInstHandleDataPosition* pHandle3 = new TInstHandleDataPosition(TVector(0.0f, 0.0f, m_piTriggerBound->m_boundproperties.m_width * 0.5));
+			pHandle3->m_nHandleAxis = 4;
+			m_aInstHandleDataArray.Add(pHandle3);
+		}
+		break;
+	}
+
+	if (m_piTriggerBound->m_bTriggerWhenFacing)
+		m_aInstRenderDataArray.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
+}
+
+inline bool TInstRenderDataTriggerBoundHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // STUB: SHH 0x104e8fe0 // exact instructions; frame 0xd0 vs 0xd8 blocked on inline TVector::Length() (triage #1)
+{
+	switch (m_piTriggerBound->m_boundproperties.m_boundShape)
+	{
+	case 0:
+		{
+			TInstRenderDataCylinder* pCyl = rtti_cast<TInstRenderDataCylinder>(m_aInstRenderDataArray[0]);
+			switch (pInstHandleData->m_nHandleAxis)
+			{
+			case 1:
+				{
+					TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+					m_piTriggerBound->m_boundproperties.m_radius = MathRange(1.0f, pPos->m_vPosition.Length(), 1.0e38f);
+					pCyl->radius = m_piTriggerBound->m_boundproperties.m_radius;
+				}
+				break;
+			case 2:
+				{
+					TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+					m_piTriggerBound->m_boundproperties.m_height = MathRange(1.0f, pPos->m_vPosition.y, 1.0e38f);
+					pCyl->v2.y = m_piTriggerBound->m_boundproperties.m_height;
+				}
+				break;
+			}
+		}
+		break;
+	case 1:
+		{
+			TInstRenderDataSphere* pSphere = rtti_cast<TInstRenderDataSphere>(m_aInstRenderDataArray[0]);
+			TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+			m_piTriggerBound->m_boundproperties.m_radius = MathRange(1.0f, pPos->m_vPosition.Length(), 1.0e38f);
+			pSphere->radius = m_piTriggerBound->m_boundproperties.m_radius;
+		}
+		break;
+	case 2:
+		{
+			TInstRenderDataBox* pBox = rtti_cast<TInstRenderDataBox>(m_aInstRenderDataArray[0]);
+			switch (pInstHandleData->m_nHandleAxis)
+			{
+			case 1:
+				{
+					TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+					m_piTriggerBound->m_boundproperties.m_length = MathRange(1.0f, (float)(pPos->m_vPosition.x * 2.0), 1.0e38f);
+					pBox->vSize.x = m_piTriggerBound->m_boundproperties.m_length;
+				}
+				break;
+			case 2:
+				{
+					TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+					m_piTriggerBound->m_boundproperties.m_height = MathRange(1.0f, pPos->m_vPosition.y, 1.0e38f);
+					pBox->vSize.y = m_piTriggerBound->m_boundproperties.m_height;
+				}
+				break;
+			case 4:
+				{
+					TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+					m_piTriggerBound->m_boundproperties.m_width = MathRange(1.0f, (float)(pPos->m_vPosition.z * 2.0), 1.0e38f);
+					pBox->vSize.z = m_piTriggerBound->m_boundproperties.m_width;
+				}
+				break;
+			}
+		}
+		break;
+	}
+	return true;
+}
