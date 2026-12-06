@@ -1,3 +1,4 @@
+// flags: /D GCORE_IMPORT
 #include "SHV_ElleCharacter.h"
 #include "../../SrcCore/GScriptCore/Scripting.h"
 #include "SHV_BaseState_Interaction.h"
@@ -5,6 +6,11 @@
 #include "SHV_ElleState_Idle.h"
 #include "SHV_ElleState_Nav.h"
 #include "AutoGenCharSeq.h"
+#include "../../SrcCore/GCore/AIBrain.h"
+#include "../GGame_SilentHill/SHV_AIEnumValues.h"
+#include "../../Slayer/Standard/StdMathTrig.h"
+#include "GO.h"
+#include "../../SrcCore/GCore/GObjects/IObject.h"
 // FUNCTION: SHH 0x1090eda0 ?Init@?$TScriptState_interaction@Uchar_script_Elle@@@@UAEXXZ
 template void TScriptState_interaction<char_script_Elle>::Init();
 // FUNCTION: SHH 0x1090edc0 ?Enter@?$TScriptState_interaction@Uchar_script_Elle@@@@UAEXXZ
@@ -241,199 +247,198 @@ bool char_script_Elle::CheckActionPreconditions(EAIActionType action, TAIBrain& 
 
 
 }
-void char_script_Elle::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // STUB: SHH 0x1090dba0
+void char_script_Elle::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x1090dba0
 {
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Elle);
+	static TVector vMoveDir;
+	static float rSlowDownOnHint = 0.0f;
+	static float rFollowAlexSpeed = 0.0f;
+	float turnMag = 0.0f;
+	switch (action)
+	{
+	case ACTIONTYPE_INVALID:
+		switch (event)
+		{
+		default:
+			break;
+		}
+		break;
+	case ACTIONTYPE_Idle:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			iTurnTimer = 0;
+			break;
+		case SE_ActionTick:
+			if (Brain.Get_MovementDir().IsNonZero())
+			{
+				if (Brain.Get_DistanceToDest() < 120.0)
+					c.AI_PressMovementWorld(Brain.Get_MovementDir(), 1.0f, false);
+				else
+					c.AI_PressMovementWorld(Brain.Get_MovementDir(), 0.6f, false);
+				return;
+			}
+			{
+				const int iPlayerID = TGO::GetPlayer()->GetID();
+				TVector vPlayerDir;
+				c.AI_GetFacingToObjectByID(iPlayerID, vPlayerDir);
+				float fAngle = c.AI_GetAngleToFacing(vPlayerDir);
+				if (MAbs(fAngle) > 20.0)
+				{
+					c.AI_PressRightStickWorld(vPlayerDir, 1.0f, false);
+					iTurnTimer++;
+				}
+				else if (iTurnTimer > 0)
+				{
+					if (MAbs(fAngle) > 5.0)
+					{
+						c.AI_PressRightStickWorld(vPlayerDir, 1.0f, false);
+						iTurnTimer++;
+					}
+					else
+						iTurnTimer = 0;
+				}
+				else
+					c.Rotate_FacePlayer(25.0f, 0, 0.0f);
+			}
+			break;
+		}
+		break;
+	case ACTIONTYPE_ObeyMoveOrder:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			if (Brain.Get_DistanceToDest() < 120.0)
+				c.AI_PressMovementWorld(Brain.Get_MovementDir(), 1.0f, false);
+			else
+				c.AI_PressMovementWorld(Brain.Get_MovementDir(), 0.6f, false);
+			break;
+		}
+		break;
+	case ACTIONTYPE_Follow:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			rFollowAlexSpeed = (float)Brain.Get_MoveUrgency();
+			break;
+		case SE_ActionTick:
+			if (Brain.Get_DistanceToDest() < 120.0)
+			{
+				rFollowAlexSpeed -= 0.05f;
+				if (rFollowAlexSpeed < 0.7f)
+					rFollowAlexSpeed = 0.7f;
+				c.AI_PressMovementWorld(Brain.Get_MovementDir(), rFollowAlexSpeed, false);
+			}
+			else
+				c.AI_PressMovementWorld(Brain.Get_MovementDir(), 1.0f, false);
+			{
+				const int iPlayerID = TGO::GetPlayer()->GetID();
+				TVector vPlayerDir;
+				c.AI_GetFacingToObjectByID(iPlayerID, vPlayerDir);
+				float fAngle = c.AI_GetAngleToFacing(vPlayerDir);
+				if (MAbs(fAngle) > 15.0)
+					c.AI_PressRightStickWorld(vPlayerDir, 0.25f, false);
+			}
+			break;
+		}
+		break;
+	case ACTIONTYPE_GotoCharacterGoto:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			rSlowDownOnHint = 0.0f;
+			Brain.Set_MovementRigidity(10.0f);
+			c.eAINavMode = SCRIPTNAV_Normal;
+			break;
+		case SE_ActionTick:
+		{
+			if (c.IMS_CheckDisengage())
+				return;
+			float fMagnitude = UrgencyToMagnitude(Brain.Get_MoveUrgency());
+			if (fMagnitude == 0.0)
+				return;
+			bool bFaceAlex = false;
+			const float fSlowdownDistanceThresholdSq = 20736.0f;
+			if (c.AI_ElleIsFollowingAlex() && c.AI_ElleGetDistanceToAlexSq() < fSlowdownDistanceThresholdSq)
+			{
+				fMagnitude -= 0.05f;
+				if (fMagnitude < 0.7f)
+					fMagnitude = 0.7f;
+				bFaceAlex = true;
+				rSlowDownOnHint = fMagnitude;
+				vMoveDir = Brain.Get_MovementDir();
+			}
+			else if (c.AI_ElleIsFollowingAlex() && c.AI_ElleGetDistanceToAlexSq() > fSlowdownDistanceThresholdSq)
+			{
+				fMagnitude += 0.05f;
+				if (fMagnitude > 1.0)
+					fMagnitude = 1.0f;
+				rSlowDownOnHint = fMagnitude;
+				vMoveDir = Brain.Get_MovementDir();
+			}
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), fMagnitude, true);
+			if (bFaceAlex)
+			{
+				TVector vFacingToAlex;
+				c.AI_GetFacingToObjectByID(c.GetPlayerID(), vFacingToAlex);
+				c.Rotate_TowardsFacing(vFacingToAlex, 200.0f, false, false);
+			}
+			break;
+		}
+		case SE_ActionEnd:
+			c.eAINavMode = SCRIPTNAV_Normal;
+			break;
+		}
+		break;
+	case ACTIONTYPE_UseCharacterGoto:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_MovementRigidity(10.0f);
+			c.eAINavMode = SCRIPTNAV_Normal;
+			break;
+		case SE_ActionTick:
+			if (rSlowDownOnHint > 0.0)
+			{
+				c.AI_PressMovementWorld(vMoveDir, rSlowDownOnHint, true);
+				rSlowDownOnHint -= 0.75;
+				if (rSlowDownOnHint < 0.0)
+					rSlowDownOnHint = 0.0f;
+			}
+			else
+			{
+				TVector facingDir;
+				float turnAngleDeg;
+				if (c.AI_GetFacingDirWorld(facingDir, &turnAngleDeg) && MAbs(turnAngleDeg) > 10.0)
+					c.Rotate_TowardsFacing(facingDir, 200.0f, false, false);
+				else if (c.AI_HintTasksComplete())
+					c.AI_NotifyActionComplete();
+			}
+			break;
+		}
+		break;
+	case ACTIONTYPE_UseFleeToRegion:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			c.Blend(sq_idx_Female_Cine_Cower_In, 0, 10, false);
+			break;
+		case SE_ActionEnd:
+			c.Blend(sq_idx_Female_Cine_Cower_Out, 0, 10, false);
+			break;
+		}
+		break;
+	default:
+		parent::HandleAction(action, event, timeInAction, elapsedFrame, Brain, interrupted);
+		break;
+	}
 }
-
-
-
-
 bool char_script_Elle::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x1090e660
 { SCRIPT_CHARACTER_CONTEXT(char_script_Elle);
 	return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
