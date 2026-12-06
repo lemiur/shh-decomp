@@ -7,6 +7,8 @@
 #include "TProperty.h"
 #include "StdRTTI.h"
 #include "StdDynArray.hpp"
+#include "SHV_TGSilentHillInterface.h"
+#include "SHV_TSilentHillOptions.h"
 struct TControlPoint;
 struct TSplineCR;
 struct TStrippedIPointSpline;
@@ -352,34 +354,31 @@ ISplineManager::~ISplineManager() // FUNCTION: SHH 0x10eabb10
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool ISplineManager::SlayEd_BorrowData(IObject* pObj) // FUNCTION: SHH 0x10eabc30
+{
+	s_pSplineManager = this;
+	if (pObj->IsTypeOf(IPointSpline::GetRTTI()))
+	{
+		IPointSpline* pPointSpline = (IPointSpline*)pObj;
+		TStrippedIPointSpline& stripped = m_dSlayEdControlPoints.AddAndGet(TStrippedIPointSpline());
+		stripped.m_id = pPointSpline->GetID();
+		if (pPointSpline->m_pNextPoint.GetPtr())
+			stripped.m_nextPointID = pPointSpline->m_pNextPoint->GetID();
+		else
+			stripped.m_nextPointID = -2;
+		stripped.m_bNextPointIsNewSpline = pPointSpline->m_bNextPointIsNewSpline;
+		stripped.m_position = pPointSpline->Mtx_GetPosition();
+		stripped.m_up = pPointSpline->Mtx_GetWorld().ry;
+		stripped.m_bLinear = pPointSpline->m_bLinear;
+		stripped.m_deviationUp = pPointSpline->m_deviationUp;
+		stripped.m_deviationDown = pPointSpline->m_deviationDown;
+		stripped.m_deviationLeft = pPointSpline->m_deviationLeft;
+		stripped.m_deviationRight = pPointSpline->m_deviationRight;
+		stripped.m_pNext = 0;
+		return true;
+	}
+	return false;
+}
 
 void ISplineManager::Prop_Serialize() // STUB: SHH 0x10eabe10 // Property group expansion reserves a smaller frame than retail.
 {
@@ -394,6 +393,20 @@ void ISplineManager::Event_Delete() // FUNCTION: SHH 0x10eac6e0
 	{
 		delete m_dpSplines.At(i);
 		m_dpSplines.At(i) = 0;
+	}
+}
+
+void ISplineManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10eac790
+{
+	if (TGSilentHillInterface::GetInterface()->GetOptions().m_DrawSpline)
+	{
+		for (unsigned int i = 0, len = m_dpSplines.Length(); i < len; ++i)
+		{
+			if (m_dpSplines[i]->m_bRenderSpline)
+				m_dpSplines[i]->RenderSpline(TGSilentHillInterface::GetInterface()->GetOptions().m_SplineIncrement, false);
+			if (m_dpSplines[i]->m_bRenderVolume)
+				m_dpSplines[i]->RenderVolume(TGSilentHillInterface::GetInterface()->GetOptions().m_SplineIncrement, false);
+		}
 	}
 }
 
@@ -601,6 +614,54 @@ TSplineCR::TSplineCR() : m_id(-1) // FUNCTION: SHH 0x10ead470
 	m_numCombinedSegments = 0;
 }
 
+TSplineCR::TSplineCR(TArray<TVector>& dPosition, const TVector& Up, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft) : m_id(-1) // FUNCTION: SHH 0x10ead4e0
+{
+	m_bInited = false;
+	m_bArcLengthsCalculated = false;
+	m_totalLength = 0.0f;
+	m_bRenderSpline = false;
+	m_bRenderVolume = false;
+	m_nextSplineID = -2;
+	m_pNextSpline = 0;
+	m_numCombinedSegments = 0;
+	for (unsigned int i = 0, len = dPosition.Length(); i < len; ++i)
+	{
+		m_dpControlPoints.Add(new TControlPoint(dPosition[i], Up, bLinear, DeviationUp, DeviationDown, DeviationRight, DeviationLeft));
+	}
+}
+
+TSplineCR::TSplineCR(TArray<TVector>& dPosition, TArray<TVector>& dUp, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft) : m_id(-1) // STUB: SHH 0x10ead640 // Needs unknown inline min helper emitting <= ternary (jg + 1 jmp) instead of MathMin's <.
+{
+	m_bInited = false;
+	m_bArcLengthsCalculated = false;
+	m_totalLength = 0.0f;
+	m_bRenderSpline = false;
+	m_bRenderVolume = false;
+	m_nextSplineID = -2;
+	m_pNextSpline = 0;
+	m_numCombinedSegments = 0;
+	for (unsigned int i = 0, len = MathMin(dPosition.Length(), dUp.Length()); i < len; ++i)
+	{
+		m_dpControlPoints.Add(new TControlPoint(dPosition[i], dUp[i], bLinear, DeviationUp, DeviationDown, DeviationRight, DeviationLeft));
+	}
+}
+
+TSplineCR::TSplineCR(TArray<TVector>& dPosition, TArray<TVector>& dUp, TArray<bool>& dbLinear, TArray<float>& dDeviationUp, TArray<float>& dDeviationDown, TArray<float>& dDeviationRight, TArray<float>& dDeviationLeft) : m_id(-1) // STUB: SHH 0x10ead7d0 // Needs unknown inline min helper emitting <= ternary (jg + 1 jmp) instead of MathMin's <.
+{
+	m_bInited = false;
+	m_bArcLengthsCalculated = false;
+	m_totalLength = 0.0f;
+	m_bRenderSpline = false;
+	m_bRenderVolume = false;
+	m_nextSplineID = -2;
+	m_pNextSpline = 0;
+	m_numCombinedSegments = 0;
+	for (unsigned int i = 0, len = MathMin(dPosition.Length(), dUp.Length()); i < len; ++i)
+	{
+		m_dpControlPoints.Add(new TControlPoint(dPosition[i], dUp[i], dbLinear[i], dDeviationUp[i], dDeviationDown[i], dDeviationRight[i], dDeviationLeft[i]));
+	}
+}
+
 void TSplineCR::GetNearestPointByTime(float time, TSplineCRQueryParams& outputParams, bool ignoreDerivatives) // FUNCTION: SHH 0x10eaee30
 {
 	outputParams.m_nearestSplinePoint = InterpVector(time);
@@ -646,6 +707,28 @@ float TSplineCR::GetSplineTime() // FUNCTION: SHH 0x10eaef90
 		fTime = m_pNextSpline->GetSplineTime() + fTime;
 	}
 	return fTime;
+}
+
+bool TSplineCR::PrependControlPoint(TControlPoint* pControlPoint) // FUNCTION: SHH 0x10eaf150
+{
+	if (!pControlPoint)
+		return false;
+
+	if (!m_bInited || !IsSplineValid())
+		return false;
+
+	delete m_dpControlPoints.At(0);
+	m_dpControlPoints.At(0) = pControlPoint;
+	m_dpControlPoints.Insert(m_dpControlPoints.Begin(), new TControlPoint(
+		pControlPoint->m_position + (pControlPoint->m_position - m_dpControlPoints[1]->m_position),
+		pControlPoint->m_up,
+		pControlPoint->m_bLinear,
+		pControlPoint->m_deviationUp,
+		pControlPoint->m_deviationDown,
+		pControlPoint->m_deviationRight,
+		pControlPoint->m_deviationLeft));
+	CalculateNumCombinedSegments();
+	return true;
 }
 
 bool TSplineCR::InsertControlPoint(int segmentIndex, TVector& Position, const TVector& Up, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft) // FUNCTION: SHH 0x10eafc90
@@ -734,6 +817,46 @@ TVector TSplineCR::InterpVector(float time) // FUNCTION: SHH 0x10eaff40
 	}
 
 	return SplineCRInterp(time, m_dpControlPoints);
+}
+
+TMatrix3 TSplineCR::InterpMatrix3(float time, float& velocity) // FUNCTION: SHH 0x10eb00f0
+{
+	if (!m_bInited && !Init())
+		return TMatrix3::IDENTITY;
+
+	if (time < 0.0)
+		time = 0.0f;
+
+	unsigned int numSegments = NumSegments();
+	if (time >= numSegments)
+	{
+		if (m_pNextSpline)
+			return m_pNextSpline->InterpMatrix3(time - numSegments, velocity);
+
+		time = numSegments - (double)0.001f;
+	}
+
+	return SplineCRMatrix3(time, m_dpControlPoints, velocity);
+}
+
+TMatrix4 TSplineCR::InterpMatrix4(float time, float& velocity) // FUNCTION: SHH 0x10eb02d0
+{
+	if (!m_bInited && !Init())
+		return TMatrix4::IDENTITY;
+
+	if (time < 0.0)
+		time = 0.0f;
+
+	unsigned int numSegments = NumSegments();
+	if (time >= numSegments)
+	{
+		if (m_pNextSpline)
+			return m_pNextSpline->InterpMatrix4(time - numSegments, velocity);
+
+		time = numSegments - (double)0.001f;
+	}
+
+	return SplineCRMatrix4(time, m_dpControlPoints, velocity);
 }
 
 
@@ -1847,6 +1970,44 @@ bool TSplineCR::PrependControlPoint(TVector& Position, const TVector& Up, bool b
 
 
 
+
+void TSplineCR::GenerateRandomSpline(TArray<TVector>& dControlPoint, TArray<TVector>& dControlUp) // FUNCTION: SHH 0x10eb3300
+{
+	for (unsigned int i = 1, len = m_dpControlPoints.Length() - 1; i < len; ++i)
+	{
+		float velocity;
+		TMatrix4 m = InterpMatrix4((float)i - 1.0f, velocity);
+		TVector offset = m.rx * TGO::Rand(m_dpControlPoints[i]->m_deviationRight)
+			- m.rx * TGO::Rand(m_dpControlPoints[i]->m_deviationLeft)
+			+ m.ry * TGO::Rand(m_dpControlPoints[i]->m_deviationUp)
+			- m.ry * TGO::Rand(m_dpControlPoints[i]->m_deviationDown);
+		dControlPoint.Add(m.rl + offset);
+		dControlUp.Add(m_dpControlPoints[i]->m_up);
+	}
+}
+
+void TSplineCR::GenerateRandomSpline(TArray<TVector>& dControlPoint, TArray<TVector>& dControlUp, TVector& startPoint) // FUNCTION: SHH 0x10eb3560
+{
+	for (unsigned int i = 1, len = m_dpControlPoints.Length() - 1; i < len; ++i)
+	{
+		float velocity;
+		TMatrix4 m = InterpMatrix4((float)i - 1.0f, velocity);
+		if (i == 1)
+		{
+			m.rl = startPoint;
+		}
+		else
+		{
+			TVector offset = m.rx * TGO::Rand(m_dpControlPoints[i]->m_deviationRight)
+				- m.rx * TGO::Rand(m_dpControlPoints[i]->m_deviationLeft)
+				+ m.ry * TGO::Rand(m_dpControlPoints[i]->m_deviationUp)
+				- m.ry * TGO::Rand(m_dpControlPoints[i]->m_deviationDown);
+			m.rl += offset;
+		}
+		dControlPoint.Add(m.rl);
+		dControlUp.Add(m_dpControlPoints[i]->m_up);
+	}
+}
 
 TSplineCR* TSplineCR::GenerateRandomSpline() // FUNCTION: SHH 0x10eb37f0
 {

@@ -92,10 +92,13 @@ struct TMatrix3
 	TVector operator*(const TVector& p) const;
 	void ExtractScale(TVector* pDst);
 	void InsertScale(const TVector& vSrc);
+	static const TMatrix3 IDENTITY;
 };
 inline TMatrix4::TMatrix4(const TMatrix3& pMat, const TVector& pLoc)
 {
-	*Get_Matrix3() = pMat;
+	rx = pMat.rx;
+	ry = pMat.ry;
+	rz = pMat.rz;
 	rl = pLoc;
 }
 
