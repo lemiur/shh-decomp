@@ -78,19 +78,19 @@ inline TRndImmStreamAPI* TRndImm::Begin(const int renderPipeID, const unsigned i
 
 
 
+inline void TRndImm::SetMaterial(TRndTexture* pTexture, const unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold) // FUNCTION: SHH 0x107d5fa0
+{
+	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
+	ASSERT(tmpData.m_pIMMGeom==NULL);
+	ASSERT(materialType != IMMMATERIAL_INVALID);
 
-
-
-
-
-
-
-
-
-
-
-
-
+	tmpData.m_pIMMTexture = pTexture;
+	tmpData.m_IMMMaterialType = materialType;
+	tmpData.m_pIMMGeomMaterial = NULL;
+	tmpData.m_FinalBlendType = blendType;
+	tmpData.m_alphaTestType = alphaTestType;
+	tmpData.m_alphaTestThreshold = alphaTestThreshold;
+}
 
 
 
