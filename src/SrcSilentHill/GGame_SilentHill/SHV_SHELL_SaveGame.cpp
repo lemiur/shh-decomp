@@ -4,6 +4,8 @@
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "../../Slayer/StdOS/StdGlobalSessionStorage.h"
 #include "SHV_Main.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 namespace
 {
 	const float POPUP_MESSAGE_DURATION = 3.5f;
@@ -1214,80 +1216,100 @@ void _UI::TUISaveGameScript::OnGuideDeactivated() // FUNCTION: SHH 0x10dc3470
 		}
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void _UI::TUIStartScreenScript::Tick(float elapsed) // FUNCTION: SHH 0x10dcb1d0
+{
+	if (!GetSilentHillScriptInterface()->IsScreenActive(TIDStringLiteral("SplashScreen")))
+		return;
+	if (m_bDisabled)
+		return;
+
+	if (m_bAttractActive)
+	{
+		m_timeUntilCanEndAttract -= elapsed;
+		if (m_timeUntilCanEndAttract < 0.0)
+		{
+			if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsAnyKeyboardKeyDown() ||
+				static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsAnyMouseButtonDown() ||
+				static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsAnyControllerButtonDown())
+			{
+				EndAttractMode();
+				return;
+			}
+		}
+		return;
+	}
+
+	m_attractCountdown -= elapsed;
+	if (m_attractCountdown < 0.0)
+	{
+		StartAttractMode();
+		return;
+	}
+
+	for (int i = 0; i < 4; ++i)
+	{
+		if (!m_bYoungAlexUnlocked)
+		{
+			m_cheatCodeChecker[i].Update();
+			if (m_cheatCodeChecker[i].IsFailed())
+			{
+				m_cheatCodeChecker[i].Reset();
+			}
+			else if (m_cheatCodeChecker[i].IsEntered())
+			{
+				TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("Select_Sound"));
+				if (pController)
+					pController->Trigger(0);
+				m_bYoungAlexUnlocked = true;
+			}
+		}
+	}
+
+	for (int i = 0; i < 4; ++i)
+	{
+		if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetActive(i))
+			continue;
+
+		if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsAnyKeyboardKeyDown() ||
+			static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsAnyMouseButtonDown() ||
+			static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsAnyControllerButtonDown())
+		{
+			unsigned char devIdx = 0;
+			unsigned char binding = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetKeyboardKeyDown(devIdx);
+			if (binding == 0xcb || binding == 0xcd || binding == 0xc8 || binding == 0xd0)
+				continue;
+
+			if (IStandard->base.pIF->pStaticParams->SpecialDemoMode != 0)
+			{
+				if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 1 || IStandard->base.pIF->pStaticParams->SpecialDemoMode == 2)
+				{
+					TGO::Map_Set(TParamsMapSet("M01_Nightmare", -1));
+					return;
+				}
+				else if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 5)
+				{
+					TGO::Map_Set(TParamsMapSet("M05_Hotel", -1));
+					return;
+				}
+			}
+
+			if (!Sessions::TSilentHillLoadSaveInterface::Instance()->IsUserSignedIn(i))
+			{
+				Sessions::TSilentHillLoadSaveInterface::Instance()->StartScreenSignIn();
+				Sessions::TSilentHillLoadSaveInterface::Instance()->ForceUserSignIn();
+			}
+
+			Sessions::TSilentHillLoadSaveInterface::Instance()->SetUserAsCurrent(i);
+
+			TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SplashScreen"))->GetController("SwitchToStartScreen"));
+			if (pController)
+				pController->Trigger(0);
+
+			m_bDisabled = true;
+			break;
+		}
+	}
+}
 
 void _UI::TUISaveGameScript::GetSaveGameScreenItemList(TArray<TUITextScreenItem*>& dSaveGameScreenItemList) // FUNCTION: SHH 0x10dc8940
 {
