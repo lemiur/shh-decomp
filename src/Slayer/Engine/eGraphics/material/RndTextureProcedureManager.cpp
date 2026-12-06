@@ -93,7 +93,7 @@ TRndTextureProcedureList* TRndTextureProcedureManager::AddNewTextureProcedureLis
 	++newList->m_ReferenceCount;
 	return newList;
 }
-void TRndTextureProcedureManager::AttachSharedTextureProcedureList(TRndTextureProcedureList* list, TRndRenderable* renderable) // STUB: SHH 0x11070cf0 // The association and array-reference locals occupy different stack slots.
+void TRndTextureProcedureManager::AttachSharedTextureProcedureList(TRndTextureProcedureList* list, TRndRenderable* renderable) // STUB: SHH 0x11070cf0 // Retail keeps the reserved GetInstance slot between newAssociation and the array reference; no natural name orders it so.
 {
 
 
@@ -104,8 +104,8 @@ void TRndTextureProcedureManager::AttachSharedTextureProcedureList(TRndTexturePr
 	Association newAssociation;
 	newAssociation.list = list;
 	newAssociation.renderable = renderable;
-	TArray<Association>& rAssociations = GetInstance().m_Associations;
-	rAssociations.Add(newAssociation);
+	TArray<Association>& rAssociationList = GetInstance().m_Associations;
+	rAssociationList.Add(newAssociation);
 
 	++list->m_ReferenceCount;
 }
