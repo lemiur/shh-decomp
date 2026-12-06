@@ -367,7 +367,7 @@ inline TRndColorConvert::TRndColorConvert(const TRGB& col)
 	a = 1.0f;
 }
 
-inline void TRndPixelLight::SetPosition(const TVector& p)
+inline void TRndPixelLight::SetPosition(const TVector& p) // FUNCTION: SHH 0x10805750
 {
 	SetLookAtMatrix(p, p + TVector(m_matrix.rz));
 }

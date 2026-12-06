@@ -25,9 +25,9 @@ struct TAnimatedCinematicData
 	float GetShotStartTime(int index) const { return m_dShot[index].m_startTime; }
 	float GetShotEndTime(int index) const { return m_dShot[index].m_endTime; }
 	bool ContainsCameraData() const { return m_pCamera != 0; }
-	bool ValidCameraShot(int shot) const;
+	bool ValidCameraShot(int shot) const { return shot >= 0 && shot < m_pCamera->m_dAnimationData.Length(); }
 	bool ValidObjectShot(int objectIndex, int shotIndex) const { if (objectIndex >= m_dObject.Length()) return false; return shotIndex < m_dObject[objectIndex]->m_dAnimationData.Length(); }
-	TResource<HavokAnimationAPI::THavokAnimData>& GetCameraAnim(int shot) const;
+	TResource<HavokAnimationAPI::THavokAnimData>& GetCameraAnim(int shot) const { return m_pCamera->m_dAnimationData[shot]; }
 	TResource<HavokAnimationAPI::THavokAnimData>& GetObjectAnim(int objectIndex, int shotIndex) const { return m_dObject[objectIndex]->m_dAnimationData[shotIndex]; }
 	bool GetObjectShotStartingPos(int objectIndex, int shotIndex, TVector& position, TQuat& rotation);
 	bool GetObjectShotStartingPos(int objectIndex, int shotIndex, TMatrix4& transform);

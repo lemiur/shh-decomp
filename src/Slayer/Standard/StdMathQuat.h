@@ -24,7 +24,7 @@ struct TAxisAngle : public TVector4
 struct TQuat : public TVector4
 {
 	TQuat(bool identity = false) { if (identity) Identity(); }
-	TQuat(float _x, float _y, float _z, float _w) { Set(_x, _y, _z, _w); }
+	TQuat(float _x, float _y, float _z, float _w) { x = _x; y = _y; z = _z; w = _w; }
 	TQuat(float* p);
 	TQuat(const TMatrix4& mat) { Set(mat); }
 	TQuat(const TMatrix3& mat) { Set(mat); }
