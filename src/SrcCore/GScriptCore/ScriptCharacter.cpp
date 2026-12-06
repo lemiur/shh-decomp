@@ -743,7 +743,7 @@ bool scripting::TScriptCharacter::ExecuteTransition(short seqIndex, int tweenTic
 	return ExecuteTransition(m_mySequences.At(seqIndex).GetSequence(), tweenTicks, skipTicks, slot, defaultTweenOutLength, tweenAnimSpeed, calledFromNetCode, allowTransToSelf);
 }
 
-bool scripting::TScriptCharacter::ExecuteTransition(scripting::TSequence* seq, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf) // STUB: SHH 0x1119b530 // Retail evaluates m_scriptData->pState into a temp before IsCategory's arguments (an inline accessor the PDB lacks) and reserves 8 more frame bytes.
+bool scripting::TScriptCharacter::ExecuteTransition(scripting::TSequence* seq, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf) // FUNCTION: SHH 0x1119b530
 {
 	if (!allowTransToSelf && m_sequences[slot] == seq)
 	{
@@ -799,7 +799,7 @@ bool scripting::TScriptCharacter::ExecuteTransition(scripting::TSequence* seq, i
 
 	float firstFrame = seq->GetRemappedAnimationFrame((float)skipTicks);
 
-	seq->PrepareMesh(m_owner->m_pMesh, slot, (float)tweenTicks, firstFrame, (float)seq->GetMinAnimFrame(), (float)seq->GetMaxAnimFrame(), m_scriptData->pState->IsCategory(seq, _sqcat_looped), GetRemappedSequence(seq->GetSeqIndex()));
+	seq->PrepareMesh(m_owner->m_pMesh, slot, (float)tweenTicks, firstFrame, (float)seq->GetMinAnimFrame(), (float)seq->GetMaxAnimFrame(), m_scriptData->pState->IsLooping(seq), GetRemappedSequence(seq->GetSeqIndex()));
 
 
 
@@ -1288,12 +1288,12 @@ scripting::TSequence* scripting::TScriptCharacter::FindSequence(const char* seqN
 	return FindSequence(TIDStringLiteral(seqName));
 }
 
-scripting::TSequence* scripting::TScriptCharacter::FindSequence(const TIDString& seqName) const // STUB: SHH 0x1119c2c0 // The return and name-comparison temporaries still differ.
+scripting::TSequence* scripting::TScriptCharacter::FindSequence(const TIDString& seqName) const // FUNCTION: SHH 0x1119c2c0
 {
 	for (int i = 0; i < m_mySequences.Length(); ++i)
 	{
-		if (m_mySequences.At(i).IsValid() && m_mySequences.At(i).GetName() == seqName)
-			return m_mySequences.At(i).GetSequence();
+		if (m_mySequences[i].IsValid() && m_mySequences[i].GetName() == seqName)
+			return m_mySequences[i].GetSequence();
 	}
 	return 0;
 }

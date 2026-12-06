@@ -99,7 +99,7 @@ struct TCharState
 	void AddCatOverrideToCur(unsigned int cat) { AddCatOverrideToSeq(pCurrentSequence, cat); } // gamecharstate.h:165
 	void RemoveCatOverrideFromCur(TBitField<96>);
 	void RemoveCatOverrideFromCur(unsigned int cat) { RemoveCatOverrideFromSeq(pCurrentSequence, cat); } // gamecharstate.h:166
-	bool IsLooping(scripting::TSequence* seq) const;
+	bool IsLooping(scripting::TSequence* seq) const { return IsCategory(seq, _sqcat_looped); }
 	void AddCatOverrideToSeq(scripting::TSequence* seq, TBitField<96>);
 	void AddCatOverrideToSeq(scripting::TSequence* seq, unsigned int cat);
 	void RemoveCatOverrideFromSeq(scripting::TSequence* seq, TBitField<96>);
