@@ -102,36 +102,36 @@ void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCommandManager::Update(float elapsed) // FUNCTION: SHH 0x10108c80
+{
+	unsigned int frames = IEngine()->Input()->GetInput(&m_rgFrames);
+	ASSERT(frames != 0);
+	UpdateCommands(elapsed);
+	if (IStandard->base.pIF->pStaticParams->totallySweetHack_CamX) {
+		TCommandState& rCamX = const_cast<TCommandState&>(GetCommandState(1, 0x13, false, 0));
+		const TCommandState& rCamLeft = GetCommandState(1, 0x59, false, 0);
+		const TCommandState& rCamRight = GetCommandState(1, 0x5a, false, 0);
+		rCamX.m_Info.m_value = -rCamLeft.m_Info.m_value + rCamRight.m_Info.m_value;
+		rCamX.m_Info.m_FirstOn = rCamLeft.m_Info.m_FirstOn | rCamRight.m_Info.m_FirstOn;
+		rCamX.m_Info.m_on = rCamLeft.m_Info.m_on | rCamRight.m_Info.m_on;
+		rCamX.m_Info.m_device = rCamLeft.m_Info.m_device != INPUT_DEVICE_COUNT ? rCamLeft.m_Info.m_device : rCamRight.m_Info.m_device;
+	}
+	if (IStandard->base.pIF->pStaticParams->totallySweetHack_CamY) {
+		TCommandState& yState = const_cast<TCommandState&>(GetCommandState(1, 0x14, false, 0));
+		const TCommandState& upState = GetCommandState(1, 0x5b, false, 0);
+		const TCommandState& downState = GetCommandState(1, 0x5c, false, 0);
+		yState.m_Info.m_value = upState.m_Info.m_value + (-downState.m_Info.m_value);
+		yState.m_Info.m_FirstOn = upState.m_Info.m_FirstOn | downState.m_Info.m_FirstOn;
+		yState.m_Info.m_on = upState.m_Info.m_on | downState.m_Info.m_on;
+		yState.m_Info.m_device = upState.m_Info.m_device != INPUT_DEVICE_COUNT ? upState.m_Info.m_device : downState.m_Info.m_device;
+	}
+	TCommandState& rCamX = const_cast<TCommandState&>(GetCommandState(1, 0x13, false, 0));
+	TCommandState& rY = const_cast<TCommandState&>(GetCommandState(1, 0x14, false, 0));
+	if (rCamX.m_Info.m_value != 0.0f || rY.m_Info.m_value != 0.0f) {
+		float fScale = MathMax(fabsf(rCamX.m_Info.m_value), fabsf(rY.m_Info.m_value)) / MSqrt(rCamX.m_Info.m_value * rCamX.m_Info.m_value + rY.m_Info.m_value * rY.m_Info.m_value);
+		rCamX.m_Info.m_value *= fScale; rY.m_Info.m_value *= fScale;
+	}
+}
 void TCommandManager::UpdateCommands(float elapsed) // FUNCTION: SHH 0x10109060
 {
 	for (unsigned int ulStream = 0; ulStream < INPUT_STREAM_COUNT; ++ulStream)
@@ -345,60 +345,60 @@ void TCommandManager::UpdateCommands(float elapsed) // FUNCTION: SHH 0x10109060
 
 
 
+void TCommandManager::UpdateStickAngle(TInputStream* pStream) // FUNCTION: SHH 0x10109aa0
+{
+	if (!pStream->m_pConsumer)
+		return;
 
+	TCommandStateContainer* pUpCont = &pStream->m_CommandBindsIndex[0];
+	TCommandState* pUp = &pUpCont->m_CommandFrame[m_ulFrame].m_CommandState;
+	TCommandStateContainer* pDownCont = &pStream->m_CommandBindsIndex[1];
+	TCommandState* pDown = &pDownCont->m_CommandFrame[m_ulFrame].m_CommandState;
+	TCommandStateContainer* pRightCont = &pStream->m_CommandBindsIndex[3];
+	TCommandState* pRight = &pRightCont->m_CommandFrame[m_ulFrame].m_CommandState;
+	TCommandStateContainer* pLeftCont = &pStream->m_CommandBindsIndex[2];
+	TCommandState* pLeft = &pLeftCont->m_CommandFrame[m_ulFrame].m_CommandState;
 
+	float fX = 0.0f;
+	float fY = 0.0f;
 
+	if (pUp->m_Info.m_on)
+		fY = pUp->m_Info.m_value;
+	else if (pDown->m_Info.m_on)
+	{
+		if (pLeft->m_Info.m_value > 0.0f)
+			fY = -pDown->m_Info.m_value;
+		else
+			fY = pDown->m_Info.m_value;
+	}
 
+	if (pRight->m_Info.m_on)
+		fX = pRight->m_Info.m_value;
+	else if (pLeft->m_Info.m_on)
+	{
+		if (pLeft->m_Info.m_value > 0.0f)
+			fX = -pLeft->m_Info.m_value;
+		else
+			fX = pLeft->m_Info.m_value;
+	}
 
+	float fAngle = 0.0f;
+	float fSpeed = 0.0f;
 
+	if (MAbs(fX) > 0.0f || MAbs(fY) > 0.0f)
+	{
+		fSpeed = MSqrt(fX * fX + fY * fY);
+		TVector vInput(fX, 0.0f, fY);
+		const TMatrix4& rCamMtx = TGO::GetCamera()->Mtx_GetWorld();
+		TVector vWorld;
+		Matrix3Transform(&vWorld, rCamMtx.Get_Matrix3(), &vInput);
+		fAngle = MATan(vWorld.x, vWorld.z) * 57.295780181884766f;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TInputStream::TStickState* pStick = &pStream->m_StickStateArray[m_ulFrame];
+	pStick->m_StickAngle = fAngle;
+	pStick->m_StickSpeed = fSpeed;
+}
 
 
 
