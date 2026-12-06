@@ -1,4 +1,5 @@
 // Standard.cpp -- processor capability probe.
+// flags: /O2 /Ob2
 #include "Standard.h"
 #include <excpt.h>
 
@@ -212,7 +213,9 @@ bool g_bUseSSE;
 
 
 
-bool QuerySSE() // STUB: SHH 0x10c94450 // ORIGINAL-ASM // SEH scope table and handler exit differ from retail.
+// FUNCTION: SHH 0x10c94450
+// ORIGINAL-ASM: SSE capability probe executes movaps + emms under SEH
+bool QuerySSE()
 {
 	// The original probe executes SSE under a structured exception handler.
 	__try
@@ -222,10 +225,10 @@ bool QuerySSE() // STUB: SHH 0x10c94450 // ORIGINAL-ASM // SEH scope table and h
 			movaps xmm0, xmm1
 			emms
 		}
+		return true;
 	}
 	__except (EXCEPTION_EXECUTE_HANDLER)
 	{
 		return false;
 	}
-	return true;
 }
