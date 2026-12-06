@@ -3,13 +3,13 @@
 
 #include "RndDriver_DX9.h"
 #include "RndShaderLib_DX9.h"
+#include "RndResource_DX9.h"
 #include "../../material/RndTexture.h"
 #include <d3d9.h>
 
 extern IDirect3D9* gpD3D;
 extern IDirect3DDevice9* gpD3DDevice;
 #include "../../system/rndDeviceManager.h"
-
 
 
 
@@ -378,6 +378,81 @@ inline void TRndDriver::SetVertexShader(TRndVShader* pVShader)
 			gpD3DDevice->SetVertexShader(pVShader->m_pDX9Handle);
 		else
 			gpD3DDevice->SetVertexShader(0);
+	}
+}
+
+inline void TRndDriver::SetViewport(const int x, const int y, const int width, const int height, const float minz, const float maxz)
+{
+	TRndPlatformDriver::m_currentViewport.MinZ = minz;
+	TRndPlatformDriver::m_currentViewport.MaxZ = maxz;
+	TRndPlatformDriver::m_currentViewport.X = x;
+	TRndPlatformDriver::m_currentViewport.Y = y;
+	TRndPlatformDriver::m_currentViewport.Width = width;
+	TRndPlatformDriver::m_currentViewport.Height = height;
+	gpD3DDevice->SetViewport(&TRndPlatformDriver::m_currentViewport);
+}
+
+inline void TRndDriver::SetScissor(const int x, const int y, const int width, const int height)
+{
+	TRndPlatformDriver::m_currentScissor.left = x;
+	TRndPlatformDriver::m_currentScissor.top = y;
+	TRndPlatformDriver::m_currentScissor.right = x + width;
+	TRndPlatformDriver::m_currentScissor.bottom = y + height;
+	gpD3DDevice->SetScissorRect(&TRndPlatformDriver::m_currentScissor);
+}
+
+inline void TRndDriver::SetStreamSource(const unsigned char streamNum, TRndVertexBufferResource* pVB, unsigned int offset, unsigned short stride)
+{
+	gpD3DDevice->SetStreamSource(streamNum, pVB ? pVB->GetBuffer() : 0, offset, stride);
+}
+
+#include "../../../../Standard/StdColor.h"
+
+inline void TRndDriver::ClearFrameBuffer(unsigned int clearFlags, TColor color, float depth, unsigned int stencil)
+{
+	unsigned int d3dFlags = 0;
+	unsigned int dirtyFlags = 0;
+	if ((clearFlags & 1) && TRndPlatformDriver::m_frameBuffer.m_buffer[0].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[0].m_pTexture->m_flags & 2))
+	{
+		d3dFlags |= D3DCLEAR_TARGET;
+		dirtyFlags |= 1;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[0].m_pTexture->m_flags &= ~0x40;
+	}
+	if ((clearFlags & 2) && TRndPlatformDriver::m_frameBuffer.m_buffer[1].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[1].m_pTexture->m_flags & 2))
+	{
+		d3dFlags |= D3DCLEAR_TARGET;
+		dirtyFlags |= 2;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[1].m_pTexture->m_flags &= ~0x40;
+	}
+	if ((clearFlags & 4) && TRndPlatformDriver::m_frameBuffer.m_buffer[2].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[2].m_pTexture->m_flags & 2))
+	{
+		d3dFlags |= D3DCLEAR_TARGET;
+		dirtyFlags |= 4;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[2].m_pTexture->m_flags &= ~0x40;
+	}
+	if ((clearFlags & 8) && TRndPlatformDriver::m_frameBuffer.m_buffer[3].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[3].m_pTexture->m_flags & 2))
+	{
+		d3dFlags |= D3DCLEAR_TARGET;
+		dirtyFlags |= 8;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[3].m_pTexture->m_flags &= ~0x40;
+	}
+	if ((clearFlags & 0x10) && TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture->m_flags & 4))
+	{
+		d3dFlags |= D3DCLEAR_ZBUFFER;
+		dirtyFlags |= 0x10;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture->m_flags &= ~0x40;
+	}
+	if ((clearFlags & 0x20) && TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture->m_flags & 4))
+	{
+		d3dFlags |= D3DCLEAR_STENCIL;
+		dirtyFlags |= 0x10;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture->m_flags &= ~0x40;
+	}
+	if (d3dFlags)
+	{
+		if (d3dFlags)
+			gpD3DDevice->Clear(0, 0, d3dFlags, color.GetUlong(), depth, stencil);
+		TRndPlatformDriver::m_frameBufferFlags |= dirtyFlags & TRndPlatformDriver::m_frameBufferWriteable;
 	}
 }
 
