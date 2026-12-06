@@ -10,7 +10,28 @@
 template <class T> class hkArray;
 struct hkpCdPoint;
 struct hkpRootCdPoint;
-struct hkpSimplexSolverInput;
+struct hkpSurfaceConstraintInfo
+{
+	hkVector4 m_plane;
+	hkVector4 m_velocity;
+	float m_staticFriction;
+	float m_extraUpStaticFriction;
+	float m_extraDownStaticFriction;
+	float m_dynamicFriction;
+	int m_priority;
+};
+
+struct hkpSimplexSolverInput
+{
+	hkVector4 m_position;
+	hkVector4 m_velocity;
+	hkVector4 m_maxSurfaceVelocity;
+	hkVector4 m_upVector;
+	float m_deltaTime;
+	float m_minDeltaTime;
+	hkpSurfaceConstraintInfo* m_constraints;
+	int m_numConstraints;
+};
 class hkContactPoint;
 struct hkpCharacterObjectInteractionEvent;
 struct hkpCharacterObjectInteractionResult;
