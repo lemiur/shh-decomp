@@ -3,6 +3,11 @@
 
 #include "SHV_UIScript.h"
 
+extern int g_ReloadVidRes;
+extern int g_ReloadVidResH;
+extern int g_ReloadRefresh;
+extern int g_ReloadLowQualityRendering;
+
 namespace _UI
 {
 struct TUITextScreenItem;
@@ -106,9 +111,9 @@ protected:
 	void UpdateText();
 private:
 	TArray<TScreenMode> m_screenModes;
-	int m_resolutionIndex;
-	int m_refreshIndex;
-	int m_quality;
+	unsigned int m_resolutionIndex;
+	unsigned int m_refreshIndex;
+	unsigned int m_quality;
 	bool m_bSettingsChanged;
 };
 
