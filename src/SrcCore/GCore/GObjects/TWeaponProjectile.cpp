@@ -33,8 +33,8 @@ const char* ExplosionTriggerTypeStrings[3] = { "contact", "timer", "proximity" }
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
-
-
+#include "IExplosion.h"
+#include "IScreenShake.h"
 
 
 
@@ -2268,58 +2268,57 @@ void TRoundBehaviorLight::BeginUpdate(TWeaponProjectile* proj) // FUNCTION: SHH 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRoundBehaviorLight::UpdateProjectile(TWeaponProjectile* proj, float elapsed) // FUNCTION: SHH 0x104c9aa0
+{
+	if (proj->GetLightFadeUp())
+	{
+		if (proj->GetLightFadeElapsed() < m_lightFadeInTime)
+		{
+			proj->SetLightFadeElapsed(proj->GetLightFadeElapsed() + elapsed);
+		}
+		else if (proj->GetLightFadeElapsed() >= m_lightFadeInTime)
+		{
+			if (proj->GetLightLifetimeElapsed() < m_lightLifetime)
+			{
+				proj->SetLightLifetimeElapsed(proj->GetLightLifetimeElapsed() + elapsed);
+			}
+			else if (m_lightLifetime > 0.0f && proj->GetLightLifetimeElapsed() >= m_lightLifetime)
+			{
+				proj->SetLightFadeUp(false);
+				proj->SetLightFadeElapsed(0.0f);
+			}
+		}
+		float intensity = m_lightIntensity * MathMin(proj->GetLightFadeElapsed() / m_lightFadeInTime, 1.0f);
+		if (proj->GetLight())
+		{
+			proj->GetLight()->SetColor(m_lightColor * intensity);
+		}
+	}
+	else
+	{
+		if (proj->GetLightFadeElapsed() < m_lightFadeOutTime)
+		{
+			proj->SetLightFadeElapsed(proj->GetLightFadeElapsed() + elapsed);
+			float intensity = m_lightIntensity * (1.0f - MathMin(proj->GetLightFadeElapsed() / m_lightFadeOutTime, 1.0f));
+			if (proj->GetLight())
+			{
+				proj->GetLight()->SetColor(m_lightColor * intensity);
+			}
+		}
+		else if (proj->GetLight())
+		{
+			if (!proj->GetDeleteLight())
+			{
+				proj->SetDeleteLight(true);
+			}
+			else
+			{
+				proj->GetLight()->MarkForDeletion();
+				proj->SetLight(0);
+			}
+		}
+	}
+}
 
 
 
@@ -2364,62 +2363,61 @@ TRoundBehaviorExplosive::TRoundBehaviorExplosive() // FUNCTION: SHH 0x104ca030
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRoundBehaviorExplosive::BeginUpdate(TWeaponProjectile* proj) // FUNCTION: SHH 0x104ca090
+{
+	if (proj->m_bDeleteMe)
+		return;
+	IExplosion* pExplosion = static_cast<IExplosion*>(TGO::Object_SpawnBegin(IExplosion::GetClassScriptDef()));
+	if (pExplosion)
+	{
+		TExplosionProperties explosionProps;
+		const TAreaInformation& blastInfo = proj->GetData()->m_RoundInfo.m_explosiveBehavior->m_PrimaryBlast;
+		explosionProps.m_fxID = blastInfo.m_Explosion;
+		explosionProps.mSound.Init(IExplosion::GetClassScriptDef(), *blastInfo.m_SoundName);
+		explosionProps.m_startRadius = blastInfo.m_Radius;
+		explosionProps.m_endRadius = blastInfo.m_RadiusFalloff + blastInfo.m_Radius;
+		explosionProps.m_explosionForce = blastInfo.m_Force;
+		explosionProps.m_maxDamage = blastInfo.m_Damage;
+		explosionProps.m_minDamage = blastInfo.m_FalloffMinDamage;
+		explosionProps.m_lifetime = blastInfo.m_Duration;
+		explosionProps.m_explodeOnce = true;
+		explosionProps.m_hitReactingCharacters = true;
+		explosionProps.m_attenuateDamage = true;
+		explosionProps.m_attenuateForce = false;
+		pExplosion->m_props = explosionProps;
+		pExplosion->OnlyCauseDamageTo(0);
+		if (TGO::Object_SpawnEnd(pExplosion, 0, m4Identity, true))
+		{
+			TMatrix4 world(true);
+			world.rl = proj->GetPosition();
+			pExplosion->Mtx_SetWorld(world, true);
+			pExplosion->Trigger();
+			if (blastInfo.m_ShakeScreen)
+			{
+				IScreenShake* newShake = static_cast<IScreenShake*>(TGO::Object_Spawn(IScreenShake::GetClassScriptDef(), 0, world));
+				if (newShake)
+				{
+					float dist = (TVector(world.rl) - TGO::GetCamera()->Mtx_GetPosition()).Length();
+					if (dist <= 1000.0f)
+					{
+						newShake->m_fDuration = 0.3f;
+						newShake->m_fMagnitude = (1.0f - dist / 1000.0f) * 9.0f;
+						newShake->m_fRadius = 1200.0f;
+						newShake->m_fFallOff = 0.5f;
+						newShake->m_bSpawnedDynamically = true;
+						newShake->m_bRumble = false;
+						newShake->m_bUseDirectionBias = false;
+						newShake->m_directionBias.Zero();
+						newShake->m_directionMagnitude.Zero();
+						newShake->m_directionBiasRotation = *world.Get_Matrix3();
+					}
+				}
+			}
+		}
+	}
+	proj->SetExplosiveArmed(false);
+	proj->DeleteNextTick();
+}
 
 
 
