@@ -35,7 +35,7 @@ struct TFaceNode_FloodFill_FaceAABBToObjectAABB_Overlap : public TAIAStarGetNeig
 	virtual unsigned int GetNeighbor(TAI* pAI, TAIAStarNodeBase* pNode, int iNeighbor);
 	virtual float GetHeuristicDistance(TAIAStarNodeBase* pNode) { return 1.0f; }
 	virtual bool IsSearchFinished(TAIAStarNodeBase* pNode) { return false; }
-	void SetObjBound(TBoundBox& Bound);
+	void SetObjBound(TBoundBox& Bound) { m_ObjBound = Bound; }
 	unsigned int TestFace(TAIAStarNavMeshFace* pAStar, TNavMesh* pNavMesh, TNMFaceLocater& face);
 
 private:

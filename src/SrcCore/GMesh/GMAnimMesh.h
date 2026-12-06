@@ -118,7 +118,7 @@ struct TGMAnimMesh : public TGMMesh /* +0x0 */ {
 	virtual void UpdateSlotAnimTime(int slot, float ticks, bool isTweening, float tweenWeight, float elapsed); // override, gmanimmesh.cpp:1459
 	void UpdatePlayState(TAnimPlayState& playState, float elapsed, float matrixDeltaWeight); // gmanimmesh.cpp:1281
 	void UpdateFadeOutBuffer(TAnimFadeOutBuffer& fadeBuffer, float elapsed, float matrixDeltaWeight); // gmanimmesh.cpp:1339
-	void DisableSlot(int slot); // gmanimmesh.h:319
+	void DisableSlot(int slot) { if (slot > 0) m_slots.At(slot).m_active = false; } // gmanimmesh.h:319
 	TAnimSlot& GetSlotState(int id) { return m_slots[id]; } // gmanimmesh.h:325
 	const TAnimSlot& GetSlotState(int) const;
 	bool SecIsPlaying(int slot, TResource<HavokAnimationAPI::THavokAnimData>); // gmanimmesh.cpp:2009

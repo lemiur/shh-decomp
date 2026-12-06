@@ -1236,6 +1236,12 @@ void ICameraControlManager::RemoveScreenShake(IScreenShake* pShake) // FUNCTION:
 
 
 
+void ICameraControlManager::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x104933c0
+{
+	if (IStandard->base.pIF->pDynamicParams->debugTest)
+	{
+		Log(TString("Changing camera matrix x from %.2f to %.2f (0x%08X)", Mtx_GetWorld().rl.x, input.rl.x, *(unsigned int*)&input.rl.x));
+	}
 
 
 
@@ -1244,33 +1250,26 @@ void ICameraControlManager::RemoveScreenShake(IScreenShake* pShake) // FUNCTION:
 
 
 
+	ASSERTMSG(input.ValidNumbers(), TErrorString("Mtx_SetWorld on object of type %s, id 0x%08x [<%.2f %.2f %.2f> <%.2f %.2f %.2f> <%.2f %.2f %.2f> <%.2f %.2f %.2f>]", GetScriptName(), id, input.rx.x, input.rx.y, input.rx.z, input.ry.x, input.ry.y, input.ry.z, input.rz.x, input.rz.y, input.rz.z, input.rl.x, input.rl.y, input.rl.z));
 
+	const TVector* pVec = &input.rx;
+	for (int i = 0; i < 3; ++i)
+	{
+		float lenSq = pVec->LengthSquared();
+		// NOTE: Original uses && instead of || here (R36).
+		if (lenSq < 0.96f && lenSq > 1.04f)
+		{
+			ASSERTMSG(FALSE, "Camera has abnormal scale present");
+			TMatrix4 NewInput(input);
+			NewInput.Normalize();
+			IObject::Mtx_SetWorld(NewInput, bUpdateRigidBodies);
+			return;
+		}
+		++pVec;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IObject::Mtx_SetWorld(input, bUpdateRigidBodies);
+}
 
 
 
@@ -1315,59 +1314,60 @@ void ICameraControlManager::GetControlInput() // FUNCTION: SHH 0x10493860
 
 
 
+void ICameraControlManager::GetCameraControlData(TCamData& newData) // FUNCTION: SHH 0x10493950
+{
+	GetControlInput();
+	ICameraControl* pPrimary = GetPrimaryCamera();
+	m_maxPriority = (ECameraPriority)0;
+	if (m_dActiveCameras.Length())
+	{
+		for (int i = m_dActiveCameras.Length() - 1; i >= 0; --i)
+		{
+			m_dActiveCameras[i].m_camera->GetCameraData(m_controlInput);
+			if (m_maxPriority < m_dActiveCameras[i].m_camera->GetPriority())
+				m_maxPriority = m_dActiveCameras[i].m_camera->GetPriority();
+		}
+	}
+	else
+	{
+		m_pDefaultCamera->GetCameraData(m_controlInput);
+		m_maxPriority = m_pDefaultCamera->GetPriority();
+	}
 
+	if (m_blender.IsActive() && m_blender.m_from && !m_blender.m_from->m_bTriggered)
+	{
+		m_blender.m_from->GetCameraData(m_controlInput);
+		m_blender.m_from->SetCameraData(m_blender.m_from->GetCameraData());
+	}
 
+	ApplyBlending();
 
+	if (m_dActiveCameras.Length())
+	{
+		for (int i = m_dActiveCameras.Length() - 1; i >= 0; --i)
+		{
+			m_dActiveCameras[i].m_camera->Event_PostBlendCamera(m_camData);
+		}
+	}
+	else
+	{
+		m_pDefaultCamera->Event_PostBlendCamera(m_camData);
+	}
 
+	if (m_blender.IsActive() && m_blender.m_from && !m_blender.m_from->m_bTriggered)
+	{
+		m_blender.m_from->Event_PostBlendCamera(m_camData);
+	}
 
+	newData = m_camData;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IObject* pPlayer = TGO::GetPlayer();
+	if (pPlayer && m_bEnableTraceLineFading)
+	{
+		TVector focus = TGO::GetChestLocation(pPlayer);
+		TCameraUtility::TraceLineFadeObjects(TGO::GetElapsedTimeThisFrame(), focus, newData.m_pos, 12.0f);
+	}
+}
 
 
 
@@ -1664,46 +1664,46 @@ void ICameraControlManager::GetCameraInput(bool& isMouse, TVector& move, TVector
 
 
 
+void ICameraControlManager::PrecacheDefaultCameras() // STUB: SHH 0x10494870 -- TArray<TFileName> dSearchBinary ctor not inlined by VC8 /Ob1 with pRes
+{
+	TArray<TFileName> dSearchBinary;
+	TFileName PathFilename("gameinfo\\camera\\*.*", LOWERCASE);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML)
+	{
+		if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, 0x29, dSearchBinary))
+		{
+			for (int i = 0; i < dSearchBinary.Length(); ++i)
+			{
+				IStandard->base.pIF->pRes->PreCache(dSearchBinary[i], 0x29, 0);
+				ICameraControl tempCamera;
+				TXMLDataLoader::XML_Deserialize("Camera", tempCamera, dSearchBinary.At(i), true);
 
+				tempCamera.PreCache();
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TArray<TFileName> dSearchText;
+	if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, 0x15, dSearchText))
+	{
+		for (int i = 0; i < dSearchText.Length(); ++i)
+		{
+			bool bFound = false;
+			for (int j = 0; j < dSearchBinary.Length(); ++j)
+			{
+				if (StrICmp(dSearchBinary[j].GetFile(REMOVE_EXT), dSearchText[i].GetFile(REMOVE_EXT)) == 0)
+					bFound = true;
+			}
+			if (!bFound)
+			{
+				IStandard->base.pIF->pRes->PreCache(dSearchText[i], 0x15, 0);
+				ICameraControl tempCamera;
+				TXMLDataLoader::XML_Deserialize("Camera", tempCamera, dSearchText.At(i), true);
+				tempCamera.PreCache();
+			}
+		}
+	}
+}
 
 
 
@@ -1727,91 +1727,91 @@ void ICameraControlManager::Singleton_OnMapEvent(const char* szMapName, IObject:
 
 
 
+void ICameraControlManager::AddDefaultCameras() // STUB: SHH 0x10494c90 -- 1176/1174, 1-register rotation starting at +0xbe after dSearchText ctor
+{
+	bool bDefaultCameraFound = false;
 
+	m_dActiveCameras.Clear();
+	m_dDefaultCameras.Clear();
 
 
+	TArray<TFileName> dSearch;
+	TFileName PathFilename("gameinfo\\camera\\*.*", LOWERCASE);
 
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML)
+	{
+		IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, 0x29, dSearch);
+	}
 
+	TArray<TFileName> dSearchText;
+	if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, 0x15, dSearchText))
+	{
+		for (int i = 0; i < dSearchText.Length(); ++i)
+		{
+			bool bFound = false;
+			for (int j = 0; j < dSearch.Length(); ++j)
+			{
+				if (StrICmp(dSearch[j].GetFile(REMOVE_EXT), dSearchText[i].GetFile(REMOVE_EXT)) == 0)
+					bFound = true;
+			}
 
+			if (!bFound)
+			{
+				dSearch.Add(dSearchText.At(i));
+			}
+		}
+	}
 
+	for (int i = 0; i < dSearch.Length(); ++i)
+	{
 
 
+		ICameraControl* pNewCamera = static_cast<ICameraControl*>(TGO::Object_SpawnBegin(ICameraControl::GetClassScriptDef()));
+		ASSERT(pNewCamera);
 
 
+		TXMLDataLoader::XML_Deserialize("Camera", *pNewCamera, dSearch.At(i), true);
 
+		if (!TGO::Object_SpawnEnd(pNewCamera, NULL, m4Identity, true))
+			continue;
 
 
+		AddDefaultCamera(pNewCamera);
 
 
+		if (StrICmp("default", pNewCamera->m_name.GetBufPtr()) == 0)
+		{
+			m_pDefaultCamera = pNewCamera;
+			bDefaultCameraFound = true;
+		}
+	}
 
 
 
+	if (!bDefaultCameraFound)
+	{
 
 
+		m_pDefaultCamera = static_cast<ICameraControl*>(TGO::Object_SpawnBegin(ICameraControl::GetClassScriptDef()));
+		ASSERT(m_pDefaultCamera);
+		m_pDefaultCamera->m_name.Set("default");
+		m_pDefaultCamera->AddDefaultPrimaryFocus();
+		m_pDefaultCamera->AddComponent(3);
+		m_pDefaultCamera->AddComponent(7);
 
+		m_pDefaultCamera->AddComponent(9);
 
+		if (TGO::Object_SpawnEnd(m_pDefaultCamera, NULL, m4Identity, true))
+			AddDefaultCamera(m_pDefaultCamera);
+		else
+			m_pDefaultCamera = NULL;
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	InitCombatEffectCamera();
+}
 
 
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
@@ -2872,32 +2872,32 @@ void ICameraControl::Reset(float resetTime) // FUNCTION: SHH 0x1049a0f0
 }
 
 
+void ICameraControl::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x1049a180
+{
 
 
 
+	TString str("  %s - '%s'", GetName(), g_pPresetDesc[m_preset]);
+	dStrings.Add(TColorString(g_colorYellow, str));
+
+	{
+		TVector camPos = TGO::GetCamera()->Mtx_GetWorld().rl;
+		TMatrix4 mtxPlayer = TGO::GetPlayer()->Mtx_GetWorld();
 
 
+		TMatrix4 mtxInverse; Matrix4Inverse(&mtxInverse, &mtxPlayer);
+		TVector dist; Matrix4Transform(&dist, &mtxInverse, &camPos);
 
+		TString TempString("  Distance from player: <%.3f %.3f %.3f>", dist.x, dist.y, dist.z);
+		dStrings.Add(TColorString(g_colorGreen, TempString));
+	}
 
+	str.Set("  %s", *m_camData.GetDebugString());
+	dStrings.Add(TColorString(g_colorYellow, str));
+	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
+		m_dComponentList[i].GetData()->GetDebugStrings(dStrings);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 

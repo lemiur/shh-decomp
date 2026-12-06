@@ -68,7 +68,7 @@ inline void cvar_type<T>::setstring(const TString&)
 }
 #include "../../../Standard/StdSimple.h"
 #include "../../../Standard/StdMathTrig.h"
-inline void cvfloat::setstring(const TString& strValue) { // STUB: SHH 0x10f58bd0 // The abort argument temporaries (TErrorString reference, GetBuffer result) take swapped slots.
+inline void cvfloat::setstring(const TString& strValue) { // FUNCTION: SHH 0x10f58bd0
 	ASSERT(m_lpLink);
 	*m_lpLink = AToF(*strValue);
 
@@ -76,7 +76,7 @@ inline void cvfloat::setstring(const TString& strValue) { // STUB: SHH 0x10f58bd
 	float value = *m_lpLink;
 	if (MAbs(value) > 1e12f)
 	{
-		IStandard->base.pAbort(TErrorString("You have a vars.cfg console value of '%s', which is beyond reasonability!  It is likely corrupted, please delete.", *strValue).GetBuffer());
+		Abort(TErrorString("You have a vars.cfg console value of '%s', which is beyond reasonability!  It is likely corrupted, please delete.", *strValue));
 	}
 	cvar_type<float>::setstring(strValue);
 }

@@ -26,7 +26,7 @@ inline TRndTexture* TRndDriver::GetRenderTarget(unsigned int rtIdx)
 
 
 inline void TRndDriver::SetPixelShaderVPOSToUVScaleConstant(const unsigned int registerID,
-	unsigned int bufferHeight, unsigned int windowWidth, unsigned int windowHeight) // STUB: SHH 0x11076500 // Execute needs Standard TSList before it can instantiate this inline helper.
+	unsigned int bufferHeight, unsigned int windowWidth, unsigned int windowHeight) // FUNCTION: SHH 0x11076500
 {
 	float screenScale[4] = { 1.0f };
 	screenScale[0] = 1.0 / (windowWidth - 1.0);

@@ -24,11 +24,11 @@
 #include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "GameCharState.h"
 #include "../../GScriptCore/ScriptCharacter.h"
+#include "IMessenger.h"
 // GLOBAL: SHH 0x11a91a88
 TLogEngine* g_logEventEngine;
 // GLOBAL: SHH 0x11a91a8c
 TLogEngine* g_logErrorEngine;
-
 // GLOBAL: SHH 0x118e3d24
 const char* g_strTriggerType[] = { "Trigger", "UnTrigger" };
 
@@ -891,27 +891,27 @@ void TCharacterTemplate::SerializeProperties(TArchive& aArchive) // FUNCTION: SH
 
 
 
-// STUB: SHH 0x102647d0 ?Init@TCharacterTemplate@@QAE_NPAUICharacterManager@@H@Z // Recover the template instance-data transfer, runtime type checks and disable diagnostics.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TCharacterTemplate::Init(ICharacterManager* pManager, int index) // FUNCTION: SHH 0x102647d0
+{
+	m_manager = pManager;
+	m_errors.SetName(TString("Template %d", index));
+	m_triggerThrottle.Validate(m_manager);
+	if (m_pCharacter && !m_pCharacter->Disabled())
+	{
+		if (m_pTemplateData == NULL)
+			m_pTemplateData = TInstanceManager::GetInstanceData(m_pCharacter, m_nTemplateSize);
+		m_nRuntimeID = m_pCharacter->GetTypeInfo();
+		return true;
+	}
+	if (g_logErrorEngine)
+	{
+		TString string("    ERROR: Template Disabled. There was a problem initializing the character '%s'.", m_pCharacter ? m_pCharacter->m_instanceName.ToCharPtr() : "NULL");
+		g_logErrorEngine->Add(string, true, m_manager);
+	}
+	m_bDisabled = true;
+	m_lastState = STE_DISABLED;
+	return false;
+}
 
 
 
@@ -1300,104 +1300,104 @@ int TSpawnEngine::GetNextClosestLocationIndex(int currentIndex) // FUNCTION: SHH
 
 
 
-// STUB: SHH 0x10266310 ?Spawn@TSpawnEngine@@QAEH_NI@Z // Recover spawn selection, defer/retry control flow and call boundaries.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static inline int WrapIndex(int value, int total)
+{
+	return (value % total) + (((value >= 0) - 1) & total);
+}
+
+int TSpawnEngine::Spawn(bool bFirstTime, unsigned int numToSpawn) // FUNCTION: SHH 0x10266310
+{
+	int deferred = 0;
+	for (unsigned int i = 0; i < numToSpawn; ++i)
+	{
+		int charOdds = m_characterOdds.GetRandomOddsId();
+		switch (charOdds)
+		{
+		case 0:
+			m_lastUsedTemplateIndex = TGO::RandInt(NumTemplates());
+			break;
+		default:
+			m_lastUsedTemplateIndex = WrapIndex(m_lastUsedTemplateIndex + 1, NumTemplates());
+			break;
+		}
+		int locSelect = m_locationOdds.GetRandomOddsId();
+		switch (locSelect)
+		{
+		case 0:
+			m_lastUsedLocationIndex = TGO::RandInt(NumLocations());
+			break;
+		case 2:
+			m_lastUsedLocationIndex = SortLocationsByDistanceToPlayer();
+			break;
+		default:
+			m_lastUsedLocationIndex = WrapIndex(m_lastUsedLocationIndex + 1, NumLocations());
+			break;
+		}
+		TCharacterTemplate* pTemplate = NULL;
+		TSpawnLocation* pSpawnLocation = NULL;
+		int tmplIndex = m_lastUsedTemplateIndex;
+		do
+		{
+			pTemplate = GetTemplateUsingIndex(tmplIndex);
+			if (!pTemplate->Blocked())
+			{
+				int locIndex = m_lastUsedLocationIndex;
+				do
+				{
+					pSpawnLocation = GetLocationUsingIndex(locIndex);
+					if (!pSpawnLocation->Blocked(!m_dSpecificLocationIndices.IsEmpty()) && pSpawnLocation->TestTemplate(pTemplate, m_onlyUseExclusiveCharacter, bFirstTime))
+					{
+						ICharacter* pChar = pTemplate->Spawn(pSpawnLocation);
+						g_logErrorEngine = &pSpawnLocation->m_errors;
+						if (!pSpawnLocation->InitSequence(pChar))
+						{
+							g_logErrorEngine = &pTemplate->m_errors;
+							if (!pTemplate->InitSequence(pChar))
+							{
+								g_logErrorEngine = &m_errors;
+								InitSequence(pChar);
+							}
+						}
+						g_logErrorEngine = &m_errors;
+						if (!pSpawnLocation->InitGoto(pChar))
+						{
+							if (!pTemplate->InitGoto(pChar))
+								InitGoto(pChar);
+						}
+						if (!pSpawnLocation->InitCinematic(pChar))
+						{
+							if (!pTemplate->InitCinematic(pChar))
+								InitCinematic(pChar);
+						}
+						if (!pSpawnLocation->InitContainToRegion(pChar))
+						{
+							if (!pTemplate->InitContainToRegion(pChar))
+								InitContainToRegion(pChar);
+						}
+						InitTriggerForcedTarget(pChar);
+						m_manager->AddCharacter(pChar, pTemplate, pSpawnLocation, this);
+						if (m_manager->UnTriggered())
+							return 0;
+						m_lastUsedTemplateIndex = tmplIndex;
+						m_lastUsedLocationIndex = locIndex;
+						m_lastState = STE_SPAWN;
+						goto spawned;
+					}
+					if (locSelect == 2)
+						locIndex = GetNextClosestLocationIndex(locIndex);
+					else
+						locIndex = WrapIndex(locIndex + 1, NumLocations());
+				} while (locIndex != m_lastUsedLocationIndex);
+			}
+			tmplIndex = WrapIndex(tmplIndex + 1, NumTemplates());
+		} while (tmplIndex != m_lastUsedTemplateIndex);
+		if (m_lastState != STE_SPAWN)
+			m_lastState = STE_DEFFERED;
+		deferred++;
+spawned:;
+	}
+	return deferred;
+}
 
 
 
@@ -1647,32 +1647,32 @@ void ICharacterManager::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH
 
 
 
-// STUB: SHH 0x10267fc0 ?ReceiveMessage@ICharacterManager@@UAEXPAUTTriggerMessage@@@Z // Recover the trigger message's interned-name comparisons and command dispatch.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacterManager::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: SHH 0x10267fc0
+{
+	TIDString pauseMessage("Pause Managed Characters");
+	if (pMessage->m_tag == pauseMessage)
+	{
+		OnMessagePause();
+		return;
+	}
+	TIDString resetMessage("Reset Managed Characters");
+	if (pMessage->m_tag == resetMessage)
+	{
+		OnMessageReset();
+		return;
+	}
+	TIDString destroyMessage("Destroy Managed Characters");
+	if (pMessage->m_tag == destroyMessage)
+	{
+		OnMessageDestroy();
+		return;
+	}
+	TIDString restartMessage("Restart Managed Characters");
+	if (pMessage->m_tag == restartMessage)
+	{
+		OnMessageRestart();
+	}
+}
 
 
 void ICharacterManager::QueryMessages(TArray<TString>& dMessageList) // FUNCTION: SHH 0x10268320
@@ -2389,16 +2389,43 @@ void ICharacterManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) //
 
 
 
-// STUB: SHH 0x102632d0 ?SlayEd_QueryDrawInfo@TPostSpawnSettings@@QAEXAAU?$TArray@PAUTInstRenderData@@@@PAUIObject@@@Z // Recover the PC-only editor links for goto, containment and force-target settings.
-// STUB: SHH 0x102669e0 ?SlayEd_QueryDrawInfo@TSpawnEngine@@QAEXAAU?$TArray@PAUTInstRenderData@@@@PAUIObject@@HH@Z // Recover the PC spawn-engine editor overlays, link ranges and allocation temporaries.
-// STUB: SHH 0x10267210 ?SlayEd_QueryDrawInfo@ICharacterSpawnLocation@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z // Recover the PC spawn-location sprite, direction and object-link editor overlays.
+void TPostSpawnSettings::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x102632d0
+{
+	dList.Add(new TInstRenderDataLink(pObject, m_pGoto, TRGB(0.0f, 0.7f, 0.7f), true, 1.0f, false));
+	dList.Add(new TInstRenderDataLink(pObject, m_pContainToRegion, TRGB(0.0f, 0.7f, 0.7f), true, 1.0f, false));
+	for (unsigned int i = 0; i < m_dRandomHints.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(pObject, m_dRandomHints[i], TRGB(1.0f, 1.0f, 0.0f), true, 1.0f, false));
+	for (unsigned int i = 0; i < m_dRandomContainRegions.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(pObject, m_dRandomContainRegions[i], TRGB(0.0f, 1.0f, 1.0f), true, 1.0f, false));
+}
+void TSpawnEngine::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject, int count, int index) // FUNCTION: SHH 0x102669e0
+{
+	for (unsigned int i = 0, max = m_dSpecificTriggerSenders.Length(); i < max; ++i)
+		dList.Add(new TInstRenderDataLink(pObject, m_dSpecificTriggerSenders[i], TRGB(0.7f, 0.7f, 0.0f), true, 1.0f, false));
+	for (unsigned int i = 0, max = m_dSpecificCharacterLocations.Length(); i < max; ++i)
+		dList.Add(new TInstRenderDataLink(pObject, m_dSpecificCharacterLocations[i], TRGB(0.0f, 0.0f, 0.7f), true, 1.0f, false));
+	for (unsigned int i = 0, max = m_dSpecificCharacters.Length(); i < max; ++i)
+		dList.Add(new TInstRenderDataLink(pObject, m_dSpecificCharacters[i], TRGB(0.7f, 0.0f, 0.0f), true, 1.0f, false));
+	m_triggerThrottle.SlayEd_QueryDrawInfo(dList, pObject);
+	m_postSpawnSettings.SlayEd_QueryDrawInfo(dList, pObject);
+}
+
+void ICharacterSpawnLocation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10267210
+{
+	dList.Add(new TInstRenderDataSprite("Spawner", 32.0f));
+	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_all));
+	dList.Add(new TInstRenderDataCylinder(TVector(0.0f, 0.0f, 0.0f), TVector(0.0f, 60.0f, 0.0f), 10.0f, 4, false));
+	dList.Add(new TInstRenderDataLink(this, m_manager, TRGB(0.5f, 0.5f, 0.7f), true, 1.0f, false));
+	m_data.SlayEd_QueryDrawInfo(dList, this);
+}
+
 // FUNCTION: SHH 0x1026cc20 ??1TLogEntry@TLogEngine@@QAE@XZ
 // FUNCTION: SHH 0x1026cff0 ??_EICharacterSpawnLocation@@UAEPAXI@Z
-// STUB: SHH 0x1026d030 ?GetTypeInfo@TInstRenderDataDirection@@UBE?AUTTypeInfoPrim@@XZ // The PC editor draw body that emits the direction render-data vtable is unfinished.
-// STUB: SHH 0x1026d060 ?IsTypeOf@TInstRenderDataDirection@@UBE_NUTTypeInfoPrim@@@Z // The PC editor draw body that emits the direction render-data vtable is unfinished.
-// STUB: SHH 0x1026d0e0 ?GetParentTypeInfo@TInstRenderDataDirection@@UBE?AUTTypeInfoPrim@@XZ // The PC editor draw body that emits the direction render-data vtable is unfinished.
-// STUB: SHH 0x1026d110 ?GetTypeName@TInstRenderDataDirection@@UAEPBDXZ // The PC editor draw body that emits the direction render-data vtable is unfinished.
-// STUB: SHH 0x1026d130 ??_GTInstRenderDataDirection@@UAEPAXI@Z // The PC editor draw body that emits the direction render-data vtable is unfinished.
+// FUNCTION: SHH 0x1026d030 ?GetTypeInfo@TInstRenderDataDirection@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1026d060 ?IsTypeOf@TInstRenderDataDirection@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x1026d0e0 ?GetParentTypeInfo@TInstRenderDataDirection@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1026d110 ?GetTypeName@TInstRenderDataDirection@@UAEPBDXZ
+// FUNCTION: SHH 0x1026d130 ??_GTInstRenderDataDirection@@UAEPAXI@Z
 // FUNCTION: SHH 0x1026d180 ?GetTypeInfo@TInstRenderDataSprite@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1026d1b0 ?IsTypeOf@TInstRenderDataSprite@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x1026d230 ?GetParentTypeInfo@TInstRenderDataSprite@@UBE?AUTTypeInfoPrim@@XZ

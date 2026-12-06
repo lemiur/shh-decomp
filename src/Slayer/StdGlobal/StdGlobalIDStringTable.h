@@ -2,7 +2,13 @@
 #define STDGLOBALIDSTRINGTABLE_H
 
 struct TIDString;
-namespace localization { struct TText; }
+struct TArchive;
+struct TFileName;
+namespace localization {
+	struct TText;
+	void* ResourceSerializeTextTable(TArchive& a, int archiveLength, const TFileName& fn, void*);
+	void ResourceFreeTextTable(void* p);
+}
 template <class T> struct TArray;
 
 struct TStringTable

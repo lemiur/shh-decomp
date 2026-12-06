@@ -17,11 +17,11 @@ struct TXMLPropertyTemplate {
 	void SetData(void* const dataPtr) const; // instanceproperties.cpp:20
 	void SetDefault(void* const dataPtr, void* const defaultPtr) const; // instanceproperties.cpp:28
 	bool IsDefaultProperty(const TProperty* prop, void* const dataPtr) const; // instanceproperties.cpp:36
-	TXMLPropertyFormatter& GetFormattter(); // instanceproperties.h:79
+	TXMLPropertyFormatter& GetFormattter() { return *m_formatter; } // instanceproperties.h:79
 	const TIDString& GetName() const; // instanceproperties.h:81
 	const TIDString& GetParentName() const { return m_inherits; } // instanceproperties.h:82
 	void SetParent(const InstanceTemplates::TXMLPropertyTemplate* parent) { m_parent = parent; } // instanceproperties.h:84
-	IInstance* GetInstance() const; // instanceproperties.h:85
+	IInstance* GetInstance() const { return m_instance; } // instanceproperties.h:85
 private:
 	IInstance* m_instance; /* +0x000 */
 	TIDString m_name; /* +0x004 */

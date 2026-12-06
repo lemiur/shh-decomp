@@ -31,6 +31,6 @@ void TNMFace::CalcBoundBox(unsigned char& areaidx) // STUB: SHH 0x10072050 // Th
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10072020 ??_H@YGXPAXIHP6EPAX0@Z@Z
 
-// STUB: SHH 0x100723c0 ?AddPoint@TBoundBox@@QAEXABUTVector@@@Z // The shared TBoundBox::AddPoint emits different component clamping code.
+// FUNCTION: SHH 0x100723c0 ?AddPoint@TBoundBox@@QAEXABUTVector@@@Z
 // FUNCTION: SHH 0x10072620 ?At@?$TArray@UTVector@@@@QAEAAUTVector@@H@Z
 // FUNCTION: SHH 0x10072730 ?At@?$TArray@UTNMEdge@@@@QAEAAUTNMEdge@@H@Z

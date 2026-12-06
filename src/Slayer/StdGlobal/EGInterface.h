@@ -175,4 +175,6 @@ inline TEInterface::~TEInterface() // FUNCTION: SHH 0x1118bf40
 {
 }
 
+extern TEInterface* _hackInterface;
+
 #endif

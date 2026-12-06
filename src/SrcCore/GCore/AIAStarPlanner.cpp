@@ -14,7 +14,7 @@
 #include "Slayer/standard/StdBitField.h"
 #include "StdMem_Track.h"
 #include "StdString.h"
-
+#include "GObjects/AI.h"
 
 
 
@@ -511,18 +511,18 @@ void TAIAStarMapPlanner::InitAStarMapPlanner(TAI* pAI) // FUNCTION: SHH 0x105e01
 
 
 
-int CompareActions(const EAIActionType* arg1, const EAIActionType* arg2) // STUB: SHH 0x105e0200
+int CompareActions(const EAIActionType* arg1, const EAIActionType* arg2) // FUNCTION: SHH 0x105e0200
 {
 	if (!arg1 || !arg2)
 		return 0;
 
 
 
+	EAIActionType eAction1 = *arg1;
+	EAIActionType eAction2 = *arg2;
 
-
-
-	TAIActionBase* pAction1 = TAIMgr::GetActionMgr()->GetAIAction(*arg1);
-	TAIActionBase* pAction2 = TAIMgr::GetActionMgr()->GetAIAction(*arg2);
+	TAIActionBase* pAction1 = TAIMgr::GetActionMgr()->GetAIAction(eAction1);
+	TAIActionBase* pAction2 = TAIMgr::GetActionMgr()->GetAIAction(eAction2);
 	if (!pAction1 || !pAction2)
 		return 0;
 
@@ -532,7 +532,7 @@ int CompareActions(const EAIActionType* arg1, const EAIActionType* arg2) // STUB
 	{
 		return 1;
 	}
-	else if (pAction1->GetActionPrecedence() < pAction2->GetActionPrecedence())
+	if (pAction1->GetActionPrecedence() < pAction2->GetActionPrecedence())
 	{
 		return -1;
 	}
@@ -550,7 +550,7 @@ int CompareActions(const EAIActionType* arg1, const EAIActionType* arg2) // STUB
 
 
 
-int TAIAStarMapPlanner::GetNumAStarNeighbors(TAI* pAI, TAIAStarNodePlanner* pAStarNode) // STUB: SHH 0x105e02c0
+int TAIAStarMapPlanner::GetNumAStarNeighbors(TAI* pAI, TAIAStarNodePlanner* pAStarNode) // FUNCTION: SHH 0x105e02c0
 {
 
 	if (!pAStarNode)
@@ -567,24 +567,24 @@ int TAIAStarMapPlanner::GetNumAStarNeighbors(TAI* pAI, TAIAStarNodePlanner* pASt
 	TAIAStarNodePlanner* pNode = pAStarNode;
 	TBitField<128>* pFlagsCur = pNode->m_worldStateCur.GetWSPropSetFlags();
 	TBitField<128>* pFlagsGoal = pNode->m_worldStateGoal.GetWSPropSetFlags();
+	EAIWorldStatePropKey eWSKey;
+	TAIWorldStateProperty* pPropCur;
+	TAIWorldStateProperty* pPropGoal;
+	EAIActionType eAction;
+	TAIActionBase* pAction;
 
-
-
-
-
-
-	for (int iProp = 0; iProp < TAITools::GetNumWorldStateProps(); ++iProp)
+	for (int iEffect = 0; iEffect < TAITools::GetNumWorldStateProps(); ++iEffect)
 	{
 
 
 
-		if (!pFlagsCur->IsSet(iProp) || !pFlagsGoal->IsSet(iProp))
+		if (!pFlagsCur->IsSet(iEffect) || !pFlagsGoal->IsSet(iEffect))
 			continue;
 
 
-		EAIWorldStatePropKey eKey = (EAIWorldStatePropKey)iProp;
-		TAIWorldStateProperty* pPropCur = pNode->m_worldStateCur.GetWSProp(eKey, TAITools::GetAIObjectID(m_pAI));
-		TAIWorldStateProperty* pPropGoal = pNode->m_worldStateGoal.GetWSProp(eKey, TAITools::GetAIObjectID(m_pAI));
+		eWSKey = (EAIWorldStatePropKey)iEffect;
+		pPropCur = pNode->m_worldStateCur.GetWSProp(eWSKey, m_pAI->GetHOBJECT());
+		pPropGoal = pNode->m_worldStateGoal.GetWSProp(eWSKey, m_pAI->GetHOBJECT());
 
 
 
@@ -593,9 +593,9 @@ int TAIAStarMapPlanner::GetNumAStarNeighbors(TAI* pAI, TAIAStarNodePlanner* pASt
 
 		if (pPropCur && pPropGoal && (pPropCur->m_nWSValue != pPropGoal->m_nWSValue || pPropCur->m_eWSType != pPropGoal->m_eWSType))
 		{
-			for (int iAction = 0; iAction < m_dEffectActions[eKey].Length(); ++iAction)
+			for (int iAction = 0; iAction < m_dEffectActions[eWSKey].Length(); ++iAction)
 			{
-				EAIActionType eAction = m_dEffectActions[eKey][iAction];
+				eAction = m_dEffectActions[eWSKey][iAction];
 
 				if (eAction == (EAIActionType)pAStarNode->m_AStarNodeID)
 					continue;
@@ -606,7 +606,7 @@ int TAIAStarMapPlanner::GetNumAStarNeighbors(TAI* pAI, TAIAStarNodePlanner* pASt
 
 
 
-				TAIActionBase* pAction = TAIMgr::GetActionMgr()->GetAIAction(eAction);
+				pAction = TAIMgr::GetActionMgr()->GetAIAction(eAction);
 
 
 
@@ -616,11 +616,13 @@ int TAIAStarMapPlanner::GetNumAStarNeighbors(TAI* pAI, TAIAStarNodePlanner* pASt
 				{
 
 
+
+
+
 					// original quirk: format string omits %s despite passing action name (R36)
 					AI_DEBUG_MSG(8, m_pAI, "Planner", TString("  Action not neighbor (aggr).", TAITools::ActionNameFromEnum(pAction->GetActionRecord()->eActionType)));
 					continue;
 				}
-
 
 
 
@@ -647,7 +649,6 @@ int TAIAStarMapPlanner::GetNumAStarNeighbors(TAI* pAI, TAIAStarNodePlanner* pASt
 
 
 
-
 	if (m_nNeighborActions > 1)
 	{
 		m_dNeighborActions.Sort(CompareActions);
@@ -664,17 +665,16 @@ int TAIAStarMapPlanner::GetNumAStarNeighbors(TAI* pAI, TAIAStarNodePlanner* pASt
 		neighborList.Set("%s Neighbors:", TAITools::ActionNameFromEnum(eNodeAction));
 		for (int iNeighbor = 0; iNeighbor < m_nNeighborActions; ++iNeighbor)
 		{
-			EAIActionType eNeighbor = m_dNeighborActions[iNeighbor];
-			neighborList += TString("%s,", TAITools::ActionNameFromEnum(eNeighbor));
+			EAIActionType eNeighborAction = m_dNeighborActions[iNeighbor];
+			neighborList += TString("%s,", TAITools::ActionNameFromEnum(eNeighborAction));
 		}
 		AI_DEBUG_MSG(8, m_pAI, "Planner", TString(neighborList));
-
 
 
 		// original debug breakpoint quirk (R36)
 		if (eNodeAction == ACTIONTYPE_AttackFromCover)
 		{
-			int breakHere = 1;
+			int i = 1;
 		}
 	}
 	return m_nNeighborActions;

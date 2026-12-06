@@ -12,6 +12,9 @@ struct TColor;
 struct TRndStateValue;
 union _StateVal;
 enum TRndSamplerState;
+struct TRndVertexBufferResource;
+struct _D3DVIEWPORT9;
+struct tagRECT;
 
 // Static shader interface used by materials.
 struct TRndDriver
@@ -20,7 +23,9 @@ private:
 	static TRndMode m_currentRenderMode;
 	static void ResetPlatform();
 	static void InitPlatform(); static void EnqueueGammaRampChange(const struct TRndGammaRamp& ramp);
-	static void EndScene();
+	static void EndScene(); static void SetFrameBuffer(const struct TRndFrameBuffer& newFrameBuffer);
+	static void SetViewport(const int x, const int y, const int width, const int height, const float minz, const float maxz);
+	static void SetScissor(const int x, const int y, const int width, const int height);
 	static bool m_bRenderingScene;
 	friend struct TRndCameraState;
 	static TRndStateValue m_states[];
@@ -70,6 +75,7 @@ public:
 	static TRndMode GetRenderMode() { return m_currentRenderMode; } static void SetRenderMode(TRndMode mode) { m_currentRenderMode = mode; } static TRndTexture* GetRenderTarget(unsigned int rtIdx);
 	static void SetVertexShader(TRndVShader* pShader);
 	static void SetPixelShader(TRndPShader* pShader);
+	static void SetStreamSource(const unsigned char streamNum, TRndVertexBufferResource* pVB, unsigned int offset, unsigned short stride);
 	static void DisableTexture(unsigned int stage);
 	static void SetTexture(unsigned int stage, TRndTexture* pTexture); static void SetVertexTexture(unsigned int stage, TRndTexture* pTexture); static void SetDepthTexture(unsigned int samplerStage, TRndTexture* pTexture, bool bPS3UseRawTexture);
 	static void SetSamplerState(unsigned int stage, TRndSamplerState state, int value);
@@ -98,7 +104,7 @@ enum eRndCubeFaceID
 
 struct TRndFrameBuffer
 {
-	friend struct TRndPlatformDriver; friend struct TRndDriver;
+	friend struct TRndPlatformDriver; friend struct TRndDriver; friend struct TRndCameraState;
 	union TRenderTarget
 	{
 		struct
@@ -263,7 +269,7 @@ public:
 
 
 
-inline TRndFrameBuffer::TRndFrameBuffer(TRndTexture* pTexture, const bool bUseBoundDepth) // STUB: SHH 0x11076410 // Execute needs Standard TSList before it can instantiate this inline helper.
+inline TRndFrameBuffer::TRndFrameBuffer(TRndTexture* pTexture, const bool bUseBoundDepth) // FUNCTION: SHH 0x11076410
 {
 	Clear();
 	SetRenderTarget(0, pTexture, 0, RND_CUBEFACE_FIRST, bUseBoundDepth);
@@ -328,7 +334,7 @@ struct TRndGammaRamp;
 
 struct TRndPlatformDriver
 {
-	friend struct TRndDriver;
+	friend struct TRndDriver; friend struct TRndCameraState;
 	friend struct TRndDeviceManager;
 protected:
 	static IDirect3DVertexDeclaration9* m_pVtxDecl;
@@ -349,6 +355,8 @@ protected:
 	static bool m_gammaRampChanged;
 	static TRndSampler m_samplers[20];
 	static TRndXBoxCopyStates m_copyStates;
+	static _D3DVIEWPORT9 m_currentViewport;
+	static tagRECT m_currentScissor;
 	static void CheckRenderTargetsAgainstTextures();
 };
 

@@ -180,17 +180,17 @@ TSurfaceEdgePropertyManager* TSurfaceEdgePropertyManager::GetInstance() // FUNCT
 	return m_instance;
 }
 
-void PreCacheXML(const char* szFilename) // STUB: SHH 0x108b7ed0 // The shared TStaticParams layout places enableBinaryXML at a different offset than retail.
+void PreCacheXML(const char* szFilename) // FUNCTION: SHH 0x108b7ed0
 {
 	if (IStandard->base.pIF->pStaticParams &&
 		IStandard->base.pIF->pStaticParams->enableBinaryXML &&
-		IStandard->base.pIF->Res()->QueryResourceExists(TFileName(szFilename, LOWERCASE), RESOURCETYPE_BINARY_XML))
+		IStandard->base.pIF->pRes->QueryResourceExists(szFilename, RESOURCETYPE_BINARY_XML))
 	{
-		IStandard->base.pIF->Res()->PreCache(TFileName(szFilename, LOWERCASE), RESOURCETYPE_BINARY_XML, 0);
+		IStandard->base.pIF->pRes->PreCache(szFilename, RESOURCETYPE_BINARY_XML, 0);
 	}
-	else if (IStandard->base.pIF->Res()->QueryResourceExists(TFileName(szFilename, LOWERCASE), RESOURCETYPE_XML))
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(szFilename, RESOURCETYPE_XML))
 	{
-		IStandard->base.pIF->Res()->PreCache(TFileName(szFilename, LOWERCASE), RESOURCETYPE_XML, 0);
+		IStandard->base.pIF->pRes->PreCache(szFilename, RESOURCETYPE_XML, 0);
 	}
 }
 void TSurfaceEdgePropertyManager::PreCache() // FUNCTION: SHH 0x108b8070
@@ -199,17 +199,17 @@ void TSurfaceEdgePropertyManager::PreCache() // FUNCTION: SHH 0x108b8070
 	PreCacheXML("gameinfo\\NavProps");
 }
 
-void SerializeXML(const char* szFilename, const char* szNodeName, TSurfaceEdgePropertyManager::TPropertyGroupList& groupList) // STUB: SHH 0x108b8090 // The shared TStaticParams layout and XML data loader template are incomplete.
+void SerializeXML(const char* szFilename, const char* szNodeName, TSurfaceEdgePropertyManager::TPropertyGroupList& groupList) // FUNCTION: SHH 0x108b8090
 {
 	TFileName file(szFilename, LOWERCASE);
 	file.SetExt("xmb");
-	TFileName filePath;
+	TFileName path;
 	if ((IStandard->base.pIF->pStaticParams &&
 		IStandard->base.pIF->pStaticParams->enableBinaryXML &&
-		IStandard->base.pIF->Res()->QueryPath(file.GetFile(REMOVE_EXT), RESOURCETYPE_BINARY_XML, filePath)) ||
-		IStandard->base.pIF->Res()->QueryPath(file.GetFile(REMOVE_EXT), RESOURCETYPE_XML, filePath))
+		IStandard->base.pIF->pRes->QueryPath(file.GetFile(REMOVE_EXT), RESOURCETYPE_BINARY_XML, path)) ||
+		IStandard->base.pIF->pRes->QueryPath(file.GetFile(REMOVE_EXT), RESOURCETYPE_XML, path))
 	{
-		TXMLDataLoader::XML_Deserialize(szNodeName, groupList, filePath, true);
+		TXMLDataLoader::XML_Deserialize(szNodeName, groupList, path, true);
 	}
 }
 bool TSurfaceEdgePropertyManager::Init() // FUNCTION: SHH 0x108b81b0 // Verify the fallback loops and array calls against retail.

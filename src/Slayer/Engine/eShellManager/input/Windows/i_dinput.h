@@ -7,6 +7,7 @@
 
 struct TIF_Input_Implement : public TIF_Input
 {
+	friend void L_RemapControllers(TIF_Input_Implement* lpInput);
 protected:
 	TXNAControllerManager m_XNAControllerManager;
 	unsigned short m_nControllers;
@@ -34,6 +35,7 @@ protected:
 	GUID m_guidInstance;
 
 	friend struct TIF_Input_Implement;
+	friend void L_RemapControllers(TIF_Input_Implement* lpInput);
 
 public:
 	TInputDevice_DI(INPUT_DEVICE device, unsigned char bDevID, TIF_Input_Implement* lpInput, IDirectInputDevice8A* lpdid);

@@ -18,9 +18,9 @@ enum ERefTypeInst { ertiInstance = 1, ertiTotal = 2 };
 #include "TCinematics.h"
 #include "TCinematic.h"
 #include "../TGCoreInterface.h"
-
-
-
+#include "AnimPreview.h"
+#include <stdio.h>
+static inline bool StrEquals(const char* a, const char* b) { return StrCmp(a, b) == 0; }
 
 
 
@@ -1311,110 +1311,110 @@ TString TCine_AnimationTrigger::GetValue() // FUNCTION: SHH 0x10779a20
 
 	return strValue;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TCine_AnimationTrigger::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x10779ad0
+{
+	bool bReturn = false;
+
+	IEntity* pEntity = rtti_cast<IEntity>(pOwner);
+	if (pEntity)
+	{
+		if (IStandard->base.pIF->pStaticParams)
+		{
+			TAnimPreview* pAnimPreview = pEntity->GetAnimPreview();
+			if (pAnimPreview)
+			{
+				pAnimPreview->m_nAnimPreviewFrame = 0;
+				pAnimPreview->m_fAnimPreviewElapsed = 0.0f;
+			}
+
+			ICharacter* pChar = rtti_cast<ICharacter>(pEntity);
+			if (!pChar)
+			{
+				ICinematicsPlayer* pCinePlayer = rtti_cast<ICinematicsPlayer>(pEntity);
+				if (pCinePlayer)
+				{
+					pChar = rtti_cast<ICharacter>(TGO::GetPlayer());
+				}
+			}
+
+			if (pChar)
+			{
+				TString str(m_strAnimationName);
+				int idx = str.InStr(" ");
+				if (idx != -1)
+					str.SetLength(idx);
+
+				if (!pChar->TriggerToSequence(0, *str, m_fTweenSecs, m_nSkipFrames, false, m_fScriptSpeedScale, false))
+					TGO::UIMessage(TString("Character of type '%s', id %d attempted to trigger to sequence '%s', but was unsuccessful", pChar->GetScriptName(), pChar->id, *str), true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+
+				pChar->m_bCinematicApplySpeedScale = !m_bDisableAutomaticPlaybackSpeedAdjustment;
+			}
+			else
+			{
+				Warning(WARNING_LevelDesign, TString("TCine_AnimationTrigger::DoEvent : Animation Sequence '%s' not found in character '%s'", *m_strAnimationName, pChar->m_instanceName.ToCharPtr()));
+			}
+		}
+		else
+		{
+			if (UpdatePreview(pEntity, fBeginTime, fEndTime))
+				bReturn = true;
+		}
+	}
+	return bReturn;
+}
+
+bool TCine_AnimationTrigger::UpdatePreview(IEntity* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x10779e10
+{
+	bool bReturn = false;
+	if (TGO::RunningEditor())
+	{
+		TAnimPreview* pAnimPreview = pOwner->GetAnimPreview();
+		if (pAnimPreview)
+		{
+			TAnimPreviewData& aAnimPreviewData = pOwner->m_pCinematics->GetAnimPreviewData();
+			if (fEndTime >= GetBeginTime() || fEndTime <= GetEndTime())
+			{
+				if (aAnimPreviewData.m_strAnimPreview != m_strAnimationName)
+				{
+					float scale = 1.0f;
+					int idx = m_strAnimationName.InStr("[");
+					if (idx == -1)
+					{
+						for (int i = 0; i < pAnimPreview->m_dAnimPreviewList.Length(); i++)
+						{
+							const char* pCompare = *pAnimPreview->m_dAnimPreviewList[i];
+							if (StrNICmp(pCompare, *m_strAnimationName, m_strAnimationName.Length()) == 0 && pCompare[m_strAnimationName.Length()] == ' ')
+							{
+								m_strAnimationName.Set("%s", pCompare);
+								break;
+							}
+						}
+						idx = m_strAnimationName.InStr("[");
+					}
+					if (idx != -1)
+					{
+						TString temp(&(*m_strAnimationName)[idx + 1]);
+						idx = temp.InStr("]");
+						if (idx != -1)
+							temp.SetLength(idx);
+						scale = temp.ToFloat();
+					}
+					aAnimPreviewData.m_strAnimPreview = m_strAnimationName;
+					aAnimPreviewData.m_fAnimScaleSpeed = m_fScriptSpeedScale * scale;
+					aAnimPreviewData.m_nAnimPreviewMode = 0;
+				}
+				aAnimPreviewData.m_nAnimPreviewFrame = TTickTime::TimeToTicks(fEndTime - GetBeginTime()) + m_nSkipFrames;
+			}
+			else
+			{
+				aAnimPreviewData.m_strAnimPreview.Empty();
+				aAnimPreviewData.m_nAnimPreviewMode = 0;
+			}
+			bReturn = true;
+		}
+	}
+	return bReturn;
+}
 
 
 
@@ -1435,48 +1435,48 @@ bool TCine_AnimationTrigger::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: 
 	return pTrigger ? StrICmp(*pTrigger->m_strAnimationName, *m_strAnimationName) == 0 && pTrigger->m_fTweenSecs == m_fTweenSecs && pTrigger->m_nSkipFrames == m_nSkipFrames && pTrigger->m_fScriptSpeedScale == m_fScriptSpeedScale : false;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float TCine_AnimationTrigger::GetAnimationTime() const // FUNCTION: SHH 0x1077a210
+{
+	float length = 3.0f;
+	if (TGO::RunningEditor())
+	{
+		char buffer[256];
+		char lock[256];
+		int nBuffer = 0;
+		bool bInParen = false;
+		for (int i = 0; i < m_strAnimationName.Length(); i++)
+		{
+			if ((*m_strAnimationName)[i] == '(')
+				bInParen = true;
+			else if ((*m_strAnimationName)[i] == ')')
+				break;
+			else if (bInParen)
+			{
+				buffer[nBuffer] = (*m_strAnimationName)[i];
+				nBuffer++;
+			}
+		}
+		buffer[nBuffer] = '\0';
+		sprintf(lock, "AnimationNew\\%s", buffer);
+		Abort("REsource manager: NYI");
+		if (length == 0.0f)
+		{
+			sprintf(lock, "Animation\\%s", buffer);
+			Abort(TString("REsource manager: NYI"));
+		}
+	}
+	float scriptScale = 1.0f;
+	int idx = m_strAnimationName.InStr("[");
+	if (idx != -1)
+	{
+		TString temp(&(*m_strAnimationName)[idx + 1]);
+		idx = temp.InStr("]");
+		if (idx != -1)
+			temp.SetLength(idx);
+		scriptScale = temp.ToFloat();
+	}
+	return length / (m_fScriptSpeedScale * scriptScale);
+}
 
 
 
@@ -1703,23 +1703,22 @@ TString TCine_FacialTriggerExt::GetValue() // FUNCTION: SHH 0x1077b1a0
 
 bool TCine_FacialTriggerExt::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x1077b250
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	struct TInline
+	{
+		static int FindItem(TArray<const char*>& list, const char* item) // FUNCTION: SHH 0x1077b2b0
+		{
+			int idx = -1;
+			for (int i = 0, n = list.Length(); i < n; i++)
+			{
+				if (StrEquals(list[i], item))
+				{
+					idx = i;
+					break;
+				}
+			}
+			return idx;
+		}
+	};
 
 
 	if (IStandard->base.pIF->pStaticParams)

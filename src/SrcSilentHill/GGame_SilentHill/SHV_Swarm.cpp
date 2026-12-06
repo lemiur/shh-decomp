@@ -37,19 +37,19 @@ TSwarmAttachmentManager::~TSwarmAttachmentManager() // FUNCTION: SHH 0x10ce90a0
 	}
 }
 
-void TSwarmAttachmentManager::RegisterAttachment(const char* pBoneName, float priLowerIsHigherPri, short attachSeq, const char* detachSeq) // STUB: SHH 0x10ce9140 // Priority getter and record temporary await byte verification.
+void TSwarmAttachmentManager::RegisterAttachment(const char* pBoneName, float priLowerIsHigherPri, short attachSeq, const char* detachSeq) // STUB: SHH 0x10ce9140
 {
 	if (sm_bonesSetup)
 		return;
 
-	int i;
-	for (i = 0; i < sm_bones.Length(); ++i)
+	int insertionNdx;
+	for (insertionNdx = 0; insertionNdx < sm_bones.Length(); ++insertionNdx)
 	{
-		if (sm_bones[i].GetPriority() > priLowerIsHigherPri)
+		if (sm_bones[insertionNdx].GetPriority() > priLowerIsHigherPri)
 			break;
 	}
 
-	sm_bones.InsertAtIndex(i, TSwarmBone(TIDString(pBoneName), priLowerIsHigherPri, attachSeq, detachSeq));
+	sm_bones.InsertAtIndex(insertionNdx, TSwarmBone(TIDString(pBoneName), priLowerIsHigherPri, attachSeq, detachSeq));
 }
 
 void TSwarmAttachmentManager::AllAttachmentsRegistered() // FUNCTION: SHH 0x10ce9260
@@ -67,7 +67,7 @@ bool TSwarmAttachmentManager::AreAttachmentPointsAvailable() const // FUNCTION: 
 	return false;
 }
 #include "../../SrcCore/GHavokPhysics/HavokCharacterPhysics.h"
-
+#include "../../SrcCore/GCore/AITools.h"
 
 bool TSwarmAttachmentManager::IsAnyAttachmentPointOccupied() const // FUNCTION: SHH 0x10ce9300
 {
@@ -188,60 +188,62 @@ bool TSwarmAttachmentManager::IsAnyAttachmentPointClaimed() const // FUNCTION: S
 
 
 
-int TSwarmAttachmentManager::GetNextAttachment(bool available, int startingSwarmAttachPtID) const // STUB: SHH 0x10ce9520 // The two priority searches and their local placement await byte verification.
+int TSwarmAttachmentManager::GetNextAttachment(bool available, int startingSwarmAttachPtID) const // STUB: SHH 0x10ce9520
 {
-	int nBones = sm_bones.Length();
-	int attachPtID = startingSwarmAttachPtID;
-	if (attachPtID >= sm_bones.Length() || attachPtID == -1)
-		attachPtID = 0;
+	int maxIters = sm_bones.Length();
+	int SwarmAttachPtID = startingSwarmAttachPtID;
+	if (SwarmAttachPtID >= sm_bones.Length() || SwarmAttachPtID == -1)
+		SwarmAttachPtID = 0;
 
-	for (int i = 0; i < nBones; ++i)
+	for (int numIters = 0; numIters < maxIters; ++numIters)
 	{
 		if (available)
 		{
-			if (available == sm_bones[attachPtID].IsClaimed())
+			if (available == sm_bones[SwarmAttachPtID].IsClaimed())
 			{
-				++attachPtID;
-				if (attachPtID >= sm_bones.Length())
-					attachPtID = 0;
-				continue;
+				++SwarmAttachPtID;
+				if (SwarmAttachPtID >= sm_bones.Length())
+					SwarmAttachPtID = 0;
 			}
-
-			const int MAX_CANDIDATES = 16;
-			int canAttPtID[MAX_CANDIDATES];
-			int nCandidates = 0;
-			float priority = sm_bones[attachPtID].GetPriority();
-			canAttPtID[nCandidates++] = attachPtID++;
-			while (attachPtID < sm_bones.Length() && available == sm_bones[attachPtID].IsClaimed()
-				&& nCandidates < MAX_CANDIDATES && sm_bones[attachPtID].GetPriority() <= priority)
+			else
 			{
-				canAttPtID[nCandidates++] = attachPtID++;
+				const int MAX_CANDIDATES = 16;
+				int canAttPtID[MAX_CANDIDATES];
+				int curCan = 0;
+				float minPriority = sm_bones[SwarmAttachPtID].GetPriority();
+				canAttPtID[curCan++] = SwarmAttachPtID++;
+				while (SwarmAttachPtID < sm_bones.Length() && available == sm_bones[SwarmAttachPtID].IsClaimed()
+					&& curCan < MAX_CANDIDATES && sm_bones[SwarmAttachPtID].GetPriority() <= minPriority)
+				{
+					canAttPtID[curCan++] = SwarmAttachPtID++;
+				}
+				int theNdx = (int)(curCan == 1 ? 0.0f : TGO::RandInRange(0.0f, (float)(curCan - 1)));
+				return canAttPtID[theNdx];
 			}
-			int randomIndex = (int)(nCandidates == 1 ? 0.0f : TGO::RandInRange(0.0f, (float)(nCandidates - 1)));
-			return canAttPtID[randomIndex];
 		}
 		else
 		{
-			if (available == sm_bones[attachPtID].IsOccupied())
+			if (available == sm_bones[SwarmAttachPtID].IsOccupied())
 			{
-				++attachPtID;
-				if (attachPtID >= sm_bones.Length())
-					attachPtID = 0;
-				continue;
+				++SwarmAttachPtID;
+				if (SwarmAttachPtID >= sm_bones.Length())
+					SwarmAttachPtID = 0;
 			}
-
-			const int MAX_CANDIDATES = 16;
-			int canAttPtID[MAX_CANDIDATES];
-			int nCandidates = 0;
-			float priority = sm_bones[attachPtID].GetPriority();
-			canAttPtID[nCandidates++] = attachPtID++;
-			while (attachPtID < sm_bones.Length() && available == sm_bones[attachPtID].IsOccupied()
-				&& nCandidates < MAX_CANDIDATES && sm_bones[attachPtID].GetPriority() <= priority)
+			else
 			{
-				canAttPtID[nCandidates++] = attachPtID++;
+				const int MAX_CANDIDATES = 16;
+				int canAttPtID[MAX_CANDIDATES];
+				int curCan = 0;
+				float minPriority = sm_bones[SwarmAttachPtID].GetPriority();
+				canAttPtID[curCan++] = SwarmAttachPtID++;
+				while (SwarmAttachPtID < sm_bones.Length() && available == sm_bones[SwarmAttachPtID].IsOccupied()
+					&& curCan < MAX_CANDIDATES && sm_bones[SwarmAttachPtID].GetPriority() <= minPriority)
+				{
+					canAttPtID[curCan++] = SwarmAttachPtID++;
+				}
+				int theNdx = (int)(curCan == 1 ? 0.0f : TGO::RandInRange(0.0f, (float)(curCan - 1)));
+				return canAttPtID[theNdx];
 			}
-			int randomIndex = (int)(nCandidates == 1 ? 0.0f : TGO::RandInRange(0.0f, (float)(nCandidates - 1)));
-			return canAttPtID[randomIndex];
 		}
 	}
 	return startingSwarmAttachPtID;
@@ -257,46 +259,44 @@ int TSwarmAttachmentManager::GetNextAttachment(bool available, int startingSwarm
 
 
 
+bool TSwarmAttachmentManager::Attach() // FUNCTION: SHH 0x10ce98f0
+{
+	int bone = m_flyingToBone;
+	if (bone < 0 || bone >= sm_bones.Length())
+		return false;
+	TSwarmBone& theBone = sm_bones[bone];
+
+
+	ASSERT(theBone.IsClaimed() && theBone.GetClaimed() == m_ownerID);
+	if (theBone.IsClaimed() && theBone.GetClaimed() == m_ownerID)
+	{
+		if (theBone.IsOccupied() && theBone.GetOccupant() != m_ownerID)
+		{
+			Log(TString("TSwarmAttachmentManager::Attach(): swarm attempted to attach to the wrong bone.  Occupied: %c OccupantID: %d OwnerID: %d", theBone.IsOccupied() ? 'Y' : 'N', theBone.GetOccupant(), m_ownerID));
+			return false;
+		}
 
 
 
 
 
+		ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
+		ASSERT(pMe);
+		if (!pMe)
+			return false;
 
+		TCommit_FlyToTarget* pPhys = rtti_cast<TCommit_FlyToTarget>(pMe->m_pPhysicsControl);
 
+		ASSERT(pPhys);
+		if (!pPhys)
+			return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pPhys->Attach();
+		theBone.SetOccupant(m_ownerID);
+		return true;
+	}
+	return false;
+}
 
 
 
@@ -518,29 +518,29 @@ float TSwarmAttachmentManager::HowMuchFlightIsComplete() const // FUNCTION: SHH 
 }
 
 
+bool TSwarmAttachmentManager::CanSeeAttachmentPoint(int bone) // FUNCTION: SHH 0x10cea760
+{
+	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
+	ASSERT(pMe);
+	if (!pMe)
+		return false;
 
 
+	ASSERTMSG(bone >= 0 && bone < sm_bones.Length(), "invalid bone id in TSwarmAttachmentManager::CanSeeAttachmentPoint");
+	if (bone < 0 || bone >= sm_bones.Length())
+		return false;
+	TSwarmBone& theBone = sm_bones[bone];
 
+	ICharacter* pTargetAlex = rtti_cast<ICharacter>(TGO::GetPlayer());
+	ASSERT(pTargetAlex);
+	if (!pTargetAlex)
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TMatrix4 boneMtx;
+	pTargetAlex->GetBoneWorldMatrixByName(theBone.GetBoneName(), boneMtx);
+	TVector eyePos = TGO::GetEyeLocation(pMe);
+	return TAITools::TargetVisibleFrom(pMe->GetAI(), &eyePos, &boneMtx.rl, 0, 0);
+}
 
 
 
@@ -575,21 +575,21 @@ void TSwarmAttachmentManager::SetFlightSpeed(float speed0to1) // FUNCTION: SHH 0
 	pPhys->SetFlightSpeed(speed0to1);
 }
 
+float TSwarmAttachmentManager::GetDistanceSqFromPlayer() const // FUNCTION: SHH 0x10ceaba0
+{	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
+	ASSERT(pMe);
+	if (!pMe)
+		return -1.0f;
 
 
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	ASSERT(pPlayer);
+	if (!pPlayer)
+		return -1.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
+	TVector dist = pPlayer->Mtx_GetPosition() - pMe->Mtx_GetPosition();
+	return dist.LengthSquared();
+}
 
 
 short TSwarmAttachmentManager::GetAttachSequence(int attachID) const // FUNCTION: SHH 0x10ceac90
@@ -672,6 +672,14 @@ TCommit_FlyToTarget::~TCommit_FlyToTarget() // FUNCTION: SHH 0x10ceb760
 		pCharacter->m_worldCollisionRep->Enable();
 	pCharacter->SetVelocityZero();
 	pCharacter->Phys_SetStickToGround(false);
+}
+
+void TCommit_FlyToTarget::ApplyAnimationDelta(TVector& translation, float& rotationAngle, float t) // FUNCTION: SHH 0x10cec610
+{
+	if (!m_isAttached && m_useSpeed)
+	{
+		translation = m_MoveToMtx.rl - pCharacter->Mtx_GetPosition();
+	}
 }
 
 void TCommit_FlyToTarget::SetTangentOffset(bool startTangent, const TVector& value, float blendTime) // FUNCTION: SHH 0x10cec680

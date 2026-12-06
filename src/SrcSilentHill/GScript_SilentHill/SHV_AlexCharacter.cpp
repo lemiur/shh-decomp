@@ -2212,3 +2212,5 @@ template void TArray<TScrWatch>::MoveToNewBuffer();
 template void TArray<TScrWatch>::SetAllocLength(int);
 template TScrWatch* TArray<TScrWatch>::Allocate(int);
 template void TArray<TScrWatch>::Erase(TScrWatch*, TScrWatch*);
+// FUNCTION: SHH 0x108cdb50 ?ExecuteNavigation@?$TScriptState_precision@Uchar_script_Alex@@@@UAEXM@Z
+template void TScriptState_precision<char_script_Alex>::ExecuteNavigation(float);

@@ -151,12 +151,13 @@ void TRndTextureProcedure_DynamicWater::SetSimulationSubframeCount(int subframes
 }
 
 
-static void ClearSurface(TRndTexture* pDest) // STUB: SHH 0x11079de0 static ClearSurface // Recover both framebuffer lifetimes and render target restoration.
+static void ClearSurface(TRndTexture* pDest) // FUNCTION: SHH 0x11079de0 static ClearSurface
 {
 	TRndCameraState::PushCurrent(0);
 	TRndCameraState::BeginContext(0, false);
 	pDest->SetDiscardFlag();
-	TRndCameraState::SetRenderTarget(TRndFrameBuffer(pDest, true), true);
+	TRndFrameBuffer fb(pDest, true);
+	TRndCameraState::SetRenderTarget(fb, true);
 	TRndCameraState::SetViewport(TRectangle(0.0f, 0.0f, pDest->Width(), pDest->Height()), false, 0.0f, 1.0f);
 	enum { ClearAllColorTargets = 0xF };
 	TRndDriver::ClearFrameBuffer(ClearAllColorTargets, TColor(0, 0, 0, 0), 0.0f, 0);
@@ -164,7 +165,6 @@ static void ClearSurface(TRndTexture* pDest) // STUB: SHH 0x11079de0 static Clea
 	TRndCameraState::SetRenderTarget(TRndFrameBuffer(0, true), true);
 	TRndCameraState::PopCurrent();
 }
-
 
 
 
@@ -459,10 +459,14 @@ TRndTexture* TRndTextureProcedure_DynamicWater::GetPreviousSimulationTexture() /
 
 
 
-void TRndTextureProcedure_DynamicWater::PeturbWater(TRndTextureProcedure_DynamicWater::Splat& newSplat) // STUB: SHH 0x1107a920 // Recover the splat queue's original assertion and temporary layout.
+void TRndTextureProcedure_DynamicWater::PeturbWater(TRndTextureProcedure_DynamicWater::Splat& newSplat) // FUNCTION: SHH 0x1107a920
 {
 	if (m_TimeStep <= 0.0)
 		return;
+
+
+
+
 
 
 
@@ -475,7 +479,9 @@ void TRndTextureProcedure_DynamicWater::PeturbWater(TRndTextureProcedure_Dynamic
 	if (m_NumSplats >= RND_TEXTUREPROCEDURE_DYNAMICWATER_MAXSPLATS)
 		return;
 
-	m_Splats[m_NumSplats++] = newSplat;
+	Splat& splat = m_Splats[m_NumSplats];
+	splat = newSplat;
+	++m_NumSplats;
 }
 
 
@@ -633,6 +639,6 @@ int TRndTextureProcedure_DynamicWater::GetNumSplats() // FUNCTION: SHH 0x1107b10
 // FUNCTION: SHH 0x1107b720 ?XML_GetInstName@TRndTextureProcedure_DynamicWater@@UBEPBDXZ
 // FUNCTION: SHH 0x1107b740 ?GetOutputTextureSlotCount@TRndTextureProcedure_DynamicWater@@MAEIXZ
 // FUNCTION: SHH 0x1107b760 ?ExecuteVisible@TRndTextureProcedure_DynamicWater@@UAEXPAUTRndRenderable@@@Z
-// STUB: SHH 0x1107b7b0 ?ClearFrameBuffer@TRndDriver@@SAXIUTColor@@MI@Z // Recover the DX9 per-target clear and render-target flag handling.
-// STUB: SHH 0x1107ba40 ?BeginGPUSample@TRndProfile@@SAXPBD@Z // Recover the GPU profiler's DX9 counter and begin marker handling.
-// STUB: SHH 0x1107bb80 ?EndGPUSample@TRndProfile@@SAXXZ // Recover the GPU profiler's DX9 counter and end marker handling.
+// FUNCTION: SHH 0x1107b7b0 ?ClearFrameBuffer@TRndDriver@@SAXIUTColor@@MI@Z
+// FUNCTION: SHH 0x1107ba40 ?BeginGPUSample@TRndProfile@@SAXPBD@Z
+// FUNCTION: SHH 0x1107bb80 ?EndGPUSample@TRndProfile@@SAXXZ

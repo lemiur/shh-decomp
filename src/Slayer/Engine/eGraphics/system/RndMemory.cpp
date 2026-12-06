@@ -141,14 +141,14 @@ inline void TRndMemoryData::OnMapUnload() // FUNCTION: SHH 0x11152c60
 
 
 
-inline unsigned int TRndMemoryData::_Alloc(unsigned int size, eRndStackAlignment alignment, unsigned int pushHdrSize, unsigned int pushHdrMask) // STUB: SHH 0x11152f50 // Instructions match; the five function-scope locals sit in a different slot order (no name set found yet).
+inline unsigned int TRndMemoryData::_Alloc(unsigned int size, eRndStackAlignment alignment, unsigned int pushHdrSize, unsigned int pushHdrMask) // FUNCTION: SHH 0x11152f50
 {
-	unsigned int currAddr = m_pCurrentBank->m_currDataAddress;
-	unsigned int alignedAddr = (currAddr + alignment) & ~alignment;
-	unsigned int allocSize = alignedAddr - currAddr + size;
-	unsigned int pushAddr = (currAddr + allocSize + pushHdrMask) & ~pushHdrMask;
-	allocSize = pushAddr - currAddr + pushHdrSize;
-	unsigned int bankUsed = currAddr + allocSize - m_pCurrentBank->m_dataAddress;
+	unsigned int curAddr = m_pCurrentBank->m_currDataAddress;
+	unsigned int alignedAddr = (curAddr + alignment) & ~alignment;
+	unsigned int allocSize = alignedAddr - curAddr + size;
+	unsigned int hdrAddr = (curAddr + allocSize + pushHdrMask) & ~pushHdrMask;
+	allocSize = hdrAddr - curAddr + pushHdrSize;
+	unsigned int usedBytes = curAddr + allocSize - m_pCurrentBank->m_dataAddress;
 
 
 
@@ -156,9 +156,9 @@ inline unsigned int TRndMemoryData::_Alloc(unsigned int size, eRndStackAlignment
 	ASSERTMSG(allocSize < m_pCurrentBank->m_bankSize, "Mem size too big!");
 
 
-	if (bankUsed < m_pCurrentBank->m_bankSize)
+	if (usedBytes < m_pCurrentBank->m_bankSize)
 	{
-		unsigned int nextAddr = currAddr + allocSize;
+		unsigned int nextAddr = curAddr + allocSize;
 		unsigned int* pPushSize = reinterpret_cast<unsigned int*>(nextAddr) - pushHdrSize / sizeof(unsigned int);
 		unsigned int* pPushMagic = reinterpret_cast<unsigned int*>(nextAddr) - pushHdrSize / (2 * sizeof(unsigned int));
 		*pPushMagic = 0xBADF000D;

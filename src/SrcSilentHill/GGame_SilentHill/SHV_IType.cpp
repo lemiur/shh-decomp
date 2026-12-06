@@ -1,5 +1,5 @@
 #include "SHV_IType.h"
-#include "../../SrcCore/GCore/GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "../../SrcCore/GCore/GObjects/TWeaponManager.h"
 #include "../../SrcCore/GCore/GObjects/CharacterInventory.h"
 #include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
@@ -824,36 +824,36 @@ void INeedler::Prop_Serialize() // FUNCTION: SHH 0x10cda8a0
 
 
 
-bool INurse::Init() // STUB: SHH 0x10cda8f0
+bool INurse::Init() // FUNCTION: SHH 0x10cda8f0
 {
 	if (!ICharacterSilentHill::Init())
 		return false;
 
 	TCharacterInventory* pInventory = Inventory();
+
+
 	ASSERT(pInventory);
-
-
 	if (!pInventory->FindByName("nurseknife"))
 		LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("nurseknife"), 0, false, true);
 
 
 
+	{
+	void* SkelInst = m_pMesh->GetSkelInst();
 
-	void* pSkel = m_pMesh->GetSkelInst();
+	HavokAnimationAPI::THavokSpring* pLeftVerticalSpring = new HavokAnimationAPI::THavokSpring(SkelInst, TIDStringLiteral("bind_leftBreast"), 7.0f, 20.0f, 0.35f, 5.0f, HavokAnimationAPI::SpringDirection_Vertical);
+	HavokAnimationAPI::THavokSpring* pRightVerticalSpring = new HavokAnimationAPI::THavokSpring(SkelInst, TIDStringLiteral("bind_rightBreast"), 7.0f, 20.0f, 0.35f, 5.0f, HavokAnimationAPI::SpringDirection_Vertical);
 
-	HavokAnimationAPI::THavokSpring* pLeftVert = new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("bind_leftBreast"), 7.0f, 20.0f, 0.35f, 5.0f, HavokAnimationAPI::SpringDirection_Vertical);
-	HavokAnimationAPI::THavokSpring* pRightVert = new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("bind_rightBreast"), 7.0f, 20.0f, 0.35f, 5.0f, HavokAnimationAPI::SpringDirection_Vertical);
+	HavokAnimationAPI::THavokSpring* pLeftHorizontalSpring = new HavokAnimationAPI::THavokSpring(SkelInst, TIDStringLiteral("bind_leftBreast"), 3.0f, 15.0f, 0.25f, 5.0f, HavokAnimationAPI::SpringDirection_Horizontal);
+	HavokAnimationAPI::THavokSpring* pRightHorizontalSpring = new HavokAnimationAPI::THavokSpring(SkelInst, TIDStringLiteral("bind_rightBreast"), 3.0f, 15.0f, 0.25f, 5.0f, HavokAnimationAPI::SpringDirection_Horizontal);
 
-	HavokAnimationAPI::THavokSpring* pLeftHoriz = new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("bind_leftBreast"), 3.0f, 15.0f, 0.25f, 5.0f, HavokAnimationAPI::SpringDirection_Horizontal);
-	HavokAnimationAPI::THavokSpring* pRightHoriz = new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("bind_rightBreast"), 3.0f, 15.0f, 0.25f, 5.0f, HavokAnimationAPI::SpringDirection_Horizontal);
-
-	TAnimationAPI::Skel_RegisterCallback(pSkel, pLeftVert);
-	TAnimationAPI::Skel_RegisterCallback(pSkel, pLeftHoriz);
-	TAnimationAPI::Skel_RegisterCallback(pSkel, pRightVert);
-	TAnimationAPI::Skel_RegisterCallback(pSkel, pRightHoriz);
+	TAnimationAPI::Skel_RegisterCallback(SkelInst, pLeftVerticalSpring);
+	TAnimationAPI::Skel_RegisterCallback(SkelInst, pLeftHorizontalSpring);
+	TAnimationAPI::Skel_RegisterCallback(SkelInst, pRightVerticalSpring);
+	TAnimationAPI::Skel_RegisterCallback(SkelInst, pRightHorizontalSpring);
 
 	m_pMesh->m_updateIK = true;
-
+	}
 
 	return true;
 }
@@ -1541,7 +1541,7 @@ void IAmnion::Prop_Serialize() // FUNCTION: SHH 0x10cddd10
 // FUNCTION: SHH 0x10ce63b0 ?CreateInstance@?$TScriptDefTemplate@UIBloodBoss@@@@UAEPAUIInstance@@XZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
 // FUNCTION: SHH 0x10ce6530 ?GetTypeInfo@?$TScriptDefTemplate@UIBloodBoss@@@@UAE?AUTTypeInfoPrim@@XZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
 // FUNCTION: SHH 0x10ce6560 ?CreateDefaultInstance@?$TScriptDefTemplate@UIBloodBoss@@@@MAEPAUIInstance@@XZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
-// STUB: SHH 0x10ce6700 ??0IBloodBoss@@QAE@XZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
+// FUNCTION: SHH 0x10ce6700 ??0IBloodBoss@@QAE@XZ
 // FUNCTION: SHH 0x10ce6790 ?GetTypeInfo@IBloodBoss@@UBE?AUTTypeInfoPrim@@XZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
 // FUNCTION: SHH 0x10ce67c0 ?IsTypeOf@IBloodBoss@@UBE_NUTTypeInfoPrim@@@Z // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
 // FUNCTION: SHH 0x10ce6860 ?GetParentTypeInfo@IBloodBoss@@UBE?AUTTypeInfoPrim@@XZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
@@ -1550,7 +1550,7 @@ void IAmnion::Prop_Serialize() // FUNCTION: SHH 0x10cddd10
 // FUNCTION: SHH 0x10ce68c0 ?Movement_Drop@IBloodBoss@@UAE_NAAUTVector@@@Z // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
 // FUNCTION: SHH 0x10ce6970 ?CreateInstance@?$TScriptDefTemplate@UIAsphyxia@@@@UAEPAUIInstance@@XZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
 // FUNCTION: SHH 0x10ce6af0 ?GetTypeInfo@?$TScriptDefTemplate@UIAsphyxia@@@@UAE?AUTTypeInfoPrim@@XZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
-// STUB: SHH 0x10ce6b20 ?CreateDefaultInstance@?$TScriptDefTemplate@UIAsphyxia@@@@MAEPAUIInstance@@XZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
+// FUNCTION: SHH 0x10ce6b20 ?CreateDefaultInstance@?$TScriptDefTemplate@UIAsphyxia@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10ce6d10 ?GetTypeInfo@IAsphyxia@@UBE?AUTTypeInfoPrim@@XZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
 // FUNCTION: SHH 0x10ce6d40 ?IsTypeOf@IAsphyxia@@UBE_NUTTypeInfoPrim@@@Z // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
 // FUNCTION: SHH 0x10ce6de0 ?GetParentTypeInfo@IAsphyxia@@UBE?AUTTypeInfoPrim@@XZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
@@ -1558,7 +1558,7 @@ void IAmnion::Prop_Serialize() // FUNCTION: SHH 0x10cddd10
 // FUNCTION: SHH 0x10ce6e30 ?IsEditorType@IAsphyxia@@UBE_NXZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
 // FUNCTION: SHH 0x10ce6ee0 ?CreateInstance@?$TScriptDefTemplate@UIAmnion@@@@UAEPAUIInstance@@XZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
 // FUNCTION: SHH 0x10ce7060 ?GetTypeInfo@?$TScriptDefTemplate@UIAmnion@@@@UAE?AUTTypeInfoPrim@@XZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
-// STUB: SHH 0x10ce7090 ?CreateDefaultInstance@?$TScriptDefTemplate@UIAmnion@@@@MAEPAUIInstance@@XZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
+// FUNCTION: SHH 0x10ce7090 ?CreateDefaultInstance@?$TScriptDefTemplate@UIAmnion@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10ce7290 ?GetTypeInfo@IAmnion@@UBE?AUTTypeInfoPrim@@XZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
 // FUNCTION: SHH 0x10ce72c0 ?IsTypeOf@IAmnion@@UBE_NUTTypeInfoPrim@@@Z // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
 // FUNCTION: SHH 0x10ce7360 ?GetParentTypeInfo@IAmnion@@UBE?AUTTypeInfoPrim@@XZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.

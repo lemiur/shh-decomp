@@ -38,9 +38,9 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "GameDecalManager.h"
 #include "XMLDataLoader.hpp"
 #include "StdFile.h"
-
-
-
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
+#include "StdMathLineSeg.h"
 
 
 
@@ -1488,74 +1488,73 @@ void IWoundManager::TInstance::PreTick() // FUNCTION: SHH 0x102c7370
 }
 
 
-// STUB: SHH 0x102c7380 ?Tick@TInstance@IWoundManager@@UAEXM@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IWoundManager::TInstance::Tick(float elapsed) // STUB: SHH 0x102c7380
+{
+	ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(m_charID, false));
+	if (!pChar || !pChar->m_pMesh->GetSkelInst())
+	{
+		Kill();
+		return;
+	}
+
+	TMatrix4 matBone;
+	TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pChar->m_pMesh->GetSkelInst(), m_boneIndex, matBone);
+
+	if (m_pBase->m_bConstantOverrideDirection && !m_pBase->m_overrideDirection.IsZero())
+	{
+		if (m_pBase->m_relativeTo == TIDStringLiteral("Character"))
+		{
+			TMatrix4 CharMat(pChar->Mtx_GetWorld());
+			TVector CharRelDir;
+			Matrix3TransformList(&CharRelDir, CharMat.Get_Matrix3(), &m_pBase->m_overrideDirection, 1, sizeof(TVector));
+			m_matWorldImpact.rz = CharRelDir;
+			m_matWorldImpact.rx = TVector::UNITY % CharRelDir;
+		}
+		else if (m_pBase->m_relativeTo == TIDStringLiteral("Bone"))
+		{
+			TVector BoneRelDir;
+			Matrix3TransformList(&BoneRelDir, matBone.Get_Matrix3(), &m_pBase->m_overrideDirection, 1, sizeof(TVector));
+			m_matWorldImpact.rz = BoneRelDir;
+			m_matWorldImpact.rx = TVector::UNITY % BoneRelDir;
+		}
+		else
+		{
+			m_matWorldImpact.rz = m_pBase->m_overrideDirection;
+			m_matWorldImpact.rx = TVector::UNITY % m_pBase->m_overrideDirection;
+		}
+
+		if (m_matWorldImpact.rx.IsZero())
+			m_matWorldImpact.rx = TVector::UNITX;
+		else
+			m_matWorldImpact.rx.Normalize();
+
+		m_matWorldImpact.ry = m_matWorldImpact.rz % m_matWorldImpact.rx;
+		if (m_matWorldImpact.ry.IsZero())
+			m_matWorldImpact.ry = TVector::UNITY;
+	}
+
+	if (!m_pBase->m_bDontUpdateRelative)
+	{
+		Matrix4Mul(&m_matWorldImpact, &m_matBoneLocal, &matBone);
+	}
+	else
+	{
+		m_velocity += m_pBase->m_acceleration * elapsed;
+		m_matWorldImpact.rl += m_matWorldImpact.rz * m_velocity;
+	}
+
+	if (IStandard->base.pIF->pDynamicParams->woundmanager)
+	{
+		TVector start = matBone.rl + matBone.ry * 20.0f;
+		TVector end = matBone.rl - matBone.ry * 20.0f;
+		TVector pos = ClosestPointOnLineToPosition(start, end, m_matWorldImpact.rl);
+		TRnd3DPrim::RealLine(pos, m_matWorldImpact.rl, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), false, -1);
+		TRnd3DPrim::RealLine(start, end, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), false, -1);
+		TRnd3DPrim::Matrix(m_matWorldImpact, 5.0f, 0.1f);
+		const char* pName = m_pBase->m_idsName.ToCharPtr();
+		TRndFont::DebugText3D(TRndCamera::GetCurrent(), 1, &pName, m_matWorldImpact.rl, TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
+	}
+}
 
 
 
@@ -3802,20 +3801,20 @@ void IWoundManager::Test(TString str) // FUNCTION: SHH 0x102d4b20
 }
 
 
-void IWoundManager::KillAll(int CharID) // STUB: SHH 0x102d4bd0 // Open. The loop and the three instance lookups agree. Retail keeps a larger frame with separate temporaries for each lookup.
+void IWoundManager::KillAll(int CharID) // FUNCTION: SHH 0x102d4bd0
 {
-	for (int i = m_dpInstance.Length() - 1; i >= 0; i--)
+	for (int i = m_dpInstance.Length() - 1; i > -1; i--)
 	{
-		if (m_dpInstance.At(i))
+		if (m_dpInstance[i])
 		{
-			if (CharID == -1 || m_dpInstance.At(i)->m_charID == CharID)
+			if (CharID == -1 || m_dpInstance[i]->m_charID == CharID)
 			{
-				TInstance* pInstance = m_dpInstance.At(i);
-				pInstance->Kill();
+				m_dpInstance[i]->Kill();
 			}
 		}
 	}
 }
+
 
 
 

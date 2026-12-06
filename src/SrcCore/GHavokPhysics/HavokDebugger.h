@@ -43,8 +43,45 @@ TConsoleDebugDisplay* CreateMemoryDebugDisplay();
 #include "../../Slayer/Tools/HavokTools/HavokSystemApi.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-class hkpPhysicsContext : public hkReferencedObject {};
-class hkVisualDebugger : public hkReferencedObject {};
+class hkProcessContext
+{
+public:
+	virtual ~hkProcessContext() {}
+	unsigned char m_pad[0x4c];
+};
+
+class hkpPhysicsContext : public hkReferencedObject, public hkProcessContext
+{
+public:
+	HK_DECLARE_CLASS_ALLOCATOR((HK_MEMORY_CLASS)0x34);
+	hkpPhysicsContext();
+	static void registerAllPhysicsProcesses();
+	void addWorld(hkpWorld* world);
+	unsigned char m_pad[0x2c];
+};
+
+class hkVisualDebugger : public hkReferencedObject
+{
+public:
+	HK_DECLARE_CLASS_ALLOCATOR((HK_MEMORY_CLASS)0x34);
+	hkVisualDebugger(const hkArray<hkProcessContext*>& contexts, const hkVtableClassRegistry* classReg = 0);
+	void serve(int port = 25001);
+	void addDefaultProcess(const char* name);
+	virtual void step(float frameTimeInMs = 0.0f);
+	unsigned char m_pad[0x88];
+};
+
+class hkStructureLayout
+{
+public:
+	struct LayoutRules;
+};
+
+class hkpHavokSnapshot
+{
+public:
+	static hkBool __cdecl save(const hkpWorld* world, hkStreamWriter* stream, hkBool binary, const hkStructureLayout::LayoutRules* rules = 0, bool saveAsTagfile = false);
+};
 
 template <class T> class hkThreadLocalData;
 

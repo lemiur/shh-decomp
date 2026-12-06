@@ -19,7 +19,8 @@ struct IInvestigationFocusState_Inspect : public IInvestigationFocusState
 	void SetObjectRotation(float fXRot, float fYRot) { m_XInitialRot = fXRot; m_YInitialRot = fYRot; }
 	void SetUIMode(bool bUIMode) { m_bUIMode = bUIMode; }
 	void SetInspectFromInventory(bool bInspectFromInventory) { m_bInspectFromInventory = bInspectFromInventory; }
-	int GetState();
+	int GetState() { return m_eState; }
+	bool IsInspecting() const { return m_eState == INSPECT_ROTATE_OBJECT; }
 	enum TInspectStateEnum
 	{
 		INSPECT_HAND_SETUP = 0,

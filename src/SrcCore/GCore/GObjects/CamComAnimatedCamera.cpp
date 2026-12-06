@@ -4,11 +4,11 @@
 TCamComAnimatedCameraState TCamComAnimatedCamera::sm_sharedState;
 
 #include "ICameraControl.h"
+#include "ICharacter.h"
+#include "GameCharState.h"
+#include "CameraTools.h"
 #include "GO.h"
 #include "StdAssert.h"
-
-
-
 
 
 
@@ -325,8 +325,37 @@ void TCamComAnimatedCamera::GotoState(eCamComAnimatedCameraState newState) // FU
 
 
 
-// void TCamComAnimatedCamera::DoGetCameraModMatrix(float elapsed, TMatrix4& newMat, float& fov, float& p_time, ICharacter* pCharacter, int p_camAnim, int forcePath, float timeOverride) // STUB: SHH 0x10470ac0 // Needs the retail control flow and member operations.
-// {
+void TCamComAnimatedCamera::DoGetCameraModMatrix(float elapsed, TMatrix4& newMat, float& fov, float& p_time, ICharacter* pCharacter, int p_camAnim, int forcePath, float timeOverride) // FUNCTION: SHH 0x10470ac0
+{
+	if (timeOverride != -1.0)
+	{
+		p_time = timeOverride;
+	}
+	else
+	{
+		float animTime = 0.0f;
+		pCharacter->pState->GetSequenceTime(animTime);
+		p_time = animTime;
+	}
+
+	TMatrix4 m(pCharacter->Mtx_GetWorld());
+	m.rl += pCharacter->Render_GetOffset();
+
+	IAnimCamManager* pAnimCam = static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton());
+	bool succeeded = pAnimCam->GetTimeData(p_camAnim, p_time, newMat, fov, forcePath);
+
+	ASSERT(succeeded);
+	ASSERT(pCharacter);
+
+	float scale = pCharacter->Render_GetScale();
+	newMat.rl *= scale;
+
+	TMatrix4 m1(m);
+	TMatrix4 m2(newMat);
+	Matrix4Mul(&newMat, &m2, &m1);
+
+	TVector focus = newMat.rl - newMat.rz * 100.0f;
+	newMat = ConstructLookatMatrix(newMat.rl, focus, newMat, true);
 
 
 
@@ -334,33 +363,7 @@ void TCamComAnimatedCamera::GotoState(eCamComAnimatedCameraState newState) // FU
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 // void TCamComAnimatedCamera::GetDebugStrings(TArray<TColorString>& dStrings) // STUB: SHH 0x10470cd0 // Needs the retail control flow and member operations.

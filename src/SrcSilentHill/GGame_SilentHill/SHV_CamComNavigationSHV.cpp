@@ -72,10 +72,10 @@ static const double RADIANS_TO_DEGREES = (float)(180.0 / 3.14159265358979323846)
 
 
 
-// STUB: SHH 0x10d2a810 ??0TCamComNavigationSHV@@QAE@XZ // Not emitted by the reconstructed callers.
-
-
-
+TCamComNavigationSHV::TCamComNavigationSHV() // FUNCTION: SHH 0x10d2a810
+	: m_InitialOffset(0.0f, 0.0f, 0.0f), m_CollisionOffset(0.0f, 0.0f, 0.0f), m_CameraFocus(0.0f, 0.0f, 1.0f), m_CameraFocusSmoothing(0.0f, 0.0f, 0.0f), m_CameraPosition(0.0f, 0.0f, 0.0f), m_CameraPositionSmoothing(0.0f, 0.0f, 0.0f), m_CameraFocusWorking(0.0f, 0.0f, 1.0f), m_CameraPositionWorking(0.0f, 0.0f, 0.0f), m_Pitch(-10.0f), m_TargetPitch(-10.0f), m_PitchMin(89.0f), m_PitchMax(-89.0f), m_PitchRate(1.0f), m_PitchSmoothing(0.0f), m_YawRate(0.0f), m_Yaw(0.0f), m_YawSmoothing(0.0f), m_CameraDistance(130.0f), m_CameraDistanceSmoothing(0.0f), m_TargetCameraDistance(0.0f), m_CameraDistanceSmoothingVelocity(0.0f), m_resetTimer(0.0f), m_resetTime(0.0f), m_eReturningFromAnimatedCameraState(DO_NOTHING), m_returningFromAnimCamDistance(0.0f), m_animCamInitialOffset(TVector::ZERO), m_animCamInitialFocusOffset(TVector::ZERO), m_t(0.0f), m_interpToDaveVModeTime(0.0f), m_lastPlayerPosition(TVector::ZERO), m_interpTimePerApplication(0.0f)
+{
+}
 
 
 
@@ -88,19 +88,19 @@ TCamComNavigationSHV::~TCamComNavigationSHV() // FUNCTION: SHH 0x10d2ac80
 
 
 
-// STUB: SHH 0x10d2acf0 ?XML_Serialize@TCamComNavigationSHV@@UAEXAAUTXMLPropertyFormatter@@@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComNavigationSHV::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d2acf0
+{
+	f.XML_Element("Offset", m_InitialOffset, 0, "id");
+	f.XML_Element("CollisionOffset", m_CollisionOffset, 0, "id");
+	f.XML_Attr("YawRate", m_YawRate);
+	f.XML_Attr("PitchRate", m_PitchRate);
+	f.XML_Attr("PitchMin", m_PitchMin);
+	f.XML_Attr("PitchMax", m_PitchMax);
+	f.XML_Attr("Distance", m_CameraDistance);
+	f.XML_Attr("ReturnFromAnimCamInterTime", m_interpToDaveVModeTime);
+	f.XML_Attr("CameraDistanceSmoothing", m_CameraDistanceSmoothing);
+	f.XML_ElementList("CameraMode", m_dCameraModes, INT_MAX);
+}
 
 
 
@@ -410,20 +410,20 @@ void TCamComNavigationSHV::Trigger() // FUNCTION: SHH 0x10d2c8e0
 
 
 
-// STUB: SHH 0x10d2c920 ?Reset@TCamComNavigationSHV@@UAEXAAUTCamData@@M@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComNavigationSHV::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10d2c920
+{
+	if (resetTime > 0.0f)
+	{
+		m_resetTime = resetTime;
+		m_resetTimer = 0.0f;
+		m_TargetPitch = m_Pitch;
+	}
+	else
+		m_Pitch = -10.0f;
+	ResetVariables();
+	camData.m_foc = m_CameraFocusWorking;
+	camData.m_pos = m_CameraPositionWorking;
+}
 
 
 
@@ -628,24 +628,24 @@ void TCamComNavigationSHV::Trigger() // FUNCTION: SHH 0x10d2c8e0
 
 
 
-// STUB: SHH 0x10d2e7b0 ?SwitchCameraSettings@TCamComNavigationSHV@@IAEXABUTIDString@@@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComNavigationSHV::SwitchCameraSettings(const TIDString& SettingsName) // FUNCTION: SHH 0x10d2e7b0
+{
+	for (int i = 0, Count = m_dCameraModes.Length(); i < Count; ++i)
+	{
+		TCameraMode& mode = m_dCameraModes[i];
+		if (SettingsName == mode.m_Name)
+		{
+			m_InitialOffset = mode.m_InitialOffset;
+			m_CollisionOffset = mode.m_CollisionOffset;
+			m_YawRate = mode.m_YawRate;
+			m_PitchRate = mode.m_PitchRate;
+			m_PitchMin = mode.m_PitchMin;
+			m_PitchMax = mode.m_PitchMax;
+			m_TargetCameraDistance = mode.m_CameraDistance;
+			m_CameraMode = SettingsName;
+		}
+	}
+}
 
 
 // STUB: SHH 0x10d2e8c0 ?UnTrigger@TCamComNavigationSHV@@UAEXXZ // Retail body needs reconstruction.
@@ -685,17 +685,17 @@ TCamComNavigationSHV::TCameraMode::TCameraMode() : m_InitialOffset(0.0f, 0.0f, 0
 
 
 
-// STUB: SHH 0x10d2ea40 ?XML_Serialize@TCameraMode@TCamComNavigationSHV@@QAEXAAUTXMLPropertyFormatter@@@Z // Retail body needs reconstruction.
-
-
-
-
-
-
-
-
-
-
+void TCamComNavigationSHV::TCameraMode::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d2ea40
+{
+	f.XML_Attr("Name", m_Name);
+	f.XML_Element("Offset", m_InitialOffset);
+	f.XML_Element("CollisionOffset", m_CollisionOffset);
+	f.XML_Attr("YawRate", m_YawRate);
+	f.XML_Attr("PitchRate", m_PitchRate);
+	f.XML_Attr("PitchMin", m_PitchMin);
+	f.XML_Attr("PitchMax", m_PitchMax);
+	f.XML_Attr("Distance", m_CameraDistance);
+}
 
 
 
@@ -732,7 +732,8 @@ template void TArray<TCamComNavigationSHV::TCameraMode>::MoveToNewBuffer();
 // STUB: SHH 0x10d30140 ??$XML_ElementList@UTCameraMode@TCamComNavigationSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCameraMode@TCamComNavigationSHV@@@@H@Z // Not emitted by the reconstructed callers.
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ElementList<TCamComNavigationSHV::TCameraMode>(char const*, TArray<TCamComNavigationSHV::TCameraMode>&, int);
-// STUB: SHH 0x10d30340 ??$rtti_cast@UTCamComConstrainFOV@@@@YAPAUTCamComConstrainFOV@@PAUTRTTI@@@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d30340 ??$rtti_cast@UTCamComConstrainFOV@@@@YAPAUTCamComConstrainFOV@@PAUTRTTI@@@Z
+template TCamComConstrainFOV* rtti_cast<TCamComConstrainFOV>(TRTTI*);
 // FUNCTION: SHH 0x10d304e0 ??$Destroy@PAUTCameraMode@TCamComNavigationSHV@@@opt@@YAXPAUTCameraMode@TCamComNavigationSHV@@0@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10d30540 ??$XML_ElementList@UTCameraMode@TCamComNavigationSHV@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraMode@TCamComNavigationSHV@@@@H@Z // Not emitted by the reconstructed callers.
 template void TXMLPropertyTextStreamReader::XML_ElementList<TCamComNavigationSHV::TCameraMode>(TXMLPropertyFormatter&, char const*, TArray<TCamComNavigationSHV::TCameraMode>&, int);

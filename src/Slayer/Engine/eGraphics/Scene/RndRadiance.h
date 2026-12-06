@@ -285,4 +285,9 @@ inline TRndRadianceNodeHiRes::TRndRadianceNodeHiRes(const TRndRadianceNodeHiRes&
 		m_light[i] = TRndRadianceColourHiRes(node1.m_light[i], node2.m_light[i], weight);
 }
 
+inline const TRndColor TRndRadianceColourHiRes::GetRGB()
+{
+	return TRndColorConvert(m_r, m_g, m_b, 1.0f);
+}
+
 #endif

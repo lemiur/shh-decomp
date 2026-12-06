@@ -27,14 +27,27 @@ inline void TRndDriver::InternalPush(const unsigned int state)
 	++theState.m_pValue;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 inline bool TRndDriver::InternalPop(const unsigned int state)
 {
 	TRndStateValue& theState = m_states[state & RND_STATE_ID_MASK];
-	unsigned int oldValue = theState.m_pValue->iValue;
+	unsigned int oldVal = theState.m_pValue->iValue;
 	ASSERTMSG((theState.m_pValue > theState.m_values), "state stack underflow");
 	--theState.m_pValue;
 	unsigned int newValue = theState.m_pValue->iValue;
-	return newValue != oldValue;
+	return newValue != oldVal;
 }
 
 #endif

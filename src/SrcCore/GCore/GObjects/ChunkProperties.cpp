@@ -1,13 +1,13 @@
 #include "ChunkProperties.h"
+#include "Chunk.h"
+#include "IObject.h"
+#include "StdMathTransform.h"
+#include "StdMathMatrix.h"
 #include "GPhysicsData.h"
 #include "InstanceManager.h"
 #include "TXMLPropertyFormatter.hpp"
 #include "IFXHandleManager.h"
 #include "GO.h"
-
-
-
-
 
 
 
@@ -150,59 +150,54 @@ void ChunkSystem::TChunkSetupProperties::Prop_Serialize(TScriptDef* pScriptDef) 
 
 }
 
-// void ChunkSystem::TChunkSetupProperties::SetupChunk(ChunkSystem::TChunk* chunk, IObject* source) const // STUB: SHH 0x10505cc0 // Needs the retail control flow and member operations.
-// {
+void ChunkSystem::TChunkSetupProperties::SetupChunk(ChunkSystem::TChunk* chunk, IObject* source) const // STUB: SHH 0x10505cc0
+{
+	if (!(m_chunkFlags & 0x20))
+	{
+		if (m_chunkFlags & 2)
+		{
+			TRotation randomRotation(TGO::RandNormal(), TGO::Rand(360.0f));
+			TAxisAngle aa(randomRotation.ToQuat());
+			chunk->m_orientation.Set(aa);
+		}
 
+		IObject* velSource = m_velocitySource;
+		if (source && (m_chunkFlags & 0x10))
+			velSource = source;
 
+		if (velSource)
+		{
+			chunk->m_velocity = (chunk->m_position - velSource->Mtx_GetWorld().rl).Normal() * (m_speed + TGO::RandInRange(-m_speedDeviation, m_speedDeviation));
+			chunk->m_velocity += velSource->GetVelocity();
+		}
+		else if (m_speed > 0.0 || m_speedDeviation > 0.0)
+		{
+			chunk->m_velocity *= (m_speed + TGO::RandInRange(-m_speedDeviation, m_speedDeviation));
+		}
 
+		if (m_angularVelocity > 0.0 || m_angularVelocityDeviation > 0.0)
+		{
+			TRotation angVel(TGO::RandNormal(), m_angularVelocity + TGO::RandInRange(-m_angularVelocityDeviation, m_angularVelocityDeviation));
+			chunk->m_angularVelocity = angVel.axis * (angVel.angle * (float)(3.14159265358979323846 / 180.0));
+		}
+	}
+	else
+	{
+		chunk->m_velocity.Zero();
+		chunk->m_angularVelocity.Zero();
+	}
 
+	chunk->m_lifetime = m_lifespan + TGO::RandInRange(-m_lifespanDeviation, m_lifespanDeviation);
+	chunk->m_fadeTime = m_fadeTime + TGO::RandInRange(-m_fadeDeviation, m_fadeDeviation);
+	chunk->m_flags = m_chunkFlags;
+	chunk->m_overrideColor = m_overrideColor;
 
+	if (!m_effectProps.m_fxId.IsEmpty())
+		chunk->m_chunkEffect = new TChunkEffect(m_effectProps);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (!m_collideEffectProps.m_fxId.IsEmpty())
+		chunk->m_collideChunkEffect = new TChunkEffect(m_collideEffectProps);
+}
 
 void ChunkSystem::TChunkSetupProperties::PreCache() // FUNCTION: SHH 0x10506580
 {

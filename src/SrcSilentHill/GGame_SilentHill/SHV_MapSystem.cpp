@@ -1048,8 +1048,11 @@ ISilentHillTriggerMapScreen::ISilentHillTriggerMapScreen() // FUNCTION: SHH 0x10
 }
 
 
-void ISilentHillTriggerMapScreen::Trigger() // STUB: SHH 0x10d78c00 // not reconstructed: needs _UI::ISilentHillUIManager and TUISilentHillScriptInterface (no UI header under src)
+#include "SHV_UIScript.h"
+void ISilentHillTriggerMapScreen::Trigger() // FUNCTION: SHH 0x10d78c00
 {
+	IObject::Trigger();
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->MapScreen_Activate();
 }
 
 
