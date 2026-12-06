@@ -11,9 +11,9 @@
 #include "HavokWorldApi.h"
 #include "../GCore/THavokRagdollManager.h"
 #include "HavokMapper.h"
+#include "HavokConstraintApi.h"
 static const float INCH_TO_METER = 0.0254f;
 static const float METER_TO_INCH = 39.37007874f;
-
 
 
 
@@ -242,103 +242,103 @@ void physics::TRagdoll::SetKeyframedBonesFromRagdoll(const TMatrix4& modelToWorl
 
 void physics::TRagdoll::SetupRagdoll() // STUB: SHH 0x10f97c50
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_RagdollSetup)
+		return;
+
+	InitSkel();
+	hkpWorld* world = TPhysicsManager::Instance()->GetWorld()->GetHavokWorld();
+
+	for (int i = 0; i < m_RagdollInstance->m_rigidBodies.getSize(); ++i)
+	{
+		hkpRigidBody* pRigidBody = m_RagdollInstance->m_rigidBodies[i];
+		pRigidBody->setMotionType(hkpMotion::MOTION_STABILIZED_BOX_INERTIA, HK_ENTITY_ACTIVATION_DO_ACTIVATE, HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK);
+		hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0xff, 0x15, 0x15, 0xff), (unsigned long)m_RagdollInstance->m_rigidBodies[i]->getCollidable());
+	}
+
+	hkLocalArray<hkpPositionConstraintMotor*> allMotors(m_RagdollInstance->m_skeleton->m_numBones);
+	for (int i = 1; i < m_RagdollInstance->getNumBones(); ++i)
+	{
+		hkpConstraintInstance* constraintInst = m_RagdollInstance->getConstraintOfBone(i);
+		hkpConstraintData* constraint = constraintInst->getData();
+		constraintInst->setPriority(hkpConstraintInstance::PRIORITY_TOI);
+
+		switch (constraint->getType())
+		{
+		case hkpConstraintData::CONSTRAINT_TYPE_LIMITEDHINGE:
+			{
+				hkpLimitedHingeConstraintData* hinge = (hkpLimitedHingeConstraintData*)constraint;
+				hkpPositionConstraintMotor* motor = (hkpPositionConstraintMotor*)hinge->getMotor();
+				if (motor && allMotors.indexOf(motor) == -1)
+					allMotors.pushBack(motor);
+			}
+			break;
+
+		case hkpConstraintData::CONSTRAINT_TYPE_RAGDOLL:
+			{
+				hkpRagdollConstraintData* ragdoll = (hkpRagdollConstraintData*)constraint;
+				hkpPositionConstraintMotor* motor = (hkpPositionConstraintMotor*)ragdoll->getPlaneMotor();
+				if (motor && allMotors.indexOf(motor) == -1)
+					allMotors.pushBack(motor);
+
+				motor = (hkpPositionConstraintMotor*)ragdoll->getConeMotor();
+				if (motor && allMotors.indexOf(motor) == -1)
+					allMotors.pushBack(motor);
+
+				motor = (hkpPositionConstraintMotor*)ragdoll->getTwistMotor();
+				if (motor && allMotors.indexOf(motor) == -1)
+					allMotors.pushBack(motor);
+			}
+			break;
+		}
+	}
+
+	for (int i = 0; i < allMotors.getSize(); ++i)
+	{
+		allMotors[i]->m_maxForce = m_globalMotorSettings.m_maxForce;
+		allMotors[i]->m_tau = m_globalMotorSettings.m_tau;
+		allMotors[i]->m_proportionalRecoveryVelocity = m_globalMotorSettings.m_proportionalRecoveryVelocity;
+		allMotors[i]->m_constantRecoveryVelocity = m_globalMotorSettings.m_constantRecoveryVelocity;
+	}
+
+	for (int i = 0; i < m_RagdollInstance->m_rigidBodies.getSize(); ++i)
+	{
+		m_RagdollInstance->m_rigidBodies[i]->setCollisionFilterInfo(0xe);
+		m_RagdollInstance->m_rigidBodies[i]->getCollidableRw()->setAllowedPenetrationDepth(0.05f);
+	}
+
+	hkpInertiaTensorComputer::optimizeInertiasOfConstraintTree(m_RagdollInstance->getConstraintArray().begin(), m_RagdollInstance->getConstraintArray().getSize(), m_RagdollInstance->getRigidBodyArray()[0], 1.5f);
+	hkpGroupFilterUtil::disableCollisionsBetweenConstraintBodies((const hkpConstraintInstance* const*)m_RagdollInstance->getConstraintArray().begin(), m_RagdollInstance->getConstraintArray().getSize(), TPhysicsManager::Instance()->GetWorld()->GetWorldCollisionFilter()->getNewSystemGroup());
+
+	m_RagdollSetup = true;
+
+	TRagdollMapper* pMapper = m_RagdollMgr->GetMapper();
+	hkaPose* pSkelPose = m_hvkSkel->GetCurrentPose();
+	pSkelPose->syncModelSpace();
+
+	hkLocalBuffer<hkQsTransform> ragdollModelSpace(m_RagdollInstance->m_skeleton->m_numBones);
+	hkLocalBuffer<hkQsTransform> ragdollLocalSpace(m_RagdollInstance->m_skeleton->m_numBones);
+
+	GetReferencePoseInLocalSpace(ragdollLocalSpace);
+	hkaSkeletonUtils::transformLocalPoseToModelPose(m_RagdollInstance->m_skeleton->m_numBones, m_RagdollInstance->m_skeleton->m_parentIndices, ragdollLocalSpace.begin(), ragdollModelSpace.begin());
+
+	pMapper->MapPoseStoR(pSkelPose->getPoseModelSpace().begin(), ragdollLocalSpace.begin(), ragdollModelSpace.begin());
+	hkaSkeletonUtils::transformModelPoseToLocalPose(m_RagdollInstance->m_skeleton->m_numBones, m_RagdollInstance->m_skeleton->m_parentIndices, ragdollModelSpace.begin(), ragdollLocalSpace.begin());
+
+	ragdollLocalSpace[0].m_translation(0) *= INCH_TO_METER;
+	ragdollLocalSpace[0].m_translation(1) *= INCH_TO_METER;
+	ragdollLocalSpace[0].m_translation(2) *= INCH_TO_METER;
+
+	hkaSkeletonUtils::transformLocalPoseToModelPose(m_RagdollInstance->m_skeleton->m_numBones, m_RagdollInstance->m_skeleton->m_parentIndices, ragdollLocalSpace.begin(), ragdollModelSpace.begin());
+
+	TMatrix4 mtxWorld(true);
+	mtxWorld = m_Owner->Mtx_GetWorld();
+	hkVector4 position = ToHavokVector(mtxWorld.rl);
+	mtxWorld.rl = TVector::ZERO;
+	hkRotation r = ToHavokRotation(mtxWorld);
+	hkQuaternion rotation;
+	rotation.set(r);
+	hkQsTransform worldFromModel(position, rotation);
+	m_RagdollInstance->setPoseModelSpace(ragdollModelSpace.begin(), worldFromModel);
 
 
 

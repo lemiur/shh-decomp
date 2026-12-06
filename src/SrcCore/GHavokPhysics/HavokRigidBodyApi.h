@@ -357,7 +357,7 @@ public:
 	inline void applyTorque(const float deltaTime, const hkVector4& torque) { activate(); getMotion().applyTorque(deltaTime, torque); }
 	hkpMotion::MotionType getMotionType() const { return m_motion.getType(); }
 	void setMotionType(hkpMotion::MotionType newState, hkpEntityActivation preferredActivationState, hkpUpdateCollisionFilterOnEntityMode collisionFilterUpdateMode);
-	unsigned int getCollisionFilterInfo() const { return getCollidable()->m_collisionFilterInfo; }
+	unsigned int getCollisionFilterInfo() const { return getCollidable()->m_collisionFilterInfo; } void setCollisionFilterInfo(unsigned int info) { m_collidable.m_collisionFilterInfo = info; }
 	virtual hkpRigidBody* clone() const;
 	void setQualityType(hkpCollidableQualityType type) { m_collidable.m_objectQualityType = static_cast<unsigned short>(type); }
 };
@@ -432,7 +432,7 @@ public:
 class hkaSkeletonUtils
 {
 public:
-	static void transformLocalPoseToModelPose(int numBones, const short* parentIndices, const hkQsTransform* poseLocal, hkQsTransform* poseModelOut); static void transformLocalPoseToWorldPose(int numBones, const short* parentIndices, const hkQsTransform& worldFromModel, const hkQsTransform* poseLocal, hkQsTransform* poseWorldOut);
+	static void transformLocalPoseToModelPose(int numBones, const short* parentIndices, const hkQsTransform* poseLocal, hkQsTransform* poseModelOut); static void transformLocalPoseToWorldPose(int numBones, const short* parentIndices, const hkQsTransform& worldFromModel, const hkQsTransform* poseLocal, hkQsTransform* poseWorldOut); static void transformModelPoseToLocalPose(int numBones, const short* parentIndices, const hkQsTransform* poseModel, hkQsTransform* poseLocalOut);
 };
 
 class hkaSkeleton
@@ -485,6 +485,12 @@ public:
 	int getNumBones() const { return m_skeleton->m_numBones; }
 	const hkaSkeleton* getSkeleton() const { return m_skeleton; }
 	const hkArray<hkpRigidBody*>& getRigidBodyArray() const { return m_rigidBodies; }
+	const hkArray<hkpConstraintInstance*>& getConstraintArray() const { return m_constraints; }
+	hkpConstraintInstance* getConstraintOfBone(int boneIndex) const
+	{
+		int cIdx = m_boneToRigidBodyMap[boneIndex] - 1;
+		return cIdx < 0 ? 0 : m_constraints[cIdx];
+	}
 	hkpRigidBody* getRigidBodyOfBone(int boneIndex) const
 	{
 		int rbIdx = m_boneToRigidBodyMap[boneIndex];
@@ -596,6 +602,13 @@ class hkpInertiaTensorComputer
 {
 public:
 	static void computeShapeVolumeMassProperties(const hkpShape* shape, float mass, hkpMassProperties& result);
+	static void optimizeInertiasOfConstraintTree(hkpConstraintInstance* const* constraints, int numConstraints, hkpRigidBody* rootBody, float inertiaFactorHint = 1.5f);
+};
+
+class hkpGroupFilterUtil
+{
+public:
+	static void disableCollisionsBetweenConstraintBodies(const hkpConstraintInstance* const* constraints, int numConstraints, int systemGroup);
 };
 
 #endif

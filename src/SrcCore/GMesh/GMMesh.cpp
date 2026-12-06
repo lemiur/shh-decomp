@@ -8,6 +8,7 @@
 #include "StdMem_Track.h"
 #include "StdMemory.h"
 #include "StdTime.h"
+#include "StdTimer.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
@@ -64,31 +65,6 @@ void TGMMesh::OnMapUnload() // FUNCTION: SHH 0x10c06400
 	g_capsuleInfoCache.OnMapUnload();
 	g_binaryCapsuleInfoCache.OnMapUnload();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void TGMMesh::FreeLevelData() // FUNCTION: SHH 0x10c06440
 {
@@ -153,43 +129,6 @@ int TAnimPlayStateEntry::AdvanceTime(float elapsed, bool looping) // FUNCTION: S
 	return loopCount;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TGMMeshSpec::GetResourceLockName(TFileName& name) const // FUNCTION: SHH 0x10c06740
 {
 	name.Clear();
@@ -244,77 +183,139 @@ TGMMesh::~TGMMesh() // FUNCTION: SHH 0x10c069b0
 
 
 
+bool TGMMesh::Load(const TGMMeshSpec& spec) // STUB: SHH 0x10c06a90 // 1936/1926 B: alreadyLoaded/lowresMesh bool slot swap and second TempResource ~TResource_Base inlined vs called.
+{
+	bool lowresMesh;
+	bool alreadyLoaded = false;
 
 
+	TResource<TRndModel> pTemplate;
+	TFileName resName, Path;
+	spec.GetResourceLockName(resName);
+	IStandard->base.pIF->Res()->GetResource(pTemplate, resName, RESOURCETYPE_MODEL);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "InitCharMeshLock");
+	IStandard->base.pIF->Res()->Lock(pTemplate.m_pResBase, 0);
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
+	if (!m_pModel.IsPtrValid())
+	{
+		TMemoryGroup MemGroup;
+		bool bDeducedCategory = IStandard->base.pIF->Res()->QueryResourceMemCategory(resName.GetPath(), "Mesh", MemGroup);
 
+		if (pTemplate.IsPtrValid() || pTemplate.CanBeStreamed())
+		{
+			TTimerManager::PushTimer(__FILE__, __LINE__, "InitCharMeshAlloc");
+			if (bDeducedCategory)
+				Mem_PushCategory("Mesh", MemGroup);
 
 
+			TTrivialMemoryPool::Enable();
 
 
 
 
 
 
+			m_pModel.Allocate(RESOURCETYPE_MODEL);
+			m_pModel->CreateFromTemplate(pTemplate, const_cast<char*>(spec.m_file.GetFile(REMOVE_EXT)));
 
+			TTrivialMemoryPool::Disable();
 
+			if (bDeducedCategory)
+				Mem_PopCategory("Mesh");
 
+			TTimerManager::PopTimer(__FILE__, __LINE__);
 
+			TTimerManager::PushTimer(__FILE__, __LINE__, "InitCharMeshCopy");
 
+			if (pTemplate.CanBeStreamed())
+			{
+				TResource_Base* pMasterResource = pTemplate.m_pResBase;
+				TResource_Base* pInstanceResource = m_pModel.m_pResBase;
+				TResource_Base TempResource;
+				unsigned short memThread = (Threading_GetCurrentThreadId() == TResourceManager::s_streamingThread) ? 4 : 2;
+				unsigned short newFlags = (pInstanceResource->m_flags | pMasterResource->m_flags) & ~memThread;
 
 
+				if (pTemplate.IsResourceValid())
+					newFlags |= memThread;
 
+				TempResource = *pMasterResource;
+				TempResource.m_pData = pInstanceResource->m_pData;
+				*m_pModel.m_pResBase = TempResource;
+				m_pModel.m_pResBase->m_flags = newFlags;
+			}
+			TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
 
 
 
 
+			alreadyLoaded = false;
+		}
+	}
 
 
 
 
+	else if (m_pModel.CanBeStreamed() && !m_pModel.IsLoaded() && pTemplate.IsPtrValid())
+	{
 
 
 
+		unsigned short templateMemValid = pTemplate.m_pResBase->m_flags & 6;
+		unsigned short memThread = (Threading_GetCurrentThreadId() == TResourceManager::s_streamingThread) ? 4 : 2;
 
+		pTemplate.m_pResBase->m_flags &= ~6;
 
+		TTrivialMemoryPool::Enable();
+		m_pModel->CreateFromTemplate(pTemplate, 0);
+		TTrivialMemoryPool::Disable();
 
 
+		TResource_Base* pMasterResource = pTemplate.m_pResBase;
+		TResource_Base* pInstanceResource = m_pModel.m_pResBase;
+		TResource_Base TempResource;
+		unsigned short prevFlags = pInstanceResource->m_flags;
 
+		TempResource = *pMasterResource;
+		TempResource.m_pData = pInstanceResource->m_pData;
+		*m_pModel.m_pResBase = TempResource;
+		m_pModel.m_pResBase->m_flags |= prevFlags;
 
 
+		pTemplate.m_pResBase->m_flags |= templateMemValid;
 
+		m_pModel.m_pResBase->m_flags |= memThread;
+	}
 
+	lowresMesh = m_initialized;
 
 
+	if (!m_pModel.IsPtrValid())
+		return false;
 
+	TFileName fileName;
+	spec.GetResourceLockName(fileName);
+	fileName.SetExt(".gin");
 
+	if (m_pModel.IsPtrValid())
+	{
+		TTimerManager::PushTimer(__FILE__, __LINE__, "InitMesh_Tables");
 
+		LoadPhysics(spec);
 
+		TFileName fileName;
+		spec.GetResourceLockName(fileName);
+		if (LoadProperties(fileName.GetFilePath(REMOVE_EXT)))
+			InitProperties();
 
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -405,12 +406,12 @@ bool TGMMesh::LoadProperties(const char* fileName) // STUB: SHH 0x10c073b0
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
 		IStandard->base.pIF->pRes->QueryResourceExists(fileName, RESOURCETYPE_BINARY_GAT))
 	{
-		IStandard->base.pIF->Res()->GetResource(m_pAttachmentInfo, fileName, RESOURCETYPE_BINARY_GAT);
+		m_pAttachmentInfo.m_pResBase = IStandard->base.pIF->Res()->GetResource(fileName, RESOURCETYPE_BINARY_GAT);
 		IStandard->base.pIF->Res()->Lock(m_pAttachmentInfo.m_pResBase, 0);
 	}
 	else if (IStandard->base.pIF->pRes->QueryResourceExists(fileName, RESOURCETYPE_GAT))
 	{
-		IStandard->base.pIF->Res()->GetResource(m_pAttachmentInfo, fileName, RESOURCETYPE_GAT);
+		m_pAttachmentInfo.m_pResBase = IStandard->base.pIF->Res()->GetResource(fileName, RESOURCETYPE_GAT);
 		IStandard->base.pIF->Res()->Lock(m_pAttachmentInfo.m_pResBase, 0);
 	}
 
@@ -435,7 +436,6 @@ bool TGMMesh::LoadProperties(const char* fileName) // STUB: SHH 0x10c073b0
 	m_capsuleInfoFiles.Reset();
 	return true;
 }
-
 
 
 
