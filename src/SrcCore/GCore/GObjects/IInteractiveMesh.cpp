@@ -40,8 +40,8 @@ struct TScriptBind;
 struct TXMLPropertyFormatter;
 struct TArchive;
 struct TProperty;
-struct TInteractiveSound;
-struct TInteractiveFX;
+#include "../../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_UVMod.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
 struct TInteractiveMeshAnimation;
 struct TInteractiveMeshMount;
 #include "IFXHandleManager.h"
@@ -2370,45 +2370,45 @@ void TInteractiveMeshState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bF
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TInteractiveMeshState::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10390410
+{
+	if (m_bInited)
+		return true;
+	m_bInited = true;
+	bool bRet = true;
+	if (!m_idsMeshAnimation.IsEmpty())
+	{
+		m_AnimationHandle = IEngine()->Res()->GetResource(m_idsMeshAnimation, RESOURCETYPE_SKELETON_ANIM);
+		IEngine()->Res()->Lock(m_AnimationHandle.m_pResBase, 0);
+		if (!m_AnimationHandle.IsPtrValid())
+		{
+			Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > MeshState Error: Failed to find Animation %s", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsMeshAnimation.ToCharPtr()));
+			bRet = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dMeshAttachment.Length(); i < num; ++i)
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dMeshAttachment[i].m_dProfileName))
+			if (!m_dMeshAttachment[i].Init(pInteractiveMesh, bForceLoad))
+				bRet = false;
+	for (unsigned int i = 0, num = m_dChangeState.Length(); i < num; ++i)
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dChangeState[i].m_dProfileName))
+			if (!m_dChangeState[i].Init(pInteractiveMesh, bForceLoad))
+				bRet = false;
+	for (unsigned int i = 0, num = m_dSound.Length(); i < num; ++i)
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dSound[i].m_dProfileName))
+			if (!m_dSound[i].Init(pInteractiveMesh))
+				bRet = false;
+	for (unsigned int i = 0, num = m_dFX.Length(); i < num; ++i)
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dFX[i].m_dProfileName))
+			if (!m_dFX[i].Init(pInteractiveMesh))
+				bRet = false;
+	for (unsigned int i = 0, num = m_dChunk.Length(); i < num; ++i)
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dChunk[i].m_dProfileName))
+			if (!m_dChunk[i].Init(pInteractiveMesh))
+				bRet = false;
+	// Original quirk (R36): tracks bRet above but returns true unconditionally.
+	return true;
+}
 
 
 
@@ -2785,39 +2785,39 @@ void TInteractiveMeshType::PreCache(IInteractiveMesh* pInteractiveMesh, bool bFo
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TInteractiveMeshType::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10392640
+{
+	if (m_bInited)
+		return true;
+	m_bInited = true;
+	bool bRet = true;
+	if (pInteractiveMesh->m_pProfile->m_idsDefaultType.IsEmpty())
+		Warning(WARNING_Scripting, TString("IInteractiveMesh< %s > MeshType Error: Default Type is Empty", pInteractiveMesh->mesh.m_file.GetFile(REMOVE_EXT)));
+	if (pInteractiveMesh->m_pProfile->m_idsDefaultState.IsEmpty())
+		Warning(WARNING_Scripting, TString("IInteractiveMesh< %s > MeshType Error: Default State is Empty", pInteractiveMesh->mesh.m_file.GetFile(REMOVE_EXT)));
+	TInteractiveMeshType* pDefaultType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, pInteractiveMesh->m_pProfile->m_idsDefaultType);
+	if (!pDefaultType)
+		Warning(WARNING_Scripting, TString("IInteractiveMesh< %s > MeshType Error: Failed to find Default Type %s", pInteractiveMesh->m_pProfile->m_idsDefaultType.ToCharPtr(), pInteractiveMesh->m_pProfile->m_idsDefaultState.ToCharPtr()));
+	else
+	{
+		TInteractiveMeshState* pDefaultState = TInteractiveMeshManager::GetSingleton()->GetMeshState(pInteractiveMesh->m_pProfile, pDefaultType, pInteractiveMesh->m_pProfile->m_idsDefaultState);
+		if (!pDefaultState)
+			Warning(WARNING_Scripting, TString("IInteractiveMesh< %s > MeshType Error: Failed to find Default State %s", pInteractiveMesh->m_pProfile->m_idsDefaultType.ToCharPtr(), pInteractiveMesh->m_pProfile->m_idsDefaultState.ToCharPtr()));
+	}
+	for (unsigned int i = 0, num = m_dMeshAnimation.Length(); i < num; ++i)
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dMeshAnimation[i].m_dProfileName))
+			if (!m_dMeshAnimation[i].Init(pInteractiveMesh, bForceLoad))
+				bRet = false;
+	for (unsigned int i = 0, num = m_dScriptBind.Length(); i < num; ++i)
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dScriptBind[i].m_dProfileName))
+			if (!m_dScriptBind[i].Init(pInteractiveMesh, bForceLoad))
+				bRet = false;
+	for (unsigned int i = 0, num = m_dMeshState.Length(); i < num; ++i)
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dMeshState[i].m_dProfileName))
+			if (!m_dMeshState[i].Init(pInteractiveMesh, bForceLoad))
+				bRet = false;
+	return bRet;
+}
 
 
 
@@ -4781,47 +4781,47 @@ void IInteractiveMesh::PreCache() // FUNCTION: SHH 0x1039d150
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IInteractiveMesh::Init() // FUNCTION: SHH 0x1039d250
+{
+	if (m_pNavMeshBlocker)
+		m_pNavMeshBlocker->UpdateOnce();
+	ResetMesh();
+	if (!m_pGroup || !m_pProfile || !m_pType || !m_pState)
+	{
+		Warning(WARNING_Scripting, TString("InteractiveMesh< %s - %i > Completely Failed to Initialize and will be Unavailable.", mesh.m_file.GetFile(REMOVE_EXT), GetID()));
+		m_imsState = IMS_STATE_INACTIVE;
+		return false;
+	}
+	if (m_SurfaceMaterialName == "Default" && m_pProfile->m_strDefaultCollisionMaterial != "Default")
+		m_SurfaceMaterialName = m_pProfile->m_strDefaultCollisionMaterial;
+	if (!IMesh::Init())
+		return false;
+	m_pProfile->Init(this);
+	m_pGroup->ClearFlags();
+	if (m_bForceAllTypeAssetLoad || m_pGroup->m_bForceLoadAllTypeAssets)
+	{
+		if (!m_pGroup->Init(this))
+			Warning(WARNING_Scripting, TString("InteractiveMesh< %s - %i > Failed to Fully Force Initialize, may fail to Change Type.", mesh.m_file.GetFile(REMOVE_EXT), GetID()));
+	}
+	else
+	{
+		if (!m_pType->Init(this, false))
+			Warning(WARNING_Scripting, TString("InteractiveMesh< %s - %i > Failed to Fully Initialize.", mesh.m_file.GetFile(REMOVE_EXT), GetID()));
+	}
+	CreateBounds();
+	m_myClass = PHYSICS_CLASS_KEYFRAMED;
+	physics::InitPhysics(this, physics::TObjectParams());
+	ActivatePhysics(false);
+	StopAllScrollingUVs();
+	ResetAllUVs();
+	SetupNavMeshOccupier();
+	if (m_pNavMeshBlocker)
+	{
+		m_pNavMeshBlocker->UpdateOnce();
+		m_pNavMeshBlocker->Tick(this);
+	}
+	return true;
+}
 
 
 
@@ -8565,64 +8565,64 @@ void IInteractiveMesh::SetNullInteraction(ICharacter* pCharacter) // FUNCTION: S
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::ChangeState(float elapsed) // FUNCTION: SHH 0x103b2c80
+{
+	bool bDone = true;
+	if (m_bHasAnim)
+	{
+		float animTime = m_objectAnimTime;
+		float startFrame = m_objectAnimTime * (float)TTickTime::m_tps;
+		if (m_bPlayBackward)
+		{
+			m_objectAnimTime -= elapsed * m_animationSpeed;
+			if (m_objectAnimTime <= 0.0f)
+				m_objectAnimTime = 0.0f;
+			else
+				bDone = false;
+		}
+		else
+		{
+			m_objectAnimTime += elapsed * m_animationSpeed;
+			if (m_objectAnimTime >= m_objectAnimLength)
+				m_objectAnimTime = m_objectAnimLength;
+			else
+				bDone = false;
+		}
+		float endFrame = m_objectAnimTime * (float)TTickTime::m_tps;
+		if (m_bPlayBackward)
+		{
+			float totalFrames = m_objectAnimLength * (float)TTickTime::m_tps;
+			if (m_dChangeStateSoundState.Length())
+				CheckChangeStateSounds(totalFrames - startFrame, totalFrames - endFrame);
+			if (m_dChangeStateFXState.Length())
+				CheckChangeStateFX(totalFrames - startFrame, totalFrames - endFrame);
+			if (m_pChangeState && m_pChangeState->m_dMeshModify.Length())
+				CheckChangeStateModifyMesh(totalFrames - startFrame, totalFrames - endFrame);
+		}
+		else
+		{
+			if (m_dChangeStateSoundState.Length())
+				CheckChangeStateSounds(startFrame, endFrame);
+			if (m_dChangeStateFXState.Length())
+				CheckChangeStateFX(startFrame, endFrame);
+			if (m_pChangeState && m_pChangeState->m_dMeshModify.Length())
+				CheckChangeStateModifyMesh(startFrame, endFrame);
+		}
+		if (animTime != m_objectAnimTime || m_animationTween != 0.0f)
+		{
+			float clampedTime = MClamp(m_objectAnimTime, 0.0001f, m_objectAnimLength - 0.0001f);
+			UpdateObjectAnimation(this, clampedTime, m_animationTween, m_tweenTicks, elapsed);
+		}
+		if (m_dLinkedMeshMap.Length() && m_dInternalLinkedMesh.Length())
+			SyncLinkedMeshes(elapsed);
+	}
+	if (bDone)
+	{
+		m_imsState = IMS_STATE_CHANGESTATE_SUCESSS;
+		m_objectAnimTime = 0.0f;
+		TickState(0.0f);
+	}
+}
 
 
 
@@ -8730,56 +8730,56 @@ void IInteractiveMesh::Active(float elapsed) // FUNCTION: SHH 0x103b33a0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::Tick(const TGTickParams& params) // STUB: SHH 0x103b3630
+{
+	if (!m_pMesh->m_pModel.IsResourceValid())
+		return;
+	if (m_dMeshStateSoundState.Length() && m_imsState != IMS_STATE_INACTIVE)
+		CheckMeshStateSounds();
+	if (m_dMeshStateFXState.Length() && m_imsState != IMS_STATE_INACTIVE)
+		CheckMeshStateFX();
+	if (m_dMeshStateChunkState.Length() && m_imsState != IMS_STATE_INACTIVE)
+		CheckMeshStateChunks();
+	TickState(params.elapsed);
+	if (!IStandard->base.pIF->pDynamicParams->interactiveMesh &&
+		m_imsState == IMS_STATE_ACTIVE &&
+		!m_bHasAnim &&
+		!m_dLightEffects.Length() &&
+		!m_bShouldAlwaysTick &&
+		!m_pType->m_bShouldAlwaysTick &&
+		!m_pState->m_bShouldAlwaysTick &&
+		!m_pState->m_dChangeState.Length() &&
+		!m_dMeshStateSoundState.Length() &&
+		!m_dMeshStateFXState.Length() &&
+		!m_dMeshStateChunkState.Length())
+	{
+		SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+	}
+	IMesh::Tick(params);
+	if (m_dLinkedMeshMap.Length())
+	{
+		SnapLinkedMeshes(true);
+		for (unsigned int i = 0, num = m_dLinkedMeshMap.Length(); i < num; ++i)
+		{
+			TLinkedMeshMapEntry& entry = m_dLinkedMeshMap.At(i);
+			if (entry.m_bNeedsTick)
+			{
+				entry.m_bNeedsTick = false;
+				if (!(entry.m_pIMesh->managerFlags & MANAGERFLAG_UNK8))
+					entry.m_pIMesh->Tick(params);
+			}
+		}
+	}
+	if (params.elapsed != 0.0f)
+	{
+		for (unsigned int i = 0; i < MAX_UV_CHANNELS; ++i)
+		{
+			TVector2 delta = m_UVRates[i] * params.elapsed; m_UVS[i].x += delta.x; m_UVS[i].y += delta.y;
+			if (m_UVS[i].x != 0.0f || m_UVS[i].y != 0.0f)
+				m_pMesh->m_pModel->VisualHint_UVMod(m_UVS[i], i, TResource<TRndMaterial>::Null);
+		}
+	}
+}
 
 
 
@@ -9596,52 +9596,52 @@ void IInteractiveMesh::StopChangeStateSounds() // FUNCTION: SHH 0x103b9360
 		pSoundAPI->StopSound(m_dChangeStateSoundState[i].m_hSound, 0);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::CheckMeshStateSounds() // STUB: SHH 0x103b93d0
+{
+	if (!m_pState->m_bContinueStateSoundsDuringInteraction && m_imsState != IMS_STATE_ACTIVE)
+		return;
+	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
+	for (unsigned int i = 0, num = m_dMeshStateSoundState.Length(); i < num; ++i)
+	{
+		TInteractivePlayState& playState = m_dMeshStateSoundState.At(i);
+		int index = playState.m_index;
+		if (index < 0)
+			continue;
+		TInteractiveSound& soundData = m_pState->m_dSound[index];
+		TMatrix4 pos;
+		GetMount(soundData.m_idsMountName, pos);
+		float distSq = (TGO::GetPlayer()->Mtx_GetPosition() - pos.rl).LengthSquared();
+		if (playState.m_state == IMS_PLAY_ERROR)
+			continue;
+		if (distSq > playState.m_soundAttenuationRange + playState.m_soundAttenuationRange * 0.1f)
+		{
+			if (playState.m_state == IMS_PLAY_PLAYED)
+				pSoundAPI->StopSound(playState.m_hSound, 0);
+			playState.m_state = IMS_PLAY_NOTPLAYED;
+		}
+		else if (distSq < playState.m_soundAttenuationRange - playState.m_soundAttenuationRange * 0.1f)
+		{
+			if (playState.m_state == IMS_PLAY_NOTPLAYED)
+			{
+				playState.m_state = IMS_PLAY_PLAYED;
+				if (TGO::Rand(1.0f) > soundData.m_randomness)
+					continue;
+				if (!soundData.m_idsMountName.IsEmpty())
+				{
+					TMatrix4 mat;
+					GetMount(soundData.m_idsMountName, mat);
+					if (!pSoundAPI->Play(playState.m_hSound, TString(), soundData.m_strSoundCueName, &mat))
+						playState.m_state = IMS_PLAY_ERROR;
+				}
+				else
+				{
+					if (!pSoundAPI->Play(playState.m_hSound, TString(), soundData.m_strSoundCueName, 0, true))
+						playState.m_state = IMS_PLAY_ERROR;
+				}
+			}
+		}
+	}
+}
 
 
 
