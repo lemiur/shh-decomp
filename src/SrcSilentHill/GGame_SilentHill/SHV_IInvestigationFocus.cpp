@@ -206,7 +206,7 @@ void IInvestigationFocusPoint::CreateStateMachine() // FUNCTION: SHH 0x10e5fd40
 	Sleep();
 }
 
-void IInvestigationFocusPoint::Tick(const TGTickParams& params) // STUB: SHH 0x10e5fe60 // VisualHint_Tint missing inline body in RndRenderable.h:484 (120 bytes frame reserve)
+void IInvestigationFocusPoint::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e5fe60 // VisualHint_Tint missing inline body in RndRenderable.h:484 (120 bytes frame reserve)
 {
 	if (!m_pInvestigationObject || m_pInvestigationObject != IInvestigation::GetActiveInvestigation())
 		return;
@@ -248,7 +248,7 @@ void IInvestigationFocusPoint::Tick(const TGTickParams& params) // STUB: SHH 0x1
 		TRGB color(0.996f, 0.9098f, 0.4196f);
 		if (m_pStateMachine->HasObjectAttached())
 		{
-			TGMMesh* pMesh = m_pStateMachine->GetObject()->Mesh();
+			TGMMesh* pMesh = m_pStateMachine->m_pObject->Mesh();
 			if (pMesh && pMesh->m_pModel.IsResourceValid())
 			{
 				pMesh->m_pModel->VisualHint_Tint(1.0f, color, TRGB(0.0f, 0.0f, 0.0f), false);
