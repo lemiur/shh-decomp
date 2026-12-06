@@ -4,10 +4,17 @@
 #include "../../Slayer/Standard/TXMLPropertyFormatter.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "../../Slayer/Engine/eGraphics/particles/RndParticleInterface.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../Slayer/Engine/eGraphics/Components/rndWeatherParticleFog.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "StdTimer.h"
 #include "GO.h"
+#include "StdCollision.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
 #include "ICharacter.h"
+#include "ICameraAnim.h"
+#include "ICameraControl.h"
 #include "SHV_IInvestigation.h"
 #include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
 #include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
@@ -176,9 +183,34 @@ void TFlashlight::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e
 	f.XML_Element("Omni", m_omniProp, 0, "id");
 }
 
-bool TFlashlight::Init() // STUB: SHH 0x10e4c330
+bool TFlashlight::Init() // FUNCTION: SHH 0x10e4c330
 {
-	return false; // STUB: the 1138-byte body calls the renderer light constructors, which are not in src yet.
+	if (m_pLight)
+		return true;
+
+	m_pLight = new TRndProjectorLight((TRndLightType)m_aProjProps.m_nType, (TRndLightAttenuationType)m_aProjProps.m_nAttenuation, m_aProjProps.m_bIsShadowCaster, false, false);
+	m_pLight->SetName("TFlashlight");
+
+	m_omniProp.m_pOmniLight = new TRndPixelLight(RND_LIGHT_OMNI);
+	m_omniProp.m_pOmniLight->SetAttenuationType(RND_LIGHT_ATTENUATION_LINEAR, 1.0f);
+	m_omniProp.m_pOmniLight->SetColor(m_omniProp.m_color);
+	m_omniProp.m_pOmniLight->SetRange(m_omniProp.m_farClip);
+	m_omniProp.m_pOmniLight->SetInner(0.0f);
+	m_omniProp.m_pOmniLight->SetOuter(3.1415927f);
+	m_omniProp.m_bEnabled = true;
+
+	m_pSpotLight = new TRndPixelLight(RND_LIGHT_SPOT);
+	m_pSpotLight->SetAffectsFlags(RND_LIGHT_FLAG_AFFECTS_PARTICLES);
+	m_pSpotLight->SetAttenuationType(RND_LIGHT_ATTENUATION_LINEAR, 1.0f);
+	m_pSpotLight->SetColor(m_omniProp.m_color);
+	m_pSpotLight->SetRange(m_aProjProps.m_fFarDistance);
+	float fOuter = m_aProjProps.m_fFOV * 0.85f;
+	m_pSpotLight->SetInner(fOuter * 0.66f * 0.017453292f);
+	m_pSpotLight->SetOuter(fOuter * 0.017453292f);
+	s_fOverrideRange = (float)(m_aProjProps.m_fFarDistance / 12.0);
+
+	UpdateProjectorProperties();
+	return true;
 }
 
 void TFlashlight::InitInLevel() // FUNCTION: SHH 0x10e4c810
@@ -190,8 +222,241 @@ void TFlashlight::InitInLevel() // FUNCTION: SHH 0x10e4c810
 	}
 }
 
-void TFlashlight::RenderAtEndOfFrame() // STUB: SHH 0x10e4c840
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TFlashlight::RenderAtEndOfFrame() // FUNCTION: SHH 0x10e4c840
 {
+	if (!m_pSpotLight)
+		return;
+	TTimerManager::PushTimer(__FILE__, __LINE__, "TFlashlight");
+	const bool isOnNow = m_bOn || m_omniProp.m_bAlwaysOn;
+	IInvestigation* pInvestigation = IInvestigation::GetActiveInvestigation();
+	bool bInvestigationActive = false;
+	if (pInvestigation)
+		bInvestigationActive = !pInvestigation->InvitingOrOff();
+	if (m_partFogHighlighting && !bInvestigationActive)
+	{
+		if (m_partFogHighlightFactor < 1.0)
+		{
+			m_partFogHighlightFactor += TGO::GetElapsedTimeThisFrame() / MathMax(0.0001f, m_partFogHighlightingInterpTime);
+			if (m_partFogHighlightFactor > 1.0)
+				m_partFogHighlightFactor = 1.0f;
+		}
+	}
+	else if (m_partFogHighlightFactor > 0.0)
+	{
+		m_partFogHighlightFactor -= TGO::GetElapsedTimeThisFrame() / MathMax(0.0001f, m_partFogHighlightingInterpTime);
+		if (m_partFogHighlightFactor < 0.0)
+			m_partFogHighlightFactor = 0.0f;
+	}
+	TRndWeatherParticleFog::PullLightParamsFromFlashlight(m_pSpotLight, isOnNow, m_partFogHighlightFactor);
+	if (isOnNow)
+	{
+		bool bAddlight = false;
+		if (m_SourceMtx.IsUsingCharacter())
+		{
+			if (!m_SourceMtx.GetCharacter()->Disabled() && !m_SourceMtx.GetCharacter()->Ghosted())
+				bAddlight = true;
+		}
+		else if (m_SourceMtx.IsUsingWorldMtx())
+		{
+			bAddlight = true;
+		}
+		else if (m_SourceMtx.IsUsingObject())
+		{
+			bAddlight = true;
+			IObject* pCam = TGO::GetCamera();
+			if (m_SourceMtx.GetObject() != pCam)
+			{
+				m_SourceMtx.ConvertToObjectRelative(pCam);
+				m_TargetMtx.ConvertToObjectRelative(pCam);
+			}
+		}
+		if (bAddlight)
+		{
+			if (s_fOverrideRange * 12.0 != m_aProjProps.m_fFarDistance)
+			{
+				m_aProjProps.m_fFarDistance = (float)(s_fOverrideRange * 12.0);
+				m_pSpotLight->SetRange(m_aProjProps.m_fFarDistance);
+				m_pLight->SetFarClip(m_aProjProps.m_fFarDistance);
+			}
+			UpdateAllLightPositions();
+			TickOmniFlicker();
+			if (m_aProjProps.m_bEnabled && m_bOn)
+				m_pLight->TRndLight::AddToRenderList(TRndScene::GetDefaultWorldListID());
+			float rgb = m_omniProp.m_color.r + m_omniProp.m_color.g + m_omniProp.m_color.b;
+			if (rgb != 0.0 && !bInvestigationActive)
+			{
+				m_omniProp.SynchronizeOmniRenderState(true);
+				if (m_bOn)
+					m_pSpotLight->AddToRenderList(TRndScene::GetDefaultWorldListID());
+			}
+			else if (bInvestigationActive)
+			{
+				m_omniProp.SynchronizeOmniRenderState(false);
+			}
+		}
+		else
+		{
+			m_omniProp.SynchronizeOmniRenderState(false);
+		}
+		if (m_bDebug_Enabled)
+		{
+			TRnd3DPrim::Line(m_CurSourceMtx.rl, m_CurTargetMtx.rl, 0.3f, g_colorYellow, false, -1);
+			TRnd3DPrim::CoordinateSystem(m_CurSourceMtx, TVector(1.0f, 1.0f, 1.0f), TVector(0.0f, 0.0f, 0.0f), 0.5f, false, g_colorRed, g_colorGreen, g_colorBlue, -1);
+			if (m_bInterpTarget)
+			{
+				float time;
+				TVector to;
+				TVector from;
+				TMatrix4 mat;
+				m_IterpMtx.GetDebugInfo(mat, from, to, time);
+				TMatrix4 convmat(true);
+				convmat.rl = from;
+				m_IterpConversionMtx.StoreAsObjectRelative(convmat, TGO::GetCamera());
+				from = m_IterpConversionMtx.Mtx_GetWorld().rl;
+				convmat.rl = to;
+				m_IterpConversionMtx.StoreAsObjectRelative(convmat, TGO::GetCamera());
+				to = m_IterpConversionMtx.Mtx_GetWorld().rl;
+				convmat.rl = mat.rl;
+				m_IterpConversionMtx.StoreAsObjectRelative(convmat, TGO::GetCamera());
+				mat.rl = m_IterpConversionMtx.Mtx_GetWorld().rl;
+				TRnd3DPrim::Sphere(from, 2.0f, g_colorRed, 6, 6, false, false, -1);
+				TRnd3DPrim::Sphere(to, 2.0f, g_colorBlue, 6, 6, false, false, -1);
+				TRnd3DPrim::Sphere(mat, 2.0f, g_colorGreen, 6, 6, false, false, -1);
+				TRnd3DPrim::Line(from, mat.rl, 0.5f, g_colorYellow, false, -1);
+				TRnd3DPrim::Line(mat.rl, to, 0.5f, g_colorYellow, false, -1);
+			}
+			else
+			{
+				TRnd3DPrim::Sphere(m_CurTargetMtx, 3.0f, g_colorBlue, 6, 6, false, false, -1);
+			}
+			if (m_omniProp.m_bEnabled && m_omniProp.m_bWithinRange)
+			{
+				TRnd3DPrim::CoordinateSystem(m_omniProp.m_currentMatrix, TVector(1.0f, 1.0f, 1.0f), TVector(0.1f, 0.1f, 0.1f), 1.0f, false, g_colorBlue, g_colorBlue, g_colorBlue, -1);
+			}
+		}
+	}
+	else
+	{
+		m_omniProp.SynchronizeOmniRenderState(false);
+	}
+	UpdateLightEffectsStates();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
 TFlashlightOmniProperties* TFlashlight::GetOmniProperties() // FUNCTION: SHH 0x10e4d3a0
@@ -231,6 +496,31 @@ TFlashlightProperties* TFlashlight::GetProperties() // FUNCTION: SHH 0x10e4d620
 
 void TFlashlight::UpdateProjectorProperties() // STUB: SHH 0x10e4d640
 {
+	if (!m_pLight)
+		return;
+
+	s_fOverrideRange = (float)(m_aProjProps.m_fFarDistance / 12.0);
+	m_pLight->SetLightType((TRndLightType)m_aProjProps.m_nType);
+	m_pLight->SetShadowmapContainsStatic(m_aProjProps.m_bIsShadowCaster);
+	m_pLight->SetShadowmapContainsDynamic(m_aProjProps.m_bIsShadowCaster);
+	m_pLight->SetAttenuationType((TRndLightAttenuationType)m_aProjProps.m_nAttenuation, m_aProjProps.m_fAttenuationPower);
+	m_pLight->SetColor(m_aProjProps.m_rgbColor);
+	m_pLight->SetFOV(m_aProjProps.m_fFOV * 0.017453292f);
+	if (m_aProjProps.m_fZoffset < 0.0)
+		m_pLight->SetNearClip(m_aProjProps.m_fNearDistance - m_aProjProps.m_fZoffset);
+	else
+		m_pLight->SetNearClip(m_aProjProps.m_fNearDistance);
+	m_pLight->SetFarClip(m_aProjProps.m_fFarDistance);
+	m_pLight->SetAspectRatio(m_aProjProps.m_fAspectRatio);
+
+	if (m_aProjProps.m_bUseCustomTexture && !m_aProjProps.m_hndTexture.IsPtrValid() && m_aProjProps.m_strCustomTexture.Length() > 0)
+	{
+		m_aProjProps.m_hndTexture = TParticleSynthInterface::GetInterface()->Texture_Precache(*m_aProjProps.m_strCustomTexture, true);
+		if (m_aProjProps.m_hndTexture.IsPtrValid())
+			m_pLight->SetTexture(m_aProjProps.m_hndTexture);
+		else
+			Warning((TWarningCategory)6, TString("Failed to load projector light texture: %s", *m_aProjProps.m_strCustomTexture));
+	}
 }
 
 void TFlashlight::SetSourceTrackCharacterJoint(ICharacter* pChar, TString& jointname, TVector& jointoffset) // FUNCTION: SHH 0x10e4d9f0
@@ -435,12 +725,102 @@ void TFlashlight::RemoveLightExclusionsFromCharacter(ICharacter* pChar) // FUNCT
 	pChar->RemoveLightExclusion(m_pSpotLight);
 }
 
-void TFlashlight::GetTarget(TVector& vFrom, TVector& vTo) // STUB: SHH 0x10e4e440
+void TFlashlight::GetTarget(TVector& vFrom, TVector& vTo) // FUNCTION: SHH 0x10e4e440
 {
+	TCollision Collision;
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	TArray<IObject*> dIgnore;
+	dIgnore.Add(pPlayer);
+	dIgnore.Add((IObject*)pPlayer->pCapsules);
+	IObject* pCollidesWith = 0;
+	m_bStaticContact = false;
+	if (TGO::TestCollision_LineTrace(Collision, vFrom, vTo, m_TargetingBeamRadius, 0x114, &pCollidesWith, &dIgnore))
+	{
+		if (pCollidesWith)
+		{
+			if (m_pObjectInLight == pCollidesWith)
+			{
+				m_fObjectInLightTime += TGO::Time_GetModifiedElapsed();
+			}
+			else
+			{
+				// Original computes vDir and leaves it unused (Slayer_d.pdb).
+				TVector vDir = (vTo - vFrom).Normal();
+				m_fObjectInLightTime = 0.0f;
+				m_pObjectInLight = pCollidesWith;
+				m_vContactPoint = Collision.contactPoint;
+				m_vContactNormal = Collision.normal;
+			}
+		}
+		else
+		{
+			m_pObjectInLight = 0;
+			m_bStaticContact = true;
+			m_vContactPoint = Collision.contactPoint;
+			m_vContactNormal = Collision.normal;
+		}
+	}
 }
 
-void TFlashlight::UpdateAllLightPositions() // STUB: SHH 0x10e4e720
+void TFlashlight::UpdateAllLightPositions() // FUNCTION: SHH 0x10e4e720
 {
+	if (TGO::IsGameFrozen() && !TGO::IsFrozenTimeStepped())
+		return;
+
+	if (TGO::Cine_IsCutsceneRunning() || ((IAnimCamManager*)IAnimCamManager::GetSingleton())->IsPlaying() || TGO::Interface_MasterCamera()->GetPrimaryCamera()->GetPriority() == 2)
+	{
+		if (!m_bLockedDownForCinematic || (m_bLockedDownForCinematic && m_TargetMtx.GetMode() != CHAR_JOINT_REL_MTX))
+		{
+			TMatrix4 oldMtx = m_TargetMtx.Mtx_GetWorld();
+			float dist = 480.0f;
+			TVector vOff(-108.0f, -1680.0f, 204.0f);
+			float scale = (float)(dist / 1680.0);
+			TVector vScaled = vOff * scale;
+			SetInterpTargetMode(true);
+			SetTargetTrackCharacterJoint(m_SourceMtx.GetCharacter(), m_SourceMtx.GetJoint(), vScaled);
+			SnapInterpToTarget();
+			m_bLockedDownForCinematic = true;
+		}
+	}
+	else
+	{
+		m_bLockoutCinematicOverride = false;
+		if (m_bLockedDownForCinematic)
+		{
+			TMatrix4 oldMtx = m_TargetMtx.Mtx_GetWorld();
+			TVector vZero(0.0f, 0.0f, 0.0f);
+			SetInterpTargetMode(true);
+			float dist = 480.0f;
+			TVector vOff(204.0f, 108.0f, 1680.0f);
+			float scale = (float)(dist / 1680.0);
+			TVector vScaled = vOff * scale;
+			SetInterpTargetMode(true);
+			SetTargetTrackCharRelativeWithCamPitch(m_SourceMtx.GetCharacter(), TGO::GetCamera(), vScaled);
+			SnapInterpToTarget();
+			m_bLockedDownForCinematic = false;
+		}
+	}
+
+	if (!m_bInterpTarget)
+	{
+		m_CurSourceMtx = m_SourceMtx.Mtx_GetWorld();
+		m_CurTargetMtx = m_TargetMtx.Mtx_GetWorld();
+	}
+	else
+	{
+		TMatrix4 mat = m_IterpMtx.Elapse(0.016667f);
+		m_TargetMtx.SetCurrentRelMtx(mat);
+		m_CurSourceMtx = m_SourceMtx.Mtx_GetWorld();
+		m_CurTargetMtx = m_TargetMtx.Mtx_GetWorld();
+		if (!m_IterpMtx.IsActive())
+			m_bInterpTarget = false;
+	}
+
+	m_CurDirection = (m_CurTargetMtx.rl - m_CurSourceMtx.rl).Normal();
+	SetProjectorPosition();
+	SetOmniPosition();
+	SetPerPixelSpotPosition();
+	SetLightEffectsPositions();
 }
 
 void TFlashlight::SnapInterpToTarget() // FUNCTION: SHH 0x10e4ec60
@@ -463,8 +843,39 @@ TVector TFlashlight::GetLightDirection() // FUNCTION: SHH 0x10e4ed40
 	return (m_CurTargetMtx.rl - m_CurSourceMtx.rl).Normal();
 }
 
-void TFlashlight::SetOmniPosition() // STUB: SHH 0x10e4ed80
+void TFlashlight::SetOmniPosition() // FUNCTION: SHH 0x10e4ed80
 {
+	TVector vFrom(m_CurSourceMtx.rl);
+	TMatrix4 mat;
+	Matrix4LookAt(mat, vFrom, m_CurTargetMtx.rl, g_vY);
+	if (m_omniProp.m_bOffsetFromBlocker)
+	{
+		GetTarget(m_CurSourceMtx.rl, m_CurTargetMtx.rl);
+		m_omniProp.m_bWithinRange = false;
+		if (m_pObjectInLight || m_bStaticContact)
+		{
+			TVector vDist = m_vContactPoint - m_CurSourceMtx.rl;
+			float fDist = vDist.Length();
+			m_omniProp.m_currentBrightness = m_omniProp.m_maxBrightness;
+			if (fDist <= m_omniProp.m_maxDistance)
+			{
+				m_omniProp.m_bWithinRange = true;
+				m_omniProp.m_currentMatrix = mat;
+				m_omniProp.m_currentMatrix.rx *= -1.0f;
+				m_omniProp.m_currentMatrix.rz *= -1.0f;
+				m_omniProp.m_currentMatrix.rl = m_vContactPoint + mat.rx * m_omniProp.m_offset.x + mat.ry * m_omniProp.m_offset.y + mat.rz * m_omniProp.m_offset.z;
+				m_omniProp.m_pOmniLight->SetMatrix(m_omniProp.m_currentMatrix);
+			}
+		}
+	}
+	else if (m_omniProp.m_useAttachmentPoint)
+	{
+		m_omniProp.m_currentBrightness = m_omniProp.m_maxBrightness;
+		m_omniProp.m_currentMatrix = mat;
+		m_omniProp.m_currentMatrix.rl = mat.rl + mat.rx * m_omniProp.m_offset.x + mat.ry * m_omniProp.m_offset.y + mat.rz * m_omniProp.m_offset.z;
+		m_omniProp.m_pOmniLight->SetMatrix(m_omniProp.m_currentMatrix);
+		m_omniProp.m_bWithinRange = true;
+	}
 }
 
 void TFlashlight::SetPerPixelSpotPosition() // STUB: SHH 0x10e4f190 // The position and direction calls agree; the retail frame reserves additional storage.
