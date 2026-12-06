@@ -66,24 +66,24 @@ TWeaponComponentBase* TWeaponComponentController::operator()(TXMLPropertyFormatt
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TWeaponComponentBase* TWeaponComponentPrecacheController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10438a50
+{
+	if (StrICmp(name, "WeaponComponentBase") == 0) { TWeaponComponentBase* p = new TWeaponComponentBase(); p->PreCache(f); delete p; return 0; }
+	if (StrICmp(name, "Melee") == 0) { TWeaponComponentMelee* p = new TWeaponComponentMelee(); p->PreCache(f); delete p; return 0; }
+	if (StrICmp(name, "Equip") == 0) { TWeaponComponentEquip* p = new TWeaponComponentEquip(); p->PreCache(f); delete p; return 0; }
+	if (StrICmp(name, "Pickup") == 0) { TWeaponComponentPickup* p = new TWeaponComponentPickup(); p->PreCache(f); delete p; return 0; }
+	if (StrICmp(name, "Pack") == 0) { TWeaponComponentPack* p = new TWeaponComponentPack(); p->PreCache(f); delete p; return 0; }
+	if (StrICmp(name, "Ammo") == 0) { TWeaponComponentAmmo* p = new TWeaponComponentAmmo(); p->PreCache(f); delete p; return 0; }
+	if (StrICmp(name, "AmmoPool") == 0) { TWeaponComponentAmmoPool* p = new TWeaponComponentAmmoPool(); p->PreCache(f); delete p; return 0; }
+	if (StrICmp(name, "Shoot") == 0) { TWeaponComponentShoot* p = new TWeaponComponentShoot(); p->PreCache(f); delete p; return 0; }
+	if (StrICmp(name, "ShootBurst") == 0) { TWeaponComponentShootBurst* p = new TWeaponComponentShootBurst(); p->PreCache(f); delete p; return 0; }
+	if (StrICmp(name, "ShootAuto") == 0) { TWeaponComponentShootAuto* p = new TWeaponComponentShootAuto(); p->PreCache(f); delete p; return 0; }
+	if (StrICmp(name, "OmniLight") == 0) { TWeaponComponentOmniLight* p = new TWeaponComponentOmniLight(); p->PreCache(f); delete p; return 0; }
+	if (StrICmp(name, "Casing") == 0) { TWeaponComponentCasing* p = new TWeaponComponentCasing(); p->PreCache(f); delete p; return 0; }
+	if (StrICmp(name, "Attach") == 0) { TWeaponComponentAttach* p = new TWeaponComponentAttach(); p->PreCache(f); delete p; return 0; }
+	if (StrICmp(name, "GlowSubMesh") == 0) { TWeaponComponentHighlight* p = new TWeaponComponentHighlight(); p->PreCache(f); delete p; return 0; }
+	return TGCoreInterface::GetGCoreInterface()->PrecacheCustomWeaponComponents(f, name);
+}
 
 
 
