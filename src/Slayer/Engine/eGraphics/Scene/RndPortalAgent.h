@@ -138,7 +138,11 @@ public:
 	virtual void Execute();
 	void PreCacheStatic();
 	void PreCacheDynamic();
-	unsigned int GetSkyBoxSectors(TRndSector**& ppSkyboxSectors);
+	unsigned int GetSkyBoxSectors(TRndSector**& ppSkyboxSectors)
+	{
+		ppSkyboxSectors = s_pSkyBoxSectors;
+		return s_numSkyboxSectors;
+	}
 	void SetStaticObjectList(TRndSceneLinkManager** ppStaticCache, bool bIsStatic);
 	void SetVisibilityThreshold(ePlaneClipTest visibilityThreshold);
 	void SetExclusionCameras(signed char* pCamID, unsigned int numCameras);
@@ -148,9 +152,9 @@ public:
 	unsigned int GetObjectSectors(TRndStaticRenderable* pRenderable, TRndSectorList& curSectors);
 	TRndPortalHull* GetHullBase(int& hullCount);
 	TRndPortalHull* GetAntiHullBase(int& hullCount);
-	unsigned int GetLODLevel();
+	unsigned int GetLODLevel() { return m_lodLevel; }
 	static void CacheSector(TRndSector* pSector, TBoundBox& worldBound);
-	static unsigned int GetNumValidSectors();
+	static unsigned int GetNumValidSectors() { return s_validSectorCnt; }
 	static TRndSector* GetSector(TRndSectorList& secList, const unsigned int idx);
 	static void InvalidateSectorCache() { s_sectorCacheValid = false; }
 	static void FreeCachedSectorLight(TRndSector* pLightSector, bool bRemoveFromSectorList);

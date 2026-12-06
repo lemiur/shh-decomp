@@ -26,6 +26,10 @@ __declspec(align(16)) struct TPlane
 		Projected = Vector - TVector(n * (Vector ^ TVector(n)));
 	}
 	void IntersectLine(TVector& pResult, const TVector& pDir, const TVector& pOrigin);
+	TPlane operator-() const // FUNCTION: SHH 0x110e2c70
+	{
+		return TPlane(TVector(TVectorP(-n.x, -n.y, -n.z)), -d);
+	}
 };
 
 inline void TPlane::Set(const TVector& pNormal, const TVector& pPoint)
