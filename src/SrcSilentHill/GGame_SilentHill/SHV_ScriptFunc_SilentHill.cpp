@@ -1249,7 +1249,6 @@ int char_script_BaseCharacter::Weapon_GetCharacterUnderCursor(int stance) // FUN
 
 
 
-
 bool char_script_BaseCharacter::IsTargetingReticleEnabled() // FUNCTION: SHH 0x10ddded0 // Pending comparison with the retail body.
 {
 	return static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Reticule_IsActive();
