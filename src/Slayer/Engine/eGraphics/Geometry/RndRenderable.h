@@ -519,6 +519,10 @@ inline void TRndRenderable::VisualHint_Tint(const float opacity, const TRGBA& ti
 	SetOpacityStateFlag(opacity, threadIndex);
 	m_visualHints[threadIndex].Add(new TRndVisualHint_Tint(opacity, tintCol, addCol, bApplyAsAmbient));
 }
+inline void TRndRenderable::VisualHint_UVMod(const TMatrix3& mtx, unsigned int channel, const TResource<TRndMaterial>& pMaterial)
+{
+	AddVisualHintToMaterial(pMaterial, new TRndVisualHint_UVMod(mtx, channel));
+}
 inline void TRndRenderable::VisualHint_UVMod(const TVector2& bias, unsigned int channel, const TResource<TRndMaterial>& pMaterial)
 {
 	AddVisualHintToMaterial(pMaterial, new TRndVisualHint_UVMod(bias, channel));
