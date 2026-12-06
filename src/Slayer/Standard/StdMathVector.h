@@ -142,6 +142,7 @@ struct TVectorP
 	TVectorP operator%(const TVectorP& pSrc) const;
 	TVectorP& operator+=(const TVectorP& pSrc);
 	TVectorP& operator-=(const TVectorP& pSrc);
+	TVectorP& operator*=(const TVectorP& pSrc);
 	float Normalize();
 	float LengthSquared() const { return x * x + y * y + z * z; }
 	bool IsZero() const { return x == 0.0f && y == 0.0f && z == 0.0f; }
@@ -166,6 +167,30 @@ inline TVectorP TVectorP::operator*(float pMul) const // FUNCTION: SHH 0x1009296
 inline TVectorP TVectorP::operator-(const TVectorP& pSrc) const
 {
 	return TVectorP(x - pSrc.x, y - pSrc.y, z - pSrc.z);
+}
+
+inline TVectorP& TVectorP::operator+=(const TVectorP& pSrc) // FUNCTION: SHH 0x10331700
+{
+	x += pSrc.x;
+	y += pSrc.y;
+	z += pSrc.z;
+	return *this;
+}
+
+inline TVectorP& TVectorP::operator-=(const TVectorP& pSrc) // FUNCTION: SHH 0x10331830
+{
+	x -= pSrc.x;
+	y -= pSrc.y;
+	z -= pSrc.z;
+	return *this;
+}
+
+inline TVectorP& TVectorP::operator*=(const TVectorP& pSrc) // FUNCTION: SHH 0x103315d0
+{
+	x *= pSrc.x;
+	y *= pSrc.y;
+	z *= pSrc.z;
+	return *this;
 }
 
 inline float TVector::Normalize() // FUNCTION: SHH 0x1007b5c0

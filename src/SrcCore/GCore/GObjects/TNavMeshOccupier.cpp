@@ -9,76 +9,73 @@
 #include "../AIDatabase.h"
 #include "../AITools.h"
 #include "../AIBrain.h"
+#include "../AIAStarNavMeshFace.h"
 #include "AI.h"
 #include "../../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
 #include "../../../Slayer/Tools/HavokTools/GNavMesh/nm_pathnode.h"
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
+#include "PC/StdMathMatrix_pc.hpp"
 #include <float.h>
 
 static int s_nUnblockTimerOffset = 0;
 static int s_nRetestTimerOffset = 0;
 
+struct TObjectOverlapCallbackData // FUNCTION: SHH 0x10332320 ??0TObjectOverlapCallbackData@@QAE@XZ
+{
+	IObject* pObj;
+	TNavMeshOccupier* pOccupier;
+	TVector ObjLoc;
+	TBoundBox ObjBound;
+	TVector corner[4];
+	TPlane planes[4];
+	float sideLenSq[4];
+	TVector corner2[4];
+	TVector AABEdge[4];
+	TNMFaceLocater objOnFace;
 
+	void Set(IObject* pObject, TNavMeshOccupier* pOccupier) // FUNCTION: SHH 0x103318c0
+	{
+		pObj = pObject;
+		this->pOccupier = pOccupier;
+		ObjLoc.Set(pObj->Mtx_GetPosition());
+		pObj->Phys_GetAABB(ObjBound);
+		corner[0] = TVector(ObjBound.m_vMin.x, ObjBound.m_vMin.y, ObjBound.m_vMin.z);
+		corner[1] = TVector(ObjBound.m_vMin.x, ObjBound.m_vMin.y, ObjBound.m_vMax.z);
+		corner[2] = TVector(ObjBound.m_vMax.x, ObjBound.m_vMin.y, ObjBound.m_vMax.z);
+		corner[3] = TVector(ObjBound.m_vMax.x, ObjBound.m_vMin.y, ObjBound.m_vMin.z);
+		planes[0] = TPlane(corner[1] - corner[0], corner[0]);
+		planes[1] = TPlane(corner[2] - corner[1], corner[1]);
+		planes[2] = TPlane(corner[3] - corner[2], corner[2]);
+		planes[3] = TPlane(corner[0] - corner[3], corner[3]);
+		for (unsigned int nPlane = 0; nPlane < 4; ++nPlane)
+		{
+			unsigned int nCorner1 = nPlane;
+			unsigned int nCorner2 = (nPlane == 0) ? 3 : nPlane - 1;
+			const TVector& corner1 = corner[nCorner1];
+			corner2[nPlane].Set(corner[nCorner2]);
+			AABEdge[nPlane].Set(corner1 - corner2[nPlane]);
+			sideLenSq[nPlane] = AABEdge[nPlane].Length();
+			sideLenSq[nPlane] *= sideLenSq[nPlane];
+		}
+		objOnFace.Set(0xff, 0xffff);
+	}
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static void NavObjectOnFaceCallback(TAIAStarNodeNavMeshFace* pFaceNode, void* pData) // FUNCTION: SHH 0x1032d1e0 static NavObjectOnFaceCallback
+{
+	TObjectOverlapCallbackData* pCallbackdata = static_cast<TObjectOverlapCallbackData*>(pData);
+	IObject* pObj = pCallbackdata->pObj;
+	if (!pObj)
+		return;
+	TNavMesh* pNavmesh = TNavMesh::GetInstance();
+	TNMArea* pArea = pNavmesh->GetArea(pFaceNode->m_FaceNode);
+	float dist;
+	if (pNavmesh->PointInFace(pFaceNode->m_FaceNode, pCallbackdata->ObjLoc, dist))
+	{
+		pCallbackdata->objOnFace = pFaceNode->m_FaceNode;
+	}
+}
 
 
 
@@ -345,45 +342,48 @@ void TNavMeshOccupier::UnregisterBlocker() // FUNCTION: SHH 0x1032cd20
 	m_blockerID = -1;
 }
 
+void TNavMeshOccupier::FindNearestFace(IObject* pObj) // FUNCTION: SHH 0x1032cd70
+{
+	if (!m_NM_NearestFace.IsValid())
+		return;
 
+	TObjectOverlapCallbackData callbackdata;
+	callbackdata.Set(pObj, this);
+	TNavMesh* pNavmesh = TNavMesh::GetInstance();
+	static TArray<TVector> faceverts;
+	faceverts.Clear();
+	pNavmesh->GetFaceVerts(m_NM_NearestFace, faceverts);
 
+	TVector edge1 = faceverts[0] - faceverts[1];
+	TVector edge2 = faceverts[3] - faceverts[2];
+	TVector facenorm = edge1 % edge2;
+	facenorm.Normalize();
+	edge2 = facenorm % edge1;
 
+	TVector width = edge1.Normal();
+	TVector depth = edge2.Normal();
+	TBoundBox ExpandedObjBound(callbackdata.ObjBound);
+	width *= 5.0f;
+	depth *= 5.0f;
+	TVector scale;
+	scale = width + depth + facenorm;
+	ExpandedObjBound.Scale(scale);
 
+	m_AStarCallback_AABBOverlap.SetObjBound(ExpandedObjBound);
+	m_NavFaceSearch.MapSetObject(pObj);
+	m_NavFaceSearch.MapSetNeighborCallback(&m_AStarCallback_AABBOverlap);
+	m_NavFaceSearch.MapSetCallback(NavObjectOnFaceCallback, &callbackdata);
+	m_NavFaceSearch.FloodFill(m_NM_NearestFace, 0.0f);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (callbackdata.objOnFace.IsValid())
+	{
+		m_NM_NearestFace = callbackdata.objOnFace;
+	}
+	else
+	{
+		m_NM_NearestFace.Set(0xff, 0xffff);
+	}
+}
 
 
 
