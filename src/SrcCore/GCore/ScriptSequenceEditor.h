@@ -412,7 +412,7 @@ struct TInGameSequenceEditorCharacterElement : public TI_C_D_D_Element
 	RTTI_DECLARE_NO_ID(TInGameSequenceEditorCharacterElement, TI_C_D_D_Element)
 	TInGameSequenceEditorCharacterElement(TInGameSequenceEditor* pMaster, ICharacter* pCharacter); // scriptsequenceeditor.cpp:2130
 	virtual ~TInGameSequenceEditorCharacterElement() {} // override, scriptsequenceeditor.h:294
-protected:
+protected: friend struct TInGameSequenceEditor;
 	ICharacter* m_pCharacter; /* +0x024 */
 }; // sizeof 0x28
 

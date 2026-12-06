@@ -21,7 +21,7 @@
 // GLOBAL: SHH 0x11aa3b84
 TInGameSequenceEditor* TInGameSequenceEditor::ms_pInstance;
 #include "GObjects/CameraTools.h"
-
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 
 
 
@@ -961,10 +961,50 @@ void TInGameSequenceEditor::Hide() // FUNCTION: SHH 0x1085c010
 
 
 
+void TInGameSequenceEditor::GetListOfNearCharactersAndHighlightSelected() // FUNCTION: SHH 0x1085c2a0
+{
+	if (m_pMainGroup->GetNumberOfElements() > 0)
+	{
+		bool bCollapsable = m_pMainGroup->IsCollabsable();
+		m_pMainGroup->SetCollapsable(false);
+		TInGameSequenceEditorCharacterElement* pElement = rtti_cast<TInGameSequenceEditorCharacterElement>(m_pMainGroup->GetFocusElement());
 
+		ASSERT(pElement);
+		bool bWasChanged = m_bCharacterChanged;
+		m_bCharacterChanged = m_pSelectedCharacter != pElement->m_pCharacter || m_bCharacterChanged;
+		if (bWasChanged != m_bCharacterChanged)
+			m_timeScrubber.ResetEvents();
+		m_pSelectedCharacter = pElement->m_pCharacter;
+		m_pMainGroup->SetCollapsable(bCollapsable);
+	}
+	m_pMainGroup->DeleteAllElements();
+	IObject* pPlayer = TGO::GetPlayer();
+	if (!pPlayer)
+		return;
+	TArray<ICharacter*> dChars;
+	TProximity prox;
+	TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dChars), prox, ICharacter::GetClassScriptDef(), true, -1, true);
+	TVector playerPos = pPlayer->Mtx_GetWorld().rl;
 
 
 
+	for (int i = 0; i < dChars.Length(); ++i)
+	{
+		ICharacter* pChar = dChars[i];
+		if (pChar->Disabled() || pChar->WaitingForDeletion())
+			continue;
+		if (pChar->Ghosted())
+			continue;
+		TInGameSequenceEditorCharacterElement* pElem = new TInGameSequenceEditorCharacterElement(this, pChar);
+		TI_C_D_D_Element::SetStandard(pElem, true);
+		pElem->SetText(TString("%s_%d", pChar->GetName(), pChar->GetID()));
+		m_pMainGroup->AddElement(pElem);
+		if (m_pSelectedCharacter == pChar)
+			m_pMainGroup->SetFocusElement(pElem);
+	}
+	bool bCollapsable = m_pMainGroup->IsCollabsable();
+	m_pMainGroup->SetCollapsable(false);
+	TInGameSequenceEditorCharacterElement* pElement = rtti_cast<TInGameSequenceEditorCharacterElement>(m_pMainGroup->GetFocusElement());
 
 
 
@@ -980,51 +1020,12 @@ void TInGameSequenceEditor::Hide() // FUNCTION: SHH 0x1085c010
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERT(pElement);
+	m_pSelectedCharacter = pElement->m_pCharacter;
+	m_pMainGroup->SetCollapsable(bCollapsable);
+	TRGBA color(0.5f, 1.0f, 0.0f, 0.0f);
+	TRnd3DPrim::Cylinder(m_pSelectedCharacter->Mtx_GetWorld(), m_pSelectedCharacter->GetPrimaryBoundRadius(), m_pSelectedCharacter->GetPrimaryBoundHeight(), color, 6, 6, false, false, -1);
+}
 TInGameSequenceEditor* TInGameSequenceEditor::Instance() // FUNCTION: SHH 0x1085c890 // Verify the aligned allocation, constructor call and singleton assignment.
 {
 	if (!ms_pInstance)
@@ -1328,68 +1329,69 @@ void TInGameSequenceEditor::AlterWindowVisibility(bool bVisible, TInteractiveCon
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInGameSequenceEditor::PositionWindowByDelta(const TVector2& delta) // FUNCTION: SHH 0x1085e240
+{
+	switch (m_ePositioningWindow)
+	{
+	case MAIN_WINDOW:
+		{
+			TVector2 newWindowPosition = GetWindowPosition() + delta;
+			SetWindowPosition(newWindowPosition);
+			break;
+		}
+	case CHARACTER_SELECTED_WINDOW:
+		{
+			TVector2 newWindowPosition = GetCharacterSelectedGroup()->GetWindowPosition() + delta;
+			GetCharacterSelectedGroup()->SetWindowPosition(newWindowPosition);
+			break;
+		}
+	case SEQUENCE_SELECTED_WINDOW:
+		{
+			TVector2 newWindowPosition = GetSequenceSelectedGroup()->GetWindowPosition() + delta;
+			GetSequenceSelectedGroup()->SetWindowPosition(newWindowPosition);
+			break;
+		}
+	case ALL_SEQUENCE_EVENTS_WINDOW:
+		{
+			TVector2 newWindowPosition = GetAllEventsGroup()->GetWindowPosition() + delta;
+			GetAllEventsGroup()->SetWindowPosition(newWindowPosition);
+			break;
+		}
+	case SELECTED_SEQUENCE_EVENT_WINDOW:
+		{
+			TVector2 newWindowPosition = GetSelectedEventsGroup()->GetWindowPosition() + delta;
+			GetSelectedEventsGroup()->SetWindowPosition(newWindowPosition);
+			break;
+		}
+	case SOUND_LIST_WINDOW:
+		{
+			TVector2 newWindowPosition = GetSoundListGroup()->GetWindowPosition() + delta;
+			GetSoundListGroup()->SetWindowPosition(newWindowPosition);
+			break;
+		}
+	case CREATING_TICK_EVENT_WINDOW:
+		{
+			TVector2 newWindowPosition = GetCreateTickEventGroup()->GetWindowPosition() + delta;
+			GetCreateTickEventGroup()->SetWindowPosition(newWindowPosition);
+			break;
+		}
+	case CREATING_LOAD_EVENT_WINDOW:
+		{
+			TVector2 newWindowPosition = GetCreateLoadEventGroup()->GetWindowPosition() + delta;
+			GetCreateLoadEventGroup()->SetWindowPosition(newWindowPosition);
+			break;
+		}
+	case TIME_SCRUBBER:
+		{
+			TVector2 newWindowPosition = m_timeScrubber.GetPosition() + delta;
+			m_timeScrubber.SetPosition(newWindowPosition);
+			break;
+		}
+	default:
+		ASSERT(FALSE);
+		break;
+	}
+}
 
 void TInGameSequenceEditor::MoveSelectedEvents(int frameDelta) // FUNCTION: SHH 0x1085e9f0
 {
@@ -1405,8 +1407,6 @@ void TInGameSequenceEditor::ExecuteConsoleCommand() // FUNCTION: SHH 0x1085ea10
 
 	IStandard->base.pIF->lpConsole->SetActive(false, false);
 }
-
-
 
 bool TInGameSequenceEditor::GetVisible() // FUNCTION: SHH 0x1085ea70
 {
@@ -2237,30 +2237,28 @@ int TInGameSequenceEditorEventElement::SortElementsByTick(TI_C_D_D_Element* cons
 	return 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TInGameSoundListGroup::TInGameSoundListGroup(TInGameSequenceEditor* pMasterDisplay) // FUNCTION: SHH 0x10862370
+	: TInGameSequenceEditorBaseGroup(pMasterDisplay), m_selectSoundCommand(0), m_bCreateNewLoadedSound(false), m_bSelectLoadedSound(false), m_bSelectSound(false), m_bLoad(true)
+{
+	m_pLoadedSoundList = new TI_C_D_D_ElementGroup(this, TString("Loaded Sounds"));
+	TI_C_D_D_ElementGroup::SetStandard(m_pLoadedSoundList, true);
+	m_pLoadedSoundList->SetFocus(true);
+	m_pSoundList = new TI_C_D_D_ElementGroup(this, TString("Sound List"));
+	TI_C_D_D_ElementGroup::SetStandard(m_pSoundList, true);
+	m_pSoundList->SetFocus(true);
+	TI_C_D_D_ElementToggle* pToggle = new TI_C_D_D_ElementToggle(this, TString("Create Loaded Sound"), m_bCreateNewLoadedSound);
+	TI_C_D_D_ElementToggle::SetStandard(pToggle, true);
+	pToggle->SetDisplayFieldValue(false);
+	AddElementToMainGroup(pToggle);
+	pToggle = new TI_C_D_D_ElementToggle(this, TString("Select Loaded Sound"), m_bSelectLoadedSound);
+	TI_C_D_D_ElementToggle::SetStandard(pToggle, true);
+	pToggle->SetDisplayFieldValue(false);
+	AddElementToMainGroup(pToggle);
+	m_selectSoundCommand.SetMasterDisplay(this);
+	m_selectSoundCommand.AddCommand(DIK_RETURN);
+	m_selectSoundCommand.AddCommand(DIK_NUMPADENTER);
+	m_selectSoundCommand.AddCommand(DIK_4);
+}
 TInGameSoundListGroup::~TInGameSoundListGroup() // FUNCTION: SHH 0x108628b0
 {
 	delete m_pLoadedSoundList;
@@ -2277,6 +2275,8 @@ bool TInGameSoundListGroup::Init() // FUNCTION: SHH 0x108629d0
 	LookUpSoundList();
 	return true;
 }
+
+
 
 
 bool TInGameSoundListGroup::StartUp() // FUNCTION: SHH 0x10862a30
@@ -2412,7 +2412,6 @@ void TInGameSoundListGroup::DrawDebugInfo(const TRectangle& rectangle, const TVe
 
 
 
-
 static const char* g_tickEventTypeNames[] = { "Play Sound", "Footstep", 0 };
 
 
@@ -2495,98 +2494,97 @@ bool TInGameCreateTickEventGroup::EventCreationDone() // FUNCTION: SHH 0x1086370
 	return false;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInGameCreateTickEventGroup::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x10863800
+{
+	if (!GetDrawText())
+		return;
+	if (m_exitCommand.On(true))
+	{
+		m_bDoneCreatingEvent = true;
+		if (m_pLastCreatedEvent)
+		{
+			m_dCreatedEvents.RemoveItem(m_pLastCreatedEvent);
+			delete m_pLastCreatedEvent;
+			m_pLastCreatedEvent = NULL;
+		}
+		return;
+	}
+	if (m_bCreateEvent)
+	{
+		m_bCreateEvent = false;
+		TCharEvent_TickEvent* pEvent = CreateTickEventFromEnum(m_eCreateEventType);
+		if (!pEvent)
+		{
+			CreateError(TString("Invalid Event Type Creation Not Possible"), false);
+		}
+		else
+		{
+			bool bWasLocked = StdGetInterface()->base.pIF->pRes->IsDebugLockEnabled();
+			if (!bWasLocked)
+				StdGetInterface()->base.pIF->pRes->BeginDebugLock();
+			bool bFound = false;
+			pEvent->SetTick(GetMasterDisplay()->GetCurrentTick());
+			for (int i = GetSelectedCharacter()->m_eventManagers.Length() - 1; i >= 0; --i)
+			{
+				m_pLastCharEventSequence = GetSelectedCharacter()->m_eventManagers[i]->m_sequenceTable.GetHash().Find(GetCharacterSelectedGroup()->GetSequenceName());
+				if (m_pLastCharEventSequence)
+				{
+					bFound = true;
+					m_bEventCreated = true;
+					m_pLastEventManager = GetSelectedCharacter()->m_eventManagers[i];
+				}
+			}
+			if (!bFound)
+			{
+				if (GetSelectedCharacter()->m_eventManagers.Length() == 0)
+				{
+					CreateError(TString("This character has no event managers cannot create a sequence event"), false);
+					delete pEvent;
+					pEvent = NULL;
+				}
+				else
+				{
+					m_pLastCharEventSequence = new TCharEvent_Sequence;
+					m_pLastCharEventSequence->SetParent(GetSelectedCharacter()->m_eventManagers[0]->m_pEventTree);
+					m_pLastCharEventSequence->m_seqName = GetCharacterSelectedGroup()->GetSequenceName();
+					GetSelectedCharacter()->m_eventManagers[0]->AddEventToEventTree(m_pLastCharEventSequence);
+					GetSelectedCharacter()->m_eventManagers[0]->ReCreateSequenceHashTable();
+					m_bEventCreated = true;
+					m_pLastEventManager = GetSelectedCharacter()->m_eventManagers[0];
+				}
+			}
+			if (!bWasLocked)
+				StdGetInterface()->base.pIF->pRes->EndDebugLock();
+			if (pEvent)
+			{
+				m_pEventData->DeleteAllElements();
+				TI_C_D_D_Creator::CreateTI_C_D_D_Elements(m_pEventData, pEvent);
+				TI_C_D_D_ElementToggle* pToggle = new TI_C_D_D_ElementToggle(this, TString("Event Creation Over"), m_bDoneCreatingEvent);
+				TI_C_D_D_ElementToggle::SetStandard(pToggle, true);
+				pToggle->SetDisplayFieldValue(false);
+				m_pEventData->AddElement(pToggle);
+				m_dCreatedEvents.Add(pEvent);
+				m_pLastCreatedEvent = pEvent;
+			}
+			else
+			{
+				m_bDoneCreatingEvent = true;
+			}
+		}
+	}
+	if (m_bEventCreated)
+	{
+		DrawDebugInfoResizeThis(rectangle, textExtent);
+		DrawDebugInfoResetParams();
+		m_pEventData->Tick();
+		DrawDebugInfoLines(rectangle, textExtent);
+		DrawDebugInfoErrorMessages(rectangle, textExtent);
+	}
+	else
+	{
+		TInteractiveConsoleDebugDisplay::DrawDebugInfo(rectangle, textExtent);
+	}
+}
 
 
 
@@ -2694,89 +2692,91 @@ bool TInGameCreateLoadEventGroup::EventCreationDone() // FUNCTION: SHH 0x1086455
 	return false;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInGameCreateLoadEventGroup::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x10864690
+{
+	if (!GetDrawText())
+		return;
+	if (m_exitCommand.On(true))
+	{
+		m_bDoneCreatingEvent = true;
+		if (m_pLastCreatedEvent)
+		{
+			m_dCreatedEvents.RemoveItem(m_pLastCreatedEvent);
+			delete m_pLastCreatedEvent;
+			m_pLastCreatedEvent = NULL;
+		}
+		return;
+	}
+	if (m_bCreateEvent)
+	{
+		m_bCreateEvent = false;
+		m_pLastCreatedEvent = CreateLoadEventFromEnum(m_eCreateEventType);
+		m_dCreatedEvents.Add(m_pLastCreatedEvent);
+		if (!m_pLastCreatedEvent)
+		{
+			CreateError(TString("Invalid Event Type Creation Not Possible"), false);
+		}
+		else
+		{
+			bool bWasLocked = StdGetInterface()->base.pIF->pRes->IsDebugLockEnabled();
+			if (!bWasLocked)
+				StdGetInterface()->base.pIF->pRes->BeginDebugLock();
+			bool bFound = false;
+			for (int i = GetSelectedCharacter()->m_eventManagers.Length() - 1; i >= 0; --i)
+			{
+				TCharEvent_Sequence* pSeq = GetSelectedCharacter()->m_eventManagers[i]->m_sequenceTable.GetHash().Find(GetCharacterSelectedGroup()->GetSequenceName());
+				if (pSeq)
+				{
+					m_pLastEventManager = GetSelectedCharacter()->m_eventManagers[i];
+					bFound = true;
+					m_bEventCreated = true;
+				}
+			}
+			if (!bFound)
+			{
+				if (GetSelectedCharacter()->m_eventManagers.Length() == 0)
+				{
+					CreateError(TString("This character has no event managers cannot create a load event"), false);
+					delete m_pLastCreatedEvent;
+					m_pLastCreatedEvent = NULL;
+				}
+				else
+				{
+					m_pLastEventManager = GetSelectedCharacter()->m_eventManagers[0];
+					bFound = true;
+					m_bEventCreated = true;
+				}
+			}
+			if (!bWasLocked)
+				StdGetInterface()->base.pIF->pRes->EndDebugLock();
+			if (m_pLastCreatedEvent)
+			{
+				m_pEventData->DeleteAllElements();
+				TI_C_D_D_Creator::CreateTI_C_D_D_Elements(m_pEventData, m_pLastCreatedEvent);
+				TI_C_D_D_ElementToggle* pToggle = new TI_C_D_D_ElementToggle(this, TString("Event Creation Over"), m_bDoneCreatingEvent);
+				TI_C_D_D_ElementToggle::SetStandard(pToggle, true);
+				pToggle->SetDisplayFieldValue(false);
+				m_pEventData->AddElement(pToggle);
+			}
+			else
+			{
+				m_bDoneCreatingEvent = true;
+			}
+		}
+	}
+	if (m_bEventCreated)
+	{
+		DrawDebugInfoResizeThis(rectangle, textExtent);
+		DrawDebugInfoResetParams();
+		m_pEventData->Tick();
+		DrawDebugInfoLines(rectangle, textExtent);
+		DrawDebugInfoErrorMessages(rectangle, textExtent);
+	}
+	else
+	{
+		TInteractiveConsoleDebugDisplay::DrawDebugInfo(rectangle, textExtent);
+	}
+}
 
 
 
@@ -3102,7 +3102,7 @@ bool TInGameSequenceEditorCommand::HasInputBeenUsed() const // FUNCTION: SHH 0x1
 // FUNCTION: SHH 0x1086ba30 ??_GTInGameSequenceEditor@@MAEPAXI@Z // Verify the emitted inline body and its retail vtable.
 // FUNCTION: SHH 0x1086ba70 ??1TInGameSequenceEditorCommand@@UAE@XZ
 // STUB: SHH 0x1086ba90 ??_GTInGameSequenceEditorCommand@@UAEPAXI@Z // Verify the compiler-generated deleting destructor.
-// STUB: SHH 0x1086bb50 ?GetCreateLoadEventGroup@TInGameSequenceEditor@@IAEPAUTInGameCreateLoadEventGroup@@XZ // Needs the retail load-event caller to emit the inline accessor.
+// FUNCTION: SHH 0x1086bb50 ?GetCreateLoadEventGroup@TInGameSequenceEditor@@IAEPAUTInGameCreateLoadEventGroup@@XZ
 // FUNCTION: SHH 0x1086bbb0 ??1TInGameSequenceEditorBaseGroup@@UAE@XZ // Verify the emitted inline body and its retail vtable.
 // FUNCTION: SHH 0x1086bc20 ?GetTypeInfo@TInGameSequenceEditorBaseGroup@@UBE?AUTTypeInfoPrim@@XZ // Verify the emitted inline body and its retail vtable.
 // FUNCTION: SHH 0x1086bc50 ?IsTypeOf@TInGameSequenceEditorBaseGroup@@UBE_NUTTypeInfoPrim@@@Z // Verify the emitted inline body and its retail vtable.
@@ -3262,7 +3262,7 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TInGameSequenceEdi
 template void* TXMLDataLoader::Res_DeserializeText<TInGameSequenceEditorXMLUserOptions>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x108705f0 ??$XML_DeserializeText@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInGameSequenceEditorXMLUserOptions@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TInGameSequenceEditorXMLUserOptions>(char const*, TInGameSequenceEditorXMLUserOptions&, TArchive&, int, TSaxParserInterface*);
-// STUB: SHH 0x1086bad0 ??HTVector2@@QBE?AU0@ABU0@@Z
+// FUNCTION: SHH 0x1086bad0 ??HTVector2@@QBE?AU0@ABU0@@Z
 // FUNCTION: SHH 0x1086d5e0 ??$XML_Deserialize@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SA_NPBDAAUTInGameSequenceEditorXMLUserOptions@@ABUTFileName@@_N@Z
 // FUNCTION: SHH 0x1086f390 ??$XML_DeserializeDelegate@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SA_NPBDAAUTInGameSequenceEditorXMLUserOptions@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
 // FUNCTION: SHH 0x1086f8d0 ??$XML_SerializeBinaryOnlyIfNeeded@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SAXAAUTInGameSequenceEditorXMLUserOptions@@ABUTFileName@@I@Z

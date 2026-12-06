@@ -86,7 +86,7 @@ struct TCharEventManager
 		THashAllocator<T>* m_pAllocator;
 		THashString<T,101> m_table;
 	};
-	friend struct TInGameCreateLoadEventGroup;
+	friend struct TInGameCreateLoadEventGroup; friend struct TInGameCreateTickEventGroup;
 	static void OnMapUnload();
 	void InitInLevel();
 	void ExecuteFrame(int frame, const int slot);
