@@ -18,7 +18,7 @@ TArray<const char*> g_FontNameMessages;
 #include "XMLDataLoader.hpp"
 
 INSTANCE_IMPLEMENT(ICustomTextManager, IEntity) // FUNCTION: SHH 0x10284970 // FUNCTION: SHH 0x10284980 // FUNCTION: SHH 0x10284990 // FUNCTION: SHH 0x102849a0 // FUNCTION: SHH 0x102849b0
-
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
 
 
 INSTANCE_IMPLEMENT(ICustomTextPoint, IPoint) // FUNCTION: SHH 0x102849f0 // FUNCTION: SHH 0x10284a00 // FUNCTION: SHH 0x10284a10 // FUNCTION: SHH 0x10284a20 // FUNCTION: SHH 0x10284a30
@@ -259,70 +259,70 @@ TCustomText::TCustomText() // FUNCTION: SHH 0x10284f30
 
 
 
-// void TCustomText::Render(const TMatrix4& tmLocalToWorld, bool bWireframe) // STUB: SHH 0x10285680 // The immediate-renderer setup and drawing body remains to be reconstructed.
+void TCustomText::Render(const TMatrix4& tmLocalToWorld, bool bWireframe) // STUB: SHH 0x10285680 // Body reconstructed (1018/1018B, 97.3%); frame is 0xa0 vs retail 0xa4 (4B in unreferenced temp region between -0x62 and -0x90).
+{
+	if (!m_bManaged && m_pCustomTextPoint && m_pCustomTextPoint->Ghosted())
+		return;
+	if (m_fontData)
+	{
+		unsigned int flags = 6;
+		int numChars = m_textureData.Length();
+		if (m_fontData->m_textures.Length() == 1)
+		{
+			for (int i = 0, max = m_fontData->m_textures.Length(); i < max; ++i)
+			{
+				TResource<TRndTexture> tex = m_fontData->m_textures[i].m_texture;
+				if (!tex.IsPtrValid())
+					continue;
 
+				TRndImm::SetMaterial(tex, flags, RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
+				TRndImmStreamAPI* pVtx = TRndImm::Begin(TRndScene::GetDefaultWorldListID(), 0x41, numChars * 4, (eRndCoordSystem)0, 3);
+				if (pVtx)
+				{
+					TRndImm::SetWorldMtx(&tmLocalToWorld);
+					for (int j = 0; j < numChars; ++j)
+					{
+						TCharacterTextureData& charData = m_textureData[j];
+						for (int k = 0; k < 4; ++k)
+						{
+							pVtx->SetColor(TColor(m_color));
+							pVtx->SetUV(charData.u[k], charData.v[k]);
+							pVtx->SetPosition(charData.pos[k]);
+							pVtx->Next();
+						}
+						pVtx->BreakStrip();
+					}
+					TRndImm::End();
+				}
+			}
+		}
+		else
+		{
+			TResource<TRndTexture> prevTex;
+			for (int Index = 0; Index < numChars; ++Index)
+			{
+				TCharacterTextureData& charData = m_textureData[Index];
+				TResource<TRndTexture> pTex = charData.texture;
+				if (pTex != prevTex)
+					TRndImm::SetMaterial(pTex, flags, RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				TRndImmStreamAPI* pVtx = TRndImm::Begin(TRndScene::GetDefaultWorldListID(), 1, 4, (eRndCoordSystem)0, 3);
+				if (pVtx)
+				{
+					TRndImm::SetWorldMtx(&tmLocalToWorld);
+					for (int k = 0; k < 4; ++k)
+					{
+						pVtx->SetColor(TColor(m_color));
+						pVtx->SetUV(charData.u[k], charData.v[k]);
+						pVtx->SetPosition(charData.pos[k]);
+						pVtx->Next();
+					}
+					TRndImm::End();
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -845,64 +845,64 @@ void ICustomTextManager::CleanupSingleton() // FUNCTION: SHH 0x10287470
 	}
 	g_FontNameMessages.Clear();
 }
-// void ICustomTextManager::LoadFontData() // STUB: SHH 0x10287540 // The font XML loading and character-table initialization remain to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICustomTextManager::LoadFontData() // STUB: SHH 0x10287540 // Body reconstructed, but retail map extent merges a trailing static XML-name assert helper at 0x102879a0 (290B) into LoadFontData's 1411B range.
+{
+	if (!m_fonts.IsEmpty())
+		return;
+	TXMLFont aXMLData;
+	TXMLDataLoader::XML_Deserialize("customtext", aXMLData, TFileName("GameInfo\\CustomText.xml"), true);
+	for (int i = 0; i < aXMLData.m_fontList.Length(); ++i)
+	{
+		TXMLFontGroup& fontGroup = aXMLData.m_fontList[i];
+		TFontData fontData;
+		fontData.m_fontName = fontGroup.m_name;
+		fontData.m_numChars = 0;
+		fontData.m_invalidChar = 0;
+		fontData.m_used = false;
+		for (int j = 0; j < fontGroup.m_textureList.Length(); ++j)
+		{
+			TXMLFontTexture& fontTexture = fontGroup.m_textureList[j];
+			TFontTextureData textureData;
+			textureData.m_fontName = fontTexture.m_name.GetBufPtr();
+			textureData.m_texture = TResource<TRndTexture>();
+			for (int k = 0; k < fontTexture.m_characterList.Length(); ++k)
+			{
+				TXMLCharacter& xmlChar = fontTexture.m_characterList[k];
+				char ch = xmlChar.m_ch.GetBufPtr()[0];
+				int u0 = xmlChar.m_uStart;
+				int v0 = xmlChar.m_vStart;
+				int u1 = u0 + xmlChar.m_width - 1;
+				int v1 = v0 + xmlChar.m_height - 1;
+				if (ch < TFontData::NUM_CHARACTERS)
+				{
+					TCharacterData* pCharData = new TCharacterData;
+					pCharData->m_char = ch;
+					pCharData->m_isBlank = (ch == ' ');
+					pCharData->m_textureNum = j;
+					pCharData->u0 = (float)u0;
+					pCharData->v0 = (float)v0;
+					pCharData->u1 = (float)u1;
+					pCharData->v1 = (float)v1;
+					pCharData->m_width = (float)((double)(float)xmlChar.m_width / (double)(float)xmlChar.m_height);
+					fontData.m_charData[ch] = pCharData;
+					fontData.m_numChars++;
+				}
+			}
+			fontData.m_textures.Add(textureData);
+		}
+		if (fontData.m_charData['?'] != NULL)
+			fontData.m_invalidChar = '?';
+		else
+		{
+			for (int c = 0; c < TFontData::NUM_CHARACTERS && !fontData.m_invalidChar; ++c)
+			{
+				if (fontData.m_charData[c] != NULL)
+					fontData.m_invalidChar = (char)c;
+			}
+		}
+		m_fonts.Add(fontData);
+	}
+}
 
 
 
