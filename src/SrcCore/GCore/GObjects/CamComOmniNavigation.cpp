@@ -445,22 +445,22 @@ void TCamComOmniNavigation::ResetReset() // FUNCTION: SHH 0x10828300
 
 
 
+void TCamComOmniNavigation::AdjustLocation(const TVector& newLocation, bool bForceUpdate) // STUB: SHH 0x10828930 -- blocked by TVector::Normal() inlined in StdMathVector.h (retail calls Normal())
+{
+	if (bForceUpdate || (!InDebugMode() && !IsResetting() && !IsRotating()))
+	{
+		ResetVars();
+		location = oldLocation = newLocation;
+		ASSERTMSG((location).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", location.x, location.y, location.z, __LINE__, __FILE__));
 
+		TVector view = (playerFocus - location).Normal();
+		pitch = MACos(view ^ TVector(0.0f, 0.0f, 1.0f));
+		UpdateCameraDistance(location);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG((view).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", view.x, view.y, view.z, __LINE__, __FILE__));
+		SnapCamera(view);
+	}
+}
 
 
 
@@ -2050,32 +2050,32 @@ void TEnemyArray::UpdateSphere(TSphere& _sphere, const TVector& center, bool bBo
 
 
 
+TVector TEnemyArray::GetFocusOffset(const TVector& focus, const TVector& viewLocation) // FUNCTION: SHH 0x10832750
+{
+	float minAngle = 0.0f;
+	float maxAngle = 0.0f;
+	TVector look = sphere.center - viewLocation;
+	float angle = GetVectorAngleOnPlane(look, focus - viewLocation, TVector(0.0f, 1.0f, 0.0f));
+	if (angle < minAngle)
+		minAngle = angle;
+	else if (angle > maxAngle)
+		maxAngle = angle;
 
+	for (int i = 0; i < Length(); ++i)
+	{
+		TEnemyFocus& enemy = (*this)[i];
+		TVector v = sphere.center + enemy.GetFocusOffset(sphere.center);
+		angle = GetVectorAngleOnPlane(look, v - viewLocation, TVector(0.0f, 1.0f, 0.0f));
+		if (angle < minAngle)
+			minAngle = angle;
+		else if (angle > maxAngle)
+			maxAngle = angle;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	angle = minAngle + (maxAngle - minAngle) * 0.5f;
+	SpinViewAroundY(-angle, look);
+	return (viewLocation + look) - focus;
+}
 
 
 
