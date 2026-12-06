@@ -24,7 +24,7 @@
 
 
 
-
+inline WVectorList::WVectorList(TVector& p) { m_p = p; m_next = 0; m_end = 0; }
 
 
 
@@ -56,7 +56,7 @@ bool WVectorList::Equal(TVector& p1, TVector& p2) // FUNCTION: SHH 0x10f3f530
 
 }
 
-void WVectorList::RemoveSamePositionFromList(unsigned int* nVectors) // STUB: SHH 0x10f3f3d0 // Open. The walk agrees in shape, but copying the vector emits different instructions.
+inline void WVectorList::RemoveSamePositionFromList(unsigned int* nVectors) // STUB: SHH 0x10f3f3d0 // Open. The walk agrees in shape, but copying the vector emits different instructions.
 {
 	WVectorList* tail = m_next;
 	WVectorList* previous = this;
@@ -98,7 +98,7 @@ void WVectorList::RemoveSamePositionFromList(unsigned int* nVectors) // STUB: SH
 }
 
 
-
+inline void WVectorList::Clear(WVectorList* list) { WVectorList* pPrev; WVectorList* pCurr = list; while (pCurr) { pPrev = pCurr; pCurr = pCurr->m_next; delete pPrev; } }
 
 
 
@@ -107,9 +107,9 @@ struct TWeatherGridCeilingSurfaceList
 	TWeatherGridCeilingSurface m_surface;
 	TWeatherGridCeilingSurfaceList* m_next;
 	TWeatherGridCeilingSurfaceList* m_end;
+	TWeatherGridCeilingSurfaceList(TWeatherGridCeilingSurface& s) { m_surface = s; m_next = 0; m_end = 0; }
+	static void Clear(TWeatherGridCeilingSurfaceList* list) { TWeatherGridCeilingSurfaceList* pPrev; TWeatherGridCeilingSurfaceList* pCurr = list; while (pCurr) { pPrev = pCurr; pCurr = pCurr->m_next; delete pPrev; } }
 };
-
-
 
 
 
@@ -156,6 +156,8 @@ TWeatherGridExclusionSurfaceList::TWeatherGridExclusionSurfaceList(TVector* list
 
 }
 
+inline TWeatherGridExclusionSurfaceList::TWeatherGridExclusionSurfaceList(TWeatherGridExclusionSurface& s) { m_surface = s; m_next = 0; m_end = 0; }
+inline void TWeatherGridExclusionSurfaceList::Clear(TWeatherGridExclusionSurfaceList* list) { TWeatherGridExclusionSurfaceList* pPrev; TWeatherGridExclusionSurfaceList* pCurr = list; while (pCurr) { pPrev = pCurr; pCurr = pCurr->m_next; delete pPrev; } }
 
 
 
@@ -168,17 +170,15 @@ TWeatherGridExclusionSurfaceList::TWeatherGridExclusionSurfaceList(TVector* list
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+WVectorList* gRootList = 0;
+TWeatherGridCeilingSurfaceList* gRootCeilingSurface = 0;
+TWeatherGridExclusionSurfaceList* gRootExclusionSurface = 0;
+static unsigned int gTotalPoints = 0;
+static unsigned int gTotalCeilingSurface = 0;
+static unsigned int gTotalExclusionSurface = 0;
+static TVector2 gMax;
+static TVector2 gMin;
+static bool gFirst = true;
 
 
 
@@ -364,157 +364,157 @@ void TWeatherGridTreeNodes::ProcessFromRawList() // FUNCTION: SHH 0x10f3b200
 
 
 
-bool TWeatherGrid::ProcessAll() // STUB: SHH 0x10f3b9f0 // Open. The build, cleanup, and allocation sequence still needs reconstruction.
+bool TWeatherGrid::ProcessAll() // FUNCTION: SHH 0x10f3b9f0
 {
-	// Surface placement and the temporary list ownership still need reconstruction.
-	return false;
+	if (!gTotalPoints)
+		return false;
+	if (gRootList)
+		gRootList->RemoveSamePositionFromList(&gTotalPoints);
+	gMin.x -= 1.0f;
+	gMin.y -= 1.0f;
+	gMax.x += 1.0f;
+	gMax.y += 1.0f;
+	ConstructQuadTrees(gMin, gMax);
+	WVectorList* pointList = gRootList;
+	while (pointList)
+	{
+		TWeatherGridTreeNodes* node = 0;
+		if (m_grid)
+			m_grid->GetFitNode(pointList->m_p, &node);
+		if (node)
+		{
+			if (!node->m_points)
+			{
+				node->m_points = reinterpret_cast<TWeatherGridSplashPoint*>(new WVectorList(pointList->m_p));
+				WVectorList* list = reinterpret_cast<WVectorList*>(node->m_points);
+				list->m_end = list;
+			}
+			else
+			{
+				WVectorList* head = reinterpret_cast<WVectorList*>(node->m_points);
+				WVectorList* tail = head->m_end;
+				tail->m_next = new WVectorList(pointList->m_p);
+				head->m_end = tail->m_next;
+			}
+			node->m_nPoints++;
+		}
+		else
+
+
+
+
+
+
+
+
+
+
+
+
+			ASSERT(node!=NULL);
+		pointList = pointList->m_next;
+	}
+	TWeatherGridCeilingSurfaceList* ceilList = gRootCeilingSurface;
+	while (ceilList)
+	{
+		TWeatherGridTreeNodes* node = 0;
+		if (m_grid)
+			m_grid->GetFitNode(ceilList->m_surface.m_bounds, &node);
+		if (node)
+		{
+			if (!node->m_Ceilings)
+			{
+				node->m_Ceilings = reinterpret_cast<TWeatherGridCeilingSurface*>(new TWeatherGridCeilingSurfaceList(ceilList->m_surface));
+				TWeatherGridCeilingSurfaceList* list = reinterpret_cast<TWeatherGridCeilingSurfaceList*>(node->m_Ceilings);
+				list->m_end = list;
+			}
+			else
+			{
+				TWeatherGridCeilingSurfaceList* head = reinterpret_cast<TWeatherGridCeilingSurfaceList*>(node->m_Ceilings);
+				TWeatherGridCeilingSurfaceList* tail = head->m_end;
+				tail->m_next = new TWeatherGridCeilingSurfaceList(ceilList->m_surface);
+				head->m_end = tail->m_next;
+			}
+			node->m_nCeilingSurface++;
+		}
+		else
+
+
+
+
+
+
+
+
+
+
+
+
+
+			ASSERT(node!=NULL);
+		ceilList = ceilList->m_next;
+	}
+	TWeatherGridExclusionSurfaceList* pExclusionList = gRootExclusionSurface;
+	while (pExclusionList)
+	{
+		TWeatherGridTreeNodes* node = 0;
+		if (m_grid)
+			m_grid->GetFitNode(pExclusionList->m_surface.m_bounds, &node);
+		if (node)
+		{
+			if (!node->m_Exclusions)
+			{
+				node->m_Exclusions = reinterpret_cast<TWeatherGridExclusionSurface*>(new TWeatherGridExclusionSurfaceList(pExclusionList->m_surface));
+				TWeatherGridExclusionSurfaceList* list = reinterpret_cast<TWeatherGridExclusionSurfaceList*>(node->m_Exclusions);
+				list->m_end = list;
+			}
+			else
+			{
+				TWeatherGridExclusionSurfaceList* head = reinterpret_cast<TWeatherGridExclusionSurfaceList*>(node->m_Exclusions);
+				TWeatherGridExclusionSurfaceList* tail = head->m_end;
+				tail->m_next = new TWeatherGridExclusionSurfaceList(pExclusionList->m_surface);
+				head->m_end = tail->m_next;
+			}
+			node->m_nExclusionSurface++;
+		}
+		else
+
+
+
+
+
+
+
+
+
+
+
+
+
+			ASSERT(node!=NULL);
+		pExclusionList = pExclusionList->m_next;
+	}
+	m_totalCeilingSurface = static_cast<unsigned short>(gTotalCeilingSurface);
+	m_totalExclusionSurface = static_cast<unsigned short>(gTotalExclusionSurface);
+	m_totalPoints = static_cast<unsigned short>(gTotalPoints);
+	WVectorList::Clear(gRootList);
+	gRootList = 0;
+	gTotalPoints = 0;
+	TWeatherGridCeilingSurfaceList::Clear(gRootCeilingSurface);
+	gRootCeilingSurface = 0;
+	gTotalCeilingSurface = 0;
+	TWeatherGridExclusionSurfaceList::Clear(gRootExclusionSurface);
+	gRootExclusionSurface = 0;
+	gTotalExclusionSurface = 0;
+	if (m_grid)
+	{
+		m_grid->RetriveNodeCounts();
+		m_grid->RemoveEmptyNode();
+		m_grid->ProcessFromRawList();
+	}
+	gFirst = true;
+	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -774,156 +774,6 @@ void* TWeatherGrid::TessilateTri(void* vList, unsigned int* nVectors) // STUB: S
 	return vList;
 }
 
-inline void TWeatherGridArea::Construct(const TVector2& min, const TVector2& max) // FUNCTION: SHH 0x10f3e440
-{
-	m_radiusw = (max.x - min.x) / 2.0;
-	m_radiush = (max.y - min.y) / 2.0;
-	m_center.x = min.x + m_radiusw;
-	m_center.y = min.y + m_radiush;
-}
-
-void TWeatherGridTreeNodes::RemoveEmptyNode() // FUNCTION: SHH 0x10f3e500
-{
-	for (unsigned int i = 0; i < 4; i++)
-	{
-		if (m_Nodes[i])
-		{
-			m_Nodes[i]->RemoveEmptyNode();
-			if (m_Nodes[i]->IsEmpty())
-			{
-				m_Nodes[i]->Destroy();
-				delete m_Nodes[i];
-				m_Nodes[i] = 0;
-			}
-		}
-	}
-}
-
-inline bool TWeatherGridTreeNodes::IsEmpty() // FUNCTION: SHH 0x10f3e5c0
-{
-	if (m_nPoints || m_nExclusionSurface || m_nCeilingSurface)
-		return false;
-	if (m_nNodePoints || m_nNodesExclusions || m_nNodesCeilings)
-		return false;
-	return true;
-}
-
-inline void TWeatherGridTreeNodes::Destroy() // FUNCTION: SHH 0x10f3e630
-{
-	for (unsigned int i = 0; i < 4; i++)
-	{
-		if (m_Nodes[i])
-		{
-			m_Nodes[i]->Destroy();
-			delete m_Nodes[i];
-			m_Nodes[i] = 0;
-		}
-	}
-	m_nCeilingSurface = 0;
-	m_nExclusionSurface = 0;
-	m_nPoints = 0;
-	m_nNodesCeilings = 0;
-	m_nNodesExclusions = 0;
-	m_nNodePoints = 0;
-
-	if (m_points)
-	{
-		delete m_points;
-		m_points = 0;
-	}
-	if (m_Ceilings)
-	{
-		delete m_Ceilings;
-		m_Ceilings = 0;
-	}
-	if (m_Exclusions)
-	{
-		delete m_Exclusions;
-		m_Exclusions = 0;
-	}
-}
-
-inline bool TWeatherGridArea::IsInArea(float x, float y, float radius) // FUNCTION: SHH 0x10f3e870
-{
-	float dx = x - m_center.x;
-	if (dx > m_radiusw + radius || dx < -m_radiusw - radius)
-		return false;
-	float dy = y - m_center.y;
-	if (dy > m_radiush + radius || dy < -m_radiush - radius)
-		return false;
-	return true;
-}
-
-inline bool TWeatherGridArea::SimpleCollide(const TWeatherGridArea& a) // FUNCTION: SHH 0x10f3ebe0
-{
-	float dx = a.m_center.x - m_center.x;
-	float combinedWidth = a.m_radiusw + m_radiusw;
-	if (dx > combinedWidth || dx < -combinedWidth)
-		return false;
-
-	float yDistance = a.m_center.y - m_center.y;
-	float combinedHeight = a.m_radiush + m_radiush;
-	if (yDistance > combinedHeight || yDistance < -combinedHeight)
-		return false;
-	return true;
-}
-
-void TWeatherGrid::ConstructQuadTrees(TVector2& min, TVector2& max) // FUNCTION: SHH 0x10f3ee20
-{
-	if (m_grid)
-	{
-		m_grid->Destroy();
-		delete m_grid;
-		m_grid = 0;
-	}
-	m_grid = new TWeatherGridTreeNodes;
-	m_grid->Construct(min, max);
-}
-inline TWeatherGridTreeNodes::TWeatherGridTreeNodes() // FUNCTION: SHH 0x10f3ef20
-{
-	m_points = 0;
-	m_Ceilings = 0;
-	m_Exclusions = 0;
-	m_nCeilingSurface = 0;
-	m_nExclusionSurface = 0;
-	m_nPoints = 0;
-	m_nNodesCeilings = 0;
-	m_nNodesExclusions = 0;
-	m_nNodePoints = 0;
-	m_height = 0.0f;
-	for (unsigned int i = 0; i < 4; i++)
-		m_Nodes[i] = 0;
-}
-
-inline void TWeatherGridTreeNodes::Construct(TVector2& min, TVector2& max) // STUB: SHH 0x10f3f010 // 766/766: same addsd xmm0,xmm1 vs xmm1,xmm0 on (max-min)/2.0+min.
-{
-	m_bounds.Construct(min, max);
-	unsigned int maxSize = static_cast<unsigned int>((m_bounds.m_radiusw > m_bounds.m_radiush) ? m_bounds.m_radiusw : m_bounds.m_radiush);
-	if (maxSize > 128)
-	{
-		TVector2 topLeft, topMid, center, botMid, midRight;
-		topLeft.x = min.x;
-		topLeft.y = static_cast<float>((max.y - min.y) / 2.0 + min.y);
-		topMid.x = static_cast<float>((max.x - min.x) / 2.0 + min.x);
-		topMid.y = max.y;
-		center.x = topMid.x;
-		center.y = topLeft.y;
-		botMid.x = topMid.x;
-		botMid.y = min.y;
-		midRight.x = max.x;
-		midRight.y = topLeft.y;
-
-		m_Nodes[0] = new TWeatherGridTreeNodes;
-		m_Nodes[0]->Construct(topLeft, topMid);
-		m_Nodes[1] = new TWeatherGridTreeNodes;
-		m_Nodes[1]->Construct(min, center);
-		m_Nodes[2] = new TWeatherGridTreeNodes;
-		m_Nodes[2]->Construct(center, max);
-		m_Nodes[3] = new TWeatherGridTreeNodes;
-		m_Nodes[3]->Construct(botMid, midRight);
-	}
-}
-
 bool TWeatherGridCeilingSurface::Construct(TVector* pList, unsigned int nPoints) // FUNCTION: SHH 0x10f3f6a0
 {
 	if (!pList || nPoints < 3)
@@ -964,84 +814,273 @@ bool TWeatherGridCeilingSurface::Construct(TVector* pList, unsigned int nPoints)
 }
 
 
-bool TWeatherGridTreeNodes::GetFitNode(TVector& p, TWeatherGridTreeNodes** node) // FUNCTION: SHH 0x10f3e790
-{
-	if (*node)
-		return true;
-	if (!m_bounds.IsInArea(p.x, p.z, 0.0f))
-		return false;
 
-	int leaf = 1;
-	for (unsigned int i = 0; i < 4; i++)
-	{
-		if (m_Nodes[i])
-		{
-			leaf = 0;
-			m_Nodes[i]->GetFitNode(p, node);
-			if (*node)
-				return true;
-		}
-	}
-	if (leaf)
-		*node = this;
-	return true;
-}
 
-bool TWeatherGridTreeNodes::GetFitNode(TWeatherGridArea& p, TWeatherGridTreeNodes** node) // FUNCTION: SHH 0x10f3e980
-{
-	if (*node)
-		return true;
-	if (m_bounds.Collide(p) != TWeatherGridArea::Contained)
-		return false;
 
-	int leaf = 1;
-	for (unsigned int i = 0; i < 4; i++)
-	{
-		if (m_Nodes[i])
-		{
-			if (m_Nodes[i]->GetFitNode(p, node))
-				leaf = 0;
-			if (*node)
-				return true;
-		}
-	}
-	if (leaf)
-		*node = this;
-	return true;
-}
 
-inline unsigned int TWeatherGridArea::Collide(const TWeatherGridArea& a) // FUNCTION: SHH 0x10f3ea50
-{
-	if (!SimpleCollide(a))
-		return 0;
 
-	unsigned int sides = 0;
-	if (a.m_center.x - a.m_radiusw <= m_center.x - m_radiusw)
-		sides |= CrossesLeft;
-	if (a.m_center.x + a.m_radiusw >= m_center.x + m_radiusw)
-		sides |= CrossesRight;
-	if (a.m_center.y - a.m_radiush <= m_center.y - m_radiush)
-		sides |= CrossesBottom;
-	if (a.m_center.y + a.m_radiush >= m_center.y + m_radiush)
-		sides |= CrossesTop;
-	if (!sides)
-		sides = Contained;
-	return sides;
-}
 
-void TWeatherGridTreeNodes::RetriveNodeCounts() // FUNCTION: SHH 0x10f3ed00
-{
-	m_nNodesCeilings += m_nCeilingSurface;
-	m_nNodesExclusions += m_nExclusionSurface;
-	m_nNodePoints += m_nPoints;
-	for (unsigned int i = 0; i < 4; i++)
-	{
-		if (m_Nodes[i])
-		{
-			m_Nodes[i]->RetriveNodeCounts();
-			m_nNodesCeilings += m_Nodes[i]->m_nNodesCeilings;
-			m_nNodesExclusions += m_Nodes[i]->m_nNodesExclusions;
-			m_nNodePoints += m_Nodes[i]->m_nNodePoints;
-		}
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
