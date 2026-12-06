@@ -10,6 +10,12 @@
 #include <stdio.h>
 #include "rndDeviceManager.h"
 #include "../Scene/RndCamera.hpp"
+#include "../Scene/RndScene.h"
+#include "../Scene/RndProcGeometryAgent.h"
+#include "../debugandprofile/RndDebug.h"
+#include "../platform_specific/dx9/RndProfile_DX9.hpp"
+#include "../../../Standard/StdTimer.h"
+#include "../../../StdGlobal/EGInterface.h"
 TRndCamera TRndDisplayManager::s_default2DCamera(RND_CAMERA_2D | 0x8); // GLOBAL: SHH 0x11e58e80
 TRndCamera TRndDisplayManager::s_defaultScreenFXCamera(RND_CAMERA_2D); // GLOBAL: SHH 0x11e58aa0
 TRndRenderTargetGroup* TRndDisplayManager::s_pRenderTargetGroup;
@@ -31,17 +37,11 @@ TRndPShader* TRndDisplayManager::s_pPSDepthConvert;
 TRndPShader* TRndDisplayManager::s_pPSRestoreHiZAndStencil;
 TRndVShader* TRndDisplayManager::s_pVSRestoreHiZAndStencil;
 TColor TRndDisplayManager::m_ClearColor;
-
-
-
-
-
-
-
-
-
-
-
+TResource<TRndTexture> TRndDisplayManager::m_pUpNormalMap;
+TResource<TRndTexture> TRndDisplayManager::m_pBlackCubeMap;
+TResource<TRndTexture> TRndDisplayManager::m_pBlackTexture;
+TResource<TRndTexture> TRndDisplayManager::m_pWhiteTexture;
+TResource<TRndTexture> TRndDisplayManager::m_pWaterDebugTexture;
 
 
 
@@ -121,24 +121,24 @@ void TRndDisplayManager::CreateDebugTextures() // STUB: SHH 0x1114c130 // The PC
 }
 
 
-void TRndDisplayManager::DeleteDebugTextures() // STUB: SHH 0x1114c6e0 // The PC debug-texture release sequence and storage are incomplete.
+void TRndDisplayManager::DeleteDebugTextures() // FUNCTION: SHH 0x1114c6e0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (TResourceManager::s_bUseResourceManager)
+	{
+		IStandard->base.pIF->Res()->Unlock(m_pUpNormalMap.m_pResBase, false, false);
+		IStandard->base.pIF->Res()->Unlock(m_pBlackCubeMap.m_pResBase, false, false);
+		IStandard->base.pIF->Res()->Unlock(m_pBlackTexture.m_pResBase, false, false);
+		IStandard->base.pIF->Res()->Unlock(m_pWhiteTexture.m_pResBase, false, false);
+		IStandard->base.pIF->Res()->Unlock(m_pWaterDebugTexture.m_pResBase, false, false);
+	}
+	else
+	{
+		m_pUpNormalMap.Free(false);
+		m_pBlackCubeMap.Free(false);
+		m_pBlackTexture.Free(false);
+		m_pWhiteTexture.Free(false);
+		m_pWaterDebugTexture.Free(false);
+	}
 }
 
 
@@ -540,57 +540,57 @@ bool TRndDisplayManager::BeginRendering() // STUB: SHH 0x1114d030 // The PC fram
 
 
 
-void TRndDisplayManager::Present() // STUB: SHH 0x1114d280 // The PC presentation branch and reset handling are incomplete.
+void TRndDisplayManager::Present() // FUNCTION: SHH 0x1114d280
 {
+	TCriticalSection::StdCriticalSection((STD_CRITSEC_CATEGORY)0x16).Enter();
 
+	if (TRndScene::IsListOwnedByThisThread(TRndScene::Get2DDebugList()))
+		s_default2DCamera.AddToRenderList(TRndScene::Get2DDebugList());
+	if (TRndScene::IsListOwnedByThisThread(TRndScene::GetDefaultUI2DListID()))
+		s_default2DCamera.AddToRenderList(TRndScene::GetDefaultUI2DListID());
+	if (TRndScene::IsListOwnedByThisThread(TRndScene::GetDefaultUI2DPost3DListID()))
+		s_default2DCamera.AddToRenderList(TRndScene::GetDefaultUI2DPost3DListID());
+	if (TRndScene::IsListOwnedByThisThread(TRndScene::GetDefaultScreenFXListID()))
+		s_defaultScreenFXCamera.AddToRenderList(TRndScene::GetDefaultScreenFXListID());
 
+	TRndDebug::DrawDebugKeys();
+	TTimerManager::SetTimer("DisplayManager_Begin");
+	TRndDeviceManager::BeginFrame();
+	BeginRendering();
+	TTimerManager::SetTimer("DisplayManager_Execute");
+	TRndProfile::BeginGPUSample("UNKNOWN");
+	TRndScene::ExecuteAll();
+	TRndProfile::EndGPUSample();
+	TRndProcGeometryAgent::EndFrame();
+	TTimerManager::SetTimer("DisplayManager_Present");
+	EndRendering(0, 0, 0);
+	TTimerManager::SetTimer("DisplayManager_End");
+	TRndDeviceManager::EndFrame();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TCriticalSection::StdCriticalSection((STD_CRITSEC_CATEGORY)0x16).Exit();
 }
 
 
-bool TRndDisplayManager::SaveTGAToFile(unsigned char* pImage, unsigned int width, unsigned int height, const TFileName& name) // STUB: SHH 0x1114d3e0 // The PC function inlines the canonical TFileName copy constructor.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TRndDisplayManager::SaveTGAToFile(unsigned char* pImage, unsigned int width, unsigned int height, const TFileName& name) // FUNCTION: SHH 0x1114d3e0
 {
 	struct TGA_HEADER
 	{
@@ -610,9 +610,9 @@ bool TRndDisplayManager::SaveTGAToFile(unsigned char* pImage, unsigned int width
 
 	TFileName filename(name, LOWERCASE);
 	filename.SetExt("TGA");
-	unsigned int numPixels = width * height;
-	FILE* pFile = fopen(filename.GetFullFilePath(), "wb+");
-	if (!pFile)
+	unsigned int imageSize = width * height * 4;
+	FILE* file = fopen(filename.GetFullFilePath(), "wb+");
+	if (!file)
 	{
 		return false;
 	}
@@ -625,23 +625,23 @@ bool TRndDisplayManager::SaveTGAToFile(unsigned char* pImage, unsigned int width
 	TGAheader.bits = 32;
 	TGAheader.descriptor = 0x28;
 
-	fwrite(&TGAheader.identsize, sizeof(TGAheader.identsize), 1, pFile);
-	fwrite(&TGAheader.colourmaptype, sizeof(TGAheader.colourmaptype), 1, pFile);
-	fwrite(&TGAheader.imagetype, sizeof(TGAheader.imagetype), 1, pFile);
-	fwrite(&TGAheader.colourmapstart, sizeof(TGAheader.colourmapstart), 1, pFile);
-	fwrite(&TGAheader.colourmaplength, sizeof(TGAheader.colourmaplength), 1, pFile);
-	fwrite(&TGAheader.colourmapbits, sizeof(TGAheader.colourmapbits), 1, pFile);
-	fwrite(&TGAheader.xstart, sizeof(TGAheader.xstart), 1, pFile);
-	fwrite(&TGAheader.ystart, sizeof(TGAheader.ystart), 1, pFile);
-	fwrite(&TGAheader.width, sizeof(TGAheader.width), 1, pFile);
-	fwrite(&TGAheader.height, sizeof(TGAheader.height), 1, pFile);
-	fwrite(&TGAheader.bits, sizeof(TGAheader.bits), 1, pFile);
-	fwrite(&TGAheader.descriptor, sizeof(TGAheader.descriptor), 1, pFile);
-	/* The PC build writes one byte per pixel even though the header declares 32 bits. */
-	fwrite(pImage, 1, numPixels, pFile);
-	fclose(pFile);
+	fwrite(&TGAheader.identsize, sizeof(TGAheader.identsize), 1, file);
+	fwrite(&TGAheader.colourmaptype, sizeof(TGAheader.colourmaptype), 1, file);
+	fwrite(&TGAheader.imagetype, sizeof(TGAheader.imagetype), 1, file);
+	fwrite(&TGAheader.colourmapstart, sizeof(TGAheader.colourmapstart), 1, file);
+	fwrite(&TGAheader.colourmaplength, sizeof(TGAheader.colourmaplength), 1, file);
+	fwrite(&TGAheader.colourmapbits, sizeof(TGAheader.colourmapbits), 1, file);
+	fwrite(&TGAheader.xstart, sizeof(TGAheader.xstart), 1, file);
+	fwrite(&TGAheader.ystart, sizeof(TGAheader.ystart), 1, file);
+	fwrite(&TGAheader.width, sizeof(TGAheader.width), 1, file);
+	fwrite(&TGAheader.height, sizeof(TGAheader.height), 1, file);
+	fwrite(&TGAheader.bits, sizeof(TGAheader.bits), 1, file);
+	fwrite(&TGAheader.descriptor, sizeof(TGAheader.descriptor), 1, file);
+	fwrite(pImage, 1, imageSize, file);
+	fclose(file);
 	return true;
 }
+
 
 
 
