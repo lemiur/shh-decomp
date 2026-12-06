@@ -52,8 +52,8 @@
 #include "StdMathHomogeneousMatrix.h"
 #include "../system/RndDirectory.h"
 enum { STDFILE_SUCCESS = 0 };
-
-
+#include "StdStatistics.h"
+static float s_zBiasSlope = -1.0f; // GLOBAL: SHH 0x11900b00
 
 
 
@@ -1649,101 +1649,101 @@ void TRndMaterial::SetupFogConstants(const unsigned int fogCoeffReg, const unsig
 
 
 
-void TRndMaterial::EnableCommon(const unsigned int renderMode, const unsigned int eyePosReg, const unsigned int eyeDirReg, const unsigned int fogCoeffReg, const unsigned int fogColReg) // STUB: SHH 0x11063c30 // Common enable still needs render-state configuration and the retail public access declaration.
+void TRndMaterial::EnableCommon(const unsigned int renderMode, const unsigned int eyePosReg, const unsigned int eyeDirReg, const unsigned int fogCoeffReg, const unsigned int fogColReg) // STUB: SHH 0x11063c30
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	switch (renderMode)
+	{
+	case 0:
+	{
+		static TStatisticsManager::TStatisticsNode* pStatNode = 0;
+		static TIDString statName("Normal Rendering - Material Switches");
+		pStatNode = TStatisticsManager::Increment(pStatNode, statName, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		if (m_finalBlendMode == RND_FINALBLEND_REPLACE)
+		{
+			static TStatisticsManager::TStatisticsNode* pStatNode2 = 0;
+			static TIDString statName2("Normal Rendering - Opaque");
+			pStatNode2 = TStatisticsManager::Increment(pStatNode2, statName2, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		}
+		else
+		{
+			static TStatisticsManager::TStatisticsNode* pStatNode2 = 0;
+			static TIDString statName2("Normal Rendering - Transparent");
+			pStatNode2 = TStatisticsManager::Increment(pStatNode2, statName2, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		}
+	}
+		break;
+	case 5:
+	case 6:
+	{
+		static TStatisticsManager::TStatisticsNode* pStatNode = 0;
+		static TIDString statName("Shadowmap Rendering - Material Switches");
+		pStatNode = TStatisticsManager::Increment(pStatNode, statName, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		if (m_finalBlendMode == RND_FINALBLEND_REPLACE)
+		{
+			static TStatisticsManager::TStatisticsNode* pStatNode2 = 0;
+			static TIDString statName2("Shadowmap Rendering - Opaque");
+			pStatNode2 = TStatisticsManager::Increment(pStatNode2, statName2, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		}
+		else
+		{
+			static TStatisticsManager::TStatisticsNode* pStatNode2 = 0;
+			static TIDString statName2("Shadowmap Rendering - Transparent");
+			pStatNode2 = TStatisticsManager::Increment(pStatNode2, statName2, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		}
+	}
+		break;
+	case 2:
+	case 3:
+	{
+		static TStatisticsManager::TStatisticsNode* pStatNode = 0;
+		static TIDString statName("ZPrepass Rendering - Material Switches");
+		pStatNode = TStatisticsManager::Increment(pStatNode, statName, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		if (m_finalBlendMode == RND_FINALBLEND_REPLACE && m_alphaTestMode == RND_ALPHATEST_NONE)
+		{
+			static TStatisticsManager::TStatisticsNode* pStatNode2 = 0;
+			static TIDString statName2("ZPrepass Rendering - Opaque");
+			pStatNode2 = TStatisticsManager::Increment(pStatNode2, statName2, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		}
+		else
+		{
+			static TStatisticsManager::TStatisticsNode* pStatNode2 = 0;
+			static TIDString statName2("ZPrepass Rendering - Transparent/Alpha");
+			pStatNode2 = TStatisticsManager::Increment(pStatNode2, statName2, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		}
+	}
+		break;
+	}
+
+	if (renderMode == 0)
+	{
+		TRndDriver::CullMode_Set(m_backfaceCull ? 2 : 1);
+
+		const TMatrix4& camMtx = TRndCameraState::GetCameraMatrix();
+		TRndDriver::SetPixelShaderConstant(eyePosReg, reinterpret_cast<const float*>(&camMtx.rl), 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(eyeDirReg, reinterpret_cast<const float*>(&camMtx.rz), 0, 1, 1);
+
+		SetupFogConstants(fogCoeffReg, fogColReg, m_finalBlendMode);
+
+		TRndDriver::AlphaTestEnable_Set(m_alphaTestMode != RND_ALPHATEST_NONE);
+		if (m_alphaTestMode == RND_ALPHATEST_LESS)
+		{
+			TRndDriver::AlphaFunc_Set(2, m_alphaTestThreshold);
+		}
+		else if (m_alphaTestMode == RND_ALPHATEST_GREATER)
+		{
+			TRndDriver::AlphaFunc_Set(7, m_alphaTestThreshold);
+		}
+
+		SetBlendMode(m_finalBlendMode);
+		TRndDriver::DepthTest_Set(m_zTest, m_zWrite);
+		TRndDriver::ZBias_Set(m_zBias, m_zBias != 0.0 ? s_zBiasSlope : 0.0f);
+	}
+	else
+	{
+		TRndDriver::CullMode_Set(2);
+	}
+
+	ProcessUVModMapper();
 }
 
 
