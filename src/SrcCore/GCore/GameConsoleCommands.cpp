@@ -40,10 +40,10 @@ static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-
-
-
-
+#include "Manager_Object.h"
+#include "CharScriptImplement.h"
+#include <stdio.h>
+#include "StdMem_util.h"
 
 
 
@@ -545,11 +545,55 @@ bool TConsoleCommandBugload::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 	return true;
 }
 
+bool TConsoleCommandEvent::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014abc0
+{
+	if (dArgs.Length() < 3)
+	{
+		IStandard->base.pIF->lpConsole->printf("Usage: e eventname object");
+		IStandard->base.pIF->lpConsole->printf("Where object is either a name of an object or an id (could be hex or dec)");
+		IStandard->base.pIF->lpConsole->printf("Where eventname is one of the following:");
+		IStandard->base.pIF->lpConsole->printf("   trigger");
+		IStandard->base.pIF->lpConsole->printf("   untrigger");
+		IStandard->base.pIF->lpConsole->printf("   ghost");
+		IStandard->base.pIF->lpConsole->printf("   unghost");
+		return false;
+	}
 
+	IObject* pObject = NULL;
+	char firstChar = (*dArgs[2])[0];
 
 
 
+	if (firstChar >= '0' && firstChar <= '9')
+	{
+		int id;
+		if (dArgs[2].Length() > 1 && (*dArgs[2])[1] == 'x')
+		{
+			const char* pStr = (*dArgs[2]) + 2;
+			id = 0;
 
+			while (*pStr)
+			{
+				int digit = -1;
+				switch (*pStr)
+				{
+				case '0': case '1': case '2': case '3': case '4':
+				case '5': case '6': case '7': case '8': case '9':
+					digit = *pStr - '0';
+					break;
+				case 'a': case 'A': digit = 10; break;
+				case 'b': case 'B': digit = 11; break;
+				case 'c': case 'C': digit = 12; break;
+				case 'd': case 'D': digit = 13; break;
+				case 'e': case 'E': digit = 14; break;
+				case 'f': case 'F': digit = 15; break;
+				}
+				if (digit == -1)
+					break;
+				id = (id << 4) + digit;
+				++pStr;
+			}
+		}
 
 
 
@@ -563,113 +607,69 @@ bool TConsoleCommandBugload::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 
 
 
+		else
+			id = dArgs[2].ToInt();
 
 
+		pObject = TGO::GetObject(id, false);
 
+		if (!pObject)
+		{
 
+			IStandard->base.pIF->lpConsole->printf(TString("Couldn't find object of id %d (hex %X)", id, id));
+			return false;
+		}
+	}
+	else
+	{
 
+		TArray<IObject*> dList;
+		TGO::List_GetAllObjects(dList);
+		for (int i = 0; i < dList.Length(); ++i)
+		{
+			if (dList[i]->m_instanceName != TIDString(dArgs[2])) // original bug: != instead of ==
+			{
+				pObject = dList[i];
+				break;
+			}
+		}
+		if (!pObject)
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("Couldn't find an object of name '%s'", *dArgs[2]));
+		}
+	}
 
+	ASSERT(pObject);
 
 
 
 
 
+	if (false) {} else // original disabled guard preserved from retail
+	{
+		if (StrICmp(*dArgs[1], "trigger") == 0)
+			IObject::GlobalSendTrigger(pObject, false, NULL, false, NULL, false);
 
+		else if (StrICmp(*dArgs[1], "untrigger") == 0)
 
+			IObject::GlobalSendTrigger(pObject, true, NULL, false, NULL, false);
 
+		else if (StrICmp(*dArgs[1], "ghost") == 0)
 
+			pObject->Ghost();
 
+		else if (StrICmp(*dArgs[1], "unghost") == 0)
 
+			pObject->UnGhost();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		else
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("Unrecognized command '%s'", *dArgs[1]));
+			return false;
+		}
+	}
+	return true;
+}
 
 bool TConsoleCommandRumble::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014b360
 {
@@ -1096,56 +1096,56 @@ bool TConsoleCommandNextmap::Execute(const TArray<TString>&) // FUNCTION: SHH 0x
 	}
 	return true;
 }
+bool TConsoleCommandSay::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014d4c0
+{
+	if (dArgs.Length() != 2 || EqualsI(*dArgs[1], "-h"))
+	{
+		IStandard->base.pIF->lpConsole->printf("<Help> Enter a recording ID (eg.BFY001), or type text you want to say surrounded by quotes.");
+		return true;
+	}
 
+	ICharacter* pChar = gGame->GetPrimaryCharacter();
+	if (!pChar)
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	int played = 0;
+	if (dArgs[1].Length() == 6 && IsDigit((*dArgs[1])[3]) && IsDigit((*dArgs[1])[4]) && IsDigit((*dArgs[1])[5]))
+	{
+		played = TGO::Interface_DialogueEngine()->StartExplicitLine(pChar, dArgs[1]);
+	}
+	else if (dArgs[1].Length() == 3 && IsAlpha((*dArgs[1])[0]) && IsAlpha((*dArgs[1])[1]) && IsAlpha((*dArgs[1])[2]))
+	{
+		TString Uppercase = dArgs[1];
+		Uppercase.ToUpper();
+		played = pChar->PlayDialogLine(*Uppercase, NULL, false, false, NULL);
+	}
+	else
+	{
+		TString Dummy = "";
+		TString DialogueType;
+		TString SpeakerTag;
+		for (int i = 0, numLines = TGO::Interface_DialogueEngine()->Lines.Length(); i < numLines; ++i)
+		{
+			TDialogueLine& line = TGO::Interface_DialogueEngine()->Lines[i];
+			if (StrICmp(*line.Tag, *dArgs[1]) == 0)
+			{
+				SpeakerTag.Set(*line.Name.Mid(3, 3));
+				line.LastTimePlayed = 0.0f;
+				DialogueType.Set(*TGO::Interface_DialogueEngine()->Types[line.TypeIndex].m_name);
+				DialogueType.ToUpper();
+				break;
+			}
+		}
+		if (!Dummy.IsEmpty()) // original bug: checks Dummy instead of DialogueType
+		{
+			TGO::Interface_DialogueEngine()->ClearTypeTimer(pChar, Dummy);
+			played = TGO::Interface_DialogueEngine()->PlayDialog(pChar, DialogueType, Dummy, Dummy, SpeakerTag, dArgs[1]);
+		}
+	}
+	if (!played)
+		IStandard->base.pIF->lpConsole->printf("Could not find dialogue to play.");
+	return true;
+}
 
 
 
@@ -1341,6 +1341,54 @@ bool TConsoleCommandWarp::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 }
 
 
+bool TConsoleCommandLogInstances::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014e350
+{
+	TArray<IObject*>* objects = &gGame->m_pManagerObject->QueryObjects();
+	THashString<unsigned int, 101> dHash;
+	unsigned int* value;
+	for (int i = 0; i < objects->Length(); ++i)
+	{
+		const char* pName = (*objects)[i]->GetScriptName();
+		if (dHash.Find(value, pName))
+			(*value)++;
+		else
+			dHash.Insert(pName, 1);
+	}
+	TArray<const char*> dName;
+	TArray<unsigned int> dCount;
+	dHash.AccumulateNames(dName);
+	dHash.AccumulateData(dCount);
+	for (int i = 0; i < dName.Length() - 1; ++i)
+	{
+		for (int j = i + 1; j < dName.Length(); ++j)
+		{
+			if (StrICmp(dName[i], dName[j]) > 0)
+			{
+				const char* temp = dName[i];
+				dName[i] = dName[j];
+				dName[j] = temp;
+				unsigned int tempCount = dCount[i];
+				dCount[i] = dCount[j];
+				dCount[j] = tempCount;
+			}
+		}
+	}
+	int total = 0;
+	for (int i = 0; i < dCount.Length(); ++i)
+		total += dCount[i];
+	Log(TString("---> Logging instance count (%d total)", total));
+	IStandard->base.pIF->lpConsole->printf("---------------------");
+	for (int i = 0; i < dName.Length(); ++i)
+	{
+		char buffer[256];
+		sprintf(buffer, "%3d %s", dCount[i], dName[i]);
+		IStandard->base.pIF->lpConsole->printf(buffer);
+		IStandard->base.pLog(buffer);
+	}
+	IStandard->base.pIF->lpConsole->printf("---------------------");
+	IStandard->base.pIF->lpConsole->printf("%d instances logged");
+	return true;
+}
 
 
 
@@ -1362,220 +1410,172 @@ bool TConsoleCommandWarp::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
+{
+	switch (group)
+	{
+	case MEMORYGROUP_ENVIRONMENT_ART: return "<EnvironmentArt>";
+	case MEMORYGROUP_CHARACTER_ART: return "<CharacterArt>";
+	case MEMORYGROUP_SCRIPT_ANIMATION: return "<Script/Animation>";
+	case MEMORYGROUP_LEVEL_DESIGN: return "<LevelDesign>";
+	case MEMORYGROUP_CINEMATIC: return "<Cinematic>";
+	case MEMORYGROUP_FX_UI: return "<FX/UI>";
+	case MEMORYGROUP_AUDIO: return "<Audio>";
+	case MEMORYGROUP_PROGRAMMING: return "<Code>";
+	case MEMORYGROUP_RENDERER_SYSTEM: return "<RendererSystem>";
+	case MEMORYGROUP_FIXED_OVERHEAD: return "<FixedOverhead>";
+	case MEMORYGROUP_UNCATEGORIZED: return "<Uncategorized>";
+	default: return "?";
+	}
+}
+
+
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TConsoleCommandLogObjectMem::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014f780
+{
+	if (dArgs.Length() >= 2)
+	{
+		TScriptDef* pDef = TInstanceManager::FindScriptDef(*dArgs[1]);
+		if (!pDef)
+			pDef = TInstanceManager::FindScriptDef(TString("i%s", *dArgs[1]).GetBufPtr());
+		if (pDef)
+		{
+			TArray<IObject*> dList;
+			TGO::List_GetAllObjects(dList);
+			int numGhosted = 0;
+			int countUnghosted = 0;
+			for (int i = 0; i < dList.Length(); ++i)
+			{
+				if (dList[i]->IsTypeOf(pDef->GetTypeInfo()))
+				{
+					if (dList[i]->Ghosted())
+						++numGhosted;
+					else
+						++countUnghosted;
+				}
+			}
+			IStandard->base.pIF->lpConsole->printf(TString("Counting %s", *dArgs[1]));
+			Log(TString("Counting %s", *dArgs[1]));
+			IStandard->base.pIF->lpConsole->printf(TString("-------Total: %i", numGhosted + countUnghosted));
+			Log(TString("       Total: %i", numGhosted + countUnghosted));
+			IStandard->base.pIF->lpConsole->printf(TString("-----Ghosted: %i", numGhosted));
+			Log(TString("     Ghosted: %i", numGhosted));
+			IStandard->base.pIF->lpConsole->printf(TString("---Unghosted: %i", countUnghosted));
+			Log(TString("   Unghosted: %i", countUnghosted));
+		}
+		else
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("Can't find type %s:", *dArgs[1]));
+			return false;
+		}
+	}
+	else
+		gGame->m_pManagerObject->LogMemory();
+	return true;
+}
+
+
+
+
+bool TConsoleCommandLogMem::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014fe60
+{
+	if (dArgs.Length() < 2)
+	{
+		MainReportMemory(NULL);
+		return true;
+	}
+	bool showStacks = false;
+	int arg = 1;
+	if (dArgs.Length() > 2 && StrICmp(*dArgs[arg], "showstacks") == 0)
+	{
+		showStacks = true;
+		++arg;
+	}
+	TString compare = dArgs[arg++];
+	if (StrICmp(*compare, "physics") == 0 || StrICmp(*compare, "havok") == 0)
+	{
+		physics::CreateMemorySnapshot();
+		return true;
+	}
+	for (; arg < dArgs.Length(); ++arg)
+		compare.Append(TString(" %s", *dArgs[arg]));
+	int bytesPerDebugAlloc;
+	const TMemoryCategory* pCat = Mem_QueryCategory(bytesPerDebugAlloc);
+	while (pCat)
+	{
+		if (StrICmp(pCat->pName, *compare) == 0)
+		{
+			Mem_LogCategory(pCat, showStacks);
+			IStandard->base.pIF->lpConsole->printf(TString("Logging memory category '%s'", pCat->pName));
+			break;
+		}
+		pCat = pCat->pNext;
+	}
+	if (!pCat)
+	{
+		pCat = Mem_QueryCategory(bytesPerDebugAlloc);
+		while (pCat)
+		{
+			if (StrNICmp(pCat->pName, *compare, compare.Length()) == 0)
+			{
+				Mem_LogCategory(pCat, showStacks);
+				IStandard->base.pIF->lpConsole->printf(TString("Logging memory category '%s'", pCat->pName));
+				break;
+			}
+			pCat = pCat->pNext;
+		}
+	}
+	if (dArgs.Length() >= 3 && StrICmp(*dArgs[1], "r") == 0)
+	{
+		int refGroup = dArgs[2].ToInt();
+		Mem_LogRefinementGroup(refGroup);
+	}
+	int seq = dArgs[1].ToInt();
+	if (seq)
+	{
+		Mem_LogSequenceGroup(seq);
+		return true;
+	}
+	if (!pCat)
+	{
+		for (int i = 0; i < 11; ++i)
+		{
+			if (StrICmp(*compare, GetBudgetMemoryGroupName((TMemoryGroup)i)) == 0)
+			{
+				Mem_LogGroup((TMemoryGroup)i, GetBudgetMemoryGroupName((TMemoryGroup)i));
+				return true;
+			}
+		}
+	}
+	if (!pCat)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Failed to find memory category '%s'", *compare));
+		IStandard->base.pIF->lpConsole->printf(TString("Select From:"));
+		pCat = Mem_QueryCategory(bytesPerDebugAlloc);
+		while (pCat)
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("     %s", pCat->pName));
+			pCat = pCat->pNext;
+		}
+		IStandard->base.pIF->lpConsole->printf(TString("Failed to find memory category '%s'", *compare));
+		return false;
+	}
+	return true;
+}
 
 
 
@@ -1745,59 +1745,59 @@ bool TConsoleCommandExecuteScriptTarget::Execute(const TArray<TString>& dArgumen
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TConsoleDismember::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x101511a0
+{
+	ICharacter* pPrimaryChar = gGame->GetPrimaryCharacter();
+	if (!pPrimaryChar)
+		return false;
+	if (!pPrimaryChar->pScriptData)
+		return false;
+	if (!pPrimaryChar->pScriptData->m_pLocalHealthManager)
+		return false;
+	TIDString pMask[40];
+	int count = 0;
+	for (int i = 0; i < pPrimaryChar->pScriptData->m_pLocalHealthManager->m_dHPGroups.Length(); ++i)
+	{
+		if (pPrimaryChar->pScriptData->m_pLocalHealthManager->m_dHPGroups[i]->m_HitPoints != 0.0)
+			pMask[count++] = pPrimaryChar->pScriptData->m_pLocalHealthManager->m_dHPGroups[i]->m_GroupName;
+	}
+	if (!count)
+		return true;
+	if (dArguments.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf("Usage: dismember bitmask");
+		for (int i = 0; !pMask[i].IsEmpty(); ++i)
+			IStandard->base.pIF->lpConsole->printf(TString("  0x%03X %s", 1 << i, pMask[i].ToString().GetBufPtr()));
+		return true;
+	}
+	int mask = 0;
+	int maskIdx = 0;
+	while ((*dArguments[1])[maskIdx])
+	{
+		mask <<= 4;
+		switch ((*dArguments[1])[maskIdx])
+		{
+		case '0': case '1': case '2': case '3': case '4':
+		case '5': case '6': case '7': case '8': case '9':
+			mask += (*dArguments[1])[maskIdx] - '0';
+			break;
+		case 'A': case 'B': case 'C': case 'D': case 'E': case 'F':
+			mask += (*dArguments[1])[maskIdx] - 'A' + 10;
+			break;
+		case 'a': case 'b': case 'c': case 'd': case 'e': case 'f':
+			mask += (*dArguments[1])[maskIdx] - 'A' + 10; // original bug: 'A' instead of 'a'
+			break;
+		}
+		++maskIdx;
+	}
+	for (int i = 0; !pMask[i].IsEmpty(); ++i)
+	{
+		if ((1 << i) & mask)
+			pPrimaryChar->pScriptData->m_pLocalHealthManager->SetGroupHitPoints(pMask[i], 0.0f);
+	}
+	Log(TString("Processed 0x%03X", mask));
+	return true;
+}
 
 
 
