@@ -1850,12 +1850,12 @@ inline typename TCircularArray<T>::iterator TCircularArray<T>::iterator::operato
 template <class T>
 inline unsigned int TCircularArray<T>::_PrevIndex(unsigned int _el) const
 {
-	unsigned int prev;
 	if (_el <= 0)
-		prev = m_size - 1;
-	else
-		prev = _el - 1;
-	return prev;
+		return m_size - 1;
+	return _el - 1;
+
+
+
 }
 
 template<class T>
