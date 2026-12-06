@@ -84,7 +84,11 @@ struct TWallRecoilMessage : public TScriptMessage
 	TVector m_Normal;
 	bool m_bReact;
 	TWallRecoilMessage(const TVector& contactPoint, const TVector& normal)
-		: TScriptMessage(0, sizeof(TWallRecoilMessage)), m_ContactPoint(contactPoint), m_Normal(normal), m_bReact(false) {}
+	{
+		m_ContactPoint = contactPoint;
+		m_Normal = normal;
+		m_bReact = false;
+	}
 };
 
 #endif

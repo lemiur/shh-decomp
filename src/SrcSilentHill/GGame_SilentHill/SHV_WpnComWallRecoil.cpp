@@ -15,18 +15,18 @@
 #include "../../SrcCore/GHavokPhysics/HavokCollisionTests.h"
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
 
-struct TWallRecoilMessage : public TScriptMessage
-{
-	TVector m_ContactPoint;
-	TVector m_Normal;
-	bool m_bReact;
-	TWallRecoilMessage(const TVector& contactPoint, const TVector& normal)
-	{
-		m_ContactPoint = contactPoint;
-		m_Normal = normal;
-		m_bReact = false;
-	}
-};
+
+
+
+
+
+
+
+
+
+
+
+
 void TWeaponRecoilData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ee8bf0
 {
 	f.XML_Attr("SurfaceMaterial", m_surfaceMaterial);
