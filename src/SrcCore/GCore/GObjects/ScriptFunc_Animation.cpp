@@ -2988,7 +2988,8 @@ void scripting::TScriptCharacter::Setup4AnimBlend(float movex, float movey, floa
 
 	ASSERT(0);
 }
-// STUB: SHH 0x105abef0 ?Setup4AnimAndCenterBlend@TScriptCharacter@scripting@@QAEXMMAAM0MMM@Z // The animation slot and camera state accesses still need reconstruction.
+void scripting::TScriptCharacter::Setup4AnimAndCenterBlend(float movex, float movey, float& lastx, float& lasty, float innerRadius, float elapsed, float smoothness) // FUNCTION: SHH 0x105abef0
+{
 
 
 
@@ -2996,15 +2997,29 @@ void scripting::TScriptCharacter::Setup4AnimBlend(float movex, float movey, floa
 
 
 
+	float dx = movex - lastx;
+	float dy = movey - lasty;
 
 
+	float lenSq = dx * dx + dy * dy;
+	float maxStep = elapsed * smoothness;
+	if (lenSq > maxStep * maxStep)
+	{
 
 
 
 
+		float dist = sqrtf(lenSq);
+		dx /= dist;
+		dy /= dist;
 
 
 
+		dx *= maxStep;
+		dy *= maxStep;
+		movex = lastx + dx;
+		movey = lasty + dy;
+	}
 
 
 
@@ -3014,13 +3029,31 @@ void scripting::TScriptCharacter::Setup4AnimBlend(float movex, float movey, floa
 
 
 
+	float total = MAbs(movex) + MAbs(movey);
 
 
 
+	if (total > innerRadius)
+	{
 
 
 
 
+		float x = movex / total;
+		float y = movey / total;
+		TStyle::SetParams4AnimAndCenter(x, y);
+	}
+	else
+	{
+		float x = movex / innerRadius;
+		float y = movey / innerRadius;
+		TStyle::SetParams4AnimAndCenter(x, y);
+	}
+	lastx = movex;
+	lasty = movey;
+}
+float scripting::TScriptCharacter::Setup5AnimBlend(const TVector& targetLoc, float& lastAimX, float& lastAimY, float maxChange, float xRange, float yRange, TIDString boneID, float elapsed, float xBias, float weight) // FUNCTION: SHH 0x105ac160
+{
 
 
 
@@ -3028,18 +3061,42 @@ void scripting::TScriptCharacter::Setup4AnimBlend(float movex, float movey, floa
 
 
 
+	maxChange *= elapsed * 30.0f;
+	float targetAimX;
+	float targetAimY;
+	Test5AnimBlend(targetLoc, xRange, yRange, boneID, xBias, &targetAimX, &targetAimY);
 
 
 
+	float dx = targetAimX - lastAimX;
+	float dy = targetAimY - lastAimY;
+	float diffSq = dx * dx + dy * dy;
+	if (diffSq > maxChange * maxChange)
+	{
+		float invDist = 1.0f / sqrtf(diffSq);
+		dx *= maxChange * invDist;
+		dy *= maxChange * invDist;
+		targetAimX = lastAimX + dx;
+		targetAimY = lastAimY + dy;
+	}
+	targetAimX *= weight;
+	targetAimY *= weight;
+	lastAimX = targetAimX;
+	lastAimY = targetAimY;
+	TStyle::SetParams5Anim(targetAimX, targetAimY);
 
 
 
 
 
+	return targetAimX;
+}
 
 
 
 
+float scripting::TScriptCharacter::Setup5AnimBlendLookDir(const TVector& lookDir, float& lastAimX, float& lastAimY, float maxChange, float xRange, float yRange, float elapsed, float xBias, float weight) // FUNCTION: SHH 0x105ac380
+{
 
 
 
@@ -3047,109 +3104,51 @@ void scripting::TScriptCharacter::Setup4AnimBlend(float movex, float movey, floa
 
 
 
+	maxChange *= elapsed * 30.0f;
+	float targetAimX;
+	float targetAimY;
+	Test5AnimBlendLookDir(lookDir, xRange, yRange, xBias, &targetAimX, &targetAimY);
 
-// STUB: SHH 0x105ac160 ?Setup5AnimBlend@TScriptCharacter@scripting@@QAEMABUTVector@@AAM1MMMUTIDString@@MMM@Z // The animation slot and camera state accesses still need reconstruction.
 
 
+	float dx = targetAimX - lastAimX;
+	float dy = targetAimY - lastAimY;
+	float diffSq = dx * dx + dy * dy;
+	if (diffSq > maxChange * maxChange)
+	{
+		float invDist = 1.0f / sqrtf(diffSq);
+		dx *= maxChange * invDist;
+		dy *= maxChange * invDist;
+		targetAimX = lastAimX + dx;
+		targetAimY = lastAimY + dy;
+	}
+	targetAimX *= weight;
+	targetAimY *= weight;
+	lastAimX = targetAimX;
+	lastAimY = targetAimY;
+	TStyle::SetParams5Anim(targetAimX, targetAimY);
 
 
 
 
 
+	return targetAimX;
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float scripting::TScriptCharacter::Test5AnimBlend(const TVector& targetLoc, float xRange, float yRange, TIDString boneID, float xBias, float* xResult, float* yResult) // STUB: SHH 0x105ac550 // Open: same GetBoneIndex register-rotation pattern as GetBonePos/GetBoneMat (397/395).
+{
+	short blendPivotIndex = 0;
+	m_owner->GetBoneIndex(boneID, blendPivotIndex);
+	TMatrix4 aimBone;
+	TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_owner->m_pMesh->GetSkelInst(), blendPivotIndex, aimBone);
+	TVector toTarget;
+	toTarget = TVector(targetLoc.x - aimBone.rl.x, targetLoc.y - aimBone.rl.y, targetLoc.z - aimBone.rl.z);
+	return Test5AnimBlendLookDir(toTarget, xRange, yRange, xBias, xResult, yResult);
+}
 
 
 
@@ -3170,38 +3169,39 @@ float scripting::TScriptCharacter::Test5AnimBlend(const TVector& targetLoc, floa
 
 
 
-// STUB: SHH 0x105ac730 ?Test5AnimBlendLookDir@TScriptCharacter@scripting@@QAEMABUTVector@@MMMPAM1@Z // The animation slot and camera state accesses still need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float scripting::TScriptCharacter::Test5AnimBlendLookDir(const TVector& lookDir, float xRange, float yRange, float xBias, float* xResult, float* yResult) // FUNCTION: SHH 0x105ac730
+{
+	TVector facing;
+	facing = m_owner->Mtx_GetWorld().rz;
+	TVector dir;
+	dir.x = lookDir.x; dir.y = lookDir.y; dir.z = lookDir.z;
+	TMatrix3 biasrot;
+	Matrix3Construct(biasrot, 0.0f, -xBias * 0.017453292f, 0.0f);
+	TVector tmp;
+	tmp.x = dir.x; tmp.y = dir.y; tmp.z = dir.z;
+	Matrix3Transform(&dir, &biasrot, &tmp);
+	dir.Normalize();
+	TVector up;
+	up.x = 0.0f; up.y = 1.0f; up.z = 0.0f;
+	TVector right;
+	right = facing % up;
+	float fwdDot = dir ^ facing;
+	float rightDot = dir ^ right;
+	float upDot = dir ^ up;
+	float xAngle = MATan(fwdDot, rightDot) * 57.29578f;
+	if (xAngle > 180.0f)
+		xAngle -= 360.0f;
+	xAngle /= -xRange;
+	float yAngle = MATan(fwdDot, upDot) * 57.29578f;
+	if (yAngle > 180.0f)
+		yAngle -= 360.0f;
+	yAngle /= yRange;
+	if (xResult)
+		*xResult = xAngle;
+	if (yResult)
+		*yResult = yAngle;
+	return xAngle;
+}
 
 
 
@@ -3872,8 +3872,9 @@ template void TTargetFinder::SortProspects<TSortProspectsDefault>(TArray<TGTarge
 
 
 
-// STUB: SHH 0x105ac380 ?Setup5AnimBlendLookDir@TScriptCharacter@scripting@@QAEMABUTVector@@AAM1MMMMMM@Z // The animation slot and camera state accesses still need reconstruction.
-// STUB: SHH 0x105ac550 ?Test5AnimBlend@TScriptCharacter@scripting@@QAEMABUTVector@@MMUTIDString@@MPAM2@Z // The animation slot and camera state accesses still need reconstruction.
+
+
+
 
 // STUB: SHH 0x105b1e90 ?GetTweenTick@TScriptCharacter@scripting@@QBEHH@Z // Inline body in ScriptCharacter.h; the subtraction loads m_tweenLength before m_tween in retail, ours the other way.
 // FUNCTION: SHH 0x105b5cc0 ??$_Rotate@PAUTGTargetProspect@@HU1@@std@@YAXPAUTGTargetProspect@@00PAH0@Z // The VC8 STL instance still needs byte verification.
