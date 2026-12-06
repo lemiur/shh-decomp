@@ -105,7 +105,7 @@ static float s_zMinForDepthTextureRendering = 0.1f;
 
 
 
-void TRndCameraState::Init() // STUB: SHH 0x11143ab0
+void TRndCameraState::Init() // FUNCTION: SHH 0x11143ab0
 {
 	s_worldMtx.Identity();
 	s_worldViewMtx.Identity();
@@ -514,100 +514,101 @@ void TRndCameraState::EndContext() // FUNCTION: SHH 0x11144a90
 
 
 
-unsigned int TRndCameraState::GetViewportProjectionFudgeMatrix(TMatrix4x4& fudgeMtx, TRectangle& correctedViewport, const TRectangle& scissorBound, const TRectangle& viewport, const bool bScissoredViewport) // STUB: SHH 0x11144b20
+unsigned int TRndCameraState::GetViewportProjectionFudgeMatrix(TMatrix4x4& fudgeMtx, TRectangle& correctedViewport, const TRectangle& scissorBound, const TRectangle& viewport, const bool bScissoredViewport) // FUNCTION: SHH 0x11144b20
 {
-	float scissorLeft = scissorBound.x;
-	float scissorRight = scissorLeft + scissorBound.width;
-	float scissorTop = scissorBound.y;
-	float scissorBottom = scissorTop + scissorBound.height;
-	unsigned int dirtyFlags = 0;
+	float vpx, vpy, vpw, vph;
+	float bufferMinX = scissorBound.x;
+	float bufferMaxX = bufferMinX + scissorBound.width;
+	float bufferMinY = scissorBound.y;
+	float bufferMaxY = bufferMinY + scissorBound.height;
+	unsigned int updateFlags = 0;
 
-	float vpX = viewport.x;
-	float vpY = viewport.y;
-	float vpW = viewport.width;
-	float vpH = viewport.height;
+	vpx = viewport.x;
+	vpy = viewport.y;
+	vpw = viewport.width;
+	vph = viewport.height;
 
-	if (vpX < scissorLeft)
+	if (vpx < bufferMinX)
 	{
-		vpW += vpX;
-		vpX = 0.0f;
-		dirtyFlags = 0x41;
+		vpw += vpx;
+		vpx = 0.0f;
+		updateFlags = 0x41;
 	}
-	else if (vpX > scissorRight)
+	else if (vpx > bufferMaxX)
 	{
-		vpX = scissorRight;
-		dirtyFlags = 0x41;
-	}
-
-	if (vpY < scissorTop)
-	{
-		vpH += vpY;
-		vpY = 0.0f;
-		dirtyFlags = 0x41;
-	}
-	else if (vpY > scissorBottom)
-	{
-		vpY = scissorBottom;
-		dirtyFlags = 0x41;
+		vpx = bufferMaxX;
+		updateFlags = 0x41;
 	}
 
-	if (vpX + vpW > scissorRight)
+	if (vpy < bufferMinY)
 	{
-		vpW = scissorRight - vpX;
-		dirtyFlags = 0x41;
+		vph += vpy;
+		vpy = 0.0f;
+		updateFlags = 0x41;
 	}
-	if (vpY + vpH > scissorBottom)
+	else if (vpy > bufferMaxY)
 	{
-		vpH = scissorBottom - vpY;
-		dirtyFlags = 0x41;
+		vpy = bufferMaxY;
+		updateFlags = 0x41;
 	}
 
-	if (vpW < 1.0)
-		vpW = 1.0f;
-	if (vpH < 1.0)
-		vpH = 1.0f;
+	if (vpx + vpw > bufferMaxX)
+	{
+		vpw = bufferMaxX - vpx;
+		updateFlags = 0x41;
+	}
+	if (vpy + vph > bufferMaxY)
+	{
+		vph = bufferMaxY - vpy;
+		updateFlags = 0x41;
+	}
 
-	float newHalfW = (float)(vpW * 0.5);
-	float newHalfH = (float)(vpH * 0.5);
-	float newCenterX = vpX + newHalfW;
-	float newCenterY = vpY + newHalfH;
+	if (vpw < 1.0)
+		vpw = 1.0f;
+	if (vph < 1.0)
+		vph = 1.0f;
 
-	float origHalfW;
-	float origHalfH;
-	float origCenterX;
-	float origCenterY;
+	float desiredvpw;
+	float desiredvph;
+	float desiredvpox;
+	float desiredvpoy;
+	float actualvpw = (float)(vpw * 0.5);
+	float actualvph = (float)(vph * 0.5);
+	float actualvox = vpx + actualvpw;
+	float actualvoy = vpy + actualvph;
+
 	if (bScissoredViewport)
 	{
-		origHalfW = (float)(scissorBound.width * 0.5);
-		origHalfH = (float)(scissorBound.height * 0.5);
-		origCenterX = origHalfW;
-		origCenterY = origHalfH;
+		desiredvpw = (float)(scissorBound.width * 0.5);
+		desiredvph = (float)(scissorBound.height * 0.5);
+		desiredvpox = desiredvpw;
+		desiredvpoy = desiredvph;
 	}
 	else
 	{
-		origHalfW = (float)(viewport.width * 0.5);
-		origHalfH = (float)(viewport.height * 0.5);
-		origCenterX = viewport.x + origHalfW;
-		origCenterY = viewport.y + origHalfH;
+		desiredvpw = (float)(viewport.width * 0.5);
+		desiredvph = (float)(viewport.height * 0.5);
+		desiredvpox = viewport.x + desiredvpw;
+		desiredvpoy = viewport.y + desiredvph;
 	}
 
-	float scaleX = origHalfW / newHalfW;
-	float scaleY = origHalfH / newHalfH;
-	float offsetX = (origCenterX / newHalfW) - (newCenterX / newHalfW);
-	float offsetY = (origCenterY / -newHalfH) - (newCenterY / -newHalfH);
+	float vpScaleX = desiredvpw / actualvpw;
+	float vpScaleY = desiredvph / actualvph;
+	float vpOffsetX = (desiredvpox / actualvpw) - (actualvox / actualvpw);
+	float vpOffsetY = (desiredvpoy / -actualvph) - (actualvoy / -actualvph);
 
 	fudgeMtx.Identity();
-	fudgeMtx.rx.x = scaleX;
-	fudgeMtx.ry.y = scaleY;
-	fudgeMtx.rl.x = offsetX;
-	fudgeMtx.rl.y = offsetY;
+	fudgeMtx.rx.x = vpScaleX;
+	fudgeMtx.ry.y = vpScaleY;
+	fudgeMtx.rl.x = vpOffsetX;
+	fudgeMtx.rl.y = vpOffsetY;
 
-	correctedViewport.x = vpX;
-	correctedViewport.y = vpY;
-	correctedViewport.width = vpW;
-	correctedViewport.height = vpH;
+	correctedViewport.x = vpx;
+	correctedViewport.y = vpy;
+	correctedViewport.width = vpw;
+	correctedViewport.height = vph;
 
-	return dirtyFlags;
+	return updateFlags;
 
 
 

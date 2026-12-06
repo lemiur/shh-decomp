@@ -41,14 +41,14 @@ int CompareRefList(const TRefFile** ppFile1, const TRefFile** ppFile2) // FUNCTI
 }
 
 
-void TRndShaderPak::GetFileList(TString folder, TString extension, TFileRefList& files) // STUB: SHH 0x11155110 // The filename temporary and the string concatenation use different unwind and argument storage.
+void TRndShaderPak::GetFileList(TString folder, TString extension, TFileRefList& files) // FUNCTION: SHH 0x11155110
 {
-	TString extensionMask = folder + TString("/*") + extension;
-	TFileName filter(extensionMask, LOWERCASE); Dir_Find(files, filter, true, false, false);
+	TString extensionMask = folder + "/*" + extension;
+	Dir_Find(files, extensionMask, true, false, false);
 }
 
 
-void TRndShaderPak::Load(const char* pakPath) // STUB: SHH 0x111551f0 // The shader-name parsing and filename allocation are present. The PC local layout and unwind records still differ.
+void TRndShaderPak::Load(const char* pakPath) // STUB: SHH 0x111551f0
 {
 	if (m_initialized)
 		return;
@@ -61,41 +61,41 @@ void TRndShaderPak::Load(const char* pakPath) // STUB: SHH 0x111551f0 // The sha
 	m_functionNames = new char*[m_allocatedCount];
 
 	TString filename;
+	TPakFileEntry entry;
+	int split = 0;
 	TString file;
 	TString function;
-	int functionStart = 0;
 
-	for (int i = 0; i < m_allocatedCount; ++i)
+	for (int fileIndex = 0; fileIndex < m_allocatedCount; ++fileIndex)
 	{
-		filename = m_entryNames[i];
+		filename = m_entryNames[fileIndex];
 		filename.ToUpper();
 
-		TPakFileEntry entry;
 		if (!m_entries.Find(entry, static_cast<unsigned int>(TIDString(*filename).ToUlong())))
 			continue;
 
 		if (entry.type == RND_SHADERBIN)
 			continue;
 		else if (entry.type == RND_PIXELSHADER)
-			functionStart = filename.InStr("PS_");
+			split = filename.InStr("PS_");
 		else if (entry.type == RND_VERTEXSHADER)
-			functionStart = filename.InStr("VS_");
+			split = filename.InStr("VS_");
 
-		if (functionStart < 0)
+		if (split < 0)
 			continue;
 
-		file = filename.Left(functionStart - 1);
-		m_fileNames[i] = new char[file.Length() + 1];
-		StrCpy(m_fileNames[i], *file);
+		file = filename.Left(split - 1);
+		m_fileNames[fileIndex] = new char[file.Length() + 1];
+		StrCpy(m_fileNames[fileIndex], *file);
 
-		function = TString(filename.GetSubStr(functionStart));
-		m_functionNames[i] = new char[function.Length() + 1];
-		StrCpy(m_functionNames[i], *function);
+		function = TString(filename.GetSubStr(split));
+		m_functionNames[fileIndex] = new char[function.Length() + 1];
+		StrCpy(m_functionNames[fileIndex], *function);
 
 		if (entry.type == RND_PIXELSHADER)
-			m_pixelShaders.Add(TRndShaderLib::GetPShaderByName(m_fileNames[i], m_functionNames[i]));
+			m_pixelShaders.Add(TRndShaderLib::GetPShaderByName(m_fileNames[fileIndex], m_functionNames[fileIndex]));
 		else if (entry.type == RND_VERTEXSHADER)
-			m_vertexShaders.Add(TRndShaderLib::GetVShaderByName(m_fileNames[i], m_functionNames[i]));
+			m_vertexShaders.Add(TRndShaderLib::GetVShaderByName(m_fileNames[fileIndex], m_functionNames[fileIndex]));
 
 
 
@@ -169,9 +169,9 @@ void TRndShaderPak::ReadEntry(const char* filename, char* buffer) // STUB: SHH 0
 	TPakFileEntry entry;
 	if (!m_entries.Find(entry, hashedEntry.ToUlong()))
 		return;
-	unsigned int pos = StdFile::Pos(m_pakHandle);
+	unsigned int curPos = StdFile::Pos(m_pakHandle);
 	unsigned int length = StdFile::Length(m_pakHandle);
-	int offset = entry.filePos - pos;
+	int seekDist = entry.filePos - curPos;
 
 	StdFile::Seek(m_pakHandle, SeekPosStart, entry.filePos);
 

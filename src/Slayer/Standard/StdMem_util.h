@@ -74,4 +74,7 @@ namespace StdSystemMemTracker
 	void UnRegisterPoolMemory(void* address);
 }
 
+short Mem_GetRefinementCategory();
+void Mem_SetRefinementCategory(short category);
+
 #endif

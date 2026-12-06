@@ -573,15 +573,15 @@ bool IPickup::PlayPickupSound() // FUNCTION: SHH 0x1042dc90
 void IPickup::InitInLevel() // FUNCTION: SHH 0x1042dcd0
 {
 	IMesh::InitInLevel();
-}void IPickup::RegisterStreamingMesh() // STUB: SHH 0x1042dcf0 // TFileName stack alignment [ebp-0x8e] vs [ebp-0x90] (StdFileName.h wall)
+}void IPickup::RegisterStreamingMesh() // FUNCTION: SHH 0x1042dcf0
 {
 	TResource<TRndModel> pRes;
 	TFileName fileName;
 	mesh.GetResourceLockName(fileName);
-	{
-		TFileName lowerName(fileName.GetFile(REMOVE_EXT), LOWERCASE);
-		IStandard->base.pIF->Res()->GetResource(pRes, lowerName, RESOURCETYPE_MODEL);
-	}
+	IStandard->base.pIF->pRes->GetResource(pRes, fileName.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL);
+
+
+
 	if (pRes.CanBeStreamed())
 		IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pRes.m_pResBase, this, 0, StreamingCallbackLoad, StreamingCallbackActivate, StreamingCallbackDeactivate, StreamingCallbackUnload);
 }

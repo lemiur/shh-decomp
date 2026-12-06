@@ -66,23 +66,52 @@ public:
 
 extern const hkClass hkpMeshShapeClass;
 
+class hkpMoppCode : public hkReferencedObject
+{
+};
+
+class hkpShapeCollection : public hkpShape
+{
+};
+
+class hkpMoppCodeStreamer
+{
+public:
+	static hkpMoppCode* readMoppCodeFromArchive(class hkIArchive& input);
+};
+
 class hkpMoppBvTreeShape : public hkpShape
 {
 public:
+	hkpMoppBvTreeShape(const hkpShapeCollection* shapeCollection, const hkpMoppCode* code);
 	const hkpShape* getChild() const { return m_child.getChild(); }
 	unsigned char m_pad[0x20];
 	hkpSingleShapeContainer m_child;
+	unsigned char m_pad2[0x8];
 };
+
+extern float hkDefaultTriangleDegeneracyTolerance;
 
 class hkpMeshMaterial
 {
 public:
+	static void* operator new[](unsigned int nbytes) { return hkThreadMemory::getInstance().allocate(nbytes, (HK_MEMORY_CLASS)2); }
 	unsigned int m_filterInfo;
 };
 
-class hkpMeshShape : public hkpShape
+class hkpMeshShape : public hkpShapeCollection
 {
 public:
+	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE);
+
+	enum IndexStridingType
+	{
+		INDICES_INVALID = 0,
+		INDICES_INT16 = 1,
+		INDICES_INT32 = 2,
+		INDICES_MAX_ID = 3
+	};
+
 	enum MaterialIndexStridingType
 	{
 		MATERIAL_INDICES_INVALID = 0,
@@ -92,22 +121,55 @@ public:
 
 	struct Subpart
 	{
-		unsigned char m_pad0[0x11];
-		hkEnum<MaterialIndexStridingType, char> m_materialIndexStridingType;
-		unsigned char m_pad1[0xe];
+		Subpart()
+		{
+			m_materialIndexStridingType = MATERIAL_INDICES_INT8;
+			m_materialIndexStriding = 0;
+			m_materialStriding = 0;
+			m_numMaterials = 1;
+			m_materialBase = 0;
+			m_materialIndexBase = 0;
+			m_triangleOffset = -1;
+			m_flipAlternateTriangles = 0;
+		}
+
+		const float* m_vertexBase;
+		int m_vertexStriding;
+		int m_numVertices;
+		const void* m_indexBase;
+		hkEnum<IndexStridingType, signed char> m_stridingType;
+		hkEnum<MaterialIndexStridingType, signed char> m_materialIndexStridingType;
+		int m_indexStriding;
+		int m_flipAlternateTriangles;
+		int m_numTriangles;
 		const void* m_materialIndexBase;
 		int m_materialIndexStriding;
 		const hkpMeshMaterial* m_materialBase;
 		int m_materialStriding;
-		unsigned char m_pad2[0x8];
+		int m_numMaterials;
+		int m_triangleOffset;
 	};
+
+	hkpMeshShape(float radius = hkConvexShapeDefaultRadius, int numBitsForSubpartIndex = 12);
+	virtual float getMaximumProjection(const hkVector4&) const;
+	virtual void castRayWithCollector(const void*, const hkpCdBody&, void*) const;
+	virtual const hkpShapeContainer* getContainer() const;
+	virtual int calcSizeForSpu(const void*, int) const;
+	virtual void getAabbImpl(const hkTransform&, float, void*) const;
+	virtual hkBool castRayImpl(const void*, void*) const;
+	virtual void addSubpart(const Subpart& part);
 
 	inline int getMaterialIndex(unsigned int key) const;
 	inline const hkpMeshMaterial* getMeshMaterial(unsigned int key) const;
+	void setRadius(float r) { m_radius = r; }
 
 	unsigned char m_pad0[0x20];
 	int m_numBitsForSubpartIndex;
 	hkArray<Subpart> m_subparts;
+	hkArray<unsigned short> m_weldingInfo;
+	unsigned char m_weldingType;
+	float m_radius;
+	int m_pad[3];
 };
 
 #endif

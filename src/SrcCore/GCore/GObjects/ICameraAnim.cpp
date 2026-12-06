@@ -13,12 +13,12 @@
 #include "../../../Slayer/Engine/EAnimation/CineCameraNode.h"
 #include "CameraTools.h"
 #include "StdMathQuat.h"
-
-
-
-
-
-
+#include "../GameConsoleDebugDisplays.h"
+#include "GCharGrappling.h"
+#include "GameCharState.h"
+#include "../../GScriptCore/Scripting.h"
+#include "StdQuickSort.h"
+#include "CharScriptImplement.h"
 
 
 
@@ -278,194 +278,194 @@ int IAnimCamManager::GetCameraIndex(const char* fileName) // FUNCTION: SHH 0x104
 	return -1;
 }
 
-// FUNCTION: SHH 0x1048c6e0 ??0TAnimatedCameraPotentialPathSet@@QAE@H@Z
-// FUNCTION: SHH 0x1048c760 ??1TAnimatedCameraPotentialPath@@QAE@XZ
-// FUNCTION: SHH 0x1048c770 ??0TAnimatedCameraPotentialPath@@AAE@XZ
-// FUNCTION: SHH 0x1048c7d0 ??1TAnimatedCameraPotentialPathSet@@QAE@XZ
-// FUNCTION: SHH 0x1048c800 ?GetTypeInfo@IAnimCamManager@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x1048c830 ?IsTypeOf@IAnimCamManager@@UBE_NUTTypeInfoPrim@@@Z
-// FUNCTION: SHH 0x1048c8c0 ?GetParentTypeInfo@IAnimCamManager@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x1048c8f0 ?GetTypeName@IAnimCamManager@@UAEPBDXZ
-// FUNCTION: SHH 0x1048c910 ?IsEditorType@IAnimCamManager@@UBE_NXZ
-// FUNCTION: SHH 0x1048c920 ??_EIAnimCamManager@@UAEPAXI@Z
-// FUNCTION: SHH 0x1048c960 ??1TCamAnim@IAnimCamManager@@QAE@XZ
-// FUNCTION: SHH 0x1048c9d0 ??0?$TArray@UTCamAnim@IAnimCamManager@@@@QAE@XZ
-// FUNCTION: SHH 0x1048ca50 ??1?$TArray@UTCamAnim@IAnimCamManager@@@@UAE@XZ
-// FUNCTION: SHH 0x1048cb50 ?OnHeapSwitch@?$TArray@UTCamAnim@IAnimCamManager@@@@UAEXXZ
-// FUNCTION: SHH 0x1048cb90 ?OnHeapReset@?$TArray@UTCamAnim@IAnimCamManager@@@@UAEXXZ
-// FUNCTION: SHH 0x1048cc60 ?Add@?$TArray@UTCamAnim@IAnimCamManager@@@@QAEHABUTCamAnim@IAnimCamManager@@@Z
-// FUNCTION: SHH 0x1048ce80 ?Remove@?$TArray@UTCamAnim@IAnimCamManager@@@@QAE_NH@Z
-// FUNCTION: SHH 0x1048cef0 ??_E?$TArray@UTCamAnim@IAnimCamManager@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x1048cf30 ?At@?$TArray@UTCamAnim@IAnimCamManager@@@@QAEAAUTCamAnim@IAnimCamManager@@H@Z
-// FUNCTION: SHH 0x1048d020 ?Erase@?$TArray@UTCamAnim@IAnimCamManager@@@@QAEXPAUTCamAnim@IAnimCamManager@@0@Z
-// FUNCTION: SHH 0x1048d120 ?Expand@?$TArray@UTCamAnim@IAnimCamManager@@@@AAEXH@Z
-// FUNCTION: SHH 0x1048d1c0 ?MoveToNewBuffer@?$TArray@UTCamAnim@IAnimCamManager@@@@AAEXXZ
-// FUNCTION: SHH 0x1048d240 ??$Destroy@PAUTCamAnim@IAnimCamManager@@@opt@@YAXPAUTCamAnim@IAnimCamManager@@0@Z
-// FUNCTION: SHH 0x1048d2a0 ?SetAllocLength@?$TArray@UTCamAnim@IAnimCamManager@@@@QAEXH@Z
-// FUNCTION: SHH 0x1048d410 ?Allocate@?$TArray@UTCamAnim@IAnimCamManager@@@@CAPAUTCamAnim@IAnimCamManager@@H@Z
-// FUNCTION: SHH 0x1048d460 ??$UninitializedCopy@PAUTCamAnim@IAnimCamManager@@PAU12@@opt@@YAXPAUTCamAnim@IAnimCamManager@@00@Z
-// FUNCTION: SHH 0x1048d540 ??$MoveOpt@PAUTCamAnim@IAnimCamManager@@PAU12@@detail@opt@@YAXPAUTCamAnim@IAnimCamManager@@00U?$IsPODTag@$0A@@01@@Z
-// FUNCTION: SHH 0x1048d630 ?CreateInstance@?$TScriptDefTemplate@UIAnimCamManager@@@@UAEPAUIInstance@@XZ
-// FUNCTION: SHH 0x1048d7b0 ?GetTypeInfo@?$TScriptDefTemplate@UIAnimCamManager@@@@UAE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x1048d7e0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIAnimCamManager@@@@MAEPAUIInstance@@XZ
-// FUNCTION: SHH 0x1048d980 ??_G?$TScriptDefTemplate@UIAnimCamManager@@@@UAEPAXI@Z
-
-// STUB: SHH 0x10489f50 ?Choose@IAnimCamManager@@UAEHABUTAnimatedCameraPotentialPathSet@@@Z // Needs the animation resource and camera path sampling call chain.
-// STUB: SHH 0x1048aa50 ?OnSortItem@TSortPathsList@?6??Choose@IAnimCamManager@@UAEHABUTAnimatedCameraPotentialPathSet@@@Z@UAE_NAAPBUTAnimatedCameraPotentialPath@@1@Z // Needs the animation resource and camera path sampling call chain.
 
 
-
-
-
-int IAnimCamManager::WhatQuadIsAnimCamInAtTime(int cam, int path, float time) // FUNCTION: SHH 0x1048af70
+int IAnimCamManager::Choose(const TAnimatedCameraPotentialPathSet& pathSet) // STUB: SHH 0x10489f50 // retail reserves 4 unused bytes at [ebp-0x1c] (304 vs 308)
 {
-	TMatrix4 outMtx;
-	float dummy_fov = 0.0f;
-	GetTimeData(cam, time, outMtx, dummy_fov, path);
-	return VectorToQuadrant(outMtx.GetTranslation());
+	if (!ValidHandle(pathSet.GetAnimCamHandle()))
+	{
+		Warning(WARNING_Scripting, "Invalid animated camera handle when attempting to choose best camera path!");
+		return -1;
+	}
+
+	const TAnimatedCameraPotentialPath* pPathsSorted[TAnimatedCameraPotentialPathSet::MAX_POTENTIAL_PATHS];
+	for (int i = 0; i < TAnimatedCameraPotentialPathSet::MAX_POTENTIAL_PATHS; ++i)
+	{
+		pPathsSorted[i] = (i < pathSet.GetNumPotentialPaths()) ? &pathSet.GetPotentialPathConst(i) : 0;
+	}
+
+	struct TSortPathsList : public TQuickSort<const TAnimatedCameraPotentialPath*>
+	{
+		virtual bool OnSortItem(const TAnimatedCameraPotentialPath*& item1, const TAnimatedCameraPotentialPath*& item2) // FUNCTION: SHH 0x1048aa50
+		{
+			int pri1 = item1 ? item1->m_priority : 999999;
+			int pri2 = item2 ? item2->m_priority : 999999;
+			return pri1 < pri2;
+		}
+	};
+
+	TSortPathsList().Sort(pPathsSorted, 0, TAnimatedCameraPotentialPathSet::MAX_POTENTIAL_PATHS - 1);
+
+
+	int curNdx = 0;
+	while (curNdx < TAnimatedCameraPotentialPathSet::MAX_POTENTIAL_PATHS)
+	{
+		int numSamePri = 0;
+		int offset = 0;
+		bool keepGoing = true;
+		while (keepGoing && (curNdx + offset) < TAnimatedCameraPotentialPathSet::MAX_POTENTIAL_PATHS)
+		{
+			if (!pPathsSorted[curNdx + offset])
+				keepGoing = false;
+			else if (pPathsSorted[curNdx]->m_priority == pPathsSorted[curNdx + offset]->m_priority)
+				++numSamePri;
+			else
+				keepGoing = false;
+			++offset;
+		}
+
+		if (numSamePri > 1)
+		{
+			for (int swapNdx = 1; swapNdx < numSamePri; ++swapNdx)
+			{
+				if (TGO::RandInt(numSamePri) == 0)
+				{
+					const TAnimatedCameraPotentialPath* pTemp = pPathsSorted[curNdx];
+					pPathsSorted[curNdx] = pPathsSorted[curNdx + swapNdx];
+					pPathsSorted[curNdx + swapNdx] = pTemp;
+				}
+			}
+		}
+
+		curNdx += numSamePri;
+		if (numSamePri == 0)
+			break;
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	int attemptNdx = 0;
+	int startQuad = 0;
+	int endQuad = 0;
+	while (pPathsSorted[attemptNdx])
+	{
+		startQuad = WhatQuadIsAnimCamInAtTime(pathSet.GetAnimCamHandle(), pPathsSorted[attemptNdx]->m_pathNdx, 0.0f);
+		endQuad = WhatQuadIsAnimCamInAtTime(pathSet.GetAnimCamHandle(), pPathsSorted[attemptNdx]->m_pathNdx, GetDuration(pathSet.GetAnimCamHandle()));
+		TConsoleDebugDisplayAnimatedCamera::SetAttempt(attemptNdx, pPathsSorted[attemptNdx]->m_pathNdx, pPathsSorted[attemptNdx]->m_blendInSecs, pPathsSorted[attemptNdx]->m_blendOutSecs, pPathsSorted[attemptNdx]->m_bMoveWhileTweening, pPathsSorted[attemptNdx]->m_interpType, startQuad, endQuad, ANIMCAM_RESULT_NOTATTEMPTED);
+		++attemptNdx;
+	}
+
+
+
+	TConsoleDebugDisplayAnimatedCamera::SetNumAttempts(attemptNdx);
+	ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(pathSet.GetRelativeToCharacterID(), false));
+
+	if (!pChar)
+		pChar = static_cast<ICharacter*>(TGO::GetPlayer());
+
+
+
+	int tryNdx = 0;
+	bool bFound = false;
+	float leastObscuredTime = 999999.0f;
+	int leastObscuredNdx = -1;
+	int retVal = -1;
+
+
+
+
+	while (!bFound && pPathsSorted[tryNdx])
+	{
+		const TAnimatedCameraPotentialPath* pCurPath = pPathsSorted[tryNdx];
+		TConsoleDebugDisplayAnimatedCamera::SetCurAttempt(tryNdx);
+
+		if (pCurPath->m_pathNdx < GetNumPaths(pathSet.GetAnimCamHandle()))
+		{
+
+
+
+			float obscuredTime = GetTotalObscuredTime(pathSet.GetAnimCamHandle(), pCurPath->m_pathNdx, pChar, pathSet.GetObscureCollisionRayLength());
+
+			if (obscuredTime < leastObscuredTime)
+			{
+				leastObscuredTime = obscuredTime;
+				leastObscuredNdx = tryNdx;
+			}
+
+			if (!pCurPath->m_checkCollision || obscuredTime < 0.1f)
+			{
+
+				TConsoleDebugDisplayAnimatedCamera::SetAttempt(tryNdx, pCurPath->m_pathNdx, pCurPath->m_blendInSecs, pCurPath->m_blendOutSecs, pCurPath->m_bMoveWhileTweening, pCurPath->m_interpType, -1, -1, ANIMCAM_RESULT_PLAYING);
+				bFound = true;
+				retVal = pCurPath->m_origIndexInPotentialPathSet;
+				break;
+			}
+			else
+			{
+				TConsoleDebugDisplayAnimatedCamera::SetAttempt(tryNdx, pCurPath->m_pathNdx, pCurPath->m_blendInSecs, pCurPath->m_blendOutSecs, pCurPath->m_bMoveWhileTweening, pCurPath->m_interpType, -1, -1, ANIMCAM_RESULT_COLLIDED);
+			}
+		}
+		else
+		{
+			Warning(WARNING_Scripting, "Out of range path index in animated camera!");
+			TConsoleDebugDisplayAnimatedCamera::SetAttempt(tryNdx, pCurPath->m_pathNdx, pCurPath->m_blendInSecs, pCurPath->m_blendOutSecs, pCurPath->m_bMoveWhileTweening, pCurPath->m_interpType, -1, -1, ANIMCAM_RESULT_OUTOFRANGE);
+		}
+		++tryNdx;
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	if (!bFound && pathSet.IsChoosingLeastObscuredOK())
+	{
+		if (leastObscuredNdx >= 0)
+		{
+			retVal = pPathsSorted[leastObscuredNdx]->m_origIndexInPotentialPathSet;
+		}
+		else
+		{
+			ASSERT(FALSE);
+			return 0;
+		}
+	}
+
+
+
+	return retVal;
 }
-
-float IAnimCamManager::GetDuration(int cam) // FUNCTION: SHH 0x1048b210
-{
-	if (ValidHandle(cam))
-		return TAnimationAPI::Anim_GetLength(m_camAnims[cam].GetHandle());
-	return 0.0f;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -577,20 +577,20 @@ void IAnimCamManager::StopAll() // FUNCTION: SHH 0x1048ae80
 
 
 
+int IAnimCamManager::WhatQuadIsAnimCamInAtTime(int cam, int path, float time) // FUNCTION: SHH 0x1048af70
+{
+	TMatrix4 outMtx;
+	float dummy_fov = 0.0f;
+	GetTimeData(cam, time, outMtx, dummy_fov, path);
+	return VectorToQuadrant(outMtx.GetTranslation());
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+float IAnimCamManager::GetDuration(int cam) // FUNCTION: SHH 0x1048b210
+{
+	if (ValidHandle(cam))
+		return TAnimationAPI::Anim_GetLength(m_camAnims[cam].GetHandle());
+	return 0.0f;
+}
 
 
 
@@ -641,7 +641,68 @@ bool IAnimCamManager::IsObscured(int cam, int camAnimNdx, ICharacter* pCharacter
 {
 	return GetTotalObscuredTime(cam, camAnimNdx, pCharacter, rayLength) >= obscureEpsilon;
 }
-// STUB: SHH 0x1048b380 ?GetTotalObscuredTime@IAnimCamManager@@QAEMHHPAUICharacter@@M@Z // Needs the animation resource and camera path sampling call chain.
+
+
+
+
+
+float IAnimCamManager::GetTotalObscuredTime(int cam, int camAnimNdx, ICharacter* pCharacter, float rayLength) // FUNCTION: SHH 0x1048b380
+{
+	if (camAnimNdx > GetNumPaths(cam))
+	{ ASSERTMSG(FALSE, "IAnimCamManager::GetTotalObscuredTime: out of range path.");
+		return 1.0f;
+	}
+	IAnimCamManager* pAnimCam = static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton());
+	float duration = pAnimCam->GetDuration(cam);
+	float dt = 0.03f;
+	float minMoveSq = 36.0f;
+	float maxDt = 0.1f;
+	TMatrix4 camMtx; camMtx.Identity();
+	TMatrix4 lastCamMtx; lastCamMtx.Identity();
+	float lastCheckTime = 0.0f;
+	float dummy_time = 0.0f;
+	TVector CharacterPosition = TGO::GetEyeLocation(pCharacter);
+	TVector accumMove(0.0f, 0.0f, 0.0f);
+	float totalObscured = 0.0f;
+	TArray<IObject*> dIgnore;
+	dIgnore.Add(pCharacter);
+	if (pCharacter && pCharacter->pScriptData && pCharacter->pScriptData->m_grappleManager && pCharacter->pScriptData->m_grappleManager->IsGrappling())
+		dIgnore.Add(pCharacter->pScriptData->m_grappleManager->GetPartner(0));
+	for (float t = 0.0f; t < duration; t += dt)
+	{
+		float camFOV = 0.0f;
+		TCamComAnimatedCamera::DoGetCameraModMatrix(dt, camMtx, camFOV, dummy_time, pCharacter, cam, camAnimNdx, t);
+		accumMove += camMtx.rl - lastCamMtx.rl;
+		if ((accumMove ^ accumMove) >= minMoveSq ||
+			lastCamMtx == TMatrix4::IDENTITY ||
+			(t - lastCheckTime) >= maxDt ||
+			t >= duration - 0.1f)
+		{
+			accumMove.Set(0.0f, 0.0f, 0.0f);
+			TMatrix4 ExtractedMotion(true);
+			if (pCharacter && pCharacter->pState && pCharacter->pState->GetCurrentSequence() && pCharacter->pState->GetCurrentSequence()->GetAnim().IsPtrValid())
+			{
+				TAnimationAPI::Skel_GetOriginTransformForAnimInModelSpace(pCharacter->pState->GetCurrentSequence()->GetAnim(), t, ExtractedMotion, true);
+			}
+			TVector NewCharacterPosition = CharacterPosition;
+			TAnimCamTraceCollPt& collPt = TConsoleDebugDisplayAnimatedCamera::GetNextTraceCollPt();
+			collPt.m_CameraPosition = camMtx.rl;
+			collPt.m_CharacterPosition = NewCharacterPosition;
+			collPt.m_hasCollided = false;
+			collPt.m_time = t;
+			TCollision coll;
+			IObject* pHitObject = 0;
+			if (TGO::TestCollision_LineTrace(coll, NewCharacterPosition, camMtx.rl, 0.0f, 0x4000014, &pHitObject, &dIgnore))
+			{
+				collPt.m_hasCollided = true;
+				totalObscured += dt;
+			}
+			lastCamMtx = camMtx;
+			lastCheckTime = dt; // original quirk: stores dt instead of t
+		}
+	}
+	return totalObscured;
+}
 int IAnimCamManager::VectorToQuadrant(const TVector& fromVec) // FUNCTION: SHH 0x1048bb50
 {
 	if (fromVec.x < 0.0)
@@ -681,5 +742,36 @@ void IAnimCamManager::SetLooping(bool bLooping) // FUNCTION: SHH 0x1048bd10
 {
 	TCamComAnimatedCamera::SetLooping(bLooping);
 }
-// STUB: SHH 0x1048c980 ??1TSortPathsList@?6??Choose@IAnimCamManager@@UAEHABUTAnimatedCameraPotentialPathSet@@@Z@QAE@XZ // Needs the animation resource and camera path sampling call chain.
-// STUB: SHH 0x1048c9a0 ?OnSortItemImpl@?$TQuickSort@PBUTAnimatedCameraPotentialPath@@@@MAE_NPAE0@Z // Needs the original animated-camera playback or resource management call sequence.
+// FUNCTION: SHH 0x1048c980 ??1TSortPathsList@?6??Choose@IAnimCamManager@@UAEHABUTAnimatedCameraPotentialPathSet@@@Z@QAE@XZ
+// FUNCTION: SHH 0x1048c9a0 ?OnSortItemImpl@?$TQuickSort@PBUTAnimatedCameraPotentialPath@@@@MAE_NPAE0@Z
+// FUNCTION: SHH 0x1048c6e0 ??0TAnimatedCameraPotentialPathSet@@QAE@H@Z
+// FUNCTION: SHH 0x1048c760 ??1TAnimatedCameraPotentialPath@@QAE@XZ
+// FUNCTION: SHH 0x1048c770 ??0TAnimatedCameraPotentialPath@@AAE@XZ
+// FUNCTION: SHH 0x1048c7d0 ??1TAnimatedCameraPotentialPathSet@@QAE@XZ
+// FUNCTION: SHH 0x1048c800 ?GetTypeInfo@IAnimCamManager@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1048c830 ?IsTypeOf@IAnimCamManager@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x1048c8c0 ?GetParentTypeInfo@IAnimCamManager@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1048c8f0 ?GetTypeName@IAnimCamManager@@UAEPBDXZ
+// FUNCTION: SHH 0x1048c910 ?IsEditorType@IAnimCamManager@@UBE_NXZ
+// FUNCTION: SHH 0x1048c920 ??_EIAnimCamManager@@UAEPAXI@Z
+// FUNCTION: SHH 0x1048c960 ??1TCamAnim@IAnimCamManager@@QAE@XZ
+// FUNCTION: SHH 0x1048c9d0 ??0?$TArray@UTCamAnim@IAnimCamManager@@@@QAE@XZ
+// FUNCTION: SHH 0x1048ca50 ??1?$TArray@UTCamAnim@IAnimCamManager@@@@UAE@XZ
+// FUNCTION: SHH 0x1048cb50 ?OnHeapSwitch@?$TArray@UTCamAnim@IAnimCamManager@@@@UAEXXZ
+// FUNCTION: SHH 0x1048cb90 ?OnHeapReset@?$TArray@UTCamAnim@IAnimCamManager@@@@UAEXXZ
+// FUNCTION: SHH 0x1048cc60 ?Add@?$TArray@UTCamAnim@IAnimCamManager@@@@QAEHABUTCamAnim@IAnimCamManager@@@Z
+// FUNCTION: SHH 0x1048ce80 ?Remove@?$TArray@UTCamAnim@IAnimCamManager@@@@QAE_NH@Z
+// FUNCTION: SHH 0x1048cef0 ??_E?$TArray@UTCamAnim@IAnimCamManager@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1048cf30 ?At@?$TArray@UTCamAnim@IAnimCamManager@@@@QAEAAUTCamAnim@IAnimCamManager@@H@Z
+// FUNCTION: SHH 0x1048d020 ?Erase@?$TArray@UTCamAnim@IAnimCamManager@@@@QAEXPAUTCamAnim@IAnimCamManager@@0@Z
+// FUNCTION: SHH 0x1048d120 ?Expand@?$TArray@UTCamAnim@IAnimCamManager@@@@AAEXH@Z
+// FUNCTION: SHH 0x1048d1c0 ?MoveToNewBuffer@?$TArray@UTCamAnim@IAnimCamManager@@@@AAEXXZ
+// FUNCTION: SHH 0x1048d240 ??$Destroy@PAUTCamAnim@IAnimCamManager@@@opt@@YAXPAUTCamAnim@IAnimCamManager@@0@Z
+// FUNCTION: SHH 0x1048d2a0 ?SetAllocLength@?$TArray@UTCamAnim@IAnimCamManager@@@@QAEXH@Z
+// FUNCTION: SHH 0x1048d410 ?Allocate@?$TArray@UTCamAnim@IAnimCamManager@@@@CAPAUTCamAnim@IAnimCamManager@@H@Z
+// FUNCTION: SHH 0x1048d460 ??$UninitializedCopy@PAUTCamAnim@IAnimCamManager@@PAU12@@opt@@YAXPAUTCamAnim@IAnimCamManager@@00@Z
+// FUNCTION: SHH 0x1048d540 ??$MoveOpt@PAUTCamAnim@IAnimCamManager@@PAU12@@detail@opt@@YAXPAUTCamAnim@IAnimCamManager@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x1048d630 ?CreateInstance@?$TScriptDefTemplate@UIAnimCamManager@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x1048d7b0 ?GetTypeInfo@?$TScriptDefTemplate@UIAnimCamManager@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x1048d7e0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIAnimCamManager@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x1048d980 ??_G?$TScriptDefTemplate@UIAnimCamManager@@@@UAEPAXI@Z

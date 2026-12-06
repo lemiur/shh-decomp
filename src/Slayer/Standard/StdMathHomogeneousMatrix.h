@@ -53,6 +53,22 @@ inline void TMatrix4x4::Identity() // FUNCTION: SHH 0x1007b7b0
 }
 
 void Matrix4x4Mul(TMatrix4x4* dst, const TMatrix4x4* lhs, const TMatrix4x4* rhs);
+inline TVector4 TMatrix4x4::operator*(const TVector4& vec) const // FUNCTION: SHH 0x110e2de0
+{
+	return TVector4(
+		rx.x * vec.x + ry.x * vec.y + rz.x * vec.z + rl.x * vec.w,
+		rx.y * vec.x + ry.y * vec.y + rz.y * vec.z + rl.y * vec.w,
+		rx.z * vec.x + ry.z * vec.y + rz.z * vec.z + rl.z * vec.w,
+		rx.w * vec.x + ry.w * vec.y + rz.w * vec.z + rl.w * vec.w);
+}
+
+inline void Matrix4x4Transpose(TMatrix4x4* dst, const TMatrix4x4* src) // FUNCTION: SHH 0x110e2b70
+{
+	dst->rx.x = src->rx.x; dst->ry.x = src->rx.y; dst->rz.x = src->rx.z; dst->rl.x = src->rx.w;
+	dst->rx.y = src->ry.x; dst->ry.y = src->ry.y; dst->rz.y = src->ry.z; dst->rl.y = src->ry.w;
+	dst->rx.z = src->rz.x; dst->ry.z = src->rz.y; dst->rz.z = src->rz.z; dst->rl.z = src->rz.w;
+	dst->rx.w = src->rl.x; dst->ry.w = src->rl.y; dst->rz.w = src->rl.z; dst->rl.w = src->rl.w;
+}
 TArchive& operator<<(TArchive& archive, TMatrix4x4& matrix);
 
 #endif

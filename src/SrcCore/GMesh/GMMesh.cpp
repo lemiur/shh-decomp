@@ -6,6 +6,7 @@
 #include "GMAttachment.h"
 #include "StdDynArray.hpp"
 #include "StdMem_Track.h"
+#include "StdMemory.h"
 #include "StdTime.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
@@ -399,42 +400,41 @@ bool TGMMesh::LoadPhysics(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10c07250
 	return false;
 }
 
+bool TGMMesh::LoadProperties(const char* fileName) // STUB: SHH 0x10c073b0
+{
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+		IStandard->base.pIF->pRes->QueryResourceExists(fileName, RESOURCETYPE_BINARY_GAT))
+	{
+		IStandard->base.pIF->Res()->GetResource(m_pAttachmentInfo, fileName, RESOURCETYPE_BINARY_GAT);
+		IStandard->base.pIF->Res()->Lock(m_pAttachmentInfo.m_pResBase, 0);
+	}
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(fileName, RESOURCETYPE_GAT))
+	{
+		IStandard->base.pIF->Res()->GetResource(m_pAttachmentInfo, fileName, RESOURCETYPE_GAT);
+		IStandard->base.pIF->Res()->Lock(m_pAttachmentInfo.m_pResBase, 0);
+	}
 
+	for (int i = 0, len = m_capsuleInfoFiles.Length(); i < len; ++i)
+	{
+		TFileName capsuleXMLFile(*m_capsuleInfoFiles[i]);
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+			IStandard->base.pIF->pRes->QueryResourceExists(capsuleXMLFile, RESOURCETYPE_BINARY_CAP))
+		{
+			TResource<TMeshCapsuleInfo> pData = g_binaryCapsuleInfoCache.Lock(*m_capsuleInfoFiles[i]);
+			if (pData.IsPtrValid())
+				m_meshCapsuleInfoList.Add(pData);
+		}
+		else
+		{
+			TResource<TMeshCapsuleInfo> pData = g_capsuleInfoCache.Lock(*m_capsuleInfoFiles[i]);
+			if (pData.IsPtrValid())
+				m_meshCapsuleInfoList.Add(pData);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_capsuleInfoFiles.Reset();
+	return true;
+}
 
 
 
@@ -466,178 +466,38 @@ void TGMMesh::InitPhysics() // FUNCTION: SHH 0x10c07840
 {
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGMMesh::InitProperties() // FUNCTION: SHH 0x10c07850
+{
+	InitPhysics();
+
+	if (m_pAttachmentInfo.IsPtrValid())
+	{
+		const TMatrix4* base = &m_pModel->GetWorldTransform();
+		for (int j = 0; j < m_pAttachmentInfo->m_attachmentPoints.Length(); ++j)
+		{
+			const TMeshAttachmentInfo::TAttachment& att = m_pAttachmentInfo->m_attachmentPoints[j];
+			TMatrix4 offset = MMatrixFromQuat(att.m_rotation);
+			offset.rl = att.m_translation;
+			Mem_PushCategory("Attachment points", MEMORYGROUP_PROGRAMMING);
+			TGMAttachment* pAtt = new TGMAttachment(att.m_name, att.m_boneName, offset, base, false);
+			m_dAttachment.Add(pAtt);
+			Mem_PopCategory("Attachment points");
+		}
+	}
+
+	int caps = 0;
+	for (int i = 0; i < m_meshCapsuleInfoList.Length(); ++i)
+		caps += m_meshCapsuleInfoList[i]->m_capsules.Length();
+	m_meshCapsules.Clear();
+	m_meshCapsules.Reserve(caps);
+	for (int i = 0; i < m_meshCapsuleInfoList.Length(); ++i)
+	{
+		for (int j = 0; j < m_meshCapsuleInfoList[i]->m_capsules.Length(); ++j)
+		{
+			m_meshCapsules.Add(&m_meshCapsuleInfoList[i]->m_capsules[j]);
+		}
+	}
+}
 TVector TGMMesh::GetMeshOrigin() // FUNCTION: SHH 0x10c07c40
 {
 	return m_pModel->GetWorldTransform().GetTranslation();
@@ -729,7 +589,6 @@ bool TGMMesh::RemoveFromDefaultWorldRenderList() // FUNCTION: SHH 0x10c08620 // 
 	return m_pModel->RemoveFromAllRenderLists();
 }
 
-
 void TGMMesh::TweenToAnimation(int slot, TResource<HavokAnimationAPI::THavokAnimData> anim, float tweenLength, float offsetTicks, float startTime, float endTime, bool looping, float speed) // FUNCTION: SHH 0x10c08650
 {
 	SetupPlayStateEntry(m_simplePlayState.m_entry, anim, 1.0f, offsetTicks, startTime, endTime, speed);
@@ -755,6 +614,76 @@ void TGMMesh::SetupPlayStateEntry(TAnimPlayStateEntry& entry, TResource<HavokAni
 		time = MClamp(TTickTime::TicksToTime(static_cast<int>(offsetTicks)), MathMin(startTime, endTime), MathMax(startTime, endTime));
 	}
 	entry.m_time = time;
+}
+
+void TGMMesh::UpdatePlayStateEntry(TAnimPlayStateEntry& entry, float elapsed, bool looping, float matrixDeltaWeight) // FUNCTION: SHH 0x10c088e0
+{
+	bool bNoSkeleton = (GetSkelInst() == 0);
+	float scaledElapsed = entry.m_speed * elapsed;
+	TResource<HavokAnimationAPI::THavokAnimData> animHandle = entry.m_animation;
+	float duration = entry.Length();
+
+
+	float previousTime = entry.m_time;
+	int loops = entry.AdvanceTime(scaledElapsed, looping);
+	ASSERT(entry.m_time >= 0 && entry.m_time <= TAnimationAPI::Anim_GetLength(animHandle));
+
+	if (matrixDeltaWeight <= 0.0f || duration <= 0.0f)
+		return;
+
+	float delta = MAbs(scaledElapsed);
+
+	if (loops == 0)
+	{
+		float entryWeight = entry.m_weight;
+		if (entryWeight > 0.0f)
+		{
+			TAccumulatedMatrixData delta;
+			AnimMatrixDelta(delta.m_delta, previousTime, entry.m_time, animHandle, bNoSkeleton);
+			delta.m_weight = matrixDeltaWeight * entryWeight;
+			m_dAccumulatedMatrixDelta.Add(delta);
+		}
+	}
+	else if (loops < 0)
+	{
+
+
+
+
+
+
+
+		ASSERT(loops == -1);
+		float entryWeight = entry.m_weight;
+		if (entryWeight > 0.0f)
+		{
+			TAccumulatedMatrixData delta;
+			AnimMatrixDelta(delta.m_delta, previousTime, 0.0f, animHandle, bNoSkeleton);
+			TMatrix4 temp;
+			AnimMatrixDelta(temp, duration, entry.m_time, animHandle, bNoSkeleton);
+			delta.m_delta *= temp;
+			delta.m_weight = matrixDeltaWeight * entryWeight;
+			m_dAccumulatedMatrixDelta.Add(delta);
+		}
+	}
+	else
+	{
+
+
+
+		ASSERT(loops == 1);
+		float entryWeight = entry.m_weight;
+		if (entryWeight > 0.0f)
+		{
+			TAccumulatedMatrixData delta;
+			AnimMatrixDelta(delta.m_delta, previousTime, duration, animHandle, bNoSkeleton);
+			TMatrix4 temp;
+			AnimMatrixDelta(temp, 0.0f, entry.m_time, animHandle, bNoSkeleton);
+			delta.m_delta *= temp;
+			delta.m_weight = matrixDeltaWeight * entryWeight;
+			m_dAccumulatedMatrixDelta.Add(delta);
+		}
+	}
 }
 
 

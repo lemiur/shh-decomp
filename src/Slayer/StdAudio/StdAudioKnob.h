@@ -23,7 +23,7 @@ struct StdAudioKnobBase : public StdAudioProcess
 	T m_Target;
 	T m_Step;
 	T m_Current;
-	float m_tLastHeartbeatStep;
+	T m_tLastHeartbeatStep;
 };
 
 template <class T>
@@ -68,7 +68,7 @@ template <class T>
 inline SA_ERROR StdAudioKnobBase<T>::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c48390
 {
 	unsigned int nFrames = DetermineFramesToProcess(timeToWork);
-	m_tLastHeartbeatStep = nFrames * m_Step;
+	m_tLastHeartbeatStep = m_Step * nFrames;
 	m_Current += m_tLastHeartbeatStep;
 	if (m_Step > 0)
 	{

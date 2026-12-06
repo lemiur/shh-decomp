@@ -2,16 +2,16 @@
 #include "../../../Standard/StdMem_Track.h"
 #include "../../../Standard/StdSimple.h"
 #include "../../../Standard/StdDynArray.hpp"
-
-
-
-
-
-
-
-
-
-
+#include "../Scene/RndCamera.hpp"
+#include "../system/RndCameraState.hpp"
+#include "../system/RndDriver.h"
+#include "../Geometry/RndImm.h"
+#include "../Geometry/RndImm.hpp"
+#include "../Helpers/Rnd2DPrim.h"
+#include "../Scene/RndScene.h"
+#include "RndDynamicTextureManager.h"
+#include "../Geometry/RndModel.h"
+#include "RndTexture.h"
 
 
 
@@ -56,77 +56,77 @@ void TRndTextureProcedure_ProjectedDamage::SynchronizeForMultithreadingInternal(
 
 
 
-void TRndTextureProcedure_ProjectedDamage::ExecuteInstructionClear(const TRndTextureProcedure_ProjectedDamage::Instruction& instruction) // STUB: SHH 0x1107c040 // The clear command still needs the render target clear and color conversion.
+void TRndTextureProcedure_ProjectedDamage::ExecuteInstructionClear(const TRndTextureProcedure_ProjectedDamage::Instruction& instruction) // FUNCTION: SHH 0x1107c040
 {
-
-
-
-
-
-
-
-
-
+	static TRndCamera camera2D(0xC);
+	TRndCameraState::PushCurrent(&camera2D);
+	TRndCameraState::BeginContext(0, false);
+	TRndFrameBuffer fb(m_ResultRenderTarget->GetTexture(), true);
+	TRndCameraState::SetRenderTarget(fb, true);
+	TRndDriver::ClearFrameBuffer(1, instruction.m_ClearColor, 0.0f, 0);
+	TRndCameraState::EndContext();
+	TRndCameraState::PopCurrent();
 }
 
-void TRndTextureProcedure_ProjectedDamage::ExecuteInstructionRectangle(TRndTextureProcedure_ProjectedDamage::Instruction& instruction) // STUB: SHH 0x1107c140 // The rectangle command still needs state setup, quad submission and cleanup.
+
+
+void TRndTextureProcedure_ProjectedDamage::ExecuteInstructionRectangle(TRndTextureProcedure_ProjectedDamage::Instruction& instruction) // FUNCTION: SHH 0x1107c140
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	static TRndCamera camera2D(0xC);
+	TRndCameraState::PushCurrent(&camera2D);
+	TRndCameraState::BeginContext(0, false);
+	TRndCameraState::SetRenderTarget(TRndFrameBuffer(m_ResultRenderTarget->GetTexture(), true), true);
+	TRndImm::SetMaterial(instruction.m_Texture, 7, RND_FINALBLEND_ADD_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
+	TRndImmStreamAPI* pStream = TRndImm::Begin(TRndScene::GetDefaultUI2DListID(), 1, 4, RND2DCOORD_VIRTUAL, 3);
+	if (pStream)
+	{
+		TVector verts[4] =
+		{
+			TVector(instruction.m_Rectangle.x, instruction.m_Rectangle.y, 0.0f),
+			TVector(instruction.m_Rectangle.x + instruction.m_Rectangle.width, instruction.m_Rectangle.y, 0.0f),
+			TVector(instruction.m_Rectangle.x, instruction.m_Rectangle.y + instruction.m_Rectangle.height, 0.0f),
+			TVector(instruction.m_Rectangle.x + instruction.m_Rectangle.width, instruction.m_Rectangle.y + instruction.m_Rectangle.height, 0.0f)
+		};
+		static TVector2 uvs[4] =
+		{
+			TVector2(0.0f, 0.0f),
+			TVector2(1.0f, 0.0f),
+			TVector2(0.0f, 1.0f),
+			TVector2(1.0f, 1.0f)
+		};
+		for (int i = 0; i < 4; ++i)
+		{
+			pStream->SetPosition(verts[i]);
+			pStream->SetColor(TColor(255, 255, 255, 255));
+			pStream->SetUV(uvs[i]);
+			pStream->Next();
+		}
+		TRndImm::EndAndRenderNow();
+	}
+	TRndCameraState::EndContext();
+	TRndCameraState::PopCurrent();
 }
 
-void TRndTextureProcedure_ProjectedDamage::ExecuteInstructionProjection(TRndTextureProcedure_ProjectedDamage::Instruction& instruction) // STUB: SHH 0x1107c560 // The projection command still needs operator configuration, render and release.
+
+
+
+
+
+
+void TRndTextureProcedure_ProjectedDamage::ExecuteInstructionProjection(TRndTextureProcedure_ProjectedDamage::Instruction& instruction) // FUNCTION: SHH 0x1107c560
 {
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(m_Model.IsPtrValid(), "Attempted to execute a TRndTextureProcedure_ProjectedDamage Projection instruction without a valid model");
+	if (!m_Model.IsPtrValid())
+		return;
+	m_ModelRenderer.m_Model = m_Model.GetPtr();
+	m_ModelRenderer.m_MappingChannel = 2;
+	m_ModelRenderer.m_RenderTarget = m_ResultRenderTarget;
+	m_ModelRenderer.m_Texture = instruction.m_Texture.GetPtr();
+	m_ModelRenderer.m_ProjectionMatrix = instruction.m_ProjectionMatrix;
+	m_ModelRenderer.m_BlendType = instruction.m_BlendType;
+	m_ModelRenderer.Execute(m_MeshIndices, m_MaterialIndices);
 }
+
 
 
 void TRndTextureProcedure_ProjectedDamage::ExecuteUpdate() // FUNCTION: SHH 0x1107c770
@@ -193,4 +193,4 @@ void TRndTextureProcedure_ProjectedDamage::PushInstruction(const TRndTextureProc
 // FUNCTION: SHH 0x1107dc40 ?Erase@?$TArray@VInstruction@TRndTextureProcedure_ProjectedDamage@@@@QAEXPAVInstruction@TRndTextureProcedure_ProjectedDamage@@0@Z
 // FUNCTION: SHH 0x1107dd50 ??$Move@PAVInstruction@TRndTextureProcedure_ProjectedDamage@@PAV12@@opt@@YAXPAVInstruction@TRndTextureProcedure_ProjectedDamage@@00@Z
 
-// STUB: SHH 0x1107cf10 ?EndAndRenderNow@TRndImm@@SAXXZ // The rectangle path does not yet emit the immediate render helper.
+

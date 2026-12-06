@@ -8,13 +8,13 @@
 #include "StdRTTI.h"
 #include "GO.h"
 // include: c:\slayer\PC
-
+void L_ConvertSeparators_MakeLowerCase(char* buffer);
 TArray<TString> TSectorPortalEntry::s_dLevelSectorPortalList; // GLOBAL: SHH 0x11a932a8
 #include "../../../Slayer/Engine/eGraphics/Scene/RndWorld.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndSector.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndPortal.h"
-
-
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalStream.h"
 TSectorPortalEntry::TSectorPortalEntry() : m_IsEnabled(true), m_SectorIndex(-1) // FUNCTION: SHH 0x102b3a80
 {
 }
@@ -88,26 +88,63 @@ void IPortalTrigger::InitInLevel() // FUNCTION: SHH 0x102b3dc0
 
 
 
+void IPortalTrigger::LinkSectors() // STUB: SHH 0x102b3df0 // frame 0x1ec vs retail 0x1e8; 4-byte extra unused slot at -0x180
+{
 
+	TResource<TRndWorld>& World = TRndWorld::GetWorld();
 
 
+	if (!World.IsPtrValid())
+		return;
 
 
 
 
+	TRndWorld& rndWorld = *World;
 
+	const TArray<TString>& dSectorNames = rndWorld.GetSectorFileNames();
 
+	TIDString SectorString;
+	enum { SECTOR_NAME_LENGTH = 256 };
+	char SectorName[SECTOR_NAME_LENGTH];
+	for (int i = 0, Count = m_dSectorPortalList.Length(); i < Count; ++i)
+	{
+		TSectorPortalEntry& entry = m_dSectorPortalList.At(i);
+		char* pPortalName = StrChr(*entry.m_PortalName, ':');
+		if (!pPortalName) { Warning(WARNING_LevelDesign, TString("IPortalTrigger %s is trying to use a portal that is named incorrectly. Portal name: \"%s\".", *m_instanceName.ToString(), *entry.m_PortalName)); continue; }
 
+		int SectorNameLength = pPortalName - *entry.m_PortalName;
+		ASSERT(SectorNameLength < SECTOR_NAME_LENGTH);
+		StrNCpy(SectorName, *entry.m_PortalName, SectorNameLength);
+		SectorName[SectorNameLength] = '\0';
 
 
+		L_ConvertSeparators_MakeLowerCase(SectorName);
 
+		SectorString = TIDString(SectorName);
 
+		for (unsigned int j = 0; j < rndWorld.GetNumOfSectors(); ++j)
+		{
+			if (SectorString == TIDString(*dSectorNames[j]))
+			{
+				entry.m_PortalNameId = TIDString(pPortalName + 1);
+				entry.m_SectorIndex = j;
+				break;
+			}
+		}
 
+		if (entry.m_SectorIndex != -1)
+		{
 
 
 
+			int nStreamGroup = IStandard->base.pIF->Stream()->GetStreamGroupIndexFromSectorName(SectorName);
+			IStandard->base.pIF->Res()->BeginStreamGroup(nStreamGroup);
 
+			TResource_Base* pRes = IStandard->base.pIF->pRes->FindResource(SectorString, 1);
 
+			if (pRes && (pRes->m_flags & 0x20))
+			{
 
 
 
@@ -115,50 +152,13 @@ void IPortalTrigger::InitInLevel() // FUNCTION: SHH 0x102b3dc0
 
 
 
+				IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pRes, this, NULL, StreamingCallbackLoad, StreamingCallbackActivate, StreamingCallbackDeactivate, StreamingCallbackUnload);
+			}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			IStandard->base.pIF->Res()->EndStreamGroup();
+		}
+	}
+}
 
 
 
