@@ -1,13 +1,12 @@
 #include "AIGoalSuppressWhileExposed.h"
 #include "AIWorldState.h"
 #include "AITools.h"
-
-
-
-
-
-
-
+#include "GObjects/AI.h"
+#include "AIBrain.h"
+#include "AIAttributes.h"
+#include "AIStateGoto.h"
+#include "IAIHint.h"
+#include "AIDatabase.h"
 
 
 
@@ -53,75 +52,68 @@ TAIGoalSuppressWhileExposed::~TAIGoalSuppressWhileExposed() // FUNCTION: SHH 0x1
 
 
 
-void TAIGoalSuppressWhileExposed::CalculateGoalRelevance() // STUB: SHH 0x1068aba0
+void TAIGoalSuppressWhileExposed::CalculateGoalRelevance() // FUNCTION: SHH 0x1068aba0
 {
 
 
-	// Recover the relevance checks and thresholds.
+	if (!m_pAI->GetBrain()->Get_TargetObject())
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
+	if (!m_pAI->GetBrain()->Get_TargetVisibleFromWeapon())
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
 
 
+	if (m_pAI->GetBrain()->Get_DistanceToEnemy() < m_pAI->GetAttributes()->Get_MinDistForRangedAttacks())
+	{
+		return;
+	}
 
 
 
+	if (m_pAI->GetCurrentHint(true))
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
 
 
+	TAIStateGoto* pGoto = static_cast<TAIStateGoto*>(m_pAI->GetActiveState(STATE_Goto));
+	if (!pGoto || pGoto->GetStatus() != STATESTATUS_Ready || !pGoto->AllowAttacking() || m_pAI->GetBrain()->Get_NavStatus() != NAV_Set)
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
 
 
+	if (TAITools::DistanceWithinThreshold(m_pAI, m_pAI->GetBrain()->Get_DestPos(), m_pAI->GetPosition(), 96.0f))
+	{
+		ClearGoalRelevance();
+		return;
+	}
 
 
 
+	if (pGoto && pGoto->GetStatus() == STATESTATUS_Ready)
+	{
+		IAIHint* pDestHint = m_pAI->GetBrain()->Get_DestinationHint();
+		if (pDestHint && !pDestHint->CanAttackDuringTask())
+		{
+			ClearGoalRelevance();
+			return;
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_fGoalRelevance = m_pGoalRecord->fIntrinsicRelevance;
 
 }
 
@@ -133,25 +125,20 @@ void TAIGoalSuppressWhileExposed::CalculateGoalRelevance() // STUB: SHH 0x1068ab
 
 
 
-bool TAIGoalSuppressWhileExposed::ReplanRequired() // STUB: SHH 0x1068ade0
+bool TAIGoalSuppressWhileExposed::ReplanRequired() // FUNCTION: SHH 0x1068ade0
 {
-	// Recover the retail control flow and call sites.
+	TAIStateGoto* pGoto = static_cast<TAIStateGoto*>(m_pAI->GetActiveState(STATE_Goto));
+	if (!pGoto || pGoto->GetStatus() != STATESTATUS_Ready || m_pAI->GetBrain()->Get_NavStatus() != NAV_Set)
+	{
+		return true;
+	}
 
+	if (TAITools::DistanceWithinThreshold(m_pAI, m_pAI->GetBrain()->Get_DestPos(), m_pAI->GetPosition(), 96.0f))
+	{
+		return true;
+	}
 
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 

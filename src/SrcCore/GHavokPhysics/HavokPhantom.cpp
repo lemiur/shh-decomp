@@ -5,15 +5,74 @@
 #include "StdDynArray.hpp"
 #include "HavokCharacterProxyApi.h"
 #include "HavokUtilities.h"
-
-namespace physics
+#include "../../Slayer/Tools/HavokTools/HavokFactory.h"
+#include "HavokShapeClasses.h"
+#include "StdOperatorNew.h"
+#include "../GCore/GObjects/GOTypes.h"
+#include "StdTimer.h"
+namespace physics { TPhantomOverlapListener g_PhantomOverlapListener; } // GLOBAL: SHH 0x11df510c
+void physics::TPhantomOverlapListener::collidableAddedCallback(const hkpCollidableAddedEvent& event) // FUNCTION: SHH 0x10f947a0
 {
-// GLOBAL: SHH 0x11df510c
-TPhantomOverlapListener g_PhantomOverlapListener;
+	TPhantom* pPhantom = reinterpret_cast<TPhantom*>(event.m_phantom->getUserData());
+	TCollisionRep* pOtherRep = 0;
+	IObject* pMe = pPhantom->GetOwner();
+	IObject* pOther = 0;
+
+	int collidableType = event.m_collidable->getType();
+	const_cast<hkpCollidableAddedEvent&>(event).m_collidableAccept = HK_COLLIDABLE_REJECT;
+
+	if (collidableType == hkpWorldObject::BROAD_PHASE_ENTITY)
+	{
+		hkpEntity* myEntity = reinterpret_cast<hkpEntity*>(event.m_collidable->getOwner());
+		pOtherRep = reinterpret_cast<TCollisionRep*>(myEntity->getUserData());
+	}
+	else if (collidableType == hkpWorldObject::BROAD_PHASE_PHANTOM)
+	{
+		hkpPhantom* myPhantom = reinterpret_cast<hkpPhantom*>(event.m_collidable->getOwner());
+		pOtherRep = reinterpret_cast<TCollisionRep*>(myPhantom->getUserData());
+	}
+	else
+	{
+		return;
+	}
+
+	const_cast<hkpCollidableAddedEvent&>(event).m_collidableAccept = HK_COLLIDABLE_ACCEPT;
+	pPhantom->SetActive();
+	hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0xff, 0, 0, 0xff), (unsigned long)event.m_collidable);
+}
+
+void physics::TPhantomOverlapListener::collidableRemovedCallback(const hkpCollidableRemovedEvent& event) // FUNCTION: SHH 0x10f948d0
+{
+	if (!event.m_collidableWasAdded)
+		return;
+
+	TPhantom* pPhantom = reinterpret_cast<TPhantom*>(event.m_phantom->getUserData());
+	TCollisionRep* pOtherRep = 0;
+	IObject* pMe = pPhantom->GetOwner();
+	IObject* pOther = 0;
+
+	int collidableType = event.m_collidable->getType();
+
+	if (collidableType == hkpWorldObject::BROAD_PHASE_ENTITY)
+	{
+		hkpEntity* myEntity = reinterpret_cast<hkpEntity*>(event.m_collidable->getOwner());
+		pOtherRep = reinterpret_cast<TCollisionRep*>(myEntity->getUserData());
+	}
+	else if (collidableType == hkpWorldObject::BROAD_PHASE_PHANTOM)
+	{
+		hkpPhantom* myPhantom = reinterpret_cast<hkpPhantom*>(event.m_collidable->getOwner());
+		pOtherRep = reinterpret_cast<TCollisionRep*>(myPhantom->getUserData());
+	}
+	else
+	{
+		return;
+	}
+
+	pPhantom->SetPassive();
+	hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0xff, 0xff, 0xff, 0xff), (unsigned long)event.m_collidable);
 }
 
 
-// STUB: SHH 0x10f947a0 // void physics::TPhantomOverlapListener::collidableAddedCallback(const hkpCollidableAddedEvent& event). Body reconstruction is open.
 
 
 
@@ -22,126 +81,59 @@ TPhantomOverlapListener g_PhantomOverlapListener;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f948d0 // void physics::TPhantomOverlapListener::collidableRemovedCallback(const hkpCollidableRemovedEvent& event). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f92450 // physics::TPhantom::TPhantom(IObject* owner, const physics::TPhantomProps& props, hkpShape* shape). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+physics::TPhantom::TPhantom(IObject* owner, const TPhantomProps& props, hkpShape* shape) // STUB: SHH 0x10f92450 // TPhysicsManager::Instance() inlined here vs called in retail
+	: TCollisionRep(owner), m_props(props), m_phantom(0), m_shape(shape), m_bActiveListCount(0)
+{
+	SetEntityNodeData(this);
+	SetAllocationMark(10);
+	TPhysicsManager::Instance()->RegisterEntity(this);
+
+	hkTransform transform;
+	transform.setIdentity();
+	if (owner)
+	{
+		transform = ToHavokTransform(owner->Mtx_GetWorld());
+	}
+
+	if (props.m_offset.IsNonZero())
+	{
+		if (physics::IsTypeOf(shape, hkpConvexShapeClass))
+		{
+			hkpConvexShape* convexShape = static_cast<hkpConvexShape*>(shape);
+			hkVector4 translation = ToHavokVector(props.m_offset);
+			shape = operator_new::Instantiate<hkpConvexTranslateShape>(convexShape, translation);
+			convexShape->removeReference();
+		}
+		else
+		{
+			hkTransform tm;
+			tm.setIdentity();
+			tm.setTranslation(ToHavokVector(props.m_offset));
+			hkpTransformShape* transformShape = operator_new::Instantiate<hkpTransformShape>(shape, tm);
+			shape->removeReference();
+			shape = transformShape;
+		}
+	}
+
+	if (shape->getType() == HK_SHAPE_CAPSULE || shape->getType() == HK_SHAPE_SPHERE)
+	{
+		m_phantom = factory::InstantiateHavokClass<hkpSimpleShapePhantom>(shape, transform, m_props.m_myClass);
+	}
+	else
+	{
+		m_phantom = factory::InstantiateHavokClass<hkpCachingShapePhantom>(shape, transform, m_props.m_myClass);
+	}
+
+	while (shape->m_referenceCount > 1)
+	{
+		shape->removeReference();
+	}
+
+	m_phantom->setUserData(reinterpret_cast<unsigned long>(this));
+	m_phantom->addPhantomOverlapListener(&g_PhantomOverlapListener);
+	m_phantom->getCollidableRw()->setCollisionFilterInfo(m_props.m_myClass);
+	ClearAllocationMark();
+}
 
 
 
@@ -161,10 +153,10 @@ physics::TPhantom::~TPhantom() // FUNCTION: SHH 0x10f92970
 	m_phantom->removeReference();
 	m_phantom = 0;
 }
-// STUB: SHH 0x10f92a50 // TMatrix4 physics::TPhantom::GetWorldTransform() const. Body reconstruction is open.
-
-
-
+TMatrix4 physics::TPhantom::GetWorldTransform() const // STUB: SHH 0x10f92a50 // retail frame size 0xbc vs ours 0x4 (m_motionState/getTransform helper)
+{
+	return ToSlayerTransform(m_phantom->getTransform());
+}
 
 void physics::TPhantom::Init() // FUNCTION: SHH 0x10f92a90
 {
@@ -191,6 +183,14 @@ void physics::TPhantom::Teleport(const hkTransform& transform, bool translation)
 		UpdateTouchList();
 }
 
+
+
+
+
+
+
+
+
 void physics::TPhantom::Enable() // FUNCTION: SHH 0x10f92be0
 {
 	const TMatrix4& transform = m_owner->Mtx_GetWorld();
@@ -212,34 +212,34 @@ void physics::TPhantom::Enable() // FUNCTION: SHH 0x10f92be0
 }
 
 
-// STUB: SHH 0x10f92d20 // void physics::TPhantom::Disable(). Body reconstruction is open.
+void physics::TPhantom::Disable() // FUNCTION: SHH 0x10f92d20
+{
+	if (m_enabled)
+	{
+		RemoveFromWorld(m_phantom);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		for (int i = 0; i < m_touchList.Length(); ++i)
+		{
+			TCollisionRep* pOtherRep = TPhysicsManager::Instance()->GetInstance(m_touchList[i]);
+			if (pOtherRep)
+			{
+				GenerateUnTouchEvent(this, pOtherRep);
+				TPhantom* pPhantom = rtti_cast<TPhantom>(pOtherRep);
+				if (pPhantom)
+				{
+					pPhantom->m_touchList.RemoveItem(GetID());
+				}
+			}
+		}
+		m_touchList.Clear();
+		m_enabled = false;
+		if (GetActiveListFlag())
+		{
+			TPhysicsManager::Instance()->MoveToPassiveList(this);
+		}
+		m_bActiveListCount = 0;
+	}
+}
 
 
 
@@ -270,13 +270,166 @@ void physics::TPhantom::SetWorldTransform(const TMatrix4& world) // FUNCTION: SH
 	m_phantom->setTransform(ToHavokTransform(world));
 }
 
-// STUB: SHH 0x10f92f70 // void physics::TPhantom::GenerateTouchEvent(physics::TCollisionRep* rep, physics::TCollisionRep* otherRep). Body reconstruction is open.
+void physics::TPhantom::GenerateTouchEvent(TCollisionRep* rep, TCollisionRep* otherRep) // FUNCTION: SHH 0x10f92f70
+{
+	TTimerManager::PushTimer(__FILE__, __LINE__, "PostStep_Phantoms_GenTouchEvent");
+	IObject* pMe = rep->GetOwner();
+	IObject* pOther = otherRep->GetOwner();
+
+	TEventParams_Touch event;
+	event.m_pObject = pOther;
+	event.m_rep = rep;
+	event.m_otherRep = otherRep;
+	event.m_handle = 0;
+	event.m_subIndex = 0;
+	event.m_otherHandle = 0;
+	event.m_otherSubIndex = 0;
+
+	TOverlapData OverlapData;
+	OverlapData.myBoundIndex = rep->GetID();
+	OverlapData.objectId = pOther->GetID();
+	OverlapData.otherBoundIndex = otherRep->GetID();
+
+	if (!pMe->m_dTouching.Contains(OverlapData))
+	{
+		pMe->m_dTouching.Add(OverlapData);
+		pMe->Event_Touch(event);
+	}
+
+	event.m_pObject = pMe;
+	event.m_rep = otherRep;
+	event.m_otherRep = rep;
+
+	OverlapData.myBoundIndex = otherRep->GetID();
+	OverlapData.objectId = pMe->GetID();
+	OverlapData.otherBoundIndex = rep->GetID();
+
+	if (!pOther->m_dTouching.Contains(OverlapData))
+	{
+		pOther->m_dTouching.Add(OverlapData);
+		pOther->Event_Touch(event);
+	}
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
+
+void physics::TPhantom::GenerateUnTouchEvent(TCollisionRep* rep, TCollisionRep* otherRep) // FUNCTION: SHH 0x10f930e0
+{
+	TTimerManager::PushTimer(__FILE__, __LINE__, "PostStep_Phantoms_GenUntouch");
+	IObject* pMe = rep->GetOwner();
+	IObject* pOther = otherRep->GetOwner();
+
+	TEventParams_UnTouch event;
+	event.m_pObject = pOther;
+	event.m_rep = rep;
+	event.m_otherRep = otherRep;
+	event.m_handle = 0;
+	event.m_subIndex = 0;
+
+	TOverlapData OverlapData;
+	OverlapData.myBoundIndex = rep->GetID();
+	OverlapData.objectId = pOther->GetID();
+	OverlapData.otherBoundIndex = otherRep->GetID();
+
+	for (int i = pMe->m_dTouching.Length() - 1; i >= 0; --i)
+	{
+		TOverlapData& curData = pMe->m_dTouching.At(i);
+		if (curData.myBoundIndex == OverlapData.myBoundIndex &&
+			curData.otherBoundIndex == OverlapData.otherBoundIndex &&
+			curData.objectId == OverlapData.objectId)
+		{
+			pMe->m_dTouching.Remove(i);
+			pMe->Event_UnTouch(event);
+		}
+	}
+
+	event.m_pObject = pMe;
+	event.m_rep = otherRep;
+	event.m_otherRep = rep;
+
+	OverlapData.myBoundIndex = otherRep->GetID();
+	OverlapData.objectId = pMe->GetID();
+	OverlapData.otherBoundIndex = rep->GetID();
+
+	for (int i = pOther->m_dTouching.Length() - 1; i >= 0; --i)
+	{
+		TOverlapData& curData = pOther->m_dTouching.At(i);
+		if (curData.myBoundIndex == OverlapData.myBoundIndex &&
+			curData.otherBoundIndex == OverlapData.otherBoundIndex &&
+			curData.objectId == OverlapData.objectId)
+		{
+			pOther->m_dTouching.Remove(i);
+			pOther->Event_UnTouch(event);
+		}
+	}
+
+
+
+
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
+
+
+
 
+void physics::TPhantom::UpdateTouchList() // FUNCTION: SHH 0x10f932b0
+{
+	if (!m_props.m_generateTouchEvents)
+		return;
+	if (!m_phantom->getWorld())
+		return;
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "TPhantom_UpdateTouchList_GetPenetrations");
+	hkpAllCdBodyPairCollector collector;
+	m_phantom->getPenetrations(collector);
+	const hkArray<hkpRootCdBodyPair>& hits = collector.getHits();
+	static TArray<TCollisionRep*> currentTouches;
+	currentTouches.Clear();
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "TPhantom_UpdateTouchList");
+	for (int i = 0; i < hits.getSize(); ++i)
+	{
+		const hkpRootCdBodyPair& hit = hits[i];
+		TCollisionRep* otherRep = GetRep(hit.m_rootCollidableB);
+		IObject* owner = GetOwner();
+		IObject* otherOwner = otherRep->GetOwner();
+		if (owner == otherOwner || !owner || !otherOwner)
+			continue;
 
+		currentTouches.Add(otherRep);
+		if (!m_touchList.Contains(otherRep->GetID()))
+		{
+			m_touchList.Add(otherRep->GetID());
+			TPhantom* p = rtti_cast<TPhantom>(otherRep);
+			if (p && !p->m_touchList.Contains(GetID()))
+			{
+				p->m_touchList.Add(GetID());
+			}
+			GenerateTouchEvent(this, otherRep);
+		}
+	}
 
+	for (int i = m_touchList.Length() - 1; i >= 0; --i)
+	{
+		TCollisionRep* otherRep = TPhysicsManager::Instance()->GetInstance(m_touchList[i]);
+		if (!otherRep)
+		{
+			m_touchList.Remove(i);
+			continue;
+		}
+		if (!currentTouches.Contains(otherRep))
+		{
+			GenerateUnTouchEvent(this, otherRep);
+			m_touchList.Remove(i);
+			TPhantom* p = rtti_cast<TPhantom>(otherRep);
+			if (p)
+			{
+				p->m_touchList.RemoveItem(GetID());
+			}
+		}
+	}
 
 
 
@@ -290,163 +443,8 @@ void physics::TPhantom::SetWorldTransform(const TMatrix4& world) // FUNCTION: SH
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f930e0 // void physics::TPhantom::GenerateUnTouchEvent(physics::TCollisionRep* rep, physics::TCollisionRep* otherRep). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10f932b0 // void physics::TPhantom::UpdateTouchList(). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 
@@ -487,8 +485,8 @@ void physics::TPhantom::SetActive() // FUNCTION: SHH 0x10f93840
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10f93f00 ??_GTPhantom@physics@@UAEPAXI@Z
-// STUB: SHH 0x10f93f40 ??_EhkpCdBodyPairCollector@@UAEPAXI@Z
-// STUB: SHH 0x10f94060 ??_GhkpAllCdBodyPairCollector@@UAEPAXI@Z
+// STUB: SHH 0x10f93f40 ??_EhkpCdBodyPairCollector@@UAEPAXI@Z // operator delete inline depth (+0xc stack frame)
+// STUB: SHH 0x10f94060 ??_GhkpAllCdBodyPairCollector@@UAEPAXI@Z // operator delete inline depth (+0xc stack frame)
 // FUNCTION: SHH 0x10f94760 ??_EhkpPhantomOverlapListener@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f94a10 ??_GTPhantomOverlapListener@physics@@UAEPAXI@Z
 
@@ -505,7 +503,7 @@ template void TArray<physics::TCollisionRep*>::Clear();
 template bool TArray<physics::TCollisionRep*>::Contains(physics::TCollisionRep* const&)const ;
 
 
-// STUB: SHH 0x10f94210 ?Contains@?$TArray@UTOverlapData@@@@QBE_NABUTOverlapData@@@Z
+// FUNCTION: SHH 0x10f94210 ?Contains@?$TArray@UTOverlapData@@@@QBE_NABUTOverlapData@@@Z
 template bool TArray<TOverlapData>::Contains(TOverlapData const&)const ;
 // FUNCTION: SHH 0x10f93dc0 ?GetTypeInfo@TPhantom@physics@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10f93df0 ?IsTypeOf@TPhantom@physics@@UBE_NUTTypeInfoPrim@@@Z
@@ -513,12 +511,12 @@ template bool TArray<TOverlapData>::Contains(TOverlapData const&)const ;
 // FUNCTION: SHH 0x10f93ea0 ?GetTypeName@TPhantom@physics@@UAEPBDXZ
 // FUNCTION: SHH 0x10f93ec0 ?GetPhysClass@TPhantom@physics@@UBEIXZ
 // FUNCTION: SHH 0x10f93ee0 ?GetUserData@TPhantom@physics@@UBEPAXXZ
-// STUB: SHH 0x10f93fa0 ??1hkpCdBodyPairCollector@@UAE@XZ // Requires the Havok collector or inline array declaration and its original emitting caller.
-// STUB: SHH 0x10f93fc0 ??0hkpAllCdBodyPairCollector@@QAE@XZ // Requires the Havok collector or inline array declaration and its original emitting caller.
-// STUB: SHH 0x10f94120 ??1hkpAllCdBodyPairCollector@@UAE@XZ // Requires the Havok collector or inline array declaration and its original emitting caller.
-// STUB: SHH 0x10f942c0 ??$Instantiate@VhkpConvexTranslateShape@@PAVhkpConvexShape@@VhkVector4@@@operator_new@@YAPAVhkpConvexTranslateShape@@AAPAVhkpConvexShape@@AAVhkVector4@@@Z // The phantom operation still needs reconstruction against the Havok shape, overlap, and reference-count interfaces.
-// STUB: SHH 0x10f94380 ??3hkpConvexTranslateShape@@SAXPAX@Z // The phantom operation still needs reconstruction against the Havok shape, overlap, and reference-count interfaces.
-// STUB: SHH 0x10f943d0 ??$Instantiate@VhkpTransformShape@@PAVhkpShape@@VhkTransform@@@operator_new@@YAPAVhkpTransformShape@@AAPAVhkpShape@@AAVhkTransform@@@Z // Requires the original PC Havok vector and matrix helper bodies.
-// STUB: SHH 0x10f94490 ??$InstantiateHavokClass@VhkpSimpleShapePhantom@@PAVhkpShape@@VhkTransform@@W4PHYSICS_CLASS@@@factory@physics@@YAPAVhkpSimpleShapePhantom@@AAPAVhkpShape@@AAVhkTransform@@AAW4PHYSICS_CLASS@@@Z // Requires the original PC Havok vector and matrix helper bodies.
-// STUB: SHH 0x10f94550 ??$InstantiateHavokClass@VhkpCachingShapePhantom@@PAVhkpShape@@VhkTransform@@W4PHYSICS_CLASS@@@factory@physics@@YAPAVhkpCachingShapePhantom@@AAPAVhkpShape@@AAVhkTransform@@AAW4PHYSICS_CLASS@@@Z // Requires the original PC Havok vector and matrix helper bodies.
-// STUB: SHH 0x10f946f0 ?releaseMemory@?$hkArray@UhkpRootCdBodyPair@@@@IAEXXZ // Requires the Havok collector or inline array declaration and its original emitting caller.
+// FUNCTION: SHH 0x10f93fa0 ??1hkpCdBodyPairCollector@@UAE@XZ
+// FUNCTION: SHH 0x10f93fc0 ??0hkpAllCdBodyPairCollector@@QAE@XZ
+// FUNCTION: SHH 0x10f94120 ??1hkpAllCdBodyPairCollector@@UAE@XZ
+// FUNCTION: SHH 0x10f942c0 ??$Instantiate@VhkpConvexTranslateShape@@PAVhkpConvexShape@@VhkVector4@@@operator_new@@YAPAVhkpConvexTranslateShape@@AAPAVhkpConvexShape@@AAVhkVector4@@@Z
+// FUNCTION: SHH 0x10f94380 ??3hkpConvexTranslateShape@@SAXPAX@Z
+// FUNCTION: SHH 0x10f943d0 ??$Instantiate@VhkpTransformShape@@PAVhkpShape@@VhkTransform@@@operator_new@@YAPAVhkpTransformShape@@AAPAVhkpShape@@AAVhkTransform@@@Z
+// FUNCTION: SHH 0x10f94490 ??$InstantiateHavokClass@VhkpSimpleShapePhantom@@PAVhkpShape@@VhkTransform@@W4PHYSICS_CLASS@@@factory@physics@@YAPAVhkpSimpleShapePhantom@@AAPAVhkpShape@@AAVhkTransform@@AAW4PHYSICS_CLASS@@@Z
+// FUNCTION: SHH 0x10f94550 ??$InstantiateHavokClass@VhkpCachingShapePhantom@@PAVhkpShape@@VhkTransform@@W4PHYSICS_CLASS@@@factory@physics@@YAPAVhkpCachingShapePhantom@@AAPAVhkpShape@@AAVhkTransform@@AAW4PHYSICS_CLASS@@@Z
+// FUNCTION: SHH 0x10f946f0 ?releaseMemory@?$hkArray@UhkpRootCdBodyPair@@@@IAEXXZ

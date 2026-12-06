@@ -1,3 +1,4 @@
+// include: c:\slayer\pc\slayer\stdos
 #include "SHV_SHELL_Options.h"
 #include "SHV_SHELL_GameScript.h"
 #include "../../SrcCore/GCore/IUIManager.h"
@@ -6,6 +7,10 @@
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../SrcCore/GCore/UIScreenItems.h"
 #include "StdMathInclude.h"
+#include "IRumbleRecorder.h"
+#include "CommandManager.h"
+#include "SHV_TSilentHillLoadSaveInterface.h"
+#include "StdAssert.h"
 namespace _UI
 {
 // PC command values used by the options screen.
@@ -50,59 +55,48 @@ _UI::TUIOptionToggleScript::TUIOptionToggleScript(TUISilentHillScriptInterface* 
 _UI::TUIOptionToggleScript::~TUIOptionToggleScript() // FUNCTION: SHH 0x10dab7f0
 {
 }
-void _UI::TUIOptionToggleScript::Init() // STUB: SHH 0x10dab820
+void _UI::TUIOptionToggleScript::Init() // FUNCTION: SHH 0x10dab820
 {
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
+	m_dOptionToggleList[Toggle_InvertedAim] = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("GameOptionsScreen"))->GetScreenItem("AimToggle"));
+	m_dOptionToggleList[Toggle_Subtitles] = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("GameOptionsScreen"))->GetScreenItem("SubtitlesToggle"));
+	m_dOptionToggleList[Toggle_Vibration] = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("GameOptionsScreen"))->GetScreenItem("VibrationToggle"));
 }
 
-bool _UI::TUIOptionToggleScript::Call(TIDString) // STUB: SHH 0x10dab9c0
+bool _UI::TUIOptionToggleScript::Call(TIDString message) // FUNCTION: SHH 0x10dab9c0
 {
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-	return false;
+	if (message == TIDStringLiteral("UpdateToggleList"))
+	{
+		UpdateToggleList();
+	}
+	else if (message == TIDStringLiteral("ToggleAim"))
+	{
+		SwitchToggle(Toggle_InvertedAim);
+	}
+	else if (message == TIDStringLiteral("ToggleVibration"))
+	{
+		SwitchToggle(Toggle_Vibration);
+	}
+	else if (message == TIDStringLiteral("ToggleSubtitles"))
+	{
+		SwitchToggle(Toggle_Subtitles);
+	}
+	else if (message == TIDStringLiteral("ToggleStorageDevice"))
+	{
+		int userId = Sessions::TSilentHillLoadSaveInterface::Instance()->GetCurrentUserId();
+		if (Sessions::TSilentHillLoadSaveInterface::Instance()->IsUserSignedIn(userId))
+		{
+			Sessions::TSilentHillLoadSaveInterface::Instance()->ForceSelectDevice(Sessions::TSilentHillLoadSaveInterface::Instance()->GetCurrentUserId(), 0x33bc00);
+		}
+		else
+		{
+			TPopupMessageData popupData;
+			popupData.textTag = TIDStringLiteral("IDS_SHELL_NO_USER_STORAGE_DEVICE");
+			popupData.activeTime = 3.0f;
+			popupData.eType = PopupType_Confirmation;
+			GetSilentHillScriptInterface()->PopupMessage_Queue(popupData, false);
+		}
+	}
+	return true;
 }
 
 void _UI::TUIOptionToggleScript::UpdateToggleList() // FUNCTION: SHH 0x10dabf50
@@ -112,56 +106,42 @@ void _UI::TUIOptionToggleScript::UpdateToggleList() // FUNCTION: SHH 0x10dabf50
 	UpdateToggle(Toggle_Vibration, IStandard->base.pIF->pDynamicParams->rumble);
 }
 
-void _UI::TUIOptionToggleScript::UpdateToggle(_UI::EOptionsScreenToggleType eType, bool bOn) // STUB: SHH 0x10dabfc0
+void _UI::TUIOptionToggleScript::UpdateToggle(_UI::EOptionsScreenToggleType eType, bool bOn) // FUNCTION: SHH 0x10dabfc0
 {
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
+	if (!m_dOptionToggleList[eType])
+	{
+		Log(TString("UIError: Missing Toggle Type"));
+		return;
+	}
+	if (bOn)
+		m_dOptionToggleList[eType]->SetText(TIDStringLiteral("IDS_SHELL_ON"));
+	else
+		m_dOptionToggleList[eType]->SetText(TIDStringLiteral("IDS_SHELL_OFF"));
 }
 
-void _UI::TUIOptionToggleScript::SwitchToggle(_UI::EOptionsScreenToggleType eType) // STUB: SHH 0x10dac150
+void _UI::TUIOptionToggleScript::SwitchToggle(_UI::EOptionsScreenToggleType eType) // FUNCTION: SHH 0x10dac150
 {
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
+	bool bValue;
+	switch (eType)
+	{
+	case Toggle_InvertedAim:
+		bValue = !IStandard->base.pIF->pDynamicParams->cameraInvertFirstVert;
+		IStandard->base.pIF->pDynamicParams->cameraInvertFirstVert = bValue;
+		break;
+	case Toggle_Subtitles:
+		bValue = !IStandard->base.pIF->pDynamicParams->subTitles;
+		IStandard->base.pIF->pDynamicParams->subTitles = bValue;
+		break;
+	case Toggle_Vibration:
+		bValue = !IStandard->base.pIF->pDynamicParams->rumble;
+		IStandard->base.pIF->pDynamicParams->rumble = bValue;
+		if (bValue)
+			static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->PlayRumble(GetScriptInterface()->GetPlayerInputStream(), "TurnOnRumble", 0.25f, 0.0f, 0.0f, false, 0, 0.0f);
+		else
+			static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StopAllRumble();
+		break;
+	}
+	UpdateToggle(eType, bValue);
 }
 
 
@@ -465,4 +445,4 @@ bool _UI::TUIControlsScript::Call(TIDString message) // FUNCTION: SHH 0x10dafff0
 }
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10db4400 ??1TPopupMessageData@@QAE@XZ
+// FUNCTION: SHH 0x10db4400 ??1TPopupMessageData@@QAE@XZ

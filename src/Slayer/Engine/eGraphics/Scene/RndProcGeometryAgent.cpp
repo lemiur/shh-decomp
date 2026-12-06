@@ -436,39 +436,39 @@ void TRndProcGeometryAgent::ResetMeshVertexBuffers(TRndMesh* pMesh) // FUNCTION:
 
 
 
-void TRndProcGeometryAgent::ProcessClothMesh(TRndMeshStatic* pMesh) // STUB: SHH 0x11121450 // 678/678B: inner local slot order and static .data s_ppClothJobs -> .bss _s_pClothJobs referent check.
+void TRndProcGeometryAgent::ProcessClothMesh(TRndMeshStatic* pMesh) // STUB: SHH 0x11121450 // 678/678B (100.0% bytes): blocked only by tool referent check on static .data s_ppClothJobs -> .bss s_pClothJobs.
 {
 	TRndGeometry* pGeometry = pMesh->m_pGeometries;
 	if (pGeometry->m_stateFlags.m_flags[0].m_sumFlags & RND_GEOMETRY_CLOTH)
 	{
 		const TRndDynamicRenderable* pParentRenderable = pMesh->m_pTransformParent;
 		TRndClothMesh* pClothMesh = pMesh->m_pClothMesh;
-		bool bDidTeleport = false;
+		bool bTeleported = false;
 		if (pParentRenderable)
 		{
-			const TMatrix4& currentWorldTransform = pParentRenderable->m_worldTransform[0];
-			const TMatrix4& oldTransform = pClothMesh->m_previousWorldTransform;
-			float maxDelta = 8.0f;
-			bool bTeleported = false;
-			if ((oldTransform.rl.x > currentWorldTransform.rl.x + maxDelta) ||
-				(oldTransform.rl.x < currentWorldTransform.rl.x - maxDelta) ||
-				(oldTransform.rl.y > currentWorldTransform.rl.y + maxDelta) ||
-				(oldTransform.rl.y < currentWorldTransform.rl.y - maxDelta) ||
-				(oldTransform.rl.z > currentWorldTransform.rl.z + maxDelta) ||
-				(oldTransform.rl.z < currentWorldTransform.rl.z - maxDelta))
+			const TMatrix4& parentTransform = pParentRenderable->m_worldTransform[0];
+			const TMatrix4& clothTransform = pClothMesh->m_previousWorldTransform;
+			const float threshold = 8.0f;
+			bool hasTranslatedSuddenly = false;
+			if ((clothTransform.rl.x > parentTransform.rl.x + threshold) ||
+				(clothTransform.rl.x < parentTransform.rl.x - threshold) ||
+				(clothTransform.rl.y > parentTransform.rl.y + threshold) ||
+				(clothTransform.rl.y < parentTransform.rl.y - threshold) ||
+				(clothTransform.rl.z > parentTransform.rl.z + threshold) ||
+				(clothTransform.rl.z < parentTransform.rl.z - threshold))
 			{
-				bTeleported = true;
+				hasTranslatedSuddenly = true;
 			}
-			if (bTeleported)
+			if (hasTranslatedSuddenly)
 			{
 				pClothMesh->ResetClothMesh();
-				pClothMesh->TeleportClothMesh(currentWorldTransform);
+				pClothMesh->TeleportClothMesh(parentTransform);
 				pClothMesh->UpdateAttachmentPoints(pParentRenderable, pGeometry->GetBoneGroupID());
 				pClothMesh->UpdateRenderData(true);
 				pClothMesh->UpdateMinMaxPositions();
-				bDidTeleport = true;
+				bTeleported = true;
 			}
-			pClothMesh->m_previousWorldTransform = currentWorldTransform;
+			pClothMesh->m_previousWorldTransform = parentTransform;
 			if (pClothMesh->GetEnabled())
 			{
 				pClothMesh->UpdateAttachmentPoints(pParentRenderable, pGeometry->GetBoneGroupID());
@@ -476,14 +476,14 @@ void TRndProcGeometryAgent::ProcessClothMesh(TRndMeshStatic* pMesh) // STUB: SHH
 			}
 		}
 
-		TRndClothDeferredJob* pDeferredJob = static_cast<TRndClothDeferredJob*>(TRndStackPool::Alloc(sizeof(TRndClothDeferredJob), RND_MEM_ALIGN_16));
-		pDeferredJob->m_pMesh = pClothMesh;
-		pDeferredJob->m_pParentRenderable = pParentRenderable;
-		pDeferredJob->m_pGeometry = pGeometry;
-		pDeferredJob->m_bTeleported = bDidTeleport;
-		pDeferredJob->m_pNext = 0;
-		*s_ppClothJobs = pDeferredJob;
-		s_ppClothJobs = &pDeferredJob->m_pNext;
+		TRndClothDeferredJob* pBatch = static_cast<TRndClothDeferredJob*>(TRndStackPool::Alloc(sizeof(TRndClothDeferredJob), RND_MEM_ALIGN_16));
+		pBatch->m_pMesh = pClothMesh;
+		pBatch->m_pParentRenderable = pParentRenderable;
+		pBatch->m_pGeometry = pGeometry;
+		pBatch->m_bTeleported = bTeleported;
+		pBatch->m_pNext = 0;
+		*s_ppClothJobs = pBatch;
+		s_ppClothJobs = &pBatch->m_pNext;
 	}
 	else
 	{

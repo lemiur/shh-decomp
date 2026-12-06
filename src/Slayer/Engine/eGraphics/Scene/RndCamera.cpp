@@ -495,45 +495,45 @@ void TRndCamera::Update() // STUB: SHH 0x110df380 // The original PC camera stat
 
 
 
-void TRndCamera::BuildProjectionMatrix(float& xScale, float& yScale) // STUB: SHH 0x110dfae0 // The projection or clipping math and its inline vector operations are incomplete.
+void TRndCamera::BuildProjectionMatrix(float& xScale, float& yScale) // FUNCTION: SHH 0x110dfae0
 {
-	float a = 1.0f;
-	float zOffset = 0.0f;
-	float h = static_cast<float>(m_projection.m_fov * 0.5);
-	unsigned short b2D = m_usageFlags & RND_CAMERA_2D;
+	float Q1 = 1.0f;
+	float Q2 = 0.0f;
+	float tmpYScale = static_cast<float>(m_projection.m_fov * 0.5);
+	unsigned short bIsOrthogonal = m_usageFlags & RND_CAMERA_2D;
 
 	if (!(m_usageFlags & RND_CAMERA_UNK8))
 	{
-		if (b2D)
+		if (bIsOrthogonal)
 		{
-			a = static_cast<float>(1.0 / (m_projection.m_far - m_projection.m_near));
-			zOffset = static_cast<float>(m_projection.m_near / (m_projection.m_near - m_projection.m_far));
+			Q1 = static_cast<float>(1.0 / (m_projection.m_far - m_projection.m_near));
+			Q2 = static_cast<float>(m_projection.m_near / (m_projection.m_near - m_projection.m_far));
 		}
 		else
 		{
-			h = static_cast<float>(tan(h));
-			a = static_cast<float>(m_projection.m_far / (m_projection.m_far - m_projection.m_near));
-			zOffset = static_cast<float>(-a * m_projection.m_near);
+			tmpYScale = static_cast<float>(tan(tmpYScale));
+			Q1 = static_cast<float>(m_projection.m_far / (m_projection.m_far - m_projection.m_near));
+			Q2 = static_cast<float>(-Q1 * m_projection.m_near);
 		}
 	}
 
-	float w = static_cast<float>(h / m_projection.m_aspect);
+	float tmpXScale = static_cast<float>(tmpYScale / m_projection.m_aspect);
 
 	m_projMatrix.Identity();
-	m_projMatrix.rx.x = static_cast<float>(m_projection.m_aspect / h);
-	m_projMatrix.ry.y = static_cast<float>(1.0 / h);
+	m_projMatrix.rx.x = static_cast<float>(m_projection.m_aspect / tmpYScale);
+	m_projMatrix.ry.y = static_cast<float>(1.0 / tmpYScale);
 
-	if (!b2D)
+	if (!bIsOrthogonal)
 	{
 		m_projMatrix.rz.w = 1.0f;
 		m_projMatrix.rl.w = 0.0f;
 	}
 
-	m_projMatrix.rz.z = a;
-	m_projMatrix.rl.z = zOffset;
+	m_projMatrix.rz.z = Q1;
+	m_projMatrix.rl.z = Q2;
 
-	xScale = w;
-	yScale = h;
+	xScale = tmpXScale;
+	yScale = tmpYScale;
 
 
 

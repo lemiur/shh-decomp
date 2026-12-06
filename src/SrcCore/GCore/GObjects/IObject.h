@@ -20,7 +20,10 @@ template <class T> class hkArray;
 
 struct TTypeInfoPrim;
 struct TScriptDef;
-struct TBindSectorChild;
+struct TBindSectorChild
+{
+	TArray<IObject*> dChild;
+};
 struct TObjectTickData
 {
 	TObjectTickData();
@@ -76,7 +79,7 @@ struct TOverlapData {
 	int myBoundIndex; /* +0x000 */
 	int otherBoundIndex; /* +0x004 */
 	int objectId; /* +0x008 */
-	bool operator==(const TOverlapData& other) const; // iobject.h:133
+	bool operator==(const TOverlapData& other) const { return myBoundIndex == other.myBoundIndex && otherBoundIndex == other.otherBoundIndex && objectId == other.objectId; } // iobject.h:133
 }; // sizeof 0xC
 
 // The value of IObject::spawnCategory for an instance placed in the map; the name is in an assert's text
@@ -154,6 +157,7 @@ public:
 protected:
 	int m_DEBUG_TriggerFilter; /* +0x16C */
 private:
+	friend struct TManager_Object;
 	IInstancePtr<IObject> m_pParent; /* +0x170 */
 	TArray<IInstancePtr<IObject> > m_dChildren; /* +0x174 */
 	TMatrix4* m_pMatrixRelativeToParent; /* +0x194 */
@@ -169,7 +173,7 @@ private:
 	bool m_fPlayingCinematic; /* +0x204 */
 	bool m_waitingForDeletion; /* +0x205 */
 	bool m_tickDisabled; /* +0x206 */
-public:
+public: friend struct TGO;
 	void Set_FadeOpacity(float opacity, TArray<IObject *>* pdLinkedObjects); // iobject.cpp:298
 	float Get_FadeOpacity(); // iobject.h:317
 	bool IsLinkedToFadingObjects() const;

@@ -184,7 +184,7 @@ struct TArchiveReadFile : public TArchive
 	virtual void MarkSkip(bool ignore);
 	unsigned int GetCurrentChunkSize();
 	void SetFakeSize(int size, int pos);
-	void SetFakeName(const TString& name);
+	void SetFakeName(const TString& name) { m_fakeName = name; }
 	void SetSerializeTimeConstraint(float Duration, TConstraintTime* pConstraintTime);
 	void SetSerializeBufferConstraint(void* pBuffer, unsigned int FileSize, unsigned int BufferSize, TConstraintBuffer* pConstraintFixedBuffer);
 	void ConstrainSerializeToBuffer(void* pOutputBuffer, int bytesToRead, TConstraintBuffer& Stream);

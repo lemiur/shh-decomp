@@ -224,4 +224,47 @@ bool L_HoldingControl();
 bool L_HoldingShift();
 bool L_HoldingAlt();
 
+struct TProfilePoly
+{
+	int nVertexBuffer;
+	int nIndexBuffer;
+	int nDrawPrimitive;
+	int nDrawPrimitiveUp;
+	int nDrawPrimitiveMs;
+	int nClipped;
+	int nLocked;
+};
+
+struct TProfileTexture
+{
+	float overdraw;
+	int nTextureUnit;
+	int totalMemTextureUnit[4];
+	int allocMemtextureUnit[4];
+	int frameMemTextureUnit[4];
+	int frameCountTextureUnit[4];
+	int nContextSwitch[4];
+	int nPaletteSwitch;
+};
+
+struct TProfileSystem
+{
+	int nScenePoly;
+	int nSectorPoly;
+	int nOtherPoly;
+	TProfilePoly scene;
+	TProfilePoly character;
+	TProfilePoly mesh;
+	TProfilePoly effects;
+	TProfilePoly particles;
+	TProfilePoly lighting;
+	TProfilePoly shadow;
+	TProfilePoly welded;
+	TProfilePoly water;
+	TProfilePoly other;
+	TProfileTexture texture;
+};
+
+extern TProfileSystem profileInfo;
+
 #endif

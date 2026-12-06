@@ -97,10 +97,11 @@ void TAIActionGotoDisturbance::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState
 
 
 
-float GetDisturbanceDistanceThreshold(TAI* pAI) // STUB: SHH 0x1067b500 // Retail copies the MathMax result through a temporary before the local; this form writes the local directly.
+float GetDisturbanceDistanceThreshold(TAI* pAI) // STUB: SHH 0x1067b500 // 102/102 bytes, register order in GetPrimaryBoundRadius virtual dispatch differs.
 {
-	float fThreshold = MathMax(pAI->m_pCharacter->GetPrimaryBoundRadius() * 4.0f, 48.0);
-	return fThreshold;
+	float fRange = pAI->m_pCharacter->GetPrimaryBoundRadius() * 4.0;
+	float fDistThreshold = (fRange > 48.0) ? fRange : 48.0f;
+	return fDistThreshold;
 }
 
 void TAIActionGotoDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067b570
@@ -262,9 +263,19 @@ bool TAIActionGotoDisturbance::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067b
 
 
 
-bool TAIActionGotoDisturbance::IsActionComplete(TAI* pAI) // STUB: SHH 0x1067ba90
+bool TAIActionGotoDisturbance::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067ba90
 {
-	// Recover the completion conditions.
+	if (StateComplete(pAI, STATE_Goto))
+	{
+		if (pAI->GetBrain()->Get_TargetType() == TARGET_Disturbance)
+		{
+			TAIWMFact factQuery;
+			factQuery.SetFactType(FACT_Disturbance, 1.0f);
+			factQuery.SetTargetObject(pAI->GetBrain()->Get_TargetObject(), 1.0f);
+			pAI->GetWorkingMemory()->ClearWMFact(factQuery);
+		}
+		return true;
+	}
 	return false;
 
 

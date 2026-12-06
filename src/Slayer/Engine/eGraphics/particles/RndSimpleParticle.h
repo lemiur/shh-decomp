@@ -73,7 +73,7 @@ struct TSimpleParticleMaterial
 	friend struct TSplashParticle;
 	friend struct TPointSpriteParticle; friend struct TVelocitySpriteParticle;
 	friend struct TRndRainSplash; friend struct TRndWeatherSnow; friend struct TRndWeatherRain;
-	friend struct TSimpleParticleSystem;
+	friend struct TSimpleParticleSystem; friend struct TRndWeatherRain;
 protected:
 	TResource<TRndMaterial> m_pMaterial;
 	TResource<TRndTexture> m_pTexture;
@@ -117,8 +117,8 @@ public:
 	void Reset();
 	int GetNumParticlesUsed() { return m_vParticlesUsed; }
 	void SetRenderable(TRndImmGeometry* pRenderable);
-
-
+	TRndImmGeometry* GetRenderable() { return m_pRenderable; }
+	void SetTexture(const TResource<TRndTexture>& pTexture) { m_pTexture = pTexture; }
 };
 
 inline void TSimpleParticleMaterial::Reset()

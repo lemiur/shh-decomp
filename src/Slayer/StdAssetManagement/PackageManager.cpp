@@ -1,9 +1,9 @@
 #include "PackageManager.h"
-#include "PackageUtilities.h"
 #include "../Standard/StdAssert.h"
 #include "../Standard/StdDynArray.hpp"
 #include "Slayer/Standard/TXMLPropertyFormatter.h"
 #include "TXMLPropertyFormatter.hpp"
+#include "PackageUtilities.h"
 #include <algorithm>
 #include <limits.h>
 // include: c:\slayer\PC
@@ -493,7 +493,7 @@ void TPackage::OptimizeStrings() // FUNCTION: SHH 0x10be6380
 // FUNCTION: SHH 0x10be79d0 ?OnHeapSwitch@?$TArray@PAUTPackage@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10be7a10 ?OnHeapReset@?$TArray@PAUTPackage@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10be7ad0 ?Add@?$TArray@PAUTPackage@PackageSystem@@@@QAEHABQAUTPackage@PackageSystem@@@Z
-// STUB: SHH 0x10be7c30 ??$Serialize@UTPackage@PackageSystem@@@PackageSystem@@YA_NPBD0AAUTPackage@0@_N@Z // The package XML archive template body is still missing.
+// FUNCTION: SHH 0x10be7c30 ??$Serialize@UTPackage@PackageSystem@@@PackageSystem@@YA_NPBD0AAUTPackage@0@_N@Z
 // STUB: SHH 0x10be7e10 ??$Deserialize@UTPackage@PackageSystem@@@PackageSystem@@YA_NPBD0AAUTPackage@0@_N@Z // The package XML archive template body is still missing.
 // FUNCTION: SHH 0x10be82c0 ??1?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10be83c0 ?OnHeapSwitch@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@UAEXXZ
@@ -511,9 +511,9 @@ void TPackage::OptimizeStrings() // FUNCTION: SHH 0x10be6380
 // FUNCTION: SHH 0x10be9000 ?Erase@?$TArray@PAUTPackage@PackageSystem@@@@QAEXPAPAUTPackage@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10be90e0 ?Expand@?$TArray@PAUTPackage@PackageSystem@@@@AAEXH@Z
 // FUNCTION: SHH 0x10be9180 ?MoveToNewBuffer@?$TArray@PAUTPackage@PackageSystem@@@@AAEXXZ
-// STUB: SHH 0x10be9230 ??$XML_SerializeBinary@UTPackage@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTPackage@PackageSystem@@ABUTFileName@@@Z // The package XML archive template body is still missing.
-// STUB: SHH 0x10be93d0 ??$XML_DeserializeBinary@UTPackage@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTPackage@PackageSystem@@ABUTFileName@@@Z // The package XML archive template body is still missing.
-// STUB: SHH 0x10be9680 ??$XML_DeserializeText@UTPackage@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTPackage@PackageSystem@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // The package XML archive template body is still missing.
+// FUNCTION: SHH 0x10be9230 ??$XML_SerializeBinary@UTPackage@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTPackage@PackageSystem@@ABUTFileName@@@Z
+// FUNCTION: SHH 0x10be93d0 ??$XML_DeserializeBinary@UTPackage@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTPackage@PackageSystem@@ABUTFileName@@@Z
+// FUNCTION: SHH 0x10be9680 ??$XML_DeserializeText@UTPackage@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTPackage@PackageSystem@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 // FUNCTION: SHH 0x10be9770 ?At@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@QAEAAUTAssetRefSerializer@TPackage@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10be9860 ?Expand@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@AAEXH@Z
 // FUNCTION: SHH 0x10be9900 ?MoveToNewBuffer@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@AAEXXZ
@@ -537,9 +537,9 @@ void TPackage::OptimizeStrings() // FUNCTION: SHH 0x10be6380
 // FUNCTION: SHH 0x10beac00 ??$UninitializedCopy@PAUTAssetReference_Internal@TPackage@PackageSystem@@PAU123@@opt@@YAXPAUTAssetReference_Internal@TPackage@PackageSystem@@00@Z
 // FUNCTION: SHH 0x10beaca0 ?SetAllocLength@?$TArray@PAUTPackage@PackageSystem@@@@QAEXH@Z
 // FUNCTION: SHH 0x10beae50 ?Allocate@?$TArray@PAUTPackage@PackageSystem@@@@CAPAPAUTPackage@PackageSystem@@H@Z
-// STUB: SHH 0x10beaea0 ??$SerializeMain@UTPackage@PackageSystem@@@TXMLPropertyArchiveHandler@@AAE_NPBDAAUTPackage@PackageSystem@@ABUTString@@ABUTFileName@@PAUTSaxParserInterface@@@Z // The package XML archive template body is still missing.
-// STUB: SHH 0x10beb0a0 ??$Serialize@UTPackage@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTPackage@PackageSystem@@AAUTArchive@@@Z // The package XML archive template body is still missing.
-// STUB: SHH 0x10beb1b0 ??$Deserialize@UTPackage@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTPackage@PackageSystem@@PBUTXMLPropNodeLink@@@Z // The package XML archive template body is still missing.
+// FUNCTION: SHH 0x10beaea0 ??$SerializeMain@UTPackage@PackageSystem@@@TXMLPropertyArchiveHandler@@AAE_NPBDAAUTPackage@PackageSystem@@ABUTString@@ABUTFileName@@PAUTSaxParserInterface@@@Z
+// FUNCTION: SHH 0x10beb0a0 ??$Serialize@UTPackage@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTPackage@PackageSystem@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10beb1b0 ??$Deserialize@UTPackage@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTPackage@PackageSystem@@PBUTXMLPropNodeLink@@@Z
 // FUNCTION: SHH 0x10beb390 ?SetLength@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@QAEXHABUTAssetRefSerializer@TPackage@PackageSystem@@@Z
 // FUNCTION: SHH 0x10beb500 ?SetAllocLength@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@QAEXH@Z
 // FUNCTION: SHH 0x10beb670 ?Allocate@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@CAPAUTAssetRefSerializer@TPackage@PackageSystem@@H@Z
@@ -548,7 +548,7 @@ void TPackage::OptimizeStrings() // FUNCTION: SHH 0x10be6380
 // FUNCTION: SHH 0x10beb9f0 ?Allocate@?$TArray@UTAssetReference@TPackage@PackageSystem@@@@CAPAUTAssetReference@TPackage@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bebc10 ?At@?$TArray@UTAssetReference_Internal@TPackage@PackageSystem@@@@QAEAAUTAssetReference_Internal@TPackage@PackageSystem@@H@Z
 // FUNCTION: SHH 0x10bebd00 ??$Move@PAUTAssetReference_Internal@TPackage@PackageSystem@@PAU123@@opt@@YAXPAUTAssetReference_Internal@TPackage@PackageSystem@@00@Z
-// STUB: SHH 0x10bebda0 ??$Serialize@UTPackage@PackageSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTPackage@PackageSystem@@AAUTArchive@@@Z // The package XML archive template body is still missing.
+// FUNCTION: SHH 0x10bebda0 ??$Serialize@UTPackage@PackageSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTPackage@PackageSystem@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x10bebf00 ?Erase@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@QAEXPAUTAssetRefSerializer@TPackage@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10bec6b0 ??$MoveOpt@PAUTAssetRefSerializer@TPackage@PackageSystem@@PAU123@@detail@opt@@YAXPAUTAssetRefSerializer@TPackage@PackageSystem@@00U?$IsPODTag@$0A@@01@@Z
 
@@ -590,12 +590,6 @@ inline void TPackage::TAssetReference_Internal::XML_Serialize(TXMLPropertyFormat
 inline void TPackage::TAssetRefSerializer::XML_Serialize(TXMLPropertyFormatter& formatter)
 {
 	formatter.XML_ElementList("AssetRefList", m_List, INT_MAX);
-}
-
-TXMLPropertyFormatter::TXMLPropertyFormatter(TArchive& archive)
-	: m_format(archive.IsReading() ? FORMAT_BinaryRead : FORMAT_BinaryWrite),
-	  m_binaryReader(&archive), m_binaryWriter(&archive)
-{
 }
 
 // FUNCTION: SHH 0x10be66d0 static ValidateName

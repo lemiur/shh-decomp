@@ -4115,7 +4115,6 @@ void TRndShadowMapAgent::Execute() // STUB: SHH 0x11133260 // The shadow-agent e
 
 
 
-// STUB: SHH 0x11136b70 ?Reset@TRndAtlasOverlay@@QAEXIIIII@Z // The assertion call sites still need the original header lines and include path.
 
 
 

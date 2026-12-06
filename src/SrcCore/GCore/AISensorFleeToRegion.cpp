@@ -1,7 +1,7 @@
 #include "AISensorFleeToRegion.h"
 #include "AIWorldState.h"
-
-
+#include "GObjects/AI.h"
+#include "IAIHint.h"
 
 
 
@@ -70,18 +70,14 @@ bool TAISensorFleeToRegion::SetupValidator(TAIHintValidatorStruct& validator) //
 
 }
 
-bool TAISensorFleeToRegion::HintValidatorCallback(TAI* pAI, TAISensorHintBase* pSensor, IAIHint* pHint) // STUB: SHH 0x1068f9d0
+bool TAISensorFleeToRegion::HintValidatorCallback(TAI* pAI, TAISensorHintBase* pSensor, IAIHint* pHint) // FUNCTION: SHH 0x1068f9d0
 {
-
-	// Recover the retail control flow and call sites.
-
-	return false;
-
-
-
-
-
-
+	if (pAI->GetBrain()->Get_TargetObject())
+	{
+		if (!pHint->IsTacticallyValid(pAI, 0, 0, (EAITacticsStrictnessLevel)1))
+			return false;
+	}
+	return true;
 }
 
 

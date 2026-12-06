@@ -15,12 +15,12 @@
 #include "CharScriptImplement.h"
 #include "InstanceManager.h"
 #include "WpnComAmmo.h"
-
-
-
-
-
-
+#include "TargetHoming.h"
+#include "GameCharState.h"
+#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "../../GMesh/GMAnimMeshAHO.h"
+#include "TargetProspect.h"
+#include "../../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -198,37 +198,37 @@ void scripting::TScriptCharacter::Inventory_FadeDown(float time) // FUNCTION: SH
 		pHeldItem->FadeDown(time);
 }
 
-// STUB: SHH 0x105c1b50 ?Inventory_GrabPickup@TScriptCharacter@scripting@@QAE_NH_N0@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::Inventory_GrabPickup(int intendedPickupID, bool PlayDialog, bool UseSecondary) // FUNCTION: SHH 0x105c1b50
+{
+	if (m_scriptData->lCommandLockCount)
+		return false;
 
+	m_scriptData->m_pTargetFinder->FindProspects(1, GTARGETTYPE_PICKUP | GTARGETTYPE_TRIGGERACTIVATE);
 
+	TSortProspectsDefault sorter(m_owner);
+	m_scriptData->m_pTargetFinder->SortProspects(1, sorter);
 
+	if (!m_scriptData->m_pTargetFinder->NumProspects(1))
+		return false;
 
+	do
+	{
+		IPickup* pPickup = Interact_GetPickup();
+		if (pPickup && pPickup->GetID() == intendedPickupID)
+		{
+			if (m_owner->Inventory()->Grab(pPickup, true, UseSecondary))
+			{
+				m_scriptData->m_pTargetHomer->UnlockTarget();
+				m_owner->DLG.m_lastPickup = pPickup->GetID();
+				if (PlayDialog)
+					m_owner->PlayDialogLine("GOT", 0, false, false, 0);
+				return true;
+			}
+		}
+	} while (Interact_FindNextNearby());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -423,27 +423,27 @@ void scripting::TScriptCharacter::Inventory_Drop(bool dropAll, int pickupID, boo
 	}
 }
 
-// STUB: SHH 0x105c24d0 ?Inventory_PlayAnimation@TScriptCharacter@scripting@@QAEXPBDHMH_NM@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::Inventory_PlayAnimation(const char* anim, int pickupID, float fTweenTime, int skipTicks, bool loop, float speed) // FUNCTION: SHH 0x105c24d0
+{
+	IPickup* pHeldItem = m_owner->Inventory()->HeldItem();
+	if (!pHeldItem)
+	{
+		TGO::UIMessage(TString("No currently held item."), false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		return;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pickupID == -1)
+	{
+		if (pHeldItem)
+			pHeldItem->PlayAnimation((char*)anim, loop, speed, (short)skipTicks, fTweenTime);
+	}
+	else
+	{
+		IPickup* pPickup = m_owner->Inventory()->Find(pickupID, 0);
+		if (pPickup)
+			pPickup->PlayAnimation((char*)anim, loop, speed, (short)skipTicks, fTweenTime);
+	}
+}
 
 
 
@@ -531,11 +531,43 @@ ITriggerActivate* scripting::TScriptCharacter::Interact_GetTriggerActivate() // 
 	return 0;
 }
 
-// STUB: SHH 0x105c2860 ?Interact_GetSequence@TScriptCharacter@scripting@@QAEPAUTSequence@2@XZ // Retail body remains to be reconstructed.
+scripting::TSequence* scripting::TScriptCharacter::Interact_GetSequence() // FUNCTION: SHH 0x105c2860
+{
+	TTargetFinder* pTarg = m_scriptData->m_pTargetFinder;
+	const TGTargetProspect* pProsp = pTarg->GetProspect(1, pTarg->m_Search);
 
+	TSequence* pSeq = NULL;
+	if (pProsp->type & GTARGETTYPE_PICKUP)
+	{
+		TCharacterInventory* pInventory = m_owner->Inventory();
+		IPickup* pPickup = static_cast<IPickup*>(TGO::GetObject(pProsp->id, false));
+		TString scriptName(pPickup->GetScriptName());
 
+		int len = m_scriptData->nav.m_dPickupRules.Length();
+		TGCharInteraction* pData = m_scriptData->nav.m_dPickupRules.Data();
+		for (int i = 0; i < len; ++i)
+		{
+			bool bMatch = false;
+			if (!bMatch && StrICmp("BothHands", pData[i].itemClassName.GetBufPtr()) == 0 && pPickup->GetHand() == 2)
+				bMatch = true;
+			if (!bMatch && StrICmp("LeftHand", pData[i].itemClassName.GetBufPtr()) == 0 && pPickup->GetHand() == 0)
+				bMatch = true;
+			if (!bMatch && StrICmp("RightHand", pData[i].itemClassName.GetBufPtr()) == 0 && pPickup->GetHand() == 1)
+				bMatch = true;
+			if (!bMatch && StrICmp(scriptName.GetBufPtr() + 1, pData[i].itemClassName.GetBufPtr()) == 0)
+				bMatch = true;
+		}
+	}
+	else if (pProsp->type & GTARGETTYPE_TRIGGERACTIVATE)
+	{
+		return static_cast<ITriggerActivate*>(TGO::GetObject(pProsp->id, false))->GetSequence(m_owner);
 
+	}
+	else
+		pSeq = NULL;
 
+	return pSeq;
+}
 
 
 
@@ -585,109 +617,77 @@ ITriggerActivate* scripting::TScriptCharacter::Interact_GetTriggerActivate() // 
 
 
 
+bool scripting::TScriptCharacter::ProcessUse(bool usePressed, int& pickupID, int& pickupEntityID, float& verticalDist, bool bJustCheckIfAvailable, float rAllowedHorizontalDist, bool bMustBeInFront) // FUNCTION: SHH 0x105c2af0
+{
+	if (!usePressed || m_owner->Health_Get() <= 0.0f)
+		return false;
 
+	if (m_owner->id == -1)
+		return false;
 
+	m_scriptData->m_pTargetFinder->FindProspects(1, GTARGETTYPE_PICKUP | GTARGETTYPE_TRIGGERACTIVATE);
 
+	TSortProspectsDefault sorter(m_owner);
+	m_scriptData->m_pTargetFinder->SortProspects(1, sorter);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c2af0 ?ProcessUse@TScriptCharacter@scripting@@QAE_N_NAAH1AAM0M0@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!m_scriptData->m_pTargetFinder->NumProspects(1))
+		return false;
+
+	do
+	{
+		ITriggerActivate* pTrig = Interact_GetTriggerActivate();
+		if (pTrig)
+		{
+			if (!bJustCheckIfAvailable)
+			{
+				TCharacterInventory* pInv = m_owner->Inventory();
+				pInv->InitiateInteract(pTrig->GetSequence(m_owner), pTrig, NULL, pTrig);
+			}
+			return true;
+		}
+
+		IPickup* pPickup = Interact_GetPickup();
+		if (pPickup)
+		{
+			TVector diff = pPickup->Mtx_GetPosition() - m_owner->Mtx_GetPosition();
+			if (diff.LengthHorizSquared() > rAllowedHorizontalDist * rAllowedHorizontalDist)
+				continue;
+
+			verticalDist = pPickup->Mtx_GetWorld().rl.y - m_owner->Mtx_GetWorld().rl.y;
+			if (verticalDist > 36.0f)
+				bMustBeInFront = true;
+
+			if (bMustBeInFront)
+			{
+				float halfDist = rAllowedHorizontalDist * 0.5f;
+				if (diff.LengthHorizSquared() > halfDist * halfDist)
+				{
+					TVector dir = pPickup->Mtx_GetPosition() - m_owner->Mtx_GetPosition();
+					dir.y = 0.0f;
+					dir.Normalize();
+					if ((dir ^ m_owner->Mtx_GetWorld().rz) < 0.5f)
+						continue;
+				}
+			}
+
+			pickupID = pPickup->GetID();
+			pickupEntityID = pPickup->GetPickupID();
+
+			if (!bJustCheckIfAvailable)
+			{
+				TSequence* pSeq = Interact_GetSequence();
+				if (pSeq)
+				{
+					TCharacterInventory* pInv = m_owner->Inventory();
+					pInv->InitiateInteract(pSeq, pPickup, pPickup, NULL);
+				}
+			}
+			return true;
+		}
+	} while (Interact_FindNextNearby());
+
+	return false;
+}
 
 
 
@@ -1011,79 +1011,79 @@ bool scripting::TScriptCharacter::Condition(int type) // FUNCTION: SHH 0x105c3b9
 
 }
 
-// STUB: SHH 0x105c3bf0 ?Fire@TScriptCharacter@scripting@@QAE_NH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105c3ea0 ?Fire@TScriptCharacter@scripting@@QAE_NHHH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool scripting::TScriptCharacter::Fire(int style) // STUB: SHH 0x105c3bf0
+{
+	if (ScriptFunc_GetStreamMode())
+		return false;
+
+	IPickup* pHeldItem = m_owner->Inventory()->HeldItem();
+	if (!pHeldItem)
+		return false;
+
+	IObject* pObj = TGO::GetObject(m_scriptData->m_pTargetFinder->GetTarget(), false);
+	ICharacter* pChar = rtti_cast<ICharacter>(pObj);
+	TVector objPos;
+	if (pChar)
+	{
+		short bone = pChar->m_idTargetingBone;
+		TMatrix4 M;
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pChar->m_pMesh->GetSkelInst(), bone, M);
+		objPos = M.rl;
+	}
+	else if (pObj)
+	{
+		objPos = pObj->Mtx_GetWorld().rl;
+	}
+	else
+	{
+		TMatrix4 M;
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_owner->m_pMesh->GetSkelInst(), 0, M);
+		objPos = M.rl;
+		objPos += (*m_owner->Mtx_GetWorld().Get_Matrix3()) * TVector(0.0f, 0.0f, 1000.0f);
+	}
+
+	pHeldItem->FireEvent(style, objPos);
+	return true;
+}
+
+
+
+
+
+bool scripting::TScriptCharacter::Fire(int group, int mode, int style) // STUB: SHH 0x105c3ea0
+{
+	if (ScriptFunc_GetStreamMode())
+		return false;
+
+	IPickup* pHeldItem = m_owner->Inventory()->HeldItem();
+	if (!pHeldItem)
+		return false;
+
+	IObject* pObj = TGO::GetObject(m_scriptData->m_pTargetFinder->GetTarget(), false);
+	ICharacter* pChar = rtti_cast<ICharacter>(pObj);
+	TVector objPos;
+	if (pChar)
+	{
+		short bone = pChar->m_idTargetingBone;
+		TMatrix4 M;
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pChar->m_pMesh->GetSkelInst(), bone, M);
+		objPos = M.rl;
+	}
+	else if (pObj)
+	{
+		objPos = pObj->Mtx_GetWorld().rl;
+	}
+	else
+	{
+		TMatrix4 M;
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_owner->m_pMesh->GetSkelInst(), 0, M);
+		objPos = M.rl;
+		objPos += (*m_owner->Mtx_GetWorld().Get_Matrix3()) * TVector(0.0f, 0.0f, 1000.0f);
+	}
+
+	pHeldItem->FireEvent(group, mode, style, objPos);
+	return true;
+}
 
 
 

@@ -123,7 +123,7 @@ struct TCharState
 	void ClearCurrentTransList();
 	void AcceptTrans(int index);
 	void ExecuteTrans(TAITrans& trans);
-	void EnableBuddyTransFlag(bool enable);
+	void EnableBuddyTransFlag(bool enable) { m_bBuddyMode = enable; }
 	bool GetBuddyTransFlag();
 	void SearchTransOptions();
 	unsigned int GetCurrentStateId() const;

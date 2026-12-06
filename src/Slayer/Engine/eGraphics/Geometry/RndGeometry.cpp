@@ -2,14 +2,14 @@
 #include "../system/RndResourceManager.h"
 #include "../system/RndCameraState.hpp"
 #include "../../../Standard/StdMem_Track.h"
-
-
-
-
-
-
-
-
+#include "RndMesh.h"
+#include "RndVtxFormat.h"
+#include "StdTrivialMemoryPool.h"
+#include "../../../Standard/StdArchive.h"
+#include <d3d9.h>
+enum TRndPrimitiveTypeCrossPlatform { RND_PTCP_TRIANGLELIST = 0, RND_PTCP_TRIANGLESTRIP = 1 };
+struct TRndBlendVector { unsigned int m_vtxIDToAffect; unsigned int m_normalAndAODiff; unsigned int m_binormalDiff; unsigned int m_tangentDiff; TVector m_posDiff; };
+struct TRndBlendShape { unsigned int m_modelBlendShapeID; unsigned int m_numVectors; TRndBlendVector* m_pVectors; };
 
 
 
@@ -87,44 +87,44 @@ TRndVtxStream::~TRndVtxStream() // FUNCTION: SHH 0x11041170
 
 
 
-void TRndGeometry::PreDeleteVtxStreamCleanup() // STUB: SHH 0x11041330 // The PC stream ownership and buffer pool calls are incomplete.
+void TRndGeometry::PreDeleteVtxStreamCleanup() // FUNCTION: SHH 0x11041330
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if ((m_stateFlags & 0x200) || (m_flags & 1))
+	{
+		if (m_pVtxStreams)
+		{
+			for (unsigned int i = 0; i < m_numVtxStreams; ++i)
+			{
+				if (m_flags & 1)
+				{
+					m_pVtxStreams[i].m_pVertexBuffer = 0;
+					m_pVtxStreams[i].m_pOriginalVtxData = 0;
+					m_pVtxStreams[i].m_pOriginalVertexBuffer = 0;
+				}
+				else if (m_pVtxStreams[i].m_pOriginalVertexBuffer)
+				{
+					m_pVtxStreams[i].m_pVertexBuffer = 0;
+				}
+			}
+		}
+	}
+	if (!(m_flags & 1) && m_pVtxFormat)
+	{
+		TRndVtxFormat::Destroy(m_pVtxFormat);
+		m_pVtxFormat = 0;
+	}
 }
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -182,61 +182,72 @@ void TRndGeometry::PreDeleteVtxStreamCleanup() // STUB: SHH 0x11041330 // The PC
 
 
 
-void TRndGeometry::LoadBlendShapeData(TArchive& archive) // STUB: SHH 0x11041600 // The PC blend-shape archive fields and pooled arrays are incomplete.
+void TRndGeometry::LoadBlendShapeData(TArchive& archive) // FUNCTION: SHH 0x11041600
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	archive << m_blendShapeData.m_numBlendShapes;
+	if (m_blendShapeData.m_numBlendShapes)
+	{
+		m_stateFlags += 0x600;
+		if (m_pParent)
+		{
+			TRndRenderable* pParent = const_cast<TRndStaticRenderable*>(m_pParent);
+			pParent->m_stateFlags += 0x600;
+			if (m_pParent->m_pParent)
+			{
+				pParent = const_cast<TRndStaticRenderable*>(pParent->m_pParent);
+				pParent->m_stateFlags += 0x600;
+			}
+		}
+		m_blendShapeData.m_pBlendShapes = array_pool_new<TRndBlendShape>(m_blendShapeData.m_numBlendShapes);
+		for (unsigned int i = 0; i < m_blendShapeData.m_numBlendShapes; ++i)
+		{
+			archive << m_blendShapeData.m_pBlendShapes[i].m_modelBlendShapeID;
+			unsigned int numMoprhVectors;
+			archive << numMoprhVectors;
+			m_blendShapeData.m_pBlendShapes[i].m_numVectors = numMoprhVectors;
+			m_blendShapeData.m_pBlendShapes[i].m_pVectors = array_pool_new<TRndBlendVector>(numMoprhVectors);
+			for (unsigned int j = 0; j < numMoprhVectors; ++j)
+			{
+				archive << m_blendShapeData.m_pBlendShapes[i].m_pVectors[j].m_vtxIDToAffect;
+				archive << m_blendShapeData.m_pBlendShapes[i].m_pVectors[j].m_posDiff.x;
+				archive << m_blendShapeData.m_pBlendShapes[i].m_pVectors[j].m_posDiff.y;
+				archive << m_blendShapeData.m_pBlendShapes[i].m_pVectors[j].m_posDiff.z;
+				archive << m_blendShapeData.m_pBlendShapes[i].m_pVectors[j].m_normalAndAODiff;
+				archive << m_blendShapeData.m_pBlendShapes[i].m_pVectors[j].m_binormalDiff;
+				archive << m_blendShapeData.m_pBlendShapes[i].m_pVectors[j].m_tangentDiff;
+			}
+		}
+	}
 }
 
 
 
 
-void TRndGeometry::MemoryImagePostLoad() // STUB: SHH 0x110418a0 // The PC stream and blend-shape memory-image fixups are incomplete.
+
+
+
+
+
+
+
+
+
+
+
+
+void TRndGeometry::MemoryImagePostLoad() // FUNCTION: SHH 0x110418a0
 {
+	m_pVtxFormat = m_pVtxFormat->MemoryImagePostLoad();
+	TRndPrimitiveTypeCrossPlatform ptcp = static_cast<TRndPrimitiveTypeCrossPlatform>(m_primitiveType);
+	switch (ptcp)
+	{
+	case RND_PTCP_TRIANGLELIST:
+		m_primitiveType = D3DPT_TRIANGLELIST;
+		break;
+	case RND_PTCP_TRIANGLESTRIP:
+		m_primitiveType = D3DPT_TRIANGLESTRIP;
+		break;
+	default:
 
 
 
@@ -244,37 +255,26 @@ void TRndGeometry::MemoryImagePostLoad() // STUB: SHH 0x110418a0 // The PC strea
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(NULL, TString("Unsupported primitive type!"));
+		break;
+	}
+	if (m_blendShapeData.m_numBlendShapes)
+	{
+		m_blendShapeData.m_positionOffset = m_pVtxFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_POSITION, 0, 0);
+		m_blendShapeData.m_normalAndAOOffset = m_pVtxFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_NORMAL, 0, 0);
+		m_blendShapeData.m_binormalOffset = m_pVtxFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_BINORMAL, 0, 0);
+		m_blendShapeData.m_tangentOffset = m_pVtxFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_TANGENT, 0, 0);
+	}
+	TRndRenderable* pParentRenderable = const_cast<TRndStaticRenderable*>(m_pParent);
+	TRndMeshStatic* pParentMesh = static_cast<TRndMeshStatic*>(pParentRenderable);
+	if (pParentRenderable && pParentRenderable->m_type == RND_RENDERABLE_MESH && pParentMesh->GetFlags(0x1000))
+	{
+		SetLightmappedSortFlag();
+	}
 }
+
+
+
 
 
 
@@ -858,50 +858,50 @@ void TRndGeometry::LoadHackForVertexBufferSkinning() // FUNCTION: SHH 0x11042fc0
 
 
 
-bool TRndGeometry::BlendShapesActive() // STUB: SHH 0x11042fd0 // The PC blend-shape state uses a different object layout.
+bool TRndGeometry::BlendShapesActive() // FUNCTION: SHH 0x11042fd0
 {
+	if (m_blendShapeData.m_numBlendShapes)
+	{
+		float lodBlendAmount = 0.0f;
+		unsigned int streamSize = m_pVtxStreams[0].m_originalVtxDataLength;
+		if (m_pTransformParent->m_pTransformParent->IsDisabledBlendShapeFade())
+		{
+			lodBlendAmount = 1.0f;
+		}
+		else
+		{
+			lodBlendAmount = m_pParent->m_lodBlendAmount;
+		}
+		bool nonZeroWeights = false;
+		float* modelWeights = m_pTransformParent->m_pTransformParent->m_pBlendShapeData->GetBlendShapeWeights();
+		if (lodBlendAmount > 0.0001f)
+		{
+			for (unsigned int i = 0; i < m_blendShapeData.m_numBlendShapes; ++i)
+			{
+				if (modelWeights[m_blendShapeData.m_pBlendShapes[i].m_modelBlendShapeID] > 0.0001f)
+				{
+					nonZeroWeights = true;
+					break;
+				}
+			}
+		}
+		bool oldNonZeroWeights = (m_flags & 2) != 0 ? true : false;
+		if (nonZeroWeights)
+		{
+			m_flags |= 2;
+		}
+		else
+		{
+			m_flags &= ~2;
+		}
+		nonZeroWeights |= oldNonZeroWeights;
+		if (nonZeroWeights)
+		{
+			return true;
+		}
+	}
 	return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1091,7 +1091,7 @@ void TRndGeometryRef::Render() // FUNCTION: SHH 0x11043df0
 // STUB: SHH 0x11044a80 ??_GTRndGeometry@@UAEPAXI@Z // Emission depends on the PC geometry destructor and vtable.
 // STUB: SHH 0x11044ac0 ??_ETRndVtxStream@@QAEPAXI@Z // The vector deleting destructor needs the original vertex-stream array caller.
 // FUNCTION: SHH 0x11044b50 ??_GTRndGeometryRef@@UAEPAXI@Z
-// STUB: SHH 0x11044ba0 ??$array_pool_new@UTRndBlendShape@@@@YAPAUTRndBlendShape@@I@Z // Blend-shape allocation needs the canonical array_pool_new body.
-// STUB: SHH 0x11044c00 ??$array_pool_new@UTRndBlendVector@@@@YAPAUTRndBlendVector@@I@Z // Blend-vector allocation needs the canonical array_pool_new body.
+// FUNCTION: SHH 0x11044ba0 ??$array_pool_new@UTRndBlendShape@@@@YAPAUTRndBlendShape@@I@Z
+// FUNCTION: SHH 0x11044c00 ??$array_pool_new@UTRndBlendVector@@@@YAPAUTRndBlendVector@@I@Z
 // STUB: SHH 0x11044cc0 ??$array_pool_new@UTTRndMiniBBox@@@@YAPAUTTRndMiniBBox@@I@Z // Bounding-box allocation needs the canonical array_pool_new body.
 // STUB: SHH 0x11044d80 ??$array_pool_new@UTRndVtxStream@@@@YAPAUTRndVtxStream@@I@Z // Vertex-stream allocation needs the canonical array_pool_new body.

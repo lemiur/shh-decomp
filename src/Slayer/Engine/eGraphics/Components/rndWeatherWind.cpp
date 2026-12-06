@@ -103,7 +103,7 @@ TRndWthrWind::TRndWthrWind() // FUNCTION: SHH 0x1118abc0
 }
 
 
-void TRndWthrWind::Tick(const float elapseTime) // STUB: SHH 0x1118aea0 // The variable-wind and chop expressions still allocate different inline temporaries.
+void TRndWthrWind::Tick(const float elapseTime) // FUNCTION: SHH 0x1118aea0
 {
 	TVector2 vChopNoise(0.0f, 0.0f);
 	float chopFactor = 0.0f;

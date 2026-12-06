@@ -539,7 +539,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	void SetAnimTranslationOnlyScalingFactor(float factor);
 	void Stun_Change(float amount);
 	void UpdateBlendRatio(int slot, float weight);
-	TScriptState* GetState(int index) const { return m_states.At(index); } int FindState(int score) const { for (int i = 0; i < m_states.Length(); i++) { if (m_states[i]->GetScore() == score) return i; } return -1; }
+	int GetNumStates() const { return m_states.Length(); } TScriptState* GetState(int index) const { return m_states.At(index); } int FindState(int score) const { for (int i = 0; i < m_states.Length(); i++) { if (m_states[i]->GetScore() == score) return i; } return -1; }
 	TScriptState* GetCurrentState() const { return m_currentState == -1 ? 0 : m_states[m_currentState]; }
 	void FacialAnimation_Setup(const char* EyeBalls, const char* EyeBrows, const char* Eyes, const char* Mouth, const char* Head);
 	void FacialAnimation_SetupHeadTracking(const char* SightJoint, const char* HeadJoint, const char* LeftShoulder, const char* RightShoulder);
@@ -904,6 +904,7 @@ public:	bool AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist);
 	bool Target_CurSequence_IsSeqIndex(short seqIndex, int optionalID);
 	bool MoveSafe(float x, float z, bool bCheckGround);
 	void TransByName(const char* name, int tween, int skip, float tweenAnimSpeed, bool allowTransToSelf);
+	bool IMS_ReadyToUse(int& idIMS, bool& bAutoStarting, bool& bAlign, float& HorizontalDistToIMS, float& AngleToIMS, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailedSeq, float FullSpeedDist, float FullSpeedAngle);
 	bool IMS_AttemptNav(int idIMS, bool& bAutoStarting, bool& bAlign, float& HorizontalDistToIMS, float& AngleToIMS, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailSequence, float FullSpeedDist, float FullSpeedAngle);
 	float IntendedFacingDirAngle();
 	float WorldFacingAngle();
@@ -982,7 +983,7 @@ public:
 	scripting::TScrSequenceInstanceData* GetSequenceData(short index) const { return &m_seqData[index]; } // scriptcharacter.h:288
 	TIDString Weapon_GetName(int idx);
 	TIDString Weapon_TargetGetName(int target, int idx);
-	void InitSequencePoseBlendViewMappers(); void RemapSequence(short seqIndex, const char* names); short GetOverriddenSeqIndex(scripting::TSequence* seqPtr) const; TResource<HavokAnimationAPI::THavokAnimData> FindAnimationByName(const char* name) const; void HandleWound(EAICharClass attackerCharacterClass, TIDString weaponName, unsigned int hitLocation, TIDString damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int powerLevel); TAIEvents& AI_GetEvents();
+	void InitSequencePoseBlendViewMappers(); void RemapSequence(short seqIndex, const char* names); short GetOverriddenSeqIndex(scripting::TSequence* seqPtr) const; TResource<HavokAnimationAPI::THavokAnimData> FindAnimationByName(const char* name) const; void HandleWound(EAICharClass attackerCharacterClass, TIDString weaponName, unsigned int hitLocation, TIDString damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int powerLevel); TAIEvents& AI_GetEvents(); bool Inventory_GrabPickup(int intendedPickupID, bool PlayDialog, bool UseSecondary); scripting::TSequence* Interact_GetSequence(); bool AI_GetCoverInfo(TAICoverWallInfo& coverInfo); float DistToWall(float rTraceAngle, float rTraceHeight, float rTraceDist, bool bTraceDebug, int* pOptionalID); bool CheckForLedgeFace(float rTraceAngle, float rTraceHeight, float rTraceDist, bool bTraceDebug);
 protected:
 	int DefineStickyCapsule(const char* name, float radius, float offset_x, float offset_y, float offset_z, float minTimeToLock, float maxTimeToLock, float minLockDist, float maxLockDist, bool precisionOnly); void DefineStickyHierarchy(const char* name, unsigned int direction, int targetIndex);
 };

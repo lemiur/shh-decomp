@@ -9,8 +9,8 @@ struct TAIWorldState;
 struct TAIActionLookAtDisturbance : public TAIActionBase
 {
 	typedef TAIActionBase Parent;
-	TAIActionLookAtDisturbance(); // aiactionlookatdisturbance.h:31
-	virtual ~TAIActionLookAtDisturbance(); // override, aiactionlookatdisturbance.h:32
+	TAIActionLookAtDisturbance() {} // aiactionlookatdisturbance.h:31
+	virtual ~TAIActionLookAtDisturbance() {} // override, aiactionlookatdisturbance.h:32
 	virtual void InitAction(TAIDB_ActionRecord* pActionRecord); // override, aiactionlookatdisturbance.cpp:24
 	virtual void ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal); // override, aiactionlookatdisturbance.cpp:105
 	virtual bool ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning); // override, aiactionlookatdisturbance.cpp:42

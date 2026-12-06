@@ -24,7 +24,7 @@ struct TAIStateGoto : public TAIStateBase
 	void SetEnforceFacing(bool bEnforceFacing);
 	void SetDistanceThreshold(float fThreshold);
 	void SetAllowAttacking(bool bAllow);
-	bool AllowAttacking() { return m_bStateAllowAttacking; }
+	bool AllowAttacking() { return m_bActionAllowAttacking && m_bStateAllowAttacking; }
 	void SetDynamicRepathThreshold(float fThreshold);
 	virtual void NotifyActionComplete();
 	const TVector& GetDestPos() const { return m_vDestPos; }

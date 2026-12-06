@@ -66,6 +66,7 @@ struct IInvestigationPuzzleController;
 struct TGMMesh;
 
 struct IInvestigation : public ITriggerBound /* +0x0 */ {
+	friend struct IInvestigationFocusState_Place;
 	INSTANCE_DECLARE(IInvestigation, ITriggerBound, true)
 	IInvestigation(); // shv_iinvestigation.cpp:116
 	virtual ~IInvestigation(); // override, shv_iinvestigation.cpp:131

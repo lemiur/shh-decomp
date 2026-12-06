@@ -19,7 +19,16 @@ struct IMSChoice
 	bool bHasReq;
 	bool bHasFailSequence;
 
-	IMSChoice();
+	IMSChoice()
+		: pIMS(0)
+		, bAutoStarting(false)
+		, bAlign(false)
+		, HorizontalDist(0.0f)
+		, Angle(0.0f)
+		, otherBoundIndex(-1)
+		, bHasReq(true)
+		, bHasFailSequence(false)
+	{}
 };
 }
 

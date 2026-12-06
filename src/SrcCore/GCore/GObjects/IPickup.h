@@ -196,8 +196,8 @@ struct IPickup : public IMesh /* +0x0 */ {
 	virtual int Break(); // vtbl slot 279, ipickup.cpp:629
 	void SetPickupID(const int PickupId) { m_pickupID = PickupId; } // ipickup.h:273
 	const int& GetPickupID() const { return m_pickupID; } // ipickup.h:274
-	const TString& GetPickupName() const;
-	TString& GetPickupName(); // ipickup.h:277
+	const TString& GetPickupName() const { return m_PickupName; }
+	TString& GetPickupName() { return m_PickupName; } // ipickup.h:277
 	virtual void SetSwitchHand(bool bState) { m_bSwitchHand = bState; } // vtbl slot 280, ipickup.h:279 // FUNCTION: SHH 0x10437890
 	virtual void AmmoRequestCollisionFX(const TVector& collPoint, const TVector& collNorm, float offset) {} // vtbl slot 281, ipickup.h:280 // FUNCTION: SHH 0x104378b0
 	virtual void WeaponAnimSet(TString, bool, float, short, float) {} // vtbl slot 282, ipickup.h:281 // FUNCTION: SHH 0x104378c0

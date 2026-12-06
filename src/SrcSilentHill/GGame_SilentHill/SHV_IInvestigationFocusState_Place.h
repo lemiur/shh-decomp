@@ -27,7 +27,7 @@ struct IInvestigationFocusState_Place : public IInvestigationFocusState
 	bool IsItemPlaced();
 	bool ExpectedItem(IInstancePtr<IWeapon>);
 	bool AcceptableItem(IInstancePtr<IWeapon>);
-	TArray<IInstancePtr<IObject> >& GetTakeTriggers();
+	TArray<IInstancePtr<IObject> >& GetTakeTriggers() { return m_dTakeTriggers; }
 	TString m_takeSound;
 private:
 	TString m_tsExpectedObject;

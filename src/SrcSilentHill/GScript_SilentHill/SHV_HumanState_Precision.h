@@ -71,9 +71,67 @@ struct TScriptState_precision : public scripting::TScriptStateImpl<T>
 		c.Blend(sq_idx_Pistol_Aim_OmniNav, 0, 10, false);
 	}
 
-	virtual bool ScoreControl();
+	virtual bool ScoreControl()
+	{
+		T& c = *this->m_character;
+		{
+			if (c.bIdleOnly)
+				return false;
 
-	virtual void ExecuteNavigation(float elapsed);
+			const bool bPrecisionLockInfoBound = c.IsInInfoBound(17, 0, 0, 0);
+			const bool bSwarmObscures = (c.Swarm_IsBugOnAttachment(0) || c.Swarm_IsBugOnAttachment(1) || c.Swarm_IsBugOnAttachment(2)) ? true : false;
+			const bool bHeldWeaponValid = (c.IV.ReEquip_InPrecision || (c.IV.IsEquipped && c.Item_IsRangedInHand())) ? true : false;
+			const bool bDisallowForDodge = (c.gbCommand_WasOn(6, 15, 0, 2) && c.giCommand_On(10, 0) <= 0 && !c.Hud_IsPlayerInTextMessage()) ? true : false;
+			const bool bCanPrecision = ((c.giCommand_On(7, 0) > 0 && bHeldWeaponValid && !bSwarmObscures && !c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0) && c.tCoughTimer.time == 0.0 && !bDisallowForDodge) || bPrecisionLockInfoBound) ? true : false;
+			const bool bInPrecision = (this == c.GetCurrentState());
+			const bool bIsBusy = c.IV.IsBusy();
+			const bool bBusyInState = (bInPrecision && bIsBusy) ? true : false;
+			const bool bBusyNotInState = (!bInPrecision && bIsBusy) ? true : false;
+			const bool bAttachingToIMS = c.bIMS_AttemptingToAttach;
+			const bool bPlayerCanPrecision = (!bBusyNotInState && (bBusyInState || bCanPrecision) && !bAttachingToIMS) ? true : false;
+			const bool bAICanPrecision = ((bPlayerCanPrecision && c.stalkTarget != 0 && !c.stalkTargetIsFar) || bBusyInState) ? true : false;
+			const bool bAllowEnterState = (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) ? bPlayerCanPrecision : bAICanPrecision;
+			return bAllowEnterState;
+		}
+	}
+
+	virtual void ExecuteNavigation(float elapsed)
+	{
+		T& c = *this->m_character;
+		{
+			const bool bBumpAllowNav = c.bBump_DetectionAllowed ? c.bBump_AllowNav : 1;
+			const bool bStickInIdle = (c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min || !bBumpAllowNav) ? true : false;
+			short sTargetSequence = c.sOmni_Precision;
+			int iStartTick = 0;
+			int iBlendTicks = 10;
+			const bool bDisableTurnForShotgun = (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && c.Item_IsWeaponInHand(9, -1)) ? true : false;
+			const bool bSelectedTurn = (!bDisableTurnForShotgun && c.Idle_SelectTurnSequence(sTargetSequence)) ? true : false;
+			if (bSelectedTurn)
+			{
+				iStartTick = 0;
+			}
+			else
+			{
+				c.rCurNavX = bStickInIdle ? c.Nav_UpdateDecel(c.rLastNavX) : c.Nav_UpdateAccel(c.replicatedControls.ctrlX, c.rLastNavX);
+				c.rCurNavZ = bStickInIdle ? c.Nav_UpdateDecel(c.rLastNavZ) : c.Nav_UpdateAccel(c.replicatedControls.ctrlZ, c.rLastNavZ);
+				c.Setup4AnimAndCenterBlend(c.rCurNavX, c.rCurNavZ, c.rLastNavX, c.rLastNavZ, 0.7f, elapsed, 8.0f);
+				c.UpdateBlendRatio(0, 1.0f);
+			}
+			c.Nav_UpdateStickControl();
+			bool bUpdateAimLayer = false;
+			if (c.bNeedStateEquipTrans)
+			{
+				c.bNeedStateEquipTrans = false;
+				bUpdateAimLayer = true;
+				iStartTick = 0;
+				iBlendTicks = 10;
+			}
+			if (!c.IsCurSequence(sTargetSequence))
+				c.Blend(sTargetSequence, iStartTick, iBlendTicks, false);
+			if (!c.IsLayeredSequencePlaying(1, true, -1) || bUpdateAimLayer)
+				c.BlendLayer(sq_idx_Pistol_AimBlend, 1, 0, 10, 10, false);
+		}
+	}
 
 	virtual void ExecuteMoves(float elapsed)
 	{

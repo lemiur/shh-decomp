@@ -925,9 +925,9 @@ unsigned int StdOSFile::TimeAndDate(const char* pFilename) // FUNCTION: SHH 0x10
 
 }
 
-__int64 StdOSFile::TimeAndDate(const char* pFilename, FileData* pFileData) // STUB: SHH 0x10cbeb00 // The timestamp and search handle occupy different stack slots, and the assertion needs the retail path spelling.
+__int64 StdOSFile::TimeAndDate(const char* pFilename, FileData* pFileData) // FUNCTION: SHH 0x10cbeb00
 {
-	__int64 timestamp;
+	__int64 fileTime;
 	HANDLE hFindFile;
 	WIN32_FIND_DATAA findData;
 	hFindFile = FindFirstFileA(pFilename, &findData);
@@ -1026,8 +1026,8 @@ __int64 StdOSFile::TimeAndDate(const char* pFilename, FileData* pFileData) // ST
 		StrNCpy(pFileData->name, findData.cFileName, sizeof(pFileData->name));
 		findData.ftLastWriteTime = LocalFileTime;
 	}
-	timestamp = (static_cast<__int64>(findData.ftLastWriteTime.dwHighDateTime) << 32) + findData.ftLastWriteTime.dwLowDateTime;
-	return timestamp;
+	fileTime = (static_cast<__int64>(findData.ftLastWriteTime.dwHighDateTime) << 32) + findData.ftLastWriteTime.dwLowDateTime;
+	return fileTime;
 
 
 

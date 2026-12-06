@@ -237,6 +237,255 @@ protected:
 	TResource<TRndTexture> handle;
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T> inline void T_TriSortList<T>::Add(T* value) // FUNCTION: SHH 0x1024a590
+{
+	Managed_Register();
+	switch (value->spawnCategory)
+	{
+	case 1:
+		dObject.InsertAtIndex(0, value);
+		nStatic++;
+		break;
+	case 2:
+		dObject.InsertAtIndex(nStatic++, value);
+		break;
+	case 3:
+		dObject.Add(value);
+		break;
+	default: ASSERT(0); break;
+	}
+}
+
+
+template <class T> inline void T_TriSortList<T>::RemoveItem(T* value) // FUNCTION: SHH 0x1024a690
+{
+	int i;
+	switch (value->spawnCategory)
+	{
+	case 1:
+	case 2:
+		for (i = 0; i < nStatic; i++)
+		{
+			if (dObject[i] == value)
+			{
+				nStatic--;
+				dObject.Remove(i);
+				return;
+			}
+		}
+		break;
+	case 3:
+		for (i = nStatic; i < dObject.Length(); i++)
+		{
+			if (dObject[i] == value)
+			{
+				dObject.Remove(i);
+				return;
+			}
+		}
+		break;
+	default: ASSERT(0); break;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T> inline bool T_TriSortList<T>::Contains(T* value) // FUNCTION: SHH 0x1024a800
+{
+	int i;
+	switch (value->spawnCategory)
+	{
+	case 1:
+		for (i = 0; i < nStatic; i++)
+		{
+			if (dObject[i] == value) return true;
+			if (dObject[i]->spawnCategory != 1) return false;
+		}
+		return false;
+	case 2:
+		for (i = nStatic - 1; i >= 0; i--)
+		{
+			if (dObject[i] == value) return true;
+		}
+		return false;
+	case 3:
+		for (i = nStatic; i < dObject.Length(); i++)
+		{
+			if (dObject[i] == value) return true;
+		}
+		return false;
+	case 0:
+		return false;
+	default:
+
+
+
+
+		ASSERT(0);
+		return false;
+	}
+}
+
+template <class T> inline void T_TriSortList<T>::RemoveAll(TArray<T*>* pArray) // FUNCTION: SHH 0x1024a9e0
+{
+	if (pArray)
+	{
+		for (int i = 0; i < dObject.Length(); i++)
+			pArray->Add(dObject[i]);
+	}
+	dObject.Clear();
+	nStatic = 0;
+}
+
+
 template <class T>
 void T_TriSortList<T>::OnHeapSwitch() // FUNCTION: SHH 0x1024aa60
 {

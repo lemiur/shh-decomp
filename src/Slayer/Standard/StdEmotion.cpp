@@ -1,45 +1,42 @@
 #include "StdEmotion.h"
 #include "StdSimple.h"
 #include "StdAssert.h"
-void TEmotionSystem::Init() // STUB: SHH 0x10cb86f0 // Open. The sequence and mood registration and remapping loops still need reconstruction.
+#include "StdRandom.h"
+void TEmotionSystem::Init() // FUNCTION: SHH 0x10cb86f0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < m_aFacialSequences.Length(); i++)
+	{
+		m_SequenceNameToIndex.Add(m_aFacialSequences[i].m_strName, i);
+		m_aFacialSequences[i].Init();
+	}
+	for (int i = 0; i < m_aFacialMoods.Length(); i++)
+	{
+		m_MoodNameToIndex.Add(m_aFacialMoods[i].m_strMoodName, i);
+		for (int j = 0; j < m_aFacialMoods[i].m_aExpressions.Length(); j++)
+		{
+			unsigned short index = 0;
+			if (m_SequenceNameToIndex.Get(m_aFacialMoods[i].m_aExpressions[j].m_strSequenceName, index))
+			{
+				m_aFacialMoods[i].m_aExpressions[j].m_pSequence = &m_aFacialSequences[index];
+			}
+			else
+			{
+				m_aFacialMoods[i].m_aExpressions[j].m_pSequence = 0;
+			}
+		}
+		for (int j = 0; j < 4; j++)
+		{
+			m_aFacialMoods[i].m_aDirections[j].m_pSequence = 0;
+		}
+	}
+	m_bInitialized = true;
 }
 
-void TEmotionSystem::ReMapExpression(unsigned short iMood, unsigned short iExpression) // STUB: SHH 0x10cb8960 // Open. The retail expression lookup uses additional stack slots.
+void TEmotionSystem::ReMapExpression(unsigned short iMood, unsigned short iExpression) // STUB: SHH 0x10cb8960 // Open. Retail frame is 0x54 vs ours 0x58.
 {
-	unsigned short i = 0;
-	if (m_SequenceNameToIndex.Get(m_aFacialMoods[iMood].m_aExpressions[iExpression].m_strSequenceName, i))
-		m_aFacialMoods[iMood].m_aExpressions[iExpression].m_pSequence = &m_aFacialSequences[i];
+	unsigned short index = 0;
+	if (m_SequenceNameToIndex.Get(m_aFacialMoods[iMood].m_aExpressions[iExpression].m_strSequenceName, index))
+		m_aFacialMoods[iMood].m_aExpressions[iExpression].m_pSequence = &m_aFacialSequences[index];
 	else
 		m_aFacialMoods[iMood].m_aExpressions[iExpression].m_pSequence = 0;
 }
@@ -76,46 +73,167 @@ void TEmotionSystem_FacialMood::Init() // FUNCTION: SHH 0x10cb8aa0
 
 
 
-void TEmotionSystem_FacialMood::PlaySequence(TEmotionSystem_FacialSequence* pSequence, unsigned short iSpeed) // STUB: SHH 0x10cb8b20 // Open. The pose-channel activation and sequence speed updates still need reconstruction.
+void TEmotionSystem_FacialMood::PlaySequence(TEmotionSystem_FacialSequence* pSequence, unsigned short iSpeed) // FUNCTION: SHH 0x10cb8b20
 {
+	unsigned char iDirection;
+	if (pSequence)
+	{
+		TEmotionSystem_Expression* pExpression = 0;
+		iDirection = 0;
+		for (int i = 0; i < 4; i++)
+		{
+			if (!m_aDirections[i].m_bIsPlaying)
+			{
+				pExpression = &m_aDirections[i];
+				iDirection = i + 1;
+				break;
+			}
+		}
+		if (!pExpression) return;
+		pExpression->m_pSequence = pSequence;
+		pExpression->m_iSpeed = iSpeed;
+		pExpression->Play();
+		for (int i = 0; i < 5; i++)
+		{
+			if (pExpression->m_pSequence->m_iChannels & (1 << i))
+			{
+				m_iNewDirections |= (1 << i);
+				m_iChannelStatus |= (1 << i);
+				m_iCurrentExpressionIndex[i] = -iDirection;
+			}
+		}
+		pExpression->Tick(0.001f);
+	}
+}
 
+void TEmotionSystem_FacialMood::Tick(float elapsed) // FUNCTION: SHH 0x10cb8c50
+{
+	if (elapsed == 0.0) return;
+	m_iNewPoses = m_iNewDirections;
+	m_iNewDirections = 0;
+	m_iChannelStatus = 0;
+	for (int i = 0; i < 4; i++)
+	{
+		m_iNewPoses |= m_aDirections[i].Tick(elapsed);
+		if (m_aDirections[i].m_bIsPlaying)
+			m_iChannelStatus |= m_aDirections[i].m_iCurrentlyControllingChannels;
+	}
+	for (int i = 0; i < m_aExpressions.Length(); i++)
+	{
+		m_iNewPoses |= m_aExpressions[i].Tick(elapsed);
+		if (m_aExpressions[i].m_bIsPlaying)
+			m_iChannelStatus |= m_aExpressions[i].m_iCurrentlyControllingChannels;
+	}
+	for (int i = 4; i >= 0; i--)
+	{
+		if (!(m_iChannelStatus & (1 << i)))
+			SelectExpression(i);
+	}
+}
 
+unsigned char TEmotionSystem_Expression::Tick(float elapsed) // FUNCTION: SHH 0x10cb8e10
+{
+	unsigned char iNewPoses = 0;
+	if (m_bIsPlaying)
+	{
+		unsigned short iOldTime = m_iCurrentTime;
+		m_iCurrentTime += elapsed * 1000.0 * (float(m_iSpeed) / 100.0) + 1.0;
+		for (int i = 0; i < 5; i++)
+		{
+			if (m_iCurrentlyControllingChannels & (1 << i))
+			{
+				m_iPoseCounters[i] += elapsed * 1000.0 * (float(m_iSpeed) / 100.0) + 1.0;
+				if (m_iPoseCounters[i] >= m_pPoses[i]->m_iLength)
+				{
+					m_pPoses[i] = 0;
+					m_iCurrentlyControllingChannels &= ~(1 << i);
+				}
+			}
+		}
+		for (int i = 0; i < m_pSequence->m_Poses.Length(); i++)
+		{
+			if (m_pSequence->m_Poses[i].m_iStart >= iOldTime && m_pSequence->m_Poses[i].m_iStart < m_iCurrentTime)
+			{
+				iNewPoses |= (1 << m_pSequence->m_Poses[i].m_iChannel);
+				m_iPoseCounters[m_pSequence->m_Poses[i].m_iChannel] = 0;
+				m_pPoses[m_pSequence->m_Poses[i].m_iChannel] = &m_pSequence->m_Poses[i];
+				m_iCurrentlyControllingChannels |= (1 << m_pSequence->m_Poses[i].m_iChannel);
+			}
+		}
+	}
+	else if (m_iTimeSinceLastPlayed > 0)
+	{
+		if (elapsed * 1000.0 >= float(m_iTimeSinceLastPlayed))
+			m_iTimeSinceLastPlayed = 0;
+		else
+			m_iTimeSinceLastPlayed -= elapsed * 1000.0;
+	}
+	if (!m_iCurrentlyControllingChannels)
+		m_bIsPlaying = false;
+	return iNewPoses;
+}
 
+void TEmotionSystem_FacialMood::SelectExpression(unsigned char iChannel) // FUNCTION: SHH 0x10cb9120
+{
+	unsigned short iTotalChance = CalculateTotalChance(iChannel);
+	unsigned short iRand = iTotalChance * TRandom::Rand(1.0f);
+	unsigned short iSum = 0;
+	for (int i = 0; i < m_aExpressions.Length(); i++)
+	{
+		if (m_aExpressions[i].m_bCurrentlyEligible)
+		{
+			iSum += m_aExpressions[i].m_iChance;
+			if (iRand <= iSum)
+			{
+				m_aExpressions[i].Play();
+				int iChannels = (~m_iChannelStatus) & m_aExpressions[i].m_pSequence->m_iChannels;
+				for (int j = 0; j < 5; j++)
+				{
+					int iBit = 1 << j;
+					if (iChannels & iBit)
+					{
+						m_iNewPoses |= iBit;
+						m_iChannelStatus |= iBit;
+						m_iCurrentExpressionIndex[j] = i;
+					}
+				}
+				m_aExpressions[i].Tick(0.001f);
+				break;
+			}
+		}
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+unsigned short TEmotionSystem_FacialMood::CalculateTotalChance(unsigned char iChannel) // FUNCTION: SHH 0x10cb92d0
+{
+	unsigned short iTotalChance = 0;
+	for (int i = 0; i < m_aExpressions.Length(); i++)
+	{
+		m_aExpressions[i].m_bCurrentlyEligible = false;
+		if (!m_aExpressions[i].m_pSequence) continue;
+		bool bUsesChannel = (m_aExpressions[i].m_pSequence->m_iChannels & (1 << iChannel));
+		if (bUsesChannel && m_aExpressions[i].m_iTimeSinceLastPlayed == 0 && (!m_bInDialogue || (m_bInDialogue && !m_aExpressions[i].m_bDialogueDisable)))
+		{
+			if (m_aExpressions[i].m_bAllOrNone)
+			{
+				if ((m_aExpressions[i].m_pSequence->m_iChannels & ~(m_aExpressions[i].m_pSequence->m_iChannels & m_iChannelStatus)) == m_aExpressions[i].m_pSequence->m_iChannels)
+				{
+					iTotalChance += m_aExpressions[i].m_iChance;
+					m_aExpressions[i].m_bCurrentlyEligible = true;
+				}
+			}
+			else
+			{
+				iTotalChance += m_aExpressions[i].m_iChance;
+				m_aExpressions[i].m_bCurrentlyEligible = true;
+			}
+		}
+	}
+	return iTotalChance;
 }
 
 
 
-void TEmotionSystem_FacialMood::Tick(float elapsed) // STUB: SHH 0x10cb8c50 // Open. The mood channel-selection and sequence progress updates still need reconstruction.
-{
 
 
 
@@ -149,124 +267,6 @@ void TEmotionSystem_FacialMood::Tick(float elapsed) // STUB: SHH 0x10cb8c50 // O
 
 
 
-
-
-
-
-}
-
-unsigned char TEmotionSystem_Expression::Tick(float elapsed) // STUB: SHH 0x10cb8e10 // Open. The elapsed-time and per-channel pose transitions still need reconstruction.
-{
-	// The pose counter and elapsed-time progression still need reconstruction.
-	return 0;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TEmotionSystem_FacialMood::SelectExpression(unsigned char iChannel) // STUB: SHH 0x10cb9120 // Open. The expression eligibility and weighted selection loops still need reconstruction.
-{
-	// Weighted selection and the in-dialogue eligibility check still need reconstruction.
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-unsigned short TEmotionSystem_FacialMood::CalculateTotalChance(unsigned char iChannel) // STUB: SHH 0x10cb92d0 // Open. The per-channel eligibility filters and chance accumulation still need reconstruction.
-{
-	// Eligibility across simultaneously controlled channels still needs reconstruction.
-	return 0;
-}
 
 
 

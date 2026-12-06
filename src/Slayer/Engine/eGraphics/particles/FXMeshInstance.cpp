@@ -41,7 +41,7 @@ bool TFXMeshInstance::Init(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0
 }
 
 // TFXMeshInstance::SetTemplate
-bool TFXMeshInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // STUB: SHH 0x10ffcbe0 // The resource receiver and handle temporary occupy different slots.
+bool TFXMeshInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x10ffcbe0
 {
 	if (!TFXInstance::SetTemplate(pTemplate))
 		return false;
@@ -92,7 +92,7 @@ bool TFXMeshInstance::IsActive() const // FUNCTION: SHH 0x10ffcd70
 	return GetState() == FXACTIVE || m_aNextState == FXACTIVATE;
 }
 
-// STUB: SHH 0x10ffcdb0 // int TFXMeshInstance::Tick(float fTimeElapsed, const TMatrix4& ptmParent) // The model animation and visual-hint update calls need typed definitions.
+// STUB: SHH 0x10ffcdb0 // int TFXMeshInstance::Tick(float fTimeElapsed, const TMatrix4& ptmParent) // Blocked by TAxisAngle(const TVector&, float) cross-lane conflict with StdMathTransform.cpp.
 
 
 
@@ -195,7 +195,35 @@ bool TFXMeshInstance::IsActive() const // FUNCTION: SHH 0x10ffcd70
 
 
 
-// STUB: SHH 0x10ffd6b0 // int TFXMeshInstance::Render(const TMatrix4& tmCamera, const TMatrix4& tmObject, float fFade) // The renderer submission and visual-hint types are unresolved.
+int TFXMeshInstance::Render(const TMatrix4& tmCamera, const TMatrix4& tmObject, float fFade) // FUNCTION: SHH 0x10ffd6b0
+{
+	TResource<TFXMeshTemplate> pTemplate = m_pTemplate.m_pResBase;
+	if (pTemplate.IsPtrValid() && !m_bHidden)
+	{
+		if (GetState() != FXACTIVE)
+			return 1;
+		if (m_aColor.a < 0.00001f)
+			return 1;
+
+		TMatrix4 tmLocalToWorld;
+		if (!m_ptmFrozen)
+			tmLocalToWorld = m_tmObject * tmObject;
+		else
+			tmLocalToWorld = m_tmObject * m_tmActive;
+
+		TRGB color(m_aColor.r, m_aColor.g, m_aColor.b);
+		float fOpacity = m_aColor.a * fFade;
+		if (m_pModel.IsPtrValid())
+		{
+			m_pModel->VisualHint_Tint(fOpacity, color, TRGB(0.0f, 0.0f, 0.0f), false);
+			m_pModel->SetWorldTransform(tmLocalToWorld, TVector::ZERO);
+			m_pModel->VisualHint_UVMod(m_vTextureCoordsCur, 0, TResource<TRndMaterial>::Null);
+			m_pModel->SetAsStatic();
+			m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 1);
+		}
+	}
+	return 1;
+}
 
 
 
@@ -273,6 +301,6 @@ void TFXMeshInstance::FreeData() // FUNCTION: SHH 0x10ffca60
 // FUNCTION: SHH 0x10ffe1a0 ??_GTFXMeshInstance@@UAEPAXI@Z
 
 // STUB: SHH 0x10ffe1e0 ?Duplicate@TRndVisualHint_UVMod@@UAEPAUTRndVisualHint@@XZ // The UV visual-hint allocation and the caller that emits it remain unresolved.
-// STUB: SHH 0x10ffe280 ??1TRndVisualHint@@UAE@XZ // The visual-hint destructor and its emitting caller are unresolved.
+// FUNCTION: SHH 0x10ffe280 ??1TRndVisualHint@@UAE@XZ // The visual-hint destructor and its emitting caller are unresolved.
 // STUB: SHH 0x10ffe2a0 ?Init@TRndVisualHint_Tint@@QAEXMABUTRGBA@@0_N@Z // The tint conversion and its emitting caller are unresolved.
 // STUB: SHH 0x10ffe410 ?SetOpacityStateFlag@TRndRenderable@@QAEXMI@Z // The renderer state flag layout and its emitting caller are unresolved.
