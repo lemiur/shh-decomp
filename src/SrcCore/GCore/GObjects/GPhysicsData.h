@@ -218,7 +218,7 @@ private:
 
 struct TBoxProps
 {
-	TBoxProps(const TVector&);
+	TBoxProps(const TVector& halfExtents) : m_halfExtents(halfExtents) {}
 	const TVector& GetHalfExtents() const { return m_halfExtents; }
 
 private:
