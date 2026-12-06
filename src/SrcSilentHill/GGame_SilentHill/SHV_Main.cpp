@@ -7,15 +7,14 @@
 #include "../../Slayer/Engine/eShellManager/input/input.h"
 #include <dinput.h>
 #include "IMapTrigger.h"
-
-
-
-
-
-
-
-
-
+#include "../../SrcCore/GCore/AITestBed.h"
+#include "CommandManager.h"
+#include "SHV_IRadio.h"
+#include "IMessenger.h"
+#include "../../SrcCore/GCore/gameexec.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
 
 
 
@@ -87,45 +86,34 @@ bool IntroMoviePlayingCallback() // STUB: SHH 0x10dd9170 // The input-interface 
 	}
 	return true;
 }
-void TManager_SilentHill::Startup(TStartupParameters& params) // STUB: SHH 0x10dd9280
+void TManager_SilentHill::Startup(TStartupParameters& params) // FUNCTION: SHH 0x10dd9280
 {
-
-	// Pending the startup parameter handling and movie configuration.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	AITests();
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->FlushStream(0, true);
+	m_gameMode = GAMEMODE_Game;
+	if (!params.pLoadMap || !params.pLoadMap[0] || !StrICmp(params.pLoadMap, "shell"))
+	{
+		TEInterface* pIF = IStandard->base.pIF;
+		pIF->pStaticParams->strLevelName = "shell";
+		m_gameMode = GAMEMODE_Shell;
+		params.pLoadMap = "shell";
+	}
+	ISilentHillRadio::s_globalRadioVolume = 0.9f;
+	if (!TSilentHillPersistentDataManager::GetInstance())
+	{
+		TSilentHillPersistentDataManager::CreateInstance();
+		if (m_gameMode == GAMEMODE_Shell)
+		{
+			TSilentHillPersistentDataManager::GetInstance()->ClearCheckpoint();
+			IStandard->base.pIF->pStaticParams->loadPersistentData = false;
+		}
+		TSilentHillPersistentDataManager::GetInstance()->ReadInData();
+	}
+	if (!TGO::GetPlayer())
+	{
+		TManager_Base::CreatePersistent(IStandard->base.pIF->pStaticParams->strPlayerName, -1);
+		gGame->BindPlayerToInputStream((unsigned char)IStandard->base.pIF->pDynamicParams->inputstream);
+	}
 }
 
 
@@ -263,46 +251,28 @@ void TManager_SilentHill::Frame_Enter(float& elapsed) // FUNCTION: SHH 0x10dd967
 
 
 
-void TManager_SilentHill::Frame_PreRender() // STUB: SHH 0x10dd9690
+void TManager_SilentHill::Frame_PreRender() // FUNCTION: SHH 0x10dd9690
 {
-	// Pending the camera and rendering state setup.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (IStandard->base.pIF->pStaticParams->useLetterbox)
+	{
+		float screenW, screenH;
+		TRndDeviceManager::GetDisplayResolution(screenW, screenH, 0);
+		int aspectH = (int)(screenW * 0.5625);
+		int barH = (int)((screenH - (float)aspectH) / 2.0);
+		if (barH > 2)
+		{
+			TRectangle rect1(0.0f, 0.0f, screenW, 1.0f);
+			TRectangle rect2(0.0f, (float)(screenH - (float)barH - (float)barH), screenW, (float)barH);
+			TRnd2DPrim::Rectangle(rect1, true, TColor(TRGBA(1.0f, 0.0f, 0.0f, 0.0f)), false, 0.0f, true, -1);
+			TRnd2DPrim::Rectangle(rect2, true, TColor(TRGBA(1.0f, 0.0f, 0.0f, 0.0f)), false, 0.0f, true, -1);
+		}
+	}
+	IObject* pPlayer = TGO::GetPlayer();
+	if (pPlayer)
+	{
+		TTriggerMessage msgRenderFlash(TIDStringLiteral("RENDER_FLASHLIGHT"));
+		pPlayer->ReceiveMessage(&msgRenderFlash);
+	}
 }
 
 
@@ -361,4 +331,4 @@ void TManager_SilentHill::PlayOutroMovie(const char* outroMovie) // FUNCTION: SH
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10dd9c90 ??_ETManager_SilentHill@@UAEPAXI@Z
-// STUB: SHH 0x10dd9cd0 ??1TTriggerMessage@@UAE@XZ // Pending the shared TTriggerMessage definition.
+// FUNCTION: SHH 0x10dd9cd0 ??1TTriggerMessage@@UAE@XZ
