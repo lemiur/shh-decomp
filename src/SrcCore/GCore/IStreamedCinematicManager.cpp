@@ -25,6 +25,7 @@ TArray<TGMMesh*> IStreamedCinematicManager::s_dpMeshesToDelete; // GLOBAL: SHH 0
 #include "ICameraControl.h"
 #include "XMLSpecialFXManager.h"
 #include "StdTimer.h"
+#undef GetObject
 #include "GObjects/GO.h"
 #include <limits.h>
 #include "ISectorInfo.h"
@@ -33,6 +34,7 @@ TArray<TGMMesh*> IStreamedCinematicManager::s_dpMeshesToDelete; // GLOBAL: SHH 0
 #include "../GMesh/GMAnimMeshAHO.h"
 #include "IFXGroup.h"
 #include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "ICinematicLoader.h"
 
 
 
@@ -69,15 +71,13 @@ TArray<TGMMesh*> IStreamedCinematicManager::s_dpMeshesToDelete; // GLOBAL: SHH 0
 
 
 
-
-
-
-
-
-
-
-
-
+static void Object_SetVisible(IObject* obj, bool visible) // FUNCTION: SHH 0x1076c8e0 static Object_SetVisible
+{
+	if (visible && obj->Ghosted())
+		obj->UnGhost();
+	else if (!visible && !obj->Ghosted())
+		obj->Ghost();
+}
 
 
 
@@ -494,6 +494,55 @@ void IStreamedCinematicManager::HideObject(const TIDString& meshName, bool hide)
 
 
 
+void IStreamedCinematicManager::InitializeObjects() // FUNCTION: SHH 0x10769b60
+{
+	for (int i = 0, n = m_dObject.Length(); i < n; ++i)
+	{
+		TStreamedCinematicObject& obj = m_dObject.At(i);
+		if (obj.m_setPositionAtStartup)
+		{
+			IObject* pObject = obj.m_pObject;
+			if (pObject)
+			{
+				for (int shot = 0; shot < m_assetData->GetShotCount(); ++shot)
+				{
+					if (m_assetData->GetObjectAnim(obj.m_headerIndex, shot).IsPtrValid())
+					{
+
+
+						TTimerManager::PushTimer(__FILE__, __LINE__, "CinLoad_SkelSTuff");
+						TGMAnimMesh* pAnimMesh = obj.m_pAnimMesh;
+						if (pAnimMesh && !pAnimMesh->m_validBoneanimState && pAnimMesh->GetSkelInst())
+						{
+							TAnimationAPI::Skel_SetBoneTRSInLocalSpace(pAnimMesh->GetSkelInst(), 0, TVector(0.0f, 0.0f, 0.0f), TQuat(0.0f, 0.0f, 0.0f, 1.0f), TVector(1.0f, 1.0f, 1.0f));
+						}
+
+
+
+						TTimerManager::PopTimer(__FILE__, __LINE__);
+						TMatrix4 targetMat;
+						QueryObjectTargetMatrix(obj.m_headerIndex, shot, 0.0f, pAnimMesh != 0, targetMat);
+						pObject->Mtx_SetWorld(targetMat, true);
+						if (pAnimMesh)
+						{
+							float shotStart = m_assetData->GetShotStartTime(shot);
+							TTimerManager::PushTimer(__FILE__, __LINE__, "CinLoad_SetAnim");
+							pAnimMesh->CinematicMode_SetAnimation(m_assetData->GetObjectAnim(obj.m_headerIndex, shot), 0.0f);
+							TTimerManager::PopTimer(__FILE__, __LINE__);
+							TTimerManager::PushTimer(__FILE__, __LINE__, "CinLoad_UpdateBase");
+							pAnimMesh->SetCinematicRenderboundUpdateSkip(true);
+							pAnimMesh->Update_Base(targetMat, 1.0f, 1.0f, TVector::ZERO);
+							pAnimMesh->SetCinematicRenderboundUpdateSkip(false);
+							TTimerManager::PopTimer(__FILE__, __LINE__);
+						}
+						break;
+					}
+				}
+			}
+		}
+	}
+}
+
 
 
 
@@ -543,55 +592,6 @@ bool IStreamedCinematicManager::ReserveMeshInstance(const TIDString& meshName, b
 	}
 	return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1323,74 +1323,74 @@ void IStreamedCinematicManager::ClearStreamedCinematic() // FUNCTION: SHH 0x1076
 	if (s_dCurrentlyPlaying.Contains(this))
 		s_dCurrentlyPlaying.Remove(s_dCurrentlyPlaying.Idx(this));
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IStreamedCinematicManager::InitStreamedCinematic() // FUNCTION: SHH 0x1076e600
+{
+	m_cine_ticks = static_cast<int>(m_assetData->Duration());
+	if (m_pEventManager)
+	{
+		m_pEventManager->Init();
+		m_pEventManager->InitInLevel();
+	}
+	m_currentSubtitleNdx = 0;
+	m_subtitleLines.Clear();
+	if (IStandard->base.pIF->pMovieSubtitleManager)
+		IStandard->base.pIF->pMovieSubtitleManager->Query(*m_strCinematicStream, m_subtitleLines);
+	int count = m_assetData->ObjectCount();
+	TGMAnimMesh* pMeshAnim;
+	IObject* pObject;
+	ICharacter* pCharacter;
+	for (int i = 0; i < count; ++i)
+	{
+		const char* pName = m_assetData->ObjectName(i);
+		TIDString idName(pName);
+		bool isDuplicate = false;
+		for (int j = 0, n = m_dObject.Length(); j < n; ++j)
+		{
+			if (m_dObject[j].m_name == idName)
+			{
+				isDuplicate = true;
+				break;
+			}
+		}
+		if (isDuplicate)
+			continue;
+		pObject = TGO::GetObjectByName(idName);
+		if (rtti_cast<ICinematicsPlayer>(pObject))
+			pObject = TGO::GetPlayer();
+		if (pObject && pObject->Disabled())
+			pObject = 0;
+		if (!pObject)
+		{
+			m_dUnfoundObjects.Add(TUnfoundObject(i, pName));
+			continue;
+		}
+		pMeshAnim = 0;
+		pCharacter = rtti_cast<ICharacter>(pObject);
+		TGMMeshSpec* pSpec;
+		TGMMesh* pMesh;
+		if (pObject->Mesh_Get(pSpec, pMesh))
+		{
+			pMeshAnim = rtti_cast<TGMAnimMesh>(pMesh);
+			if (pMeshAnim && !pMeshAnim->GetSkelInst())
+				pMeshAnim = 0;
+		}
+		TStreamedCinematicObject cinObj;
+		cinObj.m_name = idName;
+		cinObj.m_startAnimGhosted = false;
+		cinObj.m_endGhosted = pObject->Ghosted();
+		cinObj.m_idxAnim = 0;
+		cinObj.m_mesh = pMesh;
+		cinObj.m_pAnimMesh = pMeshAnim;
+		cinObj.m_pCharacter = pCharacter;
+		cinObj.m_pObject = pObject;
+		cinObj.m_headerIndex = i;
+		if (cinObj.m_pCharacter)
+			cinObj.m_hAnim = pCharacter->m_pMesh->GetSkelInst();
+		else if (pMeshAnim)
+			cinObj.m_hAnim = pMeshAnim->GetSkelInst();
+		m_dObject.Add(cinObj);
+	}
+}
 
 
 
@@ -1637,78 +1637,80 @@ void IStreamedCinematicManager::SetCameraTransformOffset(const TMatrix4& offset)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IStreamedCinematicManager::StopStreamedCinematic(bool skipAll, bool allowLoop, bool bDeleting) // FUNCTION: SHH 0x1076f7c0
+{
+	if (HasCinematic() && m_isPlaying)
+	{
+		if (s_dCurrentlyPlaying.Contains(this))
+			s_dCurrentlyPlaying.Remove(s_dCurrentlyPlaying.Idx(this));
+		m_iShotIndex = -1;
+		m_iTime_LastFrame = 0.0f;
+		m_iTime = 0.0f;
+		m_playingIndex = 0;
+		m_isPlaying = false;
+		if (m_cameraControlledCine)
+		{
+			if (--m_cameraControlledCineCount < 0)
+				m_cameraControlledCineCount = 0;
+		}
+		if (allowLoop && m_looping && m_assetData.IsPtrValid() && !bDeleting)
+		{
+			if (m_pEventManager)
+				m_pEventManager->OnLoopBackToBeginning();
+			PlayStreamedCinematic();
+			return;
+		}
+		static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->RemoveStreamedCinematic(this);
+		for (int i = 0; i < m_dObject.Length(); ++i)
+		{
+			TStreamedCinematicObject& obj = m_dObject.At(i);
+			for (int j = 0; j < obj.m_fxList.Length(); ++j)
+			{
+				IFXHandleManager::ReleaseHandle(obj.m_fxList.At(j).m_pFX, false);
+			}
+			if (!bDeleting || (obj.m_pCharacter && Mem_DataIsInGlobalHeap(obj.m_pCharacter)))
+			{
+				if (obj.m_renderDisabled)
+				{
+					obj.m_renderDisabled = true;
+					if (obj.m_pObject)
+						Object_SetVisible(obj.m_pObject, true);
+				}
+				if (obj.m_pCharacter)
+					obj.m_pCharacter->m_bTickDisabledViaCinematics = false;
+				if (obj.m_pObject)
+				{
+					obj.m_pObject->SetPlayingCinematic(false);
+					obj.m_pObject->Event_CineEnd();
+					obj.m_pObject->Render_SetScale(obj.m_savedScale);
+					if (obj.m_pAnimMesh)
+						obj.m_pAnimMesh->CinematicMode_Stop();
+				}
+				if (obj.m_endGhosted && obj.m_pObject && obj.m_pObject != TGO::GetPlayer())
+					obj.m_pObject->Ghost();
+			}
+		}
+		TGO::Cine_SetStreamTime(0.0f);
+		if (m_pEventManager)
+			m_pEventManager->Event_StopPlaying();
+		for (int i = 0; i < m_ghostedNPCs.Length(); ++i)
+		{
+			IObject* pObj = TGO::GetObject(m_ghostedNPCs[i], false);
+			if (pObj)
+				pObj->UnGhost();
+		}
+		m_ghostedNPCs.Clear();
+		OnStreamsStop();
+		if (m_assetData.IsPtrValid() && m_assetData->ContainsCameraData())
+			m_resetCameraOnEnd = true;
+		if (m_cinematicOrder && !bDeleting)
+			static_cast<ICinematicLoader*>(ICinematicLoader::GetSingleton())->LoadNext(m_cinematicOrder, true);
+		if (!m_strCinematicStream.IsEmpty() && m_assetData.IsPtrValid() && ContainsCameraData())
+			IStandard->base.pIF->pDynamicParams->godMode = m_WasGodModeOn;
+		if (bDeleting)
+			Event_CineEnd();
+	}
+}
 
 
 
@@ -2155,7 +2157,7 @@ template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, I
 
 
 
-// STUB: SHH 0x10769b60 ?InitializeObjects@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+
 
 // STUB: SHH 0x1076a360 ?SetMeshInstanceToFinalPosition@IStreamedCinematicManager@@QAE_NABUTIDString@@ABUTString@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
 
@@ -2170,11 +2172,11 @@ template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, I
 // STUB: SHH 0x1076d350 ?CinObjects_Elapse@IStreamedCinematicManager@@QAEXAAMMM@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076d820 ?Tick@IStreamedCinematicManager@@UAEXABUTGTickParams@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
 
-// STUB: SHH 0x1076e600 ?InitStreamedCinematic@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+
 
 
 // STUB: SHH 0x1076ed00 ?PlayStreamedCinematic@IStreamedCinematicManager@@QAE_NXZ // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x1076f7c0 ?StopStreamedCinematic@IStreamedCinematicManager@@UAEX_N00@Z // Needs the streaming, asset, or audio state updates and their original calls.
+
 
 
 // FUNCTION: SHH 0x10772b40 ??_GIStreamedCinematicManager@@UAEPAXI@Z
