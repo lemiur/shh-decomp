@@ -3,7 +3,7 @@
 //   doctor               every check; exit status 1 when a required one fails
 //   doctor --get <key>   print one resolved path and nothing else (for scripts): root, main_root, local_tsv,
 //                        retail_dir, retail_binary, retail_map, x360_dir, x360_pdb, x360_map, vc8_dir,
-//                        include_extra, orig_root
+//                        include_extra, orig_root, game_dir
 #include "project.h"
 
 #include <windows.h>
@@ -126,6 +126,53 @@ static void check_dx(const Project *p)
     free(h);
 }
 
+// The shader lane's inputs (config\shaders.tsv): the game's shader paks and the compiler. They are optional: the
+// C++ gate needs neither, so a missing one is reported but does not make the machine "not ready".
+static void check_shader_file(const char *what, const char *path, const char *sha256)
+{
+    size_t n;
+    uint8_t *data = read_file(path, &n);
+    if (!data) {
+        char *d = xsprintf("%s not found (optional, for shaderpak match)", path);
+        line("absent", what, d);
+        free(d);
+        return;
+    }
+    char *h = sha256_hex(data, n);
+    free(data);
+    char *d = strcmp(h, sha256) ? xsprintf("%s has sha256 %s, not the contract's %s", path, h, sha256)
+                                : xsprintf("%s (sha256 ok)", path);
+    line(strcmp(h, sha256) ? "WRONG" : "ok", what, d);
+    free(d);
+    free(h);
+}
+
+static void check_shaders(const Project *p)
+{
+    ShaderContract c;
+    if (!project_load_shaders(p, &c)) return;
+    if (!*p->game_dir) {
+        line("absent", "game folder", "no game_dir in config\\local.tsv (optional: the shader paks, for shaderpak "
+                                      "match)");
+    } else {
+        char *pak = path_join(p->game_dir, c.pak), *low = path_join(p->game_dir, c.pak_low);
+        check_shader_file("shader pak", pak, c.pak_sha256);
+        check_shader_file("shader pak (low)", low, c.pak_low_sha256);
+        free(pak);
+        free(low);
+    }
+    HMODULE compiler = LoadLibraryA(c.compiler);
+    if (compiler) {
+        line("ok", "shader compiler", c.compiler);
+        FreeLibrary(compiler);
+    } else {
+        char *d = xsprintf("%s not found (optional, for shaderpak match): install it from the game's DirectX folder "
+                           "(DXSETUP.exe) or the DirectX End-User Runtime", c.compiler);
+        line("absent", "shader compiler", d);
+        free(d);
+    }
+}
+
 static void check_junction(const Project *p)
 {
     if (!*p->orig_root) { line("ok", "original build path", "none (the contract compiles from the checkout)"); return; }
@@ -214,6 +261,7 @@ static int get_key(const Project *p, const char *key)
     else if (!strcmp(key, "vc8_dir")) v = xstrdup(p->vc8_dir);
     else if (!strcmp(key, "include_extra")) v = xstrdup(p->include_extra);
     else if (!strcmp(key, "orig_root")) v = xstrdup(p->orig_root);
+    else if (!strcmp(key, "game_dir")) v = xstrdup(p->game_dir);
     if (!v) { fprintf(stderr, "doctor: unknown key '%s'\n", key); return 2; }
     printf("%s\n", v);
     free(v);
@@ -253,6 +301,7 @@ int main(int argc, char **argv)
     check_vc8(&p);
     check_dx(&p);
     check_junction(&p);
+    check_shaders(&p);
     free(bin);
     free(map);
     free(pdb);
