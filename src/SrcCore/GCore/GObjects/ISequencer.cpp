@@ -42,18 +42,18 @@ ISequencer_x::ISequencer_x() // FUNCTION: SHH 0x104dac10
 ISequencer_x::~ISequencer_x() // FUNCTION: SHH 0x104dad20
 {
 }
-void ISequencer_x::InitInLevel() // STUB: SHH 0x104dad80 // The safe-ID collection and reference sort still differ.
+void ISequencer_x::InitInLevel() // FUNCTION: SHH 0x104dad80
 {
 	Parent::InitInLevel();
 
 	for (int i = 0; i < dReference.Length(); i++)
 	{
-		dReference.At(i).pId_safe = dReference.At(i).pId.GetPtr() ? dReference.At(i).pId.GetPtr()->id : 0;
-		for (int j = 0; j < dReference.At(i).dObjects.Length(); j++)
+		dReference[i].pId_safe = dReference[i].pId.GetPtr() ? dReference[i].pId.GetPtr()->id : 0;
+		for (int j = 0; j < dReference[i].dObjects.Length(); j++)
 		{
-			IObject* pObj = dReference.At(i).dObjects.At(j).GetPtr();
+			IObject* pObj = dReference[i].dObjects[j].GetPtr();
 			if (pObj)
-				dReference.At(i).dObjects_safe.Add(pObj->GetID());
+				dReference[i].dObjects_safe.Add(pObj->GetID());
 		}
 	}
 
@@ -63,11 +63,11 @@ void ISequencer_x::InitInLevel() // STUB: SHH 0x104dad80 // The safe-ID collecti
 	{
 		for (int j = i + 1; j < dReference.Length(); j++)
 		{
-			if (dReference.At(i).time > dReference.At(j).time)
+			if (dReference[i].time > dReference[j].time)
 			{
-				TSeqReference ref = dReference.At(i);
-				dReference.At(i) = dReference.At(j);
-				dReference.At(j) = ref;
+				TSeqReference ref = dReference[i];
+				dReference[i] = dReference[j];
+				dReference[j] = ref;
 			}
 		}
 	}
@@ -82,27 +82,27 @@ void ISequencer_x::Prop_Serialize() // STUB: SHH 0x104db0d0 // The property-list
 	GetClassScriptDef()->Prop_AddGrpList_("Items", dReference, 32, 0, __FILE__, __LINE__);
 }
 
-void ISequencer_x::Tick(const TGTickParams& params) // STUB: SHH 0x104db1c0 // Sequence completion flow and temporary placement still differ.
+void ISequencer_x::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104db1c0
 {
 	if (!initiated)
 		return;
 
-	int nLength = dReference.Length();
+	int nCount = dReference.Length();
 	TSeqReference* pRef = dReference.Data();
 	elapsedSinceInit += params.elapsed;
-	bool bFinished = false;
+	bool bDone = false;
 
 	switch (m_nMode)
 	{
 	case 0:
 		m_pPreviousTrigger = pPreservePreviousTrigger;
-		while (iScanArray < nLength && elapsedSinceInit >= pRef[iScanArray].time)
+		while (iScanArray < nCount && elapsedSinceInit >= pRef[iScanArray].time)
 		{
 			TriggerSet(iScanArray);
 			iScanArray++;
 		}
 		m_pPreviousTrigger = 0;
-		if (iScanArray >= nLength)
+		if (iScanArray >= nCount)
 		{
 			if (m_bLoop)
 			{
@@ -111,13 +111,13 @@ void ISequencer_x::Tick(const TGTickParams& params) // STUB: SHH 0x104db1c0 // S
 			}
 			else
 			{
-				bFinished = true;
+				bDone = true;
 			}
 		}
 		break;
 
 	case 1:
-		if (elapsedSinceInit >= dReference.At(iScanArray).time)
+		if (elapsedSinceInit >= dReference[iScanArray].time)
 		{
 			TriggerSet(iScanArray);
 			if (m_bLoop)
@@ -127,32 +127,32 @@ void ISequencer_x::Tick(const TGTickParams& params) // STUB: SHH 0x104db1c0 // S
 			}
 			else
 			{
-				bFinished = true;
+				bDone = true;
 			}
 		}
 		break;
 	}
 
-	if (bFinished)
+	if (bDone)
 	{
 		initiated = false;
 		Ghost();
 	}
 }
 
-void ISequencer_x::TriggerSet(int iScan) // STUB: SHH 0x104db410 // The linked-instance lookup expansion is shorter than retail.
+void ISequencer_x::TriggerSet(int iScan) // STUB: SHH 0x104db410
 {
 	TArray<IInstancePtr<IObject> >& dObjects = dReference.At(iScan).dObjects;
 	TArray<int>& dObjects_safe = dReference.At(iScan).dObjects_safe;
 	for (int i = 0; i < dObjects_safe.Length(); i++)
 	{
-		IObject* pObj = TGO::GetObject(dObjects_safe.At(i), true);
+		IObject* pObj = TGO::GetObject(dObjects_safe[i], true);
 		if (pObj)
-			SendTrigger(pObj, dReference.At(iScan).unTrigger);
+			SendTrigger(pObj, dReference[iScan].unTrigger);
 	}
 
-	if (dReference.At(iScan).pId.GetPtr() && TGO::GetObject(dReference.At(iScan).pId_safe, false))
-		SendTrigger(dReference.At(iScan).pId.GetPtr(), false);
+	if (dReference[iScan].pId && TGO::GetObject(dReference[iScan].pId_safe, false))
+		SendTrigger(dReference[iScan].pId, false);
 }
 
 void ISequencer_x::Trigger() // FUNCTION: SHH 0x104db560
