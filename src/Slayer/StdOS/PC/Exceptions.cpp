@@ -253,7 +253,7 @@ void LoadMapFile(char* filename) // STUB: SHH 0x10c0cdb0 // The PC map tokenizer
 	fclose(mapFile);
 }
 
-void LoadAllMapFiles() // STUB: SHH 0x10c0de50 // The local buffer offsets and the file enumeration loop differ from retail.
+void LoadAllMapFiles() // FUNCTION: SHH 0x10c0de50
 {
 	static bool loaded = false;
 	if (loaded)
@@ -264,24 +264,25 @@ void LoadAllMapFiles() // STUB: SHH 0x10c0de50 // The local buffer offsets and t
 	Log(TString("===================================="));
 	Log(TString("||||||||||||||||||||||||||||||||||||\n"));
 
-	char path[MAX_PATH];
-	char drive[_MAX_DRIVE];
-	char directory[_MAX_DIR];
-	GetModuleFileNameA(reinterpret_cast<HMODULE>(TExceptionHandlerBase::GetExceptionModule()), path, sizeof(path));
-	_splitpath(path, drive, directory, 0, 0);
-	_makepath(path, drive, directory, "*", "map");
+	char fullPath[MAX_PATH];
+	char szDrive[_MAX_DRIVE];
+	char dir[_MAX_DIR];
+	GetModuleFileNameA(reinterpret_cast<HMODULE>(TExceptionHandlerBase::GetExceptionModule()), fullPath, sizeof(fullPath));
+	_splitpath(fullPath, szDrive, dir, 0, 0);
+	_makepath(fullPath, szDrive, dir, "*", "map");
 
-	_finddata64i32_t findData;
-	int handle = StdFile::FindFirst(path, &findData);
-	if (handle == -1)
-		return;
-	do
+	_finddata64i32_t find;
+	int fileHandle = StdFile::FindFirst(fullPath, &find);
+	if (fileHandle != -1)
 	{
-		Log(TString("Loading map file %s", findData.name));
-		_makepath(path, drive, directory, findData.name, 0);
-		LoadMapFile(path);
-	} while (StdFile::FindNext(handle, &findData) == 0);
-	StdFile::FindClose(handle);
+		do
+		{
+			Log(TString("Loading map file %s", find.name));
+			_makepath(fullPath, szDrive, dir, find.name, 0);
+			LoadMapFile(fullPath);
+		} while (StdFile::FindNext(fileHandle, &find) == 0);
+		StdFile::FindClose(fileHandle);
+	}
 }
 
 void ShowLastError(char* title) // FUNCTION: SHH 0x10c0e5b0
@@ -358,18 +359,18 @@ bool InitImagehlpFunctions() // FUNCTION: SHH 0x10c0e6b0
 	return true;
 }
 
-BOOL GetLogicalAddress(void* address, char* moduleName, DWORD length, DWORD& section, DWORD& offset) // STUB: SHH 0x10c0ea20 // The PE section walk and crash stack logging use different temporary lifetimes.
+BOOL GetLogicalAddress(void* address, char* moduleName, DWORD length, DWORD& section, DWORD& offset) // FUNCTION: SHH 0x10c0ea20
 {
 	MEMORY_BASIC_INFORMATION mbi;
 	if (!VirtualQuery(address, &mbi, sizeof(mbi)))
 		return FALSE;
 
-	DWORD moduleBase = reinterpret_cast<DWORD>(mbi.AllocationBase);
-	if (!GetModuleFileNameA(reinterpret_cast<HMODULE>(moduleBase), moduleName, length))
+	DWORD hMod = reinterpret_cast<DWORD>(mbi.AllocationBase);
+	if (!GetModuleFileNameA(reinterpret_cast<HMODULE>(hMod), moduleName, length))
 		return FALSE;
 
-	IMAGE_DOS_HEADER* dos = reinterpret_cast<IMAGE_DOS_HEADER*>(moduleBase);
-	if (!dos)
+	IMAGE_DOS_HEADER* pDosHdr = reinterpret_cast<IMAGE_DOS_HEADER*>(hMod);
+	if (!pDosHdr)
 	{
 		TString message("Call stack could not be traced - crash appears to have occurred within system code...(mem at 0x%08X)\n", address);
 		if (TTimerManager::GetTimerContext())
@@ -380,25 +381,27 @@ BOOL GetLogicalAddress(void* address, char* moduleName, DWORD length, DWORD& sec
 			for (int i = 0; i < count; ++i)
 				message.Append(TString("  TMR %s\n", timers[i]));
 		}
-		const char* memory[2];
-		int count;
-		G_GetMemoryStack(memory, count, 2);
-		for (int i = 0; i < count; ++i)
-			message.Append(TString("  MEM %s\n", memory[i]));
-		IStandard->base.pAbort(TErrorString(message).GetBuffer());
+		{
+			const char* memory[2];
+			int count;
+			G_GetMemoryStack(memory, count, 2);
+			for (int i = 0; i < count; ++i)
+				message.Append(TString("  MEM %s\n", memory[i]));
+		}
+		Abort(message);
 	}
 
-	IMAGE_NT_HEADERS* nt = reinterpret_cast<IMAGE_NT_HEADERS*>(moduleBase + dos->e_lfanew);
-	IMAGE_SECTION_HEADER* header = IMAGE_FIRST_SECTION(nt);
-	DWORD rva = reinterpret_cast<DWORD>(address) - moduleBase;
-	for (unsigned int i = 0; i < nt->FileHeader.NumberOfSections; ++i, ++header)
+	IMAGE_NT_HEADERS* pNtHdr = reinterpret_cast<IMAGE_NT_HEADERS*>(hMod + pDosHdr->e_lfanew);
+	IMAGE_SECTION_HEADER* pSection = IMAGE_FIRST_SECTION(pNtHdr);
+	DWORD rva = reinterpret_cast<DWORD>(address) - hMod;
+	for (unsigned int i = 0; i < pNtHdr->FileHeader.NumberOfSections; ++i, ++pSection)
 	{
-		DWORD start = header->VirtualAddress;
-		DWORD end = start + max(header->SizeOfRawData, header->Misc.VirtualSize);
-		if (rva >= start && rva <= end)
+		DWORD sectionStart = pSection->VirtualAddress;
+		DWORD sectionEnd = sectionStart + max(pSection->SizeOfRawData, pSection->Misc.VirtualSize);
+		if (rva >= sectionStart && rva <= sectionEnd)
 		{
 			section = i + 1;
-			offset = rva - start;
+			offset = rva - sectionStart;
 			return TRUE;
 		}
 	}

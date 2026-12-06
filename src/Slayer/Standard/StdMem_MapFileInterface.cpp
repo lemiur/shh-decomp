@@ -235,7 +235,7 @@ bool IsHex(char c) // FUNCTION: SHH 0x10103f00
 
 
 
-bool TStdMem_MapFileInterface::ProcessLine(const char* szLine, unsigned int nLineLen, TStackEntry& entry) // STUB: SHH 0x10103f50 // Tokenizer state dispatch and local stack layout differ.
+bool TStdMem_MapFileInterface::ProcessLine(const char* szLine, unsigned int nLineLen, TStackEntry& entry) // FUNCTION: SHH 0x10103f50
 {
 	if (nLineLen == 0)
 	{
@@ -251,8 +251,9 @@ bool TStdMem_MapFileInterface::ProcessLine(const char* szLine, unsigned int nLin
 	char szCols[4][nMaxColSize + 1];
 	unsigned int nColChar = 0;
 	unsigned int nColumn = 0;
-	// NOTE: This name-reading flag is initialized and unused in the retail parser.
+	// NOTE: These parser state flags are recorded in Slayer_d.pdb; both are initialized and unused in retail.
 	bool bReadingFuncName = true;
+	unsigned int nTypePos = 0;
 	bool bDoneReadingName = false;
 	bool bLastCharWasSpecial = false;
 	unsigned int iChar;
@@ -300,7 +301,7 @@ bool TStdMem_MapFileInterface::ProcessLine(const char* szLine, unsigned int nLin
 			{
 				continue;
 			}
-			if (c == '?' || c == '$' || c == '@')
+			else if (c == '?' || c == '$' || c == '@')
 			{
 				if (c == '@' && szLine[iChar + 1] == '@')
 				{
@@ -310,16 +311,113 @@ bool TStdMem_MapFileInterface::ProcessLine(const char* szLine, unsigned int nLin
 				{
 					continue;
 				}
-				szCols[nColumn][nColChar++] = '@';
+				else
+				{
+					szCols[nColumn][nColChar++] = '@';
+				}
 				bLastCharWasSpecial = true;
+				break;
 			}
 			else
 			{
 				bLastCharWasSpecial = false;
-				szCols[nColumn][nColChar++] = c;
 			}
+			szCols[nColumn][nColChar++] = c;
 			break;
 		case 2:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 			if (IsHex(c))
 			{
 				szCols[nColumn][nColChar++] = c;
@@ -372,6 +470,11 @@ bool TStdMem_MapFileInterface::ProcessLine(const char* szLine, unsigned int nLin
 
 		TStackEntry* pEntry = &entry;
 		sscanf(szCols[2], "%8x", &pEntry->m_functionAddress);
+		static unsigned int nDebugAddr = 0;
+		if (pEntry->m_functionAddress == nDebugAddr)
+		{
+			int _i = 1; // Original debug breakpoint hook recorded in Slayer_d.pdb (R36).
+		}
 		if (StrLen(szCols[1]) > 0)
 		{
 			StrNCpy(pEntry->m_functionName, szCols[1], sizeof(pEntry->m_functionName) - 1);
