@@ -974,74 +974,74 @@ TRndModel* TRndModel::LoadFromArchiveMemoryImage(TArchive& archive, bool ignoreM
 
 
 
-void TRndModel::MemoryImagePostLoad(bool ignoreMaterials) // STUB: SHH 0x11052d20 // The post-load resource and geometry pointer fixups remain open.
+void TRndModel::MemoryImagePostLoad(bool ignoreMaterials) // FUNCTION: SHH 0x11052d20
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_flags |= 0x80;
+	m_name = TIDString(m_pName);
+	m_resource.Allocate(this, RESOURCETYPE_MODEL);
+
+	if (m_pBoneData)
+	{
+		for (int i = 0; i < 1; ++i)
+		{
+			m_pBoneData->m_pBoneMatrices[i] = array_pool_new<TMatrix4>(m_pBoneData->m_numBones);
+			for (unsigned int j = 0; j < m_pBoneData->m_numBones; ++j)
+				m_pBoneData->m_pBoneMatrices[i][j].Identity();
+		}
+	}
+
+	if (m_pBlendShapeData)
+	{
+		for (int i = 0; i < 1; ++i)
+		{
+			m_pBlendShapeData->m_pBlendShapeWeights[i] = array_pool_new<float>(m_pBlendShapeData->m_numBlendShapes);
+			memset(m_pBlendShapeData->m_pBlendShapeWeights[i], 0, m_pBlendShapeData->m_numBlendShapes * sizeof(float));
+		}
+	}
+
+	if (m_pPSDData)
+	{
+		for (int i = 0; i < 1; ++i)
+		{
+			m_pPSDData->m_pDriverBoneAngles[i] = array_pool_new<float>(m_pPSDData->m_numDriverBoneEntries);
+			memset(m_pPSDData->m_pDriverBoneAngles[i], 0, m_pPSDData->m_numDriverBoneEntries * sizeof(float));
+		}
+	}
+
+	char** pMaterialNames = reinterpret_cast<char**>(m_pModelMaterials);
+	m_pModelMaterials = array_pool_new<TResource<TRndMaterial> >(m_numModelMaterials);
+	if (!ignoreMaterials)
+	{
+		for (unsigned int i = 0; i < m_numModelMaterials; ++i)
+			m_pModelMaterials[i] = TRndMaterial::CreateFromAsset(pMaterialNames[i]);
+	}
+
+	if (!ignoreMaterials && m_pLightmap.GetResourceBase() == reinterpret_cast<TResource_Base*>(-1))
+		m_pLightmap = TRndTexture::CreateFromAsset(m_pFilename);
+
+	for (unsigned int i = 0; i < m_numMeshes; ++i)
+	{
+		TRndMeshStatic* pMesh = &m_pMeshes[i];
+		pMesh->SetParent(this);
+		pMesh->MemoryImagePostLoad();
+	}
+
+	if (m_flags & 1)
+		SetAsStaticProp();
+	else
+		SetAsProp();
+
+	if (m_numCapsules)
+		AddStateFlag(0x8000200, 0);
+
+	if (!ignoreMaterials)
+		TRndTextureProcedureManager::InstantiateTemplatesForModel(this);
+
+	for (unsigned short i = 0; i < m_numMeshes; ++i)
+	{
+		if (m_pMeshes[i].m_lodBitField != 0xffffffff || (m_pMeshes[i].m_flags & 0x800))
+			m_lodBitField = 1;
+	}
 
 
 
