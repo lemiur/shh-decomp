@@ -36,10 +36,10 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
-
-
-
-
+#include <stdio.h>
+#include "GObjects/ISectorInfo.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
+#include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h" 
 
 
 
@@ -418,40 +418,40 @@ void TDebugRender::Render(IEntity* pEntity) // FUNCTION: SHH 0x1023e410
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TManager_Object::~TManager_Object() // STUB: SHH 0x1023ee80
+{
+	ASSERT(m_dInitting.Length()== 0);
+	if (m_pListBySector)
+		Mem_Free(m_pListBySector - 1);
+	for (int i = dObject.dObject.Length() - 1; i >= 0; i--)
+	{
+		IObject* pObject = dObject.dObject[i];
+		if (pObject->m_ownership.parent)
+			dObject.dObject.Remove(i);
+	}
+	for (int i = dObject.dObject.Length() - 1; i >= 0; i--)
+	{
+		if (dObject.dObject[i]->managerFlags & 0x8000)
+		{
+			dObject.dObject[i]->CleanupSingleton();
+			dObject.dObject.Remove(i);
+		}
+	}
+	ClearAndDelete(dObject.dObject);
+	while (m_pDebugRender)
+	{
+		TDebugRender* pNext = m_pDebugRender->pNext;
+		if (m_pDebugRender != m_pDefaultDebugRender)
+			delete m_pDebugRender;
+		m_pDebugRender = pNext;
+	}
+	delete m_pDefaultDebugRender;
+	m_pDefaultDebugRender = 0;
+	Mem_Free(m_dSleepInfoPerSector);
+	m_dSleepInfoPerSector = 0;
+	delete[] m_dObjectRenderBoundToSectorSecondary;
+	m_dObjectRenderBoundToSectorSecondary = 0;
+}
 
 
 
@@ -752,8 +752,7 @@ void TManager_Object::Reset() // FUNCTION: SHH 0x10240cc0
 
 }
 
-
-void TManager_Object::QueueAddObject(IObject* pObject, bool ShouldInitialize) // STUB: SHH 0x10240dd0
+void TManager_Object::QueueAddObject(IObject* pObject, bool ShouldInitialize) // FUNCTION: SHH 0x10240dd0
 {
 	AddToDirtySectorList(pObject);
 	ASSERT(pObject->id != -1);
@@ -801,6 +800,7 @@ void TManager_Object::QueueAddObject(IObject* pObject, bool ShouldInitialize) //
 	hashedInstances.Insert(pObject->id, pObject);
 	pObject->m_registeredWithObjectManager = true;
 }
+
 
 
 
@@ -1069,100 +1069,100 @@ bool TManager_Object::Add_Dynamic(IObject* pObject, bool deleteOnFail, bool allo
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TManager_Object::Add_Owned(IObject* pMe, IObject* pOwner) // FUNCTION: SHH 0x10242390
+{
+	bool bDynamic = false;
+	if (pMe->id == -1)
+	{
+		switch (pOwner->spawnCategory)
+		{
+		case 1:
+			pMe->id = m_nextPersistentId++;
+			break;
+		case 3:
+			bDynamic = true;
+		case 2:
+			pMe->id = m_nextUniqueId++;
+			break;
+		default:
+			ASSERT(0);
+			break;
+		}
+	}
+	pMe->spawnCategory = pOwner->spawnCategory;
+	pMe->m_pClassSpawnedBy = pOwner->GetScriptName();
+	m_dAddingObject.Add(pMe);
+	TObjectInitting init;
+	init.id = pMe->id;
+	init.pObject = pMe;
+	int addIndex = m_dInitting.Add(init);
+	IEngine()->pRes->TrackObject(pMe->GetScriptName(), pMe->id, pMe->m_instanceName, TRACK_BEFORE_INIT);
+	Push_Initializing(pMe);
+	pMe->GetScriptDef()->Begin_Init();
+	bool bSuccess = pMe->InitRequest();
+	pMe->GetScriptDef()->EndTime_Init();
+	Pop_Initializing();
+	IEngine()->pRes->TrackObject(pMe->GetScriptName(), pMe->id, pMe->m_instanceName, bSuccess ? TRACK_AFTER_INIT : TRACK_ABORTED);
+	if (!bSuccess)
+	{
+		m_dInitting.Remove(addIndex);
+		ReportInitFail(pMe);
+		m_dAddingObject.RemoveItem(pMe);
+		return false;
+	}
+	if (m_tickCur >= 0)
+	{
+		pMe->GetScriptDef()->Begin_InitInLevel();
+		pMe->InitInLevel();
+		pMe->GetScriptDef()->EndTime_InitInLevel();
+	}
+	m_dInitting.Remove(addIndex);
+	if (bDynamic)
+		m_dDynamicSpawn.Add(pMe->id);
+	m_dAddingObject.RemoveItem(pMe);
+	if (pMe->m_ownership.parent)
+	{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		ASSERTMSG(pMe->m_ownership.parent == pOwner, TErrorString("This game object was previously defined as having a previous different owner, and this can't be correct!"));
+	}
+	else
+	{
+		switch (pOwner->spawnCategory)
+		{
+		case 1:
+			if (pMe->id == -1)
+				pMe->id = m_nextPersistentId++;
+			break;
+		case 2:
+		case 3:
+			if (pMe->id == -1)
+				pMe->id = m_nextUniqueId++;
+			break;
+		default:
+			ASSERT(0);
+			break;
+		}
+		pMe->m_ownership.parent = pOwner;
+		pMe->m_ownership.sibling = pOwner->m_ownership.child;
+		pOwner->m_ownership.child = pMe;
+	}
+	QueueAddObject(pMe, true);
+	return true;
+}
 
 
 
@@ -1293,70 +1293,70 @@ void TManager_Object::Sleep_InformRenderSectors(TArray<TSectorStatus *>& dList) 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 	TTimerManager::PopGroup(TIMERCAT_SYSTEM);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TManager_Object::Sleep_QueryStats(TSleepStats& stats, bool bGetAwake) // STUB: SHH 0x10242b30
+{
+	if (!m_pListBySector)
+		return;
+	stats.nAwake = 0;
+	stats.nAsleep = 0;
+	stats.dType.Clear();
+	for (int sector = -1; sector < m_nSector; sector++)
+	{
+		for (IObject* pObj = m_pListBySector[sector].awake.pHead; pObj; pObj = pObj->m_lInSector.pNext)
+		{
+			if (!pObj->m_sleepData.asleep)
+			{
+				stats.nAwake++;
+				if (bGetAwake)
+				{
+					TString compare(pObj->GetScriptName());
+					bool bFound = false;
+					for (int i = 0; i < stats.dType.Length(); i++)
+					{
+						if (stats.dType.At(i).className == compare)
+						{
+							bFound = true;
+							stats.dType.At(i).count++;
+							break;
+						}
+					}
+					if (!bFound)
+					{
+						TSleepStats::TType data;
+						data.className = compare;
+						data.count = 1;
+						stats.dType.Add(data);
+					}
+				}
+			}
+		}
+		for (IObject* pObj = m_pListBySector[sector].asleep.pHead; pObj; pObj = pObj->m_lInSector.pNext)
+		{
+			stats.nAsleep++;
+			if (!bGetAwake)
+			{
+				TString compare(pObj->GetScriptName());
+				bool bFound = false;
+				for (int i = 0; i < stats.dType.Length(); i++)
+				{
+					if (stats.dType.At(i).className == compare)
+					{
+						bFound = true;
+						stats.dType.At(i).count++;
+						break;
+					}
+				}
+				if (!bFound)
+				{
+					TSleepStats::TType data;
+					data.className = compare;
+					data.count = 1;
+					stats.dType.Add(data);
+				}
+			}
+		}
+	}
+}
 TCallbackTimer* TManager_Object::CreateObjectTimer(IObject* pObject, int handle, int milisecondDelay, bool continuallyRepeat) // FUNCTION: SHH 0x10242ed0
 {
 	for (TCallbackTimer* pTimer = gGame->m_pManagerObject->m_pAllCallbackTimer; pTimer; )
@@ -1641,70 +1641,70 @@ void TManager_Object::DestroyAllOwned(IObject* pObject) // FUNCTION: SHH 0x10243
 	pObject->m_ownership.child = 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TManager_Object::Delete_All(const TArray<IObject *>& dDoNotDelete) // FUNCTION: SHH 0x10243ab0
+{
+	int i;
+	for (i = 0; i < 32; i++)
+		dGroupByManagerFlag[i].RemoveAll(0);
+	MemSet(m_pListPrioritized_Tick, 0, sizeof(m_pListPrioritized_Tick));
+	TArray<IObject*> dList;
+	dObject.RemoveAll(&dList);
+	for (i = dList.Length() - 1; i >= 0; i--)
+	{
+		IObject* pObject = dList[i];
+		if (pObject->m_lInSector.inList)
+		{
+			TSectorList* pSector = &m_pListBySector[pObject->m_sleepData.inSector];
+			if (L_ListIn(pObject, &pObject->m_lInSector, pObject->m_lInSector.listBack ? pSector->asleep : pSector->awake))
+				L_ListRemove(pObject, &pObject->m_lInSector, pObject->m_lInSector.listBack ? pSector->asleep : pSector->awake);
+		}
+		if (pObject->m_lPrioritized_Tick.inList)
+		{
+			if (L_ListIn(pObject, &pObject->m_lPrioritized_Tick, m_pListPrioritized_Tick[pObject->managerSortOrder]))
+				L_ListRemove(pObject, &pObject->m_lPrioritized_Tick, m_pListPrioritized_Tick[pObject->managerSortOrder]);
+		}
+		DestroyObjectTimers(pObject);
+		if (!Mem_DataIsInGlobalHeap(pObject))
+		{
+			pObject->Object_Remove();
+			pObject->GetScriptDef()->Object_Remove(pObject);
+		}
+		else
+		{
+			pObject->GetScriptDef()->Object_Remove(pObject);
+		}
+		hashedInstances.Remove(pObject->id);
+		pObject->m_registeredWithObjectManager = false;
+		if (dList[i]->m_ownership.parent)
+			dList.Remove(i);
+	}
+	if (true)
+	{
+		for (int j = 0; j < dList.Length(); j++)
+		{
+			if (dDoNotDelete.Contains(dList[j]))
+			{
+				dList[j]->ResetIntoNewLevel();
+			}
+			else if (dList[j]->managerFlags & 0x8000)
+			{
+				ResetSingleton(dList[j]);
+			}
+			else
+			{
+				delete dList[j];
+			}
+		}
+	}
+	else
+	{
+		ClearAndDelete(dList);
+	}
+	hashedInstances.Clear();
+	m_dDirtySector.Clear();
+	Reset();
+	return true;
+}
 
 
 
@@ -1775,53 +1775,53 @@ bool TManager_Object::SetTickOrder(IObject* pFirst, IObject* pSecond) // FUNCTIO
 	return false;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TManager_Object::ClearDeletableInstances() // FUNCTION: SHH 0x10244180
+{
+	m_okayToDelete = true;
+	int count = 0;
+	while (m_dDeletable.Length())
+	{
+		char buffer[256];
+		sprintf(buffer, "ClearDeletable A (%s)", m_dDeletable[m_dDeletable.Length() - 1]->GetScriptName());
+		TCrashDataContext oldContext = IStandard->base.pIF->PushCrashDataContext(TCrashDataContext(CRASH_USER, m_dDeletable[m_dDeletable.Length() - 1]->id, buffer));
+		Delete(m_dDeletable.Pop());
+		IStandard->base.pIF->PopCrashDataContext(oldContext);
+		count++;
+	}
+	m_okayToDelete = false;
+	for (int i = 0; i < m_dDeletablePtr.Length(); i++)
+	{
+		IObject* pObject = m_dDeletablePtr[i];
+		IObject* pParent = pObject->m_ownership.parent;
+		if (pParent)
+		{
+			IObject* pPrev = 0;
+			for (IObject* pCur = pParent->m_ownership.child; pCur; pCur = pCur->m_ownership.sibling)
+			{
+				if (pCur == pObject)
+				{
+					if (!pPrev)
+						pParent->m_ownership.child = pCur->m_ownership.sibling;
+					else
+						pPrev->m_ownership.sibling = pCur->m_ownership.sibling;
+				}
+				pPrev = pCur;
+			}
+		}
+	}
+	if (m_dDeletablePtr.Length())
+	{
+		for (int i = 0; i < m_dDeletablePtr.Length(); i++)
+		{
+			char buffer[256];
+			sprintf(buffer, "ClearDeletable B (%s)", m_dDeletablePtr[i]->GetScriptName());
+			TCrashDataContext oldContext = IStandard->base.pIF->PushCrashDataContext(TCrashDataContext(CRASH_USER, m_dDeletablePtr[i]->id, buffer));
+			delete m_dDeletablePtr[i];
+			IStandard->base.pIF->PopCrashDataContext(oldContext);
+		}
+		m_dDeletablePtr.Clear();
+	}
+}
 
 
 
@@ -1874,103 +1874,103 @@ TArray<IObject *>& TManager_Object::QueryGroup(unsigned int managerFlag) // FUNC
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TManager_Object::FixupInstancePointers() // FUNCTION: SHH 0x10244900
+{
+	dUncheckedInstanceLinks.Reset();
+	for (int i = 0; i < dObject.dObject.Length(); i++)
+	{
+		IObject* pObject = dObject.dObject[i];
+		if (pObject->m_tieToSector.GetPtr())
+		{
+			IObject* pAttachTo = pObject->m_tieToSector.GetPtr();
+			ASSERT(pAttachTo);
+			if (!pAttachTo->m_bindSector)
+				pAttachTo->m_bindSector = new TBindSectorChild();
+			pAttachTo->m_bindSector->dChild.Add(pObject);
+		}
+		if (pObject->m_pTieToSector_Secondary.GetPtr())
+		{
+			int iSector = pObject->m_pTieToSector_Secondary.GetPtr()->indexSector;
+			if (iSector != -1)
+			{
+
+				ASSERT(iSector >= 0 && iSector < m_nSector);
+				if (!pObject->m_tieToSector)
+				{
+					Warning(WARNING_LevelDesign, TString("When you set the 'Secondary owning render sector' field, it is required that the 'Tie to sector' also be set!  Value ignored.  This is not followed for %s, id=%d", pObject->GetScriptName(), pObject->id));
+				}
+				else
+				{
+					m_dObjectRenderBoundToSectorSecondary[iSector].Add(pObject);
+				}
+
+			}
+		}
+		if (pObject->m_dChildren.Length())
+		{
+			TArray<IInstancePtr<IObject> >& dChildren = pObject->m_dChildren;
+			for (int j = 0, n = dChildren.Length(); j < n; j++)
+			{
+				IObject* pChild = dChildren[j];
+				if (!pChild)
+				{
+					Warning(WARNING_Programming, TErrorString("Object %s has a child with ID %d, which doesn't exist!", pObject->m_instanceName.ToCharPtr(), dChildren[j].GetInternalData()));
+					continue;
+				}
+
+
+
+
+				ASSERT(pChild);
+				ASSERTMSG(!pChild->m_pParent || pChild->Hier_GetParent() == pObject, TErrorString("Object %s is trying to set its parent when it already has one. Make sure you didnt set the Parent property and also use the Cinematic system to set the parent. The parent is %s and its trying to be set to %s.", *pChild->m_instanceName.ToString(), *pChild->Hier_GetParent()->m_instanceName.ToString(), *pObject->m_instanceName.ToString()));
+				if (pChild->Hier_GetParent() != pObject)
+					pChild->Hier_SetParent(pObject);
+			}
+		}
+	}
+}
+
+
+
+
+
+void TManager_Object::RenderWatches(unsigned int mode) // FUNCTION: SHH 0x10244f30
+{
+	TArray<IObject*>& dObjects = QueryGroup(0x80);
+	TArray<TWatchText> dText;
+	float maxRange = IStandard->base.pIF->pDynamicParams->watchRange;
+	maxRange *= maxRange;
+	if (maxRange == 0.0f)
+		maxRange = 1.0e38f;
+	for (int i = 0; i < dObjects.Length(); i++)
+	{
+		IObject* pObject = dObjects[i];
+		if (!TGO::RenderEnabled(pObject) && !IStandard->base.pIF->pDynamicParams->watchIfGosted)
+			continue;
+		if ((TGO::GetCamera()->Mtx_GetPosition() - pObject->Mtx_GetPosition()).LengthSquared() > maxRange)
+			continue;
+		dText.Clear();
+		TVector position;
+		if (pObject->GetDebugWatchInfo(dText, mode, position))
+		{
+			TVector2 pos;
+			if (TGO::WorldToScreen(pos, position, false))
+			{
+				int x = (int)pos.x;
+				int y = (int)pos.y - (dText.Length() * 20) / 2;
+				float w, h;
+				TRndDeviceManager::GetCanvasResolution(w, h, 0);
+				float scale = (float)(18.0 / TRndFont::GetHeight(0, 1.0f));
+				for (int j = 0; j < dText.Length() && y < h; j++)
+				{
+					int halfW = (int)TRndFont::GetASCIIStringWidth(0, *dText[j].string, scale) >> 1;
+					TRndFont::DrawASCIIString((float)(x - halfW), (float)y, *dText[j].string, TColor(dText[j].color), scale, scale, -1, -1);
+					y += 20;
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -2196,7 +2196,7 @@ void TManager_Object::TickApply(float elapsed) { // FUNCTION: SHH 0x10245f40
 
 
 
-void TManager_Object::Frame_Tick(float elapsed) // STUB: SHH 0x10246230 // one temp too many: retail reads the TErrorString buffer into a single char* temp, the GetBuffer call on a temporary adds a this temp
+void TManager_Object::Frame_Tick(float elapsed) // FUNCTION: SHH 0x10246230
 {
 	if (elapsed > 0)
 	{
@@ -2223,7 +2223,7 @@ void TManager_Object::Frame_Tick(float elapsed) // STUB: SHH 0x10246230 // one t
 			if (elapsed > 0.08f)
 				elapsed = 0.08f;
 			if (totalElapsed > 250.0f)
-				IStandard->base.pAbort(TErrorString("We're in cutscene fast-forward mode, but after 250 seconds of elapsed time it still isn't done...").GetBuffer());
+				Abort("We're in cutscene fast-forward mode, but after 250 seconds of elapsed time it still isn't done...");
 		}
 	}
 	else
@@ -2545,7 +2545,13 @@ void TManager_Object::Physics_TermObject(IObject* pObject) // FUNCTION: SHH 0x10
 
 
 
-void TManager_Object::UpdateInstanceManagerFlags(IObject* instance, bool bForceUpdate) // STUB: SHH 0x10246fe0
+
+
+
+
+
+
+void TManager_Object::UpdateInstanceManagerFlags(IObject* instance, bool bForceUpdate) // FUNCTION: SHH 0x10246fe0
 {
 	unsigned int newFlags = instance->managerFlags;
 	if (!dObject.Contains(instance))
@@ -2573,12 +2579,12 @@ void TManager_Object::UpdateInstanceManagerFlags(IObject* instance, bool bForceU
 	}
 	unsigned int oldFlags = instance->managerFlags_Registered;
 	instance->managerFlags_Registered = newFlags;
-	unsigned int flagDiff = newFlags ^ oldFlags;
+	unsigned int diff = newFlags ^ oldFlags;
 	int i;
-	for (i = 0; i < 32 && flagDiff; i++)
+	for (i = 0; i < 32 && diff; i++)
 	{
 		unsigned int bit = 1 << i;
-		if (flagDiff & bit)
+		if (diff & bit)
 		{
 			if (oldFlags & bit)
 			{
@@ -2594,16 +2600,10 @@ void TManager_Object::UpdateInstanceManagerFlags(IObject* instance, bool bForceU
 				T_TriSortList<IObject>& list = dGroupByManagerFlag[i];
 				list.Add(instance);
 			}
-			flagDiff &= ~(1 << i);
+			diff &= ~(1 << i);
 		}
 	}
 }
-
-
-
-
-
-
 
 
 
