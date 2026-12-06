@@ -12,7 +12,7 @@ struct TRndImmBankPool;
 struct TRndImmHandleCoordinator;
 struct TRndInstancedImmGeometry;
 enum eRndCoordSystem;
-struct TRndVtxFormat; enum TRndVtxAttributeUsage;
+struct TRndImmPrim { unsigned int m_primitiveType; float m_scale; int m_add; void SetData(const unsigned int primType, const float scale, const int add) { m_primitiveType = primType; m_scale = scale; m_add = add; } }; struct TRndVtxFormat; enum TRndVtxAttributeUsage;
 enum eIMMStream { IMMSTREAM_VERTEX = 0, IMMSTREAM_CONTROL = 1, IMMSTREAM_MAX = 2 };
 
 struct TRndImmVtxElementData
@@ -36,7 +36,7 @@ struct TRndImmVtxFormat
 {
 	TRndVtxFormat* m_pVtxFormat;
 	TRndImmStreamFormat m_streamData;
-	void Destroy() { m_pVtxFormat = 0; }
+	void Destroy() { m_pVtxFormat = 0; } void SetFormat(TRndVtxFormat* pVtxFmt) { m_streamData.SetStreamFormat(pVtxFmt, 0); m_pVtxFormat = pVtxFmt; }
 };
 
 struct TRndImmStreamAPI : public TRndImmPlatformStream
@@ -77,7 +77,7 @@ private:
 	friend struct TRndInstancedImmGeometry;
 	friend struct TRndImmGeometryBatch; friend struct TRndImm;
 	static TRndImmHandleCoordinator s_handleCoordinator[];
-	static TRndImmVtxFormat s_vtxFormats[]; static unsigned char s_vtxFmtLookup[]; static TRndImmVtxFormat* GetVertexFormat(unsigned int vtxComponents);
+	static TRndImmVtxFormat s_vtxFormats[]; static unsigned char s_vtxFmtLookup[]; static TMatrix4 s_coordSysMtx[]; static TRndImmPrim s_primTranslate[]; static TRndImmVtxFormat* GetVertexFormat(unsigned int vtxComponents);
 	static TRndImmMaterial* CreateMaterial(TRndTexture*, unsigned int, TRndFinalBlendType, TRndAlphaTestType, float);
 	void SetMaterial(const TResource<TRndMaterial>&, TRndImmMaterial*);
 	void FreeMaterial();
