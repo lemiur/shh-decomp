@@ -429,7 +429,7 @@ const TArray<TVariableDefinition>& TVariableSystem::GetDefinitionList() // FUNCT
 
 
 
-bool TVariableSystem::SaveVariableDefinitions(const char* pFilename) // STUB: SHH 0x10258a00 // The XML-list constructor and serializer visibility change the unwind frame.
+bool TVariableSystem::SaveVariableDefinitions(const char* pFilename) // FUNCTION: SHH 0x10258a00
 {
 	TXMLVariableList variableList;
 
@@ -1017,7 +1017,7 @@ void TVariableSystem::LoadVariablesFromRelaunch(const TString& SaveData) // FUNC
 
 // FUNCTION: SHH 0x1025abc0 ??1TXMLVariableList@@QAE@XZ
 
-// STUB: SHH 0x1025acf0 ??0TXMLVariableList@@QAE@XZ // The original caller or body that emits this symbol remains open.
+// FUNCTION: SHH 0x1025acf0 ??0TXMLVariableList@@QAE@XZ // The original caller or body that emits this symbol remains open.
 
 
 
