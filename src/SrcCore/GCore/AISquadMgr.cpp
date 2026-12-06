@@ -360,14 +360,14 @@ void TAISquadMgr::GenerateSquads() // STUB: SHH 0x106e3e10
 
 
 
-unsigned int TAISquadMgr::GetSquadID(TAI* pAI) const // STUB: SHH 0x106e47f0
+unsigned int TAISquadMgr::GetSquadID(TAI* pAI) const // FUNCTION: SHH 0x106e47f0
 {
-	for (int unk1 = 0; unk1 < m_dSquads.Length(); unk1++)
+	for (int i = 0; i < m_dSquads.Length(); i++)
 	{
-		TAISquad* unk2 = m_dSquads.At(unk1);
-		if (unk2->GetSquadMembers().Contains(pAI))
+		TAISquad* pSquad = m_dSquads.At(i);
+		if (pSquad->IsSquadMember(pAI))
 		{
-			return unk2->GetSquadID();
+			return pSquad->GetSquadID();
 		}
 	}
 	return -1;

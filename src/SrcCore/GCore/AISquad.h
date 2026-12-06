@@ -85,7 +85,7 @@ struct TAISquad : public TAIObjectBase
 	EAICharClass GetCharClass() const { return m_eCharClass; }
 	const TArray<TAI*>& GetSquadMembers() const { return m_dSquadMembers; }
 	unsigned int GetNumSquadMembers() const { return m_dSquadMembers.Length(); }
-	bool IsSquadMember(TAI* pAI);
+	bool IsSquadMember(TAI* pAI) { return m_dSquadMembers.Contains(pAI); }
 	bool SquadCompletedUpdate() const { return m_bTestedAllActivities; }
 	TAIActivity* GetCurrentActivity() const { return m_pCurrentActivity; }
 	TBoundBox& GetSquadBound() { return m_squadBound; }
@@ -97,7 +97,7 @@ struct TAISquad : public TAIObjectBase
 	bool SquadRecentlySawTarget(EAITargetType eTargetType, unsigned int hTarget);
 	bool IsSquadEngaged();
 	bool OverlapsSquad(TBoundBox& boundBox);
-	static TAISquad* AllocateSquad();
+	static TAISquad* AllocateSquad() { Mem_PushCategory("AI_\"AISquad\"", MEMORYGROUP_PROGRAMMING); TAISquad* pSquad = new TAISquad; Mem_PopCategory("AI_\"AISquad\""); return pSquad; } // STUB: SHH 0x106e4c20
 	static int CompareActivities(const TAIActivity** ppActivity1, const TAIActivity** ppActivity2);
 
 protected:
