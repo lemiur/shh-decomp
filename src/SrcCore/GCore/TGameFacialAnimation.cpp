@@ -545,7 +545,7 @@ void TGameFacialAnimation::RestoreFromHandAnimation(float tweenTime) // FUNCTION
 
 
 
-void TGameFacialAnimation::TickPhonemePlayback(float elapsed) // STUB: SHH 0x10874a40 // 99.1%: fNextTime/fPctTween/fLength stack slots rotated.
+void TGameFacialAnimation::TickPhonemePlayback(float elapsed) // FUNCTION: SHH 0x10874a40
 {
 	if (m_pPhonemeData)
 	{
@@ -627,7 +627,7 @@ void TGameFacialAnimation::TickPhonemePlayback(float elapsed) // STUB: SHH 0x108
 							fTweenTime = 0.096f;
 						}
 
-						float fLength = fNextTime - m_fCurrentTime;
+						float fPhonemeLength = fNextTime - m_fCurrentTime;
 
 						if (eCurrentType == PHNTYPE_DIPTHONG)
 						{
@@ -1485,10 +1485,10 @@ void TGameFacialAnimation::SetHeadTrackBlocked(bool bBlocked) // FUNCTION: SHH 0
 	m_bHeadTrackBlocked = bBlocked;
 }
 
-void TGameFacialAnimation::HeadTrackingTempDisable(float seconds) // STUB: SHH 0x10877e10 // File-static ValidateName (0x10877e40) sits inside retail map extent.
+void TGameFacialAnimation::HeadTrackingTempDisable(float seconds) // FUNCTION: SHH 0x10877e10
 {
 	m_headTrackingTempDisableCountdown = seconds;
-	m_fHeadTrackTween = 1.0f;
+	m_fTargetOutOfViewTween = 1.0f;
 }
 
 // FUNCTION: SHH 0x10877e40 static ValidateName
