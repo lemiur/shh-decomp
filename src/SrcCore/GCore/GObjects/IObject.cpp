@@ -45,9 +45,9 @@
 #include "TInstRenderData.h"
 #include "StdMathHomogeneousMatrix.h"
 #include <stdio.h>
-
-// IObject::m_triggerFlags bits; the names follow the "Trigger Flags" property labels in Prop_Serialize.
-static inline TEInterface* IEngine() { return IStandard->base.pIF; } struct TIDLinkHash : public THash<IInstance*> {};
+#include "TargetFinder.h"
+#include "StdMathTrig.h"
+static inline TEInterface* IEngine() { return IStandard->base.pIF; } struct TIDLinkHash : public THash<IInstance*> {}; struct TGTargeterTransform { TVector pos; TMatrix3 invRotation; }; static inline TVector Matrix3TransformVector(const TMatrix3& m, const TVector& v) { TVector res; Matrix3Transform(&res, &m, &v); return res; }
 enum
 {
 	TriggerToggles = 0x1,
@@ -1984,37 +1984,37 @@ void IObject::Render_DebugAttachments(const TDebugDrawOptions& options) // FUNCT
 		}
 	}
 
+}void IObject::Render_Debug(const TDebugDrawOptions& options) // STUB: SHH 0x1033fa30
+{
+	if (options.drawBoundingSpheres && Mesh() && Mesh()->m_pModel.IsPtrValid())
+	{
+		TResource<TRndModel> pModel = Mesh()->m_pModel;
+		for (int i = 0; i < pModel->GetNumMeshes(); i++)
+		{
+			TBoundSphere sphere;
+			Mesh()->m_pModel->GetMesh(i)->GetBoundSphere(sphere);
+			TRnd3DPrim::Line(m4Identity, sphere.GetCenter(), m_matrix.rl, 2.0f, TRGBA(1.0f, 1.0f, 1.0f, 1.0f), false, -1);
+			TMatrix4 identity(true);
+			identity.rl = sphere.GetCenter();
+			TRnd3DPrim::Sphere(identity, sphere.GetRadius(), Render_QueryDebugColor(), 6, 6, true, false, -1);
+		}
+	}
+	if (options.drawCinematics && Cine_IsOnSpline())
+	{
+		TRGBA color(0.0f, 0.0f, 1.0f, 0.5f);
+		TMatrix4 tmWorld = Mtx_GetWorld();
+		TRnd3DPrim::Sphere(tmWorld, 8.0f, color, 12, 12, false, false, -1);
+		TRnd3DPrim::Line(tmWorld, tmWorld.rl, tmWorld.rl + tmWorld.rz.Normal() * 200.0f, 3.0f, color, false, -1);
+		color = TRGBA(0.0f, 1.0f, 0.0f, 0.5f);
+		tmWorld = Mtx_GetKeyframeWorld();
+		TRnd3DPrim::Sphere(tmWorld, 8.0f, color, 12, 12, false, false, -1);
+		TRnd3DPrim::Line(tmWorld, tmWorld.rl, tmWorld.rl + tmWorld.rz.Normal() * 200.0f, 3.0f, color, false, -1);
+	}
+	if (options.drawAttachments)
+	{
+		Render_DebugAttachments(options);
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2537,6 +2537,22 @@ void IObject::Hier_ReorderLast(IObject* pObject) // FUNCTION: SHH 0x10341770
 	m_dChildren.InsertAtIndex(m_dChildren.Length(), pObject);
 }
 
+void IObject::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // FUNCTION: SHH 0x10341860
+{
+	TTimerManager::PushTimer(__FILE__, __LINE__, "GetAsTarget");
+	aProspect.id = id;
+	aProspect.type = GTARGETTYPE_NONE;
+	TVector vDelta = Mtx_GetWorld().rl - aTransform.pos;
+	TVector vRel = Matrix3TransformVector(aTransform.invRotation, vDelta);
+
+	aProspect.xzDistSq = TVector2(vRel.x, vRel.z).LengthSquared();
+	float angle = MATan(vRel.z, vRel.x);
+	if (angle > 3.14159265f)
+		angle -= 6.2831853f;
+	else if (angle < -3.14159265f)
+		angle += 6.2831853f;
+	aProspect.angle = (short)(angle * 57.2957795f);
+	aProspect.y = vRel.y;
 
 
 
@@ -2546,24 +2562,8 @@ void IObject::Hier_ReorderLast(IObject* pObject) // FUNCTION: SHH 0x10341770
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 
@@ -3364,3 +3364,4 @@ template THash<IInstance*>::iterator THash<IInstance*>::FindItem(unsigned int)co
 // FUNCTION: SHH 0x1034ac10 ??$MoveBackwards@PAU?$IInstancePtr@UIObject@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIObject@@@@00@Z
 // FUNCTION: SHH 0x10346190 ??0TTriggerInfo@@QAE@XZ
 // FUNCTION: SHH 0x10346270 ??0TTriggerInfo@@QAE@ABUTString@@0_NH11PBU1@1H@Z
+// FUNCTION: SHH 0x10346390 ??4TBoundSphere@@QAEAAU0@ABU0@@Z
