@@ -632,7 +632,7 @@ struct TInteractiveMeshEntry {
     TInteractiveMeshBound* m_pInteractiveBound; /* +0x004 */
     float m_distanceSQ; /* +0x008 */
     float m_angle; /* +0x00C */
-    TInteractiveMeshEntry(); // iinteractivemesh.h:1356
+    TInteractiveMeshEntry() : m_pInteractiveMesh(0), m_pInteractiveBound(0) {} // iinteractivemesh.h:1356
 }; // sizeof 0x10
 
 namespace physics { struct TRigidBody; }

@@ -33,7 +33,7 @@ struct TAIMovement : public TAIObjectBase
 	virtual void RenderDebug(TAI* pAI) const;
 	virtual void DebugText(TArray<TString>& text, TAI* pAI) const;
 	const TVector& GetActualFaceDir() { return m_vFaceDir; }
-	const TVector& GetMovementDest();
+	const TVector& GetMovementDest() { return m_vDest; }
 	void SetMovementDest(const TVector& vDest, bool bAllowSplines);
 	const TBezierCurve& GetMovementSpline();
 	bool IsUnset() const { return m_eState == MOVESTATE_Unset; }
