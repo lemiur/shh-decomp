@@ -180,73 +180,73 @@ bool TLightEffectInstance::ChangeTemplate(const TLightEffectInstance& inst) // F
 	return ChangeTemplate(inst.m_templateName);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TLightEffectInstance::ChangeTemplate(const TString& TemplateName) // FUNCTION: SHH 0x107bb040
+{
+	if (!m_pLightManager)
+		return false;
+
+	TLightEffectTemplate* pTemplate = m_pLightManager->GetTemplate(*TemplateName);
+	if (pTemplate)
+	{
+		m_pTemplate = pTemplate;
+		m_templateName = TemplateName;
+		m_color = pTemplate->m_aLightEffect.m_aFan.m_rgbColor;
+		m_currentColor = m_color;
+		TLightFan& fan = pTemplate->m_aLightEffect.m_aFan;
+		if (fan.m_bEnableProjector)
+		{
+			if (!m_pProjectorLight && !fan.m_aProjector.m_strSpotLightTexture.IsEmpty() && TGO::RunningEngine() && fan.m_hndTexture.IsPtrValid())
+			{
+				m_pProjectorLight = new TRndProjectorLight(RND_LIGHT_SPOT, fan.m_aProjector.m_attenuationType, fan.m_aProjector.m_bCastShadows, false, true);
+			}
+			if (m_pProjectorLight)
+			{
+				m_pProjectorLight->SetFOV(fan.m_aProjector.m_fFOV * (float)(3.14159265358979323846 / 180.0));
+				m_pProjectorLight->SetColor(m_color);
+				m_pProjectorLight->SetNearClip(fan.m_aProjector.m_fNearClip);
+				m_pProjectorLight->SetFarClip(fan.m_aProjector.m_fFarClip);
+				m_pProjectorLight->SetTexture(fan.m_aProjector.m_hndTexture);
+			}
+		}
+		else
+		{
+			Event_Delete();
+		}
+
+		if (m_pMesh)
+		{
+			delete m_pMesh;
+		}
+		bool bExists = IStandard->base.pIF->pRes->QueryResourceExists(static_cast<const TFileName&>(m_pTemplate->m_meshSpec.m_file.GetFile(REMOVE_EXT)), RESOURCETYPE_MODEL);
+		if (bExists)
+		{
+			m_pMesh = new TGMMesh;
+			m_pMesh->Load(m_pTemplate->m_meshSpec);
+		}
+
+		if (m_pLensFlare)
+		{
+			if (pTemplate->m_aLightEffect.GetLensFlare())
+			{
+				*m_pLensFlare = *pTemplate->m_aLightEffect.GetLensFlare();
+				m_pLensFlare->Init();
+			}
+			else
+			{
+				delete m_pLensFlare;
+				m_pLensFlare = 0;
+			}
+		}
+		else if (pTemplate->m_aLightEffect.GetLensFlare())
+		{
+			m_pLensFlare = new TLensFlare(*pTemplate->m_aLightEffect.GetLensFlare());
+			m_pLensFlare->Init();
+		}
+
+		return true;
+	}
+	return false;
+}
 
 
 
@@ -1721,19 +1721,6 @@ template TTypeInfoPrim TScriptDefTemplate<ILightEffect>::GetTypeInfo();
 template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
 
 // Remaining functions owned by this object.
-
-
-
-
-// STUB: SHH 0x107bb040 ?ChangeTemplate@TLightEffectInstance@@QAE_NABUTString@@@Z // The effect-template replacement and attachment preservation path is open.
-
-
-
-
-
-
-
-
 
 
 
