@@ -1,4 +1,5 @@
 #include "../../Geometry/RndClothMesh.h"
+#include <math.h>
 
 
 
@@ -26,10 +27,35 @@
 
 
 
-
-void TRndClothMesh::Integrate() // STUB: SHH 0x11160ec0
+void TRndClothMesh::Integrate() // FUNCTION: SHH 0x11160ec0
 {
-	// Pending the PC SIMD implementation of this cloth operation.
+	for (unsigned int i = 0; i < m_numOfVertices; ++i)
+	{
+		TRndClothMeshVector vWind;
+		if (m_bUseWind)
+		{
+			TRndClothMeshVector* pNormal = &m_pNormals[i];
+			float fDot = (*pNormal) ^ m_vWindDirection;
+			float fAbsDot = static_cast<float>(fabs(static_cast<double>(fDot)));
+			vWind = TRndClothMeshVector(m_vWindFactor * fAbsDot);
+		}
+		else
+		{
+			vWind = TRndClothMeshVector(0.0f, 0.0f, 0.0f, 0.0f);
+		}
+		float fGravity = m_vConstants.x;
+		float fDamping = m_vConstants.y;
+		TRndClothMeshVector* pOldPos = &m_pOldPositions[i];
+		TRndClothMeshVector* pNewPos = &m_pNewPositions[i];
+		float fWeight = pNewPos->GetW();
+		TRndClothMeshVector vGrav(0.0f, fGravity, 0.0f, 0.0f);
+		TRndClothMeshVector vForce = vGrav * fWeight;
+		TRndClothMeshVector vNext = *pNewPos + ((*pNewPos - *pOldPos - vWind) * fDamping + vWind + vForce);
+		*pOldPos = vNext;
+	}
+	TRndClothMeshVector* pTemp = m_pOldPositions;
+	m_pOldPositions = m_pNewPositions;
+	m_pNewPositions = pTemp;
 
 
 
