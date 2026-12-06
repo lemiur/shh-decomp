@@ -11,6 +11,7 @@
 #include "CommandManager.h"
 #include "SHV_TSilentHillLoadSaveInterface.h"
 #include "StdAssert.h"
+#include "../../Slayer/Engine/eShellManager/gamemanager.h"
 namespace _UI
 {
 // PC command values used by the options screen.
@@ -307,8 +308,15 @@ void _UI::TUIOptionSliderScript::DecrementSlider(_UI::EOptionsScreenSliderType e
 	UpdateSlider(eType, (currentValue - minValue) / (maxValue - minValue));
 }
 
-
-
+void _UI::TUIOptionSliderScript::SetSlider(_UI::EOptionsScreenSliderType eType, float& currentValue, float percent, float minValue, float maxValue) // FUNCTION: SHH 0x10dae830
+{
+	currentValue = minValue + (maxValue - minValue) * percent;
+	if (currentValue < minValue)
+		currentValue = minValue;
+	if (currentValue > maxValue)
+		currentValue = maxValue;
+	UpdateSlider(eType, (currentValue - minValue) / (maxValue - minValue));
+}
 
 _UI::TUIStartScript::TUIStartScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10db2420
 	: TUISilentHillScript(pMasterScript)
@@ -327,6 +335,12 @@ bool _UI::TUIStartScript::Call(TIDString message) // FUNCTION: SHH 0x10db2480
 
 void _UI::TUIStartScript::Tick(float elapsed) // FUNCTION: SHH 0x10db24f0
 {
+}
+
+void _UI::TUIStartScript::ParseScriptMessage(TIDString scriptMessage) // FUNCTION: SHH 0x10db2500
+{
+	if (scriptMessage == TIDStringLiteral("ExitGame"))
+		TGameManager::m_flags |= 1;
 }
 
 void _UI::TUIControlsScript::StartPolling(unsigned char command) // FUNCTION: SHH 0x10db21d0
@@ -424,6 +438,14 @@ void _UI::TUICursorScript::Tick(float elapsed) // FUNCTION: SHH 0x10dafdd0
 {
 }
 
+void _UI::TUICursorScript::ParseScriptMessage(TIDString scriptMessage) // FUNCTION: SHH 0x10dafde0
+{
+	if (scriptMessage == TIDStringLiteral("EnableCursor"))
+		IUIManager::Instance()->EnableCursor();
+	else if (scriptMessage == TIDStringLiteral("DisableCursor"))
+		IUIManager::Instance()->DisableCursor();
+}
+
 _UI::TUIControlsScript::TUIControlsScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10daff70
 	: TUISilentHillScript(pMasterScript)
 {
@@ -442,6 +464,98 @@ bool _UI::TUIControlsScript::Call(TIDString message) // FUNCTION: SHH 0x10dafff0
 {
 	ParseScriptMessage(message);
 	return true;
+}
+
+void _UI::TUIControlsScript::Tick(float elapsed) // FUNCTION: SHH 0x10db0060
+{
+	if (m_bPolling)
+	{
+		m_pollDelay -= elapsed;
+		if (m_pollDelay > 0.0f)
+			return;
+
+		unsigned char deviceIndex = 0;
+		if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsAnyKeyboardKeyDown())
+		{
+			if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsKeyBoardKeyDown(1))
+			{
+				StopPolling();
+				return;
+			}
+			unsigned char key = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetKeyboardKeyDown(deviceIndex);
+			RemapCommandWithBinding(m_polledCommand, 0, deviceIndex, 0, key);
+			StopPolling();
+		}
+		else if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsAnyMouseButtonDown())
+		{
+			unsigned char button = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetMouseButtonDown(deviceIndex);
+			RemapCommandWithBinding(m_polledCommand, 1, deviceIndex, 2, button);
+			StopPolling();
+		}
+		else if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsAnyControllerAxisMoving())
+		{
+			unsigned char axis = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetControllerAxisMoving(deviceIndex);
+			RemapCommandWithBinding(m_polledCommand, 2, deviceIndex, 1, axis);
+			StopPolling();
+		}
+		else if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsAnyControllerButtonDown())
+		{
+			unsigned char button = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetControllerButtonDown(deviceIndex);
+			RemapCommandWithBinding(m_polledCommand, 2, deviceIndex, 2, button);
+			StopPolling();
+		}
+	}
+}
+
+void _UI::TUIVideoScript::ResetToCurrentValues() // FUNCTION: SHH 0x10daf7a0
+{
+	m_resolutionIndex = 0;
+	m_refreshIndex = 0;
+	m_quality = 0;
+
+	unsigned int count = m_screenModes.Length();
+	for (unsigned int i = 0; i < count; ++i)
+	{
+		TScreenMode& mode = m_screenModes[i];
+		if ((unsigned int)IStandard->base.pIF->pDynamicParams->ScreenResWidth == mode.m_width &&
+			(unsigned int)IStandard->base.pIF->pDynamicParams->ScreenResHeight == mode.m_height)
+		{
+			m_resolutionIndex = i;
+			break;
+		}
+	}
+
+	for (int i = 0; i < m_screenModes[m_resolutionIndex].m_refreshRates.Length(); ++i)
+	{
+		if ((unsigned int)IStandard->base.pIF->pDynamicParams->ScreenRefresh == m_screenModes[m_resolutionIndex].m_refreshRates[i])
+		{
+			m_refreshIndex = i;
+			break;
+		}
+	}
+
+	if (IStandard->base.pIF->pDynamicParams->LowQualityShaders)
+		m_quality = 0;
+	else
+		m_quality = 1;
+}
+
+void _UI::TUIVideoScript::UpdateText() // FUNCTION: SHH 0x10daf990
+{
+	TScreenMode& curMode = m_screenModes[m_resolutionIndex];
+	TString str("%i x %i", curMode.m_width, curMode.m_height);
+	TUINonLocalizedTextScreenItem* pText = rtti_cast<TUINonLocalizedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("VideoScreen"))->GetScreenItem("ResolutionValueText"));
+	pText->SetNonLocalizedText(str);
+
+	str.Set("%i Hz", curMode.m_refreshRates[m_refreshIndex]);
+	pText = rtti_cast<TUINonLocalizedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("VideoScreen"))->GetScreenItem("RefreshValueText"));
+	pText->SetNonLocalizedText(str);
+
+	TUITextScreenItem* pScreenItem = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("VideoScreen"))->GetScreenItem("QualityValueText"));
+	if (m_quality == 0)
+		pScreenItem->SetText(TIDStringLiteral("IDS_SHELL_QUALITY_MEDIUM"));
+	else
+		pScreenItem->SetText(TIDStringLiteral("IDS_SHELL_QUALITY_HIGH"));
 }
 
 // Compiler-generated in this object:
