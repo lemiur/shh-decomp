@@ -14,7 +14,7 @@
 #include "GObjects/GO.h"
 #include "GObjects/CharScriptImplement.h"
 
-
+#include "GObjects/IInteractiveMesh.h"
 
 
 
@@ -622,144 +622,144 @@ bool TAIStateUseHint::UpdateCurrentTask_Pause(const TAIHintDependency& hintDep) 
 
 
 
-// bool TAIStateUseHint::UpdateCurrentTask_Interact(const TAIHintDependency& hintDep) // STUB: SHH 0x106db330
 
+bool TAIStateUseHint::UpdateCurrentTask_Interact(const TAIHintDependency& hintDep) // FUNCTION: SHH 0x106db330
+{
+	TAIHintDependency::TAIHintDependencyInfo_Interact* pTask = (TAIHintDependency::TAIHintDependencyInfo_Interact*)hintDep.GetData();
+	if (!pTask)
+	{
+		ASSERT(0);
+		return true;
+	}
 
 
 
+	IInteractiveMesh* pMesh = pTask->m_pInteractiveMesh;
+	if (!pMesh)
+	{
 
+		Warning(WARNING_LevelDesign, TString("Hint %d has an INTERACT dependency with no IInteractiveMesh.", m_pUseHint->GetID()));
+		return true;
+	}
 
 
 
 
+	m_currentIMSState = pMesh->m_idsState;
 
+	if (m_currentIMSState == pTask->m_failureState)
+	{
+		m_eStateStatus = STATESTATUS_Failed;
+		m_bTaskInProgress = false;
 
+		if (pTask->m_bCancelTaskOnFailure)
+			ClearHintTask();
 
 
+		Warning(WARNING_LevelDesign, TString("Hint %d has an INTERACT dependency, which reached the failure state of \"%s\".", m_pUseHint->GetID(), pTask->m_failureState.ToString().GetBufPtr()));
 
+		return true;
+	}
+	else if (m_currentIMSState == pTask->m_successState)
+	{
+		m_bTaskInProgress = false;
 
 
 
+		if (m_bNeedToShiftZAfterInteract)
+		{
+			Interact_ShiftZ(pTask);
+			m_bNeedToShiftZAfterInteract = false;
+		}
 
+		return true;
+	}
+	else if (m_bTaskInProgress && !m_pAI->GetCharacter()->GetInteractiveMesh())
+	{
 
 
+		m_bTaskInProgress = false;
+		m_eStateStatus = STATESTATUS_Failed;
 
 
+		NotifyHintOfDeparture();
 
+		if (pTask->m_bCancelTaskOnFailure)
+			ClearHintTask();
 
+		return false;
+	}
 
 
 
 
+	m_bNeedToShiftZAfterInteract = true;
 
 
 
+	if (!m_bTaskInProgress && m_pAI->m_pCharacter->GetInteractiveMesh() != pMesh)
+	{
 
 
+		bool bAutoStarting = false;
+		bool bAlign = false;
+		bool bHasReq = true;
+		bool bHasFailSequence = false;
+		float HorizDist = 0.0f;
+		float Angle = 0.0f;
+		scripting::TScriptCharacter::ReplicatedControls Controls;
 
 
+		if (!pMesh->ReadyToUse(m_pAI->GetCharacter(), bAutoStarting, bAlign, HorizDist, Angle, Controls, bHasReq, bHasFailSequence, 30.0f, 10.0f))
+		{
 
 
+			Warning(WARNING_LevelDesign, TString("AI %d Failed IMS dependency on hint %d because IMS %d is not ready for use.", m_pAI->GetHOBJECT(), m_pUseHint->GetID(), pMesh->GetID()));
+			m_bTaskInProgress = false;
 
+			m_eStateStatus = STATESTATUS_Failed;
+			if (pTask->m_bCancelTaskOnFailure) ClearHintTask();
 
+			return true;
+		}
 
 
 
+		bool bSuccess = false;
+		for (unsigned int iTouching = 0; iTouching < m_pAI->GetCharacter()->m_dTouching.Length(); ++iTouching)
+		{
+			TOverlapData& overlapData = m_pAI->GetCharacter()->m_dTouching[iTouching];
+			if (overlapData.objectId == pMesh->GetID())
+			{
+				bSuccess = pMesh->StartInteraction(m_pAI->GetCharacter()->GetID(), overlapData.otherBoundIndex, -1, -1, false, false);
+				break;
+			}
+		}
 
+		if (!bSuccess)
+		{
 
+			Warning(WARNING_LevelDesign, TString("AI %d Failed IMS dependency on hint %d because StartInteraction() failed on IMS %d.", m_pAI->GetHOBJECT(), m_pUseHint->GetID(), pMesh->GetID()));
 
 
 
+			m_bTaskInProgress = false;
+			m_eStateStatus = STATESTATUS_Failed;
 
+			if (pTask->m_bCancelTaskOnFailure) ClearHintTask();
+			return true;
+		}
 
 
 
 
+		m_bIgnoreFacing = true;
 
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_bTaskInProgress = true;
+	return false;
+}
 
 
 
