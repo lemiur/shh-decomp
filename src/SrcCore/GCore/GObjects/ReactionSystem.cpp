@@ -14,8 +14,8 @@ typedef unsigned char Byte;
 static char g_szBuffer[1024];
 // GLOBAL: SHH 0x11aa0268
 static TReactionTable* g_pReactionTableList;
-
-
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+static inline bool EqualsI(const TString& str1, const char* str2) { return StrICmp(*str1, str2) == 0; }
 
 
 
@@ -736,12 +736,12 @@ short TReactionTable::Find_StringIndex(const TString& compare) const // FUNCTION
 	}
 }
 
-bool TReactionTable::ReCache(const char* baseFilename) // STUB: SHH 0x107070c0 // blocked on EqualsI(const TString&, const char*) overload and IStandard->base.pIF->Res() temp
+bool TReactionTable::ReCache(const char* baseFilename) // FUNCTION: SHH 0x107070c0
 {
 	TReactionTable* pTable = NULL;
 	for (TReactionTable* pScan = g_pReactionTableList; pScan; pScan = pScan->pNext)
 	{
-		if (EqualsI(*pScan->pLockInfo->lockName, baseFilename))
+		if (EqualsI(pScan->pLockInfo->lockName, baseFilename))
 		{
 			pTable = pScan;
 			break;
@@ -755,7 +755,7 @@ bool TReactionTable::ReCache(const char* baseFilename) // STUB: SHH 0x107070c0 /
 	StrCat(fullPath, baseFilename);
 	StrCat(fullPath, ".csv");
 
-	if (!IStandard->base.pIF->Res()->QueryResourceExists(fullPath, RESOURCETYPE_CSVFILE))
+	if (!IEngine()->pRes->QueryResourceExists(fullPath, RESOURCETYPE_CSVFILE))
 	{
 		sprintf(g_szBuffer, "Couldn't open character table file '%s'", fullPath);
 		Abort(g_szBuffer);
@@ -763,9 +763,9 @@ bool TReactionTable::ReCache(const char* baseFilename) // STUB: SHH 0x107070c0 /
 		return false;
 	}
 
-	IStandard->base.pIF->Res()->BeginDebugLock();
+	IEngine()->Res()->BeginDebugLock();
 	TReactionTable* pData = LoadReactions(fullPath, pTable->tableType);
-	IStandard->base.pIF->Res()->EndDebugLock();
+	IEngine()->Res()->EndDebugLock();
 	if (!pData)
 		return false;
 
@@ -786,7 +786,7 @@ bool TReactionTable::ReCache(const char* baseFilename) // STUB: SHH 0x107070c0 /
 	return true;
 }
 
-TReactionTable* TReactionTable::Cache(const char* baseFilename, int tableType) // STUB: SHH 0x10707530 // 886/886 (98.4%): retail saves IStandard->base.pIF in temp before loading pRes.
+TReactionTable* TReactionTable::Cache(const char* baseFilename, int tableType) // FUNCTION: SHH 0x10707530
 {
 	if (!baseFilename)
 		return NULL;
@@ -797,14 +797,14 @@ TReactionTable* TReactionTable::Cache(const char* baseFilename, int tableType) /
 
 	for (TReactionTable* pTable = g_pReactionTableList; pTable; pTable = pTable->pNext)
 	{
-		if (EqualsI(*pTable->pLockInfo->lockName, baseFilename))
+		if (EqualsI(pTable->pLockInfo->lockName, baseFilename))
 		{
 			pTable->pLockInfo->lockCount++;
 			return pTable;
 		}
 	}
 
-	if (!IStandard->base.pIF->Res()->QueryResourceExists(szFilename, RESOURCETYPE_CSVFILE))
+	if (!IEngine()->pRes->QueryResourceExists(szFilename, RESOURCETYPE_CSVFILE))
 	{
 		sprintf(g_szBuffer, "Couldn't open character table file '%s'", szFilename);
 		Abort(g_szBuffer);
@@ -877,7 +877,7 @@ reaction::TStringArray::TStringArray() : pStrTable(0) // FUNCTION: SHH 0x1070f3d
 }
 
 
-reaction::TStringArray::~TStringArray() // FUNCTION: SHH 0x1070f400
+inline reaction::TStringArray::~TStringArray() // FUNCTION: SHH 0x1070f400
 {
 	delete pStrTable;
 }
@@ -951,19 +951,19 @@ void reaction::TStringArray::RemoveChar(char ch, int index) // STUB: SHH 0x1070f
 	{
 		if (index >= 0 && i != index)
 			continue;
-		const char* pSrc = dEntry.At(i);
-		char* pDst = const_cast<char*>(dEntry.At(i));
-		while (*pSrc)
+		char* read = const_cast<char*>(dEntry.At(i));
+		char* write = const_cast<char*>(dEntry.At(i));
+		while (*read)
 		{
-			if (*pSrc == ch)
+			if (*read == ch)
 			{
-				++pSrc;
+				++read;
 				continue;
 			}
-			*pDst++ = *pSrc++;
+			*write++ = *read++;
 		}
-		if (pDst != pSrc)
-			*pDst = *pSrc;
+		if (write != read)
+			*write = *read;
 	}
 }
 
@@ -1132,7 +1132,7 @@ template void TArray<TSubtable_Rule*>::Erase(TSubtable_Rule**, TSubtable_Rule**)
 template void TArray<TSubtable*>::Erase(TSubtable**, TSubtable**);
 // FUNCTION: SHH 0x1070fe00 ??0TReactionRule@@QAE@XZ
 // FUNCTION: SHH 0x107119e0 ??0TReactionRule@@QAE@ABU0@@Z
-// STUB: SHH 0x10711ef0 ??1TSubtable_Rule@@QAE@XZ
+// FUNCTION: SHH 0x10711ef0 ??1TSubtable_Rule@@QAE@XZ
 
 // FUNCTION: SHH 0x10710040 ??0?$TArray@UTReactionRule@@@@QAE@XZ
 template TArray<TReactionRule>::TArray();
@@ -1160,7 +1160,7 @@ template void TArray<TReactionSubtable>::OnHeapReset();
 template int TArray<TReactionSubtable>::Add(TReactionSubtable const&);
 // FUNCTION: SHH 0x10711330 ??$ClearAndDelete@U?$TArray@PAUTSubtable_Move@@@@@@YAXAAU?$TArray@PAUTSubtable_Move@@@@@Z
 template void ClearAndDelete<TArray<TSubtable_Move*> >(TArray<TSubtable_Move*>&);
-// STUB: SHH 0x10711410 ??$ClearAndDelete@U?$TArray@PAUTSubtable_Rule@@@@@@YAXAAU?$TArray@PAUTSubtable_Rule@@@@@Z
+// FUNCTION: SHH 0x10711410 ??$ClearAndDelete@U?$TArray@PAUTSubtable_Rule@@@@@@YAXAAU?$TArray@PAUTSubtable_Rule@@@@@Z
 template void ClearAndDelete<TArray<TSubtable_Rule*> >(TArray<TSubtable_Rule*>&);
 // FUNCTION: SHH 0x107118c0 ??$ClearAndDelete@U?$TArray@PAUTSubtable@@@@@@YAXAAU?$TArray@PAUTSubtable@@@@@Z
 template void ClearAndDelete<TArray<TSubtable*> >(TArray<TSubtable*>&);
