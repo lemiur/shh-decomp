@@ -2020,8 +2020,8 @@ template TRndClothMeshData_TaperedCapsule*& TArray<TRndClothMeshData_TaperedCaps
 template void TArray<TRndClothMeshData_TaperedCapsule*>::Erase(TRndClothMeshData_TaperedCapsule**, TRndClothMeshData_TaperedCapsule**);
 template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCapsule*>::Allocate(int);
 
-// STUB: SHH 0x1102f720 ?SaveToArchive@TRndClothMeshData@@QAEXAAUTArchive@@@Z // The serialized cloth-data field order and archive tags still need reconstruction.
-// STUB: SHH 0x110303c0 ?LoadFromArchive@TRndClothMeshData@@QAEXAAUTArchive@@@Z // The archive version branches, typed allocation, and element reads remain open.
+
+
 
 
 
