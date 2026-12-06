@@ -1886,187 +1886,6 @@ void TResourceManager::GetDependencies(TResource_Base* resource, TArray<TFileDep
 
 
 
-// STUB: SHH 0x10f16880 void TResourceManager::SortResourcesForPakFile(TArray<TResource_Base *>& sortedResources) // Open. The pak dependency sort and grouping rules remain open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TResourceManager::ConsolidateStreamingResources() // FUNCTION: SHH 0x10f16f10
-{
-
-
-	if (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->setPackMode && IStandard->base.pIF->pStaticParams->enableStreaming)
-	{
-		BeginStreamGroup(GlobalStreamingGroup);
-		unsigned int i = m_numResources;
-
-		while (i--)
-		{
-
-			TResource_Base& res = m_resources[i];
-
-			if (res.m_flags & RESOURCEFLAG_STREAMING)
-			{
-
-
-
-
-
-
-
-				if (FindResource(res.m_filename, res.m_type))
-				{
-					if (IStandard->base.pIF->pStreamMgr)
-					{
-						TString resourcename = res.m_filename.ToString();
-						resourcename.Append(QueryResourceTypeExtension(res.m_type));
-
-						resourcename.ToLower();
-						IStandard->base.pIF->pStreamMgr->StreamingLog(TString("Resource %s set to stream in group %d but a global version exists.", resourcename.GetBufPtr(), res.m_streamGroup));
-					}
-
-					res.m_flags &= ~RESOURCEFLAG_STREAMING;
-					res.m_flags |= RESOURCEFLAG_DISABLED | RESOURCEFLAG_DEAD;
-				}
-			}
-		}
-
-		EndStreamGroup();
-	}
-}
-
-void TResourceManager::RegisterStreamingResources() // FUNCTION: SHH 0x10f170d0
-{
-
-	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStreamMgr && IStandard->base.pIF->pStaticParams->enableStreaming)
-	{
-		for (unsigned int i = 0; i < m_numResources; ++i)
-		{
-
-
-			TResource_Base* pResource = &m_resources[i];
-
-
-
-
-
-			if (pResource->m_flags & RESOURCEFLAG_STREAMING)
-			{
-				if (pResource->m_type == RESOURCETYPE_MATERIAL)
-				{
-					pResource->m_flags &= ~RESOURCEFLAG_STREAMING;
-				}
-				else
-					IStandard->base.pIF->pStreamMgr->RegisterStreamingResource(&m_resources[i]);
-			}
-		}
-	}
-}
-
-void TResourceManager::LoadGlobalResources() // FUNCTION: SHH 0x10f171a0
-{
-	LoadAllResources(true);
-
-	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->logXML)
-
-		LogMemoryStats();
-
-}
-
 static int s_loadOrder[] =
 {
 	4, 3, 2, 39, 40, 10, 11, 13, 14, 18, 16, 17, 19, 20, 24, 26, 27, 28, 29, 21, 22, 25, 41, 42,
@@ -2074,6 +1893,104 @@ static int s_loadOrder[] =
 	30, 34, 1, 12, 6, 9, 23, 15, 31, 0, 33, 35, 32, 7, 8, 43, 44, 38
 };
 static unsigned int s_loadOrderCount = sizeof(s_loadOrder) / sizeof(s_loadOrder[0]);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // LoadAllResources placed on its PC timer lines below.
 
 
@@ -2346,111 +2263,194 @@ static unsigned int s_loadOrderCount = sizeof(s_loadOrder) / sizeof(s_loadOrder[
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TResourceManager::SortResourcesForPakFile(TArray<TResource_Base*>& sortedResources) // FUNCTION: SHH 0x10f16880
+{
+	sortedResources.SetLength(m_numResources, 0);
+	int numGroups = IStandard->base.pIF->pStreamMgr->GetNumStreamGroups();
+	int iEntry = 0;
+	int numSkipped = 0; // original dead local (debug-only logging stripped in Release)
+	int count = 0;
+	bool bHasErrors = false;
+	for (unsigned int iResource = 0; iResource < m_numResources; ++iResource)
+	{
+		TResource_Base* pRes = &m_resources[iResource];
+		if ((pRes->m_flags & 0x40) && (pRes->m_flags & RESOURCEFLAG_GLOBALPAK))
+		{
+			pRes->m_flags &= ~RESOURCEFLAG_DISABLED;
+			pRes->m_flags |= RESOURCEFLAG_FORCE_LOOSE;
+		}
+	}
+	for (int streamGroup = -2; streamGroup < numGroups; ++streamGroup)
+	{
+		int numTypes = RESOURCETYPE_COUNT;
+		int iType = 0;
+		int startEntry = iEntry;
+		while (s_loadOrder[iType] != -1)
+		{
+			unsigned short type = static_cast<unsigned short>(s_loadOrder[iType]);
+			if (streamGroup < 0 || type == RESOURCETYPE_TEXTURE || type == RESOURCETYPE_MODEL)
+			{
+				for (unsigned int iResource = 0; iResource < m_numResources; ++iResource)
+				{
+					TResource_Base& Res = m_resources[iResource];
+					if (Res.m_type != type)
+						continue;
+					if ((Res.m_flags & RESOURCEFLAG_DISABLED) || (Res.m_type != RESOURCETYPE_MATERIAL && (Res.m_flags & RESOURCEFLAG_FORCE_LOOSE)))
+						continue;
+					if (Res.m_type == RESOURCETYPE_MATERIAL && Res.m_streamGroup >= 0)
+					{
+						if (streamGroup == -1)
+						{
+							sortedResources[iEntry++] = &m_resources[iResource];
+						}
+						continue;
+					}
+					if (Res.m_streamGroup != streamGroup)
+						continue;
+					sortedResources[iEntry++] = &m_resources[iResource];
+				}
+			}
+			++iType;
+		}
+		++iType;
+		numTypes = sizeof(s_loadOrder) / sizeof(s_loadOrder[0]);
+		while (iType < numTypes)
+		{
+			unsigned short type = static_cast<unsigned short>(s_loadOrder[iType]);
+			if (streamGroup < 0 || type == RESOURCETYPE_SECTOR)
+			{
+				for (unsigned int iResource = 0; iResource < m_numResources; ++iResource)
+				{
+					TResource_Base* pRes = &m_resources[iResource];
+					if (pRes->m_flags & (RESOURCEFLAG_DISABLED | RESOURCEFLAG_FORCE_LOOSE))
+						continue;
+					if (pRes->m_streamGroup == streamGroup && pRes->m_type == s_loadOrder[iType])
+					{
+						sortedResources[iEntry++] = pRes;
+					}
+				}
+			}
+			++iType;
+		}
+		for (unsigned int iResource = 0; iResource < m_numResources; ++iResource)
+		{
+			TResource_Base* pRes = &m_resources[iResource];
+			if (pRes->m_streamGroup != streamGroup)
+				continue;
+			if (pRes->m_type == RESOURCETYPE_MATERIAL && (pRes->m_flags & RESOURCEFLAG_FORCE_LOOSE))
+				continue;
+			if ((pRes->m_flags & RESOURCEFLAG_FORCE_LOOSE) && !(pRes->m_flags & RESOURCEFLAG_DISABLED))
+			{
+				sortedResources[iEntry++] = pRes;
+			}
+		}
+		for (unsigned int iResource = 0; iResource < m_numResources; ++iResource)
+		{
+			TResource_Base* pRes = &m_resources[iResource];
+			if (pRes->m_streamGroup != streamGroup)
+				continue;
+			if (pRes && (pRes->m_flags & RESOURCEFLAG_DISABLED))
+			{
+				sortedResources[iEntry++] = pRes;
+			}
+		}
+	}
+
+
+
+
+
+	int nRemoved = 0;
+	unsigned int i = m_numResources;
+	while (i--)
+	{
+		if (sortedResources[i] == 0)
+		{
+			ASSERTMSG(0, "Some resources failed to add during pak sorting!");
+			sortedResources.Remove(i);
+			++nRemoved;
+		}
+		else
+			break;
+	}
+
+
+
+
+
+
+
+
+
+	for (unsigned int iResource = 0; iResource < m_numResources; ++iResource)
+	{
+		TResource_Base& Res = m_resources[iResource];
+		bool WasFound = false;
+		for (int iSortedResource = 0, cSortedResource = sortedResources.Length(); iSortedResource < cSortedResource; ++iSortedResource)
+		{
+			if (sortedResources[iSortedResource] == &Res)
+			{
+				WasFound = true;
+				break;
+			}
+		}
+		ASSERTMSG(WasFound, TErrorString("Asset sorting issue during pack creation, asset %s is missing from the sort list.", Res.m_filename.ToCharPtr()));
+	}
+}
+
+void TResourceManager::ConsolidateStreamingResources() // FUNCTION: SHH 0x10f16f10
+{
+	if (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->setPackMode && IStandard->base.pIF->pStaticParams->enableStreaming)
+	{
+		BeginStreamGroup(GlobalStreamingGroup);
+		unsigned int i = m_numResources;
+		while (i--)
+		{
+			TResource_Base& res = m_resources[i];
+			if (res.m_flags & RESOURCEFLAG_STREAMING)
+			{
+				if (FindResource(res.m_filename, res.m_type))
+				{
+					if (IStandard->base.pIF->pStreamMgr)
+					{
+						TString resourcename = res.m_filename.ToString();
+						resourcename.Append(QueryResourceTypeExtension(res.m_type));
+						resourcename.ToLower();
+						IStandard->base.pIF->pStreamMgr->StreamingLog(TString("Resource %s set to stream in group %d but a global version exists.", resourcename.GetBufPtr(), res.m_streamGroup));
+					}
+					res.m_flags &= ~RESOURCEFLAG_STREAMING;
+					res.m_flags |= RESOURCEFLAG_DISABLED | RESOURCEFLAG_DEAD;
+				}
+			}
+		}
+		EndStreamGroup();
+	}
+}
+
+void TResourceManager::RegisterStreamingResources() // FUNCTION: SHH 0x10f170d0
+{
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStreamMgr && IStandard->base.pIF->pStaticParams->enableStreaming)
+	{
+		for (unsigned int i = 0; i < m_numResources; ++i)
+		{
+			TResource_Base* pResource = &m_resources[i];
+			if (pResource->m_flags & RESOURCEFLAG_STREAMING)
+			{
+				if (pResource->m_type == RESOURCETYPE_MATERIAL)
+					pResource->m_flags &= ~RESOURCEFLAG_STREAMING;
+				else
+					IStandard->base.pIF->pStreamMgr->RegisterStreamingResource(&m_resources[i]);
+			}
+		}
+	}
+}
+
+void TResourceManager::LoadGlobalResources() // FUNCTION: SHH 0x10f171a0
+{
+	LoadAllResources(true);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->logXML)
+		LogMemoryStats();
+}
 
 
 
