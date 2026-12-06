@@ -1,4 +1,5 @@
 #include "../../Geometry/RndClothMesh.h"
+#include "../../Geometry/RndVtxFormat.h"
 #include <math.h>
 
 
@@ -2310,9 +2311,53 @@ void TRndClothMesh::UpdateRenderData(bool bNormalizeNormals) // STUB: SHH 0x1116
 
 
 
-void TRndClothMesh::RenderToVertexBuffer(unsigned short streamIndex, const TRndVtxFormat* pVtxFormat, void* pVtxBuffer) // STUB: SHH 0x11163560
+static unsigned int PackNormal(const TRndClothMeshVector* pVec) // FUNCTION: SHH 0x111634d0 static PackNormal
 {
-	// Pending the PC SIMD implementation of this cloth operation.
+	unsigned char x = static_cast<unsigned char>((pVec->x + 1.0) * 127.5);
+	unsigned char y = static_cast<unsigned char>((pVec->y + 1.0) * 127.5);
+	unsigned char z = static_cast<unsigned char>((pVec->z + 1.0) * 127.5);
+	return ((z & 0xFF) << 16) | ((y & 0xFF) << 8) | (x & 0xFF);
+}
+
+void TRndClothMesh::RenderToVertexBuffer(unsigned short streamIndex, const TRndVtxFormat* pVtxFormat, void* pVtxBuffer) // STUB: SHH 0x11163560 // 990/976B: aoInt*(1.0f/255.0f) emits SSE2 cvtsi2ss+mulsd instead of retail x87 fild+fmul.
+{
+	const unsigned int posOffset = pVtxFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_POSITION, 0, 0);
+	const unsigned int normalOffset = pVtxFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_NORMAL, 0, 0);
+	const unsigned int tangentOffset = pVtxFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_TANGENT, 0, 0);
+	const unsigned int bitangentOffset = pVtxFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_BINORMAL, 0, 0);
+	unsigned short stride = const_cast<TRndVtxFormat*>(pVtxFormat)->CalculateVtxSizeForStream(0);
+	TRndClothMeshVector* pSrcPos = m_pNewPositions;
+	unsigned char* pDst = static_cast<unsigned char*>(pVtxBuffer);
+	m_vMinPosition = TRndClothMeshVector(5000000.0f, 5000000.0f, 5000000.0f, 5000000.0f);
+	m_vMaxPosition = TRndClothMeshVector(-5000000.0f, -5000000.0f, -5000000.0f, -5000000.0f);
+
+	for (unsigned int i = 0; i < m_numOfVertices; ++i)
+	{
+		float* pOutPos = reinterpret_cast<float*>(pDst + posOffset);
+		TRndClothMeshVector* pPos = pSrcPos;
+		pOutPos[0] = pPos->x;
+		pOutPos[1] = pPos->y;
+		pOutPos[2] = pPos->z;
+
+		unsigned int* pOutNormal = reinterpret_cast<unsigned int*>(pDst + normalOffset);
+		int aoInt = (*pOutNormal >> 24) & 0xFF;
+		float aoFloat = aoInt * (1.0f / 255.0f);
+		unsigned char aoByte = static_cast<unsigned char>(aoFloat * 255.0);
+		float packedNormal = static_cast<float>(((aoByte & 0xFF) << 24) | PackNormal(&m_pNormals[i]));
+		*pOutNormal = static_cast<unsigned int>(packedNormal);
+
+		unsigned int* pOutTangent = reinterpret_cast<unsigned int*>(pDst + tangentOffset);
+		*pOutTangent = PackNormal(&m_pTangents[i]);
+
+		unsigned int* pOutBitangent = reinterpret_cast<unsigned int*>(pDst + bitangentOffset);
+		*pOutBitangent = PackNormal(&m_pBitangents[i]);
+
+		m_vMinPosition = TRndClothMeshVector::Min(m_vMinPosition, *pPos);
+		m_vMaxPosition = TRndClothMeshVector::Max(m_vMaxPosition, *pPos);
+
+		pDst += stride;
+		++pSrcPos;
+	}
 
 
 
