@@ -25,7 +25,7 @@ struct TCommit_FlyToTarget : public TCommitCharacterPhysics /* +0x0 */
 	void SetBlendAmount(float amount) { m_blendAmount = amount; }
 	bool MidairCollision() const { return m_midairCollision; }
 	float HowMuchFlightIsComplete() const { return m_elapsedTime / m_travelTime; }
-	void Attach() { m_isAttached = true; }
+	void Attach() { m_elapsedTime = m_travelTime; m_isAttached = true; }
 	bool IsAttached() const { return m_isAttached; }
 	void SetFlightSpeed(float speed) { m_speedModifier = speed; }
 	float GetDistanceSqFromPlayer();

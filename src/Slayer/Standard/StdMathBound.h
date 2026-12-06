@@ -129,15 +129,15 @@ inline TBoundBox::TBoundBox(const TBoundBox& bb) // FUNCTION: SHH 0x10092a70
 
 inline void TBoundBox::AddPoint(const TVector& vPoint)
 {
-	m_vMin.x = MMin(m_vMin.x, vPoint.x);
-	m_vMin.y = MMin(m_vMin.y, vPoint.y);
-	m_vMin.z = MMin(m_vMin.z, vPoint.z);
-	m_vMax.x = MMax(m_vMax.x, vPoint.x);
-	m_vMax.y = MMax(m_vMax.y, vPoint.y);
-	m_vMax.z = MMax(m_vMax.z, vPoint.z);
+	m_vMin.x = MathMin(m_vMin.x, vPoint.x);
+	m_vMin.y = MathMin(m_vMin.y, vPoint.y);
+	m_vMin.z = MathMin(m_vMin.z, vPoint.z);
+	m_vMax.x = MathMax(m_vMax.x, vPoint.x);
+	m_vMax.y = MathMax(m_vMax.y, vPoint.y);
+	m_vMax.z = MathMax(m_vMax.z, vPoint.z);
 }
 
-inline TBoundBox::TBoundBox(const TVector& vMin, const TVector& vMax) // STUB: SHH 0x10093360 // The two AddPoint expansions have a different instruction schedule.
+inline TBoundBox::TBoundBox(const TVector& vMin, const TVector& vMax) // FUNCTION: SHH 0x10093360
 {
 	Reset();
 	AddPoint(vMin);
@@ -214,6 +214,22 @@ inline void TBoundBox::SplitQuad(TBoundBox* box) const // STUB: SHH 0x10093a70 /
 	box[1] = TBoundBox(TVector(vMin.x, vMin.y, center.z), TVector(center.x, vMax.y, vMax.z));
 	box[2] = TBoundBox(vMin, TVector(center.x, vMax.y, center.z));
 	box[3] = TBoundBox(TVector(center.x, vMin.y, vMin.z), TVector(vMax.x, vMax.y, center.z));
+}
+
+inline void TBoundBox::SplitOct(TBoundBox* box) const // FUNCTION: SHH 0x108a0360
+{
+	TVector cent = GetCenter();
+	TVector emax(m_vMax);
+	TVector emin(m_vMin);
+
+	box[0] = TBoundBox(TVector(cent.x, cent.y, cent.z), TVector(emax.x, emax.y, emax.z));
+	box[1] = TBoundBox(TVector(cent.x, cent.y, cent.z), TVector(emin.x, emax.y, emax.z));
+	box[2] = TBoundBox(TVector(cent.x, cent.y, cent.z), TVector(emax.x, emin.y, emax.z));
+	box[3] = TBoundBox(TVector(cent.x, cent.y, cent.z), TVector(emin.x, emin.y, emax.z));
+	box[4] = TBoundBox(TVector(cent.x, cent.y, cent.z), TVector(emax.x, emax.y, emin.z));
+	box[5] = TBoundBox(TVector(cent.x, cent.y, cent.z), TVector(emin.x, emax.y, emin.z));
+	box[6] = TBoundBox(TVector(cent.x, cent.y, cent.z), TVector(emax.x, emin.y, emin.z));
+	box[7] = TBoundBox(TVector(cent.x, cent.y, cent.z), TVector(emin.x, emin.y, emin.z));
 }
 
 inline void TBoundSphere::ToBoundBox(TBoundBox& retVal) const // FUNCTION: SHH 0x100a48b0

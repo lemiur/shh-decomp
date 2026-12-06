@@ -369,7 +369,10 @@ struct TAIXMLAttributeSetStanceData
 
 struct TAIXMLAttributeSetStanceList
 {
-	void XML_Serialize(TXMLPropertyFormatter& f);
+	void XML_Serialize(TXMLPropertyFormatter& f)
+	{
+		f.XML_ElementList("Stance", dStances, INT_MAX);
+	}
 	TArray<TAIXMLAttributeSetStanceData> dStances;
 };
 

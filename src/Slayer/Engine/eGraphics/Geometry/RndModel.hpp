@@ -68,7 +68,7 @@ inline void TRndModel::GetMeshEntries(TArray<TRndMeshEntry>& dList) const
 	{
 		TRndMeshEntry value;
 		value.meshIndex = meshIndex;
-		value.name = TIDString(pMesh->m_pName);
+		value.name = TIDString(pMesh->GetName());
 		dList.Add(value);
 		++pMesh;
 	}

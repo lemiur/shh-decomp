@@ -78,9 +78,9 @@ protected:
 	virtual bool RequiresBoneUpdates() { return true; } // FUNCTION: SHH 0x106e9d50
 	virtual void Event_PostPhysics(TEventParams_PostPhysics& params);
 
-	void DisablePositioningForThisFrameOnly();
+	void DisablePositioningForThisFrameOnly() { m_bDisableForThisFrameOnly = true; }
 	void FindGrappleBone();
-	void SetKeepAtSameHeights(bool bEnable);
+	void SetKeepAtSameHeights(bool bEnable) { m_bKeepAtSameHeights = bEnable; }
 private:
 	float CalcDefenderDeltaY(float origDelta) const;
 	bool m_bKeepAtSameHeights; /* +0x008 */

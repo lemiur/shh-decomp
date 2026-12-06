@@ -96,6 +96,49 @@ void TBitField<N>::Set(unsigned int bit)
 	m_BitArray[GET_ARRAY_INDEX] |= (1 << (bit & 31));
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <int N>
+void TBitField<N>::Unset(unsigned int bit)
+{
+	ASSERT(GET_ARRAY_INDEX < GET_NUMBER_OF_ARRAY_ELEMENTS);
+	m_BitArray[GET_ARRAY_INDEX] &= ~(1 << (bit & 31));
+}
+
 #undef GET_ARRAY_INDEX
 #undef GET_NUMBER_OF_ARRAY_ELEMENTS
 

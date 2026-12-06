@@ -162,7 +162,7 @@ struct TPhysicsManager;
 
 struct TCollisionRep : public TRTTI
 {
-	friend struct TPhysicsManager;
+	friend struct TPhysicsManager; friend struct TObjectInterface;
 	RTTI_DECLARE_NO_ID(TCollisionRep, TRTTI)
 	virtual void Enable() = 0;
 	virtual void Disable() = 0;
@@ -218,7 +218,7 @@ private:
 
 struct TBoxProps
 {
-	TBoxProps(const TVector&);
+	TBoxProps(const TVector& halfExtents) : m_halfExtents(halfExtents) {}
 	const TVector& GetHalfExtents() const { return m_halfExtents; }
 
 private:

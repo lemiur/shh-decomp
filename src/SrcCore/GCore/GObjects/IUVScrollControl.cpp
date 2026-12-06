@@ -13,14 +13,14 @@ INSTANCE_IMPLEMENT(IUVScrollControl, IEntity) // FUNCTION: SHH 0x102b8830 // FUN
 #include "TCinematics.h"
 
 #define DEGREES_TO_RADIANS 0.017453292f
-
-
-
-
-
-
-
-
+#include "TInstRenderData.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../GMesh/GMMeshSpec.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndWorld.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndSector.h"
+static inline TEInterface* Interface_GetGameInterface() { return IStandard->base.pIF; }
 IUVScrollControl::IUVScrollControl() // FUNCTION: SHH 0x102b88b0
 {
 	m_Timer = 0.0f;
@@ -33,41 +33,41 @@ IUVScrollControl::~IUVScrollControl() // FUNCTION: SHH 0x102b8920
 {
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IUVScrollControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x102b8980
+{
+	for (int i = 0, Count = m_dUVScrollMesh.Length(); i < Count; ++i)
+	{
+		bool bNone = true;
+		TUVScrollMesh& mesh = m_dUVScrollMesh[i];
+		if (mesh.m_pObject.GetPtr())
+		{
+			dList.Add(new TInstRenderDataLink(this, mesh.m_pObject, TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+			TGMMesh* pMesh = 0;
+			TGMMeshSpec* pMeshSpec = 0;
+			mesh.m_pObject->Mesh_Get(pMeshSpec, pMesh);
+			if (pMeshSpec)
+			{
+				TRndModel* pModel = (TRndModel*)Interface_GetGameInterface()->Res()->Lock(pMeshSpec->m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, 0);
+				if (pModel && pModel->GetNumMeshes())
+				{
+					mesh.m_dMeshNameList.Clear();
+					for (int j = 0, numMeshes = pModel->GetNumMeshes(); j < numMeshes; ++j)
+					{
+						TRndMeshStatic* pSubMesh = pModel->GetMesh(j);
+						bNone = false;
+						mesh.m_dMeshNameList.Add(pSubMesh->GetName());
+					}
+				}
+			}
+		}
+		if (bNone)
+		{
+			mesh.m_dMeshNameList.Clear();
+			mesh.m_dMeshNameList.Add("None");
+		}
+	}
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}
 
 
 
@@ -106,88 +106,82 @@ bool IUVScrollControl::Init() // FUNCTION: SHH 0x102b8da0
 	return true;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static void InitScrollMesh(TUVScrollMesh* mesh) // STUB: SHH 0x102b8e00 static InitScrollMesh
+{
+	TUVScrollMesh& UVScrollMesh = *mesh;
+	if (UVScrollMesh.m_pObject.GetPtr() && UVScrollMesh.m_pObject->Mesh())
+	{
+		TResource<TRndModel> model = UVScrollMesh.m_pObject->Mesh()->m_pModel;
+		UVScrollMesh.m_Model = model;
+		if (model.IsResourceValid() && model->GetNumMeshes())
+		{
+			if (!UVScrollMesh.m_dSubMeshList.IsEmpty())
+			{
+				int count = UVScrollMesh.m_dSubMeshList.Length();
+				if (!UVScrollMesh.m_SceneMeshName.IsEmpty())
+					count++;
+				UVScrollMesh.m_dSubMesh.SetLength(count, 0);
+				for (int i = 0, n = UVScrollMesh.m_dSubMesh.Length(); i < n; ++i)
+					UVScrollMesh.m_dSubMesh[i] = 0;
+			}
+			for (int i = 0, n = UVScrollMesh.m_dSubMeshList.Length(); i < n; ++i)
+			{
+				TString& subMeshName = UVScrollMesh.m_dSubMeshList[i];
+				for (int j = 0, numMeshes = model->GetNumMeshes(); j < numMeshes; ++j)
+				{
+					TRndMeshStatic* pSubMesh = model->GetMesh(j);
+					if (StrICmp(pSubMesh->GetName(), subMeshName.GetBufPtr()) == 0)
+					{
+						UVScrollMesh.m_dSubMesh[i] = pSubMesh;
+						break;
+					}
+				}
+			}
+		}
+	}
+
+	if (!UVScrollMesh.m_SceneMeshName.IsEmpty())
+	{
+		char* pColon = StrChr(UVScrollMesh.m_SceneMeshName.GetBufPtr(), ':');
+		TResource<TRndWorld>& World = TRndWorld::GetWorld();
+		if (pColon && World.IsPtrValid())
+		{
+			pColon++;
+			TRndWorld& rndWorld = *World;
+			for (int i = 0, nSectors = rndWorld.GetNumOfSectors(); i < nSectors; ++i)
+			{
+				TResource<TRndSector> sector = rndWorld.GetSector(i, false);
+				if (!sector.IsPtrValid())
+					continue;
+				TRndSector* pSector = sector.GetPtr();
+				for (int j = 0, nModels = pSector->GetModelCount(); j < nModels; ++j)
+				{
+					TResource<TRndModel>& modelRes = pSector->GetModel(j);
+					if (!modelRes.IsPtrValid())
+						continue;
+					UVScrollMesh.m_Model = modelRes;
+					TRndModel& model = *modelRes;
+					unsigned short meshIdx;
+					if (!model.GetMesh(TIDString(pColon), meshIdx))
+						continue;
+					if (UVScrollMesh.m_dSubMesh.IsEmpty())
+					{
+						UVScrollMesh.m_dSubMesh.SetLength(1, 0);
+						UVScrollMesh.m_dSubMesh[0] = 0;
+					}
+					UVScrollMesh.m_dSubMesh[UVScrollMesh.m_dSubMesh.Length() - 1] = model.GetMesh(meshIdx);
+					break;
+				}
+			}
+		}
+	}
+}
+
+void IUVScrollControl::InitInLevel() // STUB: SHH 0x102b8db0
+{
+	for (int i = 0, n = m_dUVScrollMesh.Length(); i < n; ++i)
+		InitScrollMesh(&m_dUVScrollMesh.At(i));
+}
 
 
 
@@ -244,42 +238,48 @@ void IUVScrollControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x102b9
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IUVScrollControl::ControlTexture(TUVScrollMesh& UVScrollMesh, int TextureIndex, TCineList& PositionList, TCineList& RotationList, TCineList& ScaleList) // FUNCTION: SHH 0x102b9590
+{
+	bool bModified = false;
+	TVector2& center = UVScrollMesh.m_CenterPoint;
+	TMatrix3 ScrollMatrix;
+	ScrollMatrix.Identity();
+	ScrollMatrix.rz.x = -center.x;
+	ScrollMatrix.rz.y = -center.y;
+	if (!RotationList.IsEmpty())
+	{
+		bModified = true;
+		ProcessEvents(RotationList, ScrollMatrix, ProcessRotationEvent);
+	}
+	if (!ScaleList.IsEmpty())
+	{
+		bModified = true;
+		ProcessEvents(ScaleList, ScrollMatrix, ProcessScaleEvent);
+	}
+	ScrollMatrix.rz.x += center.x;
+	ScrollMatrix.rz.y += center.y;
+	if (!PositionList.IsEmpty())
+	{
+		bModified = true;
+		ProcessEvents(PositionList, ScrollMatrix, ProcessPositionEvent);
+	}
+	if (bModified)
+	{
+		if (UVScrollMesh.m_dSubMesh.IsEmpty())
+		{
+			if (UVScrollMesh.m_pObject->Mesh()->m_pModel.IsResourceValid())
+				UVScrollMesh.m_pObject->Mesh()->m_pModel->VisualHint_UVMod(ScrollMatrix, TextureIndex, TResource<TRndMaterial>::Null);
+		}
+		else
+		{
+			for (int i = 0, n = UVScrollMesh.m_dSubMesh.Length(); i < n; ++i)
+			{
+				TRndMeshStatic* pSubMesh = UVScrollMesh.m_dSubMesh.At(i);
+				pSubMesh->VisualHint_UVMod(ScrollMatrix, TextureIndex, TResource<TRndMaterial>::Null);
+			}
+		}
+	}
+}
 
 
 
@@ -680,3 +680,8 @@ template void opt::UninitializedCopy<TUVScrollMesh*, TUVScrollMesh*>(TUVScrollMe
 template void opt::detail::MoveOpt<TUVScrollMesh*, TUVScrollMesh*>(TUVScrollMesh*, TUVScrollMesh*, TUVScrollMesh*, opt::detail::IsPODTag<false>);
 
 // FUNCTION: SHH 0x102bbeb0 ??$Prop_AddGrpList__@UTUVScrollMesh@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTUVScrollMesh@@@@FG0H@Z
+// FUNCTION: SHH 0x102baea0 ??0TRndVisualHint_UVMod@@QAE@ABUTMatrix3@@I@Z
+// FUNCTION: SHH 0x102bb0c0 ??3TRndVisualHint_UVMod@@SAXPAX@Z
+// FUNCTION: SHH 0x102bb0d0 ?Duplicate@TRndVisualHint_UVMod@@MAEPAUTRndVisualHint@@XZ
+// FUNCTION: SHH 0x102bb170 ??0TRndVisualHint_UVMod@@QAE@PAU0@@Z
+// FUNCTION: SHH 0x102bb2e0 ??_ETRndVisualHint_UVMod@@UAEPAXI@Z

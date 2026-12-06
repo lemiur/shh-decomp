@@ -9,7 +9,7 @@
 #include "../Standard/StdTextReader.h"
 #include "../Standard/StdTime.h"
 #include <stdlib.h>
-
+#include "StdGlobalParams.h"
 int TAnimatedCinematicData::s_iLoadStack;
 
 
@@ -96,18 +96,43 @@ bool TAnimatedCinematicData::TCinematicObject::LoadAnims() // STUB: SHH 0x10eeb0
 }
 
 
-void TAnimatedCinematicData::TCinematicObject::FreeAnims() // STUB: SHH 0x10eeb340 // Resource validity accessor expansion changes the loop and temporary frame.
+void TAnimatedCinematicData::TCinematicObject::FreeAnims() // FUNCTION: SHH 0x10eeb340
 {
 	for (int i = 0; i < m_dAnimationData.Length(); ++i)
 	{
 		if (m_dAnimationData[i].IsPtrValid())
-			IStandard->base.pIF->Res()->Unlock(m_dAnimationData[i].GetResourceBase(), false, false);
+			IStandard->base.pIF->Res()->Unlock(m_dAnimationData[i].m_pResBase, false, false);
 	}
 
 	m_dAnimationData.Reset();
 }
 
-// STUB: SHH 0x10eeb3f0 ?GetAnimSize@TCinematicObject@TAnimatedCinematicData@@QAEHXZ // The retail resource-manager memory-size query needs the PC class layout.
+int TAnimatedCinematicData::TCinematicObject::GetAnimSize() // FUNCTION: SHH 0x10eeb3f0
+{
+	int fileSize = 0;
+	TFileName fullPath;
+	for (int i = 0; i < m_dAnimationFilename.Length(); ++i)
+	{
+		if (m_dAnimationFilename[i].Length())
+		{
+			if (IStandard->base.pIF->pStaticParams->setPackMode)
+			{
+				TResource_Base* pRes = IStandard->base.pIF->pRes->GetResource(*m_dAnimationFilename[i], RESOURCETYPE_SKELETON_ANIM);
+				if (pRes)
+					fileSize += pRes->m_unCompressedSize + 16;
+
+			}
+			else if (IStandard->base.pIF->pRes->QueryPath(*m_dAnimationFilename[i], RESOURCETYPE_SKELETON_ANIM, fullPath))
+			{
+				const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, fullPath.GetFilePath(KEEP_EXT), false);
+				if (!StdFile::GetError(fileHandle))
+					fileSize += StdFile::Length(fileHandle) + 16;
+				StdFile::Close(fileHandle);
+			}
+		}
+	}
+	return fileSize;
+}
 
 
 
@@ -118,36 +143,11 @@ void TAnimatedCinematicData::TCinematicObject::FreeAnims() // STUB: SHH 0x10eeb3
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-TAnimatedCinematicData::TCinematicObject::~TCinematicObject() // STUB: SHH 0x10eeb640 // The inlined FreeAnims loop still differs.
+TAnimatedCinematicData::TCinematicObject::~TCinematicObject() // FUNCTION: SHH 0x10eeb640
 {
 	for (int i = 0; i < m_dAnimationData.Length(); ++i)
 		if (m_dAnimationData[i].IsPtrValid())
-			IStandard->base.pIF->Res()->Unlock(m_dAnimationData[i].GetResourceBase(), false, false);
+			IStandard->base.pIF->Res()->Unlock(m_dAnimationData[i].m_pResBase, false, false);
 
 
 }
@@ -364,27 +364,27 @@ void* TAnimatedCinematicData::Resource_Load(TArchive& archive, int archiveLength
 
 
 
-// STUB: SHH 0x10eecdb0 ?Resource_Init@TAnimatedCinematicData@@SAXPAX@Z // The resource-manager call needs the PC class layout and virtual declaration.
+void TAnimatedCinematicData::Resource_Init(void* pData) // FUNCTION: SHH 0x10eecdb0
+{
+	TAnimatedCinematicData* pCin = static_cast<TAnimatedCinematicData*>(pData);
+	if (!pCin->m_nameOfNextShot.Length())
+		return;
+	++s_iLoadStack;
+	const int maxShots = 200;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(s_iLoadStack < maxShots, TString("More than 30 shots detected in Cinematic %s!  Possible circular reference!", *pCin->m_nameOfNextShot));
+	Mem_PushCategory("Cinematic", MEMORYGROUP_CINEMATIC);
+	TAnimatedCinematicData* pNext = 0;
+	if (s_iLoadStack < maxShots)
+		pNext = static_cast<TAnimatedCinematicData*>(IStandard->base.pIF->pRes->Lock(*pCin->m_nameOfNextShot, RESOURCETYPE_CINEMATIC, 0));
+	Mem_PopCategory("Cinematic");
+	--s_iLoadStack;
+	if (!pNext)
+		return;
+	pCin->IntegrateSequentialShot(pNext);
+	if (!IStandard->base.pIF->pStaticParams || !IStandard->base.pIF->pStaticParams->setPackMode)
+		IStandard->base.pIF->pRes->Unlock(pNext);
+}
 
 
 

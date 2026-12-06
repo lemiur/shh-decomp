@@ -482,26 +482,26 @@ void _UI::TUIInventoryWheelScript::Tick(float elapsed) // STUB: SHH 0x10dba850
 
 }
 
-void _UI::TUIInventoryWheelScript::EnterInspectionMode() // STUB: SHH 0x10dbaf70 (985/985 exact instructions; local-name slot order only)
+void _UI::TUIInventoryWheelScript::EnterInspectionMode() // FUNCTION: SHH 0x10dbaf70
 {
 	m_pInspectItem = new TInspectItem;
 	IInstancePtr<IWeapon> pWeapon = m_dNodeList[m_currentSelectedIndex].GetWeapon();
-	TWeaponComponentSHVInfo* pInfo = m_dNodeList[m_currentSelectedIndex].GetWeaponInfo();
-	float depth = pInfo->GetInspectionDepth();
-	float xRot = pInfo->GetInspectionXRotation();
-	float yRot = pInfo->GetInspectionYRotation();
-	float zRot = pInfo->GetInspectionZRotation();
-	m_pInspectItem->Init(pWeapon, depth, xRot, yRot, zRot, true);
+	TWeaponComponentSHVInfo* pWeaponInfo = m_dNodeList[m_currentSelectedIndex].GetWeaponInfo();
+	float inspectionDepth = pWeaponInfo->GetInspectionDepth();
+	float inspectionXRotation = pWeaponInfo->GetInspectionXRotation();
+	float inspectionYRotation = pWeaponInfo->GetInspectionYRotation();
+	float inspectionZRotation = pWeaponInfo->GetInspectionZRotation();
+	m_pInspectItem->Init(pWeapon, inspectionDepth, inspectionXRotation, inspectionYRotation, inspectionZRotation, true);
 	m_pInspectItem->StartInspect();
-	TUIWordWrappedTextScreenItem* pName = rtti_cast<TUIWordWrappedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("InspectionText_ItemName"));
-	TUIWordWrappedTextScreenItem* pDesc = rtti_cast<TUIWordWrappedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("InspectionText_ItemDescription"));
-	if (pName)
-		pName->SetText(pInfo->GetTitleTextTag());
-	if (pDesc)
-		pDesc->SetText(pInfo->GetDescriptionTextTag());
-	TUIController* pTurnOn = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("InspectionText_TurnOn"));
-	if (pTurnOn)
-		pTurnOn->Trigger(0);
+	TUIWordWrappedTextScreenItem* pItemName = rtti_cast<TUIWordWrappedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("InspectionText_ItemName"));
+	TUIWordWrappedTextScreenItem* pItemDescription = rtti_cast<TUIWordWrappedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("InspectionText_ItemDescription"));
+	if (pItemName)
+		pItemName->SetText(pWeaponInfo->GetTitleTextTag());
+	if (pItemDescription)
+		pItemDescription->SetText(pWeaponInfo->GetDescriptionTextTag());
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("InspectionText_TurnOn"));
+	if (pController)
+		pController->Trigger(0);
 }
 
 void _UI::TUIInventoryWheelScript::ClearInspectionMode() // FUNCTION: SHH 0x10dbb350

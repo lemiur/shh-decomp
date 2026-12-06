@@ -11,13 +11,13 @@ class hkClassNameRegistry;
 class hkBaseObject
 {
 public:
-	virtual ~hkBaseObject();
+	virtual ~hkBaseObject() {}
 };
 
 class hkReferencedObject : public hkBaseObject
 {
 public:
-	hkReferencedObject() : m_referenceCount(1) {}
+	hkReferencedObject() : m_referenceCount(1) {} virtual ~hkReferencedObject() {}
 	void addReference() const { if (m_memSizeAndFlags != 0) { ++const_cast<hkReferencedObject*>(this)->m_referenceCount; } }
 	void removeReference() const { if (m_memSizeAndFlags != 0) { --const_cast<hkReferencedObject*>(this)->m_referenceCount; if (m_referenceCount == 0) delete this; } }
 	virtual void calcStatistics(hkStatisticsCollector* collector) const;

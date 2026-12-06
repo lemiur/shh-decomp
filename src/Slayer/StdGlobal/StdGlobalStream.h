@@ -306,6 +306,7 @@ protected:
 public:
 	static void SetIOSynchronizationEvent(); // stdglobalstream.h:452
 	static void ResetIOSynchronizationEvent(); // stdglobalstream.h:453
+	void* GetDummyStreamTexture() const { return m_pDummyStreamTexture; }
 }; // sizeof 0x4D0 on PC
 
 #endif

@@ -1480,7 +1480,7 @@ void TRndPortalAgent::InvalidateSunlightVisibility() // FUNCTION: SHH 0x11111a00
 }
 
 
-void TRndPortalAgent::CreateSunLight() // STUB: SHH 0x11111a10 // The retained inline calls leave a four-byte difference in the caller frame.
+void TRndPortalAgent::CreateSunLight() // FUNCTION: SHH 0x11111a10
 {
 
 
@@ -2352,7 +2352,7 @@ void TRndPortalAgent::CreateMeshVolume(TRndCameraBase* pCamera, const TBoundSphe
 }
 
 
-void TRndPortalAgent::GatherDynamicObjectsAndCalcLOD() // STUB: SHH 0x11115930 // The inline calls reserve four fewer bytes in the caller frame.
+void TRndPortalAgent::GatherDynamicObjectsAndCalcLOD() // FUNCTION: SHH 0x11115930
 {
 
 	// The PC build reads both camera values before traversing the list.
@@ -2947,7 +2947,7 @@ void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x111173
 }
 
 
-void TRndPortalAgent::FilterLightList(TRndSceneLink* pLink, TRndConvexHull& cameraHull, TRndSceneLinkManager& sunLights, TRndSceneLinkManager& regularLights, const TRndSceneLinkType outLinkType) // STUB: SHH 0x111189b0 // Body matches retail instructions (422/422), but retail reserves 4 more frame bytes.
+void TRndPortalAgent::FilterLightList(TRndSceneLink* pLink, TRndConvexHull& cameraHull, TRndSceneLinkManager& sunLights, TRndSceneLinkManager& regularLights, const TRndSceneLinkType outLinkType) // FUNCTION: SHH 0x111189b0
 {
 	TRndCamera* pEyeCamera = TRndCameraState::GetCurrent();
 	while (pLink)

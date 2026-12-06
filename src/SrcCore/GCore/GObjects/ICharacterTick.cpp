@@ -8,13 +8,13 @@
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "CharScriptImplement.h"
+#include "AI.h"
+#include "../AIAttackMgr.h"
+#include "../../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
+#include "../../GScriptCore/ScriptCharacter.h"
 
 enum { CHARRUNMODE_CINEMATIC = 3 }; // Named by the TickCinematic assert text; the other run modes are not named in the evidence.
-
-
-
-
-
 
 
 
@@ -149,9 +149,17 @@ void ICharacter::TickPhysicsController(float elapsed) // FUNCTION: SHH 0x1057f11
 
 
 
+void ICharacter::TickScript(const TGTickParams& params) // FUNCTION: SHH 0x1057f1b0
+{
 
 
+	m_bUpdateProspects = true;
+	if (pState->IsCurCategory(22) && !TGO::Cine_IsCutsceneRunning())
+	{
+		TriggerToSequence(m_script->GetDefaultSequence(), 0.15f, 0, false, 1.0f);
+	}
 
+	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_SCRIPT);
 
 
 
@@ -160,46 +168,90 @@ void ICharacter::TickPhysicsController(float elapsed) // FUNCTION: SHH 0x1057f11
 
 
 
+	if (params.elapsed > 0.0)
+	{
+		pState->ClearBufferedTrans();
+	}
 
 
+	TTimerManager::SetTimer("ScriptData");
 
 
+	pScriptData->PreAITick(params.elapsed);
 
+	TTimerManager::SetTimer("Script");
 
 
+	if (ai)
+		ai->Tick(params.elapsed);
 
 
+	m_script->Tick(params.elapsed);
 
 
+	pScriptData->PostAITick(params.elapsed);
 
 
+	ai->GetAttackMgr()->Update();
 
 
+	if (params.elapsed > 0.0)
+		pState->SearchTransOptions();
 
 
 
 
+	TTimerManager::PopGroup(TIMERCAT_SCRIPT);
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "PhysicsPreAnimTranslation");
 
 
+	if (m_pPhysicsControl)
+		m_pPhysicsControl->PreAnimTranslation();
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
 
 
 
+	TVector translation(0.0f, 0.0f, 0.0f);
+	TRotation rotation;
+	if (params.elapsed != 0.0) { TTimerManager::PushTimer(__FILE__, __LINE__, "GetAnimTickMovement");
+		bool bNoMove = !GetAnimTickMovement(params.elapsed, translation, rotation); // Original quirk (R36): unused return value kept by /Od
+		translation *= Render_GetScale();
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+	}
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "ApplyAnimationDelta");
 
 
 
 
+	if (!m_pMesh->IsAHOActive())
+		ApplyAnimationDelta(translation, rotation.angle, params.elapsed);
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
+	if (pState->IsCurCategory(12) && !m_script->IsTweening(0))
+	{
+		m_idleOffsetPositionTarget += translation;
+		translation.Set(0.0f, 0.0f, 0.0f);
+	}
+	else
+	{
+		m_renderOffsetPosition += m_idleOffsetPositionCurrent;
+		m_idleOffsetPositionTarget.Set(0.0f, 0.0f, 0.0f);
+		m_idleOffsetPositionCurrent.Set(0.0f, 0.0f, 0.0f);
+	}
 
 
 
+	pScriptData->physical.lastMotion = translation;
+	m_animationTranslationLastApplied += translation;
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "SetupCharMotion");
 
 
 
@@ -207,79 +259,27 @@ void ICharacter::TickPhysicsController(float elapsed) // FUNCTION: SHH 0x1057f11
 
 
 
+	if (rotation.angle != 0.0)
+	{
+		if (m_pMesh->IsAHOActive())
+			TGO::MoveRotate(this, rotation);
+		else
+			TGO::MoveRotatePan(this, rotation.angle);
+	}
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "Special");
 
 
+	if (m_pPhysicsControl && m_pPhysicsControl->RequiresFixedTick())
+	{
+		TickPhysicsController(params.elapsed);
+	}
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -309,24 +309,25 @@ void ICharacter::TickCinematic(const TGTickParams& params) // FUNCTION: SHH 0x10
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::HackTickInitCalls(const TGTickParams& params) // STUB: SHH 0x1057f840 // Same IStandard->base.pIF->Console() inline spill diff as ICutscene::DoStop.
+{
+	if (m_hackInitialized)
+		return;
+	m_hackInitialized = true;
+	TGO::GetPlayer();
+	if (TGO::GetPrimaryCharacter() == this)
+	{
+		if (!IStandard->base.pIF->pStaticParams->spawnEntities.IsEmpty())
+		{
+			TArray<TString> dList;
+			IStandard->base.pIF->pStaticParams->spawnEntities.GetDelimited(dList, ',', false);
+			for (int i = 0; i < dList.Length(); ++i)
+			{
+				IStandard->base.pIF->Console()->ExecLine(*(TString("spawn ") + dList[i]), true);
+			}
+		}
+	}
+}
 
 
 
@@ -455,6 +456,130 @@ float ICharacter::GetGrowingBoundRadius() // FUNCTION: SHH 0x10580030
 			return GetBoundRadius(m_ddGrowingBound[m_growingBoundSet][m_growingBound]);
 	}
 	return 0.0f;
+}
+
+bool ICharacter::GetAnimTickMovement(float dt, TVector& translation, TRotation& rotation) // STUB: SHH 0x1057ef30 // StdMathTransform.h inlines TRotation::Set(const TQuat&) instead of calling 0x10583b60.
+{
+	TQuat Q(false);
+	TVector T;
+	TMatrix4 charmat;
+	charmat = Mtx_GetWorld();
+	m_pMesh->ComputeAccumulatedMatrixDelta(Q, T, charmat, dt, m_animTranslationOnlyScalingFactor);
+
+	if (pScriptData->flags & 0x10000)
+		T.x = 0.0f;
+	if (pScriptData->flags & 0x20000)
+		T.y = 0.0f;
+	if (pScriptData->flags & 0x40000)
+		T.z = 0.0f;
+
+	Matrix3Transform(&translation, charmat.Get_Matrix3(), &T);
+
+	if (IsQuatNotIdentity(Q))
+	{
+		rotation.Set(Q);
+		if (Q.y < 0.0)
+		{
+			rotation.axis *= -1.0f;
+			rotation.angle *= -1.0;
+		}
+	}
+	else
+	{
+		rotation.axis.x = 0.0f;
+		rotation.axis.y = 1.0f;
+		rotation.axis.z = 0.0f;
+		rotation.angle = 0.0f;
+	}
+	return true;
+}
+
+int ICharacter::CreateGrowingBoundSet(float innerRadius, float outerRadius, float innerHeight, float outerHeight, int numBounds, float YOffset) // FUNCTION: SHH 0x1057fb20
+{
+	innerRadius = (innerRadius < 0.0) ? -innerRadius : innerRadius;
+	outerRadius = (outerRadius < 0.0) ? -outerRadius : outerRadius;
+	innerHeight = (innerHeight < 0.0) ? -innerHeight : innerHeight;
+	outerHeight = (outerHeight < 0.0) ? -outerHeight : outerHeight;
+
+	if (innerRadius > outerRadius)
+	{
+		float tmp = innerRadius;
+		innerRadius = outerRadius;
+		outerRadius = tmp;
+	}
+	if (innerHeight > outerHeight)
+	{
+		float tmp = innerHeight;
+		innerHeight = outerHeight;
+		outerHeight = tmp;
+	}
+	if (innerRadius < 0.1f)
+		innerRadius = 1.0f;
+	if (outerRadius < innerRadius + 0.1f)
+		outerRadius = innerRadius + 1.0;
+	if (innerHeight < 0.1f)
+		innerHeight = 1.0f;
+	if (outerHeight < innerHeight + 0.1f)
+		outerHeight = innerHeight + 1.0;
+	if (numBounds < 1)
+		numBounds = 1;
+
+	float heightStep = (float)((outerHeight - innerHeight) / (float)numBounds);
+	float radiusStep = (float)((outerRadius - innerRadius) / (float)numBounds);
+
+	TArray<int>& dBounds = m_ddGrowingBound.AddAndGet(TArray<int>());
+
+	for (unsigned int i = 0, num = numBounds; i < num; ++i)
+	{
+		float rad = innerRadius + (i + 1) * radiusStep;
+		TVector BottomEndPoint(0.0f, YOffset + rad, 0.0f);
+		TVector UpperEndPoint(0.0f, (YOffset + innerHeight) + heightStep * (i + 1), 0.0f);
+		dBounds.Add(CreateBoundToOffsetCharacterProxyBoundCapsule(true, rad, BottomEndPoint, UpperEndPoint, TVector::ZERO));
+	}
+	return m_ddGrowingBound.Length() - 1;
+}
+
+void ICharacter::TickGrowingBounds(float elapsed) // FUNCTION: SHH 0x10580320
+{
+	if (m_growingBound > -1 && m_growingBoundSet > -1 &&
+		m_growingBoundSet < m_ddGrowingBound.Length() &&
+		m_growingBound < m_ddGrowingBound[m_growingBoundSet].Length())
+	{
+		m_growingBoundTimer += elapsed;
+		if (m_growingBoundTimer > m_growingBoundTime)
+		{
+			m_growingBoundTimer = 0.0f;
+			if (m_growingBound + 1 < m_ddGrowingBound[m_growingBoundSet].Length())
+				m_growingBound++;
+			if (m_growingBound < m_ddGrowingBound[m_growingBoundSet].Length())
+			{
+				for (unsigned int i = 0, num = m_ddGrowingBound[m_growingBoundSet].Length(); i < num; ++i)
+				{
+					if (BoundInWorld(m_ddGrowingBound[m_growingBoundSet][i]))
+						RemoveBoundFromWorld(m_ddGrowingBound[m_growingBoundSet][i]);
+				}
+				AddBoundToWorld(m_ddGrowingBound[m_growingBoundSet][m_growingBound]);
+			}
+		}
+	}
+	else if (m_growingBoundSet > m_ddGrowingBound.Length() &&
+		m_growingBound > m_ddGrowingBound[m_growingBoundSet].Length())
+	{
+		for (unsigned int i = 0, num = m_ddGrowingBound.Length(); i < num; ++i)
+		{
+			for (unsigned int j = 0, numBounds = m_ddGrowingBound[i].Length(); j < numBounds; ++j)
+			{
+				if (BoundInWorld(m_ddGrowingBound[i][j]))
+					RemoveBoundFromWorld(m_ddGrowingBound[i][j]);
+			}
+		}
+	}
+	else
+	{
+		m_growingBound = -1;
+		m_growingBoundSet = -1;
+		m_growingBoundTimer = 0.0f;
+	}
 }
 
 // FUNCTION: SHH 0x10583d80 ?At@?$TArray@U?$TArray@H@@@@QAEAAU?$TArray@H@@H@Z

@@ -47,6 +47,7 @@ struct TRndVertexBufferResource : public TRndResource
 	int Create(unsigned int length, unsigned int usage, unsigned int pool, bool bMapLocal);
 	int Lock(unsigned int offset, unsigned int size, void** ppData, unsigned int flags);
 	int Unlock();
+	IDirect3DVertexBuffer9* GetBuffer() const { return m_pBuffer; }
 
 protected:
 	virtual ~TRndVertexBufferResource() {}
@@ -61,6 +62,7 @@ struct TRndIndexBufferResource : public TRndResource
 	int Create(unsigned int length, unsigned int usage, unsigned int format, unsigned int pool, bool bMapLocal);
 	int Lock(unsigned int offset, unsigned int size, void** ppData, unsigned int flags);
 	int Unlock();
+	IDirect3DIndexBuffer9* GetBuffer() const { return m_pBuffer; }
 
 protected:
 	virtual ~TRndIndexBufferResource() {}

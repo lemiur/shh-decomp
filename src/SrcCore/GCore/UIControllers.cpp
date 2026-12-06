@@ -457,20 +457,20 @@ void _UI::TUIControllerInterpolationTimer::Tick(float elapsed) // STUB: SHH 0x10
 	TUIControllerTimer::Tick(elapsed);
 	if (!IsTriggered())
 		return;
-	float percentage = 1.0f - GetTimeRemaining() / GetOriginalTime();
+	float timePercentage = 1.0 - GetTimeRemaining() / GetOriginalTime();
 	switch (m_eInterpolationType)
 	{
 	case UIInterpolation_Linear:
-		InterpolateValue(percentage);
+		InterpolateValue(timePercentage);
 		break;
 	case UIInterpolation_Sinewave:
-		InterpolateValue(MSin(percentage * 1.5707964f));
+		InterpolateValue(MSin(timePercentage * 1.5707964f));
 		break;
 	case UIInterpolation_Exponential:
-		InterpolateValue(percentage * percentage);
+		InterpolateValue(timePercentage * timePercentage);
 		break;
 	case UIInterpolation_Logarithmic:
-		InterpolateValue(logf(percentage * 10.0f));
+		InterpolateValue(logf(timePercentage * 10.0f));
 		break;
 	}
 }
@@ -2051,18 +2051,17 @@ void _UI::TUIControllerMovie::PreCache() // FUNCTION: SHH 0x107ef690
 	}
 }
 
-// STUB: SHH 0x107ef710 ?Init@TUIControllerMovie@_UI@@UAEXXZ // Blocked: TRndMovieFile is defined locally in RndPlaybackInterface.cpp.
-
-
-
-
-
-
-
-
-
-
-void _UI::TUIControllerMovie::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x107ef810
+#include "../../Slayer/Engine/eGraphics/MoviePlayer/RndMovieFile.h"
+void _UI::TUIControllerMovie::Init() // FUNCTION: SHH 0x107ef710
+{
+	TUIController::Init();
+	if (IsMemoryFile())
+	{
+		IStandard->base.pIF->pRes->GetResource(m_pMemoryFile, m_movieName, RESOURCETYPE_BINK_MOVIE);
+		IStandard->base.pIF->Res()->Lock(m_pMemoryFile.m_pResBase, 0);
+		TRndPlaybackInterface::PrepareMemoryFileMovie(m_pMemoryFile->m_pMovieFileData, m_pMemoryFile->m_movieFileSize);
+	}
+}void _UI::TUIControllerMovie::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x107ef810
 {
 	TUIController::Trigger(pCaller);
 	PlayMovie();
@@ -2112,24 +2111,23 @@ void _UI::TUIControllerMovie::FreeLevelData() // FUNCTION: SHH 0x107ef9e0
 	UnloadMovie();
 }
 
-// STUB: SHH 0x107efa00 ?LoadMovie@TUIControllerMovie@_UI@@IAEXXZ // Blocked: TRndMovieFile is defined locally in RndPlaybackInterface.cpp (body matches once moved to RndPlaybackInterface.h).
+void _UI::TUIControllerMovie::LoadMovie() // FUNCTION: SHH 0x107efa00
+{
+	if (IsMovieLoaded())
+		UnloadMovie();
 
+	if (IsMemoryFile())
+	{
+		m_pMovieInterface = TRndPlaybackInterface::LoadMovieFromMemoryFile(m_pMemoryFile->m_pMovieFileData, m_bFullScreen, m_bBackground);
+	}
+	else
+	{
+		m_pMovieInterface = TRndPlaybackInterface::LoadMovie(*m_movieName, m_bFullScreen, m_bBackground);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	bool bSoundEnabled = TSoundAPI::GetSingleton()->GetContext() != 0;
+	m_pMovieInterface->SetSoundEnabled(bSoundEnabled);
+}
 
 void _UI::TUIControllerMovie::UnloadMovie() // FUNCTION: SHH 0x107efac0
 {

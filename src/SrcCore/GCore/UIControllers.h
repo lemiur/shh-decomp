@@ -321,8 +321,8 @@ struct TUIControllerMovementTimer : public TUIControllerInterpolationTimer
 	virtual void AdjustPosition(TVector& position);
 
 
-	void SetStartOffset(const TVector& startOffset);
-	void SetEndOffset(const TVector& endOffset);
+	void SetStartOffset(const TVector& startOffset) { m_startOffset = startOffset; }
+	void SetEndOffset(const TVector& endOffset) { m_endOffset = endOffset; }
 private:
 	TVector m_startOffset;
 	TVector m_endOffset;

@@ -83,98 +83,98 @@ bool TNMArea::CompressSectorAboveThisOne(unsigned short sectoridx) // FUNCTION: 
 }
 
 
-
-// STUB: SHH 0x1089ced0 // The sector split, overlap and merge paths remain unresolved.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TNMArea::CacheFaceBounds() // STUB: SHH 0x1089ced0
+{
+	m_AreaBound.Reset();
+	m_fSmallestFaceArea = FLT_MAX;
+	for (unsigned short faceidx = 0; faceidx < m_FaceList.Length(); ++faceidx)
+	{
+		m_FaceList.At(faceidx).CalcBoundBox(m_areaidx);
+		TBoundBox& Bound = m_FaceList[faceidx].GetBound();
+		m_AreaBound.Add(Bound);
+		float width = Bound.m_vMax.x - Bound.m_vMin.x;
+		float depth = Bound.m_vMax.z - Bound.m_vMin.z;
+		float area = width * depth;
+		if (area < m_fSmallestFaceArea)
+			m_fSmallestFaceArea = area;
+	}
+	m_AreaBound.AddPoint(m_AreaBound.m_vMax + TVector(0.0f, 500.0f, 0.0f));
+	m_AreaBound.AddPoint(m_AreaBound.m_vMin - TVector(0.0f, 500.0f, 0.0f));
+	TArray<TBoundBox> initialbounds;
+	initialbounds.Reset();
+	initialbounds.SetLength(8, TBoundBox());
+	m_AreaBound.SplitOct(&initialbounds.At(0));
+
+
+	m_AreaSectors.Reset();
+	m_AreaSectors.SetLength(64, TBoundBox());
+
+	unsigned short baseidx = 0;
+	unsigned short sectoridx;
+	for (sectoridx = 0; sectoridx < initialbounds.Length(); ++sectoridx)
+	{
+		initialbounds.At(sectoridx).SplitOct(&m_AreaSectors[baseidx]);
+		baseidx += 8;
+	}
+
+	for (sectoridx = 0; sectoridx < m_AreaSectors.Length(); ++sectoridx)
+	{
+		TNMFaceSector sectorfacelist;
+		m_SectorFaceBounds.Add(TBoundBox());
+		TBoundBox SectorBox(m_AreaSectors.At(sectoridx));
+		SectorBox.Inflate(TVector(0.0f, 12.0f, 0.0f));
+		for (unsigned short faceidx = 0; faceidx < m_FaceList.Length(); ++faceidx)
+		{
+			bool bAddFace = false;
+			if (m_FaceList[faceidx].GetBound().CollidesWith(SectorBox, 0.0f))
+				bAddFace = true;
+			else if (m_FaceList[faceidx].GetBound().Contains(SectorBox, 0.0f))
+				bAddFace = true;
+			else if (SectorBox.Contains(m_FaceList[faceidx].GetBound(), 0.0f))
+				bAddFace = true;
+
+			if (bAddFace)
+			{
+				sectorfacelist.m_FaceList.Add(faceidx);
+				m_SectorFaceBounds.At(sectoridx).Add(m_FaceList[faceidx].GetBound());
+			}
+		}
+		m_SectorList.Add(sectorfacelist);
+	}
+
+
+	sectoridx = 0;
+
+	while (sectoridx < m_AreaSectors.Length())
+	{
+
+
+		if (m_SectorList[sectoridx].m_FaceList.Length() > 0)
+		{
+			TBoundBox& b1 = m_SectorFaceBounds[sectoridx];
+			TBoundBox& b2 = m_AreaSectors[sectoridx];
+		}
+
+
+
+
+		if (m_SectorList[sectoridx].m_FaceList.Length() == 0)
+
+			ExpandSectorBelowThisOne(sectoridx);
+
+
+
+		if (m_SectorList[sectoridx].m_FaceList.Length() != 0)
+			++sectoridx;
+		else
+		{
+
+			m_SectorFaceBounds.Remove(sectoridx);
+			m_AreaSectors.Remove(sectoridx);
+			m_SectorList.Remove(sectoridx);
+		}
+	}
+}
 
 
 
@@ -652,7 +652,7 @@ void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVe
 // Header-owned functions emitted by this object.
 // FUNCTION: SHH 0x108a01b0 ?Add@TBoundBox@@QAEXABU1@@Z
 // FUNCTION: SHH 0x108a02c0 ?Inflate@TBoundBox@@QAEXABUTVector@@@Z
-// STUB: SHH 0x108a0360 ?SplitOct@TBoundBox@@QBEXPAU1@@Z // The octant corner ordering and bound construction remain unresolved.
+
 // FUNCTION: SHH 0x108a10b0 ?Contains2D_XZ@TBoundBox@@QBE_NABUTVector@@M@Z
 // FUNCTION: SHH 0x108a1230 ??0TNMFaceAtr@@QAE@AAUTSurfaceOptions@@@Z
 // FUNCTION: SHH 0x108a1360 ??8@YA_NABUTNMFaceAtr@@0@Z
