@@ -165,7 +165,7 @@ inline int L_HexCharToNumber(char ch) // FUNCTION: SHH 0x104da780
 		return ch - 'A' + 10;
 	return 0;
 }
-void IMapTrigger::TickFade(float fPercent) // STUB: SHH 0x104d9e80 (95%: retail has one more 4-byte stack slot, and converts the HUD alpha to float after it forms the address)
+void IMapTrigger::TickFade(float fPercent) // FUNCTION: SHH 0x104d9e80
 {
 
 	TRGBA color(fPercent, 0.0f, 0.0f, 0.0f);
@@ -182,7 +182,7 @@ void IMapTrigger::TickFade(float fPercent) // STUB: SHH 0x104d9e80 (95%: retail 
 	}
 
 	TRnd2DPrim::FullScreenRectangle(color, true, 0.0f, false, TRndScene::GetDefaultUI2DListID());
-	IStandard->base.pIF->pDynamicParams->fHUDAlpha = (float)((1.0 - fPercent) * m_fHudAlphaSaved);
+	IStandard->base.pIF->pDynamicParams->fHUDAlpha = (1.0f - fPercent) * m_fHudAlphaSaved;
 
 	TSoundAPI::GetSingleton()->SetMasterVolume(1.0 - fPercent);
 }

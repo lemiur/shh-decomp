@@ -2330,7 +2330,7 @@ void TInteractiveMeshState::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 
 
 
-void TInteractiveMeshState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x10390190 // The frame has an extra slot between the attachment and change-state loops.
+void TInteractiveMeshState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10390190
 {
 	if (m_bPreCached)
 		return;
@@ -2342,7 +2342,7 @@ void TInteractiveMeshState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bF
 	for (unsigned int i = 0, num = m_dMeshAttachment.Length(); i < num; ++i)
 	{
 		if (bForceLoad || pInteractiveMesh->IsProfile(m_dMeshAttachment[i].m_dProfileName))
-			m_dMeshAttachment.At(i).PreCache(pInteractiveMesh, bForceLoad);
+			m_dMeshAttachment[i].PreCache(pInteractiveMesh, bForceLoad);
 	}
 
 	for (unsigned int i = 0, num = m_dChangeState.Length(); i < num; ++i)
@@ -11063,7 +11063,7 @@ void IInteractiveMesh::HandleRequirements() // FUNCTION: SHH 0x103bf4b0
 			HandleFailedRequirements();
 	}
 }
-void IInteractiveMesh::HandleSuccessRequirements() // STUB: SHH 0x103bf4f0
+void IInteractiveMesh::HandleSuccessRequirements() // STUB: SHH 0x103bf4f0 // Frame 4 bytes larger than retail: an unused slot follows the !m_dWeaponName[k].IsEmpty() temps.
 {
 	ICharacter* pChar = (ICharacter*)TGO::GetObject(m_characterID, false);
 	if (!pChar)
@@ -11077,7 +11077,7 @@ void IInteractiveMesh::HandleSuccessRequirements() // STUB: SHH 0x103bf4f0
 		{
 			if ((req.m_bOnlyGiveToPlayer && pChar == TGO::GetPlayer()) || !req.m_bOnlyGiveToPlayer)
 			{
-				for (unsigned int idx = 0, count = req.m_dSucessItem.Length(); idx < count; ++idx)
+				for (unsigned int idx = 0, max = req.m_dSucessItem.Length(); idx < max; ++idx)
 				{
 					TInteractiveItem& item = req.m_dSucessItem[idx];
 					for (unsigned int k = 0, numk = item.m_dpSpecificItem.Length(); k < numk; ++k)
