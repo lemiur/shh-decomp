@@ -63,10 +63,15 @@ void TImpProfile::Case(const char* pName, int x) // FUNCTION: SHH 0x10f119c0
 
 }
 
-void TImpProfile::Begin(const char* pName) // STUB: SHH 0x10f11ae0 // The timestamp intrinsic omits the retail stack store and reload before the timer update.
+void TImpProfile::Begin(const char* pName) // FUNCTION: SHH 0x10f11ae0 // MATCH-PENDING: R18, original inline __asm rdtsc into zero-initialized local
 {
 	TTimer* pTimer = Find(pName, true);
-	pTimer->saveTime = static_cast<int>(__rdtsc());
+	int t = 0;
+	__asm {
+		rdtsc
+		mov t, eax
+	}
+	pTimer->saveTime = t;
 	pTimer->isTiming = true;
 
 
@@ -92,15 +97,18 @@ void TImpProfile::Begin(const char* pName) // STUB: SHH 0x10f11ae0 // The timest
 
 }
 
-void TImpProfile::End(const char* pName, int abortCount) // STUB: SHH 0x10f11b20 // The timestamp intrinsic omits the retail stack store and reload before updating accumulated time.
+void TImpProfile::End(const char* pName, int abortCount) // FUNCTION: SHH 0x10f11b20 // MATCH-PENDING: R18, original inline __asm rdtsc into zero-initialized local
 {
 	TTimer* pTimer = Find(pName, true);
 	if (pTimer->enabled)
 	{
-		int cycles = static_cast<int>(__rdtsc()) - pTimer->saveTime;
-		++pTimer->count;
-		pTimer->cycles += cycles;
-		if (pTimer->count == static_cast<unsigned int>(abortCount))
+		int t = 0;
+		__asm {
+			rdtsc
+			mov t, eax
+		}
+		pTimer->cycles += t - pTimer->saveTime;
+		if (++pTimer->count == static_cast<unsigned int>(abortCount))
 		{
 			Close();
 			Abort(TErrorString("Timer %s called abort!", pName));
