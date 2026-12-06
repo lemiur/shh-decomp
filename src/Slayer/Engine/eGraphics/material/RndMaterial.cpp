@@ -46,14 +46,14 @@
 #include "RndMaterial_LerpMaskSkin.h"
 #include "RndMaterial_Mirror.h"
 #include "RndMaterial_MoviePlayback.h"
-
-
-
-
-
-
-
-
+#include "../Geometry/RndIMM.h"
+#include "../Geometry/rndModel.h"
+#include "StdFile.h"
+#include "StdMathHomogeneousMatrix.h"
+#include "../system/RndDirectory.h"
+enum { STDFILE_SUCCESS = 0 };
+#include "StdStatistics.h"
+static float s_zBiasSlope = -1.0f; // GLOBAL: SHH 0x11900b00
 
 
 
@@ -276,7 +276,7 @@ TRndMaterial::TRndMaterial() // FUNCTION: SHH 0x1105db30
 
 
 
-TRndMaterial::~TRndMaterial() // STUB: SHH 0x1105dd00 // The resource unlock expansion and destructor exception frame still differ.
+TRndMaterial::~TRndMaterial() // FUNCTION: SHH 0x1105dd00
 {
 	TRndTextureProcedureManager::ReleaseTextureProcedureXMLTemplate(this);
 
@@ -292,8 +292,8 @@ TRndMaterial::~TRndMaterial() // STUB: SHH 0x1105dd00 // The resource unlock exp
 				}
 				else if (TResourceManager::s_bUseResourceManager)
 				{
-					TResourceManager* pRes = IStandard->base.pIF->Res();
-					pRes->Unlock(m_pTextures[i].GetResourceBase(), false, false);
+					IStandard->base.pIF->Res()->Unlock(m_pTextures[i], false, false);
+
 				}
 			}
 		}
@@ -615,57 +615,57 @@ void* TRndMaterial::LoadParameterBlockFromArchive(TArchive& archive) // FUNCTION
 
 
 
-void TRndMaterial::LoadFromArchiveBinary(TArchive& archive, bool ignoreTextures) // STUB: SHH 0x1105f190 // The binary material format needs reconstruction and the shared declaration is private.
+void TRndMaterial::LoadFromArchiveBinary(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x1105f190
 {
+	archive << m_numTextures;
+	SetNumTextures(m_numTextures);
 
+	for (unsigned int i = 0; i < m_numTextures; ++i)
+	{
+		unsigned int textureNameLength;
+		archive << textureNameLength;
 
+		char* textureName = new char[textureNameLength];
+		archive.Serialize(textureName, textureNameLength);
+		if (!ignoreTextures)
+		{
+			m_pTextures[i] = TRndTexture::CreateFromAsset(textureName);
+		}
 
+		unsigned int uAddressModeUlong;
+		archive << uAddressModeUlong;
+		m_pUAddressModes[i] = static_cast<TRndUVAddressType>(uAddressModeUlong);
 
+		unsigned int vAddressModeUlong;
+		archive << vAddressModeUlong;
+		m_pVAddressModes[i] = static_cast<TRndUVAddressType>(vAddressModeUlong);
+	}
 
+	m_pVtxFormat = TRndVtxFormat::LoadFromArchive(archive, true);
+	m_pVtxFormatStatic = TRndVtxFormat::CreateStaticVtxFormat(m_pVtxFormat);
+	m_pVtxFormatStaticLightmapped = TRndVtxFormat::CreateStaticLightmappedVtxFormat(m_pVtxFormat);
+	m_pVtxFormatSkinned = TRndVtxFormat::CreateSkinnedVtxFormat(m_pVtxFormat);
 
+	archive << m_sortingGroup;
+	archive << m_zTest;
+	archive << m_zWrite;
+	archive << m_zBias;
+	archive << m_backfaceCull;
 
+	unsigned int alphaTestModeUlong;
+	archive << alphaTestModeUlong;
+	m_alphaTestMode = static_cast<TRndAlphaTestType>(alphaTestModeUlong);
 
+	archive << m_alphaTestThreshold;
 
+	unsigned int finalBlendModeUlong;
+	archive << finalBlendModeUlong;
+	m_finalBlendMode = static_cast<TRndFinalBlendType>(finalBlendModeUlong);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_alphaTestThreshold == 0.0)
+		m_alphaTestThreshold = 0.004f;
+	if (m_shadowmapAlphaTestThreshold == 0.0)
+		m_shadowmapAlphaTestThreshold = 0.004f;
 
 
 
@@ -1196,68 +1196,68 @@ void TRndMaterial::LoadFromArchiveText(TArchive& archive, bool ignoreTextures) /
 
 
 
-TRndMaterialType TRndMaterial::FindMaterialTypeFromParsingBuffer() // STUB: SHH 0x11061ae0 // The type parser needs its scanning loop and the retail public access declaration.
+TRndMaterialType TRndMaterial::FindMaterialTypeFromParsingBuffer() // FUNCTION: SHH 0x11061ae0
 {
+	TRndMaterialType type = RND_MATERIAL_NONE;
+
+	const char* buffer = TRndParser::GetCurrentBuffer();
 
 
+	TRndParser::Init();
 
+	TRndParserTokenType token = TRndParser::NextToken(buffer);
+	while (token != TOKEN_PARAMETERBLOCKBYTELENGTH)
+	{
+		switch (token)
+		{
+		case TOKEN_CLASS:
+		{	token = TRndParser::NextToken(buffer);
 
+			ASSERTMSG(token==TOKEN_STRING_CONSTANT, TString("Was expecting string constant for the material class"));
+			char* pString = TRndParser::GetLastString();
+			type = StringToEnum(pString);
+		}	break;
+		}
 
+		token = TRndParser::NextToken(buffer);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return RND_MATERIAL_NONE;
+	return type;
 }
 
 
 
-void TRndMaterial::FindMaterialSysAndClassVersionsFromParsingBuffer(unsigned int& sysVersion, unsigned int& classVersion) // STUB: SHH 0x11061c30 // Version parsing needs its scan and the retail public access declaration.
+void TRndMaterial::FindMaterialSysAndClassVersionsFromParsingBuffer(unsigned int& sysVersion, unsigned int& classVersion) // FUNCTION: SHH 0x11061c30
 {
+	const char* buffer = TRndParser::GetCurrentBuffer();
 
 
+	TRndParser::Init();
+
+	TRndParserTokenType token = TRndParser::NextToken(buffer);
+	while (token != TOKEN_PARAMETERBLOCKBYTELENGTH)
+	{
+		switch (token)
+		{
+		case TOKEN_SYSTEMVERSION:
+			token = TRndParser::NextToken(buffer);
+
+			ASSERTMSG(token==TOKEN_INTEGER_CONSTANT, TString("Was expecting integer constant for the material system version"));
+			sysVersion = TRndParser::GetLastInteger();
+			break;
+
+		case TOKEN_CLASSVERSION:
 
 
+			token = TRndParser::NextToken(buffer);
+			ASSERTMSG(token==TOKEN_INTEGER_CONSTANT, TString("Was expecting integer constant for the material class version"));
+			classVersion = TRndParser::GetLastInteger();
+			break;
+		}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		token = TRndParser::NextToken(buffer);
+	}
 }
 
 
@@ -1483,58 +1483,58 @@ void TRndMaterial::Resource_Unload(void* pData) // FUNCTION: SHH 0x11062f80
 	if (pMaterial) { delete pMaterial; }
 }
 
-void TRndMaterial::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x11062fd0 // The material dependency reader still needs the parser and texture dependency traversal.
+void TRndMaterial::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // FUNCTION: SHH 0x11062fd0
 {
+	unsigned int fileSize = archive.Length();
+	char* buffer = new char[fileSize + 1];
+	archive.Serialize(buffer, fileSize);
+	buffer[fileSize] = 0;
+
+	TRndParser::SetCurrentBuffer(buffer);
+	TRndParser::Init();
+
+	bool foundTexture = false;
+	bool finished = false;
+	TRndParserTokenType token = TRndParser::NextToken(buffer);
+
+	while (token != TOKEN_PARAMETERBLOCKBYTELENGTH && !finished)
+	{
+		switch (token)
+		{
+		case TOKEN_TEXTURE:
+		{
+			foundTexture = true;
+			token = TRndParser::NextToken(buffer);
 
 
 
 
+			ASSERTMSG(token==TOKEN_INTEGER_CONSTANT, TString("Was expecting integer constant for texture ID"));
+
+			TRndParserTokenType tokenInternal = TRndParser::NextToken(buffer);
+			tokenInternal = TRndParser::NextToken(buffer);
+			tokenInternal = TRndParser::NextToken(buffer);
 
 
 
+			ASSERTMSG(tokenInternal==TOKEN_STRING_CONSTANT, TString("Was expecting string constant for texture path"));
 
+			TFileDependency& fileDep = fileDependencies.AddAndGet(TFileDependency());
+			fileDep.m_iStreamGroup = IStandard->base.pIF->Res()->QueryStreamingGroup();
+			fileDep.m_iFileType = RESOURCETYPE_TEXTURE;
+			fileDep.m_strFileName = TIDString(TRndParser::GetLastString());
+		}
+			break;
+		default:
+			if (foundTexture)
+				finished = true;
+			break;
+		}
+		token = TRndParser::NextToken(buffer);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	delete[] buffer;
+	TRndParser::SetCurrentBuffer(0);
 
 
 
@@ -1547,12 +1547,54 @@ void TRndMaterial::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TF
 }
 
 
-TResource<TRndMaterial> TRndMaterial::CreateFromAsset(const char* assetName) // STUB: SHH 0x11063330 // Asset creation still needs the resource-manager fast path and fallback-file lookup.
+TResource<TRndMaterial> TRndMaterial::CreateFromAsset(const char* assetName) // FUNCTION: SHH 0x11063330
 {
+	TResource<TRndMaterial> pMaterial;
+	if (TResourceManager::s_bUseResourceManager)
+	{
+		IStandard->base.pIF->Res()->GetResource(pMaterial, assetName, RESOURCETYPE_MATERIAL);
+		IStandard->base.pIF->Res()->Lock(pMaterial.m_pResBase, 0);
+	}
+	else
+	{
+		TString materialPath;
+		TString materialFilename;
+		TString materialName(assetName);
+		bool found = TRndDirectory::GetPathOfFilename(materialPath, materialName);
+		if (found)
+		{
+			materialFilename = materialPath + materialName;
+			const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, *materialFilename, false);
 
 
 
+			ASSERTMSG(StdFile::GetError(fileHandle) == STDFILE_SUCCESS, TString("Couldnt open material file"));
+			TArchiveReadFile tArchive(fileHandle, false);
+			pMaterial.Allocate(CreateMaterialFromArchive(tArchive), RESOURCETYPE_MATERIAL);
+			StdFile::Close(fileHandle);
+		}
+	}
 
+	if (!pMaterial.IsPtrValid())
+	{
+		Warning(WARNING_MiscArt, TString("Missing material: %s\n", assetName));
+		TString defaultMaterialName("__missingMaterial.mat");
+		if (TResourceManager::s_bUseResourceManager)
+		{
+			IStandard->base.pIF->Res()->BeginStreamGroup(-1);
+			IStandard->base.pIF->Res()->GetResource(pMaterial, defaultMaterialName, RESOURCETYPE_MATERIAL);
+			IStandard->base.pIF->Res()->Lock(pMaterial.m_pResBase, 0);
+			IStandard->base.pIF->Res()->EndStreamGroup();
+		}
+		else
+		{
+			TString materialPath;
+			TString materialFilename;
+			bool found = TRndDirectory::GetPathOfFilename(materialPath, TString(defaultMaterialName));
+			if (found)
+			{
+				materialFilename = materialPath + defaultMaterialName;
+				const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, *materialFilename, false);
 
 
 
@@ -1560,67 +1602,25 @@ TResource<TRndMaterial> TRndMaterial::CreateFromAsset(const char* assetName) // 
 
 
 
+				ASSERTMSG(StdFile::GetError(fileHandle) == STDFILE_SUCCESS, TString("Couldnt open default material file"));
+				TArchiveReadFile tArchive(fileHandle, false);
+				pMaterial.Allocate(CreateMaterialFromArchive(tArchive), RESOURCETYPE_MATERIAL);
+				StdFile::Close(fileHandle);
+			}
+		}
 
 
+		ASSERTMSG(pMaterial.IsPtrValid(), TString("Failed to load default material (to replace missing material)"));
+	}
 
+	pMaterial->m_pResourceHandle = pMaterial;
+	return pMaterial;
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return TResource<TRndMaterial>();
 }
 
 void TRndMaterial::SetupFogConstants(const unsigned int fogCoeffReg, const unsigned int fogColReg, TRndFinalBlendType finalBlendType) // FUNCTION: SHH 0x11063b80
@@ -1649,8 +1649,102 @@ void TRndMaterial::SetupFogConstants(const unsigned int fogCoeffReg, const unsig
 
 
 
-void TRndMaterial::EnableCommon(const unsigned int renderMode, const unsigned int eyePosReg, const unsigned int eyeDirReg, const unsigned int fogCoeffReg, const unsigned int fogColReg) // STUB: SHH 0x11063c30 // Common enable still needs render-state configuration and the retail public access declaration.
+void TRndMaterial::EnableCommon(const unsigned int renderMode, const unsigned int eyePosReg, const unsigned int eyeDirReg, const unsigned int fogCoeffReg, const unsigned int fogColReg) // STUB: SHH 0x11063c30
 {
+	switch (renderMode)
+	{
+	case 0:
+	{
+		static TStatisticsManager::TStatisticsNode* pStatNode = 0;
+		static TIDString statName("Normal Rendering - Material Switches");
+		pStatNode = TStatisticsManager::Increment(pStatNode, statName, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		if (m_finalBlendMode == RND_FINALBLEND_REPLACE)
+		{
+			static TStatisticsManager::TStatisticsNode* pStatNode2 = 0;
+			static TIDString statName2("Normal Rendering - Opaque");
+			pStatNode2 = TStatisticsManager::Increment(pStatNode2, statName2, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		}
+		else
+		{
+			static TStatisticsManager::TStatisticsNode* pStatNode2 = 0;
+			static TIDString statName2("Normal Rendering - Transparent");
+			pStatNode2 = TStatisticsManager::Increment(pStatNode2, statName2, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		}
+	}
+		break;
+	case 5:
+	case 6:
+	{
+		static TStatisticsManager::TStatisticsNode* pStatNode = 0;
+		static TIDString statName("Shadowmap Rendering - Material Switches");
+		pStatNode = TStatisticsManager::Increment(pStatNode, statName, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		if (m_finalBlendMode == RND_FINALBLEND_REPLACE)
+		{
+			static TStatisticsManager::TStatisticsNode* pStatNode2 = 0;
+			static TIDString statName2("Shadowmap Rendering - Opaque");
+			pStatNode2 = TStatisticsManager::Increment(pStatNode2, statName2, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		}
+		else
+		{
+			static TStatisticsManager::TStatisticsNode* pStatNode2 = 0;
+			static TIDString statName2("Shadowmap Rendering - Transparent");
+			pStatNode2 = TStatisticsManager::Increment(pStatNode2, statName2, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		}
+	}
+		break;
+	case 2:
+	case 3:
+	{
+		static TStatisticsManager::TStatisticsNode* pStatNode = 0;
+		static TIDString statName("ZPrepass Rendering - Material Switches");
+		pStatNode = TStatisticsManager::Increment(pStatNode, statName, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		if (m_finalBlendMode == RND_FINALBLEND_REPLACE && m_alphaTestMode == RND_ALPHATEST_NONE)
+		{
+			static TStatisticsManager::TStatisticsNode* pStatNode2 = 0;
+			static TIDString statName2("ZPrepass Rendering - Opaque");
+			pStatNode2 = TStatisticsManager::Increment(pStatNode2, statName2, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		}
+		else
+		{
+			static TStatisticsManager::TStatisticsNode* pStatNode2 = 0;
+			static TIDString statName2("ZPrepass Rendering - Transparent/Alpha");
+			pStatNode2 = TStatisticsManager::Increment(pStatNode2, statName2, ESTATCATEGORY_RENDER_MATERIALS, 1);
+		}
+	}
+		break;
+	}
+
+	if (renderMode == 0)
+	{
+		TRndDriver::CullMode_Set(m_backfaceCull ? 2 : 1);
+
+		const TMatrix4& camMtx = TRndCameraState::GetCameraMatrix();
+		TRndDriver::SetPixelShaderConstant(eyePosReg, reinterpret_cast<const float*>(&camMtx.rl), 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(eyeDirReg, reinterpret_cast<const float*>(&camMtx.rz), 0, 1, 1);
+
+		SetupFogConstants(fogCoeffReg, fogColReg, m_finalBlendMode);
+
+		TRndDriver::AlphaTestEnable_Set(m_alphaTestMode != RND_ALPHATEST_NONE);
+		if (m_alphaTestMode == RND_ALPHATEST_LESS)
+		{
+			TRndDriver::AlphaFunc_Set(2, m_alphaTestThreshold);
+		}
+		else if (m_alphaTestMode == RND_ALPHATEST_GREATER)
+		{
+			TRndDriver::AlphaFunc_Set(7, m_alphaTestThreshold);
+		}
+
+		SetBlendMode(m_finalBlendMode);
+		TRndDriver::DepthTest_Set(m_zTest, m_zWrite);
+		TRndDriver::ZBias_Set(m_zBias, m_zBias != 0.0 ? s_zBiasSlope : 0.0f);
+	}
+	else
+	{
+		TRndDriver::CullMode_Set(2);
+	}
+
+	ProcessUVModMapper();
+}
 
 
 
@@ -1659,24 +1753,78 @@ void TRndMaterial::EnableCommon(const unsigned int renderMode, const unsigned in
 
 
 
+void TRndMaterial::CommonRender(TRndRenderable* pRenderable, const unsigned int worldViewProjMtxConstID, const unsigned int worldMtxConstID, const unsigned int skinningMtxConstID, const unsigned int fogConstReg) // FUNCTION: SHH 0x11064210
+{
+	bool bIgnoreTransform = false;
+	if (!(pRenderable->m_stateFlags & 0x1000))
+		bIgnoreTransform = (pRenderable->m_stateFlags & 0x4000800) != 0;
 
+	TRndDriver::SetVertexShaderConstant(worldViewProjMtxConstID, reinterpret_cast<const float*>(&TRndCameraState::GetShaderScreenMatrix()), 0, 1, 4);
 
+	const TRndDynamicRenderable* pTransformParent = pRenderable->GetTransformParent();
+	if (pTransformParent && !bIgnoreTransform)
+	{
+		const TMatrix4* pWorldMtx = &pTransformParent->GetWorldTransform();
+		static TMatrix4x4 worldMtx;
+		worldMtx.rx.x = pWorldMtx->rx.x;
+		worldMtx.rx.y = pWorldMtx->ry.x;
+		worldMtx.rx.z = pWorldMtx->rz.x;
+		worldMtx.rx.w = pWorldMtx->rl.x;
+		worldMtx.ry.x = pWorldMtx->rx.y;
+		worldMtx.ry.y = pWorldMtx->ry.y;
+		worldMtx.ry.z = pWorldMtx->rz.y;
+		worldMtx.ry.w = pWorldMtx->rl.y;
+		worldMtx.rz.x = pWorldMtx->rx.z;
+		worldMtx.rz.y = pWorldMtx->ry.z;
+		worldMtx.rz.z = pWorldMtx->rz.z;
+		worldMtx.rz.w = pWorldMtx->rl.z;
 
+		TRndDriver::SetVertexShaderConstant(worldMtxConstID, reinterpret_cast<const float*>(&worldMtx), 0, 1, 3);
 
+		unsigned int boneGroupID = pRenderable->GetBoneGroupID();
+		if (boneGroupID != 0xffffffff)
+		{
+			const TRndBoneData* pBoneData = pTransformParent->m_pBoneData;
+			unsigned int numBones = pBoneData->m_pBoneGroupIndexCounts[boneGroupID];
+			const unsigned int* pBoneIndices = pBoneData->m_pBoneGroupIndices[boneGroupID];
+			if (s_pLastBoneData != pBoneData || s_lastBoneGroup != boneGroupID)
+			{
+				s_pLastBoneData = pBoneData;
+				s_lastBoneGroup = boneGroupID;
+				const TMatrix4* pBoneMatrices = pBoneData->m_pBoneMatrices[0];
+				for (unsigned int i = 0; i < numBones; ++i)
+				{
+					unsigned int boneIndex = *pBoneIndices++;
+					const TMatrix4* pBoneMtx = &pBoneMatrices[boneIndex];
+					TMatrix4x4 boneMtx;
+					boneMtx.rx.x = pBoneMtx->rx.x;
+					boneMtx.rx.y = pBoneMtx->ry.x;
+					boneMtx.rx.z = pBoneMtx->rz.x;
+					boneMtx.rx.w = pBoneMtx->rl.x;
+					boneMtx.ry.x = pBoneMtx->rx.y;
+					boneMtx.ry.y = pBoneMtx->ry.y;
+					boneMtx.ry.z = pBoneMtx->rz.y;
+					boneMtx.ry.w = pBoneMtx->rl.y;
+					boneMtx.rz.x = pBoneMtx->rx.z;
+					boneMtx.rz.y = pBoneMtx->ry.z;
+					boneMtx.rz.z = pBoneMtx->rz.z;
+					boneMtx.rz.w = pBoneMtx->rl.z;
+					TRndDriver::SetVertexShaderConstant(skinningMtxConstID, reinterpret_cast<const float*>(&boneMtx), i * 3, 3, 1);
+				}
+			}
+		}
+	}
+	else
+	{
+		static TMatrix4x4 identityMtx(true);
+		TRndDriver::SetVertexShaderConstant(worldMtxConstID, reinterpret_cast<const float*>(&identityMtx), 0, 1, 3);
+	}
 
+	float fogConstants[4] = { 0.0f, s_fogDensity };
+	if (!(pRenderable->m_stateFlags & 0x2000))
+		fogConstants[1] = 0.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndDriver::SetPixelShaderConstant(fogConstReg, fogConstants, 0, 1, 1);
 
 
 
@@ -1750,177 +1898,29 @@ void TRndMaterial::EnableCommon(const unsigned int renderMode, const unsigned in
 
 
 
-
-
-
-void TRndMaterial::CommonRender(TRndRenderable* pRenderable, const unsigned int worldViewProjMtxConstID, const unsigned int worldMtxConstID, const unsigned int skinningMtxConstID, const unsigned int fogConstReg) // STUB: SHH 0x11064210 // Common rendering still needs transform, skinning and fog constant setup.
+void TRndMaterial::PrepareForLightmapping(const TRndRenderable* pRenderable, TRndRenderableType renderableType, bool& bUseLightmaps) // STUB: SHH 0x11064760
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-
-
-
-
-void TRndMaterial::PrepareForLightmapping(const TRndRenderable* pRenderable, TRndRenderableType renderableType, bool& bUseLightmaps) // STUB: SHH 0x11064760 // Lightmapping still needs the material flags and lightmap render state.
-{
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pRenderable->GetLightmappedSortFlag() && TRndDisplayManager::s_useLightmaps)
+	{
+		TResource<TRndTexture> pLightmap;
+		if (renderableType == RND_RENDERABLE_IMMBATCH)
+		{
+			pLightmap = static_cast<const TRndImmGeometry*>(pRenderable)->GetLightmap();
+
+		}
+		else
+		{
+			const TRndStaticRenderable* pParent = pRenderable->m_pParent;
+			const TRndModel* pModel = static_cast<const TRndModel*>(pParent->m_pParent);
+			pLightmap = pModel->GetLightmap();
+		}
+
+		if (pLightmap.IsResourceValid())
+		{
+			SetTexture2D(9, pLightmap.GetPtr(), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+			bUseLightmaps = true;
+		}
+	}
 
 
 
@@ -2065,7 +2065,7 @@ const TArray<char const *>& TRndMaterial::GetSortingGroupTypeStrings() // FUNCTI
 // STUB: SHH 0x110670b0 ?GetCurrent@TRndCameraState@@SAPAUTRndCamera@@XZ // The PC camera-state accessor still needs its canonical inline body.
 // STUB: SHH 0x110671a0 ?FillMode_Set@TRndDriver@@SAXI@Z // The PC state-stack or texture binding helper still needs its owning inline body.
 // STUB: SHH 0x11067220 ?BlendEnable_Set@TRndDriver@@SAXI@Z // The PC state-stack or texture binding helper still needs its owning inline body.
-// STUB: SHH 0x110672a0 ?AlphaTestEnable_Set@TRndDriver@@SAXI@Z // The PC state-stack or texture binding helper still needs its owning inline body.
+// FUNCTION: SHH 0x110672a0 ?AlphaTestEnable_Set@TRndDriver@@SAXI@Z
 // STUB: SHH 0x11067320 ?SetTexture@TRndDriver@@SAXIPAUTRndTexture@@@Z // The PC state-stack or texture binding helper still needs its owning inline body.
 // STUB: SHH 0x11067450 ?CalculateCurrentFrame@TRndTexture@@QAEXXZ // The texture animation accessor still needs its frame timing and stack shape.
 
@@ -2083,5 +2083,5 @@ const TArray<char const *>& TRndMaterial::GetSortingGroupTypeStrings() // FUNCTI
 
 // STUB: SHH 0x11068410 ?SetShadowmap@TRndMaterial@@SAXIPAUTRndTexture@@@Z // Shadow-map binding still needs the PC sampler state wrapper.
 // STUB: SHH 0x110684c0 ?DisableTexture@TRndDriver@@SAXI@Z // The PC state-stack or texture binding helper still needs its owning inline body.
-// STUB: SHH 0x11068560 ?IsResourceValid@?$TResource@UTRndTexture@@@@QBE_NXZ // The texture-handle instance still needs the owning load or binding path.
+// FUNCTION: SHH 0x11068560 ?IsResourceValid@?$TResource@UTRndTexture@@@@QBE_NXZ
 // STUB: SHH 0x11068610 ?IsLoaded@?$TResource@UTRndTexture@@@@QBE_NXZ // The texture-handle instance still needs the owning load or binding path.

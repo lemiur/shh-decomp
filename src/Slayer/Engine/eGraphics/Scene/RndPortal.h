@@ -5,6 +5,7 @@
 #include "../../../Standard/StdIDString.hpp"
 #include "../../../Standard/StdMathPlane.h"
 #include "../../../StdGlobal/StdGlobalResource.h"
+#include "RndConvexHull.h"
 
 struct TRndSector;
 struct TRndConvexHull;
@@ -37,6 +38,17 @@ struct TRndPortal
 inline TIDString TRndPortal::Name() // FUNCTION: SHH 0x110fd990
 {
 	return TIDString(m_pName);
+}
+
+inline TRndPortal::~TRndPortal()
+{
+	if (m_pName)
+	{
+		delete[] m_pName;
+		m_pName = 0;
+	}
+	delete m_pVolumeHull;
+	m_pVolumeHull = 0;
 }
 
 #endif

@@ -579,7 +579,7 @@ bool TGameInterface::InsertWatch(const void* address, int type, const TString& d
 
 
 }
-void TGameInterface::Render_Messages(bool onlyGameplay) // STUB: SHH 0x1020c3c0
+void TGameInterface::Render_Messages(bool onlyGameplay) // FUNCTION: SHH 0x1020c3c0
 {
 	int nLinesTimed = 0;
 	int nLinesImmediate = 0;
@@ -606,7 +606,7 @@ void TGameInterface::Render_Messages(bool onlyGameplay) // STUB: SHH 0x1020c3c0
 			dMessage.Add(pScan);
 		for (j = dMessage.Length() - 1; j >= 0; j--)
 		{
-			pScan = dMessage.At(j);
+			pScan = dMessage[j];
 			TRGBA color;
 			if (pScan->color == TRGBA(-1.0f, 0.0f, 0.0f, 0.0f))
 				color = TRGBA(1.0f, 1.0f, 0.0f, 1.0f);
@@ -629,7 +629,7 @@ void TGameInterface::Render_Messages(bool onlyGameplay) // STUB: SHH 0x1020c3c0
 	}
 	for (j = dMessage.Length() - 1; j >= 0; j--)
 	{
-		pScan = dMessage.At(j);
+		pScan = dMessage[j];
 		TRGBA color;
 		if (pScan->color == TRGBA(-1.0f, 0.0f, 0.0f, 0.0f))
 			color = TRGBA(1.0f, 1.0f, 1.0f, 0.0f);

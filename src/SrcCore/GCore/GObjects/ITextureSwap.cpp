@@ -4,12 +4,12 @@
 #include "StdDynArray.hpp"
 #include <limits.h>
 INSTANCE_IMPLEMENT(ITextureSwap, IEntity) // FUNCTION: SHH 0x10381fc0 // FUNCTION: SHH 0x10381fd0 // FUNCTION: SHH 0x10381fe0 // FUNCTION: SHH 0x10381ff0 // FUNCTION: SHH 0x10382000
-
+// include: c:\slayer\pc\slayer\engine\egraphics
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/Engine/eGraphics/material/RndTexture.h"
-#include "../../../Slayer/Engine/eGraphics/material/RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../../GMesh/GMMesh.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 static inline TResourceManager* IResource() { return StdGetInterface()->base.pIF->pRes; }
 ITextureSwap::ITextureSwap() : m_TextureName(""), m_TextureNdx(0), m_MaterialNdx(0), m_MeshNdx(0), m_TextureHandle(0) // FUNCTION: SHH 0x10382040
@@ -98,10 +98,7 @@ void ITextureSwap::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNC
 
 
 
-
-
-
-void ITextureSwap::Trigger() // STUB: SHH 0x10382700 // 2335/2369: frame 0x120 vs retail 0x140 (28B+16B unused slots around TResource<TRndModel>::operator-> calls)
+void ITextureSwap::Trigger() // STUB: SHH 0x10382700
 {
 	if (!m_TextureHandle.IsPtrValid() || m_pObject.GetPtr() == 0)
 		return;
@@ -144,7 +141,7 @@ void ITextureSwap::Trigger() // STUB: SHH 0x10382700 // 2335/2369: frame 0x120 v
 	{
 		for (int i = 0; i < mesh->GetNumGeometries(); ++i)
 		{
-			TIDString name = mesh->GetMaterial(i)->m_name;
+			TIDString name = mesh->GetMaterial(i)->GetNameID();
 			if (name == m_materialName)
 			{
 				mat = mesh->GetMaterial(i);
@@ -169,6 +166,10 @@ void ITextureSwap::Trigger() // STUB: SHH 0x10382700 // 2335/2369: frame 0x120 v
 	ASSERT(mat.IsPtrValid());
 	mat->SetTexture(m_TextureNdx, m_TextureHandle);
 }
+
+
+
+
 
 
 // Compiler-generated in this object:

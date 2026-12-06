@@ -36,7 +36,7 @@ enum { SLAYED_UPDATE_DRAW_INFO = 2 };
 #include "../AIMovement.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "../../GHavokPhysics/HavokPhantom.h"
-struct TScriptBind;
+#include "../../../Slayer/StdGlobal/StdGlobalStream.h"
 struct TXMLPropertyFormatter;
 struct TArchive;
 struct TProperty;
@@ -4237,25 +4237,6 @@ TInteractiveMeshBound::~TInteractiveMeshBound() // FUNCTION: SHH 0x10397950
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 bool TInteractiveMeshBound::UnloadHavokObjects() // FUNCTION: SHH 0x10399910
 {
 	if (m_pRigid && m_pInteractiveMesh && m_pInteractiveMesh->m_physicsRep)
@@ -4272,7 +4253,26 @@ bool TInteractiveMeshBound::UnloadHavokObjects() // FUNCTION: SHH 0x10399910
 
 	return true;
 }
-
+void IInteractiveMesh::StreamGroupLoadCallback(int nGroupIndex, void* pData) // FUNCTION: SHH 0x10398860
+{
+	IInteractiveMesh* pIMS = (IInteractiveMesh*)pData;
+	ASSERT(pIMS);
+	if (pIMS && nGroupIndex == IObject::GetStreamGroupIndexForObject(pIMS))
+	{
+		if (IStandard->base.pIF->pStreamMgr->IsStreamGroupLoaded(nGroupIndex))
+		{
+			pIMS->LoadHavokObjects();
+			pIMS->DisableStateBounds();
+			if (pIMS->m_imsState)
+				pIMS->EnableCurrentStateBounds();
+		}
+		else
+		{
+			pIMS->DisableStateBounds();
+			pIMS->UnloadHavokObjects();
+		}
+	}
+}
 
 
 
@@ -4514,22 +4514,6 @@ void TInteractiveRequirements::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TAr
 	m_heldItem.SlayEd_QueryDrawInfo(pThis, dList);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TInteractiveRequirements::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1039b1f0
 {
 	f.XML_Attr("StateName", m_idsStateName);
@@ -4544,30 +4528,17 @@ void TInteractiveRequirements::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 	f.XML_ElementList("SuccessItem", m_dSucessItem, INT_MAX);
 	f.XML_ElementList("FailedItem", m_dFailedItem, INT_MAX);
 }
-
-
-
-
-
-
-
-
-
-
-
 TInteractiveTriggerList::TInteractiveTriggerList() : m_pObject(0), m_bUntrigger(false), m_bOnce(true), m_percentage(0.0f), m_bTriggered(false) // FUNCTION: SHH 0x1039b310
 {
 	m_idsStateName = TIDStringLiteral("Any");
 	m_idsAttachmentName = TIDStringLiteral("Any");
 }
-
 void TInteractiveTriggerList::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1039b430
 {
 	pScriptDef->Prop_AddInstPtr("Object", m_pObject, 0)->SetHelpText("Object to trigger or untrigger.");
 	pScriptDef->Prop_AddBool("Untrigger", m_bUntrigger, 0);
 	pScriptDef->Prop_AddBool("Only Once", m_bOnce, 0);
 	pScriptDef->Prop_AddFlt("Percent Complete", m_percentage, 0, 0.0f, 100.0f);
-
 	if (!m_dStateNames.Length())
 	{
 		m_dStateNames.Add(TIDStringLiteral("Any"));
@@ -4576,13 +4547,42 @@ void TInteractiveTriggerList::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION
 	{
 		m_dAttachmentNames.Add(TIDStringLiteral("Any"));
 	}
-
-
-
 	pScriptDef->Prop_AddDataDrpIDStr("Mesh State", m_idsStateName, 0, m_dStateNames)->SetHelpText("Set what Mesh State this should be in to trigger this.");
 	pScriptDef->Prop_AddDataDrpIDStr("Attachment", m_idsAttachmentName, 0, m_dAttachmentNames)->SetHelpText("Set what Attachment this should be in to trigger this.");
-
 }
+
+
+
+
+
+void TInteractiveRequirements::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1039a6f0
+{
+	if (!m_dStateNames.Length())
+		m_dStateNames.Add(TIDStringLiteral("Any"));
+	if (!m_dAttachmentNames.Length())
+		m_dAttachmentNames.Add(TIDStringLiteral("Any"));
+	pScriptDef->Prop_AddDataDrpIDStr("State", m_idsStateName, 0, m_dStateNames)->SetHelpText("Select the State")->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddDataDrpIDStr("Attachment", m_idsAttachmentName, 0, m_dAttachmentNames)->SetHelpText("Select the Attachment")->nSlayEdPropType = 2;
+
+
+
+	pScriptDef->Prop_AddGrp_("Held Item", m_heldItem, 0, __FILE__, __LINE__)->SetHelpText("Item required to be held.")->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddBool("Pack Held Item", m_bPackHeldItem, 0)->SetHelpText("If True then the character will pack the object currently being held for the attempt");
+	pScriptDef->Prop_AddBool("Auto Equip Held Item", m_bAutoEquipNeededItem, 0)->SetHelpText("If True then the character will attempt to equip the object needed to be held");
+	pScriptDef->Prop_AddBool("Auto Equip Item Last", m_bEquipLastHeldItem, 0)->SetHelpText("If Set this will re equip the item the player was holding before the interaction");
+	pScriptDef->Prop_AddGrpList_("Inventory Items", m_requiredInventoryItems, 0x100, 0, __FILE__, __LINE__)->SetHelpText("Items the characters needs in his inventory.")->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddGrpList_("Success Items", m_dSucessItem, 0x20, 0, __FILE__, __LINE__)->SetHelpText("The Character will recieve these items on a sucessful attempt.")->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddGrpList_("Failed Items", m_dFailedItem, 0x20, 0, __FILE__, __LINE__)->SetHelpText("The Character will recieve these items on a failed attempt.")->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddBool("Only Give to Player", m_bOnlyGiveToPlayer, 0)->SetHelpText("If set the interaction will only give the items in the sucess or failed items to the player and no one else.");
+	pScriptDef->Prop_AddBool("Only Give Once", m_bOnlyGiveOnce, 0)->SetHelpText("Only Give the Success/Failed items once, if set to False it will give as many times as it is used.");
+}
+
+
+
+
+
+
+
 
 
 
@@ -6420,47 +6420,47 @@ void IInteractiveMesh::ResetState() // FUNCTION: SHH 0x103a75c0
 
 
 
+void IInteractiveMesh::Prop_Serialize() // FUNCTION: SHH 0x103a6cb0
+{
+	IMesh::Prop_Serialize();
+	if (!m_dTypeNames.Length())
+		m_dTypeNames.Add(TIDStringLiteral("None"));
+	if (!m_dStateNames.Length())
+		m_dStateNames.Add(TIDStringLiteral("None"));
+	if (!m_dAvailableProfileNames.Length())
+		m_dAvailableProfileNames.Add(TIDStringLiteral("None"));
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	GetClassScriptDef()->Prop_AddDataDrpIDStr("Mesh Type", m_idsType, 0, m_dTypeNames)->SetHelpText("Select the Type of mesh")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddDataDrpIDStr("Mesh State", m_idsState, 0, m_dStateNames)->SetHelpText("Select the start State of mesh")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddDataDrpIDStrList("Selectable Profile", m_dProfileName, 0x10, 0, m_dAvailableProfileNames)->SetHelpText("Add this profile to this IMS")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddBool("ShowProxy", m_bShowProxy, 0)->SetHelpText("Render the Proxy if it has one")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddBool("Should Always Tick", m_bShouldAlwaysTick, 0)->SetHelpText("Only set this to true if this IMS MUST tick all the time.");
+	GetClassScriptDef()->Prop_AddBool("Force Load All Types", m_bForceAllTypeAssetLoad, 0)->SetHelpText("Turn this to True if you want to switch this IMS's type at runtime. This forces all the assets for every Type of this IMS to be loaded. Only use this if you plan on switching Types with as this this take up memory needlessly if not used.");
+	GetClassScriptDef()->Prop_AddBool("Can Player Use", m_bCanPlayerUse, 0)->SetHelpText("Can the player use this object.");
+	GetClassScriptDef()->Prop_AddBool("Can NPC Use", m_bCanNPCUse, 0)->SetHelpText("Can an NPC use this object.");
+	GetClassScriptDef()->Prop_AddInt("Number of Successful Uses", m_numTimesCanBeUsed, 0, INT_MIN, INT_MAX)->SetHelpText("This how many times this object can be sucessfully used. NOTE: default is -1 which mean infinite.");
+	GetClassScriptDef()->Prop_AddGrpList_("Linked Meshes", m_dLinkedMeshMap, 0x20, 0, __FILE__, __LINE__)->SetHelpText("Link meshes that should animate with this object.")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddBool("Check XML Inventory Requirements", m_bCheckXMLRequirements, 0)->SetHelpText("If True This IMS will check any requirement XML has set by default. If false it will only check the inventory requirement set by the LD.");
+	GetClassScriptDef()->Prop_AddGrpList_("Inventory Requirement", m_dRequirements, 0x20, 0, __FILE__, __LINE__)->SetHelpText("Inventory requirements to use this IMS.")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddGrpList_("Override Attachment", m_dAttachmentOverrideBound, 0x20, 0, __FILE__, __LINE__)->SetHelpText("Overrides the state bounds values to use these values.")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddGrpList_("Override Feedback", m_dAttachmentOverrideFeedback, 0x20, 0, __FILE__, __LINE__)->SetHelpText("Overrides the state bounds feedback to use these values.")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddGrpList_("Trigger On State Start", m_dTriggerOnStartState, 0x20, 0, __FILE__, __LINE__)->SetHelpText("Sent on start of the specific state.")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddGrpList_("Trigger On State End", m_dTriggerOnEndState, 0x20, 0, __FILE__, __LINE__)->SetHelpText("Sent on the change of the specific state.")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddGrpList_("Trigger On Start", m_dTriggerOnStart, 0x20, 0, __FILE__, __LINE__)->SetHelpText("Sent on any start.")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddGrpList_("Trigger On Successful Start", m_dTriggerOnSucessfulStart, 0x20, 0, __FILE__, __LINE__)->SetHelpText("Sent only on sucessfull sequence start")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddGrpList_("Trigger On Failed Start", m_dTriggerOnFailedStart, 0x20, 0, __FILE__, __LINE__)->SetHelpText("Sent only on failed sequence start")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddGrpList_("Trigger On Finish", m_dTriggerOnFinish, 0x20, 0, __FILE__, __LINE__)->SetHelpText("Sent on any Finish")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddGrpList_("Trigger On Successful Finish", m_dTriggerOnSucessfulFinish, 0x20, 0, __FILE__, __LINE__)->SetHelpText("Sent only on sucessful sequence finish")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddGrpList_("Trigger On Failed Finish", m_dTriggerOnFailedFinish, 0x20, 0, __FILE__, __LINE__)->SetHelpText("Sent only on failed sequence finish")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddGrpList_("Trigger On Interruption", m_dTriggerOnInterruption, 0x20, 0, __FILE__, __LINE__)->SetHelpText("Sent on an interuption")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddGrpList_("Trigger On Interruption Finish", m_dTriggerOnInterruptionFinish, 0x20, 0, __FILE__, __LINE__)->SetHelpText("Sent on Interuption finish")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddGrpList_("Trigger On Object Anim Percentage", m_dTriggerOnObjectPercentage, 0x20, 0, __FILE__, __LINE__)->SetHelpText("Sent on object animations percentage")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddGrpList_("Trigger On Character Anim Percentage", m_dTriggerOnCharacterPercentage, 0x20, 0, __FILE__, __LINE__)->SetHelpText("Sent on character animation percentage")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddInstPtr("Chain Next IMS", m_pNextIMS, 0)->SetHelpText("The character using the current IMS will be copied into the IInteractiveMeshTrigger this points to and then it is triggered")->nSlayEdPropType = 2;
+}
 
 
 
@@ -14461,3 +14461,4 @@ template bool TXMLDataLoader::XML_DeserializeDelegate<TMeshAttachmentInfo>(const
 // FUNCTION: SHH 0x103fb720 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x103d8e90 ??0TInteractiveStateBounds@@QAE@XZ
 // FUNCTION: SHH 0x103d8d80 ??0TAttachment@TMeshAttachmentInfo@@QAE@XZ
+// FUNCTION: SHH 0x103d8900 ??1TInteractiveMeshXML@@QAE@XZ

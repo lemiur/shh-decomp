@@ -4,8 +4,9 @@
 #include "StdDynArray.hpp"
 #include "ICharacter.h"
 #include "ICharacterManager.h"
+#include "IMesh.h"
+#undef GetObject
 #include "GO.h"
-
 
 
 
@@ -152,63 +153,62 @@ void IObjectDeleter::ApplyTrigger(IObject* pObject) // STUB: SHH 0x104d3810
 {
 	if (pObject->m_isDeathInitiated && m_bDestroyDelayed)
 		return;
-	// The visibility trace and range checks require TCollision and the vector helpers.
 
+	TVector basePosition;
+	switch (m_visibilityTraceSource)
+	{
+	case OD_Player:
+		ASSERTMSG(TGO::GetPlayer(), "IObjectDeleter selected player as source of trace, but this game has no player.");
+		basePosition = TGO::GetEyeLocation(TGO::GetPlayer());
+		break;
+	case OD_Camera:
+		basePosition = TGO::GetCamera()->Mtx_GetPosition();
+		break;
+	case OD_IObjectDeleter:
+		basePosition = Mtx_GetPosition();
+		break;
+	default:
+		ASSERTMSG(FALSE, TErrorString("IObjectDeleter Internal Error - bad m_visibilityTraceSource value: %i", m_visibilityTraceSource));
+		break;
+	}
 
+	TVector vDelta = pObject->Mtx_GetPosition() - basePosition;
+	float fDistance = vDelta.Length();
 
+	bool bCanDelete = true;
 
+	if (m_bCheckVisibility)
+	{
+		TCollision coll;
+		TVector targetPosition(pObject->Mtx_GetPosition());
+		if (pObject->IsTypeOf(ICharacter::GetRTTI()))
+			targetPosition = TGO::GetEyeLocation(pObject);
+		else if (pObject->IsTypeOf(IMesh::GetRTTI()))
+			targetPosition.y += 36.0f;
 
+		targetPosition -= vDelta.Normal() * 6.0f;
 
+		bool bHidden = TGO::TestCollision_LineTrace(coll, basePosition, targetPosition, 0.0f, 0x6001c, NULL, NULL);
+		if (!bHidden && m_visibilityTraceSource == OD_Camera)
+			bHidden = !TGO::InViewFrustumEntirely(pObject->Mtx_GetPosition(), 50.0f);
 
+		if (bHidden)
+		{
+			if (!m_bDeleteWhenInvisible)
+				bCanDelete = false;
+		}
+		else
+		{
+			if (m_bDeleteWhenInvisible)
+				bCanDelete = false;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (bCanDelete && fDistance >= m_minRange && fDistance <= m_maxRange)
+	{
+		if (!m_bDestroyDelayed || !TGO::Object_DestroyDelayed(pObject, m_destroyDelayTime, TGDamage()))
+			TGO::Object_Delete(pObject);
+	}
 }
 
 

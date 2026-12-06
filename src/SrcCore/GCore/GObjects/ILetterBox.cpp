@@ -3,7 +3,7 @@
 #include "GOTypes.h"
 #include "../TGCoreInterface.h"
 #include "GO.h"
-
+#include "StdTimer.h"
 const float LETTERBOX_DEFAULT_SIZE = 0.217f;
 
 INSTANCE_IMPLEMENT(ILetterBox, IEntity) // FUNCTION: SHH 0x104b00e0 // FUNCTION: SHH 0x104b00f0 // FUNCTION: SHH 0x104b0100 // FUNCTION: SHH 0x104b0110 // FUNCTION: SHH 0x104b0120
@@ -117,11 +117,12 @@ void ILetterBox::InstantOpen() // FUNCTION: SHH 0x104b0560
 	m_fTweenTimeLeft = 0.0f;
 	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
 }
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
+#include "../../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
+void ILetterBox::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104b05a0
+{ TScopeTimer st_ILetterBox(__FILE__, __LINE__, "ILetterBox");
 
 
-void ILetterBox::Tick(const TGTickParams& params) // STUB: SHH 0x104b05a0
-{
-	// Scope timing requires TScopeTimer.
 
 
 
@@ -167,15 +168,16 @@ void ILetterBox::Tick(const TGTickParams& params) // STUB: SHH 0x104b05a0
 	if (TGO::IsGameFrozen())
 		return;
 
-	// Draw the top and bottom bars through TRndDeviceManager and TRnd2DPrim.
+	if (m_nState != LETTERBOX_OPEN)
+	{
+		float screenW, screenH;
+		TRndDeviceManager::GetCanvasResolution(screenW, screenH, 0);
+		float fUpperBar = screenH * m_fPercentClosed * m_fBoxSize;
+		float fLowerBar = screenH - fUpperBar;
 
-
-
-
-
-
-
-
+		TRnd2DPrim::Rectangle(TRectangle(0.0f, 0.0f, screenW, fUpperBar), true, TRGBA(1.0f, 0.0f, 0.0f, 0.0f), false, 0.0f, true, -1);
+		TRnd2DPrim::Rectangle(TRectangle(0.0f, fLowerBar, screenW, screenH), true, TRGBA(1.0f, 0.0f, 0.0f, 0.0f), false, 0.0f, true, -1);
+	}
 
 
 

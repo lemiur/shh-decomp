@@ -829,7 +829,7 @@ void scripting::TScriptCharacter::RestoreOverriddenSequence(short seqIndex) // F
 	m_mySequences[seqIndex].SetBaseIndex(-1);
 }
 
-void scripting::TScriptCharacter::RemapSequence(short seqIndex, const char* names) // STUB: SHH 0x1119ba90
+void scripting::TScriptCharacter::RemapSequence(short seqIndex, const char* names) // FUNCTION: SHH 0x1119ba90
 {
 	TStyle* s = new TStyle;
 
@@ -848,12 +848,12 @@ void scripting::TScriptCharacter::RemapSequence(short seqIndex, const char* name
 	s->SetType(pSeqIndexStyle->m_type);
 	s->LoadAnimations(names);
 	s->InitializeStyle();
-	{
-		TResource<HavokAnimationAPI::THavokAnimData> remappedAnim = s->m_animRef[0].hAnim;
-		TResource<HavokAnimationAPI::THavokAnimData> originalAnim = TSequenceTable::GetSequence(seqIndex)->GetStyleData()->m_animRef[0].hAnim;
-		if (TAnimationAPI::Anim_GetLength(remappedAnim) < TAnimationAPI::Anim_GetLength(originalAnim))
-			Warning(WARNING_Scripting, TString("Remapped animation (%s) has a length shorter than original animation (%s) for sequence '%s'!  This is will cause glitchy looking animations and other asserts down the road!", names, TSequenceTable::GetSequence(seqIndex)->GetAnimName(), TSequenceTable::GetSequence(seqIndex)->GetName()));
-	}
+	if (TAnimationAPI::Anim_GetLength(s->GetAnimRef(0)) < TAnimationAPI::Anim_GetLength(TSequenceTable::GetSequence(seqIndex)->GetStyleData()->GetAnimRef(0)))
+		Warning(WARNING_Scripting, TString("Remapped animation (%s) has a length shorter than original animation (%s) for sequence '%s'!  This is will cause glitchy looking animations and other asserts down the road!", names, TSequenceTable::GetSequence(seqIndex)->GetAnimName(), TSequenceTable::GetSequence(seqIndex)->GetName()));
+
+
+
+
 	m_remappedAnims.At(seqIndex) = s;
 }
 

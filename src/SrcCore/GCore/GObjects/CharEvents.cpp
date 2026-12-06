@@ -264,20 +264,20 @@ void TCharEvent_Sequence::OnExit(TCharEventManager* pParent) // FUNCTION: SHH 0x
 
 
 
-inline TCharEvent_TickEvent* TCharTickEventController::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x10727830
+inline TCharEvent_TickEvent* TCharTickEventController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10727830
 {
-	if (_stricmp(name, "CharEvent_AICounterOffer") == 0) return new TCharEvent_AICounterOffer();
-	if (_stricmp(name, "CharEvent_ChangeVelocity") == 0) return new TCharEvent_ChangeVelocity();
-	if (_stricmp(name, "CharEvent_AINotifySound") == 0) return new TCharEvent_AINotifySound();
-	if (_stricmp(name, "CharEvent_ExecuteScript") == 0) return new TCharEvent_ExecuteScript();
-	if (_stricmp(name, "CharEvent_ItemCollision") == 0) return new TCharEvent_ItemCollision();
-	if (_stricmp(name, "CharEvent_StopFootstep") == 0) return new TCharEvent_StopFootstep();
-	if (_stricmp(name, "CharEvent_ChangeHealth") == 0) return new TCharEvent_ChangeHealth();
-	if (_stricmp(name, "CharEvent_SetAnimSpeed") == 0) return new TCharEvent_SetAnimSpeed();
-	if (_stricmp(name, "CharEvent_TriggerFX") == 0) return new TCharEvent_TriggerFX();
-	if (_stricmp(name, "CharEvent_StopSound") == 0) return new TCharEvent_StopSound();
-	if (_stricmp(name, "CharEvent_PlaySound") == 0) return new TCharEvent_PlaySound();
-	if (_stricmp(name, "CharEvent_Footstep") == 0) return new TCharEvent_Footstep();
+	if (StrICmp(name, "CharEvent_AINotifySound") == 0) { TCharEvent_AINotifySound* p = new TCharEvent_AINotifySound; p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "CharEvent_PlaySound") == 0) { TCharEvent_PlaySound* p = new TCharEvent_PlaySound; p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "CharEvent_StopSound") == 0) { TCharEvent_StopSound* p = new TCharEvent_StopSound; p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "CharEvent_Footstep") == 0) { TCharEvent_Footstep* p = new TCharEvent_Footstep; p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "CharEvent_StopFootstep") == 0) { TCharEvent_StopFootstep* p = new TCharEvent_StopFootstep; p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "CharEvent_TriggerFX") == 0) { TCharEvent_TriggerFX* p = new TCharEvent_TriggerFX; p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "CharEvent_ExecuteScript") == 0) { TCharEvent_ExecuteScript* p = new TCharEvent_ExecuteScript; p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "CharEvent_ItemCollision") == 0) { TCharEvent_ItemCollision* p = new TCharEvent_ItemCollision; p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "CharEvent_ChangeVelocity") == 0) { TCharEvent_ChangeVelocity* p = new TCharEvent_ChangeVelocity; p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "CharEvent_ChangeHealth") == 0) { TCharEvent_ChangeHealth* p = new TCharEvent_ChangeHealth; p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "CharEvent_SetAnimSpeed") == 0) { TCharEvent_SetAnimSpeed* p = new TCharEvent_SetAnimSpeed; p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "CharEvent_AICounterOffer") == 0) { TCharEvent_AICounterOffer* p = new TCharEvent_AICounterOffer; p->XML_Serialize(f); return p; }
 	return 0;
 }
 
@@ -795,6 +795,8 @@ void TCharEvent_AICounterOffer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCT
 // FUNCTION: SHH 0x10728600 ??1TCharEvent_AINotifySound@@UAE@XZ
 // FUNCTION: SHH 0x10728850 ??_GTCharEvent_StopSound@@UAEPAXI@Z
 // FUNCTION: SHH 0x10728a90 ??_GTCharEvent_StopFootstep@@UAEPAXI@Z
+TCharEvent_StopSound::TCharEvent_StopSound() {} // FUNCTION: SHH 0x10728690
+TCharEvent_StopFootstep::TCharEvent_StopFootstep() {} // FUNCTION: SHH 0x107288d0
 // FUNCTION: SHH 0x10728cf0 ??_ETCharEvent_TriggerFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x10728eb0 ??_ETCharEvent_ExecuteScript@@UAEPAXI@Z
 // FUNCTION: SHH 0x10729050 ??_GTCharEvent_ChangeHealth@@UAEPAXI@Z
@@ -878,8 +880,8 @@ template bool TXMLPropertyFormatter::XML_Attr<short>(char const*, short&);
 template bool TXMLPropertyTextStreamReader::XML_Attr<short>(TXMLPropertyFormatter&, char const*, short&);
 
 // FUNCTION: SHH 0x10726d80 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyFormatter@@QAEXABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z
-// STUB: SHH 0x10727720 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z // The shared template body still emits different instructions or referents.
-// STUB: SHH 0x10729410 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z // The shared template body still emits different instructions or referents.
+// FUNCTION: SHH 0x10727720 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z
+// FUNCTION: SHH 0x10729410 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z
 // FUNCTION: SHH 0x10729540 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z
 // FUNCTION: SHH 0x10729740 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z
 // FUNCTION: SHH 0x10729920 ??$GetIntValue@F@@YAXAAFABUTString@@@Z

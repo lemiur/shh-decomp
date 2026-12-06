@@ -25,7 +25,14 @@ struct TGMMeshSpec {
 	void GetResourceLockName(TFileName& name) const; // gmmesh.cpp:130
 	bool AcceptFileRemap(TFileName& remap) { m_file.Set(remap); return true; } // gmmeshspec.h:39
 	bool operator==(const TGMMeshSpec& rhs) const; // gmmeshspec.h:46
-	void Set(const TGMMeshSpec& copy); // gmmeshspec.h:50
+	void Set(const TGMMeshSpec& copy) // FUNCTION: SHH 0x102fc160
+	{
+		m_file.Set(copy.m_file);
+		m_pOverridePath = copy.m_pOverridePath;
+		m_baseMeshName = copy.m_baseMeshName;
+		m_useMapDir = copy.m_useMapDir;
+		m_ragdollName = copy.m_ragdollName;
+	}
 	TGMMeshSpec& operator=(const TGMMeshSpec& copy) // gmmeshspec.h:58
 	{
 		if (this == &copy)

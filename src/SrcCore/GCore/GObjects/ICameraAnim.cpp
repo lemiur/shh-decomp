@@ -19,7 +19,7 @@
 #include "../../GScriptCore/Scripting.h"
 #include "StdQuickSort.h"
 #include "CharScriptImplement.h"
-
+#include "PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -720,7 +720,7 @@ int IAnimCamManager::VectorToQuadrant(const TVector& fromVec) // FUNCTION: SHH 0
 			return 3;
 	}
 }
-int IAnimCamManager::GetCurrentCameraQuadrant() // STUB: SHH 0x1048bbb0
+int IAnimCamManager::GetCurrentCameraQuadrant() // FUNCTION: SHH 0x1048bbb0
 {
 	TMatrix4 playerMtx(TGO::GetPlayer()->Mtx_GetWorld());
 	playerMtx.rl.x = 0.0f;
@@ -730,9 +730,9 @@ int IAnimCamManager::GetCurrentCameraQuadrant() // STUB: SHH 0x1048bbb0
 	TMatrix4 mtx;
 	Matrix4Inverse(&mtx, &playerMtx);
 
-	TVector camToPlayer;
-	Matrix3Transform(&camToPlayer, mtx.Get_Matrix3(), &(TGO::GetCamera()->Mtx_GetPosition() - TGO::GetPlayer()->Mtx_GetPosition()));
+	TVector camToPlayer = (*mtx.Get_Matrix3()) * (TGO::GetCamera()->Mtx_GetPosition() - TGO::GetPlayer()->Mtx_GetPosition());
 	return VectorToQuadrant(camToPlayer);
+
 }
 int IAnimCamManager::GetNumPaths(int cam) // FUNCTION: SHH 0x1048bca0
 {

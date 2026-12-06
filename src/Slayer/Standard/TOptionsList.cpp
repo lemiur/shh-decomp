@@ -56,7 +56,7 @@ void TOptionsList::Serialize(CXMLTree* pTree, bool bLoad) // STUB: SHH 0x100bf2c
 			pTree->RemoveChildren();
 		}
 
-		aXMLTreeNamePairList.Add(TXMLTreeNamePair(pTree, TString("")));
+		aXMLTreeNamePairList.Add(TXMLTreeNamePair(pTree, ""));
 		for (int i = 0, count = Length(); i < count; ++i)
 		{
 			TOption* pOption = (*this)[i];
@@ -106,15 +106,15 @@ void TOptionsList::LoadFromString(const TString& str) // FUNCTION: SHH 0x100bf65
 
 
 
-void TOptionsList::StoreToString(TString& result, TOptionsList& defaults, bool bSaveDefaults) // STUB: SHH 0x100bf7b0 // Recover saving condition and string cleanup order.
+void TOptionsList::StoreToString(TString& result, TOptionsList& defaults, bool bSaveDefaults) // FUNCTION: SHH 0x100bf7b0
 {
 	CRASH_TRACE();
 	for (int i = 0, count = defaults.Length(); i < count; ++i)
 	{
 		TOption* pDefault = defaults[i];
 		TOption* pOption = (*this)[i];
-		bool bStore = bSaveDefaults || !(pOption->GetValue() == pDefault->GetValue());
-		if (bStore)
+		bool bSave = bSaveDefaults || (pOption->GetValue() != pDefault->GetValue());
+		if (bSave)
 		{
 			result += pOption->m_strDescription;
 			result += "\n";
@@ -491,12 +491,12 @@ TOption_IntDropList* TOptionsList::Opt_AddIntDropList(TString name, int& data, T
 	return pIntDropListOpt;
 }
 
-TOption_IntDropList* TOptionsList::Opt_AddIntDropList(TString name, int& data, const char* const* names, int flags) // STUB: SHH 0x100c1c10 // Recover C-string array population and overload forwarding.
+TOption_IntDropList* TOptionsList::Opt_AddIntDropList(TString name, int& data, const char* const* names, int flags) // FUNCTION: SHH 0x100c1c10
 {
 	TArray<TString> aDropStringArray;
 	for (int i = 0; names[i]; ++i)
 	{
-		aDropStringArray.Add(TString(names[i]));
+		aDropStringArray.Add(names[i]);
 	}
 	return Opt_AddIntDropList(name, data, aDropStringArray, flags);
 }
@@ -517,13 +517,13 @@ TOption_NamedValueDropList* TOptionsList::Opt_AddNamedValueDropList(TString name
 	return pNewOption;
 }
 
-TOption_NamedValueDropList* TOptionsList::Opt_AddNamedValueDropList(TString name, unsigned int& data, const char* const* names, const unsigned int* values, int flags) // STUB: SHH 0x100c1e60 // Recover string-and-value array population and overload forwarding.
+TOption_NamedValueDropList* TOptionsList::Opt_AddNamedValueDropList(TString name, unsigned int& data, const char* const* names, const unsigned int* values, int flags) // FUNCTION: SHH 0x100c1e60
 {
 	TArray<TString> aDropStringArray;
 	TArray<unsigned int> aValueArray;
 	for (int i = 0; names[i]; ++i)
 	{
-		aDropStringArray.Add(TString(names[i]));
+		aDropStringArray.Add(names[i]);
 		aValueArray.Add(values[i]);
 	}
 	return Opt_AddNamedValueDropList(name, data, aDropStringArray, aValueArray, flags);

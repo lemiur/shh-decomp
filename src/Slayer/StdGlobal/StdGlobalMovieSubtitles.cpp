@@ -23,10 +23,10 @@ const char* TMovieSubtitleManager::String(unsigned short idx) // FUNCTION: SHH 0
 
 
 
-void TMovieSubtitleManager::PreCache() // STUB: SHH 0x10f09270 // The PC TFileName temporary is two bytes away from its retail stack offset.
+void TMovieSubtitleManager::PreCache() // FUNCTION: SHH 0x10f09270
 {
-	const TFileName filename("cinematic_dialog.csv", LOWERCASE);
-	IStandard->base.pIF->pRes->PreCache(filename, RESOURCETYPE_CSVFILE, 0);
+	IStandard->base.pIF->pRes->PreCache("cinematic_dialog.csv", RESOURCETYPE_CSVFILE, 0);
+
 
 }
 

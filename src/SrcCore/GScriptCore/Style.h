@@ -63,7 +63,7 @@ struct TStyle
 
 
 
-	TResource<HavokAnimationAPI::THavokAnimData> GetAnimRef(int index);
+	TResource<HavokAnimationAPI::THavokAnimData> GetAnimRef(int index) { return m_animRef[index].hAnim; }
 	void SetAdditive(bool);
 	void SetSpeed(TAnimPlayState* playstate, float speed);
 	void SetSyncToDriver(TAnimPlayState* playstate, bool sync);

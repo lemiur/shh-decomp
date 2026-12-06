@@ -6,8 +6,8 @@
 #include "../../SrcCore/GCore/AIAttributes.h"
 #include "../../SrcCore/GCore/AIDatabase.h"
 #include "StdMem_Track.h"
-
-
+#include "StdColor.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 
 
 
@@ -203,89 +203,89 @@ void TAIStateFeralStalk::UpdateMotionChangeTime() // FUNCTION: SHH 0x10df7a50
 	m_fNextMotionChangeTime = TAITools::GetElapsedTime() + TGO::RandInRange(fMinTime, fMaxTime);
 }
 
-// STUB: SHH 0x10df7ac0 void TAIStateFeralStalk::StalkEnemy(). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TAIStateFeralStalk::StalkEnemy() // STUB: SHH 0x10df7ac0
+{
+	EAIStalkMode eStalkMode = m_pAI->GetBrain()->Get_StalkMode();
+
+	if (m_pAI->GetBrain()->Get_DistanceToEnemy() < m_fMoveInnerRadius && IsRetreatEnabled())
+	{
+		if (eStalkMode != STALK_Retreat)
+		{
+			TVector vRetreatDir = GetStalkModeDirection(STALK_Retreat);
+			static const float aAngles[4] = { 0.0f, -1.57079637f, -1.047f, -0.785398185f };
+			for (unsigned int iAngle = 0; iAngle < 4; ++iAngle)
+			{
+				TVector vRetreatDirMod(vRetreatDir);
+				vRetreatDirMod.RotateAroundVector(TVector::UNITY, aAngles[iAngle]);
+				if (IsStalkDirectionValid(m_pAI->GetPosition(), vRetreatDirMod, 18.0f, 120.0f))
+				{
+					m_vRetreatDir = vRetreatDirMod;
+					eStalkMode = STALK_Retreat;
+					m_pAI->GetBrain()->Set_StalkMode(eStalkMode);
+					return;
+				}
+			}
+
+			vRetreatDir = GetStalkModeDirection(STALK_Approach);
+			for (unsigned int iAngle = 1; iAngle < 4; ++iAngle)
+			{
+				TVector vRetreatDirMod(vRetreatDir);
+				vRetreatDirMod.RotateAroundVector(TVector::UNITY, aAngles[iAngle]);
+				if (IsStalkDirectionValid(m_pAI->GetPosition(), vRetreatDirMod, 18.0f, 240.0f))
+				{
+					m_vRetreatDir = vRetreatDirMod;
+					eStalkMode = STALK_Retreat;
+					m_pAI->GetBrain()->Set_StalkMode(eStalkMode);
+					return;
+				}
+			}
+		}
+		else
+		{
+			bool bGoodAngle = true;
+			const TVector& vTargetPos = m_pAI->GetBrain()->Get_TargetPosition();
+			if (vTargetPos.x != 0.0 || vTargetPos.y != 0.0 || vTargetPos.z != 0.0)
+			{
+				if ((m_vRetreatDir ^ (vTargetPos - m_pAI->GetPosition()).Normal()) > 0.7f)
+					bGoodAngle = false;
+			}
+			if (bGoodAngle && IsStalkDirectionValid(m_pAI->GetPosition(), m_vRetreatDir, 18.0f, 72.0f))
+				return;
+		}
+	}
+
+	if (m_pAI->GetBrain()->Get_DistanceToEnemy() > m_fMoveOuterRadius)
+	{
+		eStalkMode = STALK_Approach;
+	}
+	else if (eStalkMode != STALK_Retreat || m_pAI->GetBrain()->Get_DistanceToEnemy() > m_fMoveInnerRadius)
+	{
+		if (m_pAI->GetBrain()->Get_PreferredStalkDirection() != STALK_None)
+		{
+			eStalkMode = m_pAI->GetBrain()->Get_PreferredStalkDirection();
+			m_pAI->GetBrain()->Set_PreferredStalkDirection(STALK_None);
+			UpdateMotionChangeTime();
+		}
+		else if (eStalkMode != STALK_Right && eStalkMode != STALK_Left)
+		{
+			eStalkMode = TGO::RandInt(2) ? STALK_Right : STALK_Left;
+			UpdateMotionChangeTime();
+		}
+		else if (TAITools::GetElapsedTime() >= m_fNextMotionChangeTime)
+		{
+			eStalkMode = (eStalkMode == STALK_Right) ? STALK_Left : STALK_Right;
+			UpdateMotionChangeTime();
+		}
+	}
+
+	if (eStalkMode != STALK_Retreat)
+		StalkAttemptMove(eStalkMode, 40.0f, 18.0f);
+	else
+		m_pAI->GetBrain()->Set_StalkMode(STALK_Idle);
+
+	if (m_pAI->GetBrain()->Get_StalkMode() != eStalkMode)
+		UpdateMotionChangeTime();
+}
 
 
 
@@ -416,44 +416,43 @@ TAIStateBase* TAIStateFeralStalk::Clone() // FUNCTION: SHH 0x10df82e0
 
 
 
-// STUB: SHH 0x10df8360 void TAIStateFeralStalk::DebugText(TArray<TString>& debugText, TAI* pAI) const. Body reconstruction is open.
+void TAIStateFeralStalk::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10df8360
+{
+	switch (m_state)
+	{
+	case STALKSTATE_Advancing:
+		debugText.Add("State: Advancing");
+		break;
+	case STALKSTATE_Retreating:
+		debugText.Add("State: Retreating");
+		break;
+	case STALKSTATE_Stalking:
+		debugText.Add("State: Stalking");
+		break;
+	}
 
+	EAIStalkMode eStalkMode = m_pAI->GetBrain()->Get_StalkMode();
+	switch (eStalkMode)
+	{
+	case STALK_Left:
+		debugText.Add("Stalk: Left");
+		break;
+	case STALK_Right:
+		debugText.Add("Stalk: Right");
+		break;
+	case STALK_Approach:
+		debugText.Add("Stalk: Approach");
+		break;
+	case STALK_Retreat:
+		debugText.Add("Stalk: Retreat");
+		break;
+	case STALK_Idle:
+		debugText.Add("Stalk: Idle");
+		break;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRnd3DPrim::Line(m_pAI->GetPosition(), m_pAI->GetPosition() + m_vRetreatDir * 72.0f, 1.0f, TRGB(1.0f, 0.0f, 0.0f), false, -1);
+}
 
 
 

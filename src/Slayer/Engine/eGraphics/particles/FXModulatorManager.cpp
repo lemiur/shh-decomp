@@ -9,12 +9,12 @@
 #include "../../../StdGlobal/StdGlobalResource.h"
 #include "StdArchive.h"
 #include "StdAssert.h"
-
-
-
-
-
-
+#include "StdSimple.h"
+#include "StdFile.h"
+#include "StdFileName.h"
+#include "../../../StdGlobal/EGInterface.h"
+#include "../../../StdOS/PC/pcStdFile.h"
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 // GLOBAL: SHH 0x11dfd438
@@ -45,8 +45,64 @@ const char* TFXModulatorManager::GetLastError() // FUNCTION: SHH 0x110223e0
 	return *TPersistentData<TFXModulatorManagerPersistent>::Get().m_strLastError;
 }
 
-bool TFXModulatorManager::ImportDir(const char* dir) // STUB: SHH 0x11022420 // Directory scanning, duplicate resolution and file archive operations need reconstruction.
+bool TFXModulatorManager::ImportDir(const char* dir) // FUNCTION: SHH 0x11022420
 {
+	TArray<TRefFile*> FileList;
+	TString fPath("%s\\*.mod", dir);
+	TPersistentData<TFXModulatorManagerPersistent>::Get().m_strLastError.Set("No Error.");
+	TFileName filePath(*fPath);
+	TString StrippedFileName;
+	Dir_Find(FileList, filePath, true, false, false);
+	int fileListCount = FileList.Length();
+	int nIndex;
+	for (int i = 0; i < fileListCount; ++i)
+	{
+		FileList[i]->name = TString("%s\\%s", dir, *FileList[i]->name);
+	}
+	if (fileListCount + MF_LAST > MODULATOR_MAX)
+	{
+		fileListCount = MODULATOR_MAX - MF_LAST;
+	}
+	bool bSuccess = false;
+	int nModulators = 0;
+	if (fileListCount <= 0)
+	{
+		TPersistentData<TFXModulatorManagerPersistent>::Get().m_strLastError.Set("No files in the directory '%s'!", *fPath);
+	}
+	for (int i = 0; i < fileListCount; ++i)
+	{
+		nIndex = nModulators + MF_LAST;
+		const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, TFileName(FileList[i]->name, DONT_MODIFYCASE).GetFilePath(KEEP_EXT), false);
+		if (StdFile::GetError(fileHandle) == 0)
+		{
+			TArchiveReadFile archive(fileHandle, false);
+			TModulator* pModulator = 0;
+			archive << pModulator;
+			TPersistentData<TFXModulatorManagerPersistent>::Get().m_pModulatorList[nIndex] = pModulator;
+			if (TPersistentData<TFXModulatorManagerPersistent>::Get().m_pModulatorList[nIndex])
+			{
+				StrippedFileName = FileList[i]->name;
+				StrippedFileName.Path_GetName();
+				TPersistentData<TFXModulatorManagerPersistent>::Get().m_pModulatorList[nIndex]->SetName(StrippedFileName);
+				if (FileList[i]->attr & TRefFile::ReadOnly)
+				{
+					TPersistentData<TFXModulatorManagerPersistent>::Get().m_pFlags[nIndex] = 1;
+				}
+				else
+				{
+					TPersistentData<TFXModulatorManagerPersistent>::Get().m_pFlags[nIndex] = 0;
+				}
+				bSuccess = true;
+				++nModulators;
+			}
+			StdFile::Close(fileHandle);
+		}
+		if (!bSuccess)
+		{
+			TPersistentData<TFXModulatorManagerPersistent>::Get().m_strLastError.Set("Failed to load '%s'!", *FileList[i]->name);
+		}
+	}
+	ClearAndDelete(FileList);
 
 
 
@@ -68,67 +124,35 @@ bool TFXModulatorManager::ImportDir(const char* dir) // STUB: SHH 0x11022420 // 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false;
+	return bSuccess;
 }
 
-bool TFXModulatorManager::ExportDir(const char* dir) // STUB: SHH 0x110229a0 // Directory export still needs its file enumeration and error propagation reconstructed.
+bool TFXModulatorManager::ExportDir(const char* dir) // FUNCTION: SHH 0x110229a0
 {
+	bool bSuccess = true;
+	TString fName;
+	for (int i = MF_LAST; i < MODULATOR_MAX; ++i)
+	{
+		if (TPersistentData<TFXModulatorManagerPersistent>::Get().m_pModulatorList[i] && !(TPersistentData<TFXModulatorManagerPersistent>::Get().m_pFlags[i] & 1))
+		{
+			fName = TString("%s%s.mod", dir, TPersistentData<TFXModulatorManagerPersistent>::Get().m_pModulatorList[i]->GetName());
+			const TStdFileHandle* fileHandle = StdFile::Open(CreateAccess, TFileName(fName, LOWERCASE).GetFilePath(KEEP_EXT), false);
+			if (StdFile::GetError(fileHandle) == 0)
+			{
+				TArchiveWriteFile archive(fileHandle, false);
+				archive << TPersistentData<TFXModulatorManagerPersistent>::Get().m_pModulatorList[i];
+				StdFile::Close(fileHandle);
+			}
+			else
+			{
+				bSuccess = false;
+			}
+		}
+		if (!bSuccess)
+		{
+			break;
+		}
+	}
 
 
 
@@ -138,35 +162,45 @@ bool TFXModulatorManager::ExportDir(const char* dir) // STUB: SHH 0x110229a0 // 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false;
+	return bSuccess;
 }
 
-bool TFXModulatorManager::SaveCompiledTables(const char* dir, const char* fname) // STUB: SHH 0x11022bf0 // The compiled-table export still needs path construction and archive handling.
+bool TFXModulatorManager::SaveCompiledTables(const char* dir, const char* fname) // FUNCTION: SHH 0x11022bf0
 {
+	bool bSuccess = false;
+	TArray<TModulatorTableArchive> m_aModTableArray;
+	TModulatorTableArchive m_aTmpModTable;
+	TModulator* pMod;
+	for (int i = MF_LAST; i < MODULATOR_MAX; ++i)
+	{
+		pMod = TPersistentData<TFXModulatorManagerPersistent>::Get().m_pModulatorList[i];
+		if (pMod && (pMod->GetType() == emtCosine || pMod->GetType() == emtCubic || pMod->GetType() == emtLinear || pMod->GetType() == emtTable))
+		{
+			m_aTmpModTable.Copy(static_cast<TModulatorTable*>(pMod));
+			m_aModTableArray.Add(m_aTmpModTable);
+		}
+	}
+	int nTableVersion = 1;
+	TString strOriginalPath;
+	bool bChanged = Dir_GetCurrent(strOriginalPath);
+	if (!Dir_Change(TFileName(dir, LOWERCASE)))
+	{
+		Dir_Create(TFileName(dir, LOWERCASE));
+	}
+	else if (bChanged)
+	{
+		Dir_Change(TFileName(*strOriginalPath, LOWERCASE));
+	}
+	TString fName("%s%s.cmf", dir, fname);
+	const TStdFileHandle* fileHandle = StdFile::Open(CreateAccess, TFileName(fName, LOWERCASE).GetFilePath(KEEP_EXT), false);
+	if (StdFile::GetError(fileHandle) == 0)
+	{
+		TArchiveWriteFile archive(fileHandle, false);
+		archive << nTableVersion;
+		archive << m_aModTableArray;
+		StdFile::Close(fileHandle);
+		bSuccess = true;
+	}
 
 
 
@@ -183,45 +217,66 @@ bool TFXModulatorManager::SaveCompiledTables(const char* dir, const char* fname)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false;
+	return bSuccess;
 }
 
-bool TFXModulatorManager::SaveCompiledTable(const char* pszPath, bool bMulti) // STUB: SHH 0x11022f20 // The single and multi-table archive formats still need reconstruction.
+bool TFXModulatorManager::SaveCompiledTable(const char* pszPath, bool bMulti) // FUNCTION: SHH 0x11022f20
 {
+	bool bSuccess = false;
+	int nTableVersion = 2;
+	int nTableSize = 64;
+	TModulator* pMod;
+	TString strOutputPath(pszPath);
+	char cLast = (*strOutputPath)[strOutputPath.Length() - 1];
+	if (cLast != '\\' && cLast != '/')
+	{
+		strOutputPath.Append('\\');
+	}
+	TArray<TModulatorTableArchive> m_aModTableArray;
+	TModulatorTableArchive m_aTmpModTable;
+	for (int i = MF_LAST; i < MODULATOR_MAX; ++i)
+	{
+		pMod = TPersistentData<TFXModulatorManagerPersistent>::Get().m_pModulatorList[i];
+		if (pMod && (pMod->GetType() == emtCosine || pMod->GetType() == emtCubic || pMod->GetType() == emtLinear || pMod->GetType() == emtTable))
+		{
+			m_aTmpModTable.Copy(static_cast<TModulatorTable*>(pMod));
+			if (bMulti)
+			{
+				TString fName("%s%s.cmf", *strOutputPath, pMod->GetName());
+				const TStdFileHandle* fileHandle = StdFile::Open(CreateAccess, TFileName(fName, LOWERCASE).GetFilePath(KEEP_EXT), false);
+				if (StdFile::GetError(fileHandle) == 0)
+				{
+					TArchiveWriteFile aArchive(fileHandle, false);
+					aArchive << nTableVersion;
+					aArchive << nTableSize;
+					for (int j = 0; j < nTableSize; ++j)
+					{
+						aArchive << m_aTmpModTable.m_LookupTable[j];
+					}
+					StdFile::Close(fileHandle);
+					bSuccess = true;
+				}
+			}
+			else
+			{
+				m_aModTableArray.Add(m_aTmpModTable);
+			}
+		}
+	}
+	if (!bMulti)
+	{
+		int nTableVersion = 1;
+		TString fName("%stablemods.cmf", *strOutputPath);
+		const TStdFileHandle* fileHandle = StdFile::Open(CreateAccess, TFileName(fName, LOWERCASE).GetFilePath(KEEP_EXT), false);
+		if (StdFile::GetError(fileHandle) == 0)
+		{
+			TArchiveWriteFile archive(fileHandle, false);
+			archive << nTableVersion;
+			archive << m_aModTableArray;
+			StdFile::Close(fileHandle);
+			bSuccess = true;
+		}
+	}
 
 
 
@@ -245,82 +300,26 @@ bool TFXModulatorManager::SaveCompiledTable(const char* pszPath, bool bMulti) //
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false;
+	return bSuccess;
 }
 
-void* TFXModulatorManager::LoadCompiledTables(TArchive& aArchive, int archiveLength, const TFileName& filename, void* pAppData) // STUB: SHH 0x11023340 // The archive reader is implemented but its local lifetimes and table constructor unwind data differ.
+void* TFXModulatorManager::LoadCompiledTables(TArchive& aArchive, int archiveLength, const TFileName& filename, void* pAppData) // FUNCTION: SHH 0x11023340
 {
 	TArray<TModulatorTableArchive> m_aModTableArray;
 	int nTableVersion;
 	aArchive << nTableVersion;
 	aArchive << m_aModTableArray;
 	int nCount = m_aModTableArray.Length();
+	int index;
 	for (int i = 0; i < nCount; ++i)
 	{
-		int index = FindAvailableModulator();
-		TModulatorTable* pTable = new TModulatorTable;
-		TPersistentData<TFXModulatorManagerPersistent>::Get().m_pModulatorList[index] = pTable;
-		if (pTable)
+		index = FindAvailableModulator();
+		if (TPersistentData<TFXModulatorManagerPersistent>::Get().m_pModulatorList[index] = new TModulatorTable)
 		{
 			static_cast<TModulatorTable*>(TPersistentData<TFXModulatorManagerPersistent>::Get().m_pModulatorList[index])->CopyArchive(&m_aModTableArray[i]);
 		}
 	}
+
 	return &TPersistentData<TFXModulatorManagerPersistent>::Get();
 }
 
@@ -330,8 +329,24 @@ void* TFXModulatorManager::LoadCompiledTables(TArchive& aArchive, int archiveLen
 
 
 
-bool TFXModulatorManager::LoadModulator(const char* filename) // STUB: SHH 0x110234c0 // The standalone modulator archive loader and its slot ownership need reconstruction.
+bool TFXModulatorManager::LoadModulator(const char* filename) // FUNCTION: SHH 0x110234c0
 {
+	bool bResult = false;
+	int index = FindAvailableModulator();
+	if (index != -1)
+	{
+		const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, TFileName(filename, DONT_MODIFYCASE).GetFilePath(KEEP_EXT), false);
+		if (StdFile::GetError(fileHandle) == 0)
+		{
+			TArchiveReadFile archive(fileHandle, false);
+			archive << TPersistentData<TFXModulatorManagerPersistent>::Get().m_pModulatorList[index];
+			if (GetModulatorByIndex(index))
+			{
+				bResult = true;
+			}
+			StdFile::Close(fileHandle);
+		}
+	}
 
 
 
@@ -339,27 +354,27 @@ bool TFXModulatorManager::LoadModulator(const char* filename) // STUB: SHH 0x110
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false;
+	return bResult;
 }
 
-bool TFXModulatorManager::SaveModulator(int index, const char* dir) // STUB: SHH 0x110235f0 // The standalone modulator file path construction and archive writer need reconstruction.
+bool TFXModulatorManager::SaveModulator(int index, const char* dir) // FUNCTION: SHH 0x110235f0
 {
+	bool bResult = false;
+	if (index >= MF_LAST && index < MODULATOR_MAX && GetModulatorByIndex(index))
+	{
+		char fName[256];
+		StrCat(fName, dir);
+		StrCat(fName, GetModulatorByIndex(index)->GetName());
+		StrCat(fName, ".mod");
+		const TStdFileHandle* fileHandle = StdFile::Open(CreateAccess, TFileName(fName, LOWERCASE).GetFilePath(KEEP_EXT), false);
+		if (StdFile::GetError(fileHandle) == 0)
+		{
+			TArchiveWriteFile archive(fileHandle, false);
+			archive << TPersistentData<TFXModulatorManagerPersistent>::Get().m_pModulatorList[index];
+			StdFile::Close(fileHandle);
+			bResult = true;
+		}
+	}
 
 
 
@@ -368,23 +383,7 @@ bool TFXModulatorManager::SaveModulator(int index, const char* dir) // STUB: SHH
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false;
+	return bResult;
 }
 
 bool TFXModulatorManager::DeleteModulator(int index) // FUNCTION: SHH 0x11023790
@@ -441,44 +440,45 @@ const char* TFXModulatorManager::GetModulatorName(int index) // FUNCTION: SHH 0x
 
 
 
-int TFXModulatorManager::GetModulatorIndex(const char* pszName) // STUB: SHH 0x11023930 // The name search and both failure-reporting branches need reconstruction.
+int TFXModulatorManager::GetModulatorIndex(const char* pszName) // FUNCTION: SHH 0x11023930
 {
+	int result = -1;
+	if (pszName)
+	{
+		int index = -1;
+		TModulator* pFirst = TPersistentData<TFXModulatorManagerPersistent>::FastGet().m_pModulatorList[0];
+		for (int i = 0; i < MODULATOR_MAX; ++i)
+		{
+			TModulator* pMod = GetModulatorByIndex(i);
+			if (pMod && pMod->IsName(pszName))
+			{
+				index = i;
+				break;
+			}
+		}
+		if (index == -1)
+		{
+			if (IEngine()->pStaticParams)
+			{
+				Abort(TErrorString("Could not find the correct modulator!  Ensure that '%s' exists and that you have the latest Modulators\\tablemods.cmf\nNOTE: Can be caused by multiple files sharing the same name in the path!", pszName));
+			}
+			else
+			{
+				index = 0;
+			}
+		}
+		result = index;
+	}
+	else
+	{
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return -1;
+		ASSERTMSG(0, TErrorString("TModulatorManager::GetModulatorIndex() did not get passed a valid name. -DAM"));
+	}
+	return result;
 }
 
 int TFXModulatorManager::AddModulator(EModType modType) // FUNCTION: SHH 0x11023ac0
@@ -539,8 +539,61 @@ unsigned int TFXModulatorManager::GetFlags(int nModIndex) // FUNCTION: SHH 0x110
 
 }
 
-bool TFXModulatorManager::ConvertModulator(int nModIndex, EModType typeConvertTo) // STUB: SHH 0x11023df0 // The modulator conversion and knot transfer still need reconstruction.
+bool TFXModulatorManager::ConvertModulator(int nModIndex, EModType typeConvertTo) // FUNCTION: SHH 0x11023df0
 {
+	bool bResult = false;
+	if (nModIndex >= GetFirstCustomModulatorIndex() && nModIndex < MODULATOR_MAX && TPersistentData<TFXModulatorManagerPersistent>::Get().m_pModulatorList[nModIndex])
+	{
+		TModulator* pMod = TPersistentData<TFXModulatorManagerPersistent>::Get().m_pModulatorList[nModIndex];
+		bool bCanConvert = false;
+		switch (pMod->GetType())
+		{
+			case emtCosine:
+				bCanConvert = true;
+				break;
+			case emtCubic:
+				bCanConvert = true;
+				break;
+			case emtLinear:
+				bCanConvert = true;
+				break;
+		}
+		if (bCanConvert)
+		{
+			TModulatorTable* pOldMod = static_cast<TModulatorTable*>(pMod);
+			TModulator* pNewMod;
+			switch (typeConvertTo)
+			{
+				case emtCosine:
+					pNewMod = new TModulatorCos;
+					break;
+				case emtCubic:
+					pNewMod = new TModulatorCubic;
+					break;
+				case emtLinear:
+					pNewMod = new TModulatorLinear;
+					break;
+			}
+			if (pNewMod && pOldMod)
+			{
+				int nKnots = pOldMod->GetKnotCount();
+				pNewMod->ClearKnots();
+				for (int i = 0; i < nKnots; ++i)
+				{
+					TVector knotPos;
+					if (pOldMod->GetKnotPos(i, knotPos))
+					{
+						pNewMod->AppendKnot(0, knotPos.x, knotPos.y);
+					}
+				}
+				pNewMod->GenerateTable();
+				pNewMod->SetName(pOldMod->GetName());
+				delete TPersistentData<TFXModulatorManagerPersistent>::Get().m_pModulatorList[nModIndex];
+				TPersistentData<TFXModulatorManagerPersistent>::Get().m_pModulatorList[nModIndex] = pNewMod;
+				bResult = true;
+			}
+		}
+	}
 
 
 
@@ -559,60 +612,7 @@ bool TFXModulatorManager::ConvertModulator(int nModIndex, EModType typeConvertTo
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false;
+	return bResult;
 }
 
 void TFXModulatorManager::SetProgrammableModulator(int nProgramModIndex, float fValue) // FUNCTION: SHH 0x11024180

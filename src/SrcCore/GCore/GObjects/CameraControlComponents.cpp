@@ -597,17 +597,17 @@ void TCamComConstrainPosition::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTIO
 
 
 
-
 void TCamComConstrainPosition::XML_Serialize(TXMLPropertyFormatter& formatter) {} // FUNCTION: SHH 0x10473ea0
-void TCamComConstrainPosition::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // STUB: SHH 0x10473eb0 // Retail materializes the smart-pointer condition as a bool.
+void TCamComConstrainPosition::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10473eb0
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_CONSTRAINPOSITION_MODIFYCAMERADATA");
 
-	if (m_helper)
+	if (m_helper != NULL)
 		m_helper->m_helperBound.ConstrainPoint(modified.m_pos, &modified.m_foc);
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
+
 
 
 
@@ -1743,12 +1743,12 @@ void TObjectPoint::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: 
 
 
 
-bool TObjectPoint::Init() // STUB: SHH 0x10479060 // Retail normalizes instance-pointer validity before the branch.
+bool TObjectPoint::Init() // FUNCTION: SHH 0x10479060
 {
 	if (m_bUsePlayer)
 		m_pObject = TGO::GetPlayer();
 
-	if (m_pObject)
+	if (m_pObject != NULL)
 		m_objId = m_pObject->GetID();
 
 	return m_objId != 0;
@@ -2040,7 +2040,7 @@ bool THelperBound::ContainsPoint(const TVector& v) const // STUB: SHH 0x1047a1c0
 			float halfWidth = m_width * 0.5f;
 
 
-			return v.y >= 0.0f && v.y <= m_height && -halfLength <= v.x && v.x <= halfLength && -halfWidth <= v.z && v.z <= halfWidth;
+			return v.y >= 0.0f && v.y <= m_height && v.x >= -halfLength && v.x <= halfLength && v.z >= -halfWidth && v.z <= halfWidth;
 		}
 	}
 	return false;

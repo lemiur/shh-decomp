@@ -151,7 +151,7 @@ private:
 public:
 	virtual unsigned int GetLightID() { return GetID(); }
 	void LockForEdit();
-	void UnlockForEdit();
+	void UnlockForEdit() { if (m_flags & 0x2000000) { m_usageFlags &= ~RND_CAMUSAGE_LIMITED_ACCESS; m_flags &= ~RND_LIGHT_FLAG_LIMITED_ACCESS; } }
 	bool GenerateVisibleFrustumGeometry(TRndConvexHull& cameraHull, TRndCamera* pEyeCamera, TRndImmStreamAPI* pVtxStream);
 	virtual void SyncFromRenderer();
 	virtual void SyncToRenderer(TRndCameraBase* pOriginalBase);
@@ -365,6 +365,17 @@ inline TRndColorConvert::TRndColorConvert(const TRGB& col)
 	g = col.g;
 	b = col.b;
 	a = 1.0f;
+}
+
+inline void TRndPixelLight::SetPosition(const TVector& p)
+{
+	SetLookAtMatrix(p, p + TVector(m_matrix.rz));
+}
+
+inline void TRndPixelLight::SetDirection(const TVector& p) // FUNCTION: SHH 0x10e50bb0
+{
+	TVector position(m_matrix.rl);
+	SetLookAtMatrix(position, position + p);
 }
 
 #endif

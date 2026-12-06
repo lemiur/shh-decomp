@@ -170,7 +170,7 @@ inline void TRndDriver::DisableTexture(unsigned int stage)
 	gpD3DDevice->SetTexture(d3dSampler, 0);
 }
 
-inline void TRndDriver::SetSamplerState(unsigned int samplerStage, TRndSamplerState samplerState, int stateVal) // STUB: SHH 0x11068330
+inline void TRndDriver::SetSamplerState(unsigned int samplerStage, TRndSamplerState samplerState, int stateVal) // FUNCTION: SHH 0x11068330
 {
 	enum { VERTEX_TEXTURE_STAGE = 0x80000000, NUM_PIXEL_TEXTURE_STAGES = 16, SAMPLER_STATE_INDEX_MASK = 0xF, SAMPLER_STATE_D3D_SHIFT = 4 };
 	unsigned int samplerIndex = samplerStage;

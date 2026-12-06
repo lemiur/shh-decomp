@@ -57,7 +57,7 @@ struct T_TriSortList : public TStdContainerManaged
 	int nStatic; /* +0x028 */
 	int nStatic_Persistent; /* +0x02C */
 	T_TriSortList() : nStatic(0), nStatic_Persistent(0) {}
-	virtual ~T_TriSortList() {}
+	virtual ~T_TriSortList() { Managed_UnRegister(); }
 	void Add(T* value);
 	void RemoveItem(T* value);
 	bool Contains(T* value);
