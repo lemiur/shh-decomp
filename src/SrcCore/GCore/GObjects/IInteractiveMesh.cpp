@@ -117,7 +117,7 @@ void ModfiyMeshParts(IInteractiveMesh* pIMesh, TArray<TInteractiveMeshModify>& d
 
 
 
-void UpdateObjectAnimation(IMesh* pIMesh, float time, float& animationTween, float tweenTicks, float elapsed) // STUB: SHH 0x10383ea0
+void UpdateObjectAnimation(IMesh* pIMesh, float time, float& animationTween, float tweenTicks, float elapsed) // FUNCTION: SHH 0x10383ea0
 {
 	float fTween = 1.0f;
 	if (animationTween > 0.0)
@@ -125,18 +125,18 @@ void UpdateObjectAnimation(IMesh* pIMesh, float time, float& animationTween, flo
 		animationTween -= elapsed;
 		if (animationTween < 0.0)
 			animationTween = 0.0f;
-		float fTemp = float(1.0 - animationTween / tweenTicks);
-		fTween = MClamp(fTemp, 0.0f, 1.0f);
+		fTween = MClamp(1.0f - animationTween / tweenTicks, 0.0f, 1.0f);
 	}
-	bool bTweening = (fTween != 1.0);
-	pIMesh->m_pMesh->UpdateSlotAnimTime(0, time * TTickTime::m_tps, bTweening, fTween, elapsed);
-	TQuat qRotation(false);
+
+	pIMesh->m_pMesh->UpdateSlotAnimTime(0, time * TTickTime::m_tps, fTween != 1.0, fTween, elapsed);
+
+	TQuat qRotation;
 	TVector vTranslation;
 	pIMesh->m_pMesh->ComputeAccumulatedMatrixDelta(qRotation, vTranslation, pIMesh->Mtx_GetWorld(), elapsed);
 	vTranslation *= pIMesh->Render_GetScale();
 	TMatrix4 m4Delta;
 	qRotation.MakeMatrix(m4Delta);
-	m4Delta.rl = vTranslation;
+	m4Delta.SetTranslation(vTranslation);
 	TMatrix4 world = m4Delta * pIMesh->Mtx_GetWorld();
 	pIMesh->Mtx_SetWorld(world, true);
 }
@@ -5909,59 +5909,59 @@ int IInteractiveMesh::GetStateBoundIndex(const TIDString& stateName) // FUNCTION
 	return -1;
 }
 
+void IInteractiveMesh::SetAnimation(TResource<HavokAnimationAPI::THavokAnimData> AnimHandle, bool bPlayBackward, int skip, int lowFrame, int highFrame, float speed, float tween, bool bSyncToCharacter, bool bLoopIfNotSynced) // FUNCTION: SHH 0x103a4c70
+{
+	m_bHasAnim = false;
+	if (AnimHandle.IsPtrValid())
+	{
+		m_bHasAnim = true;
+		m_bSyncToCharacter = bSyncToCharacter;
+		m_bLoopIfNotSynced = bLoopIfNotSynced;
+		m_bPlayBackward = bPlayBackward;
+		m_animationSpeed = speed;
+		m_tweenTicks = tween * TTickTime::m_tickTime;
+		m_animationTween = m_tweenTicks;
+		m_objectAnimLength = TAnimationAPI::Anim_GetLength(AnimHandle);
+		float lowTime = 0.0f;
+		float highTime = m_objectAnimLength;
+		if (lowFrame > 0)
+			lowTime = lowFrame * TTickTime::m_tickTime;
+		if (highFrame > 0)
+			highTime = highFrame * TTickTime::m_tickTime;
+		m_objectAnimLength = highTime - lowTime;
+		if (m_bPlayBackward)
+		{
+			m_pMesh->TweenToAnimation(0, AnimHandle, tween, (float)skip, highTime, lowTime, true, 1.0f);
+			m_objectAnimTime = m_objectAnimLength;
+		}
+		else
+		{
+			m_pMesh->TweenToAnimation(0, AnimHandle, tween, (float)skip, lowTime, highTime, true, 1.0f);
+			m_objectAnimTime = 0.0f;
+		}
+	}
+}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::SetAnimation(TIDString idsAnimName, bool bPlayBackward, int skip, int lowFrame, int highFrame, float speed, float tween, bool bSyncToCharacter, bool bLoopIfNotSynced) // FUNCTION: SHH 0x103a4e80
+{
+	for (unsigned int i = 0, num = m_pType->m_dMeshAnimation.Length(); i < num; ++i)
+	{
+		for (unsigned int j = 0, numj = m_pType->m_dMeshAnimation[i].m_dMeshAnimationName.Length(); j < numj; ++j)
+		{
+			if (m_pType->m_dMeshAnimation[i].m_dMeshAnimationName[j] == idsAnimName)
+			{
+				SetAnimation(m_pType->m_dMeshAnimation[i].m_dMeshAnimationHandle[j], bPlayBackward, skip, lowFrame, highFrame, speed, tween, bSyncToCharacter, bLoopIfNotSynced);
+				i = num;
+				j = numj;
+			}
+		}
+	}
+}
 
 
 
@@ -6214,32 +6214,32 @@ int IInteractiveMesh::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x103a6740
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::Trigger() // FUNCTION: SHH 0x103a67b0
+{
+	Parent::Trigger();
+	ICharacter* pChar = rtti_cast<ICharacter>((IObject*)m_pPreviousTrigger);
+	if (pChar)
+	{
+		TVector vCharPos = pChar->Mtx_GetPosition();
+		float fBestDist = 1e38f;
+		int nBestIndex = -1;
+		int nStateIndex = GetStateBoundIndex(m_idsState);
+		if (nStateIndex < 0)
+			return;
+		for (unsigned int i = 0, num = m_dStateBounds[nStateIndex].m_dBound.Length(); i < num; ++i)
+		{
+			TVector vBoundPos = m_dStateBounds[nStateIndex].m_dBound[i].GetWorld().rl;
+			TVector vDiff = vBoundPos - vCharPos;
+			float fDist = vDiff.Length();
+			if (fDist < fBestDist)
+			{
+				nBestIndex = i;
+				fBestDist = fDist;
+			}
+		}
+		StartInteraction(pChar->GetID(), -1, nStateIndex, nBestIndex, false, false);
+	}
+}
 
 
 
@@ -8637,85 +8637,85 @@ void IInteractiveMesh::SetNullInteraction(ICharacter* pCharacter) // FUNCTION: S
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::FinishChangeState() // FUNCTION: SHH 0x103b30f0
+{
+	m_bTriggerMeshOnly = false;
+	m_timeSinceLastUsed = 0.0f;
+	if (m_dTriggerOnObjectPercentage.Length())
+		ActivateTriggerList(m_dTriggerOnObjectPercentage, 100.0f);
+	if (m_dTriggerOnFinish.Length())
+		ActivateTriggerList(m_dTriggerOnFinish, 100.0f);
+	if (m_dTriggerOnSucessfulFinish.Length())
+		ActivateTriggerList(m_dTriggerOnSucessfulFinish, 100.0f);
+	if (!m_pChangeState->m_idsTypeOnChange.IsEmpty())
+	{
+		m_idsType = m_pChangeState->m_idsTypeOnChange;
+		m_idsState = m_pChangeState->m_idsStateOnChange;
+		ResetMesh();
+		CreateBounds();
+	}
+	SetState(m_pChangeState->m_idsStateOnChange, true, false);
+	if (m_dLinkedMeshMap.Length())
+		SnapLinkedMeshes(false);
+	m_imsState = IMS_STATE_ACTIVE;
+	if (m_pChangeState->m_bAutomaticStartNextState)
+	{
+		m_imsState = IMS_STATE_AUTOMATIC_START;
+		m_automaticStartAttachment = m_pChangeState->m_automaticStartAttachment;
+	}
+	if (m_dChangeStateSoundState.Length())
+		CheckChangeStateSounds(m_objectAnimLength * TTickTime::m_tps, 999999.0f);
+	if (m_dChangeStateFXState.Length())
+		CheckChangeStateFX(m_objectAnimLength * TTickTime::m_tps, 999999.0f);
+	if (m_pChangeState && m_pChangeState->m_dMeshModify.Length())
+		CheckChangeStateModifyMesh(m_objectAnimLength * TTickTime::m_tps, 999999.0f);
+	TickState(0.0f);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+void IInteractiveMesh::Active(float elapsed) // FUNCTION: SHH 0x103b33a0
+{
+	if (m_bHasAnim)
+	{
+		float fOldTime = m_objectAnimTime;
+		bool bDone = true;
+		if (m_pState->m_bPlayBackward)
+		{
+			m_objectAnimTime -= elapsed * m_animationSpeed;
+			if (m_objectAnimTime <= 0.0)
+				m_objectAnimTime = 0.0f;
+			else
+				bDone = false;
+		}
+		else
+		{
+			m_objectAnimTime += elapsed * m_animationSpeed;
+			if (m_objectAnimTime >= m_objectAnimLength)
+				m_objectAnimTime = m_objectAnimLength;
+			else
+				bDone = false;
+		}
+		if (fOldTime != m_objectAnimTime || m_animationTween != 0.0)
+		{
+			float fTime = MClamp(m_objectAnimTime, 0.0001f, m_objectAnimLength - 0.0001f);
+			UpdateObjectAnimation(this, fTime, m_animationTween, m_tweenTicks, elapsed);
+		}
+		if (bDone)
+		{
+			SetAnimation(m_pState->m_AnimationHandle, m_pState->m_bPlayBackward, 0, m_pState->m_lowFrame, m_pState->m_highFrame, m_pState->m_animationSpeed, m_pState->m_animationTween, false, true);
+		}
+	}
+}
 
 
 
