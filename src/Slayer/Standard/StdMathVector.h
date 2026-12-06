@@ -228,7 +228,7 @@ inline TVector& TVector::operator+=(const TVector& pSrc) // FUNCTION: SHH 0x1009
 	return *this;
 }
 
-extern const TVector g_vY;
+extern const TVector g_vX; extern const TVector g_vY;
 extern const TVector g_vZ;
 void MVectorLerp(TVector& out, const TVector& from, const TVector& to, float t);
 
