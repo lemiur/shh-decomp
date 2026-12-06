@@ -774,13 +774,51 @@ float scripting::TScriptCharacter::Anim_GetTime(int slot) // FUNCTION: SHH 0x105
 }
 
 
-// STUB: SHH 0x105a4d20 ?Target_ForceUpdate@TScriptCharacter@scripting@@QAE_NH@Z // The retail branch, member or helper accesses still need reconstruction.
+bool scripting::TScriptCharacter::Target_ForceUpdate(int id) // FUNCTION: SHH 0x105a4d20
+{
+	TTargetFinder* pFinder;
+	ICharacter* pChar = 0;
+	if (id != 0)
+	{
+		pChar = rtti_cast<ICharacter>(TGO::GetObject(id, false));
 
 
 
 
 
 
+		ASSERT(pChar != NULL);
+		if (pChar)
+			pFinder = pChar->m_script->m_scriptData->m_pTargetFinder;
+	}
+	else
+	{
+		pChar = m_owner;
+		pFinder = m_scriptData->m_pTargetFinder;
+	}
+	TArray<IObject*> dObjects;
+	TGO::List_GetNearObject(dObjects, TProximity(pChar->Mtx_GetPosition(), 600.0f, 60.0f), ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
+	if (dObjects.Length() != 0)
+	{
+		float closestDist = 3.402823466e+38f;
+		int closestID = 0;
+		for (int i = 0; i < dObjects.Length(); i++)
+		{
+			if (dObjects[i] != m_owner)
+			{
+				float distSq = (dObjects[i]->Mtx_GetPosition() - pChar->Mtx_GetPosition()).LengthHorizSquared();
+				if (distSq < closestDist)
+				{
+					closestDist = distSq;
+					closestID = dObjects[i]->GetID();
+				}
+			}
+		}
+		pFinder->SetTarget(closestID);
+		return true;
+	}
+	return false;
+}
 
 
 
@@ -811,6 +849,53 @@ float scripting::TScriptCharacter::Anim_GetTime(int slot) // FUNCTION: SHH 0x105
 
 
 
+bool scripting::TScriptCharacter::Target_Trans(const char* sequenceName, int tween, int skip, bool bTargetMustTargetUs, int optionalTargetID, float tweenAnimSpeed, bool allowTransToSelf, int slot) // FUNCTION: SHH 0x105a50e0
+{
+	if (ScriptFunc_GetStreamMode())
+		return false;
+	ICharacter* pTarget = 0;
+	if (optionalTargetID <= 0)
+	{
+		pTarget = m_scriptData->m_grappleManager->GetPartner(0);
+		if (!pTarget)
+			pTarget = rtti_cast<ICharacter>(TGO::GetObject(m_scriptData->m_pTargetFinder->GetTarget(), false));
+	}
+	else
+	{
+		pTarget = rtti_cast<ICharacter>(TGO::GetObject(optionalTargetID, false));
+		if (!pTarget)
+			return false;
+	}
+	if (!pTarget)
+	{
+		pTarget = rtti_cast<ICharacter>(TGO::GetObject(GetStalkTarget(false), false));
+		if (!pTarget)
+			return false;
+	}
+	if (bTargetMustTargetUs)
+	{
+		ICharacter* pTargetTarget = rtti_cast<ICharacter>(TGO::GetObject(pTarget->pScriptData->m_pTargetFinder->GetTarget(), false));
+		if (pTargetTarget != m_owner)
+			return false;
+	}
+	if (pTarget->Disabled())
+		return false;
+	scripting::TSequence* pSequence = 0;
+	pSequence = pTarget->m_script->FindSequence(sequenceName);
+	if (!pSequence)
+		return false;
+	scripting::TScrSequenceInstanceData* pSequenceData = pTarget->m_script->GetSequenceData(pSequence->GetSeqIndex());
+	if (m_scriptData->pState->IsCategory(pSequence, 7))
+	{
+		const TAttackEntry* pInfo = 0;
+		pInfo = pTarget->m_script->m_attackTable[pSequenceData->tableIndex]->GetAttackEntry(pSequenceData->attackTableEntry);
+		if (pInfo)
+		{
+			int idTarg = pTarget->pScriptData->m_pTargetFinder->GetTarget();
+			if (idTarg != 0)
+			{
+				THoming homing;
+				L_SetupHomingFromAttack(homing, idTarg, pInfo, -1);
 
 
 
@@ -835,111 +920,26 @@ float scripting::TScriptCharacter::Anim_GetTime(int slot) // FUNCTION: SHH 0x105
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105a50e0 ?Target_Trans@TScriptCharacter@scripting@@QAE_NPBDHH_NHM1H@Z // The transition and target-selection logic still needs reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				ASSERTMSG(homing.idTarget != pTarget->GetID(), "func.Target_Trans() Targeting Self - Tell Michel.");
+				pTarget->pScriptData->m_pTargetFinder->SetTarget(homing.idTarget);
+				pTarget->pScriptData->m_pTargetHomer->LockOnTarget(homing);
+			}
+		}
+	}
+	if (false) // Original disabled branch for grapple reactor pending transition.
+	{
+		pTarget->m_script->m_pendingTransForGrappleReactor.m_seq = pSequence;
+		pTarget->m_script->m_pendingTransForGrappleReactor.m_tweenTicks = tween;
+		pTarget->m_script->m_pendingTransForGrappleReactor.m_skipTicks = skip;
+		pTarget->m_script->m_pendingTransForGrappleReactor.m_shouldTransAfterTick = true;
+		pTarget->m_script->m_pendingTransForGrappleReactor.m_tweenAnimSpeed = tweenAnimSpeed;
+	}
+	else
+	{
+		pTarget->m_script->ExecuteTransition(pSequence, tween, skip, slot, 6, tweenAnimSpeed, false, allowTransToSelf);
+	}
+	return true;
+}
 
 
 
@@ -1516,30 +1516,30 @@ int scripting::TScriptCharacter::Target_GetID() // FUNCTION: SHH 0x105a7240 // P
 	return m_scriptData->m_pTargetFinder->GetTarget();
 }
 
-// STUB: SHH 0x105a7260 ?ForceTarget_Enemy@TScriptCharacter@scripting@@QAE_NXZ // The retail branch, member or helper accesses still need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool scripting::TScriptCharacter::ForceTarget_Enemy() // FUNCTION: SHH 0x105a7260
+{
+	TArray<ICharacter*> dChar;
+	TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dChar), TProximity(), ICharacter::GetClassScriptDef(), true, 1, false);
+	float bestDistSq = 1.0e38f;
+	ICharacter* pTarget = 0;
+	for (int n = 0; n < dChar.Length(); n++)
+	{
+		bool bValid = true;
+		if (m_owner != dChar[n] && m_owner->GetAI()->Targets(dChar[n], false))
+		{
+			float rangeSq = (dChar[n]->Mtx_GetPosition() - m_owner->Mtx_GetPosition()).LengthSquared();
+			if (rangeSq < bestDistSq)
+			{
+				bestDistSq = rangeSq;
+				pTarget = dChar[n];
+			}
+		}
+	}
+	if (!pTarget)
+		return false;
+	Target_Set(pTarget->GetID());
+	return true;
+}
 
 
 
@@ -1675,7 +1675,6 @@ int scripting::TScriptCharacter::AcquireTarget(float distance, float angle, int 
 
 
 
-// STUB: SHH 0x105a75e0 ?Home@TScriptCharacter@scripting@@QAE_NHHHMMH@Z // The transition and target-selection logic still needs reconstruction.
 
 
 
@@ -1719,35 +1718,36 @@ int scripting::TScriptCharacter::AcquireTarget(float distance, float angle, int 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool scripting::TScriptCharacter::Home(int ticks, int degreesPerSecond, int offsetAngle, float distance, float maxMove, int priority) // FUNCTION: SHH 0x105a75e0
+{
+	int targetID = m_scriptData->m_pTargetFinder->GetTarget();
+	IObject* pTarget = TGO::GetObject(targetID, false);
+	if (!pTarget)
+		return false;
+	if (ticks > 1000)
+		ticks = 1000;
+	if (maxMove > 0.0f)
+	{
+		float moveTotal = (pTarget->Mtx_GetPosition() - m_owner->Mtx_GetPosition()).Length() - distance;
+		float removeScoot = MAbs(moveTotal) - maxMove;
+		if (moveTotal > maxMove)
+			distance += removeScoot;
+		else if (moveTotal < -maxMove)
+			distance -= removeScoot;
+	}
+	if (TInGameSequenceEditor::Instance()->GetVisible())
+		return true;
+	ASSERTMSG(targetID != m_owner->GetID(), "func.Home() Targeting Self - Tell Michel.");
+	THoming homing;
+	homing.idTarget = targetID;
+	homing.m_homeTime = static_cast<float>(ticks) * TTickTime::m_tickTime;
+	homing.nDegsPerSec = static_cast<short>(degreesPerSecond);
+	homing.nDegsOffset = static_cast<short>(offsetAngle);
+	homing.priority = static_cast<short>(priority);
+	homing.distance = static_cast<short>(distance);
+	m_scriptData->m_pTargetHomer->LockOnTarget(homing);
+	return true;
+}
 
 
 
@@ -2360,34 +2360,34 @@ bool scripting::TScriptCharacter::Target_Behind(float angleRange, int optionalTa
 	return false;
 }
 
-// STUB: SHH 0x105a92e0 ?Target_Angle@TScriptCharacter@scripting@@QAEMH@Z // The retail branch, member or helper accesses still need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float scripting::TScriptCharacter::Target_Angle(int optionalTarget) // FUNCTION: SHH 0x105a92e0
+{
+	int targetID = optionalTarget ? optionalTarget : m_scriptData->m_pTargetFinder->GetTarget();
+	IObject* pTarget = TGO::GetObject(targetID, false);
+	if (!pTarget && m_scriptData->pState->pLocals->stalkTarget)
+		pTarget = TGO::GetObject(m_scriptData->pState->pLocals->stalkTarget, false);
+	if (!pTarget)
+		return 0.0f;
+	TVector tarPosition = pTarget->Mtx_GetPosition();
+	ICharacter* pCharTarget = 0;
+	if (m_owner->pState->pLocals->stalkTarget == pTarget->GetID())
+	{
+		pCharTarget = rtti_cast<ICharacter>(pTarget);
+		if (pCharTarget)
+			tarPosition = pCharTarget->GetAimAtPosition();
+	}
+	TVector delta = tarPosition - m_owner->Mtx_GetPosition();
+	delta.y = 0.0f;
+	const TVector& path = m_owner->Mtx_GetWorld().rz;
+	float angle = MATan(delta.x, delta.z) * 57.29578f;
+	float pathAngle = MATan(path.x, path.z) * 57.29578f;
+	float deltaAngle = angle - pathAngle;
+	while (deltaAngle > 180.0f)
+		deltaAngle -= 360.0f;
+	while (deltaAngle < -180.0f)
+		deltaAngle += 360.0f;
+	return -deltaAngle;
+}
 
 
 
@@ -3331,7 +3331,18 @@ void scripting::TScriptCharacter::LayerRule(int layerID, const char* pAnimName, 
 	dRule.At(dRule.Length() - 1).m_dData.Add(newData);
 }
 
-// STUB: SHH 0x105acf50 ?SetLayerRule@TScriptCharacter@scripting@@QAEXH_N@Z // The retail branch, member or helper accesses still need reconstruction.
+void scripting::TScriptCharacter::SetLayerRule(int layerID, bool bStatus) // FUNCTION: SHH 0x105acf50
+{
+	TArray<TRule_LayerRule>& dRule = m_scriptData->nav.dRule_LayerRule;
+	TRule_LayerRule* pRule = 0;
+	for (int n = 0; n < dRule.Length(); n++)
+	{
+		if (dRule[n].m_id == layerID)
+		{
+			pRule = &dRule[n];
+			break;
+		}
+	}
 
 
 
@@ -3342,58 +3353,47 @@ void scripting::TScriptCharacter::LayerRule(int layerID, const char* pAnimName, 
 
 
 
+	ASSERTMSG(pRule, TErrorString("Cannot find a layer rule with id %i", layerID));
+	if (pRule)
+	{
+		pRule->m_bStatus = bStatus;
+		if (bStatus)
+		{
+			if (pRule->m_animSlot <= 0)
+			{
+				int validSlot = 0;
+				for (int slotTest = 31; slotTest > 0; slotTest--)
+				{
+					bool bUsed = false;
+					for (int n = 0; n < dRule.Length(); n++)
+					{
+						if (dRule[n].m_bStatus && dRule[n].m_animSlot == slotTest)
+							bUsed = true;
+					}
+					if (!bUsed)
+					{
+						validSlot = slotTest;
+						break;
+					}
+				}
+				if (validSlot != 0)
+				{
+					m_owner->UpdateLayerRule();
+					pRule->m_animSlot = validSlot;
+				}
+				else
+				{
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+					ASSERTMSG(FALSE, TErrorString("Tried to activate a layer rule but ran out of empty anim slots. Tell Michel if this is not a script error."));
+				}
+			}
+		}
+		else { m_owner->UpdateLayerRule(); }
+	} }
 const TVector& scripting::TScriptCharacter::GetBonePos(TIDString boneID) // STUB: SHH 0x105ad1b0 // Open: retail consumes GetBoneIndex's bool as a condition whose body emits nothing (an empty if reproduces every byte, R17); the real body is unknown.
 {
 
