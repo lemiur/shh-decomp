@@ -148,9 +148,9 @@ struct TFXParticleTemplate : public TFXTemplate
 	virtual void SetName(const char* pszName) { m_Description.Set("%s", pszName); } // FUNCTION: SHH 0x1101bf20
 	virtual bool IsNamed(const char* pszNameToCheck) const { return StrICmp(*m_Description, pszNameToCheck) == 0; } // FUNCTION: SHH 0x1101bf50
 	virtual bool PreCache();
-	TResource<TRndTexture>& GetTexture();
-	TResource<TRndTexture>& GetNormalMap();
-	TResource<TRndTexture>& GetHeightMap();
+	TResource<TRndTexture>& GetTexture() { return m_hndTexture; }
+	TResource<TRndTexture>& GetNormalMap() { return m_hndNormalTexture; }
+	TResource<TRndTexture>& GetHeightMap() { return m_hndHeightTexture; }
 	virtual void Serialize(TArchive& aArchive);
 	static void* ResourceSerialize(TArchive& aArchive, int archiveLength, const TFileName& filename, void* pAppData);
 	static void ResourceFree(void* pData);
