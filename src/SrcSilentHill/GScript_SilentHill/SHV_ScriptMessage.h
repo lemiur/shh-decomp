@@ -70,6 +70,12 @@ struct TVectorMessage : public TScriptMessage
 	}
 };
 
+struct TUsePickupMessage : public TScriptMessage
+{
+	bool m_bSuccessful;
+	TUsePickupMessage() : m_bSuccessful(false) {}
+};
+
 struct TGrabPickupMessage : public TScriptMessage
 {
 	bool m_bSuccessful;
