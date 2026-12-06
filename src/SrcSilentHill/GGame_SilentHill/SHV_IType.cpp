@@ -5,7 +5,7 @@
 #include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
 #include "StdDynArray.hpp"
 IAsphyxia* IAsphyxia::s_pGlobalAsphyxia = 0;
-
+#include "SHV_Swarm.h"
 
 
 
@@ -747,17 +747,15 @@ void IJudge::PreCache() // FUNCTION: SHH 0x10cda7c0
 
 
 
-bool ISwarm::Init() // STUB: SHH 0x10cda7f0
+bool ISwarm::Init() // FUNCTION: SHH 0x10cda7f0
 {
-	return false;
-	// statement
+	if (!ICharacterSilentHill::Init())
+		return false;
 
-	// statement
+	if (!m_pSwarmAttachmentManager)
+		m_pSwarmAttachmentManager = new TSwarmAttachmentManager(GetID());
 
-	// statement
-
-
-	// statement
+	return true;
 }
 
 
