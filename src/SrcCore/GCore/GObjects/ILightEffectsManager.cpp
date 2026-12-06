@@ -48,7 +48,7 @@ void TLightEffectTemplate::PreCache() // FUNCTION: SHH 0x107ba630
 #include "../../GMesh/GMAttachment.h"
 #include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 #include "StdTimer.h"
-
+#include "GO.h"
 
 
 
@@ -120,41 +120,40 @@ void TLightEffectInstance::UnGhost() // FUNCTION: SHH 0x107bac10
 	m_bGhosted = false;
 }
 
+bool TLightEffectInstance::Init() // FUNCTION: SHH 0x107bac30
+{
+	if (m_templateName.IsEmpty())
+		return false;
 
+	if (!m_pLightManager)
+	{
+		TArray<ILightEffectsManager*> dLightManagerList;
+		TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dLightManagerList), TProximity(), ILightEffectsManager::GetClassScriptDef(), true, -1, false);
+		for (unsigned int i = 0, num = dLightManagerList.Length(); i < num; ++i)
+		{
+			TLightEffectTemplate* pTemplate = 0;
+			pTemplate = dLightManagerList[i]->GetTemplate(*m_templateName);
+			if (pTemplate)
+			{
+				m_pLightManager = dLightManagerList[i];
+				i = num;
+			}
+		}
+		if (!m_pLightManager)
+			return false;
+	}
 
+	ChangeTemplate(m_templateName);
+	m_instanceID = 888888;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	bool bExists = IStandard->base.pIF->pRes->QueryResourceExists(static_cast<const TFileName&>(m_pTemplate->m_meshSpec.m_file.GetFile(REMOVE_EXT)), RESOURCETYPE_MODEL);
+	if (bExists)
+	{
+		m_pMesh = new TGMMesh;
+		m_pMesh->Load(m_pTemplate->m_meshSpec);
+	}
+	return true;
+}
 
 
 
@@ -424,49 +423,50 @@ void TLightEffectInfo::UnGhost() // FUNCTION: SHH 0x107bbf40
 	pInstance->UnGhost();
 }
 
+bool TLightEffectInfo::Init() // FUNCTION: SHH 0x107bbfc0
+{
+	if (m_templateName.IsEmpty())
+		return false;
 
+	if (!m_pLightManager)
+	{
+		TArray<ILightEffectsManager*> dLightManagerList;
+		TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dLightManagerList), TProximity(), ILightEffectsManager::GetClassScriptDef(), true, -1, true);
+		for (unsigned int i = 0, num = dLightManagerList.Length(); i < num; ++i)
+		{
+			TLightEffectTemplate* pTemplate = 0;
+			pTemplate = dLightManagerList[i]->GetTemplate(*m_templateName);
+			if (pTemplate)
+			{
+				m_pLightManager = dLightManagerList[i];
+				i = num;
+			}
+		}
+		if (!m_pLightManager)
+			return false;
+	}
 
+	bool bSuccess = false;
+	if (!m_boneName.IsEmpty())
+		bSuccess = m_pLightManager->AddInstanceToBone(m_pObject, m_boneName, m_templateName, m_instanceID);
+	else if (!m_attachmentName.IsEmpty())
+		bSuccess = m_pLightManager->AddInstanceToAttachment(m_pObject, m_attachmentName, m_templateName, m_instanceID);
+	else
+		bSuccess = m_pLightManager->AddInstance(m_pObject, m_templateName, m_instanceID);
 
+	if (!bSuccess || m_instanceID == INVALID_LIGHT_EFFECT_ID)
+		return false;
 
+	if (m_bUseOffset)
+	{
+		EnableOffset(true);
+		TMatrix4 mat(true);
+		Matrix4Construct(mat, m_offsetRot.x, m_offsetRot.y, m_offsetRot.z, m_offset);
+		SetOffset(mat);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -1259,6 +1259,86 @@ void ILightEffectsManager::DeleteInstance(const unsigned int& instanceID) // FUN
 
 
 
+bool ILightEffectsManager::AddInstanceToAttachment(IObject* pObject, const TIDString& AttachmentName, const TString& TemplateName, unsigned int& instanceID) // FUNCTION: SHH 0x107bee50
+{
+	if (!pObject || !pObject->Mesh() || AttachmentName.IsEmpty() || TemplateName.IsEmpty())
+	{
+		instanceID = INVALID_LIGHT_EFFECT_ID;
+		return false;
+	}
+	TLightEffectTemplate* pTemplate = GetTemplate(*TemplateName);
+	if (!pTemplate)
+	{
+		instanceID = INVALID_LIGHT_EFFECT_ID;
+		return false;
+	}
+	TGMAttachment* pAttachment = pObject->Attachment_Get(AttachmentName, false);
+	if (!pAttachment)
+	{
+		instanceID = INVALID_LIGHT_EFFECT_ID;
+		return false;
+	}
+	TLightEffectInstance& inst = m_dLightEffectInstances.AddAndGet(TLightEffectInstance());
+	inst.m_pObject = pObject;
+	inst.m_pLightManager = this;
+	inst.m_instanceID = m_nextInstanceID;
+	instanceID = m_nextInstanceID;
+	m_nextInstanceID++;
+	inst.m_attachmentName = AttachmentName;
+	inst.m_pAttachment = pAttachment;
+	return inst.ChangeTemplate(TemplateName);
+}
+
+bool ILightEffectsManager::AddInstanceToBone(IObject* pObject, const TIDString& BoneName, const TString& TemplateName, unsigned int& instanceID) // FUNCTION: SHH 0x107bf130
+{
+	if (!pObject || !pObject->Mesh() || BoneName.IsEmpty() || TemplateName.IsEmpty())
+	{
+		instanceID = INVALID_LIGHT_EFFECT_ID;
+		return false;
+	}
+	TLightEffectTemplate* pTemplate = GetTemplate(*TemplateName);
+	if (!pTemplate)
+	{
+		instanceID = INVALID_LIGHT_EFFECT_ID;
+		return false;
+	}
+	TGMMesh* pMesh = pObject->Mesh();
+	short boneIndex = static_cast<short>(TAnimationAPI::Skel_GetBoneIndex(pMesh->GetSkelInst(), BoneName));
+	if (boneIndex < 1)
+		return false;
+	TLightEffectInstance& inst = m_dLightEffectInstances.AddAndGet(TLightEffectInstance());
+	inst.m_pObject = pObject;
+	inst.m_pLightManager = this;
+	inst.m_instanceID = m_nextInstanceID;
+	instanceID = m_nextInstanceID;
+	m_nextInstanceID++;
+	inst.m_boneName = BoneName;
+	inst.m_boneIndex = boneIndex;
+	return inst.ChangeTemplate(TemplateName);
+}
+
+bool ILightEffectsManager::AddInstance(IObject* pObject, const TString& TemplateName, unsigned int& instanceID) // FUNCTION: SHH 0x107bf430
+{
+	if (TemplateName.IsEmpty())
+	{
+		instanceID = INVALID_LIGHT_EFFECT_ID;
+		return false;
+	}
+	TLightEffectTemplate* pTemplate = GetTemplate(*TemplateName);
+	if (!pTemplate)
+	{
+		instanceID = INVALID_LIGHT_EFFECT_ID;
+		return false;
+	}
+	TLightEffectInstance& inst = m_dLightEffectInstances.AddAndGet(TLightEffectInstance());
+	inst.m_pLightManager = this;
+	inst.m_pObject = pObject;
+	inst.m_instanceID = m_nextInstanceID;
+	instanceID = m_nextInstanceID;
+	m_nextInstanceID++;
+	return inst.ChangeTemplate(TemplateName);
+}
+
 void ILightEffectsManager::Ghost() // FUNCTION: SHH 0x107bf660
 {
 	IObject::Ghost();
@@ -1645,10 +1725,8 @@ template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
 
 
 
-// STUB: SHH 0x107bac30 ?Init@TLightEffectInstance@@QAE_NXZ // The projector and flare resource creation path is open.
-
 // STUB: SHH 0x107bb040 ?ChangeTemplate@TLightEffectInstance@@QAE_NABUTString@@@Z // The effect-template replacement and attachment preservation path is open.
-// STUB: SHH 0x107bbfc0 ?Init@TLightEffectInfo@@QAE_NXZ // The attachment, bone, and manager resolution path is open.
+
 
 
 
@@ -1661,9 +1739,9 @@ template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
 
 
 // STUB: SHH 0x107bd9b0 ?RenderSetup@ILightEffectsManager@@UAEXABUTGTickParams@@@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
-// STUB: SHH 0x107bee50 ?AddInstanceToAttachment@ILightEffectsManager@@UAE_NPAUIObject@@ABUTIDString@@ABUTString@@AAI@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
-// STUB: SHH 0x107bf130 ?AddInstanceToBone@ILightEffectsManager@@UAE_NPAUIObject@@ABUTIDString@@ABUTString@@AAI@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
-// STUB: SHH 0x107bf430 ?AddInstance@ILightEffectsManager@@UAE_NPAUIObject@@ABUTString@@AAI@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
+
+
+
 
 // STUB: SHH 0x107bf750 ?SlayEd_BorrowData@ILightEffectsManager@@UAE_NPAUIObject@@@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
 // FUNCTION: SHH 0x107c1870 ??_ETInstRenderDataLightFan@@UAEPAXI@Z
