@@ -7,10 +7,10 @@
 #include "StdDynArray.hpp"
 #include <limits.h>
 INSTANCE_IMPLEMENT(IInventoryQuery, IEntity) // FUNCTION: SHH 0x10848140 // FUNCTION: SHH 0x10848150 // FUNCTION: SHH 0x10848160 // FUNCTION: SHH 0x10848170 // FUNCTION: SHH 0x10848180
-
-
-
-
+#include "CharacterInventory.h"
+#include "GO.h"
+#include "../../GScriptCore/ScriptCharacter.h"
+#include "IWeapon.h"
 
 enum
 {
@@ -229,248 +229,221 @@ void IInventoryQuery::PreCache() // FUNCTION: SHH 0x10849700
 
 
 
-void IInventoryQuery::Trigger() // STUB: SHH 0x10849750
+void IInventoryQuery::Trigger() // FUNCTION: SHH 0x10849750
 {
-	// Requires the pickup and character inventory interfaces.
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERT(TGO::GetPlayer()->IsTypeOf( GETID( ICharacter ) ));
+
+	ICharacter* pCharacter = m_pCharacter;
+	if (!pCharacter)
+		pCharacter = static_cast<ICharacter*>(TGO::GetPlayer());
+
+	switch (m_VariableQueryType)
+	{
+	case QUERY_TEST:
+		{
+			TCharacterInventory* pInventory = pCharacter->Inventory();
+			if (!pInventory)
+			{
+				Warning(WARNING_LevelDesign, TString("Character %s doesnt have any inventory.", *pCharacter->m_instanceName.ToString()));
+				return;
+			}
+
+			bool IsSuccess = false;
+			if (!m_ItemName.IsEmpty())
+			{
+				if (m_ItemCount == 1)
+					IsSuccess = pInventory->FindByName(m_ItemName) != 0;
+				else
+					IsSuccess = m_ItemCount <= pInventory->FindItemCountByName(m_ItemName);
+			}
+
+			if (m_pPickup)
+				IsSuccess = pInventory->Contains(m_pPickup);
+
+			if (IsSuccess)
+			{
+				for (int i = 0, Count = m_dTriggerListOnTrue.Length(); i < Count; ++i)
+					SendTrigger(m_dTriggerListOnTrue[i], false);
+			}
+			else
+			{
+				for (int i = 0, Count = m_dTriggerListOnFalse.Length(); i < Count; ++i)
+					SendTrigger(m_dTriggerListOnFalse[i], false);
+			}
+		}
+		break;
+
+	case QUERY_PICKUP:
+		{
+			TCharacterInventory* pInventory = pCharacter->Inventory();
+			if (!pInventory)
+			{
+				Warning(WARNING_LevelDesign, TString("Character %s doesnt have any inventory.", *pCharacter->m_instanceName.ToString()));
+				return;
+			}
+
+			if (m_pPickup)
+			{
+				m_pPickup->SetCanPickup(true);
+				if (m_bPickupInteractive)
+				{
+					int nItemID = m_pPickup->GetID();
+					pCharacter->m_script->Script_ExecuteScript(TIDStringLiteral("PickupWorldItem"), &nItemID);
+				}
+				else
+				{
+					if (!pInventory->Pack(m_pPickup))
+						Warning(WARNING_LevelDesign, TString("Pickup %s was not picked up by character %s. Ask a scripter or programmer to debug why.", *pCharacter->m_instanceName.ToString(), *m_pPickup->m_instanceName.ToString()));
+				}
+				if (m_ShouldEquip && pInventory->Contains(m_pPickup))
+					pInventory->Equip(m_pPickup, false, false);
+			}
+		}
+		break;
+
+	case QUERY_DROP:
+		{
+			TCharacterInventory* pInventory = pCharacter->Inventory();
+			if (!pInventory)
+			{
+				Warning(WARNING_LevelDesign, TString("Character %s doesnt have any inventory.", *pCharacter->m_instanceName.ToString()));
+				return;
+			}
+
+			if (!m_ItemName.IsEmpty())
+			{
+				for (int i = 0; i < m_ItemCount; ++i)
+				{
+					IPickup* pPickup = pInventory->FindByName(m_ItemName);
+					if (!pPickup)
+						break;
+					pInventory->Drop(pPickup);
+				}
+			}
+
+			if (m_pPickup)
+			{
+				if (pInventory->Contains(m_pPickup))
+					pInventory->Drop(m_pPickup);
+				else
+					Warning(WARNING_LevelDesign, TString("InventoryQuery %s: Character %s tried to drop pickup %s but the character doesnt have it.", *m_instanceName.ToString(), *pCharacter->m_instanceName.ToString(), *m_pPickup->m_instanceName.ToString()));
+			}
+		}
+		break;
+
+	case QUERY_DELETE:
+		{
+			TCharacterInventory* pInventory = pCharacter->Inventory();
+			if (!pInventory)
+			{
+				Warning(WARNING_LevelDesign, TString("Character %s doesnt have any inventory.", *pCharacter->m_instanceName.ToString()));
+				return;
+			}
+
+			if (!m_ItemName.IsEmpty())
+			{
+				for (int i = 0; i < m_ItemCount; ++i)
+				{
+					IPickup* pPickup = pInventory->FindByName(m_ItemName);
+					if (!pPickup)
+						break;
+					TGO::Object_Delete(pPickup);
+				}
+			}
+
+			if (m_pPickup)
+			{
+				if (pInventory->Contains(m_pPickup))
+					TGO::Object_Delete(m_pPickup);
+				else
+					Warning(WARNING_LevelDesign, TString("InventoryQuery %s: Character %s tried to delete pickup %s but the character doesnt have it.", *m_instanceName.ToString(), *pCharacter->m_instanceName.ToString(), *m_pPickup->m_instanceName.ToString()));
+			}
+		}
+		break;
+
+	case QUERY_SPAWN_IN_WORLD:
+		{
+			int weaponID = TWeaponManager::GetInstance()->GetWeaponID(*m_ItemName);
+			for (int i = 0; i < m_ItemCount; ++i)
+			{
+				IPickup* pPickup = TWeaponManager::GetInstance()->GetWeaponClone(weaponID);
+				pPickup->Mtx_SetWorld(Mtx_GetWorld(), true);
+			}
+		}
+		break;
+
+	case QUERY_SPAWN_IN_INVENTORY:
+		{
+			TCharacterInventory* pInventory = pCharacter->Inventory();
+			if (!pInventory)
+			{
+				Warning(WARNING_LevelDesign, TString("Character %s doesnt have any inventory.", *pCharacter->m_instanceName.ToString()));
+				return;
+			}
+
+			int weaponID = TWeaponManager::GetInstance()->GetWeaponID(*m_ItemName);
+			for (int i = 0; i < m_ItemCount; ++i)
+			{
+				IPickup* pPickup = TWeaponManager::GetInstance()->GetWeaponClone(weaponID);
+				if (pPickup)
+				{
+					pInventory->Pack(pPickup);
+					if (m_ItemCount == 1 && m_ShouldEquip && pInventory->Contains(pPickup))
+						pInventory->Equip(pPickup, false, false);
+				}
+			}
+		}
+		break;
+
+	case QUERY_REMOVE:
+		{
+			TCharacterInventory* pInventory = pCharacter->Inventory();
+			if (!pInventory)
+			{
+				Warning(WARNING_LevelDesign, TString("Character %s doesnt have any inventory.", *pCharacter->m_instanceName.ToString()));
+				return;
+			}
+
+			if (m_pStoredPickup)
+			{
+				if (pInventory->Pack(m_pStoredPickup))
+					m_pStoredPickup = 0;
+				else
+					Warning(WARNING_LevelDesign, TString("Pickup %s was not picked up by character %s. Ask a scripter or programmer to debug why.", *pCharacter->m_instanceName.ToString(), *m_pStoredPickup->m_instanceName.ToString()));
+			}
+			else
+			{
+				IPickup* pPickup = 0;
+				if (m_pPickup)
+					pPickup = m_pPickup;
+				else if (!m_ItemName.IsEmpty())
+					pPickup = pInventory->FindByName(m_ItemName);
+
+				if (pPickup)
+				{
+					if (pInventory->Contains(pPickup))
+					{
+						pInventory->Drop(pPickup);
+						pPickup->Ghost();
+						m_pStoredPickup = pPickup;
+					}
+					else
+					{
+						Warning(WARNING_LevelDesign, TString("InventoryQuery %s: Character %s tried to remove and store pickup %s but the character doesnt have it.", *m_instanceName.ToString(), *pCharacter->m_instanceName.ToString(), *m_pPickup->m_instanceName.ToString()));
+					}
+				}
+				else
+				{
+					Warning(WARNING_LevelDesign, TString("InventoryQuery %s: Character %s tried to remove and store a pickup but the character doesnt have it.", *m_instanceName.ToString(), *pCharacter->m_instanceName.ToString()));
+				}
+			}
+		}
+		break;
+	}
 }
 
 
