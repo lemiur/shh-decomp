@@ -148,6 +148,7 @@ struct IVerminSystem : public IEntity /* +0x0 */ {
 		TVerminTemplate(); // shv_iverminsystem.cpp:1324
 		// [compiler-generated] TVerminTemplate(const IVerminSystem::TVerminTemplate&);
 		void Prop_Serialize(TScriptDef* pScriptDef); // shv_iverminsystem.cpp:1328
+		void SlayEd_QueryDrawInfo(IVerminSystem* pSystem, TArray<TInstRenderData*>& dList);
 		void PreCache(); // shv_iverminsystem.cpp:1405
 		bool InitInLevel(); // shv_iverminsystem.cpp:1410
 		void RenderSetup();

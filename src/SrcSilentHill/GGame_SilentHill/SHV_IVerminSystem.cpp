@@ -17,11 +17,11 @@ struct IPointSpline;
 #include "StdTimer.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
+#include "TInstRenderData.h"
 #include "StdMathBound.h"
-static inline TEInterface* IEngine()
-{
-	return IStandard->base.pIF;
-}
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+
+
 // include: c:\slayer\PC\Slayer
 static inline TResourceManager* IResource()
 {
@@ -88,7 +88,7 @@ void IVerminManager::TVermin::TMesh::XML_Serialize(TXMLPropertyFormatter& f) // 
 }
 
 
-void IVerminManager::TVermin::TMesh::PreCache() // STUB: SHH 0x10ec1930 // PC enableBinaryXML layout remains open.
+void IVerminManager::TVermin::TMesh::PreCache() // FUNCTION: SHH 0x10ec1930
 {
 	if (m_bPreChached)
 		return;
@@ -103,8 +103,8 @@ void IVerminManager::TVermin::TMesh::PreCache() // STUB: SHH 0x10ec1930 // PC en
 	else
 		IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_GAT, 0);
 
-	if (IStandard->base.pIF->pRes->QueryResourceExists(TFileName(m_meshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_SKELETON_MODEL))
-		IStandard->base.pIF->pRes->PreCache(TFileName(m_meshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE), RESOURCETYPE_SKELETON_MODEL, 0);
+	if (IStandard->base.pIF->pRes->QueryResourceExists(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_MODEL))
+		IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_MODEL, 0);
 }
 
 
@@ -187,7 +187,7 @@ void IVerminManager::TVermin::TState::Reset() // FUNCTION: SHH 0x10ec1e50
 	m_bInited = false;
 }
 
-bool IVerminManager::TVermin::TState::Init() // STUB: SHH 0x10ec1e70 // The resource-handle conversion and warning cleanup still differ from retail.
+bool IVerminManager::TVermin::TState::Init() // FUNCTION: SHH 0x10ec1e70
 {
 	if (m_bInited)
 		return true;
@@ -199,10 +199,10 @@ bool IVerminManager::TVermin::TState::Init() // STUB: SHH 0x10ec1e70 // The reso
 	{
 		m_AnimationHandle = IResource()->GetResource(m_idsAnimationName, RESOURCETYPE_SKELETON_ANIM);
 
-		IResource()->Lock(m_AnimationHandle.GetResourceBase(), 0);
+		IResource()->Lock(m_AnimationHandle.m_pResBase, 0);
 		if (!m_AnimationHandle.IsPtrValid())
 		{
-			Warning(WARNING_Scripting, TErrorString(TString("IVerminManager: State Animation '%s' Failed Init", m_idsAnimationName.ToCharPtr())));
+			Warning(WARNING_Scripting, TString("IVerminManager: State Animation '%s' Failed Init", m_idsAnimationName.ToCharPtr()));
 			bSuccess = false;
 		}
 		else
@@ -273,26 +273,26 @@ void IVerminManager::TVermin::PreCache() // FUNCTION: SHH 0x10ec2470
 }
 
 
-bool IVerminManager::TVermin::Init() // STUB: SHH 0x10ec2510 // Awaiting a byte comparison for the state-name branches.
+bool IVerminManager::TVermin::Init() // FUNCTION: SHH 0x10ec2510
 {
 	bool bInited = true;
 
-	for (unsigned int i = 0, n = m_dMesh.Length(); i < n; i++)
+	for (unsigned int i = 0, numi = m_dMesh.Length(); i < numi; i++)
 	{
-		if (!m_dMesh.At(i).Init())
+		if (!m_dMesh[i].Init())
 			bInited = false;
 	}
 
-	for (unsigned int i = 0, n = m_dState.Length(); i < n; i++)
+	for (unsigned int i = 0, numi = m_dState.Length(); i < numi; i++)
 	{
-		if (!m_dState.At(i).Init())
+		if (!m_dState[i].Init())
 			bInited = false;
-		else if (m_dState.At(i).m_idsName == m_idsIdleState)
+		else if (m_dState[i].m_idsName == m_idsIdleState)
 			m_idleState = i;
-		else if (m_dState.At(i).m_idsName == m_idsReactState)
+		else if (m_dState[i].m_idsName == m_idsReactState)
 			m_reactState = i;
 
-		if (m_dState.At(i).m_idsName == m_idsDefaultState)
+		if (m_dState[i].m_idsName == m_idsDefaultState)
 			m_defaultState = i;
 	}
 
@@ -519,20 +519,20 @@ IVerminSystem::TVermin::TVermin() : m_pVerminSystem(0), m_pXMLVermin(0), m_pXMLS
 {
 }
 
-IVerminSystem::TVermin::~TVermin() // STUB: SHH 0x10ec3640 // The mesh loop and spline-delete cleanup still differ from retail.
+IVerminSystem::TVermin::~TVermin() // STUB: SHH 0x10ec3640
 {
-	for (unsigned int i = 0, n = m_dpMesh.Length(); i < n; ++i)
+	for (unsigned int i = 0; i < static_cast<unsigned int>(m_dpMesh.Length()); ++i)
 	{
 		delete m_dpMesh.At(i);
 		m_dpMesh.At(i) = 0;
 	}
 
-	for (unsigned int i = 0; i < static_cast<unsigned int>(m_dAllocatedSplines.Length()); ++i)
+	for (unsigned int iSpline = 0; iSpline < static_cast<unsigned int>(m_dAllocatedSplines.Length()); ++iSpline)
 	{
 		if (ISplineManager::GetSplineManager())
-			ISplineManager::GetSplineManager()->ReleaseSpline(m_dAllocatedSplines.At(i));
+			ISplineManager::GetSplineManager()->ReleaseSpline(m_dAllocatedSplines.At(iSpline));
 		else
-			delete m_dAllocatedSplines.At(i);
+			delete m_dAllocatedSplines.At(iSpline);
 	}
 	m_dAllocatedSplines.Reset();
 }
@@ -1446,18 +1446,17 @@ IBound* IVerminSystem::TVerminTemplate::InBound(const TVector& position) // FUNC
 }
 void IVerminSystem::RegisterStreamingCallbacks() // STUB: SHH 0x10eca170
 {
-	for (unsigned int i = 0, numi = m_dVerminTemplate.Length(); i < numi; i++)
+	for (unsigned int i = 0, numi = m_dVerminTemplate.Length(); i < numi; ++i)
 	{
 		IVerminManager::TVermin* pVermin = static_cast<IVerminManager*>(IVerminManager::GetSingleton())->FindVermin(m_dVerminTemplate[i].m_idsVerminName);
 		if (pVermin)
 		{
-			for (unsigned int iMesh = 0, nMesh = pVermin->m_dMesh.Length(); iMesh < nMesh; iMesh++)
+			for (unsigned int iMesh = 0, nMesh = pVermin->m_dMesh.Length(); iMesh < nMesh; ++iMesh)
 			{
 				TResource<TRndModel> pTemplate;
 				TFileName fileName;
 				pVermin->m_dMesh.At(iMesh).m_meshSpec.GetResourceLockName(fileName);
-				TFileName lowerName(fileName.GetFile(REMOVE_EXT), LOWERCASE);
-				IStandard->base.pIF->pRes->GetResource(pTemplate, lowerName, RESOURCETYPE_MODEL);
+				IStandard->base.pIF->pRes->GetResource(pTemplate, fileName.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL);
 				if (pTemplate.CanBeStreamed())
 					IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pTemplate.m_pResBase, this, 0, StreamingCallbackLoad, 0, 0, 0);
 			}
@@ -1499,6 +1498,15 @@ void IVerminSystem::StreamingCallbackLoad(TResource_Base* pMasterResource, void*
 
 void IVerminSystem::SlayEd_Init() // FUNCTION: SHH 0x10ec8500
 {
+}
+
+void IVerminSystem::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x10ec8510
+{
+	IEntity::SlayEd_QueryDrawInfo(dList);
+	for (unsigned int i = 0, numi = m_dVerminTemplate.Length(); i < numi; ++i)
+		m_dVerminTemplate.At(i).SlayEd_QueryDrawInfo(this, dList);
+	for (unsigned int i = 0, numi = m_dpReactTo.Length(); i < numi; ++i)
+		dList.Add(new TInstRenderDataLink(this, m_dpReactTo.At(i), TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
 }
 
 const char* IVerminSystem::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10ec8700
