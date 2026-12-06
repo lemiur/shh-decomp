@@ -289,21 +289,8 @@ bool StdAudioConfiguration::ShouldDropCueAtPriority(unsigned int nPriority) cons
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-StdAudioCue* StdAudioConfiguration::CreateCueInstance(unsigned long nIndex) const // STUB: SHH 0x10c22a10 // Recover cue creation, child item setup and link binding.
-{
-	// Needs cue-child and plug-link reconstruction.
-	return 0;
+namespace StdAudio {
+struct StdAudioConfigPlayerParams { char nLoopCount; char IsStreaming; unsigned short nFileIndex; };
 }
 
 
@@ -313,110 +300,123 @@ StdAudioCue* StdAudioConfiguration::CreateCueInstance(unsigned long nIndex) cons
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+StdAudioCue* StdAudioConfiguration::CreateCueInstance(unsigned long nIndex) const // FUNCTION: SHH 0x10c22a10
+{
+	StdAudioCue* pCue = 0;
+	if (nIndex < m_pConfigFileData->m_nNumCues)
+	{
+		StdAudioContext* pContext = StdAudioContext::GetDefaultContext();
+		if (pContext)
+		{
+			StdAudioConfigCue* pConfigCue = &m_pConfigFileData->m_pCues[nIndex];
+			if (ShouldDropCueAtPriority(pConfigCue->m_Params.nPriority))
+				return 0;
+			pCue = new StdAudioCue;
+			pCue->CreatePossessions();
+			SetCueProperties(pConfigCue, pCue);
+			StdAudioProcess* pDownstreamProcess = pContext->LockTurn<StdAudioProcess>(pConfigCue->m_LinkToProcess);
+			if (!IsError(pDownstreamProcess))
+			{
+				pDownstreamProcess->Unlock();
+				StdAudioPositioner* pPositioner = pContext->LockTurn<StdAudioPositioner>(pCue->GetPositioner());
+				if (!IsError(pPositioner))
+				{
+					pPositioner->Unlock();
+					if (pConfigCue->m_pName)
+						pPositioner->SetName(pConfigCue->m_pName);
+					if (pDownstreamProcess->m_Type == SA_ITEM_SPEAKER)
+						pPositioner->AttachTo(pConfigCue->m_LinkToProcess);
+					else
+					{
+						StdAudioPlug* pOutputPlug = pPositioner->GetOutputPlug();
+						if (!IsError(pOutputPlug))
+						{
+							pOutputPlug->Unlock();
+							StdAudioPlug* pInputPlug = pDownstreamProcess->LockPlug(pDownstreamProcess->m_InputPlugs, pConfigCue->m_nLinkToPlug);
+							if (!IsError(pInputPlug))
+							{
+								pInputPlug->Unlock();
+								pOutputPlug->ConnectTo(pInputPlug);
+							}
+						}
+					}
+				}
+			}
+			StdAudioItem* childItems[256];
+			memset(childItems, 0, sizeof(childItems));
+			StdAudioTimeline* pTimeline = pContext->LockTurn<StdAudioTimeline>(pCue->GetInternalTimeline());
+			if (!IsError(pTimeline))
+			{
+				childItems[255] = pTimeline;
+				pTimeline->Unlock();
+			}
+			char* pItemData = reinterpret_cast<char*>(pConfigCue->m_pChildItems);
+			for (int nItem = 0, nNumItems = pConfigCue->m_nNumChildren; nItem < nNumItems && nItem < 255; ++nItem)
+			{
+				StdAudioConfigLocalItem* pConfigItem = reinterpret_cast<StdAudioConfigLocalItem*>(pItemData);
+				StdAudioItem* pItem = InstanceConfigItem(pConfigItem->m_nType);
+				if (pItem)
+				{
+					const char* pProperties = reinterpret_cast<const char*>(pConfigItem + 1);
+					int nPropertySize = pItem->SetProperties(pProperties);
+					childItems[nItem] = pItem;
+					if (pConfigItem->m_pName)
+						pItem->SetName(pConfigItem->m_pName);
+					if (pItem->m_Type == SA_ITEM_PLAYER)
+					{
+						const StdAudioConfigPlayerParams* pPlayerParams = reinterpret_cast<const StdAudioConfigPlayerParams*>(pProperties);
+						if (pPlayerParams->nFileIndex != 0xFFFF)
+						{
+							const char* pszFilename = m_pConfigFileData->m_pDataFiles[pPlayerParams->nFileIndex].m_pFileName;
+							if (pszFilename)
+							{
+								static_cast<StdAudioPlayer*>(pItem)->SetFileName(pszFilename);
+								static_cast<StdAudioPlayer*>(pItem)->SetFormatType(static_cast<SA_PATCH_FORMAT_TYPE>(3));
+							}
+						}
+					}
+					StdAudioGroup* pGroup = static_cast<StdAudioGroup*>(childItems[pConfigItem->m_nParent]);
+					if (pGroup)
+						pGroup->Insert(pItem);
+					if (pItem->m_bIsProcess)
+						pItem->CreatePossessions();
+				}
+				pItemData += pConfigItem->m_nSize;
+			}
+			int nNumLinks = pConfigCue->m_nNumLinks;
+			if (nNumLinks > 0)
+			{
+				StdAudioPitchGainStripped* pPitchGain = pContext->LockTurn<StdAudioPitchGainStripped>(pCue->GetPitchGain());
+				if (!IsError(pPitchGain))
+				{
+					pPitchGain->Unlock();
+					if (pConfigCue->m_pName)
+						pPitchGain->SetName(pConfigCue->m_pName);
+				}
+				StdAudioConfigLocalLink* pLink = reinterpret_cast<StdAudioConfigLocalLink*>(pItemData);
+				for (int nLink = 0; nLink < nNumLinks; ++nLink, ++pLink)
+				{
+					StdAudioProcess* pOutputProcess = static_cast<StdAudioProcess*>(childItems[pLink->m_nOutputProcess]);
+					StdAudioProcess* pInputProcess = pPitchGain;
+					if (pLink->m_nInputProcess < 255)
+						pInputProcess = static_cast<StdAudioProcess*>(childItems[pLink->m_nInputProcess]);
+					StdAudioPlug* pOutputPlug = pOutputProcess->LockPlug(pOutputProcess->m_OutputPlugs, pLink->m_nOutputPlug);
+					if (!IsError(pOutputPlug))
+					{
+						pOutputPlug->Unlock();
+						StdAudioPlug* pInputPlug = pInputProcess->LockPlug(pInputProcess->m_InputPlugs, pLink->m_nInputPlug);
+						if (!IsError(pInputPlug))
+						{
+							pInputPlug->Unlock();
+							pOutputPlug->ConnectTo(pInputPlug);
+						}
+					}
+				}
+			}
+		}
+	}
+	return pCue;
+}
 
 
 
