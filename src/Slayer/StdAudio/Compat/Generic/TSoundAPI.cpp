@@ -257,7 +257,7 @@ bool TSoundAPI::InitializeEngine() // FUNCTION: SHH 0x10c7fae0
 
 
 
-bool TSoundAPI::PlayLoadingMusic() // STUB: SHH 0x10c7fcc0 // Loading-context gain and plug setup still expands different temporaries.
+bool TSoundAPI::PlayLoadingMusic() // FUNCTION: SHH 0x10c7fcc0
 {
 	if (s_pLoadingContext)
 		return false;
@@ -268,9 +268,9 @@ bool TSoundAPI::PlayLoadingMusic() // STUB: SHH 0x10c7fcc0 // Loading-context ga
 	StdAudioSamplePlayer* pPlayer = new StdAudioSamplePlayer;
 	pPlayer->SetFileName("Audio\\Ogg\\Streams\\StreamedSFX\\level_load_lp.ogg");
 	pPlayer->SetLoopCount(-1);
-	if (IsError(pPlayer->Attach()))
+	SA_ERROR eResult = pPlayer->Attach();
+	if (IsError(eResult))
 	{
-
 
 
 
@@ -283,12 +283,12 @@ bool TSoundAPI::PlayLoadingMusic() // STUB: SHH 0x10c7fcc0 // Loading-context ga
 
 	StdAudioGain* pGain = new StdAudioGain;
 	pGain->CreatePossessions();
+	int idGainInputPlugs = pGain->m_InputPlugs;
+	StdAudioGroup* pGainInputPlugs = s_pLoadingContext->LockTurn<StdAudioGroup>(idGainInputPlugs);
+	pGainInputPlugs->Unlock();
 
-	StdAudioGroup* pInputPlugs = s_pLoadingContext->LockTurn<StdAudioGroup>(pGain->m_InputPlugs);
-	pInputPlugs->Unlock();
-
-	int id = pInputPlugs->Find("Volume");
-	if (IsError(id))
+	int idGainVolume = pGainInputPlugs->Find("Volume");
+	if (IsError(idGainVolume))
 	{
 
 
@@ -299,22 +299,23 @@ bool TSoundAPI::PlayLoadingMusic() // STUB: SHH 0x10c7fcc0 // Loading-context ga
 		return false;
 	}
 
-	StdAudioPlug* pVolume = s_pLoadingContext->LockTurn<StdAudioPlug>(id);
-	if (IsError(pVolume))
+	StdAudioPlug* ppInputGainVolume = s_pLoadingContext->LockTurn<StdAudioPlug>(idGainVolume);
+	if (IsError(ppInputGainVolume))
 	{
+
 		STDAUDIO_DEBUG("Cannot lock volume plug");
 		return false;
 	}
-	pVolume->Unlock();
+	ppInputGainVolume->Unlock();
 
 	s_pTrimmer = new StdAudioTrimmer;
 	s_pTrimmer->CreatePossessions();
-	StdAudioPlug* pOutput = s_pTrimmer->GetOutputPlug();
-	pOutput->Unlock();
+	StdAudioPlug* ppOutputTrimmer = s_pTrimmer->GetOutputPlug();
+	ppOutputTrimmer->Unlock();
 	s_pTrimmer->m_fValue = -20.0f;
 	s_pTrimmer->SetVelocity(0.003f);
 	s_pTrimmer->Set(0.0f);
-	pOutput->ConnectTo(pVolume);
+	ppOutputTrimmer->ConnectTo(ppInputGainVolume);
 
 	pPlayer->AttachTo(pGain->m_Id);
 	pGain->Play();
@@ -337,7 +338,6 @@ bool TSoundAPI::PlayLoadingMusic() // STUB: SHH 0x10c7fcc0 // Loading-context ga
 
 
 }
-
 
 bool TSoundAPI::StopLoadingMusic() // FUNCTION: SHH 0x10c80170
 {

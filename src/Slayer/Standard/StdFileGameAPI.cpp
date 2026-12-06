@@ -313,15 +313,15 @@ bool StdFile::OpenCompressed(TStdFileHandle* pFileHandle) // FUNCTION: SHH 0x100
 
 
 
-void StdFile::SerializeCompressed(TStdFileHandle* pWorkHandle, int buffSize, void* pBuff) // STUB: SHH 0x100b0150 // The compressed-block loop and final write still have different branch and temporary layouts.
+void StdFile::SerializeCompressed(TStdFileHandle* pWorkHandle, int buffSize, void* pBuff) // FUNCTION: SHH 0x100b0150
 {
 	if (pWorkHandle->m_pSyncHandle)
 	{
 		if (pWorkHandle->m_syncReadMode)
 		{
-			int filePos = pWorkHandle->m_memoryFileReadPos;
+			int currPos = pWorkHandle->m_memoryFileReadPos;
 			int fileSize = pWorkHandle->m_memoryFileReadLength;
-			if (filePos >= fileSize)
+			if (currPos >= fileSize)
 			{
 
 
@@ -343,29 +343,29 @@ void StdFile::SerializeCompressed(TStdFileHandle* pWorkHandle, int buffSize, voi
 				ASSERT(0);
 				return;
 			}
-			if (filePos + buffSize > fileSize)
-				buffSize = fileSize - filePos;
+			if (currPos + buffSize > fileSize)
+				buffSize = fileSize - currPos;
 			unsigned char* pFileBuffer = pWorkHandle->m_pCompressedData;
-			int bytesWritten = 0;
+			int Offset = 0;
 			while (buffSize)
 			{
-				if (filePos < pWorkHandle->m_uncompressedFileReadPos)
+				if (currPos < pWorkHandle->m_uncompressedFileReadPos)
 				{
-					int bytesToCopy;
-					if (filePos + buffSize > pWorkHandle->m_uncompressedFileReadPos)
-						bytesToCopy = pWorkHandle->m_uncompressedFileReadPos - filePos;
+					unsigned int BytesToRead;
+					if (currPos + buffSize > pWorkHandle->m_uncompressedFileReadPos)
+						BytesToRead = pWorkHandle->m_uncompressedFileReadPos - currPos;
 					else
-						bytesToCopy = buffSize < COMPRESSION_BLOCK_SIZE ? buffSize : COMPRESSION_BLOCK_SIZE;
+						BytesToRead = buffSize <= COMPRESSION_BLOCK_SIZE ? buffSize : COMPRESSION_BLOCK_SIZE;
 					if (pBuff)
 					{
-						unsigned char* pSrc = pFileBuffer + pWorkHandle->m_uncompressedBlockOffset;
-						MemCpy(static_cast<unsigned char*>(pBuff) + bytesWritten, pSrc, bytesToCopy);
+						unsigned char* pData = pFileBuffer + pWorkHandle->m_uncompressedBlockOffset;
+						MemCpy(static_cast<unsigned char*>(pBuff) + Offset, pData, BytesToRead);
 					}
-					buffSize -= bytesToCopy;
-					bytesWritten += bytesToCopy;
-					pWorkHandle->m_memoryFileReadPos += bytesToCopy;
-					filePos = pWorkHandle->m_memoryFileReadPos;
-					pWorkHandle->m_uncompressedBlockOffset += bytesToCopy;
+					buffSize -= BytesToRead;
+					Offset += BytesToRead;
+					pWorkHandle->m_memoryFileReadPos += BytesToRead;
+					currPos = pWorkHandle->m_memoryFileReadPos;
+					pWorkHandle->m_uncompressedBlockOffset += BytesToRead;
 				}
 				else
 				{
@@ -392,7 +392,7 @@ void StdFile::SerializeCompressed(TStdFileHandle* pWorkHandle, int buffSize, voi
 					int CurrentBlockSize = 0;
 					unsigned char bs[4];
 					StdOSFile::ReadSync(pWorkHandle->m_pSyncHandle, sizeof(bs), bs);
-					for (int i = 0; i < sizeof(bs); ++i)
+					for (int i = 0; i < 4; ++i)
 						CurrentBlockSize = (CurrentBlockSize << 8) + bs[i];
 
 
@@ -417,19 +417,19 @@ void StdFile::SerializeCompressed(TStdFileHandle* pWorkHandle, int buffSize, voi
 		}
 		else if (pWorkHandle->m_syncWriteMode)
 		{
-			int filePos = pWorkHandle->m_memoryFileReadPos;
+			int currPos = pWorkHandle->m_memoryFileReadPos;
 			int fileSize = pWorkHandle->m_memoryFileReadLength;
 			unsigned char* pFileBuffer = pWorkHandle->m_pCompressedData;
-			if (filePos + buffSize >= fileSize)
+			if (currPos + buffSize >= fileSize)
 			{
-				const int growSize = 1024 * 1024;
-				int newSize = ((filePos + buffSize) / growSize + 1) * 1024 * 1024;
-				pFileBuffer = static_cast<unsigned char*>(StdRealloc(pFileBuffer, newSize));
-				pWorkHandle->m_memoryFileReadLength = newSize;
+				int newFileSize = ((currPos + buffSize) / (1024 * 1024) + 1) * 1024 * 1024;
+				pFileBuffer = static_cast<unsigned char*>(StdRealloc(pFileBuffer, newFileSize));
+				pWorkHandle->m_memoryFileReadLength = newFileSize;
 				pWorkHandle->m_pCompressedData = pFileBuffer;
+
 			}
-			unsigned char* pDst = pFileBuffer + filePos;
-			MemCpy(pDst, pBuff, buffSize);
+			unsigned char* pData = pFileBuffer + currPos;
+			MemCpy(pData, pBuff, buffSize);
 		}
 		pWorkHandle->m_memoryFileReadPos += buffSize;
 	}
@@ -437,7 +437,7 @@ void StdFile::SerializeCompressed(TStdFileHandle* pWorkHandle, int buffSize, voi
 	{
 		if (pWorkHandle->m_syncReadMode)
 			AsyncRead(pWorkHandle, buffSize, pBuff, 0, 0, 0);
-		else if (pWorkHandle->m_syncWriteMode)
+		else
 		{
 
 
@@ -906,7 +906,7 @@ int StdFile::AsyncSeek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPo
 
 
 
-int StdFile::AsyncRead(const TStdFileHandle* fileHandle, unsigned int buffSize, void* pBuff, void (*callback)(StdFileCallbackResults&, void*), unsigned int priority, void* pCallbackData) // STUB: SHH 0x100b1700 // The invalid-reference path and callback-result lifetime produce different branches and exception cleanup.
+int StdFile::AsyncRead(const TStdFileHandle* fileHandle, unsigned int buffSize, void* pBuff, void (*callback)(StdFileCallbackResults&, void*), unsigned int priority, void* pCallbackData) // FUNCTION: SHH 0x100b1700
 {
 	ASSERTMSG(g_fileSystemInitialized, "File system not initialized!");
 	if (fileHandle && buffSize)
@@ -921,7 +921,7 @@ int StdFile::AsyncRead(const TStdFileHandle* fileHandle, unsigned int buffSize, 
 		{
 			if (fileHandle->m_fileReferenceId == -1)
 			{
-				Abort("Invalid file reference id passed to StdFile::Serialize!");
+				Log("Invalid file reference id passed to StdFile::Serialize!");
 				return ERROR_READ_FAULT;
 			}
 			int stateIdx = SlayerFileSystem().m_stateTable.FindEntry(pWorkHandle->m_fileReferenceId);
