@@ -26,11 +26,11 @@ TArray<TGMMesh*> IStreamedCinematicManager::s_dpMeshesToDelete; // GLOBAL: SHH 0
 #include "XMLSpecialFXManager.h"
 #include "StdTimer.h"
 #include "GObjects/GO.h"
-
-
-
-
-
+#include <limits.h>
+#include "ISectorInfo.h"
+#include "ICinematicsPlayer.h"
+#include "ICharacter.h"
+#include "../GMesh/GMAnimMeshAHO.h"
 
 
 
@@ -212,30 +212,30 @@ IStreamedCinematicManager::~IStreamedCinematicManager() // FUNCTION: SHH 0x10768
 
 
 
+void IStreamedCinematicManager::Prop_Serialize() // FUNCTION: SHH 0x10768d40
+{
+	IObject::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddStr("Cinematic Stream Name", m_strCinematicStream, 0)
+		->SetHelpText("Name of cinematic stream to be played")
+		->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddStr("Cinematic Audio Name Override", m_strCinematicAudioOverride, 0)
+		->SetHelpText("The name of the audio stream. If this is not set the \"Cinematic Stream Name\" is used.");
 
+	if (GetClassScriptDef()->Prop_AddGrpBegin_(this, "Audio Settings", 0, __FILE__, __LINE__))
+	{
+		m_cineMusic.mSound.Prop_Serialize(GetClassScriptDef(), 0);
+		GetClassScriptDef()->Prop_AddBool("Mute Game Audio?", m_bMuteGameAudio, 0x10)
+			->SetHelpText("NOT SUPPORTED - LEGACY - Old Audio Engine - If TRUE all game SFX playing prior to start are muted. Music, Dialogue or SFX played after start will still be heard.");
+		GetClassScriptDef()->Prop_AddGrpEnd();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	GetClassScriptDef()->Prop_AddBool("Retriggerable?", m_retriggerable, 0);
+	GetClassScriptDef()->Prop_AddBool("Looping?", m_looping, 0);
+	GetClassScriptDef()->Prop_AddBool("Ghost All NPCs not in Cinematic?", m_ghostNonActors, 0)
+		->SetHelpText("If set, all NPCs not involved in the cinematic will be ghosted during play.");
+	GetClassScriptDef()->Prop_AddInt("Cinematic Order", m_cinematicOrder, 0, INT_MIN, INT_MAX)
+		->SetHelpText("Specifiy the cinematic in the order they will play");
+}
 
 
 
@@ -300,9 +300,51 @@ void IStreamedCinematicManager::PreCacheStreamedCinematic() // FUNCTION: SHH 0x1
 	}
 }
 
+bool IStreamedCinematicManager::Init() // FUNCTION: SHH 0x10769300
+{
+	if (!IObject::Init())
+		return false;
+
+	if (m_tieToSector && !m_tieToStreamGroup)
+	{
+		ISectorInfo* pSector = rtti_cast<ISectorInfo>((IObject*)m_tieToSector);
+		if (pSector)
+			m_tieToStreamGroup = pSector->m_tieToStreamGroup;
+	}
+
+	if (!m_strCinematicStream.IsEmpty())
+	{
+		Mem_PushCategory("Cinematic", MEMORYGROUP_CINEMATIC);
+
+		TTimerManager::PushTimer(__FILE__, __LINE__, "LoadCinematic");
+		IStandard->base.pIF->pRes->GetResource(m_assetData, *m_strCinematicStream, RESOURCETYPE_CINEMATIC);
+		IStandard->base.pIF->Res()->Lock(m_assetData.m_pResBase, 0);
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		Mem_PopCategory("Cinematic");
+
+		if (!m_assetData.IsPtrValid())
+			return false;
+
+		TTimerManager::PushTimer(__FILE__, __LINE__, "InitCinematic_LoadXML");
+		LoadEventManager(m_strCinematicStream);
 
 
 
+
+
+
+
+
+
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+	}
+	else
+	{
+		m_assetData = 0;
+	}
+
+	return true;
+}
 
 
 void IStreamedCinematicManager::InitInLevel() // FUNCTION: SHH 0x107695d0
@@ -315,7 +357,6 @@ void IStreamedCinematicManager::InitInLevel() // FUNCTION: SHH 0x107695d0
 	}
 }
 
-
 void IStreamedCinematicManager::CleanData() // FUNCTION: SHH 0x10769600
 {
 	if (m_assetData.IsPtrValid())
@@ -327,47 +368,6 @@ void IStreamedCinematicManager::CleanData() // FUNCTION: SHH 0x10769600
 		}
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 bool IStreamedCinematicManager::LoadAnims() // FUNCTION: SHH 0x10769690
 {
@@ -653,40 +653,40 @@ void IStreamedCinematicManager::HideObject(const TIDString& meshName, bool hide)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IStreamedCinematicManager::AssignMeshInstance(const TIDString& meshName, IObject* pInstance, bool endGhosted) // FUNCTION: SHH 0x1076a9b0
+{
+	TStreamedCinematicObject* pObj = FindObject(meshName);
+	if (pObj)
+	{
+		ICharacter* pCharacter = 0;
+		TGMMesh* pMesh = 0;
+		TGMAnimMesh* pAnimMesh = 0;
+		if (rtti_cast<ICinematicsPlayer>(pInstance))
+			pInstance = TGO::GetPlayer();
+		pMesh = pInstance->Mesh();
+		if (pMesh)
+		{
+			ASSERT(pMesh);
+			pAnimMesh = rtti_cast<TGMAnimMesh>(pMesh);
+			pCharacter = rtti_cast<ICharacter>(pInstance);
+			if (pCharacter)
+				pAnimMesh = pCharacter->m_pMesh;
+			pObj->m_pCharacter = pCharacter;
+			pObj->m_pObject = pInstance;
+			pObj->m_pAnimMesh = pAnimMesh;
+			pObj->m_mesh = pMesh;
+			pObj->m_hAnim = pMesh->GetSkelInst();
+			pObj->m_endGhosted = endGhosted;
+			return true;
+		}
+		else
+		{
+			Warning(WARNING_LevelDesign, TString("Cinematic trying to bind to mesh '%s', found object id=%d, but this mesh looks to be 'deleted/killed'", meshName.ToCharPtr(), pInstance->id));
+			return false;
+		}
+	}
+	return false;
+}
 
 
 
@@ -2149,10 +2149,7 @@ template void TArray<IStreamedCinematicManager::TUnfoundObject>::Erase(IStreamed
 // FUNCTION: SHH 0x10776560 ??$MoveOpt@PAUTUnfoundObject@IStreamedCinematicManager@@PAU12@@detail@opt@@YAXPAUTUnfoundObject@IStreamedCinematicManager@@00U?$IsPODTag@$0A@@01@@Z // Verify the record copy and destructor calls in the relocation loop.
 template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*>(IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*, opt::detail::IsPODTag<false>);
 
-// STUB: SHH 0x10768d40 ?Prop_Serialize@IStreamedCinematicManager@@UAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10768f10 ?PreCache@IStreamedCinematicManager@@UAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
-
-// STUB: SHH 0x10769300 ?Init@IStreamedCinematicManager@@UAE_NXZ // Needs the streaming, asset, or audio state updates and their original calls.
 
 
 
@@ -2161,7 +2158,7 @@ template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, I
 // STUB: SHH 0x10769b60 ?InitializeObjects@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076a030 ?ReserveMeshInstance@IStreamedCinematicManager@@QAE_NABUTIDString@@_NABUTString@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076a360 ?SetMeshInstanceToFinalPosition@IStreamedCinematicManager@@QAE_NABUTIDString@@ABUTString@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x1076a9b0 ?AssignMeshInstance@IStreamedCinematicManager@@QAE_NABUTIDString@@PAUIObject@@_N@Z // Needs the streaming, asset, or audio state updates and their original calls.
+
 // STUB: SHH 0x1076aba0 ?LoadMesh@IStreamedCinematicManager@@QAE_NABUTIDString@@PBD11_NABU?$TArray@UTCinMeshRenderLink@@@@2222UTString@@@Z // Needs the original template body or its instantiating caller.
 // STUB: SHH 0x1076b840 ?L_SetOffset@@YAXPAUIFXGroup@@ABUTVector@@1@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076bc60 ?LoadFX@IStreamedCinematicManager@@QAEXABUTIDString@@PAUTFXHandle@@PBDABUTVector@@30@Z // Needs the streaming, asset, or audio state updates and their original calls.
@@ -2180,10 +2177,38 @@ template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, I
 // STUB: SHH 0x1076f7c0 ?StopStreamedCinematic@IStreamedCinematicManager@@UAEX_N00@Z // Needs the streaming, asset, or audio state updates and their original calls.
 
 
-// STUB: SHH 0x107706c0 ?AdjustElapsed@TCineMusic@@QAEXMAAM0@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // FUNCTION: SHH 0x10772b40 ??_GIStreamedCinematicManager@@UAEPAXI@Z
 // FUNCTION: SHH 0x10772c00 ??C?$TResource@UTAnimatedCinematicData@@@@QAEPAUTAnimatedCinematicData@@XZ
 // FUNCTION: SHH 0x10775b40 ??$UninitializedCopy@PAUTStreamedCinematicObject@@PAU1@@opt@@YAXPAUTStreamedCinematicObject@@00@Z
 // FUNCTION: SHH 0x10775f30 ??$UninitializedCopy@PAUTFXRecord@@PAU1@@opt@@YAXPAUTFXRecord@@00@Z
 // FUNCTION: SHH 0x10776640 ??$MoveOpt@PAUTStreamedCinematicObject@@PAU1@@detail@opt@@YAXPAUTStreamedCinematicObject@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10776700 ??$MoveOpt@PAUTFXRecord@@PAU1@@detail@opt@@YAXPAUTFXRecord@@00U?$IsPODTag@$0A@@01@@Z
+
+void TCineMusic::AdjustElapsed(float time, float& elapsed, float& m_audioTimeElapsedLastFrame) // FUNCTION: SHH 0x107706c0
+{
+	if (!mSound.IsValid())
+		return;
+	float audioTime = 0.0f;
+	if (mSound.IsPlaying())
+		audioTime = mSound.GetElapsedTimeSincePlay();
+	else if (m_MusicStarted)
+		return;
+
+	if (audioTime > 0.0f)
+	{
+		float delta = audioTime - time;
+		if (delta < 0.0f)
+			delta = 0.0f;
+		elapsed += delta;
+	}
+	else
+	{
+		elapsed = 0.0f;
+		Warning(WARNING_Programming, TErrorString("Streamed Cinematic music not loaded and cinematic is trying to play"));
+	}
+
+	if (elapsed < 0.0f)
+	{
+		Warning(WARNING_Programming, TErrorString("Streamed Cinematic adjusting by negative time"));
+	}
+}
