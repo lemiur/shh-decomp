@@ -97,7 +97,7 @@ struct TRndRenderable
 	void SetDisableBlendShapeFade();
 	void ClearDisableBlendShapeFade();
 	bool IsDisabledBlendShapeFade() const { return (m_stateFlags & 0x40) != 0; }
-	bool IsCullable() const;
+	bool IsCullable() const { return (m_stateFlags & 0x80) != 0; }
 	void SetGroupedRenderFlag();
 	void DisableZPrePass();
 	void ClearGroupedRenderFlag();
@@ -280,7 +280,7 @@ protected:
 	unsigned int m_lodBitField;
 	float m_lodScale;
 	float m_lodBlendAmount; friend struct TRndGeometry; friend struct TRndMeshDynamic; friend struct TRndRadianceAgent;
-	friend struct TRndPortalHull; friend struct TRndPortalAgent; friend struct TRndSector; friend struct TParticleSynthSlayerInterface;
+	friend struct TRndPortalHull; friend struct TRndPortalAgent; friend struct TRndKDTreeAgent; friend struct TRndSector; friend struct TParticleSynthSlayerInterface;
 public:
 	TRndStaticRenderable();
 	virtual void CalculateLODAndBlendScale(const TMatrix4& camMtx, float verticalScale);

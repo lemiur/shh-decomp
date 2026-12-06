@@ -59,7 +59,7 @@ struct TRndPlaneCache
 
 
 
-inline unsigned char TRndPlaneCache::GetPlane(unsigned int camID) // STUB: SHH 0x1110d890 // The KD-tree traversal must emit the plane-cache read.
+inline unsigned char TRndPlaneCache::GetPlane(unsigned int camID) // FUNCTION: SHH 0x1110d890
 {
 	unsigned int index = camID / RND_PLANECACHE_PLANES_PER_WORD;
 	unsigned int shift = (camID - index * RND_PLANECACHE_PLANES_PER_WORD) * RND_PLANECACHE_BITS_PER_PLANE;
@@ -68,16 +68,16 @@ inline unsigned char TRndPlaneCache::GetPlane(unsigned int camID) // STUB: SHH 0
 	return static_cast<unsigned char>((m_visibilityCache[index] >> shift) & RND_PLANECACHE_UNKNOWN_PLANE);
 }
 
-inline void TRndPlaneCache::SetPlane(unsigned int camID, unsigned char plane) // STUB: SHH 0x1110d910 // The KD-tree traversal must emit the plane-cache write.
+inline void TRndPlaneCache::SetPlane(unsigned int camID, unsigned char plane) // FUNCTION: SHH 0x1110d910
 {
 	unsigned int index = camID / RND_PLANECACHE_PLANES_PER_WORD;
 	unsigned int shift = (camID - index * RND_PLANECACHE_PLANES_PER_WORD) * RND_PLANECACHE_BITS_PER_PLANE;
-	unsigned int mask = m_visibilityCache[index];
-
+	unsigned int planeMask = m_visibilityCache[index];
 
 	ASSERT(index < RND_PLANECACHE_NUMLONGS);
-	m_visibilityCache[index] = (mask & ~(RND_PLANECACHE_UNKNOWN_PLANE << shift)) | (plane << shift);
+	m_visibilityCache[index] = (planeMask & ~(RND_PLANECACHE_UNKNOWN_PLANE << shift)) | (plane << shift);
 }
+
 
 enum ePlaneClipTest
 {

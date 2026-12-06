@@ -62,13 +62,13 @@ inline TRndSMData& TRndSMData::operator|=(const TRndSMData& mask) // FUNCTION: S
 	return *this;
 }
 
-inline unsigned int TRndSMData::operator&(const TRndSMData& mask) const // STUB: SHH 0x1110d9c0 // KD-tree execution must emit the scene-mask overlap operator.
+inline unsigned int TRndSMData::operator&(const TRndSMData& mask) const // FUNCTION: SHH 0x1110d9c0
 {
 	return (m_current[0] & mask.m_current[0]) | (m_current[1] & mask.m_current[1]) |
 		(m_current[2] & mask.m_current[2]) | (m_current[3] & mask.m_current[3]);
 }
 
-inline TRndSMData& TRndSMData::operator&=(const TRndSMData& mask) // STUB: SHH 0x1110da20 // KD-tree execution must emit the scene-mask bitwise AND assignment.
+inline TRndSMData& TRndSMData::operator&=(const TRndSMData& mask) // FUNCTION: SHH 0x1110da20
 {
 	// This overload clears the mask's bits.
 	m_current[0] &= ~mask.m_current[0];
