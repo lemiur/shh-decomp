@@ -79,6 +79,7 @@ private:
 	TUITextureScreenItem* m_dOptionSliderList[Slider_Count];
 	TUICursorHoverController* m_dSliderLeftArrowList[Slider_Count];
 	TUICursorHoverController* m_dSliderRightArrowList[Slider_Count];
+	int m_draggedSlider; /* +0x5C */
 };
 
 struct TUIVideoScript : public TUISilentHillScript
@@ -143,6 +144,7 @@ private:
 	bool m_bPolling;
 	unsigned char m_polledCommand;
 	float m_pollDelay;
+	unsigned char m_controllerType;
 };
 
 struct TUIStartScript : public TUISilentHillScript

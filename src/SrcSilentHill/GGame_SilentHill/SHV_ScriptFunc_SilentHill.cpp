@@ -1151,89 +1151,89 @@ int char_script_BaseCharacter::Weapon_GetFirstHitCharacter(const TVector& vFrom,
 
 
 
-// STUB: SHH 0x10ddd4c0 ?Weapon_RangedGetTargetType@char_script_BaseCharacter@@UAEH_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddd9d0 ?Weapon_GetCharacterUnderCursor@char_script_BaseCharacter@@UAEHH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int char_script_BaseCharacter::Weapon_RangedGetTargetType(bool accurate) // FUNCTION: SHH 0x10ddd4c0
+{
+	IWeapon* pWeapon;
+	if (!m_owner->Inventory()->HeldItem() || !(pWeapon = rtti_cast<IWeapon>(m_owner->Inventory()->HeldItem())))
+		return 0;
+
+
+	TArray<TWeaponComponentBase*> dComponents;
+	pWeapon->GetComponents("Ammo", dComponents);
+	for (int i = dComponents.Length() - 1; i >= 0; --i)
+	{
+		TWeaponComponentAmmo* pAmmo = rtti_cast<TWeaponComponentAmmo>(dComponents[i]);
+		ICharacter* pOwner = pAmmo->GetOwner()->CharacterOwner();
+		if (pAmmo)
+		{
+			TMatrix4 cameraMat(TGO::GetCamera()->Mtx_GetWorld());
+			TVector projectileOffset;
+			TVector projectilePath;
+			TMatrix4 fireFromPoint;
+			pAmmo->GetFireFromPoint(fireFromPoint, projectilePath, projectileOffset);
+			if (pOwner)
+			{
+				projectilePath = pOwner->m_weaponTarget - fireFromPoint.rl;
+				projectilePath.Normalize();
+			}
+			TVector endPoint;
+			endPoint = fireFromPoint.rl + projectilePath * 1000.0f;
+			if (accurate)
+				return Weapon_GetFirstHitTypeAccurate(fireFromPoint.rl, endPoint, 0.0f);
+			else
+				return Weapon_GetFirstHitType(fireFromPoint.rl, endPoint, 0.0f);
+		}
+	}
+	return 0;
+}
+
+
+
+
+
+
+
+int char_script_BaseCharacter::Weapon_GetCharacterUnderCursor(int stance) // FUNCTION: SHH 0x10ddd9d0
+{
+	IWeapon* pWeapon;
+	if (!m_owner->Inventory()->HeldItem() || !(pWeapon = rtti_cast<IWeapon>(m_owner->Inventory()->HeldItem())))
+		return 0;
+
+
+	TArray<TWeaponComponentBase*> dComponents;
+	pWeapon->GetComponents("Ammo", dComponents);
+	for (int i = dComponents.Length() - 1; i >= 0; --i)
+	{
+		TWeaponComponentAmmo* pAmmo = rtti_cast<TWeaponComponentAmmo>(dComponents[i]);
+		ICharacter* pOwner = pAmmo->GetOwner()->CharacterOwner();
+		if (pAmmo)
+		{
+			TMatrix4 cameraMat(TGO::GetCamera()->Mtx_GetWorld());
+			TVector projectileOffset;
+			TVector projectilePath;
+			TMatrix4 fireFromPoint;
+			pAmmo->GetFireFromPoint(fireFromPoint, projectilePath, projectileOffset);
+			if (pOwner)
+			{
+				projectilePath = pOwner->m_weaponTarget - fireFromPoint.rl;
+				projectilePath.Normalize();
+			}
+			TVector endPoint;
+			endPoint = fireFromPoint.rl + projectilePath * 1000.0f;
+			int id = Weapon_GetFirstHitCharacter(fireFromPoint.rl, endPoint, 0.0f);
+			if (stance >= 0)
+			{
+				if (GetCharacterStanceTowardAlex(static_cast<ICharacter*>(TGO::GetObject(id, false))) == stance)
+					return id;
+			}
+			else
+			{
+				return id;
+			}
+		}
+	}
+	return 0;
+}
 
 
 
