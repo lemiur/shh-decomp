@@ -878,7 +878,7 @@ void TFlashlight::SetOmniPosition() // FUNCTION: SHH 0x10e4ed80
 	}
 }
 
-void TFlashlight::SetPerPixelSpotPosition() // STUB: SHH 0x10e4f190 // The position and direction calls agree; the retail frame reserves additional storage.
+void TFlashlight::SetPerPixelSpotPosition() // FUNCTION: SHH 0x10e4f190
 {
 	m_pSpotLight->SetPosition(m_CurSourceMtx.rl);
 	m_pSpotLight->SetDirection(m_CurDirection);
