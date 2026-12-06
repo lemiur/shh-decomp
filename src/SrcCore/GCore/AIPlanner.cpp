@@ -276,9 +276,8 @@ bool TAIPlan::UpdatePlan(float fElapsed) // FUNCTION: SHH 0x10607a20
 
 
 
-bool TAIPlan::AdvancePlan() // STUB: SHH 0x10607b50
+bool TAIPlan::AdvancePlan() // FUNCTION: SHH 0x10607b50
 {
-
 
 
 
@@ -293,10 +292,11 @@ bool TAIPlan::AdvancePlan() // STUB: SHH 0x10607b50
 
 	while (true)
 	{
+		TAIActionBase* pAction;
 		TAIPlanStep* pPlanStep = m_dAIPlanSteps[m_iPlanStep];
 		if (pPlanStep)
 		{
-			TAIActionBase* pAction = TAIMgr::GetActionMgr()->GetAIAction(pPlanStep->eAIAction);
+			pAction = TAIMgr::GetActionMgr()->GetAIAction(pPlanStep->eAIAction);
 			if (pAction)
 			{
 				pAction->ApplyContextEffect(m_pAI, m_pAI->GetWorldState(), &pPlanStep->worldState);
@@ -317,7 +317,7 @@ bool TAIPlan::AdvancePlan() // STUB: SHH 0x10607b50
 		pPlanStep = m_dAIPlanSteps[m_iPlanStep];
 		if (pPlanStep)
 		{
-			TAIActionBase* pAction = TAIMgr::GetActionMgr()->GetAIAction(pPlanStep->eAIAction);
+			pAction = TAIMgr::GetActionMgr()->GetAIAction(pPlanStep->eAIAction);
 			if (pAction)
 			{
 
@@ -422,7 +422,7 @@ TAIActionBase* TAIPlan::GetCurrentPlanStepAction() // FUNCTION: SHH 0x10607e50
 
 
 
-TAIPlanner::TAIPlanner() // STUB: SHH 0x10607ec0
+TAIPlanner::TAIPlanner() // FUNCTION: SHH 0x10607ec0
 {
 }
 
@@ -710,7 +710,7 @@ template void TAIAStarStorageLinkedList<TAIAStarNodePlanner, TAIAStarMapPlanner>
 template TAIAStarNodePlanner* TAIAStarStorageLinkedList<TAIAStarNodePlanner, TAIAStarMapPlanner>::FindInList(TAIAStarNodePlanner*, unsigned int);
 
 // FUNCTION: SHH 0x106088e0 ??_GTAIPlan@@UAEPAXI@Z
-// STUB: SHH 0x10608920 ??_ETAIAStarPlanner@@UAEPAXI@Z
+// FUNCTION: SHH 0x10608920 ??_ETAIAStarPlanner@@UAEPAXI@Z
 // FUNCTION: SHH 0x10608960 ??1TAIAStarPlanner@@UAE@XZ
 // FUNCTION: SHH 0x10608980 ??_ETAIPlanner@@MAEPAXI@Z
 // FUNCTION: SHH 0x106089c0 ??1TAIAStarStoragePlanner@@UAE@XZ
