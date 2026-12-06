@@ -466,12 +466,12 @@ inline bool THashString<T, N>::Find(T*& outData, const char* lpszKey) const
 
 
 
-
-
-
-
-
-
+template<class T, int N>
+inline const THashNode<T>* THashString<T, N>::operator[](int iIndex) const
+{
+	ASSERT(iIndex >= 0 && iIndex <= m_iSize);
+	return m_rglpNodes[iIndex];
+}
 template<class T, int N>
 inline void THashString<T, N>::AccumulateData(TArray<T>& dData) const
 {
@@ -525,12 +525,12 @@ inline void THashString<T, N>::AccumulateData(TArray<T>& dData) const
 
 
 
-template<class T, int N>
-inline const THashNode<T>* THashString<T, N>::operator[](int iIndex) const
-{
-	ASSERT(iIndex >= 0 && iIndex <= m_iSize);
-	return m_rglpNodes[iIndex];
-}
+
+
+
+
+
+
 
 template<class T, int N>
 inline bool THashString<T, N>::Remove(const char* key)
