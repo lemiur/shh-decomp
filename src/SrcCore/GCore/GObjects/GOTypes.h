@@ -270,7 +270,7 @@ private:
 
 struct TEventOutput_Bump
 {
-	TEventOutput_Bump();
+	TEventOutput_Bump() : m_ignoreCollision(false) {}
 	bool m_ignoreCollision;
 };
 struct TEventParams_Bump {
@@ -282,7 +282,7 @@ struct TEventParams_Bump {
 	float m_time; /* +0x038 */
 	IObject* m_pTouched; /* +0x03C */
 	unsigned int m_surfaceMaterialId; /* +0x040 */
-	TEventParams_Bump(); // gotypes.h:376
+	TEventParams_Bump() : m_rep(0), m_otherRep(0), m_surfaceMaterialId(0) {} // gotypes.h:376
 }; // sizeof 0x50
 
 struct TEventParams_LoseParent {

@@ -49,19 +49,19 @@ TRndTexture::~TRndTexture() // FUNCTION: SHH 0x110687b0
 		delete m_pFileMemoryBlock;
 	}
 }
+#include "../../../StdGlobal/EGInterface.h"
 
-
-void* TRndTexture::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // STUB: SHH 0x11068830 // The asset category, pool allocation and loader paths are incomplete.
+void* TRndTexture::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x11068830
 {
-
-
-
-
-
-
-
-
-	return 0;
+	bool bUsePool = false;
+	TMemoryGroup group;
+	bool bHasGroup = IStandard->base.pIF->Res()->QueryResourceMemCategory(filename.GetPath(), "Textures", group);
+	if (bHasGroup) Mem_PushCategory("Textures", group);
+	switch (group) { case MEMORYGROUP_FX_UI: bUsePool = true; break; }
+	TRndTexture* pTexture = pool_new<TRndTexture>();
+	pTexture->LoadFromArchive(static_cast<TArchiveReadFile&>(archive));
+	if (bHasGroup) Mem_PopCategory("Textures");
+	return pTexture;
 }
 
 
@@ -136,7 +136,7 @@ bool TRndTexture::LoadFromArchive(TArchiveReadFile& archive) // FUNCTION: SHH 0x
 
 
 
-bool TRndTexture::LoadFromArchivePrivate(TArchiveReadFile& archive, bool bReadingFromFileMemoryBlock) // STUB: SHH 0x11068ad0 // The PC archive formats and allocation branches still differ.
+bool TRndTexture::LoadFromArchivePrivate(TArchiveReadFile& archive, bool bReadingFromFileMemoryBlock) // FUNCTION: SHH 0x11068ad0
 {
 	ASSERT((bReadingFromFileMemoryBlock == FALSE && m_pFileMemoryBlock == NULL) || (bReadingFromFileMemoryBlock == TRUE && m_pFileMemoryBlock != NULL));
 	TSYTImageHeader header;
@@ -177,7 +177,7 @@ bool TRndTexture::LoadFromArchivePrivate(TArchiveReadFile& archive, bool bReadin
 		break;
 	case 1:
 		m_magFilter = D3DTEXF_POINT;
-		break;
+		// Original bug: missing break falls through to default.
 	default:
 		m_magFilter = D3DTEXF_LINEAR;
 	}
@@ -265,14 +265,14 @@ bool TRndTexture::LoadFromArchivePrivate(TArchiveReadFile& archive, bool bReadin
 
 
 
-bool TRndTexture::LoadFromFilename(const char* filename) // STUB: SHH 0x11069230 // The file, image validation and import paths still differ.
+bool TRndTexture::LoadFromFilename(const char* filename) // FUNCTION: SHH 0x11069230
 {
-	bool success = false;
-	enum { NAMEBUFFERSIZE = 256 };
-	char texture_name[NAMEBUFFERSIZE];
-	texture_name[NAMEBUFFERSIZE - 1] = 0;
-	StrNCpy(texture_name, filename, NAMEBUFFERSIZE - 1);
-	ASSERT(StrLen( texture_name ) < ( NAMEBUFFERSIZE - 3 ));
+	bool bSuccess = false;
+	enum { NAMEBUFFERLENGTH = 256 };
+	char texture_name[NAMEBUFFERLENGTH];
+	texture_name[NAMEBUFFERLENGTH - 1] = 0;
+	StrNCpy(texture_name, filename, NAMEBUFFERLENGTH - 1);
+	ASSERT(StrLen( texture_name ) < ( NAMEBUFFERLENGTH - 3 ));
 	StrCat(texture_name, ".syt");
 	TString returnedPath;
 	if (TRndDirectory::GetPathOfFilename(returnedPath, TString(texture_name)))
@@ -280,16 +280,17 @@ bool TRndTexture::LoadFromFilename(const char* filename) // STUB: SHH 0x11069230
 		returnedPath = returnedPath + TString(texture_name);
 
 
-		ASSERT(returnedPath.Length() < NAMEBUFFERSIZE);
+		ASSERT(returnedPath.Length() < NAMEBUFFERLENGTH);
 		StrCpy(texture_name, *returnedPath);
 		const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, texture_name, false);
 
 		ASSERTMSG(StdFile::GetError(fileHandle) == 0, TString("Couldnt open texture file %s", texture_name));
-		TArchiveReadFile archive(fileHandle, false);
-		success = LoadFromArchive(archive);
+		TArchiveReadFile tArchive(fileHandle, false);
+		bSuccess = LoadFromArchive(tArchive);
 		StdFile::Close(fileHandle);
+		return bSuccess;
 	}
-	return success;
+	return false;
 }
 
 
@@ -338,9 +339,39 @@ bool TRndTexture::LoadFromFilename(const char* filename) // STUB: SHH 0x11069230
 
 
 
-TResource<TRndTexture> TRndTexture::CreateFromAsset(const char* assetName) // STUB: SHH 0x110695a0 // The asset import and resource allocation calls are incomplete.
+TResource<TRndTexture> TRndTexture::CreateFromAsset(const char* assetName) // FUNCTION: SHH 0x110695a0
 {
-	return TResource<TRndTexture>();
+	TResource<TRndTexture> pNewTexture;
+	bool bSuccess = true;
+	TString fullTextureNameSYT = TString(assetName) + TString(const_cast<char*>(".syt"));
+	if (TResourceManager::s_bUseResourceManager)
+	{
+		IStandard->base.pIF->Res()->GetResource(pNewTexture, fullTextureNameSYT, RESOURCETYPE_TEXTURE);
+		IStandard->base.pIF->Res()->Lock(pNewTexture);
+	}
+	else
+	{
+		bSuccess = pNewTexture.Allocate(RESOURCETYPE_TEXTURE);
+		if (bSuccess)
+			bSuccess = pNewTexture->LoadFromFilename(assetName);
+	}
+	if (!pNewTexture.IsPtrValid() || !bSuccess)
+	{
+		Warning(WARNING_MiscArt, TString("Missing texture: %s", assetName));
+		TString fullTextureNameSYT = TString("__missingTexture") + TString(const_cast<char*>(".syt"));
+		if (TResourceManager::s_bUseResourceManager)
+		{
+			IStandard->base.pIF->Res()->BeginStreamGroup(-1);
+			IStandard->base.pIF->Res()->GetResource(pNewTexture, fullTextureNameSYT, RESOURCETYPE_TEXTURE);
+			IStandard->base.pIF->Res()->Lock(pNewTexture);
+			IStandard->base.pIF->Res()->EndStreamGroup();
+		}
+		else
+		{
+			bSuccess = pNewTexture->LoadFromFilename("__missingTexture");
+		}
+	}
+	return pNewTexture;
 }
 
 
@@ -436,6 +467,6 @@ void TRndTexture::Resource_MapUnload(void* pData) // FUNCTION: SHH 0x11069b90
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1106a1a0 ??_ETRndTexture@@UAEPAXI@Z
 // FUNCTION: SHH 0x1106a1e0 ?AllocHandles@TRndTexture_PlatformSpecific@@QAEXI@Z
-// STUB: SHH 0x1106a5a0 ?Allocate@?$TResource@UTRndTexture@@@@QAE_NW4RESOURCETYPE@@@Z // The texture resource allocation needs the canonical TResource body.
+// FUNCTION: SHH 0x1106a5a0 ?Allocate@?$TResource@UTRndTexture@@@@QAE_NW4RESOURCETYPE@@@Z
 // FUNCTION: SHH 0x1106a7e0 ??$array_pool_new@PAE@@YAPAPAEI@Z
-// STUB: SHH 0x1106a840 ??$pool_new@UTRndTexture@@@@YAPAUTRndTexture@@XZ // Texture allocation needs the canonical pool_new body.
+// FUNCTION: SHH 0x1106a840 ??$pool_new@UTRndTexture@@@@YAPAUTRndTexture@@XZ

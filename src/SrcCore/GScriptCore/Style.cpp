@@ -79,12 +79,12 @@ void scripting::TStyle::AddMissingAnims(TArray<char const *>& dMissing) // STUB:
 		TString missing(s_missingAnims);
 		missing.GetDelimited(tokenizedMissingAnims, '\n', false);
 
-		bool bNew = true;
-		for (int j = 0; bNew && j < tokenizedMissingAnims.Length(); ++j)
+		bool unique = true;
+		for (int j = 0; unique && j < tokenizedMissingAnims.Length(); ++j)
 			if (StrCmp(*tokenizedMissingAnims.At(j), dMissing.At(i)) == 0)
-				bNew = false;
+				unique = false;
 
-		if (bNew)
+		if (unique)
 		{
 			StrCat(s_missingAnims, TString("\n%s", dMissing.At(i)).GetBufPtr());
 			++s_numMissingAnims;
@@ -99,14 +99,14 @@ void scripting::TStyle::ClearMissingAnims() // FUNCTION: SHH 0x111ad9b0
 }
 
 
-void scripting::TStyle::ReportMissingAnims() // STUB: SHH 0x111ad9d0 // Retail passes the TErrorString buffer without a this temp and reserves one dword more.
+void scripting::TStyle::ReportMissingAnims() // FUNCTION: SHH 0x111ad9d0
 {
 	if (s_numMissingAnims == 0)
 		return;
 
 	TString message("You are missing %d required animations:", s_numMissingAnims);
 	message.Append(TString(s_missingAnims));
-	IStandard->base.pAbort(TErrorString(message).GetBuffer());
+	Abort(message);
 }
 
 scripting::TStyle::~TStyle() // FUNCTION: SHH 0x111adac0
@@ -473,21 +473,21 @@ void scripting::TStyle::InitializeStyle4AnimAndCenterAdditive() // FUNCTION: SHH
 
 void scripting::TStyle::InitializeStyle5Anim() // STUB: SHH 0x111af0b0
 {
-	// statement
-	// statement
+	ASSERT(m_animRef.Length() == 2);
+	m_children.Reserve(2);
 
 
-	// statement
-	// statement
-	// statement
-	// statement
+	m_children.Add(TStyle());
+	m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[0]);
+	m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_NONE);
+	m_children.At(m_children.Length() - 1).InitializeStyle();
 
-	// statement
-	// statement
-	// statement
-	// statement
+	m_children.Add(TStyle());
+	m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[1]);
+	m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_1ADDITIVE);
+	m_children.At(m_children.Length() - 1).InitializeStyle();
 
-	// statement
+	ASSERT(m_children.Length() == 2);
 }
 
 

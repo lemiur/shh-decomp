@@ -37,7 +37,7 @@ THavokIKCCD::~THavokIKCCD() // FUNCTION: SHH 0x10f8d280
 
 
 
-void THavokIKCCD::SolveCcdIK() // STUB: SHH 0x10f8d2c0
+void THavokIKCCD::SolveCcdIK() // FUNCTION: SHH 0x10f8d2c0
 {
 	THavokSkeletonInst* pInst = static_cast<THavokSkeletonInst*>(m_SkelInst);
 	ASSERT(pInst != NULL);
@@ -73,7 +73,7 @@ void THavokIKCCD::Update(float Elapsed) // FUNCTION: SHH 0x10f8d460
 // FUNCTION: SHH 0x10f8d510 // Compiler-generated animation callback deleting destructor.
 
 // FUNCTION: SHH 0x10f8d5b0 ??1hkaCcdIkSolver@@UAE@XZ
-// STUB: SHH 0x10f8d5e0 ??0?$hkLocalArray@UIkConstraint@hkaCcdIkSolver@@@@QAE@H@Z // -4 bytes (getInstance temp)
+// FUNCTION: SHH 0x10f8d5e0 ??0?$hkLocalArray@UIkConstraint@hkaCcdIkSolver@@@@QAE@H@Z // -4 bytes (getInstance temp)
 // FUNCTION: SHH 0x10f8d6b0 ?allocateStack@hkThreadMemory@@QAEPAXH@Z
 // FUNCTION: SHH 0x10f8d720 ??1?$hkLocalArray@UIkConstraint@hkaCcdIkSolver@@@@QAE@XZ
 // FUNCTION: SHH 0x10f8d790 ??1?$hkArray@UIkConstraint@hkaCcdIkSolver@@@@QAE@XZ

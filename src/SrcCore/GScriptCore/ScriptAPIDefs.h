@@ -124,6 +124,13 @@ struct TDualFloatMessage : public TScriptMessage
 };
 
 struct TAttackCollision;
+struct TVariableDefinition;
+
+struct TScriptData_VarChange
+{
+	const TVariableDefinition* pOldVar;
+	const TVariableDefinition* pNewVar;
+};
 
 struct TScriptData_Damage
 {

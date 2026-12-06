@@ -21,7 +21,7 @@
 #include "../../Slayer/Engine/eGraphics/particles/FXEventMapper.h"
 #include "../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #undef FindResource
-
+#include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Texture.h"
 
 
 void IInvestigationPuzzle_WireSwap::PuzzleStateMachineMessage(TPuzzleStateMachineMessage* pMessage) // FUNCTION: SHH 0x10e8c020
@@ -80,83 +80,83 @@ void IInvestigationPuzzle_WireSwap::PuzzleStateMachineMessage(TPuzzleStateMachin
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInvestigationPuzzle_WireSwap::InitInLevel() // FUNCTION: SHH 0x10e8c380
+{
+	IInvestigationPuzzleController::InitInLevel();
+
+	TFocusPointGridLocationMessage message;
+
+	for (int i = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRefs().Length() - 1; i >= 0; --i)
+	{
+		message.m_location = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRefs()[i].GetLocation();
+		if (message.m_location.GetYCoord() == 0)
+		{
+			GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRefs()[i].GetFocusPoint()->Activate();
+		}
+		else
+		{
+			GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRefs()[i].GetFocusPoint()->Deactivate();
+		}
+		GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRefs()[i].GetFocusPoint()->GetState()->PuzzleControllerMessage(&message);
+	}
+
+	for (int i = GetPuzzleControllerData()->m_wires.Length() - 1; i >= 0; --i)
+	{
+		TXMLWirePuzzleWireData& wire = GetPuzzleControllerData()->m_wires[i];
+		if (wire.m_to.IsValidLocation())
+		{
+			int excludeVariation = GetPuzzleControllerData()->GetWireVariation(i);
+			wire.m_pMesh = GetPuzzleControllerData()->GetMesh(MAbs(wire.m_from.GetXCoord() - wire.m_to.GetXCoord()), excludeVariation, wire.m_bHidden);
+		}
+		else
+		{
+			wire.m_pMesh = GetPuzzleControllerData()->GetMesh(-1, -1, wire.m_bHidden);
+		}
+		TMatrix4 worldMat;
+		GetPuzzleControllerData()->GetMeshLocation(worldMat, wire.m_from, wire.m_to);
+		wire.m_pMesh->Update_Base(worldMat, 1.0f, 1.0f, TVector::ZERO);
+	}
+
+	if (m_pWiringBox)
+	{
+		TMatrix4 worldMat = m_pWiringBox->Mtx_GetWorld();
+
+		for (int i = GetPuzzleControllerData()->m_Connectors.Length() - 1; i >= 0; --i)
+		{
+			if (GetPuzzleControllerData()->m_Connectors[i].m_pMesh)
+			{
+				GetPuzzleControllerData()->m_Connectors[i].m_pMesh->Update_Base(worldMat, 1.0f, 1.0f, TVector::ZERO);
+				GetPuzzleControllerData()->m_Connectors[i].m_pMesh->AddToDefaultWorldRenderList(0);
+				GetPuzzleControllerData()->m_Connectors[i].m_pMesh->m_pModel->SetVisible(true);
+			}
+		}
+
+		for (int i = GetPuzzleControllerData()->m_Lights.Length() - 1; i >= 0; --i)
+		{
+			if (GetPuzzleControllerData()->m_Lights[i].m_pOnMesh)
+			{
+				GetPuzzleControllerData()->m_Lights[i].m_pOnMesh->Update_Base(worldMat, 1.0f, 1.0f, TVector::ZERO);
+				GetPuzzleControllerData()->m_Lights[i].m_pOnMesh->m_pModel->SetVisible(true);
+			}
+			if (GetPuzzleControllerData()->m_Lights[i].m_pOffMesh)
+			{
+				GetPuzzleControllerData()->m_Lights[i].m_pOffMesh->Update_Base(worldMat, 1.0f, 1.0f, TVector::ZERO);
+				GetPuzzleControllerData()->m_Lights[i].m_pOffMesh->AddToDefaultWorldRenderList(0);
+				GetPuzzleControllerData()->m_Lights[i].m_pOffMesh->m_pModel->SetVisible(true);
+			}
+		}
+
+		if (GetPuzzleControllerData()->m_Switch.m_pOffMesh && GetPuzzleControllerData()->m_Switch.m_pOnMesh)
+		{
+			GetPuzzleControllerData()->m_Switch.m_pOffMesh->Update_Base(worldMat, 1.0f, 1.0f, TVector::ZERO);
+			GetPuzzleControllerData()->m_Switch.m_pOnMesh->Update_Base(worldMat, 1.0f, 1.0f, TVector::ZERO);
+			GetPuzzleControllerData()->HighlightSwitch(0.0f, false);
+			GetPuzzleControllerData()->m_pSwithFPRef->GetFocusPoint()->Activate();
+			message.m_location = GetPuzzleControllerData()->m_pSwithFPRef->GetLocation();
+			GetPuzzleControllerData()->m_pSwithFPRef->GetFocusPoint()->GetState()->PuzzleControllerMessage(&message);
+		}
+	}
+}
 
 
 
@@ -238,85 +238,85 @@ void IInvestigationPuzzle_WireSwap::GrabSnapshot() // FUNCTION: SHH 0x10e8d550
 		m_Snapshot.Add(pWire->m_to);
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IInvestigationPuzzle_WireSwap::Swap(const TXML2DGridLocation& from, const TXML2DGridLocation& to) // STUB: SHH 0x10e8d5d0
+{
+	TXMLWirePuzzleWireData* pToWire = GetPuzzleControllerData()->GetWireByToLocation(to);
+	TXMLWirePuzzleWireData* pFromWire = GetPuzzleControllerData()->GetWire(from);
+
+	if (pFromWire->m_to == to)
+	{
+		return false;
+	}
+
+	if (to == m_startingLocationTo)
+	{
+		LastSwapFrom.SetInvalidLocation();
+	}
+
+	if (LastSwapFrom.IsValidLocation() && (!(LastSwapFrom == from) || !(LastSwapTo == to)))
+	{
+		TXML2DGridLocation undofrom = LastSwapFrom;
+		TXML2DGridLocation undoto = m_startingLocationTo;
+		LastSwapFrom.SetInvalidLocation();
+		LastSwapTo.SetInvalidLocation();
+		Swap(undofrom, undoto);
+	}
+
+	LastSwapFrom = pFromWire->m_from;
+	LastSwapTo = pFromWire->m_to;
+
+	if (pFromWire->m_to.IsValidLocation())
+	{
+		pFromWire->m_pMesh->m_pModel->SetVisible(false);
+		GetPuzzleControllerData()->ReleaseMesh(pFromWire->m_pMesh, MAbs(pFromWire->m_to.GetXCoord() - pFromWire->m_from.GetXCoord()));
+	}
+	else
+	{
+		pFromWire->m_pMesh->m_pModel->SetVisible(false);
+		GetPuzzleControllerData()->ReleaseMesh(pFromWire->m_pMesh, -1);
+	}
+
+	if (pToWire && !(pToWire->m_from == from))
+	{
+		pToWire->m_pMesh->m_pModel->SetVisible(false);
+		GetPuzzleControllerData()->ReleaseMesh(pToWire->m_pMesh, MAbs(pToWire->m_to.GetXCoord() - pToWire->m_from.GetXCoord()));
+		pToWire->m_to = pFromWire->m_to;
+		if (pToWire->m_to.IsValidLocation())
+		{
+			pToWire->m_pMesh = GetPuzzleControllerData()->GetMesh(MAbs(pToWire->m_from.GetXCoord() - pToWire->m_to.GetXCoord()), -1, pToWire->m_bHidden);
+		}
+		else
+		{
+			pToWire->m_pMesh = GetPuzzleControllerData()->GetMesh(-1, -1, pToWire->m_bHidden);
+		}
+		TMatrix4 meshLocation;
+		GetPuzzleControllerData()->GetMeshLocation(meshLocation, pToWire->m_from, pToWire->m_to);
+		pToWire->m_pMesh->Update_Base(meshLocation, 1.0f, 1.0f, TVector::ZERO);
+		pToWire->m_pMesh->m_pModel->SetVisible(true);
+	}
+
+	pFromWire->m_to = to;
+	if (pFromWire->m_to.IsValidLocation())
+	{
+		pFromWire->m_pMesh = GetPuzzleControllerData()->GetMesh(MAbs(pFromWire->m_from.GetXCoord() - pFromWire->m_to.GetXCoord()), -1, pFromWire->m_bHidden);
+	}
+	else
+	{
+		pFromWire->m_pMesh = GetPuzzleControllerData()->GetMesh(-1, -1, pFromWire->m_bHidden);
+	}
+	TMatrix4 meshLocation;
+	GetPuzzleControllerData()->GetMeshLocation(meshLocation, pFromWire->m_from, pFromWire->m_to);
+	pFromWire->m_pMesh->Update_Base(meshLocation, 1.0f, 1.0f, TVector::ZERO);
+	pFromWire->m_pMesh->m_pModel->SetVisible(true);
+
+	if (GetPuzzleControllerData()->m_SndWireSwap.IsValid())
+	{
+		GetPuzzleControllerData()->m_SndWireSwap.Set3DPosition(m_pWiringBox->Mtx_GetWorld());
+		GetPuzzleControllerData()->m_SndWireSwap.Play();
+	}
+
+	return true;
+}
 
 
 
@@ -665,45 +665,45 @@ void IInvestigationPuzzle_WireSwap::ResetCurrentToUpperConnector() // FUNCTION: 
 
 
 
-void IInvestigationPuzzle_WireSwap::Tick(const TGTickParams& params) // STUB: SHH 0x10e8f250 // Both investigation checks need the iinstanceptr.hpp:465/:479 operator==(IInstancePtr<T>, T*) templates; the wire hint TU-emits TRndVisualHint, whose Duplicate is protected in retail
+void IInvestigationPuzzle_WireSwap::Tick(const TGTickParams& params) // STUB: SHH 0x10e8f250
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	DisplayActions();
+	if (m_eMoveState == MOVE_STATE_DISPLAY_INVITE)
+		ResetCurrentToUpperConnector();
+	if (m_pInvestigation == IInvestigation::GetActiveInvestigation())
+		ProcessMove(params.elapsed);
+	for (int i = GetPuzzleControllerData()->m_wires.Length() - 1; i >= 0; --i)
+	{
+		if (GetPuzzleControllerData()->m_wires[i].m_texture.IsPtrValid() && GetPuzzleControllerData()->m_wires[i].m_pMesh->m_pModel.IsResourceValid())
+		{
+			GetPuzzleControllerData()->m_wires[i].m_pMesh->m_pModel->VisualHint_Texture(GetPuzzleControllerData()->m_wires[i].m_texture, TResource<TRndMaterial>::Null, 0, false);
+		}
+	}
+	IInvestigationPuzzleController::Tick(params);
+	if (m_pInvestigation.GetPtr() && IInvestigation::GetActiveInvestigation() == m_pInvestigation)
+	{
+		IInvestigationFocusPoint* pFP = m_pInvestigation->GetActiveFocusPoint();
+		if (pFP)
+		{
+			if (m_eMoveState != MOVE_STATE_SWITCH_ON)
+			{
+				TXMLFocusPointref* pRef = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(pFP);
+				if (pRef)
+				{
+					GetPuzzleControllerData()->HighlightActiveConnector(params.elapsed, pRef->GetLocation());
+				}
+			}
+			else
+			{
+				GetPuzzleControllerData()->HighlightSwitch(params.elapsed, true);
+				GetPuzzleControllerData()->HighlightLights();
+				if (GetPuzzleControllerData()->m_nSwitchState == TXMLWireSwapPuzzleControllerData::SWITCH_OFF)
+					m_eMoveState = MOVE_STATE_DISPLAY_INVITE;
+			}
+		}
+	}
+	if (!IInvestigation::GetActiveInvestigation())
+		IInvestigationPuzzleController::End();
 
 }
 

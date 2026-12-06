@@ -88,4 +88,13 @@ inline TProjectileInfo::TProjectileInfo(float _pan, float _tilt) // FUNCTION: SH
 	bAngledShot = true;
 }
 
+inline TProjectileInfo::TProjectileInfo(TVector& _vDirection, bool bLocal) // FUNCTION: SHH 0x10459430
+	: offset(0.0f, 0.0f, 0.0f), pan(0.0f), tilt(0.0f), bAngledShot(false), vDirection(0.0f, 0.0f, 1.0f), m_pAttach(0), bUseDirection(false), m_bWorldDirection(false), m_specialFlags(0)
+{
+	boneName = TIDString();
+	m_bWorldDirection = !bLocal;
+	vDirection = _vDirection;
+	bUseDirection = true;
+}
+
 #endif

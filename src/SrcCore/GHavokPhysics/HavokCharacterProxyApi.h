@@ -10,7 +10,28 @@
 template <class T> class hkArray;
 struct hkpCdPoint;
 struct hkpRootCdPoint;
-struct hkpSimplexSolverInput;
+struct hkpSurfaceConstraintInfo
+{
+	hkVector4 m_plane;
+	hkVector4 m_velocity;
+	float m_staticFriction;
+	float m_extraUpStaticFriction;
+	float m_extraDownStaticFriction;
+	float m_dynamicFriction;
+	int m_priority;
+};
+
+struct hkpSimplexSolverInput
+{
+	hkVector4 m_position;
+	hkVector4 m_velocity;
+	hkVector4 m_maxSurfaceVelocity;
+	hkVector4 m_upVector;
+	float m_deltaTime;
+	float m_minDeltaTime;
+	hkpSurfaceConstraintInfo* m_constraints;
+	int m_numConstraints;
+};
 class hkContactPoint;
 struct hkpCharacterObjectInteractionEvent;
 struct hkpCharacterObjectInteractionResult;
@@ -25,6 +46,7 @@ public:
 	unsigned long m_userData; /* +0x008 */
 	hkEnum<hkpShapeType, unsigned int> m_type; /* +0x00c */
 	hkpShapeType getType() const { return static_cast<hkpShapeType>(m_type); }
+	void setUserData(unsigned long data) { m_userData = data; }
 	void getAabb(const class hkTransform& localToWorld, float tolerance, class hkAabb& out) const { getAabbImpl(localToWorld, tolerance, out); }
 	virtual float getMaximumProjection(const hkVector4&) const;
 	virtual void castRayWithCollector(const struct hkpShapeRayCastInput&, const class hkpCdBody&, class hkpRayHitCollector&) const;
@@ -286,29 +308,6 @@ struct hkpCharacterObjectInteractionResult
 {
 	hkVector4 m_objectImpulse;
 	hkVector4 m_impulsePosition;
-};
-
-struct hkpSurfaceConstraintInfo
-{
-	hkVector4 m_plane;
-	hkVector4 m_velocity;
-	float m_staticFriction;
-	float m_extraUpStaticFriction;
-	float m_extraDownStaticFriction;
-	float m_dynamicFriction;
-	int m_priority;
-};
-
-struct hkpSimplexSolverInput
-{
-	hkVector4 m_position;
-	hkVector4 m_velocity;
-	hkVector4 m_maxSurfaceVelocity;
-	hkVector4 m_upVector;
-	float m_deltaTime;
-	float m_minDeltaTime;
-	hkpSurfaceConstraintInfo* m_constraints;
-	int m_numConstraints;
 };
 
 #endif

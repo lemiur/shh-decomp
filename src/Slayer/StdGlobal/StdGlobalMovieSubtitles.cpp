@@ -31,55 +31,54 @@ void TMovieSubtitleManager::PreCache() // FUNCTION: SHH 0x10f09270
 }
 
 
-TMovieSubtitleManager* TMovieSubtitleManager::Create() // STUB: SHH 0x10f092d0 // The resource acquisition, CSV parsing, and cleanup scopes still differ.
+TMovieSubtitleManager* TMovieSubtitleManager::Create() // STUB: SHH 0x10f092d0 // 99.6% (1544/1544): Res() temp sits at [ebp-0xdc] before TIDString instead of [ebp-0xec] after it.
 {
-	TTextReaderParams textParams(",", "\"", " 	", "#");
+	TTextReaderParams textParams(",", "'\"", " 	", "#");
 	textParams.strSeparators = ",";
 	textParams.bReturnSeparators = false;
 	textParams.bReturnDelimiters = false;
 	textParams.bReturnBlankEntries = true;
 
-	TResource<TTextReader> pReader(IStandard->base.pIF->Res()->GetResource(
-		TIDString(TFileName(TString("%s\\%s", "GameInfo", "cinematic_dialog.csv"), LOWERCASE).GetFile(KEEP_EXT)),
-		RESOURCETYPE_CSVFILE));
+	TResource<TTextReader> pReader;
+	IStandard->base.pIF->Res()->GetResource(pReader, TString("%s\\%s", "GameInfo", "cinematic_dialog.csv"), RESOURCETYPE_CSVFILE);
 	IStandard->base.pIF->Res()->Lock(pReader.m_pResBase, &textParams);
+
 	if (!pReader.IsPtrValid())
 		return 0;
 
-	TMovieSubtitleManager* pManager = new TMovieSubtitleManager;
-	for (unsigned int i = 1; i < pReader->nLines; ++i)
+	TMovieSubtitleManager* pDst = new TMovieSubtitleManager;
+
+	for (int i = 1; i < pReader->nLines; ++i)
 	{
 		if (!pReader->dLine[i].indexStringCount)
 			continue;
 
-		ASSERTMSG(pReader->dLine[i].indexStringCount >= 5, TErrorString(
-			"Line %d in your cinematic_dialog.csv file contains fewer than 5 entries!", i));
-		const char* pMovieName = pReader->GetLineString(i, 0);
+		ASSERTMSG(pReader->dLine[i].indexStringCount >= 5, TErrorString("Line %d in your cinematic_dialog.csv file contains fewer than 5 entries!", i));
+
+		const char* pCinematic = pReader->GetLineString(i, 0);
+
 		TMovieData* pData;
-		if (!pManager->m_hMovie.Find(pData, pMovieName))
+		if (!pDst->m_hMovie.Find(pData, pCinematic))
 		{
 			pData = new TMovieData;
-			pManager->m_hMovie.Insert(pMovieName, pData);
+			pDst->m_hMovie.Insert(pCinematic, pData);
 		}
 
 		TLineEntry entry;
 		entry.m_startTime = TOpCharArray::ToFloat(pReader->GetLineString(i, 1));
 		entry.m_duration = TOpCharArray::ToFloat(pReader->GetLineString(i, 2));
-		entry.m_bHasSpeaker = StrLen(pReader->GetLineString(i, 3)) >= 2;
-		entry.m_speaker = static_cast<unsigned short>(-1);
-		if (entry.m_bHasSpeaker)
+		if (StrLen(pReader->GetLineString(i, 3)) < 2)
 		{
-			const char* pSpeaker = pReader->GetLineString(i, 3);
-			for (int j = 0; j < pManager->m_stringTable.StringCount(); ++j)
+			entry.m_bHasSpeaker = false;
+		}
+		else
+		{
+			if (!pDst->m_stringTable.Find(pReader->GetLineString(i, 3), entry.m_speaker))
 			{
-				if (StrCmp(pManager->m_stringTable[static_cast<unsigned short>(j)], pSpeaker) == 0)
-				{
-					entry.m_speaker = static_cast<unsigned short>(j);
-					break;
-				}
+				const char* pSpeaker = pReader->GetLineString(i, 3);
+				entry.m_speaker = pDst->m_stringTable.Insert(pSpeaker, false);
+				entry.m_bHasSpeaker = true;
 			}
-			if (entry.m_speaker == static_cast<unsigned short>(-1))
-				entry.m_speaker = pManager->m_stringTable.Insert(pReader->GetLineString(i, 3), false);
 		}
 		entry.m_stringID = TIDString(pReader->GetLineString(i, 4));
 
@@ -98,9 +97,8 @@ TMovieSubtitleManager* TMovieSubtitleManager::Create() // STUB: SHH 0x10f092d0 /
 	}
 
 	IStandard->base.pIF->Res()->Unlock(pReader.m_pResBase, false, false);
-	return pManager;
 
-
+	return pDst;
 }
 
 

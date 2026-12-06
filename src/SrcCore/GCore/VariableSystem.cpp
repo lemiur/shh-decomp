@@ -5,7 +5,7 @@
 #include <limits.h>
 #include "StdFileName.h"
 
-#include "XMLDataLoader.h"
+#include "XMLDataLoader.hpp"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
@@ -441,16 +441,16 @@ bool TVariableSystem::SaveVariableDefinitions(const char* pFilename) // STUB: SH
 	else
 		fileName.SetFile(TString("%s/%s", "GameInfo", "Variables_Current.xml"));
 
-	const TArray<TVariableDefinition>& dDefinitions = GetInstance()->GetDefinitionList();
-	for (int i = 0, count = dDefinitions.Length(); i < count; ++i)
-		variableList.m_dVariables.Add(dDefinitions.At(i));
+	const TArray<TVariableDefinition>& dVariables = GetInstance()->GetDefinitionList();
+	for (int i = 0, Count = dVariables.Length(); i < Count; ++i)
+		variableList.m_dVariables.Add(dVariables.At(i));
 
 
 
 
-	bool bSaved = TXMLDataLoader::XML_Serialize("VariableDefinitions", variableList, fileName, 0);
+	bool bSuccess = TXMLDataLoader::XML_Serialize("VariableDefinitions", variableList, fileName, 0);
 
-	return bSaved;
+	return bSuccess;
 }
 
 
@@ -493,7 +493,34 @@ void TVariableSystem::RegisterVariableScript(const TIDString& idString, const TI
 
 
 
-// void IToA<unsigned __int64>(unsigned __int64 number, char* pOutputBuffer) // STUB: SHH 0x1025cd00 // The retail body remains to reconstruct.
+template <class T>
+void IToA(T number, char* pOutputBuffer) // FUNCTION: SHH 0x1025cd00
+{
+	char* p;
+	T n = number;
+	char* pEnd = pOutputBuffer;
+	*pEnd = '0';
+	while (n)
+	{
+		T s = n / 10;
+		T q = s * 10;
+		T r = n - q;
+		n = s;
+		*pEnd = static_cast<char>(r + '0');
+		pEnd++;
+	}
+	*pEnd = '\0';
+	p = pOutputBuffer;
+	pEnd--;
+	while (p < pEnd)
+	{
+		char tmp = *p;
+		*p = *pEnd;
+		*pEnd = tmp;
+		p++;
+		pEnd--;
+	}
+}
 
 
 
@@ -537,7 +564,43 @@ void TVariableSystem::RegisterVariableScript(const TIDString& idString, const TI
 
 
 
-// void AToI<unsigned __int64>(const char* pInputBuffer, unsigned __int64& result) // STUB: SHH 0x1025ce20 // The retail body remains to reconstruct.
+template <class T>
+void AToI(const char* pInputBuffer, T& result) // FUNCTION: SHH 0x1025ce20
+{
+	const char* p = pInputBuffer;
+	while (*p)
+	{
+		if (*p >= '0' && *p <= '9')
+			break;
+		p++;
+	}
+	T sign = 1;
+	if (*p == '-')
+	{
+		sign = static_cast<T>(-1);
+		p++;
+	}
+	else if (*p == '+')
+	{
+		sign = 1;
+		p++;
+	}
+	result = 0;
+	while (*p)
+	{
+		if (*p >= '0' && *p <= '9')
+		{
+			result = result * 10 + *p - '0';
+		}
+		else if (*p != ' ')
+		{
+			result *= sign;
+			return;
+		}
+		p++;
+	}
+	result *= sign;
+}
 
 
 
@@ -593,8 +656,43 @@ void TVariableSystem::RegisterVariableScript(const TIDString& idString, const TI
 
 
 
-// void TVariableSystem::SaveVariablesForRelaunch(TString& SaveData) // STUB: SHH 0x10258c40 // The retail body remains to reconstruct.
+void TVariableSystem::SaveVariablesForRelaunch(TString& SaveData) // STUB: SHH 0x10258c40
+{
+	char szId[256];
+	const TArray<TVariableDefinition>& dVariables = GetInstance()->GetDefinitionList();
+	for (int i = 0, Count = dVariables.Length(); i < Count; ++i)
+	{
+		const TVariableDefinition& varDef = dVariables.At(i);
+		if (varDef.m_bGlobal)
+		{
+			IToA(varDef.m_name.ToUlong(), szId);
 
+			switch (varDef.m_eType)
+			{
+			case VARTYPE_Bool:
+				SaveData.Append(TString("%s%c%d,", szId, ':', varDef.m_bValue));
+				Log(TString("TVariableSystem: Saving %s value %s.", *varDef.m_name.ToString(), varDef.m_bValue ? "TRUE" : "FALSE"));
+				break;
+			case VARTYPE_Int:
+				SaveData.Append(TString("%s%c%d,", szId, ':', varDef.m_nValue));
+				Log(TString("TVariableSystem: Saving %s value %d.", *varDef.m_name.ToString(), varDef.m_nValue));
+				break;
+			case VARTYPE_Float:
+				SaveData.Append(TString("%s%c%f,", szId, ':', varDef.m_fValue));
+				Log(TString("TVariableSystem: Saving %s value %.3f.", *varDef.m_name.ToString(), varDef.m_fValue));
+				break;
+			case VARTYPE_String:
+				SaveData.Append(TString("%s%c%s,", szId, ':', *varDef.m_sValue));
+				Log(TString("TVariableSystem: Saving %s value \"%s\".", *varDef.m_name.ToString(), *varDef.m_sValue));
+				break;
+			case VARTYPE_InstanceID:
+				SaveData.Append(TString("%s%c%d,", szId, ':', varDef.m_nInstanceIDValue));
+				Log(TString("TVariableSystem: Saving %s value %d.", *varDef.m_name.ToString(), varDef.m_nInstanceIDValue));
+				break;
+			}
+		}
+	}
+}
 
 
 
@@ -668,7 +766,91 @@ void TVariableSystem::RegisterVariableScript(const TIDString& idString, const TI
 
 
 
-// void TVariableSystem::LoadVariablesFromRelaunch(const TString& SaveData) // STUB: SHH 0x102594d0 // The retail body remains to reconstruct.
+
+void TVariableSystem::LoadVariablesFromRelaunch(const TString& SaveData) // STUB: SHH 0x102594d0
+{
+	if (SaveData.IsEmpty())
+		return;
+
+	char szBuffer[256];
+	const char* szCur = *SaveData;
+	TVariableDefinition def;
+
+	while (szCur)
+	{
+		const char* pStart = szCur;
+		pStart = strpbrk(szCur, "0123456789");
+		if (!pStart)
+			break;
+
+		const char* pColon = StrChr(szCur, ':');
+		if (!pColon)
+		{
+			Warning(WARNING_Programming, TString("VariableSystem: Variable %s was not saved properly and is missing a '%c'.", pStart, ':'));
+			break;
+		}
+
+		int len = pColon - pStart;
+		StrNCpy(szBuffer, pStart, len);
+		szBuffer[len] = '\0';
+
+		unsigned __int64 varID = 0;
+		AToI(szBuffer, varID);
+
+		const char* pVal = pColon + 1;
+		if (!pVal)
+		{
+			Warning(WARNING_Programming, TString("VariableSystem: Variable %s was not saved properly and is missing a value.", pStart));
+			break;
+		}
+
+		const char* pComma = StrChr(szCur, ',');
+		if (!pComma)
+		{
+			StrCpy(szBuffer, pVal);
+			szCur = 0;
+		}
+		else
+		{
+			len = pComma - pVal;
+			StrNCpy(szBuffer, pVal, len);
+			szBuffer[len] = '\0';
+			szCur = pComma + 1;
+		}
+
+		if (GetInstance()->GetVariableDefinition(varID, def))
+		{
+			switch (def.m_eType)
+			{
+			case VARTYPE_Bool:
+				def.m_bValue = AToI(szBuffer) != 0;
+				Log(TString("TVariableSystem: Loading %s value %s.", *def.m_name.ToString(), def.m_bValue ? "TRUE" : "FALSE"));
+				break;
+			case VARTYPE_Int:
+				def.m_nValue = AToI(szBuffer);
+				Log(TString("TVariableSystem: Loading %s value %d.", *def.m_name.ToString(), def.m_nValue));
+				break;
+			case VARTYPE_Float:
+				def.m_fValue = AToF(szBuffer);
+				Log(TString("TVariableSystem: Loading %s value %.3f.", *def.m_name.ToString(), def.m_fValue));
+				break;
+			case VARTYPE_String:
+				def.m_sValue = szBuffer;
+				Log(TString("TVariableSystem: Loading %s value \"%s\".", *def.m_name.ToString(), *def.m_sValue));
+				break;
+			case VARTYPE_InstanceID:
+				def.m_nInstanceIDValue = AToI(szBuffer);
+				Log(TString("TVariableSystem: Loading %s value %d.", *def.m_name.ToString(), def.m_nInstanceIDValue));
+				break;
+			}
+			GetInstance()->UpdateGlobalVariable(def);
+		}
+		else
+		{
+			Warning(WARNING_Programming, TString("VariableSystem: Variable %s was not found during LoadVariablesFromRelaunch.", pStart));
+		}
+	}
+}
 
 
 
@@ -958,7 +1140,6 @@ template void (__cdecl* const& TArray<void (__cdecl*)(const TIDString&, int, con
 // FUNCTION: SHH 0x102608e0 ??$Serialize@UTXMLVariableList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLVariableList@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TXMLVariableList>(TXMLPropertyFormatter&, const char*, TXMLVariableList&, TArchive&);
 // FUNCTION: SHH 0x1025dcb0 ??$Res_DeserializeBinary@UTXMLVariableList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-#include "XMLDataLoader.hpp"
 template void* TXMLDataLoader::Res_DeserializeBinary<TXMLVariableList>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x1025e1e0 ??$Res_DeserializeText@UTXMLVariableList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeText<TXMLVariableList>(TArchive&, int, TFileName const&, void*);

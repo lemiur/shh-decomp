@@ -105,7 +105,7 @@ public:
 	void ActivateVisualFX(const eFXPassType);
 	void Activate();
 	void ClearProjMatrix();
-	void SetProjMatrix(const TMatrix4x4& projMatrix);
+	void SetProjMatrix(const TMatrix4x4& projMatrix) { m_projMatrix = projMatrix; m_usageFlags |= 0x10; }
 	virtual void SyncFromRenderer();
 	virtual void SyncToRenderer(TRndCameraBase* pOriginalBase);
 	TRndCamera* CloneAndSynchronize();
@@ -142,7 +142,7 @@ public:
 	float GetDepthBias() const { return m_depthBias; }
 	float GetSlopeBias() const;
 	void GetViewportDepthScaleAndOffset(float&, float&);
-	const TColor& GetClearColor();
+	const TColor& GetClearColor() { return m_clearColour; }
 	bool ProjectAndClip(float&, TRectangle&, const TArray<TVector>&, TRectangle&, const bool);
 	bool ProjectWorld2Screen(TVector2& screenPoint, const TVector& worldPoint, const bool ignoreFrustrum);
 	void ProjectScreen2World(TVector& worldPoint, const TVector2& screenPoint, const bool clipNearDepth, const float depth);
@@ -209,6 +209,13 @@ inline void TRndCamera::AddVisualFX(TRndVFX* pFX, const eFXPassType fxPass)
 		return;
 
 	m_vfx[fxPass].AddVisualFX(pFX);
+}
+
+inline const TMatrix4x4& TRndCamera::GetViewProjMatrix()
+{
+	if (m_bIsDirty)
+		Update();
+	return m_viewProjMatrix;
 }
 
 #endif

@@ -64,46 +64,44 @@ TRndMeshDynamic::TRndMeshDynamic() // STUB: SHH 0x11049810 // The dynamic render
 	m_type = RND_RENDERABLE_MESH;
 }
 
-
-// STUB: SHH 0x11049880 // The model lookup, bounds, diagnostics and geometry reference allocation are unrecovered.
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../../StdGlobal/EGInterface.h"
+TRndMeshRef::TRndMeshRef(const char* modelName, const char* meshName) // STUB: SHH 0x11049880
+{
+	m_lodBitField = 0xffffffff;
+	m_lodScale = 1.0f;
+	m_pTemplate = 0;
+	m_pGeometries = 0;
+	SetRenderableType(RND_RENDERABLE_MESH_REF);
+	if (TResourceManager::s_bUseResourceManager)
+	{
+		TResource<TRndModel> pTemplate;
+		pTemplate.m_pResBase = IStandard->base.pIF->Res()->GetResource(TFileName(modelName), RESOURCETYPE_MODEL);
+		IStandard->base.pIF->Res()->Lock(pTemplate.m_pResBase, 0);
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(pTemplate.IsPtrValid(), TString("Model '%s' does not exist!", modelName));
+		if (pTemplate.IsPtrValid())
+		{
+			unsigned short numMeshes = pTemplate->m_numMeshes;
+			TRndMeshStatic* pMesh = pTemplate->m_pMeshes;
+			TIDString name(meshName);
+			for (unsigned short i = 0; i < numMeshes; i++)
+			{
+				if (pMesh->GetNameID() == name)
+				{
+					TBoundBox boundBox;
+					TBoundSphere boundSphere;
+					pMesh->GetBoundBox(boundBox);
+					pMesh->GetBoundSphere(boundSphere);
+					InitBoundSphereAndBoundBox(boundSphere, boundBox);
+					SetTemplateBoundSphere(boundSphere);
+					CreateFromTemplate(pMesh);
+					break;
+				}
+				pMesh++;
+			}
 
 
 
@@ -114,10 +112,12 @@ TRndMeshDynamic::TRndMeshDynamic() // STUB: SHH 0x11049810 // The dynamic render
 
 
 
-
-
-
-
+			ASSERTMSG(m_pTemplate, TString("Mesh '%s' does not exist!", meshName));
+		}
+	}
+	SetAsStatic();
+	ClearSkinningFlags();
+}
 
 
 
@@ -391,281 +391,281 @@ void TRndMeshStatic::SetupFlagsAndPatchClothMeshes() // FUNCTION: SHH 0x1104b0a0
 
 
 
-// STUB: SHH 0x1104b1b0 // Archive material resolution, geometry allocation and the cloth path are unrecovered.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRndMeshStatic::LoadFromArchive(TArchive& archive, TResource<TRndMaterial>* ppParentModelMaterials, bool ignoreMaterials) // FUNCTION: SHH 0x1104b1b0
+{
+	unsigned int meshTag;
+	archive << meshTag;
+	unsigned int nameLength;
+	archive << nameLength;
+	if (m_pName)
+		delete[] m_pName;
+	m_pName = array_pool_new<char>(nameLength);
+	archive.Serialize(m_pName, nameLength);
+	m_name = TIDString(m_pName);
+	unsigned int bitField;
+	archive << bitField;
+	if (archive.version > 0xb0013)
+	{
+		archive << m_lodScale;
+	}
+	if (archive.version > 0xb0001)
+	{
+		bool lodDecidedByParent;
+		archive << lodDecidedByParent;
+		if (lodDecidedByParent)
+			m_flags |= 0x800;
+	}
+	if (archive.version > 0xb0003)
+	{
+		if (bitField == 0xff)
+			m_lodBitField = 0xffffffff;
+		else
+			m_lodBitField = bitField;
+	}
+	if (archive.version > 0xb0000)
+	{
+		bool isCameraVisible;
+		archive << isCameraVisible;
+		if (isCameraVisible)
+			m_flags |= 0x100;
+		else
+			m_flags &= ~0x100;
+		if (archive.version > 0xb002f)
+		{
+			unsigned int mirrorGroup;
+			archive << mirrorGroup;
+			int mirrorRenderGroup = static_cast<int>(mirrorGroup);
+			switch (mirrorRenderGroup)
+			{
+			case 0:
+				m_flags &= ~0x8000;
+				m_flags &= ~0x10000;
+				break;
+			case 1:
+				m_flags &= ~0x8000;
+				m_flags |= 0x10000;
+				break;
+			case 2:
+				m_flags &= ~0x10000;
+				m_flags |= 0x8000;
+				break;
+			default:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+				ASSERTMSG(FALSE, "Unknown mirror render mode!");
+				break;
+			}
+		}
+		bool isRTLightReceiver;
+		archive << isRTLightReceiver;
+		if (isRTLightReceiver)
+			m_flags |= 0x10;
+		else
+			m_flags &= ~0x10;
+		bool isRTShadowCaster;
+		archive << isRTShadowCaster;
+		if (isRTShadowCaster)
+			m_flags |= 0x8;
+		else
+			m_flags &= ~0x8;
+		bool isRTSunLightReceiver;
+		archive << isRTSunLightReceiver;
+		if (isRTSunLightReceiver)
+			m_flags |= 0x20;
+		else
+			m_flags &= ~0x20;
+		if (!(m_flags & 2))
+			m_flags |= 0x20;
+		if (archive.version > 0xb0013)
+		{
+			bool isVtxSunlightReceiver;
+			archive << isVtxSunlightReceiver;
+			if (isVtxSunlightReceiver)
+				m_flags |= 0x40;
+			else
+				m_flags &= ~0x40;
+			unsigned int sunlightTechUlong;
+			archive << sunlightTechUlong;
+			bool usesHighQualityShadowmapping;
+			archive << usesHighQualityShadowmapping;
+			if (usesHighQualityShadowmapping)
+				m_flags |= 0x80;
+			else
+				m_flags &= ~0x80;
+		}
+		if (archive.version > 0xb0029)
+		{
+			bool canBeFogged;
+			archive << canBeFogged;
+			if (canBeFogged)
+				m_stateFlags += 0x2000;
+			else
+				m_stateFlags -= 0x2000;
+		}
+		else
+		{
+			m_stateFlags += 0x2000;
+		}
+		if (m_pParent)
+		{
+			TRndRenderable* pParent = const_cast<TRndStaticRenderable*>(m_pParent);
+			if (m_stateFlags & 0x2000)
+				pParent->m_stateFlags += 0x2000;
+			else
+				pParent->m_stateFlags -= 0x2000;
+		}
+		bool isPPLightReceiver;
+		archive << isPPLightReceiver;
+		bool isPPShadowCaster;
+		archive << isPPShadowCaster;
+	}
+	else
+	{
+		bool isShadowCaster;
+		archive << isShadowCaster;
+		if (isShadowCaster)
+			m_flags |= 0x8;
+		else
+			m_flags &= ~0x8;
+		m_flags |= 0x10;
+		bool isSunLightReceiver;
+		archive << isSunLightReceiver;
+		if (isSunLightReceiver)
+			m_flags |= 0x20;
+	}
+	if (archive.version >= 0xb0034)
+	{
+		bool isWeatherOccluder;
+		archive << isWeatherOccluder;
+		if (isWeatherOccluder)
+			m_flags |= 0x20000;
+		else
+			m_flags &= ~0x20000;
+	}
+	if (archive.version > 0xb0019)
+	{
+		bool isUsingLightmaps;
+		archive << isUsingLightmaps;
+		if (isUsingLightmaps)
+			m_flags |= 0x1000;
+		unsigned int lightmapUsageTypeUlong;
+		archive << lightmapUsageTypeUlong;
+		int lightmapUsage = static_cast<int>(lightmapUsageTypeUlong);
+		if (lightmapUsage == 2)
+			m_flags |= 0x4000;
+		else if (lightmapUsage == 1)
+			m_flags |= 0x2000;
+		float lightmapQuality;
+		archive << lightmapQuality;
+	}
+	archive << m_shadowmapDepthBias;
+	archive << m_sortBias;
+	if (archive.version > 0xb0009)
+	{
+		bool doPreserveAsIndividualObject;
+		archive << doPreserveAsIndividualObject;
+	}
+	TBoundSphere sphere;
+	TBoundBox box;
+	archive << sphere.m_center.x;
+	archive << sphere.m_center.y;
+	archive << sphere.m_center.z;
+	archive << sphere.m_radius;
+	archive << box.m_vMin.x;
+	archive << box.m_vMin.y;
+	archive << box.m_vMin.z;
+	archive << box.m_vMax.x;
+	archive << box.m_vMax.y;
+	archive << box.m_vMax.z;
+	InitBoundSphereAndBoundBox(sphere, box);
+	if (archive.version > 0xb0015)
+	{
+		unsigned int numOfClothMeshes;
+		archive << numOfClothMeshes;
+		if (numOfClothMeshes == 1)
+		{
+			m_pClothMesh = pool_new<TRndClothMesh>();
+			m_stateFlags += 0x800;
+			m_pClothMesh->LoadFromArchive(archive);
+		}
+	}
+	archive << m_numGeometries;
+	m_pGeometries = array_pool_new<TRndGeometry>(m_numGeometries);
+	m_pMaterials = array_pool_new<TResource<TRndMaterial> >(m_numGeometries);
+	bool bUsesBlendShapes = false;
+	for (unsigned short i = 0; i < m_numGeometries; i++)
+	{
+		m_pMaterials[i] = 0;
+		m_pGeometries[i].SetTransformParent(GetTransformParent());
+		m_pGeometries[i].SetParent(this);
+		m_pGeometries[i].LoadFromArchive(archive);
+		if (m_pGeometries[i].m_blendShapeData.m_numBlendShapes)
+			bUsesBlendShapes = true;
+		if (m_flags & 2)
+			m_pGeometries[i].SetAsStaticProp();
+		else
+			m_pGeometries[i].SetAsProp();
+	}
+	if (m_pClothMesh)
+		SetupFlagsAndPatchClothMeshes();
+	if (bUsesBlendShapes)
+		CreatePlatformSpecificBlendShapeData();
+	for (unsigned short i = 0; i < m_numGeometries; i++)
+	{
+		unsigned int materialID;
+		archive << materialID;
+		if (!ignoreMaterials)
+		{
+			m_pMaterials[i] = ppParentModelMaterials[materialID];
+			m_pMaterials[i]->AttachToRenderable(&m_pGeometries[i]);
+		}
+	}
+	if (archive.version > 0xb0000)
+	{
+		unsigned int numColors;
+		archive << numColors;
+		unsigned int colors[2048];
+		while (numColors)
+		{
+			unsigned int numColorsToRead = (numColors < 2048) ? numColors : 2048;
+			archive.Serialize(colors, numColorsToRead * sizeof(unsigned int));
+			numColors -= numColorsToRead;
+		}
+	}
+	if (m_flags & 0x20000)
+		SetIsAWeatherBlocker();
+	if (m_flags & 2)
+		SetAsStaticProp();
+	else
+		SetAsProp();
+	if (m_pParent)
+	{
+		TRndRenderable* pParent = const_cast<TRndStaticRenderable*>(m_pParent);
+		while (pParent)
+		{
+			pParent = const_cast<TRndStaticRenderable*>(pParent->m_pParent);
+		}
+	}
+}
 
 
 
@@ -1544,7 +1544,7 @@ void TRndMeshRef::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1104e1d0
 // FUNCTION: SHH 0x1104f7b0 ?ClearSkinningFlags@TRndRenderable@@QAEXXZ
 // FUNCTION: SHH 0x1104f8c0 ?SetParent@TRndRenderable@@QAEXPBUTRndStaticRenderable@@@Z
 // FUNCTION: SHH 0x1104fa00 ??1TRndGeometryRef@@UAE@XZ
-// STUB: SHH 0x11050320 ??$pool_new@UTRndClothMesh@@@@YAPAUTRndClothMesh@@XZ
+// FUNCTION: SHH 0x11050320 ??$pool_new@UTRndClothMesh@@@@YAPAUTRndClothMesh@@XZ
 // FUNCTION: SHH 0x110503d0 ??$array_pool_new@UTRndGeometry@@@@YAPAUTRndGeometry@@I@Z
 // FUNCTION: SHH 0x110504e0 ??$array_pool_new@U?$TResource@UTRndMaterial@@@@@@YAPAU?$TResource@UTRndMaterial@@@@I@Z
 

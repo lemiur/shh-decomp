@@ -1,4 +1,6 @@
 #include "../../Geometry/RndClothMesh.h"
+#include "../../Geometry/RndVtxFormat.h"
+#include <math.h>
 
 
 
@@ -26,10 +28,35 @@
 
 
 
-
-void TRndClothMesh::Integrate() // STUB: SHH 0x11160ec0
+void TRndClothMesh::Integrate() // FUNCTION: SHH 0x11160ec0
 {
-	// Pending the PC SIMD implementation of this cloth operation.
+	for (unsigned int i = 0; i < m_numOfVertices; ++i)
+	{
+		TRndClothMeshVector vWind;
+		if (m_bUseWind)
+		{
+			TRndClothMeshVector* pNormal = &m_pNormals[i];
+			float fDot = (*pNormal) ^ m_vWindDirection;
+			float fAbsDot = static_cast<float>(fabs(static_cast<double>(fDot)));
+			vWind = TRndClothMeshVector(m_vWindFactor * fAbsDot);
+		}
+		else
+		{
+			vWind = TRndClothMeshVector(0.0f, 0.0f, 0.0f, 0.0f);
+		}
+		float fGravity = m_vConstants.x;
+		float fDamping = m_vConstants.y;
+		TRndClothMeshVector* pOldPos = &m_pOldPositions[i];
+		TRndClothMeshVector* pNewPos = &m_pNewPositions[i];
+		float fWeight = pNewPos->GetW();
+		TRndClothMeshVector vGrav(0.0f, fGravity, 0.0f, 0.0f);
+		TRndClothMeshVector vForce = vGrav * fWeight;
+		TRndClothMeshVector vNext = *pNewPos + ((*pNewPos - *pOldPos - vWind) * fDamping + vWind + vForce);
+		*pOldPos = vNext;
+	}
+	TRndClothMeshVector* pTemp = m_pOldPositions;
+	m_pOldPositions = m_pNewPositions;
+	m_pNewPositions = pTemp;
 
 
 
@@ -1627,9 +1654,22 @@ void TRndClothMesh::ApplyTriangleTaperedCapsuleConstraints() // FUNCTION: SHH 0x
 
 
 
-void TRndClothMesh::ApplyExternalTaperedCapsuleConstraints() // STUB: SHH 0x111623a0
+void TRndClothMesh::ApplyExternalTaperedCapsuleConstraints() // STUB: SHH 0x111623a0 // 189/217B: TRndClothMeshTaperedCapsule needs 16-byte alignment (and esp, -16).
 {
-	// Pending the PC SIMD implementation of this cloth operation.
+	for (unsigned int i = 0; i < m_numOfExternalTaperedCapsules; ++i)
+	{
+		TRndClothMeshExternalTaperedCapsule* pExt = &m_externalTaperedCapsules[i];
+		TRndClothMeshTaperedCapsule capsule;
+		capsule.m_center0X = pExt->m_currentPosition0.x;
+		capsule.m_center0Y = pExt->m_currentPosition0.y;
+		capsule.m_center0Z = pExt->m_currentPosition0.z;
+		capsule.m_center1X = pExt->m_currentPosition1.x;
+		capsule.m_center1Y = pExt->m_currentPosition1.y;
+		capsule.m_center1Z = pExt->m_currentPosition1.z;
+		capsule.m_radius0 = pExt->m_radius0;
+		capsule.m_radius1 = pExt->m_radius1;
+		ApplyTriangleTaperedCapsuleConstraintPrivate(&capsule);
+	}
 
 
 
@@ -1680,9 +1720,23 @@ void TRndClothMesh::ApplyExternalTaperedCapsuleConstraints() // STUB: SHH 0x1116
 
 
 
-void TRndClothMesh::ApplyEdgeConstraints() // STUB: SHH 0x11162480
+void TRndClothMesh::ApplyEdgeConstraints() // FUNCTION: SHH 0x11162480
 {
-	// Pending the PC SIMD implementation of this cloth operation.
+	for (unsigned int i = 0; i < m_numOfEdgeConstraints; ++i)
+	{
+		TRndClothMeshConstraint* pConstraint = &m_pEdgeConstraints[i];
+		TRndClothMeshVector* pV0 = &m_pNewPositions[pConstraint->m_index0];
+		TRndClothMeshVector* pV1 = &m_pNewPositions[pConstraint->m_index1];
+		TRndClothMeshVector delta = *pV1 - *pV0;
+		float deltaLen = delta.Length();
+		float restLen = pConstraint->m_distance;
+		if (deltaLen > 0.0)
+		{
+			float diff = static_cast<float>((static_cast<double>(deltaLen) - static_cast<double>(restLen)) / static_cast<double>(deltaLen));
+			*pV0 += (delta * static_cast<float>(diff * 0.5)) * pConstraint->m_bias0;
+			*pV1 -= (delta * static_cast<float>(diff * 0.5)) * pConstraint->m_bias1;
+		}
+	}
 
 
 
@@ -1813,9 +1867,40 @@ void TRndClothMesh::ApplyEdgeConstraints() // STUB: SHH 0x11162480
 
 
 
-void TRndClothMesh::ApplyBoundConstraints() // STUB: SHH 0x111628a0
+void TRndClothMesh::ApplyBoundConstraints() // FUNCTION: SHH 0x111628a0
 {
-	// Pending the PC SIMD implementation of this cloth operation.
+	for (unsigned int i = 0; i < m_numOfBoundConstraints; ++i)
+	{
+		TRndClothMeshConstraint* pConstraint = &m_pBoundConstraints[i];
+		TRndClothMeshVector* pPos0 = &m_pNewPositions[pConstraint->m_index0];
+		TRndClothMeshVector* pPos1 = &m_pNewPositions[pConstraint->m_index1];
+		TRndClothMeshVector* pNorm0 = &m_pNormals[pConstraint->m_index0];
+		TRndClothMeshVector* pNorm1 = &m_pNormals[pConstraint->m_index1];
+		TRndClothMeshVector* pTang0 = &m_pTangents[pConstraint->m_index0];
+		TRndClothMeshVector* pTang1 = &m_pTangents[pConstraint->m_index1];
+		TRndClothMeshVector* pBita0 = &m_pBitangents[pConstraint->m_index0];
+		TRndClothMeshVector* pBita1 = &m_pBitangents[pConstraint->m_index1];
+
+		TRndClothMeshVector vPos;
+		MVectorLerp(vPos, *pPos0, *pPos1, 0.5f);
+		*pPos0 = vPos;
+		*pPos1 = vPos;
+
+		TRndClothMeshVector vNorm;
+		TRndClothMeshVector vTang;
+		TRndClothMeshVector vBita;
+		MVectorLerp(vNorm, *pNorm0, *pNorm1, 0.5f);
+		MVectorLerp(vTang, *pTang0, *pTang1, 0.5f);
+		MVectorLerp(vBita, *pBita0, *pBita1, 0.5f);
+
+		*pNorm0 = vNorm;
+		*pNorm1 = vNorm;
+		// Original bug: writes bitangent lerp to tangents and tangent lerp to bitangents.
+		*pTang0 = vBita;
+		*pTang1 = vBita;
+		*pBita0 = vTang;
+		*pBita1 = vTang;
+	}
 
 
 
@@ -1875,9 +1960,23 @@ void TRndClothMesh::ApplyBoundConstraints() // STUB: SHH 0x111628a0
 
 
 
-void TRndClothMesh::ApplyStiffConstraints() // STUB: SHH 0x11162680
+void TRndClothMesh::ApplyStiffConstraints() // FUNCTION: SHH 0x11162680
 {
-	// Pending the PC SIMD implementation of this cloth operation.
+	for (unsigned int i = 0; i < m_numOfStiffConstraints; ++i)
+	{
+		TRndClothMeshConstraint* pConstraint = &m_pStiffConstraints[i];
+		TRndClothMeshVector* pV0 = &m_pNewPositions[pConstraint->m_index0];
+		TRndClothMeshVector* pV1 = &m_pNewPositions[pConstraint->m_index1];
+		TRndClothMeshVector delta = *pV1 - *pV0;
+		float deltaLen = delta.Length();
+		float restLen = pConstraint->m_distance;
+		if (deltaLen > 0.0 && deltaLen < restLen)
+		{
+			float diff = static_cast<float>((static_cast<double>(deltaLen) - static_cast<double>(restLen)) / static_cast<double>(deltaLen));
+			*pV0 += (delta * static_cast<float>(diff * 0.5)) * pConstraint->m_bias0;
+			*pV1 -= (delta * static_cast<float>(diff * 0.5)) * pConstraint->m_bias1;
+		}
+	}
 
 
 
@@ -2212,9 +2311,53 @@ void TRndClothMesh::UpdateRenderData(bool bNormalizeNormals) // STUB: SHH 0x1116
 
 
 
-void TRndClothMesh::RenderToVertexBuffer(unsigned short streamIndex, const TRndVtxFormat* pVtxFormat, void* pVtxBuffer) // STUB: SHH 0x11163560
+static unsigned int PackNormal(const TRndClothMeshVector* pVec) // FUNCTION: SHH 0x111634d0 static PackNormal
 {
-	// Pending the PC SIMD implementation of this cloth operation.
+	unsigned char x = static_cast<unsigned char>((pVec->x + 1.0) * 127.5);
+	unsigned char y = static_cast<unsigned char>((pVec->y + 1.0) * 127.5);
+	unsigned char z = static_cast<unsigned char>((pVec->z + 1.0) * 127.5);
+	return ((z & 0xFF) << 16) | ((y & 0xFF) << 8) | (x & 0xFF);
+}
+
+void TRndClothMesh::RenderToVertexBuffer(unsigned short streamIndex, const TRndVtxFormat* pVtxFormat, void* pVtxBuffer) // STUB: SHH 0x11163560 // 990/976B: aoInt*(1.0f/255.0f) emits SSE2 cvtsi2ss+mulsd instead of retail x87 fild+fmul.
+{
+	const unsigned int posOffset = pVtxFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_POSITION, 0, 0);
+	const unsigned int normalOffset = pVtxFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_NORMAL, 0, 0);
+	const unsigned int tangentOffset = pVtxFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_TANGENT, 0, 0);
+	const unsigned int bitangentOffset = pVtxFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_BINORMAL, 0, 0);
+	unsigned short stride = const_cast<TRndVtxFormat*>(pVtxFormat)->CalculateVtxSizeForStream(0);
+	TRndClothMeshVector* pSrcPos = m_pNewPositions;
+	unsigned char* pDst = static_cast<unsigned char*>(pVtxBuffer);
+	m_vMinPosition = TRndClothMeshVector(5000000.0f, 5000000.0f, 5000000.0f, 5000000.0f);
+	m_vMaxPosition = TRndClothMeshVector(-5000000.0f, -5000000.0f, -5000000.0f, -5000000.0f);
+
+	for (unsigned int i = 0; i < m_numOfVertices; ++i)
+	{
+		float* pOutPos = reinterpret_cast<float*>(pDst + posOffset);
+		TRndClothMeshVector* pPos = pSrcPos;
+		pOutPos[0] = pPos->x;
+		pOutPos[1] = pPos->y;
+		pOutPos[2] = pPos->z;
+
+		unsigned int* pOutNormal = reinterpret_cast<unsigned int*>(pDst + normalOffset);
+		int aoInt = (*pOutNormal >> 24) & 0xFF;
+		float aoFloat = aoInt * (1.0f / 255.0f);
+		unsigned char aoByte = static_cast<unsigned char>(aoFloat * 255.0);
+		float packedNormal = static_cast<float>(((aoByte & 0xFF) << 24) | PackNormal(&m_pNormals[i]));
+		*pOutNormal = static_cast<unsigned int>(packedNormal);
+
+		unsigned int* pOutTangent = reinterpret_cast<unsigned int*>(pDst + tangentOffset);
+		*pOutTangent = PackNormal(&m_pTangents[i]);
+
+		unsigned int* pOutBitangent = reinterpret_cast<unsigned int*>(pDst + bitangentOffset);
+		*pOutBitangent = PackNormal(&m_pBitangents[i]);
+
+		m_vMinPosition = TRndClothMeshVector::Min(m_vMinPosition, *pPos);
+		m_vMaxPosition = TRndClothMeshVector::Max(m_vMaxPosition, *pPos);
+
+		pDst += stride;
+		++pSrcPos;
+	}
 
 
 

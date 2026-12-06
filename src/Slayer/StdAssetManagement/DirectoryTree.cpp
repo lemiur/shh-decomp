@@ -518,47 +518,48 @@ void ProcessFile(const char* pFilename, _finddata64i32_t* pInfo) // FUNCTION: SH
 	g_TreeFileList.Add(fileItem);
 }
 
-void ProcessDir(const char* pPath, const char* pExtension, void (*pProcess)(const char*, _finddata64i32_t*)) // STUB: SHH 0x10bdf1c0 // Path trimming and recursive CRT enumeration branch layout differ.
+void ProcessDir(const char* pPath, const char* pExtension, void (*pProcess)(const char*, _finddata64i32_t*)) // FUNCTION: SHH 0x10bdf1c0
 {
-	char dir[_MAX_PATH];
-	char filespec[_MAX_PATH];
-	_finddata64i32_t info;
+	char baseDir[_MAX_PATH];
+	char searchPath[_MAX_PATH];
+	_finddata64i32_t fileInfo;
+	int dirHandle;
 
-	strncpy(dir, pPath, sizeof(dir) - 1);
-	dir[sizeof(dir) - 1] = 0;
-	if (strlen(dir) && dir[strlen(dir) - 1] == '\\')
-		dir[strlen(dir) - 1] = 0;
+	strncpy(baseDir, pPath, sizeof(baseDir) - 1);
+	baseDir[sizeof(baseDir) - 1] = 0;
+	if (baseDir[strlen(baseDir) - 1] == '\\')
+		baseDir[strlen(baseDir) - 1] = 0;
 
-	sprintf(filespec, "%s\\%s", dir, pExtension);
-	int handle = StdFile::FindFirst(filespec, &info);
-	if (handle != -1)
+	sprintf(searchPath, "%s\\%s", baseDir, pExtension);
+	dirHandle = StdFile::FindFirst(searchPath, &fileInfo);
+	if (dirHandle != -1)
 	{
 		do
 		{
-			if (!(info.attrib & _A_SUBDIR))
+			if (!(fileInfo.attrib & _A_SUBDIR))
 			{
 				char filename[_MAX_PATH];
-				sprintf(filename, "%s\\%s", dir, info.name);
-				pProcess(filename, &info);
+				sprintf(filename, "%s\\%s", baseDir, fileInfo.name);
+				pProcess(filename, &fileInfo);
 			}
-		} while (!StdFile::FindNext(handle, &info));
-		StdFile::FindClose(handle);
+		} while (!StdFile::FindNext(dirHandle, &fileInfo));
+		StdFile::FindClose(dirHandle);
 	}
 
-	sprintf(filespec, "%s\\*.*", dir);
-	handle = StdFile::FindFirst(filespec, &info);
-	if (handle != -1)
+	sprintf(searchPath, "%s\\*.*", baseDir);
+	dirHandle = StdFile::FindFirst(searchPath, &fileInfo);
+	if (dirHandle != -1)
 	{
 		do
 		{
-			if ((info.attrib & _A_SUBDIR) && info.name[0] != '.')
+			if ((fileInfo.attrib & _A_SUBDIR) && fileInfo.name[0] != '.')
 			{
 				char subdir[_MAX_PATH];
-				sprintf(subdir, "%s\\%s", dir, info.name);
+				sprintf(subdir, "%s\\%s", baseDir, fileInfo.name);
 				ProcessDir(subdir, pExtension, pProcess);
 			}
-		} while (!StdFile::FindNext(handle, &info));
-		StdFile::FindClose(handle);
+		} while (!StdFile::FindNext(dirHandle, &fileInfo));
+		StdFile::FindClose(dirHandle);
 	}
 }
 }
@@ -569,69 +570,55 @@ void TDirectoryTree::CreateFileList(const char* path) // FUNCTION: SHH 0x10bdf40
 	ProcessDir(path, "*.*", ProcessFile);
 }
 
-void TDirectoryTree::GetFilesInTreeFast(const TString& path, const char* const extension, TArray<Helpers::TPathFilePair>& outList, unsigned int type) // STUB: SHH 0x10bdf430 // Filename-validation branches and temporary cleanup in the two bucket paths differ.
+void TDirectoryTree::GetFilesInTreeFast(const TString& path, const char* const extension, TArray<Helpers::TPathFilePair>& outList, unsigned int type) // STUB: SHH 0x10bdf430 // 99.3% (1022/1022): 4-byte unused temp slot shift at [ebp-0xa4] vs [ebp-0xa8] in !found branch.
 {
 	for (int i = 0; i < g_TreeFileList.Length(); ++i)
 	{
-		if (StrICmp(*g_TreeFileList.At(i).m_Extension, extension) != 0)
-			continue;
-
-		bool found = false;
-		for (int j = 0; j < outList.Length(); ++j)
+		if (StrICmp(*g_TreeFileList[i].m_Extension, extension) == 0)
 		{
-			if (StrICmp(*outList.At(j).m_Path, *g_TreeFileList.At(i).m_Path) == 0)
+			bool found = false;
+			for (int j = 0; j < outList.Length(); ++j)
 			{
-				Helpers::TFileTimePair file;
-				file.m_Filename = g_TreeFileList.At(i).m_Filename;
-				file.m_Timestamp = g_TreeFileList.At(i).m_Timestamp;
-				if (file.m_Filename.Length() > s_maxFilenameLength)
-					s_dNameTooLong.Add(file.m_Filename);
-				else
+				if (StrICmp(*outList[j].m_Path, *g_TreeFileList[i].m_Path) == 0)
 				{
-					const char* filename = *file.m_Filename;
-					bool hasSpace = false;
-					int length = file.m_Filename.Length();
-					for (int k = 0; k < length; ++k)
-					{
-						if (filename[k] == ' ')
-						{
-							hasSpace = true;
-							break;
-						}
-					}
-					if (hasSpace)
+					Helpers::TFileTimePair file;
+					file.m_Filename = g_TreeFileList[i].m_Filename;
+					file.m_Timestamp = g_TreeFileList[i].m_Timestamp;
+					if (file.m_Filename.Length() > s_maxFilenameLength)
 						s_dNameTooLong.Add(file.m_Filename);
-					else if (g_TreeFileList.At(i).m_Size == 0)
+					else if (file.m_Filename.Contains(' '))
+						s_dNameTooLong.Add(file.m_Filename);
+					else if (g_TreeFileList[i].m_Size == 0)
 					{
-						TString fullname = g_TreeFileList.At(i).m_Path + g_TreeFileList.At(i).m_Filename;
+						TString fullname = g_TreeFileList[i].m_Path + g_TreeFileList[i].m_Filename;
 						if (!s_dZeroByteFiles.Contains(fullname))
 							s_dZeroByteFiles.Add(fullname);
 					}
 					else
-						outList.At(j).m_FileList.Add(file);
+						outList[j].m_FileList.Add(file);
+					found = true;
 				}
-				found = true;
 			}
-		}
 
-		if (!found)
-		{
-			Helpers::TFileTimePair file;
-			file.m_Filename = g_TreeFileList.At(i).m_Filename;
-			file.m_Timestamp = g_TreeFileList.At(i).m_Timestamp;
-			Helpers::TPathFilePair newPath;
-			newPath.m_FileList.Add(file);
-			newPath.m_Path = g_TreeFileList.At(i).m_Path;
-			if (file.m_Filename.Length() > s_maxFilenameLength)
-				s_dNameTooLong.Add(file.m_Filename);
-			else if (g_TreeFileList.At(i).m_Size == 0)
+			if (!found)
 			{
-				TString fullname = g_TreeFileList.At(i).m_Path + g_TreeFileList.At(i).m_Filename;
-				if (!s_dZeroByteFiles.Contains(fullname))
-					s_dZeroByteFiles.Add(fullname);
+				Helpers::TFileTimePair file;
+				file.m_Filename = g_TreeFileList[i].m_Filename;
+				file.m_Timestamp = g_TreeFileList[i].m_Timestamp;
+				Helpers::TPathFilePair newPath;
+				newPath.m_FileList.Add(file);
+				newPath.m_Path = g_TreeFileList[i].m_Path;
+				if (file.m_Filename.Length() > s_maxFilenameLength)
+					s_dNameTooLong.Add(file.m_Filename);
+				else if (g_TreeFileList[i].m_Size == 0)
+				{
+					TString fullname = g_TreeFileList[i].m_Path + g_TreeFileList[i].m_Filename;
+					if (!s_dZeroByteFiles.Contains(fullname))
+						s_dZeroByteFiles.Add(fullname);
+				}
+				else
+					outList.Add(newPath);
 			}
-			else
-				outList.Add(newPath);
 		}
 	}
 }

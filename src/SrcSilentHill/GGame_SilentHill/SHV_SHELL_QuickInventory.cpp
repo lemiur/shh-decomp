@@ -23,7 +23,7 @@
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
 #define _NUMBER_OF_INVENTORY_NODES 12
-
+#include "SHV_ISilentHillQuickInventoryBound.h"
 
 
 
@@ -675,251 +675,251 @@ void _UI::TUIInventoryWheelScript::AnimateSelectedWeapon(int nodeIndex) // FUNCT
 }
 
 
-bool _UI::TUIInventoryWheelScript::UseCurrentItem() // STUB: SHH 0x10dbc1c0
+bool _UI::TUIInventoryWheelScript::UseCurrentItem() // FUNCTION: SHH 0x10dbc1c0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return 0;
+	if (m_currentSelectedIndex == -1)
+		return false;
+
+	if (!m_dNodeList[m_currentSelectedIndex].IsAvailable())
+		return false;
+
+	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pCharacter)
+		return false;
+
+	IWeapon* pWeapon = m_dNodeList[m_currentSelectedIndex].GetWeapon();
+	TWeaponComponentSHVInfo* pWeaponInfo = m_dNodeList[m_currentSelectedIndex].GetWeaponInfo();
+
+	if (IInvestigation::GetActiveInvestigation())
+	{
+		if (IInvestigation::GetActiveInvestigation()->InvitingOrOff() || IInvestigation::GetActiveInvestigation()->IsInvitingToFocusPoint())
+		{
+			if (IInvestigation::UseItemExternally(pWeapon))
+			{
+				if (pWeaponInfo->RemoveFromInventoryOnUse() == true)
+					pCharacter->Inventory()->Remove(pWeapon);
+
+				if (GetSilentHillScriptInterface()->TextMessage_IsCurrent(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD")) ||
+					GetSilentHillScriptInterface()->TextMessage_IsInQueue(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD")))
+				{
+					GetSilentHillScriptInterface()->TextMessage_Remove(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD"));
+				}
+
+				return true;
+			}
+		}
+		else
+		{
+			if (IInvestigation::UseItem(pWeapon))
+			{
+				if (pWeaponInfo->RemoveFromInventoryOnUse() == true)
+					pCharacter->Inventory()->Remove(pWeapon);
+
+				if (GetSilentHillScriptInterface()->TextMessage_IsCurrent(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD")) ||
+					GetSilentHillScriptInterface()->TextMessage_IsInQueue(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD")))
+				{
+					GetSilentHillScriptInterface()->TextMessage_Remove(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD"));
+				}
+
+				return true;
+			}
+		}
+
+		if (!GetSilentHillScriptInterface()->TextMessage_IsCurrent(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD")) &&
+			!GetSilentHillScriptInterface()->TextMessage_IsInQueue(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD")))
+		{
+			GetSilentHillScriptInterface()->TextMessage_Queue(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD"), TIDStringLiteral("White"), 2.0f, 1, 3, true);
+		}
+
+		return false;
+	}
+	else
+	{
+		if (ISilentHillQuickInventoryBound::UseItem(pWeapon))
+		{
+			if (pWeaponInfo->RemoveFromInventoryOnUse() == true || pWeaponInfo->DeleteOnUse() == true)
+				pCharacter->Inventory()->Remove(pWeapon);
+
+			if (pWeaponInfo->DeleteOnUse() == true)
+				TGO::Object_Delete(pWeapon);
+
+			if (GetSilentHillScriptInterface()->TextMessage_IsCurrent(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD")) ||
+				GetSilentHillScriptInterface()->TextMessage_IsInQueue(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD")))
+			{
+				GetSilentHillScriptInterface()->TextMessage_Remove(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD"));
+			}
+
+			return true;
+		}
+	}
+
+	TUsePickupMessage scriptMessage;
+	pCharacter->ExecuteScript(pWeaponInfo->GetScriptFunctionWhenUsed(), 0.0f, &scriptMessage);
+	if (scriptMessage.m_bSuccessful)
+	{
+		if (pWeaponInfo->RemoveFromInventoryOnUse() == true || pWeaponInfo->DeleteOnUse() == true)
+			pCharacter->Inventory()->Remove(pWeapon);
+
+		if (pWeaponInfo->DeleteOnUse() == true)
+			TGO::Object_Delete(pWeapon);
+
+		if (GetSilentHillScriptInterface()->TextMessage_IsCurrent(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD")) ||
+			GetSilentHillScriptInterface()->TextMessage_IsInQueue(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD")))
+		{
+			GetSilentHillScriptInterface()->TextMessage_Remove(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD"));
+		}
+
+		return true;
+	}
+
+	if (!GetSilentHillScriptInterface()->TextMessage_IsCurrent(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD")) &&
+		!GetSilentHillScriptInterface()->TextMessage_IsInQueue(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD")))
+	{
+		GetSilentHillScriptInterface()->TextMessage_Queue(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD"), TIDStringLiteral("White"), 2.0f, 1, 3, true);
+	}
+
+	return false;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool _UI::TUIInventoryWheelScript::UseHealthItem(int healthItemIndex) // FUNCTION: SHH 0x10dbd180
 {

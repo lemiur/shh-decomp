@@ -224,33 +224,33 @@ TVector TCamComOmniNavigation::GetViewVector() // FUNCTION: SHH 0x10826f30 // Ve
 
 
 
+void TCamComOmniNavigation::SnapCamera(const TVector& _dir) // FUNCTION: SHH 0x10826fe0
+{
+	TVector dir(_dir);
+	ASSERTMSG((playerFocus).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", playerFocus.x, playerFocus.y, playerFocus.z, __LINE__, __FILE__));
+	ASSERTMSG((dir).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", dir.x, dir.y, dir.z, __LINE__, __FILE__));
 
+	if (dir.Normalize() == 0.0f)
+	{
+		dir = playerMat.rz;
+		ASSERTMSG((dir).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", dir.x, dir.y, dir.z, __LINE__, __FILE__));
+	}
+	location = CalcNewLocation(playerFocus, playerFocus - dir);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TCollision first;
+	ASSERTMSG((playerFocus).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", playerFocus.x, playerFocus.y, playerFocus.z, __LINE__, __FILE__));
+	ASSERTMSG((location).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", location.x, location.y, location.z, __LINE__, __FILE__));
+	if (!InDebugMode() && TGO::TestCollision_LineTrace(first, playerFocus, location, 8.0f, 0x6001c, NULL, NULL))
+	{
+		location = first.contactPoint;
+		ASSERTMSG((location).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", location.x, location.y, location.z, __LINE__, __FILE__));
+	}
+	UpdateCameraDistance(location);
+	m_worldMat = ConstructLookatMatrix(location, playerFocus, m_worldMat, false);
+	m_worldPosition = location;
+	m_worldFocus = playerFocus;
+	SetCamera(location, focus, true);
+}
 
 
 
@@ -466,23 +466,23 @@ void TCamComOmniNavigation::AdjustLocation(const TVector& newLocation, bool bFor
 
 
 
+void TCamComOmniNavigation::AdjustMatrix(const TMatrix4& newMatrix, bool bForceUpdate) // FUNCTION: SHH 0x10828dc0
+{	ASSERTMSG((newMatrix.rl).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", newMatrix.rl.x, newMatrix.rl.y, newMatrix.rl.z, __LINE__, __FILE__));
+	if (bForceUpdate || (!InDebugMode() && !IsResetting() && !IsRotating()))
+	{
+		ResetVars();
 
 
+		location = oldLocation = newMatrix.rl;
+		camDistance = (location - playerFocus).Length(); ASSERTMSG(MValidFloat(camDistance), TString("Invalid cam distance computed (%.6f), location=<%8.5f, %8.5f, %8.5f>, focus=<%8.5f, %8.5f, %8.5f>", camDistance, location.x, location.y, location.z, playerFocus.x, playerFocus.y, playerFocus.z));
+		absolutePlayerFocus = playerFocus = focus = location + (newMatrix.rz * camDistance);
 
+		pitch = -MASin(newMatrix.rz.y);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG((newMatrix.rz).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", newMatrix.rz.x, newMatrix.rz.y, newMatrix.rz.z, __LINE__, __FILE__));
+		SnapCamera(newMatrix.rz);
+	}
+}
 
 
 

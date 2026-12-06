@@ -29,7 +29,7 @@ struct TStrTable : public TStdContainerManaged
 	virtual void OnHeapSwitch();
 	virtual void OnHeapReset();
 	virtual void SetManagedFlags(unsigned short flags);
-	const char* operator[](unsigned short idx) const { return idx == static_cast<unsigned short>(-1) ? "" : m_pBuffer + m_dString[idx]; } // STUB: SHH 0x10f09aa0 // The string table accessor only expands inline in the current unit.
+	const char* operator[](unsigned short idx) const { return idx == static_cast<unsigned short>(-1) ? "" : m_pBuffer + m_dString[idx]; } // FUNCTION: SHH 0x10f09aa0
 
 	int StringCount() const { return m_dString.Length(); }
 	int CharCountUsed() const { return m_offsetCur; }

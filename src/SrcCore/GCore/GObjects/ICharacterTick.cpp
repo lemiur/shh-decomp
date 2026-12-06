@@ -13,10 +13,10 @@
 #include "../AIAttackMgr.h"
 #include "../../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
 #include "../../GScriptCore/ScriptCharacter.h"
-
+#include "TargetFinder.h"
 enum { CHARRUNMODE_CINEMATIC = 3 }; // Named by the TickCinematic assert text; the other run modes are not named in the evidence.
 
-
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
@@ -309,7 +309,7 @@ void ICharacter::TickCinematic(const TGTickParams& params) // FUNCTION: SHH 0x10
 
 
 
-void ICharacter::HackTickInitCalls(const TGTickParams& params) // STUB: SHH 0x1057f840 // Same IStandard->base.pIF->Console() inline spill diff as ICutscene::DoStop.
+void ICharacter::HackTickInitCalls(const TGTickParams& params) // FUNCTION: SHH 0x1057f840
 {
 	if (m_hackInitialized)
 		return;
@@ -323,7 +323,7 @@ void ICharacter::HackTickInitCalls(const TGTickParams& params) // STUB: SHH 0x10
 			IStandard->base.pIF->pStaticParams->spawnEntities.GetDelimited(dList, ',', false);
 			for (int i = 0; i < dList.Length(); ++i)
 			{
-				IStandard->base.pIF->Console()->ExecLine(*(TString("spawn ") + dList[i]), true);
+				IEngine()->Console()->ExecLine((TString("spawn ") + dList[i]).GetBufPtr(), true);
 			}
 		}
 	}
@@ -580,6 +580,331 @@ void ICharacter::TickGrowingBounds(float elapsed) // FUNCTION: SHH 0x10580320
 		m_growingBoundSet = -1;
 		m_growingBoundTimer = 0.0f;
 	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ICharacter::HandleCharacterBumping(float deltaTime) // FUNCTION: SHH 0x10582290
+{	if (m_dBumpList.Length() == 0)
+		return;
+
+	if (pScriptData->flags & 0x300)
+		return;
+
+	if (pState->IsCurCategory(10))
+		return;
+
+	if (m_pPhysicsControl && (m_pPhysicsControl->GetType() == GCOMMIT_MAGNET || !m_pPhysicsControl->AllowWallBumping()))
+		return;
+
+	ICharacter* pIgnore = 0;
+
+	if (pState->IsCurCategory(7))
+	{
+		ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(pScriptData->m_pTargetFinder->GetTarget(), false));
+		if (pChar && pChar->pState->IsCurCategory(14))
+			pIgnore = pChar;
+	}
+
+
+	int bumpCount = 0;
+
+	for (int i = 0; i < m_dBumpList.Length(); ++i)
+	{
+		ICharacter* pCharacter = static_cast<ICharacter*>(TGO::GetObject(m_dBumpList[i], false));
+
+		if (!pCharacter)
+			continue;
+
+		if (pIgnore == pCharacter)
+			continue;
+		// R36: original repeats the null check on pCharacter
+		if (!pCharacter)
+			continue;
+
+		if (pCharacter->pScriptData->flags & 0x300)
+			continue;
+
+		if (pCharacter->pState->IsCurCategory(10))
+			continue;
+
+		if (pCharacter->m_pPhysicsControl && (pCharacter->m_pPhysicsControl->GetType() == GCOMMIT_MAGNET || !pCharacter->m_pPhysicsControl->AllowWallBumping()))
+			continue;
+
+		TVector delta;
+		if (VerticalIntersection(pCharacter, delta))
+		{
+			if (delta.Length() == 0.0f)
+				delta = Mtx_GetWorld().rz * -1.0;
+
+			TVector relVelocity = GetVelocity() - pCharacter->GetVelocity();
+			relVelocity.y = 0.0f;
+
+			if (relVelocity.Length() < 20.0)
+			{
+				TVector deltaVel = delta.Normal() * 50.0;
+
+				AddVelocity(deltaVel);
+				pCharacter->AddVelocity(-deltaVel);
+
+
+				ASSERTMSG((pCharacter->GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (pCharacter->GetVelocity()).x, (pCharacter->GetVelocity()).y, (pCharacter->GetVelocity()).z, __LINE__, __FILE__));
+			}
+
+
+			++bumpCount;
+		}
+	}
+
+	if (bumpCount == 0)
+		m_dBumpList.Clear();
 }
 
 // FUNCTION: SHH 0x10583d80 ?At@?$TArray@U?$TArray@H@@@@QAEAAU?$TArray@H@@H@Z

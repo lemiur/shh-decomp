@@ -1015,99 +1015,99 @@ bool IVerminSystem::TVermin::SetState(TIDString stateName) // FUNCTION: SHH 0x10
 
 
 
-
-
-// STUB: SHH 0x10ec7a20 // Needs the spline-routing and bound intersection helpers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IVerminSystem::TVermin::GroundReact() // STUB: SHH 0x10ec7a20 // Complete body; TVectorP(const TVector&) inline expansion differs at TPlane ctor vs Set (2228/2226).
+{
+	m_bReact = false;
+	m_bStayInStateUntilReact = false;
+
+	SetState(m_pXMLVermin->m_idsReactState);
+
+	TMatrix4 BoundMatrix = m_pBound->Mtx_GetWorld();
+	TVector offset = BoundMatrix.ry * 0.001f;
+	TPlane groundPlane(BoundMatrix.ry, BoundMatrix.rl + offset);
+
+	TVector path0;
+	path0 = s_playerMat.rl;
+	groundPlane.ProjectPoint(path0);
+
+	TVector path1;
+	path1 = m_matWorld.rl;
+
+	TVector dir = path1 - path0;
+	dir.y = 0.0f;
+	dir.Normalize();
+	dir *= m_speed * m_pXMLState->m_pathMultiplier;
+
+	TVector path2;
+	path2 = path1 + dir;
+	IBound* pBound = m_pTemplate->InBound(path2);
+	if (!pBound)
+	{
+		TVector pos = m_pBound->GetRandomPointInBound();
+		groundPlane.ProjectPoint(pos);
+		dir = pos - path1;
+		dir.Normalize();
+		dir *= m_speed * m_pXMLState->m_pathMultiplier;
+		path2 = path1 + dir;
+		pBound = m_pTemplate->InBound(path2);
+		if (!pBound)
+		{
+			return;
+		}
+		else
+		{
+			m_pBound = pBound;
+			BoundMatrix = m_pBound->Mtx_GetWorld();
+			offset = BoundMatrix.ry * 0.001f;
+			groundPlane.Set(BoundMatrix.ry, BoundMatrix.rl + offset);
+		}
+	}
+	else
+	{
+		m_pBound = pBound;
+		BoundMatrix = m_pBound->Mtx_GetWorld();
+		offset = BoundMatrix.ry * 0.001f;
+		groundPlane.Set(BoundMatrix.ry, BoundMatrix.rl + offset);
+	}
+
+	TVector up2;
+	up2 = m_pBound->Mtx_GetWorld().ry;
+	TVector path3;
+	path3 = path2 + dir;
+	pBound = m_pTemplate->InBound(path3);
+	if (!pBound)
+	{
+		TVector pos = m_pBound->GetRandomPointInBound();
+		groundPlane.ProjectPoint(pos);
+		dir = pos - path2;
+		dir.Normalize();
+		dir *= m_speed * m_pXMLState->m_pathMultiplier;
+		path3 = path2 + dir;
+		pBound = m_pTemplate->InBound(path3);
+		if (!pBound)
+		{
+			return;
+		}
+		else
+		{
+			m_pBound = pBound;
+		}
+	}
+	else
+	{
+		m_pBound = pBound;
+	}
+
+	m_path[0] = path0;
+	m_path[1] = path1;
+	m_path[2] = path2;
+	m_path[3] = path3;
+
+	m_up[2] = up2;
+	m_up[3] = m_pBound->Mtx_GetWorld().ry;
+
+	m_pathTimer = 0.0f;
+}
 
 
 
@@ -1346,49 +1346,49 @@ void IVerminSystem::TVerminTemplate::Prop_Serialize(TScriptDef* pScriptDef) // F
 	pScriptDef->Prop_AddInstPtrList("ReactTo", m_dpReactTo, 64, 0)->SetHelpText("Link to any IObject that the vermin should react to.");
 }
 
+void IVerminSystem::TVerminTemplate::SlayEd_QueryDrawInfo(IVerminSystem* pSystem, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10ec9590
+{
+	unk000.Clear();
+	TArray<IVerminManager::TVermin>& dVermin = static_cast<IVerminManager*>(IVerminManager::GetSingleton())->GetVermin();
+	for (unsigned int i = 0, num = dVermin.Length(); i < num; i++)
+	{
+		unk000.Add(dVermin[i].m_idsName);
+	}
+	if (!unk000.Length())
+		unk000.Add(TIDStringLiteral("None"));
+	if (!unk000.Contains(m_idsVerminName))
+		m_idsVerminName = TIDStringLiteral("None");
 
+	m_dSplineID.Clear();
+	for (int i = m_dpSplines.Length() - 1; i > -1; i--)
+	{
+		if (m_dpSplines[i])
+		{
+			dList.Add(new TInstRenderDataLink(pSystem, m_dpSplines[i], TRGB(1.0f, 1.0f, 0.0f), true, 1.0f, false));
+			m_dSplineID.Add(m_dpSplines[i]->GetID());
+			m_dpSplines[i]->SlayEd_DrawSpline(dList);
+		}
+		else
+		{
+			m_dpSplines.Remove(i);
+		}
+	}
 
+	for (unsigned int i = 0, num = m_dpBounds.Length(); i < num; i++)
+	{
+		dList.Add(new TInstRenderDataLink(pSystem, m_dpBounds[i], TRGB(0.0f, 1.0f, 1.0f), true, 1.0f, false));
+	}
 
+	for (unsigned int i = 0, num = m_dpReactTo.Length(); i < num; i++)
+	{
+		dList.Add(new TInstRenderDataLink(pSystem, m_dpReactTo[i], TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0, num = m_dpSpawnPoint.Length(); i < num; i++)
+	{
+		dList.Add(new TInstRenderDataLink(pSystem, m_dpSpawnPoint[i], TRGB(0.0f, 0.0f, 0.0f), true, 1.0f, false));
+	}
+}
 
 
 

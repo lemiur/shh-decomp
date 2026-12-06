@@ -29,7 +29,7 @@ struct TCharEvent_TickEvent : public TCharEventNode
 	unsigned short GetTick() const { return m_tick; }
 	unsigned char GetFlags() const { return m_flags; }
 private:
-	friend struct TTimeScrubberSequenceEventBase; friend struct TInGameCreateTickEventGroup;
+	friend struct TTimeScrubberSequenceEventBase; friend struct TInGameCreateTickEventGroup; friend struct TI_C_D_D_Creator;
 	void SetTick(unsigned short tick) { m_tick = tick; }
 	unsigned short m_tick;
 	unsigned char m_flags;
@@ -69,7 +69,7 @@ struct TCharEvent_LoadSound : public TCharEventNode, public TCharEventPool<TChar
 	virtual void Init(TCharEventManager* pParent);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual bool InGameSequenceEditorValidateEventData(TInGameSequenceEditorBaseGroup* pDisplay);
-private: friend struct TCharEventManager;
+private: friend struct TCharEventManager; friend struct TI_C_D_D_Creator;
 	GSound* m_pSound;
 	TString m_soundCueName;
 };
@@ -115,7 +115,7 @@ struct TCharEvent_Footstep : public TCharEvent_TickEvent, public TCharEventPool<
 	virtual void Event_Trigger(TCharEventManager* pParent);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	const char* GetType() { return m_type.GetBufPtr(); }
-private:
+private: friend struct TI_C_D_D_Creator;
 	float m_volume;
 	float m_pitchVariation;
 	float m_range;
@@ -183,7 +183,7 @@ struct TCharEvent_PlaySound : public TCharEvent_TickEvent, public TCharEventPool
 	TCharEvent_PlaySound() : m_volume(100.0f), m_pitchVariation(0.0f), m_loopCount(1), m_range(1000.0f) {} // FUNCTION: SHH 0x10728100
 	virtual void Event_Trigger(TCharEventManager* pParent);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
-private:
+private: friend struct TI_C_D_D_Creator;
 	float m_volume;
 	float m_pitchVariation;
 	int m_loopCount;
