@@ -2704,7 +2704,7 @@ bool TDialogueEngine::CanCharacterPlayTypeIndex(ICharacter* pCharacter, int inde
 					{
 						if (!WillPlayingLineBlock(pCharacter, t))
 							return true;
-						ct.m_lastTimeAttempted = MMax(0.0f, time - t.m_minTimeChar * TGO::Rand(0.5f));
+						ct.m_lastTimeAttempted = MathMax(0.0f, time - t.m_minTimeChar * TGO::Rand(0.5f));
 					}
 					else
 					{
@@ -4226,7 +4226,7 @@ template void TArray<TDialogueType>::SetLength(int, TDialogueType const&);
 template TDialogueType& TArray<TDialogueType>::At(int);
 // FUNCTION: SHH 0x1013cae0 ??$Destroy@PAUTDialogueType@@@opt@@YAXPAUTDialogueType@@0@Z
 template void opt::Destroy<TDialogueType*>(TDialogueType*, TDialogueType*);
-// STUB: SHH 0x1013cb40 ?SetLength@?$TArray@UTDialogueLine@@@@QAEXHABUTDialogueLine@@@Z // A retail referent still differs in the byte comparison.
+// FUNCTION: SHH 0x1013cb40 ?SetLength@?$TArray@UTDialogueLine@@@@QAEXHABUTDialogueLine@@@Z
 template void TArray<TDialogueLine>::SetLength(int, TDialogueLine const&);
 // FUNCTION: SHH 0x1013ccc0 ??$Destroy@PAUTDialogueLine@@@opt@@YAXPAUTDialogueLine@@0@Z
 template void opt::Destroy<TDialogueLine*>(TDialogueLine*, TDialogueLine*);
@@ -4308,7 +4308,7 @@ template void TArray<TDialogueCondition>::Expand(int);
 template void TArray<TDialogueType>::Erase(TDialogueType*, TDialogueType*);
 // FUNCTION: SHH 0x101405e0 ?Expand@?$TArray@UTDialogueType@@@@AAEXH@Z
 template void TArray<TDialogueType>::Expand(int);
-// STUB: SHH 0x10140680 ?Erase@?$TArray@UTDialogueLine@@@@QAEXPAUTDialogueLine@@0@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x10140680 ?Erase@?$TArray@UTDialogueLine@@@@QAEXPAUTDialogueLine@@0@Z
 template void TArray<TDialogueLine>::Erase(TDialogueLine*, TDialogueLine*);
 // FUNCTION: SHH 0x10140770 ?Expand@?$TArray@UTDialogueLine@@@@AAEXH@Z
 template void TArray<TDialogueLine>::Expand(int);
@@ -4490,12 +4490,12 @@ template void detail::WriteArrayHeader(TArchive&, const TArray<TDialogueSpeaker>
 // FUNCTION: SHH 0x1013ed50 ??0TAnimationDirection@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1013ee40 ??4TDialogueEvent@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x1013eee0 ??0TDialogueType@@QAE@ABU0@@Z
-// STUB: SHH 0x1013f010 ??0TDialogueLine@@QAE@ABU0@@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x1013f010 ??0TDialogueLine@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1013f1e0 ??0TDialogueEvent@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1013f440 ??$UninitializedCopy@PAUTFeedbackEntry@TFeedbackEngine@@PAU12@@opt@@YAXPAUTFeedbackEntry@TFeedbackEngine@@00@Z
 // FUNCTION: SHH 0x10141bf0 ??4TAnimationDirection@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10141cf0 ??4TDialogueType@@QAEAAU0@ABU0@@Z
-// STUB: SHH 0x10141e20 ??4TDialogueLine@@QAEAAU0@ABU0@@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10141e20 ??4TDialogueLine@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10143610 ??$MoveOpt@PAUTFeedbackEntry@TFeedbackEngine@@PAU12@@detail@opt@@YAXPAUTFeedbackEntry@TFeedbackEngine@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10143740 ??$UninitializedCopy@PAUTCameraDirection@@PAU1@@opt@@YAXPAUTCameraDirection@@00@Z
 // FUNCTION: SHH 0x10143800 ??$Move@PAUTCameraDirection@@PAU1@@opt@@YAXPAUTCameraDirection@@00@Z
@@ -4506,7 +4506,7 @@ template void detail::WriteArrayHeader(TArchive&, const TArray<TDialogueSpeaker>
 // FUNCTION: SHH 0x10143e80 ??$UninitializedCopy@PAUTDialogueSpeaker@@PAU1@@opt@@YAXPAUTDialogueSpeaker@@00@Z
 // FUNCTION: SHH 0x10144000 ??$UninitializedCopy@PAUTDialogueCondition@@PAU1@@opt@@YAXPAUTDialogueCondition@@00@Z
 // FUNCTION: SHH 0x10144120 ??$UninitializedCopy@PAUTDialogueType@@PAU1@@opt@@YAXPAUTDialogueType@@00@Z
-// STUB: SHH 0x10144230 ??$UninitializedCopy@PAUTDialogueLine@@PAU1@@opt@@YAXPAUTDialogueLine@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10144230 ??$UninitializedCopy@PAUTDialogueLine@@PAU1@@opt@@YAXPAUTDialogueLine@@00@Z
 // FUNCTION: SHH 0x101445a0 ??$MoveOpt@PAUTAnimationDirection@@PAU1@@detail@opt@@YAXPAUTAnimationDirection@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10144690 ??$MoveOpt@PAUTEventDirection@@PAU1@@detail@opt@@YAXPAUTEventDirection@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10144940 ??$MoveOpt@PAUTDialogueEventShortcut@@PAU1@@detail@opt@@YAXPAUTDialogueEventShortcut@@00U?$IsPODTag@$0A@@01@@Z
@@ -4514,4 +4514,11 @@ template void detail::WriteArrayHeader(TArchive&, const TArray<TDialogueSpeaker>
 // FUNCTION: SHH 0x10144b40 ??$MoveOpt@PAUTDialogueSpeaker@@PAU1@@detail@opt@@YAXPAUTDialogueSpeaker@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10144c50 ??$MoveOpt@PAUTDialogueCondition@@PAU1@@detail@opt@@YAXPAUTDialogueCondition@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10144d30 ??$MoveOpt@PAUTDialogueType@@PAU1@@detail@opt@@YAXPAUTDialogueType@@00U?$IsPODTag@$0A@@01@@Z
-// STUB: SHH 0x10144df0 ??$MoveOpt@PAUTDialogueLine@@PAU1@@detail@opt@@YAXPAUTDialogueLine@@00U?$IsPODTag@$0A@@01@@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10144df0 ??$MoveOpt@PAUTDialogueLine@@PAU1@@detail@opt@@YAXPAUTDialogueLine@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x1013fb90 ??0?$TSList@UTDialogueEvent@@@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10141fa0 ??4?$TSList@UTDialogueEvent@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10142670 ?Insert@?$TSList@UTDialogueEvent@@@@QAE?AUiterator@1@U21@ABU1@@Z
+// FUNCTION: SHH 0x10143b40 ?Insert@?$TSList@UTDialogueEvent@@@@QAE?AUiterator@1@U21@00@Z
+// FUNCTION: SHH 0x10144770 ?Insert@?$TSList@UTDialogueEvent@@@@QAE?AUiterator@1@U21@ABUTDialogueEvent@@@Z
+// FUNCTION: SHH 0x1013a0c0 ?Serialize@?$TSList@UTDialogueEvent@@@@QAEXAAUTArchive@@@Z
+template void TSList<TDialogueEvent>::Serialize(TArchive&);
