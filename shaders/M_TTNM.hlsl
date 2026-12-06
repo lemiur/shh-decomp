@@ -1,0 +1,76 @@
+// M_TTNM -- the triple-textured normal-mapped material (TRndMaterial_TripleTexturedNormalMap): three diffuse layers,
+// each laid over the last by its own alpha, the second and third on their own UV sets, with M_NM's specular map and
+// tangent-space normal map on the first UV set.
+#include "MaterialVertexThreeUV.hlsli"
+
+float4 mEnableParallaxSelfIllum : register(c99);
+float4 mDiffuseMultiplier : register(c104);
+float4 mSpecularMultiplier : register(c105);
+float2 mNormalAndParallaxScale : register(c106);
+float mSpecularPower : register(c107);
+sampler2D texture0 : register(s0);
+sampler2D texture1 : register(s1);
+sampler2D texture2 : register(s2);
+sampler2D specularMap : register(s3);
+sampler2D normalMap : register(s4);
+
+struct Surface
+{
+	half4 albedo;
+	half3 specular;
+	half selfIllum;
+	half3 normal;
+	float specularPower;
+};
+
+Surface GetSurface(PS_INPUT input)
+{
+	Surface surface;
+	half4 bumpSample = tex2D(normalMap, input.texCoord.xy);
+	half2 bump = (bumpSample.yw * 2 - 1) * mNormalAndParallaxScale.x;
+	surface.normal = normalize(bump.y * input.tangent + bump.x * input.binormal.xyz + input.normal.xyz);
+	surface.albedo = tex2D(texture0, input.texCoord.xy);
+	half4 layer1 = tex2D(texture1, input.texCoord1.xy);
+	half4 layer2 = tex2D(texture2, input.texCoord1.zw);
+	surface.albedo.rgb = lerp(surface.albedo.rgb, layer1.rgb, layer1.a);
+	surface.albedo.rgb = lerp(surface.albedo.rgb, layer2.rgb, layer2.a);
+	half4 specular = tex2D(specularMap, input.texCoord.xy);
+	surface.specular = mEnableParallaxSelfIllum.x ? specular.r : specular.rgb;
+	surface.selfIllum = specular.b * mEnableParallaxSelfIllum.x;
+	surface.specularPower = mSpecularPower;
+	return surface;
+}
+
+#include "MaterialLighting.hlsli"
+
+VS_LIT_THREEUV(VS_DNLM0, GEOMETRY_DYNAMIC) // SHADER: vs_3_0 VS_DNLM0
+VS_LIGHTMAPPED_THREEUV(VS_DNLM1, GEOMETRY_DYNAMIC) // SHADER: vs_3_0 VS_DNLM1
+VS_LIT_THREEUV(VS_SKLM0, GEOMETRY_SKINNED) // SHADER: vs_3_0 VS_SKLM0
+VS_LIGHTMAPPED_THREEUV(VS_SKLM1, GEOMETRY_SKINNED) // SHADER: vs_3_0 VS_SKLM1
+VS_LIT_THREEUV(VS_STLM0, GEOMETRY_STATIC) // SHADER: vs_3_0 VS_STLM0
+VS_LIGHTMAPPED_THREEUV(VS_STLM1, GEOMETRY_STATIC) // SHADER: vs_3_0 VS_STLM1
+
+#define LIT_PS(sunlight, projectors, lightmap) \
+	float4 PS_##sunlight##projectors##lightmap(PS_INPUT input) : COLOR \
+	{ return LitPixel(input, sunlight, projectors, lightmap); }
+
+LIT_PS(0, 0, 0) // SHADER: ps_3_0 PS_000
+LIT_PS(0, 0, 1) // SHADER-STUB: ps_3_0 PS_001 literal pool order (same instructions)
+LIT_PS(0, 1, 0) // SHADER: ps_3_0 PS_010
+LIT_PS(0, 1, 1) // SHADER-STUB: ps_3_0 PS_011 literal pool order (same instructions)
+LIT_PS(0, 2, 0) // SHADER: ps_3_0 PS_020
+LIT_PS(0, 2, 1) // SHADER-STUB: ps_3_0 PS_021 literal pool order (same instructions)
+LIT_PS(0, 3, 0) // SHADER-STUB: ps_3_0 PS_030 matches SHADERS.PAK; the low build: literal pool order (same instructions)
+LIT_PS(0, 3, 1) // SHADER-STUB: ps_3_0 PS_031 literal pool order (same instructions)
+LIT_PS(0, 4, 0) // SHADER: ps_3_0 PS_040
+LIT_PS(0, 4, 1) // SHADER-STUB: ps_3_0 PS_041 literal pool order (same instructions)
+LIT_PS(1, 0, 0) // SHADER-STUB: ps_3_0 PS_100 framework: the sun's lerp (one lrp fewer than the pak); the low build: same instructions in another order or register allocation
+LIT_PS(1, 0, 1) // SHADER-STUB: ps_3_0 PS_101 framework: the sun's lerp (one lrp fewer than the pak); the low build: same instructions in another order or register allocation
+LIT_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 framework: the sun's lerp (one lrp fewer than the pak); the low build: same instructions in another order or register allocation
+LIT_PS(1, 1, 1) // SHADER-STUB: ps_3_0 PS_111 framework: the sun's lerp (one lrp fewer than the pak); the low build: same instructions in another order or register allocation
+LIT_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 framework: the sun's lerp (one lrp fewer than the pak); the low build: same instructions in another order or register allocation
+LIT_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 framework: the sun's lerp (one lrp fewer than the pak); the low build: same instructions in another order or register allocation
+LIT_PS(1, 3, 0) // SHADER-STUB: ps_3_0 PS_130 framework: the sun's lerp (one lrp fewer than the pak); the low build: same instructions in another order or register allocation
+LIT_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 framework: the sun's lerp (one lrp fewer than the pak); the low build: same instructions in another order or register allocation
+LIT_PS(1, 4, 0) // SHADER-STUB: ps_3_0 PS_140 framework: the sun's lerp (one lrp fewer than the pak); the low build: same instructions in another order or register allocation
+LIT_PS(1, 4, 1) // SHADER-STUB: ps_3_0 PS_141 framework: the sun's lerp (one lrp fewer than the pak); the low build: same instructions in another order or register allocation

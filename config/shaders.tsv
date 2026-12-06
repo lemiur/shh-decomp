@@ -14,6 +14,7 @@ pak	Engine\pak\pc\SHADERS.PAK
 pak_sha256	261ff494e0ca067f9dd9ddc706f8afb10eaf4473621ab4b41a2c96eb8ecd9ee6
 pak_low	Engine\pak\pc\SHADERSL.PAK
 pak_low_sha256	e30334dd1e741eccab8d1efc2294f84934db0e37a9cf18eef0b0372a700aa4b9
-# The defines that build the low-quality set (NAME=VALUE, separated by ';'). Not known yet: only the material pixel
-# shaders differ between the two paks (18 of each M_ family's 26 entries).
-low_defines	
+# The defines that build the low-quality set (NAME=VALUE, separated by ';'). Only material pixel shaders differ
+# between the two paks: the low set leaves out the shadow filter's edge refinement (shaders\MaterialLighting.hlsli).
+# The name is ours; the original build's is not recorded anywhere.
+low_defines	LOW_QUALITY_SHADERS

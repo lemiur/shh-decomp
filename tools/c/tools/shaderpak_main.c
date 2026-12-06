@@ -7,10 +7,12 @@
 //       build\shaders\<pak name> in the checkout)
 //   shaderpak disasm <file>...
 //       prints the disassembly of compiled shader files (a .pso/.vso from a pak, or one fxc wrote)
-//   shaderpak match [<file.hlsl>...] [--summary] [--diff <text>]
+//   shaderpak match [<file.hlsl>...] [--summary] [--diff <text> [--low]] [--out <dir>]
 //       compiles each entry point the HLSL under shaders\ marks (every file, or the files named) and compares it
-//       with the paks of config\shaders.tsv, found under game_dir; --summary prints only what needs attention, and
+//       with the paks of config\shaders.tsv, found under game_dir; --summary prints only what needs attention,
 //       --diff prints the disassembly of ours against the pak's for the first shader whose name contains the text
+//       (with --low, our low-quality build against the low-quality pak's), and --out writes every shader it
+//       compiled as <dir>\<name>.pso or .vso (the low-quality build as <dir>\low\<name>.pso)
 // A game folder stands for the SHADERS*.PAK files under it. --match keeps the shaders whose name contains the text
 // (case ignored). Exit status: 0, 1 when a shader is malformed or did not disassemble (match: when a claimed shader
 // does not match the pak), 2 on a usage or input error.
@@ -357,6 +359,8 @@ static void scan_markers(const char *path, MarkerVec *out)
     for (char *line = text; line;) {
         char *nl = strchr(line, '\n');
         if (nl) *nl = 0;
+        size_t len = strlen(line);
+        if (len && line[len - 1] == '\r') line[len - 1] = 0; // a CRLF checkout: the entry point ends the line
         lineno++;
         char *tag = strstr(line, "// SHADER");
         if (tag && (starts_with(tag, "// SHADER:") || starts_with(tag, "// SHADER-STUB:"))) {
@@ -508,14 +512,36 @@ static void print_disasm_diff(pD3DDisassemble disasm, const char *name, const Co
     free(b);
 }
 
+// --out: <dir>\<name>.pso or .vso, and the low-quality build under <dir>\low.
+static void write_compiled(const char *dir, const ShaderMarker *m, const Compiled *ours, const Compiled *ours_low)
+{
+    const char *ext = starts_with(m->profile, "vs_") ? "vso" : "pso";
+    for (int low = 0; low < 2; low++) {
+        const Compiled *code = low ? ours_low : ours;
+        if (!code) continue;
+        char *folder = low ? path_join(dir, "low") : xstrdup(dir);
+        make_dirs(folder);
+        char *name = xsprintf("%s.%s", m->pak_name, ext);
+        char *path = path_join(folder, name);
+        if (!write_file(path, code->code, code->size)) die("cannot write %s", path);
+        free(path);
+        free(name);
+        free(folder);
+    }
+}
+
 static int cmd_match(int argc, char **argv)
 {
     bool summary = false;
     const char *diff = NULL;
+    bool diff_low = false;
+    const char *out_dir = NULL;
     StrVec files = {0};
     for (int i = 0; i < argc; i++) {
         if (!strcmp(argv[i], "--summary")) summary = true;
         else if (!strcmp(argv[i], "--diff") && i + 1 < argc) diff = argv[++i];
+        else if (!strcmp(argv[i], "--low")) diff_low = true;
+        else if (!strcmp(argv[i], "--out") && i + 1 < argc) out_dir = argv[++i];
         else if (!strncmp(argv[i], "--", 2)) die("match: unknown option %s", argv[i]);
         else VEC_PUSH(files, xstrdup(argv[i]));
     }
@@ -532,6 +558,7 @@ static int cmd_match(int argc, char **argv)
         free(dir);
     }
     MarkerVec markers = {0};
+    if (diff_low && !diff) die("match: --low goes with --diff");
     for (size_t i = 0; i < files.len; i++) scan_markers(files.data[i], &markers);
     if (!markers.len) { printf("no shader markers under shaders\\\n"); return 0; }
     for (size_t i = 0; i < markers.len; i++)
@@ -572,6 +599,7 @@ static int cmd_match(int argc, char **argv)
         bool low_ok = true;
         if (low_defines) low_ok = compile_entry(compile, m, c.flags, low_defines, &ours_low);
         else ours_low = ours;
+        if (out_dir) write_compiled(out_dir, m, &ours, low_ok ? &ours_low : NULL);
         char *detail, *low_detail = NULL;
         const char *status = compare_entry(&high, m->pak_name, &ours, &detail);
         const char *low_status = low_ok ? compare_entry(&low, m->pak_name, &ours_low, &low_detail) : "ERROR";
@@ -584,7 +612,9 @@ static int cmd_match(int argc, char **argv)
             printf("%-7s %-5s %s (%s; low %s)%s%s\n", status, m->stub ? "stub" : "", m->pak_name, detail, low_status,
                    m->stub && *m->reason ? " " : "", m->stub ? m->reason : "");
         if (diff && !diffed && contains_ci(m->pak_name, diff)) {
-            print_disasm_diff(disasm, m->pak_name, &ours, &high);
+            if (diff_low && !low_ok)
+                fprintf(stderr, "shaderpak: the low-quality build of %s did not compile\n", m->pak_name);
+            else print_disasm_diff(disasm, m->pak_name, diff_low ? &ours_low : &ours, diff_low ? &low : &high);
             diffed = true;
         }
         free(detail);
@@ -606,7 +636,7 @@ static void usage(void)
     fprintf(stderr, "usage: shaderpak list <pak|game folder>... [--match <text>]\n"
                     "       shaderpak extract <pak|game folder>... [--match <text>] [--out <dir>] [--raw]\n"
                     "       shaderpak disasm <file>...\n"
-                    "       shaderpak match [<file.hlsl>...] [--summary] [--diff <text>]\n");
+                    "       shaderpak match [<file.hlsl>...] [--summary] [--diff <text> [--low]] [--out <dir>]\n");
     exit(2);
 }
 
