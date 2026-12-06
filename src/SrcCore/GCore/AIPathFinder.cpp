@@ -14,8 +14,8 @@
 #include "AIAttributes.h"
 #include "AIFaceValidators.h"
 #include "StdTimer.h"
-
-
+#include "GObjects/GO.h"
+#include "GObjects/ICharacter.h"
 
 
 
@@ -209,101 +209,101 @@ bool TAIPathFinder::GetClosestFace(TAI* pAI, const TVector& vPos, TNMFaceLocater
 
 
 
-bool TAIPathFinder::GetClosestNodeOnFace(TAI* pAI, const TVector& vFrom, const TVector& vClosestTo, const TNMFaceLocater& face, int& nID) // STUB: SHH 0x106a8820
+bool TAIPathFinder::GetClosestNodeOnFace(TAI* pAI, const TVector& vFrom, const TVector& vClosestTo, const TNMFaceLocater& face, int& nID) // FUNCTION: SHH 0x106a8820
 {
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-	return false; // placeholder
+	if (!face.IsValid())
+	{
+		return false;
+	}
+
+	float fBestDistSq = FLT_MAX;
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	nID = -1;
+
+	TNMFaceLocater faceLoc = face;
+	TNMFace* pFace = pNavMesh->GetFace(faceLoc);
+
+	if (!TAIFaceValidator_NotDisabled::Validate(pAI, face, true))
+	{
+		return false;
+	}
+
+	static TArray<unsigned int> dPathNodeIndices;
+	dPathNodeIndices.Clear();
+	TArray<TNM_PathNode>& dPathNodes = TNMPathNodeManager::GetPathNodeList();
+	TNMPathNodeManager::GetPathNodeIdx(face, dPathNodeIndices);
+
+	for (unsigned int iNode = 0; iNode < (unsigned int)dPathNodeIndices.Length(); iNode++)
+	{
+		TNM_PathNode& pathNode = dPathNodes[dPathNodeIndices[iNode]];
+		TNMEdge* pEdge = pNavMesh->GetEdge(pathNode.m_data);
+
+
+
+
+
+
+
+
+
+		ASSERT(pEdge);
+		if ((pathNode.m_flags & 1) > 0 || (pathNode.m_flags & 2) > 0)
+		{
+			continue;
+		}
+
+		float fDistSq = (pathNode.m_vLocation - vClosestTo).LengthSquared();
+		if (fDistSq < fBestDistSq)
+		{
+			if (pFace->GetFaceFlags() & 1)
+			{
+				TVector vTestFrom = vFrom;
+				vTestFrom += pAI->GetOrientationPlane().n * 6.0;
+				TVector vTestTo = pathNode.m_vLocation;
+				vTestTo += pAI->GetOrientationPlane().n * 6.0;
+				TCollision coll;
+				IObject* pHitObject = 0;
+				if (TGO::TestCollision_LineTrace(coll, vTestFrom, vTestTo, 6.0f, 0x18, &pHitObject, 0) && pHitObject != pAI->m_pCharacter)
+				{
+					unsigned int iBlocker = 0;
+					bool bHitBlocker = false;
+					while (IObject* pBlocker = pNavMesh->GetBlocker(faceLoc, static_cast<unsigned char>(iBlocker++)))
+					{
+						if (pBlocker == pHitObject)
+						{
+							bHitBlocker = true;
+							break;
+						}
+					}
+					if (bHitBlocker)
+					{
+						continue;
+					}
+				}
+			}
+			fBestDistSq = fDistSq;
+			nID = dPathNodeIndices[iNode];
+		}
+	}
+
+	return nID != -1;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
