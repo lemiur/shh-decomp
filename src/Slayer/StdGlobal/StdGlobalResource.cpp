@@ -60,13 +60,13 @@ struct TPakFileEntry
 	char fileName[64]; unsigned int flags; float origSize; unsigned int filePos;
 	unsigned int fileSize; short streamGroup; unsigned short type; unsigned int unCompressedSize;
 };
-
-
-
-
-
-
-
+static const char* s_resourceFlagNames[15] = {
+	"resourceflag_precached", "resourceflag_platform_pc", "resourceflag_platform_x360",
+	"resourceflag_platform_ps3", "resourceflag_compressed", "resourceflag_streaming",
+	"resourceflag_scriptbound", "resourceflag_has_instances", "resourceflag_globalpak",
+	"resourceflag_missing", "resourceflag_ignore", "resourceflag_dead",
+	"resourceflag_nofailmessage", "resourceflag_noautoload", "resourceflag_xboxcompressed"
+};
 
 
 
@@ -309,79 +309,79 @@ bool Report_LoadTextureHeader(const TResource_Base& res, TSYTImageHeader& header
 
 
 
-// STUB: SHH 0x10f122b0 void TResourceManager::PreCacheGlobalResources() // Open. The PC global precache list, its options, and the dependency walk remain open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TResourceManager::PreCacheGlobalResources() // FUNCTION: SHH 0x10f122b0
+{
+	if (IsPackMode())
+		return;
+	bool bWasInGlobalPhase = m_bIsGlobalPreCachePhase;
+	if (!bWasInGlobalPhase)
+		m_bIsGlobalPreCachePhase = true;
+	char extensions[45][10] = { 0 };
+	for (int i = 0; i < 45; ++i)
+	{
+		StrCpy(extensions[i], QueryResourceTypeExtension(i));
+		if (!StrNICmp(extensions[i], ".x2_", 4))
+			StrCpy(&extensions[i][1], &extensions[i][4]);
+		else if (!StrNICmp(extensions[i], ".p3_", 4))
+			StrCpy(&extensions[i][1], &extensions[i][4]);
+		else if (!StrNICmp(extensions[i], ".ps3_", 5))
+			StrCpy(&extensions[i][1], &extensions[i][5]);
+	}
+	TTextReaderParams textparams("", "'\"", " \t", "#");
+	textparams.bIgnoreEmptyLines = textparams.bConvertToLowerCase = true;
+	TResource<TTextReader> pReader;
+	IStandard->base.pIF->pRes->PreCache(pReader, "global_resources.cfg", RESOURCETYPE_STANDARDTEXT, 0);
+	IStandard->base.pIF->Res()->Lock(pReader.m_pResBase, &textparams);
+	if (pReader.IsPtrValid())
+	{
+		TArray<TFileName> matches;
+		char file[1024];
+		for (unsigned int iLine = 0; iLine < pReader->nLines; ++iLine)
+		{
+			StrNCpy(file, pReader->GetLineString(iLine, 0), 1024);
+			unsigned int type = 0;
+			unsigned int flags = 0;
+			for (unsigned int i = 0; i < 45; ++i)
+			{
+				const char* ext = extensions[i];
+				unsigned int fileLen = StrLen(file);
+				unsigned int extLen = StrLen(ext);
+				if (extLen > 0 && fileLen > extLen && !StrICmp(&file[fileLen - extLen], ext))
+				{
+					type = i;
+					file[fileLen - extLen] = 0;
+					break;
+				}
+			}
+			int numStrings = pReader->GetLineStringCount(iLine);
+			for (unsigned int iString = 1; iString < static_cast<unsigned int>(numStrings); ++iString)
+			{
+				const char* str = pReader->GetLineString(iLine, iString);
+				bool found = false;
+				for (unsigned int iFlag = 0; iFlag < 15; ++iFlag)
+				{
+					if (!StrCmp(s_resourceFlagNames[iFlag], str))
+					{
+						flags |= (1 << iFlag);
+						found = true;
+						break;
+					}
+				}
+			}
+			if (StrStr(file, "*"))
+				m_pTree->QueryWildcards(file, type, matches);
+			else
+				matches.Add(file);
+			unsigned int numMatches = matches.Length();
+			for (unsigned int i = 0; i < numMatches; ++i)
+				PreCache(matches[i].GetFile(REMOVE_EXT), type, flags);
+			matches.Clear();
+		}
+	}
+	IStandard->base.pIF->Res()->Unlock(pReader.m_pResBase, false, false);
+	if (!bWasInGlobalPhase)
+		m_bIsGlobalPreCachePhase = false;
+}
 
 
 
