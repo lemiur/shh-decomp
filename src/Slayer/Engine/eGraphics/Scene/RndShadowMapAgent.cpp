@@ -117,7 +117,7 @@ static TVector s_sunFocusPos; // GLOBAL: SHH 0x11e56560
 static int s_sunlightFrozen = 1; // GLOBAL: SHH 0x11901054
 static bool s_bDoubleBufferedGrid; // GLOBAL: SHH 0x11e56258
 static bool s_bSunlightDirty; // GLOBAL: SHH 0x11e56259
-
+static TRndProjectorLight* s_pMasterSunlight; // GLOBAL: SHH 0x11e56264
 
 
 
@@ -371,7 +371,6 @@ static TRndPersonalizedProjectorGroup* GetPersonalizedProjectorGroup(TRndProject
 		return pGroup;
 	}
 	return 0;
-
 
 
 
@@ -1379,7 +1378,6 @@ unsigned int TRndShadowMapAgent::UpdateGridProjectors(TRndCamera* pCamera, TRndP
 
 
 
-
 }
 
 
@@ -1900,7 +1898,6 @@ unsigned int TRndShadowMapAgent::CalcClippedFrustumViewport(TRndCamera* pCamera,
 
 
 
-
 }
 
 
@@ -2145,102 +2142,105 @@ void TRndShadowMapAgent::ProcessPersonalizedProjectorRequests() // FUNCTION: SHH
 }
 
 
-TRndPersonalizedProjectorGroup::TCandidateLink* TRndShadowMapAgent::AddPersonalizedProjector(TRndProjectorLight* pProjector, const TBoundSphere& concatBound, TRndPersonalizedProjectorGroup::TCandidateLink* pCandidate, unsigned int numCandidates) // STUB: SHH 0x1112e490 // Candidate allocation and the personalized-projector update path are incomplete.
+TRndPersonalizedProjectorGroup::TCandidateLink* TRndShadowMapAgent::AddPersonalizedProjector(TRndProjectorLight* pProjector, const TBoundSphere& concatBound, TRndPersonalizedProjectorGroup::TCandidateLink* pCandidate, unsigned int numCandidates) // FUNCTION: SHH 0x1112e490
 {
+	TRndProjectorLight* pPersonalizedProjector = s_pPersonalizedProjectors[s_numPersonalizedProjectors++];
+	TRndSMData lightingExcludeFlags(0);
+	bool bNewProjectionWasValid = false;
+	TRndSceneLinkType linkType = RND_SCENELINK_DYNAMIC_LIGHT;
+
+	lightingExcludeFlags.SetBit(pProjector->GetID());
+	pPersonalizedProjector->SetParentSector(pProjector->m_pParentSector);
+
+	if (pProjector->m_flags & RND_LIGHT_FLAG_SUNLIGHT)
+	{
+		TVector centre(concatBound.GetCenter());
+		float radius = concatBound.GetRadius();
+		TMatrix4 lightMtx(s_pMasterSunlight->GetMatrix());
+		TVector camToSun = lightMtx.rl - centre;
+		TVector camToOurSunUnit(-lightMtx.rz.x, -lightMtx.rz.y, -lightMtx.rz.z);
+		float camToSunLength = camToSun.Normalize();
+		float cosTheta = camToSun ^ camToOurSunUnit;
+		float distToOurSun = camToSunLength * cosTheta;
+
+		TVector camToOurSun = camToOurSunUnit * distToOurSun;
+		lightMtx.rl = centre + camToOurSun;
+
+		pPersonalizedProjector->SetLightType(s_pMasterSunlight->m_type);
+		pPersonalizedProjector->ClearProjMatrix();
+		pPersonalizedProjector->SetFOV(radius * 2.0f);
+		pPersonalizedProjector->SetAspectRatio(1.0f);
+		pPersonalizedProjector->SetNearAndFarClip(s_pMasterSunlight->GetNearClip(), distToOurSun + radius);
+		pPersonalizedProjector->SetAttenuationType(s_pMasterSunlight->m_attenuationType, s_pMasterSunlight->m_attenuationPower);
+		pPersonalizedProjector->SetMatrix(lightMtx);
+		pPersonalizedProjector->m_color[0] = s_pMasterSunlight->GetColor();
+		pPersonalizedProjector->m_updateStaticTick = 1;
+		pPersonalizedProjector->m_updateDynamicTick = 1;
+		pPersonalizedProjector->m_flags &= ~0x7ff;
+		pPersonalizedProjector->m_flags |= 0x800034;
+		pPersonalizedProjector->m_flags |= RND_LIGHT_FLAG_ACTIVELYSHADOWCASTING;
+
+		bNewProjectionWasValid = CalculateProjectionForPersonalizedProjector(
+			pCandidate->m_pCamera, pPersonalizedProjector, pPersonalizedProjector, concatBound, s_whiteTextureAtlas);
+	}
+	else
+	{
+		pPersonalizedProjector->SetLightType(pProjector->m_type);
+		pPersonalizedProjector->SetFOV(pProjector->GetFOV());
+		pPersonalizedProjector->SetAspectRatio(pProjector->GetAspectRatio());
+		pPersonalizedProjector->SetShadowmapContainsStatic((pProjector->m_flags & RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_STATIC) ? 1 : 0);
+		pPersonalizedProjector->SetShadowmapContainsDynamic((pProjector->m_flags & RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_DYNAMIC) ? 1 : 0);
+		pPersonalizedProjector->SetAttenuationType(pProjector->m_attenuationType, pProjector->m_attenuationPower);
+		pPersonalizedProjector->SetNearAndFarClip(pProjector->GetNearClip(), pProjector->GetFarClip());
+		pPersonalizedProjector->SetMatrix(pProjector->GetMatrix());
+		pPersonalizedProjector->m_color[0] = pProjector->GetColor();
+		pPersonalizedProjector->m_updateStaticTick = 1;
+		pPersonalizedProjector->m_updateDynamicTick = 1;
+		pPersonalizedProjector->m_flags &= ~0x8007ff;
+		pPersonalizedProjector->m_flags |= (pProjector->m_flags & 0x7ff);
+
+		if (pProjector->m_pStaticCache && pProjector->m_pStaticCache->GetHead())
+		{
+			pPersonalizedProjector->m_pStaticCache = pProjector->m_pStaticCache;
+			linkType = RND_SCENELINK_STATIC_LIGHT;
+		}
+
+		bNewProjectionWasValid = CalculateProjectionForPersonalizedProjector(
+			pCandidate->m_pCamera, pProjector, pPersonalizedProjector, concatBound, pProjector->m_atlas);
+
+		if (bNewProjectionWasValid && !pProjector->m_shadowMap.m_lodBit)
+		{
+			unsigned int totalResolution = static_cast<unsigned int>(TRndAtlasClamp::s_gridResTotalWidth * TRndAtlasClamp::s_gridResTotalHeight);
+			if (s_totalRes > totalResolution)
+			{
+				pProjector->m_shadowMap.m_lodBit = 1;
+			}
+		}
+	}
+
+	if (bNewProjectionWasValid)
+	{
+		m_pInputLists[1]->AddLight(pPersonalizedProjector, linkType);
+
+		TRndSMData lightingIncludeFlags(0);
+		lightingIncludeFlags.SetBit(pPersonalizedProjector->GetID());
+
+		while (numCandidates--)
+		{
+			TRndModel* pModel = pCandidate->m_pModel;
+			AddModelToPersonalizedList(pModel, lightingIncludeFlags);
+			pModel->m_lightReceiverExclusionFlags |= lightingExcludeFlags;
+			pCandidate = pCandidate->m_pNext;
+		}
+
+		return pCandidate;
+	}
+	else
+	{
+		pPersonalizedProjector->ReleaseID();
+	}
+
 	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -4123,7 +4123,7 @@ void TRndShadowMapAgent::Execute() // FUNCTION: SHH 0x11133260
 // STUB: SHH 0x11137290 ??KTVector4@@QBE?AU0@M@Z // The scalar TVector4 multiply needs its original helper body and a viewport-clipping use.
 // STUB: SHH 0x11137390 ?AddCandidate@TRndPersonalizedProjectorGroup@@QAEXPAUTRndCamera@@PAUTRndModel@@M@Z // The sorted candidate insertion needs its personalized-projector request caller.
 // FUNCTION: SHH 0x11137450 ?ScaleAtlasToViewport@TRndAtlas@@QAEXABUTRectangle@@ABU1@@Z
-// STUB: SHH 0x111375e0 ?SetBit@TRndSMData@@QAEXI@Z // The existing scene-mask helper is present, but a reconstructed caller must emit it in this unit.
+// FUNCTION: SHH 0x111375e0 ?SetBit@TRndSMData@@QAEXI@Z
 // STUB: SHH 0x11137640 ??0TColor@@QAE@EEEE@Z // The existing color constructor needs a reconstructed atlas rendering caller to emit it in this unit.
 // STUB: SHH 0x11137680 ??0TRndRectanglePrim@@QAE@XZ // The quad position and texture coordinate initialization needs the atlas rendering path.
 // STUB: SHH 0x111377c0 ?Alloc@TRndAtlasOverlay@@QAE_NIIAAI0_N@Z // The directional atlas search and occupancy marking are incomplete.

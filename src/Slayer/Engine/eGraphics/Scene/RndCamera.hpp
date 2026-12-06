@@ -104,7 +104,7 @@ public:
 	TColor m_clearColour;
 	void ActivateVisualFX(const eFXPassType);
 	void Activate();
-	void ClearProjMatrix();
+	void ClearProjMatrix() { m_usageFlags &= ~0x10; m_bIsDirty = true; }
 	void SetProjMatrix(const TMatrix4x4& projMatrix) { m_projMatrix = projMatrix; m_usageFlags |= 0x10; }
 	virtual void SyncFromRenderer();
 	virtual void SyncToRenderer(TRndCameraBase* pOriginalBase);

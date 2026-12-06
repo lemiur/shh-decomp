@@ -47,10 +47,7 @@ inline TRndSMData::TRndSMData()
 
 inline TRndSMData::TRndSMData(unsigned int flag)
 {
-	m_current[0] = flag;
-	m_current[1] = flag;
-	m_current[2] = flag;
-	m_current[3] = flag;
+	SetBits(flag);
 }
 
 inline TRndSMData& TRndSMData::operator|=(const TRndSMData& mask) // FUNCTION: SHH 0x110de330
@@ -189,7 +186,7 @@ public:
 			AllocID();
 		return static_cast<unsigned char>(m_pCamID->m_val);
 	}
-	float GetAspectRatio() const;
+	float GetAspectRatio() const { return m_projection.m_aspect; }
 	void GetDepthMinMax(float& zmin, float& zmax) const;
 	bool IsOrthogonal() const;
 	bool IsProjector() const { return (m_usageFlags & RND_CAMERA_PROJECTOR) != 0; }

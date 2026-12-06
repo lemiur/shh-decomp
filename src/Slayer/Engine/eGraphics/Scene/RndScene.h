@@ -215,7 +215,7 @@ public:
 	void SyncFromRenderer(); // rndscene.cpp:749
 	void AddCamera(const TRndCamera* pCamera); // rndscene.cpp:100
 	bool AddRenderable(TRndRenderable* pRenderable, unsigned int addPerFrame); // rndscene.cpp:173
-	void AddLight(const void* pLight, TRndSceneLinkType type); // rndscene.h:346
+	void AddLight(const void* pLight, TRndSceneLinkType type) { m_lightList.CreateAndAddLink(pLight, type); } // rndscene.h:346
 	void AddReflectionPlane(const void* pReflectionPlane, TRndSceneLinkType type); // rndscene.h:347
 	bool AddPersistentLight(const void* pLight); // rndscene.cpp:144
 	void AddMaterial(TRndMaterial* pMaterial); // rndscene.h:349
