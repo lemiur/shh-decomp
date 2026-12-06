@@ -202,7 +202,7 @@ struct TResourceManager
 	template <typename T> void GetResource(TResource<T>& res, const TFileName& filename, unsigned int type);
 	template <typename T> void GetResource(TResource<T>& res, const TIDString& filename, unsigned int type);
 	template <typename T> void PreCache(TResource<T>& res, const TFileName& filename, unsigned int type, unsigned int flags = 0);
-	template <typename T> void PreCache(TResource<T>& res, const TIDString& filename, unsigned int type, unsigned int flags = 0);
+	template <typename T> void PreCache(TResource<T>& res, const TIDString& filename, unsigned int type, unsigned int flags = 0); template <typename T> bool Lock(TResource<T>& res, TTextReaderParams* readerParams = 0); template <typename T> bool Unlock(TResource<T>& res, bool unlockAll = false, bool unloadEvenIfPersistent = false);
 	TResource_Base* FindResource(const TIDString& filename, unsigned int type); // stdglobalresource.cpp:593
 	void DisableResource(const TIDString& filename, unsigned int type); // stdglobalresource.cpp:972
 	void DisableResource(TResource_Base* pResource); // stdglobalresource.cpp:981
@@ -725,6 +725,12 @@ template <class T>
 inline void TResourceManager::PreCache(TResource<T>& res, const TFileName& filename, unsigned int type, unsigned int flags)
 {
 	PreCache(res, TIDString(filename.GetFile(REMOVE_EXT)), type, flags);
+}
+
+template <class T>
+inline bool TResourceManager::Lock(TResource<T>& res, TTextReaderParams* readerParams)
+{
+	return Lock(res.m_pResBase, readerParams);
 }
 
 template <class T>

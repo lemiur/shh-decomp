@@ -6,14 +6,15 @@
 #include "../system/rndDeviceManager.h"
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdMem_Track.h"
+#include "RndPortal.h"
+#include "RndPortalAgent.h"
+#include "../system/RndDisplayManager.h"
+#include "../system/RndDirectory.h"
+#include "../../../Standard/StdArchive.h"
+#include "../../../Standard/StdFile.h"
+#include "../../../StdGlobal/StdGlobalStream.h"
 
 TResource<TRndWorld> TRndWorld::s_world; // GLOBAL: SHH 0x11e0da90
-
-
-
-
-
-
 
 
 TRndWorld::TRndWorld() // FUNCTION: SHH 0x110ff750
@@ -35,7 +36,7 @@ TRndWorld::~TRndWorld() // STUB: SHH 0x110ff850 // Including StdDynArray.hpp mat
 	for (unsigned int i = 0; i < m_nSectors; ++i)
 	{
 		if (m_sectors[i].IsPtrValid())
-			IStandard->base.pIF->Res()->Unlock(m_sectors[i].GetResourceBase(), true, false);
+			IStandard->base.pIF->Res()->Unlock(m_sectors[i], true, false);
 	}
 	delete[] m_pSectorIsValid;
 	delete[] m_sectors;
@@ -48,9 +49,94 @@ TRndWorld::~TRndWorld() // STUB: SHH 0x110ff850 // Including StdDynArray.hpp mat
 
 
 
-void* TRndWorld::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // STUB: SHH 0x110ff990 // World archive chunk handling and allocation need reconstruction.
+void* TRndWorld::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x110ff990
 {
-	return 0;
+	Mem_PushCategory("World", MEMORYGROUP_ENVIRONMENT_ART);
+	TRndWorld* pWorld = new TRndWorld;
+	pWorld->m_loadedFilename = filename;
+	archive.BeginEIFFMode();
+	if (archive.version < 0xb0011)
+	{
+		int nSector;
+		TEIFFFileDependency* dSector;
+		archive.FileDependencies(nSector, dSector);
+		for (int i = 0; i < nSector; ++i)
+		{
+			pWorld->m_sectorNames.Add(static_cast<const char*>(dSector[i].name));
+		}
+		delete[] dSector;
+		if (archive.version > 0xb0000)
+		{
+			float ambientSkydomeIntensity;
+			float materialIndirectScale;
+			archive << ambientSkydomeIntensity;
+			archive << materialIndirectScale;
+		}
+	}
+	else
+	{
+		archive.ChunkBegin("MYSC", 0xffffffff, 0xff, false);
+		float ambientSkydomeIntensity;
+		float materialIndirectScale;
+		archive << ambientSkydomeIntensity;
+		archive << materialIndirectScale;
+		if (archive.version > 0xb0017)
+		{
+			float ambientOcclusionContrast;
+			float ambientOcclusionSamplingDistance;
+			float ambientOcclusionSharpness;
+			archive << ambientOcclusionContrast;
+			archive << ambientOcclusionSharpness;
+			archive << ambientOcclusionSamplingDistance;
+		}
+		if (archive.version > 0xb0022)
+		{
+			unsigned int numIndirectBounces;
+			archive << numIndirectBounces;
+		}
+		if (archive.version > 0xb0019)
+		{
+			bool enableLightmaps;
+			archive << enableLightmaps;
+			TRndDisplayManager::s_useLightmaps = enableLightmaps;
+			float lightmapTexelRatio;
+			archive << lightmapTexelRatio;
+			bool lightmapCompression;
+			archive << lightmapCompression;
+			unsigned int lightmapSuperSamplingFactor;
+			archive << lightmapSuperSamplingFactor;
+		}
+		if (archive.version > 0xb0012 && archive.version < 0xb0017)
+		{
+			unsigned int nameLength = 0;
+			char prefixName[1024];
+			archive << nameLength;
+			archive.Serialize(prefixName, nameLength);
+		}
+		archive.ChunkEnd("MYSC");
+		archive.ChunkBegin("DPND", 0xffffffff, 0xff, false);
+		unsigned int numDependencies = 0;
+		archive << numDependencies;
+		pWorld->m_nSectors = 0;
+		for (unsigned int i = 0; i < numDependencies; ++i)
+		{
+			unsigned int nameLength = 0;
+			unsigned short resourceType;
+			char dependencyName[1024];
+			archive << resourceType;
+			archive << nameLength;
+			archive.Serialize(dependencyName, nameLength);
+			if (resourceType == RESOURCETYPE_SECTOR)
+			{
+				pWorld->m_nSectors++;
+				pWorld->m_sectorNames.Add(static_cast<const char*>(dependencyName));
+			}
+		}
+		archive.ChunkEnd("DPND");
+	}
+	archive.EndEIFFMode();
+	Mem_PopCategory("World");
+	return pWorld;
 }
 
 
@@ -117,122 +203,52 @@ void* TRndWorld::Resource_Load(TArchive& archive, int archiveLength, const TFile
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TRndWorld::Resource_Init(void* pData) // STUB: SHH 0x110ffdd0 // Sector initialization, reflection metadata and streaming calls need reconstruction.
+void TRndWorld::Resource_Init(void* pData) // STUB: SHH 0x110ffdd0 // Matches 100% with StdDynArray.hpp (blocked by TRndWorld::TRndWorld shrinking 4 bytes).
 {
+	TRndWorld* pWorld = static_cast<TRndWorld*>(pData);
+	pWorld->m_nSectors = pWorld->m_sectorNames.Length();
+	pWorld->m_sectors = new TResource<TRndSector>[pWorld->m_nSectors];
+	pWorld->m_pSectorIsValid = new bool[pWorld->m_nSectors];
+	for (unsigned int i = 0; i < pWorld->m_nSectors; ++i)
+	{
+		int streamGroup = IStandard->base.pIF->Stream()->GetStreamGroupIndexFromSectorName(*pWorld->m_sectorNames[i]);
+		IStandard->base.pIF->Res()->BeginStreamGroup(streamGroup);
+		IStandard->base.pIF->Res()->GetResource(pWorld->m_sectors[i], pWorld->m_sectorNames[i], RESOURCETYPE_SECTOR);
+		IStandard->base.pIF->Res()->Lock(pWorld->m_sectors[i], 0);
+		IStandard->base.pIF->Res()->EndStreamGroup();
+		pWorld->m_pSectorIsValid[i] = false;
+		if (pWorld->m_sectors[i].IsPtrValid())
+		{
+			pWorld->m_pSectorIsValid[i] = true;
+		}
+		else if (streamGroup == -1)
+		{
+			Abort(TErrorString("Scene file '%s' refers to sector file '%s', which could not be found", pWorld->m_loadedFilename.GetFilePath(KEEP_EXT), *pWorld->m_sectorNames[i]));
+		}
+	}
+	TRndSceneList* sceneList = TRndScene::GetSceneList(TRndScene::GetDefaultWorldListID());
+	if (sceneList)
+	{
+		sceneList->AddRenderable(pWorld, 0);
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TRndWorld::Resource_InitTool(void* pData) // STUB: SHH 0x111001e0 // Tool-world setup and sector streaming need reconstruction.
+void TRndWorld::Resource_InitTool(void* pData) // STUB: SHH 0x111001e0 // Matches 100% with StdDynArray.hpp (blocked by TRndWorld::TRndWorld shrinking 4 bytes).
 {
+	TRndWorld* pWorld = static_cast<TRndWorld*>(pData);
+	pWorld->m_nSectors = pWorld->m_sectorNames.Length();
+	pWorld->m_sectors = new TResource<TRndSector>[pWorld->m_nSectors];
+	pWorld->m_pSectorIsValid = new bool[pWorld->m_nSectors];
+	for (unsigned int i = 0; i < pWorld->m_nSectors; ++i)
+	{
+		pWorld->m_pSectorIsValid[i] = true;
+		IStandard->base.pIF->Res()->PreCache(pWorld->m_sectors[i], pWorld->m_sectorNames[i], RESOURCETYPE_SECTOR);
+		IStandard->base.pIF->Res()->Lock(pWorld->m_sectors[i], 0);
+		if (!pWorld->m_sectors[i].IsPtrValid())
+		{
+			Abort(TErrorString("Scene file '%s' refers to sector file '%s', which could not be found", pWorld->m_loadedFilename.GetFilePath(KEEP_EXT), *pWorld->m_sectorNames[i]));
+		}
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TRndWorld::Resource_Unload(void* pData) // FUNCTION: SHH 0x11100510
 {
 	TRndWorld* pWorld = static_cast<TRndWorld*>(pData);
@@ -240,57 +256,41 @@ void TRndWorld::Resource_Unload(void* pData) // FUNCTION: SHH 0x11100510
 		TRndDeviceManager::AddDeadRenderable(pWorld);
 	s_world.m_pResBase = 0;
 }
-
-
-
-
-
-
-
-
-void TRndWorld::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x11100540 // Archive traversal and dependency collection need reconstruction.
+void TRndWorld::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x11100540 // Matches 100% with StdDynArray.hpp (blocked by TRndWorld::TRndWorld shrinking 4 bytes).
 {
+	if (archive.IsFileEIFF())
+	{
+		archive.BeginEIFFMode();
+		if (archive.version >= 0xb0015)
+		{
+			archive.ChunkBegin("MYSC", 0, 0xff, false);
+			archive.ChunkEnd("MYSC");
+			archive.ChunkBegin("DPND", 0xffffffff, 0xff, false);
+			unsigned int numDependencies = 0;
+			archive << numDependencies;
+			for (unsigned int i = 0; i < numDependencies; ++i)
+			{
+				unsigned short resourceType = 0xffff;
+				archive << resourceType;
+				unsigned int nameLength = 0;
+				archive << nameLength;
+				char nameBuf[1024];
+				archive.Serialize(nameBuf, nameLength);
+				short streamGroup = -1;
+				if (IStandard->base.pIF->Stream() && resourceType == RESOURCETYPE_SECTOR)
+				{
+					streamGroup = IStandard->base.pIF->Stream()->GetStreamGroupIndexFromSectorName(nameBuf);
+				}
+				TFileDependency& dependency = fileDependencies.AddAndGet(TFileDependency());
+				dependency.m_iStreamGroup = streamGroup;
+				dependency.m_iFileType = resourceType;
+				dependency.m_strFileName = TIDString(nameBuf);
+			}
+			archive.ChunkEnd("DPND");
+		}
+		archive.EndEIFFMode();
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -415,8 +415,49 @@ void TRndWorld::SectorIsValid(TRndSector* pValidSector) // FUNCTION: SHH 0x11100
 
 
 
-void TRndWorld::PrepareForRendering() // STUB: SHH 0x11100cb0 // Sector readiness, portal cache and bounds rebuilding need reconstruction.
+void TRndWorld::PrepareForRendering() // FUNCTION: SHH 0x11100cb0
 {
+	if (this && m_bWorldIsDirty)
+	{
+		for (unsigned int i = 0; i < m_nSectors; ++i)
+		{
+			TRndSector* pSector = m_sectors[i].GetPtr();
+			if (pSector && m_pSectorIsValid[i] && pSector->m_type != RND_SECTOR_SKYBOX)
+			{
+				TRndSectorType sectorType = pSector->m_type;
+				if (sectorType == RND_SECTOR_INDOORIMPOSTOR || sectorType == RND_SECTOR_OUTDOORIMPOSTOR)
+				{
+					for (unsigned int j = 0; j < pSector->m_numSectorsToImpostor; ++j)
+					{
+						const char* pName = pSector->m_pSectorsToImpostor[j];
+						TResource<TRndSector>& pImpostored = pSector->m_pImpostoredSectors[j];
+						// Original bug (R36): checks pName[j] instead of pName[0].
+						if (!pImpostored.IsPtrValid() && pName && pName[j] != '\0')
+						{
+							pSector->m_pImpostoredSectors[j] = GetSectorByFileName(TIDString(pName));
+						}
+						if (pImpostored.IsPtrValid())
+						{
+							pImpostored->m_smFlags |= 0x10;
+						}
+					}
+				}
+				unsigned int numPortals = pSector->m_numPortals;
+				TRndPortal* pPortal = pSector->m_pPortals;
+				while (numPortals--)
+				{
+					if (!pPortal->m_pAdjacentSector.IsPtrValid())
+					{
+						pPortal->m_pAdjacentSector = GetSectorByFileName(TIDString(pPortal->m_pAdjacentSectorName));
+					}
+					pPortal++;
+				}
+			}
+		}
+		ConstructOcclusionGeometry();
+		TRndPortalAgent::InvalidateSectorCache();
+		m_bWorldIsDirty = false;
+	}
 }
 
 
@@ -743,9 +784,61 @@ void TRndWorld::CalculateLODAndBlendScale(const TMatrix4& camMtx, float vertical
 
 
 
-TRndWorld* TRndWorld::LoadFromFileForTool(const char* fileName, bool setGlobal) // STUB: SHH 0x11101070 // The tool archive, resource and temporary-directory paths need reconstruction.
+TRndWorld* TRndWorld::LoadFromFileForTool(const char* fileName, bool setGlobal) // STUB: SHH 0x11101070 // Matches 100% with StdDynArray.hpp (blocked by TRndWorld::TRndWorld shrinking 4 bytes).
 {
-	return 0;
+	if (setGlobal && s_world.IsPtrValid())
+	{
+		Resource_Unload(s_world.GetPtr());
+		s_world.Free(false);
+		s_world = TResource<TRndWorld>::Null;
+	}
+	TRndWorld* pRndWorld = 0;
+	const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, fileName, false);
+	if (StdFile::GetError(fileHandle) == 0)
+	{
+		TArchiveReadFile tArchive(fileHandle, false);
+		pRndWorld = static_cast<TRndWorld*>(Resource_Load(tArchive, tArchive.Length(), fileName, 0));
+		if (pRndWorld)
+		{
+			pRndWorld->m_nSectors = pRndWorld->m_sectorNames.Length();
+			pRndWorld->m_sectors = new TResource<TRndSector>[pRndWorld->m_nSectors];
+			pRndWorld->m_pSectorIsValid = new bool[pRndWorld->m_nSectors];
+			for (unsigned int i = 0; i < pRndWorld->m_nSectors; ++i)
+			{
+				pRndWorld->m_pSectorIsValid[i] = false;
+				TRndSector* sector = new TRndSector;
+				TString sectorFilename(pRndWorld->m_sectorNames[i]);
+				sectorFilename.Append(".sct");
+				TString fullSectorFileName;
+				bool bFound = TRndDirectory::GetPathOfFilename(fullSectorFileName, sectorFilename);
+				fullSectorFileName.Append(sectorFilename);
+				if (bFound)
+				{
+					bool bLoadOk = sector->LoadFromFile(*fullSectorFileName, 0);
+					if (bLoadOk)
+					{
+						pRndWorld->m_sectors[i].Allocate(sector, RESOURCETYPE_SECTOR);
+						pRndWorld->m_pSectorIsValid[i] = true;
+					}
+					else
+					{
+						delete sector;
+					}
+				}
+				else
+				{
+					pRndWorld->m_pSectorIsValid[i] = false;
+				}
+			}
+			pRndWorld->m_bWorldIsDirty = true;
+		}
+		StdFile::Close(fileHandle);
+	}
+	if (setGlobal)
+	{
+		s_world.Allocate(pRndWorld, RESOURCETYPE_RENDERSCENE);
+	}
+	return pRndWorld;
 }
 
 
@@ -887,6 +980,6 @@ void TRndWorld::ClearTemporaryFlags() // FUNCTION: SHH 0x111017c0
 
 
 // FUNCTION: SHH 0x111020b0
-// STUB: SHH 0x11102600 // The TResource<TRndWorld> allocation instance needs a natural call in world load.
+// FUNCTION: SHH 0x11102600
 // FUNCTION: SHH 0x11102740
 template bool TResource<TRndWorld>::Free(bool);

@@ -280,7 +280,7 @@ protected:
 	unsigned int m_lodBitField;
 	float m_lodScale;
 	float m_lodBlendAmount; friend struct TRndGeometry; friend struct TRndMeshDynamic; friend struct TRndRadianceAgent;
-	friend struct TRndPortalHull; friend struct TRndPortalAgent; friend struct TRndSector; friend struct TParticleSynthSlayerInterface;
+	friend struct TRndPortalHull; friend struct TRndPortalAgent; friend struct TRndSector; friend struct TRndWorld; friend struct TParticleSynthSlayerInterface;
 public:
 	TRndStaticRenderable();
 	virtual void CalculateLODAndBlendScale(const TMatrix4& camMtx, float verticalScale);
