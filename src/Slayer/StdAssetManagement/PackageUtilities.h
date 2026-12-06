@@ -22,64 +22,65 @@ namespace PackageSystem
 		TFileName file(path);
 		file.SetExt("xmb");
 
-		bool bUseBinary = true;
+		bool useBinary = true;
 		bool bBinaryExists = StdFile::Exists(file.GetFullFilePath(), false);
 		bool bTextExists = StdFile::Exists(filename, false);
-		bool bWriteBinary = true;
+		bool writeBinary = true;
 
 		if (!bAllowBinarySerialzation)
 		{
-			bUseBinary = false;
-			bWriteBinary = false;
+			useBinary = false;
+			writeBinary = false;
 		}
 		else if (bBinaryExists && !bTextExists)
 		{
-			bUseBinary = true;
-			bWriteBinary = false;
+			useBinary = true;
+			writeBinary = false;
 		}
 		else if (bBinaryExists && bTextExists)
 		{
-			unsigned int binaryTime = 0;
-			unsigned int textTime = 0;
-			const TStdFileHandle* pBinHandle = StdFile::Open(ReadAccess, file.GetFullFilePath(), false);
-			if (pBinHandle)
+			unsigned int binaryTimestamp = 0;
+			unsigned int xmlTime = 0;
+			const TStdFileHandle* pBinFile = StdFile::Open(ReadAccess, file.GetFullFilePath(), false);
+			if (pBinFile)
 			{
-				binaryTime = StdFile::TimeAndDate(pBinHandle);
-				StdFile::Close(pBinHandle);
+				binaryTimestamp = StdFile::TimeAndDate(pBinFile);
+				StdFile::Close(pBinFile);
 			}
-			const TStdFileHandle* pTextHandle = StdFile::Open(ReadAccess, filename, false);
-			if (pTextHandle)
+			const TStdFileHandle* textFile = StdFile::Open(ReadAccess, filename, false);
+			if (textFile)
 			{
-				textTime = StdFile::TimeAndDate(pTextHandle);
-				StdFile::Close(pTextHandle);
+				xmlTime = StdFile::TimeAndDate(textFile);
+				StdFile::Close(textFile);
 			}
-			if (textTime < binaryTime)
+			if (xmlTime < binaryTimestamp)
 			{
-				bUseBinary = true;
-				bWriteBinary = false;
+				useBinary = true;
+				writeBinary = false;
 			}
 			else
 			{
-				bUseBinary = false;
-				bWriteBinary = true;
+				useBinary = false;
+				writeBinary = true;
 			}
 		}
 		else if (!bBinaryExists)
 		{
-			bUseBinary = false;
+			useBinary = false;
 		}
 
-		if (bUseBinary)
+		if (useBinary)
 		{
 			TXMLPropertyArchiveHandler xmlReader;
-			if (xmlReader.XML_DeserializeBinary(outObject, file))
+			bool bSuccess = xmlReader.XML_DeserializeBinary(outObject, file);
+			if (bSuccess)
 				return true;
 		}
 
 		if (bTextExists)
 		{
 			TXMLTextReaderParams params;
-			TTextReader reader(TFileName(filename), params);
+			TTextReader reader(filename, params);
 			if (reader.m_bInitialized)
 			{
 				TXMLPropertyArchiveHandler xmlReader;
@@ -89,7 +90,7 @@ namespace PackageSystem
 					bool bSuccess = xmlReader.XML_DeserializeText(root, outObject, reader, pSaxParser);
 					xml::DestroySaxParser(pSaxParser);
 					pSaxParser = 0;
-					if (bSuccess && bAllowBinarySerialzation && bWriteBinary)
+					if (bSuccess && bAllowBinarySerialzation && writeBinary)
 						xmlReader.XML_SerializeBinary(outObject, file);
 					return bSuccess;
 				}
