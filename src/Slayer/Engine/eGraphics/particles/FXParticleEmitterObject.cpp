@@ -470,9 +470,10 @@ void TFXParticleEmitterObject::GenerateCylinder() // FUNCTION: SHH 0x10fed4d0
 
 
 // TFXParticleEmitterObject::GetVector
-bool TFXParticleEmitterObject::GetVector(TVector& aPosition, TVector& aVector) // STUB: SHH 0x10fed6f0 // The aligned vector temporary differs from retail.
+bool TFXParticleEmitterObject::GetVector(TVector& aPosition, TVector& aVector) // FUNCTION: SHH 0x10fed6f0
 {
-	bool bResult = true;
+	bool bSuccess = true;
+	TVector rVector; // Unused local recorded in X360 PDB (r1+0x60); forces 16-byte stack alignment.
 	switch (m_iObjectType)
 	{
 		case eoRectangle:
@@ -491,12 +492,12 @@ bool TFXParticleEmitterObject::GetVector(TVector& aPosition, TVector& aVector) /
 			GenerateCylinder();
 			break;
 		default:
-			bResult = false;
+			bSuccess = false;
 			break;
 	}
 	aPosition = GetPoint();
 	aVector = TFXParticleEmitter::GetVector();
-	return bResult;
+	return bSuccess;
 }
 
 

@@ -29,7 +29,7 @@ void MXMLProfile::ByteToHex(char* hex, unsigned char value) // FUNCTION: SHH 0x1
 	else
 		hex[1] += 'A' - 10;
 }
-unsigned char MXMLProfile::HexToByte(const char* hex) // STUB: SHH 0x10104ab0 // The hex-digit decoder allocates different byte registers for the nibbles.
+unsigned char MXMLProfile::HexToByte(const char* hex) // FUNCTION: SHH 0x10104ab0
 {
 	unsigned char hi = 0;
 	unsigned char lo = 0;
@@ -37,11 +37,12 @@ unsigned char MXMLProfile::HexToByte(const char* hex) // STUB: SHH 0x10104ab0 //
 		hi = hex[0] - '0';
 	else if (hex[0] >= 'A' && hex[0] <= 'F')
 		hi = hex[0] - ('A' - 10);
+	hi <<= 4;
 	if (hex[1] >= '0' && hex[1] <= '9')
 		lo = hex[1] - '0';
 	else if (hex[1] >= 'A' && hex[1] <= 'F')
 		lo = hex[1] - ('A' - 10);
-	return (hi << 4) | lo;
+	return hi | lo;
 
 
 
@@ -114,7 +115,7 @@ TString MXMLProfile::GetBranchName(int nBranchIndex) // FUNCTION: SHH 0x10104b60
 
 }
 
-bool MXMLProfile::ChooseBranch(const char* pszBranchName, bool bCreate) // STUB: SHH 0x10104c30 // The branch search uses different saved registers and return blocks.
+bool MXMLProfile::ChooseBranch(const char* pszBranchName, bool bCreate) // STUB: SHH 0x10104c30 // /O2 register allocation (ebx/ebp) and return-block ordering differ.
 {
 	CXMLTree* pRoot = GetRoot();
 	for (int nBranch = 0; nBranch < BranchCount(); ++nBranch)
@@ -127,14 +128,13 @@ bool MXMLProfile::ChooseBranch(const char* pszBranchName, bool bCreate) // STUB:
 		}
 	}
 
-	bool bResult = false;
 	if (bCreate)
 	{
 		m_pBranch = pRoot->Push(pszBranchName, 0);
 		if (m_pBranch)
-			bResult = true;
+			return true;
 	}
-	return bResult;
+	return false;
 
 
 
@@ -160,7 +160,7 @@ bool MXMLProfile::ChooseBranch(int nBranchIndex) // FUNCTION: SHH 0x10104cd0
 
 }
 
-CXMLTree* MXMLProfile::GetKey(const char* pszSection, const char* pszEntry) // STUB: SHH 0x10104d20 // The section lookup uses different saved registers and a different null return tail.
+CXMLTree* MXMLProfile::GetKey(const char* pszSection, const char* pszEntry) // STUB: SHH 0x10104d20 // /O2 saved register allocation (edi/esi/ebx) and null return tail differ.
 {
 	CXMLTree* pSection = 0;
 	int nSection = m_pBranch->HasChildKey(pszSection);

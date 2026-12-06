@@ -553,149 +553,149 @@ int TFXParticleTemplate::SimulationCount() // FUNCTION: SHH 0x11015d80
 	return TFXParticleSim::CountSims(m_Simulation);
 }
 
-void TFXParticleTemplate::Serialize(TArchive& aArchive) // STUB: SHH 0x11015da0 // The particle template archive still needs its versioned fields and resource loads reconstructed.
+void TFXParticleTemplate::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x11015da0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (aArchive.IsFileEIFF() || !aArchive.IsReading())
+	{
+		aArchive.BeginEIFFMode();
+		aArchive.ChunkBegin("PTMC", -1, 0xff, false);
+	}
+	else if (aArchive.IsReading())
+	{
+		aArchive << aArchive.version;
+	}
+
+	aArchive << m_Description;
+	aArchive << m_TextureName;
+
+	if (aArchive.version >= 0xb000d)
+	{
+		aArchive << m_normalMapName;
+		aArchive << m_heightMapName;
+	}
+
+	aArchive << m_bEnableLightBlooming;
+
+	m_CommonParams.Serialize(aArchive);
+	m_CreationParams.Serialize(aArchive);
+	m_ParticleParams.Serialize(aArchive);
+	m_Emitter.Serialize(aArchive);
+
+	if (m_CommonParams.m_SystemLifespan <= 0.0)
+	{
+		Warning(WARNING_FXArt, TString("Warning: Particle Template %s has a system lifetime of 0!", GetName()));
+	}
+
+	if (aArchive.IsReading())
+	{
+		TFXParticleSim::DeleteAllSims(m_Simulation);
+		TFXParticleSim* pSim = 0;
+		int nCount;
+		aArchive << nCount;
+
+
+
+
+
+
+		ASSERTMSG(nCount < 32, TString("TFXParticleTemplate::Serialize() - Attempting to serialize in more than 32 simulations!  This is probably corrupt data, \n(else remove this assert in a case where there ARE more than 32 simulations!"));
+		for (int i = 0; i < nCount; ++i)
+		{
+			TFXParticleSim::SerializeSim(aArchive, pSim);
+			if (pSim)
+			{
+				AddSimulation(pSim);
+			}
+		}
+
+		if (aArchive.version < 0x90020 && m_CommonParams.m_OrientMode == 2)
+		{
+			m_ParticleParams.m_Size.GetMaxField() *= 2.0;
+			m_ParticleParams.m_Size.GetMinField() *= 2.0;
+		}
+
+		if (aArchive.version < 0x90036 && m_CommonParams.m_OrientMode == 0)
+		{
+			m_CreationParams.m_SpinIncPos.SetMinimum((float)(m_CreationParams.m_SpinIncPos.GetMinimum() + 180.0));
+			m_CreationParams.m_SpinIncPos.SetMaximum((float)(m_CreationParams.m_SpinIncPos.GetMaximum() + 180.0));
+		}
+
+		m_TextureFrameHeight = 1;
+		if (aArchive.version >= 0xb0021)
+		{
+			aArchive << m_TextureFrameHeight;
+		}
+
+		m_TextureFrameWidth = static_cast<int>(m_ParticleParams.m_TextureFrame.GetMaximum() / m_TextureFrameHeight);
+		if (m_TextureFrameWidth % m_TextureFrameHeight != 0)
+		{
+			m_TextureFrameWidth++;
+		}
+	}
+	else
+	{
+		int nCount = TFXParticleSim::CountSims(m_Simulation);
+		aArchive << nCount;
+		for (TFXParticleSim* pSim = m_Simulation; pSim; pSim = pSim->Next())
+		{
+			TFXParticleSim::SerializeSim(aArchive, pSim);
+		}
+		aArchive << m_TextureFrameHeight;
+	}
+
+	if (aArchive.IsFileEIFF())
+	{
+		aArchive.ChunkEnd("PTMC");
+		if (!aArchive.IsReading())
+		{
+			aArchive.ChunkBegin("DPND", -1, 0xff, false);
+			unsigned int numDependencies = 0;
+			if (m_TextureName.Length())
+			{
+				numDependencies++;
+			}
+			if (m_normalMapName.Length())
+			{
+				numDependencies++;
+			}
+			if (m_heightMapName.Length())
+			{
+				numDependencies++;
+			}
+			aArchive << numDependencies;
+			unsigned short resourceType = RESOURCETYPE_TEXTURE;
+			unsigned int filenameLength = 0;
+			if (m_TextureName.Length())
+			{
+				aArchive << resourceType;
+				TString filename = m_TextureName;
+				filename.Path_GetName();
+				filenameLength = strlen(*filename) + 1;
+				aArchive << filenameLength;
+				aArchive.Serialize((void*)*filename, filenameLength);
+			}
+			if (m_normalMapName.Length())
+			{
+				aArchive << resourceType;
+				TString filename = m_normalMapName;
+				filename.Path_GetName();
+				filenameLength = strlen(*filename) + 1;
+				aArchive << filenameLength;
+				aArchive.Serialize((void*)*filename, filenameLength);
+			}
+			if (m_heightMapName.Length())
+			{
+				aArchive << resourceType;
+				TString filename = m_heightMapName;
+				filename.Path_GetName();
+				filenameLength = strlen(*filename) + 1;
+				aArchive << filenameLength;
+				aArchive.Serialize((void*)*filename, filenameLength);
+			}
+			aArchive.ChunkEnd("DPND");
+		}
+		aArchive.EndEIFFMode();
+	}
 
 
 

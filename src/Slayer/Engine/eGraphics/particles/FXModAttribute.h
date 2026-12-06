@@ -70,10 +70,10 @@ public:
 	bool AlwaysZero() const;
 	void SetMaximum(float val) { m_fMaximum = val; }
 	void SetMinimum(float val) { m_fMinimum = val; }
-	float GetMaximum() const;
-	float GetMinimum() const;
-	float& GetMaxField();
-	float& GetMinField();
+	float GetMaximum() const { return m_fMaximum; }
+	float GetMinimum() const { return m_fMinimum; }
+	float& GetMaxField() { return m_fMaximum; }
+	float& GetMinField() { return m_fMinimum; }
 	int ModMapCount() const { return (m_ModMapper[0].m_bBlendMode & MOD_MAP_COUNT_MASK) >> MOD_MAP_COUNT_SHIFT; }
 	int AddModMapper(unsigned char nModIndex, unsigned char nBlendMode, float fScaler);
 	TFXModMapper* GetModMapper(int index);
