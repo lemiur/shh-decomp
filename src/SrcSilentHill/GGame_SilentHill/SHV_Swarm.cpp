@@ -108,10 +108,10 @@ bool TSwarmAttachmentManager::IsAnyAttachmentPointClaimed() const // FUNCTION: S
 	}
 	return count > 0;
 }
-
-
-
-
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
@@ -706,6 +706,142 @@ TCommit_FlyToTarget::~TCommit_FlyToTarget() // FUNCTION: SHH 0x10ceb760
 		pCharacter->m_worldCollisionRep->Enable();
 	pCharacter->SetVelocityZero();
 	pCharacter->Phys_SetStickToGround(false);
+}
+
+bool TCommit_FlyToTarget::Tick(float elapsed) // STUB: SHH 0x10ceb890
+{
+	bool shouldGetDeleted = false;
+	if (m_useSpeed)
+	{
+		m_travelDist += m_speed * elapsed;
+	}
+	else
+	{
+		elapsed *= m_speedModifier;
+		m_elapsedTime += elapsed;
+		if (m_elapsedTime >= m_travelTime)
+		{
+			m_elapsedTime = m_travelTime;
+			m_isAttached = true;
+		}
+	}
+
+	if (!m_hasTickedOnce)
+	{
+		m_mtxAtLiftoff = *pCharacter->Mtx_GetWorld().Get_Matrix3();
+		if (m_useSpeed)
+			m_travelDist = 0.0f;
+	}
+
+	ICharacter* pTargetAlex = rtti_cast<ICharacter>(TGO::GetObject(m_targetID, false));
+
+	ASSERT(pTargetAlex);
+	if (!pTargetAlex)
+		return true;
+
+	TMatrix4 flyToMtx;
+	pTargetAlex->GetBoneWorldMatrixByName(m_targetBone, flyToMtx);
+
+	if (m_isAttached)
+	{
+		pCharacter->SetVelocityZero();
+		pCharacter->Mtx_SetWorldNoInterp(flyToMtx, true);
+		return !shouldGetDeleted;
+	}
+
+	m_startTan.Update(elapsed);
+	m_endTan.Update(elapsed);
+	m_startOffset.Update(elapsed);
+	m_endOffset.Update(elapsed);
+
+	TMatrix3 alexOrient(*TGO::GetPlayer()->Mtx_GetWorld().Get_Matrix3());
+	TVector startOffsetWorld;
+	Matrix3Transform(&startOffsetWorld, &m_mtxAtLiftoff, m_startOffset.GetCurPtr());
+	TVector endOffsetWorld;
+	Matrix3Transform(&endOffsetWorld, &alexOrient, m_endOffset.GetCurPtr());
+	TVector startTanWorld;
+	Matrix3Transform(&startTanWorld, &m_mtxAtLiftoff, m_startTan.GetCurPtr());
+	TVector endTanWorld;
+	Matrix3Transform(&endTanWorld, &alexOrient, m_endTan.GetCurPtr());
+
+	TVector startPos = m_startPos + startOffsetWorld;
+	TVector endPos = flyToMtx.rl + endOffsetWorld;
+	TVector startTan = startPos + startTanWorld;
+	TVector endTan = endPos + endTanWorld;
+
+	TBezierCurve curve;
+	curve.Initialize(startPos, endPos, startTan, endTan);
+
+	if (m_useSpeed)
+	{
+		TVector delta = endPos - startPos;
+		float totalDist = delta.Length();
+		m_elapsedTime = m_travelDist / totalDist;
+		if (m_elapsedTime > 1.0f)
+			m_elapsedTime = 1.0f;
+	}
+
+	curve.GetPointAtT(m_elapsedTime / m_travelTime, m_targetWorldPos);
+
+	if (IEngine()->pDynamicParams->drawDebug.drawFacing)
+	{
+		TRGBA startColor(0.0f, 1.0f, 1.0f, 1.0f);
+		TRGBA endColor(0.5f, 0.5f, 1.0f, 1.0f);
+		for (float q = 0.05f; q < 1.0f; q += 0.05f)
+		{
+			TVector lastPos;
+			curve.GetPointAtT(q - 0.05f, lastPos);
+			TVector thisPos;
+			curve.GetPointAtT(q, thisPos);
+			TRnd3DPrim::RealLine(lastPos, thisPos, (m_elapsedTime / m_travelTime > q) ? startColor : endColor, false, -1);
+		}
+		TRnd3DPrim::Sphere(m_startPos, 1.0f, startColor / 2.0f, 5, 5, true, false, -1);
+		TRnd3DPrim::Sphere(flyToMtx.rl, 1.0f, endColor / 2.0f, 5, 5, true, false, -1);
+		TRnd3DPrim::Sphere(startTan, 1.0f, startColor, 5, 5, true, false, -1);
+		TRnd3DPrim::Sphere(endTan, 1.0f, endColor, 5, 5, true, false, -1);
+	}
+
+	m_hasTickedOnce = true;
+
+	float slightlyBehindTime = m_elapsedTime / m_travelTime;
+	slightlyBehindTime -= 0.01f;
+	if (slightlyBehindTime < 0.0f)
+		slightlyBehindTime = 0.0f;
+
+	TMatrix4 newMtx;
+	if (m_bFaceFlightPath)
+	{
+		TVector slightlyBehind;
+		curve.GetPointAtT(slightlyBehindTime, slightlyBehind);
+		newMtx.rz = m_targetWorldPos - slightlyBehind;
+		newMtx.rz.Normalize();
+		newMtx.ry.Set(0.0f, 1.0f, 0.0f);
+		if (newMtx.rz.Compare(newMtx.ry, 0.01f))
+			newMtx.ry.Set(0.0f, 0.0f, 1.0f);
+		newMtx.rx = (-newMtx.rz) % newMtx.ry;
+		newMtx.ry = newMtx.rz % newMtx.rx;
+		newMtx.rl = m_targetWorldPos;
+	}
+	else
+	{
+		TVector endPoint;
+		curve.GetPointAtT(1.0f, endPoint);
+		newMtx.rz = endPoint - pCharacter->Mtx_GetPosition();
+		newMtx.rz.y = 0.0f;
+		newMtx.rz.Normalize();
+		newMtx.ry.Set(0.0f, 1.0f, 0.0f);
+		if (newMtx.rz.Compare(newMtx.ry, 0.01f))
+			newMtx.ry.Set(0.0f, 0.0f, 1.0f);
+		newMtx.rx = (-newMtx.rz) % newMtx.ry;
+		newMtx.ry = newMtx.rz % newMtx.rx;
+		newMtx.rl = m_targetWorldPos;
+	}
+
+	if (!m_useSpeed)
+		pCharacter->Mtx_SetWorldNoInterp(newMtx, true);
+
+	m_MoveToMtx = newMtx;
+	return !shouldGetDeleted;
 }
 
 void TCommit_FlyToTarget::ApplyAnimationDelta(TVector& translation, float& rotationAngle, float t) // FUNCTION: SHH 0x10cec610
