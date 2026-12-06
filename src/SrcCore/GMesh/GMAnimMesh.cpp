@@ -74,13 +74,13 @@ void TAnimFadeOutBuffer::Reset() // FUNCTION: SHH 0x10bed5d0
 
 
 
-
-
-
-
-
-
-
+// The original defines this constructor in StdDynArray.hpp (X360 line 61). Its body there reorders the optimised
+// MXML::ReadNodes, so the instance this object owns is defined here.
+template <class T>
+TArray<T>::TArray(int length, const T& initialValueForAllElements) : maxItem(0), nItem(0), pData(0)
+{
+	SetLength(length, initialValueForAllElements);
+}
 
 
 int TAnimFadeOutBuffer::FindLeastInfluentialIndex() // FUNCTION: SHH 0x10bed650
@@ -1772,7 +1772,7 @@ void TGMAnimMesh::BindAttachmentsToSkeleton() // FUNCTION: SHH 0x10bef750
 
 // FUNCTION: SHH 0x10bf9ab0 ??0?$TArray@M@@QAE@H@Z
 template TArray<float>::TArray(int);
-// STUB: SHH 0x10bf99e0 ??0?$TArray@M@@QAE@HABM@Z
+// FUNCTION: SHH 0x10bf99e0 ??0?$TArray@M@@QAE@HABM@Z
 template TArray<float>::TArray(int, const float&);
 // FUNCTION: SHH 0x10bfa9f0 ??0?$TArray@H@@QAE@H@Z
 template TArray<int>::TArray(int);

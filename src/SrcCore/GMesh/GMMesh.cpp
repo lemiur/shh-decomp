@@ -998,3 +998,4 @@ template TResource<TMeshCapsuleInfo> TResourceCache<TMeshCapsuleInfo, RESOURCETY
 template THashNode<TResource<TMeshCapsuleInfo> >* THashAllocator<TResource<TMeshCapsuleInfo> >::Allocate();
 // FUNCTION: SHH 0x10c09f70 ??1TResource_Base@@QAE@XZ
 // FUNCTION: SHH 0x10c0a9c0 ?Insert@?$THashString@U?$TResource@UTMeshCapsuleInfo@@@@$0CF@@@QAEXPBDU?$TResource@UTMeshCapsuleInfo@@@@@Z
+// FUNCTION: SHH 0x10c09fd0 ??4TResource_Base@@QAEAAU0@ABU0@@Z
