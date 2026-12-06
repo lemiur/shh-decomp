@@ -69,11 +69,11 @@ struct TUIInventoryWheelScript : public TUISilentHillScript
 	virtual void OnMapUnload();
 	void DisableWheel(bool bDisable);
 	void Activate();
-	bool IsWheelLockedOn() const;
+	bool IsWheelLockedOn() const { return m_bLockedOn; }
 	bool IsWheelActive() const { return m_bWheelActive; }
 	bool IsWheelDisabled() const;
 	bool ShouldWheelTick() const;
-	bool InInspectionMode() const;
+	bool InInspectionMode() const { return m_pInspectItem != 0; }
 protected:
 	void TurnOnWheel(bool bLockOn);
 	void TurnOffWheel(bool bEquipSelectedItem);

@@ -307,179 +307,149 @@ void _UI::TUIInventoryWheelScript::OnMapUnload() // FUNCTION: SHH 0x10dba820
 }
 
 
-void _UI::TUIInventoryWheelScript::Tick(float elapsed) // STUB: SHH 0x10dba850
+void _UI::TUIInventoryWheelScript::Tick(float elapsed) // FUNCTION: SHH 0x10dba850
 {
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
+	if (elapsed == 0.0f)
+		return;
+
+	unsigned char inputStream = GetSilentHillScriptInterface()->GetPlayerInputStream();
+	bool bWheelButtonOn = TGO::GetButton(8, inputStream, false);
+
+	if (!bWheelButtonOn && !IsWheelActive() && m_wheelButtonHeldElapsed <= 0.0f)
+		return;
+
+	if (!ShouldWheelTick())
+	{
+		if (IsWheelActive())
+			TurnOffWheel(false);
+		m_wheelButtonHeldElapsed = 0.0f;
+		return;
+	}
+
+	if (!IsWheelActive() && !GetScriptInterface()->GetManager()->IsInputEnabled())
+		return;
+
+	if (InInspectionMode())
+	{
+		m_pInspectItem->Tick(elapsed);
+		if (TGO::GetButton(0x31, inputStream, true))
+		{
+			ClearInspectionMode();
+			UpdateCurrentItemTitle();
+			return;
+		}
+		if (TGO::GetButton(0x44, inputStream, true))
+		{
+			ClearInspectionMode();
+			UpdateCurrentItemTitle();
+			return;
+		}
+		if (TGO::GetButton(0x2e, inputStream, true))
+		{
+			ClearInspectionMode();
+			UpdateCurrentItemTitle();
+			TurnOffWheel(true);
+			return;
+		}
+		return;
+	}
+
+	if (IsWheelActive())
+	{
+		bool bMousePressed = TGO::GetButton(0x4f, inputStream, true);
+		if (TGO::GetButton(0xa, inputStream, true) == true)
+		{
+			if (!IInvestigation::AnInvestigationIsActive() || IInvestigation::IsCurrentInvestigationInviting())
+			{
+				TurnOffWheel(false);
+				GetSilentHillScriptInterface()->CombatWheel_Activate();
+			}
+			return;
+		}
+		if (TGO::GetButton(0x31, inputStream, true))
+		{
+			TurnOffWheel(false);
+			return;
+		}
+		TUICursorHoverController* pHealthDrink = static_cast<TUICursorHoverController*>(IUIManager::Instance()->GetController(TIDStringLiteral("QuickInventoryHover_HealthDrink")));
+		if (TGO::GetButton(0x36, inputStream, true) || ((!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && bMousePressed && pHealthDrink && pHealthDrink->IsHovering()))
+		{
+			if (UseHealthItem(0))
+			{
+				ClearHealthItems();
+				PopulateHealthItems();
+			}
+			return;
+		}
+		TUICursorHoverController* pFirstAidController = static_cast<TUICursorHoverController*>(IUIManager::Instance()->GetController(TIDStringLiteral("QuickInventoryHover_FirstAidKit")));
+		if (TGO::GetButton(0x37, inputStream, true) || ((!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && bMousePressed && pFirstAidController && pFirstAidController->IsHovering()))
+		{
+			if (UseHealthItem(1))
+			{
+				ClearHealthItems();
+				PopulateHealthItems();
+			}
+			return;
+		}
+		int selectedIndex = GetSelectedIndex();
+		if (selectedIndex != -1 && !m_dNodeList[selectedIndex].IsAvailable())
+			selectedIndex = GetClosestSelectedIndex(selectedIndex);
+		if (IStandard->base.pIF->pDynamicParams->inputstream && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+		{
+			if (m_currentSelectedIndex != -1 && selectedIndex == -1)
+				selectedIndex = m_currentSelectedIndex;
+		}
+		if (selectedIndex == m_currentSelectedIndex)
+		{
+			if (selectedIndex != -1 && TGO::GetButton(0x44, inputStream, true))
+			{
+				EnterInspectionMode();
+				return;
+			}
+			if (selectedIndex != -1 && (TGO::GetButton(0x2e, inputStream, true) || ((!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && bMousePressed)))
+			{
+				TurnOffWheel(true);
+				return;
+			}
+		}
+		else
+		{
+			if (selectedIndex != -1 && m_dNodeList[selectedIndex].IsAvailable())
+			{
+				TurnOffController(m_currentSelectedIndex);
+				TurnOnController(selectedIndex);
+			}
+			m_currentSelectedIndex = selectedIndex;
+			UpdateCurrentItemTitle();
+		}
+	}
+
+	if (bWheelButtonOn)
+	{
+		if (IsWheelLockedOn())
+		{
+			TurnOffWheel(true);
+			return;
+		}
+		m_wheelButtonHeldElapsed += elapsed;
+		if (!IsWheelActive() && m_wheelButtonHeldElapsed > 0.25f)
+		{
+			TurnOnWheel(false);
+			return;
+		}
+	}
+	else
+	{
+		if (IsWheelActive() && !IsWheelLockedOn())
+		{
+			TurnOffWheel(true);
+			return;
+		}
+		else if (m_wheelButtonHeldElapsed > 0.0f)
+		{
+			TurnOnWheel(true);
+		}
+	}
 }
 
 void _UI::TUIInventoryWheelScript::EnterInspectionMode() // FUNCTION: SHH 0x10dbaf70
@@ -707,6 +677,36 @@ void _UI::TUIInventoryWheelScript::AnimateSelectedWeapon(int nodeIndex) // FUNCT
 
 bool _UI::TUIInventoryWheelScript::UseCurrentItem() // STUB: SHH 0x10dbc1c0
 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
