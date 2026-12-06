@@ -36,14 +36,14 @@ struct TCharacterInformation {
 
 
 
-
-
-
-
-
-
-
-
+inline int TCharacterInformation::Get_StringList(const char** dst)
+{
+	int count = 0;
+	for (; m_dMeshData[count].m_Description; ++count)
+		dst[count] = m_dMeshData[count].m_Description;
+	dst[count] = 0;
+	return count;
+}
 
 inline const char* TCharacterInformation::GetCurrentDescription(int meshIndex) // FUNCTION: SHH 0x105c78d0
 {

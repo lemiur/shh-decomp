@@ -76,9 +76,9 @@ static const TIDString g_idsDefault("Default");
 
 static const char* g_pCharacterTextureSuffix = 0;
 #include "DodgeTable.h"
-
-
-
+#include "IFXHandleManager.h"
+#include "../../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
+#include "ITeleport.h"
 
 
 
@@ -1908,58 +1908,58 @@ bool ICharacter::CanDieFromDamage(const TGDamage* damage) // FUNCTION: SHH 0x105
 }
 
 
+void ICharacter::Prop_Serialize() // FUNCTION: SHH 0x10519ee0
+{
+	IObject::Prop_Serialize();
 
+	if (TGO::RunningEditor() && pBaseInformation)
+	{
+		m_animPreview.Prop_Serialize(GetClassScriptDef(), (const char*)pBaseInformation->m_ScriptName);
+	}
 
+	GetClassScriptDef()->Prop_AddDataDrpIDStr("Character Variations", m_idsVariationName, 0, m_dVariationNames)->SetHelpText("Select the Character Variation")->nSlayEdPropType = 2;
 
+	GetClassScriptDef()->Prop_AddBool("Disable Occlusion Fading?", m_disallowNearFade, 0)->SetHelpText("Stop this particular character from fading when occluding player.");
 
+	GetClassScriptDef()->Prop_AddClr("Ambient light", reinterpret_cast<TRGB&>(m_ambient.r), 0)->SetHelpText("This is the ambient color applied to the materials of this entity (only applies to meshes)");
 
+	static const char* pControllerDesc[] = { "Input Stream 1", "Input Stream 2", "Input Stream 3", "Input Stream 4", "Null" };
+	GetClassScriptDef()->Prop_AddDrp("Controller Id", (unsigned int&)inputId, 0, pControllerDesc, 5);
+	GetClassScriptDef()->Prop_AddInstPtr("Trigger When Hit", m_pTriggerWhenHit, 0);
+	GetClassScriptDef()->Prop_AddInstPtr("Trigger When Dying", m_pTriggerWhenDying, 0);
+	GetClassScriptDef()->Prop_AddInstPtr("Trigger When Dying From Player", m_pTriggerWhenDyingFromPlayer, 0);
+	GetClassScriptDef()->Prop_AddInstPtr("Trigger When No Health", m_pTriggerWhenNoHealth, 0)->SetHelpText("Use Low Health Level below to determine when this trigger goes off.");
+	GetClassScriptDef()->Prop_AddInstPtr("Trigger When Stunned", m_pTriggerWhenStunned, 0)->SetHelpText("Triggered when character is stunned.");
+	GetClassScriptDef()->Prop_AddFlt("Low Health Level", m_lowHealthLevel, 0, 0.0f, 1000.0f)->SetHelpText("Determines when Trigger When No Health above is activated");
+	GetClassScriptDef()->Prop_AddFlt("Initial Health Percent", m_initialHealthPercent, 0, 0.0f, 1.0f)->SetHelpText("Starting health is this percentage of max.");
+	GetClassScriptDef()->Prop_AddBool("AI Enabled During Cutscenes", m_bAIEnabledDuringCutscenes, 0)->SetHelpText("When set, this character will be under ai control during cutscenes.");
+	GetClassScriptDef()->Prop_AddBool("Cinematic Death?", m_bCinematicDeath, 0)->SetHelpText("Don't do the regular death - let a cinematic handle it.");
+	GetClassScriptDef()->Prop_AddBool("Invincible?", m_bInvincible, 0)->SetHelpText("Can't be stunned or die.");
+	GetClassScriptDef()->Prop_AddBool("Unlimited Ammo", m_UnlimitedAmmo, 0)->SetHelpText("If this is true then the character will use no ammo when reloading");
+	GetClassScriptDef()->Prop_AddBool("Apply min anim tween?", m_applyAutoMinTween, 0)->SetHelpText("If FALSE, then all tween times are literal - otherwise, each char's 'minimum' tween will be used, which varies based on character, sequence type, and game state");
+	GetClassScriptDef()->Prop_AddBool("Exclude combat anims?", m_excludeCombatAnims, 0)->SetHelpText("If the character can never get into a combat situation, this will not take up the memory");
+	GetClassScriptDef()->Prop_AddBool("Reactions in cinematics?", m_bReactionsInCinematics, 0)->SetHelpText("Should we allow reactions when playing cinematics for this character.");
+	GetClassScriptDef()->Prop_AddInstPtr("Triggered when spawned", m_pTriggerWhenSpawned, 0)->SetHelpText("When this character is spawned by the character manager it will trigger this.");
+	GetClassScriptDef()->Prop_AddInstPtrList("Triggered from script 0", m_ddScriptTriggerEventList[0], 256, 0);
+	GetClassScriptDef()->Prop_AddInstPtrList("Triggered from script 1", m_ddScriptTriggerEventList[1], 256, 0);
+	GetClassScriptDef()->Prop_AddInstPtrList("Triggered from script 2", m_ddScriptTriggerEventList[2], 256, 0);
+	GetClassScriptDef()->Prop_AddInstPtrList("Triggered from script 3", m_ddScriptTriggerEventList[3], 256, 0);
+	GetClassScriptDef()->Prop_AddInstPtrList("Triggered from script 4", m_ddScriptTriggerEventList[4], 256, 0);
+	GetClassScriptDef()->Prop_AddFlt("Delay Destroy", m_delayDestroy, 0, -1.0f, 1e38f)->SetHelpText("How long the character stays around after death.  Leave at 0 to use script defaults. Set to -1 to keep it around forever (not recommended).");
+	static const char* pTeleportDesc[] = { "Sequential", "Random", "Closest to player", "Farthest from player" };
+	GetClassScriptDef()->Prop_AddDrp("Teleport Target Determination", (unsigned int&)m_nTeleportBehavior, 0, pTeleportDesc, 4);
+	GetClassScriptDef()->Prop_AddInstPtrList("Teleport Targets", m_dTeleportTarget, 32, 0, ITeleportTarget::GetRTTI());
+	GetClassScriptDef()->Prop_AddFlt("Stun Override", m_StunMaxPoints, 0, 1.0f, 100000.0f)->SetHelpText("This is the stun points the character");
 
+	if (pBaseInformation)
+	{
+		const char* dropDesc[1024];
+		int count = pBaseInformation->Get_StringList(dropDesc);
+		GetClassScriptDef()->Prop_AddDrp("Mesh Choice", m_MeshIdentifier, 0, dropDesc, count)->nSlayEdPropType = 2;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	GetClassScriptDef()->Prop_AddBool("Use HiRes Shadows", m_UseHiResShadows, 0)->SetHelpText("TRUE means the character has much higher res shadows. Only use this for cinematic characters!");
+}
 
 
 
@@ -4000,26 +4000,89 @@ void ICharacter::Object_Remove() // FUNCTION: SHH 0x105220b0
 }
 
 
+void ICharacter::DumpData() // FUNCTION: SHH 0x10522280
+{
+	if (TGO::GetPlayer() == this)
+		return;
 
+	if (IStandard->base.pIF->pStreamMgr)
+		IStandard->base.pIF->pStreamMgr->RemoveInstanceCallbacks(this);
 
+	TAITools::HandleDeadAI(GetAI(), true);
 
+	m_wounds.Reset();
 
+	delete m_lastReaction;
+	m_lastReaction = 0;
 
+	delete m_pInventory;
+	m_pInventory = 0;
 
+	m_pBoneInfo = 0;
+	m_pLoadInfo = 0;
 
+	DumpCapsules();
 
+	m_worldCollisionRep = 0;
 
+	if (pScriptData)
+	{
+		for (int i = 0; i < pScriptData->interact.pDodgeTable.Length(); ++i)
+			TDodgeTable::Uncache(pScriptData->interact.pDodgeTable[i], true);
+		pScriptData->interact.pDodgeTable.Clear();
 
+		for (int i = 0; i < pScriptData->interact.pReactTable.Length(); ++i)
+			TReactionTable::Uncache(pScriptData->interact.pReactTable[i], true);
+		pScriptData->interact.pReactTable.Clear();
 
+		for (int i = 0; i < pScriptData->interact.pAttackTable.Length(); ++i)
+			TAttackTable::Uncache(pScriptData->interact.pAttackTable[i], true);
+		pScriptData->interact.pAttackTable.Clear();
 
+		TReactionTable::Uncache(pScriptData->interact.pGrappleTable, true);
+		TReactionTable::Uncache(pScriptData->interact.pBodyTable, true);
+	}
 
+	if (pState)
+	{
+		delete pState;
+		pState = 0;
+	}
 
+	delete pScriptData;
+	pScriptData = 0;
 
+	delete m_pFootstepManager;
+	m_pFootstepManager = 0;
 
+	IFXHandleManager::ReleaseOwnedHandles(GetID());
 
+	if (m_pMesh)
+	{
+		if (!PlayingCinematic())
+		{
+			delete m_pMesh;
+			m_pMesh = 0;
+		}
+		else
+		{
+			IStreamedCinematicManager::AddDeletableMesh(m_pMesh);
+			m_pMesh = 0;
+		}
+	}
 
+	ClearAndDelete(m_eventManagers);
+	m_eventManagers.Reset();
 
+	if (DLG.m_charTable)
+	{
+		delete [] DLG.m_charTable;
+		DLG.m_charTable = 0;
+	}
 
+	delete m_profile;
+	m_profile = 0;
+}
 
 
 
@@ -4031,96 +4094,33 @@ void ICharacter::Object_Remove() // FUNCTION: SHH 0x105220b0
 
 
 
+void ICharacter::PlayFootstep(const char* footstepType, const char* option, const TIDString& boneName, float volume, float range, const float pitch) // FUNCTION: SHH 0x10522880
+{
+	if (m_pFootstepManager)
+	{
+		static const TBaseProperty* pMaterial = 0;
+		static TVector vPositionAtLastLinetrace = TVector::ZERO;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		float distSq = (Mtx_GetPosition() - vPositionAtLastLinetrace).LengthSquared();
+		if (distSq > 576.0)
+		{
+			TCollision coll;
+			TMatrix4 boneWTM;
+			TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_pMesh->GetSkelInst(), TAnimationAPI::Skel_GetBoneIndex(m_pMesh->GetSkelInst(), boneName), boneWTM);
+
+			TVector up = Mtx_GetWorld().ry;
+			if (TGO::TestCollision_LineTrace(coll, boneWTM.rl + up * 32.0f, boneWTM.rl + up * -32.0f, 0.0f, 4, 0, 0))
+			{
+				pMaterial = TSurfaceEdgePropertyManager::GetInstance()->GetBaseProperty(coll.m_surfaceMaterialId);
+			}
+			if (pMaterial)
+			{
+				m_pFootstepManager->Play(pMaterial->m_name, *m_footstepState, option, boneName, volume, range, pitch);
+			}
+			vPositionAtLastLinetrace = Mtx_GetPosition();
+		}
+	}
+}
 
 
 
@@ -4474,82 +4474,82 @@ void ICharacter::InstantKill(IObject* pKilledBy) // FUNCTION: SHH 0x10523840
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::Teleport(const TMatrix4& matrix, bool affectRotation, bool affectCamera, bool bClearSequence, bool onGround, bool removeController, bool bNotifyAI) // FUNCTION: SHH 0x10523ab0
+{
+	if (GetInteractiveMesh())
+		Event_IMSInterrupt();
+
+	if (pScriptData->m_pTargetHomer)
+		pScriptData->m_pTargetHomer->UnlockTarget();
+
+	TVector origPos = Mtx_GetWorld().rl;
+	SetAverageVelocity(TVector(0.0f, 0.0f, 0.0f));
+	SetVelocity(TVector(0.0f, 0.0f, 0.0f));
+
+	TMatrix4 finalMatrix;
+	if (affectRotation)
+	{
+		finalMatrix = matrix;
+		m_intendedFacingDir = matrix.rz;
+	}
+	else
+	{
+		finalMatrix = Mtx_GetWorld();
+		finalMatrix.rl = matrix.rl;
+	}
+
+	SetOldLocation(finalMatrix.rl);
+	SetAverageVelocity(TVector(0.0f, 0.0f, 0.0f));
+	Mtx_SetWorldNoInterp(finalMatrix, true);
+
+	if (m_worldCollisionRep)
+		m_worldCollisionRep->Teleport(Mtx_GetWorld().rl);
+
+	if (removeController)
+		Phys_RemoveController();
+
+	if (affectCamera && this == TGO::GetPlayer())
+		TGO::ResetCamera(0.0f);
+
+	if (bNotifyAI && ai)
+		ai->Event_Teleport();
+
+	if (bClearSequence)
+	{
+		pScriptData->Activation_Push("ICharacter::Teleport");
+		ExecuteScript(TIDStringLiteral("TeleportedToGround"), 0.0f, 0);
+		pScriptData->Activation_Pop();
+	}
+
+	if (m_pMesh)
+		m_pMesh->StopPositioningUsingAHO();
+
+	if (!Ghosted())
+		UpdateDistanceToGround();
+
+	if (m_DistanceToGround < 2.0f)
+	{
+		m_DistanceToGround = 0.0f;
+		pScriptData->flags |= 1;
+		pScriptData->pState->pLocals->bOnSolidGround = true;
+		pScriptData->pState->pLocals->bOnSlopingGround = false;
+	}
+	else
+	{
+		pScriptData->flags &= ~1;
+		pScriptData->flags &= ~0x400;
+	}
+
+	if (m_physicsRep)
+	{
+		const TArray<physics::TPhantom*>& phantoms = GetPhysics()->GetPhantoms();
+		for (int i = 0; i < phantoms.Length(); ++i)
+		{
+			physics::TPhantom* pPhantom = phantoms[i];
+			pPhantom->Teleport(Mtx_GetWorld(), true);
+		}
+	}
+}
 
 
 
