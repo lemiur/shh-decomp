@@ -181,7 +181,7 @@ public:
 	const TMatrix4& GetViewMatrix();
 	float GetNearClip() const { return m_projection.m_near; }
 	float GetFarClip() const { return m_projection.m_far; }
-	void GetNearFarClip(float& nearClip, float& farClip) const;
+	void GetNearFarClip(float& nearClip, float& farClip) const { nearClip = m_projection.m_near; farClip = m_projection.m_far; }
 	float GetFOV() const { return m_projection.m_fov; }
 	unsigned char GetID()
 	{

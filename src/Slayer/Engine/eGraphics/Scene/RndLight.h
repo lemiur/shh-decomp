@@ -167,7 +167,7 @@ public:
 		m_resolution = 0xff;
 		m_previousResolution = 0xff;
 	}
-	void ScaleAtlasToViewport(const TRectangle& viewport, const TRndAtlas& srcAtlas);
+	void ScaleAtlasToViewport(const TRectangle& viewport, const TRndAtlas& srcAtlas) { m_whiteViewport.x = srcAtlas.m_whiteViewport.x + viewport.x * srcAtlas.m_whiteViewport.width; m_whiteViewport.y = srcAtlas.m_whiteViewport.y + viewport.y * srcAtlas.m_whiteViewport.height; m_whiteViewport.width = viewport.width * srcAtlas.m_whiteViewport.width; m_whiteViewport.height = viewport.height * srcAtlas.m_whiteViewport.height; m_colViewport.x = srcAtlas.m_colViewport.x + viewport.x * srcAtlas.m_colViewport.width; m_colViewport.y = srcAtlas.m_colViewport.y + viewport.y * srcAtlas.m_colViewport.height; m_colViewport.width = viewport.width * srcAtlas.m_colViewport.width; m_colViewport.height = viewport.height * srcAtlas.m_colViewport.height; }
 	bool SetResolution(int res);
 	void InvalidateStaticCache() { m_previousResolution = 0xff; }
 	void NewFrame();
@@ -206,7 +206,7 @@ struct TRndProjectorLightShaderConstants
 };
 
 struct TRndSceneLinkPairManager;
-struct TRndSceneLinkManager;
+struct TRndSceneLinkManager; enum TRndSceneLinkType;
 struct TRndSector;
 struct TRndSceneList;
 struct TArchive;
@@ -217,7 +217,7 @@ struct TRndLight
 private:
 	bool _AddToRenderList(unsigned int groupBitVector, bool bPersistent);
 protected:
-	friend struct TRndShadowMapAgent; friend struct TRndPortalAgent; friend struct TRndDebug; friend struct TRndRainSplashAgent; friend struct TRndSortingAgent; friend struct TRndWeatherParticleFog;
+	friend struct TRndShadowMapAgent; friend struct TRndPortalAgent; friend struct TRndDebug; friend struct TRndRainSplashAgent; friend struct TRndSortingAgent; friend struct TRndWeatherParticleFog; friend void OutputLightStatistics(TRndLight*, TRndSceneLinkType, TRndSceneLinkManager&);
 	__declspec(align(16)) TIDString m_name;
 	char m_pName[32];
 	TRndLightType m_type;
