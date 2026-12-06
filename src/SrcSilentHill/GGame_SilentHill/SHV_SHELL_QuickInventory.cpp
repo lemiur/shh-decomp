@@ -21,8 +21,8 @@
 #include "../../SrcCore/GCore/MouseCursor.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-
-
+#include "../GScript_SilentHill/SHV_ScriptMessage.h"
+#define _NUMBER_OF_INVENTORY_NODES 12
 
 
 
@@ -707,12 +707,251 @@ void _UI::TUIInventoryWheelScript::AnimateSelectedWeapon(int nodeIndex) // FUNCT
 
 bool _UI::TUIInventoryWheelScript::UseCurrentItem() // STUB: SHH 0x10dbc1c0
 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	return 0;
 }
 
-bool _UI::TUIInventoryWheelScript::UseHealthItem(int healthItemIndex) // STUB: SHH 0x10dbd180
+bool _UI::TUIInventoryWheelScript::UseHealthItem(int healthItemIndex) // FUNCTION: SHH 0x10dbd180
 {
-	return 0;
+	if (healthItemIndex < 0 || healthItemIndex >= 2)
+		return false;
+
+	if (!m_dHealthList[healthItemIndex].IsAvailable())
+		return false;
+
+	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pCharacter)
+		return false;
+
+	IWeapon* pWeapon = m_dHealthList[healthItemIndex].GetWeapon();
+	TWeaponComponentSHVInfo* pWeaponInfo = m_dHealthList[healthItemIndex].GetWeaponInfo();
+
+	TUsePickupMessage scriptMessage;
+	pCharacter->ExecuteScript(pWeaponInfo->GetScriptFunctionWhenUsed(), 0.0f, &scriptMessage);
+	if (!scriptMessage.m_bSuccessful)
+		return false;
+
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(pWeaponInfo->GetScriptFunctionWhenUsed()));
+	if (pController)
+		pController->Trigger(0);
+
+	if (pWeaponInfo->RemoveFromInventoryOnUse() == true || pWeaponInfo->DeleteOnUse() == true)
+		pCharacter->Inventory()->Remove(pWeapon);
+
+	if (pWeaponInfo->DeleteOnUse() == true)
+		TGO::Object_Delete(pWeapon);
+
+	return true;
 }
 
 void _UI::TUIInventoryWheelScript::SetupNodeList() // FUNCTION: SHH 0x10dbd400
@@ -737,64 +976,51 @@ void _UI::TUIInventoryWheelScript::ClearNodeList() // FUNCTION: SHH 0x10dbe110
 		m_dNodeList[i].Clear();
 }
 
-void _UI::TUIInventoryWheelScript::PopulateNodeList() // STUB: SHH 0x10dbe150
+void _UI::TUIInventoryWheelScript::PopulateNodeList() // FUNCTION: SHH 0x10dbe150
 {
-	// statement
+	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pCharacter)
+		return;
 
-	// statement
+	TArray<IPickup*> dInventoryList = pCharacter->Inventory()->Items();
+	int currentItemIndex = 0;
 
+	for (int i = 0, listLength = dInventoryList.Length(); i < listLength; ++i)
+	{
+		IWeapon* pWeapon = rtti_cast<IWeapon>(dInventoryList[i]);
+		if (!pWeapon)
+			continue;
 
-	// statement
+		TArray<TWeaponComponentBase*> dComponents;
+		pWeapon->GetComponents("SHVInfo", dComponents);
+		if (dComponents.Length() == 0)
+			continue;
 
+		TWeaponComponentSHVInfo* pWeaponInfo = rtti_cast<TWeaponComponentSHVInfo>(dComponents[0]);
+		if (!pWeaponInfo)
+			continue;
 
+		if (!pWeaponInfo->IsQuickInventoryItem())
+			continue;
 
-	// statement
+		m_dNodeList[currentItemIndex].SetItem(pWeapon, pWeaponInfo);
+		++currentItemIndex;
+		ASSERT(currentItemIndex < (_NUMBER_OF_INVENTORY_NODES - 1));
+	}
 
-	// statement
+	IWeapon* pSerum = rtti_cast<IWeapon>(pCharacter->Inventory()->FindByName("serum"));
+	if (pSerum)
+	{
+		TArray<TWeaponComponentBase*> dComponents;
+		pSerum->GetComponents("SHVInfo", dComponents);
+		TWeaponComponentSHVInfo* pSerumInfo = rtti_cast<TWeaponComponentSHVInfo>(dComponents[0]);
+		m_dNodeList[11].SetItem(pSerum, pSerumInfo);
 
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
+		TString stringNumberOfSerum("%d", pCharacter->Inventory()->FindItemCountByName("serum"));
+		TUINonLocalizedTextScreenItem* pNumberOfSerum = rtti_cast<TUINonLocalizedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("NumberOfSerum"));
+		if (pNumberOfSerum)
+			pNumberOfSerum->SetNonLocalizedText(stringNumberOfSerum);
+	}
 }
 
 void _UI::TUIInventoryWheelScript::SetupHealthItems() // FUNCTION: SHH 0x10dbe590

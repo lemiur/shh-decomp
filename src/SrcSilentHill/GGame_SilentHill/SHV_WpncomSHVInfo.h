@@ -62,16 +62,16 @@ public:
 	TIDString GetTitleTextTag() const { return m_titleTextTag; } // shv_wpncomshvinfo.h:80
 	TIDString GetDescriptionTextTag() const { return m_descriptionTextTag; } // shv_wpncomshvinfo.h:81
 	TIDString GetPickupTextTag() const { return m_pickupTextTag; } // shv_wpncomshvinfo.h:82 // FUNCTION: SHH 0x10da8940
-	TIDString GetScriptFunctionWhenUsed() const { return m_scriptFunctionWhenUsed; } // shv_wpncomshvinfo.h:83 // STUB: SHH 0x10dc01c0
+	TIDString GetScriptFunctionWhenUsed() const { return m_scriptFunctionWhenUsed; } // shv_wpncomshvinfo.h:83 // FUNCTION: SHH 0x10dc01c0
 	TIDString GetScriptFunctionWhenPickedUp() const { return m_scriptFunctionWhenPickedUp; } // shv_wpncomshvinfo.h:84 // FUNCTION: SHH 0x10dd6ef0
 	float GetInspectionDepth() const { return m_inspectionDepth; } // shv_wpncomshvinfo.h:86
 	float GetInspectionXRotation() const { return m_inspectionXRotation; } // shv_wpncomshvinfo.h:87
 	float GetInspectionYRotation() const { return m_inspectionYRotation; } // shv_wpncomshvinfo.h:88
 	float GetInspectionZRotation() const { return m_inspectionZRotation; } // shv_wpncomshvinfo.h:89
-	bool DeleteOnUse() const; // shv_wpncomshvinfo.h:91
-	bool RemoveFromInventoryOnUse() const; // shv_wpncomshvinfo.h:92
+	bool DeleteOnUse() const { return m_bDeleteOnUse; } // shv_wpncomshvinfo.h:91
+	bool RemoveFromInventoryOnUse() const { return m_bRemoveFromInventoryOnUse; } // shv_wpncomshvinfo.h:92
 	bool StackItem() const;
-	bool IsQuickInventoryItem() const; // shv_wpncomshvinfo.h:94
+	bool IsQuickInventoryItem() const { return m_bQuickInventoryItem; } // shv_wpncomshvinfo.h:94
 private:
 	void StopHeadTracking(); // shv_wpncomshvinfo.cpp:176
 	void StartHeadTracking(); // shv_wpncomshvinfo.cpp:199
