@@ -3678,38 +3678,38 @@ int scripting::TScriptCharacter::AnimCam_GetNumPaths(int handle) // FUNCTION: SH
 	return static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->GetNumPaths(handle);
 }
 
-// STUB: SHH 0x105ae030 ?AnimCam_FillInPathSetBasedOnQuadrant@TScriptCharacter@scripting@@QAEXAAUTAnimatedCameraPotentialPathSet@@MM_NW4TINTERPTYPE@@@Z // The animation slot and camera state accesses still need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void scripting::TScriptCharacter::AnimCam_FillInPathSetBasedOnQuadrant(TAnimatedCameraPotentialPathSet& pathSet, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType) // FUNCTION: SHH 0x105ae030
+{
+	pathSet.RemoveAllPotentialPaths();
+	switch (static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->GetCurrentCameraQuadrant())
+	{
+	case 0:
+		pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(1, 0, blendIn, blendOut, bMoveWhileBlending, interpType));
+		pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(2, 1, blendIn, blendOut, bMoveWhileBlending, interpType));
+		pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(3, 2, blendIn, blendOut, bMoveWhileBlending, interpType));
+		pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(4, 3, blendIn, blendOut, bMoveWhileBlending, interpType));
+		break;
+	case 1:
+		pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(2, 0, blendIn, blendOut, bMoveWhileBlending, interpType));
+		pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(1, 1, blendIn, blendOut, bMoveWhileBlending, interpType));
+		pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(4, 2, blendIn, blendOut, bMoveWhileBlending, interpType));
+		pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(3, 3, blendIn, blendOut, bMoveWhileBlending, interpType));
+		break;
+	case 2:
+		pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(3, 0, blendIn, blendOut, bMoveWhileBlending, interpType));
+		pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(4, 1, blendIn, blendOut, bMoveWhileBlending, interpType));
+		pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(1, 2, blendIn, blendOut, bMoveWhileBlending, interpType));
+		pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(2, 3, blendIn, blendOut, bMoveWhileBlending, interpType));
+		break;
+	case 3:
+		pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(4, 0, blendIn, blendOut, bMoveWhileBlending, interpType));
+		pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(3, 1, blendIn, blendOut, bMoveWhileBlending, interpType));
+		pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(2, 2, blendIn, blendOut, bMoveWhileBlending, interpType));
+		pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(1, 3, blendIn, blendOut, bMoveWhileBlending, interpType));
+		break;
+	}
+	pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(5, 4, blendIn, blendOut, bMoveWhileBlending, interpType));
+}
 
 
 
