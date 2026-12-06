@@ -17,8 +17,9 @@
 #include "HavokCharacterProxyApi.h"
 #include "HavokUtilities.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
-
-
+#include "GCharGrappling.h"
+#include "ICharacterParameters.h"
+#include "../../GScriptCore/ScriptCharacter.h"
 
 
 
@@ -101,61 +102,60 @@ void ICharacter::UpdateDistanceToGround() // FUNCTION: SHH 0x105669c0
 
 
 
-bool ICharacter::Movement_Drop(TVector& Movement) // STUB: SHH 0x10566a10
+bool ICharacter::Movement_Drop(TVector& Movement) // FUNCTION: SHH 0x10566a10
 {
+	Movement.Set(0.0f, 0.0f, 0.0f);
+	const TMatrix4& world = Mtx_GetWorld();
+	float traceDist = m_characterParams.fMovement_Drop_Trace_Dist + 20.0;
+	TVector Start = world.rl + world.ry * 20.0f;
+	TVector End = world.rl + world.ry * -m_characterParams.fMovement_Drop_Trace_Dist;
+	TCollision CollisionInfo;
+	IObject* pHitObject = 0;
+	m_onSceneGeometryLastFrame = false;
+	pScriptData->flags &= ~0x1;
+	float radius = MClamp(static_cast<float>(GetPrimaryBoundRadius() - 4.0), 0.0f, 15.0f);
+	unsigned int flags = 0xC;
+	if (!pScriptData->m_grappleManager->IsGrappling())
+		flags |= 0x20000;
+	if (TGO::TestCollision_LineTrace(CollisionInfo, Start, End, radius, flags, &pHitObject, 0))
+	{
+		if (!m_worldCollisionRep->IsSupported())
+		{
+			m_DistanceToGround = world.rl.y - CollisionInfo.contactPoint.y;
+			m_DistanceToGround = MClamp(m_DistanceToGround, 0.0f, 1e38f);
+		}
+		m_floorNormal = CollisionInfo.normal;
+		m_lastGroundContactPoint = CollisionInfo.contactPoint;
+		bool bValidSlope = m_floorNormal.y > m_characterParams.fMinSlopeCosine;
+		if (Phys_GetStickToGround())
+		{
+			if (pHitObject && pHitObject != this && !pHitObject->Ghosted())
+			{
+				if (pHitObject != TGO::Hier_GetParent(this))
+					TGO::Hier_SetParent(pHitObject, this);
+			}
+			else
+			{
+				m_onSceneGeometryLastFrame = true;
+				if (TGO::Hier_GetParent(this))
+					TGO::Hier_SetParent(0, this);
+			}
+			if ((m_applyGravity || pScriptData->m_grappleManager->IsDriver()) && m_DistanceToGround > 0.0)
+			{
+				Movement.Set(0.0f, -m_DistanceToGround, 0.0f);
+			}
+			pScriptData->flags |= 0x1;
+			m_DistanceToGround = 0.0f;
+			return true;
+		}
+	}
+	else
+	{
+		m_DistanceToGround = 1e38f;
+		if (TGO::Hier_GetParent(this))
+			TGO::Hier_SetParent(0, this);
+	}
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -867,61 +867,62 @@ bool ICharacter::Phys_GetAABB(TBoundBox& bound) const // FUNCTION: SHH 0x1056980
 
 void ICharacter::Event_WallSplat(const TEventParams_Bump& params, TEventOutput_Bump& output, float distanceToWall) // STUB: SHH 0x10569820
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pState->IsCurCategory(2) && !pState->IsCurCategory(18) && !pState->IsCurCategory(16))
+	{
+		TVector facing;
+		facing.Set(Mtx_GetWorld().rz);
+		int wallSplatType = 0;
+		float fDot = facing ^ params.m_normal;
+		if (fDot < 0.35 && fDot > -0.35)
+			return;
+		TPlane wallPlane(params.m_normal, params.m_contactPoint);
+		TVector wallPoint;
+		wallPlane.PointOnPlane(wallPoint, Mtx_GetWorld().rl);
+		TVector up(0.0f, 1.0f, 0.0f);
+		TVector side = params.m_normal % up;
+		side.Normalize();
+		static const float railThickness = 18.0f;
+		static const float testLength = 10.0f;
+		static const float rayRadius = 3.0f;
+		static const float highHeight = 45.0f;
+		static const float startPadding = 5.0f;
+		TVector lowCenter = wallPoint + up * 20.0f + params.m_normal * startPadding;
+		TVector highCenter = wallPoint + up * highHeight + params.m_normal * startPadding;
+		TVector lowLeft = lowCenter - side * 12.0f + params.m_normal * startPadding;
+		TVector lowRight = lowCenter + side * 12.0f + params.m_normal * startPadding;
+		TCollision wallInfo;
+		bool bHit = TGO::TestCollision_LineTrace(wallInfo, lowCenter, lowCenter - params.m_normal * testLength, rayRadius, 0x6001c, 0, 0);
+		if (bHit)
+		{
+			bHit = TGO::TestCollision_LineTrace(wallInfo, highCenter, highCenter - params.m_normal * testLength, rayRadius, 0x6001c, 0, 0);
+			if (bHit)
+			{
+				m_script->wallSplat = 1;
+				if (fDot >= 0.0)
+					m_script->wallSplat = 2;
+			}
+			else
+			{
+				bHit = TGO::TestCollision_LineTrace(wallInfo, highCenter - params.m_normal * railThickness, lowCenter - params.m_normal * railThickness, rayRadius, 0x6001c, 0, 0);
+				if (bHit)
+				{
+					m_script->wallSplat = 5;
+					if (fDot >= 0.0)
+						m_script->wallSplat = 6;
+				}
+				else
+				{
+					m_script->wallSplat = 3;
+					if (fDot >= 0.0)
+						m_script->wallSplat = 4;
+				}
+			}
+		}
+		else
+		{
+			m_script->wallSplat = 0;
+		}
+	}
 
 
 
