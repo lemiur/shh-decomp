@@ -731,13 +731,13 @@ bool TDbgXmlPropertyReader::CreateFX(const TString& group, const TString& name, 
 
 
 
-void TDbgXmlPropertyReader::XML_Serialize() // STUB: SHH 0x1080dd30 // Verify the XML serialization dispatch and file arguments.
+void TDbgXmlPropertyReader::XML_Serialize() // FUNCTION: SHH 0x1080dd30
 {
 	TXMLDataLoader::XML_Serialize("Temp_Global_FXData", m_dEffects[1], TFileName("Temp_Global_FX_Data.xml", LOWERCASE));
 	TXMLDataLoader::XML_Serialize("Temp_Triggerable_FX_Data", m_dEffects[0], TFileName("Temp_Triggerable_FX_Data.xml", LOWERCASE));
 }
 
-void TDbgXmlPropertyReader::XML_SerializeByName(const TString& group, const TString& name, bool triggerable) // STUB: SHH 0x1080de10 // Verify named-effect selection and XML file arguments.
+void TDbgXmlPropertyReader::XML_SerializeByName(const TString& group, const TString& name, bool triggerable) // FUNCTION: SHH 0x1080de10
 {
 	TDbgSpecialFXGroup* grp; // Retail leaves grp uninitialized when no group name matches.
 	int idx;
@@ -779,7 +779,7 @@ void TDbgXmlPropertyReader::XML_SerializeByName(const TString& group, const TStr
 		if (fileName.Length() > 48)
 		{
 			fileName.Remove(44, fileName.Length() - 44);
-			fileName.Append(".xml");
+			fileName.Append(TString(".xml"));
 		}
 		TXMLDataLoader::XML_Serialize(*grp->m_name, *fx, TFileName(fileName, LOWERCASE));
 		fx->m_bOutput = oldOutput;

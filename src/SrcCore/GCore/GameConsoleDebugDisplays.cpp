@@ -1,6 +1,7 @@
 #include "StdDynArray.hpp"
 #include "StdSimple.h"
 // include: c:\slayer\PC
+#include <Slayer\standard\StdSortedArray.h>
 #include "GObjects/ICinematicsManager.h"
 #include "StdColor.h"
 #include "StdFuncProfiler.h"
@@ -32,15 +33,14 @@ TAnimCamTraceCollPt TConsoleDebugDisplayAnimatedCamera::m_dummyPt;
 bool TConsoleDebugDisplayAnimatedCamera::m_isShown;
 bool TConsoleDebugDisplayAnimatedCamera::m_isForcingPlay;
 int TConsoleDebugDisplayAnimatedCamera::m_curAttempt;
-void Mem_QueryAllocations(unsigned int* pNews, unsigned int* pDeletes);
+// include: c:\slayer\pc\slayer\engine\egraphics
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "../../Slayer/Engine/eGraphics/system/RndDisplayManager.h"
 #include <stdlib.h>
 #include "StdMathTrig.h"
 #include "StdMemory.h"
 #include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
-#include "StdSortedArray.h"
 #include "AIDebug.h"
 #include "GObjects/IDirector.h"
 #include "GObjects/CamComAnimatedCamera.h"
@@ -51,7 +51,7 @@ struct TStreamingBucketSizeMeter
 	TRGBA color;
 	bool bFill;
 };
-
+void Mem_QueryAllocations(unsigned int* pNews, unsigned int* pDeletes);
 bool TConsoleDebugDisplayStreaming::s_forceRender;
 TStreamingBucketSizeMeter TConsoleDebugDisplayStreaming::s_SizeMeters[16];
 // GLOBAL: SHH 0x11a73250
@@ -11663,4 +11663,4 @@ template TAnimSlot& TArray<TAnimSlot>::At(int);
 template TAIPathNode const& TArray<TAIPathNode>::At(int) const;
 // FUNCTION: SHH 0x10197ac0 ?GetName@TUIElement@_UI@@QBE?AUTIDString@@XZ
 // FUNCTION: SHH 0x10197b10 ?GetCurrentInputFocus@TUIScreen@_UI@@QBE?AUTIDString@@XZ
-// STUB: SHH 0x1019bc00 ?Get@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QBE?AUTCinematicInfo@@HAAPAUIObject@@@Z
+// FUNCTION: SHH 0x1019bc00 ?Get@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QBE?AUTCinematicInfo@@HAAPAUIObject@@@Z

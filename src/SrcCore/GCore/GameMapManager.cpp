@@ -7,6 +7,8 @@
 #include "ILevelProperties.h"
 #include "StdFileName.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
+// include: c:\slayer\PC
+#include "Slayer\standard\TXMLPropertyFormatter.h"
 #include "XMLDataLoader.hpp"
 #include "StdSimple.h"
 #include <limits.h>
@@ -19,12 +21,10 @@
 #include "Manager_Object.h"
 #include "TGCoreInterface.h"
 #include "../../Slayer/StdGlobal/StdMapSequencer.h"
-
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-static inline TResourceManager* IResource() { return IEngine()->pRes; }
 static inline TResourceManager* IRes() { return IStandard->base.pIF->pRes; }
 #include "GameConsoleDebugDisplays.h"
 #include "GameLoadLog.h"
@@ -47,7 +47,7 @@ static void ReportMemoryCallback(const char* pText, bool, bool) // FUNCTION: SHH
 }
 #include "IUIManager.h"
 void MainSummarizeMemory(const char* pFileName);
-
+static inline TResourceManager* IResource() { return IEngine()->pRes; }
 #include "ISectorInfo.h"
 #include "IStreamGroup.h"
 #include "IStreamBucket.h"
@@ -1829,7 +1829,7 @@ void TGameMapManager::PreCacheGlobalSpecialCases() // STUB: SHH 0x101f3150 // VC
 	g_pRndWeatherMgr->PreCache();
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-// STUB: SHH 0x101f36f0 static ValidateName
+// FUNCTION: SHH 0x101f36f0 static ValidateName
 #include "ISectorInfo.h"
 #include "StdRTTI.h"
 #include "IStreamGroup.h"

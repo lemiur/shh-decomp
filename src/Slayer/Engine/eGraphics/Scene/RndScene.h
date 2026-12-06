@@ -475,4 +475,27 @@ inline TRndAgent* TRndScene::GetAgent(unsigned int group)
 	return m_agentInput[group].m_pAgent;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TRndScene::SetActive(unsigned short group, bool bIsActive) // FUNCTION: SHH 0x10197590
+{
+	ASSERT(group<RND_SCENE_MAX_LISTS);
+	m_agentInput[group].m_bPreviousEnabled = m_agentInput[group].m_bEnabled[0];
+	m_agentInput[group].m_bEnabled[0] = bIsActive;
+}
+
 #endif

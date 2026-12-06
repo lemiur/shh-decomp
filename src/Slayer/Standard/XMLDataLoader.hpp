@@ -400,7 +400,7 @@ bool TXMLDataLoader::XML_SerializeBinary(T& data, const TFileName& outputPath)
 }
 
 template <class T>
-bool TXMLDataLoader::XML_Serialize(const char* rootName, T& data, const TFileName& outputPath, void* pExtendedData)
+inline bool TXMLDataLoader::XML_Serialize(const char* rootName, T& data, const TFileName& outputPath, void* pExtendedData)
 {
 	TEInterface* pIF = IStandard->base.pIF;
 	if (pIF->pStaticParams && (pIF->pStaticParams->genBinaryXML || pIF->pStaticParams->forceGenBinaryXML))

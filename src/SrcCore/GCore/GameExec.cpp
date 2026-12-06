@@ -1,6 +1,7 @@
 #include "StdDynArray.hpp"
 #include "GameExec.h"
 #include "ControllerCheatDisplay.h"
+#include "StdGlobalResource.h"
 #include "ICharacter.h"
 #include "GO.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
@@ -8,17 +9,16 @@
 #include "../../Slayer/Engine/ENet/networkimplement.h"
 // include: c:\slayer\PC
 #include "GOTypes.h"
-bool (*TGame::EngineAbort)(const char*); // GLOBAL: SHH 0x11a90b30
+// include: c:\slayer\pc\slayer\engine\egraphics
 #include "Manager_Time.h"
 #include "ICinematicLoader.h"
 #include "StdContainerManager.h"
 #include "StdMemory.h"
 #include "TGCoreInterface.h"
 #include "GameLoadLog.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+// include: c:\slayer\pc\slayer\stdglobal
 #include "InstanceManager.h"
 #include "TXMLPropertyFormatter.hpp"
-#include <limits.h>
 #include "GameConsoleCommands.h"
 #include "GameConsoleDebugDisplays.h"
 #include "InteractiveConsoleDebugDisplay.h"
@@ -47,10 +47,10 @@ bool (*TGame::EngineAbort)(const char*); // GLOBAL: SHH 0x11a90b30
 #include "DialogueEngine.h"
 #include "../../Slayer/StdGlobal/StdMapSequencer.h"
 #include "../../Slayer/Engine/eShellManager/gamemanager.h"
-static inline TEInterface* IEngine()
-{
-	return IStandard->base.pIF;
-}
+#include "Scene/RndCamera.hpp"
+#include <limits.h>
+
+
 #include "ILevelProperties.h"
 #include "XMLSpecialFXManager.h"
 #include "GObjects/CharScriptImplement.h"
@@ -75,7 +75,7 @@ extern "C" void Inst_Term();
 #include "GObjects/Footsteps.h"
 #include "../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
 #include "../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
-
+bool (*TGame::EngineAbort)(const char*); // GLOBAL: SHH 0x11a90b30
 #include "../../Slayer/Engine/eGraphics/particles/FXGroupInstance.h"
 #include "InstanceManagerLog.h"
 #include "GObjects/IFXHandleManager.h"
@@ -84,10 +84,10 @@ extern "C" void Inst_Term();
 #include "AIDatabase.h"
 #include "StdFileSystem.h"
 extern "C" void Inst_Init();
-
-
-
-
+static inline TEInterface* IEngine()
+{
+	return IStandard->base.pIF;
+}
 
 
 
@@ -6311,11 +6311,11 @@ template void TXMLPropertyFormatter::Deserialize<TMeshCapsuleInfo>(const char*, 
 // FUNCTION: SHH 0x101ebd80 ??$Serialize@UTSpecialFXXMLPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x101ebf00 ??$Deserialize@UTSpecialFXXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTSpecialFXXMLPreCacher@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TSpecialFXXMLPreCacher>(const char*, TSpecialFXXMLPreCacher&, const TXMLPropNodeLink*);
-// STUB: SHH 0x101e1f60 ??C?$TResource@UTRndModel@@@@QAEPAUTRndModel@@XZ
+// FUNCTION: SHH 0x101e1f60 ??C?$TResource@UTRndModel@@@@QAEPAUTRndModel@@XZ
 template TRndModel* TResource<TRndModel>::operator->();
-// STUB: SHH 0x101e20c0 ??C?$TResource@UTRndSector@@@@QAEPAUTRndSector@@XZ
+// FUNCTION: SHH 0x101e20c0 ??C?$TResource@UTRndSector@@@@QAEPAUTRndSector@@XZ
 template TRndSector* TResource<TRndSector>::operator->();
-// STUB: SHH 0x101e2220 ??C?$TResource@UTRndWorld@@@@QAEPAUTRndWorld@@XZ
+// FUNCTION: SHH 0x101e2220 ??C?$TResource@UTRndWorld@@@@QAEPAUTRndWorld@@XZ
 template TRndWorld* TResource<TRndWorld>::operator->();
 // FUNCTION: SHH 0x101e7d90 ??$Res_DeserializeText@UTSpecialFXXMLPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeText<TSpecialFXXMLPreCacher>(TArchive&, int, TFileName const&, void*);
@@ -6344,5 +6344,6 @@ template bool TResource<TRndModel>::IsResourceValid() const;
 // STUB: SHH 0x101de1c0 ??0TRndVisualHint_Tint@@QAE@MABUTRGB@@0_N@Z // blocked by TRndVisualHint dtor MAE vs UAE
 // FUNCTION: SHH 0x101de530 ??3TRndVisualHint_Tint@@SAXPAX@Z
 // FUNCTION: SHH 0x101de540 ??_GTRndVisualHint_Tint@@UAEPAXI@Z
-// STUB: SHH 0x101de720 ?SetMatrix@TRndCameraBase@@QAEXABUTMatrix4@@@Z // __FILE__ referent RndCamera.hpp relative path
+// FUNCTION: SHH 0x101de720 ?SetMatrix@TRndCameraBase@@QAEXABUTMatrix4@@@Z
 // FUNCTION: SHH 0x101de810 ??1TVariableDefinition@@QAE@XZ
+// STUB: SHH 0x101de640 ?SetFOV@TRndCameraBase@@QAEXM@Z
