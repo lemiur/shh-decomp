@@ -1,9 +1,66 @@
 // FXModAttribute.cpp -- modulators for particle attributes
 
 #include "FXModAttribute.h"
+#include "FXModulatorManager.h"
 #include "StdArchive.h"
 #include "StdMathVector.h"
 #include "StdColor.h"
+#include "StdAssert.h"
+#include "StdString.h"
+#include "TModulator.h"
+
+
+
+
+
+
+void TFXModMapper::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x11020260
+{
+	unsigned int nVersion;
+	int len;
+	if (aArchive.IsReading())
+	{
+		char szModName[256];
+		aArchive << len;
+		ASSERTMSG(len < 256, TString("Corrupt FX file %s, 'modname' is %d bytes in length", aArchive.GetName(), len));
+		aArchive.Serialize(szModName, len);
+		szModName[len] = 0;
+		aArchive << m_bBlendMode;
+		aArchive << m_aBehavior.GetBehavior();
+		m_aBehavior.FixLeftover();
+		if (m_bBlendMode & 8)
+		{
+			aArchive << nVersion;
+		}
+		else
+		{
+			nVersion = 0;
+		}
+		if (nVersion < 0x90010)
+		{
+			unsigned short nTime = m_aBehavior.GetTimeMS() / 10;
+			m_aBehavior.SetTime(nTime);
+		}
+		if (szModName[0])
+		{
+			m_bModIndex = static_cast<unsigned char>(TFXModulatorManager::GetModulatorIndex(szModName));
+		}
+		else
+		{
+			m_bModIndex = 0;
+		}
+	}
+	else
+	{
+		m_bBlendMode |= 8;
+		nVersion = Version_GetTech();
+		TString strName(TFXModulatorManager::GetModulatorName(m_bModIndex));
+		aArchive << strName;
+		aArchive << m_bBlendMode;
+		aArchive << m_aBehavior.GetBehavior();
+		aArchive << nVersion;
+	}
+}
 
 
 
@@ -13,23 +70,84 @@
 
 
 
-// STUB: SHH 0x11020260 // void TFXModMapper::Serialize(TArchive& aArchive) // The modulator table lookup and legacy archive variants are unresolved.
+float ProcessBehavior(float fNormalizedTime, const TFXModBehavior& aBehavior) // FUNCTION: SHH 0x11021ec0
+{
+	int nTime = aBehavior.GetTimeMS();
+	if (nTime > 0)
+	{
+		float fTime = static_cast<float>(nTime) * 0.01f;
+		fNormalizedTime = TFXModMapper::GetModAge() / fTime;
+	}
+	switch (aBehavior.GetEnabled())
+	{
+	case 0:
+		if (fNormalizedTime >= 1.0)
+		{
+			fNormalizedTime = 1.0f;
+		}
 
 
 
+		ASSERTMSG((fNormalizedTime >= 0.0f) && (fNormalizedTime <= 1.0f), TString("ProcessBehavior[Continue] - 0 <= %1.3f <= 1 is untrue!", fNormalizedTime));
+		break;
+	case 0x2000:
+		fNormalizedTime -= static_cast<float>(static_cast<int>(fNormalizedTime));
 
 
+		ASSERTMSG((fNormalizedTime >= 0.0f) && (fNormalizedTime <= 1.0f), TString("ProcessBehavior[Loop] - 0 <= %1.3f <= 1 is untrue!", fNormalizedTime));
+		break;
+	case 0x4000:
+		{
+			int nCycle = static_cast<int>(fNormalizedTime);
+			fNormalizedTime -= static_cast<float>(nCycle);
+			if (nCycle & 1)
+			{
+				fNormalizedTime = 1.0 - fNormalizedTime;
+			}
+		}
 
 
+		ASSERTMSG((fNormalizedTime >= 0.0f) && (fNormalizedTime <= 1.0f), TString("ProcessBehavior[PingPong] - 0 <= %1.3f <= 1 is untrue!", fNormalizedTime));
+		break;
+	}
+	return fNormalizedTime;
+}
 
 
 
 
 
+float TFXModAttribute::ComputeResult(int nCount) const // STUB: SHH 0x11020580 // Retail stops inlining TErrorString(TString) at asserts 5 and 6; ours inlines all 6.
+{
+	float fNormAge = TFXModMapper::GetModNormalizedAge();
+	float fResult = 1.0f;
+	const TFXModMapper* pMapper;
+	TModulator* pMod;
+	float fModVal;
+	switch (nCount)
+	{
+	case 1:
+		{
+			pMapper = &m_ModMapper[0];
+			pMod = TFXModulatorManager::GetModulatorByIndex(pMapper->m_bModIndex);
 
 
 
 
+			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMapper->m_bModIndex));
+			fModVal = pMod->GetValue(ProcessBehavior(fNormAge, pMapper->m_aBehavior));
+			switch (pMapper->m_bBlendMode & MOD_MAP_BLEND_MASK)
+			{
+			case 1: fResult += fModVal; break;
+			case 2: fResult *= fModVal; break;
+			case 4: fResult -= fModVal; break;
+			}
+		}
+		break;
+	case 2:
+		{
+			pMapper = &m_ModMapper[0];
+			pMod = TFXModulatorManager::GetModulatorByIndex(pMapper->m_bModIndex);
 
 
 
@@ -41,6 +159,16 @@
 
 
 
+			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMapper->m_bModIndex));
+			fModVal = pMod->GetValue(ProcessBehavior(fNormAge, pMapper->m_aBehavior));
+			switch (pMapper->m_bBlendMode & MOD_MAP_BLEND_MASK)
+			{
+			case 1: fResult += fModVal; break;
+			case 2: fResult *= fModVal; break;
+			case 4: fResult -= fModVal; break;
+			}
+			pMapper = &m_ModMapper[1];
+			pMod = TFXModulatorManager::GetModulatorByIndex(pMapper->m_bModIndex);
 
 
 
@@ -50,6 +178,20 @@
 
 
 
+			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMapper->m_bModIndex));
+			fModVal = pMod->GetValue(ProcessBehavior(fNormAge, pMapper->m_aBehavior));
+			switch (pMapper->m_bBlendMode & MOD_MAP_BLEND_MASK)
+			{
+			case 1: fResult += fModVal; break;
+			case 2: fResult *= fModVal; break;
+			case 4: fResult -= fModVal; break;
+			}
+		}
+		break;
+	case 3:
+		{
+			pMapper = &m_ModMapper[0];
+			pMod = TFXModulatorManager::GetModulatorByIndex(pMapper->m_bModIndex);
 
 
 
@@ -62,6 +204,16 @@
 
 
 
+			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMapper->m_bModIndex));
+			fModVal = pMod->GetValue(ProcessBehavior(fNormAge, pMapper->m_aBehavior));
+			switch (pMapper->m_bBlendMode & MOD_MAP_BLEND_MASK)
+			{
+			case 1: fResult += fModVal; break;
+			case 2: fResult *= fModVal; break;
+			case 4: fResult -= fModVal; break;
+			}
+			pMapper = &m_ModMapper[1];
+			pMod = TFXModulatorManager::GetModulatorByIndex(pMapper->m_bModIndex);
 
 
 
@@ -69,9 +221,18 @@
 
 
 
-// STUB: SHH 0x11021ec0 // float ProcessBehavior(float fNormalizedTime, const TFXModBehavior& aBehavior) // The time encoding and phase and curve evaluation are unresolved.
 
 
+			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMapper->m_bModIndex));
+			fModVal = pMod->GetValue(ProcessBehavior(fNormAge, pMapper->m_aBehavior));
+			switch (pMapper->m_bBlendMode & MOD_MAP_BLEND_MASK)
+			{
+			case 1: fResult += fModVal; break;
+			case 2: fResult *= fModVal; break;
+			case 4: fResult -= fModVal; break;
+			}
+			pMapper = &m_ModMapper[2];
+			pMod = TFXModulatorManager::GetModulatorByIndex(pMapper->m_bModIndex);
 
 
 
@@ -81,42 +242,20 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x11020580 // float TFXModAttribute::ComputeResult(int nCount) const // The modulator evaluation and blend branches are unresolved.
+			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMapper->m_bModIndex));
+			fModVal = pMod->GetValue(ProcessBehavior(fNormAge, pMapper->m_aBehavior));
+			switch (pMapper->m_bBlendMode & MOD_MAP_BLEND_MASK)
+			{
+			case 1: fResult += fModVal; break;
+			case 2: fResult *= fModVal; break;
+			case 4: fResult -= fModVal; break;
+			}
+		}
+		break;
+	}
+	fResult = m_fMinimum + (m_fMaximum - m_fMinimum) * fResult;
+	return fResult;
+}
 
 
 

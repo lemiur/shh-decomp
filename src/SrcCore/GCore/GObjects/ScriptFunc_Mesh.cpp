@@ -130,9 +130,9 @@ bool scripting::TScriptCharacter::Mesh_SetDiffuse(float r, float g, float b, int
 	return true;
 }
 
-bool scripting::TScriptCharacter::Mesh_Named(const char* name) // STUB: SHH 0x105c5250
+bool scripting::TScriptCharacter::Mesh_Named(const char* name) // FUNCTION: SHH 0x105c5250
 {
-	return m_owner->pBaseInformation == 0 ? false : StrICmp(name, m_owner->pBaseInformation->GetCurrentDescription(m_owner->m_MeshIdentifier)) == 0;
+	return m_owner->IsMeshNamed(name);
 }
 
 int scripting::TScriptCharacter::Mesh_Index() // FUNCTION: SHH 0x105c52b0
@@ -222,61 +222,61 @@ bool scripting::TScriptCharacter::SetCharacterVariation(TIDString sCharacterVari
 
 
 
-// STUB: SHH 0x105c5680 ?IMS_ReadyToUse@TScriptCharacter@scripting@@QAE_NAAHAA_N1AAM2AAUReplicatedControls@12@11MM@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::IMS_ReadyToUse(int& idIMS, bool& bAutoStarting, bool& bAlign, float& HorizontalDistToIMS, float& AngleToIMS, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailedSeq, float FullSpeedDist, float FullSpeedAngle) // FUNCTION: SHH 0x105c5680
+{
+	idIMS = 0;
+	bAutoStarting = false;
+	bAlign = false;
+	HorizontalDistToIMS = 0.0f;
+	AngleToIMS = 0.0f;
+	TArray<IMSChoice> dIMSChoice;
+	for (unsigned int i = 0; i < (unsigned int)m_owner->m_dTouching.Length(); i++)
+	{
+		int id = m_owner->m_dTouching[i].objectId;
+		IInteractiveMesh* pIMS = rtti_cast<IInteractiveMesh>(TGO::GetObject(id, false));
+		if (pIMS)
+		{
+			IMSChoice choice;
+			choice.pIMS = pIMS;
+			choice.otherBoundIndex = m_owner->m_dTouching[i].otherBoundIndex;
+			if (pIMS->ReadyToUse(m_owner, choice.bAutoStarting, choice.bAlign, choice.HorizontalDist, choice.Angle, choice.Controls, choice.bHasReq, choice.bHasFailSequence, FullSpeedDist, FullSpeedAngle))
+			{
+				dIMSChoice.Add(choice);
+			}
+		}
+	}
 
+	int BestChoice = -1;
+	unsigned int ClosestInAngle = 9999;
+	for (unsigned int i = 0; i < (unsigned int)dIMSChoice.Length(); i++)
+	{
+		if (dIMSChoice[i].Angle < ClosestInAngle)
+		{
+			BestChoice = i;
+			ClosestInAngle = (unsigned int)dIMSChoice[i].Angle;
+		}
+	}
 
+	if (BestChoice > -1)
+	{
+		idIMS = dIMSChoice[BestChoice].pIMS->GetID();
+		bAutoStarting = dIMSChoice[BestChoice].bAutoStarting;
+		bAlign = dIMSChoice[BestChoice].bAlign;
+		HorizontalDistToIMS = dIMSChoice[BestChoice].HorizontalDist;
+		AngleToIMS = dIMSChoice[BestChoice].Angle;
+		Controls = dIMSChoice[BestChoice].Controls;
+		bHasReq = dIMSChoice[BestChoice].bHasReq;
+		bHasFailedSeq = dIMSChoice[BestChoice].bHasFailSequence;
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (TGO::GetPlayer() == m_owner)
+	{
+		TInteractiveMeshManager* pMgr = TInteractiveMeshManager::GetSingleton();
+		pMgr->UntriggerText(false);
+	}
+	return false;
+}
 
 
 bool scripting::TScriptCharacter::IMS_AttemptNav(int idIMS, bool& bAutoStarting, bool& bAlign, float& HorizontalDistToIMS, float& AngleToIMS, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailSequence, float FullSpeedDist, float FullSpeedAngle) // FUNCTION: SHH 0x105c5a90

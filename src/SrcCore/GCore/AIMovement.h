@@ -36,12 +36,12 @@ struct TAIMovement : public TAIObjectBase
 	const TVector& GetMovementDest();
 	void SetMovementDest(const TVector& vDest, bool bAllowSplines);
 	const TBezierCurve& GetMovementSpline();
-	bool IsUnset() const;
-	bool IsSet() const;
-	bool IsDone() const;
-	bool IsInvalidated() const;
+	bool IsUnset() const { return m_eState == MOVESTATE_Unset; }
+	bool IsSet() const { return m_eState == MOVESTATE_Set; }
+	bool IsDone() const { return m_eState == MOVESTATE_Done; }
+	bool IsInvalidated() const { return m_bInvalidateMovement; }
 	bool IsUsingSpline() { return m_bUsingSpline; }
-	bool IsOverriden() const;
+	bool IsOverriden() const { return m_bIsOverriden; }
 	bool IsBypassed() const { return m_bIsDestBypassed; }
 	void InvalidateMovement();
 	virtual void NotifyDatabaseRefreshed();

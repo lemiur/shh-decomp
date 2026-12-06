@@ -10,7 +10,7 @@ struct TVector;
 struct TRotation;
 class hkpWorld;
 
-class hkQuaternion;
+__declspec(align(16)) class hkQuaternion { public: hkQuaternion() {} float getReal() const { return m_vec(3); } inline void setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1); hkVector4 m_vec; }; inline void hkQuaternion::setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1) { m_vec.setCross(q1.m_vec, q0.m_vec); m_vec.addMul4(q0.getReal(), q1.m_vec); m_vec.subMul4(q1.getReal(), q0.m_vec); m_vec(3) = q0.m_vec.dot4(q1.m_vec); }
 
 class hkRotation : public hkMatrix3
 {
@@ -25,7 +25,7 @@ __declspec(align(16)) class hkTransform
 {
 public:
 	hkTransform() {} hkTransform(const hkQuaternion& q, const hkVector4& t); void get4x4ColumnMajor(float* p) const;
-	const hkVector4& getTranslation() const { return m_translation; }
+	const hkVector4& getTranslation() const { return m_translation; } void setIdentity() { m_rotation.setIdentity(); m_translation.setZero4(); } void setTranslation(const hkVector4& t) { m_translation.m_quad.m128_f32[0] = t.m_quad.m128_f32[0]; m_translation.m_quad.m128_f32[1] = t.m_quad.m128_f32[1]; m_translation.m_quad.m128_f32[2] = t.m_quad.m128_f32[2]; m_translation.m_quad.m128_f32[3] = t.m_quad.m128_f32[3]; }
 
 private:
 	hkRotation m_rotation;
@@ -93,6 +93,7 @@ public:
 
 	void* getOwner() const { return const_cast<char*>(reinterpret_cast<const char*>(this) + m_ownerOffset); }
 	int getType() const { return m_broadPhaseType; }
+	void setCollisionFilterInfo(unsigned int info) { m_collisionFilterInfo = info; }
 };
 
 class hkpWorldObject : public hkReferencedObject
@@ -115,6 +116,7 @@ public:
 
 	hkpWorld* getWorld() const { return m_world; }
 	unsigned long getUserData() const { return m_userData; }
+	void setUserData(unsigned long data) { m_userData = data; }
 	hkpCollidable* getCollidableRw() { return &m_collidable; }
 	const hkpCollidable* getCollidable() const { return &m_collidable; }
 	const char* getName() const { return m_name; }
@@ -235,7 +237,7 @@ public:
 
 __declspec(align(16)) class hkQsTransform {
 public: // Transform export
-	hkQsTransform() {} hkQsTransform(const hkQsTransform& other); void setIdentity(); void setInverse(const hkQsTransform& a); void setMul(const hkQsTransform& a, const hkQsTransform& b); void get4x4ColumnMajor(float* matrix) const; hkBool set4x4ColumnMajor(const float* p); hkQsTransform& operator=(const hkQsTransform& transform);
+	hkQsTransform() {} hkQsTransform(const hkQsTransform& other); void setIdentity(); void setInverse(const hkQsTransform& a); void setMul(const hkQsTransform& a, const hkQsTransform& b); void get4x4ColumnMajor(float* matrix) const; hkBool set4x4ColumnMajor(const float* p); hkQsTransform& operator=(const hkQsTransform& transform); void setTranslation(const hkVector4& t) { m_translation = t; } void setRotation(const hkVector4& r) { m_rotation = r; } void setScale(const hkVector4& s) { m_scale = s; } const hkVector4& getTranslation() const { return m_translation; } const hkQuaternion& getRotation() const { return *reinterpret_cast<const hkQuaternion*>(&m_rotation); } const hkVector4& getScale() const { return m_scale; }
 	hkVector4 m_translation; /* +0x000 */
 	hkVector4 m_rotation; /* +0x010 */
 	hkVector4 m_scale; /* +0x020 */
@@ -311,7 +313,7 @@ void SetAllocationMark(int mark);
 void ClearAllocationMark();
 TMatrix4 ToSlayerTransform(const hkTransform& tm);
 hkTransform ToHavokTransform(const TMatrix4& tm);
-inline TVector CastVector(const hkVector4& v) { return TVector(v(0), v(1), v(2)); } inline TVector ToSlayerVector(const hkVector4& v) { static const float METER_TO_INCH = 39.37007874f; hkVector4 converted(v); converted.mul4(METER_TO_INCH); return CastVector(converted); }
+inline TVector CastVector(const hkVector4& v) { return TVector(v(0), v(1), v(2)); } inline TVector ToSlayerVector(const hkVector4& v) { static const float METER_TO_INCH = 39.37007874f; hkVector4 converted; converted = v; converted.mul4(METER_TO_INCH); return CastVector(converted); }
 hkVector4 ToHavokVector(const TVector& v);
 hkVector4 ToHavokVector(const TRotation& rot);
 }

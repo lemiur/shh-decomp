@@ -8,7 +8,7 @@ __declspec(align(16)) struct TPlane
 	TVectorP n;
 	float d;
 
-	TPlane() {}
+	TPlane() {} TPlane(const TVector& pA, const TVector& pB, const TVector& pC) { Compute(pA, pB, pC, 0.0f); }
 	TPlane(const TPlane& pSrc) : n(pSrc.n), d(pSrc.d) {} // STUB: SHH 0x10c8d230 // The inline definition is present, but VC8 does not emit it from this unit yet.
 	TPlane(const TVector& pN, float pD) { Set(pN, pD); } // FUNCTION: SHH 0x10c91950
 	void Set(const TVector& pNormal, const TVector& pPoint);
@@ -22,6 +22,7 @@ __declspec(align(16)) struct TPlane
 	{
 		Projected = Vector - TVector(n * (Vector ^ TVector(n)));
 	}
+	void IntersectLine(TVector& pResult, const TVector& pDir, const TVector& pOrigin);
 };
 
 inline void TPlane::Set(const TVector& pNormal, const TVector& pPoint)
@@ -52,6 +53,12 @@ inline void TPlane::ProjectPoint(TVector& vPoint) const
 {
 	float distance = *this * vPoint - d;
 	vPoint -= TVector(n.x * distance, n.y * distance, n.z * distance);
+}
+
+inline void TPlane::IntersectLine(TVector& pResult, const TVector& pDir, const TVector& pOrigin)
+{
+	float t = -((-d + (pOrigin ^ TVector(n))) / (pDir ^ TVector(n)));
+	pResult = pOrigin + pDir * t;
 }
 
 #endif

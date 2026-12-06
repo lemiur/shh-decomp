@@ -159,6 +159,38 @@ struct TRndProjListGroup
 	bool Add(TRndProjectorLight* pProjector, unsigned int originalIndex, unsigned int desiredIndex);
 };
 
+inline void TRndAtlasOverlay::Clear()
+{
+	for (int i = 0; i < 32; ++i)
+	{
+		m_allocFlag[i] = 0;
+	}
+}
+
+
+
+
+
+
+
+inline void TRndAtlasOverlay::Reset(unsigned int maxWidth, unsigned int maxHeight, unsigned int unitSize, unsigned int xoffset, unsigned int yoffset) // FUNCTION: SHH 0x11136b70
+{
+	m_minTexUnits = unitSize;
+	m_numTexUnitsX = maxWidth / unitSize;
+	m_numTexUnitsY = maxHeight / unitSize;
+	ASSERTMSG(m_numTexUnitsX <= 32, "Atlas too big!");
+	ASSERTMSG(m_numTexUnitsY <= 32, "Atlas too big!");
+	m_texUnitsShift = 0;
+	m_xOffset = xoffset;
+	m_yOffset = yoffset;
+	while (!(unitSize & 1))
+	{
+		++m_texUnitsShift;
+		unitSize >>= 1;
+	}
+	Clear();
+}
+
 struct TRndCamera;
 struct TRndModel;
 struct TRndProjectorLight;
@@ -235,32 +267,6 @@ inline TRndAtlasClamp::TRndAtlasClamp(const TRectangle& area) // FUNCTION: SHH 0
 	y = offsety / atlasSize + 0.5 / s_gridResTotalHeight;
 	z = static_cast<float>(area.x + static_cast<double>(area.width)) / atlasSize - 0.5 / s_gridResTotalWidth;
 	w = static_cast<float>(offsety + static_cast<double>(area.height)) / atlasSize - 0.5 / s_gridResTotalHeight;
-}
-
-inline void TRndAtlasOverlay::Clear()
-{
-	for (int i = 0; i < 32; ++i)
-	{
-		m_allocFlag[i] = 0;
-	}
-}
-
-inline void TRndAtlasOverlay::Reset(unsigned int maxWidth, unsigned int maxHeight, unsigned int unitSize, unsigned int xoffset, unsigned int yoffset)
-{
-	m_minTexUnits = unitSize;
-	m_numTexUnitsX = maxWidth / unitSize;
-	m_numTexUnitsY = maxHeight / unitSize;
-	ASSERTMSG(m_numTexUnitsX <= 32, "Atlas too big!");
-	ASSERTMSG(m_numTexUnitsY <= 32, "Atlas too big!");
-	m_texUnitsShift = 0;
-	m_xOffset = xoffset;
-	m_yOffset = yoffset;
-	while (!(unitSize & 1))
-	{
-		++m_texUnitsShift;
-		unitSize >>= 1;
-	}
-	Clear();
 }
 
 inline TRndAtlasOverlay::TRndAtlasOverlay(unsigned int maxWidth, unsigned int maxHeight, unsigned int unitSize, unsigned int xoffset, unsigned int yoffset)

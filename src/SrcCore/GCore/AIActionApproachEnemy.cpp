@@ -5,9 +5,8 @@
 #include "AIBrain.h"
 #include "AITools.h"
 #include "GObjects/ICharacter.h"
-
-
-
+#include "AIMgr.h"
+#include "AIPathFinder.h"
 
 
 
@@ -117,13 +116,33 @@ void TAIActionApproachEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldState)
 
 
 
-bool TAIActionApproachEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x10676230
+bool TAIActionApproachEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10676230
 {
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+		return false;
 
+	if (!TAITools::CanAttackMelee(pAI))
+		return false;
 
-	// Needs a TAIPathFinder declaration (HasPath) in AIPathFinder.h.
+	if (!pAI->GetBrain()->Get_TargetObject())
+		return false;
 
-	return false;
+	if (pAI->GetBrain()->Get_TargetType() == TARGET_None)
+		return false;
+
+	if (!pAI->GetBrain()->Get_TargetVisibleFromEye())
+		return false;
+
+	if (TargetInMeleeRange(pAI) && pAI->GetBrain()->Get_TargetIsWalkable())
+		return false;
+
+	if (!TAITools::CanMoveToTarget(pAI))
+		return false;
+
+	if (!TAIMgr::GetPathFinder()->HasPath(pAI, pAI->GetBrain()->Get_TargetPosition(), PATHTYPE_INVALID))
+		return false;
+
+	return true;
 
 
 

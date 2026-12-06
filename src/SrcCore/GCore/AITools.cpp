@@ -13,12 +13,11 @@
 #include "AISquad.h"
 #include "AISquadMgr.h"
 #include "AIStateUseHint.h"
-
-
-
-
-
-
+#include "GObjects/CharacterInventory.h"
+#include "IAIHint.h"
+#include "AIStimulusMgr.h"
+#include "AIWorkingMemory.h"
+#include <float.h>
 
 
 
@@ -708,51 +707,52 @@ const char* TAITools::MovementControllerNameFromEnum(EAIMovementController eCont
 
 
 
-bool TAITools::ObjectIsDead(unsigned int hObject) // STUB: SHH 0x10612d50
+bool TAITools::ObjectIsDead(unsigned int hObject) // FUNCTION: SHH 0x10612d50
 {
+	if (!hObject)
+		return true;
 
+	IObject* pObject = TGO::GetObject(hObject, false);
+	if (!pObject)
+		return true;
 
+	ICharacter* pCharacter = FastCharacterCast(pObject);
+	if (pCharacter)
+		return pCharacter->m_health.isDead || pCharacter->m_health.current <= 0.0f;
 
+	if (pCharacter && pCharacter->WaitingForDeletion())
+		return true;
 
+	if (!pObject->Ghosted())
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false; // STUB: body not yet reconstructed
+	return true;
 }
 
-bool TAITools::CharacterIsDead(const ICharacter* pCharacter) // STUB: SHH 0x10612e10
+
+
+
+
+
+
+
+
+
+
+
+
+bool TAITools::CharacterIsDead(const ICharacter* pCharacter) // FUNCTION: SHH 0x10612e10
 {
+	if (!pCharacter)
+		return true;
 
+	if (!TGO::GetObject(pCharacter->GetID(), false))
+		return true;
 
+	if (pCharacter->m_health.isDead || pCharacter->m_health.current == 0.0f || const_cast<ICharacter*>(pCharacter)->WaitingForDeletion())
+		return true;
 
-
-
-
-
-
-
-
-	return false; // STUB: body not yet reconstructed
+	return false;
 }
 
 TAI* TAITools::GetCharacterAI(unsigned int hObject) // FUNCTION: SHH 0x10612e90
@@ -791,159 +791,135 @@ ICharacter* TAITools::FastCharacterCast(IObject* pObject) // FUNCTION: SHH 0x106
 	return 0;
 }
 
-void TAITools::ApplyVerticalDisregardToPoint(TAI* pAI, TVector& vPos) // STUB: SHH 0x10612f40
+void TAITools::ApplyVerticalDisregardToPoint(TAI* pAI, TVector& vPos) // FUNCTION: SHH 0x10612f40
 {
 
 
 
 
 
-
-
-
-
-
-
+	ASSERT(pAI);
+	float fMax = pAI->GetAttributes()->Get_VerticalDisregardDistance();
+	if (fMax > 0.0f)
+	{
+		TVector vDelta = vPos - pAI->GetPosition();
+		TVector vVert = vDelta * TVector(pAI->GetOrientationPlane().n);
+		if (vVert.LengthSquared() < fMax * fMax)
+			pAI->GetOrientationPlane().ProjectPoint(vPos);
+	}
 }
 
-EAIAttackQuadrant TAITools::GetNearestQuadrant(unsigned int source, unsigned int target) // STUB: SHH 0x10613060
+EAIAttackQuadrant TAITools::GetNearestQuadrant(unsigned int source, unsigned int target) // FUNCTION: SHH 0x10613060
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return (EAIAttackQuadrant)0; // STUB: body not yet reconstructed
+	EAIAttackQuadrant eQuad = QUADRANT_INVALID;
+	IObject* pSource = TGO::GetObject(source, false);
+	IObject* pTarget = TGO::GetObject(target, false);
+	if (pSource && pTarget)
+	{
+		TVector vDir = (pSource->Mtx_GetPosition() - pTarget->Mtx_GetPosition()).Normal();
+		float fRight = pTarget->Mtx_GetWorld().rx ^ vDir;
+		float fForward = pTarget->Mtx_GetWorld().rz ^ vDir;
+		if (fForward >= 0.5f)
+		{
+			eQuad = (EAIAttackQuadrant)0;
+			if (fRight > 0.333f)
+				eQuad = (EAIAttackQuadrant)1;
+			else if (fRight < -0.333f)
+				eQuad = (EAIAttackQuadrant)2;
+		}
+		else if (fForward <= -0.5f)
+		{
+			eQuad = (EAIAttackQuadrant)11;
+			if (fRight > 0.333f)
+				eQuad = (EAIAttackQuadrant)10;
+			else if (fRight < -0.333f)
+				eQuad = (EAIAttackQuadrant)9;
+		}
+		else if (fRight >= 0.5f)
+		{
+			eQuad = (EAIAttackQuadrant)6;
+			if (fForward > 0.333f)
+				eQuad = (EAIAttackQuadrant)4;
+			else if (fForward < -0.333f)
+				eQuad = (EAIAttackQuadrant)8;
+		}
+		else
+		{
+			eQuad = (EAIAttackQuadrant)5;
+			if (fForward > 0.333f)
+				eQuad = (EAIAttackQuadrant)3;
+			else if (fForward < -0.333f)
+				eQuad = (EAIAttackQuadrant)7;
+		}
+	}
+	return eQuad;
 }
 
-EAIAttackQuadrant TAITools::GetNearestQuadrant(const TVector& facing, unsigned int target) // STUB: SHH 0x10613250
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+EAIAttackQuadrant TAITools::GetNearestQuadrant(const TVector& facing, unsigned int target) // FUNCTION: SHH 0x10613250
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return (EAIAttackQuadrant)0; // STUB: body not yet reconstructed
+	EAIAttackQuadrant eQuad = QUADRANT_INVALID;
+	IObject* pTarget = TGO::GetObject(target, false);
+	if (pTarget)
+	{
+		float fRight = pTarget->Mtx_GetWorld().rx ^ facing;
+		float fForward = pTarget->Mtx_GetWorld().rz ^ facing;
+		if (fForward >= 0.5f)
+		{
+			eQuad = (EAIAttackQuadrant)0;
+			if (fRight > 0.333f)
+				eQuad = (EAIAttackQuadrant)1;
+			else if (fRight < -0.333f)
+				eQuad = (EAIAttackQuadrant)2;
+		}
+		else if (fForward <= -0.5f)
+		{
+			eQuad = (EAIAttackQuadrant)11;
+			if (fRight > 0.333f)
+				eQuad = (EAIAttackQuadrant)10;
+			else if (fRight < -0.333f)
+				eQuad = (EAIAttackQuadrant)9;
+		}
+		else if (fRight >= 0.5f)
+		{
+			eQuad = (EAIAttackQuadrant)6;
+			if (fForward > 0.333f)
+				eQuad = (EAIAttackQuadrant)4;
+			else if (fForward < -0.333f)
+				eQuad = (EAIAttackQuadrant)8;
+		}
+		else
+		{
+			eQuad = (EAIAttackQuadrant)5;
+			if (fForward > 0.333f)
+				eQuad = (EAIAttackQuadrant)3;
+			else if (fForward < -0.333f)
+				eQuad = (EAIAttackQuadrant)7;
+		}
+	}
+	return eQuad;
 }
 
 EAIAttackQuadrant TAITools::GetOccupiedQuadrant(unsigned int source, unsigned int target) // FUNCTION: SHH 0x106133d0
@@ -1527,29 +1503,29 @@ bool TAITools::DistanceWithinThreshold(TAI* pAI, const TVector& vA, const TVecto
 
 
 
-TVector TAITools::GetDistanceDelta(TAI* pAI, const TVector& vA, const TVector& vB) // STUB: SHH 0x10614b00
+TVector TAITools::GetDistanceDelta(TAI* pAI, const TVector& vA, const TVector& vB) // FUNCTION: SHH 0x10614b00
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return TVector(); // STUB: body not yet reconstructed
+	const TPlane& plane = pAI->GetOrientationPlane();
+	TVector vDelta = vB - vA;
+	TVector vVert = vDelta * TVector(plane.n);
+	float fMax = pAI->GetAttributes()->Get_VerticalDisregardDistance();
+	fMax *= fMax;
+	if (vVert.LengthSquared() < fMax)
+	{
+		TVector vProjA = vA;
+		TVector vProjB = vB;
+		plane.ProjectPoint(vProjA);
+		plane.ProjectPoint(vProjB);
+		return vProjB - vProjA;
+	}
+	return vDelta;
 }
+
+
+
+
+
+
 
 
 
@@ -1590,76 +1566,78 @@ void TAITools::HandleAIInCombat(TAI* pAI) // FUNCTION: SHH 0x10614d40
 	}
 }
 
-void TAITools::HandleDeadAI(TAI* pAI, bool bCharacterDeleted) // STUB: SHH 0x10614d90
+void TAITools::HandleDeadAI(TAI* pAI, bool bCharacterDeleted) // FUNCTION: SHH 0x10614d90
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!pAI)
+		return;
+	if (!pAI->m_pCharacter)
+		return;
+
+	if (pAI->m_pCharacter->Inventory() && TGO::GetPlayer() != pAI->m_pCharacter)
+		pAI->m_pCharacter->Inventory()->DropAll();
+
+	unsigned int squadID = TAIMgr::GetSquadMgr()->GetSquadID(pAI);
+	if (squadID != -1)
+	{
+		TAISquad* pSquad = TAIMgr::GetSquadMgr()->FindSquad(squadID);
+		if (pSquad)
+			pSquad->HandleDeath(pAI);
+	}
+
+	pAI->GetWorkingMemory()->ResetWorkingMemory();
+
+	TAIWMFact factTarget;
+	factTarget.SetTargetObject(GetAIObjectID(pAI), 1.0f);
+	TAIMgr::GetWorkingMemoryCentral()->ClearWMFacts(factTarget);
+
+	TAIWMFact factSource;
+	factSource.SetSourceObject(GetAIObjectID(pAI), 1.0f);
+	TAIMgr::GetWorkingMemoryCentral()->ClearWMFacts(factSource);
+
+	TAIMgr::GetStimulusMgr()->RemoveSensingObject(pAI);
+	pAI->m_bHandledDeath = true;
+	TAIMgr::UnregisterAI(pAI);
+
+	if (bCharacterDeleted)
+		pAI->m_pCharacter = 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool TAITools::CheckGuardLogic(TAI* pAI) // FUNCTION: SHH 0x10614fc0
 {
@@ -1691,24 +1669,24 @@ bool TAITools::CheckBlowbackLogic(TAI* pAI) // FUNCTION: SHH 0x10615090
 
 }
 
-TVector TAITools::ClosestPointOnLineToPosition(const TVector& vStart, const TVector& vEnd, const TVector& vPos) // STUB: SHH 0x10615160
+TVector TAITools::ClosestPointOnLineToPosition(const TVector& vStart, const TVector& vEnd, const TVector& vPos) // FUNCTION: SHH 0x10615160
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return TVector(); // STUB: body not yet reconstructed
+	float fLenSq = (vEnd - vStart).LengthSquared();
+	float u = ((vPos.x - vStart.x) * (vEnd.x - vStart.x) + (vPos.y - vStart.y) * (vEnd.y - vStart.y) + (vPos.z - vStart.z) * (vEnd.z - vStart.z)) / fLenSq;
+	TVector vResult;
+	vResult.x = vStart.x + u * (vEnd.x - vStart.x);
+	vResult.y = vStart.y + u * (vEnd.y - vStart.y);
+	vResult.z = vStart.z + u * (vEnd.z - vStart.z);
+	return vResult;
 }
+
+
+
+
+
+
+
+
 
 
 
@@ -1913,14 +1891,14 @@ ICharacter* TAITools::GetClosestSquadMember(TAI* pAI, const TVector& direction, 
 	return 0; // STUB: body not yet reconstructed
 }
 
-void TAITools::OfferDialog(TAI* pAI, char* dialogType) // STUB: SHH 0x10616380
+void TAITools::OfferDialog(TAI* pAI, char* dialogType) // FUNCTION: SHH 0x10616380
 {
-
-
-
-
-
+	TDialogueEngine* pDE = TGO::Interface_DialogueEngine();
+	if (pDE && pAI->m_pCharacter->Stun_GetCurrent() > 0.0f)
+		pAI->m_pCharacter->PlayDialogLine(dialogType, 0, false, false, 0);
 }
+
+
 
 
 
@@ -2015,17 +1993,18 @@ bool TAITools::CanMoveToTarget(TAI* pAI) // FUNCTION: SHH 0x106166a0
 
 bool TAITools::AllowCover(TAI* pAI) // STUB: SHH 0x10616710
 {
-
-
-
-
-
-
-
-
-
-	return false; // STUB: body not yet reconstructed
+	static const TIDString s_idAggressive = TIDStringLiteral("Aggressive");
+	if (pAI->GetBrain()->Get_AggressionLevelName() == s_idAggressive && pAI->GetBrain()->Get_Confidence() > 180.0)
+		return false;
+	return true;
 }
+
+
+
+
+
+
+
 
 bool TAITools::CanAttackMelee(TAI* pAI) // FUNCTION: SHH 0x10616890
 {
@@ -2072,70 +2051,69 @@ bool TAITools::DestinationTooRisky(TAI* pAI, const TVector& vToPos) // FUNCTION:
 	return false; // STUB: body not yet reconstructed
 }
 
-bool TAITools::TargetVisibleFrom(TAI* pAI, const TVector* pvFromPos, const TVector* pvTargetPos, const TVector* pvContactPos, unsigned int hOverrideTarget) // STUB: SHH 0x106168d0
+bool TAITools::TargetVisibleFrom(TAI* pAI, const TVector* pvFromPos, const TVector* pvTargetPos, const TVector* pvContactPos, unsigned int hOverrideTarget) // FUNCTION: SHH 0x106168d0
 {
+	if (pAI->GetAttributes()->Get_AlwaysSeeEnemy())
+		return true;
 
+	unsigned int hTarget = hOverrideTarget ? hOverrideTarget : pAI->GetBrain()->Get_TargetObject();
+	IObject* pTargetObj = 0;
+	TVector vTarget;
+	if (pvTargetPos)
+	{
+		vTarget = *pvTargetPos;
+	}
+	else
+	{
+		pTargetObj = TGO::GetObject(hTarget, false);
+		if (!pTargetObj)
+			return false;
+		vTarget = TGO::GetEyeLocation(pTargetObj);
+	}
 
+	TVector vFrom = pvFromPos ? *pvFromPos : TGO::GetEyeLocation(pAI->m_pCharacter);
 
+	TCollision coll;
+	IObject* pHitObject = 0;
+	static TArray<IObject*> s_dIgnore;
+	s_dIgnore.Clear();
+	s_dIgnore.Add(pAI->m_pCharacter);
+	s_dIgnore.Add((IObject*)pAI->m_pCharacter->pCapsules);
+	if (pTargetObj)
+		s_dIgnore.Add(pTargetObj);
 
+	if (TGO::TestCollision_LineTrace(coll, vFrom, vTarget, 2.0f, 0x20000c, &pHitObject, &s_dIgnore))
+	{
+		if (!pHitObject || pHitObject->GetID() != hTarget)
+			return false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false; // STUB: body not yet reconstructed
+	return true;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 EAIAggressionLevel TAITools::GetAggressionIndex(const TIDString& aggrName) // FUNCTION: SHH 0x10616bb0
 {
@@ -2150,6 +2128,28 @@ EAIAggressionLevel TAITools::GetAggressionIndex(const TIDString& aggrName) // FU
 		return static_cast<EAIAggressionLevel>(iIndex);
 	return AGGRESSION_INVALID;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2186,18 +2186,16 @@ void TBezierCurve::Initialize(const TVector& vStart, const TVector& vEnd, const 
 
 
 
-void TBezierCurve::GetPointAtT(float t, TVector& vPoint) const // STUB: SHH 0x10616c80
+void TBezierCurve::GetPointAtT(float t, TVector& vPoint) const // FUNCTION: SHH 0x10616c80
 {
 
 
-
-
-
-
-
-
-
-
+	ASSERTMSG(t >= 0.f && t <= 1.01f, TErrorString("TBezierCurve::GetPointAtT(): T must be between 0 and 1, t=%.2f.", t));
+	float t2 = t * t;
+	float oneMinusT = 1.0f - t;
+	float oneMinusT2 = oneMinusT * oneMinusT;
+	float oneMinusT3 = oneMinusT2 * oneMinusT;
+	vPoint = m_aEndPoints[0] * oneMinusT3 + m_aTanPoints[0] * (3.0f * t * oneMinusT2) + m_aTanPoints[1] * (3.0f * t2 * oneMinusT) + m_aEndPoints[1] * (t2 * t);
 
 
 
@@ -2218,38 +2216,69 @@ void TBezierCurve::GetPointAtT(float t, TVector& vPoint) const // STUB: SHH 0x10
 
 
 
-float TBezierCurve::GetClosestT(const TVector& vP, float* pfDistSq, const TPlane* pProjectionPlane, float fStartAtT, unsigned int nSamples) const // STUB: SHH 0x106172a0
+float TBezierCurve::GetClosestT(const TVector& vP, float* pfDistSq, const TPlane* pProjectionPlane, float fStartAtT, unsigned int nSamples) const // FUNCTION: SHH 0x106172a0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return 0.0f; // STUB: body not yet reconstructed
+	float fStep = 1.0f / (float)nSamples;
+	float fBestT = 0.0f;
+	float fBestDistSq = FLT_MAX;
+	float fEndDistSq = (vP - m_aEndPoints[1]).LengthSquared();
+	for (float t = fStartAtT; t <= 1.0f; t += fStep)
+	{
+		TVector vPt;
+		GetPointAtT(t, vPt);
+		float fPtEndDistSq = (vPt - m_aEndPoints[1]).LengthSquared();
+		TVector vDelta = vPt - vP;
+		if (pProjectionPlane)
+			pProjectionPlane->ProjectVector(vDelta, vDelta);
+		float fDistSq = vDelta.LengthSquared();
+		if (fDistSq < fBestDistSq)
+		{
+			fBestDistSq = fDistSq;
+			fBestT = t;
+		}
+	}
+	if (pfDistSq)
+		*pfDistSq = fBestDistSq;
+	return fBestT;
 }
 
-// STUB: SHH 0x106163f0 (no PDB evidence: ?CanMoveToHint@TAITools@@SA_NPAUTAI@@PAUIAIHint@@M@Z)
+bool TAITools::CanMoveToHint(TAI* pAI, IAIHint* pHint, float fRadius) // FUNCTION: SHH 0x106163f0
+{
+	if (!pHint)
+		return false;
 
-// STUB: SHH 0x10616620 (no PDB evidence: ?CanMoveTo@TAITools@@SA_NPAUTAI@@ABUTVector@@M@Z)
+	TVector vPos = pHint->GetHintUsePosition(pAI);
+
+	TAIWMFact fact;
+	fact.SetFactType(FACT_Task, 1.0f);
+	fact.SetTaskType(TASK_UseHint, 1.0f);
+	fact.SetTargetObject(pHint->GetID(), 1.0f);
+	fact.SetFactFlags(1, 1.0f);
+	if (pAI->GetWorkingMemory()->FindWMFact(fact))
+		return true;
+
+	TAIStateUseHint* pUseHint = (TAIStateUseHint*)pAI->GetActiveState(STATE_UseHint);
+	if (pUseHint && pUseHint->GetHint() != pHint && pUseHint->IsPaused())
+		return false;
+
+	if (pAI->GetBrain()->Get_ContainmentRegion() && !pAI->GetBrain()->Get_ContainmentRegion()->PointInRegion(vPos, fRadius))
+		return false;
+
+	return true;
+}
+
+bool TAITools::CanMoveTo(TAI* pAI, const TVector& vLocation, float fBloat) // FUNCTION: SHH 0x10616620
+{
+	TAIStateUseHint* pUseHint = (TAIStateUseHint*)pAI->GetActiveState(STATE_UseHint);
+	if (pUseHint && pUseHint->IsPaused())
+		return false;
+
+	if (pAI->GetBrain()->Get_ContainmentRegion())
+	{
+		IContainmentRegion* pRegion = pAI->GetBrain()->Get_ContainmentRegion();
+		if (!pRegion->PointInRegion(vLocation, fBloat))
+			return false;
+	}
+
+	return true;
+}

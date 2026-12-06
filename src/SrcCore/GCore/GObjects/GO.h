@@ -176,7 +176,7 @@ struct TGO {
 	static TVector RandNormal(); // go.cpp:664
 	static TVector2 RandInUnitCircle(); // go.cpp:671
 	static TVector RandInUnitSphere(); // go.cpp:679
-	static TVector Interpolate(const TVector& v1, const TVector& v2, float t); // go.h:314
+	static TVector Interpolate(const TVector& v1, const TVector& v2, float t) { return v1 * (1.0f - t) + v2 * t; } // go.h:314
 	static float Interpolate(float a, float b, float t) { return a * (1.0f - t) + b * t; } // go.h:310
 	static TVector InterpolateNormal(const TVector& normal1, const TVector& normal2, float t); // go.cpp:686
 	static void Transform_GetDelta(const TMatrix4& matrixFrom, const TMatrix4& matrixTo, TVector& output_delta, TRotation& output_rotation); // go.cpp:705
@@ -223,7 +223,7 @@ struct TGO {
 	static ICharacter* GetPrimaryCharacter(); // go.cpp:1274
 	static ICharacter* GetSecondaryCharacter(); // go.cpp:1281
 	static void SetPlayer(ICharacter* player); // go.cpp:1288
-	static GCORE_API IObject* GetObject(int id, bool bIncludeDisabled); // go.cpp:1316
+	static GCORE_API IObject* GetObject(int id, bool bIncludeDisabled = false); // go.cpp:1316
 	static bool AIDisabled(); // go.cpp:1335
 	static void ToggleAI(); // go.cpp:1341
 	static int GetMaxLights(); // go.cpp:1348
@@ -337,6 +337,26 @@ template <class T>
 T TGO::InterpolateArbitrary(const T& from, const T& to, float t)
 {
 	return from * (1.0 - t) + to * t;
+}
+
+#include "../../../Slayer/Standard/StdMathTrig.h"
+
+inline bool TProximity::InProximity(const TVector& pos) const // FUNCTION: SHH 0x1021c080
+{
+	if (!ignoreProximity)
+	{
+		TVector delta = location - pos;
+		switch (type)
+		{
+		case PROX_CYLINDER:
+			return MAbs(delta.y) <= range.y && delta.LengthHorizSquared() <= range.x * range.x;
+		case PROX_SPHERE:
+			return delta.LengthSquared() <= range.x * range.x;
+		case PROX_BOX:
+			return MAbs(delta.x) <= range.x && MAbs(delta.y) <= range.y && MAbs(delta.z) <= range.z;
+		}
+	}
+	return true;
 }
 
 #endif

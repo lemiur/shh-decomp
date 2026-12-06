@@ -416,7 +416,7 @@ TAIAStarMapPlanner::~TAIAStarMapPlanner() // FUNCTION: SHH 0x105e0030
 
 
 
-void TAIAStarMapPlanner::BuildEffectActionsTable() // STUB: SHH 0x105e0080
+void TAIAStarMapPlanner::BuildEffectActionsTable() // FUNCTION: SHH 0x105e0080
 {
 	if (m_bEffectTableBuilt)
 		return;
@@ -436,14 +436,16 @@ void TAIAStarMapPlanner::BuildEffectActionsTable() // STUB: SHH 0x105e0080
 
 
 
-
-
+	TAIActionBase* pAction;
+	int iEffect;
+	TAIWorldState* pEffects;
 	int nActions = TAIMgr::GetActionMgr()->GetNumAIActions();
+	TBitField<128>* pSetFlags;
 	for (int iAction = 0; iAction < nActions; ++iAction)
 	{
 
 
-		TAIActionBase* pAction = TAIMgr::GetActionMgr()->GetAIAction((EAIActionType)iAction);
+		pAction = TAIMgr::GetActionMgr()->GetAIAction((EAIActionType)iAction);
 		if (!pAction)
 			continue;
 
@@ -452,7 +454,7 @@ void TAIAStarMapPlanner::BuildEffectActionsTable() // STUB: SHH 0x105e0080
 
 
 
-		TAIWorldState* pEffects = pAction->GetActionEffects();
+		pEffects = pAction->GetActionEffects();
 		if (!pEffects)
 			continue;
 
@@ -461,8 +463,8 @@ void TAIAStarMapPlanner::BuildEffectActionsTable() // STUB: SHH 0x105e0080
 
 
 
-		TBitField<128>* pFlags = pEffects->GetWSPropSetFlags();
-		if (!pFlags)
+		pSetFlags = pEffects->GetWSPropSetFlags();
+		if (!pSetFlags)
 			continue;
 
 
@@ -470,11 +472,11 @@ void TAIAStarMapPlanner::BuildEffectActionsTable() // STUB: SHH 0x105e0080
 
 
 
-		for (int iEffect = 0; iEffect < TAITools::GetNumWorldStateProps(); ++iEffect)
+		for (iEffect = 0; iEffect < TAITools::GetNumWorldStateProps(); ++iEffect)
 		{
 
 
-			if (pFlags->IsSet(iEffect))
+			if (pSetFlags->IsSet(iEffect))
 			{
 				m_dEffectActions[iEffect].Add((EAIActionType)iAction);
 			}

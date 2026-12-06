@@ -17,7 +17,7 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "ICinematicsManager.h"
-#include "StdSimple.h"
+#include "TInstRenderData.h"
 int TDirectorItem::TItemList::ChildIdx(IObject* pObject, const char* pszName) // FUNCTION: SHH 0x10761b90
 {
 	int nReturn = -1;
@@ -500,6 +500,31 @@ INSTANCE_IMPLEMENT(IDirector, IStreamedCinematicManager) // FUNCTION: SHH 0x1076
 
 
 
+IDirector::IDirector() // FUNCTION: SHH 0x10762e60
+{
+	m_bDirectChildren = true;
+	m_bElapseToEndNextTick = false;
+	m_playIfPlayerIsDead = true;
+	m_eStateWhenTriggered = CINESTATE_PLAY;
+	m_eStateWhenUntriggered = CINESTATE_STOP;
+	m_timerGroup = 18;
+	managerFlags |= MANAGERFLAG_UNK8;
+	m_endFadeInTime = 0.5f;
+	m_endFadeOutTime = 0.5f;
+	m_bFadeOnEnd = true;
+	m_startFadeInTime = 0.5f;
+	m_startFadeOutTime = 0.5f;
+	m_bFadeOnStart = false;
+	m_bIsFadingOnStart = false;
+	m_startFadeColor = TRGBA::Black();
+	m_endFadeColor = TRGBA::Black();
+	m_numHoldFadeInTicks = 1;
+	m_numHoldFadeOutTicks = 1;
+	m_fadingInTicks = -1;
+	m_bIsFadingOnEnd = false;
+	Sleep_Allow(false);
+}
+
 IDirector::~IDirector() // FUNCTION: SHH 0x107631e0
 {
 	ClearAndDelete(m_aItemList);
@@ -574,6 +599,40 @@ bool IDirector::Init() // FUNCTION: SHH 0x107632c0
 
 
 
+void IDirector::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10763390
+{
+	dList.Add(new TInstRenderDataSprite("Director", 32.0f));
+
+	for (int i = 0; i < m_dTriggerWhenDone.Length(); ++i)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_dTriggerWhenDone[i], TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+	}
+	IStreamedCinematicManager::SlayEd_QueryDrawInfo(dList);
+}
+
+static const char* s_aszCineStateNames[] = { "CINESTATE_STOP", "CINESTATE_PLAY", "CINESTATE_RESUME" };
+
+void IDirector::Prop_Serialize() // STUB: SHH 0x10763600
+{
+	IStreamedCinematicManager::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddBool("Play If Player Is Dead?", m_playIfPlayerIsDead, 0)->SetHelpText("If true, the cinematic will play even if the player is dead");
+	GetClassScriptDef()->Prop_AddData("Director Item List", m_aItemList, 2);
+	GetClassScriptDef()->Prop_AddBool("Direct Children", m_bDirectChildren, 0)->SetHelpText("If true, all children of the director will have their cinematics started when the director starts, and will be completely under the director's control while the director is running.");
+	GetClassScriptDef()->Prop_AddBool("Fade On Start", m_bFadeOnStart, 0)->SetHelpText("Set to true if you want to fade out of the game and back into this cine");
+	GetClassScriptDef()->Prop_AddClr("Start Fade Color", m_startFadeColor, 0)->SetHelpText("On Trigger, the color to fade to while the game is running");
+	GetClassScriptDef()->Prop_AddFlt("Start Fade Out Time", m_startFadeOutTime, 0, -1e38f, 1e38f)->SetHelpText("On Trigger, the time it takes to reach the solid color");
+	GetClassScriptDef()->Prop_AddInt("Hold Fade In Ticks", m_numHoldFadeInTicks, 0, 0, 0x7fffffff)->SetHelpText("On Trigger, the number of frames to hold the solid color");
+	GetClassScriptDef()->Prop_AddFlt("Start Fade In Time", m_startFadeInTime, 0, -1e38f, 1e38f)->SetHelpText("On Trigger, once the solid color is done being held, the time it takes to fade into the cine");
+	GetClassScriptDef()->Prop_AddBool("Fade On End", m_bFadeOnEnd, 0)->SetHelpText("Set to true if you want to fade out from the cine back into the game");
+	GetClassScriptDef()->Prop_AddClr("End Fade Color", m_endFadeColor, 0)->SetHelpText("The color to fade to while the cine is ending");
+	GetClassScriptDef()->Prop_AddFlt("End Fade Out Time", m_endFadeOutTime, 0, -1e38f, 1e38f)->SetHelpText("The time it takes to reach the solid color while the cine is ending");
+	GetClassScriptDef()->Prop_AddInt("Hold Fade Out Ticks", m_numHoldFadeOutTicks, 0, 0, 0x7fffffff)->SetHelpText("The number of frames to hold the solid color before fading back into the game (We use this to hide ugly frames that are needed to get the player and world back in order before we see the game again)");
+	GetClassScriptDef()->Prop_AddFlt("End Fade In Time", m_endFadeInTime, 0, -1e38f, 1e38f)->SetHelpText("Once the solid color is done being held, the time it takes to fade back into the game");
+	GetClassScriptDef()->Prop_AddInstPtrList("Trigger When Finished", m_dTriggerWhenDone, 12, 0);
+	GetClassScriptDef()->Prop_AddDrp("State When Triggered", *(unsigned int*)&m_eStateWhenTriggered, 0, s_aszCineStateNames, 3);
+	GetClassScriptDef()->Prop_AddDrp("State When UnTriggered", *(unsigned int*)&m_eStateWhenUntriggered, 0, s_aszCineStateNames, 3);
+}
+
 void IDirector::Trigger() // FUNCTION: SHH 0x10763a20
 {
 	if (!m_playIfPlayerIsDead && TGO::GetPlayer() && TGO::GetPlayer()->m_health.current <= 0.0f)
@@ -622,6 +681,77 @@ void IDirector::StartRunning(TDirectorItem* pItem, float fSplitTime) // FUNCTION
 void IDirector::StopRunning(TDirectorItem* pItem, float fSplitTime) // FUNCTION: SHH 0x10763d80
 {
 	pItem->Run(fSplitTime);
+}
+
+void IDirector::Cine_Tick(float fElapsed) // STUB: SHH 0x10763da0
+{
+	if (m_bDirectChildren)
+	{
+		// Original initializes these locals before overriding fRealElapsed; fUnused and bUnused are dead stores kept by /Od.
+		float fStartTime = 0.0f;
+		float fRealElapsed = 0.0f;
+		bool bLooping = false;
+		fRealElapsed = fElapsed;
+
+		if (m_bElapseToEndNextTick)
+		{
+			Pre_ElapseDirector();
+			float fEndTime = 0.0f;
+			for (int ii = 0, nTotal = m_aRuntimeList.Length(); ii < nTotal; ++ii)
+			{
+				if (m_aRuntimeList[ii]->GetCinematic())
+				{
+					float fItemEnd = m_aRuntimeList[ii]->GetCinematic()->GetLastEventTime();
+					fEndTime = (fItemEnd > fEndTime) ? fItemEnd : fEndTime;
+				}
+			}
+
+			if (m_pCinematics->GetCurrentCinematic())
+			{
+				float fCineEnd = m_pCinematics->GetCurrentCinematic()->GetLastEventTime();
+				fEndTime = MathMax(MathMax(fCineEnd, fEndTime), TTickTime::TicksToTime(GetStreamedCinematicLength()));
+			}
+
+			fRealElapsed = (float)(fEndTime - Cine_GetTime() + 1.0);
+			m_bElapseToEndNextTick = false;
+
+			if (IStandard->base.pIF->pDynamicParams->bLogCinematics)
+			{
+				Log(TString("@C IDirector('%s')::Cine_Tick : Beginning elapse...", m_instanceName.ToCharPtr()));
+			}
+		}
+
+		float fTime = Cine_GetTime();
+		if (m_pCinematics->GetCurrentCinematic()->IsLooping() && fTime + fRealElapsed > GetLastEventTime())
+		{
+			float fSplitTime = GetLastEventTime() - fTime;
+			IObject::Cine_Tick(fSplitTime);
+			Cine_SetTime(0.0f);
+			for (int ii = 0, nTotal = m_aRuntimeList.Length(); ii < nTotal; ++ii)
+			{
+				m_aRuntimeList[ii]->Run(GetLastEventTime());
+				m_aRuntimeList[ii]->Run(0.0f);
+			}
+			IObject::Cine_Tick(fRealElapsed - fSplitTime);
+		}
+		else
+		{
+			IObject::Cine_Tick(fRealElapsed);
+		}
+
+		if (Cine_IsPlaying())
+		{
+			float fNewTime = Cine_GetTime();
+			for (int ii = 0, nTotal = m_aRuntimeList.Length(); ii < nTotal; ++ii)
+			{
+				m_aRuntimeList[ii]->Run(fNewTime);
+			}
+		}
+	}
+	else
+	{
+		IObject::Cine_Tick(fElapsed);
+	}
 }
 
 
@@ -919,6 +1049,86 @@ void IDirector::SlayEd_Init() // FUNCTION: SHH 0x10763370
 	UpdateCinematicTree();
 }
 
+void IDirector::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107649d0
+{
+	if (m_bFadeOnEnd)
+	{
+		if (m_isPlaying)
+		{
+			float fTotalTime = m_pCinematics->GetCurrentCinematic()->GetLastEventTime();
+			float fElapsedTime = m_pCinematics->GetCurrentCinematic()->GetTime();
+
+			if (HasCinematic())
+			{
+				TStreamCinematicStatus status;
+				GetPlayInfo(status);
+				fTotalTime = status.totalTime;
+				fElapsedTime = status.elapsed;
+			}
+
+			if (fTotalTime - fElapsedTime <= m_endFadeOutTime && !m_bIsFadingOnEnd && m_pCinematics && !m_pCinematics->IsLooping() && !m_looping)
+			{
+				TRGBA fadeColor(m_endFadeColor);
+				static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().SetUpFade(m_endFadeOutTime, fadeColor);
+				m_bIsFadingOnEnd = true;
+				m_fadingInTicks = m_numHoldFadeOutTicks;
+			}
+		}
+
+		if (m_bIsFadingOnEnd && m_fadingInTicks >= 0 && !static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().IsFading())
+		{
+			if (m_fadingInTicks == 0)
+			{
+				TRGBA fadeColor(m_endFadeColor);
+				fadeColor.a = 0.0f;
+				static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().SetUpFade(m_endFadeInTime, fadeColor);
+				m_fadingInTicks = -1;
+			}
+			else
+			{
+				--m_fadingInTicks;
+			}
+		}
+	}
+
+	if (m_bIsFadingOnStart && m_fadingInTicks >= 0 && !static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().IsFading())
+	{
+		if (m_fadingInTicks == 0)
+		{
+			TRGBA fadeColor(m_startFadeColor);
+			fadeColor.a = 0.0f;
+			static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().SetUpFade(m_endFadeInTime, fadeColor);
+			m_fadingInTicks = -1;
+			CinematicsTrigger(TString(""), false, m_eStateWhenTriggered);
+			m_bIsFadingOnStart = false;
+		}
+		else
+		{
+			--m_fadingInTicks;
+		}
+	}
+
+	IStreamedCinematicManager::Tick(params);
+}
+
+void IDirector::StopStreamedCinematic(bool skipAll, bool allowLoop, bool bDeleting) // FUNCTION: SHH 0x10764fc0
+{
+	if (m_bFadeOnEnd && HasCinematic() && IsPlaying() && !m_bIsFadingOnEnd && !m_looping && !m_pCinematics->IsLooping() && !m_skipStream)
+	{
+		TRGBA color(TRGBA::Black());
+		if (m_pCinematics && m_pCinematics->GetCurrentCinematic())
+		{
+			color = m_pCinematics->GetCurrentCinematic()->GetFade(Cine_GetTime());
+		}
+		static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().SetUpFade(0.0f, color);
+		TRGBA fadeColor(m_endFadeColor);
+		fadeColor.a = 0.0f;
+		static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().SetUpFade(m_endFadeOutTime, fadeColor);
+		m_bIsFadingOnEnd = true;
+	}
+	IStreamedCinematicManager::StopStreamedCinematic(skipAll, allowLoop, bDeleting);
+}
+
 // FUNCTION: SHH 0x107662c0 ??0?$TArray@PAUTDirectorItem@@@@QAE@XZ
 // FUNCTION: SHH 0x10766340 ??1?$TArray@PAUTDirectorItem@@@@UAE@XZ
 // FUNCTION: SHH 0x10766510 ?Clear@?$TArray@PAUTDirectorItem@@@@QAEXXZ
@@ -1012,7 +1222,7 @@ template TProperty* TPropertySystem::Prop_AddData<TDirectorItemListImpl>(const c
 // FUNCTION: SHH 0x107661d0 ??_EIDirector@@UAEPAXI@Z
 // FUNCTION: SHH 0x10766210 ??1TDirectorItemListImpl@@UAE@XZ
 // FUNCTION: SHH 0x10766230 ??1TDirectorItemHash@@QAE@XZ
-// STUB: SHH 0x10766280 ??_ETDirectorItemListImpl@@UAEPAXI@Z
+// FUNCTION: SHH 0x10766280 ??_ETDirectorItemListImpl@@UAEPAXI@Z
 // FUNCTION: SHH 0x10766aa0 ??$?6PAUTDirectorItem@@@@YAAAUTArchive@@AAU0@AAU?$TArray@PAUTDirectorItem@@@@@Z
 // FUNCTION: SHH 0x10767960 ?Insert@?$TArray@PAUTDirectorItem@@@@QAEPAPAUTDirectorItem@@PAPAU2@ABQAU2@@Z
 // FUNCTION: SHH 0x10767e50 ??$WriteArrayHeader@PAUTDirectorItem@@@detail@@YAXAAUTArchive@@ABU?$TArray@PAUTDirectorItem@@@@@Z

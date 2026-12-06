@@ -27,10 +27,10 @@
 #include "../IInterestPoint.h"
 #include "../AIActivityBrawl.h"
 #include "../IPartnerManager.h"
-
-
-
-
+#include "../AIStimulusMgr.h"
+#include "../AIPathFinder.h"
+#include "../ICoverHint.h"
+#include "../AITarget.h"
 
 
 
@@ -58,31 +58,31 @@ bool scripting::TScriptCharacter::AI_IsMovementOverriden() // FUNCTION: SHH 0x10
 
 
 
-// STUB: SHH 0x1059c1e0 ?AI_NotifySound@TScriptCharacter@scripting@@QAEXHM_NPAHPAUTVector@@0@Z // Retail body remains to be reconstructed.
+void scripting::TScriptCharacter::AI_NotifySound(int eStimType, float volume, bool bTrackNoisemaker, int* pOptionalID, TVector* pOptionalLocation, bool bRequireLOS) // FUNCTION: SHH 0x1059c1e0
+{
+	unsigned int hSource = GetMyID();
+	if (pOptionalID)
+		hSource = *pOptionalID;
 
+	TVector vPos = m_owner->Mtx_GetPosition();
+	if (pOptionalLocation)
+		vPos = *pOptionalLocation;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TAIStimulusRecord* pRecord = TAIMgr::GetStimulusMgr()->GetStimulusRecord(static_cast<EAIStimulusType>(eStimType), hSource);
+	if (!pRecord)
+	{
+		TAIStimulusRecordCreateStruct createStruct(static_cast<EAIStimulusType>(eStimType), pOptionalLocation ? *pOptionalLocation : m_owner->Mtx_GetPosition(), hSource);
+		createStruct.m_hStimulusTarget = hSource;
+		createStruct.m_hStimulusSource = hSource;
+		createStruct.m_fRadiusScalar = volume * 0.01f;
+		if (bRequireLOS)
+			createStruct.m_dwDetectionFlags |= TAIStimulusRecord::DETECTIONFLAG_LOS;
+		if (bTrackNoisemaker)
+			createStruct.m_dwDynamicPosFlags = TAIStimulusRecord::DYNAMICPOS_TrackSource;
+		unsigned int hStim = TAIMgr::GetStimulusMgr()->RegisterStimulus(createStruct);
+		int registered = 1;
+	}
+}
 
 
 
@@ -217,24 +217,24 @@ bool scripting::TScriptCharacter::AI_GetSquadLeaderInfo(int* id, int* charClass)
 	return false;
 }
 
-// STUB: SHH 0x1059c740 ?AI_GetTargetAimPosition@TScriptCharacter@scripting@@QAE?AUTVector@@XZ // Retail body remains to be reconstructed.
+TVector scripting::TScriptCharacter::AI_GetTargetAimPosition() // FUNCTION: SHH 0x1059c740
+{
+	TAIBrain* pBrain = m_owner->GetAI()->GetBrain();
+	const TVector& vVisiblePos = m_owner->GetAI()->GetTarget()->GetVisiblePosition();
+	if (pBrain->Get_TargetVisibleFromEye())
+	{
+		IObject* pObj = TGO::GetObject(pBrain->Get_TargetObject(), false);
+		if (pObj)
+			return TGO::GetEyeLocation(pObj);
+	}
+	else if (vVisiblePos.IsNonZero())
+	{
+		return m_owner->GetAI()->GetTarget()->GetVisiblePosition();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned int targetID = m_owner->GetAI()->GetBrain()->Get_TargetObject();
+	return m_owner->GetAI()->GetBrain()->Get_TargetPosition();
+}
 
 
 
@@ -1025,60 +1025,60 @@ void scripting::TScriptCharacter::AI_ResetGuardVars() // FUNCTION: SHH 0x1059ec0
 
 
 
-// STUB: SHH 0x1059ec40 ?AI_GetCoverInfo@TScriptCharacter@scripting@@QAE_NAAUTAICoverWallInfo@@@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::AI_GetCoverInfo(TAICoverWallInfo& coverInfo) // FUNCTION: SHH 0x1059ec40
+{
+	ICharacter* pChar = m_owner;
+	IAIHint* pHint = pChar->GetAI()->GetCurrentHint(false);
+	if (!pHint)
+	{
+		pHint = pChar->GetAI()->GetBrain()->Get_DestinationHint();
+		if (!pHint)
+			return false;
+	}
 
+	coverInfo.bAtLeftEdge = false;
+	coverInfo.bAtRightEdge = false;
+	coverInfo.bAllowMoveLeft = false;
+	coverInfo.bAllowMoveRight = false;
+	coverInfo.eWallType = WALLTYPE_INVALID;
 
+	const TVector& vHintPos = pHint->Mtx_GetPosition();
+	const TMatrix4& mHint = pHint->Mtx_GetWorld();
+	TVector vCharPos = pChar->Mtx_GetPosition();
+	vCharPos.y = 0.0f;
 
+	switch (pHint->GetHintType())
+	{
+	case HINTTYPE_CoverPoint:
+	case HINTTYPE_AmbushPoint:
+	{
+		ICoverHint* pCover = static_cast<ICoverHint*>(pHint);
+		coverInfo.eWallType = pCover->GetAllowsStanding() ? WALLTYPE_High : WALLTYPE_Low;
+		TVector vRight, vLeft;
+		vRight = vHintPos + mHint.rx * pCover->GetWidth() * 0.5f;
+		vLeft = vHintPos + (-mHint.rx) * pCover->GetWidth() * 0.5f;
+		vRight.y = 0.0f;
+		vLeft.y = 0.0f;
 
+		float fDistLeftSq = (vCharPos - vLeft).LengthSquared();
+		float fDistRightSq = (vCharPos - vRight).LengthSquared();
 
+		if (fDistLeftSq < 324.0f)
+			coverInfo.bAtLeftEdge = true;
+		else
+			coverInfo.bAllowMoveLeft = (AI_GetBrain().Get_HintUsageInfo().m_coverFlags & 1) > 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (fDistRightSq < 324.0f)
+			coverInfo.bAtRightEdge = true;
+		else
+			coverInfo.bAllowMoveRight = (AI_GetBrain().Get_HintUsageInfo().m_coverFlags & 2) > 0;
+	}
+	break;
+	default:
+		return false;
+	}
+	return true;
+}
 
 
 
@@ -1150,11 +1150,11 @@ int scripting::TScriptCharacter::AI_GetNumEnemiesInRange(float range) // FUNCTIO
 	return 0;
 }
 
-// STUB: SHH 0x1059f310 ?AI_StraightPathExistsTo@TScriptCharacter@scripting@@QAE_NABUTVector@@PBU3@@Z // Retail body remains to be reconstructed.
-
-
-
-
+bool scripting::TScriptCharacter::AI_StraightPathExistsTo(const TVector& vWorldPos, const TVector* pOptionalFrom) // FUNCTION: SHH 0x1059f310
+{
+	ICharacter* pChar = m_owner;
+	return TAIMgr::GetPathFinder()->StraightPathExists(m_owner->GetAI(), vWorldPos, pOptionalFrom, NULL);
+}
 
 
 
@@ -1296,12 +1296,12 @@ void scripting::TScriptCharacter::AI_Accept_Dodge() // FUNCTION: SHH 0x1059f8d0
 
 
 
-// STUB: SHH 0x1059f910 ?AI_IsDodgeActive@TScriptCharacter@scripting@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
+bool scripting::TScriptCharacter::AI_IsDodgeActive() // FUNCTION: SHH 0x1059f910
+{
+	if (m_owner->GetAI())
+		return m_owner->GetAI()->IsDodgeActive();
+	return false;
+}
 
 bool scripting::TScriptCharacter::AI_InvalidateFightOwner() // FUNCTION: SHH 0x1059f970
 {

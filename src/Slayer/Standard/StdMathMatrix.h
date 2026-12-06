@@ -95,7 +95,7 @@ struct TMatrix3
 };
 inline TMatrix4::TMatrix4(const TMatrix3& pMat, const TVector& pLoc)
 {
-	*Get_Matrix3() = pMat;
+	rx = pMat.rx; ry = pMat.ry; rz = pMat.rz;
 	rl = pLoc;
 }
 
@@ -115,7 +115,7 @@ inline void TMatrix4::Normalize()
 	ry = rz % rx;
 }
 
-inline TArchive& operator<<(TArchive& archive, TMatrix3& matrix) // STUB: SHH 0x110201f0 // The event-map serializer has yet to emit this archive overload.
+inline TArchive& operator<<(TArchive& archive, TMatrix3& matrix) // FUNCTION: SHH 0x110201f0
 {
 	archive.LabelBegin("TMatrix3");
 	archive << matrix.rx << matrix.ry << matrix.rz;

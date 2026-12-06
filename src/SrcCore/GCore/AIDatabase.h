@@ -342,7 +342,7 @@ inline TAIDB_StimulusRecord::TAIDB_StimulusRecord(TAIXMLStimulusType& data) // F
 	m_dCustomFields = data.m_dCustomFields;
 }
 
-inline TAIDB_SensorRecord::TAIDB_SensorRecord(TAIXMLSensor& data) // STUB: SHH 0x10630fa0 // Verify the stimulus-list loop and constructor frame.
+inline TAIDB_SensorRecord::TAIDB_SensorRecord(TAIXMLSensor& data) // FUNCTION: SHH 0x10630fa0
 {
 	eSensorType = TAITools::SensorTypeNameToEnum(*data.sensorType);
 	eSensorClass = TAITools::SensorTypeNameToEnum(*data.sensorClass);
@@ -353,13 +353,14 @@ inline TAIDB_SensorRecord::TAIDB_SensorRecord(TAIXMLSensor& data) // STUB: SHH 0
 	dwStimulusTypes = 0;
 	for (int i = 0; i < data.stimulusList.dStimuli.Length(); i++)
 	{
-		EAIStimulusType eStimulus = TAITools::StimulusNameToEnum(*data.stimulusList.dStimuli[i].stimulusTypeName);
-		if (eStimulus != STIMTYPE_INVALID)
-			dwStimulusTypes |= eStimulus;
+		TAIXMLSensorStimulusType& xmlStim = data.stimulusList.dStimuli[i];
+		EAIStimulusType eStim = TAITools::StimulusNameToEnum(*xmlStim.stimulusTypeName);
+		if (eStim != STIMTYPE_INVALID)
+			dwStimulusTypes |= eStim;
 	}
 }
 
-inline TAIDB_GoalRecord::TAIDB_GoalRecord(TAIXMLGoal& data) // STUB: SHH 0x10630800 // Verify the sensor-list loop and constructor frame.
+inline TAIDB_GoalRecord::TAIDB_GoalRecord(TAIXMLGoal& data) // FUNCTION: SHH 0x10630800
 {
 	eGoalType = TAITools::GoalTypeNameToEnum(*data.goalTypeName);
 	eGoalClass = TAITools::GoalTypeNameToEnum(*data.goalClassName);
@@ -379,40 +380,44 @@ inline TAIDB_GoalRecord::TAIDB_GoalRecord(TAIXMLGoal& data) // STUB: SHH 0x10630
 	m_dCustomFields = data.m_dCustomFields;
 	for (int i = 0; i < data.sensorList.dSensors.Length(); i++)
 	{
-		EAISensorType eSensor = TAITools::SensorTypeNameToEnum(*data.sensorList.dSensors[i].sensorName);
+		TAIXMLUseSensor& entry = data.sensorList.dSensors[i];
+		EAISensorType eSensor = TAITools::SensorTypeNameToEnum(*entry.sensorName);
 		if (eSensor != SENSORTYPE_INVALID)
 			dSensorTypes.Add(eSensor);
 	}
 }
 
-inline TAIDB_ActionSetRecord::TAIDB_ActionSetRecord(TAIXMLActionSet& data) // STUB: SHH 0x10630530 // Verify the record constructor emitted by the action-set loader.
+inline TAIDB_ActionSetRecord::TAIDB_ActionSetRecord(TAIXMLActionSet& data) // FUNCTION: SHH 0x10630530
 {
 	actionSetName = data.setName;
 	for (int i = 0; i < data.actionList.dActionList.Length(); i++)
 	{
-		EAIActionType eAction = TAITools::ActionNameToEnum(*data.actionList.dActionList[i].actionType);
+		TAIXMLActionSetEntry& entry = data.actionList.dActionList[i];
+		EAIActionType eAction = TAITools::ActionNameToEnum(*entry.actionType);
 		if (eAction != ACTIONTYPE_INVALID)
 			dActions.Add(eAction);
 	}
 }
 
-inline TAIDB_GoalSetRecord::TAIDB_GoalSetRecord(TAIXMLGoalSet& data) // STUB: SHH 0x10630650 // Verify the record constructor emitted by the goal-set loader.
+inline TAIDB_GoalSetRecord::TAIDB_GoalSetRecord(TAIXMLGoalSet& data) // FUNCTION: SHH 0x10630650
 {
 	goalSetName = data.setName;
 	for (int i = 0; i < data.goalList.dGoalList.Length(); i++)
 	{
-		EAIGoalType eGoal = TAITools::GoalTypeNameToEnum(*data.goalList.dGoalList[i].goalName);
+		TAIXMLGoalSetEntry& curGoal = data.goalList.dGoalList[i];
+		EAIGoalType eGoal = TAITools::GoalTypeNameToEnum(*curGoal.goalName);
 		if (eGoal != GOALTYPE_INVALID)
 			dGoalTypes.Add(eGoal);
 	}
 }
 
-inline void TAIDB_ActivitySetRecord::InitFromXmlData(TAIXMLActivitySet& data) // STUB: SHH 0x10630460 // Verify the activity-list loop and conversion temporaries.
+inline void TAIDB_ActivitySetRecord::InitFromXmlData(TAIXMLActivitySet& data) // FUNCTION: SHH 0x10630460
 {
 	activitySetName = data.setName;
 	for (int i = 0; i < data.activityList.dActivities.Length(); i++)
 	{
-		EAIActivityType eActivity = TAITools::ActivityNameToEnum(*data.activityList.dActivities[i].activityName);
+		TAIXMLActivitySetEntry& entry = data.activityList.dActivities[i];
+		EAIActivityType eActivity = TAITools::ActivityNameToEnum(*entry.activityName);
 		if (eActivity != ACTIVITYTYPE_INVALID)
 			dActivities.Add(eActivity);
 	}

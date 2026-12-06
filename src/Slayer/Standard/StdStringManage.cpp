@@ -116,14 +116,14 @@ namespace StringsManager
 
 
 		template <unsigned int N>
-		inline TStrHashTable<N>::TStrHashTable() : m_AllocCounter(0), m_EmptyString(0)
+		TStrHashTable<N>::TStrHashTable() : m_AllocCounter(0), m_EmptyString(0)
 		{
 			for (unsigned int i = 0, size = Size(); i != size; ++i)
 				m_Nodes[i] = 0;
 		}
 
 		template <unsigned int N>
-		inline TStrHashTable<N>::~TStrHashTable()
+		TStrHashTable<N>::~TStrHashTable()
 		{
 			Managed_UnRegister();
 			for (unsigned int i = 0, size = Size(); i != size; ++i)
@@ -147,7 +147,7 @@ namespace StringsManager
 
 
 		template <unsigned int N>
-		inline const char* TStrHashTable<N>::Insert(const char* str)
+		const char* TStrHashTable<N>::Insert(const char* str)
 		{
 			ASSERT(str);
 			Managed_Register();
@@ -175,7 +175,7 @@ namespace StringsManager
 
 
 		template <unsigned int N>
-		inline void TStrHashTable<N>::Erase(TStrHashNode* n)
+		void TStrHashTable<N>::Erase(TStrHashNode* n)
 		{
 			unsigned int length;
 			TStrHashNode** p = const_cast<TStrHashNode**>(Find(n->Value(), length, false, false));
@@ -209,7 +209,7 @@ namespace StringsManager
 		}
 
 		template <unsigned int N>
-		inline void TStrHashTable<N>::AccumulateNames(TArray<const char*>& dName)
+		void TStrHashTable<N>::AccumulateNames(TArray<const char*>& dName)
 		{
 			for (unsigned int i = 0, size = Size(); i != size; ++i)
 				for (TStrHashNode* n = m_Nodes[i]; n; n = n->Next())
@@ -217,7 +217,7 @@ namespace StringsManager
 		}
 
 		template <unsigned int N>
-		inline void TStrHashTable<N>::AccumulateRefCounts(TArray<int>& dCounter)
+		void TStrHashTable<N>::AccumulateRefCounts(TArray<int>& dCounter)
 		{
 			for (unsigned int i = 0, size = Size(); i != size; ++i)
 				for (TStrHashNode* n = m_Nodes[i]; n; n = n->Next())
@@ -225,7 +225,7 @@ namespace StringsManager
 		}
 
 		template <unsigned int N>
-		inline void TStrHashTable<N>::AccumulateUseCounts(TArray<int>& dCounter)
+		void TStrHashTable<N>::AccumulateUseCounts(TArray<int>& dCounter)
 		{
 			for (unsigned int i = 0, size = Size(); i != size; ++i)
 				for (TStrHashNode* n = m_Nodes[i]; n; n = n->Next())
@@ -233,7 +233,7 @@ namespace StringsManager
 		}
 
 		template <unsigned int N>
-		inline void TStrHashTable<N>::ComputeHashDistribution(TArray<int>& dHashDistribution)
+		void TStrHashTable<N>::ComputeHashDistribution(TArray<int>& dHashDistribution)
 		{
 			for (unsigned int i = 0, size = Size(); i != size; ++i)
 			{
@@ -269,14 +269,14 @@ namespace StringsManager
 
 
 		template <unsigned int N>
-		inline unsigned int TStrHashTable<N>::ComputeHash(const char* str, unsigned int& length) const
+		unsigned int TStrHashTable<N>::ComputeHash(const char* str, unsigned int& length) const
 		{
 			length = 1;
 			const unsigned int seed = 0x24955664;
 			unsigned int hash = seed ^ *str;
 			while (*++str)
 			{
-				hash += (*str + length) << ((length & 7) * 4);
+				hash += (length + *str) << ((length & 7) * 4);
 				++length;
 			}
 			return hash;
@@ -287,7 +287,7 @@ namespace StringsManager
 
 
 		template <unsigned int N>
-		inline TStrHashNode* const* TStrHashTable<N>::Find(const char* str, unsigned int& length, bool requiredToBeInList, bool bUseBackupList) const
+		TStrHashNode* const* TStrHashTable<N>::Find(const char* str, unsigned int& length, bool requiredToBeInList, bool bUseBackupList) const
 		{
 			if (!*str)
 			{
@@ -295,9 +295,9 @@ namespace StringsManager
 				return &m_EmptyString;
 			}
 
-			const TStrHashNode* pOriginal;
+			const TStrHashNode* pOrig;
 			if (requiredToBeInList)
-				pOriginal = TStrHashNode::CastFromCharPtr(str);
+				pOrig = TStrHashNode::CastFromCharPtr(str);
 			unsigned int hash = ComputeHash(str, length);
 			TStrHashNode* const* p = &m_Nodes[hash % N];
 			for (; *p; p = &(*p)->Next())
@@ -305,14 +305,14 @@ namespace StringsManager
 				const TStrHashNode& n = **p;
 				if (requiredToBeInList)
 				{
-					if (pOriginal == *p)
+					if (pOrig == *p)
 						return p;
 					else
 
 
 
 
-						ASSERTMSG(length != n.Length() || StrCmp(n.Value(), str), TErrorString("String table conflict, string %s has mismatching data pointers!", n.Value(), pOriginal->Value()));
+						ASSERTMSG(length != n.Length() || StrCmp(n.Value(), str), TErrorString("String table conflict, string %s has mismatching data pointers!", n.Value(), pOrig->Value()));
 				}
 				else if (length == n.Length() && !StrCmp(n.Value(), str))
 					return p;
@@ -332,7 +332,7 @@ namespace StringsManager
 
 		typedef TStrHashTable<7001> TStringRegistry;
 
-		TStringRegistry* CreateHashTable() // STUB: SHH 0x10c983d0 // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
+		TStringRegistry* CreateHashTable() // FUNCTION: SHH 0x10c983d0
 		{
 			Mem_Cat_SetStrings(true);
 			TStringRegistry* t = new TStringRegistry;
@@ -355,7 +355,7 @@ namespace StringsManager
 
 void StringsManager::QueryStringAllocs(int& output, bool clear) // FUNCTION: SHH 0x10c98460
 {
-	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
+	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
 	TStringRegistry& table = TheHashTable();
 	output = table.AllocCounter();
 	if (clear)
@@ -363,9 +363,9 @@ void StringsManager::QueryStringAllocs(int& output, bool clear) // FUNCTION: SHH
 }
 
 
-const char* StringsManager::RegisterString(const char* str) // STUB: SHH 0x10c98510 // The string return temporary and registry initialization emit different instructions.
+const char* StringsManager::RegisterString(const char* str) // FUNCTION: SHH 0x10c98510
 {
-	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
+	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
 	const char* pString = TheHashTable().Insert(str ? str : "");
 	return pString;
 
@@ -383,9 +383,9 @@ void StringsManager::AddStringRef(char* str) // FUNCTION: SHH 0x10c985d0
 
 
 
-void StringsManager::UnregisterString(char* str) // STUB: SHH 0x10c98650 // The lock guard and node pointer occupy different stack slots in the unwind path.
+void StringsManager::UnregisterString(char* str) // FUNCTION: SHH 0x10c98650
 {
-	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
+	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
 	ASSERT(str);
 	TStrHashNode* n = TStrHashNode::CastFromCharPtr(str);
 	if (n->IsRegistered())
@@ -503,15 +503,15 @@ void StringsManager::Shutdown() // FUNCTION: SHH 0x10c99030
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10c99e80 ??_G?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@UAEPAXI@Z // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
+// FUNCTION: SHH 0x10c99e80 ??_G?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c99fa0 ??_E?$TArray@UTStrEntry@StringsManager@@@@UAEPAXI@Z
 
 
 // FUNCTION: SHH 0x10c99470 ??0?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAE@XZ
 // FUNCTION: SHH 0x10c994f0 ?OnHeapSwitch@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@UAEXXZ
 // FUNCTION: SHH 0x10c99500 ?OnHeapReset@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@UAEXXZ
-// STUB: SHH 0x10c99510 ?Insert@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEPBDPBD@Z // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
-// STUB: SHH 0x10c996a0 ?Erase@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEXPAUTStrHashNode@3@@Z // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
+// FUNCTION: SHH 0x10c99510 ?Insert@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEPBDPBD@Z
+// FUNCTION: SHH 0x10c996a0 ?Erase@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEXPAUTStrHashNode@3@@Z
 
 // FUNCTION: SHH 0x10c997c0 ?ClearStringUseCounts@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEXXZ
 // FUNCTION: SHH 0x10c99830 ?AccumulateNames@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QAEXAAU?$TArray@PBD@@@Z
@@ -525,12 +525,12 @@ void StringsManager::Shutdown() // FUNCTION: SHH 0x10c99030
 // FUNCTION: SHH 0x10c99ce0 ?Add@?$TArray@UTStrEntry@StringsManager@@@@QAEHABUTStrEntry@StringsManager@@@Z
 // FUNCTION: SHH 0x10c99e50 ?Sort@?$TArray@UTStrEntry@StringsManager@@@@QAEXP6AHPBUTStrEntry@StringsManager@@0@Z@Z
 // FUNCTION: SHH 0x10c99ec0 ??1?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@UAE@XZ
-// STUB: SHH 0x10c99fe0 ?Find@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QBEPBQAUTStrHashNode@3@PBDAAI_N2@Z // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
+// FUNCTION: SHH 0x10c99fe0 ?Find@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@QBEPBQAUTStrHashNode@3@PBDAAI_N2@Z
 // FUNCTION: SHH 0x10c9a1d0 ?At@?$TArray@UTStrEntry@StringsManager@@@@QAEAAUTStrEntry@StringsManager@@H@Z
 // FUNCTION: SHH 0x10c9a2c0 ?Sort@?$TArray@UTStrEntry@StringsManager@@@@QAEXHHP6AHPBUTStrEntry@StringsManager@@0@Z@Z
 // FUNCTION: SHH 0x10c9a3d0 ?Expand@?$TArray@UTStrEntry@StringsManager@@@@AAEXH@Z
 // FUNCTION: SHH 0x10c9a470 ?MoveToNewBuffer@?$TArray@UTStrEntry@StringsManager@@@@AAEXXZ
-// STUB: SHH 0x10c9a550 ?ComputeHash@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@ABEIPBDAAI@Z // VC8 emits a different anonymous-namespace key, so the tool cannot locate the retail symbol in the object.
+// FUNCTION: SHH 0x10c9a550 ?ComputeHash@?$TStrHashTable@$0BLFJ@@?A0x13561710@StringsManager@@ABEIPBDAAI@Z
 // FUNCTION: SHH 0x10c9a5e0 ?SetAllocLength@?$TArray@UTStrEntry@StringsManager@@@@QAEXH@Z
 // FUNCTION: SHH 0x10c9a820 ?Allocate@?$TArray@UTStrEntry@StringsManager@@@@CAPAUTStrEntry@StringsManager@@H@Z
 // FUNCTION: SHH 0x10c9a870 ?Erase@?$TArray@UTStrEntry@StringsManager@@@@QAEXPAUTStrEntry@StringsManager@@0@Z

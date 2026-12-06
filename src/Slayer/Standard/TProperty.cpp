@@ -1,5 +1,5 @@
 // flags: /O2 /Ob2
-
+#include "StdFile.h"
 #include <TProperty.h>
 #include "TPropertySystem.h"
 #include "StdDynArray.hpp"
@@ -9,8 +9,8 @@
 // Flag names for the two PC masks are descriptive.
 enum
 {
-	PROPERTY_READ_ONLY_MASK = 0x0011,
-	PROPERTY_STATIC = 0x8000
+	PROPERTY_READ_ONLY = 1, PROPERTY_WRITE_DEFAULT = 4, PROPERTY_NO_SERIALIZE = 0x100, MAX_SERIALIZE_STRING_LENGTH = 256,
+	PROPERTY_READ_ONLY_MASK = 0x0011, PROPERTY_STATIC = 0x8000
 };
 
 TProperty::TProperty() // FUNCTION: SHH 0x100c7840
@@ -251,33 +251,34 @@ bool TProperty::Equals(const TProperty* pProperty, bool bCompareDesc) const // S
 
 }
 
-// STUB: SHH 0x100c8020 ?SetToDefault@TProperty@@UAEXPAX0F@Z // Still resolving scalar and array default restoration.
+void TProperty::SetToDefault(void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x100c8020
+{
+	CRASH_TRACE();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (aPropertyDataPtrDefault)
+	{
+		unsigned char* writeFile;
+		unsigned int writeFileLength = 0;
+		const TStdFileHandle* fileHandle = StdFile::MemoryFileOpen(WriteAccess, 0, 0);
+		if (StdFile::GetError(fileHandle) == 0)
+		{
+			TArchiveWriteFile aArchiveWrite(fileHandle, false);
+			aArchiveWrite.m_bArchiveDefaults = true;
+			SerializeProperty(aArchiveWrite, aPropertyDataPtrDefault, aPropertyDataPtrDefault, nArrayIndex);
+			StdFile::MemoryFileGetData(fileHandle, writeFile, writeFileLength);
+			StdFile::MemoryFileClose(fileHandle);
+		}
+		fileHandle = StdFile::MemoryFileOpen(ReadAccess, writeFile, writeFileLength);
+		if (StdFile::GetError(fileHandle) == 0)
+		{
+			TArchiveReadFile aArchiveRead(fileHandle, true);
+			aArchiveRead.m_bArchiveDefaults = true;
+			SerializeProperty(aArchiveRead, aPropertyDataPtr, aPropertyDataPtrDefault, nArrayIndex);
+			StdFile::MemoryFileClose(fileHandle);
+		}
+		delete writeFile;
+	}
+}
 
 
 
@@ -290,77 +291,77 @@ TArray<TProperty *>* TProperty::GetChildren() // FUNCTION: SHH 0x100c8220
 	return 0;
 }
 
-// STUB: SHH 0x100c8230 ?IsEqual@TProperty@@UAE_NPAXPAU1@00F@Z // Still resolving scalar and array dispatch for equality comparisons.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x100c83f0 ?IsEqualItem@TProperty@@MAE_NPAXPAU1@00F@Z // Still resolving item defaults and the virtual compare dispatch.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TProperty::IsEqual(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x100c8230
+{
+	CRASH_TRACE();
+
+	bool bEqual = false;
+
+	if (aPropertyDataPtr == aPropertyDataPtr2)
+	{
+		ASSERT(this == pProperty2);
+		bEqual = true;
+	}
+	else if (aPropertyDataPtr && aPropertyDataPtrDefault)
+	{
+		if (maxItem && nArrayIndex == -1)
+		{
+			if (GetListLength(aPropertyDataPtr) == pProperty2->GetListLength(aPropertyDataPtr2))
+			{
+				bEqual = true;
+				for (int i = 0, nCount = GetListLength(aPropertyDataPtr); i < nCount; ++i)
+				{
+					if (!IsEqual(aPropertyDataPtr, pProperty2, aPropertyDataPtr2, aPropertyDataPtrDefault, i))
+					{
+						bEqual = false;
+						break;
+					}
+				}
+			}
+
+		}
+		else if (IsEqualItem(aPropertyDataPtr, pProperty2, aPropertyDataPtr2, aPropertyDataPtrDefault, nArrayIndex))
+		{
+			bEqual = true;
+		}
+	}
+
+	return bEqual;
+}
+
+bool TProperty::IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x100c83f0
+{
+	CRASH_TRACE();
+
+	bool bEqual = false;
+
+	const TStdFileHandle* fileHandle = StdFile::MemoryFileOpen(WriteAccess, 0, 0);
+	const TStdFileHandle* fileHandle2 = StdFile::MemoryFileOpen(WriteAccess, 0, 0);
+
+	if (StdFile::GetError(fileHandle) == 0 && StdFile::GetError(fileHandle2) == 0)
+	{
+		TArchiveWriteFile aArchive(fileHandle, false);
+		TArchiveWriteFile aArchive2(fileHandle2, false);
+
+		aArchive.m_bArchiveDefaults = true;
+		aArchive2.m_bArchiveDefaults = true;
+
+		if (aPropertyDataPtr)
+			SerializeProperty(aArchive, aPropertyDataPtr, aPropertyDataPtrDefault, nArrayIndex);
+		if (aPropertyDataPtr2)
+			pProperty2->SerializeProperty(aArchive2, aPropertyDataPtr2, aPropertyDataPtrDefault, nArrayIndex);
+
+		unsigned int nPos1 = StdFile::Pos(fileHandle);
+		unsigned int nPos2 = StdFile::Pos(fileHandle2);
+		if (nPos1 == nPos2 && MemCmp(StdFile::MemoryFileQueryData(fileHandle), StdFile::MemoryFileQueryData(fileHandle2), nPos1) == 0)
+			bEqual = true;
+
+		StdFile::MemoryFileClose(fileHandle);
+		StdFile::MemoryFileClose(fileHandle2);
+	}
+
+	return bEqual;
+}
 
 
 
@@ -440,33 +441,33 @@ TString TProperty_GroupInterface::GetString(void* const aPropertyDataPtr, short 
 	return TString("%d Properties", GetValidChildCount(aPropertyDataPtr, nArrayIndex));
 }
 
-// STUB: SHH 0x100c9130 ?IsEqualItem@TProperty_GroupInterface@@MAE_NPAXPAUTProperty@@00F@Z // Still resolving group default lookup and recursive child comparison.
+bool TProperty_GroupInterface::IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex) // STUB: SHH 0x100c9130
+{
+	TProperty_GroupInterface* pGroup2 = (pProperty2 && pProperty2->IsTypeOf(TProperty_GroupInterface::GetRTTI())) ? static_cast<TProperty_GroupInterface*>(pProperty2) : 0;
+	int nValidCount = GetValidChildCount(aPropertyDataPtr, nArrayIndex);
+	if (nValidCount != pGroup2->GetValidChildCount(aPropertyDataPtr, nArrayIndex))
+		return false;
 
+	void* pData = GetPropertyDataPtrForItem(aPropertyDataPtr, nArrayIndex);
+	void* pData2 = pGroup2->GetPropertyDataPtrForItem(aPropertyDataPtr2, nArrayIndex);
+	void* pDefault = GetPropertyDataPtrForItem(aPropertyDataPtrDefault, nArrayIndex);
 
+	int nCount = nValidCount;
+	for (int i = 0; i < nCount; ++i)
+	{
+		if (IsChildValid(i, aPropertyDataPtr, nArrayIndex))
+		{
+			TProperty* pChild = dChild[i];
+			TProperty* pChild2 = pGroup2->dChild[i];
+			if (pChild->GetTypeInfo() == pChild2->GetTypeInfo() && pChild->IsEqual(pData, pChild2, pData2, pDefault, -1))
+				--nValidCount;
+			else
+				break;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return nValidCount == 0;
+}
 
 
 
@@ -545,63 +546,62 @@ void TProperty_GroupInterface::AccumulateRef(void* const aPropertyDataPtr, TArra
 	}
 }
 
-// STUB: SHH 0x100c9d00 ?SerializeItem@TProperty_GroupInterface@@MAEXAAUTArchive@@PAX1@Z // Still resolving the group child serialization and archive cleanup paths.
+void TProperty_GroupInterface::SerializeItem(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault) // STUB: SHH 0x100c9d00
+{
+	if (!aPropertyDataPtr)
+		return;
+
+	if (aArchive.IsReading())
+	{
+		char szStrDesc[MAX_SERIALIZE_STRING_LENGTH];
+		int iTotal;
+		aArchive << iTotal;
+
+		for (int i = 0; i < iTotal; ++i)
+		{
+			int len;
+			aArchive << len;
 
 
+			ASSERT(len < MAX_SERIALIZE_STRING_LENGTH);
+			aArchive.Serialize(szStrDesc, len);
+			szStrDesc[len] = 0;
+			TProperty* pProperty = FindProperty(dChild, szStrDesc, false);
+			aArchive.SizePush();
+			if (pProperty && !(pProperty->flags & PROPERTY_READ_ONLY))
+				pProperty->SerializeProperty(aArchive, aPropertyDataPtr, aPropertyDataPtrDefault, -1);
+			aArchive.SizePop();
+		}
+	}
+	else
+	{
+		TArray<TProperty*> aPropertyArray;
+		for (int i = 0; i < dChild.Length(); ++i)
+		{
+			if (IsChildValid(i, aPropertyDataPtr, -1))
+			{
+				TProperty* pProperty = dChild[i];
+				if (!(pProperty->flags & PROPERTY_NO_SERIALIZE))
+				{
+					if (aArchive.m_bArchiveDefaults || (pProperty->flags & PROPERTY_WRITE_DEFAULT) || !pProperty->IsSameAsDefault(aPropertyDataPtr, aPropertyDataPtrDefault, -1))
+						aPropertyArray.Add(pProperty);
+				}
+			}
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		int nLength = aPropertyArray.Length();
+		aArchive << nLength;
+		for (int i = 0; i < aPropertyArray.Length(); ++i)
+		{
+			TProperty* pProperty = aPropertyArray[i];
+			TString temp(pProperty->pszDesc);
+			aArchive << temp;
+			aArchive.SizePush();
+			pProperty->SerializeProperty(aArchive, aPropertyDataPtr, aPropertyDataPtrDefault, -1);
+			aArchive.SizePop();
+		}
+	}
+}
 
 
 

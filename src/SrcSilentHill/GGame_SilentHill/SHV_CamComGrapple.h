@@ -78,7 +78,7 @@ private:
 
         TBehavior() { Reset(); } // FUNCTION: SHH 0x10d271f0 // shv_camcomgrapple.h:79
         TBehavior(const TCamComGrapple::TBehaviorData&, float, TINTERPTYPE, unsigned int);
-        TBehavior(const TCamComGrapple::TBehaviorData& data, const TCamComGrapple::TBehaviorData& secondary, float tweenTime, TINTERPTYPE interpolation, unsigned int slotFlags) : m_tweenTime(tweenTime), m_interpolation(interpolation), m_slotFlags(slotFlags) { Reset(); m_data[0] = data; m_data[1] = secondary; } // STUB: SHH 0x10d27350 // shv_camcomgrapple.h:81 // Not emitted by the reconstructed callers.
+        TBehavior(const TCamComGrapple::TBehaviorData& data, const TCamComGrapple::TBehaviorData& secondary, float tweenTime, TINTERPTYPE interpolation, unsigned int slotFlags) : m_tweenTime(tweenTime), m_interpolation(interpolation), m_slotFlags(slotFlags) { Reset(); m_data[0] = data; m_data[1] = secondary; } // FUNCTION: SHH 0x10d27350 // shv_camcomgrapple.h:81
 
         void Reset() { for (int i = 0; i < NUM_BEHAVIORS; ++i) { m_data[i].m_type = BEHAVIOR_Undefined; } active = false; failedCollision = false; allowed = false; } // FUNCTION: SHH 0x10d272b0 // shv_camcomgrapple.h:83
         static int SortDistance(TCamComGrapple::TBehavior** pObject1, TCamComGrapple::TBehavior** pObject2); // shv_camcomgrapple.cpp:394

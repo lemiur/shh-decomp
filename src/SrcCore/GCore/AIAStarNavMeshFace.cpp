@@ -102,7 +102,7 @@ float TAIAStarGoalNavMeshFace::GetHeuristicDistance(TAIAStarNodeNavMeshFace* pNo
 
 
 
-float TAIAStarGoalNavMeshFace::GetActualCost(TAI* pAI, TAIAStarNodeNavMeshFace* pNode, TAIAStarNodeNavMeshFace* pNeighbor) // STUB: SHH 0x105dbac0
+float TAIAStarGoalNavMeshFace::GetActualCost(TAI* pAI, TAIAStarNodeNavMeshFace* pNode, TAIAStarNodeNavMeshFace* pNeighbor) // FUNCTION: SHH 0x105dbac0
 {
 
 
@@ -121,8 +121,8 @@ float TAIAStarGoalNavMeshFace::GetActualCost(TAI* pAI, TAIAStarNodeNavMeshFace* 
 
 
 
-	return (vNodeBPos - vNodeAPos).Length();
-
+	float fCost = (vNodeBPos - vNodeAPos).Length();
+	return fCost;
 
 
 }

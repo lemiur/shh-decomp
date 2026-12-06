@@ -8,7 +8,7 @@
 #include "CommandManager.h"
 // include: c:\slayer\pc\slayer\stdglobal
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
@@ -37,10 +37,10 @@ IRumbleRecorder::IRumbleRecorder() // FUNCTION: SHH 0x1037a7c0
 	m_bLogOut = false;
 }
 
-void IRumbleRecorder::PreCache() // STUB: SHH 0x1037a860 // Retail keeps pIF in a temporary and loads pRes at the call; Res() here stores its result before the arguments
+void IRumbleRecorder::PreCache() // FUNCTION: SHH 0x1037a860
 {
 
-	IStandard->base.pIF->Res()->PreCache(TString("%s\\%s", "GameInfo", "RumbleRecordings.pin"), RESOURCETYPE_PINTEXT, 0);
+	IEngine()->pRes->PreCache(TString("%s\\%s", "GameInfo", "RumbleRecordings.pin"), RESOURCETYPE_PINTEXT, 0);
 }
 
 

@@ -211,7 +211,7 @@ struct TLensFlare : public TPropertyGroupInterface
 	bool GetFadeAngleData(float& fFadeBegin, float& fFadeEnd); // ilensflare.cpp:1063
 	const TMatrix4& GetMatrix();
 	const TVector& GetPosition() const;
-	const TLensFlare_RenderOpts& GetRenderOptions(); // ilensflare.h:247
+	const TLensFlare_RenderOpts& GetRenderOptions() { return m_aRenderOptions; } // ilensflare.h:247
 	virtual void Prop_Serialize(TPropertySystem* pPropertySystem); // ilensflare.cpp:1075
 	static void* ResourceSerialize(TArchive& aArchive); // ilensflare.cpp:1086
 	static void ResourceFree(void* pData); // ilensflare.cpp:1107
