@@ -1,6 +1,6 @@
 #include "RndCameraState.hpp"
 #include "../platform_specific/dx9/RndDriver_DX9.hpp"
-#include "../../../Standard/StdMathHomogeneousMatrix.h"
+#include "../../../Standard/PC/StdMathHomogeneousMatrix_pc.hpp"
 
 TRndCameraBase* TRndCameraState::s_ppCameraStack[8];
 TRndCameraBase** TRndCameraState::s_ppCurrentCamera = s_ppCameraStack;
@@ -41,7 +41,7 @@ float TRndCameraState::s_widthScale = 1.0f;
 float TRndCameraState::s_heightScale = 1.0f;
 unsigned int TRndCameraState::s_hwDirty;
 
-// STUB: SHH 0x11145b30 ??0TMatrix4x4@@QAE@ABUTMatrix4@@@Z // The owning unit does not yet emit the matrix conversion constructor specialization.
+
 // STUB: SHH 0x11145b60 ??0TRectangle@@QAE@MMMM@Z // The owning unit does not yet emit the four-float rectangle constructor.
 static float s_zMinForDepthTextureRendering = 0.1f;
 
@@ -188,43 +188,43 @@ void TRndCameraState::ShutDown() // FUNCTION: SHH 0x11143cf0
 }
 
 
-void TRndCameraState::Update() // STUB: SHH 0x11143d00 // The matrix update and driver dirty-state propagation remain incomplete.
+void TRndCameraState::Update() // FUNCTION: SHH 0x11143d00
 {
-	// The PC camera matrix helpers and hardware dirty flags need recovery.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// The precedence groups the view flag alone, so the 4 always passes: the original's quirk.
+	if (s_mtxDirty & 2 | 4)
+	{
+		s_viewProjMtx = TMatrix4x4(s_viewMtx) * s_projMtx;
+		Matrix4x4Transpose(&s_shaderProjMtx, &s_projMtx);
+		TMatrix4x4 viewMtx(s_viewMtx);
+		Matrix4x4Transpose(&s_shaderViewMtx, &viewMtx);
+		TMatrix4x4 cameraMtx(s_cameraMtx);
+		Matrix4x4Transpose(&s_shaderCameraMtx, &cameraMtx);
+		Matrix4x4Transpose(&s_shaderViewProjMtx, &s_viewProjMtx);
+	}
+	if (!s_bWorldMtxIsIdentity)
+	{
+		s_worldViewProjMtx = TMatrix4x4(s_worldMtx) * s_viewProjMtx;
+		s_worldViewMtx = s_worldMtx * s_viewMtx;
+		s_viewProjMatrixWithViewport = s_worldViewProjMtx;
+		s_viewProjMatrixWithViewport.rx.x *= s_widthScale;
+		s_viewProjMatrixWithViewport.ry.y *= s_heightScale;
+		Matrix4x4Transpose(&s_shaderWorldViewProjMtx, &s_worldViewProjMtx);
+		Matrix4Inverse(&s_invWorldViewMtx, &s_worldViewMtx);
+	}
+	else
+	{
+		s_worldViewMtx = s_viewMtx;
+		s_worldViewProjMtx = s_viewProjMtx;
+		s_viewProjMatrixWithViewport = s_worldViewProjMtx;
+		Matrix4x4Transpose(&s_shaderWorldViewProjMtx, &s_viewProjMtx);
+		s_invWorldViewMtx = s_cameraMtx;
+	}
+	s_worldViewMtx4x4 = TMatrix4x4(s_worldViewMtx);
+	Matrix4x4Transpose(&s_shaderWorldViewMtx, &s_worldViewMtx4x4);
+	TMatrix4x4 invWorldViewMtx(s_invWorldViewMtx);
+	Matrix4x4Transpose(&s_shaderInvWorldViewMtx, &invWorldViewMtx);
+	Matrix4x4Transpose(&s_shaderViewProjMatrixWithViewport, &s_viewProjMatrixWithViewport);
+	s_mtxDirty &= ~7;
 
 
 
