@@ -1443,7 +1443,7 @@ void _UI::ScaleForResolution(TVector& screenPositon) // FUNCTION: SHH 0x108002c0
 
 
 
-_UI::TUILightScreenItem::TUILightScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen) // STUB: SHH 0x10800330 // The allocation cleanup lands at a different unwind frame offset.
+_UI::TUILightScreenItem::TUILightScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen) // FUNCTION: SHH 0x10800330 // The allocation cleanup lands at a different unwind frame offset.
 	: TUIScreenItem(pParent, pScreen), m_color(255, 255, 255, 255), m_pLight(0), m_range(100)
 {
 	m_pLight = new TRndPixelLight(RND_LIGHT_OMNI);

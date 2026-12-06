@@ -75,6 +75,3 @@ void TWeaponComponentOmniLight::XML_Serialize(TXMLPropertyFormatter& f) // FUNCT
 	f.XML_Attr("OffsetY", m_offset.y);
 	f.XML_Attr("OffsetZ", m_offset.z);
 }
-// STUB: SHH 0x10466680 ?SetAttenuationType@TRndPixelLight@@QAEXW4TRndLightAttenuationType@@M@Z // Needs the corresponding declaration, inline body or caller.
-// STUB: SHH 0x10466790 ?SetOuter@TRndPixelLight@@QAEXM@Z // Needs the corresponding declaration, inline body or caller.
-// STUB: SHH 0x10466860 ?SetInner@TRndPixelLight@@QAEXM@Z // Needs the corresponding declaration, inline body or caller.
