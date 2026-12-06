@@ -12,7 +12,7 @@
 #include "TInstRenderData.h"
 #include "StdAssert.h"
 #include "StdDynArray.hpp"
-
+enum { MANAGERFLAG_UNK2000 = 0x2000, MANAGERFLAG_UNK80000 = 0x80000 };
 
 
 
@@ -51,8 +51,8 @@ void IScreenShake::SetGlobalEnable(bool status) // FUNCTION: SHH 0x104ab270
 	m_globalEnable = status;
 }
 
-// IScreenShake::IScreenShake() // STUB: SHH 0x104ab280 // Retail calls TPerlinNoiseSpec out of line. The shared constructor expands inline, and the manager flags need names.
-// {
+IScreenShake::IScreenShake() // STUB: SHH 0x104ab280
+{
 
 
 
@@ -61,37 +61,37 @@ void IScreenShake::SetGlobalEnable(bool status) // FUNCTION: SHH 0x104ab270
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	m_maxDist = 240.0f;
+	m_minDist = 42.0f;
+	m_usePerlin = true;
+	m_pPerlin1D = 0;
+	m_perlinSpec.m_scale = 10.0f;
+	m_perlinSpec.m_iterations = 1;
+	m_perlinSpec.m_beta = 2.0f;
+	m_perlinSpec.m_alpha = 2.0f;
+	managerFlags |= MANAGERFLAG_UNK2000 | MANAGERFLAG_UNK80000;
+	m_fRadius = 10.0f;
+	m_fMagnitude = 8.0f;
+	m_fRollSeverity = 0.06f;
+	m_bUseDirectionBias = false;
+	m_directionBias.Set(0.0f, 0.0f, 0.0f);
+	m_directionMagnitude.Set(1.0f, 1.0f, 1.0f);
+	m_directionBiasRotation.Identity();
+	m_fDuration = 3.0f;
+	m_fFallOff = 1.5f;
+	m_soundVolumeScale = 1.0f;
+	m_fRate = 0.05f;
+	m_bPlaying = false;
+	m_fTick = 0.0f;
+	m_fRateTick = 0.0f;
+	m_fPlayRateTick = 0.0f;
+	m_fPlayMagnitude = 0.0f;
+	m_fRadiusSquared = 0.0f;
+	m_bSpawnedDynamically = false;
+	m_bRumble = true;
+	m_bDisableShake = false;
+	Sleep_Allow(false);
+}
 
 IScreenShake::~IScreenShake() // FUNCTION: SHH 0x104ab530
 {

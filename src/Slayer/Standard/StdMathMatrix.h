@@ -118,6 +118,13 @@ inline void TMatrix4::Identity()
 	rl.Zero();
 }
 
+inline void TMatrix3::Identity() // FUNCTION: SHH 0x1021bed0
+{
+	rx.Set(1.0f, 0.0f, 0.0f);
+	ry.Set(0.0f, 1.0f, 0.0f);
+	rz.Set(0.0f, 0.0f, 1.0f);
+}
+
 inline void TMatrix4::Normalize()
 {
 	rx.Normalize();
