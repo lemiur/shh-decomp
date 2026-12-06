@@ -73,34 +73,35 @@ void TRndMovieFile::Resource_Unload(void* pData) // FUNCTION: SHH 0x1117a3e0
 		delete static_cast<TRndMovieFile*>(pData);
 	}
 }
-void TRndPlaybackInterface::CreateMoviePlaybackQuadAndMaterial() // STUB: SHH 0x1117a430 // Fullscreen quad creation needs the immediate-mode stream allocation and lock interfaces.
+void TRndPlaybackInterface::CreateMoviePlaybackQuadAndMaterial() // FUNCTION: SHH 0x1117a430
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!m_pFullscreenMovieMaterial)
+	{
+		m_pFullscreenMovieMaterial = new TRndMaterial_MoviePlayback;
+		m_pFullscreenMovieMaterialResource.Allocate(m_pFullscreenMovieMaterial, RESOURCETYPE_MATERIAL);
+		m_pFullscreenMovieMaterial->m_zWrite = false;
+	}
+	if (!m_pFullscreenMovieQuad)
+	{
+		m_pFullscreenMovieQuad = TRndImmGeometry::Create(1, 4, 0, 2, static_cast<eRndCoordSystem>(0));
+		if (m_pFullscreenMovieQuad)
+		{
+			TRndImmStream& vtx = m_pFullscreenMovieQuad->GetStream(IMMSTREAM_VERTEX);
+			if (vtx.Lock(0, -1))
+			{
+				vtx.SetPosition(TVector(-1.0f, 1.0f, 0.0f)); vtx.SetUV(0.0f, 0.0f); vtx.Next();
+				vtx.SetPosition(TVector(-1.0f, -1.0f, 0.0f)); vtx.SetUV(0.0f, 1.0f); vtx.Next();
+				vtx.SetPosition(TVector(1.0f, 1.0f, 0.0f)); vtx.SetUV(1.0f, 0.0f); vtx.Next();
+				vtx.SetPosition(TVector(1.0f, -1.0f, 0.0f)); vtx.SetUV(1.0f, 1.0f); vtx.Next();
+				vtx.Unlock();
+			}
+			m_pFullscreenMovieQuad->SynchronizeForMultiThreading();
+			m_pFullscreenMovieQuad->SetMaterial(m_pFullscreenMovieMaterialResource);
+			m_pFullscreenMovieQuad->m_stateFlags += 0x20000000;
+			m_pFullscreenMovieQuad->DisableFrustumCulling();
+			m_pFullscreenMovieQuad->DisableSectorable();
+		}
+	}
 
 
 
@@ -181,35 +182,34 @@ void TRndPlaybackInterface::Init() // FUNCTION: SHH 0x1117a920
 
 
 
-void TRndPlaybackInterface::Shutdown() // STUB: SHH 0x1117aa60 // Playback shutdown still needs the hash traversal and deferred-list ownership cleanup.
+void TRndPlaybackInterface::Shutdown() // FUNCTION: SHH 0x1117aa60
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pDataHash)
+	{
+		for (THash<TRndPlaybackInterface*>::iterator iter = m_pDataHash->begin(); iter != m_pDataHash->end(); ++iter)
+		{
+			TRndPlaybackInterface* pData = iter.second();
+			delete pData;
+		}
+		m_pDataHash->Clear();
+		delete m_pDataHash;
+		m_pDataHash = 0;
+	}
+	if (m_pDataToBeAdded)
+	{
+		m_pDataToBeAdded->Clear();
+		delete m_pDataToBeAdded;
+		m_pDataToBeAdded = 0;
+	}
+	if (m_pDataToBeDeleted)
+	{
+		m_pDataToBeDeleted->Clear();
+		delete m_pDataToBeDeleted;
+		m_pDataToBeDeleted = 0;
+	}
+	m_pFullscreenMovieInterface = 0;
+	DeleteMoviePlaybackQuadAndMaterial();
+	m_globalPlaybackInterfaceFlags = 0;
 
 
 
@@ -350,23 +350,23 @@ void TRndPlaybackInterface::FreePrivate(TRndPlaybackInterface* pPlaybackInterfac
 }
 
 
-void TRndPlaybackInterface::OnMapUnload() // STUB: SHH 0x1117aff0 // Map unload needs the array traversal local layout and its cleanup frame to agree.
+void TRndPlaybackInterface::OnMapUnload() // FUNCTION: SHH 0x1117aff0
 {
 	DeleteDeferredData();
 
-	TArray<TRndPlaybackInterface*> players;
-	m_pDataHash->Accumulate(players);
+	TArray<TRndPlaybackInterface*> dItems;
+	m_pDataHash->Accumulate(dItems);
 	m_pDataHash->Clear();
-	for (int i = 0, numPlayers = players.Length(); i < numPlayers; ++i)
+	for (unsigned int i = 0, n = dItems.Length(); i < n; ++i)
 	{
-		TRndPlaybackInterface* pPlayer = players[i];
-		FreePrivate(pPlayer);
+		TRndPlaybackInterface* pInterface = dItems[i];
+		FreePrivate(pInterface);
 	}
 
 	DeleteDeferredData();
 	m_pDataToBeDeleted->Clear();
 	m_pDataToBeAdded->Clear();
-	players.Reset();
+	dItems.Reset();
 	m_globalPlaybackInterfaceFlags = 0;
 
 
@@ -458,7 +458,7 @@ void TRndPlaybackInterface::SynchronizeForMultithreading() // FUNCTION: SHH 0x11
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1117b700 ??_ETRndPlaybackInterface@@MAEPAXI@Z
-// STUB: SHH 0x1117b740 ??_G?$THash@PAUTRndPlaybackInterface@@@@QAEPAXI@Z // The hash deleting destructor is emitted by the unrecovered Shutdown cleanup.
+// FUNCTION: SHH 0x1117b740 ??_G?$THash@PAUTRndPlaybackInterface@@@@QAEPAXI@Z
 // FUNCTION: SHH 0x1117c370 ??_G?$TArray@PAUTRndPlaybackInterface@@@@UAEPAXI@Z
 
 void TRndPlaybackInterface::RenderIntoBackBuffer() // FUNCTION: SHH 0x1117b6f0

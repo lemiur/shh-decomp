@@ -4,6 +4,7 @@
 #include "../../../Standard/StdMathMatrix.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
+#include "../Scene/RndLight.hpp"
 #include "../../../Standard/StdMemory.h"
 bool TRndWeatherParticleFog::m_enable;
 TRndWeatherParticleFog::TSubEffect TRndWeatherParticleFog::m_theEffect;
@@ -20,20 +21,18 @@ static TRndVShader* g_pPartVShader;
 static TRndPShader* g_pPartPShader;
 static TRndVShader* g_pQuadVShader;
 static TRndPShader* g_pQuadPShader;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TVector TRndWeatherParticleFog::sm_flashlight_pos;
+TVector TRndWeatherParticleFog::sm_flashlight_dir;
+float TRndWeatherParticleFog::sm_flashlight_range;
+float TRndWeatherParticleFog::sm_flashlight_inner;
+float TRndWeatherParticleFog::sm_flashlight_outer;
+TRndColor TRndWeatherParticleFog::sm_flashlight_color;
+TRndLightAttenuationType TRndWeatherParticleFog::sm_flashlight_attenType;
+float TRndWeatherParticleFog::sm_flashlight_attenPower;
+TMatrix4 TRndWeatherParticleFog::sm_flashlight_matrix;
+bool TRndWeatherParticleFog::sm_flashlight_on;
+bool TRndWeatherParticleFog::sm_flashlight_delayThisFrame;
+float TRndWeatherParticleFog::sm_flashlight_intensity0to1;
 
 
 
@@ -434,7 +433,7 @@ void TRndWeatherParticleFog::Refresh(const float elapsedTime) // FUNCTION: SHH 0
 {
 }
 
-void TRndWeatherParticleFog::PullLightParamsFromFlashlight(TRndPixelLight* pFlashLight, bool isOn, float intensity0to1) // STUB: SHH 0x1117f8d0 // Flashlight parameter extraction still needs the concrete pixel-light fields and cone conversion.
+void TRndWeatherParticleFog::PullLightParamsFromFlashlight(TRndPixelLight* pFlashLight, bool isOn, float intensity0to1) // FUNCTION: SHH 0x1117f8d0
 {
 
 
@@ -443,18 +442,23 @@ void TRndWeatherParticleFog::PullLightParamsFromFlashlight(TRndPixelLight* pFlas
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERT(pFlashLight);
+	if (!pFlashLight)
+		return;
+	sm_flashlight_pos = pFlashLight->GetPosition();
+	sm_flashlight_dir = pFlashLight->GetDirection();
+	sm_flashlight_dir.Normalize();
+	sm_flashlight_range = pFlashLight->GetRange();
+	sm_flashlight_inner = pFlashLight->GetInner();
+	sm_flashlight_outer = pFlashLight->GetOuter();
+	sm_flashlight_color = pFlashLight->GetColor();
+	sm_flashlight_attenType = pFlashLight->m_attenuationType;
+	sm_flashlight_attenPower = pFlashLight->m_attenuationPower;
+	sm_flashlight_matrix = pFlashLight->GetMatrix();
+	sm_flashlight_intensity0to1 = intensity0to1;
+	if (isOn != sm_flashlight_on)
+		sm_flashlight_delayThisFrame = true;
+	sm_flashlight_on = isOn;
 }
 
 TRndWeatherParticleFog::TSubEffect::TSubEffect() // FUNCTION: SHH 0x1117fa60
@@ -628,36 +632,32 @@ void TRndWeatherParticleFog::TSubEffect::TickSubEffect(float elapsedTime, bool h
 
 }
 
-void TRndWeatherParticleFog::TSubEffect::RenderSubEffect(TRndImmStream& vtx) // STUB: SHH 0x11180750 // Subeffect rendering still needs the active-particle traversal and stream submissions.
+void TRndWeatherParticleFog::TSubEffect::RenderSubEffect(TRndImmStream& vtx) // FUNCTION: SHH 0x11180750
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TParams& params = m_params;
+	for (int i = 0; i < MAX_FOG_PARTICLES; ++i)
+	{
+		if (i < m_numFogParticles && m_particles[i].m_visible)
+		{
+			static TVector normal(0.0f, 0.0f, -1.0f);
+			static TVector up(0.0f, 1.0f, 0.0f);
+			TColor col(static_cast<unsigned char>(m_particles[i].m_alpha * 255.0), m_particles[i].m_color.r, m_particles[i].m_color.g, m_particles[i].m_color.b);
+			PushParticle(vtx, m_particles[i].m_pos, normal, col, m_particles[i].m_rotation, m_particles[i].m_size);
+		}
+	}
 
 
 
 
 }
 
-void TRndWeatherParticleFog::TSubEffect::ResetParticles() // STUB: SHH 0x11180900 // Particle-array reset uses a different pointer boundary in the initialization loop.
+void TRndWeatherParticleFog::TSubEffect::ResetParticles() // FUNCTION: SHH 0x11180900
 {
-	for (TFogParticle* pParticle = m_particles; pParticle != m_particles + MAX_FOG_PARTICLES; ++pParticle)
+	for (TFogParticle* pThisPart = &m_particles[0]; pThisPart - 1 != &m_particles[MAX_FOG_PARTICLES - 1]; ++pThisPart)
 	{
-		pParticle->m_visible = false;
-		pParticle->m_pos.Set(-6666666.0f, -6666666.0f, -6666666.0f);
-		pParticle->m_alpha = 1.0f;
+		pThisPart->m_visible = false;
+		pThisPart->m_pos.Set(-6666666.0f, -6666666.0f, -6666666.0f);
+		pThisPart->m_alpha = 1.0f;
 	}
 
 }

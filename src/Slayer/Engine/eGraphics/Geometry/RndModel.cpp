@@ -397,32 +397,31 @@ void TRndModel::SetReflectionPlane(TRndReflectionPlane* plane) // FUNCTION: SHH 
 
 }
 
-void TRndModel::SetNumMeshes(unsigned short numMeshes) // STUB: SHH 0x11051770 // Mesh array allocation, ownership and parent attachment still need the renderer pool helpers.
+void TRndModel::SetNumMeshes(unsigned short numMeshes) // STUB: SHH 0x11051770 // Body matches retail instructions (499/499), but retail reserves 0x14 more frame bytes.
 {
 
+	ASSERTMSG(m_pMeshes==NULL, "Meshes already set for this model!!!It might cause memory leaking and mesh overwritten!!!");
+	m_numMeshes = numMeshes;
+	m_pMeshes = array_pool_new<TRndMeshStatic>(m_numMeshes);
 
+	TRndModel* pTransParent = this;
+	unsigned int meshStaticFlag = (m_flags & 4) ? 0x400 : 0;
 
+	if (m_flags & 1)
+	{
+		meshStaticFlag |= 2;
+		if (!(m_flags & 4))
+			pTransParent = 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned short i = 0; i < m_numMeshes; ++i)
+	{
+		m_pMeshes[i].SetTransformParent(pTransParent);
+		m_pMeshes[i].SetParent(this);
+		m_pMeshes[i].m_flags |= meshStaticFlag;
+		if (meshStaticFlag & 2)
+			m_pMeshes[i].SetAsStaticProp();
+	}
 
 
 }

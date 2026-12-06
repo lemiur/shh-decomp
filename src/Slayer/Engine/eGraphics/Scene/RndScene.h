@@ -84,7 +84,7 @@ struct TRndSceneLink
 };
 
 struct TRndSceneLinkManager {
-private:
+private: friend struct TRndScene;
 	static TRndSceneLink* s_pLink;
 	static TRndSceneLink** s_ppLink;
 	static TRndSceneLink** s_ppNextLink;
@@ -104,7 +104,7 @@ public:
 	TRndSceneLink* RemoveLink(void* pData); // rndscene.cpp:413
 	TRndSceneLink* RemoveLink(TRndSceneLink* pDeleteLink); // rndscene.cpp:381
 	TRndSceneLink* GetHead() { return m_pHead; } // rndscene.h:185
-	TRndSceneLink** GetTailRef();
+	TRndSceneLink** GetTailRef() { return m_ppTail; }
 	void RestoreTail(TRndSceneLink**);
 	void AppendList(TRndSceneLinkManager& other); // rndscene.h:188
 	TRndSceneLink* BeginIterator()

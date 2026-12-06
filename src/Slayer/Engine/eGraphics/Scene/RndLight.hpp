@@ -33,10 +33,10 @@ public:
 	void SetOuter(float r);
 	void SetInner(float r);
 	const TVector& GetPosition() { return m_matrix.rl; }
-	const TVector& GetDirection();
-	float GetRange();
-	float GetOuter();
-	float GetInner();
+	const TVector& GetDirection() { return m_matrix.rz; }
+	float GetRange() { return GetFarClip(); }
+	float GetOuter() { return GetFOV(); }
+	float GetInner() { return m_innerAngle; }
 	virtual TRndLightTechnique GetTechnique() { return RND_LIGHT_TECHNIQUE_PERVERTEX; } // FUNCTION: SHH 0x110ed290
 };
 
@@ -101,6 +101,7 @@ struct TRndProjectorLight : public TRndLight, public TRndCamera
 private:
 	friend struct TRndLight;
 	friend struct TRndShadowMapAgent;
+	friend struct TRndPortalAgent;
 	friend struct TRndGridProj;
 	friend struct TRndSunlightGrid; friend struct TRndRainSplashAgent;
 	TResource<TRndTexture> m_pTexture;
@@ -310,10 +311,10 @@ public:
 	void SetInner(float r);
 	void SetAttenuationType(TRndLightAttenuationType attenuationType, float power);
 	const TVector& GetPosition() { return m_matrix.rl; }
-	const TVector& GetDirection();
-	float GetRange();
-	float GetOuter();
-	float GetInner();
+	const TVector& GetDirection() { return m_matrix.rz; }
+	float GetRange() { return GetFarClip(); }
+	float GetOuter() { return GetFOV(); }
+	float GetInner() { return m_innerAngle; }
 	virtual void MarkForDeletion();
 	virtual TRndLightTechnique GetTechnique() { return RND_LIGHT_TECHNIQUE_PERPIXEL; } // FUNCTION: SHH 0x110ed500
 };

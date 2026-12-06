@@ -2947,52 +2947,50 @@ void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x111173
 }
 
 
-void TRndPortalAgent::FilterLightList(TRndSceneLink* pLink, TRndConvexHull& cameraHull, TRndSceneLinkManager& sunLights, TRndSceneLinkManager& regularLights, const TRndSceneLinkType) // STUB: SHH 0x111189b0 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::FilterLightList(TRndSceneLink* pLink, TRndConvexHull& cameraHull, TRndSceneLinkManager& sunLights, TRndSceneLinkManager& regularLights, const TRndSceneLinkType outLinkType) // STUB: SHH 0x111189b0 // Body matches retail instructions (422/422), but retail reserves 4 more frame bytes.
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndCamera* pEyeCamera = TRndCameraState::GetCurrent();
+	while (pLink)
+	{
+		TRndLight* pLight = static_cast<TRndLight*>(pLink->m_pData);
+		if (pLight->IsActive() && !(pLight->m_flags & RND_LIGHT_FLAG_SM_VISIBLE))
+		{
+			TRndProjectorLight* pProjector;
+			ePlaneClipTest clipResult;
+			if (pLight->m_technique == RND_LIGHT_TECHNIQUE_PROJECTOR)
+			{
+				pProjector = static_cast<TRndProjectorLight*>(pLight);
+				clipResult = cameraHull.TestBox(pProjector->GetFrustumBox(), pProjector->m_clipTest);
+				if (clipResult != VISIBILITY_INVISIBLE)
+				{
+					if (!pProjector->GenerateVisibleFrustumGeometry(cameraHull, pEyeCamera, 0))
+						clipResult = VISIBILITY_INVISIBLE;
+				}
+			}
+			else
+			{
+				TRndPixelLight* pPixelLight = static_cast<TRndPixelLight*>(pLight);
+				clipResult = cameraHull.TestSphere(pPixelLight->GetFrustumHull(false).m_bound, pPixelLight->m_clipTest);
+				pProjector = 0;
+			}
+			if (clipResult != VISIBILITY_INVISIBLE)
+			{
+				TRndSceneLinkManager* pLightList = &regularLights;
+				if (pProjector)
+				{
+					if (pLight->m_flags & (RND_LIGHT_FLAG_SUNLIGHT | RND_LIGHT_FLAG_SUNLIGHT_ATLASTECH))
+						pLightList = &sunLights;
+					else if (pProjector->m_shadowMap.m_lodSampleTick > 0)
+						--pProjector->m_shadowMap.m_lodSampleTick;
+					else
+						CalcProjectorLOD(pProjector);
+				}
+				pLight->m_flags |= RND_LIGHT_FLAG_SM_VISIBLE;
+				pLightList->CreateAndAddLink(pLight, outLinkType);
+			}
+		}
+		pLink = pLink->m_pNext;
+	}
 
 
 

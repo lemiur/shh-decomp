@@ -3,29 +3,29 @@
 #include "RndAgent.h"
 #include "../Geometry/RndRenderable.h"
 #include "RndPortalAgent.h"
+#include "RndWorldAgent.h"
+#include "RndSimpleWorldAgent.h"
+#include "RndUIAgent.h"
+#include "RndSector.h"
+#include "../Geometry/rndModel.h"
+#include "../Geometry/RndMesh.h"
+#include "../system/RndDisplayManager.h"
+#include "../system/RndDeviceManager.h"
 #include "../system/RndMemory.h"
 #include "../../../Standard/StdMem_Track.h"
-
-// GLOBAL: SHH 0x11e0ced0
-TRndSceneLink* TRndSceneLinkManager::s_pLink;
-// GLOBAL: SHH 0x11e0ced4
-TRndSceneLink** TRndSceneLinkManager::s_ppLink;
-// GLOBAL: SHH 0x11e0ced8
-TRndSceneLink** TRndSceneLinkManager::s_ppNextLink;
+TRndSceneLink* TRndSceneLinkManager::s_pLink; // GLOBAL: SHH 0x11e0ced0
+TRndSceneLink** TRndSceneLinkManager::s_ppLink; // GLOBAL: SHH 0x11e0ced4
+TRndSceneLink** TRndSceneLinkManager::s_ppNextLink; // GLOBAL: SHH 0x11e0ced8
 unsigned short TRndScene::m_numActiveLists; // GLOBAL: SHH 0x11e0ceec
 TRndScene::TRndAgentInput TRndScene::m_agentInput[RND_SCENE_MAX_LISTS]; // GLOBAL: SHH 0x11e0cef0
 short TRndScene::m_debug3DList; // GLOBAL: SHH 0x11900f6c
 short TRndScene::m_debug2DList; // GLOBAL: SHH 0x11900f70
-
-
 TRndCameraCache::TRndCameraCache() // FUNCTION: SHH 0x110f3120
 {
 	m_pCamera = 0;
 	m_pNext = 0;
 	m_complete = false;
 }
-
-
 
 TRndCameraCache::~TRndCameraCache() // FUNCTION: SHH 0x110f31d0
 {
@@ -169,46 +169,46 @@ bool TRndSceneList::AddPersistentLight(const void* pLight) // FUNCTION: SHH 0x11
 
 
 
-bool TRndSceneList::AddRenderable(TRndRenderable* pRenderable, unsigned int addPerFrame) // STUB: SHH 0x110f37e0 // The render-list link allocation and queue path is incomplete.
+bool TRndSceneList::AddRenderable(TRndRenderable* pRenderable, unsigned int addPerFrame) // FUNCTION: SHH 0x110f37e0
 {
+	if (!(pRenderable->m_renderListFlags & m_listVectorBit))
+	{
+
+
+
+
+		ASSERTMSG(pRenderable, TString("Tried to add NULL renderable to scene list"));
+
+		TRndSceneLink* pNewSceneLink;
+		TRndSceneLinkManager* pLinker;
+		if (addPerFrame)
+		{
+			pNewSceneLink = static_cast<TRndSceneLink*>(TRndStackPool::Alloc(sizeof(TRndSceneLink), RND_MEM_ALIGN_16));
+			pLinker = &m_renderableList;
+		}
+		else
+		{
+			pNewSceneLink = new TRndSceneLink;
+			pLinker = &m_persistentRenderableList;
+			pRenderable->m_persistentListFlags |= m_listVectorBit;
+		}
+
+		pNewSceneLink->m_pData = pRenderable;
+		pNewSceneLink->m_type = RND_SCENELINK_RENDERABLE;
+		pLinker->AddLink(pNewSceneLink);
+
+		pRenderable->m_renderListFlags |= m_listVectorBit;
+		if (m_listVectorBit != 0)
+		{
+			TRndDynamicRenderable* pTransformParent = const_cast<TRndDynamicRenderable*>(pRenderable->m_pTransformParent);
+			if (pTransformParent)
+				pTransformParent->m_currentSectors.Clear();
+		}
+
+		return true;
+	}
+
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -480,72 +480,73 @@ void TRndScene::Init() // FUNCTION: SHH 0x110f4220
 
 
 
-void TRndScene::OnMapUnload() // STUB: SHH 0x110f42d0 // The render-list and agent cleanup sequence on unload is incomplete.
+void TRndScene::OnMapUnload() // FUNCTION: SHH 0x110f42d0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned short i = 0; i < RND_SCENE_MAX_LISTS; ++i)
+	{
+		TRndAgentInput& agentInput = m_agentInput[i];
+		TRndSceneList* pSceneList = &agentInput.m_inputList[0];
+
+		TRndSceneLink* runner = pSceneList->m_persistentRenderableList.GetHead();
+		while (runner)
+		{
+			TRndRenderable* pRenderable = static_cast<TRndRenderable*>(runner->m_pData);
+			TRndSceneLink* pNext = runner->m_pNext;
+
+			pRenderable->MapUnloadCleanup();
+			if (!Mem_DataIsInGlobalHeap(runner) || !Mem_DataIsInGlobalHeap(pRenderable))
+			{
+				unsigned int listFlag = 1 << i;
+				pSceneList->m_persistentRenderableList.RemoveLink(runner);
+				pRenderable->m_persistentListFlags &= ~listFlag;
+				pRenderable->m_renderListFlags &= ~listFlag;
+				delete runner;
+
+				if (!Mem_DataIsInGlobalHeap(pRenderable))
+				{
+					switch (pRenderable->GetRenderableType())
+					{
+					case RND_RENDERABLE_SECTOR:
+						Warning(WARNING_Programming, TErrorString("SECTOR '%s' still in level heap!", static_cast<TRndSector*>(pRenderable)->m_name.ToCharPtr()));
+						break;
+					case RND_RENDERABLE_MODEL:
+						Warning(WARNING_Programming, TErrorString("MODEL '%s' still in level heap! Deleting.", static_cast<TRndModel*>(pRenderable)->GetNameID().ToCharPtr()));
+						pRenderable->MarkForDeletion();
+						break;
+					case RND_RENDERABLE_MESH_REF:
+						Warning(WARNING_Programming, TErrorString("MESH_REF '%s' still in level heap! Deleting.", static_cast<TRndMeshRef*>(pRenderable)->GetNameID().ToCharPtr()));
+						pRenderable->MarkForDeletion();
+						break;
+					case RND_RENDERABLE_IMMBATCH:
+						Warning(WARNING_Programming, "IMM mesh still in level heap! Deleting.");
+						pRenderable->MarkForDeletion();
+						break;
+					case RND_RENDERABLE_PARTICLEGROUP:
+						Warning(WARNING_Programming, "Particle group still in level heap! Deleting.");
+						pRenderable->MarkForDeletion();
+						break;
+					case RND_RENDERABLE_WORLD:
+						Warning(WARNING_Programming, "World still in level heap! Deleting.");
+						break;
+					}
+				}
+			}
+			runner = pNext;
+		}
+
+		runner = pSceneList->m_persistentLightList.GetHead();
+		while (runner)
+		{
+			TRndRenderable* pRenderable = static_cast<TRndRenderable*>(runner->m_pData);
+			TRndSceneLink* pNext = runner->m_pNext;
+			if (!Mem_DataIsInGlobalHeap(runner) || !Mem_DataIsInGlobalHeap(pRenderable))
+			{
+				pSceneList->m_persistentLightList.RemoveLink(runner);
+				delete runner;
+			}
+			runner = pNext;
+		}
+	}
 
 
 
@@ -607,38 +608,37 @@ void TRndScene::ExecuteAll() // FUNCTION: SHH 0x110f4850
 }
 
 
-void TRndScene::Execute(unsigned short idx, bool clearWhenDone) // STUB: SHH 0x110f4890 // The per-list execution and pool cleanup path is incomplete.
+void TRndScene::Execute(unsigned short idx, bool clearWhenDone) // FUNCTION: SHH 0x110f4890
 {
+	Mem_PushCategory("UNKNOWN", MEMORYGROUP_RENDERER_SYSTEM);
+
+
+	ASSERTMSG(TRndDisplayManager::IsRendering() == TRUE, "Cannot execute a list outside of BeginRendering!");
+
+	TRndAgentInput& agentInput = m_agentInput[idx];
+	TRndSceneList* pSceneList = &agentInput.m_inputList[0];
+
+	if (agentInput.m_ownerID == TRndDeviceManager::GetOwnerThread() && agentInput.m_bEnabled[0])
+	{
+		*pSceneList->m_renderableList.m_ppTail = pSceneList->m_persistentRenderableList.m_pHead;
+		*pSceneList->m_lightList.m_ppTail = pSceneList->m_persistentLightList.m_pHead;
 
 
 
 
 
 
+		ASSERTMSG(agentInput.m_pAgent, TString("No agent assigned for this list"));
 
+		agentInput.m_pAgent->SetClearHint(agentInput.m_bClearZ[0] ? 0x10 : 0);
+		agentInput.m_pAgent->SetInputList(0, pSceneList);
+		agentInput.m_pAgent->Execute();
+	}
 
+	if (clearWhenDone)
+		pSceneList->Clear();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PopCategory("UNKNOWN");
 
 
 
@@ -647,34 +647,34 @@ void TRndScene::Execute(unsigned short idx, bool clearWhenDone) // STUB: SHH 0x1
 }
 
 
-bool TRndScene::AssignAgent(unsigned short listIdx, unsigned int agentId, bool bSetDefaultOwnerThread) // STUB: SHH 0x110f4aa0 // The agent dispatch and thread-ownership setup is incomplete.
+bool TRndScene::AssignAgent(unsigned short listIdx, unsigned int agentId, bool bSetDefaultOwnerThread) // FUNCTION: SHH 0x110f4aa0
 {
-	return false;
+	if (listIdx >= RND_SCENE_MAX_LISTS)
+		return false;
 
+	TRndAgentInput& renderList = m_agentInput[listIdx];
+	ASSERTMSG(renderList.m_pAgent==NULL, TString("Agent already assigned for this list"));
 
+	switch (agentId)
+	{
+	case 0:
+		renderList.m_pAgent = new TRndWorldAgent;
+		break;
+	case 1:
+		renderList.m_pAgent = new TRndSimpleWorldAgent;
+		break;
+	case 2:
+		renderList.m_pAgent = new TRndUIAgent;
+		break;
+	default:
+		ASSERT("Unknown Agent!!!\n");
+		break;
+	}
 
+	if (bSetDefaultOwnerThread)
+		renderList.m_ownerID = Threading_GetCurrentThreadId();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 
 
 }

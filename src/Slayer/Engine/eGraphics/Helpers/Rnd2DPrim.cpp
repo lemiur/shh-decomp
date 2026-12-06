@@ -4,7 +4,7 @@
 #include "../../../Standard/StdSimple.h"
 #include "../../../Standard/StdAssert.h"
 #include "../Scene/RndScene.h"
-#include "../../../Standard/StdDynArray.h"
+#include "../../../Standard/StdDynArray.hpp"
 #include "../../../Standard/StdMathTrig.h"
 #include "../../../Standard/StdMathVector.h"
 static int s_defaultRenderList;
@@ -349,39 +349,34 @@ void TRnd2DPrim::Circle(const TVector2& center, float radius, int lineSegsTimes4
 }
 
 
-void TRnd2DPrim::Polygon(TArray<TVector2>& dPoint, const TColor& color, float depth, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // STUB: SHH 0x10fd4970 // The polygon batch and dynamic vertex write sequence remain incomplete.
+void TRnd2DPrim::Polygon(TArray<TVector2>& dPoint, const TColor& color, float depth, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // FUNCTION: SHH 0x10fd4970
 {
-	// The polygon batch and dynamic vertex writes need recovery.
+	if (dPoint.Length() < 2)
+		return;
 
+	unsigned int nMaterialType = 6;
+	if (ignoreDepthRead || s_bIgnoreZBuffer)
+		nMaterialType |= 1;
 
+	TRndImm::SetMaterial(TResource<TRndTexture>::Null, nMaterialType, color.a < 255 ? RND_FINALBLEND_ALPHA : RND_FINALBLEND_REPLACE, RND_ALPHATEST_GREATER, 2.0f);
 
+	if (renderList == -1)
+		renderList = s_defaultRenderList;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned int NumVerts = (dPoint.Length() - 2) * 3;
+	TVector2& v0 = dPoint.At(0);
+	TRndImmStreamAPI* pVtx = TRndImm::Begin(renderList, 0, NumVerts, CoordSys, 1);
+	if (pVtx)
+	{
+		unsigned int NumTris = dPoint.Length() - 2;
+		for (unsigned int c = 1; c <= NumTris; ++c)
+		{
+			TVector2& v1 = dPoint.At(c);
+			TVector2& v2 = dPoint.At(c + 1);
+			pVtx->SetPosition(v0.x, v0.y, depth); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v1.x, v1.y, depth); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v2.x, v2.y, depth); pVtx->SetColor(color); pVtx->Next();
+		}
+		TRndImm::End();
+	}
 }

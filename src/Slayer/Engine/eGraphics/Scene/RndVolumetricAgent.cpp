@@ -6,6 +6,7 @@
 #include "../platform_specific/dx9/RndDriver_DX9.hpp"
 #include "../system/RndCameraState.hpp"
 #include "RndVolumetric.h"
+#include "../material/RndMaterial.h"
 #include "../../../Standard/StdMathHomogeneousMatrix.h"
 static TRndVShader* gpVShaderFogBuffer; // GLOBAL: SHH 0x11e57f30
 static TRndVShader* gpVShaderFullScreen; // GLOBAL: SHH 0x11e57f34
@@ -14,7 +15,6 @@ static TRndPShader* gpPShaderFullScreen; // GLOBAL: SHH 0x11e57f3c
 static TRndTexture* gpPenetrationBuffer; // GLOBAL: SHH 0x11e57f40
 static unsigned int gRefCounter; // GLOBAL: SHH 0x11e57f4c
 static TRndRenderTargetGroup* s_pRenderTargetGroup; // GLOBAL: SHH 0x11e57f50
-
 
 void TRndVolumetricAgent::PreAllocateTextures() // FUNCTION: SHH 0x1113fc90
 {
@@ -409,30 +409,29 @@ void TRndVolumetricAgent::CalcFinalPixelValueRange(TRndVolumetric* pVol, const T
 
 
 
-void TRndVolumetricAgent::RenderVolumetricPassIntoPenetrationBuffer(const TVolumetricRenderingPass* pVolumetricPass) // STUB: SHH 0x11140830 // The pass render state and ordering need reconstruction.
+void TRndVolumetricAgent::RenderVolumetricPassIntoPenetrationBuffer(const TVolumetricRenderingPass* pVolumetricPass) // FUNCTION: SHH 0x11140830
 {
+	for (unsigned int rendNdx = 0; rendNdx < pVolumetricPass->m_numRenderables; ++rendNdx)
+	{
+		TRndVolumetric* pVolumetric = pVolumetricPass->m_pVols[rendNdx];
+		if (!pVolumetric)
+			continue;
+
+		TVector origin(pVolumetric->GetOrigin());
+		TVector eyeToOrigin = origin - TRndCameraState::GetCameraMatrix().rl;
+		float planeDelta = TRndMaterial::s_fogVolFarPlane - TRndMaterial::s_fogVolNearPlane;
+		float len = eyeToOrigin.Length() - TRndMaterial::s_fogVolNearPlane;
+		float intensity = (planeDelta != 0.0) ? (len / planeDelta) : 0.0;
+		if (intensity > 1.0)
+			intensity = 1.0f;
+		if (intensity < 0.0)
+			intensity = 0.0f;
+		intensity = 1.0 - intensity;
+
+		SetupVolAttenParams(true, intensity);
+		RenderIntoPenetrationBuffer(pVolumetric, origin, pVolumetric->GetShineDirection(), 0x68, 0x6e, 0x69);
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

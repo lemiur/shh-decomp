@@ -208,21 +208,28 @@ void TRndVolumetric::Construct() // FUNCTION: SHH 0x110ff300
 
 
 
-void TRndVolumetric::LoadFromArchive(TArchive& archive) // STUB: SHH 0x110ff320 // Archive sequence and hull setup are open.
+void TRndVolumetric::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110ff320
 {
 	TRndConvexHull::LoadFromArchive(archive);
 	m_memoryOwned |= 0x2;
 	if (archive.version > 0xb0030)
 	{
-		unsigned int depthComplexityCalc;
-		archive << depthComplexityCalc;
-		m_depthComplexityCalc = static_cast<TRndVolumetricDepthComplexityCalc>(depthComplexityCalc);
+		unsigned int depthComplexityCalcUlong;
+		archive << depthComplexityCalcUlong;
+		m_depthComplexityCalc = static_cast<TRndVolumetricDepthComplexityCalc>(depthComplexityCalcUlong);
 		archive << m_depthComplexity;
 	}
-	archive << m_origin.x << m_origin.y << m_origin.z;
-	archive << m_color.x << m_color.y << m_color.z;
-	archive << m_densityScale << m_densityPower << m_densityClamp;
-	archive << m_attenuationRange << m_attenuationPower;
+	archive << m_origin.x;
+	archive << m_origin.y;
+	archive << m_origin.z;
+	archive << m_color.x;
+	archive << m_color.y;
+	archive << m_color.z;
+	archive << m_densityScale;
+	archive << m_densityPower;
+	archive << m_densityClamp;
+	archive << m_attenuationRange;
+	archive << m_attenuationPower;
 	ConstructIMMGeometry();
 }
 

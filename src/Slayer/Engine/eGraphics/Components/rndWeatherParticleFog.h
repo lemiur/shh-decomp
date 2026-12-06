@@ -12,6 +12,7 @@ struct TRndColor;
 struct TRndCamera;
 struct TRndPixelLight;
 struct TBoundBox;
+enum TRndLightAttenuationType;
 
 struct TRndWeatherParticleFog : public TRndWeatherParticleSys
 {
@@ -134,6 +135,7 @@ private:
 	static float sm_flashlight_inner;
 	static float sm_flashlight_outer;
 	static TRndColor sm_flashlight_color;
+	static TRndLightAttenuationType sm_flashlight_attenType;
 	static float sm_flashlight_attenPower;
 	static TMatrix4 sm_flashlight_matrix;
 	static bool sm_flashlight_on;

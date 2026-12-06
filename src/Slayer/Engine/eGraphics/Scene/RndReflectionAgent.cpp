@@ -3,6 +3,7 @@
 #include "RndScene.h"
 #include "../../../Standard/StdSimple.h"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
+#include "../material/RndTexture.h"
 #include "rndWorld.h"
 enum { MAX_REFLECTION_TEXTURES = 4 };
 static bool gReflectionTextureProcessed[MAX_REFLECTION_TEXTURES]; // GLOBAL: SHH 0x11e56190
@@ -11,6 +12,10 @@ static TRndCamera* gReflectionCameras[MAX_REFLECTION_TEXTURES]; // GLOBAL: SHH 0
 static TRndTexture* gReflectionTextures[MAX_REFLECTION_TEXTURES]; // GLOBAL: SHH 0x11e561a4
 static unsigned int gNumUsedReflectionTextures; // GLOBAL: SHH 0x11e561b8
 static unsigned int s_refCounter; // GLOBAL: SHH 0x11e561b4
+static TRndTexture* gReflectionDepthTarget; // GLOBAL: SHH 0x11e561bc
+static TRndTexture* gReflectionBlurTarget; // GLOBAL: SHH 0x11e561c0
+static TRndTexture** gReflectionMipTargets; // GLOBAL: SHH 0x11e561c4
+static unsigned int gNumReflectionMipLevels = 4; // GLOBAL: SHH 0x11901004
 static TRndPShader* gpPShaderBlur; // GLOBAL: SHH 0x11e561c8
 static TRndPShader* gpPShaderCopy; // GLOBAL: SHH 0x11e561cc
 
@@ -163,9 +168,27 @@ void TRndReflectionAgent::UnloadShaders() // FUNCTION: SHH 0x111250d0
 
 
 
-TRndReflectionAgent::~TRndReflectionAgent() // STUB: SHH 0x11125110 // Last-instance reflection target and mip-chain cleanup needs reconstruction.
+TRndReflectionAgent::~TRndReflectionAgent() // FUNCTION: SHH 0x11125110
 {
-	--s_refCounter;
+	if (--s_refCounter == 0)
+	{
+		for (unsigned int i = 0; i < MAX_REFLECTION_TEXTURES; ++i)
+		{
+			delete gReflectionTextures[i];
+			gReflectionTextures[i] = 0;
+		}
+		delete gReflectionDepthTarget;
+		gReflectionDepthTarget = 0;
+		delete gReflectionBlurTarget;
+		gReflectionBlurTarget = 0;
+		for (unsigned int i = 0; i < gNumReflectionMipLevels; ++i)
+		{
+			delete gReflectionMipTargets[i];
+			gReflectionMipTargets[i] = 0;
+		}
+		delete[] gReflectionMipTargets;
+		gReflectionMipTargets = 0;
+	}
 }
 
 

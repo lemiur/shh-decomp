@@ -223,7 +223,7 @@ public:
 	virtual ~TRndMeshRef(); // override, rndmesh.cpp:159
 	virtual void MapUnloadCleanup(); // override, rndmesh.cpp:916
 	bool AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame); // rndmesh.cpp:1368
-	const TIDString& GetNameID() const;
+	const TIDString& GetNameID() const { return m_pTemplate->GetNameID(); }
 	const char* GetName() const;
 	TRndMeshRef(const char* modelName, const char* meshName); // rndmesh.cpp:69
 	TRndMeshRef(const TRndMeshStatic* pMesh); // rndmesh.cpp:127
