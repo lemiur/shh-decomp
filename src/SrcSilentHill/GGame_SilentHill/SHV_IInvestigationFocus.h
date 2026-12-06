@@ -70,7 +70,7 @@ struct IInvestigationFocusPoint : public IEntity
 	void SystemInput_Interrupt();
 	void SetPerformAction(bool bPerformAction) { m_pStateMachine->SetPerformAction(bPerformAction); }
 	bool IsPreformingAction();
-	void HighlightFocusPoint();
+	void HighlightFocusPoint() { m_pStateMachine->Highlight(); }
 	bool IsThisInputConsumed(TInvestigationInputEnum input);
 	bool DoesThisInputActivateThisFocusPoint();
 	IInvestigation* GetInvestigationObject() { return m_pInvestigationObject.GetPtr(); }
