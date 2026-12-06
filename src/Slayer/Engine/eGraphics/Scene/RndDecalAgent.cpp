@@ -457,11 +457,11 @@ DecalWorkData::DecalWorkData() : numberOfStreams(-1) // FUNCTION: SHH 0x1110bc30
 
 
 
-TRndDecalAgent::TRndDecalAgent() // STUB: SHH 0x11102b00 // The decal work-data, clipping, or vertex emission path is incomplete.
+TRndDecalAgent::TRndDecalAgent() // STUB: SHH 0x11102b00 // Needs TRndPortalAgent member at +0x3c in RndDecalAgent.h.
 {
 	InitLists(1, 0, 1);
+	Log(TErrorString("Sizeof DecalAgent data is %d kb", sizeof(DecalWorkData) / 1024));
 	VisibilityArray::UnitTest();
-
 
 
 
