@@ -1369,30 +1369,30 @@ void MQuatScale(TQuat& out, const TQuat& q, float scale) // FUNCTION: SHH 0x1008
 	out.w = cosine;
 }
 
-inline bool MValidFloat(float value) // FUNCTION: SHH 0x100858f0
-{
-	union
-	{
-		float value;
-		unsigned int bits;
-	} representation;
-	representation.value = value;
-	const unsigned int bits = representation.bits;
-	const unsigned int indefiniteMask = 0x7fff0000;
-	if ((bits & indefiniteMask) == indefiniteMask)
-		return false;
-	switch (bits)
-	{
-	case 0x7f800000: // Positive infinity.
-	case 0xff800000: // Negative infinity.
-	case 0x7fc00000: // Positive quiet NaN.
-	case 0xffc00000: // Negative quiet NaN.
-		return false;
-	}
-	if (value != value)
-		return false;
-	return true;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool MQuatValid(TQuat& q) // STUB: SHH 0x10086d70 // The PC inlines the first two checks and calls the shared predicate for the other two.
 {

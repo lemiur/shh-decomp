@@ -3,7 +3,7 @@
 
 #include "IsPOD.h"
 #include "StdArchive.h"
-
+#include "StdMathTrig.h"
 #include <math.h>
 
 // Partial. The X360 PDB records the class in standard\stdmathvector.h and its inline members in
@@ -23,7 +23,7 @@ __declspec(align(16)) struct TVector {
 	void Set(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; }
 	TVector() {} // emitted out of line at 0x1007b960
 	TVector(float _x, float _y, float _z) { x = _x; y = _y; z = _z; } // emitted out of line at 0x1007c4b0
-	TVector(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; } // emitted out of line at 0x1007c4e0
+	TVector(const TVector& pSrc) { Set(pSrc); } // emitted out of line at 0x1007c4e0
 	bool operator==(const TVector& other) const { return x == other.x && y == other.y && z == other.z; }
 	bool operator!=(const TVector& other) const { return !(x == other.x && y == other.y && z == other.z); }
 	bool IsZero() const { return x == 0.0 && y == 0.0 && z == 0.0; } bool IsNonZero() const { return !(x == 0.0 && y == 0.0 && z == 0.0); }
@@ -47,7 +47,7 @@ __declspec(align(16)) struct TVector {
 	void Zero() { x = 0.0f; y = 0.0f; z = 0.0f; } // stdmathvector_x360.hpp:196, emitted out of line at 0x1007b9d0
 	float Length() const; float LengthHoriz() const { return sqrtf(x * x + z * z); } // stdmathvector_x360.hpp:249 // FUNCTION: SHH 0x10480880
 	bool Compare(const TVector& v, float fEpsilon) const;
-	bool ValidNumbers() const;
+	bool ValidNumbers() const { return MValidFloat(x) && MValidFloat(y) && MValidFloat(z); } // FUNCTION: SHH 0x1021bcb0
 	float LengthSquared() const; float LengthHorizSquared() const { return x * x + z * z; } // stdmathvector_x360.hpp:202, :214
 	float operator[](int index) const { return (&x)[index]; } // FUNCTION: SHH 0x10c91940
 	float operator^(const TVector& pSrc) const; TVector operator|(const TVector& v) const; TVector operator&(const TVector& v) const;
@@ -86,7 +86,7 @@ inline TVector& TVector::operator-=(const TVector& pSrc)
 // Emitted out of line at 0x10133340 (DialogueEngine.obj).
 inline TVector TVector::Normal() const
 {
-	TVector v(*this);
+	TVector v; v.Set(*this);
 	v.Normalize();
 	return v;
 }

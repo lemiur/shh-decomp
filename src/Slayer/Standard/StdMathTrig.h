@@ -114,4 +114,130 @@ inline int Ceil(const float value)
 	return r;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline bool MValidFloat(const float value) // FUNCTION: SHH 0x100858f0
+{
+
+
+
+
+	bool isValid = true;
+
+
+
+	typedef union { float f; unsigned int i; } TFloatInt;
+	TFloatInt fi;
+	fi.f = value;
+
+	if ((fi.i & 0x7fff0000) == 0x7fff0000)
+
+		isValid = false;
+
+	else
+
+	switch (fi.i)
+	{
+	case 0x7f800000: // Positive infinity.
+	case 0xff800000: // Negative infinity.
+	case 0x7fc00000: // Positive quiet NaN.
+	case 0xffc00000: // Negative quiet NaN.
+		isValid = false;
+		break;
+	default:
+
+
+
+
+		if (value != value) isValid = false;
+	}
+
+
+
+	if (isValid)
+		return true;
+
+	unsigned int sign = fi.i >> 31;
+	unsigned int exponent = (fi.i >> 23) & 0xff;
+	unsigned int mantissa = fi.i & 0x7fffff;
+	// The X360 debug build reports an invalid float with these; the PC build has no report.
+
+	return false;
+}
+
 #endif
