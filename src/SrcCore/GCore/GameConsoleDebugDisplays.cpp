@@ -70,12 +70,12 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 static void GetTextColor(TColor& color, bool bActive, bool bSelected);
 #include "../../Slayer/Engine/ENet/networkimplement.h"
 #undef GetObject
-
-
-
-
-
-
+#include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
+#include "StdThreadMgr.h"
+// GLOBAL: SHH 0x11a732a0
+TArray<TRectangle> g_dConsoleBars;
+// GLOBAL: SHH 0x11a73540
+TArray<TColor> g_dBarColors;
 
 
 
@@ -3500,75 +3500,75 @@ void TConsoleDebugDisplayTimer::LoadBudgets() // FUNCTION: SHH 0x1016bfd0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplayTimer::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1016c330
+{
+	if (!m_budgetLoaded)
+		LoadBudgets();
+	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_STDTIMER_THREAD_START));
+	TTimerManagerContext* pTimer = TTimerManager::GetOtherTimerContext(m_timerContextIndex);
+	if (!m_hasShown)
+	{
+		int bestIndex = 0;
+		for (int i = 1; i < 16; ++i)
+		{
+			if (pTimer->dGroup[i].enabled && pTimer->dGroup[i].results.aveTime > pTimer->dGroup[bestIndex].results.aveTime)
+				bestIndex = i;
+		}
+		m_expandIndex = bestIndex;
+	}
+	TVector2 vOffset(0.0f, 0.0f);
+	if (s_bLogNextFrame)
+	{
+		Log("TGO::DumpTimerHierarchy : Begin dump...");
+		Log("Average Time, Hit Count, Description, ActualTime, PeakTime ");
+		Log("-----------------------------------------------------------");
+	}
+	g_dConsoleBars.Clear();
+	g_dBarColors.Clear();
+	const char* pName;
+	if (m_timerContextIndex == 0)
+		pName = "GPU Thread";
+	else if (pTimer->m_threadIndex > -1)
+		pName = TThreadManager::GetThreadNameByIndex(pTimer->m_threadIndex);
+	else
+		pName = "";
+	TString threadName("%s", pName);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *threadName, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	DrawTimer(rcArea, vOffset, 0, &pTimer->root, vTextExtent, -1.0f, 1, m_showSub ? &pTimer->dGroup[m_expandIndex] : NULL);
+	if (m_showSub)
+	{
+		m_lastDisplayTime = TGO::GetTotalElapsedGameTime() + 0.25;
+		TArray<float> dTime;
+		AccumulateTimerValue(&pTimer->dGroup[m_expandIndex], dTime);
+		float minTime = 0.0f;
+		int n = dTime.Length();
+		float* f = dTime.Begin();
+		for (int i = 0; i < n - 1; ++i)
+		{
+			for (int j = i + 1; j < n; ++j)
+			{
+				if (f[i] < f[j])
+				{
+					float t = f[i];
+					f[i] = f[j];
+					f[j] = t;
+				}
+			}
+		}
+		n = MMin(dTime.Length(), IStandard->base.pIF->pDynamicParams->timerMaxCount);
+		if (n == 0)
+			minTime = 0.0f;
+		else
+			minTime = dTime.At(n - 1);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "==========================", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		DrawTimer(rcArea, vOffset, 1, &TTimerManager::GetOtherTimerContext(m_timerContextIndex)->dGroup[m_expandIndex], vTextExtent, minTime, 2, NULL);
+	}
+	if (s_bLogNextFrame)
+		Log("-----------------------------------------------------------");
+	s_bLogNextFrame = false;
+}
 
 
 
@@ -5140,54 +5140,54 @@ TConsoleDebugDisplayTrigger::TConsoleDebugDisplayTrigger() // FUNCTION: SHH 0x10
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplayTrigger::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10173ba0 // 4-byte temp shift after TArray<TTriggerInfo>::At (same as AddNewTriggerEvent).
+{
+	TVector2 vOffset(0.0f, 0.0f);
+	TRGBA useColor(0.8f, 1.0f, 1.0f, 1.0f);
+	TString TempString;
+	TempString.Set("F = Failed    U = Untrigger    C = Cinematic Trigger");
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *TempString, vOffset, TColor(useColor), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	vOffset.y += vTextExtent.y;
+	TString FilterString;
+	if (m_FilterToDisplay == -1)
+		FilterString.Set("Trigger List: ALL");
+	else
+		FilterString.Set("Trigger List: %d", m_FilterToDisplay);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *FilterString, vOffset, TColor(useColor), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	for (int ii = m_dTriggers.Length() - 1; ii >= 0; --ii)
+	{
+		TTriggerInfo& aInfo = m_dTriggers.At(ii);
+		aInfo.m_TriggerFilter = MClamp(aInfo.m_TriggerFilter, 0, 8);
+		if (m_FilterToDisplay != -1 && m_FilterToDisplay != aInfo.m_TriggerFilter)
+			continue;
+		TString strInfo;
+		GetTriggerInfoString(aInfo, strInfo);
+		TString strFullInfo("%6.2f %s", aInfo.fTimeSinceEvent, *strInfo);
+		useColor.Set(0.8f, 1.0f, 1.0f, 1.0f);
+		if (aInfo.bCinematicsTrigger)
+			useColor.Set(0.8f, 0.0f, 1.0f, 0.0f);
+		if (aInfo.bUntrigger)
+			useColor.Set(0.8f, 1.0f, 1.0f, 0.0f);
+		if (!aInfo.bResult)
+			useColor.Set(0.8f, 1.0f, 0.0f, 0.0f);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *strFullInfo, vOffset, TColor(useColor), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+	if (IEngine()->Input()->DebugKeyState(DIK_UP) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD8) == 1)
+	{
+		m_FilterToDisplay--;
+		if (m_FilterToDisplay < -1)
+			m_FilterToDisplay = 8;
+	}
+	if (IEngine()->Input()->DebugKeyState(DIK_DOWN) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD2) == 1)
+	{
+		m_FilterToDisplay++;
+		if (m_FilterToDisplay > 8)
+			m_FilterToDisplay = -1;
+	}
+}
 
 
 
@@ -10297,28 +10297,28 @@ TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::TSoundDebugVUMeterElement(
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::DrawVU(float x, float y, const TRGBA& backgroundColor, const TRGBA& lineColor, float volume, const TString& label) // STUB: SHH 0x101890b0 // Blocked by TRGBA::White() missing inline body in StdColor.h.
+{
+	TArray<TVector2> points;
+	points.SetLength(6, TVector2());
+	points[0].Set(x, y);
+	float dSin, dCos;
+	MSinCos(3.14159265f * 1.25f, &dSin, &dCos);
+	points[1].Set(x + dCos * 50.0f, y + dSin * 50.0f);
+	MSinCos(3.14159265f * 1.375f, &dSin, &dCos);
+	points[2].Set(x + dCos * 50.0f, y + dSin * 50.0f);
+	MSinCos(3.14159265f * 1.5f, &dSin, &dCos);
+	points[3].Set(x + dCos * 50.0f, y + dSin * 50.0f);
+	MSinCos(3.14159265f * 1.625f, &dSin, &dCos);
+	points[4].Set(x + dCos * 50.0f, y + dSin * 50.0f);
+	MSinCos(3.14159265f * 1.75f, &dSin, &dCos);
+	points[5].Set(x + dCos * 50.0f, y + dSin * 50.0f);
+	TRnd2DPrim::Polygon(points, TColor(backgroundColor), 0.0f, false, -1, RND2DCOORD_ABSOLUTE);
+	TRnd2DPrim::LineList(points, CONTEXTPRIM_LINELOOP, TColor(lineColor), 0.0f, 1.0f, false, -1, RND2DCOORD_ABSOLUTE);
+	MSinCos(volume * (3.14159265f * 0.5f) + (3.14159265f * 1.25f), &dSin, &dCos);
+	TRnd2DPrim::Line(TVector2(x, y), TVector2(x + dCos * 45.0f, y + dSin * 45.0f), 2.0f, TColor(lineColor), 0.0f, false, -1, RND2DCOORD_ABSOLUTE);
+	TRndFont::DrawASCIIStringAbsolute(x, y + 10.0, *label, TRGBA::White(), 0.5f, 0.5f, -1, -1);
+}
 
 
 
@@ -11280,7 +11280,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 // STUB: SHH 0x1016aa30 ?DrawTimer@TConsoleDebugDisplayTimer@@QAEXABUTRectangle@@AAUTVector2@@HPAUTTimer@@ABU3@MH2@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
-// STUB: SHH 0x1016c330 ?DrawDebugInfo@TConsoleDebugDisplayTimer@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 // STUB: SHH 0x1016c8e0 ?Tick@TConsoleDebugDisplayTimer@@SAXM@Z // Needs the retail frame update and state changes.
 
 
@@ -11291,7 +11291,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 // STUB: SHH 0x1016e310 ?DrawDebugInfo@TConsoleDebugDisplayReaction@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10171f40 ?DrawDebugInfo@TConsoleDebugInput@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10173590 ?DrawDebugInfo@TConsoleDebugDisplayCinematics@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10173ba0 ?DrawDebugInfo@TConsoleDebugDisplayTrigger@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 
 
 
@@ -11440,7 +11440,7 @@ void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
 
 
 
-// STUB: SHH 0x101890b0 ?DrawVU@TSoundDebugVUMeterElement@TConsoleDebugDisplaySound@@MAEXMMABUTRGBA@@0MABUTString@@@Z // Needs the sound-menu or audio hierarchy calls and their control flow.
+
 
 // STUB: SHH 0x101897c0 ?DrawLevels@TSoundDebugVUMeterElement@TConsoleDebugDisplaySound@@MAEXXZ // Needs the sound-menu or audio hierarchy calls and their control flow.
 void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x1018a970
