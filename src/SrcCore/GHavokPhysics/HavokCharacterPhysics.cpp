@@ -1325,7 +1325,7 @@ TVector physics::TCharacterProxy::GetSlayerPosition() const // FUNCTION: SHH 0x1
 // FUNCTION: SHH 0x10f77540 ?OnHeapReset@?$TArray@UTBoundTransform@physics@@@@UAEXXZ
 // FUNCTION: SHH 0x10f77610 ?SetAllocLength@?$TArray@UTBoundTransform@physics@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f77e60 ??_EhkpCharacterProxyListener@@UAEPAXI@Z
-// STUB: SHH 0x10f77ea0 ??_GTCharacterProxyListener@physics@@UAEPAXI@Z
+// FUNCTION: SHH 0x10f77ea0 ??_GTCharacterProxyListener@physics@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f77f10 ??$Delete@UTCharacterProxyListener@physics@@@operator_new@@YAXPAUTCharacterProxyListener@physics@@@Z
 // FUNCTION: SHH 0x10f77f60 ??_G?$TArray@UTBoundTransform@physics@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f78010 ?At@?$TArray@UTBoundTransform@physics@@@@QBEABUTBoundTransform@physics@@H@Z

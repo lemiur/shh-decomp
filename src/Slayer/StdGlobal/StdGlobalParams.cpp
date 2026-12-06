@@ -333,7 +333,7 @@ void TDebugDrawOptions::Defaults() // FUNCTION: SHH 0x10f0f330
 }
 
 
-void TDynamicParams::Defaults() // STUB: SHH 0x10f0f3f0 // Open. Retail initializes inputstream as a byte where the shared declaration uses an int.
+void TDynamicParams::Defaults() // FUNCTION: SHH 0x10f0f3f0
 {
 	fpsLimit = 30;
 	maxFPSLimit = 30;

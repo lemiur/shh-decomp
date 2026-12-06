@@ -189,7 +189,7 @@ inline void TRndImm::End() // STUB: SHH 0x10199d80
 
 
 
-inline void TRndImm::SetWorldMtx(const TMatrix4* pMatrix) // STUB: SHH 0x10288720
+inline void TRndImm::SetWorldMtx(const TMatrix4* pMatrix) // FUNCTION: SHH 0x10288720
 {
 	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
 	ASSERT(tmpData.m_pIMMGeom);

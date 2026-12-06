@@ -755,7 +755,7 @@ void physics::TWorld::AllocateWorldCollision() // FUNCTION: SHH 0x10fa34c0
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10fa3d00 ??_EhkpWorldCinfo@@UAEPAXI@Z // ~hkBaseObject non-inline in HavokSystemApi.h
+// FUNCTION: SHH 0x10fa3d00 ??_EhkpWorldCinfo@@UAEPAXI@Z // ~hkBaseObject non-inline in HavokSystemApi.h
 // FUNCTION: SHH 0x10fa3e60 ??_ETBroadPhaseBorder@physics@@UAEPAXI@Z
 // STUB: SHH 0x10fa41d0 ??1TMeshProps@physics@@QAE@XZ
 // FUNCTION: SHH 0x10fa4f20 ??_GTCollisionFilter@physics@@UAEPAXI@Z

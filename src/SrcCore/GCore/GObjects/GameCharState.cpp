@@ -36,7 +36,7 @@ TCharState::~TCharState() // FUNCTION: SHH 0x10585680
 
 
 
-int TCharState::Anim_GetFirstFrame(int slot) const // STUB: SHH 0x105857c0 // The sequence slot helper needs byte comparison.
+int TCharState::Anim_GetFirstFrame(int slot) const // FUNCTION: SHH 0x105857c0
 {
 	return m_script->GetAnimFirstFrame(slot);
 }
