@@ -137,8 +137,8 @@ struct TCamComOmniNavigation : public TCameraControlComponentBase, public TContr
 
 	TCamComOmniNavigation();
 	virtual ~TCamComOmniNavigation();
-	bool IsResetting();
-	bool IsRotating();
+	bool IsResetting() { return resetRate != 0.0f; }
+	bool IsRotating() { return rotRate.x != 0.0f || rotRate.y != 0.0f; }
 	bool InDebugMode();
 	ICharacter* GetCharTarget();
 

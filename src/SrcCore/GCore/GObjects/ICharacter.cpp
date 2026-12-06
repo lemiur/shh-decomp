@@ -1132,45 +1132,45 @@ void ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff::XML_S
 }
 
 
+void ICharacterVariationManager::GetMappedBoneName(TIDString& idsMappedBoneName, TIDString idsScriptName, TIDString idsGenericName) // FUNCTION: SHH 0x10515cd0
+{
+	static TIDString idsError1 = TIDStringLiteral("CharacterVariationXMLnotLoaded");
+	static TIDString idsError2 = TIDStringLiteral("BoneNotLocated");
+	idsMappedBoneName = idsError1;
+	if (!m_bInited && !InitXML())
+		return;
 
+	for (unsigned int i = 0, num = m_XML.m_dCharacter.Length(); i < num; ++i)
+	{
+		TXML::TCharacter& character = m_XML.m_dCharacter[i];
+		if (character.m_idsCharacterName == idsScriptName)
+		{
+			for (unsigned int j = 0; j < (unsigned int)character.m_dBoneMap.Length(); ++j)
+			{
+				TXML::TBoneMap& boneMap = character.m_dBoneMap[j];
+				if (boneMap.m_idsGenericBoneName == idsGenericName)
+				{
+					idsMappedBoneName = boneMap.m_idsCharacterBoneName;
+					return;
+				}
+			}
+		}
+	}
 
+	for (unsigned int i = 0; i < (unsigned int)m_XML.m_dBoneMap.Length(); ++i)
+	{
+		TXML::TBoneMap& boneMap = m_XML.m_dBoneMap[i];
+		if (boneMap.m_idsGenericBoneName == idsGenericName)
+		{
+			idsMappedBoneName = boneMap.m_idsCharacterBoneName;
+			return;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Log(TString("ERROR: Global bone mappings from generic bone %s missing from the character %s in CharacterVariations.xml", idsGenericName.ToCharPtr(), idsScriptName.ToCharPtr()));
+	idsMappedBoneName = idsError2;
+	return;
+}
 
 
 

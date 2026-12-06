@@ -12,7 +12,7 @@
 template void TArray<IInstancePtr<ICharacter> >::Clear();
 #include "CharScriptImplement.h"
 #include "ILevelProperties.h"
-
+#include "CameraTools.h"
 
 
 
@@ -263,46 +263,46 @@ bool TCamComOmniNavigation::InDebugMode() // FUNCTION: SHH 0x10827850
 
 
 
+void TCamComOmniNavigation::ResetVars() // FUNCTION: SHH 0x10827860
+{
+	enemyArray.Init(0.5f, 1.0f);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	absolutePlayerFocus.Zero();
+	playerFocus.Zero();
+	focus.Zero();
+	combatFocusOffset.Zero();
+	resetVector.Zero();
+	location.Set(0.0f, 0.0f, 1.0f);
+	oldLocation.Zero();
+	parentMovement.Zero();
+	addFocus.Zero();
+	rotRate.Set(0.0f, 0.0f);
+	forceRotRate.Set(0.0f, 0.0f);
+	timeSinceInput = 0.0f;
+	resetRate = 0.0f;
+	resetRateAccel = 0.0f;
+	camDistance = 0.0f;
+	combatDistance = 0.0f;
+	desiredPitch = 0.13f;
+	pitch = 0.13f;
+	lastResetAngle = 0.0f;
+	time = 0.0f;
+	timeScalar = 0.0f;
+	combatRatio = 0.0f;
+	focusRatio = 0.0f;
+	cameraModifier = 0.0f;
+	desiredFOV = IStandard->base.pIF->pDynamicParams->defaultfov;
+	upAdjust = 0.0f;
+	headFocusOffset = -1.0f;
+	stuckInLimbo = 0;
+	bPlayerRotating = bLastHitWall = bfocusLocked = bTrackingEnemies = bBossFight = false;
+	UpdatePlayerMat();
+	CalcHeadFocusOffset(true);
+	absolutePlayerFocus = GetAbsolutePlayerFocus();
+	playerFocus = focus = absolutePlayerFocus;
+	camDistance = combatDistance = GetCameraDistance();
+	ResetReset();
+}
 
 void TCamComOmniNavigation::Activate(bool status) // STUB: SHH 0x10827d80
 {
@@ -410,57 +410,57 @@ void TCamComOmniNavigation::ResetReset() // FUNCTION: SHH 0x10828300
 
 
 
+void TCamComOmniNavigation::TickReset() // FUNCTION: SHH 0x10828340
+{
+	if (resetRate != 0.0f)
+	{
+		TVector view = -GetViewVector();
+		float dot = resetVector ^ -view;
+		float angle = MACos(dot);
+		float absAngle = MAbs(angle);
+		float ratio = resetRateAccel / resetRate;
+		if (ratio < 0.8f || lastResetAngle - absAngle > ratio * 0.001f)
+		{
+			lastResetAngle = absAngle;
+			float totalAngle = angle + MAbs(pitch - desiredPitch);
+			if (totalAngle > 0.02f && (!bPlayerRotating || totalAngle > 0.1f))
+			{
+				TVector perp = resetVector % TVector(0.0f, 1.0f, 0.0f);
+				if ((-view ^ perp) < 0.0f)
+					angle *= -1.0f;
+
+				resetRateAccel += (resetRate - resetRateAccel) * MathMin(0.5f, timeScalar * 0.1f);
+				SpinViewAroundY(angle * resetRateAccel * timeScalar, view);
+				pitch -= (pitch - desiredPitch) * resetRateAccel * timeScalar;
+				location = CalcNewLocation(playerFocus, playerFocus + view);
+				return;
+			}
+		}
+		ResetReset();
+	}
+}
 
 
 
 
 
 
+void TCamComOmniNavigation::AdjustLocation(const TVector& newLocation, bool bForceUpdate) // STUB: SHH 0x10828930 -- blocked by TVector::Normal() inlined in StdMathVector.h (retail calls Normal())
+{
+	if (bForceUpdate || (!InDebugMode() && !IsResetting() && !IsRotating()))
+	{
+		ResetVars();
+		location = oldLocation = newLocation;
+		ASSERTMSG((location).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", location.x, location.y, location.z, __LINE__, __FILE__));
 
+		TVector view = (playerFocus - location).Normal();
+		pitch = MACos(view ^ TVector(0.0f, 0.0f, 1.0f));
+		UpdateCameraDistance(location);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG((view).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", view.x, view.y, view.z, __LINE__, __FILE__));
+		SnapCamera(view);
+	}
+}
 
 
 
@@ -541,52 +541,52 @@ float TCamComOmniNavigation::GetCombatCameraDistance() // FUNCTION: SHH 0x10829b
 
 
 
+float TCamComOmniNavigation::GetCameraDistance() // STUB: SHH 0x10829be0 -- blocked by TVector::Normal() inline/call mismatch and FPU eval order
+{
+	float scalar = MathMin(combatRatio, cameraModifier);
+	float dist = MathMax(1.0f, scalar * combatDistance + GetStandardCameraDistance() * (1.0f - scalar));
+
+	TVector toCircle = focus - playerFocus;
+	TVector ray = (location - playerFocus).Normal();
+	float a = toCircle ^ ray;
+	float b = toCircle ^ toCircle;
+	float c = b - a * a;
+	float toCircum = dist * dist - c;
+	if (toCircum > 0.0f)
+		dist = a + sqrtf(toCircum);
+
+	ASSERTMSG(MValidFloat(dist), TString("Dist float invalid! (%.3f)  toCircum=%.3f  Standard=%.3f  combatDistance=%.3f  scalar=%.3f   focus=<%8.5f, %8.5f, %8.5f>  playerfocus=<%8.5f, %8.5f, %8.5f>  location=<%8.5f, %8.5f, %8.5f>", dist, toCircum, GetStandardCameraDistance(), combatDistance, scalar, focus.x, focus.y, focus.z, playerFocus.x, playerFocus.y, playerFocus.z, location.x, location.y, location.z));
+	return MathMax(4.0f, dist);
+}
+
+
+
+
+
+TVector TCamComOmniNavigation::CalcNewLocation(const TVector& newFocus, const TVector& oldLocation) // STUB: SHH 0x1082a180 -- 99.1% (2172/2172B): xmm0/xmm1 swap in LengthHoriz()/LengthHoriz()
+{	ASSERTMSG((newFocus).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", newFocus.x, newFocus.y, newFocus.z, __LINE__, __FILE__));
+	ASSERTMSG((oldLocation).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", oldLocation.x, oldLocation.y, oldLocation.z, __LINE__, __FILE__));
 
 
 
 
 
 
+	TVector pitchOrient(0.0f, 0.0f, 1.0f);
+	float pitchAngle = pitch; SpinViewAroundX(pitchAngle, pitchOrient); ASSERTMSG((pitchOrient).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", pitchOrient.x, pitchOrient.y, pitchOrient.z, __LINE__, __FILE__));
+	TVector currentOrient = newFocus - oldLocation;
+	if (currentOrient.LengthHoriz() < 0.1f)
+		currentOrient = playerMat.rz;
+	ASSERTMSG((currentOrient).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", currentOrient.x, currentOrient.y, currentOrient.z, __LINE__, __FILE__));
+	ASSERT(currentOrient.LengthHoriz() > 0);
+	float scale = pitchOrient.LengthHoriz() / currentOrient.LengthHoriz(); currentOrient.x *= scale; currentOrient.y *= scale; currentOrient.z *= scale;
+	currentOrient.y = pitchOrient.y;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(MValidFloat(camDistance), TString("camDistance invalid : %6.2f", camDistance));
+	TVector newLocation = newFocus - currentOrient * camDistance;
+	ASSERTMSG((newLocation).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", newLocation.x, newLocation.y, newLocation.z, __LINE__, __FILE__));
+	return newLocation;
+}
 
 
 
@@ -1256,46 +1256,46 @@ void TCamComOmniNavigation::CombatAdjust() // FUNCTION: SHH 0x1082b2a0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComOmniNavigation::SetCamera(TVector& loc, TVector& foc, bool bSnap) // STUB: SHH 0x1082e8f0 -- blocked by TVector::Normal() inlined in StdMathVector.h (retail calls Normal())
+{
+	TVector l = loc;
+	TVector f = foc;
+	ICharacter* pChar = GetCharTarget();
+	if (pChar && !bSnap && !InDebugMode())
+	{
+		float alpha = 1.0f;
+		float dist = (playerFocus - location).Length();
+		if (dist < 80.0f)
+		{
+			alpha = MathMax(0.0f, dist - 20.0f) / 60.0f;
+			alpha *= alpha;
+		}
+		TVector move = l - m_worldMat.rl;
+		if (parentMovement.IsNonZero() && move.IsNonZero())
+		{
+			TVector dir = move.Normal();
+			float dot = parentMovement ^ dir;
+			if (dot > 0.0f)
+				m_worldMat.rl += dir * dot;
+		}
+		float smooth = MathMin(0.5f, timeScalar * 0.3f);
+		TVector smoothPos = m_worldMat.rl + (l - m_worldMat.rl) * smooth;
+		l = smoothPos;
+		FindValidVantagePoint();
+		TVector focusDiff = f - m_worldFocus;
+		float focusDist = focusDiff.Length();
+		if (focusDist < 10.0f)
+			f = m_worldFocus;
+		else
+			f = f - focusDiff * (10.0f / focusDist);
+		float pitchAdj = MathMin(0.0f, pitch - 0.13f) * 40.0f;
+		upAdjust += (pitchAdj - upAdjust) * 0.05f;
+		f.y -= pitchAdj;
+	}
+	m_worldMat = ConstructLookatMatrix(l, f, m_worldMat, false);
+	m_worldFocus = f;
+	m_worldPosition = l;
+}
 
 
 
@@ -1914,79 +1914,79 @@ void TEnemyArray::DumpDebug() // FUNCTION: SHH 0x10831c30
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TEnemyArray::Tick(float elapsed, ICharacter* pPlayer, const TVector& focus, const TVector& viewLocation) // FUNCTION: SHH 0x10831e80
+{
+	ILevelProperties* pProps = ILevelProperties::GetGlobalInstance();
+	if (!pProps)
+		return false;
+
+	TVector offset(g_vZero);
+	TVector hub = pPlayer->Mtx_GetPosition() + offset;
+	bool bNoCombatCamera = pProps->m_noActionLevel;
+	float range = IStandard->base.pIF->pDynamicParams->cameraCombatRange;
+	float bossRange = range;
+	bool bBossFight = false;
+
+	TProximity combatProximityBigChar(hub, range * 1.2f, 80.0f);
+	TProximity combatProximityBigBoss(hub, bossRange * 1.2f, 200.0f);
+
+	for (int i = 0; i < Length(); ++i)
+	{
+		TEnemyFocus& enemy = At(i);
+		bool bShouldTrack = enemy.ShouldCameraTrack(pPlayer, combatProximityBigChar, combatProximityBigBoss, false);
+		bool bInLOS = bShouldTrack && (TGO::Rand(1.0f) > 0.1f || enemy.InLOS(focus));
+		if (!enemy.Update(elapsed, hub, !bNoCombatCamera && bShouldTrack && bInLOS, bBossFight, false))
+		{
+			Remove(i);
+			--i;
+		}
+	}
+
+	if (!bNoCombatCamera)
+	{
+		trackTimer -= elapsed;
+		if (trackTimer <= 0.0f)
+		{
+			trackTimer = 0.2f;
+			TProximity combatProximitySmallChar(hub, range, 60.0f);
+			TProximity combatProximitySmallBoss(hub, bossRange, 160.0f);
+
+			dTempList.Clear();
+			TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dTempList), combatProximitySmallBoss, ICharacter::GetClassScriptDef(), true, ~0U, false);
+
+			for (int i = 0; i < dTempList.Length(); ++i)
+			{
+				ICharacter* pChar = dTempList.At(i);
+				if (!pChar)
+					continue;
+				if (pPlayer != pChar)
+				{
+					int idx = FindChar(pChar);
+					if (idx == -1)
+					{
+						TEnemyFocus newEnemy(pChar, hub, trackSpeed);
+						if (newEnemy.ShouldCameraTrack(pPlayer, combatProximitySmallChar, combatProximitySmallBoss, false) && newEnemy.InLOS(focus))
+							Add(newEnemy);
+					}
+					else if (!(*this)[idx].bTracking)
+					{
+						TEnemyFocus enemy = At(idx); // NOTE: original modifies a local copy instead of At(idx).
+						if (enemy.ShouldCameraTrack(pPlayer, combatProximitySmallChar, combatProximitySmallBoss, false) && enemy.InLOS(focus))
+							enemy.TurnOnTracking();
+					}
+				}
+			}
+		}
+	}
+
+	UpdateSphere(sphere, focus, false);
+	int active = GetActiveEnemies();
+	if (active > 0)
+		accel.TweenIn(elapsed);
+	else
+		accel.TweenOut(elapsed);
+	return active > 0;
+}
 
 
 
@@ -2050,32 +2050,32 @@ void TEnemyArray::UpdateSphere(TSphere& _sphere, const TVector& center, bool bBo
 
 
 
+TVector TEnemyArray::GetFocusOffset(const TVector& focus, const TVector& viewLocation) // FUNCTION: SHH 0x10832750
+{
+	float minAngle = 0.0f;
+	float maxAngle = 0.0f;
+	TVector look = sphere.center - viewLocation;
+	float angle = GetVectorAngleOnPlane(look, focus - viewLocation, TVector(0.0f, 1.0f, 0.0f));
+	if (angle < minAngle)
+		minAngle = angle;
+	else if (angle > maxAngle)
+		maxAngle = angle;
 
+	for (int i = 0; i < Length(); ++i)
+	{
+		TEnemyFocus& enemy = (*this)[i];
+		TVector v = sphere.center + enemy.GetFocusOffset(sphere.center);
+		angle = GetVectorAngleOnPlane(look, v - viewLocation, TVector(0.0f, 1.0f, 0.0f));
+		if (angle < minAngle)
+			minAngle = angle;
+		else if (angle > maxAngle)
+			maxAngle = angle;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	angle = minAngle + (maxAngle - minAngle) * 0.5f;
+	SpinViewAroundY(-angle, look);
+	return (viewLocation + look) - focus;
+}
 
 
 
