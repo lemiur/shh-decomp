@@ -68,9 +68,9 @@ template void TArray<IInstancePtr<IInvestigationFocusPoint> >::SetAllocLength(in
 // FUNCTION: SHH 0x10e5ea50 ??$Move@PAU?$IInstancePtr@UIInvestigationFocusPoint@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIInvestigationFocusPoint@@@@00@Z
 template void opt::Move<IInstancePtr<IInvestigationFocusPoint>*, IInstancePtr<IInvestigationFocusPoint>*>(IInstancePtr<IInvestigationFocusPoint>*, IInstancePtr<IInvestigationFocusPoint>*, IInstancePtr<IInvestigationFocusPoint>*);
 #include "SHV_Swarm.h"
-struct TInvestigationAnimationEvent;
-struct TArchive;
-struct TProperty;
+#include "TInstRenderData.h"
+#include <float.h>
+#include "../../SrcCore/GMesh/GMAttachment.h"
 struct TRTTI;
 // FUNCTION: SHH 0x10e5c1c0 ??0?$TArray@UTInvestigationAnimationEvent@@@@QAE@XZ
 template TArray<TInvestigationAnimationEvent>::TArray();
@@ -766,6 +766,48 @@ void IInvestigation::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e5397
 
 	if (GetActiveFocusPoint())
 		GetActiveFocusPoint()->HighlightFocusPoint();
+}
+
+void IInvestigation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e53c60
+{
+	if (*m_RiggingMeshSpec.m_file.GetFile(REMOVE_EXT))
+	{
+		TInstRenderDataMesh* pMesh = new TInstRenderDataMesh(m_RiggingMeshSpec.m_file.GetPath(), m_RiggingMeshSpec.m_file.GetFile(REMOVE_EXT), false, 0);
+		if (!m_RiggingMeshSpec.m_baseMeshName.IsEmpty())
+			pMesh->subName = m_RiggingMeshSpec.m_baseMeshName;
+		dList.Add(pMesh);
+	}
+
+	for (int i = 0; i < m_dPointsOfFocus.Length(); ++i)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_dPointsOfFocus[i].GetPtr(), g_colorBlue, true, 1.0f, false));
+	}
+
+	for (unsigned int i = 0; i < (unsigned int)m_dSurpriseTriggerList.Length(); ++i)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_dSurpriseTriggerList[i], g_colorRed, true, 1.0f, false));
+	}
+
+	for (unsigned int i = 0; i < (unsigned int)m_dExitTriggerList.Length(); ++i)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_dExitTriggerList[i], TRGB(0.8f, 0.8f, 0.0f), true, 1.0f, false));
+	}
+
+	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
+	dList.Add(new TInstRenderDataLink(this, m_PuzzleController, g_colorBlack, true, 1.0f, false));
+
+	for (int i = 0; i < m_dSequences.Length(); ++i)
+	{
+		m_dSequences[i].m_controller.Update();
+	}
+
+	Parent::SlayEd_QueryDrawInfo(dList);
+
+	if (m_PuzzleController.GetPtr())
+	{
+		m_PuzzleController.GetPtr()->SetInvestigationObject(this);
+		m_PuzzleController.GetPtr()->SetFocusPoints(m_dPointsOfFocus);
+	}
 }
 
 bool IInvestigation::CheckForExternalActions() // FUNCTION: SHH 0x10e58a60
@@ -2898,6 +2940,107 @@ void IInvestigation::HasBeenTriggered() // FUNCTION: SHH 0x10e53810
 	ActivateTick();
 }
 
+void IInvestigation::SelectNewFocusBasedOnLocation() // STUB: SHH 0x10e560f0 // blocked: StdMathVector.h TVector::Set(const TVector&) is inline (retail calls out-of-line)
+{
+	IInvestigationFocusPoint* pFP = GetActiveFocusPoint();
+	IObject* pObj = pFP->GetState()->m_pObject.GetPtr();
+	bool bAttach = (pFP->GetState()->m_pAttachTo.GetPtr() != 0);
+	TMatrix4 objMtx;
+	if (pObj && !bAttach)
+	{
+		objMtx = Mtx_GetWorld();
+		objMtx.rl = pObj->Mtx_GetWorld().rl;
+	}
+	else if (bAttach)
+	{
+		pObj = pFP->GetState()->m_pAttachTo.GetPtr();
+		TGMAttachment* pAttach = pObj->Attachment_Get(pFP->GetState()->m_idsAttachPntName, false);
+		if (pAttach)
+		{
+			TMatrix4 tmp(pFP->Mtx_GetWorld()); // R36: unused local kept by /Od
+			objMtx = pAttach->GetWorld();
+		}
+		else
+		{
+			objMtx = pFP->Mtx_GetWorld();
+		}
+	}
+	else
+	{
+		objMtx = pFP->Mtx_GetWorld();
+	}
+
+	TVector vRt, vUp;
+	vRt.Set(objMtx.rx);
+	vUp.Set(objMtx.ry);
+	TVector vAxis, vDir;
+	switch (m_input)
+	{
+	case INPUT_LSTICK_UP:
+	case INPUT_LDPAD_UP:
+		vAxis = vUp;
+		vDir = vAxis;
+		break;
+	case INPUT_LSTICK_DN:
+	case INPUT_LDPAD_DN:
+		vAxis = vUp;
+		vDir = vUp * -1.0f;
+		break;
+	case INPUT_LSTICK_LT:
+	case INPUT_LDPAD_LT:
+		vAxis = vRt;
+		vDir = vRt * -1.0f;
+		break;
+	case INPUT_LSTICK_RT:
+	case INPUT_LDPAD_RT:
+		vAxis = vRt;
+		vDir = vAxis;
+		break;
+	}
+
+	TVector vAxisAbs = vAxis.Abs();
+	TArray<IInvestigationFocusPoint*> dActive;
+	GetActiveFocusPoints(dActive);
+	int numActive = dActive.Length();
+	TArray<TVector> dPos;
+	int activeIdx = -1;
+	for (int i = 0; i < numActive; ++i)
+	{
+		if (dActive[i] == GetActiveFocusPoint())
+			activeIdx = i;
+		dPos.Add(dActive[i]->Mtx_GetPosition() * vAxisAbs);
+	}
+	if (activeIdx == -1)
+		return;
+
+	int bestWrapIdx = -1; // R36: unused local kept by /Od
+	int bestIdx = -1;
+	TVector vDirMax(10000.0f, 10000.0f, 10000.0f);
+	vDirMax *= vDir;
+	float fBestWrap = FLT_MAX; // R36: unused local kept by /Od
+	float fBestDist = FLT_MAX;
+	float fActiveDist = FLT_MAX;
+	TVector vActivePos = dPos[activeIdx];
+	if (activeIdx != -1)
+		fActiveDist = (vDirMax - vActivePos).LengthSquared();
+
+	for (int i = 0; i < numActive; ++i)
+	{
+		float fDistToMax = (vDirMax - dPos[i]).LengthSquared();
+		if (activeIdx != -1 && fDistToMax < fActiveDist)
+		{
+			float fDistToActive = (vActivePos - dPos[i]).LengthSquared();
+			if (fDistToActive < fBestDist)
+			{
+				fBestDist = fDistToActive;
+				bestIdx = i;
+			}
+		}
+	}
+	if (bestIdx > -1)
+		SelectNewFocus(dActive[bestIdx]);
+}
+
 void IInvestigation::SelectNewFocusBasedOnCursor() // FUNCTION: SHH 0x10e57de0
 {
 	IInvestigationFocusPoint* pCursorFocus = 0;
@@ -2947,6 +3090,7 @@ void IInvestigation::PlayerInput_LStick(E_DIRECTION dir) // FUNCTION: SHH 0x10e5
 }
 
 #include <float.h>
+#include "../../SrcCore/GMesh/GMAttachment.h"
 #include "SHV_CamComInvestigation.h"
 
 IInvestigationFocusPoint* IInvestigation::GetNearestToCameraAim(TArray<IInvestigationFocusPoint *>& active) // STUB: SHH 0x10e58890 // retail keeps the At(i) reference in the temp and dereferences it after the operator- pushes; the inline Mtx_GetPosition binds the pointer first
