@@ -3602,7 +3602,7 @@ int TAnimationAPI::Anim_GetCameraDataIndex(TResource<HavokAnimationAPI::THavokAn
 
 // FUNCTION: SHH 0x10fca320 ??1hkaPose@@QAE@XZ
 inline void hkaPose::setBoneModelSpace(int boneIdx, const hkQsTransform& transform, PropagateOrNot propagateOrNot) { if (propagateOrNot == DONT_PROPAGATE) makeFirstChildrenModelSpace(boneIdx); else makeAllChildrenLocalSpace(boneIdx); m_modelPose[boneIdx] = transform; m_boneFlags[boneIdx] = F_BONE_LOCAL_DIRTY; m_localInSync = false; } // STUB: SHH 0x10fca430
-// FUNCTION: SHH 0x10fc99e0 ?setZero@hkQsTransform@@QAEXXZ // FUNCTION: SHH 0x10fc9b00 ?setInterpolate4@hkQsTransform@@QAEXABV1@0M@Z // STUB: SHH 0x10fc9f50 ?blendAddMul@hkQsTransform@@QAEXABV1@M@Z // STUB: SHH 0x10fcafb0 ??4?$hkArray@VhkQsTransform@@@@QAEAAV0@ABV0@@Z // FUNCTION: SHH 0x10fccbf0 ??_GhkaPose@@QAEPAXI@Z
+// FUNCTION: SHH 0x10fc99e0 ?setZero@hkQsTransform@@QAEXXZ // FUNCTION: SHH 0x10fc9b00 ?setInterpolate4@hkQsTransform@@QAEXABV1@0M@Z // STUB: SHH 0x10fc9f50 ?blendAddMul@hkQsTransform@@QAEXABV1@M@Z // FUNCTION: SHH 0x10fcafb0 ??4?$hkArray@VhkQsTransform@@@@QAEAAV0@ABV0@@Z // FUNCTION: SHH 0x10fccbf0 ??_GhkaPose@@QAEPAXI@Z
 
 // FUNCTION: SHH 0x10fca5c0 ??1hkaDefaultChunkCacheCinfo@@QAE@XZ
 

@@ -158,24 +158,24 @@ inline TXMLSpecialFX& TCinemaFilterGrainFX::operator=(const TXMLSpecialFX& other
 	return *this;
 }
 
-inline void TCinemaFilterGrainFX::LockResources() // STUB: SHH 0x10364eb0 // The filename and resource-accessor temporaries occupy different stack slots.
+inline void TCinemaFilterGrainFX::LockResources() // FUNCTION: SHH 0x10364eb0
 {
 	if (!m_noiseTextureName.IsEmpty() && !m_noiseTexture.IsPtrValid() && IStandard->base.pIF->pRes)
 	{
-		TFileName filename(*m_noiseTextureName);
-		TResourceManager* pRes = IStandard->base.pIF->pRes;
-		m_noiseTexture.m_pResBase = pRes->GetResource(TIDString(filename.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE);
+		IStandard->base.pIF->pRes->GetResource(m_noiseTexture, *m_noiseTextureName, RESOURCETYPE_TEXTURE);
+
+
 		IStandard->base.pIF->Res()->Lock(m_noiseTexture.m_pResBase, 0);
 	}
 }
 
-inline void TCinemaFilterGrainFX::PreCacheResources() // STUB: SHH 0x10365060 // The filename and resource-accessor temporaries occupy different stack slots.
+inline void TCinemaFilterGrainFX::PreCacheResources() // FUNCTION: SHH 0x10365060
 {
 	if (!m_noiseTextureName.IsEmpty())
 	{
-		TFileName filename(m_noiseTextureName);
-		TResourceManager* pRes = IStandard->base.pIF->pRes;
-		m_noiseTexture.m_pResBase = pRes->PreCache(TIDString(filename.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE, 0);
+		IStandard->base.pIF->pRes->PreCache(m_noiseTexture, m_noiseTextureName, RESOURCETYPE_TEXTURE);
+
+
 	}
 }
 

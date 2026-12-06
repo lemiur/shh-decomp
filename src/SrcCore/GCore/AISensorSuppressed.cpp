@@ -277,7 +277,7 @@ void TAISensorSuppressed::SetFactTargetObject(TAIWMFact* pFact, TAIStimulusRecor
 
 
 
-void TAISensorSuppressed::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList) // STUB: SHH 0x10694b10 // The iterator erase expansion reserves one fewer temporary than retail.
+void TAISensorSuppressed::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList) // FUNCTION: SHH 0x10694b10
 {
 	if (!pFactList)
 	{
@@ -292,8 +292,8 @@ void TAISensorSuppressed::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>
 		TAIWMFact* pFact = *itFact;
 		if (pFact || pFact->GetDangerType() == DANGERTYPE_Bullet)
 		{
-			pFactList->Erase(itFact);
-			--itFact;
+			pFactList->Erase(itFact--);
+
 		}
 	}
 

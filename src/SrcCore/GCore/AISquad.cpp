@@ -140,7 +140,7 @@ void TAISquad::SetCharClass(EAICharClass eCharClass) // FUNCTION: SHH 0x106e2150
 
 
 
-void TAISquad::AddSquadMember(TAI* pAI, TBoundBox& bbox) // STUB: SHH 0x106e2170 // Retail reserves 24 more frame bytes, likely the locals of a declined TBoundBox inline as this unit saw it; the instructions match.
+void TAISquad::AddSquadMember(TAI* pAI, TBoundBox& bbox) // FUNCTION: SHH 0x106e2170
 {
 
 
@@ -233,7 +233,7 @@ void TAISquad::ClearMembers() // FUNCTION: SHH 0x106e2340
 
 
 
-void TAISquad::MergeSquad(TAISquad* pSquad) // STUB: SHH 0x106e2370 // Retail reserves 24 more frame bytes, likely the locals of a declined TBoundBox inline as this unit saw it; the instructions match.
+void TAISquad::MergeSquad(TAISquad* pSquad) // FUNCTION: SHH 0x106e2370
 {
 	if (!pSquad)
 		return;
@@ -549,7 +549,7 @@ void TAISquad::UpdateSquadLeader() // FUNCTION: SHH 0x106e29e0
 
 
 
-void TAISquad::MonitorStanceChanges() // STUB: SHH 0x106e2a80 // retail spills the Erase(T*) argument into a temp before Erase(first, last); the inline in StdDynArray.hpp does not (see the Erase wall)
+void TAISquad::MonitorStanceChanges() // FUNCTION: SHH 0x106e2a80
 {
 
 
@@ -566,8 +566,8 @@ void TAISquad::MonitorStanceChanges() // STUB: SHH 0x106e2a80 // retail spills t
 				UpdateSquadLeader();
 			}
 
-			m_dSquadMembers.Erase(ppAI);
-			--ppAI;
+			m_dSquadMembers.Erase(ppAI--);
+
 		}
 	}
 }

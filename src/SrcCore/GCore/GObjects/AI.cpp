@@ -28,8 +28,8 @@
 #ifdef GetObject
 #undef GetObject
 #endif
-
-
+// include: c:\slayer\PC
+#include "Slayer/standard/StdBitField.h"
 
 
 
@@ -1244,7 +1244,7 @@ bool TAI::IsEnemyDown() const // FUNCTION: SHH 0x105d4870
 	return IsEnemySequenceCat(_sqcat_knockdown, _sqcat_knockedfacedown);
 }
 
-bool TAI::IsEnemySequenceCat(const TBitField<96>& seq) const // STUB: SHH 0x105d5070 // Retail expands the three-word category test inline here, re-reading pEnemy->pState each pass; the inline route is unknown.
+bool TAI::IsEnemySequenceCat(const TBitField<96>& seq) const // FUNCTION: SHH 0x105d5070
 {
 	ICharacter* pEnemy = Enemy();
 	if (pEnemy && pEnemy->pState->IsCurCategory(seq))
