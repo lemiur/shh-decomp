@@ -29,7 +29,7 @@ private:
 public:
 	TNMFace();
 	TNMFace(unsigned short ei1, unsigned short ei2, unsigned short ei3, unsigned short atrIdx);
-	~TNMFace();
+	~TNMFace() {}
 	void SetEnabled(bool bEnabled) { if (bEnabled) m_faceFlags &= ~4; else m_faceFlags |= 4; }
 	bool IsEnabled() { return (m_faceFlags & 4) == 0; }
 	unsigned int GetFaceFlags() { return m_faceFlags; }
