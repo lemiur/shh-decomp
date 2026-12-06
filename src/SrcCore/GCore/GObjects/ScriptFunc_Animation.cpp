@@ -30,7 +30,7 @@ static const double DEGREES_TO_RADIANS = 0.017453292f;
 #include "IPickup.h"
 #undef GetObject
 struct TGTargeterTransform { TVector pos; TMatrix3 invRotation; };
-
+#include "StdBitField.h"
 
 
 
@@ -325,16 +325,119 @@ int scripting::TScriptCharacter::GetNearestHomingBone(int target) // FUNCTION: S
 
 
 
-// STUB: SHH 0x105a2e80 ?L_CheckAttack@TScriptCharacter@scripting@@QAE_NAAUTAITrans@@PAUICharacter@@PBUTAttackEntry@@PBUTGTargetProspect@@MMABUTIDString@@H@Z // The transition and target-selection logic still needs reconstruction.
+bool scripting::TScriptCharacter::L_CheckAttack(TAITrans& trans, ICharacter* pChar, const TAttackEntry* pInfo, const TGTargetProspect* pProspect, float boostRange, float overrideMinRange, const TIDString& pTargetBone, int targetable) // FUNCTION: SHH 0x105a2e80
+{
+
+
+	ASSERTMSG(pProspect->type != GTARGETTYPE_NONE, "Internal Error - Target Type is NONE.");
+
+
+	IObject* pTarget = TGO::GetObject(pProspect->id, false);
+
+	if (!pTarget)
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			Log("Invalid Target.");
+		return false;
+	}
+
+	short boneIndex = -1;
+
+	if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			Log(TString("Checking Attack against: %s", pTarget->GetScriptName()));
+	}
+
+	ICharacter* pTargetChar = 0;
+	TVector targetPos;
+	if (pProspect->type & GTARGETTYPE_CHARACTER)
+	{
+		pTargetChar = static_cast<ICharacter*>(pTarget);
+		targetPos = pTargetChar->GetAimAtPosition();
+	}
+	else
+	{
+		targetPos = pTarget->Mtx_GetPosition();
+	}
 
+	bool bIsAI = pChar->IsAIControlled();
 
+	if (pTarget)
+	{
+		if ((pProspect->type & GTARGETTYPE_BREAKABLE) && !(pInfo->flags & 0x2000000))
+		{
+			if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+				Log("We won't target the nearbye breakable because this move not flagged as 'HitObjects'.");
+			return false;
+		}
 
+		float angleCenter = static_cast<float>(pInfo->aiTrans.targetAngle * 360 / 256);
+		float angleRange = static_cast<float>(pInfo->aiTrans.arcLength);
+		float enemyFacingAngle = static_cast<float>(pInfo->aiTrans.enemyFacingAngle * 360 / 256);
+		float enemyFacingRange = static_cast<float>(pInfo->aiTrans.facingArcLength);
+		float minRange = static_cast<float>(pInfo->aiTrans.minRange);
+		if (!bIsAI)
+			minRange = static_cast<float>(pInfo->aiTrans.minPlayerRange);
+		if (overrideMinRange >= 0.0f)
+			minRange = overrideMinRange;
+		float maxRange = static_cast<float>(pInfo->aiTrans.maxRange) + boostRange;
+		float minVRange = static_cast<float>(pInfo->aiTrans.minVRange);
+		float maxVRange = static_cast<float>(pInfo->aiTrans.maxVRange);
+		if (minVRange == 0.0f && maxVRange == 0.0f)
+		{
+			minVRange = -32.0f;
+			maxVRange = 68.0f;
+		}
 
+		if (boostRange > 0.0f || !pTargetChar || pInfo->enemyCategories.IsZero() || pInfo->enemyCategories.IsSet(pTargetChar->pState->CurCategoryWithOverrides()))
+		{
+			if (!pTargetChar || pInfo->notEnemyCategories.IsZero() || !pInfo->notEnemyCategories.IsSet(pTargetChar->pState->CurCategoryWithOverrides()))
+			{
+				TVector targetFacing = pTarget->Mtx_GetWorld().rz;
 
+				bool bInAngle;
+				if (targetable & 4)
+				{
+					bInAngle = L_Target_IsInIntendedAngle(pChar, targetPos, angleCenter, angleRange);
+				}
+				else
+				{
+					const TVector& charPos = pChar->Mtx_GetPosition();
+					TVector toTarget(targetPos.x - charPos.x, targetPos.y - charPos.y, targetPos.z - charPos.z);
+					bInAngle = L_Target_IsInAngle(toTarget, angleCenter, angleRange) && L_Target_IsFacing(pChar, targetPos, targetFacing, enemyFacingAngle, enemyFacingRange);
+				}
 
+				if (pTargetChar && !pTargetChar->CanBeATarget())
+					bInAngle = false;
 
+				if (bInAngle)
+				{
+					bool bInBaseRange = L_Target_IsInRange(targetPos, minRange, static_cast<float>(pInfo->aiTrans.maxRange), minVRange, maxVRange, targetable);
+					const TVector& charPos = pChar->Mtx_GetPosition();
+					TVector toTarget(targetPos.x - charPos.x, targetPos.y - charPos.y, targetPos.z - charPos.z);
+					float distHorizSq = toTarget.LengthHorizSquared();
 
+					if (pTargetChar)
+					{
+						if (pTargetChar && pTargetChar->pState->NumHomingBones() != 0)
+						{
+							float closestDistHoriz;
+							float closestDeltaY;
+							short bone = L_GetClosestHomingBone(pChar, pTargetChar, closestDistHoriz, closestDeltaY);
+							if (bone != -1)
+							{
+								if (closestDeltaY < maxVRange && closestDeltaY > minVRange && closestDistHoriz > minRange && closestDistHoriz < maxRange)
+									trans.bValidRange = true;
+								else
+									trans.bValidRange = false;
 
+								distHorizSq = closestDistHoriz * closestDistHoriz;
+								bInBaseRange = (closestDistHoriz <= static_cast<float>(pInfo->aiTrans.maxRange));
+								boneIndex = bone;
+							}
+							else
+							{
 
 
 
@@ -397,222 +500,119 @@ int scripting::TScriptCharacter::GetNearestHomingBone(int target) // FUNCTION: S
 
 
 
+								ASSERTMSG(bone != -1, "WTF? This should never happen!");
+								trans.bValidRange = false;
+								bInBaseRange = false;
+							}
+						}
+						else
+						{
+							trans.bValidRange = L_Target_IsInRange(targetPos, minRange, maxRange, minVRange, maxVRange, targetable);
+						}
 
+						if (bInBaseRange && pTargetChar->pState->IsCurCategory(7) && pTargetChar->pState->m_pScriptData->m_pTargetHomer->IsHoming())
+							bInBaseRange = false;
+					}
+					else
+					{
+						trans.bValidRange = L_Target_IsInRange(targetPos, minRange, maxRange, minVRange, maxVRange, targetable);
+					}
 
+					trans.minRange = minRange;
+					trans.maxRange = maxRange;
+					trans.minVertRange = minVRange;
+					trans.maxVertRange = maxVRange;
 
+					if (trans.bValidRange)
+					{
+						L_SetupHomingFromAttack(trans.homing, pProspect->id, pInfo, boneIndex);
+					}
 
+					trans.homing.distance = -1;
+					bool bForceScoot = pInfo->enemyCategories.IsSet(17, 14);
+					if (pInfo->aiTrans.homing.scootDistance >= 0 && bInBaseRange)
+					{
+						float distHoriz = sqrtf(distHorizSq);
+						if (bIsAI || bForceScoot || (pInfo->flags & 0x80000) || distHoriz > static_cast<float>(pInfo->aiTrans.homing.scootDistance))
+						{
+							trans.homing.distance = pInfo->aiTrans.homing.scootDistance;
+							if (pInfo->aiTrans.homing.maxScootMove >= 0)
+							{
+								float delta = distHoriz - static_cast<float>(trans.homing.distance);
+								float excess = ((delta < 0.0f) ? -delta : delta) - static_cast<float>(pInfo->aiTrans.homing.maxScootMove);
+								if (delta > static_cast<float>(pInfo->aiTrans.homing.maxScootMove))
+								{
+									trans.homing.distance += static_cast<short>(excess);
+								}
+								else if (delta < static_cast<float>(-pInfo->aiTrans.homing.maxScootMove))
+								{
+									trans.homing.distance -= static_cast<short>(excess);
+								}
+							}
+						}
+					}
 
+					if (trans.bValidRange && bInAngle)
+					{
+						if (pTargetChar && !pInfo->enemyClasses.IsEmpty())
+						{
+							bool bClassMatch = false;
+							TArray<TString> dList;
+							pInfo->enemyClasses.GetDelimited(dList, ',', false);
+							for (int i = 0; i < dList.Length() && !bClassMatch; ++i)
+							{
+								for (int j = 0; j < pTargetChar->m_script->GetClassificationList().Length() && !bClassMatch; ++j)
+								{
+									if (StrICmp(*pTargetChar->m_script->GetClassificationList().At(j), *dList.At(i)) == 0)
+										bClassMatch = true;
+								}
+							}
+							if (!bClassMatch)
+							{
+								if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+									Log(TString("This move has the requirement that the enemy be of type: %s. However, the enemy is a %s.", *pInfo->enemyClasses, pTargetChar->GetScriptName()));
+								return false;
+							}
+						}
 
+						if (bInAngle)
+							return true;
+					}
+					else
+					{
+						if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+							Log("This is a player controlled character and the move is not in range.");
+						return false;
+					}
+				}
 
+				if (!bInAngle)
+				{
+					if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+						Log(TString("The target is not in the specified facing direction %.2f and fov %.2f.", angleCenter, angleRange));
+					return false;
+				}
+			}
+		}
+		else
+		{
+			if (!pInfo->enemyCategories.IsZero() && !pTargetChar->pState->IsCurCategory(pInfo->enemyCategories))
+			{
+				if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+					Log("The attack table has enemy category requirements which don't match the enemy's category, so we can't do this move.");
+				return false;
+			}
+			if (!pInfo->notEnemyCategories.IsZero() && pTargetChar->pState->IsCurCategory(pInfo->notEnemyCategories))
+			{
+				if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+					Log("The attack table has NOT enemy category requirements which match the enemy's category, so we can't do this move.");
+				return false;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
