@@ -511,18 +511,18 @@ void TAIAStarMapPlanner::InitAStarMapPlanner(TAI* pAI) // FUNCTION: SHH 0x105e01
 
 
 
-int CompareActions(const EAIActionType* arg1, const EAIActionType* arg2) // STUB: SHH 0x105e0200
+int CompareActions(const EAIActionType* arg1, const EAIActionType* arg2) // FUNCTION: SHH 0x105e0200
 {
 	if (!arg1 || !arg2)
 		return 0;
 
 
 
+	EAIActionType eAction1 = *arg1;
+	EAIActionType eAction2 = *arg2;
 
-
-
-	TAIActionBase* pAction1 = TAIMgr::GetActionMgr()->GetAIAction(*arg1);
-	TAIActionBase* pAction2 = TAIMgr::GetActionMgr()->GetAIAction(*arg2);
+	TAIActionBase* pAction1 = TAIMgr::GetActionMgr()->GetAIAction(eAction1);
+	TAIActionBase* pAction2 = TAIMgr::GetActionMgr()->GetAIAction(eAction2);
 	if (!pAction1 || !pAction2)
 		return 0;
 
@@ -532,7 +532,7 @@ int CompareActions(const EAIActionType* arg1, const EAIActionType* arg2) // STUB
 	{
 		return 1;
 	}
-	else if (pAction1->GetActionPrecedence() < pAction2->GetActionPrecedence())
+	if (pAction1->GetActionPrecedence() < pAction2->GetActionPrecedence())
 	{
 		return -1;
 	}
