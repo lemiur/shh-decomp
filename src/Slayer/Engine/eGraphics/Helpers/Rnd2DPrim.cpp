@@ -303,7 +303,7 @@ void TRnd2DPrim::LineList(TArray<TVector2>& dPoint, eHelperPrimType type, const 
 	}
 }
 
-void TRnd2DPrim::Ellipse(const TVector2& center, float width, float height, int lineSegsTimes4, const TRGBA& color, float depth, bool ignoreZBuffer, int renderList, eRndCoordSystem CoordSys) // STUB: SHH 0x10fd47b0 // Ellipse tessellation, color conversion, and the final line-list submission remain incomplete.
+void TRnd2DPrim::Ellipse(const TVector2& center, float width, float height, int lineSegsTimes4, const TRGBA& color, float depth, bool ignoreZBuffer, int renderList, eRndCoordSystem CoordSys) // FUNCTION: SHH 0x10fd47b0
 {
 	TArray<TVector2> points;
 	points.SetLength(lineSegsTimes4 * 4, TVector2());
@@ -312,7 +312,7 @@ void TRnd2DPrim::Ellipse(const TVector2& center, float width, float height, int 
 	{
 		float dSin, dCos;
 		MSinCos(float(float(count) / (float(lineSegsTimes4) * 4.0) * double(2.0f * 3.1415927f)), &dSin, &dCos);
-		points.At(count).Set(center.x + dCos * width, center.y + dSin * height);
+		points[count].Set(center.x + dCos * width, center.y + dSin * height);
 	}
 
 	LineList(points, CONTEXTPRIM_LINELOOP, TColor(color), depth, 1.0f, ignoreZBuffer, renderList, CoordSys);
