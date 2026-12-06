@@ -1036,13 +1036,48 @@ THeldItemIK::THeldItemIK(void* skelInst, ICharacterSilentHill* pCharacter) // FU
 
 
 
-// STUB: SHH 0x10cd4d50 // void THeldItemIK::Init() - pending reconstruction
+void THeldItemIK::Init() // FUNCTION: SHH 0x10cd4d50
+{
+	const TCharacterBoneInfoSilentHill* pBoneInfo = (const TCharacterBoneInfoSilentHill*)m_pCharacter->GetBoneInfo();
+	if (!pBoneInfo)
+		return;
 
+	m_TwoJointIKData.m_firstJointIdx = TAnimationAPI::Skel_GetBoneIndex(m_SkelInst, pBoneInfo->m_leftShoulderJoint);
+	m_TwoJointIKData.m_secondJointIdx = TAnimationAPI::Skel_GetBoneIndex(m_SkelInst, pBoneInfo->m_leftElbowJoint);
+	m_TwoJointIKData.m_endBoneIdx = TAnimationAPI::Skel_GetBoneIndex(m_SkelInst, pBoneInfo->m_leftHandBone);
+	m_idLeftArmIK = (short)TAnimationAPI::Skel_GetBoneIndex(m_SkelInst, pBoneInfo->m_leftArmIKBone);
 
+	m_TwoJointIKData.m_hingeAxisLS.Set(1.0f, 0.0f, 0.0f);
+	m_TwoJointIKData.m_cosineMinHingeAngle = 1.0f;
+	m_TwoJointIKData.m_cosineMaxHingeAngle = -1.0f;
+	m_TwoJointIKData.m_firstJointIkGain = 1.0f;
+	m_TwoJointIKData.m_secondJointIkGain = 1.0f;
 
+	m_LeftArmEnabled = true;
+	if (m_TwoJointIKData.m_firstJointIdx < 0 || m_TwoJointIKData.m_secondJointIdx < 0 || m_TwoJointIKData.m_endBoneIdx < 0 || m_idLeftArmIK < 0)
+	{
+		m_LeftArmEnabled = false;
+		Log("Unable to find Left-Arm IK bones.  Left-Arm IK will be disabled!");
+	}
 
+	m_RightArmTwoJointIKData.m_firstJointIdx = TAnimationAPI::Skel_GetBoneIndex(m_SkelInst, pBoneInfo->m_rightShoulderJoint);
+	m_RightArmTwoJointIKData.m_secondJointIdx = TAnimationAPI::Skel_GetBoneIndex(m_SkelInst, pBoneInfo->m_rightElbowJoint);
+	m_RightArmTwoJointIKData.m_endBoneIdx = TAnimationAPI::Skel_GetBoneIndex(m_SkelInst, pBoneInfo->m_rightHandBone);
+	m_idRightArmIK = (short)TAnimationAPI::Skel_GetBoneIndex(m_SkelInst, pBoneInfo->m_rightArmIKBone);
 
+	m_RightArmTwoJointIKData.m_hingeAxisLS.Set(-1.0f, 0.0f, 0.0f);
+	m_RightArmTwoJointIKData.m_cosineMinHingeAngle = 1.0f;
+	m_RightArmTwoJointIKData.m_cosineMaxHingeAngle = -1.0f;
+	m_RightArmTwoJointIKData.m_firstJointIkGain = 1.0f;
+	m_RightArmTwoJointIKData.m_secondJointIkGain = 1.0f;
 
+	m_RightArmEnabled = true;
+	if (m_RightArmTwoJointIKData.m_firstJointIdx < 0 || m_RightArmTwoJointIKData.m_secondJointIdx < 0 || m_RightArmTwoJointIKData.m_endBoneIdx < 0 || m_idRightArmIK < 0)
+	{
+		m_RightArmEnabled = false;
+		Log("Unable to find Right-Arm IK bones.  Right-Arm IK will be disabled!");
+	}
+}
 
 
 
@@ -1080,67 +1115,32 @@ THeldItemIK::THeldItemIK(void* skelInst, ICharacterSilentHill* pCharacter) // FU
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10cd5090 // void THeldItemIK::Update(float Elapsed) - pending reconstruction
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void THeldItemIK::Update(float Elapsed) // FUNCTION: SHH 0x10cd5090
+{
+	if (!m_LeftArmEnabled && !m_RightArmEnabled)
+		return;
+	if (m_pCharacter->m_bTwoHandWeaponIKEnabled)
+	{
+		if (m_pCharacter->Inventory()->HeldItem())
+		{
+			int hand = m_pCharacter->Inventory()->HeldHand();
+			if (m_LeftArmEnabled && hand == 1)
+			{
+				TMatrix4 m4AttachBone;
+				TAnimationAPI::Skel_GetBoneTransformInModelSpace(m_SkelInst, m_idLeftArmIK, m4AttachBone);
+				m_TwoJointIKData.m_endTargetMS = m4AttachBone.rl;
+				SolveTwoJointIK(m_TwoJointIKData);
+			}
+			if (m_RightArmEnabled && hand == 0)
+			{
+				TMatrix4 m4AttachBone;
+				TAnimationAPI::Skel_GetBoneTransformInModelSpace(m_SkelInst, m_idRightArmIK, m4AttachBone);
+				m_RightArmTwoJointIKData.m_endTargetMS = m4AttachBone.rl;
+				SolveTwoJointIK(m_RightArmTwoJointIKData);
+			}
+		}
+	}
+}
 
 
 
@@ -1189,57 +1189,56 @@ TFootIK::TFootIK(void* skelInst, ICharacterSilentHill* pCharacter) // FUNCTION: 
 
 
 
-// STUB: SHH 0x10cd52d0 // void TFootIK::Init() - pending reconstruction
+void TFootIK::Init() // FUNCTION: SHH 0x10cd52d0
+{
+	TIDString charname(m_pCharacter->pBaseInformation->m_ScriptName);
+	ICharacterVariationManager* pMgr = (ICharacterVariationManager*)ICharacterVariationManager::GetSingleton();
+	TIDString idsBoneName;
 
+	pMgr->GetMappedBoneName(idsBoneName, charname, TIDString("leftthigh"));
+	m_footIKData.m_leftHipBoneId = TAnimationAPI::Skel_GetBoneIndex(m_SkelInst, idsBoneName);
+	pMgr->GetMappedBoneName(idsBoneName, charname, TIDString("leftknee"));
+	m_footIKData.m_leftKneeBoneId = TAnimationAPI::Skel_GetBoneIndex(m_SkelInst, idsBoneName);
+	pMgr->GetMappedBoneName(idsBoneName, charname, TIDString("leftankle"));
+	m_footIKData.m_leftAnkleBoneId = TAnimationAPI::Skel_GetBoneIndex(m_SkelInst, idsBoneName);
+	pMgr->GetMappedBoneName(idsBoneName, charname, TIDString("leftball"));
+	m_footIKData.m_leftBallBoneId = TAnimationAPI::Skel_GetBoneIndex(m_SkelInst, idsBoneName);
+	pMgr->GetMappedBoneName(idsBoneName, charname, TIDString("rightthigh"));
+	m_footIKData.m_rightHipBoneId = TAnimationAPI::Skel_GetBoneIndex(m_SkelInst, idsBoneName);
+	pMgr->GetMappedBoneName(idsBoneName, charname, TIDString("rightknee"));
+	m_footIKData.m_rightKneeBoneId = TAnimationAPI::Skel_GetBoneIndex(m_SkelInst, idsBoneName);
+	pMgr->GetMappedBoneName(idsBoneName, charname, TIDString("rightankle"));
+	m_footIKData.m_rightAnkleBoneId = TAnimationAPI::Skel_GetBoneIndex(m_SkelInst, idsBoneName);
+	pMgr->GetMappedBoneName(idsBoneName, charname, TIDString("rightball"));
+	m_footIKData.m_rightBallBoneId = TAnimationAPI::Skel_GetBoneIndex(m_SkelInst, idsBoneName);
 
+	ICharacterVariationManager::TXML::TIKTuningParameters tuningParams;
+	pMgr->GetIKTuningParameters(tuningParams, charname);
 
+	m_footIKData.m_toeBoneScalar = tuningParams.m_toeBoneScalar;
+	m_footIKData.m_KneeTmInvertRtVec = tuningParams.m_KneeTmInvertRtVec;
+	m_footIKData.m_cosineMaxKneeAngle = cosf(tuningParams.m_MaxKneeAngle * 0.017453292f);
+	m_footIKData.m_cosineMinKneeAngle = cosf(tuningParams.m_MinKneeAngle * 0.017453292f);
+	m_footIKData.m_footPlacementOn = tuningParams.m_footPlacementOn;
+	m_footIKData.m_footPlantedAnkleHeightMS = tuningParams.m_footPlantedAnkleHeightMS;
+	m_footIKData.m_footRaisedAnkleHeightMS = tuningParams.m_footRaisedAnkleHeightMS;
+	m_footIKData.m_footPlantedGain = tuningParams.m_footPlantedGain;
+	m_footIKData.m_footRaisedGain = tuningParams.m_footRaisedGain;
+	m_footIKData.m_groundAscendingGain = tuningParams.m_groundAscendingGain;
+	m_footIKData.m_groundDescendingGain = tuningParams.m_groundDescendingGain;
+	m_footIKData.m_maxAnkleHeightMS = tuningParams.m_maxAnkleHeightMS;
+	m_footIKData.m_minAnkleHeightMS = tuningParams.m_minAnkleHeightMS;
+	m_footIKData.m_raycastDistanceDown = tuningParams.m_raycastDistanceDown;
+	m_footIKData.m_raycastDistanceUp = tuningParams.m_raycastDistanceUp;
+	m_footIKData.m_onOffGain = tuningParams.m_onOffGain;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_footIKData.m_leftHipBoneId < 0 || m_footIKData.m_leftKneeBoneId < 0 || m_footIKData.m_leftAnkleBoneId < 0 || m_footIKData.m_leftBallBoneId < 0 ||
+		m_footIKData.m_rightHipBoneId < 0 || m_footIKData.m_rightKneeBoneId < 0 || m_footIKData.m_rightAnkleBoneId < 0 || m_footIKData.m_rightBallBoneId < 0)
+	{
+		m_footIKData.m_footPlacementOn = false;
+		Log("Unable to find Foot IK bones.  Foot IK will be disabled!");
+	}
+}
 
 
 
