@@ -13,9 +13,9 @@
 struct TScrWatch;
 struct TRTTI;
 
-
-
-
+static TIDString Variable_elevatorBrokenL = TIDStringLiteral("ElevatorBrokenL");
+static TIDString Variable_elevatorBrokenR = TIDStringLiteral("ElevatorBrokenR");
+static TIDString Variable_elevatorBrokenF = TIDStringLiteral("ElevatorBrokenF");
 
 
 
@@ -119,154 +119,154 @@ void char_script_Alex::PreCacheLevelSpecific() // FUNCTION: SHH 0x108c3430
 
 
 
-void char_script_Alex::InitScript() // STUB: SHH 0x108c3470
+void char_script_Alex::InitScript() // FUNCTION: SHH 0x108c3470
 {
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
+	char_script_Human::InitScript();
+	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
+
+	c.sfxRadioSwitch = c.SoundCache("radio_switch", -1);
+	c.FV.SwitchSound = c.SoundCache("flashlight_click", -1);
+
+	c.ConsoleAddVariable("precisionmode", &PrecisionMode, 0);
+	c.ConsoleAddVariable("intendedfacing", &IntendedFacing, 0);
+	c.ConsoleAddVariable("targetdebug", &TargetDebug, 0);
+	c.ConsoleAddVariable("flashdebug", &FlashDebug, 0);
+	c.ConsoleAddVariable("wallhitdebug", &WallHitDebug, 0);
+	c.ConsoleAddVariable("bumpdebug", &BumpDebug, 0);
+	c.ConsoleAddVariable("bumppollrate", &BumpPollRate, 0);
+	c.ConsoleAddVariable("tutorial", &TutorialActive, 0);
+	c.ConsoleAddVariable("controlscheme", &ControlScheme, 0);
+
+	c.ConsoleAddVariable("knife_heavy", &Knife_Heavy, 0);
+	c.ConsoleAddVariable("knife_combo", &Knife_Combo, 0);
+	c.ConsoleAddVariable("knife_stun", &Knife_Stun, 0);
+	c.ConsoleAddVariable("knife_finisher", &Knife_Finisher, 0);
+	c.ConsoleAddVariable("knife_defense", &Knife_Defense, 0);
+	c.ConsoleAddVariable("knife_perfectdefense", &Knife_PerfectDefense, 0);
+	c.ConsoleAddVariable("knife_counterattack", &Knife_CounterAttack, 0);
+	c.ConsoleAddVariable("knife_counterstun", &Knife_CounterStun, 0);
+	c.ConsoleAddVariable("knife_instantfinisher", &Knife_InstantFinisher, 0);
+
+	c.ConsoleAddVariable("pipe_heavy", &Pipe_Heavy, 0);
+	c.ConsoleAddVariable("pipe_combo", &Pipe_Combo, 0);
+	c.ConsoleAddVariable("pipe_stun", &Pipe_Stun, 0);
+	c.ConsoleAddVariable("pipe_finisher", &Pipe_Finisher, 0);
+	c.ConsoleAddVariable("pipe_defense", &Pipe_Defense, 0);
+	c.ConsoleAddVariable("pipe_perfectdefense", &Pipe_PerfectDefense, 0);
+	c.ConsoleAddVariable("pipe_counterattack", &Pipe_CounterAttack, 0);
+	c.ConsoleAddVariable("pipe_counterstun", &Pipe_CounterStun, 0);
+	c.ConsoleAddVariable("pipe_instantfinisher", &Pipe_InstantFinisher, 0);
+
+	c.ConsoleAddVariable("axe_heavy", &Axe_Heavy, 0);
+	c.ConsoleAddVariable("axe_combo", &Axe_Combo, 0);
+	c.ConsoleAddVariable("axe_stun", &Axe_Stun, 0);
+	c.ConsoleAddVariable("axe_finisher", &Axe_Finisher, 0);
+	c.ConsoleAddVariable("axe_defense", &Axe_Defense, 0);
+	c.ConsoleAddVariable("axe_perfectdefense", &Axe_PerfectDefense, 0);
+	c.ConsoleAddVariable("axe_counterattack", &Axe_CounterAttack, 0);
+	c.ConsoleAddVariable("axe_counterstun", &Axe_CounterStun, 0);
+	c.ConsoleAddVariable("axe_instantfinisher", &Axe_InstantFinisher, 0);
+
+	c.ConsoleAddVariable("saw_heavy", &Saw_Heavy, 0);
+	c.ConsoleAddVariable("saw_combo", &Saw_Combo, 0);
+	c.ConsoleAddVariable("saw_stun", &Saw_Stun, 0);
+	c.ConsoleAddVariable("saw_finisher", &Saw_Finisher, 0);
+	c.ConsoleAddVariable("saw_defense", &Saw_Defense, 0);
+	c.ConsoleAddVariable("saw_perfectdefense", &Saw_PerfectDefense, 0);
+	c.ConsoleAddVariable("saw_counterattack", &Saw_CounterAttack, 0);
+	c.ConsoleAddVariable("saw_counterstun", &Saw_CounterStun, 0);
+	c.ConsoleAddVariable("saw_instantfinisher", &Saw_InstantFinisher, 0);
+
+	c.VariableListen(Variable_elevatorBrokenL, TIDStringLiteral("ElevatorBroken_Changed"));
+	c.VariableListen(Variable_elevatorBrokenR, TIDStringLiteral("ElevatorBroken_Changed"));
+	c.VariableListen(Variable_elevatorBrokenF, TIDStringLiteral("ElevatorBroken_Changed"));
+	c.VariableListen(TIDStringLiteral("UseSepulCam"), TIDStringLiteral("SepulcherCameraTrigger"));
+	c.VariableListen(TIDStringLiteral("EquipKnifeNow"), TIDStringLiteral("EquipKnifeNow"));
+
+	c.vPrevCFacing = TVector4(0.0f, -1.0f, 0.0f, 0.0f);
+	SetupHealth();
+
+	c.iCurrentWatch = 5;
+	if (c.iCurrentWatch == c.iWatchSeparator && !c.bLastWatchWasSeparator) { TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, _________________________, "_________________________", m_watchList); c.bLastWatchWasSeparator = true; }
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rHumanGrapplePowerPool, "rHumanGrapplePowerPool", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rEnemyGrapplePower, "rEnemyGrapplePower", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, tTicksUntilSmogPwrCountsDown, "tTicksUntilSmogPwrCountsDown", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, tImmuneToSmogProj, "tImmuneToSmogProj", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+
+	InitCharacterSpecific();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void char_script_Alex::InitLevelSpecific() // FUNCTION: SHH 0x108c4070
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -1597,168 +1597,169 @@ void char_script_Alex::Camera_UpdateRotationLock() // FUNCTION: SHH 0x108c8ce0
 
 
 
-void char_script_Alex::Item_UpdateTarget() // STUB: SHH 0x108c8d50
+void char_script_Alex::Item_UpdateTarget() // FUNCTION: SHH 0x108c8d50
 {
-
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
+
+	int iMode = 0;
+
+	bool bInKnockDown = c.CurSequence_IsCategories(TBitField<96>(_sqcat_knockdown, _sqcat_knockedfacedown), -1);
+
+	if (!c.IsInGrapple() && !c.FV.bInGrappleKeepOnTargBone)
+	{
+		c.FV.bInGrappleKeepOnTargBone = true;
+	}
+
+	if (c.IsInGrapple() && c.stalkTarget)
+	{
+		if (c.FV.bInGrappleKeepOnTargBone)
+			iMode = 3;
+		else
+			iMode = 4;
+	}
+	else if (c.IsLDCamera() || c.IMS_IsUsingIMS(0) || (c.IsSqCat(TBitField<96>(_sqcat_reaction, _sqcat_grabreact), 0) && (!c.GetCurrentState() || c.GetCurrentState()->GetScore() != 8)) || bInKnockDown)
+	{
+		iMode = 4;
+	}
+	else if (c.stalkTarget && c.bCombatCameraOn)
+	{
+		iMode = 3;
+	}
+	else if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6)
+	{
+		iMode = 2;
+		TVector vTargetLoc(0.0f, 0.0f, 0.0f);
+		if (!c.Player_Controlled() || c.GetID() != c.GetPlayerID())
+		{
+			c.AI_GetPositionOfTarget(vTargetLoc);
+		}
+		else
+		{
+			vTargetLoc = c.Camera_Position() + c.Camera_LookDirection() * 500.0f;
+		}
+		c.SetWeaponTarget(vTargetLoc);
+	}
+	else
+	{
+		iMode = 1;
+	}
+
+	if (iMode != c.FV.TargetState || iMode == 3)
+	{
+		switch (iMode)
+		{
+		case 1:
+			c.Flashlight_SetSourceAndTargetToDefault();
+			break;
+		case 2:
+			c.Flashlight_SetTargetPrecision();
+			break;
+		case 3:
+			if (c.stalkTarget)
+			{
+				int iBoneID = c.GetTargetingBoneIndex(c.stalkTarget);
+				if (c.GetCharacterClass(c.stalkTarget) == 23)
+				{
+					if (c.iNearBoneNum == c.BossTargetBoneOne)
+					{
+						iBoneID = c.GetBoneIndex("bind_leftLeg", c.stalkTarget);
+					}
+					else if (c.iNearBoneNum == c.BossTargetBoneFour)
+					{
+						iBoneID = c.GetBoneIndex("bind_rightLeg", c.stalkTarget);
+					}
+				}
+				if (c.stalkTarget != c.FV.iCurStalkTargID || iBoneID != c.FV.iCurFLTargBoneID)
+				{
+					c.FV.iCurStalkTargID = c.stalkTarget;
+					c.FV.iCurFLTargBoneID = iBoneID;
+					c.Flashlight_TargetLockRelativeToEnemyJoint_Interp(c.stalkTarget, c.FV.iCurFLTargBoneID);
+				}
+			}
+			break;
+		case 4:
+			c.Flashlight_SetTargetBoneFacing();
+			break;
+		default:
+			c.Flashlight_SetSourceAndTargetToDefault();
+			break;
+		}
+
+		if (iMode != 3 && c.FV.TargetState == 3)
+		{
+			c.FV.iCurFLTargBoneID = 0;
+			c.FV.iCurStalkTargID = 0;
+		}
+
+		c.FV.TargetState = iMode;
+	}
+
+	TVector4 vCFacing;
+	vCFacing.SetZeroed(c.Camera_LookDirection());
+	vCFacing.Normalize();
+	float ang = MACos(vPrevCFacing ^ vCFacing) * 57.295780181884766;
+	bCamHasSnapped = false;
+	if (ang > 15.0)
+		bCamHasSnapped = true;
+	vPrevCFacing = vCFacing;
+	if (bCamHasSnapped)
+		c.Flashlight_Snap();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

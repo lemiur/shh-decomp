@@ -276,7 +276,7 @@ __declspec(align(16)) struct TVector4
 	bool Compare(const TVector4& v, float fEpsilon) const;
 	TVector4& operator*=(float pMul);
 	TVector4 operator*(float pMul) const;
-	TVector4 operator+(const TVector4& pSrc) const;
+	TVector4 operator+(const TVector4& pSrc) const; void SetZeroed(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = 0.0f; } float operator^(const TVector4& pSrc) const;
 };
 
 inline TVector4& TVector4::operator*=(float pMul) // FUNCTION: SHH 0x1007b700
