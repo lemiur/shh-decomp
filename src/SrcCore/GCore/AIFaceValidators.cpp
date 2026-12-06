@@ -5,11 +5,11 @@
 #include "GObjects/TNavMeshOccupier.h"
 #include "AIAttributes.h"
 #include "../../Slayer/Tools/HavokTools/GNavMesh/nm_area.h"
-
-
-
-
-
+#undef GetObject
+#include "GObjects/GO.h"
+#include "StdMathLineSeg.h"
+#include "GObjects/ICharacterCapsules.h"
+#include "GObjects/ICharacter.h"
 
 
 
@@ -126,62 +126,61 @@ bool TAIFaceValidator_NotBlocked::ValidateSimple(TAI* pAI, const TNMFaceLocater&
 
 
 
-bool TAIFaceValidator_NotBlocked::ValidateWithCollision(TAI* pAI, const TVector& vFrom, const TVector& vTo, const TNMFaceLocater& sharedFace, float fRadius, float fMinMass, bool bAllowIfCurrentFace) // STUB: SHH 0x105e3cb0
+bool TAIFaceValidator_NotBlocked::ValidateWithCollision(TAI* pAI, const TVector& vFrom, const TVector& vTo, const TNMFaceLocater& sharedFace, float fRadius, float fMinMass, bool bAllowIfCurrentFace) // FUNCTION: SHH 0x105e3cb0
 {
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	if (bAllowIfCurrentFace && pAI->GetBrain()->Get_NavMeshFace() == sharedFace)
+	{
+		return true;
+	}
 
+	if (!TAIFaceValidator_NotDisabled::Validate(pAI, sharedFace, false))
+	{
+		return false;
+	}
 
+	if (TAIFaceValidator_NotBlocked::ValidateSimple(pAI, sharedFace, fMinMass, false))
+	{
+		return true;
+	}
 
+	float fHeight = pAI->m_pCharacter->GetPrimaryBoundHeight();
+	TVector vTestFrom = vFrom;
+	vTestFrom += TVector(pAI->GetOrientationPlane().n * (fHeight * 0.2f));
+	TVector vTestTo = vTo;
+	vTestTo += TVector(pAI->GetOrientationPlane().n * (fHeight * 0.2f));
 
-	// Requires the collision sweep and nav-mesh blocker checks.
-	return false;
+	TCollision coll;
+	IObject* pHitObject = NULL;
+	TArray<IObject*> dIgnoreList;
+	dIgnoreList.Reserve(8);
 
+	TNMFace* pFace = pNavMesh->GetFace(sharedFace);
+	enum { FACE_BLOCKER_MASK = 3, INTERACTIVE_MESH_FLAG = 0x4000 };
+	if (pFace && ((pFace->GetFaceFlags() & FACE_BLOCKER_MASK) > 0))
+	{
+		unsigned char iBlocker = 0;
+		TNMFaceLocater face = sharedFace;
+		while (IObject* pBlocker = pNavMesh->GetBlocker(face, iBlocker++))
+		{
+			if (pBlocker->managerFlags & INTERACTIVE_MESH_FLAG)
+			{
+				IInteractiveMesh* pMesh = rtti_cast<IInteractiveMesh>(pBlocker);
+				if (pMesh && pMesh->CanNPCCurrentlyUseIMS(pAI))
+				{
+					dIgnoreList.Add(pBlocker);
+				}
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (TGO::TestCollision_LineTrace(coll, vTestFrom, vTestTo, fRadius, 0x18, &pHitObject, &dIgnoreList))
+	{
+		if (pHitObject != pAI->m_pCharacter && pHitObject != pAI->m_pCharacter->pCapsules)
+			return false;
+	}
+	return true;
 }
-
-
-
-
-
-
-
 
 
 bool TAIFaceValidator_NotDisabled::Validate(TAI* pAI, const TNMFaceLocater& face, bool bAllowIfCurrentFace) // FUNCTION: SHH 0x105e4360
@@ -219,14 +218,16 @@ bool TAIFaceValidator_NotDisabled::Validate(TAI* pAI, const TNMFaceLocater& face
 
 
 
-bool TAIFaceValidator_Safe::Validate(TAI* pAI, const TVector& vFrom, const TVector& vTo, float& fPenaltyCostMultiplier) // STUB: SHH 0x105e43e0
+bool TAIFaceValidator_Safe::Validate(TAI* pAI, const TVector& vFrom, const TVector& vTo, float& fPenaltyCostMultiplier) // FUNCTION: SHH 0x105e43e0
 {
 
 
 
 
-	// Requires the path danger and penalty calculations.
-	return false;
+	if (pAI->GetBrain()->Get_DistanceToEnemy() * pAI->GetBrain()->Get_DistanceToEnemy() < 14400.0)
+	{
+		return true;
+	}
 
 
 
@@ -234,39 +235,41 @@ bool TAIFaceValidator_Safe::Validate(TAI* pAI, const TVector& vFrom, const TVect
 
 
 
+	unsigned int hTarget = pAI->GetBrain()->Get_TargetObject();
+
+	if (pAI->GetBrain()->Get_TargetType() == 1 && hTarget)
+	{
+		IObject* pTarget = TGO::GetObject(hTarget, false);
+		if (pTarget)
+		{
+
+
+
+			const TVector& vTargetPos = pTarget->Mtx_GetPosition();
+			TLineSegment lineSeg(vFrom, vTo);
+			float fRatio;
+			if (lineSeg.DistanceSquared(vTargetPos, fRatio) < 14400.0)
+			{
+				fPenaltyCostMultiplier = 100.0f;
+				return false;
+			}
 
 
 
 
 
+			TVector vTravel = (vTo - vFrom).Normal();
+			TVector vToTarget = (vTargetPos - pAI->GetPosition()).Normal();
+			if ((vTravel ^ vToTarget) < 0.0f)
+			{
+				fPenaltyCostMultiplier = 2.0f;
+				return true;
+			}
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 

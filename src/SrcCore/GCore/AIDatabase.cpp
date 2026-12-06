@@ -19,9 +19,9 @@ TAIDatabaseMgr* TAIDatabaseMgr::s_pDBMGR = 0;
 
 // GLOBAL: SHH 0x11a9d678
 TArray<TAIObjectBase*> TAIDatabaseMgr::s_dNotifyOnRefresh;
-
-
-
+#include "AIMgr.h"
+#include "GObjects/AI.h"
+#include "AIAttributes.h"
 
 
 
@@ -773,10 +773,42 @@ bool TAIDatabaseMgr::LoadActionData(const char* filename) // FUNCTION: SHH 0x106
 
 }
 
-bool TAIDatabaseMgr::LoadAttributeSetData(const char* filename) // STUB: SHH 0x1062d390 // Needs the complete attribute-set record and core list declaration.
+bool TAIDatabaseMgr::LoadAttributeSetData(const char* filename) // FUNCTION: SHH 0x1062d390
 {
-	// Requires the original XML loading and resource callbacks.
-	return false;
+
+
+	TAIXMLAttributeSetList* pAttribSetList = TGCoreInterface::GetGCoreInterface()->AI_AllocateAttributeXmlTemplate();
+	if (!pAttribSetList)
+	{
+		ASSERTMSG(0, "TAIDatabaseMgr::LoadAttributeSetData(): Failed to allocate AttributeSet XML .");
+		return false;
+	}
+
+
+
+
+
+	TAIXMLActionList actionList; // R36: unused local retained in retail frame
+	bool bSuccess = DeserializeRecords(filename, "ai\\attributes", "AttributeSetList", *pAttribSetList);
+
+	Mem_PushCategory("AI_AI_MEMCAT_DATABASE", MEMORYGROUP_PROGRAMMING);
+
+	if (bSuccess)
+	{
+
+
+		for (int iAttribSet = 0; iAttribSet < pAttribSetList->GetNumAttribSets(); iAttribSet++)
+		{
+			TAIDB_AttributeSetRecord* pNewRec = TGCoreInterface::GetGCoreInterface()->AI_AllocateAttributeDBRecord();
+			TAIDB_AttributeSetRecord* pRec = pAttribSetList->GetRecordByIndex(iAttribSet);
+			if (pRec)
+			{
+				pNewRec->CopyFrom(*pRec);
+			}
+
+
+			pNewRec->attribSetID = TAITools::GetStringHash(pNewRec->attribSetName.GetBufPtr());
+			ASSERTMSG(pNewRec, "AI: The attribute set record could not be allocated.");
 
 
 
@@ -784,53 +816,21 @@ bool TAIDatabaseMgr::LoadAttributeSetData(const char* filename) // STUB: SHH 0x1
 
 
 
+			TAIDB_AttributeSetRecord* pTmp;
+			if (!m_dAttributeSetRecords.Find(pTmp, pNewRec->attribSetID))
+			{
+				m_dAttributeSetRecords.Insert(pNewRec->attribSetID, pNewRec);
+			}
+			else
+			{
+				delete pNewRec;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PopCategory("AI_AI_MEMCAT_DATABASE");
+	delete pAttribSetList;
+	return bSuccess;
 }
 
 bool TAIDatabaseMgr::LoadStimulusData(const char* filename) // FUNCTION: SHH 0x1062d6a0
@@ -1198,39 +1198,39 @@ void TAIDatabaseMgr::UnRegisterNotifyOnRefresh(TAIObjectBase* pObjectBase) // FU
 	}
 }
 
-void TAIDatabaseMgr::SendRefreshNotifications() // STUB: SHH 0x1062e8a0 // Needs the AI registry and refresh diagnostics.
+void TAIDatabaseMgr::SendRefreshNotifications() // FUNCTION: SHH 0x1062e8a0
 {
-	// Requires the AI registry and refresh diagnostics.
+
+
+
+	TArray<TAI*>* pdList = TAIMgr::GetRegisteredAIList();
+	if (pdList)
+	{
+		for (unsigned int iAI = 0; iAI < (unsigned int)pdList->Length(); ++iAI)
+		{
+			TAI* pAI = pdList->At(iAI);
+
+
+			TAIDB_AttributeSetRecord* pAttribsDB = TAIDatabaseMgr::GetInstance()->GetAttributeSetRecord(pAI->GetAttributes()->Get_AttributeSetID());
+
+			if (pAttribsDB)
+			{
+				pAI->GetAttributes()->SynchToAttribRecord(pAttribsDB);
+			}
+		}
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int iNotify = 0; iNotify < (unsigned int)s_dNotifyOnRefresh.Length(); ++iNotify)
+	{
+		TAIObjectBase* pObject = s_dNotifyOnRefresh.At(iNotify);
+		if (pObject)
+		{
+			pObject->NotifyDatabaseRefreshed();
+		}
+	}
 
 }
 

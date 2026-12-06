@@ -1611,16 +1611,16 @@ bool TAIAttackMgr::IsBlocking() // FUNCTION: SHH 0x105ea7b0
 	return m_bPlanningBlock || m_pAI->GetBrain()->Get_IsBlocking();
 }
 
-void TAIAttackMgr::SelectAttack() // STUB: SHH 0x105ea800
+void TAIAttackMgr::SelectAttack() // FUNCTION: SHH 0x105ea800
 {
 	ICharacter* pEnemy = GetCurrentEnemy();
-	float fInnerRadius = m_pAI->GetAttributes()->Get_InnerAttackZoneRadius();
-	pEnemy && pEnemy->pState->IsCurCategory(_sqcat_knockdown, _sqcat_knockedfacedown);
+	float fMinRange = m_pAI->GetAttributes()->Get_InnerAttackZoneRadius();
+	pEnemy && pEnemy->pState->CurCategoryWithOverrides().IsSet(_sqcat_knockdown, _sqcat_knockedfacedown);
 
 	m_fPendingAttackRangeMin = 0.0f;
 	m_fPendingAttackRangeMax = 0.0f;
 
-	bool bHasCounter = false;
+	bool bHasCounterTransition = false;
 	const TArray<TAITrans>& dTransList = GetTransList();
 	TDecisionGroup dAttacks;
 
@@ -1640,7 +1640,7 @@ void TAIAttackMgr::SelectAttack() // STUB: SHH 0x105ea800
 		GetInfo(trans.pSequence, attackInfo);
 
 		if (m_pCharacter->m_script->m_scriptData->pState->IsCategory(trans.pSequence, _sqcat_counter))
-			bHasCounter = true;
+			bHasCounterTransition = true;
 
 		float fBias = attackInfo.bias;
 		fBias *= GetBiasAdjustments(trans.pSequence);
@@ -1685,7 +1685,7 @@ void TAIAttackMgr::SelectAttack() // STUB: SHH 0x105ea800
 			Log(TString("AI did not select any attacks."));
 	}
 
-	if (m_bPlanningCounter && dAttacks.m_dpTrans.Length() > 0 && !bHasCounter)
+	if (m_bPlanningCounter && dAttacks.m_dpTrans.Length() > 0 && !bHasCounterTransition)
 		m_pAI->ClearCounterStatus();
 }
 

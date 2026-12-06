@@ -10,10 +10,9 @@
 #include "AIPathFinder.h"
 #include "AITriggers.h"
 #include "AIEvents.h"
-
-
-
-
+#include "GObjects/ICharacter.h"
+#include "GObjects/GO.h"
+#include <math.h>
 
 
 
@@ -283,31 +282,32 @@ void TAIActionStalkEnemy::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10680640
 	pAI->ClearState(STATE_Stalk);
 }
 
-void TAIActionStalkEnemy::DebugText(TArray<TString>& debugText, TAI* pAI) const // STUB: SHH 0x10680680
+void TAIActionStalkEnemy::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10680680
 {
-	// Recover the debug formatting and output calls.
+	Parent::DebugText(debugText, pAI);
 
+	ICharacter* pEnemy = (ICharacter*)TAITools::GetObject(pAI->GetBrain()->Get_TargetObject());
 
+	TVector vMyPos(pAI->m_pCharacter->Mtx_GetWorld().rl);
+	TVector vDest(pAI->GetBrain()->Get_TargetPosition());
 
+	if (pEnemy)
+	{
+		vDest = pEnemy->Mtx_GetWorld().rl;
 
+		TVector vTargetLook = TGO::GetEyeDirection(pEnemy);
+		TVector vTargetToUs = TVector(vMyPos.x - vDest.x, vMyPos.y - vDest.y, vMyPos.z - vDest.z).Normal();
+		float fCosA = vTargetLook ^ vTargetToUs;
+		float fAngle = (float)(acos(MathMin(MathMax(fCosA, -1.0), 1.0)) * 57.29578f);
 
+		float sign = vTargetLook.x * vTargetToUs.z - vTargetLook.z * vTargetToUs.x;
+		if (fAngle != 0.0 && sign < 0.0)
+			fAngle = -fAngle;
 
+		debugText.Add(TString("Angle= %.2f", fAngle));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		debugText.Add(TString("Quadrant= %s", TAITools::QuadrantTypeFromEnum(TAITools::GetOccupiedQuadrant(TAITools::GetAIObjectID(pAI), pAI->GetBrain()->Get_TargetObject()))));
+	}
 }
 
 bool TAIActionStalkEnemy::TargetInMeleeRange(TAI* pAI) // FUNCTION: SHH 0x10680ab0

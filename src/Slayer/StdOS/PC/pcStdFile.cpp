@@ -256,20 +256,16 @@ bool Dir_Find(TArray<TRefFile *>& dDstList, const TFileName& filespec, bool getF
 
 }
 
-bool Dir_FindSorted(TArray<TRefFile *>& dDstList, const TString& filespec, bool getFiles, bool getDirs, bool getHidden) // STUB: SHH 0x10c15e40 // Open. The sort loop and temporary TFileName still differ in stack layout and branching.
+bool Dir_FindSorted(TArray<TRefFile *>& dDstList, const TString& filespec, bool getFiles, bool getDirs, bool getHidden) // FUNCTION: SHH 0x10c15e40
 {
-	bool found;
-	{
-		TFileName spec(filespec, LOWERCASE);
-		found = Dir_Find(dDstList, spec, getFiles, getDirs, getHidden);
-	}
+	bool found = Dir_Find(dDstList, filespec, getFiles, getDirs, getHidden);
 	if (found)
 	{
 		bool swapped = true;
 		while (swapped)
 		{
 			swapped = false;
-			for (unsigned int i = 0, n = dDstList.Length() - 1; i < n; i++)
+			for (unsigned int i = 0, len = dDstList.Length() - 1; i < len; i++)
 			{
 				int order = StrICmp(*dDstList[i]->name, *dDstList[i + 1]->name);
 				if (order > 0)
