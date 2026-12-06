@@ -612,11 +612,11 @@ void TGSilentHillInterface::ScriptAllocatorDeinit(TIF_Standard* pStandard) // FU
 	StdInterfaceAssign(pStandard->base);
 }
 
-
-
-
-
-
+#include "SHV_TFlashlight.h"
+#include "SHV_CamComInvestigation.h"
+#include "TGameFacialAnimation.h"
+#include "SHV_IInvestigation.h"
+#include "SHV_IInvestigationPuzzleController.h"
 
 
 bool TConsoleCommandTest::Execute(const TArray<TString>&) // FUNCTION: SHH 0x10de7920
@@ -633,112 +633,112 @@ void TGSilentHillInterface::GetScriptBindTypeNames(const char**& ppszTypeNames, 
 }
 
 
-void TGSilentHillInterface::LevelInitScriptBind(TScriptBind& rBind) // STUB: SHH 0x10de7950 // Verify the PC exclusion and wildcard locals.
+void TGSilentHillInterface::LevelInitScriptBind(TScriptBind& rBind) // FUNCTION: SHH 0x10de7950
 {
-	bool bExclude = false;
-	int nPrefixLength = 0;
+	bool bStringsMatch = false;
+	unsigned int __ulTestLength = 0;
 	bool bNegate = false;
 	TString bindString(rBind.m_strBindString);
-	// The PC build retains the wildcard length and negation calculations.
 	if (bindString.Length() && (*bindString)[0] == '!')
 	{
 		bNegate = true;
 		bindString = rBind.m_strBindString.Mid(1, rBind.m_strBindString.Length() - 1);
 	}
-	char lastChar = bindString.GetLastChar();
-	if (lastChar == '*')
-		nPrefixLength = bindString.Length() - 1;
-	const char* pBindString = *bindString;
-	rBind.m_bLoadSequence = bExclude ^ rBind.m_bExclude;
+	if (bindString.GetLastChar() == '*')
+		__ulTestLength = bindString.Length() - 1;
+	const char* __pszBindString = *bindString;
+	rBind.m_bLoadSequence = bStringsMatch ^ rBind.m_bExclude;
 }
 
 
-void TGSilentHillInterface::InitConsole() // STUB: SHH 0x10de7a60 // Needs the remaining console variable registrations.
+
+
+void TGSilentHillInterface::InitConsole() // FUNCTION: SHH 0x10de7a60
 {
 	m_pSilentHillOptions = new TSilentHillOptions;
 
-	TConsoleCommandSpawnNew* pCmd = new TConsoleCommandSpawnNew;
-	pCmd->m_pOldCmd = static_cast<TConsoleCommandSpawn*>(IStandard->base.pIF->lpConsole->Commands().Get("s"));
-	IStandard->base.pIF->lpConsole->Commands().AddCommand("s", pCmd, true, false);
+	TConsoleCommandSpawnNew* pCommand = new TConsoleCommandSpawnNew;
+	pCommand->m_pOldCmd = static_cast<TConsoleCommandSpawn*>(IStandard->base.pIF->lpConsole->Commands().Get("s"));
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("s", pCommand, true, false);
 
-	pCmd = new TConsoleCommandSpawnNew;
-	pCmd->m_pOldCmd = static_cast<TConsoleCommandSpawn*>(IStandard->base.pIF->lpConsole->Commands().Get("spawn"));
-	IStandard->base.pIF->lpConsole->Commands().AddCommand("spawn", pCmd, true, false);
+	pCommand = new TConsoleCommandSpawnNew;
+	pCommand->m_pOldCmd = static_cast<TConsoleCommandSpawn*>(IStandard->base.pIF->lpConsole->Commands().Get("spawn"));
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("spawn", pCommand, true, false);
 
-	IStandard->base.pIF->lpConsole->Commands().AddCommand("Havok_Snapshot", new TConsoleCommandPhysicsSnapshot);
-	IStandard->base.pIF->lpConsole->Commands().AddCommand("CreateMapScreenshots", new TConsoleCommandCreateMapScreenshots);
-	IStandard->base.pIF->lpConsole->Commands().AddCommand("emo", new TConsoleCommandEmo);
-	IStandard->base.pIF->lpConsole->Commands().AddCommand("resetdialoguetrees", new TConsoleCommandResetDialogueTrees);
-	IStandard->base.pIF->lpConsole->Commands().AddCommand("setMomKilled", new TConsoleCommandSetMomKilled);
-	IStandard->base.pIF->lpConsole->Commands().AddCommand("setDadForgiven", new TConsoleCommandSetDadForgiven);
-	IStandard->base.pIF->lpConsole->Commands().AddCommand("setWheelerSaved", new TConsoleCommandSetWheelerSaved);
-	IStandard->base.pIF->lpConsole->Commands().AddCommand("showEndingVars", new TConsoleCommandShowEndingVars);
-	IStandard->base.pIF->lpConsole->Commands().AddCommand("loadCinIndex", new TConsoleCommandLoadCinematic);
-
-
-
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("Havok_Snapshot", new TConsoleCommandPhysicsSnapshot, true, true);
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("CreateMapScreenshots", new TConsoleCommandCreateMapScreenshots, true, true);
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("emo", new TConsoleCommandEmo, true, true);
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("resetdialoguetrees", new TConsoleCommandResetDialogueTrees, true, true);
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("setMomKilled", new TConsoleCommandSetMomKilled, true, true);
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("setDadForgiven", new TConsoleCommandSetDadForgiven, true, true);
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("setWheelerSaved", new TConsoleCommandSetWheelerSaved, true, true);
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("showEndingVars", new TConsoleCommandShowEndingVars, true, true);
+	IStandard->base.pIF->lpConsole->Commands().AddCommand("loadCinIndex", new TConsoleCommandLoadCinematic, true, true);
 	IStandard->base.pIF->lpConsole->Commands().AddCommand("test", new TConsoleCommandTest);
-	// The remaining gameplay and renderer console registrations are open.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("DrawSpline", &m_pSilentHillOptions->m_DrawSpline, "Draw Splines or not", 0, true);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("SplineIncrement", &m_pSilentHillOptions->m_SplineIncrement, "Spline increment", 0, true, -1e38f, 1e38f);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("SplineAccuracy", &m_pSilentHillOptions->m_SplineAccuracy, "Spline Accuracy", 0, true, -1e38f, 1e38f);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("VerminSystemDebug", &m_pSilentHillOptions->m_bVerminSystemDebug, "Debug Vermin System", 0, true);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("VerminDebug", &m_pSilentHillOptions->m_bVerminDebug, "Debug Vermin", 0, true);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("TipsActive", &m_pSilentHillOptions->m_bTipsActive, "Tips Active", 0, true);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("headMinSpeed", &m_pSilentHillOptions->m_headMinSpeed, "precision mode: minHeadSpeed", 0, true, -1e38f, 1e38f);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("headMaxSpeed", &m_pSilentHillOptions->m_headMaxSpeed, "precision mode: maxHeadSpeed", 0, true, -1e38f, 1e38f);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("headMaxSpeedAtDist", &m_pSilentHillOptions->m_headMaxSpeedAtDist, "precision mode: maxHeadSpeedAtDist", 0, true, -1e38f, 1e38f);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("bodyMinSpeed", &m_pSilentHillOptions->m_bodyMinSpeed, "precision mode: minbodySpeed", 0, true, -1e38f, 1e38f);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("bodyMaxSpeed", &m_pSilentHillOptions->m_bodyMaxSpeed, "precision mode: maxbodySpeed", 0, true, -1e38f, 1e38f);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("bodyMaxSpeedAtDist", &m_pSilentHillOptions->m_bodyMaxSpeedAtDist, "precision mode: maxbodySpeedAtDist", 0, true, -1e38f, 1e38f);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("maxLagDist", &m_pSilentHillOptions->m_maxLagDist, "precision mode: max lag distance", 0, true, -1e38f, 1e38f);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("drawAimingSpheres", &m_pSilentHillOptions->m_bDrawAimingSpheres, "set to true to render head follow (red) and body follow (blue) spheres.", 0, true);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("stun", &IStandard->base.pIF->pDynamicParams->dummy, "Player stun", ICharacter::SetPlayerStun, false, -2147483646, 2147483647);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("maxstun", &IStandard->base.pIF->pDynamicParams->dummy, "Player max stun", ICharacter::SetPlayerMaxStun, false, -2147483646, 2147483647);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("targetstun", &IStandard->base.pIF->pDynamicParams->dummy, "Target stun", ICharacter::SetTargetStun, false, -2147483646, 2147483647);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("targetmaxstun", &IStandard->base.pIF->pDynamicParams->dummy, "Target max stun", ICharacter::SetTargetMaxStun, false, -2147483646, 2147483647);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("difficulty", &IStandard->base.pIF->pDynamicParams->nDifficultyLevel, "Current game difficulty", 0, false, 0, 1);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("flashrange", &TFlashlight::s_fOverrideRange, "range of the flashlight", 0, false, -1e38f, 1e38f);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("invnofade", &TCamComInvestigation::m_bNoFade, "Do not hide character", 0, false);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("invtrans", &TCamComInvestigation::m_bTransformDirection, "Transform stick direction", 0, false);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("invhidehead", &TCamComInvestigation::m_bHideHead, "Hide the head after camera reaches player", 0, false);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("invdrawview", &TCamComInvestigation::m_bDrawView, "Draw camera view line", 0, false);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("invdrawmap", &TCamComInvestigation::m_bDrawViewMap, "Draw camera view map debugging", 0, false);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("invdrawspline", &TCamComInvestigation::m_bDrawSpline, "Draw camera spline", 0, false);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("testhair", &TCamComInvestigation::m_bTestHair, "Hide expensive head quickly as a test", 0, false);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("invstupid", &TCamComInvestigation::m_bKeepLowerBodyHidden, "Keep the lower body hidden", 0, false);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("headtrackdebug", &TGameFacialAnimation::m_bHeadTrackDebug, "Draw debugging", 0, false);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("facialdebug", &TGameFacialAnimation::m_bFacialDebug, "Draw debugging", 0, false);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("invshowrig", &IInvestigation::m_bShowRig, "Show Investigation rig", 0, false);
+	IStandard->base.pIF->lpConsole->Variables().AddVariable("puzzleDebug", &IInvestigationPuzzleController::m_bDrawDebug, "Draw puzzles debug info", 0, false);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -66,7 +66,7 @@ struct TVectorMessage : public TScriptMessage
 	TVector m_value;
 
 	TVectorMessage(int messageID, const TVector& value)
-		: TScriptMessage(messageID, sizeof(TVectorMessage)), m_value(value)
+		: TScriptMessage(messageID, 0), m_value(value)
 	{
 	}
 };
