@@ -916,5 +916,23 @@ extern short sq_idx_GR_NDL_Axe_Finish;
 extern short sq_idx_GR_NDL_Knife_Finish;
 extern short sq_idx_Feral_StalkR;
 extern short sq_idx_Feral_StalkB;
+extern short sq_idx_Knife_Counter_Up;
+extern short sq_idx_Knife_Counter_Down;
+extern short sq_idx_Knife_Counter_Left;
+extern short sq_idx_Knife_Counter_Right;
+extern short sq_idx_Pipe_Counter_Up;
+extern short sq_idx_Pipe_Counter_Left;
+extern short sq_idx_Pipe_Counter_Right;
+extern short sq_idx_Saw_Counter_Up;
+extern short sq_idx_Saw_Counter_Left;
+extern short sq_idx_Saw_Counter_Right;
+extern short sq_idx_Knife_Dodge_Forward;
+extern short sq_idx_Knife_Dodge_Duck;
+extern short sq_idx_Pipe_Dodge_Forward;
+extern short sq_idx_Pipe_Dodge_Duck;
+extern short sq_idx_Axe_Dodge_Forward;
+extern short sq_idx_Axe_Dodge_Duck;
+extern short sq_idx_Saw_Dodge_Forward;
+extern short sq_idx_Saw_Dodge_Duck;
 
 #endif

@@ -3323,10 +3323,308 @@ void char_script_Human::InitScript() // FUNCTION: SHH 0x10adb140
 
 
 
+void char_script_Human::Melee_OfferDefenses() // FUNCTION: SHH 0x10ae88c0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	const bool bBumpAllowNav = c.bBump_DetectionAllowed ? c.bBump_AllowNav : 1;
+	const bool bCharIsAlex = c.GetCharacterClass(0) == 1;
+	const bool bCharIsOrder = c.IsCharacterPipeOrder();
+	if (!bCharIsAlex && !bCharIsOrder)
+		return;
+	if (bCharIsOrder && !c.Melee_ValidatePipeOrderDefense())
+		return;
+	else if (bCharIsOrder && c.tTimeInReaction.ticks < 1)
+		c.tTimeInReaction = 600;
+	if (c.Item_IsWeaponInHand(2, -1))
+	{
+		if (!c.Melee_IsMoveUnlocked(2, 5))
+			return;
+		if (c.IsSqCat(_sqcat_attack, -1))
+		{
+			if (bBumpAllowNav)
+			{
+				c.AI_Blend(c.bDefense && c.bStickLeft, sq_idx_Knife_Dodge_Left, 0, 15, false, 24);
+				c.AI_Blend(c.bDefense && c.bStickRight, sq_idx_Knife_Dodge_Right, 0, 15, false, 24);
+				c.AI_Blend(c.bDefense && c.bStickDown, sq_idx_Knife_Dodge_Back, 0, 15, false, 24);
+				c.AI_Blend(c.bDefense && c.bStickUp, sq_idx_Knife_Dodge_Forward, 0, 15, false, 24);
+			}
+			c.AI_Blend(c.bDefense && c.tBlockTappedRecently <= 0, sq_idx_Knife_Dodge_Duck, 0, 15, false, 24);
+		}
+		else
+		{
+			if (bBumpAllowNav)
+			{
+				c.AI_Tween(c.bDefense && c.bStickLeft, sq_idx_Knife_Dodge_Left, 0, 3, false, 24);
+				c.AI_Tween(c.bDefense && c.bStickRight, sq_idx_Knife_Dodge_Right, 0, 3, false, 24);
+				c.AI_Tween(c.bDefense && c.bStickDown, sq_idx_Knife_Dodge_Back, 0, 3, false, 24);
+				c.AI_Tween(c.bDefense && c.bStickUp, sq_idx_Knife_Dodge_Forward, 0, 3, false, 24);
+			}
+			c.AI_Tween(c.bDefense && c.tBlockTappedRecently <= 0, sq_idx_Knife_Dodge_Duck, 0, 3, false, 24);
+		}
+	}
+	else if (c.Item_IsWeaponInHand(4, -1))
+	{
+		if (!c.Melee_IsMoveUnlocked(4, 5))
+			return;
+		if (c.IsSqCat(_sqcat_attack, -1))
+		{
+			if (bBumpAllowNav)
+			{
+				c.AI_Blend(c.bDefense && c.bStickLeft, sq_idx_Pipe_Dodge_Left, 0, 15, false, 24);
+				c.AI_Blend(c.bDefense && c.bStickRight, sq_idx_Pipe_Dodge_Right, 0, 15, false, 24);
+				c.AI_Blend(c.bDefense && c.bStickDown, sq_idx_Pipe_Dodge_Back, 0, 15, false, 24);
+				c.AI_Blend(c.bDefense && c.bStickUp, sq_idx_Pipe_Dodge_Forward, 0, 15, false, 24);
+			}
+			c.AI_Blend(c.bDefense && c.tBlockTappedRecently <= 0, sq_idx_Pipe_Dodge_Duck, 0, 15, false, 24);
+		}
+		else
+		{
+			if (bBumpAllowNav)
+			{
+				c.AI_Tween(c.bDefense && c.bStickLeft, sq_idx_Pipe_Dodge_Left, 0, 3, false, 24);
+				c.AI_Tween(c.bDefense && c.bStickRight, sq_idx_Pipe_Dodge_Right, 0, 3, false, 24);
+				c.AI_Tween(c.bDefense && c.bStickDown, sq_idx_Pipe_Dodge_Back, 0, 3, false, 24);
+				c.AI_Tween(c.bDefense && c.bStickUp, sq_idx_Pipe_Dodge_Forward, 0, 3, false, 24);
+			}
+			c.AI_Tween(c.bDefense && c.tBlockTappedRecently <= 0, sq_idx_Pipe_Dodge_Duck, 0, 3, false, 24);
+		}
+	}
+	else if (c.Item_IsWeaponInHand(5, -1) || c.Item_IsWeaponInHand(7, -1))
+	{
+		if (!c.Melee_IsMoveUnlocked(5, 5))
+			return;
+		if (c.IsSqCat(_sqcat_attack, -1))
+		{
+			if (bBumpAllowNav)
+			{
+				c.AI_Blend(c.bDefense && c.bStickLeft, sq_idx_Axe_Dodge_Left, 0, 15, false, 24);
+				c.AI_Blend(c.bDefense && c.bStickRight, sq_idx_Axe_Dodge_Right, 0, 15, false, 24);
+				c.AI_Blend(c.bDefense && c.bStickDown, sq_idx_Axe_Dodge_Back, 0, 15, false, 24);
+				c.AI_Blend(c.bDefense && c.bStickUp, sq_idx_Axe_Dodge_Forward, 0, 15, false, 24);
+			}
+			c.AI_Blend(c.bDefense && c.tBlockTappedRecently <= 0, sq_idx_Axe_Dodge_Duck, 0, 15, false, 24);
+		}
+		else
+		{
+			if (bBumpAllowNav)
+			{
+				c.AI_Tween(c.bDefense && c.bStickLeft, sq_idx_Axe_Dodge_Left, 0, 3, false, 24);
+				c.AI_Tween(c.bDefense && c.bStickRight, sq_idx_Axe_Dodge_Right, 0, 3, false, 24);
+				c.AI_Tween(c.bDefense && c.bStickDown, sq_idx_Axe_Dodge_Back, 0, 3, false, 24);
+				c.AI_Tween(c.bDefense && c.bStickUp, sq_idx_Axe_Dodge_Forward, 0, 3, false, 24);
+			}
+			c.AI_Tween(c.bDefense && c.tBlockTappedRecently <= 0, sq_idx_Axe_Dodge_Duck, 0, 3, false, 24);
+		}
+	}
+	else if (c.Item_IsWeaponInHand(6, -1))
+	{
+		if (!c.Melee_IsMoveUnlocked(6, 5))
+			return;
+		if (c.IsSqCat(_sqcat_attack, -1))
+		{
+			if (bBumpAllowNav)
+			{
+				c.AI_Blend(c.bDefense && c.bStickLeft, sq_idx_Saw_Dodge_Left, 0, 15, false, 24);
+				c.AI_Blend(c.bDefense && c.bStickRight, sq_idx_Saw_Dodge_Right, 0, 15, false, 24);
+				c.AI_Blend(c.bDefense && c.bStickDown, sq_idx_Saw_Dodge_Back, 0, 15, false, 24);
+				c.AI_Blend(c.bDefense && c.bStickUp, sq_idx_Saw_Dodge_Forward, 0, 15, false, 24);
+			}
+			c.AI_Blend(c.bDefense && c.tBlockTappedRecently <= 0, sq_idx_Saw_Dodge_Duck, 0, 15, false, 24);
+		}
+		else
+		{
+			if (bBumpAllowNav)
+			{
+				c.AI_Tween(c.bDefense && c.bStickLeft, sq_idx_Saw_Dodge_Left, 0, 3, false, 24);
+				c.AI_Tween(c.bDefense && c.bStickRight, sq_idx_Saw_Dodge_Right, 0, 3, false, 24);
+				c.AI_Tween(c.bDefense && c.bStickDown, sq_idx_Saw_Dodge_Back, 0, 3, false, 24);
+				c.AI_Tween(c.bDefense && c.bStickUp, sq_idx_Saw_Dodge_Forward, 0, 3, false, 24);
+			}
+			c.AI_Tween(c.bDefense && c.tBlockTappedRecently <= 0, sq_idx_Saw_Dodge_Duck, 0, 3, false, 24);
+		}
+	}
+}
 
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void char_script_Human::Melee_DefenseOfferAttacks(int iWindowStart, int iWindowEnd, int iImmunityLevel) // FUNCTION: SHH 0x10ae95e0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	const int iSequenceTick = c.Sequence_GetTick(0);
+	bool bOrderPerformCounter = false;
+	if ((!c.Player_Controlled() || c.GetID() != c.GetPlayerID()) && iSequenceTick >= iWindowStart && iSequenceTick < iWindowStart + 1 && c.tTimeInReaction.ticks > 0)
+		bOrderPerformCounter = true;
+	if ((!c.Player_Controlled() || c.GetID() != c.GetPlayerID()) && c.Target_IsSqCat(_sqcat_knifeHeld, -1))
+		iWindowEnd -= 25;
+	const bool bBeforeWindow = iSequenceTick < iWindowStart;
+	const bool bAfterWindow = iSequenceTick > iWindowEnd;
+	const bool bInWindow = !bBeforeWindow && !bAfterWindow;
+	const bool bPressedLight = c.gbCommand_WasOn(5, 25, 0, 2) && !(c.giCommand_On(10, 0) > 0);
+	const bool bPressedHeavy = c.gbCommand_WasOn(4, 25, 0, 2) && !(c.giCommand_On(10, 0) > 0) && !c.Target_IsSqCat(_sqcat_stunned, -1);
+	const bool bAfterImmunity = iSequenceTick > iWindowEnd + 10;
+	bool bCounterUnlocked = false;
+	if (!bAfterImmunity && c.bInPerfectDefense)
+	{
+		c.bImmunityOn = true;
+		c.Immunity(iImmunityLevel, 0.0f, 0.0f, 0, false, 0x20000000);
+	}
+	else if (c.bImmunityOn)
+	{
+		c.bImmunityOn = false;
+		c.ClearImmunity(0);
+	}
+	if (bInWindow && c.giCommand_On(7, 0) > 0)
+	{
+		c.Melee_OfferFinishers();
+		c.Melee_OfferGroundAttacks();
+		bool bUp = false;
+		bool bDown = false;
+		bool bLeft = false;
+		bool bRight = false;
+		if (bPressedLight || bPressedHeavy || bOrderPerformCounter)
+		{
+			bUp = c.IsSqCat(_sqcat_upAttack, -1);
+			bDown = c.IsSqCat(_sqcat_downAttack, -1);
+			bLeft = c.IsSqCat(_sqcat_rightAttack, -1);
+			bRight = c.IsSqCat(_sqcat_leftAttack, -1);
+		}
+		const float rTickDelta = (float)(iWindowEnd - iSequenceTick);
+		const float rTickRange = (float)(iWindowEnd - iWindowStart);
+		const float rTickScale = rTickDelta / rTickRange;
+		const int iVarStartTick = 7 - (int)(rTickScale * 7.0);
+		const int iStartTick = iVarStartTick;
+		if (c.Item_IsWeaponInHand(2, -1))
+		{
+			bCounterUnlocked = c.Melee_IsMoveUnlocked(2, 7);
+			if (bCounterUnlocked)
+			{
+				if (bUp)
+					c.AI_Blend(true, sq_idx_Knife_Counter_Up, iStartTick, 10, false, 24);
+				else if (bDown)
+					c.AI_Blend(true, sq_idx_Knife_Counter_Down, iStartTick, 10, false, 24);
+				else if (bLeft)
+					c.AI_Blend(true, sq_idx_Knife_Counter_Left, iStartTick, 10, false, 24);
+				else if (bRight)
+				{
+					if (c.GetCharacterClass(c.stalkTarget) == 24)
+					{
+						c.AI_Blend(c.bLightAttack, sq_idx_Knife_Tail_Slash, 0, 10, false, 8);
+						c.AI_Blend(c.bHeavyAttack, sq_idx_Knife_Tail_Slash_Heavy, 0, 10, false, 8);
+						c.AI_Blend(true, sq_idx_Knife_Counter_Right, iStartTick, 10, false, 24);
+					}
+					else
+						c.AI_Blend(true, sq_idx_Knife_Counter_Right, iStartTick, 10, false, 24);
+				}
+			}
+		}
+		else if (c.Item_IsWeaponInHand(4, -1))
+		{
+			bCounterUnlocked = c.Melee_IsMoveUnlocked(4, 7);
+			if (bCounterUnlocked)
+			{
+				if (bUp)
+					c.AI_Blend(true, sq_idx_Pipe_Counter_Up, iStartTick, 10, false, 24);
+				else if (bDown)
+					c.AI_Blend(true, sq_idx_Pipe_Counter_Down, iStartTick, 10, false, 24);
+				else if (bLeft)
+					c.AI_Blend(true, sq_idx_Pipe_Counter_Left, iStartTick, 10, false, 24);
+				else if (bRight)
+				{
+					if (c.GetCharacterClass(c.stalkTarget) == 24)
+					{
+						c.AI_Blend(c.bLightAttack, sq_idx_Pipe_Tail_QuickSmash, 0, 10, false, 8);
+						c.AI_Blend(c.bHeavyAttack, sq_idx_Pipe_Tail_QuickSmash_Heavy, 0, 10, false, 8);
+						c.AI_Blend(true, sq_idx_Pipe_Counter_Right, iStartTick, 10, false, 24);
+					}
+					else
+						c.AI_Blend(true, sq_idx_Pipe_Counter_Right, iStartTick, 10, false, 24);
+				}
+			}
+		}
+		else if (c.Item_IsWeaponInHand(5, -1) || c.Item_IsWeaponInHand(7, -1))
+		{
+			bCounterUnlocked = c.Melee_IsMoveUnlocked(5, 7);
+			if (bCounterUnlocked)
+			{
+				if (bUp)
+					c.AI_Blend(true, sq_idx_Pipe_Counter_Up, iStartTick, 10, false, 24);
+				else if (bDown)
+					c.AI_Blend(true, sq_idx_Pipe_Counter_Down, iStartTick, 10, false, 24);
+				else if (bLeft)
+					c.AI_Blend(true, sq_idx_Pipe_Counter_Left, iStartTick, 10, false, 24);
+				else if (bRight)
+				{
+					if (c.GetCharacterClass(c.stalkTarget) == 24)
+					{
+						c.AI_Blend(c.bLightAttack, sq_idx_Pipe_Tail_QuickSmash, 0, 10, false, 8);
+						c.AI_Blend(c.bHeavyAttack, sq_idx_Pipe_Tail_QuickSmash_Heavy, 0, 10, false, 8);
+						c.AI_Blend(true, sq_idx_Pipe_Counter_Right, iStartTick, 10, false, 24);
+					}
+					else
+						c.AI_Blend(true, sq_idx_Pipe_Counter_Right, iStartTick, 10, false, 24);
+				}
+			}
+		}
+		else if (c.Item_IsWeaponInHand(6, -1))
+		{
+			bCounterUnlocked = c.Melee_IsMoveUnlocked(6, 7);
+			if (bCounterUnlocked)
+			{
+				if (bUp)
+					c.AI_Blend(true, sq_idx_Saw_Counter_Up, iStartTick, 10, false, 24);
+				else if (bDown)
+					c.AI_Blend(true, sq_idx_Saw_Counter_Down, iStartTick, 20, false, 24);
+				else if (bLeft)
+					c.AI_Blend(true, sq_idx_Saw_Counter_Left, iStartTick, 10, false, 24);
+				else if (bRight)
+					c.AI_Blend(true, sq_idx_Saw_Counter_Right, iStartTick, 10, false, 24);
+			}
+		}
+	}
+	if (bTutorial_IsActive)
+	{
+		const int iTipStart = iWindowStart - 5;
+		const bool bInTipWindow = iSequenceTick >= iTipStart && !bAfterWindow;
+		if (!c.bTutorial_IsTipOn && bInTipWindow && !bPressedLight && !bPressedHeavy && bCounterUnlocked)
+		{
+			c.bTutorial_IsTipOn = true;
+			c.Hud_TriggerTextMessage(TIDStringLiteral("IDS_COMBAT_COUNTER"), -1.0f);
+		}
+		else if (c.bTutorial_IsTipOn && (bPressedLight || bPressedHeavy || !bInTipWindow))
+		{
+			c.bTutorial_IsTipOn = false;
+			c.Hud_UntriggerTextMessage(TIDStringLiteral("IDS_COMBAT_COUNTER"));
+		}
+	}
+}
 
 
 
@@ -3898,363 +4196,65 @@ void char_script_Human::InitScript() // FUNCTION: SHH 0x10adb140
 
 
 
+void char_script_Human::Melee_SelectTargetBone(TVector& vSourcePos, TVector& vTargetPos, bool bAllowAnyBone) // FUNCTION: SHH 0x10aeb0d0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	TVector vMyOriginPos = c.GetCharacterPosition(-1);
+	TVector vTargetOriginPos = c.GetCharacterPosition(c.stalkTarget);
+	TVector vMyDiff = vMyOriginPos - c.vMy_LastPos;
+	TVector vTargetDiff = vTargetOriginPos - c.vTarget_LastPos;
+	c.vMy_LastPos = vMyOriginPos;
+	c.vTarget_LastPos = vTargetOriginPos;
+	const bool bSomeoneMoved = vMyDiff.LengthHorizSquared() > 0.0 || vTargetDiff.LengthHorizSquared() > 0.0;
+	const bool bNoBoneSelected = (c.iNearBoneNum == -1);
+	const bool bInAttack = c.IsSqCat(_sqcat_attack, -1) || c.IsSqCat(TBitField<96>(_sqcat_grab, _sqcat_grabreact), 0);
+	const bool bUpdateBone = !bInAttack && (bSomeoneMoved || bNoBoneSelected) && (c.giCommand_On(7, 0) > 0);
+	if (c.tTargetBoneTimer > 0)
+		c.tTargetBoneTimer--;
+	else if (c.tTargetBoneTimer != 0)
+		c.tTargetBoneTimer = 0;
+	else if (bUpdateBone)
+	{
+		int iPrevBone = c.iNearBoneNum;
+		if (bNoBoneSelected)
+			c.iNearBoneNum = c.dTargetBoneList[0];
+		TVector vSelectedPos = vTargetPos;
+		TVector vTestPos = c.GetBonePosByIndex(c.iNearBoneNum, c.stalkTarget);
+		TVector vDiff = vSourcePos - vTestPos;
+		float rBestDistSq = vDiff.LengthHorizSquared();
+		for (int i = 0; i < c.dTargetBoneList.Length(); i++)
+		{
+			int iBoneDiff = MAbs(iPrevBone - c.dTargetBoneList[i]);
+			if (!bAllowAnyBone && iPrevBone != -1 && iBoneDiff > 1)
+				continue;
+			vTestPos = c.GetBonePosByIndex(c.dTargetBoneList[i], c.stalkTarget);
+			vDiff = vSourcePos - vTestPos;
+			float rTestDistSq = vDiff.LengthHorizSquared();
+			if (rBestDistSq > rTestDistSq)
+			{
+				c.iNearBoneNum = c.dTargetBoneList[i];
+				vSelectedPos = vTestPos;
+				rBestDistSq = rTestDistSq;
+			}
+		}
+		if (iPrevBone != c.iNearBoneNum)
+		{
+			c.tTargetBoneTimer = 30;
+			c.SetTargetingBone(c.iNearBoneNum, c.stalkTarget);
+			vTargetPos = vSelectedPos;
+		}
+	}
+	if (bTargetDisplayed)
+	{
+		for (int i = 0; i < c.dTargetBoneList.Length(); i++)
+		{
+			TVector vDebugPos;
+			c.ScriptDebug_Barbell(vSourcePos, vDebugPos = c.GetBonePosByIndex(c.dTargetBoneList[i], c.stalkTarget), 0.1f, TRGB(0.0f, 0.0f, 1.0f), TRGB(1.0f, 0.0f, 0.0f), (c.dTargetBoneList[i] == c.iNearBoneNum) ? TRGB(1.0f, 1.0f, 0.0f) : TRGB(1.0f, 0.0f, 1.0f));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		}
+	}
+	c.dTargetBoneList.Clear();
+}
 
 
 
