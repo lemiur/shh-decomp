@@ -32,10 +32,11 @@
 #include "ICutscene.h"
 #include "IPoint.h"
 #include "InstanceManager.h"
+// include: c:\slayer\PC
+#include "Slayer\standard\StdHashString.h"
 #include "IStreamedCinematicManager.h"
 #include "IRumbleRecorder.h"
 #include "CharacterInventory.h"
-
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
@@ -44,7 +45,6 @@ static inline TEInterface* IEngine()
 #include "CharScriptImplement.h"
 #include <stdio.h>
 #include "StdMem_util.h"
-
 
 
 
@@ -2731,5 +2731,5 @@ template TCharScript_LocalHealth::HPGroup*& TArray<TCharScript_LocalHealth::HPGr
 template bool THashString<unsigned int, 101>::Find(unsigned int*&, char const*) const;
 // FUNCTION: SHH 0x10158aa0 ?Insert@?$THashString@I$0GF@@@QAEXPBDI@Z
 template void THashString<unsigned int, 101>::Insert(char const*, unsigned int);
-// STUB: SHH 0x10158f20 ?Allocate@?$THashAllocator@I@@QAEPAU?$THashNode@I@@XZ
+// FUNCTION: SHH 0x10158f20 ?Allocate@?$THashAllocator@I@@QAEPAU?$THashNode@I@@XZ
 template THashNode<unsigned int>* THashAllocator<unsigned int>::Allocate();
