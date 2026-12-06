@@ -21,7 +21,7 @@ template physics::TRigidBody* rtti_cast<physics::TRigidBody>(TRTTI*);
 
 // GLOBAL: SHH 0x118e4794
 const char* damageTypeStrings[] = { "None" };
-
+static const float DEFAULT_CAPSULE_RADIUS_RATIO = 0.33f;
 
 
 
@@ -698,11 +698,36 @@ TWeaponAttackCapsule::TWeaponAttackCapsule() // FUNCTION: SHH 0x104639d0
 
 
 
-
-
-// STUB: SHH 0x10463a80 // void TWeaponAttackCapsule::Init(IWeapon* weapon). Needs TRndModel::GetBoundingSphere/GetBoundingBox in rndModel.h.
-void TWeaponAttackCapsule::Init(IWeapon* weapon)
+void TWeaponAttackCapsule::Init(IWeapon* weapon) // FUNCTION: SHH 0x10463a80
 {
+	if (m_autoGen) {
+		TGMMesh* mesh = weapon->Mesh();
+		ASSERTMSG(mesh, TErrorString("Weapon '%s_%d' does not have a mesh, cannot create attack capsule.", weapon->GetName(), weapon->GetID()));
+		const TBoundSphere* boundSphere = mesh->m_pModel->GetBoundingSphere();
+		const TBoundBox* boundBox = mesh->m_pModel->GetBoundingBox();
+		ASSERT(boundSphere && boundBox);
+		TVector boxCenter = boundBox->GetCenter();
+		m_originOffset = m_endPoint = boundBox->m_vMin;
+		TVector dims = boundBox->m_vMax - boundBox->m_vMin;
+		float radius = 0.0f;
+		if (dims.y > dims.z && dims.y > dims.x)
+		{
+			m_endPoint.y += dims.y;
+		}
+		else if (dims.z > dims.y && dims.z > dims.x)
+		{
+			m_endPoint.z += dims.z;
+		}
+		else
+		{
+			m_endPoint.x += dims.x;
+		}
+		if (m_radius == 0.0)
+		{
+			float len = (m_originOffset - m_endPoint).Length();
+			m_radius = len * DEFAULT_CAPSULE_RADIUS_RATIO;
+		}
+	}
 }
 
 

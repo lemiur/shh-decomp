@@ -11652,6 +11652,10 @@ template void opt::detail::MoveOpt<TNetworkInfo*, TNetworkInfo*>(TNetworkInfo*, 
 template bool TBitField<19>::IsSet(unsigned int) const;
 // FUNCTION: SHH 0x1019aeb0 ?Set@?$TBitField@$0EB@@@QAEXI@Z
 template void TBitField<65>::Set(unsigned int);
+// FUNCTION: SHH 0x1019af30 ?Unset@?$TBitField@$0EB@@@QAEXI@Z
+template void TBitField<65>::Unset(unsigned int);
+// FUNCTION: SHH 0x101a0c50 ??$GetResource@UTRndTexture@@@TResourceManager@@QAEXAAU?$TResource@UTRndTexture@@@@ABUTFileName@@I@Z
+template void TResourceManager::GetResource<TRndTexture>(TResource<TRndTexture>&, const TFileName&, unsigned int);
 // FUNCTION: SHH 0x101a2320 ?At@?$TArray@UTDebugLine@TAIBrain@@@@QAEAAUTDebugLine@TAIBrain@@H@Z
 template TAIBrain::TDebugLine& TArray<TAIBrain::TDebugLine>::At(int);
 // FUNCTION: SHH 0x101a2aa0 ?At@?$TArray@UTAnimSlot@@@@QAEAAUTAnimSlot@@H@Z

@@ -174,3 +174,5 @@ template void TXMLPropertyFormatter::Deserialize<TGameInfoManager>(char const*, 
 // FUNCTION: SHH 0x10837560 ??$XML_Deserialize@UTGameInfoManager@@@TXMLDataLoader@@SA_NPBDAAUTGameInfoManager@@ABUTFileName@@_N@Z
 // FUNCTION: SHH 0x10838ce0 ??$XML_DeserializeDelegate@UTGameInfoManager@@@TXMLDataLoader@@SA_NPBDAAUTGameInfoManager@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
 // FUNCTION: SHH 0x10839210 ??$XML_SerializeBinaryOnlyIfNeeded@UTGameInfoManager@@@TXMLDataLoader@@SAXAAUTGameInfoManager@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x10839b40 ??4TGameInfoManager@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1083b210 ??$MoveOpt@PAUTGlobalCue@@PAU1@@detail@opt@@YAXPAUTGlobalCue@@00U?$IsPODTag@$0A@@01@@Z

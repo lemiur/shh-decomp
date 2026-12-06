@@ -36,7 +36,7 @@ static inline TResourceManager* IRes() { return IStandard->base.pIF->pRes; }
 #include "StdTimer.h"
 #include "ICharacter.h"
 #include "ICameraControl.h"
-
+#include "GObjects/ICharacterProfile.h"
 static const TStdFileHandle** s_ppReportFileHandle = NULL;
 static void ReportMemoryCallback(const char* pText, bool, bool) // FUNCTION: SHH 0x101ed910 static ReportMemoryCallback
 {
@@ -55,7 +55,7 @@ void MainSummarizeMemory(const char* pFileName);
 #include "../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "../GScriptCore/ScriptBind.h"
 #include "../GScriptCore/Scripting.h"
-
+#include "StdMem_util.h"
 
 
 
@@ -129,144 +129,144 @@ void MainReportMemory(const char* pFilename) // FUNCTION: SHH 0x101ed650
 	s_ppReportFileHandle = &fileHandle;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void MainSummarizeMemory(const char* pFilename) // FUNCTION: SHH 0x101ed960
+{
+	static bool alreadyLogged = false;
+	if (alreadyLogged)
+		return;
+	alreadyLogged = true;
+
+	TString displayName(IStandard->base.pIF->pStaticParams->levelName);
+	TFileName filename(pFilename, LOWERCASE);
+	bool create = false;
+	const TStdFileHandle* fileHandle = StdFile::Open(WriteAccess, filename.GetFilePath(KEEP_EXT), false);
+	if (StdFile::GetError(fileHandle))
+	{
+		fileHandle = StdFile::Open(CreateAccess, filename.GetFilePath(KEEP_EXT), false);
+		if (StdFile::GetError(fileHandle))
+			return;
+		create = true;
+	}
+	s_ppReportFileHandle = &fileHandle;
+	float pBudget[11];
+	TGCoreInterface::GetGCoreInterface()->QueryMemoryBudgets(pBudget, false, false);
+	pBudget[0] = IStandard->base.pIF->pStaticParams->streamingGlobalBudget;
+	float totalBudget = 0.0f;
+	int iMaxSegment = -1;
+	float totalPerCategory[11];
+	for (int i = 0; i < 11; i++)
+		totalPerCategory[i] = 0.0f;
+	float totalSeg[64];
+	MemSet(totalSeg, 0, sizeof(totalSeg));
+	if (pBudget)
+	{
+		for (int i = 0; i < 11; i++)
+			totalBudget += pBudget[i];
+	}
+	if (create)
+	{
+		const char* pHeading[29] =
+		{
+			"Mission",
+			"OVER",
+			"SegsOver",
+			"Total",
+			"Heap",
+			"Nonvisible",
+			"Actors",
+			"Levels[Global]",
+			"Levels[Streaming]",
+			"HUD/FX",
+			"System",
+			"Audio",
+			"[-Seg 0-]",
+			"[-Seg 1-]",
+			"[-Seg 2-]",
+			"[-Seg 3-]",
+			"[-Seg 4-]",
+			"[-Seg 5-]",
+			"[-Seg 6-]",
+			"[-Seg 7-]",
+			"[-Seg 8-]",
+			"[-Seg 9-]",
+			"[-Seg 10-]",
+			"[-Seg 11-]",
+			"[-Seg 12-]",
+			"[-Seg 13-]",
+			"[-Seg 14-]",
+			"[-Seg 15-]",
+			NULL
+		};
+		TString heading1;
+		TString heading2;
+		for (int i = 0; pHeading[i]; i++)
+		{
+			if (i)
+			{
+				heading1.Append(TString(",%s", pHeading[i]));
+				heading2.Append(TString(",=========="));
+			}
+			else
+			{
+				heading1.Append(TString("%s", pHeading[i]));
+				heading2.Append(TString("=========="));
+			}
+		}
+		TString budget(",,,%6.3f", totalBudget);
+		for (int i = 0; i < 11; i++)
+		{
+			if (i == 0)
+				budget.Append(TString(",%6s", ""));
+			else
+				budget.Append(TString(",%6.3f", pBudget ? pBudget[i] : 0.0f));
+		}
+		StdFile::Serialize(fileHandle, heading2.Length(), (void*)heading2.GetBufPtr());
+		StdFile::Serialize(fileHandle, heading1.Length(), (void*)heading1.GetBufPtr());
+		StdFile::Serialize(fileHandle, heading2.Length(), (void*)heading2.GetBufPtr());
+		StdFile::Serialize(fileHandle, budget.Length(), (void*)budget.GetBufPtr());
+		StdFile::Serialize(fileHandle, heading2.Length(), (void*)heading2.GetBufPtr());
+	}
+	int debugBytes;
+	const TMemoryCategory* pMemory = Mem_QueryCategory(debugBytes);
+	while (pMemory)
+	{
+		totalPerCategory[pMemory->group] += pMemory->current * (1.0 / (1024.0 * 1024.0));
+		pMemory = pMemory->pNext;
+	}
+	int nSegmentsOverBudget = 0;
+	float budgetGlobalLevels = pBudget ? pBudget[0] : 0.0f;
+	float budgetPerSegment = 0.0f;
+	TArray<IStreamGroup*> dStreamGroup;
+	TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dStreamGroup), TProximity(), IStreamGroup::GetClassScriptDef(), true, 0xffffffff, false);
+	float budgetSpecificSegment[32];
+	for (int i = 0; i < 32; i++)
+		budgetSpecificSegment[i] = budgetPerSegment;
+	for (int i = 0; i <= iMaxSegment; i++)
+	{
+		if (totalSeg[i] >= budgetPerSegment)
+			nSegmentsOverBudget++;
+	}
+	float sumAllCategories = 0.0f;
+	for (int i = 0; i < 11; i++)
+		sumAllCategories += totalPerCategory[i];
+	TString output("%s", displayName.Length() ? displayName.GetBufPtr() : "[Front End]");
+	output.Append(TString(",%6.3f", sumAllCategories > totalBudget ? sumAllCategories - totalBudget : 0.0));
+	output.Append(TString(",%d", nSegmentsOverBudget));
+	output.Append(TString(",%6.3f", sumAllCategories));
+	for (int i = 0; i < 11; i++)
+	{
+		if (i == 0)
+			output.Append(TString(",%5.2f / %5.2f", totalPerCategory[i], budgetGlobalLevels));
+		else
+			output.Append(TString(",%6.3f", totalPerCategory[i]));
+	}
+	for (int i = 0; i <= iMaxSegment; i++)
+	{
+		output.Append(TString(",%5.2f / %5.2f", totalSeg[i], budgetSpecificSegment[i]));
+	}
+	StdFile::Serialize(fileHandle, output.Length(), (void*)output.GetBufPtr());
+	StdFile::Close(fileHandle);
+}
 
 
 
@@ -338,141 +338,141 @@ TPerformanceTracker::TPerformanceTracker() // FUNCTION: SHH 0x101ee720
 
 
 
+void TPerformanceTracker::Frame(float elapsed) // FUNCTION: SHH 0x101ee7f0
+{
 
 
+	if (!enabled)
+		return;
 
+	accumulateElapsed += elapsed;
+	m_timeSinceLastNode += elapsed;
+	if (nFrameTime < 256)
+		dFrameTime[nFrameTime++] = elapsed;
+
+	if (elapsed < 0.034f)
+		timeUnderTarget += elapsed;
+	else
+		timeAboveTarget += elapsed;
 
+	if (accumulateElapsed >= 0.2f)
+	{
+		accumulateElapsed -= 0.2f;
 
 
+		if (!m_bCameraOutputReady)
+			SetCameraOutput();
+		IObject* camera = TGO::GetCamera();
+		if (camera && m_bCameraOutputReady)
+		{
 
 
+			TMatrix4 camMatrix(camera->Mtx_GetWorld());
+			StdFile::Serialize(m_cameraFileHandle, sizeof(m_frameNumber), &m_frameNumber);
+			StdFile::Serialize(m_cameraFileHandle, sizeof(camMatrix), &camMatrix);
+		}
+		float sum_elapsed = 0.0f;
+		for (int i = 0; i < nFrameTime; i++)
+		{
+			sum_elapsed += dFrameTime[i];
+		}
 
 
+		TNode node;
+		node.m_frameNumber = m_frameNumber;
+		node.m_elapsedTime = m_timeSinceLastNode;
+		m_frameNumber++;
 
+		const TArray<TCharacterProfile*>& dCharacters = static_cast<IActiveCharacterProfileManager*>(IActiveCharacterProfileManager::GetSingleton())->GetActiveProfilers();
+		node.m_charCount = (unsigned short)dCharacters.Length();
 
 
 
+		node.m_averageFPS = 0;
+		if (sum_elapsed != 0.0f)
+		{
+			node.m_averageFPS = (unsigned short)(((float)nFrameTime / sum_elapsed) + 0.5);
+		}
 
 
 
+		TTimerManagerContext* pTimer = TTimerManager::GetTimerContext();
 
+		for (int i = 0; i < TTimerManagerContext::TIMER_GROUP_COUNT; i++)
+		{
+			TTimer& thisTimerGroup = pTimer->dGroup[i];
+			node.m_timerTimes[i] = thisTimerGroup.results.aveTime;
+		}
 
 
+		static TIDString idPolysNoShadow("Normal Rendering - Total Num Primitives");
+		static TIDString idDynamicGeometriesNoShadow("Normal Rendering - Geometries Dynamic");
+		static TIDString idStaticGeometriesNoShadow("Normal Rendering - Geometries Static");
+		static TIDString idPolysWithShadow("Shadowmap Rendering - Total Num Primitives");
+		static TIDString idDynamicGeometriesWithShadow("Shadowmap Rendering - Geometries Dynamic");
+		static TIDString idStaticGeometriesWithShadow("Shadowmap Rendering - Geometries Static");
+		for (const TStatisticsManager::TStatisticsNode* pScan = TStatisticsManager::Query(ESTATCATEGORY_RENDER_GEOMETRY); pScan != NULL; pScan = pScan->pNext)
+		{
 
 
+			if (pScan->category == ESTATCATEGORY_RENDER_GEOMETRY)
+			{
+				TIDString stringID = pScan->name;
+				unsigned int value = (unsigned int)pScan->value / (unsigned int)nFrameTime;
 
 
+				if (idPolysNoShadow == stringID)
+				{
+					node.m_numPolysNoShadow = value;
+				}
+				else if (idDynamicGeometriesNoShadow == stringID)
+				{
+					node.m_numDynamicGeometriesNoShadow = value;
+				}
+				else if (idStaticGeometriesNoShadow == stringID)
+				{
+					node.m_numStaticGeometriesNoShadow = value;
+				}
 
 
+				else if (idPolysWithShadow == stringID)
+				{
+					node.m_numPolysWithShadow = value;
+				}
+				else if (idDynamicGeometriesWithShadow == stringID)
+				{
+					node.m_numDynamicGeometriesWithShadow = value;
+				}
+				else if (idStaticGeometriesWithShadow == stringID)
+				{
+					node.m_numStaticGeometriesWithShadow = value;
+				}
+			}
+		}
 
 
+		node.m_numLights = 0;
+		for (const TStatisticsManager::TStatisticsNode* pScan = TStatisticsManager::Query(ESTATCATEGORY_RENDER_LIGHTING); pScan != NULL; pScan = pScan->pNext)
+		{
 
 
+			if (pScan->category == ESTATCATEGORY_RENDER_LIGHTING)
+			{
+				unsigned int value = (unsigned int)pScan->value / (unsigned int)nFrameTime;
+				node.m_numLights += value;
+			}
+		}
 
 
+		TStatisticsManager::ResetCategory(ESTATCATEGORY_RENDER_GEOMETRY);
+		TStatisticsManager::ResetCategory(ESTATCATEGORY_RENDER_LIGHTING);
 
 
+		dNode.Add(node);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		nFrameTime = 0;
+	}
+}
 
 void TPerformanceTracker::LogOutput() // FUNCTION: SHH 0x101ef2c0
 {

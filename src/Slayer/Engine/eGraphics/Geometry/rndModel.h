@@ -154,7 +154,7 @@ public:
 	void EnableHiResSunLighting() { m_flags |= 8; }
 	void DisableHiResSunLighting() { m_flags &= ~8; }
 	void GetLocalBoundSphere(unsigned short meshIdx, TBoundSphere& sphere) const;
-	void GetLocalBoundBox(unsigned short meshIdx, TBoundBox& box) const;
+	void GetLocalBoundBox(unsigned short meshIdx, TBoundBox& box) const; const TBoundSphere* GetBoundingSphere() { return &m_boundSphere[0]; } const TBoundBox* GetBoundingBox() { return &m_boundBox[0]; }
 	void GetCurrentBoundBox(unsigned short meshIdx, TBoundBox& box) const;
 	void ClearPSDs();
 	void ProcessPSDs();
