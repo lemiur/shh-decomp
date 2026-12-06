@@ -170,28 +170,28 @@ inline void TRndFont::TUnicodeMap::RemapLowerToUpperCase() // STUB: SHH 0x10fdf2
 
 
 
-inline const TRndFont::TUnicodeMap* TUnicodeMapFactory::CreateUnicodeMap(int numChars) // STUB: SHH 0x10fdef60 // The shared-map cache search and allocation frame still differ.
+inline const TRndFont::TUnicodeMap* TUnicodeMapFactory::CreateUnicodeMap(int numChars) // STUB: SHH 0x10fdef60 // Instructions agree; retail allocates the map[i] reference temp before the new-expression and Length temps.
 {
-	for (int i = 0, n = m_maps.Length(); i < n; ++i)
+	for (int i = 0, numMaps = m_maps.Length(); i != numMaps; ++i)
 	{
 		TRndFont::TUnicodeMap* pMap = m_maps.At(i);
-		int j = 0;
-		if (pMap->m_map.Length() >= numChars)
-		{
-			for (; j < numChars; ++j)
-				if (pMap->m_map.At(j).unicode != j + ' ')
-					break;
-			if (j == numChars)
-			{
-				++pMap->m_refCounter;
-				return pMap;
-			}
-		}
+		const TArray<TUnicodeMapRec>& mapEntries = pMap->m_map;
+		if (mapEntries.Length() != numChars)
+			continue;
+		int j;
+		for (j = 0; j < numChars; ++j)
+			if (mapEntries[i].unicode != j + ' ') // the original compares entry i, not j
+				break;
+		if (j != numChars)
+			continue;
+		++pMap->m_refCounter;
+		return pMap;
 	}
-	TRndFont::TUnicodeMap* pMap = new TRndFont::TUnicodeMap(numChars);
-	m_maps.Add(pMap);
-	return pMap;
+	TRndFont::TUnicodeMap* newMap = new TRndFont::TUnicodeMap(numChars);
+	m_maps.Add(newMap);
+	return newMap;
 }
+
 
 inline void TUnicodeMapFactory::DestroyUnicodeMap(const TRndFont::TUnicodeMap* map) // FUNCTION: SHH 0x10fdf600
 {
