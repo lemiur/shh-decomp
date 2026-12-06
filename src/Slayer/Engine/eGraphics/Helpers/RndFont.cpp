@@ -90,7 +90,7 @@ inline int TRndFont::TUnicodeMap::Lookup(unsigned short c) const // FUNCTION: SH
 
 
 
-TRndFont::TUnicodeMap::TUnicodeMap(int numChars) // STUB: SHH 0x10fdf110 // The default map initialization and array growth helpers still differ.
+inline TRndFont::TUnicodeMap::TUnicodeMap(int numChars) // FUNCTION: SHH 0x10fdf110
 {
 	m_refCounter = 1;
 	m_map.Reserve(numChars);
@@ -108,7 +108,7 @@ TRndFont::TUnicodeMap::TUnicodeMap(int numChars) // STUB: SHH 0x10fdf110 // The 
 
 
 
-void TRndFont::TUnicodeMap::RemapLowerToUpperCase() // STUB: SHH 0x10fdf220 // Instructions agree; the frame is 0x178 against 0x148 (declined-inline reservation, likely the std::lower_bound depth inside Lookup).
+inline void TRndFont::TUnicodeMap::RemapLowerToUpperCase() // STUB: SHH 0x10fdf220 // Instructions agree; the frame is 0x178 against 0x148 (declined-inline reservation, likely the std::lower_bound depth inside Lookup).
 {
 	static const unsigned short s_pRemap[][2] =
 	{
@@ -170,7 +170,7 @@ void TRndFont::TUnicodeMap::RemapLowerToUpperCase() // STUB: SHH 0x10fdf220 // I
 
 
 
-const TRndFont::TUnicodeMap* TUnicodeMapFactory::CreateUnicodeMap(int numChars) // STUB: SHH 0x10fdef60 // The shared-map cache search and allocation frame still differ.
+inline const TRndFont::TUnicodeMap* TUnicodeMapFactory::CreateUnicodeMap(int numChars) // STUB: SHH 0x10fdef60 // The shared-map cache search and allocation frame still differ.
 {
 	for (int i = 0, n = m_maps.Length(); i < n; ++i)
 	{
@@ -193,7 +193,7 @@ const TRndFont::TUnicodeMap* TUnicodeMapFactory::CreateUnicodeMap(int numChars) 
 	return pMap;
 }
 
-void TUnicodeMapFactory::DestroyUnicodeMap(const TRndFont::TUnicodeMap* map) // FUNCTION: SHH 0x10fdf600
+inline void TUnicodeMapFactory::DestroyUnicodeMap(const TRndFont::TUnicodeMap* map) // FUNCTION: SHH 0x10fdf600
 {
 	for (TRndFont::TUnicodeMap** p = m_maps.Begin(), **end = m_maps.End(); p != end; ++p)
 	{
@@ -231,7 +231,7 @@ void TUnicodeMapFactory::DestroyUnicodeMap(const TRndFont::TUnicodeMap* map) // 
 	ASSERT(0);
 }
 
-TUnicodeMapFactory::~TUnicodeMapFactory() // FUNCTION: SHH 0x10fdf740
+inline TUnicodeMapFactory::~TUnicodeMapFactory() // FUNCTION: SHH 0x10fdf740
 {
 	for (TRndFont::TUnicodeMap** p = m_maps.Begin(), **end = m_maps.End(); p != end; ++p)
 		delete *p;
@@ -375,7 +375,7 @@ void TRndFont::Init() // FUNCTION: SHH 0x10fdccd0
 
 }
 
-void TRndFont::ShutDown() // STUB: SHH 0x10fdcdc0 // The material and font release helpers still differ.
+void TRndFont::ShutDown() // FUNCTION: SHH 0x10fdcdc0
 {
 	s_pMaterial.Free(false);
 	if (s_defaultFont)
