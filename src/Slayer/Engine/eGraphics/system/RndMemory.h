@@ -103,7 +103,7 @@ private:
 public:
 	void IncreaseRefCount();
 	void* GetAddress();
-	unsigned int GetSize();
+	unsigned int GetSize() { return m_size; }
 	void Free();
 };
 
