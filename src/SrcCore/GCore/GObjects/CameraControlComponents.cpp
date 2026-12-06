@@ -218,49 +218,49 @@ void TCamComPrimaryFocusList::XML_Serialize(TXMLPropertyFormatter& formatter) //
 
 
 
+void TCamComPrimaryFocusList::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10472120
+{	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_PRIMARYFOCUSLIST_MODIFYCAMERADATA");
+	TVector primary;
+	for (int i = 0, n = m_dFocusList.Length(); i < n; ++i)
+	{
+		TPrimaryFocus& focus = m_dFocusList[i];
+		if (i == 0)
+		{
+			focus.Update(NULL);
 
 
 
+			if (!focus.IsActive()) { TTimerManager::PopTimer(__FILE__, __LINE__); return; }
+
+			focus.GetBoundSphere(m_sphere);
+
+			primary = m_sphere.center;
+		}
+		else
+		{
+			focus.Update(&primary);
+			if (focus.IsActive())
+			{
+				TVector foc;
+				focus.GetFocalPoint(foc);
+				TVector delta = foc - TVector(m_sphere.center);
+				float dist = delta.Length();
+				float total = dist + focus.GetRadius();
+				if (total > m_sphere.radius)
+				{
+					delta /= dist;
+					float newRadius = (m_sphere.radius + total) * 0.5f;
+					m_sphere.center += TVectorP(delta * (newRadius - m_sphere.radius));
+					m_sphere.radius = newRadius;
+				}
+			}
+		}
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	modified.m_foc = m_sphere.center; TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 
@@ -657,18 +657,8 @@ void TCamComConstrainRotation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTIO
 
 
 
-
-
-
-
-
-
-
-
 void TCamComConstrainRotation::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10474410
 {
-
-
 	formatter.XML_Attr("MaximumPitch", m_maxPitch);
 	formatter.XML_Attr("MaximumYaw", m_maxYaw);
 	formatter.XML_Attr("KeepPositionFixed", m_bKeepPositionFixed);
@@ -680,40 +670,50 @@ void TCamComConstrainRotation::XML_Serialize(TXMLPropertyFormatter& formatter) /
 
 
 
+void TCamComConstrainRotation::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10474460
+{	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_CONSTRAINROTATION_MODIFYCAMERADATA");
 
 
+	IObject* pObj = m_helper ? static_cast<IObject*>((ICameraControlHelper*)m_helper) : static_cast<IObject*>(m_pOwner);
+	TMatrix4 mat = pObj->Mtx_GetWorld();
+
+	TVector dir = modified.m_foc - modified.m_pos;
+	float dist = dir.Length();
+
+	TMatrix4 viewMat = ConstructLookatMatrix(modified.m_pos, modified.m_foc, mat, false);
 
 
+	float yaw = GetVectorAngleOnPlane(mat.rz, viewMat.rz, mat.ry);
+	float maxYaw = m_maxYaw * 0.017453292f;
+	float yawDelta = 0.0f;
+	if (yaw > maxYaw)
+		yawDelta = maxYaw - yaw;
+	else if (yaw < -maxYaw)
+		yawDelta = -maxYaw - yaw;
+	if (yawDelta != 0.0f)
+		ApplyRotation(viewMat, mat.ry, yawDelta);
 
 
+	float pitch = GetVectorAngleOnPlane(mat.rz, viewMat.rz, mat.rx);
+	float maxPitch = m_maxPitch * 0.017453292f;
+	float pitchDelta = 0.0f;
+	if (pitch > maxPitch)
+		pitchDelta = maxPitch - pitch;
+	else if (pitch < -maxPitch)
+		pitchDelta = -maxPitch - pitch;
+	if (pitchDelta != 0.0f)
+		ApplyRotation(viewMat, mat.rx, pitchDelta);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pitchDelta != 0.0f || yawDelta != 0.0f)
+	{
+		if (m_bKeepPositionFixed)
+			modified.m_foc = modified.m_pos + viewMat.rz * dist;
+		else
+			modified.m_pos = modified.m_foc - viewMat.rz * dist;
+	}
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 
@@ -1275,68 +1275,68 @@ void TCamComFraming::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1
 
 
 
-
 void TCamComFraming::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10477360
 {
-
 	formatter.XML_Attr("DistanceVsFOV", m_distVsFov);
 	formatter.XML_Attr("DefaultFOV", m_defaultFov);
 	formatter.XML_Attr("FrameSize", m_frameSize);
 }
+void TCamComFraming::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x104773b0
+{	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_FRAMING_MODIFYCAMERADATA");
+	float minAngle = 0.0f;
+	float maxAngle = 0.0f;
+	TVector look = modified.m_foc - modified.m_pos;
+	TArray<TPrimaryFocus>& dList = m_focusList->m_dFocusList;
+	float angle;
+	for (int i = 0, n = dList.Length(); i < n; ++i)
+	{
+		TPrimaryFocus& focus = dList[i];
+		if (focus.IsActive())
+		{
+			TVector v;
+			focus.GetFocalPoint(v);
+			angle = GetVectorAngleOnPlane(look, v - modified.m_pos, TVector(0.0f, 1.0f, 0.0f));
+			if (angle < minAngle)
+				minAngle = angle;
+			else if (angle > maxAngle)
+				maxAngle = angle;
+		}
+	}
+	angle = minAngle + (maxAngle - minAngle) * 0.5f;
+	SpinViewAroundY(-angle, look);
+	modified.m_foc = modified.m_pos + look;
+	float radius = m_focusList ? m_focusList->GetRadius() : 0.0f;
+	if (radius == 0.0f)
+		radius = 20.0f;
+	radius *= 1.0f / m_frameSize;
+	TVector dir = modified.m_pos - modified.m_foc;
+	float dist = dir.Length();
+	if (dist > 0.0f)
+	{
+		float desiredDist = radius / tanf(m_defaultFov * (0.5f * 0.017453292f));
+		float newDist = dist + (desiredDist - dist) * m_distVsFov;
+		float newFov = MATan(newDist, radius) * (2.0f * 57.29578f);
+		dir /= dist;
+		modified.m_pos = modified.m_foc + dir * newDist;
+		modified.m_fov = newFov;
+	}
 
 
 
 
-void TCamComCollideGeometry::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10476640
-{
-    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+
+
+
+
+
+
+
+
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
-void TCamComSmoothing::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10476c60
-{
-    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComCollideGeometry::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) { TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner); } // FUNCTION: SHH 0x10476640
+void TCamComSmoothing::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) { TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner); } // FUNCTION: SHH 0x10476c60
 void TCamComFraming::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10477860
 {
 
@@ -1472,53 +1472,53 @@ void TCamComLookAhead::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTI
 {
     formatter.XML_Attr("LookAngle", m_lookAngle);
 }
-
-
-
 void TCamComLookAhead::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10477f00
 {
     m_accel = 0.0f;
     m_relDot = 0.0f;
 }
 
+void TCamComLookAhead::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10477f30
+{	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_LOOKAHEAD_MODIFYCAMERADATA");
+
+
+	IObject* pObj = m_objectPoint->GetObject();
+	if (pObj)
+	{
+
+
+		TVector focus;
+		m_objectPoint->GetPoint(focus);
 
 
 
 
+		TVector toFocus = focus - modified.m_pos;
+		toFocus.y = 0.0f;
+		float dist = toFocus.LengthHoriz();
+		toFocus /= dist;
+		TVector right = g_vY % toFocus;
+		TVector objForward = pObj->Mtx_GetWorld().rz;
+		float target = m_relDot;
+		if (pObj->GetInstantanousVelocity().LengthHorizSquared() > MSqr(m_minPlayerVelocity))
+		{
+			float relDot = toFocus ^ objForward;
+			target = 1.0f - MAbs(relDot);
+			if ((objForward ^ right) < 0.0f)
+				target *= -1.0f;
+		}
+		m_relDot = Smooth(m_relDot, target, m_accel, 1.0f, modified.m_elapsed);
+		float offset = dist * tanf(m_lookAngle * 0.017453292f);
+		offset *= m_relDot;
+		right *= offset;
+		modified.m_foc += right;
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 
