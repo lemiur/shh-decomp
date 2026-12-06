@@ -78,7 +78,7 @@ protected:
 };
 inline bool TInterpolator::IsActive()
 {
-	return m_anyDelta;
+	return m_tNow < m_tEnd || m_anyDelta;
 }
 
 inline void TInterpolator::SetInterpTime(float tickTime)

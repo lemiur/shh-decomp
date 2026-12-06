@@ -27,6 +27,7 @@ struct TNavMeshRenderer
 	void SetHighCostThreshold(unsigned int nCost) { m_nHighCostThreshold = nCost; } // tnavmeshrenderer.h:46
 	unsigned int GetHighCostThreshold() { return m_nHighCostThreshold; }
 	void RenderFlag_Set(ENMRenderFlags eFlag) { m_renderBits.Set(eFlag); } // tnavmeshrenderer.h:49
+	void RenderFlag_Unset(ENMRenderFlags eFlag) { m_renderBits.Unset(eFlag); }
 
 protected:
 	void RenderEdges(); // tnavmeshrenderer.cpp:251

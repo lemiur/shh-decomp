@@ -3955,219 +3955,219 @@ bool TStreamManager::IsStreamGroupLargest(int groupIndex) // FUNCTION: SHH 0x10f
 
 
 
-// STUB: SHH 0x10f31f60 void TStreamManager::QueryStreamInfo(int bucketFocusIndex, bool bExpandAll, TArray<TString>& dString, TArray<StreamingStatusAttributes>& dAttributes, TArray<TString>& dWarningStrings) // Open. The stream-info formatting and per-group status reporting remain open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TStreamManager::QueryStreamInfo(int bucketFocusIndex, bool bExpandAll, TArray<TString>& dString, TArray<StreamingStatusAttributes>& dAttributes, TArray<TString>& dWarningStrings) // FUNCTION: SHH 0x10f31f60
+{
+	StreamingStatusAttributes Attributes;
+	if (m_Buckets.Length() == 0)
+	{
+		TString NoBucketsMsg("No streaming scheme has been registered.");
+		TString Nothing(" ");
+		dString.Add(NoBucketsMsg);
+		dString.Add(Nothing);
+		Attributes.color.Set(1.0f, 1.0f, 1.0f, 0.5f);
+		Attributes.percent = -1.0f;
+		dAttributes.Add(Attributes);
+		dAttributes.Add(Attributes);
+		return;
+	}
+	int bucketFocus = -1;
+	if (bucketFocusIndex != 0)
+	{
+		int absFocus = (bucketFocusIndex > 0) ? bucketFocusIndex : -bucketFocusIndex;
+		bucketFocus = absFocus % (m_Buckets.Length() + 1);
+	}
+	{
+		int bytesAvail = 0;
+		int bytesUsed = 0;
+		TString Name;
+		int longestBucketNameSize = 0;
+		int longestGroupNameSize = 0;
+		int iEntry = m_Buckets.Length();
+		while (iEntry--)
+		{
+			StreamingBucket& Buffer = m_Buckets[iEntry];
+			Name = Buffer.name.ToString();
+			if (Name.Length() > longestBucketNameSize)
+				longestBucketNameSize = Name.Length();
+			if (m_bEmulateStreaming)
+			{
+				bytesAvail += Buffer.size;
+			}
+			else if (Buffer.pBuffer != NULL)
+			{
+				bytesAvail += Buffer.size;
+				bytesUsed += Buffer.pBuffer->Query_BytesUsed();
+			}
+		}
+		iEntry = m_Groups.Length();
+		while (iEntry--)
+		{
+			Name = m_Groups[iEntry].name.ToString();
+			if (Name.Length() > longestGroupNameSize)
+				longestGroupNameSize = Name.Length();
+		}
+		if (m_bEmulateStreaming)
+		{
+			bytesUsed = 0;
+			iEntry = m_Groups.Length();
+			while (iEntry--)
+			{
+				if (m_bEmulateStreaming && m_Groups[iEntry].status == STREAM_INMEMORY)
+				{
+					bytesUsed += m_Groups[iEntry].totalAssetSize;
+				}
+			}
+		}
+		TString SummaryBare;
+		TString Summary;
+		SummaryBare.Set(TString("Using %.2f of %.2f MB (%d pct)", (float)bytesUsed / (1024.0 * 1024.0), (float)bytesAvail / (1024.0 * 1024.0), (int)(((float)bytesUsed / (float)bytesAvail) * 100.0)).GetBufPtr());
+		int PadLength = longestGroupNameSize + longestBucketNameSize + 21 - SummaryBare.Length();
+		if (PadLength > 0)
+		{
+			for (int pad = 1; pad < PadLength; pad += 2)
+				Summary.Append(" ");
+		}
+		Summary.Append(SummaryBare);
+		dString.Add(Summary);
+		Attributes.color.Set(1.0f, 1.0f, 1.0f, 0.5f);
+		Attributes.percent = -1.0f;
+		dAttributes.Add(Attributes);
+		Summary.Empty();
+		PadLength = longestGroupNameSize + longestBucketNameSize + 21;
+		PadLength = (PadLength > SummaryBare.Length()) ? PadLength : SummaryBare.Length();
+		while (PadLength--)
+		{
+			Summary.Append("-");
+		}
+		dString.Add(Summary);
+		Attributes.color.Set(1.0f, 0.75f, 0.75f, 0.75f);
+		dAttributes.Add(Attributes);
+		for (int iBucket = 0; iBucket < m_Buckets.Length(); iBucket++)
+		{
+			unsigned int LoadedCount = 0;
+			bool bShowGroups = false;
+			int streamingBucket = (GetCurrentStreamGroup() == -1) ? -1 : m_Groups[GetCurrentStreamGroup()].bucketIndex;
+			StreamingBucket* pBucket = &m_Buckets[iBucket];
+			if (pBucket->size > 0.0)
+			{
+				TString BucketName;
+				BucketName.Set("%s", pBucket->name.ToCharPtr());
+				while (BucketName.Length() < longestGroupNameSize + 1)
+				{
+					BucketName.Append(" ");
+				}
+				TString BucketSizeTemp;
+				TString BucketSizeString;
+				BucketSizeTemp.Set("%.2f MB", m_Buckets[iBucket].size / 1024.0 / 1024.0);
+				while (BucketSizeString.Length() < 9 - BucketSizeTemp.Length())
+				{
+					BucketSizeString.Append(" ");
+				}
+				BucketSizeString.Append(*BucketSizeTemp);
+				dString.Add(TString("%s %s  [%s]       ", *BucketName, *BucketSizeString, (pBucket->occupyingGroupIndex == -1) ? "Empty" : m_Groups[pBucket->occupyingGroupIndex].name.ToCharPtr()));
+				Attributes.color.Set(1.0f, 1.0f, 1.0f, 1.0f);
+				if (pBucket->pBuffer == NULL)
+				{
+					Attributes.percent = (float)((double)m_Groups[pBucket->occupyingGroupIndex].totalAssetSize / (double)pBucket->size);
+				}
+				else
+				{
+					Attributes.percent = (float)pBucket->pBuffer->Query_BytesUsed() / pBucket->size;
+				}
+				dAttributes.Add(Attributes);
+			}
+			if (iBucket == bucketFocus || iBucket == streamingBucket || bExpandAll)
+			{
+				bShowGroups = true;
+			}
+			Attributes.percent = -1.0f;
+			for (int iGroup = 0; iGroup < m_Groups.Length(); iGroup++)
+			{
+				StreamingGroup& Group = m_Groups[iGroup];
+				if (Group.bucketIndex == iBucket)
+				{
+					TString GroupName;
+					GroupName.Set("%s", Group.name.ToCharPtr());
+					while (GroupName.Length() < longestGroupNameSize)
+					{
+						GroupName.Append(" ");
+					}
+					TString status;
+					float time;
+					TStreamGroupState State = QueryStreamGroupStatus(iGroup, &time);
+					TString GroupSizeTemp;
+					TString GroupSize;
+					if (m_bEmulateStreaming)
+					{
+						GroupSizeTemp.Set("%.2f", Group.totalAssetSize / 1024.0 / 1024.0);
+					}
+					else
+					{
+						GroupSizeTemp.Set("%.2f", (Group.status == STREAM_UNLOADED || Group.status == STREAM_TRIGGERED) ? 0.0 : (pBucket->pBuffer->Query_BytesUsed() / (1024.0 * 1024.0)));
+					}
+					while (GroupSize.Length() < 6 - GroupSizeTemp.Length())
+					{
+						GroupSize.Append(" ");
+					}
+					GroupSize.Append(*GroupSizeTemp);
+					Attributes.color.Set(1.0f, 1.0f, 1.0f, 1.0f);
+					float fGroupSize = m_bEmulateStreaming ? Group.totalAssetSize : (m_Buckets[Group.bucketIndex].pBuffer ? (float)m_Buckets[Group.bucketIndex].pBuffer->Query_BytesUsed() : 0.0f);
+					switch (State)
+					{
+					case STREAM_INMEMORY:
+						status = "  Loaded  ";
+						if (LoadedCount >= 1)
+						{
+							dWarningStrings.Add(TString("More than one group is loaded into Stream Bucket \"%s\"!", pBucket->name.ToCharPtr()));
+						}
+						LoadedCount++;
+						if ((double)fGroupSize > (double)pBucket->size)
+						{
+							dWarningStrings.Add(TString("Stream Group \"%s\" is larger than Stream Bucket \"%s\"!", Group.name.ToCharPtr(), pBucket->name.ToCharPtr()));
+						}
+						break;
+					case STREAM_LOADING:
+						status.Set("= Loading = % 5.1f seconds", time);
+						break;
+					case STREAM_TRIGGERED:
+						status.Set("- Triggered -");
+						break;
+					case STREAM_UNLOADED:
+						Attributes.color.Set(1.0f, 0.5f, 0.5f, 0.5f);
+						status.Set("<unloaded>");
+						break;
+					}
+					if (bShowGroups)
+					{
+						dString.Add(TString(" %s %s    %s  (%.2f MB / Sec)", *GroupName, *GroupSize, *status, Group.bandwidth));
+						dAttributes.Add(Attributes);
+					}
+				}
+			}
+			if (bShowGroups && m_Buckets[iBucket].size > 0.0)
+			{
+				dString.Add(TString(" "));
+				dAttributes.Add(Attributes);
+			}
+		}
+		m_streamJobListCritSec.Enter();
+		if (!m_currentExternalJobName.IsEmpty())
+		{
+			dString.Add(TString("Executing external job \"%s\"...", *m_currentExternalJobName));
+			Attributes.color.Set(1.0f, 0.75f, 0.75f, 0.75f);
+			dAttributes.Add(Attributes);
+		}
+		m_streamJobListCritSec.Exit();
+		dString.Add(Summary);
+		Attributes.color.Set(1.0f, 0.75f, 0.75f, 0.75f);
+		dAttributes.Add(Attributes);
+		int iWarning = m_validationWarnings.Length();
+		while (iWarning--)
+		{
+			dWarningStrings.Add(m_validationWarnings[iWarning]);
+		}
+	}
+}
 
 
 

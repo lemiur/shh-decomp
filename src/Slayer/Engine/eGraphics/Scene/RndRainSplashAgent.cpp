@@ -2,6 +2,9 @@
 #include "../material/RndDynamicTexture.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "RndLight.hpp"
+#include "../Geometry/RndIMM.h"
+#include "../VisualHints/RndVisualHint_RainSplash.h"
+#include "../system/RndCameraState.hpp"
 
 static unsigned int s_ReferenceCount; // GLOBAL: SHH 0x11e56154
 static TRndTexture* s_pSharedDepthBuffer; // GLOBAL: SHH 0x11e56158
@@ -126,8 +129,115 @@ bool TRndRainSplashAgent::SetupRainSplashDepthTexture(TRndSceneList* pSceneList)
 
 
 
-void TRndRainSplashAgent::Execute() // STUB: SHH 0x11124320 // Camera passes and weather hint updates need reconstruction.
+void TRndRainSplashAgent::Execute() // FUNCTION: SHH 0x11124320
 {
+	static TRndVisualHintT_WeatherData* s_pCeilingHint[8];
+	unsigned int numHints = 0;
+
+	if (m_pInputLists[0])
+	{
+		TRndSceneLink* runner = m_pInputLists[0]->m_renderableList.GetHead();
+		while (runner)
+		{
+			TRndRenderable* pRenderable = (TRndRenderable*)runner->m_pData;
+			TRndRenderableType renderableType = pRenderable->GetRenderableType();
+			if (renderableType == RND_RENDERABLE_IMMBATCH || renderableType == RND_RENDERABLE_INSTANCEDIMMBATCH)
+			{
+				TRndRenderable* pTemplateRenderable = pRenderable;
+				if (renderableType == RND_RENDERABLE_INSTANCEDIMMBATCH)
+					pTemplateRenderable = ((TRndInstancedImmGeometry*)pRenderable)->m_pTemplateGeometry;
+				TRndVisualHint* pHint = pTemplateRenderable->m_visualHints[0].GetFirstHintOfType(RND_VISUALHINT_WEATHER_DATA, RND_VISUALHINTLIFE_TEMPORARY);
+				if (pHint)
+				{
+					TRndVisualHintT_WeatherData* pSplashHint = (TRndVisualHintT_WeatherData*)pHint;
+					unsigned int i;
+					for (i = 0; i < numHints; ++i)
+					{
+						if (s_pCeilingHint[i] == pSplashHint)
+							break;
+					}
+					if (i == numHints)
+					{
+						s_pCeilingHint[i] = pSplashHint;
+						++numHints;
+					}
+				}
+			}
+			runner = runner->m_pNext;
+		}
+	}
+	else
+	{
+		return;
+	}
+
+	if (numHints == 0)
+		return;
+
+	TVector cameraPosition;
+	cameraPosition.x = s_pCeilingHint[0]->GetGridCenter().x;
+	cameraPosition.y = TRndPortalAgent::GetAllSectorsTop().y;
+	cameraPosition.z = s_pCeilingHint[0]->GetGridCenter().z;
+
+	TVector lookAtVector;
+	lookAtVector.x = s_pCeilingHint[0]->GetGridCenter().x;
+	lookAtVector.y = TRndPortalAgent::GetAllSectorsBottom().y;
+	lookAtVector.z = s_pCeilingHint[0]->GetGridCenter().z;
+
+	s_pGridProjector->SetLookAtMatrix(cameraPosition, lookAtVector);
+	TRndCameraState::PushCurrent(s_pGridProjector);
+	s_pGridProjector->GetRenderTarget()->SetDiscardFlag();
+
+	if (s_pCeilingHint[0]->IsBlockable())
+	{
+		m_portalAgent.SetInputList(0, m_pInputLists[0]);
+		m_portalAgent.SetExecutionHints(0x78);
+		m_portalAgent.Execute();
+
+		unsigned int sortingAgentDiscardFlags = 0x10c740;
+		unsigned int blockerFlags = s_pCeilingHint[0]->GetBlockableFlags();
+		if (!(blockerFlags & 1))
+			sortingAgentDiscardFlags |= 0x800;
+		if (!(blockerFlags & 2))
+			sortingAgentDiscardFlags |= 0x1000;
+		if (!(blockerFlags & 4))
+			sortingAgentDiscardFlags |= 0x2000;
+		if (!(blockerFlags & 1))
+			sortingAgentDiscardFlags |= 0x800;
+
+		m_sortingAgent.SetExecutionHints(sortingAgentDiscardFlags | 0x8 | 0x80000 | 0x10000);
+		m_sortingAgent.SetInputList(0, m_portalAgent.GetOutputList(1, 0));
+		m_sortingAgent.SetInputList(1, m_portalAgent.GetOutputList(2, 0));
+		m_sortingAgent.Execute();
+
+		m_renderAgent.SetExecutionHints(3);
+		m_renderAgent.SetRenderableInputList(0, m_sortingAgent.GetOutputList(7, 0), (TRndMode)4, false);
+		m_renderAgent.SetRenderableInputList(1, m_sortingAgent.GetOutputList(1, 0), (TRndMode)4, false);
+		m_renderAgent.Execute();
+	}
+	else
+	{
+		TRndCameraState::BeginContext(0, false);
+		TRndCameraState::EndContext();
+	}
+
+	float depthToWorldCoefficients[4];
+	float projToDepthCoefficients[4];
+	TRndCameraState::GetDepthCoefficients(depthToWorldCoefficients[0], depthToWorldCoefficients[1], depthToWorldCoefficients[2], depthToWorldCoefficients[3]);
+	TRndCameraState::GetDepthCoefficientsForDepthTextureRendering(projToDepthCoefficients[0], projToDepthCoefficients[1], projToDepthCoefficients[2], projToDepthCoefficients[3]);
+
+	for (unsigned int i = 0; i < numHints; ++i)
+	{
+		s_pCeilingHint[i]->SetCameraHeight(cameraPosition.y);
+		s_pCeilingHint[i]->SetProjectorLight(s_pGridProjector);
+		s_pCeilingHint[i]->SetDepthTexture(s_pRenderTarget);
+		s_pCeilingHint[i]->SetDepthToWorldCoefficients(depthToWorldCoefficients);
+		s_pCeilingHint[i]->SetProjToDepthCoefficients(projToDepthCoefficients);
+	}
+
+	TRndCameraState::PopCurrent();
+	TRndFrameBuffer fb(0, true);
+	TRndCameraState::SetRenderTarget(fb, true);
 }
 
 

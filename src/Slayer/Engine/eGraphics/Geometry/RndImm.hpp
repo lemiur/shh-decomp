@@ -94,7 +94,7 @@ inline void TRndImm::SetMaterial(TRndTexture* pTexture, const unsigned int mater
 
 
 
-inline void TRndImm::SetMaterial(TResource<TRndTexture> pTexture, const unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold) // STUB: SHH 0x10199c60
+inline void TRndImm::SetMaterial(TResource<TRndTexture> pTexture, const unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold) // FUNCTION: SHH 0x10199c60
 {
 	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
 	ASSERT(tmpData.m_pIMMGeom==NULL);
@@ -123,7 +123,7 @@ inline void TRndImm::SetMaterial(TResource<TRndTexture> pTexture, const unsigned
 
 
 
-inline void TRndImm::End() // STUB: SHH 0x10199d80
+inline void TRndImm::End() // FUNCTION: SHH 0x10199d80
 {
 	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
 	ASSERT(tmpData.m_pIMMGeom);
@@ -399,4 +399,85 @@ inline void TRndImmStreamAPI::SetData(void* pData)
 	MemCpy(m_pBuffer, pData, m_format.m_stride);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TRndImmStreamAPI::SetPointSprite(const TVectorP& pos, const TColor& color, float size)
+{
+	ASSERT(m_pBuffer);
+	SetPosition(pos.x, pos.y, pos.z);
+	SetColor(color);
+	SetUV(size, 0.0f);
+}
 #endif

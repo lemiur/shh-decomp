@@ -236,7 +236,7 @@ private:
 }; // sizeof 0x100
 
 struct TAI;
-struct TAIHintFilterSpecifier;
+struct IAIHint; struct TAIHintFilterSpecifier { bool (*m_pCallback)(TAI*, IAIHint*, void*, float, float&); void* m_pData; };
 
 struct TAIWorkingMemory : public TAIObjectBase
 {

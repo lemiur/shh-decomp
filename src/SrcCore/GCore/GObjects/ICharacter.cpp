@@ -72,13 +72,13 @@ static const TIDString g_idsDefault("Default");
 #include "ScriptFX.h"
 #include "GameCharState.h"
 #include "ReactionSystem.h"
+#include "XMLDataLoader.hpp"
 
-
-
-
-
-
-
+static const char* g_pCharacterTextureSuffix = 0;
+#include "DodgeTable.h"
+#include "IFXHandleManager.h"
+#include "../../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
+#include "ITeleport.h"
 
 
 
@@ -576,98 +576,98 @@ void ICharacterVariationManager::PreCache() // FUNCTION: SHH 0x10513130
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool ICharacterVariationManager::InitXML() // FUNCTION: SHH 0x10513330
+{
+	m_bInited = true;
+	bool bForceGen = false;
+	TFileName fileName("gameinfo\\CharacterVariations.xml");
+	TFileName PathFilename("gameinfo\\CharacterVariations\\*.*");
+	TFileName finalFile("gameinfo\\FinalCharacterVariation.xmb");
+
+
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML)
+	{
+		bForceGen = IStandard->base.pIF->pStaticParams->forceGenBinaryXML;
+		if (!bForceGen && IStandard->base.pIF->pStaticParams->genBinaryXML)
+		{
+			unsigned int binTime = 0;
+			if (const TStdFileHandle* pFinalFile = StdFile::Open(ReadAccess, finalFile.GetFullFilePath(), false))
+			{
+				binTime = StdFile::TimeAndDate(pFinalFile);
+				StdFile::Close(pFinalFile);
+			}
+			unsigned int fileTime = 0;
+			if (const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, fileName.GetFullFilePath(), false))
+			{
+				fileTime = StdFile::TimeAndDate(fileHandle);
+				if (fileTime > binTime)
+					bForceGen = true;
+				StdFile::Close(fileHandle);
+			}
+
+
+			if (!bForceGen)
+			{
+				TArray<TFileName> dSearch;
+				if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, RESOURCETYPE_XML, dSearch))
+				{
+					for (int i = 0; !bForceGen && i < dSearch.Length(); i++)
+					{
+						const TStdFileHandle* pSearchFile = StdFile::Open(ReadAccess, dSearch[i].GetFullFilePath(), false);
+						if (pSearchFile)
+						{
+							fileTime = StdFile::TimeAndDate(pSearchFile);
+							if (fileTime > binTime)
+								bForceGen = true;
+							StdFile::Close(pSearchFile);
+						}
+					}
+				}
+			}
+		}
+		if (!bForceGen && IStandard->base.pIF->pRes->QueryResourceExists(finalFile, RESOURCETYPE_BINARY_XML))
+		{
+			if (!TXMLDataLoader::XML_Deserialize("CharacterList", m_XML, finalFile, true))
+			{
+				Warning((TWarningCategory)7, TString("CharacterVariationManager: Parse failed for %s file", finalFile));
+			}
+			return true;
+		}
+	}
+	if (!TXMLDataLoader::XML_Deserialize("CharacterList", m_XML, fileName, false))
+	{
+		Warning((TWarningCategory)7, "Parse failed for CharacterVariations.xml file");
+	}
+
+
+
+
+
+
+
+	TArray<TFileName> dSearch;
+
+	if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, RESOURCETYPE_XML, dSearch))
+	{
+
+
+		for (int i = 0; i < dSearch.Length(); i++)
+		{
+
+			if (!TXMLDataLoader::XML_Deserialize("CharacterList", m_XML, dSearch[i], false))
+			{
+				Warning((TWarningCategory)7, TString("CharacterVariationManager: Parse failed for %s file", dSearch[i]));
+			}
+		}
+	}
+
+
+
+
+	if (bForceGen)
+		TXMLDataLoader::XML_SerializeBinary(m_XML, finalFile);
+	return true;
+}
 void ICharacterVariationManager::SlayEd_SetVariation(ICharacter* pChar, TInstRenderDataMesh* pMesh, TIDString) // FUNCTION: SHH 0x105139d0
 {
 }
@@ -761,47 +761,47 @@ void ICharacterVariationManager::TXML::TCharacter::XML_Serialize(TXMLPropertyFor
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pChar) // STUB: SHH 0x10513fa0 // 1533/1533 (96.9%): 4B extra frame slot at [ebp-0x138] and pName/nPos/name slot order
+{
+	m_meshNames.Add(pChar->m_pMesh->GetNameID());
+	for (unsigned short i = 0, num = pChar->m_pMesh->m_pModel->GetNumMeshes(); i < num; ++i)
+	{
+		TRndMeshStatic* pMesh = 0;
+		pMesh = pChar->m_pMesh->m_pModel->GetMesh(i);
+		if (pMesh)
+		{
+			const char* pName = pMesh->GetName();
+			TString name(pName);
+			int nPos = name.InStr("_LOD");
+			if (nPos == -1) nPos = name.InStr("LOD");
+			if (nPos == -1)
+			{
+				TIDString idsName(pName);
+				bool bFound = false;
+				for (unsigned int j = 0, count = m_dCharacterParts.Length(); !bFound && j < count; j++)
+					if (idsName == m_dCharacterParts[j].m_idsMeshPartName) bFound = true;
+				if (!bFound)
+				{
+					TLod& lod = m_dCharacterParts.AddAndGet(TLod());
+					lod.m_idsMeshPartName = TIDString(idsName);
+					lod.m_dMeshPartLodNames.Add(lod.m_idsMeshPartName);
+				}
+			}
+			else
+			{
+				name.SetLength(nPos);
+				TIDString idsName(name.GetBufPtr());
+				bool bFound = false;
+				for (unsigned int j = 0, count = m_dCharacterParts.Length(); !bFound && j < count; j++)
+					if (idsName == m_dCharacterParts[j].m_idsMeshPartName) { bFound = true; TIDString idsLodName(pName); m_dCharacterParts.At(j).m_dMeshPartLodNames.Add(idsLodName); }
+				if (!bFound)
+				{
+					TLod& lod = m_dCharacterParts.AddAndGet(TLod());
+					lod.m_idsMeshPartName = idsName;
+					TIDString idsLodName(pName); lod.m_dMeshPartLodNames.Add(idsLodName);
+				}
+			}
+		} } }
 bool ICharacterVariationManager::PartExists(ICharacter* pChar, TIDString idsMeshPartName) // FUNCTION: SHH 0x105145a0
 {
 	if (!pChar->m_pCharacterVarition)
@@ -1908,58 +1908,58 @@ bool ICharacter::CanDieFromDamage(const TGDamage* damage) // FUNCTION: SHH 0x105
 }
 
 
+void ICharacter::Prop_Serialize() // FUNCTION: SHH 0x10519ee0
+{
+	IObject::Prop_Serialize();
 
+	if (TGO::RunningEditor() && pBaseInformation)
+	{
+		m_animPreview.Prop_Serialize(GetClassScriptDef(), (const char*)pBaseInformation->m_ScriptName);
+	}
 
+	GetClassScriptDef()->Prop_AddDataDrpIDStr("Character Variations", m_idsVariationName, 0, m_dVariationNames)->SetHelpText("Select the Character Variation")->nSlayEdPropType = 2;
 
+	GetClassScriptDef()->Prop_AddBool("Disable Occlusion Fading?", m_disallowNearFade, 0)->SetHelpText("Stop this particular character from fading when occluding player.");
 
+	GetClassScriptDef()->Prop_AddClr("Ambient light", reinterpret_cast<TRGB&>(m_ambient.r), 0)->SetHelpText("This is the ambient color applied to the materials of this entity (only applies to meshes)");
 
+	static const char* pControllerDesc[] = { "Input Stream 1", "Input Stream 2", "Input Stream 3", "Input Stream 4", "Null" };
+	GetClassScriptDef()->Prop_AddDrp("Controller Id", (unsigned int&)inputId, 0, pControllerDesc, 5);
+	GetClassScriptDef()->Prop_AddInstPtr("Trigger When Hit", m_pTriggerWhenHit, 0);
+	GetClassScriptDef()->Prop_AddInstPtr("Trigger When Dying", m_pTriggerWhenDying, 0);
+	GetClassScriptDef()->Prop_AddInstPtr("Trigger When Dying From Player", m_pTriggerWhenDyingFromPlayer, 0);
+	GetClassScriptDef()->Prop_AddInstPtr("Trigger When No Health", m_pTriggerWhenNoHealth, 0)->SetHelpText("Use Low Health Level below to determine when this trigger goes off.");
+	GetClassScriptDef()->Prop_AddInstPtr("Trigger When Stunned", m_pTriggerWhenStunned, 0)->SetHelpText("Triggered when character is stunned.");
+	GetClassScriptDef()->Prop_AddFlt("Low Health Level", m_lowHealthLevel, 0, 0.0f, 1000.0f)->SetHelpText("Determines when Trigger When No Health above is activated");
+	GetClassScriptDef()->Prop_AddFlt("Initial Health Percent", m_initialHealthPercent, 0, 0.0f, 1.0f)->SetHelpText("Starting health is this percentage of max.");
+	GetClassScriptDef()->Prop_AddBool("AI Enabled During Cutscenes", m_bAIEnabledDuringCutscenes, 0)->SetHelpText("When set, this character will be under ai control during cutscenes.");
+	GetClassScriptDef()->Prop_AddBool("Cinematic Death?", m_bCinematicDeath, 0)->SetHelpText("Don't do the regular death - let a cinematic handle it.");
+	GetClassScriptDef()->Prop_AddBool("Invincible?", m_bInvincible, 0)->SetHelpText("Can't be stunned or die.");
+	GetClassScriptDef()->Prop_AddBool("Unlimited Ammo", m_UnlimitedAmmo, 0)->SetHelpText("If this is true then the character will use no ammo when reloading");
+	GetClassScriptDef()->Prop_AddBool("Apply min anim tween?", m_applyAutoMinTween, 0)->SetHelpText("If FALSE, then all tween times are literal - otherwise, each char's 'minimum' tween will be used, which varies based on character, sequence type, and game state");
+	GetClassScriptDef()->Prop_AddBool("Exclude combat anims?", m_excludeCombatAnims, 0)->SetHelpText("If the character can never get into a combat situation, this will not take up the memory");
+	GetClassScriptDef()->Prop_AddBool("Reactions in cinematics?", m_bReactionsInCinematics, 0)->SetHelpText("Should we allow reactions when playing cinematics for this character.");
+	GetClassScriptDef()->Prop_AddInstPtr("Triggered when spawned", m_pTriggerWhenSpawned, 0)->SetHelpText("When this character is spawned by the character manager it will trigger this.");
+	GetClassScriptDef()->Prop_AddInstPtrList("Triggered from script 0", m_ddScriptTriggerEventList[0], 256, 0);
+	GetClassScriptDef()->Prop_AddInstPtrList("Triggered from script 1", m_ddScriptTriggerEventList[1], 256, 0);
+	GetClassScriptDef()->Prop_AddInstPtrList("Triggered from script 2", m_ddScriptTriggerEventList[2], 256, 0);
+	GetClassScriptDef()->Prop_AddInstPtrList("Triggered from script 3", m_ddScriptTriggerEventList[3], 256, 0);
+	GetClassScriptDef()->Prop_AddInstPtrList("Triggered from script 4", m_ddScriptTriggerEventList[4], 256, 0);
+	GetClassScriptDef()->Prop_AddFlt("Delay Destroy", m_delayDestroy, 0, -1.0f, 1e38f)->SetHelpText("How long the character stays around after death.  Leave at 0 to use script defaults. Set to -1 to keep it around forever (not recommended).");
+	static const char* pTeleportDesc[] = { "Sequential", "Random", "Closest to player", "Farthest from player" };
+	GetClassScriptDef()->Prop_AddDrp("Teleport Target Determination", (unsigned int&)m_nTeleportBehavior, 0, pTeleportDesc, 4);
+	GetClassScriptDef()->Prop_AddInstPtrList("Teleport Targets", m_dTeleportTarget, 32, 0, ITeleportTarget::GetRTTI());
+	GetClassScriptDef()->Prop_AddFlt("Stun Override", m_StunMaxPoints, 0, 1.0f, 100000.0f)->SetHelpText("This is the stun points the character");
 
+	if (pBaseInformation)
+	{
+		const char* dropDesc[1024];
+		int count = pBaseInformation->Get_StringList(dropDesc);
+		GetClassScriptDef()->Prop_AddDrp("Mesh Choice", m_MeshIdentifier, 0, dropDesc, count)->nSlayEdPropType = 2;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	GetClassScriptDef()->Prop_AddBool("Use HiRes Shadows", m_UseHiResShadows, 0)->SetHelpText("TRUE means the character has much higher res shadows. Only use this for cinematic characters!");
+}
 
 
 
@@ -2235,12 +2235,30 @@ TRegisterCapsule* ICharacter::QueryCapsule(const physics::TCollisionRep* rep) //
 
 
 
+bool ICharacter::InitMinimal() // FUNCTION: SHH 0x1051bb40
+{	if (initialized) return true;
+	TTimerManager::PushTimer(__FILE__, __LINE__, "InitCharMin");
+	if (!pBaseInformation) return false;
+	m_className = pBaseInformation->m_ScriptName;
+	if (!Set_Mesh(m_MeshIdentifier))
 
 
 
 
 
+	{
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		return false;
+	}
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "InitCharMesh");
+	Mem_PushCategory("Char", (TMemoryGroup)1);
+	if (m_TextureIndexStart)
+		g_pCharacterTextureSuffix = pBaseInformation->m_textureSet[m_TextureIndexStart - 1];
+	if (m_pTextureSuffixOverride)
+		g_pCharacterTextureSuffix = m_pTextureSuffixOverride;
+	bool loaded = Load_Mesh();
+	g_pCharacterTextureSuffix = 0;
 
 
 
@@ -2249,7 +2267,40 @@ TRegisterCapsule* ICharacter::QueryCapsule(const physics::TCollisionRep* rep) //
 
 
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	if (!loaded)
+	{
+		TFileName name;
+		m_meshSpec.GetResourceLockName(name);
+		Warning((TWarningCategory)3, TString("Character mesh failed to load from filespec '%s'", name.GetFile((AppendFileType)1)));
 
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		Mem_PopCategory("Char");
+		return false;
+	}
+	if (m_pBoneInfo)
+	{
+		SetHeadBoneIndex(m_pBoneInfo->m_headBoneName);
+		SetChestBoneIndex(m_pBoneInfo->m_chestBoneName);
+		SetTargetingBoneIndex(m_pBoneInfo->m_targetingBone);
+	}
+	if (Mem_IsInLevelHeap())
+		InitCharacterAndCombatBounds();
+	if (!InitScriptMinimal())
+	{
+		Mem_PopCategory("Char");
+		return false;
+	}
+	const scripting::TScriptCharacterInfo* pInfo = m_script->GetClassInfo();
+	for (int i = 0; i < pInfo->m_boneGroups.Length(); ++i)
+		m_pMesh->RegisterBoneGroup(pInfo->m_boneGroups[i].slot, pInfo->m_boneGroups[i].boneGroupName);
+	m_pMesh->FacialAnimation_Setup(pInfo->m_facialAnims[0] ? pInfo->m_facialAnims[0] : "", pInfo->m_facialAnims[1] ? pInfo->m_facialAnims[1] : "", pInfo->m_facialAnims[2] ? pInfo->m_facialAnims[2] : "", pInfo->m_facialAnims[3] ? pInfo->m_facialAnims[3] : "", pInfo->m_facialAnims[4] ? pInfo->m_facialAnims[4] : "");
+	m_pMesh->FacialAnimation_SetupHeadTracking(pInfo->m_sightbone, pInfo->m_headbone, pInfo->m_lshoulderbone, pInfo->m_rshoulderbone);
+	m_pMesh->Update_Base(Mtx_GetWorld(), 0.0f, Render_GetScale(), m_vRndBoundOffset);
+	if (this == TGO::GetPlayer())
+		m_renderClassify = 3;
+	initialized = true;
+	Mem_PopCategory("Char");
 
 
 
@@ -2284,46 +2335,12 @@ TRegisterCapsule* ICharacter::QueryCapsule(const physics::TCollisionRep* rep) //
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	return true;
+}
 
 bool ICharacter::SetHeadBoneIndex(const TIDString& bonename) // FUNCTION: SHH 0x1051c0d0
 {
-
 	if (m_headtrackmgr.HeadBoneIndex() == -1)
 	{
 		short headBoneIndex;
@@ -2338,33 +2355,16 @@ bool ICharacter::SetChestBoneIndex(const TIDString& bonename) // FUNCTION: SHH 0
 		GetBoneIndex(bonename, m_chestBoneIndex);
 	return m_chestBoneIndex != -1;
 }
-
 bool ICharacter::SetTargetingBoneIndex(const TIDString& bonename) // FUNCTION: SHH 0x1051c190
 {
 	if (m_idTargetingBone == -1)
 		GetBoneIndex(bonename, m_idTargetingBone);
 	return m_idTargetingBone != -1;
 }
-
-
-
-
-
 TCharacterInventory* ICharacter::SpawnInventory() // FUNCTION: SHH 0x1051c1e0
 {
 	return new TCharacterInventory(this);
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -3062,6 +3062,36 @@ bool ICharacter::InitScriptMinimal() // FUNCTION: SHH 0x1051ee50
 
 
 
+bool ICharacter::InitScript() // FUNCTION: SHH 0x1051f0c0
+{	TTimerManager::PushTimer(__FILE__, __LINE__, "InitCharCSVTables");
+	TReactionTable* pBodyTable = 0;
+	TReactionTable* pGrappleTable = 0;
+	TArray<TReactionTable*> pReactionTable;
+	TArray<TAttackTable*> pAttackTable;
+	TArray<TDodgeTable*> pDodgeTable;
+	if (!TGO::InShellMode())
+	{
+		pBodyTable = TReactionTable::Cache(m_script->GetClassInfo()->m_bodyTable, 1);
+		for (int i = 0; i < m_script->GetClassInfo()->m_reactionTable.Length(); ++i)
+			pReactionTable.Add(TReactionTable::Cache(m_script->GetClassInfo()->m_reactionTable[i], 0));
+		pGrappleTable = TReactionTable::Cache(m_script->GetClassInfo()->m_grappleTable, 0);
+		for (int i = 0; i < m_script->GetClassInfo()->m_attackTable.Length(); ++i)
+			pAttackTable.Add(TAttackTable::Cache(m_script->GetClassInfo()->m_attackTable[i], m_script, (unsigned char)i));
+		for (int i = 0; i < m_script->GetClassInfo()->m_dodgeTable.Length(); ++i)
+			pDodgeTable.Add(TDodgeTable::Cache(m_script->GetClassInfo()->m_dodgeTable[i], m_script, (unsigned char)i));
+	}
+	if (m_pLoadInfo)
+	{
+		TTimerManager::SetTimer("InitCharXMLTables");
+		for (int i = 0, num = m_pLoadInfo->m_eventFiles.Length(); i < num; ++i)
+		{
+			TCharEventManager* pEventManager = TCharEventManager::Create(m_pLoadInfo->m_eventFiles[i], this);
+			if (pEventManager) m_eventManagers.Add(pEventManager);
+		}
+		Mem_PushCategory("Footsteps", (TMemoryGroup)7);
+		m_pFootstepManager = new TFootstepManager(this, m_pLoadInfo->m_customFootstepRuleFile);
+		Mem_PopCategory("Footsteps");
+	}
 
 
 
@@ -3089,59 +3119,38 @@ bool ICharacter::InitScriptMinimal() // FUNCTION: SHH 0x1051ee50
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	m_script->m_attackTable = pAttackTable;
+	for (int i = 0; i < pReactionTable.Length(); ++i) m_script->m_reactTable.Add(pReactionTable[i]);
+	m_script->m_dodgeTable = pDodgeTable;
+	pScriptData->InitState(pState, pBodyTable, pReactionTable, pGrappleTable, pAttackTable, pDodgeTable);
+	if (!Ghosted()) m_script->StartFX();
+	m_script->InitSequencePoseBlendViewMappers();
+	return true;
+}
 
 void ICharacter::SpawnCapsules() // FUNCTION: SHH 0x1051f740
 {
 	if (!m_UseCharacterCapsules) return;
-
-
-
-
 	if (!pCapsules)
 	{
 		pCapsules = static_cast<ICharacterCapsules*>(TGO::Object_SpawnBegin(ICharacterCapsules::GetClassScriptDef()));
 		pCapsules->Mtx_SetWorld(Mtx_GetWorld(), true);
 		pCapsules->m_pOwner = this;
-
 		if (Ghosted())
 			pCapsules->Ghost();
 		else pCapsules->UnGhost();
-
-
 		pScriptData->pCapsules = pCapsules;
-
 		TGO::Object_SpawnEnd(pCapsules, this, m4Identity, true);
 		if (m_bInitialCapsuleDefensiveEnabled) pCapsules->Cap_DefenseStatusAll(true);
 	}
 }
-
 void ICharacter::DumpCapsules() // FUNCTION: SHH 0x1051f860
 {
 	if (pCapsules)
 		TGO::Object_Delete(pCapsules);
 	pCapsules = 0;
 }
-
 void ICharacter::ToggleInputStreamId() // FUNCTION: SHH 0x1051f8a0
 {
 	if (QueryInputStreamId() >= 4)
@@ -3157,10 +3166,7 @@ void ICharacter::ToggleInputStreamId() // FUNCTION: SHH 0x1051f8a0
 	}
 	else
 		SetInputStreamId(4);
-
 }
-
-
 void ICharacter::InitPhysics() // FUNCTION: SHH 0x1051f980
 {
 	if (pBaseInformation)
@@ -3178,23 +3184,17 @@ void ICharacter::InitPhysics() // FUNCTION: SHH 0x1051f980
 			m_pAttachedPhantom->Enable();
 	}
 }
-
-
-
-
-
-
 void ICharacter::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x1051fbc0
 {
 }
-
 void ICharacter::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x1051fbd0
 {
 }
-
 void ICharacter::DynamicSpawnSetIndex(int index) // FUNCTION: SHH 0x1051fbe0
 {
 }
+
+
 
 
 void ICharacter::SetPlayerHealth(void* lpvData) // FUNCTION: SHH 0x1051fbf0
@@ -4000,26 +4000,89 @@ void ICharacter::Object_Remove() // FUNCTION: SHH 0x105220b0
 }
 
 
+void ICharacter::DumpData() // FUNCTION: SHH 0x10522280
+{
+	if (TGO::GetPlayer() == this)
+		return;
 
+	if (IStandard->base.pIF->pStreamMgr)
+		IStandard->base.pIF->pStreamMgr->RemoveInstanceCallbacks(this);
 
+	TAITools::HandleDeadAI(GetAI(), true);
 
+	m_wounds.Reset();
 
+	delete m_lastReaction;
+	m_lastReaction = 0;
 
+	delete m_pInventory;
+	m_pInventory = 0;
 
+	m_pBoneInfo = 0;
+	m_pLoadInfo = 0;
 
+	DumpCapsules();
 
+	m_worldCollisionRep = 0;
 
+	if (pScriptData)
+	{
+		for (int i = 0; i < pScriptData->interact.pDodgeTable.Length(); ++i)
+			TDodgeTable::Uncache(pScriptData->interact.pDodgeTable[i], true);
+		pScriptData->interact.pDodgeTable.Clear();
 
+		for (int i = 0; i < pScriptData->interact.pReactTable.Length(); ++i)
+			TReactionTable::Uncache(pScriptData->interact.pReactTable[i], true);
+		pScriptData->interact.pReactTable.Clear();
 
+		for (int i = 0; i < pScriptData->interact.pAttackTable.Length(); ++i)
+			TAttackTable::Uncache(pScriptData->interact.pAttackTable[i], true);
+		pScriptData->interact.pAttackTable.Clear();
 
+		TReactionTable::Uncache(pScriptData->interact.pGrappleTable, true);
+		TReactionTable::Uncache(pScriptData->interact.pBodyTable, true);
+	}
 
+	if (pState)
+	{
+		delete pState;
+		pState = 0;
+	}
 
+	delete pScriptData;
+	pScriptData = 0;
 
+	delete m_pFootstepManager;
+	m_pFootstepManager = 0;
 
+	IFXHandleManager::ReleaseOwnedHandles(GetID());
 
+	if (m_pMesh)
+	{
+		if (!PlayingCinematic())
+		{
+			delete m_pMesh;
+			m_pMesh = 0;
+		}
+		else
+		{
+			IStreamedCinematicManager::AddDeletableMesh(m_pMesh);
+			m_pMesh = 0;
+		}
+	}
 
+	ClearAndDelete(m_eventManagers);
+	m_eventManagers.Reset();
 
+	if (DLG.m_charTable)
+	{
+		delete [] DLG.m_charTable;
+		DLG.m_charTable = 0;
+	}
 
+	delete m_profile;
+	m_profile = 0;
+}
 
 
 
@@ -4031,96 +4094,33 @@ void ICharacter::Object_Remove() // FUNCTION: SHH 0x105220b0
 
 
 
+void ICharacter::PlayFootstep(const char* footstepType, const char* option, const TIDString& boneName, float volume, float range, const float pitch) // FUNCTION: SHH 0x10522880
+{
+	if (m_pFootstepManager)
+	{
+		static const TBaseProperty* pMaterial = 0;
+		static TVector vPositionAtLastLinetrace = TVector::ZERO;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		float distSq = (Mtx_GetPosition() - vPositionAtLastLinetrace).LengthSquared();
+		if (distSq > 576.0)
+		{
+			TCollision coll;
+			TMatrix4 boneWTM;
+			TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_pMesh->GetSkelInst(), TAnimationAPI::Skel_GetBoneIndex(m_pMesh->GetSkelInst(), boneName), boneWTM);
+
+			TVector up = Mtx_GetWorld().ry;
+			if (TGO::TestCollision_LineTrace(coll, boneWTM.rl + up * 32.0f, boneWTM.rl + up * -32.0f, 0.0f, 4, 0, 0))
+			{
+				pMaterial = TSurfaceEdgePropertyManager::GetInstance()->GetBaseProperty(coll.m_surfaceMaterialId);
+			}
+			if (pMaterial)
+			{
+				m_pFootstepManager->Play(pMaterial->m_name, *m_footstepState, option, boneName, volume, range, pitch);
+			}
+			vPositionAtLastLinetrace = Mtx_GetPosition();
+		}
+	}
+}
 
 
 
@@ -4474,82 +4474,82 @@ void ICharacter::InstantKill(IObject* pKilledBy) // FUNCTION: SHH 0x10523840
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::Teleport(const TMatrix4& matrix, bool affectRotation, bool affectCamera, bool bClearSequence, bool onGround, bool removeController, bool bNotifyAI) // FUNCTION: SHH 0x10523ab0
+{
+	if (GetInteractiveMesh())
+		Event_IMSInterrupt();
+
+	if (pScriptData->m_pTargetHomer)
+		pScriptData->m_pTargetHomer->UnlockTarget();
+
+	TVector origPos = Mtx_GetWorld().rl;
+	SetAverageVelocity(TVector(0.0f, 0.0f, 0.0f));
+	SetVelocity(TVector(0.0f, 0.0f, 0.0f));
+
+	TMatrix4 finalMatrix;
+	if (affectRotation)
+	{
+		finalMatrix = matrix;
+		m_intendedFacingDir = matrix.rz;
+	}
+	else
+	{
+		finalMatrix = Mtx_GetWorld();
+		finalMatrix.rl = matrix.rl;
+	}
+
+	SetOldLocation(finalMatrix.rl);
+	SetAverageVelocity(TVector(0.0f, 0.0f, 0.0f));
+	Mtx_SetWorldNoInterp(finalMatrix, true);
+
+	if (m_worldCollisionRep)
+		m_worldCollisionRep->Teleport(Mtx_GetWorld().rl);
+
+	if (removeController)
+		Phys_RemoveController();
+
+	if (affectCamera && this == TGO::GetPlayer())
+		TGO::ResetCamera(0.0f);
+
+	if (bNotifyAI && ai)
+		ai->Event_Teleport();
+
+	if (bClearSequence)
+	{
+		pScriptData->Activation_Push("ICharacter::Teleport");
+		ExecuteScript(TIDStringLiteral("TeleportedToGround"), 0.0f, 0);
+		pScriptData->Activation_Pop();
+	}
+
+	if (m_pMesh)
+		m_pMesh->StopPositioningUsingAHO();
+
+	if (!Ghosted())
+		UpdateDistanceToGround();
+
+	if (m_DistanceToGround < 2.0f)
+	{
+		m_DistanceToGround = 0.0f;
+		pScriptData->flags |= 1;
+		pScriptData->pState->pLocals->bOnSolidGround = true;
+		pScriptData->pState->pLocals->bOnSlopingGround = false;
+	}
+	else
+	{
+		pScriptData->flags &= ~1;
+		pScriptData->flags &= ~0x400;
+	}
+
+	if (m_physicsRep)
+	{
+		const TArray<physics::TPhantom*>& phantoms = GetPhysics()->GetPhantoms();
+		for (int i = 0; i < phantoms.Length(); ++i)
+		{
+			physics::TPhantom* pPhantom = phantoms[i];
+			pPhantom->Teleport(Mtx_GetWorld(), true);
+		}
+	}
+}
 
 
 
@@ -8875,7 +8875,7 @@ template IInstance* TScriptDefTemplate<ICharacter>::CreateDefaultInstance();
 // STUB: SHH 0x10517bf0 ??1ICharacter@@UAE@XZ // Needs the attack-table, character-state, profile, and physics cleanup dependencies.
 
 
-// STUB: SHH 0x10539df0 ??0TLod@TCharacter@TXML@ICharacterVariationManager@@QAE@XZ // A LOD-building caller still needs to emit the implicit record constructor.
+// FUNCTION: SHH 0x10539df0 ??0TLod@TCharacter@TXML@ICharacterVariationManager@@QAE@XZ
 // FUNCTION: SHH 0x10539e60 ??1TLod@TCharacter@TXML@ICharacterVariationManager@@QAE@XZ
 // FUNCTION: SHH 0x1053a6a0 ??1TDialogueData@@QAE@XZ
 // FUNCTION: SHH 0x1053a720 ??1TCharacterHeadTracker@@QAE@XZ

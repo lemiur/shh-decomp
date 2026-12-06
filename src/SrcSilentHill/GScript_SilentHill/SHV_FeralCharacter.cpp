@@ -220,15 +220,15 @@ void char_script_Feral::HandleWoundDamageType(bool& bHandled, EAICharClass& atta
 // FUNCTION: SHH 0x10961150 ?Exit@?$TScriptState_feral_idle@Uchar_script_Feral@@@@UAEXXZ
 // FUNCTION: SHH 0x10961170 ?SetAnim@?$TScriptState_feral_idle@Uchar_script_Feral@@@@UAEXXZ
 // FUNCTION: SHH 0x109611b0 ?ScoreControl@?$TScriptState_feral_idle@Uchar_script_Feral@@@@UAE_NXZ
-// STUB: SHH 0x109611d0 ?ExecuteNavigation@?$TScriptState_feral_idle@Uchar_script_Feral@@@@UAEXM@Z
+// STUB: SHH 0x109611d0 ?ExecuteNavigation@?$TScriptState_feral_idle@Uchar_script_Feral@@@@UAEXM@Z // 99.9% (2510/2510): IsSqCat bool temp at [esp+4] vs named bool [esp+7]
 // FUNCTION: SHH 0x10961e20 ?ExecuteMoves@?$TScriptState_feral_idle@Uchar_script_Feral@@@@UAEXM@Z
 // FUNCTION: SHH 0x10961e40 ?DuringCommitted@?$TScriptState_feral_idle@Uchar_script_Feral@@@@UAEXM@Z
 // FUNCTION: SHH 0x10961e60 ?Init@?$TScriptState_feral_navigation@Uchar_script_Feral@@@@UAEXXZ
 // FUNCTION: SHH 0x10961e80 ?Enter@?$TScriptState_feral_navigation@Uchar_script_Feral@@@@UAEXXZ
 // FUNCTION: SHH 0x10961ec0 ?Exit@?$TScriptState_feral_navigation@Uchar_script_Feral@@@@UAEXXZ
 // FUNCTION: SHH 0x10961f00 ?SetAnim@?$TScriptState_feral_navigation@Uchar_script_Feral@@@@UAEXXZ
-// STUB: SHH 0x10962130 ?ScoreControl@?$TScriptState_feral_navigation@Uchar_script_Feral@@@@UAE_NXZ
-// STUB: SHH 0x10962420 ?ExecuteNavigation@?$TScriptState_feral_navigation@Uchar_script_Feral@@@@UAEXM@Z
+// FUNCTION: SHH 0x10962130 ?ScoreControl@?$TScriptState_feral_navigation@Uchar_script_Feral@@@@UAE_NXZ
+// FUNCTION: SHH 0x10962420 ?ExecuteNavigation@?$TScriptState_feral_navigation@Uchar_script_Feral@@@@UAEXM@Z
 // FUNCTION: SHH 0x109628d0 ?ExecuteMoves@?$TScriptState_feral_navigation@Uchar_script_Feral@@@@UAEXM@Z
 // FUNCTION: SHH 0x109628f0 ?DuringCommitted@?$TScriptState_feral_navigation@Uchar_script_Feral@@@@UAEXM@Z
 // FUNCTION: SHH 0x10962910 ?Init@?$TScriptState_feral_stalk@Uchar_script_Feral@@@@UAEXXZ

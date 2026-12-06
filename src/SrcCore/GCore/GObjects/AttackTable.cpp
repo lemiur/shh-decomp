@@ -1321,8 +1321,56 @@ TString TAttackTable::GetTableName()
 	return pLockInfo->lockName;
 }
 
-// STUB: SHH 0x106f4ee0
-// TAttackTable* TAttackTable::LoadTable(const TString& fullPath)
+inline TItemBase::TItemBase() : optional(false), offset(0) {}
+inline TItemByte::TItemByte(int _offset, unsigned char _min, unsigned char _max) : defaultValue(0), min(_min), max(_max) { offset = _offset; }
+inline TItemPowerRank::TItemPowerRank(int _offset) { offset = _offset; }
+inline TItemUnit::TItemUnit(int _offset, float _min, float _max) : defaultValue(0.0f), min(_min), max(_max) { offset = _offset; }
+inline TItemShort::TItemShort(int _offset, short _min, short _max) : defaultValue(0), min(_min), max(_max) { offset = _offset; }
+inline TItemModifiedShort::TItemModifiedShort(int _offset, int _offset2, short _min, short _max) : defaultValue(0), min(_min), max(_max), index(0), offset2(_offset2) { offset = _offset; }
+inline TItemString::TItemString(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
+inline TItemStandardFlags::TItemStandardFlags(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
+inline TItemRotationDir::TItemRotationDir(int _offset) : defaultValid(false), defaultValue(0) { offset = _offset; }
+inline TItemReverseRotationDir::TItemReverseRotationDir(int _offset) : defaultValid(false), defaultValue(0) { offset = _offset; }
+inline TItemRotationAngle::TItemRotationAngle(int _offset) : defaultValid(false), defaultValue(0) { offset = _offset; }
+inline TItemAggression::TItemAggression(int _offset) { offset = _offset; }
+inline TItemCharState::TItemCharState(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
+inline TItemCharSeqCategory::TItemCharSeqCategory(int _offset, int _offsetNotCategories, int _offsetClasses, bool _mustContainData) : mustContainData(_mustContainData), offsetNotCategories(_offsetNotCategories), offsetClasses(_offsetClasses) { offset = _offset; }
+inline TItemCounterCategory::TItemCounterCategory(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
+inline TItemMoveCondition::TItemMoveCondition(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
+inline TItemMoveRequirement::TItemMoveRequirement(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
+inline TItemCharSubClass::TItemCharSubClass(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
+inline TItemPickup::TItemPickup(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
+inline TItemStunDamage::TItemStunDamage(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
+
+// STUB: SHH 0x106f4ee0 // 18652B CSV field-loader registration and row parsing not yet reconstructed.
+TAttackTable* TAttackTable::LoadTable(const TString& fullPath)
+{
+	TAttackEntry entryDefault;
+	TAttackEntry entryInit(0);
+	TArray<TTableField*> fields;
+	fields.Add(new TTableField(fullPath));
+	fields[0]->dData.Add(new TItemByte(0, 0, 255));
+	fields[0]->dData.Add(new TItemPowerRank(0));
+	fields[0]->dData.Add(new TItemUnit(0, 0.0f, 1.0f));
+	fields[0]->dData.Add(new TItemShort(0, 0, 100));
+	fields[0]->dData.Add(new TItemModifiedShort(0, 0, 0, 100));
+	fields[0]->dData.Add(new TItemString(0, false));
+	fields[0]->dData.Add(new TItemStandardFlags(0, false));
+	fields[0]->dData.Add(new TItemRotationDir(0));
+	fields[0]->dData.Add(new TItemReverseRotationDir(0));
+	fields[0]->dData.Add(new TItemRotationAngle(0));
+	fields[0]->dData.Add(new TItemAggression(0));
+	fields[0]->dData.Add(new TItemCharState(0, false));
+	fields[0]->dData.Add(new TItemCharSeqCategory(0, 0, 0, false));
+	fields[0]->dData.Add(new TItemCounterCategory(0, false));
+	fields[0]->dData.Add(new TItemMoveCondition(0, false));
+	fields[0]->dData.Add(new TItemMoveRequirement(0, false));
+	fields[0]->dData.Add(new TItemCharSubClass(0, false));
+	fields[0]->dData.Add(new TItemPickup(0, false));
+	fields[0]->dData.Add(new TItemStunDamage(0, false));
+	ClearAndDelete(fields);
+	return 0;
+}
 
 
 // FUNCTION: SHH 0x106f97c0
@@ -1449,3 +1497,25 @@ template void TArray<TAttackEntry>::Erase(TAttackEntry*, TAttackEntry*);
 // FUNCTION: SHH 0x106ffff0 ??4TAttackEntry@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10700360 ??$MoveOpt@PAUTAttackEntry@@PAU1@@detail@opt@@YAXPAUTAttackEntry@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x106fb450 ??_GTGenericTable@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fb4d0 ??0TAttackEntry@@QAE@XZ
+// FUNCTION: SHH 0x106fb5e0 ??0TAttackEntry@@QAE@PBX@Z
+// FUNCTION: SHH 0x106fb890 ??_GTItemBase@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fba60 ??_ETItemByte@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fbbd0 ??_GTItemPowerRank@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fbd40 ??_ETItemUnit@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fbe80 ??_GTItemShort@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fc120 ??_ETItemModifiedShort@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fc210 ??_ETItemString@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fc440 ??_ETItemStandardFlags@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fc720 ??_GTItemRotationDir@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fca00 ??_GTItemReverseRotationDir@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fcaa0 ??_ETItemRotationAngle@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fcb70 ??_GTItemAggression@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fcc80 ??_ETItemCharState@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fcf00 ??_ETItemCharSeqCategory@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fd000 ??_ETItemCounterCategory@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fd600 ??_ETItemMoveCondition@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fd650 ??_GTItemMoveRequirement@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fd7b0 ??_ETItemCharSubClass@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fd960 ??_GTItemPickup@@UAEPAXI@Z
+// FUNCTION: SHH 0x106fda60 ??_GTItemStunDamage@@UAEPAXI@Z

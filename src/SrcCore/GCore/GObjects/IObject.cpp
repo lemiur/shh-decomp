@@ -43,11 +43,11 @@
 #include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
 #include "GWatchState.h"
 #include "TInstRenderData.h"
-
-
+#include "StdMathHomogeneousMatrix.h"
+#include <stdio.h>
 
 // IObject::m_triggerFlags bits; the names follow the "Trigger Flags" property labels in Prop_Serialize.
-static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+static inline TEInterface* IEngine() { return IStandard->base.pIF; } struct TIDLinkHash : public THash<IInstance*> {};
 enum
 {
 	TriggerToggles = 0x1,
@@ -931,35 +931,35 @@ void IObject::FixupInstancePtrs() // FUNCTION: SHH 0x1033cae0
 
 
 
+void IObject::UpdateIDLinks(TIDLinkHash& aIDLinkHash, unsigned int nUpdateTypes) // FUNCTION: SHH 0x1033cb00
+{
+	IInstance::UpdateIDLinks(aIDLinkHash, nUpdateTypes);
 
+	if (nUpdateTypes & UpdateHierarchy)
+	{
+		if (m_dChildren.Length())
+		{
+			TArray<IInstancePtr<IObject> > aChildList(m_dChildren);
+			m_dChildren.Clear();
 
+			for (int i = 0, nCount = aChildList.Length(); i < nCount; ++i)
+			{
+				IObject* pChild = rtti_cast<IObject>(aIDLinkHash.Find((unsigned int)(IObject*)aChildList[i]));
+				if (pChild)
+					pChild->Hier_SetParent(this);
+			}
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (IObject* pParent = rtti_cast<IObject>(aIDLinkHash.Find((unsigned int)(IObject*)m_pParent)))
+		{
+			if (!pParent->Hier_IsChild(this) && !pParent->Hier_IsChild((IObject*)GetID()))
+			{
+				m_pParent = (IObject*)NULL;
+				Hier_SetParent(pParent);
+			}
+		}
+	}
+}
 
 
 
@@ -1259,216 +1259,216 @@ void IObject::UnGhost() // FUNCTION: SHH 0x1033d770
 	for (unsigned int i = 0, nEffects = m_dLightEffects.Length(); i < nEffects; i++)
 		m_dLightEffects[i].UnGhost();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IObject::GlobalSendTrigger(IObject* pObject, bool unTrigger, IObject* pFrom, bool _bCinematicsTrigger, const TString* pCinematicName, bool bRelative) // STUB: SHH 0x1033d860
+{
+	bool bResult = true;
+	int nErrorCode = 0;
+
+	TTriggerInfo aDummyData;
+	bool bUntriggered = false;
+	bool bPlayedCinematic = false;
+	if (pFrom)
+		aDummyData.m_TriggerFilter = pFrom->m_DEBUG_TriggerFilter;
+	unsigned int nTriggerEventID = TGO::AddNewTriggerEvent(aDummyData);
+
+	if (pObject->m_sleepData.Asleep())
+		TGO::WakeObject(pObject);
+
+	bool bCinematicsTrigger = _bCinematicsTrigger;
+	if (bCinematicsTrigger)
+	{
+		if (!pObject->m_pCinematics || (pObject->m_pCinematics->GetCinematicList().Length() != 1 && (!pCinematicName || pObject->m_pCinematics->Find(**pCinematicName) < 0)))
+		{
+			pObject->ObjLog(TString("IObject::GlobalSendTrigger : Object '%s' has no cinematic with specified name : converting to a regular trigger.", pObject->m_instanceName.ToCharPtr()));
+			bCinematicsTrigger = false;
+		}
+		else if (pObject->Cine_GetState() == CINESTATE_DIRECTOR_PLAYING)
+		{
+			pObject->ObjLog(TString("%s : CinematicsTrigger called on object that is under director control: converting to a regular trigger.", pObject->m_instanceName.ToCharPtr()));
+			bCinematicsTrigger = false;
+		}
+	}
+
+	if (!pObject->EnablerEnabled())
+	{
+		bResult = false;
+		nErrorCode = 1;
+	}
+
+	if (bResult && (pObject->Disabled() || pObject->m_waitingForDeletion))
+	{
+		if (pObject->Disabled() == 1)
+		{
+			TGO::UIMessage(TString("You are triggering an object of type '%s' (id=0x%08X), which failed to properly init", pObject->GetScriptName(), pObject->id), true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		}
+		nErrorCode = 4;
+		bResult = false;
+	}
+
+	if (bResult && !bCinematicsTrigger && !unTrigger)
+	{
+		if ((pObject->m_triggerFlags & (0x80000000 | TriggerOnlyOnce)) == (0x80000000 | TriggerOnlyOnce))
+		{
+			bResult = false;
+			nErrorCode = 2;
+		}
+	}
+
+	int nDepth = 0;
+	if (bResult && pFrom && !(pFrom->m_triggerFlags & IgnoreTriggerLoops))
+	{
+		for (IObject* pLoop = pFrom->m_pPreviousTrigger; pLoop && pLoop != pFrom; pLoop = pLoop->m_pPreviousTrigger)
+		{
+			if (pLoop == pObject)
+			{
+				bResult = false;
+				nErrorCode = 3;
+			}
+			nDepth++;
+			if (nDepth > 64)
+			{
+				TString message("You have an infinite trigger loop:\n");
+				nDepth = 0;
+				for (IObject* pLoop2 = pFrom; pLoop2 && pLoop2 != pFrom; pLoop2 = pLoop2->m_pPreviousTrigger)
+				{
+					message.Append(TString("  %s (id %d)\n", pLoop2->GetScriptName(), pLoop2->id));
+					nDepth++;
+					if (nDepth == 8)
+						break;
+				}
+				Abort(message);
+			}
+		}
+	}
+
+	bool bTriggered = false;
+	bool bPassUntrigger = false;
+	if (bResult)
+	{
+		if (pFrom != pObject && pFrom)
+			pObject->m_pPreviousTrigger = pFrom;
+
+		bool bToggle = pFrom && (pFrom->m_triggerFlags & TriggerToggles);
+		bool bApplyUntrigger = pFrom && (pFrom->m_triggerFlags & ApplyUnTrigger);
+
+		if (bCinematicsTrigger && !unTrigger)
+		{
+			if (IStandard->base.pIF->pStaticParams)
+			{
+				if (TGO::PlayCinematics())
+				{
+					pObject->CinematicsTrigger(*pCinematicName, bRelative, CINESTATE_PLAY);
+					bPlayedCinematic = true;
+					bTriggered = true;
+				}
+				else
+				{
+					if (pCinematicName)
+					{
+						TGO::UIMessage(TString("IObject '%s' : Cinematic '%s' not being played.", pObject->m_instanceName.ToCharPtr(), **pCinematicName), false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+					}
+					nErrorCode = 5;
+					bResult = false;
+				}
+			}
+			else
+			{
+				nErrorCode = 6;
+				bResult = false;
+			}
+		}
+		else if (!unTrigger)
+		{
+			if ((bToggle && (pObject->m_triggerFlags & 0x80000000)) || bApplyUntrigger)
+			{
+				pObject->UnTrigger();
+				bUntriggered = true;
+				pObject->m_triggerFlags &= ~0x80000000;
+				bTriggered = true;
+				bPassUntrigger = true;
+			}
+			else
+			{
+				pObject->Trigger();
+				pObject->m_triggerFlags |= 0x80000000;
+				bTriggered = true;
+				pObject->UnGhost();
+			}
+			TGO::WakeObject(pObject);
+		}
+		else
+		{
+			if (pObject->m_triggerFlags & IgnoreUnTriggers)
+			{
+				pObject->m_pPreviousTrigger = (IObject*)NULL;
+				bResult = false;
+				nErrorCode = 7;
+			}
+			else
+			{
+				pObject->UnTrigger();
+				bUntriggered = true;
+				pObject->m_triggerFlags |= 0x80000000;
+				bTriggered = true;
+				bPassUntrigger = true;
+				TGO::WakeObject(pObject);
+			}
+		}
+	}
+
+	if (bResult && bTriggered)
+	{
+		for (int i = 0; i < pObject->m_dPassthroughTrigger.Length(); ++i)
+		{
+			IObject* pPass = pObject->m_dPassthroughTrigger[i];
+			if (pPass && pPass != pObject)
+				pObject->SendTrigger(pPass, bPassUntrigger);
+		}
+	}
+
+	pObject->m_pPreviousTrigger = (IObject*)NULL;
+
+	if (IStandard->base.pIF->pStaticParams)
+	{
+		char szStrDest[256];
+		sprintf(szStrDest, "%s", pObject->m_instanceName.ToCharPtr());
+		unsigned int nLen = StrLen(szStrDest);
+		if (nLen == 0)
+			sprintf(szStrDest, "%s", pObject->GetScriptName());
+		sprintf(szStrDest, "%s [%d]", szStrDest, pObject->GetID());
+
+		char szStrFrom[256];
+		StrCpy(szStrFrom, "[Unk. Source]");
+		if (pFrom)
+		{
+			sprintf(szStrFrom, "%s", pFrom->m_instanceName.ToCharPtr());
+			if (StrLen(szStrFrom) == 0)
+				sprintf(szStrFrom, "%s", pFrom->GetScriptName());
+			sprintf(szStrFrom, "%s [%d]", szStrFrom, pFrom->GetID());
+		}
+
+		if (!bResult)
+		{
+			static const char* s_szErrors[] = {
+				"None",
+				"Object is not enabled",
+				"Object is set to trigger once and has already been triggered",
+				"Loop detected",
+				"Object is waiting for deletion",
+				"Cinematic trigger but there is no cinematic playing",
+				"Engine not initialized yet",
+				"Object is set to ignore untriggers"
+			};
+			sprintf(szStrDest, "%s Error: %s", szStrFrom, s_szErrors[nErrorCode]);
+		}
+
+		TTriggerInfo aTriggerInfo((const char*)szStrDest, (const char*)szStrFrom, bResult, nDepth, bUntriggered, bPlayedCinematic, pCinematicName, bRelative, pFrom ? pFrom->m_DEBUG_TriggerFilter : 0);
+		aTriggerInfo.nEventID = nTriggerEventID;
+		TGO::AddNewTriggerEvent(aTriggerInfo);
+	}
+
+	return bResult;
+}
 
 
 
@@ -2387,43 +2387,43 @@ TMatrix4 IObject::Mtx_GetKeyframeHierarchyRelative(TCinematic* pCinematic) const
 	}
 
 	return matrix;
+}TMatrix4 IObject::Mtx_GetKeyframeHierarchyRelative(float fTime, TCinematic* pCinematic) const // STUB: SHH 0x10340dc0
+{
+	TMatrix4 matrix;
+
+	if (pCinematic)
+	{
+		matrix = pCinematic->Mtx_GetKeyframeRelative(fTime);
+	}
+	else if (m_pCinematics)
+	{
+		matrix = m_pCinematics->Mtx_GetKeyframeRelative(fTime);
+	}
+	else
+	{
+		IObject* pParent = Hier_GetParent();
+		if (pParent)
+		{
+			matrix = pParent->Mtx_GetKeyframeHierarchyRelative(pParent->Cine_GetTime(), NULL);
+		}
+		else
+		{
+			TMatrix4x4 tm;
+			tm.Set(Mtx_GetWorld());
+			TMatrix4x4 inv;
+			TMatrix4x4Methods::BuildInverse(tm, inv);
+			TMatrix4x4 world;
+			world.Set(Mtx_GetWorld());
+			TMatrix4x4 res;
+			Matrix4x4Mul(&res, &inv, &world);
+			TMatrix4x4 out;
+			out.Set(res);
+			matrix = out;
+		}
+	}
+
+	return matrix;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void IObject::SynchronizeRigidBodies(const TMatrix4& mNewWorld, bool bTeleportBodies) // FUNCTION: SHH 0x10340f80
 {
@@ -2988,7 +2988,7 @@ bool IObject::Phys_GetAABB(TBoundBox& bound) // FUNCTION: SHH 0x10342bb0
 
 
 	return false;
-}
+} // TODO: SHH 0x10342db0 IObject::Phys_GetOBB blocked on TRndMesh (+0x28 vs +0x2c) and TRndGeometry (+0xc4 vs +0xf8) PC offsets
 
 
 
@@ -3362,3 +3362,5 @@ template THash<IInstance*>::iterator THash<IInstance*>::FindItem(unsigned int)co
 // FUNCTION: SHH 0x10349150 ??_G?$TProperty_DataPtr@UTCinematics@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x103491a0 ??_GTProperty_DataInterface@@UAEPAXI@Z
 // FUNCTION: SHH 0x1034ac10 ??$MoveBackwards@PAU?$IInstancePtr@UIObject@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIObject@@@@00@Z
+// FUNCTION: SHH 0x10346190 ??0TTriggerInfo@@QAE@XZ
+// FUNCTION: SHH 0x10346270 ??0TTriggerInfo@@QAE@ABUTString@@0_NH11PBU1@1H@Z

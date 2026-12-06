@@ -167,7 +167,7 @@ struct TRndRenderable
 	void VisualHint_RemoveLights() { RemoveVisualHintFromMaterial(TResource<TRndMaterial>::Null, (eRndVisualHintType)1); RemoveVisualHintFromMaterial(TResource<TRndMaterial>::Null, (eRndVisualHintType)13); }
 	void VisualHint_RemoveTexture(const TResource<TRndMaterial>&);
 	virtual bool IsCurrentlyVisibleToCamera() const;
-	void SetReplacementReflectionPlaneName(const TIDString& replacementPlaneName);
+	void SetReplacementReflectionPlaneName(const TIDString& replacementPlaneName) { m_replacementReflectionPlaneName = replacementPlaneName; if (m_replacementReflectionPlaneName.IsEmpty()) m_pReflectionPlane = 0; } // FUNCTION: SHH 0x10e40c60
 	virtual bool RemoveFromAllRenderLists();
 	virtual void MarkForDeletion();
 };

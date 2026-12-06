@@ -143,7 +143,7 @@ struct TGO {
 	static scripting::TSequence* EnvironmentalAttack(IObject* pTarget, IObject* attacker, const char* attackName, const TVector& attackPoint, int damageType, float damageOverride, bool haltTargetVelocity, TAttackCollision* pData); // go.cpp:374
 	static scripting::TSequence* EnvironmentalAttack(IObject* pTarget, IObject* pAttacker, const TVector& attackPoint, int damageType, float damageOverride, bool haltTargetVelocity); // go.cpp:342
 	static void TogglePlayerOnly(); // go.h:236
-	static bool PlayerOnly(); // go.h:237
+	static bool PlayerOnly() { return s_bPlayerOnly; } // go.h:237
 	static void ScaleTime(float timeScale, int rampUpTicks, int holdTicks, int rampDownTicks); // go.cpp:421
 	static void TimeScalePush(int nInterpTicks, float scaleTimeSpeed); // go.cpp:436
 	static void TimeScalePop(int nInterpTicks); // go.cpp:444

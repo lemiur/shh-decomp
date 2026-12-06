@@ -32,7 +32,23 @@ protected:
 
 bool IsHex(char c);
 
-struct TMemCategoryNode;
+struct TCallstackData
+{
+	void* callstackAddresses[15];
+};
+
+struct TMemCategoryNode
+{
+	unsigned int size;
+	TMemCategoryNode* pNext;
+	TMemCategoryNode* pPrev;
+	unsigned short misaligned;
+	unsigned short padding;
+	short refinementCategory;
+	unsigned char memoryCategory;
+	unsigned char bIsFromLevelHeap;
+	TCallstackData callstackData;
+};
 
 struct TStdMem_CallstackHelper
 {

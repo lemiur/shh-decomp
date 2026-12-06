@@ -387,55 +387,47 @@ bool TAISensorSeeCharacter::DoComplexCheck(TAIStimulusRecord* pRecord, float& fR
 
 
 
-bool TAISensorSeeCharacter::CheckVisibility(const TVector& vMyPos, float fSeeDistSq, unsigned int hObject, bool bHostile) // STUB: SHH 0x10693650
+bool TAISensorSeeCharacter::CheckVisibility(const TVector& vMyPos, float fSeeDistSq, unsigned int hObject, bool bHostile) // FUNCTION: SHH 0x10693650
 {
-	// Recover the retail control flow and call sites.
+
+
+	ICharacter* pCharacter = TAITools::GetCharacterObject(hObject);
+	if (pCharacter)
+	{
+		TArray<TVector> dTestPoints;
+
+
+
+		if (bHostile)
+		{
+			if (TAITools::GetObjectExtents(hObject, dTestPoints, vMyPos))
+			{
+				for (unsigned int i = 0; i < dTestPoints.Length(); ++i)
+				{
+					TAITools::IncrementRayCastCounter();
+					TVector& vTo = dTestPoints.At(i);
+					if (TAITools::TargetVisibleFrom(m_pAI, 0, &vTo, 0, 0))
+					{
+						return true;
+					}
+				}
+			}
+		}
+		else
+		{
+			TAITools::IncrementRayCastCounter();
+			TVector vTo = TGO::GetEyeLocation(pCharacter);
+			TArray<IObject*> dummyIgnoreList;
+			if (vTo.ValidNumbers() && TAITools::TargetVisibleFrom(m_pAI, 0, &vTo, 0, 0))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -443,3 +435,12 @@ bool TAISensorSeeCharacter::CheckVisibility(const TVector& vMyPos, float fSeeDis
 // FUNCTION: SHH 0x10693c20 ??_ETAISensorSeeCharacter@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10693cc0 ??1TAISensorSeeCharacter@@UAE@XZ
+
+// FUNCTION: SHH 0x10693d80 ?Get@?$TMap@I_N@@QBE_NABIAA_N@Z
+template bool TMap<unsigned int, bool>::Get(const unsigned int&, bool&) const;
+// FUNCTION: SHH 0x10693e10 ?Set@?$TMap@I_N@@QAEXABIAB_N@Z
+template void TMap<unsigned int, bool>::Set(const unsigned int&, const bool&);
+// FUNCTION: SHH 0x10693ec0 ?Get@?$TMap@IM@@QBE_NABIAAM@Z
+template bool TMap<unsigned int, float>::Get(const unsigned int&, float&) const;
+// FUNCTION: SHH 0x10693f50 ?Set@?$TMap@IM@@QAEXABIABM@Z
+template void TMap<unsigned int, float>::Set(const unsigned int&, const float&);

@@ -10,6 +10,8 @@
 #include "../../../StdGlobal/EGInterface.h"
 #include "../../../Standard/StdMem_Track.h"
 
+// GLOBAL: SHH 0x11ea0e28
+signed char TSnowParticleSystem::s_perlinTable[64][64][2];
 // GLOBAL: SHH 0x11ea2e2c
 TSnowParticleSystem* g_pSnowParticleSystem;
 
@@ -285,9 +287,69 @@ TSnowParticleSystem::TSnowParticleSystem(const unsigned short availableParticles
 
 
 
-void TSnowParticleSystem::Update(const float elapsedTime) // STUB: SHH 0x11188850 // Per-particle snow velocity updates and expiry traversal remain incomplete.
+void TSnowParticleSystem::Update(const float elapsedTime) // FUNCTION: SHH 0x11188850
 {
-	// The per-particle snow velocity and expiration traversal need recovery.
+	signed char (&motionTable)[64][64][2] = s_perlinTable;
+	float subWindSpeed = elapsedTime * 0.15625;
+	float yVarSpeed = elapsedTime * 0.26953125;
+	float windSpeed = elapsedTime * 230.0;
+	{
+		TSimpleParticleMaterial* pMaterialGroup = m_pMaterials;
+		while (pMaterialGroup)
+		{
+			if (pMaterialGroup->m_bEnabled)
+			{
+				TSimpleParticle* pSimpleParticle = pMaterialGroup->m_pUsedHead;
+				TSimpleParticle** ppParticle = &pMaterialGroup->m_pUsedHead;
+				int particleCount = pMaterialGroup->m_vParticlesUsed;
+				TRndImmStream& vertices = pMaterialGroup->m_pRenderable->GetStream(IMMSTREAM_VERTEX);
+				if (vertices.Lock(0, -1))
+				{
+					while (pSimpleParticle)
+					{
+						const float timeLeft = pSimpleParticle->m_vLifeLeft - elapsedTime;
+						TSimpleParticle* pNextParticle = pSimpleParticle->m_vNext;
+						if (timeLeft >= 0.0f)
+						{
+							pSimpleParticle->m_vLifeLeft = timeLeft;
+							ppParticle = &pSimpleParticle->m_vNext;
+							TSnowParticle* pParticle = static_cast<TSnowParticle*>(pSimpleParticle);
+							{
+								const float x = pParticle->m_vPosition.x;
+								const float z = pParticle->m_vPosition.z;
+								const int xVal = static_cast<int>(x) & 63;
+								const int zVal = static_cast<int>(z) & 63;
+								const signed char (&sinCos)[2] = motionTable[xVal][zVal];
+								const float sinom = static_cast<float>(sinCos[0]);
+								const float cosom = static_cast<float>(sinCos[1]);
+								float wx = pParticle->m_vVelocity.x * windSpeed;
+								float wy = pParticle->m_vVelocity.y * windSpeed;
+								float wz = pParticle->m_vVelocity.z * windSpeed;
+								pParticle->m_vPosition.x = x + subWindSpeed * sinom + wx;
+								pParticle->m_vPosition.z = z + subWindSpeed * cosom + wz;
+								pParticle->m_vPosition.y += yVarSpeed * sinom + wy;
+								vertices.SetPointSprite(pParticle->m_vPosition, pParticle->m_vColor, pParticle->m_vSize / 32.0);
+								vertices.Next();
+							}
+						}
+						else
+						{
+							*ppParticle = pNextParticle;
+							pSimpleParticle->m_vLifeLeft = -1.0f;
+							pSimpleParticle->m_vNext = m_vFreeHead;
+							m_vFreeHead = pSimpleParticle;
+							--particleCount;
+						}
+						pSimpleParticle = pNextParticle;
+					}
+					vertices.Unlock();
+				}
+				pMaterialGroup->m_ppUsedHead = ppParticle;
+				pMaterialGroup->m_vParticlesUsed = particleCount;
+			}
+			pMaterialGroup = pMaterialGroup->m_pNextInSystem;
+		}
+	}
 
 
 
@@ -601,9 +663,19 @@ void TRndWeatherSnow::TurnOff() // FUNCTION: SHH 0x11189a60
 
 
 
-float TRndWeatherSnow::GetSnowSize() const // STUB: SHH 0x1118a8f0 // The PC float-to-integer argument conversions and stack frame still differ.
+inline float TRndWeatherSnow::GetSnowSize() const // STUB: SHH 0x1118a8f0 // The PC float-to-integer argument conversions and stack frame still differ.
 {
 	return TRndWeatherManager::RandInRange(int(m_snowSizeMin * 32.0), int(m_snowSizeMax * 32.0));
+}
+
+inline float TRndWeatherSnow::GetSnowGravity() const
+{
+	return TRndWeatherManager::RandInRange(m_snowGravityMin, m_snowGravityMax) * 40.0;
+}
+
+inline float TRndWeatherSnow::GetSnowDensity() const
+{
+	return TRndWeatherManager::RandInRange(m_snowDensityMin, m_snowDensityMax);
 }
 
 
@@ -622,10 +694,53 @@ float TRndWeatherSnow::GetSnowSize() const // STUB: SHH 0x1118a8f0 // The PC flo
 
 
 
-bool TRndWeatherSnow::Tick(const TMatrix4& cameraMatrix, float elapsedTime) // STUB: SHH 0x11189a70 // Weather bounds, density calculation, and the snow-spawn loop remain incomplete.
+bool TRndWeatherSnow::Tick(const TMatrix4& cameraMatrix, float elapsedTime) // FUNCTION: SHH 0x11189a70
 {
-	// The snow density, weather bounds and particle spawn loop need recovery.
-	return false;
+	if (!m_texHandle.IsPtrValid() || !m_enable || !m_pParticleMaterial)
+		return false;
+	if (!UpdateVolume(cameraMatrix, elapsedTime))
+		return false;
+	m_pParticleMaterial->Enable(true);
+	TVector vVel = g_pRndWeatherMgr->GetWind();
+	float length = vVel.Length();
+	const float minLength = 0.5f;
+	if (length < minLength)
+		length = minLength;
+	const float minLifeTime = m_snowLifeSpanMin;
+	const float maxLifeTime = m_snowLifeSpanMax;
+	const float maxParticlesPerFrame = 1000.0 / ((maxLifeTime + minLifeTime) * 30.0 * 0.5);
+	const float spawnBalance = maxParticlesPerFrame * 30.0;
+	m_pOcclusionHint->SetGridCenter(cameraMatrix.rl);
+	m_pOcclusionHint->SetBlockableFlags(m_bBlockableByGeometry ? 1 : 0);
+	m_numToLaunch += elapsedTime * spawnBalance * GetSnowDensity();
+	int numParticlesToLaunch = static_cast<int>(m_numToLaunch);
+	m_numToLaunch -= static_cast<float>(numParticlesToLaunch);
+	vVel.y = -(GetSnowGravity() * elapsedTime);
+	if (!m_force)
+	{
+		if (g_pSnowParticleSystem->GetNumParticlesUsed() == 0)
+		{
+			m_enable = false;
+			m_force = true;
+			TurnOff();
+			return true;
+		}
+		numParticlesToLaunch = 0;
+	}
+	while (numParticlesToLaunch--)
+	{
+		TSnowParticle* pParticle = static_cast<TSnowParticle*>(m_pParticleMaterial->SpawnNewParticle());
+		if (!pParticle)
+			break;
+		const float lifeTime = TRndWeatherManager::RandInRange(minLifeTime, maxLifeTime);
+		pParticle->m_vLifeLeft = lifeTime;
+		pParticle->m_vPosition.x = TRndWeatherManager::RandInRange(-128.0f, 128.0f);
+		pParticle->m_vPosition.y = TRndWeatherManager::RandInRange(380.0f, 400.0f);
+		pParticle->m_vPosition.z = TRndWeatherManager::RandInRange(-128.0f, 128.0f);
+		pParticle->m_vVelocity = vVel;
+		pParticle->m_vSize = static_cast<unsigned int>(GetSnowSize());
+	}
+	return true;
 
 
 

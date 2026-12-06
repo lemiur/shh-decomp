@@ -44,7 +44,7 @@ struct IWaterRipplePoint : public IPoint /* +0x0 */ {
 	INSTANCE_DECLARE(IWaterRipplePoint, IPoint, true) // FUNCTION: SHH 0x10e40980 // FUNCTION: SHH 0x10e409b0 // FUNCTION: SHH 0x10e40a50 // FUNCTION: SHH 0x10e40a80 // FUNCTION: SHH 0x10e40aa0
 	IWaterRipplePoint(); // shv_iwaterrippletrigger.cpp:36
 	virtual void Prop_Serialize(); // override, shv_iwaterrippletrigger.cpp:43
-	float GetWidth() const; // shv_iwaterrippletrigger.h:23
+	float GetWidth() const { return m_width; } // shv_iwaterrippletrigger.h:23
 	float GetFrequency() const;
 	float GetMagnitude() const;
 	virtual void Trigger(); // override, shv_iwaterrippletrigger.cpp:63

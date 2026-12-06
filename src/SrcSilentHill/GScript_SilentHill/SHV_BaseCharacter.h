@@ -44,17 +44,17 @@ struct TScriptMessage;
 struct char_script_BaseCharacter : public scripting::TScriptCharacter
 {
 	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("char_script_BaseCharacter", sizeof("char_script_BaseCharacter"), 0); }
-	virtual TTypeInfoPrim GetTypeInfo() const;
+	virtual TTypeInfoPrim GetTypeInfo() const { return GetRTTI(); } // FUNCTION: SHH 0x108d05c0
 	typedef scripting::TScriptCharacter Parent;
 	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo); } // FUNCTION: SHH 0x108d05f0
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
+	virtual TTypeInfoPrim GetParentTypeInfo() const { return Parent::GetRTTI(); } // FUNCTION: SHH 0x108d0710
 	static const char* GetRTTIName();
 	virtual const char* GetTypeName() { return "char_script_BaseCharacter"; } // FUNCTION: SHH 0x108d0740
 	static const char_script_BaseCharacter* CheckRTTI();
 	typedef scripting::TScriptCharacter parent;
 	char_script_BaseCharacter(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x108d00b0
 	virtual const char* GetScriptName() const { return "BaseCharacter"; } // FUNCTION: SHH 0x108d0760
-	virtual void GetHierarchyNames(TArray<char const *>& names);
+	virtual void GetHierarchyNames(TArray<char const *>& names) { names.Add("BaseCharacter"); names.Add("base"); } // FUNCTION: SHH 0x108d0780
 	virtual void PreCache();
 	virtual void SetupClassInfo();
 	virtual void InitClassInfo();

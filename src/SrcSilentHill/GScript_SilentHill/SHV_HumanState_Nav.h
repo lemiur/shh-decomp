@@ -86,4 +86,120 @@ void TScriptState_navigation<T>::SetAnim()
 	}
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T>
+void TScriptState_navigation<T>::ExecuteNavigation(float elapsed)
+{
+	T& c = *this->m_character;
+	{
+		const bool bBumpAllowNav = c.bBump_DetectionAllowed ? c.bBump_AllowNav : 1;
+		const bool bSwarmObscures = (c.Swarm_IsBugOnAttachment(3) || c.Swarm_IsBugOnAttachment(5)) && (c.Swarm_IsBugOnAttachment(4) || c.Swarm_IsBugOnAttachment(6)) ? true : false;
+		const bool bDodgeRolling = bBumpAllowNav && c.Nav_DefenseValid() && c.gbCommand_WasOn(6, 20, 0, 2) && !(c.giCommand_On(10, 0) > 0) && !c.Swarm_IsAnyAttachmentPointOccupied() ? true : false;
+
+		short targetSeq = STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 220.0f) ? c.sOmni_NavF : c.sOmni_NavB;
+
+		int iStartTick = 0;
+		int iBlendTicks = 10;
+
+		bool bReadyToSwitch = true;
+
+		if (bDodgeRolling)
+		{
+			if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f))
+				targetSeq = sq_idx_DodgeRoll_Forward;
+			else if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 180.0f, 90.0f))
+				targetSeq = sq_idx_DodgeRoll_Backward;
+			else if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, -90.0f, 90.0f))
+				targetSeq = sq_idx_DodgeRoll_Left;
+			else if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 90.0f, 90.0f))
+				targetSeq = sq_idx_DodgeRoll_Right;
+
+			iStartTick = 5;
+			iBlendTicks = 5;
+		}
+		else
+		{
+			iStartTick = c.Sequence_GetTick(0);
+			iBlendTicks = 18;
+
+			const bool bOnRightFoot = (iStartTick >= 25 && iStartTick <= 35) ? true : false;
+			const bool bOnLeftFoot = (iStartTick >= 70 && iStartTick <= 80) ? true : false;
+
+			bReadyToSwitch = (bOnRightFoot || bOnLeftFoot) && !c.tNavSwitchTimer;
+		}
+
+		if (!(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) && bReadyToSwitch && !c.IsCurSequence(targetSeq))
+		{
+			if (c.bNeedStateEquipTrans)
+			{
+				c.bNeedStateEquipTrans = false;
+				iBlendTicks = 10;
+			}
+
+			if (bDodgeRolling)
+				c.Tween(targetSeq, iStartTick, iBlendTicks, false);
+			else
+			{
+				c.tNavSwitchTimer = 30;
+				c.Blend(targetSeq, iStartTick, iBlendTicks, false);
+			}
+		}
+
+		const bool bRunning = (c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max || MathMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) >= c.Walk_Stick_Max) && bBumpAllowNav ? true : false;
+
+		c.nav_State = bRunning && !bSwarmObscures ? RUNNING : (c.InShallowLiquid() ? SPLASHING : WALKING);
+		c.IntendedBlendRatio = bRunning && !bSwarmObscures ? 1.0f : 0.0f;
+
+		if (!c.IsSqCat(_sqcat_dodge, -1))
+			c.Nav_UpdateStickControl();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		ASSERT(c.GetElapsed() == elapsed);
+	}
+}
+
 #endif

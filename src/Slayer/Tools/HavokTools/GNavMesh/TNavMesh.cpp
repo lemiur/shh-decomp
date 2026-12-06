@@ -459,7 +459,7 @@ void TNavMesh::CondenseFaceAttributes() // FUNCTION: SHH 0x108a7c30
 
 
 
-void TNavMesh::CondenseEdgeAttributes() // STUB: SHH 0x108a8050 // The post-deduplication edge loop places the inline temporaries in different slots.
+void TNavMesh::CondenseEdgeAttributes() // FUNCTION: SHH 0x108a8050
 {
 	for (unsigned char areaidx = 0; areaidx < m_AreaList.Length(); ++areaidx)
 	{

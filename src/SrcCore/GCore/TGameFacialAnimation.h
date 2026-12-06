@@ -3,7 +3,7 @@
 
 #include "TDebugGrapher.h"
 #include "../../Slayer/Engine/EAnimation/TPoseSelector.h"
-#include "../../Slayer/Standard/StdEmotion.h"
+#include "StdEmotion.h"
 #include "../../Slayer/Standard/StdMathInterpolator.h"
 
 struct TFacialGroup
