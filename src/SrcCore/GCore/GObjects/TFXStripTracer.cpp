@@ -40,7 +40,7 @@ bool TFXStripTracer::Init(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x
 
 
 
-void TFXStripTracer::UpdateStrip(float elapsed) // STUB: SHH 0x107c91f0 // 370/370 (92.2%): 8-byte stack slot gap between Begin() and End().
+void TFXStripTracer::UpdateStrip(float elapsed) // FUNCTION: SHH 0x107c91f0
 {
 	bool anyAlive = false;
 	for (TCircularArray<TFXStripSegment>::iterator it = m_segList.Begin(); it != m_segList.End(); ++it)

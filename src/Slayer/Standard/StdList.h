@@ -2103,7 +2103,7 @@ void TCircularArray<T>::Pop()
 		--m_allocSize;
 	}
 }
-template <class T> typename TCircularArray<T>::iterator TCircularArray<T>::iterator::operator++() { m_index = m_container->_NextIndex(m_index); return *this; }
+template <class T> inline typename TCircularArray<T>::iterator TCircularArray<T>::iterator::operator++() { m_index = m_container->_NextIndex(m_index); return *this; }
 template <class T>
 inline void TCircularArray<T>::Expand(int size)
 {
@@ -2257,6 +2257,7 @@ inline void TDList<T>::PushBack(const T& item)
 template <class T>
 inline void TDList<T>::Serialize(TArchive& aArchive)
 {
+	TNode* pNode;
 	aArchive.LabelBegin("TDList");
 	if (aArchive.IsReading())
 	{
@@ -2272,9 +2273,11 @@ inline void TDList<T>::Serialize(TArchive& aArchive)
 	}
 	else
 	{
-		int length = Length();
+		int length = 0;
+		for (pNode = pHead; pNode; pNode = pNode->pNext)
+			++length;
 		aArchive << length;
-		for (TNode* pNode = pHead; pNode; pNode = pNode->pNext)
+		for (pNode = pHead; pNode; pNode = pNode->pNext)
 			aArchive << pNode->item;
 	}
 	aArchive.LabelEnd();
@@ -2342,6 +2345,54 @@ inline int TDList<T>::GetIndex(const T& item) const
 		++index;
 	}
 	return -1;
+}
+
+template <class T>
+inline typename TDList<T>::iterator TDList<T>::Insert(iterator pos, const T& item)
+{
+	TNode* pReturn = 0;
+	if (pos == End())
+	{
+		PushBack(item);
+		pReturn = pTail;
+	}
+	else
+	{
+		TNode* pNew = new TNode;
+		TNode* pAfter = pos.pNode;
+		pNew->pPrev = pAfter->pPrev;
+		pNew->pNext = pAfter;
+		pNew->item = item;
+		pAfter->pPrev = pNew;
+		if (pNew->pPrev)
+			pNew->pPrev->pNext = pNew;
+		else
+			pHead = pNew;
+		pReturn = pNew;
+	}
+	return iterator(pReturn);
+}
+
+template <class T>
+inline typename TDList<T>::iterator TDList<T>::Insert(iterator pos, iterator first, iterator last)
+{
+	for (; first != last; ++first)
+		Insert(pos, first.pNode->item);
+	return first;
+}
+
+template <class T>
+inline typename TDList<T>::iterator TDList<T>::Insert(iterator pos, const TDList<T>& list)
+{
+	return Insert(pos, list.Begin(), list.End());
+}
+
+template <class T>
+inline TDList<T>& TDList<T>::operator=(const TDList<T>& aList)
+{
+	Clear();
+	Insert(Begin(), aList);
+	return *this;
 }
 
 template <class T>

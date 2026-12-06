@@ -1270,14 +1270,40 @@ void scripting::TScriptCharacter::Rotate_TowardsFacing(const TVector& facing, fl
 }
 
 
-// STUB: SHH 0x105a6360 ?Rotate_FaceTarget@TScriptCharacter@scripting@@QAE_NHMHM@Z // The retail branch, member or helper accesses still need reconstruction.
+bool scripting::TScriptCharacter::Rotate_FaceTarget(int idToFace, float degreesPerSecond, int priority, float offsetAngle) // FUNCTION: SHH 0x105a6360
+{
+	if (idToFace == 0)
+		return false;
 
+	IObject* pTarget = TGO::GetObject(idToFace, false);
+	if (!pTarget)
+		return false;
 
+	TVector tarPosition = pTarget->Mtx_GetPosition();
+	ICharacter* pCharTarget = 0;
+	if (m_owner->pState->pLocals->stalkTarget == pTarget->GetID())
+	{
+		pCharTarget = rtti_cast<ICharacter>(pTarget);
+		if (pCharTarget)
+			tarPosition = pCharTarget->GetAimAtPosition();
+	}
 
+	TVector delta = tarPosition - m_owner->Mtx_GetPosition();
+	delta.y = 0.0f;
 
+	TVector facing = m_owner->Mtx_GetWorld().rz;
+	facing.y = 0.0f;
 
+	float targetAngle = MATan(delta.x, delta.z);
+	float facingAngle = MATan(facing.x, facing.z);
+	float deltaAngle = (targetAngle * 57.29578f + offsetAngle) - facingAngle * 57.29578f;
 
+	while (deltaAngle <= -180.0f)
+		deltaAngle += 360.0f;
+	while (deltaAngle > 180.0f)
+		deltaAngle -= 360.0f;
 
+	float fTicks = MAbs(deltaAngle) / degreesPerSecond;
 
 
 
@@ -1296,8 +1322,14 @@ void scripting::TScriptCharacter::Rotate_TowardsFacing(const TVector& facing, fl
 
 
 
+	ASSERTMSG(MValidFloat(fTicks), "Rotate_FaceTarget() - degreesPerSecond is probably 0, causing a divide by 0. Hooray!");
 
+	short nTicks = static_cast<short>(TTickTime::TimeToTicks(fTicks) + 1);
+	if (nTicks > 254)
+		nTicks = 254;
 
+	if (TInGameSequenceEditor::Instance()->GetVisible())
+		return true;
 
 
 
@@ -1307,9 +1339,20 @@ void scripting::TScriptCharacter::Rotate_TowardsFacing(const TVector& facing, fl
 
 
 
+	ASSERTMSG(idToFace != m_owner->GetID(), TErrorString("func.Rotate_FaceTarget() Targeting Self. id: %i. Type: %s. Tell Kevin", idToFace, *m_owner->m_className));
 
+	THoming homing;
+	homing.idTarget = idToFace;
+	homing.boneIndex = pCharTarget ? pCharTarget->GetTargetingBoneIndex() : -1;
+	homing.m_homeTime = TTickTime::TicksToTime(nTicks);
+	homing.nDegsOffset = static_cast<short>(offsetAngle);
+	homing.nDegsPerSec = static_cast<short>(degreesPerSecond);
+	homing.priority = static_cast<short>(priority);
 
+	m_scriptData->m_pTargetHomer->LockOnTarget(homing);
 
+	return true;
+}
 
 
 
@@ -1321,17 +1364,45 @@ void scripting::TScriptCharacter::Rotate_TowardsFacing(const TVector& facing, fl
 
 
 
+bool scripting::TScriptCharacter::Rotate_FaceTargetNowWithMaxRotation_tm(int idToFace, float degreesPerSecond, float maxAngle, int priority, float offsetAngle) // FUNCTION: SHH 0x105a6960
+{
 
 
 
 
+	ASSERTMSG(maxAngle >= 0.0f, "Can't have negative maximum angles.");
 
+	if (idToFace == 0)
+		return false;
 
+	IObject* pTarget = TGO::GetObject(idToFace, false);
+	if (!pTarget)
+		return false;
 
+	TVector tarPosition = pTarget->Mtx_GetPosition();
+	if (m_owner->pState->pLocals->stalkTarget == pTarget->GetID() && pTarget->IsTypeOf(ICharacter::GetRTTI()))
+	{
+		ICharacter* pCharTarget = static_cast<ICharacter*>(pTarget);
+		tarPosition = pCharTarget->GetAimAtPosition();
+	}
+	// Original quirk: tarPosition is computed above but pTarget->Mtx_GetPosition() is used here.
+	TVector delta = pTarget->Mtx_GetPosition() - m_owner->Mtx_GetPosition();
+	delta.y = 0.0f;
 
+	TVector facing = m_owner->Mtx_GetWorld().rz;
+	facing.y = 0.0f;
 
+	float targetAngle = MATan(delta.x, delta.z);
+	float facingAngle = MATan(facing.x, facing.z);
+	float deltaAngle = (targetAngle * 57.29578f + offsetAngle) - facingAngle * 57.29578f;
 
+	while (deltaAngle <= -180.0f)
+		deltaAngle += 360.0f;
+	while (deltaAngle > 180.0f)
+		deltaAngle -= 360.0f;
 
+	float absDelta = MAbs(deltaAngle);
+	float fTicks = absDelta / static_cast<float>(degreesPerSecond * TTickTime::m_tickTime);
 
 
 
@@ -1339,8 +1410,16 @@ void scripting::TScriptCharacter::Rotate_TowardsFacing(const TVector& facing, fl
 
 
 
+	ASSERTMSG(MValidFloat(fTicks), "Rotate_FaceTargetNowWithMaxRotation_tm() - degreesPerSecond is probably 0, causing a divide by 0. Hooray!");
 
+	if (absDelta - maxAngle > 0.0f)
+	{
+		float duration = fTicks * TTickTime::m_tickTime;
+		degreesPerSecond = maxAngle / duration;
+	}
 
+	if (TInGameSequenceEditor::Instance()->GetVisible())
+		return true;
 
 
 
@@ -1351,98 +1430,19 @@ void scripting::TScriptCharacter::Rotate_TowardsFacing(const TVector& facing, fl
 
 
 
+	ASSERTMSG(idToFace != m_owner->GetID(), TErrorString("Rotate_FaceTargetNowWithMaxRotation_tm() Targeting Self. id: %i. Type: %s. Tell Kevin", idToFace, *m_owner->m_className));
 
+	THoming homing;
+	homing.idTarget = idToFace;
+	homing.m_homeTime = fTicks * TTickTime::m_tickTime;
+	homing.nDegsOffset = static_cast<short>(offsetAngle);
+	homing.nDegsPerSec = static_cast<short>(degreesPerSecond);
+	homing.priority = static_cast<short>(priority);
 
+	m_scriptData->m_pTargetHomer->LockOnTarget(homing);
 
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105a6960 ?Rotate_FaceTargetNowWithMaxRotation_tm@TScriptCharacter@scripting@@QAE_NHMMHM@Z // The retail branch, member or helper accesses still need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 

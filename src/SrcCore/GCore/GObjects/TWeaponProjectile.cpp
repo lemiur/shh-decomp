@@ -2853,6 +2853,7 @@ template TFXStripTracerTemplate* TResource<TFXStripTracerTemplate>::operator->()
 // FUNCTION: SHH 0x104cd3c0 ?Render@TProjectile@@UAEXXZ
 // FUNCTION: SHH 0x104cd3d0 ?Render_Debug@TProjectile@@UAEXXZ
 // FUNCTION: SHH 0x104cd460 ??1TProjectile@@UAE@XZ
+// FUNCTION: SHH 0x104cd480 ??0TRigidBodyProps@physics@@QAE@W4PHYSICS_CLASS@@@Z
 // FUNCTION: SHH 0x104cd650 ??1TAreaInformation@@QAE@XZ
 // FUNCTION: SHH 0x104cd6c0 ??0TAreaInformation@@QAE@XZ
 // FUNCTION: SHH 0x104d2cb0 ?IsTypeOf@IStripFX@@UBE_NUTTypeInfoPrim@@@Z

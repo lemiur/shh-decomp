@@ -508,24 +508,24 @@ inline void THash<T>::OnMapUnload()
 			pNode = pNext;
 		}
 	}
-	THashNode* pFree = m_pFreeNodes;
-	THashNode* pPrevFree = 0;
-	while (pFree)
+	THashNode* pNode = m_pFreeNodes;
+	THashNode* pPrev = 0;
+	while (pNode)
 	{
-		THashNode* pNextFree = pFree->pNext;
-		if (!Mem_DataIsInGlobalHeap(pFree))
+		THashNode* pNextFree = pNode->pNext;
+		if (!Mem_DataIsInGlobalHeap(pNode))
 		{
-			if (pPrevFree)
-				pPrevFree->pNext = pNextFree;
+			if (pPrev)
+				pPrev->pNext = pNextFree;
 			else
 				m_pFreeNodes = pNextFree;
-			delete pFree;
+			delete pNode;
 		}
 		else
 		{
-			pPrevFree = pFree;
+			pPrev = pNode;
 		}
-		pFree = pNextFree;
+		pNode = pNextFree;
 	}
 }
 
