@@ -101,7 +101,7 @@ struct TCineEventData
 
 
 	// Copies restart parent tracking and use the default time scale.
-	TCineEventData() : m_tmInitial(true), m_tmLastParent(true), m_pObject(0), m_fTime(0.0f), m_fTimeScale(1.0f), m_fLastParentTime(-1.0f) {}
+	TCineEventData() : m_tmInitial(true), m_tmLastParent(true), m_pObject(0), m_fTime(0.0f), m_fTimeScale(1.0f), m_fLastParentTime(-1.0f) {} // FUNCTION: SHH 0x10345f30
 	TCineEventData(const TCineEventData& copy) : m_tmInitial(copy.m_tmInitial), m_tmLastParent(true), m_pObject(copy.m_pObject), m_fTime(copy.m_fTime), m_fTimeScale(1.0f), m_fLastParentTime(-1.0f) {}
 
 	TMatrix4 m_tmInitial;

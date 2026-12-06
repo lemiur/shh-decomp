@@ -16,6 +16,7 @@
 #include "GOTypes.h"
 #include "TCinematics.h"
 #include "TCinematic.h"
+#include "TKeyframe.h"
 #include <InstanceProperties.hpp>
 #include "../gameexec.h"
 #include "../Manager_Object.h"
@@ -45,9 +46,8 @@
 
 
 
-
-
 // IObject::m_triggerFlags bits; the names follow the "Trigger Flags" property labels in Prop_Serialize.
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 enum
 {
 	TriggerToggles = 0x1,
@@ -430,7 +430,7 @@ bool IObject::InitRequest() // FUNCTION: SHH 0x1033ada0
 	return Init();
 }
 
-bool IObject::Init() // STUB: SHH 0x1033adc0
+bool IObject::Init() // FUNCTION: SHH 0x1033adc0
 {
 
 	m_matrix.Normalize();
@@ -449,7 +449,7 @@ bool IObject::Init() // STUB: SHH 0x1033adc0
 		unk15D = true;
 
 	if (IStandard->base.pIF->pStaticParams)
-		IStandard->base.pIF->pRes->TrackObject(GetScriptName(), id, m_instanceName, TRACK_ON_INIT);
+		IEngine()->pRes->TrackObject(GetScriptName(), id, m_instanceName, TRACK_ON_INIT);
 
 
 
@@ -801,96 +801,96 @@ void IObject::SerializeHierarchy(TArchive& aArchive) // FUNCTION: SHH 0x1033c500
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IObject::SerializeClass(TArchive& aArchive) // FUNCTION: SHH 0x1033c610
+{
+	IInstance::SerializeClass(aArchive);
+	if (aArchive.version < 0x42002)
+	{
+		if (aArchive.version < 0x40000)
+		{
+			int nID = 0;
+			if (aArchive.version >= 0x3000f)
+			{
+				aArchive << nID;
+			}
+			else if (aArchive.version >= 0x20053)
+			{
+				bool dummy;
+				aArchive << dummy;
+				if (dummy)
+					aArchive << nID;
+			}
+		}
+
+		if (aArchive.version > 0x20026 && aArchive.version <= 0x20051)
+		{
+			int nParentID = -1;
+			TArray<int> aChildIDList;
+			aArchive << nParentID;
+			aArchive << aChildIDList;
+		}
+
+		if (aArchive.version >= 0x40012)
+		{
+			aArchive << m_pCinematics;
+			if (aArchive.IsReading() && m_pCinematics)
+				m_pCinematics->Init(this);
+		}
+		else if (aArchive.version > 0x20028)
+		{
+			TKeyframeList aKeyframeList;
+			int nTotal = aKeyframeList.Length();
+			aArchive << nTotal;
+			if (aArchive.IsReading())
+			{
+				for (int i = 0; i < nTotal; i++)
+				{
+					TString strName;
+					aArchive << strName;
+					int j = 0;
+					int nCount = aKeyframeList.Length();
+					if (nCount == 1)
+					{
+						j = 0;
+					}
+					else
+					{
+						for (; j < nCount; j++)
+						{
+							if (aKeyframeList[j]->m_strName == strName)
+								break;
+						}
+					}
+					aArchive.SizePush();
+					if (j != nCount)
+					{
+						aKeyframeList[j]->Serialize(aArchive);
+						aKeyframeList[j]->m_initialMatrix = m_matrix;
+					}
+					aArchive.SizePop();
+				}
+				if (nTotal)
+				{
+					m_pCinematics = new TCinematics;
+					m_pCinematics->Init(this);
+					for (int i = 0; i < nTotal; i++)
+						m_pCinematics->NewCinematic(aKeyframeList[i]);
+				}
+			}
+			else
+			{
+				for (int i = 0; i < nTotal; i++)
+				{
+					TKeyframe* pKeyframe = aKeyframeList[i];
+					aArchive << pKeyframe->m_strName;
+					aArchive.SizePush();
+					pKeyframe->Serialize(aArchive);
+					aArchive.SizePop();
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -3088,11 +3088,11 @@ bool IObject::IsLightExcluded(TRndLight* pLight) // FUNCTION: SHH 0x10343380
 	return false;
 }
 
-int IObject::GetStreamGroupIndexForObject(IObject* pObject) // STUB: SHH 0x10343440 // Retail materialises the m_tieToStreamGroup test as a bool (neg/sbb/neg); the helper that does it is unknown.
+int IObject::GetStreamGroupIndexForObject(IObject* pObject) // FUNCTION: SHH 0x10343440
 {
 	int nIndex = -1;
 
-	if (pObject && pObject->m_tieToStreamGroup)
+	if (pObject && (pObject->m_tieToStreamGroup != 0))
 	{
 		if (pObject->m_dontAssignToStreamGroup)
 		{
