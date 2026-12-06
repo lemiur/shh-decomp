@@ -7,14 +7,39 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../SrcCore/GCore/UIScreenItems.h"
+#include "../../SrcCore/GCore/UIControllers.h"
 #include "StdMathInclude.h"
 #include "IRumbleRecorder.h"
 #include "CommandManager.h"
 #include "SHV_TSilentHillLoadSaveInterface.h"
 #include "StdAssert.h"
 #include "../../Slayer/Engine/eShellManager/gamemanager.h"
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "SHV_Main.h"
+#include "SHV_IRadio.h"
 namespace _UI
 {
+static const char* s_sliderHoverNames[Slider_Count] =
+{
+	"BrightnessSliderHover",
+	"MusicSliderHover",
+	"VoiceSliderHover",
+	"EffectsSliderHover",
+	"RadioSliderHover",
+	"BrightnessSliderHover",
+	"SensitivitySliderHover"
+};
+
+static const char* s_sliderBarHoverNames[Slider_Count] =
+{
+	"BrightnessSliderBarHover",
+	"MusicSliderBarHover",
+	"VoiceSliderBarHover",
+	"EffectsSliderBarHover",
+	"RadioSliderBarHover",
+	"BrightnessSliderBarHover",
+	"SensitivitySliderBarHover"
+};
 // PC command values used by the options screen.
 enum
 {
@@ -257,16 +282,133 @@ void _UI::TUIVideoScript::Tick(float elapsed) // FUNCTION: SHH 0x10daeb90
 
 
 
-void _UI::TUIOptionSliderScript::UpdateSliderList() // STUB: SHH 0x10dad990
+void _UI::TUIOptionSliderScript::Tick(float elapsed) // FUNCTION: SHH 0x10dad260
 {
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	if (!(unsigned char)IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+	{
+		const TCommandState& state = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(
+			(unsigned char)IStandard->base.pIF->pDynamicParams->inputstream, 0x4f, false, 0);
 
-	// statement
-	// statement
+		if (!state.m_Info.m_on)
+			m_draggedSlider = -1;
+
+		if (state.m_Info.m_on && state.m_Info.m_FirstOn)
+		{
+			for (int i = 0; i < Slider_Count; ++i)
+			{
+				if (m_dSliderRightArrowList[i] &&
+					GetScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetName() == m_dSliderRightArrowList[i]->GetScreen()->GetName() &&
+					m_dSliderRightArrowList[i]->IsHovering())
+				{
+					m_draggedSlider = i;
+					break;
+				}
+			}
+
+			if (m_draggedSlider == -1)
+			{
+				for (int i = 0; i < Slider_Count; ++i)
+				{
+					if (m_dSliderLeftArrowList[i] &&
+						GetScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetName() == m_dSliderLeftArrowList[i]->GetScreen()->GetName() &&
+						m_dSliderLeftArrowList[i]->IsHovering())
+					{
+						m_draggedSlider = i;
+						break;
+					}
+				}
+			}
+		}
+
+		if (m_draggedSlider != -1 && state.m_Info.m_on)
+		{
+			float cursorX, cursorY;
+			static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->GetCursorPos(cursorX, cursorY);
+			cursorX = (float)(cursorX * 1280.0);
+			cursorY = (float)(cursorY * 720.0);
+			float value = (float)((cursorX - 221.0) / 294.0);
+			switch (m_draggedSlider)
+			{
+			case Slider_Brightness:
+			case Slider_ForceBrightness:
+				SetSlider((EOptionsScreenSliderType)m_draggedSlider, IStandard->base.pIF->pDynamicParams->gamma, value, -1.0f, 0.0f);
+				TRndDeviceManager::SetGammaAdjustment(IStandard->base.pIF->pDynamicParams->gamma);
+				break;
+			case Slider_MusicVolume:
+				SetSlider((EOptionsScreenSliderType)m_draggedSlider, IStandard->base.pIF->pDynamicParams->soundVolumeMusic, value, 0.0f, 1.0f);
+				break;
+			case Slider_VoiceVolume:
+				SetSlider((EOptionsScreenSliderType)m_draggedSlider, IStandard->base.pIF->pDynamicParams->soundVolumeVoice, value, 0.0f, 1.0f);
+				break;
+			case Slider_EffectsVolume:
+				SetSlider((EOptionsScreenSliderType)m_draggedSlider, IStandard->base.pIF->pDynamicParams->soundVolumeFX, value, 0.0f, 1.0f);
+				break;
+			case Slider_RadioVolume:
+				SetSlider((EOptionsScreenSliderType)m_draggedSlider, ISilentHillRadio::s_globalRadioVolume, value, 0.0f, 1.0f);
+				break;
+			case Slider_MouseSensitivity:
+				SetSlider((EOptionsScreenSliderType)m_draggedSlider, IStandard->base.pIF->pDynamicParams->rMouseSpeed, value, 0.25f, 4.0f);
+				break;
+			}
+		}
+	}
+}
+
+void _UI::TUIOptionSliderScript::UpdateSliderList() // FUNCTION: SHH 0x10dad990
+{
+	if (TManager_SilentHill::GameMode() == 0)
+	{
+		m_dOptionSliderList[Slider_Brightness] = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("VideoScreen"))->GetScreenItem("BrightnessSlider"));
+		m_dOptionSliderList[Slider_ForceBrightness] = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("BrightnessScreen"))->GetScreenItem("BrightnessSlider"));
+		m_dOptionSliderList[Slider_MouseSensitivity] = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MouseControlsScreen"))->GetScreenItem("SensitivitySlider"));
+	}
+	else
+	{
+		m_dOptionSliderList[Slider_Brightness] = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("DisplayScreen"))->GetScreenItem("BrightnessSlider"));
+	}
+
+	m_dOptionSliderList[Slider_MusicVolume] = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("DisplayScreen"))->GetScreenItem("MusicSlider"));
+	m_dOptionSliderList[Slider_VoiceVolume] = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("DisplayScreen"))->GetScreenItem("VoiceSlider"));
+	m_dOptionSliderList[Slider_RadioVolume] = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("DisplayScreen"))->GetScreenItem("RadioSlider"));
+	m_dOptionSliderList[Slider_EffectsVolume] = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("DisplayScreen"))->GetScreenItem("EffectsSlider"));
+
+	for (int i = 0; i < Slider_Count; ++i)
+	{
+		if (i == Slider_Brightness && TManager_SilentHill::GameMode() == 0)
+		{
+			m_dSliderLeftArrowList[i] = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("VideoScreen"))->GetController(s_sliderBarHoverNames[i]));
+			m_dSliderRightArrowList[i] = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("VideoScreen"))->GetController(s_sliderHoverNames[i]));
+		}
+		else if (i == Slider_ForceBrightness && TManager_SilentHill::GameMode() == 0)
+		{
+			m_dSliderLeftArrowList[i] = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("BrightnessScreen"))->GetController(s_sliderBarHoverNames[i]));
+			m_dSliderRightArrowList[i] = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("BrightnessScreen"))->GetController(s_sliderHoverNames[i]));
+		}
+		else if (i == Slider_MouseSensitivity)
+		{
+			if (TManager_SilentHill::GameMode() == 0)
+			{
+				m_dSliderLeftArrowList[i] = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MouseControlsScreen"))->GetController(s_sliderBarHoverNames[i]));
+				m_dSliderRightArrowList[i] = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MouseControlsScreen"))->GetController(s_sliderHoverNames[i]));
+			}
+		}
+		else
+		{
+			m_dSliderLeftArrowList[i] = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("DisplayScreen"))->GetController(s_sliderBarHoverNames[i]));
+			m_dSliderRightArrowList[i] = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("DisplayScreen"))->GetController(s_sliderHoverNames[i]));
+		}
+	}
+
+	UpdateSlider(Slider_Brightness, (float)((IStandard->base.pIF->pDynamicParams->gamma - -1.0) / 1.0));
+	UpdateSlider(Slider_MusicVolume, (float)((IStandard->base.pIF->pDynamicParams->soundVolumeMusic - 0.0) / 1.0));
+	UpdateSlider(Slider_VoiceVolume, (float)((IStandard->base.pIF->pDynamicParams->soundVolumeVoice - 0.0) / 1.0));
+	UpdateSlider(Slider_RadioVolume, (float)((ISilentHillRadio::s_globalRadioVolume - 0.0) / 1.0));
+	UpdateSlider(Slider_EffectsVolume, (float)((IStandard->base.pIF->pDynamicParams->soundVolumeFX - 0.0) / 1.0));
+	UpdateSlider(Slider_MouseSensitivity, (float)((IStandard->base.pIF->pDynamicParams->rMouseSpeed - 0.25) / 3.75));
+	if (TManager_SilentHill::GameMode() == 0)
+	{
+		UpdateSlider(Slider_ForceBrightness, (float)((IStandard->base.pIF->pDynamicParams->gamma - -1.0) / 1.0));
+	}
 }
 
 void _UI::TUIOptionSliderScript::UpdateSlider(_UI::EOptionsScreenSliderType eType, float percent) // FUNCTION: SHH 0x10dae5f0
