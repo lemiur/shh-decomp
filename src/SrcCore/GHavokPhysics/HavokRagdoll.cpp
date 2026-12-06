@@ -9,10 +9,10 @@
 #include "HavokPhysicsManager.h"
 #include "HavokWorld.h"
 #include "HavokWorldApi.h"
+#include "../GCore/THavokRagdollManager.h"
+#include "HavokMapper.h"
 static const float INCH_TO_METER = 0.0254f;
 static const float METER_TO_INCH = 39.37007874f;
-
-
 
 
 
@@ -164,78 +164,78 @@ physics::TRagdoll::TGlobalMotorSettings::TGlobalMotorSettings() // FUNCTION: SHH
 	m_constantRecoveryVelocity = 1.0f;
 }
 
-void physics::TRagdoll::SetKeyframedBonesFromAnim(float elapsed, const TMatrix4& modelToWorld) // STUB: SHH 0x10f97290
+void physics::TRagdoll::SetKeyframedBonesFromAnim(float elapsed, const TMatrix4& modelToWorld) // FUNCTION: SHH 0x10f97290
 {
+	hkLocalBuffer<hkQsTransform> ragdollModelSpace(GetNumRagdollBones());
+	hkLocalBuffer<hkQsTransform> ragdollLocalSpace(GetNumRagdollBones());
+	hkLocalBuffer<hkQsTransform> animPose_ModelSpace(GetNumAnimBones());
+	hkLocalBuffer<hkQsTransform> animPose_LocalSpace(GetNumAnimBones());
 
+	TRagdollMapper* pMapper = m_RagdollMgr->GetMapper();
 
+	hkQsTransform worldFromModel;
+	worldFromModel.set4x4ColumnMajor(&modelToWorld.rx.x);
+	worldFromModel.m_translation(0) *= INCH_TO_METER;
+	worldFromModel.m_translation(1) *= INCH_TO_METER;
+	worldFromModel.m_translation(2) *= INCH_TO_METER;
 
+	GetReferencePose(ragdollLocalSpace, ragdollModelSpace);
+	GetAnimationPose(animPose_LocalSpace, animPose_ModelSpace);
+	pMapper->MapPoseStoR(animPose_ModelSpace.begin(), ragdollLocalSpace.begin(), ragdollModelSpace.begin());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < GetNumRagdollBones(); ++i)
+	{
+		if (!m_RagdollInstance->m_rigidBodies[i]->isFixedOrKeyframed())
+		{
+			hkpRigidBody* rbody = m_RagdollInstance->m_rigidBodies[i];
+			hkQsTransform rbTransform;
+			rbTransform.setMul(worldFromModel, ragdollModelSpace[i]);
+			rbTransform.m_rotation.normalize4();
+			rbody->setPositionAndRotation(rbTransform.getTranslation(), rbTransform.getRotation());
+			rbody->setLinearVelocity(hkVector4::getZero());
+			rbody->setAngularVelocity(hkVector4::getZero());
+		}
+	}
 
 }
 
-void physics::TRagdoll::SetKeyframedBonesFromRagdoll(const TMatrix4& modelToWorld) // STUB: SHH 0x10f97730
+void physics::TRagdoll::SetKeyframedBonesFromRagdoll(const TMatrix4& modelToWorld) // FUNCTION: SHH 0x10f97730
 {
+	hkLocalBuffer<hkQsTransform> ragdollModelSpace(GetNumRagdollBones());
+	hkLocalBuffer<hkQsTransform> ragdollLocalSpace(GetNumRagdollBones());
+	hkLocalBuffer<hkQsTransform> animPose_ModelSpace(GetNumAnimBones());
+	hkLocalBuffer<hkQsTransform> animPose_LocalSpace(GetNumAnimBones());
 
+	GetReferencePose(ragdollLocalSpace, ragdollModelSpace);
+	GetAnimationPose(animPose_LocalSpace, animPose_ModelSpace);
 
+	TRagdollMapper* pMapper = m_RagdollMgr->GetMapper();
+	hkaPose* pSkelPose = m_hvkSkel->GetCurrentPose();
 
+	hkQsTransform worldFromModel;
+	worldFromModel.set4x4ColumnMajor(&modelToWorld.rx.x);
+	worldFromModel.m_translation(0) *= INCH_TO_METER;
+	worldFromModel.m_translation(1) *= INCH_TO_METER;
+	worldFromModel.m_translation(2) *= INCH_TO_METER;
 
+	m_RagdollInstance->getPoseModelSpace(ragdollModelSpace.begin(), worldFromModel);
+	pMapper->MapPoseRtoS(ragdollModelSpace.begin(), animPose_LocalSpace.begin(), animPose_ModelSpace.begin());
+	ConvertPoseToInches(animPose_ModelSpace, GetNumAnimBones());
 
+	hkArray<hkQsTransform> poseArray(animPose_ModelSpace.begin(), GetNumAnimBones(), GetNumAnimBones());
+	pSkelPose->setPoseModelSpace(poseArray);
+	pSkelPose->syncLocalSpace();
+	pSkelPose->syncModelSpace();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < GetNumRagdollBones(); ++i)
+	{
+		if (m_RagdollInstance->m_rigidBodies[i]->getMotionType() == hkpMotion::MOTION_KEYFRAMED)
+		{
+			hkpRigidBody* rbody = m_RagdollInstance->m_rigidBodies[i];
+			rbody->setLinearVelocity(hkVector4::getZero());
+			rbody->setAngularVelocity(hkVector4::getZero());
+		}
+	}
 
 
 }

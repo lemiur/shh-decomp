@@ -291,7 +291,7 @@ public: hkArray(); hkArray(int size) : m_data(static_cast<T*>(hkThreadMemory::ge
 		}
 		return -1;
 	}
-	const T& operator[](int i) const { return m_data[i]; } int getCapacity() const; void clear() { m_size = 0; } protected: hkArray(T* ptr, int size, int capacity) : m_data(ptr), m_size(size), m_capacityAndFlags(capacity | DONT_DEALLOCATE_FLAG) {} void releaseMemory(); enum { CAPACITY_MASK = 0x3fffffff, DONT_DEALLOCATE_FLAG = 0x80000000 }; private: hkArray(const hkArray& other);
+	const T& operator[](int i) const { return m_data[i]; } int getCapacity() const; void clear() { m_size = 0; } hkArray(T* ptr, int size, int capacity) : m_data(ptr), m_size(size), m_capacityAndFlags(capacity | DONT_DEALLOCATE_FLAG) {} protected: void releaseMemory(); enum { CAPACITY_MASK = 0x3fffffff, DONT_DEALLOCATE_FLAG = 0x80000000 }; private: hkArray(const hkArray& other);
 };
 
 class hkDefaultError : public hkError
@@ -367,7 +367,7 @@ public:
 	char* m_break;
 };
 
-class hkVector4
+struct hkQuadReal; extern const hkQuadReal hkQuadReal0000; class hkVector4
 {
 public: void mul4(float); void sub4(const hkVector4&); void setZero4() { m_quad.m128_f32[0] = m_quad.m128_f32[1] = m_quad.m128_f32[2] = m_quad.m128_f32[3] = 0.0f; } void setSub4(const hkVector4&, const hkVector4&);
 	hkVector4() {} void setAdd4(const hkVector4&, const hkVector4&); void setMul4(const hkVector4&, const hkVector4&); void setCross(const hkVector4&, const hkVector4&); void setRotatedDir(const class hkQuaternion&, const hkVector4&); void setAddMul4(const hkVector4&, const hkVector4&, const hkVector4&);
@@ -380,7 +380,7 @@ public: void mul4(float); void sub4(const hkVector4&); void setZero4() { m_quad.
 	}
 	float& operator()(int i) { return m_quad.m128_f32[i]; } const float& operator()(int i) const; float dot4(const hkVector4&) const; float dot3(const hkVector4&) const;
 	void setMul4(float r, const hkVector4& a); void subMul4(float r, const hkVector4& a); void setInterpolate4(const hkVector4& a, const hkVector4& b, float t); void addMul4(float, const hkVector4&); void addMul4(const hkVector4&, const hkVector4&); void operator=(const hkVector4& v); __m128 m_quad;
-	inline void set(float a, float b, float c, float d = 0.0f) { m_quad.m128_f32[0] = a; m_quad.m128_f32[1] = b; m_quad.m128_f32[2] = c; m_quad.m128_f32[3] = d; } float lengthInverse3() const; float lengthInverse4() const; float length3() const; void setTransformedInversePos(const class hkTransform& a, const hkVector4& b); void setRotatedInverseDir(const class hkRotation& r, const hkVector4& b); void normalize3() { mul4(lengthInverse3()); } void normalize4() { mul4(lengthInverse4()); }
+	inline void set(float a, float b, float c, float d = 0.0f) { m_quad.m128_f32[0] = a; m_quad.m128_f32[1] = b; m_quad.m128_f32[2] = c; m_quad.m128_f32[3] = d; } float lengthInverse3() const; float lengthInverse4() const; float length3() const; void setTransformedInversePos(const class hkTransform& a, const hkVector4& b); void setRotatedInverseDir(const class hkRotation& r, const hkVector4& b); void normalize3() { mul4(lengthInverse3()); } void normalize4() { mul4(lengthInverse4()); } static const hkVector4& getZero() { const hkVector4* z = reinterpret_cast<const hkVector4*>(&hkQuadReal0000); return *z; }
 };
 inline const float& hkVector4::operator()(int i) const { return m_quad.m128_f32[i]; }
 class hkMatrix3
