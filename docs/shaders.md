@@ -124,22 +124,30 @@ so the original's disassembly is evidence for all three.
   operands becomes `lrp_pp` where `lerp()` with a float weight does not; `normalize(v).yxz` gives `dp3`/`rsq`/`mul`
   where a plain `normalize` gives `nrm`. A BRDF lookup is `tex2Dlod(s, coord.xyyy)`. The shadow filter fetches the
   middle row as two pairs, `float4(-1,0,0,0)` and `float4(0,0,1,0)`, which is why the centre tap is fetched twice.
+  The sunlight runs the filter's two steps itself and blends its colour in each branch of the edge test (a colour
+  `lrp` in both branches of the pak's sunlit shaders), and the BRDF materials write that blend's unshadowed level
+  out by hand (`add_pp` and `mad_pp` where the others have one `lrp`). A tail the compiler copies into both
+  branches is code the source repeats there: an early `return` gives a flag and a `cmp` after the `endif` instead.
 - **Checks.** Every function is type-checked whether an entry point calls it or not, so shared defaults that name
   a member some materials lack sit behind a switch; flow checks such as reading an unset member (X4575) apply only
   to reachable code.
 
 ## Walls
 
-`match` lists every parked shader with the difference that remains. As of 2026-12-06, 480 of the 885 shaders
-match both paks, 387 are written and parked, and 18 are not written (`M_LMASKSKIN`'s projector and sunlight
-permutations, which use a shadow test of their own). What the parked ones still differ by:
+`match` lists every parked shader with the difference that remains. As of 2026-12-06, 541 of the 885 shaders
+match both paks, 326 are written and parked, and 18 are not written (`M_LMASKSKIN`'s projector and sunlight
+permutations, which use a shadow test of their own). Apart from `M_GF` and one particle shader, every parked shader
+has the pak's instructions; what still differs:
 
-- **The sunlight lerp** (220: the ten `PS_1xx` of each of the 22 lit materials not yet complete): one `lrp` fewer
-  than the pak. The pak computes the baked-sunlight lerp right after the five-tap shadow sum and repeats the colour
-  `lrp` in both branches of the edge test; ours lerps after the `endif`.
-- **Literal pool order** (about 110): the same instructions, with the `def` groups in another order, mostly in
-  lightmapped permutations and in some low builds. The two parked `BFX_CinemaFiltersMain` shaders are this wall.
-- **Instruction order or register allocation** (about 45): the same instructions, scheduled or allocated
-  differently (`BFX_DepthOfField_PS_DOF_WriteDepth`, `M_GF`).
+- **Literal pool order** (about 185): the same instructions, with the `def` groups in another order, mostly in
+  the lightmapped and sunlit permutations of the lit materials. The order depends on how the code is divided into
+  functions: splitting the shadow filter into `FiveTapLit` and `EdgeShadow` fixed it in some files and broke it in
+  others, so what remains reflects the original's exact function structure rather than a spelling. The two parked
+  `BFX_CinemaFiltersMain` shaders are this wall.
+- **Instruction order or register allocation** (about 80): the same instructions, scheduled or allocated
+  differently (`M_SKIN`'s sunlit shaders, `BFX_DepthOfField_PS_DOF_WriteDepth`).
+- **The low build only** (52): the shader matches `SHADERS.PAK`, and its `LOW_QUALITY_SHADERS` build differs from
+  `SHADERSL.PAK`'s by one of the two walls above.
+- `M_GF` (10 sunlit shaders): one `add` at full precision where the pak's is `_pp`, besides its `PS_000` walls.
 - `M_PART_N_VS_ParticleLit`: the pak normalises a four-wide cross product with `dp3`/`rsq`/`mul`; ours builds a
   three-wide cross and `nrm`.

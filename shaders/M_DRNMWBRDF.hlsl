@@ -121,13 +121,13 @@ RIBBON_PS(0, 3, 0) // SHADER-STUB: ps_3_0 PS_030 literal pool order (same instru
 RIBBON_PS(0, 3, 1) // SHADER: ps_3_0 PS_031
 RIBBON_PS(0, 4, 0) // SHADER: ps_3_0 PS_040
 RIBBON_PS(0, 4, 1) // SHADER-STUB: ps_3_0 PS_041 matches SHADERS.PAK; the low build: literal pool order (same instructions)
-RIBBON_PS(1, 0, 0) // SHADER-STUB: ps_3_0 PS_100 framework: the sun's lerp (one lrp fewer than the pak)
-RIBBON_PS(1, 0, 1) // SHADER-STUB: ps_3_0 PS_101 framework: the sun's lerp (one lrp fewer than the pak); the low build: same instructions in another order or register allocation
-RIBBON_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 framework: the sun's lerp (one lrp fewer than the pak)
-RIBBON_PS(1, 1, 1) // SHADER-STUB: ps_3_0 PS_111 framework: the sun's lerp (one lrp fewer than the pak); the low build: same instructions in another order or register allocation
-RIBBON_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 framework: the sun's lerp (one lrp fewer than the pak)
-RIBBON_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 framework: the sun's lerp (one lrp fewer than the pak); the low build: same instructions in another order or register allocation
-RIBBON_PS(1, 3, 0) // SHADER-STUB: ps_3_0 PS_130 framework: the sun's lerp (one lrp fewer than the pak)
-RIBBON_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 framework: the sun's lerp (one lrp fewer than the pak); the low build: same instructions in another order or register allocation
-RIBBON_PS(1, 4, 0) // SHADER-STUB: ps_3_0 PS_140 framework: the sun's lerp (one lrp fewer than the pak)
-RIBBON_PS(1, 4, 1) // SHADER-STUB: ps_3_0 PS_141 framework: the sun's lerp (one lrp fewer than the pak); the low build: same instructions in another order or register allocation
+RIBBON_PS(1, 0, 0) // SHADER: ps_3_0 PS_100
+RIBBON_PS(1, 0, 1) // SHADER-STUB: ps_3_0 PS_101 literal pool order (same instructions)
+RIBBON_PS(1, 1, 0) // SHADER: ps_3_0 PS_110
+RIBBON_PS(1, 1, 1) // SHADER-STUB: ps_3_0 PS_111 literal pool order (same instructions)
+RIBBON_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 literal pool order (same instructions)
+RIBBON_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 matches SHADERS.PAK; the low build: literal pool order (same instructions)
+RIBBON_PS(1, 3, 0) // SHADER-STUB: ps_3_0 PS_130 literal pool order (same instructions)
+RIBBON_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 literal pool order (same instructions)
+RIBBON_PS(1, 4, 0) // SHADER-STUB: ps_3_0 PS_140 literal pool order (same instructions)
+RIBBON_PS(1, 4, 1) // SHADER-STUB: ps_3_0 PS_141 literal pool order (same instructions)

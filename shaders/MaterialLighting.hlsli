@@ -44,6 +44,13 @@ void AddPointLight(int i, Surface surface, float3 worldPos, half3 eyeDir, inout 
 #endif
 }
 
+// The sunlight's colour: the projected colour where the sun reaches the surface, the unshadowed level where
+// it is shadowed.
+half3 SunColour(float3 projection, float shadow, half unshadowed)
+{
+	return projection * shadow + (1 - projection) * unshadowed;
+}
+
 void AddSunlight(PS_INPUT input, Surface surface, half3 eyeDir, half bakedSunlight, inout half3 diffuse,
 	inout half3 specular)
 {
@@ -56,9 +63,33 @@ void AddSunlight(PS_INPUT input, Surface surface, half3 eyeDir, half bakedSunlig
 	float3 position = mul(float4(input.worldPos, 1), mLightMtx[0]).xyz;
 	float2 uv = min(max(position.xy, mLightSdwAtlasClamp[0].xy), mLightSdwAtlasClamp[0].zw);
 	float4 projection = tex2D(projectorMap, uv * mLightColAtlasMap[0].zw + mLightColAtlasMap[0].xy);
-	float shadow = FilteredShadow(uv, position.z, mLightInfo2PowFilterScale[0].zw, mLightAtlasScale.zw, 1, 1);
+	// unshadowed is the level where the sun is shadowed: the border level, or the sunlight baked into the lightmap
+	// or the vertices.
+	half3 colour;
+#ifdef NO_SHADOW_RECEIVE
 	half unshadowed = lerp(mLightColor_BorderScale[0].w, bakedSunlight, mLightDir_IsSunlight[0].w);
-	half3 colour = projection.rgb * shadow + (1 - projection.rgb) * unshadowed;
+	colour = SunColour(projection.rgb, 1, unshadowed);
+#else
+	float4 cornerLit;
+	float lit = FiveTapLit(uv, position.z, mLightInfo2PowFilterScale[0].zw, cornerLit);
+#ifdef SURFACE_BRDF
+	// The BRDF materials write the blend out (add and mad in their shaders, a single lrp in the others).
+	half towardsBaked = bakedSunlight - mLightColor_BorderScale[0].w;
+	half unshadowed = mLightDir_IsSunlight[0].w * towardsBaked + mLightColor_BorderScale[0].w;
+#else
+	half unshadowed = lerp(mLightColor_BorderScale[0].w, bakedSunlight, mLightDir_IsSunlight[0].w);
+#endif
+#ifdef LOW_QUALITY_SHADERS
+	colour = SunColour(projection.rgb, lit * 0.2, unshadowed);
+#else
+	// Unlike FilteredShadow, the colour is blended in each branch of the edge test.
+	if (lit != 0 && lit != 5)
+		colour = SunColour(projection.rgb,
+			EdgeShadow(uv, position.z, mLightInfo2PowFilterScale[0].zw, mLightAtlasScale.zw, cornerLit), unshadowed);
+	else
+		colour = SunColour(projection.rgb, lit * 0.2, unshadowed);
+#endif
+#endif
 	colour *= mLightColor_BorderScale[0].rgb;
 #ifdef SURFACE_BRDF
 	AddBRDFLight(surface, brdfCoord, colour, diffuse, specular);

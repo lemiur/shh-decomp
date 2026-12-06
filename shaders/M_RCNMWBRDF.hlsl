@@ -90,13 +90,13 @@ LIT_PS(0, 3, 0) // SHADER-STUB: ps_3_0 PS_030 literal pool order (same instructi
 LIT_PS(0, 3, 1) // SHADER-STUB: ps_3_0 PS_031 same instructions in another order or register allocation
 LIT_PS(0, 4, 0) // SHADER-STUB: ps_3_0 PS_040 same instructions in another order or register allocation
 LIT_PS(0, 4, 1) // SHADER-STUB: ps_3_0 PS_041 same instructions in another order or register allocation
-LIT_PS(1, 0, 0) // SHADER-STUB: ps_3_0 PS_100 framework: the sun's lerp (one lrp fewer than the pak)
-LIT_PS(1, 0, 1) // SHADER-STUB: ps_3_0 PS_101 framework: the sun's lerp (one lrp fewer than the pak)
-LIT_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 framework: the sun's lerp (one lrp fewer than the pak)
-LIT_PS(1, 1, 1) // SHADER-STUB: ps_3_0 PS_111 framework: the sun's lerp (one lrp fewer than the pak)
-LIT_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 framework: the sun's lerp (one lrp fewer than the pak)
-LIT_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 framework: the sun's lerp (one lrp fewer than the pak)
-LIT_PS(1, 3, 0) // SHADER-STUB: ps_3_0 PS_130 framework: the sun's lerp (one lrp fewer than the pak)
-LIT_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 framework: the sun's lerp (one lrp fewer than the pak)
-LIT_PS(1, 4, 0) // SHADER-STUB: ps_3_0 PS_140 framework: the sun's lerp (one lrp fewer than the pak)
-LIT_PS(1, 4, 1) // SHADER-STUB: ps_3_0 PS_141 framework: the sun's lerp (one lrp fewer than the pak)
+LIT_PS(1, 0, 0) // SHADER: ps_3_0 PS_100
+LIT_PS(1, 0, 1) // SHADER: ps_3_0 PS_101
+LIT_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 same instructions in another order or register allocation
+LIT_PS(1, 1, 1) // SHADER-STUB: ps_3_0 PS_111 same instructions in another order or register allocation
+LIT_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 same instructions in another order or register allocation
+LIT_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 matches SHADERS.PAK; the low build: same instructions in another order or register allocation
+LIT_PS(1, 3, 0) // SHADER-STUB: ps_3_0 PS_130 same instructions in another order or register allocation
+LIT_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 literal pool order (same instructions); the low build: same instructions in another order or register allocation
+LIT_PS(1, 4, 0) // SHADER-STUB: ps_3_0 PS_140 same instructions in another order or register allocation
+LIT_PS(1, 4, 1) // SHADER-STUB: ps_3_0 PS_141 literal pool order (same instructions); the low build: same instructions in another order or register allocation

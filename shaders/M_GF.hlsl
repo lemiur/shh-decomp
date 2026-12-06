@@ -208,7 +208,7 @@ float4 GroundFog(PS_INPUT input, uniform bool bSunlight, uniform int numProjecto
 	float4 PS_##sunlight##projectors##lightmap(PS_INPUT input) : COLOR \
 	{ return GroundFog(input, sunlight, projectors, lightmap); }
 
-GF_PS(0, 0, 0) // SHADER-STUB: ps_3_0 PS_000 same instructions: literal pool order (c5/c6), and the fog depth and flattened y pack into r4, not r2
+GF_PS(0, 0, 0) // SHADER-STUB: ps_3_0 PS_000 same instructions in another order or register allocation
 GF_PS(0, 0, 1) // SHADER-STUB: ps_3_0 PS_001 same instructions in another order or register allocation
 GF_PS(0, 1, 0) // SHADER-STUB: ps_3_0 PS_010 same instructions in another order or register allocation
 GF_PS(0, 1, 1) // SHADER-STUB: ps_3_0 PS_011 same instructions in another order or register allocation
@@ -218,13 +218,13 @@ GF_PS(0, 3, 0) // SHADER-STUB: ps_3_0 PS_030 same instructions in another order 
 GF_PS(0, 3, 1) // SHADER-STUB: ps_3_0 PS_031 same instructions in another order or register allocation
 GF_PS(0, 4, 0) // SHADER-STUB: ps_3_0 PS_040 same instructions in another order or register allocation
 GF_PS(0, 4, 1) // SHADER-STUB: ps_3_0 PS_041 same instructions in another order or register allocation
-GF_PS(1, 0, 0) // SHADER-STUB: ps_3_0 PS_100 framework: the sun's lerp (one lrp fewer than the pak)
-GF_PS(1, 0, 1) // SHADER-STUB: ps_3_0 PS_101 framework: the sun's lerp (one lrp fewer than the pak)
-GF_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 framework: the sun's lerp (one lrp fewer than the pak)
-GF_PS(1, 1, 1) // SHADER-STUB: ps_3_0 PS_111 framework: the sun's lerp (one lrp fewer than the pak)
-GF_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 framework: the sun's lerp (one lrp fewer than the pak)
-GF_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 framework: the sun's lerp (one lrp fewer than the pak)
-GF_PS(1, 3, 0) // SHADER-STUB: ps_3_0 PS_130 framework: the sun's lerp (one lrp fewer than the pak)
-GF_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 framework: the sun's lerp (one lrp fewer than the pak)
-GF_PS(1, 4, 0) // SHADER-STUB: ps_3_0 PS_140 framework: the sun's lerp (one lrp fewer than the pak)
-GF_PS(1, 4, 1) // SHADER-STUB: ps_3_0 PS_141 framework: the sun's lerp (one lrp fewer than the pak)
+GF_PS(1, 0, 0) // SHADER-STUB: ps_3_0 PS_100 different instructions (add+1,add_pp-1)
+GF_PS(1, 0, 1) // SHADER-STUB: ps_3_0 PS_101 different instructions (add+1,add_pp-1)
+GF_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 different instructions (add+1,add_pp-1)
+GF_PS(1, 1, 1) // SHADER-STUB: ps_3_0 PS_111 different instructions (add+1,add_pp-1)
+GF_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 different instructions (add+1,add_pp-1)
+GF_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 different instructions (add+1,add_pp-1)
+GF_PS(1, 3, 0) // SHADER-STUB: ps_3_0 PS_130 different instructions (add+1,add_pp-1)
+GF_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 different instructions (add+1,add_pp-1)
+GF_PS(1, 4, 0) // SHADER-STUB: ps_3_0 PS_140 different instructions (add+1,add_pp-1)
+GF_PS(1, 4, 1) // SHADER-STUB: ps_3_0 PS_141 different instructions (add+1,add_pp-1)
