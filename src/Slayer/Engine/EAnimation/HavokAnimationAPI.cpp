@@ -326,336 +326,336 @@ inline void hkaPose::makeAllChildrenLocalSpace(int boneIdx) const // FUNCTION: S
 	}
 }
 
-inline void hkaPose::setBoneLocalSpace(int boneIdx, const hkQsTransform& transform)
+inline void hkaPose::setBoneLocalSpace(int boneIdx, const hkQsTransform& transform) { makeAllChildrenLocalSpace(boneIdx); m_localPose[boneIdx] = transform; m_boneFlags[boneIdx] = F_BONE_MODEL_DIRTY; m_modelInSync = false; }
+namespace HavokAnimationAPI { bool g_bHackMakeAllTrackWeights1 = false; }
+
+
+
+void CustomAnimatedSkeleton::customSampleAndCombineAnimations(hkQsTransform* poseOut, hkaChunkCache* cache) const // FUNCTION: SHH 0x10fbaf70
 {
-	makeAllChildrenLocalSpace(boneIdx);
-	m_localPose[boneIdx] = transform;
-	m_boneFlags[boneIdx] = F_BONE_MODEL_DIRTY;
-	m_modelInSync = false;
+	const unsigned short numBones = static_cast<unsigned short>(getSkeleton()->m_numBones);
+
+	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_ANIMENGINE);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "SampleCombineAnim");
+
+
+
+
+
+
+
+	hkLocalArray<hkQsTransform> animPose(512);
+	animPose.setSize(512);
+
+	hkLocalArray<float> perBoneWeight(numBones);
+	perBoneWeight.setSize(numBones);
+
+
+	for (unsigned int i = 0; i < numBones; ++i)
+	{
+
+		poseOut[i].setZero();
+		perBoneWeight[i] = 0.0f;
+	}
+
+
+
+
+
+
+
+	int numAnimControls = getNumAnimationControls();
+
+	int numAdditives = 0;
+
+
+
+
+
+
+
+
+	hkLocalArray<const hkaAnimationControl*> additiveCtrls(numAnimControls);
+	additiveCtrls.setSize(numAnimControls);
+
+	for (int ac = 0; ac < numAnimControls; ++ac)
+	{
+		const hkaAnimationControl* control = getAnimationControl(ac);
+
+		const hkaAnimationBinding* binding = control->getAnimationBinding();
+		if (!binding)
+
+			continue;
+
+
+
+
+		const float controlWeight = control->getWeight();
+		if (controlWeight < 1.192092896e-07f)
+
+			continue;
+
+
+
+		if (binding->m_blendHint == 1)
+		{
+			additiveCtrls[numAdditives++] = control;
+			continue;
+		}
+
+		const hkaSkeletalAnimation* animation = binding->m_animation;
+
+		TTimerManager::SetTimer("sampleTracks");
+
+
+
+
+		float sampleTime = control->getLocalTime();
+
+		if (false)
+		{
+
+
+			const float dt = animation->m_duration / static_cast<float>(animation->getNumOriginalFrames() - 1);
+
+			const float timeSlice = animation->m_duration / static_cast<float>(animation->getNumOriginalFrames() - 1);
+			const float frameFloat = sampleTime / timeSlice;
+			int frame = static_cast<int>(frameFloat);
+			float delta = frameFloat - static_cast<float>(frame);
+			float t0 = static_cast<float>(frame) * dt;
+			float t1 = static_cast<float>(frame + 1) * dt;
+
+			hkLocalArray<hkQsTransform> poseLocal0(animation->m_numberOfTracks);
+			poseLocal0.setSizeUnchecked(animation->m_numberOfTracks);
+			animation->sampleTracks(t0, poseLocal0.begin(), 0);
+
+			hkLocalArray<hkQsTransform> poseLocal1(animation->m_numberOfTracks);
+			poseLocal1.setSizeUnchecked(animation->m_numberOfTracks);
+			animation->sampleTracks(t1, poseLocal1.begin(), 0);
+
+
+			hkArray<hkQsTransform> tmpPoseArray(getSkeleton()->m_referencePose, getSkeleton()->m_numBones, getSkeleton()->m_numBones);
+
+			hkaPose poseLocal(hkaPose::LOCAL_SPACE, getSkeleton(), tmpPoseArray);
+			hkaPose pose0(hkaPose::LOCAL_SPACE, getSkeleton(), tmpPoseArray);
+			hkaPose pose1(hkaPose::LOCAL_SPACE, getSkeleton(), tmpPoseArray);
+
+			for (int i = 0; i < animation->m_numberOfTracks; ++i)
+			{
+				short boneIdx = binding->m_animationTrackToBoneIndices[i];
+
+				pose0.setBoneLocalSpace(boneIdx, poseLocal0[i]);
+				pose1.setBoneLocalSpace(boneIdx, poseLocal1[i]);
+			}
+
+
+			hkArray<hkQsTransform> poseModified;
+			poseModified = poseLocal.getPoseModelSpace();
+
+			for (int i = 0; i < animation->m_numberOfTracks; ++i)
+			{
+				short boneIdx = binding->m_animationTrackToBoneIndices[i];
+
+				hkQsTransform t0 = pose0.getBoneModelSpace(boneIdx);
+				hkQsTransform t1 = pose1.getBoneModelSpace(boneIdx);
+
+
+				hkQsTransform tInterp;
+				tInterp.setInterpolate4(t0, t1, delta);
+				poseModified[boneIdx] = tInterp;
+			}
+			poseLocal.setPoseModelSpace(poseModified);
+
+			for (int q = 0; q < animation->m_numberOfTracks; ++q)
+			{
+				short boneIdx = binding->m_animationTrackToBoneIndices[q];
+
+				animPose[q] = poseLocal.getBoneLocalSpace(boneIdx);
+			}
+		}
+		else
+		{
+
+
+			animation->sampleTracks(sampleTime, animPose.begin(), cache);
+
+
+
+		}
+
+
+
+
+
+
+		TTimerManager::SetTimer("CombinePose");
+
+
+
+
+		for (int trackIdx = 0; trackIdx < animation->m_numberOfTracks; ++trackIdx)
+		{
+
+			short boneIdx = binding->m_animationTrackToBoneIndices[trackIdx];
+
+
+			if (boneIdx < 0 || boneIdx >= numBones)
+
+				continue;
+
+
+
+			float trackMask = static_cast<float>(control->getTrackWeight(trackIdx)) * (1.0f / 255.0f);
+
+
+
+
+			if (HavokAnimationAPI::g_bHackMakeAllTrackWeights1)
+
+				trackMask = 1.0f;
+
+
+
+			float maskedWeight = controlWeight * trackMask;
+
+
+
+
+			const char* name = getSkeleton()->m_bones[boneIdx]->m_name;
+
+
+
+
+			if (trackIdx == 0 && name[5] == 'h' && name[6] == 'e' && name[7] == 'a' && name[8] == 'd')
+
+
+
+				maskedWeight = 0.0f;
+
+
+
+
+
+
+
+
+			const hkQsTransform& animTransform = animPose[trackIdx];
+
+
+
+
+
+
+
+
+			poseOut[boneIdx].blendAddMul(animTransform, maskedWeight);
+
+
+
+
+			perBoneWeight[boneIdx] += maskedWeight;
+		}
+	}
+
+
+	TTimerManager::SetTimer("NormalizePose");
+
+
+	float poseWeightThreshold = getReferencePoseWeightThreshold();
+	if (poseWeightThreshold > 0.0f)
+	{
+		for (unsigned int i = 0; i < numBones; ++i)
+		{
+			if (perBoneWeight[i] <= poseWeightThreshold)
+			{
+
+				float weight = poseWeightThreshold - perBoneWeight[i];
+
+
+
+
+
+
+				poseOut[i].blendAddMul(getSkeleton()->m_referencePose[i], weight);
+
+
+
+
+				perBoneWeight[i] += weight;
+			}
+		}
+	}
+
+
+
+
+
+	for (unsigned int i = 0; i < numBones; ++i)
+	{
+		poseOut[i].fastRenormalize(perBoneWeight[i]);
+	}
+
+
+	if (numAdditives > 0)
+	{
+		TTimerManager::SetTimer("Additive_Anims");
+
+		for (int ac = 0; ac < numAdditives; ++ac)
+		{
+			const hkaAnimationControl* control = additiveCtrls[ac];
+			const hkaAnimationBinding* binding = control->getAnimationBinding();
+			const hkaSkeletalAnimation* animation = binding->m_animation;
+
+			TTimerManager::SetTimer("Additive_Sample");
+
+			animation->sampleTracks(control->getLocalTime(), animPose.begin(), cache);
+
+			TTimerManager::SetTimer("Additive_Combine");
+
+
+			for (int tId = 0; tId < animation->m_numberOfTracks; ++tId)
+			{
+
+				short boneIdx = binding->m_animationTrackToBoneIndices[tId];
+
+
+				if (boneIdx < 0 || boneIdx >= numBones)
+
+					continue;
+
+
+
+				const float trackMask = static_cast<float>(control->getTrackWeight(tId)) * (1.0f / 255.0f);
+
+
+				float maskedWeight = control->getWeight() * trackMask;
+
+
+
+
+				if (!animPose[tId].getRotation().isOk())
+				{
+					hkQuaternion q = animPose[tId].getRotation();
+
+					q.normalize();
+					animPose[tId].setRotation(q.m_vec);
+				}
+
+				hkQsTransform additiveResult;
+				additiveResult.setMul(animPose[tId], poseOut[boneIdx]);
+
+				poseOut[boneIdx].setInterpolate4(poseOut[boneIdx], additiveResult, maskedWeight);
+			}
+		}
+	}
+
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	TTimerManager::PopGroup(TIMERCAT_ANIMENGINE);
 }
-
-inline void hkaPose::setBoneModelSpace(int boneIdx, const hkQsTransform& transform, PropagateOrNot propagateOrNot) // STUB: SHH 0x10fca430
-{
-	if (propagateOrNot == DONT_PROPAGATE)
-		makeFirstChildrenModelSpace(boneIdx);
-	else
-		makeAllChildrenLocalSpace(boneIdx);
-
-	m_modelPose[boneIdx] = transform;
-	m_boneFlags[boneIdx] = F_BONE_LOCAL_DIRTY;
-	m_localInSync = false;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include "../../StdGlobal/EGInterface.h"
 #include "StdOperatorNew.h"
-class hkTypeInfoRegistry;
-namespace hkNativePackfileUtils
-{
-int getRequiredBufferSize(const void* packfileData, int dataSize);
-void* load(const void* packfileData, int dataSize, void* outBuffer, int outBufferSize, const hkTypeInfoRegistry* userRegistry = 0); void unload(void* outBuffer, int outBufferSize);
-}
-inline void Error(const TErrorString& msg) { TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL)); IStandard->base.pError(msg.GetBuffer()); }
-
-
+class hkTypeInfoRegistry; namespace hkNativePackfileUtils { int getRequiredBufferSize(const void* packfileData, int dataSize); void* load(const void* packfileData, int dataSize, void* outBuffer, int outBufferSize, const hkTypeInfoRegistry* userRegistry = 0); void unload(void* outBuffer, int outBufferSize); } inline void Error(const TErrorString& msg) { TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL)); IStandard->base.pError(msg.GetBuffer()); }
 void* TAnimationAPI::CreateNativeSkeletonData(TArchive& archive, int archiveLength, const TFileName& file) // FUNCTION: SHH 0x10fbc230
 {
 	Mem_PushCategory("Skeleton Data", MEMORYGROUP_CHARACTER_ART);
@@ -3600,9 +3600,9 @@ int TAnimationAPI::Anim_GetCameraDataIndex(TResource<HavokAnimationAPI::THavokAn
 	return animHandle->GetAnimCameraDataIndex(name);
 }
 
-hkaPose::~hkaPose() // FUNCTION: SHH 0x10fca320
-{
-}
+// FUNCTION: SHH 0x10fca320 ??1hkaPose@@QAE@XZ
+inline void hkaPose::setBoneModelSpace(int boneIdx, const hkQsTransform& transform, PropagateOrNot propagateOrNot) { if (propagateOrNot == DONT_PROPAGATE) makeFirstChildrenModelSpace(boneIdx); else makeAllChildrenLocalSpace(boneIdx); m_modelPose[boneIdx] = transform; m_boneFlags[boneIdx] = F_BONE_LOCAL_DIRTY; m_localInSync = false; } // STUB: SHH 0x10fca430
+// FUNCTION: SHH 0x10fc99e0 ?setZero@hkQsTransform@@QAEXXZ // FUNCTION: SHH 0x10fc9b00 ?setInterpolate4@hkQsTransform@@QAEXABV1@0M@Z // STUB: SHH 0x10fc9f50 ?blendAddMul@hkQsTransform@@QAEXABV1@M@Z // STUB: SHH 0x10fcafb0 ??4?$hkArray@VhkQsTransform@@@@QAEAAV0@ABV0@@Z // FUNCTION: SHH 0x10fccbf0 ??_GhkaPose@@QAEPAXI@Z
 
 // FUNCTION: SHH 0x10fca5c0 ??1hkaDefaultChunkCacheCinfo@@QAE@XZ
 
@@ -3901,7 +3901,8 @@ int HavokAnimationAPI::THavokSkeletonData::GetBoneIndex(const TIDString& boneNam
 	return -1;
 }
 
-// STUB: SHH 0x10fcc8f0 ??$Delete@VhkaPose@@@operator_new@@YAXPAVhkaPose@@@Z
+// FUNCTION: SHH 0x10fcc8f0 ??$Delete@VhkaPose@@@operator_new@@YAXPAVhkaPose@@@Z
+
 
 template <typename T>
 inline T* hkAllocateChunk(int n, HK_MEMORY_CLASS cl)
@@ -3909,7 +3910,6 @@ inline T* hkAllocateChunk(int n, HK_MEMORY_CLASS cl)
 	hkThreadMemory& memory = hkThreadMemory::getInstance();
 	return static_cast<T*>(memory.allocateChunk(n * static_cast<int>(sizeof(T)), cl));
 }
-
 void TAnimationAPI::Skel_GetOriginTRForAnimInModelSpace(TResource<HavokAnimationAPI::THavokAnimData> animHandle, float time, TVector& trans, TQuat& rot) // STUB: SHH 0x10fbecf0
 {
 	const hkaSkeletalAnimation* pAnim = animHandle->GetHKAnimation(0);

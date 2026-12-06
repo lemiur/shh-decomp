@@ -476,6 +476,9 @@ public:
 	static void operator delete(void* p) { hkReferencedObject* b = static_cast<hkReferencedObject*>(p); hkThreadMemory& mem = hkThreadMemory::getInstance(); mem.deallocateChunk(p, b->m_memSizeAndFlags, static_cast<HK_MEMORY_CLASS>(0x3b)); }
 	const hkaAnimationBinding* getAnimationBinding() const { return m_binding; }
 	void setLocalTime(float t) { m_localTime = t; }
+	float getLocalTime() const { return m_localTime; }
+	float getWeight() const { return m_weight; }
+	unsigned char getTrackWeight(int track) const { return m_trackWeights[track]; }
 	void setTrackWeight(int track, unsigned char weight) { m_trackWeights[track] = weight; }
 	float m_localTime;
 	float m_weight;
@@ -521,6 +524,7 @@ public:
 	hkaAnimationControl* getAnimationControl(int i) const { return m_animationControls[i]; }
 	const hkaSkeleton* getSkeleton() const { return m_skeleton; }
 	void setReferencePoseWeightThreshold(float val) { m_referencePoseWeightThreshold = val; }
+	float getReferencePoseWeightThreshold() const { return m_referencePoseWeightThreshold; }
 	void getDeltaReferenceFrame(float deltaTime, hkQsTransform& deltaMotionOut) const;
 protected:
 	void* m_listenerVptr;

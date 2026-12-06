@@ -10,7 +10,7 @@ struct TVector;
 struct TRotation;
 class hkpWorld;
 
-__declspec(align(16)) class hkQuaternion { public: hkQuaternion() {} float getReal() const { return m_vec(3); } void set(const class hkRotation& r); inline void setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1); hkVector4 m_vec; }; inline void hkQuaternion::setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1) { m_vec.setCross(q1.m_vec, q0.m_vec); m_vec.addMul4(q0.getReal(), q1.m_vec); m_vec.subMul4(q1.getReal(), q0.m_vec); m_vec(3) = q0.m_vec.dot4(q1.m_vec); }
+__declspec(align(16)) class hkQuaternion { public: hkQuaternion() {} float getReal() const { return m_vec(3); } void set(const class hkRotation& r); inline void setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1); hkBool isOk() const; void normalize() { m_vec.normalize4(); } hkVector4 m_vec; }; inline void hkQuaternion::setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1) { m_vec.setCross(q1.m_vec, q0.m_vec); m_vec.addMul4(q0.getReal(), q1.m_vec); m_vec.subMul4(q1.getReal(), q0.m_vec); m_vec(3) = q0.m_vec.dot4(q1.m_vec); }
 
 class hkRotation : public hkMatrix3
 {
@@ -328,6 +328,10 @@ __declspec(align(16)) class hkQsTransform {
 public: // Transform export
 	hkQsTransform() {} inline hkQsTransform(const hkQsTransform& other) { m_translation = other.m_translation; m_rotation = other.m_rotation; m_scale = other.m_scale; } // FUNCTION: SHH 0x10f8fdd0
 	inline void setIdentity() { m_translation.setZero4(); m_rotation.set(0.0f, 0.0f, 0.0f, 1.0f); m_scale.set(1.0f, 1.0f, 1.0f, 1.0f); } // FUNCTION: SHH 0x10f8fcb0
+	inline void setZero() { m_translation.setZero4(); m_rotation.setZero4(); m_scale.setZero4(); }
+	inline void setInterpolate4(const hkQsTransform& a, const hkQsTransform& b, float t) { m_scale.setInterpolate4(a.m_scale, b.m_scale, t); m_translation.setInterpolate4(a.m_translation, b.m_translation, t); const float oneMinusT = 1.0f - t; const float signedT = (a.m_rotation.dot4(b.m_rotation) < 0.0f) ? -t : t; hkVector4 v; v.setMul4(signedT, b.m_rotation); v.addMul4(oneMinusT, a.m_rotation); v.mul4(v.lengthInverse4()); m_rotation = v; }
+	inline void blendAddMul(const hkQsTransform& other, float weight) { m_translation.addMul4(weight, other.m_translation); m_scale.addMul4(weight, other.m_scale); const float signedWeight = (m_rotation.dot4(other.m_rotation) < 0.0f) ? -weight : weight; m_rotation.addMul4(signedWeight, other.m_rotation); }
+	void fastRenormalize(float weight);
 	void setInverse(const hkQsTransform& a); void setMul(const hkQsTransform& a, const hkQsTransform& b); void get4x4ColumnMajor(float* matrix) const; hkBool set4x4ColumnMajor(const float* p);
 	inline hkQsTransform& operator=(const hkQsTransform& transform) { m_translation = transform.m_translation; m_rotation = transform.m_rotation; m_scale = transform.m_scale; return *this; } // FUNCTION: SHH 0x10f8fec0
 	void setTranslation(const hkVector4& t) { m_translation = t; } void setRotation(const hkVector4& r) { m_rotation = r; } void setScale(const hkVector4& s) { m_scale = s; } const hkVector4& getTranslation() const { return m_translation; } const hkQuaternion& getRotation() const { return *reinterpret_cast<const hkQuaternion*>(&m_rotation); } const hkVector4& getScale() const { return m_scale; }
@@ -364,8 +368,8 @@ public:
 	int m_numReferencePose; /* +0x018 */
 };
 class hkaPose {
-public: enum PropagateOrNot { DONT_PROPAGATE, PROPAGATE }; private: enum { F_BONE_LOCAL_DIRTY = 1, F_BONE_MODEL_DIRTY = 2, F_BONE_INTERNAL_FLAG1 = 4 }; int isFlagOn(int boneIdx, signed char flag) const; void setFlagOn(int boneIdx, signed char flag) const; void setFlagOff(int boneIdx, signed char flag) const; void makeAllChildrenLocalSpace(int boneIdx) const; void makeFirstChildrenModelSpace(int boneIdx) const; public:
-	hkaPose(const hkaSkeleton* skeleton); ~hkaPose(); static void* operator new(unsigned int nbytes) { hkThreadMemory& mem = hkThreadMemory::getInstance(); return mem.allocateChunkConstSize(static_cast<int>(nbytes), HK_MEMORY_CLASS_UTILITIES); } static void operator delete(void* p) { if (p) { hkThreadMemory& mem = hkThreadMemory::getInstance(); mem.deallocateChunkConstSize(p, sizeof(hkaPose), HK_MEMORY_CLASS_UTILITIES); } } void syncLocalSpace() const; const hkQsTransform& getBoneLocalSpace(int boneIdx) const; const hkQsTransform& getBoneModelSpace(int boneIdx) const; void setBoneLocalSpace(int boneIdx, const hkQsTransform& transform); void setBoneModelSpace(int boneIdx, const hkQsTransform& transform, PropagateOrNot propagateOrNot);
+public: enum PoseSpace { MODEL_SPACE = 0, LOCAL_SPACE = 1 }; enum PropagateOrNot { DONT_PROPAGATE, PROPAGATE }; private: enum { F_BONE_LOCAL_DIRTY = 1, F_BONE_MODEL_DIRTY = 2, F_BONE_INTERNAL_FLAG1 = 4 }; int isFlagOn(int boneIdx, signed char flag) const; void setFlagOn(int boneIdx, signed char flag) const; void setFlagOff(int boneIdx, signed char flag) const; void makeAllChildrenLocalSpace(int boneIdx) const; void makeFirstChildrenModelSpace(int boneIdx) const; public:
+	hkaPose(const hkaSkeleton* skeleton); hkaPose(PoseSpace space, const hkaSkeleton* skeleton, const hkArray<hkQsTransform>& pose); void setPoseModelSpace(const hkArray<hkQsTransform>& poseModelSpace); static void* operator new(unsigned int nbytes) { hkThreadMemory& mem = hkThreadMemory::getInstance(); return mem.allocateChunkConstSize(static_cast<int>(nbytes), HK_MEMORY_CLASS_UTILITIES); } static void operator delete(void* p) { if (p) { hkThreadMemory& mem = hkThreadMemory::getInstance(); mem.deallocateChunkConstSize(p, sizeof(hkaPose), HK_MEMORY_CLASS_UTILITIES); } } void syncLocalSpace() const; const hkQsTransform& getBoneLocalSpace(int boneIdx) const; const hkQsTransform& getBoneModelSpace(int boneIdx) const; void setBoneLocalSpace(int boneIdx, const hkQsTransform& transform); void setBoneModelSpace(int boneIdx, const hkQsTransform& transform, PropagateOrNot propagateOrNot);
 	void syncModelSpace() const; void setToReferencePose(); private: const hkQsTransform& calculateBoneModelSpace(int boneIdx) const; public:
 	const hkaSkeleton* m_skeleton; /* +0x000 */
 	const hkaSkeleton* getSkeleton() const { return m_skeleton; }

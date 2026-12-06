@@ -291,7 +291,7 @@ public: hkArray(); ~hkArray(); hkArray& operator=(const hkArray& other); void pu
 		}
 		return -1;
 	}
-	const T& operator[](int i) const { return m_data[i]; } int getCapacity() const; void clear() { m_size = 0; } protected: hkArray(T* ptr, int size, int capacity) : m_data(ptr), m_size(size), m_capacityAndFlags(capacity | DONT_DEALLOCATE_FLAG) {} void releaseMemory(); enum { CAPACITY_MASK = 0x3fffffff, DONT_DEALLOCATE_FLAG = 0x80000000 }; private: hkArray(const hkArray& other);
+	const T& operator[](int i) const { return m_data[i]; } int getCapacity() const; void clear() { m_size = 0; } hkArray(T* ptr, int size, int capacity) : m_data(ptr), m_size(size), m_capacityAndFlags(capacity | DONT_DEALLOCATE_FLAG) {} protected: void releaseMemory(); static inline void copy(T* dst, const T* src, int n) { for (int i = 0; i < n; ++i) { dst[i] = src[i]; } } enum { CAPACITY_MASK = 0x3fffffff, LOCKED_FLAG = 0x40000000, DONT_DEALLOCATE_FLAG = 0x80000000 }; private: hkArray(const hkArray& other);
 };
 
 class hkDefaultError : public hkError
@@ -369,7 +369,7 @@ public:
 
 class hkVector4
 {
-public: void mul4(float); void sub4(const hkVector4&); void setZero4() { m_quad.m128_f32[0] = m_quad.m128_f32[1] = m_quad.m128_f32[2] = m_quad.m128_f32[3] = 0.0f; } void setSub4(const hkVector4&, const hkVector4&);
+public: void mul4(float); void sub4(const hkVector4&); __forceinline void setZero4() { m_quad.m128_f32[0] = m_quad.m128_f32[1] = m_quad.m128_f32[2] = m_quad.m128_f32[3] = 0.0f; } void setSub4(const hkVector4&, const hkVector4&);
 	hkVector4() {} void setAdd4(const hkVector4&, const hkVector4&); void setMul4(const hkVector4&, const hkVector4&); void setCross(const hkVector4&, const hkVector4&); void setRotatedDir(const class hkQuaternion&, const hkVector4&); void setAddMul4(const hkVector4&, const hkVector4&, const hkVector4&);
 	hkVector4(const hkVector4& v); hkVector4(float a, float b, float c, float d)
 	{
@@ -591,6 +591,21 @@ template <class T>
 inline hkArray<T>::~hkArray()
 {
 	releaseMemory();
+}
+
+template <class T>
+inline hkArray<T>& hkArray<T>::operator=(const hkArray<T>& other)
+{
+	if ((m_capacityAndFlags & CAPACITY_MASK) < other.m_size)
+	{
+		releaseMemory();
+		hkThreadMemory& mem = hkThreadMemory::getInstance();
+		m_data = static_cast<T*>(mem.allocateChunk(other.m_size * static_cast<int>(sizeof(T)), HK_MEMORY_CLASS_ARRAY));
+		m_capacityAndFlags = (m_capacityAndFlags & LOCKED_FLAG) | other.m_size;
+	}
+	m_size = other.m_size;
+	copy(m_data, other.m_data, m_size);
+	return *this;
 }
 
 template <class T>
