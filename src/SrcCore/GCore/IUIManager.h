@@ -79,6 +79,24 @@ struct TUISimpleRenderParameters
 	bool Post3D;
 };
 
+// iuimanager.h:132-165
+inline void TUISimpleRenderParameters::Create(TResource<TRndTexture> pTexture, unsigned int renderFlags, unsigned int finalBlendType, TVector& upperLeftCorner, float width, float height, float alpha, bool bPost3D) // FUNCTION: SHH 0x10805250
+{
+	Texture = pTexture;
+	TextureOverride = NULL;
+	RenderFlags = renderFlags;
+	FinalBlendType = finalBlendType;
+	Post3D = bPost3D;
+
+	TColor color(255, 255, 255, 255);
+	color.a = (unsigned char)(alpha * 255.0);
+
+	VertexList[0].U = 0.0f; VertexList[0].V = 0.0f; VertexList[0].color = color; VertexList[0].position.x = upperLeftCorner.x; VertexList[0].position.y = upperLeftCorner.y;
+	VertexList[2].U = 1.0f; VertexList[2].V = 0.0f; VertexList[2].color = color; VertexList[2].position.x = upperLeftCorner.x + width; VertexList[2].position.y = upperLeftCorner.y;
+	VertexList[1].U = 0.0f; VertexList[1].V = 1.0f; VertexList[1].color = color; VertexList[1].position.x = upperLeftCorner.x; VertexList[1].position.y = upperLeftCorner.y + height;
+	VertexList[3].U = 1.0f; VertexList[3].V = 1.0f; VertexList[3].color = color; VertexList[3].position.x = upperLeftCorner.x + width; VertexList[3].position.y = upperLeftCorner.y + height;
+}
+
 struct TUIAdvancedRenderParameters
 {
 	TUITextureVertex VertexList[4];
