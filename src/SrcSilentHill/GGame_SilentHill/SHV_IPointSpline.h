@@ -371,6 +371,62 @@ inline TVector SplineCRFirstDerivative(const float time, const TArray<TControlPo
 	return SplineCRFirstDerivative(t, segment, dpControlPoints);
 }
 
+inline TMatrix3 SplineCRMatrix3(const float t, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3, float& velocity, const TVector& Up) // FUNCTION: SHH 0x10ebb6d0
+{
+	TMatrix3 m;
+	m.rz = SplineCRFirstDerivative(t, ControlPoint0, ControlPoint1, ControlPoint2, ControlPoint3);
+	velocity = m.rz.Normalize();
+	m.rx = Up % m.rz;
+	m.rx.Normalize();
+	m.ry = m.rz % m.rx;
+	return m;
+}
+
+inline TMatrix3 SplineCRMatrix3(const float t, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3, const TVector& Up0, const TVector& Up1, const TVector& Up2, const TVector& Up3, float& velocity)
+{
+	TVector up = SplineCRInterp(t, Up0, Up1, Up2, Up3);
+	return SplineCRMatrix3(t, ControlPoint0, ControlPoint1, ControlPoint2, ControlPoint3, velocity, up);
+}
+
+inline TMatrix3 SplineCRMatrix3(const float t, const unsigned int segment, const TArray<TControlPoint*>& dpControlPoints, float& velocity) // FUNCTION: SHH 0x10ebb520
+{
+	return SplineCRMatrix3(t,
+		dpControlPoints[segment]->m_position, dpControlPoints[segment + 1]->m_position,
+		dpControlPoints[segment + 2]->m_position, dpControlPoints[segment + 3]->m_position,
+		dpControlPoints[segment]->m_up, dpControlPoints[segment + 1]->m_up,
+		dpControlPoints[segment + 2]->m_up, dpControlPoints[segment + 3]->m_up,
+		velocity);
+}
+
+inline TMatrix3 SplineCRMatrix3(const float time, const TArray<TControlPoint*>& dpControlPoints, float& velocity)
+{
+	unsigned int segment = (unsigned int)time;
+
+	float t = time - segment;
+	return SplineCRMatrix3(t, segment, dpControlPoints, velocity);
+}
+
+inline TMatrix4 SplineCRMatrix4(const float t, const unsigned int segment, const TArray<TControlPoint*>& dpControlPoints, float& velocity) // FUNCTION: SHH 0x10ebb840
+{
+	return TMatrix4(
+		SplineCRMatrix3(t,
+			dpControlPoints[segment]->m_position, dpControlPoints[segment + 1]->m_position,
+			dpControlPoints[segment + 2]->m_position, dpControlPoints[segment + 3]->m_position,
+			dpControlPoints[segment]->m_up, dpControlPoints[segment + 1]->m_up,
+			dpControlPoints[segment + 2]->m_up, dpControlPoints[segment + 3]->m_up,
+			velocity),
+		SplineCRInterp(t, dpControlPoints[segment]->m_position, dpControlPoints[segment + 1]->m_position,
+			dpControlPoints[segment + 2]->m_position, dpControlPoints[segment + 3]->m_position));
+}
+
+inline TMatrix4 SplineCRMatrix4(const float time, const TArray<TControlPoint*>& dpControlPoints, float& velocity)
+{
+	unsigned int segment = (unsigned int)time;
+
+	float t = time - segment;
+	return SplineCRMatrix4(t, segment, dpControlPoints, velocity);
+}
+
 inline TVector SplineCRSecondDerivative(const float t, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3) // FUNCTION: SHH 0x10ebbd50
 {
 	return ControlPoint0 * (2.0 - t * 3.0)

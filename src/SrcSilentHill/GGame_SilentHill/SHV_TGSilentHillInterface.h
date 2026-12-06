@@ -3,6 +3,7 @@
 
 #include "../../SrcCore/GCore/TGCoreInterface.h"
 #include "../../SrcCore/GCore/GameConsoleCommands.h"
+#include "StdAssert.h"
 
 struct IWeapon;
 struct TSilentHillOptions;
@@ -98,5 +99,38 @@ struct TConsoleCommandTest : public TConsoleCommand
 	virtual const char* GetDescription() const { return "Stub to test/debug situational code."; } // FUNCTION: SHH 0x10dee380
 	virtual bool Execute(const TArray<TString>& dArguments);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline TSilentHillOptions& TGSilentHillInterface::GetOptions()
+{
+	ASSERT(m_pSilentHillOptions);
+	return *m_pSilentHillOptions;
+}
 
 #endif
