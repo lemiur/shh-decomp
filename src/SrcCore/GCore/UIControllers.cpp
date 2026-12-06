@@ -1,3 +1,5 @@
+// include: c:\slayer\pc
+#include <slayer\stdglobal\StdGlobalResource.h>
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "UIControllers.h"
 #include "UIScreenItems.h"
@@ -457,7 +459,7 @@ void _UI::TUIControllerInterpolationTimer::Tick(float elapsed) // STUB: SHH 0x10
 	TUIControllerTimer::Tick(elapsed);
 	if (!IsTriggered())
 		return;
-	float timePercentage = 1.0 - GetTimeRemaining() / GetOriginalTime();
+	float timePercentage = 1.0f - GetTimeRemaining() / GetOriginalTime();
 	switch (m_eInterpolationType)
 	{
 	case UIInterpolation_Linear:
@@ -2830,7 +2832,7 @@ template _UI::TUIInputTrigger** TArray<_UI::TUIInputTrigger*>::Allocate(int);
 // FUNCTION: SHH 0x107fab10 ?Erase@?$TArray@PAUTUIInputTrigger@_UI@@@@QAEXPAPAUTUIInputTrigger@_UI@@0@Z
 template void TArray<_UI::TUIInputTrigger*>::Erase(_UI::TUIInputTrigger**, _UI::TUIInputTrigger**);
 
-// STUB: SHH 0x107f8e20 ??C?$TResource@UTRndMovieFile@@@@QAEPAUTRndMovieFile@@XZ // Template body or instantiation still needed.
+// FUNCTION: SHH 0x107f8e20 ??C?$TResource@UTRndMovieFile@@@@QAEPAUTRndMovieFile@@XZ
 // FUNCTION: SHH 0x107f9760 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyFormatter@@QAEXABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z
 // FUNCTION: SHH 0x107f9e40 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.
 // FUNCTION: SHH 0x107f9f30 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.
