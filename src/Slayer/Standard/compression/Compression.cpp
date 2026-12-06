@@ -92,7 +92,7 @@ static void WriteCompressionHeader(TCompressionHeader* data, int size, int metho
 
 static unsigned char lzoWorkMemory[LZO1X_1_MEM_COMPRESS];
 
-int CompressData(int method, int inSize, void* inData, int* outSize, void** outData) // STUB: SHH 0x100a7430 // Compression loop local layout and LZO work-memory referent differ.
+int CompressData(int method, int inSize, void* inData, int* outSize, void** outData) // FUNCTION: SHH 0x100a7430
 {
 	// NOTE: NUM_COMP_TYPES leaves both outputs untouched.
 	if (method < 0 || method > NUM_COMP_TYPES)
@@ -116,27 +116,27 @@ int CompressData(int method, int inSize, void* inData, int* outSize, void** outD
 		{
 			int size = inSize + inSize / 16 + 67;
 			unsigned char* buffer = new unsigned char[size];
-			int blockCount = inSize / COMPRESSION_BLOCK_SIZE;
-			if (blockCount * COMPRESSION_BLOCK_SIZE < inSize)
+			int numBlocks = inSize / COMPRESSION_BLOCK_SIZE;
+			if (numBlocks * COMPRESSION_BLOCK_SIZE < inSize)
 			{
-				++blockCount;
+				++numBlocks;
 			}
 			int remaining = inSize;
 			int inOffset = 0;
 			int outOffset = sizeof(TCompressionHeader);
-			for (int block = 0; block < blockCount; ++block)
+			for (int block = 0; block < numBlocks; ++block)
 			{
-				unsigned char* src = static_cast<unsigned char*>(inData) + inOffset;
+				unsigned char* inPtr = static_cast<unsigned char*>(inData) + inOffset;
 				unsigned char* dst = buffer + outOffset + sizeof(TCompressionSize);
 				int blockSize = remaining > COMPRESSION_BLOCK_SIZE ? COMPRESSION_BLOCK_SIZE : remaining;
 				lzo_uint compressedSize = blockSize;
-				// NOTE: The original ignores the encoder status.
-				lzo1x_1_compress(src, blockSize, dst, &compressedSize, lzoWorkMemory);
+				// NOTE: The original stores and ignores the encoder status.
+				int err = lzo1x_1_compress(inPtr, blockSize, dst, &compressedSize, lzoWorkMemory);
 				int encoded = compressedSize;
 				TCompressionSize encodedSize;
 				for (int i = 0; i < static_cast<int>(sizeof(encodedSize.bytes)); ++i)
 				{
-					encodedSize.bytes[sizeof(encodedSize.bytes) - 1 - i] = encoded % 256;
+					encodedSize.bytes[sizeof(encodedSize.bytes) - 1 - i] = (static_cast<unsigned char>(encoded) % 256);
 					encoded >>= 8;
 				}
 				*reinterpret_cast<TCompressionSize*>(buffer + outOffset) = encodedSize;
