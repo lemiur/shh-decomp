@@ -131,11 +131,8 @@ void TAIStateSequence::Update() // STUB: SHH 0x106d7020
 
 
 
-	if (m_eStateStatus == STATESTATUS_Complete)
+	if (m_eStateStatus != STATESTATUS_Complete)
 	{
-		return;
-	}
-
 	if (m_eStateStatus != STATESTATUS_Ready)
 	{
 		return;
@@ -191,8 +188,8 @@ void TAIStateSequence::Update() // STUB: SHH 0x106d7020
 		}
 		break;
 	}
+	}
 }
-
 
 
 
@@ -307,27 +304,27 @@ TAIStateBase* TAIStateSequence::Clone() // FUNCTION: SHH 0x106d71f0
 
 	return pState;
 }
-void TAIStateSequence::InsureSequenceRunning(short seqIndex, float fTweenTime, unsigned int nSkip) // STUB: SHH 0x106d7270
+void TAIStateSequence::InsureSequenceRunning(short seqIndex, float fTweenTime, unsigned int nSkip) // FUNCTION: SHH 0x106d7270
 {
-	const scripting::TSequenceMapping& seqMap = m_pAI->GetCharacter()->m_script->GetMySequence(seqIndex);
+	const scripting::TSequenceMapping& seqMap = m_pAI->m_pCharacter->m_script->GetMySequence(seqIndex);
 
 	if (!seqMap.IsValid())
 	{
+
+
+
 		ASSERTMSG(0, "TAIStateSequence::Update(): The sequence could not be found.");
 		m_eStateStatus = STATESTATUS_Failed;
 		return;
 	}
 
-
 	if (m_currentSeqIndex != seqIndex)
 	{
-
-
-		if (m_pAI->GetCharacter()->pState->GetCurrentSequence() != seqMap.GetSequence())
+		if (m_pAI->m_pCharacter->pState->GetCurrentSequence() != seqMap.GetSequence())
 		{
 
 
-			m_pAI->GetCharacter()->TriggerToSequence(seqMap.GetSequence(), fTweenTime, nSkip, false, 1.0f);
+			m_pAI->m_pCharacter->TriggerToSequence(seqMap.GetSequence(), fTweenTime, nSkip, false, 1.0f);
 
 			m_pAI->GetBrain()->Set_SequenceStatus(SEQSTATUS_Set);
 			m_currentSeqIndex = seqIndex;
@@ -335,7 +332,10 @@ void TAIStateSequence::InsureSequenceRunning(short seqIndex, float fTweenTime, u
 	}
 }
 
-bool TAIStateSequence::StartSequenceTask(unsigned int iTask) // STUB: SHH 0x106d73f0
+
+
+
+bool TAIStateSequence::StartSequenceTask(unsigned int iTask) // FUNCTION: SHH 0x106d73f0
 {
 	if (iTask >= (unsigned int)m_dTasks.Length())
 		return false;
@@ -345,7 +345,7 @@ bool TAIStateSequence::StartSequenceTask(unsigned int iTask) // STUB: SHH 0x106d
 	TStateSequenceTask& task = m_dTasks.At(iTask);
 
 
-	const scripting::TSequenceMapping& seqMap = m_pAI->GetCharacter()->m_script->GetMySequence(task.m_seqIndex);
+	const scripting::TSequenceMapping& seqMap = m_pAI->m_pCharacter->m_script->GetMySequence(task.m_seqIndex);
 
 	if (!seqMap.IsValid())
 	{
@@ -356,7 +356,7 @@ bool TAIStateSequence::StartSequenceTask(unsigned int iTask) // STUB: SHH 0x106d
 
 
 
-	m_pAI->GetCharacter()->TriggerToSequence(seqMap.GetSequence(), task.m_fTweenTime, task.m_nSkip, false, 1.0f);
+	m_pAI->m_pCharacter->TriggerToSequence(seqMap.GetSequence(), task.m_fTweenTime, task.m_nSkip, false, 1.0f);
 
 
 
@@ -376,11 +376,11 @@ bool TAIStateSequence::StartSequenceTask(unsigned int iTask) // STUB: SHH 0x106d
 
 
 
-void TAIStateSequence::AddSequenceTask(const char* sequenceName, float fTweenTime, unsigned int nSkip, bool bDetectComplete) // STUB: SHH 0x106d7570
+void TAIStateSequence::AddSequenceTask(const char* sequenceName, float fTweenTime, unsigned int nSkip, bool bDetectComplete) // FUNCTION: SHH 0x106d7570
 {
 
 
-	short seqIndex = (short)m_pAI->GetCharacter()->m_script->FindSequenceIndex(sequenceName);
+	short seqIndex = (short)m_pAI->m_pCharacter->m_script->FindSequenceIndex(sequenceName);
 	if (seqIndex < 0)
 	{
 
