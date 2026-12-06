@@ -25,7 +25,7 @@ namespace _UI { struct TUILightScreenItem; }
 #include "GObjects/IWeapon.h"
 #include "../GMesh/GMMesh.h"
 #include "../GMesh/GMAttachment.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 #include <algorithm>
 #include "../GMesh/GMMeshSpec.h"
 
@@ -1571,7 +1571,7 @@ TGMAttachment* _UI::TUIMeshScreenItem::GetAttachment(TIDString name) const // FU
 	return 0;
 }
 
-void _UI::TUIMeshScreenItem::SetMesh(const TString& meshName) // STUB: SHH 0x10800f80
+void _UI::TUIMeshScreenItem::SetMesh(const TString& meshName) // FUNCTION: SHH 0x10800f80
 {
 	if (m_pMesh && Mem_DataIsInGlobalHeap(m_pMesh))
 		return;
@@ -1627,7 +1627,7 @@ void _UI::TUIMeshScreenItem::SetMesh(const TString& meshName) // STUB: SHH 0x108
 
 
 
-void _UI::TUIMeshScreenItem::SetWeapon(const IWeapon* pWeapon, TIDString& glowName) // STUB: SHH 0x10801340
+void _UI::TUIMeshScreenItem::SetWeapon(const IWeapon* pWeapon, TIDString& glowName) // FUNCTION: SHH 0x10801340
 {
 	if (!pWeapon)
 		return;
