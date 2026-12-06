@@ -16,7 +16,7 @@ struct TMemoryCategory {
 	char pName[64];
 	char pDisplayName[64];
 }; // sizeof 0xA0
-
+const TMemoryCategory* Mem_QueryCategory(int& count);
 enum { MAX_MEMPOOL_NODE = 4096, SYSTEM_MEMORY_HASH_BUCKETS = 317, SYSTEM_MEMORY_NODES_PER_BLOCK = 1024 };
 
 struct TMemPoolNode

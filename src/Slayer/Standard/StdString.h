@@ -186,11 +186,6 @@ inline bool EqualsI(const char* str1, const char* str2)
 	return StrICmp(str1, str2) == 0;
 }
 
-inline bool EqualsI(const TString& str1, const char* str2)
-{
-	return StrICmp(str1.GetBufPtr(), str2) == 0;
-}
-
 inline char TString::GetLastChar() const
 {
 	return GetBufPtr()[Length() - 1];

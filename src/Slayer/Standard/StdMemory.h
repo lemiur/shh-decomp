@@ -117,7 +117,6 @@ enum EPhysicalMemoryType
 };
 
 const char* G_GetMemoryGroupName(TMemoryGroup group);
-const TMemoryCategory* Mem_QueryCategory(int& count);
 void Mem_PhysicalMem_Free(void* pData);
 
 struct TFragReport;
