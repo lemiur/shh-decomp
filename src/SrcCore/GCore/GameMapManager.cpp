@@ -24,7 +24,27 @@ static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
+static inline TResourceManager* IResource() { return IEngine()->pRes; }
+static inline TResourceManager* IRes() { return IStandard->base.pIF->pRes; }
+#include "GameConsoleDebugDisplays.h"
+#include "GameLoadLog.h"
+#include "DialogueEngine.h"
+#include "TWeaponManager.h"
+#include "GOPhysics.h"
+#include "Footsteps.h"
+#include "../../Slayer/Engine/eGraphics/Components/rndWeatherMgr.h"
+#include "StdTimer.h"
+#include "ICharacter.h"
+#include "ICameraControl.h"
 
+static const TStdFileHandle** s_ppReportFileHandle = NULL;
+static void ReportMemoryCallback(const char* pText, bool, bool) // FUNCTION: SHH 0x101ed910 static ReportMemoryCallback
+{
+	if (s_ppReportFileHandle)
+		StdFile::Serialize(*s_ppReportFileHandle, StrLen(pText), (void*)pText);
+	else
+		IStandard->base.pLog(pText);
+}
 
 
 
@@ -70,65 +90,45 @@ static inline TEInterface* IEngine()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void MainReportMemory(const char* pFilename) // FUNCTION: SHH 0x101ed650
+{
+	if (!pFilename)
+	{
+		s_ppReportFileHandle = NULL;
+		TConsoleDebugDisplayMemory::Report(ReportMemoryCallback, -1);
+		return;
+	}
+	TString displayName = IStandard->base.pIF->pStaticParams->levelName;
+	TArray<TString> dDisplay;
+	TGCoreInterface::GetGCoreInterface()->GetOnscreenDebugText(dDisplay);
+	TFileName filename(pFilename, LOWERCASE);
+	if (dDisplay.Length())
+	{
+		const char* pEnd = (*dDisplay[0]) + dDisplay[0].Length();
+		while (pEnd > *dDisplay[0] && *pEnd != ' ')
+			--pEnd;
+		if (*pEnd == ' ')
+			++pEnd;
+		displayName.Set(pEnd);
+	}
+	const TStdFileHandle* fileHandle;
+	if (IStandard->base.pIF->pStaticParams->preserveLogFile)
+		fileHandle = StdFile::Open(CreateAccess, filename.GetFilePath(KEEP_EXT), false);
+	else
+		fileHandle = StdFile::Open(WriteAccess, filename.GetFilePath(KEEP_EXT), false);
+	if (StdFile::GetError(fileHandle))
+	{
+		TString text("\n==================================");
+		StdFile::Serialize(fileHandle, text.Length(), (void*)*text);
+		text.Set("Writing data for map '%s'", *displayName);
+		StdFile::Serialize(fileHandle, text.Length(), (void*)*text);
+		text.Set("==================================");
+		StdFile::Serialize(fileHandle, text.Length(), (void*)*text);
+		TConsoleDebugDisplayMemory::Report(ReportMemoryCallback, -1);
+		StdFile::Close(fileHandle);
+	}
+	s_ppReportFileHandle = &fileHandle;
+}
 
 
 
@@ -1492,7 +1492,7 @@ inline void TGameDecalsXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f)
 
 
 // TGameDecalsXMLPreCacher::~TGameDecalsXMLPreCacher
-TGameDecalsXMLPreCacher::~TGameDecalsXMLPreCacher() // FUNCTION: SHH 0x101f50c0
+inline TGameDecalsXMLPreCacher::~TGameDecalsXMLPreCacher() // FUNCTION: SHH 0x101f50c0
 {
 	ClearAndDelete(tempProjTemplates);
 }
@@ -1566,7 +1566,7 @@ inline void TProjectilePreCacher::XML_Serialize(TXMLPropertyFormatter& f)
 
 
 // TProjectilePreCacher::~TProjectilePreCacher
-TProjectilePreCacher::~TProjectilePreCacher() // FUNCTION: SHH 0x101f5130
+inline TProjectilePreCacher::~TProjectilePreCacher() // FUNCTION: SHH 0x101f5130
 {
 	ClearAndDelete(tempProjTemplates);
 }
@@ -1654,7 +1654,7 @@ inline TSurfacePropsPreCacher::TBasePropertyGroupPreCache::~TBasePropertyGroupPr
 	ClearAndDelete(tempArray);
 }
 
-TSurfacePropsPreCacher::~TSurfacePropsPreCacher() // FUNCTION: SHH 0x101f51a0
+inline TSurfacePropsPreCacher::~TSurfacePropsPreCacher() // FUNCTION: SHH 0x101f51a0
 {
 	ClearAndDelete(tempArray);
 }
@@ -1667,6 +1667,169 @@ bool TGameMapManager::IncludePreCacheStep() // FUNCTION: SHH 0x101f2c60
 	return true;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGameMapManager::PreCacheLevelSpecialCases(TString mapName) // FUNCTION: SHH 0x101f2c90
+{
+	if (IStandard->base.pIF->pRes->IsPackMode())
+		return;
+	ILevelProperties* pProps = ILevelProperties::GetGlobalInstance();
+	TString renderableSceneName = mapName;
+	if (pProps && pProps->m_strMYSFile.Length())
+	{
+		renderableSceneName = pProps->m_strMYSFile;
+		renderableSceneName.Path_GetName();
+	}
+	if (IncludePreCacheStep())
+	{
+		TFileName unusedFileName;
+		TGameLoadLog::Message("\t\tPreCaching SFX", true, true);
+		ILevelProperties::GetGlobalInstance()->PreCache();
+		TString capsName = mapName;
+		capsName.ToUpper();
+		if (gGame && gGame->m_pDialogueEngine)
+			gGame->m_pDialogueEngine->PreCache(capsName);
+		TGameLoadLog::Message("\t\tPreCaching Level Audio", true, true);
+		gGame->PreCacheLevelSound();
+		TGameLoadLog::Message("\t\tPreCaching Level FX", true, true);
+		gGame->PreCacheSpecialFX();
+		TGameLoadLog::Message("\t\tPreCaching Weapons", true, true);
+		TWeaponManager::GetInstance()->PreCache();
+		{
+			TString navMeshFilename = mapName;
+			if (pProps && pProps->m_strMYSFile.Length())
+			{
+				navMeshFilename = pProps->m_strMYSFile;
+				navMeshFilename.Path_GetName();
+			}
+			navMeshFilename.Append(".nvm");
+			if (IStandard->base.pIF->pRes->QueryResourceExists(navMeshFilename, RESOURCETYPE_NAVMESH_DATA))
+				IStandard->base.pIF->pRes->PreCache(navMeshFilename, RESOURCETYPE_NAVMESH_DATA, 0);
+		}
+		TGameLoadLog::Message("\t\tPreCaching Physics", true, true);
+		physics::world::PreCache(renderableSceneName);
+	}
+	TGameLoadLog::Message("\t\tPreCaching Render Scene", true, true);
+	IRes()->PreCache(renderableSceneName, RESOURCETYPE_RENDERSCENE, 0);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGameMapManager::PreCacheGlobalSpecialCases() // STUB: SHH 0x101f3150 // VC8 inlines TArray<TBasePropertyGroupPreCache*>::TArray() here whereas retail calls 0x101f6fb0 out-of-line; also 0x101f36f0 ValidateName sits in its map extent
+{
+	if (IStandard->base.pIF->pRes->IsPackMode())
+		return;
+	if (!IncludePreCacheStep())
+		return;
+	TGameLoadLog::Message("\t\tPrecaching Audio", true, true);
+	gGame->PreCacheGlobalSound();
+	TGameLoadLog::Message("\t\tPrecaching Persistent", true, true);
+	if (TStandardPersistent* pPersist = TStandardPersistent::Get(false))
+	{
+		if (pPersist->pCharacter)
+		{
+			pPersist->pCharacter->PreCache();
+			if (pPersist->m_pCameraManager)
+				pPersist->m_pCameraManager->PreCache();
+		}
+	}
+	TXMLTextReaderParams params;
+	TFileName path;
+	TGameLoadLog::Message("\t\tPrecaching Surface Props", true, true);
+	if (IResource()->QueryPath("SurfaceProps", RESOURCETYPE_XML, path))
+	{
+		IResource()->PreCache(path, RESOURCETYPE_XML, 0);
+		TSurfacePropsPreCacher preCacher;
+		TXMLDataLoader::XML_Deserialize("SurfacePropList", preCacher, path, false);
+	}
+	TGameLoadLog::Message("\t\tPrecaching Projectiles", true, true);
+	if (IResource()->QueryPath("Projectiles", RESOURCETYPE_XML, path))
+	{
+		IResource()->PreCache(path, RESOURCETYPE_XML, 0);
+		TProjectilePreCacher projectilePreCacher;
+		TXMLDataLoader::XML_Deserialize("Projectiles", projectilePreCacher, path, false);
+	}
+	TGameLoadLog::Message("\t\tPrecaching Decals", true, true);
+	if (IResource()->QueryPath("GameDecals", RESOURCETYPE_XML, path))
+	{
+		IStandard->base.pIF->pRes->PreCache(path, RESOURCETYPE_XML, 0);
+		TGameDecalsXMLPreCacher gameDecalsPreCacher;
+		TXMLDataLoader::XML_Deserialize("GameDecalDefinitions", gameDecalsPreCacher, path, false);
+	}
+	TFootstepManager::PreCache();
+	TGameLoadLog::Message("\t\tPrecaching Weather", true, true);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "Weather_System_Precache");
+	g_pRndWeatherMgr->PreCache();
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
+// STUB: SHH 0x101f36f0 static ValidateName
 #include "ISectorInfo.h"
 #include "StdRTTI.h"
 #include "IStreamGroup.h"
