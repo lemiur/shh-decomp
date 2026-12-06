@@ -3,13 +3,13 @@
 
 #include "RndDriver_DX9.h"
 #include "RndShaderLib_DX9.h"
+#include "RndResource_DX9.h"
 #include "../../material/RndTexture.h"
 #include <d3d9.h>
 
 extern IDirect3D9* gpD3D;
 extern IDirect3DDevice9* gpD3DDevice;
 #include "../../system/rndDeviceManager.h"
-
 
 
 
@@ -379,6 +379,31 @@ inline void TRndDriver::SetVertexShader(TRndVShader* pVShader)
 		else
 			gpD3DDevice->SetVertexShader(0);
 	}
+}
+
+inline void TRndDriver::SetViewport(const int x, const int y, const int width, const int height, const float minz, const float maxz)
+{
+	TRndPlatformDriver::m_currentViewport.MinZ = minz;
+	TRndPlatformDriver::m_currentViewport.MaxZ = maxz;
+	TRndPlatformDriver::m_currentViewport.X = x;
+	TRndPlatformDriver::m_currentViewport.Y = y;
+	TRndPlatformDriver::m_currentViewport.Width = width;
+	TRndPlatformDriver::m_currentViewport.Height = height;
+	gpD3DDevice->SetViewport(&TRndPlatformDriver::m_currentViewport);
+}
+
+inline void TRndDriver::SetScissor(const int x, const int y, const int width, const int height)
+{
+	TRndPlatformDriver::m_currentScissor.left = x;
+	TRndPlatformDriver::m_currentScissor.top = y;
+	TRndPlatformDriver::m_currentScissor.right = x + width;
+	TRndPlatformDriver::m_currentScissor.bottom = y + height;
+	gpD3DDevice->SetScissorRect(&TRndPlatformDriver::m_currentScissor);
+}
+
+inline void TRndDriver::SetStreamSource(const unsigned char streamNum, TRndVertexBufferResource* pVB, unsigned int offset, unsigned short stride)
+{
+	gpD3DDevice->SetStreamSource(streamNum, pVB ? pVB->GetBuffer() : 0, offset, stride);
 }
 
 #endif
