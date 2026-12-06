@@ -1604,296 +1604,296 @@ TI_C_D_D_ElementEdit::~TI_C_D_D_ElementEdit() // FUNCTION: SHH 0x102290d0
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TI_C_D_D_ElementEdit::TickDoInput() // FUNCTION: SHH 0x10229220
+{	ASSERTMSG(!m_bEditing || (m_bFocus && m_bEditing), TErrorString("TI_C_D_D_ElementEdit was editing and now doesn't have focus this should not happen"));
+	ASSERT(!(m_bEditing && GoToNextElement()));
+
+	if (m_bEditing)
+	{
+		SetIgnoreInput(false);
+
+		if (m_endEditCommands.On(true))
+		{
+			m_dUserFields[m_focus]->SetField(m_editText);
+			m_dUserFields[m_focus]->GetFieldToString(m_editText);
+			m_bEditing = false;
+		}
+		else if (m_cancelEditCommands.On(true))
+		{
+			m_bEditing = false;
+			m_dUserFields[m_focus]->GetFieldToString(m_editText);
+		}
+		else if (m_inputScrollLeftCommands.On(false))
+		{
+			if (m_cursorPosition > 0)
+			{
+				--m_cursorPosition;
+			}
+		}
+		else if (m_inputScrollRightCommands.On(false))
+		{
+			if (m_cursorPosition < m_editText.Length())
+			{
+				++m_cursorPosition;
+			}
+		}
+		else if (m_selectInputCommands.On(true))
+		{
+			m_bUserSelectedText = !m_bUserSelectedText;
+			if (m_bUserSelectedText)
+			{
+				m_beginningOfUserSelection = m_cursorPosition;
+			}
+		}
+		else if (m_backspace.On(false) && m_bUserSelectedText)
+		{
+			SetInputHasBeenUsed(true);
+			m_bUserSelectedText = false;
+			if (m_beginningOfUserSelection < m_cursorPosition)
+			{
+				m_editText.Remove(m_beginningOfUserSelection, m_cursorPosition - m_beginningOfUserSelection + 1);
+				m_cursorPosition = m_beginningOfUserSelection;
+			}
+			else
+			{
+				m_editText.Remove(m_cursorPosition, m_beginningOfUserSelection - m_cursorPosition + 1);
+			}
+		}
+		else
+		{
+			int oldEditTextLength = m_editText.Length();
+			int inputPos;
+			if (m_bUserSelectedText && m_beginningOfUserSelection < m_cursorPosition)
+			{
+				inputPos = m_beginningOfUserSelection;
+			}
+			else
+			{
+				inputPos = m_cursorPosition;
+			}
+			if (m_keyboard.GetInput(m_editText, inputPos, true))
+			{
+				if (m_beginningOfUserSelection < m_cursorPosition)
+				{
+					if (m_bUserSelectedText)
+					{
+						m_bUserSelectedText = false;
+						++m_beginningOfUserSelection;
+						if (m_cursorPosition < m_editText.Length() - 1)
+						{
+							m_editText.Remove(m_beginningOfUserSelection, m_cursorPosition - m_beginningOfUserSelection + 2);
+						}
+						else
+						{
+							m_editText.Remove(m_beginningOfUserSelection, m_cursorPosition - m_beginningOfUserSelection + 1);
+						}
+						m_cursorPosition = m_beginningOfUserSelection;
+					}
+					else if (oldEditTextLength < m_editText.Length())
+					{
+						++m_cursorPosition;
+					}
+					else if (m_cursorPosition > 0)
+					{
+						--m_cursorPosition;
+					}
+				}
+				else
+				{
+					if (m_bUserSelectedText)
+					{
+						m_bUserSelectedText = false;
+						m_editText.Remove(m_cursorPosition + 1, m_beginningOfUserSelection - m_cursorPosition + 1);
+						++m_cursorPosition;
+					}
+					else if (oldEditTextLength < m_editText.Length())
+					{
+						++m_cursorPosition;
+					}
+					else if (m_cursorPosition > 0)
+					{
+						--m_cursorPosition;
+					}
+				}
+				m_cursorPosition = MathMin(m_cursorPosition, m_editText.Length());
+			}
+		}
+		if (m_bEditing)
+		{
+			SetIgnoreInput(true);
+		}
+		else
+		{
+			SetInputHasBeenUsed(true);
+		}
+	}
+	else if (m_dUserFields.Length() > 0 && m_bFocus)
+	{
+		if (m_startEditCommands.On(true))
+		{
+			m_editText.Empty();
+			m_dUserFields[m_focus]->GetFieldToString(m_editText);
+			m_bEditing = true;
+			m_bUserSelectedText = true;
+			m_beginningOfUserSelection = 0;
+			m_cursorPosition = m_editText.Length();
+			SetIgnoreInput(true);
+		}
+		else if (m_upCommands.On(true) || GoToPreviousElement())
+		{
+			if (m_focus > 0)
+			{
+				--m_focus;
+				SetGoToPreviousElement(false);
+			}
+			else
+			{
+				SetGoToPreviousElement(true);
+			}
+		}
+		else if (m_downCommands.On(true) || GoToNextElement())
+		{
+			if (m_focus < m_dUserFields.Length() - 1)
+			{
+				++m_focus;
+				SetGoToNextElement(false);
+			}
+			else
+			{
+				SetGoToNextElement(true);
+			}
+		}
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	ASSERT(!m_bEditing || (m_bFocus && m_bEditing));
+	ASSERT(!(m_bEditing && GoToNextElement()));
+}
+
+void TI_C_D_D_ElementEdit::TickDrawFields() // FUNCTION: SHH 0x10229d70
+{
+	if (!GetDrawThis())
+		return;
+	if (m_bDrawParent)
+		TI_C_D_D_Element::Tick();
+	for (int i = 0; i < m_dUserFields.Length(); ++i)
+	{
+		TString text;
+		text.Empty();
+		int indentMinus = 0;
+		if (i == m_focus && m_bFocus)
+		{
+			StartDisplayAll();
+			if (m_bEditing)
+			{
+				if (m_editPrefix.Length() > 0)
+				{
+					text = m_editPrefix;
+					indentMinus = m_editPrefix.Length();
+				}
+				text.Append(m_dUserFields[i]->GetFieldName());
+				AddIndent(text, m_spacing);
+				if (m_bUserSelectedText)
+				{
+					if (m_beginningOfUserSelection > m_cursorPosition)
+					{
+						for (int j = 0; j < m_cursorPosition && j < m_editText.Length(); ++j)
+						{
+							text.Append(m_editText[j]);
+						}
+						DrawLine(text, m_indent - indentMinus, m_editColor, false);
+						text.Empty();
+						for (int j = m_cursorPosition; j <= m_beginningOfUserSelection && j < m_editText.Length(); ++j)
+						{
+							text.Append(m_editText[j]);
+						}
+						DrawLine(text, 0, m_color, true);
+						text.Empty();
+						for (int j = m_beginningOfUserSelection + 1; j < m_editText.Length(); ++j)
+						{
+							text.Append(m_editText[j]);
+						}
+						DrawLine(text, 0, m_editColor, true);
+					}
+					else
+					{
+						for (int j = 0; j < m_beginningOfUserSelection && j < m_editText.Length(); ++j)
+						{
+							text.Append(m_editText[j]);
+						}
+						DrawLine(text, m_indent - indentMinus, m_editColor, false);
+						text.Empty();
+						for (int j = m_beginningOfUserSelection; j <= m_cursorPosition && j < m_editText.Length(); ++j)
+						{
+							text.Append(m_editText[j]);
+						}
+						DrawLine(text, 0, m_color, true);
+						text.Empty();
+						for (int j = m_cursorPosition + 1; j < m_editText.Length(); ++j)
+						{
+							text.Append(m_editText[j]);
+						}
+						DrawLine(text, 0, m_editColor, true);
+					}
+				}
+				else
+				{
+					if (m_cursorPosition >= m_editText.Length())
+					{
+						text.Append(m_editText);
+						text.Append(m_cursor);
+					}
+					else
+					{
+						int offset = text.Length() + m_cursorPosition;
+						text.Append(m_editText);
+						text.Insert(offset, m_cursor);
+					}
+					DrawLine(text, m_indent - indentMinus, m_editColor, false);
+				}
+			}
+			else
+			{
+				if (m_focusPrefix.Length() > 0)
+				{
+					text = m_focusPrefix;
+					indentMinus = m_focusPrefix.Length();
+				}
+				text.Append(m_dUserFields[i]->GetFieldName());
+				AddIndent(text, m_spacing);
+				m_dUserFields[i]->GetFieldToString(m_editText);
+				text.Append(m_editText);
+				DrawLine(text, m_indent - indentMinus, m_color, false);
+			}
+		}
+		else
+		{
+			text = m_dUserFields[i]->GetFieldName();
+			AddIndent(text, m_spacing);
+			TString fieldValue;
+			m_dUserFields[i]->GetFieldToString(fieldValue);
+			text.Append(fieldValue);
+			DrawLine(text, m_indent, m_color, false);
+		}
+	}
+}
 
 
 
@@ -3765,8 +3765,6 @@ void TI_C_D_D_FieldUnit::ValueTickDown() // FUNCTION: SHH 0x10228580
 	m_field -= m_valueTick;
 	m_field = MClamp(m_field, 0.0f, 1.0f);
 }
-// STUB: SHH 0x10229220 ?TickDoInput@TI_C_D_D_ElementEdit@@MAEXXZ // Needs the retail frame update and state changes.
-// STUB: SHH 0x10229d70 ?TickDrawFields@TI_C_D_D_ElementEdit@@MAEXXZ // Needs the retail frame update and state changes.
 
 void TI_C_D_D_ElementEdit::DeleteField(const TString& fieldName) // FUNCTION: SHH 0x1022a740
 {
