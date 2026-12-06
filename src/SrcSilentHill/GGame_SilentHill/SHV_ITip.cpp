@@ -1,6 +1,9 @@
 #include "SHV_ITip.h"
 #include "SHV_ISilentHillGuiManager.h"
 #include "SHV_UIScript.h"
+#include "GO.h"
+#include "../../SrcCore/GCore/TFontManager.h"
+#include "../../Slayer/Engine/eGraphics/material/RndTexture.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "InstanceManager.h"
 #include "TXMLPropertyFormatter.hpp"
@@ -131,17 +134,15 @@ void _UI::TTipIcon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1
 	f.XML_Attr("NumberOfSpaces", m_numberOfSpaces);
 }
 
-void _UI::TTipIcon::Init() // STUB: SHH 0x10d6b590 (186/186; TFileName stack alignment -0x4c vs -0x4a)
+void _UI::TTipIcon::Init() // FUNCTION: SHH 0x10d6b590
 {
-	TFileName fileName(m_IconFileName, LOWERCASE);
-	m_pIconTexture.m_pResBase = IStandard->base.pIF->pRes->GetResource(fileName, RESOURCETYPE_TEXTURE);
-	IStandard->base.pIF->pRes->Lock(m_pIconTexture.m_pResBase, 0);
+	IStandard->base.pIF->pRes->GetResource(m_pIconTexture, m_IconFileName, RESOURCETYPE_TEXTURE);
+	IStandard->base.pIF->Res()->Lock(m_pIconTexture.m_pResBase, 0);
 }
 
-void _UI::TTipIcon::PreCache() // STUB: SHH 0x10d6b650 (100/100; TFileName stack alignment -0x4c vs -0x4a)
+void _UI::TTipIcon::PreCache() // FUNCTION: SHH 0x10d6b650
 {
-	TFileName fileName(m_IconFileName, LOWERCASE);
-	IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_TEXTURE, 0);
+	IStandard->base.pIF->pRes->PreCache(m_IconFileName, RESOURCETYPE_TEXTURE, 0);
 }
 
 
@@ -218,53 +219,43 @@ void _UI::TUITipScreenItem::FreeLevelData() // FUNCTION: SHH 0x10d6ba90
 	}
 }
 
-bool _UI::TUITipScreenItem::OnCharacterEvent(unsigned short* pText, unsigned short pCharacter, int& currentIndex, int& lineWidth, int& lastSpaceIndex, int& totalStringLength, int& currentLine, int& lineStartIndex, bool& bSpaceFound) // STUB: SHH 0x10d6bb30
+bool _UI::TUITipScreenItem::OnCharacterEvent(unsigned short* pText, unsigned short pCharacter, int& currentIndex, int& lineWidth, int& lastSpaceIndex, int& totalStringLength, int& currentLine, int& lineStartIndex, bool& bSpaceFound) // FUNCTION: SHH 0x10d6bb30
 {
-	// statement
-	// statement
+	if (pCharacter != '<')
+		return TUIWordWrappedTextScreenItem::OnCharacterEvent(pText, pCharacter, currentIndex, lineWidth, lastSpaceIndex, totalStringLength, currentLine, lineStartIndex, bSpaceFound);
 
-	// statement
+	TFont* pFont = TGO::GetFontManager()->GetFontByName(GetFontName());
+	int internalIndex = currentIndex + 1;
+	int commandIndex = 0;
+	int spaceWidth = (int)pFont->GetSpaceWidth();
+	unsigned short command[128];
+	while (unsigned short pNextChar = pText[internalIndex])
+	{
+		command[commandIndex] = pNextChar;
+		++commandIndex;
+		++internalIndex;
+		if (pNextChar == '>')
+			break;
+	}
+	command[commandIndex - 1] = 0;
 
-	// statement
+	TTipIcon* pTipIcon = GetCorrectTipIcon(command);
+	if (pTipIcon)
+	{
+		CreateImbeddedTipIcon(pTipIcon, lineWidth, currentLine);
+		int numberOfSpaces = pTipIcon->m_numberOfSpaces;
+		for (int i = 0; i < numberOfSpaces; ++i)
+		{
+			pText[currentIndex] = ' ';
+			++currentIndex;
+			lineWidth += spaceWidth;
+		}
+		unsigned short* pRestOfString = &pText[internalIndex];
+		MemCpy(&pText[currentIndex], pRestOfString, (totalStringLength - internalIndex) * sizeof(unsigned short));
+		return true;
+	}
 
-	// statement
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
-	return false;
+	return TUIWordWrappedTextScreenItem::OnCharacterEvent(pText, pCharacter, currentIndex, lineWidth, lastSpaceIndex, totalStringLength, currentLine, lineStartIndex, bSpaceFound);
 }
 
 void _UI::TUITipScreenItem::Render() // FUNCTION: SHH 0x10d6bdc0
@@ -280,41 +271,46 @@ void _UI::TUITipScreenItem::Render() // FUNCTION: SHH 0x10d6bdc0
 }
 
 
-void _UI::TUITipScreenItem::RenderTipIcons() // STUB: SHH 0x10d6be10
+void _UI::TUITipScreenItem::RenderTipIcons() // FUNCTION: SHH 0x10d6be10
 {
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-
+	unsigned int renderFlags = 12;
+	TVector basePos;
+	GetRenderPosition(basePos);
+	for (int i = 0; i < m_dImbeddedIcons.Length(); ++i)
+	{
+		TResource<TRndTexture> tex = m_dImbeddedIcons[i]->pTexture;
+		TVector pos((float)m_dImbeddedIcons[i]->xCoordinate, (float)m_dImbeddedIcons[i]->yCoordinate, 0.0f);
+		switch (GetHorizontalJustification())
+		{
+		case 0:
+			break;
+		case 2:
+			pos.x -= (float)GetLineWidth(m_dImbeddedIcons[i]->lineNumber) / 2.0;
+			break;
+		case 1:
+			pos.x -= GetLineWidth(m_dImbeddedIcons[i]->lineNumber);
+			break;
+		case 3:
+			pos.x -= (float)GetWidth() / 2.0;
+			break;
+		}
+		switch (GetVerticalJustification())
+		{
+		case 0:
+			pos.y += (GetLineSpacing() * GetHeightScale()) * m_dImbeddedIcons[i]->lineNumber;
+			break;
+		case 2:
+			pos.y -= (GetLineSpacing() * GetHeightScale()) * (GetNumberLines() / 2.0 - m_dImbeddedIcons[i]->lineNumber);
+			break;
+		case 1:
+			pos.y -= (GetLineSpacing() * GetHeightScale()) * (GetNumberLines() - m_dImbeddedIcons[i]->lineNumber);
+			break;
+		}
+		pos += basePos;
+		TUISimpleRenderParameters params;
+		params.Create(tex, renderFlags, 1, pos, (float)tex->CreationWidth(), (float)tex->CreationHeight(), GetRenderAlpha(), RenderPost3D());
+		GetScreen()->GetScreenList()->GetManager()->RenderTexture(params);
+	}
 }
 
 bool GetExtraIconFileNames(const TString& commandString, TString& fileName) // FUNCTION: SHH 0x10d6c400

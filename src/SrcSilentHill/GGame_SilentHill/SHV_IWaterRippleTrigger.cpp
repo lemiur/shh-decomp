@@ -16,7 +16,7 @@
 #include "ICharacter.h"
 #include "GOTypes.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-
+#include "../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "GO.h"
 #include "../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "TInstRenderData.h"
@@ -31,7 +31,7 @@
 #include "../../Slayer/Engine/eGraphics/material/RndTextureProcedure_TextureHint.h"
 #include "../../Slayer/Engine/eGraphics/material/RndMaterial_DynamicWater.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
-struct TWaterRippleParticleData;
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 struct TRTTI;INSTANCE_IMPLEMENT(IWaterRippleTrigger, ITrigger) // FUNCTION: SHH 0x10e3bbb0 // FUNCTION: SHH 0x10e3bbc0 // FUNCTION: SHH 0x10e3bbd0 // FUNCTION: SHH 0x10e3bbe0 // FUNCTION: SHH 0x10e3bbf0
 INSTANCE_IMPLEMENT(IWaterRipplePoint, IPoint) // FUNCTION: SHH 0x10e3bc30 // FUNCTION: SHH 0x10e3bc40 // FUNCTION: SHH 0x10e3bc50 // FUNCTION: SHH 0x10e3bc60 // FUNCTION: SHH 0x10e3bc70
 
@@ -618,138 +618,138 @@ bool IWaterRippleTrigger::Init() // FUNCTION: SHH 0x10e3c730
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TRndRenderable* IWaterRippleTrigger::GetRenderable() // FUNCTION: SHH 0x10e3ecc0
+{
+	TRndRenderable* pRenderable = 0;
+	TResource_Base* pResource = 0;
+	bool bRegisterCallback = !m_bRegisteredStreamingMesh;
+	if (m_pWaterMesh && m_pWaterMesh->Mesh())
+	{
+		m_SceneMeshID = -1;
+		if (!m_bRegisteredStreamingMesh)
+		{
+			TResource<TRndModel>& resModel = m_pWaterMesh->Mesh()->m_pModel;
+			if (resModel.IsPtrValid() && resModel.CanBeStreamed() && resModel->IsInstanced())
+			{
+				TResource<TRndModel> pTemplate;
+				TFileName fileName;
+				m_pWaterMesh->mesh.GetResourceLockName(fileName);
+				IStandard->base.pIF->pRes->BeginStreamGroup(IObject::GetStreamGroupIndexForObject(m_pWaterMesh));
+				IStandard->base.pIF->pRes->GetResource(pTemplate, fileName.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL);
+				IStandard->base.pIF->pRes->EndStreamGroup();
+				pResource = pTemplate.m_pResBase;
+			}
+			else if (m_pWaterMesh->Mesh()->m_pModel.CanBeStreamed())
+			{
+				pResource = m_pWaterMesh->Mesh()->m_pModel.GetResourceBase();
+			}
+		}
+		pRenderable = m_pWaterMesh->Mesh()->m_pModel.GetPtr();
+	}
+	if (!pResource && !m_SceneMeshName.IsEmpty() && TRndWorld::GetWorld().IsPtrValid())
+	{
+		int indexofColon = m_SceneMeshName.FindNext(":", 0, false);
+		TString sectorName = m_SceneMeshName.Mid(0, indexofColon);
+		TString meshName = m_SceneMeshName.Mid(indexofColon + 1, m_SceneMeshName.Length() - indexofColon - 1);
+		TResource<TRndSector> pSector = TRndWorld::GetWorld()->GetSectorByName(TIDString(sectorName));
+		if (pSector.IsPtrValid())
+		{
+			for (int i = 0, listLength = pSector->GetModelCount(); i < listLength; ++i)
+			{
+				TResource<TRndModel> pRndModel = pSector->GetModel(i);
+				if (!pRndModel.IsPtrValid())
+					continue;
+				unsigned short meshIndex = 0xffff;
+				if (pRndModel->GetMesh(TIDString(meshName), meshIndex))
+				{
+					m_SceneMeshID = meshIndex;
+					pResource = pRndModel.m_pResBase;
+					pRenderable = pRndModel->GetMesh(meshIndex);
+					break;
+				}
+			}
+		}
+	}
+	if (bRegisterCallback && pResource)
+	{
+		IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pResource, this, 0, 0, StreamingCallbackActivate, StreamingCallbackDeactivate, 0);
+		m_bRegisteredStreamingMesh = true;
+	}
+	return pRenderable;
+}
+
+void IWaterRippleTrigger::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e3de60
+{
+	if (!m_SimulationIsAllocated)
+	{
+		Trigger();
+		if (!m_SimulationIsAllocated)
+			UnTrigger();
+		return;
+	}
+
+	float phase = sin(TGO::GetTotalElapsedGameTimeWithPause() * m_frequenceyModifier);
+	UpdateActiveCharacterList();
+
+	for (int i = 0; i < m_dActiveCharacterList.Length(); ++i)
+	{
+		ICharacter* pChar = m_dActiveCharacterList[i].m_pCharacter;
+		if (pChar && !pChar->Ghosted() && !pChar->Disabled())
+		{
+			const TVector& velocity = pChar->GetInstantanousVelocity();
+			AddSplat(m_dActiveCharacterList[i].m_lastLocation, TVector(0.0f, -1.0f, 0.0f), pChar->GetPrimaryBoundRadius(), CalculatePower(velocity.Length(), pChar->GetPrimaryBoundRadius()));
+		}
+	}
+
+	TArray<IObject*> dNearbyRipplePoints;
+	TGO::List_GetNearObject(dNearbyRipplePoints, TProximity(), IWaterRipplePoint::GetClassScriptDef(), true, -1, false);
+	for (int i = 0, listLength = dNearbyRipplePoints.Length(); i < listLength; ++i)
+	{
+		IWaterRipplePoint* pPoint = rtti_cast<IWaterRipplePoint>(dNearbyRipplePoints[i]);
+		if (!pPoint->IsDripping())
+			continue;
+		float fRadius = pPoint->GetWidth();
+		AddSplat(pPoint->Mtx_GetWorld().GetTranslation() + TVector(0.0f, 100.0f, 0.0f), TVector(0.0f, -1.0f, 0.0f), fRadius, pPoint->GetPower() * phase);
+		static bool debugDraw = false;
+		if (debugDraw)
+		{
+			TRnd3DPrim::Sphere(pPoint->Mtx_GetWorld().GetTranslation(), pPoint->GetWidth(), TRGBA(1.0f, 1.0f, 0.0f, 0.0f), 6, 6, true, true, TRnd3DPrim::GetDefaultRenderList());
+		}
+	}
+
+	if (m_pWaterMesh && m_pWaterMesh->Mesh())
+	{
+		TResource<TRndModel> model = GetModel();
+		if (model.IsPtrValid() && TRndWorld::GetWorld().IsPtrValid())
+		{
+			TBoundBox box;
+			float height = 0.0f;
+			for (int i = 0; i < model->GetNumMeshes(); ++i)
+			{
+				model->GetCurrentBoundBox(i, box);
+				if (i == 0)
+					height = box.GetCenter().y;
+				else
+					height += box.GetCenter().y;
+			}
+			if (model->GetNumMeshes() > 0)
+				height /= (float)model->GetNumMeshes();
+			height += model->GetWorldTransform().rl.y;
+			TResource<TRndWorld> world = TRndWorld::GetWorld();
+			TMatrix4 matrix = world->GetReflectionPlaneMatrix(m_ReflectionPlaneName);
+			matrix.rl.y = height;
+			world->SetReflectionPlaneMatrix(m_ReflectionPlaneName, matrix);
+			model->SetReplacementReflectionPlaneName(m_ReflectionPlaneName);
+		}
+	}
+
+	TRndTextureProcedure_DynamicWater* pProc = GetDynamicWaterProcedure();
+	if (pProc)
+	{
+		pProc->SetSimulationTimeStep(TGO::Time_GetModifiedElapsed());
+		pProc->SetFlag(TRndTextureProcedure::EXECUTE_THIS_FRAME, true);
+	}
+}
 
 
 
