@@ -167,16 +167,16 @@ TActiveCollisionSound* ICollisionSoundManager::FindActiveSound(int objectID, TCo
 	return 0;
 }
 
-void ICollisionSoundManager::PreCacheSoundEntry(const TString& entryName) // STUB: SHH 0x1083bbb0 // The shared TStaticParams layout places enableBinaryXML at a different offset than retail.
+void ICollisionSoundManager::PreCacheSoundEntry(const TString& entryName) // FUNCTION: SHH 0x1083bbb0
 {
 	if (FindEntry(entryName))
 		return;
 
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
-		IStandard->base.pIF->Res()->QueryResourceExists(TFileName(entryName, LOWERCASE), RESOURCETYPE_BINARY_XML))
-		IStandard->base.pIF->Res()->PreCache(TFileName(entryName, LOWERCASE), RESOURCETYPE_BINARY_XML, 0);
+		IStandard->base.pIF->pRes->QueryResourceExists(entryName, RESOURCETYPE_BINARY_XML))
+		IStandard->base.pIF->pRes->PreCache(entryName, RESOURCETYPE_BINARY_XML, 0);
 	else
-		IStandard->base.pIF->Res()->PreCache(TFileName(entryName, LOWERCASE), RESOURCETYPE_XML, 0);
+		IStandard->base.pIF->pRes->PreCache(entryName, RESOURCETYPE_XML, 0);
 
 	TCollisionSoundEntry* pSoundEntry = new TCollisionSoundEntry(entryName);
 	m_dEntryList.Add(pSoundEntry);
