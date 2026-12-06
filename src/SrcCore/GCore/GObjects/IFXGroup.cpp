@@ -18,6 +18,10 @@
 #include "../../../Slayer/Engine/eGraphics/particles/FXParticleTemplate.h"
 #include "../../../Slayer/Engine/eGraphics/particles/FXStripTemplate.h"
 #include "../../../Slayer/Engine/eGraphics/particles/FXStripInstance.h"
+#include "ICharacter.h"
+#include "../../GMesh/GMAttachment.h"
+#include "../../GMesh/GMMesh.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
 // FUNCTION: SHH 0x107b9230 ??0?$TArray@PAUTMatrix4@@@@QAE@XZ
 // FUNCTION: SHH 0x107b92b0 ??1?$TArray@PAUTMatrix4@@@@UAE@XZ
 // FUNCTION: SHH 0x107b93a0 ?OnHeapSwitch@?$TArray@PAUTMatrix4@@@@UAEXXZ
@@ -221,9 +225,44 @@ bool IFXGroup::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, T
 	return true;
 }
 
-void IFXGroup::Render_UpdateAttachmentBoundSphere() // STUB: SHH 0x107b5180 // Attachment-specific bound sphere construction is incomplete.
+void IFXGroup::Render_UpdateAttachmentBoundSphere() // FUNCTION: SHH 0x107b5180
 {
-	// TODO: reconstruct body
+	IObject* pAttachedTo = TGO::GetObject(m_nObjectID, false);
+	if (!pAttachedTo)
+	{
+		m_nObjectID = 0;
+		return;
+	}
+	switch (m_aAttachmentType)
+	{
+	case EPT_Mesh:
+	case EPT_MeshOrigin:
+		{
+			TGMMesh* pMesh = pAttachedTo->Mesh();
+			if (pMesh && pMesh->m_pModel.IsPtrValid())
+			{
+				TBoundSphere boundSphere = *pMesh->m_pModel->GetBoundingSphere();
+				boundSphere.m_radius *= 2.0f;
+				m_GroupInstance.SetBoundSpherePosition(boundSphere.GetCenter());
+				m_GroupInstance.SetBoundSphereRadius(boundSphere.m_radius);
+			}
+		}
+		break;
+	case EPT_Bone:
+		break;
+	case EPT_BoneToBone:
+		break;
+	case EPT_AttachmentPoint:
+		{
+			TGMAttachment* pAttach = Attachment();
+			if (pAttach)
+			{
+				m_GroupInstance.SetBoundSpherePosition(pAttach->GetWorld().rl);
+				m_GroupInstance.SetBoundSphereRadius(m_GroupInstance.GetGroupTemplate()->GetBoundingRadius());
+			}
+		}
+		break;
+	}
 }
 
 void IFXGroup::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x107b5410
@@ -358,6 +397,50 @@ void IFXGroup::UpdatePosition(const TMatrix4& mat) // FUNCTION: SHH 0x107b6280
 	}
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IFXGroup::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107b5d70
+{ TScopeTimer st_IFXGroup_Tick(__FILE__, __LINE__, "IFXGroup_Tick");
+	IObject::Tick(params);
+	if (m_nObjectID)
+		Render_UpdateAttachmentBoundSphere();
+	UpdateGroupPosition();
+	Tick_PreProcess();
+	m_GroupInstance.Tick(params.elapsed, TGO::ConsideredOnscreen(this), Mtx_GetWorld(), Mtx_GetWorld().rl - Mtx_GetLastWorld().rl, GetMovementNorm(), IsPositionDirty());
+	bool bIsActive = m_GroupInstance.IsActive(true);
+	if (!bIsActive && !Ghosted())
+		Ghost();
+	Tick_PostProcess();
+}
 void IFXGroup::UpdateGroupPosition_Mesh(IObject* pAttachedTo, bool bIsEPTMeshOrigin) // FUNCTION: SHH 0x107b62e0
 {
 	TMatrix4 tmObject(true);
@@ -428,19 +511,6 @@ void IFXGroup::UpdateGroupPosition_Bone(IObject* pAttachedTo) // FUNCTION: SHH 0
 
 
 
-void IFXGroup::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107b5d70
-{ TScopeTimer st_IFXGroup_Tick(__FILE__, __LINE__, "IFXGroup_Tick");
-	IObject::Tick(params);
-	if (m_nObjectID)
-		Render_UpdateAttachmentBoundSphere();
-	UpdateGroupPosition();
-	Tick_PreProcess();
-	m_GroupInstance.Tick(params.elapsed, TGO::ConsideredOnscreen(this), Mtx_GetWorld(), Mtx_GetWorld().rl - Mtx_GetLastWorld().rl, GetMovementNorm(), IsPositionDirty());
-	bool bIsActive = m_GroupInstance.IsActive(true);
-	if (!bIsActive && !Ghosted())
-		Ghost();
-	Tick_PostProcess();
-}
 void IFXGroup::UpdateGroupPosition_Attachment(IObject* pAttachedTo) // FUNCTION: SHH 0x107b6780
 {
 	if (pAttachedTo)
@@ -720,76 +790,6 @@ void IFXGroup::Attach_Mesh(int nObjectID, const TIDString& meshName, TGMMesh* pM
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void IFXGroup::Attach_Bone(int nObjectID, short nBoneIndex, bool bBoneOrientation) // FUNCTION: SHH 0x107b6d70 // The bone-index assertion and attachment assignments await byte verification.
 {
 	ASSERTMSG(nBoneIndex!=-1, TString("IFXGroup::AttachBone: bad bone index %d", nBoneIndex));
@@ -923,10 +923,63 @@ void IFXGroup::SetOffset(const TMatrix4& tmOffset) // FUNCTION: SHH 0x107b76f0
 	m_tmRotation.rl.Set(0.0f, 0.0f, 0.0f);
 }
 
-const TString IFXGroup::toString() // STUB: SHH 0x107b7780 // The full mapper and attachment diagnostic formatter is incomplete.
+const TString IFXGroup::toString() // STUB: SHH 0x107b7780
 {
-	// TODO: reconstruct body
-	return TString();
+	TString strDebug;
+	if (m_GroupInstance.GetGroupTemplate().IsPtrValid())
+	{
+		strDebug.Set("\nIFXGroup Name: %s\nMappers: %d; Instances: %d\n", m_GroupInstance.GetGroupTemplate()->GetName(), m_GroupInstance.GetGroupTemplate()->GetEventMapperCount(), m_GroupInstance.GetInstanceCount());
+		for (int i = 0, iTotal = MathMin(m_GroupInstance.GetInstanceCount(), m_GroupInstance.GetGroupTemplate()->GetEventMapperCount()); i < iTotal; ++i)
+		{
+			TFXEventMapper* pMap = m_GroupInstance.GetGroupTemplate()->GetEventMapper(i);
+			if (pMap)
+			{
+				TResource<TFXTemplate> pTestTemplate = TParticleSynthInterface::GetInterface()->Template_Lock(*pMap->GetTemplateName(), pMap->GetTemplateType());
+				pMap->m_pTemplate->SetName(*pMap->GetTemplateName());
+				strDebug += TString("  [%d] Mapper = %s (%s); Instance = %x\n", i, *pMap->GetTemplateName(), pTestTemplate.IsPtrValid() ? "Success" : "FAILED", m_GroupInstance.GetInstance(i));
+			}
+		}
+		IObject* pAttachedTo = TGO::GetObject(m_nObjectID, false);
+		strDebug += TString("Parent Object: %s [0x%x]\nAttachment: ", pAttachedTo ? pAttachedTo->GetName() : "[No Parent]", pAttachedTo);
+		switch (m_aAttachmentType)
+		{
+		case EPT_Default:
+			strDebug += TString("[None]\n");
+			break;
+		case EPT_Mesh:
+			strDebug += TString("Mesh\n");
+			break;
+		case EPT_MeshOrigin:
+			strDebug += TString("MeshOrigin\n");
+			break;
+		case EPT_Bone:
+			strDebug += TString("Bone ");
+			if (ICharacter* pCharacter = rtti_cast<ICharacter>(pAttachedTo))
+			{
+				strDebug += TString("{%s}", *pCharacter->m_className);
+			}
+			break;
+		case EPT_BoneToBone:
+			strDebug += TString("Bone to Bone ");
+			break;
+		case EPT_AttachmentPoint:
+			strDebug += TString("Attachment Point ");
+			if (pAttachedTo && Attachment())
+			{
+				strDebug += TString("(%s)", Attachment()->GetName()); // R36: original passes TIDString by value to %s
+			}
+			break;
+		case EPT_Chunks:
+			strDebug += TString("Chunks");
+			break;
+		}
+	}
+	else
+	{
+		strDebug = "[No Group Template!]";
+	}
+	strDebug += TString("\n");
+	return strDebug;
 }
 
 void IFXGroup::OnResourceReloaded() // FUNCTION: SHH 0x107b7e60
