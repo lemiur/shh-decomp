@@ -754,13 +754,14 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TInteractiveMeshScri
 
 
 
-// STUB: SHH 0x11194a80 ??$XML_DeserializeDelegate@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
-
-// STUB: SHH 0x11194fc0 ??$XML_SerializeBinaryOnlyIfNeeded@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SAXAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@I@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
-
-// STUB: SHH 0x111954d0 ??$XML_DeserializeDelegate@UTScriptBindSystem@@@TXMLDataLoader@@SA_NPBDAAUTScriptBindSystem@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
-
-// STUB: SHH 0x11195a50 ??$XML_SerializeBinaryOnlyIfNeeded@UTScriptBindSystem@@@TXMLDataLoader@@SAXAAUTScriptBindSystem@@ABUTFileName@@I@Z // The XML loader or property-stream template and record lifetime still need reconstruction.
+// FUNCTION: SHH 0x11194a80 ??$XML_DeserializeDelegate@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+template bool TXMLDataLoader::XML_DeserializeDelegate<TInteractiveMeshScriptBindsXML>(const char*, TInteractiveMeshScriptBindsXML&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+// FUNCTION: SHH 0x11194fc0 ??$XML_SerializeBinaryOnlyIfNeeded@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SAXAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@I@Z
+template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TInteractiveMeshScriptBindsXML>(TInteractiveMeshScriptBindsXML&, const TFileName&, unsigned int);
+// FUNCTION: SHH 0x111954d0 ??$XML_DeserializeDelegate@UTScriptBindSystem@@@TXMLDataLoader@@SA_NPBDAAUTScriptBindSystem@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+template bool TXMLDataLoader::XML_DeserializeDelegate<TScriptBindSystem>(const char*, TScriptBindSystem&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+// FUNCTION: SHH 0x11195a50 ??$XML_SerializeBinaryOnlyIfNeeded@UTScriptBindSystem@@@TXMLDataLoader@@SAXAAUTScriptBindSystem@@ABUTFileName@@I@Z
+template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TScriptBindSystem>(TScriptBindSystem&, const TFileName&, unsigned int);
 
 
 
@@ -776,8 +777,10 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TInteractiveMeshScri
 // FUNCTION: SHH 0x111986e0 ??$Move@PAUTAnimBind@@PAU1@@opt@@YAXPAUTAnimBind@@00@Z
 // FUNCTION: SHH 0x111987a0 ??$MoveOpt@PAUTInteractiveMeshScriptBind@@PAU1@@detail@opt@@YAXPAUTInteractiveMeshScriptBind@@00U?$IsPODTag@$0A@@01@@Z
 
-// STUB: SHH 0x11191f10 ??$XML_Deserialize@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@_N@Z // The current XML templates do not emit the retail symbol.
-// STUB: SHH 0x11192cd0 ??$XML_Deserialize@UTScriptBindSystem@@@TXMLDataLoader@@SA_NPBDAAUTScriptBindSystem@@ABUTFileName@@_N@Z // The current XML templates do not emit the retail symbol.
+// FUNCTION: SHH 0x11191f10 ??$XML_Deserialize@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@_N@Z
+template bool TXMLDataLoader::XML_Deserialize<TInteractiveMeshScriptBindsXML>(const char*, TInteractiveMeshScriptBindsXML&, const TFileName&, bool);
+// FUNCTION: SHH 0x11192cd0 ??$XML_Deserialize@UTScriptBindSystem@@@TXMLDataLoader@@SA_NPBDAAUTScriptBindSystem@@ABUTFileName@@_N@Z
+template bool TXMLDataLoader::XML_Deserialize<TScriptBindSystem>(const char*, TScriptBindSystem&, const TFileName&, bool);
 // FUNCTION: SHH 0x11193a90 ??$XML_SerializeBinary@UTScriptBindSystem@@@TXMLDataLoader@@SA_NAAUTScriptBindSystem@@ABUTFileName@@@Z
 template bool TXMLDataLoader::XML_SerializeBinary<TScriptBindSystem>(TScriptBindSystem&, const TFileName&);
 // FUNCTION: SHH 0x111948e0 ??$Res_DeserializeBinary@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
