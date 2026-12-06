@@ -92,7 +92,7 @@ TArray<TColor> g_dBarColors;
 #include "GObjects/ICutscene.h"
 #include "GObjects/TCinematics.h"
 #include "GObjects/TCinematic.h"
-
+#include "../GMesh/GMAnimMesh.h"
 
 
 
@@ -2469,82 +2469,82 @@ void TConsoleLayeredAnimationDebugInfo::DrawDebugInfo(const TRectangle& rcArea, 
 		DrawCharDebug(vOffset, static_cast<ICharacter*>(dObjects[i]), false, vTextExtent, expandIndex == i);
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleLayeredAnimationDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter* lpCharacter, bool isPrimary, const TVector2& vTextExtent, bool showDetails) // FUNCTION: SHH 0x10167bc0
+{
+	char szBuf[256];
+
+	if (showDetails)
+		sprintf(szBuf, "=>%s (%s)", lpCharacter->GetScriptName(), dumpMode == 0 ? "Active Anims" : "Fading Out Anims");
+	else
+		sprintf(szBuf, "  %s (%s)", lpCharacter->GetScriptName(), dumpMode == 0 ? "Active Anims" : "Fading Out Anims");
+	IStandard->base.pIF->lpConsole->DrawDebugString(
+		m_hDbgWnd,
+		szBuf,
+		vOffset,
+		TColor(255, 255, 255, 255),
+		DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+
+	TGMAnimMesh* pMesh = static_cast<TGMAnimMesh*>(lpCharacter->Mesh());
+	ASSERT(pMesh);
+	for (int i = 0; i < pMesh->GetNumSlots(); ++i)
+	{
+		float weight, elapsed, duration;
+		TString name;
+		TString details;
+		TString fadeDetails;
+
+
+
+		if (!pMesh->GetSlotState(i).m_active)
+			continue;
+
+		TString slotDisplay;
+		if (i == 0)
+			slotDisplay = "  pr";
+		else
+			slotDisplay.Set("  %2d", i);
+		TString display;
+
+		if (pMesh->QueryDebugState(i, weight, name, elapsed, duration, details, fadeDetails))
+		{
+			display.Set("  %s:  [w=%4.2f] [%3d/%3d] %s", *slotDisplay, weight, (int)(elapsed * TTickTime::m_tps + 0.001f), (int)(duration * TTickTime::m_tps + 0.001f), name.GetBufPtr());
+		}
+		else
+		{
+			display.Set("  %s:  - empty -", *slotDisplay);
+		}
+
+		IStandard->base.pIF->lpConsole->DrawDebugString(
+			m_hDbgWnd, *display, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+
+		vOffset.y += vTextExtent.y;
+
+		if (showDetails)
+		{
+			TArray<TString> tokenizedDetails;
+			if (dumpMode == 0)
+				details.GetDelimited(tokenizedDetails, '\n', false);
+			else if (dumpMode == 1)
+				fadeDetails.GetDelimited(tokenizedDetails, '\n', false);
+
+			for (int i = 0; i < tokenizedDetails.Length(); ++i)
+			{
+				if (tokenizedDetails[i].GetBufPtr()[0] == '*')
+				{
+					IStandard->base.pIF->lpConsole->DrawDebugString(
+						m_hDbgWnd, tokenizedDetails[i].GetBufPtr(), vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
+				}
+				else
+				{
+					IStandard->base.pIF->lpConsole->DrawDebugString(
+						m_hDbgWnd, tokenizedDetails[i].GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+				}
+				vOffset.y += vTextExtent.y;
+			}
+		}
+	}
+}
 
 
 
@@ -5941,105 +5941,105 @@ void TConsoleDebugDisplayFuncTime::Hide() // FUNCTION: SHH 0x10177f70
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplayFuncTime::DrawDebugInfo(const TRectangle& rect, const TVector2& vTextExtent) // FUNCTION: SHH 0x10177fd0
+{
+	if (!m_pProfiler || !m_pProfiler->IsActive())
+		return;
+
+	TColor colorOn(g_colorWhite);
+	TColor colorOff(255, 128, 128, 128);
+	TColor color(colorOn);
+	TVector2 offset(0.0f, 0.0f);
+
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *TString("%-38s  Avg    Total  Calls  High", "Functions (microseconds)"), offset, color, DBGALIGN_LEFT);
+	offset.y += vTextExtent.y;
+
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *TString("%-38s  -----  -----  -----  -----", "-----------------------"), offset, color, DBGALIGN_LEFT);
+	offset.y += vTextExtent.y;
+
+	m_frozenList = true;
+	if (IEngine()->Input()->DebugKeyState(DIK_UP))
+	{
+		m_frozenList = false;
+	}
+
+	if (IEngine()->Input()->DebugKeyState(DIK_RIGHT) == 1)
+	{
+		m_frameFuncsOnly = !m_frameFuncsOnly;
+	}
+
+	if (!m_frozenList)
+	{
+		m_sortedList.Clear();
+		m_pProfiler->GetSortedList(m_sortedList, true);
+	}
+	TString str;
+	TString name;
+	int count = 0;
+	for (int i = 0; i < m_sortedList.Length(); ++i)
+	{
+		const TFunctionProfiler::TEntry& ent = *m_sortedList[i];
+		int frameCount = ent.m_frameCount;
+		if (!m_frozenList && frameCount == 0)
+			continue;
+
+
+		if (m_pProfiler->GetCurrentFrame() != ent.m_frame)
+		{
+			if (m_frameFuncsOnly)
+				continue;
+
+			color = colorOff;
+		}
+		else
+		{
+			color = colorOn;
+		}
+
+
+		if (count > 29)
+			continue;
+
+		if (ent.m_frameMs > 1.0)
+			color = TColor(g_colorRed);
+
+		name = ent.m_name;
+		if (name.Length() > 35)
+			name.SetLength(35);
+
+		int avg = 0;
+		if (ent.m_frameCount > 0)
+			avg = (int)(ent.m_frameMs / ent.m_frameCount * 1000.0);
+		int total = (int)(ent.m_frameMs * 1000.0);
+		int high = (int)(ent.m_high * 1000.0);
+		str.Set("%-40s%5d  %5d  %4d  %5d", *name, avg, total, frameCount, high);
+
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *str, offset, color, DBGALIGN_LEFT);
+		offset.y += vTextExtent.y;
+
+		++count;
+	}
+
+	float totalMs = m_pProfiler->GetTotalFrameTime();
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *TString("%-45s  %0.3f ms", "Total Execution Time:", totalMs), offset, TRGBA(1.0f, 1.0f, 1.0f, 0.0f), DBGALIGN_LEFT);
+	offset.y += vTextExtent.y;
+
+	TString modes;
+	if (m_frozenList)
+		modes += " Frozen,";
+	if (m_frameFuncsOnly)
+		modes += " FrameOnly,";
+	if (!modes.IsEmpty())
+	{
+		modes.SetLength(modes.Length() - 1);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *TString("Modes: %s", *modes), offset, TRGBA(1.0f, 1.0f, 1.0f, 1.0f), DBGALIGN_LEFT);
+		offset.y += vTextExtent.y;
+	}
+
+
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "UP = Freeze List, RIGHT = Show only this frame", offset, TColor(TRGBA(1.0f, 0.75f, 0.75f, 0.75f)), DBGALIGN_LEFT);
+	offset.y += vTextExtent.y;
+}
 
 TConsoleDebugDisplayScriptFuncTime::TConsoleDebugDisplayScriptFuncTime() // FUNCTION: SHH 0x101788e0
 {
@@ -11269,7 +11269,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 // STUB: SHH 0x101664e0 ?DrawCharDebug@TConsoleSimpleDebugDisplayDebugInfo@@QAEXAAUTVector2@@PAUICharacter@@_NABU2@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
 
-// STUB: SHH 0x10167bc0 ?DrawCharDebug@TConsoleLayeredAnimationDebugInfo@@QAEXAAUTVector2@@PAUICharacter@@_NABU2@2@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 // STUB: SHH 0x10168240 ?DrawCharDebug@TConsoleDebugDisplayDebugInfo@@QAEXAAUTVector2@@PAUICharacter@@_NABU2@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
 // STUB: SHH 0x10169090 ?DrawDebugInfo@TConsoleDebugDisplayStandard@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
@@ -11310,7 +11310,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 // STUB: SHH 0x10177110 ?DrawDebugInfo@TConsoleDebugDisplayScriptTime@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
 
-// STUB: SHH 0x10177fd0 ?DrawDebugInfo@TConsoleDebugDisplayFuncTime@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 
 
 // STUB: SHH 0x10178980 ?DrawDebugInfo@TConsoleDebugDisplayRenderTime@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
