@@ -1,12 +1,12 @@
 // SHV_Amnion_Functions.cpp -- Amnion movement and effects
 #include "SHV_AmnionCharacter.h"
 #include "AutoGenCharSeq.h"
-
-
-
-
-
-
+// flags: /D GCORE_IMPORT
+#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "../../SrcCore/GCore/GObjects/GO.h"
+#include "../../SrcCore/GCore/GObjects/IObject.h"
+#include "../../SrcCore/GCore/GObjects/IWoundManager.h"
+#include "StdMathTrig.h"
 
 
 
@@ -53,105 +53,102 @@ void char_script_Amnion::SwitchToAmnBellyForward() // FUNCTION: SHH 0x10a87680
 
 
 
-// STUB: SHH 0x10a877b0 ?UpdateAmnionFacing@char_script_Amnion@@QAE_NXZ
-// UpdateAmnionFacing - Calls TGO::GetPlayer through the game import table. The turn branches also need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool char_script_Amnion::UpdateAmnionFacing() // FUNCTION: SHH 0x10a877b0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
+	if (c.AI_IsDisabled())
+		return false;
+	TVector vToTarget;
+	c.AI_GetFacingToObjectByID(TGO::GetPlayer()->GetID(), vToTarget);
+	float fDegsToFacing = c.AI_GetAngleToFacing(vToTarget);
+	float fDegsToFacingAbs = MAbs(fDegsToFacing);
+	if (!bAmnDoingTurn)
+	{
+		if (fDegsToFacingAbs < 45.0)
+			return false;
+		short sTargSeq;
+		if (fDegsToFacing > 0.0)
+		{
+			if (fDegsToFacing > 155.0)
+			{
+				if (c.bAmnIsHF)
+					c.sTurnR = sq_idx_Amnion_HF_TurnR180;
+				else
+					c.sTurnR = sq_idx_Amnion_BF_TurnR180;
+				rTurnAmount = 180.0f;
+			}
+			else
+			{
+				if (c.bAmnIsHF)
+					c.sTurnR = sq_idx_Amnion_HF_TurnR90;
+				else
+					c.sTurnR = sq_idx_Amnion_BF_TurnR90;
+				rTurnAmount = 90.0f;
+			}
+			sTargSeq = c.sTurnR;
+			rMult = -1.0f;
+		}
+		else
+		{
+			if (fDegsToFacing < -155.0)
+			{
+				if (c.bAmnIsHF)
+					c.sTurnL = sq_idx_Amnion_HF_TurnL180;
+				else
+					c.sTurnL = sq_idx_Amnion_BF_TurnL180;
+				rTurnAmount = 180.0f;
+			}
+			else
+			{
+				if (c.bAmnIsHF)
+					c.sTurnL = sq_idx_Amnion_HF_TurnL90;
+				else
+					c.sTurnL = sq_idx_Amnion_BF_TurnL90;
+				rTurnAmount = 90.0f;
+			}
+			sTargSeq = c.sTurnL;
+			rMult = 1.0f;
+		}
+		c.Blend(sTargSeq, 0, 5, false);
+		vOriginalFacing = c.grCharFacingDir(0);
+		bAmnDoingTurn = true;
+	}
+	else
+	{
+		bool bTurningSameDir = true;
+		float fStartToCurAngle = c.AI_GetAngleBetweenFacings(vOriginalFacing, c.grCharFacingDir(0));
+		float fStartToDesAngle = c.AI_GetAngleBetweenFacings(vOriginalFacing, vToTarget);
+		if (c.IsCurSequence(c.sTurnR) && fStartToDesAngle < 0.0)
+			fStartToDesAngle += 360.0;
+		else if (c.IsCurSequence(c.sTurnL) && fStartToDesAngle > 0.0)
+			fStartToDesAngle += -360.0;
+		if (MAbs(fStartToCurAngle) >= MAbs(fStartToDesAngle))
+			bTurningSameDir = false;
+		bool bInTurnSeq = c.IsCurSequence(c.sTurnL) || c.IsCurSequence(c.sTurnR);
+		if (bTurningSameDir && bInTurnSeq)
+		{
+			if (MAbs(fStartToDesAngle) < 80.0)
+				return bAmnDoingTurn;
+			float fActualAngle = fStartToDesAngle;
+			if (rMult == -1.0 && fStartToDesAngle < 0.0)
+				fActualAngle = fStartToDesAngle + 360.0;
+			else if (rMult == 1.0 && fStartToDesAngle > 0.0)
+				fActualAngle = fStartToDesAngle + -360.0;
+			float rPerc = c.GetRotationAnimAmountComplete(rTurnAmount);
+			float rAmtToRot = fActualAngle * rPerc;
+			TVector vUp(0.0f, 1.0f, 0.0f);
+			TVector vFacing(vOriginalFacing);
+			vFacing.RotateAroundVector(vUp, rAmtToRot * 0.017453292f);
+			c.Rotate_TowardsFacing(vFacing, 800.0f, false, false);
+		}
+		else
+		{
+			c.Blend(c.sIdle, 0, 10, false);
+			bAmnDoingTurn = false;
+		}
+	}
+	return bAmnDoingTurn;
+}
 
 
 
@@ -261,5 +258,79 @@ void char_script_Amnion::CheckForLegArmorBreakThrough() // FUNCTION: SHH 0x10a87
 
 
 
-// STUB: SHH 0x10a880b0 ?UpdateAmnionAmbientFX@char_script_Amnion@@QAEXXZ
-// UpdateAmnionAmbientFX - Calls TGO::GetTotalElapsedGameTime through the game import table. Effect timing and joint lookup remain open.
+void char_script_Amnion::UpdateAmnionAmbientFX() // FUNCTION: SHH 0x10a880b0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
+	if (c.bAmnIsHF)
+	{
+		if (!c.bAmnMouthDroolOn)
+		{
+			if (!c.CurSequence_IsCategories(TBitField<96>(7, 2), -1))
+			{
+				c.FX_SpawnTransient(c.fxAmnMouthDrool, TIDStringLiteral("IDS_FX_AMN_DROOL"));
+				c.FX_AttachBone(c.fxAmnMouthDrool, TIDStringLiteral("ambilicalUpperBase"), false, 0);
+				c.FX_SendEvent(c.fxAmnMouthDrool, PEM_TRIGGER);
+				c.bAmnMouthDroolOn = true;
+			}
+		}
+		else if (c.CurSequence_IsCategories(TBitField<96>(7, 2), -1))
+		{
+			c.FX_SendEvent(c.fxAmnMouthDrool, PEM_UNTRIGGER);
+			c.bAmnMouthDroolOn = false;
+		}
+	}
+	else if (c.bAmnMouthDroolOn)
+	{
+		c.FX_SendEvent(c.fxAmnMouthDrool, PEM_UNTRIGGER);
+		c.bAmnMouthDroolOn = false;
+	}
+	float rTime = TGO::GetTotalElapsedGameTime();
+	if (rTime > c.rAcidDripFXLastSpawn + c.rAcidDripFXNextSpawnTime)
+	{
+		int iBonePart = c.giRandom(0, 11);
+		switch (iBonePart)
+		{
+		case 0:
+			GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("AcidDrip"), TIDStringLiteral("leftTopHand_puller1"));
+			break;
+		case 1:
+			GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("AcidDrip"), TIDStringLiteral("leftTopForearm1"));
+			break;
+		case 2:
+			GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("AcidDrip"), TIDStringLiteral("leftCenterHand_puller1"));
+			break;
+		case 3:
+			GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("AcidDrip"), TIDStringLiteral("leftCenterForearm1"));
+			break;
+		case 4:
+			GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("AcidDrip"), TIDStringLiteral("leftBottomHand_puller1"));
+			break;
+		case 5:
+			GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("AcidDrip"), TIDStringLiteral("leftBottomForearm1"));
+			break;
+		case 6:
+			GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("AcidDrip"), TIDStringLiteral("rightTopHand_puller1"));
+			break;
+		case 7:
+			GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("AcidDrip"), TIDStringLiteral("rightTopForearm1"));
+			break;
+		case 8:
+			GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("AcidDrip"), TIDStringLiteral("rightCenterHand_puller1"));
+			break;
+		case 9:
+			GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("AcidDrip"), TIDStringLiteral("rightCenterForearm1"));
+			break;
+		case 10:
+			GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("AcidDrip"), TIDStringLiteral("rightBottomHand_puller1"));
+			break;
+		case 11:
+			GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("AcidDrip"), TIDStringLiteral("rightBottomForearm1"));
+			break;
+		default:
+			GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("AcidDrip"), TIDStringLiteral("leftTopHand_puller1"));
+			break;
+		}
+		c.rAcidDripFXLastSpawn = rTime;
+		c.rAcidDripFXNextSpawnTime = (float)c.giRandom(1, 5);
+	}
+}

@@ -125,69 +125,69 @@ void char_script_Needler::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH
 
 
 
-// STUB: SHH 0x109f2ae0 ?ExecuteConditionalScripts@char_script_Needler@@UAEXM@Z
-// ExecuteConditionalScripts - The state and sequence checks around ceiling transitions still need reconstruction.
+void char_script_Needler::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x109f2ae0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
+	parent::ExecuteConditionalScripts(elapsed);
 
+	if (c.Health_GetPoints() > 0.0f)
+	{
+		if (c.IsSqCat(_sqcat_knockdown, -1))
+		{
+			if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 12)
+				c.sDeath = sq_idx_NDL_FallLand_OnBack;
+			else
+				c.sDeath = sq_idx_NDL_OnBack_Loop;
+		}
+		else if (c.IsSqCat(_sqcat_knockedfacedown, -1))
+		{
+			if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 12)
+				c.sDeath = sq_idx_NDL_Ceil_Death_Land;
+			else
+				c.sDeath = sq_idx_NDL_OnFront_Loop;
+		}
+		else if (c.IsCurSequence(sq_idx_GR_NDL_Axe_Finish) || c.IsCurSequence(sq_idx_GR_NDL_Knife_Finish))
+			c.sDeath = sq_idx_NDL_OnBack_Loop;
+		else
+			c.sDeath = sq_idx_NDL_Death;
 
+		if (c.bReadyForCeilingTaunt)
+			c.TauntFromCeiling();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (c.bIsUsingCeilingNav)
+		{
+			if (c.tCeilingFXTimer <= 0)
+			{
+				float rNDLGroundCheckForFX = c.DistToGroundOffset(0.0f, 0.0f, -10.0f, 400.0f, false, 0);
+				if (rNDLGroundCheckForFX > 252.0)
+				{
+					c.FX_SpawnTransient(c.fxNDLCeilDustFall, TIDStringLiteral("IDS_FX_NEEDLER_DUST_24FT"));
+					c.FX_AttachBone(c.fxNDLCeilDustFall, TIDStringLiteral("bind_rightBlade_end"), false, 0);
+					c.FX_SendEvent(c.fxNDLCeilDustFall, PEM_TRIGGER);
+				}
+				else if (rNDLGroundCheckForFX > 180.0)
+				{
+					c.FX_SpawnTransient(c.fxNDLCeilDustFall, TIDStringLiteral("IDS_FX_NEEDLER_DUST_18FT"));
+					c.FX_AttachBone(c.fxNDLCeilDustFall, TIDStringLiteral("bind_rightBlade_end"), false, 0);
+					c.FX_SendEvent(c.fxNDLCeilDustFall, PEM_TRIGGER);
+				}
+				else
+					c.FX_SpawnTransient(c.fxNDLCeilDustFall, TIDStringLiteral("IDS_FX_NEEDLER_DUST_12FT"));
+				c.FX_AttachBone(c.fxNDLCeilDustFall, TIDStringLiteral("bind_rightBlade_end"), false, 0);
+				c.FX_SendEvent(c.fxNDLCeilDustFall, PEM_TRIGGER);
+				int iRandomCeilDirtTime = c.giRandom(3, 6);
+				c.tCeilingFXTimer = iRandomCeilDirtTime * 100;
+			}
+			else
+				c.tCeilingFXTimer--;
+		}
+	}
+	else
+	{
+		c.RemoveBoundFromWorld(c.m_leftBladeBoundHandle);
+		c.RemoveBoundFromWorld(c.m_rightBladeBoundHandle);
+	}
+}
 
 
 
@@ -606,5 +606,85 @@ bool char_script_Needler::Nav_HandleCeilingTransition() // FUNCTION: SHH 0x109f3
 
 
 
-// STUB: SHH 0x109f3990 ?UpdateNeedlerFacing@char_script_Needler@@QAEXXZ
-// UpdateNeedlerFacing - The turning vectors and animation transitions still need reconstruction.
+void char_script_Needler::UpdateNeedlerFacing() // FUNCTION: SHH 0x109f3990
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
+	if (c.bDisableAllRotation)
+		return;
+	static TVector vOriginalFacing;
+	static float rMult = 0.0f;
+	static float rTurnAmount = 0.0f;
+	TVector vToTarget;
+	c.AI_GetFacingToTarget(vToTarget);
+	TVector vRetreatDir;
+	c.AI_GetMovementDirection(vRetreatDir);
+	float fDegsToFacing = 0.0f;
+	float fDegsToFacingAbs = 0.0f;
+	bool bNavigationSet = c.AI_GetBrain().Get_NavStatus() == NAV_Set;
+	bool bHasTarget = c.AI_GetTargetCharClass() != -1;
+	if (c.bIsNDLRetreating)
+		fDegsToFacing = c.AI_GetAngleToFacing(vRetreatDir);
+	else if (bNavigationSet)
+		fDegsToFacing = c.AI_GetAngleToFacing(vRetreatDir);
+	else if (bHasTarget)
+		fDegsToFacing = c.AI_GetAngleToFacing(vToTarget);
+	fDegsToFacingAbs = MAbs(fDegsToFacing);
+	if (!c.bIsNDLDoingTurn)
+	{
+		if (c.Player_Controlled() || fDegsToFacingAbs < 30.0)
+			return;
+		short sTargSeq;
+		if (fDegsToFacing > 0.0)
+		{
+			if (fDegsToFacing >= 30.0)
+				rTurnAmount = 90.0f;
+			sTargSeq = c.sTurnR;
+			rMult = -1.0f;
+		}
+		else
+		{
+			if (fDegsToFacing < -30.0)
+				rTurnAmount = 90.0f;
+			sTargSeq = c.sTurnL;
+			rMult = 1.0f;
+		}
+		c.Blend(sTargSeq, 0, 10, false);
+		vOriginalFacing = c.grCharFacingDir(0);
+		c.bIsNDLDoingTurn = true;
+	}
+	else
+	{
+		bool bTurningSameDir = true;
+		float fStartToCurAngle = c.AI_GetAngleBetweenFacings(vOriginalFacing, c.grCharFacingDir(0));
+		float fStartToDesAngle = 0.0f;
+		if (c.bIsNDLRetreating || bNavigationSet)
+			fStartToDesAngle = c.AI_GetAngleBetweenFacings(vOriginalFacing, vRetreatDir);
+		else if (bHasTarget)
+			fStartToDesAngle = c.AI_GetAngleBetweenFacings(vOriginalFacing, vToTarget);
+		if (c.IsCurSequence(c.sTurnR) && fStartToDesAngle < 0.0)
+			fStartToDesAngle += 360.0;
+		else if (c.IsCurSequence(c.sTurnL) && fStartToDesAngle > 0.0)
+			fStartToDesAngle += -360.0;
+		if (MAbs(fStartToCurAngle) >= MAbs(fStartToDesAngle))
+			bTurningSameDir = false;
+		if (c.bNMareInTurnSeq && bTurningSameDir)
+		{
+			float fActualAngle = fStartToDesAngle;
+			if (rMult == -1.0 && fStartToDesAngle < 0.0)
+				fActualAngle = fStartToDesAngle + 360.0;
+			else if (rMult == 1.0 && fStartToDesAngle > 0.0)
+				fActualAngle = fStartToDesAngle + -360.0;
+			float rPerc = c.GetRotationAnimAmountComplete(rTurnAmount);
+			float rAmtToRot = fActualAngle * rPerc;
+			TVector vUp(0.0f, 1.0f, 0.0f);
+			TVector vFacing(vOriginalFacing);
+			vFacing.RotateAroundVector(vUp, rAmtToRot * 0.017453292f);
+			c.Rotate_TowardsFacing(vFacing, 800.0f, false, false);
+		}
+		else
+		{
+			c.Blend(c.sIdle, 0, 15, false);
+			c.bIsNDLDoingTurn = false;
+		}
+	}
+}

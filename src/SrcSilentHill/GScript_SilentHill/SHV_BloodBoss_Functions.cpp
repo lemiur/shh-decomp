@@ -9,9 +9,9 @@ static const int kBloodBossStunScore = 11;
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "../../SrcCore/GCore/AIAttributes.h"
 // flags: /D GCORE_IMPORT
-
-
-
+#include "../../SrcCore/GCore/GObjects/IWoundManager.h"
+#include "../../SrcCore/GCore/GObjects/IObject.h"
+#include "StdMathTrig.h"
 
 
 
@@ -61,146 +61,144 @@ void char_script_BloodBoss::SwitchToBBQuadStance() // FUNCTION: SHH 0x10937c90
 
 
 
-// STUB: SHH 0x10937dc0 ?BBQuadSetLevelSide@char_script_BloodBoss@@QAEXXZ
-// BBQuadSetLevelSide - The ceiling orientation and vector helper calls still need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10938300 ?UpdateBBFacing@char_script_BloodBoss@@QAEXXZ
-// UpdateBBFacing - The facing calculations and turn sequence transitions still need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void char_script_BloodBoss::BBQuadSetLevelSide() // FUNCTION: SHH 0x10937dc0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	if (!c.bIsBiped)
+	{
+		int iPlayerID = TGO::GetPlayer()->GetID();
+		if (c.TargetInInfoBound(iPlayerID, 0x15, 0, 0, 0))
+		{
+			if (c.iCurIBoundID == 0x15)
+			{
+				int iID = c.AI_GetObjectIDByName(TIDStringLiteral("ICharacterGoto_SideBGoto"));
+				TVector vGotoPos, vPlayerPos, vBBPos;
+				c.AI_GetPositionOfObjectByID(iID, vGotoPos);
+				c.AI_GetPositionOfTarget(vPlayerPos);
+				c.AI_GetPositionOfObjectByID(c.Self(), vBBPos);
+				if ((vPlayerPos - vGotoPos).Length() > (vBBPos - vGotoPos).Length())
+				{
+					c.iCurIBoundID = 0x14;
+					c.AI_TriggerHint(iID, c.Self());
+				}
+			}
+		}
+		else if (c.TargetInInfoBound(iPlayerID, 0x14, 0, 0, 0))
+		{
+			if (c.iCurIBoundID == 0x14)
+			{
+				int iID = c.AI_GetObjectIDByName(TIDStringLiteral("ICharacterGoto_SideAGoto"));
+				TVector vGotoPos, vPlayerPos, vBBPos;
+				c.AI_GetPositionOfObjectByID(iID, vGotoPos);
+				c.AI_GetPositionOfTarget(vPlayerPos);
+				c.AI_GetPositionOfObjectByID(c.Self(), vBBPos);
+				if ((vPlayerPos - vGotoPos).Length() > (vBBPos - vGotoPos).Length())
+				{
+					c.iCurIBoundID = 0x15;
+					c.AI_TriggerHint(iID, c.Self());
+				}
+			}
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void char_script_BloodBoss::UpdateBBFacing() // FUNCTION: SHH 0x10938300
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	if (c.AI_IsDisabled())
+		return;
+	static TVector vOriginalFacing;
+	static float rMult = 0.0f;
+	static float rTurnAmount = 0.0f;
+	TVector vToTarget;
+	c.AI_GetFacingToObjectByID(TGO::GetPlayer()->GetID(), vToTarget);
+	float fDegsToFacing = c.AI_GetAngleToFacing(vToTarget);
+	float fDegsToFacingAbs = MAbs(fDegsToFacing);
+	if (!bBBDoingTurn)
+	{
+		if (fDegsToFacingAbs < 45.0)
+			return;
+		short sTargSeq;
+		if (fDegsToFacing > 0.0)
+		{
+			if (fDegsToFacing > 155.0)
+			{
+				c.OverrideSequence(c.sTurnR, sq_idx_BloodBoss_Bi_TurnR180);
+				rTurnAmount = 180.0f;
+			}
+			else
+			{
+				c.RestoreOverriddenSequence(c.sTurnR);
+				rTurnAmount = 90.0f;
+			}
+			sTargSeq = c.sTurnR;
+			rMult = -1.0f;
+		}
+		else
+		{
+			if (fDegsToFacing < -155.0)
+			{
+				c.OverrideSequence(c.sTurnL, sq_idx_BloodBoss_Bi_TurnL180);
+				rTurnAmount = 180.0f;
+			}
+			else
+			{
+				c.RestoreOverriddenSequence(c.sTurnL);
+				rTurnAmount = 90.0f;
+			}
+			sTargSeq = c.sTurnL;
+			rMult = 1.0f;
+		}
+		c.Blend(sTargSeq, 0, 5, false);
+		vOriginalFacing = c.grCharFacingDir(0);
+		bBBDoingTurn = true;
+	}
+	else
+	{
+		bool bTurningSameDir = true;
+		float fStartToCurAngle = c.AI_GetAngleBetweenFacings(vOriginalFacing, c.grCharFacingDir(0));
+		float fStartToDesAngle = c.AI_GetAngleBetweenFacings(vOriginalFacing, vToTarget);
+		if (c.IsCurSequence(c.sTurnR) && fStartToDesAngle < 0.0)
+			fStartToDesAngle += 360.0;
+		else if (c.IsCurSequence(c.sTurnL) && fStartToDesAngle > 0.0)
+			fStartToDesAngle += -360.0;
+		if (MAbs(fStartToCurAngle) >= MAbs(fStartToDesAngle))
+			bTurningSameDir = false;
+		bool bInTurnSeq = c.IsCurSequence(c.sTurnL) || c.IsCurSequence(c.sTurnR);
+		if (bTurningSameDir && bInTurnSeq)
+		{
+			float fActualAngle = fStartToDesAngle;
+			if (rMult == -1.0 && fStartToDesAngle < 0.0)
+				fActualAngle = fStartToDesAngle + 360.0;
+			else if (rMult == 1.0 && fStartToDesAngle > 0.0)
+				fActualAngle = fStartToDesAngle + -360.0;
+			float rPerc = c.GetRotationAnimAmountComplete(rTurnAmount);
+			float rAmtToRot = fActualAngle * rPerc;
+			TVector vUp(0.0f, 1.0f, 0.0f);
+			TVector vFacing(vOriginalFacing);
+			vFacing.RotateAroundVector(vUp, rAmtToRot * 0.017453292f);
+			c.Rotate_TowardsFacing(vFacing, 800.0f, false, false);
+		}
+		else
+		{
+			c.Blend(c.sIdle, 0, 0, false);
+			bBBDoingTurn = false;
+		}
+	}
+}
 
 
 
@@ -381,55 +379,53 @@ void char_script_BloodBoss::SetQuadOnCeiling(bool bOnCeiling) // FUNCTION: SHH 0
 
 
 
-// STUB: SHH 0x10938f50 ?TriggerAppropriateGoto@char_script_BloodBoss@@QAEXXZ
-// TriggerAppropriateGoto - The position tests and scripted destination selection still need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void char_script_BloodBoss::TriggerAppropriateGoto() // FUNCTION: SHH 0x10938f50
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	float rHealth = c.Health_GetPoints();
+	float rTime = TGO::GetTotalElapsedGameTime();
+	if (rTime - c.rStartStalkTime < 20.0)
+		return;
+	if (!c.bClimbWall)
+	{
+		if (rTime - c.rWallCimbTimer > 35.0)
+		{
+			c.bClimbWall = true;
+			c.rWallCimbTimer = rTime;
+		}
+	}
+	else
+	{
+		c.bClimbWall = false;
+		c.rWallCimbTimer = rTime;
+	}
+	if (c.bClimbWall || c.giRandom(0, 3) == 0 || rHealth == 298.0 || rHealth == 299.0)
+	{
+		int iID = c.giRandom(0, 1) ? c.AI_GetObjectIDByName(TIDStringLiteral("ICharacterGoto_SideAWallClimb")) : c.AI_GetObjectIDByName(TIDStringLiteral("ICharacterGoto_SideBWallClimb"));
+		c.AI_TriggerHint(iID, c.Self());
+		c.bClimbWall = true;
+	}
+	else
+	{
+		int iID = c.AI_GetObjectIDByName(TIDStringLiteral("ICharacterGoto_SideAGoto"));
+		TVector vGotoPos, vPlayerPos;
+		c.AI_GetPositionOfObjectByID(iID, vGotoPos);
+		c.AI_GetPositionOfTarget(vPlayerPos);
+		float rLength = (vGotoPos - vPlayerPos).Length();
+		iID = c.AI_GetObjectIDByName(TIDStringLiteral("ICharacterGoto_SideBGoto"));
+		c.AI_GetPositionOfObjectByID(iID, vGotoPos);
+		if ((vGotoPos - vPlayerPos).Length() > rLength)
+		{
+			c.iCurIBoundID = 0x14;
+			c.AI_TriggerHint(c.AI_GetObjectIDByName(TIDStringLiteral("ICharacterGoto_SideBGoto")), c.Self());
+		}
+		else
+		{
+			c.iCurIBoundID = 0x15;
+			c.AI_TriggerHint(c.AI_GetObjectIDByName(TIDStringLiteral("ICharacterGoto_SideAGoto")), c.Self());
+		}
+	}
+}
 
 
 
@@ -597,5 +593,63 @@ int char_script_BloodBoss::GetBBTargBoneSet() // FUNCTION: SHH 0x10939740
 
 
 
-// STUB: SHH 0x109398d0 ?UpdateBBAmbientFX@char_script_BloodBoss@@QAEXXZ
-// UpdateBBAmbientFX - The particle timing, bone transforms and effect dispatch still need reconstruction.
+void char_script_BloodBoss::UpdateBBAmbientFX() // FUNCTION: SHH 0x109398d0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	float rTime = TGO::GetTotalElapsedGameTime();
+	if (rTime > c.rBloodDripFXLastSpawn + c.rBloodDripFXNextSpawnTime)
+	{
+		int iBodyPart[9];
+		int iPartsBroken = 0;
+		if (c.bIsBiped)
+		{
+			for (int i = 0; i < 9; i++)
+			{
+				if (c.BiBodyPartsBroken[i])
+				{
+					iBodyPart[iPartsBroken] = i;
+					iPartsBroken++;
+				}
+			}
+		}
+		else
+		{
+			for (int i = 0; i < 9; i++)
+			{
+				iBodyPart[iPartsBroken] = i;
+				iPartsBroken++;
+			}
+		}
+		if (iPartsBroken > 0)
+		{
+			int iBonePart = iBodyPart[c.giRandom(0, iPartsBroken - 1)];
+			switch (iBonePart)
+			{
+			case 0:
+			case 1:
+				GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("RandomBloodDrip"), TIDStringLiteral("bind_leftleg"));
+				break;
+			case 2:
+			case 3:
+				GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("RandomBloodDrip"), TIDStringLiteral("bind_rightleg"));
+				break;
+			case 4:
+			case 5:
+				GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("RandomBloodDrip"), TIDStringLiteral("bind_leftForearm"));
+				break;
+			case 6:
+			case 7:
+				GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("RandomBloodDrip"), TIDStringLiteral("bind_rightForearm"));
+				break;
+			case 8:
+				GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("RandomBloodDrip"), TIDStringLiteral("bind_hips"));
+				break;
+			default:
+				GetWoundManager()->WoundCharacter(c.GetOwner(), 0x40000000, TIDStringLiteral("RandomBloodDrip"), TIDStringLiteral("bind_teeth"));
+				break;
+			}
+		}
+		c.rBloodDripFXLastSpawn = rTime;
+		c.rBloodDripFXNextSpawnTime = (float)c.giRandom(1, 5);
+	}
+}

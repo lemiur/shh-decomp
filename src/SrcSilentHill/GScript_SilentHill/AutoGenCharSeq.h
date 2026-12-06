@@ -901,5 +901,18 @@ extern short sq_idx_Lurker_Swipe_Left;
 extern short sq_idx_Lurker_Leap;
 extern short sq_idx_Lurker_Death_Low;
 extern short sq_idx_Lurker_FakeDeath_Low;
+extern short sq_idx_Nurse_WalkL;
+extern short sq_idx_Nurse_WalkR;
+extern short sq_idx_Nurse_WalkB;
+extern short sq_idx_BloodBoss_Bi_TurnR180;
+extern short sq_idx_BloodBoss_Bi_TurnL180;
+extern short sq_idx_Amnion_HF_TurnR180;
+extern short sq_idx_Amnion_HF_TurnL180;
+extern short sq_idx_Amnion_BF_TurnR180;
+extern short sq_idx_Amnion_BF_TurnR90;
+extern short sq_idx_Amnion_BF_TurnL180;
+extern short sq_idx_Amnion_BF_TurnL90;
+extern short sq_idx_GR_NDL_Axe_Finish;
+extern short sq_idx_GR_NDL_Knife_Finish;
 
 #endif

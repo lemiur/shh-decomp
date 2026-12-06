@@ -51,7 +51,8 @@ struct TScriptState_siam_nav : public scripting::TScriptStateImpl<T>
 		T& c = *this->m_character;
 		{
 			float fDegsToFacing = 0.0f;
-			TVector vRetreatDir = c.Siam_GetRetreatDir();
+			TVector vRetreatDir;
+			vRetreatDir = c.Siam_GetRetreatDir();
 			TVector vMovementDir;
 			c.AI_GetMovementDirection(vMovementDir);
 			TVector vToTarget;
@@ -66,8 +67,17 @@ struct TScriptState_siam_nav : public scripting::TScriptStateImpl<T>
 				return false;
 			if (c.bIsSiamDoingTurn || (!c.bRetreatingToResetArmor && MAbs(fDegsToFacing) >= 45.0f))
 				return false;
-			if (!c.Player_Controlled() && c.bRetreatingToResetArmor && c.rDegToRetreatFacing >= 25.0f)
-				return false;
+			if (!c.Player_Controlled())
+			{
+				if (!c.bRetreatingToResetArmor)
+				{
+				}
+				else
+				{
+					if (c.rDegToRetreatFacing >= 25.0f)
+						return false;
+				}
+			}
 			return !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min);
 		}
 	}
