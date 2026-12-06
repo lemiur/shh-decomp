@@ -159,7 +159,7 @@ protected:
 
 struct TCinePositionList : public TCineInterpolatedEventList
 {
-	TCinePositionList() : m_canSkip(false), m_bSplineResetEnabled(true) { InitInLevel(); }
+	TCinePositionList() : m_canSkip(false), m_bSplineResetEnabled(true) { m_aSpline.Loop(true); }
 	virtual void InitInLevel();
 	virtual void AddEvent(TCine_Event* pEvent);
 	virtual void ApplyEvent(TCine_Event* pEvent);

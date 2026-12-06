@@ -258,7 +258,7 @@ void TGameInterface::Message_Warning(const char* message) // FUNCTION: SHH 0x102
 
 
 
-void TGameInterface::DrawStatusBar(const char* label, int position, float current, float max, const TStatusBarColorSet& color) // STUB: SHH 0x1020b230
+void TGameInterface::DrawStatusBar(const char* label, int position, float current, float max, const TStatusBarColorSet& color) // FUNCTION: SHH 0x1020b230
 {
 	float w, h;
 	TRndDeviceManager::GetCanvasResolution(w, h, NULL);
@@ -279,7 +279,7 @@ void TGameInterface::DrawStatusBar(const char* label, int position, float curren
 	TRnd2DPrim::Rectangle(rect, false, TColor(color.border), true, 0.0f, false, -1);
 
 	float scale = TRndFont::GetDesiredScaleX(NULL, 8);
-	TRndFont::DrawASCIIString(rect.x + rect.width + 10.0, (rect.height - 16.0) / 2.0 + rect.y, label, TColor(color.text), scale, scale, -1, -1);
+	TRndFont::DrawASCIIString(rect.x + rect.width + 10.0, rect.y + (rect.height - 16.0f) / 2.0f, label, TColor(color.text), scale, scale, -1, -1);
 
 	rect.x += 2.0;
 	rect.y += 2.0;
@@ -581,80 +581,80 @@ bool TGameInterface::InsertWatch(const void* address, int type, const TString& d
 }
 void TGameInterface::Render_Messages(bool onlyGameplay) // STUB: SHH 0x1020c3c0
 {
+	int nLinesTimed = 0;
+	int nLinesImmediate = 0;
+	TMessage* pScan;
+	for (pScan = pTimed; pScan; pScan = pScan->pNext)
+		nLinesTimed += pScan->Format();
+	for (pScan = pImmediate; pScan; pScan = pScan->pNext)
+		nLinesImmediate += pScan->Format();
+
+	float w, h;
+	TRndDeviceManager::GetCanvasResolution(w, h, NULL);
+	int maximumRows = static_cast<int>((h - 20.0) / 16.0);
+	int iRow = nLinesTimed + nLinesImmediate;
+	if (iRow > maximumRows)
+		iRow = maximumRows;
+	int x = 10;
+	int y = static_cast<int>(h - 10.0 - static_cast<float>(iRow * 16));
+	float scale = TRndFont::GetDesiredScaleX(NULL, 8);
+	TArray<TMessage*> dMessage;
+	int j, i;
+	if (!onlyGameplay)
+	{
+		for (pScan = pImmediate; pScan; pScan = pScan->pNext)
+			dMessage.Add(pScan);
+		for (j = dMessage.Length() - 1; j >= 0; j--)
+		{
+			pScan = dMessage.At(j);
+			TRGBA color;
+			if (pScan->color == TRGBA(-1.0f, 0.0f, 0.0f, 0.0f))
+				color = TRGBA(1.0f, 1.0f, 0.0f, 1.0f);
+			else
+				color = pScan->color;
+			for (i = 0; i < pScan->dDisplay.Length(); i++)
+			{
+				if (y > 0)
+					TRndFont::DrawASCIIString(static_cast<float>(x), static_cast<float>(y), *pScan->dDisplay[i], TColor(color), scale, scale, -1, -1);
+				y += 16;
+			}
+		}
+		dMessage.Clear();
+	}
+
+	for (pScan = pTimed; pScan; pScan = pScan->pNext)
+	{
+		if (!onlyGameplay || pScan->treatAsGameplayText)
+			dMessage.Add(pScan);
+	}
+	for (j = dMessage.Length() - 1; j >= 0; j--)
+	{
+		pScan = dMessage.At(j);
+		TRGBA color;
+		if (pScan->color == TRGBA(-1.0f, 0.0f, 0.0f, 0.0f))
+			color = TRGBA(1.0f, 1.0f, 1.0f, 0.0f);
+		else
+			color = pScan->color;
+		for (i = 0; i < pScan->dDisplay.Length(); i++)
+		{
+			if (y > 0)
+				TRndFont::DrawASCIIString(static_cast<float>(x), static_cast<float>(y), *pScan->dDisplay[i], TColor(color), scale, scale, -1, -1);
+			y += 16;
+			if (static_cast<float>(y) > h)
+				return;
+		}
+	}
 
 
 
 
-	// statement
-	// statement
-
-	// statement
-	// statement
 
 
 
-	// statement
 
 
 
-	// statement
-	// statement
-	// statement
 
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
 
 
 

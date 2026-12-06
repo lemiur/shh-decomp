@@ -1,4 +1,5 @@
 #include "StdDynArray.hpp"
+#include <Slayer\standard\TProperty.h>
 #include <Slayer\standard\TPropertySystem.h>
 #include "BreakProperties.h"
 #include "ChunkMeshTemplate.h"
@@ -14,7 +15,6 @@ using namespace ChunkSystem;
 #include "TInstRenderData.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "GO.h"
-
 
 
 
@@ -444,9 +444,9 @@ template TControllerInterface<ChunkSystem::TBreakTrait::TType, ChunkSystem::TBre
 // STUB: SHH 0x104fef50 ?Add@?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@QAEHABUTChunkMeshTemplate@ChunkSystem@@@Z // Verify the shared template with this element type.
 template int TArray<ChunkSystem::TChunkMeshTemplate>::Add(ChunkSystem::TChunkMeshTemplate const&);
 // FUNCTION: SHH 0x104ff4c0 ??$Prop_AddGrpList__@UTChunkMeshTemplate@ChunkSystem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@FG0H@Z // Verify the chunk mesh group-list instantiation.
-// STUB: SHH 0x10500190 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTChunkMeshTemplate@ChunkSystem@@@@UTChunkMeshTemplate@ChunkSystem@@UTProperty_GroupInterface@@PAU23@@@MBEAAU?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@QAX@Z // Verify the shared template with this element type.
+// FUNCTION: SHH 0x10500190 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTChunkMeshTemplate@ChunkSystem@@@@UTChunkMeshTemplate@ChunkSystem@@UTProperty_GroupInterface@@PAU23@@@MBEAAU?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@QAX@Z
 template TArray<ChunkSystem::TChunkMeshTemplate>& TPropertyTemplateBase<TProperty_GroupList<ChunkSystem::TChunkMeshTemplate>, ChunkSystem::TChunkMeshTemplate, TProperty_GroupInterface, ChunkSystem::TChunkMeshTemplate*>::GetList(void* const)const ;
-// STUB: SHH 0x105001f0 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTChunkMeshTemplate@ChunkSystem@@@@UTChunkMeshTemplate@ChunkSystem@@UTProperty_GroupInterface@@PAU23@@@MBEAAUTChunkMeshTemplate@ChunkSystem@@QAXF@Z // Verify the shared template with this element type.
+// FUNCTION: SHH 0x105001f0 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTChunkMeshTemplate@ChunkSystem@@@@UTChunkMeshTemplate@ChunkSystem@@UTProperty_GroupInterface@@PAU23@@@MBEAAUTChunkMeshTemplate@ChunkSystem@@QAXF@Z
 template ChunkSystem::TChunkMeshTemplate& TPropertyTemplateBase<TProperty_GroupList<ChunkSystem::TChunkMeshTemplate>, ChunkSystem::TChunkMeshTemplate, TProperty_GroupInterface, ChunkSystem::TChunkMeshTemplate*>::GetData(void* const, short)const ;
 // FUNCTION: SHH 0x10500370 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTChunkMeshTemplate@ChunkSystem@@@@UTChunkMeshTemplate@ChunkSystem@@UTProperty_GroupInterface@@PAU23@@@UAEPAXI@Z // Verify the group-list deleting destructor.
 // FUNCTION: SHH 0x10500810 ??$Prop_Controller_Add__@UTBreakChunkTrait@ChunkSystem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTBreakChunkTrait@ChunkSystem@@P6APAXXZP6AXPAX@Z0H@Z // Verify the chunk controller instantiation.

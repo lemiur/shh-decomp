@@ -16,7 +16,7 @@ struct TAnimatedCinematicData
 	TAnimatedCinematicData();
 	~TAnimatedCinematicData();
 	int ObjectCount() const { return m_dObject.Length(); }
-	const char* ObjectName(int index) const;
+	const char* ObjectName(int index) const { return m_dObject[index]->m_entityName.GetBufPtr(); }
 	const char* ObjectDefaultMesh(int index) const;
 	bool ObjectSkinned(int index) const;
 	int GetShotCount() const { return m_dShot.Length(); }
@@ -26,7 +26,7 @@ struct TAnimatedCinematicData
 	float GetShotEndTime(int index) const;
 	bool ContainsCameraData() const { return m_pCamera != 0; }
 	bool ValidCameraShot(int shot) const;
-	bool ValidObjectShot(int objectIndex, int shotIndex) const;
+	bool ValidObjectShot(int objectIndex, int shotIndex) const { if (objectIndex >= m_dObject.Length()) return false; return shotIndex < m_dObject[objectIndex]->m_dAnimationData.Length(); }
 	TResource<HavokAnimationAPI::THavokAnimData>& GetCameraAnim(int shot) const;
 	TResource<HavokAnimationAPI::THavokAnimData>& GetObjectAnim(int objectIndex, int shotIndex) const { return m_dObject[objectIndex]->m_dAnimationData[shotIndex]; }
 	bool GetObjectShotStartingPos(int objectIndex, int shotIndex, TVector& position, TQuat& rotation);

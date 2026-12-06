@@ -43,7 +43,7 @@ struct TRndImmStreamAPI : public TRndImmPlatformStream
 {
 	void SetPosition(const TVector& position);
 	void SetPosition(float x, float y, float z);
-	void SetUV(float u, float v);
+	void SetUV(float u, float v); void SetUV(const TVector2& uv);
 	void SetColor(const TRGBA& color);
 	void SetColor(const TColor& color);
 	void SetColor(unsigned int r, unsigned int g, unsigned int b, unsigned int a);
@@ -75,7 +75,7 @@ struct TRndImmGeometry : public TRndDynamicRenderable
 {
 private:
 	friend struct TRndInstancedImmGeometry;
-	friend struct TRndImmGeometryBatch;
+	friend struct TRndImmGeometryBatch; friend struct TRndImm;
 	static TRndImmHandleCoordinator s_handleCoordinator[];
 	static TRndImmVtxFormat s_vtxFormats[]; static unsigned char s_vtxFmtLookup[]; static TRndImmVtxFormat* GetVertexFormat(unsigned int vtxComponents);
 	static TRndImmMaterial* CreateMaterial(TRndTexture*, unsigned int, TRndFinalBlendType, TRndAlphaTestType, float);
@@ -132,7 +132,7 @@ public:
 	virtual void MarkForDeletion();
 	bool IsLightAsStatic();
 	void SetVertexFormat(const TRndVtxFormat* pFormat);
-	unsigned int GetPrimType() { return m_primType; } bool SetMaterial(TResource<TRndMaterial> material) { SetMaterial(material, 0); return true; } bool SetMaterial(TRndTexture* pTexture, const unsigned int materialType, TRndFinalBlendType blendMode, TRndAlphaTestType alphaTestType, float alphaTestThreshold);
+	unsigned int GetPrimType() { return m_primType; } TResource<TRndMaterial>& GetMaterial() { return m_pMaterial; } bool SetMaterial(TResource<TRndMaterial> material) { SetMaterial(material, 0); return true; } bool SetMaterial(TRndTexture* pTexture, const unsigned int materialType, TRndFinalBlendType blendMode, TRndAlphaTestType alphaTestType, float alphaTestThreshold);
 	TRndImmStream& GetStream(eIMMStream streamID) { return m_dataStream[m_renderBufferIndex][streamID]; } // rndimm.h:372
 	void AddToRenderList(int renderList, int sortGroup);
 };

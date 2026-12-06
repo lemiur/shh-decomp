@@ -196,12 +196,12 @@ inline const TMatrix4x4& TRndCamera::GetProjMatrix()
 	return m_projMatrix;
 }
 
-
-
-
-
-
-
+inline const TMatrix4x4& TRndCamera::GetShaderTextureMatrix()
+{
+	if (m_bIsDirty)
+		Update();
+	return m_shaderTextureMatrix;
+}
 inline void TRndCamera::AddVisualFX(TRndVFX* pFX, const eFXPassType fxPass)
 {
 	ASSERT(pFX);

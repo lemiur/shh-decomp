@@ -1,8 +1,8 @@
 #include "AISquadMgr.h"
 #include "StdDynArray.hpp"
 #include "AISquad.h"
-
-
+#include "AITools.h"
+#include "StdTimer.h"
 
 
 
@@ -72,79 +72,78 @@ void TAISquadMgr::Initialize() // FUNCTION: SHH 0x106e3c40
 	DeleteSquads();
 }
 
-void TAISquadMgr::Update() // STUB: SHH 0x106e3c60
+void TAISquadMgr::Update() // FUNCTION: SHH 0x106e3c60
 {
-	// Not yet reconstructed.
+	unsigned int iSquad;
+	TAISquad* pSquad;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	for (iSquad = m_iNextSquadToUpdate; iSquad < m_nNumSquads; ++iSquad)
+	{
+		pSquad = m_dSquads[m_iNextSquadToUpdate++];
+
+		if (m_iNextSquadToUpdate >= m_nNumSquads)
+		{
+			m_iNextSquadToUpdate = 0;
+		}
+
+		if (pSquad && pSquad->Update())
+		{
+			break;
+		}
+	}
+
+	if (m_iNextSquadToUpdate >= m_nNumSquads)
+	{
+		m_iNextSquadToUpdate = 0;
+	}
+
+
+
+
+
+	if (TAITools::GetElapsedTime() > m_fNextSquadRegenTime)
+	{
+		for (iSquad = 0; iSquad < m_nNumSquads; ++iSquad)
+		{
+			pSquad = m_dSquads.At(iSquad);
+			if (pSquad->IsSquadEngaged() || !pSquad->SquadCompletedUpdate())
+			{
+				return;
+			}
+		}
+
+
+
+
+		TTimerManager::PushTimer(__FILE__, __LINE__, "_RegenSquads");
+		GenerateSquads();
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		m_fNextSquadRegenTime = TAITools::GetElapsedTime() + m_fSquadRegenRate;
+	}
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 TAISquad* TAISquadMgr::FindSquad(unsigned int squadID) // FUNCTION: SHH 0x106e3db0
 {

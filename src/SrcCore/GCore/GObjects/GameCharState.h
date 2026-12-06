@@ -117,8 +117,8 @@ struct TCharState
 	unsigned int PlaySound(int handle, float volume, const TVector* pSoundLocation, int loopCount, float range, int rampUpTicks, float pitch, float eventSoundRadius, unsigned int slot);
 	unsigned int PlaySoundOnce(int, float, const TVector*, int, float, unsigned int);
 	unsigned int PlaySoundUnattenuated(int handle, float volume, const TVector* pSoundLocation, int loopCount, float eventSoundRadius, unsigned int slot);
-	void AddAITrans(const TAITrans& trans);
-	void AddAIBuddyTrans(const TAITrans& trans);
+	void AddAITrans(const TAITrans& trans) { m_dBufferedAI.Add(trans); }
+	void AddAIBuddyTrans(const TAITrans& trans) { m_dBufferedBuddyAI.Add(trans); }
 	const TArray<TAITrans>& GetTransList() { return m_bBuddyMode ? m_dBufferedBuddyAI : m_dBufferedAI; }
 	void ClearCurrentTransList();
 	void AcceptTrans(int index);

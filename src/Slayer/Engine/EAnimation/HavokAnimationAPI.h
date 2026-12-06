@@ -349,7 +349,7 @@ public:
 	operator Enum() const;
 	hkBool operator==(Enum value) const { return m_storage == static_cast<Storage>(value); }
 	hkBool operator!=(Enum value) const;
-
+	void operator=(Enum e) { m_storage = static_cast<Storage>(e); }
 private:
 	Storage m_storage;
 };

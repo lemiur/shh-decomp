@@ -14,17 +14,17 @@ struct GSound;
 struct char_script_Human : public char_script_BaseCharacter
 {
 	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim("char_script_Human", sizeof("char_script_Human"), 0); }
-	virtual TTypeInfoPrim GetTypeInfo() const;
+	virtual TTypeInfoPrim GetTypeInfo() const { return GetRTTI(); } // FUNCTION: SHH 0x108d26b0
 	typedef char_script_BaseCharacter Parent;
 	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo); } // FUNCTION: SHH 0x108d26e0
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
+	virtual TTypeInfoPrim GetParentTypeInfo() const { return Parent::GetRTTI(); } // FUNCTION: SHH 0x108d2760
 	static const char* GetRTTIName();
 	virtual const char* GetTypeName() { return "char_script_Human"; } // FUNCTION: SHH 0x108d2790
 	static const char_script_Human* CheckRTTI();
 	typedef char_script_BaseCharacter parent;
 	char_script_Human(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x108cfc50
 	virtual const char* GetScriptName() const { return "Human"; } // FUNCTION: SHH 0x108d27b0
-	virtual void GetHierarchyNames(TArray<char const *>& names);
+	virtual void GetHierarchyNames(TArray<char const *>& names) { names.Add("Human"); names.Add("BaseCharacter"); names.Add("base"); } // FUNCTION: SHH 0x108d27d0
 	virtual void PreCache();
 	virtual void SetupClassInfo();
 	virtual void InitClassInfo();

@@ -939,5 +939,9 @@ extern short sq_idx_Saw_Dodge_Forward;
 extern short sq_idx_Saw_Dodge_Duck;
 extern short sq_idx_Female_Cine_Cower_In;
 extern short sq_idx_Female_Cine_Cower_Out;
+extern short sq_idx_Lurker_Down_Trans_Raised;
+extern short sq_idx_Lurker_Raised_To_Crawl;
+extern short sq_idx_Lurker_Down_To_Slither;
+extern short sq_idx_Lurker_Raised_To_Slither;
 
 #endif
