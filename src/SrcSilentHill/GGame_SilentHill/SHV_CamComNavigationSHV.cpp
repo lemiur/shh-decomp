@@ -9,7 +9,7 @@
 static const double RADIANS_TO_DEGREES = (float)(180.0 / 3.14159265358979323846);
 #include "CamComAnimatedCamera.h"
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
-
+#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -538,50 +538,50 @@ void TCamComNavigationSHV::Reset(TCamData& camData, float resetTime) // FUNCTION
 
 
 
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+void TCamComNavigationSHV::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d2d4f0
+{
+	IObject* pPlayer = TGO::GetPlayer();
+	if (!pPlayer)
+		return;
 
-// STUB: SHH 0x10d2d4f0 ?GetDebugStrings@TCamComNavigationSHV@@UAEXAAU?$TArray@UTColorString@@@@@Z // Not emitted by the reconstructed callers.
+	const TMatrix4& playerMtx = pPlayer->Mtx_GetWorld();
+	TVector CollisionOffset = playerMtx.rl + (*playerMtx.Get_Matrix3() * m_CollisionOffset);
 
+	dStrings.Add(TColorString(g_colorCyan, "    << NAVIGATION >>"));
 
+	TVector CurrentOffset = m_InitialOffset;
+	if (m_CollisionInfo.detected)
+	{
+		CurrentOffset = m_CollisionOffset + (m_InitialOffset - m_CollisionOffset) * m_CollisionInfo.t;
+	}
 
+	dStrings.Add(TColorString(g_colorWhite, TString("      current offset: <%.3f %.3f %.3f>", CurrentOffset.x, CurrentOffset.y, CurrentOffset.z)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      target offset:  <%.3f %.3f %.3f>", m_InitialOffset.x, m_InitialOffset.y, m_InitialOffset.z)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      pitch:  %.3f deg min %.3f max %.3f rate %.3f", m_Pitch, m_PitchMin, m_PitchMax, m_PitchRate)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      yaw:  %.3f deg rate %.3f", m_Yaw, m_YawRate)));
 
+	if (!m_CameraMode.ToString().IsEmpty())
+	{
+		dStrings.Add(TColorString(g_colorWhite, TString("      mode: %s ", *m_CameraMode.ToString())));
+	}
 
+	if (m_CollisionInfo.detected)
+	{
+		dStrings.Add(TColorString(g_colorRed, TString("      Collision:  YES")));
+		dStrings.Add(TColorString(g_colorRed, TString("      Collision Normal: <%.3f %.3f %.3f>", m_CollisionInfo.normal.x, m_CollisionInfo.normal.y, m_CollisionInfo.normal.z)));
+		dStrings.Add(TColorString(g_colorRed, TString("      Collision Point: <%.3f %.3f %.3f>", m_CollisionInfo.contactPoint.x, m_CollisionInfo.contactPoint.y, m_CollisionInfo.contactPoint.z)));
+		TRnd3DPrim::Sphere(m_CameraFocusWorking, 1.0f, TRGBA(1.0f, 0.5f, 0.5f, 0.2f), 6, 6, true, false, -1);
+		TRnd3DPrim::Sphere(m_CameraPositionWorking, 1.0f, TRGBA(1.0f, 0.4f, 0.4f, 0.2f), 6, 6, true, false, -1);
+	}
+	else
+	{
+		dStrings.Add(TColorString(g_colorWhite, TString("      Collision:  NO")));
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRnd3DPrim::Sphere(m_CameraFocus, 1.0f, TRGBA(1.0f, 0.9f, 0.9f, 0.9f), 3, 3, false, false, -1);
+	TRnd3DPrim::Sphere(m_CameraPosition, 1.0f, TRGBA(1.0f, 1.0f, 1.0f, 1.0f), 3, 3, false, false, -1);
+}
 
 
 

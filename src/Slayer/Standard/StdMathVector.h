@@ -117,7 +117,7 @@ struct TVector2Int
 	TVector2Int() {}
 	TVector2Int(const TVector2Int& source) { x = source.x; y = source.y; }
 	TVector2Int(int _x, int _y) { x = _x; y = _y; }
-	void Set(int _x, int _y) { x = _x; y = _y; }
+	void Set(int _x, int _y) { x = _x; y = _y; } bool operator!=(const TVector2Int& other) const { return x != other.x || y != other.y; }
 	TVector2Int Normal() const;
 	float Normalize();
 	float Length() const;
