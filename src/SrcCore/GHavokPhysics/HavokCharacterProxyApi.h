@@ -46,6 +46,7 @@ public:
 	unsigned long m_userData; /* +0x008 */
 	hkEnum<hkpShapeType, unsigned int> m_type; /* +0x00c */
 	hkpShapeType getType() const { return static_cast<hkpShapeType>(m_type); }
+	void setUserData(unsigned long data) { m_userData = data; }
 	void getAabb(const class hkTransform& localToWorld, float tolerance, class hkAabb& out) const { getAabbImpl(localToWorld, tolerance, out); }
 	virtual float getMaximumProjection(const hkVector4&) const;
 	virtual void castRayWithCollector(const struct hkpShapeRayCastInput&, const class hkpCdBody&, class hkpRayHitCollector&) const;

@@ -95,73 +95,73 @@ physics::TShape physics::CreateShape(const physics::TTriangleProps& triangle, co
 	shape->setRadius(CONVEX_RADIUS);
 	return TShape(shape);
 }
-physics::TShape physics::CreateShape(const physics::TConvexPolygonProps& poly, const physics::TShapeProps& props) // STUB: SHH 0x10f9e7a0
+physics::TShape physics::CreateShape(const physics::TConvexPolygonProps& poly, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e7a0
 {
-	return TShape(0);
+	hkArray<hkVector4> hkVerts;
+	const TArray<TVector>& verts = poly.GetVertices();
+	for (int i = 0; i < verts.Length(); ++i)
+	{
+		hkVerts.pushBack(ToHavokVector(verts[i]));
+	}
+	hkStridedVertices stridedVerts;
+	stridedVerts.m_numVertices = hkVerts.getSize();
+	stridedVerts.m_striding = sizeof(hkVector4);
+	stridedVerts.m_vertices = &(hkVerts[0](0));
+	hkArray<hkVector4> planeEquations;
+	hkGeometry geo;
+	hkpGeometryUtility::createConvexGeometry(stridedVerts, geo, planeEquations);
+	stridedVerts.m_numVertices = geo.m_vertices.getSize();
+	stridedVerts.m_striding = sizeof(hkVector4);
+	stridedVerts.m_vertices = &(geo.m_vertices[0](0));
+	hkpConvexVerticesShape* shape = factory::InstantiateHavokClass<hkpConvexVerticesShape>(stridedVerts, planeEquations);
+	shape->setRadius(CONVEX_RADIUS);
+	return TShape(shape);
+}
+
+
+
+
+physics::TShape physics::CreateShape(const physics::TMeshProps& mesh, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e9e0
+{
+	const TMeshBoundInfo::TMesh* meshData = mesh.GetMeshData();
+	ASSERT(meshData);
+	ASSERT(meshData->m_vertices.Length());
+	ASSERT(meshData->m_indices.Length());
+	hkpMeshShape* shape = factory::InstantiateHavokClass<hkpMeshShape>();
+	hkpMeshShape::Subpart part;
+	part.m_numVertices = meshData->m_vertices.Length() / 3;
+	part.m_vertexStriding = sizeof(float) * 3;
+	part.m_vertexBase = &meshData->m_vertices[0];
+	part.m_numTriangles = meshData->m_indices.Length() / 3;
+	part.m_indexStriding = sizeof(unsigned short) * 3;
+	part.m_indexBase = &meshData->m_indices[0];
+	part.m_stridingType = hkpMeshShape::INDICES_INT16;
+	part.m_materialIndexBase = 0;
+	shape->addSubpart(part);
+	shape->setRadius(CONVEX_RADIUS);
+	return TShape(shape);
 }
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-physics::TShape physics::CreateShape(const physics::TMeshProps& mesh, const physics::TShapeProps& props) // STUB: SHH 0x10f9e9e0
+physics::TShape physics::CreateShape(const physics::TConvexHullProps& hull, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9eb80
 {
-	return TShape(0);
+	const TMeshBoundInfo::THull* hullData = hull.GetConvexHullData();
+	ASSERT(hullData);
+	ASSERT(hullData->m_vertices.Length());
+	hkStridedVertices verts;
+	verts.m_numVertices = hullData->m_vertices.Length() / 3;
+	verts.m_striding = sizeof(float) * 3;
+	verts.m_vertices = &hullData->m_vertices[0];
+	hkArray<hkVector4> planeEquations;
+	hkGeometry* geo = factory::InstantiateHavokClass<hkGeometry>();
+	hkpGeometryUtility::createConvexGeometry(verts, *geo, planeEquations);
+	hkpConvexVerticesShape* shape = factory::InstantiateHavokClass<hkpConvexVerticesShape>(verts, planeEquations);
+	shape->setRadius(CONVEX_RADIUS);
+	return TShape(shape);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-physics::TShape physics::CreateShape(const physics::TConvexHullProps& hull, const physics::TShapeProps& props) // STUB: SHH 0x10f9eb80
-{
-	return TShape(0);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -213,24 +213,24 @@ hkpShape* physics::ApplyTransform(hkpShape* shape, const TMatrix4& tm) // FUNCTI
 	return shape;
 }
 
-hkpShape* physics::TShapeCreatorImpl::ConstructShape() // STUB: SHH 0x10f9ef80
+hkpShape* physics::TShapeCreatorImpl::ConstructShape() // FUNCTION: SHH 0x10f9ef80
 {
-	return 0;
+	if (m_entries.Length() == 0)
+		return 0;
+
+	hkArray<hkpShape*> shapeList(m_entries.Length());
+	for (int i = 0; i < m_entries.Length(); ++i)
+	{
+		shapeList[i] = ApplyTransform(m_entries[i].m_shape, m_entries[i].m_transform);
+	}
+
+	if (shapeList.getSize() == 1)
+		return shapeList[0];
+
+	int size = shapeList.getSize();
+	hkpShape** allShapes = &shapeList[0];
+	return factory::InstantiateHavokClass<hkpListShape>(allShapes, size);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 void physics::TShapeCreatorImpl::AddShape(const physics::TShape& shape, const TMatrix4& transform) // FUNCTION: SHH 0x10f9f0e0
@@ -273,3 +273,9 @@ template void hkArray<hkVector4>::pushBack(const hkVector4&);
 // FUNCTION: SHH 0x10fa0830 ??$InstantiateHavokClass@VhkpConvexTranslateShape@@PAVhkpConvexShape@@VhkVector4@@@factory@physics@@YAPAVhkpConvexTranslateShape@@AAPAVhkpConvexShape@@AAVhkVector4@@@Z
 // FUNCTION: SHH 0x10fa08f0 ??$InstantiateHavokClass@VhkpConvexTransformShape@@PAVhkpConvexShape@@VhkTransform@@@factory@physics@@YAPAVhkpConvexTransformShape@@AAPAVhkpConvexShape@@AAVhkTransform@@@Z
 // FUNCTION: SHH 0x10fa09b0 ??3hkpConvexTransformShape@@SAXPAX@Z
+// FUNCTION: SHH 0x10f9f4d0 ??1hkGeometry@@QAE@XZ
+// STUB: SHH 0x10fa0130 ??$InstantiateHavokClass@VhkpTriangleShape@@VhkVector4@@V2@V2@@factory@physics@@YAPAVhkpTriangleShape@@AAVhkVector4@@00@Z // Frame 0x14 vs 0x24 (hkpTriangleShape inline ctor)
+// FUNCTION: SHH 0x10fa0590 ??$InstantiateHavokClass@VhkpConvexVerticesShape@@UhkStridedVertices@@V?$hkArray@VhkVector4@@@@@factory@physics@@YAPAVhkpConvexVerticesShape@@AAUhkStridedVertices@@AAV?$hkArray@VhkVector4@@@@@Z
+// FUNCTION: SHH 0x10fa0650 ??$InstantiateHavokClass@VhkpMeshShape@@@factory@physics@@YAPAVhkpMeshShape@@XZ
+// FUNCTION: SHH 0x10fa0710 ??$InstantiateHavokClass@UhkGeometry@@@factory@physics@@YAPAUhkGeometry@@XZ
+// FUNCTION: SHH 0x10fa0a40 ?releaseMemory@?$hkArray@UTriangle@hkGeometry@@@@IAEXXZ

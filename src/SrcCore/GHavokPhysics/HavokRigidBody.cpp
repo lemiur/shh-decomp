@@ -9,6 +9,9 @@
 #include "../../Slayer/Tools/HavokTools/HavokStandard.h"
 #include "HavokWorld.h"
 #include "HavokWorldApi.h"
+#include "HavokCharacterProxyApi.h"
+#include "StdAssert.h"
+#include "../../Slayer/Tools/HavokTools/HavokFactory.h"
 
 
 
@@ -182,6 +185,7 @@ struct TEntityActivationListener : public hkpEntityActivationListener
 };
 
 TEntityActivationListener g_EntityActivationListener;
+int g_numBodies;
 }
 
 
@@ -192,54 +196,38 @@ TEntityActivationListener g_EntityActivationListener;
 
 
 physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, hkpRigidBody* rb) // STUB: SHH 0x10f9aec0
-	: TCollisionRep(owner), m_props(props)
+	: TCollisionRep(owner), m_keyframeTarget(true), m_keyframeDirty(false), m_linkedObject(0), m_meshRefIndex(0), m_props(props), m_identityTransform(false), m_ToSlayerTransform(true), m_InitialOffset(true), m_rigidBody(0), m_shape(0)
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_PreStepNode.SetEntityNodeData(this);
+	m_PostStepNode.SetEntityNodeData(this);
+	SetAllocationMark(11);
+	m_pSurfaceMaterial = props.m_pSurfaceMaterial;
+	++g_numBodies;
+	TPhysicsManager::Instance()->RegisterEntity(this);
+	rb->addReference();
+	m_rigidBody = rb;
+	m_rigidBody->setUserData(reinterpret_cast<unsigned long>(this));
+	m_shape = rb->getCollidable()->getShape();
+	const_cast<hkpShape*>(m_shape)->setUserData(reinterpret_cast<unsigned long>(this));
+	m_rigidBody->getCollidableRw()->setCollisionFilterInfo(m_props.m_myClass);
+	m_rigidBody->addEntityActivationListener(&g_EntityActivationListener);
+	if (owner)
+	{
+		m_InitialOffset = ToSlayerTransform(m_rigidBody->getTransform());
+		m_identityTransform = Matrix4Compare(m_InitialOffset, TMatrix4::IDENTITY, 0.01f);
+		if (m_identityTransform)
+			m_InitialOffset.Identity();
+		else
+			Matrix4Inverse(&m_ToSlayerTransform, &m_InitialOffset);
+		TMatrix4 RigidBodyWorld;
+		CreateRigidBodyTransform(RigidBodyWorld, owner->Mtx_GetWorld());
+		m_rigidBody->setPositionAndRotation(ToHavokVector(RigidBodyWorld.rl), hkQuaternion(ToHavokRotation(RigidBodyWorld)));
+	}
+	UpdateProps(m_props);
+	if (m_props.m_motionType == TRigidBodyProps::Dynamic && !m_rigidBody->isFixedOrKeyframed())
+		m_rigidBody->getCollidableRw()->setAllowedPenetrationDepth(0.05f);
+	SetMotionType(m_props.m_motionType);
+	ClearAllocationMark();
 }
 
 
@@ -252,60 +240,52 @@ physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& 
 
 
 
-physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, const hkpShape* shape) // STUB: SHH 0x10f9b410
-	: TCollisionRep(owner), m_props(props)
+physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, const hkpShape* shape) // FUNCTION: SHH 0x10f9b410
+	: TCollisionRep(owner), m_keyframeTarget(true), m_keyframeDirty(false), m_linkedObject(0), m_meshRefIndex(0), m_props(props), m_identityTransform(false), m_ToSlayerTransform(true), m_InitialOffset(true), m_rigidBody(0), m_shape(shape)
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_PreStepNode.SetEntityNodeData(this);
+	m_PostStepNode.SetEntityNodeData(this);
+	SetAllocationMark(11);
+	m_pSurfaceMaterial = props.m_pSurfaceMaterial;
+	++g_numBodies;
+	if (this == reinterpret_cast<TRigidBody*>(0xf1c8f260))
+	{
+		int i = 1; // RULE-EXCEPTION: R36, retail leaves a debug address breakpoint guard
+	}
+	TPhysicsManager::Instance()->RegisterEntity(this);
+	shape->addReference();
+	Construct(shape, owner);
+	if (owner)
+	{
+		TMatrix4 RigidBodyWorld;
+		CreateRigidBodyTransform(RigidBodyWorld, owner->Mtx_GetWorld());
+		m_rigidBody->setPositionAndRotation(ToHavokVector(RigidBodyWorld.rl), hkQuaternion(ToHavokRotation(RigidBodyWorld)));
+	}
+	m_rigidBody->getCollidableRw()->setCollisionFilterInfo(m_props.m_myClass);
+	m_rigidBody->addEntityActivationListener(&g_EntityActivationListener);
+	ClearAllocationMark();
 }
 
 physics::TRigidBody::~TRigidBody() // STUB: SHH 0x10f9b7a0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	--g_numBodies;
+	if (this == reinterpret_cast<TRigidBody*>(0xf1c8f260))
+	{
+		int i = 1; // RULE-EXCEPTION: R36, retail leaves a debug address breakpoint guard
+	}
+	RemoveFromWorld();
+	if (m_rigidBody->getEntityActivationListeners().indexOf(&g_EntityActivationListener) >= 0)
+		m_rigidBody->removeEntityActivationListener(&g_EntityActivationListener);
+	for (int i = 0; i < m_constraints.Length(); ++i)
+		m_constraints[i]->RemoveReference(this);
+	m_constraints.Clear();
+	Disable();
+	TPhysicsManager::Instance()->UnregisterEntity(this);
+	m_rigidBody->removeReference();
+	if (m_shape)
+		m_shape->removeReference();
+	m_shape = 0;
+	m_rigidBody = 0;
 }
 
 void physics::TRigidBody::Teleport(const TMatrix4& transform) // FUNCTION: SHH 0x10f9b9b0
@@ -433,13 +413,80 @@ void physics::TRigidBody::UpdateLinkedObject() // FUNCTION: SHH 0x10f9be90
 	}
 }
 
-void physics::TRigidBody::GetAABB(TBoundBox& output) // STUB: SHH 0x10f9bee0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void physics::TRigidBody::GetAABB(TBoundBox& output) // FUNCTION: SHH 0x10f9bee0
 {
-
-
-
-
-
+	ASSERT(m_shape);
+	hkAabb aabb;
+	m_shape->getAabb(m_rigidBody->getTransform(), 0.0f, aabb);
+	output.m_vMin = ToSlayerVector(aabb.m_min);
+	output.m_vMax = ToSlayerVector(aabb.m_max);
 }
 
 void physics::TRigidBody::SetLinkedObject(IObject* object) // FUNCTION: SHH 0x10f9c020
@@ -467,86 +514,71 @@ void physics::TRigidBody::ApplyKeyframe(float invElapsed) // FUNCTION: SHH 0x10f
 	hkpKeyFrameUtility::applyHardKeyFrame(tm.getTranslation(), q, invElapsed, m_rigidBody);
 }
 
-void physics::TRigidBody::Construct(const hkpShape* shape, IObject* owner) // STUB: SHH 0x10f9c170
+void physics::TRigidBody::Construct(const hkpShape* shape, IObject* owner) // FUNCTION: SHH 0x10f9c170
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	hkpRigidBodyCinfo info;
+	info.m_shape = shape;
+	info.m_linearDamping = m_props.m_data.m_linearDamping;
+	info.m_angularDamping = m_props.m_data.m_angularDamping;
+	info.m_friction = m_props.m_data.m_friction;
+	info.m_restitution = m_props.m_data.m_restitution;
+	info.m_maxLinearVelocity = ToHavokUnits(m_props.m_data.m_maxLinearVelocity);
+	if (m_props.IsKeyframed())
+		info.m_maxLinearVelocity = 5000.0f;
+	if (0.0 == m_props.m_data.m_mass)
+	{
+		info.m_mass = m_props.m_data.m_mass;
+	}
+	else
+	{
+		hkpMassProperties massProps;
+		hkpInertiaTensorComputer::computeShapeVolumeMassProperties(shape, m_props.m_data.m_mass, massProps);
+		info.m_inertiaTensor = massProps.m_inertiaTensor;
+		info.m_mass = massProps.m_mass;
+		info.m_centerOfMass = massProps.m_centerOfMass;
+		float a = info.m_inertiaTensor(0, 0);
+		float b = info.m_inertiaTensor(1, 1);
+		float c = info.m_inertiaTensor(2, 2);
+		float max = MathMax(a, MathMax(b, c));
+		float min = MathMin(a, MathMin(b, c));
+		if (min <= max * 0.1f)
+		{
+			if (min == a)
+				info.m_inertiaTensor(0, 0) = (max + min) * 0.2f;
+			else if (min == b)
+				info.m_inertiaTensor(1, 1) = (max + min) * 0.2f;
+			else
+				info.m_inertiaTensor(2, 2) = (max + min) * 0.2f;
+		}
+	}
+	switch (m_props.m_motionType)
+	{
+	case TRigidBodyProps::Dynamic:
+		info.m_motionType = hkpMotion::MOTION_DYNAMIC;
+		info.m_qualityType = HK_COLLIDABLE_QUALITY_MOVING;
+		break;
+	case TRigidBodyProps::Fixed:
+		info.m_motionType = hkpMotion::MOTION_FIXED;
+		info.m_qualityType = HK_COLLIDABLE_QUALITY_FIXED;
+		break;
+	case TRigidBodyProps::Projectile:
+		info.m_motionType = hkpMotion::MOTION_DYNAMIC;
+		info.m_qualityType = HK_COLLIDABLE_QUALITY_BULLET;
+		break;
+	case TRigidBodyProps::Keyframed:
+		info.m_motionType = hkpMotion::MOTION_KEYFRAMED;
+		info.m_qualityType = HK_COLLIDABLE_QUALITY_KEYFRAMED;
+		break;
+	default:
+		info.m_motionType = hkpMotion::MOTION_DYNAMIC;
+		info.m_qualityType = HK_COLLIDABLE_QUALITY_DEBRIS;
+		break;
+	}
+	m_rigidBody = factory::InstantiateHavokClass<hkpRigidBody>(info);
+	m_rigidBody->setName(*m_props.m_data.m_name);
+	m_rigidBody->setUserData(reinterpret_cast<unsigned long>(this));
+	const_cast<hkpShape*>(m_shape)->setUserData(reinterpret_cast<unsigned long>(this));
+	UpdateLists();
 }
 
 bool physics::TRigidBody::IsFixedOrKeyframed() const // FUNCTION: SHH 0x10f9c640
@@ -667,39 +699,60 @@ physics::TRigidBodyProps::TMotionType physics::TRigidBody::GetMotionType() // FU
 }
 
 
-void physics::TRigidBody::SetMotionType(physics::TRigidBodyProps::TMotionType eMotionType) // STUB: SHH 0x10f9ce20
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void physics::TRigidBody::SetMotionType(physics::TRigidBodyProps::TMotionType eMotionType) // FUNCTION: SHH 0x10f9ce20
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	switch (eMotionType)
+	{
+	case TRigidBodyProps::Fixed:
+		m_rigidBody->setQualityType(HK_COLLIDABLE_QUALITY_FIXED);
+		m_rigidBody->setMotionType(hkpMotion::MOTION_FIXED, HK_ENTITY_ACTIVATION_DO_ACTIVATE, HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK);
+		break;
+	case TRigidBodyProps::Keyframed:
+		m_rigidBody->setQualityType(HK_COLLIDABLE_QUALITY_KEYFRAMED);
+		m_rigidBody->setMotionType(hkpMotion::MOTION_KEYFRAMED, HK_ENTITY_ACTIVATION_DO_ACTIVATE, HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK);
+		break;
+	case TRigidBodyProps::Dynamic:
+		if (m_rigidBody->getMotionType() == hkpMotion::MOTION_FIXED)
+		{
+			Warning(WARNING_Programming, "Attempting to set fixed body to dynamic");
+			break;
+		}
+		m_rigidBody->setQualityType(HK_COLLIDABLE_QUALITY_MOVING);
+		m_rigidBody->setMotionType(hkpMotion::MOTION_DYNAMIC, HK_ENTITY_ACTIVATION_DO_ACTIVATE, HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK);
+		break;
+	default:
+		ASSERTMSG(NULL, TString("Bad motion type for %s.", m_owner->m_instanceName.ToCharPtr()));
+		break;
+	}
+	m_props.m_motionType = eMotionType;
+	UpdateLists();
 }
 
 
@@ -749,3 +802,6 @@ void physics::TRigidBody::Deactivate() // FUNCTION: SHH 0x10f9d160
 // FUNCTION: SHH 0x10f9dd70 ??0TRigidBodyData@physics@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x10f9e0d0 ??_EhkpEntityActivationListener@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f9e250 ??_GTEntityActivationListener@physics@@UAEPAXI@Z
+// STUB: SHH 0x10f9df10 ??0hkpMassProperties@@QAE@XZ // hkVector4::setZero4 inlined in retail
+// FUNCTION: SHH 0x10f9dfc0 ??$InstantiateHavokClass@VhkpRigidBody@@VhkpRigidBodyCinfo@@@factory@physics@@YAPAVhkpRigidBody@@AAVhkpRigidBodyCinfo@@@Z
+// FUNCTION: SHH 0x10f9e080 ??3hkpEntity@@SAXPAX@Z

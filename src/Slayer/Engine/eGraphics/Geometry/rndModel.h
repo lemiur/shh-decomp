@@ -12,30 +12,30 @@ struct TArchiveReadFile;
 struct TFileDependency;
 struct TFileName;
 
-enum TRndEulerRotOrder
-{
-	RND_EULER_ROT_XYZ = 0,
-	RND_EULER_ROT_YZX = 1,
-	RND_EULER_ROT_ZXY = 2,
-	RND_EULER_ROT_XZY = 3,
-	RND_EULER_ROT_YXZ = 4,
-	RND_EULER_ROT_ZYX = 5,
-	RND_EULER_ROT_NUMCASES = 6
-};
 
-struct TRndBoneData
-{
-	unsigned short m_numBones;
-	char** m_pBoneNames;
-	TRndEulerRotOrder* m_pBoneEulerRotOrders;
-	// The PC archive loader allocates a single matrix buffer.
-	TMatrix4* m_pBoneMatrices[1];
-	unsigned int m_numBoneGroups;
-	unsigned char* m_pBoneGroupIndexCounts;
-	unsigned int** m_pBoneGroupIndices;
 
-	void SetMatrix(unsigned int, TMatrix4&);
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 enum TRndPSDDriverBoneOperation
 {
