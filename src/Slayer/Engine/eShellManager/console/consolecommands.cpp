@@ -72,34 +72,38 @@ TConsoleCommandSet::TConsoleCommandSet() // FUNCTION: SHH 0x10f5ff30
 	m_strUsage.Set("set <variable> <value>");
 }
 
-bool TConsoleCommandSet::Execute(const TArray<TString>& dArgs) // STUB: SHH 0x10f5ffa0 // The PC variable lookup and parameter collection use different inline helper boundaries.
+bool TConsoleCommandSet::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10f5ffa0
 {
 	if (dArgs.Length() > 1)
 	{
-		TArray<TString> dParameters;
-		const char* name = *dArgs.At(1);
-		const char* value = dArgs.Length() > 2 ? *dArgs.At(2) : 0;
-		if (!value)
+		TArray<TString> dVariables;
+		const char* lpszVal = 0;
+		const char* lpszVar = dArgs[1].GetBufPtr();
+		if (dArgs.Length() > 2)
 		{
-			dArgs.At(1).GetMultiDelimited(dParameters, 2, ":=", false);
-			if (dParameters.Length() == 2)
+			lpszVal = dArgs[2].GetBufPtr();
+		}
+		else
+		{
+			dArgs[1].GetMultiDelimited(dVariables, 2, ":=", false);
+			if (dVariables.Length() == 2)
 			{
-				name = *dParameters.At(0);
-				value = *dParameters.At(1);
+				lpszVar = dVariables[0].GetBufPtr();
+				lpszVal = dVariables[1].GetBufPtr();
 			}
 		}
-		g_lpConsole->Variables().SetOrPrint(name, value);
+		g_lpConsole->Variables().SetOrPrint(lpszVar, lpszVal);
 	}
 	else
 	{
 		TString strValue;
-		TArray<TString> dNames;
-		g_lpConsole->Variables().GetSortedList(&dNames);
+		TArray<TString> dList;
+		g_lpConsole->Variables().GetSortedList(&dList);
 		g_lpConsole->printf("Current variables:");
-		for (int i = 0; i < dNames.Length(); i++)
+		for (int i = 0; i < dList.Length(); i++)
 		{
-			g_lpConsole->Variables().GetValue(dNames.At(i), &strValue);
-			g_lpConsole->printf(TString("%s = %s", *dNames.At(i), *strValue));
+			g_lpConsole->Variables().GetValue(dList[i], &strValue);
+			g_lpConsole->printf(TString("%s = %s", *dList[i], *strValue));
 		}
 	}
 	return true;
@@ -141,25 +145,25 @@ TConsoleCommandShow::TConsoleCommandShow() // FUNCTION: SHH 0x10f602e0
 	m_strUsage.Set("show <variable>");
 }
 
-bool TConsoleCommandShow::Execute(const TArray<TString>& dArgs) // STUB: SHH 0x10f60350 // The PC command argument and window lookup helpers emit different control flow.
+bool TConsoleCommandShow::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10f60350
 {
 	if (dArgs.Length() > 1)
 	{
-		TArray<TString> dParameters;
-		const char* value = 0;
-		const char* name = *dArgs.At(1);
-		g_lpConsole->Variables().SetOrPrint(name, value);
+		TArray<TString> dVariables;
+		const char* lpszVal = 0;
+		const char* lpszVar = dArgs[1].GetBufPtr();
+		g_lpConsole->Variables().SetOrPrint(lpszVar, lpszVal);
 	}
 	else
 	{
 		TString strValue;
-		TArray<TString> dNames;
-		g_lpConsole->Variables().GetSortedList(&dNames);
+		TArray<TString> dList;
+		g_lpConsole->Variables().GetSortedList(&dList);
 		g_lpConsole->printf("Current variables:");
-		for (int i = 0; i < dNames.Length(); i++)
+		for (int i = 0; i < dList.Length(); i++)
 		{
-			g_lpConsole->Variables().GetValue(dNames.At(i), &strValue);
-			g_lpConsole->printf(TString("%s = %s", *dNames.At(i), *strValue));
+			g_lpConsole->Variables().GetValue(dList[i], &strValue);
+			g_lpConsole->printf(TString("%s = %s", *dList[i], *strValue));
 		}
 	}
 	return true;
@@ -196,7 +200,7 @@ TConsoleCommandMoveWindow::TConsoleCommandMoveWindow() // FUNCTION: SHH 0x10f605
 	m_strUsage.Set("move_window <window name> <x> <y>");
 }
 
-bool TConsoleCommandMoveWindow::Execute(const TArray<TString>& dArgs) // STUB: SHH 0x10f60660 // The PC command stages integer arguments and window offsets differently.
+bool TConsoleCommandMoveWindow::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10f60660
 {
 	if (dArgs.Length() < 2)
 	{
@@ -205,36 +209,37 @@ bool TConsoleCommandMoveWindow::Execute(const TArray<TString>& dArgs) // STUB: S
 	}
 
 	int i = 2;
-	TConsoleWindow* window = g_lpConsole->GetDebugWindow(*dArgs.At(1));
-	if (!window && dArgs.Length() > 2)
+	TConsoleWindow* lpWindow = g_lpConsole->GetDebugWindow(*dArgs[1]);
+	if (!lpWindow && dArgs.Length() > 2)
 	{
-		TString name(*dArgs.At(1));
-		while (!window && i < dArgs.Length())
+		lpWindow = 0;
+		TString str(*dArgs[1]);
+		while (!lpWindow && i < dArgs.Length())
 		{
-			name.Append(TString(" %s", *dArgs.At(i++)));
-			window = g_lpConsole->GetDebugWindow(*name);
+			str.Append(TString(" %s", dArgs[i++].GetBufPtr()));
+			lpWindow = g_lpConsole->GetDebugWindow(*str);
 		}
 	}
 
-	if (!window)
+	if (!lpWindow)
 	{
-		g_lpConsole->printf(TString("unable to locate window \"%s\"", *dArgs.At(1)));
+		g_lpConsole->printf(TString("unable to locate window \"%s\"", *dArgs[1]));
 		return false;
 	}
 
-	if (dArgs.Length() > i)
+	if (dArgs.Length() > i + 1)
 	{
-		int x = AToI(*dArgs.At(i));
-		int y = AToI(*dArgs.At(i + 1));
-		if (**dArgs.At(i) == '+' || **dArgs.At(i) == '-')
-			x += window->GetOffset().x;
-		if (**dArgs.At(i + 1) == '+' || **dArgs.At(i + 1) == '-')
-			y += window->GetOffset().y;
-		window->SetOffset(x, y);
+		int x = AToI(*dArgs[i]);
+		int y = AToI(*dArgs[i + 1]);
+		if (dArgs[i][0] == '+' || dArgs[i][0] == '-')
+			x += lpWindow->GetOffset().x;
+		if (dArgs[i + 1][0] == '+' || dArgs[i + 1][0] == '-')
+			y += lpWindow->GetOffset().y;
+		lpWindow->SetOffset(x, y);
 	}
 	else
 	{
-		g_lpConsole->SetMovingWindow(window);
+		g_lpConsole->SetMovingWindow(lpWindow);
 	}
 	return true;
 }
@@ -293,7 +298,7 @@ TConsoleCommandSizeWindow::TConsoleCommandSizeWindow() // FUNCTION: SHH 0x10f60a
 	m_strUsage.Set("size_window <window name> <x> <y>");
 }
 
-bool TConsoleCommandSizeWindow::Execute(const TArray<TString>& dArgs) // STUB: SHH 0x10f60a80 // The PC command stages size arguments and the existing extent differently.
+bool TConsoleCommandSizeWindow::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10f60a80
 {
 	if (dArgs.Length() < 2)
 	{
@@ -301,32 +306,33 @@ bool TConsoleCommandSizeWindow::Execute(const TArray<TString>& dArgs) // STUB: S
 		return false;
 	}
 
-	TConsoleWindow* window = g_lpConsole->GetDebugWindow(*dArgs.At(1));
-	if (!window)
+	float x, y;
+	TConsoleWindow* pWnd = g_lpConsole->GetDebugWindow(*dArgs[1]);
+	if (!pWnd)
 	{
-		g_lpConsole->printf(TString("Unable to locate window \"%s\"", *dArgs.At(1)));
+		g_lpConsole->printf(TString("Unable to locate window \"%s\"", *dArgs[1]));
 		return false;
 	}
 
-	if (!(window->GetFlags() & DBGWFLAG_SIZE_INTERACTIVE))
+	if (!(pWnd->m_ulFlags & DBGWFLAG_SIZE_INTERACTIVE))
 	{
-		g_lpConsole->printf(TString("Window \"%s\" cannot be interactively resized", *dArgs.At(1)));
+		g_lpConsole->printf(TString("Window \"%s\" cannot be interactively resized", *dArgs[1]));
 		return false;
 	}
 
 	if (dArgs.Length() > 2)
 	{
-		float x = float(AToI(*dArgs.At(2)));
-		float y = float(AToI(*dArgs.At(3)));
-		if (**dArgs.At(2) == '+' || **dArgs.At(2) == '-')
-			x += window->GetExtent().x;
-		if (**dArgs.At(3) == '+' || **dArgs.At(3) == '-')
-			y += window->GetExtent().y;
-		window->SetExtent(int(x), int(y));
+		x = float(AToI(*dArgs[2]));
+		y = float(AToI(*dArgs[3]));
+		if (dArgs[2][0] == '+' || dArgs[2][0] == '-')
+			x += pWnd->GetExtent().x;
+		if (dArgs[3][0] == '+' || dArgs[3][0] == '-')
+			y += pWnd->GetExtent().y;
+		pWnd->SetExtent(int(x), int(y));
 	}
 	else
 	{
-		g_lpConsole->SetSizingWindow(window);
+		g_lpConsole->SetSizingWindow(pWnd);
 	}
 	return true;
 }

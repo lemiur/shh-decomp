@@ -98,7 +98,7 @@ protected:
 	void ShowParticleLog();
 	int CreateParticles(float aElapsedTime, const TMatrix4& tmParent);
 	void CleanUpParticleGeom();
-	TRndParticleGeom* GetParticleGeom();
+	TRndParticleGeom* GetParticleGeom() { return m_pParticleGeom; }
 public:
 	TFXParticleInstance();
 	TFXParticleInstance(TResource<TFXTemplate>& pTemplate);

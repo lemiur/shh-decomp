@@ -267,7 +267,7 @@ public:
 	static void SetEnableSynchronizeMovieSystem(bool enable); // rnddevicemanager.h:208
 	static void AddManagedTexture(TRndTexture* texture); // rnddevicemanager.cpp:1630
 	static void RemoveManagedTexture(TRndTexture* texture); // rnddevicemanager.cpp:1635
-	static void OnActivate(); // rnddevicemanager.cpp:1640
+	static void OnActivate(bool bForce = false); // rnddevicemanager.cpp:1640
 	static void OnDeactivate(); // rnddevicemanager.cpp:1645
 	static void ScanManagedTexturesForConsistency(); // rnddevicemanager.cpp:1650
 

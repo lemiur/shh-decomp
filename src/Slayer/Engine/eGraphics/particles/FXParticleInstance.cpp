@@ -19,12 +19,12 @@ inline void TParticlePageManager::Shutdown()
 
 #include "FXParticleEmitterChunk.h"
 #include "FXParticleEmitterMesh.h"
-
-
-
-
-
-
+#include "FXParticleEmitterTrivialMesh.h"
+#include "FXMeshInstance.h"
+#include "FXMeshTemplate.h"
+#include "FXParticleCollisionSim.h"
+#include "RndParticleInterface.h"
+#include "FXModulatorManager.h"
 float LENGTH_RECIPROCAL(const TVector& vec) // FUNCTION: SHH 0x10ffe4e0
 {
 	return 1.0f / (static_cast<float>(sqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z)) + 0.0001f);
@@ -354,8 +354,30 @@ void TFXParticleInstance::FreeParticles() // FUNCTION: SHH 0x10ffead0
 
 }
 
-TRGB TFXParticleInstance::CalcColor(float fColorPosition) // STUB: SHH 0x110098a0 // The color-ramp interpolation and conversion remain open.
+TRGB TFXParticleInstance::CalcColor(float fColorPosition) // STUB: SHH 0x110098a0 // 607/607 bytes; local variable names need VC8 /Od stack-slot order.
 {
+	TRGB finalColor;
+	TResource<TFXParticleTemplate>& pParticleTemplate = reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate());
+	TFXParticleCreationParams* pCreateParams = &pParticleTemplate->m_CreationParams;
+	int nColorTableCount = pCreateParams->m_ColorTableCount;
+	float fPos = fColorPosition * static_cast<float>(nColorTableCount - 1);
+	int tColorIndex = static_cast<int>(fPos);
+	float fBlend = fPos - static_cast<float>(tColorIndex);
+	int nNextIndex = tColorIndex + 1;
+
+	if (nNextIndex >= pCreateParams->m_ColorTableCount || fBlend < 0.01f)
+	{
+		return TRGB(
+			static_cast<float>(pCreateParams->m_ColorTable[tColorIndex].r),
+			static_cast<float>(pCreateParams->m_ColorTable[tColorIndex].g),
+			static_cast<float>(pCreateParams->m_ColorTable[tColorIndex].b));
+	}
+
+	float fInvBlend = 1.0f - fBlend;
+	finalColor.r = pCreateParams->m_ColorTable[tColorIndex].r * fInvBlend + pCreateParams->m_ColorTable[nNextIndex].r * fBlend;
+	finalColor.g = pCreateParams->m_ColorTable[tColorIndex].g * fInvBlend + pCreateParams->m_ColorTable[nNextIndex].g * fBlend;
+	finalColor.b = pCreateParams->m_ColorTable[tColorIndex].b * fInvBlend + pCreateParams->m_ColorTable[nNextIndex].b * fBlend;
+	return finalColor;
 
 
 
@@ -367,7 +389,7 @@ TRGB TFXParticleInstance::CalcColor(float fColorPosition) // STUB: SHH 0x110098a
 
 
 
-	return TRGB();
+
 
 
 
@@ -383,55 +405,57 @@ TRGB TFXParticleInstance::CalcColor(float fColorPosition) // STUB: SHH 0x110098a
 
 }
 
-void TFXParticleInstance::ChangeState(unsigned char aState, float fTimeToChange) // STUB: SHH 0x10ffebd0 // The particle state transitions, countdown and expired-emitter branches remain open.
+void TFXParticleInstance::ChangeState(unsigned char aState, float fTimeToChange) // FUNCTION: SHH 0x10ffebd0
 {
+	unsigned char oldState = GetState();
+	TResource<TFXParticleTemplate>& pParticleTemplate = reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate());
 
+	if (aState == FXDEACTIVATE && pParticleTemplate.IsPtrValid() && !m_livingAfterUntriggter)
+	{
+		if (pParticleTemplate->m_Emitter.GetLiveUntilUntrigger() == 0)
+		{
+			m_liveUntilUntriggerCountdown = 0.0f;
+			m_livingAfterUntriggter = false;
+			m_liveUntilUntriggerFakeAge = 0.0f;
+		}
+		else
+		{
+			m_liveUntilUntriggerCountdown = pParticleTemplate->m_CreationParams.m_ParticleLifespan.GetMaximum();
+			m_livingAfterUntriggter = true;
+			if (pParticleTemplate->m_Emitter.GetLiveUntilUntrigger() != 2)
+			{
+				m_liveUntilUntriggerFakeAge = m_liveUntilUntriggerCountdown;
+			}
+			else
+			{
+				m_liveUntilUntriggerFakeAge = 0.0f;
+			}
+			fTimeToChange = static_cast<float>(m_liveUntilUntriggerCountdown * 200.0);
+		}
+	}
 
+	TFXInstance::ChangeState(aState, fTimeToChange);
 
+	if (aState == FXACTIVATE)
+	{
+		m_liveUntilUntriggerCountdown = 0.0f;
+		m_livingAfterUntriggter = false;
+		m_liveUntilUntriggerFakeAge = 0.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (pParticleTemplate.IsPtrValid())
+		{
+			if (pParticleTemplate->m_Emitter.GetEmitCap() > 0)
+			{
+				m_TotalParticlesCreated = 0;
+			}
+			if (aState != oldState)
+			{
+				m_fTimeSinceLastCreate = 0.0f;
+				m_miscFlags |= FXPARTICLE_FIRST_TICK;
+			}
+			m_nTickIter = static_cast<short>(pParticleTemplate->m_CommonParams.m_PrecalcTicks + 1);
+		}
+	}
 
 
 
@@ -477,7 +501,7 @@ void TFXParticleInstance::ResetEmitter(bool bIsReplacingTemplate) // FUNCTION: S
 
 }
 
-void TFXParticleInstance::SetMesh() // STUB: SHH 0x10ffef10 // The mesh emitter allocation is present. The resource cast and copy use different temporary storage.
+void TFXParticleInstance::SetMesh() // FUNCTION: SHH 0x10ffef10
 {
 	ResetEmitter(true);
 	m_pEmitter = new TFXParticleEmitterMesh;
@@ -485,37 +509,35 @@ void TFXParticleInstance::SetMesh() // STUB: SHH 0x10ffef10 // The mesh emitter 
 	if (m_pEmitter)
 	{
 		TResource<TFXParticleTemplate>& pParticleTemplate = reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate());
-		m_pEmitter->Copy(&pParticleTemplate->m_Emitter);
+		TFXParticleEmitter* pEmitter = m_pEmitter;
+		pEmitter->Copy(&pParticleTemplate->m_Emitter);
+	}
+}
+void TFXParticleInstance::SetMesh(TFXMeshInstance* pFXMeshInstance) // FUNCTION: SHH 0x10ffefe0
+{
+	ASSERTMSG(pFXMeshInstance, TString("TFXParticleInstance::SetMesh() was passed an invalid TFXMeshInstance pointer! - DAM"));
+
+
+
+	if (m_pEmitter && m_pEmitter->GetClassType() != tecGeometry)
+	{
+		delete m_pEmitter;
+		m_pEmitter = 0;
 	}
 
-
-}
-
-void TFXParticleInstance::SetMesh(TFXMeshInstance* pFXMeshInstance) // STUB: SHH 0x10ffefe0 // Selecting the mesh emitter from the mesh instance still needs the model and mesh resource helpers.
-{
-
-
-
+	TResource<TFXMeshTemplate> pMeshTemplate = pFXMeshInstance->GetTemplate().GetResourceBase();
+	if (pMeshTemplate.IsPtrValid())
+	{
+		if (pMeshTemplate->m_pModelTemplate.IsPtrValid())
+		{
+			m_pEmitter = new TFXParticleEmitterTrivialMesh(pFXMeshInstance);
 
 
+			ASSERTMSG(m_pEmitter, TString("TFXParticleInstance::SetMesh() - Error creating TParticleTrivialMeshEmitter! - DAM"));
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		UpdateEmitter(reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate()));
+	}
 }
 
 void TFXParticleInstance::Attach_Chunks(TArray<TMatrix4 *>* pdEmissionArray) // FUNCTION: SHH 0x10fff2a0
@@ -564,51 +586,52 @@ void TFXParticleInstance::ResetAge() // FUNCTION: SHH 0x10fff470
 	m_miscFlags |= FXPARTICLE_FIRST_TICK;
 }
 
-TParticleRenderAttributes* TFXParticleInstance::GetRenderAttribs(EParticleList aList) // STUB: SHH 0x10fff4c0 // The render attributes record and normal-map material setup remain open.
+TParticleRenderAttributes* TFXParticleInstance::GetRenderAttribs(EParticleList aList) // FUNCTION: SHH 0x10fff4c0
 {
+	ASSERT(GetTemplate().IsPtrValid());
 
+	TResource<TFXParticleTemplate>& pParticleTemplate = reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate());
 
+	sm_RenderAttribs.m_BlendMode = pParticleTemplate->m_ParticleParams.m_BlendMode;
+	sm_RenderAttribs.m_AlignMode = pParticleTemplate->m_CommonParams.m_OrientMode;
+	sm_RenderAttribs.m_TextureHandle = pParticleTemplate->GetTexture();
+	sm_RenderAttribs.m_pNormalMap = pParticleTemplate->GetNormalMap();
+	sm_RenderAttribs.m_pHeightMap = pParticleTemplate->GetHeightMap();
+	sm_RenderAttribs.m_pParticleGeom = GetParticleGeom();
 
+	sm_RenderAttribs.m_diffuseTint = pParticleTemplate->m_ParticleParams.m_diffuseTint;
+	sm_RenderAttribs.m_specularTint = pParticleTemplate->m_ParticleParams.m_specularTint;
+	sm_RenderAttribs.m_specularPower = pParticleTemplate->m_ParticleParams.m_specularPower;
+	sm_RenderAttribs.m_refractionScale = pParticleTemplate->m_ParticleParams.m_refractionScale;
 
+	switch (aList)
+	{
+	case EPL_Main:
+		sm_RenderAttribs.m_ParticleCount = m_nLivingParticleCount;
+		break;
+	case EPL_Normal:
+		sm_RenderAttribs.m_ParticleCount = m_nNormalLiving;
+		break;
+	}
 
+	sm_RenderAttribs.m_SpinCenter = pParticleTemplate->m_ParticleParams.m_SpinOffset * -1.0f;
+	sm_RenderAttribs.m_nTexFrameCount = static_cast<int>(pParticleTemplate->m_ParticleParams.m_TextureFrame.GetMaximum());
+	sm_RenderAttribs.m_nTexFrameCountAcross = static_cast<unsigned char>(pParticleTemplate->m_TextureFrameWidth);
+	sm_RenderAttribs.m_nTexFrameCountDown = static_cast<unsigned char>(pParticleTemplate->m_TextureFrameHeight);
 
+	sm_RenderAttribs.m_renderFlags = 0;
+	if (pParticleTemplate->m_ParticleParams.m_Flags & 0x10)
+		sm_RenderAttribs.m_renderFlags |= 0x2;
+	if (pParticleTemplate->m_ParticleParams.m_Flags & 0x4)
+		sm_RenderAttribs.m_renderFlags |= 0x1;
+	if (pParticleTemplate->m_ParticleParams.m_Flags & 0x2000)
+		sm_RenderAttribs.m_renderFlags |= 0x20;
+	if (pParticleTemplate->m_ParticleParams.m_Flags & 0x4000)
+		sm_RenderAttribs.m_renderFlags |= 0x40;
+	if (pParticleTemplate->m_ParticleParams.m_Flags & 0x8000)
+		sm_RenderAttribs.m_renderFlags |= 0x80;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return 0;
-
+	return &sm_RenderAttribs;
 }
 
 void TFXParticleInstance::UpdateEmitter(TResource<TFXParticleTemplate> pParticleTemplate) // FUNCTION: SHH 0x10fff800 // Emitter selection and copy are present. The enum switch and resource spills still differ.
@@ -637,37 +660,37 @@ void TFXParticleInstance::UpdateEmitter(TResource<TFXParticleTemplate> pParticle
 
 
 
-
 }
 
-bool TFXParticleInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // STUB: SHH 0x10fff8d0 // Template replacement and resource validation remain open.
+bool TFXParticleInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x10fff8d0
 {
+	ASSERTMSG(pTemplate.IsPtrValid(), TString("TFXParticleInstance::SetTemplate() passed in INVALID template ptr! -DAM"));
+	ASSERTMSG(pTemplate->GetType() == FXPARTICLE, TString("TFXParticleInstance::SetTemplate() passed in '%s' template ptr!", TParticleSynthInterface::GetTypeName(pTemplate->GetType())));
 
+	bool bResult = TFXInstance::SetTemplate(pTemplate); // original quirk: return value unused, function returns true
+	TResource<TFXParticleTemplate>& pParticleTemplate = reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate());
 
+	UpdateEmitter(pParticleTemplate);
+	m_CommonParams = pParticleTemplate->m_CommonParams;
 
+	TFXParticleSim* pCurSim = pParticleTemplate->m_Simulation;
+	if (pParticleTemplate->m_ParticleParams.m_TextureFrame.GetMaximum() == 1.0)
+	{
+		pParticleTemplate->m_ParticleParams.m_Flags |= 0x40;
+	}
 
+	while (pCurSim)
+	{
+		if (pCurSim->GetClassID() == 0)
+		{
+			m_aSimVars.m_nCollisionCounter = 0;
+			m_aSimVars.m_nCollisionFrequency = static_cast<TFXParticleCollisionSim*>(pCurSim)->m_nSampleRate;
+		}
+		pCurSim = pCurSim->Next();
+	}
 
+	return true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false;
 
 
 
@@ -676,29 +699,6 @@ bool TFXParticleInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // STUB
 
 int TFXParticleInstance::CreateParticles(float aElapsedTime, const TMatrix4& tmParent) // STUB: SHH 0x10fffbf0 // The spawn path still needs the particle template, emitter and simulation integration.
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1198,89 +1198,89 @@ void Process_ModMode_Sub(TParticlePage* pParticleList, float* valueList, float* 
 
 
 
-void TFXParticleInstance::ProcessAttribute(TParticlePage* pParticleList, TFXModAttribute* pModAttr, float* resultList, float* tempList) // STUB: SHH 0x11001a20 // The modulator dispatch and attribute accumulation still need the PC inline lookup helpers.
+void TFXParticleInstance::ProcessAttribute(TParticlePage* pParticleList, TFXModAttribute* pModAttr, float* resultList, float* tempList) // STUB: SHH 0x11001a20 // 927/927 bytes; retail frame is 0x10c vs 0xa8 (0x64 bytes unrecovered local space).
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	int modMapCount = pModAttr->ModMapCount();
+	int activeCount = 0;
+	float fMin = pModAttr->GetMinimum();
+	float fMax = pModAttr->GetMaximum();
+	float fRange = fMax - fMin;
+	if ((fRange < 0.0f ? -fRange : fRange) < 0.01f)
+		modMapCount = 0;
+
+	int behavior[3];
+	TModulator* pMod[3];
+	const TFXModMapper* pMap[3];
+	float modRecipPeriod[3];
+	int blendMode[3];
+
+	for (int i = 0; i < modMapCount; ++i)
+	{
+		pMap[activeCount] = pModAttr->GetModMapper(i);
+		pMod[activeCount] = TFXModulatorManager::GetModulatorByIndex(pMap[activeCount]->m_bModIndex);
+		blendMode[activeCount] = pMap[activeCount]->m_bBlendMode & 7;
+		if (blendMode[activeCount] != 0)
+		{
+			int nTimeMS = pMap[activeCount]->m_aBehavior.GetTimeMS();
+			if (nTimeMS > 0)
+			{
+				modRecipPeriod[activeCount] = 100.0f / static_cast<float>(nTimeMS);
+				behavior[activeCount] = pMap[activeCount]->m_aBehavior.GetEnabled();
+			}
+			else
+			{
+				behavior[activeCount] = -1;
+			}
+			++activeCount;
+		}
+	}
+
+	if (activeCount == 0)
+	{
+		TParticle* pParticle = pParticleList->m_particles;
+		int particleCount = pParticleList->m_numActive;
+		for (int i = 0; i < particleCount; ++pParticle, ++i)
+			resultList[i] = fMax;
+		return;
+	}
+
+	int numParticles;
+	for (int i = 0; i < activeCount; ++i)
+	{
+		switch (behavior[i])
+		{
+		case 0:
+			numParticles = Process_ModBehavior_Continue(pParticleList, modRecipPeriod[i], tempList);
+			break;
+		case 0x2000:
+			numParticles = Process_ModBehavior_Loop(pParticleList, modRecipPeriod[i], tempList);
+			break;
+		case 0x4000:
+			numParticles = Process_ModBehavior_PingPong(pParticleList, modRecipPeriod[i], tempList);
+			break;
+		default:
+			numParticles = Process_ModBehavior_None(pParticleList, tempList);
+			break;
+		}
+
+		pMod[i]->GetValueList(numParticles, tempList);
+
+		switch (blendMode[i])
+		{
+		case 1:
+			Process_ModMode_Add(pParticleList, tempList, resultList, i == 0);
+			break;
+		case 2:
+			Process_ModMode_Mult(pParticleList, tempList, resultList, i == 0);
+			break;
+		case 4:
+			Process_ModMode_Sub(pParticleList, tempList, resultList, i == 0);
+			break;
+		}
+	}
+
+	for (int i = 0; i < numParticles; ++i)
+		resultList[i] = fRange * resultList[i] + fMin;
 
 
 

@@ -10,7 +10,7 @@
 
 struct TConsoleWindow
 {
-	friend struct TConsole;
+	friend struct TConsole; friend struct TConsoleCommandSizeWindow;
 protected:
 	TVector2 m_vOffset;
 	TVector2 m_vExtent;
