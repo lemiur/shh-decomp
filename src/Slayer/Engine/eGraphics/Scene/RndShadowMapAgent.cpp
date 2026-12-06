@@ -115,8 +115,8 @@ static unsigned int s_numPersonalizedProjectors; // GLOBAL: SHH 0x11e56270
 static unsigned int s_sunBufferIndex; // GLOBAL: SHH 0x11e5625c
 static TVector s_sunFocusPos; // GLOBAL: SHH 0x11e56560
 static int s_sunlightFrozen = 1; // GLOBAL: SHH 0x11901054
-
-
+static bool s_bDoubleBufferedGrid; // GLOBAL: SHH 0x11e56258
+static bool s_bSunlightDirty; // GLOBAL: SHH 0x11e56259
 
 
 
@@ -1547,66 +1547,66 @@ void TRndShadowMapAgent::SetReservedSunAtlasData(TRndProjectorLight* pSunProject
 	pSunProjector->m_shadowMap.BorrowBuffer(RND_SHADOWMAP_STATIC, s_gridProjCache[2], RND_SHADOWMAP_STATIC);
 	pSunProjector->m_shadowMap.BorrowBuffer(RND_SHADOWMAP_DYNAMIC, s_gridProjCache[2], RND_SHADOWMAP_STATIC);
 }
-void TRndShadowMapAgent::CreateGridPool() // STUB: SHH 0x1112add0 // The grid resource allocation and per-segment shadow cache setup are incomplete.
+void TRndShadowMapAgent::CreateGridPool() // STUB: SHH 0x1112add0 // The grid pool setup, projector creation, and atlas reservations are incomplete.
 {
+	s_bGridCreated = true;
+	if (!s_bAllocatedSharedShadowMap)
+	{
+		if (!s_bDoubleBufferedGrid)
+		{
+			s_gridProjResource.Allocate(s_gridProjCache[2], RND_LIGHT_FLAG_SM_UPDATESTATIC, true);
+			s_gridProjCache[0] = s_gridProjCache[2];
+			s_gridProjCache[1] = s_gridProjCache[0];
+		}
+		s_bAllocatedSharedShadowMap = true;
+	}
 
+	if (!s_pSunlightFarProjector)
+	{
+		s_pSunlightFarProjector = new TRndProjectorLight(true);
+		s_pSunlightFarProjector->SetFOV(700.0f);
+		s_pSunlightFarProjector->SetAspectRatio(1.0f);
+		s_pSunlightFarProjector->SetLightType(RND_LIGHT_PARALLEL);
+		s_pSunlightFarProjector->SetNearClip(10.0f);
+		s_pSunlightFarProjector->SetFarClip(10000.0f);
+		s_pSunlightFarProjector->SetSlopeBias(4.5f);
+		s_pSunlightFarProjector->m_attenuationType = RND_LIGHT_ATTENUATION_NONE;
+		s_pSunlightFarProjector->m_color[0] = TRndColorConvert(10.0f, 1.0f, 1.0f, 1.0f);
+		s_pSunlightFarProjector->m_transformability = RND_LIGHT_TRANFORMABILITY_STATIC;
+		s_pSunlightFarProjector->m_flags &= ~(RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_STATIC | RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_DYNAMIC);
+		s_pSunlightFarProjector->m_flags |= RND_LIGHT_FLAG_FADE_TO_FAKE_SUNLIGHT | RND_LIGHT_FLAG_SUNLIGHT | RND_LIGHT_FLAG_AFFECTSPROPS | RND_LIGHT_FLAG_AFFECTSCHARACTERS | RND_LIGHT_FLAG_AFFECTSSTATIC;
+		s_pSunlightFarProjector->SetName("Global Sunlight");
+		s_staticShadowMapAtlas.Reserve(
+			static_cast<unsigned int>(s_masterLightViewport.x),
+			static_cast<unsigned int>(s_masterLightViewport.y),
+			static_cast<unsigned int>(s_masterLightViewport.width),
+			static_cast<unsigned int>(s_masterLightViewport.height));
+		SetReservedSunAtlasData(s_pSunlightFarProjector);
+	}
 
+	if (!s_pSunlightNearProjector)
+	{
+		s_pSunlightNearProjector = new TRndProjectorLight(true);
+		s_pSunlightNearProjector->SetFOV(700.0f);
+		s_pSunlightNearProjector->SetAspectRatio(1.0f);
+		s_pSunlightNearProjector->SetLightType(RND_LIGHT_PARALLEL);
+		s_pSunlightNearProjector->SetNearClip(10.0f);
+		s_pSunlightNearProjector->SetFarClip(10000.0f);
+		s_pSunlightNearProjector->SetSlopeBias(4.5f);
+		s_pSunlightNearProjector->m_attenuationType = RND_LIGHT_ATTENUATION_NONE;
+		s_pSunlightNearProjector->m_color[0] = TRndColorConvert(10.0f, 1.0f, 1.0f, 1.0f);
+		s_pSunlightNearProjector->m_transformability = RND_LIGHT_TRANFORMABILITY_STATIC;
+		s_pSunlightNearProjector->m_flags &= ~(RND_LIGHT_FLAG_AFFECTSPROPS | RND_LIGHT_FLAG_AFFECTSCHARACTERS | RND_LIGHT_FLAG_AFFECTSSTATIC);
+		s_pSunlightNearProjector->m_flags |= RND_LIGHT_FLAG_SUNLIGHT | RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_DYNAMIC | RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_STATIC;
+		s_pSunlightNearProjector->SetName("Local Sunlight");
+		SetReservedSunAtlasData(s_pSunlightNearProjector);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	s_sunBufferIndex = 0;
+	s_sunlightFrozen = 1;
+	s_sunFocusPos = TVector(0.0f, 0.0f, 0.0f);
+	s_bSunlightDirty = false;
+	s_bUpdateGlobalProjector = true;
 
 
 
@@ -2026,107 +2026,107 @@ bool TRndShadowMapAgent::CalculateProjectionForPersonalizedProjector(TRndCamera*
 }
 
 
-void TRndShadowMapAgent::ProcessPersonalizedProjectorRequests() // STUB: SHH 0x1112dd50 // The personalized request traversal and candidate grouping paths are incomplete.
+void TRndShadowMapAgent::ProcessPersonalizedProjectorRequests() // FUNCTION: SHH 0x1112dd50
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (s_numPersonalizedProjectorGroups)
+	{
+		TRndPersonalizedProjectorGroup* pGroup = s_pPersonalizedProjectorGroups;
+		TRndPersonalizedProjectorGroup** ppGroups = static_cast<TRndPersonalizedProjectorGroup**>(
+			TRndStackPool::Alloc(sizeof(TRndPersonalizedProjectorGroup*) * s_numPersonalizedProjectorGroups, RND_MEM_ALIGN_4));
+
+		if (ppGroups)
+		{
+			unsigned int numPersonalizedProjectorsAdded = 0;
+
+			while (pGroup)
+			{
+				TRndColor ourColor = pGroup->m_pSourceProjector->GetColor();
+				float ourBrightness = ourColor.r * 0.3f + ourColor.g * 0.5f + ourColor.b * 0.2f;
+
+				unsigned int index;
+				for (index = 0; index < numPersonalizedProjectorsAdded; ++index)
+				{
+					TRndColor theirColor = ppGroups[index]->m_pSourceProjector->GetColor();
+					float theirBrightness = theirColor.r * 0.3f + theirColor.g * 0.5f + theirColor.b * 0.2f;
+
+					if (ourBrightness > theirBrightness)
+					{
+						for (unsigned int i = numPersonalizedProjectorsAdded; i > index; --i)
+						{
+							ppGroups[i] = ppGroups[i - 1];
+						}
+						break;
+					}
+				}
+
+				ppGroups[index] = pGroup;
+				++numPersonalizedProjectorsAdded;
+				pGroup = pGroup->m_pNext;
+			}
+
+			if (numPersonalizedProjectorsAdded > 2)
+				numPersonalizedProjectorsAdded = 2;
+
+			for (unsigned int i = 0; i < numPersonalizedProjectorsAdded; ++i)
+			{
+				TRndProjectorLight* pProjector = ppGroups[i]->m_pSourceProjector;
+				TRndPersonalizedProjectorGroup::TCandidateLink* pCandidate = ppGroups[i]->m_pCandidate;
+				TRndPersonalizedProjectorGroup::TCandidateLink* pStartCandidate = ppGroups[i]->m_pCandidate;
+
+				while (pStartCandidate && s_numPersonalizedProjectors < 2)
+				{
+					TVector totalCentre(0.0f, 0.0f, 0.0f);
+					float maxRadius = 0.0f;
+					float maxCorner_x = -100000000.0f;
+					float maxCorner_y = -100000000.0f;
+					float maxCorner_z = -100000000.0f;
+					unsigned int numAdded = 0;
+					unsigned int numCandidates = 0;
+					TVector averageCentre;
+					float concatRadius;
+
+					while (pCandidate)
+					{
+						TRndModel* pModel = pCandidate->m_pModel;
+						const TBoundSphere& boundSphere = *pModel->GetBoundSphere();
+						TVector centre = boundSphere.GetCenter();
+						float radius = boundSphere.GetRadius();
+						TVector corner = centre + TVector(0.57735f, 0.57735f, 0.57735f) * radius;
+
+						if (corner.x > maxCorner_x)
+							maxCorner_x = corner.x;
+						if (corner.y > maxCorner_y)
+							maxCorner_y = corner.y;
+						if (corner.z > maxCorner_z)
+							maxCorner_z = corner.z;
+						if (radius > maxRadius)
+							maxRadius = radius;
+
+						++numCandidates;
+						totalCentre += centre;
+						TVector newAverageCentre = totalCentre * (1.0f / static_cast<float>(numCandidates));
+
+						float diff_x = maxCorner_x - newAverageCentre.x;
+						float diff_y = maxCorner_y - newAverageCentre.y;
+						float diff_z = maxCorner_z - newAverageCentre.z;
+						float newConcatRadius = MSqrt(diff_x * diff_x + diff_y * diff_y + diff_z * diff_z);
+
+						if (newConcatRadius > maxRadius * 2.0f)
+							break;
+
+						concatRadius = newConcatRadius;
+						averageCentre = newAverageCentre;
+						numAdded = numCandidates;
+						pCandidate = pCandidate->m_pNext;
+					}
+
+					pStartCandidate = AddPersonalizedProjector(pProjector, TBoundSphere(averageCentre, concatRadius), pStartCandidate, numAdded);
+				}
+			}
+		}
+
+		s_numPersonalizedProjectorGroups = 0;
+	}
 
 
 
@@ -4119,7 +4119,7 @@ void TRndShadowMapAgent::Execute() // FUNCTION: SHH 0x11133260
 
 
 
-// STUB: SHH 0x111370d0 ?Reserve@TRndAtlasOverlay@@QAE_NIIII@Z // CreateGridPool or PackShadowMaps must emit the inline rectangle reservation.
+// FUNCTION: SHH 0x111370d0 ?Reserve@TRndAtlasOverlay@@QAE_NIIII@Z
 // STUB: SHH 0x11137290 ??KTVector4@@QBE?AU0@M@Z // The scalar TVector4 multiply needs its original helper body and a viewport-clipping use.
 // STUB: SHH 0x11137390 ?AddCandidate@TRndPersonalizedProjectorGroup@@QAEXPAUTRndCamera@@PAUTRndModel@@M@Z // The sorted candidate insertion needs its personalized-projector request caller.
 // FUNCTION: SHH 0x11137450 ?ScaleAtlasToViewport@TRndAtlas@@QAEXABUTRectangle@@ABU1@@Z
