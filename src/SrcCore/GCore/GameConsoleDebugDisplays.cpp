@@ -93,10 +93,10 @@ TArray<TColor> g_dBarColors;
 #include "GObjects/TCinematics.h"
 #include "GObjects/TCinematic.h"
 #include "../GMesh/GMAnimMesh.h"
-
-
-
-
+#include "IUIManager.h"
+#include "UIScreenItems.h"
+#include "UIControllers.h"
+#include "bindstrings.h"
 
 
 
@@ -2089,92 +2089,92 @@ TConsoleDebugDisplayUserInterface::TConsoleDebugDisplayUserInterface() // FUNCTI
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplayUserInterface::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x101652a0
+{
+	_UI::IUIManager* pManager = _UI::IUIManager::Instance();
+	TVector2 vOffset(0.0f, 0.0f);
+
+	TString currentScreen("Current Screen: %s", pManager->GetScreenList()->GetCurrentScreen()->GetName().ToCharPtr());
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, currentScreen.GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	if (!pManager->IsManagerEnabled())
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "MANAGER IS DISABLED", vOffset, TColor(255, 255, 0, 0), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "[---Input---]", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	if (_UI::TUIControllerInputListener::IsInputDisabled())
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "INPUT DISABLED", vOffset, TColor(255, 255, 0, 0), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+
+	TString currentInputFocus("Current Focus: %s", pManager->GetScreenList()->GetCurrentScreen()->GetCurrentInputFocus().ToCharPtr());
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, currentInputFocus.GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	TString timeSinceLastScan("Time Since Last Input: %f", _UI::TUIControllerInputListener::GetTimeSinceLastScan());
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, timeSinceLastScan.GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	if (_UI::TUIControllerInputListener::GetLastValidCommand() != 93)
+	{
+		TString lastCommand("Last Command: %s", GetInpuCommandsStringArray()[_UI::TUIControllerInputListener::GetLastValidCommand()]);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, lastCommand.GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+	else
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "Last Command: None", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "[---Watch Screen Item---]", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	if (IStandard->base.pIF->pDynamicParams->debugWatchScreenItem.IsEmpty())
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "No Screen Item Being Watched", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+	else
+	{
+		TString screenItemName = IStandard->base.pIF->pDynamicParams->debugWatchScreenItem;
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, screenItemName.GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		_UI::TUIScreenItem* pScreenItem = pManager->GetScreenList()->GetScreenItem(TIDString(screenItemName));
+		if (!pScreenItem)
+		{
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "NOT FOUND", vOffset, TColor(255, 255, 0, 0), DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+		}
+		else
+		{
+			bool bVisible = pScreenItem->IsVisible();
+			float renderalpha = pScreenItem->GetRenderAlpha();
+			TVector renderPosition;
+			pScreenItem->GetRenderPosition(renderPosition);
+
+			if (bVisible)
+			{
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "Visible: TRUE", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+				vOffset.y += vTextExtent.y;
+			}
+			else
+			{
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "Visible: FALSE", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+				vOffset.y += vTextExtent.y;
+			}
+
+			TString alphaString("Render Alpha: %f", renderalpha);
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, alphaString.GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+
+			TString positionString("Position: X:%f Y:%f", renderPosition.x, renderPosition.y);
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, positionString.GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+		}
+	}
+}
 
 
 
@@ -8901,39 +8901,39 @@ TExampleConsoleDisplay::TExampleConsoleDisplay() // FUNCTION: SHH 0x10184830
 {
 	CreateElements();
 }
+void TExampleConsoleDisplay::CreateElements() // FUNCTION: SHH 0x10184890
+{
+	m_mainGroup.AddElement(new TElementText(TString("Testing text element"), TString("")));
+	m_mainGroup.AddElement(new TElementText(TString("Testing text element line 2"), TString("")));
+	m_mainGroup.AddElement(new TElementText(TString("Testing text element line 3"), TString("")));
+	m_mainGroup.AddElement(new TElementTextEdit(TString("Test edit"), TString("")));
 
+	TArray<TString> list;
+	list.Add("Selection 1");
+	list.Add("Selection 2");
+	list.Add("Selection 3");
+	m_mainGroup.AddElement(new TElementList(TString("List test"), list));
 
+	static int slongy = 45;
+	static float floaty = 0.345f;
+	static TString stringy("Stringy");
 
+	m_mainGroup.AddElement(new TElementVarEdit_Slong(TString("Slong"), slongy));
+	m_mainGroup.AddElement(new TElementVarEdit_Float(TString("Float"), floaty));
+	m_mainGroup.AddElement(new TElementVarEdit_TString(TString("String"), stringy));
 
+	TElementCollapsibleGroup* group = new TElementCollapsibleGroup(TString("Group"));
+	group->AddElement(new TElementTextEdit(TString("Group Edit"), TString("")));
+	group->AddElement(new TElementTextEdit(TString("Group Edit 2"), TString("")));
 
+	TElementCollapsibleGroup* group2 = new TElementCollapsibleGroup(TString("Group 2"));
+	group2->AddElement(new TElementTextEdit(TString("Group Edit"), TString("")));
+	group2->AddElement(new TElementTextEdit(TString("Group Edit2"), TString("")));
 
+	group->AddElement(group2);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_mainGroup.AddElement(group);
+}
 
 
 
@@ -11263,7 +11263,6 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 // STUB: SHH 0x1015c5b0 ?DrawDebugInfo@TConsoleDebugDisplayGOAP@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10163cf0 ?DrawDebugInfo@TConsoleDebugDisplayAIInfo@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x101652a0 ?DrawDebugInfo@TConsoleDebugDisplayUserInterface@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
 
 // STUB: SHH 0x101664e0 ?DrawCharDebug@TConsoleSimpleDebugDisplayDebugInfo@@QAEXAAUTVector2@@PAUICharacter@@_NABU2@@Z // Needs the retail display formatting, renderer calls, or branch structure.
@@ -11380,7 +11379,7 @@ void TInteractiveConsoleDisplay::TElement::TickAndDraw(bool hasFocus) // FUNCTIO
 
 
 
-// STUB: SHH 0x10184890 ?CreateElements@TExampleConsoleDisplay@@QAEXXZ // Needs reconstruction of the retail body and its call sites.
+
 
 
 
