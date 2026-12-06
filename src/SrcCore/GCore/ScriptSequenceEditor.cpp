@@ -201,67 +201,67 @@ TInGameSequenceEditor::~TInGameSequenceEditor() // FUNCTION: SHH 0x10856a10 // V
 	IStandard->base.pIF->lpConsole->RemoveDebugDisplayAndFreeMemoryAndFreeMemory(m_pCreateLoadEventGroup);
 }
 
+bool TInGameSequenceEditor::Init() // FUNCTION: SHH 0x10856d00
+{
+	ASSERT(m_eState == PREINIT_STATE);
+	if (!TInteractiveConsoleDebugDisplay::Init())
+		return false;
 
+	ChangeState(STARTUP_STATE);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_backCommand.SetMasterDisplay(this);
+	m_backCommand.AddCommand(0x2a);
+	m_backCommand.AddCommand(0x07);
+	m_forwardCommand.SetMasterDisplay(this);
+	m_forwardCommand.AddCommand(0x1d);
+	m_forwardCommand.AddCommand(0x18);
+	m_selectEventCommand.SetMasterDisplay(this);
+	m_selectEventCommand.AddCommand(0xd2);
+	m_selectEventCommand.AddCommand(0x09);
+	m_deselectEventCommand.SetMasterDisplay(this);
+	m_deselectEventCommand.AddCommand(0xc7);
+	m_deselectEventCommand.AddCommand(0x04);
+	m_startWindowPositionCommand.SetMasterDisplay(this);
+	m_moveWindowUpCommand.SetMasterDisplay(this);
+	m_moveWindowDownCommand.SetMasterDisplay(this);
+	m_moveEventBackCommand.SetMasterDisplay(this);
+	m_moveEventForwardtCommand.SetMasterDisplay(this);
+	m_moveWindowUpCommand.AddCommand(0xc8);
+	m_moveWindowUpCommand.AddCommand(0x28);
+	m_moveWindowDownCommand.AddCommand(0xd0);
+	m_moveWindowDownCommand.AddCommand(0x29);
+	m_moveEventBackCommand.AddCommand(0x26);
+	m_moveEventBackCommand.AddCommand(0xcb);
+	m_moveEventBackCommand.AddCommand(0x2a);
+	m_moveEventBackCommand.SetHoldThrottle(2);
+	m_moveEventForwardtCommand.AddCommand(0x27);
+	m_moveEventForwardtCommand.AddCommand(0x2b);
+	m_moveEventForwardtCommand.AddCommand(0xcd);
+	m_moveEventForwardtCommand.SetHoldThrottle(2);
+	m_setCameraOffsetCommand.SetMasterDisplay(this);
+	m_reloadSoundListCommand.SetMasterDisplay(this);
+	m_lockCameraCommand.SetMasterDisplay(this);
+	m_lockCameraCommand.AddCommand(0x43);
+	m_lockCameraCommand.AddCommand(0x44);
+	m_lockCameraCommand.SetAndCommands(true);
+	m_lockCameraCommand.SetHoldThrottle(30);
+	m_togglePlay.SetMasterDisplay(this);
+	m_togglePlay.AddCommand(0x06);
+	m_togglePlay.AddCommand(0xcf);
+	m_togglePlayFromCursor.SetMasterDisplay(this);
+	m_togglePlayFromCursor.AddCommand(0x35);
+	m_togglePlayToCursor.SetMasterDisplay(this);
+	m_togglePlayToCursor.AddCommand(0x34);
+	m_toggleCommand.SetMasterDisplay(this);
+	m_toggleCommand.AddCommand(0x05);
+	m_exitCommand.SetMasterDisplay(this);
+	m_exitCommand.AddCommand(0x01);
+	m_deleteEventCommand.SetMasterDisplay(this);
+	m_deleteEventCommand.AddCommand(0xd3);
+	bool bRet = m_pCharacterSelectedGroup->Init() && m_pAllEventsGroup->Init() && m_pSequenceSelectedGroup->Init();
+	ReadInUserOptions(false);
+	return bRet;
+}
 
 
 
@@ -1098,203 +1098,203 @@ void TInGameSequenceEditor::WriteOutUserOptions() // FUNCTION: SHH 0x1085cd80
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInGameSequenceEditor::ChangeState(EInGameSequenceEditorStates eNewState) // FUNCTION: SHH 0x1085d160
+{
+	if ((m_eState != PREINIT_STATE && eNewState == STARTUP_STATE) || eNewState == ERROR_STATE)
+	{
+		m_eState = eNewState;
+		SetVariableStateCharacterSelect();
+		return;
+	}
+
+	if (eNewState == DO_FINAL_OUTPUT)
+	{
+		SetVariableStateFinalOutput();
+		m_eState = eNewState;
+		SetInputHasBeenUsed(true);
+		return;
+	}
+
+
+	switch (m_eState)
+	{
+
+	case PREINIT_STATE:
+		{
+			ASSERT(eNewState == STARTUP_STATE);
+			m_eState = eNewState;
+		}
+		break;
+	case STARTUP_STATE:
+		{
+			ASSERT(eNewState == CHARACTERSELECT_STATE);
+			ASSERT(m_pCharacterSelectedGroup);
+			ASSERT(m_pSequenceSelectedGroup);
+			ASSERT(m_pAllEventsGroup);
+			if (!SetVariableStateCharacterSelect())
+			{
+				CreateError(TString("Cannot set to select character state this should never happen tell Neal"), false);
+				return;
+			}
+			m_eState = eNewState;
+		}
+		break;
+	case CHARACTERSELECT_STATE:
+		{
+			if (eNewState == CHARACTERSELECTED_STATE)
+			{
+				ASSERT(m_pSelectedCharacter);
+				ASSERT(m_pSequenceSelectedGroup->m_sequence == NULL);
+				m_eState = eNewState;
+				ChangeWindowState(false, this, false);
+				ChangeWindowState(false, GetSequenceSelectedGroup(), false);
+				ChangeWindowState(false, GetAllEventsGroup(), false);
+				ChangeWindowState(true, GetCharacterSelectedGroup(), false);
+				if (!SetVariableStateCharacterSelected())
+				{
+					CreateError(TString("Cannot set to selected character state this should never happen tell Neal"), false);
+					return;
+				}
+			}
+			else
+			{
+				ASSERT(FALSE);
+			}
+		}
+		break;
+	case CHARACTERSELECTED_STATE:
+		{
+			if (eNewState == CHARACTERSELECT_STATE)
+			{
+				ChangeWindowState(true, this, false);
+				ChangeWindowState(false, GetCharacterSelectedGroup(), false);
+				if (!SetVariableStateCharacterSelect())
+				{
+					CreateError(TString("Cannot set to selected character state this should never happen tell Neal"), false);
+					return;
+				}
+			}
+			else if (eNewState == SEQUENCESELECTED_STATE)
+			{
+				if (!SetVariableStateSequenceSelected())
+				{
+					CreateError(TString("Cannot set to selected sequence state this should never happen tell Neal"), false);
+					return;
+				}
+				ASSERT(m_pSequenceSelectedGroup->m_sequence);
+				ChangeWindowState(false, GetCharacterSelectedGroup(), false);
+				ChangeWindowState(true, GetSequenceSelectedGroup(), false);
+			}
+			else
+			{
+				ASSERT(FALSE);
+			}
+			m_eState = eNewState;
+		}
+		break;
+	case SEQUENCESELECTED_STATE:
+		{
+			if (eNewState == CHARACTERSELECTED_STATE)
+			{
+				ASSERT(m_pSelectedCharacter);
+				ChangeWindowState(true, GetCharacterSelectedGroup(), false);
+				ChangeWindowState(false, GetSequenceSelectedGroup(), false);
+				SetVariableStateCharacterSelected();
+			}
+			else if (eNewState == EDITSELECTEDSEQUENCES)
+			{
+				ChangeWindowState(false, GetSequenceSelectedGroup(), false);
+
+				GetSelectedEventsGroup()->SetFocus(true);
+			}
+			else if (eNewState == CREATING_TICK_EVENT)
+			{
+				AlterWindowVisibility(true, GetCreateTickEventGroup());
+				ChangeWindowState(false, GetSequenceSelectedGroup(), false);
+				m_bTicking = false;
+			}
+			else if (eNewState == CREATING_LOAD_EVENT)
+			{
+				AlterWindowVisibility(true, GetCreateLoadEventGroup());
+				ChangeWindowState(false, GetSequenceSelectedGroup(), false);
+				m_bTicking = false;
+			}
+			else
+			{
+				ASSERT(FALSE);
+			}
+			m_eState = eNewState;
+		}
+		break;
+	case EDITALLSEUQENCESSTATE:
+		{
+			if (eNewState == EDITSELECTEDSEQUENCES)
+			{
+
+				GetSelectedEventsGroup()->SetFocus(true);
+				ChangeWindowState(false, GetAllEventsGroup(), false);
+			}
+			else
+			{
+				ASSERT(FALSE);
+			}
+			m_eState = eNewState;
+		}
+		break;
+	case EDITSELECTEDSEQUENCES:
+		{
+			if (eNewState == SEQUENCESELECTED_STATE)
+			{
+				ASSERT(m_pSelectedCharacter);
+				ASSERT(m_pSequenceSelectedGroup->m_sequence);
+				ChangeWindowState(true, GetSequenceSelectedGroup(), false);
+				GetSelectedEventsGroup()->SetFocus(false);
+			}
+			else if (eNewState == EDITALLSEUQENCESSTATE)
+			{
+				ASSERT(m_pSelectedCharacter);
+				ASSERT(m_pSequenceSelectedGroup->m_sequence);
+
+				GetSelectedEventsGroup()->SetFocus(false);
+				ChangeWindowState(true, GetAllEventsGroup(), false);
+			}
+			else
+			{
+				ASSERT(FALSE);
+			}
+			m_eState = eNewState;
+		}
+		break;
+	case ERROR_STATE:
+		{
+			ASSERT(eNewState == CHARACTERSELECT_STATE);
+			m_eState = eNewState;
+		}
+		break;
+	case CREATING_TICK_EVENT:
+		{
+			ASSERT(eNewState == SEQUENCESELECTED_STATE);
+			ChangeWindowState(true, GetSequenceSelectedGroup(), false);
+			AlterWindowVisibility(false, GetCreateTickEventGroup());
+			SetVariableStateSequenceSelected();
+			m_eState = eNewState;
+		}
+		break;
+	case CREATING_LOAD_EVENT:
+		{
+			ASSERT(eNewState == SEQUENCESELECTED_STATE);
+			ChangeWindowState(true, GetSequenceSelectedGroup(), false);
+			AlterWindowVisibility(false, GetCreateLoadEventGroup());
+			SetVariableStateSequenceSelected();
+			m_eState = eNewState;
+		}
+		break;
+
+	default:
+		ASSERT(FALSE);
+		break;
+	}
+}
 void TInGameSequenceEditor::ChangeWindowState(bool bAvtive, TInteractiveConsoleDebugDisplay* pDisplay, bool bForWindowPositioning) // FUNCTION: SHH 0x1085e160
 {
 	pDisplay->SetFocus(bAvtive);
