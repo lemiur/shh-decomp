@@ -4723,21 +4723,21 @@ IInteractiveMesh::~IInteractiveMesh() // FUNCTION: SHH 0x1039cd30
 {
 }
 
-void IInteractiveMesh::InitBounds() // STUB: SHH 0x1039d0c0 // The rigid-body reference lands one slot above retail.
+void IInteractiveMesh::InitBounds() // FUNCTION: SHH 0x1039d0c0
 {
 	IMesh::InitBounds();
 
 	if (m_physicsRep)
 	{
-		const TArray<physics::TRigidBody*>& dBodies = m_physicsRep->GetRigidBodies();
-		int nBodies = dBodies.Length();
-		for (int i = 0; i < nBodies; ++i)
+		const TArray<physics::TRigidBody*>& rigidBodies = m_physicsRep->GetRigidBodies();
+		int numRigidBodies = rigidBodies.Length();
+		for (int i = 0; i < numRigidBodies; ++i)
 		{
-			physics::TRigidBody* const& pBody = dBodies[i];
-			pBody->SetMotionType(physics::TRigidBodyProps::Keyframed);
+			rigidBodies[i]->SetMotionType(physics::TRigidBodyProps::Keyframed);
 		}
 	}
 }
+
 
 
 
@@ -10841,13 +10841,13 @@ void IInteractiveMesh::CheckAttachmentModifyMesh(float BeginingFrame, float Endf
 
 
 
-void IInteractiveMesh::Interruption(float elapsed) // STUB: SHH 0x103be9b0
+void IInteractiveMesh::Interruption(float elapsed) // FUNCTION: SHH 0x103be9b0
 {
 	bool bDone = true;
 	if (m_bHasAnim)
 	{
-		float animTime = m_objectAnimTime;
-		float startFrame = m_objectAnimTime * (float)TTickTime::m_tps;
+		float lastTime = m_objectAnimTime;
+		float lastFrame = m_objectAnimTime * (float)TTickTime::m_tps;
 		switch (m_interruptionMode)
 		{
 		case 0:
@@ -10887,34 +10887,34 @@ void IInteractiveMesh::Interruption(float elapsed) // STUB: SHH 0x103be9b0
 			}
 			break;
 		}
-		float endFrame = m_objectAnimTime * (float)TTickTime::m_tps;
+		float thisFrame = m_objectAnimTime * (float)TTickTime::m_tps;
 		if (m_bPlayBackward)
 		{
-			float totalFrames = m_objectAnimLength * (float)TTickTime::m_tps;
-			float prevFrame = totalFrames - startFrame;
-			float nextFrame = totalFrames - endFrame;
+			float totalframes = m_objectAnimLength * (float)TTickTime::m_tps;
+			float start = totalframes - lastFrame;
+			float end = totalframes - thisFrame;
 			if (m_dAttachmentSoundState.Length())
-				CheckAttachmentSounds(prevFrame, nextFrame);
+				CheckAttachmentSounds(start, end);
 			if (m_dAttachmentFXState.Length())
-				CheckAttachmentFX(prevFrame, nextFrame);
+				CheckAttachmentFX(start, end);
 			if (m_dAttachmentChunkState.Length())
-				CheckAttachmentChunks(prevFrame, nextFrame);
-			CheckAttachmentModifyMesh(prevFrame, nextFrame);
+				CheckAttachmentChunks(start, end);
+			CheckAttachmentModifyMesh(start, end);
 		}
 		else
 		{
 			if (m_dAttachmentSoundState.Length())
-				CheckAttachmentSounds(startFrame, endFrame);
+				CheckAttachmentSounds(lastFrame, thisFrame);
 			if (m_dAttachmentFXState.Length())
-				CheckAttachmentFX(startFrame, endFrame);
+				CheckAttachmentFX(lastFrame, thisFrame);
 			if (m_dAttachmentChunkState.Length())
-				CheckAttachmentChunks(startFrame, endFrame);
-			CheckAttachmentModifyMesh(startFrame, endFrame);
+				CheckAttachmentChunks(lastFrame, thisFrame);
+			CheckAttachmentModifyMesh(lastFrame, thisFrame);
 		}
-		if (animTime != m_objectAnimTime || m_animationTween != 0.0f)
+		if (lastTime != m_objectAnimTime || m_animationTween != 0.0f)
 		{
-			float clampedTime = MClamp(m_objectAnimTime, 0.0001f, m_objectAnimLength - 0.0001f);
-			UpdateObjectAnimation(this, clampedTime, m_animationTween, m_tweenTicks, elapsed);
+			float animTime = MClamp(m_objectAnimTime, 0.0001f, m_objectAnimLength - 0.0001f);
+			UpdateObjectAnimation(this, animTime, m_animationTween, m_tweenTicks, elapsed);
 		}
 		if (m_dLinkedMeshMap.Length() && m_dInternalLinkedMesh.Length())
 			SyncLinkedMeshes(elapsed);
@@ -10938,16 +10938,16 @@ void IInteractiveMesh::Interruption(float elapsed) // STUB: SHH 0x103be9b0
 
 
 
-void IInteractiveMesh::FinishSuccess() // STUB: SHH 0x103beee0
+void IInteractiveMesh::FinishSuccess() // FUNCTION: SHH 0x103beee0
 {
-	ICharacter* curChar = (ICharacter*)TGO::GetObject(m_characterID, false);
-	if (curChar == TGO::GetPlayer())
+	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
+	if (pCharacter == TGO::GetPlayer())
 	{
-		TInteractiveMeshManager* pMgr = TInteractiveMeshManager::GetSingleton();
+		TInteractiveMeshManager* pMeshMan = TInteractiveMeshManager::GetSingleton();
 		if (!m_pInteractiveMeshBound->m_dOnSuccessText.IsEmpty())
 		{
 			m_pInteractiveMeshBound->m_indexOnSuccessText = TGO::RandInt(m_pInteractiveMeshBound->m_dOnSuccessText.Length());
-			pMgr->TriggerText(m_pInteractiveMeshBound->m_dOnSuccessText[m_pInteractiveMeshBound->m_indexOnSuccessText], &m_pInteractiveMeshBound->m_indexOnSuccessText, 0.0f, m_pInteractiveMeshBound->m_onSuccessTextTime);
+			pMeshMan->TriggerText(m_pInteractiveMeshBound->m_dOnSuccessText[m_pInteractiveMeshBound->m_indexOnSuccessText], &m_pInteractiveMeshBound->m_indexOnSuccessText, 0.0f, m_pInteractiveMeshBound->m_onSuccessTextTime);
 		}
 	}
 	m_bTriggerMeshOnly = false;
@@ -10989,12 +10989,12 @@ void IInteractiveMesh::FinishSuccess() // STUB: SHH 0x103beee0
 	}
 	if (m_dLinkedMeshMap.Length())
 		SnapLinkedMeshes(false);
-	if (curChar)
+	if (pCharacter)
 	{
-		curChar->SetRigidBodiesKeyframed(false);
-		curChar->EnableAllIK(true);
-		if (!curChar->PlayingCinematic())
-			curChar->EnableFootIK(true);
+		pCharacter->SetRigidBodiesKeyframed(false);
+		pCharacter->EnableAllIK(true);
+		if (!pCharacter->PlayingCinematic())
+			pCharacter->EnableFootIK(true);
 	}
 	if (m_pScriptOverride)
 	{
@@ -11009,19 +11009,19 @@ void IInteractiveMesh::FinishSuccess() // STUB: SHH 0x103beee0
 		m_imsState = IMS_STATE_AUTOMATIC_START;
 		m_automaticStartAttachment = m_pInteractiveAttachment->m_automaticStartAttachment;
 	}
-	float curFrame = m_objectAnimLength * (float)TTickTime::m_tps;
-	float finalFrame = 9999999.0f;
+	float start = m_objectAnimLength * (float)TTickTime::m_tps;
+	float end = 9999999.0f;
 	if (m_dAttachmentSoundState.Length())
-		CheckAttachmentSounds(curFrame, finalFrame);
+		CheckAttachmentSounds(start, end);
 	if (m_dAttachmentFXState.Length())
-		CheckAttachmentFX(curFrame, finalFrame);
+		CheckAttachmentFX(start, end);
 	if (m_dAttachmentChunkState.Length())
-		CheckAttachmentChunks(curFrame, finalFrame);
-	CheckAttachmentModifyMesh(curFrame, finalFrame);
+		CheckAttachmentChunks(start, end);
+	CheckAttachmentModifyMesh(start, end);
 	TickState(0.0f);
 	if (m_pNextIMS)
 	{
-		m_pNextIMS->m_pChar = curChar;
+		m_pNextIMS->m_pChar = pCharacter;
 		if (!m_bSuspendAllTriggers)
 			SendTrigger(m_pNextIMS, false);
 	}
