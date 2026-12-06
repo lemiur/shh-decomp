@@ -2958,77 +2958,78 @@ TInGameSequenceEditorEventEditElement::TInGameSequenceEditorEventEditElement(TIn
 	AddStartCommand(DIK_4);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TI_C_D_D_Creator::CreateTI_C_D_D_Elements(TInGameSequenceEditorEventElement* pParentGroup, TCharEventNode* pEventNode) // FUNCTION: SHH 0x10865820
+{
+	TCharEvent_TickEvent* pTickEvent = rtti_cast<TCharEvent_TickEvent>(pEventNode);
+	if (pTickEvent)
+	{
+		TInGameSequenceEditorEventEditElement* pEditElement = new TInGameSequenceEditorEventEditElement(pParentGroup->GetMasterDisplay());
+		TI_C_D_D_ElementEdit::SetStandard(pEditElement, true);
+		TI_C_D_D_FieldUshort* pFrame = new TI_C_D_D_FieldUshort(pParentGroup->GetMasterDisplay(), TString("Frame"), pTickEvent->m_tick, 1);
+		pEditElement->AddField(pFrame);
+		pParentGroup->AddElement(pEditElement);
+		pEditElement->DrawTitle(false);
+
+		TI_C_D_D_ElementToggleFlagsByte* pEventFlags = new TI_C_D_D_ElementToggleFlagsByte(pParentGroup->GetMasterDisplay(), TString("Event Flags"), pTickEvent->m_flags);
+		TI_C_D_D_ElementToggleFlagsByte::SetStandard(pEventFlags, true);
+		pEventFlags->AddFlag("Enter");
+		pEventFlags->AddFlag("Exit");
+		pEventFlags->AddFlag("Always");
+		pParentGroup->AddElement(pEventFlags);
+
+		TCharEvent_PlaySound* pSound = rtti_cast<TCharEvent_PlaySound>(pEventNode);
+		if (pSound)
+		{
+			TInGameSequenceEditorSoundNameField* pEventCue = NULL;
+			pEventCue = new TInGameSequenceEditorSoundNameField(pParentGroup->GetMasterDisplay(), TString("CueName"), pSound->m_cueName);
+			pEventCue->SetRefID(true);
+			pEditElement->AddField(pEventCue);
+			TI_C_D_D_FieldSlong* pLoopCount = new TI_C_D_D_FieldSlong(pParentGroup->GetMasterDisplay(), TString("LoopCount"), pSound->m_loopCount, 1);
+			pEditElement->AddField(pLoopCount);
+			TI_C_D_D_FieldFloat* pFloatField = new TI_C_D_D_FieldFloat(pParentGroup->GetMasterDisplay(), TString("PitchVariation"), pSound->m_pitchVariation, 0.1f);
+			pEditElement->AddField(pFloatField);
+			pFloatField = new TI_C_D_D_FieldFloat(pParentGroup->GetMasterDisplay(), TString("Volume"), pSound->m_volume, 0.1f);
+			pEditElement->AddField(pFloatField);
+			pFloatField = new TI_C_D_D_FieldFloat(pParentGroup->GetMasterDisplay(), TString("Range"), pSound->m_range, 0.1f);
+			pEditElement->AddField(pFloatField);
+			return true;
+		}
+		TCharEvent_Footstep* pFootstep = rtti_cast<TCharEvent_Footstep>(pEventNode);
+		if (pFootstep)
+		{
+			TI_C_D_D_FieldFloat* pFloatField = new TI_C_D_D_FieldFloat(pParentGroup->GetMasterDisplay(), TString("Volume"), pFootstep->m_volume, 0.1f);
+			pEditElement->AddField(pFloatField);
+			pFloatField = new TI_C_D_D_FieldFloat(pParentGroup->GetMasterDisplay(), TString("Pitch Variation"), pFootstep->m_pitchVariation, 0.1f);
+			pEditElement->AddField(pFloatField);
+			pFloatField = new TI_C_D_D_FieldFloat(pParentGroup->GetMasterDisplay(), TString("Range"), pFootstep->m_range, 0.1f);
+			pEditElement->AddField(pFloatField);
+			TInGameSequenceEditorSoundNameField* pEventField = new TInGameSequenceEditorSoundNameField(pParentGroup->GetMasterDisplay(), TString("Type"), pFootstep->m_type);
+			pEditElement->AddField(pEventField);
+			pEventField = new TInGameSequenceEditorSoundNameField(pParentGroup->GetMasterDisplay(), TString("Option"), pFootstep->m_option);
+			pEditElement->AddField(pEventField);
+			pEventField = new TInGameSequenceEditorSoundNameField(pParentGroup->GetMasterDisplay(), TString("Loop ID"), pFootstep->m_loopID);
+			pEditElement->AddField(pEventField);
+			TI_C_D_D_FieldTIDString* pBoneName = new TI_C_D_D_FieldTIDString(pParentGroup->GetMasterDisplay(), TString("Bone Name"), pFootstep->m_boneName);
+			pEditElement->AddField(pBoneName);
+			return true;
+		}
+	}
+	TCharEvent_LoadSound* pLoadSound = rtti_cast<TCharEvent_LoadSound>(pEventNode);
+	if (pLoadSound)
+	{
+		TInGameSequenceEditorEventEditElement* pEditElement = new TInGameSequenceEditorEventEditElement(pParentGroup->GetMasterDisplay());
+		TI_C_D_D_ElementEdit::SetStandard(pEditElement, true);
+
+		TInGameSequenceEditorSoundNameField* pSoundName = NULL;
+		pSoundName = new TInGameSequenceEditorSoundNameField(pParentGroup->GetMasterDisplay(), TString("Sound Cue Name"), pLoadSound->m_soundCueName);
+		pSoundName->SetSoundName(true);
+		pEditElement->AddField(pSoundName);
+		pParentGroup->AddElement(pEditElement);
+		return true;
+	}
+
+	return false;
+}
 
 bool TInGameSequenceEditorBaseGroup::Toggled() // FUNCTION: SHH 0x108668a0 // Verify the command and console gates.
 {
