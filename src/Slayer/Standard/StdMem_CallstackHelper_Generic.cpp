@@ -1,11 +1,10 @@
 #include "StdMem_CallstackHelper.h"
 #include "StdMem_Helper.h"
+#include "StdString.h"
+#include <windows.h>
+#include <stdlib.h>
 
-
-
-
-
-
+static char s_szSymbolPath[2048];
 
 
 
@@ -299,7 +298,47 @@ TStdMem_CallstackHelper::~TStdMem_CallstackHelper() // FUNCTION: SHH 0x10cb49a0
 {
 }
 
-// STUB: SHH 0x10cb3d80 (no PDB evidence: ?BuildSymbolPath@@YAPADXZ) // Needs the PC symbol path, stack walker, or map-file formatting.
+char* BuildSymbolPath() // FUNCTION: SHH 0x10cb3d80
+{
+	unsigned int pos = 0;
+	HMODULE hModule = GetModuleHandleA(0);
+	unsigned int k;
+	GetModuleFileNameA(hModule, s_szSymbolPath, 260);
+	StrCat(s_szSymbolPath, ";.\\");
+	char* szEnv = getenv("SYSTEMROOT");
+	if (szEnv)
+	{
+		StrCat(s_szSymbolPath, ";");
+		StrCat(s_szSymbolPath, szEnv);
+		StrCat(s_szSymbolPath, ";");
+		StrCat(s_szSymbolPath, szEnv);
+		StrCat(s_szSymbolPath, "\\system32");
+	}
+	szEnv = getenv("_NT_SYMBOL_PATH");
+	if (szEnv)
+	{
+		StrCat(s_szSymbolPath, ";");
+		StrCat(s_szSymbolPath, szEnv);
+	}
+	szEnv = getenv("_NT_ALT_SYMBOL_PATH");
+	if (szEnv)
+	{
+		StrCat(s_szSymbolPath, ";");
+		StrCat(s_szSymbolPath, szEnv);
+	}
+	pos = 0;
+	unsigned int length = StrLen(s_szSymbolPath);
+	while (pos < length)
+	{
+		if (s_szSymbolPath[pos] == '"')
+		{
+			for (k = pos; k < length; ++k)
+				s_szSymbolPath[k] = s_szSymbolPath[k + 1];
+		}
+		++pos;
+	}
+	return s_szSymbolPath;
+}
 
 
 void WriteAddressData(void*, int, int, int, void**) // FUNCTION: SHH 0x10cb41f0

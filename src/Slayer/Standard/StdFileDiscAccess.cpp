@@ -843,7 +843,7 @@ void TFileDiscAccess::RewindBlocks(TFileState& fileState) // FUNCTION: SHH 0x100
 
 
 
-int TFileDiscAccess::LoadBlock() // STUB: SHH 0x100ae4a0 // The async read path still places buffer and result locals in different stack slots.
+int TFileDiscAccess::LoadBlock() // FUNCTION: SHH 0x100ae4a0
 {
 	TFileState& currState = GetCurrentRequestFileState();
 	if (currState.VirtualOffset() == currState.m_fileSize)
@@ -888,37 +888,37 @@ int TFileDiscAccess::LoadBlock() // STUB: SHH 0x100ae4a0 // The async read path 
 		currState.m_currBlockStart += currState.m_blockSize;
 	}
 
-	unsigned int amount = currState.m_blockSize;
-	if (currState.m_currBlockStart + amount > currState.m_fileSize)
-		amount = currState.m_fileSize - currState.m_currBlockStart;
+	unsigned int readBytes = currState.m_blockSize;
+	if (currState.m_currBlockStart + readBytes > currState.m_fileSize)
+		readBytes = currState.m_fileSize - currState.m_currBlockStart;
 
-	bool readRequired = true;
+	bool needSyncRead = true;
 	if (currState.m_bPreloadStarted)
 	{
 		while (currState.m_pAsyncFileData->m_isBusy)
 			Threading_Sleep(0.03f, true);
 		currState.m_bPreloadStarted = false;
-		if (currState.m_fileOffset == currState.m_nextBlockFileOffset && currState.m_availableNext >= amount)
+		if (currState.m_fileOffset == currState.m_nextBlockFileOffset && currState.m_availableNext >= readBytes)
 		{
 			currState.SwapBuffers();
 			currState.m_fileOffset += currState.m_availableNext;
-			readRequired = false;
+			needSyncRead = false;
 		}
 	}
 
-	int readError;
-	if (readRequired)
+	int error;
+	if (needSyncRead)
 	{
-		unsigned int alignedAmount = amount + DISC_SECTOR_SIZE - 1;
-		alignedAmount &= ~(DISC_SECTOR_SIZE - 1);
-		readError = ReadAsync(currState.m_pAsyncFileData, currState.m_fileOffset, alignedAmount, currState.FrontSerializeBuffer());
-		if (readError)
-			return readError;
+		int numBytesToReadAsync = readBytes + DISC_SECTOR_SIZE - 1;
+		numBytesToReadAsync &= ~(DISC_SECTOR_SIZE - 1);
+		error = ReadAsync(currState.m_pAsyncFileData, currState.m_fileOffset, numBytesToReadAsync, currState.FrontSerializeBuffer());
+		if (error)
+			return error;
 
 		TAsyncFileData* pFileData = currState.m_pAsyncFileData;
 		while (pFileData->m_pBuffer)
 			Threading_Sleep(0.03f, true);
-		currState.m_fileOffset += amount;
+		currState.m_fileOffset += readBytes;
 	}
 
 	currState.m_bPreloadStarted = false;
@@ -927,19 +927,19 @@ int TFileDiscAccess::LoadBlock() // STUB: SHH 0x100ae4a0 // The async read path 
 		currState.m_availableNext = currState.m_blockSize;
 		if (currState.m_fileOffset + currState.m_availableNext > currState.m_fileSize)
 			currState.m_availableNext = currState.m_fileSize - currState.m_fileOffset;
-		if (currState.m_availableNext)
+		if (currState.m_availableNext > 0)
 		{
-			unsigned int alignedAmount = currState.m_availableNext + DISC_SECTOR_SIZE - 1;
-			alignedAmount &= ~(DISC_SECTOR_SIZE - 1);
-			readError = ReadAsync(currState.m_pAsyncFileData, currState.m_fileOffset, alignedAmount, currState.BackSerializeBuffer());
-			if (readError)
-				return readError;
+			int BytesToReadAsync = currState.m_availableNext + DISC_SECTOR_SIZE - 1;
+			BytesToReadAsync &= ~(DISC_SECTOR_SIZE - 1);
+			error = ReadAsync(currState.m_pAsyncFileData, currState.m_fileOffset, BytesToReadAsync, currState.BackSerializeBuffer());
+			if (error)
+				return error;
 			currState.m_nextBlockFileOffset = currState.m_fileOffset;
 			currState.m_bPreloadStarted = true;
 		}
 	}
 
-	currState.m_currBlockAvailBytes = amount - currState.m_currBlockOffset;
+	currState.m_currBlockAvailBytes = readBytes - currState.m_currBlockOffset;
 	currState.m_dataPreloaded = true;
 	return 0;
 
@@ -1032,7 +1032,7 @@ int TFileDiscAccess::Serialize(unsigned int numBytes, unsigned char* pBuffer) //
 
 
 
-int TFileDiscAccess::SerializeRead(TFileState& fileState, unsigned int bytesToRead, unsigned char* pBuffer) // STUB: SHH 0x100aea20 // The read loop still places its destination, result, and remaining-byte locals in different stack slots.
+int TFileDiscAccess::SerializeRead(TFileState& fileState, unsigned int bytesToRead, unsigned char* pBuffer) // FUNCTION: SHH 0x100aea20
 {
 	if (bytesToRead <= fileState.m_currBlockAvailBytes)
 	{
@@ -1056,27 +1056,27 @@ int TFileDiscAccess::SerializeRead(TFileState& fileState, unsigned int bytesToRe
 			return error;
 	}
 
-	unsigned char* pDest = pBuffer;
-	unsigned int remaining = bytesToRead;
-	if (remaining > fileState.m_fileSize)
-		remaining = fileState.m_fileSize;
+	unsigned char* pWrite = pBuffer;
+	unsigned int bytes = bytesToRead;
+	if (bytes > fileState.m_fileSize)
+		bytes = fileState.m_fileSize;
 
-	int totalBlocksRead = 0; // The original tracks the number of copied blocks.
-	while (remaining)
+	unsigned int nWrites = 0; // The original tracks the number of copied blocks.
+	while (bytes)
 	{
 		if (fileState.VirtualOffset() == fileState.m_fileSize)
 			return FILE_END_OF_DATA;
 
-		unsigned int toRead = remaining;
-		if (fileState.m_currBlockOffset + remaining > fileState.m_blockSize)
-			toRead = fileState.m_blockSize - fileState.m_currBlockOffset;
+		unsigned int readBytes = bytes;
+		if (fileState.m_currBlockOffset + bytes > fileState.m_blockSize)
+			readBytes = fileState.m_blockSize - fileState.m_currBlockOffset;
 
-		memcpy(pDest, fileState.FrontSerializeBuffer() + fileState.m_currBlockOffset, toRead);
-		fileState.m_currBlockAvailBytes -= toRead;
-		remaining -= toRead;
-		pDest += toRead;
-		fileState.m_currBlockOffset += toRead;
-		++totalBlocksRead;
+		memcpy(pWrite, fileState.FrontSerializeBuffer() + fileState.m_currBlockOffset, readBytes);
+		fileState.m_currBlockAvailBytes -= readBytes;
+		bytes -= readBytes;
+		pWrite += readBytes;
+		fileState.m_currBlockOffset += readBytes;
+		++nWrites;
 
 		if (fileState.m_currBlockOffset == fileState.m_blockSize)
 		{
