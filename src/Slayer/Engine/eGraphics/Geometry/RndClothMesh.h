@@ -153,7 +153,7 @@ struct TRndClothMesh : public TRndClothMeshInterface
 	TRndClothMeshVector m_vMaxPosition;
 	unsigned int m_numOfCollisionTriangles;
 	TRndClothMeshCollisionTriangle* m_pCollisionTriangles;
-	static void* operator new(unsigned int s, void* addr);
+	static void* operator new(unsigned int s, void* addr) { return addr; }
 	static void* operator new(unsigned int s);
 	static void* operator new(unsigned int, const char*, int);
 };
