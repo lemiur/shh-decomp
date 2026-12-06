@@ -17,6 +17,8 @@ struct _D3DVIEWPORT9;
 struct tagRECT;
 
 // Static shader interface used by materials.
+struct TRndIndexBufferResource;
+struct IDirect3DVertexDeclaration9;
 struct TRndDriver
 {
 private:
@@ -76,6 +78,11 @@ public:
 	static void SetVertexShader(TRndVShader* pShader);
 	static void SetPixelShader(TRndPShader* pShader);
 	static void SetStreamSource(const unsigned char streamNum, TRndVertexBufferResource* pVB, unsigned int offset, unsigned short stride);
+	static void SetStreamSourceFreq(const unsigned char streamNum, unsigned int freq);
+	static void SetIndices(TRndIndexBufferResource* pIB);
+	static void SetVertexDeclaration(IDirect3DVertexDeclaration9* pVtxDecl);
+	static void DrawPrimitive(unsigned int primType, unsigned int startVertex, unsigned int primCount);
+	static void DrawIndexedPrimitive(unsigned int primType, int baseVertexIndex, unsigned int minVertexIndex, unsigned int numVertices, unsigned int startIndex, unsigned int primCount);
 	static void DisableTexture(unsigned int stage);
 	static void SetTexture(unsigned int stage, TRndTexture* pTexture); static void SetVertexTexture(unsigned int stage, TRndTexture* pTexture); static void SetDepthTexture(unsigned int samplerStage, TRndTexture* pTexture, bool bPS3UseRawTexture);
 	static void SetSamplerState(unsigned int stage, TRndSamplerState state, int value);
