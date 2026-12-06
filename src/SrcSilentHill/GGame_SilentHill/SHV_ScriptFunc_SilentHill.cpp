@@ -1012,7 +1012,7 @@ void char_script_BaseCharacter::Target_StalkState_FindProspects() // FUNCTION: S
 
 
 
-// STUB: SHH 0x10ddc9f0 ?Target_StalkState_FindCharacterProspects@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x10ddc9f0 ?Target_StalkState_FindCharacterProspects@char_script_BaseCharacter@@QAEXXZ // Needs TTargetFinder::SortCharacters in TargetFinder.h
 
 
 
@@ -2184,24 +2184,24 @@ void char_script_BaseCharacter::Swarm_SetFacingBlendTarget(float blend0to1) // F
 	pCharacter->GetSwarmAttachmentManager()->SetBlendAmount(blend0to1);
 }
 
-// STUB: SHH 0x10de0660 ?Swarm_AttachToAttachmentPoint@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool char_script_BaseCharacter::Swarm_AttachToAttachmentPoint() // FUNCTION: SHH 0x10de0660
+{
+	ICharacterSilentHill* pSHVChar = static_cast<ICharacterSilentHill*>(m_owner);
+	if (pSHVChar->GetSwarmAttachmentManager()->Attach())
+	{
+		TCommit_FlyToTarget* pPhys = rtti_cast<TCommit_FlyToTarget>(m_owner->m_pPhysicsControl);
+		if (pPhys)
+		{
+			if (TGO::GetObject(pPhys->GetTargetObjId(), false) == TGO::GetPlayer())
+			{
+				IAlex* Alex = rtti_cast<IAlex>(TGO::GetPlayer());
+				Alex->m_LightFlashlight.ExcludeLightsFromCharacter(pSHVChar);
+			}
+			return true;
+		}
+	}
+	return false;
+}
 
 
 

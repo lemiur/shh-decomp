@@ -25,8 +25,8 @@
 #include "../../SrcCore/GCore/GObjects/CommandManager.h"
 #include "../../SrcCore/GCore/GObjects/ICameraControl.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
-
-
+#include "SHV_Main.h"
+#include "../../Slayer/Engine/eGraphics/MoviePlayer/RndPlaybackInterface.h"
 
 
 
@@ -313,47 +313,46 @@ bool _UI::TUISilentHillScriptInterface::IsControllerInserted(int inputStream) //
 	}
 	return false;
 }
-// STUB: SHH 0x10dd1020 void _UI::TUISilentHillScriptInterface::PollForController() // Retail calls and control flow still to recover.
+void _UI::TUISilentHillScriptInterface::PollForController() // FUNCTION: SHH 0x10dd1020
+{
+	if (TGO::GetTotalElapsedGameTimeWithPause() < 1.0f)
+		return;
 
+	if (TManager_SilentHill::GameMode() == 0)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned char inputStream = static_cast<unsigned char>(GetPlayerInputStream());
+	if (IsControllerInserted(inputStream))
+	{
+		if (IsControllerRemovedPopupActive())
+		{
+			PopupMessage_Remove(TIDStringLiteral("IDS_SHELL_CONTROLLER_REMOVED"));
+			TRndPlaybackInterface::SetEnabledPlaybackForAllMovies(true);
+		}
+		if (m_bControllerRemovalFrozeGame)
+		{
+			TGO::ResumeFreezeState();
+			m_bControllerRemovalFrozeGame = false;
+		}
+	}
+	else if (!IsControllerInserted(inputStream) && !TGO::Cine_IsCutsceneRunning())
+	{
+		if (!IsControllerRemovedPopupActive())
+		{
+			TPopupMessageData messageData;
+			messageData.activeTime = -1.0f;
+			messageData.textTag = TIDStringLiteral("IDS_SHELL_CONTROLLER_REMOVED");
+			messageData.eType = (EPopupType)0;
+			PopupMessage_Queue(messageData, true);
+			TRndPlaybackInterface::SetEnabledPlaybackForAllMovies(false);
+		}
+		if (!TGO::IsGameFrozen())
+		{
+			TGO::OverrideFreezeState(true, true, true, false);
+			m_bControllerRemovalFrozeGame = true;
+		}
+	}
+}
 
 
 
@@ -910,36 +909,35 @@ void _UI::TUISilentHillScriptInterface::PauseIndicator_Disable() // FUNCTION: SH
 
 
 
-// STUB: SHH 0x10dd40d0 void _UI::TUISilentHillScriptInterface::UpdateFocusAnimationTarget(TIDString) // Retail calls and control flow still to recover.
+void _UI::TUISilentHillScriptInterface::UpdateFocusAnimationTarget(TIDString newTarget) // FUNCTION: SHH 0x10dd40d0
+{
+	TUIController* pBlurList = GetManager()->GetScreenList()->GetCurrentScreen()->GetController("RandomBlurList");
+	TUIController* pFlickerList = GetManager()->GetScreenList()->GetCurrentScreen()->GetController("RandomFlickerList");
 
+	if (pBlurList)
+	{
+		TArray<TUIController*> dChildren;
+		pBlurList->GetChildren(dChildren, false);
+		for (int i = 0; i < dChildren.Length(); ++i)
+		{
+			TUIControllerScreenItemModifier* pModifier = rtti_cast<TUIControllerScreenItemModifier>(dChildren[i]);
+			if (pModifier)
+				pModifier->SetTargetScreenItemName(newTarget);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pFlickerList)
+	{
+		TArray<TUIController*> dChildren;
+		pFlickerList->GetChildren(dChildren, false);
+		for (int i = 0; i < dChildren.Length(); ++i)
+		{
+			TUIControllerScreenItemModifier* pModifier = rtti_cast<TUIControllerScreenItemModifier>(dChildren[i]);
+			if (pModifier)
+				pModifier->SetTargetScreenItemName(newTarget);
+		}
+	}
+}
 
 
 
