@@ -7,11 +7,11 @@
 #include "AIHintDefines.h"
 #include "AIBrain.h"
 #include "GObjects/TInstRenderData.h"
+#include "GObjects/GO.h"
+#include "GObjects/ICharacter.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include <float.h>
-
-
-
-
+#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -634,6 +634,43 @@ bool ICoverHint::GetUsageParams(TAI* pAI, const THintUsageRequest& request, THin
 	return true;
 }
 
+void ICoverHint::CalculateCoverFlags() // FUNCTION: SHH 0x106c2820
+{
+	m_coverFlags = COVERFLAG_INVALID;
+	TCollision col;
+	IObject* pHit = 0;
+	const TVector& basePos = Mtx_GetPosition() + TVector(0.0f, 12.0f, 0.0f);
+	TVector right = Mtx_GetWorld().rx;
+	TVector forward = Mtx_GetWorld().rz * 80.0f;
+	ICharacter* pPlayer = static_cast<ICharacter*>(TGO::GetPlayer());
+	float radius = 30.0f;
+	if (pPlayer)
+		radius = pPlayer->GetPrimaryBoundRadius();
+	float sideOffset = static_cast<float>(radius * 2.5);
+	TVector leftPos = basePos + right * -sideOffset;
+	TVector rightPos = basePos + right * sideOffset;
+	TVector overPos = basePos;
+	overPos.y += 40.0f;
+
+	if (!TGO::TestCollision_LineTrace(col, basePos, basePos + forward, 2.0f, 0xc, &pHit, 0))
+	{
+		m_coverFlags = COVERFLAG_NoWallhug | COVERFLAG_Over;
+		return;
+	}
+
+	if (!TGO::TestCollision_LineTrace(col, leftPos, leftPos + forward, 2.0f, 0xc, &pHit, 0))
+		m_coverFlags |= COVERFLAG_Left;
+
+	if (!TGO::TestCollision_LineTrace(col, rightPos, rightPos + forward, 2.0f, 0xc, &pHit, 0))
+		m_coverFlags |= COVERFLAG_Right;
+
+	if (!TGO::TestCollision_LineTrace(col, overPos, overPos + forward, 2.0f, 0xc, &pHit, 0))
+		m_coverFlags |= COVERFLAG_Over;
+
+	if ((m_coverFlags & (COVERFLAG_Left | COVERFLAG_Right)) && !(m_coverFlags & COVERFLAG_Over))
+		m_coverFlags |= COVERFLAG_Standing;
+}
+
 void ICoverHint::GetFavoredDirection(TAI* pAI, const THintUsageRequest* pRequest, const THintUsageResponse* pResponse, bool& bFavorLeft, bool& bFavorRight, bool& bFavorCenter) // FUNCTION: SHH 0x106c2c40
 {
 	if (m_coverFlags & (COVERFLAG_Left | COVERFLAG_Right))
@@ -655,6 +692,32 @@ void ICoverHint::GetFavoredDirection(TAI* pAI, const THintUsageRequest* pRequest
 				bFavorRight = true;
 		}
 	}
+}
+
+void ICoverHint::RenderDebug() // FUNCTION: SHH 0x106c2e30
+{
+	if (!TGO::InViewFrustum(Mtx_GetPosition(), 0.0f))
+		return;
+	if (!m_coverFlags)
+		return;
+	IAIHint::RenderDebug();
+
+	TRotation rotPos(Mtx_GetWorld().ry, static_cast<float>(m_fFOV * 0.5));
+	TRotation rotNeg(Mtx_GetWorld().ry, static_cast<float>(-m_fFOV * 0.5));
+	TVector pos = Mtx_GetPosition();
+	pos.y += 6.0f;
+
+	TVector end1 = (rotPos.ToMatrix() * Mtx_GetWorld().rz) * 24.0f;
+	TVector end2 = (rotNeg.ToMatrix() * Mtx_GetWorld().rz) * 24.0f;
+
+	TRnd3DPrim::Line(pos, pos + end1, 1.0f, TRGBA(1.0f, 1.0f, 1.0f, 0.0f), false, -1);
+	TRnd3DPrim::Line(pos, pos + end2, 1.0f, TRGBA(1.0f, 1.0f, 1.0f, 0.0f), false, -1);
+	TRnd3DPrim::Sphere(Mtx_GetPosition(), 12.0f, TRGBA(0.25f, 1.0f, 1.0f, 0.0f), 6, 6, false, false, -1);
+
+	TBoundBox box;
+	GetRenderBox(box);
+	const TMatrix4& world = Mtx_GetWorld();
+	TRnd3DPrim::Box(&world, box, TRGBA(0.4f, 0.5f, 0.5f, 1.0f), false, false, -1);
 }
 
 void ICoverHint::GetRenderBox(TBoundBox& box) // FUNCTION: SHH 0x106c3320 // The aligned vector temporaries await matching.
@@ -717,10 +780,6 @@ const char* ICoverHint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106c3730 /
 
 
 // STUB: SHH 0x106c1c30 ?IsTacticallyValid@ICoverHint@@UAE_NPAUTAI@@PBUTHintUsageRequest@@PAUTHintUsageResponse@@W4EAITacticsStrictnessLevel@@@Z // The hint behavior, property bindings or generated body needs retail verification.
-
-// STUB: SHH 0x106c2820 ?CalculateCoverFlags@ICoverHint@@IAEXXZ // The hint behavior, property bindings or generated body needs retail verification.
-
-// STUB: SHH 0x106c2e30 ?RenderDebug@ICoverHint@@UAEXXZ // The hint behavior, property bindings or generated body needs retail verification.
 
 // FUNCTION: SHH 0x106c4030 ??_EICoverHint@@UAEPAXI@Z // The hint behavior, property bindings or generated body needs retail verification.
 // FUNCTION: SHH 0x106c4070 ?GetTypeInfo@TInstRenderDataFOV@@UBE?AUTTypeInfoPrim@@XZ
