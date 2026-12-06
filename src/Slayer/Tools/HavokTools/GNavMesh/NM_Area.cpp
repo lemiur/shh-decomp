@@ -872,12 +872,3 @@ bool operator==(const TNMFaceAtr& fa1, const TNMFaceAtr& fa2)
 	bEqual &= (fa1.m_pAdvNavObj == fa2.m_pAdvNavObj);
 	return bEqual;
 }
-
-bool operator==(const TNMEdgeAtr& ea1, const TNMEdgeAtr& ea2)
-{
-	bool bEqual = false;
-	bEqual = (ea1.m_Flags == ea2.m_Flags);
-	bEqual &= (ea1.m_Cost == ea2.m_Cost);
-	bEqual &= (ea1.m_Link1 == ea2.m_Link1);
-	return bEqual;
-}

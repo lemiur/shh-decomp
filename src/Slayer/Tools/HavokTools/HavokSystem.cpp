@@ -244,30 +244,30 @@ void OnMapUnload() // FUNCTION: SHH 0x108b56d0
 
 
 
-void InitializeBaseSystem() // STUB: SHH 0x108b5710 // The Havok thread-local and singleton helpers expand inline in the retail initialization path.
+void InitializeBaseSystem() // FUNCTION: SHH 0x108b5710
 {
 	Mem_PushCategory("Havok_System", MEMORYGROUP_PROGRAMMING);
 	hkSystemMalloc = HavokSystemMallocOverride;
 	hkSystemFree = HavokSystemFreeOverride;
+	const float fMeg = 1024.0f * 1024.0f;
+	const float fHardLimit = fMeg * 15.0;
+	const float fCriticalLimit = fMeg * 1.0;
 
 	g_pHavokMemoryManager = factory::InstantiateHavokClass<THavokMemoryManager>();
 	int maxNumElemsOnFreeList = 0;
 	g_pHavokThreadMemory = factory::InstantiateHavokClass<hkThreadMemory>(g_pHavokMemoryManager, maxNumElemsOnFreeList);
 	if (hkBaseSystem::init(g_pHavokMemoryManager, g_pHavokThreadMemory, HavokOutput, 0) == HK_FAILURE)
-		Abort(TErrorString("Havok hkBaseSystem::init failed."));
+		Abort("Havok hkBaseSystem::init failed.");
 	g_pHavokMemoryManager->removeReference();
 	enum { HAVOK_STACK_SIZE = 768 * 1024 };
-	g_pHavokStack = hkThreadMemory::getInstance().alignedAllocate(HAVOK_ALIGNMENT, HAVOK_STACK_SIZE, HK_MEMORY_CLASS_BASE);
-	hkThreadMemory::getInstance().setStackArea(g_pHavokStack, HAVOK_STACK_SIZE);
+	g_pHavokStack = hkThreadMemory::getInstancePtr()->alignedAllocate(HAVOK_ALIGNMENT, HAVOK_STACK_SIZE, HK_MEMORY_CLASS_BASE);
+	hkThreadMemory::getInstancePtr()->setStackArea(g_pHavokStack, HAVOK_STACK_SIZE);
 	hkError::replaceInstance(factory::InstantiateHavokClass<TErrorHandler>());
-	hkError::getInstance().setEnabled(0x2a2cde91, hkBool(false));
-	hkError::getInstance().setEnabled(0x38f1276d, hkBool(false));
+	hkError::getInstance().setEnabled(0x2a2cde91, false);
+	hkError::getInstance().setEnabled(0x38f1276d, false);
 	ClearAllocationMark();
 	Mem_PopCategory("Havok_System");
 }
-
-
-
 
 
 
@@ -455,9 +455,9 @@ void GetFixedMemoryStats(TPhysicsMemoryStats& memStats, bool bLog) // FUNCTION: 
 
 
 
-void ReleaseBaseSystem() // STUB: SHH 0x108b5ac0 // The Havok thread-local accessor expands inline before the two stack cleanup calls.
+void ReleaseBaseSystem() // FUNCTION: SHH 0x108b5ac0
 {
-	hkThreadMemory::getInstance().setStackArea(0, 0);
+	hkThreadMemory::getInstancePtr()->setStackArea(0, 0);
 	hkDeallocate(g_pHavokStack);
 	g_pHavokThreadMemory->removeReference();
 	hkBaseSystem::quit();

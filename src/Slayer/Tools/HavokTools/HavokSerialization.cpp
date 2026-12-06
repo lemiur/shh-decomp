@@ -47,7 +47,7 @@ char physics::exporter::errorString[256];
 #include "SurfaceMaterial.h"
 #include "../../StdGlobal/StdGlobalMeshProperties.h"
 struct TPhysicsMeshMaterial : public hkpMeshMaterial { const TBaseProperty* m_pMaterial; };
-static int s_debugFaceIndex = 2724;
+static int s_debugFaceIndex = 2724; inline void Error(const TErrorString& msg) { TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL)); IStandard->base.pError(msg.GetBuffer()); } // FUNCTION: SHH 0x108b3a70
 
 
 PHYSICS_CLASS GetPhysClassFromFaceString(const char* physClassStr) // FUNCTION: SHH 0x108b02d0
@@ -478,80 +478,80 @@ TSectorCollisionData* physics::import::ImportSceneSector(TArchive& a) // STUB: S
 	} return 0; }
 
 
+TMeshCollisionData* physics::import::ImportHavokCollision(TArchive& archive, int archiveLength) // FUNCTION: SHH 0x108b1c20
+{ memory::TScopeMemTracker catScope("Havok Prop Collision", MEMORYGROUP_LEVEL_DESIGN);
 
 
+	char* pPhysicsData = new char[archiveLength];
 
 
+	archive.Serialize(pPhysicsData, archiveLength);
 
+	hkBinaryPackfileReader reader;
+	reader.loadEntireFileInplace(pPhysicsData, archiveLength);
 
+	if (hkVersionUtil::updateToCurrentVersion(reader, hkVersionRegistry::getInstance()) != HK_SUCCESS)
+	{
+		Error(TErrorString("Couldn't update version of Havok physics data %s.", archive.GetName()));
+		return 0;
+	}
 
+	hkPackfileData* pPackfileData = reader.getPackfileData();
+	pPackfileData->addReference();
 
+	hkRootLevelContainer* container = static_cast<hkRootLevelContainer*>(reader.getContents(hkRootLevelContainerClass.getName()));
+	if (!container)
+	{
+		Error(TErrorString("ERROR => failed to load physics asset from %s!", archive.GetName()));
+		return 0;
+	}
 
 
 
+	hkpPhysicsData* physicsData = static_cast<hkpPhysicsData*>(container->findObjectByType("hkpPhysicsData"));
 
 
 
 
 
 
+	hkaRagdollInstance* ragdollInstance = 0;
+	hkaSkeletonMapper* mapperAtoB = 0;
+	hkaSkeletonMapper* mapperBtoA = 0;
 
+	ragdollInstance = static_cast<hkaRagdollInstance*>(container->findObjectByType("hkaRagdollInstance"));
 
+	mapperAtoB = static_cast<hkaSkeletonMapper*>(container->findObjectByType("hkaSkeletonMapper"));
+	mapperBtoA = static_cast<hkaSkeletonMapper*>(container->findObjectByType("hkaSkeletonMapper", mapperAtoB));
 
+	if (ragdollInstance)
+	{
+		hkResult res = hkaRagdollUtils::reorderAndAlignForRagdoll(ragdollInstance->m_rigidBodies, ragdollInstance->m_constraints, false);
+		if (res != HK_SUCCESS)
+			Warning(WARNING_Programming, TString("Ragdoll constaints and rigid bodies could not be ordered correctly."));
+	}
+	TMeshCollisionData* collisionData = 0;
+	ASSERTMSG(physicsData, TErrorString("Bad physics asset: %s contains no physics data", archive.GetName()));
+	if (physicsData)
+	{
 
+		collisionData = new TMeshCollisionData();
+		collisionData->m_eType = RES_HavokCollision;
 
+		const int numSystems = physicsData->getPhysicsSystems().getSize();
+		collisionData->m_physicsSystems.Reserve(numSystems);
+		for (int i = 0; i < numSystems; ++i)
+			collisionData->m_physicsSystems.Add(physicsData->getPhysicsSystems()[i]);
+		if (ragdollInstance)
+			collisionData->m_ragdollInstance = ragdollInstance;
+		collisionData->m_mapperAtoB = mapperAtoB;
+		collisionData->m_mapperBtoA = mapperBtoA;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		collisionData->m_pPhysicsData = pPhysicsData;
+		collisionData->m_pPackfileData = pPackfileData;
+	}
+	return collisionData;
+}
 
 
 
@@ -955,7 +955,7 @@ bool physics::exporter::ExportMeshCollision(const TString& outputFilename, TMesh
 
 // STUB: SHH 0x108b0940 ?ExportSceneSector@exporter@physics@@YA_NABUTString@@ABUTMesh@TMeshBoundInfo@@@Z // The sector archive writing and Havok MOPP ownership still need recovery.
 
-// STUB: SHH 0x108b1c20 ?ImportHavokCollision@import@physics@@YAPAUTMeshCollisionData@2@AAUTArchive@@H@Z // The packfile import and native collision data ownership still need recovery.
+
 
 
 // FUNCTION: SHH 0x108b3750 ?removeReference@hkReferencedObject@@QBEXXZ
@@ -1038,8 +1038,4 @@ template void opt::UninitializedCopy<physics::TFaceContainer::TFace*, physics::T
 // FUNCTION: SHH 0x108b5480 ??$MoveOpt@PAUTFace@TFaceContainer@physics@@PAU123@@detail@opt@@YAXPAUTFace@TFaceContainer@physics@@00U?$IsPODTag@$0A@@01@@Z
 template void opt::detail::MoveOpt<physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*>(physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*, opt::detail::IsPODTag<false>);
 
-void Error(const TErrorString& msg) // FUNCTION: SHH 0x108b3a70
-{
-	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
-	IStandard->base.pError(msg.GetBuffer());
-}
+
