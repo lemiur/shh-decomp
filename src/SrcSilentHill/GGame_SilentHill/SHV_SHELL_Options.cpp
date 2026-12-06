@@ -15,6 +15,7 @@
 #include "StdAssert.h"
 #include "../../Slayer/Engine/eShellManager/gamemanager.h"
 #include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../SrcCore/GCore/gameexec.h"
 #include "SHV_Main.h"
 #include "SHV_IRadio.h"
 namespace _UI
@@ -436,7 +437,7 @@ void _UI::TUIVideoScript::ParseScriptMessage(TIDString scriptMessage) // STUB: S
 
 void _UI::TUIOptionSliderScript::Tick(float elapsed) // FUNCTION: SHH 0x10dad260
 {
-	if (!(unsigned char)IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+	if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
 	{
 		const TCommandState& state = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(
 			(unsigned char)IStandard->base.pIF->pDynamicParams->inputstream, 0x4f, false, 0);
@@ -799,6 +800,134 @@ void _UI::TUIControlsScript::Tick(float elapsed) // FUNCTION: SHH 0x10db0060
 			RemapCommandWithBinding(m_polledCommand, 2, deviceIndex, 2, button);
 			StopPolling();
 		}
+	}
+}
+
+void _UI::TUIControlsScript::ParseScriptMessage(TIDString scriptMessage) // FUNCTION: SHH 0x10db0210
+{
+	if (scriptMessage == TIDStringLiteral("EnterMenu"))
+	{
+		if (GetScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetName() == TIDStringLiteral("MouseControlsScreen"))
+			m_controllerType = 0;
+		else
+			m_controllerType = 1;
+
+		IStandard->base.pIF->pDynamicParams->inputstream = 0;
+		gGame->BindPlayerToInputStream(IStandard->base.pIF->pDynamicParams->inputstream);
+		m_bPolling = false;
+		UpdateText();
+	}
+	else if (scriptMessage == TIDStringLiteral("LeaveMenu"))
+	{
+		IStandard->base.pIF->pDynamicParams->inputstream = m_controllerType;
+		gGame->BindPlayerToInputStream(IStandard->base.pIF->pDynamicParams->inputstream);
+	}
+	else if (scriptMessage == TIDStringLiteral("EscapeHandler"))
+	{
+		if (m_bPolling)
+		{
+			StopPolling();
+		}
+		else
+		{
+			rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(GetScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetName())->GetController("SwitchToOptionsScreen"))->Trigger(NULL);
+		}
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_MoveForward"))
+	{
+		StartPolling(0);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_MoveBack"))
+	{
+		StartPolling(1);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_StrafeRight"))
+	{
+		StartPolling(3);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_StrafeLeft"))
+	{
+		StartPolling(2);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_Use"))
+	{
+		StartPolling(0x22);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_Target"))
+	{
+		StartPolling(7);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_LightAttack"))
+	{
+		StartPolling(5);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_HeavyAttack"))
+	{
+		StartPolling(4);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_Dodge"))
+	{
+		StartPolling(6);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_Reload"))
+	{
+		StartPolling(0x3f);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_NextWeapon"))
+	{
+		StartPolling(0x1d);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_PrevWeapon"))
+	{
+		StartPolling(0x1c);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_Weapons"))
+	{
+		StartPolling(0xa);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_Inventory"))
+	{
+		StartPolling(8);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_Map"))
+	{
+		StartPolling(9);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_Flashlight"))
+	{
+		StartPolling(0x1a);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_Look"))
+	{
+		StartPolling(0x44);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_TurnLeft"))
+	{
+		StartPolling(0x59);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_TurnRight"))
+	{
+		StartPolling(0x5a);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_LookUp"))
+	{
+		StartPolling(0x5b);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_LookDown"))
+	{
+		StartPolling(0x5c);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_Walk"))
+	{
+		StartPolling(0xb);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_Pause"))
+	{
+		StartPolling(0x16);
+	}
+	else if (scriptMessage == TIDStringLiteral("Bind_Fire"))
+	{
+		StartPolling(0x18);
 	}
 }
 
