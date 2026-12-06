@@ -1,6 +1,9 @@
 #include "AITriggers.h"
 #include "GObjects/InstanceManager.h"
 #include "GObjects/IObject.h"
+#include "AIConditionMgr.h"
+#include "GObjects/AI.h"
+#include "IAIHint.h"
 
 
 
@@ -25,28 +28,25 @@
 
 
 
-
-
-
-
-TAITriggerBase::~TAITriggerBase() // STUB: SHH 0x106291f0
+TAITriggerBase::~TAITriggerBase() // FUNCTION: SHH 0x106291f0
 {
+	delete m_pData;
+	m_pData = 0;
+	m_nTrait = 0;
 
-	// blocked: retail sets the vfptr and calls the base dtor; not matched (DIFF 3.2%)
-	
-	
+
 }
 
-void TAITriggerBase::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10629290
+void TAITriggerBase::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10629290
 {
-	// statement
-	// statement
+	pScriptDef->Prop_Controller_Begin_("Trigger Type", *GetController(), 0, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_AddNull("None");
 
 
-	// statement
+	TAIConditionMgr::GetInstance()->SerializeTriggers(pScriptDef);
 
-	// statement
-	// statement
+	pScriptDef->Prop_Controller_End();
+	pScriptDef->Prop_AddBool("Trigger Only Once", m_bTriggerOnce, 0)->SetHelpText("If True, trigger can only fire once.");
 }
 
 void TAITriggerBase::UpdateProperties() // FUNCTION: SHH 0x10629330
@@ -120,26 +120,26 @@ bool TAITrigger_Ghosting::Execute(TAI* pAI) // FUNCTION: SHH 0x106295b0
 
 	return true;
 }
-#if 0 /* TAITrigger_UpdateVariable needs TUpdateVariable (variableoperations.h, not in src) */
-void TAITrigger_UpdateVariable::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x106296e0
+
+void TAITrigger_UpdateVariable::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106296e0
 {
+	m_varUpdate.Prop_Serialize(pScriptDef);
 }
 
-
-bool TAITrigger_UpdateVariable::Execute(TAI* pAI) // STUB: SHH 0x10629700
+bool TAITrigger_UpdateVariable::Execute(TAI* pAI) // FUNCTION: SHH 0x10629700
 {
-	// statement
-	// statement
+	if (!TAITriggerBase::Execute(pAI))
+		return false;
 
-	// statement
+	m_varUpdate.DoUpdate(pAI->m_pCharacter);
 
-	// statement
+	return true;
 }
 
-void TAITrigger_UpdateVariable::UpdateProperties() // STUB: SHH 0x10629740
+void TAITrigger_UpdateVariable::UpdateProperties() // FUNCTION: SHH 0x10629740
 {
+	m_varUpdate.UpdateProps();
 }
-#endif
 
 void TAITrigger_Command::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10629760
 {
@@ -175,13 +175,13 @@ bool TAITrigger_Confidence::Execute(TAI* pAI) // FUNCTION: SHH 0x106297d0
 	return true;
 }
 
-void TAITrigger_HintList::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10629810
+void TAITrigger_HintList::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10629810
 {
+	const char* szModes[5] = { "Farthest From Enemy", "Farthest from NPC", "Closest To Enemy", "Closest To NPC", "Random" };
 
-
-	// statement
-	// statement
-	// statement
+	pScriptDef->Prop_AddInstPtrList<IAIHint>("Hint List", m_dHintList, 0x100, 0)->SetHelpText("List of potential AI hints.");
+	pScriptDef->Prop_AddDrp("Hint Selection Mode", m_eListMode, 0, szModes, 5)->SetHelpText("Method for selecting hint to trigger.");
+	pScriptDef->Prop_AddBool("Forget Enemy", m_bClearKnowledgeOfEnemy, 0)->SetHelpText("If TRUE, the NPC will clear knowledge of the enemy.");
 }
 
 bool TAITrigger_HintList::Execute(TAI* pAI) // STUB: SHH 0x106298c0

@@ -7,6 +7,7 @@
 #include "StdDynArray.hpp"
 #include "StdString.h"
 #include "AIConfidence.h"
+#include "VariableOperations.h"
 
 struct TScriptDef;
 struct TAI;
@@ -42,6 +43,14 @@ struct TAITrigger_Ghosting : public TAITriggerBase /* +0x0 */, public TControlle
 	TArray<IInstancePtr<IObject> > m_dGhostObjects; /* +0x014 */
 	TArray<IInstancePtr<IObject> > m_dUnGhostObjects; /* +0x034 */
 }; // sizeof 0x54
+
+struct TAITrigger_UpdateVariable : public TAITriggerBase /* +0x0 */, public TControllerItemInterface<TAITrigger_UpdateVariable> /* +0x14 */ {
+	TAITrigger_UpdateVariable() { m_eType = AITRIGGER_UpdateVariable; }
+	virtual void Prop_Serialize(TScriptDef* pScriptDef); // override, aitriggers.cpp:124
+	virtual bool Execute(TAI* pAI); // override, aitriggers.cpp:129
+	virtual void UpdateProperties(); // override, aitriggers.cpp:139
+	TUpdateVariable m_varUpdate; /* +0x014 */
+}; // sizeof 0x28
 
 struct TAITrigger_Command : public TAITriggerBase /* +0x0 */, public TControllerItemInterface<TAITrigger_Command> /* +0x14 */ {
 	TAITrigger_Command();
