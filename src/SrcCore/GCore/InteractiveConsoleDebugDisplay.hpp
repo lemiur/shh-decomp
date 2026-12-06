@@ -80,7 +80,7 @@ inline bool TI_C_D_D_Base::HasInputBeenUsed() const {
 
 
 
-inline void TI_C_D_D_Base::SetIgnoreInput(const bool bIgnoreInput) // STUB: SHH 0x102349c0
+inline void TI_C_D_D_Base::SetIgnoreInput(const bool bIgnoreInput) // FUNCTION: SHH 0x102349c0
 {
 	ASSERT(m_pMaster);
 	m_pMaster->SetIgnoreInput(bIgnoreInput);

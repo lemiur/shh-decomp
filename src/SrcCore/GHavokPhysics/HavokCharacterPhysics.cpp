@@ -28,12 +28,12 @@ struct TCharacterProxyPointCollector : public hkpAllCdPointCollector { virtual v
 #include "../GMesh/GMAttachment.h"
 #define BOUNDSHAPE_FLAG_BOUND_TO_ATTACHMENT BOUNDSHAPE_FLAG_HAS_ATTACHMENT
 #define BOUNDSHAPE_FLAG_BOUND_TO_BONE BOUNDSHAPE_FLAG_HAS_BONE
-
-
-
-
-
-
+#include "HavokCollisionTests.h"
+#include "HavokCollisionSystem.h"
+#include "HavokPhantom.h"
+#include "../GCore/GObjects/GO.h"
+#include "../GCore/GObjects/CameraTools.h"
+#include "../../Slayer/Standard/StdTimer.h"
 
 
 
@@ -724,63 +724,63 @@ hkpShape* physics::TBoundCylinderSetupData::CreateShape() // FUNCTION: SHH 0x10f
 	return pShape;
 }
 
-hkpShape* physics::TBoundCapsuleCylinderSetupData::CreateShape() // STUB: SHH 0x10f70a20
+hkpShape* physics::TBoundCapsuleCylinderSetupData::CreateShape() // FUNCTION: SHH 0x10f70a20
 {
-	return 0;
+	if (m_idsBoneOrAttachment2Name != TIDStringLiteral("THISISANINVALIDBOUNDNAME"))
+	{
+		if (m_bBoundToAttachment)
+		{
+			m_pAttachment2 = m_pOwner->Attachment_Get(m_idsBoneOrAttachment2Name, false);
+
+			ASSERTMSG(m_pAttachment2, TString("INVALID ATTACHMENT NAME %s cannot create proxy bound shape", m_idsBoneOrAttachment2Name.ToCharPtr()));
+			if (!m_pAttachment2)
+				return NULL;
+		}
+		else
+		{
+			TGMMesh* pMesh = m_pOwner->Mesh();
+			if (!pMesh)
+				return NULL;
+
+			m_boneIndex2 = TAnimationAPI::Skel_GetBoneIndex(pMesh->GetSkelInst(), m_idsBoneOrAttachment2Name);
 
 
 
+			ASSERTMSG(m_boneIndex2 >= 0, TString("INVALID BONE NAME %s cannot create proxy bound shape", m_idsBoneOrAttachment2Name.ToCharPtr()));
+			if (m_boneIndex2 < 0)
+				return NULL;
+		}
+	}
 
+	if (m_bEndPointConstructor)
+	{
+		if (m_pAttachment2)
+		{
+			m_pAttachment = m_pAttachment2;
+		}
+		else
+		{
+			m_boneIndex = m_boneIndex2;
+		}
+	}
+	else if (m_pAttachment)
+	{
+		m_ep1 = m_pAttachment->GetModelTransform().rl;
+		m_ep2 = m_pAttachment2->GetModelTransform().rl - m_ep1;
+		m_ep1 = TVector::ZERO;
+	}
+	else if (m_boneIndex >= 0)
+	{
+		TGMMesh* pMesh = m_pOwner->Mesh();
+		TMatrix4 boneMat;
+		TAnimationAPI::Skel_GetBoneTransformInModelSpace(pMesh->GetSkelInst(), m_boneIndex, boneMat);
+		m_ep1 = boneMat.rl;
+		TAnimationAPI::Skel_GetBoneTransformInModelSpace(pMesh->GetSkelInst(), m_boneIndex2, boneMat);
+		m_ep2 = boneMat.rl - m_ep1;
+		m_ep1 = TVector::ZERO;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return reinterpret_cast<hkpShape*>(1);
 
 
 
@@ -998,11 +998,19 @@ void physics::TCharacterProxy::PreStep(float elapsed) // STUB: SHH 0x10f71a40
 
 void physics::TCharacterProxy::PostStep(float elapsed) // STUB: SHH 0x10f726c0
 {
+	if (!IsEnabled())
+		return;
 
+	hkpWorld* pHavokWorld = TPhysicsManager::Instance()->GetWorld()->GetHavokWorld();
 
+	m_owner->SetVelocity(ToSlayerVector(m_proxy->getLinearVelocity()));
 
+	TVector proxyPosition = ToSlayerVector(m_proxy->getPosition());
 
+	m_owner->Event_PostProxyPhysics(elapsed, proxyPosition);
 
+	TMatrix4 world = m_owner->Mtx_GetWorld();
+	world.rl = proxyPosition;
 
 
 
@@ -1019,14 +1027,62 @@ void physics::TCharacterProxy::PostStep(float elapsed) // STUB: SHH 0x10f726c0
 
 
 
+	ASSERT(rtti_cast<ICharacter>( m_owner ));
+	ICharacter* pCharacterOwner = static_cast<ICharacter*>(m_owner);
 
+	if (m_props.m_myClass == PHYSICS_CLASS_PLAYER && TGO::GetPlayer() == m_owner)
+	{
+		if (m_owner->m_enableGravity)
+		{
+			const float Radius = 14.0f;
+			const float UpDistance = Radius * 1.1f;
+			const float DownDistance = Radius * 1.1f;
+			const float CastDistance = DownDistance + UpDistance;
 
+			TVector From = proxyPosition;
+			From.y += UpDistance;
 
+			TVector To = proxyPosition;
+			To.y -= DownDistance;
 
+			unsigned int TestAgainst = (1 << PHYSICS_CLASS_SCENE) | (1 << PHYSICS_CLASS_KEYFRAMED) | (1 << PHYSICS_CLASS_ALL_CHARACTERS_SOLID);
+			tests::TWorldTraceOutput output;
 
+			if (tests::SphereTrace(output, From, To, Radius, TestAgainst, NULL))
+			{
+				float DistanceScale = output.m_details.t;
+				float DistanceToSurface = CastDistance * DistanceScale - UpDistance + Radius;
 
+				if (DistanceToSurface > 0.0)
+				{
+					pCharacterOwner->m_PhysicsOffset.y = -DistanceToSurface;
+				}
+				else
+				{
+					pCharacterOwner->m_PhysicsOffset.y = Smooth(pCharacterOwner->m_PhysicsOffset.y, 0.0f, m_OffsetSmoothing, 0.05f, elapsed);
+				}
+			}
+			else
+			{
+				pCharacterOwner->m_PhysicsOffset.y = Smooth(pCharacterOwner->m_PhysicsOffset.y, 0.0f, m_OffsetSmoothing, 0.05f, elapsed);
+			}
+		}
+		else
+		{
+			pCharacterOwner->m_PhysicsOffset.y = Smooth(pCharacterOwner->m_PhysicsOffset.y, 0.0f, m_OffsetSmoothing, 0.05f, elapsed);
+		}
+	}
 
+	pCharacterOwner->Mtx_SetWorldNoInterp(world, false);
 
+	{
+		const TArray<TPhantom*>& dPhantoms = GetOwner()->m_physicsRep->GetPhantoms();
+		for (int iPhantom = 0, n = dPhantoms.Length(); iPhantom < n; ++iPhantom)
+		{
+			TPhantom* pPhantom = dPhantoms.At(iPhantom);
+			pPhantom->Teleport(world, false);
+		}
+	}
 
 
 
@@ -1038,59 +1094,15 @@ void physics::TCharacterProxy::PostStep(float elapsed) // STUB: SHH 0x10f726c0
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "PostPhysics");
+	TEventParams_PostPhysics postPhysics;
+	m_owner->Event_PostPhysics(postPhysics);
+	m_boundShapeManager.UpdateBounds();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
 void physics::TCharacterProxy::Init() // FUNCTION: SHH 0x10f72d80
 {
-
-
-
-
-
-
 }
 
 void physics::TCharacterProxy::Enable() // FUNCTION: SHH 0x10f72d90
@@ -1100,25 +1112,13 @@ void physics::TCharacterProxy::Enable() // FUNCTION: SHH 0x10f72d90
 	Teleport(m_owner->Mtx_GetPosition());
 	AddToWorld(m_boundShapeManager.GetOrCreatePhantom());
 	TPhysicsManager::Instance()->MoveToActiveList(this);
-
-
-
-
-
-
-
-
-
 }
-
 void physics::TCharacterProxy::Disable() // FUNCTION: SHH 0x10f72e40
 {
 	UpdateProps(m_disabledProps);
 	m_enabled = false;
 	RemoveFromWorld(m_boundShapeManager.GetOrCreatePhantom());
 	TPhysicsManager::Instance()->RemoveFromActiveList(this);
-
-
 
 
 
