@@ -1,9 +1,9 @@
 #include "WpnComOmniLight.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
+#include <RndLight.hpp>
 #include "TXMLPropertyFormatter.hpp"
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 #include "GObjects/GO.h"
-
+// include: c:\slayer\pc\slayer\engine\egraphics\scene
 
 
 

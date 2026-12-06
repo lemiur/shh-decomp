@@ -2,7 +2,7 @@
 #include "SHV_TFlashlight.h"
 #include "../../SrcCore/GCore/GObjects/ILightEffectsManager.h"
 #include "../../Slayer/Standard/TXMLPropertyFormatter.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
+#include <RndLight.hpp>
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 #include "../../Slayer/Engine/eGraphics/particles/RndParticleInterface.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
@@ -19,7 +19,7 @@
 #include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
 #include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 #undef GetObject
-
+// include: c:\slayer\pc\slayer\engine\egraphics\scene
 TFlashlightProperties::TFlashlightProperties() // FUNCTION: SHH 0x10e4b760
 	: m_nType(1), m_nAttenuation(1), m_fAttenuationPower(1.0f), m_bIsShadowCaster(true), m_rgbColor(1.0f, 1.0f, 1.0f),
 	m_fFOV(90.0f), m_fNearDistance(1.0f), m_fFarDistance(1440.0f), m_fProjectionDepthBias(1.0f), m_bUseCustomTexture(false),

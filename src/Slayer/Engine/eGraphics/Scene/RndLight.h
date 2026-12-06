@@ -5,6 +5,9 @@
 #include "../../../Standard/StdIDString.hpp"
 #include "../../../Standard/StdSimple.h"
 #include "../../../Standard/StdMathVector.h"
+#include "RndCamera.hpp"
+#include "../system/RndShadowMapResource.h"
+#include "../../../StdGlobal/StdGlobalResource.h"
 
 enum TRndLightType
 {
@@ -274,5 +277,320 @@ inline void TRndLight::SetActive(bool active)
 {
 	m_bEnabled[0] = active;
 }
+
+struct TArchive;
+struct TVector;
+struct TRndVertexLight : public TRndLight, public TRndCameraBase
+{
+protected:
+	TPlane m_farPlane;
+	virtual void Update();
+	void Constructor(TRndLightType ltype);
+public:
+	float m_innerAngle;
+	float m_cosInnerAngle;
+	float m_cosOuterAngle;
+	void LoadFromArchive(TArchive& archive);
+	virtual void SyncFromRenderer() {} // FUNCTION: SHH 0x110ed270
+	virtual void SyncToRenderer(TRndCameraBase*) {} // FUNCTION: SHH 0x110ed280
+	virtual ~TRndVertexLight() {} // FUNCTION: SHH 0x110ed2e0
+public:
+	TRndVertexLight();
+	TRndVertexLight(TRndLightType ltype);
+	void SetLightType(TRndLightType);
+	void SetPosition(const TVector& p);
+	void SetDirection(const TVector& p);
+	void SetRange(float r);
+	void SetOuter(float r);
+	void SetInner(float r);
+	const TVector& GetPosition() { return m_matrix.rl; }
+	const TVector& GetDirection() { return m_matrix.rz; }
+	float GetRange() { return GetFarClip(); }
+	float GetOuter() { return GetFOV(); }
+	float GetInner() { return m_innerAngle; }
+	virtual TRndLightTechnique GetTechnique() { return RND_LIGHT_TECHNIQUE_PERVERTEX; } // FUNCTION: SHH 0x110ed290
+};
+
+struct TArchive;
+struct TVector;
+struct TRndPixelLight : public TRndLight, public TRndCameraBase
+{
+protected:
+	TPlane m_clipPlanes[6];
+	virtual void Update();
+	void Constructor(TRndLightType ltype);
+public:
+	float m_innerAngle;
+	float m_cosInnerAngle;
+	float m_cosOuterAngle;
+	void LoadFromArchive(TArchive& archive);
+	virtual void SyncFromRenderer();
+	virtual void SyncToRenderer(TRndCameraBase* pOriginalBase);
+	void SynchronizeForMultiThreading();
+	virtual TRndLight* CloneAndSynchronize();
+	virtual ~TRndPixelLight();
+	unsigned int m_shaderLightKey;
+	TVector4 m_shaderLightInfo1Constants;
+	TVector4 m_shaderLightInfo2Constants;
+public:
+	void InitializeShaderConstants();
+	unsigned int GetShaderLightKey();
+public:
+	TRndPixelLight();
+	TRndPixelLight(TRndLightType ltype);
+	void SetLightType(TRndLightType);
+	virtual unsigned int GetLightID() { return GetID(); } // FUNCTION: SHH 0x110ed4b0
+	void SetPosition(const TVector& p);
+	void SetDirection(const TVector& p);
+	void SetRange(float r);
+	void SetOuter(float r);
+	void SetInner(float r);
+	void SetAttenuationType(TRndLightAttenuationType attenuationType, float power);
+	const TVector& GetPosition() { return m_matrix.rl; }
+	const TVector& GetDirection() { return m_matrix.rz; }
+	float GetRange() { return GetFarClip(); }
+	float GetOuter() { return GetFOV(); }
+	float GetInner() { return m_innerAngle; }
+	virtual void MarkForDeletion();
+	virtual TRndLightTechnique GetTechnique() { return RND_LIGHT_TECHNIQUE_PERPIXEL; } // FUNCTION: SHH 0x110ed500
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+struct TRndTexture;
+struct TRndProjectorLightShaderConstants;
+struct TRndImmGeometry;
+struct TRndMaterial;
+struct TArchive;
+struct TRectangle;
+struct TColor;
+struct TRndVFX;
+struct TVector;
+struct TRndConvexHull;
+struct TRndImmStreamAPI;
+struct TRndCameraBase;
+struct TRndProjectorLight : public TRndLight, public TRndCamera
+{
+private:
+	friend struct TRndLight;
+	friend struct TRndShadowMapAgent;
+	friend struct TRndPortalAgent;
+	friend struct TRndGridProj;
+	friend struct TRndSunlightGrid; friend struct TRndRainSplashAgent;
+	TResource<TRndTexture> m_pTexture;
+	void DefaultConstructor();
+	void DefaultDestructor();
+	void _SetTexture(TResource<TRndTexture>& pTexture);
+	void SetShaderConstants(TRndProjectorLightShaderConstants* pShaderConstants, unsigned int bIsStatic, bool bRefresh);
+	TRndLightColorSourceType m_colorSourceType;
+	ePlaneClipTest m_visibilityThreshold;
+	unsigned char m_updateStaticTick;
+	unsigned char m_updateDynamicTick;
+	unsigned short m_occlusionQueryId;
+	TRndImmGeometry* m_pFrustumGeometry;
+	TResource<TRndMaterial> m_pMaterial;
+	TRndProjectorLight* m_pSubLight[6];
+	TRndShadowMapCache m_shadowMap;
+	float m_biasScale;
+	TRndAtlas m_atlas;
+	unsigned int m_registryThread;
+	TRndProjectorRegisteryLink m_registryLink[2];
+public:
+	static unsigned int s_shaderConstantKey;
+	static void ClearShaderConstantsList();
+private:
+	TRndProjectorLightShaderConstants* m_pShaderConstants[2];
+public:
+	void InitializeShaderConstants();
+	void RefreshShaderConstants();
+	TRndProjectorLightShaderConstants* GetShaderConstants(bool bIsStatic, float sunStrength);
+	void LoadFromArchive(TArchive& archive, bool bSkipTextureLoading);
+	TRndProjectorLight(bool bRequiresColorAtlas = true);
+public:
+	TRndProjectorLight(TRndLightType lightType, TRndLightAttenuationType attnType, bool bShadowmapContainsStatic, bool bShadowmapContainsDynamic, bool bAllowPersonalizeProjector);
+private:
+	void SetDepthBias(const float bias) { TRndCamera::SetDepthBias(bias); }
+	void SetSlopeBias(const float bias) { TRndCamera::SetSlopeBias(bias); }
+	void SetCamUsage(unsigned short);
+	void SetViewport(const TRectangle& dimensions) { TRndCamera::SetViewport(dimensions); }
+	void SetViewport(const int vx, const int vy, const int vwidth, const int vheight);
+	void SetTextureViewport(const TRectangle& dimensions);
+	void SetClearFunction(const unsigned char flags, const TColor, const float, const unsigned int);
+	void AddVisualFX(TRndVFX*, const eFXPassType);
+	void RemoveVisualFX(const TRndVFX*);
+	void SetRenderTarget(TRndTexture* pSurface);
+	void BuildFrustumBox(const float nearPlane, const float farPlane, TVector* box);
+	void BuildFrustumBox(TVector*);
+public:
+	virtual unsigned int GetLightID() { return GetID(); }
+	void LockForEdit();
+	void UnlockForEdit() { if (m_flags & 0x2000000) { m_usageFlags &= ~RND_CAMUSAGE_LIMITED_ACCESS; m_flags &= ~RND_LIGHT_FLAG_LIMITED_ACCESS; } }
+	bool GenerateVisibleFrustumGeometry(TRndConvexHull& cameraHull, TRndCamera* pEyeCamera, TRndImmStreamAPI* pVtxStream);
+	virtual void SyncFromRenderer();
+	virtual void SyncToRenderer(TRndCameraBase* pOriginalBase);
+	void SynchronizeForMultiThreading();
+	virtual TRndLight* CloneAndSynchronize();
+	virtual ~TRndProjectorLight() { ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!"); DefaultDestructor(); } // retail rndlight.h:578-582, the assert on line 581
+public:
+	virtual void MarkForDeletion();
+	void SetLightType(TRndLightType lightType);
+	TRndLightType GetLightType();
+	void SetShadowmapContainsStatic(bool enable);
+	void SetShadowmapContainsDynamic(bool enable);
+	void SetAttenuationType(TRndLightAttenuationType attenuationType, float power);
+	void SetBiasScale(const float);
+	void SetTexture(TResource<TRndTexture>);
+	TResource<TRndTexture>& GetTexture() { return m_pTexture; }
+	static void ResetProjectors();
+	virtual TRndLightTechnique GetTechnique() { return RND_LIGHT_TECHNIQUE_PROJECTOR; }
+};
 
 #endif
