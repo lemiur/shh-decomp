@@ -1287,7 +1287,7 @@ void TConsole::GetMeasures() // STUB: SHH 0x10f50020
 	{
 		m_iTotalLines += m_dWraps[i].m_dInfo.Length();
 	}
-	m_iLinesPerPage = int((rc.height - 3.0 * m_vTextExtent.y) / m_vTextExtent.y);
+	m_iLinesPerPage = int((rc.height - m_vTextExtent.y * 3.0) / m_vTextExtent.y);
 }
 
 
@@ -2710,7 +2710,7 @@ int TConsole::GetCommandLength() // FUNCTION: SHH 0x10f55ec0
 
 
 
-void TConsole::TTextWrap::WrapText() // STUB: SHH 0x10f55f00 // Retail has an unreachable jump after the iNumChars branch.
+void TConsole::TTextWrap::WrapText() // FUNCTION: SHH 0x10f55f00
 {
 	int iStart = 0;
 	int iLength = 0;
@@ -2731,10 +2731,11 @@ void TConsole::TTextWrap::WrapText() // STUB: SHH 0x10f55f00 // Retail has an un
 		if (!iRemaining)
 			break;
 
-		if (iNumChars < iRemaining)
-			iLength = iNumChars;
-		else
-			iLength = iRemaining;
+		iLength = MMin(iNumChars, iRemaining);
+
+
+
+
 
 		lpInfo = &m_dInfo[m_dInfo.Add(TWrapInfo())];
 		lpInfo->m_iStart = iStart;

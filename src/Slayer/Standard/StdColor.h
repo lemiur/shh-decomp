@@ -250,6 +250,11 @@ inline TColor::TColor(unsigned int color)
 	Set(color);
 }
 
+inline bool TColor::operator==(const TColor& pSrc) const
+{
+	return pSrc.GetUlong() == GetUlong();
+}
+
 inline bool TColor::operator!=(const TColor& pSrc) const
 {
 	return pSrc.GetUlong() != GetUlong();

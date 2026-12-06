@@ -4,6 +4,7 @@
 #include "../material/RndMaterial.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "../VisualHints/RndVisualHint_Texture.h"
+#include "../VisualHints/RndVisualHint_RainSplash.h"
 #include "../material/RndMaterial_Particle.h"
 #include "../../../StdGlobal/EGInterface.h"
 #include "../Scene/RndScene.h"
@@ -12,7 +13,6 @@ enum { MAX_SPLASH_PARTICLES = 1700 };
 
 static TSplashParticle* s_pSplashParticles[MAX_SPLASH_PARTICLES];
 static TSplashParticleSystem* s_pSplashParticleSystem;
-
 
 
 
@@ -83,23 +83,58 @@ void TSplashParticleSystem::Reset() // FUNCTION: SHH 0x11184ef0
 	pParticle->m_vNext = 0;
 }
 
-void TSplashParticleSystem::Update(const float elapsedTime) // STUB: SHH 0x11184f90 // Particle update still needs the lifetime loop and removal from the active list.
+void TSplashParticleSystem::Update(const float elapsedTime) // FUNCTION: SHH 0x11184f90
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TSimpleParticleMaterial* pMaterialGroup = m_pMaterials;
+	while (pMaterialGroup)
+	{
+		if (pMaterialGroup->m_bEnabled)
+		{
+			TSimpleParticle* pSimpleParticle = pMaterialGroup->m_pUsedHead;
+			TSimpleParticle** ppParticle = &pMaterialGroup->m_pUsedHead;
+			int particleCount = pMaterialGroup->m_vParticlesUsed;
+			TRndImmStream& vertices = pMaterialGroup->m_pRenderable->GetStream(IMMSTREAM_VERTEX);
+			if (vertices.Lock(0, -1))
+			{
+				while (pSimpleParticle)
+				{
+					const float timeLeft = pSimpleParticle->m_vLifeLeft - elapsedTime;
+					TSimpleParticle* pNextParticle = pSimpleParticle->m_vNext;
+					if (timeLeft >= 0.0f)
+					{
+						pSimpleParticle->m_vLifeLeft = timeLeft;
+						ppParticle = &pSimpleParticle->m_vNext;
+						TSplashParticle* pParticle = static_cast<TSplashParticle*>(pSimpleParticle);
+						const float t = pParticle->m_vLifeLeft * pParticle->m_vRecipTotalLife;
+						{
+							const float oneMinusT = 1.0f - t;
+							vertices.SetPointSprite(pParticle->m_vPosition,
+								TColor(
+									static_cast<unsigned char>(t * pParticle->m_vColorStart.a + oneMinusT * pParticle->m_vColorEnd.a),
+									static_cast<unsigned char>(t * pParticle->m_vColorStart.r + oneMinusT * pParticle->m_vColorEnd.r),
+									static_cast<unsigned char>(t * pParticle->m_vColorStart.g + oneMinusT * pParticle->m_vColorEnd.g),
+									static_cast<unsigned char>(t * pParticle->m_vColorStart.b + oneMinusT * pParticle->m_vColorEnd.b)),
+								oneMinusT * (pParticle->m_vSizeEnd - pParticle->m_vSizeStart) + pParticle->m_vSizeStart);
+							vertices.Next();
+						}
+					}
+					else
+					{
+						*ppParticle = pNextParticle;
+						pSimpleParticle->m_vLifeLeft = -1.0f;
+						pSimpleParticle->m_vNext = m_vFreeHead;
+						m_vFreeHead = pSimpleParticle;
+						--particleCount;
+					}
+					pSimpleParticle = pNextParticle;
+				}
+				vertices.Unlock();
+			}
+			pMaterialGroup->m_ppUsedHead = ppParticle;
+			pMaterialGroup->m_vParticlesUsed = particleCount;
+		}
+		pMaterialGroup = pMaterialGroup->m_pNextInSystem;
+	}
 }
 
 
@@ -172,20 +207,35 @@ void TRndRainSplash::OnMapUnload() // FUNCTION: SHH 0x11185630
 }
 
 
-void TRndRainSplash::OnMapLoad() // STUB: SHH 0x11185690 // Map load still needs scene attachment, material lookup and splash texture setup.
+void TRndRainSplash::OnMapLoad() // FUNCTION: SHH 0x11185690
 {
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndImmGeometry* pRenderable = TRndImmGeometry::Create(4, MAX_SPLASH_PARTICLES, 2, 3, static_cast<eRndCoordSystem>(0));
+	pRenderable->VisualHintPersist_WeatherData(TVector(0.0f, 0.0f, 0.0f), TVector2(0.0f, 0.0f));
+	pRenderable->SetRenderPassHint_Particles();
+	pRenderable->SetAsParticle();
+	s_pSplashParticleSystem->Reset();
+	m_pParticleMaterial->SetRenderable(pRenderable);
+	for (unsigned int i = 0; i < MAX_SPLASH_PARTICLES; ++i)
+	{
+		TSplashParticle* pParticle = static_cast<TSplashParticle*>(m_pParticleMaterial->SpawnNewParticle());
+		if (pParticle)
+		{
+			float lifetime = GetRandomLifetime();
+			s_pSplashParticles[i] = pParticle;
+			pParticle->m_vRecipTotalLife = 1.0 / lifetime;
+			pParticle->m_vLifeLeft = lifetime;
+			pParticle->m_vPosition.x = -99999.0f;
+			pParticle->m_vPosition.y = -99999.0f;
+			pParticle->m_vPosition.z = -99999.0f;
+			pParticle->m_vRotation = 0;
+			pParticle->m_vColorStart.Set(static_cast<unsigned char>(m_rainSplashOpacity), 255, 255, 255);
+			pParticle->m_vColorEnd.Set(0, 255, 255, 255);
+			pParticle->m_vSize = 320;
+			pParticle->m_vSizeStart = m_rainSplashSizeStart;
+			pParticle->m_vSizeEnd = TRndWeatherManager::RandInRange(m_rainSplashSizeEndMin, m_rainSplashSizeEndMax);
+		}
+	}
+	m_pOcclusionHint = static_cast<TRndVisualHintP_WeatherData*>(pRenderable->m_visualHints[0].GetFirstHintOfType(RND_VISUALHINT_WEATHER_DATA, RND_VISUALHINTLIFE_PERSISTENT));
 }
 
 
@@ -545,5 +595,5 @@ void TRndRainSplash::AddSplash(const TVector& pos) // FUNCTION: SHH 0x11186b90
 // FUNCTION: SHH 0x11187cc0 ?AllocNode@?$THash@PAUTRndModel@@@@IAEPAUTHashNode@1@@XZ
 // FUNCTION: SHH 0x11187d40 ?FreeNode@?$THash@PAUTRndModel@@@@IAEXPAUTHashNode@1@@Z
 
-// STUB: SHH 0x111874c0 ?SetPointSprite@TRndImmStreamAPI@@QAEXABUTVectorP@@ABUTColor@@M@Z // The particle draw does not yet emit point-sprite vertex submission.
-// STUB: SHH 0x11187570 ?SetRenderPassHint_Particles@TRndRenderable@@QAEXXZ // The rain-splash renderable setup does not yet emit the particle render-pass hint setter.
+// FUNCTION: SHH 0x111874c0 ?SetPointSprite@TRndImmStreamAPI@@QAEXABUTVectorP@@ABUTColor@@M@Z
+// FUNCTION: SHH 0x11187570 ?SetRenderPassHint_Particles@TRndRenderable@@QAEXXZ

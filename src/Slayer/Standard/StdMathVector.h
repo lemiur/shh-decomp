@@ -142,7 +142,7 @@ struct TVectorP
 	TVectorP operator%(const TVectorP& pSrc) const;
 	TVectorP& operator+=(const TVectorP& pSrc);
 	TVectorP& operator-=(const TVectorP& pSrc);
-	TVectorP& operator*=(const TVectorP& pSrc);
+	TVectorP& operator*=(const TVectorP& pSrc); TVectorP& operator*=(float pMul);
 	float Normalize();
 	float LengthSquared() const { return x * x + y * y + z * z; }
 	bool IsZero() const { return x == 0.0f && y == 0.0f && z == 0.0f; }
@@ -192,6 +192,13 @@ inline TVectorP& TVectorP::operator*=(const TVectorP& pSrc) // FUNCTION: SHH 0x1
 	z *= pSrc.z;
 	return *this;
 }
+inline TVectorP& TVectorP::operator*=(float pMul) // FUNCTION: SHH 0x11026980
+{
+	x *= pMul;
+	y *= pMul;
+	z *= pMul;
+	return *this;
+}
 
 inline float TVectorP::operator^(const TVectorP& pSrc) const // FUNCTION: SHH 0x10332790
 {
@@ -221,7 +228,7 @@ inline TVector& TVector::operator+=(const TVector& pSrc) // FUNCTION: SHH 0x1009
 	return *this;
 }
 
-extern const TVector g_vY;
+extern const TVector g_vX; extern const TVector g_vY;
 extern const TVector g_vZ;
 void MVectorLerp(TVector& out, const TVector& from, const TVector& to, float t);
 
@@ -244,7 +251,7 @@ __declspec(align(16)) struct TVector4
 	float z;
 	float w;
 	float Normalize();
-	TVector4() {} TVector4(float pX, float pY, float pZ, float pW) { x = pX; y = pY; z = pZ; w = pW; } TVector4(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; } void Set(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; }
+	TVector4() {} TVector4(float pX, float pY, float pZ, float pW) { Set(pX, pY, pZ, pW); } TVector4(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; } void Set(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; }
 	TVector4 operator-() const
 	{
 		TVector4 result;
@@ -311,6 +318,7 @@ struct TVector2
 	TVector2 operator-(const TVector2& source) const;
 	TVector2 operator*(float pMul) const;
 	TVector2& operator*=(float pMul);
+	TVector2& operator+=(float pAdd) { x += pAdd; y += pAdd; return *this; }
 	TVector2& operator/=(float pDiv) { float inv = 1.0 / pDiv; x *= inv; y *= inv; return *this; }
 	float Length() const;
 	float Normalize();

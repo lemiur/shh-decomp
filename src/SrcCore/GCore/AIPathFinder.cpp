@@ -12,10 +12,10 @@
 #include "../../Slayer/Tools/HavokTools/GNavMesh/nm_face.h"
 #include "AIDebug.h"
 #include "AIAttributes.h"
-
-
-
-
+#include "AIFaceValidators.h"
+#include "StdTimer.h"
+#include "GObjects/GO.h"
+#include "GObjects/ICharacter.h"
 
 
 
@@ -209,101 +209,101 @@ bool TAIPathFinder::GetClosestFace(TAI* pAI, const TVector& vPos, TNMFaceLocater
 
 
 
-bool TAIPathFinder::GetClosestNodeOnFace(TAI* pAI, const TVector& vFrom, const TVector& vClosestTo, const TNMFaceLocater& face, int& nID) // STUB: SHH 0x106a8820
+bool TAIPathFinder::GetClosestNodeOnFace(TAI* pAI, const TVector& vFrom, const TVector& vClosestTo, const TNMFaceLocater& face, int& nID) // FUNCTION: SHH 0x106a8820
 {
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-	return false; // placeholder
+	if (!face.IsValid())
+	{
+		return false;
+	}
+
+	float fBestDistSq = FLT_MAX;
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	nID = -1;
+
+	TNMFaceLocater faceLoc = face;
+	TNMFace* pFace = pNavMesh->GetFace(faceLoc);
+
+	if (!TAIFaceValidator_NotDisabled::Validate(pAI, face, true))
+	{
+		return false;
+	}
+
+	static TArray<unsigned int> dPathNodeIndices;
+	dPathNodeIndices.Clear();
+	TArray<TNM_PathNode>& dPathNodes = TNMPathNodeManager::GetPathNodeList();
+	TNMPathNodeManager::GetPathNodeIdx(face, dPathNodeIndices);
+
+	for (unsigned int iNode = 0; iNode < (unsigned int)dPathNodeIndices.Length(); iNode++)
+	{
+		TNM_PathNode& pathNode = dPathNodes[dPathNodeIndices[iNode]];
+		TNMEdge* pEdge = pNavMesh->GetEdge(pathNode.m_data);
+
+
+
+
+
+
+
+
+
+		ASSERT(pEdge);
+		if ((pathNode.m_flags & 1) > 0 || (pathNode.m_flags & 2) > 0)
+		{
+			continue;
+		}
+
+		float fDistSq = (pathNode.m_vLocation - vClosestTo).LengthSquared();
+		if (fDistSq < fBestDistSq)
+		{
+			if (pFace->GetFaceFlags() & 1)
+			{
+				TVector vTestFrom = vFrom;
+				vTestFrom += pAI->GetOrientationPlane().n * 6.0;
+				TVector vTestTo = pathNode.m_vLocation;
+				vTestTo += pAI->GetOrientationPlane().n * 6.0;
+				TCollision coll;
+				IObject* pHitObject = 0;
+				if (TGO::TestCollision_LineTrace(coll, vTestFrom, vTestTo, 6.0f, 0x18, &pHitObject, 0) && pHitObject != pAI->m_pCharacter)
+				{
+					unsigned int iBlocker = 0;
+					bool bHitBlocker = false;
+					while (IObject* pBlocker = pNavMesh->GetBlocker(faceLoc, static_cast<unsigned char>(iBlocker++)))
+					{
+						if (pBlocker == pHitObject)
+						{
+							bHitBlocker = true;
+							break;
+						}
+					}
+					if (bHitBlocker)
+					{
+						continue;
+					}
+				}
+			}
+			fBestDistSq = fDistSq;
+			nID = dPathNodeIndices[iNode];
+		}
+	}
+
+	return nID != -1;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -386,64 +386,64 @@ bool TAIPathFinder::HasSafePath(TAI* pAI, const TVector& vDestPos) // FUNCTION: 
 
 
 
-bool TAIPathFinder::HasSafePath(TAI* pAI, const TVector& vDestPos, const TNMFaceLocater& destPoly) // STUB: SHH 0x106a91f0
+bool TAIPathFinder::HasSafePath(TAI* pAI, const TVector& vDestPos, const TNMFaceLocater& destPoly) // FUNCTION: SHH 0x106a91f0
 {
-	// statement
-	// statement
+	if (!TNavMesh::GetInstance())
+		return false;
 
 
 
 
 
+	int nStartNodeID = -1;
+	int nEndNodeID = -1;
+
+	if (!GetClosestNodeOnFace(pAI, pAI->GetPosition(), vDestPos, pAI->GetBrain()->Get_NavMeshFace(), nStartNodeID))
+		return false;
+
+	if (!GetClosestNodeOnFace(pAI, vDestPos, pAI->GetPosition(), destPoly, nEndNodeID))
+		return false;
 
 
 
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
+	EAIPathResult ePathResult = pAI->GetPathKnowledgeMgr()->GetPathKnowledge(nStartNodeID, nEndNodeID, PATHTYPE_DenyUnsafe);
+	if (ePathResult != PATHRESULT_INVALID)
+	{
+		return ePathResult == PATHRESULT_PathFound;
+	}
+	else
+	{
 
 
 
+		ePathResult = pAI->GetPathKnowledgeMgr()->GetPathKnowledge(nStartNodeID, nEndNodeID, PATHTYPE_PenalizeUnsafe);
+		if (ePathResult == PATHRESULT_PathNotFound)
+		{
+			return false;
+		}
+	}
 
 
 
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-
-
+	TAIPath tempPath;
+	bool bFound = FindPath(pAI, destPoly, nStartNodeID, nEndNodeID, tempPath, PATHTYPE_DenyUnsafe);
 
 
 
 
-	// statement
-	// statement
-	// statement
-	// statement
+	if (bFound)
+	{
+		pAI->GetPathKnowledgeMgr()->RegisterPathKnowledge(nStartNodeID, nEndNodeID, PATHTYPE_DenyUnsafe, PATHRESULT_PathFound);
+		pAI->GetPathKnowledgeMgr()->RegisterPathKnowledge(nStartNodeID, nEndNodeID, PATHTYPE_PenalizeUnsafe, PATHRESULT_PathFound);
+		pAI->GetPathKnowledgeMgr()->RegisterPathKnowledge(nStartNodeID, nEndNodeID, PATHTYPE_Standard, PATHRESULT_PathFound);
+		pAI->GetPathKnowledgeMgr()->GetCachedPath() = tempPath;
+	}
+	else
+	{
+		pAI->GetPathKnowledgeMgr()->RegisterPathKnowledge(nStartNodeID, nEndNodeID, PATHTYPE_DenyUnsafe, PATHRESULT_PathNotFound);
+	}
 
-
-
-	// statement
-
-
-	return false; // placeholder
+	return bFound;
 }
 
 
@@ -531,10 +531,64 @@ bool TAIPathFinder::FindPath(TAI* pAI, const TVector& vDest, const TNMFaceLocate
 
 
 
-bool TAIPathFinder::FindPath(TAI* pAI, const TNMFaceLocater& endFace, int nStartID, int nEndID, TAIPath& path, EAIPathType ePathTypeOverride) // STUB: SHH 0x106a96b0
+bool TAIPathFinder::FindPath(TAI* pAI, const TNMFaceLocater& endFace, int nStartID, int nEndID, TAIPath& path, EAIPathType ePathTypeOverride) // FUNCTION: SHH 0x106a96b0
 {
-	// statement
-	// statement
+	if (!TNavMesh::GetInstance())
+		return false;
+
+
+
+	int nStartNodeID = -1;
+	int nEndNodeID = -1;
+
+	nStartNodeID = nStartID;
+	nEndNodeID = nEndID;
+
+
+
+	EAIPathType ePathType = ePathTypeOverride;
+	if (ePathType == PATHTYPE_INVALID)
+	{
+		ePathType = pAI->GetBrain()->Get_PathType();
+	}
+
+
+
+
+	EAIPathResult ePathResult = pAI->GetPathKnowledgeMgr()->GetPathKnowledge(nStartNodeID, nEndNodeID, ePathType);
+	if (ePathResult == PATHRESULT_PathFound)
+	{
+		int nCachedStartID = -1;
+		int nCachedEndID = -1;
+		pAI->GetPathKnowledgeMgr()->GetCachedPathInfo(nCachedStartID, nCachedEndID);
+		if (nCachedStartID == nStartNodeID && nCachedEndID == nEndNodeID)
+		{
+			path = pAI->GetPathKnowledgeMgr()->GetCachedPath();
+			return true;
+		}
+	}
+	else if (ePathResult == PATHRESULT_PathNotFound)
+	{
+		return false;
+	}
+
+
+	TAIAStarNodeNavMesh* pAStarHead = 0;
+	if (TAIFaceValidator_ValidForPathing::Validate(pAI, endFace, false))
+	{
+
+
+
+		TAIDebugMgr::IncrementPathCounter(pAI);
+
+		PrepareForAStar(endFace, nStartNodeID, nEndNodeID, ePathType);
+
+		TTimerManager::PushTimer(__FILE__, __LINE__, "AI_Pathfinder");
+		m_AStar.RunAStar(pAI);
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+
+		pAStarHead = m_AStar.GetAStarNodeCur();
+	}
 
 
 
@@ -543,104 +597,85 @@ bool TAIPathFinder::FindPath(TAI* pAI, const TNMFaceLocater& endFace, int nStart
 
 
 
+	if (!pAStarHead)
+	{
+		pAI->GetPathKnowledgeMgr()->RegisterPathKnowledge(nStartNodeID, nEndNodeID, ePathType, PATHRESULT_PathNotFound);
+	}
+	else
+	{
+		pAI->GetPathKnowledgeMgr()->RegisterPathKnowledge(nStartNodeID, nEndNodeID, ePathType, PATHRESULT_PathFound);
+	}
 
 
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
+	if (!pAStarHead)
+	{
+		return false;
+	}
 
 
 
 
+	if (BuildPath(pAStarHead, path))
+	{
+		pAI->GetPathKnowledgeMgr()->SetCachedPath(path, nStartNodeID, nEndNodeID);
+		return true;
+	}
 
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-	return false; // placeholder
+	return false;
 }
 
 
 
 
-
-
-
-
-
-bool TAIPathFinder::StraightPathExists(TAI* pAI, const TVector& vEndPos, const TVector* pvStartPos, const TNMFaceLocater* pEndPoly) // STUB: SHH 0x106a9950
+bool TAIPathFinder::StraightPathExists(TAI* pAI, const TVector& vEndPos, const TVector* pvStartPos, const TNMFaceLocater* pEndPoly) // FUNCTION: SHH 0x106a9950
 {
 
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	ASSERTMSG(pNavMesh, TString("This level is missing a nav mesh but something is trying to use it."));
+	if (!pNavMesh)
+		return false;
 
-	// statement
-	// statement
+	TNMFaceLocater faceStart;
+	TNMFaceLocater faceEnd;
+	float fDistStart = 0.0f;
+	float fDist = 0.0f;
 
+	TVector vStartPos = pvStartPos ? *pvStartPos : pAI->GetPosition();
 
+	pNavMesh->GetNearestFace(vStartPos, faceStart, fDistStart, pAI->GetOrientationPlane().n, true);
+	if (pEndPoly)
+	{
+		faceEnd = *pEndPoly;
+	}
+	else
+	{
+		pNavMesh->GetNearestFace(vEndPos, faceEnd, fDist, pAI->GetOrientationPlane().n, true);
+	}
 
-	// statement
+	if (fDist > pAI->GetAttributes()->Get_VerticalDisregardDistance())
+	{
+		return false;
+	}
 
+	if (!faceStart.IsValid() || !faceEnd.IsValid())
+	{
+		return false;
+	}
 
-	// statement
+	unsigned int nStartID = m_AStarMapStraightPath.FaceLocaterToNodeID(faceStart);
+	unsigned int nEndID = m_AStarMapStraightPath.FaceLocaterToNodeID(faceEnd);
 
+	EAIPathResult ePathResult = pAI->GetPathKnowledgeMgr()->GetPathKnowledge(nStartID, nEndID, PATHTYPE_Straight);
+	if (ePathResult == PATHRESULT_PathFound)
+	{
+		return true;
+	}
+	else if (ePathResult == PATHRESULT_PathNotFound)
+	{
+		return false;
+	}
 
+	PrepareForAStarStraightPath(vStartPos, vEndPos, nStartID, nEndID);
 
 
 
@@ -652,23 +687,16 @@ bool TAIPathFinder::StraightPathExists(TAI* pAI, const TVector& vEndPos, const T
 
 
 
-	// statement
 
 
-	// statement
 
-	// statement
 
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
-	// statement
 
 
 
@@ -688,42 +716,21 @@ bool TAIPathFinder::StraightPathExists(TAI* pAI, const TVector& vEndPos, const T
 
 
 
-	// statement
-	// statement
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AI_StraightPathfinder");
+	m_AStarStraightPath.RunAStar(pAI);
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
+	TAIAStarNodeNavMeshFace* pAStarNode = m_AStarStraightPath.GetAStarNodeCur();
+	if (!pAStarNode)
+	{
+		pAI->GetPathKnowledgeMgr()->RegisterPathKnowledge(nStartID, nEndID, PATHTYPE_Straight, PATHRESULT_PathNotFound);
+	}
+	else
+	{
+		pAI->GetPathKnowledgeMgr()->RegisterPathKnowledge(nStartID, nEndID, PATHTYPE_Straight, PATHRESULT_PathFound);
+	}
 
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-	return false; // placeholder
+	return (pAStarNode != 0);
 }
 
 

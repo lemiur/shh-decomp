@@ -83,7 +83,7 @@ public:
 	{
 		SortProspects(m_dProspects[mode], comparator);
 	}
-
+	template <class T> void SortCharacters(T& comparator) { SortProspects(m_dCharacters, comparator); }
 protected:
 	ICharacter* m_pMe;
 	int m_idTarget;

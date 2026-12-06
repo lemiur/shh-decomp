@@ -26,7 +26,7 @@ enum HK_MEMORY_CLASS
 };
 
 class hkLimitedMemoryListener;
-class hkOstream : public hkReferencedObject { public: hkOstream(const char* filename); ~hkOstream(); class hkStreamWriter* getStreamWriter() { return m_writer; } class hkStreamWriter* m_writer; };
+class hkOstream : public hkReferencedObject { public: hkOstream(const char* filename); hkOstream(class hkStreamWriter* sw); ~hkOstream(); hkOstream& operator<<(const char* s); hkOstream& operator<<(char c); hkOstream& operator<<(int i); class hkStreamWriter* getStreamWriter() { return m_writer; } class hkStreamWriter* m_writer; };
 
 struct hkMemoryStatistics
 {
@@ -259,7 +259,7 @@ public:
 
 template <class T>
 class hkPointerMapBase
-{ public: ~hkPointerMapBase(); void clear(); hkResult remove(T key); void insert(T key, T value); T getWithDefault(T key, T defaultValue) const;
+{ public: hkPointerMapBase(); ~hkPointerMapBase(); void clear(); hkResult remove(T key); void insert(T key, T value); T getWithDefault(T key, T defaultValue) const;
 protected:
 	T* m_elem;
 	int m_numElems;
@@ -277,7 +277,7 @@ class hkArray
 {
 public: hkArray(); ~hkArray(); hkArray& operator=(const hkArray& other); void pushBack(const T& value); void reserve(int n); void setSize(int n); void setSizeUnchecked(int n) { m_size = n; } void swap(hkArray& a);
 	T* m_data;
-	int m_size; int getSize() const { return m_size; } hkBool isEmpty() const { return m_size == 0; } void popBack() { --m_size; }
+	int m_size; int getSize() const { return m_size; } hkBool isEmpty() const { return m_size == 0; } void popBack() { --m_size; } T& back() { return m_data[m_size - 1]; }
 	int m_capacityAndFlags;
 	T* begin() { return m_data; }
 	const T* begin() const { return m_data; }
@@ -297,8 +297,8 @@ public: hkArray(); ~hkArray(); hkArray& operator=(const hkArray& other); void pu
 class hkDefaultError : public hkError
 {
 public:
-	hkDefaultError(void (*errorReportFunction)(const char*, void*), void* errorReportObject);
-	virtual ~hkDefaultError();
+	hkDefaultError(void (*errorReportFunction)(const char*, void*), void* errorReportObject)
+		: m_errorFunction(errorReportFunction), m_errorObject(errorReportObject) {}
 	virtual void setEnabled(int id, hkBool enabled);
 	virtual hkBool isEnabled(int id);
 	virtual void enableAll();
@@ -306,6 +306,10 @@ public:
 	virtual void sectionBegin(int id, const char* sectionName);
 	virtual void sectionEnd();
 
+protected:
+	void showMessage(const char* what, int id, const char* desc, const char* file, int line, hkBool stackTrace);
+
+public:
 	hkPointerMap<int, int> m_disabledAssertIds;
 	hkArray<int> m_sectionIds;
 	void (*m_errorFunction)(const char*, void*);
@@ -376,7 +380,7 @@ public: void mul4(float); void sub4(const hkVector4&); void setZero4() { m_quad.
 	}
 	float& operator()(int i) { return m_quad.m128_f32[i]; } const float& operator()(int i) const; float dot4(const hkVector4&) const; float dot3(const hkVector4&) const;
 	void setMul4(float r, const hkVector4& a); void subMul4(float r, const hkVector4& a); void setInterpolate4(const hkVector4& a, const hkVector4& b, float t); void addMul4(float, const hkVector4&); void addMul4(const hkVector4&, const hkVector4&); void operator=(const hkVector4& v); __m128 m_quad;
-	inline void set(float a, float b, float c, float d = 0.0f) { m_quad.m128_f32[0] = a; m_quad.m128_f32[1] = b; m_quad.m128_f32[2] = c; m_quad.m128_f32[3] = d; } float lengthInverse3() const; float lengthInverse4() const; float length3() const; void setTransformedInversePos(const class hkTransform& a, const hkVector4& b); void normalize3() { mul4(lengthInverse3()); } void normalize4() { mul4(lengthInverse4()); }
+	inline void set(float a, float b, float c, float d = 0.0f) { m_quad.m128_f32[0] = a; m_quad.m128_f32[1] = b; m_quad.m128_f32[2] = c; m_quad.m128_f32[3] = d; } float lengthInverse3() const; float lengthInverse4() const; float length3() const; void setTransformedInversePos(const class hkTransform& a, const hkVector4& b); void setRotatedInverseDir(const class hkRotation& r, const hkVector4& b); void normalize3() { mul4(lengthInverse3()); } void normalize4() { mul4(lengthInverse4()); }
 };
 inline const float& hkVector4::operator()(int i) const { return m_quad.m128_f32[i]; }
 class hkMatrix3
@@ -450,18 +454,27 @@ extern hkThreadLocalData<hkThreadMemory*> hkThreadMemory__s_threadMemoryInstance
 
 inline hkThreadMemory* hkThreadMemory::getInstancePtr()
 {
-	return hkThreadMemory__s_threadMemoryInstance.getData();
+	hkThreadMemory* p = hkThreadMemory__s_threadMemoryInstance.getData();
+	return p;
 }
 
 inline hkThreadMemory& hkThreadMemory::getInstance()
 {
-	return *getInstancePtr();
+	return *hkThreadMemory__s_threadMemoryInstance.getData();
 }
 
 inline void hkReferencedObject::operator delete(void* p)
 {
 	hkReferencedObject* b = static_cast<hkReferencedObject*>(p);
 	hkThreadMemory::getInstance().deallocateChunk(p, b->m_memSizeAndFlags, HK_MEMORY_CLASS_OBJECT);
+}
+
+template <class T>
+inline void* hkSingleton<T>::operator new(unsigned int nbytes)
+{
+	hkReferencedObject* b = static_cast<hkReferencedObject*>(hkThreadMemory::getInstance().allocateChunk(static_cast<int>(nbytes), HK_MEMORY_CLASS_SINGLETON));
+	b->m_memSizeAndFlags = static_cast<unsigned short>(nbytes);
+	return b;
 }
 
 template <class T>

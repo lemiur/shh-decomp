@@ -829,9 +829,9 @@ void scripting::TScriptCharacter::RestoreOverriddenSequence(short seqIndex) // F
 	m_mySequences[seqIndex].SetBaseIndex(-1);
 }
 
-void scripting::TScriptCharacter::RemapSequence(short seqIndex, const char* names) // STUB: SHH 0x1119ba90 // Retail places the two anim handles after the new-expression temps (-0x24/-0x28); ours before them.
+void scripting::TScriptCharacter::RemapSequence(short seqIndex, const char* names) // STUB: SHH 0x1119ba90
 {
-	TStyle* pNewStyle = new TStyle;
+	TStyle* s = new TStyle;
 
 
 
@@ -845,16 +845,16 @@ void scripting::TScriptCharacter::RemapSequence(short seqIndex, const char* name
 	ASSERT(pSeqIndexStyle);
 	if (!pSeqIndexStyle)
 		return;
-	pNewStyle->SetType(pSeqIndexStyle->m_type);
-	pNewStyle->LoadAnimations(names);
-	pNewStyle->InitializeStyle();
+	s->SetType(pSeqIndexStyle->m_type);
+	s->LoadAnimations(names);
+	s->InitializeStyle();
 	{
-		TResource<HavokAnimationAPI::THavokAnimData> remappedAnim = pNewStyle->m_animRef[0].hAnim;
+		TResource<HavokAnimationAPI::THavokAnimData> remappedAnim = s->m_animRef[0].hAnim;
 		TResource<HavokAnimationAPI::THavokAnimData> originalAnim = TSequenceTable::GetSequence(seqIndex)->GetStyleData()->m_animRef[0].hAnim;
 		if (TAnimationAPI::Anim_GetLength(remappedAnim) < TAnimationAPI::Anim_GetLength(originalAnim))
 			Warning(WARNING_Scripting, TString("Remapped animation (%s) has a length shorter than original animation (%s) for sequence '%s'!  This is will cause glitchy looking animations and other asserts down the road!", names, TSequenceTable::GetSequence(seqIndex)->GetAnimName(), TSequenceTable::GetSequence(seqIndex)->GetName()));
 	}
-	m_remappedAnims.At(seqIndex) = pNewStyle;
+	m_remappedAnims.At(seqIndex) = s;
 }
 
 void scripting::TScriptCharacter::RestoreRemappedSequence(short seqIndex) // FUNCTION: SHH 0x1119bd40
@@ -982,19 +982,19 @@ void scripting::TScriptCharacter::SortStates() { // FUNCTION: SHH 0x1119c0d0
 }
 
 
-void scripting::TScriptCharacter::GatherMySequences(TArray<scripting::TSequence *>& sequences) // STUB: SHH 0x1119c170 // Retail places the two inline temps at -0x10 and -0x15; ours at -0x18 and -0x11.
+void scripting::TScriptCharacter::GatherMySequences(TArray<scripting::TSequence *>& sequences) // FUNCTION: SHH 0x1119c170
 {
 	int numSequences = TSequenceTable::GetNumSequences();
-	TSequence** pTable = TSequenceTable::GetSequences();
+	TSequence** seqTable = TSequenceTable::GetSequences();
 	for (int i = 0; i < numSequences; ++i)
 	{
-		if (!pTable[i]->IsExcluded())
+		if (!seqTable[i]->IsExcluded())
 		{
-			if (IsTypeOf(pTable[i]->GetOwnerType()))
-				sequences.Add(pTable[i]);
+			const TTypeInfoPrim& ownerType = seqTable[i]->GetOwnerType();
+			if (IsTypeOf(ownerType))
+				sequences.Add(seqTable[i]);
 		}
 	}
-
 }
 
 int scripting::TScriptCharacter::FindSequenceIndex(const char* seqName) const // FUNCTION: SHH 0x1119c210

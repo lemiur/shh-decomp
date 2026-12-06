@@ -6,6 +6,10 @@
 #include <limits.h>
 #include "Scripting.h"
 #include "XMLDataLoader.hpp"
+#include "Style.h"
+#include "../GCore/GObjects/TWeaponManager.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
 
 
 
@@ -128,80 +132,6 @@ const TScriptBind* TScriptBindList::FindScriptBind(const char* pszBindName) cons
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TScriptBindSystem::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1118f890
 {
 	formatter.XML_Element("ScriptBindListVersion1", m_BindList, 0, "id");
@@ -228,8 +158,37 @@ void TScriptBindSystem::LevelInit() // FUNCTION: SHH 0x1118f8c0
 	}
 }
 
+void TScriptBindSystem::FlagScriptBoundResources() // FUNCTION: SHH 0x1118f940
+{
+	if (!IStandard->base.pIF->pStaticParams || IStandard->base.pIF->pStaticParams->createPakMode.IsEmpty())
+		return;
 
+	TArray<TString> animNames;
+	IStandard->base.pIF->pRes->BeginDebugLock();
+	int numSequences = scripting::TSequenceTable::GetNumSequences();
+	scripting::TSequence** aSequences = scripting::TSequenceTable::GetSequences();
+	for (int i = 0; i < numSequences; ++i)
+	{
+		scripting::TSequence* pSeq = aSequences[i];
+		bool hasBind = pSeq->GetScriptBinds().Length() > 0;
+		if (!hasBind)
+		{
+			hasBind = GetIMSScriptBind(pSeq->GetIdsName()) != 0;
+		}
+		if (!pSeq || !hasBind)
+			continue;
 
+		scripting::TStyle::GenerateNames(pSeq->GetAnimName(), animNames);
+		for (unsigned int j = 0; j < animNames.Length(); ++j)
+		{
+			TIDString strAnim(animNames[j]);
+			TResource_Base* pRes = IStandard->base.pIF->pRes->GetResource(strAnim, RESOURCETYPE_SKELETON_ANIM);
+			if (pRes)
+				pRes->m_flags |= 0x40;
+		}
+	}
+	IStandard->base.pIF->pRes->EndDebugLock();
+}
 
 
 
@@ -348,6 +307,101 @@ void TScriptBindSystem::LevelInit() // FUNCTION: SHH 0x1118f8c0
 
 
 
+
+
+
+
+inline TAnimBind::TAnimBind()
+{
+	m_refCount = 0;
+}
+
+void TScriptBindSystem::ExcludeSequences(TArray<unsigned int>* pCategoryArray) // FUNCTION: SHH 0x1118fb70
+{
+	TArray<TAnimBind> dAnimBind;
+	TArray<TString> dAnimNames;
+	int lNumSequences = scripting::TSequenceTable::GetNumSequences();
+	scripting::TSequence** ppSeqTable = scripting::TSequenceTable::GetSequences();
+
+	for (int lSeq = 0; lSeq < lNumSequences; ++lSeq)
+	{
+		scripting::TSequence* pSequence = ppSeqTable[lSeq];
+		bool bExcluded = false;
+		if (pCategoryArray)
+		{
+			int lNumCategories = pCategoryArray->Length();
+			for (int lIndex = 0; lIndex < lNumCategories; ++lIndex)
+			{
+				if (pSequence->GetDefaultSequenceCategory().IsSet(pCategoryArray->At(lIndex)))
+				{
+					bExcluded = true;
+					break;
+				}
+			}
+		}
+
+		if (!bExcluded)
+			bExcluded = !CheckScriptBind(pSequence);
+
+		dAnimNames.Clear();
+		scripting::TStyle::GenerateNames(pSequence->GetAnimName(), dAnimNames);
+		for (unsigned int iAnim = 0; iAnim < dAnimNames.Length(); ++iAnim)
+		{
+			TIDString idsAnimName(dAnimNames[iAnim]);
+			bool bFound = false;
+			for (unsigned int i = 0, num = dAnimBind.Length(); i < num; ++i)
+			{
+				if (idsAnimName == dAnimBind[i].m_idsAnimName)
+				{
+					bFound = true;
+					if (!bExcluded)
+						dAnimBind[i].m_refCount++;
+				}
+			}
+			if (!bFound)
+			{
+				TAnimBind& animBind = dAnimBind.AddAndGet(TAnimBind());
+				animBind.m_idsAnimName = idsAnimName;
+				if (bExcluded)
+					animBind.m_refCount = 0;
+				else
+					animBind.m_refCount = 1;
+			}
+		}
+	}
+
+	for (int lSeq = 0; lSeq < lNumSequences; ++lSeq)
+	{
+		scripting::TSequence* pSequence = ppSeqTable[lSeq];
+		dAnimNames.Clear();
+		scripting::TStyle::GenerateNames(pSequence->GetAnimName(), dAnimNames);
+		bool bFound = false;
+		bool bWasExcluded = pSequence->m_bExcluded; // QUIRK: Original dead store preserved under /Od.
+		pSequence->m_bExcluded = false;
+		for (unsigned int iAnim = 0; iAnim < dAnimNames.Length(); ++iAnim)
+		{
+			TIDString idsAnimName(dAnimNames[iAnim]);
+			bFound = false;
+			for (unsigned int i = 0, num = dAnimBind.Length(); !bFound && i < num; ++i)
+			{
+				if (idsAnimName == dAnimBind[i].m_idsAnimName)
+				{
+					bFound = true;
+					if (dAnimBind[i].m_refCount == 0)
+					{
+						IStandard->base.pIF->pRes->BeginDebugLock();
+						TResource_Base* pRes = IStandard->base.pIF->pRes->GetResource(idsAnimName, RESOURCETYPE_SKELETON_ANIM);
+						if (pRes)
+							pRes->m_flags |= RESOURCEFLAG_DISABLED;
+						IStandard->base.pIF->pRes->EndDebugLock();
+						pSequence->m_bExcluded = true;
+						break;
+					}
+				}
+			}
+		}
+	}
+}
 
 void TScriptBindSystem::ExcludeAllScriptBindSequences() // FUNCTION: SHH 0x111901d0
 {
@@ -358,6 +412,171 @@ void TScriptBindSystem::ExcludeAllScriptBindSequences() // FUNCTION: SHH 0x11190
 		scripting::TSequence* sequence = aSequences[i];
 		sequence->m_bExcluded = sequence->GetScriptBinds().Length() > 0;
 	}
+}
+
+void TScriptBindSystem::LevelInitScriptBind(TScriptBind& rBind) // FUNCTION: SHH 0x11190230
+{
+	bool bMatched = false;
+	unsigned int ulWildcardLength = 0;
+	bool bNotBind = false;
+	TString bindString = rBind.m_strBindString;
+	if (bindString.Length() != 0 && bindString[0] == '!')
+	{
+		bNotBind = true;
+		bindString = rBind.m_strBindString.Mid(1, rBind.m_strBindString.Length() - 1);
+	}
+	if (bindString.GetLastChar() == '*')
+		ulWildcardLength = bindString.Length() - 1;
+
+	const char* bindPtr = bindString.GetBufPtr();
+	switch (rBind.m_lType)
+	{
+	case ScriptBindType_Level:
+		{
+			const char* pszLevelName = IStandard->base.pIF->pStaticParams->levelName.GetBufPtr();
+			bMatched = bNotBind
+				? !((ulWildcardLength > 0 && StrNICmp(bindPtr, pszLevelName, ulWildcardLength) == 0) || StrICmp(bindPtr, pszLevelName) == 0)
+				: ((ulWildcardLength > 0 && StrNICmp(bindPtr, pszLevelName, ulWildcardLength) == 0) || StrICmp(bindPtr, pszLevelName) == 0);
+
+			TFileName mapFilename;
+			if (IStandard->base.pIF->pRes->QueryPath(pszLevelName, RESOURCETYPE_SLAYEDSCENE, mapFilename))
+			{
+				const char* pFullPath = mapFilename.GetFullFilePath();
+				if (!StrIStr(pFullPath, "shell") && StrIStr(pFullPath, "test_levels"))
+					bMatched = true;
+			}
+		}
+		break;
+	case ScriptBindType_Character:
+		{
+			TScriptBindInstanceCounter* pCounter = m_pInstanceCounter;
+			if (pCounter)
+				bMatched = pCounter->m_CharacterNames.ContainsName(rBind.m_strBindString.GetBufPtr(), ulWildcardLength);
+		}
+		break;
+	case ScriptBindType_IMS:
+		if (ulWildcardLength > 0)
+		{
+			Warning(WARNING_Scripting, TString("'*' is not supported for IMS scriptbinds.  Bind \"%s\" will be ignored.", rBind.m_strBindName.GetBufPtr()));
+			bMatched = !rBind.m_bExclude;
+		}
+		else
+		{
+			TScriptBindInstanceCounter* pCounter = m_pInstanceCounter;
+			if (pCounter)
+				bMatched = pCounter->m_IMSNames.ContainsName(TIDString(rBind.m_strBindString));
+		}
+		break;
+	case ScriptBindType_Weapon:
+		bMatched = TWeaponManager::GetInstance()->IsWeaponLoaded(rBind.m_strBindString);
+		break;
+	}
+	rBind.m_bLoadSequence = bMatched ^ rBind.m_bExclude;
+}
+
+bool TScriptBindSystem::CheckScriptBind(scripting::TSequence* pSequence) // FUNCTION: SHH 0x11190670
+{
+	bool bLoadSequence = true;
+	bool bHasSequenceBinds = false;
+	bool bHasNegativeBind = false;
+	bool bThisIsNegativeBind = false;
+	ASSERT(pSequence != NULL);
+	if (pSequence)
+	{
+		const TArray<TString>& ScriptBinds = pSequence->GetScriptBinds();
+		if (StrICmp(pSequence->GetAnimName(), "lil_dialog_rockch_idle") == 0)
+		{
+			int a = 1; // QUIRK: Original debug breakpoint stub preserved under /Od.
+		}
+
+		const TString* itScriptBind = ScriptBinds.Begin();
+		const TString* itScriptBindEnd = ScriptBinds.End();
+		for (; itScriptBind != itScriptBindEnd; ++itScriptBind)
+		{
+			bHasSequenceBinds = true;
+			bLoadSequence = true;
+			bThisIsNegativeBind = false;
+
+			TString strBindString(itScriptBind->GetBufPtr());
+			strBindString.RemoveCharacter(' ');
+			strBindString.RemoveCharacter('\t');
+
+			TArray<TString> BindStringArray;
+			strBindString.GetDelimited(BindStringArray, '&', false);
+
+			TString* itSubString = BindStringArray.Begin();
+			TString* itEndString = BindStringArray.End();
+			for (; itSubString != itEndString; ++itSubString)
+			{
+				const TScriptBind* pBind = m_BindList.FindScriptBind(itSubString->GetBufPtr());
+				if (pBind)
+				{
+					if (pBind->m_strBindString.Length() != 0 && pBind->m_strBindString.GetBufPtr()[0] == '!')
+						bThisIsNegativeBind = true;
+
+					if (!pBind->m_bLoadSequence || (bThisIsNegativeBind && bHasNegativeBind))
+					{
+						bLoadSequence = false;
+						if (bThisIsNegativeBind)
+							bHasNegativeBind = true;
+						break;
+					}
+				}
+				else
+				{
+					Warning(WARNING_Scripting, TString("scriptbind substring \"%s\" for sequence \"%s\" is not found in ScriptBinds.xml and will be ignored!", itSubString->GetBufPtr(), pSequence->GetName()));
+				}
+			}
+
+			if (bLoadSequence && !bThisIsNegativeBind)
+				break;
+		}
+
+		if (!bHasSequenceBinds || !bLoadSequence)
+		{
+			TInteractiveMeshScriptBind* pBindIMS = GetIMSScriptBind(pSequence->GetIdsName());
+			if (pBindIMS)
+			{
+				const TString* itScriptBind = pBindIMS->m_dBindName.Begin();
+				const TString* itScriptBindEnd = pBindIMS->m_dBindName.End();
+				for (; itScriptBind != itScriptBindEnd; ++itScriptBind)
+				{
+					bLoadSequence = true;
+
+					TString strBindString(itScriptBind->GetBufPtr());
+					strBindString.RemoveCharacter(' ');
+					strBindString.RemoveCharacter('\t');
+
+					TArray<TString> BindStringArray;
+					strBindString.GetDelimited(BindStringArray, '&', false);
+
+					TString* itSubString = BindStringArray.Begin();
+					TString* itEndString = BindStringArray.End();
+					for (; itSubString != itEndString; ++itSubString)
+					{
+						const TScriptBind* pBind = m_BindList.FindScriptBind(itSubString->GetBufPtr());
+						if (pBind)
+						{
+							if (!pBind->m_bLoadSequence)
+							{
+								bLoadSequence = false;
+								break;
+							}
+						}
+						else
+						{
+							Warning(WARNING_Scripting, TString("scriptbind substring \"%s\" for sequence \"%s\" is not found in ScriptBinds.xml and will be ignored!", itSubString->GetBufPtr(), pSequence->GetName()));
+						}
+					}
+
+					if (bLoadSequence)
+						break;
+				}
+			}
+		}
+	}
+
+	return bLoadSequence;
 }
 
 
@@ -745,11 +964,6 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TInteractiveMeshScri
 // FUNCTION: SHH 0x11193e90 ??$XML_ElementList@UTInteractiveMeshScriptBind@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveMeshScriptBind@@@@H@Z
 
 // STUB: SHH 0x1118ef90 ?Deserialize@TScriptBindSystem@@QAEXXZ // The resource-load, XML, and level binding setup path still needs reconstruction.
-// STUB: SHH 0x1118f940 ?FlagScriptBoundResources@TScriptBindSystem@@QAEXXZ // The bind-type dispatch and resource or sequence call sites still need reconstruction.
-// STUB: SHH 0x1118fb70 ?ExcludeSequences@TScriptBindSystem@@QAEXPAU?$TArray@I@@@Z // The template instantiation still needs a retail comparison.
-
-// STUB: SHH 0x11190230 ?LevelInitScriptBind@TScriptBindSystem@@AAEXAAUTScriptBind@@@Z // The bind-type dispatch and resource or sequence call sites still need reconstruction.
-// STUB: SHH 0x11190670 ?CheckScriptBind@TScriptBindSystem@@AAE_NPAUTSequence@scripting@@@Z // The bind-type dispatch and resource or sequence call sites still need reconstruction.
 
 
 

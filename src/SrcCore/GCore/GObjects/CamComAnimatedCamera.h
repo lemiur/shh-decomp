@@ -101,7 +101,7 @@ struct TCamComAnimatedCamera : public TCameraControlComponentBase, public TContr
 	static bool AnimatedCameraPlaying(bool bCallFromCameraManager);
 	static void AnimatedCamera_ExecuteTransition(int slot, ICharacter* pCharacter);
 
-protected:
+protected: friend struct TCamComNavigationSHV;
 	static TCamComAnimatedCameraState sm_sharedState;
 
 public:

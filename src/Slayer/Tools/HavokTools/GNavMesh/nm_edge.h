@@ -70,7 +70,19 @@ inline bool TNMEdge::AddAreaFace(TNMFaceLocater face)
 	return false;
 }
 
-bool operator==(const TNMEdge& e1, const TNMEdge& e2);
+inline bool operator==(const TNMEdge& e1, const TNMEdge& e2)
+{
+	bool bEqual = false;
+	if (((e1.m_nV[0] == e2.m_nV[0] && e1.m_nV[1] == e2.m_nV[1])
+			|| (e1.m_nV[0] == e2.m_nV[1] && e1.m_nV[1] == e2.m_nV[0]))
+		&& ((e1.m_areaface[0].GetAreaIndex() == e2.m_areaface[0].GetAreaIndex()
+				&& e1.m_areaface[1].GetAreaIndex() == e2.m_areaface[1].GetAreaIndex())
+			|| (e1.m_areaface[0].GetAreaIndex() == e2.m_areaface[1].GetAreaIndex()
+				&& e1.m_areaface[1].GetAreaIndex() == e2.m_areaface[0].GetAreaIndex()))
+		&& e1.m_nEdgeAtrIdx == e2.m_nEdgeAtrIdx)
+		bEqual = true;
+	return bEqual;
+}
 
 inline TNMEdge::TNMEdge()
 {

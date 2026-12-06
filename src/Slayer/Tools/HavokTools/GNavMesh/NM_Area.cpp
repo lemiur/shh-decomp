@@ -551,16 +551,20 @@ unsigned int TNMArea::FindOrAddVertIndex(const TVector& v) // FUNCTION: SHH 0x10
 }
 
 
-unsigned short TNMArea::FindOrAddEdgeIndex(const TNMEdge& e) // STUB: SHH 0x1089ef50 // The retail diagnostic store and edge fallback have different control flow.
+unsigned short TNMArea::FindOrAddEdgeIndex(const TNMEdge& e) // FUNCTION: SHH 0x1089ef50
 {
+	if (e.m_areaface[0].m_area == 0 && (e.m_areaface[0].m_face == 0 || e.m_areaface[1].m_face == 18))
+	{
+		int bp = 1;
+	}
 	for (unsigned short edgeidx = 0; edgeidx < m_EdgeList.Length(); ++edgeidx)
 	{
 		if (e == m_EdgeList[edgeidx])
 		{
 			if (m_EdgeList[edgeidx].AddAreaFace(e.GetAreaFace1()))
 				return edgeidx;
-
-			Warning(WARNING_LevelDesign, "BAD NAV MESH: More than two nav mesh faces are sharing the same edge!!!");
+			else
+				Warning(WARNING_LevelDesign, "BAD NAV MESH: More than two nav mesh faces are sharing the same edge!!!");
 		}
 	}
 
@@ -819,20 +823,6 @@ TNMEdgeAtr::TNMEdgeAtr(TEdgeOptions& edgeopt)
 	m_Link1 = edgeopt.m_link1;
 }
 
-bool operator==(const TNMEdge& e1, const TNMEdge& e2)
-{
-	bool bEqual = false;
-	if (((e1.m_nV[0] == e2.m_nV[0] && e1.m_nV[1] == e2.m_nV[1])
-			|| (e1.m_nV[0] == e2.m_nV[1] && e1.m_nV[1] == e2.m_nV[0]))
-		&& ((e1.m_areaface[0].GetAreaIndex() == e2.m_areaface[0].GetAreaIndex()
-				&& e1.m_areaface[1].GetAreaIndex() == e2.m_areaface[1].GetAreaIndex())
-			|| (e1.m_areaface[0].GetAreaIndex() == e2.m_areaface[1].GetAreaIndex()
-				&& e1.m_areaface[1].GetAreaIndex() == e2.m_areaface[0].GetAreaIndex()))
-		&& e1.m_nEdgeAtrIdx == e2.m_nEdgeAtrIdx)
-		bEqual = true;
-	return bEqual;
-}
-
 TNMFace::TNMFace()
 	: m_nFaceAtrIdx(TNMEdge::INVALID_INDEX), m_center(FLT_MIN, FLT_MIN, FLT_MIN),
 	  m_faceFlags(0), m_fBlockerStatusChangeTime(0.0f)
@@ -880,14 +870,5 @@ bool operator==(const TNMFaceAtr& fa1, const TNMFaceAtr& fa2)
 	bEqual &= (fa1.m_windforce == fa2.m_windforce);
 	bEqual &= (fa1.m_surfaceforce == fa2.m_surfaceforce);
 	bEqual &= (fa1.m_pAdvNavObj == fa2.m_pAdvNavObj);
-	return bEqual;
-}
-
-bool operator==(const TNMEdgeAtr& ea1, const TNMEdgeAtr& ea2)
-{
-	bool bEqual = false;
-	bEqual = (ea1.m_Flags == ea2.m_Flags);
-	bEqual &= (ea1.m_Cost == ea2.m_Cost);
-	bEqual &= (ea1.m_Link1 == ea2.m_Link1);
 	return bEqual;
 }

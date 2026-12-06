@@ -6,10 +6,9 @@
 #include "IContainmentRegion.h"
 #include "GObjects/ICharacter.h"
 #include "StdRTTI.h"
-
-
-
-
+#include "AIWorkingMemory.h"
+#include "IAIHint.h"
+#include "GObjects/GO.h"
 
 
 
@@ -158,61 +157,66 @@ bool TAISensorTargetInContainmentRegion::UpdateTarget() // FUNCTION: SHH 0x10695
 
 
 
-bool TAISensorTargetInContainmentRegion::UpdateContainment() // STUB: SHH 0x10695590
+bool TAISensorTargetInContainmentRegion::UpdateContainment() // FUNCTION: SHH 0x10695590
 {
 
 
 
 
 
-	// Recover the update calls and state transitions.
+	IContainmentRegion* pRegion = m_pAI->GetBrain()->Get_ContainmentRegion();
+	if (pRegion)
+	{
+
+
+		TVector vPosition = m_pAI->GetPosition();
+
+		TAIWMFact factQuery;
+		factQuery.SetFactType(FACT_Task, 1.0f);
+		factQuery.SetTaskType(TASK_UseHint, 1.0f);
+
+
+
+		const TVector& vDest = m_pAI->GetBrain()->Get_DestPos();
+
+
+		if (!pRegion->PointInRegion(vPosition, 6.0f) &&
+			(m_pAI->GetBrain()->Get_NavStatus() == NAV_Unset || !pRegion->PointInRegion(vDest, 6.0f)))
+		{
+
+
+
+
+			TAIWMFact* pFactTask = m_pAI->GetWorkingMemory()->FindWMFact(factQuery);
+			if (pFactTask)
+			{
+
+				IAIHint* pHint = static_cast<IAIHint*>(TGO::GetObject(pFactTask->GetTargetObject(), false));
+				if (pHint && pRegion->PointInRegion(pHint->GetHintUsePosition(m_pAI), 6.0f))
+				{
+
+
+					return false;
+				}
+				else
+				{
+					m_pAI->GetWorkingMemory()->ClearWMFact(pFactTask);
+				}
+			}
+
+
+
+
+
+			pFactTask = m_pAI->GetWorkingMemory()->CreateWMFact(FACT_Task);
+			pFactTask->SetTaskType(TASK_UseHint, 1.0f);
+			pFactTask->SetFactFlags(0, 1.0f);
+			pFactTask->SetTargetObject(pRegion->GetID(), 1.0f);
+			m_pAI->GetBrain()->Set_SelectAction(true);
+		}
+	}
+
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 

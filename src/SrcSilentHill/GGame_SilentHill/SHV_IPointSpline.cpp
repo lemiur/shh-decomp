@@ -944,6 +944,266 @@ TVector TSplineCR::SecondDerivative(float time) // FUNCTION: SHH 0x10eb0620
 }
 
 
+
+
+void TSplineCR::GetNearestPointOnSpline(TVector& inputLocation, TSplineCRQueryParams& outputParams) // FUNCTION: SHH 0x10eae9a0
+{
+	float bestControlPointDistSq = 1e38f;
+	int bestControlPointIdx = 0;
+	TControlPoint* bestControlPoint = 0;
+	int firstControlPt = 1;
+	int lastControlPt = m_dpControlPoints.Length() - 2;
+	for (int ii = firstControlPt; ii <= lastControlPt; ++ii)
+	{
+		TControlPoint* currentControlPoint = m_dpControlPoints.At(ii);
+		ASSERT(currentControlPoint);
+		float currentControlPointDistSq = (inputLocation - currentControlPoint->m_position).LengthSquared();
+		if (currentControlPointDistSq < bestControlPointDistSq)
+		{
+			bestControlPointDistSq = currentControlPointDistSq;
+			bestControlPointIdx = ii;
+			bestControlPoint = currentControlPoint;
+		}
+	}
+
+	float intervalExtent_i;
+	float intervalExtent_mid;
+	float intervalExtent_j;
+	if (bestControlPointIdx == firstControlPt)
+	{
+		intervalExtent_i = 1.0f;
+		intervalExtent_mid = 1.5f;
+		intervalExtent_j = 2.0f;
+	}
+	else if (bestControlPointIdx == lastControlPt)
+	{
+		intervalExtent_i = (float)bestControlPointIdx - 1.0f;
+		intervalExtent_mid = (float)bestControlPointIdx - 0.5f;
+		intervalExtent_j = (float)bestControlPointIdx;
+	}
+	else
+	{
+		intervalExtent_i = (float)bestControlPointIdx - 0.5f;
+		intervalExtent_mid = (float)bestControlPointIdx;
+		intervalExtent_j = (float)bestControlPointIdx + 0.5f;
+	}
+
+	TVector interval_i;
+	TVector interval_j;
+	for (int ii = 0; ii < 30; ++ii)
+	{
+		interval_i = InterpVector(intervalExtent_i);
+		float distanceSq_i = (inputLocation - interval_i).LengthSquared();
+		interval_j = InterpVector(intervalExtent_j);
+		float distanceSq_j = (inputLocation - interval_j).LengthSquared();
+		if (distanceSq_i < distanceSq_j)
+		{
+			intervalExtent_j = intervalExtent_mid;
+		}
+		else
+		{
+			intervalExtent_i = intervalExtent_mid;
+		}
+		intervalExtent_mid = (intervalExtent_i + intervalExtent_j) * 0.5f;
+	}
+
+	TSplineCRQueryParams iterativeParams;
+	GetNearestPointByTime(intervalExtent_mid, iterativeParams, false);
+	outputParams.m_distanceToSpline = (inputLocation - iterativeParams.m_nearestSplinePoint).Length();
+	outputParams.m_nearestKeyframeIdx = bestControlPointIdx;
+	outputParams.m_nearestSplinePointTime = intervalExtent_mid;
+	outputParams.m_nearestSplinePoint = iterativeParams.m_nearestSplinePoint;
+	outputParams.m_velocity = iterativeParams.m_velocity;
+	outputParams.m_acceleration = iterativeParams.m_acceleration;
+}
+
+bool TSplineCR::Init() // FUNCTION: SHH 0x10ead9b0
+{
+	if (m_bInited)
+		return true;
+
+	if (m_dpControlPoints.Length() < 2)
+		return false;
+
+	m_bInited = true;
+
+	TControlPoint* pControlPoint = new TControlPoint(
+		m_dpControlPoints[0]->m_position + (m_dpControlPoints[0]->m_position - m_dpControlPoints[1]->m_position),
+		m_dpControlPoints[0]->m_up,
+		m_dpControlPoints[0]->m_bLinear,
+		m_dpControlPoints[0]->m_deviationUp,
+		m_dpControlPoints[0]->m_deviationDown,
+		m_dpControlPoints[0]->m_deviationRight,
+		m_dpControlPoints[0]->m_deviationLeft);
+	m_dpControlPoints.Insert(m_dpControlPoints.Begin(), pControlPoint);
+
+	unsigned int num = m_dpControlPoints.Length();
+	pControlPoint = new TControlPoint(
+		m_dpControlPoints[num - 1]->m_position + (m_dpControlPoints[num - 1]->m_position - m_dpControlPoints[num - 2]->m_position),
+		m_dpControlPoints[num - 1]->m_up,
+		m_dpControlPoints[num - 1]->m_bLinear,
+		m_dpControlPoints[num - 1]->m_deviationUp,
+		m_dpControlPoints[num - 1]->m_deviationDown,
+		m_dpControlPoints[num - 1]->m_deviationRight,
+		m_dpControlPoints[num - 1]->m_deviationLeft);
+	m_dpControlPoints.Add(pControlPoint);
+
+	if (m_pNextSpline && !m_pNextSpline->Init())
+	{
+		ClearAndDelete(m_dpControlPoints);
+		return false;
+	}
+
+	CalculateNumCombinedSegments();
+	return true;
+}
+
+void TSplineCR::ComputeArcLengths() // STUB: SHH 0x10eae110
+{
+	if (m_bArcLengthsCalculated)
+		return;
+
+	m_bArcLengthsCalculated = true;
+	m_totalLength = 0.0f;
+
+	for (unsigned int i = 0, num = NumSegments(); i < num; ++i)
+	{
+		m_dpControlPoints[i + 1]->SetFirstEighthDistance(SplineCRArcLength(0.0f, 0.125f, m_dpControlPoints[i]->m_position, m_dpControlPoints[i + 1]->m_position, m_dpControlPoints[i + 2]->m_position, m_dpControlPoints[i + 3]->m_position, 0.00001f));
+		m_dpControlPoints[i + 1]->SetSecondEighthDistance(SplineCRArcLength(0.125f, 0.25f, m_dpControlPoints[i]->m_position, m_dpControlPoints[i + 1]->m_position, m_dpControlPoints[i + 2]->m_position, m_dpControlPoints[i + 3]->m_position, 0.00001f));
+		m_dpControlPoints[i + 1]->SetThirdEighthDistance(SplineCRArcLength(0.25f, 0.375f, m_dpControlPoints[i]->m_position, m_dpControlPoints[i + 1]->m_position, m_dpControlPoints[i + 2]->m_position, m_dpControlPoints[i + 3]->m_position, 0.00001f));
+		m_dpControlPoints[i + 1]->SetFourthEighthDistance(SplineCRArcLength(0.375f, 0.5f, m_dpControlPoints[i]->m_position, m_dpControlPoints[i + 1]->m_position, m_dpControlPoints[i + 2]->m_position, m_dpControlPoints[i + 3]->m_position, 0.00001f));
+		m_dpControlPoints[i + 1]->SetFifthEighthDistance(SplineCRArcLength(0.5f, 0.625f, m_dpControlPoints[i]->m_position, m_dpControlPoints[i + 1]->m_position, m_dpControlPoints[i + 2]->m_position, m_dpControlPoints[i + 3]->m_position, 0.00001f));
+		m_dpControlPoints[i + 1]->SetSixthEighthDistance(SplineCRArcLength(0.625f, 0.75f, m_dpControlPoints[i]->m_position, m_dpControlPoints[i + 1]->m_position, m_dpControlPoints[i + 2]->m_position, m_dpControlPoints[i + 3]->m_position, 0.00001f));
+		m_dpControlPoints[i + 1]->SetSeventhEighthDistance(SplineCRArcLength(0.75f, 0.875f, m_dpControlPoints[i]->m_position, m_dpControlPoints[i + 1]->m_position, m_dpControlPoints[i + 2]->m_position, m_dpControlPoints[i + 3]->m_position, 0.00001f));
+		m_dpControlPoints[i + 1]->SetEighthEighthDistance(SplineCRArcLength(0.875f, 1.0f, m_dpControlPoints[i]->m_position, m_dpControlPoints[i + 1]->m_position, m_dpControlPoints[i + 2]->m_position, m_dpControlPoints[i + 3]->m_position, 0.00001f));
+		m_dpControlPoints[i + 1]->SetDistanceToNextPoint(m_dpControlPoints[i + 1]->FrontFirstEightEighthsDistance());
+		m_totalLength += m_dpControlPoints[i + 1]->m_distanceToNextPoint;
+	}
+}
+
+bool ISplineManager::Init() // STUB: SHH 0x10eabe70
+{
+	if (!IObject::Init())
+		return false;
+
+	s_pSplineManager = this;
+
+	TArray<int> idList;
+	unsigned int num = m_dSlayEdControlPoints.Length();
+	for (unsigned int i = 0; i < num; ++i)
+	{
+		int nid = m_dSlayEdControlPoints.At(i).m_nextPointID;
+		if (nid > 0 && !m_dSlayEdControlPoints[i].m_bNextPointIsNewSpline)
+		{
+			idList.Add(nid);
+			for (unsigned int j = 0; j < num; ++j)
+			{
+				int id = m_dSlayEdControlPoints.At(j).m_id;
+				if (nid == id)
+				{
+					m_dSlayEdControlPoints.At(i).m_pNext = &m_dSlayEdControlPoints[j];
+					break;
+				}
+			}
+		}
+		else if (m_dSlayEdControlPoints[i].m_bNextPointIsNewSpline)
+		{
+			for (unsigned int j = 0; j < num; ++j)
+			{
+				int id = m_dSlayEdControlPoints.At(j).m_id;
+				if (nid == id)
+				{
+					m_dSlayEdControlPoints.At(i).m_pNext = &m_dSlayEdControlPoints[j];
+					break;
+				}
+			}
+		}
+	}
+
+	for (unsigned int i = 0; i < num; ++i)
+	{
+		int id = m_dSlayEdControlPoints.At(i).m_id;
+		if (!idList.Contains(id))
+		{
+			TSplineCR* pSpline = new TSplineCR();
+			TStrippedIPointSpline* pCur = &m_dSlayEdControlPoints.At(i);
+			pSpline->m_id = pCur->m_id;
+			bool LoopFound = false;
+			TArray<TStrippedIPointSpline*> dLoopDetection;
+			while (pCur)
+			{
+				if (dLoopDetection.Contains(pCur))
+				{
+					LoopFound = true;
+					break;
+				}
+				else
+				{
+					dLoopDetection.Add(pCur);
+				}
+
+				TControlPoint* pControlPoint = new TControlPoint(
+					pCur->m_position,
+					pCur->m_up,
+					pCur->m_bLinear,
+					pCur->m_deviationUp,
+					pCur->m_deviationDown,
+					pCur->m_deviationLeft,
+					pCur->m_deviationRight);
+				pSpline->m_dpControlPoints.Add(pControlPoint);
+
+				if (pCur->m_bNextPointIsNewSpline)
+				{
+					pSpline->m_nextSplineID = pCur->m_pNext->m_id;
+					pCur = 0;
+				}
+				else
+				{
+					pCur = pCur->m_pNext;
+				}
+			}
+
+			if (LoopFound)
+			{
+				Warning(WARNING_LevelDesign, TString("Spline failed Init! You have a circular link IPointSpline in the level."));
+				pSpline->RemoveAll();
+				delete pSpline;
+			}
+			else if (!pSpline->Init())
+			{
+				Warning(WARNING_LevelDesign, TString("Spline failed Init! You must have a singluar IPointSpline in the level."));
+				pSpline->RemoveAll();
+				delete pSpline;
+			}
+			else
+			{
+				pSpline->ComputeArcLengths();
+				m_dpSplines.Add(pSpline);
+			}
+		}
+	}
+
+	m_dSlayEdControlPoints.Reset();
+
+	for (unsigned int i = 0, num = m_dpSplines.Length(); i < num; ++i)
+	{
+		if (m_dpSplines[i]->m_id > m_nextID)
+		{
+			m_nextID = m_dpSplines[i]->m_id + 1;
+		}
+	}
+
+	for (unsigned int i = 0, num = m_dpSplines.Length(); i < num; ++i)
+	{
+		if (m_dpSplines[i]->m_nextSplineID != -2)
+		{
+			m_dpSplines[i]->m_pNextSpline = GetSpline(m_dpSplines[i]->m_nextSplineID);
+		}
+	}
+
+	return true;
+}
+
 float TSplineCR::ArcLength(float Time1, float Time2) // FUNCTION: SHH 0x10eb07d0
 {
 	if (!m_bInited && !Init())
@@ -1016,6 +1276,115 @@ float TSplineCR::SegmentArcLength(unsigned int seg) // FUNCTION: SHH 0x10eb0aa0
 	return 0.0f;
 }
 
+float TSplineCR::FindTime(float dist, float accuracy) // FUNCTION: SHH 0x10eb0b50
+{
+	if (!m_bInited && !Init())
+		return 0.0f;
+
+	if (!m_bArcLengthsCalculated)
+		ComputeArcLengths();
+
+	if (dist < 0.0f)
+		return 0.0f;
+
+	if (dist > m_totalLength)
+	{
+		if (m_pNextSpline)
+			return NumSegments() + m_pNextSpline->FindTime(dist - m_totalLength, accuracy);
+		return NumSegments() - (double)0.001f;
+	}
+
+	float distLeft = dist;
+	float time = 0.0f;
+	int currPoint = 0;
+
+	while (distLeft > 0.0f && currPoint < m_dpControlPoints.Length())
+	{
+		float arcLength = m_dpControlPoints[currPoint + 1]->m_distanceToNextPoint;
+		float currDist = arcLength;
+		if (distLeft > arcLength)
+		{
+			distLeft -= currDist;
+			++currPoint;
+			time += 1.0f;
+		}
+		else
+		{
+			float t = 0.0f;
+			TControlPoint& cp = *m_dpControlPoints.At(currPoint + 1);
+			if (cp.m_bLinear)
+			{
+				time += distLeft / cp.DistanceToNextPoint();
+				return time;
+			}
+			if (distLeft - cp.FirstEighthDistance() > 0.0f)
+			{
+				t = 0.125f;
+				distLeft -= cp.FirstEighthDistance();
+				if (distLeft - cp.SecondEighthDistance() > 0.0f)
+				{
+					t = 0.25f;
+					distLeft -= cp.SecondEighthDistance();
+					if (distLeft - cp.ThirdEighthDistance() > 0.0f)
+					{
+						t = 0.375f;
+						distLeft -= cp.ThirdEighthDistance();
+						if (distLeft - cp.FourthEighthDistance() > 0.0f)
+						{
+							t = 0.5f;
+							distLeft -= cp.FourthEighthDistance();
+							if (distLeft - cp.FifthEighthDistance() > 0.0f)
+							{
+								t = 0.625f;
+								distLeft -= cp.FifthEighthDistance();
+								if (distLeft - cp.SixthEighthDistance() > 0.0f)
+								{
+									t = 0.75f;
+									distLeft -= cp.SixthEighthDistance();
+									if (distLeft - cp.SeventhEighthDistance() > 0.0f)
+									{
+										t = 0.875f;
+										distLeft -= cp.SeventhEighthDistance();
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+
+			TVector c0 = m_dpControlPoints[currPoint]->Position();
+			TVector c1 = m_dpControlPoints[currPoint + 1]->Position();
+			TVector c2 = m_dpControlPoints[currPoint + 2]->Position();
+			TVector c3 = m_dpControlPoints[currPoint + 3]->Position();
+			TVector p1 = SplineCRInterp(t, c0, c1, c2, c3);
+			TVector p2;
+			float delta = 0.0f;
+			while (distLeft > 0.0f)
+			{
+				t += accuracy;
+				p2 = SplineCRInterp(t, c0, c1, c2, c3);
+				delta = (p2 - p1).Length();
+				distLeft -= delta;
+				p1 = p2;
+			}
+			if (distLeft != 0.0f)
+			{
+				t -= (-distLeft / delta) * accuracy;
+			}
+			time += t;
+		}
+	}
+
+	static float lastTime = 0.0f;
+	if (time < lastTime)
+	{
+		int a = 1; // RULE-EXCEPTION: R4, original debug breakpoint trap (confirmed in Slayer_d.pdb)
+	}
+	lastTime = time;
+	return time;
+}
+
 void TSplineCR::SetRenderSpline(bool bEnable) // FUNCTION: SHH 0x10eb1590
 {
 	m_bRenderSpline = bEnable;
@@ -1031,6 +1400,64 @@ void TSplineCR::SetRenderVolume(bool bEnable) // FUNCTION: SHH 0x10eb15c0
 	if (m_pNextSpline)
 	{
 		m_pNextSpline->SetRenderVolume(bEnable);
+	}
+}
+
+void TSplineCR::RenderSpline(float Increment, bool bWholeSpline) // FUNCTION: SHH 0x10eb15f0
+{
+	bool First = true;
+	unsigned int num = NumSegments();
+	TRGBA SplineColor(1.0f, 1.0f, 0.0f, 1.0f);
+	TRGBA UpColor(1.0f, 1.0f, 0.0f, 1.0f);
+	TVector lastSplinePos;
+	float velocity;
+	float t = 0.0f;
+	while (t <= num)
+	{
+		if (t == num)
+			t -= 0.01f;
+		unsigned int seg = (unsigned int)t;
+		float segtime = t - seg;
+		TMatrix4 mat;
+		if (m_dpControlPoints[seg + 1]->m_bLinear)
+		{
+			mat.Set(
+				SplineCRMatrix3(segtime,
+					m_dpControlPoints[seg]->m_position, m_dpControlPoints[seg + 1]->m_position,
+					m_dpControlPoints[seg + 2]->m_position, m_dpControlPoints[seg + 3]->m_position,
+					velocity, g_vY),
+				m_dpControlPoints[seg + 1]->m_position + (m_dpControlPoints[seg + 2]->m_position - m_dpControlPoints[seg + 1]->m_position) * segtime);
+		}
+		else
+		{
+			mat = SplineCRMatrix4(segtime,
+				m_dpControlPoints[seg]->m_position, m_dpControlPoints[seg + 1]->m_position,
+				m_dpControlPoints[seg + 2]->m_position, m_dpControlPoints[seg + 3]->m_position,
+				m_dpControlPoints[seg]->m_up, m_dpControlPoints[seg + 1]->m_up,
+				m_dpControlPoints[seg + 2]->m_up, m_dpControlPoints[seg + 3]->m_up,
+				velocity);
+		}
+
+		if (First)
+		{
+			First = false;
+			TRnd3DPrim::RealLine(mat.rl, mat.rl + mat.ry * 10.0f, UpColor, false, -1);
+		}
+		else
+		{
+			TRnd3DPrim::RealLine(mat.rl, mat.rl + mat.ry * 10.0f, UpColor, false, -1);
+			TRnd3DPrim::RealLine(lastSplinePos, mat.rl, SplineColor, false, -1);
+			SplineColor.g += Increment;
+			if (SplineColor.g > 1.0f)
+				SplineColor.g = 0.0f;
+		}
+		lastSplinePos = mat.rl;
+		t += Increment;
+	}
+
+	if (bWholeSpline && m_pNextSpline)
+	{
+		m_pNextSpline->RenderSpline(Increment, false);
 	}
 }
 
