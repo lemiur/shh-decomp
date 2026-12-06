@@ -1,13 +1,7 @@
 // TOnOffCycle.cpp -- fixed or randomized on/off timing.
 #include "TOnOffCycle.h"
 #include "StdRandom.h"
-
-// Clamp a remaining interval before calculating its progress ratio.
-static inline float ClampCycleTime(float remaining, float total)
-{
-	float nonnegativeTime = remaining > 0.0f ? remaining : 0.0f;
-	return total > nonnegativeTime ? nonnegativeTime : total;
-}
+#include "StdMathTrig.h"
 
 void TOnOffCycle::Init(float fOnTime, float fOffTime) // FUNCTION: SHH 0x10cadda0
 {
@@ -70,7 +64,7 @@ void TOnOffCycle::SetOff() // FUNCTION: SHH 0x10cadf90
 }
 
 
-TOnOffCycle::ECYCLE_STATE TOnOffCycle::Tick(float fElapsed) // STUB: SHH 0x10cadfd0 // Interval clamping and the state transition temporaries differ.
+TOnOffCycle::ECYCLE_STATE TOnOffCycle::Tick(float fElapsed) // FUNCTION: SHH 0x10cadfd0
 {
 	if (m_fRemainingOffTime <= 0.0f)
 	{
@@ -90,14 +84,14 @@ TOnOffCycle::ECYCLE_STATE TOnOffCycle::Tick(float fElapsed) // STUB: SHH 0x10cad
 
 	if (m_fRemainingOffTime > m_fTotalOffTime)
 	{
-		float fClampedOnTime = ClampCycleTime(m_fRemainingONtime, m_fTotalOnTime);
+		float fClampedOnTime = MClamp(m_fRemainingONtime, 0.0f, m_fTotalOnTime);
 		m_fCurrentRatio = (m_fTotalOnTime - fClampedOnTime) / m_fTotalOnTime;
 		m_fRampRatio = m_fCurrentRatio;
 		m_eState = STATE_ON;
 	}
 	else
 	{
-		float fClampedOffTime = ClampCycleTime(m_fRemainingOffTime, m_fTotalOffTime);
+		float fClampedOffTime = MClamp(m_fRemainingOffTime, 0.0f, m_fTotalOffTime);
 		m_fCurrentRatio = (m_fTotalOffTime - fClampedOffTime) / m_fTotalOffTime;
 		m_fRampRatio = 1.0 - m_fCurrentRatio;
 		m_eState = STATE_OFF;
