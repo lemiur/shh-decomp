@@ -38,6 +38,7 @@ struct TBoundBox
 	bool Contains2D_XZ(const TBoundBox& bb, float fExtend) const;
 	void SplitOct(TBoundBox* box) const;
 	void Reset();
+	void SetOrigin(const TVector& vOrigin);
 	void GenerateCornerVectors(TVector* pDst) const;
 	float ClosestDistanceToPoint(const TVector& vPoint) const;
 };
@@ -51,6 +52,12 @@ inline void TBoundBox::Reset() // FUNCTION: SHH 0x10092ba0
 {
 	m_vMin.Set(1.0e38f, 1.0e38f, 1.0e38f);
 	m_vMax.Set(-1.0e38f, -1.0e38f, -1.0e38f);
+}
+
+inline void TBoundBox::SetOrigin(const TVector& vOrigin) // FUNCTION: SHH 0x1103c510
+{
+	m_vMax += vOrigin;
+	m_vMin += vOrigin;
 }
 
 inline void TBoundBox::Scale(const TVector& vScale) // STUB: SHH 0x103314c0 // TVector(const TVectorP&) inlined in StdMathVector.h vs out-of-line call in retail
