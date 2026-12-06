@@ -7,7 +7,7 @@
 #include "../../GScriptCore/ScriptCharacter.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 unsigned int MoveCondition_Get(const char* pName);
-static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+static inline TEInterface* IEngine() { return IStandard->base.pIF; } static inline bool EqualsI(const TString& a, const char* b) { return StrICmp(*a, b) == 0; }
 // GLOBAL: SHH 0x11a9fc5c
 static TDodgeTable* g_pDodgeTableList;
 
@@ -477,7 +477,7 @@ bool TDodgeEntry::Process(const char* string, int index) // FUNCTION: SHH 0x1070
 
 
 
-TDodgeTable* TDodgeTable::Cache(const char* szTableName, const scripting::TScriptCharacter* pDst, unsigned char type) // STUB: SHH 0x10701ca0 // Needs inline EqualsI(const TString&, const char*) in StdString.h:233
+TDodgeTable* TDodgeTable::Cache(const char* szTableName, const scripting::TScriptCharacter* pDst, unsigned char type) // FUNCTION: SHH 0x10701ca0
 {
 	if (!szTableName)
 	{
@@ -487,7 +487,7 @@ TDodgeTable* TDodgeTable::Cache(const char* szTableName, const scripting::TScrip
 	TString lockName("%s", szTableName, pDst->GetScriptName());
 	for (TDodgeTable* pScan = g_pDodgeTableList; pScan; pScan = pScan->pNext)
 	{
-		if (EqualsI(pScan->pLockInfo->lockName.GetBufPtr(), szTableName))
+		if (EqualsI(pScan->pLockInfo->lockName, szTableName))
 		{
 			++pScan->pLockInfo->lockCount;
 			return pScan;
