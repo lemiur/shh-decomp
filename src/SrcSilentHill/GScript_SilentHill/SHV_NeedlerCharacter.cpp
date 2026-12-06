@@ -23,7 +23,7 @@ static scripting::TScriptCharacterDefImpl<char_script_Needler> tmp_cs_Needler_("
 	RegisterBoneGroup(1, "upperBody");
 	RegisterBoneGroup(2, "lowerBody");
 	RegisterBoneGroup(7, "fullBody");
-
+// flags: /D GCORE_IMPORT
 
 
 
@@ -420,7 +420,7 @@ void char_script_Needler::HandleWoundDamageType(bool& bHandled, EAICharClass& at
 // FUNCTION: SHH 0x109f7a70 ?Enter@?$TScriptState_needler_navigation@Uchar_script_Needler@@@@UAEXXZ
 // FUNCTION: SHH 0x109f7ab0 ?Exit@?$TScriptState_needler_navigation@Uchar_script_Needler@@@@UAEXXZ
 // FUNCTION: SHH 0x109f7af0 ?SetAnim@?$TScriptState_needler_navigation@Uchar_script_Needler@@@@UAEXXZ
-// STUB: SHH 0x109f7bf0 ?ScoreControl@?$TScriptState_needler_navigation@Uchar_script_Needler@@@@UAE_NXZ
+// FUNCTION: SHH 0x109f7bf0 ?ScoreControl@?$TScriptState_needler_navigation@Uchar_script_Needler@@@@UAE_NXZ
 // FUNCTION: SHH 0x109f80a0 ?ExecuteNavigation@?$TScriptState_needler_navigation@Uchar_script_Needler@@@@UAEXM@Z
 // FUNCTION: SHH 0x109f83b0 ?ExecuteMoves@?$TScriptState_needler_navigation@Uchar_script_Needler@@@@UAEXM@Z
 // FUNCTION: SHH 0x109f8430 ?DuringCommitted@?$TScriptState_needler_navigation@Uchar_script_Needler@@@@UAEXM@Z

@@ -48,7 +48,7 @@ void IParticleSynthTemplate::Tick(const TGTickParams& params) // FUNCTION: SHH 0
 	DoTick(params.elapsed);
 }
 
-void IParticleSynthTemplate::RenderSetup(const TGTickParams&, unsigned short renderList) // STUB: SHH 0x107411b0 // Recover the renderer and page-list temporaries around the particle interface call.
+void IParticleSynthTemplate::RenderSetup(const TGTickParams&, unsigned short renderList) // STUB: SHH 0x107411b0 // Retail copies uninitialized [esp+0x54] to [esp+0x50] before GetInterface().
 {
 	TFXParticleInstance* pInstance = GetParticleInstance();
 	TParticleSynthInterface* pRenderer = TParticleSynthInterface::GetInterface();
@@ -89,13 +89,13 @@ void IParticleSynthTemplate::Render() // FUNCTION: SHH 0x107413d0
 {
 }
 
-int IParticleSynthTemplate::DoTick(float elapsed) // STUB: SHH 0x107413e0 // Recover the out-of-line vector subtraction and the world-matrix temporary.
+int IParticleSynthTemplate::DoTick(float elapsed) // FUNCTION: SHH 0x107413e0
 {
 	int result = 0;
 	// The PC build constructs a world-matrix copy before the pre-process hook.
 	TMatrix4 tmWorld(Mtx_GetWorld());
 	Tick_PreProcess();
-	m_instance.Tick(elapsed, Mtx_GetWorld(), Mtx_GetLastWorld().GetTranslation() - Mtx_GetWorld().GetTranslation(),
+	m_instance.Tick(elapsed, Mtx_GetWorld(), Mtx_GetLastWorld().rl - Mtx_GetWorld().rl,
 		GetMovementNorm(), IsPositionDirty());
 	Tick_PostProcess();
 	return result;
@@ -113,8 +113,11 @@ IParticleSynthSystemParams::IParticleSynthSystemParams() // FUNCTION: SHH 0x1074
 	GetScriptDef()->SetPersistent(true);
 }
 
-IParticleSynthSystemParams::~IParticleSynthSystemParams() // STUB: SHH 0x107415d0 // Retail retains initialization of a destructor local whose source is unresolved.
+IParticleSynthSystemParams::~IParticleSynthSystemParams() // FUNCTION: SHH 0x107415d0
 {
+	// Original debug-breakpoint quirk retained in retail PC build.
+	int debugBreak = 0;
+	debugBreak++;
 }
 
 void IParticleSynthSystemParams::Prop_Serialize() // FUNCTION: SHH 0x10741640

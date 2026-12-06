@@ -67,7 +67,29 @@ struct TScriptState_stalk : public scripting::TScriptStateImpl<T>
 		c.Stalk_UpdateState();
 	}
 
-	virtual bool ScoreControl();
+	virtual bool ScoreControl()
+	{
+		T& c = *this->m_character;
+		{
+			if (c.bIdleOnly)
+				return false;
+
+			const bool bHeldWeaponValid = (c.IV.ReEquip_InStalk || (c.IV.IsEquipped && (c.Item_IsMeleeInHand() || c.Item_IsTempInHand()))) ? true : false;
+			const bool bCanStalk = (c.giCommand_On(7, 0) > 0 && bHeldWeaponValid && c.tCoughTimer.time == 0.0 && !c.Item_IsWeaponInHand(1, -1)) ? true : false;
+			const bool bInStalk = (this == c.GetCurrentState());
+			const bool bIsBusy = c.IV.IsBusy();
+			const bool bBusyInState = (bInStalk && bIsBusy) ? true : false;
+			const bool bBusyNotInState = (!bInStalk && bIsBusy) ? true : false;
+			const bool bAttachingToIMS = c.bIMS_AttemptingToAttach;
+			const bool bPlayerCanStalk = (!bBusyNotInState && (bBusyInState || bCanStalk) && !bAttachingToIMS) ? true : false;
+			const bool bAICanStalk = (bPlayerCanStalk && c.stalkTarget != 0 && !c.stalkTargetIsFar) ? true : false;
+			const bool bAllowEnterState = (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) ? bPlayerCanStalk : bAICanStalk;
+			if (bInStalk && !bAllowEnterState && c.replicatedControls.ctrlSpeed == 0.0 && c.replicatedControls.ctrlCameraSpeed == 0.0
+				&& !c.IsCurSequence(c.sIdle_FromStalk) && !c.IsCurSequence(c.sIdle_FromStalk_Hurt))
+				c.Blend(c.Nav_HurtStateNeeded() ? c.sIdle_FromStalk_Hurt : c.sIdle_FromStalk, 0, 10, false);
+			return bAllowEnterState;
+		}
+	}
 
 	virtual void ExecuteNavigation(float elapsed)
 	{
@@ -80,7 +102,35 @@ struct TScriptState_stalk : public scripting::TScriptStateImpl<T>
 		c.Stalk_UpdateState();
 	}
 
-	virtual void ExecuteMoves(float elapsed);
+	virtual void ExecuteMoves(float elapsed)
+	{
+		T& c = *this->m_character;
+		if (c.Player_Controlled() && c.GetID() == c.GetPlayerID())
+		{
+			c.Target_FindProspects();
+			c.Target_StalkState_FindCharacterProspects();
+			if (c.bCanSelectNewTarget && ((c.replicatedControls.ctrlCameraX < -0.2f && MAbs(c.replicatedControls.ctrlCameraY) < MAbs(c.replicatedControls.ctrlCameraX))
+				|| (c.replicatedControls.ctrlCameraX > 0.2f && MAbs(c.replicatedControls.ctrlCameraY) < MAbs(c.replicatedControls.ctrlCameraX))))
+			{
+				int newTarget = (c.replicatedControls.ctrlCameraX < -0.2f && MAbs(c.replicatedControls.ctrlCameraY) < MAbs(c.replicatedControls.ctrlCameraX))
+					? c.GetTargetLeft(c.stalkTarget) : c.GetTargetRight(c.stalkTarget);
+				if (newTarget != 0)
+				{
+					c.stalkTarget = newTarget;
+					c.bCanSelectNewTarget = false;
+					c.bFacingNewTarget = false;
+				}
+			}
+			else if (!c.bCanSelectNewTarget && c.replicatedControls.ctrlCameraSpeed <= 0.1f)
+			{
+				c.bCanSelectNewTarget = true;
+			}
+			if (!c.bFacingNewTarget && MAbs(c.grFacingAngle(c.Target_Dir(c.stalkTarget))) <= 30.0f)
+			{
+				c.bFacingNewTarget = true;
+			}
+		}
+	}
 
 	virtual void DuringCommitted(float elapsed)
 	{

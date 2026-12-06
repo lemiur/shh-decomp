@@ -2073,7 +2073,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sentinel_Struggle) // FUNCTION: SHH 0x10b1f850
 	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle, char_script_Human, TFrameRangeCondition condition(30, 30, 0), c.DisplayButtonPressPrompt(true, -1);) // FUNCTION: SHH 0x10b1feb0
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle, char_script_Human, TFrameRangeCondition condition(31, 99, -1), ) // FUNCTION: SHH 0x10b1fee0
-	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle, char_script_Human, TFrameRangeCondition condition(100, 100, 0), if (c.iButtonPressCounter > 7) { c.IMS_SwitchState("Success", "sentinelAttachmentPoint", false); } else { c.Damage(MMin(25.0f, c.Health_GetPoints() - 1.0f), 0); }) // STUB: SHH 0x10b1ff00
+	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle, char_script_Human, TFrameRangeCondition condition(100, 100, 0), if (c.iButtonPressCounter > 7) { c.IMS_SwitchState("Success", "sentinelAttachmentPoint", false); } else { float damage = MathMin(25.0f, (float)(c.Health_GetPoints() - 1.0)); c.Damage(damage, 0); }) // FUNCTION: SHH 0x10b1ff00
 
 
 
@@ -2084,7 +2084,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sentinel_Struggle) // FUNCTION: SHH 0x10b1f850
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle, char_script_Human, TFrameRangeCondition condition(101, 199, -1), ) // FUNCTION: SHH 0x10b1ff90
-	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle, char_script_Human, TFrameRangeCondition condition(200, 200, 0), if (c.iButtonPressCounter > 14) { c.IMS_SwitchState("Success", "sentinelAttachmentPoint", false); } else { c.Damage(MMin(25.0f, c.Health_GetPoints() - 1.0f), 0); }) // STUB: SHH 0x10b1ffb0
+	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle, char_script_Human, TFrameRangeCondition condition(200, 200, 0), if (c.iButtonPressCounter > 14) { c.IMS_SwitchState("Success", "sentinelAttachmentPoint", false); } else { float damage = MathMin(25.0f, (float)(c.Health_GetPoints() - 1.0)); c.Damage(damage, 0); }) // FUNCTION: SHH 0x10b1ffb0
 
 
 
@@ -2095,7 +2095,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Sentinel_Struggle) // FUNCTION: SHH 0x10b1f850
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle, char_script_Human, TFrameRangeCondition condition(201, 280, -1), ) // FUNCTION: SHH 0x10b20040
-	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle, char_script_Human, TFrameRangeCondition condition(281, 281, 0), if (c.iButtonPressCounter > 20) { c.IMS_SwitchState("Success", "sentinelAttachmentPoint", false); } else { c.Damage(MMin(25.0f, c.Health_GetPoints() - 1.0f), 0); }) // STUB: SHH 0x10b20060
+	SCRIPT_SEQUENCE_EVENT(seq_Sentinel_Struggle, char_script_Human, TFrameRangeCondition condition(281, 281, 0), if (c.iButtonPressCounter > 20) { c.IMS_SwitchState("Success", "sentinelAttachmentPoint", false); } else { float damage = MathMin(25.0f, (float)(c.Health_GetPoints() - 1.0)); c.Damage(damage, 0); }) // FUNCTION: SHH 0x10b20060
 
 
 

@@ -569,10 +569,12 @@ template void TScriptState_stalk<char_script_Order>::Enter();
 template void TScriptState_stalk<char_script_Order>::Exit();
 // STUB: SHH 0x108fa9a0 ?SetAnim@?$TScriptState_stalk@Uchar_script_Order@@@@UAEXXZ
 template void TScriptState_stalk<char_script_Order>::SetAnim();
-// STUB: SHH 0x108fab30 ?ScoreControl@?$TScriptState_stalk@Uchar_script_Order@@@@UAE_NXZ
+// STUB: SHH 0x108fab30 ?ScoreControl@?$TScriptState_stalk@Uchar_script_Order@@@@UAE_NXZ // 98.8% (773/773): bAllowEnterState and bCanStalk slots shifted vs X360 PDB
+template bool TScriptState_stalk<char_script_Order>::ScoreControl();
 // FUNCTION: SHH 0x108faf00 ?ExecuteNavigation@?$TScriptState_stalk@Uchar_script_Order@@@@UAEXM@Z
 template void TScriptState_stalk<char_script_Order>::ExecuteNavigation(float);
-// STUB: SHH 0x108fb020 ?ExecuteMoves@?$TScriptState_stalk@Uchar_script_Order@@@@UAEXM@Z
+// FUNCTION: SHH 0x108fb020 ?ExecuteMoves@?$TScriptState_stalk@Uchar_script_Order@@@@UAEXM@Z
+template void TScriptState_stalk<char_script_Order>::ExecuteMoves(float);
 // FUNCTION: SHH 0x108fb500 ?DuringCommitted@?$TScriptState_stalk@Uchar_script_Order@@@@UAEXM@Z
 template void TScriptState_stalk<char_script_Order>::DuringCommitted(float);
 // FUNCTION: SHH 0x108fc0d0 ??_G?$TScriptState_stalk@Uchar_script_Order@@@@UAEPAXI@Z
