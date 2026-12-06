@@ -14,6 +14,9 @@
 #include "ICollisionPrimitive.h"
 #include "StdMathTrig.h"
 #include "GameCharState.h"
+#include "HavokCharacterProxyApi.h"
+#include "HavokUtilities.h"
+#include "../../GMesh/GMAnimMeshAHO.h"
 
 
 
@@ -333,48 +336,48 @@ void ICharacter::EnablePhysicsDebugMode(bool enable) // FUNCTION: SHH 0x105670a0
 
 void ICharacter::Event_ProcessProxyConstraints(const hkArray<hkpRootCdPoint>& manifold, hkpSimplexSolverInput& input) // STUB: SHH 0x10567130
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_physics.m_allowStepUp = false;
+	m_physics.m_blockedByWall = false;
+	bool bAHOActive = m_pMesh->IsAHOActive();
+	int numManifold = manifold.getSize();
+	for (int i = numManifold - 1; i >= 0; --i)
+	{
+		const hkpRootCdPoint& contact = manifold[i];
+		bool bIgnore = false;
+		TEventParams_Bump params;
+		physics::TCollisionRep* otherRep = physics::GetRep(contact.m_rootCollidableB);
+		if (!otherRep)
+			continue;
+		params.m_contactPoint = physics::ToSlayerVector(contact.m_contact.getPosition());
+		params.m_normal = physics::CastVector(contact.m_contact.getNormal());
+		params.m_incomingVelocity = physics::ToSlayerVector(input.m_velocity);
+		params.m_rep = m_worldCollisionRep;
+		params.m_otherRep = otherRep;
+		params.m_time = contact.m_contact.getDistance();
+		params.m_pTouched = otherRep->GetOwner();
+		TEventOutput_Bump output;
+		Event_Bump(params, output);
+		if (output.m_ignoreCollision)
+		{
+			bIgnore = true;
+		}
+		else if (params.m_pTouched)
+		{
+			TEventParams_Bump otherBump(params);
+			otherBump.m_rep = otherRep;
+			otherBump.m_otherRep = m_worldCollisionRep;
+			otherBump.m_pTouched = this;
+			otherRep->GetOwner()->Event_Bump(otherBump, output);
+			if (output.m_ignoreCollision)
+				bIgnore = true;
+		}
+		if (bIgnore)
+		{
+			if (i < input.m_numConstraints - 1)
+				input.m_constraints[i] = input.m_constraints[i + 1];
+			input.m_numConstraints--;
+		}
+	}
 
 
 
@@ -784,8 +787,6 @@ void ICharacter::Event_BumpObject(const TEventParams_Bump& params, TEventOutput_
 		if (TGO::Object_Damage(params.m_pTouched, damage))
 			output.m_ignoreCollision = true;
 	}
-
-
 
 
 
@@ -2253,45 +2254,45 @@ TVector ICharacter::GameAdjustQueuedMotion(const TVector& incoming, float elapse
 	return incoming;
 }
 
-void ICharacter::ResetPhysics(const TGTickParams& params) // STUB: SHH 0x1056f850
+void ICharacter::ResetPhysics(const TGTickParams& params) // FUNCTION: SHH 0x1056f850
 {
+	if (m_linearDamping != 0.0)
+	{
+		float damping = expf(-m_linearDamping * params.elapsed);
+		SetVelocity(GetVelocity() * damping);
+	}
+	if (m_bFrictionSnap)
+	{
+		SetVelocity(TVector(0.0f, GetVelocity().y, 0.0f));
+	}
+	else
+	{
+		TVector newVelocity = GetVelocity();
+		newVelocity.y = 0.0f;
+		float speed = newVelocity.Length();
+		speed -= (m_bFrictionSnap ? 0.0f : m_friction) * params.elapsed;
+		if (speed <= 0.0)
+		{
+			speed = 0.0f;
+			newVelocity = TVector(0.0f, 0.0f, 0.0f);
+		}
+		else
+		{
+			newVelocity.Normalize();
+			newVelocity.x *= speed;
+			newVelocity.y *= speed;
+			newVelocity.z *= speed;
+		}
+		newVelocity.y = GetVelocity().y;
+		SetVelocity(newVelocity);
 
 
 
 
 
+		ASSERTMSG((GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (GetVelocity()).x, (GetVelocity()).y, (GetVelocity()).z, __LINE__, __FILE__));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	}
 }
 
 
@@ -2560,8 +2561,8 @@ void ICharacter::SetRigidBodiesKeyframed(bool Keyframed) // FUNCTION: SHH 0x1057
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10573200 ??0TEventParams_Bump@@QAE@ABU0@@Z
-// STUB: SHH 0x10573310 ??4hkpSurfaceConstraintInfo@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10573200 ??0TEventParams_Bump@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10573310 ??4hkpSurfaceConstraintInfo@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10573520 ??_GTBoundShapeSetupData@physics@@UAEPAXI@Z
 // FUNCTION: SHH 0x105736d0 ??_ETBoundSphereSetupData@physics@@UAEPAXI@Z
 // FUNCTION: SHH 0x10573a10 ??1TBoundSphereSetupData@physics@@UAE@XZ
