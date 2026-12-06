@@ -29,7 +29,7 @@ void TNMArea::CacheFaceCenters() // FUNCTION: SHH 0x1089cb10
 }
 
 
-void TNMArea::CacheVertEdgeRelationships() // STUB: SHH 0x1089cb70 // The edge incidence reserve path and branch layout differ.
+void TNMArea::CacheVertEdgeRelationships() // FUNCTION: SHH 0x1089cb70 // The edge incidence reserve path and branch layout differ.
 {
 
 
@@ -45,7 +45,7 @@ void TNMArea::CacheVertEdgeRelationships() // STUB: SHH 0x1089cb70 // The edge i
 		{
 			if (m_EdgeList[edgeidx].m_nV[0] == vertidx || m_EdgeList[edgeidx].m_nV[1] == vertidx)
 			{
-				if (!m_VertEdgeList.At(vertidx).Contains(edgeidx))
+				if (!m_VertEdgeList[vertidx].Contains(edgeidx))
 					m_VertEdgeList.At(vertidx).Add(edgeidx);
 			}
 		}

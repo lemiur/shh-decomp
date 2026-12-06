@@ -14,8 +14,9 @@ enum hkResult
 enum HK_MEMORY_CLASS
 {
 	HK_MEMORY_CLASS_BASE = 1,
+	HK_MEMORY_CLASS_OBJECT = 20,
 	HK_MEMORY_CLASS_ARRAY = 22,
-	HK_MEMORY_CLASS_SINGLETON = 23, HK_MEMORY_CLASS_CDINFO = 30,
+	HK_MEMORY_CLASS_SINGLETON = 23, HK_MEMORY_CLASS_STREAM = 25, HK_MEMORY_CLASS_CDINFO = 30,
 	HK_MEMORY_CLASS_COLLIDE = 38,
 	HK_MEMORY_CLASS_CONSTRAINT = 43,
 	HK_MEMORY_CLASS_ENTITY = 44,
@@ -248,7 +249,6 @@ public:
 		MESSAGE_ERROR = 3
 	};
 
-	virtual ~hkError();
 	virtual int message(Message, int, const char*, const char*, int) = 0;
 	virtual void setEnabled(int, hkBool) = 0;
 	virtual hkBool isEnabled(int) = 0;
@@ -259,7 +259,7 @@ public:
 
 template <class T>
 class hkPointerMapBase
-{ public: void clear(); hkResult remove(T key); void insert(T key, T value); T getWithDefault(T key, T defaultValue) const;
+{ public: ~hkPointerMapBase(); void clear(); hkResult remove(T key); void insert(T key, T value); T getWithDefault(T key, T defaultValue) const;
 protected:
 	T* m_elem;
 	int m_numElems;
@@ -458,6 +458,19 @@ inline hkThreadMemory& hkThreadMemory::getInstance()
 	return *getInstancePtr();
 }
 
+inline void hkReferencedObject::operator delete(void* p)
+{
+	hkReferencedObject* b = static_cast<hkReferencedObject*>(p);
+	hkThreadMemory::getInstance().deallocateChunk(p, b->m_memSizeAndFlags, HK_MEMORY_CLASS_OBJECT);
+}
+
+template <class T>
+inline void hkSingleton<T>::operator delete(void* p)
+{
+	hkReferencedObject* b = static_cast<hkReferencedObject*>(p);
+	hkThreadMemory::getInstance().deallocateChunk(p, b->m_memSizeAndFlags, HK_MEMORY_CLASS_SINGLETON);
+}
+
 // Havok's per-class allocator: objects come from the thread memory's chunk lists and record their size in
 // m_memSizeAndFlags, which the matching delete passes back.
 #define HK_DECLARE_CLASS_ALLOCATOR(MEMORY_CLASS) \
@@ -532,6 +545,13 @@ template <class T>
 inline T* hkAllocateStack(int n, const char*)
 {
 	return static_cast<T*>(hkThreadMemory::getInstance().allocateStack(n * sizeof(T)));
+}
+
+template <class T>
+inline void hkDeallocate(T* ptr)
+{
+	hkThreadMemory& memory = hkThreadMemory::getInstance();
+	memory.deallocate(ptr);
 }
 
 template <class T>
