@@ -38,31 +38,31 @@ struct TWeaponComponentController
 };
 #include "../../../SrcOptionalLibs/TSaxParser/TSaxParser.h"
 #include "StdRTTI.h"
+#include "WpnComCasing.h"
+#include "WpnComHighlight.h"
+#include "../WpnComAmmoPool.h"
+#include "../TGCoreInterface.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TWeaponComponentBase* TWeaponComponentController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10438270
+{
+	if (StrICmp(name, "WeaponComponentBase") == 0) { TWeaponComponentBase* p = new TWeaponComponentBase(); p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Melee") == 0) { TWeaponComponentMelee* p = new TWeaponComponentMelee(); p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Equip") == 0) { TWeaponComponentEquip* p = new TWeaponComponentEquip(); p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Pickup") == 0) { TWeaponComponentPickup* p = new TWeaponComponentPickup(); p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Pack") == 0) { TWeaponComponentPack* p = new TWeaponComponentPack(); p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Ammo") == 0) { TWeaponComponentAmmo* p = new TWeaponComponentAmmo(); p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "AmmoPool") == 0) { TWeaponComponentAmmoPool* p = new TWeaponComponentAmmoPool(); p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Shoot") == 0) { TWeaponComponentShoot* p = new TWeaponComponentShoot(); p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "ShootBurst") == 0) { TWeaponComponentShootBurst* p = new TWeaponComponentShootBurst(); p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "ShootAuto") == 0) { TWeaponComponentShootAuto* p = new TWeaponComponentShootAuto(); p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "OmniLight") == 0) { TWeaponComponentOmniLight* p = new TWeaponComponentOmniLight(); p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Casing") == 0) { TWeaponComponentCasing* p = new TWeaponComponentCasing(); p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Attach") == 0) { TWeaponComponentAttach* p = new TWeaponComponentAttach(); p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "GlowSubMesh") == 0) { TWeaponComponentHighlight* p = new TWeaponComponentHighlight(); p->XML_Serialize(f); return p; }
+	return TGCoreInterface::GetGCoreInterface()->ConstructCustomWeaponComponents(f, name);
+}
 
 
 
@@ -1482,68 +1482,68 @@ void IWeapon::StopAnimation() // FUNCTION: SHH 0x1043dab0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IWeapon::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1043db90
+{
+	if (params.elapsed <= 0.0f)
+		return;
+	if (!m_pMesh || (m_pMesh && !m_pMesh->m_pModel.IsResourceValid()))
+	{
+		m_bWpnPosUpdated = false;
+		return;
+	}
+	if (Weapon_GeneralComponentQuestion(WEAPON_QUESTION_BEING_INSPECTED, 0))
+	{
+		m_bWpnPosUpdated = false;
+		return;
+	}
+	IMesh::Tick(params);
+	if (!IsHeld())
+	{
+		TBoundSphere sphere;
+		m_pMesh->m_pModel->GetBoundSphere(sphere);
+		if (!TGO::InViewFrustum(sphere.m_center, sphere.m_radius))
+		{
+			m_bWpnPosUpdated = false;
+			return;
+		}
+	}
+	m_accuracyMod.Update(params.elapsed);
+	if (m_pMesh)
+	{
+		if (m_animCurrentlyPlaying)
+		{
+			m_currentAnimElapsed += params.elapsed;
+			if (m_currentAnimElapsed >= m_currentAnimLength)
+			{
+				if (m_animIsLooping)
+					m_currentAnimElapsed -= m_currentAnimLength;
+				else
+				{
+					m_currentAnimElapsed = 0.0f;
+					m_animCurrentlyPlaying = false;
+				}
+			}
+			float fTweenWeight = 1.0f;
+			if (m_currentAnimTween > 0.0f)
+			{
+				m_currentAnimTween -= params.elapsed;
+				fTweenWeight = MClamp(1.0f - (m_currentAnimTween / (m_animTween * TTickTime::m_tickTime)), 0.0f, 1.0f);
+			}
+			m_pMesh->UpdateSlotAnimTime(0, m_currentAnimElapsed * (float)TTickTime::m_tps, fTweenWeight != 1.0f, fTweenWeight, params.elapsed);
+		}
+		else if (m_animHasPlayed)
+		{
+			m_pMesh->UpdateSlotAnimTime(0, m_currentAnimLength * (float)TTickTime::m_tps, false, 1.0f, params.elapsed);
+			m_animHasPlayed = false;
+		}
+	}
+	TickFade(params);
+	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
+	{
+		m_components[i]->Tick(params);
+	}
+	m_bWpnPosUpdated = false;
+}
 
 
 
@@ -2223,3 +2223,5 @@ template IInstance* TScriptDefTemplate<IWeapon>::CreateDefaultInstance();
 // FUNCTION: SHH 0x10448ab0 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
 // FUNCTION: SHH 0x10448bd0 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
 // FUNCTION: SHH 0x10448dd0 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
+// FUNCTION: SHH 0x10443420 ?Update@?$TSmoother@M@@QAEXM@Z
+// FUNCTION: SHH 0x104465a0 ??$Smooth@M@@YAMABM0AAMMM@Z
