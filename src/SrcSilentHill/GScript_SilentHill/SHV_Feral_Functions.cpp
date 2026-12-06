@@ -4,6 +4,7 @@
 #include "SHV_SequenceCategories.h"
 #include "AutoGenCharSeq.h"
 #include "IWoundManager.h"
+#include "../../Slayer/Standard/StdMathTrig.h"
 
 
 
@@ -151,8 +152,97 @@ void char_script_Feral::ExecuteConditionalScripts(float elapsed) // FUNCTION: SH
 
 
 
-// STUB: SHH 0x1095e050 ?Stalk_UpdateState@char_script_Feral@@UAEXXZ
-// Stalk_UpdateState - The movement selection and state transitions still need reconstruction.
+void char_script_Feral::Stalk_UpdateState() // FUNCTION: SHH 0x1095e050
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
+	if (IMS_IsUsingIMS(0))
+		return;
+	c.Anim_Translate(false, false, true);
+	const bool bInMeleeCombat = c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0);
+	const bool bFacingTarget = MAbs(c.Target_Angle(0)) <= 180.0;
+	short sTargetSequence = sq_idx_Feral_Stalk_Idle;
+	float fDegsToFacing = 0.0f;
+	TVector vToTarget;
+	if (c.AI_GetTargetCharClass() != -1)
+	{
+		c.AI_GetFacingToTarget(vToTarget);
+		fDegsToFacing = c.AI_GetAngleToFacing(vToTarget);
+	}
+	if (bInMeleeCombat || c.bInTransition || c.bInTurn)
+	{
+		if (!bInMeleeCombat)
+			c.Anim_SetSpeed(1.0f, 0);
+		return;
+	}
+	else if (fDegsToFacing >= 70.0 && fDegsToFacing <= 130.0)
+	{
+		sTargetSequence = sq_idx_Feral_TurnL_Stalk;
+	}
+	else if (fDegsToFacing >= 131.0 && fDegsToFacing <= 180.0)
+	{
+		sTargetSequence = sq_idx_Feral_TurnR_180;
+		c.Turn_AnimSpeed_Min = 0.4f;
+		c.Turn_AnimSpeed_Max = 0.4f;
+	}
+	else if (fDegsToFacing <= -70.0 && fDegsToFacing >= -130.0)
+	{
+		sTargetSequence = sq_idx_Feral_TurnR_Stalk;
+	}
+	else if (fDegsToFacing <= -131.0 && fDegsToFacing >= -180.0)
+	{
+		sTargetSequence = sq_idx_Feral_TurnL_180;
+		c.Turn_AnimSpeed_Min = 0.4f;
+		c.Turn_AnimSpeed_Max = 0.4f;
+	}
+	else if (!(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min))
+	{
+		if (c.IsCurSequence(sq_idx_Feral_StalkR) || c.IsCurSequence(sq_idx_Feral_IdleL) || c.IsCurSequence(sq_idx_Feral_IdleF_Turn_IdleL))
+		{
+			if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 90.0f, 90.0f))
+				sTargetSequence = sq_idx_Feral_IdleL_Turn_IdleR;
+			else if (!(STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, -90.0f, 90.0f)))
+				sTargetSequence = sq_idx_Feral_IdleL_Trans_RunF;
+			else
+				sTargetSequence = sq_idx_Feral_StalkR;
+		}
+		else if (c.IsCurSequence(sq_idx_Feral_StalkL) || c.IsCurSequence(sq_idx_Feral_IdleR) || c.IsCurSequence(sq_idx_Feral_IdleF_Turn_IdleR))
+		{
+			if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, -90.0f, 90.0f))
+				sTargetSequence = sq_idx_Feral_IdleR_Turn_IdleL;
+			else if (!(STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 90.0f, 90.0f)))
+				sTargetSequence = sq_idx_Feral_IdleR_Trans_RunF;
+			else
+				sTargetSequence = sq_idx_Feral_StalkL;
+		}
+		else if (c.IsCurSequence(sq_idx_Feral_RunF) || c.IsCurSequence(sq_idx_Feral_StalkB) || c.IsCurSequence(sq_idx_Feral_Stalk_Idle))
+		{
+			if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, -90.0f, 90.0f))
+				sTargetSequence = sq_idx_Feral_IdleF_Trans_IdleL;
+			else if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 90.0f, 90.0f))
+				sTargetSequence = sq_idx_Feral_IdleF_Trans_IdleR;
+			else if (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f))
+				sTargetSequence = sq_idx_Feral_RunF;
+			else
+				sTargetSequence = sq_idx_Feral_StalkB;
+		}
+	}
+	else if (c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min)
+	{
+		if (c.IsCurSequence(sq_idx_Feral_RunF))
+			sTargetSequence = sq_idx_Feral_RunF_Attack;
+	}
+	else if (c.IsCurSequence(sq_idx_Feral_StalkR) || c.IsCurSequence(sq_idx_Feral_IdleL))
+	{
+		sTargetSequence = sq_idx_Feral_IdleL;
+	}
+	else if (c.IsCurSequence(sq_idx_Feral_StalkL) || c.IsCurSequence(sq_idx_Feral_IdleR))
+	{
+		sTargetSequence = sq_idx_Feral_IdleR;
+	}
+	if (!c.IsCurSequence(sTargetSequence))
+		c.Blend(sTargetSequence, 0, 10, false);
+	c.Nav_UpdateStickControl();
+}
 
 
 
