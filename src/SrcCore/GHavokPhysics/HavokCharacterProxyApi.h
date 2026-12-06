@@ -110,6 +110,8 @@ TProxyMoveCheckInfo::TSupportedState ConvertState(hkpSurfaceInfo::SupportedState
 
 namespace factory
 {
+	template <class T>
+	T* InstantiateHavokClass();
 	template <class T, class A1, class A2>
 	T* InstantiateHavokClass(A1& a1, A2& a2);
 	template <class T, class A1>

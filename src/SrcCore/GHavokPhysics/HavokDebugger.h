@@ -40,6 +40,7 @@ TConsoleDebugDisplay* CreateMemoryDebugDisplay();
 
 #include "../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
 #include "../../Slayer/Tools/HavokTools/HavokReflection.h"
+#include "../../Slayer/Tools/HavokTools/HavokSystemApi.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 class hkpPhysicsContext : public hkReferencedObject {};
@@ -47,10 +48,67 @@ class hkVisualDebugger : public hkReferencedObject {};
 
 template <class T> class hkThreadLocalData;
 
+class hkStopwatch
+{
+public:
+	static unsigned __int64 getTicksPerSecond();
+};
+
+struct hkMonitorStreamFrameInfo
+{
+	enum AbsoluteTimeCounter
+	{
+		ABSOLUTE_TIME_TIMER_0 = 0,
+		ABSOLUTE_TIME_TIMER_1 = 1,
+		ABSOLUTE_TIME_NOT_TIMED = -1
+	};
+	const char* m_heading;
+	int m_indexOfTimer0;
+	int m_indexOfTimer1;
+	unsigned int m_absoluteTimeCounter;
+	float m_timerFactor0;
+	float m_timerFactor1;
+	int m_threadId;
+	int m_frameStreamStart;
+	int m_frameStreamEnd;
+	hkMonitorStreamFrameInfo();
+};
+
+template <class T>
+class hkObjectArray : public hkArray<T>
+{
+public:
+	hkObjectArray() {}
+	~hkObjectArray();
+	void pushBack(const T& e);
+};
+
 class hkMonitorStreamAnalyzer
 {
 public:
-	struct Node;
+	struct CursorKeys
+	{
+		hkBool m_upPressed;
+		hkBool m_downPressed;
+		hkBool m_leftPressed;
+		hkBool m_rightPressed;
+	};
+	struct Node
+	{
+		float m_value[8];
+		unsigned short m_count[8];
+		hkArray<Node*> m_children;
+		double m_absoluteStartTime;
+		Node* m_parent;
+		const char* m_name;
+		unsigned int m_userFlags;
+		unsigned int m_type;
+		~Node();
+		static void operator delete(void* p);
+	};
+	static Node* makeStatisticsTreeForSingleFrame(const char* frameStart, const char* frameEnd, const hkMonitorStreamFrameInfo& info, const char* rootNodeName, hkBool isSingleFrame);
+	static void mergeTreesForCombinedThreadSummary(Node* masterTree, Node* addTree, int index, int numThreads, float smoothingFactor);
+	static Node* navigateMonitors(const CursorKeys& keys, Node* currentNode);
 };
 
 class hkMonitorStream
@@ -60,6 +118,7 @@ public:
 	void __cdecl reset();
 	void __cdecl resize(int newSize);
 	char* getStart() { return m_start; }
+	char* getEnd() { return m_end; }
 	char* getCapacity() { return m_capacity; }
 
 	char* m_start;

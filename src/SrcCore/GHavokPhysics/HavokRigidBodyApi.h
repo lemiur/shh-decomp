@@ -60,13 +60,90 @@ enum hkpUpdateCollisionFilterOnEntityMode
 	HK_UPDATE_FILTER_ON_ENTITY_DISABLE_ENTITY_ENTITY_COLLISIONS_ONLY = 1
 };
 
-class hkpGroupFilter
+struct hkpCollisionInput;
+struct hkpShapeRayCastInput;
+struct hkpWorldRayCastInput;
+class hkpShapeContainer;
+class hkpBvTreeShape;
+class hkAabb;
+class hkpCollidable;
+class hkpCdBody;
+class hkpShape;
+
+class hkpCollidableCollidableFilter
 {
 public:
+	virtual ~hkpCollidableCollidableFilter() {}
+	virtual hkBool isCollisionEnabled(const hkpCollidable& a, const hkpCollidable& b) const = 0;
+};
+
+class hkpShapeCollectionFilter
+{
+public:
+	virtual hkBool isCollisionEnabled(const hkpCollisionInput& input, const hkpCdBody& a, const hkpCdBody& b, const hkpShapeContainer& bContainer, unsigned int bKey) const = 0;
+	virtual hkBool isCollisionEnabled(const hkpCollisionInput& input, const hkpCdBody& collectionBodyA, const hkpCdBody& collectionBodyB, const hkpShapeContainer& containerShapeA, const hkpShapeContainer& containerShapeB, unsigned int keyA, unsigned int keyB) const = 0;
+	virtual int numShapeKeyHitsLimitBreached(const hkpCollisionInput& input, const hkpCdBody& bodyA, const hkpCdBody& bodyB, const hkpBvTreeShape* bvTreeShapeB, hkAabb& aabb, unsigned int* shapeKeysInOut, int shapeKeysCapacity) const = 0;
+	virtual ~hkpShapeCollectionFilter() {}
+};
+
+class hkpRayShapeCollectionFilter
+{
+public:
+	virtual hkBool isCollisionEnabled(const hkpShapeRayCastInput& aInput, const hkpShape& bShape, const hkpShapeContainer& bContainer, unsigned int bKey) const = 0;
+	virtual ~hkpRayShapeCollectionFilter() {}
+};
+
+class hkpRayCollidableFilter
+{
+public:
+	virtual ~hkpRayCollidableFilter() {}
+	virtual hkBool isCollisionEnabled(const hkpWorldRayCastInput& a, const hkpCollidable& collidableB) const = 0;
+};
+
+class hkpCollisionFilter : public hkReferencedObject,
+	public hkpCollidableCollidableFilter,
+	public hkpShapeCollectionFilter,
+	public hkpRayShapeCollectionFilter,
+	public hkpRayCollidableFilter
+{
+public:
+	HK_DECLARE_CLASS_ALLOCATOR((HK_MEMORY_CLASS)0x26);
+	hkpCollisionFilter();
+	virtual ~hkpCollisionFilter() {}
+	virtual hkBool isCollisionEnabled(const hkpCollidable& a, const hkpCollidable& b) const = 0;
+	virtual hkBool isCollisionEnabled(const hkpCollisionInput& input, const hkpCdBody& a, const hkpCdBody& b, const hkpShapeContainer& bContainer, unsigned int bKey) const = 0;
+	virtual hkBool isCollisionEnabled(const hkpCollisionInput& input, const hkpCdBody& collectionBodyA, const hkpCdBody& collectionBodyB, const hkpShapeContainer& containerShapeA, const hkpShapeContainer& containerShapeB, unsigned int keyA, unsigned int keyB) const = 0;
+	virtual hkBool isCollisionEnabled(const hkpShapeRayCastInput& aInput, const hkpShape& bShape, const hkpShapeContainer& bContainer, unsigned int bKey) const = 0;
+	virtual hkBool isCollisionEnabled(const hkpWorldRayCastInput& a, const hkpCollidable& collidableB) const = 0;
+	virtual int numShapeKeyHitsLimitBreached(const hkpCollisionInput& input, const hkpCdBody& bodyA, const hkpCdBody& bodyB, const hkpBvTreeShape* bvTreeShapeB, hkAabb& aabb, unsigned int* shapeKeysInOut, int shapeKeysCapacity) const { return shapeKeysCapacity; }
+	unsigned int m_padBase[2]; /* +0x18..+0x1F */
+	unsigned int m_type; /* +0x20 */
+	unsigned int m_pad[3]; /* +0x24..+0x2F */
+};
+
+class hkpGroupFilter : public hkpCollisionFilter
+{
+public:
+	hkpGroupFilter();
+	virtual ~hkpGroupFilter();
+	void enableCollisionsBetween(int layerA, int layerB);
+	void disableCollisionsBetween(int layerA, int layerB);
+	void enableCollisionsUsingBitfield(unsigned int layerBitsA, unsigned int layerBitsB);
+	void disableCollisionsUsingBitfield(unsigned int layerBitsA, unsigned int layerBitsB);
 	static inline int getLayerFromFilterInfo(unsigned int filterInfo)
 	{
 		return filterInfo & 0x1f;
 	}
+	virtual hkBool isCollisionEnabled(const hkpCollidable& a, const hkpCollidable& b) const;
+	virtual hkBool isCollisionEnabled(const hkpCollisionInput& input, const hkpCdBody& a, const hkpCdBody& b, const hkpShapeContainer& bContainer, unsigned int bKey) const;
+	virtual hkBool isCollisionEnabled(const hkpCollisionInput& input, const hkpCdBody& collectionBodyA, const hkpCdBody& collectionBodyB, const hkpShapeContainer& containerShapeA, const hkpShapeContainer& containerShapeB, unsigned int keyA, unsigned int keyB) const;
+	virtual hkBool isCollisionEnabled(const hkpShapeRayCastInput& aInput, const hkpShape& bShape, const hkpShapeContainer& bContainer, unsigned int bKey) const;
+	virtual hkBool isCollisionEnabled(const hkpWorldRayCastInput& a, const hkpCollidable& collidableB) const;
+	int m_nextFreeSystemGroup; /* +0x30 */
+	unsigned int m_collisionLookupTable[32]; /* +0x34 */
+	unsigned int m_padAlign[3]; /* +0xB4..+0xBF */
+	hkVector4 m_pad256[4]; /* +0xC0..+0xFF */
+	virtual int dummyUnused() { return 0; }
 };
 
 class hkpCdBody

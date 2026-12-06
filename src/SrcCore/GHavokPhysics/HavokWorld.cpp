@@ -9,178 +9,118 @@
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 #include <d3d9.h>
 #include "HavokRigidBody.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10fa4da0 // physics::TCollisionFilter::TCollisionFilter(). Body reconstruction is open.
-
-
-
-
-
-
-// STUB: SHH 0x10fa4e40 // hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpCollidable& a, const hkpCollidable& b) const. Body reconstruction is open.
-
-
-
-
-
-// STUB: SHH 0x10fa4e70 // hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpCollisionInput& input, const hkpCdBody& a, const hkpCdBody& b, const hkpShapeContainer& bContainer, unsigned int bKey) const. Body reconstruction is open.
-
-
-
-
-
-// STUB: SHH 0x10fa4eb0 // hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpShapeRayCastInput& aInput, const hkpShape& bShape, const hkpShapeContainer& bContainer, unsigned int bKey) const. Body reconstruction is open.
-
-
-
-
-
-// STUB: SHH 0x10fa4ef0 // hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpWorldRayCastInput& a, const hkpCollidable& collidableB) const. Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10fa3db0 // void physics::TBroadPhaseBorder::maxPositionExceededCallback(hkpEntity* body). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10fa3ea0 // physics::TSectorShape::TSectorShape(const physics::TMeshProps& props). Body reconstruction is open.
+#include "HavokCollisionProcessor.h"
+#include "HavokCharacterProxyApi.h"
+#include "../GCore/GObjects/ICharacterCapsules.h"
+#include "../GCore/GObjects/ICharacter.h"
+#include "../GCore/GObjects/GO.h"
+#include "../GCore/GObjects/ILevelProperties.h"
+#include "../../Slayer/StdGlobal/EGlobalPhysicsClasses.h"
+#include "../../Slayer/Tools/HavokTools/HavokSerialization.h"
+#include "StdMem_Track.h"
+
+namespace physics
+{
+namespace import
+{
+const TResource<TSectorCollisionData> ImportSceneSector(const TString& name);
+}
+
+namespace debug
+{
+void AssignSectorCollision(TArray<TRndImmGeometry*>& geoList, const float* dVertexComponent, int nVertexComponent, const unsigned short* dIndexComponent, int nIndexComponent);
+}
+
+namespace factory
+{
+template <class T>
+T* InstantiateHavokClass()
+{
+	return new T();
+}
+template <class T, class A1>
+T* InstantiateHavokClass(A1& a1)
+{
+	return new T(a1);
+}
+}
+
+struct TCollisionFilter : public hkpGroupFilter
+{
+	TCollisionFilter();
+	virtual hkBool isCollisionEnabled(const hkpCollidable& a, const hkpCollidable& b) const;
+	virtual hkBool isCollisionEnabled(const hkpCollisionInput& input, const hkpCdBody& a, const hkpCdBody& b, const hkpShapeContainer& bContainer, unsigned int bKey) const;
+	virtual hkBool isCollisionEnabled(const hkpShapeRayCastInput& aInput, const hkpShape& bShape, const hkpShapeContainer& bContainer, unsigned int bKey) const;
+	virtual hkBool isCollisionEnabled(const hkpWorldRayCastInput& a, const hkpCollidable& collidableB) const;
+};
+
+struct TBroadPhaseBorder : public hkpBroadPhaseBorder
+{
+	TBroadPhaseBorder(hkpWorld* world, hkpWorldCinfo::BroadPhaseBorderBehaviour type) : hkpBroadPhaseBorder(world, type) {}
+	virtual void maxPositionExceededCallback(hkpEntity* body);
+};
+}
+
+physics::TCollisionFilter::TCollisionFilter() // FUNCTION: SHH 0x10fa4da0
+{
+	int i = 1;
+}
+
+hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpCollidable& a, const hkpCollidable& b) const // FUNCTION: SHH 0x10fa4e40
+{
+	return hkpGroupFilter::isCollisionEnabled(a, b);
+}
+
+hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpCollisionInput& input, const hkpCdBody& a, const hkpCdBody& b, const hkpShapeContainer& bContainer, unsigned int bKey) const // FUNCTION: SHH 0x10fa4e70
+{
+	return hkpGroupFilter::isCollisionEnabled(input, a, b, bContainer, bKey);
+}
+
+hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpShapeRayCastInput& aInput, const hkpShape& bShape, const hkpShapeContainer& bContainer, unsigned int bKey) const // FUNCTION: SHH 0x10fa4eb0
+{
+	return hkpGroupFilter::isCollisionEnabled(aInput, bShape, bContainer, bKey);
+}
+
+hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpWorldRayCastInput& a, const hkpCollidable& collidableB) const // FUNCTION: SHH 0x10fa4ef0
+{
+	return hkpGroupFilter::isCollisionEnabled(a, collidableB);
+}
+
+void physics::TBroadPhaseBorder::maxPositionExceededCallback(hkpEntity* body) // FUNCTION: SHH 0x10fa3db0
+{
+	TCollisionRep* rep = reinterpret_cast<TCollisionRep*>(body->getUserData());
+	if (rep)
+	{
+		IObject* owner = rep->GetOwner();
+		if (owner)
+		{
+			ICharacterCapsules* capsules = rtti_cast<ICharacterCapsules>(owner);
+			if (capsules)
+			{
+				IObject* charOwner = capsules->m_pOwner;
+				TGO::Object_Destroy(charOwner, 0, TGDamage(), false);
+			}
+		}
+	}
+	hkpBroadPhaseBorder::maxPositionExceededCallback(body);
+}
+
+physics::TSectorShape::TSectorShape(const TMeshProps& props) // STUB: SHH 0x10fa3ea0 // 645/647: TResource<const T> assignment register rotation (eax/edx)
+	: m_moppShape(0), m_sector(0)
+{
+	m_sector.m_pResBase = import::ImportSceneSector(props.GetMeshPath()).m_pResBase;
+	if (m_sector.IsPtrValid())
+	{
+		m_moppShape = m_sector->m_moppShape;
+		m_vertexBuffer = m_sector->m_vertexBuffer;
+		m_indexBuffer = m_sector->m_indexBuffer;
+		Log(TString("Successfully loaded sector collision data '%s'", props.GetMeshPath().GetBufPtr()));
+	}
+	else
+	{
+		Warning(static_cast<TWarningCategory>(8), TString("Could not load sector collision data '%s'", props.GetMeshPath().GetBufPtr()));
+	}
+}
 
 
 
@@ -363,7 +303,6 @@ bool physics::debug::DrawWorldCollision() // FUNCTION: SHH 0x10fa23e0
 
 
 
-// STUB: SHH 0x10fa2440 // physics::TWorld::TWorld(). Body reconstruction is open.
 
 
 
@@ -481,7 +420,6 @@ bool physics::debug::DrawWorldCollision() // FUNCTION: SHH 0x10fa23e0
 
 
 
-// STUB: SHH 0x10fa2a60 // physics::TWorld::~TWorld(). Body reconstruction is open.
 
 
 
@@ -499,11 +437,63 @@ bool physics::debug::DrawWorldCollision() // FUNCTION: SHH 0x10fa23e0
 
 
 
+static const float INCH_TO_METER = 0.0254f;
 
+physics::TWorld::TWorld() // STUB: SHH 0x10fa2440 // INCH_TO_METER constant & hkReferencedObject dtor inlining differ
+	: m_initializedDebugData(false), m_bsp(0), m_pMultithreadingUtil(0), m_pCollisionCallbackUtil(0), m_pSpuUtil(0), m_pWorldFilter(0), m_collisionListener(0)
+{
+	Mem_PushCategory("Havok_System", MEMORYGROUP_PROGRAMMING);
+	SetAllocationMark(7);
+	ILevelProperties* props = ILevelProperties::GetGlobalInstance();
 
+	{
+		hkpWorldCinfo cinfo;
+		cinfo.m_gravity.set(0.0f, -9.8f, 0.0f);
+		cinfo.m_broadPhaseWorldAabb.m_min.set(
+			static_cast<float>(-20100.0 * INCH_TO_METER),
+			static_cast<float>(-6100.0 * INCH_TO_METER),
+			static_cast<float>(-20100.0 * INCH_TO_METER));
+		cinfo.m_broadPhaseWorldAabb.m_max.set(
+			static_cast<float>(20100.0 * INCH_TO_METER),
+			static_cast<float>(6100.0 * INCH_TO_METER),
+			static_cast<float>(20100.0 * INCH_TO_METER));
+		cinfo.setupSolverInfo(hkpWorldCinfo::SOLVER_TYPE_4ITERS_MEDIUM);
+		cinfo.m_simulationType = hkpWorldCinfo::SIMULATION_TYPE_CONTINUOUS;
+		cinfo.m_collisionTolerance = 0.1f;
+		cinfo.m_broadPhaseBorderBehaviour = hkpWorldCinfo::BROADPHASE_BORDER_FIX_ENTITY;
 
+		m_world = factory::InstantiateHavokClass<hkpWorld>(cinfo);
+		m_world->setBroadPhaseBorder(new TBroadPhaseBorder(m_world, hkpWorldCinfo::BROADPHASE_BORDER_FIX_ENTITY));
+	}
 
+	ASSERTMSG(PHYSICS_CLASS_MAX <= 32, TString("There are too many collision filters. The max is 32."));
+	m_pWorldFilter = factory::InstantiateHavokClass<TCollisionFilter>();
+	m_pWorldFilter->disableCollisionsUsingBitfield(~1u, ~1u);
+	for (int i = 1; i < PHYSICS_CLASS_MAX; ++i)
+	{
+		m_pWorldFilter->m_collisionLookupTable[i] = g_CollisionFilterMap[i] | 1;
+	}
+	m_world->setCollisionFilter(m_pWorldFilter, true, HK_UPDATE_FILTER_ON_WORLD_FULL_CHECK, HK_UPDATE_COLLECTION_FILTER_PROCESS_SHAPE_COLLECTIONS);
+	ClearAllocationMark();
+	hkpAgentRegisterUtil::registerAllAgents(m_world->getCollisionDispatcher());
+	m_collisionListener = new TGlobalCollisionListener(this);
+	Mem_PopCategory("Havok_System");
+}
 
+physics::TWorld::~TWorld() // FUNCTION: SHH 0x10fa2a60
+{
+	delete m_collisionListener;
+	hkpBroadPhaseBorder* bpb = m_world->getBroadPhaseBorder();
+	DeallocateWorldCollision();
+	delete m_world;
+	m_world = 0;
+	delete bpb;
+	if (m_pWorldFilter)
+	{
+		delete m_pWorldFilter;
+		m_pWorldFilter = 0;
+	}
+}
 
 
 
@@ -512,10 +502,32 @@ bool physics::debug::DrawWorldCollision() // FUNCTION: SHH 0x10fa23e0
 
 
 
-void physics::TWorld::PreCache(const TString& map) // STUB: SHH 0x10fa2bb0 // Retail uses a smaller TFileName frame and evaluates the resource manager after the arguments.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void physics::TWorld::PreCache(const TString& map) // STUB: SHH 0x10fa2bb0 // 99/99: TFileName stack alignment [ebp-0x4c] vs [ebp-0x4a]
 {
 	TFileName filename(map, LOWERCASE);
-	IStandard->base.pIF->Res()->PreCache(filename, RESOURCETYPE_HAVOK_COLLISION, 0);
+	IStandard->base.pIF->pRes->PreCache(filename, RESOURCETYPE_HAVOK_COLLISION, 0);
 }
 void physics::TWorld::Cleanup() // FUNCTION: SHH 0x10fa2c20
 {
@@ -566,7 +578,16 @@ void physics::TWorld::Cleanup() // FUNCTION: SHH 0x10fa2c20
 
 
 
-// STUB: SHH 0x10fa3220 // void physics::TWorld::SetWorldCollisionFilter(int PhysClass, unsigned int Value). Body reconstruction is open.
+
+
+
+
+void physics::TWorld::SetWorldCollisionFilter(int PhysClass, unsigned int Value) // FUNCTION: SHH 0x10fa3220
+{
+	ASSERT(m_pWorldFilter);
+	ASSERTMSG(( PhysClass > 0 ) && ( PhysClass < 32 ), TString("TWorld::SetWorldCollisionFilter: You cannot set layer 0 directly."));
+	m_pWorldFilter->m_collisionLookupTable[PhysClass] = Value | 1;
+}
 
 
 
@@ -636,10 +657,10 @@ bool physics::TWorld::SnapshotWorld() // FUNCTION: SHH 0x10fa3370
 
 
 
-bool physics::TWorld::DrawWorldCollision(bool bWireframeOnly) // STUB: SHH 0x10fa3380
+bool physics::TWorld::DrawWorldCollision(bool bWireframeOnly) // FUNCTION: SHH 0x10fa3380
 {
 	AllocateWorldCollision();
-	if (m_worldRenderGeo.Length() <= 0)
+	if (m_worldRenderGeo.IsEmpty())
 		return false;
 
 	for (int i = 0; i < m_worldRenderGeo.Length(); ++i)
@@ -676,7 +697,27 @@ void physics::TWorld::DeallocateWorldCollision() // FUNCTION: SHH 0x10fa3430
 	ClearAndDelete(m_bsp);
 	ClearAndDelete(m_sectorShapes);
 }
-// STUB: SHH 0x10fa34c0 // void physics::TWorld::AllocateWorldCollision(). Body reconstruction is open.
+void physics::TWorld::AllocateWorldCollision() // FUNCTION: SHH 0x10fa34c0
+{
+	if (m_initializedDebugData)
+		return;
+	m_initializedDebugData = true;
+	SetAllocationMark(9);
+	for (int i = 0; i < m_sectorShapes.Length(); ++i)
+	{
+		const TSectorCollisionData* data = m_sectorShapes[i]->GetSectorData();
+		if (data)
+		{
+			debug::AssignSectorCollision(
+				m_worldRenderGeo,
+				data->m_vertexBuffer.Data(),
+				data->m_vertexBuffer.Length(),
+				data->m_indexBuffer.Data(),
+				data->m_indexBuffer.Length());
+		}
+	}
+	ClearAllocationMark();
+}
 
 
 
@@ -714,18 +755,18 @@ void physics::TWorld::DeallocateWorldCollision() // FUNCTION: SHH 0x10fa3430
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10fa3d00 ??_EhkpWorldCinfo@@UAEPAXI@Z
-// STUB: SHH 0x10fa3e60 ??_ETBroadPhaseBorder@physics@@UAEPAXI@Z
+// STUB: SHH 0x10fa3d00 ??_EhkpWorldCinfo@@UAEPAXI@Z // ~hkBaseObject non-inline in HavokSystemApi.h
+// FUNCTION: SHH 0x10fa3e60 ??_ETBroadPhaseBorder@physics@@UAEPAXI@Z
 // STUB: SHH 0x10fa41d0 ??1TMeshProps@physics@@QAE@XZ
-// STUB: SHH 0x10fa4f20 ??_GTCollisionFilter@physics@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fa4f20 ??_GTCollisionFilter@physics@@UAEPAXI@Z
 
 
-// STUB: SHH 0x10fa5e00 ??_ETBroadPhaseBorder@physics@@WM@AEPAXI@Z
-// STUB: SHH 0x10fa5e10 ??_ETCollisionFilter@physics@@W7AEPAXI@Z
-// STUB: SHH 0x10fa5e20 ??_ETCollisionFilter@physics@@WM@AEPAXI@Z
-// STUB: SHH 0x10fa5e30 ??_ETCollisionFilter@physics@@WBA@AEPAXI@Z
-// STUB: SHH 0x10fa5e40 ??_ETCollisionFilter@physics@@WBE@AEPAXI@Z
-// STUB: SHH 0x10fa5e50 ??_ETBroadPhaseBorder@physics@@W7AEPAXI@Z
+// STUB: SHH 0x10fa5e00 ??_ETBroadPhaseBorder@physics@@WM@AEPAXI@Z // jumps to ??_E vs ??_G thunk
+// FUNCTION: SHH 0x10fa5e10 ??_ETCollisionFilter@physics@@W7AEPAXI@Z
+// FUNCTION: SHH 0x10fa5e20 ??_ETCollisionFilter@physics@@WM@AEPAXI@Z
+// FUNCTION: SHH 0x10fa5e30 ??_ETCollisionFilter@physics@@WBA@AEPAXI@Z
+// FUNCTION: SHH 0x10fa5e40 ??_ETCollisionFilter@physics@@WBE@AEPAXI@Z
+// STUB: SHH 0x10fa5e50 ??_ETBroadPhaseBorder@physics@@W7AEPAXI@Z // jumps to ??_E vs ??_G thunk
 
 
 namespace physics { struct TSectorShape; }
@@ -787,19 +828,19 @@ template void TArray<TRndImmGeometry*>::Erase(TRndImmGeometry**, TRndImmGeometry
 
 namespace physics { struct TSectorShape; }
 
-// STUB: SHH 0x10fa5020 ??$ClearAndDelete@U?$TArray@PAUTSectorShape@physics@@@@@@YAXAAU?$TArray@PAUTSectorShape@physics@@@@@Z
+// FUNCTION: SHH 0x10fa5020 ??$ClearAndDelete@U?$TArray@PAUTSectorShape@physics@@@@@@YAXAAU?$TArray@PAUTSectorShape@physics@@@@@Z
 template void ClearAndDelete<TArray<physics::TSectorShape*> >(TArray<physics::TSectorShape*>&);
 
 // STUB: SHH 0x10fa4230 ??C?$TResource@$$CBUTSectorCollisionData@physics@@@@QAEPBUTSectorCollisionData@physics@@XZ
 template const physics::TSectorCollisionData* TResource<const physics::TSectorCollisionData>::operator->();
 // FUNCTION: SHH 0x10fa46e0 ??0?$TArray@PAUTRigidBody@physics@@@@QAE@H@Z
 template TArray<physics::TRigidBody*>::TArray(int);
-// STUB: SHH 0x10fa3cd0 ??1hkpWorldCinfo@@UAE@XZ // Requires the Havok world configuration or filter declaration and its original emitting caller.
-// STUB: SHH 0x10fa3d60 ??3hkpBroadPhaseBorder@@SAXPAX@Z // Requires the Havok world configuration or filter declaration and its original emitting caller.
-// STUB: SHH 0x10fa4b90 ??$InstantiateHavokClass@VhkpWorld@@VhkpWorldCinfo@@@factory@physics@@YAPAVhkpWorld@@AAVhkpWorldCinfo@@@Z // Requires the Havok world configuration or filter declaration and its original emitting caller.
-// STUB: SHH 0x10fa4c50 ??3hkpWorld@@SAXPAX@Z // The world operation still needs reconstruction against the world-object, filter, or rigid-body interfaces.
-// STUB: SHH 0x10fa4ca0 ??$InstantiateHavokClass@UTCollisionFilter@physics@@@factory@physics@@YAPAUTCollisionFilter@1@XZ // The world operation still needs reconstruction against the world-object, filter, or rigid-body interfaces.
-// STUB: SHH 0x10fa4d50 ??3hkpCollisionFilter@@SAXPAX@Z // Requires the Havok world configuration or filter declaration and its original emitting caller.
-// STUB: SHH 0x10fa4e10 ?numShapeKeyHitsLimitBreached@hkpCollisionFilter@@UBEHABUhkpCollisionInput@@ABVhkpCdBody@@1PBVhkpBvTreeShape@@AAVhkAabb@@PAIH@Z // Requires the Havok world configuration or filter declaration and its original emitting caller.
-// STUB: SHH 0x10fa4e30 ?dummyUnused@hkpGroupFilter@@UAEHXZ // Requires the Havok world configuration or filter declaration and its original emitting caller.
+// STUB: SHH 0x10fa3cd0 ??1hkpWorldCinfo@@UAE@XZ // ~hkBaseObject non-inline in HavokSystemApi.h
+// FUNCTION: SHH 0x10fa3d60 ??3hkpBroadPhaseBorder@@SAXPAX@Z
+// FUNCTION: SHH 0x10fa4b90 ??$InstantiateHavokClass@VhkpWorld@@VhkpWorldCinfo@@@factory@physics@@YAPAVhkpWorld@@AAVhkpWorldCinfo@@@Z
+// FUNCTION: SHH 0x10fa4c50 ??3hkpWorld@@SAXPAX@Z
+// STUB: SHH 0x10fa4ca0 ??$InstantiateHavokClass@UTCollisionFilter@physics@@@factory@physics@@YAPAUTCollisionFilter@1@XZ // 138/138: frame size 0x14 vs 0x18
+// FUNCTION: SHH 0x10fa4d50 ??3hkpCollisionFilter@@SAXPAX@Z
+// FUNCTION: SHH 0x10fa4e10 ?numShapeKeyHitsLimitBreached@hkpCollisionFilter@@UBEHABUhkpCollisionInput@@ABVhkpCdBody@@1PBVhkpBvTreeShape@@AAVhkAabb@@PAIH@Z
+// FUNCTION: SHH 0x10fa4e30 ?dummyUnused@hkpGroupFilter@@UAEHXZ
 // FUNCTION: SHH 0x10fa4f60 ??$ClearAndDelete@U?$TArray@PAUTRigidBody@physics@@@@@@YAXAAU?$TArray@PAUTRigidBody@physics@@@@@Z

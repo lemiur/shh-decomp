@@ -56,6 +56,8 @@ inline bool TPhantom::IsOffset() const
 struct hkpCollidableAddedEvent;
 struct hkpCollidableRemovedEvent;
 
+#ifndef HKP_PHANTOM_OVERLAP_LISTENER_DEFINED
+#define HKP_PHANTOM_OVERLAP_LISTENER_DEFINED
 class hkpPhantomOverlapListener
 {
 public:
@@ -63,6 +65,7 @@ public:
 	virtual void collidableRemovedCallback(const hkpCollidableRemovedEvent& event) = 0;
 	virtual ~hkpPhantomOverlapListener() {}
 };
+#endif
 
 namespace physics
 {
