@@ -2310,74 +2310,54 @@ bool char_script_BaseCharacter::Nav_ObstructionDetectionAllowed() // FUNCTION: S
 
 
 
-void char_script_BaseCharacter::Nav_DetectObstructions() // STUB: SHH 0x10acaec0
+void char_script_BaseCharacter::Nav_DetectObstructions() // STUB: SHH 0x10acaec0 // 95.8% (3526/3526): 0 non-offset diffs; +8B frame from GetCurrentState()/operator[] 4B slot threshold at call #13 vs retail #15
 {
-
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (!c.bBump_DetectionAllowed || c.GetCharacterClass(0) == CHARCLASS_BloodBoss)
+	{
+		c.bBump_AllowNav = true;
+		return;
+	}
+	float rNavAngle = c.replicatedControls.ctrlAngle;
+	if (c.IsSqCat(_sqcat_dodge, -1))
+		rNavAngle = c.rDodgeNavAngle;
+	else if (c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_grab), -1) || (c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min && c.gbCommand_WasOn(6, 0, 0, 2)))
+		rNavAngle = 0.0f;
+	bool bIsUnobstructed = !c.bBump_AtWall;
+	if (c.tNavBump_PollTimer > 0)
+		c.tNavBump_PollTimer--;
+	else
+	{
+		c.tNavBump_PollTimer = iBumpPollRate;
+		const float rFrontDist = c.DistToWall(rNavAngle, 40.0f, 75.0 + (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6 ? 50.0f : 0.0f) - 25.0, bBumpDisplayed, 0);
+		const float rRightDist = c.DistToWall(rNavAngle + 25.0, 40.0f, (75.0 + (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6 ? 50.0f : 0.0f) - 25.0) * 0.5, bBumpDisplayed, 0);
+		const float rLeftDist = c.DistToWall(rNavAngle - 25.0, 40.0f, (75.0 + (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6 ? 50.0f : 0.0f) - 25.0) * 0.5, bBumpDisplayed, 0);
+		const bool bFrontBlock = rFrontDist < (float)((75.0 + (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6 ? 50.0f : 0.0f) - 25.0) * (75.0 + (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6 ? 50.0f : 0.0f) - 25.0));
+		const bool bRightBlock = rRightDist < (float)((75.0 + (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6 ? 50.0f : 0.0f) - 25.0) * (75.0 + (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6 ? 50.0f : 0.0f) - 25.0));
+		const bool bLeftBlock = rLeftDist < (float)((75.0 + (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6 ? 50.0f : 0.0f) - 25.0) * (75.0 + (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6 ? 50.0f : 0.0f) - 25.0));
+		bIsUnobstructed = !(bFrontBlock && bRightBlock && bLeftBlock);
+		if (!bIsUnobstructed)
+		{
+			const bool bHeadOK = c.DistToWall(rNavAngle, 65.0f, 75.0 + (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6 ? 50.0f : 0.0f), bBumpDisplayed, 0) >= (float)(rFrontDist + 225.0);
+			const bool bFeetOK = c.DistToWall(rNavAngle, 15.0f, 75.0 + (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6 ? 50.0f : 0.0f) - 25.0 - 25.0, bBumpDisplayed, 0) <= (float)(rFrontDist - 225.0);
+			bIsUnobstructed = bHeadOK && bFeetOK;
+		}
+		c.bBump_AtWall = !bIsUnobstructed;
+	}
+	c.bBump_AtLedge = c.DistToGroundOffset(rNavAngle, 30.0f, 25.0f, 40.0f, bBumpDisplayed, 0) == 1e+38f;
+	if (c.bBump_AtLedge)
+	{
+		c.bBump_LedgeBlockedNav = true;
+		c.bBlockAttackTranslation = true;
+		c.Anim_Translate(false, false, false);
+	}
+	else if (c.bBump_LedgeBlockedNav)
+	{
+		c.bBump_LedgeBlockedNav = false;
+		c.bBlockAttackTranslation = false;
+		c.Anim_Translate(true, false, false);
+	}
+	c.bBump_AllowNav = !c.bBump_AtLedge && !c.bBump_AtWall;
 }
 
 
@@ -2405,156 +2385,176 @@ void char_script_BaseCharacter::Nav_DetectObstructions() // STUB: SHH 0x10acaec0
 
 
 
-void char_script_BaseCharacter::React_DetectObstructions() // STUB: SHH 0x10acbc90
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void char_script_BaseCharacter::React_DetectObstructions() // FUNCTION: SHH 0x10acbc90
 {
-
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	int iPowerLevel = 0;
+	if (!(c.Health_GetPoints() > 0.0f))
+		iPowerLevel = 4;
+	else
+		iPowerLevel = c.GetLastReactionPowerLevel();
+	if (iPowerLevel > c.iBump_PowerLevel)
+		c.iBump_PowerLevel = iPowerLevel;
+	if (c.iBump_PowerLevel <= 1)
+	{
+		c.bNudgedLastFrame = false;
+		return;
+	}
+	if (c.tReactBump_PollTimer > 0)
+	{
+		c.tReactBump_PollTimer--;
+		return;
+	}
+	c.tReactBump_PollTimer = 0;
+	c.rBump_TestDirection = c.rBump_TestDirection_Override;
+	float rWallAllowance = 0.0f;
+	float rWallAllowance_2 = 0.0f;
+	if (c.rBump_WallDistOverride >= 0.0)
+	{
+		rWallAllowance = c.rBump_WallDistOverride;
+		rWallAllowance_2 = c.rBump_WallDistOverride * c.rBump_WallDistOverride;
+	}
+	else if (c.iBump_PowerLevel == 2)
+	{
+		rWallAllowance = 35.0f;
+		rWallAllowance_2 = 1225.0f;
+	}
+	else if (c.iBump_PowerLevel == 3)
+	{
+		rWallAllowance = 45.0f;
+		rWallAllowance_2 = 2125.0f;
+	}
+	else
+	{
+		rWallAllowance = 55.0f;
+		rWallAllowance_2 = 3025.0f;
+	}
+	TVector vNudgeDir(0.0f, 0.0f, 0.0f);
+	float rTestDist = 0.0f;
+	if (c.rBump_TestDirection == 0.0 || c.rBump_TestDirection > 1000.0)
+	{
+		rTestDist = c.DistToWall(0.0f, c.rBump_TestHeight, rWallAllowance, bBumpDisplayed, 0);
+		if (rTestDist < rWallAllowance_2)
+			vNudgeDir.z += -(TTickTime::m_tps * c.GetElapsed() > 1.0f ? 2.0 * (TTickTime::m_tps * c.GetElapsed()) : 2.0);
+	}
+	if (c.rBump_TestDirection == 180.0 || c.rBump_TestDirection > 1000.0)
+	{
+		rTestDist = c.DistToWall(180.0f, c.rBump_TestHeight, rWallAllowance, bBumpDisplayed, 0);
+		if (rTestDist < rWallAllowance_2)
+			vNudgeDir.z += (TTickTime::m_tps * c.GetElapsed() > 1.0f ? 2.0 * (TTickTime::m_tps * c.GetElapsed()) : 2.0);
+	}
+	if (c.rBump_TestDirection == -90.0 || c.rBump_TestDirection > 1000.0)
+	{
+		rTestDist = c.DistToWall(-90.0f, c.rBump_TestHeight, rWallAllowance, bBumpDisplayed, 0);
+		if (rTestDist < rWallAllowance_2)
+			vNudgeDir.x += (TTickTime::m_tps * c.GetElapsed() > 1.0f ? 2.0 * (TTickTime::m_tps * c.GetElapsed()) : 2.0);
+	}
+	if (c.rBump_TestDirection == 90.0 || c.rBump_TestDirection > 1000.0)
+	{
+		rTestDist = c.DistToWall(90.0f, c.rBump_TestHeight, rWallAllowance, bBumpDisplayed, 0);
+		if (rTestDist < rWallAllowance_2)
+			vNudgeDir.x += -(TTickTime::m_tps * c.GetElapsed() > 1.0f ? 2.0 * (TTickTime::m_tps * c.GetElapsed()) : 2.0);
+	}
+	if (vNudgeDir.x != 0.0 || vNudgeDir.z != 0.0)
+	{
+		c.Nav_PushCharacters((TTickTime::m_tps * c.GetElapsed() > 1.0f ? 2.0 * (TTickTime::m_tps * c.GetElapsed()) : 2.0) + (TTickTime::m_tps * c.GetElapsed() > 1.0f ? 2.0 * (TTickTime::m_tps * c.GetElapsed()) : 2.0) * 0.5, 65.0f);
+		c.Anim_Translate(false, false, false);
+		if (c.bNudgedLastFrame)
+		{
+			if ((vNudgeDir.x != 0.0 && c.vLastNudgeDir.x != 0.0 && MathIsEqual(vNudgeDir.x * c.rBump_HarmonicDampener, -c.vLastNudgeDir.x, 1.5f))
+				|| (vNudgeDir.z != 0.0 && c.vLastNudgeDir.z != 0.0 && MathIsEqual(vNudgeDir.z * c.rBump_HarmonicDampener, -c.vLastNudgeDir.z, 1.5f))
+				|| (vNudgeDir.x != 0.0 && c.vLastNudgeDir.z != 0.0 && MathIsEqual(vNudgeDir.x * c.rBump_HarmonicDampener, -c.vLastNudgeDir.z, 1.5f))
+				|| (vNudgeDir.z != 0.0 && c.vLastNudgeDir.x != 0.0 && MathIsEqual(vNudgeDir.z * c.rBump_HarmonicDampener, -c.vLastNudgeDir.x, 1.5f)))
+			{
+				c.rBump_HarmonicDampener *= 0.5;
+			}
+		}
+		vNudgeDir *= c.rBump_HarmonicDampener;
+		c.Phys_Nudge(vNudgeDir.x, 0.0f, vNudgeDir.z);
+		c.bNudgedLastFrame = true;
+		c.vLastNudgeDir = vNudgeDir;
+	}
+	else
+	{
+		c.bNudgedLastFrame = false;
+	}
+	if (c.rBump_TestHeight == 40.0)
+		c.rBump_TestHeight = 15.0f;
+	else if (c.rBump_TestHeight == 15.0)
+		c.rBump_TestHeight = 65.0f;
+	else
+		c.rBump_TestHeight = 40.0f;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
