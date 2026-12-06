@@ -60,4 +60,9 @@ inline float TPhonemeWord::GetFinishTime()
 	return static_cast<float>(static_cast<float>(finishTime) / 1000.0);
 }
 
+inline float TPhoneme::GetTime()
+{
+	return static_cast<float>(static_cast<float>(time) / 1000.0);
+}
+
 #endif
