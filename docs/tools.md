@@ -424,6 +424,34 @@ disasm --xref <0xVA|decorated-name>
 Retail disassembly (capstone) with map names on branch and memory targets. `--xref` sweeps every game function
 for references to an address.
 
+## shaderpak
+
+```
+shaderpak list <pak|game folder>... [--match <text>]
+shaderpak extract <pak|game folder>... [--match <text>] [--out <dir>] [--raw]
+shaderpak disasm <file>...
+```
+
+The game's shaders, which are data, not match targets. They ship only as compiled Direct3D 9 bytecode in
+`Engine\pak\pc\SHADERS.PAK` and `SHADERSL.PAK` (the low-quality set, used when `LowQualityShaders` is on). A game
+folder argument stands for the `SHADERS*.PAK` files under it.
+- `list`: one row per shader: index, shader model, bytes, name. A `!` marks bytecode whose type disagrees with its
+  entry.
+- `extract`: writes each shader as `<name>.pso` or `<name>.vso`, the names the engine reads in loose-file mode
+  (`TRndShaderLib::LoadPixelShaderIntoSlot`), its disassembly as `<name>.asm` (unless `--raw`), and an `index.tsv`
+  (name, type, model, bytes, pak offset, compiler). The output goes to `build\shaders\<pak name>\`, or under
+  `--out`. Extracted shaders are game data: they stay in the ignored `build\`.
+- `disasm`: disassembles compiled shader files, for example one rebuilt with `fxc` to compare with the original.
+
+The disassembler is `D3DDisassemble` from `d3dcompiler_47.dll` (Windows 10 and later), loaded at run time. It
+reads shader model 3.0 and prints each shader's constant table (parameter names, types and registers). No other
+debug information survives: each pak holds 885 shaders (681 `ps_3_0`, 204 `vs_3_0`), all built by "Microsoft (R)
+HLSL Shader Compiler 9.23.949.2378". A name is the HLSL file and the entry point joined by `_`
+(`M_BRDF_PS_030`, `BFX_Bloom_VS_Program`); 59 files account for the 885 names.
+
+**Pak format** (`TRndShaderPak::Open`): a 16-byte header (`PAK_`, version 1, entry count, 0), one 76-byte entry
+per shader (name[64], file position, size, type: 0 pixel, 1 vertex), then the shaders.
+
 ## triage
 
 ```
