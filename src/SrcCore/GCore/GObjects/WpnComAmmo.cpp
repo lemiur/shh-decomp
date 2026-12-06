@@ -1,4 +1,5 @@
 #include "WpnComAmmo.h"
+#undef GetObject
 #include "GO.h"
 #include "ICharacter.h"
 #include "IProjectileManager.h"
@@ -7,17 +8,18 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../../Slayer/Standard/TXMLPropertyFormatter.h"
+#include "../AIMgr.h"
+#include "../AIStimulusMgr.h"
+#include "../AITools.h"
+#include "TargetFinder.h"
+#include "CharScriptImplement.h"
+#include "../../../Slayer/Standard/StdMathTrig.h"
 
 struct TWeaponFirePointQuestionInfo {
 	TMatrix4 m_out_firePoint;
 	TVector m_out_projectilePath;
 	TVector m_out_projectileOffset;
 };
-
-
-
-
-
 
 
 
@@ -184,228 +186,158 @@ TWeaponComponentAmmo::~TWeaponComponentAmmo() // FUNCTION: SHH 0x10456470
 
 
 
-// bool TWeaponComponentAmmo::BeginAction(const int actionToFulfill, void* actionData) // STUB: SHH 0x10456fd0 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+bool TWeaponComponentAmmo::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10456fd0
+{
+	switch (actionToFulfill)
+	{
+	case WEAPON_ACTION_ADDAMMO:
+		{
+			int ammoToAdd = 0;
+			if (actionData)
+				ammoToAdd = *static_cast<int*>(actionData);
+			if (ammoToAdd > 0)
+				m_UnloadedAmmo = MMin(m_UnloadedAmmo + ammoToAdd, m_MaxUnloadedAmmo);
+			return true;
+		}
+
+	case WEAPON_ACTION_RELOAD:
+		{
+			bool unlimited = false;
+			if (actionData)
+				unlimited = *static_cast<bool*>(actionData);
+			unlimited = unlimited || TGO::GodMode();
+			if (GetOwner()->m_currentState != WEAPONSTATE_READY)
+			{
+				Log(TString("Weapon wasn't ready"));
+				return false;
+			}
+			SetInUse(true);
+			GetOwner()->ChangeState(WEAPONSTATE_BUSY);
+			if (GetOwner()->CharacterOwner())
+				unlimited |= GetOwner()->CharacterOwner()->GetUnlimitedAmmo();
+			if (m_UnloadedAmmo == 0 && !unlimited)
+				return false;
+			int ammoToReload = m_AmmoToReload;
+			if (m_CurrentAmmoInClip + ammoToReload > m_AmmoPerClip)
+				ammoToReload = m_AmmoPerClip - m_CurrentAmmoInClip;
+			if (m_UnloadedAmmo >= ammoToReload || unlimited)
+			{
+				m_CurrentAmmoInClip += ammoToReload;
+				if (!unlimited)
+					m_UnloadedAmmo -= ammoToReload;
+			}
+			else
+			{
+				m_CurrentAmmoInClip += m_UnloadedAmmo;
+				m_UnloadedAmmo = 0;
+			}
+			return true;
+		}
+
+	case WEAPON_ACTION_FIREAMMO:
+		{
+			int ammoUsed = 1;
+			float currentAccuracy = 1.0f;
+			if (actionData)
+			{
+				TAmmoFireInfo ammoInfo = *static_cast<TAmmoFireInfo*>(actionData);
+				if (ammoInfo.m_ammoID != m_projectileTemplateID)
+					return true;
+				ammoUsed = ammoInfo.m_ammoUsed;
+				currentAccuracy = ammoInfo.m_accuracy;
+			}
+			if (m_CurrentAmmoInClip <= 0 || m_CurrentAmmoInClip < ammoUsed)
+			{
+				Log(TString("Gun was out of ammo"));
+				return false;
+			}
+			m_CurrentAmmoInClip -= ammoUsed;
+			ICharacter* pOwner = GetOwner()->CharacterOwner();
+			IObject* pTarget = TGO::GetObject(pOwner->pScriptData->m_pTargetFinder->GetTarget(), false);
+			ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+			TMatrix4 firePoint;
+			TVector projectilePath;
+			TVector projectileOffset;
+			GetFireFromPoint(firePoint, projectilePath, projectileOffset);
+			if (pOwner)
+			{
+				ICharacter* pCharTarget = rtti_cast<ICharacter>(pTarget);
+				TVector vec;
+				vec = pOwner->m_weaponTarget;
+				projectilePath = vec - firePoint.rl;
+				float dist = projectilePath.Normalize();
+				GetOwner()->ApplyAccuracy(projectilePath, currentAccuracy);
+				if (currentAccuracy <= 0.0 && pTarget)
+				{
+					TVector x = TVector(0.0f, 1.0f, 0.0f) % projectilePath;
+					x.Normalize();
+					TVector y = projectilePath % projectilePath; // R36: original crosses projectilePath with itself
+					if (TGO::Rand(1.0f) < 0.5)
+						projectilePath += x * (TGO::Rand(1.0f) * 0.25 + 0.25);
+					else
+						projectilePath -= x * (TGO::Rand(1.0f) * 0.25 + 0.25);
+					if (TGO::Rand(1.0f) < 0.5)
+						projectilePath += y * (TGO::Rand(1.0f) * 0.25 + 0.25);
+					else
+						projectilePath -= y * (TGO::Rand(1.0f) * 0.25 + 0.25);
+				}
+			}
+			if (TAITools::GetElapsedTime() - m_stimulusGenTime > 0.5)
+			{
+				TAIStimulusRecordCreateStruct soundStruct(STIMTYPE_WeaponFireSound, firePoint.rl, GetOwner()->GetID());
+				soundStruct.m_hStimulusTarget = GetOwner()->GetID();
+				soundStruct.m_hStimulusSource = GetOwner()->GetOwnerID();
+				TAIMgr::GetStimulusMgr()->RegisterStimulus(soundStruct);
+				ICharacter* pOwnerChar = TAITools::FastCharacterCast(soundStruct.m_hStimulusSource);
+				if (pOwnerChar)
+					soundStruct.m_vStimulusPos = pOwnerChar->Mtx_GetPosition();
+				m_stimulusGenTime = TAITools::GetElapsedTime();
+			}
+			{
+				TProjectileInfo origin(projectileOffset.x, projectileOffset.y, projectileOffset.z, 0);
+				origin.m_pAttach = m_pMuzzleAttachment;
+				TProjectileManager::GetInstance()->Spawn(
+					m_projectileTemplateID,
+					GetOwner(),
+					origin,
+					pTarget,
+					TProjectileInfo(projectilePath, false),
+					2,
+					pOwner,
+					0);
+			}
+			return true;
+		}
+
+	case WEAPON_ACTION_SETAMMO:
+		{
+			int ammoInClip = 0;
+			int ammoUnloaded = 0;
+			if (actionData)
+			{
+				TAmmoSetInfo ammoAmnt = *static_cast<TAmmoSetInfo*>(actionData);
+				ammoInClip = ammoAmnt.m_clipAmount;
+				ammoUnloaded = ammoAmnt.m_unloadedAmount;
+			}
+			if (GetOwner()->m_currentState != WEAPONSTATE_READY)
+			{
+				Log(TString("Weapon wasn't ready"));
+				return false;
+			}
+			SetInUse(true);
+			GetOwner()->ChangeState(WEAPONSTATE_BUSY);
+			m_CurrentAmmoInClip = ammoInClip;
+			m_UnloadedAmmo = ammoUnloaded;
+			return true;
+		}
+
+	case WEAPON_ACTION_DEBUG_CLIP_INFO:
+		m_debugDrawAmmo = true;
+		return true;
+	}
+
+	return true;
+}
 
 
 bool TWeaponComponentAmmo::EndAction(const int actionToFinish) // FUNCTION: SHH 0x10458110
@@ -610,4 +542,3 @@ void TWeaponComponentAmmo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 	f.XML_Attr("LoseAmmoOnReload", m_LoseAmmoLeftInClipOnReload);
 	f.XML_Attr("MuzzleAttachmentPointName", m_muzzleAttachmentPointName);
 }
-// STUB: SHH 0x10459430 ??0TProjectileInfo@@QAE@AAUTVector@@_N@Z // Needs the corresponding declaration, inline body or caller.
