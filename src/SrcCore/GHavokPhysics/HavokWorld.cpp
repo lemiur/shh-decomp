@@ -524,10 +524,10 @@ physics::TWorld::~TWorld() // FUNCTION: SHH 0x10fa2a60
 
 
 
-void physics::TWorld::PreCache(const TString& map) // STUB: SHH 0x10fa2bb0 // 99/99: TFileName stack alignment [ebp-0x4c] vs [ebp-0x4a]
+void physics::TWorld::PreCache(const TString& map) // FUNCTION: SHH 0x10fa2bb0
 {
-	TFileName filename(map, LOWERCASE);
-	IStandard->base.pIF->pRes->PreCache(filename, RESOURCETYPE_HAVOK_COLLISION, 0);
+	IStandard->base.pIF->pRes->PreCache(map, RESOURCETYPE_HAVOK_COLLISION, 0);
+
 }
 void physics::TWorld::Cleanup() // FUNCTION: SHH 0x10fa2c20
 {

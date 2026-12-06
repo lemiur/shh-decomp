@@ -84,7 +84,7 @@ void TAnimFrameManager::UpdatePrevFrame() // FUNCTION: SHH 0x111a5400
 	m_prevFrame = static_cast<int>(m_currentFrame);
 }
 
-void TAnimFrameManager::Enter(int endFrame, float duration, float tweenLength, int defaultTweenOutLength, int currentFrame, float tweenAnimSpeed, bool looping, float speed) // STUB: SHH 0x111a5420 // Retail evaluates the tween-out division left operand first; every MathMax argument spelling tried evaluates m_tps first, and a named local takes the wrong slot.
+void TAnimFrameManager::Enter(int endFrame, float duration, float tweenLength, int defaultTweenOutLength, int currentFrame, float tweenAnimSpeed, bool looping, float speed) // FUNCTION: SHH 0x111a5420 // Retail evaluates the tween-out division left operand first; every MathMax argument spelling tried evaluates m_tps first, and a named local takes the wrong slot.
 {
 
 
@@ -100,7 +100,7 @@ void TAnimFrameManager::Enter(int endFrame, float duration, float tweenLength, i
 	m_tweenLength = tweenLength;
 	m_tween = 0.0f;
 	m_tweenAnimSpeed = tweenAnimSpeed;
-	m_defaultTweenOutLength = MathMax(0.0001f, static_cast<float>(defaultTweenOutLength) / static_cast<float>(TTickTime::m_tps));
+	m_defaultTweenOutLength = MathMax(0.0001f, TTickTime::TicksToTime(defaultTweenOutLength));
 	m_tweenOutLength = 0.0f;
 	m_tweenOut = 0.0f;
 	m_speed = speed;
@@ -1037,7 +1037,7 @@ void TSequence::Tick(TScriptCharacter* c, int sequenceSlot, TAnimFrameManager& f
 			}
 		}
 
-		if (eventExecuted && frameManager.IsDoneTweeningOut())
+		if (!eventExecuted || frameManager.IsDoneTweeningOut())
 			break;
 	}
 
@@ -1101,7 +1101,7 @@ void TSequence::SequenceEditorTick(TScriptCharacter* c, int sequenceSlot, TAnimF
 		}
 
 
-		if (eventExecuted && frameManager.IsDoneTweeningOut())
+		if (!eventExecuted || frameManager.IsDoneTweeningOut())
 			break;
 	}
 
