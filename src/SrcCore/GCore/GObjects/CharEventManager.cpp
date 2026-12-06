@@ -953,7 +953,7 @@ template THashNode<TFXHandle*>* THashAllocator<TFXHandle*>::Allocate();
 template void THashAllocator<TFXHandle*>::PreAllocate(int);
 // FUNCTION: SHH 0x10720400 ?FindItem@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QBE?AUiterator@1@I@Z
 template THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::iterator THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::FindItem(unsigned int)const ;
-// STUB: SHH 0x1071ba40 ?OnMapUnload@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAEXXZ
+// FUNCTION: SHH 0x1071ba40 ?OnMapUnload@?$THash@PAU?$TArray@UTPair@?$THashTemplate@PAUGSound@@@TCharEventManager@@@@@@QAEXXZ
 template void THash<TArray<TCharEventManager::THashTemplate<GSound*>::TPair>*>::OnMapUnload();
 // FUNCTION: SHH 0x1071c0b0 ?Insert@?$THashString@PAUTCharEvent_Sequence@@$0GF@@@QAEXPBDPAUTCharEvent_Sequence@@@Z
 template void THashString<TCharEvent_Sequence*, 101>::Insert(const char*, TCharEvent_Sequence*);

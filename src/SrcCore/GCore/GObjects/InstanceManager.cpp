@@ -2133,6 +2133,6 @@ template THash<TScriptDef*>::THashNode* THash<TScriptDef*>::AllocNode();
 // FUNCTION: SHH 0x10317aa0 ??1TXMLPropertyTemplateContainer@InstanceTemplates@@QAE@XZ
 // FUNCTION: SHH 0x1031c470 ?Insert@?$THashString@PAUTScriptDef@@$0ON@@@QAEXPBDPAUTScriptDef@@@Z
 // FUNCTION: SHH 0x1031c9a0 ?Insert@?$THashString@PAUTProperty@@$0FOJ@@@QAEXPBDPAUTProperty@@@Z
-// STUB: SHH 0x1031e450 ?OnMapUnload@?$THash@PAUTScriptDef@@@@QAEXXZ
+// FUNCTION: SHH 0x1031e450 ?OnMapUnload@?$THash@PAUTScriptDef@@@@QAEXXZ
 // FUNCTION: SHH 0x1031eb90 ??$?6UTTypeInfoPrim@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTTypeInfoPrim@@@@@Z
 // FUNCTION: SHH 0x1031ed20 ??$?6UTGMMeshSpec@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTGMMeshSpec@@@@@Z
