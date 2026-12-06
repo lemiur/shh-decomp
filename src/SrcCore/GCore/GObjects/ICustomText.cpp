@@ -23,7 +23,7 @@ INSTANCE_IMPLEMENT(ICustomTextManager, IEntity) // FUNCTION: SHH 0x10284970 // F
 
 INSTANCE_IMPLEMENT(ICustomTextPoint, IPoint) // FUNCTION: SHH 0x102849f0 // FUNCTION: SHH 0x10284a00 // FUNCTION: SHH 0x10284a10 // FUNCTION: SHH 0x10284a20 // FUNCTION: SHH 0x10284a30
 
-
+#include "../../../Slayer/Engine/eGraphics/particles/RndParticleInterface.h"
 
 
 
@@ -117,25 +117,25 @@ TFontData::TFontData() // FUNCTION: SHH 0x10284a70
 }
 
 
-// bool TFontData::LoadTextures() // STUB: SHH 0x10284b10 // Texture acquisition and renderer width and height queries remain to be reconstructed.
+bool TFontData::LoadTextures() // FUNCTION: SHH 0x10284b10
+{
 
 
+	int i;
+	bool failed = false; // original quirk: initialized false so &= below always leaves it false
 
+	for (i = 0; i < m_textures.Length(); ++i)
+	{
+		TString name = m_textures[i].m_fontName;
+		TString strTexture("Interfc\\fonts\\");
+		strTexture += m_textures[i].m_fontName;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_textures[i].m_texture = TParticleSynthInterface::GetInterface()->Texture_Precache(*strTexture, false);
+		TParticleSynthInterface::GetInterface()->Texture_GetSize(m_textures[i].m_texture, m_textures[i].m_width, m_textures[i].m_height);
+		failed &= m_textures[i].m_texture.IsPtrValid();
+	}
+	return !failed;
+}
 void TFontData::PreCacheTextures() // FUNCTION: SHH 0x10284d00
 {
 	for (int i = 0; i < m_textures.Length(); ++i)
@@ -182,66 +182,66 @@ TCustomText::TCustomText() // FUNCTION: SHH 0x10284f30
 	m_world.Identity();
 }
 
-// void TCustomText::ConstructTexture() // STUB: SHH 0x10285060 // The glyph layout and texture construction body remains to be reconstructed.
+void TCustomText::ConstructTexture() // FUNCTION: SHH 0x10285060
+{
+	TMatrix4 mtx(true);
+	TVector startPos(mtx.rl);
+	TVector currPos(startPos);
+	TVector rightVec(mtx.rx);
+	TVector upVec(mtx.ry);
+	m_textureData.Clear();
+	float zOffset = 0.05f;
 
+	for (int t = 0; t < m_fontData->m_textures.Length(); ++t)
+	{
+		TFontTextureData& fontTex = m_fontData->m_textures[t]; // original quirk: unused ref retained by /Od
+		TResource<TRndTexture> tex = m_fontData->m_textures[t].m_texture;
+		if (!tex.IsPtrValid())
+			continue;
 
+		currPos = startPos;
+		for (int i = 0; i < m_text.Length(); ++i)
+		{
+			char ch = m_text[i];
+			TCharacterData* pChar = m_fontData->m_charData[ch];
+			if (!pChar)
+				pChar = m_fontData->m_charData[m_fontData->m_invalidChar];
+			if (!pChar)
+				continue;
 
+			TVector step = rightVec * (pChar->m_width * m_height);
+			if (pChar->m_textureNum == t && !pChar->m_isBlank)
+			{
+				TCharacterTextureData ctd;
+				TVector upScaled = upVec * m_height;
 
+				ctd.pos[0] = currPos + upScaled;
+				ctd.u[0] = pChar->u0;
+				ctd.v[0] = pChar->v0;
 
+				ctd.pos[1] = currPos;
+				ctd.u[1] = pChar->u0;
+				ctd.v[1] = pChar->v1;
 
+				ctd.pos[2] = currPos + upScaled + step;
+				ctd.u[2] = pChar->u1;
+				ctd.v[2] = pChar->v0;
 
+				ctd.pos[3] = currPos + step;
+				ctd.u[3] = pChar->u1;
+				ctd.v[3] = pChar->v1;
 
+				ctd.texture = tex;
 
+				for (int j = 0; j < 4; ++j)
+					ctd.pos[j].z -= zOffset;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				m_textureData.Add(ctd);
+			}
+			currPos += step;
+		}
+	}
+}
 
 
 
@@ -1317,3 +1317,4 @@ template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TXMLFont>(TXMLFont
 template void opt::UninitializedCopy<TCustomText*, TCustomText*>(TCustomText*, TCustomText*, TCustomText*);
 // STUB: SHH 0x10293750 ??$MoveOpt@PAUTCustomText@@PAU1@@detail@opt@@YAXPAUTCustomText@@00U?$IsPODTag@$0A@@01@@Z // Frame is 0x10 smaller than retail (TCustomText copy ctor declined inline).
 template void opt::detail::MoveOpt<TCustomText*, TCustomText*>(TCustomText*, TCustomText*, TCustomText*, opt::detail::IsPODTag<false>);
+// FUNCTION: SHH 0x10288790 ?BreakStrip@TRndImmStreamAPI@@QAEXXZ
