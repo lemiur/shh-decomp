@@ -8061,109 +8061,109 @@ TAnimCamTraceCollPt& TConsoleDebugDisplayAnimatedCamera::GetNextTraceCollPt() //
 	return pt;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplayAnimatedCamera::Tick(float elapsed) // FUNCTION: SHH 0x10181340
+{
+	if (!m_isShown) return;
+
+	if (IEngine()->Input()->DebugKeyState(DIK_UP) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD8) == 1)
+	{
+		m_arrowNdx--;
+		if (m_arrowNdx < 0)
+			m_arrowNdx = m_numAttempts - 1;
+		return;
+	}
+
+	if (IEngine()->Input()->DebugKeyState(DIK_DOWN) == 1)
+	{
+		m_arrowNdx++;
+		if (m_arrowNdx >= m_numAttempts)
+			m_arrowNdx = 0;
+		return;
+	}
+
+	if (IEngine()->Input()->DebugKeyState(DIK_C) == 1)
+	{
+		m_attempts[m_arrowNdx].m_collShown = !m_attempts[m_arrowNdx].m_collShown;
+
+		if (m_attempts[m_arrowNdx].m_collShown && m_attempts[m_arrowNdx].m_result == ANIMCAM_RESULT_NOTATTEMPTED && m_atLeastOneCameraPlayed)
+		{
+			ICameraControlManager* pManager = TGO::GetCameraManager();
+			ASSERT(pManager);
+			TCamComAnimatedCamera* pCamera = rtti_cast<TCamComAnimatedCamera>(pManager->GetPrimaryCamera()->FindComponent(0x10));
+
+			if (pCamera)
+			{
+				SetCurAttempt(m_arrowNdx);
+				int cam = pCamera->GetCurrentCameraPlaying().m_camAnim;
+
+				if (m_attempts[m_arrowNdx].m_path < static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->GetNumPaths(cam))
+				{
+					static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->IsObscured(cam, m_attempts[m_arrowNdx].m_path, rtti_cast<ICharacter>(TGO::GetPlayer()), 0.1f, 1.0f);
+
+					if (0.8f) // R36: original tests constant 0.8f instead of IsObscured return value
+					{
+						m_attempts[m_arrowNdx].m_result = ANIMCAM_RESULT_COLLIDED;
+					}
+					else
+					{
+						m_attempts[m_arrowNdx].m_result = ANIMCAM_RESULT_PLAYING;
+					}
+				}
+				else
+				{
+					SetAttempt(m_arrowNdx, m_attempts[m_arrowNdx].m_path, m_attempts[m_arrowNdx].m_blendIn, m_attempts[m_arrowNdx].m_blendOut, m_attempts[m_arrowNdx].m_bMoveWhileTweening, m_attempts[m_arrowNdx].m_interpType, -1, -1, ANIMCAM_RESULT_OUTOFRANGE);
+				}
+			}
+		}
+		return;
+	}
+
+
+	if (IEngine()->Input()->DebugKeyState(DIK_P) == 1)
+	{
+
+		m_isForcingPlay = true;
+
+		ICameraControlManager* pManager = TGO::GetCameraManager();
+		ASSERT(pManager);
+		TCamComAnimatedCamera* pCamera = rtti_cast<TCamComAnimatedCamera>(pManager->GetPrimaryCamera()->FindComponent(0x10));
+
+		if (pCamera)
+		{
+			int cam = pCamera->GetCurrentCameraPlaying().m_camAnim;
+			if (cam != -1)
+			{
+
+				if (m_attempts[m_arrowNdx].m_path < static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->GetNumPaths(cam))
+				{
+					int relativeID = TGO::GetPlayer()->GetID();
+					if (pCamera->GetCurrentCameraPlaying().GetCharacterYouAreRelativeTo())
+						relativeID = pCamera->GetCurrentCameraPlaying().GetCharacterYouAreRelativeTo()->GetID();
+					static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->PlayPath(
+						cam,
+						m_attempts[m_arrowNdx].m_path,
+						m_attempts[m_arrowNdx].m_blendIn,
+						m_attempts[m_arrowNdx].m_blendOut,
+						m_attempts[m_arrowNdx].m_bMoveWhileTweening,
+						m_attempts[m_arrowNdx].m_interpType,
+						relativeID,
+						pCamera->GetCurrentCameraPlaying().m_elapsedTime);
+				}
+				else
+				{
+					m_isForcingPlay = false;
+					SetAttempt(m_arrowNdx, m_attempts[m_arrowNdx].m_path, m_attempts[m_arrowNdx].m_blendIn, m_attempts[m_arrowNdx].m_blendOut, m_attempts[m_arrowNdx].m_bMoveWhileTweening, m_attempts[m_arrowNdx].m_interpType, -1, -1, ANIMCAM_RESULT_OUTOFRANGE);
+				}
+			}
+		}
+		else
+		{
+			Warning(WARNING_Scripting, "Debug: Can't force play anim cam because this camera has no animated camera component.");
+		}
+
+		m_isForcingPlay = false;
+	}
+}
 
 
 
@@ -8493,80 +8493,80 @@ void TInteractiveConsoleDisplay::TElementText::TickAndDraw(bool hasFocus) // FUN
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static char s_dikToChar[] =
+{
+	0, 0, '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 0, '\t',
+	'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '[', ']', 0, 0,
+	'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', '\'', '`', 0, '\\',
+	'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/', 0, '*', 0, ' ',
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	'7', '8', '9', '-', '4', '5', '6', '+', '1', '2', '3', '0', '.'
+};
+static char s_dikToCharShift[] =
+{
+	0, 0, '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '_', '+', 0, '\t',
+	'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '{', '}', 0, 0,
+	'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ':', '"', '~', 0, '|',
+	'Z', 'X', 'C', 'V', 'B', 'N', 'M', '<', '>', '?', 0, '*', 0, ' ',
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	'7', '8', '9', '-', '4', '5', '6', '+', '1', '2', '3', '0', '.'
+};
+void TInteractiveConsoleDisplay::TElementTextEdit::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10182130
+{
+	if (hasFocus && m_userChangedText)
+	{
+		for (int i = 1; i < sizeof(s_dikToChar); ++i)
+		{
+			if (s_dikToChar[i] && IEngine()->Input()->DebugKeyState(i) == 1)
+			{
+				bool caps = IEngine()->Input()->DebugKeyState(DIK_CAPITAL) != 0;
+				if (IEngine()->Input()->DebugKeyState(DIK_LSHIFT) || IEngine()->Input()->DebugKeyState(DIK_RSHIFT))
+					caps = !caps;
+
+				if (caps)
+					m_editedText.Append(s_dikToCharShift[i]);
+				else
+					m_editedText.Append(s_dikToChar[i]);
+
+				m_userChangedText = true;
+			}
+		}
+
+		if (IEngine()->Input()->DebugKeyState(DIK_BACK) == 1 && m_editedText.Length() > 0)
+		{
+			m_editedText.Remove(m_editedText.Length() - 1, 1);
+			m_userChangedText = true;
+		}
+
+		if (IEngine()->Input()->DebugKeyState(DIK_RETURN) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPADENTER) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 9, false, 0) && ms_bUseControllerInput))
+		{
+			m_text = m_editedText;
+			m_userChangedText = false;
+		}
+
+		if (IEngine()->Input()->DebugKeyState(DIK_ESCAPE) == 1)
+		{
+			m_editedText = m_text;
+			m_userChangedText = false;
+		}
+
+		bool changed = (m_text != m_editedText);
+
+		AddLine(m_title + ": " + m_editedText + (changed ? TString("* (") + m_text + ")" : TString("*")), m_color, m_align);
+	}
+	else
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_RETURN) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPADENTER) == 1 ||
+			(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(TGO::GetPlayer()->QueryInputStreamId(), 9, false, 0) && ms_bUseControllerInput))
+		{
+			m_userChangedText = true;
+		}
+
+		m_editedText = m_text;
+		TElementText::TickAndDraw(hasFocus);
+	}
+}
 
 TInteractiveConsoleDisplay::TElementVarEdit_Bool::TElementVarEdit_Bool(TString& title, bool& var) : TElementTextEdit(title, TString("Unknown")), m_var(var) // FUNCTION: SHH 0x10182b90
 {
@@ -11350,14 +11350,14 @@ void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
 
 
 // STUB: SHH 0x1017ff50 ?DrawDebugInfo@TConsoleDebugDisplayAnimatedCamera@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10181340 ?Tick@TConsoleDebugDisplayAnimatedCamera@@SAXM@Z // Needs the retail frame update and state changes.
+
 
 void TInteractiveConsoleDisplay::TElement::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10181f30
 {
 }
 
 
-// STUB: SHH 0x10182130 ?TickAndDraw@TElementTextEdit@TInteractiveConsoleDisplay@@UAEX_N@Z // Needs the retail frame update and state changes.
+
 
 
 
