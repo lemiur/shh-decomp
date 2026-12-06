@@ -178,11 +178,11 @@ public:
 
 	hkpMeshShape(float radius = hkConvexShapeDefaultRadius, int numBitsForSubpartIndex = 12);
 	virtual float getMaximumProjection(const hkVector4&) const;
-	virtual void castRayWithCollector(const void*, const hkpCdBody&, void*) const;
+	virtual void castRayWithCollector(const struct hkpShapeRayCastInput&, const hkpCdBody&, class hkpRayHitCollector&) const;
 	virtual const hkpShapeContainer* getContainer() const;
 	virtual int calcSizeForSpu(const void*, int) const;
 	virtual void getAabbImpl(const hkTransform&, float, hkAabb&) const;
-	virtual hkBool castRayImpl(const void*, void*) const;
+	virtual hkBool castRayImpl(const struct hkpShapeRayCastInput&, struct hkpShapeRayCastOutput&) const;
 	virtual void addSubpart(const Subpart& part);
 
 	inline int getMaterialIndex(unsigned int key) const;

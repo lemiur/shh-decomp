@@ -856,13 +856,5 @@ struct TRndBoneData
 
 
 
-
-
-
-
-
-
-
-
 inline TMatrix4* TRndDynamicRenderable::GetBoneMatrices() const { ASSERT(m_pBoneData); return m_pBoneData->m_pBoneMatrices[0]; }
 #endif
