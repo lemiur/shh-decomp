@@ -6,10 +6,9 @@
 #include "../GCore/GObjects/IObject.h"
 #include "StdDynArray.hpp"
 #include "StdString.h"
-
-
-
-
+#include "../../Slayer/Tools/HavokTools/HavokStandard.h"
+#include "HavokWorld.h"
+#include "HavokWorldApi.h"
 
 
 
@@ -454,25 +453,18 @@ const char* physics::TRigidBody::GetName() const // FUNCTION: SHH 0x10f9c040
 	return m_rigidBody->getName();
 }
 
-void physics::TRigidBody::ApplyKeyframe(float invElapsed) // STUB: SHH 0x10f9c060
+void physics::TRigidBody::ApplyKeyframe(float invElapsed) // FUNCTION: SHH 0x10f9c060
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!m_keyframeDirty)
+		return;
+	m_keyframeDirty = false;
+	hkTransform tm;
+	tm.setRotation(ToHavokRotation(m_keyframeTarget));
+	tm.getTranslation() = ToHavokVector(m_keyframeTarget.rl);
+	const hkTransform& current = m_rigidBody->getTransform();
+	hkQuaternion q;
+	q.set(tm.getRotation());
+	hkpKeyFrameUtility::applyHardKeyFrame(tm.getTranslation(), q, invElapsed, m_rigidBody);
 }
 
 void physics::TRigidBody::Construct(const hkpShape* shape, IObject* owner) // STUB: SHH 0x10f9c170
@@ -557,12 +549,12 @@ void physics::TRigidBody::Construct(const hkpShape* shape, IObject* owner) // ST
 
 }
 
-bool physics::TRigidBody::IsFixedOrKeyframed() const // STUB: SHH 0x10f9c640
+bool physics::TRigidBody::IsFixedOrKeyframed() const // FUNCTION: SHH 0x10f9c640
 {
 	return m_rigidBody->isFixedOrKeyframed();
 }
 
-bool physics::TRigidBody::IsFixed() const // STUB: SHH 0x10f9c670
+bool physics::TRigidBody::IsFixed() const // FUNCTION: SHH 0x10f9c670
 {
 	return m_rigidBody->isFixed();
 }
@@ -574,22 +566,21 @@ bool physics::TRigidBody::IsActive() const // FUNCTION: SHH 0x10f9c6b0
 }
 
 
-void physics::TRigidBody::UpdateProps(const physics::TRigidBodyProps& props) // STUB: SHH 0x10f9c6e0
+void physics::TRigidBody::UpdateProps(const physics::TRigidBodyProps& props) // FUNCTION: SHH 0x10f9c6e0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_props = props;
+	if (props.m_overrideData && !m_rigidBody->isFixedOrKeyframed())
+	{
+		m_rigidBody->setMass(props.m_data.m_mass);
+		m_rigidBody->setLinearDamping(props.m_data.m_linearDamping);
+		m_rigidBody->setAngularDamping(ToHavokUnits(props.m_data.m_angularDamping));
+		m_rigidBody->getMaterial().setFriction(props.m_data.m_friction);
+		m_rigidBody->getMaterial().setRestitution(props.m_data.m_restitution);
+		if (m_rigidBody->getWorld())
+		{
+			TPhysicsManager::Instance()->GetWorld()->GetHavokWorld()->updateCollisionFilterOnEntity(m_rigidBody, HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK, HK_UPDATE_COLLECTION_FILTER_PROCESS_SHAPE_COLLECTIONS);
+		}
+	}
 }
 
 void physics::TRigidBody::SetWorldTarget(const TMatrix4& world) // FUNCTION: SHH 0x10f9c8d0

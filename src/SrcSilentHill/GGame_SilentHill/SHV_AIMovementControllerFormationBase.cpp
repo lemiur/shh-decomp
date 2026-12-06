@@ -753,7 +753,7 @@ void TAIMovementControllerFormationBase::UpdateFormationMatrix(unsigned int hRel
 		TRotator prevRotation(m_formationMtx);
 		TRotator nextRotation(mNewMtx);
 		TRotator adjusted = prevRotation.Interpolate(nextRotation, 0.1f);
-		m_formationMtx = adjusted.ToMatrix4(1, 2, 3);
+		m_formationMtx.Set(adjusted.ToMatrix4(1, 2, 3));
 		m_formationMtx.rl = mNewMtx.rl;
 	}
 	else

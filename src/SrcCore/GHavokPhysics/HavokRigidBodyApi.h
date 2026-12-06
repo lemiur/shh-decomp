@@ -10,7 +10,7 @@ struct TVector;
 struct TRotation;
 class hkpWorld;
 
-__declspec(align(16)) class hkQuaternion { public: hkQuaternion() {} float getReal() const { return m_vec(3); } inline void setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1); hkVector4 m_vec; }; inline void hkQuaternion::setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1) { m_vec.setCross(q1.m_vec, q0.m_vec); m_vec.addMul4(q0.getReal(), q1.m_vec); m_vec.subMul4(q1.getReal(), q0.m_vec); m_vec(3) = q0.m_vec.dot4(q1.m_vec); }
+__declspec(align(16)) class hkQuaternion { public: hkQuaternion() {} float getReal() const { return m_vec(3); } void set(const class hkRotation& r); inline void setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1); hkVector4 m_vec; }; inline void hkQuaternion::setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1) { m_vec.setCross(q1.m_vec, q0.m_vec); m_vec.addMul4(q0.getReal(), q1.m_vec); m_vec.subMul4(q1.getReal(), q0.m_vec); m_vec(3) = q0.m_vec.dot4(q1.m_vec); }
 
 class hkRotation : public hkMatrix3
 {
@@ -25,7 +25,7 @@ __declspec(align(16)) class hkTransform
 {
 public:
 	hkTransform() {} hkTransform(const hkQuaternion& q, const hkVector4& t); void get4x4ColumnMajor(float* p) const;
-	const hkVector4& getTranslation() const { return m_translation; } const hkRotation& getRotation() const { return m_rotation; } const hkVector4& getColumn(int i) const { return m_rotation.getColumn(i); } void setIdentity() { m_rotation.setIdentity(); m_translation.setZero4(); } void setTranslation(const hkVector4& t) { m_translation.m_quad.m128_f32[0] = t.m_quad.m128_f32[0]; m_translation.m_quad.m128_f32[1] = t.m_quad.m128_f32[1]; m_translation.m_quad.m128_f32[2] = t.m_quad.m128_f32[2]; m_translation.m_quad.m128_f32[3] = t.m_quad.m128_f32[3]; }
+	hkVector4& getTranslation() { return m_translation; } const hkVector4& getTranslation() const { return m_translation; } const hkRotation& getRotation() const { return m_rotation; } const hkVector4& getColumn(int i) const { return m_rotation.getColumn(i); } void setIdentity() { m_rotation.setIdentity(); m_translation.setZero4(); } void setRotation(const hkRotation& r) { m_rotation = r; } void setTranslation(const hkVector4& t) { m_translation.m_quad.m128_f32[0] = t.m_quad.m128_f32[0]; m_translation.m_quad.m128_f32[1] = t.m_quad.m128_f32[1]; m_translation.m_quad.m128_f32[2] = t.m_quad.m128_f32[2]; m_translation.m_quad.m128_f32[3] = t.m_quad.m128_f32[3]; }
 
 private:
 	hkRotation m_rotation;
@@ -218,10 +218,13 @@ public:
 		MOTION_MAX_ID = 10
 	};
 
-	unsigned char m_type; /* +0x008 */
+	struct MotionTypeEnum { unsigned char m_storage; operator MotionType() const { return (MotionType)m_storage; } hkBool operator==(MotionType e) const { return m_storage == (unsigned char)e; } hkBool operator!=(MotionType e) const { return m_storage != (unsigned char)e; } MotionTypeEnum& operator=(MotionType e) { m_storage = (unsigned char)e; return *this; } } m_type; /* +0x008 */
 	unsigned char m_padMotion0[0x07]; /* +0x009..+0x00F */
 	hkTransform m_transform; /* +0x010 */
-	unsigned char m_padMotion1[0x80]; /* +0x050..+0x0CF */
+	unsigned char m_padMotion1a[0x64]; /* +0x050..+0x0B3 */
+	float m_linearDamping; /* +0x0B4 */
+	float m_angularDamping; /* +0x0B8 */
+	unsigned char m_padMotion1b[0x14]; /* +0x0BC..+0x0CF */
 	hkVector4 m_linearVelocity; /* +0x0D0 */
 	hkVector4 m_angularVelocity; /* +0x0E0 */
 	unsigned char m_padMotion2[0x30]; /* +0x0F0..+0x11F */
@@ -259,13 +262,16 @@ public:
 class hkpEntity : public hkpWorldObject
 {
 public:
-	unsigned char m_padEntity[0x50]; /* +0x080..+0x0CF */
+	struct hkpMaterial { unsigned char m_responseType; float m_friction; float m_restitution; void setFriction(float f) { m_friction = f; } void setRestitution(float r) { m_restitution = r; } } m_material; /* +0x080..+0x08B */
+	unsigned char m_padEntity[0x44]; /* +0x08C..+0x0CF */
 	hkpMotion m_motion; /* +0x0D0 */
 	unsigned char m_padEntity2[0x10]; /* +0x1F0..+0x1FF */
 
 	hkpMotion& getMotion() { return m_motion; }
-	hkBool isFixed() const { return m_motion.getType() == hkpMotion::MOTION_FIXED; }
-	hkBool isFixedOrKeyframed() const;
+	hkpMaterial& getMaterial() { return m_material; }
+	hkBool isFixed() const { return m_motion.m_type == hkpMotion::MOTION_FIXED; }
+	hkBool isKeyframed() const { return m_motion.m_type == hkpMotion::MOTION_KEYFRAMED; }
+	hkBool isFixedOrKeyframed() const { return isFixed() || isKeyframed(); }
 	hkBool isActive() const;
 	void activate();
 	void deactivate();
@@ -276,6 +282,11 @@ class hkpRigidBody : public hkpEntity
 {
 public:
 	float getMass() const { return m_motion.getMass(); }
+	void setMass(float m);
+	void setLinearDamping(float d) { m_motion.m_linearDamping = d; }
+	void setAngularDamping(float d) { m_motion.m_angularDamping = d; }
+	void setFriction(float f) { m_material.setFriction(f); }
+	void setRestitution(float r) { m_material.setRestitution(r); }
 	const hkTransform& getTransform() const { return m_motion.getTransform(); }
 	const hkVector4& getPosition() const { return getTransform().getTranslation(); }
 	void setTransform(const hkTransform& transform);
@@ -392,6 +403,7 @@ public:
 	}
 	hkResult removeFromWorld() const;
 };
+class hkpKeyFrameUtility { public: static void applyHardKeyFrame(const hkVector4& nextPosition, const hkQuaternion& nextOrientation, float invDeltaTime, hkpRigidBody* body); };
 
 class hkpPhysicsData : public hkReferencedObject
 {

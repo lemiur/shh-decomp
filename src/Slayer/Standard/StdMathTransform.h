@@ -126,7 +126,7 @@ struct TRotator {
 	float m_roll; /* +0x008 */
 	TRotator() {}
 	TRotator(bool);
-	TRotator(float pitch, float yaw, float roll);
+	TRotator(float pitch, float yaw, float roll) { m_pitch = pitch; m_yaw = yaw; m_roll = roll; }
 	TRotator(const TVector&);
 	TRotator(const TVector* v);
 	TRotator(const TMatrix3& matrix);
@@ -145,7 +145,7 @@ struct TRotator {
 	TRotator& operator+=(const TRotator&);
 	TRotator& operator-=(const TRotator&);
 	TRotator& operator*=(float);
-	TRotator Interpolate(TRotator& to, float t) const;
+	TRotator Interpolate(TRotator& to, float t) const { return TRotator(m_pitch + (to.m_pitch - m_pitch) * t, m_yaw + (to.m_yaw - m_yaw) * t, m_roll + (to.m_roll - m_roll) * t); } // FUNCTION: SHH 0x10e0baa0
 	TQuat ToQuat() const;
 	TVector ToVector(int pitchOrder, int yawOrder, int rollOrder) const;
 	TMatrix3 ToMatrix3(int pitchOrder, int yawOrder, int rollOrder) const;
