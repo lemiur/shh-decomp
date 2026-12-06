@@ -1207,7 +1207,7 @@ public:
 
 
 	void Phys_SetStickToGround(bool enable) { m_bStrickToGround = enable; } // icharacter.h:1209
-	bool Phys_GetStickToGround(); // icharacter.h:1210
+	bool Phys_GetStickToGround() { return m_bStrickToGround; } // icharacter.h:1210
 	void Phys_AddAdditionalVelocity(const TVector&);
 	void Phys_SetAdditionalVelocity(const TVector&);
 	const TVector& Phys_GetAdditionalVelocity();

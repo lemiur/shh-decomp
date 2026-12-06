@@ -204,7 +204,7 @@ void ISilentHillRadio::GetNearbyRadioControlList(TArray<IInstancePtr<IObject> >&
 	}
 }
 
-float ISilentHillRadio::GetVolumeIntensity(const TArray<IInstancePtr<IObject> >& dMonsterList) const // STUB: SHH 0x10dd8150 // The compiler expands TVector::Length at this call site.
+float ISilentHillRadio::GetVolumeIntensity(const TArray<IInstancePtr<IObject> >& dMonsterList) const // FUNCTION: SHH 0x10dd8150
 {
 	IObject* pPlayer = TGO::GetPlayer();
 
@@ -215,8 +215,8 @@ float ISilentHillRadio::GetVolumeIntensity(const TArray<IInstancePtr<IObject> >&
 
 	for (int i = 0; i < dMonsterList.Length(); ++i)
 	{
-		float intensity = 1.0f - (pPlayer->Mtx_GetPosition() - dMonsterList.At(i)->Mtx_GetPosition()).Length() / RADIO_RADIUS + RADIO_MIN_VOLUME;
-
+		float distance = (pPlayer->Mtx_GetPosition() - dMonsterList.At(i)->Mtx_GetPosition()).Length();
+		float intensity = 1.0f - distance / RADIO_RADIUS + RADIO_MIN_VOLUME;
 
 		volume += intensity;
 	}

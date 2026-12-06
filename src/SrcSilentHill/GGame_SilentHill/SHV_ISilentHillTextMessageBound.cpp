@@ -33,7 +33,7 @@ const char* g_TextMessageLocations[] = { "Bottom", "Center" };
 #include "../../Slayer/Engine/eGraphics/Scene/RndSector.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndConvexHull.h"
 #include "SHV_SHELL_GameScript.h"
-
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 
 
 
@@ -107,36 +107,36 @@ void ISilentHillTextMessageBound::Object_Remove() // FUNCTION: SHH 0x10d5a9a0
 
 
 
-void ISilentHillTextMessageBound::Prop_Serialize() // STUB: SHH 0x10d5aa20
+
+
+
+
+
+void ISilentHillTextMessageBound::Prop_Serialize() // FUNCTION: SHH 0x10d5aa20
 {
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
+	IBound::Prop_Serialize(); GetClassScriptDef()->Prop_AddGrpList_("Text Data List", m_dTextTagList, 32, 0, __FILE__, __LINE__)->SetHelpText("Entries in the strings file.");
+	GetClassScriptDef()->Prop_AddInstPtr("Trigger On Exit", m_pTriggerOnExit, 0)->SetHelpText("The object to trigger when message gets closed (intentionally or interrupted by an enemy)");
+	GetClassScriptDef()->Prop_AddInstPtr("Trigger On Finished", m_pTriggerOnFinished, 0)->SetHelpText("The object to trigger when the player buttons through the entire message.");
+	GetClassScriptDef()->Prop_AddInstPtr("Trigger On Use", m_pTriggerOnUse, 0)->SetHelpText("The object to trigger every time the player opens the message.");
+	GetClassScriptDef()->Prop_AddInstPtr("Linked Object", m_pLinkedObject, 0)->SetHelpText("The object to display in front of the camera while this text is active.")->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddFlt("Acceptable Angle", m_acceptableAngle, 0, -1.0e38f, 1.0e38f)->SetHelpText("The allowed difference in angle between the player's facing direction and the bound's facing direction.");
+	GetClassScriptDef()->Prop_AddFlt("Linked Object Depth", m_linkedItemDepth, 0, -1.0e38f, 1.0e38f)->SetHelpText("The distance from the camera of the linked Object.");
+	GetClassScriptDef()->Prop_AddFlt("Linked Object X Rotation", m_linkedItemXRotation, 0, -1.0e38f, 1.0e38f);
+	GetClassScriptDef()->Prop_AddFlt("Linked Object Y Rotation", m_linkedItemYRotation, 0, -1.0e38f, 1.0e38f);
+	GetClassScriptDef()->Prop_AddFlt("Linked Object Z Rotation", m_linkedItemZRotation, 0, -1.0e38f, 1.0e38f);
+	GetClassScriptDef()->Prop_AddBool("Display Automatically", m_bDisplayAutomatically, 0)->SetHelpText("Should this message display automatically without user input.");
+	GetClassScriptDef()->Prop_AddBool("Immobilize Player", m_bImmobilizePlayer, 0)->SetHelpText("If set to true, the player will be unable to move while the text is active.");
+	GetClassScriptDef()->Prop_AddBool("Blur Screen", m_bBlurScreen, 0)->SetHelpText("If set to true, the screen will blur while the text is active.");
+	GetClassScriptDef()->Prop_AddBool("Allow Stick Input", m_bAllowStickInput, 0)->SetHelpText("Allows the player to 'page' forward or back using the stick.  Should be used with the Immobilize Player property.");
+	GetClassScriptDef()->Prop_AddBool("Requires Back Button To Exit", m_bRequiresBackButtonToExit, 0)->SetHelpText("The player has to press the back button to exit this message.");
+	GetClassScriptDef()->Prop_AddBool("Cannot Exit Manually", m_bCannotExitManually, 0)->SetHelpText("The player cannot exit this message by pressing A or B buttons; it must be deactivated by some other means.");
+	GetClassScriptDef()->Prop_AddBool("Exit When Combat Wheel Active", m_bExitWhenCombatWheelActive, 0)->SetHelpText("This message will exit if the player opens the combat wheel.");
+	GetClassScriptDef()->Prop_AddBool("Exit When Quick Inventory Active", m_bExitWhenQuickInventoryActive, 0)->SetHelpText("This message will exit if the player opens the quick inventory.");
+	GetClassScriptDef()->Prop_AddBool("Cannot Back Out", m_bCannotBackOut, 0)->SetHelpText("The player cannot back out of this message, he must advance the text by pressing A.");
+	GetClassScriptDef()->Prop_AddIDStr("Invitation Message", m_actionPromptTag, 0)->SetHelpText("The Invitation Message to display to the player, from the strings file.");
 }
+
+
 
 const char* ISilentHillTextMessageBound::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10d5af10
 {
@@ -705,11 +705,66 @@ ISHTextMessageBoundManager::ISHTextMessageBoundManager() // FUNCTION: SHH 0x10d5
 	m_timerGroup = 23;
 }
 
-void ISHTextMessageBoundManager::Prop_Serialize() // STUB: SHH 0x10d5cb70
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ISHTextMessageBoundManager::Prop_Serialize() // STUB: SHH 0x10d5cb70 // Prop_AddGrpList_<TTextMessageBound> frame is 0xDC smaller than retail (TPropertySystem.h)
 {
-	// statement
-	// statement
-	// statement
+	IObject::Prop_Serialize();
+	GetClassScriptDef()->Prop_AddGrpList_("SectorData", m_dSectors, 256, 0, __FILE__, __LINE__);
+	GetClassScriptDef()->Prop_AddGrpList_("BoundData", m_dBounds, 256, 0, __FILE__, __LINE__);
 }
 
 bool ISHTextMessageBoundManager::SlayEd_BorrowData(IObject* pObject) // FUNCTION: SHH 0x10d5cc00
@@ -776,17 +831,19 @@ bool ISHTextMessageBoundManager::SlayEd_BorrowData(IObject* pObject) // FUNCTION
 	return bAdded;
 }
 
-void ISHTextMessageBoundManager::Tick(const TGTickParams& params) // STUB: SHH 0x10d5d1a0
+void ISHTextMessageBoundManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10d5d1a0
 {
-	// statement
-	// statement
-	// statement
+	IObject::Tick(params);
+	IObject* pPlayer = TGO::GetPlayer();
+	if (!pPlayer)
+		return;
+	const TMatrix4& playMatrix = pPlayer->Mtx_GetWorld();
+	TResource<TRndWorld> pRndWorld = TRndWorld::GetWorld();
+	if (!pRndWorld.IsPtrValid())
+		return;
 
 
 
-	// statement
-	// statement
-	// statement
 
 
 
@@ -820,102 +877,100 @@ void ISHTextMessageBoundManager::Tick(const TGTickParams& params) // STUB: SHH 0
 
 
 
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
+	ASSERT( rtti_cast<ICharacter>( TGO::GetPlayer() ) );
+	float characterBoundRadius = 10.0f;
+	ICharacter* pChar = (ICharacter*)TGO::GetPlayer();
+	if (pChar)
+		characterBoundRadius = pChar->GetPrimaryBoundRadius();
+	for (int k = 0, numBounds = m_dBounds.Length(); k < numBounds; ++k)
+	{
+		TTextMessageBound& Bound = m_dBounds.At(k);
+		TBoundInfo& BoundInfo = Bound.m_bound;
+		float MaxRadius = 2500.0f;
+		switch (BoundInfo.m_BoundType)
+		{
+		case 1:
+			MaxRadius = BoundInfo.m_BoundRadius > BoundInfo.m_BoundHeight ? BoundInfo.m_BoundRadius : BoundInfo.m_BoundHeight;
+			MaxRadius += characterBoundRadius;
+			MaxRadius *= MaxRadius;
+			break;
+		case 0:
+			MaxRadius = BoundInfo.m_BoundRadius;
+			MaxRadius += characterBoundRadius;
+			MaxRadius *= MaxRadius;
+			break;
+		case 2:
+			MaxRadius = BoundInfo.m_BoundDepth > BoundInfo.m_BoundHeight ? BoundInfo.m_BoundDepth : BoundInfo.m_BoundHeight;
+			MaxRadius = MaxRadius > BoundInfo.m_BoundWidth ? MaxRadius : BoundInfo.m_BoundWidth;
+			MaxRadius += characterBoundRadius;
+			MaxRadius *= MaxRadius;
+			break;
+		}
+		float LengthSquared = (playMatrix.rl - BoundInfo.m_matrix.rl).LengthSquared();
+		if (LengthSquared > MaxRadius)
+		{
+			if (Bound.m_InBound)
+				Bound.Event_UnTouch();
+			continue;
+		}
+		Bound.Tick(playMatrix);
+	}
+	if (IStandard->base.pIF->pDynamicParams->drawPhysics)
+	{
+		for (int k = 0, numBounds = m_dBounds.Length(); k < numBounds; ++k)
+		{
+			TRGBA color(1.0f, 1.0f, 1.0f, 1.0f);
+			TTextMessageBound& Bound = m_dBounds.At(k);
+			TBoundInfo& BoundInfo = Bound.m_bound;
+			if (IStandard->base.pIF->pDynamicParams->watchRange * IStandard->base.pIF->pDynamicParams->watchRange < (playMatrix.rl - BoundInfo.m_matrix.rl).LengthSquared())
+				continue;
+			switch (BoundInfo.m_BoundType)
+			{
+			case 1:
+				TRnd3DPrim::Cylinder(BoundInfo.m_matrix, BoundInfo.m_BoundRadius, BoundInfo.m_BoundHeight, color, 2, 8, true, false, -1);
+				break;
+			case 0:
+				TRnd3DPrim::Sphere(BoundInfo.m_matrix, BoundInfo.m_BoundRadius, color, 6, 6, true, false, -1);
+				break;
+			case 2:
+			{
+				TMatrix4 World(BoundInfo.m_matrix);
+				World.rl.y += BoundInfo.m_BoundHeight * 0.5;
+				TRnd3DPrim::Box(World, BoundInfo.m_BoundDepth, BoundInfo.m_BoundHeight, BoundInfo.m_BoundWidth, color, true, false, -1);
+				break;
+			}
+			}
+		}
+	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool ISHTextMessageBoundManager::Init() // FUNCTION: SHH 0x10d5d840
 {
@@ -928,61 +983,6 @@ bool ISHTextMessageBoundManager::Init() // FUNCTION: SHH 0x10d5d840
 	}
 	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1026,36 +1026,29 @@ void TTextMessageBound::Init() // FUNCTION: SHH 0x10d5dae0
 	m_bound.Init();
 }
 
-void TTextMessageBound::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10d5db00
+void TTextMessageBound::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d5db00
 {
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
+	pScriptDef->Prop_AddGrpList_("Text Data List", m_dTextTagList, 32, 0, __FILE__, __LINE__)->SetHelpText("Entries in the strings file.");
+	pScriptDef->Prop_AddInstPtr("Trigger On Exit", m_pTriggerOnExit, 0)->SetHelpText("The object to trigger when message gets closed (intentionally or interrupted by an enemy)");
+	pScriptDef->Prop_AddInstPtr("Trigger On Finished", m_pTriggerOnFinished, 0)->SetHelpText("The object to trigger when the player buttons through the entire message.");
+	pScriptDef->Prop_AddInstPtr("Trigger On Use", m_pTriggerOnUse, 0)->SetHelpText("The object to trigger every time the player opens the message.");
+	pScriptDef->Prop_AddInstPtr("Linked Object", m_pLinkedObject, 0)->SetHelpText("The object to display in front of the camera while this text is active.")->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddFlt("Acceptable Angle", m_acceptableAngle, 0, -1.0e38f, 1.0e38f)->SetHelpText("The allowed difference in angle between the player's facing direction and the bound's facing direction.");
+	pScriptDef->Prop_AddFlt("Linked Object Depth", m_linkedItemDepth, 0, -1.0e38f, 1.0e38f)->SetHelpText("The distance from the camera of the linked Object.");
+	pScriptDef->Prop_AddFlt("Linked Object X Rotation", m_linkedItemXRotation, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Linked Object Y Rotation", m_linkedItemYRotation, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Linked Object Z Rotation", m_linkedItemZRotation, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddBool("Display Automatically", m_bDisplayAutomatically, 0)->SetHelpText("Should this message display automatically without user input.");
+	pScriptDef->Prop_AddBool("Immobilize Player", m_bImmobilizePlayer, 0)->SetHelpText("If set to true, the player will be unable to move while the text is active.");
+	pScriptDef->Prop_AddBool("Blur Screen", m_bBlurScreen, 0)->SetHelpText("If set to true, the screen will blur while the text is active.");
+	pScriptDef->Prop_AddBool("Allow Stick Input", m_bAllowStickInput, 0)->SetHelpText("Allows the player to 'page' forward or back using the stick.  Should be used with the Immobilize Player property.");
+	pScriptDef->Prop_AddBool("Requires Back Button To Exit", m_bRequiresBackButtonToExit, 0)->SetHelpText("The player has to press the back button to exit this message.");
+	pScriptDef->Prop_AddBool("Cannot Exit Manually", m_bCannotExitManually, 0)->SetHelpText("The player cannot exit this message by pressing A or B buttons; it must be deactivated by some other means.");
+	pScriptDef->Prop_AddBool("Exit When Combat Wheel Active", m_bExitWhenCombatWheelActive, 0)->SetHelpText("This message will exit if the player opens the combat wheel.");
+	pScriptDef->Prop_AddBool("Exit When Quick Inventory Active", m_bExitWhenQuickInventoryActive, 0)->SetHelpText("This message will exit if the player opens the quick inventory.");
+	pScriptDef->Prop_AddBool("Cannot Back Out", m_bCannotBackOut, 0)->SetHelpText("The player cannot back out of this message, he must advance the text by pressing A.");
+	pScriptDef->Prop_AddIDStr("Invitation Message", m_actionPromptTag, 0)->SetHelpText("The Invitation Message to display to the player, from the strings file.");
+	m_bound.Prop_Serialize(pScriptDef);
 }
 
 void TTextMessageBound::Tick(const TMatrix4& playerMatrix) // FUNCTION: SHH 0x10d5dee0
