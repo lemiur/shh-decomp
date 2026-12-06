@@ -50,7 +50,7 @@ TConsoleWindow::~TConsoleWindow() // FUNCTION: SHH 0x10f61530
 	m_lpDisplay = 0;
 }
 
-void TConsoleWindow::SetClientExtent(const TVector2& vExtent) // STUB: SHH 0x10f615d0 // frame wall: retail keeps an unused 4-byte slot above the locals (frame 0x20, ours 0x1c)
+void TConsoleWindow::SetClientExtent(const TVector2& vExtent) // FUNCTION: SHH 0x10f615d0
 {
 
 
@@ -62,25 +62,25 @@ void TConsoleWindow::SetClientExtent(const TVector2& vExtent) // STUB: SHH 0x10f
 
 
 
-	TVector2 vNewExtent;
-	vNewExtent.x = vExtent.x + 2.0 + 40.0;
-	vNewExtent.y = vExtent.y + 24.0 + 2.0 + 40.0;
+	TVector2 vTmp;
+	vTmp.x = vExtent.x + 2.0 + 40.0;
+	vTmp.y = vExtent.y + 24.0 + 2.0 + 40.0;
 
 
-	float fTitleWidth = 40.0f;
+	TVector2 vTitle;
+	vTitle.x = 40.0f;
+
+	vTitle.x += int(TRndFont::GetASCIIStringWidth(0, m_strName.GetBufPtr(), 0.5f));
+	vTitle.x += int(TRndFont::GetASCIIStringWidth(0, m_strKeys.GetBufPtr(), 0.5f));
+	vTmp.x = MathMax(vTmp.x, vTitle.x);
+	if (vTmp.x < m_vExtent.x && !(m_ulFlags & DBGWFLAG_SIZE_FITCONTENT_LESS_X)) vTmp.x = m_vExtent.x;
+
+	if (vTmp.x > m_vExtent.x && !(m_ulFlags & DBGWFLAG_SIZE_FITCONTENT_MORE_X)) vTmp.x = m_vExtent.x;
+	if (vTmp.y < m_vExtent.y && !(m_ulFlags & DBGWFLAG_SIZE_FITCONTENT_LESS_Y)) vTmp.y = m_vExtent.y;
+	if (vTmp.y > m_vExtent.y && !(m_ulFlags & DBGWFLAG_SIZE_FITCONTENT_MORE_Y)) vTmp.y = m_vExtent.y;
 
 
-	fTitleWidth += int(TRndFont::GetASCIIStringWidth(0, m_strName.GetBufPtr(), 0.5f));
-	fTitleWidth += int(TRndFont::GetASCIIStringWidth(0, m_strKeys.GetBufPtr(), 0.5f));
-	vNewExtent.x = MathMax(vNewExtent.x, fTitleWidth);
-	if (vNewExtent.x < m_vExtent.x && !(m_ulFlags & DBGWFLAG_SIZE_FITCONTENT_LESS_X)) vNewExtent.x = m_vExtent.x;
-
-	if (vNewExtent.x > m_vExtent.x && !(m_ulFlags & DBGWFLAG_SIZE_FITCONTENT_MORE_X)) vNewExtent.x = m_vExtent.x;
-	if (vNewExtent.y < m_vExtent.y && !(m_ulFlags & DBGWFLAG_SIZE_FITCONTENT_LESS_Y)) vNewExtent.y = m_vExtent.y;
-	if (vNewExtent.y > m_vExtent.y && !(m_ulFlags & DBGWFLAG_SIZE_FITCONTENT_MORE_Y)) vNewExtent.y = m_vExtent.y;
-
-
-	SetExtent(int(vNewExtent.x), int(vNewExtent.y));
+	SetExtent(int(vTmp.x), int(vTmp.y));
 }
 
 

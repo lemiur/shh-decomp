@@ -1825,7 +1825,6 @@ inline T* TParticlePool<T>::Allocate()
 
 
 
-
 template <class T>
 inline T* TParticlePool<T>::Free(T* pItem)
 {
@@ -1839,6 +1838,7 @@ inline T* TParticlePool<T>::Free(T* pItem)
 	++m_nFreed;
 	return pNext;
 }
+
 
 template <class T>
 inline typename TCircularArray<T>::iterator TCircularArray<T>::iterator::operator--()

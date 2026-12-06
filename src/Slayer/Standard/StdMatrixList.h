@@ -10,7 +10,7 @@ struct TMatrix4List
 {
 		TMatrix4 m_tmMatrix;
 		int m_nNextIndex;
-		TMatrix4Data* Next() { if (m_nNextIndex > s_nFixedMatrix4Count - 1) return 0; else return s_pFixedMatrix4Pool + m_nNextIndex; }
+		TMatrix4Data* Next() { if (m_nNextIndex > s_nFixedMatrix4Count - 1) return 0; return s_pFixedMatrix4Pool + m_nNextIndex; }
 		void SetNextIndex(int nNext) { m_nNextIndex = nNext; }
 		TMatrix4& GetMatrix() { return m_tmMatrix; }
 
