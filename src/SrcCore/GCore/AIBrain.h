@@ -172,7 +172,7 @@ struct TAIBrain
 	void ResetHintUsageInfo() { m_hintUsageInfo.Reset(); }
 	void Set_Leader(unsigned int hLeader) { m_hLeader = hLeader; }
 	void Set_PrimaryPartner(unsigned int hPartner) { m_hPrimaryPartner = hPartner; }
-	void Set_CanAttackMelee(bool bCanAttack) { m_bCanAttackMelee = bCanAttack; }
+	void Set_CanAttackMelee(bool bCanAttack) { m_bCanAttackMelee = bCanAttack; } bool Get_IsHostile() const { return m_bIsHostile; } void Set_MeleeTargetStatusFlags(unsigned int flags) { m_meleeTargetFlags = flags; } bool Get_SensesOn() const { return m_bSensesOn; } unsigned int Get_ActivitySetID() const { return m_nActivitySetID; }
 	static void Script_Setup();
 	bool Get_TargetVisibleRecently() const { return m_bTargetVisibleRecently; }
 	bool Get_TargetVisibleFromWeapon() const { return m_bTargetVisibleFromWeapon; }

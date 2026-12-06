@@ -3,12 +3,12 @@
 #include "AISquad.h"
 #include "AITools.h"
 #include "StdTimer.h"
-
-
-
-
-
-
+#include "AIDatabase.h"
+#include "AIAttributes.h"
+#include "GObjects/AI.h"
+#include "GObjects/ICharacter.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -182,9 +182,152 @@ TAISquad* TAISquadMgr::FindSquad(unsigned int squadID) // FUNCTION: SHH 0x106e3d
 
 
 
-void TAISquadMgr::GenerateSquads() // STUB: SHH 0x106e3e10
+void TAISquadMgr::GenerateSquads() // FUNCTION: SHH 0x106e3e10
 {
-	// Not yet reconstructed.
+	float fSquadBoundWidth = TAIDatabaseMgr::GetInstance()->GetConstantsRecord()->fSquadBoundWidth;
+	float fSquadBoundHeight = TAIDatabaseMgr::GetInstance()->GetConstantsRecord()->fSquadBoundHeight;
+
+	TBoundBox aiSquadBound(
+		TVector(-fSquadBoundWidth * 0.5, 0.0f, -fSquadBoundWidth * 0.5),
+		TVector(fSquadBoundWidth * 0.5, fSquadBoundHeight, fSquadBoundWidth * 0.5)
+	);
+
+	TArray<IObject*> dCharacters;
+	IObject::Object_QueryList(dCharacters, ICharacter::GetClassScriptDef(), true);
+
+	ICharacter* pCharacter;
+	TAI* pAI;
+
+	m_nNumSquads = 0;
+
+	for (unsigned int iChar = 0; iChar < (unsigned int)dCharacters.Length(); iChar++)
+	{
+		pCharacter = static_cast<ICharacter*>(dCharacters[iChar]);
+		if (pCharacter->Ghosted() || pCharacter->WaitingForDeletion() || TAITools::CharacterIsDead(pCharacter))
+		{
+			continue;
+		}
+
+		if (!pCharacter->IsAIControlled())
+		{
+			continue;
+		}
+
+		pAI = pCharacter->GetAI();
+		if (!pAI)
+		{
+			continue;
+		}
+
+		if (!pAI->GetAttributes()->Get_CanJoinSquads())
+		{
+			continue;
+		}
+
+		if (IStandard->base.pIF->pDynamicParams->armageddon)
+		{
+			continue;
+		}
+
+		if (!pAI->GetBrain()->Get_SensesOn())
+		{
+			continue;
+		}
+
+		if (pAI->GetBrain()->Get_ActivitySetID() == -1)
+		{
+			continue;
+		}
+
+		if (pAI->GetAttributes()->HasNoActivities())
+		{
+			continue;
+		}
+
+		aiSquadBound.m_vMin += pAI->GetPosition();
+		aiSquadBound.m_vMax += pAI->GetPosition();
+
+		unsigned int squadID = -1;
+
+		for (unsigned int iSquad = 0; iSquad < m_nNumSquads; iSquad++)
+		{
+			TAISquad* pSquad = m_dSquads[iSquad];
+			if (!pSquad || pSquad->GetSquadID() == -1)
+			{
+				continue;
+			}
+
+			if (pSquad->GetCharClass() == CHARCLASS_INVALID)
+			{
+				continue;
+			}
+
+			if (pAI->GetAttributes()->Get_CharacterStance(pSquad->GetCharClass()) != STANCE_Like)
+			{
+				continue;
+			}
+
+			if (pSquad->GetNumSquadMembers() > 0)
+			{
+				bool bBadStance = false;
+				const TArray<TAI*>& dSquadMembers = pSquad->GetSquadMembers();
+				for (unsigned int iMember = 0; iMember < (unsigned int)dSquadMembers.Length(); iMember++)
+				{
+					if (dSquadMembers[iMember]->GetAttributes()->Get_CharacterStance(pAI->GetAttributes()->Get_CharClass()) != STANCE_Like)
+					{
+						bBadStance = true;
+						break;
+					}
+				}
+				if (bBadStance)
+				{
+					continue;
+				}
+			}
+
+			if (pSquad->OverlapsSquad(aiSquadBound))
+			{
+				if (squadID == -1)
+				{
+					pSquad->AddSquadMember(pAI, aiSquadBound);
+					squadID = pSquad->GetSquadID();
+				}
+				else
+				{
+					TAISquad* pMergeIntoSquad = FindSquad(squadID);
+					if (pMergeIntoSquad)
+					{
+						pMergeIntoSquad->MergeSquad(pSquad);
+					}
+				}
+			}
+		}
+
+		if (squadID == -1)
+		{
+			if ((unsigned int)m_dSquads.Length() == m_nNumSquads)
+			{
+				m_dSquads.Add(TAISquad::AllocateSquad());
+			}
+
+			TAISquad* pNewSquad = m_dSquads[m_nNumSquads];
+			pNewSquad->Initialize(m_nNumSquads, pAI->GetAttributes()->Get_CharClass());
+			pNewSquad->AddSquadMember(pAI, aiSquadBound);
+			m_nNumSquads++;
+		}
+
+		aiSquadBound.m_vMin -= pAI->GetPosition();
+		aiSquadBound.m_vMax -= pAI->GetPosition();
+	}
+
+	for (unsigned int iSquad = 0; iSquad < m_nNumSquads; iSquad++)
+	{
+		TAISquad* pSquad = m_dSquads[iSquad];
+		if (pSquad)
+		{
+			pSquad->InitActivities();
+		}
+	}
 }
 
 
@@ -360,14 +503,14 @@ void TAISquadMgr::GenerateSquads() // STUB: SHH 0x106e3e10
 
 
 
-unsigned int TAISquadMgr::GetSquadID(TAI* pAI) const // STUB: SHH 0x106e47f0
+unsigned int TAISquadMgr::GetSquadID(TAI* pAI) const // FUNCTION: SHH 0x106e47f0
 {
-	for (int unk1 = 0; unk1 < m_dSquads.Length(); unk1++)
+	for (int i = 0; i < m_dSquads.Length(); i++)
 	{
-		TAISquad* unk2 = m_dSquads.At(unk1);
-		if (unk2->GetSquadMembers().Contains(pAI))
+		TAISquad* pSquad = m_dSquads.At(i);
+		if (pSquad->IsSquadMember(pAI))
 		{
-			return unk2->GetSquadID();
+			return pSquad->GetSquadID();
 		}
 	}
 	return -1;

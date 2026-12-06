@@ -161,7 +161,7 @@ struct TInstHandleData : public TRTTI
 	RTTI_DECLARE(TInstHandleData, TRTTI)
 
 	TInstHandleData() : m_nHandleAxis(0), m_fScale(0.5f), m_bAxisAligned(true) {}
-	virtual ~TInstHandleData();
+	virtual ~TInstHandleData() {}
 
 	int m_nHandleAxis;
 	float m_fScale;

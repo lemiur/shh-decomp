@@ -250,7 +250,7 @@ struct TAIAttributes
 	void Set_Nav_AllowSplineElapsedMax(float);
 	float Get_MinBlockerWeight() { return m_Data.m_fMinBlockerWeight; } // aiattributes.h:393
 	void Set_MinBlockerWeight(float);
-	bool Get_CanJoinSquads(); // aiattributes.h:400
+	bool Get_CanJoinSquads() { return m_Data.m_bCanJoinSquads; } // aiattributes.h:400
 	void Set_CanJoinSquads(bool);
 	bool Get_CanLeadSquads() { return m_Data.m_bCanLeadSquads; } // aiattributes.h:403
 	void Set_CanLeadSquads(bool);
@@ -266,7 +266,7 @@ struct TAIAttributes
 	void Set_AllowRetreatRangeAttacks(bool);
 	bool Get_CanBlockWithWeapon();
 	void Set_CanBlockWithWeapon(bool);
-	float Get_EnemyRecoveryTime(); // aiattributes.h:428
+	float Get_EnemyRecoveryTime() { return m_Data.m_fEnemyRecoveryTime; } // aiattributes.h:428
 	void Set_EnemyRecoveryTime(float);
 	float Get_BiasBoost_Kill() { return m_Data.m_fAttackBias_Kill; } // aiattributes.h:431
 	void Set_BiasBoost_Kill(float);
