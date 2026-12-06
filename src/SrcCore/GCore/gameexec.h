@@ -154,7 +154,7 @@ public:
 	static bool InterceptAbort(const char* pDesc); // gameexec.cpp:3971
 	static void (*EngineWarning)(TWarningCategory, const char*);
 	static bool (*EngineAbort)(const char*);
-protected: friend struct TConsoleCommandKill; friend struct TConsoleCommandKillAll; friend struct TKillAllCheatDisplay; friend struct TKillNearestCheatDisplay; friend struct TKillAllButNearestCheatDisplay; friend struct TGameMapManager;
+protected: friend struct TConsoleCommandKill; friend struct TConsoleCommandKillAll; friend struct TKillAllCheatDisplay; friend struct TKillNearestCheatDisplay; friend struct TKillAllButNearestCheatDisplay; friend struct TGameMapManager; friend struct TGameInterface;
 	void UniversalInput(); // gameexec.cpp:1709
 	void ForcePlanForNearestCharacterToCamera(); // gameexec.cpp:3770
 	void KillNearestCharacterToCamera(bool bDeleteChar); // gameexec.cpp:3781
@@ -168,7 +168,7 @@ protected: friend struct TConsoleCommandKill; friend struct TConsoleCommandKillA
 	void UpdateRenderEnabledStatus(); // gameexec.cpp:3975
 	bool ReloadMap(TString& outputMessage, bool log); // gameexec.cpp:1329
 	void EndFrame(bool swap, bool vsync); // gameexec.cpp:2853
-	bool InMenuState(); // gameexec.h:345
+	bool InMenuState() { TGAMESTATE state = m_eGameState; return (m_eGameState == TGAMESTATE_INVENTORY || m_eGameState == TGAMESTATE_MENU); } // gameexec.h:345
 	static bool AddSingletonsToInstanceContainer(TScriptDef* pScriptDef, int depth, void* pAppData); // gameexec.cpp:974
 	static bool IncludePreCacheStep(); // gameexec.cpp:873
 	void PreCacheGlobalSound(); // gameexec.cpp:897
