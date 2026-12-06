@@ -22,9 +22,9 @@ struct TArraySorted
 	TArraySorted(int);
 	~TArraySorted()
 	{
-		if (datNode)
-			Mem_Free(datNode);
+		delete[] datNode;
 	}
+
 
 	T& operator[](int pIdx);
 	const T& operator[](int pIdx) const;
