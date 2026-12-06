@@ -275,15 +275,15 @@ void TAIAttackMgr::UpdateCurrentAttack(float fElapsed) // STUB: SHH 0x105e6ab0
 
 	if (m_pCurrentAttack && !m_pAI->m_pCharacter->m_script->IsCurSequence(m_pCurrentAttack->GetSeqIndex()))
 	{
-		TAttackInfo info;
-		if (!GetInfo(m_pCurrentAttack, info))
+		TAttackInfo attackInfo;
+		if (!GetInfo(m_pCurrentAttack, attackInfo))
 			return;
 
-		float fDelay = TGO::RandInRange(info.delaymin, info.delaymax);
-		float fReadyTime = TAITools::GetElapsedTime() + fDelay;
-		short nSeqIndex = m_pCurrentAttack->GetSeqIndex();
-		m_dMoveDelayMap.Set(nSeqIndex, fReadyTime);
+		float fDelay = TGO::RandInRange(attackInfo.delaymin, attackInfo.delaymax);
+		m_dMoveDelayMap.Set(m_pCurrentAttack->GetSeqIndex(), TAITools::GetElapsedTime() + fDelay);
 		m_pCurrentAttack = 0;
+
+
 	}
 
 
