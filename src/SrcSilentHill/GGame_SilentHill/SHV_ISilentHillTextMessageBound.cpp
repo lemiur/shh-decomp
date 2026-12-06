@@ -33,7 +33,7 @@ const char* g_TextMessageLocations[] = { "Bottom", "Center" };
 #include "../../Slayer/Engine/eGraphics/Scene/RndSector.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndConvexHull.h"
 #include "SHV_SHELL_GameScript.h"
-
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 
 
 
@@ -831,17 +831,19 @@ bool ISHTextMessageBoundManager::SlayEd_BorrowData(IObject* pObject) // FUNCTION
 	return bAdded;
 }
 
-void ISHTextMessageBoundManager::Tick(const TGTickParams& params) // STUB: SHH 0x10d5d1a0
+void ISHTextMessageBoundManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10d5d1a0
 {
-	// statement
-	// statement
-	// statement
+	IObject::Tick(params);
+	IObject* pPlayer = TGO::GetPlayer();
+	if (!pPlayer)
+		return;
+	const TMatrix4& playMatrix = pPlayer->Mtx_GetWorld();
+	TResource<TRndWorld> pRndWorld = TRndWorld::GetWorld();
+	if (!pRndWorld.IsPtrValid())
+		return;
 
 
 
-	// statement
-	// statement
-	// statement
 
 
 
@@ -875,102 +877,100 @@ void ISHTextMessageBoundManager::Tick(const TGTickParams& params) // STUB: SHH 0
 
 
 
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
+	ASSERT( rtti_cast<ICharacter>( TGO::GetPlayer() ) );
+	float characterBoundRadius = 10.0f;
+	ICharacter* pChar = (ICharacter*)TGO::GetPlayer();
+	if (pChar)
+		characterBoundRadius = pChar->GetPrimaryBoundRadius();
+	for (int k = 0, numBounds = m_dBounds.Length(); k < numBounds; ++k)
+	{
+		TTextMessageBound& Bound = m_dBounds.At(k);
+		TBoundInfo& BoundInfo = Bound.m_bound;
+		float MaxRadius = 2500.0f;
+		switch (BoundInfo.m_BoundType)
+		{
+		case 1:
+			MaxRadius = BoundInfo.m_BoundRadius > BoundInfo.m_BoundHeight ? BoundInfo.m_BoundRadius : BoundInfo.m_BoundHeight;
+			MaxRadius += characterBoundRadius;
+			MaxRadius *= MaxRadius;
+			break;
+		case 0:
+			MaxRadius = BoundInfo.m_BoundRadius;
+			MaxRadius += characterBoundRadius;
+			MaxRadius *= MaxRadius;
+			break;
+		case 2:
+			MaxRadius = BoundInfo.m_BoundDepth > BoundInfo.m_BoundHeight ? BoundInfo.m_BoundDepth : BoundInfo.m_BoundHeight;
+			MaxRadius = MaxRadius > BoundInfo.m_BoundWidth ? MaxRadius : BoundInfo.m_BoundWidth;
+			MaxRadius += characterBoundRadius;
+			MaxRadius *= MaxRadius;
+			break;
+		}
+		float LengthSquared = (playMatrix.rl - BoundInfo.m_matrix.rl).LengthSquared();
+		if (LengthSquared > MaxRadius)
+		{
+			if (Bound.m_InBound)
+				Bound.Event_UnTouch();
+			continue;
+		}
+		Bound.Tick(playMatrix);
+	}
+	if (IStandard->base.pIF->pDynamicParams->drawPhysics)
+	{
+		for (int k = 0, numBounds = m_dBounds.Length(); k < numBounds; ++k)
+		{
+			TRGBA color(1.0f, 1.0f, 1.0f, 1.0f);
+			TTextMessageBound& Bound = m_dBounds.At(k);
+			TBoundInfo& BoundInfo = Bound.m_bound;
+			if (IStandard->base.pIF->pDynamicParams->watchRange * IStandard->base.pIF->pDynamicParams->watchRange < (playMatrix.rl - BoundInfo.m_matrix.rl).LengthSquared())
+				continue;
+			switch (BoundInfo.m_BoundType)
+			{
+			case 1:
+				TRnd3DPrim::Cylinder(BoundInfo.m_matrix, BoundInfo.m_BoundRadius, BoundInfo.m_BoundHeight, color, 2, 8, true, false, -1);
+				break;
+			case 0:
+				TRnd3DPrim::Sphere(BoundInfo.m_matrix, BoundInfo.m_BoundRadius, color, 6, 6, true, false, -1);
+				break;
+			case 2:
+			{
+				TMatrix4 World(BoundInfo.m_matrix);
+				World.rl.y += BoundInfo.m_BoundHeight * 0.5;
+				TRnd3DPrim::Box(World, BoundInfo.m_BoundDepth, BoundInfo.m_BoundHeight, BoundInfo.m_BoundWidth, color, true, false, -1);
+				break;
+			}
+			}
+		}
+	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool ISHTextMessageBoundManager::Init() // FUNCTION: SHH 0x10d5d840
 {
