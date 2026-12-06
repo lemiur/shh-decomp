@@ -888,7 +888,7 @@ IWeapon* _UI::TUIAmmoCountScript::GetPlayerHeldWeapon() const // FUNCTION: SHH 0
 	return rtti_cast<IWeapon>(pPlayer->Inventory()->HeldItem());
 }
 
-void _UI::TUIAmmoCountScript::UpdateAmmoCount() // STUB: SHH 0x10da1dd0 (956/956 exact instructions; local-name slot order only)
+void _UI::TUIAmmoCountScript::UpdateAmmoCount() // FUNCTION: SHH 0x10da1dd0
 {
 	IWeapon* pWeapon = GetPlayerHeldWeapon();
 	if (!pWeapon)
@@ -899,16 +899,16 @@ void _UI::TUIAmmoCountScript::UpdateAmmoCount() // STUB: SHH 0x10da1dd0 (956/956
 	pWeapon->GetComponents("Ammo", dComponentList);
 	if (dComponentList.Length() < 1)
 		return;
-	TWeaponComponentAmmo* pWpnAmmo = (TWeaponComponentAmmo*)dComponentList[0];
-	if (!pWpnAmmo)
+	TWeaponComponentAmmo* pAmmo = (TWeaponComponentAmmo*)dComponentList[0];
+	if (!pAmmo)
 		return;
 	TUINonLocalizedTextScreenItem* pCurrentAmmo = GetCurrentAmmoScreenItem();
 	TUINonLocalizedTextScreenItem* pTotalAmmo = GetTotalAmmoScreenItem();
 	TUINonLocalizedTextScreenItem* pOldAmmo = GetOldAmmoScreenItem();
 	TUINonLocalizedTextScreenItem* pAmmoSlash = m_pAmmoSlashScreenItem;
 	TString wpnName(pWeapon->GetName());
-	bool isLaser = (wpnName == "laser");
-	if (isLaser)
+	bool bWpnIsLaser = (wpnName == "laser");
+	if (bWpnIsLaser)
 	{
 		pCurrentAmmo->SetVisible(false);
 		pTotalAmmo->SetVisible(false);
@@ -922,23 +922,23 @@ void _UI::TUIAmmoCountScript::UpdateAmmoCount() // STUB: SHH 0x10da1dd0 (956/956
 	}
 	if (pOldAmmo && !pOldAmmo->IsVisible())
 	{
-		if (m_lastKnownAmmoInClip - 1 == pWpnAmmo->GetCurrentAmmoInClip() && m_lastKnownWeaponID == pWeapon->GetID())
+		if (m_lastKnownAmmoInClip - 1 == pAmmo->GetCurrentAmmoInClip() && m_lastKnownWeaponID == pWeapon->GetID())
 		{
 			TString oldAmmo("%d", m_lastKnownAmmoInClip);
 			pOldAmmo->SetNonLocalizedText(oldAmmo);
 			TurnOnFireAnimation();
 		}
-		m_lastKnownAmmoInClip = pWpnAmmo->GetCurrentAmmoInClip();
+		m_lastKnownAmmoInClip = pAmmo->GetCurrentAmmoInClip();
 		m_lastKnownWeaponID = pWeapon->GetID();
 	}
 	if (pCurrentAmmo)
 	{
-		TString ammoClip("%d", pWpnAmmo->GetCurrentAmmoInClip());
+		TString ammoClip("%d", pAmmo->GetCurrentAmmoInClip());
 		pCurrentAmmo->SetNonLocalizedText(ammoClip);
 	}
 	if (pTotalAmmo)
 	{
-		TString ammoMax("%d", pWpnAmmo->GetUnloadedAmmo());
+		TString ammoMax("%d", pAmmo->GetUnloadedAmmo());
 		pTotalAmmo->SetNonLocalizedText(ammoMax);
 	}
 	for (int i = 0; i < 4; ++i)
@@ -1090,40 +1090,40 @@ void _UI::TUIInspectionScript::OnMapUnload() // FUNCTION: SHH 0x10da2670
 
 
 
-void _UI::TUIInspectionScript::Activate(int entityID, bool bPauseGame) // STUB: SHH 0x10da28d0 (1065/1065 exact instructions; local-name slot order only)
+void _UI::TUIInspectionScript::Activate(int entityID, bool bPauseGame) // FUNCTION: SHH 0x10da28d0
 {
 	if (IsActive())
 		return;
 	m_pInspectItem = new TInspectItem;
 	m_timeUntilCanInteract = 0.5f;
-	IObject* pEntity = TGO::GetObject(entityID, false);
-	IInstancePtr<IObject> entityPtr(pEntity);
+	IObject* pPickup = TGO::GetObject(entityID, false);
+	IInstancePtr<IObject> instancePtr(pPickup);
 	float inspectionDepth = 20.0f;
-	float inspectionXRot = 0.0f;
-	float inspectionYRot = 0.0f;
-	float inspectionZRot = 0.0f;
-	IWeapon* pWeapon = rtti_cast<IWeapon>(pEntity);
+	float inspectionXRotation = 0.0f;
+	float inspectionYRotation = 0.0f;
+	float inspectionZRotation = 0.0f;
+	IWeapon* pWeapon = rtti_cast<IWeapon>(pPickup);
 	if (pWeapon)
 	{
 		TArray<TWeaponComponentBase*> dComponents;
 		pWeapon->GetComponents("SHVInfo", dComponents);
 		if (dComponents.Length())
 		{
-			TWeaponComponentSHVInfo* pInfo = rtti_cast<TWeaponComponentSHVInfo>(dComponents[0]);
-			if (pInfo)
+			TWeaponComponentSHVInfo* pWeaponInfo = rtti_cast<TWeaponComponentSHVInfo>(dComponents[0]);
+			if (pWeaponInfo)
 			{
-				inspectionDepth = pInfo->GetInspectionDepth();
-				inspectionXRot = pInfo->GetInspectionXRotation();
-				inspectionYRot = pInfo->GetInspectionYRotation();
-				inspectionZRot = pInfo->GetInspectionZRotation();
-				m_pickupTextTag = pInfo->GetPickupTextTag();
+				inspectionDepth = pWeaponInfo->GetInspectionDepth();
+				inspectionXRotation = pWeaponInfo->GetInspectionXRotation();
+				inspectionYRotation = pWeaponInfo->GetInspectionYRotation();
+				inspectionZRotation = pWeaponInfo->GetInspectionZRotation();
+				m_pickupTextTag = pWeaponInfo->GetPickupTextTag();
 				GetSilentHillScriptInterface()->TextMessage_Remove(TIDStringLiteral("IDS_PICKUP_TAKE"));
 				GetSilentHillScriptInterface()->TextMessage_Queue(m_pickupTextTag, TIDStringLiteral("White"), -1.0f, 1, 3, false);
 			}
 		}
 		pWeapon->PlayPickupSound();
 	}
-	m_pInspectItem->Init(entityPtr, inspectionDepth, inspectionXRot, inspectionYRot, inspectionZRot, false);
+	m_pInspectItem->Init(instancePtr, inspectionDepth, inspectionXRotation, inspectionYRotation, inspectionZRotation, false);
 	m_pInspectItem->StartInspect();
 	m_bGamePaused = bPauseGame;
 	if (m_bGamePaused)

@@ -255,21 +255,21 @@ void IVerminManager::TVermin::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 
 
 
-void IVerminManager::TVermin::Reset() // STUB: SHH 0x10ec23d0 // Awaiting a byte comparison for the loop locals.
+void IVerminManager::TVermin::Reset() // FUNCTION: SHH 0x10ec23d0
 {
-	for (unsigned int i = 0, n = m_dMesh.Length(); i < n; i++)
+	for (unsigned int i = 0, numi = m_dMesh.Length(); i < numi; i++)
 		m_dMesh.At(i).Reset();
 
-	for (unsigned int i = 0, n = m_dState.Length(); i < n; i++)
+	for (unsigned int i = 0, numi = m_dState.Length(); i < numi; i++)
 		m_dState.At(i).Reset();
 }
 
-void IVerminManager::TVermin::PreCache() // STUB: SHH 0x10ec2470 // Awaiting a byte comparison for the loop locals.
+void IVerminManager::TVermin::PreCache() // FUNCTION: SHH 0x10ec2470
 {
-	for (unsigned int i = 0, n = m_dMesh.Length(); i < n; i++)
+	for (unsigned int i = 0, numi = m_dMesh.Length(); i < numi; i++)
 		m_dMesh.At(i).PreCache();
 
-	for (unsigned int i = 0, n = m_dState.Length(); i < n; i++)
+	for (unsigned int i = 0, numi = m_dState.Length(); i < numi; i++)
 		m_dState.At(i).PreCache();
 }
 
@@ -1198,12 +1198,12 @@ void IVerminSystem::Prop_Serialize() // FUNCTION: SHH 0x10ec8820
 	GetClassScriptDef()->Prop_AddInstPtrList("ReactTo", m_dpReactTo, 64, 0)->SetHelpText("Link to any IObject that the vermin should react to.")->nSlayEdPropType = 2;
 }
 
-void IVerminSystem::PreCache() // STUB: SHH 0x10ec88d0 // Awaiting a byte comparison for the loop locals.
+void IVerminSystem::PreCache() // FUNCTION: SHH 0x10ec88d0
 {
 	IStandard->base.pIF->pRes->BeginStreamGroup(-1);
 
 
-	for (unsigned int i = 0, n = m_dVerminTemplate.Length(); i < n; i++)
+	for (unsigned int i = 0, numi = m_dVerminTemplate.Length(); i < numi; i++)
 		m_dVerminTemplate.At(i).PreCache();
 
 	IStandard->base.pIF->pRes->EndStreamGroup();
@@ -1279,11 +1279,11 @@ void IVerminSystem::PreCache() // STUB: SHH 0x10ec88d0 // Awaiting a byte compar
 
 
 
-void IVerminSystem::Trigger() // STUB: SHH 0x10ec8f70 // The loop counter and cached array length occupy different stack slots.
+void IVerminSystem::Trigger() // FUNCTION: SHH 0x10ec8f70
 {
 	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
 
-	for (unsigned int i = 0, count = m_dVermin.Length(); i < count; ++i)
+	for (unsigned int i = 0, numi = m_dVermin.Length(); i < numi; ++i)
 	{
 		TVermin& vermin = m_dVermin.At(i);
 		vermin.m_bSkip = false;
@@ -1425,19 +1425,19 @@ void IVerminSystem::TVerminTemplate::PreCache() // FUNCTION: SHH 0x10ec9ef0
 
 
 
-void IVerminSystem::TVerminTemplate::InBound(const TVector& position, TArray<IInstancePtr<IBound> >& dpBounds) // STUB: SHH 0x10eca010 // Verify bound-pointer expansion and virtual slot.
+void IVerminSystem::TVerminTemplate::InBound(const TVector& position, TArray<IInstancePtr<IBound> >& dpBounds) // FUNCTION: SHH 0x10eca010
 {
 	dpBounds.Clear();
-	for (unsigned int i = 0, n = m_dpBounds.Length(); i < n; i++)
+	for (unsigned int i = 0, num = m_dpBounds.Length(); i < num; i++)
 	{
 		if (m_dpBounds.At(i)->InBound(position))
 			dpBounds.Add(m_dpBounds.At(i));
 	}
 }
 
-IBound* IVerminSystem::TVerminTemplate::InBound(const TVector& position) // STUB: SHH 0x10eca0c0 // Verify bound-pointer expansion and virtual slot.
+IBound* IVerminSystem::TVerminTemplate::InBound(const TVector& position) // FUNCTION: SHH 0x10eca0c0
 {
-	for (unsigned int i = 0, n = m_dpBounds.Length(); i < n; i++)
+	for (unsigned int i = 0, num = m_dpBounds.Length(); i < num; i++)
 	{
 		if (m_dpBounds.At(i)->InBound(position))
 			return m_dpBounds.At(i);

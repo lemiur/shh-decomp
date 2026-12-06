@@ -294,20 +294,20 @@ bool _UI::TUISilentHillScriptInterface::IsControllerRemovedPopupActive() // FUNC
 	return PopupMessage_IsCurrent(TIDStringLiteral("IDS_SHELL_CONTROLLER_REMOVED"))
 		|| PopupMessage_IsInQueue(TIDStringLiteral("IDS_SHELL_CONTROLLER_REMOVED"));
 }
-bool _UI::TUISilentHillScriptInterface::IsControllerInserted(int inputStream) // STUB: SHH 0x10dd0fb0 // Resolve the PC controller override and device local frame layout.
+bool _UI::TUISilentHillScriptInterface::IsControllerInserted(int inputStream) // FUNCTION: SHH 0x10dd0fb0
 {
 	// The PC release treats the controller as inserted before querying devices.
-	bool bControllerInserted = false;
+	bool bAlwaysInserted = false;
 
-	bControllerInserted = true;
+	bAlwaysInserted = true;
 
-	if (bControllerInserted)
+	if (bAlwaysInserted)
 	{
 		return true;
 	}
 	TEInterface* pInterface = IStandard->base.pIF;
-	TInputDevice* pDevice = pInterface->Input()->GetDevice(INPUT_DEVICE_CONTROLLER, static_cast<unsigned char>(inputStream));
-	if (pDevice && pDevice->IsEnabled())
+	TInputDevice* device = pInterface->Input()->GetDevice(INPUT_DEVICE_CONTROLLER, static_cast<unsigned char>(inputStream));
+	if (device && device->IsEnabled())
 	{
 		return true;
 	}
