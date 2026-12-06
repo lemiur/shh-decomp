@@ -51,7 +51,7 @@ namespace scripting
 {
 struct TPendingTransForGrappleReactor
 {
-	TPendingTransForGrappleReactor();
+	TPendingTransForGrappleReactor() : m_tweenAnimSpeed(0.0f), m_seq(0), m_tweenTicks(0), m_skipTicks(0), m_shouldTransAfterTick(false) {}
 	float m_tweenAnimSpeed;
 	scripting::TSequence* m_seq;
 	int m_tweenTicks;

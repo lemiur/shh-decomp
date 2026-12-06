@@ -14,19 +14,19 @@ struct TAnimFrameManager
 {
 	void Enter(int endFrame, float duration, float tweenLength, int defaultTweenOutLength, int currentFrame, float tweenAnimSpeed, bool looping, float speed);
 	bool Tick(float& elapsed, bool& looped, float speed, int nextEventFrame);
-	bool IsTweening() const { return m_tweenLength > 0.0f; }
+	bool IsTweening() const { return m_tweenLength > 0.0; }
 	float GetTween() const { return m_tween; }
 	float GetTweenLength() const { return m_tweenLength; }
-	float GetTweenWeight() const;
+	float GetTweenWeight() const { if (IsTweening()) return m_tween / m_tweenLength; else return 1.0f; } // FUNCTION: SHH 0x1119d820
 	int GetTweenDoneFrame() const;
 	float GetTweenAnimSpeed() const { return m_tweenAnimSpeed; }
-	bool IsTweeningOut() const { return m_tweenOutLength > 0.0f; }
+	bool IsTweeningOut() const { return m_tweenOutLength > 0.0; }
 	float GetTweenOut() const;
 	float GetDefaultTweenOutLength() const;
 	float GetTweenOutLength() const;
-	float GetTweenOutWeight() const;
+	float GetTweenOutWeight() const { if (IsTweeningOut()) return 1.0f - (m_tweenOut / m_tweenOutLength); else return 1.0f; } // FUNCTION: SHH 0x1119d890
 	void SetTweenOutLength(float length) { m_tweenOutLength = length; } // scripting.h:167
-	float IsDoneTweeningOut() const;
+	float IsDoneTweeningOut() const { return IsTweeningOut() && m_tweenOut > m_tweenOutLength; } // FUNCTION: SHH 0x1119d900
 	float GetTime() const { return m_currentTime; }
 	float GetFrame() const { return m_currentFrame; }
 	void UpdatePrevFrame();
@@ -35,7 +35,7 @@ struct TAnimFrameManager
 	float GetDuration() const { return m_duration; }
 	int GetLastFrame() const { return m_endFrame; }
 	bool IsLooping() const;
-	float GetEffectiveSpeed() const;
+	float GetEffectiveSpeed() const { return (IsTweening() || IsTweeningOut()) ? 1.0f : m_speed; } // FUNCTION: SHH 0x1119d980
 	float GetSpeed() const { return m_speed; }
 	void SetSpeed(float speed) { m_speed = speed; }
 	void UpdateTime(float time);
