@@ -241,6 +241,31 @@ void IStreamedCinematicManager::Prop_Serialize() // FUNCTION: SHH 0x10768d40
 
 
 
+void IStreamedCinematicManager::PreCache() // FUNCTION: SHH 0x10768f10
+{
+	Mem_PushCategory("PreCacheCinematic", MEMORYGROUP_CINEMATIC);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "PreCacheCinematic");
+	IStandard->base.pIF->pRes->PreCache(m_assetData, *m_strCinematicStream, RESOURCETYPE_CINEMATIC);
+	TFileName xmlFile(m_strCinematicStream, LOWERCASE);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(xmlFile, RESOURCETYPE_BINARY_XML))
+	{
+		IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_BINARY_XML, 0);
+		if (StrICmp("m07_030_010", *m_strCinematicStream) == 0)
+		{
+			IStandard->base.pIF->pRes->PreCache("m07_030_010_German", RESOURCETYPE_BINARY_XML, 0);
+		}
+	}
+	else
+	{
+		IStandard->base.pIF->pRes->PreCache(xmlFile, RESOURCETYPE_XML, 0);
+		if (StrICmp("m07_030_010", *m_strCinematicStream) == 0)
+		{
+			IStandard->base.pIF->pRes->PreCache("m07_030_010_German", RESOURCETYPE_XML, 0);
+		}
+	}
+
+	SetDependencyFlags(m_assetData.GetResourceBase(), 0x2000);
+	PreCacheStreamedCinematic();
 
 
 
@@ -249,39 +274,14 @@ void IStreamedCinematicManager::Prop_Serialize() // FUNCTION: SHH 0x10768d40
 
 
 
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	Mem_PopCategory("PreCacheCinematic");
+}
 
 int IStreamedCinematicManager::GetAnimSize() // FUNCTION: SHH 0x107691c0 // The reconstructed body still differs from retail in the compiler comparison.
 {
 	return m_assetData->GetAnimSize();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 void IStreamedCinematicManager::PreCacheStreamedCinematic() // FUNCTION: SHH 0x107691f0
@@ -1509,24 +1509,23 @@ void IStreamedCinematicManager::InitStreamedCinematic() // FUNCTION: SHH 0x1076e
 
 
 
-
-void IStreamedCinematicManager::LoadEventManager(const TString& resource) // STUB: SHH 0x1076eb30 // Retail keeps the file name at a different stack offset in the body and unwind funclet.
+void IStreamedCinematicManager::LoadEventManager(const TString& resource) // FUNCTION: SHH 0x1076eb30
 {
 	if (!m_pEventManager)
 	{
-		{
-			TFileName fileName(resource, LOWERCASE);
-			m_pEventManager = TCinEventManager::Create(fileName, this);
-		}
+		m_pEventManager = TCinEventManager::Create(resource, this);
+
 		ASSERTMSG(m_pEventManager, TErrorString("Failed to load queried CinEvent XML file '%s'", *resource));
 	}
 }
-void IStreamedCinematicManager::PreCacheEventManager(const TString& resource) // STUB: SHH 0x1076ec20 // Retail keeps the file name at a different stack offset in the body and unwind funclet.
+void IStreamedCinematicManager::PreCacheEventManager(const TString& resource) // FUNCTION: SHH 0x1076ec20
 {
-	{ TFileName fileName(resource, LOWERCASE); m_pEventManager = TCinEventManager::Create(fileName, this); }
+	m_pEventManager = TCinEventManager::Create(resource, this);
 
 	ASSERTMSG(m_pEventManager, TErrorString("Failed to load queried CinEvent XML file '%s' during precache", *resource));
 }
+
+
 
 
 
@@ -1779,7 +1778,7 @@ bool IStreamedCinematicManager::IsCinematicLoaded() const // FUNCTION: SHH 0x107
 
 
 
-void IStreamedCinematicManager::GetPlayInfo(TStreamCinematicStatus& status) // STUB: SHH 0x1076fe30
+void IStreamedCinematicManager::GetPlayInfo(TStreamCinematicStatus& status) // FUNCTION: SHH 0x1076fe30
 {
 	status.dynamicLoading = false;
 	status.dynamicLoad = m_cinematicOrder > 0;
@@ -1800,7 +1799,7 @@ void IStreamedCinematicManager::GetPlayInfo(TStreamCinematicStatus& status) // S
 				if (m_assetData->GetObjectAnim(i, m_iShotIndex).IsPtrValid())
 					++status.nObjectsInSegment;
 			}
-			status.elapsedInSegment = status.elapsed - m_assetData->GetShotStartTime(status.iSegment) * static_cast<double>(TTickTime::m_tickTime);
+			status.elapsedInSegment = status.elapsed - m_assetData->GetShotStartTime(status.iSegment) * TTickTime::m_tickTime;
 		}
 		else
 			status.elapsedInSegment = 0.0f;
@@ -2151,7 +2150,7 @@ template void TArray<IStreamedCinematicManager::TUnfoundObject>::Erase(IStreamed
 // FUNCTION: SHH 0x10776560 ??$MoveOpt@PAUTUnfoundObject@IStreamedCinematicManager@@PAU12@@detail@opt@@YAXPAUTUnfoundObject@IStreamedCinematicManager@@00U?$IsPODTag@$0A@@01@@Z // Verify the record copy and destructor calls in the relocation loop.
 template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*>(IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*, opt::detail::IsPODTag<false>);
 
-// STUB: SHH 0x10768f10 ?PreCache@IStreamedCinematicManager@@UAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+
 
 
 
