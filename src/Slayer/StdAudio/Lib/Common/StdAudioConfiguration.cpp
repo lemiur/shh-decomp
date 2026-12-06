@@ -731,7 +731,7 @@ TVector StdAudioPositioner::GetPosition() const
 // FUNCTION: SHH 0x10c25080 ??_EStdAudioPositionerStripped@StdAudio@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c250c0 ??_EStdAudioRateConverter@StdAudio@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c25150 ?Set@?$StdAudioKnobBase@H@StdAudio@@UAE?AW4SA_ERROR@2@ABH@Z
-// STUB: SHH 0x10c25240 ?Heartbeat@?$StdAudioKnobBase@H@StdAudio@@UAE?AW4SA_ERROR@2@ABN@Z // Recover integer knob interpolation and range handling.
+// FUNCTION: SHH 0x10c25240 ?Heartbeat@?$StdAudioKnobBase@H@StdAudio@@UAE?AW4SA_ERROR@2@ABN@Z
 // FUNCTION: SHH 0x10c253b0 ??0?$StdAudioPatchBase@M@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c25570 ??1StdAudioPatchMinorType@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c25590 ??1StdAudioSafeBool@StdAudio@@QAE@XZ
