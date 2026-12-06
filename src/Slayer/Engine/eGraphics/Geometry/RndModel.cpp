@@ -9,7 +9,7 @@
 namespace { enum { RND_MESH_RENDER_LINKED = 0x200, HAS_VISUAL_HINTS = 0x200000 }; }
 #include "../material/RndMaterial.h"
 #include "StdTrivialMemoryPool.h"
-TRndModel::TRndModel() // STUB: SHH 0x110505c0 // The scene mask and handle initialization still allocate a different frame.
+TRndModel::TRndModel() // FUNCTION: SHH 0x110505c0
 {
 	m_type = RND_RENDERABLE_MODEL;
 	m_flags = 0;
@@ -19,10 +19,10 @@ TRndModel::TRndModel() // STUB: SHH 0x110505c0 // The scene mask and handle init
 	m_pModelMaterials = 0;
 	m_numMeshes = 0;
 	m_pMeshes = 0;
-	m_pTemplate = TResource<TRndModel>();
+	m_pTemplate = 0;
 	m_numCapsules = 0;
 	m_pCapsules = 0;
-	m_pLightmap = TResource<TRndTexture>();
+	m_pLightmap = 0;
 
 	for (int i = 0; i < static_cast<int>(sizeof(m_worldTransform) / sizeof(m_worldTransform[0])); ++i)
 	{
