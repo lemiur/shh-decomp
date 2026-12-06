@@ -42,6 +42,7 @@ TFeedbackEngine g_feedbackEngine;
 #define DIALOGUE_DATABASE_FILEVERSION 0xabcd0003
 #define DIALOGUE_DATABASE_FILEVERSION_1 0xabcd0004
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+#include "IDialogCondition.h"
 
 
 
@@ -119,36 +120,35 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
+void TFeedbackEngine::Add(TFeedbackEngine::E_FEEDBACK_LEVEL level, const char* prefix, const TString& string) // FUNCTION: SHH 0x10121670
+{
+	TString _temp("%s%s", prefix, string.GetBufPtr());
+	TString _log;
+	TRGBA color;
 
-// void TFeedbackEngine::Add(TFeedbackEngine::E_FEEDBACK_LEVEL level, const char* prefix, const TString& string) // STUB: SHH 0x10121670 // The retail body remains to reconstruct.
+	switch (level)
+	{
+	case E_FB_INFO:
+		color = g_colorWhite;
+		break;
 
+	case E_FB_WARNING:
+		color = g_colorYellow;
+		break;
 
+	case E_FB_ERROR:
+		color = g_colorRed;
+		break;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TColorString colorString(color, _temp);
+	TFeedbackEntry newEntry(colorString, TGO::GetTotalElapsedGameTime());
+	while (m_dEntries.Length() > 200)
+	{
+		m_dEntries.Remove(0);
+	}
+	m_dEntries.Add(newEntry);
+}
 
 
 
@@ -858,51 +858,53 @@ void TDialogueEngine::NoteActorDestroyed(IObject* Actor) // FUNCTION: SHH 0x1012
 			i--;
 		}
 	}
-}// void TDialogueEngine::QueueStoppedLine(int Index, float deltaTime) // STUB: SHH 0x10124a60 // The retail body remains to reconstruct.
+}
+void TDialogueEngine::QueueStoppedLine(int Index, float deltaTime) // FUNCTION: SHH 0x10124a60
+{
+	TDialogueLine& line = Lines[Playing[Index].Index];
+	float maxTime = 0.0f;
+	for (TSList<TDialogueEvent>::iterator it = line.DialogueEvents.begin(); it != line.DialogueEvents.end(); ++it)
+	{
+		if (it.pNode->item.m_startTime > maxTime)
+			maxTime = it.pNode->item.m_startTime;
+	}
+	maxTime += Playing[Index].StartTime;
+	if (maxTime >= GetDialogueTime(IsHudType(Playing[Index].Thread)) - deltaTime)
+		Stopped.Add(TDialogueStopped(Playing[Index].Thread, Playing[Index].Index, Playing[Index].StartTime, maxTime));
+}
 
+void TDialogueEngine::StopLine(int Index, bool bForceStopSound) // FUNCTION: SHH 0x10124c10
+{
+	if (Playing[Index].Actor && Playing[Index].Index == CurrentLineIndex)
+		ClearTalkerData();
 
+	if (Playing[Index].m_pSound)
+	{
+		GSound* pSound = Playing[Index].m_pSound;
+		if (bForceStopSound || m_bSkipping)
+		{
+			pSound->Stop();
+			TSoundAPI::GetSingleton()->StopDuck();
+		}
 
+		for (int i = 0; i < Playing.Length(); ++i)
+		{
+			if (Index != i && Playing[i].m_pSound == pSound)
+				return;
+		}
 
+		if (ICharacter* pChar = rtti_cast<ICharacter>(Playing[Index].Actor))
+		{
+			if (pChar->m_pMesh)
+				pChar->GetFA().StopPhonemeData();
+		}
 
-
-
-
-
-
-
-
-
-
-// void TDialogueEngine::StopLine(int Index, bool bForceStopSound) // STUB: SHH 0x10124c10 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TAudioDeleteMonitor adm;
+		adm.m_pSound = pSound;
+		m_dAudioPendingDelete.Add(adm);
+		Playing[Index].m_pSound = 0;
+	}
+}
 
 
 
@@ -2533,30 +2535,28 @@ void TDialogueEngine::OnMapUnload() // FUNCTION: SHH 0x1012b1c0
 
 
 
-// void TDialogueEngine::InitDialog() // STUB: SHH 0x1012b1d0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TDialogueEngine::InitDialog() // FUNCTION: SHH 0x1012b1d0
+{
+	m_dDialogCondition.Clear();
+	TProximity prox;
+	TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(m_dDialogCondition), prox, IDialogCondition::GetClassScriptDef(), true, 0xffffffff, false);
+	for (int i = m_dDialogCondition.Length() - 1; i >= 0; --i)
+	{
+		const char* pDesc = m_dDialogCondition[i]->Description();
+		if (!pDesc || !pDesc[0])
+			m_dDialogCondition.Remove(i);
+	}
+	NextThread = 1;
+	if (bInitialized)
+	{
+		Log(TString("Dialog Engine - Reinitialized"));
+	}
+	else
+	{
+		bInitialized = true;
+		m_cameraAdaptor = new TDialogueCameraFuncAdaptor_Default(this);
+	}
+}
 
 
 
@@ -2753,23 +2753,23 @@ void TDialogueEngine::ClearTypeTimer(ICharacter* pCharacter, const TString& type
 }
 
 
-// bool TDialogueEngine::InitializeSpeakerTag(ICharacter* pCharacter) // STUB: SHH 0x1012be10 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TDialogueEngine::InitializeSpeakerTag(ICharacter* pCharacter) // FUNCTION: SHH 0x1012be10
+{
+	for (int i = 0; i < Speakers.Length(); ++i)
+	{
+		if (pCharacter->m_SpeakerTag == Speakers[i].Tag)
+			return true;
+	}
+	pCharacter->m_SpeakerTag = pCharacter->pBaseInformation->Get_DialogueTag(pCharacter->m_MeshIdentifier);
+	for (int i = 0; i < Speakers.Length(); ++i)
+	{
+		if (pCharacter->m_SpeakerTag == Speakers[i].Tag)
+			return true;
+	}
+	if (pCharacter->m_SpeakerTag != "NPC")
+		Warning(WARNING_Design, TString("Speaker tag '%s' unrecognized on character '%s'", pCharacter->m_SpeakerTag.GetBufPtr(), pCharacter->m_instanceName.ToString().GetBufPtr()));
+	return false;
+}
 
 
 

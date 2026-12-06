@@ -45,7 +45,7 @@ struct TFeedbackEngine
 	int NumEntries();
 	struct TFeedbackEntry
 	{
-		TFeedbackEntry(const TColorString& colorString, float time);
+		TFeedbackEntry(const TColorString& colorString, float time) { m_colorString = colorString; m_timeAdded = time; }
 		TColorString m_colorString;
 		float m_timeAdded;
 	}; // sizeof 0x18
@@ -645,7 +645,7 @@ struct TDialogueStopped
 	float m_startTime;
 	float m_destroyTime;
 	TDialogueStopped();
-	TDialogueStopped(int thread, int index, float startTime, float endTime);
+	TDialogueStopped(int thread, int index, float startTime, float endTime) : m_thread(thread), m_index(index), m_startTime(startTime), m_destroyTime(endTime) {}
 }; // sizeof 0x10
 
 
@@ -910,7 +910,7 @@ struct TDialogueCameraFuncAdaptor
 
 struct TDialogueCameraFuncAdaptor_Default : public TDialogueCameraFuncAdaptor
 {
-	TDialogueCameraFuncAdaptor_Default(TDialogueEngine* dialogueEngine);
+	TDialogueCameraFuncAdaptor_Default(TDialogueEngine* dialogueEngine) : parent(dialogueEngine), forcingCamera(0) {}
 	TDialogueEngine* Dialogue() const { return parent; }
 	virtual void OnBeginDialogue();
 	virtual void OnEndDialogue();
@@ -983,7 +983,7 @@ struct TDialogueEngine
 	{
 		GSound* m_pSound;
 		float m_timer;
-		TAudioDeleteMonitor();
+		TAudioDeleteMonitor() : m_pSound(0), m_timer(3.0f) {}
 	}; // sizeof 0x8
 	TArray<TDialogueEngine::TAudioDeleteMonitor> m_dAudioPendingDelete;
 	void* m_hndDialogGeneric;
