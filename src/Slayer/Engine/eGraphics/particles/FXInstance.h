@@ -56,10 +56,10 @@ public:
 	virtual int Render(const TMatrix4&, const TMatrix4&, float) = 0;
 	void SetActiveMatrix(const TMatrix4&);
 	const TMatrix4& GetActiveMatrix() const;
-	void SetOffset(TMatrix4* ptmOffset);
+	void SetOffset(TMatrix4* ptmOffset) { m_ptmOffset = ptmOffset; m_bPropUpdated = true; }
 	TMatrix4* GetOffset();
 	void Scale(float fScaleAmount, bool bAbsolute);
-	void SetLockInstanceTime(float fTime);
+	void SetLockInstanceTime(float fTime) { m_fTimeToFreeze = fTime; }
 	TResource<TFXTemplate>& GetTemplate();
 	const TResource<TFXTemplate>& GetTemplate() const;
 	static const char* GetStateName(unsigned char aState);

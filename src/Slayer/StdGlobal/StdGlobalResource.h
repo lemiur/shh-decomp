@@ -96,7 +96,7 @@ struct TResource_Base
 
 
 
-	const TIDString& GetName() const; // stdglobalresource.h:85
+	const TIDString& GetName() const { return m_filename; } // stdglobalresource.h:85
 	unsigned short GetType() const { return m_type; } // stdglobalresource.h:86
 
 	TFileName m_resourceManagerFilename; /* +0x000 */
