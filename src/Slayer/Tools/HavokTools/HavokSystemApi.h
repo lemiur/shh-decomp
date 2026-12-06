@@ -366,7 +366,7 @@ public:
 class hkVector4
 {
 public: void mul4(float); void sub4(const hkVector4&); void setZero4() { m_quad.m128_f32[0] = m_quad.m128_f32[1] = m_quad.m128_f32[2] = m_quad.m128_f32[3] = 0.0f; } void setSub4(const hkVector4&, const hkVector4&);
-	hkVector4() {} void setAdd4(const hkVector4&, const hkVector4&); void setMul4(const hkVector4&, const hkVector4&); void setCross(const hkVector4&, const hkVector4&);
+	hkVector4() {} void setAdd4(const hkVector4&, const hkVector4&); void setMul4(const hkVector4&, const hkVector4&); void setCross(const hkVector4&, const hkVector4&); void setRotatedDir(const class hkQuaternion&, const hkVector4&); void setAddMul4(const hkVector4&, const hkVector4&, const hkVector4&);
 	hkVector4(const hkVector4& v); hkVector4(float a, float b, float c, float d)
 	{
 		m_quad.m128_f32[0] = a;
@@ -504,17 +504,17 @@ inline Value hkPointerMap<Key, Value>::getWithDefault(Key key, Value defaultValu
 inline void* hkThreadMemory::allocateStack(int nbytesin)
 {
 	enum { STACK_ALIGNMENT = 16 };
-	int nbytes = (nbytesin + STACK_ALIGNMENT) & -STACK_ALIGNMENT;
-	char* current = m_stack.m_current;
-	char* next = current + nbytes;
+	int n = (nbytesin + STACK_ALIGNMENT) & -STACK_ALIGNMENT;
+	char* p = m_stack.m_current;
+	char* next = p + n;
 	if (next <= m_stack.m_end)
 	{
 		m_stack.m_current = next;
-		return current;
+		return p;
 	}
 	else
 	{
-		return onStackOverflow(nbytes);
+		return onStackOverflow(n);
 	}
 }
 
