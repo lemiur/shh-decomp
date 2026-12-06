@@ -1,9 +1,11 @@
 #include "StdDynArray.hpp"
+#include <StdGlobalResource.h>
 #include "HavokWorld.h"
-#include "../../Slayer/StdGlobal/EGInterface.h"
+#include <EGInterface.h>
 #include "StdFileName.h"
 #include "HavokWorldApi.h"
 // include: c:\slayer\pc\srccore\ghavokphysics
+// include: c:\slayer\pc\slayer\stdglobal
 #include <HavokPhysicsManager.h>
 #include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
@@ -15,14 +17,12 @@
 #include "../GCore/GObjects/ICharacter.h"
 #include "../GCore/GObjects/GO.h"
 #include "../GCore/GObjects/ILevelProperties.h"
-#include "../../Slayer/StdGlobal/EGlobalPhysicsClasses.h"
+#include <EGlobalPhysicsClasses.h>
 #include "../../Slayer/Tools/HavokTools/HavokSerialization.h"
 #include "StdMem_Track.h"
 #include "HavokShapeClasses.h"
 namespace physics
-{
-namespace import
-{
+{ namespace import {
 const TResource<TSectorCollisionData> ImportSceneSector(const TString& name);
 }
 
@@ -831,7 +831,7 @@ namespace physics { struct TSectorShape; }
 // FUNCTION: SHH 0x10fa5020 ??$ClearAndDelete@U?$TArray@PAUTSectorShape@physics@@@@@@YAXAAU?$TArray@PAUTSectorShape@physics@@@@@Z
 template void ClearAndDelete<TArray<physics::TSectorShape*> >(TArray<physics::TSectorShape*>&);
 
-// STUB: SHH 0x10fa4230 ??C?$TResource@$$CBUTSectorCollisionData@physics@@@@QAEPBUTSectorCollisionData@physics@@XZ
+// FUNCTION: SHH 0x10fa4230 ??C?$TResource@$$CBUTSectorCollisionData@physics@@@@QAEPBUTSectorCollisionData@physics@@XZ
 template const physics::TSectorCollisionData* TResource<const physics::TSectorCollisionData>::operator->();
 // FUNCTION: SHH 0x10fa46e0 ??0?$TArray@PAUTRigidBody@physics@@@@QAE@H@Z
 template TArray<physics::TRigidBody*>::TArray(int);
