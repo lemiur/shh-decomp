@@ -37,7 +37,7 @@ static int s_levelPakLoadDepth;
 #include "../Standard/StdFileHandle.h"
 bool g_isThisProgramExemptFromPrecaching;
 unsigned __int64 s_clocksStart;
-
+inline bool TFileName::IsValidPath() const { return pathIndex != -1; }
 
 
 
@@ -1426,7 +1426,6 @@ bool ForceLooseAssetMode(TResourceManager* pResMgr, TResource_Base* pResource) /
 	return false;
 }
 
-// STUB: SHH 0x10f15390 bool TResourceManager::LoadFromLooseAsset(TResource_Base* resource, TTextReaderParams* textReaderParams, int& bytesRead) // Open. The loose-file archive path and resource callback lifecycle remain open.
 
 
 
@@ -1525,6 +1524,185 @@ bool ForceLooseAssetMode(TResourceManager* pResMgr, TResource_Base* pResource) /
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TResourceManager::LoadFromLooseAsset(TResource_Base* resource, TTextReaderParams* textReaderParams, int& bytesRead) // FUNCTION: SHH 0x10f15390
+{
+	if (!resource)
+		return false;
+	if (resource->m_pData)
+		return true;
+	if (RunningFromMainThread == false)
+		s_pIOSyncEvent->WaitDone();
+	TFileName& fullPath = resource->m_resourceManagerFilename;
+	if (resource->m_type == RESOURCETYPE_MODEL && (!IStandard->base.pIF->pStaticParams || (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->disableMemoryImages)))
+		fullPath.SetExt("pc_mdl");
+	if (fullPath.IsValidPath())
+	{
+		ASSERTMSG(m_callbackIsInitialized[resource->m_type], TString("You are attempting to lock resource %s of type %d (extension %s), but there is no defined load process!", fullPath.GetFile(REMOVE_EXT), resource->m_type, QueryResourceTypeExtension(resource->m_type)));
+		if (IsPackMode() && !ForceLooseAssetMode(this, resource))
+			Abort(TErrorString("\"%s\" was not found in a .PAK file so we are attempting to load it from loose assets.", fullPath.GetFilePath(KEEP_EXT)));
+		const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, fullPath.GetFilePath(KEEP_EXT), false);
+		if (!StdFile::GetError(fileHandle))
+		{
+			if (!m_assetIsStandardText[resource->m_type] && StdFile::Length(fullPath.GetFilePath(KEEP_EXT)) == 0)
+				Abort(TErrorString("File '%s' is 0-bytes in length, which will fail to load correctly!", fullPath.GetFilePath(KEEP_EXT)));
+			else
+			{
+				int length = StdFile::Length(fileHandle);
+				TArchiveReadFile archiveRead(fileHandle, false);
+				if (m_assetRequiresEndianSwap[resource->m_type])
+					archiveRead.SetRequiresEndianSwap(true);
+				if (m_pResPreLoadCallback)
+					m_pResPreLoadCallback(*resource);
+				if (resource->m_type == RESOURCETYPE_TEXTURE &&
+					IStandard->base.pIF->pStaticParams &&
+					!IStandard->base.pIF->pStaticParams->createPakMode.IsEmpty() &&
+					StrICmp(fullPath.GetFile(REMOVE_EXT), "stdfont") &&
+					StrICmp(fullPath.GetFile(REMOVE_EXT), "__missingtexture") &&
+					StrICmp(fullPath.GetFile(REMOVE_EXT), "up") &&
+					StrICmp(fullPath.GetFile(REMOVE_EXT), "blackCube") &&
+					StrICmp(fullPath.GetFile(REMOVE_EXT), "black") &&
+					StrICmp(fullPath.GetFile(REMOVE_EXT), "white") &&
+					StrICmp(fullPath.GetFile(REMOVE_EXT), "waterdebug"))
+				{
+					// Skipped during pak creation (debug log stripped in Release).
+				}
+				else
+				{
+					resource->m_pData = m_callbackLoad[resource->m_type](archiveRead, length, fullPath, textReaderParams);
+				}
+				if (m_pResPostLoadCallback)
+					m_pResPostLoadCallback(*resource);
+				bytesRead = StdFile::QueryBytesRead(fileHandle, false);
+			}
+			StdFile::Close(fileHandle);
+		}
+		else
+			Abort(TErrorString("The asset tree claims file '%s' exists, but this isn't found on disk!  Make sure you've run assetscanner on your latest \\engine folder", fullPath.GetFilePath(KEEP_EXT)));
+	}
+	else
+		_MissingAsset(resource->m_filename, resource->m_type, resource->m_flags);
+	return resource->m_pData != 0;
+}
 // STUB: SHH 0x10f159b0 bool TResourceManager::Lock(TResource_Base* resource, TTextReaderParams* textReaderParams) // Open. The resource-lock state transitions and pak-versus-loose load paths remain open.
 
 
@@ -1992,184 +2170,6 @@ static unsigned int s_loadOrderCount = sizeof(s_loadOrder) / sizeof(s_loadOrder[
 
 
 // LoadAllResources placed on its PC timer lines below.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
