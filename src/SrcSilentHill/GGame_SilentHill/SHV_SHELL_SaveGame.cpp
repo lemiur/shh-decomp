@@ -6,6 +6,7 @@
 #include "SHV_Main.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "SHV_AchievementSystem.h"
 namespace
 {
 	const float POPUP_MESSAGE_DURATION = 3.5f;
@@ -938,210 +939,156 @@ void _UI::TUISaveGameScript::ActivateCorrectInputListener() // FUNCTION: SHH 0x1
 
 
 
-void _UI::TUISaveGameScript::ParseScriptMessage(TIDString) // STUB: SHH 0x10dc93a0
+void _UI::TUISaveGameScript::ParseScriptMessage(TIDString scriptMessage) // FUNCTION: SHH 0x10dc93a0
 {
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
+	if (scriptMessage == TIDStringLiteral("StartLoadGame"))
+	{
+		m_bSelectedNewGame = false;
+		StartLoadGame();
+		return;
+	}
+	else if (scriptMessage == TIDStringLiteral("StartNewGame"))
+	{
+		Sessions::TSilentHillLoadSaveInterface::Instance()->ResetCurrentDeviceId();
+		m_bSelectedNewGame = true;
+		StartLoadGame();
+		return;
+	}
+	else if (scriptMessage == TIDStringLiteral("SaveLoadEnterOSUI"))
+	{
+	}
+	else if (scriptMessage == TIDStringLiteral("SaveLoadExitOSUI"))
+	{
+	}
+	else if (scriptMessage == TIDStringLiteral("StartScreenSignInAgain"))
+	{
+		Sessions::TSilentHillLoadSaveInterface::Instance()->StartScreenSignIn();
+		Sessions::TSilentHillLoadSaveInterface::Instance()->ForceUserSignIn();
+		return;
+	}
+	else if (scriptMessage == TIDStringLiteral("PlayerSignedOut"))
+	{
+		TParamsMapSet params;
+		params.pNewName = "shell";
+		params.nextInSequence = false;
+		TGO::ResumeFreezeState();
+		TGO::Map_Set(params);
+	}
+	else if (scriptMessage == TIDStringLiteral("RetryLoadGame"))
+	{
+		StartLoadGame();
+		return;
+	}
+	else if (scriptMessage == TIDStringLiteral("ConfirmCorruptLoad"))
+	{
+		ForceExitSaveGameScreen();
+		return;
+	}
+	else if (scriptMessage == TIDStringLiteral("ConfirmCorruptLoadOverwrite"))
+	{
+		Sessions::TSilentHillLoadSaveInterface::Instance()->DestroyCurrentGame();
+		m_eSaveGameState = SaveGameState_Loading;
+		FinishLoadGame();
+		return;
+	}
+	else if (scriptMessage == TIDStringLiteral("PlayerWantedToSave"))
+	{
+		StartLoadGame();
+		return;
+	}
+	else if (scriptMessage == TIDStringLiteral("PlayerDidntWantToSave"))
+	{
+		TGO::ResumeFreezeState();
+		ParseScriptMessage(TIDStringLiteral("LeaveSaveGameScreen"));
+		return;
+	}
+	else if (scriptMessage == TIDStringLiteral("LeaveSaveGameScreen"))
+	{
+		if (ISilentHillTriggerSavePrompt::m_sCurrentTriggerSavePrompt)
+		{
+			ISilentHillTriggerSavePrompt::m_sCurrentTriggerSavePrompt->FinishSavePrompt();
+		}
+	}
+
+	if (scriptMessage == TIDStringLiteral("SaveFirstSlot"))
+	{
+		if (CopyCurrentDataToSlot(0, false))
+		{
+			StartSaveGame();
+		}
+	}
+	else if (scriptMessage == TIDStringLiteral("SaveSecondSlot"))
+	{
+		if (CopyCurrentDataToSlot(1, false))
+		{
+			StartSaveGame();
+		}
+	}
+	else if (scriptMessage == TIDStringLiteral("SaveThirdSlot"))
+	{
+		if (CopyCurrentDataToSlot(2, false))
+		{
+			StartSaveGame();
+		}
+	}
+	else if (scriptMessage == TIDStringLiteral("SaveFourthSlot"))
+	{
+		if (CopyCurrentDataToSlot(3, false))
+		{
+			StartSaveGame();
+		}
+	}
+	else if (scriptMessage == TIDStringLiteral("SaveFifthSlot"))
+	{
+		if (CopyCurrentDataToSlot(4, false))
+		{
+			StartSaveGame();
+		}
+	}
+	else if (scriptMessage == TIDStringLiteral("LaunchFirstSlot"))
+	{
+		CopySlotToCurrentData(0);
+		LaunchGame(0);
+	}
+	else if (scriptMessage == TIDStringLiteral("LaunchSecondSlot"))
+	{
+		CopySlotToCurrentData(1);
+		LaunchGame(1);
+	}
+	else if (scriptMessage == TIDStringLiteral("LaunchThirdSlot"))
+	{
+		CopySlotToCurrentData(2);
+		LaunchGame(2);
+	}
+	else if (scriptMessage == TIDStringLiteral("LaunchFourthSlot"))
+	{
+		CopySlotToCurrentData(3);
+		LaunchGame(3);
+	}
+	else if (scriptMessage == TIDStringLiteral("LaunchFifthSlot"))
+	{
+		CopySlotToCurrentData(4);
+		LaunchGame(4);
+	}
+	else if (scriptMessage == TIDStringLiteral("OverwriteConfirmed"))
+	{
+		if (CopyCurrentDataToSlot(m_currentSlotIndex, true))
+		{
+			StartSaveGame();
+		}
+	}
+	else if (scriptMessage == TIDStringLiteral("FinishLoadGame"))
+	{
+		FinishLoadGame();
+	}
+	else if (scriptMessage == TIDStringLiteral("ContinueWithoutSaving"))
+	{
+		OnContinueWithoutSaving();
+	}
+	else if (scriptMessage == TIDStringLiteral("TryToSaveAgain"))
+	{
+		OnTryToLoadAgain();
+	}
 }
 
 
