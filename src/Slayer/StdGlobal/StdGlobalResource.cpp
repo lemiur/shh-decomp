@@ -1703,7 +1703,6 @@ bool TResourceManager::LoadFromLooseAsset(TResource_Base* resource, TTextReaderP
 		_MissingAsset(resource->m_filename, resource->m_type, resource->m_flags);
 	return resource->m_pData != 0;
 }
-// STUB: SHH 0x10f159b0 bool TResourceManager::Lock(TResource_Base* resource, TTextReaderParams* textReaderParams) // Open. The resource-lock state transitions and pak-versus-loose load paths remain open.
 
 
 
@@ -1763,6 +1762,25 @@ bool TResourceManager::LoadFromLooseAsset(TResource_Base* resource, TTextReaderP
 
 
 
+bool TResourceManager::Lock(TResource_Base* resource, TTextReaderParams* textReaderParams) // FUNCTION: SHH 0x10f159b0
+{
+	if (m_eResourceManagerMode == eToolDebug)
+	{
+		ASSERTMSG(m_callbackLoad[resource->m_type], TErrorString("Lock type %d isn't registered!", resource->m_type));
+		const TStdFileHandle* h;
+		TArchiveReadFile dummy(h, false);
+		TFileName fn(resource->m_filename.ToCharPtr());
+		resource->m_pData = m_callbackLoad[resource->m_type](dummy, 0, fn, 0);
+		return resource->m_pData != 0;
+	}
+	if (resource)
+	{
+		if (!resource->m_pData)
+		{
+			if ((resource->m_flags & RESOURCEFLAG_STREAMING) && !IStandard->base.pIF->pStaticParams->emulateStreaming)
+				return false;
+			if (resource->m_flags & RESOURCEFLAG_DISABLED)
+				return false;
 
 
 
@@ -1828,103 +1846,85 @@ bool TResourceManager::LoadFromLooseAsset(TResource_Base* resource, TTextReaderP
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			if (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->strDebugLoadResource.IsEmpty())
+			{
+				TString strFilename("%s%s", resource->m_filename.ToCharPtr(), QueryResourceTypeExtension(resource->m_type));
+				if (StrICmp(*strFilename, *IStandard->base.pIF->pStaticParams->strDebugLoadResource) == 0)
+				{
+					ASSERTMSG(0, "Loading debug resource");
+				}
+			}
+			static float accumTime[32]; static bool firstTime = true;
+			if (firstTime) { firstTime = false; for (int i = 0; i < 32; ++i) accumTime[i] = 0.0f; }
+			int saveMemCategory = Mem_GetRefinementCategory();
+			static int s_iLockIndent = 0; static int s_iLockIndex = 0;
+			char indent[128];
+			if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->logLock)
+			{
+				indent[0] = 0;
+				for (int s = 0; s < s_iLockIndent; ++s) StrCat(indent, "  ");
+				Log(TString("%sResMgr Locking <idx=%3d> <res->m_type=%2d, %s> %s", indent, s_iLockIndex++, resource->m_type, QueryResourceTypeExtension(resource->m_type), resource->m_filename.ToCharPtr()));
+			}
+			s_iLockIndent++;
+			unsigned __int64 clocks;
+			if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->logLoad)
+				clocks = TTimerManager::GetClocks();
+			static int depth = -1;
+			depth++;
+			resource->m_refinementCategory = m_refinementCategory;
+			Mem_SetRefinementCategory(m_refinementCategory++);
+			int bytesRead = 0; bool success = false;
+			if (!IsPackMode() || !resource->m_pakFilePos || ForceLooseAssetMode(this, resource))
+				success = LoadFromLooseAsset(resource, textReaderParams, bytesRead);
+			else if (resource->m_flags & RESOURCEFLAG_GLOBALPAK)
+				success = LoadFromGlobalPakFile(m_globalPakHandle, resource, textReaderParams, bytesRead);
+			else
+				success = LoadFromLevelPakFile(m_levelPakHandle, resource, textReaderParams, bytesRead);
+			if (success && m_callbackInit[resource->m_type])
+				m_callbackInit[resource->m_type](resource->m_pData);
+			if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->logLoad && depth >= 0 && depth < 32)
+			{
+				float time = TTimerManager::GetClocksDeltaAndConvertMs(clocks) * 0.001f;
+				accumTime[depth] += time;
+				if (depth < 31) { time -= accumTime[depth + 1]; accumTime[depth + 1] = 0.0f; }
+				m_dLoadCount[resource->m_type]++;
+				m_dLoadTime[resource->m_type] += time;
+				m_dLoadBytes[resource->m_type] += bytesRead;
+			}
+			depth--;
+			Mem_SetRefinementCategory(0);
+			s_iLockIndent--;
+			if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->logLock)
+			{
+				indent[0] = 0;
+				for (int s = 0; s < s_iLockIndent; ++s) StrCat(indent, "  ");
+				Log(TString("%sResMgr Locking Done %s", indent, resource->m_filename.ToCharPtr()));
+			}
+			Mem_SetRefinementCategory(saveMemCategory);
+		}
+		resource->m_hasBeenLoaded = true;
+		resource->m_lockCount++;
+		return resource->m_pData != 0;
+	}
+	return false;
+}
 bool TResourceManager::Unlock(TResource_Base* resource, bool unlockAll, bool unloadEvenIfPersistent) // FUNCTION: SHH 0x10f16350
 {
 	if (s_bUnloadingMap && resource && !(resource->m_flags & RESOURCEFLAG_UNLOCK_DURING_MAP_UNLOAD))
 		return true;
-
 	if (resource)
 	{
-		if (unlockAll)
-			resource->m_lockCount = 0;
-		else if (resource->m_lockCount)
-			--resource->m_lockCount;
-
-		if (!resource->m_lockCount && resource->m_pData &&
-			(!IStandard->base.pIF->pStreamMgr || IStandard->base.pIF->pStreamMgr->AllowDataDeletion(resource->m_pData)) &&
-			(unloadEvenIfPersistent || !Mem_DataIsInGlobalHeap(resource->m_pData)))
+		if (unlockAll) resource->m_lockCount = 0;
+		else if (resource->m_lockCount) --resource->m_lockCount;
+		if (!resource->m_lockCount && resource->m_pData && (!IStandard->base.pIF->pStreamMgr || IStandard->base.pIF->pStreamMgr->AllowDataDeletion(resource->m_pData)) && (unloadEvenIfPersistent || !Mem_DataIsInGlobalHeap(resource->m_pData)))
 		{
-			if (m_callbackUnload[resource->m_type])
-				m_callbackUnload[resource->m_type](resource->m_pData);
+			if (m_callbackUnload[resource->m_type]) m_callbackUnload[resource->m_type](resource->m_pData);
 			resource->m_pData = 0;
 		}
 		return true;
 	}
 	return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 bool TResourceManager::IsPackMode() // FUNCTION: SHH 0x10f16460
 {
 	return IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->setPackMode;
