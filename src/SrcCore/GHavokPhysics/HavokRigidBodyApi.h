@@ -372,11 +372,15 @@ public: enum PropagateOrNot { DONT_PROPAGATE, PROPAGATE }; private: enum { F_BON
 	const hkArray<hkQsTransform>& getPoseLocalSpace() const; const hkArray<hkQsTransform>& getPoseModelSpace() const; hkArray<hkQsTransform>& writeAccessPoseLocalSpace();
 	hkQsTransform& accessBoneLocalSpace(int boneIdx); hkQsTransform& accessBoneModelSpace(int boneIdx, PropagateOrNot propagateOrNot);
 private: mutable hkArray<hkQsTransform> m_localPose, m_modelPose; mutable hkArray<signed char> m_boneFlags; mutable hkBool m_modelInSync, m_localInSync; };
+class hkpConstraintInstance;
+class hkpPhysicsSystem;
+class hkpWorldCinfo;
+
 class hkaRagdollInstance : public hkReferencedObject
 {
 public:
 	hkArray<hkpRigidBody*> m_rigidBodies; /* +0x008 */
-	hkArray<void*> m_constraints; /* +0x014 */
+	hkArray<hkpConstraintInstance*> m_constraints; /* +0x014 */
 	hkArray<int> m_boneToRigidBodyMap; /* +0x020 */
 	const hkaSkeleton* m_skeleton; /* +0x02C */
 	virtual hkaRagdollInstance* clone(int mode = 0) const;
@@ -400,6 +404,20 @@ public:
 	hkResult removeFromWorld() const;
 };
 class hkpKeyFrameUtility { public: static void applyHardKeyFrame(const hkVector4& nextPosition, const hkQuaternion& nextOrientation, float invDeltaTime, hkpRigidBody* body); };
+
+class hkpPhysicsData : public hkReferencedObject
+{
+public:
+	const hkArray<hkpPhysicsSystem*>& getPhysicsSystems() const { return m_systems; }
+protected:
+	hkpWorldCinfo* m_worldCinfo;
+	hkArray<hkpPhysicsSystem*> m_systems;
+};
+
+struct hkaRagdollUtils
+{
+	static hkResult reorderAndAlignForRagdoll(hkArray<hkpRigidBody*>& rigidBodies, hkArray<hkpConstraintInstance*>& constraints, hkBool reorderBodies = false);
+};
 
 namespace physics
 {

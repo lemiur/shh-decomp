@@ -496,21 +496,21 @@ void TRndHeap::PopCategory() // FUNCTION: SHH 0x11151610
 
 
 
-void TRndHeap::DumpStats() // STUB: SHH 0x111516d0 // Recover the heap statistics reporting format and accumulator lifetimes.
+void TRndHeap::DumpStats() // FUNCTION: SHH 0x111516d0
 {
-	const float bytesPerMB = 1024.0f * 1024.0f;
 	for (unsigned int i = 0; i < s_numHeaps; ++i)
 	{
-		TRndHeapDebugStats& stats = s_pHeaps[i]->m_debugStats;
-		printf("\nHeap: %s\n", stats.m_name);
-		printf("\tSize: %.2f MB\n", stats.m_memBudget / bytesPerMB);
-		printf("\tRemaining: %.2f MB\n", stats.m_memRemaining / bytesPerMB);
-		printf("\t%d failed allocations: %.2f MB\n\n", stats.m_numFailedAllocations, stats.m_memFailed / bytesPerMB);
-		for (unsigned int j = 0; j < stats.m_numCategoryStats; ++j)
-			printf("\t\t%Category: %s, %d allocations totalling %.2f MB\n", stats.m_categoryStats[j].m_pName,
-				stats.m_categoryStats[j].m_numAllocs, stats.m_categoryStats[j].m_allocSize / bytesPerMB);
+		TRndHeapDebugStats* pDebugStats = &s_pHeaps[i]->m_debugStats;
+		printf("\nHeap: %s\n", pDebugStats->m_name);
+		printf("\tSize: %.2f MB\n", pDebugStats->m_memBudget / (1024.0 * 1024.0));
+		printf("\tRemaining: %.2f MB\n", pDebugStats->m_memRemaining / (1024.0 * 1024.0));
+		printf("\t%d failed allocations: %.2f MB\n\n", pDebugStats->m_numFailedAllocations, pDebugStats->m_memFailed / (1024.0 * 1024.0));
+		for (unsigned int j = 0; j < pDebugStats->m_numCategoryStats; ++j)
+			printf("\t\t%Category: %s, %d allocations totalling %.2f MB\n", pDebugStats->m_categoryStats[j].m_pName,
+				pDebugStats->m_categoryStats[j].m_numAllocs, pDebugStats->m_categoryStats[j].m_allocSize / (1024.0 * 1024.0));
 	}
 }
+
 
 
 
@@ -747,13 +747,166 @@ void TRndHeap::GetHeapStats(unsigned int index, TRndHeapDebugStats& debugStats) 
 
 
 
-// STUB: SHH 0x111536b0 // Recover the heap's policy-based aligned free-pool search and splitting.
+inline TRndPool* TRndHeap::InternalAlloc(unsigned int size, unsigned int hiZSize, eRndStackAlignment alignment, eRndAllocationPolicy allocPolicy, bool bAllocHiZ) // FUNCTION: SHH 0x111536b0
+{
+	TRndPool* pPool = m_pDeadPoolBottom;
+	TRndPool* pBestPool = 0;
+	int bestRemainder = m_baseSize;
+	unsigned int bestAlignedSize = size;
+
+	switch (allocPolicy)
+	{
+	case RND_MEM_ALLOC_BESTFIT:
+		while (pPool)
+		{
+			unsigned int address = pPool->m_offset;
+			unsigned int alignAddress = (address + alignment) & ~alignment;
+			unsigned int alignSize = alignAddress - address + size;
+			int remainder = pPool->m_size - alignSize;
+			if (remainder > -1 && remainder < bestRemainder)
+			{
+				pBestPool = pPool;
+				bestRemainder = remainder;
+				if (remainder == 0)
+					break;
+				bestAlignedSize = alignSize;
+			}
+			pPool = pPool->m_pNextDead;
+		}
+		break;
+
+	case RND_MEM_ALLOC_FROMBOTTOM:
+		{
+			unsigned int bestBase = 0xFFFFFFFF;
+			while (pPool)
+			{
+				unsigned int address = pPool->m_offset;
+				unsigned int alignAddress = (address + alignment) & ~alignment;
+				unsigned int alignSize = alignAddress - address + size;
+				int remainder = pPool->m_size - alignSize;
+				if (remainder > -1 && alignAddress < bestBase)
+				{
+					pBestPool = pPool;
+					bestRemainder = remainder;
+					bestAlignedSize = alignSize;
+					bestBase = alignAddress;
+				}
+				pPool = pPool->m_pNextDead;
+			}
+		}
+		break;
+
+	case RND_MEM_ALLOC_FROMTOP:
+		{
+			unsigned int bestBase = 0;
+			while (pPool)
+			{
+				unsigned int startAddress = pPool->m_offset;
+				if (startAddress >= bestBase)
+				{
+					unsigned int poolSize = pPool->m_size;
+					unsigned int endAddress = startAddress + poolSize;
+					unsigned int alignAddress = (endAddress - size) & ~alignment;
+					unsigned int alignedSize = endAddress - alignAddress;
+					int remainder = pPool->m_size - alignedSize;
+					if (remainder > -1)
+					{
+						pBestPool = pPool;
+						bestAlignedSize = alignedSize;
+						bestRemainder = remainder;
+						bestBase = alignAddress;
+					}
+				}
+				pPool = pPool->m_pNextDead;
+			}
+		}
+		break;
+	}
+
+	if (pBestPool)
+	{
+		TRndPool* pNewPool;
+		if (bestRemainder == 0)
+		{
+			*pBestPool->m_ppThis = pBestPool->m_pNextDead;
+			if (pBestPool->m_pNextDead)
+				pBestPool->m_pNextDead->m_ppThis = pBestPool->m_ppThis;
+			else
+				m_ppDeadPool = pBestPool->m_ppThis;
+			pNewPool = pBestPool;
+		}
+		else
+		{
+			pNewPool = m_pLivePool;
+			if (allocPolicy == RND_MEM_ALLOC_FROMTOP)
+			{
+				TRndPool* pNext = pBestPool->m_pNeighbourNext;
+				pNewPool->m_offset = pBestPool->m_offset + bestRemainder;
+				pNewPool->m_pNeighbourPrev = pBestPool;
+				pNewPool->m_pNeighbourNext = pNext;
+				if (pNext)
+					pNext->m_pNeighbourPrev = pNewPool;
+				pBestPool->m_pNeighbourNext = pNewPool;
+			}
+			else
+			{
+				TRndPool* pPrev = pBestPool->m_pNeighbourPrev;
+				pNewPool->m_offset = pBestPool->m_offset;
+				pNewPool->m_pNeighbourPrev = pPrev;
+				pNewPool->m_pNeighbourNext = pBestPool;
+				if (pPrev)
+					pPrev->m_pNeighbourNext = pNewPool;
+				pBestPool->m_offset += bestAlignedSize;
+				pBestPool->m_pNeighbourPrev = pNewPool;
+			}
 
+			pNewPool->m_size = bestAlignedSize;
+			pBestPool->m_size = bestRemainder;
 
+			TRndPool* pNextFree = pNewPool->m_pNextFree;
+			if (pNextFree)
+				m_pLivePool = pNextFree;
+			else
+			{
+				TPoolBlock* pNewBlock = AllocPoolBlock();
+				m_pLivePool = pNewBlock->m_pPool;
+			}
+		}
 
+		pNewPool->m_alignment = static_cast<unsigned short>(alignment);
+		pNewPool->m_ppThis = 0;
+		pNewPool->m_pNextFree = 0;
+		pNewPool->m_pNextDead = 0;
 
+		m_debugStats.m_memRemaining -= pNewPool->GetSize();
+		unsigned int totalAllocated = m_debugStats.m_memBudget - m_debugStats.m_memRemaining;
+		if (totalAllocated > m_debugStats.m_memPeak)
+			m_debugStats.m_memPeak = totalAllocated;
 
+		TRndHeapDebug& category = s_threadCategories[Threading_GetCurrentThreadIndex()];
+		unsigned int catIndex;
+		for (catIndex = 0; catIndex < m_debugStats.m_numCategoryStats; ++catIndex)
+		{
+			if (m_debugStats.m_categoryStats[catIndex].m_pName == category.GetName())
+				break;
+		}
+		if (catIndex == m_debugStats.m_numCategoryStats)
+		{
+			m_debugStats.m_categoryStats[m_debugStats.m_numCategoryStats].m_pName = category.GetName();
+			m_debugStats.m_categoryStats[m_debugStats.m_numCategoryStats].m_allocSize = 0;
+			m_debugStats.m_numCategoryStats = (m_debugStats.m_numCategoryStats + 1) & 0x1F;
+		}
+		pNewPool->m_pCategoryStats = &m_debugStats.m_categoryStats[catIndex];
+		pNewPool->m_pCategoryStats->m_allocSize += pNewPool->m_size;
+		++pNewPool->m_pCategoryStats->m_numAllocs;
+		pNewPool->m_numRefs = 0;
+		return pNewPool;
+	}
 
+	m_debugStats.m_memFailed += size;
+	++m_debugStats.m_numFailedAllocations;
+	return 0;
+}
 
 
 
@@ -1057,7 +1210,13 @@ void TRndHeap::GetHeapStats(unsigned int index, TRndHeapDebugStats& debugStats) 
 
 
 
-TRndPool* TRndHeap::Alloc(unsigned int size, eRndStackAlignment alignment, eRndAllocationPolicy allocPolicy) // STUB: SHH 0x11151e70 // Recover allocation-policy checks and the call to InternalAlloc.
+
+
+
+
+
+
+TRndPool* TRndHeap::Alloc(unsigned int size, eRndStackAlignment alignment, eRndAllocationPolicy allocPolicy) // FUNCTION: SHH 0x11151e70
 {
 	TMutexSectionLocker lock(m_pThreadSafetyMutex);
 	return InternalAlloc(size, 0, alignment, allocPolicy, false);
@@ -1065,7 +1224,119 @@ TRndPool* TRndHeap::Alloc(unsigned int size, eRndStackAlignment alignment, eRndA
 
 
 
-// STUB: SHH 0x11151f10 // Recover pool coalescing and sorted-list reinsertion.
+void TRndPool::Free() // FUNCTION: SHH 0x11151f10
+{
+	if (m_numRefs)
+		--m_numRefs;
+
+
+	if (!m_numRefs)
+	{
+		m_numRefs = 0;
+
+		TRndHeap* pHeap = s_pHeaps[m_heapID];
+
+		TMutexSectionLocker __aMutexLocker__(pHeap->m_pThreadSafetyMutex);
+
+
+		TRndPool* pPrev = m_pNeighbourPrev;
+		TRndPool* pNext = m_pNeighbourNext;
+
+
+
+		pHeap->m_debugStats.m_memRemaining += GetSize();
+
+		--m_pCategoryStats->m_numAllocs;
+		m_pCategoryStats->m_allocSize -= m_size;
+		m_pCategoryStats = 0;
+
+
+		if (pPrev && pPrev->m_ppThis)
+		{
+
+
+			if (pNext && pNext->m_ppThis)
+			{
+
+
+				TRndPool* pNextNext = pNext->m_pNeighbourNext;
+				if (pNextNext)
+				{
+					pNextNext->m_pNeighbourPrev = pPrev;
+				}
+
+
+
+				pPrev->m_pNeighbourNext = pNextNext;
+				pPrev->m_size = m_size + pNext->m_size + pPrev->m_size;
+
+
+				*pNext->m_ppThis = pNext->m_pNextDead;
+				if (pNext->m_pNextDead)
+					pNext->m_pNextDead->m_ppThis = pNext->m_ppThis;
+				else
+					pHeap->m_ppDeadPool = pNext->m_ppThis;
+
+
+				pNext->m_pNextDead = 0;
+				pNext->m_pNeighbourPrev = reinterpret_cast<TRndPool*>(0xCDCDCDCD);
+				pNext->m_pNeighbourNext = reinterpret_cast<TRndPool*>(0xCDCDCDCD);
+				pNext->m_ppThis = 0;
+				pNext->m_pNextFree = pHeap->m_pLivePool;
+				pHeap->m_pLivePool = pNext;
+			}
+			else
+			{
+				pPrev->m_pNeighbourNext = pNext;
+				pPrev->m_size += m_size;
+				if (pNext)
+				{
+					pNext->m_pNeighbourPrev = pPrev;
+				}
+			}
+
+			m_pNeighbourPrev = reinterpret_cast<TRndPool*>(0xCDCDCDCD);
+			m_pNeighbourNext = reinterpret_cast<TRndPool*>(0xCDCDCDCD);
+			m_ppThis = 0;
+			m_pNextFree = pHeap->m_pLivePool;
+			pHeap->m_pLivePool = this;
+			return;
+		}
+		else if (pNext && pNext->m_ppThis)
+		{
+
+
+			TRndPool* pNextNext = pNext->m_pNeighbourNext;
+			if (pNextNext)
+			{
+				pNextNext->m_pNeighbourPrev = this;
+			}
+
+
+			m_pNeighbourNext = pNextNext;
+			m_size += pNext->m_size;
+
+
+			*pNext->m_ppThis = pNext->m_pNextDead;
+			if (pNext->m_pNextDead)
+				pNext->m_pNextDead->m_ppThis = pNext->m_ppThis;
+			else
+				pHeap->m_ppDeadPool = pNext->m_ppThis;
+
+
+			pNext->m_pNextDead = 0;
+			pNext->m_pNeighbourPrev = reinterpret_cast<TRndPool*>(0xCDCDCDCD);
+			pNext->m_pNeighbourNext = reinterpret_cast<TRndPool*>(0xCDCDCDCD);
+			pNext->m_ppThis = 0;
+			pNext->m_pNextFree = pHeap->m_pLivePool;
+			pHeap->m_pLivePool = pNext;
+		}
+
+		m_ppThis = pHeap->m_ppDeadPool;
+		*pHeap->m_ppDeadPool = this;
+		pHeap->m_ppDeadPool = &m_pNextDead;
+	}
+}
 
 
 

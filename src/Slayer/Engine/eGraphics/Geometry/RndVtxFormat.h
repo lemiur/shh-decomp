@@ -92,7 +92,7 @@ public:
 	bool StreamContainsSkinningMatrices(unsigned short streamIdx);
 	unsigned int GetByteOffsetForUsage(TRndVtxAttributeUsage usage, unsigned short streamID, unsigned short ordinal) const;
 	unsigned int GetByteOffsetForUsageLastOrdinal(TRndVtxAttributeUsage usage, unsigned int& lastOrdinalCount, unsigned short streamID) const;
-	D3DVertexDeclaration* GetPlatformSpecificHandle();
+	D3DVertexDeclaration* GetPlatformSpecificHandle() { return m_platformSpecificHandle; }
 	unsigned int SwapVertexStreamEndian(void* streamVx);
 };
 

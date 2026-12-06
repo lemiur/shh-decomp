@@ -292,13 +292,13 @@ TCollisionBound::TCollisionBound() // FUNCTION: SHH 0x1021e2f0
 	PhantomProps.m_offset = offset;
 	switch (m_type)
 	{
-	case CB_CYLINDER:
+	case TCollisionBound::CB_CYLINDER:
 		m_handle = physics::collision::CreatePhantom(owner, PhantomProps, physics::CreateShape(physics::TCylinderProps(m_radius, m_height)));
 		break;
-	case CB_SPHERE:
+	case TCollisionBound::CB_SPHERE:
 		m_handle = physics::collision::CreatePhantom(owner, PhantomProps, physics::CreateShape(physics::TSphereProps(m_radius)));
 		break;
-	case CB_BOX:
+	case TCollisionBound::CB_BOX:
 		m_handle = physics::collision::CreatePhantom(owner, PhantomProps, physics::CreateShape(physics::TBoxProps(TVector(m_length * 0.5, m_width * 0.5, m_height * 0.5))));
 		break;
 	}
@@ -369,21 +369,21 @@ void TCollisionBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, unsi
 
 	switch (m_type)
 	{
-	case CB_CYLINDER:
+	case TCollisionBound::CB_CYLINDER:
 	{
 		TInstRenderDataCylinder* pCylinder = new TInstRenderDataCylinder(TVector(0.0f, 0.0f, 0.0f), TVector(0.0f, m_height, 0.0f), m_radius, 4, false);
 		pCylinder->m_nFilter = eRenderFilter;
 		dList.Add(pCylinder);
 		break;
 	}
-	case CB_SPHERE:
+	case TCollisionBound::CB_SPHERE:
 	{
 		TInstRenderDataSphere* pSphere = new TInstRenderDataSphere(TVector(0.0f, 0.0f, 0.0f), m_radius);
 		pSphere->m_nFilter = eRenderFilter;
 		dList.Add(pSphere);
 		break;
 	}
-	case CB_BOX:
+	case TCollisionBound::CB_BOX:
 	{
 		TInstRenderDataBox* pBox = new TInstRenderDataBox(TVector(m_length, m_height, m_width), false, TVector(0.0f, 0.0f, 0.0f));
 		pBox->m_nFilter = eRenderFilter;
@@ -410,11 +410,11 @@ bool TCollisionBound::ContainsWorldPoint(const TVector& v) const // FUNCTION: SH
 bool TCollisionBound::ContainsPoint(const TVector& v) const // FUNCTION: SHH 0x1021ee40
 {	switch (m_type)
 	{
-	case CB_CYLINDER:
+	case TCollisionBound::CB_CYLINDER:
 		return v.y >= 0 && v.y <= m_height && v.LengthHorizSquared() <= m_radius * m_radius;
-	case CB_SPHERE:
+	case TCollisionBound::CB_SPHERE:
 		return v.LengthSquared() <= m_radius * m_radius;
-	case CB_BOX:
+	case TCollisionBound::CB_BOX:
 	{
 
 		float halfX = m_length * 0.5f;
@@ -431,11 +431,11 @@ bool TCollisionBound::ContainsPoint(const TVector& v) const // FUNCTION: SHH 0x1
 void TCollisionBound::Resize(float units) // FUNCTION: SHH 0x1021f020 // Verify the switch and floating-point evaluation.
 {	switch (m_type)
 	{
-	case CB_CYLINDER:
-	case CB_SPHERE:
+	case TCollisionBound::CB_CYLINDER:
+	case TCollisionBound::CB_SPHERE:
 		m_radius += units;
 		break;
-	case CB_BOX:
+	case TCollisionBound::CB_BOX:
 		m_length += units * 0.5f;
 		m_width += units * 0.5f;
 		break;
@@ -501,21 +501,146 @@ int TIgnoreList::Length() const // FUNCTION: SHH 0x1021f440
 // FUNCTION: SHH 0x10222060 ??1?$TArray@PAUTInstRenderData@@@@UAE@XZ
 // FUNCTION: SHH 0x10222150 ?OnHeapSwitch@?$TArray@PAUTInstRenderData@@@@UAEXXZ
 // FUNCTION: SHH 0x10222190 ?OnHeapReset@?$TArray@PAUTInstRenderData@@@@UAEXXZ
-TInstHandleData::~TInstHandleData() // FUNCTION: SHH 0x102212b0
-{
-}
-
+// FUNCTION: SHH 0x102212b0 ??1TInstHandleData@@UAE@XZ
 TInstRenderDataHandler::TInstRenderDataHandler() // FUNCTION: SHH 0x10221580
 	: TInstRenderData(RENDER_DEFAULT)
 {
 }
+
+TInstRenderDataCollisionBoundHandler::TInstRenderDataCollisionBoundHandler(TCollisionBound* pCollisionBound) // STUB: SHH 0x1021ff90
+	: m_pCollisionBound(pCollisionBound)
+{
+	switch (m_pCollisionBound->m_type)
+	{
+	case TCollisionBound::CB_CYLINDER:
+		{
+			TInstRenderDataCylinder* pCyl = new TInstRenderDataCylinder(TVector(0.0f, 0.0f, 0.0f), TVector(0.0f, m_pCollisionBound->m_height, 0.0f), m_pCollisionBound->m_radius, 4, false);
+			pCyl->m_nFilter = RENDER_BOUND;
+			m_aInstRenderDataArray.Add(pCyl);
+
+			TInstHandleDataPosition* pHandleRadius = new TInstHandleDataPosition(TVector(m_pCollisionBound->m_radius, 0.0f, 0.0f));
+			pHandleRadius->m_nHandleAxis = 1;
+			m_aInstHandleDataArray.Add(pHandleRadius);
+
+			TInstHandleDataPosition* pHandleHeight = new TInstHandleDataPosition(TVector(0.0f, m_pCollisionBound->m_height, 0.0f));
+			pHandleHeight->m_nHandleAxis = 2;
+			m_aInstHandleDataArray.Add(pHandleHeight);
+		}
+		break;
+	case TCollisionBound::CB_SPHERE:
+		{
+			TInstRenderDataSphere* pSphere = new TInstRenderDataSphere(TVector(0.0f, 0.0f, 0.0f), m_pCollisionBound->m_radius);
+			pSphere->m_nFilter = RENDER_BOUND;
+			m_aInstRenderDataArray.Add(pSphere);
+
+			TInstHandleDataPosition* pHandleRadius = new TInstHandleDataPosition(TVector(m_pCollisionBound->m_radius, 0.0f, 0.0f));
+			pHandleRadius->m_nHandleAxis = 1;
+			m_aInstHandleDataArray.Add(pHandleRadius);
+		}
+		break;
+	case TCollisionBound::CB_BOX:
+		{
+			TInstRenderDataBox* pBox = new TInstRenderDataBox(TVector(m_pCollisionBound->m_length, m_pCollisionBound->m_height, m_pCollisionBound->m_width), false, TVector(0.0f, 0.0f, 0.0f));
+			pBox->originaAtBase = true;
+			pBox->m_nFilter = RENDER_BOUND;
+			m_aInstRenderDataArray.Add(pBox);
+
+			TInstHandleDataPosition* pHandleLength = new TInstHandleDataPosition(TVector((float)(m_pCollisionBound->m_length * 0.5), 0.0f, 0.0f));
+			pHandleLength->m_nHandleAxis = 1;
+			m_aInstHandleDataArray.Add(pHandleLength);
+
+			TInstHandleDataPosition* pHandleHeight = new TInstHandleDataPosition(TVector(0.0f, m_pCollisionBound->m_height, 0.0f));
+			pHandleHeight->m_nHandleAxis = 2;
+			m_aInstHandleDataArray.Add(pHandleHeight);
+
+			TInstHandleDataPosition* pHandleWidth = new TInstHandleDataPosition(TVector(0.0f, 0.0f, (float)(m_pCollisionBound->m_width * 0.5)));
+			pHandleWidth->m_nHandleAxis = 4;
+			m_aInstHandleDataArray.Add(pHandleWidth);
+		}
+		break;
+	}
+}
+
+bool TInstRenderDataCollisionBoundHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // STUB: SHH 0x102217f0
+{
+	switch (m_pCollisionBound->m_type)
+	{
+	case TCollisionBound::CB_CYLINDER:
+		{
+			TInstRenderDataCylinder* pCyl = rtti_cast<TInstRenderDataCylinder>(m_aInstRenderDataArray[0]);
+			switch (pInstHandleData->m_nHandleAxis)
+			{
+			case 1:
+				{
+					TInstHandleDataPosition* pHandle = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+					m_pCollisionBound->m_radius = MathRange(1.0f, pHandle->m_vPosition.Length(), 1.0e38f);
+					pCyl->radius = m_pCollisionBound->m_radius;
+				}
+				break;
+			case 2:
+				{
+					TInstHandleDataPosition* pHandle = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+					m_pCollisionBound->m_height = MathRange(1.0f, pHandle->m_vPosition.y, 1.0e38f);
+					pCyl->v2.y = m_pCollisionBound->m_height;
+				}
+				break;
+			}
+		}
+		break;
+	case TCollisionBound::CB_SPHERE:
+		{
+			TInstRenderDataSphere* pData = rtti_cast<TInstRenderDataSphere>(m_aInstRenderDataArray[0]);
+			TInstHandleDataPosition* pHandle = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+			m_pCollisionBound->m_radius = MathRange(1.0f, pHandle->m_vPosition.Length(), 1.0e38f);
+			pData->radius = m_pCollisionBound->m_radius;
+		}
+		break;
+	case TCollisionBound::CB_BOX:
+		{
+			TInstRenderDataBox* pBox = rtti_cast<TInstRenderDataBox>(m_aInstRenderDataArray[0]);
+			switch (pInstHandleData->m_nHandleAxis)
+			{
+			case 1:
+				{
+					TInstHandleDataPosition* pHandle = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+					m_pCollisionBound->m_length = MathRange(1.0f, (float)(pHandle->m_vPosition.x * 2.0), 1.0e38f);
+					pBox->vSize.x = m_pCollisionBound->m_length;
+				}
+				break;
+			case 2:
+				{
+					TInstHandleDataPosition* pHandle = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+					m_pCollisionBound->m_height = MathRange(1.0f, pHandle->m_vPosition.y, 1.0e38f);
+					pBox->vSize.y = m_pCollisionBound->m_height;
+				}
+				break;
+			case 4:
+				{
+					TInstHandleDataPosition* pHandle = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+					m_pCollisionBound->m_width = MathRange(1.0f, (float)(pHandle->m_vPosition.z * 2.0), 1.0e38f);
+					pBox->vSize.z = m_pCollisionBound->m_width;
+				}
+				break;
+			}
+		}
+		break;
+	}
+	return true;
+}
+
+// FUNCTION: SHH 0x10221330 ?GetTypeInfo@TInstHandleDataPosition@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10221360 ?IsTypeOf@TInstHandleDataPosition@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x102213e0 ?GetParentTypeInfo@TInstHandleDataPosition@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10221410 ?GetTypeName@TInstHandleDataPosition@@UAEPBDXZ
+// FUNCTION: SHH 0x10221430 ??_GTInstHandleDataPosition@@UAEPAXI@Z
+// FUNCTION: SHH 0x10221ed0 ??_ETInstRenderDataCollisionBoundHandler@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10221610 ??1TInstRenderDataHandler@@UAE@XZ
 // FUNCTION: SHH 0x10221190 ?GetTypeInfo@TInstHandleData@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x102211c0 ?IsTypeOf@TInstHandleData@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x10221260 ?GetParentTypeInfo@TInstHandleData@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10221290 ?GetTypeName@TInstHandleData@@UAEPBDXZ
-// STUB: SHH 0x102212e0 ??_GTInstHandleData@@UAEPAXI@Z // Retail expands the base destructor inside the deleting destructor.
+// FUNCTION: SHH 0x102212e0 ??_GTInstHandleData@@UAEPAXI@Z
 // FUNCTION: SHH 0x10221480 ?GetTypeInfo@TInstRenderDataHandler@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x102214b0 ?IsTypeOf@TInstRenderDataHandler@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x10221530 ?GetParentTypeInfo@TInstRenderDataHandler@@UBE?AUTTypeInfoPrim@@XZ

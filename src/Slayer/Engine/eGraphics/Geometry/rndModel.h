@@ -139,6 +139,7 @@ public:
 	static TRndModel* LoadFromFileAndReturnNewModel(const char* name);
 	static bool LoadFromFileIntoResource(const char* name, TResource<TRndModel>& returnedResource);
 	void ReleaseStreamingInstance();
+	bool IsInstanced() { return (m_flags & 2) > 0; }
 	void CleanUpProceduralGeometryData();
 	void MemoryImagePostLoad(bool ignoreMaterials);
 	TRndGeometry* FindGeometryStaringAtIndexLocation(unsigned int indexLocation);
@@ -154,6 +155,7 @@ public:
 	void DisableHiResSunLighting() { m_flags &= ~8; }
 	void GetLocalBoundSphere(unsigned short meshIdx, TBoundSphere& sphere) const;
 	void GetLocalBoundBox(unsigned short meshIdx, TBoundBox& box) const;
+	void GetCurrentBoundBox(unsigned short meshIdx, TBoundBox& box) const;
 	void ClearPSDs();
 	void ProcessPSDs();
 	bool SetMaterialVisibility(const TIDString& name, bool visible);
@@ -195,8 +197,6 @@ struct TRndCapsule
 
 unsigned int CalcLODBit(float inputScale, float& blendScale);
 float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, float yProj);
-
-
 
 
 

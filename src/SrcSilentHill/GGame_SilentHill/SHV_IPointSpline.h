@@ -406,6 +406,13 @@ inline TMatrix3 SplineCRMatrix3(const float time, const TArray<TControlPoint*>& 
 	return SplineCRMatrix3(t, segment, dpControlPoints, velocity);
 }
 
+inline TMatrix4 SplineCRMatrix4(const float t, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3, const TVector& Up0, const TVector& Up1, const TVector& Up2, const TVector& Up3, float& velocity)
+{
+	return TMatrix4(
+		SplineCRMatrix3(t, ControlPoint0, ControlPoint1, ControlPoint2, ControlPoint3, Up0, Up1, Up2, Up3, velocity),
+		SplineCRInterp(t, ControlPoint0, ControlPoint1, ControlPoint2, ControlPoint3));
+}
+
 inline TMatrix4 SplineCRMatrix4(const float t, const unsigned int segment, const TArray<TControlPoint*>& dpControlPoints, float& velocity) // FUNCTION: SHH 0x10ebb840
 {
 	return TMatrix4(

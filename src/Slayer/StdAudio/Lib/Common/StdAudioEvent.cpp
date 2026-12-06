@@ -1,18 +1,17 @@
 #include "../../StdAudioEvent.h"
+#include "../../../Standard/TXMLPropertyFormatter.hpp"
+// include: c:\slayer\PC\Slayer\Standard
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+namespace StdAudio
+{
+// GLOBAL: SHH 0x118f3640
+const char* g_EventTypeMap[] = {
+	"SA_EVENT_NONE", "SA_EVENT_START", "SA_EVENT_PAUSE", "SA_EVENT_STOP", "SA_EVENT_SET_KNOB",
+	"SA_EVENT_PREROLL", "SA_EVENT_FLUSH", "SA_EVENT_OPEN", "SA_EVENT_READ", "SA_EVENT_WRITE",
+	"SA_EVENT_SEEK", "SA_EVENT_CLOSE", "SA_EVENT_END_OF_STREAM", "SA_EVENT_MARKER", "SA_EVENT_SERIALIZE",
+	"SA_EVENT_DESERIALIZE", "SA_EVENT_ERROR", 0
+};
+}
 
 
 
@@ -60,12 +59,12 @@ StdAudio::StdAudioEvent::~StdAudioEvent() // FUNCTION: SHH 0x10c393c0
 {
 }
 
-void StdAudio::StdAudioEvent::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c393e0
+void StdAudio::StdAudioEvent::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c393e0
 {
 	StdAudioItem::XML_Serialize(f);
-	// XML attribute writes need the Standard formatter templates.
-
-
+	f.XML_Attr("Process", m_Process);
+	f.XML_EnumAttr("EventType", reinterpret_cast<unsigned int&>(m_EventType), g_EventTypeMap);
+	f.XML_Attr("Active", reinterpret_cast<unsigned int&>(const_cast<bool&>(m_bActive)));
 }
 
 

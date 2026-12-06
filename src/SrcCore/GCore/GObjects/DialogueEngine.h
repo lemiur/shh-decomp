@@ -338,7 +338,7 @@ struct TDialogueDirection
 	TArray<TAnimationDirection> m_animationDirections;
 	TArray<TEventDirection> m_eventDirections;
 	TArray<TSoundDirection> m_soundDirections;
-	void Reset();
+	void Reset() { m_cameraDirections.Reset(); m_animationDirections.Reset(); m_eventDirections.Reset(); m_soundDirections.Reset(); } // FUNCTION: SHH 0x10133650
 }; // sizeof 0x80
 
 

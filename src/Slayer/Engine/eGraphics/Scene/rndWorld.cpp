@@ -30,11 +30,11 @@ TRndWorld::TRndWorld() // FUNCTION: SHH 0x110ff750
 
 
 
-TRndWorld::~TRndWorld() // STUB: SHH 0x110ff850 // Sector resource unlock expansion needs verification.
+TRndWorld::~TRndWorld() // STUB: SHH 0x110ff850 // Including StdDynArray.hpp matches ~TRndWorld and GetSectorFileName but shrinks TRndWorld::TRndWorld frame by 4 bytes.
 {
 	for (unsigned int i = 0; i < m_nSectors; ++i)
 	{
-		if (m_sectors[i].GetResourceBase())
+		if (m_sectors[i].IsPtrValid())
 			IStandard->base.pIF->Res()->Unlock(m_sectors[i].GetResourceBase(), true, false);
 	}
 	delete[] m_pSectorIsValid;
@@ -310,7 +310,7 @@ TResource<TRndSector> TRndWorld::GetSector(unsigned int nIndex, bool bIncludeUnl
 
 
 
-const TString& TRndWorld::GetSectorFileName(unsigned int nIndex) // STUB: SHH 0x11100840 // The assert and array lookup agree at source level, with a different stack frame.
+const TString& TRndWorld::GetSectorFileName(unsigned int nIndex) // STUB: SHH 0x11100840 // Needs StdDynArray.hpp for TArray::At inline-abort frame slot, which shifts TRndWorld::TRndWorld by 4 bytes.
 {
 	ASSERT(nIndex < m_nSectors);
 	return m_sectorNames.At(nIndex);
@@ -340,13 +340,16 @@ TResource<TRndSector> TRndWorld::GetSectorByName(const TIDString& name) // FUNCT
 
 
 
-TResource<TRndSector> TRndWorld::GetSectorByFileName(const TIDString& name) // STUB: SHH 0x111009c0 // The inlined 64-bit ID comparison and parameter staging differ.
+TResource<TRndSector> TRndWorld::GetSectorByFileName(const TIDString& name) // FUNCTION: SHH 0x111009c0
 {
 	for (unsigned int i = 0; i < m_nSectors; ++i)
 	{
 		TRndSector* pSector = m_sectors[i].GetPtr();
-		if (pSector && TIDString(pSector->GetFileName()) == name)
-			return m_sectors[i];
+		if (pSector && m_pSectorIsValid[i])
+		{
+			if (TIDString(pSector->GetFileName()) == name)
+				return m_sectors[i];
+		}
 	}
 	return TResource<TRndSector>::Null;
 }
@@ -815,7 +818,7 @@ TRndReflectionPlane* TRndWorld::GetReflectionPlane(const TIDString& name) // FUN
 	}
 	return 0;
 }
-void TRndWorld::SetReflectionPlaneMatrix(const TIDString& name, const TMatrix4& orientation) // STUB: SHH 0x11101630 // The sector search and plane Setup call agree at source level, with a different frame layout.
+void TRndWorld::SetReflectionPlaneMatrix(const TIDString& name, const TMatrix4& orientation) // FUNCTION: SHH 0x11101630
 {
 	for (unsigned int i = 0; i < GetNumOfSectors(); ++i)
 	{
@@ -884,7 +887,6 @@ void TRndWorld::ClearTemporaryFlags() // FUNCTION: SHH 0x111017c0
 
 
 // FUNCTION: SHH 0x111020b0
-// STUB: SHH 0x111020f0 // The reflection plane's inline setup and PC matrix fields need reconstruction.
 // STUB: SHH 0x11102600 // The TResource<TRndWorld> allocation instance needs a natural call in world load.
 // FUNCTION: SHH 0x11102740
 template bool TResource<TRndWorld>::Free(bool);

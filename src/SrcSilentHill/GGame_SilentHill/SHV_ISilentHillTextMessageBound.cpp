@@ -32,7 +32,7 @@ const char* g_TextMessageLocations[] = { "Bottom", "Center" };
 #include "../../Slayer/Engine/eGraphics/Scene/RndWorld.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndSector.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndConvexHull.h"
-
+#include "SHV_SHELL_GameScript.h"
 
 
 
@@ -588,20 +588,18 @@ void ISilentHillTextMessageBound::ResetCurrentIndex() // FUNCTION: SHH 0x10d5c3f
 	m_currentIndex = 0;
 }
 
-void ISilentHillTextMessageBound::EnableHelpButtons() // STUB: SHH 0x10d5c410 // TUIHelpButtonData ctor: retail default-constructs and assigns m_textTag; the GameScript.h:162 inline uses an init list
+void ISilentHillTextMessageBound::EnableHelpButtons() // FUNCTION: SHH 0x10d5c410
 {
+	if (!m_bImmobilizePlayer)
+		return;
 
-	// statement
+	TArray<TUIHelpButtonData> dButtons;
+	dButtons.Add(TUIHelpButtonData(TEXT_MESSAGE_ACTION_COMMAND, TIDStringLiteral("IDS_SHELL_NEXT")));
 
+	if (!m_bCannotBackOut)
+		dButtons.Add(TUIHelpButtonData(TEXT_MESSAGE_BACK_COMMAND, TIDStringLiteral("IDS_SHELL_BACK")));
 
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Activate(dButtons);
 }
 
 void ISilentHillTextMessageBound::DisableHelpButtons() // FUNCTION: SHH 0x10d5c5f0
@@ -932,7 +930,64 @@ bool ISHTextMessageBoundManager::Init() // FUNCTION: SHH 0x10d5d840
 }
 
 
-void TTextMessageBoundSector::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10d5d8b0 // The property registration embeds a later PC source line than the Xbox PDB records.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TTextMessageBoundSector::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d5d8b0
 {
 	pScriptDef->Prop_AddGrpList_("HullData", m_dHulls, 256, 0, __FILE__, __LINE__);
 }
@@ -1410,20 +1465,18 @@ void TTextMessageBound::ResetCurrentIndex() // FUNCTION: SHH 0x10d5f080
 	m_currentIndex = 0;
 }
 
-void TTextMessageBound::EnableHelpButtons() // STUB: SHH 0x10d5f0a0
+void TTextMessageBound::EnableHelpButtons() // FUNCTION: SHH 0x10d5f0a0
 {
+	if (!m_bImmobilizePlayer)
+		return;
 
-	// statement
+	TArray<TUIHelpButtonData> dButtons;
+	dButtons.Add(TUIHelpButtonData(TEXT_MESSAGE_ACTION_COMMAND, TIDStringLiteral("IDS_SHELL_NEXT")));
 
+	if (!m_bCannotBackOut)
+		dButtons.Add(TUIHelpButtonData(TEXT_MESSAGE_BACK_COMMAND, TIDStringLiteral("IDS_SHELL_BACK")));
 
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Activate(dButtons);
 }
 
 void TTextMessageBound::DisableHelpButtons() // FUNCTION: SHH 0x10d5f280

@@ -7,8 +7,8 @@
 #include "StdMathTrig.h"
 #include "IObject.h"
 static const double RADIANS_TO_DEGREES = (float)(180.0 / 3.14159265358979323846);
-
-
+#include "CamComAnimatedCamera.h"
+#include "../GScript_SilentHill/SHV_ScriptMessage.h"
 
 
 
@@ -590,34 +590,34 @@ void TCamComNavigationSHV::Reset(TCamData& camData, float resetTime) // FUNCTION
 
 
 
-// STUB: SHH 0x10d2e680 ?ReceiveMessage@TCamComNavigationSHV@@UAEXHPAUTScriptMessage@@@Z // Retail body needs reconstruction.
+void TCamComNavigationSHV::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10d2e680
+{
+	if (pScriptMessage)
+		MessageId = pScriptMessage->m_MessageId;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	switch (MessageId)
+	{
+	case SCRIPT_MESSAGE_CHANGE_NAV_CAM_SETTING:
+	{
+		TNavCamMessage* pNavCamMessage = static_cast<TNavCamMessage*>(pScriptMessage);
+		SwitchCameraSettings(pNavCamMessage->m_SettingsName);
+		break;
+	}
+	case SCRIPT_MESSAGE_NAV_CAM_LOCK_TO_ANIM_CAM_POSITION:
+		if (pScriptMessage)
+			m_interpTimePerApplication = static_cast<TFloatMessage*>(pScriptMessage)->m_Value;
+		else
+			m_interpTimePerApplication = m_interpToDaveVModeTime;
+		m_eReturningFromAnimatedCameraState = GO_TO_DAVEVMODE_CAMERA;
+		TCamComAnimatedCamera::sm_sharedState.m_bKeepHackingTillThisWorks = false;
+		m_returningFromAnimCamDistance = 0.0f;
+		m_animCamInitialOffset = TVector::ZERO;
+		m_animCamInitialFocusOffset = TVector::ZERO;
+		m_lastPlayerPosition = TVector::ZERO;
+		m_t = 0.0f;
+		break;
+	}
+}
 
 
 
@@ -648,10 +648,10 @@ void TCamComNavigationSHV::SwitchCameraSettings(const TIDString& SettingsName) /
 }
 
 
-// STUB: SHH 0x10d2e8c0 ?UnTrigger@TCamComNavigationSHV@@UAEXXZ // Retail body needs reconstruction.
-
-
-
+void TCamComNavigationSHV::UnTrigger() // FUNCTION: SHH 0x10d2e8c0
+{
+	TCamComAnimatedCamera::sm_sharedState.m_bKeepHackingTillThisWorks = false;
+}
 
 
 void TCamComNavigationSHV::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10d2e8e0

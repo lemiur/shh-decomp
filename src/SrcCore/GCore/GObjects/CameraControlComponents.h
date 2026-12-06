@@ -249,7 +249,7 @@ struct TFullscreenEffectData { // FUNCTION: SHH 0x10483100
 struct TFullscreenEffect {
     TFullscreenEffect() { m_bActive = false; } // cameracontrolcomponents.h:250
 
-    bool IsActive(); // cameracontrolcomponents.h:252
+    bool IsActive() { return m_bActive; } // cameracontrolcomponents.h:252
     void Tick(float elapsed); // cameracontrolcomponents.cpp:2319
     void Set(TFullscreenEffectData& effect); // cameracontrolcomponents.cpp:2334
     bool m_bActive; /* +0x000 */

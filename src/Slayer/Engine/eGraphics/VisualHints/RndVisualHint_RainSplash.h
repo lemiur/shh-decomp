@@ -30,10 +30,17 @@ struct TRndVisualHintP_WeatherData : public TRndVisualHint
 	}
 
 	virtual ~TRndVisualHintP_WeatherData() {}
+	bool IsBlockable() const { return m_blockerFlags != 0; }
 	unsigned int GetBlockableFlags() const { return m_blockerFlags; }
 	void SetBlockableFlags(unsigned int flags) { m_blockerFlags = flags; }
 	const TVector& GetGridCenter() const { return m_gridCenter; }
+	void SetGridCenter(const TVector& center) { m_gridCenter = center; }
 	const TVector2& GetOffset() const { return m_offset; }
+	void SetCameraHeight(float height) { m_cameraHeight = height; }
+	void SetProjectorLight(TRndProjectorLight* pLight) { m_pProjectorLight = pLight; }
+	void SetDepthTexture(TRndTexture* pTexture) { m_pDepthTexture = pTexture; }
+	void SetDepthToWorldCoefficients(const float* pCoeffs) { for (unsigned int i = 0; i < 4; ++i) m_depthToWorldCoefficients[i] = pCoeffs[i]; }
+	void SetProjToDepthCoefficients(const float* pCoeffs) { for (unsigned int i = 0; i < 4; ++i) m_projToDepthCoefficients[i] = pCoeffs[i]; }
 };
 
 struct TRndVisualHintT_WeatherData : public TRndVisualHintP_WeatherData

@@ -18,8 +18,8 @@
 #include "AIStimulusMgr.h"
 #include "AIWorkingMemory.h"
 #include <float.h>
-
-
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -1217,117 +1217,117 @@ int TAITools::GetAIObjectID(TAI* pAI) // FUNCTION: SHH 0x10613ee0
 
 
 
-bool TAITools::ShouldAttack(TAI* pAI, unsigned int hObject, bool bCheckCinematic) // STUB: SHH 0x10613f30
+bool TAITools::ShouldAttack(TAI* pAI, unsigned int hObject, bool bCheckCinematic) // FUNCTION: SHH 0x10613f30
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false; // STUB: body not yet reconstructed
+	IObject* pObj = TAITools::GetObject(hObject);
+	if (!pObj)
+	{
+		return false;
+	}
+
+	if (hObject == pAI->GetBrain()->Get_ScriptedTargetObject())
+	{
+		return true;
+	}
+
+	if (bCheckCinematic && TGO::Cine_IsCutsceneRunning() && !ICutscene::IsCurrentAllowCombat())
+	{
+		return false;
+	}
+
+	if (IStandard->base.pIF->pDynamicParams->armageddon)
+	{
+		return true;
+	}
+
+	ICharacter* pTargetChar = TAITools::FastCharacterCast(pObj);
+	if (pTargetChar && pTargetChar->GetAI())
+	{
+		if (!pTargetChar->GetAI()->GetBrain()->Get_IsHostile())
+		{
+			return false;
+		}
+
+		EAICharClass eEnemyClass = pTargetChar->GetAI()->GetAttributes()->Get_CharClass();
+		if (eEnemyClass == CHARCLASS_INVALID)
+		{
+			return false;
+		}
+
+		EAICharClass eMyClass = pAI->GetAttributes()->Get_CharClass();
+		EAIStance eStance = pAI->GetAttributes()->Get_CharacterStance(eEnemyClass);
+		if (eStance == STANCE_Hate)
+		{
+			return true;
+		}
+
+		if (pTargetChar->GetAI()->GetAttributes()->Get_CharacterStance(eMyClass) == STANCE_Hate
+			|| (pTargetChar->GetAI()->GetBrain()->Get_TargetObject() == TAITools::GetAIObjectID(pAI) && eStance >= STANCE_Neutral))
+		{
+			if (pAI->m_pCharacter == TGO::GetPlayer())
+			{
+				return true;
+			}
+
+			TAIWMFact factQuery;
+			factQuery.SetFactType(FACT_Damage, 1.0f);
+			factQuery.SetTargetObject(hObject, 1.0f);
+			factQuery.SetSourceObject(TAITools::GetAIObjectID(pAI), 1.0f);
+			if (pAI->GetWorkingMemory()->FindWMFact(factQuery))
+			{
+				return true;
+			}
+		}
+
+		unsigned int hLeader = pAI->GetBrain()->Get_Leader();
+		if (hLeader)
+		{
+			TAIWMFact factQuery;
+			factQuery.SetFactType(FACT_Damage, 1.0f);
+			factQuery.SetTargetObject(hObject, 1.0f);
+			factQuery.SetSourceObject(hLeader, 1.0f);
+			if (pAI->GetWorkingMemory()->FindWMFact(factQuery))
+			{
+				return true;
+			}
+		}
+	}
+
+	return false;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

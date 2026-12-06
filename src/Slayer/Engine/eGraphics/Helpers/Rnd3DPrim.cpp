@@ -5,7 +5,7 @@
 #include "../../../Standard/StdMathMatrix.h"
 #include "../../../Standard/StdMathBound.h"
 #include "../../../Standard/StdMathTrig.h"
-#include "../../../Standard/StdDynArray.h"
+#include "../../../Standard/StdDynArray.hpp"
 #include "../Geometry/RndIMM.h"
 static int s_defaultRenderList;
 static bool s_bIgnoreZBuffer;
@@ -675,52 +675,56 @@ void TRnd3DPrim::Cylinder(float radius, float height, const TRGBA& color, int nC
 }
 
 
-void TRnd3DPrim::Tube(const TMatrix4& matrix, const TVector& p1, const TVector& p2, float thickness, const TRGBA& color, bool ignoreZbuffer, int renderList) // STUB: SHH 0x10fd89a0 // Tube rendering still needs its view-aligned basis and strip submission.
+void TRnd3DPrim::Tube(const TMatrix4& matrix, const TVector& p1, const TVector& p2, float thickness, const TRGBA& color, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd89a0
 {
+	TMatrix4 mat;
+	mat.Identity();
 
+	TVector lowerPoint;
+	TVector higherPoint;
+	if (p1.y < p2.y)
+	{
+		lowerPoint = p1;
+		higherPoint = p2;
+	}
+	else
+	{
+		lowerPoint = p2;
+		higherPoint = p1;
+	}
 
+	TVector Dist = higherPoint - lowerPoint;
+	TVector Up;
+	Up.x = 0.0f;
+	Up.y = 1.0f;
+	Up.z = 0.0f;
+	TVector Y;
+	Y = Dist;
+	Y.Normalize();
+	TVector Z;
+	Z = Y % Up;
+	Z.Normalize();
+	TVector X;
+	if (Z.Length() < 0.00001f)
+	{
+		X.x = 1.0f; X.y = 0.0f; X.z = 0.0f;
+		Y.x = 0.0f; Y.y = 1.0f; Y.z = 0.0f;
+		Z.x = 0.0f; Z.y = 0.0f; Z.z = 1.0f;
+	}
+	else
+	{
+		X = Z % Y;
+		X.Normalize();
+	}
 
+	mat.rx = X;
+	mat.ry = Y;
+	mat.rz = Z;
+	mat.rl = lowerPoint;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TMatrix4 tmp;
+	tmp = mat * matrix;
+	Cylinder(tmp, thickness, Dist.Length(), color, 1, 3, false, ignoreZbuffer, renderList);
 }
 
 void TRnd3DPrim::Tube(const TVector& p1, const TVector& p2, float thickness, const TRGBA& color, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd8dc0
@@ -780,81 +784,66 @@ void TRnd3DPrim::RealLine(const TVector& p1, const TVector& p2, const TRGBA& col
 }
 
 
-void TRnd3DPrim::List(const TMatrix4& matrix, TArray<TVector>& dPoint, eHelperPrimType type, const TRGBA& color, float width, bool ignoreZbuffer, int renderList) // STUB: SHH 0x10fd8fb0 // The list draw still needs topology-dependent batching and vertex submission.
+void TRnd3DPrim::List(const TMatrix4& matrix, TArray<TVector>& dPoint, eHelperPrimType type, const TRGBA& color, float width, bool ignoreZbuffer, int renderList) // STUB: SHH 0x10fd8fb0 // 1277/1289 (78.8%): 4B stack frame offset before Begin/SetPosition loop.
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (dPoint.Length() <= 0)
+		return;
+	unsigned int nMaterialType = 0;
+	if (ignoreZbuffer || s_bIgnoreZBuffer)
+		nMaterialType |= 3;
+	TRndImm::SetMaterial(TResource<TRndTexture>::Null, nMaterialType, (color.a >= 1.0f) ? (TRndFinalBlendType)0 : (TRndFinalBlendType)1, (TRndAlphaTestType)2, 2.0f);
+	if (renderList == -1)
+		renderList = s_defaultRenderList;
+
+	ASSERTMSG(((type >= 0) && (type < CONTEXTPRIM_MAX)), "unknown primitive type");
+
+	bool bVerts = (type == CONTEXTPRIM_VERTLIST) || (type == CONTEXTPRIM_VERTLOOP);
+	bool bLoop = (type == CONTEXTPRIM_LINELOOP) || (type == CONTEXTPRIM_VERTLOOP);
+
+	ASSERTMSG(bVerts || !(dPoint.Length() & 1), "Vert count for line lists need to be divisible by 2");
+
+	unsigned int numPoints = bVerts ? (dPoint.Length() - 1) : dPoint.Length();
+	int nInc = bVerts ? 1 : 2;
+	if (width > 1.0f)
+	{
+		for (unsigned int i = 0; i < numPoints; i += nInc)
+		{
+			Tube(matrix, dPoint[i], dPoint[i + 1], width, color, ignoreZbuffer, renderList);
+		}
+		if (bLoop)
+		{
+			Tube(matrix, dPoint[dPoint.Length() - 1], dPoint[0], width, color, ignoreZbuffer, renderList);
+		}
+	}
+	else
+	{
+		unsigned int extraPoint = bLoop ? 2 : 0;
+		unsigned int totalPoints = (bVerts ? (numPoints * 2) : numPoints) + extraPoint;
+		TRndImmStreamAPI* pVtx = TRndImm::Begin(renderList, 2, totalPoints, RND3DCOORD, 1);
+		if (pVtx)
+		{
+			TRndImm::SetWorldMtx(&matrix);
+			for (unsigned int i = 0; i < numPoints; i += nInc)
+			{
+				pVtx->SetPosition(dPoint[i]);
+				pVtx->SetColor(color);
+				pVtx->Next();
+				pVtx->SetPosition(dPoint[i + 1]);
+				pVtx->SetColor(color);
+				pVtx->Next();
+			}
+			if (bLoop)
+			{
+				pVtx->SetPosition(dPoint[dPoint.Length() - 1]);
+				pVtx->SetColor(color);
+				pVtx->Next();
+				pVtx->SetPosition(dPoint[0]);
+				pVtx->SetColor(color);
+				pVtx->Next();
+			}
+			TRndImm::End();
+		}
+	}
 }
 
 
@@ -864,14 +853,13 @@ void TRnd3DPrim::List(TArray<TVector>& dPoint, eHelperPrimType type, const TRGBA
 }
 
 
-void TRnd3DPrim::Matrix(const TMatrix4& mat, float lineLen, float thickness) // STUB: SHH 0x10fd94f0 // Matrix debug draw still needs the axis geometry and immediate-mode draw path.
+void TRnd3DPrim::Matrix(const TMatrix4& mat, float lineLen, float thickness) // FUNCTION: SHH 0x10fd94f0
 {
+	static TMatrix4 identity(true);
 
-
-
-
-
-
+	Tube(identity, mat.rl, mat.rl + (mat.rx * lineLen), thickness, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false, -1);
+	Tube(identity, mat.rl, mat.rl + (mat.ry * lineLen), thickness, TRGBA(1.0f, 0.0f, 1.0f, 0.0f), false, -1);
+	Tube(identity, mat.rl, mat.rl + (mat.rz * lineLen), thickness, TRGBA(1.0f, 0.0f, 0.0f, 1.0f), false, -1);
 }
 
 
@@ -896,43 +884,37 @@ void TRnd3DPrim::CoordinateSystem(const TMatrix4& csToRender, const TVector& len
 
 }
 
-void TRnd3DPrim::Polygon(const TMatrix4& matrix, TArray<TVector>& dPoint, const TRGBA& color, bool ignoreZbuffer, int renderList, bool backfaceCull) // STUB: SHH 0x10fd9d00 // Polygon drawing still needs the triangle fan stream and cull flags.
+void TRnd3DPrim::Polygon(const TMatrix4& matrix, TArray<TVector>& dPoint, const TRGBA& color, bool ignoreZbuffer, int renderList, bool backfaceCull) // STUB: SHH 0x10fd9d00 // 490/490 (99.2%): 4B stack frame size diff (0x68 vs 0x6c) on ternary temp.
 {
+	if (dPoint.Length() < 3)
+		return;
 
+	unsigned int nMaterialType = 0;
+	if (ignoreZbuffer || s_bIgnoreZBuffer)
+		nMaterialType |= 3;
 
+	TRndImm::SetMaterial(TResource<TRndTexture>::Null, nMaterialType, (color.a >= 1.0f) ? (TRndFinalBlendType)0 : (TRndFinalBlendType)1, (TRndAlphaTestType)2, 2.0f);
 
+	if (renderList == -1)
+		renderList = s_defaultRenderList;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned int NumVerts = (dPoint.Length() - 2) * 3;
+	TVector& v0 = dPoint.At(0);
+	TRndImmStreamAPI* pVtx = TRndImm::Begin(renderList, 0, NumVerts, RND3DCOORD, 1);
+	if (pVtx)
+	{
+		TRndImm::SetWorldMtx(&matrix);
+		unsigned int NumTris = dPoint.Length() - 2;
+		for (unsigned int c = 1; c <= NumTris; ++c)
+		{
+			TVector& v1 = dPoint.At(c);
+			TVector& v2 = dPoint.At(c + 1);
+			pVtx->SetPosition(v0); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v1); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v2); pVtx->SetColor(color); pVtx->Next();
+		}
+		TRndImm::End();
+	}
 }
 
 void TRnd3DPrim::Polygon(TArray<TVector>& dPoint, const TRGBA& color, bool ignoreZbuffer, int renderList, bool backfaceCull) // FUNCTION: SHH 0x10fd9ef0

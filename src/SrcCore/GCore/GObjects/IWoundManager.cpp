@@ -650,18 +650,18 @@ void IWoundManager::TWoundXML::TBillboard::XML_Serialize(TXMLPropertyFormatter& 
 	}
 }
 
-void IWoundManager::TWoundXML::TBillboard::PreCache() // STUB: SHH 0x102c1340 // Retail allocates both loops' counters before either fileName (frame 0xA0, ours 0xA4); the scope shape that does this is not found.
+void IWoundManager::TWoundXML::TBillboard::PreCache() // FUNCTION: SHH 0x102c1340
 {
 	TBase::PreCache();
 	for (int i = 0, nMaterials = m_dMaterialNames.Length(); i < nMaterials; i++)
 	{
-		TFileName fileName(m_dMaterialNames[i], LOWERCASE);
-		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_MATERIAL, 0);
+		IStandard->base.pIF->pRes->PreCache(m_dMaterialNames[i], RESOURCETYPE_MATERIAL, 0);
+
 	}
 	for (int i = 0, nCenterMaterials = m_dCenterMaterialNames.Length(); i < nCenterMaterials; i++)
 	{
-		TFileName fileName(m_dCenterMaterialNames[i], LOWERCASE);
-		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_MATERIAL, 0);
+		IStandard->base.pIF->pRes->PreCache(m_dCenterMaterialNames[i], RESOURCETYPE_MATERIAL, 0);
+
 	}
 }
 bool IWoundManager::TWoundXML::TBillboard::Init() // FUNCTION: SHH 0x102c1480
@@ -746,11 +746,11 @@ void IWoundManager::TWoundXML::TCharacterDecal::XML_Serialize(TXMLPropertyFormat
 	f.XML_Element("DestinationRect", m_destinationRect, 0, "id");
 }
 
-void IWoundManager::TWoundXML::TCharacterDecal::PreCache() // STUB: SHH 0x102c1bb0 // The filename local and its unwind cleanup use a different stack slot.
+void IWoundManager::TWoundXML::TCharacterDecal::PreCache() // FUNCTION: SHH 0x102c1bb0
 {
 	TBase::PreCache();
-	TFileName filename(m_strTextureName, LOWERCASE);
-	IStandard->base.pIF->pRes->PreCache(filename, RESOURCETYPE_TEXTURE, 0);
+	IStandard->base.pIF->pRes->PreCache(m_strTextureName, RESOURCETYPE_TEXTURE, 0);
+
 }
 bool IWoundManager::TWoundXML::TCharacterDecal::Init() // FUNCTION: SHH 0x102c1c20
 {
@@ -4454,7 +4454,7 @@ void IWoundManager::TWounds::Reset() // FUNCTION: SHH 0x102d8520
 }
 
 
-bool IWoundManager::TWounds::AddWoundCharacterWounds(ICharacter* pICharacter, TArray<IWoundManager::TWoundXML::TCharacter*>& dpTCharacter) // STUB: SHH 0x102d8590 // 1634B body complete; map extent 1939B includes unmapped static ValidateName at 0x102d8c00
+bool IWoundManager::TWounds::AddWoundCharacterWounds(ICharacter* pICharacter, TArray<IWoundManager::TWoundXML::TCharacter*>& dpTCharacter) // STUB: SHH 0x102d8590
 {
 	if (!pICharacter || dpTCharacter.Length() == 0)
 		return false;
@@ -4462,12 +4462,12 @@ bool IWoundManager::TWounds::AddWoundCharacterWounds(ICharacter* pICharacter, TA
 	m_dpTCharacter = dpTCharacter;
 	m_pICharacter = pICharacter;
 	ICharacterVariationManager* pVarMgr = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton());
-	for (unsigned int idxChar = 0, cChars = m_dpTCharacter.Length(); idxChar < cChars; ++idxChar)
+	for (unsigned int i = 0, count = m_dpTCharacter.Length(); i < count; ++i)
 	{
-		TWoundXML::TCharacter* pChar = m_dpTCharacter[idxChar];
-		for (unsigned int j = 0, cRT = pChar->m_dRenderTarget.Length(); j < cRT; ++j)
+		TWoundXML::TCharacter* pChar = m_dpTCharacter[i];
+		for (unsigned int idxRT = 0, numRT = pChar->m_dRenderTarget.Length(); idxRT < numRT; ++idxRT)
 		{
-			TWoundXML::TCharacter::TRenderTarget& rtDef = pChar->m_dRenderTarget[j];
+			TWoundXML::TCharacter::TRenderTarget& rtDef = pChar->m_dRenderTarget[idxRT];
 			TWoundRenderTarget& rt = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->m_dRenderTargets.AddAndGet(TWoundRenderTarget());
 			rt.m_charID = pICharacter->GetID();
 			rt.m_dMeshName = rtDef.m_dMeshName;
@@ -4475,7 +4475,7 @@ bool IWoundManager::TWounds::AddWoundCharacterWounds(ICharacter* pICharacter, TA
 		}
 		for (unsigned int j = 0, cParts = pChar->m_dDamagablePart.Length(); j < cParts; ++j)
 		{
-			for (unsigned int k = 0, nMeshParts = pChar->m_dDamagablePart[j].m_dMeshPart.Length(); k < nMeshParts; ++k)
+			for (unsigned int k = 0, numMeshParts = pChar->m_dDamagablePart[j].m_dMeshPart.Length(); k < numMeshParts; ++k)
 			{
 				if (pChar->m_dDamagablePart[j].m_dMeshPart[k].m_idsMeshName != TIDStringLiteral("Any"))
 				{

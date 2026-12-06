@@ -1,3 +1,4 @@
+#include <Slayer\standard\StdEmotion.h>
 #include "TGameFacialAnimation.h"
 #include "../../Slayer/Engine/EAnimation/SceneFacialAnimation.h"
 #include "StdDynArray.hpp"
@@ -6,7 +7,6 @@
 #include "StdPhoneme.h"
 #include "StdIDString.hpp"
 #include "StdMap.h"
-#include "StdEmotion.h"
 #include "GObjects/DialogueEngine.h"
 #include "GObjects/GO.h"
 #include "../GMesh/GMAnimMesh.h"
@@ -22,6 +22,7 @@ TPhonemeInfo TGameFacialAnimation::m_phonemeInfo[256];
 #include "StdTextReader.h"
 #include <stdio.h>
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+// include: c:\slayer\PC
 
 
 
@@ -61,19 +62,18 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
-
-void TGameFacialAnimation::PreCache() // STUB: SHH 0x10872eb0 // retail keeps pIF in a temporary and reads pRes at each PreCache call; the inline Res() reads pRes first
+void TGameFacialAnimation::PreCache() // FUNCTION: SHH 0x10872eb0
 {
-	IStandard->base.pIF->Res()->PreCache("VisemeMapping.csv", RESOURCETYPE_CSVFILE, 0);
+	IEngine()->pRes->PreCache("VisemeMapping.csv", RESOURCETYPE_CSVFILE, 0);
 
 
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists("EmotionSystem", RESOURCETYPE_BINARY_XML))
 
-		IStandard->base.pIF->Res()->PreCache("EmotionSystem", RESOURCETYPE_BINARY_XML, 0);
+		IEngine()->pRes->PreCache("EmotionSystem", RESOURCETYPE_BINARY_XML, 0);
 
 	else
 
-		IStandard->base.pIF->Res()->PreCache("EmotionSystem", RESOURCETYPE_XML, 0);
+		IEngine()->pRes->PreCache("EmotionSystem", RESOURCETYPE_XML, 0);
 
 }
 
@@ -718,66 +718,66 @@ void TGameFacialAnimation::RestoreFromHandAnimation(float tweenTime) // FUNCTION
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TGameFacialAnimation::TickPhoneme() // FUNCTION: SHH 0x10874f60
+{
+	bool bChanged = false;
+	int iOld = m_iCurrentPhoneme;
+	m_iLastPhoneme = iOld;
+	int iNext = m_iCurrentPhoneme + 1;
+	while (iNext >= m_pPhonemeData->GetPhonemeCount() || m_fCurrentTime >= m_pPhonemeData->GetPhoneme(static_cast<unsigned short>(iNext))->GetTime())
+	{
+		if (iNext >= m_pPhonemeData->GetPhonemeCount())
+		{
+			StopPhonemeData();
+			return false;
+		}
+		bChanged = false;
+		if (iNext < m_pPhonemeData->GetPhonemeCount() - 1 && m_iCurrentPhoneme >= 0)
+		{
+			TPhoneme* pCurrent = m_pPhonemeData->GetPhoneme(static_cast<unsigned short>(m_iCurrentPhoneme));
+			TPhoneme* pTarget = m_pPhonemeData->GetPhoneme(static_cast<unsigned short>(iNext));
+			unsigned char curPh = pCurrent->m_viseme;
+			unsigned char nextVis = pTarget->m_viseme;
+			ePhonemeType curType = m_phonemeInfo[curPh].m_eType;
+			if (nextVis == 's' || nextVis == 'z')
+			{
+				if (iNext < m_pPhonemeData->GetPhonemeCount() - 2)
+				{
+					TPhoneme* afterPhoneme = m_pPhonemeData->GetPhoneme(static_cast<unsigned short>(iNext + 1));
+					bool bConsonant = m_phonemeInfo[afterPhoneme->m_viseme].m_bConsonant;
+					unsigned char col = m_phonemeInfo[afterPhoneme->m_viseme].m_iColumn;
+					ePhonemeVisibility visibility = m_phonemeInfo[afterPhoneme->m_viseme].m_eVisibility;
+					if (bConsonant && visibility == PHNVIS_VISIBLE && col > 1)
+					{
+						++iNext;
+					}
+				}
+				bChanged = true;
+			}
+			else if (m_phonemeInfo[curPh].m_bConsonant && m_phonemeInfo[nextVis].m_bConsonant &&
+				m_phonemeInfo[curPh].m_iColumn == m_phonemeInfo[nextVis].m_iColumn &&
+				curPh != nextVis)
+			{
+				bChanged = false;
+			}
+			else if (m_phonemeInfo[nextVis].m_eVisibility == PHNVIS_VISIBLE ||
+				m_phonemeInfo[nextVis].m_eType == PHNTYPE_GLIDE ||
+				(curType != PHNTYPE_PLOSIVE && curType != PHNTYPE_FRICATIVE) ||
+				!m_phonemeInfo[curPh].m_eVisibility != PHNVIS_VISIBLE || // Original quirk: !enum != 0 (PHNVIS_VISIBLE == 0)
+				m_phonemeInfo[nextVis].m_eVisibility == PHNVIS_VISIBLE)
+			{
+				bChanged = true;
+			}
+		}
+		else
+		{
+			bChanged = true;
+		}
+		m_iCurrentPhoneme = iNext;
+		++iNext;
+	}
+	return bChanged;
+}
 
 
 

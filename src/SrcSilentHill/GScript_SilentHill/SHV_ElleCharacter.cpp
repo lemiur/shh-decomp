@@ -595,3 +595,7 @@ void char_script_Elle::InitLocals() // FUNCTION: SHH 0x10911f50
 }
 
 // FUNCTION: SHH 0x10911fd0 ??_Echar_script_Elle@@UAEPAXI@Z
+// FUNCTION: SHH 0x1090f1d0 ?ExecuteNavigation@?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEXM@Z
+template void TScriptState_elle_idle<char_script_Elle>::ExecuteNavigation(float);
+// FUNCTION: SHH 0x10910910 ?ExecuteNavigation@?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEXM@Z
+template void TScriptState_elle_navigation<char_script_Elle>::ExecuteNavigation(float);

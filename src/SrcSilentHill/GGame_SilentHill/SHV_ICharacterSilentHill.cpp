@@ -24,7 +24,7 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include <math.h>
-
+#include "SHV_AIEnumValues.h"
 
 
 
@@ -507,10 +507,14 @@ TCharacterInventory* ICharacterSilentHill::SpawnInventory() // FUNCTION: SHH 0x1
 
 
 
-IPickup* ICharacterSilentHill::LoadInventoryItem(int EntityId, unsigned int state, bool bDrop, bool isWeapon) // STUB: SHH 0x10cd3a90
+IPickup* ICharacterSilentHill::LoadInventoryItem(int EntityId, unsigned int state, bool bDrop, bool isWeapon) // FUNCTION: SHH 0x10cd3a90
 {
 	IPickup* pItem = 0;
-	if (isWeapon)
+	if (!isWeapon)
+	{
+		// Original empty branch (PDB lines 518-522 have no code).
+	}
+	else
 	{
 		pItem = TWeaponManager::GetInstance()->GetWeaponClone(EntityId);
 		if (!pItem)
@@ -518,9 +522,6 @@ IPickup* ICharacterSilentHill::LoadInventoryItem(int EntityId, unsigned int stat
 			Warning(WARNING_Programming, TString("You are trying to load a weapon which is not an IPickup."));
 			return 0;
 		}
-	}
-	else
-	{
 	}
 	if (pItem->ExceedsMaximum(this))
 	{
@@ -1256,7 +1257,16 @@ void ICharacterSilentHill::Singleton_OnMapEvent(const char* szMapName, IObject::
 	ICharacter::Singleton_OnMapEvent(szMapName, eEvent, flags);
 }
 
-// STUB: SHH 0x10cd2c60 ?UnGhost@ICharacterSilentHill@@UAEXXZ // pending reconstruction
+void ICharacterSilentHill::UnGhost() // FUNCTION: SHH 0x10cd2c60
+{
+	ICharacter::UnGhost();
+	if (GetAI() && GetAI()->GetAttributes()->Get_CharClass() == static_cast<EAICharClass>(CHARCLASS_Asphyxia) && !m_pInteractiveMesh && !IStandard->base.pIF->pRes->IsGameReinitializing() && m_script && m_script->GetCurrentState() && !Cine_IsPlaying())
+	{
+		m_script->Script_ExecuteScript(TIDStringLiteral("CallBlendFromCommittedState"), 0);
+	}
+	if (m_physicsRep && m_physicsRep->GetCharacterProxy() && TManager_SilentHill::IsCinematicLevel())
+		m_physicsRep->GetCharacterProxy()->SetEnabled(false);
+}
 
 void ICharacterSilentHill::InitInLevel() // FUNCTION: SHH 0x10cd2bf0
 {

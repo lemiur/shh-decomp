@@ -123,7 +123,7 @@ inline void TRndParticleGroup::SetLength(unsigned int length) // FUNCTION: SHH 0
 		m_particle[i].SetAllocLength(length);
 }
 
-inline void TRndParticleGeom::operator delete(void* p) // STUB: SHH 0x1105b700 // Emission depends on the deleting destructor and the PC pool deallocator.
+inline void TRndParticleGeom::operator delete(void* p) // FUNCTION: SHH 0x1105b700
 {
 	Mem_Free(p);
 }
