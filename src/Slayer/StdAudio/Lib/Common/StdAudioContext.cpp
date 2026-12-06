@@ -467,124 +467,124 @@ SA_ERROR StdAudioContext::ScheduleIDForRemoval(int id) // FUNCTION: SHH 0x10c2a3
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-SA_ERROR StdAudioContext::ExecutePendingRemovals() // STUB: SHH 0x10c2a720 // Recover the drain loop, item teardown and pending-event cleanup.
+SA_ERROR StdAudioContext::ExecutePendingRemovals() // STUB: SHH 0x10c2a720 // 1359/1359 (97.9%): 1-step register rotation (edx vs eax) at 0x042b after loop.
 {
-	// Needs the pending-removal loop and lock handoff.
-	return SA_WARNING_NOT_IMPLEMENTED;
+	if (!m_pgPendingRemovals)
+	{
+
+
+		STDAUDIO_DEBUG("Cannot execute pending removals -- context shutting down?");
+		return SA_ERROR_NOT_AN_ITEM;
+	}
+	SA_ERROR eResult;
+	while ((eResult = m_HashLock.Lock(m_Id)) == SA_ERROR_CANNOT_LOCK)
+		StdAudioRest::Rest();
+
+	if (IsError(eResult))
+		STDAUDIO_DEBUG("Could not lock hash table for remove");
+
+	if (IsError(m_pgPendingRemovals->LockTurn()))
+	{
+		STDAUDIO_DEBUG("Could not hard lock pending removals group");
+		return SA_ERROR_CANNOT_LOCK;
+	}
+
+
+	m_pgPendingRemovals->Sort();
+	unsigned int nContextReadIndex = 0;
+	unsigned int nContextWriteIndex = 0;
+	unsigned int nPendingRemovalsIndex = 0;
+	unsigned int nTotalRemovals = 0;
+	int idCurrentPendingRemoval = 0;
+	int idContextCurrent = 0;
+	int idContextLast = 0;
+
+
+	unsigned int nContextLength = LengthLockless();
+	unsigned int nPendingRemovalsLength = m_pgPendingRemovals->LengthLockless();
+
+	if (nPendingRemovalsLength != 0)
+	{
+		m_Group.QuickSort();
+
+
+		while (nContextReadIndex < nContextLength)
+		{
+
+
+			if (nPendingRemovalsIndex < nPendingRemovalsLength)
+				idCurrentPendingRemoval = m_pgPendingRemovals->GetLockless(nPendingRemovalsIndex++);
+			else
+				idCurrentPendingRemoval = 0;
+
+			while (idCurrentPendingRemoval > (idContextCurrent = GetLockless(nContextReadIndex)))
+			{
+
+
+
+
+
+				if (idContextCurrent < idContextLast)
+					STDAUDIO_DEBUG("Context not in sorted order -- apparently need to call Sort() on context before executing pending removals!");
+
+
+				idContextLast = idContextCurrent;
+
+				if (nContextReadIndex != nContextWriteIndex)
+
+					m_Group[nContextWriteIndex] = m_Group[nContextReadIndex];
+				++nContextWriteIndex;
+
+				++nContextReadIndex;
+
+				if (nContextReadIndex >= nContextLength)
+				{
+					STDAUDIO_DEBUG("Walked off the edge of the context; apparently couldn't find certain IDs to destroy");
+					break;
+				}
+			}
+
+			if (idCurrentPendingRemoval != 0)
+			{
+				if (idCurrentPendingRemoval != idContextCurrent)
+					STDAUDIO_DEBUG(*TString("Could not find item %d in context; ignoring removal request", idCurrentPendingRemoval));
+				else
+				{
+					++nTotalRemovals;
+
+					++nContextReadIndex;
+				}
+			}
+			else
+			{
+				if (nContextReadIndex != nContextWriteIndex)
+					m_Group[nContextWriteIndex] = m_Group[nContextReadIndex];
+				++nContextWriteIndex;
+				++nContextReadIndex;
+			}
+
+		}
+
+
+	}
+
+
+
+
+
+
+	if (nTotalRemovals != nPendingRemovalsLength)
+
+		STDAUDIO_DEBUG(*TString("Couldn't delete pending removals from context (wanted %d, got %d)", nPendingRemovalsLength, nTotalRemovals));
+	if (nTotalRemovals != 0)
+	{
+		m_Group.Erase(m_Group.End() - nTotalRemovals, m_Group.End());
+		m_pgPendingRemovals->PurgeLockless();
+	}
+	m_pgPendingRemovals->Unlock();
+	m_HashLock.Unlock();
+	return SA_ERROR_OK;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
