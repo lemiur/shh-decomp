@@ -279,6 +279,7 @@ public:
 	void setBroadPhaseBorder(hkpBroadPhaseBorder* bpb);
 	hkpBroadPhaseBorder* getBroadPhaseBorder() const;
 	void setCollisionFilter(hkpCollisionFilter* filter, hkBool runUpdateCollisionFilterOnWorld = true, hkpUpdateCollisionFilterOnWorldMode updateFilterMode = HK_UPDATE_FILTER_ON_WORLD_FULL_CHECK, hkpUpdateCollectionFilterMode updateCollectionFilter = HK_UPDATE_COLLECTION_FILTER_PROCESS_SHAPE_COLLECTIONS);
+	void updateCollisionFilterOnEntity(hkpEntity* entity, hkpUpdateCollisionFilterOnEntityMode updateMode, hkpUpdateCollectionFilterMode updateShapeCollectionFilter);
 	hkpCollisionDispatcher* getCollisionDispatcher() const { return m_collisionDispatcher; }
 
 	hkpEntity* addEntity(hkpEntity* entity, hkpEntityActivation activation);
