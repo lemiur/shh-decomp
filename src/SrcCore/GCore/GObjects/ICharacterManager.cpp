@@ -1300,104 +1300,104 @@ int TSpawnEngine::GetNextClosestLocationIndex(int currentIndex) // FUNCTION: SHH
 
 
 
-// STUB: SHH 0x10266310 ?Spawn@TSpawnEngine@@QAEH_NI@Z // Recover spawn selection, defer/retry control flow and call boundaries.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static inline int WrapIndex(int value, int total)
+{
+	return (value % total) + (((value >= 0) - 1) & total);
+}
+
+int TSpawnEngine::Spawn(bool bFirstTime, unsigned int numToSpawn) // FUNCTION: SHH 0x10266310
+{
+	int deferred = 0;
+	for (unsigned int i = 0; i < numToSpawn; ++i)
+	{
+		int charOdds = m_characterOdds.GetRandomOddsId();
+		switch (charOdds)
+		{
+		case 0:
+			m_lastUsedTemplateIndex = TGO::RandInt(NumTemplates());
+			break;
+		default:
+			m_lastUsedTemplateIndex = WrapIndex(m_lastUsedTemplateIndex + 1, NumTemplates());
+			break;
+		}
+		int locSelect = m_locationOdds.GetRandomOddsId();
+		switch (locSelect)
+		{
+		case 0:
+			m_lastUsedLocationIndex = TGO::RandInt(NumLocations());
+			break;
+		case 2:
+			m_lastUsedLocationIndex = SortLocationsByDistanceToPlayer();
+			break;
+		default:
+			m_lastUsedLocationIndex = WrapIndex(m_lastUsedLocationIndex + 1, NumLocations());
+			break;
+		}
+		TCharacterTemplate* pTemplate = NULL;
+		TSpawnLocation* pSpawnLocation = NULL;
+		int tmplIndex = m_lastUsedTemplateIndex;
+		do
+		{
+			pTemplate = GetTemplateUsingIndex(tmplIndex);
+			if (!pTemplate->Blocked())
+			{
+				int locIndex = m_lastUsedLocationIndex;
+				do
+				{
+					pSpawnLocation = GetLocationUsingIndex(locIndex);
+					if (!pSpawnLocation->Blocked(!m_dSpecificLocationIndices.IsEmpty()) && pSpawnLocation->TestTemplate(pTemplate, m_onlyUseExclusiveCharacter, bFirstTime))
+					{
+						ICharacter* pChar = pTemplate->Spawn(pSpawnLocation);
+						g_logErrorEngine = &pSpawnLocation->m_errors;
+						if (!pSpawnLocation->InitSequence(pChar))
+						{
+							g_logErrorEngine = &pTemplate->m_errors;
+							if (!pTemplate->InitSequence(pChar))
+							{
+								g_logErrorEngine = &m_errors;
+								InitSequence(pChar);
+							}
+						}
+						g_logErrorEngine = &m_errors;
+						if (!pSpawnLocation->InitGoto(pChar))
+						{
+							if (!pTemplate->InitGoto(pChar))
+								InitGoto(pChar);
+						}
+						if (!pSpawnLocation->InitCinematic(pChar))
+						{
+							if (!pTemplate->InitCinematic(pChar))
+								InitCinematic(pChar);
+						}
+						if (!pSpawnLocation->InitContainToRegion(pChar))
+						{
+							if (!pTemplate->InitContainToRegion(pChar))
+								InitContainToRegion(pChar);
+						}
+						InitTriggerForcedTarget(pChar);
+						m_manager->AddCharacter(pChar, pTemplate, pSpawnLocation, this);
+						if (m_manager->UnTriggered())
+							return 0;
+						m_lastUsedTemplateIndex = tmplIndex;
+						m_lastUsedLocationIndex = locIndex;
+						m_lastState = STE_SPAWN;
+						goto spawned;
+					}
+					if (locSelect == 2)
+						locIndex = GetNextClosestLocationIndex(locIndex);
+					else
+						locIndex = WrapIndex(locIndex + 1, NumLocations());
+				} while (locIndex != m_lastUsedLocationIndex);
+			}
+			tmplIndex = WrapIndex(tmplIndex + 1, NumTemplates());
+		} while (tmplIndex != m_lastUsedTemplateIndex);
+		if (m_lastState != STE_SPAWN)
+			m_lastState = STE_DEFFERED;
+		deferred++;
+spawned:;
+	}
+	return deferred;
+}
 
 
 
@@ -2389,7 +2389,15 @@ void ICharacterManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) //
 
 
 
-// STUB: SHH 0x102632d0 ?SlayEd_QueryDrawInfo@TPostSpawnSettings@@QAEXAAU?$TArray@PAUTInstRenderData@@@@PAUIObject@@@Z // Recover the PC-only editor links for goto, containment and force-target settings.
+void TPostSpawnSettings::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x102632d0
+{
+	dList.Add(new TInstRenderDataLink(pObject, m_pGoto, TRGB(0.0f, 0.7f, 0.7f), true, 1.0f, false));
+	dList.Add(new TInstRenderDataLink(pObject, m_pContainToRegion, TRGB(0.0f, 0.7f, 0.7f), true, 1.0f, false));
+	for (unsigned int i = 0; i < m_dRandomHints.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(pObject, m_dRandomHints[i], TRGB(1.0f, 1.0f, 0.0f), true, 1.0f, false));
+	for (unsigned int i = 0; i < m_dRandomContainRegions.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(pObject, m_dRandomContainRegions[i], TRGB(0.0f, 1.0f, 1.0f), true, 1.0f, false));
+}
 void TSpawnEngine::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject, int count, int index) // FUNCTION: SHH 0x102669e0
 {
 	for (unsigned int i = 0, max = m_dSpecificTriggerSenders.Length(); i < max; ++i)
