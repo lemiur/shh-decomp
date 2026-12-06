@@ -1193,7 +1193,351 @@ void IMeshVariationManager::InitMeshVariation(IMesh* pIMesh) // STUB: SHH 0x1041
 		}
 	}
 }
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "StdTimer.h"
+#include "StdFile.h"
+#include "XMLDataLoader.hpp"
 
+
+
+
+
+
+
+
+
+
+
+void IMesh::Render_Debug(const TDebugDrawOptions& options) // STUB: SHH 0x1041ce80 // TBoundBox::TBoundBox() calls Reset() inline; StdMathBound.h declares it out-of-line.
+{
+	if (!m_pMesh)
+		return;
+	else
+		m_pMesh->Render_Debug();
+
+	IObject::Render_Debug(options);
+
+	if (options.drawFacing)
+	{
+		TRnd3DPrim::CoordinateSystem(Mtx_GetWorld(), TVector(5.0f, 5.0f, 5.0f), TVector(0.0f, 0.0f, 0.0f), 1.0f, false, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(1.0f, 0.0f, 1.0f, 0.0f), TRGBA(1.0f, 0.0f, 0.0f, 1.0f), -1);
+	}
+
+	if (options.drawBoxes)
+	{
+		TBoundBox bbLocal;
+		bbLocal.Reset();
+		m_pMesh->GetLocalBounds(m_pMesh->m_baseMesh, bbLocal);
+		TRnd3DPrim::CoordinateSystem(Mtx_GetWorld(), bbLocal.m_vMax, TVectorP(-bbLocal.m_vMin.x, -bbLocal.m_vMin.y, -bbLocal.m_vMin.z), 1.0f, false, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(1.0f, 0.0f, 1.0f, 0.0f), TRGBA(1.0f, 0.0f, 0.0f, 1.0f), -1);
+	}
+
+
+
+
+
+
+	if (IStandard->base.pIF->pDynamicParams->drawMeshOrigin)
+	{
+		TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_DEBUG);
+		TTimerManager::SetTimer("Debug");
+		TMatrix4 m;
+		m = Mtx_GetWorld();
+		TRnd3DPrim::Line(m, m.rl, m.rl + m.rx * 10.0f, 1.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false, -1);
+		TRnd3DPrim::Line(m, m.rl, m.rl + m.ry * 10.0f, 1.0f, TRGBA(1.0f, 0.0f, 1.0f, 0.0f), false, -1);
+		TRnd3DPrim::Line(m, m.rl, m.rl + m.rz * 10.0f, 1.0f, TRGBA(1.0f, 0.0f, 0.0f, 1.0f), false, -1);
+		TTimerManager::PopGroup(TIMERCAT_DEBUG);
+	}
+}
+
+void IMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1041d5e0
+{
+	IObject::Tick(params);
+
+	if (m_pMesh && m_pMesh->m_pModel.IsResourceValid())
+	{
+		if (PlayingCinematic())
+			m_thisFrameAlpha = CinematicsAlpha();
+		else
+			m_thisFrameAlpha += (Get_FadeOpacity() - m_thisFrameAlpha) * GetAlphaFadeConvergenceFactor();
+
+		if (IStandard->base.pIF->pDynamicParams->conRenderOptions.wire)
+		{
+			m_pMesh->m_pModel->VisualHint_Tint(1.0f, TRGB(0.0f, 0.0f, 0.0f), QueryWireColor(), false);
+		}
+		else if (!MathIsEqual(m_thisFrameAlpha, 1.0f, 0.01f))
+		{
+			m_pMesh->m_pModel->VisualHint_Tint(m_thisFrameAlpha, TRGB(1.0f, 1.0f, 1.0f), TRGB(0.0f, 0.0f, 0.0f), false);
+		}
+	}
+
+	UpdateMeshes();
+
+	if (m_IsCameraFacing)
+	{
+		const TMatrix4& camMtx = TGO::GetCamera()->Mtx_GetWorld();
+		const TMatrix4& myMtx = Mtx_GetWorld();
+		TMatrix4 WorldMatrix;
+		WorldMatrix.rl = myMtx.rl;
+		WorldMatrix.ry = myMtx.ry;
+		WorldMatrix.rz = camMtx.rl - myMtx.rl;
+		WorldMatrix.rx = myMtx.ry % WorldMatrix.rz;
+		WorldMatrix.rx.Normalize();
+		WorldMatrix.rz = WorldMatrix.rx % myMtx.ry;
+
+		if (m_pMesh)
+			m_pMesh->Update_Base(WorldMatrix, params.elapsed, Render_GetScale(), m_vRndBoundOffset);
+	}
+	else
+	{
+		const TMatrix4& renderPos = GetRenderPosition();
+		if (m_pMesh)
+			m_pMesh->Update_Base(renderPos, params.elapsed, Render_GetScale(), m_vRndBoundOffset);
+	}
+
+	if (m_pMesh)
+		m_pMesh->Render_Debug();
+}
+
+bool IMeshVariationManager::InitXML() // FUNCTION: SHH 0x1041f340
+{
+	m_bInited = true;
+	bool bCreate = false;
+	TFileName PathFilename("gameinfo\\MeshVariations\\*.*", LOWERCASE);
+	TFileName fileName("gameinfo\\MeshVariations.xml", LOWERCASE);
+	TFileName finalFile("gameinfo\\FinalMeshVariation.xmb", LOWERCASE);
+
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML)
+	{
+		bCreate = IStandard->base.pIF->pStaticParams->forceGenBinaryXML;
+		if (!bCreate && IStandard->base.pIF->pStaticParams->genBinaryXML)
+		{
+			unsigned int xmbTime = 0;
+			const TStdFileHandle* hBin = StdFile::Open(ReadAccess, finalFile.GetFullFilePath(), false);
+			if (hBin)
+			{
+				xmbTime = StdFile::TimeAndDate(hBin);
+				StdFile::Close(hBin);
+			}
+
+			unsigned int xmlTime = 0;
+			const TStdFileHandle* pHandle = StdFile::Open(ReadAccess, fileName.GetFullFilePath(), false);
+			if (pHandle)
+			{
+				xmlTime = StdFile::TimeAndDate(pHandle);
+				if (xmlTime > xmbTime)
+					bCreate = true;
+				StdFile::Close(pHandle);
+			}
+
+			if (!bCreate)
+			{
+				TArray<TFileName> dSearch;
+				if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, 0x15, dSearch))
+				{
+					for (int i = 0; !bCreate && i < dSearch.Length(); ++i)
+					{
+						const TStdFileHandle* fhSub = StdFile::Open(ReadAccess, dSearch[i].GetFullFilePath(), false);
+						if (fhSub)
+						{
+							xmlTime = StdFile::TimeAndDate(fhSub);
+							if (xmlTime > xmbTime)
+								bCreate = true;
+							StdFile::Close(fhSub);
+						}
+					}
+				}
+			}
+		}
+
+		if (!bCreate && IStandard->base.pIF->pRes->QueryResourceExists(finalFile, 0x29))
+		{
+			if (!TXMLDataLoader::XML_Deserialize("MeshList", m_XML, finalFile, true))
+				Warning(WARNING_Scripting, TString("CharacterVariationManager: Parse failed for %s file", finalFile));
+			return true;
+		}
+	}
+
+	if (!TXMLDataLoader::XML_Deserialize("MeshList", m_XML, fileName, false))
+		Warning(WARNING_Scripting, TString("MeshVariationManager: Parse failed for  %s file", fileName));
+
+	TArray<TFileName> dSearch;
+	if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, 0x15, dSearch))
+	{
+		for (int i = 0; i < dSearch.Length(); ++i)
+		{
+			if (!TXMLDataLoader::XML_Deserialize("MeshList", m_XML, dSearch[i], false))
+				Warning(WARNING_Scripting, TString("MeshVariationManager: Parse failed for %s file", dSearch[i]));
+		}
+	}
+
+	if (bCreate)
+		TXMLDataLoader::XML_SerializeBinary(m_XML, finalFile);
+
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IMesh::ModifiesPath(const unsigned char& flags, const TVector& v1, const TVector& v2) // FUNCTION: SHH 0x1041e3a0
+{
+	TCollision coll;
+	if (flags & 2)
+		return false;
+
+	const TVector& pos = Mtx_GetPosition();
+	if (v1.x > pos.x + 100.0f && v2.x > pos.x + 100.0f)
+		return false;
+	if (v1.x < pos.x - 100.0f && v2.x < pos.x - 100.0f)
+		return false;
+	if (v1.y > pos.y + 100.0f && v2.y > pos.y + 100.0f)
+		return false;
+	if (v1.y < pos.y - 100.0f && v2.y < pos.y - 100.0f)
+		return false;
+	if (v1.z > pos.z + 100.0f && v2.z > pos.z + 100.0f)
+		return false;
+	if (v1.z < pos.z - 100.0f && v2.z < pos.z - 100.0f)
+		return false;
+
+
+
+
+
+	ASSERTMSG((v1).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (v1).x, (v1).y, (v1).z, __LINE__, __FILE__));
+	ASSERTMSG((v2).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (v2).x, (v2).y, (v2).z, __LINE__, __FILE__));
+
+	TCollision ground1, ground2;
+	if (!TGO::TestCollision_LineTrace(ground1, v1 + TVector(0.0f, 6.0f, 0.0f), v1 - TVector(0.0f, 120.0f, 0.0f), 0.0f, 0x6001c, 0, 0))
+		return false;
+	if (!TGO::TestCollision_LineTrace(ground2, v2 + TVector(0.0f, 6.0f, 0.0f), v2 - TVector(0.0f, 120.0f, 0.0f), 0.0f, 0x6001c, 0, 0))
+		return false;
+
+	if (MAbs(ground1.contactPoint.y - ground2.contactPoint.y) > 12.0f)
+		return false;
+
+	ground1.contactPoint.y += 12.0f;
+	ground2.contactPoint.y += 12.0f;
+
+
+
+
+	ASSERTMSG((ground1.contactPoint).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (ground1.contactPoint).x, (ground1.contactPoint).y, (ground1.contactPoint).z, __LINE__, __FILE__));
+	ASSERTMSG((ground2.contactPoint).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (ground2.contactPoint).x, (ground2.contactPoint).y, (ground2.contactPoint).z, __LINE__, __FILE__));
+
+	if (TGO::TestCollision_LineTrace(this, coll, ground1.contactPoint, ground2.contactPoint, 8.0f, -1, false))
+		return true;
+	coll.Reset();
+	if (TGO::TestCollision_LineTrace(this, coll, ground2.contactPoint, ground1.contactPoint, 8.0f, -1, false))
+		return true;
+	return false;
+}
+
+// FUNCTION: SHH 0x10422570 ?Reset@TCollision@@QAEXXZ
 // FUNCTION: SHH 0x10422680 ?GetTypeInfo@IMeshVariationManager@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x104226b0 ?IsTypeOf@IMeshVariationManager@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x10422730 ?GetParentTypeInfo@IMeshVariationManager@@UBE?AUTTypeInfoPrim@@XZ
