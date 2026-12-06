@@ -24,7 +24,16 @@ struct TAIPath
 	bool IsComplete() const { return dPathNodes.Length() == 0 || currentStepIndex >= dPathNodes.Length(); }
 	TAIPathNode* CurrentNode() { if (currentStepIndex >= dPathNodes.Length() || currentStepIndex < 0) return 0; return &dPathNodes[currentStepIndex]; }
 	unsigned int GetLength() const;
-	TAIPath& operator=(const TAIPath& otherPath);
+	TAIPath& operator=(const TAIPath& otherPath)
+	{
+		if (this == &otherPath)
+			return *this;
+		dPathNodes.Clear();
+		dPathNodes.Add(otherPath.dPathNodes);
+		currentStepIndex = otherPath.currentStepIndex;
+		m_currentSpline = otherPath.m_currentSpline;
+		return *this;
+	}
 	void Output();
 	TString ToString() const;
 

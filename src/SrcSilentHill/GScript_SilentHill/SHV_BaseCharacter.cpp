@@ -2888,255 +2888,255 @@ float char_script_BaseCharacter::Nav_UpdateAccel(float rCurNav, float rLastNav) 
 
 
 
-
-
-void char_script_BaseCharacter::Nav_UpdateRotation() // STUB: SHH 0x10acdc70
+static float s_fMouseTurnScale = 2800.0f;
+static float s_fMouseHorizScale = -80.0f;
+void char_script_BaseCharacter::Nav_UpdateRotation() // FUNCTION: SHH 0x10acdc70
 {
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	const bool bPlayerControlled = c.Player_Controlled();
+	const bool bUsingCharRel = c.IsUsingCharacterRelativeControls();
+	if (bPlayerControlled)
+	{
+		if (c.bCombatCameraOn && !bUsingCharRel)
+			c.StartUsingCharacterRelativeControls();
+		else if (!c.bCombatCameraOn && bUsingCharRel)
+			c.StopUsingCharacterRelativeControls();
+	}
+	else if (!bUsingCharRel)
+		c.StartUsingCharacterRelativeControls();
+	if (c.bDisableAllRotation)
+		return;
+	const bool bInPrecision = (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6);
+	if (bInPrecision && c.Player_Controlled() && c.GetID() == c.GetPlayerID())
+	{
+		if (c.rangedTarget != 0)
+		{
+			float distance = c.Target_Distance(c.rangedTarget, 0.0f, 0.0f, 0.0f);
+			if (distance > 200.0f)
+				c.fStickyTimer = MathMax(0.25f - (distance / 800.0f) * 0.15f, 0.1f);
+			else
+				c.fStickyTimer = 0.25f;
+		}
+		if ((!(c.replicatedControls.ctrlCameraSpeed <= 0.1f) && (c.replicatedControls.ctrlCameraX * c.replicatedControls.ctrlCameraX) > 0.01f) || (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()))
+		{
+			float inputRotation;
+			if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+				inputRotation = c.replicatedControls.ctrlCameraX * 0.5f;
+			else
+				inputRotation = MathMax(c.replicatedControls.ctrlCameraX * c.replicatedControls.ctrlCameraX, 0.01f);
+			float targetScale = 1.0f;
+			if (c.fStickyTimer > 0.0f && (IStandard->base.pIF->pDynamicParams->inputstream && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()))
+			{
+				if (c.rangedTarget != 0)
+				{
+					float distance = c.Target_Distance(c.rangedTarget, 0.0f, 0.0f, 0.0f);
+					if (distance > 200.0f)
+						targetScale = MathMax(0.5f - (distance / 800.0f) * 0.2f, 0.3f);
+					else
+						targetScale = 0.5f;
+				}
+				else
+					targetScale = 0.5f;
+			}
+			c.fHorizPrevInput = c.SmoothInput(c.fHorizPrevInput * targetScale, inputRotation * targetScale, c.fHorizStickVelocity, 0.3f, inputRotation * targetScale);
+			float rotationScale;
+			if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+			{
+				rotationScale = c.replicatedControls.ctrlCameraX * s_fMouseHorizScale;
+			}
+			else
+			{
+				rotationScale = c.GetElapsed() * c.fHorizPrevInput * ((c.replicatedControls.ctrlCameraX > 0.0f) ? -100.0f : 100.0f);
+			}
+			c.RotateFacing(rotationScale);
+			c.SetIntendedFacingDir(c.grCharFacingDir(0));
+		}
+		else
+		{
+			if (c.fStickyTimer > 0.0f)
+			{
+				bool bBumpAllowNav = c.bBump_DetectionAllowed ? c.bBump_AllowNav : 1;
+				bool bStickInNavState = !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min);
+				float extraRotation = 0.0f;
+				if (bStickInNavState && bBumpAllowNav)
+				{
+					extraRotation = c.GetElapsed() * c.replicatedControls.ctrlX * 100.0 * 0.05f;
+					c.RotateFacing(extraRotation);
+					c.SetIntendedFacingDir(c.grCharFacingDir(0));
+				}
+			}
+			c.fHorizPrevInput = 0.0f;
+			c.fHorizStickVelocity = 0.0f;
+		}
+	}
+	else if (c.stalkTarget != 0 && ((c.GetCurrentState() && c.GetCurrentState()->GetScore() == 8) || (!(c.Player_Controlled() && c.GetID() == c.GetPlayerID()) && bInPrecision)))
+	{
+		c.SetTurnScale(MAbs(c.Target_Angle(c.stalkTarget)) / 180.0f);
+		c.SetTurnSpeed((c.Stalk_TurnSpeed_Max - c.Stalk_TurnSpeed_Min) * c.GetTurnScale() + c.Stalk_TurnSpeed_Min);
+		if (c.GetTurnSpeed() > 0.0f)
+		{
+			if (c.Rotate_FaceTarget(c.stalkTarget, c.GetTurnSpeed(), 0, 0.0f))
+			{
+				c.SetIntendedFacingDir(c.grCharFacingDir(0));
+			}
+		}
+	}
+	else
+	{
+		const bool bCameraLocked = c.IsCameraLocked() || c.IsLDCamera();
+		const bool bNeedCamRel = bPlayerControlled && !bCameraLocked;
+		float rCtrlX = c.replicatedControls.ctrlX;
+		float rCtrlZ = c.replicatedControls.ctrlZ;
+		float rCtrlSpeed = c.replicatedControls.ctrlSpeed;
+		if (bNeedCamRel)
+		{
+			rCtrlX = c.replicatedControls.ctrlCameraX;
+			rCtrlZ = 0.0f;
+			rCtrlSpeed = (c.replicatedControls.ctrlCameraSpeed <= 0.1f) ? 0.0f : c.replicatedControls.ctrlCameraSpeed;
+		}
+		TVector vIntendedFacing = c.grCharFacingDir(0);
+		if (rCtrlX != 0.0f || rCtrlZ != 0.0f)
+		{
+			if (bNeedCamRel || !bPlayerControlled)
+				vIntendedFacing = c.grCtrlFacingDir_CharRel(rCtrlX, rCtrlZ);
+			else
+				vIntendedFacing = c.grCtrlFacingDir_CamRel(rCtrlX, rCtrlZ);
+		}
+		c.SetIntendedFacingDir(vIntendedFacing);
+		const float rAbsAngleDelta = (rCtrlX != 0.0f || rCtrlZ != 0.0f) ? MAbs(c.grFacingAngle(c.IntendedFacingDir())) : 0.0f;
+		if (bNeedCamRel)
+		{
+			float rTurnScale;
+			if ((!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && !c.bIMS_AttemptingToAttach)
+				rTurnScale = MAbs(rCtrlX);
+			else
+				rTurnScale = (MAbs(rCtrlX) >= c.Default_Stick_Min) ? rCtrlSpeed : 0.0f;
+			if (rTurnScale != 0.0f && ((IStandard->base.pIF->pDynamicParams->inputstream && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) || c.bIMS_AttemptingToAttach))
+			{
+				float rAnglePeak = MAbs(c.replicatedControls.ctrlCameraAngle);
+				if (rAnglePeak > 90.0f)
+				{
+					rAnglePeak = 90.0f - (rAnglePeak - 90.0f);
+				}
+				rTurnScale = (rAnglePeak / 90.0f) * c.replicatedControls.ctrlCameraSpeed;
+				rTurnScale = rTurnScale * rTurnScale;
+				if (c.Player_Controlled() && c.GetID() == c.GetPlayerID())
+				{
+					c.Turn_Duration++;
+				}
+			}
+			if (c.Player_Controlled() && c.GetID() == c.GetPlayerID() && c.Turn_Duration.time > 0.0f && ((IStandard->base.pIF->pDynamicParams->inputstream && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) || c.bIMS_AttemptingToAttach))
+			{
+				float timeScale = (c.Turn_Duration.time / 1.3f) + 0.5f;
+				timeScale = MClamp(timeScale, 0.5f, 1.1f);
+				c.SetTurnScale(timeScale * rTurnScale);
+			}
+			else
+			{
+				c.SetTurnScale(rTurnScale);
+			}
+		}
+		else if (rAbsAngleDelta != 0.0f)
+		{
+			c.SetTurnScale((rAbsAngleDelta / 180.0f) * rCtrlSpeed);
+		}
+		float rSpeedMin = 0.0f;
+		float rSpeedRange = 0.0f;
+		if (c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min)
+		{
+			rSpeedMin = c.Idle_TurnSpeed_Min;
+			rSpeedRange = c.Idle_TurnSpeed_Max - rSpeedMin;
+		}
+		else
+		{
+			switch (c.nav_State)
+			{
+			default:
+				rSpeedMin = c.Walk_TurnSpeed_Min;
+				rSpeedRange = c.Walk_TurnSpeed_Max - rSpeedMin;
+				break;
+			case RUNNING:
+				rSpeedMin = c.Run_TurnSpeed_Min;
+				rSpeedRange = c.Run_TurnSpeed_Max - rSpeedMin;
+				break;
+			case PRECISION:
+				rSpeedMin = c.Precision_TurnSpeed_Min;
+				rSpeedRange = c.Precision_TurnSpeed_Max - rSpeedMin;
+				break;
+			}
+		}
+		float rTurnSpeed;
+		if ((!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && !c.bIMS_AttemptingToAttach && bPlayerControlled)
+		{
+			rTurnSpeed = c.GetTurnScale() * s_fMouseTurnScale;
+			c.SetTurnScale((rTurnSpeed - rSpeedMin) / rSpeedRange);
+		}
+		else
+		{
+			rTurnSpeed = c.GetTurnScale() * rSpeedRange + rSpeedMin;
+		}
+		c.SetTurnSpeed(rTurnSpeed);
+		if (c.GetTurnScale() == 0.0f)
+		{
+			c.ResetIntendedFacingDir();
+			c.Turn_Duration = 0;
+		}
+		else if (c.IsCurSequence(c.sTurnL_Precision) || c.IsCurSequence(c.sTurnR_Precision) || c.IsCurSequence(c.sTurnL_Stalk) || c.IsCurSequence(c.sTurnR_Stalk) || c.IsCurSequence(c.sTurnL_Hurt) || c.IsCurSequence(c.sTurnR_Hurt) || c.IsCurSequence(c.sTurnL_Wade) || c.IsCurSequence(c.sTurnR_Wade) || c.IsCurSequence(c.sTurnL) || c.IsCurSequence(c.sTurnR))
+		{
+			const float rAnimSpeed = (bPlayerControlled && bCameraLocked) ? 2.0 : ((c.Turn_AnimSpeed_Max - c.Turn_AnimSpeed_Min) * c.GetTurnScale() + c.Turn_AnimSpeed_Min);
+			c.Anim_SetSpeed(rAnimSpeed, 0);
+		}
+		if (!c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0) && rAbsAngleDelta != 0.0f)
+		{
+			if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6 && c.PrecisionMode == 0)
+			{
+				vIntendedFacing = c.Camera_LookDirection();
+				vIntendedFacing.y = 0.0f;
+				c.SetIntendedFacingDir(vIntendedFacing);
+			}
+			if (MAbs(c.AI_GetAngleToFacing(c.IntendedFacingDir())) > 5.0f)
+			{
+				c.Rotate_TowardsFacing(c.IntendedFacingDir(), c.GetTurnSpeed(), false, false);
+			}
+		}
+	}
+	if (!bInPrecision)
+	{
+		c.fHorizPrevInput = 0.0f;
+		c.fHorizStickVelocity = 0.0f;
+	}
+	if (bFacingDisplayed)
+	{
+		TVector vFrom;
+		vFrom = c.GetCharacterPosition(-1);
+		vFrom.y += 5.0f;
+		TVector vTo;
+		vTo = vFrom + c.IntendedFacingDir() * 100.0f;
+		c.ScriptDebug_Line(vFrom, vTo, 0.25f, TRGB(1.0f, 0.0f, 1.0f));
+	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

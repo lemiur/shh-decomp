@@ -31,7 +31,7 @@ struct TRndImmStreamFormat
 	void Clean();
 	void SetStreamFormat(TRndVtxFormat* pVtxFormat, unsigned short streamID);
 };
-
+struct TRndImmPrim;
 struct TRndImmVtxFormat
 {
 	TRndVtxFormat* m_pVtxFormat;
@@ -77,7 +77,7 @@ private:
 	friend struct TRndInstancedImmGeometry;
 	friend struct TRndImmGeometryBatch; friend struct TRndImm;
 	static TRndImmHandleCoordinator s_handleCoordinator[];
-	static TRndImmVtxFormat s_vtxFormats[]; static unsigned char s_vtxFmtLookup[]; static TRndImmVtxFormat* GetVertexFormat(unsigned int vtxComponents);
+	static TRndImmVtxFormat s_vtxFormats[]; static unsigned char s_vtxFmtLookup[]; static TRndImmPrim s_primTranslate[]; static TRndImmVtxFormat* GetVertexFormat(unsigned int vtxComponents);
 	static TRndImmMaterial* CreateMaterial(TRndTexture*, unsigned int, TRndFinalBlendType, TRndAlphaTestType, float);
 	void SetMaterial(const TResource<TRndMaterial>&, TRndImmMaterial*);
 	void FreeMaterial();
@@ -338,4 +338,10 @@ public:
 
 #include "../../../Standard/StdMem_Track.h"
 inline void* TRndImmGeometry::operator new(unsigned int s) { return __Mem_Allocate(s, 16, __FILE__, __LINE__); }
+struct TRndImmPrim
+{
+	unsigned int m_primitiveType;
+	float m_scale;
+	int m_add;
+};
 #endif

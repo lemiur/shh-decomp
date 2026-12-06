@@ -1,6 +1,8 @@
 #include "RndConvexHull.h"
 #include "../../../Standard/StdMathPlane.h"
 #include "../../../Standard/StdMathMatrix.h"
+#include "../../../Standard/StdArchive.h"
+#include <math.h>
 
 // Name inferred from the bounding-sphere dispatch.
 enum { HULL_IS_SPHERE = 0x4 };
@@ -22,7 +24,7 @@ enum { HULL_IS_SPHERE = 0x4 };
 
 
 
-ePlaneClipTest TRndConvexHull::TestSphere(const TVector& centre, const float radius, unsigned char& coherencyTest) const // STUB: SHH 0x110e7910 // The two rejection paths still differ in local allocation.
+ePlaneClipTest TRndConvexHull::TestSphere(const TVector& centre, const float radius, unsigned char& coherencyTest) const // FUNCTION: SHH 0x110e7910
 {
 	ePlaneClipTest visibility = VISIBILITY_FULL;
 	if (!(m_planeFlags & HULL_IS_SPHERE))
@@ -57,8 +59,9 @@ ePlaneClipTest TRndConvexHull::TestSphere(const TVector& centre, const float rad
 	else
 	{
 		TVector delta = centre - TVector(m_bound.m_center);
-		float sumRadius = radius + m_bound.m_radius;
-		if (sumRadius * sumRadius > (delta ^ delta))
+		float sumRadius = radius + m_bound.GetRadius();
+		float distSq = delta ^ delta;
+		if (sumRadius * sumRadius > distSq)
 			return VISIBILITY_FULL;
 		visibility = VISIBILITY_INVISIBLE;
 	}
@@ -193,9 +196,35 @@ ePlaneClipTest TRndConvexHull::TestBox(TVector* pTestBox, unsigned char& coheren
 
 
 
-ePlaneClipTest TRndConvexHull::TestBox(const TBoundBox& box, unsigned char& coherencyTest) const // STUB: SHH 0x110e5140 // Box corner generation and spherical-hull path need reconstruction.
+ePlaneClipTest TRndConvexHull::TestBox(const TBoundBox& box, unsigned char& coherencyTest) const // FUNCTION: SHH 0x110e5140
 {
-	return VISIBILITY_UNKNOWN;
+	if (m_planeFlags & HULL_IS_SPHERE)
+	{
+		TVector centre((box.m_vMin + box.m_vMax) * 0.5f);
+		TVector corner(box.m_vMax - TVectorP(centre));
+		float radius = static_cast<float>(sqrt(corner ^ corner));
+		if (TestSphere(TBoundSphere(centre, radius), coherencyTest) == VISIBILITY_INVISIBLE)
+			return VISIBILITY_INVISIBLE;
+	}
+
+	TVector testBox[8];
+	const float minx = box.m_vMin.x;
+	const float miny = box.m_vMin.y;
+	const float minz = box.m_vMin.z;
+	const float maxx = box.m_vMax.x;
+	const float maxy = box.m_vMax.y;
+	const float maxz = box.m_vMax.z;
+
+	testBox[0] = TVector(minx, miny, minz);
+	testBox[1] = TVector(minx, miny, maxz);
+	testBox[2] = TVector(minx, maxy, minz);
+	testBox[3] = TVector(minx, maxy, maxz);
+	testBox[4] = TVector(maxx, miny, minz);
+	testBox[5] = TVector(maxx, miny, maxz);
+	testBox[6] = TVector(maxx, maxy, minz);
+	testBox[7] = TVector(maxx, maxy, maxz);
+
+	return TestBox(testBox, coherencyTest);
 }
 
 
@@ -231,9 +260,35 @@ ePlaneClipTest TRndConvexHull::TestBox(const TBoundBox& box, unsigned char& cohe
 
 
 
-ePlaneClipTest TRndConvexHull::TestLocalBox(const TMatrix4& worldMatrix, const TBoundBox& box, unsigned char& coherencyTest) const // STUB: SHH 0x110e5710 // Transformed box corners and spherical-hull path need reconstruction.
+ePlaneClipTest TRndConvexHull::TestLocalBox(const TMatrix4& worldMatrix, const TBoundBox& box, unsigned char& coherencyTest) const // STUB: SHH 0x110e5710 // 2013/2013 (99.3%): 5 calls to TVector copy ctor vs TVector::Set (TVector copy ctor in StdMathVector.h).
 {
-	return VISIBILITY_UNKNOWN;
+	if (m_planeFlags & HULL_IS_SPHERE)
+	{
+		TVector centre((box.m_vMin + box.m_vMax) * 0.5f);
+		TVector corner(box.m_vMax - TVectorP(centre));
+		float radius = static_cast<float>(sqrt(corner ^ corner));
+		if (TestSphere(TBoundSphere(centre + worldMatrix.rl, radius), coherencyTest) == VISIBILITY_INVISIBLE)
+			return VISIBILITY_INVISIBLE;
+	}
+
+	TVector testBox[8];
+	const float minx = box.m_vMin.x;
+	const float miny = box.m_vMin.y;
+	const float minz = box.m_vMin.z;
+	const float maxx = box.m_vMax.x;
+	const float maxy = box.m_vMax.y;
+	const float maxz = box.m_vMax.z;
+
+	testBox[0] = worldMatrix * TVector(minx, miny, minz);
+	testBox[1] = worldMatrix * TVector(minx, miny, maxz);
+	testBox[2] = worldMatrix * TVector(minx, maxy, minz);
+	testBox[3] = worldMatrix * TVector(minx, maxy, maxz);
+	testBox[4] = worldMatrix * TVector(maxx, miny, minz);
+	testBox[5] = worldMatrix * TVector(maxx, miny, maxz);
+	testBox[6] = worldMatrix * TVector(maxx, maxy, minz);
+	testBox[7] = worldMatrix * TVector(maxx, maxy, maxz);
+
+	return TestBox(testBox, coherencyTest);
 }
 
 
@@ -461,8 +516,74 @@ bool TRndConvexHull::TestCoplanarPolygonWithPlaneAndClip(const int planeNum, TVe
 
 
 
-void TRndConvexHull::LoadFromArchive(TArchive& archive) // STUB: SHH 0x110e6820 // Archive field order and pool allocation need reconstruction.
+void TRndConvexHull::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110e6820
 {
+	if (archive.version > 0xb0001)
+	{
+		unsigned int nameLen;
+		archive << nameLen;
+		TTrivialMemoryPool::PushMemoryPool(0);
+		char* pName = new char[nameLen];
+		archive.Serialize(pName, nameLen);
+		TTrivialMemoryPool::PopMemoryPool();
+		m_name = TIDString(pName);
+		delete[] pName;
+	}
+
+	archive << m_numPlanes;
+	InitPlanes(m_numPlanes, 0);
+	for (unsigned int i = 0; i < m_numPlanes; ++i)
+	{
+		archive << m_pPlanes[i].n.x;
+		archive << m_pPlanes[i].n.y;
+		archive << m_pPlanes[i].n.z;
+		archive << m_pPlanes[i].d;
+	}
+
+	if (archive.version > 0xb0000)
+	{
+		archive << m_numVertices;
+		if (m_numVertices)
+		{
+			float minx = 1e9f;
+			float miny = 1e9f;
+			float minz = 1e9f;
+			float maxx = -1e9f;
+			float maxy = -1e9f;
+			float maxz = -1e9f;
+
+			InitVertices(m_numVertices, 0);
+			for (unsigned int i = 0; i < m_numVertices; ++i)
+			{
+				archive << m_pVertices[i].x;
+				archive << m_pVertices[i].y;
+				archive << m_pVertices[i].z;
+
+				if (m_pVertices[i].x > maxx)
+					maxx = m_pVertices[i].x;
+				else if (m_pVertices[i].x < minx)
+					minx = m_pVertices[i].x;
+
+				if (m_pVertices[i].y > maxy)
+					maxy = m_pVertices[i].y;
+				else if (m_pVertices[i].y < miny)
+					miny = m_pVertices[i].y;
+
+				if (m_pVertices[i].z > maxz)
+					maxz = m_pVertices[i].z;
+				else if (m_pVertices[i].z < minz)
+					minz = m_pVertices[i].z;
+			}
+
+			TVector maxcorner(maxx, maxy, maxz);
+			TVector mincorner(minx, miny, minz);
+			TVector centre = (maxcorner + mincorner) * 0.5f;
+			TVector corner = maxcorner - centre;
+			float radius = static_cast<float>(sqrt(corner ^ corner));
+			m_bound.m_center = TVectorP(centre);
+			m_bound.m_radius = radius;
+		}
+	}
 }
 
 
@@ -536,5 +657,5 @@ void TRndConvexHull::LoadFromArchive(TArchive& archive) // STUB: SHH 0x110e6820 
 
 
 
-// STUB: SHH 0x110e7bd0 ??$array_pool_new@UTPlane@@@@YAPAUTPlane@@I@Z // The allocation template belongs to the engine-tools lane's StdTrivialMemoryPool.h.
-// STUB: SHH 0x110e7c90 ??$array_pool_new@UTVector@@@@YAPAUTVector@@I@Z // The allocation template belongs to the engine-tools lane's StdTrivialMemoryPool.h.
+// FUNCTION: SHH 0x110e7bd0 ??$array_pool_new@UTPlane@@@@YAPAUTPlane@@I@Z
+// FUNCTION: SHH 0x110e7c90 ??$array_pool_new@UTVector@@@@YAPAUTVector@@I@Z

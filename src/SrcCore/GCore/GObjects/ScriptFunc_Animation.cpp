@@ -1807,24 +1807,24 @@ void scripting::TScriptCharacter::UpdateCharacters() // FUNCTION: SHH 0x105a7a40
 
 
 
-// STUB: SHH 0x105a7a60 ?Target_FindCharacterProspects@TScriptCharacter@scripting@@QAE_NXZ // Open: retail sorts m_dCharacters through a public inline TTargetFinder template whose this-temp sits at ebp-0x7c (a wrapper calling SortProspects(m_dCharacters, sorter) matches every byte); the X360 debug PDB has no such wrapper, so its name is unknown.
+bool scripting::TScriptCharacter::Target_FindCharacterProspects() // FUNCTION: SHH 0x105a7a60
+{
+	ICharacter* pMe = m_owner;
 
+	pMe->pState->pLocals->bCharacterTarget = false;
 
+	m_scriptData->m_pTargetFinder->FindCharacters();
 
+	TSortProspectsDefault sorter(m_owner);
+	m_scriptData->m_pTargetFinder->SortCharacters(sorter);
 
+	if (m_scriptData->m_pTargetFinder->NumCharacters() > 0)
+	{
+		pMe->pState->pLocals->bCharacterTarget = true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return pMe->pState->pLocals->bCharacterTarget;
+}
 
 
 

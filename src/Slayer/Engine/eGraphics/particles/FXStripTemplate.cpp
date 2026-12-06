@@ -48,67 +48,83 @@
 
 
 
-TFXStripTemplate::TFXStripTemplate() // STUB: SHH 0x1101c9d0 // Recover modulation defaults and member initialization ordering.
-	: m_useSimpleTextureNamingConventions(false), m_stripColor(TColor(255, 255, 255, 255)), m_uvScrollSpeed(0.0f, 0.0f), m_stripAlpha(1.0f),
+TFXStripTemplate::TFXStripTemplate() // FUNCTION: SHH 0x1101c9d0
+	: m_useSimpleTextureNamingConventions(false), m_stripColor(TColor(0xFFFFFFFF)), m_uvScrollSpeed(0.0f, 0.0f), m_stripAlpha(1.0f),
 	  m_fadeInTime(0.0f), m_fadeOutTime(0.0f), m_fadeInRatio(0.0f), m_fadeOutRatio(0.0f), m_texLength(0.0f), m_texFrameTime(0.2f),
 	  m_endPointAlpha(0.0f), m_baseAlpha(1.0f), m_tipAlpha(1.0f), m_lifetime(0.0f), m_segLifetime(2.0f), m_textureFrames(0),
 	  m_persistent(false), m_addMode(true), m_UseHeatHaze(false), m_lifetimeFade(true) {}
-bool TFXStripTemplate::PreCache() // STUB: SHH 0x1101cc10 // Recover numbered texture discovery and the local TInline scope.
+bool TFXStripTemplate::PreCache() // FUNCTION: SHH 0x1101cc10
 {
 	bool found = false;
 	if (m_useSimpleTextureNamingConventions)
 	{
-		TResource<TRndTexture> tex = IStandard->base.pIF->pParticleSynth->Texture_Precache(*m_texturePath, true);
+		TResource<TRndTexture> tex = TParticleSynthInterface::GetInterface()->Texture_Precache(*m_texturePath, true);
 		if (tex.IsPtrValid())
 		{
 			m_textures.Add(tex);
 			found = true;
 		}
 	}
-	else if (m_textures.IsEmpty())
+	else
 	{
-		if (!m_texturePath.IsEmpty())
+		struct TInline
 		{
-			struct TInline
+			static bool FoundTexture(TString& strTexture)
 			{
-				static bool FoundTexture(TString& strTexture)
+				if (IStandard->base.pIF->Res()->QueryResourceExists(strTexture, RESOURCETYPE_TEXTURE))
+					return true;
+				TString strPrependTexturePath("textures\\%s", *strTexture);
+				if (IStandard->base.pIF->Res()->QueryResourceExists(strPrependTexturePath, RESOURCETYPE_TEXTURE))
 				{
-					if (IStandard->base.pIF->Res()->QueryResourceExists(TFileName(strTexture, LOWERCASE), RESOURCETYPE_TEXTURE))
-						return true;
-					TString strPrependTexturePath("textures/%s", *strTexture);
-					if (IStandard->base.pIF->Res()->QueryResourceExists(TFileName(strPrependTexturePath, LOWERCASE), RESOURCETYPE_TEXTURE))
-					{
-						strTexture = strPrependTexturePath;
-						return true;
-					}
-					return false;
+					strTexture = strPrependTexturePath;
+					return true;
 				}
+				return false;
+			}
 
-				static void StripTextureNumber(TString& strTexture)
+			static void StripTextureNumber(TString& strTexture)
+			{
+				int length = strTexture.Length();
+				for (int i = length - 1; i >= 0; --i)
 				{
-					int length = strTexture.Length();
-					for (int i = length - 1; i >= 0; --i)
+					if (strTexture[i] < '0' || strTexture[i] > '9')
 					{
-						if (strTexture[i] < '0' || strTexture[i] > '9')
+						length = i + 1;
+						break;
+					}
+				}
+				strTexture.SetLength(length);
+			}
+		};
+
+		if (m_textures.IsEmpty())
+		{
+			if (!m_texturePath.IsEmpty())
+			{
+				if (m_textureFrames)
+				{
+					TString texturePath(m_texturePath);
+					TInline::StripTextureNumber(texturePath);
+					for (int i = 0; i < m_textureFrames; ++i)
+					{
+						TString texture("%s%02d", *texturePath, i + 1);
+						if (TInline::FoundTexture(texture))
 						{
-							length = i + 1;
-							break;
+							TResource<TRndTexture> tex = TParticleSynthInterface::GetInterface()->Texture_Precache(*texture, true);
+							if (tex.IsPtrValid())
+							{
+								m_textures.Add(tex);
+								found = true;
+							}
 						}
 					}
-					strTexture.SetLength(length);
 				}
-			};
-
-			if (m_textureFrames)
-			{
-				TString texturePath(m_texturePath);
-				TInline::StripTextureNumber(texturePath);
-				for (int i = 0; i < m_textureFrames; ++i)
+				else
 				{
-					TString texture("%s%02d", *texturePath, i + 1);
+					TString texture(m_texturePath);
 					if (TInline::FoundTexture(texture))
 					{
-						TResource<TRndTexture> tex = IStandard->base.pIF->pParticleSynth->Texture_Precache(*texture, true);
+						TResource<TRndTexture> tex = TParticleSynthInterface::GetInterface()->Texture_Precache(*texture, true);
 						if (tex.IsPtrValid())
 						{
 							m_textures.Add(tex);
@@ -117,23 +133,10 @@ bool TFXStripTemplate::PreCache() // STUB: SHH 0x1101cc10 // Recover numbered te
 					}
 				}
 			}
-			else
-			{
-				TString texture(m_texturePath);
-				if (TInline::FoundTexture(texture))
-				{
-					TResource<TRndTexture> tex = IStandard->base.pIF->pParticleSynth->Texture_Precache(*texture, true);
-					if (tex.IsPtrValid())
-					{
-						m_textures.Add(tex);
-						found = true;
-					}
-				}
-			}
 		}
+		else
+			found = true;
 	}
-	else
-		found = true;
 	return found;
 }
 
@@ -230,7 +233,7 @@ void TFXStripTemplate::ClearTextures() // FUNCTION: SHH 0x1101d130
 
 
 
-void TFXStripTemplate::Serialize(TArchive& aArchive) // STUB: SHH 0x1101d150 // Recover versioned archive field and temporary lifetimes.
+void TFXStripTemplate::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1101d150
 {
 	m_uvScrollSpeed.Serialize(aArchive);
 	m_stripAlpha.Serialize(aArchive);
@@ -251,8 +254,7 @@ void TFXStripTemplate::Serialize(TArchive& aArchive) // STUB: SHH 0x1101d150 // 
 	aArchive << m_addMode;
 	aArchive << m_lifetimeFade;
 	aArchive << m_texturePath;
-	const unsigned int HeatHazeArchiveVersion = 0x9003c;
-	if (aArchive.version >= HeatHazeArchiveVersion)
+	if (aArchive.version >= 0x9003c)
 		aArchive << m_UseHeatHaze;
 	else
 		m_UseHeatHaze = false;
@@ -355,10 +357,10 @@ void TFXStripTemplate::ResourceFree(void* pData) // FUNCTION: SHH 0x1101d680
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1101db90 ??_GTFXStripTemplate@@UAEPAXI@Z
 // FUNCTION: SHH 0x1101dbd0 ??4TFXModTexUVAttribute@@QAEAAU0@ABU0@@Z
-// STUB: SHH 0x1101cf00 ?FoundTexture@TInline@?9??PreCache@TFXStripTemplate@@UAE_NXZ@SA_NAAUTString@@@Z // The local TInline scope number differs from retail.
-// STUB: SHH 0x1101d040 ?StripTextureNumber@TInline@?9??PreCache@TFXStripTemplate@@UAE_NXZ@SAXAAUTString@@@Z // The local TInline scope number differs from retail.
+// FUNCTION: SHH 0x1101cf00 ?FoundTexture@TInline@?9??PreCache@TFXStripTemplate@@UAE_NXZ@SA_NAAUTString@@@Z
+// FUNCTION: SHH 0x1101d040 ?StripTextureNumber@TInline@?9??PreCache@TFXStripTemplate@@UAE_NXZ@SAXAAUTString@@@Z
 // FUNCTION: SHH 0x1101d9f0 ??0TFXModMapper@@QAE@XZ
-// STUB: SHH 0x1101da50 ??0TFXModAttribute@@QAE@M@Z // Recover the modulation attribute initializer's retail shape.
+// FUNCTION: SHH 0x1101da50 ??0TFXModAttribute@@QAE@M@Z
 // FUNCTION: SHH 0x1101daf0 ?GetTypeInfo@TFXStripTemplate@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1101db20 ?GetParentTypeInfo@TFXStripTemplate@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1101db50 ?GetTypeName@TFXStripTemplate@@UAEPBDXZ

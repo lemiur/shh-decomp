@@ -161,7 +161,7 @@ struct TInstHandleData : public TRTTI
 	RTTI_DECLARE(TInstHandleData, TRTTI)
 
 	TInstHandleData() : m_nHandleAxis(0), m_fScale(0.5f), m_bAxisAligned(true) {}
-	virtual ~TInstHandleData();
+	virtual ~TInstHandleData() {}
 
 	int m_nHandleAxis;
 	float m_fScale;
@@ -267,7 +267,7 @@ struct TInstRenderData3DText : public TInstRenderData
 	TVector m_vPosition;
 	TVector2 m_vOffset;
 
-	TInstRenderData3DText(const TString& strText, const TVector2& vOffset);
+	TInstRenderData3DText(const TString& strText, const TVector2& vOffset) : TInstRenderData(RENDER_DEFAULT), m_strText(strText), m_vPosition(0.0f, 0.0f, 0.0f), m_vOffset(vOffset) {} // FUNCTION: SHH 0x10e97070
 	TInstRenderData3DText(const char* strText, const TVector2& vOffset);
 	void UpdatePosition(const TVector& vPosition);
 };

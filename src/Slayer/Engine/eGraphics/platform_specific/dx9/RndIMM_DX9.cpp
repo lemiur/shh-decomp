@@ -6,31 +6,31 @@
 #include "StdMem_Track.h"
 #include "StdAssert.h"
 #include <d3d9.h>
-
-// Names inferred from which stream releases the buffers.
+#include "../../system/RndCameraState.hpp"
+#include "../../Geometry/RndVtxFormat.h"
+#include "StdStatistics.h"
 enum { IMM_BUFFER_OWNED = 1, IMM_BUFFER_SHARED = 8, IMMBUFFER_ONESHOT = 0, IMMBUFFER_STATIC = 1, IMMBUFFER_REUSABLE = 2, IMMBUFFER_EDITABLE = 4, IMMBUFFER_SHARED = 8 };
-
 static void* DefaultCreateVertexBuffer(unsigned int count, unsigned int stride, unsigned int usageFlags, unsigned int memPool, unsigned int& bufferStart, TRndPool*&, TMutex**) // FUNCTION: SHH 0x11165e00 static DefaultCreateVertexBuffer
 {
 	bufferStart = 0;
 	return TRndResourceManager::CreateVertexBuffer(count * stride, usageFlags, memPool, false);
 }
-
-
-
 static void* DefaultCreateIndexBuffer(unsigned int count, unsigned int stride, unsigned int usageFlags, unsigned int indexType, unsigned int memPool, unsigned int& bufferStart, TRndPool*&) // FUNCTION: SHH 0x11165e30 static DefaultCreateIndexBuffer
 {
 	bufferStart = 0;
 	return TRndResourceManager::CreateIndexBuffer(count * stride, usageFlags, indexType, memPool, false);
 }
-
-
-
 static void DefaultDestroyVertexBuffer(void* pBuffer, TRndPool*) // FUNCTION: SHH 0x11165e60 static DefaultDestroyVertexBuffer
 {
 	if (pBuffer)
 		TRndResourceManager::Destroy(static_cast<TRndVertexBufferResource*>(pBuffer));
 }
+
+
+
+
+
+
 
 static void DefaultDestroyIndexBuffer(void* pBuffer, TRndPool*) // FUNCTION: SHH 0x11165e80 static DefaultDestroyIndexBuffer
 {
@@ -88,9 +88,9 @@ void TRndImmGeometry::SetDestroyIndexBufferCallback(void (*callBack)(void*, TRnd
 	for (int i = 0; i < static_cast<int>(sizeof(m_dataStream) / sizeof(m_dataStream[0])); ++i)
 		m_dataStream[i][0].DestroyIndexBuffer = callBack;
 }
-
-
-
+enum eIMMBankType { IMMBANKTYPE_VERTEX = 0, IMMBANKTYPE_INDEX = 1, IMMBANKTYPE_MAX = 2 };
+struct TRndImmBank { unsigned int m_allocatedSpace; unsigned int m_totalSpace; void* m_pBuffer; void Create(int allocatedBytes, eIMMBankType bankType); void Destroy(eIMMBankType bankType); };
+struct TRndImmBankPool { TRndImmBank m_bank[1][33]; unsigned short m_numBanksAllocated; unsigned short m_bankType; void Create(unsigned int allocatedBanks, int allocatedBytes, int remainderBytes, eIMMBankType bankType); void Destroy(); void OnMapUnload(); unsigned int GetBuffer(unsigned int numElements, int elementSize, void** ppBuffer); };
 
 
 
@@ -213,73 +213,73 @@ TRndImmVtxFormat* TRndImmGeometry::GetVertexFormat(const unsigned int vtxCompone
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x11166150 // Recover the vertex and index allocation branches in Create.
-
-
-
-
+bool TRndImmStream::Create() // FUNCTION: SHH 0x11166150
+{
+	ASSERTMSG(m_format.m_stride, "Stream has no vertex format!!!");
+	const unsigned int stride = m_format.m_stride;
+	bool createSucceed = true;
+	m_pIndex = &m_index;
+	m_pIndexBase = &m_index;
+	m_minVertexEditable = 0;
+	m_maxVertexEditable = m_numVertsAllocated;
+	m_minIndexEditable = 0;
+	m_maxIndexEditable = m_numIndicesAllocated;
+	m_index = 0;
+	m_indexStart = 0;
+	m_indexIncrement = 0;
+	if (m_bufferType == IMMBUFFER_ONESHOT)
+	{
+		const unsigned int instanceIndex = 0;
+		m_bufferStart = static_cast<unsigned short>(s_bankPool[0][0].GetBuffer(m_numVertsAllocated, stride, reinterpret_cast<void**>(&m_pD3DVB)));
+		if (!m_pD3DVB)
+			return false;
+		if (m_bIsIndexed)
+		{
+			m_indexStart = static_cast<unsigned short>(s_bankPool[1][0].GetBuffer(m_numIndicesAllocated, sizeof(unsigned short), reinterpret_cast<void**>(&m_pD3DIB)));
+			m_indexIncrement = 1;
+			if (!m_pD3DIB)
+				return false;
+		}
+	}
+	else
+	{
+		unsigned int usageFlags = D3DUSAGE_WRITEONLY;
+		unsigned int bufferStart;
+		unsigned int idxStart;
+		if (m_bufferType & (IMMBUFFER_REUSABLE | IMMBUFFER_EDITABLE))
+		{
+			if (m_bufferType & IMMBUFFER_EDITABLE)
+			{
+				const unsigned int vtxMemRequired = m_numVertsAllocated * stride;
+				const unsigned int idxMemRequired = m_numIndicesAllocated * sizeof(unsigned short);
+				unsigned int totalMemRequired = vtxMemRequired;
+				if (m_bIsMultiStrip)
+					totalMemRequired += idxMemRequired;
+				m_pEditableBase = new unsigned char[totalMemRequired];
+			}
+			usageFlags = D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY;
+		}
+		m_pD3DVB = static_cast<TRndVertexBufferResource*>(CreateVertexBuffer(m_numVertsAllocated, stride, usageFlags, D3DPOOL_DEFAULT, bufferStart, m_pVBPool, 0));
+		if (m_pD3DVB)
+		{
+			m_bufferStart = static_cast<unsigned short>(bufferStart);
+			if (m_bIsIndexed)
+			{
+				m_pD3DIB = static_cast<TRndIndexBufferResource*>(CreateIndexBuffer(m_numIndicesAllocated, sizeof(unsigned short), usageFlags, D3DFMT_INDEX16, D3DPOOL_DEFAULT, idxStart, m_pIBPool));
+				if (m_pD3DIB)
+				{
+					m_indexStart = static_cast<unsigned short>(idxStart);
+					m_indexIncrement = 1;
+				}
+				else
+					createSucceed = false;
+			}
+		}
+		else
+			createSucceed = false;
+	}
+	return createSucceed;
+}
 
 
 
@@ -509,75 +509,76 @@ void TRndImmStream::UpdateEditable() // FUNCTION: SHH 0x11166b20
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x11166c10 // Recover the renderer state and per-stream draw path.
+void TRndImmGeometry::Render() // FUNCTION: SHH 0x11166c10
+{
+	TRndImmStream* dataStream = m_dataStream[0];
+	{
+		static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0;
+		static TIDString __s_statName("Immediate mode batches");
+		__s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, static_cast<EStatCategory>(5), 1);
+	}
+	if (m_coordSystem)
+	{
+		TRndDriver::SetVertexShaderConstant(0, reinterpret_cast<const float*>(&TRndCameraState::GetShaderScreenViewportMatrix()), 0, 1, 4);
+	}
+	if (m_setConstants)
+		m_setConstants();
+
+	TRndDriver::SetVertexDeclaration(reinterpret_cast<IDirect3DVertexDeclaration9*>(m_pVtxFmt->GetPlatformSpecificHandle()));
+
+	if (dataStream[1].m_maxVertexEdited)
+	{
+		TRndDriver::SetStreamSourceFreq(0, D3DSTREAMSOURCE_INDEXEDDATA | dataStream[1].m_maxVertexEdited);
+		TRndDriver::SetStreamSourceFreq(1, D3DSTREAMSOURCE_INSTANCEDATA | 1);
+	}
+
+	TRndImmStream* pStream = dataStream;
+	for (unsigned int streamNum = 0; streamNum < 2; ++streamNum)
+	{
+		ASSERTMSG(pStream->m_pBuffer==NULL, "Buffer was locked but not unlocked!");
+		if (pStream->m_maxVertexEdited)
+		{
+			if (pStream->m_updateBuffer)
+				pStream->UpdateEditable();
+			TRndDriver::SetStreamSource(static_cast<unsigned char>(streamNum), pStream->m_pD3DVB, pStream->m_bufferStart * pStream->m_format.m_stride, pStream->m_format.m_stride);
+		}
+		++pStream;
+	}
+
+	const TRndImmPrim& primData = s_primTranslate[m_primType];
+	if (!dataStream[0].m_pD3DIB)
+	{
+		{
+			static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0;
+			static TIDString __s_statName("Immediate mode primitives");
+			__s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, static_cast<EStatCategory>(5), static_cast<int>(dataStream[0].m_maxVertexEdited / primData.m_scale + primData.m_add));
+		}
+		if (m_renderRangeStart == -1)
+			m_renderRangeStart = 0;
+		if (m_renderRangeCount == -1)
+			m_renderRangeCount = static_cast<unsigned int>(dataStream[0].m_maxVertexEdited / primData.m_scale + primData.m_add);
+		TRndDriver::DrawPrimitive(static_cast<D3DPRIMITIVETYPE>(primData.m_primitiveType), m_renderRangeStart, m_renderRangeCount);
+	}
+	else
+	{
+		{
+			static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0;
+			static TIDString __s_statName("Immediate mode primitives");
+			__s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, static_cast<EStatCategory>(5), static_cast<int>(dataStream[0].m_maxIndexEdited / primData.m_scale + primData.m_add));
+		}
+		TRndDriver::SetIndices(dataStream[0].m_pD3DIB);
+		if (m_renderRangeStart == -1)
+			m_renderRangeStart = dataStream[0].m_indexStart;
+		if (m_renderRangeCount == -1)
+			m_renderRangeCount = static_cast<unsigned int>(dataStream[0].m_maxIndexEdited / primData.m_scale + primData.m_add);
+		TRndDriver::DrawIndexedPrimitive(static_cast<D3DPRIMITIVETYPE>(primData.m_primitiveType), 0, 0, dataStream[0].m_maxVertexEdited, m_renderRangeStart, m_renderRangeCount);
+	}
+	m_renderRangeCount = -1;
+	m_renderRangeStart = -1;
+	TRndDriver::SetStreamSourceFreq(0, 1);
+	TRndDriver::SetStreamSourceFreq(1, 1);
+	m_setConstants = 0;
+}
 
 
 

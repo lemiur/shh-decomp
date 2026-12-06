@@ -76,14 +76,14 @@ extern "C" void Inst_Term();
 #include "../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
 #include "../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
 
-
-
-
-
-
-
-
-
+#include "../../Slayer/Engine/eGraphics/particles/FXGroupInstance.h"
+#include "InstanceManagerLog.h"
+#include "GObjects/IFXHandleManager.h"
+#include "GObjects/IInteractiveMesh.h"
+#include "../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
+#include "AIDatabase.h"
+#include "StdFileSystem.h"
+extern "C" void Inst_Init();
 
 
 
@@ -2886,73 +2886,73 @@ void TGame::EndFrame(bool swap, bool vsync) // FUNCTION: SHH 0x101c8380
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#define SET_DEBUG_RENDER_MODE(mode, enable) if (enable) TRndDisplayManager::EnableDebugRenderMode(mode); else TRndDisplayManager::DisableDebugRenderMode(mode);
+unsigned int TGame::ProcessRenderFlags() // FUNCTION: SHH 0x101c8390
+{
+
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_WIREFRAME, IStandard->base.pIF->pDynamicParams->conRenderOptions.wire);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_NOLIGHT, !IStandard->base.pIF->pDynamicParams->conRenderOptions.lighting);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_NOSECTORMESH, !IStandard->base.pIF->pDynamicParams->conRenderOptions.scenery);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_NOINSTANCEDMESH, !IStandard->base.pIF->pDynamicParams->conRenderOptions.instanceMeshes);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_NOSKINNEDMESH, !IStandard->base.pIF->pDynamicParams->conRenderOptions.skinnedMeshes);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_NOPARTICLES, !IStandard->base.pIF->pDynamicParams->conRenderOptions.particles);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_NOFOG, !IStandard->base.pIF->pDynamicParams->conRenderOptions.fog);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_NOHDR, !IStandard->base.pIF->pDynamicParams->conRenderOptions.hdr);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_NOCOLORCONTROL, !IStandard->base.pIF->pDynamicParams->conRenderOptions.colorcontrol);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_SHOWPROJECTORCOMPLEXITY, IStandard->base.pIF->pDynamicParams->conRenderOptions.lightComplexity == 1);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_SHOWPERPIXELCOMPLEXITY, IStandard->base.pIF->pDynamicParams->conRenderOptions.lightComplexity == 2);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_NOBLENDSHAPES, !IStandard->base.pIF->pDynamicParams->conRenderOptions.blendShapes);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_PORTALS, IStandard->base.pIF->pDynamicParams->conRenderOptions.portals);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_LIGHTFRUSTUMS, IStandard->base.pIF->pDynamicParams->conRenderOptions.lightFrustums);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_SECTORBOUNDS, IStandard->base.pIF->pDynamicParams->conRenderOptions.sectorBounds);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_CONVEXHULLS, IStandard->base.pIF->pDynamicParams->conRenderOptions.convexHulls);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_GPUPROFILER, IStandard->base.pIF->pDynamicParams->conRenderOptions.gpuProfiler);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_DISABLEVSYNC, IStandard->base.pIF->pDynamicParams->conRenderOptions.toggleVSync >= 1);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_DISABLEOPAQUES, IStandard->base.pIF->pDynamicParams->conRenderOptions.toggleTransparenciesAndOpaques == 1);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_DISABLETRANSPARENCIES, IStandard->base.pIF->pDynamicParams->conRenderOptions.toggleTransparenciesAndOpaques == 2);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_SHOWOVERDRAW, IStandard->base.pIF->pDynamicParams->conRenderOptions.showDepthComplexity >= 1 && IStandard->base.pIF->pDynamicParams->conRenderOptions.showDepthComplexity < 3);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_DISABLEZPREPASS, IStandard->base.pIF->pDynamicParams->conRenderOptions.showDepthComplexity == 2);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_SHOWZPREPASS, IStandard->base.pIF->pDynamicParams->conRenderOptions.showDepthComplexity == 3);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_SHOWCULLDIRECTION, IStandard->base.pIF->pDynamicParams->conRenderOptions.showDepthComplexity == 4);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_DISABLE_SUNLIGHT_SHADER, IStandard->base.pIF->pDynamicParams->conRenderOptions.sunlightShader == 0);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_DISABLE_PROJECTOR_SHADER, IStandard->base.pIF->pDynamicParams->conRenderOptions.projectorShader == 0);
+	SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_DISABLE_PERPIXEL_SHADER, IStandard->base.pIF->pDynamicParams->conRenderOptions.perpixelShader == 0);
+
+	if (IStandard->base.pIF->pDynamicParams->conRenderOptions.wire)
+	{
+		SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_NOLIGHT, true);
+		SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_NOTEXTURE, true);
+		SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_NOHDR, true);
+		SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_NOFOG, true);
+		SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_NOCOLORCONTROL, true);
+
+		TResource<TRndWorld> pWorld = TRndWorld::GetWorld();
+		if (pWorld.IsPtrValid())
+		{
+			for (int i = 0; i < pWorld->GetNumOfSectors(); i++)
+			{
+				TResource<TRndSector> pSector = pWorld->GetSector(i, false);
+				if (pSector.IsPtrValid())
+				{
+					for (int j = 0; j < pSector->GetModelCount(); j++)
+					{
+						TResource<TRndModel> pModel = pSector->GetModel(j);
+						if (pModel.IsResourceValid())
+						{
+							pModel->VisualHint_Tint(1.0f, TRGB(0.0f, 0.0f, 0.0f), TRGB(1.0f, 1.0f, 1.0f), false);
+						}
+					}
+				}
+			}
+		}
+	}
+	else
+	{
+		SET_DEBUG_RENDER_MODE(RND_DEBUGMODE_NOTEXTURE, false);
+	}
+	return 0;
+}
+#undef SET_DEBUG_RENDER_MODE
 
 
 
@@ -4074,10 +4074,114 @@ void TGame::UpdateRenderEnabledStatus() // FUNCTION: SHH 0x101cc810
 
 
 
+bool TGame::InitGameInstance() // STUB: SHH 0x101cc970
+{
+	m_pInteractiveMeshManager = TInteractiveMeshManager::GetSingleton();
+	m_pUI = new TGameInterface();
+	m_pNetworkManager = TGCoreInterface::GetGCoreInterface()->CreateNetworkManager();
+	m_pDialogueEngine = new TDialogueEngine();
+	m_pManager_Map = new TGameMapManager();
+
+	SlayerFileSystem().m_platformDataFactory.Initialize();
+
+	ASSERT(m_pNetworkManager);
+	ASSERT(m_pDialogueEngine);
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "GameConstructor");
+	IFXHandleManager::LoadStringTable();
+
+	if (!IStandard->base.pIF->pStaticParams->cutScene)
+		IStandard->base.pIF->pDynamicParams->noCinematics = true;
+
+	if (!m_renderOptionsDirty)
+		m_renderOptionsDirty = new TConRenderOptions();
+
+	IStandard->base.pIF->pDynamicParams->logMusic = IStandard->base.pIF->pStaticParams->logMusic;
+
+	TGO::Init();
+
+	float dCategoryBudget[11];
+	TGCoreInterface::GetGCoreInterface()->QueryMemoryBudgets(dCategoryBudget, false, false);
+	IStandard->base.pIF->Res()->RegisterGameTitleMemoryBudget(dCategoryBudget);
+
+	TVariableSystem::GetInstance();
+	TVariableSystem::PreCache(0);
+	TVariableSystem::GetInstance()->LoadVariableDefinitions(0);
+
+	{
+		const char* japVarName = "JapaneseLanguage";
+		TVariableDefinition varDef;
+		if (TVariableSystem::GetInstance()->GetVariableDefinition(TIDStringLiteral(japVarName).ToUlong(), varDef))
+		{
+			if (StrICmp(IStandard->base.pIF->pStaticParams->strLanguage.GetBufPtr(), "japanese") == 0)
+				varDef.m_bValue = true;
+			TVariableSystem::GetInstance()->UpdateGlobalVariable(varDef);
+		}
+		else
+		{
+			Warning(WARNING_LevelDesign, TString("The variable '%s' was not found in the Variables.xml file.", japVarName));
+		}
+	}
+
+	IStandard->base.pIF->pStaticParams->globalVariables.Empty();
+	SetGameState(TGAMESTATE_MENU);
 
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AIDatabaseLoad");
+	TSurfaceEdgePropertyManager::CreateInstance();
+	if (IncludePreCacheStep())
+		TSurfaceEdgePropertyManager::GetInstance()->PreCache();
+	TSurfaceEdgePropertyManager::GetInstance()->Init();
+
+	TAIDatabaseMgr::GetInstance()->LoadAIData();
+	TAIMgr::InitializeAI();
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "PropertiesInit");
+	Inst_Init();
+	TScriptDef::ForEachScriptDef(AddSingletonsToInstanceContainer, 0, 0, 0);
+
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "DebugInit");
+	InitDebug();
+
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	if (IStandard->base.pIF->pStaticParams->useLiveMode)
+		TGameNetDebugServer::GetInstance()->Init(35001);
+	return true;
+}
 
 
 bool TGame::ShouldUseLoadingScreen() // FUNCTION: SHH 0x101ccfd0 // Verify null static-parameter handling and XML name test.
@@ -4128,20 +4232,61 @@ void TGame::PumpRendererForSynch(unsigned int nFrames) // FUNCTION: SHH 0x101cd0
 }
 
 
+bool TGame::LoadFirstMap() // FUNCTION: SHH 0x101cd0e0
+{
+	TFileName mapOut;
+	if (IStandard->base.pIF->pStaticParams->levelName.Length() && !TManager_Base::ConvertMapName(IStandard->base.pIF->pStaticParams->levelName, mapOut))
+	{
+		if (BootToLauncher())
+			return false;
+		else
+		{
+			Abort(TErrorString("Map name '%s' is not valid!", IStandard->base.pIF->pStaticParams->levelName.GetBufPtr()));
+			IStandard->base.pIF->pStaticParams->levelName = "";
+		}
+	}
 
+	bool bUseLoadingThread = StartLoadingScreenIfEnabled();
 
+	TGameLoadLog::Message("\t\tInitializing Audio Engine...", true, true);
+	TSoundAPI::GetSingleton()->InitializeEngine();
 
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->setPackMode)
+	{
+		TGameLoadLog::Message("\t\tLoading Global Resources...", false, true);
+		IStandard->base.pIF->pRes->LoadAllResources(true);
+	}
 
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->createPakMode.Length())
+	{
+		_UI::ILoadingScreenManager::LoadingScreen_Stop();
+		TGameLoadLog::SetEnabled(true);
+		TGameLoadLog::Clear();
+	}
 
+	Mem_PushCategory("Modulator tables", MEMORYGROUP_PROGRAMMING);
+	TResource_Base* resource = IEngine()->pRes->PreCache("Effects\\tablemods.cmf", RESOURCETYPE_PARTICLE_MODULATORTABLES, 0);
+	IEngine()->pRes->Lock(resource, 0);
+	Mem_PopCategory("Modulator tables");
 
+	TStartupParameters params;
 
 
 
 
 
+	TString mapNameOnly(IStandard->base.pIF->pStaticParams->levelName);
+	mapNameOnly.Path_GetName();
+	params.pLoadMap = mapNameOnly.GetBufPtr();
 
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Startup(params);
 
+	if (params.pLoadMap && !params.pLoadMap[0])
+		params.pLoadMap = 0;
 
+	if (m_initMesh == -1)
+		m_initMesh = 0;
 
 
 
@@ -4168,112 +4313,75 @@ void TGame::PumpRendererForSynch(unsigned int nFrames) // FUNCTION: SHH 0x101cd0
 
 
 
+	if (params.loadShellMap)
+	{
+		TMapSequencer* pSeq = IEngine()->pMapSequencer;
+		ASSERTMSG(pSeq, TErrorString("Couldn't load map sequencer, hence a shell level could not be found"));
+		for (int i = 0; i < pSeq->dEntry.Length(); i++)
+		{
+			if (pSeq->dEntry[i].shell)
+			{
+				params.pLoadMap = pSeq->dEntry[i].mapName.GetBufPtr();
+				break;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (IEngine()->pMapSequencer && params.pLoadMap)
+	{
+		if (TGCoreInterface::GetGCoreInterface()->SetSequencerMap(params.pLoadMap, IStandard->base.pIF->pStaticParams->spawnIndex))
+			IStandard->base.pIF->pStaticParams->objective = IEngine()->pMapSequencer->dEntry[IEngine()->pMapSequencer->GetIndexOfCurrentMap()].objective;
+		else
+			IStandard->base.pIF->pStaticParams->objective = "";
+
+		m_initMesh = IStandard->base.pIF->pStaticParams->playerMesh;
+		if (m_initMesh == -1 && IEngine()->pMapSequencer)
+		{
+			int idx = IEngine()->pMapSequencer->GetIndexOfCurrentMap();
+			if (idx != -1)
+				m_initMesh = IEngine()->pMapSequencer->dEntry[idx].meshIndex;
+		}
+	}
+
+	TGCoreInterface::GetGCoreInterface()->InstanceInit();
+
+	if (params.pLoadMap)
+	{
+		PreCacheGlobalBegin();
+		if (IncludePreCacheStep())
+		{
+			TGameLoadLog::Message("Global PreCaching...", false, true);
+			TGCoreInterface::GetGCoreInterface()->GlobalPreCache();
+			TMovieSubtitleManager::PreCache();
+			TScriptDef::ForEachScriptDef(AddSingletonsToInstanceContainer, 0, 0, 0);
+			TGCoreInterface::GetGCoreInterface()->SortSingletonsForInit(m_dSingleton);
+			if (IncludePreCacheStep())
+			{
+				TGO::GetCamera()->PreCache();
+				for (int i = 0; i < m_dSingleton.Length(); i++)
+				{
+					char szBuffer[128];
+					sprintf(szBuffer, "\t\tPrecaching %s", m_dSingleton[i]->GetName());
+					TGameLoadLog::Message(szBuffer, true, true);
+					m_dSingleton[i]->PreCache();
+				}
+			}
+			TGameMapManager::PreCacheGlobalSpecialCases();
+			if (!IncludePreCacheStep())
+				TGameLoadLog::Message("Loading Global Resources...", false, true);
+		}
+		InitPersistentSystems();
+		PreCacheGlobalEnd();
+		OutputMemoryStats(false, true, false);
+		CreateLevelHeap();
+		OutputMemoryStats(true, true, false);
+
+		TString outputMessage;
+		Map_QueueChange(params.pLoadMap);
+	}
+
+	return true;
+}
 
 
 
@@ -4324,114 +4432,6 @@ bool TGame::PreCacheEnd() // FUNCTION: SHH 0x101cdbb0
 {
 	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -5010,6 +5010,187 @@ void TGame::InitPersistentSystems() // FUNCTION: SHH 0x101cdbc0
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // TGame::PreMapStart
 bool TGame::PreMapStart(const TStartupParameters& params) // FUNCTION: SHH 0x101d0890
 {
@@ -5030,64 +5211,66 @@ bool TGame::PreMapStart(const TStartupParameters& params) // FUNCTION: SHH 0x101
 
 
 
+bool TGame::PostMapStart(const TStartupParameters& params) // FUNCTION: SHH 0x101d0950
+{
+	OutputMemoryStats(true, true, true);
+
+	if (params.flagLoadComplete)
+	{
+		TTimerManager::PushTimer(__FILE__, __LINE__, "LoadComplete");
+
+
+		IEngine()->pRes->SetLoadComplete();
 
 
 
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		TParticleGroupAssetTrack::OutputAll();
+		TInstanceManagerLog::Execute();
+	}
 
+	if (m_levelLoadSound)
+	{
+		TSoundAPI::GetSingleton()->StopSound(m_levelLoadSound, 0);
+		TSoundAPI::GetSingleton()->ReleaseHandle(m_levelLoadSound);
+		m_levelLoadSound = 0;
+	}
 
+	if (params.pLoadMap)
+	{
+		TGameLoadLog::Message("Initial Tick...", false, true);
+		FrameUpdate_Sound(0.0f);
 
+		for (int i = 0; i < m_dManager.Length(); i++)
+			m_dManager[i]->Map_PostInit();
 
+		TArray<IObject*>& dObject = m_pManagerObject->QueryObjects();
+		for (int i = 0; i < dObject.Length(); i++)
+		{
+			if (!dObject[i]->Disabled() && !dObject[i]->WaitingForDeletion())
+			{
+				dObject[i]->PreFirstFrame();
+			}
+		}
 
+		TTimerManager::SetTimer("InitialTick");
+		m_pManagerObject->Frame_Tick(0.5f);
+	}
 
+	m_consoleFrozen = 0;
+	IStandard->base.pIF->pDynamicParams->conRenderOptions.blendShapes = !IStandard->base.pIF->pStaticParams->disableBlendShapes;
 
+	unsigned int flags = 0;
+	if (m_bFirstLoad)
+		flags |= IObject::MAPFLAG_FIRSTMAP;
 
+	for (unsigned int iSingleton = 0, nSingleton = m_dSingleton.Length(); iSingleton < nSingleton; iSingleton++)
+	{
+		m_dSingleton[iSingleton]->Singleton_OnMapEvent(params.pLoadMap, IObject::MAPEVENT_PostStart, flags);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -5244,189 +5427,6 @@ bool TGame::InitDebug() // STUB: SHH 0x101d0d40 // Partial: registers console co
 	pCon->AddDebugDisplay("BoneGroup", new TBoneGroupConsoleDisplay(), 0, 0, false, false);
 	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -6339,3 +6339,5 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSpecialFXXMLPreCa
 // FUNCTION: SHH 0x101e90c0 ??$XML_SerializeBinaryOnlyIfNeeded@UTMeshCapsuleInfo@@@TXMLDataLoader@@SAXAAUTMeshCapsuleInfo@@ABUTFileName@@I@Z
 // FUNCTION: SHH 0x101dde80 ??1TGameStatus@@QAE@XZ
 // FUNCTION: SHH 0x101ddea0 ?GetInstance@TGameNetDebugServer@@SAPAU1@XZ
+// FUNCTION: SHH 0x101e1eb0 ?IsResourceValid@?$TResource@UTRndModel@@@@QBE_NXZ
+template bool TResource<TRndModel>::IsResourceValid() const;

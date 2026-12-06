@@ -4,14 +4,14 @@
 #include "HavokWorldApi.h"
 #include "HavokRigidBody.h"
 #include "HavokWorld.h"
-using namespace physics;
+#include "HavokCharacterProxyApi.h"
 // include: c:\slayer\pc\srccore\ghavokphysics
 #include "../../Slayer/Tools/HavokTools/HavokFactory.h"
 #include "../../Slayer/Tools/HavokTools/HavokStandard.h"
 #include "../GCore/GObjects/IObject.h"
 #include "HavokCollisionSystem.h"
 #include "StdDynArray.hpp"
-TRigidBody* physics::GetRigidBody(IObject* object) // FUNCTION: SHH 0x10f82cd0
+using namespace physics; TRigidBody* physics::GetRigidBody(IObject* object) // FUNCTION: SHH 0x10f82cd0
 {
 	if (object && object->m_physicsRep)
 	{
@@ -82,57 +82,57 @@ TConstraint* physics::constraints::CreateHinge(TRigidBody* ra, TRigidBody* rb, c
 	return 0;
 }
 
+TConstraint* physics::constraints::CreateLimitedHinge(TRigidBody* ra, TRigidBody* rb, const TMatrix4& transformA, const TMatrix4& transformB, const TMatrix4& hingeTransform, float minAngularLimit, float maxAngularLimit, float torqueFriction, float breakThreshold) // STUB: SHH 0x10f83420 (1317/1358: line 95 ToHavokVector inlined as CastVector+mul4+operator= here but called in CreateHinge)
+{
+	ASSERTMSG(ra && rb, TString("Could not create limited hinge constraint: Rigid bodies not found."));
+	if (ra && rb)
+	{
+		hkpLimitedHingeConstraintData* hinge = factory::InstantiateHavokClass<hkpLimitedHingeConstraintData>();
+		hkVector4 hingeAxis = CastVector(hingeTransform.rz);
+		hingeAxis.normalize3();
+		hkVector4 perpAxis = CastVector(hingeTransform.ry);
+		perpAxis.normalize3();
+		hkVector4 hingePosition = ToHavokVector(hingeTransform.rl);
+		hkTransform ta = ToHavokTransform(transformA);
+		hkTransform tb = ToHavokTransform(transformB);
+		hkRotation rota = ToHavokRotation(transformA);
+		hkRotation rotb = ToHavokRotation(transformB);
+		hkVector4 pivotA;
+		hkVector4 pivotB;
+		hkVector4 hingeAxisA;
+		hkVector4 hingeAxisB;
+		hkVector4 perpAxisA;
+		hkVector4 perpAxisB;
+		pivotA.setTransformedInversePos(ta, hingePosition);
+		pivotB.setTransformedInversePos(tb, hingePosition);
+		hingeAxisA.setRotatedInverseDir(rota, hingeAxis);
+		hingeAxisB.setRotatedInverseDir(rotb, hingeAxis);
+		perpAxisA.setRotatedInverseDir(rota, perpAxis);
+		perpAxisB.setRotatedInverseDir(rotb, perpAxis);
+		hinge->setInBodySpace(pivotA, pivotB, hingeAxisA, hingeAxisB, perpAxisA, perpAxisB);
+		hinge->setMinAngularLimit(minAngularLimit);
+		hinge->setMaxAngularLimit(maxAngularLimit);
+		hinge->setMaxFrictionTorque(torqueFriction);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TConstraint* constraint = 0;
+		if (breakThreshold > 0.0f)
+		{
+			hkpBreakableConstraintData* breaker = factory::InstantiateHavokClass<hkpBreakableConstraintData>(hinge);
+			breaker->setThreshold(ToHavokUnits(breakThreshold));
+			breaker->setRemoveWhenBroken(false);
+			hinge->removeReference();
+			constraint = new TConstraint(ra, rb, breaker);
+		}
+		else
+		{
+			constraint = new TConstraint(ra, rb, hinge);
+		}
+		ra->AddConstraint(constraint);
+		rb->AddConstraint(constraint);
+		return constraint;
+	}
+	return 0;
+}
 
 TConstraint* physics::constraints::CreateLimitedHinge(IObject* bodyA, IObject* bodyB, const TMatrix4& transformA, const TMatrix4& transformB, const TMatrix4& hingeTransform, float minAngularLimit, float maxAngularLimit, float torqueFriction, float breakThreshold) // FUNCTION: SHH 0x10f83970
 {
@@ -390,10 +390,13 @@ void hkVector4::setSub4(const hkVector4& a, const hkVector4& b) // FUNCTION: SHH
 	m_quad.m128_f32[3] = a.m_quad.m128_f32[3] - b.m_quad.m128_f32[3];
 }
 
+// FUNCTION: SHH 0x10f86700 ??0hkVector4@@QAE@MMMM@Z
 // FUNCTION: SHH 0x10f86890 ??$InstantiateHavokClass@VhkpBallAndSocketConstraintData@@@factory@physics@@YAPAVhkpBallAndSocketConstraintData@@XZ
 // FUNCTION: SHH 0x10f86940 ??3hkpConstraintData@@SAXPAX@Z
 // FUNCTION: SHH 0x10f86990 ??$InstantiateHavokClass@VhkpHingeConstraintData@@@factory@physics@@YAPAVhkpHingeConstraintData@@XZ
 // FUNCTION: SHH 0x10f86a40 ??$InstantiateHavokClass@VhkpBreakableConstraintData@@PAVhkpHingeConstraintData@@@factory@physics@@YAPAVhkpBreakableConstraintData@@AAPAVhkpHingeConstraintData@@@Z
+// FUNCTION: SHH 0x10f86af0 ??$InstantiateHavokClass@VhkpLimitedHingeConstraintData@@@factory@physics@@YAPAVhkpLimitedHingeConstraintData@@XZ
+// FUNCTION: SHH 0x10f86ba0 ??$InstantiateHavokClass@VhkpBreakableConstraintData@@PAVhkpLimitedHingeConstraintData@@@factory@physics@@YAPAVhkpBreakableConstraintData@@AAPAVhkpLimitedHingeConstraintData@@@Z
 // FUNCTION: SHH 0x10f86c50 ??$InstantiateHavokClass@VhkpStiffSpringConstraintData@@@factory@physics@@YAPAVhkpStiffSpringConstraintData@@XZ
 // FUNCTION: SHH 0x10f86d00 ??$InstantiateHavokClass@VhkpPrismaticConstraintData@@@factory@physics@@YAPAVhkpPrismaticConstraintData@@XZ
 // FUNCTION: SHH 0x10f86db0 ??$InstantiateHavokClass@VhkpBreakableConstraintData@@PAVhkpPrismaticConstraintData@@@factory@physics@@YAPAVhkpBreakableConstraintData@@AAPAVhkpPrismaticConstraintData@@@Z

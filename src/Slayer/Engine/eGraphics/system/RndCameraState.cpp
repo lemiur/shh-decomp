@@ -105,7 +105,7 @@ static float s_zMinForDepthTextureRendering = 0.1f;
 
 
 
-void TRndCameraState::Init() // STUB: SHH 0x11143ab0
+void TRndCameraState::Init() // FUNCTION: SHH 0x11143ab0
 {
 	s_worldMtx.Identity();
 	s_worldViewMtx.Identity();

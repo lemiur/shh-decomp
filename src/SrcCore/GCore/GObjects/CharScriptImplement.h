@@ -559,7 +559,15 @@ struct TCharScriptData
 	TCharScriptData(ICharacter* pCharacter); // charscriptimplement.cpp:761
 	virtual ~TCharScriptData(); // charscriptimplement.cpp:797
 	void FinishInit(); // charscriptimplement.cpp:822
-	void InitState(TCharState* pState, TReactionTable* pBodyTable, TArray<TReactionTable *>& pReactions, TReactionTable* pGrappleTable, TArray<TAttackTable *>& pAttackTable, TArray<TDodgeTable *>& pDodgeTable); // charscriptimplement.h:720
+	void InitState(TCharState* _pState, TReactionTable* pBodyTable, TArray<TReactionTable *>& pReactions, TReactionTable* pGrappleTable, TArray<TAttackTable *>& pAttackTable, TArray<TDodgeTable *>& pDodgeTable) // charscriptimplement.h:720
+	{
+		pState = _pState;
+		interact.pBodyTable = pBodyTable;
+		interact.pReactTable = pReactions;
+		interact.pAttackTable = pAttackTable;
+		interact.pGrappleTable = pGrappleTable;
+		interact.pDodgeTable = pDodgeTable;
+	}
 	bool IsActive(); // charscriptimplement.cpp:707
 	void Activate(); // charscriptimplement.cpp:714
 	void Activation_Push(const char* pSource); // charscriptimplement.cpp:725
