@@ -49,7 +49,7 @@
 #include "../Geometry/RndIMM.h"
 #include "../Geometry/rndModel.h"
 #include "StdFile.h"
-
+#include "StdMathHomogeneousMatrix.h"
 
 
 
@@ -1753,78 +1753,78 @@ void TRndMaterial::EnableCommon(const unsigned int renderMode, const unsigned in
 
 
 
-void TRndMaterial::CommonRender(TRndRenderable* pRenderable, const unsigned int worldViewProjMtxConstID, const unsigned int worldMtxConstID, const unsigned int skinningMtxConstID, const unsigned int fogConstReg) // STUB: SHH 0x11064210 // Common rendering still needs transform, skinning and fog constant setup.
+void TRndMaterial::CommonRender(TRndRenderable* pRenderable, const unsigned int worldViewProjMtxConstID, const unsigned int worldMtxConstID, const unsigned int skinningMtxConstID, const unsigned int fogConstReg) // FUNCTION: SHH 0x11064210
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	bool bIgnoreTransform = false;
+	if (!(pRenderable->m_stateFlags & 0x1000))
+		bIgnoreTransform = (pRenderable->m_stateFlags & 0x4000800) != 0;
+
+	TRndDriver::SetVertexShaderConstant(worldViewProjMtxConstID, reinterpret_cast<const float*>(&TRndCameraState::GetShaderScreenMatrix()), 0, 1, 4);
+
+	const TRndDynamicRenderable* pTransformParent = pRenderable->GetTransformParent();
+	if (pTransformParent && !bIgnoreTransform)
+	{
+		const TMatrix4* pWorldMtx = &pTransformParent->GetWorldTransform();
+		static TMatrix4x4 worldMtx;
+		worldMtx.rx.x = pWorldMtx->rx.x;
+		worldMtx.rx.y = pWorldMtx->ry.x;
+		worldMtx.rx.z = pWorldMtx->rz.x;
+		worldMtx.rx.w = pWorldMtx->rl.x;
+		worldMtx.ry.x = pWorldMtx->rx.y;
+		worldMtx.ry.y = pWorldMtx->ry.y;
+		worldMtx.ry.z = pWorldMtx->rz.y;
+		worldMtx.ry.w = pWorldMtx->rl.y;
+		worldMtx.rz.x = pWorldMtx->rx.z;
+		worldMtx.rz.y = pWorldMtx->ry.z;
+		worldMtx.rz.z = pWorldMtx->rz.z;
+		worldMtx.rz.w = pWorldMtx->rl.z;
+
+		TRndDriver::SetVertexShaderConstant(worldMtxConstID, reinterpret_cast<const float*>(&worldMtx), 0, 1, 3);
+
+		unsigned int boneGroupID = pRenderable->GetBoneGroupID();
+		if (boneGroupID != 0xffffffff)
+		{
+			const TRndBoneData* pBoneData = pTransformParent->m_pBoneData;
+			unsigned int numBones = pBoneData->m_pBoneGroupIndexCounts[boneGroupID];
+			const unsigned int* pBoneIndices = pBoneData->m_pBoneGroupIndices[boneGroupID];
+			if (s_pLastBoneData != pBoneData || s_lastBoneGroup != boneGroupID)
+			{
+				s_pLastBoneData = pBoneData;
+				s_lastBoneGroup = boneGroupID;
+				const TMatrix4* pBoneMatrices = pBoneData->m_pBoneMatrices[0];
+				for (unsigned int i = 0; i < numBones; ++i)
+				{
+					unsigned int boneIndex = *pBoneIndices++;
+					const TMatrix4* pBoneMtx = &pBoneMatrices[boneIndex];
+					TMatrix4x4 boneMtx;
+					boneMtx.rx.x = pBoneMtx->rx.x;
+					boneMtx.rx.y = pBoneMtx->ry.x;
+					boneMtx.rx.z = pBoneMtx->rz.x;
+					boneMtx.rx.w = pBoneMtx->rl.x;
+					boneMtx.ry.x = pBoneMtx->rx.y;
+					boneMtx.ry.y = pBoneMtx->ry.y;
+					boneMtx.ry.z = pBoneMtx->rz.y;
+					boneMtx.ry.w = pBoneMtx->rl.y;
+					boneMtx.rz.x = pBoneMtx->rx.z;
+					boneMtx.rz.y = pBoneMtx->ry.z;
+					boneMtx.rz.z = pBoneMtx->rz.z;
+					boneMtx.rz.w = pBoneMtx->rl.z;
+					TRndDriver::SetVertexShaderConstant(skinningMtxConstID, reinterpret_cast<const float*>(&boneMtx), i * 3, 3, 1);
+				}
+			}
+		}
+	}
+	else
+	{
+		static TMatrix4x4 identityMtx(true);
+		TRndDriver::SetVertexShaderConstant(worldMtxConstID, reinterpret_cast<const float*>(&identityMtx), 0, 1, 3);
+	}
+
+	float fogConstants[4] = { 0.0f, s_fogDensity };
+	if (!(pRenderable->m_stateFlags & 0x2000))
+		fogConstants[1] = 0.0f;
+
+	TRndDriver::SetPixelShaderConstant(fogConstReg, fogConstants, 0, 1, 1);
 
 
 
