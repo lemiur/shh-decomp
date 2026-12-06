@@ -110,18 +110,18 @@ void IMesh::SetTextureSuffix() // FUNCTION: SHH 0x1041a650
 	}
 }
 
-void IMesh::RegisterStreamingMesh() // STUB: SHH 0x1041b660 // TFileName stack alignment [ebp-0x8e] vs [ebp-0x90] (StdFileName.h wall)
+void IMesh::RegisterStreamingMesh() // FUNCTION: SHH 0x1041b660
 {
-	TResource<TRndModel> pRes;
+	TResource<TRndModel> pTemplate;
 	TFileName fileName;
 	mesh.GetResourceLockName(fileName);
+	IStandard->base.pIF->pRes->GetResource(pTemplate, fileName.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL);
+
+
+
+	if (pTemplate.CanBeStreamed())
 	{
-		TFileName lowerName(fileName.GetFile(REMOVE_EXT), LOWERCASE);
-		pRes.m_pResBase = IStandard->base.pIF->pRes->GetResource(TIDString(lowerName.GetFile(REMOVE_EXT)), RESOURCETYPE_MODEL);
-	}
-	if (pRes.CanBeStreamed())
-	{
-		IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pRes.m_pResBase, this, 0, StreamingCallbackLoad, StreamingCallbackActivate, StreamingCallbackDeactivate, StreamingCallbackUnload);
+		IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pTemplate.m_pResBase, this, 0, StreamingCallbackLoad, StreamingCallbackActivate, StreamingCallbackDeactivate, StreamingCallbackUnload);
 	}
 }
 
@@ -211,100 +211,100 @@ void IMesh::InitProperties() // FUNCTION: SHH 0x1041a4b0
 	}
 }
 
-float IMesh::GetInitialHealth() // FUNCTION: SHH 0x1041a4f0
+
+void IMesh::Prop_Serialize() // FUNCTION: SHH 0x10418960
 {
-	return m_health.max;
-}
+	IObject::Prop_Serialize();
+	TArray<TString> dTypes;
 
-void IMesh::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x1041a510
-{
-	TMatrix4 temp(input);
-	TMatrix4 scaleMat(true);
-	TVector offset = temp.rl;
+	TScriptDef* pScriptDef = GetClassScriptDef();
 
-	temp.rl = TVector::ZERO;
-	temp = scaleMat * temp;
-	temp.rl = offset;
 
-	IObject::Mtx_SetWorld(temp, bUpdateRigidBodies);
-}
 
-void IMesh::PostLoadMesh() // FUNCTION: SHH 0x1041aae0
-{
-}
+	const char* pDescTAction[6] = {
+		"Standard",
+		"Untrigger",
+		"Destroy",
+		"Ghost",
+		"UnGhost",
+		0
+	};
+	pScriptDef->Prop_AddBool("Is visible?", m_IsVisible, 0)->SetHelpText("Setting this to false will remove the mesh is from the render lists but the object will still receive ticks.");
 
-void IMesh::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // FUNCTION: SHH 0x1041aaf0
-{
-	IObject::GetAsTarget(aProspect, pTriggerer, aTransform);
-
-	if (m_breakController.Breakable() && m_bAllowBreak)
+	TArray<const char*> meshTemplates;
+	meshTemplates.Add("[Default]");
+	for (int i = 0; i < m_meshProperties.m_propList.Length(); ++i)
 	{
-		aProspect.type |= GTARGETTYPE_BREAKABLE;
+		if (UsesPropertyType(m_meshProperties.m_propList[i]))
+			meshTemplates.Add(*m_meshProperties.m_propList[i]->m_name);
 	}
-}
 
-void IMesh::SlayEd_Init() // FUNCTION: SHH 0x1041ab50
-{
-	static_cast<IMeshVariationManager*>(IMeshVariationManager::GetSingleton())->GetVariationNamesForMesh(this, m_dVariationNames);
-	if (m_dVariationNames.Length())
+	if (TProperty* prop = pScriptDef->Prop_AddFltrGrpBegin_("Mesh Properties Type", (int&)m_meshPropertyMode, 0x40, __FILE__, __LINE__))
 	{
-		if (m_idsVariationName.IsEmpty() || !m_dVariationNames.Contains(m_idsVariationName))
-		{
-			m_idsVariationName = TIDStringLiteral("Default");
-		}
+		prop->nSlayEdPropType = 2;
+		pScriptDef->Prop_AddFltrGrp_Label("Use Mesh Defaults");
+		pScriptDef->Prop_AddFltrGrp_Label("Select Custom");
+		pScriptDef->Prop_AddDrp("Mesh Template", m_meshPropertiesIndex, 0x40, meshTemplates)->nSlayEdPropType = 2;
+		pScriptDef->Prop_AddFltrGrp_End();
+	}
+	pScriptDef->Prop_AddBool("Override Mesh Properties?", m_overrideMeshProperties, 0);
+	pScriptDef->Prop_AddGrp_("Mesh Properties", m_props, 0, __FILE__, __LINE__);
+
+	pScriptDef->Prop_AddClr("Ambient light", reinterpret_cast<TRGB&>(m_ambient.r), 0)->SetHelpText("This is the ambient color applied to the materials of this entity (only applies to meshes)");
+	pScriptDef->Prop_AddBool("Ambient lighting only", m_bApplyOnlyAmbientLighting, 0)->SetHelpText("Apply only ambient lighting during rendering");
+	pScriptDef->Prop_AddMesh("MeshName", mesh.m_pOverridePath ? mesh.m_pOverridePath : mesh.m_file.GetPath(), mesh, 0)->nSlayEdPropType = 2;
+
+
+	pScriptDef->Prop_AddGrp_("BreakType", m_breakController, 0, __FILE__, __LINE__);
+	pScriptDef->Prop_AddInstPtrList("Trigger when Destroyed", m_triggerWhenDestroyed, 0x20, 0);
+
+	pScriptDef->Prop_AddDrp("Trigger Action", m_triggerAction, 0, pDescTAction, 5)->SetHelpText("Determines what this trigger does.");
+
+	pScriptDef->Prop_AddBool("Allow Break", m_bAllowBreak, 0);
+	pScriptDef->Prop_AddBool("Alpha fade when cam near?", m_alphaFadeWhenCharIsNear, 0)->SetHelpText("When this mesh occludes the player, fade it out (must have collision on, or be linked to by a brush persistent using 'Fade Object List')");
+	pScriptDef->Prop_AddDrp("Texture name variation", m_textureVariationIndex, 0, s_pTextureVariationName, 3)->SetHelpText("The mesh when loaded will look for textures with this alternate suffix")->nSlayEdPropType = 2;
+
+
+	pScriptDef->Prop_AddDataDrpIDStr("Mesh Variations", m_idsVariationName, 0, m_dVariationNames)->SetHelpText("Select the Mesh Variation")->nSlayEdPropType = 2;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	pScriptDef->Prop_AddDrpStr("Collision Filter Name", m_MyClassName, 0, g_CollisionFilterMapName, PHYSICS_CLASS_MAX)->SetHelpText("Refer to the wiki page http://wiki/index.php/CollisionFilters for info.");
+	if (TGO::RunningEditor())
+	{
+		TSurfaceEdgePropertyManager* pSurfaceManager = TSurfaceEdgePropertyManager::GetToolInstance();
+		pScriptDef->Prop_AddDrpStr("Collision Material Name", m_SurfaceMaterialName, 0, pSurfaceManager->unk54);
 	}
 	else
-	{
-		m_idsVariationName = TIDStringLiteral("Default");
-	}
+		pScriptDef->Prop_AddStr("Collision Material Name", m_SurfaceMaterialName, 0);
+	pScriptDef->Prop_AddBool("Auto Generate Collision", m_AutoGenerateBounds, 0)->SetHelpText("If TRUE then the collision created will come from the meshes bounding box.");
+
+
+	pScriptDef->Prop_AddBool("Is Camera Facing", m_IsCameraFacing, 0);
+
+	pScriptDef->Prop_AddBool("Override Physics Properties?", m_overridePhysicsProps, 0);
+	pScriptDef->Prop_AddGrp_("Physics Override Properties", m_physicsProps, 0, __FILE__, __LINE__);
+
+	pScriptDef->Prop_AddBool("Use HiRes Shadows", m_UseHiResShadows, 0)->SetHelpText("TRUE means the character has much higher res shadows. Only use this for cinematic characters!");
 }
 
-void IMesh::PreCache() // FUNCTION: SHH 0x1041ac90
-{
-	IStandard->base.pIF->pRes->PreCache(mesh.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, 0);
 
-	TFileName attachmentXMLFile(mesh.m_file.GetFile(REMOVE_EXT), LOWERCASE);
-	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(attachmentXMLFile, RESOURCETYPE_BINARY_GAT))
-	{
-		IStandard->base.pIF->pRes->PreCache(attachmentXMLFile, RESOURCETYPE_BINARY_GAT, 0);
-	}
-	else if (IStandard->base.pIF->pRes->QueryResourceExists(attachmentXMLFile, RESOURCETYPE_GAT))
-	{
-		IStandard->base.pIF->pRes->PreCache(attachmentXMLFile, RESOURCETYPE_GAT, 0);
-	}
 
-	if (IStandard->base.pIF->pRes->QueryResourceExists(mesh.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_MODEL))
-	{
-		IStandard->base.pIF->pRes->PreCache(mesh.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_MODEL, 0);
-	}
 
-	m_breakController.PreCache();
-}
-
-void IMesh::SetVisible(bool Enable) // FUNCTION: SHH 0x1041b7c0
-{
-	if (!m_meshLinks.Length())
-	{
-		if (m_pMesh && m_pMesh->m_pModel.IsResourceValid())
-			m_pMesh->m_pModel->SetVisible(Enable);
-	}
-	else if (Enable)
-	{
-		for (int i = 0; i < m_meshLinks.Length(); ++i)
-			m_meshLinks[i].m_ref->ClearGhostingStateFlag();
-	}
-	else
-	{
-		for (int i = 0; i < m_meshLinks.Length(); ++i)
-			m_meshLinks[i].m_ref->SetGhostingStateFlag();
-	}
-}
-
-void IMesh::Ghost() // FUNCTION: SHH 0x1041b920
-{
-	IObject::Ghost();
-	SetVisible(false);
-}
 
 void IMesh::UnGhost() // FUNCTION: SHH 0x1041b940
 {
@@ -595,100 +595,100 @@ TVector CalculateCenterOfMass(TGMMesh* pMesh) // FUNCTION: SHH 0x1041ee50
 }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float IMesh::GetInitialHealth() // FUNCTION: SHH 0x1041a4f0
+{
+	return m_health.max;
+}
+
+void IMesh::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x1041a510
+{
+	TMatrix4 temp(input);
+	TMatrix4 scaleMat(true);
+	TVector offset = temp.rl;
+
+	temp.rl = TVector::ZERO;
+	temp = scaleMat * temp;
+	temp.rl = offset;
+
+	IObject::Mtx_SetWorld(temp, bUpdateRigidBodies);
+}
+
+void IMesh::PostLoadMesh() // FUNCTION: SHH 0x1041aae0
+{
+}
+
+void IMesh::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // FUNCTION: SHH 0x1041aaf0
+{
+	IObject::GetAsTarget(aProspect, pTriggerer, aTransform);
+
+	if (m_breakController.Breakable() && m_bAllowBreak)
+	{
+		aProspect.type |= GTARGETTYPE_BREAKABLE;
+	}
+}
+
+void IMesh::SlayEd_Init() // FUNCTION: SHH 0x1041ab50
+{
+	static_cast<IMeshVariationManager*>(IMeshVariationManager::GetSingleton())->GetVariationNamesForMesh(this, m_dVariationNames);
+	if (m_dVariationNames.Length())
+	{
+		if (m_idsVariationName.IsEmpty() || !m_dVariationNames.Contains(m_idsVariationName))
+		{
+			m_idsVariationName = TIDStringLiteral("Default");
+		}
+	}
+	else
+	{
+		m_idsVariationName = TIDStringLiteral("Default");
+	}
+}
+
+void IMesh::PreCache() // FUNCTION: SHH 0x1041ac90
+{
+	IStandard->base.pIF->pRes->PreCache(mesh.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, 0);
+
+	TFileName attachmentXMLFile(mesh.m_file.GetFile(REMOVE_EXT), LOWERCASE);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(attachmentXMLFile, RESOURCETYPE_BINARY_GAT))
+	{
+		IStandard->base.pIF->pRes->PreCache(attachmentXMLFile, RESOURCETYPE_BINARY_GAT, 0);
+	}
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(attachmentXMLFile, RESOURCETYPE_GAT))
+	{
+		IStandard->base.pIF->pRes->PreCache(attachmentXMLFile, RESOURCETYPE_GAT, 0);
+	}
+
+	if (IStandard->base.pIF->pRes->QueryResourceExists(mesh.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_MODEL))
+	{
+		IStandard->base.pIF->pRes->PreCache(mesh.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_MODEL, 0);
+	}
+
+	m_breakController.PreCache();
+}
+
+void IMesh::SetVisible(bool Enable) // FUNCTION: SHH 0x1041b7c0
+{
+	if (!m_meshLinks.Length())
+	{
+		if (m_pMesh && m_pMesh->m_pModel.IsResourceValid())
+			m_pMesh->m_pModel->SetVisible(Enable);
+	}
+	else if (Enable)
+	{
+		for (int i = 0; i < m_meshLinks.Length(); ++i)
+			m_meshLinks[i].m_ref->ClearGhostingStateFlag();
+	}
+	else
+	{
+		for (int i = 0; i < m_meshLinks.Length(); ++i)
+			m_meshLinks[i].m_ref->SetGhostingStateFlag();
+	}
+}
+
+void IMesh::Ghost() // FUNCTION: SHH 0x1041b920
+{
+	IObject::Ghost();
+	SetVisible(false);
+}
 
 
 
@@ -1208,7 +1208,7 @@ void IMeshVariationManager::InitMeshVariation(IMesh* pIMesh) // STUB: SHH 0x1041
 
 
 
-void IMesh::Render_Debug(const TDebugDrawOptions& options) // STUB: SHH 0x1041ce80 // TBoundBox::TBoundBox() calls Reset() inline; StdMathBound.h declares it out-of-line.
+void IMesh::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x1041ce80
 {
 	if (!m_pMesh)
 		return;
@@ -1225,7 +1225,7 @@ void IMesh::Render_Debug(const TDebugDrawOptions& options) // STUB: SHH 0x1041ce
 	if (options.drawBoxes)
 	{
 		TBoundBox bbLocal;
-		bbLocal.Reset();
+
 		m_pMesh->GetLocalBounds(m_pMesh->m_baseMesh, bbLocal);
 		TRnd3DPrim::CoordinateSystem(Mtx_GetWorld(), bbLocal.m_vMax, TVectorP(-bbLocal.m_vMin.x, -bbLocal.m_vMin.y, -bbLocal.m_vMin.z), 1.0f, false, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(1.0f, 0.0f, 1.0f, 0.0f), TRGBA(1.0f, 0.0f, 0.0f, 1.0f), -1);
 	}
@@ -1682,3 +1682,5 @@ template bool TXMLDataLoader::XML_DeserializeDelegate<IMeshVariationManager::TXM
 // FUNCTION: SHH 0x104251c0 ??$XML_SerializeBinaryOnlyIfNeeded@UTXML@IMeshVariationManager@@@TXMLDataLoader@@SAXAAUTXML@IMeshVariationManager@@ABUTFileName@@I@Z
 template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<IMeshVariationManager::TXML>(IMeshVariationManager::TXML&, const TFileName&, unsigned int);
 // FUNCTION: SHH 0x104299e0 ??_G?$TScriptDefTemplate@UIMeshVariationManager@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10422190 ??1TRigidBodyData@physics@@QAE@XZ
+// FUNCTION: SHH 0x10422550 ??1TProjectileInfo@@QAE@XZ

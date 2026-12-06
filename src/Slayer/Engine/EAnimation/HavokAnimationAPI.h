@@ -346,7 +346,7 @@ class hkEnum
 public:
 	hkEnum() {}
 	hkEnum(Enum value) : m_storage(static_cast<Storage>(value)) {}
-	operator Enum() const;
+	operator Enum() const { return static_cast<Enum>(m_storage); }
 	hkBool operator==(Enum value) const { return m_storage == static_cast<Storage>(value); }
 	hkBool operator!=(Enum value) const;
 	void operator=(Enum e) { m_storage = static_cast<Storage>(e); }

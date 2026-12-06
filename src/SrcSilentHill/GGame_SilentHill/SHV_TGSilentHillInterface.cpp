@@ -118,50 +118,50 @@ static const int SHV_FIRST_STIMULUS_BIT = 13;
 
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T>
+inline TArchive& operator<<(TArchive& aArchive, T*& pElem)
+{
+	if (aArchive.version > 0x20048)
+	{
+		if (aArchive.version > 0x2004a)
+		{
+			unsigned char bValid = (pElem != 0);
+			aArchive << bValid;
+			if (bValid)
+			{
+				if (aArchive.IsReading())
+					pElem = new T;
+				pElem->Serialize(aArchive);
+			}
+			else
+			{
+				pElem = 0;
+			}
+		}
+		else
+		{
+			bool bValid = (pElem != 0);
+			aArchive << bValid;
+			if (bValid)
+			{
+				if (aArchive.IsReading())
+					pElem = new T;
+				pElem->Serialize(aArchive);
+			}
+			else
+			{
+				pElem = 0;
+			}
+		}
+	}
+	else
+	{
+		if (aArchive.IsReading())
+			pElem = new T;
+		pElem->Serialize(aArchive);
+	}
+	return aArchive;
+}
 
 
 
@@ -436,49 +436,49 @@ void GameManager_TickSilentHill(float& elapse, unsigned int& flags) // FUNCTION:
 	}
 }
 
+void* SlayEdScene_Serialize(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x10de7360
+{
+	bool isEIFFFile = true;
+	Mem_PushCategory("SlayEdSerialize", MEMORYGROUP_LEVEL_DESIGN);
+	TArray<IInstance*> dInstance;
+	if (isEIFFFile)
+	{
+		archive.BeginEIFFMode();
+		archive.ChunkBegin("LVLP", -1, 0xff, false);
+		Mem_PushCategory("LevelProps", MEMORYGROUP_LEVEL_DESIGN);
+		ILevelProperties* pLevelProperties;
+		archive << pLevelProperties;
+		ILevelProperties::SetGlobalInstance(pLevelProperties);
+		Mem_PopCategory("LevelProps");
+		archive.ChunkEnd("LVLP");
 
+		archive.ChunkBegin("INST", -1, 0xff, false);
+		archive << dInstance;
+		archive.ChunkEnd("INST");
+		dInstance.InsertAtIndex(0, pLevelProperties);
 
+		archive.ChunkBegin("PATH", -1, 0xff, false);
+		archive.ChunkEnd("PATH");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		int nDepend;
+		TEIFFFileDependency* pDepend;
+		archive.FileDependencies(nDepend, pDepend);
+		delete pDepend;
+		archive.EndEIFFMode();
+	}
+	else
+	{
+		archive << archive.version;
+		IInstance::SetSceneArchiveVersion(archive.version);
+		archive << dInstance;
+	}
+	Mem_PushCategory("SetInstances", MEMORYGROUP_LEVEL_DESIGN);
+	gGame->m_pManager_Map->ManageMap_SetInstances(dInstance);
+	Mem_PopCategory("SetInstances");
+	gGame->m_sceneVersion = archive.version;
+	Mem_PopCategory("SlayEdSerialize");
+	return gGame->m_pManager_Map;
+}
 
 
 
@@ -1556,7 +1556,7 @@ template void TArray<TAIDB_AttributeSetRecordSHV>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10dee970 ?GetNumAttribSets@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecordSHV@@@@UAEHXZ
 // FUNCTION: SHH 0x10dee990 ?GetRecordByIndex@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecordSHV@@@@UAEPAUTAIDB_AttributeSetRecord@@H@Z
 
-void GameManager_CreateSilentHill(float& elapse, unsigned int& flags) // STUB: SHH 0x10de7190
+void GameManager_CreateSilentHill(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10de7190
 {
 	g_GSilentHillInterface.ScriptAllocatorInit(IStandard, TString(""));
 	TGCoreInterface::CoreInterfaceCreate(IStandard);
@@ -1569,7 +1569,6 @@ void GameManager_CreateSilentHill(float& elapse, unsigned int& flags) // STUB: S
 		IStandard->base.pIF->pRes->SetResourcePostLoadCallback(ResourcePostLoadCallback);
 	}
 }
-// STUB: SHH 0x10de7360 ?SlayEdScene_Serialize@@YAPAXAAUTArchive@@HABUTFileName@@PAX@Z // Needs template operator<<(TArchive&, T*&) in IInstance.h for ILevelProperties*.
 
 void TGSilentHillInterface::OnMapUnload() // FUNCTION: SHH 0x10de7820
 {
@@ -1869,11 +1868,11 @@ void TGSilentHillInterface::PlayOutroMovie() // FUNCTION: SHH 0x10deb420
 // FUNCTION: SHH 0x10dee580 ??_GTAISensorNeedlerRetreatPosition@@UAEPAXI@Z
 // FUNCTION: SHH 0x10dee5c0 ??_GTAIXMLAttributeSetListSHV@@UAEPAXI@Z // Needs the retail record serializer or its remaining special-member expansion.
 // FUNCTION: SHH 0x10dee8e0 ??_GTAIMovementControllerFormationScript@@UAEPAXI@Z
-// STUB: SHH 0x10def040 ??$?6UILevelProperties@@@@YAAAUTArchive@@AAU0@AAPAUILevelProperties@@@Z // Needs template operator<<(TArchive&, T*&) in IInstance.h.
-// STUB: SHH 0x10def2f0 ??$?6PAUIInstance@@@@YAAAUTArchive@@AAU0@AAU?$TArray@PAUIInstance@@@@@Z // Emitted by SlayEdScene_Serialize.
+// FUNCTION: SHH 0x10def040 ??$?6UILevelProperties@@@@YAAAUTArchive@@AAU0@AAPAUILevelProperties@@@Z
+// FUNCTION: SHH 0x10def2f0 ??$?6PAUIInstance@@@@YAAAUTArchive@@AAU0@AAU?$TArray@PAUIInstance@@@@@Z
 // FUNCTION: SHH 0x10def410 ??$XML_ElementList@UTAIDB_AttributeSetRecordSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIDB_AttributeSetRecordSHV@@@@H@Z
 // FUNCTION: SHH 0x10def700 ?Insert@?$TArray@PAUIInstance@@@@QAEPAPAUIInstance@@PAPAU2@ABQAU2@@Z
-// STUB: SHH 0x10defb40 ??$WriteArrayHeader@PAUIInstance@@@detail@@YAXAAUTArchive@@ABU?$TArray@PAUIInstance@@@@@Z // Emitted by SlayEdScene_Serialize.
+// FUNCTION: SHH 0x10defb40 ??$WriteArrayHeader@PAUIInstance@@@detail@@YAXAAUTArchive@@ABU?$TArray@PAUIInstance@@@@@Z
 // FUNCTION: SHH 0x10df0190 ??1TAIDB_AttributeSetRecordSHV@@QAE@XZ // Needs the retail record serializer or its remaining special-member expansion.
 // FUNCTION: SHH 0x10df0ac0 ??$UninitializedCopy@PAUTAIDB_AttributeSetRecordSHV@@PAU1@@opt@@YAXPAUTAIDB_AttributeSetRecordSHV@@00@Z // Needs the retail record serializer or its remaining special-member expansion.
 // FUNCTION: SHH 0x10df0bd0 ??$MoveOpt@PAUTAIDB_AttributeSetRecordSHV@@PAU1@@detail@opt@@YAXPAUTAIDB_AttributeSetRecordSHV@@00U?$IsPODTag@$0A@@01@@Z // Needs the retail record serializer or its remaining special-member expansion.

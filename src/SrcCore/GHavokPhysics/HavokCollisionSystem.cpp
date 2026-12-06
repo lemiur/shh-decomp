@@ -16,8 +16,8 @@
 #include "HavokConstraints.h"
 #include "HavokConstraintApi.h"
 #include "HavokWorld.h"
-
-
+#include "PC/StdMathMatrix_pc.hpp"
+#include "../../Slayer/Tools/HavokTools/HavokSerialization.h"
 
 
 
@@ -116,7 +116,7 @@ void physics::TObjectInterface::Teleport(const TMatrix4& transform, bool transla
 		m_characterProxy->UpdatePosition(ToHavokVector(transform.rl));
 }
 
-void physics::TObjectInterface::SetPostAngularDelta(const TRotation& angularDelta) // STUB: SHH 0x10f79910
+void physics::TObjectInterface::SetPostAngularDelta(const TRotation& angularDelta) // FUNCTION: SHH 0x10f79910
 {
 	if (angularDelta.angle == 0.0f)
 		return;
@@ -175,102 +175,102 @@ void physics::TObjectInterface::SetPostAngularDelta(const TRotation& angularDelt
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static physics::TRigidBody* FindRigidBodyByName(const char* name, const TArray<physics::TRigidBody*>& rbs) // FUNCTION: SHH 0x10f79f60 static FindRigidBodyByName
+{
+	for (int i = 0; i < rbs.Length(); ++i)
+	{
+		if (StrICmp(rbs[i]->GetRigidBody()->getName(), name) == 0)
+			return rbs[i];
+	}
+	return 0;
+}
+
+bool physics::TObjectInterface::LoadPhysicsData(const physics::TRigidBodyProps& props, const physics::TMeshCollisionData* data, TArray<physics::TCollisionRep*>* entityList) // STUB: SHH 0x10f79a80 // Retail declines TPhysicsManager::Instance() inline here (+55b)
+{
+	memory::TScopeMemTracker __scope_mem_tracker("Havok_Physics", MEMORYGROUP_PROGRAMMING);
+	TArray<TRigidBody*> loadedRBs;
+	const TArray<hkpPhysicsSystem*>& systems = data->m_physicsSystems;
+	for (int i = 0; i < systems.Length(); ++i)
+	{
+		hkpPhysicsSystem* sys = systems[i];
+		const hkArray<hkpRigidBody*>& rbs = sys->getRigidBodies();
+		if (rbs.getSize() > 1)
+		{
+			int SystemGroup = TPhysicsManager::Instance()->GetWorld()->GetWorldCollisionFilter()->getNewSystemGroup();
+			const_cast<TRigidBodyProps&>(props).m_myClass = (PHYSICS_CLASS)(hkpGroupFilter::calcFilterInfo(0, SystemGroup, 0, 0) | props.m_myClass);
+			break;
+		}
+	}
+	for (int i = 0; i < systems.Length(); ++i)
+	{
+		hkpPhysicsSystem* sys = systems[i];
+		const hkArray<hkpRigidBody*>& rbs = sys->getRigidBodies();
+		for (int j = 0; j < rbs.getSize(); ++j)
+		{
+			hkpRigidBody* pRigidBody = rbs[j];
+			TRigidBodyProps::TMotionType TempType = props.m_motionType;
+			hkpMotion::MotionType CurrentType = pRigidBody->getMotionType();
+			if (CurrentType == hkpMotion::MOTION_FIXED)
+				const_cast<TRigidBodyProps&>(props).m_motionType = TRigidBodyProps::Fixed;
+			if (CurrentType == hkpMotion::MOTION_KEYFRAMED)
+				const_cast<TRigidBodyProps&>(props).m_motionType = TRigidBodyProps::Keyframed;
+			hkpRigidBody* pBodyClone = pRigidBody->clone();
+			TRigidBody* body = new TRigidBody(m_parent, props, pBodyClone);
+			pBodyClone->removeReference();
+			if (entityList)
+				entityList->Add(body);
+			loadedRBs.Add(body);
+			AddRigidBody(body);
+			body->Init();
+			const_cast<TRigidBodyProps&>(props).m_motionType = TempType;
+		}
+		const hkArray<hkpConstraintInstance*>& constraints = sys->getConstraints();
+		for (int j = 0; j < constraints.getSize(); ++j)
+		{
+			hkpConstraintInstance* ci = constraints[j];
+			TRigidBody* rb1 = 0;
+			TRigidBody* rb2 = 0;
+			if (ci->getEntityA())
+				rb1 = FindRigidBodyByName(ci->getEntityA()->getName(), loadedRBs);
+			if (ci->getEntityB())
+				rb2 = FindRigidBodyByName(ci->getEntityB()->getName(), loadedRBs);
+			TConstraint* c = new TConstraint(rb1, rb2, ci->getData());
+			if (rb1)
+				rb1->AddConstraint(c);
+			if (rb2)
+				rb2->AddConstraint(c);
+		}
+	}
+	return true;
+}
+
+
+physics::TRigidBody* physics::TObjectInterface::CreateRigidBodyFromData(const char* entityName, const physics::TRigidBodyProps& props, const physics::TMeshCollisionData* data) // FUNCTION: SHH 0x10f79fe0
+{
+	const TArray<hkpPhysicsSystem*>& systems = data->m_physicsSystems;
+	for (int i = 0; i < systems.Length(); ++i)
+	{
+		hkpPhysicsSystem* sys = systems[i];
+		const hkArray<hkpRigidBody*>& rbs = sys->getRigidBodies();
+		for (int j = 0; j < rbs.getSize(); ++j)
+		{
+			if (StrIStr(rbs[j]->getName(), entityName))
+			{
+				TRigidBody* body = new TRigidBody(m_parent, props, rbs[j]->clone());
+				hkpRigidBody* rb = body->GetRigidBody();
+				if (!rb->isFixedOrKeyframed())
+				{
+					rb->setMotionType(hkpMotion::MOTION_DYNAMIC, HK_ENTITY_ACTIVATION_DO_ACTIVATE, HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK);
+					rb->setAllowedPenetrationDepth(0.05f);
+				}
+				AddRigidBody(body);
+				body->Init();
+				return body;
+			}
+		}
+	}
+	return 0;
+}
 
 physics::TRigidBody* physics::TObjectInterface::CreateRigidBody(const TRigidBodyProps& props, const TShape& shape) // FUNCTION: SHH 0x10f7a1a0
 {

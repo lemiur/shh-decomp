@@ -19,7 +19,7 @@
 #include "IPickup.h"
 #include "Footsteps.h"
 #include "../../GMesh/GMMesh.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 
 static inline TResourceManager* IResource()
 {
@@ -754,11 +754,11 @@ void TCinEvent_TextureSwap::Init(IStreamedCinematicManager* pManager) // FUNCTIO
 
 
 
-void TCinEvent_TextureSwap::PreCache(IStreamedCinematicManager* pCine) // STUB: SHH 0x1074c620 // The resource-manager receiver and filename unwind use different stack slots.
+void TCinEvent_TextureSwap::PreCache(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074c620
 {
 	TFileName fileName(m_TextureName, LOWERCASE);
-	TResourceManager* pResourceManager = StdGetInterface()->base.pIF->pRes;
-	m_TextureHandle.m_pResBase = pResourceManager->PreCache(TIDString(fileName.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE, 0);
+
+	StdGetInterface()->base.pIF->pRes->PreCache(m_TextureHandle, fileName, RESOURCETYPE_TEXTURE, 0);
 }
 
 
@@ -907,7 +907,7 @@ void TCinEvent_ShowSubMesh::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 
 
 
-void TCinEvent_ShowSubMesh::Event_Trigger(IStreamedCinematicManager* pCine) // STUB: SHH 0x1074d110
+void TCinEvent_ShowSubMesh::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074d110
 {
 	IObject* pObject = TGO::GetObjectByName(m_ObjectName);
 	if (!pObject)
@@ -971,7 +971,7 @@ void TCinEvent_EnableCulling::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 
 
 
-void TCinEvent_EnableCulling::Event_Trigger(IStreamedCinematicManager* __formal) // STUB: SHH 0x1074d5f0 // Retail gives the render-model operator-> temporary a slot above the this spill; ours allocates it last.
+void TCinEvent_EnableCulling::Event_Trigger(IStreamedCinematicManager* __formal) // FUNCTION: SHH 0x1074d5f0
 {
 	IObject* pObject = TGO::GetObjectByName(m_ObjectName);
 	if (!pObject)
@@ -993,7 +993,7 @@ void TCinEvent_EnableCulling::Event_Trigger(IStreamedCinematicManager* __formal)
 	else
 	{
 		pMesh->m_StopCulling = true;
-		pMesh->m_pModel->RemoveStateFlag(0x80, 0);
+		pMesh->m_pModel->DisableFrustumCulling();
 	}
 
 
