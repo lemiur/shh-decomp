@@ -328,7 +328,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	TSequence* GetSeqPtr(short index) const { return index < 0 ? 0 : m_mySequences.At(index).GetSequence(); }
 	const scripting::TSequenceMapping& GetMySequence(short index) const { return m_mySequences.At(index); }
 	bool IsCurSequence(TSequence* seqPtr) { return CurSequence_Get(0) == seqPtr; }
-	bool IsCurSequence(short seqIndex) { return CurSequence_Get(0) == GetSeqPtr(seqIndex); }
+	bool IsCurSequence(short seqIndex) { return CurSequence_Get(0) == GetSeqPtr(seqIndex); } // FUNCTION: SHH 0x105ed340
 	void ResetTargetingBone(int targetID);
 	void CharacterBound_SetParams(float Radius, float Height, bool bCharIsUpsideDown);
 	void CharacterBound_SetParams(const TVector& ep1, const TVector& ep2, float Radius, bool bCharIsUpsideDown);
