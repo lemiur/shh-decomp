@@ -181,7 +181,7 @@ struct TResourceManager
 	bool Lock(TResource_Base* resource, TTextReaderParams* readerParams);
 	TResource_Base* PreCache(const TFileName& filename, unsigned int type, unsigned int flags); // stdglobalresource.cpp:999
 	TResource_Base* PreCache(const TIDString& filename, unsigned int type, unsigned int flags); // stdglobalresource.cpp:1044
-	bool Unlock(TResource_Base* resource, bool unlockAll, bool unloadEvenIfPersistent); // stdglobalresource.cpp:1704
+	bool Unlock(TResource_Base* resource, bool unlockAll, bool unloadEvenIfPersistent); template <typename T> bool Unlock(TResource<T>& res, bool unlockAll = false, bool unloadEvenIfPersistent = false) { return Unlock(res.m_pResBase, unlockAll, unloadEvenIfPersistent); } // stdglobalresource.cpp:1704
 	bool Unlock(void* pData); // stdglobalresource.cpp:3787
 	bool QueryPath(const char* filename, unsigned int type, TFileName& path);
 	const char* QueryResourceTypeExtension(unsigned int type);

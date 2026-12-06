@@ -46,9 +46,9 @@
 #include "RndMaterial_LerpMaskSkin.h"
 #include "RndMaterial_Mirror.h"
 #include "RndMaterial_MoviePlayback.h"
-
-
-
+#include "../Geometry/RndIMM.h"
+#include "../Geometry/rndModel.h"
+#include "StdFile.h"
 
 
 
@@ -276,7 +276,7 @@ TRndMaterial::TRndMaterial() // FUNCTION: SHH 0x1105db30
 
 
 
-TRndMaterial::~TRndMaterial() // STUB: SHH 0x1105dd00 // The resource unlock expansion and destructor exception frame still differ.
+TRndMaterial::~TRndMaterial() // FUNCTION: SHH 0x1105dd00
 {
 	TRndTextureProcedureManager::ReleaseTextureProcedureXMLTemplate(this);
 
@@ -292,8 +292,8 @@ TRndMaterial::~TRndMaterial() // STUB: SHH 0x1105dd00 // The resource unlock exp
 				}
 				else if (TResourceManager::s_bUseResourceManager)
 				{
-					TResourceManager* pRes = IStandard->base.pIF->Res();
-					pRes->Unlock(m_pTextures[i].GetResourceBase(), false, false);
+					IStandard->base.pIF->Res()->Unlock(m_pTextures[i], false, false);
+
 				}
 			}
 		}
@@ -615,57 +615,57 @@ void* TRndMaterial::LoadParameterBlockFromArchive(TArchive& archive) // FUNCTION
 
 
 
-void TRndMaterial::LoadFromArchiveBinary(TArchive& archive, bool ignoreTextures) // STUB: SHH 0x1105f190 // The binary material format needs reconstruction and the shared declaration is private.
+void TRndMaterial::LoadFromArchiveBinary(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x1105f190
 {
+	archive << m_numTextures;
+	SetNumTextures(m_numTextures);
 
+	for (unsigned int i = 0; i < m_numTextures; ++i)
+	{
+		unsigned int textureNameLength;
+		archive << textureNameLength;
 
+		char* textureName = new char[textureNameLength];
+		archive.Serialize(textureName, textureNameLength);
+		if (!ignoreTextures)
+		{
+			m_pTextures[i] = TRndTexture::CreateFromAsset(textureName);
+		}
 
+		unsigned int uAddressModeUlong;
+		archive << uAddressModeUlong;
+		m_pUAddressModes[i] = static_cast<TRndUVAddressType>(uAddressModeUlong);
 
+		unsigned int vAddressModeUlong;
+		archive << vAddressModeUlong;
+		m_pVAddressModes[i] = static_cast<TRndUVAddressType>(vAddressModeUlong);
+	}
 
+	m_pVtxFormat = TRndVtxFormat::LoadFromArchive(archive, true);
+	m_pVtxFormatStatic = TRndVtxFormat::CreateStaticVtxFormat(m_pVtxFormat);
+	m_pVtxFormatStaticLightmapped = TRndVtxFormat::CreateStaticLightmappedVtxFormat(m_pVtxFormat);
+	m_pVtxFormatSkinned = TRndVtxFormat::CreateSkinnedVtxFormat(m_pVtxFormat);
 
+	archive << m_sortingGroup;
+	archive << m_zTest;
+	archive << m_zWrite;
+	archive << m_zBias;
+	archive << m_backfaceCull;
 
+	unsigned int alphaTestModeUlong;
+	archive << alphaTestModeUlong;
+	m_alphaTestMode = static_cast<TRndAlphaTestType>(alphaTestModeUlong);
 
+	archive << m_alphaTestThreshold;
 
+	unsigned int finalBlendModeUlong;
+	archive << finalBlendModeUlong;
+	m_finalBlendMode = static_cast<TRndFinalBlendType>(finalBlendModeUlong);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_alphaTestThreshold == 0.0)
+		m_alphaTestThreshold = 0.004f;
+	if (m_shadowmapAlphaTestThreshold == 0.0)
+		m_shadowmapAlphaTestThreshold = 0.004f;
 
 
 
@@ -1196,68 +1196,68 @@ void TRndMaterial::LoadFromArchiveText(TArchive& archive, bool ignoreTextures) /
 
 
 
-TRndMaterialType TRndMaterial::FindMaterialTypeFromParsingBuffer() // STUB: SHH 0x11061ae0 // The type parser needs its scanning loop and the retail public access declaration.
+TRndMaterialType TRndMaterial::FindMaterialTypeFromParsingBuffer() // FUNCTION: SHH 0x11061ae0
 {
+	TRndMaterialType type = RND_MATERIAL_NONE;
+
+	const char* buffer = TRndParser::GetCurrentBuffer();
 
 
+	TRndParser::Init();
 
+	TRndParserTokenType token = TRndParser::NextToken(buffer);
+	while (token != TOKEN_PARAMETERBLOCKBYTELENGTH)
+	{
+		switch (token)
+		{
+		case TOKEN_CLASS:
+		{	token = TRndParser::NextToken(buffer);
 
+			ASSERTMSG(token==TOKEN_STRING_CONSTANT, TString("Was expecting string constant for the material class"));
+			char* pString = TRndParser::GetLastString();
+			type = StringToEnum(pString);
+		}	break;
+		}
 
+		token = TRndParser::NextToken(buffer);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return RND_MATERIAL_NONE;
+	return type;
 }
 
 
 
-void TRndMaterial::FindMaterialSysAndClassVersionsFromParsingBuffer(unsigned int& sysVersion, unsigned int& classVersion) // STUB: SHH 0x11061c30 // Version parsing needs its scan and the retail public access declaration.
+void TRndMaterial::FindMaterialSysAndClassVersionsFromParsingBuffer(unsigned int& sysVersion, unsigned int& classVersion) // FUNCTION: SHH 0x11061c30
 {
+	const char* buffer = TRndParser::GetCurrentBuffer();
 
 
+	TRndParser::Init();
+
+	TRndParserTokenType token = TRndParser::NextToken(buffer);
+	while (token != TOKEN_PARAMETERBLOCKBYTELENGTH)
+	{
+		switch (token)
+		{
+		case TOKEN_SYSTEMVERSION:
+			token = TRndParser::NextToken(buffer);
+
+			ASSERTMSG(token==TOKEN_INTEGER_CONSTANT, TString("Was expecting integer constant for the material system version"));
+			sysVersion = TRndParser::GetLastInteger();
+			break;
+
+		case TOKEN_CLASSVERSION:
 
 
+			token = TRndParser::NextToken(buffer);
+			ASSERTMSG(token==TOKEN_INTEGER_CONSTANT, TString("Was expecting integer constant for the material class version"));
+			classVersion = TRndParser::GetLastInteger();
+			break;
+		}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		token = TRndParser::NextToken(buffer);
+	}
 }
 
 
@@ -1483,58 +1483,58 @@ void TRndMaterial::Resource_Unload(void* pData) // FUNCTION: SHH 0x11062f80
 	if (pMaterial) { delete pMaterial; }
 }
 
-void TRndMaterial::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x11062fd0 // The material dependency reader still needs the parser and texture dependency traversal.
+void TRndMaterial::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // FUNCTION: SHH 0x11062fd0
 {
+	unsigned int fileSize = archive.Length();
+	char* buffer = new char[fileSize + 1];
+	archive.Serialize(buffer, fileSize);
+	buffer[fileSize] = 0;
+
+	TRndParser::SetCurrentBuffer(buffer);
+	TRndParser::Init();
+
+	bool foundTexture = false;
+	bool finished = false;
+	TRndParserTokenType token = TRndParser::NextToken(buffer);
+
+	while (token != TOKEN_PARAMETERBLOCKBYTELENGTH && !finished)
+	{
+		switch (token)
+		{
+		case TOKEN_TEXTURE:
+		{
+			foundTexture = true;
+			token = TRndParser::NextToken(buffer);
 
 
 
 
+			ASSERTMSG(token==TOKEN_INTEGER_CONSTANT, TString("Was expecting integer constant for texture ID"));
+
+			TRndParserTokenType tokenInternal = TRndParser::NextToken(buffer);
+			tokenInternal = TRndParser::NextToken(buffer);
+			tokenInternal = TRndParser::NextToken(buffer);
 
 
 
+			ASSERTMSG(tokenInternal==TOKEN_STRING_CONSTANT, TString("Was expecting string constant for texture path"));
 
+			TFileDependency& fileDep = fileDependencies.AddAndGet(TFileDependency());
+			fileDep.m_iStreamGroup = IStandard->base.pIF->Res()->QueryStreamingGroup();
+			fileDep.m_iFileType = RESOURCETYPE_TEXTURE;
+			fileDep.m_strFileName = TIDString(TRndParser::GetLastString());
+		}
+			break;
+		default:
+			if (foundTexture)
+				finished = true;
+			break;
+		}
+		token = TRndParser::NextToken(buffer);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	delete[] buffer;
+	TRndParser::SetCurrentBuffer(0);
 
 
 
@@ -1898,29 +1898,29 @@ void TRndMaterial::CommonRender(TRndRenderable* pRenderable, const unsigned int 
 
 
 
-void TRndMaterial::PrepareForLightmapping(const TRndRenderable* pRenderable, TRndRenderableType renderableType, bool& bUseLightmaps) // STUB: SHH 0x11064760 // Lightmapping still needs the material flags and lightmap render state.
+void TRndMaterial::PrepareForLightmapping(const TRndRenderable* pRenderable, TRndRenderableType renderableType, bool& bUseLightmaps) // STUB: SHH 0x11064760
 {
+	if (pRenderable->GetLightmappedSortFlag() && TRndDisplayManager::s_useLightmaps)
+	{
+		TResource<TRndTexture> pLightmap;
+		if (renderableType == RND_RENDERABLE_IMMBATCH)
+		{
+			pLightmap = static_cast<const TRndImmGeometry*>(pRenderable)->GetLightmap();
 
+		}
+		else
+		{
+			const TRndStaticRenderable* pParent = pRenderable->m_pParent;
+			const TRndModel* pModel = static_cast<const TRndModel*>(pParent->m_pParent);
+			pLightmap = pModel->GetLightmap();
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (pLightmap.IsResourceValid())
+		{
+			SetTexture2D(9, pLightmap.GetPtr(), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+			bUseLightmaps = true;
+		}
+	}
 
 
 
@@ -2083,5 +2083,5 @@ const TArray<char const *>& TRndMaterial::GetSortingGroupTypeStrings() // FUNCTI
 
 // STUB: SHH 0x11068410 ?SetShadowmap@TRndMaterial@@SAXIPAUTRndTexture@@@Z // Shadow-map binding still needs the PC sampler state wrapper.
 // STUB: SHH 0x110684c0 ?DisableTexture@TRndDriver@@SAXI@Z // The PC state-stack or texture binding helper still needs its owning inline body.
-// STUB: SHH 0x11068560 ?IsResourceValid@?$TResource@UTRndTexture@@@@QBE_NXZ // The texture-handle instance still needs the owning load or binding path.
+// FUNCTION: SHH 0x11068560 ?IsResourceValid@?$TResource@UTRndTexture@@@@QBE_NXZ
 // STUB: SHH 0x11068610 ?IsLoaded@?$TResource@UTRndTexture@@@@QBE_NXZ // The texture-handle instance still needs the owning load or binding path.
