@@ -315,20 +315,20 @@ inline unsigned short TRndScene::GetNumActiveLists()
 	return m_numActiveLists;
 }
 
-inline TRndSceneList* TRndScene::GetSceneList(unsigned int group)
+inline void TRndSceneLinkPairManager::RemoveLink(TRndSceneLinkPair* link)
 {
-	ASSERT(group<RND_SCENE_MAX_LISTS);
-	TRndAgentInput& agentInput = m_agentInput[group];
-	int threadIndex = 0;
-	TRndSceneList* pList = &agentInput.m_inputList[threadIndex];
-	return pList;
+	TRndSceneLinkPair* pNextLink = link->m_pNext;
+	TRndSceneLinkPair** ppLink = link->m_ppThis;
+	*link->m_ppThis = pNextLink;
+	if (pNextLink)
+	{
+		pNextLink->m_ppThis = ppLink;
+	}
+	else
+	{
+		m_ppTail = ppLink;
+	}
 }
-
-
-
-
-
-
 
 
 
@@ -450,20 +450,20 @@ inline bool TRndScene::IsListOwnedByThisThread(unsigned int group) // FUNCTION: 
 	return m_agentInput[group].m_ownerID == Threading_GetCurrentThreadId();
 }
 
-inline void TRndSceneLinkPairManager::RemoveLink(TRndSceneLinkPair* link)
+
+
+inline TRndSceneList* TRndScene::GetSceneList(unsigned int group) // FUNCTION: SHH 0x107d6080
 {
-	TRndSceneLinkPair* pNextLink = link->m_pNext;
-	TRndSceneLinkPair** ppLink = link->m_ppThis;
-	*link->m_ppThis = pNextLink;
-	if (pNextLink)
-	{
-		pNextLink->m_ppThis = ppLink;
-	}
-	else
-	{
-		m_ppTail = ppLink;
-	}
+	ASSERT(group<RND_SCENE_MAX_LISTS);
+	TRndAgentInput& agentInput = m_agentInput[group];
+	int threadIndex = 0;
+	TRndSceneList* pList = &agentInput.m_inputList[threadIndex];
+	return pList;
 }
+
+
+
+
 
 
 

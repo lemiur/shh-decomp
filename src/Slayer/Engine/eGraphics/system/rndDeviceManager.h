@@ -94,7 +94,7 @@ private:
 	static bool s_bReadyForRendering;
 	static bool s_bEnableMovieSynchronization;
 	static volatile bool s_bActivated; // volatile: retail decorated name and X360 type
-
+public: static void EnableMovieSynchronization(bool bEnable) { s_bEnableMovieSynchronization = bEnable; } private:
 
 
 
@@ -335,5 +335,7 @@ inline float TRndDeviceManager::GetTimeDeltaSecs()
 }
 
 inline bool TRndDeviceManager::RenderTargetsWereReset() { return s_renderTargetsWereReset; }
+
+extern unsigned int g_loadingThreadID;
 
 #endif

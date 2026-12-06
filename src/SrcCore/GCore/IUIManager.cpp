@@ -18,7 +18,8 @@ namespace _UI { struct TUIFont; }
 #include <algorithm>
 #include <limits.h>
 #include "../../Slayer/StdOS/PC/StdThreading_PCXbox.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+// include: c:\slayer\pc\slayer\engine\egraphics
+#include "Scene/RndScene.h"
 #include "MouseCursor.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
 #include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
@@ -198,26 +199,26 @@ void _UI::TUISimpleRenderParameters::JustifyVertically(UIJustification eJustific
 }
 
 
-void _UI::TUISimpleRenderParameters::Rotate(int degrees) // STUB: SHH 0x107cbbd0
+void _UI::TUISimpleRenderParameters::Rotate(int degrees) // FUNCTION: SHH 0x107cbbd0
 {
-	// statement
+	if (degrees == 0)
+		return;
+	float width = GetWidth();
+	float height = GetHeight();
+	float centerX = GetCenterX();
+	float centerY = GetCenterY();
+	float half_w = width / 2.0f;
+	float half_h = height / 2.0f;
+	TVector rx(MCos(degrees * 0.017453292f), MSin(degrees * 0.017453292f), 0.0f);
+	TVector ry(MSin(degrees * 0.017453292f), -MCos(degrees * 0.017453292f), 0.0f);
+	TVector center(centerX, centerY, 0.0f);
+	VertexList[0].position = center + rx * -half_w + ry * half_h;
+	VertexList[1].position = center + rx * -half_w + ry * -half_h;
+	VertexList[2].position = center + rx * half_w + ry * half_h;
+	VertexList[3].position = center + rx * half_w + ry * -half_h;
 
 
 
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
 }
 
 
@@ -618,31 +619,31 @@ void _UI::TUIScreen::ChangeInputFocus(TIDString newFocusName, bool bForceRefresh
 	ChangeInputFocus(rtti_cast<TUIControllerInputListener>(GetController(newFocusName)), bForceRefresh);
 }
 
-void _UI::TUIScreen::ChangeInputFocus(_UI::TUIControllerInputListener* pNewFocus, bool bForceRefresh) // STUB: SHH 0x107cd3b0
+void _UI::TUIScreen::ChangeInputFocus(_UI::TUIControllerInputListener* pNewFocus, bool bForceRefresh) // FUNCTION: SHH 0x107cd3b0
 {
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
+	if (pNewFocus && pNewFocus->GetName() == GetCurrentInputFocus())
+	{
+		if (bForceRefresh)
+			pNewFocus->OnGainedInputFocus();
+		return;
+	}
+	TUIControllerInputListener* pOldFocus = rtti_cast<TUIControllerInputListener>(GetController(GetCurrentInputFocus()));
+	if (pOldFocus)
+		pOldFocus->OnLostInputFocus();
+	if (pNewFocus)
+	{
+		m_currentFocus = pNewFocus->GetName();
+		pNewFocus->OnGainedInputFocus();
+	}
+	else
+	{
+		m_currentFocus = TIDStringLiteral("");
+	}
 
 
-	// statement
+
+
+
 
 }
 
@@ -778,10 +779,10 @@ _UI::TUIScreenList::~TUIScreenList() // FUNCTION: SHH 0x107cd880
 	ClearAndDelete(m_dFonts);
 }
 
-void _UI::TUIScreenList::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107cd960 // Recover the four serializers and their formatter temporary layout.
+void _UI::TUIScreenList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107cd960
 {
-	f.XML_ElementInstanceList(TUITextColorSerializer(m_pManager), m_dTextColors, INT_MAX);
-	f.XML_ElementInstanceList(TUIFontSerializer(m_pManager), m_dFonts, INT_MAX);
+	f.XML_ElementInstanceList(TUITextColorSerializer(GetManager()), m_dTextColors, INT_MAX);
+	f.XML_ElementInstanceList(TUIFontSerializer(GetManager()), m_dFonts, INT_MAX);
 	f.XML_ChildValueList("ScreenFileName", m_dScreenXMLFileList);
 	f.XML_Attr("FirstScreen", m_firstScreen);
 	f.XML_Attr("ForegroundScreen", m_foregroundScreen);
@@ -796,18 +797,17 @@ void _UI::TUIScreenList::InitializeFonts() // FUNCTION: SHH 0x107cda30
 	}
 }
 
-void _UI::TUIScreenList::LoadScreens() // STUB: SHH 0x107cda90 // Retail zeroes a byte flag below xmlFileName before constructing it (frame 4 bytes larger); the rest agrees.
+void _UI::TUIScreenList::LoadScreens() // FUNCTION: SHH 0x107cda90
 {
 	if (m_dScreenList.IsEmpty())
 	{
-		for (int i = 0, num = m_dScreenXMLFileList.Length(); i < num; ++i)
+		for (int i = 0, maxLength = m_dScreenXMLFileList.Length(); i < maxLength; ++i)
 		{
 			TUIScreen* pNewScreen = new TUIScreen(this);
 			TString fileName = m_dScreenXMLFileList[i];
+			bool bSuccess = false;
 			TFileName xmlFileName(fileName, LOWERCASE);
 			TFileName fullPath;
-
-
 
 			IStandard->base.pIF->pRes->QueryPath(xmlFileName.GetFile(REMOVE_EXT), RESOURCETYPE_XML, fullPath);
 
@@ -824,23 +824,23 @@ void _UI::TUIScreenList::LoadScreens() // STUB: SHH 0x107cda90 // Retail zeroes 
 
 }
 
-void _UI::TUIScreenList::PreCache() // STUB: SHH 0x107cdcc0
+void _UI::TUIScreenList::PreCache() // FUNCTION: SHH 0x107cdcc0
 {
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
+	for (int i = 0, maxLength = m_dScreenXMLFileList.Length(); i < maxLength; ++i)
+	{
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+			IStandard->base.pIF->pRes->QueryResourceExists(m_dScreenXMLFileList[i], RESOURCETYPE_BINARY_XML))
+		{
+			IStandard->base.pIF->pRes->PreCache(m_dScreenXMLFileList[i], RESOURCETYPE_BINARY_XML, 0);
+		}
+		else
+		{
+			IStandard->base.pIF->pRes->PreCache(m_dScreenXMLFileList[i], RESOURCETYPE_XML, 0);
+		}
+	}
+	LoadScreens();
+	for (int i = 0; i < m_dScreenList.Length(); ++i)
+		m_dScreenList[i]->PreCache();
 }
 
 void _UI::TUIScreenList::FreeLevelData() // FUNCTION: SHH 0x107cdf00
@@ -1144,21 +1144,21 @@ void _UI::TUIScreenList::UntriggerController(const TIDString& name, _UI::TUICont
 
 
 
-_UI::TUICamera::TUICamera() // STUB: SHH 0x107ce8c0
+_UI::TUICamera::TUICamera() // FUNCTION: SHH 0x107ce8c0
 {
+	float width, height;
+	TRndDeviceManager::GetCanvasResolution(width, height, 0);
+	TMatrix4 camMtx;
+	camMtx.Identity();
+	camMtx.rl = TVector(0.0f, 0.0f, 0.0f);
+	m_pCamera = new TRndCamera(0);
+	m_pCamera->SetMatrix(camMtx);
+	m_pCamera->SetViewport(0, 0, (int)width, (int)height);
+	m_pCamera->SetClearFunction(0x50, TColor(0), 1.0f, 0);
 
 
-	// statement
 
 
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
 }
 
 _UI::TUICamera::~TUICamera() // FUNCTION: SHH 0x107cea90
@@ -1589,63 +1589,61 @@ _UI::UIAspectRatio _UI::IUIManager::GetUIAspectRatio() const // FUNCTION: SHH 0x
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-_UI::TUIController* _UI::IUIManager::ConstructCustomControllers(TXMLPropertyFormatter& f, const char* name, _UI::TUIController* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // STUB: SHH 0x107cff60
+_UI::TUIElement* _UI::IUIManager::ConstructCustomElements(TXMLPropertyFormatter& f, const char* name, bool bSerialize, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107cfda0
 {
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	if (StrICmp(name, "TextColor") == 0) { TUITextColor* p = new TUITextColor(); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Font") == 0) { TUIFont* p = new TUIFont(); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "InputTrigger") == 0) { TUIInputTrigger* p = new TUIInputTrigger(pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+
+	return 0;
+}
+
+_UI::TUIController* _UI::IUIManager::ConstructCustomControllers(TXMLPropertyFormatter& f, const char* name, _UI::TUIController* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // FUNCTION: SHH 0x107cff60
+{
+	if (StrICmp(name, "Controller") == 0) { TUIController* p = new TUIController(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "ScriptTrigger") == 0) { TUIControllerScriptTrigger* p = new TUIControllerScriptTrigger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "ConditionalTrigger") == 0) { TUIControllerConditionalTrigger* p = new TUIControllerConditionalTrigger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "InputListener") == 0) { TUIControllerInputListener* p = new TUIControllerInputListener(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "InputFocusChanger") == 0) { TUIControllerInputFocusChanger* p = new TUIControllerInputFocusChanger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "InputDisable") == 0) { TUIControllerInputDisable* p = new TUIControllerInputDisable(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Sound") == 0) { TUIControllerSound* p = new TUIControllerSound(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Dialogue") == 0) { TUIControllerDialogue* p = new TUIControllerDialogue(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "OnOffSwitch") == 0) { TUIControllerOnOffSwitch* p = new TUIControllerOnOffSwitch(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "AlphaChanger") == 0) { TUIControllerAlphaChanger* p = new TUIControllerAlphaChanger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "ScaleChanger") == 0) { TUIControllerScaleChanger* p = new TUIControllerScaleChanger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "PositionChanger") == 0) { TUIControllerPositionChanger* p = new TUIControllerPositionChanger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "TextSwitcher") == 0) { TUIControllerTextSwitcher* p = new TUIControllerTextSwitcher(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "TextColorSwitcher") == 0) { TUIControllerTextColorSwitcher* p = new TUIControllerTextColorSwitcher(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "TextureSwitcher") == 0) { TUIControllerTextureSwitcher* p = new TUIControllerTextureSwitcher(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "MeshSwitcher") == 0) { TUIControllerMeshSwitcher* p = new TUIControllerMeshSwitcher(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "TextureColorSwitcher") == 0) { TUIControllerTextureColorSwitcher* p = new TUIControllerTextureColorSwitcher(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Timer") == 0) { TUIControllerTimer* p = new TUIControllerTimer(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "RandomTimer") == 0) { TUIControllerRandomTimer* p = new TUIControllerRandomTimer(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "MovementTimer") == 0) { TUIControllerMovementTimer* p = new TUIControllerMovementTimer(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "AlphaTimer") == 0) { TUIControllerAlphaTimer* p = new TUIControllerAlphaTimer(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "ScaleTimer") == 0) { TUIControllerScaleTimer* p = new TUIControllerScaleTimer(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "RotationTimer") == 0) { TUIControllerRotationTimer* p = new TUIControllerRotationTimer(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "LerpTimer") == 0) { TUIControllerLerpTimer* p = new TUIControllerLerpTimer(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "ColorTimer") == 0) { TUIControllerColorTimer* p = new TUIControllerColorTimer(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "ScreenChanger") == 0) { TUIControllerScreenChanger* p = new TUIControllerScreenChanger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "ForegroundScreenTrigger") == 0) { TUIControllerForegroundScreenTrigger* p = new TUIControllerForegroundScreenTrigger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "BackgroundScreenTrigger") == 0) { TUIControllerBackgroundScreenTrigger* p = new TUIControllerBackgroundScreenTrigger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "GameFreezeTrigger") == 0) { TUIControllerGameFreezeTrigger* p = new TUIControllerGameFreezeTrigger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "GameOverrideFreezeTrigger") == 0) { TUIControllerGameOverrideFreezeTrigger* p = new TUIControllerGameOverrideFreezeTrigger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "GameResumeFreezeTrigger") == 0) { TUIControllerGameResumeFreezeTrigger* p = new TUIControllerGameResumeFreezeTrigger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "MapLaunchTrigger") == 0) { TUIControllerMapLaunchTrigger* p = new TUIControllerMapLaunchTrigger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "AnimatedTextureController") == 0) { TUIControllerAnimatedTexture* p = new TUIControllerAnimatedTexture(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "TriggerRandom") == 0) { TUIControllerTriggerRandom* p = new TUIControllerTriggerRandom(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Untrigger") == 0) { TUIControllerUntrigger* p = new TUIControllerUntrigger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Movie") == 0) { TUIControllerMovie* p = new TUIControllerMovie(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "VisualEffectTrigger") == 0) { TUIControllerVisualEffectTrigger* p = new TUIControllerVisualEffectTrigger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "AdjustForLanguage") == 0) { TUIControllerAdjustForLanguage* p = new TUIControllerAdjustForLanguage(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "AdjustForAspectRatio") == 0) { TUIControllerAdjustForAspectRatio* p = new TUIControllerAdjustForAspectRatio(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "StartingLineChanger") == 0) { TUIControllerStartingLineChanger* p = new TUIControllerStartingLineChanger(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "TextFontSwitcher") == 0) { TUIControllerTextFontSwitcher* p = new TUIControllerTextFontSwitcher(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "StreamGroup") == 0) { TUIControllerStreamGroup* p = new TUIControllerStreamGroup(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "CursorController") == 0) { TUICursorController* p = new TUICursorController(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "CursorHoverController") == 0) { TUICursorHoverController* p = new TUICursorHoverController(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
 
 	return 0;
 }
@@ -1657,16 +1655,17 @@ _UI::TUIScreen* _UI::IUIManager::ConstructCustomScreens(TXMLPropertyFormatter& f
 	return 0;
 }
 
-_UI::TUIScreenItem* _UI::IUIManager::ConstructCustomScreenItems(TXMLPropertyFormatter& f, const char* name, _UI::TUIScreenItem* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // STUB: SHH 0x107d1d70
+_UI::TUIScreenItem* _UI::IUIManager::ConstructCustomScreenItems(TXMLPropertyFormatter& f, const char* name, _UI::TUIScreenItem* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // FUNCTION: SHH 0x107d1d70
 {
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	if (StrICmp(name, "ScreenItem") == 0) { TUIScreenItem* p = new TUIScreenItem(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Text") == 0) { TUITextScreenItem* p = new TUITextScreenItem(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "NonLocalizedText") == 0) { TUINonLocalizedTextScreenItem* p = new TUINonLocalizedTextScreenItem(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Texture") == 0) { TUITextureScreenItem* p = new TUITextureScreenItem(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "HeavyTexture") == 0) { TUIHeavyTextureScreenItem* p = new TUIHeavyTextureScreenItem(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Mesh") == 0) { TUIMeshScreenItem* p = new TUIMeshScreenItem(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "Light") == 0) { TUILightScreenItem* p = new TUILightScreenItem(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "WordWrappedText") == 0) { TUIWordWrappedTextScreenItem* p = new TUIWordWrappedTextScreenItem(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
+	if (StrICmp(name, "MouseCursor") == 0) { TUIMouseCursorScreenItem* p = new TUIMouseCursorScreenItem(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
 
 	return 0;
 }
@@ -1696,92 +1695,88 @@ void _UI::IUIManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapE
 	}
 }
 
-
-void _UI::IUIManager::RenderTexture(_UI::TUISimpleRenderParameters& params) // STUB: SHH 0x107d2350
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
+void _UI::IUIManager::RenderTexture(_UI::TUISimpleRenderParameters& params) // STUB: SHH 0x107d2350 (98.9%, 4b frame diff from RndImm.hpp inline)
 {
-	// statement
+	if (params.TextureOverride)
+	{
+		TRndImm::SetMaterial(params.TextureOverride, params.RenderFlags, (TRndFinalBlendType)params.FinalBlendType, RND_ALPHATEST_GREATER, 2.0f);
+	}
+	else if (params.Texture.IsPtrValid())
+	{
+		TRndImm::SetMaterial(params.Texture, params.RenderFlags, (TRndFinalBlendType)params.FinalBlendType, RND_ALPHATEST_GREATER, 2.0f);
+	}
+	else
+	{
+		return;
+	}
 
-	// statement
+	TRndImmStreamAPI* pVtx = TRndImm::Begin(Get2DRenderList(params.Post3D), 1, 4, RND2DCOORD_VIRTUAL, 3);
+	if (pVtx)
+	{
+		pVtx->SetPosition(params.VertexList[0].position.x, params.VertexList[0].position.y, 0.0f);
+		pVtx->SetColor(params.VertexList[0].color);
+		pVtx->SetUV(params.VertexList[0].U, params.VertexList[0].V);
+		pVtx->Next();
 
-	// statement
+		pVtx->SetPosition(params.VertexList[1].position.x, params.VertexList[1].position.y, 0.0f);
+		pVtx->SetColor(params.VertexList[1].color);
+		pVtx->SetUV(params.VertexList[1].U, params.VertexList[1].V);
+		pVtx->Next();
 
-	// statement
+		pVtx->SetPosition(params.VertexList[2].position.x, params.VertexList[2].position.y, 0.0f);
+		pVtx->SetColor(params.VertexList[2].color);
+		pVtx->SetUV(params.VertexList[2].U, params.VertexList[2].V);
+		pVtx->Next();
 
+		pVtx->SetPosition(params.VertexList[3].position.x, params.VertexList[3].position.y, 0.0f);
+		pVtx->SetColor(params.VertexList[3].color);
+		pVtx->SetUV(params.VertexList[3].U, params.VertexList[3].V);
+		pVtx->Next();
 
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
+		TRndImm::End();
+	}
 }
 
-void _UI::IUIManager::RenderTexture(_UI::TUIAdvancedRenderParameters& params) // STUB: SHH 0x107d25c0
+void _UI::IUIManager::RenderTexture(_UI::TUIAdvancedRenderParameters& params) // STUB: SHH 0x107d25c0 (99.2%, 4b frame diff from RndImm.hpp inline)
 {
-	// statement
+	if (!params.Texture)
+		return;
 
+	TRndImm::SetMaterial(params.Texture, params.RenderFlags, RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
+	TRndImmStreamAPI* pVtx = TRndImm::Begin(params.RenderList, 1, 4, (eRndCoordSystem)params.CoordinateSystem, 3);
+	if (pVtx)
+	{
+		switch (params.CoordinateSystem)
+		{
+		case RND3DCOORD:
+			TRndImm::SetWorldMtx(&params.Matrix);
+			break;
+		}
 
-	// statement
+		pVtx->SetPosition(params.VertexList[0].position.x, params.VertexList[0].position.y, 0.0f);
+		pVtx->SetColor(params.VertexList[0].color);
+		pVtx->SetUV(params.VertexList[0].U, params.VertexList[0].V);
+		pVtx->Next();
 
-	// statement
+		pVtx->SetPosition(params.VertexList[1].position.x, params.VertexList[1].position.y, 0.0f);
+		pVtx->SetColor(params.VertexList[1].color);
+		pVtx->SetUV(params.VertexList[1].U, params.VertexList[1].V);
+		pVtx->Next();
 
-	// statement
+		pVtx->SetPosition(params.VertexList[2].position.x, params.VertexList[2].position.y, 0.0f);
+		pVtx->SetColor(params.VertexList[2].color);
+		pVtx->SetUV(params.VertexList[2].U, params.VertexList[2].V);
+		pVtx->Next();
 
-	// statement
+		pVtx->SetPosition(params.VertexList[3].position.x, params.VertexList[3].position.y, 0.0f);
+		pVtx->SetColor(params.VertexList[3].color);
+		pVtx->SetUV(params.VertexList[3].U, params.VertexList[3].V);
+		pVtx->Next();
 
-
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
+		TRndImm::End();
+	}
 }
 
 
@@ -2069,8 +2064,47 @@ void _UI::IUIManager::DisableCursor() // FUNCTION: SHH 0x107d29f0
 
 
 
+
+#include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint.h"
+#include "TGCoreInterface.h"
+
 namespace _UI
 {
+unsigned long LoadingScreenThread(void* pParam) // FUNCTION: SHH 0x107d2aa0
+{
+	g_loadingThreadID = Threading_GetCurrentThreadId();
+	ILoadingScreenManager* pManager = static_cast<ILoadingScreenManager*>(pParam);
+	ILoadingScreenManager::s_pLoadingThreadSignal->WaitDone();
+	ILoadingScreenManager::s_pLoadingThreadSignal->Reset();
+
+	float fTick = 1.0f / 30.0f;
+	unsigned int sleepTime = (unsigned int)(fTick * 1000.0f);
+	while (!ILoadingScreenManager::LoadingScreen_ShutdownRequested())
+	{
+		ILoadingScreenManager::m_bLoadingScreenActive = true;
+		TRndDeviceManager::SetOwnerThread();
+		TRndScene::SetThreadOwnership(TRndScene::GetLoadingScreenListID());
+		TRndDeviceManager::EnableMovieSynchronization(false);
+		while (ILoadingScreenManager::LoadingScreen_IsGameLoading())
+		{
+			TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection((STD_CRITSEC_CATEGORY)0x22));
+			TRndVisualHintManager::BeginFrame();
+			pManager->LoadingScreen_Tick(fTick);
+			pManager->LoadingScreen_Render();
+			TRndVisualHintManager::EndFrame();
+			Threading_Sleep((float)sleepTime, true);
+		}
+		TRndDeviceManager::EnableMovieSynchronization(true);
+		TRndScene::GetSceneList(TRndScene::GetLoadingScreenListID())->Clear();
+		TRndDisplayManager::Present();
+		ILoadingScreenManager::m_bLoadingScreenActive = false;
+		ILoadingScreenManager::s_pLoadingThreadSync->Set();
+		ILoadingScreenManager::s_pLoadingThreadSignal->WaitDone();
+		ILoadingScreenManager::s_pLoadingThreadSignal->Reset();
+	}
+	return 1;
+}
+
 INSTANCE_IMPLEMENT(ILoadingScreenManager, IUIManager) // FUNCTION: SHH 0x107d2c50 // FUNCTION: SHH 0x107d2c60 // FUNCTION: SHH 0x107d2c70 // FUNCTION: SHH 0x107d2c80 // FUNCTION: SHH 0x107d2c90
 }
 volatile bool _UI::ILoadingScreenManager::m_bGameIsLoading = false; // volatile: X360 PDB
@@ -2095,21 +2129,19 @@ _UI::ILoadingScreenManager::~ILoadingScreenManager() // FUNCTION: SHH 0x107d2d10
 	s_pLoadingThreadSync = 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void _UI::ILoadingScreenManager::LoadingScreen_Start() // FUNCTION: SHH 0x107d2e00
+{
+	if (!m_spInstance)
+	{
+		s_pLoadingThreadSignal = new TSynchronizationEvent(false, false);
+		s_pLoadingThreadSync = new TSynchronizationEvent(false, false);
+		if (TGCoreInterface::GetGCoreInterface())
+			m_spInstance = TGCoreInterface::GetGCoreInterface()->CreateLoadingScreen();
+		else
+			m_spInstance = new ILoadingScreenManager;
+	}
+	m_spInstance->LoadingScreen_Init();
+}
 
 void _UI::ILoadingScreenManager::LoadingScreen_Stop() // FUNCTION: SHH 0x107d2f70
 {
@@ -2125,74 +2157,53 @@ void _UI::ILoadingScreenManager::LoadingScreen_Shutdown() // FUNCTION: SHH 0x107
 		m_spInstance->LoadingScreen_Destroy();
 }
 
-bool _UI::ILoadingScreenManager::LoadingScreen_Init() // STUB: SHH 0x107d2fd0
+bool _UI::ILoadingScreenManager::LoadingScreen_Init() // FUNCTION: SHH 0x107d2fd0
 {
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-
-
-	return false;
+	CreateUIStreamingBucket();
+	if (!m_bInitialized)
+	{
+		SetXMLFileName(IStandard->base.pIF->pStaticParams->strLoadingScreenXmlName);
+		TFileName xmlFileName(m_xmlFileName, LOWERCASE);
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+			IStandard->base.pIF->pRes->QueryResourceExists(xmlFileName, RESOURCETYPE_BINARY_XML))
+		{
+			IStandard->base.pIF->pRes->PreCache(xmlFileName, RESOURCETYPE_BINARY_XML, 0);
+		}
+		else
+		{
+			IStandard->base.pIF->pRes->PreCache(xmlFileName, RESOURCETYPE_XML, 0);
+		}
+		ParseXMLFile();
+		if (m_pScreenList)
+		{
+			m_pScreenList->PreCache();
+			HandleEvent(UIEvent_Precache);
+			m_pScreenList->Init();
+			HandleEvent(UIEvent_Init);
+		}
+		m_bInitialized = true;
+	}
+	TGO::EnableHUD(true);
+	if (m_pScreenList)
+	{
+		m_pScreenList->Reset();
+		m_pScreenList->InitInLevel();
+		HandleEvent(UIEvent_InitInLevel);
+	}
+	m_bGameIsLoading = true;
+	if (!m_pThread)
+	{
+		m_pThread = new TThread(LoadingScreenThread, this, "LoadingScreenThread", TThread::PRIORITY_NORMAL, 1, 0x40000, 0);
+		m_pThread->Resume();
+	}
+	else if (m_bLoadingScreenActive)
+	{
+		s_pLoadingThreadSync->WaitDone();
+		s_pLoadingThreadSync->Reset();
+	}
+	s_pLoadingThreadSignal->Set();
+	m_bWtf = true;
+	return true;
 }
 
 
@@ -2242,8 +2253,14 @@ void _UI::ILoadingScreenManager::LoadingScreen_Disable() // FUNCTION: SHH 0x107d
 	CleanupSingleton();
 }
 
-
-
+void _UI::ILoadingScreenManager::CleanupSingleton() // FUNCTION: SHH 0x107d3340
+{
+	IUIManager::CleanupSingleton();
+	if (m_pScreenList && m_pScreenList->GetScreen(TIDStringLiteral("LoadingScreen")))
+	{
+		TriggerScript(TIDStringLiteral("LoadingScreenScript"), TIDStringLiteral("CleanupTips"));
+	}
+}
 
 void _UI::ILoadingScreenManager::LoadingScreen_Destroy() // FUNCTION: SHH 0x107d34a0
 {

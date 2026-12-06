@@ -121,7 +121,7 @@ public:
 	void SetDepthBias(const float bias) { m_depthBias = bias; }
 	void SetSlopeBias(const float bias) { m_slopeBias = bias; }
 	void SetViewport(const TRectangle& dimensions);
-	void SetViewport(const int vx, const int vy, const int vwidth, const int vheight);
+	void SetViewport(const int vx, const int vy, const int vwidth, const int vheight) { SetViewport(TRectangle((float)vx, (float)vy, (float)vwidth, (float)vheight)); }
 	void SetDepthRange(const float minz, const float maxz);
 	void SetTextureViewport(const TRectangle& dimensions);
 	void SetClearFunction(const unsigned char flags, const TColor, const float, const unsigned int);
