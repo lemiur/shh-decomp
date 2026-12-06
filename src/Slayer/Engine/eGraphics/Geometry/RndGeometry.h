@@ -59,7 +59,7 @@ public:
 	unsigned int m_profileNumPolys;
 	virtual const TRndBlendShapeMapper* GetBlendShapeMapper() const;
 	bool IsSkinned();
-private:
+private: friend struct TRndMeshStatic; friend struct TRndMesh;
 	unsigned int m_renderRangeStart;
 	unsigned int m_renderRangeCount;
 	unsigned int m_numVtx;
@@ -79,7 +79,7 @@ public:
 	void LoadFromArchive(TArchive& archive);
 	void LoadBlendShapeData(TArchive& archive);
 	void LoadHackForVertexBufferSkinning();
-	void SetFlags(unsigned int flags);
+	void SetFlags(unsigned int flags) { m_flags |= flags; }
 	unsigned int GetFlags(unsigned int) const;
 	unsigned int GetNumVtx() const;
 	unsigned int GetNumVtxStreams() const;
@@ -94,7 +94,7 @@ public:
 
 struct TRndGeometryRef : public TRndRenderable
 {
-	TRndGeometry* m_pTemplate;
+	TRndGeometry* m_pTemplate; void SetTemplate(TRndGeometry* pTemplate) { m_pTemplate = pTemplate; }
 	TRndGeometryRef();
 	virtual ~TRndGeometryRef() {}
 	virtual void PrepareRender();
