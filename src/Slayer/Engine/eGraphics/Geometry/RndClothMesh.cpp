@@ -35,8 +35,8 @@ struct TRndClothDeferredJob
 	TRndClothDeferredJob* m_pNext;
 };
 static void TeleportBindings(const TMatrix4& worldTransform, TRndClothMeshSkinnedBinding* pBindings, unsigned int numBindings);
-
-
+#include "../Scene/RndScene.h"
+#include "../Helpers/Rnd3DPrim.h"
 
 
 
@@ -753,16 +753,52 @@ void TRndClothMesh::SynchronizeForMultithreading() // FUNCTION: SHH 0x110325d0
 
 
 
+static inline void CopySkinningWeightsAndIndices(const float* pSrcWeights, const int* pSrcIndices, float* pDstWeights, unsigned int* pDstIndices)
+{
+	for (unsigned int i = 0; i < 4; ++i)
+	{
+		pDstWeights[i] = pSrcWeights[i];
+		pDstIndices[i] = pSrcIndices[i];
+	}
+}
 
 
 
 
 
 
+void TRndClothMesh::ExtractAttachmentBindings(const TRndClothMeshData* pClothMeshData) // FUNCTION: SHH 0x11032ca0
+{
+	ASSERT(m_pAttachmentBindings == NULL);
+	ASSERT(m_numOfAttachmentBindings == 0);
 
+	unsigned int numAttachments = 0;
+	for (unsigned int i = 0; i < (unsigned int)pClothMeshData->Vertices.Length(); ++i)
+	{
+		if (pClothMeshData->Vertices[i]->IsBoundVertex)
+			++numAttachments;
+	}
 
+	m_pAttachmentBindings = (TRndClothMeshSkinnedBinding*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshSkinnedBinding) * numAttachments);
+	for (unsigned int i = 0; i < (unsigned int)pClothMeshData->Vertices.Length(); ++i)
+	{
+		if (pClothMeshData->Vertices[i]->IsBoundVertex)
+		{
+			CopySkinningWeightsAndIndices(pClothMeshData->Vertices[i]->SkinningWeights, pClothMeshData->Vertices[i]->SkinningIndices,
+				m_pAttachmentBindings[m_numOfAttachmentBindings].m_skinningWeights, m_pAttachmentBindings[m_numOfAttachmentBindings].m_skinningIndices);
 
+			m_pAttachmentBindings[m_numOfAttachmentBindings].m_bindPosePosition = TRndClothMeshVector(pClothMeshData->Vertices[i]->VertexInModelSpace);
+			m_pAttachmentBindings[m_numOfAttachmentBindings].m_finalPosition = m_pAttachmentBindings[m_numOfAttachmentBindings].m_bindPosePosition;
+			m_pAttachmentBindings[m_numOfAttachmentBindings].m_currentPosition = m_pAttachmentBindings[m_numOfAttachmentBindings].m_bindPosePosition;
+			m_pAttachmentBindings[m_numOfAttachmentBindings].m_previousPosition = m_pAttachmentBindings[m_numOfAttachmentBindings].m_bindPosePosition;
+			m_pAttachmentBindings[m_numOfAttachmentBindings].m_originalPositionIndex = i;
+			m_pAttachmentBindings[m_numOfAttachmentBindings].m_enabled = true;
+			m_pAttachmentBindings[m_numOfAttachmentBindings].m_updateFlag = 0;
 
+			++m_numOfAttachmentBindings;
+		}
+	}
+}
 
 
 
@@ -775,96 +811,60 @@ void TRndClothMesh::SynchronizeForMultithreading() // FUNCTION: SHH 0x110325d0
 
 
 
+void TRndClothMesh::ExtractRenderData(const TRndClothMeshData* pClothMeshData) // FUNCTION: SHH 0x110330a0
+{
+	TTrivialMemoryPool::Enable();
 
+	ASSERT(pClothMeshData != NULL);
 
 
 
+	m_pNormals = (TRndClothMeshVector*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshVector) * m_numOfVertices);
+	m_pTangents = (TRndClothMeshVector*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshVector) * m_numOfVertices);
+	m_pBitangents = (TRndClothMeshVector*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshVector) * m_numOfVertices);
 
+	MemSet(m_pNormals, 0, sizeof(TRndClothMeshVector) * m_numOfVertices);
+	MemSet(m_pTangents, 0, sizeof(TRndClothMeshVector) * m_numOfVertices);
+	MemSet(m_pBitangents, 0, sizeof(TRndClothMeshVector) * m_numOfVertices);
 
 
 
+	m_numOfRenderVertexUVs = pClothMeshData->Vertices.Length();
+	m_pRenderVertexUVs = (TRndClothMeshRenderVertexUV*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshRenderVertexUV) * m_numOfRenderVertexUVs);
+	for (unsigned int i = 0; i < m_numOfRenderVertexUVs; ++i)
+	{
+		m_pRenderVertexUVs[i].m_s = pClothMeshData->Vertices[i]->UV[0];
+		m_pRenderVertexUVs[i].m_t = pClothMeshData->Vertices[i]->UV[1];
+	}
 
 
 
+	m_numOfRenderTriangles = pClothMeshData->Triangles.Length();
+	m_pRenderTriangles = new TRndClothMeshRenderTriangle[m_numOfRenderTriangles];
+	for (unsigned int i = 0; i < m_numOfRenderTriangles; ++i)
+	{
+		m_pRenderTriangles[i].m_indices[0] = pClothMeshData->Triangles[i]->Indices[0];
+		m_pRenderTriangles[i].m_indices[1] = pClothMeshData->Triangles[i]->Indices[1];
+		m_pRenderTriangles[i].m_indices[2] = pClothMeshData->Triangles[i]->Indices[2];
+	}
 
 
 
+	m_numOfCollisionTriangles = pClothMeshData->CollisionTriangles.Length();
+	m_pCollisionTriangles = new TRndClothMeshCollisionTriangle[m_numOfCollisionTriangles];
+	for (unsigned int i = 0; i < m_numOfCollisionTriangles; ++i)
+	{
+		m_pCollisionTriangles[i].m_indices[0] = pClothMeshData->CollisionTriangles[i]->Indices[0];
+		m_pCollisionTriangles[i].m_indices[1] = pClothMeshData->CollisionTriangles[i]->Indices[1];
+		m_pCollisionTriangles[i].m_indices[2] = pClothMeshData->CollisionTriangles[i]->Indices[2];
+	}
 
 
 
+	UpdateRenderData(true);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTrivialMemoryPool::Disable();
+}
 
 
 
@@ -1205,12 +1205,12 @@ void TRndClothMesh::GetCurrentIterationsAndTimestep(unsigned int& newNumIteratio
 	m_previousTimeStamp = currentTimeStamp;
 	if (delta > 16.0f)
 	{
-		int numOfFrames;
-		numOfFrames = Ceil(delta / 16.0f);
+		unsigned int numOfFrames = Ceil(delta / 16.0f);
+
 		newNumIterations = numOfFrames * m_numOfIterations;
 
 		unsigned int numCollisionIterations = ComputeNumOfAdditionalIterationsRequiredForSuddenChanges();
-		newNumIterations = MathMax(newNumIterations, numCollisionIterations);
+		newNumIterations = (newNumIterations >= numCollisionIterations) ? newNumIterations : numCollisionIterations;
 		newTimeStep *= static_cast<float>(m_numOfIterations) / newNumIterations;
 
 		enum { MaxIterations = 32 };
@@ -1727,41 +1727,41 @@ bool TRndClothMesh::HasChangedSuddenly() // STUB: SHH 0x11036cf0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+unsigned int TRndClothMesh::ComputeNumOfAdditionalIterationsRequiredForSuddenChanges() const // STUB: SHH 0x110370a0
+{
+	unsigned int numSphereIterations = 0;
+	unsigned int numCapsuleIterations = 0;
+	unsigned int numTaperedCapsuleIterations = 0;
+	unsigned int numTriangleTaperedCapsuleIterations = 0;
+	for (unsigned int i = 0; i < m_numOfTaperedCapsuleBindings; i += 2)
+	{
+		const TRndClothMeshSkinnedBinding& binding0 = m_pTaperedCapsuleBindings[i];
+		const TRndClothMeshSkinnedBinding& binding1 = m_pTaperedCapsuleBindings[i + 1];
+		float dist0 = (binding0.m_finalPosition - binding0.m_previousPosition).Length();
+		float dist1 = (binding1.m_finalPosition - binding1.m_previousPosition).Length();
+		const TRndClothMeshTaperedCapsule& capsule = m_pTaperedCapsuleConstraints[i / 2];
+		unsigned int iter0 = dist0 / capsule.m_radius0;
+		unsigned int iter1 = dist1 / capsule.m_radius1;
+		unsigned int maxIter = (iter0 >= iter1) ? iter0 : iter1;
+		numTaperedCapsuleIterations = (numTaperedCapsuleIterations >= maxIter) ? numTaperedCapsuleIterations : maxIter;
+	}
+	for (unsigned int i = 0; i < m_numOfTriangleTaperedCapsuleBindings; i += 2)
+	{
+		const TRndClothMeshSkinnedBinding& binding0 = m_pTriangleTaperedCapsuleBindings[i];
+		const TRndClothMeshSkinnedBinding& binding1 = m_pTriangleTaperedCapsuleBindings[i + 1];
+		float dist0 = (binding0.m_finalPosition - binding0.m_previousPosition).Length();
+		float dist1 = (binding1.m_finalPosition - binding1.m_previousPosition).Length();
+		const TRndClothMeshTaperedCapsule& capsule = m_pTriangleTaperedCapsuleConstraints[i / 2];
+		unsigned int iter0 = (unsigned int)(dist0 / capsule.m_radius0);
+		unsigned int iter1 = (unsigned int)(dist1 / capsule.m_radius1);
+		unsigned int maxIter = (iter0 >= iter1) ? iter0 : iter1;
+		numTriangleTaperedCapsuleIterations = (numTriangleTaperedCapsuleIterations >= maxIter) ? numTriangleTaperedCapsuleIterations : maxIter;
+	}
+	unsigned int maxIterations = (numSphereIterations >= numCapsuleIterations) ? numSphereIterations : numCapsuleIterations;
+	maxIterations = (maxIterations >= numTaperedCapsuleIterations) ? maxIterations : numTaperedCapsuleIterations;
+	maxIterations = (maxIterations >= numTriangleTaperedCapsuleIterations) ? maxIterations : numTriangleTaperedCapsuleIterations;
+	return maxIterations;
+}
 
 
 
@@ -1914,36 +1914,36 @@ void TRndClothMesh::CopyCurrentPositionsToPrevious() // FUNCTION: SHH 0x11037de0
 	MemCpy(m_pOldPositions, m_pNewPositions, sizeof(TRndClothMeshVector) * m_numOfVertices);
 }
 
-template void TArray<TRndClothMeshData_Vertex*>::SetAllocLength(int);
-template int TArray<TRndClothMeshData_Vertex*>::Add(TRndClothMeshData_Vertex* const&);
-template TRndClothMeshData_Vertex*& TArray<TRndClothMeshData_Vertex*>::At(int);
-template void TArray<TRndClothMeshData_Vertex*>::Erase(TRndClothMeshData_Vertex**, TRndClothMeshData_Vertex**);
-template TRndClothMeshData_Vertex** TArray<TRndClothMeshData_Vertex*>::Allocate(int);
-template TRndClothMeshData_Vertex* const& TArray<TRndClothMeshData_Vertex*>::At(int) const;
 
-template void TArray<TRndClothMeshData_Triangle*>::SetAllocLength(int);
-template int TArray<TRndClothMeshData_Triangle*>::Add(TRndClothMeshData_Triangle* const&);
-template TRndClothMeshData_Triangle*& TArray<TRndClothMeshData_Triangle*>::At(int);
-template void TArray<TRndClothMeshData_Triangle*>::Erase(TRndClothMeshData_Triangle**, TRndClothMeshData_Triangle**);
-template TRndClothMeshData_Triangle** TArray<TRndClothMeshData_Triangle*>::Allocate(int);
-template TRndClothMeshData_Triangle* const& TArray<TRndClothMeshData_Triangle*>::At(int) const;
 
-template void TArray<TRndClothMeshData_Constraint*>::SetAllocLength(int);
-template int TArray<TRndClothMeshData_Constraint*>::Add(TRndClothMeshData_Constraint* const&);
-template TRndClothMeshData_Constraint*& TArray<TRndClothMeshData_Constraint*>::At(int);
-template void TArray<TRndClothMeshData_Constraint*>::Erase(TRndClothMeshData_Constraint**, TRndClothMeshData_Constraint**);
-template TRndClothMeshData_Constraint** TArray<TRndClothMeshData_Constraint*>::Allocate(int);
 
-template void TArray<TRndClothMeshData_Sphere*>::SetAllocLength(int);
-template int TArray<TRndClothMeshData_Sphere*>::Add(TRndClothMeshData_Sphere* const&);
-template TRndClothMeshData_Sphere*& TArray<TRndClothMeshData_Sphere*>::At(int);
-template void TArray<TRndClothMeshData_Sphere*>::Erase(TRndClothMeshData_Sphere**, TRndClothMeshData_Sphere**);
-template TRndClothMeshData_Sphere** TArray<TRndClothMeshData_Sphere*>::Allocate(int);
 
-template void TArray<TRndClothMeshData_Capsule*>::SetAllocLength(int);
-template int TArray<TRndClothMeshData_Capsule*>::Add(TRndClothMeshData_Capsule* const&);
-template TRndClothMeshData_Capsule*& TArray<TRndClothMeshData_Capsule*>::At(int);
-template void TArray<TRndClothMeshData_Capsule*>::Erase(TRndClothMeshData_Capsule**, TRndClothMeshData_Capsule**);
+
+
+
+void TRndClothMesh::RenderDebugCollisionPrimitives() // FUNCTION: SHH 0x11037e20
+{
+	if (!m_bEnableRenderCollisionPrimitives)
+		return;
+
+	short debugList = TRndScene::Get3DDebugList();
+
+	for (unsigned int i = 0; i < m_numOfTaperedCapsuleConstraints; ++i)
+	{
+		const TRndClothMeshTaperedCapsule& capsule = m_pTaperedCapsuleConstraints[i];
+		TRnd3DPrim::Capsule(TVector(capsule.m_center0X, capsule.m_center0Y, capsule.m_center0Z), TVector(capsule.m_center1X, capsule.m_center1Y, capsule.m_center1Z), capsule.m_radius0, capsule.m_radius1, TRGBA(1.0f, 0.0f, 0.0f, 1.0f), 16, 16, true, false, debugList);
+	}
+
+	for (unsigned int i = 0; i < m_numOfTriangleTaperedCapsuleConstraints; ++i)
+	{
+		const TRndClothMeshTaperedCapsule& capsule = m_pTriangleTaperedCapsuleConstraints[i];
+		TRnd3DPrim::Capsule(TVector(capsule.m_center0X, capsule.m_center0Y, capsule.m_center0Z), TVector(capsule.m_center1X, capsule.m_center1Y, capsule.m_center1Z), capsule.m_radius0, capsule.m_radius1, TRGBA(1.0f, 0.0f, 0.0f, 1.0f), 16, 16, true, false, debugList);
+	}
+}
+
+
+
+
 void TRndClothMesh::UpdateMinMaxPositions() // FUNCTION: SHH 0x11038170
 {
 	enum { extent = 5000000 };
@@ -2024,12 +2024,12 @@ template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCaps
 // STUB: SHH 0x110303c0 ?LoadFromArchive@TRndClothMeshData@@QAEXAAUTArchive@@@Z // The archive version branches, typed allocation, and element reads remain open.
 
 // STUB: SHH 0x110326f0 ?CreateFromTemplate@TRndClothMesh@@SAPAU1@PBU1@@Z // The clone operation still needs ownership of copied and shared buffer allocations.
-// STUB: SHH 0x11032ca0 ?ExtractAttachmentBindings@TRndClothMesh@@QAEXPBUTRndClothMeshData@@@Z // The attachment record extraction and skinning data layout remain open.
-// STUB: SHH 0x110330a0 ?ExtractRenderData@TRndClothMesh@@QAEXPBUTRndClothMeshData@@@Z // The cloth render vertex/triangle extraction paths still need reconstruction.
+
+
 // STUB: SHH 0x11033480 ?LoadFromArchive@TRndClothMesh@@QAEXAAUTArchive@@@Z // The runtime archive loader still needs version and allocation-path reconstruction.
 // STUB: SHH 0x11036060 ?UpdateInternalCollisionPrimitives@TRndClothMesh@@QAEXPBUTRndDynamicRenderable@@@Z // The skinning inputs and internal collision primitive updates remain open.
-// STUB: SHH 0x110370a0 ?ComputeNumOfAdditionalIterationsRequiredForSuddenChanges@TRndClothMesh@@QBEIXZ // The iteration heuristic's joint, radius, and movement thresholds remain open.
-// STUB: SHH 0x11037e20 ?RenderDebugCollisionPrimitives@TRndClothMesh@@QAEXXZ // The debug primitive drawing helpers and geometry accessors still need reconstruction.
+
+
 // STUB: SHH 0x11038690 ?UpdateExternalCollisionLists@TRndClothMesh@@SAXPAUTRndClothDeferredJob@@PAUTRndCapsuleContainer@@@Z // The capsule container iteration and collision-group filtering remain open.
 // FUNCTION: SHH 0x1103be50 ??_ETRndClothMeshData_Vertex@@QAEPAXI@Z
 // FUNCTION: SHH 0x1103bee0 ??1TRndClothMeshData_Vertex@@QAE@XZ
@@ -2379,3 +2379,34 @@ void TRndClothMesh::UpdateAllSimulations(TRndClothDeferredJob* pJob) // FUNCTION
 		pJob = pJob->m_pNext;
 	}
 }
+
+template void TArray<TRndClothMeshData_Vertex*>::SetAllocLength(int);
+template int TArray<TRndClothMeshData_Vertex*>::Add(TRndClothMeshData_Vertex* const&);
+template TRndClothMeshData_Vertex*& TArray<TRndClothMeshData_Vertex*>::At(int);
+template void TArray<TRndClothMeshData_Vertex*>::Erase(TRndClothMeshData_Vertex**, TRndClothMeshData_Vertex**);
+template TRndClothMeshData_Vertex** TArray<TRndClothMeshData_Vertex*>::Allocate(int);
+template TRndClothMeshData_Vertex* const& TArray<TRndClothMeshData_Vertex*>::At(int) const;
+
+template void TArray<TRndClothMeshData_Triangle*>::SetAllocLength(int);
+template int TArray<TRndClothMeshData_Triangle*>::Add(TRndClothMeshData_Triangle* const&);
+template TRndClothMeshData_Triangle*& TArray<TRndClothMeshData_Triangle*>::At(int);
+template void TArray<TRndClothMeshData_Triangle*>::Erase(TRndClothMeshData_Triangle**, TRndClothMeshData_Triangle**);
+template TRndClothMeshData_Triangle** TArray<TRndClothMeshData_Triangle*>::Allocate(int);
+template TRndClothMeshData_Triangle* const& TArray<TRndClothMeshData_Triangle*>::At(int) const;
+
+template void TArray<TRndClothMeshData_Constraint*>::SetAllocLength(int);
+template int TArray<TRndClothMeshData_Constraint*>::Add(TRndClothMeshData_Constraint* const&);
+template TRndClothMeshData_Constraint*& TArray<TRndClothMeshData_Constraint*>::At(int);
+template void TArray<TRndClothMeshData_Constraint*>::Erase(TRndClothMeshData_Constraint**, TRndClothMeshData_Constraint**);
+template TRndClothMeshData_Constraint** TArray<TRndClothMeshData_Constraint*>::Allocate(int);
+
+template void TArray<TRndClothMeshData_Sphere*>::SetAllocLength(int);
+template int TArray<TRndClothMeshData_Sphere*>::Add(TRndClothMeshData_Sphere* const&);
+template TRndClothMeshData_Sphere*& TArray<TRndClothMeshData_Sphere*>::At(int);
+template void TArray<TRndClothMeshData_Sphere*>::Erase(TRndClothMeshData_Sphere**, TRndClothMeshData_Sphere**);
+template TRndClothMeshData_Sphere** TArray<TRndClothMeshData_Sphere*>::Allocate(int);
+
+template void TArray<TRndClothMeshData_Capsule*>::SetAllocLength(int);
+template int TArray<TRndClothMeshData_Capsule*>::Add(TRndClothMeshData_Capsule* const&);
+template TRndClothMeshData_Capsule*& TArray<TRndClothMeshData_Capsule*>::At(int);
+template void TArray<TRndClothMeshData_Capsule*>::Erase(TRndClothMeshData_Capsule**, TRndClothMeshData_Capsule**);
