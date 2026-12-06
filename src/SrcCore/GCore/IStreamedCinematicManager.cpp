@@ -31,8 +31,8 @@ TArray<TGMMesh*> IStreamedCinematicManager::s_dpMeshesToDelete; // GLOBAL: SHH 0
 #include "ICinematicsPlayer.h"
 #include "ICharacter.h"
 #include "../GMesh/GMAnimMeshAHO.h"
-
-
+#include "IFXGroup.h"
+#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 
 
 
@@ -508,41 +508,41 @@ void IStreamedCinematicManager::HideObject(const TIDString& meshName, bool hide)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IStreamedCinematicManager::ReserveMeshInstance(const TIDString& meshName, bool setPositionAtStartup, const TString& instanceName) // FUNCTION: SHH 0x1076a030
+{
+	if (FindObject(meshName))
+		return false;
+	for (int i = 0; i < m_assetData->ObjectCount(); ++i)
+	{
+		if (meshName != TIDString(m_assetData->ObjectName(i)))
+			continue;
+		TGMMesh* pMesh = 0;
+		IObject* pObject = TGO::GetObjectByName(TIDString(instanceName));
+		if (pObject)
+		{
+			if (rtti_cast<ICinematicsPlayer>(pObject))
+				pObject = TGO::GetPlayer();
+			pMesh = pObject->Mesh();
+		}
+		TStreamedCinematicObject obj;
+		obj.m_name = meshName;
+		obj.m_startGhosted = false;
+		obj.m_startAnimGhosted = false;
+		obj.m_endGhosted = false;
+		obj.m_idxAnim = 0;
+		obj.m_pCharacter = rtti_cast<ICharacter>(pObject);
+		obj.m_pObject = pObject;
+		obj.m_headerIndex = i;
+		obj.m_loadedFromFile = false;
+		obj.m_pAnimMesh = rtti_cast<TGMAnimMesh>(pMesh);
+		obj.m_mesh = pMesh;
+		obj.m_setPositionAtStartup = setPositionAtStartup;
+		obj.m_hAnim = pMesh ? pMesh->GetSkelInst() : 0;
+		m_dObject.Add(obj);
+		return true;
+	}
+	return false;
+}
 
 
 
@@ -778,70 +778,70 @@ bool IStreamedCinematicManager::AssignMeshInstance(const TIDString& meshName, IO
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void L_SetOffset(IFXGroup* pGroup, const TVector& position, const TVector& rotation) // FUNCTION: SHH 0x1076b840
+{
+	TRotation rotX(g_vX, rotation.x);
+	TRotation rotY(g_vY, rotation.y);
+	TRotation rotZ(g_vZ, rotation.z);
+	TMatrix3 mat;
+	mat.Identity();
+	mat = rotX.ToMatrix() * mat;
+	mat = rotY.ToMatrix() * mat;
+	mat = rotZ.ToMatrix() * mat;
+	TMatrix4 mat4(mat, position);
+	pGroup->UpdatePosition(mat4);
+}
+
+
+
+void IStreamedCinematicManager::LoadFX(const TIDString& meshName, TFXHandle* pFX, const char* refID, const TVector& offset, const TVector& rotationDegrees, const TIDString& attachmentName) // FUNCTION: SHH 0x1076bc60
+{
+	if (!pFX)
+		return;
+	TVector rotation = rotationDegrees * 0.017453292f;
+	TStreamedCinematicObject* pObj = FindObject(meshName);
+	if (pObj && pObj->m_pObject)
+	{
+		if (!attachmentName.IsEmpty())
+		{
+			if (pObj->m_pObject->Attachment_Get(attachmentName, false))
+			{
+				pFX->GetFXGroup()->Attach_Attachment(pObj->m_pObject->GetID(), attachmentName);
+			}
+			else
+			{
+				TGMMesh* pMesh = pObj->m_pObject->Mesh();
+				if (pMesh)
+				{
+					if (pMesh->GetSkelInst())
+					{
+						short boneIdx = TAnimationAPI::Skel_GetBoneIndex(pMesh->GetSkelInst(), attachmentName);
+						if (boneIdx != -1)
+						{
+							pFX->GetFXGroup()->Attach_Bone(pObj->m_pObject->GetID(), boneIdx, true);
+							pFX->GetFXGroup()->SetOffset(offset, rotation);
+						}
+					}
+					else
+					{
+						pFX->GetFXGroup()->Attach_Mesh(pObj->m_pObject->GetID(), meshName, pObj->m_pObject->Mesh(), true);
+						pFX->GetFXGroup()->SetOffset(offset, rotation);
+					}
+				}
+			}
+			pFX->GetFXGroup()->m_tieToSector = pObj->m_pObject->m_tieToSector;
+		}
+		else
+		{
+			L_SetOffset(pFX->GetFXGroup(), offset, rotation);
+		}
+		pObj->m_fxList.Add(TFXRecord(refID, pFX));
+	}
+	else
+	{
+		Warning(WARNING_Cinematics, TString("Could not find mesh named ('%s') in cinematic data", *meshName.ToString()));
+	}
+}
 
 
 
@@ -1013,17 +1013,17 @@ bool IStreamedCinematicManager::IsSubtitleActive() // FUNCTION: SHH 0x1076c260
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+TResource<HavokAnimationAPI::THavokAnimData> IStreamedCinematicManager::QueryObjectTargetMatrix(int iObjectIndex, int iShotIndex, float time, bool isSkinned, TMatrix4& matrix) // STUB: SHH 0x1076c950
+{
+	TMatrix4 startMatrix(true);
+	m_assetData->GetObjectShotStartingPos(iObjectIndex, iShotIndex, startMatrix);
+	TMatrix4 animMatrix(true);
+	ASSERTMSG(m_assetData->ValidObjectShot(iObjectIndex, iShotIndex), TErrorString("QueryObjectTargetMatrix failed for object %s using shot index %d", m_assetData->ObjectName(iObjectIndex), iShotIndex));
+	TResource<HavokAnimationAPI::THavokAnimData> anim = m_assetData->GetObjectAnim(iObjectIndex, iShotIndex);
+	TAnimationAPI::Skel_GetOriginTransformForAnimInModelSpace(anim, time, animMatrix, !isSkinned);
+	matrix = animMatrix * startMatrix;
+	return anim;
+}
 
 
 
@@ -2156,16 +2156,16 @@ template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, I
 
 
 // STUB: SHH 0x10769b60 ?InitializeObjects@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x1076a030 ?ReserveMeshInstance@IStreamedCinematicManager@@QAE_NABUTIDString@@_NABUTString@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
+
 // STUB: SHH 0x1076a360 ?SetMeshInstanceToFinalPosition@IStreamedCinematicManager@@QAE_NABUTIDString@@ABUTString@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
 
 // STUB: SHH 0x1076aba0 ?LoadMesh@IStreamedCinematicManager@@QAE_NABUTIDString@@PBD11_NABU?$TArray@UTCinMeshRenderLink@@@@2222UTString@@@Z // Needs the original template body or its instantiating caller.
-// STUB: SHH 0x1076b840 ?L_SetOffset@@YAXPAUIFXGroup@@ABUTVector@@1@Z // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x1076bc60 ?LoadFX@IStreamedCinematicManager@@QAEXABUTIDString@@PAUTFXHandle@@PBDABUTVector@@30@Z // Needs the streaming, asset, or audio state updates and their original calls.
+
+
 
 
 // STUB: SHH 0x1076c270 ?CinObjects_SetShot@IStreamedCinematicManager@@QAEXH@Z // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x1076c950 ?QueryObjectTargetMatrix@IStreamedCinematicManager@@QAE?AU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@HHM_NAAUTMatrix4@@@Z // Needs the animation resource and camera path sampling call chain.
+
 // STUB: SHH 0x1076cc50 ?ElapseCamera@IStreamedCinematicManager@@QAEXHM@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076d350 ?CinObjects_Elapse@IStreamedCinematicManager@@QAEXAAMMM@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076d820 ?Tick@IStreamedCinematicManager@@UAEXABUTGTickParams@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
