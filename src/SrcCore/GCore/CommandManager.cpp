@@ -15,7 +15,7 @@ static inline TEInterface* IEngine()
 	return IStandard->base.pIF;
 }
 
-
+#define MAX_BUFFERED_EVENTS MAX_INPUT_FRAMES
 
 
 
@@ -132,74 +132,74 @@ void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCommandManager::UpdateCommands(float elapsed) // FUNCTION: SHH 0x10109060
+{
+	for (unsigned int ulStream = 0; ulStream < INPUT_STREAM_COUNT; ++ulStream)
+	{
+		bool bInput = false;
+		bool bActive = false;
+
+		if (!m_InputStream[ulStream])
+			continue;
+
+		TInputStream* pStream = m_InputStream[ulStream];
+		TCommandBinding* pCurBind = pStream->m_CommandBinds.Begin();
+		TCommandBinding* pLast = pStream->m_CommandBinds.End();
+		for (; pCurBind != pLast; ++pCurBind)
+		{
+			bool bHit = false;
+			TCommandBinding& rBind = *pCurBind;
+			TCommandState* pState = &rBind.m_BoundCommandState;
+			if (rBind.input.device < INPUT_DEVICE_COUNT && rBind.input.bDevID != 0xFF)
+			{
+				bHit = GenericTrigger(pStream, rBind, pState, elapsed);
+				if (bHit)
+				{
+					bInput = true;
+					if (rBind.input.object != INPUT_OBJECT_AXIS)
+						bActive = true;
+				}
+			}
+			rBind.input.bDevID = pStream->m_bDevID;
+		}
+
+		if (bInput)
+			pStream->m_rLastUnbufferedTriggerTime = TGO::GetTotalElapsedGameTimeWithPause();
+
+		if (bActive)
+		{
+			IStandard->base.pIF->pStaticParams->demoTimeTotal = 0.0f;
+			pStream->m_fUnbufferedTriggerThisFrame = true;
+		}
+		else
+		{
+			pStream->m_fUnbufferedTriggerThisFrame = false;
+		}
+
+		for (unsigned int ulCmd = 0; ulCmd < COMMAND_COUNT; ++ulCmd)
+		{
+			TCommandStateContainer* pCmdCont = &pStream->m_CommandBindsIndex[ulCmd];
+			TCommandState* pCmdState = &pCmdCont->m_CommandState;
+			for (int i = 0; i < TCommandStateContainer::MAX_BINDINGS; ++i)
+			{
+				unsigned char bindIndex = pCmdCont->m_CommandStateIndex[i];
+				if (bindIndex == 0xFF)
+					break;
+				TCommandBinding* pBind = &pStream->m_CommandBinds.At(bindIndex);
+				TCommandState* pCurState = &pBind->m_BoundCommandState;
+				*pCmdState = *pCurState;
+				if (pCurState->m_Info.m_device < INPUT_DEVICE_COUNT)
+					break;
+			}
+
+			if (pStream->m_buttonIgnore[ulCmd] && !pCmdState->m_Info.m_on)
+			{
+				pStream->m_buttonIgnore[ulCmd] = false;
+				FlushCommand(static_cast<unsigned char>(ulStream), static_cast<unsigned char>(ulCmd), true);
+			}
+		}
+	}
+}
 
 
 
@@ -809,38 +809,38 @@ void TCommandManager::SetConfigBinding(int deviceUID, int configID, unsigned cha
 
 }
 
+void TCommandManager::ActivateConfig(unsigned char inputStream, int deviceUID, int configID) // FUNCTION: SHH 0x1010aaa0
+{	ASSERTMSG(deviceUID >= 0 && deviceUID < MaxDeviceUIDs, TErrorString("%d device id's are not supported, only %d", deviceUID, MaxDeviceUIDs)); ASSERTMSG(configID >= 0 && configID < MaxConfigs, TErrorString("%d configurations are not supported, only %d", configID, MaxConfigs));
+	if (m_bindConfigs[deviceUID][configID].IsEmpty())
+	{
+		Warning(WARNING_Programming, TString("Could not set control configuration %d : %d because there are no bindings", deviceUID, configID));
+		return;
+	}
 
+	TInputStream* pStream = m_InputStream[inputStream];
+	if (!pStream)
+		return;
 
+	const TArray<TCommandConfigRecord>& rConfig = m_bindConfigs[deviceUID][configID];
+	for (int i = 0; i < rConfig.Length(); ++i)
+	{
+		const TCommandConfigRecord& rRecord = rConfig.At(i);
+		TCommandBinding cmdBinding;
+		cmdBinding.input.device = rRecord.m_device;
+		cmdBinding.input.object = rRecord.m_inputObj;
+		cmdBinding.input.bDevID = pStream->m_bDevID;
+		cmdBinding.input.binding = rRecord.m_binding;
+		cmdBinding.minrange = rRecord.m_minRange;
+		cmdBinding.maxrange = rRecord.m_maxRange;
+		cmdBinding.scaler = rRecord.m_scalar;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		int nBindIdx = pStream->m_CommandBinds.Add(cmdBinding);
+		TCommandStateContainer* pState = &pStream->m_CommandBindsIndex[rRecord.m_cmd];
+		for (int j = 0; j < TCommandStateContainer::MAX_BINDINGS; ++j)
+			pState->m_CommandStateIndex[j] = 0xFF;
+		pState->m_CommandStateIndex[0] = static_cast<unsigned char>(nBindIdx);
+	}
+}
 
 
 
@@ -2042,49 +2042,49 @@ bool TCommandManager::StickTaps(unsigned char stream, int TapAmount, float Angle
 
 
 
+void TCommandManager::OffsetPosition(int BackTicks, int FrameOffset, int& NumberOfFrames, int& InputFrame) // FUNCTION: SHH 0x1010de70
+{
+	ASSERT(( BackTicks < MAX_BUFFERED_EVENTS ) && ( BackTicks >= 0.0f ));
+
+	int InputFrameEnd = m_ulFrame;
+
+	if (FrameOffset != 0)
+	{
+		float OffsetTime = FrameOffset * (1.0f / 60.0f);
+
+		while (OffsetTime > 0.0f)
+		{
+
+			ASSERT(InputFrameEnd < MAX_BUFFERED_EVENTS);
+			OffsetTime -= m_TicksElapsed[InputFrameEnd];
+			if (--InputFrameEnd < 0)
+				InputFrameEnd = MAX_BUFFERED_EVENTS - 1;
+		}
+	}
+
+	float BackTime = BackTicks * (1.0f / 60.0f);
+	InputFrame = InputFrameEnd;
+
+	while (BackTime > 0.0f)
+	{
+
+		ASSERT(InputFrame < MAX_BUFFERED_EVENTS);
+		BackTime -= m_TicksElapsed[InputFrame];
+		InputFrame--;
+		if (InputFrame < 0)
+			InputFrame = MAX_BUFFERED_EVENTS - 1;
+	}
+
+	NumberOfFrames = InputFrameEnd - InputFrame + 1;
+	if (NumberOfFrames < 0)
+		NumberOfFrames += MAX_BUFFERED_EVENTS;
+	if (NumberOfFrames > MAX_BUFFERED_EVENTS - 1)
+		NumberOfFrames = MAX_BUFFERED_EVENTS - 1;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERT(InputFrame < MAX_BUFFERED_EVENTS);
+	ASSERT(NumberOfFrames < MAX_BUFFERED_EVENTS);
+}
 
 
 
@@ -2359,15 +2359,15 @@ void TRumbleRecorded::ComputeForce() // FUNCTION: SHH 0x1010fc10 // Verify the r
 {
 }
 
-
-
-
-
-
-
-
-
-
+void TRumbleRecorded::Play() // FUNCTION: SHH 0x1010fc20
+{
+	IEngine()->Input()->SetMotorSpeed(m_device, m_bDevID, m_readLeft, m_readRight);
+	if (IStandard->base.pIF->pDynamicParams->logRumble)
+	{
+		Log(TString("Rumbling: %.2f, %.2f FadeUp: %.2f FadeDown %.2f TimeElapsed: %.2f TimeToPlay: %.2f",
+			m_readLeft, m_readRight, m_fadeUpTime, m_fadeDownTime, m_timeElapsed, m_timeToPlay));
+	}
+}
 
 
 
