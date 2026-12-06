@@ -12,7 +12,7 @@
 #include "../GScriptCore/ScriptCharacter.h"
 #include "AIConditionMgr.h"
 #include "GObjects/GO.h"
-
+#include "GObjects/CharScriptImplement.h"
 
 
 
@@ -326,10 +326,10 @@ void TAIStateUseHint::SetHint(IAIHint* pHint) // FUNCTION: SHH 0x106dab20
 
 
 
-// bool TAIStateUseHint::IsCommitted() // STUB: SHH 0x106dac10
-
-
-
+bool TAIStateUseHint::IsCommitted() // FUNCTION: SHH 0x106dac10
+{
+	return m_pAI->m_pCharacter->m_script->m_scriptData->pState->IsCurCategory(_sqcat_fullycommitted);
+}
 
 
 
@@ -483,67 +483,67 @@ bool TAIStateUseHint::IsPaused() // FUNCTION: SHH 0x106daef0
 
 
 
-// bool TAIStateUseHint::UpdateCurrentTask_PlaySequence(const TAIHintDependency& hintDep) // STUB: SHH 0x106dafa0
+bool TAIStateUseHint::UpdateCurrentTask_PlaySequence(const TAIHintDependency& hintDep) // FUNCTION: SHH 0x106dafa0
+{
+
+	TAIHintDependency::TAIHintDependencyInfo_PlaySequence* pTask = (TAIHintDependency::TAIHintDependencyInfo_PlaySequence*)hintDep.GetData();
+	if (!pTask)
+	{
+		ASSERT(0);
+		return true;
+	}
 
 
 
+	if (!m_bTaskInProgress)
+	{
+		switch (pTask->m_ePlayMode)
+		{
+		case 0:
+		case 1:
+			{
+				const scripting::TSequence* pSeq = m_pAI->m_pCharacter->pState->GetCurrentSequence();
+				TString toSeq = pTask->m_seqController.GetSequence();
 
+				if (pSeq && !toSeq.IsEmpty() && StrICmp(pSeq->GetName(), toSeq.GetBufPtr()) != 0)
+				{
+					m_pAI->GetBrain()->Set_OverrideAnims(true);
+					m_pAI->m_pCharacter->TriggerToSequence(m_pAI->m_pCharacter, toSeq.GetBufPtr(), 0.2f, 0, false, 1.0f, false);
+					m_pSeq = m_pAI->m_pCharacter->pState->GetCurrentSequence();
+					m_pFullyCommittedSeq = m_pSeq;
+					m_bTaskInProgress = true;
+					return false;
+				}
+				else
+				{
+					return true;
+				}
+			}
+			break;
+		}
+	}
+	else
+	{
+		switch (pTask->m_ePlayMode)
+		{
+		case 1:
+			return false;
+			break;
+		case 0:
+			{
+				const scripting::TSequence* pSeq = m_pAI->m_pCharacter->pState->GetCurrentSequence();
+				if (pSeq != m_pSeq)
+				{
+					m_pAI->GetBrain()->Set_OverrideAnims(false);
+					return true;
+				}
+			}
+			break;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -788,18 +788,16 @@ void TAIStateUseHint::ClearHintTask() // FUNCTION: SHH 0x106dbcc0
 
 
 
-// void TAIStateUseHint::Interact_ShiftZ(const TAIHintDependency::TAIHintDependencyInfo_Interact* pTask) // STUB: SHH 0x106dbdb0
-
-
-
-
-
-
-
-
-
-
-
+void TAIStateUseHint::Interact_ShiftZ(const TAIHintDependency::TAIHintDependencyInfo_Interact* pTask) // FUNCTION: SHH 0x106dbdb0
+{
+	if (pTask && m_pUseHint && MAbs(pTask->m_fShiftOnZAfterIMSUse) > 0.0f)
+	{
+		TMatrix4 mWorld = m_pUseHint->Mtx_GetWorld();
+		const TVector& vFacing = m_pUseHint->Facing();
+		mWorld.rl += vFacing.Normal() * pTask->m_fShiftOnZAfterIMSUse;
+		m_pUseHint->Mtx_SetWorld(mWorld, true);
+	}
+}
 
 
 
@@ -826,36 +824,36 @@ void TAIStateUseHint::OnMapUnload() // FUNCTION: SHH 0x106dbf10
 
 
 
-// void TAIStateUseHint::DebugText(TArray<TString>& debugText, TAI* pAI) const // STUB: SHH 0x106dbf60
+void TAIStateUseHint::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x106dbf60
+{
+	if (!m_pUseHint || m_pUseHint->GetDependencies().Length() <= m_iCurrentDependency || m_iCurrentDependency < 0)
+		return;
 
+	const TAIHintDependency& hintDep = m_pUseHint->GetDependencies()[m_iCurrentDependency];
+	TAIHintDependency::TAIHintDependencyInfo_PlaySequence* pPlaySeq = 0;
+	const TAIHintDependency::TAIHintDependencyInfo_Pause* pTaskPause = 0;
+	const TAIHintDependency::TAIHintDependencyInfo_Interact* pIntTask = 0;
+	char szText[128] = { 0 };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	switch (hintDep.GetTrait())
+	{
+	case HINTDEP_PlaySequence:
+		pPlaySeq = (TAIHintDependency::TAIHintDependencyInfo_PlaySequence*)hintDep.GetData();
+		debugText.Add(TString("Playing Seq \"%s\"", pPlaySeq->m_seqController.GetSequence().GetBufPtr()));
+		debugText.Add(pPlaySeq->m_ePlayMode == 0 ? "Playing once" : "Awaiting script completion");
+		break;
+	case HINTDEP_Pause:
+		pTaskPause = (const TAIHintDependency::TAIHintDependencyInfo_Pause*)hintDep.GetData();
+		debugText.Add(TString("Pausing for %.2fs, Remaining %.2fs ", m_fPauseTime, m_fPauseUntil - TAITools::GetElapsedTime()));
+		break;
+	case HINTDEP_Interact:
+		pIntTask = (const TAIHintDependency::TAIHintDependencyInfo_Interact*)hintDep.GetData();
+		debugText.Add(TString("Success: \"%s\"", pIntTask->m_successState.ToString().GetBufPtr()));
+		debugText.Add(TString("Failure: \"%s\"", pIntTask->m_failureState.ToString().GetBufPtr()));
+		debugText.Add(TString("Currently: \"%s\"", m_currentIMSState.ToString().GetBufPtr()));
+		break;
+	}
+}
 
 
 
