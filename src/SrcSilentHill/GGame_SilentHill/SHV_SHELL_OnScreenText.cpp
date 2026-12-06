@@ -1249,78 +1249,86 @@ bool _UI::TUISelectionAnimationScript::IsAnimationPlaying() const // FUNCTION: S
 
 	return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void _UI::TUISelectionAnimationScript::PlayAnimation() // FUNCTION: SHH 0x10da33f0
+{
+	if (m_bDisabled)
+		return;
+
+	m_numberOfSteps--;
+
+	switch (m_eSelectionAnimationState)
+	{
+	case SelectionAnimation_Flicker:
+	case SelectionAnimation_Blur:
+		if (m_pMovementTimer_Main && m_pMovementTimer_Backup && m_pBackupTextScreenItem && m_pMovementTimer_Backup_2 && m_pBackupTextScreenItem_2)
+		{
+			m_pMovementTimer_Main->SetTargetScreenItemName(m_pCurrentScreenItem->GetName());
+			m_pMovementTimer_Main->SetOriginalTime(TGO::Rand(0.04f) + 0.04f);
+			m_pMovementTimer_Main->SetStartOffset(TVector(0.0f, 0.0f, 0.0f));
+
+			switch (TGO::RandInt(4))
+			{
+			case 0: m_pMovementTimer_Main->SetEndOffset(TVector((float)(TGO::RandInt(4) + 4), 0.0f, 0.0f)); break;
+			case 1: m_pMovementTimer_Main->SetEndOffset(TVector((float)(-4 - TGO::RandInt(4)), 0.0f, 0.0f)); break;
+			case 2: m_pMovementTimer_Main->SetEndOffset(TVector(0.0f, (float)(TGO::RandInt(2) + 1), 0.0f)); break;
+			case 3: m_pMovementTimer_Main->SetEndOffset(TVector(0.0f, (float)(-1 - TGO::RandInt(2)), 0.0f)); break;
+			}
+
+			m_pMovementTimer_Main->Trigger(NULL);
+
+			if (GetCurrentScreenItem())
+			{
+				TVector basePosition;
+				m_pCurrentScreenItem->GetBasePosition(basePosition);
+
+				m_pBackupTextScreenItem->SetVisible(true);
+				m_pBackupTextScreenItem->SetBasePosition(basePosition);
+				m_pBackupTextScreenItem->SetText(GetCurrentScreenItem()->GetTextTag());
+				m_pBackupTextScreenItem->SetTextColorName(GetCurrentScreenItem()->GetColorName());
+				m_pBackupTextScreenItem->SetVerticalJustification(GetCurrentScreenItem()->GetVerticalJustification());
+				m_pBackupTextScreenItem->SetHorizontalJustification(GetCurrentScreenItem()->GetHorizontalJustification());
+				m_pBackupTextScreenItem->SetHeightScale(GetCurrentScreenItem()->GetHeightScale());
+				m_pBackupTextScreenItem->SetWidthScale(GetCurrentScreenItem()->GetWidthScale());
+
+				m_pMovementTimer_Backup->SetOriginalTime(TGO::Rand(0.03f) + 0.03f);
+				m_pMovementTimer_Backup->SetStartOffset(TVector(0.0f, 0.0f, 0.0f));
+
+				switch (TGO::RandInt(4))
+				{
+				case 0: m_pMovementTimer_Backup->SetEndOffset(TVector(0.0f, (float)(TGO::RandInt(2) + 1), 0.0f)); break;
+				case 1: m_pMovementTimer_Backup->SetEndOffset(TVector((float)(TGO::RandInt(3) + 3), 0.0f, 0.0f)); break;
+				case 2: m_pMovementTimer_Backup->SetEndOffset(TVector((float)(-3 - TGO::RandInt(3)), 0.0f, 0.0f)); break;
+				case 3: m_pMovementTimer_Backup->SetEndOffset(TVector(0.0f, (float)(-1 - TGO::RandInt(2)), 0.0f)); break;
+				}
+
+				m_pMovementTimer_Backup->Trigger(NULL);
+
+				m_pBackupTextScreenItem_2->SetVisible(true);
+				m_pBackupTextScreenItem_2->SetBasePosition(basePosition);
+				m_pBackupTextScreenItem_2->SetText(GetCurrentScreenItem()->GetTextTag());
+				m_pBackupTextScreenItem_2->SetTextColorName(GetCurrentScreenItem()->GetColorName());
+				m_pBackupTextScreenItem_2->SetVerticalJustification(GetCurrentScreenItem()->GetVerticalJustification());
+				m_pBackupTextScreenItem_2->SetHorizontalJustification(GetCurrentScreenItem()->GetHorizontalJustification());
+				m_pBackupTextScreenItem_2->SetHeightScale(GetCurrentScreenItem()->GetHeightScale());
+				m_pBackupTextScreenItem_2->SetWidthScale(GetCurrentScreenItem()->GetWidthScale());
+
+				m_pMovementTimer_Backup_2->SetOriginalTime(TGO::Rand(0.03f) + 0.03f);
+				m_pMovementTimer_Backup_2->SetStartOffset(TVector(0.0f, 0.0f, 0.0f));
+
+				switch (TGO::RandInt(4))
+				{
+				case 0: m_pMovementTimer_Backup_2->SetEndOffset(TVector(0.0f, (float)(TGO::RandInt(2) + 1), 0.0f)); break;
+				case 1: m_pMovementTimer_Backup_2->SetEndOffset(TVector((float)(TGO::RandInt(2) + 2), 0.0f, 0.0f)); break;
+				case 2: m_pMovementTimer_Backup_2->SetEndOffset(TVector((float)(-2 - TGO::RandInt(2)), 0.0f, 0.0f)); break;
+				case 3: m_pMovementTimer_Backup_2->SetEndOffset(TVector(0.0f, (float)(-1 - TGO::RandInt(2)), 0.0f)); break;
+				}
+
+				m_pMovementTimer_Backup_2->Trigger(NULL);
+			}
+		}
+		break;
+	}
+}
 
 void _UI::TUISelectionAnimationScript::Tick(float elapsed) // FUNCTION: SHH 0x10da4520
 {
