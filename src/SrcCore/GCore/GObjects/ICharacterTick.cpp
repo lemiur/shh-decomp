@@ -16,7 +16,7 @@
 
 enum { CHARRUNMODE_CINEMATIC = 3 }; // Named by the TickCinematic assert text; the other run modes are not named in the evidence.
 
-
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
@@ -309,7 +309,7 @@ void ICharacter::TickCinematic(const TGTickParams& params) // FUNCTION: SHH 0x10
 
 
 
-void ICharacter::HackTickInitCalls(const TGTickParams& params) // STUB: SHH 0x1057f840 // Same IStandard->base.pIF->Console() inline spill diff as ICutscene::DoStop.
+void ICharacter::HackTickInitCalls(const TGTickParams& params) // FUNCTION: SHH 0x1057f840
 {
 	if (m_hackInitialized)
 		return;
@@ -323,7 +323,7 @@ void ICharacter::HackTickInitCalls(const TGTickParams& params) // STUB: SHH 0x10
 			IStandard->base.pIF->pStaticParams->spawnEntities.GetDelimited(dList, ',', false);
 			for (int i = 0; i < dList.Length(); ++i)
 			{
-				IStandard->base.pIF->Console()->ExecLine(*(TString("spawn ") + dList[i]), true);
+				IEngine()->Console()->ExecLine((TString("spawn ") + dList[i]).GetBufPtr(), true);
 			}
 		}
 	}
