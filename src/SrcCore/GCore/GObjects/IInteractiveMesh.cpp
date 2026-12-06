@@ -3114,86 +3114,86 @@ void TInteractiveMeshXML::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: S
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "StdFile.h"
+#include "XMLDataLoader.hpp"
+TInteractiveMeshManager::TInteractiveMeshManager() : m_pGuiManager(0), m_pIndexText(0), m_textTimer(-1.0f), m_delayText(-1.0f) // STUB: SHH 0x10393f20 (inline-budget flip on 3rd TErrorString ctor and 2nd TArray<TFileName> ctor)
+{
+	bool bForceGen = false;
+	TFileName PathFilename("gameinfo\\interactivemesh\\*.*");
+	TFileName fileName("gameinfo\\InteractiveMesh.xml");
+	TFileName finalFile("gameinfo\\FinalInteractiveMesh.xmb");
+
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML)
+	{
+		bForceGen = IStandard->base.pIF->pStaticParams->forceGenBinaryXML;
+		if (!bForceGen && IStandard->base.pIF->pStaticParams->genBinaryXML)
+		{
+			unsigned int binTime = 0;
+			if (const TStdFileHandle* pFinalFile = StdFile::Open(ReadAccess, finalFile.GetFullFilePath(), false))
+			{
+				binTime = StdFile::TimeAndDate(pFinalFile);
+				StdFile::Close(pFinalFile);
+			}
+			unsigned int fileTime = 0;
+			if (const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, fileName.GetFullFilePath(), false))
+			{
+				fileTime = StdFile::TimeAndDate(fileHandle);
+				if (fileTime > binTime)
+					bForceGen = true;
+				StdFile::Close(fileHandle);
+			}
+			if (!bForceGen)
+			{
+				TArray<TFileName> dSearch;
+				if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, RESOURCETYPE_XML, dSearch))
+				{
+					for (int i = 0; !bForceGen && i < dSearch.Length(); i++)
+					{
+						const TStdFileHandle* pSearchFile = StdFile::Open(ReadAccess, dSearch[i].GetFullFilePath(), false);
+						if (pSearchFile)
+						{
+							fileTime = StdFile::TimeAndDate(pSearchFile);
+							if (fileTime > binTime)
+								bForceGen = true;
+							StdFile::Close(pSearchFile);
+						}
+					}
+				}
+			}
+		}
+		if (!bForceGen && IStandard->base.pIF->pRes->QueryResourceExists(finalFile, RESOURCETYPE_BINARY_XML))
+		{
+			IStandard->base.pIF->pRes->PreCache(finalFile, RESOURCETYPE_BINARY_XML, 0);
+			if (!TXMLDataLoader::XML_Deserialize("InteractiveMesh", m_XML, finalFile, true))
+			{
+				Warning(WARNING_Scripting, TString("InteractiveMeshManager: Parse failed for %s file", finalFile.GetFullFilePath()));
+			}
+			return;
+		}
+	}
+
+	IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_XML, 0);
+	if (!TXMLDataLoader::XML_Deserialize("InteractiveMesh", m_XML, fileName, false))
+	{
+		Warning(WARNING_Scripting, TString("InteractiveMeshManager: Parse failed for %s file", fileName.GetFullFilePath()));
+	}
+	TArray<TFileName> dSearch;
+	if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, RESOURCETYPE_XML, dSearch))
+	{
+		for (int i = 0; i < dSearch.Length(); i++)
+		{
+			IStandard->base.pIF->pRes->PreCache(dSearch[i], RESOURCETYPE_XML, 0);
+			if (!TXMLDataLoader::XML_Deserialize("InteractiveMesh", m_XML, dSearch[i], false))
+			{
+				Warning(WARNING_Scripting, TString("InteractiveMeshManager: Parse failed for %s file", dSearch[i].GetFullFilePath()));
+			}
+		}
+	}
+	if (bForceGen)
+	{
+		TXMLDataLoader::XML_SerializeBinary(m_XML, finalFile);
+	}
+}
 
 
 
@@ -5776,79 +5776,79 @@ bool IInteractiveMesh::IsPlayerInInteractiveMesh() // FUNCTION: SHH 0x103a4010
 		return false;
 	return pCharacter->m_pInteractiveMesh != 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::ResetMesh() // FUNCTION: SHH 0x103a4050
+{
+	m_dTypeNames.Clear();
+	m_dTypeNames.Add(TIDStringLiteral("None"));
+	m_dStateNames.Clear();
+	m_dStateNames.Add(TIDStringLiteral("None"));
+	m_dAttachmentNames.Clear();
+	m_dAttachmentNames.Add(TIDStringLiteral("Origin"));
+	m_dAvailableProfileNames.Clear();
+	m_dAvailableProfileNames.Add(TIDStringLiteral("None"));
+	m_pType = NULL;
+	m_pState = NULL;
+	m_pProfile = NULL;
+	m_pGroup = TInteractiveMeshManager::GetSingleton()->GetMeshGroup(TIDStringLiteral(mesh.m_file.GetFile(REMOVE_EXT)));
+	if (!m_pGroup)
+		return;
+	m_pProfile = TInteractiveMeshManager::GetSingleton()->GetMeshProfile(TIDStringLiteral(mesh.m_file.GetFile(REMOVE_EXT)));
+	if (!m_pProfile)
+		return;
+
+	m_dAvailableProfileNames = m_pProfile->m_dSelectableProfile;
+	for (int i = m_dProfileName.Length() - 1; i > -1; --i)
+	{
+		if (!m_dProfileName[i].IsEmpty() && !m_dAvailableProfileNames.Contains(m_dProfileName[i]))
+			m_dProfileName.Remove(i);
+	}
+
+	for (unsigned int i = 0, num = m_pGroup->m_dMeshMount.Length(); i < num; ++i)
+	{
+		if (IsProfile(m_pGroup->m_dMeshMount[i].m_dProfileName))
+			m_dAttachmentNames.Add(m_pGroup->m_dMeshMount[i].m_idsMountName);
+	}
+
+	m_dTypeNames.Clear();
+	for (unsigned int i = 0, num = m_pGroup->m_dMeshType.Length(); i < num; ++i)
+	{
+		if (IsProfile(m_pGroup->m_dMeshType[i].m_dProfileName))
+			m_dTypeNames.Add(m_pGroup->m_dMeshType[i].m_idsTypeName);
+	}
+	if (m_dTypeNames.Length() == 0)
+		m_dTypeNames.Add(TIDStringLiteral("None"));
+
+	if (!m_bHasBeenUsed && !m_pGroup->m_idsScriptDebugOverrideType.IsEmpty())
+		m_idsType = m_pGroup->m_idsScriptDebugOverrideType;
+
+	m_pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(m_pProfile, m_pGroup, m_idsType);
+	if (!m_pType)
+	{
+		m_idsType = m_pProfile->m_idsDefaultType;
+		m_pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(m_pProfile, m_pGroup, m_idsType);
+		if (!m_pType)
+			return;
+	}
+
+	m_dStateNames.Clear();
+	for (unsigned int i = 0, num = m_pType->m_dMeshState.Length(); i < num; ++i)
+	{
+		if (IsProfile(m_pType->m_dMeshState[i].m_dProfileName) && m_pType->m_dMeshState[i].m_bSelectableInEditor)
+			m_dStateNames.Add(m_pType->m_dMeshState[i].m_idsStateName);
+	}
+	if (m_dStateNames.Length() == 0)
+		m_dStateNames.Add(TIDStringLiteral("None"));
+
+	if (!m_bHasBeenUsed && !m_pGroup->m_idsScriptDebugOverrideState.IsEmpty())
+		m_idsState = m_pGroup->m_idsScriptDebugOverrideState;
+
+	m_pState = TInteractiveMeshManager::GetSingleton()->GetMeshState(m_pProfile, m_pType, m_idsState);
+	if (!m_pState)
+	{
+		m_idsState = m_pProfile->m_idsDefaultState;
+		m_pState = TInteractiveMeshManager::GetSingleton()->GetMeshState(m_pProfile, m_pType, m_idsState);
+	}
+}
 
 
 
@@ -7893,159 +7893,160 @@ bool IInteractiveMesh::TickLinkedMeshes(float elapsed) // FUNCTION: SHH 0x103af1
 	return finished;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::SyncLinkedMeshes(float elapsed) // FUNCTION: SHH 0x103b0c40
+{
+	if (m_dLinkedMeshMap.Length() && m_dInternalLinkedMesh.Length())
+	{
+		float fObjPercent = 1.0f;
+		float fCharPercent = 1.0f;
+		if (m_bHasAnim && m_objectAnimLength > 0.0f)
+			fObjPercent = m_objectAnimTime / m_objectAnimLength;
+
+		if (m_bIsInSequence)
+		{
+			ICharacter* pChar = (ICharacter*)TGO::GetObject(m_characterID, false);
+			if (pChar)
+			{
+				float time;
+				pChar->pState->GetSequenceTime(time);
+				float length;
+				pChar->pState->GetSequenceLength(length);
+				if (length > 0.0f)
+					fCharPercent = time / length;
+			}
+		}
+
+		TArray<TIDString> dDone;
+		for (unsigned int i = 0, num = m_dInternalLinkedMesh.Length(); i < num; ++i)
+		{
+			TInternalLinkedMesh& linked = m_dInternalLinkedMesh[i];
+			for (unsigned int j = 0, count = m_dLinkedMeshMap.Length(); j < count; ++j)
+			{
+				TLinkedMeshMapEntry& entry = m_dLinkedMeshMap[j];
+				if (linked.m_idsMountName == entry.m_idsMountName)
+				{
+					if (!linked.m_bPlayAfterFinished && !dDone.Contains(linked.m_idsMountName))
+					{
+						dDone.Add(linked.m_idsMountName);
+						float lastFrame = linked.m_currentAnimTime * (float)TTickTime::m_tps;
+						if (linked.m_AnimationHandle.IsPtrValid())
+						{
+							float lastTime = linked.m_currentAnimTime;
+							if (m_bIsInSequence && linked.m_bSyncAnimToCharacter)
+							{
+								if (linked.m_bPlayBackward)
+									linked.m_currentAnimTime = (1.0f - fCharPercent) * linked.m_totalAnimTime;
+								else
+									linked.m_currentAnimTime = fCharPercent * linked.m_totalAnimTime;
+							}
+							else if (linked.m_bSyncAnimToCharacter)
+							{
+								if (m_imsState == 3)
+								{
+									if (linked.m_bPlayBackward)
+									{
+										linked.m_currentAnimTime += elapsed * linked.m_animationSpeed;
+										if (linked.m_currentAnimTime > linked.m_totalAnimTime)
+										{
+											linked.m_bPlayAfterFinished = false;
+											linked.m_currentAnimTime = linked.m_totalAnimTime;
+											m_imsState = 6;
+										}
+									}
+									else
+									{
+										linked.m_currentAnimTime -= elapsed * linked.m_animationSpeed;
+										if (linked.m_currentAnimTime < 0.0f)
+										{
+											linked.m_bPlayAfterFinished = false;
+											linked.m_currentAnimTime = 0.0f;
+											m_imsState = 6;
+										}
+									}
+								}
+								else
+								{
+									if (linked.m_bPlayBackward)
+									{
+										linked.m_currentAnimTime -= elapsed * linked.m_animationSpeed;
+										if (linked.m_currentAnimTime < 0.0f)
+										{
+											linked.m_bPlayAfterFinished = false;
+											linked.m_currentAnimTime = 0.0f;
+											m_imsState = 6;
+										}
+									}
+									else
+									{
+										linked.m_currentAnimTime += elapsed * linked.m_animationSpeed;
+										if (linked.m_currentAnimTime > linked.m_totalAnimTime)
+										{
+											linked.m_bPlayAfterFinished = false;
+											linked.m_currentAnimTime = linked.m_totalAnimTime;
+											m_imsState = 6;
+										}
+									}
+								}
+							}
+							else
+							{
+								if (linked.m_bPlayBackward)
+								{
+									if (m_bPlayBackward)
+										linked.m_currentAnimTime = fObjPercent * linked.m_totalAnimTime;
+									else
+										linked.m_currentAnimTime = (1.0f - fObjPercent) * linked.m_totalAnimTime;
+								}
+								else
+								{
+									if (m_bPlayBackward)
+										linked.m_currentAnimTime = (1.0f - fObjPercent) * linked.m_totalAnimTime;
+									else
+										linked.m_currentAnimTime = fObjPercent * linked.m_totalAnimTime;
+								}
+							}
+
+							float thisFrame = linked.m_currentAnimTime * (float)TTickTime::m_tps;
+							if (m_bPlayBackward)
+							{
+								float animLengthFrames = m_objectAnimLength * (float)TTickTime::m_tps;
+								float fPrevFrame = animLengthFrames - lastFrame;
+								float fThisFrame = animLengthFrames - thisFrame;
+								if (m_ddLinkedMeshSoundState.Length())
+									CheckLinkedMeshSounds(fPrevFrame, fThisFrame);
+								if (m_ddLinkedMeshFXState.Length())
+									CheckLinkedMeshFX(fPrevFrame, fThisFrame);
+								if (m_ddLinkedMeshChunkState.Length())
+									CheckLinkedMeshChunks(fPrevFrame, fThisFrame);
+								if (m_dInternalLinkedMesh.Length())
+									CheckLinkedMeshModifyMesh(fPrevFrame, fThisFrame);
+							}
+							else
+							{
+								if (m_ddLinkedMeshSoundState.Length())
+									CheckLinkedMeshSounds(lastFrame, thisFrame);
+								if (m_ddLinkedMeshFXState.Length())
+									CheckLinkedMeshFX(lastFrame, thisFrame);
+								if (m_ddLinkedMeshChunkState.Length())
+									CheckLinkedMeshChunks(lastFrame, thisFrame);
+								if (m_dInternalLinkedMesh.Length())
+									CheckLinkedMeshModifyMesh(lastFrame, thisFrame);
+							}
+
+							if (lastTime != linked.m_currentAnimTime || linked.m_animationTween != 0.0f)
+							{
+								float animTime = MClamp(linked.m_currentAnimTime, 0.0001f, linked.m_totalAnimTime - 0.0001f);
+								UpdateObjectAnimation(entry.m_pIMesh, animTime, linked.m_animationTween, linked.m_tweenTicks, elapsed);
+								entry.m_bNeedsTick = true;
+							}
+						}
+					}
+					j = count;
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -11027,7 +11028,7 @@ void IInteractiveMesh::FinishSuccess() // FUNCTION: SHH 0x103beee0
 			SendTrigger(m_pNextIMS, false);
 	}
 }
-
+#include "CharacterInventory.h"
 
 
 
@@ -11064,346 +11065,346 @@ void IInteractiveMesh::HandleRequirements() // FUNCTION: SHH 0x103bf4b0
 			HandleFailedRequirements();
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::HandleSuccessRequirements() // STUB: SHH 0x103bf4f0
+{
+	ICharacter* pChar = (ICharacter*)TGO::GetObject(m_characterID, false);
+	if (!pChar)
+		return;
+
+	for (int i = m_dpRequirements.Length() - 1; i > -1; --i)
+	{
+		TInteractiveRequirements& req = *m_dpRequirements[i];
+		if ((req.m_idsStateName == TIDStringLiteral("Any") || req.m_idsStateName == m_idsState) &&
+			(req.m_idsAttachmentName == TIDStringLiteral("Any") || m_pInteractiveAttachment->m_dAttachmentName.Contains(req.m_idsAttachmentName)))
+		{
+			if ((req.m_bOnlyGiveToPlayer && pChar == TGO::GetPlayer()) || !req.m_bOnlyGiveToPlayer)
+			{
+				for (unsigned int idx = 0, count = req.m_dSucessItem.Length(); idx < count; ++idx)
+				{
+					TInteractiveItem& item = req.m_dSucessItem[idx];
+					for (unsigned int k = 0, numk = item.m_dpSpecificItem.Length(); k < numk; ++k)
+					{
+						if (item.m_dpSpecificItem[k])
+							pChar->Inventory()->Pack(item.m_dpSpecificItem[k]);
+					}
+					for (unsigned int k = 0, numk = item.m_dItemType.Length(); k < numk; ++k)
+					{
+						if (item.m_dItemType[k] != TTypeInfoPrim())
+						{
+							IPickup* pPickup = (IPickup*)TGO::Object_Spawn(item.m_dItemType[k], 0, m4Identity);
+							if (pPickup)
+								pChar->Inventory()->Pack(pPickup);
+						}
+					}
+					for (unsigned int k = 0, numk = item.m_dWeaponName.Length(); k < numk; ++k)
+					{
+						if (!item.m_dWeaponName[k].IsEmpty())
+						{
+							TWeaponManager* pWeapMan = TWeaponManager::GetInstance();
+							if (pWeapMan)
+							{
+								IWeapon* pWeap = pWeapMan->GetWeaponClone(pWeapMan->GetWeaponID(item.m_dWeaponName[k].GetBufPtr()));
+								if (pWeap)
+									pChar->Inventory()->Pack((IPickup*)pWeap);
+							}
+						}
+					}
+				}
+				if (req.m_bOnlyGiveOnce)
+					req.m_dSucessItem.Clear();
+			}
+
+			if (req.m_heldItem.m_bDestroyAfterSuccessfullAttempt)
+			{
+				IPickup* pHeld = pChar->Inventory()->HeldItem();
+				if (pHeld)
+				{
+					pChar->Inventory()->QuickPack();
+					pChar->Inventory()->PickupDeleted(pHeld);
+				}
+			}
+			if (req.m_heldItem.m_bRemoveRequirementAfterSuccessfullAttempt)
+			{
+				req.m_heldItem.m_dpSpecificItem.Clear();
+				req.m_heldItem.m_dItemType.Clear();
+				req.m_heldItem.m_dWeaponName.Clear();
+			}
+
+			for (int j = req.m_requiredInventoryItems.Length() - 1; j > -1; --j)
+			{
+				TInteractiveRequiredItem& item = req.m_requiredInventoryItems[j];
+				if (item.m_bDestroyAfterSuccessfullAttempt)
+				{
+					for (unsigned int k = 0, numk = item.m_dpSpecificItem.Length(); k < numk; ++k)
+					{
+						if (item.m_dpSpecificItem[k])
+							pChar->Inventory()->PickupDeleted(item.m_dpSpecificItem[k]);
+					}
+					for (unsigned int k = 0, numk = item.m_dItemType.Length(); k < numk; ++k)
+					{
+						if (item.m_dItemType[j] != TTypeInfoPrim()) // R36: original indexes by outer loop j instead of k
+						{
+							const TArray<IPickup*>& dItems = pChar->Inventory()->Items();
+							for (unsigned int m = 0, numm = dItems.Length(); m < numm; ++m)
+							{
+								if (dItems[m]->IsTypeOf(item.m_dItemType[k]))
+								{
+									pChar->Inventory()->PickupDeleted(dItems[m]);
+									m = numm;
+								}
+							}
+						}
+					}
+				}
+				if (item.m_bRemoveRequirementAfterSuccessfullAttempt)
+					req.m_requiredInventoryItems.Remove(j);
+			}
+		}
+
+		if (req.m_bEquipLastHeldItem && m_lastHeldItemID != -1)
+		{
+			m_heldItemID = m_lastHeldItemID;
+			pChar->Event_IMSEquip();
+		}
+	}
+}
+
+
+
+
+
+
+
+void IInteractiveMesh::FinishFailed() // FUNCTION: SHH 0x103bff90
+{
+	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
+	if (pCharacter == TGO::GetPlayer())
+	{
+		TInteractiveMeshManager* pMeshMan = TInteractiveMeshManager::GetSingleton();
+		if (!m_bHasRequiredItems && !m_pInteractiveMeshBound->m_dOnFailedMissingRequirementText.IsEmpty())
+		{
+			if (m_pInteractiveMeshBound->m_indexOnFailedMissingRequirementText < 0)
+				m_pInteractiveMeshBound->m_indexOnFailedMissingRequirementText = TGO::RandInt(m_pInteractiveMeshBound->m_dOnFailedMissingRequirementText.Length());
+			pMeshMan->TriggerText(m_pInteractiveMeshBound->m_dOnFailedMissingRequirementText[m_pInteractiveMeshBound->m_indexOnFailedMissingRequirementText], &m_pInteractiveMeshBound->m_indexOnFailedMissingRequirementText, 0.0f, m_pInteractiveMeshBound->m_onFailedMissingRequirementTextTime);
+		}
+		else if (!m_bHasHeldRequirement && !m_pInteractiveMeshBound->m_dOnFailedNotEquipedText.IsEmpty())
+		{
+			if (m_pInteractiveMeshBound->m_indexOnFailedNotEquipedText < 0)
+				m_pInteractiveMeshBound->m_indexOnFailedNotEquipedText = TGO::RandInt(m_pInteractiveMeshBound->m_dOnFailedNotEquipedText.Length());
+			pMeshMan->TriggerText(m_pInteractiveMeshBound->m_dOnFailedNotEquipedText[m_pInteractiveMeshBound->m_indexOnFailedNotEquipedText], &m_pInteractiveMeshBound->m_indexOnFailedNotEquipedText, 0.0f, m_pInteractiveMeshBound->m_onFailedNotEquipedTextTime);
+		}
+		else if (!m_pInteractiveMeshBound->m_dOnFailedText.IsEmpty())
+		{
+			if (m_pInteractiveMeshBound->m_indexOnFailedText < 0)
+				m_pInteractiveMeshBound->m_indexOnFailedText = TGO::RandInt(m_pInteractiveMeshBound->m_dOnFailedText.Length());
+			pMeshMan->TriggerText(m_pInteractiveMeshBound->m_dOnFailedText[m_pInteractiveMeshBound->m_indexOnFailedText], &m_pInteractiveMeshBound->m_indexOnFailedText, 0.0f, m_pInteractiveMeshBound->m_onFailedTextTime);
+		}
+	}
+	m_bTriggerMeshOnly = false;
+	m_timeSinceLastUsed = 0.0f;
+	if (m_dTriggerOnObjectPercentage.Length())
+		ActivateTriggerList(m_dTriggerOnObjectPercentage, 100.0f);
+	if (m_dTriggerOnCharacterPercentage.Length())
+		ActivateTriggerList(m_dTriggerOnCharacterPercentage, 100.0f);
+	if (m_dTriggerOnFinish.Length())
+		ActivateTriggerList(m_dTriggerOnFinish, 100.0f);
+	if (m_dTriggerOnFailedFinish.Length())
+		ActivateTriggerList(m_dTriggerOnFailedFinish, 100.0f);
+	if (m_pScriptOverride)
+	{
+		if (m_pScriptOverride->m_pFailedSequence && !m_pScriptOverride->m_pFailedSequence->m_idsTypeOnFail.IsEmpty())
+		{
+			m_idsType = m_pScriptOverride->m_pFailedSequence->m_idsTypeOnFail;
+			m_idsState = m_pScriptOverride->m_pFailedSequence->m_idsStateOnFail;
+			ResetMesh();
+			CreateBounds();
+			SetState(m_pScriptOverride->m_pFailedSequence->m_idsStateOnFail, true, false);
+		}
+		else
+			EnableCurrentStateBounds();
+	}
+	else if (m_pInteractiveAttachment)
+	{
+		if (m_pInteractiveAttachment->m_pFailedSequence && !m_pInteractiveAttachment->m_pFailedSequence->m_idsTypeOnFail.IsEmpty())
+		{
+			m_idsType = m_pInteractiveAttachment->m_pFailedSequence->m_idsTypeOnFail;
+			m_idsState = m_pInteractiveAttachment->m_pFailedSequence->m_idsStateOnFail;
+			ResetMesh();
+			CreateBounds();
+			SetState(m_pInteractiveAttachment->m_pFailedSequence->m_idsStateOnFail, true, false);
+		}
+		else
+			EnableCurrentStateBounds();
+	}
+	if (m_dLinkedMeshMap.Length())
+		SnapLinkedMeshes(false);
+	m_imsState = IMS_STATE_ACTIVE;
+	if (m_pScriptOverride)
+	{
+		if (m_pScriptOverride->m_pFailedSequence && m_pScriptOverride->m_pFailedSequence->m_bAutomaticStartNextState)
+		{
+			m_imsState = IMS_STATE_AUTOMATIC_START;
+			m_automaticStartAttachment = m_pScriptOverride->m_pFailedSequence->m_automaticStartAttachment;
+		}
+	}
+	else if (m_pInteractiveAttachment->m_pFailedSequence && m_pInteractiveAttachment->m_pFailedSequence->m_bAutomaticStartNextState)
+	{
+		m_imsState = IMS_STATE_AUTOMATIC_START;
+		m_automaticStartAttachment = m_pInteractiveAttachment->m_pFailedSequence->m_automaticStartAttachment;
+	}
+	float start = m_objectAnimLength * (float)TTickTime::m_tps;
+	float end = 9999999.0f;
+	if (m_dAttachmentSoundState.Length())
+		CheckAttachmentSounds(start, end);
+	if (m_dAttachmentFXState.Length())
+		CheckAttachmentFX(start, end);
+	if (m_dAttachmentChunkState.Length())
+		CheckAttachmentChunks(start, end);
+	CheckAttachmentModifyMesh(start, end);
+	if (pCharacter)
+	{
+		pCharacter->SetRigidBodiesKeyframed(false);
+		pCharacter->EnableAllIK(true);
+		pCharacter->EnableFootIK(true);
+	}
+	TickState(0.0f);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IInteractiveMesh::HandleFailedRequirements() // STUB: SHH 0x103c0840
+{
+	ICharacter* pChar = (ICharacter*)TGO::GetObject(m_characterID, false);
+	if (!pChar)
+		return;
+
+	for (unsigned int i = 0, numi = m_dpRequirements.Length(); i < numi; ++i)
+	{
+		TInteractiveRequirements& req = *m_dpRequirements[i];
+		if ((req.m_idsStateName == TIDStringLiteral("Any") || req.m_idsStateName == m_idsState) &&
+			(req.m_idsAttachmentName == TIDStringLiteral("Any") || m_pInteractiveAttachment->m_dAttachmentName.Contains(req.m_idsAttachmentName)))
+		{
+			if ((req.m_bOnlyGiveToPlayer && pChar == TGO::GetPlayer()) || !req.m_bOnlyGiveToPlayer)
+			{
+				for (unsigned int j = 0, numj = req.m_dSucessItem.Length(); j < numj; ++j) // R36: original iterates m_dSucessItem in HandleFailedRequirements
+				{
+					TInteractiveItem& item = req.m_dSucessItem[j];
+					for (unsigned int k = 0, numk = item.m_dpSpecificItem.Length(); k < numk; ++k)
+					{
+						if (item.m_dpSpecificItem[k])
+							pChar->Inventory()->Pack(item.m_dpSpecificItem[k]);
+					}
+					for (unsigned int k = 0, numk = item.m_dItemType.Length(); k < numk; ++k)
+					{
+						if (item.m_dItemType[k] != TTypeInfoPrim())
+						{
+							IPickup* pPickup = (IPickup*)TGO::Object_Spawn(item.m_dItemType[k], 0, m4Identity);
+							if (pPickup)
+								pChar->Inventory()->Pack(pPickup);
+						}
+					}
+					for (unsigned int k = 0, numk = item.m_dWeaponName.Length(); k < numk; ++k)
+					{
+						if (!item.m_dWeaponName[k].IsEmpty())
+						{
+							TWeaponManager* pWeapMan = TWeaponManager::GetInstance();
+							if (pWeapMan)
+							{
+								IWeapon* pWeap = pWeapMan->GetWeaponClone(pWeapMan->GetWeaponID(item.m_dWeaponName[k].GetBufPtr()));
+								if (pWeap)
+									pChar->Inventory()->Pack((IPickup*)pWeap);
+							}
+						}
+					}
+				}
+				if (req.m_bOnlyGiveOnce)
+					req.m_dFailedItem.Clear();
+			}
+
+			if (req.m_heldItem.m_bDestroyAfterFailedAttempt)
+			{
+				IPickup* pHeld = pChar->Inventory()->HeldItem();
+				if (pHeld)
+				{
+					pChar->Inventory()->QuickPack();
+					pChar->Inventory()->PickupDeleted(pHeld);
+				}
+			}
+			if (req.m_heldItem.m_bRemoveRequirementAfterFailedAttempt)
+			{
+				req.m_heldItem.m_dpSpecificItem.Clear();
+				req.m_heldItem.m_dItemType.Clear();
+				req.m_heldItem.m_dWeaponName.Clear();
+			}
+
+			for (int j = req.m_requiredInventoryItems.Length() - 1; j > -1; --j)
+			{
+				TInteractiveRequiredItem& item = req.m_requiredInventoryItems[j];
+				if (item.m_bDestroyAfterFailedAttempt)
+				{
+					for (unsigned int k = 0, numk = item.m_dpSpecificItem.Length(); k < numk; ++k)
+					{
+						if (item.m_dpSpecificItem[k])
+							pChar->Inventory()->PickupDeleted(item.m_dpSpecificItem[k]);
+					}
+					for (unsigned int k = 0, numk = item.m_dItemType.Length(); k < numk; ++k)
+					{
+						if (item.m_dItemType[j] != TTypeInfoPrim()) // R36: original indexes by outer loop j instead of k
+						{
+							const TArray<IPickup*>& dItems = pChar->Inventory()->Items();
+							for (unsigned int m = 0, numm = dItems.Length(); m < numm; ++m)
+							{
+								if (dItems[m]->IsTypeOf(item.m_dItemType[k]))
+								{
+									pChar->Inventory()->PickupDeleted(dItems[m]);
+									m = numm;
+								}
+							}
+						}
+					}
+				}
+				if (item.m_bRemoveRequirementAfterFailedAttempt)
+					req.m_requiredInventoryItems.Remove(j);
+			}
+		}
+
+		if (req.m_bEquipLastHeldItem && m_lastHeldItemID != -1)
+		{
+			m_heldItemID = m_lastHeldItemID;
+			pChar->Event_IMSEquip();
+		}
+	}
+}
 
 
 
@@ -12327,37 +12328,40 @@ void IInteractiveMesh::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x103c6a20
 		ScriptBind(pCounter);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMeshTrigger::ScriptBind() // FUNCTION: SHH 0x103c6a60
+{
+	if (m_pIMS)
+	{
+		if (!m_idsChangeType.IsEmpty() && m_idsChangeType != TIDStringLiteral("None"))
+		{
+			TInteractiveMeshManager* pMgr = TInteractiveMeshManager::GetSingleton();
+			TInteractiveMeshGroup* pGroup = pMgr->GetMeshGroup(TIDStringLiteral(m_pIMS->mesh.m_file.GetFile(REMOVE_EXT)));
+			if (!pGroup)
+			{
+				Warning(WARNING_Scripting, TString("IInteractiveMeshTrigger:%d < %s - %s > ScriptBind Error: Could not find the Group for mesh %s", GetID(), m_pIMS->m_idsType.ToCharPtr(), m_pIMS->m_idsState.ToCharPtr(), m_pIMS->mesh.m_file.GetFile(REMOVE_EXT)));
+				return;
+			}
+			TInteractiveMeshProfile* pProfile = pMgr->GetMeshProfile(TIDStringLiteral(m_pIMS->mesh.m_file.GetFile(REMOVE_EXT)));
+			if (!pProfile)
+			{
+				Warning(WARNING_Scripting, TString("IInteractiveMeshTrigger:%d < %s - %s > ScriptBind Error: Could not find the Profile for mesh %s", GetID(), m_pIMS->m_idsType.ToCharPtr(), m_pIMS->m_idsState.ToCharPtr(), m_pIMS->mesh.m_file.GetFile(REMOVE_EXT)));
+				return;
+			}
+			pGroup->ClearFlags();
+			TScriptBindInstanceCounter* pScriptCounter = TScriptBindSystem::GetSingleton()->GetInstanceCounter();
+			if (pScriptCounter)
+			{
+				TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pProfile, pGroup, m_idsChangeType);
+				if (!pType)
+				{
+					Warning(WARNING_Scripting, TString("IInteractiveMeshTrigger:%d < %s - %s > ScriptBind Error: Could not find the ChangeType %s for mesh %s", GetID(), m_pIMS->m_idsType.ToCharPtr(), m_pIMS->m_idsState.ToCharPtr(), m_idsChangeType.ToCharPtr(), m_pIMS->mesh.m_file.GetFile(REMOVE_EXT)));
+					return;
+				}
+				pType->ScriptBind(m_pIMS, pScriptCounter, false);
+			}
+		}
+	}
+}
 
 
 
