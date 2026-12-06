@@ -23,7 +23,7 @@ struct TAnimatedCinematicData
 	int GetShotIndex(float time) const;
 	TString GetShotName(int index);
 	float GetShotStartTime(int index) const { return m_dShot[index].m_startTime; }
-	float GetShotEndTime(int index) const;
+	float GetShotEndTime(int index) const { return m_dShot[index].m_endTime; }
 	bool ContainsCameraData() const { return m_pCamera != 0; }
 	bool ValidCameraShot(int shot) const;
 	bool ValidObjectShot(int objectIndex, int shotIndex) const { if (objectIndex >= m_dObject.Length()) return false; return shotIndex < m_dObject[objectIndex]->m_dAnimationData.Length(); }
