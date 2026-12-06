@@ -487,13 +487,13 @@ struct TTreeFileListEntry
 
 TArray<TTreeFileListEntry> g_TreeFileList; // GLOBAL: SHH 0x11b7a328
 
-void ProcessFile(const char* pFilename, _finddata64i32_t* pInfo) // STUB: SHH 0x10bdf010 // 427/427 (99.5%): only drive buffer slot (-0x114 vs -0x22c) differs.
+void ProcessFile(const char* pFilename, _finddata64i32_t* pInfo) // FUNCTION: SHH 0x10bdf010
 {
-	char disk[_MAX_DRIVE];
+	char drive[_MAX_DRIVE];
 	char dir[_MAX_DIR];
 	char fname[_MAX_FNAME];
 	char ext[_MAX_EXT];
-	_splitpath(pFilename, disk, dir, fname, ext);
+	_splitpath(pFilename, drive, dir, fname, ext);
 
 	char* cur = dir;
 	while (*cur)
@@ -508,14 +508,14 @@ void ProcessFile(const char* pFilename, _finddata64i32_t* pInfo) // STUB: SHH 0x
 		++cur;
 	}
 
-	TTreeFileListEntry entry;
-	entry.m_Path = dir;
-	entry.m_Filename = fname;
-	entry.m_Filename.Append(ext);
-	entry.m_Timestamp = pInfo->time_write;
-	entry.m_Extension = ext;
-	entry.m_Size = pInfo->size;
-	g_TreeFileList.Add(entry);
+	TTreeFileListEntry fileItem;
+	fileItem.m_Path = dir;
+	fileItem.m_Filename = fname;
+	fileItem.m_Filename.Append(ext);
+	fileItem.m_Timestamp = pInfo->time_write;
+	fileItem.m_Extension = ext;
+	fileItem.m_Size = pInfo->size;
+	g_TreeFileList.Add(fileItem);
 }
 
 void ProcessDir(const char* pPath, const char* pExtension, void (*pProcess)(const char*, _finddata64i32_t*)) // STUB: SHH 0x10bdf1c0 // Path trimming and recursive CRT enumeration branch layout differ.
