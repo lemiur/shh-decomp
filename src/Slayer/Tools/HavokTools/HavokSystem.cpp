@@ -4,7 +4,7 @@
 #include "../../Standard/StdMem_Track.h"
 #include "../../Standard/StdSimple.h"
 #include <stdio.h>
-
+#include "HavokStream.h"
 // The log argument and its destruction share a source line at both sites. The macro name is inferred.
 #define LOG_HAVOK_MESSAGE(buffer) { TErrorString output(buffer); Log(output); }
 
@@ -464,7 +464,7 @@ void ReleaseBaseSystem() // STUB: SHH 0x108b5ac0 // The Havok thread-local acces
 
 	delete g_pHavokMemoryBlockServer;
 	delete g_pHavokLowMemoryListener;
-	operator delete(g_pHavokFixedMem);
+	delete (char*)g_pHavokFixedMem;
 	g_pHavokMemoryManager = 0;
 	g_pHavokThreadMemory = 0;
 	g_pHavokMemoryBlockServer = 0;
@@ -555,7 +555,7 @@ TErrorHandler::TErrorHandler() : hkDefaultError(DebugOutput, 0) {} // FUNCTION: 
 
 
 
-int TErrorHandler::message(hkError::Message msg, int id, const char* description, const char* file, int line) // STUB: SHH 0x108b5d30 // The retail error handler uses a larger stack frame and a different message cleanup path.
+int TErrorHandler::message(hkError::Message msg, int id, const char* description, const char* file, int line) // FUNCTION: SHH 0x108b5d30
 {
 	char hexId[12];
 	hkString::sprintf(hexId, "0x%x", id);
@@ -606,8 +606,8 @@ void hkMatrix3::getCols(hkVector4& r0, hkVector4& r1, hkVector4& r2) const // FU
 
 
 
-// STUB: SHH 0x108b64e0 ?message@hkDefaultError@@UAEHW4Message@hkError@@HPBD1H@Z // Havok SDK routine at the prebuilt library boundary.
-// STUB: SHH 0x108b6670 ?showMessage@hkDefaultError@@IAEXPBDH00HVhkBool@@@Z // Havok SDK routine at the prebuilt library boundary.
+// FUNCTION: SHH 0x108b64e0 ?message@hkDefaultError@@UAEHW4Message@hkError@@HPBD1H@Z
+// FUNCTION: SHH 0x108b6670 ?showMessage@hkDefaultError@@IAEXPBDH00HVhkBool@@@Z
 
 
 // FUNCTION: SHH 0x108b6940 ??_EhkDefaultError@@UAEPAXI@Z

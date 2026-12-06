@@ -26,7 +26,7 @@ enum HK_MEMORY_CLASS
 };
 
 class hkLimitedMemoryListener;
-class hkOstream : public hkReferencedObject { public: hkOstream(const char* filename); ~hkOstream(); class hkStreamWriter* getStreamWriter() { return m_writer; } class hkStreamWriter* m_writer; };
+class hkOstream : public hkReferencedObject { public: hkOstream(const char* filename); hkOstream(class hkStreamWriter* sw); ~hkOstream(); hkOstream& operator<<(const char* s); hkOstream& operator<<(char c); hkOstream& operator<<(int i); class hkStreamWriter* getStreamWriter() { return m_writer; } class hkStreamWriter* m_writer; };
 
 struct hkMemoryStatistics
 {
@@ -277,7 +277,7 @@ class hkArray
 {
 public: hkArray(); ~hkArray(); hkArray& operator=(const hkArray& other); void pushBack(const T& value); void reserve(int n); void setSize(int n); void setSizeUnchecked(int n) { m_size = n; } void swap(hkArray& a);
 	T* m_data;
-	int m_size; int getSize() const { return m_size; } hkBool isEmpty() const { return m_size == 0; } void popBack() { --m_size; }
+	int m_size; int getSize() const { return m_size; } hkBool isEmpty() const { return m_size == 0; } void popBack() { --m_size; } T& back() { return m_data[m_size - 1]; }
 	int m_capacityAndFlags;
 	T* begin() { return m_data; }
 	const T* begin() const { return m_data; }
@@ -306,6 +306,10 @@ public:
 	virtual void sectionBegin(int id, const char* sectionName);
 	virtual void sectionEnd();
 
+protected:
+	void showMessage(const char* what, int id, const char* desc, const char* file, int line, hkBool stackTrace);
+
+public:
 	hkPointerMap<int, int> m_disabledAssertIds;
 	hkArray<int> m_sectionIds;
 	void (*m_errorFunction)(const char*, void*);
