@@ -3000,7 +3000,7 @@ bool ICharacter::InitRequest() // FUNCTION: SHH 0x1051dd20
 
 
 
-bool ICharacter::InitScriptMinimal() // STUB: SHH 0x1051ee50
+bool ICharacter::InitScriptMinimal() // FUNCTION: SHH 0x1051ee50
 {
 	delete pScriptData;
 	pScriptData = NULL;
@@ -3011,7 +3011,7 @@ bool ICharacter::InitScriptMinimal() // STUB: SHH 0x1051ee50
 		return false;
 	if (!m_script->Init())
 	{
-		TGO::UIMessage(TString("Failed to initialize script '%s' for '%s_%d'", m_className.GetBufPtr(), GetScriptName(), GetID()).GetBufPtr(), true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		TGO::UIMessage(*TString("Failed to initialize script '%s' for '%s_%d'", m_className.GetBufPtr(), GetScriptName(), GetID()), true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 		return false;
 	}
 	pScriptData->nav.pOmniFace = &TGO::GetCamera()->Mtx_GetWorld().rz;

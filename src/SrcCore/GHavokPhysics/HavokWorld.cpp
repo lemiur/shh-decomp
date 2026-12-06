@@ -835,7 +835,7 @@ template void ClearAndDelete<TArray<physics::TSectorShape*> >(TArray<physics::TS
 template const physics::TSectorCollisionData* TResource<const physics::TSectorCollisionData>::operator->();
 // FUNCTION: SHH 0x10fa46e0 ??0?$TArray@PAUTRigidBody@physics@@@@QAE@H@Z
 template TArray<physics::TRigidBody*>::TArray(int);
-// STUB: SHH 0x10fa3cd0 ??1hkpWorldCinfo@@UAE@XZ // ~hkBaseObject non-inline in HavokSystemApi.h
+// FUNCTION: SHH 0x10fa3cd0 ??1hkpWorldCinfo@@UAE@XZ
 // FUNCTION: SHH 0x10fa3d60 ??3hkpBroadPhaseBorder@@SAXPAX@Z
 // FUNCTION: SHH 0x10fa4b90 ??$InstantiateHavokClass@VhkpWorld@@VhkpWorldCinfo@@@factory@physics@@YAPAVhkpWorld@@AAVhkpWorldCinfo@@@Z
 // FUNCTION: SHH 0x10fa4c50 ??3hkpWorld@@SAXPAX@Z

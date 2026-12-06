@@ -50,6 +50,11 @@ struct TPhonemeData
 
 };
 
+inline float TPhonemeWord::GetStartTime()
+{
+	return static_cast<float>(static_cast<float>(startTime) / 1000.0);
+}
+
 inline float TPhonemeWord::GetFinishTime()
 {
 	return static_cast<float>(static_cast<float>(finishTime) / 1000.0);

@@ -3,6 +3,11 @@
 
 #include "SHV_UIScript.h"
 
+extern int g_ReloadVidRes;
+extern int g_ReloadVidResH;
+extern int g_ReloadRefresh;
+extern int g_ReloadLowQualityRendering;
+
 namespace _UI
 {
 struct TUITextScreenItem;
@@ -79,6 +84,7 @@ private:
 	TUITextureScreenItem* m_dOptionSliderList[Slider_Count];
 	TUICursorHoverController* m_dSliderLeftArrowList[Slider_Count];
 	TUICursorHoverController* m_dSliderRightArrowList[Slider_Count];
+	int m_draggedSlider; /* +0x5C */
 };
 
 struct TUIVideoScript : public TUISilentHillScript
@@ -105,9 +111,9 @@ protected:
 	void UpdateText();
 private:
 	TArray<TScreenMode> m_screenModes;
-	int m_resolutionIndex;
-	int m_refreshIndex;
-	int m_quality;
+	unsigned int m_resolutionIndex;
+	unsigned int m_refreshIndex;
+	unsigned int m_quality;
 	bool m_bSettingsChanged;
 };
 
@@ -143,6 +149,7 @@ private:
 	bool m_bPolling;
 	unsigned char m_polledCommand;
 	float m_pollDelay;
+	unsigned char m_controllerType;
 };
 
 struct TUIStartScript : public TUISilentHillScript

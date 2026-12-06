@@ -33,6 +33,7 @@ struct hkpWorldRayCastInput
 struct hkpShapeRayCastCollectorOutput
 {
 	hkpShapeRayCastCollectorOutput() : m_hitFraction(1.0f), m_extraInfo(-1) {}
+	inline void reset() { m_hitFraction = 1.0f; m_extraInfo = -1; }
 	hkVector4 m_normal;
 	float m_hitFraction;
 	int m_extraInfo;
@@ -41,12 +42,14 @@ struct hkpShapeRayCastOutput : public hkpShapeRayCastCollectorOutput
 {
 	enum { MAX_HIERARCHY_DEPTH = 8 };
 	hkpShapeRayCastOutput() : m_shapeKeyIndex(0) { m_shapeKeys[0] = 0xffffffff; }
+	inline void reset() { hkpShapeRayCastCollectorOutput::reset(); m_shapeKeyIndex = 0; m_shapeKeys[0] = 0xffffffff; }
 	unsigned int m_shapeKeys[MAX_HIERARCHY_DEPTH];
 	int m_shapeKeyIndex;
 };
 struct hkpWorldRayCastOutput : public hkpShapeRayCastOutput
 {
 	hkpWorldRayCastOutput() : m_rootCollidable(0) {}
+	inline void reset() { m_rootCollidable = 0; hkpShapeRayCastOutput::reset(); }
 	hkBool hasHit() const { return m_rootCollidable != 0; }
 	const hkpCollidable* m_rootCollidable;
 };
@@ -91,6 +94,18 @@ public:
 	hkInplaceArray<hkpWorldRayCastOutput, 8> m_hits;
 protected:
 	virtual void addRayHit(const hkpCdBody& cdBody, const hkpShapeRayCastCollectorOutput& hitInfo);
+};
+class hkpClosestRayHitCollector : public hkpRayHitCollector
+{
+public:
+	inline hkpClosestRayHitCollector() { reset(); }
+	inline virtual ~hkpClosestRayHitCollector() {}
+	inline void reset() { m_rayHit.reset(); hkpRayHitCollector::reset(); }
+	inline hkBool hasHit() const { return m_rayHit.hasHit(); }
+	inline const hkpWorldRayCastOutput& getHit() const { return m_rayHit; }
+protected:
+	virtual void addRayHit(const hkpCdBody& cdBody, const hkpShapeRayCastCollectorOutput& hitInfo);
+	hkpWorldRayCastOutput m_rayHit;
 };
 class hkpCdPointCollector
 {

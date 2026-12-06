@@ -10,9 +10,9 @@
 #include "CamComAnimatedCamera.h"
 #include "ICameraControl.h"
 #include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
-
-
-
+#include "../../../Slayer/Engine/EAnimation/CineCameraNode.h"
+#include "CameraTools.h"
+#include "StdMathQuat.h"
 
 
 
@@ -312,7 +312,7 @@ int IAnimCamManager::GetCameraIndex(const char* fileName) // FUNCTION: SHH 0x104
 
 // STUB: SHH 0x10489f50 ?Choose@IAnimCamManager@@UAEHABUTAnimatedCameraPotentialPathSet@@@Z // Needs the animation resource and camera path sampling call chain.
 // STUB: SHH 0x1048aa50 ?OnSortItem@TSortPathsList@?6??Choose@IAnimCamManager@@UAEHABUTAnimatedCameraPotentialPathSet@@@Z@UAE_NAAPBUTAnimatedCameraPotentialPath@@1@Z // Needs the animation resource and camera path sampling call chain.
-// STUB: SHH 0x1048aab0 ?PlayPath@IAnimCamManager@@UAE_NHHMM_NW4TINTERPTYPE@@HM@Z // Needs the original animated-camera playback or resource management call sequence.
+
 
 
 
@@ -324,7 +324,7 @@ int IAnimCamManager::WhatQuadIsAnimCamInAtTime(int cam, int path, float time) //
 	GetTimeData(cam, time, outMtx, dummy_fov, path);
 	return VectorToQuadrant(outMtx.GetTranslation());
 }
-// STUB: SHH 0x1048afd0 ?GetTimeData@IAnimCamManager@@UAE_NHMAAUTMatrix4@@AAMH@Z // Needs the animation resource and camera path sampling call chain.
+
 float IAnimCamManager::GetDuration(int cam) // FUNCTION: SHH 0x1048b210
 {
 	if (ValidHandle(cam))
@@ -489,36 +489,36 @@ float IAnimCamManager::GetDuration(int cam) // FUNCTION: SHH 0x1048b210
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IAnimCamManager::PlayPath(int animCamHandle, int pathNdx, float blendIn, float blendOut, bool bMoveWhileTweening, TINTERPTYPE interpType, int relativeToCharacterID, float startAtTime) // FUNCTION: SHH 0x1048aab0
+{
+	TCameraPlaying newCam;
+	newCam.m_camAnim = animCamHandle;
+	newCam.m_animationHandle = m_camAnims[newCam.m_camAnim].GetHandle();
+	newCam.m_path = pathNdx;
+	newCam.m_relativeToCharacterID = relativeToCharacterID;
+	newCam.m_interpType = interpType;
+	newCam.m_totalDuration = GetDuration(newCam.m_camAnim);
+	newCam.m_animStartAt = 0.0f;
+	newCam.m_animEndAt = newCam.m_totalDuration;
+	newCam.m_tweenInStartAt = 0.0f;
+	newCam.m_tweenInEndAt = blendIn;
+	newCam.m_tweenOutStartAt = newCam.m_totalDuration - blendOut;
+	newCam.m_tweenOutEndAt = newCam.m_totalDuration;
+	newCam.m_elapsedTime = startAtTime;
+	ICameraControlManager* pManager = TGO::GetCameraManager();
+	ASSERT(pManager);
+	TCamComAnimatedCamera* pCamera = rtti_cast<TCamComAnimatedCamera>(pManager->GetPrimaryCamera()->FindComponent(0x10));
+	if (pCamera)
+	{
+		pCamera->Play(newCam);
+		return true;
+	}
+	else
+	{
+		Warning(WARNING_Scripting, "Attempting to play an animated camera when the active camera does not have an animated camera component.");
+	}
+	return false;
+}
 
 
 
@@ -609,22 +609,22 @@ void IAnimCamManager::StopAll() // FUNCTION: SHH 0x1048ae80
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IAnimCamManager::GetTimeData(int cam, float time, TMatrix4& out, float& fov, int path) // FUNCTION: SHH 0x1048afd0
+{
+	if (ValidHandle(cam))
+	{
+		TCineCameraNode nodeData;
+		if (TAnimationAPI::Anim_GetCameraData(m_camAnims[cam].GetHandle(), time, nodeData, path))
+		{
+			TQuat q(nodeData.rotation.x, nodeData.rotation.y, nodeData.rotation.z, nodeData.rotation.w);
+			out = MMatrixFromQuat(q);
+			out.rl = TVector(nodeData.translation);
+			fov = ConvertFOV(nodeData.fov);
+			return true;
+		}
+	}
+	return false;
+}
 
 bool IAnimCamManager::IsPlaying() // FUNCTION: SHH 0x1048b2c0
 {
@@ -659,7 +659,7 @@ int IAnimCamManager::VectorToQuadrant(const TVector& fromVec) // FUNCTION: SHH 0
 			return 3;
 	}
 }
-int IAnimCamManager::GetCurrentCameraQuadrant() // STUB: SHH 0x1048bbb0 // The matrix and vector temporaries occupy different frame slots in retail.
+int IAnimCamManager::GetCurrentCameraQuadrant() // STUB: SHH 0x1048bbb0
 {
 	TMatrix4 playerMtx(TGO::GetPlayer()->Mtx_GetWorld());
 	playerMtx.rl.x = 0.0f;
@@ -669,7 +669,9 @@ int IAnimCamManager::GetCurrentCameraQuadrant() // STUB: SHH 0x1048bbb0 // The m
 	TMatrix4 mtx;
 	Matrix4Inverse(&mtx, &playerMtx);
 
-	return VectorToQuadrant(*mtx.Get_Matrix3() * (TGO::GetCamera()->Mtx_GetPosition() - TGO::GetPlayer()->Mtx_GetPosition()));
+	TVector camToPlayer;
+	Matrix3Transform(&camToPlayer, mtx.Get_Matrix3(), &(TGO::GetCamera()->Mtx_GetPosition() - TGO::GetPlayer()->Mtx_GetPosition()));
+	return VectorToQuadrant(camToPlayer);
 }
 int IAnimCamManager::GetNumPaths(int cam) // FUNCTION: SHH 0x1048bca0
 {

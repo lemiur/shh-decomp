@@ -25,7 +25,7 @@ enum HK_MEMORY_CLASS
 };
 
 class hkLimitedMemoryListener;
-class hkOstream : public hkReferencedObject { public: hkOstream(const char* filename); ~hkOstream(); class hkStreamWriter* m_writer; };
+class hkOstream : public hkReferencedObject { public: hkOstream(const char* filename); ~hkOstream(); class hkStreamWriter* getStreamWriter() { return m_writer; } class hkStreamWriter* m_writer; };
 
 struct hkMemoryStatistics
 {
@@ -134,8 +134,8 @@ public:
 	void deallocateChunk(void* p, int nbytes, HK_MEMORY_CLASS cl);
 	void* allocate(int nbytes, HK_MEMORY_CLASS cl);
 	void deallocate(void* p);
-	void* allocateChunkConstSize(int, HK_MEMORY_CLASS);
-	void deallocateChunkConstSize(void*, int, HK_MEMORY_CLASS);
+	inline void* allocateChunkConstSize(int nbytes, HK_MEMORY_CLASS cl);
+	inline void deallocateChunkConstSize(void* p, int nbytes, HK_MEMORY_CLASS cl);
 	void* allocateStack(int);
 	void shrinkAllocatedStack(void* ptr, int nbytesin);
 	void deallocateStack(void*);
@@ -193,8 +193,8 @@ public:
 	        MAX_FREELIST = 0xFFFFFFF,
 	    };
 	    FreeList();
-	    void put(void*);
-	    void* get();
+	    void put(void* p) { m_numElem++; FreeElem* fl = static_cast<FreeElem*>(p); fl->m_next = m_head; m_head = fl; }
+	    void* get() { FreeElem* p = m_head; if (p) { m_numElem--; m_head = m_head->m_next; return p; } return 0; }
 	    struct FreeElem {
 	        hkThreadMemory::FreeList::FreeElem* m_next;
 	    };
@@ -206,6 +206,24 @@ public:
 	char m_small_size_to_row_lut[513];
 	int m_large_size_to_row_lut[8];
 };
+
+inline void* hkThreadMemory::allocateChunkConstSize(int nbytes, HK_MEMORY_CLASS cl)
+{
+	int rowIndex = constSizeToRow(nbytes);
+	void* ptr = m_free_list[rowIndex].get();
+	if (ptr)
+		return ptr;
+	return onRowEmpty(rowIndex);
+}
+
+inline void hkThreadMemory::deallocateChunkConstSize(void* p, int nbytes, HK_MEMORY_CLASS cl)
+{
+	int rowIndex = constSizeToRow(nbytes);
+	if (m_free_list[rowIndex].m_numElem >= m_maxNumElemsOnFreeList)
+		onRowFull(rowIndex, p);
+	else
+		m_free_list[rowIndex].put(p);
+}
 
 class hkLimitedMemoryListener
 {
@@ -348,7 +366,7 @@ public:
 class hkVector4
 {
 public: void mul4(float); void sub4(const hkVector4&); void setZero4() { m_quad.m128_f32[0] = m_quad.m128_f32[1] = m_quad.m128_f32[2] = m_quad.m128_f32[3] = 0.0f; } void setSub4(const hkVector4&, const hkVector4&);
-	hkVector4() {} void setAdd4(const hkVector4&, const hkVector4&); void setMul4(const hkVector4&, const hkVector4&); void setCross(const hkVector4&, const hkVector4&);
+	hkVector4() {} void setAdd4(const hkVector4&, const hkVector4&); void setMul4(const hkVector4&, const hkVector4&); void setCross(const hkVector4&, const hkVector4&); void setRotatedDir(const class hkQuaternion&, const hkVector4&); void setAddMul4(const hkVector4&, const hkVector4&, const hkVector4&);
 	hkVector4(const hkVector4& v); hkVector4(float a, float b, float c, float d)
 	{
 		m_quad.m128_f32[0] = a;
@@ -375,6 +393,7 @@ protected:
 class hkDebugDisplay : public hkSingleton<hkDebugDisplay>
 {
 public:
+	void updateCamera(const hkVector4& from, const hkVector4& to, const hkVector4& up, float nearPlane, float farPlane, float fov, const char* name);
 	void displayArrow(const hkVector4& pos, const hkVector4& dir, int color, int id);
 	void setGeometryColor(int color, unsigned long id, int tag = 0);
 };
@@ -486,17 +505,17 @@ inline Value hkPointerMap<Key, Value>::getWithDefault(Key key, Value defaultValu
 inline void* hkThreadMemory::allocateStack(int nbytesin)
 {
 	enum { STACK_ALIGNMENT = 16 };
-	int nbytes = (nbytesin + STACK_ALIGNMENT) & -STACK_ALIGNMENT;
-	char* current = m_stack.m_current;
-	char* next = current + nbytes;
+	int n = (nbytesin + STACK_ALIGNMENT) & -STACK_ALIGNMENT;
+	char* p = m_stack.m_current;
+	char* next = p + n;
 	if (next <= m_stack.m_end)
 	{
 		m_stack.m_current = next;
-		return current;
+		return p;
 	}
 	else
 	{
-		return onStackOverflow(nbytes);
+		return onStackOverflow(n);
 	}
 }
 

@@ -107,17 +107,17 @@ void IPatrolPath::Prop_Serialize() // FUNCTION: SHH 0x106d14f0
 	GetClassScriptDef()->Prop_AddInstPtrList("Trigger When Complete", m_dTriggerWhenDone, 4, 0)->SetHelpText("Triggers when a patrol has been completed. These can trigger multiple times on looping paths.");
 }
 
-void IPatrolPath::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x106d1650 // frame 0x100 vs 0xf4 (3x 4 bytes at TArray::At calls)
+void IPatrolPath::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x106d1650
 {
 
 
 
-	IInstance* pPrev = this;
+	IObject* pFrom = this;
 
-	for (unsigned int i = 0; i < (unsigned int)m_dPatrolNodes.Length(); ++i)
+	for (unsigned int iNode = 0; iNode < (unsigned int)m_dPatrolNodes.Length(); ++iNode)
 	{
-		dList.Add(new TInstRenderDataLink(pPrev, m_dPatrolNodes.At(i), TRGB(1.0f, 1.0f, 0.0f), true, 1.0f, false));
-		pPrev = m_dPatrolNodes.At(i);
+		dList.Add(new TInstRenderDataLink(pFrom, m_dPatrolNodes[iNode], TRGB(1.0f, 1.0f, 0.0f), true, 1.0f, false));
+		pFrom = m_dPatrolNodes[iNode];
 	}
 
 
@@ -131,7 +131,7 @@ void IPatrolPath::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB
 
 	for (int i = 0; i < m_dTriggerWhenDone.Length(); ++i)
 	{
-		dList.Add(new TInstRenderDataLink(this, m_dTriggerWhenDone.At(i), TRGB(0.0f, 1.0f, 1.0f), true, 1.0f, false));
+		dList.Add(new TInstRenderDataLink(this, m_dTriggerWhenDone[i], TRGB(0.0f, 1.0f, 1.0f), true, 1.0f, false));
 	}
 
 

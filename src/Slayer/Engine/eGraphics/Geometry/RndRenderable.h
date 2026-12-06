@@ -164,7 +164,7 @@ struct TRndRenderable
 	void VisualHint_SetDisableRadianceGrid(bool);
 	void VisualHint_SetDisableBlendShapeFade(bool disable);
 	void VisualHint_RemoveAll();
-	void VisualHint_RemoveLights();
+	void VisualHint_RemoveLights() { RemoveVisualHintFromMaterial(TResource<TRndMaterial>::Null, (eRndVisualHintType)1); RemoveVisualHintFromMaterial(TResource<TRndMaterial>::Null, (eRndVisualHintType)13); }
 	void VisualHint_RemoveTexture(const TResource<TRndMaterial>&);
 	virtual bool IsCurrentlyVisibleToCamera() const;
 	void SetReplacementReflectionPlaneName(const TIDString& replacementPlaneName);
@@ -294,6 +294,7 @@ public:
 	// Name inferred from ClearSceneManagementFlags.
 	const TRndSMData& GetSceneManagementFlags() const { return m_smFlags; }
 	void GetBoundSphere(TBoundSphere& bound) const { bound = m_boundSphere[0]; }
+	const TBoundSphere* GetBoundSphere() const { return &m_boundSphere[0]; }
 	void GetBoundBox(TBoundBox& bound) const { bound = m_boundBox[0]; }
 	void SetBoundSphere(const TBoundSphere& bound);
 	void SetBoundBox(const TBoundBox& bound) { const unsigned int threadIdx = 0; m_boundBox[threadIdx] = bound; m_stateFlags[threadIdx] += 0x400000; AddStateFlag(0x80, threadIdx); }
@@ -499,8 +500,8 @@ inline void TRndRenderable::VisualHint_SetDisableBlendShapeFade(bool disable) { 
 
 inline void TRndRenderable::SetOpacityStateFlag(const float opacity, const unsigned int threadIndex)
 {
-	unsigned int invisibleFlag = (opacity < 0.01f) ? 2 : 0;
 	unsigned int transparentFlag = (opacity < 1.0) ? 1 : 0;
+	unsigned int invisibleFlag = (opacity < 0.01f) ? 2 : 0;
 	m_stateFlags[threadIndex] -= 3;
 	m_stateFlags[threadIndex] += transparentFlag | invisibleFlag | 0x200000;
 }
@@ -518,6 +519,10 @@ inline void TRndRenderable::VisualHint_Tint(const float opacity, const TRGBA& ti
 	const unsigned int threadIndex = 0;
 	SetOpacityStateFlag(opacity, threadIndex);
 	m_visualHints[threadIndex].Add(new TRndVisualHint_Tint(opacity, tintCol, addCol, bApplyAsAmbient));
+}
+inline void TRndRenderable::VisualHint_UVMod(const TMatrix3& mtx, unsigned int channel, const TResource<TRndMaterial>& pMaterial)
+{
+	AddVisualHintToMaterial(pMaterial, new TRndVisualHint_UVMod(mtx, channel));
 }
 inline void TRndRenderable::VisualHint_UVMod(const TVector2& bias, unsigned int channel, const TResource<TRndMaterial>& pMaterial)
 {

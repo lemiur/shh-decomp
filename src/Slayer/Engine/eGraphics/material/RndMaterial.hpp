@@ -5,7 +5,7 @@
 #include "../RndColor.h"
 #include "../platform_specific/dx9/RndDriver_DX9.h"
 #include "../Geometry/RndIMM.h"
-#include "../system/RndCameraState.hpp"
+#include "../system/RndCameraState.h"
 inline bool TRndMaterial::PreProcessVisualHints(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11066ee0
 {
 	return !pRenderable->IsInvisible();

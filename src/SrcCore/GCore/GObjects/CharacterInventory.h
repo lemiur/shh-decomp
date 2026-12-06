@@ -70,7 +70,7 @@ struct TCharacterInventory
 	int GetLastHeld() { return m_lastHeldItem; } // characterinventory.h:98
 	void SetLastHeld(int lLastHeld) { m_lastHeldItem = lLastHeld; } // characterinventory.h:102
 	bool IsLoading() const { return m_bIsLoading; } // characterinventory.h:106
-	void IsLoading(bool val); // characterinventory.h:107
+	void IsLoading(bool val) { m_bIsLoading = val; } // characterinventory.h:107
 protected:
 	void CancelInteraction(); // characterinventory.cpp:417
 	void Add(IPickup* pPickup); // characterinventory.cpp:171

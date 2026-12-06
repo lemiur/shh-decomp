@@ -6,6 +6,12 @@
 #include "../../../../Standard/StdSimple.h"
 #include <d3d9.h>
 #include "../../../../Standard/StdAssert.h"
+#include "../../../../Standard/StdFile.h"
+#include "../../../../Standard/StdMemory.h"
+#include "../../../../Standard/StdMem_Track.h"
+#include "../../../../StdGlobal/EGInterface.h"
+#include "../../../../StdGlobal/StdGlobalParams.h"
+#include "../../system/RndShaderPak.h"
 
 enum
 {
@@ -17,13 +23,7 @@ unsigned short TRndShaderLib::m_maxDynamicVShaderIdx;
 unsigned short TRndShaderLib::m_maxDynamicPShaderIdx;
 TRndVShader TRndShaderLib::m_pVShaders[1024];
 TRndPShader TRndShaderLib::m_pPShaders[8192];
-
-
-
-
-
-
-
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
@@ -244,101 +244,124 @@ TRndPShader* TRndShaderLib::GetPShaderByName(const char* pFilename, const char* 
 
 }
 
-void TRndShaderLib::LoadPixelShaderIntoSlot(int slot, const char* pFilename, const char* pFunctionName) // STUB: SHH 0x111708f0 // The PC shader file path, compiled buffer, and pixel shader lifetime remain incomplete.
+void TRndShaderLib::LoadPixelShaderIntoSlot(int slot, const char* pFilename, const char* pFunctionName) // FUNCTION: SHH 0x111708f0
 {
-	// The PC shader file and compiled-buffer ownership path needs recovery.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_pPShaders[slot].m_pFilename = pFilename;
+	m_pPShaders[slot].m_pFunctionName = pFunctionName;
+
+	char pFullFilename[512];
+	pFullFilename[0] = 0;
+	if (TRndDeviceManager::s_shaderPath[0])
+		StrCat(pFullFilename, TRndDeviceManager::s_shaderPath);
+
+	bool bLowQualityShaders = false;
+	if (IStandard && IStandard->base.pIF && IStandard->base.pIF->pDynamicParams)
+		bLowQualityShaders = IStandard->base.pIF->pDynamicParams->LowQualityShaders;
+	if (IStandard->base.pIF->pStaticParams->relaunch)
+		bLowQualityShaders = IStandard->base.pIF->pStaticParams->reloadLowQualityShaders;
+
+	if (bLowQualityShaders)
+		StrCat(pFullFilename, "DX9_Low\\");
+	else
+		StrCat(pFullFilename, "DX9\\");
+	StrCat(pFullFilename, pFilename);
+
+	char pFilenameAndFunctionEntryName[512];
+	char* pShaderData;
+
+	if (IStandard && IEngine() && IEngine()->pStaticParams && IEngine()->pStaticParams->setPackMode)
+	{
+		StrCpy(pFilenameAndFunctionEntryName, pFilename);
+		StrCat(pFilenameAndFunctionEntryName, "_");
+		StrCat(pFilenameAndFunctionEntryName, pFunctionName);
+
+		unsigned int fileSize = TRndShaderPak::GetEntrySize(pFilenameAndFunctionEntryName);
+
+
+
+
+		ASSERTMSG(fileSize, TString("Could not open pixel shader file from pak: %s", pFilenameAndFunctionEntryName));
+		pShaderData = new char[fileSize];
+		TRndShaderPak::ReadEntry(pFilenameAndFunctionEntryName, pShaderData);
+	}
+	else
+	{
+		StrCpy(pFilenameAndFunctionEntryName, pFullFilename);
+		StrCat(pFilenameAndFunctionEntryName, "_");
+		StrCat(pFilenameAndFunctionEntryName, pFunctionName);
+		StrCat(pFilenameAndFunctionEntryName, ".pso");
+		const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, pFilenameAndFunctionEntryName, false);
+
+
+
+		ASSERTMSG(fileHandle, TString("Could not open pixel shader file: %s!", pFilenameAndFunctionEntryName));
+		TArchiveReadFile shaderArchive(fileHandle, false);
+		unsigned int fileSize = shaderArchive.Length();
+		pShaderData = new char[fileSize];
+		shaderArchive.Serialize(pShaderData, fileSize);
+		StdFile::Close(fileHandle);
+	}
+	Mem_PushCategory("Shaders", (TMemoryGroup)8);
+	HRESULT res = gpD3DDevice->CreatePixelShader((const DWORD*)pShaderData, &m_pPShaders[slot].m_pDX9Handle);
+	Mem_PopCategory("Shaders");
+
+
+
+	ASSERTMSG(res == D3D_OK, TString("Couldnt create pixel shader"));
+	if (res != D3D_OK)
+		Abort(TErrorString("Failed to create pixel shader because we ran out of video memory. Try decreasing the quality settings."));
+	delete[] pShaderData;
 }
 
-void TRndShaderLib::LoadVertexShaderIntoSlot(int slot, const char* pFilename, const char* pFunctionName) // STUB: SHH 0x11170f80 // The PC vertex shader file path, compiled buffer lifetime, and format lookup remain incomplete.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TRndShaderLib::LoadVertexShaderIntoSlot(int slot, const char* pFilename, const char* pFunctionName) // FUNCTION: SHH 0x11170f80
 {
-	// The PC shader file path and vertex format lookup need recovery.
+	m_pVShaders[slot].m_pFilename = pFilename;
+	m_pVShaders[slot].m_pFunctionName = pFunctionName;
 
+	char pFullFilename[512];
+	pFullFilename[0] = 0;
+	if (TRndDeviceManager::s_shaderPath[0])
+		StrCat(pFullFilename, TRndDeviceManager::s_shaderPath);
 
+	bool bLowQualityShaders = false;
+	if (IStandard && IStandard->base.pIF && IStandard->base.pIF->pDynamicParams)
+		bLowQualityShaders = IStandard->base.pIF->pDynamicParams->LowQualityShaders;
+	if (IStandard->base.pIF->pStaticParams->relaunch)
+		bLowQualityShaders = IStandard->base.pIF->pStaticParams->reloadLowQualityShaders;
 
+	if (bLowQualityShaders)
+		StrCat(pFullFilename, "DX9_Low\\");
+	else
+		StrCat(pFullFilename, "DX9\\");
+	StrCat(pFullFilename, pFilename);
 
+	char pFilenameAndFunctionEntryName[512];
+	char* pShaderData;
 
+	if (IStandard && IEngine() && IEngine()->pStaticParams && IEngine()->pStaticParams->setPackMode)
+	{
+		StrCpy(pFilenameAndFunctionEntryName, pFilename);
+		StrCat(pFilenameAndFunctionEntryName, "_");
+		StrCat(pFilenameAndFunctionEntryName, pFunctionName);
 
+		unsigned int fileSize = TRndShaderPak::GetEntrySize(pFilenameAndFunctionEntryName);
 
 
 
@@ -363,59 +386,36 @@ void TRndShaderLib::LoadVertexShaderIntoSlot(int slot, const char* pFilename, co
 
 
 
+		ASSERTMSG(fileSize, TString("Could not open vertex shader file from pak: %s", pFilenameAndFunctionEntryName));
+		pShaderData = new char[fileSize];
+		TRndShaderPak::ReadEntry(pFilenameAndFunctionEntryName, pShaderData);
+	}
+	else
+	{
+		StrCpy(pFilenameAndFunctionEntryName, pFullFilename);
+		StrCat(pFilenameAndFunctionEntryName, "_");
+		StrCat(pFilenameAndFunctionEntryName, pFunctionName);
+		StrCat(pFilenameAndFunctionEntryName, ".vso");
+		const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, pFilenameAndFunctionEntryName, false);
 
 
+		ASSERTMSG(fileHandle, TString("Could not open vertex shader file %s!", pFilenameAndFunctionEntryName));
+		TArchiveReadFile shaderArchive(fileHandle, false);
+		unsigned int fileSize = shaderArchive.Length();
+		pShaderData = new char[fileSize];
+		shaderArchive.Serialize(pShaderData, fileSize);
+		StdFile::Close(fileHandle);
+	}
+	Mem_PushCategory("Shaders", (TMemoryGroup)8);
+	HRESULT res = gpD3DDevice->CreateVertexShader((const DWORD*)pShaderData, &m_pVShaders[slot].m_pDX9Handle);
+	Mem_PopCategory("Shaders");
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(res == D3D_OK, TString("Couldnt create vertex shader"));
+	if (res != D3D_OK)
+		Abort(TErrorString("Failed to create vertex shader because we ran out of video memory. Try decreasing the quality settings."));
+	delete[] pShaderData;
 }
 
 
