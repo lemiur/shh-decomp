@@ -123,9 +123,9 @@ public:
 	static TRndParserTokenType NextToken(const char* buffer);
 	static void SetCurrentBuffer(const char* buffer);
 	static const char* GetCurrentBuffer();
-	static int GetLastInteger();
-	static float GetLastFloat();
-	static char* GetLastString();
+	static int GetLastInteger() { return m_lastInteger; }
+	static float GetLastFloat() { return m_lastFloat; }
+	static char* GetLastString() { return m_pLastString; }
 protected:
 	TRndParser();
 	~TRndParser();
