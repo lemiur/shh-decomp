@@ -2800,7 +2800,7 @@ void TDialogueEngine::GetDialogueName(const TString& mapName, TString& DialogueN
 }
 
 
-void TDialogueEngine::PreCache(const TString& mapName) // STUB: SHH 0x1012c4d0 // TFileName temporary helper for PreCache(TIDString(fn.GetFile(REMOVE_EXT)))
+void TDialogueEngine::PreCache(const TString& mapName) // FUNCTION: SHH 0x1012c4d0
 {
 	m_bEnabled = IEngine()->pStaticParams->dialogueEnabled;
 	if (!m_bEnabled)
@@ -2828,10 +2828,10 @@ void TDialogueEngine::PreCache(const TString& mapName) // STUB: SHH 0x1012c4d0 /
 		Warning(WARNING_Programming, TString("ERROR: Failed to precache foreign PHP file '%s'. Using English...", *phpName));
 		phpName.Set("Gen_Dialogue");
 	}
-	{
-		TFileName fn(phpName, LOWERCASE);
-		m_genericPhonemeData.m_pResBase = IEngine()->Res()->PreCache(TIDString(fn.GetFile(REMOVE_EXT)), RESOURCETYPE_PHONEME_PACKFILE, 0);
-	}
+	IEngine()->Res()->PreCache(m_genericPhonemeData, phpName, RESOURCETYPE_PHONEME_PACKFILE, 0);
+
+
+
 	if (!bGenericOnly)
 	{
 		phpName = ddbName;
@@ -2840,15 +2840,15 @@ void TDialogueEngine::PreCache(const TString& mapName) // STUB: SHH 0x1012c4d0 /
 			Warning(WARNING_Programming, TString("ERROR: Failed to precache foreign PHP file '%s'. Trying English...", *phpName));
 			phpName = ddbName;
 		}
-		{
-			TFileName fn(phpName, LOWERCASE);
-			m_specificPhonemeData.m_pResBase = IEngine()->Res()->PreCache(TIDString(fn.GetFile(REMOVE_EXT)), RESOURCETYPE_PHONEME_PACKFILE, 0);
-		}
+		IEngine()->Res()->PreCache(m_specificPhonemeData, phpName, RESOURCETYPE_PHONEME_PACKFILE, 0);
+
+
+
 	}
-	{
-		TFileName fn(ddbName, LOWERCASE);
-		m_dialogueData.m_pResBase = IEngine()->Res()->PreCache(TIDString(fn.GetFile(REMOVE_EXT)), RESOURCETYPE_DIALOGUE, 0);
-	}
+	IEngine()->Res()->PreCache(m_dialogueData, ddbName, RESOURCETYPE_DIALOGUE, 0);
+
+
+
 }
 
 
@@ -2876,34 +2876,67 @@ void TDialogueEngine::PreCache(const TString& mapName) // STUB: SHH 0x1012c4d0 /
 
 
 
-// void TDialogueEngine::LoadDialogueDatabase(const TString& mapName) // STUB: SHH 0x1012cb40 // The retail body remains to reconstruct.
+void TDialogueEngine::LoadDialogueDatabase(const TString& mapName) // FUNCTION: SHH 0x1012cb40
+{
 
+	unsigned __int64 startClocks = TTimerManager::GetClocks();
 
 
 
+	m_bEnabled = IEngine()->pStaticParams->dialogueEnabled;
+	if (!m_bEnabled)
+		return;
 
 
+	if (!m_bIsPrecached)
+		IEngine()->Res()->RegisterAssetType(RESOURCETYPE_DIALOGUE, true, SerializeBinary, 0, 0, 0, 0, 0);
 
 
 
+	bool bGenericOnly = false;
 
+	TString ddbName;
 
 
+	GetDialogueName(mapName, ddbName);
 
 
+	if (ddbName.IsEmpty())
+	{
+		ddbName = "Gen_Dialogue";
+		bGenericOnly = true;
+	}
 
+	if (!m_bDialogTablesLoaded)
+	{
+		IStandard->base.pIF->pStringTable->LoadLanguageTable("Gen_Dialogue", 3);
+		if (!bGenericOnly)
+			IStandard->base.pIF->pStringTable->LoadLanguageTable(*ddbName, 3);
+		m_bDialogTablesLoaded = true;
+	}
 
 
 
+	TString phpName("Gen_Dialogue");
+	IEngine()->Res()->GetResource(m_genericPhonemeData, phpName, RESOURCETYPE_PHONEME_PACKFILE);
+	IEngine()->Res()->Lock(m_genericPhonemeData.m_pResBase, 0);
+	if (!bGenericOnly)
+	{
 
 
 
 
+		phpName = ddbName;
+		IEngine()->Res()->GetResource(m_specificPhonemeData, phpName, RESOURCETYPE_PHONEME_PACKFILE);
+		IEngine()->Res()->Lock(m_specificPhonemeData.m_pResBase, 0);
+	}
 
 
 
 
 
+	IEngine()->Res()->GetResource(m_dialogueData, ddbName, RESOURCETYPE_DIALOGUE);
+	IEngine()->Res()->Lock(m_dialogueData.m_pResBase, 0);
 
 
 
@@ -2912,55 +2945,22 @@ void TDialogueEngine::PreCache(const TString& mapName) // STUB: SHH 0x1012c4d0 /
 
 
 
+	InitDialog();
 
+	FixUpTypeJumpTable();
+	if (m_dialogueData != 0)
+	{
+		float elapsedMs = TTimerManager::GetClocksDeltaAndConvertMs(startClocks);
+		Log(TString("*** DIALOG ENGINE - Initialized '%s' (%.2f secs)", m_dialogueData.m_pResBase->m_filename.ToCharPtr(), elapsedMs * 0.001f));
+	}
+	else
+	{
+		Log(TString("*** DIALOG ENGINE - Failed to initialize for map \"%s\"", *mapName));
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
