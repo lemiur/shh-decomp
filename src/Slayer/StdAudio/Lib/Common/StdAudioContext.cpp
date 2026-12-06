@@ -23,7 +23,7 @@ StdAudioContext* StdAudio::g_pDefaultStdAudioContext;
 namespace {
 const int CONTEXT_ID = 0xFF00;
 const int FIRST_DYNAMIC_ID = 0x11F00;
-const unsigned int CONTEXT_HASH_DIVISOR = 0x7F80;
+const unsigned int CONTEXT_HASH_DIVISOR = 0x7F80; const char EMPTY_NAME[] = "";
 }
 
 namespace StdAudio
@@ -300,7 +300,7 @@ SA_ERROR StdAudioContext::EnqueueEvent(StdAudioEvent& theEvent) // FUNCTION: SHH
 }
 
 
-SA_ERROR StdAudioContext::Insert(StdAudioItem* itemToInsert) // STUB: SHH 0x10c29d40 // Resolve assert path and the name hash's empty-string referent.
+SA_ERROR StdAudioContext::Insert(StdAudioItem* itemToInsert) // FUNCTION: SHH 0x10c29d40
 {
 	SA_ERROR status;
 	while ((status = m_HashLock.Lock(itemToInsert->m_Id)) == SA_ERROR_CANNOT_LOCK)
@@ -335,7 +335,7 @@ SA_ERROR StdAudioContext::Insert(StdAudioItem* itemToInsert) // STUB: SHH 0x10c2
 	Mem_PushCategory("Hash table", MEMORYGROUP_AUDIO);
 	m_ItemHash.Insert(itemToInsert->m_Id, itemToInsert);
 	StdAudioString name = itemToInsert->GetName();
-	if (name != "" && name != "Input" && name != "Output" && name != "None")
+	if (name != EMPTY_NAME && name != "Input" && name != "Output" && name != "None")
 		m_NameHash.Insert(itemToInsert->GetName().GetHash(), itemToInsert->m_Id);
 	Mem_PopCategory("Hash table");
 	m_HashLock.Unlock();
